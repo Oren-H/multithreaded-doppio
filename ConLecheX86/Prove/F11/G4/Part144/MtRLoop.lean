@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F11.G4.Part144.MtCuts
 import ConLecheX86.Prove.F11.G4.Part144.MtRO
-import ConLecheX86.Prove.F11.G4.Part144.MtModel
 import ConLecheX86.Prove.F11.G4.Part144.MtGiveBack238
 import ConLecheX86.Prove.F11.G4.Part144.MtRConclB
 import ConLecheX86.Prove.F11.G4.Part144.MtRLoopB

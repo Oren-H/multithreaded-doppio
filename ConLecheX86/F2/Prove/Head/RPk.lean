@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Head.RPkHead
+import ConLecheX86.F2.Prove.F7.KeyNoVar
 import ConLecheX86.Prove.F7.WhnfCoreBase
 
 open Kraken.X64
@@ -19,8 +20,9 @@ variable [XHost] {L : Lim2} {W : KView} {hs : W.Stk} {K : EnvV → Nat → Bool 
 variable {n : Nat} {y : KArgs (KView.withEnv W) RunA} {R : SepProp} {ra : Int64} {t : MachineData} {b : BitVec 64}
   {M : Except Stop ((Handle × Bool) × RState)}
 
+/-- `kr_wcore_get` in the knot form (`WhnfCoreBase`'s `wgetC`, word for word: that module stands over the text of the version). -/
 def pgetC (W : KView) (ng : Nat) : Contract (KArgs (KView.withEnv W) Handle) :=
-  rmC (KView.withEnv W) { regs := ConLecheX86.Prove.F7.WhnfCore.keyRegs, res := ConLecheX86.Prove.F7.resOH, need := ng }
+  rmC (KView.withEnv W) { regs := ConLecheX86.F2.Prove.F7.keyRegsN, res := ConLecheX86.Prove.F7.resOH, need := ng }
     (fun h fe e => probeU fe e .whnfCore h) fuelTop
 
 omit [XHost] in
@@ -93,7 +95,7 @@ theorem lab_pk {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineS
   case h14 => exact h14
   case h15 => exact h15
   case hregs =>
-    refine ⟨?_, hlv⟩
+    refine ⟨⟨?_, hlv⟩, isFv_of_view hv (fun _ _ => nofun)⟩
     show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g.s.t
     rw [hbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
     rw [Nat.mod_eq_of_lt (Nat.lt_trans ht32 (by decide : (2:Nat) ^ 32 < 2 ^ 64)), Nat.mod_eq_of_lt ht32]
@@ -117,7 +119,7 @@ theorem lab_pk {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineS
     obtain ⟨h8', -, hu3, -, -, -, -⟩ := proj_words h3.1 hv'
     obtain ⟨-, -, hxl⟩ := ConLecheX86.Prove.F7.WhnfCore.proj_kids h3.1.wf hv'
     have hacc' : KAcc (KView.withEnv W) y.S y.B x' := hacc.of_geom h4
-    have hB' : WrOK s.regs.r15.toBitVec (4 * x'.img.us.length) := h15 ▸ hacc'.1.2.1
+    have hB' : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := h15 ▸ hacc'.1.2.1
     have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans ht32 (by decide))
     have hb3 : s.regs.rbx.toBitVec.toNat + 3 < x'.img.us.length := by rw [hbn]; have h9 : (g.s.t : Nat) + 8 ≤ x'.img.us.length := h8'; omega
     have hrsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 := h.rsp
@@ -135,7 +137,7 @@ theorem lab_pk {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineS
     have hhw : HwOK (runP K C n y) s.regs.rbp.toBitVec .pk g.s { g.w with nt := 0#64 } :=
       ⟨h.hw.d, h.hw.want, h.hw.sn, h.hw.i, h.hw.mode, h.hw.rk, h.hw.sb, h.hw.nx, h.hw.c, h.hw.u, h.hw.l⟩
     have hle : wmMeas g.σ.store g.φ .pk g.s ≤ wmMeas g.σ.store g.φ .pk g.s + 1 := Nat.le_succ _
-    have hpk : PkOK n y K C s.regs.rbp.toBitVec ⟨g.s, σ', x', φ', { g.w with nt := 0#64 }⟩ S i x := ⟨hv', hxl, h.safe.wf, h.safe.c, hhw, rfl⟩
+    have hpk : PkOK n y K C s.regs.rbp.toBitVec ⟨g.s, σ', x', φ', { g.w with nt := 0#64 }⟩ S i x := ⟨hv', hxl, h.safe.wf, h.safe.c, hhw, rfl, hmd⟩
     simp only [KAt, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq]
     rw [← h15]
     xrun hk stops ["wm_run__pk_ans", "wm_run__pk_h", "wm_run__pk_l"]

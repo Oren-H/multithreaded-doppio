@@ -17,7 +17,6 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView
@@ -29,9 +28,6 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.DpinsR1
-import ConLecheX86.Prove.F11.DpinsCuts
-import ConLecheX86.Prove.F11.Nest.EForm
 
 open Kraken.X64
 
@@ -115,7 +111,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a 
       Nat.lt_trans (BitVec.isLt _) (by decide)
     refine ⟨⟨?_, hdi, h14', h15', hdf, hkept, by rw [← h14']; exact h14, by rw [← h15']; exact h15,
       ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, hok, hwacc, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka,
-      ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom,
+      ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom,
       ⟨Nat.le_refl _, by simp [ConLecheX86.F2.Prove.F11.Pins.G.init], a.rt.isLt⟩⟩, ⟨?_, ?_, Nat.zero_le _⟩, fun j _ hj => absurd hj (Nat.not_lt_zero _)⟩
     · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
     · show a.a.hdr.getD 8 0#64 = a.a.hdr.getD 8 0#64 + BitVec.ofNat 64 (48 * 0)
@@ -201,7 +197,7 @@ theorem r_lpsE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a : 
       xend
       refine outE_end T ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 hdf hkept ?_
       have h0 := R1.front hm
-      repeat (first | exact h0 | apply R1.absorb)
+      (have h0 := h0; repeat (first | with_reducible exact h0 | replace h0 := R1.absorb h0))
     ·
       rename_i hlg _ hnz
       rcases vs with _ | ⟨e, vs'⟩
@@ -217,7 +213,7 @@ theorem r_lpsE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a : 
         · xend
           refine outE_end T ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 hdf hkept ?_
           have h0 := R1.front hm
-          repeat (first | exact h0 | apply R1.absorb)
+          (have h0 := h0; repeat (first | with_reducible exact h0 | replace h0 := R1.absorb h0))
         · rename_i heq
           have he : e.toNat = a.a.p.elim := by rw [heq, BitVec.ushiftRight_zero]; exact hok.2.2.2.2.1
           have hl32 : a.a.p.lps.length < 2 ^ 32 := hok.2.2.2.2.2.2.2.2.2.2.2.1
@@ -255,7 +251,7 @@ theorem r_lpsE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a : 
             · xend
               refine outE_end T ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 rfl hkept ?_
               have h0 := R1.front hm
-              repeat (first | exact h0 | apply R1.absorb)
+              (have h0 := h0; repeat (first | with_reducible exact h0 | replace h0 := R1.absorb h0))
             · rename_i hne
               have hveq : vs' = w.vl := by
                 by_cases hc : vs' = w.vl
@@ -325,7 +321,7 @@ theorem r_lpsE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a : 
         · xend
           refine outE_end T ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 rfl hkept ?_
           have h0 := R1.front hm
-          repeat (first | exact h0 | apply R1.absorb)
+          (have h0 := h0; repeat (first | with_reducible exact h0 | replace h0 := R1.absorb h0))
         · rename_i hne
           have hveq : vs = w.vl := by
             by_cases hc : vs = w.vl

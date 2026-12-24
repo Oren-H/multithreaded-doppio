@@ -93,20 +93,6 @@ theorem x15v_or_shiftK {y z : BitVec 64} {gen e : Nat} (hg : gen < 2 ^ 32) (he :
     Nat.mul_comm gen (2 ^ 32), ← Nat.two_pow_add_eq_or_of_lt he]
   omega
 
-/-- `addq $1, %rax; andq 88(%rsp), %rax`: the next probe slot. -/
-theorem x15v_maskK (p v : Nat) (hp : p + 1 < 2 ^ 64) (hv : 2 ^ v ≤ 2 ^ 64) :
-    BitVec.ofNat 64 p + 1#64 &&& BitVec.ofNat 64 (2 ^ v - 1) =
-      BitVec.ofNat 64 ((p + 1) % 2 ^ v) := by
-  have h1 : (BitVec.ofNat 64 p + 1#64).toNat = p + 1 := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  have h2 : (BitVec.ofNat 64 (2 ^ v - 1)).toNat = 2 ^ v - 1 := by
-    rw [BitVec.toNat_ofNat]; omega
-  have h3 : (p + 1) % 2 ^ v < 2 ^ 64 :=
-    Nat.lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos v)) hv
-  apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_and, h1, h2, BitVec.toNat_ofNat, Nat.and_two_pow_sub_one_eq_mod]
-  omega
-
 /-- `movq 56(%rsp), %rcx; shrq %cl, %rax`: the shift count of IX's home slot. -/
 theorem x15v_shamtK {lg : Nat} (h1 : 10 ≤ lg) (h2 : lg ≤ 31) :
     (BitVec.extractLsb' 0 8 (BitVec.ofNat 64 (64 - lg))).toNat &&& 63 = 64 - lg := by

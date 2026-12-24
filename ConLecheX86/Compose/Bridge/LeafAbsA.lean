@@ -2,7 +2,8 @@ import ConLecheX86.Prove.Walk.AbsC
 import ConLecheX86.Prove.Walk.AbsModel
 import ConLecheX86.Prove.F11.LeafForm
 import ConLecheX86.Prove.View.Whole
-import ConLecheX86.Compose.Bridge.MakerKnot
+import ConLecheX86.Prove.F7.Infer.Sig
+import ConLecheX86.Compose.Bridge.MakerKFacts
 import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.Compose.Bridge.FreshT
 import ConLecheX86.Compose.Bridge.WTg

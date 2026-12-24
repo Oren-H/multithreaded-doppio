@@ -72,7 +72,7 @@ theorem post_cr (L : UcLink T.V) (nd : Nat) (a : KArgs T.V EArg) (t s : MachineD
     rw [hrax]; cases b <;> rfl
   · exact ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1,
       L.put_ok a.fe a.x.img a.x.kept a.σ g w hrep.2.2.2.2 hlen hstp⟩
-  · exact ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, T.V.tGeom_refl _, rfl, rfl,
+  · exact ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, T.V.tGeom_refl _, rfl, rfl,
       L.put_geom a.x.kept g w hlen hw⟩
 
 /-- The X form gives the plain one: its end is the plain end with `a = cl_exhausted` added. -/

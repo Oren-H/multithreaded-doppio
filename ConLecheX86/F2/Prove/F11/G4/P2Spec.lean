@@ -3,7 +3,6 @@ import ConLecheX86.Prove.F11.G4.P2Spec
 import ConLecheX86.F2.Prove.F11.G4.P1Spec
 import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Model2.Copy1
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

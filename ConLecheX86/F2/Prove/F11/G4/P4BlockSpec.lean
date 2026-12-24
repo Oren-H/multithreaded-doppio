@@ -47,6 +47,6 @@ variable (T : TierI)
 
 def cbcC (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.G4.P4.CbA) :=
   ibEC T (ConLecheX86.Prove.F11.G4.P4.cbcSig nd) (fun x fe => @checkBlockClassesF2 RState T.I x.mode fe x.p x.params)
-    (fun a => L.img a.x.env = a.a.E ∧ RbPos T a) (fun _ _ _ _ => True)
+    (fun a => L.img a.x.env = a.a.E ∧ RbPos T a ∧ NoneOpen T a) (fun _ _ _ _ => True)
 
 end ConLecheX86.F2.Prove.F11.G4.P4

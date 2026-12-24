@@ -136,7 +136,7 @@ theorem pa_lt_of_rec {pb : BitVec 64} {pws : List (BitVec 64)} {pa : Nat} (hpool
     (hrec : RecOK pb pws (bumpOf pws) (4 * (pa - 1))) : 4 * pa < 2 ^ 32 := by
   obtain ⟨-, hb, -⟩ := hpool
   obtain ⟨-, -, hle, -⟩ := hrec
-  have e : poolBytes = 16777216 := rfl
+  have e : poolLimit = 16711680 := rfl
   rcases hb with hb | ⟨-, hb, -⟩ <;> omega
 
 /-- A record at the cell `pa`: the low half of its names' address `pb + 4 pa` is not 0. -/

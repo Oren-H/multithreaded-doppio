@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86.Hand.PinTie.KRfl
 import ConLecheX86.Prove.F9.ClCheck
 import ConLecheX86.Prove.F9.ClPartsELM
 import ConLecheX86.F2.Model.Layout
@@ -39,9 +39,6 @@ def mapOf (a : CallArgs) : LMap := ofL (Lof a)
 def ElOK (a : CallArgs) : Prop := W_SMALL_MIN ≤ Lof a
 
 theorem mapOf_is {a : CallArgs} (h : ElOK a) : (mapOf a).Is (Lof a) := ofL_is h
-
-theorem mapOf_full {a : CallArgs} (h : W_END ≤ Lof a) : mapOf a = full := by
-  unfold mapOf ofL; rw [ite_eq_left h]
 
 /-- The stack top (the S_STACK_TOP word): W' + the map's stack top. -/
 def top (a : CallArgs) : BitVec 64 := Wof a + BitVec.ofNat 64 (mapOf a).stackHi
@@ -113,30 +110,28 @@ theorem stk : ∀ a, BootOK a → ElOK a → SliceOk a.work a.wlen → WrOK a.wo
   · exact wr_at hwF ((mapOf a).stackHi - 8) 8 (by omega) (addr_slotM _ _ (by omega) (by omega))
 
 open ConLecheX86.Prove.F0.Layout (at' cellsAt cellsAt_filter)
-open ConLecheX86.F2.Prove.F0.LayoutJoinM (Args2 entryLayoutJoinC EntryLayoutJoinMeets writesJoinM)
+open ConLecheX86.F2.Prove.F0.LayoutJoinM (Args2 entryLayoutJoinC writesJoinM)
 open ConLecheX86.F2.Model.Layout (S_STACK_TOP S_ARENA_B)
 
 def elx (a : CallArgs) : Args2 := ⟨⟨Wof a, a.b.size, Lof a, fun _ => 0#64⟩, 0#32⟩
 
-/-- The text meets the contract, from the named obligation. -/
-theorem el (hEL : EntryLayoutJoinMeets) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.entry_layout k) :
-    entryLayoutJoinC.Meets 0 (Kraken.Labels.label! "entry_layout") :=
-  hEL hk
-
 theorem el_args : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → BootOK a → SliceOk a.work a.wlen →
     a.b.size < 2 ^ 64 → a.wlen < 2 ^ 64 → entryLayoutJoinC.args (elx a) e := by
   intro a e _ _ _ hb hw
-  exact ⟨hb, show a.wlen - (padOf a.work).toNat < 2 ^ 64 by omega⟩
+  exact ⟨hb, show a.wlen - (padOf a.work).toNat < 2 ^ 64 by omega, rfl⟩
 
 /-- The words the text writes but the stack top and the arena base. -/
 def writesNoTopB (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) :=
   (writesJoinM M W inl L).filter (fun x => !decide (x.1 = S_STACK_TOP ∨ x.1 = S_ARENA_B))
 
 omit [XHost] in
+#kernel_rfl writesJoinM_topB_fn (fun (M : LMap) (W : BitVec 64) (inl L : Nat) => (writesJoinM M W inl L).filter (fun x => decide (x.1 = S_STACK_TOP ∨ x.1 = S_ARENA_B)))
+  (fun (M : LMap) (W : BitVec 64) (_ _ : Nat) => [(S_STACK_TOP, at' W M.stackHi), (S_ARENA_B, at' W M.arena)])
+
+omit [XHost] in
 theorem writesJoinM_topB (M : LMap) (W : BitVec 64) (inl L : Nat) :
     (writesJoinM M W inl L).filter (fun x => decide (x.1 = S_STACK_TOP ∨ x.1 = S_ARENA_B)) =
-      [(S_STACK_TOP, at' W M.stackHi), (S_ARENA_B, at' W M.arena)] := by
-  rfl
+      [(S_STACK_TOP, at' W M.stackHi), (S_ARENA_B, at' W M.arena)] := congrFun (congrFun (congrFun (congrFun writesJoinM_topB_fn M) W) inl) L
 
 omit [XHost] in
 theorem cellsAt_writesJoinM_topB (S W : BitVec 64) (M : LMap) (inl L : Nat) :

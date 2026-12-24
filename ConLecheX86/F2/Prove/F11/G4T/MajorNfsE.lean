@@ -51,10 +51,56 @@ namespace ConLecheX86.F2.Prove.F11.G4T.MajorNfs
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T ConLecheX86.Prove.F11.G4T.MajorNfs
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorNfs (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorNfs (code)
 open ConLecheX86.WordArrays (wordsRO_splitB)
 
 variable [XHost] (T : TierI)
+
+/-- A 32-bit load at the lower or the upper half of a word of a read-only list, stated before the step that makes it. -/
+theorem wpS_ro32 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {a ea : BitVec 64} {ws : List (BitVec 64)} (i o : Nat) (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F) (he : ea = a + BitVec.ofNat 64 (8 * i + o))
+    (hi : i < ws.length) (ho : o + 4 ≤ 8) (hacc : RdOK ea 4)
+    (k : MemRd (Satisfies P) ea .W32 (BitVec.setWidth 32 (ws.getD i 0#64 >>> (8 * o))) → RdOK ea 4 → wpS p Q E s (Satisfies P)) :
+    wpS p Q E s (Satisfies P) := by
+  refine k ?_ hacc
+  rw [ConLecheX86.WordArrays.wordsRO_split a ws i hi, ConLecheX86.WordArrays.ofNat_mul8, SepProp.sepConj_left_comm, sepConj_assoc] at h
+  have h1 := MemRd.of_pts64RO_at (w := .W32) (off := o) h ho
+  rw [wordOfBytes_bytesW64 _ _ _ ho] at h1
+  rwa [he, ← BitVec.ofNat_add_ofNat, ← BitVec.add_assoc]
+
+/-- A 64-bit load of a word of a read-only list, stated before the step that makes it. -/
+theorem wpS_ro64 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {a ea : BitVec 64} {ws : List (BitVec 64)} (i : Nat) (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F) (he : ea = a + BitVec.ofNat 64 (8 * i))
+    (hi : i < ws.length) (hacc : RdOK ea 8)
+    (k : MemRd (Satisfies P) ea .W64 (ws.getD i 0#64) → RdOK ea 8 → wpS p Q E s (Satisfies P)) :
+    wpS p Q E s (Satisfies P) := by
+  refine k ?_ hacc
+  rw [ConLecheX86.WordArrays.wordsRO_split a ws i hi, ConLecheX86.WordArrays.ofNat_mul8, SepProp.sepConj_left_comm, sepConj_assoc] at h
+  rw [he]
+  exact MemRd.of_pts64RO h
+
+/-- A 32-bit load at the lower or the upper half of a word of a read-only list, stated before the jump to the block that makes it. -/
+theorem exitS_ro32 {l : Int64} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {a ea : BitVec 64} {ws : List (BitVec 64)} (i o : Nat) (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F) (he : ea = a + BitVec.ofNat 64 (8 * i + o))
+    (hi : i < ws.length) (ho : o + 4 ≤ 8) (hacc : RdOK ea 4)
+    (k : MemRd (Satisfies P) ea .W32 (BitVec.setWidth 32 (ws.getD i 0#64 >>> (8 * o))) → RdOK ea 4 → ExitS E l s (Satisfies P)) :
+    ExitS E l s (Satisfies P) := by
+  refine k ?_ hacc
+  rw [ConLecheX86.WordArrays.wordsRO_split a ws i hi, ConLecheX86.WordArrays.ofNat_mul8, SepProp.sepConj_left_comm, sepConj_assoc] at h
+  have h1 := MemRd.of_pts64RO_at (w := .W32) (off := o) h ho
+  rw [wordOfBytes_bytesW64 _ _ _ ho] at h1
+  rwa [he, ← BitVec.ofNat_add_ofNat, ← BitVec.add_assoc]
+
+/-- A 64-bit load of a word of a read-only list, stated before the jump to the block that makes it. -/
+theorem exitS_ro64 {l : Int64} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {a ea : BitVec 64} {ws : List (BitVec 64)} (i : Nat) (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F) (he : ea = a + BitVec.ofNat 64 (8 * i))
+    (hi : i < ws.length) (hacc : RdOK ea 8)
+    (k : MemRd (Satisfies P) ea .W64 (ws.getD i 0#64) → RdOK ea 8 → ExitS E l s (Satisfies P)) :
+    ExitS E l s (Satisfies P) := by
+  refine k ?_ hacc
+  rw [ConLecheX86.WordArrays.wordsRO_split a ws i hi, ConLecheX86.WordArrays.ofNat_mul8, SepProp.sepConj_left_comm, sepConj_assoc] at h
+  rw [he]
+  exact MemRd.of_pts64RO h
 
 def cutsE (nd : Nat) (a : IArgs T Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (Cut T) where
   lab | .entry => "ib_target_major_nfs" | .loop _ => "ib_target_major_nfs__loop"
@@ -146,7 +192,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt code k) (nd ndT : Nat) (hnd : 64 + ndT
     · unfold LoopRegs
       refine ⟨⟨?_, hdi, hdx, ?_, Nat.le_refl _, by simp, rfl, h14', h15', rfl, hkept, by rw [← h14']; exact h14,
         by rw [← h15']; exact h15, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, ?_, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka,
-        ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ?_, hroom8, htl, htl ▸ htr, List.nil_sublist _⟩, rfl, h8⟩
+        ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ?_, hroom8, htl, htl ▸ htr, List.nil_sublist _⟩, rfl, h8⟩
       · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
       · show s'.regs.rax.toBitVec + s.regs.r8.toBitVec * 8#64 = _
         rw [hrax', h8bv]; simp
@@ -179,8 +225,10 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd ndT : Nat) (hnd : 64 + ndT 
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by omega)
   rw [hts] at hsr hsw
   simp only [loopMem] at hmem ⊢
-  xrun hk
-  case h.hf =>
+  xstep 5
+  rotate_right 1
+  all_goals try (show X86WP.ExitS _ _ _ _; xrun hk)
+  ·
     rename_i hnz
     have hne : (s.regs.r12.toBitVec == 0#64) = false := by assumption
     have hpos : 0 < g.i := by
@@ -221,6 +269,11 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd ndT : Nat) (hnd : 64 + ndT 
         congr 1; apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, hr12']; simp only [BitVec.toNat_ofNat]; omega]
         at this
     have hmA' : RdOK s.regs.rbp.toBitVec 64 := by rw [hrbp]; exact hmA
+    xstep 1
+    refine wpS_ro32 (a := (a.a.tas.getD (g.i - 1) 0#64)) (ws := nw) (ea := a.a.tas.getD (g.i - 1) 0#64 + 8#64) 1 0 (by xent) (by bv_omega) (by omega) (by decide) (RdOK.within hnwrd (by bv_omega)) (fun _ _ => ?_)
+    refine wpS_ro64 (a := s.regs.rbp.toBitVec) (ws := a.a.tm) (ea := s.regs.rbp.toBitVec + 32#64) 4 (by xent) (by bv_omega) (by omega) (RdOK.within hmA' (by bv_omega)) (fun _ _ => ?_)
+    refine wpS_ro32 (a := s.regs.rbp.toBitVec) (ws := a.a.tm) (ea := s.regs.rbp.toBitVec + 56#64) 7 0 (by xent) (by bv_omega) (by omega) (by decide) (RdOK.within hmA' (by bv_omega)) (fun _ _ => ?_)
+    xstep 3
     xrun hk
     xcut (.any g 0 nw cw)
     · refine ⟨⟨htsp, hrbx, hrbp, hr13, hi, hri, has, h14, h15, hdf, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal, htm,
@@ -245,7 +298,7 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd ndT : Nat) (hnd : 64 + ndT 
         rw [← Nat.mul_succ]; congr 1; omega
       show _ < (a.a.M.ctors.length + 2) * g.i
       omega
-  case ht =>
+  ·
     rename_i hz
     have hz' : s.regs.r12.toBitVec = 0#64 := by assumption
     have hi0 : g.i = 0 := by rw [← h12, hz']; rfl
@@ -326,7 +379,7 @@ theorem r_anyE {k : Nat} (hk : XInfixAt code k) (nd ndT : Nat) (hnd : 64 + ndT �
     have := join_cells hc htl; rwa [show g.i - 1 + 1 = g.i by omega] at this
   have hdrop : a.a.es.drop (g.i - 1) = a.a.es[g.i - 1] :: a.a.es.drop g.i := by
     rw [List.drop_eq_getElem_cons hc, show g.i - 1 + 1 = g.i by omega]
-  xrun hk
+  xstep 3
   case ht =>
     rename_i hz
     have hz' : s.regs.rdi.toBitVec = 0#64 := by assumption
@@ -369,8 +422,10 @@ theorem r_anyE {k : Nat} (hk : XInfixAt code k) (nd ndT : Nat) (hnd : 64 + ndT �
       intro hj
       rw [hrcx, ← hnwok.ctor, ← (hcsrep.2 j hj).1]
       exact ⟨fun h => by rw [h], fun h => (BitVec.eq_of_toNat_eq h).symm⟩
-    xrun hk
-    case h.h =>
+    xstep 2
+    rotate_right 1
+    ·
+      xrun hk
       rename_i hneq
       have hneq' : (BitVec.setWidth 32 s.regs.rcx.toBitVec == BitVec.setWidth 32 (cw.getD (3 * j) 0#64)) = false := by
         assumption
@@ -396,7 +451,7 @@ theorem r_anyE {k : Nat} (hk : XInfixAt code k) (nd ndT : Nat) (hnd : 64 + ndT �
         rw [hgd]
         xsep h1
       · omega
-    case ht =>
+    ·
       rename_i heq
       have heq' : BitVec.setWidth 32 s.regs.rcx.toBitVec = BitVec.setWidth 32 (cw.getD (3 * j) 0#64) := by
         assumption
@@ -416,6 +471,9 @@ theorem r_anyE {k : Nat} (hk : XInfixAt code k) (nd ndT : Nat) (hnd : 64 + ndT �
         rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
           at this
       rw [← hrdx]
+      refine exitS_ro32 (a := s.regs.rdx.toBitVec) (ws := nw) (ea := s.regs.rdx.toBitVec + 12#64) 1 4 (by xent) (by bv_omega) (by omega) (by decide) (RdOK.within hrdn (by bv_omega)) (fun _ _ => ?_)
+      refine exitS_ro64 (a := s.regs.rdx.toBitVec) (ws := nw) (ea := s.regs.rdx.toBitVec + 16#64) 2 (by xent) (by bv_omega) (by omega) (RdOK.within hrdn (by bv_omega)) (fun _ _ => ?_)
+      refine exitS_ro32 (a := s.regs.rdx.toBitVec) (ws := nw) (ea := s.regs.rdx.toBitVec + 24#64) 3 0 (by xent) (by bv_omega) (by omega) (by decide) (RdOK.within hrdn (by bv_omega)) (fun _ _ => ?_)
       xrun hk
       refine mn_pure_part (A := ShapeRO a.a.pA a.a.hdr a.a.mw) (by xent) (mn_shape_pure _ _ _) (fun hsh => ?_)
       refine ConLecheX86.F2.Prove.F11.wpS_callIE_lend _ (F := ?F1) (fun _ _ _ _ _ => SepProp.NoRO.pure _) ?htgt htcm (⟨a.S, a.B, a.fe, g.x, g.σ, g.φ, a.lo, a.lim, a.rb,
@@ -501,7 +559,7 @@ theorem r_anyE {k : Nat} (hk : XInfixAt code k) (nd ndT : Nat) (hnd : 64 + ndT �
         have hext' := ConLecheX86.Model.Store.Ext.trans hext hext1
         have hext'_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk)
         have hφ' : φ1 ≤ a.φ := Nat.le_trans hφ1 hφ
-        xrun hk
+        xstep 5
         case ht =>
           rename_i hz
           have hz' : BitVec.setWidth 32 s1.regs.rax.toBitVec = 0#32 := by assumption
@@ -590,12 +648,5 @@ theorem majorNfs_meets_codeE {k : Nat} (hk : XInfixAt code k) (nd ndT : Nat) (hn
     (fun | .entry => r_entryE T hk nd ndT hnd hal0 x R ra t | .loop g => r_loopE T hk nd ndT hnd x R ra t g
          | .any g j nw cw => r_anyE T hk nd ndT hnd htcm x R ra t g j nw cw)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
-
-theorem ib_target_major_nfs_meetsE (T : TierI) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_major_nfs k) (nd ndT : Nat) (hnd : 64 + ndT ≤ nd)
-    (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (htcm : (ConLecheX86.F2.Prove.F11.Dmatch.TcmEC.tcmEC T ndT).Meets 0 (Kraken.Labels.label! "ib_target_class_match")) :
-    (majorNfsEC T nd).Meets 0 (Kraken.Labels.label! "ib_target_major_nfs") :=
-  majorNfs_meets_codeE T (code_eq_text ▸ hk) nd ndT hnd hal htcm
 
 end ConLecheX86.F2.Prove.F11.G4T.MajorNfs

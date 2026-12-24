@@ -4,11 +4,7 @@ import ConLecheX86.F2.Prove.F11.G2.CapsR2
 import ConLecheX86.F2.Prove.F11.G2.CapsR3
 import ConLecheX86.F2.Prove.F11.G2.CapsR4
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G2.CapsR0
-import ConLecheX86.Prove.F11.G2.CapsR1
-import ConLecheX86.Prove.F11.G2.CapsR2
-import ConLecheX86.Prove.F11.G2.CapsR3
-import ConLecheX86.Prove.F11.G2.CapsR4
+import ConLecheX86.F2.Prove.F11.G2.CapsCutsText
 
 open Kraken.X64
 

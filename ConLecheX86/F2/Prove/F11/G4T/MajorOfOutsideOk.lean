@@ -52,7 +52,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T Con
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code)
 
 /-- A memory assertion's witness, taken out. -/
 theorem ok_wpS_ex [XHost] {α : Sort _} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -107,7 +107,7 @@ theorem seg_outok {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd)
   have hhd64 : (BitVec.ofNat 64 g.hd).toNat = g.hd := by
     rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by have := hlf.2.2.2.2; omega)
   have hrd15 : RdOK s.regs.r15.toBitVec (4 * kk.x.img.us.length) := by
-    rw [hB15]; exact RdOK.of_wr hkok.2.2.1.1.2.1
+    rw [hB15]; exact hkok.2.2.1.1.2.1
   simp only [OkMem, Recs, ConLecheX86.F2.Prove.F11.Nest.CtsOut, IbTargetMajorOf.cells, IbList, FrameF, F7.KCells, StoreCells2]
   simp only [sepExists_sepConj_left, sepExists_sepConj_right]
   refine ok_wpS_ex (entails_refl _) fun cw => ?_

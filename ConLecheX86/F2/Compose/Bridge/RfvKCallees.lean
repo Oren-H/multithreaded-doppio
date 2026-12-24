@@ -144,7 +144,7 @@ theorem rfvCallees_knot {V : Tables2} {dm : Nat} (st0 : Store)
   proj := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨_, (fun _ _ h => by cases h), rfl, hmd⟩) proj
   sort := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨_, (fun _ _ h => by cases h), rfl, hmd⟩) sort
   const := mkConstVC_knot st0 const
-  fvar := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨_, (fun _ _ h => by cases h), rfl, hmd⟩) fvar
+  fvar := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨.fvar _ _, (fun _ _ h => by cases h), rfl, (ConLecheX86.Link.mkFVar2_ok hmd).2⟩) fvar
   lzero := mkLZeroVC_knot st0 lzero
   appN := appN
   wrap := wrap
@@ -172,7 +172,7 @@ theorem rappCallees_knot {V : Tables2} {dm : Nat} (st0 : Store)
   letE := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨_, (fun _ _ h => by cases h), rfl, hmd⟩) letE
   proj := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨_, (fun _ _ h => by cases h), rfl, hmd⟩) proj
   sort := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨_, (fun _ _ h => by cases h), rfl, hmd⟩) sort
-  fvar := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨_, (fun _ _ h => by cases h), rfl, hmd⟩) fvar
+  fvar := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨.fvar _ _, (fun _ _ h => by cases h), rfl, (ConLecheX86.Link.mkFVar2_ok hmd).2⟩) fvar
   lzero := mkLZeroVC_knot st0 lzero
   wrap := wrap
   decl := fun _ _ _ h => h.1.1.2

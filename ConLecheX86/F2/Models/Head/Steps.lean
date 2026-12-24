@@ -1,9 +1,9 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLeche.Verify.KnotInduct
 public import ConLeche.Verify.BetaSpine
 public import ConLeche.Verify.InstList
+public import ConLecheX86.M3k.HeadForm
 import ConLeche.Verify.InferLemmas
 
 @[expose] public section
@@ -131,28 +131,34 @@ theorem whnfCore_idem {e v : Expr} (h : whnfCore mode eager env d e c = .ok v) :
 
 /-! ## The relation of a step -/
 
-/-- What `whnfCore` answers on `X'`, it answers on `X`. -/
+/-- `whnfCore` answers the same on `X'` and on `X`: what it answers on one it answers on the other. (Where it gives an error on both, the two errors may differ.) -/
 def Up (mode : CheckMode) (eager : Bool) (env : Env) (c : Bool) (d : Nat) (X' X : Expr) : Prop :=
-  ∀ v, whnfCore mode eager env d X' c = .ok v → whnfCore mode eager env d X c = .ok v
+  ∀ v, whnfCore mode eager env d X' c = .ok v ↔ whnfCore mode eager env d X c = .ok v
 
-theorem Up.refl (X : Expr) : Up mode eager env c d X X := fun _ h => h
+theorem Up.refl (X : Expr) : Up mode eager env c d X X := fun _ => Iff.rfl
 
 theorem Up.trans {X'' X' X : Expr} (h₁ : Up mode eager env c d X'' X') (h₂ : Up mode eager env c d X' X) :
-    Up mode eager env c d X'' X := fun v h => h₂ v (h₁ v h)
+    Up mode eager env c d X'' X := fun v => (h₁ v).trans (h₂ v)
+
+theorem Up.of_eq {X' X : Expr} (h : whnfCore mode eager env d X c = whnfCore mode eager env d X' c) : Up mode eager env c d X' X := fun v => by rw [h]
 
 /-- An answer stands for the term it answers. -/
-theorem Up.of_ok {W X : Expr} (h : whnfCore mode eager env d X c = .ok W) : Up mode eager env c d W X := fun v hv => by
-  rw [whnfCore_idem h] at hv; cases hv; exact h
+theorem Up.of_ok {W X : Expr} (h : whnfCore mode eager env d X c = .ok W) : Up mode eager env c d W X := .of_eq (by rw [h, whnfCore_idem h])
 
 /-- **A step at the head is a step under one more argument.** -/
 theorem Up.app {X' X : Expr} (h : Up mode eager env c d X' X) (a : Expr) :
-    Up mode eager env c d (.app X' a) (.app X a) := fun v hv => by
-  rw [whnfCore_unfold, body_app] at hv
-  obtain ⟨w, hw, hs⟩ := bind_ok hv
-  rw [whnfCore_unfold, body_app]
-  show (whnfCore mode eager env d X c >>= _) = _
-  rw [h w hw]
-  exact hs
+    Up mode eager env c d (.app X' a) (.app X a) := fun v => by
+  rw [whnfCore_unfold, body_app, whnfCore_unfold, body_app]
+  show (whnfCore mode eager env d X' c >>= _) = _ ↔ (whnfCore mode eager env d X c >>= _) = _
+  constructor
+  · intro hv
+    obtain ⟨w, hw, hs⟩ := bind_ok hv
+    rw [(h w).mp hw]
+    exact hs
+  · intro hv
+    obtain ⟨w, hw, hs⟩ := bind_ok hv
+    rw [(h w).mpr hw]
+    exact hs
 
 /-- **A step at the head is a step under the whole stack of arguments.** -/
 theorem Up.mkAppN {X' X : Expr} (h : Up mode eager env c d X' X) :
@@ -165,33 +171,31 @@ theorem Up.mkAppN {X' X : Expr} (h : Up mode eager env c d X' X) :
 
 /-- One binder takes one argument, under an environment. -/
 theorem Up.lam (t b a : Expr) (V : List Expr) :
-    Up mode eager env c d (b.instantiateList (a :: V)) (.app ((Expr.lam t b).instantiateList V) a) := fun v hv => by
+    Up mode eager env c d (b.instantiateList (a :: V)) (.app ((Expr.lam t b).instantiateList V) a) := .of_eq (by
   rw [instList_lam, whnfCore_unfold, body_app]
   show (whnfCore mode eager env d _ c >>= _) = _
-  rw [whnfCore_lam]
-  rw [instList_cons0] at hv
-  exact hv
+  rw [whnfCore_lam, instList_cons0]
+  rfl)
 
 /-- A `let` puts its value into the environment. -/
 theorem Up.letE (t x b : Expr) (V : List Expr) :
-    Up mode eager env c d (b.instantiateList (x.instantiateList V :: V)) ((Expr.letE t x b).instantiateList V) := fun v hv => by
+    Up mode eager env c d (b.instantiateList (x.instantiateList V :: V)) ((Expr.letE t x b).instantiateList V) := .of_eq (by
   have e : (Expr.letE t x b).instantiateList V =
       .letE (t.instantiateList V) (x.instantiateList V) (b.instantiateList V 1) := by simp [Expr.instantiateList]
-  rw [e, whnfCore_unfold]
-  rw [instList_cons0] at hv
-  exact hv
+  rw [e, whnfCore_unfold, instList_cons0]
+  rfl)
 
 /-- A projection whose structure has its weak head normal form and gives its field. -/
 theorem Up.proj {sn : Name} {i : Nat} {pe s m : Expr}
     (hs : (if c then whnfCore mode eager env d pe true else whnf mode eager env d pe) = .ok s)
-    (hr : reduceProjCore mode env sn i s = some m) : Up mode eager env c d m (.proj sn i pe) := fun v hv => by
+    (hr : reduceProjCore mode env sn i s = some m) : Up mode eager env c d m (.proj sn i pe) := .of_eq (by
   rw [whnfCore_unfold, whnfCoreBody_proj]
   show ((if c then whnfCore mode eager env d pe true else whnf mode eager env d pe) >>= _) = _
   rw [hs]
   show (match reduceProjCore mode env sn i s with
     | some m => _
     | none => _) = _
-  rw [hr]; exact hv
+  rw [hr]; rfl)
 
 /-! ## Constants at the head -/
 
@@ -259,7 +263,7 @@ theorem whnfCore_const {K : Name} {us : List Level} (xs : List Expr)
 theorem Up.iota {K : Name} {us : List Level} {cv : ConstantVal} {mI rP : Nat} {isK : Bool} {rules : List RecRule} {xs : List Expr} {e : Expr}
     (hf : env.find? K = some (.recInfo cv mI rP isK rules)) (hl : xs.length = mI + 1)
     (hι : iotaRec mode (pureFns mode eager env) env d (Expr.mkAppN (.const K us) xs) = .ok (some e)) :
-    Up mode eager env c d e (Expr.mkAppN (.const K us) xs) := fun v hv => by
+    Up mode eager env c d e (Expr.mkAppN (.const K us) xs) := .of_eq (by
   obtain ⟨ys, a, rfl⟩ : ∃ ys a, xs = ys ++ [a] := by
     refine ⟨xs.dropLast, xs.getLast (by intro h; rw [h] at hl; simp at hl), ?_⟩
     exact (List.dropLast_concat_getLast _).symm
@@ -273,7 +277,7 @@ theorem Up.iota {K : Name} {us : List Level} {cv : ConstantVal} {mI rP : Nat} {i
   rw [whnfCore_unfold, body_app]
   show (whnfCore mode eager env d _ c >>= _) = _
   rw [h0]
-  exact (appArm_iota (const_spine_ne_lam ys) hι).trans hv
+  exact appArm_iota (const_spine_ne_lam ys) hι)
 
 /-- A recursor whose rule does not fire at its major premise is its own answer, with any further arguments. -/
 theorem whnfCore_rec_stuck {K : Name} {us : List Level} {cv : ConstantVal} {mI rP : Nat} {isK : Bool} {rules : List RecRule} (xs : List Expr)
@@ -288,15 +292,11 @@ theorem whnfCore_rec_stuck {K : Name} {us : List Level} {cv : ConstantVal} {mI r
 
 /-! ## The loop of `whnf` -/
 
-/-- What the loop of `whnf` answers on `X'` within `n` rounds, it answers on `X` within `n + k`. -/
-def LUp (mode : CheckMode) (eager : Bool) (env : Env) (d k : Nat) (X' X : Expr) : Prop :=
-  ∀ n v, whnfLoop (pureFns mode eager env) env d n X' = .ok v → whnfLoop (pureFns mode eager env) env d (n + k) X = .ok v
-
-theorem LUp.refl (X : Expr) : LUp mode eager env d 0 X X := fun _ _ h => h
+theorem LUp.refl (X : Expr) : LUp mode eager env d 0 X X := fun _ _ => Iff.rfl
 
 theorem LUp.trans {k₁ k₂ : Nat} {X'' X' X : Expr} (h₁ : LUp mode eager env d k₁ X'' X') (h₂ : LUp mode eager env d k₂ X' X) :
-    LUp mode eager env d (k₁ + k₂) X'' X := fun n v h => by
-  have := h₂ _ _ (h₁ n v h); rwa [Nat.add_assoc] at this
+    LUp mode eager env d (k₁ + k₂) X'' X := fun n v => by
+  rw [← Nat.add_assoc]; exact (h₁ n v).trans (h₂ (n + k₁) v)
 
 /-- One round of the loop, the answer of `whnfCore` given. -/
 theorem loop_step {n : Nat} {E E₁ : Expr} (h1 : whnfCore mode eager env d E false = .ok E₁) :
@@ -311,21 +311,27 @@ theorem loop_step {n : Nat} {E E₁ : Expr} (h1 : whnfCore mode eager env d E fa
   simp only [whnfLoop, whnfStep, h1']; rfl
 
 /-- **A step of `whnfCore` is a step of the loop that takes no round.** -/
-theorem Up.loop {X' X : Expr} (h : Up mode eager env false d X' X) : LUp mode eager env d 0 X' X := fun n v hl => by
+theorem Up.loop {X' X : Expr} (h : Up mode eager env false d X' X) : LUp mode eager env d 0 X' X := fun n v => by
+  rw [Nat.add_zero]
   cases n with
-  | zero => simp only [whnfLoop] at hl; cases hl
+  | zero => simp only [whnfLoop]
   | succ n =>
+    have err : ∀ {Y : Expr} {x : CheckError}, whnfCore mode eager env d Y false = .error x →
+        ∀ v, whnfLoop (pureFns mode eager env) env d (n + 1) Y ≠ .ok v := fun {Y x} hc v hl => by
+      have hc' : (pureFns mode eager env).whnfCore false d Y = .error x := hc
+      simp only [whnfLoop, whnfStep, hc', bind, Except.bind] at hl; cases hl
     cases hc : whnfCore mode eager env d X' false with
     | error x =>
-      have hc' : (pureFns mode eager env).whnfCore false d X' = .error x := hc
-      simp only [whnfLoop, whnfStep, hc', bind, Except.bind] at hl; cases hl
-    | ok W => rw [Nat.add_zero, loop_step (h W hc)]; rw [loop_step hc] at hl; exact hl
+      cases hc₀ : whnfCore mode eager env d X false with
+      | error x₀ => exact ⟨fun hl => absurd hl (err hc v), fun hl => absurd hl (err hc₀ v)⟩
+      | ok W => rw [(h W).mpr hc₀] at hc; cases hc
+    | ok W => rw [loop_step hc, loop_step ((h W).mp hc)]
 
 /-- **An unfolded definition is one round of the loop.** -/
 theorem LUp.delta {X X₂ : Expr} (h1 : whnfCore mode eager env d X false = .ok X)
     (hn : reduceNat (pureFns mode eager env) env d X = .ok none) (hu : unfoldDefinition env X = some X₂) :
-    LUp mode eager env d 1 X₂ X := fun n v hl => by
-  rw [loop_step h1, hn]; simp only [bind, Except.bind, hu]; exact hl
+    LUp mode eager env d 1 X₂ X := fun n v => by
+  rw [loop_step h1, hn]; simp only [bind, Except.bind, hu]
 
 /-- **Where the loop ends.** -/
 theorem loop_stop {n : Nat} {X : Expr} (h1 : whnfCore mode eager env d X false = .ok X)
@@ -338,7 +344,7 @@ theorem whnf_of_steps {k : Nat} {X W : Expr} (h : LUp mode eager env d k W X) (h
     (hW : ∀ n, whnfLoop (pureFns mode eager env) env d (n + 1) W = .ok W) : whnf mode eager env d X = .ok W := by
   rw [whnf_unfold]
   show whnfLoop (pureFns mode eager env) env d whnfLoopFuel X = _
-  have := h (whnfLoopFuel - k - 1 + 1) W (hW _)
+  have := (h (whnfLoopFuel - k - 1 + 1) W).mp (hW _)
   rwa [show whnfLoopFuel - k - 1 + 1 + k = whnfLoopFuel by omega] at this
 
 end ConLecheX86.Link.Head

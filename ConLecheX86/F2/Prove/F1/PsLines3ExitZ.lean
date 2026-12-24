@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F1.PsLines3Exit
+import ConLecheX86.F2.Prove.F1.PsLines3Lem
 
 open Kraken.X64
 
@@ -18,18 +19,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
 variable {V : Tables2} {W : RestView} [XHost]
 
-/-- What the loop's words say between the loops: set for no number of digits, or for six, seven or eight. -/
-abbrev LpSet (w : BitVec 32) (v : BitVec 64) : Prop :=
-  w = 99#32 ∨ ∃ n : Nat, 6 ≤ n ∧ n ≤ 8 ∧ w = BitVec.ofInt 32 ((n : Int) - 8) ∧ v = tailW n
-
-omit [XHost] in
-theorem lp_invw {S : BitVec 64} {w : BitVec 32} {v : BitVec 64} (h : LpSet w v) : LpWords S w v ⊢ LpInv S := by
-  refine entails_trans ?_ (sepExists_intro (P := fun w => ∃∗ v : BitVec 64, ⌜w = 99#32 ∨ ∃ n : Nat, 6 ≤ n ∧ n ≤ 8 ∧
-    w = BitVec.ofInt 32 ((n : Int) - 8) ∧ v = tailW n⌝ ∗ LpWords S w v) w)
-  refine entails_trans ?_ (sepExists_intro (P := fun v => ⌜w = 99#32 ∨ ∃ n : Nat, 6 ≤ n ∧ n ≤ 8 ∧
-    w = BitVec.ofInt 32 ((n : Int) - 8) ∧ v = tailW n⌝ ∗ LpWords S w v) v)
-  exact pure_intro h
-
 theorem lp_memw {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64} {t : MachineData} {q : PImg V (withTab W)} {g : Rd}
     {r : BitVec 64} {m : DataMem} {w : BitVec 32} {v : BitVec 64} (h : LpSet w v)
     (hm : m ⊨ LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t q g r) : m ⊨ LoopMem dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t q g r := by
@@ -37,12 +26,12 @@ theorem lp_memw {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64}
   exact Satisfies.mono (sepConj_mono_left (sepConj_mono_right (lp_invw h))) hm
 
 set_option maxHeartbeats 4000000 in
-theorem z_gen {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem z_gen {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (w : BitVec 32) (v : BitVec 64) (hwv : LpSet w v)
     {T : MachineState → Prop}
-    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 : Nat)
+    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat)
     (hgen : GenH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T) :
-    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.gen j p q g c0) := by
+    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.gen j p q g c0 t0) := by
   xenter hk
   have h0 := hpre
   obtain ⟨-, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, -, -, -⟩ := h0.core
@@ -51,19 +40,20 @@ theorem z_gen {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   rw [← h14] at hS
   have h9 := h0.r9
   rw [← hsz] at h9
-  simp only [LoopMem, PCells, IdCells, toW]
+  have htw := top_w h0.top
+  simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_lines__gen"]
   exact exit_end fun m hm => hgen g _ ((h0.regs (by omega) (by omega)).same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl)
-    (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW]; rw [← h14, ← h15]; rw [h9] at hm; xsep hm))
+    (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
 
 set_option maxHeartbeats 4000000 in
-theorem z_slow {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem z_slow {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (w : BitVec 32) (v : BitVec 64) (hwv : LpSet w v)
     {T : MachineState → Prop}
-    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 : Nat)
+    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat)
     (hon : OnH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T) :
-    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.slow j p q g c0) := by
+    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.slow j p q g c0 t0) := by
   xenter hk
   have h0 := hpre
   obtain ⟨-, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, -, -, -⟩ := h0.core
@@ -72,87 +62,159 @@ theorem z_slow {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → 
   rw [← h14] at hS
   have h9 := h0.r9
   rw [← hsz] at h9
-  simp only [LoopMem, PCells, IdCells, toW]
+  have htw := top_w h0.top
+  simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_lines__app_on"]
-  exact exit_end fun m hm => hon g _ (h0.ln (by omega) (by omega) (win_app6 h0.win) (by decide)).same (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW]; rw [← h14, ← h15]; rw [h9] at hm; xsep hm))
+  exact exit_end fun m hm => hon g _ (h0.ln (by omega) (by omega) (win_app6 h0.win) (by decide)).same (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
 
 set_option maxHeartbeats 4000000 in
-theorem z_out {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem z_out {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (w : BitVec 32) (v : BitVec 64) (hwv : LpSet w v)
     {T : MachineState → Prop}
-    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 : Nat) (P : List UInt8) (a f : Nat)
+    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a f : Nat)
     (hie : IeH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T) :
-    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.out j p q g c0 P a f) := by
+    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.out j p q g c0 t0 P a f) := by
   xenter hk
-  have h0 := hpre.1
+  obtain ⟨h0, ⟨hFn, hw, ha, hf, hsi, hdi, hdx⟩, hca, hcf⟩ := hpre
   obtain ⟨-, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, -, -, -⟩ := h0.core
   have hsz := hok.1.ex.size
   have hS := hacc.1.state
+  have hX := acc_xm hacc
   rw [← h14] at hS
   have h9 := h0.r9
-  rw [← hsz] at h9
-  obtain ⟨hFn, hw, ha, hf, hsi, hdi, hdx⟩ := hpre.2
+  have m0 := lp_exm (dc := dc) (x := x) (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) h0.r8 h0.xlen h9 h0.bigx
+  have k0 := RdOK.of_wr (lp_exmok hX h0.r8 h0.xlen h9 h0.bigx)
+  have htw := top_w h0.top
   have h10 : s.regs.r10.toBitVec = BitVec.ofNat 64 9 - 8#64 := by
     obtain ⟨d1, d2, h1, -⟩ := h0.due
     rw [h0.r10, h1, sext_off (by omega) (by omega)]
-  simp only [LoopMem, PCells, IdCells, toW]
+  xstep 2
+  clear m0 k0
+  rw [← hsz] at h9
+  simp only [LoopMem, RdCells, MkCells, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_lines__app_ie"]
-  refine exit_end fun m hm => hie g P a f _ (h0.ln (by omega) (by omega) hw hFn.nlf).same hFn ha hf hsi hdi ?_ (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW]; rw [← h14, ← h15]; rw [h9] at hm; xsep hm))
-  show s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 14#64 = _
-  refine Eq.trans ?_ hdx
-  rw [h10, BitVec.ofNat_add, BitVec.add_assoc, BitVec.sub_add_comm_14]
+  refine exit_end fun m hm => ?_
+  refine hie { g with macc := lpM p q } P a f _ ((h0.setAcc (lpM p q)).ln (by omega) (by omega) hw hFn.nlf).same hFn ha hf hsi hdi ⟨hca, hcf⟩ ?_ (lp_memw hwv ?_)
+  · show s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 14#64 = _
+    refine Eq.trans ?_ hdx
+    rw [h10, BitVec.ofNat_add, BitVec.add_assoc, BitVec.sub_add_comm_14]
+  · simp only [LoopMem, RdCells, MkCells, PCells, IdCells, toW, StoreCells2]
+    rw [← h14, ← h15]
+    rw [h9, htw] at hm
+    xsep hm
 
 set_option maxHeartbeats 4000000 in
-theorem z_ffar {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+/-- The function is no loop's, the argument is the line before: its mask is the word of the line. -/
+theorem z_ffar {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (w : BitVec 32) (v : BitVec 64) (hwv : LpSet w v)
     {T : MachineState → Prop}
-    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 : Nat) (P : List UInt8) (a : Nat)
-    (hfn : FnreadH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T) :
-    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.ffar j p q g c0 P a) := by
+    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat) :
+    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.ffar j p q g c0 t0 P a) := by
   xenter hk
-  have h0 := hpre.1
+  obtain ⟨h0, hA, hla⟩ := hpre
+  obtain ⟨-, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, -, -, -⟩ := h0.core
+  have hsz := hok.1.ex.size
+  have hS := hacc.1.state
+  have hX := acc_xm hacc
+  rw [← h14] at hS
+  have h9 := h0.r9
+  have m0 := lp_exmp (dc := dc) (x := x) (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) h0.r8 h0.xlen h9 h0.r11.1 (Nat.le_of_lt h0.bigx)
+  have k0 := RdOK.of_wr (lp_exmokp hX h0.r8 h0.xlen h9 h0.r11.1 (Nat.le_of_lt h0.bigx))
+  have hca := h0.cov_at (a := a) hA.2.2.1
+  xstep 2
+  clear m0 k0
+  simp only [LoopMem, RdCells, MkCells, PCells, IdCells, toW, StoreCells2]
+  rw [← h14, ← h15]
+  xrun hk stops ["ps_lines__z_ffar3"]
+  xcut (.ffar3 j p q { g with macc := q.ids.exm.getD (p.exprs.size - 1) 0#32 } c0 t0 P a)
+  · exact ⟨⟨(h0.setAcc _).core.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, h0.lt, h0.win, h0.rbx, h0.r8, h0.r9, h0.r10, h0.r11, h0.top, h0.due, h0.last, h0.low, h0.cnt⟩, hA, by rw [hla] at hca ⊢; exact hca⟩
+  · simp only [LoopMem, RdCells, MkCells, PCells, IdCells, toW, StoreCells2]
+    rw [← h14, ← h15]
+    xsep hm
+  · exact Nat.add_lt_add_left (by decide) _
+
+set_option maxHeartbeats 4000000 in
+/-- The same behind an argument whose mask is laid at the next number's place. -/
+theorem z_ffar2 {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
+    (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (w : BitVec 32) (v : BitVec 64) (hwv : LpSet w v)
+    {T : MachineState → Prop}
+    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat) :
+    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.ffar2 j p q g c0 t0 P a) := by
+  xenter hk
+  obtain ⟨h0, hA, hca⟩ := hpre
+  obtain ⟨-, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, -, -, -⟩ := h0.core
+  have hsz := hok.1.ex.size
+  have hS := hacc.1.state
+  have hX := acc_xm hacc
+  rw [← h14] at hS
+  have h9 := h0.r9
+  have m0 := lp_exm (dc := dc) (x := x) (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) h0.r8 h0.xlen h9 h0.bigx
+  have k0 := RdOK.of_wr (lp_exmok hX h0.r8 h0.xlen h9 h0.bigx)
+  xstep 2
+  clear m0 k0
+  simp only [LoopMem, RdCells, MkCells, PCells, IdCells, toW, StoreCells2]
+  rw [← h14, ← h15]
+  xrun hk stops ["ps_lines__z_ffar3"]
+  xcut (.ffar3 j p q { g with macc := lpM p q } c0 t0 P a)
+  · exact ⟨⟨(h0.setAcc _).core.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, h0.lt, h0.win, h0.rbx, h0.r8, h0.r9, h0.r10, h0.r11, h0.top, h0.due, h0.last, h0.low, h0.cnt⟩, hA, hca⟩
+  · simp only [LoopMem, RdCells, MkCells, PCells, IdCells, toW, StoreCells2]
+    rw [← h14, ← h15]
+    xsep hm
+  · exact Nat.add_lt_add_left (by decide) _
+
+set_option maxHeartbeats 4000000 in
+/-- The function read by the first form; the word of the line covers the argument. -/
+theorem z_ffar3 {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
+    (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (w : BitVec 32) (v : BitVec 64) (hwv : LpSet w v)
+    {T : MachineState → Prop}
+    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat)
+    (hfn : FnreadH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j T p q) :
+    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.ffar3 j p q g c0 t0 P a) := by
+  xenter hk
+  obtain ⟨h0, ⟨hA, hw, ha, hsi, hdx⟩, hca⟩ := hpre
   obtain ⟨-, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, -, -, -⟩ := h0.core
   have hsz := hok.1.ex.size
   have hS := hacc.1.state
   rw [← h14] at hS
   have h9 := h0.r9
   rw [← hsz] at h9
-  obtain ⟨hA, hw, ha, hsi, hdx⟩ := hpre.2
+  have htw := top_w h0.top
   have hF := h0.ln (by omega) (by omega) hw hA.nlf
   have r0 : X86WP.MemRd (Satisfies (LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t q g s.regs.rsp.toBitVec)) s.regs.rdx.toBitVec .W64
       (win x.L (off x.ls j + P.length)) :=
     hF.rd (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (g' := g) s.regs.rsp.toBitVec 0 .W64 (by decide) hdx
   have k0 := hF.rdok 0 8 (by decide) hdx
   have hrm := hF.inb (c := 64) (by omega)
-  simp only [LoopMem, PCells, IdCells, toW]
+  simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
-  xstep 3
+  xstep 5
   refine X86WP.wpS_conseq (M' := Satisfies (LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t q g s.regs.rsp.toBitVec))
-    (fun m hm => by simp only [LoopMem, PCells, IdCells, toW]; rw [← h14, ← h15]; rw [h9] at hm; xsep hm) ?_
+    (fun m hm => by simp only [LoopMem, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm) ?_
   xrun hk stops ["ps_lines__fnread"]
-  refine exit_end fun m hm => hfn g P a _ ⟨hF.same, hA, ha, hsi, hdx, ?_, fun h => Bool.noConfusion h⟩ rfl (lp_memw hwv hm)
+  refine exit_end fun m hm => hfn g P a _ ⟨hF.same, hA, ha, hsi, hca, hdx, ?_, fun h => Bool.noConfusion h⟩ rfl (lp_memw hwv hm)
   show s.regs.rbx.toBitVec + 14#64 = _
   rw [h0.rbx, BitVec.add_assoc, show (14#64) = BitVec.ofNat 64 14 from rfl, BitVec.ofNat_add_ofNat]
 
 set_option maxHeartbeats 4000000 in
-theorem z_carry {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem z_carry {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (w : BitVec 32) (v : BitVec 64) (hwv : LpSet w v)
     {T : MachineState → Prop}
-    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 : Nat)
+    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat)
     (hcarry : CarryH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T) :
-    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.carry j p q g c0) := by
+    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.carry j p q g c0 t0) := by
   xenter hk
-  obtain ⟨⟨hcore, hj, hw, hbx, hr8, hr9, hr10, hpos, hr11⟩, hlive, h13, h57, hcnt⟩ := hpre
+  obtain ⟨⟨hcore, hj, hbx, hr8, hr9, hr10, hpos, hr11, htop⟩, hlive, h13, h57, hcnt⟩ := hpre
   obtain ⟨-, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, -, -, -⟩ := id hcore
   have hsz := hok.1.ex.size
   have hS := hacc.1.state
   rw [← h14] at hS
   have h9 := hr9
   rw [← hsz] at h9
+  have htw := top_w htop
   have hsub : s.regs.r13.toBitVec - 72057594037927936#64 = s.regs.r12.toBitVec := by rw [h13]; exact BitVec.add_sub_cancel _ _
-  simp only [LoopMem, PCells, IdCells, toW]
+  simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_lines__carry"]
   rw [hsub]
@@ -165,12 +227,12 @@ theorem z_carry {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
       unfold byteAt at h57
       rw [show 2 ^ (8 * 7) = 72057594037927936 from rfl] at h57
       omega
-  refine exit_end fun m hm => hcarry g _ ⟨hcore.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, ⟨hpos, hr11⟩, ?_⟩ hcnt rfl hu (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW]; rw [← h14, ← h15]; rw [h9] at hm; xsep hm))
+  refine exit_end fun m hm => hcarry g _ ⟨hcore.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, ⟨hpos, hr11⟩, ?_⟩ hcnt rfl hu (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
   obtain ⟨d1, d2, e1, e2, e3, -, -, e4, e5⟩ := hlive
   exact MidSt.live 9 d1 d2 (by omega) (by omega) e1 e2 e3 e4 e5
 
 set_option maxHeartbeats 4000000 in
-theorem z_noroom {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem z_noroom {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (w : BitVec 32) (v : BitVec 64) (hwv : LpSet w v)
     {T : MachineState → Prop}
     (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd)

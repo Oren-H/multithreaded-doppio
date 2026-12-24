@@ -49,7 +49,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T Con
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code)
 
 theorem mc_room_acc_mono [XHost] {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : rt.toNat ≤ rt'.toNat)
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by

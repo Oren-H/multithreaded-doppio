@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F10.BiInit.MakerModel
-import ConLecheX86.Prove.F10.BiInit.Step
 import ConLecheX86.Prove.F10.BiInit.Mem
 
 open Kraken.X64

@@ -1,8 +1,11 @@
 module
 
 public import ConLecheX86.F2.Models.Head.LinkCore
+public import ConLecheX86.F2.Models.Head.UnfoldLink
+public import ConLecheX86.F2.Models.HeadTyRawLink
 public import ConLecheX86.F2.Models.Head.Bodies14
 public import ConLecheX86.F2.Models.FusedLink
+public import ConLecheX86.F2.Models.Head.MovedLink
 
 @[expose] public section
 
@@ -125,22 +128,57 @@ theorem whnfCoreStepW_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k)
     exact RunsA.pure' hs₁ ⟨.cont (B.instantiate1 V), rfl, hd',
       Expr.WScoped.instantiate1_gen hw'.2.1 0 hw'.2.2⟩
 
+/-- A rank that no definition has: a chain of the machine is one question of `whnfCore`. -/
+theorem chain_top {d j : Nat} {X W : Expr} (h : CoreChain .verified eager env true d (Above env (2 ^ 64 - 1)) j X W) : whnfCore .verified eager env d X true = .ok W := by
+  cases h with
+  | done h => exact h
+  | next _ hP _ _ =>
+    obtain ⟨K, us, cv, v, hint, xs, h1, h2, h3, h4, h5, h6⟩ := hP
+    obtain ⟨r, h7, -⟩ := limWord_lt (lim := none) h6
+    exact nomatch h7
+
+/-- **What the head machine answers for the rest of a cheap question** is con-leche's `whnfCore`. -/
+theorem coreAgainH_runs (hF : ∀ d, FnsLink P env (wmPm C fe eager k d)) {d : Nat} {s₀ : RState} {e : Handle} {E : Expr} (hs : KOKL P env fe s₀)
+    (he : s₀.store.decodeE e = some E) (hw : Expr.WScoped d E) :
+    RunsA P env fe s₀ (coreAgainH C fe eager k d e) (fun st o => ∀ v, o = some v → SimE (fun d e => whnfCore .verified eager env d e true) d E st v) := by
+  unfold coreAgainH
+  refine RunsA.bind_read (fun a s₁ h => by rw [lbrM_at] at h; cases h; rfl) fun n hn => ?_
+  rw [lbrM_at] at hn
+  split
+  · rename_i h0
+    have h0 : s₀.store.lbr e = 0 := by cases hn; exact h0
+    have hg := (gd0_of_lbr hs.wf he hw h0).1
+    have ha : s₀.store.decodeList [e] = some [E] := by
+      unfold Store.decodeList
+      rw [List.mapM_cons, he]; rfl
+    have hr := (wmCoreH_link (w := wmPt C fe eager k d) ((hF d).ranked (2 ^ 64 - 1)) hs rfl (Q := Above env (2 ^ 64 - 1)) (fun _ h => h) (args := [e]) (i := 1) (T := E) (T' := E)
+      (As := [E]) he (.inl ⟨rfl, rfl⟩) ha (Nat.le_refl 1) (hg.mono (Nat.zero_le 1)) (fun a ha => by rw [List.mem_singleton.mp ha]; exact hg)
+      (fun a ha => by rw [List.mem_singleton.mp ha]; exact h0)).mono
+      (Q' := fun st o => ∀ v, o = some v → SimE (fun d e => whnfCore .verified eager env d e true) d E st v) fun st o _ h v hv => by
+        obtain ⟨j, W, -, g2, g3, g4⟩ := h v hv
+        have h1 := chain_top g2
+        have h2 : Expr.mkAppN (E.instantiateList (List.take 1 [E]).reverse) (List.drop 1 [E]) = E := hg.closed _
+        rw [h2] at h1
+        exact ⟨W, g3, g4, h1⟩
+    exact hr
+  · exact RunsA.pure' hs fun _ h => nomatch h
+
 /-- **The loop**: con-leche's `whnfCore`; every key it stored is backed. -/
 theorem whnfCoreLoopW_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k)
     (hF : ∀ d, FnsLink P env (wmPm C fe eager k d)) (hι : IotaOK P env fe eager k) (cheap : Bool) (d : Nat) :
-    ∀ (n : Nat) (s₀ : RState) (pend : List Handle) (e : Handle) (E : Expr),
+    ∀ (n r : Nat) (s₀ : RState) (pend : List Handle) (e : Handle) (E : Expr),
       KOKL P env fe s₀ → s₀.store.decodeE e = some E → Expr.WScoped d E →
       PendH eager env cheap d s₀.store pend E →
-      RunsA P env fe s₀ (whnfCoreLoopW C fe eager k d cheap n pend e)
+      RunsA P env fe s₀ (whnfCoreLoopW C fe eager k d cheap n r pend e)
         (SimE (fun d e => whnfCore .verified eager env d e cheap) d E) := by
   intro n
   induction n with
   | zero =>
-    intro s₀ pend e E _ _ _ _
+    intro r s₀ pend e E _ _ _ _
     unfold whnfCoreLoopW
     exact RunsA.throw'
   | succ n ih =>
-    intro s₀ pend e E hs he hw hp
+    intro rl s₀ pend e E hs he hw hp
     unfold whnfCoreLoopW
     refine RunsA.bind_read (fun a s₁ h => (Red.view_ok.mp h).2) ?_
     intro v hvr
@@ -168,7 +206,7 @@ theorem whnfCoreLoopW_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k)
         subst hcf
         obtain ⟨a, b, ha, hb, hop⟩ : UEntryOKV env ((Slot.whnfCore).op eager env) s₀.store e r := by
           rcases hl with hl | hT
-          · obtain ⟨a, b, ha, hb, -, hop⟩ := (hs.memos eager).slot .whnfCore e r hl
+          · obtain ⟨a, b, ha, hb, -, hop⟩ := (hs.memos eager).slotAt .whnfCore e r hl
             exact ⟨a, b, ha, hb, hop⟩
           · exact hs.lok.getL rfl hT
         rw [he] at ha; cases ha
@@ -198,23 +236,38 @@ theorem whnfCoreLoopW_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k)
           | done _ => exact absurd hrel id
           | cont x =>
             obtain ⟨hr, hwx⟩ := hrel
-            refine RunsA.mono (ih s₁ _ e' x hs₁ hr hwx (((hp.ext hx₁).pushKey _ he₁ hw).cont hR)) ?_
-            intro st' r' _ ⟨v', hv', hwv', hop'⟩
-            exact ⟨v', hv', hwv', whnfCore_of_stepW_cont hR hop'⟩
+            have go : ∀ {s₂ : RState}, KOKL P env fe s₂ → s₁.store.Ext s₂.store → ∀ (rl : Nat) (b : Bool), RunsA P env fe s₂ (whnfCoreLoopW C fe eager k d cheap n rl (pushKey b e pend) e')
+                (SimE (fun d e => whnfCore .verified eager env d e cheap) d E) := fun {s₂} hs₂ hx₂ rl b =>
+              RunsA.mono (ih rl s₂ _ e' x hs₂ (decodeE_ext hx₂ hr) hwx (((hp.ext (hx₁.trans hx₂)).pushKey _ (decodeE_ext hx₂ he₁) hw).cont hR)) fun st' r' _ ⟨v', hv', hwv', hop'⟩ =>
+                ⟨v', hv', hwv', whnfCore_of_stepW_cont hR hop'⟩
+            dsimp only
+            split
+            · rename_i hck
+              obtain rfl : cheap = true := (Bool.and_eq_true_iff.mp hck).1
+              split
+              · refine RunsA.bind (coreAgainH_runs hF hs₁ hr hwx) fun o s₂ _ hs₂ hx₂ ho => ?_
+                cases o with
+                | some a =>
+                  obtain ⟨W, h1, h2, h3⟩ := ho a rfl
+                  exact RunsA.pure' hs₂ ⟨W, h1, h2, whnfCore_of_stepW_cont hR h3⟩
+                | none => exact go hs₂ hx₂ _ _
+              · exact go hs₁ (Store.Ext.refl _) _ _
+            · exact go hs₁ (Store.Ext.refl _) _ _
 
 /-- **`whnfCore`'s body** is con-leche's `whnfCore`. -/
 theorem whnfCoreBodyW_spec (henv : EnvWF env) (hk : KnotSpec P env fe eager k) (hF : ∀ d, FnsLink P env (wmPm C fe eager k d)) (c : Bool) :
     BodySpec P env fe (whnfCoreBodyW C fe eager k c) (fun d e => whnfCore .verified eager env d e c) :=
-  bodySpec_of_runsA fun s₀ d i e hs hd hw => whnfCoreLoopW_runs henv hk hF (iotaOK_of_sim henv hk) c d _ s₀ [] i e hs hd hw PendH.nil
+  bodySpec_of_runsA fun s₀ d i e hs hd hw => by
+    unfold whnfCoreBodyW
+    exact RunsA.bind_read (fun a s₁ h => (Red.view_ok.mp h).2) fun v _ => whnfCoreLoopW_runs henv hk hF (iotaOK_of_sim henv hk) c d _ _ s₀ [] i e hs hd hw PendH.nil
 
-/-- **`whnf`'s body** is con-leche's `whnf`. -/
+/-- **`whnf`'s body** is con-leche's `whnf`, and what it answers is counted. -/
 theorem whnfBodyW_spec (henv : EnvWF env) (hk : KnotSpec P env fe eager k) (hF : ∀ d, FnsLink P env (wmPm C fe eager k d)) :
-    BodySpec P env fe (whnfBodyW C fe eager k) (whnf .verified eager env) := by
-  refine bodySpec_of_runs fun s₀ d i e hs hd hw => ?_
-  have loop : Runs P env fe s₀ (whnfLoopFH k fe d whnfLoopFuel i) (SimE (whnf .verified eager env) d e) :=
+    BodySpecS P env fe eager .whnf (whnfBodyW C fe eager k) := by
+  refine fun s₀ d i e hs hd hw => triple_iff_run.mpr ?_
+  have loop : Runs P env fe s₀ (whnfLoopFH k fe d ConLecheX86.Link.RoundBudget.ownRounds i) (fun st r => SimE (whnf .verified eager env) d e st r ∧ SlotCount P env eager st .whnf e) :=
     triple_iff_run.mp (whnfBodyFH_spec henv eager k hk s₀ d i e hs hd hw)
   unfold whnfBodyW
-  dsimp only
   refine Runs.bind_read (fun a s₁ h => by rw [lbrM_at] at h; cases h; rfl) fun n hn => runs_ite (fun h0 => ?_) fun _ => loop
   have h0 : s₀.store.lbr i = 0 := by rw [lbrM_at] at hn; cases hn; exact h0
   refine Runs.bind (wmRunG_link (SN := .anonymous) (hF d) hs area_zero_wf hd hw h0 fun h => nomatch h) fun o s₁ _ hs₁ hx₁ ho => ?_
@@ -228,14 +281,15 @@ theorem whnfBodyW_spec (henv : EnvWF env) (hk : KnotSpec P env fe eager k) (hF :
     | false => exact Runs.pure' hs₁ h
 
 /-- **The bodies with the head machine are con-leche's**, where those before are and the comparison's is. -/
-theorem headBodies_ok {dq : Bool → KnotH → Nat → Handle → Handle → RM Bool} (henv : EnvWF env) (hB : BodiesOK P env fe (m3BodiesU5 fe))
+theorem headBodies_ok {F : RawFns} {dq : Bool → KnotH → Nat → Handle → Handle → RM Bool} (henv : EnvWF env) (hB : BodiesOK P env fe (m3BodiesU5 fe))
+    (hR : RawOK P env fe F)
     (hF : ∀ eager k, KnotSpec P env fe eager k → ∀ d, FnsLink P env (wmPm C fe eager k d))
-    (hdq : ∀ eager k, KnotSpec P env fe eager k → BodySpecV P env fe (dq eager k) (isDefEqCore .verified eager env)) : BodiesOK P env fe (headBodies C fe dq) where
+    (hdq : ∀ eager k, KnotSpec P env fe eager k → BodySpecV P env fe (dq eager k) (isDefEqCore .verified eager env)) : BodiesOK P env fe (headBodies C fe F dq) where
   whnfCore := fun _ _ hk c => whnfCoreBodyW_spec henv hk (hF _ _ hk) c
   whnf := fun _ _ hk => whnfBodyW_spec henv hk (hF _ _ hk)
-  infer := hB.infer
+  infer := inferBodyRH_link hR henv
   inferIO := hB.inferIO
-  defeq := hdq
+  defeq := fun eager k hk => Moved.movedBody_spec henv (hdq eager k hk)
   inferW := hB.inferW
 
 end ConLecheX86.Link.Head

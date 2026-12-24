@@ -128,13 +128,25 @@ theorem kDeclKeep_ruleBodyCompute (fe : EnvV) (key : Handle × Handle × Handle)
 
 /-! ## Literals to constructors -/
 
-theorem kDeclKeep_litToCtorIfNatH (fe : EnvV) (e : Handle) :
-    KDeclKeep (litToCtorIfNatH fe e) := by
+theorem kDeclKeep_putWhnfM (fe : EnvV) (eager : Bool) (k v : Handle) : KDeclKeep (putWhnfM fe eager k v) := by
+  unfold putWhnfM
+  refine kDeclKeep_bind (kDeclKeep_freshH fe k) (fun _ => kDeclKeep_modify (fun s => ?_))
+  split
+  · rw [store_xPut]
+  · split <;> rfl
+
+theorem kDeclKeep_keepLongH (fe : EnvV) (eager : Bool) (n : Nat) (c e : Handle) : KDeclKeep (keepLongH fe eager n c e) := by
+  unfold keepLongH
+  exact kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => kDeclKeep_ite (kDeclKeep_putWhnfM _ _ _ _) (kDeclKeep_pure _))
+
+theorem kDeclKeep_litToCtorIfNatH (fe : EnvV) (eager : Bool) (e : Handle) :
+    KDeclKeep (litToCtorIfNatH fe eager e) := by
   unfold litToCtorIfNatH
   refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_view e)) (fun v => ?_)
   split
   · refine kDeclKeep_bind (kDeclKeep_Red_natLitH fe) (fun b => ?_)
-    exact kDeclKeep_ite (kDeclKeep_Red_natLitToCtor _) (kDeclKeep_pure _)
+    exact kDeclKeep_ite (kDeclKeep_bind (kDeclKeep_Red_natLitToCtor _) (fun _ => kDeclKeep_bind (kDeclKeep_keepLongH _ _ _ _ _) (fun _ => kDeclKeep_pure _)))
+      (kDeclKeep_pure _)
   · exact kDeclKeep_pure _
 
 /-! ## The certificate block -/
@@ -211,8 +223,8 @@ theorem kDeclKeep_majorIsProofH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eage
 
 /-- `formerNeverZeroH`: the stored type's residual sort substituted, or the former walked down. -/
 theorem kDeclKeep_formerNeverZeroH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : Bool)
-    (cvT : CValH) (caps : IndCapsH) (us : List Handle) :
-    KDeclKeep (formerNeverZeroH fe eager K cvT caps us) := by
+    (d : Nat) (cvT : CValH) (caps : IndCapsH) (us : List Handle) :
+    KDeclKeep (formerNeverZeroH fe eager K d cvT caps us) := by
   unfold formerNeverZeroH
   refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_formerResSortH _)) (fun o => ?_)
   split
@@ -224,15 +236,15 @@ theorem kDeclKeep_formerNeverZeroH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (e
     · exact kDeclKeep_of_stateSame (kStateSame_Red_zeronessNeverD _)
     · exact kDeclKeep_pure _
 
-theorem kDeclKeep_iotaCase3H {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : Bool) (isK : Bool)
+theorem kDeclKeep_iotaCase3H {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : Bool) (d : Nat) (isK : Bool)
     (induct : Handle) (us : List Handle) :
-    KDeclKeep (iotaCase3H fe eager K isK induct us) := by
+    KDeclKeep (iotaCase3H fe eager K d isK induct us) := by
   unfold iotaCase3H
   refine kDeclKeep_ite (kDeclKeep_pure _) ?_
   refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_ctorFamilyH fe induct)) (fun cf => ?_)
   split
   · refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
-    exact kDeclKeep_bind (kDeclKeep_formerNeverZeroH hK fe eager _ _ us) (fun _ =>
+    exact kDeclKeep_bind (kDeclKeep_formerNeverZeroH hK fe eager _ _ _ us) (fun _ =>
       kDeclKeep_pure _)
   · exact kDeclKeep_pure _
 
@@ -275,7 +287,7 @@ theorem kDeclKeep_ite_bind {α β : Type} {c : Prop} [Decidable c] {a b : RM α}
     KDeclKeep (if c then a >>= k else b >>= k) :=
   kDeclKeep_ite (kDeclKeep_bind ha hk) (kDeclKeep_bind hb hk)
 
-macro "kleaf" : tactic => `(tactic| first
+macro "kleaf" : tactic => `(tactic| with_reducible (first
   | exact kDeclKeep_pure _
   | exact kDeclKeep_throw _
   | exact kDeclKeep_Red_mkE _
@@ -322,33 +334,33 @@ macro "kleaf" : tactic => `(tactic| first
   | exact kDeclKeep_projNodesH _ _ _
   | exact kDeclKeep_paramLs _
   | exact kDeclKeep_pinArgsH _ _ _ _ _
-  | exact kDeclKeep_litToCtorIfNatH _ _
+  | exact kDeclKeep_litToCtorIfNatH _ _ _
   | exact kDeclKeep_instLevelParamsH _ _ _
   | exact kDeclKeep_constTyAtFH _ (kDeclKeep_constTyCompute _) _
-  | exact kDeclKeep_ruleBodyAtH _ (kDeclKeep_ruleBodyCompute _) _)
+  | exact kDeclKeep_ruleBodyAtH _ (kDeclKeep_ruleBodyCompute _) _))
 
 macro "kcone" : tactic => `(tactic|
   (try simp only []
    repeat' (first
+     | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
+     | with_reducible refine kDeclKeep_ite ?_ ?_
      | kleaf
-     | exact hK.whnf _ _
-     | exact hK.infer _ _
-     | exact hK.inferIO _ _
-     | exact hK.defeq _ _ _
-     | exact hK.whnfCore _ _ _
-     | exact kDeclKeep_proofIrrelH hK _ _ _ _ _
-     | exact kDeclKeep_isPropTypeH hK _ _ _ _
-     | exact kDeclKeep_defEqListH hK _ _ _ _ _
-     | exact kDeclKeep_formerSortLoopH hK _ _ _
-     | exact kDeclKeep_formerNeverZeroH hK _ _ _ _ _
-     | exact kDeclKeep_iotaCase3H hK _ _ _ _ _
-     | exact kDeclKeep_iotaCertsFullH hK _ _ _ _ _
-     | exact kDeclKeep_iotaIndexOkH hK _ _ _ _ _ _ _ _ _
-     | exact kDeclKeep_majorIsProofH hK _ _ _ _ _
-     | exact kDeclKeep_majorToCtorH hK _ _ _ _ _ _ _
-     | exact kDeclKeep_prepareMajorH hK _ _ _ _ _ _ _
-     | refine kDeclKeep_ite ?_ ?_
-     | refine kDeclKeep_bind ?_ (fun _ => ?_)
+     | with_reducible exact hK.whnf _ _
+     | with_reducible exact hK.infer _ _
+     | with_reducible exact hK.inferIO _ _
+     | with_reducible exact hK.defeq _ _ _
+     | with_reducible exact hK.whnfCore _ _ _
+     | with_reducible exact kDeclKeep_proofIrrelH hK _ _ _ _ _
+     | with_reducible exact kDeclKeep_isPropTypeH hK _ _ _ _
+     | with_reducible exact kDeclKeep_defEqListH hK _ _ _ _ _
+     | with_reducible exact kDeclKeep_formerSortLoopH hK _ _ _
+     | with_reducible exact kDeclKeep_formerNeverZeroH hK _ _ _ _ _ _
+     | with_reducible exact kDeclKeep_iotaCase3H hK _ _ _ _ _ _
+     | with_reducible exact kDeclKeep_iotaCertsFullH hK _ _ _ _ _
+     | with_reducible exact kDeclKeep_iotaIndexOkH hK _ _ _ _ _ _ _ _ _
+     | with_reducible exact kDeclKeep_majorIsProofH hK _ _ _ _ _
+     | with_reducible exact kDeclKeep_majorToCtorH hK _ _ _ _ _ _ _
+     | with_reducible exact kDeclKeep_prepareMajorH hK _ _ _ _ _ _ _
      | split)))
 
 /-! ## The major's rescues and the step -/
@@ -430,14 +442,14 @@ theorem kDeclKeep_prepareMajorH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eage
          if p = true then pure vE
          else do
            let m0 ← K.whnf d vE.expr
-           let m1 ← litToCtorIfNatH fe m0
+           let m1 ← litToCtorIfNatH fe eager m0
            majorToCtorH fe eager K d recName isK rules m1) := by
     intro vE succ
     refine kDeclKeep_ite (kDeclKeep_pure _) ?_
     refine kDeclKeep_bind (kDeclKeep_majorIsProofH hK fe eager d rules _) (fun p => ?_)
     refine kDeclKeep_ite (kDeclKeep_pure _) ?_
     refine kDeclKeep_bind (hK.whnf d _) (fun m0 => ?_)
-    refine kDeclKeep_bind (kDeclKeep_litToCtorIfNatH fe m0) (fun m1 => ?_)
+    refine kDeclKeep_bind (kDeclKeep_litToCtorIfNatH fe eager m0) (fun m1 => ?_)
     exact kDeclKeep_majorToCtorH hK fe eager d recName isK rules m1
   have mid : ∀ vE : MajorViewH, KDeclKeep
       (if vE.isCtor = true then isNatSuccAppH vE.expr >>= fun succ =>
@@ -447,7 +459,7 @@ theorem kDeclKeep_prepareMajorH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eage
             if p = true then pure vE
             else do
               let m0 ← K.whnf d vE.expr
-              let m1 ← litToCtorIfNatH fe m0
+              let m1 ← litToCtorIfNatH fe eager m0
               majorToCtorH fe eager K d recName isK rules m1)
        else (pure false : RM Bool) >>= fun succ =>
          (if (vE.isCtor && !succ) = true then pure vE
@@ -456,7 +468,7 @@ theorem kDeclKeep_prepareMajorH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eage
             if p = true then pure vE
             else do
               let m0 ← K.whnf d vE.expr
-              let m1 ← litToCtorIfNatH fe m0
+              let m1 ← litToCtorIfNatH fe eager m0
               majorToCtorH fe eager K d recName isK rules m1)) :=
     fun vE => kDeclKeep_ite_bind (kDeclKeep_isNatSuccAppH _) (kDeclKeep_pure _) (post vE)
   unfold prepareMajorH
@@ -491,7 +503,7 @@ theorem kDeclKeep_iotaRecH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : B
         cases hfire : rl.fire with
         | nested lvls pins =>
           refine kDeclKeep_bind (kDeclKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kDeclKeep_bind (kDeclKeep_iotaCase3H hK _ _ _ _ _) (fun _ => ?_)
+          refine kDeclKeep_bind (kDeclKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
           refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
           refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kDeclKeep_bind (kDeclKeep_isEquivListLH _ _) (fun _ => ?_)
@@ -509,7 +521,7 @@ theorem kDeclKeep_iotaRecH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : B
         | plain =>
           refine kDeclKeep_bind (kDeclKeep_paramLs _) (fun _ => ?_)
           refine kDeclKeep_bind (kDeclKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kDeclKeep_bind (kDeclKeep_iotaCase3H hK _ _ _ _ _) (fun _ => ?_)
+          refine kDeclKeep_bind (kDeclKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
           refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
           refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kDeclKeep_bind (kDeclKeep_isEquivListLH _ _) (fun _ => ?_)
@@ -526,7 +538,7 @@ theorem kDeclKeep_iotaRecH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : B
           exact kDeclKeep_iotaIndexOkH hK _ _ _ _ _ _ _ _ _
         | levels lvls =>
           refine kDeclKeep_bind (kDeclKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kDeclKeep_bind (kDeclKeep_iotaCase3H hK _ _ _ _ _) (fun _ => ?_)
+          refine kDeclKeep_bind (kDeclKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
           refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
           refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kDeclKeep_bind (kDeclKeep_isEquivListLH _ _) (fun _ => ?_)

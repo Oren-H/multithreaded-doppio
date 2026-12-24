@@ -69,7 +69,7 @@ theorem kids_of_decodeE {st : Store} {h : Handle} {v : NodeE} (hd : (st.decodeE 
     have hv' := decodeE_bvar_inv hE
     rw [hv] at hv'; cases hv'; trivial
   | fvar idx ety =>
-    obtain ⟨ty, hv', -⟩ := decodeE_fvar_inv hE
+    obtain ⟨_, ty, -, hv', -⟩ := decodeE_fvar_inv hE
     rw [hv] at hv'; cases hv'; trivial
   | sort u =>
     obtain ⟨uh, hv', -⟩ := decodeE_sort_inv hE

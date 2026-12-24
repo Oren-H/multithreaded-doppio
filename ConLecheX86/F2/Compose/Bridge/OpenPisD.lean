@@ -59,7 +59,7 @@ theorem openPisDC_of_openPisC (T : TierI) {nd nw : Nat} {e : Int64} (hnd : 48 + 
     · show KAcc T.V t'.noMem.regs.r14.toBitVec t'.noMem.regs.r15.toBitVec y'.x
       rw [h14, h15]; exact hkacc
     · show RdOK t'.noMem.regs.r15.toBitVec (4 * y'.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hkacc.1.2.1
+      rw [h15]; exact hkacc.1.2.1
     · show ConLecheX86.Prove.F11.IbRoomAcc t'.noMem.regs.r14.toBitVec y'.rt y'.rl
       rw [h14]; exact hiba
   ·

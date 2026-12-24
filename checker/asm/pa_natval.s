@@ -4,11 +4,13 @@
         .globl  pa_natval
         .type   pa_natval, @function
 pa_natval:
-        movq    1064(%r14), %rax
+        movq    1072(%r14), %rax
         cmpq    %rax, %rdi
-        jne     cl_decline
-        cmpq    1072(%r14), %rdi
         jae     cl_decline
+        movq    1040(%r14), %r10
+        cmpl    $0, (%r10,%rdi,4)
+        jne     cl_reject
+        pushq   %rdi
         testq   %rdx, %rdx
         je      cl_reject
         cmpq    $19, %rdx
@@ -28,9 +30,7 @@ pa_natval__loop:
         jmp     pa_natval__loop
 pa_natval__small:
         movq    %rax, %rdi
-        subq    $8, %rsp
         callq   st_mk_natlit
-        addq    $8, %rsp
         jmp     pa_natval__bind
 pa_natval__big:
         xorl    %ecx, %ecx
@@ -46,14 +46,18 @@ pa_natval__chk:
 pa_natval__dec:
         movq    %rsi, %rdi
         movq    %rdx, %rsi
-        subq    $8, %rsp
         callq   nat_from_dec
-        addq    $8, %rsp
 pa_natval__bind:
-        movq    1064(%r14), %rcx
+        popq    %rcx
         movq    1040(%r14), %rdx
+        cmpq    4048(%r14), %rcx
+        jae     pa_natval__xmask1
+        movl    $0, -536868800(%rdx,%rcx,4)
+pa_natval__xmask1:
         movl    %eax, (%rdx,%rcx,4)
-        addq    $1, %rcx
-        movq    %rcx, 1064(%r14)
+        cmpq    1064(%r14), %rcx
+        jne     pa_gap
+        addq    $1, 1064(%r14)
         retq
+    retq
         .size   pa_natval, .-pa_natval

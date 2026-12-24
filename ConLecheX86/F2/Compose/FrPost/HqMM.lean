@@ -1,16 +1,14 @@
 import ConLecheX86.F2.Compose.FrPost.HqJ5Stmt
 import ConLecheX86.Compose.FrPost.FrMainBlockJ5M
-import ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5
+import ConLecheX86.F2.Compose.FrPost.CellsHalfJ5
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM

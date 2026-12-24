@@ -1,5 +1,9 @@
 import ConLecheX86.F2.Prove.Kept.TypePutC
-import ConLecheX86.Prove.Kept.XPutC
+import ConLecheX86.Prove.Kept.PutView
+import ConLecheX86.Prove.Kept.PutLemmas
+import ConLecheX86.Prove.Kept.Fresh
+import ConLecheX86.Prove.Kept.LmPutC
+import ConLecheX86.Prove.Kept.XGetC
 
 open Kraken.X64
 
@@ -51,27 +55,95 @@ def lAfter (x : Args) (img' : StoreImg2) : LImg :=
   | some k => if ConLecheX86.F2.Prove.Kept.nres img'.us x.h = true ∧ x.fx.ovl ≠ 0#64 then x.l.put k x.h x.q
     else x.l
 
+/-! ## Every memo number: the put by the call's slot -/
+
+/-- The record slot of a put: memo 4 of the plain tower has slot 6 outside a phase, none inside one (`XGet.slotN`). -/
+def Args.sl (x : Args) : Option Nat := XGet.slotN x.e x.f x.fx.ovl.toNat
+
+/-- `Post` by the call's slot. -/
+def PostN (x : Args) (st' : Store) (img' : StoreImg2) : Prop :=
+  match x.sl with
+  | none => st' = x.fx.st ∧ img' = x.fx.img
+  | some _ =>
+    if ConLecheX86.F2.Prove.Kept.nres x.fx.img.us x.h then
+      freshStore x.fx.st x.fx.V x.fx.h = some st' ∧ StoreImgOK2 st' img' ∧ FreshWords x.fx.st x.fx.img img'
+    else st' = x.fx.st ∧ img' = x.fx.img
+
+/-- `xAfter` by the call's slot. -/
+def xAfterN (x : Args) (img' : StoreImg2) : XImg :=
+  match x.sl with
+  | none => x.t
+  | some k => if ConLecheX86.F2.Prove.Kept.nres img'.us x.h then x.t else x.t.putK k x.h x.v
+
+/-- `lAfter` by the call's slot. -/
+def lAfterN (x : Args) (img' : StoreImg2) : LImg :=
+  match x.sl with
+  | none => x.l
+  | some k => if ConLecheX86.F2.Prove.Kept.nres img'.us x.h = true ∧ x.fx.ovl ≠ 0#64 then x.l.put k x.h x.q
+    else x.l
+
+/-- Beside memo 4 of the plain tower the slot is the tower's. -/
+theorem Args.sl_eq {x : Args} (h : ¬ (x.e = false ∧ x.f = 4)) : x.sl = XImg.xslot x.e x.f := by
+  unfold Args.sl XGet.slotN; rw [if_neg h]
+
+/-- Memo 4 of the plain tower. -/
+theorem Args.sl_want {x : Args} (he : x.e = false) (hf : x.f = 4) : x.sl = if x.fx.ovl = 0#64 then some 6 else none := by
+  unfold Args.sl XGet.slotN; rw [if_pos ⟨he, hf⟩]
+  by_cases h : x.fx.ovl = 0#64
+  · rw [if_pos h, if_pos (by rw [h]; rfl)]
+  · have h1 : ¬ x.fx.ovl.toNat = 0 := fun h0 => h (BitVec.eq_of_toNat_eq h0)
+    rw [if_neg h, if_neg h1]
+
+theorem postN_eq {x : Args} (h : ¬ (x.e = false ∧ x.f = 4)) : PostN x = Post x := by
+  funext st' img'; unfold PostN Post; rw [Args.sl_eq h]
+
+theorem xAfterN_eq {x : Args} (h : ¬ (x.e = false ∧ x.f = 4)) : xAfterN x = xAfter x := by
+  funext img'; unfold xAfterN xAfter; rw [Args.sl_eq h]
+
+theorem lAfterN_eq {x : Args} (h : ¬ (x.e = false ∧ x.f = 4)) : lAfterN x = lAfter x := by
+  funext img'; unfold lAfterN lAfter; rw [Args.sl_eq h]
+
 variable [XHost]
 
-def xPutC : Contract Args where
-  pre x t := fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx x.fx.img (t.regs.rsp.toBitVec - 32#64) ∗
+/-- **The contract of `kr_x_put` at every memo number** (reservation 72: in front of `kr_far_x`). -/
+def xPutNC : Contract Args where
+  pre x t := fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx x.fx.img (t.regs.rsp.toBitVec - 56#64) ∗
     (XCells t.regs.r14.toBitVec x.t ∗ TowerCell t.regs.r14.toBitVec x.e ∗ (LCells t.regs.r14.toBitVec x.l ∗
       ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen)))
   args x t := t.regs.rdi.toBitVec.toNat = x.h ∧ x.fx.h = x.h ∧ x.h < x.fx.img.us.length ∧
     x.fx.img.us.length ≤ 2 ^ 32 ∧ t.regs.rsi.toBitVec.toNat % 2 ^ 32 = x.f ∧
-    t.regs.rdx.toBitVec.toNat % 2 ^ 32 = x.v ∧ FreshOK x.fx ∧ XOK x.t ∧ LOK x.l ∧ t.regs.rdx.toBitVec = x.q
+    t.regs.rdx.toBitVec.toNat % 2 ^ 32 = x.v ∧ FreshOK x.fx ∧ XOK x.t ∧ LOK x.l ∧ t.regs.rdx.toBitVec = x.q ∧
+    x.fx.lo.toNat + 72 ≤ t.regs.rsp.toBitVec.toNat
+  post x t _ := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ⌜PostN x st' img'⌝ ∗
+    (fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx img' (t.regs.rsp.toBitVec - 56#64) ∗
+      (XCells t.regs.r14.toBitVec (xAfterN x img') ∗ TowerCell t.regs.r14.toBitVec x.e ∗
+        (LCells t.regs.r14.toBitVec (lAfterN x img') ∗
+          ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen))))
+  ends _ t a s := GiveUpAt t a s
+  acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx.img ∧
+    StackArea x.fx.lo (t.regs.rsp.toBitVec - 72#64) ∧ WrOK x.t.mbase (8 * x.t.slots.length) ∧
+    WrOK x.t.rbase (8 * x.t.recs.length) ∧ WrOK x.l.base (8 * x.l.ws.length)
+
+def xPutC : Contract Args where
+  pre x t := fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx x.fx.img (t.regs.rsp.toBitVec - 56#64) ∗
+    (XCells t.regs.r14.toBitVec x.t ∗ TowerCell t.regs.r14.toBitVec x.e ∗ (LCells t.regs.r14.toBitVec x.l ∗
+      ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen)))
+  args x t := t.regs.rdi.toBitVec.toNat = x.h ∧ x.fx.h = x.h ∧ x.h < x.fx.img.us.length ∧
+    x.fx.img.us.length ≤ 2 ^ 32 ∧ t.regs.rsi.toBitVec.toNat % 2 ^ 32 = x.f ∧
+    t.regs.rdx.toBitVec.toNat % 2 ^ 32 = x.v ∧ FreshOK x.fx ∧ XOK x.t ∧ LOK x.l ∧ t.regs.rdx.toBitVec = x.q ∧
+    x.fx.lo.toNat + 72 ≤ t.regs.rsp.toBitVec.toNat ∧ ¬ (x.e = false ∧ x.f = 4)
   post x t _ := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ⌜Post x st' img'⌝ ∗
-    (fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx img' (t.regs.rsp.toBitVec - 32#64) ∗
+    (fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx img' (t.regs.rsp.toBitVec - 56#64) ∗
       (XCells t.regs.r14.toBitVec (xAfter x img') ∗ TowerCell t.regs.r14.toBitVec x.e ∗
         (LCells t.regs.r14.toBitVec (lAfter x img') ∗
           ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen))))
   ends _ t a s := GiveUpAt t a s
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx.img ∧
-    StackArea x.fx.lo (t.regs.rsp.toBitVec - 48#64) ∧ WrOK x.t.mbase (8 * x.t.slots.length) ∧
+    StackArea x.fx.lo (t.regs.rsp.toBitVec - 72#64) ∧ WrOK x.t.mbase (8 * x.t.slots.length) ∧
     WrOK x.t.rbase (8 * x.t.recs.length) ∧ WrOK x.l.base (8 * x.l.ws.length)
 
 theorem xPutC_pre (x : Args) (t : MachineData) :
-    xPutC.pre x t = (fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx x.fx.img (t.regs.rsp.toBitVec - 32#64) ∗
+    xPutC.pre x t = (fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx x.fx.img (t.regs.rsp.toBitVec - 56#64) ∗
       (XCells t.regs.r14.toBitVec x.t ∗ TowerCell t.regs.r14.toBitVec x.e ∗ (LCells t.regs.r14.toBitVec x.l ∗
         ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen)))) := rfl
 

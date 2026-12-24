@@ -2,6 +2,7 @@ import ConLecheX86.Prove.F9.LpsNodup
 import ConLecheX86.Prove.F9.LpsNodupRO
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
+import ConLecheX86.Prove.F9.LpsNodupROText
 
 open Kraken.X64
 

@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.Frame
 public import ConLecheX86.M4b.Shim
 public import ConLecheX86.M4b.Proof.Facts.Decode
@@ -108,7 +107,7 @@ theorem RunAux.intern_step {s s' : σ} {v : Node} {h : Handle}
     have hs := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hx, hn, -⟩ := Link.intern_spec hok.wf hk hi
     have hg := Link.Kept.intern_grows hok.wf hk hi
-    exact ⟨⟨⟨by rw [hs]; exact hwf'⟩, by rw [hs]; exact hx,
+    exact ⟨⟨⟨by rw [hs]; exact hwf', by rw [hs]; exact hx.ctx.trans hok.ctx⟩, by rw [hs]; exact hx,
       fun P env V hk0 => (hI (σ := σ)).grow hk0 hg hwf'⟩, by rw [hs]; exact hn⟩
 
 end Frame
@@ -261,7 +260,7 @@ variable {σ : Type} [IndCtx σ] [IndLaw σ]
 theorem internE_run {s s' : σ} {w : NodeE} {h : Handle}
     (hok : StateOK s) (hv : (IndCtx.store s).KidsOK (.e w))
     (hrun : internE w s = .ok (h, s')) :
-    PStep s s' ∧ (IndCtx.store s').decodeE h = DecodeAux.denoteEView (IndCtx.store s') w := by
+    PStep s s' ∧ (IndCtx.store s').decodeE h = DecodeAux.denoteEView (IndCtx.store s') h w := by
   obtain ⟨hp, hn⟩ := RunAux.intern_step hok hv hrun
   refine ⟨hp, ?_⟩
   rw [Link.decodeE_of_view hp.ok.wf (Link.viewE_of_node hn)]
@@ -499,10 +498,11 @@ theorem internFVarE_run {s s' : σ} {k : Nat} {ty : Handle} {tyP : Expr}
     {h : Handle} (hok : StateOK s) (hty : (IndCtx.store s).decodeE ty = some tyP)
     (hrun : internFVarE k ty s = .ok (h, s')) :
     PStep s s' ∧ (IndCtx.store s').decodeE h = some (.fvar k tyP) := by
+  obtain ⟨hk, hrun⟩ := internFVarE_inv hrun
   obtain ⟨hstep, hd⟩ := internE_run hok (viewOK_fvar (by rw [hty]; rfl)) hrun
   refine ⟨hstep, ?_⟩
   rw [hd]
-  simp only [DecodeAux.denoteEView, denote_ext hty hstep.ext, Option.map_some]
+  simp only [DecodeAux.denoteEView, denote_ext hty hstep.ext, Option.map_some, hstep.ok.ctx, Store.numIn_nil hk]
 
 /-- con-ron `internLetEE_run`: `internE` at a `.letE`. -/
 theorem internLetEE_run {s s' : σ} {ty v b : Handle} {tyP vP bP : Expr}
@@ -569,7 +569,7 @@ denotation. -/
 theorem denote_view_tag {st : Store} (hwf : st.WF) {h : Handle} {e : Expr}
     (hd : st.decodeE h = some e) :
     ∃ v, st.viewE? h = some v ∧ DecodeAux.tag st h = DecodeAux.nodeTag v ∧
-      DecodeAux.denoteEView st v = some e := by
+      DecodeAux.denoteEView st h v = some e := by
   obtain ⟨v, hv⟩ := RunAux.denoteE_view hd
   exact ⟨v, hv, Store.tagOf_of_view hv, by rw [← denoteE_view_eq hwf hv]; exact hd⟩
 
@@ -685,7 +685,7 @@ denotation: the term is that free variable. -/
 theorem denote_of_viewFVarIdx {st : Store} (hwf : st.WF) {a : Handle} {j : Nat}
     {aP : Expr} (htg : (DecodeAux.tag st a == ETag.fvar) = true)
     (hj : DecodeAux.viewFVarIdx st a = some j)
-    (hd : st.decodeE a = some aP) : ∃ t, aP = .fvar j t := by
+    (hd : st.decodeE a = some aP) : ∃ t, aP = .fvar (Store.numIn st.ctx a j) t := by
   simp only [DecodeAux.viewFVarIdx] at hj
   split at hj
   · rename_i k ty hv

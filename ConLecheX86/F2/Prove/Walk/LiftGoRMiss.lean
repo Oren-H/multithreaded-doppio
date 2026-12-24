@@ -269,7 +269,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
       obtain ⟨i, rfl⟩ := (rMiss_tag1 _).mp h1
       exact hnb i hv
     as_aux_lemma =>
-      xrun hk
+      xstep 10
       ·
         xcut .notapp
         · exact ⟨⟨by show s.regs.rsp.toBitVec - 16#64 = _; rw [hsp], h13', h14, h15, hdf, hkept, hal_t, hge,

@@ -1,12 +1,7 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.FlushCone.Cap16.PromoteArea
 import ConLecheX86.F2.FlushCone.Cap16.PromoteCode2
 import ConLecheX86.FlushCone.Cap16.PartCode648
 import ConLecheX86.FlushCone.Cap16.PromoteLeafHelp
-import ConLecheX86.FlushCone.Cap16.PromoteGoCuts
-import ConLecheX86.FlushCone.Cap16.PartSrcBelow
-import ConLecheX86.FlushCone.Cap16.ScratchCarry
-import ConLecheX86.M1.LinkIntern
 import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.F2.Prove.Env.Base
 import X86WP.Loop.Tactic
@@ -207,12 +202,7 @@ theorem PromotedList.ext {sb : Nat} {src st st' : Store} {l l' : List Handle}
 
 omit [XHost] in
 /-- The store's image only grows, twice. -/
-theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c :=
-  ⟨h2.len.trans h1.len, fun j hj => (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj),
-    Nat.le_trans h1.top h2.top, by
-      obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h1.tabs
-      obtain ⟨b1, b2, b3, b4, b5, b6⟩ := h2.tabs
-      exact ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩⟩
+theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 omit [XHost] in
 theorem any_frame {A R : SepProp} {m : Mem 64} (hm : m ⊨ A ∗ R) : m ⊨ anyHeap ∗ R :=

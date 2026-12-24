@@ -28,6 +28,7 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.Prove.F7.IotaRecA
+import ConLecheX86.F2.Gen.HideBV
 
 open Kraken.X64
 
@@ -327,9 +328,9 @@ theorem rd_unit8 {P F : SepProp} {a idx : BitVec 64} {us : List (BitVec 32)} {o 
   MemRd.of_words32_ix (c := 8) rfl rfl (by omega) (by decide) h hb
 
 /-- The access check of a load at unit `o` of a unit list at `a`. -/
-theorem rdok_unit [XHost] {a r : BitVec 64} {N o c n : Nat} (hw : WrOK a N) (hr : r = a + BitVec.ofNat 64 (4 * o))
+theorem rdok_unit [XHost] {a r : BitVec 64} {N o c n : Nat} (hw : RdOK a N) (hr : r = a + BitVec.ofNat 64 (4 * o))
     (hb : 4 * o + c + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK (r + BitVec.ofNat 64 c) n := by
-  refine RdOK.within_wr hw ?_
+  refine hw.within ?_
   have e : r + BitVec.ofNat 64 c - a = BitVec.ofNat 64 (4 * o + c) := by
     rw [hr, BitVec.ofNat_add]; bv_omega
   rw [e, BitVec.toNat_ofNat]
@@ -566,7 +567,7 @@ theorem k_ctor {k : Nat} (hk : XInfixAt code k)
   have hrE : EnvRep σ1.store x.fe x1.img x.x.env := by rw [← he1]; exact hrep1.2.2.1.1
   have hacc1 : KAcc (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x1 := ConLecheX86.F2.Prove.F7.KAcc.of_geom hacc hgeo1
   have heA : EnvAcc x.x.env := hacc.2.2.1
-  xrun hk
+  xstep 6
   ·
     rename_i hz
     exact absurd hz (ConLecheX86.F2.Prove.Env.CRecAt.rax_ne_zero hrE hCR')
@@ -603,13 +604,13 @@ theorem k_ctor {k : Nat} (hk : XInfixAt code k)
     have hvH : σ1.store.viewE? hh = some (.const cj usj) := by rw [hH]; exact hvH0
     have hrdx2' : s2.regs.rdx.toBitVec.toNat = hh := hrdx2
     have hrax2' : s2.regs.rax.toBitVec.toNat = km := hrax2
-    xrun hk
+    xstep 2
     generalize hF2 : List.set _ 11 _ = fr2 at *
     have hfr2 : fr2.length = 27 := by rw [← hF2]; simp only [List.length_set, hfrl]
     obtain ⟨hcj32, hcjw⟩ := viewE_const hrep1.1 hvH
     have hspan : hh + 3 ≤ x1.img.us.length := viewE_span hrep1.1 hvH
     have hwl : x1.img.us.length ≤ 2 ^ 32 := ws_len_le hrep1.1
-    have hB1 : WrOK x.B (4 * x1.img.us.length) := hacc1.1.2.1
+    have hB1 : RdOK x.B (4 * x1.img.us.length) := hacc1.1.2.1
     have ha0 : s.regs.r15.toBitVec + s2.regs.rdx.toBitVec * 4#64 = x.B + BitVec.ofNat 64 (4 * hh) := by
       rw [hB15]; exact (ix_addr4 _ _ _ hrdx2').symm
     have hrd1 : RdOK (s.regs.r15.toBitVec + s2.regs.rdx.toBitVec * 4#64 + BitVec.ofNat 64 8) 4 :=
@@ -617,7 +618,7 @@ theorem k_ctor {k : Nat} (hk : XInfixAt code k)
     refine wpS_rd (rd_unit8 (a := s.regs.r15.toBitVec) (us := x1.img.us) (F := anyHeap)
       (by rw [hB15]; exact kcells_arena _ (x := x1) (S := x.S) (B := x.B) (by xent)) hrdx2' (by omega))
       (fun hrH => ?_)
-    xrun hk
+    xstep 2
     obtain ⟨hRA, hRr, hco, hks⟩ := hra
     obtain ⟨hlimA, hwA, hgA2, hEA⟩ := area_split hRA hrE heA
     have hEA1 : EnvCells x.S x1.env ⊢ (x.a.base ↦₆₄* g.aws) ∗ anyHeap := by rw [he1]; exact hEA _
@@ -632,7 +633,7 @@ theorem k_ctor {k : Nat} (hk : XInfixAt code k)
     refine wpS_rd (rd_fld (j := 4) (b := 0) (c := 32) (w := .W32)
       (kcells_env W (S := x.S) (B := x.B) (x := x1) (by xent) hEA1) hs0 rfl (by decide) (by omega))
       (fun hrr1 => ?_)
-    xrun hk
+    xstep 1
     have hrR2 : RdOK (fr2.getD 0 0#64 + BitVec.ofNat 64 36) 4 := rdok_fld hwA hs0 (by omega) (by omega)
     refine wpS_rd (rd_fld (j := 4) (b := 4) (c := 36) (w := .W32)
       (kcells_env W (S := x.S) (B := x.B) (x := x1) (by xent) hEA1) hs0 rfl (by decide) (by omega))
@@ -643,7 +644,6 @@ theorem k_ctor {k : Nat} (hk : XInfixAt code k)
       cvj := cvj, cnP := nP, nF := nF, induct := ind, Cj := s1.regs.rdx.toBitVec, baseJ := s1.regs.rcx.toBitVec,
       H := hh })
     all_goals try omega
-    all_goals try trivial
     case mem =>
       have hs1 : fr2.getD 1 0#64 = x.a.base := by
         rw [← hF2]
@@ -720,7 +720,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt code k)
   rw [hxc, hσc] at hrep
   have hB15 : s.regs.r15.toBitVec = x.B := by rw [h15']; exact h15
   have hS14 : s.regs.r14.toBitVec = x.S := by rw [h14']; exact h14
-  have hB : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hB15 ▸ hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hB15 ▸ hacc.1.2.1
   have hS := hacc.1.state
   rw [← hS14] at hS
   have h248 : 248 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
@@ -737,7 +737,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt code k)
   simp only [KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, emp_sepConj]
   rw [← hS14]
   obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
-  xrun hk
+  xstep 8
   ·
     rename_i hne
     rw [hrax] at hne
@@ -751,7 +751,6 @@ theorem r_peel {k : Nat} (hk : XInfixAt code k)
       | _ => rfl
     xcut (Cut.none g)
     all_goals try omega
-    all_goals try trivial
     case mem =>
       unfold XN
       refine ⟨hin, ?_, ?_⟩
@@ -871,10 +870,10 @@ theorem r_peel {k : Nat} (hk : XInfixAt code k)
       cases mv with
       | stuck e =>
         obtain ⟨-, -, hdz⟩ := hres1
-        xrun hk
+        xstep 6
+        all_goals bv_pruneK
         xcut (Cut.none { g with xc := x1, σc := σ1, φc := φ1 })
         all_goals try omega
-        all_goals try trivial
         case mem =>
           unfold XN
           refine ⟨?_, ?_, ?_⟩
@@ -929,7 +928,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) :
   simp only [KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   rw [← h14, ← h15]
   rw [← h14] at hS
-  xrun hk
+  xstep 3
   case ht =>
     xend
     exact post_end W K n x R ra s ConLecheX86.Prove.Exit.GiveUp.exhausted hsaved.2.2.2.2.1
@@ -939,7 +938,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) :
     have hlim : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact hguard
     have h248 : x.lo.toNat + 248 ≤ s.regs.rsp.toBitVec.toNat := by
-      have : cStackSlack = 1048576 := rfl; omega
+      have : cStackSlack = 331776 := rfl; omega
     obtain ⟨hfrR, hfrW⟩ := harea.guard h248
     rw [frame248 h248]
     refine wpS_open27 (a := s.regs.rsp.toBitVec - 248#64) (F := ?Ff) ?hP ?hw
@@ -955,7 +954,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) :
     have hlen : 6 ≤ (ws.drop o).length := by rw [List.length_drop]; omega
     have hRW : WrOK s.regs.rdi.toBitVec 48 := hW.within (by
       rw [hdi, hR, bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega)
-    have hB : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hsA.2.1
+    have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hsA.2.1
     obtain ⟨L, hL, hLl⟩ : ∃ L, x.σ.store.viewLs? x.a.us = some L ∧ L.length = x.a.cv.lps.length := by
       simp only [Store.lsLen?, Option.map_eq_some_iff] at hlsl; exact hlsl
     obtain ⟨hus1, hus2, hus3, hus4, hus5, -⟩ := ls_facts hrep.1 hL

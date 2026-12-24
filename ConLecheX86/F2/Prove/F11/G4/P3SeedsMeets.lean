@@ -44,8 +44,7 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4.P3SeedsMajor
-import ConLecheX86.Prove.F11.G4.P3SeedsDs
+import ConLecheX86.F2.Prove.F11.G4.P3SeedsText
 
 open Kraken.X64
 

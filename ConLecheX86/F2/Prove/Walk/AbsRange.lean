@@ -46,7 +46,7 @@ def rangeCuts (V : Tables2) (m dd : Nat) (x : LooseArgs V) (R : SepProp) (ra : I
     | .entry => fun s => RangeRegs t s ∧ RangeEntry V m dd x t
     | .run g ws => fun s => RangeRegs t s ∧ RangeEntry V m dd x t ∧ t.regs.rdx.toBitVec.toNat ≠ 0 ∧
         absTCut x.st t.regs.rsi.toBitVec.toNat t.regs.rdi.toBitVec.toNat = false ∧
-        t.regs.rsi.toBitVec.toNat < 2 ^ 32 ∧ t.regs.rdx.toBitVec.toNat < 2 ^ 32 ∧
+        t.regs.rsi.toBitVec.toNat < 2 ^ 28 ∧ t.regs.rdx.toBitVec.toNat < 2 ^ 28 ∧
         t.regs.rcx.toBitVec.toNat < absLim ∧ ws.length = aWords ∧
         MemoOK (AbsP t.regs.rsi.toBitVec.toNat t.regs.rdx.toBitVec.toNat x.st) absWalkKind g ws ∧ StampsLe g ws ∧
         ∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen x.ws g ws
@@ -109,15 +109,15 @@ theorem rAbs_tcut {st : Store} {e d k c : Nat} (hcut : absTCut st d e = true) :
 
 omit [XHost] in
 theorem rAbs_walk {st : Store} (hwf : st.WF) {e : Handle} (hd : (st.decodeE e).isSome) {d k c : Nat}
-    (h0 : k ≠ 0) (hc : c < absLim) {p : Handle × Store}
+    (h0 : k ≠ 0) (hc : c < absLim) (hd28 : d < 2 ^ 28) (hk28 : k < 2 ^ 28) {p : Handle × Store}
     (hrun : awr d k e c st = some p) : absRangeWF2 memoAlways st e d k c = some p :=
-  ConLecheX86.F2.Prove.Walk.absRangeW_of_awr memoAlways hwf hd h0 hc hrun
+  ConLecheX86.F2.Prove.Walk.absRangeW_of_awr memoAlways hwf hd h0 hc hd28 hk28 hrun
 
 omit [XHost] in
 /-- Past the two tests, below the bound: the model's answer is the walk with the model's cut (`awrE`), on
 every success of it (the cut: the node and the store; else `rAbs_walk`). -/
 theorem rAbs_walkE {st : Store} (hwf : st.WF) {e : Handle} (hd : (st.decodeE e).isSome) {d k c : Nat}
-    (h0 : k ≠ 0) (hc : c < absLim) {p : Handle × Store}
+    (h0 : k ≠ 0) (hc : c < absLim) (hd28 : d < 2 ^ 28) (hk28 : k < 2 ^ 28) {p : Handle × Store}
     (hrun : awrE d k e c st = some p) : absRangeWF2 memoAlways st e d k c = some p := by
   rw [awrE] at hrun
   by_cases hcut : absCut st d e = true
@@ -126,7 +126,33 @@ theorem rAbs_walkE {st : Store} (hwf : st.WF) {e : Handle} (hd : (st.decodeE e).
     unfold absRangeWF2
     rw [ite_eq_right h0, ite_eq_left hcut]
   · rw [if_neg hcut] at hrun
-    exact rAbs_walk hwf hd h0 hc hrun
+    exact rAbs_walk hwf hd h0 hc hd28 hk28 hrun
+
+omit [XHost] in
+/-- The F_FVAR test (mask `256`): the header UNIT and `256`. -/
+theorem rAbs_fvb32 (u : BitVec 32) : (u &&& 256#32 = 0#32) ↔ ConLecheX86.Prove.Store.fld (BitVec.setWidth 64 u) 8 1 = 0 := by
+  have e : BitVec.setWidth 32 (BitVec.setWidth 64 u) = u := by
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; have := u.isLt; omega
+  have := ConLecheX86.Prove.Walk.AbsRange.rAbs_fvb (BitVec.setWidth 64 u)
+  rwa [e] at this
+
+omit [XHost] in
+/-- The F_FVAR bit of the header unit clear iff `fvCut`. -/
+theorem rAbs_fv_iff {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}
+    (hv : st.viewE? h = some v) :
+    (img.us.getD h 0#32 &&& 256#32 = 0#32) ↔ fvCut st h = true := by
+  rw [rAbs_fvb32, AbsGo.cut_fv]
+  have hfv : (ConLecheX86.Prove.Store.fld (BitVec.setWidth 64 (img.us.getD h 0#32)) 8 1 = 1) = (st.hasFV h = true) := AbsGo.fv_bit hok hv
+  have hlt : ConLecheX86.Prove.Store.fld (BitVec.setWidth 64 (img.us.getD h 0#32)) 8 1 < 2 := by unfold ConLecheX86.Prove.Store.fld; exact Nat.mod_lt _ (by decide)
+  cases hb : st.hasFV h
+  · rw [hb] at hfv
+    have : ConLecheX86.Prove.Store.fld (BitVec.setWidth 64 (img.us.getD h 0#32)) 8 1 ≠ 1 := fun e => by rw [e] at hfv; simp at hfv
+    simp only [Bool.not_false, iff_true]
+    omega
+  · rw [hb] at hfv
+    have : ConLecheX86.Prove.Store.fld (BitVec.setWidth 64 (img.us.getD h 0#32)) 8 1 = 1 := by rw [hfv]
+    simp only [Bool.not_true, Bool.false_eq_true, iff_false]
+    omega
 
 omit [XHost] in
 theorem rAbs_mask (r : BitVec 64) :
@@ -138,12 +164,34 @@ theorem rAbs_mask (r : BitVec 64) :
   · have hu : r.ult 8#64 = false := by simp [BitVec.ult]; omega
     rw [hu, ite_eq_right h]; decide
 
+omit [XHost] in
+/-- The F_FVAR bit set: past the cutoff. -/
+theorem rAbs_cutF {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}
+    (hv : st.viewE? h = some v) (hb : (img.us.getD h 0#32 &&& 256#32 == 0#32) = false) :
+    fvCut st h = false := by
+  have hn : ¬ (img.us.getD h 0#32 &&& 256#32 = 0#32) := fun h0 => by rw [h0] at hb; exact absurd hb (by decide)
+  rw [rAbs_fv_iff hok hv] at hn
+  exact Bool.eq_false_iff.mpr hn
+
 /-! ## Opening a callee's post inside `wpS` -/
+
+omit [XHost] in
+theorem rAbs_lt28 {a : BitVec 64} (h : a >>> 28 = 0#64) : a.toNat < 2 ^ 28 := by
+  have := congrArg BitVec.toNat h
+  simp only [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat] at this
+  have := a.isLt
+  omega
+
+omit [XHost] in
+/-- The text's test `(d | k) >> 28 = 0`: both below `2^28`. -/
+theorem rAbs_or28 {a b : BitVec 64} (h : (a ||| b) >>> 28 = 0#64) : a.toNat < 2 ^ 28 ∧ b.toNat < 2 ^ 28 := by
+  rw [BitVec.ushiftRight_or_distrib, BitVec.or_eq_zero_iff] at h
+  exact ⟨rAbs_lt28 h.1, rAbs_lt28 h.2⟩
 
 /-! ## The regions -/
 
 set_option maxHeartbeats 1000000 in
-/-- **The region of the entry**: `k = 0` or the cutoff returns `e` with the store unchanged; `(d | k) >> 32 ≠ 0`
+/-- **The region of the entry**: `k = 0` or the cutoff returns `e` with the store unchanged; `(d | k) >> 28 ≠ 0`
 or the cursor at the bound give up; the bump without carry goes on to `abs_range__run` at `gen + 1`
 (`memo_bump`); the carry calls `walk_wrap` and goes on at the generation 1 and the area `clearStamps ws`
 (`memo_wrap`). -/
@@ -183,14 +231,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
       rw [rAbs_mask] at hnz
       have hcut : absTCut x.st t.regs.rsi.toBitVec.toNat t.regs.rdi.toBitVec.toNat = false := by
         rw [← hdi, ← hsi]; exact ConLecheX86.F2.Prove.Walk.AbsGoH.tcut_false hiok hv' hdec' _ hnz
-      have hdk := rAbs_or32 (a := s.regs.rsi.toBitVec) (b := s.regs.rdx.toBitVec) ‹_›
-      have h32d : t.regs.rsi.toBitVec.toNat < 2 ^ 32 := by rw [← hsi]; exact hdk.1
-      have h32k : t.regs.rdx.toBitVec.toNat < 2 ^ 32 := by rw [← hdx]; exact hdk.2
+      have hdk := rAbs_or28 (a := s.regs.rsi.toBitVec) (b := s.regs.rdx.toBitVec) ‹_›
+      have h28d : t.regs.rsi.toBitVec.toNat < 2 ^ 28 := by rw [← hsi]; exact hdk.1
+      have h28k : t.regs.rdx.toBitVec.toNat < 2 ^ 28 := by rw [← hdx]; exact hdk.2
       have hc : t.regs.rcx.toBitVec.toNat < absLim := by rw [← hcx]; exact absLim_ult ‹_›
       have hnc := rAbs_nc ‹_›
       have hb := memo_bump hsl hnc
       xcut (.run (x.gen + 1#32) x.ws)
-      · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, hE, hne, hcut, h32d, h32k, hc, hlen,
+      · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, hE, hne, hcut, h28d, h28k, hc, hlen,
           hb.1 _ _ (by decide), hb.2.1, fun k hk _ => LiveFrom.bump hk hsl hnc⟩
       · simp only [RangeMem, StoreCells2, HotCellsApp2, HotCells, LiftCells]
         rw [← h14, ← h15, ← hsp, rAbs_split _ hd64]
@@ -228,9 +276,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
       rw [rAbs_mask] at hnz
       have hcut : absTCut x.st t.regs.rsi.toBitVec.toNat t.regs.rdi.toBitVec.toNat = false := by
         rw [← hdi, ← hsi]; exact ConLecheX86.F2.Prove.Walk.AbsGoH.tcut_false hiok hv' hdec' _ hnz
-      have hdk := rAbs_or32 (a := s.regs.rsi.toBitVec) (b := s.regs.rdx.toBitVec) ‹_›
-      have h32d : t.regs.rsi.toBitVec.toNat < 2 ^ 32 := by rw [← hsi]; exact hdk.1
-      have h32k : t.regs.rdx.toBitVec.toNat < 2 ^ 32 := by rw [← hdx]; exact hdk.2
+      have hdk := rAbs_or28 (a := s.regs.rsi.toBitVec) (b := s.regs.rdx.toBitVec) ‹_›
+      have h28d : t.regs.rsi.toBitVec.toNat < 2 ^ 28 := by rw [← hsi]; exact hdk.1
+      have h28k : t.regs.rdx.toBitVec.toNat < 2 ^ 28 := by rw [← hdx]; exact hdk.2
       have hc : t.regs.rcx.toBitVec.toNat < absLim := by rw [← hcx]; exact absLim_ult ‹_›
       have hwr := memo_wrap hlen
       xcallHe hwrap with (⟨x.ws, x.wbase, x.gen + 1#32⟩ : Wrap.WrapArgs) (frame := Fw)
@@ -263,7 +311,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
         xrun hk
         xcut (.run 1#32 (clearStamps x.ws))
         · exact ⟨⟨hsp, hsaved, rfl, hkept, hdi'.trans hdi, hsi'.trans hsi, hdx'.trans hdx, hcx'.trans hcx⟩, hE, hne,
-            hcut, h32d, h32k, hc, (length_clearStamps _).trans hlen, hwr.1 _ _ (by decide), hwr.2.1,
+            hcut, h28d, h28k, hc, (length_clearStamps _).trans hlen, hwr.1 _ _ (by decide), hwr.2.1,
             fun k hk _ => LiveFrom.wrap hk hlen⟩
         · simp only [RangeMem, StoreCells2, HotCellsApp2, HotCells, LiftCells]
           rw [← h14, ← h15, ← hsp, rAbs_split _ hd64]
@@ -298,8 +346,10 @@ theorem r_run {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
     (ra : Int64) (t : MachineData) (g : BitVec 32) (ws : List (BitVec 64)) :
     (rangeCuts V mk dd x R ra t).Region ((walkAbsRangeC V mk dd).Outcome (dd + 16) x R ra t) (.run g ws) := by
   xenter hk
-  obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, hE, hne, hcut, h32d, h32k, hc, hwl, hmemo, hsg, hlive⟩ :=
+  obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, hE, hne, hcut, h28d, h28k, hc, hwl, hmemo, hsg, hlive⟩ :=
     hpre
+  have h32d : t.regs.rsi.toBitVec.toNat < 2 ^ 32 := by omega
+  have h32k : t.regs.rdx.toBitVec.toNat < 2 ^ 32 := by omega
   obtain ⟨⟨hiok, hvok, hrdi, hdec, hlen, hnw, hsl, hlim, hr16, hstkb⟩, ⟨hacc, hvacc, hwA⟩, hstk, hd64, hal⟩ := id hE
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   obtain ⟨hwS, hwB, -, -, -⟩ := id hacc
@@ -373,7 +423,7 @@ theorem r_run {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
           (SepProp.sepConj_mono_left (rAbs_post_of st' img' vi' g ws'
             ⟨?_, hok', hvok', hvacc', hgr', hlen', hsg', fun k hk hn => (hlive k hk hn).trans (hlive' k hk hn)⟩)))) ?_
         · show _ = some (s'.regs.rax.toBitVec.toNat, st')
-          exact rAbs_walk hiok.wf hdec hne hc hrun
+          exact rAbs_walk hiok.wf hdec hne hc h28d h28k hrun
         · simp only [StoreCells2, HotCellsApp2, HotCells, LiftCells]
           rw [← h14, ← h15, ← hsp, rAbs_split _ hd64]
           xsep hm
@@ -433,7 +483,7 @@ theorem r_run {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
           (SepProp.sepConj_mono_left (rAbs_post_of st' img' vi' g ws'
             ⟨?_, hok', hvok', hvacc', hgr', hlen', hsg', fun k hk hn => (hlive k hk hn).trans (hlive' k hk hn)⟩)))) ?_
         · show _ = some (s'.regs.rax.toBitVec.toNat, st')
-          exact rAbs_walkE hiok.wf hdec hne hc hrun
+          exact rAbs_walkE hiok.wf hdec hne hc h28d h28k hrun
         · simp only [StoreCells2, HotCellsApp2, HotCells, LiftCells]
           rw [← h14, ← h15, ← hsp, rAbs_split _ hd64]
           xsep hm

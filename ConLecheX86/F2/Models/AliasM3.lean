@@ -1,5 +1,5 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.F2.Models.AliasMk
 public import ConLecheX86.M3c.Link.Whnf
 public import ConLecheX86.M3c.DefeqRead

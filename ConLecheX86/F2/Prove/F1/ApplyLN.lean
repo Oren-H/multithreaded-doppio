@@ -21,10 +21,6 @@ theorem lt32_of_node {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
   have h3 := hok.wf.cap_le
   omega
 
-theorem lt32_of_decodeL {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat}
-    (hd : (st.decodeL h).isSome) : h < 2 ^ 32 :=
-  let ⟨_, hv⟩ := ConLecheX86.Prove.F1.Apply.live_of_decodeL hd; lt32_of_node hok hv
-
 theorem lt32_of_decodeN {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat}
     (hd : (st.decodeN h).isSome) : h < 2 ^ 32 :=
   let ⟨_, hv⟩ := ConLecheX86.Prove.F1.Apply.live_of_decodeN hd; lt32_of_node hok hv

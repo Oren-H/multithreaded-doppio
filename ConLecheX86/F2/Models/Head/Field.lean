@@ -80,7 +80,7 @@ theorem cheap_projFn {sn : Name} {k : Nat} {ts ps xs : List Expr} {f f' : Expr} 
   have e2 : TState.term ⟨.proj sn k (.bvar 0), (ps ++ [f]).reverse ++ [], xs⟩ = Expr.mkAppN (.proj sn k f) xs := by
     simp [TState.term, inst_proj, Expr.instantiateList, Expr.instantiateList_nil]
   rw [e1, e2] at hu
-  exact hu _ hst
+  exact (hu _).mp hst
 
 section Kept
 
@@ -104,8 +104,8 @@ theorem rest_keptField {n : Nat} (hK : env.find? K = some (.defnInfo cv v hint))
   have h1 := cheap_projFn (xs := xs) hp hf hf'
   have h2 := cheap_projFn (xs := ys) hq hg hg'
   rw [← hv] at h1 h2
-  have ha' : whnfCore mode eager env d (Expr.mkAppN (.proj sn k f) xs) false = .ok a := (Up.of_ok hW).mkAppN xs a ha
-  have hb' : whnfCore mode eager env d (Expr.mkAppN (.proj sn k g) ys) false = .ok b := (Up.of_ok hW').mkAppN ys b hb
+  have ha' : whnfCore mode eager env d (Expr.mkAppN (.proj sn k f) xs) false = .ok a := (Up.of_ok hW).mkAppN xs a |>.mp ha
+  have hb' : whnfCore mode eager env d (Expr.mkAppN (.proj sn k g) ys) false = .ok b := (Up.of_ok hW').mkAppN ys b |>.mp hb
   rw [rest_unfold (n := n + 1) hK hl hh hN (by simp) (by simp) h1 h2]
   unfold quickRest
   by_cases he : Expr.mkAppN (.proj sn k f) xs = Expr.mkAppN (.proj sn k g) ys

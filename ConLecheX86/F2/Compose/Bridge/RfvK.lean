@@ -7,7 +7,6 @@ import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.Compose.Bridge.Room
 import X86WP.Heap.LendContract
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
-import ConLecheX86.F2.Pilot.NatAdd
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -26,7 +25,6 @@ import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.PutView
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.PinsC16.ReadSpec
@@ -57,16 +55,15 @@ import ConLecheX86.F2.Prove.Walk.GoCode
 import ConLecheX86.F2.Prove.Walk.GoModel
 import ConLecheX86.F2.Prove.Walk.InstRevStable
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import Kraken.X64.Parser
-import X86WP.Core
 import ConLecheX86.F2.Prove.Walk.RangeM
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.StoreTables2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Compose.Bridge.FreshT
+import ConLecheX86.F2.Pilot.NatAddRun
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 
@@ -174,42 +171,6 @@ def walkW (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) : SepProp :=
 
 /-- The new kept image: the walk's generation and area replaced. -/
 def keptOf (k : ConLecheX86.F2.Prove.View.KeptW) (gen' : BitVec 32) (ws' : List (BitVec 64)) : ConLecheX86.F2.Prove.View.KeptW := { k with gen := gen', walk := ws' }
-
-omit [XHost] in
-theorem kept_split (S B : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) :
-    ∃ R : SepProp, ∀ g ws, ConLecheX86.F2.Prove.View.keptCellsW S B (keptOf k g ws) = (R ∗ walkW S (keptOf k g ws)) := by
-  first
-    | exact ⟨keptRestW S k, fun g ws => keptCellsW_split S B (keptOf k g ws)⟩
-    | exact ⟨XCells S k.x ∗ PairCells S k.p ∗ ConLecheX86.Prove.Store.LitCell S k.lr ∗
-        DCells S oRuleB oRuleM oRuleS k.rule ∗ DCells S oLeqvB oLeqvM oLeqvS k.leqv ∗
-        ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne) ∗
-        ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK),
-        fun g ws => by simp only [ConLecheX86.F2.Prove.View.keptCellsW, walkW, keptOf]; ac_nf⟩
-    | exact ⟨XCells S k.x ∗ PairCells S k.p ∗ ConLecheX86.Prove.Store.LitCell S k.lr ∗
-        DCells S oRuleB oRuleM oRuleS k.rule ∗ DCells S oLeqvB oLeqvM oLeqvS k.leqv ∗
-        ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne),
-        fun g ws => by simp only [ConLecheX86.F2.Prove.View.keptCellsW, walkW, keptOf]; ac_nf⟩
-    | exact ⟨XCells S k.x ∗ PairCells S k.p ∗ DCells S oRuleB oRuleM oRuleS k.rule ∗
-        DCells S oLeqvB oLeqvM oLeqvS k.leqv, fun g ws => by simp only [ConLecheX86.F2.Prove.View.keptCellsW, walkW, keptOf]; ac_nf⟩
-
-omit [XHost] in
-theorem keptOK_walk {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {k : ConLecheX86.F2.Prove.View.KeptW} {σ : RState} (h : keptOKW L2 fe img k σ)
-    {g : BitVec 32} {ws : List (BitVec 64)} (hl : ws.length = aWords) (hs : StampsLe g ws) :
-    keptOKW L2 fe img (keptOf k g ws) σ := by
-  first
-    | exact ⟨h.krel, h.t89, h.t11, h.side, h.leqvVals, h.inst, hl, hs, h.lrel, h.lbound, h.lbvLen, h.lbvFit, h.lbvOK,
-        h.geom⟩
-    | exact ⟨⟨h.1.krel, h.1.t89, h.1.t11, h.1.side, h.1.leqvVals, h.1.inst, hl, hs, h.1.lrel, h.1.lbound, h.1.lbvLen, h.1.lbvFit, h.1.lbvOK, h.1.geom⟩, { h.2 with }⟩
-
-omit [XHost] in
-theorem kept_walkLen {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {k : ConLecheX86.F2.Prove.View.KeptW} {σ : RState} (h : keptOKW L2 fe img k σ) :
-    k.walk.length = aWords := by
-  first | exact h.walkLen | exact h.1.walkLen
-
-omit [XHost] in
-theorem kept_stamps {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {k : ConLecheX86.F2.Prove.View.KeptW} {σ : RState} (h : keptOKW L2 fe img k σ) :
-    StampsLe k.gen k.walk := by
-  first | exact h.stamps | exact h.1.stamps
 
 omit [XHost] in
 theorem decode_of_live {st : Store} (hwf : st.WF2) {h : Handle} (hl : LiveE st h) : (st.decodeE h).isSome := by

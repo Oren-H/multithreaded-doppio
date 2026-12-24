@@ -100,6 +100,16 @@ def mkFVarC : Contract Args where
   post x t s := GenMadePost2 (x.st.mkFVar2 x.idx x.ty) x.img x.g [2] s.regs.rax.toBitVec.toNat t s
   ends _ t a s := MakerEnds t a s
 
+/-- `st_mk_fvar_n(idx, ty)`, the entry behind the door: the number fits its field (`idx < 2^32`) and may be a name; the
+model is `mkFVarN2`, the rest is `mkFVarC`. -/
+def mkFVarNC : Contract Args where
+  pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ GenCells t.regs.r14.toBitVec x.g
+  args x t := GenImgsOK2 x.st x.img x.g ∧ x.idx < 2 ^ 32 ∧ (x.st.decodeE x.ty).isSome ∧
+    t.regs.rdi.toBitVec.toNat = x.idx ∧ t.regs.rsi.toBitVec.toNat = x.ty
+  acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ GenAcc x.g
+  post x t s := GenMadePost2 (x.st.mkFVarN2 x.idx x.ty) x.img x.g [2] s.regs.rax.toBitVec.toNat t s
+  ends _ t a s := MakerEnds t a s
+
 end ConLecheX86.F2.Prove.Store.MkFVar
 
 namespace ConLecheX86.F2.Prove.Store.MkNatLit

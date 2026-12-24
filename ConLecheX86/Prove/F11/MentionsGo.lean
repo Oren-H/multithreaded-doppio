@@ -4,8 +4,6 @@ import Kraken.X64.Parser
 import ConLecheX86.Prove.F11.View
 import ConLecheX86.Prove.F11.WalkPure
 import ConLecheX86.Prove.F11.WalkArena
-import X86WP.Core
-import AsmRead
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.Prove.F11.Slot
 import ConLecheX86.Prove.F11.Tac

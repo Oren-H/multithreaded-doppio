@@ -6,11 +6,9 @@ pm_get:
     movq %rsi, %rdx
     shlq $32, %rdx
     orq %rdi, %rdx
-    movabsq $11400714819323198485, %rax
-    imulq %rdx, %rax
-    movzbl 600(%r14), %ecx
-    shrq %cl, %rax
-    andq $-32, %rax
+    imulq $-1640531535, %rdx, %rax
+    shrq $27, %rax
+    andq 592(%r14), %rax
     addq 896(%r14), %rax
     movzbl 1240(%r14), %ecx
     cmpq %rdx, 0(%rax)
@@ -22,11 +20,20 @@ pm_get:
     retq
 pm_get__way1:
     cmpq %rdx, 16(%rax)
-    jne pm_get__miss
+    jne pm_get__mark
     cmpb %cl, 25(%rax)
     jne pm_get__miss
     movzbl 24(%rax), %eax
     addl $1, %eax
+    retq
+pm_get__mark:
+    cmpq $-1, 16(%rax)
+    jne pm_get__miss
+    movq %rdx, %r8
+    subq $8, %rsp
+    callq pm_far
+    addq $8, %rsp
+    movl %ecx, %eax
     retq
 pm_get__miss:
     xorl %eax, %eax

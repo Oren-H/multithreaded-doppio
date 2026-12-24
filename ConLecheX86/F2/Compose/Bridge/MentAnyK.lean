@@ -8,7 +8,6 @@ import ConLecheX86.Prove.F11.WalkPure
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.WTg
-import ConLecheX86.F2.Pilot.NatAdd
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -34,12 +33,10 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.PutView
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.View
@@ -66,10 +63,7 @@ import ConLecheX86.F2.Prove.Walk.GoCode
 import ConLecheX86.F2.Prove.Walk.GoModel
 import ConLecheX86.F2.Prove.Walk.InstRevStable
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import Kraken.X64.Parser
-import X86WP.Core
 import ConLecheX86.F2.Prove.Walk.RangeM
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Gen.OpenIf
 
 open Kraken.X64
@@ -82,8 +76,7 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Pro
 open ConLecheX86.Prove.F11.Leaf (u32s)
 open ConLecheX86.F2.Prove.F11.MentionsGo (mentAnyC MAArgs EntryAfter EntryOK)
 open ConLecheX86.Prove.F11.MentionsGo (mentKind names bw)
-open ConLecheX86.F2.Compose.Bridge.RfvK (walkW kept_split keptOf keptOK_walk kept_walkLen kept_stamps
-  keptOf_wb keptOf_gen keptOf_walk walkCells_noRO units32_noRO)
+open ConLecheX86.F2.Compose.Bridge.RfvK (walkW keptOf keptOf_wb keptOf_gen keptOf_walk walkCells_noRO units32_noRO)
 
 namespace ConLecheX86.F2.Compose.Bridge.MentAnyK
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge

@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F11.Iota.AnnIdentK
 import ConLecheX86.F2.Prove.F11.Iota.AnnIdentModel
 import ConLecheX86.F2.Prove.F11.Iota.AnnIdentCode
 import ConLecheX86.F2.Prove.F7.M2c.CtorView
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -78,8 +77,6 @@ open ConLecheX86.Prove.F7.M2c.CtorView (wpS_rd rd_fld rd_fld0 rdok_fld rdok_fld0
   ofNat_ne_lit end_any fld_lt sw_fld)
 
 /-! ## The text -/
-
-theorem code_eq_text : AnnIdentT.code = ConLecheX86.Text.F2.fn.ib_ann_ident := by rfl
 
 /-! ## Facts of the store and of the environment image -/
 
@@ -233,13 +230,13 @@ theorem ar_rd64 {P F : SepProp} {B r idx : BitVec 64} {us : List (BitVec 32)} {h
   rw [e]
   exact ConLecheX86.Prove.Store.MemRd.of_words32_pairU hP (by omega)
 
-theorem ar_ok0 [XHost] {B r idx : BitVec 64} {N h n : Nat} (hw : WrOK B N) (hr : r = B) (hi : idx.toNat = h)
+theorem ar_ok0 [XHost] {B r idx : BitVec 64} {N h n : Nat} (hw : RdOK B N) (hr : r = B) (hi : idx.toNat = h)
     (hb : 4 * h + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK (r + idx * 4#64) n := by
   subst hr
   exact ConLecheX86.F2.Prove.F7.M2c.CtorView.rdok_unit0 hw (ConLecheX86.F2.Prove.F7.M2c.CtorView.ix4_addr0 _ _ hi)
     hb hN
 
-theorem ar_ok [XHost] {B r idx : BitVec 64} {N h c n : Nat} (hw : WrOK B N) (hr : r = B) (hi : idx.toNat = h)
+theorem ar_ok [XHost] {B r idx : BitVec 64} {N h c n : Nat} (hw : RdOK B N) (hr : r = B) (hi : idx.toNat = h)
     (hb : 4 * h + c + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK (r + idx * 4#64 + BitVec.ofNat 64 c) n := by
   subst hr
   exact ConLecheX86.F2.Prove.F7.M2c.CtorView.rdok_unit hw (ConLecheX86.F2.Prove.F7.M2c.CtorView.ix4_addr0 _ _ hi)
@@ -270,7 +267,7 @@ theorem arena_rds4 {P F : SepProp} {st : Store} {img : StoreImg2} (hok : StoreIm
 
 /-- **The access facts of those reads.** -/
 theorem arena_oks [XHost] {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {B r idx : BitVec 64}
-    {h : Nat} {v : Node} (hw : WrOK B (4 * img.us.length)) (hn : st.node? h = some v) (h3 : 3 ≤ v.units)
+    {h : Nat} {v : Node} (hw : RdOK B (4 * img.us.length)) (hn : st.node? h = some v) (h3 : 3 ≤ v.units)
     (hr : r = B) (hi : idx.toNat = h) :
     RdOK (r + idx * 4#64) 1 ∧ RdOK (r + idx * 4#64 + BitVec.ofNat 64 4) 4 ∧
     RdOK (r + idx * 4#64 + BitVec.ofNat 64 8) 4 := by
@@ -279,7 +276,7 @@ theorem arena_oks [XHost] {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st i
   exact ⟨ar_ok0 hw hr hi (by omega) hl, ar_ok hw hr hi (by omega) hl, ar_ok hw hr hi (by omega) hl⟩
 
 theorem arena_oks4 [XHost] {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {B r idx : BitVec 64}
-    {h : Nat} {v : Node} (hw : WrOK B (4 * img.us.length)) (hn : st.node? h = some v) (h4 : 4 ≤ v.units)
+    {h : Nat} {v : Node} (hw : RdOK B (4 * img.us.length)) (hn : st.node? h = some v) (h4 : 4 ≤ v.units)
     (hr : r = B) (hi : idx.toNat = h) :
     RdOK (r + idx * 4#64 + BitVec.ofNat 64 12) 4 ∧ RdOK (r + idx * 4#64 + BitVec.ofNat 64 8) 8 := by
   obtain ⟨-, -, hs, -, -⟩ := node_facts hok hn
@@ -464,8 +461,6 @@ macro "ai_leaf " v:term:max σ':term:max x':term:max φ':term:max hM:term:max hr
                         (w3 := s.regs.rbx.toBitVec) hsp h24 rfl (by first | rfl | exact hdf) hsaved hkept $hM rfl
                         $hrep $hgeo $hext $hφ $hpk (by xsep hm)))
 
-set_option profiler true in
-set_option profiler.threshold 2000 in
 set_option maxHeartbeats 400000000 in
 theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store := st })
     {k : Nat} (hk : XInfixAt AnnIdentT.code k) (nd n : Nat)
@@ -475,6 +470,8 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
     (hnstr : (nstrKV W nd).Meets 0 (Kraken.Labels.label! "st_mk_nstr"))
     (x : KArgs (ConLecheX86.F2.Prove.F11.Iota.Parts.KView.withEnvL W) AI) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts2 W I nd n x R ra t).Region ((aiC W I nd n).Outcome 0 x R ra t) .entry := by
+  have hbA : XInfixAt AnnIdentT.b1 (k + AnnIdentT.b0.length) :=
+    X86WP.infix_append_right (X86WP.infix_append_left (X86WP.infix_append_left (X86WP.infix_append_left hk)))
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨h14, h15, ⟨hdi, hsi, hnmd⟩, hrep, hφn, hφt, hlim, hneed⟩,
     ⟨hacc, -, harea⟩⟩ := hpre
@@ -517,7 +514,8 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
     | none =>
       simp only [hf1] at hans1
       have hrax1 : s1.regs.rax.toBitVec = 0#64 := hans1.1
-      xrunH hk
+      bv_hiddenK (xstep 2)
+      all_goals try (show X86WP.ExitS _ (Kraken.Labels.label! "ib_ann_ident__no") _ _; xrunH hk)
       all_goals try (have hz : (s1.regs.rax.toBitVec == 0#64) = false := by assumption
                      rw [hrax1] at hz
                      exact absurd hz (by decide))
@@ -542,10 +540,10 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
         (by decide) (by omega)) (fun hr12 => ?_)
       refine wpS_rd (rd_fld (j := 2) (b := 4) (c := 20) (w := .W32) (kcells_envL W (x := x.x) (S := x.S) (B := x.B) (by xent) (hE1 _)) hR1 rfl
         (by decide) (by omega)) (fun hr20 => ?_)
-      xrunH hk
+      bv_hiddenK (xstep 6)
+      all_goals try (show X86WP.ExitS _ (Kraken.Labels.label! "ib_ann_ident__no") _ _; clear hr4 hr12 hr20; xrunH hk)
       all_goals try (have hz : s1.regs.rax.toBitVec = 0#64 := by assumption
                      exact absurd hz hne1)
-      rotate_left
       ·
         have hne2 : kindOf ws1 o1 ≠ 2 := tag8_ne (by decide) (by assumption)
         xend
@@ -580,14 +578,14 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
       obtain ⟨vv, hvv⟩ := Option.isSome_iff_exists.mp (hDL x.a.n cvF2 v hint hf1)
       have hvn := ConLecheX86.Link.node?_of_viewE hvv
       obtain ⟨hvt, hvf, -, hv32, -⟩ := node_facts hok hvn
-      have hBw : WrOK x.B (4 * x.x.img.us.length) := hacc.1.2.1
+      have hBw : RdOK x.B (4 * x.x.img.us.length) := hacc.1.2.1
       have hiv : (BitVec.setWidth 64 (BitVec.ofNat 32 (fld (ws1.getD (o1 + 2) 0#64) 32 32))).toNat = v :=
         zx_fld.trans hv1
       obtain ⟨hav0, hav4, hav8⟩ := arena_oks hok hBw hvn (units_e _) h15 hiv
       refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
         (B := x.B) (by xent)) hvn (units_e _) h15 hiv).1 (fun hrv0 => ?_)
-      xrunH hk
-      rotate_left
+      bv_hiddenK (xstep 6)
+      all_goals try (show X86WP.ExitS _ (Kraken.Labels.label! "ib_ann_ident__no") _ _; clear hr4 hr12 hr20 hrc0 hrc4 hrv0; xrunH hk)
       ·
         have hn1 : cvF2.lps.length ≠ 1 := by
           rw [← hcnt']; exact ofNat_ne_lit (n := 32) (by assumption) (fld_lt _ _ _) (by decide)
@@ -623,13 +621,13 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
       have hity : (BitVec.setWidth 64 (x.x.img.us.getD (v + 1) 0#32)).toNat = ty := unit_val hw1v.1 hty32
       obtain ⟨hat0, -, hat8⟩ := arena_oks hok hBw htn2 (units_e _) h15 hity
       refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
-        (B := x.B) (by xent)) hvn (units_e _) h15 hiv).2.1 (fun hrv8 => ?_)
+        (B := x.B) (by xent)) htn2 (units_e _) h15 hity).1 (fun hrt0 => ?_)
       refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
         (B := x.B) (by xent)) hvn (units_e _) h15 hiv).2.2 (fun hrv12 => ?_)
       refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
-        (B := x.B) (by xent)) htn2 (units_e _) h15 hity).1 (fun hrt0 => ?_)
-      xrunH hk
-      rotate_left
+        (B := x.B) (by xent)) hvn (units_e _) h15 hiv).2.1 (fun hrv8 => ?_)
+      bv_hiddenK (xstep 4)
+      all_goals try (show X86WP.ExitS _ (Kraken.Labels.label! "ib_ann_ident__no") _ _; clear hr4 hr12 hr20 hrc0 hrc4 hrv0 hrv8 hrv12 hrt0; xrunH hk)
       ·
         have htn : ConLecheX86.Prove.Store.tagOf (.e vt) ≠ 3 := by
           rw [← htt]; exact tag8_ne (by decide) (by assumption)
@@ -656,18 +654,24 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
       have hib : (BitVec.setWidth 64 (x.x.img.us.getD (v + 2) 0#32)).toNat = b := unit_val hw1v.2 hb32
       obtain ⟨hab0, hab4, hab8⟩ := arena_oks hok hBw hbn (units_e _) h15 hib
       refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
-        (B := x.B) (by xent)) htn2 (units_e _) h15 hity).2.2 (fun hrt8 => ?_)
-      refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
-        (B := x.B) (by xent)) hun (Nat.le_trans (by decide) (units_l _)) h15 hiu).1 (fun hru0 => ?_)
-      refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
-        (B := x.B) (by xent)) hun (Nat.le_trans (by decide) (units_l _)) h15 hiu).2.2 (fun hru8 => ?_)
-      refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
-        (B := x.B) (by xent)) hbn (units_e _) h15 hib).1 (fun hrb0 => ?_)
+        (B := x.B) (by xent)) hbn (units_e _) h15 hib).2.2 (fun hrb12 => ?_)
       refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
         (B := x.B) (by xent)) hbn (units_e _) h15 hib).2.1 (fun hrb8 => ?_)
       refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
-        (B := x.B) (by xent)) hbn (units_e _) h15 hib).2.2 (fun hrb12 => ?_)
-      xrunH hk
+        (B := x.B) (by xent)) hbn (units_e _) h15 hib).1 (fun hrb0 => ?_)
+      refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
+        (B := x.B) (by xent)) hun (Nat.le_trans (by decide) (units_l _)) h15 hiu).2.2 (fun hru8 => ?_)
+      refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
+        (B := x.B) (by xent)) hun (Nat.le_trans (by decide) (units_l _)) h15 hiu).1 (fun hru0 => ?_)
+      refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
+        (B := x.B) (by xent)) htn2 (units_e _) h15 hity).2.2 (fun hrt8 => ?_)
+      clear hr4 hr12 hr20 hrc0 hrv0 hrv8 hrv12 hrt0 ha4 ha12 ha20 hc0 hav0 hav4 hav8 hat0
+      clear hlw hlw' hlW hcnt hcnt' hb1 hlim1 hw1 hg1 hE1 hR1 hRc hne1 hans1 hans1' hER hb6 hty_lt hb_lt hu_lt hvn htn2 hw1v
+        hw1t hiv hity hvt hvf htt htf hv32 hDL
+      bv_hiddenK (xstep 11)
+      all_goals try (show X86WP.ExitS _ (Kraken.Labels.label! "ib_ann_ident__no") _ _; clear hrt8 hru0 hru8 hrb0 hrb8 hrb12; xrunH hk)
+      all_goals try (show X86WP.ExitS _ _ _ _; refine X86WP.Loop.exit_goto_at hbA (X86WP.Loop.label_head hbA rfl) rfl ?_; bv_hiddenK (xstep 3))
+      all_goals try (show X86WP.ExitS _ (Kraken.Labels.label! "ib_ann_ident__no") _ _; clear hrt8 hru0 hru8 hrb0 hrb8 hrb12; xrunH hk)
       all_goals have hcv := AnnIdentM.ai_def (n := x.a.n) (ar := x.a.ar) hI x.fe hf1
       all_goals try (
         have htn : ConLecheX86.Prove.Store.tagOf (.l lu) ≠ 20 := by
@@ -690,6 +694,7 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
           rw [List.getD_eq_getElem?_getD (l := cvF2.lps), List.getElem?_eq_getElem (by omega : 0 < cvF2.lps.length),
             Option.getD_some]
           exact h0
+        clear huf
       all_goals try (
         have har : x.a.ar = 1 := by
           have e := (by assumption : s.regs.rsi.toBitVec = 1#64); rw [← hsi, e]; try rfl
@@ -728,9 +733,11 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
         obtain ⟨j, rfl⟩ := bvar_of_tag htl
         have hj16 : j < 2 ^ 16 := by simpa [Node.fits] using hbfit
         have hfj : u64At x.x.img.us (b + 2) = BitVec.ofNat 64 j := hbf
+        clear hbf
         obtain ⟨-, hab8q⟩ := arena_oks4 hok hBw hbn (units_bvar j) h15 hib
         refine wpS_rd (arena_rds4 hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
         (B := x.B) (by xent)) hbn (units_bvar j) h15 hib).2 (fun hrb8q => ?_)
+        clear hrt8 hru0 hrb0 hrb8 hrb12 hat8 hau0 hab0 hab4 hab8
         xrunHB hk
         all_goals try (
           have hj0 : j ≠ 0 := by
@@ -782,10 +789,13 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
       obtain ⟨hct, hcf, -, -, hcfit⟩ := node_facts hok hcn
       have hic : (BitVec.setWidth 64 (x.x.img.us.getD (b + 2) 0#32)).toNat = c := unit_val hw1b.2 hc32
       have hfD : x.x.img.us.getD (b + 1) 0#32 = BitVec.ofNat 32 D := hw1b.1
+      clear hbf
       obtain ⟨hac0, -, -⟩ := arena_oks hok hBw hcn (units_e _) h15 hic
       refine wpS_rd (arena_rds hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
         (B := x.B) (by xent)) hcn (units_e _) h15 hic).1 (fun hrc0 => ?_)
-      xrunHB hk
+      clear hrt8 hru0 hrb0 hat8 hau0 hab0
+      bv_hiddenK (xstep 2)
+      all_goals try (show X86WP.ExitS _ _ _ _; xrunHB hk)
       all_goals try (
         have htn : ConLecheX86.Prove.Store.tagOf (.e vc) ≠ 1 := by
           rw [← hct]; exact tag8_ne (by decide) (by assumption)
@@ -797,9 +807,11 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
       obtain ⟨j, rfl⟩ := bvar_of_tag htlc
       have hj16 : j < 2 ^ 16 := by simpa [Node.fits] using hcfit
       have hfj : u64At x.x.img.us (c + 2) = BitVec.ofNat 64 j := hcf
+      clear hcf
       obtain ⟨-, hac8q⟩ := arena_oks4 hok hBw hcn (units_bvar j) h15 hic
       refine wpS_rd (arena_rds4 hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
         (B := x.B) (by xent)) hcn (units_bvar j) h15 hic).2 (fun hrc8q => ?_)
+      clear hrc0 hac0
       xrunHB hk
       all_goals try (
         have hj1 : j ≠ 1 := by
@@ -862,8 +874,9 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
         have hz32 : z < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hok1.wf2 hlz
         have hφ2' : φ2 ≤ x.φ := Nat.le_trans hφ2 hφ1
         have hgo := hcvp.trans (har ▸ AnnIdentM.aib2_go hI x.fe hvb hvc hM1)
-        xrunHB hk
-        rotate_left
+        clear hrc4 hc4 hru8 hau8 hrb8 hab4 hrb12 hab8 hrc8q hac8q hib hiu hic hun hbn hcn hbt hut hct hw1u hfp' hfj hp0 hel
+        bv_hiddenK (xstep 2)
+        all_goals try (show X86WP.ExitS _ _ _ _; xrunHB hk)
         ·
           have hDz : D = z := by
             have e := (by assumption : x.x.img.us.getD (b + 1) 0#32 =
@@ -886,7 +899,7 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
           rw [this] at f; simp at f
         have hgw := hgo.trans (if_neg hDz)
         have hacc1 := ConLecheX86.F2.Prove.F7.KAcc.of_geom hacc hgeo1
-        have hBw1 : WrOK x.B (4 * x1.img.us.length) := hacc1.1.2.1
+        have hBw1 : RdOK x.B (4 * x1.img.us.length) := hacc1.1.2.1
         obtain ⟨vD, hvD⟩ := Option.isSome_iff_exists.mp hlD
         have hvD1 : σ1.store.viewE? D = some vD := hext1.viewE? hvD
         have hDn1 := ConLecheX86.Link.node?_of_viewE hvD1
@@ -895,8 +908,8 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
         obtain ⟨haD0, -, haD8⟩ := arena_oks hok1 hBw1 hDn1 (units_e _) h15 hiD
         refine wpS_rd (arena_rds hok1 (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x1) (S := x.S)
           (B := x.B) (by xent)) hDn1 (units_e _) h15 hiD).1 (fun hrD0 => ?_)
-        xrunHB hk
-        rotate_left
+        bv_hiddenK (xstep 2)
+        all_goals try (show X86WP.ExitS _ _ _ _; xrunHB hk)
         ·
           have htn : ConLecheX86.Prove.Store.tagOf (.e vD) ≠ 4 := by
             rw [← hDt]; exact tag8_ne (by decide) (by assumption)
@@ -910,9 +923,11 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
         have hnn32 : nn < 2 ^ 32 := Nat.lt_trans hnn_lt hD32
         have hus32 : us < 2 ^ 32 := Nat.lt_trans hus_lt hD32
         have hw1D := u64At_pack (show u64At x1.img.us (D + 2) = pack nn us from hDf) hnn32 hus32
+        clear hDf
         obtain ⟨haD12, -⟩ := arena_oks4 hok1 hBw1 hDn1 (units_const nn us) h15 hiD
         refine wpS_rd (arena_rds4 hok1 (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x1) (S := x.S)
           (B := x.B) (by xent)) hDn1 (units_const nn us) h15 hiD).1 (fun hrD12 => ?_)
+        clear hrD0 haD0
         obtain ⟨hdn, l, hls⟩ := const_kids hok1.wf hvD1
         have husn := ConLecheX86.Link.node?_of_viewLs hls
         obtain ⟨-, husf, -, -, husfit⟩ := node_facts hok1 husn
@@ -922,6 +937,7 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
         refine wpS_rd (arena_rds4 hok1 (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x1) (S := x.S)
           (B := x.B) (by xent)) husn (units_ls _) h15 hius).2 (fun hrus8 => ?_)
         have hfl : u64At x1.img.us (us + 2) = BitVec.ofNat 64 l.length := husf.1
+        clear husf
         xrunHB hk
         rotate_left
         ·
@@ -976,13 +992,14 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
         have hext12_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)
         have hgeo12 : KGeom (ConLecheX86.F2.Prove.F11.Iota.Parts.KView.withEnvL W) x.x x2 := ConLecheX86.F2.Prove.F7.KGeom.trans hgeo1 hgeo2
         have hacc2 := ConLecheX86.F2.Prove.F7.KAcc.of_geom hacc1 hgeo2
-        have hBw2 : WrOK x.B (4 * x2.img.us.length) := hacc2.1.2.1
+        have hBw2 : RdOK x.B (4 * x2.img.us.length) := hacc2.1.2.1
         have hvD2 : σ2.store.viewE? D = some (.const nn us) := hext2.viewE? hvD1
         have hDn2 := ConLecheX86.Link.node?_of_viewE hvD2
         obtain ⟨-, hDf2, -, -, -⟩ := node_facts hok2 hDn2
         have hw1D2 := u64At_pack (show u64At x2.img.us (D + 2) = pack nn us from hDf2) hnn32 hus32
         obtain ⟨-, -, haD8'⟩ := arena_oks hok2 hBw2 hDn2 (units_e _) h15 hiD
         xnorm
+        clear hrD12 haD12 hrus8 haus8q haD8
         refine wpS_rd (arena_rds hok2 (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x2) (S := x.S)
           (B := x.B) (by xent)) hDn2 (units_e _) h15 hiD).2.2 (fun hrD8 => ?_)
         xrunHB hk
@@ -1036,6 +1053,7 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
         have hacc3 := ConLecheX86.F2.Prove.F7.KAcc.of_geom hacc2 hgeo3
         have hgw3 := hgw.trans (AnnIdentM.aw_go hI x.fe hvD1 hls hs2 hm3)
         have hφ64' : φ4 < 2 ^ 64 := by omega_only [hφ4', hφ64]
+        clear hrD8 haD8'
         xrunHB hk
         refine wpS_callEnvFindL W (F := ?F5) (by xtgt) hfind x x3 σ3 φ4 emp mh ?hmem5 ?h14b ?h15b ?hrdi5 hnm3
           hrep3 hφ64' hacc3 ?harea5 ?hlo5 ?hal5 ?hdf5 ?hret5 ?hend5
@@ -1067,7 +1085,8 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
         | none =>
           simp only [hf5] at hans5
           have hrax5 : s5.regs.rax.toBitVec = 0#64 := hans5.1
-          xrunHB hk
+          bv_hiddenK (xstep 2)
+          all_goals try (show X86WP.ExitS _ _ _ _; xrunHB hk)
           all_goals try (have hz : (s5.regs.rax.toBitVec == 0#64) = false := by with_reducible assumption
                          rw [hrax5] at hz
                          exact absurd hz (by decide))
@@ -1181,21 +1200,6 @@ theorem annIdent_meets_code (W : ConLecheX86.F2.Prove.F7.KView) (I : IndCtx RSta
   exact (cuts2 W I nd n x R ra t).runs_label
     (fun | .entry => r_entry W I hI hset hk nd n hfind hbvar hstr hnstr x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_ann_ident_meets (T : ConLecheX86.F2.Prove.F11.TierI) (W : ConLecheX86.F2.Prove.F7.KView) (hV : T.V = ConLecheX86.F2.Prove.F11.Iota.Parts.KView.withEnvL W) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_ann_ident k) (nd n : Nat)
-    (hfind : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hbvar : (ConLecheX86.F2.Prove.F11.mkBVarK T nd).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-    (hstr : (ConLecheX86.F2.Prove.F11.internStrK T nd).Meets 0 (Kraken.Labels.label! "st_intern_str"))
-    (hnstr : (ConLecheX86.F2.Prove.F11.mkNStrK T nd).Meets 0 (Kraken.Labels.label! "st_mk_nstr")) :
-    (@ConLecheX86.F2.Prove.F11.Iota.annIdentC _ T.V T.I (32 + nd) n).Meets 0 (Kraken.Labels.label! "ib_ann_ident") := by
-  obtain ⟨V, K, I, hIeq, hro⟩ := T
-  dsimp only at hV
-  subst hV
-  have hst : ∀ s, I.store s = s.store := ConLecheX86.F2.Prove.F11.TierI.store_eq ⟨_, K, I, hIeq, hro⟩
-  have hset : ∀ s st, I.setStore s st = { s with store := st } := ConLecheX86.F2.Prove.F11.TierI.setStore_eq ⟨_, K, I, hIeq, hro⟩
-  have heq : ∀ u v, I.isEquivL u v = isEquivLHF2 u v := ConLecheX86.F2.Prove.F11.TierI.isEquivL_eq ⟨_, K, I, hIeq, hro⟩
-  exact annIdent_meets_code W I ⟨hst, heq⟩ hset (code_eq_text ▸ hk) nd n hfind hbvar hstr hnstr
 
 end Meets
 

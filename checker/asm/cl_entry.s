@@ -80,7 +80,7 @@ cl_fold:
     movq $0, 4088(%r14)
     movq 2144(%r14), %r15
     movq 1216(%r14), %rsp
-    callq cap_tiers
+    callq cl_mark
     callq drv_fold
     movl $0, %eax
     movq 8(%r14), %rbx

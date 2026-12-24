@@ -8,6 +8,7 @@ import ConLecheX86.F2.Prove.Kept.CtValPut
 import ConLecheX86.F2.Prove.F5.HasLooseBVarLemmas2
 import ConLecheX86.F2.Prove.F7.IotaRecD
 import ConLecheX86.F2.Prove.Env.Base
+import ConLecheX86.F2.Prove.Head.AskRun
 
 open Kraken.X64
 
@@ -24,6 +25,7 @@ namespace ConLecheX86.F2.Prove.Head
 open ConLecheX86.F2.Prove.Head.WmCode (code_wm_run)
 
 variable [XHost] {L : Lim2} {W : KView} {hs : W.Stk} {K : EnvV → Nat → Bool → KnotH} {C : EnvV → Bool → KnotH → WmFns}
+  {lr : EnvV → Handle → Handle → Array Handle → RM Handle}
   {wm : WMem (KView.withEnv W)}
   {n : Nat} {y : KArgs (KView.withEnv W) RunA} {R : SepProp} {ra : Int64} {t : MachineData} {b : BitVec 64} {M : Except Stop ((Handle × Bool) × RState)}
 
@@ -126,24 +128,6 @@ theorem cval_none {P : WmP} {s : MS} {σ : RState} {c : Handle} (h0 : σ.constVa
   rw [runBind (show keptVal s.t σ = .ok (none, σ) from by unfold keptVal; rw [show probeConstVal s.t σ = .ok (σ.constVal.get? s.t, σ) from rfl, h0])]
   rfl
 
-theorem cval_some {P : WmP} {s : MS} {σ : RState} {c v : Handle} (h0 : σ.constVal.get? s.t = some v) :
-    rCval P s c σ = .ok ((if (P.fe.base.findH σ.store c).isNone then (.hand, s) else if σ.store.lbr v ≠ 0 then (.hand, s) else if s.u = 0 then (.lim, s)
-      else (.disp, { s with t := v, u := s.u - 1 })), σ) := by
-  unfold rCval
-  rw [runBind (show keptVal s.t σ = .ok (some v, σ) from by unfold keptVal; rw [show probeConstVal s.t σ = .ok (σ.constVal.get? s.t, σ) from rfl, h0])]
-  simp only []
-  rw [runBind (show linkC P.fe c σ = .ok (P.fe.base.findH σ.store c, σ) from rfl)]
-  by_cases h1 : (P.fe.base.findH σ.store c).isNone
-  · rw [ite_eq_left h1, ite_eq_left h1]; rfl
-  · rw [ite_eq_right h1, ite_eq_right h1]
-    rw [runBind (show lbrM v σ = .ok (σ.store.lbr v, σ) from rfl)]
-    by_cases h2 : σ.store.lbr v ≠ 0
-    · rw [ite_eq_left h2, ite_eq_left h2]; rfl
-    · rw [ite_eq_right h2, ite_eq_right h2]
-      by_cases h3 : s.u = 0
-      · rw [ite_eq_left h3, ite_eq_left h3]; rfl
-      · rw [ite_eq_right h3, ite_eq_right h3]; rfl
-
 end Steps
 
 /-! ## A name's link word -/
@@ -185,15 +169,6 @@ theorem cvRng {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Han
     (hz : st.lbr h = 0) : BitVec.setWidth 16 (img.us.getD h 0#32 >>> 16) = 0#16 :=
   BitVec.eq_of_toNat_eq (by rw [cvRng_toNat hok hv, hz]; rfl)
 
-omit [XHost] in
-/-- A node with the tag 6 is a lambda. -/
-theorem lam_of_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE} (hv : st.viewE? h = some v)
-    (ht : BitVec.setWidth 8 (img.us.getD h 0#32) = 6#8) : ∃ ty bd, v = .lam ty bd := by
-  obtain ⟨h1, -, -, -, -⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hv
-  have h2 : tagOf (.e v) = 6 := by
-    rw [← h1, ← ConLecheX86.F2.Prove.F5.Spine.tag_byte, ht]; rfl
-  cases v <;> first | exact ⟨_, _, rfl⟩ | (exfalso; revert h2; simp [tagOf])
-
 /-! ## `wm_run__c_val` -/
 
 /-- The region behind the number byte, as a table of one cut. -/
@@ -204,8 +179,9 @@ def cvT (y : KArgs (KView.withEnv W) RunA) (R : SepProp) (ra : Int64) (t : Machi
   meas _ _ := 1
 
 set_option maxHeartbeats 4000000 in
-theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C n y)) (hkept : KeptValOK W)
-    {post : MachineState → Prop} {n₀ : Nat} {c us : Handle} {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M .disp g q₀)
+theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C n y))
+    (hcal : Callees W K C lr wm n y) (hwA : AskFree hs wm)
+    {post : MachineState → Prop} (hpost : EndsAt t R post) {n₀ : Nat} {c us : Handle} {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M .disp g q₀)
     (hv : g.σ.store.viewE? g.s.t = some (.const c us)) (h8 : (runP K C n y).C.num c ≤ 8) (hm : wmMeas g.σ.store g.φ .disp g.s ≤ n₀ + 1) :
     (cvT y R ra t b g c).Region ((cuts L hs K C wm n y R ra t b M).Tgt post n₀) () := by
   xenter hc
@@ -213,7 +189,7 @@ theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K
   obtain rfl : b = s.regs.rbp.toBitVec := hr.rbp.symm
   obtain ⟨-, hF, h2, hend, h32⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 h.rep.1 hv
   have hr15 : s.regs.r15.toBitVec = y.B := by rw [hr.r15]; exact h.run.h15
-  have hrB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [hr15]; exact RdOK.of_wr h.acc.1.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [hr15]; exact h.acc.1.2.1
   have hlen : g.s.t + 8 ≤ g.x.img.us.length := by simpa [Node.units, Node.small, Node.words] using hend
   obtain ⟨-, -, -, hu32, hc32, ⟨nv, hcn⟩⟩ := ConLecheX86.F2.Prove.F7.IotaRecD.const_facts h.rep.1 hv
   have hcl := ConLecheX86.F2.Prove.Env.name_word_lt h.rep.1 hcn
@@ -223,7 +199,7 @@ theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K
   have hb5 : s.regs.rdx.toBitVec.toNat + 5 < g.x.img.us.length := by rw [hcx]; exact hcl
   have hb7 : s.regs.rbx.toBitVec.toNat + 7 < g.x.img.us.length := by omega
   have hb4 : s.regs.rdx.toBitVec.toNat + 4 < g.x.img.us.length := by omega
-  obtain ⟨hkv, hkl⟩ := hkept h.rep hv
+  obtain ⟨hkv, hkl⟩ := hcal.kept h.rep hv
   have hlnk := link_zero h.rep.2.2.1.1 hcn
   have hstep := (step_const (L := L) (P := runP K C n y) hv).trans (const_low h8)
   have hnt : NoteOK wm g.s.sb g.w.nt g.s.A g.σ.store g.x.kept := h.note
@@ -231,7 +207,7 @@ theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K
   have hacb : WrOK s.regs.rbp.toBitVec 24880 := h.run.acc.1
   simp only [Mem, HwC, KCells, StoreCells2]
   rw [← hr15]
-  xrun hc stops ["wm_run__c_link", "wm_run__hand", "wm_run__c_lim", "wm_run__lam", "wm_run__disp"]
+  xrun hc stops ["wm_run__c_link", "wm_run__hand", "wm_run__ask", "wm_run__asked"]
   ·
     have hz : g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 7) 0#32 = 0#32 := by assumption
     rw [hbx] at hz
@@ -256,7 +232,7 @@ theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K
       refine hkv.trans ?_
       rw [← hbx, ← hV]
       exact ite_eq_right hV0
-    have hstep' := hstep.trans (cval_some hg)
+    have hstep' := hstep.trans (cval_kept hg)
   ·
     have hl0 : g.x.img.us.getD (s.regs.rdx.toBitVec.toNat + 4) 0#32 = 0#32 := by assumption
     rw [hcx] at hl0
@@ -287,7 +263,7 @@ theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K
     have hwu : g.w.u = BitVec.ofNat 64 g.s.u := (h.hw.u (by decide)).resolve_right (fun x => absurd x.1 (by decide))
     have hu := h.safe.u
     simp only [hax, hwu]
-    xrun hc stops ["wm_run__hand", "wm_run__c_lim", "wm_run__lam", "wm_run__disp"]
+    xrun hc stops ["wm_run__hand", "wm_run__ask", "wm_run__asked"]
     ·
       have hr0 : (BitVec.setWidth 16 (g.x.img.us.getD (BitVec.ofNat 64 V).toNat 0#32 >>> 16) == 0#16) = false := by assumption
       have hlb : g.σ.store.lbr V ≠ 0 := by
@@ -306,70 +282,38 @@ theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K
       have hlb : g.σ.store.lbr V = 0 := by
         rw [hVn] at hr0; exact cvRng_zero h.rep.1 hvn hr0
       rw [ite_eq_right (by rw [hlb]; exact fun h => h rfl)] at hstep'
-      have hun : (BitVec.ofNat 64 g.s.u).toNat = g.s.u := by rw [BitVec.toNat_ofNat]; omega
+      have hRV : ∀ q : MachineData, q.regs.rax.toBitVec = BitVec.ofNat 64 V → q.regs.rbx = s.regs.rbx → q.regs.r13 = s.regs.r13 → q.regs.r12 = s.regs.r12 →
+          RegsV s.regs.rbp.toBitVec g.s V q := fun q e1 e2 e3 e4 => ⟨by rw [e2]; exact hr.rbx, by rw [e3]; exact hr.r13, by rw [e4]; exact hr.r12, e1⟩
+      have hW : ∀ q : MachineData, q.regs.rbp = s.regs.rbp → q.regs.rsp = s.regs.rsp → q.df = false → q.regs.r14 = s.regs.r14 → q.regs.r15 = s.regs.r15 →
+          Way wm y t s.regs.rbp.toBitVec g g q := fun q e1 e2 e3 e4 e5 =>
+        ⟨by rw [e1], by rw [e2]; exact hr.rsp, e3, by rw [e4]; exact hr.r14, by rw [e5]; exact hr.r15, h.rep, KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, KPadsKept.refl _ _, hnt⟩
     ·
-      have hu0 : (BitVec.ofNat 64 g.s.u).ult 1#64 = true := by assumption
-      have hu1 : g.s.u = 0 := by
-        simp only [BitVec.ult, decide_eq_true_eq, hun] at hu0
-        have e1 : (1#64).toNat = 1 := rfl
-        omega
-      rw [ite_eq_left hu1] at hstep'
-      refine exit_lift (exit_lab hk hf h hm .lim rfl
-        (fun m hmm => ⟨{ s := g.s, σ := g.σ, x := g.x, φ := g.φ, w := { g.w with u := -1#64 } }, ?_, ?_⟩))
-      · refine did_same (by decide) (by decide) hstep' (by unfold ConLecheX86.Prove.F7.LiveE; rw [hv]; rfl) rfl hr.rsp hr.df hr.r14 hr.r15
-          ⟨hr.rbx, hr.r13, hr.r12, trivial⟩ ?_ h.rep hnt
-        have h0 := h.hw.relabel (l' := .hand) (by decide) (fun x => x) (by decide) (by decide)
-        exact { d := h0.d, want := h0.want, sn := h0.sn, i := h0.i, mode := h0.mode, rk := h0.rk, sb := fun _ => h0.sb (by decide),
-                nx := fun _ => h0.nx (by decide), c := fun _ => .inl ((h.hw.c (by decide)).resolve_right (fun x => x.1)),
-                u := fun _ => .inr ⟨rfl, hu1, rfl⟩, l := fun e => absurd e (by decide) }
-      · show SepProp.Satisfies (Mem y R ra t s.regs.rbp.toBitVec _) m
+      have hc4 : g.s.c < 4089 := by
+        have hz : g.w.c.ult 4089#64 = true := by assumption
+        rw [(h.hw.c (by decide)).resolve_right (fun x => x.1)] at hz
+        have h1 := h.safe.c
+        simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hz; omega
+      refine ExitS_mono (fun m hm' => ?_) (exit_lift (ask_first hc hk hf hcal hwA hpost h hm hv (hkl V hg) hc4 (fun hon => ⟨hv, h8, hg, hls, hlb, hon⟩) (fun hon => hstep'.trans (ite_eq_right (by rw [hon]; decide)))
+        (hRV _ ?_ ?_ ?_ ?_) (hW _ ?_ ?_ ?_ ?_ ?_)))
+      · show SepProp.Satisfies (Mem y R ra t s.regs.rbp.toBitVec g) m
         simp only [Mem, HwC, KCells, StoreCells2]
-        rw [← hr15]
-        rw [hu1, show BitVec.ofNat 64 0 - 1#64 = -1#64 from by decide] at hmm
-        xsep hmm
-    all_goals
-      have hu0 : (BitVec.ofNat 64 g.s.u).ult 1#64 = false := by assumption
-      have hu1 : 1 ≤ g.s.u := by
-        simp only [BitVec.ult, decide_eq_false_iff_not, hun, Nat.not_lt] at hu0
-        have e1 : (1#64).toNat = 1 := rfl
-        omega
-      rw [ite_eq_right (by omega)] at hstep'
-      have eu : BitVec.ofNat 64 g.s.u - 1#64 = BitVec.ofNat 64 (g.s.u - 1) := by
-        apply BitVec.eq_of_toNat_eq
-        rw [BitVec.toNat_sub, hun]; simp only [BitVec.toNat_ofNat]; omega
-      have eV : BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 V)) = BitVec.ofNat 64 V := by
-        apply BitVec.eq_of_toNat_eq
-        rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hVn]
-        have hV2 : V < 2 ^ 32 := by rw [hV]; exact (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 7) 0#32).isLt
-        rw [Nat.mod_eq_of_lt hV2, Nat.mod_eq_of_lt (Nat.lt_trans hV2 (by decide))]
-      have h0 := h.hw
-      have hhw : HwOK (runP K C n y) s.regs.rbp.toBitVec .disp { g.s with t := V, u := g.s.u - 1 } { g.w with u := BitVec.ofNat 64 (g.s.u - 1) } :=
-        { d := h0.d, want := h0.want, sn := h0.sn, i := h0.i, mode := h0.mode, rk := h0.rk, sb := h0.sb, nx := h0.nx,
-          c := h0.c, u := fun _ => .inl rfl, l := fun e => absurd e (by decide) }
+        rw [← hr15, hwu]
+        exact hm'
+      all_goals first | rfl | exact hr.df
     ·
-      have ht6 : BitVec.setWidth 8 (g.x.img.us.getD (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 V))).toNat 0#32) = 6#8 := by assumption
-      rw [eV, hVn] at ht6
-      obtain ⟨ty, bd, rfl⟩ := lam_of_tag h.rep.1 hvn ht6
-      refine exit_lift (exit_arm hk hf h hm false (.lam ty bd) rfl rfl
-        (fun m hmm => ⟨{ s := { g.s with t := V, u := g.s.u - 1 }, σ := g.σ, x := g.x, φ := g.φ, w := { g.w with u := BitVec.ofNat 64 (g.s.u - 1) } },
-          ?_, hvn, ?_⟩))
-      · exact did_same (by decide) (by decide) hstep' (hkl V hg) rfl hr.rsp hr.df hr.r14 hr.r15
-          ⟨eV, hr.r13, hr.r12, trivial⟩ hhw h.rep hnt
-      · show SepProp.Satisfies (Mem y R ra t s.regs.rbp.toBitVec _) m
+      have hon : askOn (runP K C n y) g.s = false := by
+        have hz : g.w.c.ult 4089#64 = false := by assumption
+        rw [(h.hw.c (by decide)).resolve_right (fun x => x.1)] at hz
+        have h1 := h.safe.c
+        simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hz
+        unfold askOn
+        rw [show decide (g.s.c < 4089 ∧ 0 < g.s.sb - g.s.a ∧ g.s.sb - g.s.a ≤ 14 ∧ g.s.mode ≠ 1) = false from decide_eq_false (fun h => by have := h.1; omega), Bool.and_false]
+      rw [hon, ite_eq_right (by decide), rKept_eq] at hstep'
+      refine ExitS_mono (fun m hm' => ?_) (exit_lift (asked_runs hc hk hf h hm (hW _ ?_ ?_ ?_ ?_ ?_) h.hw h.safe.u hv (hkl V hg) hstep' (hRV _ ?_ ?_ ?_ ?_)))
+      · show SepProp.Satisfies (Mem y R ra t s.regs.rbp.toBitVec g) m
         simp only [Mem, HwC, KCells, StoreCells2]
-        rw [← hr15]
-        rw [eu] at hmm
-        xsep hmm
-    ·
-      refine exit_lift (exit_lab hk hf h hm .disp rfl
-        (fun m hmm => ⟨{ s := { g.s with t := V, u := g.s.u - 1 }, σ := g.σ, x := g.x, φ := g.φ, w := { g.w with u := BitVec.ofNat 64 (g.s.u - 1) } },
-          ?_, ?_⟩))
-      · exact did_same (by decide) (by decide) hstep' (hkl V hg) rfl hr.rsp hr.df hr.r14 hr.r15
-          ⟨eV, hr.r13, hr.r12, trivial⟩ hhw h.rep hnt
-      · show SepProp.Satisfies (Mem y R ra t s.regs.rbp.toBitVec _) m
-        simp only [Mem, HwC, KCells, StoreCells2]
-        rw [← hr15]
-        rw [eu] at hmm
-        xsep hmm
+        rw [← hr15, hwu]
+        exact hm'
+      all_goals first | rfl | exact hr.df
 
 end ConLecheX86.F2.Prove.Head

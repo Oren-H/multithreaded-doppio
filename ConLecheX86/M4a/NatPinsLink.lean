@@ -1,6 +1,7 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
+-- Holds text of con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE), changed.
 module
-
 public import ConLecheX86.M4a.NatPins
 public import ConLecheX86.M4a.NoStr
 public import ConLecheX86.M6.PinsGrows
@@ -76,10 +77,94 @@ theorem mkBVar_grows {i : Nat} (hwf : st.WF) (hi : st.mkBVar i = some (h, st')) 
     Grows st st' ∧ st'.decodeE h = some (.bvar i) :=
   ⟨.single (v := .e (.bvar i)) trivial hi, (mkBVar_spec hwf hi).2.2⟩
 
-theorem mkFVar_grows {idx : Nat} {ty : Handle} {et : Expr} (hwf : st.WF) (ht : st.decodeE ty = some et)
+theorem mkFVar_grows {idx : Nat} {ty : Handle} {et : Expr} (hctx : st.ctx = []) (hwf : st.WF) (ht : st.decodeE ty = some et)
     (hi : st.mkFVar idx ty = some (h, st')) :
     Grows st st' ∧ st'.decodeE h = some (.fvar idx et) :=
-  ⟨.single (v := .e (.fvar idx ty)) (isSome_of_eq ht) hi, (mkFVar_spec hwf ht hi).2.2⟩
+  ⟨.single (v := .e (.fvar idx ty)) (isSome_of_eq ht) (mkFVar_ok hi).2, (mkFVar_spec hctx hwf ht hi).2.2⟩
+
+theorem isVarAs_dec {i : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF) (ht : st.decodeE ty = some et)
+    (hi : isVarAs st i ty h = true) : st.decodeE h = some (.fvar i et) := by
+  unfold isVarAs at hi
+  split at hi
+  · next j a hv =>
+    simp only [Bool.and_eq_true, beq_iff_eq] at hi
+    obtain ⟨rfl, rfl⟩ := hi
+    rw [decodeE_view_lt hv (hwf.kids_lt (node?_of_viewE hv))]
+    simp only [ht, Option.map_some]
+  · exact nomatch hi
+
+/-- **The variable made for a number means that number**, in every open context. -/
+theorem mkVarAs_grows {i : Nat} {ty : Handle} {et : Expr} (hwf : st.WF) (ht : st.decodeE ty = some et)
+    (hi : mkVarAs st i ty = some (h, st')) :
+    Grows st st' ∧ st'.decodeE h = some (.fvar i et) := by
+  have made : ∀ {j : Nat}, st.mkFVar j ty = some (h, st') → (∀ h', Store.numIn st.ctx h' j = i) →
+      Grows st st' ∧ st'.decodeE h = some (.fvar i et) := by
+    intro j hj hn
+    obtain ⟨-, hj⟩ := mkFVar_ok hj
+    have hs := (internFVar_spec hwf ht hj).2.2
+    rw [hn] at hs
+    exact ⟨.single (v := .e (.fvar j ty)) (isSome_of_eq ht) hj, hs⟩
+  unfold mkVarAs at hi
+  split at hi
+  · next hc => exact made hi (fun h' => by simp only [Store.numIn, hc.1, hc.2, if_true])
+  · split at hi
+    · next h1 => cases hi; exact ⟨.refl _, isVarAs_dec hwf ht h1⟩
+    · split at hi
+      · next h1 => cases hi; exact ⟨.refl _, isVarAs_dec hwf ht h1⟩
+      · split at hi
+        · next hc => exact made hi (fun h' => (Store.numIn_plain hc.1).trans hc.2)
+        · exact nomatch hi
+
+/-- **A variable that decodes is found**, in every open context. -/
+theorem mkVarAs_hit {i : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF) (ht : st.decodeE ty = some et)
+    (hd : st.decodeE h = some (.fvar i et)) : mkVarAs st i ty = some (h, st) := by
+  obtain ⟨j, a, hij, hv, -, ha⟩ := decodeE_fvar_inv hd
+  cases decodeE_inj hwf ha ht
+  have hself : isVarAs st i ty h = true := by
+    unfold isVarAs; rw [hv]; simp only [beq_self_eq_true, Bool.true_and, beq_iff_eq]; exact hij.symm
+  have hpos := viewE_pos hwf hv
+  have hmake : j < 2 ^ 29 → st.mkFVar j ty = some (h, st) := by
+    intro hj
+    rw [mkFVar_eq hj]
+    have hx : st.index[Node.e (.fvar j ty)]? = some h := (hwf.index _ h).2 (node?_of_viewE hv)
+    show st.intern (.e (.fvar j ty)) = _
+    unfold Store.intern; rw [hx]
+  have same : ∀ {h'}, isVarAs st i ty h' = true → (some (h', st) : Option (Handle × Store)) = some (h, st) := by
+    intro h' h1
+    rw [decodeE_inj hwf (isVarAs_dec hwf ht h1) hd]
+  unfold mkVarAs
+  by_cases hj : j < 2 ^ 29
+  · by_cases h0 : st.ctx[j]?.getD 0 = 0
+    · have e : i = j := by rw [hij]; simp only [Store.numIn, hj, h0, if_true]
+      subst e
+      rw [if_pos ⟨hj, h0⟩]
+      exact hmake hj
+    · have e : i = 2 ^ 29 + (st.ctx.length + (2 * j + 1)) := by rw [hij]; simp only [Store.numIn, hj, h0, if_true, if_false]
+      rw [if_neg (by omega)]
+      split
+      · next h1 => exact same h1
+      · split
+        · next h1 => exact same h1
+        · have e2 : (i - 2 ^ 29 - st.ctx.length) / 2 = j := by omega
+          rw [e2, if_pos ⟨hj, (Store.numIn_plain hj).trans hij.symm⟩]
+          exact hmake hj
+  · cases hp : st.ctx.idxOf? h with
+    | some p =>
+      have e : i = p := by rw [hij]; simp only [Store.numIn, hj, if_false, hp]
+      subst e
+      have hc : st.ctx[i]?.getD 0 = h := by
+        rw [List.idxOf?_eq_some_iff] at hp
+        obtain ⟨hlt, hx, -⟩ := hp
+        simp only [List.getElem?_eq_getElem hlt, Option.getD_some]
+        simpa using hx
+      rw [hc, if_neg (fun hx => Nat.ne_of_gt hpos hx.2), if_pos hself]
+    | none =>
+      have e : i = 2 ^ 29 + (st.ctx.length + 2 * h) := by rw [hij]; simp only [Store.numIn, hj, if_false, hp]
+      rw [if_neg (by omega)]
+      split
+      · next h1 => exact same h1
+      · have e2 : (i - 2 ^ 29 - st.ctx.length) / 2 = h := by show @Eq Nat _ _; omega
+        rw [e2, if_pos hself]
 
 theorem mkSort_grows {u : Handle} {lu : Level} (hwf : st.WF) (hu : st.decodeL u = some lu)
     (hi : st.mkSort u = some (h, st')) :
@@ -390,9 +475,9 @@ theorem EMemoOK.insert {st : Store} {m : EMemo} {e : Expr} {h : Handle} (hm : EM
 /-- **`internExprGo` interns the term**: the store grows, the memo stays sound, the handle decodes to the
 term. -/
 theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : Handle},
-    st.WF → EMemoOK st m → internExprGo e st m = some (h, st', m') →
+    st.ctx = [] → st.WF → EMemoOK st m → internExprGo e st m = some (h, st', m') →
     Grows st st' ∧ EMemoOK st' m' ∧ st'.decodeE h = some e
-  | .bvar i, st, st', m, m', h, hwf, hm, hi => by
+  | .bvar i, st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next h₁ st₁ hi₁ =>
@@ -401,7 +486,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
       obtain ⟨g, d⟩ := mkBVar_grows hwf hi₁
       exact ⟨g, hm.ext (g.wf_ext hwf).2, d⟩
     · exact nomatch hi
-  | .fvar idx ty, st, st', m, m', h, hwf, hm, hi => by
+  | .fvar idx ty, st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next hty st₁ m₁ hi₁ =>
@@ -409,13 +494,13 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
       · next h₂ st₂ hi₂ =>
         simp only [Option.some.injEq, Prod.mk.injEq] at hi
         obtain ⟨rfl, rfl, rfl⟩ := hi
-        obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec ty hwf hm hi₁
-        obtain ⟨w₁, -⟩ := g₁.wf_ext hwf
-        obtain ⟨g₂, d₂⟩ := mkFVar_grows w₁ d₁ hi₂
+        obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec ty hctx hwf hm hi₁
+        obtain ⟨w₁, x₁⟩ := g₁.wf_ext hwf
+        obtain ⟨g₂, d₂⟩ := mkVarAs_grows w₁ d₁ hi₂
         exact ⟨g₁.trans g₂, hm₁.ext (g₂.wf_ext w₁).2, d₂⟩
       · exact nomatch hi
     · exact nomatch hi
-  | .sort u, st, st', m, m', h, hwf, hm, hi => by
+  | .sort u, st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next hu st₁ hi₁ =>
@@ -429,7 +514,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
         exact ⟨g₁.trans g₂, hm.ext (g₁.trans g₂ |>.wf_ext hwf).2, d₂⟩
       · exact nomatch hi
     · exact nomatch hi
-  | .const n us, st, st', m, m', h, hwf, hm, hi => by
+  | .const n us, st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next hn st₁ hi₁ =>
@@ -449,7 +534,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
         · exact nomatch hi
       · exact nomatch hi
     · exact nomatch hi
-  | .lit (.natVal v), st, st', m, m', h, hwf, hm, hi => by
+  | .lit (.natVal v), st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next h₁ st₁ hi₁ =>
@@ -458,7 +543,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
       obtain ⟨g, d⟩ := mkNatLit_grows hwf hi₁
       exact ⟨g, hm.ext (g.wf_ext hwf).2, d⟩
     · exact nomatch hi
-  | .lit (.strVal x), st, st', m, m', h, hwf, hm, hi => by
+  | .lit (.strVal x), st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next hx st₁ hi₁ =>
@@ -473,7 +558,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
         exact ⟨g, hm.ext (g.wf_ext hwf).2, d₂⟩
       · exact nomatch hi
     · exact nomatch hi
-  | .lit (.byteArrayVal b), st, st', m, m', h, hwf, hm, hi => by
+  | .lit (.byteArrayVal b), st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next hx st₁ hi₁ =>
@@ -488,7 +573,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
         exact ⟨g, hm.ext (g.wf_ext hwf).2, d₂⟩
       · exact nomatch hi
     · exact nomatch hi
-  | .app f a, st, st', m, m', h, hwf, hm, hi => by
+  | .app f a, st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next h₀ hm₀ =>
@@ -503,9 +588,9 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
           · next h₃ st₃ hi₃ =>
             simp only [Option.some.injEq, Prod.mk.injEq] at hi
             obtain ⟨rfl, rfl, rfl⟩ := hi
-            obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec f hwf hm hi₁
+            obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec f hctx hwf hm hi₁
             obtain ⟨w₁, -⟩ := g₁.wf_ext hwf
-            obtain ⟨g₂, hm₂, d₂⟩ := internExprGo_spec a w₁ hm₁ hi₂
+            obtain ⟨g₂, hm₂, d₂⟩ := internExprGo_spec a ((g₁.wf_ext hwf).2.ctx.trans hctx) w₁ hm₁ hi₂
             obtain ⟨w₂, e₂⟩ := g₂.wf_ext w₁
             obtain ⟨g₃, d₃⟩ := mkApp_grows w₂ (decodeE_ext e₂ d₁) d₂ hi₃
             obtain ⟨-, e₃⟩ := g₃.wf_ext w₂
@@ -513,7 +598,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
           · exact nomatch hi
         · exact nomatch hi
       · exact nomatch hi
-  | .lam ty b, st, st', m, m', h, hwf, hm, hi => by
+  | .lam ty b, st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next h₀ hm₀ =>
@@ -528,9 +613,9 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
           · next h₃ st₃ hi₃ =>
             simp only [Option.some.injEq, Prod.mk.injEq] at hi
             obtain ⟨rfl, rfl, rfl⟩ := hi
-            obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec ty hwf hm hi₁
+            obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec ty hctx hwf hm hi₁
             obtain ⟨w₁, -⟩ := g₁.wf_ext hwf
-            obtain ⟨g₂, hm₂, d₂⟩ := internExprGo_spec b w₁ hm₁ hi₂
+            obtain ⟨g₂, hm₂, d₂⟩ := internExprGo_spec b ((g₁.wf_ext hwf).2.ctx.trans hctx) w₁ hm₁ hi₂
             obtain ⟨w₂, e₂⟩ := g₂.wf_ext w₁
             obtain ⟨g₃, d₃⟩ := mkLam_grows w₂ (decodeE_ext e₂ d₁) d₂ hi₃
             obtain ⟨-, e₃⟩ := g₃.wf_ext w₂
@@ -538,7 +623,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
           · exact nomatch hi
         · exact nomatch hi
       · exact nomatch hi
-  | .forallE ty b, st, st', m, m', h, hwf, hm, hi => by
+  | .forallE ty b, st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next h₀ hm₀ =>
@@ -553,9 +638,9 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
           · next h₃ st₃ hi₃ =>
             simp only [Option.some.injEq, Prod.mk.injEq] at hi
             obtain ⟨rfl, rfl, rfl⟩ := hi
-            obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec ty hwf hm hi₁
+            obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec ty hctx hwf hm hi₁
             obtain ⟨w₁, -⟩ := g₁.wf_ext hwf
-            obtain ⟨g₂, hm₂, d₂⟩ := internExprGo_spec b w₁ hm₁ hi₂
+            obtain ⟨g₂, hm₂, d₂⟩ := internExprGo_spec b ((g₁.wf_ext hwf).2.ctx.trans hctx) w₁ hm₁ hi₂
             obtain ⟨w₂, e₂⟩ := g₂.wf_ext w₁
             obtain ⟨g₃, d₃⟩ := mkForallE_grows w₂ (decodeE_ext e₂ d₁) d₂ hi₃
             obtain ⟨-, e₃⟩ := g₃.wf_ext w₂
@@ -563,7 +648,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
           · exact nomatch hi
         · exact nomatch hi
       · exact nomatch hi
-  | .letE ty v b, st, st', m, m', h, hwf, hm, hi => by
+  | .letE ty v b, st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next h₀ hm₀ =>
@@ -580,11 +665,11 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
             · next h₄ st₄ hi₄ =>
               simp only [Option.some.injEq, Prod.mk.injEq] at hi
               obtain ⟨rfl, rfl, rfl⟩ := hi
-              obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec ty hwf hm hi₁
+              obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec ty hctx hwf hm hi₁
               obtain ⟨w₁, -⟩ := g₁.wf_ext hwf
-              obtain ⟨g₂, hm₂, d₂⟩ := internExprGo_spec v w₁ hm₁ hi₂
+              obtain ⟨g₂, hm₂, d₂⟩ := internExprGo_spec v ((g₁.wf_ext hwf).2.ctx.trans hctx) w₁ hm₁ hi₂
               obtain ⟨w₂, e₂⟩ := g₂.wf_ext w₁
-              obtain ⟨g₃, hm₃, d₃⟩ := internExprGo_spec b w₂ hm₂ hi₃
+              obtain ⟨g₃, hm₃, d₃⟩ := internExprGo_spec b ((g₂.wf_ext w₁).2.ctx.trans ((g₁.wf_ext hwf).2.ctx.trans hctx)) w₂ hm₂ hi₃
               obtain ⟨w₃, e₃⟩ := g₃.wf_ext w₂
               obtain ⟨g₄, d₄⟩ := mkLetE_grows w₃ (decodeE_ext (Ext.trans e₂ e₃) d₁)
                 (decodeE_ext e₃ d₂) d₃ hi₄
@@ -594,7 +679,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
           · exact nomatch hi
         · exact nomatch hi
       · exact nomatch hi
-  | .proj sn i x, st, st', m, m', h, hwf, hm, hi => by
+  | .proj sn i x, st, st', m, m', h, hctx, hwf, hm, hi => by
     simp only [internExprGo] at hi
     split at hi
     · next h₀ hm₀ =>
@@ -611,7 +696,7 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
             obtain ⟨rfl, rfl, rfl⟩ := hi
             obtain ⟨g₁, d₁⟩ := internNameT_spec sn hwf hi₁
             obtain ⟨w₁, e₁⟩ := g₁.wf_ext hwf
-            obtain ⟨g₂, hm₂, d₂⟩ := internExprGo_spec x w₁ (hm.ext e₁) hi₂
+            obtain ⟨g₂, hm₂, d₂⟩ := internExprGo_spec x ((g₁.wf_ext hwf).2.ctx.trans hctx) w₁ (hm.ext e₁) hi₂
             obtain ⟨w₂, e₂⟩ := g₂.wf_ext w₁
             obtain ⟨g₃, d₃⟩ := mkProj_grows w₂ (decodeN_ext e₂ d₁) d₂ hi₃
             obtain ⟨-, e₃⟩ := g₃.wf_ext w₂
@@ -621,25 +706,25 @@ theorem internExprGo_spec : ∀ (e : Expr) {st st' : Store} {m m' : EMemo} {h : 
       · exact nomatch hi
 
 /-- **`internExprT` interns the term** (`internExprT_spec`): the store grows, the handle decodes to it. -/
-theorem internExprT_spec {e : Expr} {st st' : Store} {h : Handle} (hwf : st.WF)
+theorem internExprT_spec {e : Expr} {st st' : Store} {h : Handle} (hctx : st.ctx = []) (hwf : st.WF)
     (hi : internExprT e st = some (h, st')) : Grows st st' ∧ st'.decodeE h = some e := by
   simp only [internExprT] at hi
   split at hi
   · next h₁ st₁ m₁ hi₁ =>
     simp only [Option.some.injEq, Prod.mk.injEq] at hi
     obtain ⟨rfl, rfl⟩ := hi
-    obtain ⟨g, -, d⟩ := internExprGo_spec e hwf (EMemoOK.empty st) hi₁
+    obtain ⟨g, -, d⟩ := internExprGo_spec e hctx hwf (EMemoOK.empty st) hi₁
     exact ⟨g, d⟩
   · exact nomatch hi
 
 theorem internExprsGo_spec : ∀ (es : List Expr) {st st' : Store} {m m' : EMemo} {hs : List Handle},
-    st.WF → EMemoOK st m → internExprsGo es st m = some (hs, st', m') →
+    st.ctx = [] → st.WF → EMemoOK st m → internExprsGo es st m = some (hs, st', m') →
     Grows st st' ∧ EMemoOK st' m' ∧ st'.decEs hs = some es
-  | [], st, st', m, m', hs, hwf, hm, hi => by
+  | [], st, st', m, m', hs, hctx, hwf, hm, hi => by
     simp only [internExprsGo, Option.some.injEq, Prod.mk.injEq] at hi
     obtain ⟨rfl, rfl, rfl⟩ := hi
     exact ⟨.refl _, hm, rfl⟩
-  | e :: es, st, st', m, m', hs, hwf, hm, hi => by
+  | e :: es, st, st', m, m', hs, hctx, hwf, hm, hi => by
     simp only [internExprsGo] at hi
     split at hi
     · next h₁ st₁ m₁ hi₁ =>
@@ -647,9 +732,9 @@ theorem internExprsGo_spec : ∀ (es : List Expr) {st st' : Store} {m m' : EMemo
       · next hs₁ st₂ m₂ hi₂ =>
         simp only [Option.some.injEq, Prod.mk.injEq] at hi
         obtain ⟨rfl, rfl, rfl⟩ := hi
-        obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec e hwf hm hi₁
+        obtain ⟨g₁, hm₁, d₁⟩ := internExprGo_spec e hctx hwf hm hi₁
         obtain ⟨w₁, -⟩ := g₁.wf_ext hwf
-        obtain ⟨g₂, hm₂, d₂⟩ := internExprsGo_spec es w₁ hm₁ hi₂
+        obtain ⟨g₂, hm₂, d₂⟩ := internExprsGo_spec es ((g₁.wf_ext hwf).2.ctx.trans hctx) w₁ hm₁ hi₂
         obtain ⟨-, e₂⟩ := g₂.wf_ext w₁
         refine ⟨g₁.trans g₂, hm₂, ?_⟩
         simp only [decEs, List.mapM_cons] at d₂ ⊢
@@ -659,14 +744,14 @@ theorem internExprsGo_spec : ∀ (es : List Expr) {st st' : Store} {m m' : EMemo
     · exact nomatch hi
 
 /-- **`internExprsT` interns the terms** (one memo for the list). -/
-theorem internExprsT_spec {es : List Expr} {st st' : Store} {hs : List Handle} (hwf : st.WF)
+theorem internExprsT_spec {es : List Expr} {st st' : Store} {hs : List Handle} (hctx : st.ctx = []) (hwf : st.WF)
     (hi : internExprsT es st = some (hs, st')) : Grows st st' ∧ st'.decEs hs = some es := by
   simp only [internExprsT] at hi
   split at hi
   · next hs₁ st₁ m₁ hi₁ =>
     simp only [Option.some.injEq, Prod.mk.injEq] at hi
     obtain ⟨rfl, rfl⟩ := hi
-    obtain ⟨g, -, d⟩ := internExprsGo_spec es hwf (EMemoOK.empty st) hi₁
+    obtain ⟨g, -, d⟩ := internExprsGo_spec es hctx hwf (EMemoOK.empty st) hi₁
     exact ⟨g, d⟩
   · exact nomatch hi
 
@@ -760,7 +845,7 @@ theorem substConst0H_spec {n r : Handle} {N : Name} {R : Expr} :
     obtain ⟨rfl, rfl⟩ := hi
     exact ⟨.refl _, by simpa [Expr.substConst0] using he⟩
   | fvar idx T =>
-    obtain ⟨ty, hv, -⟩ := decodeE_fvar_inv he
+    obtain ⟨_, ty, -, hv, -⟩ := decodeE_fvar_inv he
     rw [hv] at hi
     simp only [Option.some.injEq, Prod.mk.injEq] at hi
     obtain ⟨rfl, rfl⟩ := hi
@@ -1191,7 +1276,7 @@ theorem substConstAllGo_spec {n r : Handle} {N : Name} {R : Expr} :
     obtain ⟨rfl, rfl, rfl⟩ := hi
     exact ⟨.refl _, hm, by simpa [Expr.substConstAll] using he⟩
   | fvar idx T =>
-    obtain ⟨ty, hv, -⟩ := decodeE_fvar_inv he
+    obtain ⟨_, ty, -, hv, -⟩ := decodeE_fvar_inv he
     rw [hv] at hi
     simp only [Option.some.injEq, Prod.mk.injEq] at hi
     obtain ⟨rfl, rfl, rfl⟩ := hi
@@ -1429,7 +1514,7 @@ theorem decCV_ext {st st' : Store} (hx : Ext st st') {cv : CValH} {v : ConstantV
   simp only [decCV, decodeN_ext hx h₁, decNs_ext hx h₂, decodeE_ext hx h₃]
   rfl
 
-/-- The lists `hs` and `ns` of name handles decode to equal name lists iff they are equal (L-HC). -/
+/-- The lists `hs` and `ns` of name handles decode to equal name lists iff they are equal. -/
 theorem decNs_inj {st : Store} (hwf : st.WF) :
     ∀ {hs hs' : List Handle} {Ns : List Name}, st.decNs hs = some Ns → st.decNs hs' = some Ns → hs = hs'
   | [], [], _, _, _ => rfl
@@ -1591,7 +1676,7 @@ theorem crGo_spec {st : Store} (hwf : st.WF) {V : EnvV} {env : Env} (henv : EnvO
       obtain ⟨rfl, rfl⟩ := hi
       exact ⟨by simp only [resolves]; exact findV_isSome henv hnh, hv⟩
     | fvar idx T =>
-      obtain ⟨ty, hvw, hty, hdt⟩ := decodeE_fvar_inv he
+      obtain ⟨_, ty, -, hvw, hty, hdt⟩ := decodeE_fvar_inv he
       rw [hvw] at hi
       simp only [dite_eq_left hty] at hi
       rcases crThen_eq_some hi with ⟨v₁, h₁, h₂⟩ | ⟨h₁, rfl⟩
@@ -1947,6 +2032,7 @@ structure ArmEnv (C : CoreI) (KOK : C.CS → EnvV → Env → Prop) : Prop where
       ∃ v, (C.store s').decodeE r = some v ∧ Expr.WScoped d v ∧
         (pureOps .verified).inferType env d e = .ok v
   wf : ∀ {s : C.CS} {V : EnvV} {env : Env}, KOK s V env → (C.store s).WF
+  ctx : ∀ {s : C.CS} {V : EnvV} {env : Env}, KOK s V env → (C.store s).ctx = []
   envOK : ∀ {s : C.CS} {V : EnvV} {env : Env}, KOK s V env → EnvOKV (C.store s) V env
   store_with : ∀ (s : C.CS) (st : Store), C.store (C.withStore s st) = st
   grow : ∀ {s : C.CS} {V : EnvV} {env : Env} {st' : Store}, KOK s V env → Grows (C.store s) st' →
@@ -2079,10 +2165,10 @@ theorem nameH_spec (A : ArmEnv C KOK) {s s' : C.CS} {N : Name} {n : Handle} (hk 
 
 theorem exprH_spec (A : ArmEnv C KOK) {s s' : C.CS} {e : Expr} {h : Handle} (hk : KOK s V env)
     (hr : exprH C e s = .ok (h, s')) : Step C KOK V env s s' ∧ (C.store s').decodeE h = some e := by
-  obtain ⟨hs, hf⟩ := lift_spec A hk (fun st' hi => (internExprT_spec (A.wf hk) hi).1) hr
-  exact ⟨hs, (internExprT_spec (A.wf hk) hf).2⟩
+  obtain ⟨hs, hf⟩ := lift_spec A hk (fun st' hi => (internExprT_spec (A.ctx hk) (A.wf hk) hi).1) hr
+  exact ⟨hs, (internExprT_spec (A.ctx hk) (A.wf hk) hf).2⟩
 
-/-- **`isExpr` is the term compare** (L-HC). -/
+/-- **`isExpr` is the term compare**. -/
 theorem isExpr_spec (A : ArmEnv C KOK) {s s' : C.CS} {h : Handle} {E T : Expr} {b : Bool}
     (hk : KOK s V env) (hd : (C.store s).decodeE h = some E) (hr : isExpr C h T s = .ok (b, s')) :
     Step C KOK V env s s' ∧ b = (E == T) := by
@@ -3320,8 +3406,8 @@ theorem stmtsGo_spec (A : ArmEnv C KOK) {N : Name} {c value' : Handle} {Val : Ex
   | (hyps, eqE) :: rest, s, s', out, hk, hc, hv, hr => by
     simp only [stmtsSubstH.go] at hr
     obtain ⟨hs, s₁, h₁, h₂⟩ := wm_bind hr
-    obtain ⟨hs₁, hf₁⟩ := lift_spec A hk (fun st' hi => (internExprsT_spec (A.wf hk) hi).1) h₁
-    have hdhs := (internExprsT_spec (A.wf hk) hf₁).2
+    obtain ⟨hs₁, hf₁⟩ := lift_spec A hk (fun st' hi => (internExprsT_spec (A.ctx hk) (A.wf hk) hi).1) h₁
+    have hdhs := (internExprsT_spec (A.ctx hk) (A.wf hk) hf₁).2
     obtain ⟨hs', s₂, h₃, h₄⟩ := wm_bind h₂
     have hwf₁ := A.wf hs₁.1
     have hc₁ := decodeN_ext hs₁.2 hc
@@ -3626,10 +3712,10 @@ theorem certAppliedH_spec (A : ArmEnv C KOK) {s s' : C.CS} {sp : Handle} {hyps' 
   obtain ⟨nt, s₁, h₁, h₂⟩ := wm_bind hr
   obtain ⟨hs₁, hdnt⟩ := exprH_spec A hk h₁
   obtain ⟨x, s₂, h₃, h₄⟩ := wm_bind h₂
-  obtain ⟨hs₂, hdx⟩ := liftG_spec A hs₁.1 (fun st' hi => mkFVar_grows (A.wf hs₁.1) hdnt hi) h₃
+  obtain ⟨hs₂, hdx⟩ := liftG_spec A hs₁.1 (fun st' hi => mkFVar_grows (A.ctx hs₁.1) (A.wf hs₁.1) hdnt hi) h₃
   obtain ⟨y, s₃, h₅, h₆⟩ := wm_bind h₄
   obtain ⟨hs₃, hdy⟩ := liftG_spec A hs₂.1
-    (fun st' hi => mkFVar_grows (A.wf hs₂.1) (decodeE_ext hs₂.2 hdnt) hi) h₅
+    (fun st' hi => mkFVar_grows (A.ctx hs₂.1) (A.wf hs₂.1) (decodeE_ext hs₂.2 hdnt) hi) h₅
   have hs₁₃ := (hs₁.trans hs₂).trans hs₃
   obtain ⟨b₁, s₄, h₇, h₈⟩ := wm_bind h₆
   obtain ⟨hs₄, hdb₁⟩ := liftG_spec A hs₃.1
@@ -3649,7 +3735,7 @@ theorem certAppliedH_spec (A : ArmEnv C KOK) {s s' : C.CS} {sp : Handle} {hyps' 
     obtain ⟨E, Es', rfl, hE, hEs⟩ := decEs_cons_inv hh
     rw [decEs_nil_inv hEs]
     obtain ⟨v2, s₆, h₁₁, h₁₂⟩ := wm_bind h₁₀
-    obtain ⟨hs₆, hdv2⟩ := liftG_spec A hs₁₅.1 (fun st' hi => mkFVar_grows (A.wf hs₁₅.1) hE hi) h₁₁
+    obtain ⟨hs₆, hdv2⟩ := liftG_spec A hs₁₅.1 (fun st' hi => mkFVar_grows (A.ctx hs₁₅.1) (A.wf hs₁₅.1) hE hi) h₁₁
     obtain ⟨hs₇, hd⟩ := liftG_spec A hs₆.1
       (fun st' hi => mkApp_grows (A.wf hs₆.1) (decodeE_ext hs₆.2 hdbase) hdv2 hi) h₁₂
     exact ⟨(hs₁₅.trans hs₆).trans hs₇, hd⟩
@@ -3658,14 +3744,14 @@ theorem certAppliedH_spec (A : ArmEnv C KOK) {s s' : C.CS} {sp : Handle} {hyps' 
     obtain ⟨E₂, Es₂, rfl, hE₂, hEs₂⟩ := decEs_cons_inv hEs
     rw [decEs_nil_inv hEs₂]
     obtain ⟨v2, s₆, h₁₁, h₁₂⟩ := wm_bind h₁₀
-    obtain ⟨hs₆, hdv2⟩ := liftG_spec A hs₁₅.1 (fun st' hi => mkFVar_grows (A.wf hs₁₅.1) hE hi) h₁₁
+    obtain ⟨hs₆, hdv2⟩ := liftG_spec A hs₁₅.1 (fun st' hi => mkFVar_grows (A.ctx hs₁₅.1) (A.wf hs₁₅.1) hE hi) h₁₁
     obtain ⟨a₁, s₇, h₁₃, h₁₄⟩ := wm_bind h₁₂
     obtain ⟨hs₇, hda₁⟩ := liftG_spec A hs₆.1
       (fun st' hi => mkApp_grows (A.wf hs₆.1) (decodeE_ext hs₆.2 hdbase) hdv2 hi) h₁₃
     have hs₆₇ := hs₆.trans hs₇
     obtain ⟨v3, s₈, h₁₅, h₁₆⟩ := wm_bind h₁₄
     obtain ⟨hs₈, hdv3⟩ := liftG_spec A hs₇.1
-      (fun st' hi => mkFVar_grows (A.wf hs₇.1) (decodeE_ext hs₆₇.2 hE₂) hi) h₁₅
+      (fun st' hi => mkFVar_grows (A.ctx hs₇.1) (A.wf hs₇.1) (decodeE_ext hs₆₇.2 hE₂) hi) h₁₅
     obtain ⟨hs₉, hd⟩ := liftG_spec A hs₈.1
       (fun st' hi => mkApp_grows (A.wf hs₈.1) (decodeE_ext hs₈.2 hda₁) hdv3 hi) h₁₆
     exact ⟨((hs₁₅.trans hs₆₇).trans hs₈).trans hs₉, hd⟩
@@ -3860,8 +3946,8 @@ theorem divModLoopH_spec (A : ArmEnv C KOK) {fl : Bool × Bool × Bool} {N : Nam
     have hs₁₂ := hs₁.trans hs₂
     obtain ⟨prs, s₃, h₅, h₆⟩ := wm_bind h₄
     obtain ⟨hs₃, hf₃⟩ := lift_spec A hs₁₂.1
-      (fun st' hi => (internExprsT_spec (A.wf hs₁₂.1) hi).1) h₅
-    have hdprs := (internExprsT_spec (A.wf hs₁₂.1) hf₃).2
+      (fun st' hi => (internExprsT_spec (A.ctx hs₁₂.1) (A.wf hs₁₂.1) hi).1) h₅
+    have hdprs := (internExprsT_spec (A.ctx hs₁₂.1) (A.wf hs₁₂.1) hf₃).2
     have hs₁₃ := hs₁₂.trans hs₃
     obtain ⟨sps, s₄, h₇, h₈⟩ := wm_bind h₆
     have hwf₃ := A.wf hs₁₃.1

@@ -17,7 +17,7 @@ namespace ConLecheX86.F2.Prove.F11.G0.FvarRange
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G0
 open ConLecheX86.Prove.F11.G0.Fvar
 open ConLecheX86.Prove.F11.G0.FvarGo (fvKind FvSlot open1 absorb1)
-open ConLecheX86.Prove.F11.G0.FvarRange (eOf wpS_open1f area_top2)
+open ConLecheX86.Prove.F11.G0.FvarRange (eOf area_top2)
 
 open ConLecheX86.F2.Prove.F11.G0.FvarRangeCode ConLecheX86.F2.Prove.F11.G0.FvarGo
 open_if_ns ConLecheX86.F2.Prove.F11

@@ -40,7 +40,7 @@ open ConLecheX86.Model.NatPins
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt)
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinG

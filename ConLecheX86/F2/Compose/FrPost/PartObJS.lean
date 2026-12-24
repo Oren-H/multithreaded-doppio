@@ -11,7 +11,6 @@ import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -122,17 +121,8 @@ import ConLecheX86.F2.Prove.View.Laws.KeptStep
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeLaws
 import ConLecheX86.F2.Prove.View.WholeM
-import ConLecheX86.Compose.FrPost.Assemble
-import ConLecheX86.Compose.FrPost.PostJ
-import ConLecheX86.Compose.FrPost.FrMainPinJ5
-import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Compose.FrPost.FrameJ5
-import ConLecheX86.Prove.View.EntryLogs
-import ConLecheX86.Compose.FrPost.HalfM
-import ConLecheX86.Compose.FrPost.FrontGrows
-import ConLecheX86.Compose.Bridge.FrPreJ
-import ConLecheX86.Compose.Values.PartFrAcc
 import ConLecheX86.F2.Prove.F1.PgViewC
+import ConLecheX86.F2.Compose.FrPost.HqJ5StmtText
 
 open Kraken.X64
 
@@ -168,7 +158,7 @@ theorem ord_length_le_cDecl {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat}
   rw [ConLecheX86.Prove.F10.HoistC16.ofOrder_size _ _ hrange] at hsz
   have hord : g.ord.length ≤ (g.p1.decls ++ g.p3.decls).size := by simpa using hsz
   have hdecls : DeclsOK (g.p1.decls ++ g.p3.decls) ((g.wi : LImg).d) :=
-    (F2.Prove.F1.PgView.RestFam.view_ok (lineFc c) g.p1.decls g.p3 g.wi ▸ hview).1
+    (F2.Prove.F1.PgView.RestFam.view_ok (lineFc c) g.p1.decls g.p3 g.wi ▸ hview).1.1
   have hn := hdecls.size
   have hnle := hdecls.nle
   have hcap : (g.wi : LImg).d.cap = (x.wi : LImg).d.cap := hkeep.2.1

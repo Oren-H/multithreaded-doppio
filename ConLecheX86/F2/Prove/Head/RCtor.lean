@@ -172,7 +172,7 @@ theorem lab_ctor {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machin
     have hnt : NoteOK wm g.s.sb g.w.nt g.s.A g.σ.store g.x.kept := h.note
     refine ExitS_mono (fun m hm' => (hcut m).mp hm') ?_
     rw [← hq.r15]
-    refine g_runs hk hok h.rep.2.2.1 h.acc.2.2.1 (RdOK.of_wr (by rw [hq.r15]; exact hB)) hvS hi hv (by rw [hq.rbx]; exact hbn) hlst hc
+    refine g_runs hk hok h.rep.2.2.1 h.acc.2.2.1 (by rw [hq.r15]; exact hB) hvS hi hv (by rw [hq.rbx]; exact hbn) hlst hc
       (by rw [e9]; exact h9) hro (by rw [e8]; exact h8) hax hsi (by rw [edx]; exact hdx) (by rw [ecx]; exact hcx) (by omega) ?_ ?_
     · intro hnone q' hq'
       have hqq := hq.trans hq'

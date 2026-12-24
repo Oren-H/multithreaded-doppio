@@ -1,13 +1,7 @@
 import ConLecheX86.Compose.FrPost.FrPostJ5TE
-import ConLecheX86.Compose.FrPost.PostJ
-import ConLecheX86.Prove.F10.FrMainTwinC16
 import ConLecheX86.Compose.Supply.PartCarve
-import ConLecheX86.Compose.Bridge.FrPreIdsM
-import ConLecheX86.Compose.Bridge.FrPreHcellsC16
-import ConLecheX86.Prove.F10.PartPrepTwinC16
-import ConLecheX86.Prove.F10.PartTwinC
-import ConLecheX86.Prove.F0.LayoutCells
-import ConLecheX86.Compose.FrPost.FrMainBlockJ5MT
+import ConLecheX86.Compose.FrPost.FrMainBlockJ5M
+import ConLecheX86.Prove.F10.FrMainTwinC16
 import ConLecheX86.Compose.Values.PartsTM
 import ConLecheX86.Compose.FrPost.FrSideTJ5MImc
 
@@ -26,12 +20,9 @@ open ConLecheX86.Prove.F10.FrMainC16 (Args Out frMainC)
 open ConLecheX86.Prove.F10.FrMainC16.Twin (frMainCT)
 open ConLecheX86.Prove.F10.PrepTwinC16 (hiKeep16)
 open ConLecheX86.Compose.Bridge (withArea)
-open ConLecheX86.Compose.FrPost.FrameJ5 (FrFJ5)
-open ConLecheX86.Compose.FrPost.FrMainBlockJ5 (xgJ5)
-open ConLecheX86.Compose.FrPost.PostJ (FrCallJ postFactsJ postCellsJ FrontPureJ)
-open ConLecheX86.Compose.FrPostM.HalfMT (XT)
-open ConLecheX86.Compose.ValueM (MapAt mapAtOf MM mapAtOf_M)
-open ConLecheX86.Compose.Value (prelude3)
+open ConLecheX86.Compose.FrPost.PostJ (postFactsJ)
+open ConLecheX86.Compose.ValueM (MapAt mapAtOf)
+
 open ConLecheX86.Compose.FrPost.FrSideTJ5MImc (TIimc)
 
 namespace ConLecheX86.Compose.Supply.PartHpostT

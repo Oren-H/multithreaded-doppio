@@ -17,7 +17,6 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView
@@ -30,9 +29,6 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.DpinsR4
-import ConLecheX86.Prove.F11.DpinsCuts
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64
@@ -90,7 +86,14 @@ theorem r_gotallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a
   rw [ht80] at hsr88 hsw88
   obtain ⟨hrdH, hrdM, -, hrdR, -, -⟩ := id hwacc
   simp only [mem, MemC, FrameM, Slot24, Slot32, SlotB]
+  have E0 := fun (_ : Unit) => (⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb,
+      hk32, hs0sp⟩, ⟨hφt, hlim, hneed0, hneed, hs72, ht72, ht80⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+  clear henv hdi hdx hsi htsp hbx h14 h15 hdf hS hB hal hφ hrt hvl hsb hk32 hs0sp hφt hlim hneed0 hneed hs72 ht72 ht80
   xrun hk
+  all_goals refine match E0 () with
+    | ⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb, hk32, hs0sp⟩, ⟨hφt, hlim,
+      hneed0, hneed, hs72, ht72, ht80⟩⟩ => ?_
   case h.hf =>
     rename_i hnz
     have hcn : c < a.a.p.recs.length := by
@@ -117,7 +120,16 @@ theorem r_gotallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a
     have hnm := hRn.2 c hcn
     have hdx32 : (BitVec.setWidth 32 s.regs.rdx.toBitVec).toNat = a.a.p.k := by
       rw [BitVec.toNat_setWidth, hdx]; omega
+    have E1 := fun (_ : Unit) => (⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb,
+        hk32, hs0sp⟩, ⟨hφt, hlim, hneed0, hneed, hs72, ht72, ht80, hnz, e2, e0⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+        ∧ _))
+    clear henv hdi hdx hsi htsp hbx h14 h15 hdf hS hB hal hφ hrt hvl hsb hk32 hs0sp hφt hlim hneed0 hneed hs72 ht72
+      ht80 hnz e2 e0
     xrun hk
+    all_goals refine match E1 () with
+      | ⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb, hk32, hs0sp⟩, ⟨hφt, hlim,
+        hneed0, hneed, hs72, ht72, ht80, hnz, e2, e0⟩⟩ => ?_
     case h.hf.h.h =>
       rename_i hlt _
       have htk : (a.a.p.recs[c]).tgt < a.a.p.k := by
@@ -180,7 +192,16 @@ theorem r_gotallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a
           (ROPlain.pointsToWords64RO _ _) (R4.one_at (by omega) eh0) (R4.one_at (by omega) eh1)))
           (by rw [sepConj_assoc]; exact sepConj_mono_right (entails_anyHeap _)))
       refine wpS_conseq (fun m hm => R4.ro_front (ROPlain.wcells _ _) hXh hm) ?_
-      xrun hk
+      have E2 := fun (_ : Unit) => (⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb,
+          hk32, hs0sp⟩, ⟨hφt, hlim, hneed0, hneed, hs72, ht72, ht80, hz, eh0⟩, ⟨eh1, eh6, hk0⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _) ∧ (_ ∧ _ ∧ _))
+      clear henv hdi hdx hsi htsp hbx h14 h15 hdf hS hB hal hφ hrt hvl hsb hk32 hs0sp hφt hlim hneed0 hneed hs72 ht72
+        ht80 hz eh0 eh1 eh6 hk0
+      xstep 4
+      all_goals refine match E2 () with
+        | ⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb, hk32, hs0sp⟩, ⟨hφt, hlim,
+          hneed0, hneed, hs72, ht72, ht80, hz, eh0⟩, ⟨eh1, eh6, hk0⟩⟩ => ?_
       case ht =>
         rename_i hne
         exfalso
@@ -214,7 +235,16 @@ theorem r_gotallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a
         case hret =>
           intro s1 v σ1 x1 φ1 hM1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
           simp only [ConLecheX86.F2.Prove.F7.KAt]
+          have E3 := fun (_ : Unit) => (⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl,
+              hsb, hk32, hs0sp⟩, ⟨hφt, hlim, hneed0, hneed, hs72, ht72, ht80, hz, eh0⟩, ⟨eh1, eh6, hk0⟩⟩ :
+              (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+              _ ∧ _) ∧ (_ ∧ _ ∧ _))
+          clear henv hdi hdx hsi htsp hbx h14 h15 hdf hS hB hal hφ hrt hvl hsb hk32 hs0sp hφt hlim hneed0 hneed hs72
+            ht72 ht80 hz eh0 eh1 eh6 hk0
           xrun hk
+          all_goals refine match E3 () with
+            | ⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb, hk32, hs0sp⟩, ⟨hφt,
+              hlim, hneed0, hneed, hs72, ht72, ht80, hz, eh0⟩, ⟨eh1, eh6, hk0⟩⟩ => ?_
           have h8 : a.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
           rw [memRegion_split_below (n := 8) h8]
           xcallHe H.hal with (⟨a.rb, g.top, a.rl⟩ : AllocArgs) (frame := F2)
@@ -267,7 +297,16 @@ theorem r_gotallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a
               rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
             have hL := lists_alloc (auxR a.a.p).length hlok (by have h3 := hroom.le2; omega)
             refine R4.wpS_alloc hL fun lv' hlv' => ?_
+            have E4 := fun (_ : Unit) => (⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt,
+                hvl, hsb, hk32, hs0sp⟩, ⟨hφt, hlim, hneed0, hneed, hs72, ht72, ht80, hz, eh0⟩, ⟨eh1, eh6, hk0⟩⟩ :
+                (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+                ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _))
+            clear henv hdi hdx hsi htsp hbx h14 h15 hdf hS hB hal hφ hrt hvl hsb hk32 hs0sp hφt hlim hneed0 hneed hs72
+              ht72 ht80 hz eh0 eh1 eh6 hk0
             xrun hk
+            all_goals refine match E4 () with
+              | ⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb, hk32, hs0sp⟩, ⟨hφt,
+                hlim, hneed0, hneed, hs72, ht72, ht80, hz, eh0⟩, ⟨eh1, eh6, hk0⟩⟩ => ?_
             obtain ⟨hv1, hd1⟩ := id hres1
             have hv1' : s1.regs.rax.toBitVec.toNat = v := hv1
             have hc32 : BitVec.setWidth 32 s1.regs.rax.toBitVec = BitVec.ofNat 32 v := by
@@ -279,7 +318,7 @@ theorem r_gotallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a
               refine ⟨⟨htsp, hbx, h14, h15, ?_, hkept, hS, hB, hs0, hal, hwok, hwacc, hrep1,
                 ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo1), ConLecheX86.F2.Prove.F7.KAcc.of_geom hka hgeo1,
                 ⟨fun h e he => hext1.nodes h e (hext.nodes h e he), Nat.le_trans hext.top hext1.top,
-                  hext1.cap.trans hext.cap⟩, Nat.le_trans hφ1 hφ,
+                  hext1.cap.trans hext.cap, hext1.ctx.trans hext.ctx⟩, Nat.le_trans hφ1 hφ,
                 ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk, ?_, ?_, ?_⟩,
                 ⟨hst3, ⟨?_, hwin, ?_⟩, ?_, hd1⟩, R4.lt32_of_decodeN hrep1.1.wf hd1, hd1, hown, hkA, hr13, rfl,
                 Nat.zero_le _, hlv', rfl, fun j hj => absurd hj (Nat.not_lt_zero _)⟩
@@ -334,7 +373,16 @@ theorem r_gotallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a
           (by rw [sepConj_assoc]; exact sepConj_mono_right (entails_anyHeap _)))
       have hX4 := R4.ro_two (ROPlain.wcells _ _) hXh (R4.ro_two (ROPlain.wcells _ _) hX6 hXm)
       refine wpS_conseq (fun m hm => R4.ro_front (ROPlain.wcells _ _) hX4 hm) ?_
+      have E5 := fun (_ : Unit) => (⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb,
+          hk32, hs0sp⟩, ⟨hφt, hlim, hneed0, hneed, hs72, ht72, ht80, hz, eh0⟩, ⟨eh1, eh6, hk0, hmem1, em0⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+      clear henv hdi hdx hsi htsp hbx h14 h15 hdf hS hB hal hφ hrt hvl hsb hk32 hs0sp hφt hlim hneed0 hneed hs72 ht72
+        ht80 hz eh0 eh1 eh6 hk0 hmem1 em0
       xrun hk
+      all_goals refine match E5 () with
+        | ⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb, hk32, hs0sp⟩, ⟨hφt, hlim,
+          hneed0, hneed, hs72, ht72, ht80, hz, eh0⟩, ⟨eh1, eh6, hk0, hmem1, em0⟩⟩ => ?_
       case h.h.hf =>
         rename_i h0
         exfalso
@@ -407,7 +455,17 @@ theorem r_gotallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a
           case hM => xent
           case hk =>
             intro lv' hlv'
+            have E6 := fun (_ : Unit) => (⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt,
+                hvl, hsb, hk32, hs0sp⟩, ⟨hφt, hlim, hneed0, hneed, hs72, ht72, ht80, hz, eh0⟩, ⟨eh1, eh6, hk0, hmem1,
+                em0⟩⟩ :
+                (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+                ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+            clear henv hdi hdx hsi htsp hbx h14 h15 hdf hS hB hal hφ hrt hvl hsb hk32 hs0sp hφt hlim hneed0 hneed hs72
+              ht72 ht80 hz eh0 eh1 eh6 hk0 hmem1 em0
             xrun hk
+            all_goals refine match E6 () with
+              | ⟨⟨henv, hdi, hdx, hsi, htsp, hbx, h14, h15, hdf⟩, ⟨hS, hB, hal, hφ, hrt, hvl, hsb, hk32, hs0sp⟩, ⟨hφt,
+                hlim, hneed0, hneed, hs72, ht72, ht80, hz, eh0⟩, ⟨eh1, eh6, hk0, hmem1, em0⟩⟩ => ?_
             xcut (.mk w ⟨g.σ, g.x, g.φ, g.top + BitVec.ofNat 64 (round8 (4 * (auxR a.a.p).length)), g.top, lv'⟩
               want g.σ m0.cvT.name g.σ 0 [])
             · refine ⟨?_, henv⟩
@@ -458,7 +516,14 @@ theorem r_gotscanE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (
   have hrdL : RdOK s.regs.rdi.toBitVec (4 * g.lv.length) := hdi ▸ R4.listRd hwr hlok hroom.le2
   simp only [mem, MemC, FrameM, Lists, W32, W.cells, Slot24, Slot32, SlotB]
   rw [← hdi]
+  have E7 := fun (_ : Unit) => (⟨⟨henv, hdi, hdx, hsi, htgt, hax, h8, hq, htsp⟩, ⟨hbx, h14, h15, hdf, hS, hB, hal, hφ,
+      hrt⟩, ⟨hvl, hsb, hk32⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _))
+  clear henv hdi hdx hsi htgt hax h8 hq htsp hbx h14 h15 hdf hS hB hal hφ hrt hvl hsb hk32
   xrun hk
+  all_goals refine match E7 () with
+    | ⟨⟨henv, hdi, hdx, hsi, htgt, hax, h8, hq, htsp⟩, ⟨hbx, h14, h15, hdf, hS, hB, hal, hφ, hrt⟩, ⟨hvl, hsb,
+      hk32⟩⟩ => ?_
   case ht =>
     xend
     exact outE_end T ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 hdf hkept (R4.toEnd (by xent) hm)

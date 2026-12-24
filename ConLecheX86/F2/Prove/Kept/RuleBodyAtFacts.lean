@@ -10,8 +10,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
-import ConLecheX86.F2.Prove.Kept.LeqvGet
-import ConLecheX86.F2.Prove.Kept.RuleGet
 import ConLecheX86.F2.Prove.Kept.RulePutC
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView

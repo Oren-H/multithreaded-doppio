@@ -25,8 +25,8 @@ theorem r_npfull {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) .npfull := by
   xenter hk
-  obtain ⟨hrsp, hrdi, hrsi, hrdx, hrcx, hrbp, hr12, hr13, hr14, hr15, hdfs, hF, hl, hov0, hne⟩ := hpre
-  obtain ⟨hdf, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcx, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb, hov⟩,
+  obtain ⟨hrsp, hrdi, hrsi, hrdx, hrcx, hr12, hr13, hr14, hr15, hdfs, hF, hl, hov0, hne⟩ := hpre
+  obtain ⟨hdf, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcx, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb, hov, hna⟩,
     ⟨⟨hacc, hvacc, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have hd : (x.st.decodeE t.regs.rcx.toBitVec.toNat).isSome := by rw [hE]; rfl
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 48) hfit
@@ -85,7 +85,7 @@ theorem r_npfull {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xend
     refine top_retX st' img' vi' gen' ws' x.lxws ?_ (by first | rfl | exact hdfs)
       ⟨rfl, rfl, rfl, hr13, hr14, hr15⟩ Kept.intro
-      ⟨hrun, hok', hvok', by rw [← hr14]; exact hvacc', hstep, hlen', hsl', hlx.grow hgr, hlv'⟩ ?_
+      ⟨hrun, hok', hvok', by rw [← hr14]; exact hvacc', hstep, hlen', hsl', hlx.grow hgr, hna, hlv'⟩ ?_
     · rw [ht]; bv_omega
     · have hst2 : x.lo.toNat + 16 ≤ (s.regs.rsp.toBitVec + 24#64).toNat := by rw [← ht]; omega
       rw [ht, ← hr14, ← hr15, lpMem_eq, lxCells_eq, ConLecheX86.Hand.Lx.lxCells_split _ hlx.1, stack2 hst2, e16, e8]

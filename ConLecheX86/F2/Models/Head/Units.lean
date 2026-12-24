@@ -1,6 +1,6 @@
 module
 
-public import ConLecheX86.F2.Models.Head.Machine
+public import ConLecheX86.F2.Models.Head.AskOut
 
 @[expose] public section
 
@@ -70,6 +70,8 @@ theorem keepsN_bvar (s : MS) (j : Nat) : KeepsN s.n (rBvar s j) := by
   unfold rBvar; dsimp only; repeat' split
   all_goals exact .pure rfl
 
+theorem AskOut.n {s s' : MS} {v : Handle} {A : Area} {l' : Lab} (h : AskOut s v A l' s') : s'.n = s.n := by cases h <;> rfl
+
 theorem keepsN_const (s : MS) (n : Handle) : KeepsN s.n (rConst P s n) := by
   unfold rConst; dsimp only
   split
@@ -81,14 +83,17 @@ theorem keepsN_const (s : MS) (n : Handle) : KeepsN s.n (rConst P s n) := by
     split
     · exact .pure rfl
     refine .bind fun _ => ?_
-    repeat' split
-    all_goals exact .pure rfl
+    split
+    · exact .pure rfl
+    split
+    · exact fun _ _ _ h => (rAsk_ok h).choose_spec.2.n
+    · exact fun _ _ _ h => (AskOut.ofKept (s := s) (A := s.A) h).2.n
   split
   · exact .pure rfl
   · unfold rNat
     repeat' split
     all_goals first | exact .pure rfl | skip
-    refine .bind fun _ => .bind fun _ => .bind fun v => ?_
+    refine .bind fun _ => .bind fun _ => .bind fun _ => .bind fun v => .bind fun _ => ?_
     split
     · exact .pure rfl
     · refine .bind fun _ => ?_
@@ -174,6 +179,17 @@ theorem keepsN_fire (s : MS) (m p : Nat) (body major : Handle) (nf : Nat) : Keep
   · exact .pure rfl
   · exact .bind fun _ => .pure rfl
 
+theorem keepsN_recY (s : MS) (c us : Handle) (cv : CValH) (mI rP : Nat) (isK : Bool) (rules : List RecRuleH) : KeepsN s.n (rRecY P s c us cv mI rP isK rules) := by
+  unfold rRecY
+  refine .bind fun q => .bind fun a => ?_
+  split
+  · exact .pure rfl
+  · exact keepsN_recOld { s with A := q.2 } _ _ _ _
+  · refine .bind fun _ => ?_
+    split
+    · exact keepsN_recOld { s with A := q.2 } _ _ _ _
+    · exact keepsN_fire { s with A := q.2 } _ _ _ _ _
+
 theorem keepsN_recr (s : MS) : KeepsN s.n (rRecr P s) := by
   unfold rRecr
   refine .bind fun v => ?_
@@ -186,14 +202,15 @@ theorem keepsN_recr (s : MS) : KeepsN s.n (rRecr P s) := by
       · exact .pure rfl
       split
       · exact .pure rfl
-      refine .bind fun q => .bind fun a => ?_
-      split
-      · exact .pure rfl
-      · exact keepsN_recOld { s with A := q.2 } _ _ _ _
-      · refine .bind fun _ => ?_
-        split
-        · exact keepsN_recOld { s with A := q.2 } _ _ _ _
-        · exact keepsN_fire { s with A := q.2 } _ _ _ _ _
+      intro σ σ' v h
+      obtain ⟨o, _, h1, h⟩ := RM.bind_ok.mp h
+      split at h
+      · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e
+        obtain ⟨-, _, h2⟩ := rHot_some h1
+        obtain ⟨-, h3⟩ := rHotHit_ok h2
+        obtain ⟨_, _, _, _, _, _, h4⟩ := h3 _ rfl
+        exact (rChain_to h4).2.out.2.1
+      · exact keepsN_recY s _ _ _ _ _ _ _ _ _ _ h
     · exact .throw
   · exact .throw
 
@@ -241,11 +258,18 @@ theorem keepsN_llet (s : MS) (v b : Handle) : KeepsN s.n (rLlet P s v b) := by
   · exact keepsN_lconv s
   · exact .bind fun _ => .bind fun _ => .pure rfl
 
-theorem keepsN_projOpen (s : MS) (S : Handle) (i : Nat) (x : Handle) : KeepsN s.n (rProjOpen P s S i x) := by
-  unfold rProjOpen
-  refine .bind fun q => ?_
+theorem keepsN_pkAns (s : MS) (v : Handle) : KeepsN s.n (rPkAns s v) := by
+  unfold rPkAns
+  split
+  · exact .pure rfl
+  split
+  · exact .pure rfl
+  · exact keepsN_enter { s with t := v, c := s.c - 1 }
+
+theorem keepsN_openRest (s : MS) (S : Handle) (i : Nat) (y : Handle) (e : Nat) : KeepsN s.n (rOpenRest P s S i y e) := by
+  unfold rOpenRest
   dsimp only
-  have hb : KeepsN s.n (P.C.inst q.1 s.t s.e >>= fun p => Pure.pure (Lab.pk, { s with A := p.2, t := p.1 })) := .bind fun _ => .pure rfl
+  have hb : KeepsN s.n (P.C.inst s.A s.t s.e >>= fun p => Pure.pure (Lab.pk, { s with A := p.2, t := p.1 })) := .bind fun _ => .pure rfl
   refine .bind fun _ => .bind fun v => ?_
   split
   · refine .bind fun _ => .bind fun o => ?_
@@ -258,13 +282,16 @@ theorem keepsN_projOpen (s : MS) (S : Handle) (i : Nat) (x : Handle) : KeepsN s.
     · exact hb
   · exact hb
 
-theorem keepsN_pkAns (s : MS) (v : Handle) : KeepsN s.n (rPkAns s v) := by
-  unfold rPkAns
+theorem keepsN_projOpen (s : MS) (S : Handle) (i : Nat) (x : Handle) : KeepsN s.n (rProjOpen P s S i x) := by
+  unfold rProjOpen
+  refine .bind fun q => ?_
+  dsimp only
   split
-  · exact .pure rfl
-  split
-  · exact .pure rfl
-  · exact keepsN_enter { s with t := v, c := s.c - 1 }
+  · refine .bind fun t => .bind fun o => ?_
+    split
+    · exact keepsN_pkAns { s with A := q.1, t := t } _
+    · exact keepsN_openRest { s with A := q.1, t := t } _ _ _ _
+  · exact keepsN_openRest { s with A := q.1 } _ _ _ _
 
 theorem keepsN_pk (s : MS) : KeepsN s.n (rPk P s) := by
   unfold rPk
@@ -336,7 +363,7 @@ theorem keepsN_give (s : MS) (l : Lab) {m : RM Next} (hm : KeepsN s.n m) :
 
 /-- **What a step takes.** -/
 def Lab.cost : Lab → Nat
-  | .round => 32768
+  | .round => 65537
   | .old => 1
   | _ => 0
 
@@ -354,17 +381,17 @@ theorem units_step {l l' : Lab} {s s' : MS} {σ σ' : RState} (h : wmStep P l s 
     split at h
     · cases h
     · rename_i h0
-      have hm : KeepsN (s.n - 1) (P.k.whnfCore false P.d s.t >>= fun e₁ => reduceNatH P.k P.fe P.d e₁ >>= fun o => match o with
-          | some v => isLitH v >>= fun b => if b then Pure.pure (Lab.ret false, { s with t := v, n := s.n - 1 }) else Pure.pure (Lab.again, { s with t := v, n := s.n - 1 })
+      have hm : KeepsN (s.n - 1) (giveM >>= fun _ => P.k.whnfCore false P.d s.t >>= fun e₁ => reduceNatH P.k P.fe P.d e₁ >>= fun o => match o with
+          | some v => takeM >>= fun _ => isLitH v >>= fun b => if b then Pure.pure (Lab.ret false, { s with t := v, n := s.n - 1 }) else Pure.pure (Lab.again, { s with t := v, n := s.n - 1 })
           | none => unfoldDefinitionH P.fe e₁ >>= fun o => match o with
-            | some v => Pure.pure (Lab.again, { s with t := v, n := s.n - 1 })
-            | none => Pure.pure (Lab.ret false, { s with t := e₁, n := s.n - 1 })) := by
-        refine .bind fun _ => .bind fun o => ?_
+            | some v => takeM >>= fun _ => Pure.pure (Lab.again, { s with t := v, n := s.n - 1 })
+            | none => takeM >>= fun _ => Pure.pure (Lab.ret false, { s with t := e₁, n := s.n - 1 })) := by
+        refine .bind fun _ => .bind fun _ => .bind fun o => ?_
         split
-        · refine .bind fun _ => ?_
+        · refine .bind fun _ => .bind fun _ => ?_
           split <;> exact .pure rfl
         · refine .bind fun o => ?_
-          split <;> exact .pure rfl
+          split <;> exact .bind fun _ => .pure rfl
       have := hm σ σ' _ h
       simp only [Lab.cost]; simp only at this; omega
   | disp =>
@@ -401,7 +428,7 @@ theorem units_step {l l' : Lab} {s s' : MS} {σ σ' : RState} (h : wmStep P l s 
   | handT =>
     refine hk (keepsN_give s _ ?_) h
     split
-    · exact .bind fun _ => .pure rfl
+    · exact .bind fun _ => .bind fun _ => .bind fun _ => .pure rfl
     · split <;> exact .pure rfl
   | again => refine hk (.bind fun _ => ?_) h; split <;> exact .pure rfl
   | frStop => exact hk (.bind fun _ => .bind fun _ => .bind fun _ => keepsN_frRes s _) h

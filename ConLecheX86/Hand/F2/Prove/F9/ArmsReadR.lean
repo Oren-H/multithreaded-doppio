@@ -18,10 +18,6 @@ section Fresh
 
 variable [XHost]
 
-/-- R copy of `fresh_of_ccv` (the marking resolve step).
- **`check_constant_val`'s first test, read back**: `checkConstantValAt` rejects on
-`(V.findV st cv.name).isSome` before it does anything else, so an `.ok` says the name was NOT found at the view
-it ran on. -/
 theorem fresh_of_ccvR {C : CoreI} {K : ColdI C} {V : EnvV} {cv : CValH} {aO aR aS : Bool}
     {σ σ' : DS C} {u : Unit} (h : liftC C (checkConstantValAtR C K V cv aO aR aS) σ = .ok (u, σ')) :
     (V.findV (C.store σ.core) cv.name).isSome = false := by

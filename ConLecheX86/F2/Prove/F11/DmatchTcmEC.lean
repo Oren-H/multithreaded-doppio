@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F11.G4Callees
 import ConLecheX86.Prove.F7.KArm
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F11.DmatchSpec
 import ConLecheX86.F2.Prove.F11.DmatchTcm
 import ConLecheX86.F2.Prove.F11.Nest.EForm
@@ -222,7 +221,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt code k) (nd nl : Nat) (hnd : 80 + nl �
         xcut (.holes ⟨tm, ftv, σ1⟩ ⟨0, σ1, x1, φ1, ws⟩)
         · unfold LoopRegsE LoopRegs
           refine ⟨⟨?_, hdi, hdx, rfl, Nat.zero_le _, h13, h14', h15', ?_, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, ?_,
-            htm, hrtm, hftv, hrft, hm1, hext1, ?_, hwl, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, hrep1,
+            htm, hrtm, hftv, hrft, hm1, hext1, ?_, hwl, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, hrep1,
             ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo1, hka.of_geom hgeo1, hφ1, hext1_pk, hle, hroom1, hra.mono (by rw [hrt1]; omega) hroom1.le2,
             by simp [AllLive], paramLevels_hit T hrep1.1.wf (hplv.ext hext1)⟩, hgeo1.2.2.1⟩
           · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 72#64 + 72#64
@@ -490,16 +489,5 @@ open X86WP (XHost XInfixAt)
 open_if_ns ConLecheX86.F2.Prove.F11
 
 variable [XHost]
-
-theorem tcm_meets_env {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_class_match k)
-    (T : ConLecheX86.F2.Prove.F11.TierI) (nd nl nf np : Nat)
-    (hnl : 80 + nl ≤ nd) (hnf : 80 + nf ≤ nd) (hnp : 80 + np ≤ nd)
-    (hlv : (lvlEqListK T nl).Meets 0 (Kraken.Labels.label! "lvl_equiv_list"))
-    (hia : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hfv : (mkFVarK T.V nf).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
-    (htpd : (tpdEC T np).Meets 0 (Kraken.Labels.label! "ib_target_params_defeq")) :
-    (tcmEC T nd).Meets 0 (Kraken.Labels.label! "ib_target_class_match") :=
-  tcm_meets_codeE T (ConLecheX86.F2.Prove.F11.Dmatch.Tcm.code_eq_textF2 ▸ hk) nd nl nf np hnl hnf hnp hlv
-    hia hfv htpd
 
 end ConLecheX86.F2.Prove.F11.Dmatch.TcmEC

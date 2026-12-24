@@ -93,7 +93,7 @@ theorem r_done {k : Nat} (hk : XInfixAt newCode k) (nd : Nat) (x : IArgs T NKA) 
   have hguard := hfix.guard
   have hslack := hfix.slack
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
-    have hcs : cStackSlack = 1048576 := rfl
+    have hcs : cStackSlack = 331776 := rfl
     omega
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 104) h104
   have hnsw : WrOK (x.a.C + 88#64) 32 := hnsacc

@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.F7.Infer.BindArm
 import ConLecheX86.F2.Prove.F7.Infer.LetIO
 import ConLecheX86.F2.Prove.F7.Infer.Dispatch
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.Infer.BodyRet
 import ConLecheX86.F2.Roots.R02Dispatch
 import ConLecheX86.F2.Store.WordsAt2
@@ -108,7 +107,7 @@ theorem lam_goalB {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
   · have hsi0 : s.regs.rsi.toBitVec.toNat = (0 : Handle) * 2 ^ 32 := by rw [hsi, hf]; rfl
     refine Runs.mono (h0 hf s hpre hsi0 m hm) (fun _ ho => armC_out_body L W K ?_ ho)
     have hv : y.σ.store.viewE? y.a.i = some (.lam ty b) := hpre.2.2.2.2.2.2.2.2.2.2.1
-    show inferLamWHF2 (K y.fe n y.e) y.a.d 0 y.a.i y.σ = _
+    show inferLamWHF2 (probeU y.fe y.e .infer) (K y.fe n y.e) y.a.d 0 y.a.i y.σ = _
     rw [Bind.lamW_zero (fe := y.fe) hv]
     exact Bind.flagF_congr (Bind.bodyM_false hf hv (by simp [tagOf])).symm
   · exact (LetIO.armCuts W n y R ra t (.lam ty b) "infer_body__lam").runs_label

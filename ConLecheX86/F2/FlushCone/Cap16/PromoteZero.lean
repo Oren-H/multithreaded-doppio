@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.FlushCone.Cap16.PartPromoteGo2
 import ConLecheX86.F2.FlushCone.Cap16.PromoteCode2
 import ConLecheX86.Prove.F11.Tac

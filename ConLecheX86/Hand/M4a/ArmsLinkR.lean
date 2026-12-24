@@ -64,7 +64,7 @@ theorem checkConstantValAt_linkR (hC : CoreSpec C KOK) {K : ColdI C} (hK : ColdS
   obtain ⟨st1, hrun, rfl⟩ := resolveAtR_store hr
   rw [natLitH_eq hwf hwk hV, litFlagsH_eq hwf hwk hV] at hrun
   obtain ⟨hcr, -, -, -, -, -, hx1⟩ := resMarkH_spec hwf hV hres rfl rfl hT hrun
-  have hk1 := hM hk hT hrun
+  have hk1 := hM.run hk hT hrun
   have hx1' : (C.store c).Ext (C.store (C.withStore c st1)) := by rw [hC.store_with]; exact hx1
   have hT1 := decodeE_ext hx1' hT
   split at h

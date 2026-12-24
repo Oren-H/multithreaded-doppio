@@ -56,8 +56,6 @@ def pairSig : KSig PairA Bool :=
 
 end Sigs
 
-/-! ## The knot form with one more entry clause on the ghost (`rmCA`) and its call rule -/
-
 section RmCA
 
 variable (V : KView) [XHost]
@@ -69,10 +67,6 @@ end RmCA
 section Callees
 
 variable (V : KView) [XHost] (K : EnvV → Nat → Bool → KnotH)
-
-/-- **`inst_list`** in the knot form at `fuelTop`: `instListH e vs d`, `vs` the cells reversed. -/
-def instListK (nd : Nat) : Contract (KArgs V RangeA) :=
-  rmC V (rangeSig nd) (fun x _ _ => instListH x.e (hs x.vs).reverse x.d) fuelTop
 
 end Callees
 

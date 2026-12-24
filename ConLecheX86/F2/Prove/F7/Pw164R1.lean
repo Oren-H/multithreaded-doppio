@@ -8,7 +8,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7aCode
 import ConLecheX86.F2.Prove.F7.G7aSpec
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX

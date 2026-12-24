@@ -1,6 +1,6 @@
 import ConLecheX86.Prove.Nat.Big
 import ConLecheX86.F2.Prove.Nat.BigCode
-import ConLecheX86.F2.Prove.Nat.BigLend
+import ConLecheX86.F2.Prove.Nat.BigOut
 import ConLecheX86.F2.Prove.Store.GenMakers2
 import ConLecheX86.F2.Store.HotLemmas2
 import X86WP.Loop.Tactic
@@ -26,10 +26,13 @@ set_option linter.unusedSectionVars false
 the tails (a number at the limb space, a literal 0 or 1, a bool word), and the division's call. -/
 inductive Cut
   | entry
-  | op (o : ConLeche.Cached.NatBinOp)
-  | bits (c : Nat)
+  | atL (pl : Bool)
+  | op (o : ConLeche.Cached.NatBinOp) (pl : Bool)
+  | bits (c : Nat) (pl : Bool)
   | gen
   | make (v : Nat) (lsp' : List (BitVec 64))
+  | makeL (pl : Bool) (v : Nat) (o' : List (BitVec 64))
+  | makeP (v : Nat) (o' : List (BitVec 64))
   | lit (one : Bool)
   | bool (b : Bool)
   | dm (o : ConLeche.Cached.NatBinOp) (m : Nat)
@@ -47,20 +50,23 @@ def ArgsP (x : Args) : Prop :=
   GenImgsOK2 x.st x.img x.g ∧ LitResOK x.st x.lr ∧ BoolsOK x.st x.nT x.nF x.bt x.bf ∧
     x.st.node? x.h1 = some (.e (.natLit x.n1)) ∧ x.st.node? x.h2 = some (.e (.natLit x.n2)) ∧ x.lsp.length < 2 ^ 53
 
-/-- The registers at an operation's label: the two views, `r8` = L, `r9` = C. -/
-def OpRegs (x : Args) (t s : MachineData) : Prop :=
-  View.ViewRes t.regs.r15.toBitVec x.img.us x.n1 s.regs.rdi.toBitVec s.regs.rsi.toBitVec ∧
-  View.ViewRes t.regs.r15.toBitVec x.img.us x.n2 s.regs.rdx.toBitVec s.regs.rcx.toBitVec ∧
-  s.regs.r12.toBitVec = s.regs.rdi.toBitVec ∧ s.regs.r13.toBitVec = s.regs.rsi.toBitVec ∧
-  s.regs.rbp.toBitVec = s.regs.rdx.toBitVec ∧
-  s.regs.r8.toBitVec = x.L ∧ s.regs.r9.toBitVec = BitVec.ofNat 64 x.lsp.length
+/-- The registers at `nat_big__at_l`: the two views, `r8` = the out buffer, `r9` = C. -/
+def AtRegs (x : Args) (pl : Bool) (t s : MachineData) : Prop :=
+  View.ViewRes t.regs.r15.toBitVec x.img.us x.img.top x.n1 s.regs.rdi.toBitVec s.regs.rsi.toBitVec ∧
+  View.ViewRes t.regs.r15.toBitVec x.img.us x.img.top x.n2 s.regs.rdx.toBitVec s.regs.rcx.toBitVec ∧ RoomP x pl ∧
+  s.regs.r8.toBitVec = outPtr t.regs.r15.toBitVec x pl ∧ s.regs.r9.toBitVec = BitVec.ofNat 64 x.lsp.length
+
+/-- The registers at an operation's label: the same, and `r12` = the out buffer. -/
+def OpRegs (x : Args) (pl : Bool) (t s : MachineData) : Prop :=
+  AtRegs x pl t s ∧ s.regs.r12.toBitVec = outPtr t.regs.r15.toBitVec x pl
 
 /-- The registers at `nat_big__pow_bits` after `c` rounds: the view of `a`, `rcx` = y, the checks passed, `r10` =
 64 (k1 - 1) + c, `rax` = top >>> c for a word `top`, c < 64; when `a` has one limb, `top` is `a` and `rax` is not
-zero. -/
-def PowRegs (x : Args) (t s : MachineData) (c : Nat) : Prop :=
-  View.ViewRes t.regs.r15.toBitVec x.img.us x.n1 s.regs.rdi.toBitVec s.regs.rsi.toBitVec ∧
-  s.regs.r8.toBitVec = x.L ∧ s.regs.r9.toBitVec = BitVec.ofNat 64 x.lsp.length ∧
+zero; `r8` and `r12` = the out buffer. -/
+def PowRegs (x : Args) (pl : Bool) (t s : MachineData) (c : Nat) : Prop :=
+  View.ViewRes t.regs.r15.toBitVec x.img.us x.img.top x.n1 s.regs.rdi.toBitVec s.regs.rsi.toBitVec ∧
+  (RoomP x pl ∧ s.regs.r8.toBitVec = outPtr t.regs.r15.toBitVec x pl ∧ s.regs.r12.toBitVec = outPtr t.regs.r15.toBitVec x pl) ∧
+  s.regs.r9.toBitVec = BitVec.ofNat 64 x.lsp.length ∧
   s.regs.rcx.toBitVec.toNat = x.n2 ∧ 1 ≤ x.n2 ∧ 1 ≤ s.regs.rsi.toBitVec.toNat ∧
   s.regs.rsi.toBitVec.toNat * x.n2 ≤ 2 ^ 24 ∧
   ConLeche.Cached.natOpRefusal maxNat .pow x.n1 x.n2 = none ∧
@@ -71,21 +77,24 @@ def PowRegs (x : Args) (t s : MachineData) (c : Nat) : Prop :=
 /-- The registers at `nat_big__pow_gen`: the view of `a`, `rcx` = y, the checks passed, `r10` = the bit length of `a`,
 between 64 (k1 - 1) + 1 and 64 k1. -/
 def GenRegs (x : Args) (t s : MachineData) : Prop :=
-  View.ViewRes t.regs.r15.toBitVec x.img.us x.n1 s.regs.rdi.toBitVec s.regs.rsi.toBitVec ∧
-  s.regs.r8.toBitVec = x.L ∧ s.regs.r9.toBitVec = BitVec.ofNat 64 x.lsp.length ∧
+  View.ViewRes t.regs.r15.toBitVec x.img.us x.img.top x.n1 s.regs.rdi.toBitVec s.regs.rsi.toBitVec ∧
+  s.regs.r9.toBitVec = BitVec.ofNat 64 x.lsp.length ∧
   s.regs.rcx.toBitVec.toNat = x.n2 ∧ 1 ≤ x.n2 ∧ 1 ≤ s.regs.rsi.toBitVec.toNat ∧
   s.regs.rsi.toBitVec.toNat * x.n2 ≤ 2 ^ 24 ∧
   ConLeche.Cached.natOpRefusal maxNat .pow x.n1 x.n2 = none ∧
   64 * (s.regs.rsi.toBitVec.toNat - 1) + 1 ≤ s.regs.r10.toBitVec.toNat ∧
   s.regs.r10.toBitVec.toNat ≤ 64 * s.regs.rsi.toBitVec.toNat
 
-/-- The registers at `nat_big__dm_m` (div / mod): the two views, `r12` = m = max(k1, 1), k2 ≥ 1, `r8` = L,
-`r9` = C. -/
+/-- The registers at `nat_big__dm_m` (div / mod): the two views, `r12` = m = max(k1, 1), k2 ≥ 1, `r9` = C. -/
 def DmRegs (x : Args) (t s : MachineData) (m : Nat) : Prop :=
-  View.ViewRes t.regs.r15.toBitVec x.img.us x.n1 s.regs.rdi.toBitVec s.regs.rsi.toBitVec ∧
-  View.ViewRes t.regs.r15.toBitVec x.img.us x.n2 s.regs.rdx.toBitVec s.regs.rcx.toBitVec ∧
+  View.ViewRes t.regs.r15.toBitVec x.img.us x.img.top x.n1 s.regs.rdi.toBitVec s.regs.rsi.toBitVec ∧
+  View.ViewRes t.regs.r15.toBitVec x.img.us x.img.top x.n2 s.regs.rdx.toBitVec s.regs.rcx.toBitVec ∧
   s.regs.r12.toBitVec.toNat = m ∧ m = max s.regs.rsi.toBitVec.toNat 1 ∧ 1 ≤ s.regs.rcx.toBitVec.toNat ∧
-  s.regs.r8.toBitVec = x.L ∧ s.regs.r9.toBitVec = BitVec.ofNat 64 x.lsp.length
+  s.regs.r9.toBitVec = BitVec.ofNat 64 x.lsp.length
+
+/-- What a kernel left in the out buffer: `C` words `o'`, the first `r` of them the canonical limbs of `v`. -/
+def OutRes (x : Args) (v : Nat) (r : BitVec 64) (o' : List (BitVec 64)) : Prop :=
+  o'.length = x.lsp.length ∧ r.toNat ≤ x.lsp.length ∧ natOfWords (o'.take r.toNat) = v ∧ Canonical (o'.take r.toNat)
 
 /-- The result `v` is the operation's, and con-leche refuses neither the operation nor the result. -/
 def RefOK (x : Args) (v : Nat) : Prop :=
@@ -104,12 +113,13 @@ abbrev CutMem (dg : Nat) (x : Args) (R : SepProp) (ra : Int64) (t s : MachineDat
 /-- The cut table of `nat_big`: label, facts, memory, measure. -/
 def cuts (dg : Nat) (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab
-    | .entry => "nat_big" | .bits _ => "nat_big__pow_bits" | .gen => "nat_big__pow_gen" | .make .. => "nat_big__make"
-    | .op .add => "nat_big__add" | .op .sub => "nat_big__sub" | .op .mul => "nat_big__mul"
-    | .op .pow => "nat_big__pow" | .op .beq => "nat_big__beq" | .op .ble => "nat_big__ble"
-    | .op .div => "nat_big__divmod" | .op .mod => "nat_big__divmod" | .op .gcd => "nat_big__gcd"
-    | .op .land => "nat_big__land" | .op .lor => "nat_big__lor" | .op .xor => "nat_big__xor"
-    | .op .shiftLeft => "nat_big__shl" | .op .shiftRight => "nat_big__shr"
+    | .entry => "nat_big" | .atL _ => "nat_big__at_l" | .bits .. => "nat_big__pow_bits" | .gen => "nat_big__pow_gen"
+    | .make .. => "nat_big__make" | .makeL .. => "nat_big__make_l" | .makeP .. => "nat_big__make"
+    | .op .add _ => "nat_big__add" | .op .sub _ => "nat_big__sub" | .op .mul _ => "nat_big__mul"
+    | .op .pow _ => "nat_big__pow" | .op .beq _ => "nat_big__beq" | .op .ble _ => "nat_big__ble"
+    | .op .div _ => "nat_big__divmod" | .op .mod _ => "nat_big__divmod" | .op .gcd _ => "nat_big__gcd"
+    | .op .land _ => "nat_big__land" | .op .lor _ => "nat_big__lor" | .op .xor _ => "nat_big__xor"
+    | .op .shiftLeft _ => "nat_big__shl" | .op .shiftRight _ => "nat_big__shr"
     | .lit true => "nat_big__one" | .lit false => "nat_big__zero"
     | .bool true => "nat_big__true" | .bool false => "nat_big__false"
     | .dm _ _ => "nat_big__dm_m"
@@ -117,14 +127,20 @@ def cuts (dg : Nat) (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cu
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
         s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ binopC.args x s ∧ binopC.acc x s ∧
         X86WP.WrOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dg + 48)) (dg + 56)
-    | .op o => fun s => Fr t s ∧ x.op = o ∧ s.regs.rbx.toBitVec.toNat = opIdx o ∧ ArgsP x ∧ binopC.acc x t ∧
-        FrameOK dg s.regs.rsp.toBitVec ∧ OpRegs x t s
-    | .bits c => fun s => Fr t s ∧ x.op = .pow ∧ ArgsP x ∧ binopC.acc x t ∧ FrameOK dg s.regs.rsp.toBitVec ∧
-        PowRegs x t s c
+    | .atL pl => fun s => Fr t s ∧ s.regs.rbx.toBitVec.toNat = opIdx x.op ∧ ArgsP x ∧ binopC.acc x t ∧
+        FrameOK dg s.regs.rsp.toBitVec ∧ AtRegs x pl t s
+    | .op o pl => fun s => Fr t s ∧ x.op = o ∧ s.regs.rbx.toBitVec.toNat = opIdx o ∧ ArgsP x ∧ binopC.acc x t ∧
+        FrameOK dg s.regs.rsp.toBitVec ∧ OpRegs x pl t s
+    | .bits c pl => fun s => Fr t s ∧ x.op = .pow ∧ ArgsP x ∧ binopC.acc x t ∧ FrameOK dg s.regs.rsp.toBitVec ∧
+        PowRegs x pl t s c
     | .gen => fun s => Fr t s ∧ x.op = .pow ∧ ArgsP x ∧ binopC.acc x t ∧ FrameOK dg s.regs.rsp.toBitVec ∧
         GenRegs x t s
     | .make v lsp' => fun s => Fr t s ∧ ArgsP x ∧ binopC.acc x t ∧ FrameOK dg s.regs.rsp.toBitVec ∧ RefOK x v ∧
         modZero x.op x.n2 = false ∧ LimbRes x.L x.lsp.length v s.regs.rdi.toBitVec s.regs.rsi.toBitVec lsp'
+    | .makeL pl v o' => fun s => Fr t s ∧ ArgsP x ∧ binopC.acc x t ∧ FrameOK dg s.regs.rsp.toBitVec ∧ RefOK x v ∧
+        modZero x.op x.n2 = false ∧ RoomP x pl ∧ s.regs.r12.toBitVec = outPtr t.regs.r15.toBitVec x pl ∧ OutRes x v s.regs.rax.toBitVec o'
+    | .makeP v o' => fun s => Fr t s ∧ ArgsP x ∧ binopC.acc x t ∧ FrameOK dg s.regs.rsp.toBitVec ∧ RefOK x v ∧
+        modZero x.op x.n2 = false ∧ RoomP x true ∧ s.regs.rdi.toBitVec = outPtr t.regs.r15.toBitVec x true ∧ OutRes x v s.regs.rsi.toBitVec o'
     | .lit one => fun s => Fr t s ∧ ArgsP x ∧ binopC.acc x t ∧ FrameOK dg s.regs.rsp.toBitVec ∧
         RefOK x (if one then 1 else 0)
     | .bool b => fun s => Fr t s ∧ ArgsP x ∧ binopC.acc x t ∧ FrameOK dg s.regs.rsp.toBitVec ∧
@@ -134,19 +150,25 @@ def cuts (dg : Nat) (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cu
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dg + 48)) (dg + 48) ∗ (binopC.pre x t.noMem ∗ R))
-    | .op _ => fun s => CutMem dg x R ra t s (NodeCells s.regs.r15.toBitVec s.regs.r14.toBitVec x)
-    | .bits _ => fun s => CutMem dg x R ra t s (NodeCells s.regs.r15.toBitVec s.regs.r14.toBitVec x)
+    | .atL _ => fun s => CutMem dg x R ra t s (NodeCells s.regs.r15.toBitVec s.regs.r14.toBitVec x)
+    | .op .. => fun s => CutMem dg x R ra t s (NodeCells s.regs.r15.toBitVec s.regs.r14.toBitVec x)
+    | .bits .. => fun s => CutMem dg x R ra t s (NodeCells s.regs.r15.toBitVec s.regs.r14.toBitVec x)
     | .gen => fun s => CutMem dg x R ra t s (NodeCells s.regs.r15.toBitVec s.regs.r14.toBitVec x)
     | .make _ lsp' => fun s => CutMem dg x R ra t s (TailCells s.regs.r15.toBitVec s.regs.r14.toBitVec x lsp')
+    | .makeL pl _ o' => fun s => CutMem dg x R ra t s (OpCells s.regs.r15.toBitVec s.regs.r14.toBitVec x pl o')
+    | .makeP _ o' => fun s => CutMem dg x R ra t s (OpCells s.regs.r15.toBitVec s.regs.r14.toBitVec x true o')
     | .lit _ => fun s => CutMem dg x R ra t s (NodeCells s.regs.r15.toBitVec s.regs.r14.toBitVec x)
     | .bool _ => fun s => CutMem dg x R ra t s (NodeCells s.regs.r15.toBitVec s.regs.r14.toBitVec x)
     | .dm _ _ => fun s => CutMem dg x R ra t s (NodeCells s.regs.r15.toBitVec s.regs.r14.toBitVec x)
   meas
     | .entry => fun _ => 2 ^ 66
-    | .op _ => fun _ => 2 ^ 65
-    | .bits _ => fun s => s.regs.rax.toBitVec.toNat + 2
+    | .atL _ => fun _ => 2 ^ 65 + 1
+    | .op .. => fun _ => 2 ^ 65
+    | .bits .. => fun s => s.regs.rax.toBitVec.toNat + 2
     | .gen => fun _ => 1
     | .make .. => fun _ => 0
+    | .makeL .. => fun _ => 1
+    | .makeP .. => fun _ => 0
     | .lit _ => fun _ => 0
     | .bool _ => fun _ => 0
     | .dm _ _ => fun _ => 2 ^ 64
@@ -206,10 +228,10 @@ theorem b_exit {dg : Nat} {x : Args} {R : SepProp} {ra : Int64} {t st : MachineD
   Or.inr ⟨⟨hg, h14, h15, hdf, hkept⟩, SepProp.Satisfies.mono hP hm⟩
 
 /-- A limb slice of the arena is readable (`k` limbs from unit `i`: `8 k` bytes from `B + 4 i`). -/
-theorem slice_rd {B : BitVec 64} {us : List (BitVec 32)} {i k : Nat} (hB : X86WP.WrOK B (4 * us.length))
+theorem slice_rd {B : BitVec 64} {us : List (BitVec 32)} {i k : Nat} (hB : X86WP.RdOK B (4 * us.length))
     (hik : i + 2 * k ≤ us.length) (hws : us.length ≤ 2 ^ 32) :
     X86WP.RdOK (B + BitVec.ofNat 64 (4 * i)) (8 * (View.limbsAt us i k).length) :=
-  X86WP.RdOK.within_wr hB (by
+  X86WP.RdOK.within hB (by
     rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, View.limbsAt_length]
     omega)
 

@@ -142,7 +142,7 @@ theorem stepH_internsMkF2 {strs : List UInt8} {r r' : BiSt} {s : BiStep} (hm : s
   ·
     simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hm
     obtain ⟨_, -, ⟨h, st'⟩, hmk, rfl⟩ := hm
-    mk1F2 hmk
+    exact Store.InternsMkF2.one (mkFVar2_ok hmk).2
   ·
     simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hm
     obtain ⟨_, -, _, -, ⟨h, st'⟩, hmk, rfl⟩ := hm
@@ -429,7 +429,6 @@ theorem frontH_tiledS2F2 {C : CoreI} {rd : Parse.LineReader} {room : Parse.Room}
     (C.store σ.core).TiledS2 (C.store σ.core).top :=
   (frontH_internsMkF2 hInitS h).tiled_of_empty2
 
-/-- **The front's store has the model's capacity** (the users' `front_cap` / `front_capAt`). -/
 theorem frontH_capMkF2 {C : CoreI} {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
     {prep : Store → Array DeclH → Array DeclH → Except Exit (Array DeclH)} {init : Nat → Store → C.CS}
     (hInitS : ∀ n st, C.store (init n st) = st) {b pb : ByteArray} {σ : DS C} {ds : List DeclH}

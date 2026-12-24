@@ -1,10 +1,8 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Bridge.LvlSubstKStated
 import ConLecheX86.F2.Prove.F5c.IlpM
 import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86.F2.Prove.Store.FixMakersLN2
 import ConLecheX86.Compose.HostOf
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64
@@ -118,8 +116,8 @@ theorem lift_core (a : KArgs (VW M L) ILA) (hrep : KRep (VW M L) a.fe a.x a.σ)
     ConLecheX86.F2.Prove.View.WholeM.kept_stepM M L hk hok hext hss
   refine ⟨substLH_ok hrun, liveL_of_dec hdr,
     ⟨hok', htok', EnvOKW.of_step henv' hok hext hss, L.h_step hh hext, hk1⟩, ?_, hext⟩
-  obtain ⟨gl, -, gt, gtabs⟩ := hss.1
-  exact ⟨⟨gl, gt, gtabs⟩, hG, rfl, rfl, (VW M L).keptGeom_refl _⟩
+  obtain ⟨gl, -, gt, gtabs, gkeep⟩ := hss.1
+  exact ⟨⟨gl, gt, gtabs, gkeep⟩, hG, rfl, rfl, (VW M L).keptGeom_refl _⟩
 
 /-! ## The three steps -/
 

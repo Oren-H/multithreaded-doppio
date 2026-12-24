@@ -1,6 +1,6 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.F2.Prove.F7.G7aSpec
 import ConLecheX86.Prove.F7.G7aCode
-import AsmRead
 import ConLecheX86.F2.Prove.F7.KEnv
 import ConLecheX86.F2.Prove.Env.Base
 import X86WP.Heap.Store

@@ -60,7 +60,7 @@ theorem zavArena : ZavArena M F11 Front Lw L W DF (RV := RV) (promote := promote
   subst hs
   subst hg
   have hw2 : w.st2.WF2 := hwf2
-  obtain ⟨-, -, -, -, -, -, -, -, harena, -, -, -, hab, hlb, hpb, hal, hll, hpl, -, -, -, -, -, hcap2, -⟩ := hPP
+  obtain ⟨-, -, -, -, -, -, -, -, harena, -, -, -, hab, hlb, hpb, hal, hll, hpl, -, -, -, -, -, hcap2, -, -, -, -, -, hkp⟩ := hPP
   obtain ⟨hTC, -, harena', -, -, -⟩ := hM2
   have hl2 : w.img2.us.length = w.g.o.2.promoLimit.toNat := harena.len.trans hcap2
   have hl' : w.img'.us.length = w.g.o.2.arenaEnd.toNat := by
@@ -116,8 +116,9 @@ theorem zavArena : ZavArena M F11 Front Lw L W DF (RV := RV) (promote := promote
     have hacc : StoreAcc2 B S w.g.w.img := (hVQ.1.2.1 hA).1
     have hent : w.g.w.img.us.length = w.g.o.2.arenaEnd.toNat :=
       hVQ.1.1.1.arena.len.trans hcap
-    obtain ⟨hRa, hRl, hRp⟩ := hRV S B w.s w.g
+    obtain ⟨hRa, hRl, hRp, hRf, hRo⟩ := hRV S B w.s w.g
     refine StoreAcc2.of_geom hacc (hlen.trans hent.symm) ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+      ⟨hkp.1.trans (hTC.keep.1.trans hRf), hkp.2.trans (hTC.keep.2.trans hRo)⟩
     · exact hab.trans (hTC.base_app.1.trans (congrArg HotImg.base hRa))
     · exact hal.trans (hTC.base_app.2.trans (congrArg HotImg.lg hRa))
     · exact hlb.trans (hTC.base_lam.1.trans (congrArg HotImg.base hRl))

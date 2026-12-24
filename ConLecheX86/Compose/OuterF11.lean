@@ -1,4 +1,3 @@
-import ConLecheX86.Compose.OuterKeep
 import ConLecheX86.Compose.OuterFront
 import ConLecheX86.Prove.F11.View
 
@@ -8,7 +7,7 @@ open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer CW)
 open ConLecheX86.Prove.F11 (IbRoom IbRoomOK)
-open ConLecheX86.Compose.OuterAll (KeepAcross PinsSame Laws theOuter)
+open ConLecheX86.Compose.OuterAll (theOuter)
 
 namespace ConLecheX86.Compose.OuterF11
 
@@ -32,17 +31,5 @@ variable [XHost]
 /-- The memory of the part: the three words and the free bytes (`IbRoom`), the used bytes `[rb, rt)`. -/
 def IbMem (S : BitVec 64) (o : IbG) : SepProp :=
   IbRoom S o.rb o.rt o.rl ∗ memRegion o.rb (o.rt.toNat - o.rb.toNat)
-
-/-- **What a step keeps of the part**: the base and the limit. -/
-def grows (_σ : St) (o : IbG) (_σ' : St) (o' : IbG) : Prop :=
-  o'.rb = o.rb ∧ o'.rl = o.rl
-
-omit [XHost] in
-theorem grows_refl (σ : St) (o : IbG) : grows σ o σ o := ⟨rfl, rfl⟩
-
-omit [XHost] in
-theorem grows_trans {a b c : St} {oa ob oc : IbG} (h1 : grows a oa b ob) (h2 : grows b ob c oc) :
-    grows a oa c oc :=
-  ⟨h2.1.trans h1.1, h2.2.trans h1.2⟩
 
 end ConLecheX86.Compose.OuterF11

@@ -1,5 +1,5 @@
+-- Holds text of con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE), changed.
 module
-
 public import ConLecheX86.M6.BiGhost
 public import ConLecheX86.M6.BuiltinLink
 public import ConLecheX86.M2.ResOK
@@ -162,7 +162,7 @@ theorem put_ok {r : BiSt} {g : BG} {dst : Nat} {st' : Store} {h : Handle} {v : B
 
 /-- **One step**: the model step and the ghost step, both successful, keep the agreement; the store grows. -/
 theorem stepH_spec {strs : List UInt8} {r r' : BiSt} {g g' : BG} {s : BiStep}
-    (hwf : r.st.WF) (hR : Rel r.st r.H g.H) (hF : FRel r.st r.flags g.flags)
+    (hC : r.st.ctx = []) (hwf : r.st.WF) (hR : Rel r.st r.H g.H) (hF : FRel r.st r.flags g.flags)
     (hm : stepH strs r s = some r') (hg : stepG strs g s = some g') :
     r'.st.WF ∧ Kept.Grows r.st r'.st ∧ Rel r'.st r'.H g'.H ∧ FRel r'.st r'.flags g'.flags := by
   obtain ⟨op, dst, a, b⟩ := s
@@ -290,9 +290,9 @@ theorem stepH_spec {strs : List UInt8} {r r' : BiSt} {g g' : BG} {s : BiStep}
     obtain ⟨th, hth, hdt⟩ := rel_gE hR ht
     simp only [hth, Option.bind_eq_bind, Option.bind_some, Option.map_eq_some_iff] at hm
     obtain ⟨⟨h, st'⟩, hmk, rfl⟩ := hm
-    obtain ⟨hwf', -, hd⟩ := mkFVar_spec hwf hdt hmk
+    obtain ⟨hwf', -, hd⟩ := mkFVar_spec hC hwf hdt hmk
     exact put_ok hR hF hwf' (Kept.intern_grows (v := .e (.fvar a th)) hwf
-      (by simp only [KidsOK, hdt, Option.isSome_some]) hmk) hd
+      (by simp only [KidsOK, hdt, Option.isSome_some]) (mkFVar_ok hmk).2) hd
   ·
     simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at hg
     obtain ⟨f, hf, x, hx, hg⟩ := hg
@@ -375,25 +375,25 @@ theorem stepH_spec {strs : List UInt8} {r r' : BiSt} {g g' : BG} {s : BiStep}
 
 /-- **The run** (any word list, any string table). -/
 theorem runSteps_spec {strs : List UInt8} :
-    ∀ {ws : List Nat} {r r' : BiSt} {g g' : BG}, r.st.WF → Rel r.st r.H g.H → FRel r.st r.flags g.flags →
+    ∀ {ws : List Nat} {r r' : BiSt} {g g' : BG}, r.st.ctx = [] → r.st.WF → Rel r.st r.H g.H → FRel r.st r.flags g.flags →
       runSteps strs ws r = some r' → runG strs ws g = some g' →
       r'.st.WF ∧ Kept.Grows r.st r'.st ∧ Rel r'.st r'.H g'.H ∧ FRel r'.st r'.flags g'.flags := by
   intro ws
   induction ws with
   | nil =>
-    intro r r' g g' hwf hR hF hm hg
+    intro r r' g g' hC hwf hR hF hm hg
     simp only [runSteps, Option.some.injEq] at hm
     simp only [runG, Option.some.injEq] at hg
     subst hm hg
     exact ⟨hwf, Kept.Grows.refl _, hR, hF⟩
   | cons w ws ih =>
-    intro r r' g g' hwf hR hF hm hg
+    intro r r' g g' hC hwf hR hF hm hg
     simp only [runSteps, Option.bind_eq_bind, Option.bind_eq_some_iff] at hm
     simp only [runG, Option.bind_eq_bind, Option.bind_eq_some_iff] at hg
     obtain ⟨r1, hm1, hm2⟩ := hm
     obtain ⟨g1, hg1, hg2⟩ := hg
-    obtain ⟨hwf1, hG1, hR1, hF1⟩ := stepH_spec hwf hR hF hm1 hg1
-    obtain ⟨hwf2, hG2, hR2, hF2⟩ := ih hwf1 hR1 hF1 hm2 hg2
+    obtain ⟨hwf1, hG1, hR1, hF1⟩ := stepH_spec hC hwf hR hF hm1 hg1
+    obtain ⟨hwf2, hG2, hR2, hF2⟩ := ih (hG1.ext.ctx.trans hC) hwf1 hR1 hF1 hm2 hg2
     exact ⟨hwf2, hG1.trans hG2, hR2, hF2⟩
 
 /-! ## The views agree -/
@@ -799,7 +799,7 @@ theorem mapM_getElem? {α β : Type} {f : α → Option β} :
 
 /-! ## THE LINK -/
 
-theorem biInitT_spec {st st' : Store} {o : BiOut} (hwf : st.WF) (h : biInitT st = some (o, st')) :
+theorem biInitT_spec {st st' : Store} {o : BiOut} (hctx : st.ctx = []) (hwf : st.WF) (h : biInitT st = some (o, st')) :
     st'.WF ∧ Kept.Grows st st' ∧ WKOK st' o.wk ∧
       ∀ {hn : Handle} {n : Name}, st'.decodeN hn = some n →
         flagT o.flags hn = (nameFlag o.wk hn).toNat ∧ nameFlag o.wk hn = flagOf n := by
@@ -810,11 +810,11 @@ theorem biInitT_spec {st st' : Store} {o : BiOut} (hwf : st.WF) (h : biInitT st 
   have hT := biTable_ok
   simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq] at hT
   obtain ⟨g, hg, v, hv, rfl, hff⟩ := hT
-  obtain ⟨w1, x1, hR, hF⟩ := runSteps_spec (r := ⟨st, emptyH, []⟩) (g := ⟨emptyG, []⟩) hwf (rel_empty st) (by simp [FRel]) hr hg
+  obtain ⟨w1, x1, hR, hF⟩ := runSteps_spec (r := ⟨st, emptyH, []⟩) (g := ⟨emptyG, []⟩) hctx hwf (rel_empty st) (by simp [FRel]) hr hg
   obtain ⟨wk', hwk', hn, ha, hl, hb, hq, hc⟩ := wkOfH_spec hR hv rfl
   rw [hwk] at hwk'
   cases hwk'
-  have hok : WKOK r.st wk := ⟨hn, ha, hl, hb, hq, hc⟩
+  have hok : WKOK r.st wk := ⟨hn, ha, hl, x1.ext.ctx.trans hctx, hb, hq, hc⟩
   refine ⟨w1, x1, hok, fun {hn n} hdn => ⟨?_, nameFlag_spec w1 hok hdn⟩⟩
   rw [flagT_spec w1 hF hdn, flagG_eq hff, nameFlag_eq_flagOfW w1 hok.names hdn]
 

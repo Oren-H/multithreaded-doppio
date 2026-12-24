@@ -2,15 +2,12 @@ import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.F11.View
 import ConLecheX86.Prove.F11.WalkPure
-import X86WP.Core
-import AsmRead
 import ConLecheX86.Prove.F9.LpsHas
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.M4b.Shim
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.MentionsC
 
 open Kraken.X64
@@ -73,11 +70,5 @@ def mentAnyC : Contract MAArgs where
   res y t s := s.regs.rax.toBitVec = bw (mentP y.w.st (names y.as) t.regs.rdx.toBitVec.toNat)
   ends _ t a s := GiveUpAt t a s
   acc y t := WalkAcc y.w t ∧ RdOK t.regs.rdi.toBitVec (4 * y.as.length)
-
-/-- `ib_mentions_any` meets `mentAnyC`, given `lps_has` and `walk_wrap`. -/
-def MentAnyMeets : Prop :=
-  ∀ k, XInfixAt ConLecheX86.Text.F2.fn.ib_mentions_any k → ConLecheX86.Prove.F9.LpsHas.lpsHasC.Meets 0 (Kraken.Labels.label! "lps_has") →
-    ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap") →
-    mentAnyC.Meets 0 (Kraken.Labels.label! "ib_mentions_any")
 
 end ConLecheX86.F2.Prove.F11.MentionsGo

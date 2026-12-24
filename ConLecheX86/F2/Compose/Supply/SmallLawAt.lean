@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F9.ClCheckCapRetopAtProofs
 import ConLecheX86.F2.Compose.Supply.S5LawsAt
 import ConLecheX86.F2.Compose.Supply.PartOuterRetopAt
 import ConLecheX86.F2.Prove.F0.LayoutMapInit
+import ConLecheX86.F2.Compose.Supply.OuterRetopAtText
+import ConLecheX86.F2.Compose.Supply.S5LawsAtText
 
 open Kraken.X64
 
@@ -26,7 +28,7 @@ theorem arena_le_endB4 {M : LMap} {L : Nat} (hM : M.Is L) : M.arena + 4 * M.aren
   · decide
   · exact Nat.le_refl _
 
-variable [XHost]
+variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 noncomputable def smallLawAt_the (a : CallArgs)
     (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw) :
@@ -52,6 +54,9 @@ noncomputable def smallLawAt_the (a : CallArgs)
     liveRetopAt_the (mapAtOf a).M (vAt a).rd (vAt a).room (vAt a).cap (vAt a).preB
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf (mapAtOf a).M) (f11At a)
       ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).Lw S B σ g g' rs r hg hf hr hl
+  own := fun _ _ _ _ _ _ _ hg _ _ hl ho => by
+    obtain ⟨_, _, hR, _⟩ := hg
+    exact ConLecheX86.F2.Prove.F1.Masks.OwnRec.same ho hl.1 (ConLecheX86.Link.retop_node? hR.rep.1.wf _ _)
   lo := fun _ _ _ _ _ lo hg hok => by
     obtain ⟨wt, rfl, _⟩ := hg
     exact (movedGV_lo lo).2 hok
@@ -77,6 +82,7 @@ noncomputable def smallLawAt (a : CallArgs)
   ok := (smallLawAt_the a h).ok
   live := fun S B σ g g' rs r hg hf hres hr hl =>
     hlv S B σ g g' rs r ((smallLawAt_the a h).live S B σ g g' rs r hg hf hres hr hl)
+  own := (smallLawAt_the a h).own
   lo := (smallLawAt_the a h).lo
 
 end

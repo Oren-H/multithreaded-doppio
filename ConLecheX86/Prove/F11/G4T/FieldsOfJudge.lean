@@ -10,7 +10,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.G4T.FieldsOf.Judge
 
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T.FieldsOf
-open ConLecheX86.Prove.F11.G4T.Code.IbClassFieldsOf (code code_eq_text)
 
 /-! ## The model: an ordinary field -/
 

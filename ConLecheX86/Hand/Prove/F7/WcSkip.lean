@@ -59,13 +59,13 @@ and leaves the state as it was. -/
 theorem loop_skip_app {pe a b hh cn us : Handle} (hv : σ.store.viewE? pe = some (.app a b))
     (hfn : Red.appFnS σ.store pe = some hh) (hvh : σ.store.viewE? hh = some (.const cn us))
     (hnr : ∀ cv mI rP isK rules, fe.findV σ.store cn ≠ some (.recInfo cv mI rP isK rules)) :
-    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) [] pe σ = .ok (pe, σ) := by
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) L.r [] pe σ = .ok (pe, σ) := by
   rw [ConLecheX86.F2.Prove.F7.WhnfCore.R3Aux.app_done hv hfn hvh rfl (stuck_norec hvh hnr), finH_nil]
   rfl
 
 /-- A constant: the loop answers it itself and leaves the state as it was. -/
 theorem loop_skip_const {pe cn us : Handle} (hv : σ.store.viewE? pe = some (.const cn us)) :
-    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) [] pe σ = .ok (pe, σ) := by
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) L.r [] pe σ = .ok (pe, σ) := by
   rw [loop_easy hv rfl, finH_nil]
   rfl
 
@@ -98,7 +98,7 @@ theorem skip_model {sn i pe hh cn us : Handle} (hwf : σ.store.WF) (hl : (σ.sto
     (hls : ∃ n, σ.store.lsLen? us = some n)
     (hnr : ∀ cv mI rP isK rules, fe.findV σ.store cn ≠ some (.recInfo cv mI rP isK rules))
     (hnc : ∀ cv a b c, fe.findV σ.store cn ≠ some (.ctorInfo cv a b c)) :
-    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) [] pe σ = .ok (pe, σ) ∧
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) L.r [] pe σ = .ok (pe, σ) ∧
       reduceProjCoreHF2 fe sn i pe σ = .ok (none, σ) := by
   obtain ⟨vp, hvp⟩ := Option.isSome_iff_exists.mp hl
   by_cases hap : ∃ a b, vp = .app a b

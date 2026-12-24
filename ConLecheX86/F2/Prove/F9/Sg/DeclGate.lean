@@ -13,7 +13,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclAcc DeclCells RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclRd DeclCells RecAt)
 open ConLecheX86.Prove.F9.Decl (KArgs RecArgs Cells StackCells AccD room gateC kindC Gated DeclShape giveUpAt_of)
 open ConLecheX86.Prove.F9.ArmX (withTbl gateXC kindXC)
 open ConLecheX86.Prove.F9.PinsC (NatOpTblCells TblAcc)
@@ -52,19 +52,19 @@ namespace DeclGate
 def b0 : Program := ⸨prog|
 decl_gate:
   pushq %rbx
-  movl %edi, %ebx
+  movq %rdi, %rbx
   movl %edi, %edi
   callq decl_stores_string
   testl %eax, %eax
   jne decl_gate__str
-  movl %ebx, %edi
+  movq %rbx, %rdi
   popq %rbx
   jmp decl_kind⸩
 
 def b1 : Program := ⸨prog|
 decl_gate__str:
   callq str_cert_pin
-  movl %ebx, %edi
+  movq %rbx, %rdi
   callq decl_kind
   callq str_table_ok
   testl %eax, %eax
@@ -135,7 +135,7 @@ theorem pinC_env {C : CoreI} {m : WM C.CS Pins.PinSt} {σ σ' : DS C} {v : Unit}
   · exact nomatch h
 
 /-- A record live in a state is live in a grown layout. -/
-theorem rl_grows {σ σ' : DS A.C} {g g' : A.G} {r : DeclH} (h : A.RL σ r) (hg : A.Grows σ g σ' g') : A.RL σ' r :=
+theorem rl_grows {σ σ' : DS A.C} {g g' : A.G} {r : DeclH} (h : A.RL σ g r) (hg : A.Grows σ g σ' g') : A.RL σ' g' r :=
   A.rl_kind _ _ _ _ _ h hg
 
 omit [XHost] in
@@ -181,7 +181,7 @@ theorem dg_call {α β : Type} {sig : ASigR A α β} {m : AArgsR A α → Except
     (hdf : s.df = false) (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15)
     (h14t : t.regs.r14.toBitVec = S) (h15t : t.regs.r15.toBitVec = B)
     (hregs : sig.regs ⟨S, B, d, σ, g, lo, a⟩ (callEntry s 0).noMem) (hlo : A.LoOK g lo)
-    (hneed : lo.toNat + (sig.need + 16) ≤ t.regs.rsp.toBitVec.toNat) (hacc : A.Acc S B ∧ DeclAcc S d)
+    (hneed : lo.toNat + (sig.need + 16) ≤ t.regs.rsp.toBitVec.toNat) (hacc : A.Acc S B ∧ DeclRd S d)
     (hret : ∀ (s' : MachineData) (v : β) (σ' : DS A.C) (g' : A.G), m ⟨S, B, d, σ, g, lo, a⟩ = .ok (v, σ') →
       sig.res v σ' (afterCall s s').noMem → A.Grows σ g σ' g' → A.LoOK g' lo →
       wpS rest Q (fun a' s'' => X86WP.Runs a' s'' Tg) (afterCall s s')
@@ -203,8 +203,8 @@ theorem dg_call {α β : Type} {sig : ASigR A α β} {m : AArgsR A α → Except
 /-! ## `decl_kind` in the arms' form, and the outcomes of `decl_gate` -/
 
 def kindSig (A : ArmsIR) : ASigR A RecK Unit :=
-  { regs := fun x t => t.regs.rdi.toBitVec = BitVec.ofNat 64 x.a.k ∧ x.a.k < x.d.n ∧ x.a.k < 2 ^ 32 ∧ DeclShape x.d ∧
-      RecAt x.d.dw x.d.bw x.d.top x.a.k x.a.r ∧ A.RL x.σ x.a.r
+  { regs := fun x t => t.regs.rdi.toBitVec = BitVec.ofNat 64 (x.a.k + 2 ^ 32 * x.σ.cur) ∧ x.a.k < x.d.n ∧ x.a.k < 2 ^ 32 ∧ DeclShape x.d ∧
+      (RecAt x.d.dw x.d.bw x.d.top x.a.k x.a.r ∧ ConLecheX86.Prove.F9.Decl.OwnAt A.toIface x.d x.a.k x.σ x.a.r) ∧ A.RL x.σ x.g x.a.r ∧ A.CurOK x.σ x.g
     res := resU, need := room }
 
 def kindM (A : ArmsIR) (x : AArgsR A RecK) : Except Exit (Unit × DS A.C) := A.P.kind x.a.r x.σ
@@ -213,10 +213,10 @@ def kindM (A : ArmsIR) (x : AArgsR A RecK) : Except Exit (Unit × DS A.C) := A.P
 theorem kind_am {e : Int64} (h : (kindXC A.toIface none).Meets 0 e) :
     (amXCR A (kindSig A) (fun _ => NatOpTblCells) (fun a => TblAcc a) (kindM A)).Meets 0 e := by
   intro x R ra t hcall hargs hacc hstk
-  obtain ⟨h14, h15, ⟨hdi, hkn, hk32, hsh, hat, hl⟩, hlo, hneed⟩ := hargs
+  obtain ⟨h14, h15, ⟨hdi, hkn, hk32, hsh, hat, hl, hcur⟩, hlo, hneed⟩ := hargs
   refine eventually_weaken _ _ _ _ ?_
     (h (⟨x.S, x.B, x.d, x.σ, x.g, x.a.k, x.a.r, x.lo⟩ : KArgs A.toIface) R ra t ?_
-      ⟨⟨h14, h15, hdi, hkn, hk32, hsh, hat, hl, hlo, hneed⟩, fun _ hb => by cases hb⟩
+      ⟨⟨h14, h15, hdi, hkn, hk32, hsh, hat, hl, hlo, hneed, hcur⟩, fun _ hb => by cases hb⟩
       ⟨⟨hacc.1, hacc.2.2⟩, hacc.2.1⟩ hstk)
   · intro st hs
     rcases hs with ⟨hpc, ⟨h1, h2, h3, hmem⟩, hk, -⟩ | ⟨he, hany⟩
@@ -338,11 +338,11 @@ set_option maxHeartbeats 4000000 in
 theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨rfl, hdf⟩ := hpre
-  obtain ⟨h14t, h15t, hdi, hkn, hk32, hsh, hat, hl, hlo, hneed⟩ := hargs
+  obtain ⟨h14t, h15t, hdi, hkn, hk32, hsh, hat, hl, hlo, hneed, hcur⟩ := hargs
   obtain ⟨⟨⟨hA, hD⟩, hsa⟩, htb⟩ := hacc
   change s.regs.r14.toBitVec = x.S at h14t
   change s.regs.r15.toBitVec = x.B at h15t
-  change s.regs.rdi.toBitVec = BitVec.ofNat 64 x.k at hdi
+  change s.regs.rdi.toBitVec = BitVec.ofNat 64 (x.k + 2 ^ 32 * x.σ.cur) at hdi
   change StackArea x.lo s.regs.rsp.toBitVec at hsa
   change x.lo.toNat + (4096 + 16) ≤ s.regs.rsp.toBitVec.toNat at hneed
   have hst : GStk x.lo s 8 (s.regs.rsp.toBitVec - 8#64) := g_stk rfl hal (by decide) hsa (by omega)
@@ -357,13 +357,11 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
   refine wpS_facts hP hlo (S := x.S) (B := x.B) (d := x.d) (σ := x.σ) (g := x.g) (by xent)
     (fun hI0 _ hw0 hV0 => ?_)
   obtain ⟨env0, hV0⟩ := hV0
-  have hdiz : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = BitVec.ofNat 64 x.k := by
-    rw [hdi]; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  have hdiz : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = BitVec.ofNat 64 x.k := ConLecheX86.Prove.F9.Decl.rdi_low hdi hk32
   xrun hk
   refine dg_call hS hup X86WP.tgt_label x.S x.B x.d x.lo ⟨x.k, x.r⟩ (σ := x.σ) (g := x.g) (ra0 := ra)
     (by unfold Fr; xent) hst rfl hdf rfl rfl h14t h15t
-    ⟨hdiz, hk32, hkn, hsh, hat, rl_liveR A hl⟩ hlo (by show x.lo.toNat + (0 + 16) ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨hA, hD⟩ ?_
+    ⟨hdiz, hk32, hkn, hsh, hat.1, rl_liveR A hl⟩ hlo (by show x.lo.toNat + (0 + 16) ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨hA, hD⟩ ?_
   intro s1 v σ1 g1 hm1 hr1 hg1 hlo1
   injection hm1 with hm1
   injection hm1 with hv1 hs1
@@ -375,6 +373,8 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
   have htop1 : A.top x.S x.B g1 = A.top x.S x.B x.g := hTop _ _ _ _ _ _ hg1 rfl hI0 hI1
   have hV0' : EnvOKV (stOR A x.σ) (view x.σ) env0 := by rw [← hfv x.σ x.g]; exact hV0
   have hdec : ((stOR A x.σ).decD x.r).isSome := A.rl_dec hl
+  have hl1 := rl_grows hl hg1
+  have hcur1 := A.cur_grows hcur hg1 rfl
   xrun hk
   ·
     rename_i hz
@@ -383,7 +383,7 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
       rw [← hfv x.σ x.g]; exact this
     refine ConLecheX86.Prove.F9.Decl.exit_tail (kind_am hK) (x := ⟨x.S, x.B, x.d, x.σ, g1, x.lo, ⟨x.k, x.r⟩⟩)
       (R := R) (ra := ra) (by omega) (fun m hm => ?_) hal rfl
-      ⟨h14t, h15t, ⟨hdiz, hkn, hk32, hsh, hat, hl⟩, hlo1, by show x.lo.toNat + 4096 ≤ s.regs.rsp.toBitVec.toNat; omega⟩
+      ⟨h14t, h15t, ⟨hdi, hkn, hk32, hsh, ⟨hat.1, hat.2.grows A.toIface hl hg1⟩, hl1, hcur1⟩, hlo1, by show x.lo.toNat + 4096 ≤ s.regs.rsp.toBitVec.toNat; omega⟩
       ⟨⟨hA, hD⟩, htb, hsa⟩ (hsa.guard (by have := hsa.1; omega)) (fun m st _ ho => Or.inl (tail_out ho rfl
         ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩ (fun p hk1 hg2 hH => ?_)))
     · show m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
@@ -394,7 +394,7 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
         (sepConj_mono_left (pointsTo64_memRegion _ _)))) hm
       exact Satisfies.mono (Entails.of_eq (by ac_rfl)) hm'
     · obtain ⟨hw2, env2, hV2⟩ := held_facts hP (A.lo_grows _ _ _ _ _ hg2 hlo1) hH
-      have hl2 : A.RL p.1 x.r := rl_grows hl hg2
+      have hl2 : A.RL p.1 p.2 x.r := rl_grows hl1 hg2
       have hV2' : EnvOKV (stOR A p.1) (view p.1) env2 := by rw [← hfv p.1 p.2]; exact hV2
       exact ⟨hM.before_no x.σ x.r env0 hw0 hV0' hdec hno, hk1,
         hM.after_no p.1 x.r env2 hw2 hV2' (A.rl_dec hl2)
@@ -420,18 +420,20 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
     refine wpS_facts hP hlo2 (S := x.S) (B := x.B) (d := x.d) (σ := σ2) (g := g2) (by xent)
       (fun hI2 _ _ _ => ?_)
     have htop2 : A.top x.S x.B g2 = A.top x.S x.B x.g := (hTop _ _ _ _ _ _ hg2 henv2 hI1 hI2).trans htop1
-    have hl2 : A.RL σ2 x.r := rl_grows hl hg2
+    have hl2 := rl_grows hl1 hg2
+    have hc2 : σ2.cur = x.σ.cur := pinC_cur hm2
+    have hcur2 := A.cur_grows hcur1 hg2 hc2
     xrun hk
     refine wpS_callX A (kind_am hK) X86WP.tgt_label ⟨x.S, x.B, x.d, σ2, g2, x.lo, ⟨x.k, x.r⟩⟩
       (((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R)
-      (by xent) hst.al rfl h14t h15t ⟨hdiz, hkn, hk32, hsh, hat, hl2⟩ hlo2 ?_ ⟨hA, hD⟩ htb hst.area ?_ ?_
+      (by xent) hst.al rfl h14t h15t ⟨by rw [hc2]; exact hdi, hkn, hk32, hsh, ⟨hat.1, (hat.2.grows A.toIface hl hg1).grows A.toIface hl1 hg2⟩, hl2, hcur2⟩ hlo2 ?_ ⟨hA, hD⟩ htb hst.area ?_ ?_
     · have := hst.nat
       show x.lo.toNat + (4096 + 8) ≤ (s.regs.rsp.toBitVec - 8#64).toNat
       omega
     · intro ra' a' s' hends hm'
       exact Runs.done (hup a' s' (hends.trans rfl rfl ⟨rfl, rfl, rfl, rfl⟩) (by xdrop hm'))
     intro s3 v3 σ3 g3 hm3 _ hg3 hlo3
-    have hl3 : A.RL σ3 x.r := rl_grows hl2 hg3
+    have hl3 := rl_grows hl2 hg3
     refine wpS_facts hP hlo3 (S := x.S) (B := x.B) (d := x.d) (σ := σ3) (g := g3) (by xent)
       (fun _ _ hw3 hV3 => ?_)
     obtain ⟨env3, hV3⟩ := hV3

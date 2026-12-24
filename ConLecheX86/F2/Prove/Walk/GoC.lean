@@ -1,6 +1,7 @@
 import ConLecheX86.F2.Prove.Walk.InstRevStable
 import ConLecheX86.Prove.Walk.Memo
 import ConLecheX86.Prove.Walk.Wrap
+import ConLecheX86.Prove.Cap16.ZeroSide.Defs
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.F2.Model2.Spine
@@ -36,8 +37,6 @@ stands for `n` alone. -/
 def KOK (n k : Nat) : Prop := 0 < k ∧ (k < 2 ^ 16 ∨ k = n)
 
 theorem KOK.of_small {n k : Nat} (h0 : 0 < k) (h : k < 2 ^ 16) : KOK n k := ⟨h0, Or.inl h⟩
-
-theorem KOK.top {n : Nat} (h0 : 0 < n) : KOK n n := ⟨h0, Or.inr rfl⟩
 
 /-- The field names the prefix. -/
 theorem kF_inj {n k k' : Nat} (h : KOK n k) (h' : KOK n k') (he : kF k = kF k') : k = k' := by
@@ -224,11 +223,14 @@ structure CalleesM (V : Tables2) (dm : Nat) : Prop where
   letE : (mkLetVC V).Meets dm (Kraken.Labels.label! "st_mk_let")
   proj : (mkProjVC V).Meets dm (Kraken.Labels.label! "st_mk_proj")
   wrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")
+  /-- Called by `inst_rev_n_clear`, when the numbers of the walks are used up. -/
+  zero : ConLecheX86.Prove.Cap16.ZeroSide.zwC.Meets 0 (Kraken.Labels.label! "cap_zero_words")
   decl : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us
   dm_lt : dm < 2 ^ 64
+  /-- `inst_rev_go_n` with `inst_rev_n_old` writes 64 bytes below the stack's limit: 48 and these. -/
+  dm_ge : 16 ≤ dm
 
 def GoBelow (V : Tables2) (dm dd : Nat) : Prop :=
-  ∀ dd', dd' < dd → (goMC V dm true dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_m") ∧
-    (goMC V dm false dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_p")
+  ∀ dd', dd' < dd → (goMC V dm true dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_m")
 
 end ConLecheX86.F2.Prove.Walk

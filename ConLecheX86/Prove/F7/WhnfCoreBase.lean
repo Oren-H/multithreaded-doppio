@@ -5,7 +5,6 @@ import ConLecheX86.Prove.F7.KWalk
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F7.KOut
 import ConLecheX86.Prove.F7.OffCycle
-import ConLecheX86.Prove.F7.WhnfCoreCode
 import ConLecheX86.Prove.F7.WhnfCoreModel
 import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Loop.Tactic
@@ -100,39 +99,9 @@ def IR.xcells (x : IR) : SepProp := x.buf ↦₃₂* x.cs
 
 def IR.xacc [XHost] (x : IR) : Prop := RdOK x.buf (4 * x.cs.length)
 
-/-- The caller's fact about the image: the CREC at `R` (list base `base`) is the recursor's record. -/
-def IR.xi [XHost] (W : KView) (x : IR) (xi : KImg (KView.withEnv W)) : Prop :=
-  CRecAt xi.env (.recInfo x.cv x.mI x.rP x.isK x.rules) x.R x.base
-
 section Forms
 
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
-
-/-- `kr_wcore_get` in the knot form at `fuelTop`: the whnfCore slot's probe (`whnfCoreLookupH e false`). -/
-def wgetC (ng : Nat) : Contract (KArgs (KView.withEnv W) Handle) :=
-  rmC (KView.withEnv W) { regs := keyRegs, res := resOH, need := ng }
-    (fun h fe e => probeU fe e .whnfCore h) fuelTop
-
-/-- `kr_wcore_put` in the knot form at `fuelTop`: the whnfCore slot's put (`putUM`: `kr_fresh` and the policy). -/
-def wputC (np : Nat) : Contract (KArgs (KView.withEnv W) HV) :=
-  rmC (KView.withEnv W) { regs := putRegs, res := fun _ _ _ => True, need := np }
-    (fun p fe e => putUM fe e .whnfCore p.h p.v) fuelTop
-
-/-- `mk_app_n` in the knot form at `fuelTop`: `Red.mkAppRange f args i j`. -/
-def mkAppNK (nm : Nat) : Contract (KArgs (KView.withEnv W) MA) :=
-  rmC (KView.withEnv W) { regs := MA.regs, res := resH, xcells := MA.xcells, xacc := MA.xacc, need := nm }
-    (fun x _ _ => Red.mkAppRange x.f x.args x.i x.j) fuelTop
-
-/-- `reduce_proj` at rank `f`: `reduceProjCoreH`. It asks nothing of the knot: `_K` is there for the form of its
-neighbours. -/
-def rpC (_K : EnvV → Nat → Bool → KnotH) (nr f : Nat) : Contract (KArgs (KView.withEnv W) RP) :=
-  rmC (KView.withEnv W) { regs := RP.regs, res := resOH, need := nr }
-    (fun x fe _ => reduceProjCoreH fe x.sn x.i x.c) f
-
-def irC (ni f : Nat) : Contract (KArgs (KView.withEnv W) IR) :=
-  rmCX (KView.withEnv W)
-    { regs := IR.regs, res := resOH, xcells := IR.xcells, xacc := IR.xacc, need := ni } (IR.xi W)
-    (fun x fe e => iotaRecH fe e (K fe f e) x.d x.cv.name x.us x.cv x.mI x.rP x.isK x.rules x.args) f
 
 end Forms
 

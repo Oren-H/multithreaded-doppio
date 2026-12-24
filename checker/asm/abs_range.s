@@ -14,7 +14,7 @@ abs_range:
     je abs_range__ret
     movq %rsi, %r8
     orq %rdx, %r8
-    shrq $32, %r8
+    shrq $28, %r8
     jne cl_exhausted
     cmpq $2147483647, %rcx
     jae cl_exhausted

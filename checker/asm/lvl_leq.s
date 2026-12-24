@@ -11,7 +11,25 @@ lvl_leq:
     movl %eax, %ebx
     movl %ebp, %edi
     callq lvl_simplify
+    movl %eax, %ebp
     movl %eax, %esi
+    movl %ebx, %edi
+    callq lvl_flat
+    testl %eax, %eax
+    jne lvl_leq__form
+    movl %ebp, %esi
+    movl %ebx, %edi
+    callq lvl_nf
+    testl %eax, %eax
+    je lvl_leq__split
+lvl_leq__form:
+    andl $1, %eax
+    addq $8, %rsp
+    popq %rbp
+    popq %rbx
+    retq
+lvl_leq__split:
+    movl %ebp, %esi
     movl %ebx, %edi
     xorl %edx, %edx
     movl $10000, %ecx

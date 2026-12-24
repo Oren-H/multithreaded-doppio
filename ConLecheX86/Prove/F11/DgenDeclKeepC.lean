@@ -80,22 +80,4 @@ theorem dk_genRecCheck (hT : KeepsFlags T)
   unfold genRecCheck
   dkA
 
-theorem gen_rec_check_decl (hT : KeepsFlags T)
-    (h_ctors : ∀ (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) (formerTys : List Handle)
-        (rd : ClassRead) (ms : List TargetMajor) (c : Nat) (rest : List TargetMajor),
-        DK (@classesCtors RState T.I mode fe p formerTys rd ms c rest))
-    (h_pre : ∀ (g : ClassGen), DK (@ClassGen.prefixBinders RState T.I g))
-    (h_rtys : ∀ (mode : ConLeche.CheckMode) (fe : EnvV) (g : ClassGen) (k : Nat)
-        (rcs : List RecShape) (cvs : List CValH) (cs : List Nat),
-        DK (@classRecTysOk RState T.I mode fe g k rcs cvs cs))
-    (h_rules : ∀ (mode : ConLeche.CheckMode) (feR : EnvV) (pushed : List Handle) (g : ClassGen)
-        (recCls : List Nat) (cvGs cvs : List CValH) (cs : List Nat),
-        DK (@classRecsRulesOk RState T.I mode feR pushed g recCls cvGs cvs cs))
-    {mode : ConLeche.CheckMode} {fe : EnvV} {p : BlockShape} {nestedBit : Bool}
-    {params : List Handle} {tbl : List NestCtorNf} {rd : ClassRead} {ms : List TargetMajor}
-    {block : List CInfoH} {σ σ' : RState} {v : EnvV × List (CValH × TargetMajor × List Handle)}
-    (h : @genRecCheck RState T.I mode fe p nestedBit params tbl rd ms block σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  dk_genRecCheck T hT h_ctors h_pre h_rtys h_rules mode fe p nestedBit params tbl rd ms block σ v σ' h
-
 end ConLecheX86.Prove.F11.DgenDeclKeepC

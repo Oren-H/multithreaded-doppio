@@ -92,7 +92,7 @@ def Pre0 (t s : MachineData) : Prop :=
 abbrev bb (t : MachineData) (k : Nat) : BitVec 64 := pk t [] - BitVec.ofNat 64 (bufSz k)
 
 /-- The state of the peel after `i` binders of the λ `v` (as at `whnf_core`'s own peel): `rdi = tb` the body reached,
-`rsi = i`, `r12` the arguments' count, `r13` the buffer; the peel of `v`'s body from 1 is the peel of `tb` from `i`; the
+`rsi = i`, `rbx` the application, `r12` the arguments' count, `r13` the buffer; the peel of `v`'s body from 1 is the peel of `tb` from `i`; the
 fuel is 4 below the one at which `v` was found. -/
 def PlP (nua n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD) (t : MachineData) (σ : RState)
     (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ v : Nat) (ws : List (BitVec 32)) (tb i : Nat)
@@ -102,7 +102,8 @@ def PlP (nua n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD) (
     s.regs.rsi.toBitVec.toNat = i ∧ s.regs.r13.toBitVec = bb t ws.length ∧ s.regs.r12.toBitVec.toNat = ws.length ∧
     1 ≤ i ∧ i ≤ ws.length ∧ LiveE σ.store tb ∧ (∀ c ∈ ws, LiveE σ.store c.toNat) ∧
     Red.appArgsAccS σ.store y.a.i [] = some (ws.map BitVec.toNat) ∧ σ.store.viewE? v = some (.lam ty b) ∧
-    betaPeelHF2 b 0 (ws.map BitVec.toNat).toArray 1 σ = betaPeelHF2 tb 0 (ws.map BitVec.toNat).toArray i σ
+    betaPeelHF2 b 0 (ws.map BitVec.toNat).toArray 1 σ = betaPeelHF2 tb 0 (ws.map BitVec.toNat).toArray i σ ∧
+    s.regs.rbx.toBitVec.toNat = y.a.i
 
 def MemB (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD) (R : SepProp) (ra : Int64) (t : MachineData)
     (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ v : Nat) (ws : List (BitVec 32)) : SepProp :=

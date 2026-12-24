@@ -33,11 +33,6 @@ section Fam
 
 variable [XHost] (T : TierI)
 
-/-- **`st_mk_sort(rdi u)`**: M4b's `internSortE u` (`internE (.sort u)`), `u` a live level node. -/
-def mkSortK (nd : Nat) : Contract (KArgs T.V N1) :=
-  rmC T.V { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.v ∧ LiveL σ.store x.v, res := resH, need := nd }
-    (fun x _ _ => @internSortE RState T.I x.v) fuelTop
-
 /-- Where the names `ks` of an `inst_lparams` call lie: in read-only memory handed over by the caller, or inside the environment image (a CREC's list: `EnvListAt`). -/
 inductive KsLoc where
   | ro (A : BitVec 64)
@@ -62,28 +57,6 @@ structure ILA where
   e : Handle
   loc : KsLoc
 
-/-- Its signature. -/
-def ilpSig (nd : Nat) : KSig ILA Handle where
-  regs σ x t := t.regs.rdi.toBitVec = x.loc.addr + 4#64 ∧
-    t.regs.rsi.toBitVec = t.regs.r15.toBitVec + BitVec.ofNat 64 (8 * x.us + 16) ∧
-    σ.store.viewLs? x.us = some x.vs ∧ t.regs.rdx.toBitVec.toNat = min x.ks.length x.vs.length ∧
-    t.regs.rcx.toBitVec.toNat = x.e ∧ LiveE σ.store x.e
-  res := resH
-  xcells x := match x.loc with
-    | .ro A => LpsRO A x.ks
-    | .env _ => emp
-  need := nd
-
-def ilpXA (L : EnvLink T.V) (a : KArgs T.V ILA) (_ : MachineData) : Prop :=
-  match a.a.loc with
-  | .ro A => A.toNat + 4 * (a.a.ks.length + 1) ≤ 2 ^ 64
-  | .env A => EnvListAt (L.img a.x.env) A a.a.ks
-
-/-- **`inst_lparams(rdi ks, rsi vs, rdx n, rcx e)`** in the knot form at `fuelTop`. -/
-def instLPXK (L : EnvLink T.V) (nd : Nat) : Contract (KArgs T.V ILA) :=
-  xa (rmC T.V (ilpSig nd)
-    (fun x _ _ => @runStoreW RState T.I _ (instLPW (fun _ _ => true) · x.ks x.vs x.e)) fuelTop) (ilpXA T L)
-
 /-- Its ghost arguments: the IND CREC's common data and caps, the W_IB room's state block, base, limit, floor. -/
 structure FTA where
   cv : CValH
@@ -99,17 +72,6 @@ def ftSig (nd : Nat) : KSig FTA Handle where
   xcells x := IbFrom x.S x.rb x.rl x.fl
   xacc x := IbFromAcc x.S x.rl x.fl
   need := nd
-
-/-- The entry condition: the plain tower, the room at the call's state block, `(rdi, rsi)` an IND CREC of `cv`,
-`caps` in the environment image, as `env_find` leaves it. -/
-def ftXA (L : EnvLink T.V) (a : KArgs T.V FTA) (t : MachineData) : Prop :=
-  a.e = false ∧ a.a.S = a.S ∧
-    CRecAt (L.img a.x.env) (.indInfo a.a.cv a.a.caps) t.regs.rdi.toBitVec t.regs.rsi.toBitVec
-
-/-- **`ib_family_telescope(rdi C, rsi base) → rax`** in the knot form at `fuelTop`: M4b's
-`familyTelescope mode fe cv caps` at the tier's context. -/
-def famTeleXK (mode : ConLeche.CheckMode) (L : EnvLink T.V) (nd : Nat) : Contract (KArgs T.V FTA) :=
-  xa (rmC T.V (ftSig nd) (fun x fe _ => @familyTelescope RState T.I mode fe x.cv x.caps) fuelTop) (ftXA T L)
 
 /-- A list of u32 cells at `A`, read-only (`ro`) or owned. -/
 def ListCells (ro : Bool) (A : BitVec 64) (vs : List (BitVec 32)) : SepProp :=
@@ -145,10 +107,6 @@ def fkcSig (nd : Nat) : ISig FkA Unit where
   xcells x := ListCells x.dsRO x.dsA x.dsw ∗ ListCells x.csRO x.csA x.csw
   xacc x := RdOK x.dsA (4 * x.dsw.length) ∧ RdOK x.csA (4 * x.csw.length)
   need := nd
-
-def fkcC (nd : Nat) : Contract (IArgs T FkA) :=
-  ibKW T (fkcSig nd) (fun x fe =>
-    @familyKeyChecks RState T.I x.mode fe x.d x.us (x.dsw.map BitVec.toNat) (x.csw.map BitVec.toNat)) (fun _ => True)
 
 end Fam
 

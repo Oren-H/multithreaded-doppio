@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F11.CcvBridge
 import ConLecheX86.F2.Prove.F11.CcvEight158
-import ConLecheX86.F2.Prove.F11.CcvCompose
 import ConLecheX86.F2.Compose.Bridge.CcvEight158b
 import ConLecheX86.F2.Compose.Bridge.CcvResolveAt
 import ConLecheX86.F2.Compose.Closed.HmeqWalk
@@ -14,6 +13,7 @@ import ConLecheX86.Hand.F2.Prove.F11.CcvBridgeR
 import ConLecheX86.Hand.F2.Prove.F11.CcvEight158R
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
 import ConLecheX86.Hand.Model.ResolveMark
+import ConLecheX86.F2.Prove.F9.CheckConstantVal
 
 open Kraken.X64
 
@@ -24,7 +24,7 @@ open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Model.Arms (resolveAt resolveAtR)
 open ConLecheX86.F2.Prove.F9.Arms (CcvI calleeNeed)
-open ConLecheX86.F2.Prove.F11 (TierI CcvFacts CcvFactsR)
+open ConLecheX86.F2.Prove.F11 (TierI CcvFactsR)
 
 namespace ConLecheX86.F2.Compose.Supply.CcvAllCap
 

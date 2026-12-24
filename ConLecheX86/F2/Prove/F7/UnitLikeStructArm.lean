@@ -4,6 +4,7 @@ import ConLecheX86.F2.Prove.F7.UnitLikeStructA
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
+import ConLecheX86.F2.Prove.Env.FindLemmas
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
@@ -21,6 +22,7 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -42,6 +44,7 @@ def armCode : Program := ⸨prog|
   cmpb $5, 0(%rax)
   jne unit_like_struct__false
   movl 16(%rax), %ecx
+  movl %edi, %r11d
   movl 12(%rax), %edi
   leaq (%rdx,%rdi,8), %rdi
   movl (%rdi), %r8d
@@ -144,6 +147,22 @@ theorem ua_u32Of_take_lo (ws : List (BitVec 64)) {lim p : Nat} (hp : p < lim) :
     List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hp]
   rfl
 
+/-- With no overlay entry a found constant's name, in `r`, is an installed constant's, with that constant's level names (`FrLx.nmOf`). -/
+theorem ua_name {st : Store} {img : StoreImg2} {env : EnvV} {e : EnvImg} {n : Nat} {c : CInfoH} {r : BitVec 64} (hok : StoreImgOK2 st img)
+    (hrep : EnvRep st env img e) (h0 : e.n = 0) (hn : IsNameN st n) (hf : env.findV st n = some c) (hr : r.toNat = n) :
+    r ≠ 0#64 ∧ ConLecheX86.Hand.Kept.FrLx.nmOf env.base st r.toNat = some c.cv.lps := by
+  obtain ⟨w, hw⟩ := hn
+  have hp := ConLecheX86.F2.Prove.Env.name_pos_nat hok hw
+  refine ⟨fun h => ?_, ?_⟩
+  · rw [h] at hr; simp at hr; omega
+  · have ho : env.ovl = [] := List.length_eq_zero_iff.mp (hrep.ovl_len.trans h0)
+    unfold EnvV.findV at hf
+    rw [ho] at hf
+    simp only [List.find?_nil] at hf
+    rw [hr]
+    unfold ConLecheX86.Hand.Kept.FrLx.nmOf
+    rw [ite_eq_left (by rw [hw]; rfl), hf]; rfl
+
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 set_option maxHeartbeats 16000000 in
@@ -169,7 +188,7 @@ theorem arm_found {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat
     (h12 : u.regs.r12.toBitVec.toNat = args.length) (h13 : u.regs.r13.toBitVec.toNat = us)
     (hax : u.regs.rax.toBitVec = bs + BitVec.ofNat 64 (8 * o)) (hdx : u.regs.rdx.toBitVec = bs)
     (hrep : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.fe x.x x.σ) (hacc : KAcc (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x) (hφ : φ ≤ x.φ)
-    {sl : BitVec 64} (hsl : sl.toNat = tbl.numFields) :
+    {sl : BitVec 64} (hsl : sl.toNat = tbl.numFields) (hnc : IsNameN x.σ.store tbl.ctor) (hdi : u.regs.rdi.toBitVec.toNat = tbl.ctor) :
     wpS (UnitLikeStruct.b0.drop 33)
       (fun s' => Runs (Host.addrOf (k + UnitLikeStruct.b0.length)) s'
         ((cuts W K n f x R ra t).Tgt ((unitLikeStructC W K n f).Outcome 0 x R ra t) (2 ^ 68)))
@@ -196,7 +215,7 @@ theorem arm_found {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat
   have harea' : StackArea x.lo (u.regs.rsp.toBitVec - 8#64) := by
     have := harea.below (n := 48) (by unfold cStackSlack at hlo; omega)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = u.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
-  have hB1 : RdOK u.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [← hB]; exact RdOK.of_wr hacc.1.2.1
+  have hB1 : RdOK u.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [← hB]; exact hacc.1.2.1
   obtain ⟨-, -, hus32, usL', hls', husd, hustop⟩ := const_facts hrep.1.wf hrep.1.wf2 hv
   have husL : usL = usL' := by rw [hls] at hls'; exact Option.some.inj hls'
   subst husL
@@ -220,17 +239,18 @@ theorem arm_found {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat
   simp only [FrameSP, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
   rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hOth]
   simp only [hS, hB]
-  xrun hk
-  all_goals try (
-    rename_i _ h0 _
+  xstep 8
+  ·
+    rename_i h0
     exfalso
     have h0' := congrArg BitVec.toNat h0
     rw [hraxN] at h0'
     simp at h0'
-    omega)
-  case ht.h.h.h.h.h.h.h =>
-    rename_i _ hnz hk5 _
+    omega
+  ·
+    rename_i _ hnz hk5
     rw [hraxK, show 8 * o / 8 = o by omega] at hk5
+    xrun hk
     have hk5' := ua_sw8_ne5 hk5
     have hnc : ∀ cvC a b c', x.fe.findV x.σ.store tbl.ctor ≠ some (.ctorInfo cvC a b c') := by
       intro cvC a b c' h'
@@ -283,6 +303,8 @@ theorem arm_found {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat
       rw [hdx, X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, hlpoN, BitVec.toNat_ofNat]; omega
     have hLL := u32_lo ws lpo
     rw [hl0] at hLL
+    refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_pair (B := u.regs.r15.toBitVec) (i := u.regs.r13.toBitVec)
+      (us := x.x.img.us) 8 2 (by xent) rfl hb13) (fun _ => ?_)
     xrun hk
     all_goals try rw [eL, show 8 * lpo / 8 = lpo by omega] at *
     all_goals try rw [hlw13] at *
@@ -302,8 +324,14 @@ theorem arm_found {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat
             exact h1
          generalize hdv : BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD lpo 0#64)) = dv at hLL ⊢
          have hdvM : dv.toNat = min cvC.lps.length usL.length := by rw [hLL]; omega)
-      xcallKX2 hilp with (ConLecheX86.F2.Prove.F7.KArgs.next (ConLecheX86.F2.Prove.F7.KView.withEnv W) x x.x x.σ φ
-        (⟨KLoc.env bs (2 * lpo + 1), KLoc.arena (us + 4), cvC.lps, usL, cvC.type⟩ : ILA)) (frame := F1)
+      refine LxK.wpS_callLPX W (F := ?F1) (by xtgt) hilp (ConLecheX86.F2.Prove.F7.KArgs.next (ConLecheX86.F2.Prove.F7.KView.withEnv W) x x.x x.σ φ
+        (⟨KLoc.env bs (2 * lpo + 1), KLoc.arena (us + 4), cvC.lps, usL, cvC.type⟩ : ILA)) ?hmem ?h14 ?h15 ?hregs ?hxi ?hnm ?hrep ?hn ?htop ?hlo ?hneed ?hacc ?hxacc
+        ?harea ?hal ?hdf ?hret ?hend
+      case hnm =>
+        intro hn0
+        have h32 : (tbl.ctor : Nat) < 2 ^ 32 := by obtain ⟨w, hw⟩ := hnc; exact ConLecheX86.F2.Prove.Env.name_lt32_nat hrep.1 hw
+        obtain ⟨h1, h2⟩ := ua_name (r := BitVec.setWidth 64 (BitVec.setWidth 32 u.regs.rdi.toBitVec)) hrep.1 hrep.2.2.1.1 hn0 hnc hfc (FormerSortLoop.zext32 hdi h32)
+        exact Or.inr ⟨h1, cvC.lps, h2, Nat.min_le_left _ _, rfl⟩
       case hmem =>
         simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, LxK.sigX, ILA.xcells, KLoc.cells]
         rw [show ∀ S B e, (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells S B e = EnvCells S e from fun _ _ _ => rfl, hOth]

@@ -5,7 +5,7 @@ import Kraken.X64.Parser
 import X86WP.Heap.Store
 import ConLecheX86.Prove.F1.DeclView
 import ConLecheX86.M4a.Walks
-import ConLecheX86Text.F9A2
+import AsmRead
 
 open Kraken.X64
 
@@ -54,9 +54,6 @@ lps_nodup__no:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
-
-/-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F9A2.fn.lps_nodup := by rfl
 
 /-! ## The model: `nodupH` as "no two positions hold the same handle" -/
 
@@ -425,11 +422,5 @@ theorem lpsNodup_meets_code {k : Nat} (hk : XInfixAt code k) :
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩,
       ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-/-- **`lps_nodup` meets `lpsNodupC`**: the code the reader reads from the pinned text, placed anywhere in any host program, for every input, every caller's frame and return
-address. -/
-theorem lps_nodup_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.lps_nodup k) :
-    lpsNodupC.Meets 0 (Kraken.Labels.label! "lps_nodup") :=
-  lpsNodup_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.F9.LpsNodup

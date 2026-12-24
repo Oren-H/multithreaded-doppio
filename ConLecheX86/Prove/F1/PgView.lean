@@ -149,32 +149,6 @@ theorem litResOK_of_flags {st st' : Store} {lr : BitVec 64} (hl : LitResOK st lr
   unfold LitResOK at *
   rw [hn, hs]; exact hl
 
-omit [XHost] in
-/-- A stream's start makes a name map that is not empty (the anonymous name). -/
-theorem startM_names {st : Store} {p : PState} (h : startM st = .ok p) : 0 < p.names.size := by
-  simp only [startM, bind, Except.bind] at h
-  split at h
-  · cases h
-  · split at h
-    · cases h
-    · cases h
-      simp
-
-omit [XHost] in
-/-- A stream's start keeps the store's two literal flags. -/
-theorem startM_litFlags {st : Store} {p : PState} (h : startM st = .ok p) :
-    p.st.natRes = st.natRes ∧ p.st.strRes = st.strRes := by
-  simp only [startM, bind, Except.bind] at h
-  split at h
-  · cases h
-  · split at h
-    · cases h
-    · rename_i _ x1 hx1 _ x2 hx2
-      cases h
-      have h1 := liftO_intern_litFlags hx2
-      have h2 := liftO_intern_litFlags hx1
-      exact ⟨h1.1.trans h2.1, h1.2.trans h2.2⟩
-
 /-! ## The concrete family -/
 
 /-- **The image of the line reader's cells besides DECL/BLOCK.** -/
@@ -304,7 +278,5 @@ def lineF : RestFam where
   keep := LKeep
   keep_refl := LKeep.refl
   keep_trans := LKeep.trans
-
-theorem lineF_ro : lineF.ro = LRo := rfl
 
 end ConLecheX86.Prove.F1.PgView

@@ -1,7 +1,5 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.MkApp2Code
 import ConLecheX86.F2.Prove.Store.MkApp2Cuts
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Prove.Store.Behind
@@ -32,7 +30,7 @@ theorem r_new {k : Nat} (hk : XInfixAt code_new k) (x : Args) (R : SepProp) (ra 
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hacc
   obtain ⟨hf2, hfw, hf32⟩ := kid_facts2 hok hfd
   obtain ⟨ha2, haw, ha32⟩ := kid_facts2 hok had
-  simp only [StoreCells2, HotCellsApp2, HotCells]
+  simp only [StoreCells2, HotCellsApp2]
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hpow : x.img.tapp.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hok.tapp.lg_le
   xstep
@@ -43,7 +41,6 @@ theorem r_new {k : Nat} (hk : XInfixAt code_new k) (x : Args) (R : SepProp) (ra 
   generalize hA : s.regs.r9.toBitVec >>> 32 = A
   have hA' : A.toNat = x.a := by rw [← hA, hr9]; exact swk_key_hi hf32 ha32
   clear hF hA
-  simp only [n_mk]
   xrun hk
   ·
     xend; exact mk_exh hsp hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept hm
@@ -59,6 +56,10 @@ theorem r_new {k : Nat} (hk : XInfixAt code_new k) (x : Args) (R : SepProp) (ra 
       have hli := hok.limit
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hroom
       omega
+    have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
+      first
+        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws
+        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws)
     xrun hk
     xend
     have htopN : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by
@@ -75,7 +76,7 @@ theorem r_new {k : Nat} (hk : XInfixAt code_new k) (x : Args) (R : SepProp) (ra 
       rw [htopN, hok.top]; exact hmk
     · show m ⊨ _
       rw [show x.img.tapp.n = 2 ^ x.img.tapp.lg from rfl] at hm
-      simp only [StoreCells2, HotCellsApp2, HotCells, newImg2, HotImg.n]
+      simp only [StoreCells2, HotCellsApp2, newImg2, HotImg.n]
       xsep hm
 
 end ConLecheX86.F2.Prove.Store.MkApp

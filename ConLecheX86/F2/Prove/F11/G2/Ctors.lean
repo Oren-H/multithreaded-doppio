@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F11.G2.EnvForms
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.Env.Base
@@ -43,9 +42,6 @@ open_if_ns ConLecheX86.F2.Prove.F11.Leaf
 open ConLecheX86.Prove.F11.G2.Ctors
 
 variable [XHost]
-
-omit [XHost] in
-theorem code_eq_text : ConLecheX86.Prove.F11.G2.Ctors.code = ConLecheX86.Text.F2.fn.ib_check_ctors := by rfl
 
 /-! ## Small facts -/
 
@@ -209,7 +205,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
     have := (lo32 hdr 0).isLt; unfold ShK BlockShape.k at hK; omega
   xcut (.mem ⟨0, 0, hdr, [], a.σ, a.x, a.φ, a.rt⟩)
   · refine ⟨⟨?_, hdi, ?_, ?_, h14', h15', hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, hmode,
-      hin, ⟨hhl, hK, hNP, hRS, hLg, hLps, hMs⟩, hrep, IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+      hin, ⟨hhl, hK, hNP, hRS, hLg, hLps, hMs⟩, hrep, IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
       Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩, Nat.zero_le _, Done.refl _ _, BndM.zero _, rfl⟩
     · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
     · simp [MsAddr]
@@ -478,16 +474,5 @@ theorem ctors_meets_code {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   delta ERest
   xnormt
   xsep hm
-
-/-- **`ib_check_ctors` meets its contract (THE RESULT).** The code the reader reads from the pinned text of
-`ib_check_ctors`, placed anywhere in any host program, meets `ctorsC T nd` whenever the code at
-`ib_check_sum_ctor` meets `sumC T nd`: for every model state the bytes stand for (`KRep`) and every block shape
-whose header, member records and constructor records the read-only chunks hold, the call returns with M4b's
-`checkBlockCtors x.mode fe fe {x.p with isProp := x.isProp} x.p.members` run from that state, or ends at a
-give-up. -/
-theorem ib_check_ctors_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k) (nd : Nat)
-    (hsu : (sumC T nd).Meets 0 (Kraken.Labels.label! "ib_check_sum_ctor")) :
-    (ctorsC T nd).Meets 0 (Kraken.Labels.label! "ib_check_ctors") :=
-  ctors_meets_code T (code_eq_text ▸ hk) nd hsu
 
 end ConLecheX86.F2.Prove.F11.G2.Ctors

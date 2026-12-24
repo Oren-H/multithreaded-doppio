@@ -1,5 +1,5 @@
-import ConLecheX86Text.F2
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -155,8 +155,5 @@ ib_class_nodes_agree__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9
-
-set_option maxRecDepth 16384 in
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_class_fields_agree := by rfl
 
 end ConLecheX86.F2.Prove.F11.G4T.Code.IbClassFieldsAgree

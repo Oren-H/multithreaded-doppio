@@ -167,7 +167,7 @@ theorem instRevGo_stable {As : Array Expr} {args : Array Handle} {n : Nat} (hn :
     · rw [dif_neg hj] at hrun ⊢
       exact WS.intern_stable hi.wf hrun hwt hxt rfl
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [hv, hx.viewE? hv] at hrun ⊢
     cases hrun; rfl
   | sort u =>

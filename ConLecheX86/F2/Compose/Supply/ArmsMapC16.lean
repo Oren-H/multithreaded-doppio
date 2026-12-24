@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Supply.ArmsAtMap
 import ConLecheX86.F2.Prove.F9.ArmsBridgeAxM
 import ConLecheX86.F2.Prove.F9.ArmsBridgePinsM
@@ -15,6 +15,16 @@ import ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLPM
 import ConLecheX86.Hand.Prove.Lpu2.TopMeets
 import ConLecheX86.Hand.Compose.PlacedLpu
 import ConLecheX86.Hand.Compose.PlacedLpu2
+import ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLPMText
+import ConLecheX86.F2.Prove.F9.PinCrecVText
+import ConLecheX86.F2.Prove.F9.PinsB.StdAxiomText
+import ConLecheX86.F2.Prove.F9.PinsB.TrustCompilerText
+import ConLecheX86.F2.Prove.F9.PinsB.OfReduceAxText
+import ConLecheX86.F2.Prove.Walk.Wrap
+import ConLecheX86.F2.Compose.Supply.ArmsAtMapText
+import ConLecheX86.F2.Prove.F9.PinsB.LitShapeText
+import ConLecheX86.F2.Prove.Env.EnvFindText
+import ConLecheX86.Hand.Compose.NamesFirstClosed
 
 open Kraken.X64
 
@@ -28,31 +38,31 @@ namespace ConLecheX86.F2.Compose.Supply.ArmsMapC16
 
 /-! ## The placements in the composed code -/
 
-theorem p_env_find : ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version14.code :=
+theorem p_env_find : ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version26.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_env_find
 
-theorem p_pin_cv_ok : ConLecheX86.Text.F2.fn.pin_cv_ok <:+: ConLecheX86.Text.Version14.code :=
+theorem p_pin_cv_ok : ConLecheX86.Text.F2.fn.pin_cv_ok <:+: ConLecheX86.Text.Version26.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_pin_cv_ok
 
-theorem p_lps_eq : ConLecheX86.Text.F2.fn.lps_eq <:+: ConLecheX86.Text.Version14.code :=
+theorem p_lps_eq : ConLecheX86.Text.F2.fn.lps_eq <:+: ConLecheX86.Text.Version26.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_lps_eq
 
-theorem p_std_axiom_ok : ConLecheX86.Text.F2.fn.std_axiom_ok <:+: ConLecheX86.Text.Version14.code :=
+theorem p_std_axiom_ok : ConLecheX86.Text.F2.fn.std_axiom_ok <:+: ConLecheX86.Text.Version26.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_std_axiom_ok
 
-theorem p_trust_compiler_ok : ConLecheX86.Text.F2.fn.trust_compiler_ok <:+: ConLecheX86.Text.Version14.code :=
+theorem p_trust_compiler_ok : ConLecheX86.Text.F2.fn.trust_compiler_ok <:+: ConLecheX86.Text.Version26.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_trust_compiler_ok
 
-theorem p_of_reduce_ax_ok : ConLecheX86.Text.F2.fn.of_reduce_ax_ok <:+: ConLecheX86.Text.Version14.code :=
+theorem p_of_reduce_ax_ok : ConLecheX86.Text.F2.fn.of_reduce_ax_ok <:+: ConLecheX86.Text.Version26.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_of_reduce_ax_ok
 
-theorem p_pin_eq : ConLecheX86.Text.F2.fn.pin_eq <:+: ConLecheX86.Text.Version14.code :=
+theorem p_pin_eq : ConLecheX86.Text.Version26.fn.pin_eq <:+: ConLecheX86.Text.Version26.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_pin_eq
 
-theorem p_lit_shape_ok : ConLecheX86.Text.Version14.fn.lit_shape_ok <:+: ConLecheX86.Text.Version14.code :=
+theorem p_lit_shape_ok : ConLecheX86.Text.Version26.fn.lit_shape_ok <:+: ConLecheX86.Text.Version26.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_lit_shape_ok
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
 
 include ro
 
@@ -132,6 +142,7 @@ theorem allLP_at (P : MapAt) (n : Nat) :
   obtain ⟨_, hkw⟩ := HostOf.placed (ro := ro)
     ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLPM.inf3t_InstRev3_walk_wrap_c16
   exact ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLPM.allLP_c16 P.M _ _ (ro := ro)
-    (ConLecheX86.Hand.Prove.Lpu2.Top.all_lparams_defined_meets_u2 hk hkl hkl2 (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_f2 hkw))
+    (ConLecheX86.Hand.Prove.Lpu2.Top.all_lparams_defined_meets_u2 hk hkl hkl2 (ConLecheX86.Hand.Compose.NamesFirstClosed.names_first_at (ro := ro))
+      (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_f2 hkw))
 
 end ConLecheX86.F2.Compose.Supply.ArmsMapC16

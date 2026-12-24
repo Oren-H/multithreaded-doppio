@@ -13,7 +13,4 @@ namespace ConLecheX86.Hand.Prove.F0.PwmWords
 def pwmWordsM (M : LMap) (W : BitVec 64) (_inl : Nat) : List (Nat × BitVec 64) :=
   [(ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE, at' W M.pwm)]
 
-/-- Its offset. -/
-def pwmOffs : List Nat := [ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE]
-
 end ConLecheX86.Hand.Prove.F0.PwmWords

@@ -14,16 +14,16 @@ open ConLecheX86.F2.Prove.Kept.SideViewPut (slot_set word_key word_val)
 namespace ConLecheX86.Hand.Kept.FrPwm
 
 /-- The slots after a write of `sideWord h v` at slot `j`: each occupied one is valid. -/
-theorem slots_fill {fe : EnvV} {σ : RState} {f : Img} {h v j c : Nat} (hh : h < 2 ^ 32) (hv : v < 2 ^ 32)
+theorem slots_fill {fe : EnvV} {σ : RState} {f : Img} {h v j c : Nat} {bs : List (BitVec 32)} (hh : h < 2 ^ 32) (hv : v < 2 ^ 32)
     (hj : j < f.slots.length) (hold : ∀ i, i < f.n → f.slot i ≠ 0 → PwRun fe σ (f.key i) (f.val i))
     (hr : PwRun fe σ h v) :
-    ∀ i, i < f.n → ({ f with slots := f.slots.set j (sideWord h v), count := c } : SideImg).slot i ≠ 0 →
-      PwRun fe σ (({ f with slots := f.slots.set j (sideWord h v), count := c } : SideImg).key i)
-        (({ f with slots := f.slots.set j (sideWord h v), count := c } : SideImg).val i) := by
+    ∀ i, i < f.n → ({ f with slots := f.slots.set j (sideWord h v), count := c, bits := bs } : SideImg).slot i ≠ 0 →
+      PwRun fe σ (({ f with slots := f.slots.set j (sideWord h v), count := c, bits := bs } : SideImg).key i)
+        (({ f with slots := f.slots.set j (sideWord h v), count := c, bits := bs } : SideImg).val i) := by
   intro i hi hs
-  have hsl := slot_set f j (sideWord h v) c i hj
-  show PwRun fe σ ((({ f with slots := f.slots.set j (sideWord h v), count := c } : SideImg).slot i).toNat % 2 ^ 32)
-    ((({ f with slots := f.slots.set j (sideWord h v), count := c } : SideImg).slot i).toNat / 2 ^ 32)
+  have hsl := slot_set (bs := bs) f j (sideWord h v) c i hj
+  show PwRun fe σ ((({ f with slots := f.slots.set j (sideWord h v), count := c, bits := bs } : SideImg).slot i).toNat % 2 ^ 32)
+    ((({ f with slots := f.slots.set j (sideWord h v), count := c, bits := bs } : SideImg).slot i).toNat / 2 ^ 32)
   rw [hsl] at hs ⊢
   by_cases hij : i = j
   · simp only [hij, ↓reduceIte]
@@ -42,9 +42,9 @@ theorem OK.put {fe : EnvV} {σ : RState} {f : Img} {h v : Nat} (hok : OK fe σ f
   by_cases hz : f.slot ((SX f).stop h) = 0#64
   · by_cases hcl : f.count < f.limit
     · rw [ConLecheX86.F2.Prove.Kept.SP.sidePut_new f hz hcl]
-      exact slots_fill hh hv hjl hok.2 hr
+      exact slots_fill (c := f.count + 1) (bs := ConLecheX86.Prove.Store.setBit f.bits h) hh hv hjl hok.2 hr
     · rw [ConLecheX86.F2.Prove.Kept.SP.sidePut_full f hz hcl]; exact hok.2
   · rw [ConLecheX86.F2.Prove.Kept.SP.sidePut_hit f hz]
-    exact slots_fill (c := f.count) hh hv hjl hok.2 hr
+    exact slots_fill (c := f.count) (bs := ConLecheX86.Prove.Store.setBit f.bits h) hh hv hjl hok.2 hr
 
 end ConLecheX86.Hand.Kept.FrPwm

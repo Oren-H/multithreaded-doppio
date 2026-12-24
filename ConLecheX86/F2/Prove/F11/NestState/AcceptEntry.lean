@@ -30,7 +30,7 @@ open_if_ns ConLecheX86.F2.Prove.F11
 namespace ConLecheX86.F2.Prove.F11.NestSt.Accept
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.NestSt ConLecheX86.Prove.F11.NestSt.Accept
 
-open ConLecheX86.Prove.F11.Nest (KeyRO KChain NsCells NsAcc nsOut NfsChain GrpRO)
+open ConLecheX86.Prove.F11.Nest (KeyRO KChain NsCells NsAcc NfsChain GrpRO)
 
 theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
   SepProp.Satisfies.mono (SepProp.entails_trans he (by

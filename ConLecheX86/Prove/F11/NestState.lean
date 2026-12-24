@@ -135,10 +135,6 @@ def NsCells (C : BitVec 64) (ns : NestState) : SepProp :=
 /-- The access facts of the state words: written. -/
 def NsAcc (C : BitVec 64) : Prop := WrOK (C + 88#64) 32
 
-/-- **The `out` of a nest function** (in `ibWC`'s `sig.out`): the state the model returns, the room's new bytes
-given up (the chains' new cells are read-only copies inside `NsCells`). -/
-def nsOut (C : BitVec 64) (ns' : NestState) : SepProp := NsCells C ns' ∗ anyHeap
-
 /-- **The room bounds the NFS count**: every NFS record is a W_IB block of at least 40 bytes (`NFS_BYTES`), made
 by `ib_nest_ctor_nf` at the room's top, and the top never falls; so `40 |ctorNfs|` is at most the top. A nest
 contract asks it of the entry's `rt` and gives it of the exit's `rt'`. It bounds `NC_NNFS` (bumped with `addq`,

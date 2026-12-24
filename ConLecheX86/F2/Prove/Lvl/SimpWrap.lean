@@ -114,11 +114,11 @@ theorem r_wrap {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
   obtain ⟨hok, hvok, hls, hlim, -, hu⟩ := hargs
   obtain ⟨hsa, hva, hst⟩ := hacc
   simp only [simpC, lvC, MachineData.noMem] at hst hu hsa hva
-  have hlim' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim
+  have hlim' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim
   obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
   have hsN : s.regs.rsp.toBitVec.toNat + 40 = t.regs.rsp.toBitVec.toNat := by
     have h1 := hst.2.1
-    have h3 : x.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := Nat.le_trans hlim' hgsp
+    have h3 : x.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := Nat.le_trans hlim' hgsp
     rw [hsp] at h1 h3 ⊢
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1 h3 ⊢; omega
   have ⟨hr48, hw48⟩ := StackArea.guard (slack := 48) hst (by omega)
@@ -140,7 +140,7 @@ theorem r_wrap {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
   case hacc =>
     simp only [ConLecheX86.F2.Prove.Store.mkLSuccVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [h14, h15]
-    exact ⟨StoreAcc2.of_geom hsa hP.grow.len hP.grow.tabs, hP.tacc, trivial⟩
+    exact ⟨StoreAcc2.of_geom hsa hP.grow.len hP.grow.tabs hP.grow.keep, hP.tacc, trivial⟩
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     have e : s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 0 - (t.regs.rsp.toBitVec - 48#64) = 0#64 := by
@@ -214,10 +214,10 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat) (hkeep : 
   obtain ⟨hsa, hva, hst⟩ := hacc
   simp only [simpC, lvC, MachineData.noMem] at hst hu hsa hva
   have hu32 : t.regs.rdi.toBitVec.toNat < 2 ^ 32 := hu.1
-  have hlim' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim
+  have hlim' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim
   have hsN : s.regs.rsp.toBitVec.toNat + 40 = t.regs.rsp.toBitVec.toNat := by
     have h1 := hst.2.1
-    have h3 : x.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := Nat.le_trans hlim' hgsp
+    have h3 : x.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := Nat.le_trans hlim' hgsp
     rw [hsp] at h1 h3 ⊢
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1 h3 ⊢; omega
   have hdlp : σp.store.decodeL t.regs.rdi.toBitVec.toNat = some l := decodeL_ext hP.ext hdl
@@ -229,7 +229,7 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat) (hkeep : 
     have := hP.imgOK.wf2.top_le
     rw [hP.imgOK.arena.len]; omega
   have hsap : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec imgp :=
-    StoreAcc2.of_geom hsa hP.grow.len hP.grow.tabs
+    StoreAcc2.of_geom hsa hP.grow.len hP.grow.tabs hP.grow.keep
   have ev : BitVec.setWidth 32 s.regs.rax.toBitVec = BitVec.ofNat 32 hh := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, hax]
@@ -238,8 +238,10 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat) (hkeep : 
   simp only [SMem, LCells, StoreCells2]
   rw [← h14, ← h15]
   rw [← h14, ← h15] at hsap
+  obtain ⟨vu, hvu⟩ := hiu
+  have hWL := (hsap.nodes hP.imgOK).lvl (ConLecheX86.Prove.F9.Lp.node_of_viewL hvu) hbx
   obtain ⟨hwS, hwB, hwA, hwL, hwT⟩ := hsap
-  have hrB : RdOK s.regs.r15.toBitVec (4 * imgp.us.length) := RdOK.of_wr hwB
+  have hrB : RdOK s.regs.r15.toBitVec (4 * imgp.us.length) := hwB
   have ⟨hr40, hw40⟩ := StackArea.guard (slack := 40) hst (by omega)
   xrun hk
   xend

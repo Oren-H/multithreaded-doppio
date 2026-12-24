@@ -67,7 +67,7 @@ theorem StoreImgOK2.miss_fix_img {img : StoreImg2} (hok : StoreImgOK2 st img)
     · exact Or.inl hv'
   obtain ⟨kA, kL, kP⟩ := keys_none_of_fixed hfx
   refine ⟨_, hi, ?_, ?_, hnode'⟩
-  · refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_, Nat.le_trans hok.floor (Nat.le_trans (top_le_place _ _) (Nat.le_add_right _ _)), hok.tie_made hnode' (by rw [htopimg]; exact top_le_place _ _)⟩
     · show ArenaOK2 _ (fixWs2 img.us img.top v w)
       rw [htopimg]
       exact ArenaOK2.insert_fix hwf2 hok.arena hfx hnodes rfl hroom hres hw hfvr hkids
@@ -75,7 +75,7 @@ theorem StoreImgOK2.miss_fix_img {img : StoreImg2} (hok : StoreImgOK2 st img)
       rw [htopimg]
     · show img.limit = st.cap
       exact hok.limit
-    · exact hok.tapp.add_other hold (hnew _ (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none kA))
+    · exact hok.tapp.add_other hold (hnew _ kA)
     · exact hok.tlam.add_other hold (hnew keyLam kL)
     · exact hok.tpi.add_other hold (hnew keyPi kP)
     · refine BehindOK.add hwf2 hok.behind hnode' rfl (by rw [hok.arena.len]; exact hroom) (fixWs2_length _ _ _ _)
@@ -91,13 +91,13 @@ theorem StoreImgOK2.miss_fix_img {img : StoreImg2} (hok : StoreImgOK2 st img)
 theorem StoreImgOK2.miss_let {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 st img) (hg : GenOKx st t)
     (hp : PayloadOK2 st img.us) {a b c : Handle} (hkids : st.KidsOK (.e (.letE a b c)))
     (habs : ∀ h, st.node? h ≠ some (.e (.letE a b c))) (hroom : placeU st.top (.e (.letE a b c)) + 8 ≤ st.cap)
-    {d : Nat} (hd : d < t.n) (hz : t.slot (t.walk (t.home (.e (.letE a b c))) d) = 0#64)
-    (hnz : ∀ e, e < d → t.slot (t.walk (t.home (.e (.letE a b c))) e) ≠ 0#64) (hlim : t.count < t.limit)
+    {d : Nat} (hz : t.slot (t.way (.e (.letE a b c)) d) = 0#64)
+    (hnz : ∀ e, e < d → t.slot (t.way (.e (.letE a b c)) e) ≠ 0#64) (hlim : t.count < t.limit)
     {w : BitVec 64} (hw : HdrOK w (.e (.letE a b c)) (hdrOf st (.e (.letE a b c))) (st.resOf (.e (.letE a b c))))
     (hfvr : FvrW w img.us (.e (.letE a b c))) :
     ∃ st', st.intern2 (.e (.letE a b c)) = some (placeU st.top (.e (.letE a b c)), st') ∧
       StoreImgOK2 st' (fixImg2 img (.e (.letE a b c)) w) ∧
-      GenOKx st' (t.put (t.walk (t.home (.e (.letE a b c))) d)
+      GenOKx st' (t.put (t.way (.e (.letE a b c)) d)
         (slotWord (.e (.letE a b c)) (placeU st.top (.e (.letE a b c))))) ∧
       PayloadOK2 st' (fixImg2 img (.e (.letE a b c)) w).us := by
   obtain ⟨st', hi, hok', hp', hnode'⟩ := hok.miss_fix_img hp rfl hkids rfl habs hroom hw hfvr trivial
@@ -106,7 +106,7 @@ theorem StoreImgOK2.miss_let {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
   have hcap := hwf.cap_le
   have hg' : GenOKx (st.padTop2 (.e (.letE a b c))) t := hg.congr (fun _ => rfl)
   exact GenOKx.put_fix hg' (hwf.padTop2 _ (by omega)) rfl hnode'
-    (by show placeU st.top (.e (.letE a b c)) < 2 ^ 32; omega) hd hz hnz hlim
+    (by show placeU st.top (.e (.letE a b c)) < 2 ^ 32; omega) hz hnz hlim
 
 /-- **A new let right behind its youngest child**: it takes no slot. -/
 theorem StoreImgOK2.new_let {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 st img) (hg : GenOKx st t)

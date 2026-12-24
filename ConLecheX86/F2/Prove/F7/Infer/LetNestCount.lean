@@ -74,7 +74,7 @@ theorem r_count {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
   obtain ⟨hS, hB, hal, hlim, harea, hslack, hφn, hφt, hd64, hi32⟩ := hent
   have hBs : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB
   obtain ⟨-, htc3, hlen, htcl, htc32⟩ := blive_facts hrep.1 htc
-  have hBw : WrOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBs ▸ (hacc.of_geom hG).1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBs ▸ (hacc.of_geom hG).1.2.1
   obtain ⟨e, hv⟩ := Option.isSome_iff_exists.1 htc
   simp only [RetMem, bKCells_eq]
   rw [← hBs]

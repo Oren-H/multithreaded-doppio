@@ -107,7 +107,7 @@ namespace ConLecheX86.F2.Prove.F11.Drv.CheckBlockTail
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Drv
 
 open_if_ns ConLecheX86.F2.Prove.F11.Drv
-open ConLecheX86.F2.Prove.F11.Drv.CheckBlockTailCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Drv.CheckBlockTailCode (code)
 open ConLecheX86.F2.Prove.F11.Drv.ConsRecsBare (frame5s pure_ok')
 
 /-! ## Small facts on the chunks -/
@@ -131,8 +131,6 @@ private theorem bumpN_ok' {n : Nat} {v : Unit} {σ σ' : RState}
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 4000000 in
-/-- **The region `r_recs`**: from `ib_check_block_tail__recs` the function returns with `tailXC`'s answer, or a
-callee gives up. -/
 theorem r_recs_at {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (PR : ConLecheX86.Prove.Env.EnvImg → Store → PassViewB)
     (PL : PassLive)
     (BK : BlockRel)

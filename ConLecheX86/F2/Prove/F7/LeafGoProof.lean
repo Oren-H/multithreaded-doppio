@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.F7.LeafGo
 import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.F2.Prove.F11.WalkArena
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Model2.Copy1
@@ -20,7 +19,7 @@ set_option linter.unusedVariables false
 namespace ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.IotaB
 
-open ConLecheX86.Prove.F7.IotaB.Leaf hiding GoArgs GoMem GoPost GuardArgs GuardMem GuardPost code code_eq_text g0 g1 g2 g3 g4 g5 g6 l0 l1 l10 l11 l12 l13 l2 l3 l4 l5 l6 l7 l8 l9 leafGoC leafGuardNC
+open ConLecheX86.Prove.F7.IotaB.Leaf
 open ConLecheX86.F2.Prove.F7.IotaB.Leaf
 
 /-! ## The cut table -/
@@ -33,7 +32,6 @@ inductive Cut2
   | proj (e' : Nat)
   | fvar (i ty : Nat)
   | scan0 (i ty j : Nat)
-  | scan1 (i ty j : Nat)
   | app (i ty : Nat)
   | type (i ty : Nat) (b1 : Blk)
   | out (b' : Blk) (ws' : List (BitVec 64))
@@ -52,7 +50,7 @@ def cuts2 (N : Nat) (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) : 
   lab
     | .entry => "leaf_go" | .enter => "leaf_go__enter" | .two _ _ => "leaf_go__two" | .lt _ _ _ => "leaf_go__let"
     | .proj _ => "leaf_go__proj"
-    | .fvar _ _ => "leaf_go__fvar" | .app _ _ => "leaf_go__append" | .scan0 _ _ _ => "leaf_go__scan0" | .scan1 _ _ _ => "leaf_go__scan1"
+    | .fvar _ _ => "leaf_go__fvar" | .app _ _ => "leaf_go__append" | .scan0 _ _ _ => "leaf_go__scan0"
     | .type _ _ _ => "leaf_go__type" | .out _ _ => "leaf_go__out"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧
@@ -76,14 +74,10 @@ def cuts2 (N : Nat) (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) : 
     | .scan0 i ty j => fun s => ArmRegs x t s ∧ Static N x t ∧ FvarFacts x i ty ∧ x.m = false ∧
         s.regs.rcx.toBitVec.toNat = j ∧ s.regs.r8.toBitVec.toNat = x.b.c ∧ j < x.b.c ∧
         ∀ k, k < j → (x.b.F.getD k 0#32).toNat ≠ x.e
-    | .scan1 i ty j => fun s => ArmRegs x t s ∧ Static N x t ∧ FvarFacts x i ty ∧ x.m = true ∧
-        s.regs.rcx.toBitVec.toNat = j ∧ s.regs.r8.toBitVec.toNat = x.b.c ∧
-        s.regs.r9.toBitVec.toNat = x.b.found ∧ x.b.found ≤ j ∧ j < x.b.c ∧
-        ∀ k, x.b.found ≤ k → k < j → (x.b.F.getD k 0#32).toNat ≠ x.e
     | .app i ty => fun s => ArmRegs x t s ∧ Static N x t ∧ FvarFacts x i ty ∧ x.m = false ∧
         s.regs.r8.toBitVec.toNat = x.b.c ∧ ∀ k, k < x.b.c → (x.b.F.getD k 0#32).toNat ≠ x.e
     | .type i ty b1 => fun s => ArmRegs x t s ∧ Static N x t ∧ FvarFacts x i ty ∧ BlkOK x.m b1 ∧
-        ConLecheX86.Prove.F7.IotaB.Leaf.Grows x.m x.b b1 [x.e] ∧ Done x.m b1 [x.e]
+        ConLecheX86.Prove.F7.IotaB.Leaf.Grows x.m x.b b1 [x.e] ∧ Done x.A x.m b1 [x.e]
     | .out b' ws' => fun s => ArmRegs x t s ∧ Static N x t ∧ GoPost x b' ws'
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
@@ -97,7 +91,7 @@ def cuts2 (N : Nat) (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) : 
     | .entry => fun _ => 6000
     | .enter => fun _ => 5000
     | .fvar _ _ => fun _ => 4000
-    | .scan0 _ _ j | .scan1 _ _ j => fun _ => 2000 + (1024 - j)
+    | .scan0 _ _ j => fun _ => 2000 + (1024 - j)
     | .app _ _ => fun _ => 1900
     | .out _ _ => fun _ => 1
     | _ => fun _ => 100
@@ -159,8 +153,8 @@ theorem wsP_ok {x : GoArgs} (hml : x.mws.length = aWords) (hst : StampsLe x.gen 
 
 omit [XHost] in
 /-- The invariant at the parent `e` right after its put. -/
-theorem parInv0 {x : GoArgs} (hmemo : MemoLE x.st x.m x.b x.gen x.mws x.e) (hml : x.mws.length = aWords)
-    (he : x.e < 2 ^ 64) : ParInv x.st x.m x.gen x.mws x.e x.b (wsP x) :=
+theorem parInv0 {x : GoArgs} (hmemo : MemoLE x.st x.A x.m x.b x.gen x.mws x.e) (hml : x.mws.length = aWords)
+    (he : x.e < 2 ^ 64) : ParInv x.st x.A x.m x.gen x.mws x.e x.b (wsP x) :=
   parInv_put hmemo hml (slotOf_lt _) he _
 
 end ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof

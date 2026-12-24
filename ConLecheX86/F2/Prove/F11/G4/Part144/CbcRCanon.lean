@@ -128,38 +128,6 @@ theorem addr_add (A : BitVec 64) (i j : Nat) :
 
 /-! ## The owned SLOT array around one slot -/
 
-/-- One SLOT record on: `A + 24 + 24 j = A + 24 (j + 1)`. -/
-theorem addr24_succ (A : BitVec 64) (j : Nat) :
-    A + 24#64 + BitVec.ofNat 64 (24 * j) = A + BitVec.ofNat 64 (24 * (j + 1)) := by
-  rw [BitVec.add_assoc]
-  congr 1
-  change BitVec.ofNat 64 24 + BitVec.ofNat 64 (24 * j) = BitVec.ofNat 64 (24 * (j + 1))
-  rw [BitVec.ofNat_add_ofNat]
-  congr 1
-  omega
-
-/-- **The owned SLOT array taken apart at slot `j`**: the slots before it, the slot's own cells at
-`A + 24 j`, and the slots after it. -/
-theorem slotArr_split_own (A : BitVec 64) (sls : List ClassSlot) (Ps : List (BitVec 64)) (j : Nat)
-    (hj : j < sls.length) (hP : Ps.length = sls.length) :
-    Dread.slotArr A sls Ps =
-      Dread.slotArr A (sls.take j) (Ps.take j) ∗
-        (Dread.slotCells (A + BitVec.ofNat 64 (24 * j)) sls[j] (Ps.getD j 0#64) ∗
-          Dread.slotArr (A + BitVec.ofNat 64 (24 * j) + 24#64) (sls.drop (j + 1)) (Ps.drop (j + 1))) := by
-  induction j generalizing A sls Ps with
-  | zero =>
-    match sls, Ps, hP with
-    | sl :: sls, P :: Ps, _ =>
-      simp [Dread.slotArr]
-  | succ j ih =>
-    match sls, Ps, hP with
-    | sl :: sls, P :: Ps, hP =>
-      simp only [List.length_cons, Nat.add_right_cancel_iff] at hP hj
-      have := ih (A + 24#64) sls Ps (by omega) hP
-      simp only [Dread.slotArr, List.take_succ_cons, List.drop_succ_cons, List.getElem_cons_succ,
-        List.getD_cons_succ]
-      rw [this, addr24_succ, sepConj_assoc]
-
 /-! ## The payload chunks taken apart at one slot -/
 
 /-- **The payload chunks of a PREFIX of the slots**: `Dread.chunks`, with the bound `u ≤ w` at the empty end.
@@ -574,7 +542,7 @@ theorem r_canon_gen (T : TierI) [XHost] {k : Nat} (hk : XInfixAt code k) (L : Co
         omega
       rw [hsub]
       omega
-    xrun hk
+    xstep 1
     simp only [Dread.chunk, Dread.payloadCells, Dread.payloadBytes]
     refine wpS_fact (φ := ((g.M + BitVec.ofNat 64 (round8 (4 * g.rd.slots.length))).toNat ≤ m1.toNat
           ∧ m2.toNat ≤ g.RC.toNat) ∧

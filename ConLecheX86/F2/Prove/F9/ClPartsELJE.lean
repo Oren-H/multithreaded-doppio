@@ -1,8 +1,9 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F9.ClPartsELJ
 import ConLecheX86.F2.Prove.F9.ClCheckCapE
 import ConLecheX86.Hand.Own.Claim
 import ConLecheX86.Hand.Own.PinCells
+import ConLecheX86.F2.Prove.F9.ClPartsELMText
 
 open Kraken.X64
 
@@ -20,8 +21,10 @@ namespace ConLecheX86.F2.Prove.F9.ClCheck.ELJ
 
 variable [XHost]
 
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
+
 def mkPartsE {code ro : Program} {k0 k1 : Nat} {k : Nat} (hEL : EntryLayoutJoinMeets)
-    (hk : XInfixAt ConLecheX86.Text.Version14.fn.entry_layout k)
+    (hk : XInfixAt ConLecheX86.Text.Version26.fn.entry_layout k)
     (M : CallArgs → TopModel) (L : ∀ a, FlushI (M a).I) (E : ∀ a, (M a).I.G → Prop)
     (fold : ∀ a, (ConLecheX86.Prove.F9.Decl.Tbl30C16.foldXFC (M a).I (L a)).Meets 0
       (Kraken.Labels.label! "drv_fold"))
@@ -63,7 +66,7 @@ def mkPartsE {code ro : Program} {k0 k1 : Nat} {k : Nat} (hEL : EntryLayoutJoinM
     (acceptT : ∀ a σ rs g0 σn gn, (M a).I.P.front a.b a.pb = .ok (σ, rs) → TierOk a σ →
       (∀ r ∈ rs, (L a).LiveF (tier a σ) g0 r) →
       ConLecheX86.Prove.F9.Decl.Cap16Fold.FoldF (M a).I (L a).Fl (tier a σ) g0 rs σn gn → ConLecheX86.Hand.Own.Claim.AccPins a.b a.pb)
-    (CA : Type) (ctC : Contract CA) (ct : ctC.Meets 0 (Kraken.Labels.label! "cap_tiers"))
+    (CA : Type) (ctC : Contract CA) (ct : ctC.Meets 0 (Kraken.Labels.label! ConLecheX86.F2.Flush.Tiers.tiersLab))
     (ctx : CallArgs → CA) (CtF : CallArgs → SepProp)
     (ct_pre : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a →
       e.regs.r15.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a →
@@ -87,7 +90,7 @@ def mkPartsE {code ro : Program} {k0 k1 : Nat} {k : Nat} (hEL : EntryLayoutJoinM
       ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a → BootOK a → SliceOk a.work a.wlen →
       GrantAcc code ro k0 k1 a → ctC.res (ctx a) e e' →
       ctC.post (ctx a) e e' ∗ CtF a ⊢
-        FrontOutT (M a).I (tier a) (TierOk a) (L a).LiveF (fun σ g => ((L a).bnd (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) σ g).small = 0 ∨ (L a).Tiled σ g)
+        FrontOutT (M a).I (tier a) (TierOk a) (L a).LiveF (fun σ g => ConLecheX86.Prove.F9.Decl.Cap16Fold.FoldStart (M a).I (L a) (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) σ g)
           a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
           (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) e ∗ anyHeap) :
     ConLecheX86.F2.Prove.F9.ClCheckCap.PartsCE code ro k0 k1 where

@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
@@ -75,8 +74,6 @@ nat_shape__out:
   ret⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.nat_shape := by rfl
 
 inductive Cut | entry | out
 
@@ -157,7 +154,7 @@ theorem res_eq (T : Tables2) (x : QArgs T NSArgs) (t s : MachineData) :
 
 omit [XHost] in
 theorem qrep_f {T : Tables2} {x : QX T} {f' : Nat} (h : QRep x) (hf : f' ≤ x.f) : QRep { x with f := f' } :=
-  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit⟩
+  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed⟩
 
 omit [XHost] in
 theorem step_f {T : Tables2} {x : QX T} {f' : Nat} (hf : f' ≤ x.f) : CheckStep x { x with f := f' } :=
@@ -317,6 +314,24 @@ theorem iff_count {w : BitVec 64} {l : List Nat} (hw : w.toNat % 2 ^ 32 = l.leng
   constructor
   · intro h; have := congrArg BitVec.toNat h; rw [e] at this; simp only [BitVec.toNat_ofNat] at this; omega
   · intro h; apply BitVec.eq_of_toNat_eq; rw [e]; simp only [BitVec.toNat_ofNat]; omega
+
+omit [XHost] in
+/-- A read at the start of word `i` of a word list. -/
+theorem rd_lo {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {i : Nat} {w : Width}
+    (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hk : (ea - a).toNat = 8 * i) (hi : i < ws.length) :
+    X86WP.MemRd (Satisfies P) ea w ((ws.getD i 0#64).setWidth w.bits) := by
+  have r := ConLecheX86.Prove.Store.MemRd.of_words64_in_low (w := w) h hk (by omega) (by omega)
+  rwa [Nat.mul_div_cancel_left _ (by decide : 0 < 8)] at r
+
+omit [XHost] in
+/-- A 32-bit read of the high half of word `i` of a word list. -/
+theorem rd_hi {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {i : Nat}
+    (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hk : (ea - a).toNat = 8 * i + 4) (hi : i < ws.length) :
+    X86WP.MemRd (Satisfies P) ea .W32 ((ws.getD i 0#64 >>> (8 * 4)).setWidth 32) := by
+  have r := ConLecheX86.Prove.Store.MemRd.of_words64_in_at (w := .W32) h hk (by omega)
+    (by have : (8 * i + 4) % 8 = 4 := by omega
+        rw [this]; decide) (by omega)
+  rwa [show (8 * i + 4) / 8 = i by omega, show (8 * i + 4) % 8 = 4 by omega] at r
 
 omit [XHost] in
 theorem off3 {b r : BitVec 64} {o len : Nat} (hr : r = b + BitVec.ofNat 64 (8 * o))

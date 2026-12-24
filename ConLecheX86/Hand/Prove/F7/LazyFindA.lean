@@ -1,7 +1,9 @@
 import ConLecheX86.F2.Prove.F7.Lazy
 import ConLecheX86.Hand.Prove.F7.LazyInCode
-import ConLecheX86.F2.Prove.F7.StepHead2
-import ConLecheX86.F2.Prove.F7.StepHeadB2
+import ConLecheX86.F2.Prove.F7.StepHead2Base
+import ConLecheX86.F2.Prove.F7.StepHeadBWalk
+import ConLecheX86.F2.Prove.F7.StepHeadBDone
+import ConLecheX86.F2.Prove.F7.StepHeadBFind
 import ConLecheX86.F2.Prove.F7.StepUnf2
 import ConLecheX86.F2.Prove.F7.StepDisp2
 import ConLecheX86.Hand.Prove.F7.LazyRec
@@ -20,7 +22,7 @@ open_if_ns ConLecheX86.Prove
 open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
 open ConLecheX86.F2.Prove.F7.Loop
-open ConLecheX86.F2.Prove.F7.Step hiding contS b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 b16 b16c b16n b17 b18 b19 b20 code code_eq_text Callees Cut cuts CutMem FrameS r_entry r_ha r_haDone r_hbS r_hb r_hbDone r_disp r_unfA r_unfB r_same r_quick r_out
+open ConLecheX86.F2.Prove.F7.Step hiding contS b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 b16 b16c b16n b17 b18 b19 b20 code Callees Cut cuts CutMem FrameS r_hbS r_hb r_hbDone r_disp r_unfA r_unfB r_same r_quick r_out
 
 section RegionsW
 
@@ -36,7 +38,7 @@ theorem s_efA (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : n
       (.s y g w u (.efA sl cur nm us c0 φc)) := by
   xenter hk
   obtain ⟨hctx, h13, ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, hrdi, hslot, hhd, hlc, hvc, rfl, hrep, hacc⟩, hz8⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -48,7 +50,7 @@ theorem s_efA (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : n
   have hcur32 : cur < 2 ^ 32 := hspc.2.2.2
   have hcur64 : (BitVec.ofNat 64 cur).toNat = cur := by rw [BitVec.toNat_ofNat]; omega
   obtain ⟨⟨hwS0, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15s]; exact hwB
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15s]; exact hwB
   obtain ⟨-, -, hnm32, hus32, hfl⟩ := ha_viewE_const2 hrep.1 hvc
   have hc8 : cur + 8 ≤ y.x.img.us.length := by
     have hcend := (ConLecheX86.Prove.Store.live_facts2 hrep.1 hvc).2.2.2.1
@@ -135,7 +137,7 @@ theorem s_efA (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : n
         have h8 : (BitVec.ofNat 64 (8 * o)).toNat / 8 = o := by rw [h8o]; omega
         rw [ha_regs_eq hra hrd]
         rw [hra] at hne0
-        xrunH hk
+        bv_hiddenK (xstep 11)
         all_goals try (rename_i h0; exact absurd h0 hne0)
         ·
           rename_i hk2
@@ -189,14 +191,21 @@ theorem s_efA (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : n
           refine ha_wpS_rcx (v := BitVec.ofNat 64 cv.lps.length) ?_ ?_
           · exact (ha_lo32_read (j := p) (by first | omega |
               (simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_add] <;> omega))).trans (by rw [hD.count])
-          xstep 1
+          refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+            (hb_slot_read (a := s.regs.rsp.toBitVec) (sl := sl3) 0 rfl (by xent) (by omega))
+            (hb_slot_acc hsr (by decide)))) WrM.reg64 ?_
           refine ha_wpS_rsi (v := BitVec.ofNat 64 cur) ?_ ?_
           · exact hS0
-          xstep 1
+          refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+            (hb_unit_read (a := s.regs.r15.toBitVec) (idx := BitVec.ofNat 64 cur) (by xent) (by rw [hcur64]; omega))
+            (hb_unit_acc hcur64 hwB' (by omega) hcur32))) WrM.reg32 ?_
           refine ha_wpS_rsi (v := BitVec.ofNat 64 us) ?_ ?_
           · exact ha_unit_hi hcur64 hfl hnm32 hus32
           have hus64 : (BitVec.ofNat 64 us).toNat = us := by
             rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans hus32 (by decide))
+          refine wpS_cmp RdM.reg64 (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+            (hb_count_read (a := s.regs.r15.toBitVec) (idx := BitVec.ofNat 64 us) hus64 (by xent) hus3)
+            (hb_count_acc hus64 hwB' hus3 hus32))) ?_
           xrunH hk
           ·
             rename_i hcmp
@@ -243,7 +252,7 @@ theorem s_efA (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : n
         have h8 : (BitVec.ofNat 64 (8 * o)).toNat / 8 = o := by rw [h8o]; omega
         rw [ha_regs_eq hra hrd]
         rw [hra] at hne0
-        xrunH hk
+        bv_hiddenK (xstep 11)
         all_goals try (rename_i h0; exact absurd h0 hne0)
         ·
           rename_i hk2
@@ -297,14 +306,21 @@ theorem s_efA (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : n
           refine ha_wpS_rcx (v := BitVec.ofNat 64 cv.lps.length) ?_ ?_
           · exact (ha_lo32_read (j := p) (by first | omega |
               (simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_add] <;> omega))).trans (by rw [hD.count])
-          xstep 1
+          refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+            (hb_slot_read (a := s.regs.rsp.toBitVec) (sl := sl3) 0 rfl (by xent) (by omega))
+            (hb_slot_acc hsr (by decide)))) WrM.reg64 ?_
           refine ha_wpS_rsi (v := BitVec.ofNat 64 cur) ?_ ?_
           · exact hS0
-          xstep 1
+          refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+            (hb_unit_read (a := s.regs.r15.toBitVec) (idx := BitVec.ofNat 64 cur) (by xent) (by rw [hcur64]; omega))
+            (hb_unit_acc hcur64 hwB' (by omega) hcur32))) WrM.reg32 ?_
           refine ha_wpS_rsi (v := BitVec.ofNat 64 us) ?_ ?_
           · exact ha_unit_hi hcur64 hfl hnm32 hus32
           have hus64 : (BitVec.ofNat 64 us).toNat = us := by
             rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans hus32 (by decide))
+          refine wpS_cmp RdM.reg64 (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+            (hb_count_read (a := s.regs.r15.toBitVec) (idx := BitVec.ofNat 64 us) hus64 (by xent) hus3)
+            (hb_count_acc hus64 hwB' hus3 hus32))) ?_
           xrunH hk
           ·
             rename_i hcmp

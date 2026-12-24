@@ -51,7 +51,7 @@ abbrev ZsCellsLX8 (x : ZsArgsLX8) (S : BitVec 64) : SepProp :=
     ((((S + oWsc) ↦₆₄* x.wscWs) ∗ ((S + oLlq) ↦₆₄* x.llqWs) ∗ ((S + oArenaLimitApp) ↦₆₄ x.appOld)) ∗
       ZsCellsLX x.toZsArgsLX S)
 
-/-- The clauses: those of `zsCLX`, and each table as `cap_zero_words` needs it with its size. -/
+/-- The clauses: those of `zsCLX`, and each table as `cap_zero_seen` needs it with its size. -/
 def ZsArgsOKLX8 (x : ZsArgsLX8) (S : BitVec 64) : Prop :=
   ZsArgsOKLX x.toZsArgsLX S ∧ (x.wsc S).OK ∧ (x.wsc S).n = 16777216 ∧
     (x.llq S).OK ∧ (x.llq S).n = 16777216 ∧ (x.lpu2 S).OK ∧ (x.lpu2 S).n = 4194304

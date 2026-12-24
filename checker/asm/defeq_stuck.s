@@ -36,7 +36,13 @@ defeq_stuck__fvar:
     cmpl $2, %ecx
     jne defeq_stuck__irrel
     movl 8(%r15,%rbx,4), %eax
+    cmpq $536870912, %rax
+    jae defeq_stuck__named
     cmpl 8(%r15,%rbp,4), %eax
+    je defeq_stuck__true
+    jmp defeq_stuck__irrel
+defeq_stuck__named:
+    cmpl %ebp, %ebx
     je defeq_stuck__true
     jmp defeq_stuck__irrel
 defeq_stuck__const:

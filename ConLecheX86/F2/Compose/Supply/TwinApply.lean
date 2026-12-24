@@ -1,31 +1,13 @@
+import ConLecheX86.Hand.F2.Prove.F9.StartStepAt
+import ConLecheX86.Hand.F2.Prove.F9.RiseStepAt
 import ConLecheX86.F2.Compose.Supply.S5LawsAt
 import ConLecheX86.F2.Compose.Supply.TierLawFullLive
 import ConLecheX86.F2.Prove.F9.FlushInstTheMAt
 import ConLecheX86.F2.Prove.F9.MemoView
-import ConLecheX86.Prove.F9.ClCheckJoinAssemble
 import ConLecheX86.Prove.F9.ClCheckCapE
-import ConLecheX86.Prove.F9.ClCheckCapTierLaw
-import ConLecheX86.Prove.F9.PartFrontOutE
-import ConLecheX86.Prove.F9.ClCheckCapAssemble
 import ConLecheX86.Prove.F9.CapFlush
 import ConLecheX86Text.F9A2
-import ConLecheX86.Prove.F9.ClCheckCapTierLawSm
-import ConLecheX86.Prove.Env.BlockRep
-import ConLecheX86.Prove.Store.GenMk
-import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
-import X86WP.Loop.Tactic
-import ConLecheX86.Prove.Store.GenVarLemmas
-import ConLecheX86.Prove.Kept.ModelGrow
-import ConLecheX86.Prove.Store.GenView
 import ConLecheX86.Prove.F9.ClCheckCapOuterRetop
-import ConLecheX86.Prove.F9.TopModelM3
-import ConLecheX86.Prove.F9.IfaceWholeM
-import ConLecheX86.M4a.ModelAt
-import ConLecheX86.Prove.F0.LayoutMapInit
-import ConLecheX86.Compose.Supply.InitAtEntry
-import ConLecheX86.Compose.ValueFamilyM
-import ConLecheX86.Prove.F9.FlushInstTheM
 import ConLecheX86.Compose.FrPost.TwinCarry
 import ConLecheX86.Prove.F9.VOutSmAt
 import ConLecheX86.Compose.FrPost.FrameJ5
@@ -34,6 +16,7 @@ import ConLecheX86.FlushCone.Cap16.PromoteLawCM
 import ConLecheX86.FlushCone.Cap16.PartEnvFacts
 import ConLecheX86.FlushCone.Cap16.PartRetopEntry
 import ConLecheX86.Hand.F2.Compose.ViewsR
+import ConLecheX86.F2.Compose.Supply.S5LawsAtText
 
 open Kraken.X64
 
@@ -48,7 +31,7 @@ open ConLecheX86.F2.Compose.Supply.S5LawsAt (tiAtF f11At)
 
 namespace ConLecheX86.F2.Compose.Supply.TwinApply
 
-variable [XHost]
+variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 noncomputable def LAt (DFA : ∀ a : CallArgs, DeclFacts2At (mapAtOf a).M ((mapAtOf a).M.lim2 a.b.size))
     (a : CallArgs) : FlushI (MMi a).I :=
@@ -62,6 +45,21 @@ noncomputable def memoAt (DFA : ∀ a : CallArgs, DeclFacts2At (mapAtOf a).M ((m
   ConLecheX86.F2.Prove.F9.FlushInst.theMemoCMAt (mapAtOf a).M
     (ConLecheX86.F2.Compose.OuterF11M.outer (mapAtOf a).M) ConLecheX86.F2.Compose.OuterFront.outer
     (mapAtOf a).Lw (viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size).LR (DFA a)
+
+noncomputable def startsAt (DFA : ∀ a : CallArgs, DeclFacts2At (mapAtOf a).M ((mapAtOf a).M.lim2 a.b.size))
+    (a : CallArgs) : ConLecheX86.F2.Prove.F9.FlushR.StartStep (LAt DFA a) :=
+  ConLecheX86.F2.Prove.F9.FlushInst.startAt (mapAtOf a).M
+    (ConLecheX86.F2.Compose.OuterF11M.outer (mapAtOf a).M) ConLecheX86.F2.Compose.OuterFront.outer
+    (mapAtOf a).Lw (viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size).LR
+    (ConLecheX86.F2.Prove.F9.FlushInst.outerWords_cap (mapAtOf a).M (mapAtOf a).Lw (fun _ _ _ _ _ _ => rfl) (fun _ _ _ _ _ _ => rfl)) (DFA a)
+
+/-- The step behind a record in the view of the flush record at the twin. -/
+noncomputable def risesAt (DFA : ∀ a : CallArgs, DeclFacts2At (mapAtOf a).M ((mapAtOf a).M.lim2 a.b.size))
+    (a : CallArgs) : ConLecheX86.F2.Prove.F9.FlushR.RiseStep (LAt DFA a) :=
+  ConLecheX86.F2.Prove.F9.FlushInst.riseAt (mapAtOf a).M
+    (ConLecheX86.F2.Compose.OuterF11M.outer (mapAtOf a).M) ConLecheX86.F2.Compose.OuterFront.outer
+    (mapAtOf a).Lw (viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size).LR
+    (ConLecheX86.F2.Prove.F9.FlushInst.outerWords_cap (mapAtOf a).M (mapAtOf a).Lw (fun _ _ _ _ _ _ => rfl) (fun _ _ _ _ _ _ => rfl)) (DFA a)
 
 noncomputable def fullLawAtL (DFA : ∀ a : CallArgs, DeclFacts2At (mapAtOf a).M ((mapAtOf a).M.lim2 a.b.size))
     (a : CallArgs) (h : ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw) :

@@ -7,7 +7,7 @@ open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
-open ConLecheX86.Prove.Kept.Fresh (FArgs freshC fCells freshStore FreshWords NameOK)
+open ConLecheX86.Prove.Kept.Fresh (FArgs freshStore NameOK)
 open ConLecheX86.Prove.Exit (GiveUpAt)
 
 namespace ConLecheX86.Prove.Kept.CtPut

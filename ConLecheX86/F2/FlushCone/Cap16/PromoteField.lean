@@ -189,7 +189,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
   have hea : x.a + BitVec.ofNat 64 x.off = t.regs.rbx.toBitVec + t.regs.rdi.toBitVec := by
     rw [hbx, hdiv]
   rw [hea] at hwfield
-  have hslack : x.lo.toNat + 1048576 ≤ x.lim.toNat := hfit.1
+  have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
   have hneed : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := hfit.2
   have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hat16 : StackAt 16 t.regs.rsp.toBitVec := harea.guard hneed

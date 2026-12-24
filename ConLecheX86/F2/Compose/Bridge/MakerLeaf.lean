@@ -11,7 +11,6 @@ import ConLecheX86.F2.Store.GenMade2
 import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Compose.Bridge.MakerKnot
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64
@@ -32,6 +31,15 @@ theorem intern_at {I : IndCtx RState} (hst : ∀ s, I.store s = s.store)
   first
     | (rw [Store.internC2_fixed hc, hm]; rfl)
     | (rw [hm]; rfl)
+
+/-- The block's maker of a variable at a context whose store is the reduction state's. -/
+theorem fvar_at {I : IndCtx RState} (hst : ∀ s, I.store s = s.store)
+    (hset : ∀ s st, I.setStore s st = { s with store := st }) {σ : RState} {i : Nat} {ty h : Handle} {st' : Store}
+    (hm : σ.store.mkFVar2 i ty = some (h, st')) :
+    (@internFVarEF2 RState I i ty) σ = .ok (h, { σ with store := st' }) := by
+  simp only [internFVarEF2, getStore, setStore, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get,
+    modify, modifyGet, MonadStateOf.modifyGet, hst, hset, Pure.pure, StateT.pure, Except.pure, Except.bind]
+  rw [hm]; rfl
 
 variable [XHost]
 

@@ -120,7 +120,7 @@ theorem r_bytelit {k : Nat} (hk : XInfixAt code k)
     · exact hal
     · simp only [GenFix.genFixC, StoreCells2, HotCellsApp2, HotCells, LitCell, MachineData.noMem]; exact sat_lit hm
     · refine ⟨hok, hg, hp, hks, rfl, rfl, (by show (4106#64).toNat < 2 ^ 32; decide), ?_, trivial,
-        (by show decide (fld (4106#64) 11 1 = 1) = false; decide),
+        (by show decide (fld (4106#64) 11 1 = 1) = false ∧ fld (4106#64) 12 4 = 1; decide),
         word1 hdi hs32, rfl, rfl, rfl⟩
       rw [hres]
       exact hdr_lit (b10 := 0) (by decide) rfl (by show 10 < 256; decide) rfl
@@ -141,7 +141,7 @@ theorem r_bytelit {k : Nat} (hk : XInfixAt code k)
     · exact hal
     · simp only [GenFix.genFixC, StoreCells2, HotCellsApp2, HotCells, LitCell, MachineData.noMem]; exact sat_lit hm
     · refine ⟨hok, hg, hp, hks, rfl, rfl, (by show (5130#64).toNat < 2 ^ 32; decide), ?_, trivial,
-        (by show decide (fld (5130#64) 11 1 = 1) = false; decide),
+        (by show decide (fld (5130#64) 11 1 = 1) = false ∧ fld (5130#64) 12 4 = 1; decide),
         word1 hdi hs32, rfl, rfl, rfl⟩
       rw [hres]
       exact hdr_lit (b10 := 1) (by decide) rfl (by show 10 < 256; decide) rfl

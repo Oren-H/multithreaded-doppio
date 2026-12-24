@@ -1,7 +1,7 @@
 import ConLecheX86.Prove.F9.ArmsWholeStated
 import ConLecheX86.Prove.F9.EnsureSort
 import ConLecheX86.Compose.Bridge.B13
-import ConLecheX86.Compose.OuterKeep
+import ConLecheX86.Compose.Outer
 import ConLecheX86.Compose.Views
 
 open Kraken.X64
@@ -11,9 +11,8 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.F9.IfaceWhole
 open ConLecheX86.Prove.View
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Model.Layout (W_END)
-open ConLecheX86.Compose.OuterAll (KeepAcross PinsSame)
 
 namespace ConLecheX86.Compose.Bridge.CcvArmsB.EnsureSort
 

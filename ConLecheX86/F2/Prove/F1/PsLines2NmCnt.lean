@@ -59,7 +59,7 @@ theorem cnt_str {x : LsArgs V (withTab W)} {j : Nat} {p : PState} {q : PImg V (w
     (hl : off x.ls (j + 1) = off x.ls j + (J + L + 4)) (hq : StoreImgOK2 p.st q.img) {y : String} (hy : (utf8Bytes y).length = L)
     {st1 st' : Store} {img1 img' : StoreImg2} {s1 h' hp : Handle} (h1 : p.st.internSC2 y = some (s1, st1))
     (h2 : st1.mkNStr2 hp s1 = some (h', st')) (hq' : StoreImgOK2 st' img') (k1 : AppKeep q.img img1) (k2 : AppKeep img1 img') :
-    CntOK x.ls (j + 1) img'.top img'.limit (img'.tapp.limit - img'.tapp.count) q.ids.ne q.ids.cap (g.cnt - BitVec.ofNat 64 (L / 16 + 6)) := by
+    CntOK x.ls (j + 1) img'.top img'.limit (img'.tapp.limit - img'.tapp.count) q.ids.ne (min q.ids.cap q.ids.xl) (g.cnt - BitVec.ofNat 64 (L / 16 + 6)) := by
   have hL : (enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; omega
   have l1 := number_len hI (k := 10) (by omega) (by decide)
   have l2 := number_len hP (k := 10) (by omega) (by decide)
@@ -85,7 +85,7 @@ theorem cnt_num {x : LsArgs V (withTab W)} {j : Nat} {p : PState} {q : PImg V (w
     (hl : off x.ls (j + 1) = off x.ls j + (J + 3)) (hq : StoreImgOK2 p.st q.img)
     {st' : Store} {img' : StoreImg2} {h' hp : Handle}
     (h2 : p.st.mkNNum2 hp K = some (h', st')) (hq' : StoreImgOK2 st' img') (k2 : AppKeep q.img img') :
-    CntOK x.ls (j + 1) img'.top img'.limit (img'.tapp.limit - img'.tapp.count) q.ids.ne q.ids.cap (g.cnt - 3#64) := by
+    CntOK x.ls (j + 1) img'.top img'.limit (img'.tapp.limit - img'.tapp.count) q.ids.ne (min q.ids.cap q.ids.xl) (g.cnt - 3#64) := by
   have hL : (enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; omega
   have l1 := number_len hI (k := 10) (by omega) (by decide)
   have l2 := number_len hP (k := 10) (by omega) (by decide)

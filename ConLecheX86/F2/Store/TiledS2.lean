@@ -27,41 +27,6 @@ theorem TilesS2.le {st : Store} {a b : Nat} (h : TilesS2 st a b) : a ≤ b := by
   | node a b ent _ _ ih => omega
   | pad a b _ _ _ ih => omega
 
-/-- The walk, with the invariant "every node that starts below `a` ends at or before `a`". -/
-theorem TilesS2.toTiles2 {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (hz : PadsZero2 st us)
-    {a b : Nat} (h : TilesS2 st a b) (hb : b ≤ st.top)
-    (hbelow : ∀ (g : Handle) (e : Entry), st.nodes[g]? = some e → g < a → g + e.node.units ≤ a) :
-    Tiles2 st us a b := by
-  induction h with
-  | refl a => exact Tiles2.refl a
-  | node a b ent hn _ ih =>
-    refine Tiles2.node a b ent hn (ih hb ?_)
-    intro g e hg hlt
-    rcases Nat.lt_trichotomy g a with hga | hga | hga
-    · have := hbelow g e hg hga; ((try simp only [Handle] at *); omega)
-    · subst hga; rw [hn] at hg; cases hg; ((try simp only [Handle] at *); omega)
-    · have := hwf.apart a ent g e hn hg hga; ((try simp only [Handle] at *); omega)
-  | pad a b hodd hnone hrest ih =>
-    have hab := hrest.le
-    refine Tiles2.pad a b hodd hnone ?_ (ih hb ?_)
-    · refine hz a (by ((try simp only [Handle] at *); omega)) ⟨hodd, ?_⟩
-      intro g e hg ⟨hle, hlt⟩
-      rcases Nat.lt_or_ge g a with hga | hga
-      · have := hbelow g e hg hga; ((try simp only [Handle] at *); omega)
-      · have : g = a := by ((try simp only [Handle] at *); omega)
-        subst this; rw [hnone] at hg; cases hg
-    · intro g e hg hlt
-      rcases Nat.lt_or_ge g a with hga | hga
-      · have := hbelow g e hg hga; ((try simp only [Handle] at *); omega)
-      · have : g = a := by ((try simp only [Handle] at *); omega)
-        subst this; rw [hnone] at hg; cases hg
-
-/-- **The split gives the walk's tiling**: `TiledS2 st PT`, `PadsZero2 st us`, `PT ≤ st.top`, `st.WF2` give
-`TiledTo2 st us PT`. -/
-theorem TiledTo2.of_split {st : Store} {us : List (BitVec 32)} {PT : Nat} (hwf : st.WF2) (ht : TiledS2 st PT)
-    (hz : PadsZero2 st us) (hPT : PT ≤ st.top) : TiledTo2 st us PT :=
-  TilesS2.toTiles2 hwf hz ht hPT (fun g e hg hlt => by have := (hwf.span g e hg).1; ((try simp only [Handle] at *); omega))
-
 /-- `intern2` keeps every old node. -/
 theorem intern2_sub {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF2) (hi : st.intern2 v = some (h, st')) :
     ∀ (g : Handle) (ent : Entry), st.nodes[g]? = some ent → st'.nodes[g]? = some ent := by

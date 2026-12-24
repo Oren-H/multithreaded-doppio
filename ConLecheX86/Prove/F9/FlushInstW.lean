@@ -486,6 +486,7 @@ def flushW (C : CapView O) (V : BndSplit (ConLecheX86.Prove.F9.IfaceWholeM.iface
   v_bnd := V.v_bnd
   small_step S B s g s' g' _ _ hg := V.small_grows S B s g s' g' hg
   Tiled := TiledW C
+  TiledB := TiledW C
   tiled_step _ _ _ _ _ hT hI hL hs hg := tiledW_step C hT hg
     (ConLecheX86.Prove.Cap16.Inl.declStep_inl (rd := rd) (room := room) (cap := cap) (preB := preB) hs)
     (fun hok => ConLecheX86.Compose.BelowTop.DeclStep.declStep_below_stOK hok hs)

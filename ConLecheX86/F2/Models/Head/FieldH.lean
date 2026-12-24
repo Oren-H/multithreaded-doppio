@@ -1,28 +1,12 @@
 module
 
-public import ConLecheX86.F2.Models.Fused
+public import ConLecheX86.F2.Models.Head.MaskH
 
 @[expose] public section
 
 namespace ConLecheX86.Model.M3c
 
 open ConLeche ConLecheX86.Model
-
-/-- The value of a projection function, read off its node: the number of lambdas, and the structure name and the field number of the projection under them. The
-count `fuel` is above the node's number. -/
-def projFnGo : Nat → Nat → H → RM (Option (Nat × H × Nat))
-  | 0, _, _ => throw .exhausted
-  | fuel + 1, n, v => do
-    match ← viewE v with
-    | .lam _ b => projFnGo fuel (n + 1) b
-    | .proj sn i e =>
-      match ← viewE e with
-      | .bvar 0 => pure (some (n, sn, i))
-      | _ => pure none
-    | _ => pure none
-
-/-- The value of a projection function. -/
-def projFnH (v : H) : RM (Option (Nat × H × Nat)) := projFnGo (v + 1) 0 v
 
 variable (k : KnotH) (fe : EnvV)
 
@@ -74,8 +58,23 @@ def askPairsH (depth : Nat) : List (H × H) → RM Bool
     if x = y then askPairsH depth r else
       if ← k.defeq depth x y then askPairsH depth r else pure false
 
+def askRowH (depth : Nat) (xy : List (H × H)) : List Nat → RM Bool
+  | [] => pure true
+  | j :: r =>
+    match xy[j]? with
+    | none => throw .exhausted
+    | some (x, y) => do
+      if x = y then askRowH depth xy r else
+        if ← k.defeq depth x y then askRowH depth xy r else pure false
+
+def projFieldMaskH (eager : Bool) (depth : Nat) (w : H) (xy : List (H × H)) : RM Bool := do
+  if eager || !fe.ovl.isEmpty then projFieldTwoH k depth w w xy else
+    match ConLecheX86.Link.rowR (← ConLecheX86.Link.Head.projMaskH fe w xy.length) with
+    | none => projFieldTwoH k depth w w xy
+    | some r => if ← askRowH k depth xy r then pure true else projFieldTwoH k depth w w xy
+
 /-- **`proj_field`.** -/
-def projFieldH (depth : Nat) (a b v : H) : RM (Option Bool) := do
+def projFieldH (eager : Bool) (depth : Nat) (a b v : H) : RM (Option Bool) := do
   match ← projFnH v with
   | none => pure none
   | some (n, sn, i) =>
@@ -84,6 +83,8 @@ def projFieldH (depth : Nat) (a b v : H) : RM (Option Bool) := do
     let as ← Red.appArgs a
     let bs ← Red.appArgs b
     if ha = hb ∧ as.length = bs.length ∧ n < as.length ∧ as.length ≤ n + 16 then
+      if (← ConLecheX86.Link.Head.lbrM a) ≠ 0 then pure none else
+      if (← ConLecheX86.Link.Head.lbrM b) ≠ 0 then pure none else
       match as.drop (n - 1), bs.drop (n - 1) with
       | f :: xs, g :: ys => do
         if f = g ∧ xs = ys then pure none else
@@ -94,14 +95,16 @@ def projFieldH (depth : Nat) (a b v : H) : RM (Option Bool) := do
           if f = g then
             if xs = ys then pure (some true) else
               match wf with
-              | some w => do let r ← projFieldTwoH k depth w w (xs.zip ys); pure (some r)
+              | some w => do let r ← projFieldMaskH k fe eager depth w (xs.zip ys); pure (some r)
               | none => if ← askPairsH k depth (xs.zip ys) then pure (some true) else pure none
           else
             match wf with
             | none => pure none
             | some w =>
               match ← projFieldOfH k fe depth g sn i with
-              | some (some w') => do let r ← projFieldTwoH k depth w w' (xs.zip ys); pure (some r)
+              | some (some w') => do
+                let r ← (if w = w' ∧ xs ≠ ys then projFieldMaskH k fe eager depth w (xs.zip ys) else projFieldTwoH k depth w w' (xs.zip ys))
+                pure (some r)
               | _ => pure none
       | _, _ => pure none
     else pure none

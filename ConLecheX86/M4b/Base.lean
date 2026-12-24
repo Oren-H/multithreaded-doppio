@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M1.Store
 public import ConLecheX86.M4a.Env
 public import ConLecheX86.M4a.Top
@@ -170,7 +169,11 @@ def intern (v : Node) : AM σ Handle := do
 
 @[inline] def internE (v : NodeE) : AM σ Handle := intern (.e v)
 @[inline] def internBVarE (i : Nat) : AM σ Handle := internE (.bvar i)
-@[inline] def internFVarE (idx : Nat) (ty : Handle) : AM σ Handle := internE (.fvar idx ty)
+/-- A variable of the block: its number is its own, below `2 ^ 29` (`Store.mkFVar`). -/
+def internFVarE (idx : Nat) (ty : Handle) : AM σ Handle := do
+  match (← getStore).mkFVar idx ty with
+  | some (h, st') => setStore st'; pure h
+  | none => fail (.native "arena: store full")
 @[inline] def internSortE (u : Handle) : AM σ Handle := internE (.sort u)
 @[inline] def internConstE (n us : Handle) : AM σ Handle := internE (.const n us)
 @[inline] def internAppE (f a : Handle) : AM σ Handle := internE (.app f a)

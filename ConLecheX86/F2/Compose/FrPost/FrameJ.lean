@@ -1,5 +1,4 @@
 import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Compose.FrPost.FrameM
 import ConLecheX86.F2.Prove.F9.ClPartsELJ
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Prove.Env.Base
@@ -26,7 +25,7 @@ open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Model.Layout
 open_if_ns ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at' nb)
-open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full otherAreasM)
+open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 open ConLecheX86.Prove.F0.LayoutJoinM (genCell)
 open ConLecheX86.F2.Prove.F0.LayoutJoinM (memoWordsM lgLocal)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof)

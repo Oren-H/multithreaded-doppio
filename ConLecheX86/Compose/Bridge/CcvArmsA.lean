@@ -2,13 +2,11 @@ import ConLecheX86.Prove.F9.ArmsWholeStated
 import ConLecheX86.Prove.F5.ReadC
 import ConLecheX86.Prove.F11.StreamClosedK
 import ConLecheX86.Compose.Views
-import ConLecheX86.Prove.F5.Spine
-import AsmRead
 import ConLecheX86.Prove.F5.Wscoped2C
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.F5.MkAppNC
 import ConLecheX86.Prove.F5c.CtAtC
-import ConLecheX86.Prove.F5c.CalleesC
+import ConLecheX86.Prove.Store.GenMakersVC
 
 open Kraken.X64
 
@@ -19,8 +17,7 @@ open ConLecheX86.Prove.F9.IfaceWhole
 open ConLecheX86.Prove.F9.Arms
 open ConLecheX86.Prove.F9.Arms.Whole
 open ConLecheX86.Prove.Store (StoreCells StoreImgOK StoreAcc StoreImg HotCells)
-open ConLecheX86.Prove.F5.Read (RdArgs RdCells hasLooseBVarInC)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Prove.View (WholeCells)
 
 namespace ConLecheX86.Compose.Bridge.CcvArmsA

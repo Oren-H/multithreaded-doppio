@@ -11,7 +11,7 @@ open ConLecheX86.Link.Head
 open ConLecheX86.Prove.F7 (LiveE)
 open ConLecheX86.Prove.F7.RM (bind_ok)
 open ConLecheX86.F2.Prove.F7
-open ConLecheX86.Hand.Model.ProjLazy (projLazyHF2)
+open ConLecheX86.Hand.Model.ProjLazy (projLazyOHF2)
 
 namespace ConLecheX86.F2.Prove.Head.Pj
 
@@ -22,7 +22,7 @@ noncomputable def pjLv (L : Lim2) (P : WmP) (pe S : Handle) (i : Nat) (h : Handl
   match v with
   | .const .. => do
     if (← keptVal h).isSome then pjGoF2 L P pe S i else
-    match ← projLazyHF2 L P.fe P.eager S i pe with
+    match ← projLazyOHF2 L P.C.lr P.fe P.eager S i pe with
     | some v => pure (some v)
     | none => pjGoF2 L P pe S i
   | _ => pjGoF2 L P pe S i
@@ -105,7 +105,7 @@ theorem lv_kept {h n us c : Handle} (hk : σ.constVal.get? h = some c) : pjLv L 
   rw [bind_ok (kept_run h σ), hk]; rfl
 
 theorem lv_lazy {h n us : Handle} {r : Option Handle} (hk : σ.constVal.get? h = none)
-    (hl : projLazyHF2 L P.fe P.eager S i pe σ = .ok (r, σ1)) :
+    (hl : projLazyOHF2 L P.C.lr P.fe P.eager S i pe σ = .ok (r, σ1)) :
     pjLv L P pe S i h (.const n us) σ = (match r with | some v => pure (some v) | none => pjGoF2 L P pe S i : RM (Option Handle)) σ1 := by
   unfold pjLv
   dsimp only

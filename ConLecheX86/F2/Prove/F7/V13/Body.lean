@@ -11,9 +11,7 @@ open ConLecheX86.F2.Prove.F7.DefeqC
 
 namespace ConLecheX86.F2.Prove.F7.V13.BodyM
 open_if_ns ConLecheX86.Prove
-open ConLecheX86.F2.Prove.F7.DefeqBody (t1T t2T hitA hitB secT body_t1 body_sec t1_none t1_some t2_none t2_some sec_t2 sec_lazy
-  hitA_true hitA_false hitA_none hitB_true hitB_false hitB_none fv_true2 fv_false2 tower_ne tower_eq on_none on_some ob_none
-  eq32 ne32 sub40_add sub40_lits add40_lits MidPre MidMem mid_ret)
+open ConLecheX86.F2.Prove.F7.DefeqBody (t1T t2T hitA hitB secT body_t1 body_sec t1_none t1_some t2_none t2_some sec_t2 sec_lazy hitA_true hitA_false hitA_none hitB_true hitB_false hitB_none fv_true2 fv_false2 tower_ne tower_eq on_none on_some ob_none eq32 ne32 sub40_add add40_lits MidPre MidMem mid_ret)
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
   (PI : KnotH → EnvV → Nat → H → H → RM Bool) (LDS : Bool → KnotH → EnvV → Nat → H → H → RM DeltaStepH)
   (LR : Bool → KnotH → EnvV → Nat → H → H → RM LazyResH)

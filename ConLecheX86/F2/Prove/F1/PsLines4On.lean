@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F1.PsLines3Mask
 import ConLecheX86.F2.Prove.F1.PsLines4Num
 
 open Kraken.X64
@@ -22,16 +23,11 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
 variable {V : Tables2} {W : RestView} [XHost]
 
-/-- The kept first digit at `15(%rsp)`. -/
-theorem lp_first {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64} {t : MachineData} {q : PImg V (withTab W)} {g : Rd}
-    {r : BitVec 64} {d1 : BitVec 8} (h : g.ie = ieW d1) : X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g r)) (r + 15#64) .W8 d1 := by
-  exact MemRd.of_pts8 (by simp only [LoopMem, h, ie_cells8]; xent)
-
 set_option maxHeartbeats 4000000 in
-theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (w : BitVec 32) (v : BitVec 64)
-    (hLP : WrOK (t.regs.r14.toBitVec + 2425088#64) 152) {T : MachineState → Prop} (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 : Nat) :
-    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.on j p q g c0) := by
+    (hLP : WrOK (t.regs.r14.toBitVec + 2425088#64) 152) {T : MachineState → Prop} (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) :
+    (zcuts LG room dc x R ra t w v).Region (fun st => Runs st.pc st.data T) (.on j p q g c0 t0) := by
   xenter hk
   have h0 := hpre
   obtain ⟨hsp, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, hLA, hrL, -, hstk, -, -⟩ := h0.core
@@ -42,7 +38,7 @@ theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → Bi
   have hcap := hio.cap
   have hS := hacc.1.state
   rw [← h14] at hS hLP
-  have hEx := hacc.2.2.1.2.2
+  have hEx := acc_ex hacc
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
   have h10 := h0.r10n (by omega) (by omega)
@@ -53,7 +49,7 @@ theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → Bi
   have hB : s.regs.rbx.toBitVec + s.regs.r10.toBitVec + 22#64 = lpAt x j (14 + 9) :=
     (lpAt_r10 (c := 22) h0.rbx h10 (by omega)).trans (lpAt_eq (by omega))
   have rd := fun (a : Nat) (wd : Width) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + wd.bytes ≤ 64) =>
-    rd_at (Q := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t (qNe q c0) g s.regs.rsp.toBitVec) (off x.ls j + a) wd
+    rd_at (Q := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t (qSt q c0 t0) g s.regs.rsp.toBitVec) (off x.ls j + a) wd
       (by simp only [LoopMem]; xent) (by omega) ha
   have rk := fun (a m : Nat) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + m ≤ 64) =>
     rd_at_off (n := m) hrL (o := off x.ls j + a) (by omega) hLA.2.2.2 ha
@@ -73,7 +69,7 @@ theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → Bi
   have hE : s.regs.rbx.toBitVec + 14#64 = lpAt x j 14 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
   xstep 2
   ·
-    xcut (.arg j p q g c0)
+    xcut (.arg j p q g c0 t0)
     · exact ⟨h0.same, hB⟩
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
@@ -84,13 +80,13 @@ theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → Bi
   obtain ⟨e1, hie1, hfb⟩ := h0.last.2 rfl
   xstep 1
   clear rE kE
-  have m15 := lp_first (dc := dc) (x := x) (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (t := t) (q := qNe q c0) (g := g)
+  have m15 := lp_first (dc := dc) (x := x) (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g)
     (r := s.regs.rsp.toBitVec) hie1
   xstep 1
   clear m15
   xstep 1
   ·
-    xcut (.arg j p q g c0)
+    xcut (.arg j p q g c0 t0)
     · exact ⟨h0.same, hB⟩
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
@@ -115,7 +111,7 @@ theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → Bi
   clear hsA hlA hNA hPl hC hD hA hE hrm rd rk h14l hie1 hfb
   have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hArg.nlf hwP) (show 64 ≤ 64 by omega)
   have rd := fun (a : Nat) (wd : Width) (addr : BitVec 64) (ha : addr = lpAt x j (P.length + a)) (hb : a + wd.bytes ≤ 64) =>
-    rd_at (Q := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t (qNe q c0) g s.regs.rsp.toBitVec) (off x.ls j + (P.length + a)) wd
+    rd_at (Q := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t (qSt q c0 t0) g s.regs.rsp.toBitVec) (off x.ls j + (P.length + a)) wd
       (by simp only [LoopMem]; xent) (by omega) ha
   have rk := fun (a m : Nat) (addr : BitVec 64) (ha : addr = lpAt x j (P.length + a)) (hb : a + m ≤ 64) =>
     rd_at_off (n := m) hrL (o := off x.ls j + (P.length + a)) (by omega) hLA.2.2.2 ha
@@ -132,14 +128,14 @@ theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → Bi
   obtain ⟨d1, d2, hoffg, hie, hfn, hd255, hlow, hdue, -⟩ := h0.due
   have hiff := kApp1_of (L := x.L) (o := off x.ls j + P.length) (by omega) (d1 := d1) (d2 := d2)
   rw [← hfn] at hiff
-  have hw := lpv_reads (dc := dc) (x := x) (R := R) (ra := ra) (q := qNe q c0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
+  have hw := lpv_reads (dc := dc) (x := x) (R := R) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
     (S := s.regs.r14.toBitVec) (congrArg _ h14)
   have mF := hw.fn
   xstep 4
   ·
     rename_i hz
-    xcut (.ffar j p q g c0 P (p.exprs.size - 1))
-    · exact ⟨h0.same, hArg, hwP, hav, hsi, hB⟩
+    xcut (.ffar j p q g c0 t0 P (p.exprs.size - 1))
+    · exact ⟨h0.same, ⟨hArg, hwP, hav, hsi, hB⟩, rfl⟩
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hz
@@ -165,7 +161,7 @@ theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → Bi
   clear hcd0
   xstep 2
   ·
-    xcut (.slow j p q g c0)
+    xcut (.slow j p q g c0 t0)
     · exact h0.same
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
@@ -188,7 +184,7 @@ theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → Bi
   clear hM hy
   xstep 1
   ·
-    xcut (.fshort1 j p q g c0 P (p.exprs.size - 1))
+    xcut (.fshort1 j p q g c0 t0 P (p.exprs.size - 1))
     · rename_i hz0
       obtain ⟨b1, b2, -⟩ := nine_first (by omega) hcd h48
       refine ⟨rfl, h0.same, ⟨hArg, hwP, hav, hsi, hB⟩, hK, ?_, ?_, ?_, ?_⟩
@@ -241,7 +237,7 @@ theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → Bi
   have hv32 : u < 2 ^ 32 := Nat.lt_of_lt_of_le hNF.lt (Nat.le_trans (Nat.pow_le_pow_right (by decide) (Nat.le_refl 9)) (by decide))
   xstep 2
   ·
-    xcut (.gen j p q g c0)
+    xcut (.gen j p q g c0 t0)
     · exact h0.same
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
@@ -250,14 +246,21 @@ theorem z_on {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → Bi
   have hvs : u < p.exprs.size := by
     have := (ult_nat (by omega)).1 hlt
     rwa [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
-  have mM := lp_map (dc := dc) (x := x) (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (t := t) (q := qNe q c0) (g := g)
+  have h28 := h0.lt28
+  have hNA := acc_xm hacc
+  have mE := lp_exm (dc := dc) (x := x) (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g)
+    (r := s.regs.rsp.toBitVec) (S := s.regs.r8.toBitVec) (v := u) h0.r8 h0.xlen rfl (show u < q.ids.xl by have := h0.bigx; omega)
+  have wE := X86WP.RdOK.of_wr (lp_exmok (S := s.regs.r8.toBitVec) (v := u) hNA h0.r8 h0.xlen rfl (by have := h0.bigx; omega))
+  xstep 1
+  clear mE wE hNA
+  have mM := lp_map (dc := dc) (x := x) (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g)
     (r := s.regs.rsp.toBitVec) (v := u) h0.r8 (show u < q.ids.ex.cells.length by omega) hv32
   have wM := lp_mapok hEx h0.r8 (show u < q.ids.cap by omega) hv32
   xstep 1
   xrun hk stops ["ps_lines__z_ie1"]
   obtain ⟨P', hF, hwF, hlF⟩ := lp_fnok hArg hwP (hK) hNF hDl (by omega)
-  xcut (.ie1 j p q g c0 P' (p.exprs.size - 1) u)
-  · refine ⟨h0.same, ⟨hF, hwF, hav, hvs, hsi, rfl, ?_⟩, Or.inl rfl⟩
+  xcut (.ie1 j p q g c0 t0 P' (p.exprs.size - 1) u)
+  · refine ⟨h0.same, ⟨hF, hwF, hav, hvs, hsi, rfl, ?_⟩, Or.inl ⟨rfl, _, rfl, h0.cov_at hvs⟩⟩
     rw [hlF]
     exact (lpAt_add hB).trans (lpAt_eq (by omega))
   · exact hm

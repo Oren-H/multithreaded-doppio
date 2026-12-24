@@ -40,6 +40,4 @@ def RAA.regs (σ : RState) (x : RAA) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = x.p ∧ t.regs.rsi.toBitVec.toNat = x.names.length ∧ t.regs.rdx.toBitVec.toNat = x.us ∧
     x.us < 2 ^ 32 ∧ t.regs.rcx.toBitVec.toNat = x.n ∧ x.n + x.names.length ≤ 2 ^ 64 ∧ t.regs.r8.toBitVec.toNat = x.e ∧ LiveE σ.store x.e
 
-/-! ## The models at `T.I` are the memo-free walks -/
-
 end ConLecheX86.Prove.F11.ReplaceK

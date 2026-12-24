@@ -28,8 +28,7 @@ namespace ConLecheX86.F2.Prove.Cap16.Top.Done115
 
 open ConLecheX86.Prove.Cap16 (PromoTopCell ZoneCells ScanCell O_ENV_SCAN)
 open ConLecheX86.Prove.Cap16.Top (code Cut frame Saved)
-open ConLecheX86.Prove.Cap16.Top.Done115 (ckind kindOf_of_kindAt ckind_mapH filterMap_congr' envT_ext
-  resOK_cut declRes_cut litRes_cut name_mem_hs renAt_of_agree sat_drop stack_frame40 stack_frame40')
+open ConLecheX86.Prove.Cap16.Top.Done115 (ckind kindOf_of_kindAt ckind_mapH filterMap_congr' envT_ext resOK_cut declRes_cut litRes_cut name_mem_hs renAt_of_agree stack_frame40 stack_frame40')
 open ConLecheX86.F2.Prove.Cap16.Top
 open ConLecheX86.F2.Flush.Promote
 
@@ -61,7 +60,7 @@ def PostPure {V : Tables2} (x : PromoArgs2 V) (S : BitVec 64) (img' : StoreImg2)
     img'.tapp.base = x.img.tapp.base ∧ img'.tlam.base = x.img.tlam.base ∧
     img'.tpi.base = x.img.tpi.base ∧
     img'.tapp.lg = x.img.tapp.lg ∧ img'.tlam.lg = x.img.tlam.lg ∧
-    img'.tpi.lg = x.img.tpi.lg ∧
+    img'.tpi.lg = x.img.tpi.lg ∧ img'.fl = x.img.fl ∧ img'.old = x.img.old ∧
     x.P ≤ st2.top ∧ (∀ h, h < x.P → st2.node? h = x.st.node? h) ∧ st2.top ≤ x.pl ∧
     (∀ env : ConLeche.Env, ConLecheX86.Model.Store.ResOK env x.st →
       ConLecheX86.Model.EnvOK x.st x.fe.base env →
@@ -200,7 +199,7 @@ theorem done_key {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V}
         rw [Array.getElem?_toList] at hj
         exact hlow.2 j tb hj h hrt hlt
   have hnodes : NodesAgree x.st gh.st x.P :=
-    nodesAgree_of_pos hZ.wf hinv.wf (fun h h1 hlt => hinv.keeps_low h h1 hlt)
+    nodesAgree_of_pos hZ.wf hinv.wf (fun h h1 hlt => hinv.keeps_low h h1 hlt) hinv.src_agree.2
   have hgrows : x.P ≤ gh.st.top := by
     have h1 := hinv.grow.top
     rw [hinv.img_top] at h1
@@ -228,7 +227,7 @@ theorem done_D2 {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V}
     {cur : (Handle → Handle) → CInfoH → CInfoH} {hsCur : CInfoH → List Handle}
     (hZ : ZoneOK2 x) (hinv : Inv x gh cur hsCur) :
     ∀ h : Handle, h < x.P → gh.st.nodes[h]? = x.st.nodes[h]? :=
-  nodesAgree_of_pos hZ.wf hinv.wf (fun h h1 hlt => hinv.keeps_low h h1 hlt)
+  (nodesAgree_of_pos hZ.wf hinv.wf (fun h h1 hlt => hinv.keeps_low h h1 hlt) hinv.src_agree.2).1
 
 /-- **D4**: the zone's store stays inside the zone. -/
 theorem done_D4 {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V}
@@ -266,9 +265,9 @@ theorem done_A3 {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V}
   intro env hR hE
   have hc := hBR.cut
   have key := (done_key hinv hi hZ hEB ⟨hEB.low_split, hEB.low_split_tab⟩).2
-  have hnodes : NodesAgree x.st gh.st x.P := done_D2 hZ hinv
-  refine ⟨hg.res env (resOK_cut hZ.wf hc.nodes_below hc.resBit hra hR)
-    (declRes_cut hZ.wf hc.nodes_below hc.declOf_below hc.declOf_above (ConLecheX86.Link.Kept.EnvOK.declRes hE))
+  have hnodes : NodesAgree x.st gh.st x.P := ⟨done_D2 hZ hinv, hinv.src_agree.2⟩
+  refine ⟨hg.res env (resOK_cut hZ.wf hc.nodes_below hc.ctx hc.resBit hra hR)
+    (declRes_cut hZ.wf hc.nodes_below hc.ctx hc.declOf_below hc.declOf_above (ConLecheX86.Link.Kept.EnvOK.declRes hE))
     (litRes_cut hc.natRes hc.strRes (ConLecheX86.Link.Kept.EnvOK.litRes hE)), ?_⟩
   have hd : ∀ n, gh.st.declOf n = x.st.declOf n := by
     intro n
@@ -313,7 +312,7 @@ theorem done_pure_D3 {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} {S : BitVec
   have hR0 := hEB.rep
   obtain ⟨hD, key⟩ := done_key hinv hi hZ hEB hlow
   have hnodes : NodesAgree x.st gh.st x.P :=
-    nodesAgree_of_pos hZ.wf hinv.wf (fun h h1 hlt => hinv.keeps_low h h1 hlt)
+    nodesAgree_of_pos hZ.wf hinv.wf (fun h h1 hlt => hinv.keeps_low h h1 hlt) hinv.src_agree.2
   have hgrows : x.P ≤ gh.st.top := done_D1 hinv
   have hSpec := spec_of_denote x.sb x.P x.pl x.st gh.st x.fe.base.consts.toList
     x.fe.base.tables.toList gh.rho hnodes hgrows hinv.wf hinv.in_zone
@@ -334,7 +333,7 @@ theorem done_pure_D3 {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} {S : BitVec
   refine ⟨hD, by rw [e1, e2]; exact hSpec, Units.envRep_us hok hRep hlen hag, hinv.geom, hinv.et,
     hVA hok hlen hag hinv.vok, hvacc, hinv.litres,
     hok1.arena, ConLecheX86.F2.Prove.Store.GenChunkMk.PayloadOK2.of_agree hok.wf2 hinv.payload hag, ?_, ?_, hinv.tapp, hinv.tlam, hinv.tpi, hinv.tapp_lg, hinv.tlam_lg,
-    hinv.tpi_lg, d1, d2, d4, done_A3 hinv hi hZ hEB hBR hra hg,
+    hinv.tpi_lg, hinv.grow.keep.1, hinv.grow.keep.2, d1, d2, d4, done_A3 hinv hi hZ hEB hBR hra hg,
     Units.tiles_us hD3 hag,
     hg.ext.cap, hok1, fun j hj => (hag j (Nat.lt_of_lt_of_le hj d1)).trans (hkeep j hj), hinv.decl_below hBR.cut,
     ConLecheX86.F2.Prove.Cap16.GoLeafArms.cz_old hinv.wf hok hgr hinv.cache, hz⟩
@@ -438,10 +437,12 @@ theorem done_region_of_D3 {V : Tables2}
       hinv.grows (hD3 x gh hinv hdone) hVA h1 h2 h3
   have hpl32 : x.pl ≤ 2 ^ 32 := Nat.le_trans hZ.below_scratch hBR.sb_lt
   have hulen : gh.img.us.length = x.pl := hinv.imgok.arena.len.trans hinv.grows.ext.cap
-  have hB : WrOK t.regs.r15.toBitVec (4 * gh.img.us.length) := by
-    rw [hulen]
-    have h1 : x.pl ≤ x.img.us.length := by rw [hok0.len]; exact hZ.zone_cap
-    exact fun j hj => hsa.2.1 j (Nat.lt_of_lt_of_le hj (Nat.mul_le_mul_left 4 h1))
+  have hxl : x.pl ≤ x.img.us.length := by rw [hok0.len]; exact hZ.zone_cap
+  have hxc : x.img.us.length ≤ 2 ^ 32 := by rw [hok0.len]; exact hBR.imgs.1.wf2.cap_le
+  have hB : ∀ (i : BitVec 64), gh.st.top ≤ i.toNat → i.toNat < x.pl → WrOK (t.regs.r15.toBitVec + i * 4#64) 4 := fun i h1 h2 => by
+    have hf : x.img.fl ≤ gh.st.top := by
+      have := hinv.imgok.floor; rw [hinv.img_top, hinv.grow.keep.1] at this; exact this
+    exact wr_less (hsa.wr.unit (i := i) rfl (Nat.le_trans hf h1) (by omega) hxc) (by omega)
   have htl := hinv.in_zone
   have htn : (BitVec.ofNat 64 gh.img.top).toNat = gh.st.top := by
     rw [hinv.img_top, BitVec.toNat_ofNat]; omega
@@ -485,7 +486,7 @@ theorem done_region_of_D3 {V : Tables2}
     have htn1 : (T + 1#64).toNat = gh.st.top + 1 := by
       rw [BitVec.toNat_add, htn]; simp only [BitVec.toNat_ofNat]; omega
     have hlen1 : (gh.img.us.set T.toNat 0#32).length = gh.img.us.length := List.length_set ..
-    have hB1 : WrOK s.regs.r15.toBitVec (4 * (gh.img.us.set T.toNat 0#32).length) := by rw [hlen1]; exact hB
+    have hw0 := hB T (by omega) (by omega)
     xrun hk
     ·
       have hlt1 : gh.st.top + 1 < gh.img.us.length := by
@@ -493,6 +494,7 @@ theorem done_region_of_D3 {V : Tables2}
         have h1 := hroom
         rw [BitVec.ult_eq_decide, htn1, hpn] at h1
         rw [hulen]; exact of_decide_eq_true h1
+      have hw1 := hB (T + 1#64) (by omega) (by omega)
       have hidx1 : (T + 1#64).toNat < (gh.img.us.set T.toNat 0#32).length := by rw [htn1, hlen1]; exact hlt1
       xrun hk
       xend

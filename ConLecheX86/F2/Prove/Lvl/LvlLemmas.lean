@@ -46,14 +46,14 @@ theorem lput_self32 {us : List (BitVec 32)} {h v : Nat} (hl : h + 4 < us.length)
 /-! ## `LGrow` -/
 
 theorem LGrow.refl (st : Store) (img : StoreImg2) : LGrow st img img :=
-  ⟨rfl, Nat.le_refl _, fun _ _ => Or.inl rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+  ⟨rfl, Nat.le_refl _, fun _ _ => Or.inl rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
 theorem LGrow.of_grow {st : Store} {img img' : StoreImg2} (h : Grow2 img img') : LGrow st img img' :=
-  ⟨h.len, h.top, fun j hj => Or.inl (h.old j hj), h.tabs⟩
+  ⟨h.len, h.top, fun j hj => Or.inl (h.old j hj), h.tabs, h.keep⟩
 
 theorem LGrow.trans {st₁ st₂ : Store} {img img₁ img₂ : StoreImg2} (h₁ : LGrow st₁ img img₁)
     (h₂ : LGrow st₂ img₁ img₂) (hx : st₁.Ext st₂) : LGrow st₂ img img₂ := by
-  refine ⟨h₂.len.trans h₁.len, Nat.le_trans h₁.top h₂.top, fun j hj => ?_, ?_⟩
+  refine ⟨h₂.len.trans h₁.len, Nat.le_trans h₁.top h₂.top, fun j hj => ?_, ?_, h₂.keep.1.trans h₁.keep.1, h₂.keep.2.trans h₁.keep.2⟩
   · have hj₁ : j < img₁.top := Nat.lt_of_lt_of_le hj h₁.top
     rcases h₁.old j hj with e₁ | ⟨a, ha, hla⟩ <;> rcases h₂.old j hj₁ with e₂ | ⟨b, hb, hlb⟩
     · exact Or.inl (e₂.trans e₁)
@@ -67,7 +67,7 @@ theorem LGrow.trans {st₁ st₂ : Store} {img img₁ img₂ : StoreImg2} (h₁ 
 /-- The lsimp write at a level node of `st'`. -/
 theorem LGrow.lput {st' : Store} {img : StoreImg2} {u v : Nat} (hu : IsL st' u) :
     LGrow st' img { img with us := lput img.us u v } := by
-  refine ⟨lput_length _ _ _, Nat.le_refl _, fun j _ => ?_, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+  refine ⟨lput_length _ _ _, Nat.le_refl _, fun j _ => ?_, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
   by_cases hj : j = u + 4
   · exact Or.inr ⟨u, hj, hu⟩
   · exact Or.inl (lput_ne hj)
@@ -165,7 +165,7 @@ theorem LPost.trans {V : Tables2} {S : BitVec 64} {σ σ₁ σ₂ : RState} {img
 /-- `LPost` keeps the access facts of the store's image. -/
 theorem LPost.acc [XHost] {V : Tables2} {S B : BitVec 64} {σ σ' : RState} {img img' : StoreImg2} {vi' : V.Img}
     (h : LPost V S σ σ' img img' vi') (ha : StoreAcc2 B S img) : StoreAcc2 B S img' :=
-  ha.of_geom h.grow.len h.grow.tabs
+  ha.of_geom h.grow.len h.grow.tabs h.grow.keep
 
 /-! ## The memo write -/
 
@@ -234,7 +234,7 @@ theorem StoreImgOK2.lput {st : Store} {img : StoreImg2} {u v : Nat} (hok : Store
       ⟨u, eu, heu, by show (u : Nat) < u + 4; omega, by
         have h6 : eu.node.units = 6 := by rw [hlv]; cases lv <;> rfl
         show u + 4 < u + eu.node.units
-        omega⟩ (fun m hm => lput_ne hm)⟩
+        omega⟩ (fun m hm => lput_ne hm), hok.floor, hok.tie⟩
   · show (LvlC.lput img.us u v).getD 0 0 = 0
     rw [lput_ne (by omega)]; exact hok.arena.unit0
   · show (LvlC.lput img.us u v).getD 1 0 = 0

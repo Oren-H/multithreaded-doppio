@@ -9,7 +9,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells DeclImg)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells DeclImg)
 open ConLecheX86.Model.StrGate
 
 namespace ConLecheX86.F2.Prove.F9.Sg
@@ -420,7 +420,7 @@ theorem cert_call {α β α' β' : Type} {ι : Type} {C : Cuts ι} {n : Nat} {si
     (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15)
     (h14t : t.regs.r14.toBitVec = x.S) (h15t : t.regs.r15.toBitVec = x.B)
     (hregs : sig.regs ⟨x.S, x.B, x.d, σ, g, x.lo, a⟩ (callEntry s 0).noMem) (hlo : A.LoOK g x.lo)
-    (hneed : sig.need ≤ 32) (hacc : A.Acc x.S x.B ∧ DeclAcc x.S x.d)
+    (hneed : sig.need ≤ 32) (hacc : A.Acc x.S x.B ∧ DeclRd x.S x.d)
     (hret : ∀ (s' : MachineData) (v : β) (σ' : DS A.C) (g' : A.G),
       m ⟨x.S, x.B, x.d, σ, g, x.lo, a⟩ = .ok (v, σ') →
       sig.res v σ' (afterCall s s').noMem → A.Grows σ g σ' g' →
@@ -487,10 +487,10 @@ theorem cert_words {T : Tables2} (hP : PinsCIR A T) {S B : BitVec 64} {d : DeclI
         (P ⊢ ACellsR A S B d σ g ∗ R) → MemRd (Satisfies P) a .W32 (w j) := by
   obtain ⟨hs, hp, hacc, hrd⟩ := slots_rd hP hlo hH
   have hw := wf_of_held hP hlo hH
-  have hc := stmtW_c hp hq
+  have hc := stmtW_c hp (ctx_of_held hP hlo hH) hq
   refine ⟨fun j => hs.getD (i + j) 0#32, stmtW_n hp hq, stmtW_d hp hq, ⟨hc, live_of_dec hP hw hc⟩, fun j hj => ?_, hw,
     hacc hA i 16 hq.1, fun P R j a hj ha hPA => ?_⟩
-  · have ht := stmtW_t hp hq hj
+  · have ht := stmtW_t hp (ctx_of_held hP hlo hH) hq hj
     rw [Nat.add_assoc] at ht
     exact ⟨ht, live_of_dec hP hw ht⟩
   · have h1 : P ⊢ A.V S B σ g ∗ (DeclCells S d ∗ R) :=

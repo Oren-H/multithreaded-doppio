@@ -23,7 +23,8 @@ struct_eta_expand__loop:
     jne struct_eta_expand__false
     movq 0(%rsp), %rdi
     movl 4(%r15,%r12,4), %esi
-    callq st_mk_fvar
+    xorl %edx, %edx
+    callq ctx_open
     movq %rax, 8(%rsp)
     movl 8(%r15,%r12,4), %edi
     movl %eax, %esi

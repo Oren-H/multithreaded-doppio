@@ -103,7 +103,7 @@ theorem npCrGo_total {natOk : Bool} {strOk : Bool × Bool} :
       | strVal x => obtain ⟨sh, hv, -⟩ := decodeE_strLit_inv he; rw [hv]; rfl
       | byteArrayVal x => obtain ⟨sh, hv, -⟩ := decodeE_byteLit_inv he; rw [hv]; rfl
     | fvar idx T =>
-      obtain ⟨ty, hv, hty, hdt⟩ := decodeE_fvar_inv he
+      obtain ⟨_, ty, -, hv, hty, hdt⟩ := decodeE_fvar_inv he
       rw [hv]
       simp only [dite_eq_left hty]
       exact crThen_isSome (ih ty hty vis hdt) (fun _ => rfl)
@@ -157,7 +157,7 @@ theorem rwCrGo_total {natOk : Bool} {strOk : Bool × Bool} {base : HSet} :
       | strVal x => obtain ⟨sh, hv, -⟩ := decodeE_strLit_inv he; rw [hv]; dsimp only; split <;> rfl
       | byteArrayVal x => obtain ⟨sh, hv, -⟩ := decodeE_byteLit_inv he; rw [hv]; dsimp only; split <;> rfl
     | fvar idx T =>
-      obtain ⟨ty, hv, hty, hdt⟩ := decodeE_fvar_inv he
+      obtain ⟨_, ty, -, hv, hty, hdt⟩ := decodeE_fvar_inv he
       rw [hv]
       simp only [dite_eq_left hty]
       exact seqW_isSome (ih ty hty vis hdt) (fun _ => rfl)

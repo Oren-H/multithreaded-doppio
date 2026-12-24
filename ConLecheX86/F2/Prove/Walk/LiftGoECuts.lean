@@ -273,7 +273,7 @@ theorem ask_kid {dd : Nat} (ih : Below dd) {aw : Width} {tgt : RelRegOrMem} {res
     xent
   · intro ra' a' s' hends hm'
     exact hend a' s' (GiveUpAt.trans hends h3.r14 h3.r15 h3.kept)
-      (by have h0 := hm'; repeat (first | exact h0 | replace h0 := any_absorb h0))
+      (by have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
   · simp only [liftGoEC, LiftEArgs.kid, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [h3.r14, h3.r15]
     exact ⟨hx.acc, hx.wr⟩

@@ -61,6 +61,8 @@ structure PkOK (n : Nat) (y : KArgs (KView.withEnv W) RunA) (K : EnvV → Nat �
   c : g'.s.c ≤ 4096
   hw : HwOK (runP K C n y) b .pk g'.s g'.w
   nt : g'.w.nt = 0#64
+  /-- no rank's run: such a run hands a projection over -/
+  md : g'.s.mode ≠ 1
 
 /-- The callees of a projection's step. -/
 structure PkCallees (W : KView) (K : EnvV → Nat → Bool → KnotH) (C : EnvV → Bool → KnotH → WmFns) (n ns : Nat) : Prop where
@@ -105,7 +107,7 @@ theorem pk_h_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
     rintro q' ⟨e1, e2, e3, e4, e5, e6, e7, e8⟩ hb
     exact pk_q_runs hk hkp hf H.wc H.seen H.hns hpost h hm g' q' hp.v hp.x
       (hw.next (s' := g'.s) (w' := g'.w) (runBind hb) ⟨e1, e2, by rw [e3]; exact hw.df, e4, e5⟩)
-      ⟨by rw [e6]; exact hhd.1, by rw [e7]; exact hhd.2.1, by rw [e8]; exact hhd.2.2⟩ hp.A hp.c hp.hw hp.nt
+      ⟨by rw [e6]; exact hhd.1, by rw [e7]; exact hhd.2.1, by rw [e8]; exact hhd.2.2⟩ hp.A hp.c hp.hw hp.nt hp.md
   have hO : ∀ q' : MachineData, q'.regs.rbp = q.regs.rbp ∧ q'.regs.rsp = q.regs.rsp ∧ q'.df = q.df ∧ q'.regs.r14 = q.regs.r14 ∧ q'.regs.r15 = q.regs.r15 ∧
       q'.regs.rbx = q.regs.rbx ∧ q'.regs.r13 = q.regs.r13 ∧ q'.regs.r12 = q.regs.r12 → pkHead x g'.σ = .ok (false, g'.σ) →
       ExitS (fun a s' => Runs a s' ((cuts L hs K C wm n y R ra t q.regs.rbp.toBitVec M).Tgt post n₀)) (Kraken.Labels.label! "wm_run__pk_old") q'

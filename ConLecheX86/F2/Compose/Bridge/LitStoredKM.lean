@@ -75,7 +75,7 @@ theorem litStoredK_of_litStoredCM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Pro
       (ConLecheX86.Model.litFlagAt (ConLecheX86.F2.Prove.F7.LitC.flags y.σ.store y.fe y.x.hs) y.a.w)
       (Entails.sepExists_right y.σ (Entails.sepExists_right y.x (Entails.sepExists_right f' ?_)))
     refine entails_trans ?_ (pure_intro ⟨?_, ?_, ⟨hso, htok, henv, hh, hkept⟩,
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩,
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).tGeom_refl _, rfl, rfl,
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).keptGeom_refl _⟩,
       Store.Ext.refl _, hf', ConLecheX86.F2.Prove.F7.KPadsKept.refl _ _⟩)

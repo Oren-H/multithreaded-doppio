@@ -118,7 +118,7 @@ def fvarLeavesS (st : Store) (h : Handle) : Option (List (Nat × Handle)) :=
 termination_by h
 
 /-- **con-leche's `Expr.leafGuard fab base` on handles**: an fvar-free `fab` passes (header bit);
-else every leaf of `fab` is a leaf of `base` (pairs compared by index and HANDLE: L-HC). -/
+else every leaf of `fab` is a leaf of `base`. -/
 def leafGuardS (st : Store) (fab base : Handle) : Option Bool :=
   if !st.hasFV fab then some true else
   match fvarLeavesS st base, fvarLeavesS st fab with

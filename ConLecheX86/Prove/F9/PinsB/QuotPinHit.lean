@@ -2,7 +2,6 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F9.PinsB.QuotPin
 
 open Kraken.X64
@@ -14,7 +13,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLech
 open ConLecheX86.Prove.F9.Pin
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of any_frame any_absorb wpS_open1 exit_tail)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F9.PinsB.QuotHit (QA hitSig hitC h0 h1 h2 h3 l0 l1 l2 p0 p1)
+open ConLecheX86.Prove.F9.PinsB.QuotHit (QA h0 h1 h2 h3 l0 l1 l2 p0 p1)
 open ConLecheX86.Model.Builtin (recBase)
 
 namespace ConLecheX86.Prove.F9.PinsB.QuotPin

@@ -149,7 +149,7 @@ theorem cb_psM_w [XHost] {code ro : Program} [HostOf code ro] {M : ConLecheX86.F
       ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL := by
     rw [hrT]; exact ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL
   have hslack : 72 + ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ ConLecheX86.Prove.F7.cStackSlack := by
-    show 72 + (48 + 2048) ≤ 1048576
+    show 72 + (48 + 2048) ≤ 331776
     decide
   have hci : (ConLecheX86.F2.Prove.F11.Drv.ciIC (ConLecheX86.F2.Prove.F11.Drv.tierE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I hI hN)

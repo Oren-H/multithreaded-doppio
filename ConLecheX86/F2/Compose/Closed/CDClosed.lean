@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Closed.CD
 import ConLecheX86.F2.Prove.F11.Blk.Install
 import ConLecheX86.F2.Prove.F11.G4.P2Major
 import ConLecheX86.F2.Compose.Bridge.LeafAbsA
 import ConLecheX86.F2.Compose.Supply.Abs
 import ConLecheX86.F2.Compose.Bridge.InstPisWith
+import ConLecheX86.F2.Prove.F11.Blk.InstallText
+import ConLecheX86.F2.Prove.F11.G4.P2MajorText
 
 open Kraken.X64
 

@@ -2,7 +2,6 @@ import ConLecheX86.M4a.Names
 import ConLecheX86.M4a.ResWalk
 import Kraken.X64.Parser
 import X86WP.Core
-import AsmRead
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.F9.LpSpec
 import ConLecheX86.Prove.Env.Contracts

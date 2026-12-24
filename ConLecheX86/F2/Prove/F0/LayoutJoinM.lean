@@ -1,11 +1,13 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F0.LayoutCapM
 import ConLecheX86.Prove.F0.LayoutJoinM
-import ConLecheX86Text.F2
+import ConLecheX86.Prove.F0.LeaveAt
 import ConLecheX86.Hand.Prove.F0.MemoLayout
 import ConLecheX86.Hand.Prove.F0.LxLayout
 import ConLecheX86.Hand.Prove.F0.BindIdx
 import ConLecheX86.Hand.Prove.F0.PwmWords
+import ConLecheX86.Hand.Prove.F0.AskWords
+import ConLecheX86.Hand.Prove.F0.Pair2Words
+import ConLecheX86.Hand.Prove.F0.XlimWord
 
 open Kraken.X64
 
@@ -18,9 +20,12 @@ open ConLecheX86.Prove.F0.LayoutM (lgAppM)
 open ConLecheX86.F2.Prove.F0.LayoutCapM
 open ConLecheX86.Hand.Prove.F0.MemoLayout (lgInstM)
 open ConLecheX86.F2.Prove.F0.TappLimit (tappLimit)
-open ConLecheX86.Hand.Prove.F0.LxLayout (lxWordsM lxOffs)
-open ConLecheX86.Hand.Prove.F0.BindIdx (bindWordsM bindOffs)
-open ConLecheX86.Hand.Prove.F0.PwmWords (pwmWordsM pwmOffs)
+open ConLecheX86.Hand.Prove.F0.LxLayout (lxWordsM)
+open ConLecheX86.Hand.Prove.F0.BindIdx (bindWordsM)
+open ConLecheX86.Hand.Prove.F0.PwmWords (pwmWordsM)
+open ConLecheX86.Hand.Prove.F0.AskWords (askWordsM)
+open ConLecheX86.Hand.Prove.F0.Pair2Words (pair2WordsM)
+open ConLecheX86.Hand.Prove.F0.XlimWord (xlWordsM)
 
 namespace ConLecheX86.F2.Prove.F0.LayoutJoinM
 
@@ -32,9 +37,6 @@ def lgLocal (inl : Nat) : Nat := logOf (xOf inl / 2 ^ C_LOCAL_DIVLOG) C_LOCAL_MI
 def memoWordsM (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) :=
   [(S_LOCAL_BASE, at' W M.lmemo), (S_LOCAL_MASK, nb ((2 ^ lgLocal inl - 1) * 2 ^ 5)),
    (S_LOCAL_SHIFT, nb (59 - lgLocal inl)), (S_LBV_BASE, at' W M.lbv)]
-
-/-- Their offsets. -/
-def memoOffs : List Nat := [S_LOCAL_BASE, S_LOCAL_MASK, S_LOCAL_SHIFT, S_LBV_BASE]
 
 /-- T_APP's three 64-bit index words at log `lg` (full 220-228, small 729-737). -/
 def tappWords (lg : Nat) : List (Nat × BitVec 64) :=
@@ -48,11 +50,6 @@ def f2WordsM (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) :=
   tappWords (lgAppM M.toLMap inl) ++
   sideWords S_T2M_BASE S_T2M_MASK S_T2M_SHIFT S_T2M_LIMIT (at' W M.t2m) (lgT2M M inl) ++
   sideWords S_T1M_BASE S_T1M_MASK S_T1M_SHIFT S_T1M_LIMIT (at' W M.t1m) (lgT1M M inl)
-
-/-- Their offsets. -/
-def f2Offs : List Nat :=
-  [S_TAPP_MASKI, S_TAPP_SHIFTI, S_TAPP_CAP, S_T2M_BASE, S_T2M_MASK, S_T2M_SHIFT, S_T2M_LIMIT,
-   S_T1M_BASE, S_T1M_MASK, S_T1M_SHIFT, S_T1M_LIMIT]
 
 /-! ## 3. The instantiation memo's five words -/
 
@@ -73,11 +70,30 @@ def S_ARENA_LIMIT_APP : Nat := 88
 /-- The arena limit's second word: `S_ARENA_LIMIT_APP := M.arenaLimit - 3`. -/
 def appWordsM (M : LMap) : List (Nat × BitVec 64) := [(S_ARENA_LIMIT_APP, nb (M.arenaLimit - 3))]
 
+/-! ## 3c. The numbered walk's step -/
+
+/-- The state word that the numbered walk adds to its key for one binder more. -/
+def S_WN_D1 : Nat := 3648
+
+/-- The numbered walk's step: `S_WN_D1 := 2^32`. The text stores the high half (3652), the low half is zero before and after. -/
+def stepWords : List (Nat × BitVec 64) := [(S_WN_D1, 4294967296#64)]
+
 /-! ## 4. The whole 64-bit list and the u32 cells -/
 
-def writesJoinM (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) :=
+/-- The word of T_GEN's first shift: `S_TGEN_FSHIFT := 61 - flgGen`. -/
+def fstWordsM (M : LMap) (inl : Nat) : List (Nat × BitVec 64) := [(ConLecheX86.Hand.Prove.F0.FirstHomes.S_TGEN_FSHIFT, nb (61 - ConLecheX86.Hand.Prove.F0.FirstHomes.flgGen M inl))]
+
+def writesJoinB (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) :=
   writesCapM M W inl L ++ memoWordsM M W inl ++ f2WordsM M W inl ++ imWordsM M W inl ++ lxWordsM M W inl ++
-    bindWordsM M W inl ++ appWordsM M ++ pwmWordsM M W inl
+    bindWordsM M W inl ++ appWordsM M ++ pwmWordsM M W inl ++ askWordsM M W inl ++ fstWordsM M inl ++ pair2WordsM M W inl ++
+    xlWordsM M inl
+
+/-- Their offsets. -/
+def offsJoinB : List Nat := (writesJoinB full 0 0 W_END).map Prod.fst
+
+/-- The 64-bit cells the text leaves with a value of its own: `writesJoinB` and the numbered walk's step. -/
+def writesJoinM (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) :=
+  writesJoinB M W inl L ++ stepWords
 
 /-- The 64-bit offsets written: the same list in both answers. -/
 def offsJoinM : List Nat := (writesJoinM full 0 0 W_END).map Prod.fst
@@ -104,24 +120,18 @@ def entryLayoutJoinC [XHost] : Contract Args2 where
     u32At t.regs.r14.toBitVec S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32) ∗
     u32At t.regs.r14.toBitVec S_HSAT ((x.old S_HSAT).setWidth 32) ∗
     b1Cell x x.oldB1
-  args x _ := x.inl < 2 ^ 64 ∧ x.L < 2 ^ 64
+  args x _ := x.inl < 2 ^ 64 ∧ x.L < 2 ^ 64 ∧ x.old S_WN_D1 = 0#64
   post x t _ := readCells t.regs.r14.toBitVec x.toArgs ∗
     cellsAt t.regs.r14.toBitVec (writesJoinM (ofL x.L) x.W x.inl x.L) ∗
     u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
     u32At t.regs.r14.toBitVec S_HSAT (BitVec.ofNat 32 HEIGHT_FIELD) ∗
     b1Cell x 0#32
   res x _ _ := W_SMALL_MIN ≤ x.L
-  ends x t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s ∧ a = Kraken.Labels.label! "cl_exhausted" ∧
-    x.L < W_SMALL_MIN ∧ s.regs.rsp = t.regs.rsp
+  ends x t a s := ConLecheX86.Prove.Exit.LeaveAt t a s ∧ x.L < W_SMALL_MIN ∧ s.regs.rsp = t.regs.rsp
   acc x t := WrOK t.regs.r14.toBitVec 4096 ∧
     (W_SMALL_MIN ≤ x.L → WrOK (at' x.W (ofL x.L).arena + BitVec.ofNat 64 OFF_B1) 4)
 
 /-! ## 6. The obligation and the closing -/
-
-/-- **The row's real obligation**: the text's `entry_layout` meets the contract. -/
-def EntryLayoutJoinMeets [XHost] : Prop :=
-  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.entry_layout k →
-    entryLayoutJoinC.Meets 0 (Kraken.Labels.label! "entry_layout")
 
 /-! ## 7. Facts about the words -/
 

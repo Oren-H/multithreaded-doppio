@@ -3,9 +3,6 @@ import ConLecheX86.Prove.F5c.CtAtC
 import ConLecheX86.Prove.F5c.ConstAtC
 import ConLecheX86.Prove.Env.Push
 import ConLecheX86.Prove.Store.GenMk
-import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
-import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.GenVarLemmas
 import ConLecheX86.M3a.LevelInstLink
 import ConLecheX86.Prove.F7.KFacts
@@ -16,7 +13,7 @@ open Kraken.X64
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Kept
-open ConLecheX86.Prove.Kept.Fresh (freshStore FreshWords FreshW NameOK)
+open ConLecheX86.Prove.Kept.Fresh (freshStore FreshW NameOK)
 
 namespace ConLecheX86.Prove.F5c.Lift.Facts
 
@@ -34,12 +31,8 @@ theorem entry_of_node {st : Store} {h : Handle} {v : Node} (hv : st.node? h = so
 theorem words_e (v : NodeE) : 3 ≤ (Node.e v).words := by
   cases v <;> simp only [Node.words] <;> (try split) <;> omega
 
-theorem words_l (v : NodeL) : (Node.l v).words = 3 := by cases v <;> rfl
-
 theorem words_n (v : NodeN) : 3 ≤ (Node.n v).words := by
   cases v <;> simp only [Node.words] <;> omega
-
-theorem words_const (n us : Handle) : (Node.e (.const n us)).words = 4 := rfl
 
 /-! ## Bit 11 after bit 10 is cleared -/
 
@@ -71,12 +64,8 @@ theorem XRel.congr {s s' : RState} {t : XImg} (hr : XRel s t) (hx : s'.xrec = s.
   · intro h hh; rw [hx]; exact hr.map h hh
   · intro h hh; rw [hx]; exact hr.big h hh
 
-theorem PairRel.congr {s s' : RState} {p : PairImg} (hr : PairRel s p) (h1 : s'.pair = s.pair)
-    (h2 : s'.pairLog = s.pairLog) : PairRel s' p := by
-  refine ⟨hr.ok, ?_, ?_, ?_, hr.vals⟩
-  · rw [h2]; exact hr.lg
-  · intro j hj; rw [h1]; exact hr.sets j hj
-  · intro j hj; rw [h1]; exact hr.big j hj
+theorem PairRel.congr {s s' : RState} {p : PairImg} {h : ConLecheX86.F2.Prove.Kept.PairHome.HImg} (hr : PairRel s p h) (h1 : s'.pairTab = s.pairTab) (h2 : s'.lgen = s.lgen)
+    (h3 : s'.pairLog = s.pairLog) : PairRel s' p h := ConLecheX86.Prove.Kept.PairRel.congr hr h1 h2 h3
 
 theorem SideRel.congr {s s' : RState} {r q : DImg} (hr : View.SideRel s r q) (h1 : s'.sideLog = s.sideLog)
     (h2 : s'.ruleC = s.ruleC) (h3 : s'.leqvC = s.leqvC) : View.SideRel s' r q := by
@@ -85,7 +74,7 @@ theorem SideRel.congr {s s' : RState} {r q : DImg} (hr : View.SideRel s r q) (h1
   · rw [h3]; exact hr.leqv i
 
 /-- The store with its R set changed has grown (M1's `Ext`: the node map, the top and the capacity are the same). -/
-theorem ext_res (st : Store) (r : HSet) : st.Ext { st with res := r } := ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+theorem ext_res (st : Store) (r : HSet) : st.Ext { st with res := r } := ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
 
 /-! ## The model's runs -/
 
@@ -100,21 +89,6 @@ theorem freshFor_shape {s s1 : RState} {fe : EnvV} {k : Handle} (h : s.freshFor 
     | none => rw [hm] at h; cases h
     | some p => rw [hm] at h; cases h; rfl
 
-theorem ctPutS_shape (s : RState) (k v : Handle) :
-    ∃ m, ConLecheX86.Compose.LinkF8.ctPutS s k v = { s with constTy := m } := by
-  unfold ConLecheX86.Compose.LinkF8.ctPutS
-  split
-  · exact ⟨_, rfl⟩
-  · exact ⟨s.constTy, rfl⟩
-
-theorem cvPutS_shape (s : RState) (k v : Handle) :
-    ∃ m, ConLecheX86.Compose.LinkF8.cvPutS s k v = { s with constVal := m } := by
-  unfold ConLecheX86.Compose.LinkF8.cvPutS
-  split
-  · exact ⟨_, rfl⟩
-  · exact ⟨s.constVal, rfl⟩
-
-/-- `ctPutS_shape` with what the new memo answers: an old answer or the put value. -/
 theorem ctPutS_live (s : RState) (k v : Handle) :
     ∃ m, ConLecheX86.Compose.LinkF8.ctPutS s k v = { s with constTy := m } ∧
       ∀ h w, m.get? h = some w → s.constTy.get? h = some w ∨ w = v := by
@@ -126,7 +100,6 @@ theorem ctPutS_live (s : RState) (k v : Handle) :
     · exact Or.inl ho
   · exact ⟨s.constTy, rfl, fun _ _ hw => Or.inl hw⟩
 
-/-- `cvPutS_shape` with what the new memo answers: an old answer or the put value. -/
 theorem cvPutS_live (s : RState) (k v : Handle) :
     ∃ m, ConLecheX86.Compose.LinkF8.cvPutS s k v = { s with constVal := m } ∧
       ∀ h w, m.get? h = some w → s.constVal.get? h = some w ∨ w = v := by
@@ -138,10 +111,17 @@ theorem cvPutS_live (s : RState) (k v : Handle) :
     · exact Or.inl ho
   · exact ⟨s.constVal, rfl, fun _ _ hw => Or.inl hw⟩
 
+/-- No node is kept where the value is none or the mark. -/
+theorem constTy_filter_none {o : Option Handle} (h : ∀ v, o = some v → v ≤ 1) : (o.filter fun i => decide (1 < i)) = none := by
+  cases o with
+  | none => rfl
+  | some v => exact Option.filter_some_neg (by have := h v rfl; simp; omega)
+
 theorem constTyAtFH_hit {fe : EnvV} {compute : Handle → RM Handle} {k v : Handle} {σ : RState}
-    (h : σ.constTy.get? k = some v) : constTyAtFH fe compute k σ = .ok (v, σ) := by
-  simp only [constTyAtFH, probeConstTy, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, pure,
-    StateT.pure, Except.bind, Except.pure, h]
+    (h : σ.constTy.get? k = some v) (h1 : 1 < v) : constTyAtFH fe compute k σ = .ok (v, σ) := by
+  have hf : ((some v).filter fun i => decide (1 < i)) = some v := Option.filter_some_pos (by simp [h1])
+  simp only [constTyAtFH, probeConstTyAt, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, pure,
+    StateT.pure, Except.bind, Except.pure, h, hf]
 
 /-- **A hit of T9.** -/
 theorem constValAtFH_hit {fe : EnvV} {compute : Handle → RM Handle} {k v : Handle} {σ : RState}
@@ -173,13 +153,5 @@ theorem viewE_of_decodeE {st : Store} {c : Handle} (hd : (st.decodeE c).isSome) 
   | some _ => rfl
 
 /-! ## The store's R set is not read by the views -/
-
-theorem node?_res (st : Store) (r : HSet) (h : Handle) : ({ st with res := r } : Store).node? h = st.node? h := rfl
-
-theorem nodes_res (st : Store) (r : HSet) (h : Handle) : ({ st with res := r } : Store).nodes[h]? = st.nodes[h]? :=
-  rfl
-
-theorem declOf_res (st : Store) (r : HSet) (h : Handle) : ({ st with res := r } : Store).declOf h = st.declOf h :=
-  rfl
 
 end ConLecheX86.Prove.F5c.Lift.Facts

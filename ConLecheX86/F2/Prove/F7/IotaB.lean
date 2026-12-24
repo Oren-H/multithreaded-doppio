@@ -49,9 +49,13 @@ def certsM (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : ConLecheX86.Prov
 def indexM (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : ConLecheX86.Prove.F7.IotaB.IdxA) (fe : EnvV) (e : Bool) : RM Bool :=
   iotaIndexOkHF2 fe e (K fe n e) x.d x.mI x.rP x.cnP x.ty (ConLecheX86.Prove.F7.IotaB.hs x.ms) (ConLecheX86.Prove.F7.IotaB.hs x.is)
 
+/-- The arguments of `iota_case_at` with the depth of the question, as `r8` holds it. -/
+structure CaseD extends ConLecheX86.Prove.F7.IotaB.CaseA where
+  D : BitVec 64
+
 /-- `iota_case_at`'s model at rank `n`. -/
-def caseM (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : ConLecheX86.Prove.F7.IotaB.CaseA) (fe : EnvV) (e : Bool) : RM Bool :=
-  iotaCase3HF2 fe e (K fe n e) x.isK x.induct (ConLecheX86.Prove.F7.IotaB.hs x.vs)
+def caseM (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : CaseD) (fe : EnvV) (e : Bool) : RM Bool :=
+  iotaCase3HF2 fe e (K fe n e) x.D.toNat x.isK x.induct (ConLecheX86.Prove.F7.IotaB.hs x.vs)
 
 /-! ## The contracts -/
 
@@ -71,18 +75,18 @@ def iotaCertsFullK (n : Nat) : Contract (KArgs V ConLecheX86.Prove.F7.IotaB.TBD)
 /-- **`iota_index_ok`** at rank `n`. -/
 def iotaIndexOkK (n : Nat) : Contract (KArgs V ConLecheX86.Prove.F7.IotaB.IdxA) := rmC V ConLecheX86.Prove.F7.IotaB.indexSig (indexM K n) n
 
+/-- `iota_case_at`'s signature (guarded). -/
+def caseSigD : KSig CaseD Bool :=
+  { regs := fun σ x t => ConLecheX86.Prove.F7.IotaB.CaseA.regs σ x.toCaseA t ∧ t.regs.r8.toBitVec = x.D, res := resB,
+    xcells := fun x => ConLecheX86.Prove.F7.IotaB.BufCells x.buf x.vs, xacc := fun x => ConLecheX86.Prove.F7.IotaB.BufAcc x.buf x.vs }
+
+theorem caseSigD_xcells (x : CaseD) : caseSigD.xcells x = ConLecheX86.Prove.F7.IotaB.BufCells x.buf x.vs := rfl
+
 /-- **`iota_case_at`** at rank `n`. -/
-def iotaCaseAtK (n : Nat) : Contract (KArgs V ConLecheX86.Prove.F7.IotaB.CaseA) := rmC V ConLecheX86.Prove.F7.IotaB.caseSig (caseM K n) n
+def iotaCaseAtK (n : Nat) : Contract (KArgs V CaseD) := rmC V caseSigD (caseM K n) n
 
 /-- **`leaf_guard`**: con-leche's `Expr.leafGuard`. -/
 def leafGuardK (nd : Nat) : Contract (KArgs V HH) := rmC V (ConLecheX86.Prove.F7.IotaB.leafSig nd) ConLecheX86.Prove.F7.IotaB.leafM fuelTop
-
-theorem piResidualK_eq (nd : Nat) : piResidualK V nd = rmC V (ConLecheX86.Prove.F7.IotaB.piResidualSig nd) piResidualM fuelTop := rfl
-theorem instSpineK_eq (nd : Nat) : instSpineK V nd = rmC V (ConLecheX86.Prove.F7.IotaB.instSpineSig nd) instSpineM fuelTop := rfl
-theorem iotaCertsFullK_eq (n : Nat) : iotaCertsFullK V K n = rmC V ConLecheX86.Prove.F7.IotaB.certsSig (certsM K n) n := rfl
-theorem iotaIndexOkK_eq (n : Nat) : iotaIndexOkK V K n = rmC V ConLecheX86.Prove.F7.IotaB.indexSig (indexM K n) n := rfl
-theorem iotaCaseAtK_eq (n : Nat) : iotaCaseAtK V K n = rmC V ConLecheX86.Prove.F7.IotaB.caseSig (caseM K n) n := rfl
-theorem leafGuardK_eq (nd : Nat) : leafGuardK V nd = rmC V (ConLecheX86.Prove.F7.IotaB.leafSig nd) ConLecheX86.Prove.F7.IotaB.leafM fuelTop := rfl
 
 end Contracts
 

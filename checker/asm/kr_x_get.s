@@ -11,6 +11,14 @@ kr_x_get:
     movl $1, %r9d
     cmpl $1, %esi
     je kr_x_get__find
+    movl $6, %r9d
+    cmpl $4, %esi
+    je kr_x_get__want
+    xorl %eax, %eax
+    retq
+kr_x_get__want:
+    cmpq $0, 536(%r14)
+    je kr_x_get__find
     xorl %eax, %eax
     retq
 kr_x_get__eager:
@@ -29,11 +37,8 @@ kr_x_get__eager:
     xorl %eax, %eax
     retq
 kr_x_get__find:
-    movabsq $11400714819323198485, %rax
-    imulq %rdi, %rax
-    movzbl 568(%r14), %ecx
-    shrq %cl, %rax
-    andq $-8, %rax
+    leaq (,%rdi,4), %rax
+    andq 560(%r14), %rax
     movq 880(%r14), %r8
 kr_x_get__probe:
     movq (%r8,%rax), %rdx
@@ -42,7 +47,11 @@ kr_x_get__probe:
     cmpl %edi, %edx
     je kr_x_get__hit
     addq $8, %rax
-    andq 560(%r14), %rax
+    testb $127, %al
+    jne kr_x_get__probe
+    subq $8, %rsp
+    callq kr_far_x
+    addq $8, %rsp
     jmp kr_x_get__probe
 kr_x_get__hit:
     shrq $32, %rdx

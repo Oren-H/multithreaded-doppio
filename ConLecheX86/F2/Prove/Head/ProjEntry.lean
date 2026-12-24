@@ -147,7 +147,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ng : Na
     have hl1 := hlive.ext hext1
     obtain ⟨-, -, -, hend, -⟩ := F5.HLB.live_facts2 hok1 hv1
     have hu := Spine.units3 (.e vp)
-    have hrd : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := h15 ▸ RdOK.of_wr (hacc.of_geom hgeo1).1.2.1
+    have hrd : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := h15 ▸ (hacc.of_geom hgeo1).1.2.1
     have hbx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = y.a.pe := Spine.zext32 hdi hpe32
     have hix : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat < x1.img.us.length := by rw [hbx]; omega
     have htag := Spine.tag32F2 hok1 hv1

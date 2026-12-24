@@ -1,8 +1,3 @@
-import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
-import X86WP.Loop.Tactic
-import AsmRead
-import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86.Prove.Store.GenVarLemmas
 import ConLecheX86.Prove.Store.GenLemmas
@@ -10,6 +5,7 @@ import ConLecheX86.Prove.Store.GenProbe
 import ConLecheX86.Prove.Store.Bits
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.Store.WordsSub
+import X86WP.Loop.Tactic
 
 open Kraken.X64
 
@@ -25,24 +21,7 @@ variable [XHost]
 theorem idx_off (b y z : BitVec 64) : b + y + z - b = y + z := by
   rw [BitVec.add_assoc, BitVec.add_comm b, BitVec.add_sub_cancel]
 
-theorem n_pos (g : GenImg) : 0 < g.n := Nat.two_pow_pos _
-
 theorem n_le (g : GenImg) (h : g.lg ≤ 56) : g.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) h
-
-/-- `rax` at the first probe: the byte offset of the home slot. -/
-theorem rax0_ok {v : Node} {g : GenImg} (h1 : 1 ≤ g.lg) (h2 : g.lg ≤ 56) :
-    genH64 v >>>
-      ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8
-        (BitVec.ofNat 64 (61 - g.lg)))))).toNat &&& 63) &&& 18446744073709551608#64 =
-      BitVec.ofNat 64 (8 * g.walk (g.home v) 0) := by
-  rw [shamt8 h1 h2]
-  apply BitVec.eq_of_toNat_eq
-  rw [home8 g v h1 h2, BitVec.toNat_ofNat]
-  have hh := g.home_lt v h1 h2
-  have hn := n_le g h2
-  show 8 * g.home v = 8 * ((g.home v + 0) % g.n) % 2 ^ 64
-  rw [Nat.add_zero, Nat.mod_eq_of_lt hh]
-  omega
 
 /-! ## Pure helpers of the probe and compare regions -/
 

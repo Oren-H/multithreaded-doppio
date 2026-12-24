@@ -107,8 +107,8 @@ theorem zone_arena {st : Store} {P pl : Nat} {us : List (BitVec 32)} (hwf : st.W
   ·
     have hent' : (cutTo st P).nodes[h]? = some ent := hent
     obtain ⟨hh, hs⟩ := cut_nodes_some hent'
-    refine FvrW.congr (bit11_of_getD (getD_take32 (by ((try simp only [Handle] at *); omega))))
-      ((fvrKids_of_node hwf hs).mono fun c hc => bit11_of_getD (getD_take32 (by
+    refine FvrW.congr (top5_of_getD (getD_take32 (by ((try simp only [Handle] at *); omega))))
+      ((fvrKids_of_node hwf hs).mono fun c hc => top5_of_getD (getD_take32 (by
         have := hc.1; ((try simp only [Handle] at *); omega)))) (har.fvr h ent hent')
 
 /-- **The payload of the zone image.** -/
@@ -140,7 +140,7 @@ theorem zone_imgok {st : Store} {P pl : Nat} {img0 img : StoreImg2} {g0 g : GenI
     (htab : ConLecheX86.F2.Flush.Rehash.TablesCut2 (cutTo st P) img0 img g0 g)
     (har : ArenaOK2 (cutTo st P) img.us) (hP : P ≤ st.top) (hb : BehindOK st img0.us) {sb : Nat}
     (hlow : ∀ j, j < P → ConLecheX86.Prove.Cap16.HalfCut sb (img0.us.getD j 0).toNat (img.us.getD j 0).toNat)
-    (hrm : RoomAt st P pl) :
+    (hrm : RoomAt st P pl) (hfl : img.fl ≤ P) (htie : ∀ h v, (cutTo st P).node? h = some v → h < img.fl → img.old.node? h = some v) :
     StoreImgOK2 ({ cutTo st P with cap := pl } : Store) { img with us := img.us.take pl, top := P, limit := pl } where
   wf2 := zone_wf hwf hT hP2 hPpl hpl
   arena := zone_arena hwf.toWF (no_straddle2 hwf hT) hP2 hPpl hpl har
@@ -150,6 +150,8 @@ theorem zone_imgok {st : Store} {P pl : Nat} {img0 img : StoreImg2} {g0 g : GenI
   tlam := htab.tlam.congr (fun _ => rfl)
   tpi := htab.tpi.congr (fun _ => rfl)
   behind := zone_behind hP hPpl hpl hb har hlow hrm
+  floor := hfl
+  tie := htie
 
 /-- A 64-bit read at or above `P` is the entry's. -/
 theorem u64At_high {us0 us : List (BitVec 32)} {P j : Nat} (hhigh : ∀ j, P ≤ j → us.getD j 0 = us0.getD j 0)
@@ -160,7 +162,7 @@ theorem u64At_high {us0 us : List (BitVec 32)} {P j : Nat} (hhigh : ∀ j, P ≤
 theorem arena_uncut {st : Store} {P : Nat} {us0 us : List (BitVec 32)} (hwf : st.WF2) (har0 : ArenaOK2 st us0)
     (hlen : us.length = us0.length) (hhigh : ∀ j, P ≤ j → us.getD j 0 = us0.getD j 0)
     (har : ArenaOK2 (cutTo st P) us) : ArenaOK2 st us := by
-  have hagree := bit11_agree_below hwf.toWF (us := us0) (us' := us) (P := P)
+  have hagree := top5_agree_below hwf.toWF (us := us0) (us' := us) (P := P)
     (fun g e hg _ => har0.fvr g e hg) (fun g e hg hgP => har.fvr g e (by rw [cut_nodes hgP]; exact hg))
   refine ⟨hlen.trans har0.len, har.unit0, har.unit1, fun h ent hent => ?_, fun h ent hent => ?_⟩
   by_cases hh : h < P
@@ -182,7 +184,7 @@ theorem arena_uncut {st : Store} {P : Nat} {us0 us : List (BitVec 32)} (hwf : st
       (har0.fvr h ent hent)
     by_cases hcP : c < P
     · exact hagree c hcP hc.2
-    · exact bit11_of_getD (hhigh c (Nat.le_of_not_lt hcP))
+    · exact top5_of_getD (hhigh c (Nat.le_of_not_lt hcP))
 
 /-- **Step 1's payload units stand for the uncut store.** -/
 theorem payload_uncut {st : Store} {P : Nat} {us0 us : List (BitVec 32)} (hp0 : PayloadOK2 st us0)

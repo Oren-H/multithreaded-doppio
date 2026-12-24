@@ -10,7 +10,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7aCode
 import ConLecheX86.F2.Prove.F7.G7aSpec
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
@@ -43,8 +42,9 @@ open_if_ns ConLecheX86.Prove
 open_if_ns ConLecheX86.Prove.F7.FormerNeverZero
 open ConLecheX86.Prove.F7.FormerSortLoop (zext32 wpS_ent end_any live_of_decode forall_kids2)
 open ConLecheX86.Prove.F7.FnzBase (CRest crec_cells EnvState)
-open ConLecheX86.F2.Prove.F7.FnzBase (crec_where lsnode)
-open ConLecheX86.Prove.F7.FnzFrame (sub40_toNat frame40 FrameCells FrameS frame_rel40 t_of_s40 ret_mem40)
+open ConLecheX86.F2.Prove.F7.FnzBase (crec_where)
+open ConLecheX86.Prove.F7.FnzFrame (sub40_toNat frame40 t_of_s40 ret_mem40)
+open ConLecheX86.F2.Prove.F7.FnzFrame (FrameCellsD FrameSD frame_rel40D)
 
 /-- The tag the machine reads from unit `h` is the node's tag. -/
 theorem tag_valU {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Nat} {e : NodeE}
@@ -95,7 +95,7 @@ def sigFNZ : KSig FNZB Bool :=
 
 /-- Its model function at rank `n`. -/
 noncomputable def modelFNZ (n : Nat) : FNZB → EnvV → Bool → RM Bool :=
-  fun y fe e => formerNeverZeroHF2 fe e (K fe n e) y.cvT y.caps y.usL
+  fun y fe e => formerNeverZeroHF2 fe e (K fe n e) y.D.toNat y.cvT y.caps y.usL
 
 /-- Its outcomes are `rmC`'s (`rmCX.outcome_eq`, by `rfl`). -/
 theorem outcomeCL (n d : Nat) (a : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) FNZB) (F : SepProp) (ra : Int64)
@@ -181,13 +181,13 @@ def cuts (n : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) FNZB) (R
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
         ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim x.φ x.e ∗ x.a.vs.cells ∗
           memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R))
-    | .res _ => fun _ => SepProp.Satisfies (FrameCells ra t ∗
+    | .res _ => fun _ => SepProp.Satisfies (FrameCellsD ra t x.a.D ∗
         ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim x.φ x.e ∗ x.a.vs.cells ∗
           memRegion x.lo ((t.regs.rsp.toBitVec - 40#64).toNat - x.lo.toNat)) ∗ R))
-    | .resend .. => fun _ => SepProp.Satisfies (FrameCells ra t ∗
+    | .resend .. => fun _ => SepProp.Satisfies (FrameCellsD ra t x.a.D ∗
         ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim x.φ x.e ∗ x.a.vs.cells ∗
           memRegion x.lo ((t.regs.rsp.toBitVec - 40#64).toNat - x.lo.toNat)) ∗ R))
-    | .walk .. => fun _ => SepProp.Satisfies (FrameCells ra t ∗
+    | .walk .. => fun _ => SepProp.Satisfies (FrameCellsD ra t x.a.D ∗
         ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim x.φ x.e ∗ x.a.vs.cells ∗
           memRegion x.lo ((t.regs.rsp.toBitVec - 40#64).toNat - x.lo.toNat)) ∗ R))
   meas
@@ -203,7 +203,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero
     (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) FNZB) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts W K n x R ra t).Region ((formerNeverZeroC W K n).Outcome 0 x R ra t) .entry := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨⟨h14, h15, ⟨hdi, hsi, hdx, hcx, hdecs, hlty⟩, hrep, hφn, hφt, hlo, -⟩,
+  obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨⟨h14, h15, ⟨hdi, hsi, hdx, hcx, hdecs, hlty, hr8D⟩, hrep, hφn, hφt, hlo, -⟩,
     hxi⟩, ⟨hacc, hxacc, harea⟩⟩ := hpre
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc.1.1
   have hty32 : x.a.cvT.type < 2 ^ 32 := hlty.lt32 hrep.1.wf
@@ -239,10 +239,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero
         by rw [← hsaved.2.2.2.2.1]; exact h14, by rw [← hsaved.2.2.2.2.2]; exact h15,
         by rw [← hsp]; exact hal, by rw [← hsp]; unfold cStackSlack at hlo ⊢; omega,
         by rw [← hsp]; exact harea, hlo, hφn, hφt, rfl, hlty, hrep, hacc, hxi, hxacc, hlty, hdecs⟩
-    · simp only [FrameCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
+    · simp only [FrameCellsD, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
       rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hEC,
         crec_cells base ws o (by omega), ← hax, ← hdi, ← h14, ← hsp, sub40_toNat (by omega),
-        ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
+        ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1, ← hr8D]
       xsep hm
     · exact Nat.lt_of_lt_of_le (Nat.add_lt_add_right hty32 4) (by decide)
 
@@ -264,15 +264,15 @@ theorem r_res {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.c
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hcur
   obtain ⟨htag1, hfl1, hw1, hw2, hw32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hv
   have hB1 : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB]; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB]; exact hacc.1.2.1
   have hax0 : s.regs.rax.toBitVec.toNat < x.x.img.us.length := by omega
   have hax2 : s.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by omega
-  refine wpS_ent (P' := FrameS ra t s.regs.rsp.toBitVec ∗
+  refine wpS_ent (P' := FrameSD ra t x.a.D s.regs.rsp.toBitVec ∗
       ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim x.φ x.e ∗ x.a.vs.cells ∗
         memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) ?_ ?_
-  · rw [frame_rel40 hb, ← hsp]
+  · rw [frame_rel40D hb, ← hsp]
     exact fun _ h => h
-  simp only [FrameS, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
+  simp only [FrameSD, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   simp only [hS, hB]
   xrun hk
   ·
@@ -290,8 +290,8 @@ theorem r_res {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.c
       have hlt : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
       simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at ht ⊢
       omega
-    · rw [frame_rel40 hb, ← hsp]
-      simp only [FrameS, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
+    · rw [frame_rel40D hb, ← hsp]
+      simp only [FrameSD, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
       simp only [hS, hB]
       xsep hm
     · exact Nat.lt_of_lt_of_le (by decide : 2 < 4) (Nat.le_add_left 4 cur)
@@ -310,8 +310,8 @@ theorem r_res {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.c
     · exact ⟨hsp, hdf, hkept, h14, h15, hbx, hbp, h12, h13, ld_hiU hax hpk.2 hb32, hS14, hB15, hal,
         hlo1, harea, hlo, hφn, hφt, hmod.trans (piResultS_pi hrep.1.wf hv), hlb, hrep, hacc, hxi,
         hxacc, hlty, hdecs⟩
-    · rw [frame_rel40 hb, ← hsp]
-      simp only [FrameS, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
+    · rw [frame_rel40D hb, ← hsp]
+      simp only [FrameSD, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
       simp only [hS, hB]
       xsep hm
     · exact Nat.add_lt_add_right hbw 4

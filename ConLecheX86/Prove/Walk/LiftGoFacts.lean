@@ -73,22 +73,6 @@ theorem and_m16_toNat (y : BitVec 64) : (y &&& 18446744073709551600#64).toNat = 
   have := y.isLt
   omega
 
-/-- **The slot address of the text** (`((key * HC) >> 44) & -16`, plus the area's address, plus kind 3's offset) is
-the area's byte `16 j`, `j = kslot 3 (slotOf key)`, with no wrap. -/
-theorem slot_addr (wbase key : BitVec 64) (hw : wbase.toNat + 8 * aWords ≤ 2 ^ 64) :
-    (wbase + ((11400714819323198485#64 * key) >>> 44 &&& 18446744073709551600#64) + 3145728#64).toNat =
-      wbase.toNat + 16 * kslot liftKind (slotOf key) := by
-  have hs := slotOf_lt key
-  have e1 : ((11400714819323198485#64 * key) >>> 44 &&& 18446744073709551600#64).toNat = 16 * slotOf key := by
-    rw [and_m16_toNat, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
-    unfold slotOf WHC
-    rw [BitVec.mul_comm, Nat.div_div_eq_div_mul]
-  have hw' := wbase.isLt
-  unfold kslot liftKind at *
-  simp only [kSlots, aWords, kWords] at *
-  rw [BitVec.toNat_add, BitVec.toNat_add, e1, BitVec.toNat_ofNat]
-  omega
-
 open ConLecheX86.Link in
 /-- A bound variable past the cutoff, at a cursor below the saturation: `c ≤ i < 2^16`. -/
 theorem bvar_lt {st : Store} (hwf : st.WF) {h : Handle} {i c : Nat} (hv : st.viewE? h = some (.bvar i))

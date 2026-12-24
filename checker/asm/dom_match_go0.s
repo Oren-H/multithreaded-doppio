@@ -15,14 +15,8 @@ dom_match_go0__app:
     cmpb $1, 0(%r15,%rcx,4)
     jne dom_match_go0__app_nb
     movq 8(%r15,%rcx,4), %rax
-    cmpq %r11, %rax
-    jae dom_match_go0__no
     negq %rax
     movl -4(%r10,%rax,4), %r9d
-    je dom_match_go0__app_w
-    cmpw $0, 2(%r15,%r9,4)
-    jne dom_match_go0__no
-dom_match_go0__app_w:
     cmpl %r8d, %r9d
     jne dom_match_go0__no
 dom_match_go0__app_f:

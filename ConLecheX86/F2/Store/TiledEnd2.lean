@@ -7,13 +7,8 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Model.Store
 
-/-- `x` is 2 or the end of a node of `st` (the `hend` of `TiledTo2.of_splitN`). -/
 def EndOr2 (st : Store) (x : Nat) : Prop :=
   x = 2 ∨ ∃ (g : Handle) (e : Entry), st.nodes[g]? = some e ∧ g + e.node.units = x
-
-/-- A node of `st` ends one unit below `x`. -/
-def EndBelow (st : Store) (x : Nat) : Prop :=
-  ∃ (g : Handle) (e : Entry), st.nodes[g]? = some e ∧ g + e.node.units + 1 = x
 
 /-- A walk that starts at an even unit and is not empty starts with a node. -/
 theorem TilesS2.node_at_even {st : Store} {a b : Nat} (h : TilesS2 st a b) (hab : a ≠ b) (hev : a % 2 = 0) :
@@ -22,27 +17,6 @@ theorem TilesS2.node_at_even {st : Store} {a b : Nat} (h : TilesS2 st a b) (hab 
   | refl => exact absurd rfl hab
   | node _ _ ent hn _ => exact ⟨ent, hn⟩
   | pad _ _ hodd _ _ => exact absurd hodd (by omega)
-
-/-- **The walk's end**: from a start that is 2 or a node's end, the end is 2 or a node's end, or a node ends one
-unit below it (a trailing pad). The second conjunct covers a walk that starts at a node. -/
-theorem TilesS2.end_or {st : Store} {a b : Nat} (h : TilesS2 st a b) :
-    (EndOr2 st a → EndOr2 st b ∨ EndBelow st b) ∧
-    ((∃ e : Entry, st.nodes[a]? = some e) → a ≠ b → EndOr2 st b ∨ EndBelow st b) := by
-  induction h with
-  | refl a =>
-    exact ⟨fun hE => Or.inl hE, fun _ hne => absurd rfl hne⟩
-  | node a b ent hn _ ih =>
-    have hE : EndOr2 st (a + ent.node.units) := Or.inr ⟨a, ent, hn, rfl⟩
-    exact ⟨fun _ => ih.1 hE, fun _ _ => ih.1 hE⟩
-  | pad a b hodd hnone hrest ih =>
-    refine ⟨fun hE => ?_, fun ⟨e, he⟩ _ => by rw [hnone] at he; cases he⟩
-    by_cases hb : a + 1 = b
-    ·
-      rcases hE with h2 | ⟨g, e, hg, hge⟩
-      · exact absurd hodd (by omega)
-      · exact Or.inr ⟨g, e, hg, by ((try simp only [Handle] at *); omega)⟩
-    ·
-      exact ih.2 (hrest.node_at_even hb (by omega)) hb
 
 /-- **Where a pad sits in a walk**: in `TilesS2 st a b` from a start that is 2 or a node's end (or a node's start), a
 pad unit `u` of the store in `[a, b)` has a node ending at it, and a node starting right after it or `u + 1 = b`. -/
@@ -90,8 +64,6 @@ theorem TiledS2.pad_class {st : Store} {PT : Nat} (ht : TiledS2 st PT) (u : Nat)
       ((∃ e : Entry, st.nodes[u + 1]? = some e) ∨ u + 1 = PT) :=
   (TilesS2.pad_class ht).1 (Or.inl rfl) u h2 hu hpad
 
-/-- The walk, with the pads' zero asked only of the pads inside the walk (`TilesS2.toTiles2` asks it of every pad
-below the top). -/
 theorem TilesS2.toTiles2W {st : Store} {us : List (BitVec 32)} (hwf : st.WF2)
     {a b : Nat} (h : TilesS2 st a b)
     (hz : ∀ u, a ≤ u → u < b → st.PadAt u → (us.getD u 0).toNat % 256 = 0)

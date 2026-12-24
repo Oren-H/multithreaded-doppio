@@ -27,46 +27,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Pins
 
 /-! ### The general form: what follows the lines read is handed on -/
 
-/-- **`entriesF` does not look past the lines it reads**: on success with the lines `rest` left, the same lines
-followed by `ls'` read the same way and leave `rest ++ ls'`. -/
-theorem entriesF_append {anonH lzH : Handle} (ls' : Lines) :
-    ∀ {ls : Lines} {tab tab' : Array HVal} {rest : Lines} {st st' : Store},
-      entriesFF2 anonH lzH ls tab st = some ((tab', rest), st') →
-      entriesFF2 anonH lzH (ls ++ ls') tab st = some ((tab', rest ++ ls'), st')
-  | [], tab, tab', rest, st, st', h => by
-    simp [entriesFF2, need] at h
-  | l :: ls, tab, tab', rest, st, st', h => by
-    rw [List.cons_append]
-    simp only [entriesFF2] at h ⊢
-    by_cases hl : (l == lit "]}") = true
-    · simp only [hl, ite_true, sb_pure_eq_some, Prod.mk.injEq] at h ⊢
-      obtain ⟨⟨rfl, rfl⟩, rfl⟩ := h
-      exact ⟨⟨rfl, rfl⟩, rfl⟩
-    · simp only [hl, Bool.false_eq_true, ite_false] at h ⊢
-      cases he : rdEntryLine l with
-      | none => simp [he, need] at h
-      | some p =>
-        obtain ⟨e, more⟩ := p
-        cases more with
-        | true =>
-          simp only [he] at h ⊢
-          obtain ⟨v, st1, h1, h2⟩ := sb_bind_eq_some.1 h
-          exact sb_bind_eq_some.2 ⟨v, st1, h1, entriesF_append ls' h2⟩
-        | false =>
-          simp only [he] at h ⊢
-          obtain ⟨v, st1, h1, h2⟩ := sb_bind_eq_some.1 h
-          refine sb_bind_eq_some.2 ⟨v, st1, h1, ?_⟩
-          cases ls with
-          | nil => simp [need] at h2
-          | cons l' ls'' =>
-            simp only [List.cons_append] at h2 ⊢
-            by_cases hl' : (l' == lit "]}") = true
-            · simp only [hl', ite_true, sb_pure_eq_some, Prod.mk.injEq] at h2 ⊢
-              obtain ⟨⟨rfl, rfl⟩, rfl⟩ := h2
-              exact ⟨⟨rfl, rfl⟩, rfl⟩
-            · simp only [hl', Bool.false_eq_true, ite_false] at h2
-              simp [need] at h2
-
 noncomputable def entriesPre (anonH lzH : Handle) : Lines → Array HVal → SB (Array HVal)
   | [], tab => pure tab
   | l :: ls, tab =>
@@ -102,32 +62,6 @@ theorem entriesPre_snoc {anonH lzH : Handle} {l : List UInt8} {e : PEnt} {v : HV
         simp only [List.cons_append, entriesPre, he']
         rw [ConLecheX86.Prove.Pins.sb_bind_of h1]
         exact entriesPre_snoc he h2 hv
-
-/-- **The invariant read off**: after the entry lines `pre` (each with its comma) the one-pass reader goes on
-from the table and the store they interned to. -/
-theorem entriesF_pre {anonH lzH : Handle} (rest : Lines) :
-    ∀ {pre : Lines} {tab tab1 : Array HVal} {st st1 : Store},
-      entriesPre anonH lzH pre tab st = some (tab1, st1) →
-      entriesFF2 anonH lzH (pre ++ rest) tab st = entriesFF2 anonH lzH rest tab1 st1
-  | [], tab, tab1, st, st1, h => by
-    simp only [entriesPre, sb_pure_eq_some] at h
-    obtain ⟨rfl, rfl⟩ := h
-    rfl
-  | l :: pre, tab, tab1, st, st1, h => by
-    simp only [entriesPre] at h
-    cases he : rdEntryLine l with
-    | none => simp [he, need] at h
-    | some p =>
-      obtain ⟨e, c⟩ := p
-      cases c with
-      | false => simp [he, need] at h
-      | true =>
-        simp only [he] at h
-        obtain ⟨v, st2, h1, h2⟩ := sb_bind_eq_some.1 h
-        rw [List.cons_append]
-        simp only [entriesFF2, ConLecheX86.Prove.Pins.rdEntryLine_close he, Bool.false_eq_true, ite_false, he]
-        rw [ConLecheX86.Prove.Pins.sb_bind_of h1]
-        exact entriesF_pre rest h2
 
 /-- The closing line `]}`. -/
 theorem entriesF_close {anonH lzH : Handle} (rest : Lines) (tab : Array HVal) (st : Store) :

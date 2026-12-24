@@ -12,7 +12,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7
 namespace ConLecheX86.Prove.F11.G4.P0bRCalls
 
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P0b ConLecheX86.Prove.F11.G4.P0bCuts
-open ConLecheX86.Prove.F11.G4.P0bCode (code code_eq_text)
 
 set_option linter.unusedSectionVars false
 
@@ -38,7 +37,7 @@ macro_rules
   | `(tactic| xdropC $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-! ### A pure fact taken out of a separating conjunction, at any place (`xpd`) -/

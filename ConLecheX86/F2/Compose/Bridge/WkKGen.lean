@@ -1,24 +1,12 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.Prove.F11.Tbl.Contracts
+import ConLecheX86Text.Version26
 import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.Prove.F11.G0.Contracts
 import ConLecheX86.Prove.F11.G0.Contracts2
-import ConLecheX86.Prove.F7.KFacts
-import ConLecheX86.Prove.F11.WalkArena
-import ConLecheX86.M4b.Proof.Install
-import X86WP.Mech.Conseq
-import ConLecheX86.Prove.F11.Iota.PartsOfForms
 import ConLecheX86.Prove.F10.Mk0
-import ConLecheX86.Prove.Store.GenMakers
-import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.Prove.View.RBitsIntern
-import ConLecheX86.Compose.Bridge.Inst1
 import AsmRead
-import Kraken.X64.Parser
-import ConLecheX86.M4b.Proof.Facts.ExprOps
-import X86WP.Loop.Tactic
 import ConLecheX86.F2.Compose.Bridge.DropVarsK
 import ConLecheX86.F2.Compose.Bridge.WkGen
 import ConLecheX86.F2.Compose.Bridge.Inst1
@@ -26,6 +14,7 @@ import ConLecheX86.F2.Compose.Bridge.Sort
 import ConLecheX86.F2.Prove.F11.G0.DropVars
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.F11.G0.DropVarsText
 
 open Kraken.X64
 
@@ -95,8 +84,8 @@ theorem wkK_made (B S lo : BitVec 64) (st st' : Store) (wi : WkImg T.V) (v : Nod
         hkg⟩, hφ, ConLecheX86.F2.Prove.F7.KPadsKept.trans hx0 hext hpk0 (ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso0.top hgr.old)⟩, henv0⟩,
     ⟨StoreAcc2.of_grow hsa hgr, G.upd_acc hta hgb hgl, hea, hra, hka⟩, hlok, ?_⟩
   · obtain ⟨t1, t2, t3, t4, t5, t6⟩ := hgr.tabs
-    obtain ⟨u1, u2, u3, u4, u5, u6⟩ := hgeo.2.2
-    exact ⟨t1.trans u1, t2.trans u2, t3.trans u3, t4.trans u4, t5.trans u5, t6.trans u6⟩
+    obtain ⟨⟨u1, u2, u3, u4, u5, u6⟩, v1, v2⟩ := hgeo.2.2
+    exact ⟨⟨t1.trans u1, t2.trans u2, t3.trans u3, t4.trans u4, t5.trans u5, t6.trans u6⟩, hgr.keep.1.trans v1, hgr.keep.2.trans v2⟩
   · rw [wkK_cells]
     unfold ConLecheX86.F2.Prove.F7.KCells wkKFr
     refine entails_trans ?_ (sepConj_mono_left (sepConj_mono_right (sepConj_mono_left
@@ -191,7 +180,7 @@ theorem inst1WC_wkK_of_inst1C (T : ConLecheX86.F2.Prove.F11.TierI) {nd nw : Nat}
 /-! ## The row's result -/
 
 theorem dropVarsK_meets (T : ConLecheX86.F2.Prove.F11.TierI) (G : TGen T.V) {nd nw : Nat} (hnd : 32 + nw ≤ nd)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_drop_vars k)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_drop_vars k)
     (hlz : ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     (hso : ConLecheX86.F2.Prove.Store.MkSort.mkSortC.Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (hi1 : (ConLecheX86.F2.Prove.F11.Dread.inst1C T nw).Meets 0 (Kraken.Labels.label! "inst1_m")) :

@@ -95,7 +95,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   have heA : EnvAcc g'.x.env := hacc.2.2.1
   obtain ⟨hwE0, hwE1, hwE2, hwE3⟩ := heA
   obtain rfl := ho.fway.rbp
-  obtain ⟨-, -, -, -, ht32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hok (by rw [LiveE, ho.view]; rfl : LiveE g'.σ.store g'.s.t)
+  obtain ⟨-, -, -, -, ht32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hok (by obtain ⟨_, hv⟩ := ho.view; rw [LiveE, hv]; rfl : LiveE g'.σ.store g'.s.t)
   have hbn : s.regs.rbx.toBitVec.toNat = g'.s.t := by rw [ho.rbx, BitVec.toNat_ofNat]; omega
   have hpn : ∀ q' : MachineData, (q'.regs.rbp = s.regs.rbp ∧ q'.regs.rsp = s.regs.rsp ∧ q'.df = s.df ∧ q'.regs.r14 = s.regs.r14 ∧ q'.regs.r15 = s.regs.r15) →
       (q'.regs.rbx = s.regs.rbx ∧ q'.regs.r13 = s.regs.r13 ∧ q'.regs.r12 = s.regs.r12) →
@@ -111,7 +111,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   clear hmem
   rw [hM] at hpn ⊢
   rw [← h14, ← h15] at hpn ⊢
-  xrun hk
+  xstep 4
   case ht =>
     rename_i h4
     rw [hdx] at h4
@@ -128,7 +128,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   have h8u : (Node.e (NodeE.const nm us)).units = 8 := by first | rfl | simp [Node.units, Node.small, Node.words]
   rw [h8u] at hsp8
   obtain ⟨hu2, hu3⟩ := u64At_pack (show u64At g'.x.img.us (cur + 2) = pack nm us from hfl) hnm32 hus32
-  obtain ⟨hS2, -, -, -, hS32, -, htl, hi64, hS6, vS, hvS⟩ := proj_words hok ho.view
+  obtain ⟨hS2, -, -, -, hS32, -, htl, hi64, hS6, vS, hvS⟩ := proj_words hok ho.view.choose_spec
   have hno : ¬ Fits g'.x.img.us g'.x.env.ews S i nm l.length acc.length → openRest (runP K C n y) g'.s S i z e g'.σ = openBuild (runP K C n y) g'.s g'.σ :=
     fun hF => rest_no (P := runP K C n y) hfn hv hargs henv hvn hvS hlen hF
   have hnmb : nm + 5 < g'.x.img.us.length := ConLecheX86.F2.Prove.Env.name_word_lt hok hvn
@@ -143,7 +143,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   rw [hdx, hax]
   obtain ⟨oc, hoc⟩ : ∃ oc, oc = nw g'.x.img.us nm := ⟨_, rfl⟩
   have hoc32 : oc < 2 ^ 32 := hoc ▸ nw_ltU _ _
-  xrun hk
+  xstep 5
   case ht =>
     rename_i hz
     rw [hrnN] at hz
@@ -156,7 +156,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   have hb1 : oc + 6 ≤ g'.x.env.ews.length := by have := rc.1; omega
   clear hz
   rw [hrnN, sw_nwU, ← hoc]
-  xrun hk
+  xstep 3
   case ht =>
     rename_i hz
     rw [idx_o hoc32] at hz
@@ -172,7 +172,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   rw [hbn, haS]
   obtain ⟨os, hos⟩ : ∃ os, os = nw g'.x.img.us S := ⟨_, rfl⟩
   have hos32 : os < 2 ^ 32 := hos ▸ nw_ltU _ _
-  xrun hk
+  xstep 4
   case ht =>
     rename_i hz
     rw [hrSN] at hz
@@ -185,7 +185,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   rw [← hos] at rS2 hpb
   have hb2 : os + 6 ≤ g'.x.env.ews.length := by have := rS2.1; omega
   rw [hrSN, sw_nwU, ← hos]
-  xrun hk
+  xstep 3
   case ht =>
     rename_i hz
     rw [idx_o hos32] at hz
@@ -207,7 +207,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   have hrub : ru.toNat + 4 ≤ g'.x.img.us.length := by rw [hruN]; exact hus4
   have hau : BitVec.setWidth 64 (g'.x.img.us.getD (cur + 3) 0#32) = ru := by
     rw [show g'.x.img.us.getD (cur + 3) 0#32 = BitVec.ofNat 32 us from hu3, hru]; exact zx hus32
-  xrun hk
+  xstep 2
   obtain ⟨m', hm'⟩ : ∃ m', m' = fld (g'.x.env.ews.getD q 0#64) 0 32 := ⟨_, rfl⟩
   have hm32 : m' < 2 ^ 32 := by rw [hm']; exact Nat.mod_lt _ (by decide)
   have hl64 : l.length < 2 ^ 64 := ConLecheX86.F2.Prove.F7.ReduceProj.ls_len_lt hok hls
@@ -216,8 +216,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
     rw [← hos] at h5
     rw [h5, hm', hq]; rfl
   rw [hdx, hau, idx_o hq32, sw_ofNat, ← hm']
-  xstep
-  xstep
+  xstep 5
   case ht =>
     rename_i hz
     rw [hruN, hcount] at hz
@@ -248,7 +247,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
       acc.length = fld (g'.x.env.ews.getD (p + 1) 0#64) 0 32 + fld (g'.x.env.ews.getD p 0#64) 32 32 ∧ i < fld (g'.x.env.ews.getD p 0#64) 32 32 := fun hF => by
     have h7 := hF.2.2.2.2.2.2
     rw [← hos, ← hp] at h7; exact h7
-  xrun hk
+  xstep 12
   case ht =>
     rename_i hz
     rw [idx_o hp32] at hz
@@ -270,6 +269,7 @@ theorem r_ph {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
     simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hz
     omega
   · rename_i hz1 hz2 hz3
+    xrun hk stops ["wm_run__pt"]
     rw [idx_o hp32] at hz1
     rw [ix1, ofNat_toNat32 hp32, hi_ofNat, sw_ofNat] at hz2
     rw [hS6', ofNat_toNat32 hp32, hi_ofNat] at hz3

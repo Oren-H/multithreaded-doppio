@@ -14,7 +14,7 @@ theorem node?_below (hag : SrcAgree src st sb) {h : Handle} (hh : h < sb) {v : N
     (hv : src.node? h = some v) : st.node? h = some v := by
   simp only [Store.node?, Option.map_eq_some_iff] at hv ⊢
   obtain ⟨ent, he, rfl⟩ := hv
-  exact ⟨ent, hag h ent hh he, rfl⟩
+  exact ⟨ent, hag.1 h ent hh he, rfl⟩
 
 theorem viewE?_below (hag : SrcAgree src st sb) {h : Handle} (hh : h < sb) {v : NodeE}
     (hv : src.viewE? h = some v) : st.viewE? h = some v := by
@@ -111,7 +111,8 @@ theorem decodeE_below (hag : SrcAgree src st sb) {h : Handle} (hh : h < sb) {e :
   induction e generalizing h with
   | bvar i => exact decodeE_intro (v := .bvar i) (viewE?_below hag hh (decodeE_bvar_inv hd))
   | fvar idx ty ih =>
-    obtain ⟨t, hv, h1, ht⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, t, hi, hv, h1, ht⟩ := decodeE_fvar_inv hd
+    rw [hi, ← hag.2]
     exact decodeE_intro (viewE?_below hag hh hv) h1 (ih (Nat.lt_trans h1 hh) ht)
   | sort u =>
     obtain ⟨uh, hv, h1, hu⟩ := decodeE_sort_inv hd
@@ -154,7 +155,7 @@ theorem decodeE_below (hag : SrcAgree src st sb) {h : Handle} (hh : h < sb) {e :
 
 /-- The one-directional agreement survives an extension of the makers' store. -/
 theorem SrcAgree.ext (hag : SrcAgree src st sb) {st' : Store} (hx : Ext st st') : SrcAgree src st' sb :=
-  fun h ent hh he => hx.nodes h ent (hag h ent hh he)
+  ⟨fun h ent hh he => hx.nodes h ent (hag.1 h ent hh he), hx.ctx.trans hag.2⟩
 
 /-- **A node of the read store below the scratch base agrees with itself in the makers' store**, at every
 decoder (the premise `Promoted.of_low` asks for). -/

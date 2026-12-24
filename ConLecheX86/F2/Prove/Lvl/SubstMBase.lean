@@ -1,5 +1,4 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.F2.Prove.Lvl.Subst
+import ConLecheX86.F2.Prove.Lvl.SubstFacts
 import ConLecheX86.F2.Prove.Lvl.SubstMC
 import ConLecheX86.F2.Prove.F5c.LPModel
 import ConLecheX86.F2.Prove.F5c.ILPGoFacts
@@ -182,9 +181,6 @@ def codeG : Program := g0 ++ g1 ++ g2 ++ g3 ++ g4 ++ g5 ++ g6 ++ g7 ++ g8 ++ g9
 
 /-- The file: the two functions. -/
 def code : Program := codeW ++ codeG
-
-/-- The blocks above are the reader's reading of the text's file. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lvl_subst_m := by rfl
 
 /-! ## The memo -/
 

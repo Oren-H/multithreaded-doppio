@@ -1,6 +1,6 @@
-import ConLecheX86.Prove.Kept.PmGetC
-import X86WP.Heap.FldSimp
+import ConLecheX86.Prove.Kept.View
 import X86WP.Loop.Tactic
+import X86WP.Heap.FldSimp
 import Kraken.X64.Parser
 
 open Kraken.X64
@@ -11,72 +11,7 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Kept.PmGet
 
-def b0 : Program := ⸨prog|
-pm_get:
-  movq %rsi, %rdx
-  shlq $32, %rdx
-  orq %rdi, %rdx
-  movabsq $11400714819323198485, %rax
-  imulq %rdx, %rax
-  movzbl 600(%r14), %ecx
-  shrq %cl, %rax
-  andq $-32, %rax
-  addq 896(%r14), %rax
-  movzbl 1240(%r14), %ecx
-  cmpq %rdx, 0(%rax)
-  jne pm_get__way1
-  cmpb %cl, 9(%rax)
-  jne pm_get__way1
-  movzbl 8(%rax), %eax
-  addl $1, %eax
-  retq⸩
-
-def b1 : Program := ⸨prog|
-pm_get__way1:
-  cmpq %rdx, 16(%rax)
-  jne pm_get__miss
-  cmpb %cl, 25(%rax)
-  jne pm_get__miss
-  movzbl 24(%rax), %eax
-  addl $1, %eax
-  retq⸩
-
-def b2 : Program := ⸨prog|
-pm_get__miss:
-  xorl %eax, %eax
-  retq⸩
-
-def code : Program := b0 ++ b1 ++ b2
-
 variable [XHost]
-
-inductive Cut | entry
-
-def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
-  lab | .entry => "pm_get"
-  pre
-    | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        pmGetC.args x s ∧ pmGetC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8
-  mem
-    | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (pmGetC.pre x t.noMem ∗ R))
-  meas
-    | .entry => fun _ => 2 ^ 64
-
-/-- A return: what the contract's outcome asks, from the result and the memory. -/
-theorem pg_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
-    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : st.regs.rax.toBitVec.toNat = x.p.get x.e x.a x.b)
-    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-      ((PairCells t.regs.r14.toBitVec x.p ∗ TowerCell t.regs.r14.toBitVec x.e) ∗ R)) :
-    pmGetC.Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
-  simp only [pmGetC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
-  refine SepProp.Satisfies.mono
-    (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
-  exact SepProp.pure_intro hres
 
 omit [XHost] in
 theorem key_eq {rsi rdi : BitVec 64} {a b : Nat} (hdi : rdi.toNat = a) (ha : a < 2 ^ 32)
@@ -115,11 +50,43 @@ theorem off_eq {lg : Nat} (hlg : lg ≤ 26) (y : BitVec 64) :
     rw [show (32 : Nat) = 2 ^ 5 by decide, ← Nat.pow_add]; congr 1; omega]
 
 omit [XHost] in
-theorem set_lt (p : PairImg) (a b : Nat) (hlg : p.lg ≤ 26) : p.set a b < 2 ^ p.lg := by
+theorem set_lt (p : PairImg) (a b : Nat) (_hlg : p.lg ≤ 26) : p.set a b < 2 ^ p.lg := by
+  exact Nat.mod_lt _ (Nat.two_pow_pos _)
+
+omit [XHost] in
+/-- The offset the text computes, `(key * K) >> 27` under the state's word `(sets - 1) * 32`, is `32 *` the key's set. -/
+theorem offS_eq (p : PairImg) (a b : Nat) (hlg : p.lg ≤ 26) :
+    ((PairImg.key a b * 18446744072069020081#64) >>> 27 &&& BitVec.ofNat 64 ((2 ^ p.lg - 1) * 32)).toNat = 32 * p.set a b := by
   unfold PairImg.set
-  rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _), ← Nat.pow_add,
-    show p.lg + (64 - p.lg) = 64 by omega]
-  exact (HC * PairImg.key a b).isLt
+  rw [BitVec.mul_comm]
+  generalize 18446744072069020081#64 * PairImg.key a b = x
+  have hp : 2 ^ p.lg ≤ 2 ^ 26 := Nat.pow_le_pow_right (by decide) hlg
+  have h1 : 1 ≤ 2 ^ p.lg := Nat.one_le_two_pow
+  rw [BitVec.toNat_and, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega), Nat.shiftRight_eq_div_pow,
+    show (2 ^ p.lg - 1) * 32 = (2 ^ p.lg - 1) <<< 5 from by rw [Nat.shiftLeft_eq]]
+  apply Nat.eq_of_testBit_eq
+  intro i
+  rw [Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one, show 32 * (x.toNat / 2 ^ 32 % 2 ^ p.lg) =
+    (x.toNat / 2 ^ 32 % 2 ^ p.lg) <<< 5 from by rw [Nat.shiftLeft_eq, Nat.mul_comm], Nat.testBit_shiftLeft,
+    Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, Nat.testBit_div_two_pow]
+  by_cases h5 : 5 ≤ i
+  · rw [show i - 5 + 32 = i + 27 by omega]
+    simp [h5, Bool.and_comm]
+  · simp [h5]
+
+omit [XHost] in
+/-- **The address of the key's set**, as the text computes it. -/
+theorem adr_eq (p : PairImg) (a b : Nat) (hlg : p.lg ≤ 26) (hw : p.base.toNat + 32 * p.set a b < 2 ^ 64) :
+    (p.base + ((PairImg.key a b * 18446744072069020081#64) >>> 27 &&& BitVec.ofNat 64 ((2 ^ p.lg - 1) * 32))).toNat =
+      p.base.toNat + 32 * p.set a b := by
+  rw [BitVec.toNat_add, offS_eq p a b hlg, Nat.mod_eq_of_lt hw]
+
+omit [XHost] in
+/-- The text's offset under a name of its own, with the address it gives. Taken apart by `obtain`, the name stays closed in the
+finished term; under `generalize` the kernel meets the product with the literal multiplier again and unrolls it. -/
+theorem adr_ex (p : PairImg) (a b : Nat) (hlg : p.lg ≤ 26) (hw : p.base.toNat + 32 * p.set a b < 2 ^ 64) :
+    ∃ o, ((PairImg.key a b * 18446744072069020081#64) >>> 27 &&& BitVec.ofNat 64 ((2 ^ p.lg - 1) * 32)) = o ∧
+      (p.base + o).toNat = p.base.toNat + 32 * p.set a b := ⟨_, rfl, adr_eq p a b hlg hw⟩
 
 omit [XHost] in
 theorem towerQ (e : Bool) :
@@ -207,179 +174,10 @@ theorem get_miss {p : PairImg} {e : Bool} {a b : Nat} (h0 : p.wayRead (4 * p.set
     (h1 : p.wayRead (4 * p.set a b + 2) e a b = none) : p.get e a b = 0 := by
   unfold PairImg.get; rw [h0, h1]
 
-set_option maxHeartbeats 1000000 in
-theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
-    (t : MachineData) :
-    (cuts x R ra t).Region (pmGetC.Outcome 0 x R ra t) .entry := by
-  xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, ⟨hok, hdi, ha, hsi⟩, ⟨hS, hB⟩, hrs⟩ := hpre
-  obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  rw [pmGetC_pre]
-  simp only [PairCells, TowerCell]
-  rw [← h14]
-  have hlg := hok.lg_le
-  have hlen := hok.len
-  have hwrap := hok.wrap
-  have hset := set_lt x.p x.a x.b hlg
-  have hj : 4 * x.p.set x.a x.b + 3 < x.p.ws.length := by
-    rw [hlen]; unfold PairImg.n; omega
-  xrun hk
-  rw [key_eq hdi ha hsi, cnt_eq hlg, towerQ]
-  generalize hR : x.p.base + ((11400714819323198485#64 * PairImg.key x.a x.b) >>> (59 - x.p.lg) &&&
-    18446744073709551584#64) = r
-  have hr : r.toNat = x.p.base.toNat + 32 * x.p.set x.a x.b := by
-    rw [← hR, BitVec.toNat_add, off_eq hlg]
-    show (x.p.base.toNat + 32 * ((HC * PairImg.key x.a x.b).toNat / 2 ^ (64 - x.p.lg))) % 2 ^ 64 = _
-    unfold PairImg.set
-    rw [Nat.mod_eq_of_lt (by unfold PairImg.set at hj; omega)]
-  clear hR
-  have hw32 : x.p.base.toNat + 32 * x.p.set x.a x.b + 32 < 2 ^ 64 := by omega
-  have i0 : (r - x.p.base).toNat / 8 = 4 * x.p.set x.a x.b := by rw [idx0 hr hw32]; omega
-  have i8 : (r + 8#64 - x.p.base).toNat / 8 = 4 * x.p.set x.a x.b + 1 := by
-    rw [idxc 8 (by decide) hr hw32]; omega
-  have i9d : (r + 9#64 - x.p.base).toNat / 8 = 4 * x.p.set x.a x.b + 1 := by
-    rw [idxc 9 (by decide) hr hw32]; omega
-  have i9m : (r + 9#64 - x.p.base).toNat % 8 = 1 := by rw [idxc 9 (by decide) hr hw32]; omega
-  have i16 : (r + 16#64 - x.p.base).toNat / 8 = 4 * x.p.set x.a x.b + 2 := by
-    rw [idxc 16 (by decide) hr hw32]; omega
-  have i24 : (r + 24#64 - x.p.base).toNat / 8 = 4 * x.p.set x.a x.b + 2 + 1 := by
-    rw [idxc 24 (by decide) hr hw32]; omega
-  have i25d : (r + 25#64 - x.p.base).toNat / 8 = 4 * x.p.set x.a x.b + 2 + 1 := by
-    rw [idxc 25 (by decide) hr hw32]; omega
-  have i25m : (r + 25#64 - x.p.base).toNat % 8 = 1 := by rw [idxc 25 (by decide) hr hw32]; omega
-  xrun hk
-  ·
-    have hk0 : x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by assumption
-    have ht0 : BitVec.setWidth 8 (x.p.ws.getD ((r + 9#64 - x.p.base).toNat / 8) 0#64 >>>
-        (8 * ((r + 9#64 - x.p.base).toNat % 8))) = BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat) := by
-      assumption
-    rw [i0] at hk0
-    rw [i9d, i9m] at ht0
-    xend
-    refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ?_ ?_
-    · show (BitVec.setWidth 64 (BitVec.setWidth 32
-        (BitVec.setWidth 8 (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64)) + 1#32)).toNat = _
-      rw [i8, byte1, get_w0 (way_hit hk0 ((tb_eq _ _).mp ht0))]
-    · rw [hsp, h14] at hm; simp only [PairCells, TowerCell]; xsep hm
-  ·
-    have hk0 : (x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 == PairImg.key x.a x.b) = false := by
-      assumption
-    have hk1 : x.p.ws.getD ((r + 16#64 - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by
-      assumption
-    have ht1 : BitVec.setWidth 8 (x.p.ws.getD ((r + 25#64 - x.p.base).toNat / 8) 0#64 >>>
-        (8 * ((r + 25#64 - x.p.base).toNat % 8))) = BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat) := by
-      assumption
-    rw [i0] at hk0
-    rw [i16] at hk1
-    rw [i25d, i25m] at ht1
-    have h0 := way_missK (ne_of_beq hk0) (p := x.p) (e := x.e)
-    xend
-    refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ?_ ?_
-    · show (BitVec.setWidth 64 (BitVec.setWidth 32
-        (BitVec.setWidth 8 (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64)) + 1#32)).toNat = _
-      rw [i24, byte1, get_w1 h0 (way_hit hk1 ((tb_eq _ _).mp ht1))]
-    · rw [hsp, h14] at hm; simp only [PairCells, TowerCell]; xsep hm
-  ·
-    have hk0 : (x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 == PairImg.key x.a x.b) = false := by
-      assumption
-    have hk1 : (x.p.ws.getD ((r + 16#64 - x.p.base).toNat / 8) 0#64 == PairImg.key x.a x.b) = false := by
-      assumption
-    rw [i0] at hk0
-    rw [i16] at hk1
-    have h0 := way_missK (ne_of_beq hk0) (p := x.p) (e := x.e)
-    have h1 := way_missK (ne_of_beq hk1) (p := x.p) (e := x.e)
-    xend
-    refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ?_ ?_
-    · show (0#64 : BitVec 64).toNat = _
-      rw [get_miss h0 h1] <;> rfl
-    · rw [hsp, h14] at hm; simp only [PairCells, TowerCell]; xsep hm
-  ·
-    have hk0 : (x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 == PairImg.key x.a x.b) = false := by
-      assumption
-    have ht1 : (BitVec.setWidth 8 (x.p.ws.getD ((r + 25#64 - x.p.base).toNat / 8) 0#64 >>>
-        (8 * ((r + 25#64 - x.p.base).toNat % 8))) == BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat)) = false := by
-      assumption
-    rw [i0] at hk0
-    rw [i25d, i25m] at ht1
-    have h0 := way_missK (ne_of_beq hk0) (p := x.p) (e := x.e)
-    have h1 := way_missT (tb_ne ht1) (p := x.p) (a := x.a) (b := x.b)
-    xend
-    refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ?_ ?_
-    · show (0#64 : BitVec 64).toNat = _
-      rw [get_miss h0 h1] <;> rfl
-    · rw [hsp, h14] at hm; simp only [PairCells, TowerCell]; xsep hm
-  ·
-    have ht0 : (BitVec.setWidth 8 (x.p.ws.getD ((r + 9#64 - x.p.base).toNat / 8) 0#64 >>>
-        (8 * ((r + 9#64 - x.p.base).toNat % 8))) == BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat)) = false := by
-      assumption
-    have hk1 : x.p.ws.getD ((r + 16#64 - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by
-      assumption
-    have ht1 : BitVec.setWidth 8 (x.p.ws.getD ((r + 25#64 - x.p.base).toNat / 8) 0#64 >>>
-        (8 * ((r + 25#64 - x.p.base).toNat % 8))) = BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat) := by
-      assumption
-    rw [i9d, i9m] at ht0
-    rw [i16] at hk1
-    rw [i25d, i25m] at ht1
-    have h0 := way_missT (tb_ne ht0) (p := x.p) (a := x.a) (b := x.b)
-    xend
-    refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ?_ ?_
-    · show (BitVec.setWidth 64 (BitVec.setWidth 32
-        (BitVec.setWidth 8 (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64)) + 1#32)).toNat = _
-      rw [i24, byte1, get_w1 h0 (way_hit hk1 ((tb_eq _ _).mp ht1))]
-    · rw [hsp, h14] at hm; simp only [PairCells, TowerCell]; xsep hm
-  ·
-    have ht0 : (BitVec.setWidth 8 (x.p.ws.getD ((r + 9#64 - x.p.base).toNat / 8) 0#64 >>>
-        (8 * ((r + 9#64 - x.p.base).toNat % 8))) == BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat)) = false := by
-      assumption
-    have hk1 : (x.p.ws.getD ((r + 16#64 - x.p.base).toNat / 8) 0#64 == PairImg.key x.a x.b) = false := by
-      assumption
-    rw [i9d, i9m] at ht0
-    rw [i16] at hk1
-    have h0 := way_missT (tb_ne ht0) (p := x.p) (a := x.a) (b := x.b)
-    have h1 := way_missK (ne_of_beq hk1) (p := x.p) (e := x.e)
-    xend
-    refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ?_ ?_
-    · show (0#64 : BitVec 64).toNat = _
-      rw [get_miss h0 h1] <;> rfl
-    · rw [hsp, h14] at hm; simp only [PairCells, TowerCell]; xsep hm
-  ·
-    have ht0 : (BitVec.setWidth 8 (x.p.ws.getD ((r + 9#64 - x.p.base).toNat / 8) 0#64 >>>
-        (8 * ((r + 9#64 - x.p.base).toNat % 8))) == BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat)) = false := by
-      assumption
-    have ht1 : (BitVec.setWidth 8 (x.p.ws.getD ((r + 25#64 - x.p.base).toNat / 8) 0#64 >>>
-        (8 * ((r + 25#64 - x.p.base).toNat % 8))) == BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat)) = false := by
-      assumption
-    rw [i9d, i9m] at ht0
-    rw [i25d, i25m] at ht1
-    have h0 := way_missT (tb_ne ht0) (p := x.p) (a := x.a) (b := x.b)
-    have h1 := way_missT (tb_ne ht1) (p := x.p) (a := x.a) (b := x.b)
-    xend
-    refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ?_ ?_
-    · show (0#64 : BitVec 64).toNat = _
-      rw [get_miss h0 h1] <;> rfl
-    · rw [hsp, h14] at hm; simp only [PairCells, TowerCell]; xsep hm
-
 end ConLecheX86.Prove.Kept.PmGet
 
 namespace ConLecheX86.Prove.Kept.PmGet
 
 variable [XHost]
-
-/-- **`pm_get` meets its contract** on every host that holds its code, at every placement `k`. -/
-theorem pmGet_meets_code {k : Nat} (hk : XInfixAt code k) :
-    pmGetC.Meets 0 (Kraken.Labels.label! "pm_get") := by
-  intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
-  obtain ⟨_, hdf, _⟩ := hcall
-  exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
-    .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
-    hmem
 
 end ConLecheX86.Prove.Kept.PmGet

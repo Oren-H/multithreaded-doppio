@@ -245,12 +245,12 @@ macro_rules
   | `(tactic| sdropF $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 omit [XHost] in
 theorem ext_transF {a b c : Store} (h1 : a.Ext b) (h2 : b.Ext c) : a.Ext c :=
-  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap⟩
+  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap, h2.ctx.trans h1.ctx⟩
 
 omit [XHost] in
 theorem isNameN_ext {st st' : Store} (hx : st.Ext st') {h : Handle} (hn : IsNameN st h) : IsNameN st' h := by

@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Prove.F11.G4.P0bCLFacts
 import ConLecheX86.F2.Prove.F11.G4.P0bGFacts
@@ -41,6 +42,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.Store.WordRd
+import ConLecheX86.F2.Prove.Store.RoRd
 
 open Kraken.X64
 
@@ -54,13 +57,13 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 namespace ConLecheX86.F2.Prove.F11.G4.P0bRRof
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4
 
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
+open ConLecheX86.Prove.F11.G4.P0b
+open ConLecheX86.Prove.F11.G4.P0b
 open ConLecheX86.F2.Prove.F11.G4.P0b ConLecheX86.F2.Prove.F11.G4.P0bCuts
-open ConLecheX86.Prove.F11.G4.P0bCuts hiding CCut CDone CFrame CG CallsRegs Cp1Regs Cp2Regs DomRegs GCut GDone GFrame GG GHit GState HitRegs LamsRegs PvRegs RofRegs callsMeas callsRm ccuts clCode clCode_of clM clMem clR closeLamsGo_eq cpRm domRest domRest_done domRest_step domRest_step' domRest_zero domsGo domsGo_length gMem gSlots gcuts grFromCalls grFromPV grM grTail lamsFold lamsFold_snoc lamsFold_take_succ nF pvF pvRm rP rofRm
-open ConLecheX86.Prove.F11.G4.P0bCuts hiding CCut CDone CFrame CG CallsRegs Cp1Regs Cp2Regs DomRegs GCut GDone GFrame GG GHit GState HitRegs LamsRegs PvRegs RofRegs callsMeas callsRm ccuts clCode clCode_of clM clMem clR closeLamsGo_eq cpRm domRest domRest_done domRest_step domRest_step' domRest_zero domsGo domsGo_length gMem gSlots gcuts grFromCalls grFromPV grM grTail lamsFold lamsFold_snoc lamsFold_take_succ nF pvF pvRm rP rofRm
+open ConLecheX86.Prove.F11.G4.P0bCuts hiding clCode clM clR gSlots grM nF rP
+open ConLecheX86.Prove.F11.G4.P0bCuts hiding clCode clM clR gSlots grM nF rP
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4
-open ConLecheX86.F2.Prove.F11.G4.P0bCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P0bCode (code)
 
 set_option linter.unusedSectionVars false
 
@@ -528,7 +531,6 @@ theorem live_append {st : Store} {ihs : List Handle} {c : Handle} (h : ∀ x ∈
   · rw [List.mem_singleton.1 hx]; exact hc
 
 omit [XHost] in
-/-- A handle that decodes as a level list is below `2^32` (as F1's `lt32_of_decodeLs`, from the store's span). -/
 theorem rlt32_of_decodeLs {st : Store} (hwf : st.WF) {h : Handle} (hd : (st.decodeLs h).isSome) : h < 2 ^ 32 := by
   have hne : st.viewLs? h ≠ none := by
     intro h0
@@ -825,6 +827,10 @@ theorem rof_tail {k' : Nat} (hk : XInfixAt gCode k') (nd : Nat)
     first
       | (conv in List.drop _ ConLecheX86.F2.Prove.F11.G4.P0bCode.g10 => simp only [ConLecheX86.F2.Prove.F11.G4.P0bCode.g10, List.drop_succ_cons, List.drop_zero])
       | (show wpS (_ :: _) _ _ _ _)
+    refine wpS_mov (OpRdM.of_rm RdM.reg32) (WrM.mem AddrEq.base_disp
+      (RoRd.wr_lo32 (a := u.regs.rsp.toBitVec) (ws := lw4) (i := 11) (c := 88) (by xent) rfl (by omega))
+      (hsw.sub 88 4 (by decide))) ?_
+    xnorm
     xrun hk
     xcallIL bindOut_noRO hbd with
       (⟨a.S, a.B, a.fe, x5, σ5, φ5, a.lo, a.lim, a.rb, g.rt, a.rl, ⟨ihpXs g.iw, g.xs⟩⟩ : IArgs T P1.BindA)
@@ -875,7 +881,15 @@ theorem rof_tail {k' : Nat} (hk : XInfixAt gCode k') (nd : Nat)
       first
         | (conv in List.drop _ ConLecheX86.F2.Prove.F11.G4.P0bCode.g10 => simp only [ConLecheX86.F2.Prove.F11.G4.P0bCode.g10, List.drop_succ_cons, List.drop_zero])
         | (show wpS (_ :: _) _ _ _ _)
+      xstep 2
+      refine FixRun.wpS_rdU (RoRd.ro_hi (a := u.regs.rbx.toBitVec) (ea := u.regs.rbx.toBitVec + 52#64) (ws := a.a.q.gw) (i := 6)
+        (by xent) (RoRd.off_eq _ rfl (by decide)) (by omega)) fun hGd => ?_
+      have hGa : RdOK (u.regs.rbx.toBitVec + 52#64) 4 := hrdG.sub 52 4 (by decide)
+      refine FixRun.wpS_rdU (RoRd.ro_hi (a := u.regs.rbp.toBitVec) (ea := u.regs.rbp.toBitVec + 4#64) (ws := cw) (i := 0)
+        (by xent) (RoRd.off_eq _ rfl (by decide)) (by omega)) fun hCd => ?_
+      have hCa : RdOK (u.regs.rbp.toBitVec + 4#64) 4 := hrdXc.sub 4 4 (by decide)
       xrun hk
+      clear hGd hGa hCd hCa
       xcallIL (clOut_noRO nd) hcl with
         (⟨a.S, a.B, a.fe, x6, σ6, φ6, a.lo, a.lim, a.rb, rt6, a.rl,
           ⟨g.rt, bs, rP T a + nF T a, v5⟩⟩ : IArgs T P0b.ClA)

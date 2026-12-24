@@ -23,7 +23,7 @@ def rngLet (x y z : BitVec 32) : BitVec 32 :=
 /-- The height-class part (bits 12-15) of a let header. -/
 def hcLet (x y z : BitVec 32) : BitVec 32 :=
   let a := if BitVec.ult (x &&& 61440#32) (y &&& 61440#32) = true then y &&& 61440#32 else x &&& 61440#32
-  let c := (if BitVec.ult a (z &&& 61440#32) = true then z &&& 61440#32 else a) + 4096#32
+  let c := (if BitVec.ult a (z &&& 61440#32) = true then z &&& 61440#32 else a) + 8192#32
   if (61440#32).ult c = true then 61440#32 else c
 
 /-- The header word (upper half zero) from the children's header words and the height class `c`. -/
@@ -55,41 +55,14 @@ theorem rngLet_toNat (x y z : BitVec 32) :
     rw [er', Nat.max_def]
     split <;> omega
 
-/-- The height class of a let header: a multiple of `0x1000` up to `0xF000`. -/
-theorem hcLet_toNat (x y z : BitVec 32) : ∃ k, k < 16 ∧ (hcLet x y z).toNat = 4096 * k := by
-  have hH : (61440#32).toNat = 61440 := by decide
-  have h4 : (4096#32).toNat = 4096 := by decide
-  have ex : (x &&& 61440#32).toNat = 4096 * (x.toNat / 4096 % 16) := by rw [BitVec.toNat_and, hH, and_H]
-  have ey : (y &&& 61440#32).toNat = 4096 * (y.toNat / 4096 % 16) := by rw [BitVec.toNat_and, hH, and_H]
-  have ez : (z &&& 61440#32).toNat = 4096 * (z.toNat / 4096 % 16) := by rw [BitVec.toNat_and, hH, and_H]
-  have hp : x.toNat / 4096 % 16 < 16 := Nat.mod_lt _ (by decide)
-  have hq : y.toNat / 4096 % 16 < 16 := Nat.mod_lt _ (by decide)
-  have hr : z.toNat / 4096 % 16 < 16 := Nat.mod_lt _ (by decide)
-  have ha : ∃ j, j < 16 ∧
-      (if BitVec.ult (x &&& 61440#32) (y &&& 61440#32) = true then y &&& 61440#32 else x &&& 61440#32).toNat =
-        4096 * j := by
-    split
-    · exact ⟨_, hq, ey⟩
-    · exact ⟨_, hp, ex⟩
-  obtain ⟨j, hj, ej⟩ := ha
-  unfold hcLet
-  dsimp only
-  generalize (if BitVec.ult (x &&& 61440#32) (y &&& 61440#32) = true then y &&& 61440#32
-    else x &&& 61440#32) = a at ej
-  have hb : ∃ j', j' < 16 ∧ (if BitVec.ult a (z &&& 61440#32) = true then z &&& 61440#32 else a).toNat =
-      4096 * j' := by
-    split
-    · exact ⟨_, hr, ez⟩
-    · exact ⟨_, hj, ej⟩
-  obtain ⟨j', hj', ej'⟩ := hb
-  generalize (if BitVec.ult a (z &&& 61440#32) = true then z &&& 61440#32 else a) = b at ej'
-  have ec : (b + 4096#32).toNat = 4096 * (j' + 1) := by
-    rw [BitVec.toNat_add, ej', h4]; omega
-  split
-  · exact ⟨15, by decide, by rw [hH]⟩
-  · rename_i h
-    rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
-    exact ⟨j' + 1, by omega, ec⟩
+/-- **The height class of a let header is two more than the largest of its three children's, at most 15.** -/
+theorem hcLet_cls (us : List (BitVec 32)) (ty v b : Nat) : ∃ k, k < 16 ∧ (hcLet (us.getD ty 0) (us.getD v 0) (us.getD b 0)).toNat = 4096 * k ∧
+    k = min 15 (max (max (cls us ty) (cls us v)) (cls us b) + 2) := by
+  refine ⟨_, by omega, ?_, rfl⟩
+  rw [cls_unit, cls_unit, cls_unit]
+  exact ConLecheX86.Hand.F2.HdrMask5.step_class2 (ConLecheX86.Hand.F2.HdrMask5.max_class
+    (ConLecheX86.Hand.F2.HdrMask5.max_class (ConLecheX86.Hand.F2.HdrMask5.class_bits _) (ConLecheX86.Hand.F2.HdrMask5.class_bits _))
+    (ConLecheX86.Hand.F2.HdrMask5.class_bits _)) (by omega)
 
 theorem hdrLet_toNat (wt wv wb : BitVec 64) {c : BitVec 32} {k : Nat} (hc : c.toNat = 4096 * k) (hk : k < 16) :
     (hdrLet wt wv wb c).toNat = 8 + 256 * (((BitVec.setWidth 32 wt ||| BitVec.setWidth 32 wv).toNat |||
@@ -193,12 +166,13 @@ theorem hdrLet_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {t
     rw [e]
     omega
 
-/-- **Bit 11 of a new let node's header word is the OR of its three children's bit 11** (`FvrW` of the node). -/
+/-- **Bit 11 of a new let node's header word is the OR of its three children's bit 11, its height class two more than their largest** (`FvrW` of the node). -/
 theorem hdrLet_fvr (us : List (BitVec 32)) (ty v b : Nat) {c : BitVec 32} {k : Nat} (hc : c.toNat = 4096 * k)
-    (hk : k < 16) : FvrW (hdrLet (hdrAt us ty) (hdrAt us v) (hdrAt us b) c) us (.e (.letE ty v b)) := by
+    (hk : k < 16) (hcl : k = min 15 (max (max (cls us ty) (cls us v)) (cls us b) + 2)) : FvrW (hdrLet (hdrAt us ty) (hdrAt us v) (hdrAt us b) c) us (.e (.letE ty v b)) := by
   have e := hdrLet_toNat (hdrAt us ty) (hdrAt us v) (hdrAt us b) hc hk
   have hg : ((BitVec.setWidth 32 (hdrAt us ty) ||| BitVec.setWidth 32 (hdrAt us v)).toNat |||
       (BitVec.setWidth 32 (hdrAt us b)).toNat) / 2 ^ 8 % 2 ^ 4 < 16 := Nat.mod_lt _ (by decide)
+  refine ⟨?_, (ConLecheX86.Hand.F2.HdrMask5.fld12_of_toNat e (by decide) hg hk).trans hcl⟩
   show decide (fld _ 11 1 = 1) = (bit11 us ty || bit11 us v || bit11 us b)
   rw [ConLecheX86.Hand.F2.HdrMask5.fld11_of_toNat e (by decide) hg, ConLecheX86.Hand.F2.HdrMask5.flags5_bit3,
     BitVec.toNat_or, ConLecheX86.Hand.F2.HdrMask5.testBit11_or, ConLecheX86.Hand.F2.HdrMask5.testBit11_or,

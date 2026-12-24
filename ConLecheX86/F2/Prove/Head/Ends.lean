@@ -244,7 +244,7 @@ theorem r_stopT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
   have hW : WrOK s.regs.rbp.toBitVec 24880 := h.run.acc.1
   obtain ⟨hbx, h13, h12⟩ := id h.head
   obtain ⟨hclo, X, hargs⟩ := h.safe.at'
-  have hl : LiveE g.σ.store g.s.t := live_of_clo hclo
+  have hl : LiveE g.σ.store g.s.t := live_of_dec hclo
   obtain ⟨-, h3, -, -, h32⟩ := live_facts h.rep.1 hl
   have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
   obtain ⟨hal, hlo, harea⟩ := h.stk h.rsp (u := 0) (by decide)
@@ -380,7 +380,7 @@ theorem r_stopT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
       rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn, BitVec.toNat_ofNat]; omega
     xcut (.lab (.ret false) g)
     case pre => exact (Did.out keeps falls h (hd _ (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by exact ⟨hax, rfl⟩))).1
-    case mem => simp only [Mem, HwC]; xsep hm
+    case mem => refine SepProp.Satisfies.mono (entails_trans (mem_memA h.safe.wf.hp h.safe.wf.rc) (memA_memD hs)) ?_; simp only [Mem, HwC]; xsep hm
     case meas =>
       exact Nat.lt_of_succ_lt (Did.out keeps falls h (hd { s with regs := { s.regs with rax := ⟨BitVec.ofNat 64 g.s.t⟩, rdx := ⟨0#64⟩ } } rfl rfl rfl rfl rfl ⟨rfl, rfl⟩)).2
 
@@ -389,7 +389,8 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
     (hC : ForceInst C lr) (hlr : LrOK (LvS y.fe) (lr y.fe)) {ni : Nat} (hforce : (forceC GdS LvS lr (KView.withEnv W) wm ni).Meets 0 (Kraken.Labels.label! "wm_force"))
     (hni : ∀ r : BitVec 64, r.toNat ≤ ni) {nd : Nat} (hnd : nd + 48 ≤ cStackSlack)
     (happ : (mkAppQ (KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "st_mk_app"))
-    (hwc : (whnfCoreC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf_core")) (g : G W) :
+    (hce : ∀ (g : G W) (s : MachineData), Facts L hs K C wm n y t b M .handT g s → g.s.mode = 1 → g.s.a = g.s.sb → (s.dmem ⊨ Mem y R ra t b g) →
+      Runs (Kraken.Labels.label! "wm_run__core_end") s post) (g : G W) :
     (cuts L hs K C wm n y R ra t b M).Region post (.lab .handT g) := by
   xenter hk
   have h : Facts L hs K C wm n y t b M .handT g s := hpre
@@ -417,7 +418,18 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
   have hmo : (BitVec.ofNat 64 g.s.mode).toNat = g.s.mode := by
     rw [BitVec.toNat_ofNat]
     have := mode_lt h.safe.wf h.safe.fr; omega
-  xrun hk
+  xrun hk stops ["wm_run__core_end"]
+  ·
+    rename_i he hmd
+    have ha := slotAt_eq (Nat.le_trans h.safe.a h.safe.sb) h.safe.sb (h13.symm.trans (he.trans hsb))
+    have hm1 : g.s.mode = 1 := by
+      rw [h.hw.mode] at hmd
+      have := congrArg BitVec.toNat hmd; rw [hmo] at this; exact this
+    refine fun mm hm => runs_trans (hce g _ ?_ hm1 ha ?_) (fun _ hst => Runs.done (Or.inl hst))
+    · exact { h with }
+    · refine SepProp.Satisfies.mono ?_ hm
+      simp only [Mem, HwC]
+      xent
   ·
     rename_i he hm0 hmd
     have ha := slotAt_eq (Nat.le_trans h.safe.a h.safe.sb) h.safe.sb (h13.symm.trans (he.trans hsb))
@@ -451,7 +463,7 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
       rw [ite_eq_right (show ¬ g.s.mode = 1 by omega), ite_eq_left hm1]; rfl) (by decide) trivial (fun _ => trivial)
     xcut (.lab .old g)
     case pre => exact (Did.out keeps falls h (hd _ (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by exact hbx))).1
-    case mem => simp only [Mem, HwC]; xsep hm
+    case mem => refine SepProp.Satisfies.mono (entails_trans (mem_memA h.safe.wf.hp h.safe.wf.rc) (memA_memD hs)) ?_; simp only [Mem, HwC]; xsep hm
     case meas => exact Nat.lt_of_succ_lt (Did.out keeps falls h (hd s rfl rfl rfl rfl rfl hbx)).2
 
   ·
@@ -538,72 +550,6 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
             rfl rfl rfl rfl rfl rfl rfl rfl)).2
     · intro ra' a' s' hg' hm'
       exact Runs.done (Or.inl (hend _ _ (ConLecheX86.Prove.Exit.GiveUpAt.trans hg' h.r14 h.r15 Kept.intro) (end_any hm' (by xent))))
-  ·
-    rename_i he hmd
-    have ha := slotAt_eq (Nat.le_trans h.safe.a h.safe.sb) h.safe.sb (h13.symm.trans (he.trans hsb))
-    have hm1 : g.s.mode = 1 := by
-      rw [h.hw.mode] at hmd
-      have := congrArg BitVec.toNat hmd; rw [hmo] at this; exact this
-    xcallK hwc with (⟨y.S, y.B, y.fe, g.x, g.σ, g.φ, y.e, y.lo, y.lim, ⟨g.s.t, true, y.a.d⟩⟩ : KArgs (KView.withEnv W) ConLecheX86.Prove.F7.HFD) (frame := F3)
-    case hmem => simp only [KAt, ← h.rsp]; xent
-    case h14 => exact h14'
-    case h15 => exact h15'
-    case hregs =>
-      refine ⟨?_, rfl, ?_, hl⟩
-      · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g.s.t
-        rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; omega
-      · show g.w.d.toNat = y.a.d
-        rw [h.hw.d, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h.run.d
-    case hrep => exact h.rep
-    case hn => exact h.le_n (by decide)
-    case htop => exact Nat.le_trans h.fuel h.run.top
-    case hlo => exact h.run.slack
-    case hneed => exact hlo
-    case hacc => exact h.acc
-    case hxacc => trivial
-    case harea => exact harea
-    case hal => exact hal
-    case hdf => first | rfl | exact h.df
-    case hend =>
-      intro ra' a' s1 hg' hm'
-      exact Runs.done (Or.inl (hend _ _ (ConLecheX86.Prove.Exit.GiveUpAt.trans hg' h.r14 h.r15 Kept.intro) (end_any hm' (by xent))))
-    case hret =>
-      intro s1 v σ2 x2 φ2 hrun2 hres2 hrep2 hgeo2 hext2 hφ2 hpk2
-      obtain ⟨hr2, hlv2⟩ : s1.regs.rax.toBitVec.toNat = v ∧ LiveE σ2.store v := hres2
-      obtain ⟨-, j3, -, -, j32⟩ := live_facts hrep2.1 hlv2
-      let g1 : G W := { s := { g.s with t := v }, σ := σ2, x := x2, φ := φ2, w := g.w }
-      have hd1 : ∀ q : MachineData, q.regs.rbp = s.regs.rbp → q.regs.rsp = s.regs.rsp → q.regs.r14 = s.regs.r14 → q.regs.r15 = s.regs.r15 → q.df = false →
-          q.regs.rax.toBitVec = BitVec.ofNat 64 v → q.regs.rdx.toBitVec = 0#64 → Did L K C wm n y t s.regs.rbp.toBitVec .handT g (.ret false) g1 q := by
-        intro q e1 e2 e3 e4 e5 e6 e7
-        exact { step := (by
-                  show (rGiveF2 (runP K C n y) g.s >>= _) g.σ = _
-                  rw [runBind (give_none (P := runP K C n y) ha)]
-                  dsimp only
-                  rw [ite_eq_left hm1]
-                  show ((K y.fe n y.e).whnfCore true y.a.d g.s.t >>= _) g.σ = _
-                  rw [runBind hrun2]; rfl),
-                live := hlv2, paid := (by rintro (e | e) <;> cases e), round := (fun e => by cases e), rbp := (by rw [e1]),
-                rsp := (by rw [e2]; exact h.rsp), df := e5, r14 := (by rw [e3]; exact h.r14), r15 := (by rw [e4]; exact h.r15),
-                head := ⟨e6, e7⟩,
-                hw := { h.hw.relab (l' := .ret false) (by decide) (fun e => e) (by decide) (by decide) with },
-                note := trivial, rep := hrep2, geom := hgeo2, ext := hext2, fuel := hφ2, pads := hpk2 }
-      simp only [KAt]
-      xrun hk
-      have hr3 : s1.regs.rax.toBitVec.toNat = v := hr2
-      xcut (.lab (.ret false) g1)
-      case pre =>
-        refine (Did.out keeps falls h (hd1 _ ?_ ?_ ?_ ?_ ?_ ?_ ?_)).1
-        all_goals first | rfl | exact h.df | skip
-        apply BitVec.eq_of_toNat_eq
-        dsimp only
-        simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, afterCall, hr3]
-        omega
-      case mem =>
-        simp only [Mem, HwC, ← h.rsp]
-        xsep hm
-      case meas =>
-        exact Nat.lt_of_succ_lt (Did.out keeps falls h (hd1 { s with df := false, regs := { s.regs with rax := ⟨BitVec.ofNat 64 v⟩, rdx := ⟨0#64⟩ } }
-          rfl rfl rfl rfl rfl rfl rfl)).2
 
 end
 

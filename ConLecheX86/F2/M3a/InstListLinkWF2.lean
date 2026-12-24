@@ -145,7 +145,7 @@ theorem instListGo_spec_WF2 {useMemo : MemoPolicy} {As : Array Expr} {args : Arr
       have hjl : ¬ i - d < (As.toList.take k).length := by rw [pre_length hkA]; exact hj
       rw [iL_bvar_hi hdi hjl, pre_length hkA]; exact hb
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [hv] at hrun
     cases hrun
     exact rev_leaf_WF2 hi hd (by simp only [Expr.instantiateList])
@@ -298,5 +298,13 @@ theorem instListW_spec_WF2 {useMemo : MemoPolicy} {st st' : Store} {e r : Handle
           exact hr
         · cases hrun
       · cases hrun
+
+theorem instListW_spec_ext_WF2 {useMemo : MemoPolicy} {st st' : Store} {e r : Handle} {E : Expr}
+    {args : Array Handle} {As : Array Expr} {d : Nat}
+    (hwf : st.WF2) (he : st.decodeE e = some E) (ha : ArgsDec st args As)
+    (hrun : instListWF2 useMemo st e args d = some (r, st')) :
+    st'.WF2 ∧ st.Ext st' ∧ st'.decodeE r = some (E.instantiateList As.toList d) :=
+  have h := instListW_spec_WF2 hwf he ha hrun
+  ⟨h.1, h.2.1.ext, h.2.2⟩
 
 end ConLecheX86.F2.M3a.InstListLinkWF2

@@ -16,6 +16,8 @@ import ConLecheX86.F2.Compose.Bridge.WscopedKnotM
 import ConLecheX86.F2.Compose.Bridge.SatWalk
 import ConLecheX86.F2.Prove.F11.DabsKnot152M
 import ConLecheX86.F2.Prove.F11.G4.P1TmajAtEMeets
+import ConLecheX86.F2.Prove.F11.G4.P1TmajAtEMeetsText
+import ConLecheX86.F2.Prove.F11.DabsKnot152MText
 
 open Kraken.X64
 
@@ -39,6 +41,7 @@ theorem fieldsAgree_of_tmajE (h_tmajE : ∀ [XHost], TmajAtMeetsEF2) :
     ConLecheX86.F2.Compose.Closed.GenRecM.fieldsAgree_S := by
   intro _ ro _ M L2 L T hV nd nn ndt nd1 nd2 hn ht hn1 hn2 nde ndc ndp ndn ndt' ndr dg hk5 hndr hdm hndn
     nl nf np hnl hnf hnp hnl96 nh nr nc hnh hnr hnc hna hnr16 hnc32 hinf hdq hpd
+  haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   exact ConLecheX86.F2.Compose.Closed.FAEM.fields_agree_c3_ecM (ro := ro) M L T hV nd nn ndt nd1 nd2
     hn ht hn1 hn2 hk5 hndr hdm hndn nl nf np hnl hnf hnp hnl96 nh nr nc hnh hnr hnc hna hnr16 hnc32 hinf hdq hpd
     (ib_tmaj_at_meetsE := by
@@ -66,8 +69,8 @@ theorem fieldsAgree_of_tmajE (h_tmajE : ∀ [XHost], TmajAtMeetsEF2) :
       intro M' L' T' hV' dm' nd' hnd' hdm' hw hD h
       exact ConLecheX86.F2.Compose.Bridge.RfvCanonEraseKM.replaceCanonK_of_rfvTopCM M' L' T' hV' hnd' hdm' hw hD h)
     (rfv_top_at_rfvV_closed := by
-      intro code' ro' _ q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12 q13 dg' hdm'
-      exact @ConLecheX86.F2.Compose.Closed.rfv_top_at_rfvV_closed _ code' ro' _
+      intro code' ro' _ _ q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12 q13 dg' hdm'
+      exact @ConLecheX86.F2.Compose.Closed.rfv_top_at_rfvV_closed _ code' ro' _ _
         (@ConLecheX86.F2.Compose.Closed.ib_target_params_defeqMDis.rfvCallees_knot_holds _)
         ConLecheX86.F2.Compose.Closed.ib_target_params_defeqMDis.rfvV_keep_holds
         (@ConLecheX86.F2.Compose.Closed.ib_target_params_defeqMDis.ib_replace_fvars_closed_holds _)
@@ -80,7 +83,7 @@ theorem fieldsAgree_of_tmajE (h_tmajE : ∀ [XHost], TmajAtMeetsEF2) :
       ConLecheX86.F2.Compose.Bridge.WscopedKnotM.bvarBound65536_wholeM M' L')
     (bvarB_sat_ok := fun T' => ConLecheX86.F2.Compose.Bridge.SatWalk.bvarB_sat_ok T')
     (k53_closed_ecM := by
-      intro code' ro' _ p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24
+      intro code' ro' _ _ p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24
         p25 p26 p27 p28 p29 p30 M' L' T' hV' k' hk' nd' nde' ndc' ndp' ndn' ndt'' ndr' dg' hnd' hndr' hdm' hndn'
         nl' nf' np' hnl' hnf' hnp' hnl96' htpd'
       exact ConLecheX86.F2.Compose.Closed.FAEMKDis.k53_closed_ecM (code := code') (ro := ro')

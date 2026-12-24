@@ -40,9 +40,6 @@ theorem ok_fail {α : Type} {e : CheckError} {Q : α → Prop} : Ok (fail e : AM
 
 theorem ok_failDanglingE {α : Type} {Q : α → Prop} : Ok (failDanglingE : AM σ α) Q := ok_fail
 
-theorem ok_mono {α : Type} {m : AM σ α} {P Q : α → Prop} (h : Ok m P) (hPQ : ∀ a, P a → Q a) : Ok m Q :=
-  fun s v s' hr => hPQ v (h s v s' hr)
-
 /-! ## The lists -/
 
 theorem ok_mapM_length {α β : Type} (f : α → AM σ β) :

@@ -1,6 +1,5 @@
 import ConLecheX86.FlushCone.Cap16.RecRegionMem
 import ConLecheX86.FlushCone.Cap16.PromoteArea
-import ConLecheX86Text.Checker3C16
 import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.FlushCone.Cap16.PartCode648
 import ConLecheX86.FlushCone.Cap16.PromoteRecFireMain
@@ -20,7 +19,7 @@ namespace ConLecheX86.Prove.Cap16.RecRegion118
 
 open ConLecheX86.Prove.Cap16 ConLecheX86.Prove.Cap16.Top ConLecheX86.Prove.Cap16.EnvFrame
 open ConLecheX86.Prove.Cap16.RecInv ConLecheX86.Prove.Cap16.RecMem
-open ConLecheX86.Prove.Cap16.TopValue (Spat rsp40 rsp48 wpS_body sat_close_body)
+open ConLecheX86.Prove.Cap16.TopValue (Spat rsp40 rsp48)
 
 variable [XHost]
 

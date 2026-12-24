@@ -1,7 +1,7 @@
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.Env.PushLemmas
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.OvlPushCode
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.Store.Bits
 import ConLecheX86.Prove.Store.Acc
 import ConLecheX86.Prove.Store.WordsAt
@@ -28,7 +28,8 @@ variable [XHost]
 theorem ovlPushC_pre (x : PushArgs) (t : MachineData) :
     ovlPushC.pre x t = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
       EnvCells t.regs.r14.toBitVec x.e ∗ FuelCell t.regs.r14.toBitVec x.f ∗
-      ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.g)) := rfl
+      ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.g) ∗
+      ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p)) := rfl
 
 inductive Cut | entry | probe (d : Nat)
 
@@ -58,7 +59,8 @@ def cuts (x : PushArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut 
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
         ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗ EnvCells s.regs.r14.toBitVec x.e ∗
           FuelCell s.regs.r14.toBitVec (x.f - d) ∗
-          ((s.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.g)) ∗ R))
+          ((s.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.g) ∗
+          ((s.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((s.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p)) ∗ R))
   meas
     | .entry => fun _ => 2 ^ 64
     | .probe d => fun _ => x.f - d
@@ -78,11 +80,12 @@ theorem push_ret {x : PushArgs} {R : SepProp} {ra : Int64} {t st : MachineData} 
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : EnvRep x.st (x.V.pushOvl x.c) x.img e' ∧ EnvGeom x.e e' ∧ f' ≤ x.f ∧
       e'.ews = x.e.ews ∧ e'.et = x.e.et ∧ e'.off = x.e.off ∧ e'.rws = x.e.rws ∧ e'.rt = x.e.rt ∧
-      x.g % 2 ^ 32 < 2 ^ 28)
+      x.g % 2 ^ 32 < 2 ^ 28 ∧ x.p % 2 ^ 32 < 2 ^ 31)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ EnvCells t.regs.r14.toBitVec e' ∗
         FuelCell t.regs.r14.toBitVec f' ∗
-        ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (x.g + 1))) ∗ R)) :
+        ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (x.g + 1)) ∗
+        ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 ConLecheX86.F2.Prove.Kept.PairHome.hBound) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (x.p + 1))) ∗ R)) :
     ovlPushC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
   apply sysv_ret_mem (by omega)
@@ -119,6 +122,12 @@ theorem ogen_inc (g : Nat) : BitVec.ofNat 32 g + 1#32 = BitVec.ofNat 32 (g + 1) 
   omega
 
 omit [XHost] in
+/-- The test of the pairs' number, passed. -/
+theorem num_below {p : Nat} (h : (BitVec.ofNat 32 p).ult 2147483648#32 = true) : p % 2 ^ 32 < 2 ^ 31 := by
+  rw [BitVec.ult_eq_decide, decide_eq_true_eq, BitVec.toNat_ofNat] at h
+  exact Nat.lt_of_lt_of_eq h (by decide)
+
+omit [XHost] in
 theorem idx_off (b y z : BitVec 64) : b + y + z - b = y + z := by
   rw [BitVec.add_assoc, BitVec.add_comm b, BitVec.add_sub_cancel]
 
@@ -149,7 +158,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : PushArgs) (R : SepProp) (r
       Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (Nat.mod_lt _ (by decide)) (by decide)), hZ]
   obtain ⟨vn, hvn⟩ := hnode
   have hnw2 : nm + 5 < x.img.us.length := hnmE ▸ name_word_lt hok hvn
-  xrun hk
+  xstep 12
   ·
     xend; exact push_exh h14 h15 hdf hkept hm
   ·
@@ -176,6 +185,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : PushArgs) (R : SepProp) (r
         apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, hZ, h0]; rfl
       rw [h0'] at hg1; exact absurd hg1 (by decide)
     have hnm32 : nm < 2 ^ 32 := by omega
+    have haw : RdOK (s.regs.r15.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.rws.getD (x.o + 1) 0#64)) * 4#64 +
+        16#64) 4 := RdOK.within hwB (by
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hnmv]; omega)
+    refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp (MemRd.of_words32_ix (a := s.regs.r15.toBitVec)
+      (idx := BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.rws.getD (x.o + 1) 0#64))) (vs := x.img.us) (c := 16)
+      rfl (IxForm.intro _ _ 4 16) rfl (by decide) (by xent) (by rw [hnmv]; omega)) haw)) WrM.reg32 ?_
+    xnorm
     xrun hk
     ·
       xend; exact push_exh h14 h15 hdf hkept hm
@@ -292,21 +308,30 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : PushArgs) (R : SepProp) (r
     · show x.f - (d + 1) < x.f - d
       omega
   ·
+    xrun hk
+    xend; simp only [← SepProp.sepConj_assoc] at hm
+    exact Or.inr ⟨⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩, SepProp.Satisfies.mono (SepProp.sepConj_mono_left (SepProp.entails_anyHeap _)) hm⟩
+  ·
     have hz : x.e.mws.getD (BitVec.toNat (s.regs.rcx.toBitVec * 8#64) / 8) 0#64 = 0#64 := by assumption
     rw [hix] at hz
     xrun hk
+    have hnum := num_below (by assumption : (BitVec.ofNat 32 x.p).ult 2147483648#32 = true)
     xend
-    rw [hix, h2n, h2n1', key_regs hcx hr11 hcl32 ho32, key_regs hdi hr11 hnm32 ho32, hr9s, ogen_inc x.g,
+    rw [hix, h2n, h2n1', key_regs hcx hr11 hcl32 ho32, key_regs hdi hr11 hnm32 ho32, hr9s, ogen_inc x.g, ogen_inc x.p,
       hsi, hsp, h14, h15] at hm
     refine push_ret (pushImg x.e (chain nm d) x.o nm) (x.f - d)
       (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ⟨?_, pushImg_geom _ _ _ _, Nat.sub_le _ _, rfl, rfl, rfl, rfl, rfl, hgen⟩ ?_
+      ⟨?_, pushImg_geom _ _ _ _, Nat.sub_le _ _, rfl, rfl, rfl, rfl, rfl, hgen, hnum⟩ ?_
     · have hpe := probeEnd_of_exit (m := x.e.mws) hprev (Or.inl hz)
       subst hnmE
       exact ConLecheX86.F2.Prove.Env.EnvRep.push hR hc ho32 hcl hpe hn0 hnw hnode hN
     · show m ⊨ _
-      simp only [StoreCells2, HotCells, EnvCells, FuelCell, pushImg]
+      simp only [StoreCells2, HotCells, EnvCells, FuelCell, pushImg, ConLecheX86.F2.Prove.Kept.PairHome.bound_w]
       xsep hm
+  ·
+    xrun hk
+    xend; simp only [← SepProp.sepConj_assoc] at hm
+    exact Or.inr ⟨⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩, SepProp.Satisfies.mono (SepProp.sepConj_mono_left (SepProp.entails_anyHeap _)) hm⟩
   ·
     have heq : BitVec.setWidth 32 (x.e.mws.getD (BitVec.toNat (s.regs.rcx.toBitVec * 8#64) / 8) 0#64) =
         BitVec.setWidth 32 s.regs.rdi.toBitVec := by assumption
@@ -316,17 +341,18 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : PushArgs) (R : SepProp) (r
       rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hdi] at this
       unfold fld; rw [Nat.pow_zero, Nat.div_one]; omega
     xrun hk
+    have hnum := num_below (by assumption : (BitVec.ofNat 32 x.p).ult 2147483648#32 = true)
     xend
-    rw [hix, h2n, h2n1', key_regs hcx hr11 hcl32 ho32, key_regs hdi hr11 hnm32 ho32, hr9s, ogen_inc x.g,
+    rw [hix, h2n, h2n1', key_regs hcx hr11 hcl32 ho32, key_regs hdi hr11 hnm32 ho32, hr9s, ogen_inc x.g, ogen_inc x.p,
       hsi, hsp, h14, h15] at hm
     refine push_ret (pushImg x.e (chain nm d) x.o nm) (x.f - d)
       (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ⟨?_, pushImg_geom _ _ _ _, Nat.sub_le _ _, rfl, rfl, rfl, rfl, rfl, hgen⟩ ?_
+      ⟨?_, pushImg_geom _ _ _ _, Nat.sub_le _ _, rfl, rfl, rfl, rfl, rfl, hgen, hnum⟩ ?_
     · have hpe := probeEnd_of_exit (m := x.e.mws) hprev (Or.inr heq')
       subst hnmE
       exact ConLecheX86.F2.Prove.Env.EnvRep.push hR hc ho32 hcl hpe hn0 hnw hnode hN
     · show m ⊨ _
-      simp only [StoreCells2, HotCells, EnvCells, FuelCell, pushImg]
+      simp only [StoreCells2, HotCells, EnvCells, FuelCell, pushImg, ConLecheX86.F2.Prove.Kept.PairHome.bound_w]
       xsep hm
 
 /-- **`ovl_push` meets its contract** on every host that holds its code, at every placement `k`: the composition
@@ -341,12 +367,5 @@ theorem ovlPush_meets_code {k : Nat} (hk : XInfixAt code k) :
     (fun | .entry => r_entry hk x R ra t | .probe d => r_probe hk x R ra t d hR hc hnode hf)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, ⟨hok, hR, hc, hnode, hdi, hf⟩, hacc,
       hstk.ret (by decide)⟩ hmem
-
-omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ovl_push := by rfl
-
-theorem ovl_push_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ovl_push k) :
-    ovlPushC.Meets 0 (Kraken.Labels.label! "ovl_push") :=
-  ovlPush_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Env.OvlPush

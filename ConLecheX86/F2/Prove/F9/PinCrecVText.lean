@@ -1,0 +1,44 @@
+import ConLecheX86.F2.Prove.F9.PinCrecV
+import ConLecheX86.F2.Prove.F9.PinCvOk
+
+open Kraken.X64
+
+open Kraken.X64.Parser
+open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
+open X86WP (XHost XInfixAt)
+open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
+open ConLecheX86.Prove.Env hiding FindArgs FindPre envFindC
+open ConLecheX86.F2.Prove.Env (FindArgs FindPre envFindC envFindTableC envFindProjC)
+open ConLecheX86.Prove.F9.Pin
+open ConLecheX86.Prove.F9.PinsB hiding PArgs PCells PRep PAcc PSig CArgs cvSig pC
+open ConLecheX86.F2.Prove.F9.PinsB (PArgs PCells PRep PAcc PSig CArgs cvSig pC find_rax)
+open ConLecheX86.Prove.F9.Decl (giveUpAt_of any_frame any_absorb wpS_open1)
+open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
+open ConLecheX86.Prove.F9.PinCrec hiding sig pinCrecC
+open ConLecheX86.F2.Prove.F9.PinCrec (sig pinCrecC crec_where)
+open ConLecheX86.Prove.F9.PinsB.CrecV
+open ConLecheX86.F2.Prove.F9.PinsB.CrecV (sigV pinCrecVC meets_pinCrecC)
+
+namespace ConLecheX86.F2.Prove.F9.PinCrecV
+
+open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9
+open ConLecheX86.Prove.F9.PinCrecV (toA crecModelV_eq pin_boundV CutV)
+
+section Region
+
+variable [XHost]
+
+/-- **`pin_crec_ok` meets `pinCrecVC`**: the code the reader reads from the pinned text, placed anywhere in any host program, for every input, every caller's frame and return address;
+relative to `env_find`'s contract and `lps_eq`'s; `pin_cv_ok`, the tail
+jump's target in the same text, is proved here too (`PinCv.pin_cv_ok_meets`). -/
+theorem pin_crec_ok_meetsV {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pin_cv_ok k)
+    (hF : envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
+    (hl : LpsEq.lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq")) :
+    pinCrecVC.Meets 0 (Kraken.Labels.label! "pin_crec_ok") :=
+  pinCrec_meets_codeV (X86WP.infix_append_right
+    ((ConLecheX86.Prove.F9.PinCv.code_eq_text.trans ConLecheX86.F2.Prove.F9.PinCv.text_eq.symm) ▸ hk)) hF
+    (ConLecheX86.F2.Prove.F9.PinCv.pin_cv_ok_meets hk hl)
+
+end Region
+
+end ConLecheX86.F2.Prove.F9.PinCrecV

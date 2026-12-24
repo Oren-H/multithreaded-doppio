@@ -107,7 +107,7 @@ theorem IP.pmJH2_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s₀ 
     · refine runs_bind (whnf_runs hk hs₁ (decodeE_ext hx₁ hd) hw) fun m0 s₂ hs₂ hx₂ h0 => ?_
       obtain ⟨m0E, hd0, hw0, hwh⟩ := h0
       rw [exc_bind_ok (show (pureFns .verified eager env).whnf d vE = .ok m0E from hwh)]
-      refine runs_bind (litToCtorIfNatH_runs hs₂ hd0) fun m1 s₃ hs₃ hx₃ hd1 => ?_
+      refine runs_bind (litToCtorIfNatH_runs henv hs₂ hd0) fun m1 s₃ hs₃ hx₃ hd1 => ?_
       have hw1 := wscoped_litToCtorIfNat (env := env) hw0
       exact majorToCtorH_simV (recN := recN) henv hk hs₃ (mapM_decRule_ext (hx₁.trans (hx₂.trans hx₃)) hrules) hd1 hw1
     · exact runs_pure hs₁ ⟨vE, MVSim.ext hx₁ hv, rfl⟩

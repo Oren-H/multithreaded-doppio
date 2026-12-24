@@ -129,13 +129,14 @@ theorem FWay.next {l : Lab} {g g' : G W} {run run' : RM Next} {q q' : MachineDat
 omit [XHost] in
 /-- The same header at a label that asks for no more of it. -/
 theorem HwOK.to {P : WmP} {l l' : Lab} {s s' : MS} {w : HW} (h : HwOK P b l s w) (hl : l ≠ .round) (hc : l.looseC → l'.looseC) (hu : l ≠ .lim)
-    (hld : l' ≠ .ldisp) (hs' : s'.sb = s.sb ∧ s'.A.nx = s.A.nx ∧ s'.c = s.c ∧ s'.u = s.u ∧ s'.mode = s.mode) : HwOK P b l' s' w where
+    (hld : l' ≠ .ldisp) (hs' : s'.sb = s.sb ∧ s'.A.nx = s.A.nx ∧ s'.c = s.c ∧ s'.u = s.u ∧ s'.mode = s.mode)
+    (he0 : s'.e0 = s.e0 := by rfl) : HwOK P b l' s' w where
   d := h.d
   want := h.want
   sn := h.sn
   i := h.i
   mode := by rw [hs'.2.2.2.2]; exact h.mode
-  rk := by rw [hs'.2.2.2.2]; exact h.rk
+  rk := by rw [hs'.2.2.2.2, he0]; exact h.rk
   sb := fun _ => by rw [hs'.1]; exact h.sb hl
   nx := fun _ => by rw [hs'.2.1]; exact h.nx hl
   c := fun _ => by rw [hs'.2.2.1]; exact (h.c hl).elim .inl fun e => .inr ⟨hc e.1, e.2⟩
@@ -150,7 +151,7 @@ theorem _root_.ConLecheX86.Link.Head.Safe.mode_lt {P : WmP} {st : Store} {l : La
 
 /-- **The registers of a cut**: the arena's base and its access, the state area's, the area's. -/
 theorem Facts.rgs {l : Lab} {g : G W} {q : MachineData} (h : Facts L hs K C wm n y t b M l g q) :
-    q.regs.r14.toBitVec = y.S ∧ q.regs.r15.toBitVec = y.B ∧ WrOK q.regs.r15.toBitVec (4 * g.x.img.us.length) ∧ WrOK q.regs.r14.toBitVec 4096 ∧
+    q.regs.r14.toBitVec = y.S ∧ q.regs.r15.toBitVec = y.B ∧ RdOK q.regs.r15.toBitVec (4 * g.x.img.us.length) ∧ WrOK q.regs.r14.toBitVec 4096 ∧
       WrOK q.regs.rbp.toBitVec 24880 ∧ q.regs.rbp.toBitVec.toNat + 24880 < 2 ^ 64 := by
   have h14 : q.regs.r14.toBitVec = y.S := by rw [h.r14]; exact h.run.h14
   have h15 : q.regs.r15.toBitVec = y.B := by rw [h.r15]; exact h.run.h15
@@ -198,7 +199,7 @@ theorem lbr_ne_zero16 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) 
 omit [XHost] in
 /-- The dispatch's step at a projection. -/
 theorem step_proj {P : WmP} {s : MS} {σ : RState} {S x : Handle} {i : Nat} (hv : σ.store.viewE? s.t = some (.proj S i x)) :
-    wmStepF2 L P .disp s σ = (if s.mode = 1 then pure (.hand, s) else if σ.store.lbr s.t = 0 then pure (.pk, s) else rProjOpen P s S i x : RM Next) σ := by
+    wmStepF2 L P .disp s σ = (if s.mode = 1 then pure (.hand, s) else if σ.store.lbr s.t = 0 then pure (.pk, s) else rProjOpenF2 P s S i x : RM Next) σ := by
   rw [wmStepF2]
   rw [runBind (ConLecheX86.Link.Red.view_ok.2 ⟨hv, rfl⟩)]
   dsimp only

@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistKRRAC16
 import ConLecheX86.F2.Prove.F10.HoistKRRAcC16
 import ConLecheX86.F2.Prove.F10.HoistKRR1C16

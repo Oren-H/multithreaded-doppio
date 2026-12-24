@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Supply.KnotC3Open
 import ConLecheX86.F2.Compose.Knot.PlugRPC
 import ConLecheX86.F2.Compose.Knot.PlugRNC
@@ -13,7 +13,7 @@ open ConLecheX86.F2.Compose.Supply.KnotC3
 
 /-- **`hc3` relative to `iota_rec`'s and `infer_body`'s callees and `hdbody_c3M_of`'s four.** -/
 theorem knotFns_c3_open2 [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (hiota : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.Knot.PlugIR.IotaCalleesAt M V)
     (hib : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →

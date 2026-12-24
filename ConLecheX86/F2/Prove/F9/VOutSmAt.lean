@@ -28,6 +28,8 @@ section
 variable [XHost] {L2 : Lim2} {rd : ConLecheX86.Model.Parse.LineReader} {room : ConLecheX86.Model.Parse.Room} {cap : Nat}
   {preB : ByteArray} {ini : Nat → ConLecheX86.Model.Store → ConLecheX86.Model.RState}
 
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
+
 theorem v_outSmAt (F11 Front : Outer L2) (M : LMap) (Ln : Nat)
     (hLn : Ln < ConLecheX86.Model.Layout.W_END) (hAW : M.arenaWords ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS)
     (hle : M.arenaLimit ≤ M.arenaWords) (hend : M.arena + 4 * M.arenaWords ≤ M.endB) (hcap : cap = M.arenaLimit)
@@ -72,7 +74,7 @@ theorem v_outSmAt (F11 Front : Outer L2) (M : LMap) (Ln : Nat)
       exact absurd h0 (by decide)
     · rw [e1, e2] at h1
       exact h1
-  have hR : RetopHypAt M L2 rd room cap preB ini σ g.w wt := ⟨⟨b0, pb0, rs0, hf0⟩, hW.1, hok, hcapσ, hwt, hAW, hle, hW.2.2.2.2, hpads,
+  have hR : RetopHypAt M L2 rd room cap preB ini σ g.w wt := ⟨⟨b0, pb0, rs0, hf0⟩, hW.1, hok, hcapσ, hwt, hAW, hle, hW.2.2.2.2.1, hpads,
     (hz0 (by rw [hsm]; decide)).1, (hz0 (by rw [hsm]; decide)).2⟩
   obtain ⟨ws', hws⟩ : ∃ l : List (BitVec 32), l = g.w.img.us ++ wt := ⟨_, rfl⟩
   obtain ⟨t', ht⟩ : ∃ n : Nat, n = scrBase g.w.img.top := ⟨_, rfl⟩

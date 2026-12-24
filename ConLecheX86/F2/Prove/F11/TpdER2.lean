@@ -40,7 +40,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.PartTpd
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.TargetParamsDefeq
 open ConLecheX86.Prove.F11.TargetParamsDefeq (Args cells regs acc sig)
-open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code code_eq_text)
+open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code)
 open ConLecheX86.F2.Prove.F11.Dmatch.TcmEC (tpdEC)
 
 variable (T : TierI) [XHost]
@@ -147,7 +147,7 @@ theorem r_c4E {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
     refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
     · rw [F7.callEntry_r14]; exact h14
     · rw [F7.callEntry_r15]; exact h15
-    · repeat (first | exact hm' | apply any_absorb)
+    · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
   case hret =>
     intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
     simp only [ConLecheX86.F2.Prove.F7.KAt]
@@ -201,7 +201,7 @@ theorem r_c4E {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
       refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
       · rw [F7.callEntry_r14]; exact h14
       · rw [F7.callEntry_r15]; exact h15
-      · repeat (first | exact hm' | apply any_absorb)
+      · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
     case hret =>
       intro s2 v2 σ2 x2 φ2 hm2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
       simp only [ConLecheX86.F2.Prove.F7.KAt]
@@ -255,7 +255,7 @@ theorem r_c4E {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
         refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
         · rw [F7.callEntry_r14]; exact h14
         · rw [F7.callEntry_r15]; exact h15
-        · repeat (first | exact hm' | apply any_absorb)
+        · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
       case hret =>
         intro s3 v3 σ3 x3 φ3 hm3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
         simp only [ConLecheX86.F2.Prove.F7.KAt]
@@ -310,7 +310,7 @@ theorem r_c4E {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
           refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
           · rw [F7.callEntry_r14]; exact h14
           · rw [F7.callEntry_r15]; exact h15
-          · repeat (first | exact hm' | apply any_absorb)
+          · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
         case hret =>
           intro s4 v4 σ4 x4 φ4 hm4 hres4 hrep4 hgeo4 hext4 hφ4 hext4_pk
           simp only [ConLecheX86.F2.Prove.F7.KAt]
@@ -445,7 +445,7 @@ theorem r_c6E {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
       refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
       · rw [F7.callEntry_r14]; exact h14
       · rw [F7.callEntry_r15]; exact h15
-      · repeat (first | exact hm' | apply any_absorb)
+      · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
     case hret =>
       intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
       simp only [ConLecheX86.F2.Prove.F7.KAt]
@@ -482,7 +482,7 @@ theorem r_c6E {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
         refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
         · rw [F7.callEntry_r14]; exact h14
         · rw [F7.callEntry_r15]; exact h15
-        · repeat (first | exact hm' | apply any_absorb)
+        · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
       case hret =>
         intro s2 v2 σ2 x2 φ2 hm2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
         simp only [ConLecheX86.F2.Prove.F7.KAt]
@@ -520,7 +520,7 @@ theorem r_c6E {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
           refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
           · rw [F7.callEntry_r14]; exact h14
           · rw [F7.callEntry_r15]; exact h15
-          · repeat (first | exact hm' | apply any_absorb)
+          · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
         case hret =>
           intro s3 v3 σ3 x3 φ3 hm3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
           simp only [ConLecheX86.F2.Prove.F7.KAt]

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
@@ -26,7 +26,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 namespace ConLecheX86.F2.Compose.Closed.CbcXMR
 
 theorem cbcX_ofMR {ro : Program} {V : Views} (M : LMap) {Lb : Nat} (hM : M.Is Lb)
-    (cbcX_ofM : ∀ (M : LMap), ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    (cbcX_ofM : ∀ (M : LMap), ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
       (∀ nd : Nat, 432 ≤ nd →
         (ConLecheX86.F2.Prove.F11.Dread.readC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
           (Kraken.Labels.label! "ib_class_read")) →
@@ -38,13 +38,13 @@ theorem cbcX_ofMR {ro : Program} {V : Views} (M : LMap) {Lb : Nat} (hM : M.Is Lb
         432 ≤ nd →
         (ConLecheX86.F2.Prove.F11.G4.P4.cbcXC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) L (nd + 96)).Meets 0
           (Kraken.Labels.label! "ib_check_block_classes"))
-    (ib_class_read_tierM_of : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+    (ib_class_read_tierM_of : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
       (M : LMap) {Lb : Nat}, M.Is Lb →
       ConLecheX86.F2.Compose.Bridge.TGen (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) →
       ∀ {nd : Nat}, 432 ≤ nd →
       (ConLecheX86.F2.Prove.F11.Dread.readC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "ib_class_read")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
       ConLecheX86.F2.Compose.Bridge.TGen (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) →
       (∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V) (nd : Nat),
         432 ≤ nd →
@@ -58,7 +58,7 @@ theorem cbcX_ofMR {ro : Program} {V : Views} (M : LMap) {Lb : Nat} (hM : M.Is Lb
   exact cbcX_ofM M (fun nd hnd => ib_class_read_tierM_of M hM G hnd) hmj
 
 theorem cbcX_ofMT {ro : Program} {V : Views} (M : LMap) {Lb : Nat} (hM : M.Is Lb)
-    (cbcX_ofM : ∀ (M : LMap), ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    (cbcX_ofM : ∀ (M : LMap), ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
       (∀ nd : Nat, 432 ≤ nd →
         (ConLecheX86.F2.Prove.F11.Dread.readC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
           (Kraken.Labels.label! "ib_class_read")) →
@@ -70,13 +70,13 @@ theorem cbcX_ofMT {ro : Program} {V : Views} (M : LMap) {Lb : Nat} (hM : M.Is Lb
         432 ≤ nd →
         (ConLecheX86.F2.Prove.F11.G4.P4.cbcXC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) L (nd + 96)).Meets 0
           (Kraken.Labels.label! "ib_check_block_classes"))
-    (ib_class_read_tierM_of : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+    (ib_class_read_tierM_of : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
       (M : LMap) {Lb : Nat}, M.Is Lb →
       ConLecheX86.F2.Compose.Bridge.TGen (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) →
       ∀ {nd : Nat}, 432 ≤ nd →
       (ConLecheX86.F2.Prove.F11.Dread.readC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "ib_class_read")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
       (∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V) (nd : Nat),
         432 ≤ nd →
         (ConLecheX86.F2.Prove.F11.G4.P4.mjEC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) L nd).Meets 0

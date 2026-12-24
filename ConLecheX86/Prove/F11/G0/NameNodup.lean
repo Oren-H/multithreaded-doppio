@@ -11,7 +11,7 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F9
 namespace ConLecheX86.Prove.F11.G0.NameNodup
 
 open ConLecheX86.Prove.F11.G0 (NArgs nameNodupC StackMem)
-open ConLecheX86.Prove.F11.G0.NameNodupCode (b0 b1 b2 b3 code code_eq_text)
+open ConLecheX86.Prove.F11.G0.NameNodupCode (b0 b1 b2 b3 code)
 open ConLecheX86.Prove.Lvl.Zeroness (split8 any_of)
 
 /-! ## The model: `nameNodup` on the cells from `i` on -/
@@ -259,11 +259,5 @@ theorem nn_meets_code {k : Nat} (hk : XInfixAt code k)
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk hlh x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-/-- **`ib_name_nodup` meets `nameNodupC`**: the code the reader reads from the pinned text, placed anywhere in any host program, relative to `lps_has` meeting `lpsHasC`. -/
-theorem ib_name_nodup_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F11G0_1.fn.ib_name_nodup k)
-    (hlh : LpsHas.lpsHasC.Meets 0 (Kraken.Labels.label! "lps_has")) :
-    nameNodupC.Meets 0 (Kraken.Labels.label! "ib_name_nodup") :=
-  nn_meets_code (code_eq_text ▸ hk) hlh
 
 end ConLecheX86.Prove.F11.G0.NameNodup

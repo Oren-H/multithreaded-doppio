@@ -45,13 +45,13 @@ theorem SideOK.pa {p : PinP} {st : Store} {img : StoreImg2} {ws : List (BitVec 6
   rw [hn] at hb
   rcases hpool.2.1 with hz | ⟨-, hle, -⟩
   · rw [hz] at hb; simp only [poolRec0] at h0; omega
-  · simp only [poolBytes] at hle; simp only [poolWordsN]; omega
+  · simp only [poolLimit] at hle; simp only [poolWordsN]; omega
 
 variable [XHost] {V : Tables2} {p : PinP}
 
 /-- What `inst_lparams_gx` is given. -/
 def gxA (x : LrArgs V (lvSide p)) (dm : Nat) (pb : BitVec 64) (tws pws : List (BitVec 64)) : GXArgs V :=
-  ⟨⟨x.st, x.img, x.vi, ⟨pb, pws, .ext p.pa, .arena (p.usn + 4), p.ks, p.us⟩, p.ks.length, x.ws, x.wbase, x.gen, x.lim, lowB dm x⟩, p.lxb, tws, p.usn, p.pa⟩
+  ⟨⟨x.st, x.img, x.vi, ⟨pb, pws, .ext p.pa, .arena (p.usn + 4), p.ks, p.us⟩, p.ks.length, x.ws.ws, x.wbase, x.ws.gen, x.lim, lowB dm x⟩, p.lxb, tws, p.usn, p.pa⟩
 
 theorem gxA_ok {dm dd : Nat} {x : LrArgs V (lvSide p)} {t : MachineData} (G : LcG dm dd x t) (hp : p.pooled = true) {pb : BitVec 64}
     {tws pws : List (BitVec 64)} (hpb : poolBase p.lxb = pb) (htws : tblWs (LSt.init x).lxw = tws) (hpws : poolWs (LSt.init x).lxw = pws) :
@@ -92,6 +92,6 @@ theorem LOK.lx {x : LrArgs V (lvSide p)} {B S : BitVec 64} {c : LSt V (lvSide p)
     (hlx : LxOK c.st p.lxb ws') (hpw : poolWs ws' = poolWs c.lxw) : LOK x B S { c with li := ws' } := by
   have hs : SideOK p c.st c.img c.lxw := h.lok
   refine ⟨h.ok, h.vok, h.vacc, h.grow, h.wlen, h.memo, h.stamps, h.ext, h.args, ?_, h.lacc⟩
-  exact (⟨hs.fix, hs.lv, hs.view, hs.link, hs.lvls, hlx, fun hp => by rw [hpw]; exact hs.pin hp, hs.nid⟩ : SideOK p c.st c.img ws')
+  exact (⟨hs.fix, hs.lv, hs.view, hs.link, hs.lvls, hlx, fun hp => by rw [hpw]; exact hs.pin hp, hs.nid, by have := hs.na; unfold NaOK at this ⊢; rw [hpw]; exact this⟩ : SideOK p c.st c.img ws')
 
 end ConLecheX86.F2.Prove.Walk.Lr

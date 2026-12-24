@@ -12,7 +12,7 @@ namespace ConLecheX86.Link
 
 open ConLeche ConLecheX86.Model
 
-/-- What the parts' states and records denote (see the module doc). -/
+/-- What the parts' states and records denote. -/
 structure Views (P : Parts) where
   envOf : P.St → Env
   declOf : P.St → P.Rec → Declaration

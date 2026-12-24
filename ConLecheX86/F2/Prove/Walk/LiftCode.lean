@@ -1,7 +1,6 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -405,7 +404,5 @@ lift_go_e__out:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23 ++ b24 ++ b25 ++ b26 ++ b27 ++ b28 ++ b29 ++ b30 ++ b31 ++ b32 ++ b33
-
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lift_loose := by rfl
 
 end ConLecheX86.F2.Prove.Walk.LiftCode

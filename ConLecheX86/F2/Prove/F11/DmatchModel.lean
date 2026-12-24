@@ -66,8 +66,7 @@ theorem targetHoles_take_succ (I : IndCtx RState) (xs : List Handle) (base t : N
 
 /-- At a `TierI` the hole's intern is the maker's model `mkFVarH` (`st_mk_fvar`'s). -/
 theorem internFVarE_eq (i ty : Handle) : @internFVarEF2 RState T.I i ty = ConLecheX86.Model.M3c.mkFVarHF2 i ty := by
-  unfold internFVarEF2
-  rw [tier_internE]
+  rw [tier_mkFVar]
   rfl
 
 /-- **The class match when the levels are equivalent**: the model's value is the parameter defeq's on the holes. -/

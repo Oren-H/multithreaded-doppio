@@ -69,8 +69,23 @@ theorem pureW_after_at
   have hg : g' = ConLecheX86.F2.Prove.Cap16.PartStep.afterG w.g
       (ConLecheX86.F2.Prove.Cap16.DataCM.wOfCM M F11 Front Lw S B w.s w.g w.img2 w.vi2 w.e2 w.st2) w.st2.top :=
     congrArg Prod.snd hpre.2.2.1.2.1
-  refine ⟨⟨⟨a1, a2, a3, a4, h1, h2, h3, h4⟩, b1, c1, c2, e1⟩, fun hA => ⟨a5 hA, b2 hA, c3 hA, e2 hA⟩, ?_, ?_,
-    hd S B d s' g' w gw aw hpre⟩
+  have hso : StoreImgOK2 w.st2 w.img2 := hpre.2.2.2.2.2.1
+  have hst : s'.core.store = w.st2 := congrArg (fun p => p.1.core.store) hpre.2.2.1.2.1
+  have hn : ∀ h, (szOf M F11 Front Lw L S B d s' g' w).rs.store.node? h = w.st2.node? h := fun h => by
+    rw [szOf_node? M F11 Front Lw L S B d s' g' w (by rw [hst]; exact hso.wf) h, hst]
+  have hfl : (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.fl ≤ (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.top := by
+    obtain ⟨-, -, hT, -, -, hPP, -⟩ := hpre.2.2.1
+    have hT' : ConLecheX86.F2.Prove.F9.FlushInst.TiledW (ConLecheX86.F2.Prove.F9.FlushInst.capViewCM F11 Front M Lw) w.s w.g := hT
+    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hcap2, -⟩ := hPP
+    have h1 : w.img2.fl ≤ w.st2.top := by rw [← hso.top]; exact hso.floor
+    have h2 : w.st2.top ≤ w.g.o.2.promoLimit.toNat := Nat.le_trans hso.wf2.top_le (Nat.le_of_eq hcap2)
+    have h3 : w.g.o.2.promoLimit.toNat = w.g.o.2.scrBase.toNat := hT'.pl_sb
+    subst hg
+    show w.img2.fl ≤ w.g.o.2.scrBase.toNat
+    omega
+  refine ⟨⟨⟨a1, a2, a3, a4, h1, h2, h3, h4, hfl, fun h v hv hl => hso.tie h v ((hn h).symm.trans hv) hl⟩, b1, c1, c2, e1⟩, fun hA => ⟨a5 hA, b2 hA, c3 hA, e2 hA⟩, ?_, ?_,
+    hd S B d s' g' w gw aw hpre,
+    opened_after M F11 Front Lw L W DF scan hpre⟩
   · subst hg; exact hVQ.1.2.2.1
   · subst hg; exact hVQ.1.2.2.2.1
 

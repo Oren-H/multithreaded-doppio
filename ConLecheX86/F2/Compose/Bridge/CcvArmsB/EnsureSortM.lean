@@ -8,7 +8,6 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
 import ConLecheX86.F2.Prove.Env.Base
@@ -50,7 +49,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 
 namespace ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSortM
@@ -73,10 +72,11 @@ structure KnotViewM : Prop where
     8192 + 4 * g.w.hs.length ≤ M.endB
   zero : ∀ {S B σ g}, ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ g →
     ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen
+  closed : ∀ {S B σ g}, ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ g → σ.rs.store.ctx = []
   mkP : ∀ {S B σ g}, ConLecheX86.F2.Prove.View.WholeM.WholeRep M L2 (fvW σ) g.w σ.rs →
     (ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B → ConLecheX86.F2.Prove.View.WholeM.WholeAcc M S B g.w) →
     g.phi ≤ ConLecheX86.Prove.F7.fuelTop → 8192 + 4 * g.w.hs.length ≤ M.endB →
-    ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen →
+    ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen → σ.rs.store.ctx = [] →
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ g
 
 theorem knotViewM : KnotViewM O M where
@@ -85,8 +85,9 @@ theorem knotViewM : KnotViewM O M where
   acc h := h.2.1
   fuel h := h.2.2.1
   hb h := h.2.2.2.1
-  zero h := h.2.2.2.2
-  mkP h1 h2 h3 h4 h5 := ⟨h1, h2, h3, h4, h5⟩
+  zero h := h.2.2.2.2.1
+  closed h := h.2.2.2.2.2
+  mkP h1 h2 h3 h4 h5 h6 := ⟨h1, h2, h3, h4, h5, h6⟩
 
 end
 
@@ -215,7 +216,7 @@ theorem es_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2) (hV : KnotViewM O 
       omega
     exact ⟨h14, h15, ⟨hdi, hs0, hLE⟩, hV.rep hP, hV.fuel hP, hV.fuel hP, hsl, hn16⟩
   · obtain ⟨hsa, hta, hea, hka⟩ := hV.acc hP hA'
-    exact ⟨⟨hsa, hta, hea, (RdOK.of_wr hA'.1).sub 8192 _ (hV.hb hP), hka⟩, trivial, hSA⟩
+    exact ⟨⟨hsa, hta, hea, hA'.1.1.sub 8192 _ (hV.hb hP), hka⟩, trivial, hSA⟩
   · intro s
     show (∃∗ v : Handle, ∃∗ σ1 : RState, ∃∗ x' : ConLecheX86.F2.Prove.F7.KImg (KVM M WL), ∃∗ φ' : Nat,
         ⌜ensureSortH (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2) (fvW σ)
@@ -301,7 +302,7 @@ theorem es_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2) (hV : KnotViewM O 
       have haccM : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B →
           ConLecheX86.F2.Prove.View.WholeM.WholeAcc M S B (layM O M WL g x' φ' o').w := by
         intro _
-        refine ⟨ConLecheX86.Prove.Store.StoreAcc2.of_geom hsa hG.1 hG.2.2, WL.tGeom_acc htg hta, ?_,
+        refine ⟨ConLecheX86.Prove.Store.StoreAcc2.of_geom hsa hG.1 hG.2.2.1 hG.2.2.2, WL.tGeom_acc htg hta, ?_,
           ConLecheX86.F2.Prove.View.WholeM.keptGeom_accM M hkg hka⟩
         show ConLecheX86.Prove.Env.EnvAcc x'.env
         rw [hen']
@@ -315,7 +316,7 @@ theorem es_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2) (hV : KnotViewM O 
       have hzM : ConLecheX86.Prove.Store.TabsZeroOK2 (layM O M WL g x' φ' o').w.img
           (layM O M WL g x' φ' o').w.tv.gen :=
         ConLecheX86.F2.Prove.F9.IfaceWhole.tabsZeroOK_growsW O hgrows (hV.zero hP)
-      exact hV.mkP hrepM haccM hfuelM hhsM hzM
+      exact hV.mkP hrepM haccM hfuelM hhsM hzM (hext.ctx.trans (hV.closed hP))
     refine entails_trans ?_ (sepExists_intro v)
     refine entails_trans ?_
       (sepExists_intro ((ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSort.stepS σ σ1,

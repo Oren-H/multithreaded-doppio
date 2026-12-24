@@ -1,6 +1,5 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M1.Store
 public import ConLeche.Kernel.Env
 public import ConLeche.Kernel.CoreDefs

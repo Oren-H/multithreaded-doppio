@@ -39,13 +39,13 @@ theorem r_bLit {kk : Nat} (hk : XInfixAt code kk) (nd : Nat) (hnd : nd ≤ 65536
   have hn1 : σc.store.node? h1 = some (.e (.natLit n1)) := ConLecheX86.Prove.F5.Spine.node_of_viewE hvh1
   have hn2 : σc.store.node? h2 = some (.e (.natLit n2)) := ConLecheX86.Prove.F5.Spine.node_of_viewE hvh2
   have hop : op.ctorIdx < 2 ^ 32 := by have := ctorIdx_le op; omega
-  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 1048576 := rfl; omega
-  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 1048576 := rfl; omega
+  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
+  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    rw [hsp24, sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 1048576 := rfl; omega)
+    rw [hsp24, sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 331776 := rfl; omega)
   have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by omega) hal
   have hneedC : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    rw [hsp24, sub24_nat _ (by omega)]; have : cStackSlack = 1048576 := rfl; omega
+    rw [hsp24, sub24_nat _ (by omega)]; have : cStackSlack = 331776 := rfl; omega
   have hfr : StackAt 24 t.regs.rsp.toBitVec := harea.guard h24t
   obtain ⟨hfrR0, hfrW0⟩ := hfr
   have hfrR : RdOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrR0

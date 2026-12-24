@@ -1,5 +1,6 @@
 import ConLecheX86.Prove.Pins.Init
 import ConLecheX86Text.F2
+import ConLecheX86.Prove.Pins.InitText
 
 open Kraken.X64
 

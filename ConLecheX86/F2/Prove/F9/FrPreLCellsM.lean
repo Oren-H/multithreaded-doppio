@@ -26,7 +26,7 @@ namespace ConLecheX86.F2.Prove.F9.FrPreLCellsM
 theorem c_xstk {M : LMap} {L : Nat} (hM : M.Is L) : M.xstk + M.cXstk < M.endB := by
   have hE := hM.small_le_endB
   rcases hM with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
-  · exact ConLecheX86.Prove.F9.FrPreLCells.c_xstk
+  · decide
   · have h : W_XSTK_SM + C_XSTK_SM < W_SMALL_MIN := by decide
     exact Nat.lt_of_lt_of_le h hE
 

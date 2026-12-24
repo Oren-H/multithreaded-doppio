@@ -91,12 +91,12 @@ theorem ArenaOK2.mark {st : Store} {vis : HSet} {us : List (BitVec 32)} (hwf : s
     refine fvr_frame_bit hwf.toWF (fun g _ _ => ?_) hj (har.fvr j ej hj)
     by_cases hgh : g = h
     · rw [hgh]
-      unfold bit11
+      unfold top5
       have e1 : hdrAt (us.set h (us.getD h 0 &&& ~~~1024#32)) h = hdrAt us h &&& ~~~1024#64 := by
         unfold hdrAt; rw [getD_set_self2 (by omega)]; exact hdrAt_mark _
       rw [e1]
-      exact decide_fld11_and_not1024 _
-    · exact bit11_of_getD (getD_set_ne2 (Ne.symm hgh))
+      exact fld5_and_not1024 _
+    · exact top5_of_getD (getD_set_ne2 (Ne.symm hgh))
   refine ⟨by simp only [List.length_set]; exact hlen, ?_, ?_, ?_, hfvr'⟩
   · rw [getD_set_ne2 (by omega)]; exact har.unit0
   · rw [getD_set_ne2 (by omega)]; exact har.unit1
@@ -200,11 +200,6 @@ theorem rd_unit64 {us : List (BitVec 32)} {j a : Nat} (hf : us.getD j 0 = BitVec
     (BitVec.setWidth 64 (us.getD j 0#32)).toNat = a := by
   rw [BitVec.toNat_setWidth, unit_nat hf ha]; omega
 
-theorem rd_unit64' {us us' : List (BitVec 32)} {j a : Nat} (hk : us'.getD j 0#32 = us.getD j 0#32)
-    (hf : us.getD j 0 = BitVec.ofNat 32 a) (ha : a < 2 ^ 32) :
-    (BitVec.setWidth 64 (us'.getD j 0#32)).toNat = a := by
-  rw [hk]; exact rd_unit64 hf ha
-
 /-- The low 32 bits of the header word `hdrAt us j` are unit `j`. -/
 theorem hdrAt_lo32 (us : List (BitVec 32)) (j : Nat) : BitVec.setWidth 32 (hdrAt us j) = us.getD j 0#32 := by
   unfold hdrAt; exact BitVec.setWidth_setWidth_of_le _ (by decide)
@@ -222,28 +217,6 @@ theorem tag_of2 {us : List (BitVec 32)} {j : Nat} {v : Node} {hd : Hdr} {r : Boo
   have : BitVec.setWidth 8 (hdrAt us j) = BitVec.setWidth 8 (us.getD j 0#32) := by
     unfold hdrAt; exact BitVec.setWidth_setWidth_of_le _ (by decide)
   rw [this]; exact hk
-
-/-- The tag compare of a byte test of the dispatch (`cmpb $k` on byte 0 of the header unit). -/
-theorem tag_of2b {us : List (BitVec 32)} {j : Nat} {v : Node} {hd : Hdr} {r : Bool} (h : HdrOK (hdrAt us j) v hd r)
-    {k : Nat} (hk8 : k < 2 ^ 8)
-    (hk : BitVec.setWidth 8 (us.getD j 0#32) = BitVec.ofNat 8 k) : tagOf v = k := by
-  refine tag_of2 h (by omega) ?_
-  rw [hk]
-  apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
-
-/-- A failed byte test of `k` and a word test of the same byte that holds for `k` exclude each other. -/
-theorem tag_b_ne {c : BitVec 8} {k : Nat} (hk8 : k < 2 ^ 8) (h1 : (c == BitVec.ofNat 8 k) = false) :
-    ¬ BitVec.setWidth 32 c = BitVec.ofNat 32 k := by
-  intro h2
-  have e : c = BitVec.ofNat 8 k := by
-    apply BitVec.eq_of_toNat_eq
-    have h3 := congrArg BitVec.toNat h2
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h3 ⊢
-    have := c.isLt
-    omega
-  simp [e] at h1
 
 /-! ## The units of a packed field -/
 

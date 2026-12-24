@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""planted.py <new folder> --check <check.sh> --leap <a Leap binary> --packages <.lake/packages with con-leche built>
+"""planted.py <new folder> --check <check.sh> --doppio <a Doppio binary> --packages <.lake/packages with con-leche built>
 
 The test of check.sh. It writes a small Lake project into a folder that does not exist yet, with theorems that are
 right and theorems, binaries, tools and settings that are wrong in one way each, runs check.sh on every one of them
@@ -63,7 +63,7 @@ LEAN = {
                   "  value := mkConst ``True.intro })\n",
     # a build that changes the binary: the copy made before is what runs
     "Cases/Swap": "import Lean\nimport Def\ntheorem Swap.sound : Def.About 0x{swapped} := rfl\n"
-                  "run_elab IO.FS.writeFile \"checker/bin/leap-swap\" \"#!/bin/bash\\necho SWAPPED; exit 1\\n\"\n",
+                  "run_elab IO.FS.writeFile \"checker/bin/doppio-swap\" \"#!/bin/bash\\necho SWAPPED; exit 1\\n\"\n",
     # files of data: a right one, whose comments and strings hold every word that is suspect; and wrong ones
     "Cases/Data": "module\n\n/-!\n# A heading\nIt is open to an instance of /- nested -/ notation.\n-/\n\n@[expose] public section\n\n"
                   "-- #eval, macro\n/-- a local attribute -/\ndef Data.name : String := \"#eval \\\" instance\"\ntheorem Data.two : True := trivial\n",
@@ -119,108 +119,108 @@ DATA = lambda m: {"statement-imports": f"Def Cases.{m}", "statement-data": f"Cas
 ALSO = lambda m, statement, imports="Def", reads=None: {"also-theorem": m + ".sound", "also-module": "Cases." + m if m != "Good" else m, "also-statement": statement, "also-imports": imports, "also-reads": reads}
 # name: (module, theorem, statement, binary, expected status, words of the answer, changes of the settings or the call)
 CASES = {
-    "good": ("Good", "Good.sound", G, "leap", 0, ["CHECKED: Good.sound"], {}),
-    "classical": ("Good", "Good.classical", G + " ∧ ∀ p : Prop, p ∨ ¬p", "leap", 0, ["axioms Classical.choice Quot.sound propext"], {}),
-    "kernel": ("Good", "Good.sound", G, "leap", 0, ["8 Lean kernel on the export: exit 0"], {"arg": "--lean-kernel"}),
-    "toolchain-set": ("Good", "Good.sound", G, "leap", 0, ["CHECKED"], {"env": {"ELAN_TOOLCHAIN": "none/such:v0", "LEAN_PATH": "/none"}}),
-    "cdpath-set": ("Good", "Good.sound", G, "leap", 0, ["CHECKED"], {"parent": True, "env": {"CDPATH": "."}}),
-    "no-slash": ("Good", "Good.sound", G, "leapx", 0, ["CHECKED"], {"binary": "leapx", "path": True}),
-    "out-elsewhere": ("Good", "Good.sound", G, "leap", 0, ["CHECKED"], {"out": " with a space"}),
-    "out-odd-name": ("Good", "Good.sound", G, "leap", 0, ["CHECKED"], {"out": "it's \"q\" *"}),
-    "out-colon": ("Good", "Good.sound", G, "leap", 2, ["a folder with a colon"], {"out": "a:b"}),
-    "other-statement": ("Good", "Good.sound", G + " ∧ True", "leap", 1, ["is not a theorem with the statement"], {}),
-    "other-binary": ("Good", "Good.sound", G, "leap-other", 1, ["is not a theorem with the statement"], {}),
-    "missing": ("Good", "Good.missing", G, "leap", 1, ["is not a theorem with the statement"], {}),
-    "wrong-sha": ("Good", "Good.sound", G, "leap", 1, ["wrong-sha.conf names 0000"], {"sha256": "0" * 64}),
-    "no-binary": ("Good", "Good.sound", G, "leap", 2, ["there is no checker/bin/none"], {"binary": "checker/bin/none"}),
-    "no-statement": ("Good", "Good.sound", None, "leap", 2, ["lacks a line for statement"], {}),
-    "no-imports": ("Good", "Good.sound", G, "leap", 2, ["lacks a line for statement-imports"], {"statement-imports": None}),
-    "no-reads": ("Good", "Good.sound", G, "leap", 2, ["lacks a line for statement-reads"], {"statement-reads": None}),
-    "no-sha-in-it": ("Good", "Good.sound", "Def.About 5", "leap", 2, ["does not hold {sha256}"], {}),
-    "hole": ("Cases.Hole", "Hole.sound", F, "leap", 1, ["2 build: a declaration uses sorry"], {}),
-    "quiet-hole": ("Cases.Quiet", "Quiet.sound", F, "leap", 1, ["rests on the axiom sorryAx"], {}),
-    "many-holes": ("Cases.Many", "Many.sound", G, "leap", 1, ["2 build: a declaration uses sorry"], {}),
-    "axiom": ("Cases.Axiom", "Axiom.sound", F, "leap", 1, ["rests on the axiom Axiom.cheat"], {}),
-    "axiom-glob": ("Cases.Glob", "Glob.sound", F, "leap", 1, ["rests on the axiom prope?t"], {}),
-    "axiom-quote": ("Cases.Quote", "Quote.sound", F, "leap", 1, ["rests on the axiom cheat'"], {}),
-    "axiom-unprinted": ("Cases.Print", "Print.sound", F, "leap", 1, ["4 export: the export holds the axiom Print.cheat"], {}),
-    "axiom-alike": ("Cases.Alike", "Alike.sound", F, "leap", 1, ["4 export: the export holds the axiom «Quot.sound»"], {}),
-    "native": ("Cases.Native", "Native.sound", G + " ∧ (List.range 1000).length = 1000", "leap", 1, ["rests on the axiom", "native_decide"], {}),
-    "coercion": ("Cases.Coe", "Coe.sound", F, "leap", 1, [COMP], {}),
-    "numeral": ("Cases.Num", "Num.sound", F, "leap", 1, [COMP], {}),
-    "numeral-same": ("Cases.Same", "Same.sound", G, "leap", 1, [COMP], {}),
-    "macro": ("Cases.Nota", "Nota.sound", F, "leap", 1, [COMP], {}),
-    "read-unnamed": ("Cases.HThm", "HThm.sound", "HDef.Five 0x{sha256}", "leap", 1, ["it is read with the module Cases.Hidden"],
+    "good": ("Good", "Good.sound", G, "doppio", 0, ["CHECKED: Good.sound"], {}),
+    "classical": ("Good", "Good.classical", G + " ∧ ∀ p : Prop, p ∨ ¬p", "doppio", 0, ["axioms Classical.choice Quot.sound propext"], {}),
+    "kernel": ("Good", "Good.sound", G, "doppio", 0, ["8 Lean kernel on the export: exit 0"], {"arg": "--lean-kernel"}),
+    "toolchain-set": ("Good", "Good.sound", G, "doppio", 0, ["CHECKED"], {"env": {"ELAN_TOOLCHAIN": "none/such:v0", "LEAN_PATH": "/none"}}),
+    "cdpath-set": ("Good", "Good.sound", G, "doppio", 0, ["CHECKED"], {"parent": True, "env": {"CDPATH": "."}}),
+    "no-slash": ("Good", "Good.sound", G, "doppiox", 0, ["CHECKED"], {"binary": "doppiox", "path": True}),
+    "out-elsewhere": ("Good", "Good.sound", G, "doppio", 0, ["CHECKED"], {"out": " with a space"}),
+    "out-odd-name": ("Good", "Good.sound", G, "doppio", 0, ["CHECKED"], {"out": "it's \"q\" *"}),
+    "out-colon": ("Good", "Good.sound", G, "doppio", 2, ["a folder with a colon"], {"out": "a:b"}),
+    "other-statement": ("Good", "Good.sound", G + " ∧ True", "doppio", 1, ["is not a theorem with the statement"], {}),
+    "other-binary": ("Good", "Good.sound", G, "doppio-other", 1, ["is not a theorem with the statement"], {}),
+    "missing": ("Good", "Good.missing", G, "doppio", 1, ["is not a theorem with the statement"], {}),
+    "wrong-sha": ("Good", "Good.sound", G, "doppio", 1, ["wrong-sha.conf names 0000"], {"sha256": "0" * 64}),
+    "no-binary": ("Good", "Good.sound", G, "doppio", 2, ["there is no checker/bin/none"], {"binary": "checker/bin/none"}),
+    "no-statement": ("Good", "Good.sound", None, "doppio", 2, ["lacks a line for statement"], {}),
+    "no-imports": ("Good", "Good.sound", G, "doppio", 2, ["lacks a line for statement-imports"], {"statement-imports": None}),
+    "no-reads": ("Good", "Good.sound", G, "doppio", 2, ["lacks a line for statement-reads"], {"statement-reads": None}),
+    "no-sha-in-it": ("Good", "Good.sound", "Def.About 5", "doppio", 2, ["does not hold {sha256}"], {}),
+    "hole": ("Cases.Hole", "Hole.sound", F, "doppio", 1, ["2 build: a declaration uses sorry"], {}),
+    "quiet-hole": ("Cases.Quiet", "Quiet.sound", F, "doppio", 1, ["rests on the axiom sorryAx"], {}),
+    "many-holes": ("Cases.Many", "Many.sound", G, "doppio", 1, ["2 build: a declaration uses sorry"], {}),
+    "axiom": ("Cases.Axiom", "Axiom.sound", F, "doppio", 1, ["rests on the axiom Axiom.cheat"], {}),
+    "axiom-glob": ("Cases.Glob", "Glob.sound", F, "doppio", 1, ["rests on the axiom prope?t"], {}),
+    "axiom-quote": ("Cases.Quote", "Quote.sound", F, "doppio", 1, ["rests on the axiom cheat'"], {}),
+    "axiom-unprinted": ("Cases.Print", "Print.sound", F, "doppio", 1, ["4 export: the export holds the axiom Print.cheat"], {}),
+    "axiom-alike": ("Cases.Alike", "Alike.sound", F, "doppio", 1, ["4 export: the export holds the axiom «Quot.sound»"], {}),
+    "native": ("Cases.Native", "Native.sound", G + " ∧ (List.range 1000).length = 1000", "doppio", 1, ["rests on the axiom", "native_decide"], {}),
+    "coercion": ("Cases.Coe", "Coe.sound", F, "doppio", 1, [COMP], {}),
+    "numeral": ("Cases.Num", "Num.sound", F, "doppio", 1, [COMP], {}),
+    "numeral-same": ("Cases.Same", "Same.sound", G, "doppio", 1, [COMP], {}),
+    "macro": ("Cases.Nota", "Nota.sound", F, "doppio", 1, [COMP], {}),
+    "read-unnamed": ("Cases.HThm", "HThm.sound", "HDef.Five 0x{sha256}", "doppio", 1, ["it is read with the module Cases.Hidden"],
                      {"statement-imports": "Cases.HDef", "statement-reads": "Cases.HDef"}),
-    "read-as-data": ("Cases.HThm", "HThm.sound", "HDef.Five 0x{sha256}", "leap", 1, ["a file of statement-reads sees Cases.Hidden"],
+    "read-as-data": ("Cases.HThm", "HThm.sound", "HDef.Five 0x{sha256}", "doppio", 1, ["a file of statement-reads sees Cases.Hidden"],
                      {"statement-imports": "Cases.HDef", "statement-reads": "Cases.HDef", "statement-data": "Cases.Hidden"}),
-    "data-in-words": ("Good", "Good.sound", G, "leap", 0, ["1 files of data", "CHECKED"], DATA("Data")),
-    "data-attribute": ("Good", "Good.sound", G, "leap", 1, ["hands on more than constants", "simpExtension"], DATA("DataAttr")),
-    "data-char-quote": ("Good", "Good.sound", G, "leap", 1, ["hands on more than constants", "macro"], DATA("DataQuote")),
-    "data-instance": ("Good", "Good.sound", G, "leap", 1, ["hands on more than constants", "instanceExtension"], DATA("DataInst")),
-    "data-alias": ("Good", "Good.sound", G, "leap", 1, ["hands on more than constants", "aliasExtension"], DATA("DataAlias")),
-    "data-option": ("Good", "Good.sound", G, "leap", 1, ["hands on more than constants", "regularInitAttr"], DATA("DataOption")),
-    "data-captures": ("Cases.CThm", "CThm.sound", "Capt.Says 0x{sha256}", "leap", 1, ["a file of statement-reads sees Cases.Capture"],
+    "data-in-words": ("Good", "Good.sound", G, "doppio", 0, ["1 files of data", "CHECKED"], DATA("Data")),
+    "data-attribute": ("Good", "Good.sound", G, "doppio", 1, ["hands on more than constants", "simpExtension"], DATA("DataAttr")),
+    "data-char-quote": ("Good", "Good.sound", G, "doppio", 1, ["hands on more than constants", "macro"], DATA("DataQuote")),
+    "data-instance": ("Good", "Good.sound", G, "doppio", 1, ["hands on more than constants", "instanceExtension"], DATA("DataInst")),
+    "data-alias": ("Good", "Good.sound", G, "doppio", 1, ["hands on more than constants", "aliasExtension"], DATA("DataAlias")),
+    "data-option": ("Good", "Good.sound", G, "doppio", 1, ["hands on more than constants", "regularInitAttr"], DATA("DataOption")),
+    "data-captures": ("Cases.CThm", "CThm.sound", "Capt.Says 0x{sha256}", "doppio", 1, ["a file of statement-reads sees Cases.Capture"],
                       {"statement-imports": "Cases.CThm2", "statement-reads": "Def Cases.CThm2", "statement-data": "Cases.Capture"}),
-    "word-captured": ("Cases.CapOne", "Capw.one", F, "leap", 1, ["is not a theorem with the statement"], DATA("CapData")),
-    "word-and-example": ("Cases.CapTwo", "Capw.two", F, "leap", 1, [COMP], DATA("CapData")),
-    "hidden-hyphen": ("Cases.HyThm", "HyThm.sound", "Hyphen.Both 0x{sha256}", "leap", 1, ["it is read with the module Cases.«x-y»"],
+    "word-captured": ("Cases.CapOne", "Capw.one", F, "doppio", 1, ["is not a theorem with the statement"], DATA("CapData")),
+    "word-and-example": ("Cases.CapTwo", "Capw.two", F, "doppio", 1, [COMP], DATA("CapData")),
+    "hidden-hyphen": ("Cases.HyThm", "HyThm.sound", "Hyphen.Both 0x{sha256}", "doppio", 1, ["it is read with the module Cases.«x-y»"],
                       {"statement-imports": "Cases.Hyphen", "statement-reads": "Def Cases.Hyphen"}),
-    "hidden-decoy": ("Cases.DeThm", "DeThm.sound", F + " ∧ " + G, "leap", 1, ["it is read with the module Decoy"],
+    "hidden-decoy": ("Cases.DeThm", "DeThm.sound", F + " ∧ " + G, "doppio", 1, ["it is read with the module Decoy"],
                      {"statement-imports": "Def Decoy", "statement-reads": "Def"}),
-    "decoy-named": ("Cases.DeThm", "DeThm.sound", F + " ∧ " + G, "leap", 1, ["the module Decoy is the file other/Decoy.lean"],
+    "decoy-named": ("Cases.DeThm", "DeThm.sound", F + " ∧ " + G, "doppio", 1, ["the module Decoy is the file other/Decoy.lean"],
                     {"statement-imports": "Def Decoy", "statement-reads": "Def Decoy"}),
-    "decoy-as-data": ("Cases.DeThm", "DeThm.sound", F + " ∧ " + G, "leap", 1, ["the module Decoy is the file other/Decoy.lean"],
+    "decoy-as-data": ("Cases.DeThm", "DeThm.sound", F + " ∧ " + G, "doppio", 1, ["the module Decoy is the file other/Decoy.lean"],
                       {"statement-imports": "Def Decoy", "statement-reads": "Def", "statement-data": "Decoy"}),
-    "kraken-held": ("Cases.KThm", "KThm.sound", "Kr.One 0x{sha256}", "leap", 0, ["Kraken is the folder krak", "CHECKED"],
+    "kraken-held": ("Cases.KThm", "KThm.sound", "Kr.One 0x{sha256}", "doppio", 0, ["Kraken is the folder krak", "CHECKED"],
                     {"statement-imports": "Kr Def", "kraken": "krak KRAK"}),
-    "kraken-other": ("Cases.KThm", "KThm.sound", "Kr.One 0x{sha256}", "leap", 1, ["the files of krak together do not have the sha256"],
+    "kraken-other": ("Cases.KThm", "KThm.sound", "Kr.One 0x{sha256}", "doppio", 1, ["the files of krak together do not have the sha256"],
                      {"statement-imports": "Kr Def", "kraken": "krak " + "0" * 64}),
-    "kraken-unnamed": ("Cases.KThm", "KThm.sound", "Kr.One 0x{sha256}", "leap", 1, ["it is read with the module Kr,"], {"statement-imports": "Kr Def"}),
-    "key-unknown": ("Good", "Good.sound", G, "leap", 2, ["has a line for Also-theorem, which this script does not know"], {"extra": "Also-theorem Good.classical"}),
-    "other-lean-runs": ("Good", "Good.sound", G, "leap", 1, ["2 build: the Lean that runs is 'Lean (version 4.38.0-rc1,"], {"path": "other-lean"}),
-    "key-twice": ("Good", "Good.sound", G, "leap", 2, ["gives statement more than once"], {"extra": "statement Def.About 0x{sha256} ∧ True"}),
-    "comment-in-it": ("Good", "Good.sound", "Def.About 5 /- {sha256} -/", "leap", 2, ["holds a comment"], {}),
-    "other-lean": ("Good", "Good.sound", G, "leap", 1, ["lean-toolchain does not name"], {"lean": "leanprover/lean4:v4.36.0"}),
-    "locale-latin1": ("Good", "Good.sound", G, "leap", 0, ["CHECKED"], {"env": {"LANG": "af_ZA.iso88591", "LC_ALL": "af_ZA.iso88591"}}),
-    "git-dir-set": ("Good", "Good.sound", G, "leap", 0, ["CHECKED"], {"env": {"GIT_DIR": "/none", "GIT_WORK_TREE": "/none"}}),
-    "read-too-much": ("Good", "Good.sound", G, "leap", 1, ["names Cases.Hidden, which the statement does not see"], {"statement-reads": "Def Cases.Hidden"}),
-    "import-alone": ("Good", "Good.sound", G, "leap", 0, ["CHECKED"], {"statement-imports": "Def Cases.Alone", "statement-reads": "Def Cases.Alone"}),
-    "also": ("Good", "Good.sound", G, "leap", 0, ["the additional theorem Also.sound : Def.About 0x", "over the same definitions (both theorems)",
+    "kraken-unnamed": ("Cases.KThm", "KThm.sound", "Kr.One 0x{sha256}", "doppio", 1, ["it is read with the module Kr,"], {"statement-imports": "Kr Def"}),
+    "key-unknown": ("Good", "Good.sound", G, "doppio", 2, ["has a line for Also-theorem, which this script does not know"], {"extra": "Also-theorem Good.classical"}),
+    "other-lean-runs": ("Good", "Good.sound", G, "doppio", 1, ["2 build: the Lean that runs is 'Lean (version 4.38.0-rc1,"], {"path": "other-lean"}),
+    "key-twice": ("Good", "Good.sound", G, "doppio", 2, ["gives statement more than once"], {"extra": "statement Def.About 0x{sha256} ∧ True"}),
+    "comment-in-it": ("Good", "Good.sound", "Def.About 5 /- {sha256} -/", "doppio", 2, ["holds a comment"], {}),
+    "other-lean": ("Good", "Good.sound", G, "doppio", 1, ["lean-toolchain does not name"], {"lean": "leanprover/lean4:v4.36.0"}),
+    "locale-latin1": ("Good", "Good.sound", G, "doppio", 0, ["CHECKED"], {"env": {"LANG": "af_ZA.iso88591", "LC_ALL": "af_ZA.iso88591"}}),
+    "git-dir-set": ("Good", "Good.sound", G, "doppio", 0, ["CHECKED"], {"env": {"GIT_DIR": "/none", "GIT_WORK_TREE": "/none"}}),
+    "read-too-much": ("Good", "Good.sound", G, "doppio", 1, ["names Cases.Hidden, which the statement does not see"], {"statement-reads": "Def Cases.Hidden"}),
+    "import-alone": ("Good", "Good.sound", G, "doppio", 0, ["CHECKED"], {"statement-imports": "Def Cases.Alone", "statement-reads": "Def Cases.Alone"}),
+    "also": ("Good", "Good.sound", G, "doppio", 0, ["the additional theorem Also.sound : Def.About 0x", "over the same definitions (both theorems)",
              "CHECKED: Good.sound, and the additional theorem Also.sound (built"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
-    "also-no-file-more": ("Good", "Good.sound", G, "leap", 0, ["axioms Classical.choice Quot.sound propext"],
+    "also-no-file-more": ("Good", "Good.sound", G, "doppio", 0, ["axioms Classical.choice Quot.sound propext"],
                           {**ALSO("Good", G + " ∧ ∀ p : Prop, p ∨ ¬p"), "also-module": "Good", "also-theorem": "Good.classical"}),
-    "also-main-wrong": ("Good", "Good.sound", G + " ∧ True", "leap", 1, ["Good.sound is not a theorem with the statement"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
-    "also-other-statement": ("Good", "Good.sound", G, "leap", 1, ["Also.sound is not a theorem with the statement"], ALSO("Also", G + " ∧ AlsoDef.Fine 4", "Def Cases.AlsoDef", "Cases.AlsoDef")),
-    "also-hole": ("Good", "Good.sound", G, "leap", 1, ["AlsoHole.sound rests on the axiom sorryAx"], ALSO("AlsoHole", G + " ∧ False")),
-    "also-axiom": ("Good", "Good.sound", G, "leap", 1, ["AlsoAxiom.sound rests on the axiom AlsoAxiom.cheat"], ALSO("AlsoAxiom", G + " ∧ False")),
-    "also-numeral": ("Good", "Good.sound", G, "leap", 1, [COMP], ALSO("AlsoNum", G + " ∧ " + F)),
-    "also-no-kernel": ("Good", "Good.sound", G, "leap", 1, ["5 con-leche REJECTS", "7 leap REJECTS"], ALSO("AlsoSkip", G + " ∧ False")),
-    "also-unnamed": ("Good", "Good.sound", G, "leap", 1, ["the additional statement is read with the module Cases.AlsoDef"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef")),
-    "also-read-too-much": ("Good", "Good.sound", G, "leap", 1, ["also-reads of also-read-too-much.conf names Cases.Hidden, which"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef Cases.Hidden")),
-    "also-read-twice": ("Good", "Good.sound", G, "leap", 1, ["Def stands in also-reads and in another list"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef Def")),
-    "also-main-sees-it": ("Good", "Good.sound", G, "leap", 1, ["it is read with the module Cases.AlsoDef, which"],
+    "also-main-wrong": ("Good", "Good.sound", G + " ∧ True", "doppio", 1, ["Good.sound is not a theorem with the statement"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-other-statement": ("Good", "Good.sound", G, "doppio", 1, ["Also.sound is not a theorem with the statement"], ALSO("Also", G + " ∧ AlsoDef.Fine 4", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-hole": ("Good", "Good.sound", G, "doppio", 1, ["AlsoHole.sound rests on the axiom sorryAx"], ALSO("AlsoHole", G + " ∧ False")),
+    "also-axiom": ("Good", "Good.sound", G, "doppio", 1, ["AlsoAxiom.sound rests on the axiom AlsoAxiom.cheat"], ALSO("AlsoAxiom", G + " ∧ False")),
+    "also-numeral": ("Good", "Good.sound", G, "doppio", 1, [COMP], ALSO("AlsoNum", G + " ∧ " + F)),
+    "also-no-kernel": ("Good", "Good.sound", G, "doppio", 1, ["5 con-leche REJECTS", "7 doppio REJECTS"], ALSO("AlsoSkip", G + " ∧ False")),
+    "also-unnamed": ("Good", "Good.sound", G, "doppio", 1, ["the additional statement is read with the module Cases.AlsoDef"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef")),
+    "also-read-too-much": ("Good", "Good.sound", G, "doppio", 1, ["also-reads of also-read-too-much.conf names Cases.Hidden, which"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef Cases.Hidden")),
+    "also-read-twice": ("Good", "Good.sound", G, "doppio", 1, ["Def stands in also-reads and in another list"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef Def")),
+    "also-main-sees-it": ("Good", "Good.sound", G, "doppio", 1, ["it is read with the module Cases.AlsoDef, which"],
                           {**ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef"), "statement-imports": "Def Cases.AlsoDef"}),
-    "also-data-seen": ("Good", "Good.sound", G, "leap", 1, ["a file of statement-reads or also-reads sees Cases.Capture"],
+    "also-data-seen": ("Good", "Good.sound", G, "doppio", 1, ["a file of statement-reads or also-reads sees Cases.Capture"],
                        {**ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Cases.CThm2 Cases.AlsoDef", "Cases.CThm2 Cases.AlsoDef"), "statement-imports": "Def Cases.Capture", "statement-data": "Cases.Capture"}),
-    "also-decoy": ("Good", "Good.sound", G, "leap", 1, ["the module Decoy is the file other/Decoy.lean"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Decoy", "Decoy")),
-    "also-a-definition": ("Good", "Good.sound", G, "leap", 1, ["4 export: the export does not hold the theorem Good.sound, or not AlsoDefn.sound"], ALSO("AlsoDefn", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
-    "also-by-computation": ("Good", "Good.sound", G, "leap", 1, [COMP, "AlsoEq.sound is not justified by the solution"], ALSO("AlsoEq", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
-    "also-other-definition": ("Good", "Good.sound", G, "leap", 1, [COMP], ALSO("AlsoBad", G + " ∧ Bad.Is 4", "Def Cases.BadRead", "Cases.BadRead")),
-    "other-definition": ("Cases.MainBad", "MainBad.sound", "Bad.Is 0x{sha256}", "leap", 1, [COMP], {"statement-imports": "Def Cases.BadRead", "statement-reads": "Def Cases.BadRead"}),
-    "also-half": ("Good", "Good.sound", G, "leap", 2, ["lacks one for also-module"], {**ALSO("Also", G + " ∧ AlsoDef.Fine 3"), "also-module": None}),
-    "also-no-name": ("Good", "Good.sound", G, "leap", 2, ["lacks one for also-theorem"], {**ALSO("Also", G + " ∧ AlsoDef.Fine 3"), "also-theorem": None}),
-    "also-other-file": ("Good", "Good.sound", G, "leap", 2, ["does not hold Def.About, which the main statement gives the sha256 of"], ALSO("Also", "AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
-    "also-same": ("Good", "Good.sound", G, "leap", 2, ["names Good.sound twice"], {**ALSO("Good", G)}),
-    "also-comment": ("Good", "Good.sound", G, "leap", 2, ["holds a comment"], ALSO("Also", G + " -- ∧ AlsoDef.Fine 3")),
-    "no-kernel": ("Cases.Skip", "Skip.sound", F, "leap", 1, ["5 con-leche REJECTS", "7 leap REJECTS", "8 the Lean kernel REJECTS"], {"arg": "--lean-kernel"}),
-    "swapped-in-build": ("Cases.Swap", "Swap.sound", G, "leap-swap", 1, ["7 leap: checker/bin/leap-swap <export> --work-gib 14: 'verdict 0'",
+    "also-decoy": ("Good", "Good.sound", G, "doppio", 1, ["the module Decoy is the file other/Decoy.lean"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Decoy", "Decoy")),
+    "also-a-definition": ("Good", "Good.sound", G, "doppio", 1, ["4 export: the export does not hold the theorem Good.sound, or not AlsoDefn.sound"], ALSO("AlsoDefn", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-by-computation": ("Good", "Good.sound", G, "doppio", 1, [COMP, "AlsoEq.sound is not justified by the solution"], ALSO("AlsoEq", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-other-definition": ("Good", "Good.sound", G, "doppio", 1, [COMP], ALSO("AlsoBad", G + " ∧ Bad.Is 4", "Def Cases.BadRead", "Cases.BadRead")),
+    "other-definition": ("Cases.MainBad", "MainBad.sound", "Bad.Is 0x{sha256}", "doppio", 1, [COMP], {"statement-imports": "Def Cases.BadRead", "statement-reads": "Def Cases.BadRead"}),
+    "also-half": ("Good", "Good.sound", G, "doppio", 2, ["lacks one for also-module"], {**ALSO("Also", G + " ∧ AlsoDef.Fine 3"), "also-module": None}),
+    "also-no-name": ("Good", "Good.sound", G, "doppio", 2, ["lacks one for also-theorem"], {**ALSO("Also", G + " ∧ AlsoDef.Fine 3"), "also-theorem": None}),
+    "also-other-file": ("Good", "Good.sound", G, "doppio", 2, ["does not hold Def.About, which the main statement gives the sha256 of"], ALSO("Also", "AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-same": ("Good", "Good.sound", G, "doppio", 2, ["names Good.sound twice"], {**ALSO("Good", G)}),
+    "also-comment": ("Good", "Good.sound", G, "doppio", 2, ["holds a comment"], ALSO("Also", G + " -- ∧ AlsoDef.Fine 3")),
+    "no-kernel": ("Cases.Skip", "Skip.sound", F, "doppio", 1, ["5 con-leche REJECTS", "7 doppio REJECTS", "8 the Lean kernel REJECTS"], {"arg": "--lean-kernel"}),
+    "swapped-in-build": ("Cases.Swap", "Swap.sound", G, "doppio-swap", 1, ["7 doppio: checker/bin/doppio-swap <export> --work-gib 14: 'verdict 0'",
                          "on the disk is not the file of step 1"], {}),
-    "stale": ("Cases.Stale", "Stale.sound", G, "leap", 1, ["2 build: lake build Good failed"], {"target": "Good"}),
-    "other-con-leche": ("Good", "Good.sound", G, "leap", 1, ["does not name con-leche as"], {"con-leche": "URL " + "0" * 40}),
-    "other-address": ("Good", "Good.sound", G, "leap", 1, ["does not name con-leche as"], {"con-leche": "https://example.org/con-leche REV"}),
-    "rejects": ("", "", G, "says-1", 1, ["7 leap REJECTS"], {}),
-    "declines": ("", "", G, "says-2", 3, ["7 leap did not accept", "NOT CONFIRMED"], {}),
+    "stale": ("Cases.Stale", "Stale.sound", G, "doppio", 1, ["2 build: lake build Good failed"], {"target": "Good"}),
+    "other-con-leche": ("Good", "Good.sound", G, "doppio", 1, ["does not name con-leche as"], {"con-leche": "URL " + "0" * 40}),
+    "other-address": ("Good", "Good.sound", G, "doppio", 1, ["does not name con-leche as"], {"con-leche": "https://example.org/con-leche REV"}),
+    "rejects": ("", "", G, "says-1", 1, ["7 doppio REJECTS"], {}),
+    "declines": ("", "", G, "says-2", 3, ["7 doppio did not accept", "NOT CONFIRMED"], {}),
     "silent": ("", "", G, "says-nothing", 3, ["exit 0 without the line", "NOT CONFIRMED"], {}),
     "killed": ("", "", G, "says-kill", 3, ["exit 137", "NOT CONFIRMED"], {}),
     "parent-killed": ("", "", G, "says-killparent", 3, ["exit none", "NOT CONFIRMED"], {}),
@@ -231,7 +231,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folder")
     ap.add_argument("--check", required=True)
-    ap.add_argument("--leap", required=True)
+    ap.add_argument("--doppio", required=True)
     ap.add_argument("--packages", required=True)
     a = ap.parse_args()
     top = os.path.abspath(a.folder)
@@ -239,13 +239,13 @@ def main():
         os.makedirs(top + d)
     write = lambda name, text: open(os.path.join(top, name), "w", encoding="utf-8").write(text)
 
-    # the binaries: Leap, Leap with a byte more, one that the build overwrites, and programs that only say something
-    leap = open(a.leap, "rb").read()
-    programs = {"leap": leap, "leap-other": leap + b"\0", "leap-swap": leap + b"\1"}
+    # the binaries: Doppio, Doppio with a byte more, one that the build overwrites, and programs that only say something
+    doppio = open(a.doppio, "rb").read()
+    programs = {"doppio": doppio, "doppio-other": doppio + b"\0", "doppio-swap": doppio + b"\1"}
     programs.update({k: ("#!/bin/bash\n" + v + "\n").encode() for k, v in SAYS.items()})
     digest = {name: hashlib.sha256(data).hexdigest() for name, data in programs.items()}
-    digest["leapx"] = digest["leap"]
-    for name, data in list(programs.items()) + [("../../leapx", leap), ("../../on-path/leapx", programs["says-1"])]:
+    digest["doppiox"] = digest["doppio"]
+    for name, data in list(programs.items()) + [("../../doppiox", doppio), ("../../on-path/doppiox", programs["says-1"])]:
         open(f"{top}/checker/bin/{name}", "wb").write(data)
         os.chmod(f"{top}/checker/bin/{name}", 0o755)
 
@@ -256,12 +256,12 @@ def main():
 
     # the project; a theorem of its own for each program whose digest a right theorem must name
     for name, text in LEAN.items():
-        write(name + ".lean", text.replace("{sha}", digest["leap"]).replace("{swapped}", digest["leap-swap"]))
+        write(name + ".lean", text.replace("{sha}", digest["doppio"]).replace("{swapped}", digest["doppio-swap"]))
     says_module = lambda b: "Says" + b[5:].capitalize()
     for b in SAYS:
         write(f"Cases/{says_module(b)}.lean", f"import Def\ntheorem {says_module(b)}.sound : Def.About 0x{digest[b]} := rfl\n")
     for m in ("Stale", "Fresh"):
-        write(f"Cases/{m}.lean", f"import Def\ntheorem {m}.sound : Def.About 0x{digest['leap']} := rfl\n")
+        write(f"Cases/{m}.lean", f"import Def\ntheorem {m}.sound : Def.About 0x{digest['doppio']} := rfl\n")
     shutil.copy(a.check, top + "/check.sh")
     write("propext", "a file whose name an axiom's name could be taken for\n")
     pack = os.path.abspath(a.packages) + "/con-leche"
@@ -288,7 +288,7 @@ def main():
             module, theorem = "Cases." + says_module(binary), says_module(binary) + ".sound"
         conf = {"target": module, "module": module, "theorem": theorem, "statement": statement, "statement-imports": "Def",
                 "statement-reads": "Def", "con-leche": "URL REV", "lean": toolchain.strip(), "binary": "checker/bin/" + binary, "sha256": digest[binary],
-                "leap-arguments": "--work-gib 14"}
+                "doppio-arguments": "--work-gib 14"}
         conf.update({k: v for k, v in change.items() if k not in ("env", "arg", "out", "parent", "path", "extra")})
         text = "".join(f"{k} {v}\n" for k, v in conf.items() if v is not None) + change.get("extra", "") + "\n"
         write(name + ".conf", text.replace("URL", url).replace("REV", rev).replace("KRAK", krak))
@@ -321,7 +321,7 @@ def main():
     subprocess.run(["lake", "build", "Cases.Stale", "Cases.CThm2", *shared], cwd=top, env=env, **quiet)
     write("Cases/Stale.lean", "this file does not parse any more\n")
     good.append(run("good", "--incremental"))
-    CASES["not-fresh"] = ("Good", "Good.sound", G, "leap", 2, ["run this in a fresh clone"], {})
+    CASES["not-fresh"] = ("Good", "Good.sound", G, "doppio", 2, ["run this in a fresh clone"], {})
     good.append(run("not-fresh"))
     # compiled files that lie elsewhere, and packages behind a link, are no build from nothing; a lakefile that says where
     # compiled files lie, or that is a program, is not taken; nor is a folder with a colon in its name
@@ -338,9 +338,9 @@ def main():
         elif made:
             os.makedirs(os.path.dirname(f"{d}/{made}"), exist_ok=True)
             open(f"{d}/{made}", "w").close()
-        for f in ("check.sh", "good.conf", "lakefile.toml", "lean-toolchain", "leapx"):
+        for f in ("check.sh", "good.conf", "lakefile.toml", "lean-toolchain", "doppiox"):
             shutil.copy(f"{top}/{f}", f"{d}/{f}")
-        conf = open(d + "/good.conf").read().replace("checker/bin/leap", "leapx")
+        conf = open(d + "/good.conf").read().replace("checker/bin/doppio", "doppiox")
         open(d + "/good.conf", "w").write(conf)
         lake = open(d + "/lakefile.toml").read()
         open(d + "/lakefile.toml", "w").write(text + lake)
@@ -359,9 +359,9 @@ def main():
     cache = {"LAKE_ARTIFACT_CACHE": "true", "LAKE_CACHE_DIR": top + "/lake-cache"}
     for i, t in enumerate((text, text + "-- changed\n", text)):
         write("Cases/Fresh.lean", t)
-        CASES[f"cache-{i}"] = ("Cases.Fresh", "Fresh.sound", G, "leap", 0, ["CHECKED"], {})
+        CASES[f"cache-{i}"] = ("Cases.Fresh", "Fresh.sound", G, "doppio", 0, ["CHECKED"], {})
         good.append(run(f"cache-{i}", "--incremental", more=cache))
-    # stopped by a signal: Leap does not go on alone
+    # stopped by a signal: Doppio does not go on alone
     CASES["stopped"] = ("", "", G, "says-sleep", 130, [], {})
     settings("stopped")
     p = subprocess.Popen(["./check.sh", "--incremental", "--config=stopped.conf", "--out=out/stopped"], cwd=top, env=env,
@@ -395,7 +395,7 @@ def main():
             ("con-leche-killed", 'case "$*" in *--compare*) kill -9 $$ ;; esac; exec "$0.real" "$@"', 3, [COMP, "NOT CONFIRMED"])):
         open(exe, "w").write("#!/bin/bash\n" + body + "\n")
         os.chmod(exe, 0o755)
-        CASES[name] = ("Good", "Good.sound", G, "leap", want, words, ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef") if name[:4] == "also" else {})
+        CASES[name] = ("Good", "Good.sound", G, "doppio", want, words, ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef") if name[:4] == "also" else {})
         good.append(run(name, "--incremental"))
     os.rename(exe, exe + ".fake")
     os.rename(exe + ".real", exe)
@@ -407,7 +407,7 @@ def main():
             q["configFile"] = "../../../con-leche-lakefile.toml"
     write("con-leche-lakefile.toml", open(top + "/.lake/packages/con-leche/lakefile.toml").read())
     write("lake-manifest.json", json.dumps(m, indent=1))
-    CASES["con-leche-lakefile"] = ("Good", "Good.sound", G, "leap", 1, ["by another file than its lakefile.toml", "con-leche-lakefile.toml"], {})
+    CASES["con-leche-lakefile"] = ("Good", "Good.sound", G, "doppio", 1, ["by another file than its lakefile.toml", "con-leche-lakefile.toml"], {})
     good.append(run("con-leche-lakefile", "--incremental"))
     m = json.loads(manifest)
     for q in m["packages"]:
@@ -415,13 +415,13 @@ def main():
             q["configFile"] = "build.toml"
     write("krak/build.toml", open(top + "/krak/lakefile.toml").read())
     write("lake-manifest.json", json.dumps(m, indent=1))
-    CASES["third-package-lakefile"] = ("Good", "Good.sound", G, "leap", 1, ["by another file than its lakefile.toml", "build.toml"], {})
+    CASES["third-package-lakefile"] = ("Good", "Good.sound", G, "doppio", 1, ["by another file than its lakefile.toml", "build.toml"], {})
     good.append(run("third-package-lakefile", "--incremental"))
     write("lake-manifest.json", manifest)
     os.rename(top + "/krak/build.toml", top + "/build.toml")
     # the lakefile names another commit than the manifest
     write("lakefile.toml", lakefile.replace(rev, "0" * 40))
-    CASES["lakefile-other"] = ("Good", "Good.sound", G, "leap", 1, ["the lakefile and lake-manifest.json name different packages"], {})
+    CASES["lakefile-other"] = ("Good", "Good.sound", G, "doppio", 1, ["the lakefile and lake-manifest.json name different packages"], {})
     good.append(run("lakefile-other", "--incremental"))
     write("lakefile.toml", lakefile)
     # Kraken's folder: a link to a folder in it, then a file that cannot be read; sha256sum takes neither
@@ -435,12 +435,12 @@ def main():
     write("ignored", "More.lean\n")
     for name, setting in (("con-leche-more-unshown", "[status]\nshowUntrackedFiles = no\n"), ("con-leche-more-ignored", f"[core]\nexcludesFile = {top}/ignored\n")):
         write(name + ".gitconfig", setting)
-        CASES[name] = ("Good", "Good.sound", G, "leap", 1, ["con-leche has changed or added files"], {"env": {"GIT_CONFIG_GLOBAL": f"{top}/{name}.gitconfig"}})
+        CASES[name] = ("Good", "Good.sound", G, "doppio", 1, ["con-leche has changed or added files"], {"env": {"GIT_CONFIG_GLOBAL": f"{top}/{name}.gitconfig"}})
         good.append(run(name, "--incremental"))
-    CASES["con-leche-more"] = ("Good", "Good.sound", G, "leap", 1, ["con-leche has changed or added files"], {})
+    CASES["con-leche-more"] = ("Good", "Good.sound", G, "doppio", 1, ["con-leche has changed or added files"], {})
     good.append(run("con-leche-more", "--incremental"))
     open(top + "/.lake/packages/con-leche/Main.lean", "a").write("\n")
-    CASES["con-leche-changed"] = ("Good", "Good.sound", G, "leap", 1, ["con-leche has changed or added files"], {})
+    CASES["con-leche-changed"] = ("Good", "Good.sound", G, "doppio", 1, ["con-leche has changed or added files"], {})
     good.append(run("con-leche-changed", "--incremental"))
 
     write("RESULT.json", json.dumps({"as required": sum(good), "cases": len(good)}) + "\n")

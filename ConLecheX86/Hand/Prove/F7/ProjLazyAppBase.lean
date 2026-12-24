@@ -9,7 +9,6 @@ import ConLecheX86.F2.Prove.F5c.ConstAtC
 import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.F2.Prove.F7.ReduceNatC
 import ConLecheX86.F2.Prove.F7.ReduceNatBase
-import ConLecheX86.F2.Prove.F7.ReduceNatBinEntry
 import ConLecheX86.Hand.Prove.F7.ProjLazyLemmas
 import ConLecheX86.F2.Store.Facts2
 import X86WP.Loop.Tactic
@@ -72,14 +71,14 @@ theorem ap_app_run {L : Lim2} {fe : EnvV} {e : Bool} {sn i pe na h : Nat} {σ : 
     (do
       let na ← Red.numArgs pe
       let h ← Red.appFn pe
-      projLazyAtHF2 L fe e sn i pe h na) σ = projLazyAtHF2 L fe e sn i pe h na σ := by
+      projLazyAtOHF2 L (ConLecheX86.F2.Prove.F7.InstLr.lrH fe) fe e sn i pe h na) σ = projLazyAtOHF2 L (ConLecheX86.F2.Prove.F7.InstLr.lrH fe) fe e sn i pe h na σ := by
   rw [ConLecheX86.Prove.F7.RM.bind_ok (ap_numArgs hna), ConLecheX86.Prove.F7.RM.bind_ok (ap_appFn hfn)]
 
 /-- The head is not a constant: the model answers none. -/
 theorem ap_at_notconst {L : Lim2} {fe : EnvV} {e : Bool} {sn i pe h na : Nat} {σ : RState}
     {v : NodeE} (hv : σ.store.viewE? h = some v) (hnc : ∀ c us, v ≠ .const c us) :
-    projLazyAtHF2 L fe e sn i pe h na σ = .ok (none, σ) := by
-  unfold projLazyAtHF2
+    projLazyAtOHF2 L (ConLecheX86.F2.Prove.F7.InstLr.lrH fe) fe e sn i pe h na σ = .ok (none, σ) := by
+  unfold projLazyAtOHF2
   rw [ConLecheX86.Prove.F7.RM.bind_ok (ap_view hv)]
   cases v with
   | const c us => exact absurd rfl (hnc c us)
@@ -88,14 +87,14 @@ theorem ap_at_notconst {L : Lim2} {fe : EnvV} {e : Bool} {sn i pe h na : Nat} {�
 /-- The head is the constant `c us`: the two tests of `reduceNat`'s arms, then `plDef`. -/
 theorem ap_at_const {L : Lim2} {fe : EnvV} {e : Bool} {sn i pe h na c us : Nat} {σ : RState}
     (hv : σ.store.viewE? h = some (.const c us)) :
-    projLazyAtHF2 L fe e sn i pe h na σ =
+    projLazyAtOHF2 L (ConLecheX86.F2.Prove.F7.InstLr.lrH fe) fe e sn i pe h na σ =
       (if na = 2 ∧ (σ.store.viewLs? us == some []) = true ∧ opNameH fe c = true then
         Except.ok (none, σ)
       else if na = 1 ∧ (σ.store.viewLs? us == some []) = true ∧
         (M3c.wkIs fe c .natSuccName = true ∨ M3c.wkIs fe c .byteArraySizeName = true) then
         Except.ok (none, σ)
       else plDef L fe e sn i pe h c us na σ) := by
-  unfold projLazyAtHF2
+  unfold projLazyAtOHF2
   rw [ConLecheX86.Prove.F7.RM.bind_ok (ap_view hv)]
   dsimp only
   rw [ConLecheX86.Prove.F7.RM.bind_ok (ap_lnil σ us)]

@@ -21,7 +21,7 @@ theorem live_isE {st : Store} {h : Handle} (hl : LiveE st h) : IsE st h := by
 
 theorem memoLive_get {σ : RState} (hl : MemoLive σ) {e : Bool} {sl : Slot} {k v : Handle}
     (h : σ.getU e sl k = some v) : LiveE σ.store v :=
-  hl e sl k v (by cases sl <;> exact h)
+  hl.1 e sl k v (by cases sl <;> exact h)
 
 /-- **The answer register of any probe value**: `rax` holds `r`, whose `dec32` is `v`, and a hit of `v` is live. -/
 theorem resOH_of_opt {σ : RState} {s : MachineData} {r : Nat} {v : Option Handle}
@@ -67,10 +67,7 @@ theorem sid_lt (e : Bool) (sl : Slot) : sl.sid e < 8 := by
 
 variable {V : KView}
 
-theorem kgeom_refl (x : KImg V) : KGeom V x x :=
-  ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
-
-theorem ext_refl (st : Store) : st.Ext st := ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+theorem ext_refl (st : Store) : st.Ext st := ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
 
 variable [XHost]
 

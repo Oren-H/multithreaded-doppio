@@ -3,8 +3,8 @@ namespace ConLecheX86.Hand.Prove.F0.PwmLayout
 /-- PWM's place past `W'` on the full map (LBV's end). -/
 def W_PWM_FULL : Nat := 10687086592
 
-/-- PWM's place past `W'` on the small map (2.5 GiB + 16 MiB). -/
-def W_PWM_SM : Nat := 2701131776
+/-- PWM's place past `W'` on the small map (7 GiB + 32 MiB, right behind the states met before). -/
+def W_PWM_SM : Nat := 7549747200
 
 /-- PWM's bytes. -/
 def C_PWM_BYTES : Nat := 16777216

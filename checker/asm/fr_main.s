@@ -35,7 +35,7 @@ fr_main__flag:
     callq fr_reset_ids
     movq 1408(%r14), %rdi
     movq 520(%r14), %rsi
-    callq rn_front
+    callq fr_parse
 fr_main__parsed:
     callq pr_prepare
     leaq pn_data__bytes(%rip), %rdi

@@ -13,7 +13,6 @@ open ConLecheX86.Prove.Store
 open ConLecheX86.Compose ConLecheX86.Compose.Values.PartFrAcc
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK)
-open ConLecheX86.Prove.F9.ClCheck.EL (ElOK)
 
 namespace ConLecheX86.Prove.F10.BiInit.PartAcc
 

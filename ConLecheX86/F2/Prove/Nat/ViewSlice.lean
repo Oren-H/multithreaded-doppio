@@ -75,16 +75,16 @@ theorem noRO_words32R (a : BitVec 64) (vs : List (BitVec 32)) :
     exact SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo32 _ _) (ih _)
 
 theorem noRO_store2 (B S : BitVec 64) (img : StoreImg2) : SepProp.NoRO (StoreCells2 B S img) := by
-  unfold StoreCells2 HotCellsLam2 HotCellsPi2 HotCells HotCellsApp2
+  unfold StoreCells2 HotCellsLam2 HotCellsPi2 HotCellsApp2
   repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact SepProp.NoRO.pointsTo32 _ _ |
     exact SepProp.NoRO.pointsToWords64 _ _ |
     exact noRO_words32U _ _ | exact noRO_words32R _ _ | refine SepProp.NoRO.sepConj ?_ ?_)
 
 /-- The limbs `nat_view` names are readable. -/
-theorem slice_rd2 [XHost] {B : BitVec 64} {us : List (BitVec 32)} {i k : Nat} (hB : X86WP.WrOK B (4 * us.length))
+theorem slice_rd2 [XHost] {B : BitVec 64} {us : List (BitVec 32)} {i k : Nat} (hB : X86WP.RdOK B (4 * us.length))
     (hik : i + 2 * k ≤ us.length) (hus : us.length ≤ 2 ^ 32) :
     X86WP.RdOK (B + BitVec.ofNat 64 (4 * i)) (8 * (limbsAt us i k).length) :=
-  X86WP.RdOK.within_wr hB (by
+  X86WP.RdOK.within hB (by
     rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, limbsAt_length]
     omega)
 

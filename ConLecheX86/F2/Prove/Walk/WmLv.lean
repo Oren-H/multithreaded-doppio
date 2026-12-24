@@ -24,7 +24,7 @@ def Args.off {V : Tables2} (x : Args V) : Nat := ConLecheX86.Prove.Store.fld (x.
 /-- What `inst_lparams_x` is given. -/
 def Args.toX {V : Tables2} (x : Args V) : LXArgs V :=
   ⟨⟨x.st, x.img, x.vi, ⟨x.e.eb, x.e.ews, .ext (2 * x.off + 1), .arena (x.usn + 4), x.c.cv.lps, x.us⟩, x.c.cv.lps.length, x.ws, x.wbase, x.gen, x.lim, x.lo⟩,
-    x.lxb, x.lxws, BitVec.ofNat 64 x.e.n, x.usn⟩
+    x.lxb, x.lxws, BitVec.ofNat 64 x.e.n, x.usn, x.nmOf⟩
 
 /-- A 32-bit number loaded into a register. -/
 theorem zx_ofNat {n : Nat} (hn : n < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 n) = BitVec.ofNat 64 n := by
@@ -102,7 +102,7 @@ theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Me
   obtain rfl := Option.some.inj hv
   obtain ⟨hcnt, hfitl, hoffl, hnames, ho6⟩ := ConLecheX86.F2.Prove.F5c.CtAt.Facts.crec_lps hP.rec_ hP.et
   have hS : WrOK s.regs.r14.toBitVec 4096 := hsa.1
-  have hB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hEw : WrOK x.e.eb (8 * x.e.ews.length) := hea.1
   simp only [Mem, StoreCells2, EnvCells]
   have hcnl := name_len hP.ok hw
@@ -117,13 +117,13 @@ theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Me
   have tof : (BitVec.ofNat 64 x.off).toNat = x.off := by rw [BitVec.toNat_ofNat]; omega
   have ecn : BitVec.setWidth 64 (x.img.us.getD ((BitVec.ofNat 64 x.cn).toNat + 4) 0#32) = BitVec.ofNat 64 x.o := by
     rw [tcn, link_word hP.link]; exact zx_ofNat ho32
-  xrun hk
+  xstep 2
   rw [eL2]
   have hx1 : (BitVec.ofNat 64 x.cn).toNat + 4 < x.img.us.length := by rw [tcn]; omega
-  xrun hk
+  xstep 3
   rw [ecn]
   have hx2 : (BitVec.ofNat 64 x.o).toNat + 1 < x.e.ews.length := by rw [to]; omega
-  xrun hk
+  xstep 5
   have hofz : BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.ews.getD ((BitVec.ofNat 64 x.o).toNat + 1) 0#64 >>> 32)) = BitVec.ofNat 64 x.off := by
     rw [to]
     apply BitVec.eq_of_toNat_eq
@@ -158,7 +158,7 @@ theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Me
     xent
   · refine ⟨⟨hP.ok, hP.vok, ⟨(Nat.min_eq_left hP.len).symm, ⟨hfitl, hnames⟩, ⟨Nat.le_trans (Nat.add_le_add_left hP.len _) htop,
         fun i hi => hcell i (Nat.lt_of_lt_of_le hi hP.len)⟩, fun v hv => hall v (List.mem_of_mem_take hv), hP.eb⟩, hP.wlen, hP.wbase, hP.stamps⟩,
-      ⟨?_, ?_, hcnt'⟩, ?_, ⟨E, ?_⟩, ⟨hlim, hfit⟩, hP.lx, hP.lxb, fun _ => ?_⟩
+      ⟨?_, ?_, hcnt'⟩, ?_, ⟨E, ?_⟩, ⟨hlim, hfit⟩, hP.lx, hP.lxb, fun hov => ?_, hP.na⟩
     · show x.e.eb + BitVec.ofNat 64 x.off * 8#64 + 4#64 = x.e.eb + BitVec.ofNat 64 (4 * (2 * x.off + 1))
       rw [BitVec.add_assoc]; congr 1
       apply BitVec.eq_of_toNat_eq
@@ -171,10 +171,22 @@ theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Me
     · exact (congrArg (fun n => x.st.decodeE n = some E) hcx).mpr hE
     · rcases Nat.eq_zero_or_pos x.c.cv.lps.length with h0 | h0
       · exact Or.inr h0
-      · refine Or.inl ⟨rfl, hP.lvls, ?_, hus32, h0, Nat.lt_of_le_of_lt hP.len hn32⟩
-        have := (handle_bounds hP.ok.wf (node?_of_viewLs hP.lvls)).1
-        show x.usn ≠ 0
-        intro h1; rw [h1] at this; exact absurd this (by decide)
+      · refine Or.inl ⟨⟨rfl, hP.lvls, ?_, hus32, h0, Nat.lt_of_le_of_lt hP.len hn32⟩, ?_, x.c.cv.lps, ?_, Nat.le_refl _, rfl⟩
+        · have := (handle_bounds hP.ok.wf (node?_of_viewLs hP.lvls)).1
+          show x.usn ≠ 0
+          intro h1; rw [h1] at this; exact absurd this (by decide)
+        · show BitVec.ofNat 64 x.cn ≠ 0#64
+          intro h1
+          have h2 := congrArg BitVec.toNat h1
+          rw [tcn] at h2
+          have := (handle_bounds hP.ok.wf hw).1
+          rw [h2] at this; exact absurd this (by decide)
+        · show x.nmOf (BitVec.ofNat 64 x.cn).toNat = some x.c.cv.lps
+          rw [tcn]
+          refine hP.name ?_
+          have h2 : (BitVec.ofNat 64 x.e.n).toNat = 0 := congrArg BitVec.toNat hov
+          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hP.en] at h2
+          exact h2
   · exact ⟨⟨hsa, hva, ⟨hEr, trivial, trivial⟩, hwa, harea⟩, hlxa,
       RdOK.within_wr hS (by bv_omega)⟩
   · intro m1 st _ ho

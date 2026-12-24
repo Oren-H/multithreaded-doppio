@@ -38,7 +38,7 @@ open_if_ns ConLecheX86.F2.Prove.Cap16
 /-- The one-directional agreement survives a store extension. -/
 theorem srcAgree_ext' {src st st' : Store} {sb : Nat} (hsa : SrcAgree src st sb) (hx : Store.Ext st st') :
     SrcAgree src st' sb :=
-  fun h ent hh he => hx.nodes h ent (hsa h ent hh he)
+  ⟨fun h ent hh he => hx.nodes h ent (hsa.1 h ent hh he), hx.ctx.trans hsa.2⟩
 
 /-! ## One word, and a run of words -/
 

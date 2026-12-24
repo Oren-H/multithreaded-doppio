@@ -1,7 +1,7 @@
-import ConLecheX86Text.F2
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.Lvl.EquivModel
 import ConLecheX86.F2.Prove.Lvl.EquivRun
+import ConLecheX86.F2.Prove.Lvl.FormC
+import ConLecheX86.F2.Prove.Lvl.SimpRoom
 import ConLecheX86.Prove.Lvl.LvlLemmas
 import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86.M1.LinkBase
@@ -29,8 +29,8 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Link
 open_if_ns ConLecheX86.F2.Prove.Store
-open ConLecheX86.Prove.Lvl.LvlC hiding LsRel lput LGrow LKeep LArgs LCells LPost lvC simpC combLH combC leqCoreC leqC
-open ConLecheX86.Prove.Lvl.EquivN hiding TArgs LPostT lvTC equivNC equivListNC
+open ConLecheX86.Prove.Lvl.LvlC hiding LsRel lput LGrow LKeep LArgs LCells LPost lvC
+open ConLecheX86.Prove.Lvl.EquivN
 open ConLecheX86.F2.Prove.Lvl.LvlC ConLecheX86.F2.Prove.Lvl.EquivN ConLecheX86.F2.Prove.Lvl.EquivRun
 
 set_option linter.unusedSimpArgs false
@@ -63,6 +63,26 @@ lvl_equiv:
   movl $1, %edx
   cmpl %r12d, %r13d
   jz lvl_equiv__put
+  movl %r12d, %edi
+  movl %r13d, %esi
+  call lvl_flat
+  testl %eax, %eax
+  jnz lvl_equiv__form
+  movl %r12d, %edi
+  movl %r13d, %esi
+  call lvl_nf
+  testl %eax, %eax
+  jz lvl_equiv__split⸩
+
+def ef : Program := ⸨prog|
+lvl_equiv__form:
+  xorl %edx, %edx
+  cmpl $7, %eax
+  setz %dl
+  jmp lvl_equiv__put⸩
+
+def es : Program := ⸨prog|
+lvl_equiv__split:
   movl %r12d, %edi
   movl %r13d, %esi
   xorl %edx, %edx
@@ -103,9 +123,7 @@ lvl_equiv__same:
   movl $1, %eax
   ret⸩
 
-def eqvCode : Program := e0 ++ e1 ++ e2 ++ e3
-
-theorem eqv_code_eq_text : eqvCode = ConLecheX86.Text.Version14.fn.lvl_equiv := by rfl
+def eqvCode : Program := e0 ++ ef ++ es ++ e1 ++ e2 ++ e3
 
 /-! ## Stack and frame -/
 
@@ -198,6 +216,7 @@ variable [XHost]
 
 inductive ECut (V : Tables2) where
   | entry
+  | split (σ₁ σ₂ : RState) (img₂ : StoreImg2) (vi₂ : V.Img) (u' v' : Handle)
   | put (σ' : RState) (img' : StoreImg2) (vi' : V.Img) (b : Bool)
 
 /-- What holds at `lvl_equiv__put` whatever the path: the arguments, T12 and the stack. -/
@@ -216,16 +235,52 @@ def PutRegs (V : Tables2) (x : TArgs V) (t s : MachineData) (σ' : RState) (img'
     .ok (some b, σ'.putEqv (t.regs.rdi.toBitVec.toNat, t.regs.rsi.toBitVec.toNat) b) ∧
   LPost V t.regs.r14.toBitVec x.σ σ' x.img img' vi' ∧ PutFix V x t
 
+/-- At `lvl_equiv__split` (`rsp` = the entry's `rsp - 40`): a miss of T12, both sides simplified (`u'` in `r12`, `v'` in
+`r13`, the state `σ₂`), different, and no form of them. -/
+structure SplitRegs (V : Tables2) (x : TArgs V) (t s : MachineData) (σ₁ σ₂ : RState) (img₂ : StoreImg2) (vi₂ : V.Img)
+    (u' v' : Handle) : Prop where
+  rsp : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64
+  r14 : s.regs.r14 = t.regs.r14
+  r15 : s.regs.r15 = t.regs.r15
+  df : s.df = false
+  kept : Kept t s
+  rbx : s.regs.rbx = t.regs.rdi
+  rbp : s.regs.rbp = t.regs.rsi
+  r12 : s.regs.r12.toBitVec.toNat = u'
+  r13 : s.regs.r13.toBitVec.toNat = v'
+  ne : t.regs.rdi.toBitVec.toNat ≠ t.regs.rsi.toBitVec.toNat
+  miss : x.σ.eqv.get? (t.regs.rdi.toBitVec.toNat, t.regs.rsi.toBitVec.toNat) = none
+  run1 : simplifyLHF2 t.regs.rdi.toBitVec.toNat x.σ = .ok (u', σ₁)
+  run2 : simplifyLHF2 t.regs.rsi.toBitVec.toNat σ₁ = .ok (v', σ₂)
+  ne' : u' ≠ v'
+  noform : formAtLH σ₂.store u' v' = 0
+  du : ∃ l, σ₂.store.decodeL u' = some l
+  dv : ∃ l, σ₂.store.decodeL v' = some l
+  lp : LPost V t.regs.r14.toBitVec x.σ σ₂ x.img img₂ vi₂
+  slack : x.lo.toNat + cSlack ≤ x.lim.toNat
+  sacc : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec img₂
+  area : StackArea x.lo t.regs.rsp.toBitVec
+  fix : PutFix V x t
+
 def ecuts (V : Tables2) (x : TArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (ECut V) where
-  lab | .entry => "lvl_equiv" | .put .. => "lvl_equiv__put"
+  lab | .entry => "lvl_equiv" | .split .. => "lvl_equiv__split" | .put .. => "lvl_equiv__put"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
         s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (equivNC V).args x s ∧ (equivNC V).acc x s ∧
         StackAt 0 s.regs.rsp.toBitVec ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi
+    | .split σ₁ σ₂ img₂ vi₂ u' v' => fun s => SplitRegs V x t s σ₁ σ₂ img₂ vi₂ u' v'
     | .put σ' img' vi' b => fun s => PutRegs V x t s σ' img' vi' b
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ ((equivNC V).pre x t.noMem ∗ R))
+    | .split _ _ img' vi' _ _ => fun s => SepProp.Satisfies (((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗
+        ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+        ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
+        ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
+        ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗
+        memRegion s.regs.rsp.toBitVec 8 ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
+        ((LCells V t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi' x.lim ∗ TCells t.regs.r14.toBitVec x.tab ∗
+          memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat)) ∗ R))
     | .put _ img' vi' _ => fun s => SepProp.Satisfies (((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗
         ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
         ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
@@ -235,7 +290,8 @@ def ecuts (V : Tables2) (x : TArgs V) (R : SepProp) (ra : Int64) (t : MachineDat
         ((LCells V t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi' x.lim ∗ TCells t.regs.r14.toBitVec x.tab ∗
           memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat)) ∗ R))
   meas
-    | .entry => fun _ => 1
+    | .entry => fun _ => 2
+    | .split .. => fun _ => 1
     | .put .. => fun _ => 0
 
 omit [XHost] in
@@ -371,8 +427,8 @@ theorem fuel_lit : (10000#64).toNat % 2 ^ 32 = Level.splitFuel := rfl
 set_option maxHeartbeats 4000000 in
 theorem eqv_entry {k : Nat} (hk : XInfixAt eqvCode k) {V : Tables2}
     (hget : leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get"))
-    (hsimp : (ConLecheX86.F2.Prove.Lvl.LvlC.simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
-    (hsplit : (ConLecheX86.F2.Prove.Lvl.LvlC.splitC V).Meets 0 (Kraken.Labels.label! "lvl_leq_split"))
+    (hsimp : (SimpRoom.simpRC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
+    (hform : FormC.LvlFormC)
     (x : TArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
     (ecuts V x R ra t).Region ((equivNC V).Outcome 0 x R ra t) .entry := by
   xenter hk
@@ -466,16 +522,16 @@ theorem eqv_entry {k : Nat} (hk : XInfixAt eqvCode k) {V : Tables2}
       xcallHe hsimp with (⟨x.σ, x.img, x.vi, x.lo, x.lim⟩ : ConLecheX86.F2.Prove.Lvl.LvlC.LArgs V) (frame := Fs1)
       case hd => decide
       case hmem =>
-        simp only [simpC, lvC, LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+        simp only [SimpRoom.simpRC, simpC, lvC, LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         rw [memRegion_zero, show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
         xent
       case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; bv_omega
       case hdf => rfl
       case hargs =>
-        simp only [simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+        simp only [SimpRoom.simpRC, simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         exact ⟨hok, hvok, hls, hslack, hlo48, hu32, by rw [hlu]; rfl⟩
       case hacc =>
-        simp only [simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+        simp only [SimpRoom.simpRC, simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         exact ⟨hsacc, hvacc, hsa48⟩
       case hstk => exact hst48
       case hend =>
@@ -498,21 +554,21 @@ theorem eqv_entry {k : Nat} (hk : XInfixAt eqvCode k) {V : Tables2}
           zext_eq (by omega)
         simp only [hz1, zext_eq hv32]
         have hsacc1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img₁ :=
-          StoreAcc2.of_geom hsacc hlp1.grow.len hlp1.grow.tabs
+          StoreAcc2.of_geom hsacc hlp1.grow.len hlp1.grow.tabs hlp1.grow.keep
         have hlv1 : σ₁.store.decodeL s.regs.rsi.toBitVec.toNat = some lv := decodeL_ext hlp1.ext hlv
         xcallHe hsimp with (⟨σ₁, img₁, vi₁, x.lo, x.lim⟩ : ConLecheX86.F2.Prove.Lvl.LvlC.LArgs V) (frame := Fs2)
         case hd => decide
         case hmem =>
-          simp only [simpC, lvC, LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+          simp only [SimpRoom.simpRC, simpC, lvC, LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           rw [memRegion_zero, show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
           xent
         case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; bv_omega
         case hdf => rfl
         case hargs =>
-          simp only [simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+          simp only [SimpRoom.simpRC, simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           exact ⟨hlp1.imgOK, hlp1.tabs, hlp1.ls, hslack, hlo48, hv32, by rw [hlv1]; rfl⟩
         case hacc =>
-          simp only [simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+          simp only [SimpRoom.simpRC, simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           exact ⟨hsacc1, hlp1.tacc, hsa48⟩
         case hstk => exact hst48
         case hend =>
@@ -521,7 +577,7 @@ theorem eqv_entry {k : Nat} (hk : XInfixAt eqvCode k) {V : Tables2}
           exact Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends h14 h15 hkept,
             any_of (by xent) hm'⟩))
         case hret =>
-          intro s₂ _
+          intro s₂ hroom
           refine wpS_open3 (fun σ₂ img₂ vi₂ hφ => ?_)
           obtain ⟨v', hrun2, ⟨hrax2, l2, hdl2, hdv'⟩, hlp2⟩ := hφ
           simp only [callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hrun2 hrax2 hdl2 hlp2
@@ -556,141 +612,109 @@ theorem eqv_entry {k : Nat} (hk : XInfixAt eqvCode k) {V : Tables2}
               zext_eq (by omega)
             simp only [hz1, hz2]
             have hsacc2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img₂ :=
-              StoreAcc2.of_geom hsacc1 hlp2.grow.len hlp2.grow.tabs
+              StoreAcc2.of_geom hsacc1 hlp2.grow.len hlp2.grow.tabs hlp2.grow.keep
             have hdu2 : σ₂.store.decodeL u' = some (Level.simplify l12) := decodeL_ext hlp2.ext hdu'
-            xcallHe hsplit with (⟨σ₂, img₂, vi₂, x.lo, x.lim⟩ : ConLecheX86.F2.Prove.Lvl.LvlC.LArgs V) (frame := Fc1)
+            have hbig : x.lo.toNat + 331776 ≤ (s.regs.rsp.toBitVec - 40#64 - 8).toNat := Nat.le_trans hslack hroom
+            have hrB2 : RdOK s.regs.r15.toBitVec (4 * img₂.us.length) := hsacc2.2.1
+            have hf : formAtLH σ₂.store u' v' = Level.form (Level.simplify l12) (Level.simplify l2) := by
+              unfold formAtLH; rw [hdu2, hdv']
+            have hfl := FormC.flat_le (Level.simplify l12) (Level.simplify l2)
+            have hnl := FormC.nf_le (Level.simplify l12) (Level.simplify l2)
+            simp only [StoreCells2, sepConj_assoc]
+            xcallHe hform.flat with (⟨s.regs.r15.toBitVec, σ₂.store, img₂.us, x.lo, u', Level.simplify l12, v', Level.simplify l2⟩ : Flat.Args)
+              (frame := Fflat)
             case hd => decide
             case hmem =>
-              simp only [splitC, lvC, LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+              simp only [FormC.formC, Flat.Cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
               rw [memRegion_zero, show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
               xent
             case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; bv_omega
             case hdf => rfl
             case hargs =>
-              simp only [splitC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-              refine ⟨hlp2.imgOK, hlp2.tabs, hlp2.ls, hslack, hlo48, ⟨by omega, by rw [hrax1, hdu2]; rfl⟩,
-                ⟨by omega, by rw [hrax2, hdv']; rfl⟩⟩
+              simp only [FormC.formC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+              exact ⟨trivial, hrax1, hrax2, hlp2.imgOK.wf2, hlp2.imgOK.arena, hdu2, hdv', by omega⟩
             case hacc =>
-              simp only [splitC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-              exact ⟨hsacc2, hlp2.tacc, hsa48⟩
+              simp only [FormC.formC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+              exact ⟨hrB2, hsa48⟩
             case hstk => exact hst48
             case hend =>
-              intro ra' a' s'' hends hm'
-              rw [← hO]
-              exact Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends h14 h15 hkept,
-                any_of (by xent) hm'⟩))
+              intro ra' a' s'' hends
+              exact hends.elim
             case hret =>
-              intro s₃ _
-              refine wpS_open3 (fun σ₃ img₃ vi₃ hφ => ?_)
-              obtain ⟨o₁, hrun3, hrax3, hlp3⟩ := hφ
-              simp only [callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hrun3 hrax3 hlp3
-              simp only [LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero,
-                sepConj_assoc]
+              intro s₃ hrax
+              simp only [FormC.formC] at hrax
+              simp only [FormC.formC, Flat.Cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero, sepConj_assoc]
               rw [show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
-              rw [fuel_lit, hrax1, hrax2] at hrun3
-              have hlp13 := (hlp1.trans hlp2).trans hlp3
+              simp only [afterCall, Reg64s.get64, Reg64s.set64] at hrax
               xrun hk
+              rotate_left
               ·
-                obtain ⟨ho, hdx⟩ := code_false hrax3 ‹(1#32).ult (BitVec.setWidth 32 s₃.regs.rax.toBitVec) = false›
-                  ‹(BitVec.setWidth 32 s₃.regs.rax.toBitVec == 1#32) = false›
-                subst ho
-                xcut (ECut.put σ₃ img₃ vi₃ false)
-                · refine ⟨?_, h14, h15, rfl, hkept, hdi, hsi, hdx, ?_, h14 ▸ hlp13, hfix⟩
+                have h0 := FormC.t_pos hrax ‹(BitVec.setWidth 32 s₃.regs.rax.toBitVec == 0#32) = false›
+                have hf' := hf.trans (FormC.form_flat h0)
+                have h7 := FormC.t_seven hfl hrax
+                xcut (ECut.put σ₂ img₂ vi₂ (formAtLH σ₂.store u' v' == 7))
+                · refine ⟨?_, h14, h15, rfl, hkept, hdi, hsi, ?_, ?_, h14 ▸ hlp1.trans hlp2, hfix⟩
                   · rw [← hsp]; bv_omega
-                  · rw [← hdi, ← hsi]
-                    exact (eqv_miss_one hne hmiss hrun1 hrun2 hneq' hrun3 (by simp)).trans rfl
-                · simp only [LCells, TCells]
+                  · rw [hf', ← h7]
+                    cases h : (BitVec.setWidth 32 s₃.regs.rax.toBitVec == 7#32) <;> simp [h] <;> rfl
+                  · rw [← hdi, ← hsi]; exact eqv_miss_form hne hmiss hrun1 hrun2 hneq' (hf' ▸ h0)
+                · simp only [LCells, TCells, StoreCells2]
                   rw [← hbx, ← hbp, ← h12, ← h13, ← h14, ← h15]
                   xsep hm
               ·
-                have ho := code_true hrax3 ‹BitVec.setWidth 32 s₃.regs.rax.toBitVec = 1#32›
-                subst ho
+                have hz0 := FormC.t_zero hfl hrax ‹BitVec.setWidth 32 s₃.regs.rax.toBitVec = 0#32›
+                have hf0 := hf.trans (FormC.form_nf hz0)
+                clear hrax
                 simp only [hz1, hz2]
-                have hsacc3 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img₃ :=
-                  StoreAcc2.of_geom hsacc2 hlp3.grow.len hlp3.grow.tabs
-                have hdu3 : σ₃.store.decodeL u' = some (Level.simplify l12) := decodeL_ext hlp3.ext hdu2
-                have hdv3 : σ₃.store.decodeL v' = some (Level.simplify l2) := decodeL_ext hlp3.ext hdv'
-                xcallHe hsplit with (⟨σ₃, img₃, vi₃, x.lo, x.lim⟩ : ConLecheX86.F2.Prove.Lvl.LvlC.LArgs V) (frame := Fc2)
+                xcallHe hform.nf with (⟨s.regs.r15.toBitVec, σ₂.store, img₂.us, x.lo, u', Level.simplify l12, v', Level.simplify l2⟩ : Flat.Args)
+                  (frame := Fnf)
                 case hd => decide
                 case hmem =>
-                  simp only [splitC, lvC, LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-                  rw [memRegion_zero,
-                    show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
+                  simp only [FormC.formC, Flat.Cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+                  rw [memRegion_zero, show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
                   xent
                 case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; bv_omega
                 case hdf => rfl
                 case hargs =>
-                  simp only [splitC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-                  refine ⟨hlp3.imgOK, hlp3.tabs, hlp3.ls, hslack, hlo48, ⟨by omega, by rw [hrax2, hdv3]; rfl⟩,
-                    ⟨by omega, by rw [hrax1, hdu3]; rfl⟩⟩
+                  simp only [FormC.formC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+                  exact ⟨trivial, hrax1, hrax2, hlp2.imgOK.wf2, hlp2.imgOK.arena, hdu2, hdv', by unfold FormC.nfNeed; omega⟩
                 case hacc =>
-                  simp only [splitC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-                  exact ⟨hsacc3, hlp3.tacc, hsa48⟩
+                  simp only [FormC.formC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+                  exact ⟨hrB2, hsa48⟩
                 case hstk => exact hst48
                 case hend =>
-                  intro ra' a' s'' hends hm'
-                  rw [← hO]
-                  exact Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends h14 h15 hkept,
-                    any_of (by xent) hm'⟩))
+                  intro ra' a' s'' hends
+                  exact hends.elim
                 case hret =>
-                  intro s₄ _
-                  refine wpS_open3 (fun σ₄ img₄ vi₄ hφ => ?_)
-                  obtain ⟨o₂, hrun4, hrax4, hlp4⟩ := hφ
-                  simp only [callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hrun4 hrax4 hlp4
-                  simp only [LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero,
-                    sepConj_assoc]
+                  intro s₄ hrax
+                  simp only [FormC.formC] at hrax
+                  simp only [FormC.formC, Flat.Cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero, sepConj_assoc]
                   rw [show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
-                  rw [fuel_lit, hrax1, hrax2] at hrun4
-                  have hlp14 := hlp13.trans hlp4
+                  simp only [afterCall, Reg64s.get64, Reg64s.set64] at hrax
                   xrun hk
+                  rotate_left
                   ·
-                    obtain ⟨b, hob, hdx⟩ :=
-                      code_le1 hrax4 ‹(1#32).ult (BitVec.setWidth 32 s₄.regs.rax.toBitVec) = false›
-                    subst hob
-                    xcut (ECut.put σ₄ img₄ vi₄ b)
-                    · refine ⟨?_, h14, h15, rfl, hkept, hdi, hsi, hdx, ?_, h14 ▸ hlp14, hfix⟩
+                    have h0 := FormC.t_pos hrax ‹(BitVec.setWidth 32 s₄.regs.rax.toBitVec == 0#32) = false›
+                    have hf' := hf.trans (FormC.form_nf hz0)
+                    have h7 := FormC.t_seven hnl hrax
+                    xcut (ECut.put σ₂ img₂ vi₂ (formAtLH σ₂.store u' v' == 7))
+                    · refine ⟨?_, h14, h15, rfl, hkept, hdi, hsi, ?_, ?_, h14 ▸ hlp1.trans hlp2, hfix⟩
                       · rw [← hsp]; bv_omega
-                      · rw [← hdi, ← hsi]
-                        exact (eqv_miss_two hne hmiss hrun1 hrun2 hneq' hrun3 hrun4).trans rfl
-                    · simp only [LCells, TCells]
+                      · rw [hf', ← h7]
+                        cases h : (BitVec.setWidth 32 s₄.regs.rax.toBitVec == 7#32) <;> simp [h] <;> rfl
+                      · rw [← hdi, ← hsi]; exact eqv_miss_form hne hmiss hrun1 hrun2 hneq' (hf' ▸ h0)
+                    · simp only [LCells, TCells, StoreCells2]
                       rw [← hbx, ← hbp, ← h12, ← h13, ← h14, ← h15]
                       xsep hm
                   ·
-                    have ho := code_none hrax4 ‹(1#32).ult (BitVec.setWidth 32 s₄.regs.rax.toBitVec) = true›
-                    subst ho
-                    xend
-                    rw [← hO]
-                    refine eqv_out (o := none) (σ' := σ₄) (img' := img₄) (vi' := vi₄) (tab' := x.tab) ?_ ?_ ?_ ?_
-                      ?_ ?_ (LPostT.of_lpost (h14 ▸ hlp14) hrel hdok) ?_
-                    · show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]
-                    · rfl
-                    · exact ⟨hbx, hbp, h12, h13, h14, h15⟩
-                    · exact hkept
-                    · rw [← hdi, ← hsi]
-                      exact (eqv_miss_two hne hmiss hrun1 hrun2 hneq' hrun3 hrun4).trans rfl
-                    · exact hrax4
-                    · show m ⊨ _
-                      simp only [LCells, TCells]
-                      rw [← hsp, ← h14, ← h15, split48 (by omega)]
+                    have h1 := FormC.t_zero hnl hrax ‹BitVec.setWidth 32 s₄.regs.rax.toBitVec = 0#32›
+                    xcut (ECut.split σ₁ σ₂ img₂ vi₂ u' v')
+                    · refine ⟨?_, h14, h15, rfl, hkept, hdi, hsi, hrax1, hrax2, hdi ▸ hsi ▸ hne, hdi ▸ hsi ▸ hmiss, hdi ▸ hrun1, hsi ▸ hrun2, hneq',
+                        hf0.trans h1, ⟨_, hdu2⟩, ⟨_, hdv'⟩, h14 ▸ hlp1.trans hlp2, hslack, h14 ▸ h15 ▸ hsacc2, hsp ▸ hsa, hfix⟩
+                      rw [← hsp]; bv_omega
+                    · simp only [LCells, TCells, StoreCells2]
+                      rw [← hbx, ← hbp, ← h12, ← h13, ← h14, ← h15]
                       xsep hm
-              ·
-                have ho := code_none hrax3 ‹(1#32).ult (BitVec.setWidth 32 s₃.regs.rax.toBitVec) = true›
-                subst ho
-                xend
-                rw [← hO]
-                refine eqv_out (o := none) (σ' := σ₃) (img' := img₃) (vi' := vi₃) (tab' := x.tab) ?_ ?_ ?_ ?_ ?_ ?_
-                  (LPostT.of_lpost (h14 ▸ hlp13) hrel hdok) ?_
-                · show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]
-                · rfl
-                · exact ⟨hbx, hbp, h12, h13, h14, h15⟩
-                · exact hkept
-                · rw [← hdi, ← hsi]
-                  exact (eqv_miss_one hne hmiss hrun1 hrun2 hneq' hrun3 (by simp)).trans rfl
-                · exact hrax3
-                · show m ⊨ _
-                  simp only [LCells, TCells]
-                  rw [← hsp, ← h14, ← h15, split48 (by omega)]
-                  xsep hm
     ·
       xend
       rw [← hO]

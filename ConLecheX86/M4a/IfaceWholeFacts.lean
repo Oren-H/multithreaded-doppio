@@ -45,11 +45,4 @@ theorem ifaceWholeLaws (rd : Parse.LineReader) (room : Parse.Room) (cap : Nat) (
   basis_stable _ _ _ hl hx _ h := BasisExt.basisOkM3R_stable hx hl.1 h
   live_kind _ _ _ hl hx := recLiveW_ext hx hl
 
-/-- The decode conjunct of `RecLiveW` at the front: every record the front returns decodes in its state. -/
-theorem recLiveW_decD_front {rd : Parse.LineReader} (hrd : Parse.ReaderSound rd) {room : Parse.Room} {cap : Nat}
-    {preB : ByteArray} (hcap1 : 1 ≤ cap) (hcap2 : cap ≤ 2 ^ 32) {b pb : ByteArray} {σ0 : St} {rs : List DeclH}
-    (h : (theCheckerM3R rd room cap preB).front b pb = .ok (σ0, rs)) {r : DeclH} (hr : r ∈ rs) :
-    (σ0.rs.store.decD r).isSome :=
-  BasisExt.theCheckerM3R_front_decD hrd hcap1 hcap2 h r hr
-
 end ConLecheX86.Link.IfaceWholeFacts

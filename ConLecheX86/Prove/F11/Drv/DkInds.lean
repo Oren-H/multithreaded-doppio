@@ -68,7 +68,7 @@ theorem dk_bumpLGen : DK (@bumpLGen RState T.I) := by
   have he : (((), T.I.bumpGen s) : Unit × RState) = (v, s') := Except.ok.inj h
   have hs : T.I.bumpGen s = s' := congrArg Prod.snd he
   have hst : s'.store = s.store := by rw [← hs, T.bumpGen_eq]
-  exact congrArg (fun st => (st.decl, st.natRes, st.strRes)) hst
+  exact congrArg (fun st => (st.decl, st.natRes, st.strRes, st.ctx)) hst
 scoped macro_rules | `(tactic| dkA_known) => `(tactic| apply dk_bumpLGen)
 
 theorem dk_consBlockInds (p₁ : BlockShape) (isRec : Bool) :
@@ -81,8 +81,6 @@ scoped macro_rules | `(tactic| dkA_known) => `(tactic| apply dk_consBlockInds)
 
 /-! ## Stage 1 -/
 
-/-- **`checkBlockInds`'s model keeps the three declaration words**, at every environment, block and verdict,
-given the tier law. This is `h_inds` of `DeclKeep.dk_checkBlockPass` at the law. -/
 theorem dk_checkBlockInds (hT : KeepsFlags T) (mode : ConLeche.CheckMode) :
     ∀ (fe : EnvV) (p : BlockShape) (isRec : Bool), DK (@checkBlockInds RState T.I mode fe p isRec) := by
   intro fe p isRec

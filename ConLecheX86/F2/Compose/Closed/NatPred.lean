@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.Nat.NatTopFull
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.CutTieC3
@@ -18,7 +18,7 @@ namespace ConLecheX86.F2.Compose.Closed.NatPred
 open ConLecheX86.Compose (HostOf)
 
 theorem nat_pred_closed_c3 {ro : Program} [XHost]
-    [HostOf ConLecheX86.Text.Version14.code ro] (dg : Nat) (hdg : dg + 32 < 2 ^ 64) :
+    [HostOf ConLecheX86.Text.Version26.code ro] (dg : Nat) (hdg : dg + 32 < 2 ^ 64) :
     ConLecheX86.F2.Prove.Nat.Node.predC.Meets (dg + 32) (Kraken.Labels.label! "nat_pred") := by
   obtain ⟨k, hk⟩ := HostOf.placed (ro := ro)
     (ConLecheX86.F2.Compose.CutTieC3.Node2_nat_succ_c3 ▸ ConLecheX86.F2.Compose.Placed3.inf3_nat_succ)

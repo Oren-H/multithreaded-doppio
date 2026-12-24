@@ -1,10 +1,9 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.F9.UcBridge
 import ConLecheX86.F2.Prove.F11.StreamPre
-import ConLecheX86.Hand.Prove.Store.GenVarLsProof
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F11.G2.IsRec
 import ConLecheX86.F2.Prove.F11.Nest.ContKeyMeets
@@ -42,6 +41,7 @@ import ConLecheX86.F2.Prove.F11.DepthTop
 import ConLecheX86.F2.Compose.Bridge.KWofRm
 import ConLecheX86.F2.Compose.Bridge.WalkFuelK
 import ConLecheX86.F2.Compose.Bridge.EnvLinkW
+import ConLecheX86.F2.Prove.F11.StreamPreText
 
 open Kraken.X64
 
@@ -52,15 +52,15 @@ open ConLecheX86.F2.Prove.F11 (TierI)
 namespace ConLecheX86.F2.Compose.Supply.StepStream
 
 theorem supply_ib_rule_agree [XHost] (T : TierI)
-    (hP : ∀ np : Nat, 96 ≤ np →
+    (hP : ∀ np : Nat, 128 ≤ np →
       (ConLecheX86.F2.Prove.F11.streamPreIC T np).Meets 0 (Kraken.Labels.label! "ib_stream_pre"))
     (hI : (ConLecheX86.F2.Prove.F7.inferC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
       (Kraken.Labels.label! "infer"))
     (hD : (ConLecheX86.F2.Prove.F7.defeqC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
       (Kraken.Labels.label! "defeq"))
     {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_stream_rules_check k) (nd : Nat)
-    (hnd : 128 ≤ nd) :
+    (hnd : 160 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.ruleAgreeIC T nd).Meets 0 (Kraken.Labels.label! "ib_rule_agree") :=
-  ConLecheX86.F2.Prove.F11.StreamPre.ib_rule_agree_meets T hk nd 96 (hP 96 (Nat.le_refl 96)) hI hD (by omega)
+  ConLecheX86.F2.Prove.F11.StreamPre.ib_rule_agree_meets T hk nd 128 (hP 128 (Nat.le_refl 128)) hI hD (by omega)
 
 end ConLecheX86.F2.Compose.Supply.StepStream

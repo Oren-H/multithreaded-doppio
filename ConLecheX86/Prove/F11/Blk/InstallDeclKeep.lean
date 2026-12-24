@@ -223,88 +223,8 @@ theorem dk_stripPis : ∀ (k : Nat) (h : Handle), DeclKeep (Ind.stripPis (σ := 
 variable (L : StLaws σ)
 include L
 
-theorem dk_exprDropVars : ∀ (n : Nat) (e : Handle), DeclKeep (Ind.exprDropVars (σ := σ) n e) := by
-  intro n
-  induction n with
-  | zero => intro e; rw [Ind.exprDropVars]; exact declKeep_pure _
-  | succ n ih =>
-    intro e
-    rw [Ind.exprDropVars]
-    refine declKeep_bind (declKeep_intern L _) (fun z => ?_)
-    refine declKeep_bind (declKeep_intern L _) (fun s0 => ?_)
-    refine declKeep_bind (declKeep_instantiate1Fast L _ _ _ _) (fun e' => ?_)
-    exact ih e'
-
-theorem dk_recFire (p : Ind.BlockShape) (rc : Ind.RecShape) : DeclKeep (Ind.recFire (σ := σ) p rc) := by
-  unfold Ind.recFire
-  split
-  · exact declKeep_pure _
-  refine declKeep_bind (dk_stripPis _ _) (fun o => ?_)
-  rcases o with _ | q
-  · exact declKeep_pure _
-  refine declKeep_bind (declKeep_of_stateSame (stateSame_tagOf _)) (fun t => ?_)
-  split
-  · refine declKeep_bind (declKeep_of_stateSame (stateSame_viewBind _)) (fun o2 => ?_)
-    rcases o2 with _ | ⟨dom, b⟩
-    · exact declKeep_fail _
-    refine declKeep_bind (declKeep_of_stateSame (stateSame_getAppFn _ _)) (fun hd => ?_)
-    refine declKeep_bind (declKeep_of_stateSame (stateSame_tagOf _)) (fun t2 => ?_)
-    split
-    · refine declKeep_bind (declKeep_of_stateSame (stateSame_viewConst _)) (fun o3 => ?_)
-      rcases o3 with _ | ⟨n, us⟩
-      · exact declKeep_fail _
-      refine declKeep_bind (dk_viewLs _) (fun lvls => ?_)
-      refine declKeep_bind (declKeep_of_stateSame (stateSame_getAppArgs _ _)) (fun args => ?_)
-      refine declKeep_bind (dk_mapM (fun x => dk_exprDropVars L _ x) _) (fun ps => ?_)
-      exact declKeep_pure _
-    · exact declKeep_pure _
-  · exact declKeep_pure _
-
-theorem dk_blockRecs (p : Ind.BlockShape) : ∀ rcs : List Ind.RecShape, DeclKeep (Ind.blockRecs (σ := σ) p rcs) := by
-  intro rcs
-  induction rcs with
-  | nil => rw [Ind.blockRecs]; exact declKeep_pure _
-  | cons rc rest ih =>
-    rw [Ind.blockRecs]
-    exact declKeep_bind (dk_recFire L p rc) (fun _ => declKeep_bind ih (fun _ => declKeep_pure _))
-
-/-- **`blockConstants` keeps the declaration numbers and the two literal flags**, at every state type with
-the store laws. -/
-theorem declKeep_blockConstants (p : Ind.BlockShape) : DeclKeep (Ind.blockConstants (σ := σ) p) := by
-  unfold Ind.blockConstants
-  refine declKeep_bind (dk_blockIsRec p) (fun isRec => ?_)
-  refine declKeep_bind (dk_blockFormers p isRec) (fun fs => ?_)
-  exact declKeep_bind (dk_blockRecs L p p.recs) (fun _ => declKeep_pure _)
-
 end Gen
 
 /-! ## At a tier: the model of `ib_install` -/
-
-/-- **`ib_install`'s model run at a tier leaves the declaration table and the two literal flags as they
-were.** The model is the one `installIC` names (`@blockConstants RState T.I x.p`); no tier law is used. -/
-theorem ib_install_model_declKeep (T : TierI) {p : Ind.BlockShape} {s s' : RState} {cs : List CInfoH}
-    (h : @Ind.blockConstants RState T.I p s = .ok (cs, s')) :
-    s'.store.decl = s.store.decl ∧ s'.store.natRes = s.store.natRes ∧ s'.store.strRes = s.store.strRes := by
-  have L : @StLaws RState T.I :=
-    letI : IndCtx RState := T.I
-    { set_get := fun s st => by rw [T.setStore_eq, T.store_eq]
-      get_set := fun s => by rw [T.setStore_eq, T.store_eq]
-      set_set := fun s a b => by rw [T.setStore_eq, T.setStore_eq, T.setStore_eq]
-      store_bump := T.store_bumpGen
-      bump_setStore := T.bumpGen_setStore }
-  have hk := @declKeep_blockConstants RState T.I L p s s' cs h
-  rw [T.store_eq, T.store_eq] at hk
-  exact DeclFlags.parts hk
-
-/-- **The row's clause at `ib_install`, at every list of names**: an accepting run of the model declares
-nothing, so every constant's declaration word is the one it had. -/
-theorem ib_install_declKept (T : TierI) {p : Ind.BlockShape} {s s' : RState} {cs : List CInfoH}
-    (h : @Ind.blockConstants RState T.I p s = .ok (cs, s')) (cs' : List CInfoH) :
-    ∀ c ∈ cs', s'.store.declOf c.cv.name = s.store.declOf c.cv.name := by
-  intro c _
-  have hd := (ib_install_model_declKeep T h).1
-  first
-    | (unfold Store.declOf; rw [hd])
-    | (simp only [Store.declOf, hd])
 
 end ConLecheX86.Prove.F11.Blk.InstKeep

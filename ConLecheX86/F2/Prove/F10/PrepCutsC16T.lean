@@ -36,7 +36,7 @@ theorem r_entryT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : 
     hstk⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   have hS := hsa.1
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hDw : WrOK x.d.db (8 * x.d.dw.length) := hda.2.1
   have hKw : WrOK x.d.bb (8 * x.d.bw.length) := hda.2.2
   have hOw : WrOK x.o.ob (4 * x.o.cells.length) := hoa

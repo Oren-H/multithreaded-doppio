@@ -57,7 +57,7 @@ open_if_ns ConLecheX86.Prove.F11.G4.P4
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P4
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4.P4.MajorsCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P4.MajorsCode (code)
 
 /-! ## The frame: 4 pushes and 56 bytes -/
 
@@ -238,7 +238,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T MjA) (R
   · unfold KeyRegs FrameRegs StateOK
     refine ⟨⟨?_, ?_, ?_, hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal⟩, ?_, ?_, ?_,
       Nat.zero_le _, rfl, rfl, rfl, MjDone.zero _ _ _ _ _ _ _, ⟨hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka,
-      ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩, henv,
+      ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩, henv,
       fun M hM => absurd hM List.not_mem_nil⟩
     · rw [← hsp]; clear hm; dsimp only; bv_omega
     · exact h14'
@@ -394,7 +394,7 @@ theorem r_key {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
       · rw [F7.callEntry_r14]; exact h14
       · rw [F7.callEntry_r15]; exact h15
-      · repeat (first | exact hm' | replace hm' := ConLecheX86.Prove.F11.G4.P4.anyAbs hm')
+      · repeat (first | with_reducible exact hm' | replace hm' := ConLecheX86.Prove.F11.G4.P4.anyAbs hm')
     case hret =>
       intro s1 v σ1 x1 φ1 hM1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
       delta ConLecheX86.F2.Prove.F7.KAt

@@ -59,7 +59,7 @@ theorem harea_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O)
     simp only [F2.Prove.View.WholeM.WholeCells, ConLecheX86.F2.Prove.F9.Arms.WholeRead.words32_eq]
     ac_rfl
   · intro hA
-    exact (RdOK.of_wr hA.1).sub 8192 _ hlen
+    exact hA.1.1.sub 8192 _ hlen
 
 /-! ## The header unit of a live node -/
 
@@ -118,7 +118,7 @@ theorem hdr_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (h : Handle)
     rw [← e]
     simp [ConLecheX86.Prove.Store.hdrAt]
   · intro hA
-    exact (RdOK.of_wr (hacc hA).1.2.1).sub (4 * h) 4
+    exact ((hacc hA).1.2.1).sub (4 * h) 4
       ((fun (x y : Nat) (hx : x < y) => (by omega : 4 * x + 4 ≤ 4 * y)) h g.w.img.us.length hlen)
 
 /-! ## Word 2 of a live name node -/
@@ -156,7 +156,7 @@ theorem nflag_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (n : Handl
     rw [ConLecheX86.Prove.Store.WordsU.words32_pair B g.w.img.us (n + 4) hlen, e4]
     ac_rfl
   · intro hA
-    exact (RdOK.of_wr (hacc hA).1.2.1).sub (4 * n + 16) 8
+    exact ((hacc hA).1.2.1).sub (4 * n + 16) 8
       ((fun (x y : Nat) (hx : x + 4 + 1 < y) => (by omega : 4 * x + 16 + 8 ≤ 4 * y)) n g.w.img.us.length hlen)
 
 /-! ## In the fields' own terms: from a memory that holds the view -/

@@ -23,14 +23,6 @@ def LazyStepOK (P env : Env) (fe : EnvV) (eager : Bool) (LDS : Nat → H → H �
     Step P env fe s₀ (LDS d a b) (fun x st =>
       ∃ v, lazyDeltaStep .verified (R eager env) env d A B = .ok v ∧ DeltaSim d st x v)
 
-theorem propIrrelH_ok {P env : Env} {fe : EnvV} {eager : Bool} {k : KnotH}
-    (hk : KnotSpec P env fe eager k) : PropIrrelOK P env fe eager (propIrrelH k fe) :=
-  fun hs ha hb hwa hwb => propIrrelH_spec hk hs ha hb hwa hwb
-
-theorem lazyDeltaStepH_ok {P env : Env} {fe : EnvV} {eager : Bool} {k : KnotH}
-    (hk : KnotSpec P env fe eager k) (henv : EnvWF env) : LazyStepOK P env fe eager (lazyDeltaStepH eager k fe) :=
-  fun hs ha hb hwa hwb => lazyDeltaStepH_spec hk henv hs ha hb hwa hwb
-
 variable {P env : Env} {fe : EnvV} {eager : Bool} {k : KnotH} {s₀ : RState}
 variable {PI : Nat → H → H → RM Bool} {LDS : Nat → H → H → RM DeltaStepH}
 
@@ -327,7 +319,7 @@ theorem defeqLazyGH_spec (hPI : PropIrrelOK P env fe eager PI) (hLDS : LazyStepO
   unfold defeqLazyGH at hrun
   unfold defeqLazy
   obtain ⟨q, s₁, k1, e1, q1, hrun1⟩ :=
-    df_step_bind (runs_of_step (quickDefEqH_spec hk hs ha hb hwa hwb)) hrun
+    df_step_bind (runs_of_step (quickDefEqH_spec hk henv hs ha hb hwa hwb)) hrun
   clear hrun
   rw [q1, df_ok_bind]
   cases q with
@@ -363,7 +355,7 @@ theorem defeqLazyGH_spec (hPI : PropIrrelOK P env fe eager PI) (hLDS : LazyStepO
         show (R eager env).whnfCore true d B = .ok B' from qB', df_ok_bind]
       have e14 : s₀.store.Ext s₄.store := e1.trans (e2.trans (e3.trans e4))
       obtain ⟨q', s₅, k5, e5, q5, hrun5⟩ :=
-        df_step_bind (runs_of_step (quickDefEqH_spec hk k4 hA'4 hB' hwA' hwB')) hrun4
+        df_step_bind (runs_of_step (quickDefEqH_spec hk henv k4 hA'4 hB' hwA' hwB')) hrun4
       clear hrun4
       rw [q5, df_ok_bind]
       cases q' with
@@ -507,11 +499,5 @@ theorem defeqBodyBG_spec {PIb : Bool → KnotH → Nat → H → H → RM Bool}
         dsimp only at hrun2 ⊢
         obtain ⟨k3, e3, q3⟩ := runs_of_step (defeqLazyGH_spec (hPIb eager k hk) (hLDSb eager k hk henv) hk henv k2 ha2 hb2 hwa hwb) r s' hrun2
         exact ⟨k3, e12.trans e3, q3⟩
-
-theorem defeqBodyB_spec_viaG (henv : EnvWF env) :
-    ∀ eager k, KnotSpec P env fe eager k →
-      BodySpecV P env fe (defeqBodyB fe eager k) (isDefEqCore .verified eager env) := by
-  rw [← defeqBodyBG_record]
-  exact defeqBodyBG_spec (fun _ _ hk => propIrrelH_ok hk) (fun _ _ hk henv => lazyDeltaStepH_ok hk henv) henv
 
 end ConLecheX86.Link.M3c

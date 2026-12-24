@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.Prove.F11.Blk.InstallIBBumpRecs
 import ConLecheX86.M4b.Proof.Install
-
 open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Ind
@@ -156,20 +155,5 @@ theorem blockCapsAt_state_eq_tier (T : TierI) {p : Ind.BlockShape} {mi : Nat} {i
     (h : @blockCapsAt RState T.I p mi isRec s = .ok (c, s')) : s' = s :=
   letI : IndCtx RState := T.I
   blockCapsAt_SK p mi isRec s s' c h
-
-/-- **A caps run that happened at `n` bumps, read back at the unbumped state**, with that state returned:
-`indBE_exit`'s `hCA` reads the caps at `σf` while the loop body runs them at
-`g.σ = Nat.repeat bumpGen g.cs.length σf`. -/
-theorem blockCapsAt_unbump_tier (T : TierI) (p : Ind.BlockShape) (mi : Nat) (isRec : Bool) (n : Nat)
-    {s s' : RState} {c : IndCapsH}
-    (h : @blockCapsAt RState T.I p mi isRec
-        (Nat.repeat (@IndCtx.bumpGen RState T.I) n s) = .ok (c, s')) :
-    @blockCapsAt RState T.I p mi isRec s = .ok (c, s) := by
-  letI : IndCtx RState := T.I
-  obtain ⟨s₀, -, h0⟩ :=
-    GB.of_repeatN (tierStLaws T) (blockCapsAt_GB (tierStLaws T) p mi isRec) h
-  have hs : s₀ = s := blockCapsAt_SK p mi isRec s s₀ c h0
-  rw [hs] at h0
-  exact h0
 
 end ConLecheX86.Prove.F11.Blk.IIns

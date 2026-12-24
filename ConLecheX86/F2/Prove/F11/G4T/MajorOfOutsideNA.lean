@@ -49,7 +49,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T Con
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code)
 
 /-- The names list after one more name: the written prefix grows by the name at its end. -/
 theorem names_step (nm old : List (BitVec 32)) (i : Nat) (hi : i < nm.length) (ho : i < old.length)

@@ -179,7 +179,7 @@ end Src
 variable [XHost] (T : TierI)
 
 /-- **`RFt.FtOpen.ctors_live`**: every generated constructor of the two runs is live in the store the second ends
-in. `hx2` and `htyD` are the caller's two facts at the call (see the module doc). -/
+in. `hx2` and `htyD` are the caller's two facts at the call. -/
 theorem ctors_live_P0C (nd : Nat) (a : IArgs T GA) (σ0 σ1 σ2 : RState) (x0 : KImg T.V)
     (v : List TargetMajor) (u : List (List ClassCtor)) (hent : EntOK T (P0C T nd) a)
     (hx0 : a.σ.store.Ext σ0.store) (hrep : KRep T.V a.fe x0 σ0)

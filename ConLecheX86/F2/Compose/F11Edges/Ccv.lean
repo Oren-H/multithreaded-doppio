@@ -1,6 +1,5 @@
 import AsmRead
-import Kraken.X64.Parser
-import X86WP.Policy
+import ConLecheX86Text.Version26
 import ConLecheX86.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.Prove.F11.Drv.ReduceMembersSpec
 import ConLecheX86.Prove.F7.Whnf
@@ -14,6 +13,7 @@ import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.CcvBridgeE
 import ConLecheX86.Hand.F2.Prove.F11.CcvBridgeR
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
+import ConLecheX86.F2.Prove.F11.CcvBridgeEText
 
 open Kraken.X64
 
@@ -23,20 +23,24 @@ namespace ConLecheX86.F2.Compose.F11Edges.Ccv
 
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model
-open ConLecheX86.F2.Prove.F11 (TierI CcvFacts CcvFactsR)
+open ConLecheX86.F2.Prove.F11 (TierI CcvFactsR)
 open ConLecheX86.F2.Prove.F9.Arms (CcvI ccvNeed)
 
 variable [XHost]
 
 theorem ccvE_supply (T : TierI) (K : ColdI T.core) (hlb : Store → Handle → Bool)
     (hf : CcvFactsR T K hlb) {nc : Nat} (hnc : ccvNeed ≤ nc) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.check_constant_val k)
+    (hk : XInfixAt ConLecheX86.Text.Version26.fn.check_constant_val k)
     (hF : ∀ cap, (CcvI.envFindW (T.toCcvE K hlb hf cap)).Meets 0 (Kraken.Labels.label! "env_find"))
     (hLS : ∀ cap, (CcvI.litShapeW (T.toCcvE K hlb hf cap)).Meets 0
       (Kraken.Labels.label! "lit_shape_ok"))
     (hND : ∀ cap, (CcvI.lpsNodupW (T.toCcvE K hlb hf cap)).Meets 0 (Kraken.Labels.label! "lps_nodup"))
     (hH : ∀ cap, (CcvI.hlbW (T.toCcvE K hlb hf cap)).Meets 0
       (Kraken.Labels.label! "has_loose_bvar_in"))
+    (hFi : ∀ cap, (CcvI.namesFirstWR (T.toCcvE K hlb hf cap)).Meets 0
+      (Kraken.Labels.label! "names_first"))
+    (hN : ∀ cap, (CcvI.namesConstsWR (T.toCcvE K hlb hf cap)).Meets 0
+      (Kraken.Labels.label! "names_consts"))
     (hA : ∀ cap, (CcvI.allLPW (T.toCcvE K hlb hf cap)).Meets 0
       (Kraken.Labels.label! "all_lparams_defined"))
     (hR : ∀ cap, (CcvI.resolveWR (T.toCcvE K hlb hf cap)).Meets 0 (Kraken.Labels.label! "cv_resolve"))
@@ -44,6 +48,6 @@ theorem ccvE_supply (T : TierI) (K : ColdI T.core) (hlb : Store → Handle → B
     (hE : ∀ cap, (CcvI.ensureSortW (T.toCcvE K hlb hf cap)).Meets 0
       (Kraken.Labels.label! "ensure_sort")) :
     (ConLecheX86.F2.Prove.F11.StreamRecs.EC.ccvEC T nc).Meets 0 (Kraken.Labels.label! "check_constant_val") :=
-  ConLecheX86.F2.Prove.F11.ccvEC_meets T K hlb hf hnc hk hF hLS hND hH hA hR hI hE
+  ConLecheX86.F2.Prove.F11.ccvEC_meets T K hlb hf hnc hk hF hLS hND hH hFi hN hA hR hI hE
 
 end ConLecheX86.F2.Compose.F11Edges.Ccv

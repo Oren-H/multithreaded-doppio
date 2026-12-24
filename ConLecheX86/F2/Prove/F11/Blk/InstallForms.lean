@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F11.G2.EnvForms
 import ConLecheX86.F2.Prove.F11.Tbl.Contracts
 import ConLecheX86.Prove.F11.Drv.PushersSpec
 import ConLecheX86.F2.Prove.Env.InstallBlockV
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeForms
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.BlockFold

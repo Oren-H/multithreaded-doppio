@@ -1,7 +1,5 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.MkApp2Code
 import ConLecheX86.F2.Prove.Store.MkApp2Cuts
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Prove.Store.Behind
@@ -51,7 +49,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   have htopn : x.img.top < 2 ^ 64 := by
     have h1 := hok.top; have h2 := hok.wf2.top_le; have h3 := hok.wf2.cap_le; omega
   have hsi' := shl32_toNat hsi ha32
-  simp only [StoreCells2, HotCellsApp2, HotCells]
+  simp only [StoreCells2, HotCellsApp2]
   xstep 6
   have hM := max_reg hdi hsi hf32 ha32
   generalize BitVec.setWidth 64 (if (BitVec.setWidth 32 s.regs.rdi.toBitVec).ult (BitVec.setWidth 32 s.regs.rsi.toBitVec) = true
@@ -67,7 +65,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rwa [hM3, BitVec.toNat_ofNat, Nat.mod_eq_of_lt htopn] at h
     xcut .new
     · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkey⟩, htop, ⟨hwS, hwB, hwA, hwL, hwP⟩, hrS⟩
-    · simp only [StoreCells2, HotCellsApp2, HotCells]
+    · simp only [StoreCells2, HotCellsApp2]
       xsep hm
   · have hne : max x.f x.a + 3 ≠ x.img.top := by
       intro h
@@ -89,7 +87,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rw [hM3] at h1 h2
       xcut .beh
       · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkey⟩, keep.down.1, keep.down.2, hM3, hne, ⟨h1, h2⟩, ⟨hwS, hwB, hwA, hwL, hwP⟩, hrS⟩
-      · simp only [StoreCells2, HotCellsApp2, HotCells]
+      · simp only [StoreCells2, HotCellsApp2]
         xsep hm
     ·
       have hz : (u64At x.img.us (BitVec.toNat (M + 3#64) + 1) == K) = false := by assumption
@@ -99,7 +97,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkey⟩, keep.down.1, keep.down.2, ⟨hwS, hwB, hwA, hwL, hwP⟩, hrS,
           Behind.behind_miss hok hfd had (fun h => hna ?_)⟩
         rw [hM3]; exact h.2.2
-      · simp only [StoreCells2, HotCellsApp2, HotCells]
+      · simp only [StoreCells2, HotCellsApp2]
         xsep hm
 
 set_option maxHeartbeats 1000000 in
@@ -109,16 +107,13 @@ theorem r_tab {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hkey⟩, hdi, hsi, hacc, hrS, hnb⟩ := hpre
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hacc
-  simp only [StoreCells2, HotCellsApp2, HotCells]
+  simp only [StoreCells2, HotCellsApp2]
   xrun hk
   xcut .probe
   · refine ⟨⟨hsp, hsaved, hdf, hkept, hkey, rfl⟩, hdi, hsi, ?_, ⟨hwS, hwB, hwA, hwL, hwP⟩, hrS, hnb⟩
-    show (BitVec.ofInt 64 ((BitVec.unsigned (11400714819323198485#64 * s.regs.r9.toBitVec) *
-      (BitVec.ofNat 64 x.img.tapp.limit).unsigned) >>> 64)).toNat = x.slotAt 0
-    rw [hkey, ConLecheX86.Hand.Prove.Store.HomeRange.home_rdx_limit _ _ (Nat.le_of_lt hok.tapp.limit_lt) hok.tapp.lg_le]
-    simp only [Args.slotAt, Args.k, HotImg.walk, Nat.add_zero]
-    rw [Nat.mod_eq_of_lt (HotImg.home_lt _ _ hok.tapp.lg_pos hok.tapp.lg_le)]
-  · simp only [StoreCells2, HotCellsApp2, HotCells]
+    rw [hkey]
+    exact hok.tapp.first_step x.k
+  · simp only [StoreCells2, HotCellsApp2]
     xsep hm
 
 end ConLecheX86.F2.Prove.Store.MkApp

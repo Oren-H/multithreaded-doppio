@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.F10.HoistSpec
 import ConLecheX86.Prove.F10.FrMainPure
-import ConLecheX86.Prove.F9.ClPartsEL
+import ConLecheX86.Prove.F9.ClCheck
+import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86.Prove.F0.LayoutCells
 
 open Kraken.X64
@@ -11,11 +12,10 @@ open ConLecheX86.Prove.F1.Decl
 open ConLecheX86.Check (CallArgs SliceOk)
 open ConLecheX86.Prove.F10.Prep (nflag)
 open ConLecheX86.Prove.F10.Hoist (HImg HCells HNeeds HAcc OpFlag hoistV depsA depsBytes opName opNames)
-open ConLecheX86.Prove.F10.FrMain (NeedsFrom FlagsOK fm_names_dec fm_words_of_decodeN fm_nflag_of)
+open ConLecheX86.Prove.F10.FrMain (FlagsOK fm_names_dec)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK GrantAcc zbytes padOf_lt wr_from wr_at)
-open ConLecheX86.Prove.F9.ClCheck.EL (ElOK)
 open ConLecheX86.Model.Layout (W_HOISTIX C_HOISTIX W_END W_S S_HOISTIX_BASE)
-open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas zeroAreas_single at')
+open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')
 
 namespace ConLecheX86.Compose.Bridge.FrPreHcells
 
@@ -52,13 +52,5 @@ def hiW (W : BitVec 64) : HImg := ⟨at' W W_HOISTIX, List.replicate C_HOISTIX 0
 def hiOf (a : CallArgs) : HImg := hiW (Wof a)
 
 variable [XHost]
-
-/-- **The cells of the hoist view from the layout**: the S_HOISTIX_BASE word, the zero area, the deps table. -/
-theorem hcells_of_layout (a : CallArgs) :
-    ((Wof a + 1608#64) ↦₆₄ (Wof a + BitVec.ofNat 64 W_HOISTIX)) ∗
-      (zbytes (Wof a + BitVec.ofNat 64 W_HOISTIX) C_HOISTIX ∗ (depsA ↦ᵣ depsBytes)) ⊢
-    hoistV.cells (Wof a) (hiOf a) := by
-  dsimp only [hoistV, HCells, hiOf, hiW, zbytes, at']
-  exact entails_refl _
 
 end ConLecheX86.Compose.Bridge.FrPreHcells

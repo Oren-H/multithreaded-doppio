@@ -402,9 +402,9 @@ theorem KOK.flush {P : Env} {fe : EnvV} {s : RState} {K : Handle → Bool} {ρ :
     (hρ : ∀ c ∈ fe.base.consts.toList, ∀ x ∈ c.hs, RenAt s.store st' ρ x)
     (hρt : ∀ t ∈ fe.base.tables.toList, ∀ x ∈ t.hs, RenAt s.store st' ρ x)
     (hwk : ∀ k : WkN, K (fe.wk.get k) = true)
-    (hbits : ∀ g, st'.resBit g = true → s.store.resBit g = true ∧ K g = true) :
+    (hbits : ∀ g, st'.resBit g = true → s.store.resBit g = true ∧ K g = true) (hctx : st'.ctx = []) :
     KOK P P ⟨fe.base.mapH ρ, [], fe.wk⟩ (s.flushT K st') := by
   have hb : EnvOK st' (fe.base.mapH ρ) P := EnvOK.ren h.base hk hdecl hnames hnat hstr hρ hρt
-  exact KOK.flushT_bits h hk hwf hb (EnvOKV.ren hb h.view.wk hk hwk) hbits
+  exact KOK.flushT_bits h hk hwf hb (EnvOKV.ren hb h.view.wk hk hwk) hbits hctx
 
 end ConLecheX86.Link.Kept

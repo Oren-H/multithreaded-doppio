@@ -151,16 +151,4 @@ theorem dk_checkBlockClasses (mode : CheckMode) (fe : EnvV) (p : BlockShape) (pa
   have hmaj := dk_classMajors T mode fe p params (h_tmo params) h_tmp
   dkA
 
-/-- **The row's clause in the shape a caller reads it**: an accepting run of `checkBlockClasses` leaves the
-three declaration words of the store as it found them. -/
-theorem check_block_classes_decl (mode : CheckMode) (fe : EnvV) (p : BlockShape)
-    (params : List Handle)
-    (h_tmo : ∀ (pfvs fvs : List Handle) (mty : Handle),
-      DK (@targetMajorOf RState T.I mode fe p pfvs fvs mty))
-    (h_tmp : ∀ (rP : Nat) (M : TargetMajor), DK (@targetMajorPins RState T.I mode fe rP M))
-    {σ σ' : RState} {v : ClassRead × List TargetMajor}
-    (h : @checkBlockClasses RState T.I mode fe p params σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  dk_checkBlockClasses T mode fe p params h_tmo h_tmp σ v σ' h
-
 end ConLecheX86.Prove.F11.Drv.ClassesPassDeclKeep

@@ -1,8 +1,8 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M3c.DefeqRead
+public import ConLecheX86.M3a.CloseH
 
 @[expose] public section
 
@@ -113,17 +113,17 @@ def structEtaFullH (depth : Nat) (a b : H) : RM Bool := do
   else pure false
 
 /-- `structEtaExpandI`: open `n` binders of the type, applying both sides to the new
-variable, then the full certificate. -/
+variable, then the full certificate under them. -/
 def structEtaExpandH : Nat → Nat → H → H → H → RM Bool
   | 0, depth, a, b, _ => structEtaFullH eager k fe depth a b
   | n + 1, depth, a, b, t => do
     match ← viewE t with
-    | .forallE dom body => do
-      let fv ← mkFVarH depth dom
-      let body' ← Red.inst1 body fv
-      let a' ← mkAppH a fv
-      let b' ← mkAppH b fv
-      structEtaExpandH n (depth + 1) a' b' body'
+    | .forallE dom body =>
+      withOpen depth dom fun fv => do
+        let body' ← Red.inst1 body fv
+        let a' ← mkAppH a fv
+        let b' ← mkAppH b fv
+        structEtaExpandH n (depth + 1) a' b' body'
     | _ => pure false
 
 /-- `structEtaCertI`. -/
@@ -157,15 +157,15 @@ def etaCertH (depth : Nat) (ty₁ body₁ : H) (b : H) : RM Bool := do
   let wtb ← k.whnf depth tb
   match ← viewE wtb with
   | .forallE ty₂ cod₂ => do
-    if ← k.defeq depth ty₂ ty₁ then do
-      let fv ← mkFVarH depth ty₁
-      let b₁ ← Red.inst1 body₁ fv
-      let ba ← mkAppH b fv
-      unless ← k.defeq (depth + 1) b₁ ba do return false
-      let t₁ ← k.infer (depth + 1) b₁
-      let t₂ ← Red.inst1 cod₂ fv
-      unless ← k.defeq (depth + 1) t₁ t₂ do return false
-      pure true
+    if ← k.defeq depth ty₂ ty₁ then
+      withOpen depth ty₁ fun fv => do
+        let b₁ ← Red.inst1 body₁ fv
+        let ba ← mkAppH b fv
+        unless ← k.defeq (depth + 1) b₁ ba do return false
+        let t₁ ← k.infer (depth + 1) b₁
+        let t₂ ← Red.inst1 cod₂ fv
+        unless ← k.defeq (depth + 1) t₁ t₂ do return false
+        pure true
     else pure false
   | _ => pure false
 
@@ -181,16 +181,16 @@ def recEtaTeleH : Nat → Nat → H → H → RM (Option H)
   | n + 1, depth, f, T => do
     let w ← k.whnf depth T
     match ← viewE w with
-    | .forallE dom body => do
-      let fv ← mkFVarH depth dom
-      let body' ← Red.inst1 body fv
-      let f' ← mkAppH f fv
-      match ← recEtaTeleH n (depth + 1) f' body' with
-      | some e => do
-        let eAbs ← abs1H e depth
-        let r ← mkLamH dom eAbs
-        pure (some r)
-      | none => pure none
+    | .forallE dom body =>
+      withOpen depth dom fun fv => do
+        let body' ← Red.inst1 body fv
+        let f' ← mkAppH f fv
+        match ← recEtaTeleH n (depth + 1) f' body' with
+        | some e => do
+          let eAbs ← closeH depth [fv] e
+          let r ← mkLamH dom eAbs
+          pure (some r)
+        | none => pure none
     | _ => pure none
 
 /-- `recEtaCertI`. -/
@@ -205,9 +205,10 @@ def recEtaCertH (depth : Nat) (a b : H) : RM Bool := do
   | none => pure false
 
 /-- `stuckIrrelI`: recursor η both ways, structure η both ways, unit-like, proof
-irrelevance, in this order. -/
+irrelevance, in this order. Before them the machine's own question (`plainPairH`): two full constructors of plain families are no pair. -/
 def stuckIrrelH (depth : Nat) (a b : H) : RM Bool := do
-  if ← recEtaCertH eager k fe depth a b then pure true
+  if ← plainPairH fe a b then pure false
+  else if ← recEtaCertH eager k fe depth a b then pure true
   else if ← recEtaCertH eager k fe depth b a then pure true
   else if ← structEtaCertH eager k fe depth a b then pure true
   else if ← structEtaCertH eager k fe depth b a then pure true
@@ -229,21 +230,20 @@ def defeqDomainH (depth : Nat) (fvs : Array H) (ty₁ ty₂ dom₂ : H) : RM Boo
     let dom₁ ← Red.instRev ty₁ fvs
     k.defeq depth dom₁ dom₂
 
-/-- `defeqBindersI`: the binder telescope, each variable taking the RIGHT domain; the
+/-- `defeqBindersI`: the binder telescope, each variable taking the RIGHT domain and everything behind it asked under it; the
 bodies compared once at the innermost level (or where `bindersFuel` runs out, as CoreC). -/
 def defeqBindersH (lam : Bool) : Nat → Nat → Array H → H → H → H → H → RM Bool
   | fuel, depth, fvs, ty₁, body₁, ty₂, body₂ => do
     let dom₂ ← Red.instRev ty₂ fvs
     unless ← defeqDomainH k depth fvs ty₁ ty₂ dom₂ do return false
-    let fv ← mkFVarH depth dom₂
-    let fvs' := fvs.push fv
-    match fuel, ← binderPairH? lam body₁ body₂ with
-    | fuel + 1, some (ty₁', body₁', ty₂', body₂') =>
-      defeqBindersH lam fuel (depth + 1) fvs' ty₁' body₁' ty₂' body₂'
-    | _, _ => do
-      let b₁ ← Red.instRev body₁ fvs'
-      let b₂ ← Red.instRev body₂ fvs'
-      defeqBindersInnerH k lam depth b₁ b₂
+    withOpen depth dom₂ fun fv => do
+      match fuel, ← binderPairH? lam body₁ body₂ with
+      | fuel + 1, some (ty₁', body₁', ty₂', body₂') =>
+        defeqBindersH lam fuel (depth + 1) (fvs.push fv) ty₁' body₁' ty₂' body₂'
+      | _, _ => do
+        let b₁ ← Red.instRev body₁ (fvs.push fv)
+        let b₂ ← Red.instRev body₂ (fvs.push fv)
+        defeqBindersInnerH k lam depth b₁ b₂
 
 /-- `quickDefEqI`. -/
 def quickDefEqH (depth : Nat) (a b : H) : RM (Option Bool) :=
@@ -396,11 +396,14 @@ def defeqProjPairH (depth : Nat) (a b : H) : RM Bool := do
     else pure false
   | _, _ => pure false
 
+/-- Are two variables' nodes one variable: a named one (its number counts binders of its type) by its node, a block's own by its number. -/
+def sameVar (a b : H) (i j : Nat) : Bool := if i < 2 ^ 29 then i == j else a == b
+
 /-- `defeqStuckI`: the arms in CoreC's order; every failing arm ends in `stuckIrrelH`. -/
 def defeqStuckH (depth : Nat) (a b : H) : RM Bool := do
   match ← viewE a, ← viewE b with
   | .fvar i _, .fvar j _ =>
-    if i == j then pure true
+    if sameVar a b i j then pure true
     else stuckIrrelH eager k fe depth a b
   | .const n us, .const n' us' =>
     if n = n' then do

@@ -24,9 +24,6 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4.P4Spec
-import ConLecheX86.Prove.F11.Nest.WEForm
-import ConLecheX86.Prove.F11.Nest.EForm
 
 open Kraken.X64
 

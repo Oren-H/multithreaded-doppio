@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Tied
@@ -17,6 +17,7 @@ import ConLecheX86.F2.Prove.F11.Iota.PartsOfForms
 import ConLecheX86.F2.Prove.F11.Iota.PartsAtForms
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
+import ConLecheX86.F2.Prove.F10.Mk0Text
 
 open Kraken.X64
 
@@ -26,7 +27,7 @@ open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.F2.Compose.Closed.BlockReadsC3M
 
-theorem dropVarsKW_c3m [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem dropVarsKW_c3m [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI)
@@ -61,7 +62,7 @@ theorem iotaRecOf_c3m_free {ro : Program}
       (ConLecheX86.F2.Prove.F11.Iota.PA.stripPisKW T nd1).Meets 0 (Kraken.Labels.label! "ib_strip_pis") →
       (ConLecheX86.F2.Compose.Bridge.dropVarsKWC T nd2).Meets 0 (Kraken.Labels.label! "ib_drop_vars") →
       (ConLecheX86.F2.Prove.F11.Iota.iotaRecOfC T L nd).Meets 0 (Kraken.Labels.label! "ib_iota_rec_of")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
       (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L →
@@ -95,7 +96,7 @@ theorem ib_block_reads_c3m {ro : Program}
       (ConLecheX86.F2.Prove.F11.Iota.PA.stripPisKW T nd1).Meets 0 (Kraken.Labels.label! "ib_strip_pis") →
       (ConLecheX86.F2.Compose.Bridge.dropVarsKWC T nd2).Meets 0 (Kraken.Labels.label! "ib_drop_vars") →
       (ConLecheX86.F2.Prove.F11.Iota.iotaRecOfC T L nd).Meets 0 (Kraken.Labels.label! "ib_iota_rec_of"))
-    (ib_block_reads_c3_gen : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+    (ib_block_reads_c3_gen : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
       (T : ConLecheX86.F2.Prove.F11.TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat),
       144 ≤ nd →
       ConLecheX86.F2.Prove.F11.Iota.OvlRead T (ConLecheX86.F2.Prove.F11.Iota.crecV T L) →
@@ -103,7 +104,7 @@ theorem ib_block_reads_c3m {ro : Program}
       (ConLecheX86.F2.Prove.F11.Iota.ruleReadsC T L 304).Meets 0 (Kraken.Labels.label! "ib_rule_reads") →
       (ConLecheX86.F2.Prove.F11.Iota.blockReadsC T (ConLecheX86.F2.Prove.F11.Iota.crecV T L) (240 + nd)).Meets 0
         (Kraken.Labels.label! "ib_block_reads")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
       (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L →

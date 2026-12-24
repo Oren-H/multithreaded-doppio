@@ -15,7 +15,7 @@ open ConLecheX86.Prove.Env
 open ConLecheX86.Prove.Env.Block (chainOffs nameAt BlockAt Fresh envAfter blockTabs instAll WkSlots LitView
   WkLitNames hsl_wk chainOffs_length)
 open ConLecheX86.Prove.Env.LitRes (litSlots hsl)
-open ConLecheX86.F2.Prove.Env.InstallBlock (Args ArgsOK blockMC cells env_install_block_meets)
+open ConLecheX86.F2.Prove.Env.InstallBlock (Args ArgsOK blockMC cells)
 
 namespace ConLecheX86.F2.Prove.Env.InstallBlock
 
@@ -155,8 +155,18 @@ theorem blockC_of_blockMC {d : Nat} {entry : Int64} (h : blockMC.Meets d entry) 
     rw [vcells_split _ _ _ _ _ _ y.j0 y.L.length]
     exact Entails.refl _
   ·
-    show WrOK _ (4 * y.img.us.length) ∧ RdOK _ (4 * y.hs.length) ∧ WrOK _ 8 ∧ RdOK _ 8 ∧ RdOK y.e.eb (8 * y.e.ews.length)
-    refine ⟨hsa.2.1, hrH, ?_, ?_, RdOK.of_wr hea.1⟩
+    show RdOK _ (4 * y.img.us.length) ∧ RdOK _ (4 * y.hs.length) ∧ WrOK _ 8 ∧ RdOK _ 8 ∧ RdOK y.e.eb (8 * y.e.ews.length) ∧
+      ∀ o ∈ y.offs, WrOK (t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * nameAt y.e.ews o + 16)) 4
+    refine ⟨hsa.2.1, hrH, ?_, ?_, RdOK.of_wr hea.1, fun o ho => ?_⟩
+    rotate_left 2
+    · obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp ho
+      have hil : i < y.L.length := by
+        have := (List.getElem?_eq_some_iff.mp hi).1; rw [VArgs.offs, chainOffs_length] at this; exact this
+      have hcr := hpre.2.2.2.1.crec i y.L[i] o (List.getElem?_eq_getElem hil) hi
+      obtain ⟨v, hv⟩ := hpre.2.2.2.2.1.names y.L[i] (List.mem_of_getElem? (List.getElem?_eq_getElem hil))
+      have hn : nameAt y.e.ews o = y.L[i].cv.name := hcr.2.1
+      rw [hn]
+      exact hsa.nodes hpre.1 _ (.n v) hv
     · exact hsa.1.sub 704 8 (by omega)
     · exact RdOK.of_wr (hsa.1.sub 1248 8 (by omega))
   ·
@@ -174,11 +184,5 @@ theorem blockC_of_blockMC {d : Nat} {entry : Int64} (h : blockMC.Meets d entry) 
     have hrep := ConLecheX86.F2.Prove.Env.Block.blockRep (wk := y.wk) hok hR het hB hF
     exact ⟨hrep.1, hrep.2, ConLecheX86.F2.Prove.Env.Block.blockLit hok hR het hB hF hW hWn hL⟩
   · intro a s h; exact h.elim
-
-theorem env_install_block_meets_view {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_block k)
-    {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
-    (hlit : ConLecheX86.F2.Prove.Env.LitRes.litResC.Meets dg (Kraken.Labels.label! "env_lit_res")) :
-    blockC.Meets (dg + 16) (Kraken.Labels.label! "env_install_block") :=
-  blockC_of_blockMC (env_install_block_meets hk hdg hlit)
 
 end ConLecheX86.F2.Prove.Env.InstallBlock

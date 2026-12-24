@@ -5,7 +5,6 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
 import ConLecheX86.F2.Prove.Env.Base
@@ -61,10 +60,11 @@ structure KnotView (M : LMap) : Prop where
     8192 + 4 * g.w.hs.length ≤ M.endB
   zero : ∀ {S B σ g}, F2.Prove.F9.IfaceWholeM.PureW O M S B σ g →
     ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen
+  closed : ∀ {S B σ g}, F2.Prove.F9.IfaceWholeM.PureW O M S B σ g → σ.rs.store.ctx = []
   mkP : ∀ {S B σ g}, ConLecheX86.F2.Prove.View.WholeM.WholeRep M L2 (fvW σ) g.w σ.rs →
     (ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B → ConLecheX86.F2.Prove.View.WholeM.WholeAcc M S B g.w) →
     g.phi ≤ ConLecheX86.Prove.F7.fuelTop → 8192 + 4 * g.w.hs.length ≤ M.endB →
-    ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen →
+    ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen → σ.rs.store.ctx = [] →
     F2.Prove.F9.IfaceWholeM.PureW O M S B σ g
 
 /-! ## 2. The knot's view and the image helpers, over the map -/
@@ -117,9 +117,9 @@ theorem grows_pure (M : LMap) (WL : WholeLaws L2) (hV : KnotView O M) {S B : Bit
   · show (x'.env.off[g.w.env.off.length]?).getD x'.env.et = g.w.env.et
     rw [hen']
     simp
-  · refine hV.mkP hrep' (fun hA' => ?_) (Nat.le_trans hφ' (hV.fuel hP)) ?_ ?_
+  · refine hV.mkP hrep' (fun hA' => ?_) (Nat.le_trans hφ' (hV.fuel hP)) ?_ ?_ (hext.ctx.trans (hV.closed hP))
     · obtain ⟨hsa, hta, hea, hka⟩ := hV.acc hP hA'
-      refine ⟨ConLecheX86.Prove.Store.StoreAcc2.of_geom hsa hG.1 hG.2.2, WL.tGeom_acc htg hta, ?_,
+      refine ⟨ConLecheX86.Prove.Store.StoreAcc2.of_geom hsa hG.1 hG.2.2.1 hG.2.2.2, WL.tGeom_acc htg hta, ?_,
         ConLecheX86.F2.Prove.View.WholeM.keptGeom_accM M hkg hka⟩
       show ConLecheX86.Prove.Env.EnvAcc x'.env
       rw [hen']
@@ -128,7 +128,7 @@ theorem grows_pure (M : LMap) (WL : WholeLaws L2) (hV : KnotView O M) {S B : Bit
       rw [hhs']
       exact hV.hb hP
     ·
-      exact ConLecheX86.Prove.Store.TabsZeroOK2.of_geom (hV.zero hP) hG.2.2 htg.2.1 htg.2.2
+      exact ConLecheX86.Prove.Store.TabsZeroOK2.of_geom (hV.zero hP) hG.2.2.1 htg.2.1 htg.2.2
 
 end
 

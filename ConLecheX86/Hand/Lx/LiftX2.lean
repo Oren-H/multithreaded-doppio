@@ -9,7 +9,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.Env
 open ConLecheX86.Prove.F5c
 open ConLecheX86.Prove.Walk (aWords StampsLe)
-open ConLecheX86.Hand.Lx (LXArgs ilpXC LxPairs LxOK LxCells LxAcc oOvlN oLxBase lxWordsN)
+open ConLecheX86.Hand.Lx (LXArgs ilpXC LxPairs LxName LxOK NaOK LxCells LxAcc oOvlN oLxBase lxWordsN)
 open ConLecheX86.Hand.Kept
 
 namespace ConLecheX86.F2.Prove.F5c.Lift.Ilp.LX2

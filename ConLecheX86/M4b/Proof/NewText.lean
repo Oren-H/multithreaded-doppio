@@ -61,7 +61,7 @@ theorem instLPFast_run_nt {fuel : Nat} {ks : List Handle} {us e : Handle} {s s' 
   rw [denoteNList_eq_mapM] at hks
   obtain ⟨hwf', hg, hr⟩ := instLPW_spec_node hok.wf he (namesDec_of_mapM hks) hus hv hf
   have e' := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨⟨by rw [e']; exact hwf'⟩, by rw [e']; exact hg.ext,
+  refine ⟨⟨⟨by rw [e']; exact hwf', by rw [e']; exact hg.ext.ctx.trans hok.ctx⟩, by rw [e']; exact hg.ext,
     fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩, ?_⟩
   rw [e', hr, Expr.instLevelParams_spec]
 
@@ -82,7 +82,7 @@ theorem lvlEq?_pstep_nt {P env : Env} {V : EnvV} {s s' : σ} {u v : Handle} {lu 
     (hrun : (lvlEq? u v : AM σ (Option Bool)) s = .ok (r, s')) :
     PStep s s' ∧ r = some (Level.isEquiv lu lv) := by
   obtain ⟨hk', hx, hr⟩ := (hI (σ := σ)).isEquivL hk hu hv hrun
-  exact ⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hx, fun _ _ _ hk2 => ((hI (σ := σ)).isEquivL hk2 hu hv hrun).1⟩, hr⟩
+  exact ⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hx, fun _ _ _ hk2 => ((hI (σ := σ)).isEquivL hk2 hu hv hrun).1⟩, hr⟩
 
 /-- `lvlLeq?`, given the invariant at one view: a pure-grade step. -/
 theorem lvlLeq?_pstep_nt {P env : Env} {V : EnvV} {s s' : σ} {u v : Handle} {lu lv : Level}
@@ -91,7 +91,7 @@ theorem lvlLeq?_pstep_nt {P env : Env} {V : EnvV} {s s' : σ} {u v : Handle} {lu
     (hrun : (lvlLeq? u v : AM σ (Option Bool)) s = .ok (r, s')) :
     PStep s s' ∧ r = some (Level.leq lu lv) := by
   obtain ⟨hk', hx, hr⟩ := (hI (σ := σ)).leqL hk hu hv hrun
-  exact ⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hx, fun _ _ _ hk2 => ((hI (σ := σ)).leqL hk2 hu hv hrun).1⟩, hr⟩
+  exact ⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hx, fun _ _ _ hk2 => ((hI (σ := σ)).leqL hk2 hu hv hrun).1⟩, hr⟩
 
 /-- `lvlLeq?` at the core grade. -/
 theorem lvlLeq?_crun_nt {P env : Env} {fe : EnvV} {s s' : σ} {u v : Handle} {lu lv : Level}
@@ -134,21 +134,21 @@ theorem lvlsEqH?_pstep_nt {P env : Env} {V : EnvV} :
     subst hu; subst hv
     simp only [lvlsEqH?] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
-    exact ⟨PStep.refl ⟨(hI (σ := σ)).wf hk⟩, hk, rfl⟩
+    exact ⟨PStep.refl ⟨(hI (σ := σ)).wf hk, (hI (σ := σ)).ctx hk⟩, hk, rfl⟩
   | [], v :: vs, lus, lvs, s, s', r, hk, hu, hv, hrun => by
     simp only [denoteLList, Option.some.injEq] at hu
     subst hu
     obtain ⟨l, ls', -, -, rfl⟩ := denoteLList_cons_inv_nt hv
     simp only [lvlsEqH?] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
-    exact ⟨PStep.refl ⟨(hI (σ := σ)).wf hk⟩, hk, rfl⟩
+    exact ⟨PStep.refl ⟨(hI (σ := σ)).wf hk, (hI (σ := σ)).ctx hk⟩, hk, rfl⟩
   | u :: us, [], lus, lvs, s, s', r, hk, hu, hv, hrun => by
     simp only [denoteLList, Option.some.injEq] at hv
     subst hv
     obtain ⟨l, ls', -, -, rfl⟩ := denoteLList_cons_inv_nt hu
     simp only [lvlsEqH?] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
-    exact ⟨PStep.refl ⟨(hI (σ := σ)).wf hk⟩, hk, rfl⟩
+    exact ⟨PStep.refl ⟨(hI (σ := σ)).wf hk, (hI (σ := σ)).ctx hk⟩, hk, rfl⟩
   | u :: us, v :: vs, lus, lvs, s, s', r, hk, hu, hv, hrun => by
     obtain ⟨lu, lus', hlu, hlus, rfl⟩ := denoteLList_cons_inv_nt hu
     obtain ⟨lv, lvs', hlv, hlvs, rfl⟩ := denoteLList_cons_inv_nt hv

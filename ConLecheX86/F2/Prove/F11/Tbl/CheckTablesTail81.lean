@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F11.Tbl.CheckTablesTail81Sat
-import ConLecheX86.Prove.F11.Tbl.CheckTablesTail81Sat
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F11.G4Callees
 import ConLecheX86.F2.Prove.F11.KCallees
@@ -39,16 +38,16 @@ namespace ConLecheX86.F2.Prove.F11.Tbl.CheckTablesTail81
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Tbl
 
 open_if_ns ConLecheX86.F2.Prove.F11.Tbl
-open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.Env.Halves (halves words_halves)
 open ConLecheX86.Prove.F11.Tbl.CheckTablesAux (allM_cons_true allM_nil hlb_run halves_getD tq_split lo_putW and_ne)
 open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesAux
-open ConLecheX86.Prove.F11.Tbl.CheckTablesHdr (live_ent hdrD_of_ent bit8_toNat fld8_lt hi16_toNat fld16_lt hi16_eq_iff hi16_shr liveNm_ext)
+open ConLecheX86.Prove.F11.Tbl.CheckTablesHdr (live_ent hdrD_of_ent bit8_toNat hi16_toNat hi16_eq_iff hi16_shr liveNm_ext)
 open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesHdr
 open ConLecheX86.Prove.F11.Tbl.CheckTables151 (TQes tqes_of Frame W frame7 wpS_ent ro_rd frame_weak any_frame any_absorb)
 open ConLecheX86.F2.Prove.F11.Tbl.CheckTables151
-open ConLecheX86.Prove.F11.Tbl.CheckTablesTail81 (exitS_ent81 flag0_81 flag1_81 flag2_81 lo32_put81 u_eq81 sat81w_ge sat81w_inc sat81w_lt)
+open ConLecheX86.Prove.F11.Tbl.CheckTablesTail81 (exitS_ent81 flag2_81 lo32_put81 u_eq81 sat81w_ge sat81w_inc sat81w_lt)
 
 variable [XHost] (T : TierI)
 
@@ -185,7 +184,7 @@ theorem tail {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   replace hb2' := (fun (n : Nat) (h : n + 2 ≤ x2.img.us.length) => h) g.t.bodies[g.j] hb2'
   replace hb32 := (fun (n : Nat) (h : n < 2 ^ 32) => h) g.t.bodies[g.j] hb32
   have hRa2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
-    rw [hB']; exact RdOK.of_wr (hka.of_geom hG2).1.2.1
+    rw [hB']; exact (hka.of_geom hG2).1.2.1
   have hbwl2 : bw.toNat < x2.img.us.length := by omega
   have hcore : BitVec.setWidth 32 f1 ≠ 0#32 → BitVec.setWidth 32 u.regs.rax.toBitVec ≠ 0#32 → ∀ v4 σ4,
       @looseBVarsBoundedFast RState T.I coreWalkFuel (g.t.numParams + 1) g.t.bodies[g.j] σ2 = .ok (v4, σ4) →

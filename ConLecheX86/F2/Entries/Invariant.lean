@@ -22,11 +22,4 @@ def ExtraCells (a : CallArgs) (top B : BitVec 64) : SepProp :=
     ((Wof a + 1208#64) ↦₆₄ BitVec.ofNat 64 (Lof a)) ∗ ((Wof a + 1408#64) ↦₆₄ a.inp) ∗
     ((Wof a + 520#64) ↦₆₄ BitVec.ofNat 64 a.b.size) ∗ memRegion (top - 8#64) 8
 
-def JunctionF2 [XHost] (M : CallArgs → ConLecheX86.Prove.F9.Top.TopModel) (E : ∀ a, (M a).I.G → Prop)
-    (ElOK : CallArgs → Prop) (TierIn : CallArgs → SepProp) (top B lo : CallArgs → BitVec 64) (a : CallArgs) :
-    SepProp :=
-  ⌜ElOK a⌝ ∗
-    ConLecheX86.Prove.F9.ClCheckCap.FrontOutRE (M a).I (E a) a.b a.pb (Wof a) (B a) (lo a) (top a - 8#64) ∗
-    TierIn a ∗ ExtraCells a (top a) (B a)
-
 end ConLecheX86.F2.Entries

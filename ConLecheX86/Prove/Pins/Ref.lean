@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F1.PsNat
 import ConLecheX86.Prove.F10.Mk0
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.Store.AccGrow
-import ConLecheX86Text.Pins1b
 import X86WP.Rules.Window
 import Kraken.X64.Parser
 

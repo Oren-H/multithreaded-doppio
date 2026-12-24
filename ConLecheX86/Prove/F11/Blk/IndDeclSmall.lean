@@ -11,24 +11,6 @@ namespace ConLecheX86.Prove.F11.Blk
 
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G2
 
-/-- **`inOut` owns no read-only chunk** (`wpS_callIX_lend`'s `hout` for `inSig FA nd`, whose `out` is `inOut`). -/
-theorem inOut_noRO (x : InA) (cs : List CInfoH) (s : MachineData) (rt rt' : BitVec 64) :
-    SepProp.NoRO (inOut x cs s rt rt') := by
-  refine SepProp.NoRO.sepExists fun dws => SepProp.NoRO.sepExists fun rws =>
-    SepProp.NoRO.sepExists fun W => ?_
-  repeat (first
-    | exact SepProp.NoRO.pointsToWords64 _ _
-    | exact SepProp.NoRO.memRegion _ _
-    | refine SepProp.NoRO.sepConj (SepProp.NoRO.pure _) ?_
-    | refine SepProp.NoRO.sepConj (SepProp.NoRO.pointsToWords64 _ _) ?_
-    | refine SepProp.NoRO.sepConj (SepProp.NoRO.memRegion _ _) ?_)
-
-/-- It is exactly the `hout` the lending call rule of `ibXC` asks for. -/
-example [XHost] (FA : RO → BitVec 64 → BlockShape → Prop) (nd : Nat) :
-    ∀ (a : InA) (v : List CInfoH) (s : MachineData) (rt rt' : BitVec 64),
-      SepProp.NoRO ((inSig FA nd).out a v s rt rt') :=
-  inOut_noRO
-
 /-- **`ib_install_prefix`' `out` owns no read-only chunk** (`wpS_callIW_lend`'s `hout` for `ipSig nd`; the
 contract is `installPrefixIC`). -/
 theorem ipOut_noRO [XHost] (nd : Nat) (a : IpA) (v : EnvT) (s : MachineData) (rt rt' : BitVec 64) :

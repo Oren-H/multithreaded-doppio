@@ -14,7 +14,7 @@ open ConLecheX86.Prove.F11
 
 namespace ConLecheX86.Prove.F11.Nest.Pos
 
-open ConLecheX86.Prove.F11.Nest ConLecheX86.Prove.F11.Nest.PosFileCode
+open ConLecheX86.Prove.F11.Nest
 open ConLecheX86.Prove.F11.G4.P1 (hsRO_eq u32l)
 open ConLecheX86.Prove.F9 (words32RO_splitB)
 open ConLecheX86.Prove.Exit (GiveUp)

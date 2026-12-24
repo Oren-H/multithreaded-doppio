@@ -51,12 +51,7 @@ theorem room_of_imgs2 {st : Store} {img : StoreImg2} {g : GenImg} (h : GenImgsOK
     enterCount st P keyApp ≤ img.tapp.limit ∧ enterCount st P keyLam ≤ img.tlam.limit ∧
     enterCount st P keyPi ≤ img.tpi.limit ∧
     genEnterCount st P ≤ g.limit :=
-  ⟨by
-      refine Nat.le_trans (Nat.le_of_eq ?_) (h.1.tapp.enterCount_le h.1.wf P)
-      unfold enterCount handleCount
-      congr 1
-      funext x
-      cases st.node? x <;> simp [enters, ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_isSome],
+  ⟨h.1.tapp.enterCount_le h.1.wf P,
     h.1.tlam.enterCount_le h.1.wf P,
     h.1.tpi.enterCount_le h.1.wf P, h.2.1.enterCount_le h.1.wf P⟩
 
@@ -111,15 +106,15 @@ theorem capRehashClaim2_of_meets (V : RehashView2 I F W)
     exact Entails.of_eq (by ac_rfl)
   have hVR := Satisfies.mono hent hsat
   refine ⟨rehashArgs2 V y, rehashFrame2 V y t, ?_, StackArea.guard harea hlo16, ?_, ?_, ?_,
-    fun _ h => h, fun _ _ h => h⟩
+    fun _ h => h, fun _ _ h => h.elim⟩
   ·
     show M1 F W y.S y.B y.d y.s y.g ∗ StackCells y.lo t.noMem ⊢ _
-    simp only [M1, V.v_tab, capRehashC2_pre, rehashArgs2, rehashFrame2, TierCells, PromoTopCell,
+    simp only [M1, V.v_tab, storeCells2_at, capRehashC2_pre, rehashArgs2, rehashFrame2, TierCells, PromoTopCell,
       O_PROMO_TOP, O_SCR_BASE, StackCells, h14, h15, hscr]
     rw [memRegion_split_below (n := 16) hlo16]
     exact Entails.of_eq (by ac_rfl)
   ·
-    refine ⟨V.ok y.S y.B y.s y.g hT hInv, cutAt_cutTo2 (V.ok y.S y.B y.s y.g hT hInv).1.wf2
+    refine ⟨NodesOK2.of_imgs (V.ok y.S y.B y.s y.g hT hInv), cutAt_cutTo2 (V.ok y.S y.B y.s y.g hT hInv).1.wf2
       (Tiles2.below (V.ok y.S y.B y.s y.g hT hInv).1.wf2 (V.tiled y.S y.B y.s y.g hT hInv)
         (fun q e hq hlt => absurd ((V.ok y.S y.B y.s y.g hT hInv).1.wf2.span q e hq).1 (by
           ((try simp only [Handle] at *); omega))))

@@ -131,25 +131,6 @@ theorem SegList_append_right {base base' : BitVec 64} {ws1 ws2 : List (BitVec 64
 
 /-! ## The parts record in the joined room words -/
 
-/-- **The first callee's record in the joined words**: same base, same address, a longer word list. -/
-theorem PartsIn_append_left {base : BitVec 64} {ws1 ws2 : List (BitVec 64)} {P : Nat} {p : IIotaParts}
-    {pd : List Handle} (h : PartsIn base ws1 P p pd) : PartsIn base (ws1 ++ ws2) P p pd := by
-  obtain ⟨hR, h8, hFD, h24, hIDX, h32, h48, hPAR, h64, hPD⟩ := h
-  obtain ⟨q1, q2, q3⟩ := id hR
-  have e : ∀ x : Nat, P ≤ x → x + 8 ≤ P + 72 → segW base (ws1 ++ ws2) x = segW base ws1 x := by
-    intro x hx1 hx2
-    exact segW_append_left (by omega)
-  refine ⟨SegRec_append_left hR, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [e (P + 8) (by omega) (by omega)]; exact h8
-  · rw [e P (by omega) (by omega)]; exact SegList_append_left hFD
-  · rw [e (P + 24) (by omega) (by omega)]; exact h24
-  · rw [e (P + 16) (by omega) (by omega)]; exact SegList_append_left hIDX
-  · rw [e (P + 32) (by omega) (by omega)]; exact h32
-  · rw [e (P + 48) (by omega) (by omega)]; exact h48
-  · rw [e (P + 40) (by omega) (by omega)]; exact SegList_append_left hPAR
-  · rw [e (P + 64) (by omega) (by omega)]; exact h64
-  · rw [e (P + 56) (by omega) (by omega)]; exact SegList_append_left hPD
-
 /-- **The second callee's record in the joined words**: same address, read from the earlier base `base`, with
 `base'` one `ws1` above it. -/
 theorem PartsIn_append_right {base base' : BitVec 64} {ws1 ws2 : List (BitVec 64)} {P : Nat}
@@ -169,10 +150,6 @@ theorem PartsIn_append_right {base base' : BitVec 64} {ws1 ws2 : List (BitVec 64
   · rw [e (P + 40) (by omega)]; exact SegList_append_right hb hPAR
   · rw [e (P + 64) (by omega)]; exact h64
   · rw [e (P + 56) (by omega)]; exact SegList_append_right hb hPD
-
-example {rt : BitVec 64} {ws1 ws2 : List (BitVec 64)} {Q' : Nat} {p' : IIotaParts}
-    (h : PartsIn rt ws1 Q' p' []) : PartsIn rt (ws1 ++ ws2) Q' p' [] :=
-  PartsIn_append_left h
 
 example {rt rt1 : BitVec 64} {ws1 ws2 : List (BitVec 64)} {Q : Nat} {p : IIotaParts} {pd : List Handle}
     (hrt1 : rt1.toNat = rt.toNat + 8 * ws1.length) (h : PartsIn rt1 ws2 Q p pd) :

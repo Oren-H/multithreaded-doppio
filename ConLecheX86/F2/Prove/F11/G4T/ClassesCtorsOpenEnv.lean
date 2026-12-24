@@ -4,10 +4,6 @@ import ConLecheX86.F2.Compose.Bridge.OpenPisEC
 import ConLecheX86.F2.Prove.F11.G4T.NSpec
 import ConLecheX86.F2.Prove.F11.G4T.ASpec
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.StreamForm
-import ConLecheX86.Prove.F11.Nest.EForm
-import ConLecheX86.Prove.F11.G4T.NSpec
-import ConLecheX86.Prove.F11.G4T.ASpec
 
 open Kraken.X64
 

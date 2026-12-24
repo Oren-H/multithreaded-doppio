@@ -30,19 +30,6 @@ theorem pure_of_sat {φ : Prop} {P R : SepProp} {m : Mem 64} (h : m ⊨ (⌜φ�
   rw [sepConj_assoc, pure_sepConj] at hp
   exact (show φ ∧ _ from hp).1
 
-/-- **The pure part of the tier's cells at a call of any W form.** The access facts a reader needs
-(`RdOK (S + 56) 8` and the arena's length) are NOT in the tier's `Acc`, which gives only `RdOK B (8 * cap)`,
-`RdOK (S + 8192) (4 * 4096)` and BLOCK's; they are `KAcc`, the second conjunct of `CcvQ`, which travels in the cells. `meets_refine_res` hands over the entry memory, so they can
-be read off it. -/
-theorem q_of_sat {α β : Type} (sig : CcvI.WSig (T.toCcv K hlb hf cap) α β)
-    (m' : CcvI.WArgs (T.toCcv K hlb hf cap) α → Except Exit (β × DS T.core))
-    {a : CcvI.WArgs (T.toCcv K hlb hf cap) α} {t : MachineData} {R : SepProp} {mm : Mem 64}
-    (h : mm ⊨ ((T.toCcv K hlb hf cap).amW sig m').pre a t ∗ R) :
-    CcvQ T a.S a.B a.d a.σ.core a.g.1 := by
-  simp only [CcvI.amW, TierI.toCcv, CcvW] at h
-  rw [sepConj_assoc] at h
-  exact pure_of_sat h
-
 omit [XHost] in
 /-- `rax` holds a `Bool` as a number, so `eax` is nonzero exactly when the answer is `true`. -/
 theorem resZ_of_toNat {s : MachineData} {b : Bool} (h : s.regs.rax.toBitVec.toNat = b.toNat) :

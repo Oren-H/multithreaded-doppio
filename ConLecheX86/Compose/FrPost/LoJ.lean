@@ -4,9 +4,6 @@ import ConLecheX86.Prove.F10.HoistPX
 import ConLecheX86.Prove.F9.RoChunks113
 import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.Compose.FrPost.FrMainPinJ5
-import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Compose.FrPost.FrameJ5
-import ConLecheX86.Prove.View.EntryLogs
 import ConLecheX86.Compose.FrPost.FrontGrows
 
 open Kraken.X64
@@ -27,7 +24,7 @@ theorem lo_slack_min (W : BitVec 64)
     (W + BitVec.ofNat 64 W_STACK_LO).toNat + C_STACK_SLACK ≤
       (W + BitVec.ofNat 64 (W_STACK_LO + C_STACK_SLACK)).toNat := by
   have e1 : W_STACK_LO = 1073741824 := rfl
-  have e2 : C_STACK_SLACK = 1048576 := rfl
+  have e2 : C_STACK_SLACK = 331776 := rfl
   rw [e1, e2] at hW ⊢
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   omega

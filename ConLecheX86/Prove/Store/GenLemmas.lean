@@ -12,24 +12,7 @@ variable {st : Store}
 
 /-! ## The walk -/
 
-theorem GenImg.walk_lt (t : GenImg) (x d : Nat) : t.walk x d < t.n := by
-  unfold GenImg.walk GenImg.n
-  exact Nat.mod_lt _ (Nat.two_pow_pos _)
-
-theorem GenImg.walk_succ (t : GenImg) (x d : Nat) : t.walk x (d + 1) = (t.walk x d + 1) % t.n := by
-  unfold GenImg.walk
-  rw [Nat.mod_add_mod, Nat.add_assoc]
-
-theorem GenImg.home_lt (t : GenImg) (v : Node) (h1 : 1 ≤ t.lg) (h2 : t.lg ≤ 56) : t.home v < t.n := by
-  unfold GenImg.home GenImg.n
-  rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _), ← Nat.pow_add]
-  have e : t.lg + (64 - t.lg) = 64 := by omega
-  rw [e]
-  exact BitVec.isLt _
-
 theorem GenImg.put_n (t : GenImg) (i : Nat) (w : BitVec 64) : (t.put i w).n = t.n := rfl
-theorem GenImg.put_walk (t : GenImg) (i : Nat) (w : BitVec 64) : (t.put i w).walk = t.walk := rfl
-theorem GenImg.put_home (t : GenImg) (i : Nat) (w : BitVec 64) : (t.put i w).home = t.home := rfl
 
 theorem GenImg.put_slot_self (t : GenImg) {i : Nat} {w : BitVec 64} (hi : i < t.slots.length) :
     (t.put i w).slot i = w := by

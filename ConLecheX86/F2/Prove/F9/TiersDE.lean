@@ -1,6 +1,3 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.Prove.F9.ClCheckCapTierLaw
-import ConLecheX86.Prove.F9.PartFrontOutE
 import ConLecheX86.Prove.F9.ClCheckCapAssemble
 import ConLecheX86.F2.Prove.F9.TiersE
 
@@ -18,6 +15,8 @@ open ConLecheX86.Prove.F9.ClCheckCap (exGD exGD_meets frontPure FrontOutT)
 
 namespace ConLecheX86.F2.Prove.F9.ClCheckCap
 section
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
+
 variable [XHost] (M : CallArgs → TopModel) (TI : ∀ a, TierI (M a).I)
   {Xt : ∀ _ : CallArgs, BitVec 64 → BitVec 64 → SepProp}
   {XtO : ∀ a : CallArgs, BitVec 64 → BitVec 64 → (M a).I.P.St → (M a).I.G → SepProp}
@@ -30,11 +29,12 @@ def tiersCDE : Contract CallArgs :=
   exGD (β := fun a => FrontGhost (M a).I × List (BitVec 32)) capTiersZC
     (fun a q => argsZ (TI a) (AI a).us (Wof a) (Bf a) q.1.σ0 q.1.g0 q.2)
     (fun a q => (frontPure (M a).I a.b a.pb (Wof a) (Bf a) (lof a) q.1 ∧ E a q.1.g0) ∧
-      ((AI a).us q.1.g0 ++ q.2).length = (AI a).n)
+      ((AI a).us q.1.g0 ++ q.2).length = (AI a).n ∧ ((TI a).tw (Wof a) (Bf a) q.1.σ0 q.1.g0).P = (TI a).topOf q.1.σ0 ∧
+      (((TI a).tw (Wof a) (Bf a) q.1.σ0 q.1.g0).small ≠ 0 → ConLecheX86.F2.Flush.Tiers.scrBase ((TI a).tw (Wof a) (Bf a) q.1.σ0 q.1.g0).P ≤ ((TI a).tw (Wof a) (Bf a) q.1.σ0 q.1.g0).A → ((TI a).tw (Wof a) (Bf a) q.1.σ0 q.1.g0).P + 1 < (AI a).n))
     (fun a q t => frontRestZ (M a).I (TI a) (AI a) (Wof a) (Bf a) (lof a) q t)
 
 theorem tiersCDE_meets (h : CapTiersZMeets) :
-    (tiersCDE M TI AI Bf lof E).Meets 0 (Kraken.Labels.label! "cap_tiers") :=
+    (tiersCDE M TI AI Bf lof E).Meets 0 (Kraken.Labels.label! ConLecheX86.F2.Flush.Tiers.tiersLab) :=
   exGD_meets (c := capTiersZC) h _ _ _
 
 theorem tiersDE_pre (a : CallArgs) (e : MachineData) (hS : e.regs.r14.toBitVec = Wof a)

@@ -171,6 +171,13 @@ theorem ArgsR.slots {sb : Nat} : ∀ {S : List Expr} {a : Nat}, ArgsR Gd Lv st A
       · have := h2 k (by simpa using hk)
         rwa [show a + 1 + k = a + (k + 1) by omega] at this
 
+/-- What the arguments stand for is one list. -/
+theorem ArgsR.det (hR : RelOK Gd Lv) {sb a : Nat} {S S' : List Expr} {lo' bt' hi' : Nat} (h : ArgsR Gd Lv st A lo bt hi sb a S)
+    (h' : ArgsR Gd Lv st A lo' bt' hi' sb a S') : S = S' := by
+  obtain ⟨h1, h2⟩ := h.slots
+  obtain ⟨h1', h2'⟩ := h'.slots
+  exact List.ext_getElem (by omega) fun k hk hk' => (h2 k hk).det hR (h2' k hk')
+
 end Rel
 
 /-! ## The fields of a constructor's application -/
@@ -311,5 +318,14 @@ theorem rFire_hand {s : MS} {σ : RState} {m p nf : Nat} {body major : Handle}
   simp only []
   rw [ite_eq_left hr]
   rfl
+
+/-- **The area with the two arguments alone.** -/
+theorem MS.twoArgs_facts (s : MS) {A : Area} (hA : A.Wf) (hn : s.a + 1 < Area.nSlots) {x y : Handle} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) :
+    (s.twoArgs A x y).Wf ∧ (s.twoArgs A x y).nx = Area.recLo ∧ (s.twoArgs A x y).h s.a = x ∧ (s.twoArgs A x y).h (s.a + 1) = y := by
+  have w0 : ({ A with nx := Area.recLo } : Area).Wf := ⟨hA.hp, hA.rc, Nat.le_refl _, by show Area.recLo ≤ _; decide, by show Area.recLo % 16 = 0; decide⟩
+  unfold MS.twoArgs
+  refine ⟨(w0.setH _ _).setH _ _, rfl, ?_, ?_⟩
+  · rw [Area.h_setH (w0.setH _ _) hn hy, ite_eq_right (by omega), Area.h_setH w0 (by omega) hx, ite_eq_left rfl]
+  · rw [Area.h_setH (w0.setH _ _) hn hy, ite_eq_left rfl]
 
 end ConLecheX86.Link.Head

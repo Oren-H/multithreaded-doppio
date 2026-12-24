@@ -31,7 +31,7 @@ namespace ConLecheX86.F2.Prove.F11.Dread.MinorP
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code)
 
 variable (T : TierI) [XHost]
 

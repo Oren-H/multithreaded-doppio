@@ -9,13 +9,11 @@ import ConLecheX86.Prove.F1.Lines
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -128,7 +126,6 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.TiledS2
-import ConLecheX86.Compose.FrPost.FrontTopJ5
 import ConLecheX86.Prove.F0.LayoutMapInit
 import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Compose.FrPost.FrontModel
@@ -148,7 +145,7 @@ open_if_ns ConLecheX86.Compose ConLecheX86.Compose.FrPost ConLecheX86.Compose.Fr
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Model.Parse ConLecheX86.Model.Prep
 open_if_ns ConLecheX86.F2.Model
 open ConLecheX86.Prove.F1.Lines
-open ConLecheX86.F2.Compose.FrPost.FrontTopJ5 (wkTopM preBM)
+open ConLecheX86.F2.Compose.FrPost.FrontTopJ5 (wkTopM)
 
 variable {L2 : ConLecheX86.Model.Lim2}
 variable [X86WP.XHost]
@@ -166,7 +163,7 @@ theorem front_of_runAt {room : Room} {cap : Nat} {preB b pb : ByteArray} {rN : B
     {p0 p1 p2 p3 : PState} {ord : List Nat} (ini : Nat → Store → RState)
     (hcap1 : 2 ≤ cap) (hcap2 : cap ≤ 2 ^ 32)
     (hrun : runStepsF2 biStrs biSteps ⟨Store.empty2 cap, emptyH, []⟩ = some rN)
-    (h0 : startMF2 rN.st = .ok p0) (h1 : ConLecheX86.F2.Prove.F1.Lines.streamM room p0 (splitLines preB.data.toList) = .ok p1)
+    (h0 : startMF2 rN.st = .ok p0) (h1 : ConLecheX86.F2.Prove.F10.FrMainC16.InputM room p0 (splitLines preB.data.toList) p1)
     (h2 : startMF2 p1.st = .ok p2) (h3 : ConLecheX86.F2.Prove.F10.FrMainC16.InputM room p2 (splitLines b.data.toList) p3)
     (hprep : prepH p3.st p1.decls p3.decls =
       .ok (ConLecheX86.Prove.F10.Prep.ofOrder (p1.decls ++ p3.decls) ord))
@@ -177,8 +174,9 @@ theorem front_of_runAt {room : Room} {cap : Nat} {preB b pb : ByteArray} {rN : B
                pins := Pins.pinsOfBuf pb, pst := Pins.pnInit pb, inl := (o.wk.nAnon, o.wk.lZero) },
              (ConLecheX86.Prove.F10.Prep.ofOrder (p1.decls ++ p3.decls) ord).toList) := by
   obtain ⟨o, ho, hH, hfl⟩ := ConLecheX86.F2.Compose.FrPost.biInitT_of_run
-    (ConLecheX86.Link.empty2_WF hcap1 hcap2) hrun
-  have hs1 := ConLecheX86.F2.Prove.F1.RenumLines.parseStream_ren_of_streamM hpre h0 h1
+    rfl (ConLecheX86.Link.empty2_WF hcap1 hcap2) hrun
+  obtain ⟨m, h1'⟩ := h1
+  have hs1 := ConLecheX86.F2.Prove.F1.RenumLines.parseStream_of_streamR hpre h0 h1'
   obtain ⟨m', h3'⟩ := h3
   have hs2 := ConLecheX86.F2.Prove.F1.RenumLines.parseStream_of_streamR hb h2 h3'
   refine ⟨o, ho, hH, hfl, ?_⟩

@@ -6,7 +6,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.Exit
-open ConLecheX86.Prove.F1 (end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
+open ConLecheX86.Prove.F1 (Bnd Look lpCv lpTy lpCt lpRc end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
   OptBoolAt flagsMask)
 
 namespace ConLecheX86.Prove.F1.PaIndBuild
@@ -28,6 +28,16 @@ theorem ib_wpS_pure {p : Program} {Q : MachineData → Prop} {E : Int64 → Mach
     (h : φ → wpS p Q E s (Satisfies (A ∗ B ∗ (C ∗ F)))) :
     wpS p Q E s (Satisfies (A ∗ B ∗ ((⌜φ⌝ ∗ C) ∗ F))) :=
   fun m hm => let ⟨hφ, hm'⟩ := ib_sat_pure hm; h hφ m hm'
+
+/-- `pa_lps`'s post under a WP judgement: the stepping goes on with its facts, the word of the own names' bits as four bytes again. -/
+theorem ib_wpS_lps {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {A B C D T F : SepProp} {a : BitVec 64} {φ : BitVec 32 → Prop}
+    (h : ∀ own, φ own → wpS p Q E s (Satisfies (A ∗ B ∗ ((C ∗ D ∗ (T ∗ memRegion a 4)) ∗ F)))) :
+    wpS p Q E s (Satisfies (A ∗ B ∗ ((∃∗ own : BitVec 32, ⌜φ own⌝ ∗ C ∗ D ∗ (T ∗ (a ↦₃₂ own))) ∗ F))) := by
+  intro m hm
+  rw [sepExists_sepConj, sepConj_sepExists, sepConj_sepExists] at hm
+  obtain ⟨h0, ⟨own, ho⟩, hk⟩ := hm
+  obtain ⟨hφ, hm'⟩ := ib_sat_pure (C := C ∗ D ∗ (T ∗ (a ↦₃₂ own))) ⟨h0, ho, hk⟩
+  exact h own hφ m (Satisfies.mono (by xent) hm')
 
 omit [XHost] in
 theorem ib_kept_trans {t s : MachineData} (h1 h2 : Kept t s) (c : MachineData := t) : Kept t s :=
@@ -60,13 +70,12 @@ theorem ids_length {LW : List (BitVec 64)} {off n : Nat} (hoff : off + n ≤ LW.
   simp only [List.length_take, List.length_drop]; omega
 
 omit [XHost] in
-/-- `cvH` of a record whose name and type resolve and whose level parameters map. -/
-theorem cv_ok {p : PState} {c : CVRec} {nw tw : Nat} {hs : List Handle}
+theorem cv_ok {p : PState} {w : Nat → Nat} {c : CVRec} {nw tw : Nat} {hs : List Handle}
     (hn : namesR p c.name = some nw) (ht : exprsR p c.type = some tw)
-    (hl : c.levelParams.mapM (lk p.names) = .ok hs) : cvH p c = .ok ⟨nw, hs, tw⟩ := by
+    (hl : (c.levelParams.map w).mapM (lk p.names) = .ok hs) : cvH p (lpCv w c) = .ok ⟨nw, hs, tw⟩ := by
   simp only [namesR] at hn
   simp only [exprsR] at ht
-  simp only [cvH, lk, hn, ht, hl]
+  simp only [cvH, lpCv, lk, hn, ht, hl]
   rfl
 
 omit [XHost] in

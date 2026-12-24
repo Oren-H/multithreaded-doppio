@@ -143,7 +143,7 @@ theorem noteAt_step {l l' : Lab} (hl : l = .disp ∨ l = .ldisp) {s s' : MS} {w 
       obtain ⟨X, hX⟩ := argsDec_slot (by omega) h3 hj
       exact ⟨(h2 j hj).1, by rw [ConLecheX86.Link.Head.lbr_ext hx hX]; exact (h2 j hj).2⟩
     · rw [hb]; exact ConLecheX86.Link.ArgsDec.ext h3 hx
-    · rw [hb, hg, hw]; exact ConLecheX86.F2.Prove.Walk.GoM.memoInv_ext (by simp [Area.hsBelow]) h4 hwf h3 hwf' hx
+    · rw [hb, hg, hw]; exact h4.ext (by simp [Area.hsBelow]) hwf.toWF h3 hwf'.toWF hx
   cases l' <;> first | trivial | exact h1.mono hsb | exact h1.mono (Nat.zero_le _)
 
 /-- **A step that calls nothing.** -/
@@ -173,14 +173,15 @@ theorem Did.same {l l' : Lab} (hl : l = .disp ∨ l = .ldisp) {g : G W} {q₀ : 
 
 theorem _root_.ConLecheX86.F2.Prove.Head.HwOK.next {P : WmP} {l l' : Lab} {s s' : MS} {w : HW} (h : HwOK P b l s w) (hl : l = .disp ∨ l = .ldisp)
     {sb nx c nt lw : BitVec 64} (hmode : s'.mode = s.mode) (hsb : sb = slotAt b s'.sb) (hnx : nx = BitVec.ofNat 64 s'.A.nx) (hu : s'.u = s.u)
-    (hc : cntOK l'.looseC s'.c c) (hlw : l' = .ldisp → lw.setWidth 32 = BitVec.ofNat 32 s'.L) :
+    (hc : cntOK l'.looseC s'.c c) (hlw : l' = .ldisp → lw.setWidth 32 = BitVec.ofNat 32 s'.L)
+    (he0 : s'.e0 = s.e0 := by rfl) :
     HwOK P b l' s' { w with sb := sb, nx := nx, c := c, nt := nt, l := lw } where
   d := h.d
   want := h.want
   sn := h.sn
   i := h.i
   mode := by rw [hmode]; exact h.mode
-  rk := fun hm => h.rk (hmode ▸ hm)
+  rk := ⟨fun hm => h.rk.1 (hmode ▸ hm), fun hm => by rw [he0]; exact h.rk.2 (hmode ▸ hm)⟩
   sb := fun _ => hsb
   nx := fun _ => hnx
   c := fun _ => hc

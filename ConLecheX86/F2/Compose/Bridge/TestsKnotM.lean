@@ -82,7 +82,7 @@ theorem knot_of_eC (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLa
     refine Entails.sepExists_right (m (exOf y) (g y))
       (Entails.sepExists_right y.σ (Entails.sepExists_right y.x (Entails.sepExists_right f' ?_)))
     refine entails_trans ?_ (pure_intro ⟨hm y hrep, ?_, hrep,
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, (KV M L).tGeom_refl _, rfl, rfl, (KV M L).keptGeom_refl _⟩,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, (KV M L).tGeom_refl _, rfl, rfl, (KV M L).keptGeom_refl _⟩,
       Store.Ext.refl _, hf', KPadsKept.refl _ _⟩)
     · exact Entails.of_eq (cells_test M L y _ _ h14 h15 f' _).symm
     · show ConLecheX86.Prove.F7.resB _ y.σ s

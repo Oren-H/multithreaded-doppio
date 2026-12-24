@@ -12,7 +12,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St St.rs fvW Outer DG IfaceWholeLaws IfaceWholeLawsR)
 open ConLecheX86.F2.Prove.View (wT wEnvCells)
 open ConLecheX86.Prove.Store (StoreCells2 StoreImgOK2)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Prove.F9.Arms.BridgeAx (meets_refine_res sat_pure_mid pull_pure resZ_of_resB decCV_some okv_of
   DeclRest HGap hGap)
@@ -111,7 +111,7 @@ theorem cv_bridge (Mf : Store → EnvV → CValH → Bool) {n : Nat} (hn : n ≤
     omega
   ·
     obtain ⟨hsa, -, hea, -⟩ := hP.2.1 hAcc
-    exact ⟨⟨hsa, hea, (RdOK.of_wr hAcc.1).sub 8192 _ hP.2.2.2.1⟩, RdOK.of_wr hDAcc.2.2, hstk⟩
+    exact ⟨⟨hsa, hea, hAcc.1.1.sub 8192 _ hP.2.2.2.1⟩, hDAcc.2.2, hstk⟩
   ·
     intro s hr
     obtain ⟨b, hb, hrb⟩ := hr

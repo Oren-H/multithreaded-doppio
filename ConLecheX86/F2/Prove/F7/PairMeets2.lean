@@ -1,8 +1,6 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.ProjPair
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -106,8 +104,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
   have hspb := ConLecheX86.F2.Prove.F7.Arm.span_of_viewE hrep.1 hvb
   have hr56 : X86WP.RdOK (s.regs.r14.toBitVec + 56#64) 8 := by
     rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by omega))
-  have hwB' : X86WP.WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
-  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := X86WP.RdOK.of_wr hwB'
+  have hwB' : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
+  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hwB'
   have hrr : X86WP.RdOK s.regs.rsp.toBitVec 8 := by
     have := (StackArea.guard (slack := 0) harea (by have := harea.1; omega)).1
     simpa using this
@@ -123,7 +121,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
   have h15' := hsaved.2.2.2.2.2
   have hrsp' : s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hsp]
   have hwf := hrep.1.wf
-  have hsl : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hsl : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hmem' : ∀ m', (m' ⊨ s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ (((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.x.img.us ∗
               (s.regs.r14.toBitVec + 72#64) ↦₆₄ BitVec.ofNat 64 x.x.img.top ∗
                 (s.regs.r14.toBitVec + 80#64) ↦₆₄ BitVec.ofNat 64 x.x.img.limit ∗ ((s.regs.r14.toBitVec + 88#64) ↦₆₄ BitVec.ofNat 64 (x.x.img.limit - 3)) ∗

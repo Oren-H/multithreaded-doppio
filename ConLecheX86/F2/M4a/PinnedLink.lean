@@ -101,11 +101,7 @@ theorem internExprT_spec : ∀ (e : Expr) {st st' : Store} {h : Handle}, st.WF2 
     simp only [internExprTF2] at hi
     exact ConLecheX86.Link.mkBVar2_spec_WF2 hw hi
   | .fvar i t, st, st', h, hw, hi => by
-    simp only [internExprTF2, obind_eq_some, Prod.exists] at hi
-    obtain ⟨a, st₁, h1, h2⟩ := hi
-    obtain ⟨w1, x1, d1⟩ := internExprT_spec t hw h1
-    obtain ⟨w2, x2, d2⟩ := ConLecheX86.Link.mkFVar2_spec_WF2 w1 d1 h2
-    exact ⟨w2, Ext.trans x1 x2, d2⟩
+    simp only [internExprTF2, reduceCtorEq] at hi
   | .sort u, st, st', h, hw, hi => by
     simp only [internExprTF2, obind_eq_some, Prod.exists] at hi
     obtain ⟨a, st₁, h1, h2⟩ := hi

@@ -1,5 +1,6 @@
 import ConLecheX86.Hand.Own.PreludeChars
 import ConLecheX86.F2.Compose.ValuePrelude
+import ConLecheX86.F2.Compose.ValuePreludeText
 
 open Kraken.X64
 

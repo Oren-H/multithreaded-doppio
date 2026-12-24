@@ -206,8 +206,8 @@ theorem units_of_big {v : Node} (h : v.small = false) : v.units = 2 * v.words :=
 omit [XHost] in
 /-- T_GEN's facts read the store's nodes only. -/
 theorem GenOKx.padTop2 {st : Store} {g : GenImg} (hg : GenOKx st g) (v : Node) : GenOKx (st.padTop2 v) g :=
-  ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt, hg.sound, hg.complete, hg.lg_ge3, hg.al8,
-    hg.nowrap⟩
+  ⟨hg.lg_pos, hg.lg_le31, hg.len, hg.count, hg.limit, hg.limit_lt, hg.sound, hg.complete, hg.lg_ge3, hg.al8,
+    hg.nowrap, hg.flg_ge3, hg.flg_le⟩
 
 omit [XHost] in
 /-- The payload units' facts read the store's nodes only. -/
@@ -258,7 +258,8 @@ theorem StoreImgOK2.pad {st : Store} {img : StoreImg2} (v : Node) (hok : StoreIm
     ArenaOK2.fvr_old (st := st) hok.wf hok.arena (fun m hm => hag m (by rw [htop]; exact hm)) hent⟩,
     ?_, hok.limit, hok.tapp.congr (fun _ => rfl),
     hok.tlam.congr (fun _ => rfl), hok.tpi.congr (fun _ => rfl),
-    BehindOK.raise hok.wf2 hok.behind (fun _ => rfl) (Nat.le_of_eq hlen.symm) (fun j hj => hag j (by rw [htop]; exact hj)) (fun hp => ?_)⟩
+    BehindOK.raise hok.wf2 hok.behind (fun _ => rfl) (Nat.le_of_eq hlen.symm) (fun j hj => hag j (by rw [htop]; exact hj)) (fun hp => ?_),
+    Nat.le_trans hok.floor (top_le_place _ _), hok.tie_same (fun _ => rfl)⟩
   · show L.length = st.cap
     rw [hlen]; exact hok.arena.len
   · show L.getD 0 0 = 0
@@ -284,7 +285,7 @@ theorem grow2_of_cand {img img' : StoreImg2} {L : List (BitVec 32)} {p : Nat} (h
     (hag : ∀ j, j < img.top → L.getD j 0 = img.us.getD j 0) (htp : img.top ≤ p)
     (h : Grow2 { img with us := L, top := p } img') : Grow2 img img' :=
   ⟨h.len.trans hlen, fun j hj => (h.old j (by show j < p; omega)).trans (hag j hj),
-    Nat.le_trans htp h.top, h.tabs⟩
+    Nat.le_trans htp h.top, h.tabs, h.keep⟩
 
 /-- **`st_gen_var`'s post at the candidate image is the maker's post at the old image**, with the pad: the candidate
 image is the old units with the pad and the candidate written at and above the old top, its top word at the
@@ -493,13 +494,13 @@ def BnHdr (st : Store) (hd : BitVec 64) : Prop :=
 omit [XHost] in
 theorem bnHdr_ok {st : Store} {hd : BitVec 64} (h : BnHdr st hd) (n : Nat) (hn : 2 ^ 64 ≤ n) :
     hd.toNat < 2 ^ 32 ∧ HdrOK hd (.e (.natLit n)) (hdrOf st (.e (.natLit n))) (st.resOf (.e (.natLit n))) ∧
-      NatBitOK hd (.e (.natLit n)) := by
+      NatBitOK hd (.e (.natLit n)) ∧ fld hd 12 4 = 1 := by
   have hhd : hdrOf st (.e (.natLit n)) = {} := rfl
   have hres : st.resOf (.e (.natLit n)) = st.natRes := rfl
   rw [hhd, hres]
   rcases h with ⟨rfl, hr⟩ | ⟨rfl, hr⟩ <;> rw [hr] <;>
     refine ⟨by decide, ⟨by rw [show tagOf (Node.e (NodeE.natLit n)) = 9 from rfl]; decide, propext (by decide), propext (by decide), propext (by decide), by decide⟩,
-      ?_⟩ <;>
+      ?_, by decide⟩ <;>
     exact propext ⟨fun _ => hn, fun _ => by decide⟩
 
 omit [XHost] in
@@ -518,12 +519,13 @@ theorem cand_bn {st : Store} {us : List (BitVec 32)} {c0 c : Nat} {hd : BitVec 6
   have hne : ls ≠ [] := fun e => by rw [e] at hk2; simp at hk2
   have hbig := big_limbVal hk2 hl
   obtain ⟨b0, b1, b2, b3, b4⟩ := bnUs_base us c0 c hd ls (by omega) ls.length
-  obtain ⟨hlt, hok, hnb⟩ := bnHdr_ok hhd _ hbig
+  obtain ⟨hlt, hok, hnb, hcl⟩ := bnHdr_ok hhd _ hbig
   have hh := hdrAt_of_u64At b0 hlt
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [b0]; exact hlt
   · rw [hh]; exact hok
   · rw [hh]; exact hnb
+  · intro n _; rw [hh]; exact hcl
   · intro n _
     exact ⟨b1, b2, b3⟩
   · intro j hj

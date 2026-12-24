@@ -1,7 +1,4 @@
 import ConLecheX86.Prove.F11.Nest.Contracts2
-import Kraken.X64.Parser
-import X86WP.Core
-import ConLecheX86Text.F11Nest2
 import ConLecheX86.Prove.F11.G0.Contracts
 import ConLecheX86.Prove.Env.Contracts
 import ConLecheX86.Prove.F11.FamForm
@@ -13,11 +10,11 @@ import ConLecheX86.Prove.F11.NestOccForms
 import ConLecheX86.Prove.F11.StreamForm
 import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.Prove.F11.Nest.InstTypeBinders
-import ConLecheX86.Prove.F11.TierCall
 import ConLecheX86.Prove.F7.KEnv
 import ConLecheX86.Prove.F11.LeafCall
 import ConLecheX86.Prove.F11.G4Callees
 import X86WP.Loop.Tactic
+import Kraken.X64.Parser
 import X86WP.Heap.Store
 
 open Kraken.X64

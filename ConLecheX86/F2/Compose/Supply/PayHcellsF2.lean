@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.ValuePrelude
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.Supply.PayHcellsStaged
 import ConLecheX86.F2.Compose.FrPost.HcellsAtPrem
@@ -16,19 +16,19 @@ open ConLecheX86.Prove.F9.ClCheck (Wof Lof)
 open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK mapOf)
 open ConLecheX86.F2.Compose.FrPost.FrameJ5 (FrFJ5 capGJ)
 open ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5 (xgJ5)
-open ConLecheX86.F2.Compose.FrPost.PostJ (FrCallJ postFactsJ postCellsJ)
+open ConLecheX86.F2.Compose.FrPost.PostJ (FrCallJ postFactsJ postCellsN)
 open ConLecheX86.F2.Compose.FrPost.GhostAt (OutJ iniAt qAt)
 open ConLecheX86.F2.Compose.FrPost.FrontTopJ5At (σTopJ5At)
 open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
 open ConLecheX86.F2.Compose.FrPostM (OFM g0OfM)
-open ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5 (lZ liZ)
+open ConLecheX86.F2.Compose.FrPost.CellsHalfJ5 (lZ liZ)
 open ConLecheX86.F2.Compose.Supply.PayHcellsStaged (HcellsAtF2 HcapPinF2 HpaccPinHtF2 HpurePinF2)
 
 namespace ConLecheX86.F2.Compose.Supply.PayHcellsF2
 
 abbrev HpaccPinHtAtF2 : Prop :=
   ∀ [XHost] {L2 : ConLecheX86.Model.Lim2} {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
-    [HostOf code ConLecheX86.Text.Version14.rodata] (_hok : ElOK a) (g : OutJ a),
+    [HostOf code ConLecheX86.Text.Version26.rodata] (_hok : ElOK a) (g : OutJ a),
     FrCallJ code ro k0 k1 a →
     postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) →
@@ -64,12 +64,12 @@ theorem hpure_pinF2 : HpurePinAtF2 := by
   exact ConLecheX86.F2.Compose.FrPost.HcellsPinPure.hpure_pin
 
 theorem pay_hcells_closed (h64 : System.Platform.numBits = 64) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
       (k0 k1 : Nat), ∀ (a : CallArgs) g,
-      FrCallJ ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a →
+      FrCallJ ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a →
       postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) →
-      postCellsJ ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
+      postCellsN ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
           (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗ FrFJ5 a ⊢
         ((ConLecheX86.Prove.F9.Decl.Cells (MMi a).I (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
                 (ConLecheX86.F2.Compose.FrPost.HpostTAtQ.qOf154 a g).d

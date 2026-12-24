@@ -1,15 +1,7 @@
-import ConLecheX86.Prove.F11.Tbl.Contracts
-import ConLecheX86.Prove.F11.Tier
-import ConLecheX86.Prove.F11.G0.Contracts
-import ConLecheX86.Prove.F11.G0.Contracts2
-import ConLecheX86.Prove.F7.KFacts
-import ConLecheX86.Prove.F11.WalkArena
-import ConLecheX86.M4b.Proof.Install
-import X86WP.Mech.Conseq
-import ConLecheX86.Prove.F11.Iota.PartsOfForms
 import ConLecheX86.F2.Compose.Bridge.DropVars
 import ConLecheX86.F2.Prove.F11.Iota.PartsOfForms
 import ConLecheX86.F2.Compose.Bridge.Wk
+import ConLecheX86.Prove.F11.Iota.PartsOfForms
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -56,7 +48,7 @@ variable [XHost]
 
 /-! ## The knot's store view with the environment image pinned -/
 
-/-- **`Wk` with the environment image pinned and the tower flag free** (see the module doc). -/
+/-- **`Wk` with the environment image pinned and the tower flag free**. -/
 def WkK (T : ConLecheX86.F2.Prove.F11.TierI) (fe : EnvV) (σ0 : RState) (x0 : KImg T.V) (φ0 : Nat) (lim : BitVec 64) (nw : Nat)
     (ee : Bool) : ConLecheX86.F2.Prove.F11.G0.SView where
   Img := WkImg T.V

@@ -87,7 +87,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T IPA) (
   · unfold LoopRegsE LoopRegs
     refine ⟨⟨?_, hdi, hsi, rfl, Nat.zero_le _, ?_, h14', h15', hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩,
       by rw [← hsp]; exact hal, hvs, hvr, ConLecheX86.F2.Prove.F11.InstPis.Done.zero T _ _ _, hle, hrep, igeom_refl T _, hka,
-      ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩, rfl⟩
+      ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩, rfl⟩
     · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat = a.a.e
       simp only [BitVec.toNat_setWidth]
@@ -156,7 +156,7 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       simp only [Handle] at hsp ht32 hr13 ⊢; omega
     have hj32 : s.regs.r13.toBitVec.toNat < 2 ^ 32 := by
       simp only [Handle] at ht32 hr13 ⊢; omega
-    have hBw : WrOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
+    have hBw : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
       rw [h15, hB]; exact hka.1.2.1
     have hB' : s.regs.r15.toBitVec = a.B := by rw [h15, hB]
     rw [kcells_at T hB']
@@ -220,7 +220,7 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_))
         · rw [F7.callEntry_r14]; exact h14
         · rw [F7.callEntry_r15]; exact h15
-        · repeat (first | exact hm' | apply any_absorb)
+        · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
       case hret =>
         intro s1 v σ1 x1 φ1 hM1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
         obtain ⟨hrax, hlv⟩ := hres1
@@ -234,7 +234,7 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd : Nat)
             ⟨s0, hs0, hargs, hacc⟩, hal, hvs, hvr, ConLecheX86.F2.Prove.F11.InstPis.Done.step T hiL hdone hv hM1, hlv, hrep1,
             igeom_trans T hgeo (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo1), ConLecheX86.F2.Prove.F7.KAcc.of_geom hka hgeo1,
             ⟨fun h e he => hext1.nodes h e (hext.nodes h e he), Nat.le_trans hext.top hext1.top,
-              hext1.cap.trans hext.cap⟩, Nat.le_trans hφ1 hφ,
+              hext1.cap.trans hext.cap, hext1.ctx.trans hext.ctx⟩, Nat.le_trans hφ1 hφ,
             ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk⟩, henv1⟩
           · show (s.regs.r12.toBitVec + 1#64).toNat = g.i + 1
             rw [BitVec.toNat_add, hr12]
@@ -283,11 +283,5 @@ theorem ipw_meets_codeE {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
 
 end ContractsE
-
-theorem ib_inst_pis_with_meets_env [XHost] (T : TierI) (nd : Nat) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_inst_pis_with k)
-    (hi1 : (inst1K T.V nd).Meets 0 (Kraken.Labels.label! "inst1_m")) :
-    (ipwEC T nd).Meets 0 (Kraken.Labels.label! "ib_inst_pis_with") :=
-  ipw_meets_codeE T (code_eq_text ▸ hk) nd hi1
 
 end ConLecheX86.F2.Prove.F11.InstPis

@@ -8,7 +8,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7aCode
 import ConLecheX86.F2.Prove.F7.G7aSpec
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
@@ -77,7 +76,7 @@ theorem r_walk {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   have hdlt : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by
     simp only [Handle] at hdi hspan ⊢; omega
   have hhot : Hot W nd x t φc s :=
@@ -130,7 +129,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   have hdlt1 : s.regs.rdi.toBitVec.toNat + 1 < x.x.img.us.length := by
     simp only [handle_eq] at hdi hspan ⊢; omega
   have hdi2 : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat = f :=
@@ -223,7 +222,7 @@ theorem r_head {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   have hdlt2 : s.regs.rdi.toBitVec.toNat + 2 < x.x.img.us.length := by
     simp only [handle_eq] at hdi hspan ⊢; omega
   have hdlt : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by omega

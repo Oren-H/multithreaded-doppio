@@ -19,7 +19,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof)
 open ConLecheX86.F2.Prove.F9.ClCheck.ELM (mapOf)
-open ConLecheX86.Compose.Bridge.FrPreSplit3H (taken3Z pw32_eq sw32_zero w64z)
+open ConLecheX86.Compose.Bridge.FrPreSplit3H (pw32_eq sw32_zero w64z)
 open ConLecheX86.F2.Compose.Bridge.FrPreSplit3H (T9)
 open ConLecheX86.Compose.Bridge.FrPreSplit (inT)
 open ConLecheX86.Compose.Bridge.FrPreSplitM (Cells3)
@@ -35,17 +35,17 @@ def taken3W (a : CallArgs) : List (Nat × BitVec 64) :=
   [(S_ARENA_TOP, nb ARENA_TOP_INIT), (S_ARENA_LIMIT, nb (mapOf a).arenaLimit),
    (S_TAPP_BASE, at' (Wof a) (mapOf a).tapp),
    (S_TAPP_MASK, nb ((2 ^ lgAppM (mapOf a).toLMap a.b.size - 1) * 2 ^ EL_LG_HOT)),
-   (S_TAPP_SHIFT, nb (EL_SH_HOT - lgAppM (mapOf a).toLMap a.b.size)),
+   (S_TAPP_SHIFT, nb (ConLecheX86.Hand.Prove.F0.FirstHomes.nearApp (mapOf a) a.b.size)),
    (S_TAPP_LIMIT, nb (tappLimit (lgAppM (mapOf a).toLMap a.b.size))),
    (S_TAPP_ROOM, nb (tappLimit (lgAppM (mapOf a).toLMap a.b.size))),
    (S_TLAM_BASE, at' (Wof a) (mapOf a).tlam),
    (S_TLAM_MASK, nb ((2 ^ lgLamM (mapOf a).toLMap a.b.size - 1) * 2 ^ EL_LG_HOT)),
-   (S_TLAM_SHIFT, nb (EL_SH_HOT - lgLamM (mapOf a).toLMap a.b.size)),
+   (S_TLAM_SHIFT, nb (ConLecheX86.Hand.Prove.F0.FirstHomes.fstLam (mapOf a) a.b.size)),
    (S_TLAM_LIMIT, nb (hotLimit (lgLamM (mapOf a).toLMap a.b.size))),
    (S_TLAM_ROOM, nb (hotLimit (lgLamM (mapOf a).toLMap a.b.size))),
    (S_TPI_BASE, at' (Wof a) (mapOf a).tpi),
    (S_TPI_MASK, nb ((2 ^ lgPiM (mapOf a).toLMap a.b.size - 1) * 2 ^ EL_LG_HOT)),
-   (S_TPI_SHIFT, nb (EL_SH_HOT - lgPiM (mapOf a).toLMap a.b.size)),
+   (S_TPI_SHIFT, nb (ConLecheX86.Hand.Prove.F0.FirstHomes.fstPi (mapOf a) a.b.size)),
    (S_TPI_LIMIT, nb (hotLimit (lgPiM (mapOf a).toLMap a.b.size))),
    (S_TPI_ROOM, nb (hotLimit (lgPiM (mapOf a).toLMap a.b.size))),
    (S_ORDER_BASE, at' (Wof a) (mapOf a).order),
@@ -95,7 +95,7 @@ theorem taken3_eq (a : CallArgs) :
     ConLecheX86.F2.Prove.F0.LayoutJoinM.S_ARENA_LIMIT_APP,
     Nat.sub_zero,
     S_TLAM_ROOM, S_TPI_ROOM, ConLecheX86.Model.Layout.S_ORDER_N, ConLecheX86.Model.Layout.S_ORDER_BASE,
-    EL_SH_HOT, BitVec.ofNat_eq_ofNat]
+    BitVec.ofNat_eq_ofNat]
   ac_rfl
 
 end ConLecheX86.F2.Compose.Bridge.FrPreSplit3M

@@ -19,7 +19,6 @@ open ConLecheX86.Prove.F11.ExtKeep.M3aShared
 open ConLecheX86.Prove.F11.ExtKeep.PropPW
 open ConLecheX86.Prove.F11.ExtKeep.Iota
 open scoped ConLecheX86.F2.Prove.F11.ExtKeep.Iota
-open ConLecheX86.Prove.F11.ExtKeep.WhnfCore
 
 namespace ConLecheX86.F2.Prove.F11.ExtKeep.Defeq
 open_if_ns ConLecheX86.Prove.F11.ExtKeep.Defeq
@@ -56,6 +55,7 @@ theorem kExtKeep_coreLook (fe : EnvV) (lim : Option Nat) (t : H) : KExtKeep (cor
     split
     · refine kExtKeep_bind (kExtKeep_linkC fe _) (fun o => ?_)
       split <;> exact kExtKeep_pure _
+    · exact kExtKeep_pure _
     · exact kExtKeep_pure _
   · exact kExtKeep_pure _
 

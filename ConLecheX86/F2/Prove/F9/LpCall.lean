@@ -34,8 +34,7 @@ theorem wpS_callLp {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
     (hwG : WrOK (y.S + 532#64) 4) (hwA : WrOK y.A (8 * aWords))
     (hneed : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat) (harea : StackArea y.lo (s.regs.rsp.toBitVec - 8#64))
     (hal16 : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false)
-    (hret : ∀ (s' : MachineData) (b : Bool) (aws' : List (BitVec 64)),
-      ans y.h = some b → (afterCall s s').regs.rax.toBitVec = (if b then 1#64 else 0#64) →
+    (hret : ∀ (s' : MachineData) (aws' : List (BitVec 64)), LpAns ans y.h (afterCall s s').regs →
       aws'.length = aWords → MemoOK (LpP ans) lpKind y.gen aws' → StampsLe y.gen aws' →
       (∀ k, k < 16 → k ≠ lpKind → LiveFrom k y.gen aws y.gen aws') →
       wpS rest Q E (afterCall s s') (SepProp.Satisfies (LpCells y aws' s.regs.rsp.toBitVec ∗ F)))
@@ -75,14 +74,13 @@ theorem wpS_callLp {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
       simpa [callEntry, Reg64s.get64, Reg64s.set64] using hdi
   ·
     intro s' hres mm hmm
-    obtain ⟨b, hb, hrax⟩ := hres
     obtain ⟨hh, hh1, hh2⟩ := hmm
     simp only [lpGoQ, sepExists_sepConj_left, sepExists_sepConj_right] at hh1
     obtain ⟨aws', hh1⟩ := hh1
     dsimp only at hh1
     rw [sepConj_assoc (⌜_⌝), sepConj_pure_left_comm, pure_sepConj] at hh1
     obtain ⟨⟨hl', hm', hs', hlive'⟩, hh1⟩ := hh1
-    refine hret s' b aws' hb (by simpa [afterCall] using hrax) hl' hm' hs' hlive' mm ⟨hh, ?_, hh2⟩
+    refine hret s' aws' hres hl' hm' hs' hlive' mm ⟨hh, ?_, hh2⟩
     rw [hsp] at hh1
     refine (show _ ⊢ _ from ?_) hh hh1
     simp only [LpCells, y', Reg64s.get64]

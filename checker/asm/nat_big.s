@@ -25,6 +25,15 @@ nat_big:
 	movq	%r13, %rsi
 	movq	712(%r14), %r8
 	movq	720(%r14), %r9
+	movq	72(%r14), %rax
+	addq	$11, %rax
+	andq	$-2, %rax
+	leaq	(%rax,%r9,2), %r10
+	cmpq	80(%r14), %r10
+	ja	nat_big__at_l
+	leaq	(%r15,%rax,4), %r8
+nat_big__at_l:
+	movq	%r8, %r12
 	testl	%ebx, %ebx
 	je	nat_big__add
 	cmpl	$1, %ebx
@@ -97,7 +106,7 @@ nat_big__divmod:
 	jb	nat_big__dm_size
 	movq	%rsi, %rax
 	imulq	%rcx, %rax
-	cmpq	$1048576, %rax
+	cmpq	$1073741824, %rax
 	ja	nat_big__decline
 nat_big__dm_size:
 	movq	%rsi, %r12
@@ -105,6 +114,7 @@ nat_big__dm_size:
 	jne	nat_big__dm_m
 	movl	$1, %r12d
 nat_big__dm_m:
+	movq	712(%r14), %r8
 	leaq	1(%r12,%rcx), %rax
 	cmpq	%r9, %rax
 	ja	nat_big__exhausted
@@ -213,7 +223,7 @@ nat_big__pow_gen:
 	cmpq	$4194304, %r10
 	ja	nat_big__decline
 	movq	%rcx, %rdx
-	movq	%r8, %rcx
+	movq	712(%r14), %rcx
 	movq	%r9, %r8
 	callq	nat_pow_limbs
 	movq	%rax, %rdi
@@ -224,10 +234,11 @@ nat_big__pow_a0:
 	je	nat_big__one
 	jmp	nat_big__zero
 nat_big__gcd:
-	cmpq	$32, %rsi
+	movq	%rsi, %rax
+	imulq	%rcx, %rax
+	cmpq	$16777216, %rax
 	ja	nat_big__decline
-	cmpq	$32, %rcx
-	ja	nat_big__decline
+	movq	712(%r14), %r8
 	callq	nat_gcd_limbs
 	movq	%rax, %rdi
 	movq	%rdx, %rsi
@@ -242,7 +253,7 @@ nat_big__fit:
 	cmpq	$-1, %rax
 	je	nat_big__exhausted
 nat_big__make_l:
-	movq	712(%r14), %rdi
+	movq	%r12, %rdi
 	movq	%rax, %rsi
 nat_big__make:
 	callq	nat_make

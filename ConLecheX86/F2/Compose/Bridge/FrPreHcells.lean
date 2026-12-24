@@ -2,7 +2,6 @@ import ConLecheX86.Compose.Bridge.FrPreHcells
 import ConLecheX86.F2.Prove.F10.HoistSpec
 import ConLecheX86.F2.Prove.F10.FrMainPure
 import ConLecheX86.Prove.F10.FrMainPure
-import ConLecheX86.Prove.F9.ClPartsEL
 import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.F2.Prove.F0.LayoutFacts
 import ConLecheX86.F2.Prove.F0.LayoutSpec
@@ -30,9 +29,8 @@ open ConLecheX86.F2.Prove.F10.Hoist (HNeeds OpFlag hoistV)
 open ConLecheX86.Prove.F10.FrMain (fm_names_dec)
 open ConLecheX86.F2.Prove.F10.FrMain (NeedsFrom FlagsOK fm_words_of_decodeN fm_nflag_of)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK GrantAcc zbytes padOf_lt wr_from wr_at)
-open ConLecheX86.Prove.F9.ClCheck.EL (ElOK)
 open ConLecheX86.Model.Layout (W_HOISTIX C_HOISTIX W_END W_S S_HOISTIX_BASE)
-open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas zeroAreas_single at')
+open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')
 
 namespace ConLecheX86.F2.Compose.Bridge.FrPreHcells
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge

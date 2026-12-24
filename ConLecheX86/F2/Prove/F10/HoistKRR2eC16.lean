@@ -269,19 +269,6 @@ private theorem r2e_sw32K {a : BitVec 64} {v : Nat} (h : a.toNat = v) (hv : v < 
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, h]
   try omega
 
-/-- One probe step: `(i + 1) & (2^lg - 1)`. -/
-private theorem r2e_probe_succK {lg p : Nat} (hlg : lg ≤ 31) (hp : p < 2 ^ lg) :
-    (BitVec.ofNat 64 p + 1#64) &&& BitVec.ofNat 64 (2 ^ lg - 1) = BitVec.ofNat 64 ((p + 1) % 2 ^ lg) := by
-  have h1 : (2 : Nat) ^ lg ≤ 2 ^ 31 := Nat.pow_le_pow_right (by omega) hlg
-  have h2 : 0 < (2 : Nat) ^ lg := Nat.two_pow_pos lg
-  have e1 : BitVec.ofNat 64 p + 1#64 = BitVec.ofNat 64 (p + 1) := r2e_incK (by omega)
-  rw [e1]
-  apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_and, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (show p + 1 < 2 ^ 64 by omega),
-    Nat.mod_eq_of_lt (show 2 ^ lg - 1 < 2 ^ 64 by omega), Nat.and_two_pow_sub_one_eq_mod,
-    Nat.mod_eq_of_lt (show (p + 1) % 2 ^ lg < 2 ^ 64 by have := Nat.mod_lt (p + 1) h2; omega)]
-
 set_option hygiene false in
 /-- The memory of a cut of this region: the factors of `hm`. -/
 macro "r2e_memK" : tactic => `(tactic| (
@@ -367,7 +354,7 @@ theorem r_eprobeK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPr
     (cuts x R ra t).Region (hoistTC.Outcome 664 x R ra t) (.eprobe g im og w e n pend d) := by
   have hx34 : hxOf x ≤ 2 ^ 34 := hx34_of x
   xenter hk
-  obtain ⟨⟨hcom, hfix, hgeo, hlen⟩, hh2t, hwk, hseen, hweq, hn32, hrdx, hrax, hr8, hpend, hd, hprev⟩ := hpre
+  obtain ⟨⟨hcom, hfix, hgeo, hlen⟩, hh2t, hwk, hseen, hweq, hn32, hrdx, hrax, hr10, hr8, hpend, hd, hprev⟩ := hpre
   simp only [fr, bodyC, areaC] at hmem ⊢
   have hcom0 := hcom
   obtain ⟨hsp, h14, h15, hdf, hkept, hrd, hwr, ⟨hok, hds, hneeds, hmc, hcells⟩, ⟨hsa, hda, hoa, hha, hdepsr⟩,
@@ -446,13 +433,12 @@ theorem r_eprobeK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPr
       have hdd : d + 1 ≤ cnt := ix_probe_le hIX (by omega) (fun e' he' => (hprev' e' he').1)
       have hd1 : d + 1 < 2 ^ g.lg := by omega
       simp only [hslot]
-      simp only [hrax, hmask]
-      rw [r2e_probe_succK hlg hpl]
+      simp only [hrax, hr10, hmask]
+      rw [probeAt_next g.lg _ _ (by omega)]
       xcut (.eprobe g im og w e n none (d + 1))
       · refine ⟨⟨hcom, hfix, hgeo, hlen⟩, hh2t,
           ⟨hopat, hgi1, htg, hkm, hik, htgk, hds0, hgoal, hstk, h21, h22, h17, hr12, hr13, hvis, h23,
-            hvcnt, hroot, hrbx, hrbp, hcs⟩, hseen, hweq, hn32, hrdx, ?_, hr8, hpend, hd1, hprev'⟩
-        rw [probeAt_succ]
+            hvcnt, hroot, hrbx, hrbp, hcs⟩, hseen, hweq, hn32, hrdx, rfl, hr10, hr8, hpend, hd1, hprev'⟩
       · r2e_memK
       · omega
     ·
@@ -691,13 +677,12 @@ theorem r_eprobeK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPr
       have hdd : d + 1 ≤ cnt := ix_probe_le hIX (by omega) (fun e' he' => (hprev' e' he').1)
       have hd1 : d + 1 < 2 ^ g.lg := by omega
       simp only [hslot]
-      simp only [hrax, hmask]
-      rw [r2e_probe_succK hlg hpl]
+      simp only [hrax, hr10, hmask]
+      rw [probeAt_next g.lg _ _ (by omega)]
       xcut (.eprobe g im og w e n (some hh) (d + 1))
       · refine ⟨⟨hcom, hfix, hgeo, hlen⟩, hh2t,
           ⟨hopat, hgi1, htg, hkm, hik, htgk, hds0, hgoal, hstk, h21, h22, h17, hr12, hr13, hvis, h23,
-            hvcnt, hroot, hrbx, hrbp, hcs⟩, hseen, hweq, hn32, hrdx, ?_, hr8, hpend, hd1, hprev'⟩
-        rw [probeAt_succ]
+            hvcnt, hroot, hrbx, hrbp, hcs⟩, hseen, hweq, hn32, hrdx, rfl, hr10, hr8, hpend, hd1, hprev'⟩
       · r2e_memK
       · omega
     ·

@@ -56,7 +56,6 @@ open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G2
 def inOutL (σ : RState) (x : InA) (cs : List CInfoH) (s : MachineData) (rt rt' : BitVec 64) : SepProp :=
   ∃∗ fvs : List RecRuleFireH, ⌜∀ fv ∈ fvs, ConLecheX86.Prove.F7.FireLive σ.store fv⌝ ∗ inOutF x cs fvs s rt rt'
 
-/-- **`inOutF` owns no read-only chunk** (as `IndDeclSmall.inOut_noRO`). -/
 theorem inOutF_noRO (x : InA) (cs : List CInfoH) (fvs : List RecRuleFireH) (s : MachineData)
     (rt rt' : BitVec 64) : SepProp.NoRO (inOutF x cs fvs s rt rt') := by
   refine SepProp.NoRO.sepExists fun dws => SepProp.NoRO.sepExists fun rws =>

@@ -124,13 +124,4 @@ theorem dk_classesCtors (hT : KeepsFlags T) :
   | nil => unfold classesCtors; dkA
   | cons m rest ih => unfold classesCtors; dkA
 
-/-- **The row's clause in the shape a caller reads it**: an accepting run of `classesCtors` leaves the
-declaration words and the literal flags as it found them. -/
-theorem classes_ctors_decl (hT : KeepsFlags T) {mode : ConLeche.CheckMode} {fe : EnvV} {p : BlockShape}
-    {formerTys : List Handle} {rd : ClassRead} {ms : List TargetMajor} {c : Nat} {rest : List TargetMajor}
-    {σ σ' : RState} {v : List (List ClassCtor)}
-    (h : @classesCtors RState T.I mode fe p formerTys rd ms c rest σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  dk_classesCtors T hT mode fe p formerTys rd ms c rest σ v σ' h
-
 end ConLecheX86.Prove.F11.Drv.DeclKeepCC

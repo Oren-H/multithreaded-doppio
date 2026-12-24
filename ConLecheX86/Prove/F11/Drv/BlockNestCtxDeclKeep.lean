@@ -59,17 +59,11 @@ scoped macro_rules | `(tactic| dkA_known) => `(tactic| apply dk_nestHoles)
 
 /-! ## The stage -/
 
-/-- **`blockNestCtx` declares nothing**, with no hypothesis at all. This is `h_nctx` of
-`Drv.DeclKeep.dk_checkBlockPass`, in the shape it takes it. -/
 theorem dk_blockNestCtx (p : BlockShape) : DK (@blockNestCtx RState T.I p) := by
   letI : IndCtx RState := T.I
   unfold blockNestCtx
   dkA
 
 scoped macro_rules | `(tactic| dkA_known) => `(tactic| apply dk_blockNestCtx)
-
-theorem block_nest_ctx_decl {p : BlockShape} {σ σ' : RState} {v : NestCtx × List Handle}
-    (h : @blockNestCtx RState T.I p σ = .ok (v, σ')) : DeclFlags σ.store σ'.store :=
-  dk_blockNestCtx T p σ v σ' h
 
 end ConLecheX86.Prove.F11.Drv.DeclKeepNC

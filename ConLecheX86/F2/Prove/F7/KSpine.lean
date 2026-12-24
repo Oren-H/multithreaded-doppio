@@ -91,7 +91,7 @@ theorem wpS_callSpineLen {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
   ·
     show RdOK (callEntry s 0).noMem.regs.r15.toBitVec (4 * x.img.us.length)
     rw [e15]
-    exact RdOK.of_wr hacc.1.2.1
+    exact hacc.1.2.1
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
@@ -171,7 +171,7 @@ theorem wpS_callSpineFill {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q :
     refine ⟨?_, hwr⟩
     show RdOK (callEntry s 0).noMem.regs.r15.toBitVec (4 * x.img.us.length)
     rw [e15]
-    exact RdOK.of_wr hacc.1.2.1
+    exact hacc.1.2.1
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)

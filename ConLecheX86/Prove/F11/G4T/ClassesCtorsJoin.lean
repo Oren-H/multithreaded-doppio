@@ -1,10 +1,6 @@
 import ConLecheX86.Prove.F11.G4T.ClassesCtorsJoinLib
 import ConLecheX86.Prove.F11.G4T.ClassesCtorsJoinB
 import ConLecheX86.Prove.F11.G4T.ClassesCtorsJoinLend
-import ConLecheX86.Prove.F11.StreamForm
-import ConLecheX86.Prove.F11.Nest.EForm
-import ConLecheX86.Prove.F11.G4T.NSpec
-import ConLecheX86.Prove.F11.G4T.ASpec
 
 open Kraken.X64
 

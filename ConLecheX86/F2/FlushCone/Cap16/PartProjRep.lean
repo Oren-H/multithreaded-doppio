@@ -1,5 +1,4 @@
 import ConLecheX86.F2.FlushCone.Cap16.TopIndArgs
-import ConLecheX86.FlushCone.Cap16.TopIndArgs
 import ConLecheX86.F2.Gen.OpenIf
 
 open Kraken.X64

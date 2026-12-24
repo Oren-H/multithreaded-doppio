@@ -184,6 +184,4 @@ ib_install__done:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9
 
-theorem code_eq_text : code = ConLecheX86.Text.F11Inst1.fn.ib_install := by rfl
-
 end ConLecheX86.Prove.F11.Blk.IIns

@@ -17,8 +17,8 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor
 import ConLecheX86.F2.Prove.F11.RappsCode
 import ConLecheX86.F2.Prove.F11.RfvCode
-import ConLecheX86.F2.Prove.F11.NestState.KeyIn
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.Prove.F11.NestState.KeyIn
 
 open Kraken.X64
 

@@ -3,6 +3,7 @@ import ConLecheX86.F2.Prove.Head.Rounds
 import ConLecheX86.F2.Prove.Head.Ends
 import ConLecheX86.F2.Prove.Head.OldR
 import ConLecheX86.F2.Prove.Head.RetR
+import ConLecheX86.F2.Prove.Head.CoreEnd
 import ConLecheX86.F2.Prove.Head.ArmAppMeets
 import ConLecheX86.F2.Prove.Head.ArmLappMeets
 import ConLecheX86.F2.Prove.Head.ArmBvar
@@ -54,9 +55,11 @@ structure RunFns (n m : Nat) : Prop where
 /-- **The routines that the regions call**, each at its contract. -/
 structure RunCallees (n m : Nat) : Prop where
   unf : UnfoldOK hs C wm
+  ask : AskFree hs wm
   inst : ∀ ni, (instC GdS LvS lr (KView.withEnv W) wm ni).Meets 0 (Kraken.Labels.label! "wm_inst")
   lv : ∀ e : Bool, (lvC (KView.withEnv W) (fun fe => (C fe e (K fe n e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv")
   app : ∃ nd, nd + 48 ≤ cStackSlack ∧ (mkAppQ (KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "st_mk_app")
+  mkp : ∃ nd, nd + 48 ≤ cStackSlack ∧ (mkProjK (KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "st_mk_proj")
   core : (whnfCoreC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf_core")
   nat : ∃ nr, nr + 48 ≤ cStackSlack ∧ (ConLecheX86.F2.Prove.F7.Whnf.rnC (KView.withEnv W) K nr n).Meets 0 (Kraken.Labels.label! "reduce_nat")
   unfold : ∃ nu, nu + 48 ≤ cStackSlack ∧ (ConLecheX86.F2.Prove.F7.Whnf.udC (KView.withEnv W) nu).Meets 0 (Kraken.Labels.label! "unfold_def")
@@ -68,6 +71,11 @@ structure RunCallees (n m : Nat) : Prop where
   proj : (rpC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "reduce_proj")
   wproj : (wmProjC L W K C 0 n m).Meets 0 (Kraken.Labels.label! "wm_proj")
   one : ∀ y : KArgs (KView.withEnv W) RunA, y.a.m = m → Callees W K C lr wm n y
+  /-- the making of a head form -/
+  hot : ∀ y : KArgs (KView.withEnv W) RunA, y.a.m = m → HotCallees W K C n y
+  hotFree : HotFree hs wm
+  /-- a kept head form asked for -/
+  chain : ChainGet W
 
 variable {L hs K C lr wm}
 
@@ -104,7 +112,7 @@ theorem regions {k : Nat} (hk : XInfixAt code_wm_run k) {n m : Nat} (F : RunFns 
   obtain ⟨npu, hnpu, hxput⟩ := H.xput
   have one := H.one y hm
   have hopen : OpenRuns L hs K C wm n y R ra t b M post :=
-    open_runs hk (lr := lr) ⟨H.lv y.e, F.lvOK y.fe y.e hr, H.inst, fun A t e => congrFun (congrFun (congrFun (F.fi.inst y.fe y.e _) A) t) e, F.lrOK y.fe⟩
+    open_runs hk (lr := lr) ⟨H.lv y.e, F.lvOK y.fe y.e hr, H.inst, fun A t e => congrFun (congrFun (congrFun (F.fi.inst y.fe y.e _) A) t) e, F.lrOK y.fe, H.mkp, H.wget⟩
       keeps falls hend
   match c with
   | .lab .round g => exact r_round hk keeps falls hend g
@@ -112,7 +120,7 @@ theorem regions {k : Nat} (hk : XInfixAt code_wm_run k) {n m : Nat} (F : RunFns 
   | .lab .ldisp g => exact r_ldisp hk g
   | .lab .clink g => exact clink_region hk keeps falls H.unf hend g
   | .lab .lim g => exact lim_region hk keeps falls H.unf hend g
-  | .lab .recr g => exact recr_region hk keeps falls one post hend g
+  | .lab .recr g => exact recr_region (H.hot y hm) H.hotFree H.chain hk keeps falls one post hend g
   | .lab .ctor g => exact lab_ctor hk keeps falls ⟨H.core, ⟨np, hnp, hput⟩, one.force, one.forceF, F.lrOK y.fe⟩ hend hsn g
   | .lab .pk g =>
     obtain ⟨ns, hpk⟩ := H.pk
@@ -121,14 +129,14 @@ theorem regions {k : Nat} (hk : XInfixAt code_wm_run k) {n m : Nat} (F : RunFns 
   | .lab .stop g => exact r_stop hk keeps falls hend F.fi (F.lrOK y.fe) (H.inst (2 ^ 64)) hni g
   | .lab .stopT g => exact r_stopT hk keeps falls hend F.fi (F.lrOK y.fe) (one.force (2 ^ 64)) hni hnd happ g
   | .lab .hand g => exact r_hand hk keeps falls hend F.fi (F.lrOK y.fe) (H.inst (2 ^ 64)) hni g
-  | .lab .handT g => exact r_handT hk keeps falls hend F.fi (F.lrOK y.fe) (one.force (2 ^ 64)) hni hnd happ H.core g
+  | .lab .handT g => exact r_handT hk keeps falls hend F.fi (F.lrOK y.fe) (one.force (2 ^ 64)) hni hnd happ (core_end_runs hk keeps falls hend hret H.core) g
   | .lab .old g => exact r_old hk keeps falls hend H.core hnr hnu hrn hud g
   | .lab .again g => exact r_again hk keeps falls g
   | .lab .frStop g => exact lab_frStop hk keeps falls hxput hnpu H.proj hput hnp hend g
   | .lab .frHand g => exact lab_frHand hk (frKeeps L _) (fun h1 h2 h3 h4 => frFalls h1 h2 h3 h4) (hm ▸ H.wproj) hput hnp hend g
   | .lab (.ret f) g => exact r_ret hk hret f g
   | .arm false (.app f x) g => exact ArmApp.arm_app hk keeps falls hend F.fi (F.lrOK y.fe) (H.inst (2 ^ 64)) hni f x g
-  | .arm false (.const c us) g => exact r_const hk keeps falls one post hend c us g
+  | .arm false (.const c us) g => exact r_const hk keeps falls one H.ask post hend c us g
   | .arm false (.lam ty bd) g => exact ArmLam.arm_lam hk keeps falls ty bd
   | .arm false (.proj S i x) g => exact arm_proj L hs K C wm hk keeps falls hopen S i x g
   | .arm false (.bvar j) g => exact ArmBvar.arm_bvar hk keeps falls false j g

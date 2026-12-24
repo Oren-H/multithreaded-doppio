@@ -54,11 +54,11 @@ theorem cells_halfT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F2.Prove
       (ConLecheX86.Compose.FrPost.C16.pinsEntry (ConLecheX86.Prove.F9.ClCheck.Wof a) a.pins
         (g.wi : ConLecheX86.Prove.F1.PgView.LImg).sbase
         (g.wi : ConLecheX86.Prove.F1.PgView.LImg).sbuf M.cStrbuf))
-    (hcap : ConLecheX86.F2.Compose.OuterCap.CapPureM M L σ cg) :
-    ConLecheX86.F2.Compose.FrPost.PostJ.postCellsJ preB x g (ConLecheX86.Prove.F9.ClCheck.Wof a) B ∗
+    (hcap : ConLecheX86.F2.Compose.OuterCap.CapPureM M L σ cg) (hsm : x.sm = cg.small) :
+    ConLecheX86.F2.Compose.FrPost.PostJ.postCellsN preB x g (ConLecheX86.Prove.F9.ClCheck.Wof a) B ∗
       ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) l li ∗
       ConLecheX86.Hand.Kept.TblHead.tblNS (ConLecheX86.Prove.F9.ClCheck.Wof a) mi ∗
-      ConLecheX86.F2.Compose.OuterCap.capWords (ConLecheX86.Prove.F9.ClCheck.Wof a) cg ∗
+      ConLecheX86.F2.Compose.OuterCap.capWordsNS (ConLecheX86.Prove.F9.ClCheck.Wof a) cg ∗
       FrF5K M a ⊢
       (((ConLecheX86.Prove.F1.Decl.DeclCells (ConLecheX86.Prove.F9.ClCheck.Wof a)
             ((ConLecheX86.F2.Prove.F1.PgView.lineFc M.cStrbuf).d g.wi) ∗
@@ -68,7 +68,9 @@ theorem cells_halfT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F2.Prove
         ConLecheX86.Prove.F9.Decl.OrderCells (ConLecheX86.Prove.F9.ClCheck.Wof a) x.o.ob
           (g.ord.map (BitVec.ofNat 32))) ∗ XT H (ConLecheX86.Prove.F9.ClCheck.Wof a) g.ids g.hi) ∗ anyHeap := by
   unfold XT
-  refine ConLecheX86.F2.Compose.FrPost.PostJ.cells_drop ?_
+  refine ConLecheX86.F2.Compose.FrPost.PostJ.cells_drop_small ?_
+  rw [hsm, sepConj_left_comm _ (ConLecheX86.Compose.FrPostM.keptEntryExtraM _ _ _ _), sepConj_left_comm _ (ConLecheX86.Hand.Kept.TblHead.tblNS _ _),
+    ← sepConj_assoc _ (ConLecheX86.F2.Compose.OuterCap.capWordsNS _ _), ← ConLecheX86.F2.Compose.OuterCap.capWords_small]
   generalize hS : ConLecheX86.Prove.F9.ClCheck.Wof a = S at hW hal hpure hpacc ⊢
   have hF : FrF5K M a = FrLayout5K M S a.b.size ∗ ConLecheX86.Compose.FrPost.FrRO a ∗ anyHeap := by
     rw [FrF5K, hS]
@@ -109,7 +111,7 @@ theorem cells_halfT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F2.Prove
     ConLecheX86.Prove.Store.pointsToWords32_append, List.length_map, ConLecheX86.Compose.FrPost.FrRO, hpa, hpl,
     hlit]
   have hmono := sepConj_mono_left (Q :=
-      ConLecheX86.Prove.F10.BiInit.RoCells x.bi.ws x.bi.bs ∗ ConLecheX86.Prove.F1.Apply.IdCells S g.ids ∗
+      ConLecheX86.Prove.F10.BiInit.RoCells x.bi.ws x.bi.bs ∗ ConLecheX86.F2.Compose.FrPost.IdCellsN.IdCellsN S g.ids ∗
       ConLecheX86.F2.Prove.F10.FrMainC16.Fixed preB x S ∗ ((S + 1104#64) ↦₆₄ 5#64) ∗ H.cells S g.hi ∗
       ConLecheX86.Prove.Store.pointsToWords32 (x.o.ob + BitVec.ofNat 64 (4 * g.ord.length))
         (x.o.cells.drop g.ord.length) ∗

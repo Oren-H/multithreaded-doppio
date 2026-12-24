@@ -10,7 +10,7 @@ open ConLecheX86.F2.Prove.F9.ClCheckCap (TierI TierLaw)
 open ConLecheX86.Prove.F9.Flush (FlushI)
 open ConLecheX86.F2.Compose.ValueM (mapAtOf)
 
-variable [XHost]
+variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 namespace ConLecheX86.F2.Compose.Supply.HclImcMAt
 
@@ -45,9 +45,11 @@ theorem armOkAt_small {a : CallArgs} (h : ¬ ConLecheX86.F2.Model.Layout.W_END �
       ConLecheX86.F2.Prove.F9.ClCheckCap.tierOkSm (L2 := (mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M.arenaWords :=
   if_neg h
 
+omit [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 theorem armTIAt_full {TIs TIf : ∀ a : CallArgs, TierI (MMi a).I} {a : CallArgs}
     (h : ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw) : armTIAt TIs TIf a = TIf a := dif_pos h
 
+omit [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 theorem armTIAt_small {TIs TIf : ∀ a : CallArgs, TierI (MMi a).I} {a : CallArgs}
     (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw) : armTIAt TIs TIf a = TIs a := dif_neg h
 
@@ -76,8 +78,6 @@ theorem armGtRAt_full {a : CallArgs} (h : ConLecheX86.F2.Model.Layout.W_END ≤ 
 theorem armGtRAt_small {a : CallArgs} (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw) :
     armGtRAt L TIs TIf smallLawAt fullLawAt a = (smallLawAt a h).GtR := dif_neg h
 
-/-- **The front's exit fact per call, by arm** (form (Q)), named apart from the law so that the tiers' `hFp` can
-read it back. -/
 noncomputable def armFpAt (a : CallArgs) : (MMi a).I.P.St → (MMi a).I.G → Prop :=
   if h : ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw then (fullLawAt a h).Fp
   else (smallLawAt a h).Fp
@@ -114,6 +114,12 @@ noncomputable def armLawAt (a : CallArgs) :
       exact (fullLawAt a h).live
     · rw [armTIAt_small h, armTierAt_small h, armGtRAt_small L TIs TIf smallLawAt fullLawAt h]
       exact (smallLawAt a h).live
+  own := by
+    by_cases h : ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw
+    · rw [armTierAt_full h, armGtRAt_full L TIs TIf smallLawAt fullLawAt h]
+      exact (fullLawAt a h).own
+    · rw [armTierAt_small h, armGtRAt_small L TIs TIf smallLawAt fullLawAt h]
+      exact (smallLawAt a h).own
   lo := by
     by_cases h : ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw
     · rw [armGtRAt_full L TIs TIf smallLawAt fullLawAt h]

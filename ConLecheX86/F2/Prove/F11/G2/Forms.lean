@@ -150,9 +150,6 @@ def ctorsC (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.G2.CtorsA) :=
 def idxC (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.G2.ShA) :=
   ibC T (ConLecheX86.Prove.F11.G2.idxSig nd) (fun x fe => @checkBlockIdxSortsF2 RState T.I x.mode fe x.p x.p.members)
 
-def boundC (FA : RO → BitVec 64 → BlockShape → Prop) (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.G2.ShA) :=
-  ibC T (ConLecheX86.Prove.F11.G2.boundSig FA nd) (fun x fe => @checkBlockBoundF2 RState T.I x.mode fe x.p)
-
 def consC (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.G2.ShA) :=
   ibC T (ConLecheX86.Prove.F11.G2.consSig nd) (fun x _ => @bumpLGenN RState T.I (x.p.ctorGroups.foldl (fun n cg => n + cg.2.length) 0))
 

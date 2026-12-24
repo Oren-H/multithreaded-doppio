@@ -19,12 +19,40 @@ theorem probeAt_lt (lg n d : Nat) : probeAt lg n d < 2 ^ lg := by
 
 theorem probeAt_zero (lg n : Nat) (hlg : lg ≤ 64) : probeAt lg n 0 = homeOf lg n := by
   unfold probeAt
-  rw [Nat.add_zero]
+  rw [Nat.zero_mul, Nat.add_zero]
   exact Nat.mod_eq_of_lt (homeOf_lt lg n hlg)
 
-theorem probeAt_succ (lg n d : Nat) : probeAt lg n (d + 1) = (probeAt lg n d + 1) % 2 ^ lg := by
+theorem probeAt_succ (lg n d : Nat) : probeAt lg n (d + 1) = (probeAt lg n d + (stepW n).toNat) % 2 ^ lg := by
   unfold probeAt
-  rw [Nat.mod_add_mod, Nat.add_assoc]
+  rw [Nat.mod_add_mod, Nat.succ_mul, Nat.add_assoc]
+
+/-- A key's step is odd. -/
+theorem stepW_odd (n : Nat) : (stepW n).toNat % 2 = 1 := by
+  have h : (stepW n).getLsbD 0 = true := by
+    unfold stepW
+    rw [BitVec.getLsbD_or]
+    simp
+  rw [BitVec.getLsbD, Nat.testBit_zero, decide_eq_true_eq] at h
+  exact h
+
+theorem stepW_coprime (lg n : Nat) : Nat.Coprime (2 ^ lg) (stepW n).toNat := by
+  refine Nat.Coprime.pow_left lg ?_
+  rw [Nat.coprime_comm, Nat.Coprime, Nat.gcd_comm, Nat.gcd_rec, stepW_odd]
+  exact Nat.gcd_one_left 2
+
+/-- **The machine's step**: the slot's index and the key's step added, the mask taken. -/
+theorem probeAt_next (lg n d : Nat) (hlg : lg ≤ 64) :
+    (stepW n + BitVec.ofNat 64 (probeAt lg n d)) &&& BitVec.ofNat 64 (2 ^ lg - 1) =
+      BitVec.ofNat 64 (probeAt lg n (d + 1)) := by
+  have h64 : 2 ^ lg ≤ 2 ^ 64 := Nat.pow_le_pow_right (by omega) hlg
+  have hpos := Nat.two_pow_pos lg
+  have hP := probeAt_lt lg n d
+  have hP1 := probeAt_lt lg n (d + 1)
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.add_comm, BitVec.toNat_and, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
+    Nat.mod_eq_of_lt (a := probeAt lg n d) (by omega), Nat.mod_eq_of_lt (a := 2 ^ lg - 1) (by omega),
+    Nat.mod_eq_of_lt (a := probeAt lg n (d + 1)) (by omega), Nat.and_two_pow_sub_one_eq_mod, probeAt_succ,
+    Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 hlg)]
 
 /-- The key half of an IX slot, for any position. -/
 theorem lo32_ixEnc_mod (n p : Nat) : lo32 (ixEnc n p) = n % 2 ^ 32 := by
@@ -66,15 +94,20 @@ private theorem getD_eq_getElem' {l : List (BitVec 64)} {i : Nat} {x : BitVec 64
 
 /-- The probe sequence is periodic with period `2^lg`. -/
 theorem probeAt_mod (lg n d : Nat) : probeAt lg n d = probeAt lg n (d % 2 ^ lg) := by
+  have h : d * (stepW n).toNat % 2 ^ lg = d % 2 ^ lg * (stepW n).toNat % 2 ^ lg :=
+    (Nat.mod_mul_mod d _ _).symm
   unfold probeAt
-  rw [Nat.add_mod_mod]
+  rw [Nat.add_mod, h, ← Nat.add_mod]
 
 private theorem probeAt_inj_le {lg n e₁ e₂ : Nat} (h12 : e₁ ≤ e₂) (h2 : e₂ < 2 ^ lg)
     (h : probeAt lg n e₁ = probeAt lg n e₂) : e₁ = e₂ := by
   unfold probeAt at h
   have h3 := Nat.sub_mod_eq_zero_of_mod_eq h.symm
-  have h4 : homeOf lg n + e₂ - (homeOf lg n + e₁) = e₂ - e₁ := by omega
-  rw [h4, Nat.mod_eq_of_lt (by omega)] at h3
+  have h4 : homeOf lg n + e₂ * (stepW n).toNat - (homeOf lg n + e₁ * (stepW n).toNat) = (e₂ - e₁) * (stepW n).toNat := by
+    rw [Nat.sub_mul]; omega
+  rw [h4] at h3
+  have h5 := (stepW_coprime lg n).dvd_of_dvd_mul_right (Nat.dvd_of_mod_eq_zero h3)
+  have h6 := Nat.eq_zero_of_dvd_of_lt h5 (by omega)
   omega
 
 /-- The first `2^lg` probes are pairwise distinct. -/

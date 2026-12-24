@@ -61,9 +61,6 @@ open ConLecheX86.F2.Prove.F11.G4.Part144.Mt
 the stepping tactics see the blocks (they unfold the code's definition one step). -/
 scoped notation "mtCodeF2" => F2.Prove.F11.G4.P6.MinorTy.code
 
-theorem code_eq_text : mtCodeF2 = ConLecheX86.Text.F2.fn.ib_class_minor_ty :=
-  F2.Prove.F11.G4.P6.MinorTy.code_eq_text
-
 variable [XHost] (T : TierI)
 
 /-! ## The ghost of a cut -/

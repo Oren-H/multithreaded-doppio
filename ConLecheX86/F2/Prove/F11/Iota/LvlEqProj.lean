@@ -35,7 +35,6 @@ import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Iota.LvlEqCuts
 
 open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -62,9 +61,9 @@ theorem r_proj [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLec
   obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hkept, hS, hB, hlim, hge, hφn, hφt, hacc, harea, hN, hbx, hbp,
     hrep, hgeo, hext, hφ, hext_pk⟩, hab, hva, hvb, hF, hFx, hM⟩ := hpre
   have hacc' : KAcc V x.S x.B xc := hacc.of_geom hgeo
-  have hBw : WrOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hB]; exact hacc'.1.2.1
-  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := RdOK.of_wr hBw
-  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 1048576 := rfl; omega
+  have hBw : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hB]; exact hacc'.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBw
+  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 331776 := rfl; omega
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
   rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by bv_omega] at hsr hsw
   have hwf := hrep.1.wf

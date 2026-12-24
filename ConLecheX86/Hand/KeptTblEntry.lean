@@ -26,7 +26,8 @@ def tblEntry (M : LMap) (W : BitVec 64) (inl : Nat) : TblImg where
   base2 := at' W M.inst + nb (2 ^ lgInstM M inl * 8)
   ws2 := List.replicate (2 ^ lgInstM M inl) 0#64
   ws3 := List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0
-  fr := ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' W M.pwm) (at' W M.xstk) (at' W (M.xstk + M.cXstk))
+  fr := ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' W M.pwm) (at' W M.xstk) (at' W (M.xstk + M.cXstk)) (at' W M.ask) (at' W M.pair2)
+  num := ConLecheX86.F2.Prove.Walk.Wn.numEntry
 
 /-- **The tables' place at the entry**: at either map the layout chooses, an 8-aligned state block whose map does not
 wrap gives `tblEntry` its place (`EntryNeed.geom`). The INST log is at least `C_SIDE_MINLOG` (10) and at most

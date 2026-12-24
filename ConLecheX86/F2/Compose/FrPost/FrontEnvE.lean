@@ -4,6 +4,7 @@ import ConLecheX86.F2.Compose.FrPost.FrameJ5
 import ConLecheX86.F2.Compose.FrPost.EnvFitEntry
 import ConLecheX86.F2.Compose.Supply.TwinModelAt
 import ConLecheX86.F2.Store.FrontPads2
+import ConLecheX86.F2.Compose.ValueFamilyMText
 
 open Kraken.X64
 
@@ -37,7 +38,6 @@ theorem E_apply {a : CallArgs} {g : (IM a).G} (h : E a g)
     FrontEnvAt (mapAtOf a).M (mapAtOf a).Lw a.b.size g :=
   (h hL).1
 
-/-- `E` applied - the small arm's side: the front's pads (form (Q)). -/
 theorem E_pads {a : CallArgs} {g : (IM a).G} (h : E a g)
     (hL : (mapAtOf a).Lw < ConLecheX86.F2.Model.Layout.W_END) : FrontPadsExit a g :=
   (h hL).2

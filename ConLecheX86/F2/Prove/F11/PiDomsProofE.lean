@@ -117,7 +117,7 @@ theorem pde_entry {k : Nat} (hk : XInfixAt code k) {nd : Nat} (hnd : 64 ≤ nd)
     have he32 : x.a.e < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep.1.wf2 hle
     xcut (.loop [] x.a.e x.σ x.x x.φ ws)
     · refine ⟨⟨?_, ?_, ?_, ?_, ?_, h140, h150, rfl, hkept⟩,
-        ⟨@Run.zero RState T.I _ _ _, Nat.zero_le _, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+        ⟨@Run.zero RState T.I _ _ _, Nat.zero_le _, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
           Nat.le_refl _, fun _ _ _ => rfl, fun _ hh => by simp at hh, hle⟩,
         ⟨by rw [← h140]; exact h14, by rw [← h150]; exact h15, hlive, hws1, hws2, h62, hφ, hlim,
           hsp' ▸ hneed', hroom, hroom', hka, hra0, hsp' ▸ harea, hsp' ▸ hal⟩⟩
@@ -166,7 +166,7 @@ theorem pde_loop {k : Nat} (hk : XInfixAt code k) {nd dI : Nat} (hnd : 64 + dI �
   have ht56 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 56#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   have hacc := hfix.acc.of_geom hok.geo
-  have hBw : WrOK s.regs.r15.toBitVec (4 * xj.img.us.length) := hB' ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * xj.img.us.length) := hB' ▸ hacc.1.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (show (σj.store.viewE? ej).isSome = true from hok.cur)
   have hsp3 : ej + 3 ≤ xj.img.us.length := viewE_span hok.rep.1 hv
   have hr12 : s.regs.r12.toBitVec.toNat + 3 ≤ xj.img.us.length := by rw [h12]; exact hsp3
@@ -396,18 +396,5 @@ theorem pde_meets_code {k : Nat} (hk : XInfixAt code k) {nd dI : Nat} (hnd : 64 
       | .entry => pde_entry T hk (by omega) ha x R ra t
       | .loop ds ej σj xj φj src => pde_loop T hk hnd hi x R ra t ds ej σj xj φj src)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc, hstk⟩ hmem
-
-/-- **`ib_target_pi_doms_with` meets `piDomsEC T nd` (THE RESULT, the env-keeping second theorem).** The code the
-reader reads from the pinned text `ib_target_pi_doms_with`, placed anywhere in any host program, meets
-`piDomsC T nd`'s contract in the form `ibEC` with the exit fact `x'.env = a.x.env`: the statement of
-`PiDomsProof.ib_target_pi_doms_with_meets` with the environment's image kept. Relative to `ibAllocC` at `ib_alloc`
-and `Leaf.inst1IK T dI` at `inst1_m`, with `64 + dI ≤ nd`. -/
-theorem ib_target_pi_doms_with_meetsE {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_pi_doms_with k)
-    (T : TierI) (nd dI : Nat) (hnd : 64 + dI ≤ nd)
-    (ha : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hi : (ConLecheX86.F2.Prove.F11.Leaf.inst1IK T dI).Meets 0 (Kraken.Labels.label! "inst1_m")) :
-    (ConLecheX86.F2.Prove.F11.G4T.ACallees.piDomsEC T nd).Meets 0 (Kraken.Labels.label! "ib_target_pi_doms_with") :=
-  pde_meets_code T (code_eq_text ▸ hk) hnd ha hi
 
 end ConLecheX86.F2.Prove.F11.G4.PiDomsProofE

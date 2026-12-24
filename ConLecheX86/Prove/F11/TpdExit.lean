@@ -11,7 +11,7 @@ namespace ConLecheX86.Prove.F11.PartTpd
 
 open ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.TargetParamsDefeq
-open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code code_eq_text)
+open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code)
 
 variable (T : TierI)
 

@@ -46,7 +46,7 @@ namespace ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T ConLecheX86.Prove.F11.G4T.IbTargetMajorOf
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code)
 
 /-- No member named `I`. -/
 theorem findIdx_none {p : BlockShape} {I : Handle}
@@ -153,7 +153,7 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd) (a
     obtain ⟨hcgI, hcgU, hcg4⟩ := ConLecheX86.F2.Prove.F11.Blk.cgNode_const hrep.1.wf2 hrep.1.arena hsp_ok.2.2.2
     have hidx1 : s.regs.rax.toBitVec.toNat + 3 < a.x.img.us.length := by
       have h4 := hcg4; (try simp only [Handle] at h4); rw [hax]; omega
-    have hacc' : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hB15]; exact RdOK.of_wr hka.1.2.1
+    have hacc' : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hB15]; exact hka.1.2.1
     have hhl : 8 < a.a.hdr.length := by rw [hshp.1]; decide
     have hrh' : RdOK s.regs.rbx.toBitVec (8 * a.a.hdr.length) := by rw [hbx]; exact hrh
     have hrec : 4 < ((a.a.mw.drop (5 * s.regs.rdx.toBitVec.toNat)).take 5).length := by

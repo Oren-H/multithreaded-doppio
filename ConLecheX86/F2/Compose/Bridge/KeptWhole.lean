@@ -2,7 +2,6 @@ import ConLecheX86.F2.Compose.Bridge.KeptDefs
 import ConLecheX86.Compose.LinkF8.Ct
 import ConLecheX86.Compose.LinkF8.CtCross
 import ConLecheX86.Compose.LinkF8.Cross11
-import ConLecheX86.Prove.Kept.ModelT12
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -25,7 +24,6 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Flush.Below.Grow2
-import ConLecheX86.Compose.Bridge.KeptDefs
 
 open Kraken.X64
 
@@ -104,25 +102,26 @@ theorem putWords_l2 {st : Store} (hwf : st.WF2) {us us' : List (BitVec 32)} (hw 
 theorem T89Rel.putStep {σ σ' : RState} {us us' : List (BitVec 32)} (hr : ConLecheX86.F2.Prove.View.T89Rel σ us) (hwf : σ.store.WF2)
     (hst : σ'.store = { σ.store with res := σ'.store.res }) (h1 : σ'.constTy = σ.constTy)
     (h2 : σ'.constVal = σ.constVal) (hw : ConLecheX86.F2.Compose.Bridge.Kept.PutWords σ.store us us') : ConLecheX86.F2.Prove.View.T89Rel σ' us' :=
-  ConLecheX86.F2.Compose.LinkF8.T89Rel.grow hr h1 h2 (by rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩)
+  ConLecheX86.F2.Compose.LinkF8.T89Rel.grow hr h1 h2 (by rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩)
     (fun _ hc => putWords_c3 hwf hw hc) (fun _ hc hc' => absurd (by rw [hst] at hc; exact hc) hc')
 
 /-- **T11 through a put.** -/
 theorem T11Rel.putStep {σ σ' : RState} {us us' : List (BitVec 32)} (hr : ConLecheX86.F2.Prove.View.T11Rel σ us) (hwf : σ.store.WF2)
     (hst : σ'.store = { σ.store with res := σ'.store.res }) (h1 : σ'.lsimp = σ.lsimp) (h2 : σ'.lnz = σ.lnz)
     (hw : ConLecheX86.F2.Compose.Bridge.Kept.PutWords σ.store us us') : ConLecheX86.F2.Prove.View.T11Rel σ' us' :=
-  ConLecheX86.F2.Compose.LinkF8.T11Rel.grow hr h1 h2 (by rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩)
+  ConLecheX86.F2.Compose.LinkF8.T11Rel.grow hr h1 h2 (by rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩)
     (fun _ hl => putWords_l2 hwf hw hl) (fun _ hl hl' => absurd (by rw [hst] at hl; exact hl) hl')
 
 /-- **A put keeps the whole view's kept part**, with the new X-map, PAIR, T15 and side-table
 images (T15's `LocRel` and the `KRel` of the new state are the caller's). -/
 theorem keptOKW_putStep {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {k : ConLecheX86.F2.Prove.View.KeptW} {σ σ' : RState} {t : XImg}
-    {p : PairImg} {l : LImg} {m1 m2 : SideImg} (hk : ConLecheX86.F2.Prove.View.KeptOKW L2 fe img k σ) (hok : StoreImgOK2 σ.store img)
-    (hs : ConLecheX86.F2.Compose.Bridge.Kept.PutStep σ σ' img img') (hr : ConLecheX86.F2.Prove.Kept.KRel L2 σ' img'.us m1 m2 t p) (hl : LocRel σ' l)
+    {p : PairImg} {h : ConLecheX86.F2.Prove.Kept.PairHome.HImg} {l : LImg} {m1 m2 : SideImg} (hk : ConLecheX86.F2.Prove.View.KeptOKW L2 fe img k σ) (hok : StoreImgOK2 σ.store img)
+    (hs : ConLecheX86.F2.Compose.Bridge.Kept.PutStep σ σ' img img') (hr : ConLecheX86.F2.Prove.Kept.KRel L2 σ' img'.us m1 m2 t p h) (hl : LocRel σ' l)
     (g1 : t.mbase = k.x.mbase) (g3 : t.rbase = k.x.rbase) (g5 : p.base = k.p.base)
-    (g7 : l.base = k.l.base) (g9 : m1.base = k.t1m.base) (g10 : m1.lg = k.t1m.lg)
-    (g11 : m2.base = k.t2m.base) (g12 : m2.lg = k.t2m.lg) :
-    ConLecheX86.F2.Prove.View.KeptOKW L2 fe img' { k with x := t, p := p, l := l, t1m := m1, t2m := m2 } σ' := by
+    (g7 : l.base = k.l.base) (g9 : (m1.base, m1.bbase) = (k.t1m.base, k.t1m.bbase)) (g10 : m1.lg = k.t1m.lg)
+    (g11 : m2.base = k.t2m.base) (g12 : m2.lg = k.t2m.lg)
+    (hnb : h.num + fe.ovl.length ≤ ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT + C_OVL) :
+    ConLecheX86.F2.Prove.View.KeptOKW L2 fe img' { k with x := t, p := p, l := l, t1m := m1, t2m := m2, mem := k.mem.setHome h } σ' := by
   obtain ⟨⟨hst, -, hw⟩, hσ⟩ := hs
   have hwf := hok.wf2
   have eTy : σ'.constTy = σ.constTy := by rw [hσ]
@@ -147,11 +146,12 @@ theorem keptOKW_putStep {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {k : ConL
       lbound := by
         show l.gen + fe.ovl.length ≤ LM_GEN_LIMIT + C_OVL
         rw [hl.gen, eGen, ← hk.lrel.gen]; exact hk.lbound
+      hbound := ⟨hnb, hk.hbound.2⟩
       lbvLen := hk.lbvLen
       lbvFit := hk.lbvFit
       lbvOK := by
         rw [hst]
-        exact ConLecheX86.F2.Prove.View.lbvOK_ext hk.lbvOK hwf ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+        exact ConLecheX86.F2.Prove.View.lbvOK_ext hk.lbvOK hwf ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
       geom :=
         ConLecheX86.F2.Prove.View.KeptGeomOK.of_parts hk.geom
           ⟨g1, g3, by rw [hr.x.lg, show σ'.xLog = σ.xLog from by rw [hσ], hk.krel.x.lg],
@@ -159,17 +159,17 @@ theorem keptOKW_putStep {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {k : ConL
           ⟨g5, by rw [hr.pair.lg, show σ'.pairLog = σ.pairLog from by rw [hσ], hk.krel.pair.lg]⟩
           ⟨rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩
           ⟨g7, by rw [hl.lg, show σ'.localLog = σ.localLog from by rw [hσ], hk.lrel.lg]⟩ rfl rfl
-          ⟨g9, g10⟩ ⟨g11, g12⟩ }
+          ⟨(Prod.mk.inj g9).1, g10⟩ ⟨g11, g12⟩ }
 
 /-- The kept geometry of a put: the new X-map, PAIR, T15 and side tables at the old places and sizes, the rest
 unchanged. -/
-theorem keptGeomW_put {k : ConLecheX86.F2.Prove.View.KeptW} {t : XImg} {p : PairImg} {l : LImg} {m1 m2 : SideImg} (g1 : t.mbase = k.x.mbase)
+theorem keptGeomW_put {k : ConLecheX86.F2.Prove.View.KeptW} {t : XImg} {p : PairImg} {h : ConLecheX86.F2.Prove.Kept.PairHome.HImg} {l : LImg} {m1 m2 : SideImg} (g1 : t.mbase = k.x.mbase)
     (g2 : t.slots.length = k.x.slots.length) (g3 : t.rbase = k.x.rbase) (g4 : t.recs.length = k.x.recs.length)
-    (g5 : p.base = k.p.base) (g6 : p.ws.length = k.p.ws.length) (g7 : l.base = k.l.base)
-    (g8 : l.ws.length = k.l.ws.length) (g9 : m1.base = k.t1m.base) (g10 : m1.lg = k.t1m.lg)
+    (g5 : p.base = k.p.base) (g6 : p.ws.length = k.p.ws.length) (gh1 : h.base = k.mem.fr.home.base) (gh2 : h.ws.length = k.mem.fr.home.ws.length) (g7 : l.base = k.l.base)
+    (g8 : l.ws.length = k.l.ws.length) (g9 : (m1.base, m1.bbase) = (k.t1m.base, k.t1m.bbase)) (g10 : m1.lg = k.t1m.lg)
     (g11 : m2.base = k.t2m.base) (g12 : m2.lg = k.t2m.lg) :
-    ConLecheX86.F2.Prove.View.keptGeomW k { k with x := t, p := p, l := l, t1m := m1, t2m := m2 } :=
+    ConLecheX86.F2.Prove.View.keptGeomW k { k with x := t, p := p, l := l, t1m := m1, t2m := m2, mem := k.mem.setHome h } :=
   ⟨g1, g2, g3, g4, g5, g6, rfl, rfl, rfl, rfl, rfl, rfl, g7, g8, rfl, g9, g10, g11, g12,
-    ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩
+    ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.setHome _ gh1 gh2⟩
 
 end ConLecheX86.F2.Compose.Bridge.Kept

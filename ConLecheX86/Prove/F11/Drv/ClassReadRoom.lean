@@ -13,8 +13,6 @@ namespace ConLecheX86.Prove.F11.Drv.ClassReadRoom
 
 variable {σ : Type} [IndCtx σ] [IndLaw σ]
 
-open ConLecheX86.Prove.F11.G4.Part144.EntryModel (classReadSlot_ok_w90)
-
 /-- The decoded type of a live handle of a well-formed store. -/
 theorem decode_of_live {st : Store} (hwf : st.WF) {h : Handle} (hl : LiveE st h) :
     ∃ E, st.decodeE h = some E := by

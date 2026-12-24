@@ -18,7 +18,7 @@ open ConLecheX86.Prove.F11
 
 namespace ConLecheX86.Prove.F11.NestN
 
-open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc nsOut nsOutR KeyRO KeyPRO ProgRO OutsCells nkCode)
+open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc nsOutR KeyRO KeyPRO ProgRO OutsCells nkCode)
 
 /-! ## The callees in the knot form -/
 
@@ -46,9 +46,6 @@ structure WFA where
 /-- Its registers: the term, live. -/
 def WFA.regs (σ : RState) (x : WFA) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec.toNat = x.e ∧ LiveE σ.store x.e
-
-/-- A number answer in `rax`. -/
-def resN (v : Nat) (_ : RState) (s : MachineData) : Prop := s.regs.rax.toBitVec.toNat = v
 
 /-- `ib_nest_canon_crest(rdi names, rsi k, rdx us, rcx n, r8 cty)`: the names list (read-only), the level list, the
 parameter count, the type. -/
@@ -81,28 +78,6 @@ section Callees
 
 variable [XHost] (T : TierI)
 
-def instLPK (nd : Nat) : Contract (KArgs T.V ILPA) :=
-  rmC T.V { regs := ILPA.regs, res := resH, xcells := fun x => x.b.cells,
-            xacc := fun x => x.b.acc ∧ x.b.top ≤ x.b.bw.length ∧ x.b.bb.toNat + 8 * x.b.bw.length < 2 ^ 64,
-            need := nd }
-    (fun x _ _ => @instLPFast RState T.I coreWalkFuel x.ks x.us x.e) fuelTop
-
-/-- **`ib_walk_fuel(rdi e)`**: M4b's `whnfWalkFuel e` at `T.I`. -/
-def walkFuelK (nd : Nat) : Contract (KArgs T.V WFA) :=
-  rmC T.V { regs := WFA.regs, res := resN, need := nd } (fun x _ _ => @whnfWalkFuel RState T.I x.e) fuelTop
-
-/-- **`ib_nest_canon_crest`**: M4b's `nestCanonCrest names us n cty` at `T.I`; `rax` the handle
-or `0` for none (`resOH`); the names read-only. -/
-def canonCrestK (nd : Nat) : Contract (KArgs T.V CCA) :=
-  rmC T.V { regs := CCA.regs, res := resOH, xcells := fun x => HsRO x.nA x.hs, need := nd }
-    (fun x _ _ => @nestCanonCrest RState T.I x.hs x.us x.n x.cty) fuelTop
-
-/-- **`ib_nest_occ`**, the names READ-ONLY: M4b's `nestOcc names lo hi e` at `T.I`, `eax`
-0/1. -/
-def nestOccKR (nd : Nat) : Contract (KArgs T.V NOA) :=
-  rmC T.V { regs := NOA.regs, res := resB, xcells := fun x => HsRO x.nA x.hs, need := nd }
-    (fun x _ _ => @nestOcc RState T.I x.hs x.lo x.hi x.e) fuelTop
-
 end Callees
 
 /-! ## `ib_pi_doms_occ` (the helper in ib_nest_uniform.s) -/
@@ -127,17 +102,6 @@ section Own
 
 variable [XHost] (T : TierI)
 
-/-- `ib_pi_doms_occ`: `eax` 0/1; the names handed back; the room untouched; guarded (need 0). -/
-def pdSig : ISig PdA Bool where
-  regs := PdA.regs
-  res := resB
-  xcells x := HsRO x.nA x.hs
-  out _ _ _ rt rt' := ⌜rt' = rt⌝
-
-/-- **The contract of `ib_pi_doms_occ`**: M4b's `piDomsOcc names lo hi m e` at `T.I`. -/
-def pdC : Contract (IArgs T PdA) :=
-  ibC T pdSig (fun x _ => @piDomsOcc RState T.I x.hs x.lo x.hi x.m x.e)
-
 /-! ## `ib_nest_uniform` -/
 
 /-- The ghost of `ib_nest_uniform(rdi X, rsi C, rdx n)`: BLOCK (the constructors' LPS lists), the NCTX and its holes, the walk's context, the CS array's
@@ -158,17 +122,6 @@ def CtorsLive (st : Store) (ctx : NestCtx) (cs : List (CValH × Nat)) : Prop :=
 def UA.regs (σ : RState) (x : UA) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = x.X ∧ t.regs.rsi.toBitVec = x.C ∧ t.regs.rdx.toBitVec.toNat = x.css.flatten.length ∧
     CtorsLive σ.store x.ctx x.css.flatten
-
-def uniSig : ISig UA Unit where
-  regs := UA.regs
-  res _ _ _ := True
-  xcells x := NctxFix x.X x.ctx x.holes ∗ CsRO x.C x.css.flatten x.b.LpsL ∗ x.b.cells
-  xacc x := x.b.acc ∧ x.b.top ≤ x.b.bw.length ∧ x.b.bb.toNat + 8 * x.b.bw.length < 2 ^ 64
-
-/-- **The contract of `ib_nest_uniform`**: M4b's `nestUniform ctx css` at `T.I`; a REJECT
-of the model (`.invalid` at the first failing constructor) is the text's `cl_reject`, a give-up. -/
-def uniC : Contract (IArgs T UA) :=
-  ibC T uniSig (fun x _ => @nestUniform RState T.I x.ctx x.css)
 
 /-! ## `ib_nest_root` -/
 
@@ -192,19 +145,6 @@ def RtA.regs (σ : RState) (x : RtA) (t : MachineData) : Prop :=
     (∀ d ∈ x.ctx.params, LiveE σ.store d) ∧ ConLecheX86.Prove.F11.Replace.FvMapOK σ.store (.holeImg x.ctx [] 0) ∧
     (∀ h ∈ x.holes, (σ.store.decodeE h).isSome) ∧
     Leaf.LiveL σ.store x.ctx.sort
-
-def rootSig : ISig RtA (List (List (List NestFieldKind × Handle)) × NestState) where
-  regs := RtA.regs
-  res v σ' _ := ∀ o ∈ v.1.flatten, LiveE σ'.store o.2
-  xcells x := NctxFix x.X x.ctx x.holes ∗ CsRO x.C x.css.flatten x.b.LpsL ∗ x.b.cells
-  xacc x := NsAcc x.X ∧ WrOK x.O (16 * x.css.flatten.length) ∧ x.b.acc ∧ x.b.top ≤ x.b.bw.length ∧
-    x.b.bb.toNat + 8 * x.b.bw.length < 2 ^ 64
-  out x v _ rt rt' := NsCells x.X v.2 ∗ OutsCells x.O v.1.flatten ∗ RoomBytes rt (rt'.toNat - rt.toNat) ∗
-    ⌜Nest.NsRoomOK v.2 rt'⌝
-
-def rootC : Contract (IArgs T RtA) :=
-  ibKWC T rootSig (fun x => NsCells x.X x.ns ∗ memRegion x.O (16 * x.css.flatten.length))
-    (fun x fe => @nestRoot RState T.I x.mode fe x.ctx x.holes x.css x.ns []) (Nest.nestW T (·.ns))
 
 /-! ## `ib_nest_seeds` -/
 
@@ -245,11 +185,6 @@ def seedsSig : ISig SdA NestState where
   xcells x := NctxFix x.X x.ctx x.holes ∗ SeedsRO x.Q x.seeds
   xacc x := NsAcc x.X
   out x v _ rt rt' := nsOutR x.X v rt rt' ∗ ⌜Nest.NsRoomOK v rt'⌝
-
-/-- **The contract of `ib_nest_seeds`**: M4b's `nestSeeds mode fe ctx seeds ns` at `T.I`. -/
-def seedsC : Contract (IArgs T SdA) :=
-  ibWC T seedsSig (fun x => NsCells x.X x.ns)
-    (fun x fe => @nestSeeds RState T.I x.mode fe x.ctx x.seeds x.ns) (Nest.nestW T (·.ns))
 
 end Own
 

@@ -1,7 +1,5 @@
 import ConLecheX86.Compose.Bridge.WalkFuelK
 import ConLecheX86.F2.Compose.Bridge.WalkFitM
-import ConLecheX86.Compose.Bridge.RfvK
-import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.Compose.Bridge.MakerK
 import ConLecheX86.Compose.Bridge.KnotArmsPc
 import ConLecheX86.F2.Prove.View.WholeM
@@ -10,7 +8,6 @@ import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
 import ConLecheX86.F2.Prove.Env.Base
@@ -80,7 +77,7 @@ private theorem keptOK_walkMF {M : LMap} {fe : EnvV} {img : StoreImg2} {k : ConL
     {σ : RState} (h : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img k σ)
     {g : BitVec 32} {ws : List (BitVec 64)} (hl : ws.length = aWords) (hs : StampsLe g ws) :
     ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img (keptOfF k g ws) σ :=
-  ⟨⟨h.1.krel, h.1.t89, h.1.t11, h.1.side, h.1.leqvVals, h.1.inst, hl, hs, h.1.lrel, h.1.lbound,
+  ⟨⟨h.1.krel, h.1.t89, h.1.t11, h.1.side, h.1.leqvVals, h.1.inst, hl, hs, h.1.lrel, h.1.lbound, h.1.hbound,
     h.1.lbvLen, h.1.lbvFit, h.1.lbvOK, h.1.geom⟩, { h.2 with }⟩
 
 omit [XHost] in
@@ -135,7 +132,7 @@ theorem fvarRangeK_of_fvarRangeCM (M : LMap) (L : ConLecheX86.F2.Prove.View.Whol
   have hwl : y.x.kept.walk.length = aWords := kept_walkLenMF hrep.2.2.2.2
   have hst : StampsLe y.x.kept.gen y.x.kept.walk := kept_stampsMF hrep.2.2.2.2
   have hneed' : y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hslack' : y.lo.toNat + 1048576 ≤ y.lim.toNat := hslack
+  have hslack' : y.lo.toNat + 331776 ≤ y.lim.toNat := hslack
   have h14' : t.regs.r14.toBitVec = y.S := h14
   have h15' : t.regs.r15.toBitVec = y.B := h15
   have h32 : y.a.e < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep.1.wf2 hlive
@@ -164,7 +161,7 @@ theorem fvarRangeK_of_fvarRangeCM (M : LMap) (L : ConLecheX86.F2.Prove.View.Whol
   ·
     refine ⟨?_, ?_, ?_, ?_, ?_, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4

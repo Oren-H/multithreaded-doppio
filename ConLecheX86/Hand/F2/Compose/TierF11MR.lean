@@ -33,12 +33,10 @@ noncomputable def theTierMR (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : L
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) :
     (theTierMR M L).I = (ConLecheX86.F2.Compose.Tier.theTierR L).I := rfl
 
-/-- R copy of `tierOfM` (the marking resolve step). -/
 noncomputable def tierOfMR (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) :
     ConLecheX86.F2.Prove.F11.TierI :=
   theTierMR M V.WL
 
-/-- R copy of `tierOfM_V` (the marking resolve step). -/
 theorem tierOfM_VR (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) :
     (tierOfMR M V).V =
       ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) := rfl

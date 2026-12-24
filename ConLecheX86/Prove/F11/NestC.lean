@@ -125,19 +125,6 @@ def nkSig (nd : Nat) : ISig NKA (NestFieldKind × NestState) where
   out x v _ rt rt' := nsOutR x.C v.2 rt rt' ∗ ⌜NsRoomOK v.2 rt'⌝
   need := nd
 
-/-- **`ib_nest_cont_key`**: M4b's `nestContKey mode fe ctx fuel prog kb n us ds nPc cty ns` at the KEY's
-`(n, us, ds)`. -/
-def nckC (nd : Nat) : Contract (IArgs T NKA) :=
-  ibKWC T (nkSig nd) (fun x => NsCells x.C x.ns)
-    (fun x fe => @nestContKey RState T.I x.mode fe x.ctx x.fuel x.prog x.kb x.key.cname x.key.lvls x.key.ds x.nPc
-      x.cty x.ns) (nestW T (·.ns))
-
-/-- **`ib_nest_cont_new`**: M4b's `nestContNew mode fe ctx fuel prog kb n us ds nPc cty ns`. -/
-def ncnC (nd : Nat) : Contract (IArgs T NKA) :=
-  ibKWC T (nkSig nd) (fun x => NsCells x.C x.ns)
-    (fun x fe => @nestContNew RState T.I x.mode fe x.ctx x.fuel x.prog x.kb x.key.cname x.key.lvls x.key.ds x.nPc
-      x.cty x.ns) (nestW T (·.ns))
-
 /-! ## `ib_nest_frame(rdi ctx, rsi fuel, rdx prog, rcx hi, r8 KEY, r9 GRP)` -/
 
 structure NFA where
@@ -169,12 +156,6 @@ def nfSig (nd : Nat) : ISig NFA NestState where
   xacc x := NsAcc x.C
   out x v _ rt rt' := nsOutR x.C v rt rt' ∗ ⌜NsRoomOK v rt'⌝
   need := nd
-
-/-- **`ib_nest_frame`**: M4b's `nestFrame mode fe ctx fuel prog hi us ds nPc grp ns` at the KEY's `(us, ds)`. -/
-def nfC (nd : Nat) : Contract (IArgs T NFA) :=
-  ibKWC T (nfSig nd) (fun x => NsCells x.C x.ns)
-    (fun x fe => @nestFrame RState T.I x.mode fe x.ctx x.fuel x.prog x.hi x.key.lvls x.key.ds x.nPc x.grp x.ns)
-    (nestW T (·.ns))
 
 /-! ## `ib_nest_ctors(rdi FRAME, rsi CS, rdx n, rcx OUTS)` -/
 
@@ -229,13 +210,6 @@ def ncsSig (nd : Nat) : ISig NCsA (List (List NestFieldKind × Handle) × NestSt
   out x v _ rt rt' := OutsCells x.O v.1 ∗ nsOutR x.C v.2 rt rt' ∗ ⌜NsRoomOK v.2 rt'⌝
   need := nd
 
-/-- **`ib_nest_ctors`**: M4b's `nestCtors mode fe ctx root fuel prog hi us ds names holes cs ns []` with the FRAME's
-`(hi, us, ds, names, holes, fuel, root)`; OUTS (16 bytes per constructor, the caller's) written. -/
-def ncsC (EL : Leaf.EnvLink T.V) (nd : Nat) : Contract (IArgs T NCsA) :=
-  ibKWC T (ncsSig nd) (fun x => NsCells x.C x.ns ∗ memRegion x.O (16 * x.cs.length))
-    (fun x fe => @nestCtors RState T.I x.mode fe x.ctx x.fr.root x.fr.fuel x.prog x.fr.hi x.fr.us x.fr.ds
-      x.fr.names x.fr.holes x.cs x.ns []) (fun a => nestW T (·.ns) a ∧ NLk.tie T EL a.a.lk a.x)
-
 /-! ## `ib_nest_fields(rdi FRAME, rsi fuel, rdx nF, rcx cur, r8 kinds, r9 nds) -> rax cur'` -/
 
 structure NFdA where
@@ -269,13 +243,6 @@ def nfdSig (nd : Nat) : ISig NFdA (List NestFieldKind × List Handle × Handle �
       ⌜NsRoomOK v.2.2.2 rt'⌝
   need := nd
 
-/-- **`ib_nest_fields`**: M4b's `nestFields mode fe ctx fuel prog hi nF 0 cur ns [] []` (`hi` the FRAME's); the
-kinds and nds lists (`nF` u32 cells each, the caller's) written. -/
-def nfdC (nd : Nat) : Contract (IArgs T NFdA) :=
-  ibKWC T (nfdSig nd) (fun x => NsCells x.C x.ns ∗ memRegion x.Kp (4 * x.nF) ∗ memRegion x.Np (4 * x.nF))
-    (fun x fe => @nestFields RState T.I x.mode fe x.ctx x.fuel x.prog x.fr.hi x.nF 0 x.cur x.ns [] [])
-    (nestW T (·.ns))
-
 structure CCA where
   p : BitVec 64
   names : List Handle
@@ -293,10 +260,6 @@ def ccSig0 (nd : Nat) : ISig CCA (Option Handle) where
 
 def ccSig (nd : Nat) : ISig CCA (Option Handle) :=
   { ccSig0 nd with regs := fun σ x t => (ccSig0 nd).regs σ x t ∧ x.names.length < 2 ^ 59 }
-
-/-- **`ib_nest_canon_crest`**: M4b's `nestCanonCrest names us n cty`. -/
-def nccC (nd : Nat) : Contract (IArgs T CCA) :=
-  ibC T (ccSig nd) (fun x _ => @nestCanonCrest RState T.I x.names x.us x.n x.cty)
 
 structure CrA where
   p : BitVec 64
@@ -316,22 +279,9 @@ def crSig0 (nd : Nat) : ISig CrA (Option Handle) where
   xcells x := HsRO x.p x.names ∗ Rfv.FvOwn x.fm (.keyMap x.ds x.holes)
   need := nd
 
-/-- `crSig0` with `|names| < 2^59` (as `ccSig`): no instruction asks `|names| < 2^32`; `|grp|` is a quad (ib_nest_pos.s:746, :821); `ib_replace_apps`' `n + |names| ≤ 2^64` holds from `n = |ds| < 2^32` (the text tests it, ib_nest_crest.s:70-72) and `|names| < 2^59`. -/
+/-- `crSig0` with `|names| < 2^59` (as `ccSig`): no instruction asks `|names| < 2^32`; `|grp|` is a quad; `ib_replace_apps`' `n + |names| ≤ 2^64` holds from `n = |ds| < 2^32` (the text tests it, ib_nest_crest.s:70-72) and `|names| < 2^59`. -/
 def crSig (nd : Nat) : ISig CrA (Option Handle) :=
   { crSig0 nd with regs := fun σ x t => (crSig0 nd).regs σ x t ∧ x.names.length < 2 ^ 59 }
-
-/-- **`ib_nest_crest`**: M4b's `nestCrest names us ds holes cty` (the map record `fm` = `keyMap ds holes`, owned:
-the FRAME's inline FVMAP). -/
-def ncrC (nd : Nat) : Contract (IArgs T CrA) :=
-  ibC T (crSig nd) (fun x _ => @nestCrest RState T.I x.names x.us x.ds x.holes x.cty)
-
-def nccKC (nd : Nat) : Contract (IArgs T CCA) :=
-  ibEC T (ccSig nd) (fun x _ => @nestCanonCrest RState T.I x.names x.us x.n x.cty) (fun _ => True)
-    (fun a _ _ x' => x'.env = a.x.env)
-
-def ncrKC (nd : Nat) : Contract (IArgs T CrA) :=
-  ibEC T (crSig nd) (fun x _ => @nestCrest RState T.I x.names x.us x.ds x.holes x.cty) (fun _ => True)
-    (fun a _ _ x' => x'.env = a.x.env)
 
 /-- `c` with its arguments restricted by `P` on the ghost; `pre`, `post`, `res`, `ends`, `acc` unchanged. -/
 def restrictC {α : Type} (c : Contract α) (P : α → Prop) : Contract α :=
@@ -352,37 +302,6 @@ theorem Meets.restrict {α : Type} {c : Contract α} {d : Nat} {e : Int64} (P : 
   intro x R ra t hcall hargs hacc hstk
   exact h x R ra t hcall hargs.1 hacc hstk
 
-def npCf (nd f : Nat) : Contract (IArgs T NPA) := restrictC (npC T nd) (fun a => a.a.fuel ≤ f)
-def ncCf (nd f : Nat) : Contract (IArgs T NCA) := restrictC (ncC T nd) (fun a => a.a.fuel ≤ f)
-def nckCf (nd f : Nat) : Contract (IArgs T NKA) := restrictC (nckC T nd) (fun a => a.a.fuel ≤ f)
-def ncnCf (nd f : Nat) : Contract (IArgs T NKA) := restrictC (ncnC T nd) (fun a => a.a.fuel ≤ f)
-def nfCf (nd f : Nat) : Contract (IArgs T NFA) := restrictC (nfC T nd) (fun a => a.a.fuel ≤ f)
-def nfdCf (nd f : Nat) : Contract (IArgs T NFdA) := restrictC (nfdC T nd) (fun a => a.a.fuel ≤ f)
-/-- `ib_nest_ctors` inside a frame (`FR_ROOT = 0`) at fuel at most `f`. -/
-def ncsCf (EL : Leaf.EnvLink T.V) (nd f : Nat) : Contract (IArgs T NCsA) :=
-  restrictC (ncsC T EL nd) (fun a => a.a.fr.root = false ∧ a.a.fr.fuel ≤ f)
-/-- `ib_nest_ctors` at the root frame (`FR_ROOT = 1`): it runs `ib_nest_fields` at any fuel. -/
-def ncsCroot (EL : Leaf.EnvLink T.V) (nd : Nat) : Contract (IArgs T NCsA) := restrictC (ncsC T EL nd) (fun a => a.a.fr.root = true)
-
-theorem npC_of_fuel {nd d : Nat} {e : Int64} (h : ∀ f, (npCf T nd f).Meets d e) : (npC T nd).Meets d e :=
-  meets_of_restrict _ (fun a => ⟨a.a.fuel, Nat.le_refl _⟩) h
-theorem ncC_of_fuel {nd d : Nat} {e : Int64} (h : ∀ f, (ncCf T nd f).Meets d e) : (ncC T nd).Meets d e :=
-  meets_of_restrict _ (fun a => ⟨a.a.fuel, Nat.le_refl _⟩) h
-theorem nckC_of_fuel {nd d : Nat} {e : Int64} (h : ∀ f, (nckCf T nd f).Meets d e) : (nckC T nd).Meets d e :=
-  meets_of_restrict _ (fun a => ⟨a.a.fuel, Nat.le_refl _⟩) h
-theorem ncnC_of_fuel {nd d : Nat} {e : Int64} (h : ∀ f, (ncnCf T nd f).Meets d e) : (ncnC T nd).Meets d e :=
-  meets_of_restrict _ (fun a => ⟨a.a.fuel, Nat.le_refl _⟩) h
-theorem nfC_of_fuel {nd d : Nat} {e : Int64} (h : ∀ f, (nfCf T nd f).Meets d e) : (nfC T nd).Meets d e :=
-  meets_of_restrict _ (fun a => ⟨a.a.fuel, Nat.le_refl _⟩) h
-theorem nfdC_of_fuel {nd d : Nat} {e : Int64} (h : ∀ f, (nfdCf T nd f).Meets d e) : (nfdC T nd).Meets d e :=
-  meets_of_restrict _ (fun a => ⟨a.a.fuel, Nat.le_refl _⟩) h
-theorem ncsC_of_fuel {EL : Leaf.EnvLink T.V} {nd d : Nat} {e : Int64} (hr : (ncsCroot T EL nd).Meets d e)
-    (h : ∀ f, (ncsCf T EL nd f).Meets d e) : (ncsC T EL nd).Meets d e := by
-  intro x R ra t hcall hargs hacc hstk
-  cases hroot : x.a.fr.root
-  · exact h x.a.fr.fuel x R ra t hcall ⟨hargs, hroot, Nat.le_refl _⟩ hacc hstk
-  · exact hr x R ra t hcall ⟨hargs, hroot⟩ hacc hstk
-
 /-- Where the seven are entered and at which reservation. -/
 structure CycleAt where
   dP : Nat
@@ -399,51 +318,5 @@ structure CycleAt where
   eF : Int64
   eS : Int64
   eD : Int64
-
-/-- **The seven at fuel at most `f`** (ctors inside a frame). -/
-def Cycle (EL : Leaf.EnvLink T.V) (nd : Nat) (L : CycleAt) (f : Nat) : Prop :=
-  (npCf T nd f).Meets L.dP L.eP ∧ (nfdCf T nd f).Meets L.dD L.eD ∧ (ncsCf T EL nd f).Meets L.dS L.eS ∧
-    (nfCf T nd f).Meets L.dF L.eF ∧ (ncnCf T nd f).Meets L.dN L.eN ∧ (nckCf T nd f).Meets L.dK L.eK ∧
-    (ncCf T nd f).Meets L.dC L.eC
-
-/-- **The cycle closes** (strong induction on the fuel bound; inside one bound, the stages in the model's order):
-each function at `f` from everything at every `g < f` and every lower stage at `f`. -/
-theorem cycle_induct {EL : Leaf.EnvLink T.V} {nd : Nat} {L : CycleAt}
-    (hP : ∀ f, (∀ g < f, Cycle T EL nd L g) → (npCf T nd f).Meets L.dP L.eP)
-    (hD : ∀ f, (∀ g < f, Cycle T EL nd L g) → (npCf T nd f).Meets L.dP L.eP → (nfdCf T nd f).Meets L.dD L.eD)
-    (hS : ∀ f, (∀ g < f, Cycle T EL nd L g) → (npCf T nd f).Meets L.dP L.eP → (nfdCf T nd f).Meets L.dD L.eD →
-      (ncsCf T EL nd f).Meets L.dS L.eS)
-    (hF : ∀ f, (∀ g < f, Cycle T EL nd L g) → (npCf T nd f).Meets L.dP L.eP → (nfdCf T nd f).Meets L.dD L.eD →
-      (ncsCf T EL nd f).Meets L.dS L.eS → (nfCf T nd f).Meets L.dF L.eF)
-    (hN : ∀ f, (∀ g < f, Cycle T EL nd L g) → (npCf T nd f).Meets L.dP L.eP → (nfdCf T nd f).Meets L.dD L.eD →
-      (ncsCf T EL nd f).Meets L.dS L.eS → (nfCf T nd f).Meets L.dF L.eF → (ncnCf T nd f).Meets L.dN L.eN)
-    (hK : ∀ f, (∀ g < f, Cycle T EL nd L g) → (npCf T nd f).Meets L.dP L.eP → (nfdCf T nd f).Meets L.dD L.eD →
-      (ncsCf T EL nd f).Meets L.dS L.eS → (nfCf T nd f).Meets L.dF L.eF → (ncnCf T nd f).Meets L.dN L.eN →
-      (nckCf T nd f).Meets L.dK L.eK)
-    (hC : ∀ f, (∀ g < f, Cycle T EL nd L g) → (npCf T nd f).Meets L.dP L.eP → (nfdCf T nd f).Meets L.dD L.eD →
-      (ncsCf T EL nd f).Meets L.dS L.eS → (nfCf T nd f).Meets L.dF L.eF → (ncnCf T nd f).Meets L.dN L.eN →
-      (nckCf T nd f).Meets L.dK L.eK → (ncCf T nd f).Meets L.dC L.eC) :
-    ∀ f, Cycle T EL nd L f := by
-  intro f
-  induction f using Nat.strongRecOn with
-  | _ f ih =>
-    have p := hP f ih
-    have d := hD f ih p
-    have s := hS f ih p d
-    have fr := hF f ih p d s
-    have n := hN f ih p d s fr
-    have k := hK f ih p d s fr n
-    exact ⟨p, d, s, fr, n, k, hC f ih p d s fr n k⟩
-
-/-- **The seven unindexed contracts**, from the cycle at every fuel and the root ctors from fields at every fuel. -/
-theorem cycle_meets {EL : Leaf.EnvLink T.V} {nd : Nat} {L : CycleAt} (hcyc : ∀ f, Cycle T EL nd L f)
-    (hR : (∀ f, (nfdCf T nd f).Meets L.dD L.eD) → (ncsCroot T EL nd).Meets L.dS L.eS) :
-    (npC T nd).Meets L.dP L.eP ∧ (nfdC T nd).Meets L.dD L.eD ∧ (ncsC T EL nd).Meets L.dS L.eS ∧
-      (nfC T nd).Meets L.dF L.eF ∧ (ncnC T nd).Meets L.dN L.eN ∧ (nckC T nd).Meets L.dK L.eK ∧
-      (ncC T nd).Meets L.dC L.eC :=
-  ⟨npC_of_fuel T (fun f => (hcyc f).1), nfdC_of_fuel T (fun f => (hcyc f).2.1),
-    ncsC_of_fuel T (hR (fun f => (hcyc f).2.1)) (fun f => (hcyc f).2.2.1),
-    nfC_of_fuel T (fun f => (hcyc f).2.2.2.1), ncnC_of_fuel T (fun f => (hcyc f).2.2.2.2.1),
-    nckC_of_fuel T (fun f => (hcyc f).2.2.2.2.2.1), ncC_of_fuel T (fun f => (hcyc f).2.2.2.2.2.2)⟩
 
 end ConLecheX86.Prove.F11.Nest

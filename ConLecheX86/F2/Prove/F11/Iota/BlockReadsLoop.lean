@@ -171,7 +171,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt BlockReads.code k) (L : EnvLink T.V) (nd
       rw [hshl, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
       omega
     rw [hsow]
-    xrun hk
+    xstep 3
     have hoffv : (BitVec.setWidth 64 (BitVec.setWidth 32
         ((List.drop (2 * (a.a.j0 + g.jj)) D.ows).getD 1 0#64 >>> 32))).toNat
           = D.off (a.a.j0 + g.jj) := by

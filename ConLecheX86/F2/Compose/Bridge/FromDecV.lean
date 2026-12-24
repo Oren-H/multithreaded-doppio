@@ -2,9 +2,6 @@ import ConLecheX86.F2.Compose.Bridge.B11Gen
 import ConLecheX86.F2.Compose.Bridge.PadsLit
 import ConLecheX86.F2.Prove.Nat.NatEntries
 import ConLecheX86.F2.Prove.F1.PaNatVal
-import ConLecheX86.Compose.Bridge.B11Gen
-import ConLecheX86.Prove.Nat.NatEntries
-import ConLecheX86.Prove.F1.PaNatVal
 import ConLecheX86.F2.Gen.OpenIf
 
 open Kraken.X64

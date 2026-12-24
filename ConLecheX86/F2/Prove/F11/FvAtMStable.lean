@@ -29,7 +29,6 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Model2.Spine
 import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Store.Store2
@@ -128,6 +127,12 @@ theorem GU.intern (v : Node) : GU (fun s => s.intern2 v) := by
 theorem GU.internE (v : NodeE) : GU (fun s => s.internE2 v) := GU.intern (.e v)
 theorem GU.internL (v : NodeL) : GU (fun s => s.internL2 v) := GU.intern (.l v)
 
+/-- The maker of a variable: an intern below `2 ^ 29`, no answer from there on. -/
+theorem GU.mkFVar (i : Nat) (ty : Handle) : GU (fun s => s.mkFVar2 i ty) := by
+  by_cases hi : i < 2 ^ 29
+  · exact GU.congr (GU.internE (.fvar i ty)) (fun _ => ConLecheX86.Link.mkFVar2_eq hi)
+  · exact GU.congr GU.none (fun _ => by unfold Store.mkFVar2; rw [ite_eq_right hi])
+
 theorem GU.appNW : ∀ (as : List Handle) (hd : Handle), GU (fun s => mkAppNWF2 s hd as)
   | [], hd => GU.congr (GU.pure hd) (fun _ => rfl)
   | a :: as, hd => by
@@ -182,7 +187,7 @@ theorem rfv_proj_g {h sn x : Handle} {i : Nat} {s : Store} (hv : s.viewE? h = so
 
 /-- The walk's run at `h` in bind form at every store where `h` is viewed as `v` (or none for a failed guard). -/
 noncomputable def walkRun (f : FvMap) (h : Handle) : NodeE → Store → Option (Handle × Store)
-  | .fvar i _ => fun s => (fvAt f i s).map (fun p => (p.1.getD h, p.2))
+  | .fvar i _ => fun s => if i < 2 ^ 29 then (fvAt f i s).map (fun p => (p.1.getD h, p.2)) else none
   | .app a b => fun s => if a < h ∧ b < h then
       (rfv f a s).bind (fun p => (rfv f b p.2).bind (fun q => q.2.mkApp2 p.1 q.1)) else none
   | .lam t b => fun s => if t < h ∧ b < h then
@@ -198,7 +203,11 @@ noncomputable def walkRun (f : FvMap) (h : Handle) : NodeE → Store → Option 
 theorem rfv_walkRun {h : Handle} {v : NodeE} {s : Store} (hv : s.viewE? h = some v) :
     rfv f h s = walkRun f h v s := by
   cases v with
-  | fvar i ty => exact rfv_fvar_b hv
+  | fvar i ty =>
+    simp only [walkRun]
+    split
+    · rename_i g; exact rfv_fvar_b hv g
+    · rename_i g; exact rfv_name hv g
   | app a b =>
     simp only [walkRun]
     split
@@ -234,7 +243,11 @@ theorem walkRun_gu (hfv : ∀ i, GU (fvAt f i)) {h : Handle} (ih : ∀ a, a < h 
     ∀ v, GU (walkRun f h v) := by
   intro v
   cases v with
-  | fvar i ty => simp only [walkRun]; exact GU.map (fun o => o.getD h) (hfv i)
+  | fvar i ty =>
+    by_cases g : i < 2 ^ 29
+    · simp only [walkRun, g, ↓reduceIte]
+      exact GU.map (fun o => o.getD h) (hfv i)
+    · simp only [walkRun, g, ↓reduceIte]; exact GU.none
   | app a b =>
     by_cases g : a < h ∧ b < h
     · simp only [walkRun, g, and_self, ↓reduceIte]
@@ -337,7 +350,7 @@ theorem fvAt_gu : ∀ (f : FvMap) (i : Nat), GU (fvAt f i)
     refine GU.bind (GU.internL .zero) fun z => ?_
     dsimp only
     refine GU.bind (GU.internE (.sort z)) fun so => ?_
-    exact GU.map some (GU.internE (.fvar i so))
+    exact GU.map some (GU.mkFVar i so)
   | .canon pfvs, i => GU.congr (GU.pure _) (fun _ => fvAt_canon)
 
 theorem rfv_gu (f : FvMap) (h : Handle) : GU (rfv f h) := rfv_gu_of (fvAt_gu f) h

@@ -25,6 +25,7 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Tie
 import ConLecheX86.Compose.CutTieC3
+import ConLecheX86.Prove.F11.Code.IbTargetParamsDefeqText
 
 open Kraken.X64
 

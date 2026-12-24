@@ -26,7 +26,7 @@ theorem hitSt_extTop (st : Store) (v : Node) : ExtTop st (st.hitSt v) := by
   · exact ConLecheX86.Prove.F11.ExtKeep.ExtTop.refl _
   · exact padTop2_extTop st v
 
-/-- **Image of `ExtKeep.intern_extTop` over `intern2`** (way B): a found node leaves the store, a new one is
+/-- **Image of `ExtKeep.intern_extTop` over `intern2`**: a found node leaves the store, a new one is
 `addNode2`. -/
 theorem intern_extTop {st st' : Store} {v : Node} {h : Handle} (hi : st.intern2 v = some (h, st')) :
     ExtTop st st' := by

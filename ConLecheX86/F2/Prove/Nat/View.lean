@@ -73,8 +73,8 @@ structure Args where
   h : Nat
   n : Nat
 
-def ViewRes (B : BitVec 64) (us : List (BitVec 32)) (n : Nat) (rax rdx : BitVec 64) : Prop :=
-  ∃ i, rax = B + BitVec.ofNat 64 (4 * i) ∧ i + 2 * rdx.toNat ≤ us.length ∧
+def ViewRes (B : BitVec 64) (us : List (BitVec 32)) (top n : Nat) (rax rdx : BitVec 64) : Prop :=
+  ∃ i, rax = B + BitVec.ofNat 64 (4 * i) ∧ (i + 2 * rdx.toNat ≤ us.length ∧ i + 2 * rdx.toNat ≤ top) ∧
     natOfWords (limbsAt us i rdx.toNat) = n ∧ Canonical (limbsAt us i rdx.toNat)
 
 variable [XHost]
@@ -83,7 +83,7 @@ def viewC : Contract Args where
   pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img
   args x t := StoreImgOK2 x.st x.img ∧ PayloadOK2 x.st x.img.us ∧ x.st.node? x.h = some (.e (.natLit x.n)) ∧
     t.regs.rdi.toBitVec.toNat = x.h
-  post x t s := ⌜ViewRes t.regs.r15.toBitVec x.img.us x.n s.regs.rax.toBitVec s.regs.rdx.toBitVec⌝ ∗
+  post x t s := ⌜ViewRes t.regs.r15.toBitVec x.img.us x.img.top x.n s.regs.rax.toBitVec s.regs.rdx.toBitVec⌝ ∗
     StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img
 
@@ -104,7 +104,7 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
 theorem vw_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : ViewRes t.regs.r15.toBitVec x.img.us x.n st.regs.rax.toBitVec st.regs.rdx.toBitVec)
+    (hres : ViewRes t.regs.r15.toBitVec x.img.us x.img.top x.n st.regs.rax.toBitVec st.regs.rdx.toBitVec)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ R)) :
     viewC.Outcome 0 x R ra t ⟨st, ra⟩ := by
@@ -127,6 +127,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have hlen := hok.arena.len
+  have htp := hok.top
   rw [hev] at hspan
   obtain ⟨hs1, hs2⟩ := hspan
   replace hs2 : x.h + (Node.e (.natLit x.n)).units ≤ x.st.top := hs2
@@ -142,7 +143,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   have hret : s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hsp]
   simp only [viewC, StoreCells2, HotCells, HotCellsApp2]
   rw [← h14, ← h15]
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hwB
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hwB
   have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
   xrun hk
   ·
@@ -182,11 +183,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rw [h15]; exact addr4_eq _ _ _ _ (by rw [hh6]; rfl)
     have hrdx : (BitVec.ofNat 64 (limbs x.n)).toNat = limbs x.n := by rw [BitVec.toNat_ofNat]; omega
     refine vw_ret hret hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
-    · show ViewRes _ _ _ (s.regs.r15.toBitVec + BitVec.ofNat 64 (x.h + 6) * 4#64 + 16#64)
+    · show ViewRes _ _ _ _ (s.regs.r15.toBitVec + BitVec.ofNat 64 (x.h + 6) * 4#64 + 16#64)
         (u64At x.img.us ((BitVec.ofNat 64 (x.h + 6)).toNat + 2))
       rw [hh6, show x.h + 6 + 2 = x.h + 8 by omega, hk0, ea]
       refine ⟨x.h + 10, rfl, ?_, ?_, ?_⟩ <;> rw [hrdx]
-      · omega
+      · exact ⟨by omega, by omega⟩
       · rw [hkl]; exact natOfWords_limbs x.n
       · rw [hkl]; exact canonical_limbs x.n
     · simp only [StoreCells2, HotCells, HotCellsApp2]
@@ -212,10 +213,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rw [h15]; exact addr4_eq _ _ _ _ (by rw [hdi]; rfl)
     xend
     refine vw_ret hret hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
-    · show ViewRes _ _ _ (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8#64) 0#64
+    · show ViewRes _ _ _ _ (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8#64) 0#64
       rw [ea]
       refine ⟨x.h + 2, rfl, ?_, ?_, Or.inl ?_⟩
-      · show x.h + 2 + 2 * 0 ≤ _; omega
+      · show x.h + 2 + 2 * 0 ≤ _ ∧ x.h + 2 + 2 * 0 ≤ _; omega
       · show natOfWords (limbsAt x.img.us (x.h + 2) 0) = x.n; simp [limbsAt_zero, hn0]
       · show limbsAt x.img.us (x.h + 2) 0 = []; rfl
     · simp only [StoreCells2, HotCells, HotCellsApp2]
@@ -240,10 +241,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rw [h15]; exact addr4_eq _ _ _ _ (by rw [hdi]; rfl)
     xend
     refine vw_ret hret hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
-    · show ViewRes _ _ _ (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8#64) 1#64
+    · show ViewRes _ _ _ _ (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8#64) 1#64
       rw [ea]
       refine ⟨x.h + 2, rfl, ?_, ?_, Or.inr ?_⟩
-      · show x.h + 2 + 2 * 1 ≤ _; omega
+      · show x.h + 2 + 2 * 1 ≤ _ ∧ x.h + 2 + 2 * 1 ≤ _; omega
       · show natOfWords (limbsAt x.img.us (x.h + 2) 1) = x.n
         rw [ht1]; simp only [natOfWords, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hsmall]; omega
       · show (limbsAt x.img.us (x.h + 2) 1).getLast? ≠ some 0#64
@@ -261,13 +262,5 @@ theorem view_meets_code {k : Nat} (hk : XInfixAt code k) :
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-/-- **`nat_view` meets `viewC`**: for the handle `h` of a live natural literal
-`n` of a store whose image is in memory (`StoreImgOK2`, `PayloadOK2`), it returns with `rax = B + 4 i`, `rdx = k`
-such that the `k` 64-bit words at units `i, i + 2, ...` are the canonical limbs of `n` (`ViewRes`), the System V
-registers kept, the store's cells unchanged. -/
-theorem nat_view_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.nat_view k) :
-    viewC.Meets 0 (Kraken.Labels.label! "nat_view") :=
-  view_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Nat.View

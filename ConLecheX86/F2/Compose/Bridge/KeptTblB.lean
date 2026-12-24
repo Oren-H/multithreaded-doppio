@@ -77,7 +77,6 @@ theorem sep19_i1T (a b c d e f i1 i2 i3 u1 u2 u3 u4 u5 u6 u7 i4 m1 m2 : SepProp)
       ((i1 ∗ i2 ∗ i3 ∗ i4 ∗ m1) ∗ (m2 ∗ (a ∗ b ∗ c ∗ d ∗ e ∗ f ∗ u1 ∗ u2 ∗ u3 ∗ u4 ∗ u5 ∗ u6 ∗ u7))) := by
   ac_rfl
 
-/-- `keptRestW_irT` over the map (`WholeM.keptRestW M`). -/
 theorem keptRestW_irTM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : KeptW) :
     ∃ R : SepProp, ∀ (g : BitVec 32) (ws : List (BitVec 64)) (tp kk c : BitVec 64) (m : TblImg),
       ConLecheX86.F2.Prove.View.WholeM.keptRestW M S (keptRangeT k g ws tp kk c m) =
@@ -88,7 +87,6 @@ theorem keptRestW_irTM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 
       ConLecheX86.F2.Prove.View.irTailW, tblAll_split]
     exact sep19_irT _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-/-- `keptRestW_i1T` over the map (`WholeM.keptRestW M`). -/
 theorem keptRestW_i1TM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : KeptW) :
     ∃ R : SepProp, ∀ (tp kk : BitVec 64) (one g : BitVec 32) (ws : List (BitVec 64)) (c : BitVec 64) (m : TblImg),
       ConLecheX86.F2.Prove.View.WholeM.keptRestW M S (keptNewT k tp kk one g ws c m) =

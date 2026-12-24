@@ -29,13 +29,10 @@ open_if_ns ConLecheX86.F2.Prove.F11
 namespace ConLecheX86.F2.Prove.F11.NestSt.Accept
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.NestSt ConLecheX86.Prove.F11.NestSt.Accept
 
-open ConLecheX86.Prove.F11.Nest (KeyRO KChain NsCells NsAcc nsOut NfsChain GrpRO)
+open ConLecheX86.Prove.F11.Nest (KeyRO KChain NsCells NsAcc NfsChain GrpRO)
 
 variable (T : TierI) [XHost]
 
-/-- **A give-up of `ib_nest_accept_group`** at the keep-env contract: `ibKWC.out_end`, whose `ends` are
-`ibC`'s. Stated as `accept_out_end` is, so that the goal's state fixes `st` before the arguments are
-elaborated. -/
 theorem accept_out_endK {x : IArgs T AGArgs} {F : SepProp} {ra : Int64} {t st : MachineData} {pc : Int64}
     (ha : ConLecheX86.Prove.Exit.GiveUp pc) (h14 : st.regs.r14 = t.regs.r14)
     (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false) (hkept : Kept t st)
@@ -151,9 +148,8 @@ theorem r_loopK {k : Nat} (hk : XInfixAt acceptCode k)
   have h72 : (t.regs.rsp.toBitVec - 72#64).toNat = t.regs.rsp.toBitVec.toNat - 72 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   simp only [LoopMem]
-  xrun hk
-  case ht.h =>
-    rename_i heq
+  xstep 3
+  · rename_i heq
     have h120 : s.regs.r12.toBitVec.toNat = 0 := by rw [heq]; rfl
     have hile := hok.ile
     have hi : i = x.a.grp.length := by omega
@@ -199,8 +195,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt acceptCode k)
       rw [frame72 (show x.lo.toNat + 72 ≤ t.regs.rsp.toBitVec.toNat by omega), ← hsp,
         e48, e32, e24, e16, e8, ht72]
       xsep hm2
-  case h.hf =>
-    rename_i hne
+  · rename_i hne
     have hgl : gws.length = x.a.grp.length := hfix.grp.len
     have hkl3 : kws.length = 3 := hok.fields.1
     have hne' : s.regs.r12.toBitVec ≠ 0#64 := beq_eq_false_iff_ne.1 hne
@@ -514,13 +509,5 @@ theorem accept_meets_keep_code {k : Nat} (hk : XInfixAt acceptCode k)
           r_loopK T hk hki hia x hargs.2 R ra t i kh ah nh nn rti dsp kws gws)
     .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-theorem ib_nest_accept_group_meets_keep {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_state k)
-    (hki : keyInC.Meets 0 (Kraken.Labels.label! "ib_key_in"))
-    (hia : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc")) :
-    (acceptKC T).Meets 0 (Kraken.Labels.label! "ib_nest_accept_group") := by
-  replace hk : XInfixAt ConLecheX86.Prove.F11.NestState.Code.code k := ConLecheX86.F2.Prove.F11.NestSt.code_eq_f2 ▸ hk
-  rw [code_split] at hk
-  exact accept_meets_keep_code T hk.append_right.append_left hki hia
 
 end ConLecheX86.F2.Prove.F11.NestSt.Accept

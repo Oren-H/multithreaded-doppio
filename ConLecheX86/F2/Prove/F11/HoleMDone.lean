@@ -15,7 +15,7 @@ namespace ConLecheX86.F2.Prove.F11.Rfv.HoleM
 open ConLecheX86.Prove.F11 (WalkCells HsRO)
 open ConLecheX86.Prove.F11.Rfv (HoleRO HolesRO FvRO rfvKind optH)
 open ConLecheX86.Prove.F11.Rfv.HoleM (bufSz Recs Mine Junk holeAt HoleOK P3 szAt sat_drop sw64 ld_lo lo32_toNat
-  getD_map_toNat getD_mem' stk_sub stack_top wpS_openE3 wpS_pure3 and_m16 noro_hot lends_w32 wpS_openE3L
+  getD_map_toNat getD_mem' stk_sub stack_top wpS_openE3 wpS_pure3 and_m16 noro_w32s lends_w32 wpS_openE3L
   wpS_pure3L sat_rel)
 open ConLecheX86.Prove.F11.Replace (FvMapOK)
 open ConLecheX86.F2.Prove.F5.MkAppN (Args cellAt mkAppNC)
@@ -29,15 +29,9 @@ theorem noro_units (a : BitVec 64) : ∀ l : List (BitVec 32), SepProp.NoRO (X86
     rw [X86WP.Heap.pointsToWords32_cons]
     exact SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo32 _ _) (noro_units _ l)
 
-theorem noro_hotApp (S : BitVec 64) (t : HotImg) : SepProp.NoRO (HotCellsApp2 S t) := by
-  unfold HotCellsApp2
-  exact (noro_hot _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-    ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo32 _ _)))
-
 theorem noro_store (B S : BitVec 64) (img : StoreImg2) : SepProp.NoRO (StoreCells2 B S img) := by
-  unfold StoreCells2
-  exact .sepConj (noro_units _ _) (.sepConj (.pointsTo64 _ _) (.sepConj (.pointsTo64 _ _) (.sepConj (.pointsTo64 _ _)
-    (.sepConj (noro_hotApp _ _) (.sepConj ((noro_hot _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo64 _ _))) ((noro_hot _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo64 _ _))))))))
+  unfold StoreCells2 HotCellsLam2 HotCellsPi2 HotCellsApp2
+  repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact SepProp.NoRO.pointsTo32 _ _ | exact noro_w32s _ _ | exact noro_units _ _ | refine SepProp.NoRO.sepConj ?_ ?_)
 
 variable [XHost]
 
@@ -78,6 +72,15 @@ theorem appN_lend {V : Tables2} {dm : Nat} (hc : RfvCallees V dm) (hnoro : ∀ S
   · intro x t s
     exact .sepExists fun _ => .sepExists fun _ => .sepExists fun _ =>
       .sepConj (.pure _) (.sepConj (noro_store _ _ _) (hnoro _ _))
+
+omit [XHost] in
+/-- A distance below an address, taken in four steps. -/
+theorem below4 {r : BitVec 64} {m a b c : Nat} (h : m = a + 8 + b + c) :
+    r - BitVec.ofNat 64 m = r - BitVec.ofNat 64 a - 8#64 - BitVec.ofNat 64 b - BitVec.ofNat 64 c := by
+  subst h
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
+  omega
 
 set_option maxHeartbeats 4000000 in
 theorem r_dsdone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (V : Tables2) (dm dd : Nat) (hc : RfvCallees V dm)
@@ -139,7 +142,17 @@ theorem r_dsdone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code 
       rw [hsp]; bv_omega] at h0
     have := h0.sub 0 (4 * (List.map (BitVec.ofNat 32) ys).length) (by rw [List.length_map]; omega)
     rwa [show s.regs.rsp.toBitVec + BitVec.ofNat 64 0 = s.regs.rsp.toBitVec from BitVec.add_zero _] at this
+  have E0 := fun (_ : Unit) => (⟨⟨hF, hsp, hbx, h14, h15, hdf, hge, hbp, hlt⟩, ⟨hhi, hinv, hroom', hjle, hylen, hrun,
+      hcn, hlvw, hnds⟩, ⟨hdv, h12lt, hlen0, hwb, hlim48, hroom, hdi32, hdd, hd64⟩, ⟨hal, hlev', hplt, hszd, hsz64,
+      hcn', hlv', hnN, hlN⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+  clear hF hsp hbx h14 h15 hdf hge hbp hlt hhi hinv hroom' hjle hylen hrun hcn hlvw hnds hdv h12lt hlen0 hwb hlim48
+    hroom hdi32 hdd hd64 hal hlev' hplt hszd hsz64 hcn' hlv' hnN hlN
   xrun hk
+  all_goals obtain ⟨⟨hF, hsp, hbx, h14, h15, hdf, hge, hbp, hlt⟩, ⟨hhi, hinv, hroom', hjle, hylen, hrun, hcn, hlvw,
+              hnds⟩, ⟨hdv, h12lt, hlen0, hwb, hlim48, hroom, hdi32, hdd, hd64⟩, ⟨hal, hlev', hplt, hszd, hsz64, hcn',
+              hlv', hnN, hlN⟩⟩ := E0 ()
   xcallHe hc.const with (⟨ls.st, ls.img, ls.vi⟩ : MkArgs2 V) (frame := F)
   case hd => omega
   case hmem =>
@@ -236,7 +249,7 @@ theorem r_dsdone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code 
         rw [show s.regs.rsp.toBitVec + 0#64 * 4#64 = s.regs.rsp.toBitVec by bv_omega] at hm
         simp only [MemO, P3, RC, RCells, WalkCells]
         rw [show t.regs.rsp.toBitVec - 24#64 - BitVec.ofNat 64 (dd - 24) = s.regs.rsp.toBitVec - 8#64 -
-          BitVec.ofNat 64 dm - BitVec.ofNat 64 (dd - 32 - szAt prog m' - dm) by rw [hsp]; bv_omega]
+          BitVec.ofNat 64 dm - BitVec.ofNat 64 (dd - 32 - szAt prog m' - dm) by rw [hsp]; exact below4 (by omega)]
         rw [show dd - 24 = (dd - 32 - szAt prog m' - dm) + dm + 8 + szAt prog m' by omega]
         rw [← hbx, ← h14, ← h15]
         refine sat_rel (J := (s.regs.rbp.toBitVec ↦₆₄ᵣ* hw) ∗ (hw.getD 1 0#64 ↦₃₂ᵣ* dvs) ∗

@@ -30,11 +30,6 @@ theorem dCells_noRO (S oB oM oS : BitVec 64) (t : DImg) : SepProp.NoRO (DCells S
   exact (SepProp.NoRO.pointsTo64 _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
     ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsToWords64 _ _)))
 
-theorem hotCells_noRO (S o0 o1 o2 o3 o4 : BitVec 64) (t : HotImg) :
-    SepProp.NoRO (HotCells S o0 o1 o2 o3 o4 t) := by
-  unfold HotCells
-  repeat (first | exact storeWords32_noRO _ _ | refine SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo64 _ _) ?_)
-
 /-- T15's cells in the kept tables (`LGCells`: `LCells` and the u32 generation word at `S + 528`). -/
 theorem lgCells_noRO (S : BitVec 64) (l : LImg) : SepProp.NoRO (LGCells S l) := by
   unfold LGCells LCells

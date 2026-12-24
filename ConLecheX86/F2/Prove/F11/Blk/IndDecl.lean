@@ -57,7 +57,6 @@ import ConLecheX86.F2.Prove.F11.Blk.ReadBlockC2
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockCode2
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockCuts2
 import ConLecheX86.F2.Prove.F11.DgenSpec
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockModel
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.F2.Prove.F11.Drv.ConsRecsBareCode
@@ -105,8 +104,6 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.F2.Prove.F9.ArmsRead
-import ConLecheX86.F2.Prove.F9.LpsEq
-import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView
@@ -157,7 +154,7 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open_if_ns ConLecheX86.Prove.F9.Arms
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc declTag)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd declTag)
 
 namespace ConLecheX86.F2.Prove.F11.Blk
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Blk
@@ -514,14 +511,6 @@ theorem store_repeat_bumpGen (T : TierI) (n : Nat) (s : RState) :
     rw [T.bumpGen_eq]
     exact ih
 
-/-- **The route's fourth and fifth steps from the machine's two answers, WITH THE BUMP BETWEEN THEM**.  `blockRecs_recsRead_of_constants` chains the install's
-answer and the reading at ONE state; the route binds `bumpLGenN cs.length` between them, so the reading runs at a state the install's answer does not end at.  The
-two halves are independent of each other's state: the second run of `blockRecs p p.recs` answers the same
-recursors and leaves the state as it was, and the reading half only needs that
-the formers and the constructors hold no recursor (`blockConstants_split`, `blockCtors_ctorInfo`), so the rule
-over the whole list is the rule over the recursors (`recsRead_app_nonrec`) at WHATEVER state it is run at.
-Hence the same proof with the reading at an arbitrary `t`.  Nothing is transported between generations here:
-`t` is a binder, and the reading's own run at `t` is what the caller hands over. -/
 theorem blockRecs_recsRead_of_constants_at {S : Type} [inst : IndCtx S]
     (L : ConLecheX86.Link.Rerun.StLaws S) (fe : EnvV) {p : Ind.BlockShape} {cs : List CInfoH}
     {s s' t s'' : S} {bb : Bool}
@@ -543,20 +532,6 @@ theorem blockRecs_recsRead_of_constants_at {S : Type} [inst : IndCtx S]
     · obtain ⟨cv', nP', n', nm', rfl⟩ := blockCtors_ctorInfo c hc
       exact fun hx => nomatch hx
 
-/-- **THE ARM'S MODEL ANSWER FROM THE FIVE CALLS, with nothing left to thread.**  `ind_close` asks for the
-route's six steps and the install fold; the machine's calls give five answers and no fold.  This closes both
-gaps at once:
-
-* the route's fourth and fifth steps (a SECOND run of `blockRecs p p.recs`, then `recsRead` over the
-  recursors) follow from `ib_install`'s answer (`blockConstants p`) and `ib_block_reads`' answer
-  (`recsRead fe cs`) by `blockRecs_recsRead_of_constants`: the second run answers the same recursors and leaves the state as it was, so no state
-  is threaded, and the reading rule does not look at the formers and the constructors;
-* the install fold is `ib_install_prefix`'s own model by `foldlM_installH`, which asks only
-  for M4a's two core laws `hsw`, `hww`.
-
-`hwf` is the well-formed store at the fourth call, which the tier's invariant gives (`KOK.wf`).  `hcs` is that
-the block installs at least one constant, which the fold's law needs (M4b installs the formers first, and a
-block has a member). -/
 theorem kind_of_calls (BR : ArmBridgeR A (ConLecheX86.F2.Prove.F11.Drv.tierE W Kn I hI hN) (ConLecheX86.F2.Prove.F11.Drv.envLinkE W))
     (hsw : ∀ (c : A.C.CS) (st : Store), A.C.store (A.C.withStore c st) = st)
     (hww : ∀ (c : A.C.CS) (a b : Store), A.C.withStore (A.C.withStore c a) b = A.C.withStore c b)
@@ -647,7 +622,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     (hrbl : ∀ (b : List CInfoH) (nP : Nat), x.r = .indDecl b nP →
       ConLecheX86.Prove.F9.Decl.DeclShape x.d →
       A.toIface.DeclAt x.d x.k x.r →
-      A.toIface.Live x.σ x.r →
+      A.toIface.Live x.σ x.g x.r →
       A.toIface.Inv x.σ x.g →
       RbLive (BR.toR x.σ.core).store
         ⟨x.S, ⟨x.d.bb, x.d.bw, x.d.top⟩, (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, b, nP,
@@ -674,7 +649,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     (idCuts A x R ra t).Region ((armCR A 6).Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hrdi, hsaved, hdf, hkept, hal, hargs, hacc, hrR⟩ := hpre
-  obtain ⟨⟨h14, h15, hrdik, hkn, hk32, hdsh, hdat, hlive, hlook, hroom⟩, htag⟩ := hargs
+  obtain ⟨⟨h14, h15, hrdik, hkn, hk32, hdsh, ⟨hdat, -⟩, hlive, hlook, hroom, hcurOK⟩, htag⟩ := hargs
   obtain ⟨⟨haccA, haccD⟩, harea⟩ := hacc
   have htag6 : declTag x.r = 6 := htag 6 rfl
   obtain ⟨img, φ, lim, rb, rt, rl, F, hent, hlim⟩ := BR.split x.S x.B x.σ x.g x.lo hlook
@@ -724,7 +699,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   have hwlen : 4 * x.k + 3 < x.d.dw.length := by omega
   have hr1080 : X86WP.RdOK (s.regs.r14.toBitVec + 1080#64) 8 :=
     X86WP.RdOK.of_wr (hwrS.sub 1080 8 (by omega))
-  have hrdik' : s.regs.rdi.toBitVec = BitVec.ofNat 64 x.k := by rw [hrdi]; exact hrdik
+  have hrdik' : s.regs.rdi.toBitVec = BitVec.ofNat 64 (x.k + 2 ^ 32 * x.σ.cur) := by rw [hrdi]; exact hrdik
   have hS14 : s.regs.r14.toBitVec = x.S := by rw [hr14]; exact h14
   have hwsub : ∀ n : Nat, n ≤ s.regs.rsp.toBitVec.toNat + 8 - x.lo.toNat → X86WP.WrOK x.lo n := by
     intro n hn
@@ -751,9 +726,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     omega
   have hrec0 : X86WP.RdOK (x.d.db + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) * 4#64 * 8#64) 8 := by
-    rw [← hea]; exact X86WP.RdOK.of_wr (hwrdb.sub (8 * (4 * x.k)) 8 (by omega))
+    rw [← hea]; exact hwrdb.sub (8 * (4 * x.k)) 8 (by omega)
   have hrec3 : X86WP.RdOK (x.d.db + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) * 4#64 * 8#64 + 24#64) 8 := by
-    rw [← hea3]; exact X86WP.RdOK.of_wr (hwrdb.sub (8 * (4 * x.k + 3)) 8 (by omega))
+    rw [← hea3]; exact hwrdb.sub (8 * (4 * x.k + 3)) 8 (by omega)
   have htk : (x.d.dw.take (4 * x.k + 3)).getD (4 * x.k) 0#64 = x.d.dw.getD (4 * x.k) 0#64 := by
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
     first
@@ -824,7 +799,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     omega
   case hxacc =>
-    refine ⟨X86WP.RdOK.of_wr hwrbb, X86WP.RdOK.of_wr (hwrS.sub 1112 8 (by omega))⟩
+    refine ⟨hwrbb, X86WP.RdOK.of_wr (hwrS.sub 1112 8 (by omega))⟩
   case harea' => exact harea32
   case hal' =>
     have := s.regs.rsp.toBitVec.isLt
@@ -909,7 +884,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
           simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
           omega
         case hxacc2 =>
-          refine ⟨X86WP.RdOK.of_wr hwrbb, X86WP.RdOK.of_wr (hwrS.sub 1112 8 (by omega))⟩
+          refine ⟨hwrbb, X86WP.RdOK.of_wr (hwrS.sub 1112 8 (by omega))⟩
         case harea2 => exact harea32
         case hal2 =>
           have := s.regs.rsp.toBitVec.isLt
@@ -967,7 +942,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
             have h1 : rb.toNat ≤ rt1.toNat := hroom1.le1
             have h2 : rt2.toNat ≤ rl.toNat := hroom2.le2
             simp only [ConLecheX86.F2.Prove.F11.Blk.rbR, ROAcc, Blk.acc]
-            refine ⟨⟨?_, ?_, ?_, ?_, ?_, trivial⟩, X86WP.RdOK.of_wr hwrbb⟩
+            refine ⟨⟨?_, ?_, ?_, ?_, ?_, trivial⟩, hwrbb⟩
             · exact chunk_rd hw h1 0 (8 * hdr.length)
                 (by simp only [show (BitVec.ofNat 64 0) = 0#64 from rfl, BitVec.add_zero]) (by omega)
             · exact chunk_rd hw h1 72 (8 * mw.length) hms (by omega)
@@ -977,7 +952,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                   (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, blk, nP, σ1⟩ : RbA).nT +
                 24 * (⟨s.regs.r14.toBitVec, ⟨x.d.bb, x.d.bw, x.d.top⟩,
                   (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, blk, nP, σ1⟩ : RbA).nC) (8 * rw.length) hrs (by omega)
-            · exact X86WP.RdOK.of_wr hwrbb
+            · exact hwrbb
           refine wpS_callICPR _ (F := restrictReg rt2 (rl.toNat - rt2.toNat) ?Fr)
             (fun a v s' rt' h1 h2 =>
               ConLecheX86.Prove.Heap.roInside_cbIC_out
@@ -1016,7 +991,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
           case htop3 => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 hφt)
           case hlo3 => exact hlim
           case hroom3 => exact hroom2
-          case hrb3 => exact ⟨hrbpos, hsize⟩
+          case hrb3 => exact ⟨hrbpos, hsize, (hext2.ctx.trans hext1.ctx).trans (BR.closed _ _ _ hlive)⟩
           case hacc3 => exact hka2
           case hracc3 =>
             dsimp only

@@ -21,13 +21,6 @@ theorem pack_inj {x y x' y' : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) (hx' : x'
   rw [pack_toNat hx hy, pack_toNat hx' hy'] at e
   omega
 
-theorem pack_ne_zero {x y : Nat} (hx : 1 ≤ x) (hx2 : x < 2 ^ 32) (hy : y < 2 ^ 32) : pack x y ≠ 0 := by
-  intro h
-  have e := congrArg BitVec.toNat h
-  rw [pack_toNat hx2 hy] at e
-  simp at e
-  omega
-
 /-! ## Handles of a well-formed store -/
 
 /-- `node?` in terms of the entry map. -/
@@ -71,13 +64,6 @@ variable {st : Store}
 
 /-! ## The store after the machine's miss path -/
 
-/-- The model's `mkApp` on a hit of the index: the store is unchanged and the handle is the node's. -/
-theorem mkApp_hit (hwf : st.WF) {f a h : Nat} (hv : st.node? h = some (.e (.app f a))) :
-    st.mkApp f a = some (h, st) := by
-  have hi : st.index[Node.e (.app f a)]? = some h := (hwf.index _ _).mpr hv
-  unfold Store.mkApp Store.internE Store.intern
-  rw [hi]
-
 /-- The index has no entry for an app node whose key no live node has. -/
 theorem index_app_none (hwf : st.WF) {f a : Nat}
     (hmiss : ∀ h v, st.node? h = some v → keyApp v ≠ some (pack f a)) :
@@ -96,7 +82,7 @@ theorem mkApp_miss_eq (hwf : st.WF) {f a : Nat}
         index := st.index.insert (.e (.app f a)) st.top,
         top := st.top + 3, cap := st.cap,
         res := if st.resOf (.e (.app f a)) then st.res.insert st.top else st.res.erase st.top,
-        decl := st.decl, natRes := st.natRes, strRes := st.strRes }) := by
+        decl := st.decl, natRes := st.natRes, strRes := st.strRes, ctx := st.ctx }) := by
   have hi := index_app_none hwf hmiss
   unfold Store.mkApp Store.internE Store.intern
   rw [hi]
@@ -125,16 +111,6 @@ theorem mkApp_miss_of_res (hwf : st.WF) {f a : Nat}
     split
     · simp only [Std.HashSet.contains_insert, hb, Bool.false_or]
     · simp only [Std.HashSet.contains_erase, hb, Bool.not_false, Bool.true_and]
-
-/-- The model's `mkApp` on a miss with room: the node is added at `top`. -/
-theorem mkApp_miss (hwf : st.WF) {f a : Nat}
-    (hmiss : ∀ h v, st.node? h = some v → keyApp v ≠ some (pack f a))
-    (hf : f < 2 ^ 32) (ha : a < 2 ^ 32) (hroom : st.top + 3 ≤ st.cap) :
-    ∃ st', st.mkApp f a = some (st.top, st') ∧
-      st'.nodes = st.nodes.insert st.top ⟨.e (.app f a), hdrOf st (.e (.app f a))⟩ ∧
-      st'.top = st.top + 3 ∧ st'.cap = st.cap ∧
-      (∀ h, st'.resBit h = (if h = st.top then st.resOf (.e (.app f a)) else st.resBit h)) := by
-  exact mkApp_miss_of_res hwf hmiss hroom
 
 /-! ## Word lists and the entry map after an insert -/
 

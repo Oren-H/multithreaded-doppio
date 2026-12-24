@@ -49,7 +49,7 @@ theorem side_findAux_spec (t : SideImg) {h i : Nat} :
     · cases hf
     · split at hf
       · cases hf
-        refine ⟨Nat.mod_lt _ (Nat.two_pow_pos _), by assumption, by assumption⟩
+        refine ⟨ConLecheX86.Prove.Kept.Path.place_lt _ _ _ _, by assumption, by assumption⟩
       · exact side_findAux_spec t f (d + 1) hf
 
 theorem side_find_spec {t : SideImg} {h i : Nat} (hf : t.find h = some i) :

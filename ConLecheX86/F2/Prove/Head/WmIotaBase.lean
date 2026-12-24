@@ -48,94 +48,11 @@ section Model
 
 variable (fe : EnvV) (eg : Bool) (k : KnotH) (d : Nat) (c : Handle) (isK : Bool) (rules : List RecRuleH)
 
-noncomputable def proofRest (vE : MajorViewH) : RM MajorViewH := do
-  if ← majorIsProofHF2 fe eg k d rules vE.expr then pure vE
-  else do
-    let major₀ ← k.whnf d vE.expr
-    let major₁ ← litToCtorIfNatHF2 fe major₀
-    majorToCtorHF2 fe eg k d c isK rules major₁
-
-theorem pm_K (m : Handle) :
-    prepareMajorHF2 fe eg k d c true rules m = majorToCtorHF2 fe eg k d c true rules m := rfl
-
-/-- The join point after `Nat.succ`'s test. -/
-noncomputable def J2 (vE : MajorViewH) (succ : Bool) : RM MajorViewH :=
-  if (vE.isCtor && !succ) = true then pure vE else proofRest fe eg k d c false rules vE
-
-/-- The run after the raw major's classification (the join point of the model's `do`). -/
-noncomputable def afterV (vE : MajorViewH) : RM MajorViewH :=
-  if vE.isCtor = true then (isNatSuccAppHF2 vE.expr >>= J2 fe eg k d c rules vE)
-  else (pure false >>= J2 fe eg k d c rules vE)
-
-theorem pm_notK (m : Handle) :
-    prepareMajorHF2 fe eg k d c false rules m =
-      (majorToCtorHF2 fe eg k d c false rules m >>= afterV fe eg k d c rules) := rfl
-
-/-- The rescue runs on the raw major. -/
-theorem pm_m2c {σ σ₁ : RState} {m : Handle} {vE : MajorViewH}
-    (h1 : majorToCtorHF2 fe eg k d c false rules m σ = .ok (vE, σ₁)) :
-    prepareMajorHF2 fe eg k d c false rules m σ = afterV fe eg k d c rules vE σ₁ := by
-  rw [pm_notK, RM.bind_ok h1]
-
-/-- The rescue gave a constructor view that is no `Nat.succ x`: the answer. -/
-theorem pm_ctor_out {σ σ₁ : RState} {m : Handle} {vE : MajorViewH}
-    (h1 : majorToCtorHF2 fe eg k d c false rules m σ = .ok (vE, σ₁))
-    (hc : vE.isCtor = true) (hs : isNatSuccAppHF2 vE.expr σ₁ = .ok (false, σ₁)) :
-    prepareMajorHF2 fe eg k d c false rules m σ = .ok (vE, σ₁) := by
-  rw [pm_m2c fe eg k d c rules h1]
-  unfold afterV
-  rw [if_pos hc, RM.bind_ok hs]
-  unfold J2
-  rw [hc]
-  rfl
-
-theorem lsLen_run {σ : RState} {us : Handle} {n : Nat} (h : σ.store.lsLen? us = some n) :
-    ConLecheX86.Model.Red.lsLen us σ = .ok (n, σ) := by
-  simp [ConLecheX86.Model.Red.lsLen, ConLecheX86.Model.Red.readS, h, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure,
-    StateT.pure, Except.pure, Except.bind]
-
-theorem nsa_notapp {σ : RState} {e : Handle} {v : NodeE} (hv : σ.store.viewE? e = some v)
-    (hn : ∀ f a, v ≠ .app f a) : isNatSuccAppHF2 e σ = .ok (false, σ) := by
-  unfold isNatSuccAppHF2
-  rw [RM.bind_ok (ProjLit.view_run hv)]
-  cases v <;> first | rfl | exact absurd rfl (hn _ _)
-
-theorem nsa_notconst {σ : RState} {e f a : Handle} {w : NodeE} (hv : σ.store.viewE? e = some (.app f a))
-    (hw : σ.store.viewE? f = some w) (hn : ∀ c us, w ≠ .const c us) : isNatSuccAppHF2 e σ = .ok (false, σ) := by
-  unfold isNatSuccAppHF2
-  rw [RM.bind_ok (ProjLit.view_run hv)]
-  show (Red.view f >>= fun w => _) σ = _
-  rw [RM.bind_ok (ProjLit.view_run hw)]
-  cases w <;> first | rfl | exact absurd rfl (hn _ _)
-
-theorem nsa_lvls {σ : RState} {e f a cn us : Handle} {nl : Nat} (hv : σ.store.viewE? e = some (.app f a))
-    (hw : σ.store.viewE? f = some (.const cn us)) (hl : σ.store.lsLen? us = some nl) (h0 : nl ≠ 0) :
-    isNatSuccAppHF2 e σ = .ok (false, σ) := by
-  unfold isNatSuccAppHF2
-  rw [RM.bind_ok (ProjLit.view_run hv)]
-  show (Red.view f >>= fun w => _) σ = _
-  rw [RM.bind_ok (ProjLit.view_run hw)]
-  dsimp only
-  rw [RM.bind_ok (lsLen_run hl)]
-  simp only [h0, if_false]
-  rfl
-
-theorem nsa_name {σ : RState} {e f a cn us h : Handle} (hv : σ.store.viewE? e = some (.app f a))
-    (hw : σ.store.viewE? f = some (.const cn us)) (hl : σ.store.lsLen? us = some 0)
-    (hh : Red.nameHF2 ConLeche.natSuccName σ = .ok (h, σ)) :
-    isNatSuccAppHF2 e σ = .ok (cn == h, σ) := by
-  unfold isNatSuccAppHF2
-  rw [RM.bind_ok (ProjLit.view_run hv)]
-  show (Red.view f >>= fun w => _) σ = _
-  rw [RM.bind_ok (ProjLit.view_run hw)]
-  dsimp only
-  rw [RM.bind_ok (lsLen_run hl)]
-  simp only [if_true]
-  show (Red.nameHF2 ConLeche.natSuccName >>= fun x => pure (cn == x)) σ = _
-  rw [RM.bind_ok hh]
-  rfl
-
 end Model
+
+theorem wpS_ent [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
+    {P P' : SepProp} (he : P ⊢ P') (h : wpS p Q E s (SepProp.Satisfies P')) : wpS p Q E s (SepProp.Satisfies P) :=
+  wpS_conseq (fun _ hm => SepProp.Satisfies.mono he hm) h
 
 /-- Any assertion beside the frame weakens to `anyHeap`. -/
 theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
@@ -217,10 +134,41 @@ theorem tag8u {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat
   rw [BitVec.toNat_ofNat]
   omega
 
+/-- A level list node: its units end inside the arena, its length is below `2 ^ 32` and sits in unit `h + 2`. -/
+theorem ls_facts2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {l : List Handle}
+    (hl : st.viewLs? h = some l) :
+    h + 4 ≤ img.us.length ∧ l.length < 2 ^ 32 ∧ img.us.getD (h + 2) 0#32 = BitVec.ofNat 32 l.length := by
+  have hn := ConLecheX86.Link.node?_of_viewLs hl
+  simp only [Store.node?, Option.map_eq_some_iff] at hn
+  obtain ⟨ent, he, hnode⟩ := hn
+  have hs := hok.wf2.span h ent he
+  have hs2 : (h : Nat) + ent.node.units ≤ st.top := hs.2
+  have h2 : 2 ≤ ent.node.words := by rw [hnode]; simp only [Node.words]; omega
+  have hu : ent.node.units = 2 * ent.node.words := by rw [hnode]; rfl
+  have h3 := hok.wf2.top_le
+  have h4 := hok.arena.len
+  have hf := hok.wf2.fits h ent he
+  rw [hnode] at hf
+  have hL : l.length < 2 ^ 32 := by simpa [Node.fits] using hf
+  have hF := (hok.arena.node h ent he).2
+  rw [hnode] at hF
+  have hlo := ConLecheX86.Prove.Store.u64At_low img.us (h + 2)
+  rw [hF.1, BitVec.toNat_ofNat] at hlo
+  refine ⟨by omega, hL, ?_⟩
+  apply BitVec.eq_of_toNat_eq
+  rw [show (0#32 : BitVec 32) = 0 from rfl, ← hlo, BitVec.toNat_ofNat]
+  omega
+
 /-- An application's function: unit `h + 1`. -/
 theorem app_unit1 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h f a : Handle}
     (hv : st.viewE? h = some (.app f a)) : img.us.getD (h + 1) 0#32 = BitVec.ofNat 32 f :=
   (ConLecheX86.Prove.Store.live_facts2 hok hv).2.1.1
+
+/-- A constant's name and level list: units `h + 2` and `h + 3`. -/
+theorem const_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h cn us : Handle}
+    (hv : st.viewE? h = some (.const cn us)) (hcn : cn < 2 ^ 32) (hus : us < 2 ^ 32) :
+    img.us.getD (h + 2) 0#32 = BitVec.ofNat 32 cn ∧ img.us.getD (h + 3) 0#32 = BitVec.ofNat 32 us :=
+  ConLecheX86.Prove.Store.u64At_pack (live_facts2 hok hv).2.1 hcn hus
 
 theorem app_of_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {e : NodeE}
     (hv : st.viewE? h = some e) (ht : BitVec.setWidth 8 (img.us.getD h 0#32) = 5#8) :
@@ -241,6 +189,14 @@ theorem const_of_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
     ∃ c us, e = .const c us := by
   rw [tag8u hok hv] at ht
   cases e <;> simp [tagOf] at ht ⊢
+
+theorem not_const_of_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {e : NodeE}
+    (hv : st.viewE? h = some e) (ht : (BitVec.setWidth 8 (img.us.getD h 0#32) == 4#8) = false) :
+    ∀ c us, e ≠ .const c us := by
+  rw [tag8u hok hv] at ht
+  intro c us he
+  subst he
+  simp [tagOf] at ht
 
 /-- Slot 5 of the H area (`8212(%r14)`) is readable. -/
 theorem rd_h5 [XHost] {r : BitVec 64} {L : Nat} (h : RdOK (r + 8192#64) (4 * L)) (hL : L = 4096) :

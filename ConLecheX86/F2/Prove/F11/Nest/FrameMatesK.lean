@@ -26,7 +26,6 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Nest.FrameMates
 
 open Kraken.X64
 
@@ -400,7 +399,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code_ib_nest_frame_mates k)
     refine ConLecheX86.F2.Prove.F11.ibEC.out_ret T g.out a.σ a.x g.φ (top8 T a) ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
       ⟨hmodel, ⟨h13, ConLecheX86.F2.Prove.F11.Nest.Proof.FrameMatesFacts.mates_facts hT hrep hmodel⟩,
         hrep, ⟨ConLecheX86.F2.Prove.F7.Geom.refl _, T.V.tGeom_refl _, rfl, T.V.keptGeom_refl _, T.V.envG_refl _⟩, hka,
-        ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, hφ, fun _ _ _ => rfl, by omega, hroom8⟩ rfl ?_
+        ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, hφ, fun _ _ _ => rfl, by omega, hroom8⟩ rfl ?_
     · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64
       rw [htsp]; bv_omega
     · have hm' := SepProp.Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono

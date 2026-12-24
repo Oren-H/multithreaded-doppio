@@ -1,16 +1,4 @@
 import ConLecheX86.F2.Prove.F1.PsLines2Mem
-import ConLecheX86.Prove.F1.PsLinesTwin
-import ConLecheX86.F2.Prove.F1.PsLinesCuts
-import ConLecheX86.F2.Prove.F10.PartTwinC
-import X86WP.Mech.Conseq
-import ConLecheX86.F2.Prove.F1.Apply
-import ConLecheX86.F2.Prove.F1.Lines
-import ConLecheX86.F2.Prove.F1.PsLinesBytes
-import ConLecheX86.F2.Prove.F1.PsView
-import ConLecheX86.F2.Store.HotLemmas2
-import ConLecheX86.F2.Store.Tables2
-import ConLecheX86.F2.Store.Views2
-import ConLecheX86.F2.Gen.OpenIf
 
 open Kraken.X64
 
@@ -27,10 +15,10 @@ open ConLecheX86.Prove.F1.Lines (enc)
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PsLines
 
-variable {V : Tables2} {W : RestView} [XHost] {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop}
+variable {V : Tables2} {W : RestView} [XHost] {LG : LGT}
 
 /-- The ghost of the entry: nothing known of the ids, the tables empty. -/
-def gFresh (vn vm vl : List (BitVec 32)) (w20 last pnam : BitVec 32) (lim : BitVec 64) : Rd where
+def gFresh (vn vm vl : List (BitVec 32)) (w20 last pnam : BitVec 32) (lim : BitVec 64) (macc : BitVec 32) (mn ml : List (BitVec 32)) : Rd where
   fn := fnW 255#8 255#8
   ie := ieW 255#8
   off := 0#32
@@ -48,27 +36,30 @@ def gFresh (vn vm vl : List (BitVec 32)) (w20 last pnam : BitVec 32) (lim : BitV
   last := last
   pnam := pnam
   lim := lim
+  macc := macc
+  mn := mn
+  ml := ml
 
 omit [XHost] in
 theorem gFresh_ok (p : PState) (m : IdImg) {vn vm vl : List (BitVec 32)} (l1 : vn.length = 8192) (l2 : vm.length = 2048)
-    (l3 : vl.length = 2048) (w20 last pnam : BitVec 32) {lim : BitVec 64} (hl : lim = 0#64 ∨ lim = 8#64) :
-    RdSt LG p m (gFresh vn vm vl w20 last pnam lim) where
+    (l3 : vl.length = 2048) (w20 last pnam : BitVec 32) {lim : BitVec 64} (hl : lim = 0#64 ∨ lim = 8#64) (macc : BitVec 32) {mn ml : List (BitVec 32)}
+    (l4 : mn.length = 4096 ∧ ml.length = 1024) : RdSt LG p m (gFresh vn vm vl w20 last pnam lim macc mn ml) where
   name := NameSt.reset _
   pnam := fun h => absurd rfl h
-  num := Tab.fresh (by rw [slot_one12]; decide) l1
+  num := MTab.fresh (by rw [slot_one12]; decide) l1 l4.1
   nam := Tab.fresh (by rw [slot_one10]; decide) l2
-  lst := Tab.fresh (by rw [slot_one10]; decide) l3
+  lst := MTab.fresh (by rw [slot_one10]; decide) l3 l4.2
   lim := hl
   bare := fun _ => ⟨rfl, rfl, rfl⟩
 
 theorem set0 (n : Nat) (a b : BitVec 64) : (List.replicate (n + 1) a).set 0 b = b :: List.replicate n a := by
   rw [List.replicate_succ, List.set_cons_zero]
 
-theorem fresh_cells (S : BitVec 64) {z1 z2 : List (BitVec 64)} {vn vm vl : List (BitVec 32)} {w20 w v : BitVec 32} {lim : BitVec 64}
+theorem fresh_cells (S : BitVec 64) {z1 z2 : List (BitVec 64)} {vn vm vl : List (BitVec 32)} {w20 w v : BitVec 32} {lim : BitVec 64} {macc : BitVec 32} {mn ml : List (BitVec 32)}
     (h1 : z1 = List.replicate 4095 0#64) (h2 : z2 = List.replicate 1023 0#64) :
-    RdCells S (gFresh vn vm vl w20 w v lim) = (((S + 2097152#64) ↦₆₄ 1#64) ∗ ((S + 2162688#64) ↦₆₄ 1#64) ∗ ((S + 2359296#64) ↦₆₄ 1#64) ∗
+    RdCells S (gFresh vn vm vl w20 w v lim macc mn ml) = (((S + 2097152#64) ↦₆₄ 1#64) ∗ ((S + 2162688#64) ↦₆₄ 1#64) ∗ ((S + 2359296#64) ↦₆₄ 1#64) ∗
       ((S + 2424832#64) ↦₆₄ 0#64) ∗ ((S + 2424840#64) ↦₆₄ 0#64) ∗ ((S + 2424848#64) ↦₃₂ 4294967290#32) ∗
-      ((S + 2424888#64) ↦₆₄ lim) ∗ RdK S z1 z2 vn vm vl w v) := by
+      ((S + 2424888#64) ↦₆₄ lim) ∗ RdK S z1 z2 vn vm vl w v ∗ MkCells S macc mn ml) := by
   have e1 : (List.replicate 4096 0#64).set 0 1#64 = 1#64 :: z1 := by rw [h1]; exact set0 4095 _ _
   have e2 : (List.replicate 1024 0#64).set 0 1#64 = 1#64 :: z2 := by rw [h2]; exact set0 1023 _ _
   unfold RdCells gFresh RdK

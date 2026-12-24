@@ -25,8 +25,6 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Nest.Contracts2
-import ConLecheX86.Prove.F11.Nest.EForm
 
 open Kraken.X64
 

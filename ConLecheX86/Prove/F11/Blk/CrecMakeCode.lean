@@ -1,5 +1,5 @@
 import Kraken.X64.Parser
-import ConLecheX86Text.F11Crec1
+import AsmRead
 
 open Kraken.X64
 
@@ -314,9 +314,5 @@ ib_crec_make__ret:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23
-
-set_option maxRecDepth 16384 in
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F11Crec1.fn.ib_crec_make := by rfl
 
 end ConLecheX86.Prove.F11.Blk.CrecMakeCode

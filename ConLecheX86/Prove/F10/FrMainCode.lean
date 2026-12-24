@@ -1,5 +1,5 @@
-import ConLecheX86Text.FrMain2
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -61,7 +61,5 @@ fr_main__bad:
   jmp cl_exhausted⸩
 
 def code : Program := b0 ++ b1 ++ b1f ++ b2 ++ b3
-
-theorem code_eq_text : code = ConLecheX86.Text.FrMain2.fn.fr_main := by rfl
 
 end ConLecheX86.Prove.F10.FrMain

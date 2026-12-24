@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.Frame
 public import ConLecheX86.M4b.Proof.Lit
 public import ConLecheX86.M4b.Shim
@@ -57,9 +56,9 @@ def viewProjS (st : Store) (h : Handle) : Option (Handle × Nat × Handle) :=
   match st.viewE? h with | some (.proj n i e) => some (n, i, e) | _ => none
 
 /-- con-ron `denoteEView`: the term a node view denotes, children decoded (M1's `decodeE_of_view`). -/
-def decodeEView (st : Store) : NodeE → Option Expr
+def decodeEView (st : Store) (h : Handle) : NodeE → Option Expr
   | .bvar i => some (.bvar i)
-  | .fvar idx ty => (st.decodeE ty).map (.fvar idx)
+  | .fvar idx ty => (st.decodeE ty).map (.fvar (Store.numIn st.ctx h idx))
   | .sort u => (st.decodeL u).map .sort
   | .const n us => opt2 Expr.const (st.decodeN n) (st.decodeLs us)
   | .app f a => opt2 Expr.app (st.decodeE f) (st.decodeE a)
@@ -190,7 +189,7 @@ theorem mapM_mono {α β : Type} {f g : α → Option β} (hfg : ∀ a b, f a = 
     exact mapM_cons_some (hfg a y hy) (mapM_mono hfg hys)
 
 theorem decodeE_node {st : Store} (hwf : st.WF) {h : Handle} {w : NodeE}
-    (hn : st.node? h = some (.e w)) : st.decodeE h = decodeEView st w := by
+    (hn : st.node? h = some (.e w)) : st.decodeE h = decodeEView st h w := by
   rw [Link.decodeE_of_view hwf (Link.viewE_of_node hn)]; cases w <;> rfl
 
 theorem decodeL_node {st : Store} (hwf : st.WF) {h : Handle} {w : NodeL}
@@ -405,7 +404,7 @@ theorem GStep.trans {a b c : σ} (h₁ : GStep a b) (h₂ : GStep b c) : GStep a
   ⟨h₂.wf, h₁.ext.trans h₂.ext, h₁.grows.trans h₂.grows,
     fun P env V h => h₂.kok P env V (h₁.kok P env V h)⟩
 
-theorem GStep.pstep {s s' : σ} (h : GStep s s') : PStep s s' := ⟨⟨h.wf⟩, h.ext, h.kok⟩
+theorem GStep.pstep {s s' : σ} (hok : StateOK s) (h : GStep s s') : PStep s s' := ⟨⟨h.wf, h.ext.ctx.trans hok.ctx⟩, h.ext, h.kok⟩
 
 theorem intern_gstep {s₀ s' : σ} {v : Node} {h : Handle}
     (hwf : (IndCtx.store s₀).WF) (hk : (IndCtx.store s₀).KidsOK v)
@@ -1222,7 +1221,7 @@ theorem internE_spec (s₀ : σ) (w : NodeE)
         Link.Kept.Grows (IndCtx.store s₀) (IndCtx.store s') ∧
         (∀ (P env : Env) (V : EnvV), KOK P env V s₀ → KOK P env V s') ∧
         (IndCtx.store s').viewE? h = some w ∧
-        (IndCtx.store s').decodeE h = SpecsAux.decodeEView (IndCtx.store s') w; ⊤⦄ := by
+        (IndCtx.store s').decodeE h = SpecsAux.decodeEView (IndCtx.store s') h w; ⊤⦄ := by
   apply SpecsAux.triple_of_run_at
   intro h s' hrun
   obtain ⟨hwf', hx, hg, hk, hn⟩ := SpecsAux.intern_run hwf hv hrun
@@ -1311,7 +1310,7 @@ theorem paramLevels_run {ps : List Handle} {psv : List Name} {us : Handle}
   obtain ⟨g1, dhs⟩ := SpecsAux.paramLevels_go_run ps hok.wf hd h1
   obtain ⟨g2, hn2⟩ := SpecsAux.intern_gstep (v := .ls hs) g1.wf
     (fun u hu => SpecsAux.mapM_some_mem dhs u hu) h2
-  refine ⟨(g1.trans g2).pstep, ?_⟩
+  refine ⟨(g1.trans g2).pstep hok, ?_⟩
   rw [SpecsAux.decodeLs_node g2.wf hn2]
   exact SpecsAux.mapM_mono (fun _ _ hd => Link.decodeL_ext g2.ext hd) dhs
 
@@ -1340,7 +1339,7 @@ theorem Core.lvlEq?_frame {s s' : σ} {u v : Handle} {r : Option Bool}
   obtain ⟨lu, hlu⟩ := Option.isSome_iff_exists.mp hu
   obtain ⟨lv, hlv⟩ := Option.isSome_iff_exists.mp hv
   obtain ⟨hk', hx, -⟩ := (hI (σ := σ)).isEquivL hk hlu hlv hrun
-  exact ⟨⟨(hI (σ := σ)).wf hk'⟩, hx,
+  exact ⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hx,
     fun P' env' V' hk2 => ((hI (σ := σ)).isEquivL hk2 hlu hlv hrun).1⟩
 
 theorem Core.lvlEq?_spec (s₀ : σ) (u v : Handle) (hok : CheckOK P env fe s₀)
@@ -1355,7 +1354,7 @@ theorem Core.lvlEq?_spec (s₀ : σ) (u v : Handle) (hok : CheckOK P env fe s₀
   obtain ⟨lu, hlu⟩ := Option.isSome_iff_exists.mp hu
   obtain ⟨lv, hlv⟩ := Option.isSome_iff_exists.mp hv
   obtain ⟨hk', hx, hr⟩ := (hI (σ := σ)).isEquivL hok.kok hlu hlv hrun
-  exact ⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩, hx, lu, lv, hlu, hlv, hr⟩
+  exact ⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩, hx, lu, lv, hlu, hlv, hr⟩
 
 theorem SpecsAux.lvlsEqH?_run :
     ∀ (l1 : List Handle) {l2 : List Handle} {s₀ s' : σ} {L1 L2 : List Level} {r : Option Bool},
@@ -1389,7 +1388,7 @@ theorem SpecsAux.lvlsEqH?_run :
       simp only [lvlsEqH?] at hrun
       obtain ⟨r1, s1, hr1, hrest⟩ := AM.bind_ok hrun
       obtain ⟨hk1, hx1, he1⟩ := (hI (σ := σ)).isEquivL hok.kok hlu hlv hr1
-      have hok1 : CheckOK P env fe s1 := ⟨⟨(hI (σ := σ)).wf hk1⟩, hk1, hok.ext⟩
+      have hok1 : CheckOK P env fe s1 := ⟨⟨(hI (σ := σ)).wf hk1, (hI (σ := σ)).ctx hk1⟩, hk1, hok.ext⟩
       subst he1
       cases hq : Level.isEquiv lu lv with
       | false =>

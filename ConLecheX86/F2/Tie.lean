@@ -69,22 +69,7 @@ set_option maxRecDepth 1000000 in
 theorem Checker5_nat_mul1add_f2 : ConLecheX86.Text.F2.fn.nat_mul1add = ConLecheX86.Text.Checker5.fn.nat_mul1add := rfl
 
 set_option maxRecDepth 1000000 in
-theorem Checker5_nat_or_f2 : ConLecheX86.Text.F2.fn.nat_or = ConLecheX86.Text.Checker5.fn.nat_or := rfl
-
-set_option maxRecDepth 1000000 in
-theorem Checker5_nat_pow_limbs_f2 : ConLecheX86.Text.F2.fn.nat_pow_limbs = ConLecheX86.Text.Checker5.fn.nat_pow_limbs := rfl
-
-set_option maxRecDepth 1000000 in
 theorem Checker5_nat_shl_f2 : ConLecheX86.Text.F2.fn.nat_shl = ConLecheX86.Text.Checker5.fn.nat_shl := rfl
-
-set_option maxRecDepth 1000000 in
-theorem Checker5_nat_shr_f2 : ConLecheX86.Text.F2.fn.nat_shr = ConLecheX86.Text.Checker5.fn.nat_shr := rfl
-
-set_option maxRecDepth 1000000 in
-theorem Checker5_nat_sub_f2 : ConLecheX86.Text.F2.fn.nat_sub = ConLecheX86.Text.Checker5.fn.nat_sub := rfl
-
-set_option maxRecDepth 1000000 in
-theorem Checker5_nat_xor_f2 : ConLecheX86.Text.F2.fn.nat_xor = ConLecheX86.Text.Checker5.fn.nat_xor := rfl
 
 set_option maxRecDepth 1000000 in
 theorem Checker5_of_reduce_ax_ok_f2 : ConLecheX86.Text.F2.fn.of_reduce_ax_ok = ConLecheX86.Text.Checker5.fn.of_reduce_ax_ok := rfl

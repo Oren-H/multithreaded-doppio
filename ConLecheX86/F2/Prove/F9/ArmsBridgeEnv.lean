@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F9.ArmsWholeStated
-import ConLecheX86.F2.Prove.F9.LpsNodup
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.InstallQuot
 import ConLecheX86.F2.Compose.Bridge.WTg
@@ -8,6 +7,7 @@ import ConLecheX86.Prove.F9.ArmsRoom
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+import ConLecheX86.Prove.F9.LpsNodupRO
 
 open Kraken.X64
 
@@ -27,7 +27,7 @@ open_if_ns ConLecheX86.F2.Prove.View
 open ConLecheX86.Prove.Store (StoreCells2 StoreImgOK2 StoreAcc2 StoreImg2)
 open ConLecheX86.Prove.Env (EnvCells CRecAt EnvAcc EnvImg)
 open ConLecheX86.F2.Prove.Env (EnvRep FindArgs)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt u32At lpsWords)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt u32At lpsWords)
 
 variable [XHost] {L2 : Lim2} (O : Outer L2) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
   (L : IfaceWholeLawsR L2 rd room cap preB) {l : Int64}
@@ -210,36 +210,6 @@ def qX (σ : St L2) (g : DG O) (d : DeclImg) (a : QRec) :
     ConLecheX86.F2.Prove.Env.InstallQuot.Args (wTq g.w.tv σ.rs.store) :=
   { st := σ.rs.store, img := g.w.img, vi := g.w.tv, E := σ.env, wk := σ.wk, e := g.w.env, d := d, hs := g.w.hs,
     lr := g.w.kept.lr, j := a.k, r := a.r, q := a.q, cv := a.cv }
-
-def keptNoLit (S : BitVec 64) (k : KeptW) : SepProp :=
-  keptLitRestW S k
-
-/-- **The frame of env_install_quot**: the kept tables but `S_LIT_RES`, the stack limit, the fuel word, the tower
-word, the outer areas. -/
-def frameQ (S B : BitVec 64) (σ : St L2) (g : DG O) : SepProp :=
-  keptNoLit S g.w.kept ∗ ((S + 56#64) ↦₆₄ g.lim) ∗ ConLecheX86.Prove.F7.FuelCell S g.phi ∗
-    ConLecheX86.Prove.F7.TowerCell S false ∗ O.cells S B σ g.o
-
-/-- The arms' view is env_install_quot's cells, the frame and the view's pure part. -/
-theorem split_quot (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) :
-    (DeclCells S d ∗ VW O S B σ g) =
-      (⌜PureW O S B σ g⌝ ∗ ((StoreCells2 B S g.w.img ∗ wT.cells S g.w.tv ∗ EnvCells S g.w.env ∗
-        ((S + 704#64) ↦₆₄ g.w.kept.lr) ∗ X86WP.Heap.pointsToWords32 (S + 8192#64) g.w.hs ∗ DeclCells S d) ∗
-        frameQ O S B σ g)) := by
-  rw [v_whole]
-  simp only [WholeCells, wEnvCells, RestW, frameQ, keptNoLit, keptLitRestW, keptCellsW, ConLecheX86.Prove.Store.LitCell,
-    ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, WholeRead.words32_eq]
-  ac_rfl
-
-/-- The access facts env_install_quot asks, at the registers. -/
-theorem acc_quot {S B r14 r15 : BitVec 64} (h14 : r14 = S) (h15 : r15 = B) {d : DeclImg} {σ : St L2} {g : DG O}
-    (hP : PureW O S B σ g) (hA : AccW S B) (hD : DeclAcc S d) :
-    StoreAcc2 r15 r14 g.w.img ∧ wT.acc r14 g.w.tv ∧ EnvAcc g.w.env ∧ DeclAcc r14 d ∧
-      X86WP.RdOK (r14 + 8192#64) (4 * g.w.hs.length) := by
-  rw [h14, h15]
-  have hW := hP.2.1 hA
-  have hH := hP.2.2.2.1
-  exact ⟨hW.1, hW.2.1, hW.2.2.1, hD, (X86WP.RdOK.of_wr hA.1).sub 8192 (4 * g.w.hs.length) (by omega)⟩
 
 omit [XHost] in
 theorem q_ex0 {α : Sort _} {F M Q : SepProp} {P : α → SepProp} (h : ∀ a, (P a ∗ F) ∗ M ⊢ Q) :

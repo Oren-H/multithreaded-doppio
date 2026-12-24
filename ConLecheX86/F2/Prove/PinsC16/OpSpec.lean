@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.PinsC16.Spec
 import ConLecheX86.F2.Prove.PinsC16.ReadSpec
-import ConLecheX86.Prove.Pins.OpSpec
 import ConLecheX86.Prove.PinsC16.OpSpec
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Prove.F7.Knot
@@ -46,7 +45,7 @@ def pnOpC : Contract OpArgs where
   args x t := t.regs.rdi.toBitVec = x.b.p ∧ t.regs.rsi.toBitVec = x.b.p + BitVec.ofNat 64 x.b.m ∧
     t.regs.rdx.toBitVec = x.rp ∧ t.regs.rcx.toBitVec.toNat = x.j ∧ x.j < 11 ∧ EndInv x.b.L x.b.m ∧
     ConLecheX86.F2.Prove.Pins.StoreOK x.b.st x.b.w x.b.anonH x.b.lzH ∧ ConLecheX86.F2.Prove.PinsC16.StoreEnvOK x.b.st x.b.w x.b.e ∧ ConLecheX86.Prove.PinsC16.EnvOK x.b.e ∧ x.rws.length = 256 ∧
-    x.rp.toNat + 8 * 256 ≤ 2 ^ 64
+    x.rp.toNat + 8 * 256 ≤ 2 ^ 64 ∧ x.b.p.toNat + x.b.m + 16 ≤ 2 ^ 64
   post x t s := ∃∗ st' : Store, ∃∗ w' : WholeImg2, ∃∗ e' : ConLecheX86.Prove.PinsC16.Env, ∃∗ rws' : List (BitVec 64),
     ⌜OpRes x st' rws' s.regs.rax.toBitVec ∧ ConLecheX86.F2.Prove.Pins.StoreOK st' w' x.b.anonH x.b.lzH ∧ ConLecheX86.F2.Prove.PinsC16.StoreEnvOK st' w' e' ∧
       WGrow2 x.b.w w' ∧ WholeAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec w' ∧ ConLecheX86.Prove.PinsC16.EnvOK e' ∧ ConLecheX86.Prove.PinsC16.EnvKeepB x.b.e e' ∧ Store.Ext x.b.st st' ∧ F2.Compose.Bridge.FreshFrom x.b.st st' w'.img ∧ ConLecheX86.F2.Prove.Pins.WGeo x.b.w w' ∧

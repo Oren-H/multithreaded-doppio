@@ -48,7 +48,7 @@ theorem lx_shape_ext {st st' : Store} {pb : BitVec 64} {tws pws : List (BitVec 6
 
 /-- A change of the F_RES set is a growth of the store (the same nodes, top and capacity). -/
 theorem ext_res (st : Store) (R : Std.HashSet Handle) : Ext st { st with res := R } :=
-  ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
+  ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
 
 /-- A change of the F_RES set keeps `WF2` (no field of `WF2` reads it). -/
 theorem wf2_res {st : Store} (hwf : st.WF2) (R : Std.HashSet Handle) : ({ st with res := R } : Store).WF2 :=
@@ -61,9 +61,10 @@ theorem EntOK.grow {st st' : Store} {e : LxE} (h : EntOK st e) (hg : Grown st st
   obtain ⟨hlp, hlen, hs, hv, hn, hl, hc⟩ := h
   refine ⟨lx_hasLP_ext hg.2.2 hlp, hlen, hs, lx_viewLs_ext hg.2.2 hv, hn,
     ConLecheX86.Prove.F5c.lvOK_ext hg.2.2 hl, ?_⟩
-  rcases hc with ⟨hd, hr⟩ | ⟨hd, hr⟩
+  rcases hc with ⟨hd, hr⟩ | ⟨hd, hr⟩ | ⟨hd, hr⟩
   · exact Or.inl ⟨ConLecheX86.Link.isSome_decodeE_ext hg.2.2 hd, replays_grow hl hr hg⟩
-  · exact Or.inr ⟨ConLecheX86.Link.isSome_decodeLs_ext hg.2.2 hd, substLsNodeWMkF2_replay hg.1 hd hr hg⟩
+  · exact Or.inr (Or.inl ⟨ConLecheX86.Link.isSome_decodeLs_ext hg.2.2 hd, substLsNodeWMkF2_replay hg.1 hd hr hg⟩)
+  · exact Or.inr (Or.inr ⟨isSome_decodeL_extX hg.2.2 hd, substLWF2_replay hg.1 hd hr hg⟩)
 
 theorem LxAll.grow {st st' : Store} {lx : Nat → Option LxE} (h : LxAll st lx) (hg : Grown st st') :
     LxAll st' lx := fun j e he => (h j e he).grow hg
@@ -164,10 +165,11 @@ theorem hit_replays {st : Store} {lx : Nat → Option LxE} {h r : Handle} (hok :
   rw [hu] at hv
   rw [hv] at hv'
   cases hv'
-  rcases hrep with ⟨-, hrep⟩ | ⟨hl, -⟩
+  rcases hrep with ⟨-, hrep⟩ | ⟨hl, -⟩ | ⟨hl, -⟩
   · rw [hn, hks] at hrep
     exact replays_congr (fun x => (hsame x).symm) hrep
   · exact (decodeE_decodeLs_false hd hl).elim
+  · exact (decodeL_false hl (Or.inl hd)).elim
 
 theorem hit_lsnode {st : Store} {lx : Nat → Option LxE} {vs r : Handle} (hok : LxAll st lx)
     (hk : KeyOK k ks us st) (hd : (st.decodeLs vs).isSome) (hh : lxHit sl k lx vs = some r) :
@@ -178,24 +180,44 @@ theorem hit_lsnode {st : Store} {lx : Nat → Option LxE} {vs r : Handle} (hok :
   rw [hu] at hv
   rw [hv] at hv'
   cases hv'
-  rcases hrep with ⟨hl, -⟩ | ⟨-, hrep⟩
+  rcases hrep with ⟨hl, -⟩ | ⟨-, hrep⟩ | ⟨hl, -⟩
   · exact (decodeE_decodeLs_false hl hd).elim
   · rw [hn, hks] at hrep
     rw [substLsNodeWMkF2_congr hsame]
+    exact hrep
+  · exact (decodeL_false hl (Or.inr hd)).elim
+
+/-- A hit on a level is `lvl_subst`'s model at the walk's pairs, the store unchanged. -/
+theorem hit_level {st : Store} {lx : Nat → Option LxE} {u r : Handle} (hok : LxAll st lx)
+    (hk : KeyOK k ks us st) (hd : (st.decodeL u).isSome) (hh : lxHit sl k lx u = some r) :
+    substLWF2 st ks us u = some (r, st) := by
+  obtain ⟨e, he, rfl, hu, hn, hks, rfl⟩ := lxHit_key hh
+  obtain ⟨-, -, hs, hv, -, -, hrep⟩ := hok _ e he
+  obtain ⟨hs', hv', -, -, hsame⟩ := hk
+  rw [hu] at hv
+  rw [hv] at hv'
+  cases hv'
+  rcases hrep with ⟨hl, -⟩ | ⟨hl, -⟩ | ⟨-, hrep⟩
+  · exact (decodeL_false hd (Or.inl hl)).elim
+  · exact (decodeL_false hd (Or.inr hl)).elim
+  · rw [hn, hks] at hrep
+    rw [substLWF2_congr hsame]
     exact hrep
 
 /-- The entry an arm writes means what it says. -/
 theorem entOK_new {st : Store} {h r : Handle} (hwf : st.WF2) (hlp : st.hasLP h = true)
     (hk : KeyOK k ks us st)
     (hm : ((st.decodeE h).isSome ∧ Replays ks us st h r) ∨
-      ((st.decodeLs h).isSome ∧ substLsNodeWMkF2 st ks us h = some (r, st))) :
+      ((st.decodeLs h).isSome ∧ substLsNodeWMkF2 st ks us h = some (r, st)) ∨
+      ((st.decodeL h).isSome ∧ substLWF2 st ks us h = some (r, st))) :
     EntOK st ⟨h, k.us, k.n, k.ks, r, k.pa⟩ := by
   obtain ⟨hs, hv, hlen, hn, hsame⟩ := hk
   unfold EntOK
   refine ⟨hlp, hlen, hs, hv, hn, lvOK_of_ls hwf hv, ?_⟩
-  rcases hm with ⟨a, b⟩ | ⟨a, b⟩
+  rcases hm with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩
   · exact Or.inl ⟨a, replays_congr hsame b⟩
-  · exact Or.inr ⟨a, by rw [← substLsNodeWMkF2_congr hsame]; exact b⟩
+  · exact Or.inr (Or.inl ⟨a, by rw [← substLsNodeWMkF2_congr hsame]; exact b⟩)
+  · exact Or.inr (Or.inr ⟨a, by rw [← substLWF2_congr hsame]; exact b⟩)
 
 theorem LxAll.put {st : Store} {lx : Nat → Option LxE} {h r : Handle} (hok : LxAll st lx)
     (he : EntOK st ⟨h, k.us, k.n, k.ks, r, k.pa⟩) : LxAll st (lxPut sl k lx h r) := by
@@ -229,6 +251,36 @@ theorem sim_lift {st st' : Store} {h r : Handle} {t : Nat → Option (Handle × 
   obtain ⟨t2, h2⟩ := walk_tab_indep (t1 := fun _ => none) hwf hl (TabR.empty ks us st) ht hb
   exact ⟨t2, h2, (walk_replays hwf hl ht h2).2⟩
 
+/-- One level from LX is `lvl_subst`'s model. -/
+theorem lvX_sim {u r : Handle} {s s' : ILPX} (hwf : s.st.WF2) (hl : LvOK ks us s.st = true) (hd : (s.st.decodeL u).isSome) (hk : KeyOK k ks us s.st)
+    (hok : LxAll s.st s.lx) (hrun : lvX sl k ks us u s = some (r, s')) :
+    substLWF2 s.st ks us u = some (r, s'.st) ∧ LxAll s'.st s'.lx ∧ Grown s.st s'.st := by
+  rcases lvX_inv hrun with ⟨-, h1, e⟩ | ⟨-, hh, rfl⟩ | ⟨hp, -, h1, e⟩
+  · obtain ⟨w, x, -⟩ := substLW_grows u s.st r s'.st hwf hl hd h1
+    exact ⟨h1, by rw [e]; exact hok.grow ⟨hwf, w, x⟩, hwf, w, x⟩
+  · exact ⟨hit_level hok hk hd hh, hok, Grown.refl' hwf⟩
+  · obtain ⟨w, x, -⟩ := substLW_grows u s.st r s'.st hwf hl hd h1
+    have hg : Grown s.st s'.st := ⟨hwf, w, x⟩
+    have hlp : s.st.hasLP u = true := by
+      cases h : s.st.hasLP u with
+      | true => rfl
+      | false => exact absurd (Or.inl h) hp
+    refine ⟨h1, ?_, hg⟩
+    rw [e]
+    exact (hok.grow hg).put (entOK_new w (hasLP_extX x hlp) (hk.ext x) (Or.inr (Or.inr ⟨isSome_decodeL_extX x hd, substLWF2_replay hwf hd h1 (Grown.refl' w)⟩)))
+
+/-- The list's levels from LX are the model's map. -/
+theorem lvsX_sim : ∀ {hs rs : List Handle} {s s' : ILPX}, s.st.WF2 → LvOK ks us s.st = true → (∀ v ∈ hs, (s.st.decodeL v).isSome) → KeyOK k ks us s.st → LxAll s.st s.lx →
+    lvsX sl k ks us hs s = some (rs, s') → substLsWF2 ks us s.st hs = some (rs, s'.st) ∧ LxAll s'.st s'.lx ∧ Grown s.st s'.st
+  | [], rs, s, s', hwf, _, _, _, hok, h => by cases h; exact ⟨ConLecheX86.F2.Prove.F5c.substLsW_nil _, hok, Grown.refl' hwf⟩
+  | u :: hs, rs, s, s', hwf, hl, hd, hk, hok, h => by
+    obtain ⟨r, s1, rs', h1, h2, rfl⟩ := lvsX_cons_inv h
+    obtain ⟨e1, o1, g1⟩ := lvX_sim hwf hl (hd u (by simp)) hk hok h1
+    have x1 := g1.2.2
+    obtain ⟨e2, o2, g2⟩ := lvsX_sim g1.2.1 (lvOK_ext x1 hl) (fun v hv => isSome_decodeL_extX x1 (hd v (by simp [hv]))) (hk.ext x1) o1 h2
+    refine ⟨?_, o2, g1.trans' g2⟩
+    rw [ConLecheX86.F2.Prove.F5c.lp_substLsW_cons, e1]; dsimp only; rw [e2]
+
 theorem lsNodeX_sim {vs r : Handle} {s s' : ILPX} (hwf : s.st.WF2) (hl : LvOK ks us s.st = true)
     (hd : (s.st.decodeLs vs).isSome) (hk : KeyOK k ks us s.st) (hok : LxAll s.st s.lx)
     (hrun : lsNodeX sl k ks us vs s = some (r, s')) :
@@ -248,23 +300,31 @@ theorem lsNodeX_sim {vs r : Handle} {s s' : ILPX} (hwf : s.st.WF2) (hl : LvOK ks
       | none => simp only [hv, reduceCtorEq] at hrun'
       | some hs =>
         simp only [hv] at hrun'
-        cases h1 : substLsWF2 ks us s.st hs with
+        cases h1 : lvsX sl k ks us hs s with
         | none => simp only [h1, reduceCtorEq] at hrun'
         | some p =>
-          obtain ⟨hs', st1⟩ := p
+          obtain ⟨hs', s1⟩ := p
           simp only [h1] at hrun'
-          cases h2 : st1.internLsC2 hs' with
+          cases h2 : s1.st.internLsC2 hs' with
           | none => simp only [h2, reduceCtorEq] at hrun'
           | some q =>
             obtain ⟨g, st2⟩ := q
             simp only [h2, Option.some.injEq, Prod.mk.injEq] at hrun'
             obtain ⟨rfl, rfl⟩ := hrun'
-            have hn : substLsNodeWMkF2 s.st ks us vs = some (g, st2) := lsnode_run hc hv h1 h2
+            obtain ⟨hs0, hv0, hall⟩ := ConLecheX86.Prove.F5c.lp_ls_kids hd
+            rw [hv] at hv0; cases hv0
+            obtain ⟨e1, o1, g1⟩ := lvsX_sim hwf hl hall hk hok h1
+            have hn : substLsNodeWMkF2 s.st ks us vs = some (g, st2) := lsnode_run hc hv e1 h2
             obtain ⟨w2, x2, -⟩ := substLsNodeW_grows hwf hl hd hn
             have hg : Grown s.st st2 := ⟨hwf, w2, x2⟩
+            have hL : (s1.st.decodeLList hs').isSome := by
+              obtain ⟨-, -, d1⟩ := substLsW_grows hwf hl hall e1
+              rw [decodeLList_isSome]; exact List.all_eq_true.mpr d1
+            obtain ⟨L, hL'⟩ := Option.isSome_iff_exists.mp hL
+            obtain ⟨-, x12, -⟩ := internLsC2_spec_WF2 g1.2.1 hL' h2
             have hrep := substLsNodeWMkF2_replay hwf hd hn (Grown.refl' w2)
-            exact ⟨hn, (hok.grow hg).put (entOK_new w2 (hasLP_extX x2 hc) (hk.ext x2)
-              (Or.inr ⟨isSome_decodeLs_extX x2 hd, hrep⟩)), hg⟩
+            exact ⟨hn, (o1.grow ⟨g1.2.1, w2, x12⟩).put (entOK_new w2 (hasLP_extX x2 hc) (hk.ext x2)
+              (Or.inr (Or.inl ⟨isSome_decodeLs_extX x2 hd, hrep⟩))), hg⟩
   · have hc' : s.st.hasLP vs = false := by simpa using hc
     rw [lsx_cut hc'] at hrun
     simp only [Option.some.injEq, Prod.mk.injEq] at hrun
@@ -368,10 +428,13 @@ theorem gxGo_simE : ∀ (h : Handle) (s : ILPX) (r : Handle) (s' : ILPX), s.st.W
           obtain ⟨ty', s1⟩ := p1
           rw [h1] at ho
           simp only at ho
+          split at ho
+          case isFalse => cases ho
+          rename_i hix
           obtain ⟨⟨t1, hb1, -⟩, hall1, hg1⟩ :=
             henter ty hty s ty' s1 hwf hl kt hk hok h1 _ (TabR.empty ks us s.st)
           obtain ⟨hi, hlx⟩ := internX_inv ho
-          have hb := go_fvar_run (s := { st := s.st }) hm0 hv hty hb1
+          have hb := go_fvar_run (s := { st := s.st }) hm0 hv hty hix hb1
             (internF2_of (s := { st := s1.st, tab := t1 }) hi)
           obtain ⟨hall, hg⟩ := sim_fin hwf hl hd hlp hk hg1 hall1 hi hb
           refine ⟨⟨_, hb⟩, ?_, hg⟩
@@ -603,10 +666,11 @@ theorem instLPWTF2_of_gx {k : LxKey} {ks us : List Handle} {st st' : Store} {lx 
 theorem LxAll.dec {st : Store} {lx : Nat → Option LxE} (hwf : st.WF2) (h : LxAll st lx) : LxDec st lx := by
   intro j e he
   obtain ⟨-, -, hs, -, -, hl, hc⟩ := h j e he
-  rcases hc with ⟨hd, t, hr⟩ | ⟨hd, hr⟩
+  rcases hc with ⟨hd, t, hr⟩ | ⟨hd, hr⟩ | ⟨hd, hr⟩
   · exact Or.inl ⟨hd, (instLPGoTF2_grows e.h { st := st } e.r { st := st, tab := t } hwf hl hd
       (LPTabDec.empty st) hr).2.2.1⟩
-  · exact Or.inr ⟨hd, (substLsNodeW_grows hwf hl hd hr).2.2⟩
+  · exact Or.inr (Or.inl ⟨hd, (substLsNodeW_grows hwf hl hd hr).2.2⟩)
+  · exact Or.inr (Or.inr ⟨hd, (substLW_grows e.h st e.r st hwf hl hd hr).2.2⟩)
 
 /-- `LxOK` holds in a grown store. -/
 theorem LxOK.grow {st st' : Store} {lxb : BitVec 64} {ws : List (BitVec 64)} (h : LxOK st lxb ws)
@@ -625,9 +689,10 @@ theorem EntOK.growN {st st2 : Store} {e : LxE} (h : EntOK st e) (h1 : st.WF2) (h
     (hx : NodesKept st st2) : EntOK st2 e := by
   obtain ⟨hlp, hlen, hs, hv, hn, hl, hc⟩ := h
   refine ⟨hasLP_keptN' hx hlp, hlen, hs, viewLs_keptN hx hv, hn, lvOK_keptN h2.toWF hx hl, ?_⟩
-  rcases hc with ⟨hd, hr⟩ | ⟨hd, hr⟩
+  rcases hc with ⟨hd, hr⟩ | ⟨hd, hr⟩ | ⟨hd, hr⟩
   · exact Or.inl ⟨isSomeE_keptN h2.toWF hx hd, replays_growN hl hr h1 h2 hx⟩
-  · exact Or.inr ⟨isSomeLs_keptN h2.toWF hx hd, substLsNodeWMkF2_replayN h1 hd hr h1 h2 hx⟩
+  · exact Or.inr (Or.inl ⟨isSomeLs_keptN h2.toWF hx hd, substLsNodeWMkF2_replayN h1 hd hr h1 h2 hx⟩)
+  · exact Or.inr (Or.inr ⟨isSomeL_keptN h2.toWF hx hd, substLWF2_replayN h1 hd hr h1 h2 hx⟩)
 
 /-- `LxOK` holds in a store that keeps every node (top and cap free: `ExtN` of the free range, unfolded). -/
 theorem LxOK.growN {st st2 : Store} {lxb : BitVec 64} {ws : List (BitVec 64)} (h : LxOK st lxb ws)

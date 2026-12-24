@@ -13,8 +13,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.F11.Drv.PartFresh
 
-/-- **Row 5, the `undecl` field**: every installed constant's name has `declOf = 0`
-at the answer state of `blockConstants`. -/
 abbrev UndeclRow (T : ConLecheX86.F2.Prove.F11.TierI) : Prop :=
   ∀ {mode : ConLeche.CheckMode} {fe : EnvV} {img : StoreImg2} {en : ConLecheX86.Prove.Env.EnvImg}
     {blk : List CInfoH} {p : BlockShape} {Q : List ProjTableH} {cs : List CInfoH}
@@ -25,7 +23,6 @@ abbrev UndeclRow (T : ConLecheX86.F2.Prove.F11.TierI) : Prop :=
     @ConLecheX86.Model.Ind.blockConstantsF2 RState T.I p c1 = .ok (cs, c2) →
     ∀ c ∈ cs, c2.store.declOf c.cv.name = 0
 
-/-- **Row 6, the `nodup` field**: the installed names are pairwise distinct. -/
 abbrev NodupRow (T : ConLecheX86.F2.Prove.F11.TierI) : Prop :=
   ∀ {mode : ConLeche.CheckMode} {fe : EnvV} {blk : List CInfoH} {p : BlockShape}
     {Q : List ProjTableH} {cs : List CInfoH} {c0 c1 c2 : RState},

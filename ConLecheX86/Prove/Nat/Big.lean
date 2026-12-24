@@ -80,19 +80,6 @@ theorem ordCode_le1 {a b : Nat} : Limbs.ordCode (compare a b) ≤ 1 ↔ a ≤ b 
   · rw [Limbs.ordCode_eq h]; omega
   · rw [Limbs.ordCode_gt h]; omega
 
-omit [XHost] in
-theorem grant_e (r0 : BitVec 64) (dg : Nat) (hd : dg + 48 < 2 ^ 64) :
-    memRegion (r0 - 32#64 - BitVec.ofNat 64 (dg + 16)) (dg + 16) =
-      memRegion (r0 - 40#64) 8 ∗ memRegion (r0 - 40#64 - 8#64) 8 ∗
-        memRegion (r0 - 40#64 - 8#64 - BitVec.ofNat 64 dg) dg := by
-  rw [X86WP.region_top_split (r := r0 - 32#64) (n := 8) (by omega) (by omega),
-    show dg + 16 - 8 = dg + 8 by omega,
-    X86WP.region_top_split (r := r0 - 32#64 - BitVec.ofNat 64 8) (n := 8) (by omega) (by omega),
-    show dg + 8 - 8 = dg by omega]
-  have e1 : r0 - 32#64 - BitVec.ofNat 64 8 = r0 - 40#64 := by bv_omega
-  have e2 : r0 - 32#64 - BitVec.ofNat 64 8 - BitVec.ofNat 64 8 = r0 - 40#64 - 8#64 := by bv_omega
-  rw [e2, e1]
-
 theorem frame_of_entry {r : BitVec 64} {dg : Nat} (hdg : dg + 48 < 2 ^ 64)
     (hW : X86WP.WrOK (r - BitVec.ofNat 64 (dg + 48)) (dg + 56)) : FrameOK dg (r - 40#64) := by
   refine ⟨hW.within ?_, hW.within ?_⟩

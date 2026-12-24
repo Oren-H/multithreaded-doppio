@@ -56,9 +56,6 @@ theorem shapeHdr_of_gShape {R : RO} {b : Blk} {pa : BitVec 64} {p : BlockShape} 
       rw [getD_slice cwg (3 * j) 3 1 (by omega)]; exact e3
     · rw [getD_slice cwg (3 * j) 3 2 (by omega)]; exact (hlps j hj).1
 
-/-- **`IndGlue.cb` at `bkW`, `faView`, `PassPS faView`, without `ROCoh`**: `cb_glue` with the premise `hcoh`
-removed and every other premise in its order. The header at the call's own `hdr` comes from `hgs`
-(`shapeHdr_of_gShape`). -/
 theorem cb_glue' (x : RbA) (σ : RState) (t : MachineData) (rt rt' : BitVec 64) (p : Ind.BlockShape)
     (hdr mw cw rw : List (BitVec 64)) (mode : ConLeche.CheckMode)
     (hlay : RbLayout x rt rt' hdr mw cw rw) (hsin : G2.ShapeIn (rbR x.b rt hdr mw cw rw) x.b rt p)

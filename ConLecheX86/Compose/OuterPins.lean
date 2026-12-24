@@ -42,25 +42,10 @@ def DumpCellsR (S W : BitVec 64) (g : DumpG) : SepProp :=
     ((S + 1616#64) ↦₆₄ g.sbase) ∗ (g.sbase ↦ₛ g.sbuf) ∗
     (ConLecheX86.Prove.F1.PsStr.clsAddr ↦ᵣ ConLecheX86.Prove.F1.PsStr.clsBytes) ∗ PinTabs
 
-/-- **The dump's cells are the literal word and the rest**. -/
-theorem dumpCells_split (S W : BitVec 64) (g : DumpG) :
-    DumpCellsV S W g = (ConLecheX86.Prove.Store.LitCell S g.lr ∗ DumpCellsR S W g) := by
-  simp only [DumpCellsV, DumpCellsR]
-  ac_rfl
-
 /-- The memory of the part (`pnVariantC`'s pre without `WholeCells` and without `LitCell S g.lr`). -/
 def PinsMem (S : BitVec 64) (σ : St) (o : PinsG) : SepProp :=
   PinWords S o.p σ.pst ∗ (o.p ↦ᵣ bitsOf σ.pst.buf) ∗ (o.W ↦₆₄* o.recs) ∗ ((o.W + 2097152#64) ↦ₛ o.pb) ∗
     DumpCellsR S o.W o.g
-
-/-- **With the literal word, the part's memory is `pnVariantC`'s pre minus `WholeCells`**: the
-equation a call of `pn_variant` uses at the junction. -/
-theorem pinsMem_lit (S : BitVec 64) (σ : St) (o : PinsG) :
-    (PinsMem S σ o ∗ ConLecheX86.Prove.Store.LitCell S o.g.lr) =
-      (PinWords S o.p σ.pst ∗ (o.p ↦ᵣ bitsOf σ.pst.buf) ∗ (o.W ↦₆₄* o.recs) ∗
-        ((o.W + 2097152#64) ↦ₛ o.pb) ∗ DumpCellsV S o.W o.g) := by
-  simp only [PinsMem, dumpCells_split]
-  ac_rfl
 
 /-- **The cells of the part** at `(S, B)` = (r14, r15). -/
 def cells (S _B : BitVec 64) (σ : St) (o : PinsG) : SepProp :=
@@ -86,29 +71,5 @@ def outer : Outer where
   grows := grows
   grows_refl := grows_refl
   grows_trans := grows_trans
-
-/-- The pure facts are kept when the store only grows and the pin state, the pin view and the two inline handles
-stay. The inline handles' fact travels by `InlineOK.ext` and the access
-facts by the pin state's buffer, both under the SAME ghost `o`. -/
-theorem pinsPure_ext {σ σ' : St} {o : PinsG} (hx : ConLecheX86.Model.Store.Ext σ.rs.store σ'.rs.store)
-    (hp : σ'.pst = σ.pst) (hv : σ'.pins = σ.pins) (hl : σ'.inl = σ.inl) (h : PinsPure σ o) : PinsPure σ' o := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
-  refine ⟨hp ▸ h1, h2, h3, h4, hp ▸ ConLecheX86.Link.pinInv_ext hx h5, ?_, ?_, ?_⟩
-  · rw [hv, hp]; exact h6
-  · rw [hl]; exact ConLecheX86.Link.InlineOK.ext hx h7
-  · obtain ⟨a1, a2, a3, a4, a5⟩ := h8
-    exact ⟨hp ▸ a1, a2, a3, a4, a5⟩
-
-/-- **The part is framed over a step that only grows the store**: every callee that does not touch
-the pins keeps them this way. -/
-theorem cells_ext {S B : BitVec 64} {σ σ' : St} {o : PinsG}
-    (hx : ConLecheX86.Model.Store.Ext σ.rs.store σ'.rs.store) (hp : σ'.pst = σ.pst) (hv : σ'.pins = σ.pins)
-    (hl : σ'.inl = σ.inl) :
-    cells S B σ o ⊢ cells S B σ' o := by
-  intro m hm
-  simp only [cells, pure_sepConj] at hm ⊢
-  refine ⟨pinsPure_ext hx hp hv hl hm.1, ?_⟩
-  simp only [PinsMem, hp] at hm ⊢
-  exact hm.2
 
 end ConLecheX86.Compose.OuterPins

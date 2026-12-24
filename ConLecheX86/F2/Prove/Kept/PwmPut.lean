@@ -45,15 +45,15 @@ theorem PwmOK.put {m : SideImg} (hok : PwmOK m) {h v : Nat} (h0 : h ≠ 0) (hh :
   have hjn : (SX m).stop h < m.n := XImg.stop_lt (SX m) h
   have hjl : (SX m).stop h < m.slots.length := by rw [ho.len]; exact hjn
   have hw0 := word_ne h0 hh hv
-  have hfill : ∀ c, c = ({ m with slots := m.slots.set ((SX m).stop h) (sideWord h v), count := c } : SideImg).occ →
+  have hfill : ∀ c, c = ({ m with slots := m.slots.set ((SX m).stop h) (sideWord h v), count := c, bits := setBit m.bits h } : SideImg).occ →
       c ≤ m.limit →
-      SideOK ({ m with slots := m.slots.set ((SX m).stop h) (sideWord h v), count := c } : SideImg) := by
+      SideOK ({ m with slots := m.slots.set ((SX m).stop h) (sideWord h v), count := c, bits := setBit m.bits h } : SideImg) := by
     intro c hc hcl
     refine ⟨ho.lg_pos, ho.lg_le, ?_, hc, hcl, ho.limit_lt, ?_, ?_⟩
     · show (m.slots.set ((SX m).stop h) (sideWord h v)).length = m.n
       rw [List.length_set]; exact ho.len
     · intro i hi hsi
-      show (({ m with slots := m.slots.set ((SX m).stop h) (sideWord h v), count := c } : SideImg).slot i).toNat %
+      show (({ m with slots := m.slots.set ((SX m).stop h) (sideWord h v), count := c, bits := setBit m.bits h } : SideImg).slot i).toNat %
         2 ^ 32 ≠ 0
       rw [slot_set m ((SX m).stop h) (sideWord h v) c i hjl] at hsi ⊢
       split
@@ -66,12 +66,12 @@ theorem PwmOK.put {m : SideImg} (hok : PwmOK m) {h v : Nat} (h0 : h ≠ 0) (hh :
   by_cases hz : m.slot ((SX m).stop h) = 0#64
   · by_cases hcl : m.count < m.limit
     · rw [SP.sidePut_new m hz hcl]
-      have hocc := occ_fill_new m (m.count + 1) hjn hjl hz hw0
-      exact ⟨hfill (m.count + 1) (by rw [hocc, ho.count]) (by omega), hok.lg, hok.limit⟩
+      have hocc := occ_fill_new m (m.count + 1) (setBit m.bits h) hjn hjl hz hw0
+      exact ⟨hfill (m.count + 1) (by rw [hocc, ho.count]) (by omega), hok.lg, hok.limit, hok.sh⟩
     · rw [SP.sidePut_full m hz hcl]; exact hok
   · rw [SP.sidePut_hit m hz]
-    have hocc := occ_fill_hit m m.count hjl hz hw0
-    exact ⟨hfill m.count (by rw [hocc, ho.count]) ho.limit, hok.lg, hok.limit⟩
+    have hocc := occ_fill_hit m m.count (setBit m.bits h) hjl hz hw0
+    exact ⟨hfill m.count (by rw [hocc, ho.count]) ho.limit, hok.lg, hok.limit, hok.sh⟩
 
 variable [XHost]
 
@@ -123,7 +123,7 @@ theorem probe_exit {k : Nat} (hk : XInfixAt code k) {ι : Type} {C : Cuts ι} {n
     (hS : WrOK s0.regs.r14.toBitVec 4096) (hM : WrOK x.m.base (8 * x.m.slots.length))
     (hrs : RdOK s0.regs.rsp.toBitVec 8) (hn : nres x.us x.h = false)
     (hr8 : s0.regs.r8.toBitVec = x.m.base)
-    (hrcx : s0.regs.rcx.toBitVec.toNat = 8 * (SX x.m).walk ((SX x.m).home x.h) 0)
+    (hrcx : s0.regs.rcx.toBitVec.toNat = 8 * (SX x.m).place x.h 0)
     (hm : m ⊨ (s0.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (PwmCells s0.regs.r14.toBitVec x.m ∗
       (X86WP.Heap.pointsToWords32 s0.regs.r15.toBitVec x.us ∗ R))) :
     Runs (Kraken.Labels.label! "pwm_put__probe") { s0 with dmem := m }
@@ -154,7 +154,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   rw [← h14, ← h15]
   have hh : x.h < 2 ^ 32 := by omega
   have hj : s.regs.rdi.toBitVec.toNat < x.us.length := by omega
-  have hr0 := rcx0 x.m hdi hok.lg
+  have hr0 := rcx0 x.m hok.sh hdi hok.lg
   xrun hk stops ["pwm_put__probe"]
   ·
     have hg : x.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 1024#32 = 0#32 := by assumption

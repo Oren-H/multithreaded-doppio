@@ -1,7 +1,9 @@
 import ConLecheX86.F2.Prove.F7.Lazy
 import ConLecheX86.Hand.Prove.F7.LazyInCode
-import ConLecheX86.F2.Prove.F7.StepHead2
-import ConLecheX86.F2.Prove.F7.StepHeadB2
+import ConLecheX86.F2.Prove.F7.StepHead2Base
+import ConLecheX86.F2.Prove.F7.StepHeadBWalk
+import ConLecheX86.F2.Prove.F7.StepHeadBDone
+import ConLecheX86.F2.Prove.F7.StepHeadBFind
 import ConLecheX86.F2.Prove.F7.StepUnf2
 import ConLecheX86.F2.Prove.F7.StepDisp2
 import ConLecheX86.Hand.Prove.F7.LazyRec
@@ -20,7 +22,7 @@ open_if_ns ConLecheX86.Prove
 open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
 open ConLecheX86.F2.Prove.F7.Loop
-open ConLecheX86.F2.Prove.F7.Step hiding contS b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 b16 b16c b16n b17 b18 b19 b20 code code_eq_text Callees Cut cuts CutMem FrameS r_entry r_ha r_haDone r_hbS r_hb r_hbDone r_disp r_unfA r_unfB r_same r_quick r_out
+open ConLecheX86.F2.Prove.F7.Step hiding contS b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 b16 b16c b16n b17 b18 b19 b20 code Callees Cut cuts CutMem FrameS r_hbS r_hb r_hbDone r_disp r_unfA r_unfB r_same r_quick r_out
 
 section RegionsW
 
@@ -40,7 +42,7 @@ theorem s_ha (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu
   have hwf2 := hrep.1.wf2
   have hspc := span_of_viewE hrep.1 hvc
   obtain ⟨⟨-, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15s]; exact hwB
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15s]; exact hwB
   have hfl : y.x.img.us.getD (cur + 1) 0#32 = BitVec.ofNat 32 f :=
     (ConLecheX86.F2.Prove.F7.Arm.fields_of_viewE hrep.1.arena hvc).1
   obtain ⟨hha, hfc, hlf⟩ := head_app hwf hvc
@@ -90,7 +92,7 @@ theorem s_haDone (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu 
   xenter hk
   obtain ⟨hctx, h13, ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hax, hhd, hlc, hrep, hacc⟩, hz8⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -99,7 +101,7 @@ theorem s_haDone (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu 
   obtain ⟨vc, hvc⟩ := Option.isSome_iff_exists.mp hlc
   have hspc := span_of_viewE hrep.1 hvc
   obtain ⟨⟨-, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15s]; exact hwB
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15s]; exact hwB
   have htc := ConLecheX86.F2.Prove.F7.QuickDefeq.tag32 hrep.1.arena hvc
   have hb32 : @LT.lt Nat instLTNat y.a.b (2 ^ 32) := hlb.lt32 hwf
   have hslot0 : s.regs.rax.toBitVec = BitVec.ofNat 64 cur := by
@@ -112,7 +114,8 @@ theorem s_haDone (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu 
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by omega)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
   obtain ⟨v0, v1, v2, v3, v4, v5, v6, v7, rfl⟩ := list8 hlen
-  xrunH hk
+  bv_hiddenK (xstep 5)
+  all_goals bv_pruneK
   ·
     have h4 := ‹(BitVec.setWidth 8 (y.x.img.us.getD _ 0#32) == 4#8) = false›
     rw [hax] at h4
@@ -160,7 +163,8 @@ theorem s_haDone (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu 
       have hcend := (ConLecheX86.Prove.Store.live_facts2 hrep.1 hvc).2.2.2.1
       have hu8 : (Node.e (NodeE.const nm us)).units = 8 := by simp [Node.units, Node.small, Node.words]
       rw [hu8] at hcend; exact hcend
-    xrunH hk
+    bv_hiddenK (xstep 4)
+    all_goals bv_pruneK
     ·
       xcut (.s y g w u (.efA ([v0, v1, v2, v3, v4, v5, v6, v7].set 0 s.regs.rax.toBitVec) cur nm us default y.φ))
       · exact ⟨hctx, h13, ⟨⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, rfl, hbx, hbp, hrdi, hslot, hhd, hlc, hvc, rfl, hrep, hacc⟩, hz8⟩
@@ -184,7 +188,8 @@ theorem s_haDone (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu 
       generalize (y.x.img.us.getD (nm + 4) 0#32).toNat = o at hok hrw ho32
       have hwE : RdOK y.x.env.eb (8 * y.x.env.ews.length) := RdOK.of_wr hacc.2.2.1.1
       have hle : o + 6 ≤ y.x.env.ews.length := Nat.le_trans hok.1 her.et_le
-      xrunH hk
+      bv_hiddenK (xstep 6)
+      all_goals bv_pruneK
       ·
         rename_i hk2
         rw [ConLecheX86.F2.Prove.F7.Step.idx8 hrw ho32, byte8] at hk2

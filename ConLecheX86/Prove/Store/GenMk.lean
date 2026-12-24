@@ -1,9 +1,7 @@
 import ConLecheX86.Prove.Store.GenMakers
 import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
 import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.Bits
-import AsmRead
 import Kraken.X64.Parser
 
 open Kraken.X64

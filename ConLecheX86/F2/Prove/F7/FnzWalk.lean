@@ -8,7 +8,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7aCode
 import ConLecheX86.F2.Prove.F7.G7aSpec
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
@@ -42,8 +41,9 @@ open ConLecheX86.Prove.F7.FormerSortLoop (zext32 wpS_ent end_any)
 open_if_ns ConLecheX86.Prove.F7.FnzWalk
 open ConLecheX86.Prove.F7.FnzBase (CRest crec_cells)
 open ConLecheX86.F2.Prove.F7.FnzBase (crec_where)
-open ConLecheX86.Prove.F7.FnzFrame (sub40_toNat frame_rel40 t_of_s40 FrameS)
-open ConLecheX86.F2.Prove.F7.FamilyNeverZero (outX_end outX_end_of)
+open ConLecheX86.Prove.F7.FnzFrame (sub40_toNat t_of_s40)
+open ConLecheX86.F2.Prove.F7.FnzFrame (frame_rel40D FrameSD)
+open ConLecheX86.F2.Prove.F7.FamilyNeverZero (outX_end_of)
 open ConLecheX86.F2.Prove.F7.FormerNeverZero (cuts outcomeCL modelFNZ ret_out40)
 
 section Proof
@@ -116,12 +116,12 @@ theorem r_walk {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.
   have hdecT : (x.σ.store.decodeE x.a.cvT.type).isSome :=
     ConLecheX86.Link.decodeE_isSome_of_view hrep.1.wf hvt
   have hm0 : formerResSortH x.a.cvT.type x.σ = .ok (none, x.σ) := formerResSort_other hpi hvw hnso
-  refine wpS_ent (P' := FrameS ra t s.regs.rsp.toBitVec ∗
+  refine wpS_ent (P' := FrameSD ra t x.a.D s.regs.rsp.toBitVec ∗
       ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim x.φ x.e ∗ x.a.vs.cells ∗
         memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) ?_ ?_
-  · rw [frame_rel40 hb, ← hsp]
+  · rw [frame_rel40D hb, ← hsp]
     exact fun _ h => h
-  simp only [FrameS, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
+  simp only [FrameSD, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   rw [hEnv]
   simp only [hS, hB]
   xrun hk
@@ -168,7 +168,7 @@ theorem r_walk {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.
     simp only [hS, hB]
     xrun hk
     xcallK hfsl with (ConLecheX86.F2.Prove.F7.KArgs.next (ConLecheX86.F2.Prove.F7.KView.withEnv W) x x1 σ1 φ1
-      (⟨ty, x.a.caps.nparams + x.a.caps.nIdx, 0⟩ : HND)) (frame := F2)
+      (⟨ty, x.a.caps.nparams + x.a.caps.nIdx, x.a.D.toNat⟩ : HND)) (frame := F2)
     case hmem =>
       simp only [KAt, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
       rw [hgeo1.2.2.1, hEnv]

@@ -1,10 +1,8 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.QuickDefeq
-import ConLecheX86.F2.Prove.F7.DefeqTie
 import ConLecheX86.F2.Prove.Lvl.EquivC
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Store.WordsAt2
 import X86WP.Loop.Tactic
+import ConLecheX86.F2.Prove.F7.V13.Code
 
 open Kraken.X64
 
@@ -22,7 +20,7 @@ open_if_ns ConLecheX86.Prove
 open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
 
-/-! ## The code -/
+/-! ## The code (the version's text, the blocks in order) -/
 
 /-- `quick_defeq:` (21 instructions). -/
 def b0 : Program := ⸨prog|
@@ -156,7 +154,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : Callees V K n)
   have hspb := ConLecheX86.F2.Prove.F7.Arm.span_of_viewE hrep.1 hvb
   have hr56 : X86WP.RdOK (s.regs.r14.toBitVec + 56#64) 8 := by
     rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by omega))
-  have hwB' : X86WP.WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
+  have hwB' : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
   have hrr : X86WP.RdOK s.regs.rsp.toBitVec 8 := by
     have := (StackArea.guard (slack := 0) harea (by have := harea.1; omega)).1
     simpa using this
@@ -190,7 +188,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : Callees V K n)
   have h15' := hsaved.2.2.2.2.2
   have hrsp' : s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hsp]
   have hwf := hrep.1.wf
-  have hsl : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hsl : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hsub8' : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     have := harea.1; have := hlo; rw [hsl] at this
     rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
@@ -203,7 +201,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : Callees V K n)
       BitVec.ofNat 32 (tagOf (.e va)) := hdi ▸ htA
   have htB' : BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32)) =
       BitVec.ofNat 32 (tagOf (.e vb)) := hsi ▸ htB
-  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := X86WP.RdOK.of_wr hwB'
+  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hwB'
   have hja : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by omega
   have hjb : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
   have hja2 : s.regs.rdi.toBitVec.toNat + 2 < x.x.img.us.length := by omega
@@ -381,10 +379,5 @@ theorem quick_defeq_meets_code {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : 
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts V K n x R ra t).runs_label (fun | .entry => r_entry V K hk hc x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
-
-theorem quick_defeq_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.quick_defeq k) {n : Nat}
-    (hc : Callees V K n) :
-    (ConLecheX86.F2.Prove.F7.Arm.quickC V K n).Meets 0 (Kraken.Labels.label! "quick_defeq") :=
-  quick_defeq_meets_code V K (code_eq_list ▸ ConLecheX86.F2.Prove.F7.DefeqTie.at_quick hk) hc
 
 end ConLecheX86.F2.Prove.F7.QuickDefeq

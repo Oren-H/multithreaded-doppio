@@ -32,8 +32,6 @@ variable (T : TierI) [XHost]
 
 /-! ## The call rule at a fuel-indexed contract -/
 
-/-- **The same, for the KEEP-ENV form**. The pre and the `args` of `ibKWC T sig wpre m w` are `ibWC`'s (`ibKWC_pre`, `ibKWC_args`,
-both `rfl`), so the proof above carries over unchanged. -/
 theorem meets_atFuel_wargsK {α β : Type} {sig : ISig α β} {wpre : α → SepProp} {m : α → EnvV → RM β}
     {wargs : IArgs T α → Prop} {fu : α → Nat} {g d : Nat} {e : Int64}
     (h : (atFuel T (ibKWC T sig wpre m wargs) fu g).Meets d e) :

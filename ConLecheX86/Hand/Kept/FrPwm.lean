@@ -88,10 +88,11 @@ theorem pwmOK_zero {f : Img} (h : PwmOK f) : PwmOK (FrPwm.zero f) where
         rw [List.length_replicate]; exact h.side.wrap }
   lg := h.lg
   limit := h.limit
+  sh := h.sh
 
 theorem pwmOK_entry {b : BitVec 64} (hb : b.toNat + 8 * PWM_WORDS < 2 ^ 64) : PwmOK (entry b) where
   side :=
-    { lg_pos := by show 1 ≤ 21; decide
+    { lg_pos := by show 4 ≤ 21; decide
       lg_le := by show 21 ≤ 31; decide
       len := by
         show (List.replicate PWM_WORDS 0#64).length = 2 ^ 21
@@ -105,6 +106,7 @@ theorem pwmOK_entry {b : BitVec 64} (hb : b.toNat + 8 * PWM_WORDS < 2 ^ 64) : Pw
         rw [List.length_replicate]; exact hb }
   lg := rfl
   limit := rfl
+  sh := rfl
 
 /-! ## The laws -/
 
@@ -162,9 +164,10 @@ theorem OK.retop {fe : EnvV} {σ : RState} {f : Img} (t c : Nat) (hwf : σ.store
     OK fe { σ with store := σ.store.restrict (fun g => decide (g < σ.store.top)) t c } f :=
   ⟨h.1, fun i hi hs => (h.2 i hi hs).retop t c hwf⟩
 
-/-- The zero side at the old state: the clause for `zero f` (no slot occupied). -/
-theorem OK.zero {fe : EnvV} {σ : RState} {f : Img} (h : OK fe σ f) : OK fe σ (FrPwm.zero f) :=
-  ⟨pwmOK_zero h.1, fun i _ hs => absurd (SideImg.zero_slot f i) hs⟩
+/-- The clause says nothing of what is open now. -/
+theorem OK.withCtx {fe : EnvV} {σ : RState} {f : Img} (h : OK fe σ f) (G : List Handle) :
+    OK fe { σ with store := σ.store.withCtx G } f :=
+  ⟨h.1, fun i hi hs => (h.2 i hi hs).withCtx G⟩
 
 /-- The flush: the zero image holds the clause at the new state (no slot occupied). -/
 theorem OK.flush {fe fe' : EnvV} {σ σ' : RState} {f : Img} {P Z : Nat} (h : OK fe σ f)

@@ -9,13 +9,9 @@ import ConLecheX86.F2.Prove.F9.RetopLink
 import ConLecheX86.F2.M4a.FrontPacked
 import ConLecheX86.F2.FlushCone.Cap16.PartEnvFacts
 import ConLecheX86.F2.FlushCone.Cap16.PartRetopEntry
-import ConLecheX86.F2.M4a.FrontLinks
-import ConLecheX86.F2.Prove.F9.IfaceWhole
-import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
-import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
-import ConLecheX86.Hand.F2.Prove.F9.RetopLinkR
-import ConLecheX86.Hand.F2.Model2.CopyR
 import ConLecheX86.F2.Prove.Head.KnotLinkB
+import ConLecheX86.F2.Prove.Head.KnotLaw
+import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
 open Kraken.X64
 
@@ -25,19 +21,19 @@ open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer DG IfaceWholeLaws IfaceWholeLa
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Compose.OuterCap (theOuterCM)
 open ConLecheX86.F2.Prove.F9.FlushInst (TiledW capViewCM tiles_of_node_below theFlushCM)
-open ConLecheX86.F2.Prove.F9.ClCheckCap (retopSt GtRSm RetopHyp movedG tierOkSm)
-open ConLecheX86.F2.Flush.Tiers (scrBase)
+open ConLecheX86.F2.Prove.F9.ClCheckCap (retopSt movedG tierOkSm)
+open ConLecheX86.F2.Flush.Tiers (scrBase SecondRun)
 
 namespace ConLecheX86.F2.Prove.Cap16.PartTiled
 
 section
-variable [XHost] {L2 : Lim2} {F11 Front : Outer L2} {M : LMap} {Ln : Nat}
+variable [XHost] [SecondRun] {L2 : Lim2} {F11 Front : Outer L2} {M : LMap} {Ln : Nat}
   {rd : ConLecheX86.Model.Parse.LineReader} {room : ConLecheX86.Model.Parse.Room} {cap : Nat} {preB : ByteArray}
 
 theorem movedG_env (g : DG (theOuterCM F11 Front M Ln)) (wt : List (BitVec 32)) :
     (movedG F11 Front M Ln g wt).w.env = g.w.env := rfl
 
-omit [XHost] in
+omit [XHost] [SecondRun] in
 /-- **THE RECORDS BELOW THE SCAN MARK, WHEN THE MARK IS ENV'S FIRST FREE WORD**. -/
 theorem scanBelow_at_top {s : St L2} {img : ConLecheX86.Prove.Store.StoreImg2}
     {e : ConLecheX86.Prove.Env.EnvImg} {sb : Nat} (hwf : s.core.store.WF2)

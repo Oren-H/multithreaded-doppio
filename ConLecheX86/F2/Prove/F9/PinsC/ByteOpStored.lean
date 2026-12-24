@@ -10,7 +10,7 @@ open ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
 open ConLecheX86.Prove.F9.Pin
-open ConLecheX86.Prove.F1.Decl (DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclCells DeclRd)
 open ConLecheX86.F2.Gen.HideBV
 open ConLecheX86.F2.Prove.F9.PinsC.NatOpCertify (stack_layout)
 open ConLecheX86.Prove.F9.PinsC.NatOpCertify (region_words wpS_ent nodeE_of_decodeE)
@@ -66,7 +66,7 @@ theorem r_stored (g : A.G) (fw : List (BitVec 64)) :
   have hD : s.regs.rbx.toBitVec <<< 5 = BitVec.ofNat 64 (32 * x.a.1.k) := by rw [hbx, hsh]
   have hrd12 : X86WP.RdOK (x.d.db + s.regs.rbx.toBitVec <<< 5 + 12#64) 4 := by
     rw [hD]
-    refine X86WP.RdOK.within_wr hdacc.2.1 ?_
+    refine X86WP.RdOK.within hdacc.2.1 ?_
     rw [show x.d.db + BitVec.ofNat 64 (32 * x.a.1.k) + 12#64 - x.d.db = BitVec.ofNat 64 (32 * x.a.1.k) + 12#64 by
       bv_omega]
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
@@ -84,7 +84,7 @@ theorem r_stored (g : A.G) (fw : List (BitVec 64)) :
     have h := hmem
     simp only [ACellsR] at h
     exact vheld_ofR A h (by xent)
-  obtain ⟨hs, F0, hV0, hpo, hra, -, -⟩ := slots_of hP hmid.lo hH
+  obtain ⟨hs, F0, hV0, hpo, hra, -, -, hcx⟩ := slots_of hP hmid.lo hH
   have ha1 : X86WP.RdOK (s.regs.r14.toBitVec + 14988#64) 4 := ac_slot (hra hA) 1699 (by decide) (by rw [h14S])
   have ha2 : X86WP.RdOK (s.regs.r14.toBitVec + 14992#64) 4 := ac_slot (hra hA) 1700 (by decide) (by rw [h14S])
   have ha3 : X86WP.RdOK (s.regs.r14.toBitVec + 14984#64) 4 := ac_slot (hra hA) 1698 (by decide) (by rw [h14S])
@@ -116,7 +116,7 @@ theorem r_stored (g : A.G) (fw : List (BitVec 64)) :
     exact List.eq_nil_of_length_eq_zero (by omega)
   have hslot : ∀ j, tySlot x.a.2 = j → (stOR A x.σ).decodeE (hs.getD j 0#32).toNat = some (byteOpTy N) := by
     intro j hj
-    have h := hpo.expr (hB.ty _ ho3)
+    have h := hpo.exprC hcx (hB.ty _ ho3)
     rw [hj, ← hN] at h
     exact h
   refine wpS_rd (s.regs.r14.toBitVec + 14988#64) .W32 (hs.getD 1699 0#32)

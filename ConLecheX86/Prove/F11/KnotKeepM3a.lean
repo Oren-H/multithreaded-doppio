@@ -16,21 +16,9 @@ theorem kDeclKeep_of_dkp {α : Type} {c : RM α}
     (h : DgenDeclKeepB.DKP RState.store c) : KDeclKeep c :=
   fun s s' a hr => h s a s' hr
 
-/-- M3k's level simplification (`simplifyLH`). -/
-theorem kDeclKeep_simplifyLH (u : Handle) : KDeclKeep (simplifyLH u) :=
-  kDeclKeep_of_dkp (DgenDeclKeepB.simplifyLH_dk u)
-
-/-- M3k's level comparison (`leqCoreLH`). -/
-theorem kDeclKeep_leqCoreLH (n : Nat) (l r : Handle) (d : Int) : KDeclKeep (leqCoreLH n l r d) :=
-  kDeclKeep_of_dkp (DgenDeclKeepB.leq_dk n l r d)
-
 /-- M3k's level equivalence (`isEquivLH`). -/
 theorem kDeclKeep_isEquivLH (u v : Handle) : KDeclKeep (isEquivLH u v) :=
   kDeclKeep_of_dkp (DgenDeclKeepB.isEquivLH_dk u v)
-
-/-- M3k's level substitution (`substSimpLH`). -/
-theorem kDeclKeep_substSimpLH (p z u : Handle) : KDeclKeep (substSimpLH p z u) :=
-  kDeclKeep_of_dkp (DgenDeclKeepB.substSimpLH_dk p z u)
 
 theorem kDeclKeep_foldrM {α β : Type} {f : α → β → RM β} (hf : ∀ a b, KDeclKeep (f a b)) :
     ∀ (l : List α) (b : β), KDeclKeep (l.foldrM f b) := by

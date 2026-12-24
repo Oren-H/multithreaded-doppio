@@ -113,8 +113,6 @@ pv_recs__ret:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.pv_recs := by rfl
-
 def StrOK (st : Store) (us : List (BitVec 32)) : Prop :=
   ∀ h x, st.viewS? h = some x → u64At us (h + 2) = BitVec.ofNat 64 x.utf8ByteSize ∧
     (0 < x.utf8ByteSize → x.utf8ByteSize ≤ 8 → u64At us (h + 4) = BitVec.ofNat 64 (ConLecheX86.Prove.F1.PvRecs.bytesLE x.toUTF8.toList))

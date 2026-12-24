@@ -1,10 +1,6 @@
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPassSizeQ
 import ConLecheX86.F2.Prove.F11.Drv.PassCtorClassBound
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR10
-import ConLecheX86.Prove.F11.DgenMajors
-import ConLecheX86.Prove.F11.DgenSize
-import ConLecheX86.Prove.F11.Drv.PassCtorClassBound
 
 open Kraken.X64
 
@@ -50,9 +46,6 @@ theorem passCtorQ_of_guarded (FA : FlagsView) (nd : Nat) (a : IArgs T PassA) (t 
   obtain ⟨-, -, -, -, -, -, -, -, -, hrun, -⟩ := id hcl
   exact ⟨hm, @ConLecheX86.F2.Prove.F11.Drv.ClsCtor.clsCtorPointwise_of_guarded RState T.I _ _ _ _ _ _ _ _ hrun hm hgm⟩
 
-/-- **`PassCtorSizeQ` — region 10's second argument — from the slot half, the member conjunct and the
-contract's guarded class conjunct.** With this, `r10`'s remaining argument is one application and three
-readings off the region's own facts. -/
 theorem passCtorSizeQ_of_guarded (FA : FlagsView) (nd : Nat) (a : IArgs T PassA) (t : MachineData)
     (hslots : ConLecheX86.F2.Prove.F11.Drv.Pass.PassSlotsQ T FA nd a t)
     (hmem : ∀ (s : MachineData) (g : KS T) (fe1 : EnvV) (p1 : BlockShape) (σ1 σ2 σ3 σ4 : RState)

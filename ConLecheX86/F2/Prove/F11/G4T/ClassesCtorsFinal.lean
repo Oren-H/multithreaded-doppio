@@ -55,20 +55,7 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsEntry
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsCtor
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsFilt
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsCls
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsJoinBProof
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsJoinCProof
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsJoin
-import ConLecheX86.Prove.F11.G4T.NSpec
-import ConLecheX86.Prove.F11.G4T.FSpec
-import ConLecheX86.Prove.F11.InstPisWithC
-import ConLecheX86.Prove.F11.StreamForm
-import ConLecheX86.Prove.F11.Nest.EForm
-import ConLecheX86.Prove.F11.G4T.ASpec
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsFiltd
+import ConLecheX86.F2.Prove.F11.G4T.ClassesCtorsText
 
 open Kraken.X64
 

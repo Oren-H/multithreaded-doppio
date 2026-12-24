@@ -6,6 +6,7 @@ open X86WP X86WP.Heap
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.F1.Apply
 
 namespace ConLecheX86.Prove.F1.PaLps
+open ConLecheX86.Prove.F1 (Bnd Look)
 
 /-- The u32 slot `j` of a word list (slot `2 i` is the low half of word `i`). -/
 def u32of (A : List (BitVec 64)) (j : Nat) : Nat := (A.getD (j / 2) 0#64).toNat / 2 ^ (32 * (j % 2)) % 2 ^ 32
@@ -120,23 +121,12 @@ theorem lpsOut_at (x : Args) (hroom : x.d.top + wN x ≤ x.d.bw.length) (hk : x.
     rw [this]
     simp only [List.getElem_cons_succ, hsOf, vals_full, List.getElem_map]
 
-/-- **The model's list of handles**: `levelParams.mapM (lk p.names)` succeeds with `hsOf x` when every id is
-bound (the post's facts) and NAMEMAP holds the names (`MapOK`). -/
-theorem lps_mapM (x : Args) (hmap : MapOK x.names x.m.nm x.m.nn x.m.cap)
-    (hb : ∀ i (hi : i < x.ids.length), (x.ids[i]).toNat < x.m.nn) :
-    (x.ids.map BitVec.toNat).mapM (lk x.names) = .ok (hsOf x) := by
-  unfold hsOf
-  generalize x.ids = l at hb
-  induction l with
-  | nil => rfl
-  | cons id l ih =>
-    have h0 : id.toNat < x.names.size := by have := hb 0 (by simp); rw [← hmap.size]; simpa using this
-    have hl : (x.m.nm.cells.getD id.toNat 0#32).toNat = x.names[id.toNat] := hmap.cell _ h0
-    simp only [List.map_cons, List.mapM_cons, lk, Array.getElem?_eq_getElem h0]
-    rw [ih (fun i hi => by
-      have := hb (i + 1) (by simp; omega)
-      simpa only [List.getElem_cons_succ] using this)]
-    simp only [hl]; rfl
+/-- **The model's list of handles**: `levelParams.mapM (lk p.names)` of the renumbered ids succeeds with `hsOf x` when every id is bound (the post's facts) and the map holds the names
+(`Look`). -/
+theorem lps_mapM (x : Args) {w : Nat → Nat} (hmap : Look x.names w x.m.nm.cells x.m.cap)
+    (hb : ∀ i (hi : i < x.ids.length), Bnd x.m.nm.cells x.m.cap (x.ids[i]).toNat) :
+    ((x.ids.map BitVec.toNat).map w).mapM (lk x.names) = .ok (hsOf x) :=
+  hmap.mapM x.ids hb
 
 /-- **The declaration area after the call is still `DeclsOK`** (records point below the old top). -/
 theorem DeclsOK.lps {ds : Array DeclH} (x : Args) (h : DeclsOK ds x.d) (hroom : x.d.top + wN x ≤ x.d.bcap) :

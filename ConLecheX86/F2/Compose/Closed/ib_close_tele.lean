@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F11.Leaf.CloseTele
 import ConLecheX86Text.F2
+import ConLecheX86.F2.Prove.F11.Leaf.CloseTeleText
 
 open Kraken.X64
 

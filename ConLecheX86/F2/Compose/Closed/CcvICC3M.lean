@@ -1,6 +1,7 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Supply.CcvICM
 import ConLecheX86.F2.Compose.Supply.CcvEM
+import ConLecheX86.F2.Compose.Supply.NamesConstsAt
 import ConLecheX86.F2.Compose.Supply.LitFlagsAt
 import ConLecheX86.F2.Compose.Closed.HmeqWalkM
 import ConLecheX86.F2.Compose.Bridge.KeptLbvM
@@ -30,9 +31,13 @@ import ConLecheX86.Hand.Compose.PlacedLpu2
 import ConLecheX86Text.F2
 import ConLecheX86.Hand.F2.Prove.F9.UcLinkWholeR
 import ConLecheX86.Hand.F2.Prove.F9.UcCodeRText
-import ConLecheX86.Hand.F2.Prove.Kept.ResWalkXMeets
+import ConLecheX86.Hand.F2.Prove.Kept.ResMarkMeets
+import ConLecheX86.F2.Compose.Placed3.New
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Prove.F11.CcvEight158R
+import ConLecheX86.F2.Compose.Bridge.LpsTierText
+import ConLecheX86.F2.Compose.Supply.NamesFirstAt
+import ConLecheX86.Hand.Compose.NamesFirstClosed
 
 open Kraken.X64
 
@@ -47,13 +52,17 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 namespace ConLecheX86.F2.Compose.Closed.CcvICC3M
 
 theorem ccvIC_tierM_c3_ro {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     {nc : Nat} (hnc : ccvNeed ≤ nc)
     (hLS : ∀ cap, (CcvI.litShapeW (ConLecheX86.F2.Compose.Supply.CcvICM.theCcvM M L cap)).Meets 0
       (Kraken.Labels.label! "lit_shape_ok"))
     (hND : ∀ cap, (CcvI.lpsNodupW (ConLecheX86.F2.Compose.Supply.CcvICM.theCcvM M L cap)).Meets 0
       (Kraken.Labels.label! "lps_nodup"))
+    (hFi : ∀ cap, (CcvI.namesFirstWR (ConLecheX86.F2.Compose.Supply.CcvICM.theCcvM M L cap)).Meets 0
+      (Kraken.Labels.label! "names_first"))
+    (hN : ∀ cap, (CcvI.namesConstsWR (ConLecheX86.F2.Compose.Supply.CcvICM.theCcvM M L cap)).Meets 0
+      (Kraken.Labels.label! "names_consts"))
     (hA : ∀ cap, (CcvI.allLPW (ConLecheX86.F2.Compose.Supply.CcvICM.theCcvM M L cap)).Meets 0
       (Kraken.Labels.label! "all_lparams_defined"))
     (c_infer : (ConLecheX86.F2.Prove.F7.inferC (ConLecheX86.F2.Compose.TierM.theTierMR M L).V (ConLecheX86.F2.Compose.TierM.theTierMR M L).K ConLecheX86.Prove.F7.fuelTop).Meets 0
@@ -75,7 +84,7 @@ theorem ccvIC_tierM_c3_ro {ro : Program} [XHost]
   obtain ⟨_, p_ww⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro)
     ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_walk_wrap
   obtain ⟨_, p_rw⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro)
-    ConLecheX86.F2.Compose.Placed3.inf3_res_walk
+    ConLecheX86.F2.Compose.Placed3.inf3_res_mark
   exact ConLecheX86.F2.Compose.Supply.CcvICM.ccvIC_tier_of_eightM M L hnc hk
     (fun cap => ConLecheX86.F2.Prove.F11.envFindW_of_envFindKR
       (ConLecheX86.F2.Compose.TierM.theTierMR M L) (ConLecheX86.F2.Compose.Tier.theColdM3 L2) _
@@ -94,7 +103,7 @@ theorem ccvIC_tierM_c3_ro {ro : Program} [XHost]
         (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M L)
         (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptLbvM M L))
       (ConLecheX86.F2.Prove.F5.HLB.has_loose_bvar_in_meets_f2 p_hl))
-    hA
+    hFi hN hA
     (fun cap => ConLecheX86.F2.Compose.Bridge.CcvResolveAt.resolveW_of_cvResolveDC_at
       (ConLecheX86.F2.Compose.TierM.theTierMR M L) (ConLecheX86.F2.Compose.Tier.theColdM3 L2) _
       (ConLecheX86.F2.Compose.Supply.CcvEM.ccvFactsM M L) cap
@@ -106,7 +115,7 @@ theorem ccvIC_tierM_c3_ro {ro : Program} [XHost]
         (by rw [ConLecheX86.F2.Prove.F9.UcCodeR.code_eq_text]; exact p_uc) p_cr p_ef
         (fun h w => ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_stored_at (ro := ro) h w)
         (ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_ok_at (ro := ro) 2)
-        (ConLecheX86.F2.Prove.Kept.Fresh.X.resWalkX_meets_text p_rw)
+        (ConLecheX86.F2.Prove.Kept.Fresh.X.resMarkX_meets_text p_rw)
         (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn p_ww)))
     (fun cap => ConLecheX86.F2.Prove.F11.inferW_of_inferCR
       (ConLecheX86.F2.Compose.TierM.theTierMR M L) (ConLecheX86.F2.Compose.Tier.theColdM3 L2) _
@@ -118,7 +127,7 @@ theorem ccvIC_tierM_c3_ro {ro : Program} [XHost]
       c_ensure_sort)
 
 theorem ccvIC_tierM_c3_closed_ro {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     {nc : Nat} (hnc : ccvNeed ≤ nc)
     (c_infer : (ConLecheX86.F2.Prove.F7.inferC (ConLecheX86.F2.Compose.TierM.theTierMR M L).V (ConLecheX86.F2.Compose.TierM.theTierMR M L).K ConLecheX86.Prove.F7.fuelTop).Meets 0
@@ -151,18 +160,21 @@ theorem ccvIC_tierM_c3_closed_ro {ro : Program} [XHost]
       (ConLecheX86.F2.Compose.TierM.theTierMR M L) (ConLecheX86.F2.Compose.Tier.theColdM3 L2) _
       (ConLecheX86.F2.Compose.Supply.CcvEM.ccvFactsM M L) cap p_nd
       (fun _ => rfl))
+    (ConLecheX86.F2.Compose.Supply.NamesFirstAt.firstW_atM (ConLecheX86.Hand.Compose.NamesFirstClosed.names_first_at (ro := ro)) M L)
+    (ConLecheX86.F2.Compose.Supply.NamesConstsAt.namesW_atM (ro := ro) M L)
     (fun cap => ConLecheX86.F2.Compose.Bridge.CcvAllLP278M.allLPW_of_nativeM M L
       (ConLecheX86.F2.Compose.TierM.theTierMR M L)
       (ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M L) (ConLecheX86.F2.Compose.Tier.theColdM3 L2) _
       (ConLecheX86.F2.Compose.Supply.CcvEM.ccvFactsM M L) cap
       (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M L) (fun _ _ _ => rfl)
       (ConLecheX86.Hand.Prove.Lpu2.Top.all_lparams_defined_meets_u2 p_lp p_lpu p_lpu2
+        (ConLecheX86.Hand.Compose.NamesFirstClosed.names_first_at (ro := ro))
         (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn p_ww)))
     c_infer c_ensure_sort
 
 /-- **The closed form at `TierM.tierOfM M V`**. -/
 theorem ccvIC_tier_c3M_closed_ro {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : ConLecheX86.F2.Compose.Views)
     {nc : Nat} (hnc : ccvNeed ≤ nc)
     (c_infer : (ConLecheX86.F2.Prove.F7.inferC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K ConLecheX86.Prove.F7.fuelTop).Meets 0

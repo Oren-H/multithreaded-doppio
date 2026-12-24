@@ -2,7 +2,6 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinCrecSpec
 import ConLecheX86.Prove.F9.PinCvLink
@@ -11,7 +10,6 @@ import ConLecheX86.F2.Prove.F9.PinsB.OfReduceAx
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.View
-import ConLecheX86.F2.Prove.F9.PinCvOk
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Store.HotLemmas2
 import ConLecheX86.F2.Model2.Copy1
@@ -37,14 +35,12 @@ namespace ConLecheX86.F2.Prove.F9.PinsB.TrustCompiler
 open_if_ns ConLecheX86.Prove.F9.PinsB.TrustCompiler
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsB ConLecheX86.Prove.F9.PinsB.TrustCompiler
 
-open ConLecheX86.Prove.F9.PinsB.CrecV hiding sigV pinCrecVC meets_pinCrecC
+open ConLecheX86.Prove.F9.PinsB.CrecV
 open ConLecheX86.F2.Prove.F9.PinsB.CrecV (sigV pinCrecVC meets_pinCrecC)
 
 /-! ## The three pin records (kernel evaluation of M6's ghost run of the pinned table) -/
 
 /-! ## The code -/
-
-theorem code_eq_text : ConLecheX86.Prove.F9.PinsB.TrustCompiler.code = ConLecheX86.Text.F2.fn.trust_compiler_ok := by rfl
 
 variable [XHost]
 
@@ -162,7 +158,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.PinsB.TrustCompile
   case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
   case hdf => exact hdf
   case hargs =>
-    refine ⟨h14, h15, ⟨?_, hdT, ?_, pins_true.1, rfl, rfl, (by show 0 < 2 ^ 32; decide),
+    refine ⟨h14, h15, ⟨?_, hdT, ?_, ⟨pins_true.1, rfl⟩, rfl, rfl, (by show 0 < 2 ^ 32; decide),
       (by show 0 < 2 ^ 32; decide)⟩, hrep, ?_⟩
     · show (BitVec.setWidth 64 (x.x.hs.getD 54 0#32)).toNat = _
       rw [BitVec.toNat_setWidth]
@@ -228,7 +224,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.PinsB.TrustCompile
     case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
     case hdf => rfl
     case hargs =>
-      refine ⟨h14, h15, ⟨?_, hdI, ?_, pins_true.2.1, rfl, rfl, (by show 0 < 2 ^ 32; decide),
+      refine ⟨h14, h15, ⟨?_, hdI, ?_, ⟨pins_true.2.1, rfl⟩, rfl, rfl, (by show 0 < 2 ^ 32; decide),
         (by show 0 < 2 ^ 32; decide)⟩, ⟨himg, henv, hokv, hpins, (by show f1 < 2 ^ 64; omega), hrep.slack⟩, ?_⟩
       · show (BitVec.setWidth 64 (x.x.hs.getD 55 0#32)).toNat = _
         rw [BitVec.toNat_setWidth]
@@ -338,11 +334,5 @@ theorem trust_compiler_ok_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hC hV x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem trust_compiler_ok_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.trust_compiler_ok k)
-    (hC : pinCrecVC.Meets 0 (Kraken.Labels.label! "pin_crec_ok"))
-    (hV : PinCv.pinCvC.Meets 0 (Kraken.Labels.label! "pin_cv_ok")) :
-    trustCompilerC.Meets 0 (Kraken.Labels.label! "trust_compiler_ok") :=
-  trust_compiler_ok_meets_code (code_eq_text ▸ hk) hC hV
 
 end ConLecheX86.F2.Prove.F9.PinsB.TrustCompiler

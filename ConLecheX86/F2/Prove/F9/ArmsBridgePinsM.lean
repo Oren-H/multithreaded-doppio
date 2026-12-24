@@ -21,7 +21,7 @@ open ConLecheX86.F2.Prove.View (WholeImg)
 open ConLecheX86.Prove.Store (StoreCells2 StoreAcc2 StoreImg2 StoreImgOK2)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc)
 open ConLecheX86.F2.Prove.Env (EnvRep)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt quotCode)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt quotCode)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 open ConLecheX86.F2.Prove.F9.Arms.BridgePins (meets_refine_res bp_ent_of_eq envOKV_ofT ghostP PC
   declCells_block lacc_of quotCode_slot)
@@ -83,9 +83,10 @@ def GhostOK {α β : Type} (sig : PinsB.PSig α) (mN : PinsB.PArgs → α → Op
   ∀ (y : AArgsR (armsWhole M O L) β) (t : MachineData) (env : Env), rg y t →
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M y.S y.B y.σ y.g →
     ∃ (a : α) (Rx : SepProp), sig.regs (ghostP O y.S y.B y.σ y.g y.lo env) a t ∧
-      DeclCells y.S y.d = (sig.xcells a ∗ Rx) ∧ (DeclAcc y.S y.d → sig.xacc a) ∧
+      DeclCells y.S y.d = (sig.xcells a ∗ Rx) ∧ (DeclRd y.S y.d → sig.xacc a) ∧
       mA y = pureChk (mN (ghostP O y.S y.B y.σ y.g y.lo env) a) y.σ
 
+set_option maxRecDepth 8192 in
 /-- The refinement obligations at one entry, over the map. -/
 theorem pc_pre {α β : Type} (sig : PinsB.PSig α) (mN : PinsB.PArgs → α → Option Bool)
     (rg : AArgsR (armsWhole M O L) β → MachineData → Prop)
@@ -107,7 +108,7 @@ theorem pc_pre {α β : Type} (sig : PinsB.PSig α) (mN : PinsB.PArgs → α →
   obtain ⟨h14, h15, hrg, hlo, hneed'⟩ := hargs
   obtain ⟨⟨hA, hDA⟩, hSA⟩ := hacc
   have hA' : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B := hA
-  have hDA' : DeclAcc S d := hDA
+  have hDA' : DeclRd S d := hDA
   have e : (armsForm M O L rg mA).pre (AY M O L S B d σ g lo b0) t.noMem ∗ R =
       (⌜ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ g⌝ ∗ (PC O S B g g.phi ∗ frameW M O S B d σ g)) ∗
         (memRegion lo (t.noMem.regs.rsp.toBitVec.toNat - lo.toNat) ∗ R) := by
@@ -147,7 +148,7 @@ theorem pc_pre {α β : Type} (sig : PinsB.PSig α) (mN : PinsB.PArgs → α →
     omega
   ·
     obtain ⟨hsa, -, hea, -⟩ := hP.2.1 hA'
-    exact ⟨⟨hsa, hea, (RdOK.of_wr hA'.1).sub 8192 _ hlen⟩, hxa hDA', hSA⟩
+    exact ⟨⟨hsa, hea, hA'.1.1.sub 8192 _ hlen⟩, hxa hDA', hSA⟩
   ·
     intro s hres
     obtain ⟨b, hb, hrax⟩ := hres
@@ -224,7 +225,6 @@ theorem quotPreds_bridge_of (hpins : HPins M (L2 := L2))
     (by decide) hpins
     (fun y _ _ hr _ => ⟨y.a, DeclCells y.S y.d, hr, (emp_sepConj _).symm, fun _ => trivial, rfl⟩) h
 
-/-- The value checks' facts from `regsNLT` (`lit_shape_ok`'s ghost), over the map. -/
 theorem ghost_nlt {mN : PinsB.PArgs → PinsB.CvA → Option Bool}
     {mA : AArgsR (armsWhole M O L) CvL → Except Exit (Bool × DS (armsWhole M O L).C)} {need : Nat}
     (hdn : ∀ y t, regsNLTR (armsWhole M O L) y t → ((stOR (armsWhole M O L) y.σ).decNs y.a.cv.lps).isSome)
@@ -250,7 +250,6 @@ theorem ghost_nlt {mN : PinsB.PArgs → PinsB.CvA → Option Bool}
     cvA_ok M O L hwf hcv hat htop (hdn y t hr) (hnw y t hr) (hbl y t hr)⟩,
     declCells_block y.S y.d k, lacc_of y.S y.d k, hm y env k⟩
 
-/-- The quotient checks' facts from `regsQNLT` (`quot_pin_hit`'s and `quot_form_ok`'s ghost), over the map. -/
 theorem ghost_qnlt {mN : PinsB.PArgs → PinsB.QuotPin.QK → Option Bool}
     {mA : AArgsR (armsWhole M O L) (QuotKind × CvL) → Except Exit (Bool × DS (armsWhole M O L).C)} {need : Nat}
     (hdn : ∀ y t, regsQNLTR (armsWhole M O L) y t → ((stOR (armsWhole M O L) y.σ).decNs y.a.2.cv.lps).isSome)

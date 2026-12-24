@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.InstSpine
 import ConLecheX86.F2.Prove.F7.PiResidual
 import ConLecheX86.F2.Prove.F5.InstRevPolicy
+import ConLecheX86.F2.Prove.F7.PiResidualText
+import ConLecheX86.F2.Prove.F7.InstSpineText
 
 open Kraken.X64
 

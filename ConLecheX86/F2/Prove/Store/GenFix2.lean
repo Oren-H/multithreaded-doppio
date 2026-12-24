@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.GenView2

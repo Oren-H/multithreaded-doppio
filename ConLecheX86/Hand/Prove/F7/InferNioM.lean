@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.RawF
 import ConLecheX86.Hand.Prove.F7.InferNioMC
 import ConLecheX86.Hand.Prove.F7.InferNio
 import ConLecheX86.F2.Prove.F7.Infer.EntryMeets2
@@ -71,7 +72,7 @@ def _root_.ConLecheX86.Hand.Prove.F7.InferNioM.niomCuts (probeT : EnvV → Bool 
     | .inf (.out ..) => fun _ => 0
     | .inf .slow => fun _ => 2
     | .inf (.miss ..) => fun _ => 3
-    | .inf (.probe a _ d) => fun _ => 4 + ((ConLecheX86.F2.Prove.Kept.SX a.t1).n - d)
+    | .inf (.probe a _ d) => fun _ => 4 + ConLecheX86.Prove.Kept.XImg.left (ConLecheX86.F2.Prove.Kept.SX a.t1) y.a.i d
 
 /-- **A region of `infer`'s table is a region of `infer_nio_m`'s** at the same cut. -/
 theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.region_inf (probeT : EnvV → Bool → Handle → RM (Option Handle))
@@ -122,7 +123,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.niom_meets_code_any {k k' : N
     (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle))
     (putX : EnvV → Bool → Nat → Handle → Handle → RM Unit)
     (hK : ∀ fe f e d i, (K fe (f + 1) e).infer d i =
-      slotI (probeT fe e) (putT fe e) (fun i => inferBodyWHF2 L e (K fe f e) fe d i) i)
+      slotI (probeT fe e) (putT fe e) (fun i => inferBodyRHF2 L ConLecheX86.F2.Prove.Head.rawF e (K fe f e) fe d i) i)
     (hKio : ∀ fe f e d i, (K fe (f + 1) e).inferIO d i =
       slotI (probeX fe e 1) (putX fe e 1) (fun i => inferBodyIOHF2 (K fe f e) fe d i) i)
     {ngt npt ngx npx : Nat} (hngt : ngt + 512 ≤ cStackSlack) (hnpt : npt + 512 ≤ cStackSlack)
@@ -130,10 +131,11 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.niom_meets_code_any {k k' : N
     (htg : (typeGetK V probeT ngt).Meets 0 (Kraken.Labels.label! "kr_type_get"))
     (hT1 : T1Inline V probeT)
     (htp : (typePutK V putT npt).Meets 0 (Kraken.Labels.label! "kr_type_put")) (hPI : T1PutInline V putT)
+    (hfar : (ConLecheX86.F2.Prove.Kept.KrFarX.farC 1536#64 1544#64).Meets 56 (Kraken.Labels.label! "kr_far_t1m"))
     (hxg : (xGetK V probeX ngx).Meets 0 (Kraken.Labels.label! "kr_x_get"))
     (hxp : (xPutK V putX npx).Meets 0 (Kraken.Labels.label! "kr_x_put"))
     (n : Nat)
-    (hbody : ∀ f, f < n → KnotBelow V K (f + 1) → (bodyR V K L f).Meets 0 (Kraken.Labels.label! "infer_body"))
+    (hbody : ∀ f, 1 ≤ f → f < n → KnotBelow V K (f + 1) → (bodyR V K L f).Meets 0 (Kraken.Labels.label! "infer_body"))
     (hbelow : KnotBelow V K n) :
     (inferNioMC V K probeT n).Meets 0 (Kraken.Labels.label! "infer_nio_m") := by
   intro y R ra t hcall hargs hacc _
@@ -150,8 +152,8 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.niom_meets_code_any {k k' : N
             | .io => r_io V K hk probeT probeX putX hKio hngx hnpx hxg hxp n hbody hbelow y R ra t
             | .out σp xp φp v => r_out V K hk probeT n y R ra t σp xp φp v
             | .slow => r_slow V K hk probeT putT hK hngt hnpt htg htp n hbody hbelow y R ra t
-            | .miss a Fr => r_miss V K hk probeT putT hK hnpt htp hPI n hbody hbelow y R ra t a Fr
-            | .probe a Fr d => r_probe V K hk probeT putT hK n y R ra t a Fr d))
+            | .miss a Fr => r_miss V K hk probeT putT hK hnpt htp hPI hfar n hbody hbelow y R ra t a Fr
+            | .probe a Fr d => r_probe V K hk probeT putT hK n y R ra t hfar a Fr d))
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
 /-- **`infer_nio_m` meets its contract at rank `n`** at the view `KView.withEnv W` (any `W`), from `infer_body`'s
@@ -162,7 +164,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.niom_meets_code {k k' : Nat} 
     (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle))
     (putX : EnvV → Bool → Nat → Handle → Handle → RM Unit)
     (hK : ∀ fe f e d i, (K fe (f + 1) e).infer d i =
-      slotI (probeT fe e) (putT fe e) (fun i => inferBodyWHF2 L e (K fe f e) fe d i) i)
+      slotI (probeT fe e) (putT fe e) (fun i => inferBodyRHF2 L ConLecheX86.F2.Prove.Head.rawF e (K fe f e) fe d i) i)
     (hKio : ∀ fe f e d i, (K fe (f + 1) e).inferIO d i =
       slotI (probeX fe e 1) (putX fe e 1) (fun i => inferBodyIOHF2 (K fe f e) fe d i) i)
     {ngt npt ngx npx : Nat} (hngt : ngt + 512 ≤ cStackSlack) (hnpt : npt + 512 ≤ cStackSlack)
@@ -171,14 +173,15 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.niom_meets_code {k k' : Nat} 
     (hT1 : T1Inline (ConLecheX86.F2.Prove.F7.KView.withEnv W) probeT)
     (htp : (typePutK (ConLecheX86.F2.Prove.F7.KView.withEnv W) putT npt).Meets 0 (Kraken.Labels.label! "kr_type_put"))
     (hPI : T1PutInline (ConLecheX86.F2.Prove.F7.KView.withEnv W) putT)
+    (hfar : (ConLecheX86.F2.Prove.Kept.KrFarX.farC 1536#64 1544#64).Meets 56 (Kraken.Labels.label! "kr_far_t1m"))
     (hxg : (xGetK (ConLecheX86.F2.Prove.F7.KView.withEnv W) probeX ngx).Meets 0 (Kraken.Labels.label! "kr_x_get"))
     (hxp : (xPutK (ConLecheX86.F2.Prove.F7.KView.withEnv W) putX npx).Meets 0 (Kraken.Labels.label! "kr_x_put"))
     (n : Nat)
-    (hbody : ∀ f, f < n → KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) K (f + 1) →
+    (hbody : ∀ f, 1 ≤ f → f < n → KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) K (f + 1) →
       (bodyC L W K f).Meets 0 (Kraken.Labels.label! "infer_body"))
     (hbelow : KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) :
     (inferNioMC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K probeT n).Meets 0 (Kraken.Labels.label! "infer_nio_m") :=
   niom_meets_code_any (ConLecheX86.F2.Prove.F7.KView.withEnv W) K hk hk' probeT putT probeX putX hK hKio hngt hnpt
-    hngx hnpx htg hT1 htp hPI hxg hxp n (fun f hf hb => bodyC_eq K L W f ▸ hbody f hf hb) hbelow
+    hngx hnpx htg hT1 htp hPI hfar hxg hxp n (fun f h1 hf hb => bodyC_eq K L W f ▸ hbody f h1 hf hb) hbelow
 
 end ConLecheX86.F2.Prove.F7.Infer.Entry

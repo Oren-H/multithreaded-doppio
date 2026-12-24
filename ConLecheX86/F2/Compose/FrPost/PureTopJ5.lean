@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F9.FrPreLCellsM
-import ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5
+import ConLecheX86.F2.Compose.FrPost.CellsHalfJ5
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutMapInit
 import ConLecheX86.Prove.F0.LayoutFacts
@@ -28,7 +28,7 @@ open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap initAt)
 open ConLecheX86.Prove.F0.Layout (at')
-open ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5 (lZ liZ)
+open ConLecheX86.F2.Compose.FrPost.CellsHalfJ5 (lZ liZ)
 
 variable [XHost]
 
@@ -119,11 +119,12 @@ theorem pureW_topJ5 {L2 : ConLecheX86.Model.Lim2} {M : LMap} {L : Nat} (hM : M.I
         some (.e (.const ((ConLecheX86.Model.EnvV.ofT ConLecheX86.Model.EnvT.empty wk).wk.get .boolFalseName) nil)))
     (hzE : ConLecheX86.Prove.Store.TabsZeroOK2 x.bi.img gE)
     (hfuel : x.wi.c.fuel.toNat ≤ ConLecheX86.Prove.F7.fuelTop)
+    (hBM : ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a = at' (Wof a) M.arena)
     (hW : (Wof a).toNat + M.endB ≤ 2 ^ 64) (hal : (Wof a).toNat % 8 = 0) (hWr : WrOK (Wof a) L)
     (hgeo : GeomJ5 M a g.p3.st)
-    (hlg1 : 3 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M a.b.size ∧
+    (hlg1 : 4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M a.b.size ∧
       ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M a.b.size ≤ 31)
-    (hlg2 : 3 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M a.b.size ∧
+    (hlg2 : 4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M a.b.size ∧
       ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M a.b.size ≤ 31)
     (hlim1 : ConLecheX86.F2.Prove.F0.LayoutM.limOf (ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M a.b.size) = L2.t1)
     (hlim2 : ConLecheX86.F2.Prove.F0.LayoutM.limOf (ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M a.b.size) = L2.t2)
@@ -133,7 +134,7 @@ theorem pureW_topJ5 {L2 : ConLecheX86.Model.Lim2} {M : LMap} {L : Nat} (hM : M.I
     (hmz : mi.ws = List.replicate mi.ws.length 0) (hmz2 : mi.ws2 = List.replicate mi.ws2.length 0)
     (hmz3 : mi.ws3 = List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0)
     (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom mi) (hmf : mi.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' (Wof a) M.pwm) (at' (Wof a) M.xstk)
-      (at' (Wof a) (M.xstk + M.cXstk)))
+      (at' (Wof a) (M.xstk + M.cXstk)) (at' (Wof a) M.ask) (at' (Wof a) M.pair2))
     (hmi : ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc (Wof a) mi) :
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (ConLecheX86.F2.Compose.FrPostM.OFM M L) M (Wof a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) σ
@@ -166,8 +167,18 @@ theorem pureW_topJ5 {L2 : ConLecheX86.Model.Lim2} {M : LMap} {L : Nat} (hM : M.I
     rw [← ConLecheX86.Hand.Kept.FrPwm.pwm_bytes,
       ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.pwm (by omega)]
     omega
+  have hhbJ5 : (at' (Wof a) M.pair2).toNat + 8 * ConLecheX86.Hand.Kept.FrHome.HOME_WORDS < 2 ^ 64 := by
+    have hp := hM.pair2_lt_endB
+    rw [ConLecheX86.Hand.Kept.FrHome.home_bytes] at hp
+    rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.pair2 (by omega)]
+    omega
+  have habJ5 : (at' (Wof a) M.ask).toNat + 33554432 < 2 ^ 64 := by
+    have hp : M.ask + 33554432 < M.endB := hM.ask_lt_endB
+    rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.ask (by omega)]
+    omega
   unfold ConLecheX86.F2.Compose.FrPostM.g0OfM
   refine ConLecheX86.F2.Compose.FrPostM.pureW_entry _ _ _ _ ?_ ?_ hphi hhs hz0
+    (by rw [hrs]; exact (hgr.2.trans hP3).ext.ctx.trans rfl)
   · exact ConLecheX86.F2.Compose.FrPostM.wholeRep_entry_of_store hR (env := env) (hrs := hrs) (hfv := hfv)
       (hso := himg.st) (htv := hview.1.1) (hh := hhok) (hwk := hwkok) (hdecl := hview.2.2.2.2.1)
       (hflags := fun h n hd => flagWord_of_halvesJ5
@@ -180,11 +191,11 @@ theorem pureW_topJ5 {L2 : ConLecheX86.Model.Lim2} {M : LMap} {L : Nat} (hM : M.I
       (hb0 := liZ_ws_zeroJ5F2 M a) (hrw := hrw) (hqw := hqw) (hal := hal) (hall := hall)
       (halbv := halbv) (hlg1 := hlg1) (hlg2 := hlg2) (hlim1 := hlim1) (hlim2 := hlim2) (hal1 := hal1)
       (hal2 := hal2) (hw1 := hw1) (hw2' := hw2)
-      (hbools := hbl) (hnat := hnt) (hstr := hst) (hok := hokE) (hres := hresE)
-      (hmz := hmz) (hmz2 := hmz2) (hmz3 := hmz3) (hmg := hmg) (hmf := hmf) (hpb := hpbJ5)
-      (hxsz := ConLecheX86.F2.Prove.F9.FrPreLCellsM.xstk_size hM (Wof a) hW)
+      (hbools := hbl) (hnat := hnt) (hstr := hst) (hctx := (hgr.2.trans hP3).ext.ctx.trans rfl) (hok := hokE) (hres := hresE)
+      (hmz := hmz) (hmz2 := hmz2) (hmz3 := hmz3) (hmg := hmg) (hmf := hmf) (hpb := hpbJ5) (hab := habJ5)
+      (hxsz := ConLecheX86.F2.Prove.F9.FrPreLCellsM.xstk_size hM (Wof a) hW) (hhb := hhbJ5)
   · intro _
-    exact ConLecheX86.F2.Compose.FrPostM.wholeAcc_entry_at rfl hWr hM hW hlWr hliacc hmi hsa hta.1
+    exact ConLecheX86.F2.Compose.FrPostM.wholeAcc_entry_at rfl hWr hM hW hlWr hliacc hmi hBM hsa hta.1
 
 /-! ## The side tables' eight facts at the entry, from the map -/
 
@@ -192,14 +203,14 @@ theorem pureW_topJ5 {L2 : ConLecheX86.Model.Lim2} {M : LMap} {L : Nat} (hM : M.I
 two facts: the six geometric premises `hlg1 hlg2 hal1 hal2 hw1 hw2` of `pureW_topJ5`, at any input length. -/
 theorem t12_of_is {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (inl : Nat)
     (hW : W.toNat + M.endB ≤ 2 ^ 64) (hal : W.toNat % 8 = 0) :
-    (3 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ≤ 31) ∧
-    (3 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ≤ 31) ∧
+    (4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ≤ 31) ∧
+    (4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ≤ 31) ∧
     (at' W M.t1m).toNat % 8 = 0 ∧ (at' W M.t2m).toNat % 8 = 0 ∧
     (at' W M.t1m).toNat + 8 * 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl < 2 ^ 64 ∧
     (at' W M.t2m).toNat + 8 * 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl < 2 ^ 64 := by
   have key : M.t1m % 8 = 0 ∧ M.t2m % 8 = 0 ∧ M.t1m + 8 * 2 ^ M.t1mMaxLog < M.endB ∧
-      M.t2m + 8 * 2 ^ M.t2mMaxLog < M.endB ∧ 3 ≤ ConLecheX86.F2.Model.Layout.C_T2M_MINLOG ∧
-      3 ≤ M.t1mMaxLog ∧ 3 ≤ M.t2mMaxLog ∧ M.t1mMaxLog ≤ 31 ∧ M.t2mMaxLog ≤ 31 := by
+      M.t2m + 8 * 2 ^ M.t2mMaxLog < M.endB ∧ 4 ≤ ConLecheX86.F2.Model.Layout.C_T2M_MINLOG ∧
+      4 ≤ M.t1mMaxLog ∧ 4 ≤ M.t2mMaxLog ∧ M.t1mMaxLog ≤ 31 ∧ M.t2mMaxLog ≤ 31 := by
     have hS := hM.small_le_endB
     rcases hM with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
     · decide
@@ -210,9 +221,9 @@ theorem t12_of_is {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (inl : Nat)
               8 * 2 ^ (ConLecheX86.F2.Prove.F0.LayoutMap.small L).t1mMaxLog < ConLecheX86.F2.Model.Layout.W_SMALL_MIN ∧
           (ConLecheX86.F2.Prove.F0.LayoutMap.small L).t2m +
               8 * 2 ^ (ConLecheX86.F2.Prove.F0.LayoutMap.small L).t2mMaxLog < ConLecheX86.F2.Model.Layout.W_SMALL_MIN ∧
-          3 ≤ ConLecheX86.F2.Model.Layout.C_T2M_MINLOG ∧
-          3 ≤ (ConLecheX86.F2.Prove.F0.LayoutMap.small L).t1mMaxLog ∧
-          3 ≤ (ConLecheX86.F2.Prove.F0.LayoutMap.small L).t2mMaxLog ∧
+          4 ≤ ConLecheX86.F2.Model.Layout.C_T2M_MINLOG ∧
+          4 ≤ (ConLecheX86.F2.Prove.F0.LayoutMap.small L).t1mMaxLog ∧
+          4 ≤ (ConLecheX86.F2.Prove.F0.LayoutMap.small L).t2mMaxLog ∧
           (ConLecheX86.F2.Prove.F0.LayoutMap.small L).t1mMaxLog ≤ 31 ∧
           (ConLecheX86.F2.Prove.F0.LayoutMap.small L).t2mMaxLog ≤ 31 := by
         simp only [ConLecheX86.F2.Prove.F0.LayoutMap.small]
@@ -229,9 +240,9 @@ theorem t12_of_is {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (inl : Nat)
     ConLecheX86.F2.Model.Layout.C_T2M_MINLOG M.t2mMaxLog (by omega)
   have p1 : 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ≤ 2 ^ M.t1mMaxLog := Nat.pow_le_pow_right (by omega) q1
   have p2 : 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ≤ 2 ^ M.t2mMaxLog := Nat.pow_le_pow_right (by omega) q2
-  have l1 : 3 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl :=
+  have l1 : 4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl :=
     Nat.le_trans (Nat.le_min.mpr ⟨m3, m1⟩) g1
-  have l2 : 3 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl :=
+  have l2 : 4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl :=
     Nat.le_trans (Nat.le_min.mpr ⟨m3, m2⟩) g2
   rw [ConLecheX86.Prove.F0.Layout.at'_toNat W M.t1m (by omega),
     ConLecheX86.Prove.F0.Layout.at'_toNat W M.t2m (by omega)]
@@ -263,19 +274,20 @@ theorem pureW_topJ5_lim2 {M : LMap} {L : Nat} (hM : M.Is L)
         some (.e (.const ((ConLecheX86.Model.EnvV.ofT ConLecheX86.Model.EnvT.empty wk).wk.get .boolFalseName) nil)))
     (hzE : ConLecheX86.Prove.Store.TabsZeroOK2 x.bi.img gE)
     (hfuel : x.wi.c.fuel.toNat ≤ ConLecheX86.Prove.F7.fuelTop)
+    (hBM : ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a = at' (Wof a) M.arena)
     (hW : (Wof a).toNat + M.endB ≤ 2 ^ 64) (hal : (Wof a).toNat % 8 = 0) (hWr : WrOK (Wof a) L)
     (hgeo : GeomJ5 M a g.p3.st)
     (hmz : mi.ws = List.replicate mi.ws.length 0) (hmz2 : mi.ws2 = List.replicate mi.ws2.length 0)
     (hmz3 : mi.ws3 = List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0)
     (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom mi) (hmf : mi.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' (Wof a) M.pwm) (at' (Wof a) M.xstk)
-      (at' (Wof a) (M.xstk + M.cXstk)))
+      (at' (Wof a) (M.xstk + M.cXstk)) (at' (Wof a) M.ask) (at' (Wof a) M.pair2))
     (hmi : ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc (Wof a) mi) :
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (ConLecheX86.F2.Compose.FrPostM.OFM M L) M (Wof a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) σ
       (ConLecheX86.F2.Compose.FrPostM.g0OfM M L (Wof a) a.b.size g.p3.st g.img g.vi.1 g.vi.2 g.hs g.wi pins
         (lZ M a) (liZ M a) mi cg) := by
   obtain ⟨hlg1, hlg2, hal1, hal2, hw1, hw2⟩ := t12_of_is hM (Wof a) a.b.size hW hal
-  exact pureW_topJ5 hM hR a x g σ wk pins cg mi hrs hfv hg hgr hh hwk hbl0 hzE hfuel hW hal hWr hgeo
+  exact pureW_topJ5 hM hR a x g σ wk pins cg mi hrs hfv hg hgr hh hwk hbl0 hzE hfuel hBM hW hal hWr hgeo
     hlg1 hlg2 rfl rfl hal1 hal2 hw1 hw2 hmz hmz2 hmz3 hmg hmf hmi
 
 end ConLecheX86.F2.Compose.FrPost.PureTopJ5

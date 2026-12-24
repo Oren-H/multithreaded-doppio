@@ -1,8 +1,6 @@
 import ConLecheX86.Prove.F11.HoleMStable
-import Kraken.X64.Parser
-import X86WP.Core
-import AsmRead
 import X86WP.Loop.Tactic
+import Kraken.X64.Parser
 
 open Kraken.X64
 

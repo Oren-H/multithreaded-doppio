@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.F11Edges.Alloc
 import ConLecheX86.F2.Compose.Bridge.MakerK
 import ConLecheX86.F2.Prove.F7.Infer.Sig
@@ -12,7 +12,6 @@ import ConLecheX86.F2.Compose.Bridge.MakerStr
 import ConLecheX86.F2.Compose.Bridge.LeafMakersA
 import ConLecheX86.F2.Compose.Bridge.Ovl
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeForms
-import ConLecheX86.Hand.Prove.Store.GenVarLsProof
 import ConLecheX86.Prove.Store.MkLListLemmas
 import AsmRead
 import ConLecheX86.Compose.Bridge.MentAnyI
@@ -33,7 +32,6 @@ variable [XHost]
 
 /-! ## The rows that are named contracts short -/
 
-/-- **`ib_class_rules_of`**, short of `ib_param_levels`, `ib_class_gen_rule`, `ib_class_rule_check`. -/
 theorem ib_class_rules_of_closed_of
     (f_alloc : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_alloc k →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))

@@ -65,6 +65,8 @@ pin_eqe__fvar:
         movl    8(%r15,%rdi,4), %eax
         cmpl    8(%r15,%rsi,4), %eax
         jne     pin_eqe__no
+        cmpl    $536870912, %eax
+        jae     cl_exhausted
         movl    12(%r15,%rdi,4), %edi
         movl    12(%r15,%rsi,4), %esi
         jmp     pin_eqe

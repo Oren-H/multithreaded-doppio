@@ -1,11 +1,9 @@
 import ConLecheX86.Prove.F0.LayoutSpec
-import AsmRead
 import X86WP.Loop.Tactic
 import ConLecheX86.Isa.Bits
 import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.Prove.F0.LayoutVals
 import ConLecheX86.Prove.F0.LayoutFacts
-import ConLecheX86.Prove.F0.LayoutSpecV1
 
 open Kraken.X64
 

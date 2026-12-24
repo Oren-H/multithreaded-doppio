@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F11.Records
 import ConLecheX86.Prove.Lvl.Zeroness
-import ConLecheX86Text.F11G4_1
 
 open Kraken.X64
 
@@ -24,9 +23,6 @@ ib_rule_binds:
   retq⸩
 
 def code : Program := b0
-
-/-- The block is the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F11G4_1.fn.ib_rule_binds := by rfl
 
 variable [XHost]
 

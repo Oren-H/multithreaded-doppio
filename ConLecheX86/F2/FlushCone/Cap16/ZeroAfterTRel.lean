@@ -1,5 +1,6 @@
 import ConLecheX86.F2.FlushCone.Cap16.ZeroCMInst
 import ConLecheX86.F2.Flush.SideEmpty
+import ConLecheX86.F2.Prove.Kept.TypeBit
 import ConLecheX86.F2.Flush.TiledS2Flush
 import ConLecheX86.F2.Flush.PromoteStmt
 import ConLecheX86.F2.Model2.Memo2
@@ -119,7 +120,7 @@ theorem memo_after2 {stB st2 stA : Store} {usB usI us2 usA : List (BitVec 32)} {
     (hp : ∀ h v, h < P → isK stB h → p h v = decide (v < P))
     (hpP : ∀ h v, ¬ h < P → p h v = false)
     (hrel : ∀ h, isK stB h → t.get? h = dec32 (usB.getD (h + off) 0#32).toNat)
-    (hlive : ∀ h v : Nat, t.get? h = some v → v < P ∨ sb ≤ v) (hPsb : P ≤ sb) :
+    (hlive : ∀ h v : Nat, h < P → isK stB h → t.get? h = some v → v < P ∨ sb ≤ v) (hPsb : P ≤ sb) :
     ∀ h, isK stA h → (t.keep p).get? h = dec32 (usA.getD (h + off) 0#32).toNat := by
   intro h hA
   have h2 : isK st2 h := (hK _ _ h (hA2 h)).1 hA
@@ -131,7 +132,7 @@ theorem memo_after2 {stB st2 stA : Store} {usB usI us2 usA : List (BitVec 32)} {
     obtain ⟨entB, hentB, hoffB⟩ := hW _ _ hB
     have hst : h + entB.node.units ≤ P := ConLecheX86.Model.Store.TiledS2.no_straddle hwfB hTB h entB hentB hP
     rw [hlow _ (by omega)]
-    exact half_keepP (fun v => hp h v hP hB) hPsb (hrel h hB) (hcut h hP (by omega) hB) (hlive h)
+    exact half_keepP (fun v => hp h v hP hB) hPsb (hrel h hB) (hcut h hP (by omega) hB) (fun v hv => hlive h v hP hB hv)
   · rw [hnew h (by omega) (by omega) h2, toNat_zero32, dec32_zero, keep_get]
     cases ht : t.get? h with
     | none => rfl
@@ -179,6 +180,14 @@ theorem isEBig_units (st : Store) (h : Nat) (hE : IsEBig st h) :
   have := words_e n
   omega
 
+/-- A node of an expression that is not 12 bytes and is no variable: the ones whose unit `h + 5` keeps a head form. -/
+def IsEBigN (st : Store) (h : Nat) : Prop := IsEBig st h ∧ ConLecheX86.F2.Prove.Kept.isFv st h = false
+
+theorem isEBigN_congr (st st' : Store) (h : Nat) (e : st.node? h = st'.node? h) :
+    IsEBigN st h ↔ IsEBigN st' h := by
+  unfold IsEBigN
+  rw [isEBig_congr st st' h e, ConLecheX86.F2.Prove.Kept.isFv_congr e]
+
 theorem isConst_units (st : Store) (h : Nat) (hC : IsConstN st h) :
     ∃ ent, st.nodes[h]? = some ent ∧ 7 < ent.node.units := by
   obtain ⟨n, us, hn⟩ := hC
@@ -203,7 +212,8 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
     (hnB : ∀ h, h < P → st2.node? h = σB.store.node? h)
     (ht1 : σA.t1 = σB.t1.keep (fun k v => decide (k < P) && decide (v < P) && !σB.store.smallAt k))
     (ht2 : σA.t2 = σB.t2.keep (fun k v => decide (k < P) && decide (v < P) && !σB.store.smallAt k))
-    (hty : σA.constTy = σB.constTy.keep (fun k v => decide (k < P) && decide (v < P)))
+    (hop : σA.opened = [])
+    (hty : σA.constTy = σB.constTy.keep (fun k v => decide (k < P) && (v == 1 || decide (v < P))))
     (hva : σA.constVal = σB.constVal.keep (fun k v => decide (k < P) && decide (v < P)))
     (hls : σA.lsimp = σB.lsimp.keep (fun k v => decide (k < P) && decide (v < P)))
     (hlz : σA.lnz = σB.lnz.keep (fun k _ => decide (k < P)))
@@ -222,13 +232,21 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
     (h12 : T12Rel L2 σB usB t1B t2B) (h89 : T89Rel σB usB) (h11 : T11Rel σB usB)
     (hl1 : ∀ h v, σB.t1.get? h = some v → (σB.store.node? v).isSome)
     (hl2 : ∀ h v, σB.t2.get? h = some v → (σB.store.node? v).isSome)
-    (hlty : ∀ h v, σB.constTy.get? h = some v → (σB.store.node? v).isSome)
+    (hlty : ∀ h v, σB.constTy.get? h = some v → v ≠ 1 → (σB.store.node? v).isSome)
     (hlva : ∀ h v, σB.constVal.get? h = some v → (σB.store.node? v).isSome)
     (hlls : ∀ h v, σB.lsimp.get? h = some v → (σB.store.node? v).isSome) :
     T12Rel L2 σA usA t1B.zero t2B.zero ∧ T89Rel σA usA ∧ T11Rel σA usA := by
   have live : ∀ {t : Memo Handle Handle}, (∀ h v, t.get? h = some v → (σB.store.node? v).isSome) →
-      ∀ h v : Nat, t.get? h = some v → v < P ∨ sb ≤ v :=
-    fun hl h v hv => live_split hz (hl h v hv)
+      ∀ {isK : Store → Nat → Prop} (h v : Nat), h < P → isK σB.store h → t.get? h = some v → v < P ∨ sb ≤ v :=
+    fun hl _ h v _ _ hv => live_split hz (hl h v hv)
+  have one_lt : ∀ h : Nat, h < P → IsConstN σB.store h → 1 < P := fun h hh hC => by
+    obtain ⟨e, he, hu⟩ := isConst_units σB.store h hC
+    have hst : h + e.node.units ≤ P := ConLecheX86.Model.Store.TiledS2.no_straddle hwfB hTB h e he hh
+    omega
+  have liveTy : ∀ h v : Nat, h < P → IsConstN σB.store h → σB.constTy.get? h = some v → v < P ∨ sb ≤ v := fun h v hh hC hv => by
+    by_cases h1 : v = 1
+    · exact Or.inl (h1 ▸ one_lt h hh hC)
+    · exact live_split hz (hlty h v hv h1)
   have hAB : ∀ h, h < P → σA.store.node? h = σB.store.node? h := fun h hh => (hnA h).trans (hnB h hh)
   have pT : ∀ h v, h < P → IsEBig σB.store h →
       (decide (h < P) && decide (v < P) && !σB.store.smallAt h) = decide (v < P) := by
@@ -237,6 +255,14 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
   have pTn : ∀ h v, ¬ h < P → (decide (h < P) && decide (v < P) && !σB.store.smallAt h) = false := by
     intro h v hh; simp [hh]
   have pK : ∀ h v, h < P → (decide (h < P) && decide (v < P)) = decide (v < P) := by
+    intro h v hh; simp [hh]
+  have pC : ∀ h v, h < P → IsConstN σB.store h → (decide (h < P) && (v == 1 || decide (v < P))) = decide (v < P) := by
+    intro h v hh hC
+    have h1 := one_lt h hh hC
+    by_cases hv : v = 1
+    · subst hv; simp [hh, h1]
+    · simp [hh, hv]
+  have pCn : ∀ h v, ¬ h < P → (decide (h < P) && (v == 1 || decide (v < P))) = false := by
     intro h v hh; simp [hh]
   have pKn : ∀ h v, ¬ h < P → (decide (h < P) && decide (v < P)) = false := by
     intro h v hh; simp [hh]
@@ -327,7 +353,7 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
     intro k hk
     obtain ⟨v, hv⟩ := Option.ne_none_iff_exists'.mp hk
     exact noSmall k v hv
-  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
+  refine ⟨⟨?_, ?_, fun p v hv => by rw [hop] at hv; simp at hv, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
   · intro h hE hs
     rw [ht1]
     exact memo_after2 isEBig_congr (fun st h hE => let ⟨e, he, hu⟩ := isEBig_units st h hE; ⟨e, he, by omega⟩)
@@ -335,9 +361,24 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
       (fun h hE => h12.t1 h hE.1 hE.2) (live hl1) hPsb h ⟨hE, hs⟩
   · intro h hE hs
     rw [ht2]
-    exact memo_after2 isEBig_congr isEBig_units
-      hnA hnB hwfB hTB hwf2 htop2 hpre hlow c5 n5 pT pTn
-      (fun h hE => h12.t2 h hE.1 hE.2) (live hl2) hPsb h ⟨hE, hs⟩
+    cases hv : ConLecheX86.F2.Prove.Kept.isFv σA.store h with
+    | false =>
+      rw [ConLecheX86.F2.Prove.Kept.w2hi_of hv]
+      exact memo_after2 isEBigN_congr (fun st h hE => isEBig_units st h hE.1)
+        hnA hnB hwfB hTB hwf2 htop2 hpre hlow (fun h h1 h2 hE => c5 h h1 h2 hE.1) (fun h h1 h2 hE => n5 h h1 h2 hE.1)
+        (fun h v h1 hE => pT h v h1 hE.1) pTn
+        (fun h hE => (h12.t2 h hE.1.1 hE.1.2).trans (by rw [ConLecheX86.F2.Prove.Kept.w2hi_of hE.2])) (live hl2) hPsb h ⟨⟨hE, hs⟩, hv⟩
+    | true =>
+      rw [ConLecheX86.F2.Prove.Kept.w2hi_fv hv, toNat_zero32, dec32_zero, keep_get]
+      by_cases hP : h < P
+      · have hnh : σA.store.node? h = σB.store.node? h := (hnA h).trans (hnB h hP)
+        have hB : IsEBig σB.store h := (isEBig_congr _ _ h hnh).1 ⟨hE, hs⟩
+        rw [h12.t2 h hB.1 hB.2, ConLecheX86.F2.Prove.Kept.w2hi_fv ((ConLecheX86.F2.Prove.Kept.isFv_congr hnh).symm.trans hv), toNat_zero32,
+          dec32_zero]
+        rfl
+      · cases ht : σB.t2.get? h with
+        | none => rfl
+        | some v => exact Option.filter_some_neg (by simp [hP])
   · rw [ht1]; exact side h12.side1.ok
   · rw [ht2]; exact side h12.side2.ok
   · show 0 = σA.t1.smallCount σA.store
@@ -352,11 +393,13 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
   · intro h hs
     rw [ht2] at hs
     exact memo_domP isE_congr hnA hnB pTn h12.t2dom h hs
+  · exact T1OK.empty (side (t := σB.t1) h12.side1.ok).ok h12.t1ok.ord h12.t1ok.bitLen (fun i _ => SideImg.zero_slot t1B i)
+  · exact h12.sh2
   · intro h hC
     rw [hty]
     exact memo_after2 isConst_congr (fun st h hC => let ⟨e, he, hu⟩ := isConst_units st h hC; ⟨e, he, by omega⟩)
-      hnA hnB hwfB hTB hwf2 htop2 hpre hlow c6 n6 (fun h v hh _ => pK h v hh) pKn
-      h89.ty (live hlty) hPsb h hC
+      hnA hnB hwfB hTB hwf2 htop2 hpre hlow c6 n6 pC pCn
+      h89.ty liveTy hPsb h hC
   · intro h hC
     rw [hva]
     exact memo_after2 isConst_congr isConst_units
@@ -364,7 +407,7 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
       h89.val (live hlva) hPsb h hC
   · intro h hs
     rw [hty] at hs
-    exact memo_domP isConst_congr hnA hnB pKn h89.tydom h hs
+    exact memo_domP isConst_congr hnA hnB pCn h89.tydom h hs
   · intro h hs
     rw [hva] at hs
     exact memo_domP isConst_congr hnA hnB pKn h89.valdom h hs
@@ -443,13 +486,13 @@ theorem zavTRel
     (us2 := w.img2.us) (P := w.g.o.2.promoTop.toNat) (sb := w.g.o.2.scrBase.toNat)
     (fun h => ConLecheX86.Link.retop_node? hw2.toWF _ _ h)
     (fun h hh => (hagree h (hPlt h hh)).trans (congrArg (fun st => st.node? h) hstB))
-    rfl rfl rfl rfl rfl rfl hSO.wf2 hT'.tiled hT'.z_empty hT'.pt_sb hw2
+    rfl rfl rfl rfl rfl rfl rfl hSO.wf2 hT'.tiled hT'.z_empty hT'.pt_sb hw2
     (by rw [harena.len]; exact hw2.top_le) (fun j hj => ?_)
     (fun j hj => hlow j (hPlt j hj)) ?_ ?_ ?_ ?_
     hKO.krel.t12 hKO.t89 hKO.t11
-    (fun h v hv => node_of_liveE (hKM.live false .infer h v hv))
-    (fun h v hv => node_of_liveE (hKM.live false .whnfCore h v hv))
-    (fun h v hv => node_of_liveE (hKM.liveT89 h v (Or.inl hv)))
+    (fun h v hv => node_of_liveE (hKM.live.1 false .infer h v hv))
+    (fun h v hv => node_of_liveE (hKM.live.1 false .whnfCore h v hv))
+    (fun h v hv h1 => node_of_liveE (hKM.liveT89 h v (Or.inl ⟨hv, h1⟩)))
     (fun h v hv => node_of_liveE (hKM.liveT89 h v (Or.inr hv)))
     (fun h v hv => by obtain ⟨lu, -, hd⟩ := hKM.lsBack h v hv; exact node_of_decodeL ⟨_, hd⟩)
   · show (w.img2.us ++ _).getD j 0#32 = w.img2.us.getD j 0#32

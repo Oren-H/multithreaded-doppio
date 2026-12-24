@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F1.PsLines2MaskLn
 import ConLecheX86.F2.Prove.F1.PsLines2CstMem
 import ConLecheX86.F2.Prove.F1.PsLines2CstMk
 
@@ -15,6 +16,8 @@ open ConLecheX86.Prove.F1.Canon
 open ConLeche.Json (NumberText)
 open ConLeche.Frontend (ExprRec)
 
+open ConLecheX86.F2.Prove.F1.Masks (NTab Covers NamesOf lmask)
+
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
@@ -26,14 +29,16 @@ set_option maxHeartbeats 800000 in
 theorem cr_lend {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64)
     (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop}
     (hll : ∀ hs, (ConLecheX86.F2.Prove.Store.mkLListVC V hs).Meets dc (Kraken.Labels.label! "st_mk_llist"))
-    (hgen : GenH lgList room dc x R ra t j p q T) (hendT : EndC R t T) (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat)
-    (ws : List (BitVec 32)) :
-    (ccuts room dc x R ra t j p q g0).Region (fun st => Runs st.pc st.data T) (.lend J sN sU n us ws) := by
+    (hgen : GenH lgMask room dc x R ra t j p q T) (hendT : EndC R t T) (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat)
+    (ws : List (BitVec 32)) (km : BitVec 32) :
+    (ccuts room dc x R ra t j p q g0).Region (fun st => Runs st.pc st.data T) (.lend J sN sU n us ws km) := by
   xenter hk
   obtain ⟨hI, hsU, hdx⟩ := hpre
-  obtain ⟨hCs, wK, hsN, hn, h8, h9, hus, hsi, hle32, hws, htk⟩ := hI
-  obtain ⟨g1, hg1⟩ : ∃ g1 : Rd, g1 = { g0 with w20 := nmAt q.ids n } := ⟨_, rfl⟩
+  obtain ⟨hCs, wK, hsN, hn, h8, h9, hus, hsi, hle32, hws, htk, hcov⟩ := hI
+  obtain ⟨g1, hg1⟩ : ∃ g1 : Rd, g1 = { g0 with w20 := nmAt q.ids n, macc := km } := ⟨_, rfl⟩
   have hw20 : g1.w20 = nmAt q.ids n := by rw [hg1]
+  have hacc1 : g1.macc = km := by rw [hg1]
+  rw [← hacc1] at hcov
   rw [← hg1] at hCs
   have hCs0 := hCs
   obtain ⟨hL, hj, h10⟩ := hCs
@@ -53,7 +58,7 @@ theorem cr_lend {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
   generalize hdl : (sU ++ [0x5D]).length = dl at hJlen
   have hcx : s.regs.rdx.toBitVec - s.regs.r8.toBitVec = BitVec.ofNat 64 dl := by
     rw [hdx, hJlen, ← Nat.add_assoc, ← adr (n := off x.ls j + (cPre sN).length) rfl dl, h8, X86WP.bv_add_sub_cancel_left]
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have a1 : WrOK (s.regs.r14.toBitVec + 2424864#64) 8 := rdTab_wr hwT 2424864 8 (by decide) (by decide)
   have a2 : WrOK (s.regs.r14.toBitVec + 2424872#64) 8 := rdTab_wr hwT 2424872 8 (by decide) (by decide)
   have a3 : WrOK (s.regs.r14.toBitVec + 2424880#64) 8 := rdTab_wr hwT 2424880 8 (by decide) (by decide)
@@ -65,7 +70,7 @@ theorem cr_lend {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
   have hml : (us.map (lvAt q.ids)).length = us.length := List.length_map _
   have hdr : us.length + (ws.drop us.length).length = 32 := by rw [List.length_drop]; omega
   have hout : ∀ (s' : MachineData) (X1 : SepProp) (m : DataMem), X1 ⊢ memRegion (t.regs.r14.toBitVec + 2424864#64) 8 →
-      LoopRegs lgList room dc x t j p q g1 s' →
+      LoopRegs lgMask room dc x t j p q g1 s' →
       Satisfies (ConLecheX86.Prove.Store.pointsToWords32 (t.regs.r14.toBitVec + 2424896#64) (us.map (lvAt q.ids)) ∗
         X86WP.Heap.pointsToWords32 (t.regs.r14.toBitVec + 2424896#64 + BitVec.ofNat 64 (4 * us.length)) (ws.drop us.length) ∗
         memRegion (t.regs.r14.toBitVec + 2424860#64) 4 ∗ X1 ∗ memRegion (t.regs.r14.toBitVec + 2424872#64) 8 ∗
@@ -164,11 +169,22 @@ theorem cr_lend {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
         by rw [← h14]; exact hva1, hgr1⟩
     have hbx' : s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 17#64 = x.base + BitVec.ofNat 64 (off x.ls (j + 1)) := by
       rw [own_adr (m := off x.ls j + J) (n := d) (o := 17) hdx h10' (by omega), hoff1]; congr 2; omega
-    have hlg := lgList_ext (p := p) (es := p.exprs) hok.1.st.wf hok1.wf hX
+    have hlg := lgMask_ext (p := p) (es := p.exprs) hok.1.st.wf hok1.wf hX q.ids.tab
+    have hcl' : Covers q.ids.tab g1.macc (NamesOf st1 s1.regs.rax.toBitVec.toNat) := by
+      have hall : ∀ h ∈ lvHs p us, (p.st.decodeL h).isSome := by
+        intro h hh
+        obtain ⟨u, hu, rfl⟩ := List.mem_map.1 hh
+        simp only [Array.getElem?_eq_getElem (hus u hu), Option.getD_some]
+        exact hok.1.lvDec _ (Array.getElem_mem _)
+      refine lcov_list hok.1.st.wf hall hmk fun h hh => ?_
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.1 hh
+      simp only [Array.getElem?_eq_getElem (hus u hu), Option.getD_some]
+      have hc := hcov u hu
+      rwa [show (lvAt q.ids u).toNat = p.levels[u]'(hus u hu) from hok.1.lv.cell u (hus u hu)] at hc
     have hC1 : ∀ s' : MachineData, s'.regs.rsp = s.regs.rsp → s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 → s'.df = s.df →
         Kept s s' → s'.regs.rbp = s.regs.rbp →
-        LoopCore (fun _ => lgList { p with st := st1 }) room dc x t j p q { g1 with cnt := 0#64 } s' := fun s' e1 e2 e3 e4 e5 e6 =>
-      ((hL0.1.scr g1.w20 0#64).lg (LG' := fun _ => lgList { p with st := st1 }) hlg).same e1 e2 e3 e4 e5 e6
+        LoopCore (fun _ => lgMask { p with st := st1 }) room dc x t j p q { g1 with cnt := 0#64 } s' := fun s' e1 e2 e3 e4 e5 e6 =>
+      ((hL0.1.scr g1.w20 0#64).lg (LG' := fun _ => lgMask { p with st := st1 }) hlg).same e1 e2 e3 e4 e5 e6
     have hlen : ∀ hj : j < x.ls.length, (x.ls[j]).length + 1 = J + (7 + d + 2) := fun hj => by have := off_succ hj; omega
     have hJ17 : 17 ≤ J := by
       rw [← wK.len]; simp only [cPre, kConst, List.length_append, List.length_cons]; omega
@@ -179,7 +195,7 @@ theorem cr_lend {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
     xstep 5
     ·
       xcut (.mk { g1 with cnt := 0#64 } n us s1.regs.rax.toBitVec.toNat st1 img1 vi1)
-      · exact ⟨hC1 _ rfl rfl rfl hdf.symm ⟨rfl, rfl, rfl, rfl⟩ rfl, hj, hcl, hpred.mid, hbx', by rw [← hw20], hsi1, hcz _ rfl⟩
+      · exact ⟨hC1 _ rfl rfl rfl hdf.symm ⟨rfl, rfl, rfl, rfl⟩ rfl, hcl', hj, hcl, hpred.mid, hbx', by rw [← hw20], hsi1, hcz _ rfl⟩
       · refine Satisfies.mono (lend_out (hs := us.map (lvAt q.ids)) (rest := ws.drop us.length) (by rw [hml]; exact hdr)
           (pointsTo64_memRegion _ (s.regs.rdx.toBitVec - s.regs.r8.toBitVec)) (pointsTo64_memRegion _ s.regs.r8.toBitVec)
           (pointsTo64_memRegion _ s.regs.r9.toBitVec)) ?_
@@ -199,24 +215,29 @@ theorem cr_lend {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
       have hsl := slot_lt (k := 10) (by decide) (win x.L (off x.ls j + (cPre sN).length))
       have hlk : g1.kl.length = 1024 := hst.lst.lk
       have hlv : g1.vl.length = 2048 := hst.lst.lv
+      have hlm : g1.ml.length = 1024 := hst.lst.lm
       have h9n : s.regs.r9.toBitVec.toNat = slot 10 (win x.L (off x.ls j + (cPre sN).length)) := by
         rw [h9, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
       have hla := listAt_of_pre wK hsU
       rw [hdl] at hla
       obtain ⟨hgood, hne0⟩ := lgList_put (p := p) (st' := st1) (v := BitVec.setWidth 32 s1.regs.rax.toBitVec) (by omega) hln.2 hla hus
         (by rw [hv32]; exact hix)
-      have htab := (hst.lst.mono hlg).put (by decide) hne0 hgood
+      have htab := (hst.lst.mono hlg).put (by decide) hne0 (m := g1.macc) ⟨hgood, by rw [hv32]; exact hcl'⟩
       have hcn : BitVec.setWidth 32 (s.regs.rdx.toBitVec - s.regs.r8.toBitVec) = BitVec.ofNat 32 dl := by
         rw [hcx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
       have k8 : RdOK s.regs.r8.toBitVec 8 := RdOK.within hrL (by rw [h8, off_toNat (by omega)]; omega)
-      have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+      have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
       have b1 : WrOK (s.regs.r14.toBitVec + s.regs.r9.toBitVec * 8#64 + 2359296#64) 8 := by
         rw [tab_adr h9n 8 2359296 (by omega) (by decide)]; exact rdTab_wr hwT _ 8 (by omega) (by omega)
       have b2 : WrOK (s.regs.r14.toBitVec + s.regs.r9.toBitVec * 8#64 + 2392068#64) 4 := by
         rw [tab_adr h9n 8 2392068 (by omega) (by decide)]; exact rdTab_wr hwT _ 4 (by omega) (by omega)
       have b3 : WrOK (s.regs.r14.toBitVec + s.regs.r9.toBitVec * 8#64 + 2392064#64) 4 := by
         rw [tab_adr h9n 8 2392064 (by omega) (by decide)]; exact rdTab_wr hwT _ 4 (by omega) (by omega)
+      have b4 : WrOK (s.regs.r14.toBitVec + s.regs.r9.toBitVec * 4#64 + 3129344#64) 4 := by
+        rw [tab_adr h9n 4 3129344 (by omega) (by decide)]; exact mkTab_wr hwT _ 4 (by omega) (by omega)
+      have b5 : RdOK (s.regs.r14.toBitVec + 4032#64) 4 := RdOK.of_wr (macc_ok (by rw [h14]; exact hacc.1.state))
       clear hwT
+      simp only [MkCells]
       xstep 2
       refine wpS_rd2 (rd_at (L := x.L) (a := x.base) (off x.ls j + (cPre sN).length) .W64 (by xent) (by simp only [Width.bytes]; omega) h8)
         (fun r2 => ?_)
@@ -236,18 +257,24 @@ theorem cr_lend {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
         (j := 2 * slot 10 (win x.L (off x.ls j + (cPre sN).length)) + 1) (v := BitVec.setWidth 32 (s.regs.rdx.toBitVec - s.regs.r8.toBitVec))
         (ea := s.regs.r14.toBitVec + s.regs.r9.toBitVec * 8#64 + 2392068#64) (by xent)
         (tab_place h9n 8 2392068 2392064 _ (by omega) (by decide) (by omega)) (by rw [List.length_set]; omega) (by omega)) (fun w3 => ?_)
+      xstep 2
+      refine wpS_wr2 (wr32_place (a := s.regs.r14.toBitVec + 3129344#64) (ws := g1.ml)
+        (j := slot 10 (win x.L (off x.ls j + (cPre sN).length))) (v := g1.macc)
+        (ea := s.regs.r14.toBitVec + s.regs.r9.toBitVec * 4#64 + 3129344#64) (by xent)
+        (tab_place h9n 4 3129344 3129344 _ (by omega) (by decide) (by omega)) (by omega) (by omega)) (fun w4 => ?_)
       xrun hk stops ["ps_lines__cst_mk"]
       xcut (.mk { g1 with cnt := 0#64, kl := g1.kl.set (slot 10 (win x.L (off x.ls j + (cPre sN).length))) (win x.L (off x.ls j + (cPre sN).length)),
                           vl := (g1.vl.set (2 * slot 10 (win x.L (off x.ls j + (cPre sN).length))) (BitVec.setWidth 32 s1.regs.rax.toBitVec)).set
-                            (2 * slot 10 (win x.L (off x.ls j + (cPre sN).length)) + 1) (BitVec.ofNat 32 dl) } n us s1.regs.rax.toBitVec.toNat st1 img1 vi1)
-      · refine ⟨?_, hj, hcl, hpred.mid, hbx', by rw [← hw20], hsi1, hcz _ rfl⟩
+                            (2 * slot 10 (win x.L (off x.ls j + (cPre sN).length)) + 1) (BitVec.ofNat 32 dl),
+                          ml := g1.ml.set (slot 10 (win x.L (off x.ls j + (cPre sN).length))) g1.macc } n us s1.regs.rax.toBitVec.toNat st1 img1 vi1)
+      · refine ⟨?_, hcl', hj, hcl, hpred.mid, hbx', by rw [← hw20], hsi1, hcz _ rfl⟩
         refine LoopCore.put (g := { g1 with cnt := 0#64 }) ?_ (by show g1.lim ≠ _; rw [hln.1]; decide) htab
         exact hC1 _ rfl rfl rfl hdf.symm ⟨rfl, rfl, rfl, rfl⟩ rfl
       · refine Satisfies.mono (lend_out (hs := us.map (lvAt q.ids)) (rest := ws.drop us.length) (by rw [hml]; exact hdr)
           (pointsTo64_memRegion _ (s.regs.rdx.toBitVec - s.regs.r8.toBitVec)) (pointsTo64_memRegion _ s.regs.r8.toBitVec)
           (pointsTo64_memRegion _ s.regs.r9.toBitVec)) ?_
         rw [hml]
-        simp only [RdC, LoopF, PCells, toW]
+        simp only [RdC, MkCells, LoopF, PCells, toW]
         rw [← h14, ← h15]
         rw [hcn] at hm
         xsep hm

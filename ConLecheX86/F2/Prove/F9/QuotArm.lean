@@ -19,7 +19,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of kindC KArgs Cells StackCells cells_split exit_tail ends_tail)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt DeclAt CVAt LpsAt declTag quotCode)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt DeclAt CVAt LpsAt declTag quotCode)
 
 namespace ConLecheX86.F2.Prove.F9.Arms.QuotArm
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.Arms
@@ -197,7 +197,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
   have hr1112 : X86WP.RdOK (s.regs.r14.toBitVec + 1112#64) 8 := by
     rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 1112 8 (by omega))
   have hrrec : X86WP.RdOK (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) <<< 5 + x.d.db) 32 := by
-    rw [← hea0]; exact X86WP.RdOK.of_wr (hwD.sub _ 32 (by omega))
+    rw [← hea0]; exact hwD.sub _ 32 (by omega)
   rw [← hsp, stack_split x.lo s.regs.rsp.toBitVec 48 (by omega), region48,
     acells_split2 A x.S x.B x.d x.σ x.g (4 * x.a.k + 1) (by omega) _ _ hea1 hea2, ← h14]
   have hst : StackAt 48 s.regs.rsp.toBitVec := hsa.guard (by omega)
@@ -220,7 +220,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
   have hn48 : x.lo.toNat + 2048 ≤ (s.regs.rsp.toBitVec - 48#64).toNat := by
     have := s.regs.rsp.toBitVec.isLt; rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
   have hstk48 : StackAt 0 (s.regs.rsp.toBitVec - 48#64) := hsa48.guard (by omega)
+  have E0 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, h14, h15, hdi, hsi, hk32, hdn⟩, ⟨hneed, h14', h15', hkn, hncap,
+      hdwlen, hcap, hw, hea0⟩, ⟨hea1, hea2, hname, hty, hn32, ht32, hq32, hl32, h48, hn48⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _))
+  clear hsp hdf hal h14 h15 hdi hsi hk32 hdn hneed h14' h15' hkn hncap hdwlen hcap hw hea0 hea1 hea2 hname hty hn32
+    ht32 hq32 hl32 h48 hn48
   xrun hk
+  all_goals obtain ⟨⟨hsp, hdf, hal, h14, h15, hdi, hsi, hk32, hdn⟩, ⟨hneed, h14', h15', hkn, hncap, hdwlen, hcap, hw,
+              hea0⟩, ⟨hea1, hea2, hname, hty, hn32, ht32, hq32, hl32, h48, hn48⟩⟩ := E0 ()
   xcallHe hP with (⟨x.S, x.B, x.d, x.σ, x.g, x.lo,
       (x.a.q, ⟨x.a.cv, x.d.bb + BitVec.ofNat 64 (8 * ((x.d.dw.getD (4 * x.a.k + 1) 0#64).toNat / 2 ^ 32))⟩)⟩ :
       AArgsR A (QuotKind × CvL)) (frame := F1)
@@ -254,7 +262,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
   obtain ⟨hm1, hr1, hg1⟩ := hp
   obtain ⟨hpin, hp1⟩ := pureChk_ok hm1
   have hlo1 := A.lo_grows _ _ _ _ _ hg1 hlo
+  have E1 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, h14, h15, hdi, hsi, hk32, hdn⟩, ⟨hneed, h14', h15', hkn, hncap,
+      hdwlen, hcap, hw, hea0⟩, ⟨hea1, hea2, hname, hty, hn32, ht32, hq32, hl32, h48⟩, ⟨hn48, hm1, hpin, hp1⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      ∧ (_ ∧ _ ∧ _ ∧ _))
+  clear hsp hdf hal h14 h15 hdi hsi hk32 hdn hneed h14' h15' hkn hncap hdwlen hcap hw hea0 hea1 hea2 hname hty hn32
+    ht32 hq32 hl32 h48 hn48 hm1 hpin hp1
   xrun hk
+  all_goals obtain ⟨⟨hsp, hdf, hal, h14, h15, hdi, hsi, hk32, hdn⟩, ⟨hneed, h14', h15', hkn, hncap, hdwlen, hcap, hw,
+              hea0⟩, ⟨hea1, hea2, hname, hty, hn32, ht32, hq32, hl32, h48⟩, ⟨hn48, hm1, hpin, hp1⟩⟩ := E1 ()
   ·
     xend
     exact Or.inr ⟨giveUpAt_of GiveUp.decline h14' h15' rfl hkept, by xdrop hm⟩
@@ -473,7 +489,7 @@ theorem q_entry {k : Nat} (hk : XInfixAt qcode k) (hQ : (qaCR A).Meets 0 (Kraken
     (x : KArgs A.toIface) (R : SepProp) (ra : Int64) (t : MachineData) :
     (qcuts A x R ra t).Region ((armCR A 5).Outcome 0 x R ra t) .entry := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, ⟨⟨h14, h15, hdi, hkn, hk32, hshape, hat, hRL, hlo, hroom⟩, htag⟩,
+  obtain ⟨hsp, hsaved, hdf, hkept, ⟨⟨h14, h15, hdi, hkn, hk32, hshape, ⟨hat, -⟩, hRL, hlo, hroom, hcurOK⟩, htag⟩,
     ⟨⟨hacc, hdacc⟩, hsa⟩, hal⟩ := hpre
   have hlive := rl_liveR A hRL
   have h14' := hsaved.2.2.2.2.1
@@ -494,7 +510,7 @@ theorem q_entry {k : Nat} (hk : XInfixAt qcode k) (hQ : (qaCR A).Meets 0 (Kraken
   have hr1080 : X86WP.RdOK (s.regs.r14.toBitVec + 1080#64) 8 := by
     rw [h14]; exact X86WP.RdOK.of_wr (hdacc.1.sub 1080 8 (by omega))
   have hrb : X86WP.RdOK (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) <<< 5 + x.d.db) 8 := by
-    rw [← hea]; exact X86WP.RdOK.of_wr (hdacc.2.1.sub _ 8 (by omega))
+    rw [← hea]; exact (hdacc.2.1.sub _ 8 (by omega))
   have hsi : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = BitVec.ofNat 64 x.k := by
     rw [hdi]; apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
@@ -505,7 +521,11 @@ theorem q_entry {k : Nat} (hk : XInfixAt qcode k) (hQ : (qaCR A).Meets 0 (Kraken
   have hsplit := cells_split A.toIface x.S x.B x.d x.σ x.g (4 * x.k) hw _ hea
   have epre : (armCR A 5).pre x t.noMem = Cells A.toIface x.S x.B x.d x.σ x.g ∗ StackCells x.lo t.noMem := rfl
   rw [epre, hsplit, ← h14]
+  have E5 := fun (_ : Unit) => (⟨⟨hsp, hdf, h14, h15, hdi, h14', h15', hr, hdn⟩, ⟨hea, hsi, hw0, hsplit, epre⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+  clear hsp hdf h14 h15 hdi h14' h15' hr hdn hea hsi hw0 hsplit epre
   xrun hk
+  all_goals obtain ⟨⟨hsp, hdf, h14, h15, hdi, h14', h15', hr, hdn⟩, ⟨hea, hsi, hw0, hsplit, epre⟩⟩ := E5 ()
   refine exit_tail (c := qaCR A) (x := (⟨x.S, x.B, x.d, x.σ, x.g, x.lo, ⟨x.k, x.r, q, cv⟩⟩ : AArgsR A QRec))
     (R := R) (ra := ra) hQ (by decide) (fun m hm => ?_) hal hdf ?_ ?_ ?_
     (fun m st _ h => Or.inl (outcome_tail' h hsp hsaved hkept ?_ (fun _ _ => trivial)

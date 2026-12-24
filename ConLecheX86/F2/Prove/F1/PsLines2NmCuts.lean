@@ -135,13 +135,13 @@ inductive NCut (V : Tables2) where
   | made (g : Rd) (r : NameRec) (h : Handle) (st' : Store) (img' : StoreImg2) (vi' : V.Img)
 
 /-- What holds inside the name line `j` once its id is known; the line counter is the line's own. -/
-def NmIn (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (t : MachineData)
+def NmIn (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (t : MachineData)
     (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (r10 : BitVec 64) (sI : List UInt8) (s : MachineData) : Prop :=
   LoopRegs LG room dc x t j p q (gNorm g) s ∧ j < x.ls.length ∧ NumberText sI (p.names.size : Int) ∧
     NmCtx x.L p.names.size q.ids g.nimg g.pimg g.noff g.pnam r10 ∧ s.regs.r10.toBitVec = r10 ∧ LoopCnt x j q g
 
 /-- The cut table of the name line `j`. -/
-def ncuts (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
+def ncuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
     (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g0 : Rd) : Cuts (NCut V) where
   lab
     | .nm => "ps_lines__nm"
@@ -194,7 +194,7 @@ def ncuts (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room
         s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls (j + 1)) ∧ (s.regs.r12.toBitVec ≠ 0#64 → 0 < p.exprs.size ∧ g.last = exAt q.ids (p.exprs.size - 1)) ∧
         q.ids.nn < q.ids.cap ∧ (∀ r', nextName g.nimg = some r' → NameSt (p.names.size + 1) r' g.nimg g.noff) ∧
         NmMade room x t.regs.r14.toBitVec j p q r h st' img' vi' ∧ s.regs.rax.toBitVec.toNat = h ∧
-        CntOK x.ls (j + 1) img'.top img'.limit (img'.tapp.limit - img'.tapp.count) q.ids.ne q.ids.cap g.cnt
+        CntOK x.ls (j + 1) img'.top img'.limit (img'.tapp.limit - img'.tapp.count) q.ids.ne (min q.ids.cap q.ids.xl) g.cnt
   mem
     | .nm | .rd | .rdv => fun s => Satisfies (LoopMem dc x R ra t q g0 s.regs.rsp.toBitVec)
     | .known g .. | .num g .. | .ival g .. | .tab _ g .. | .miss _ g .. | .pval _ g .. | .pre _ g .. | .scan g .. | .strEnd g .. =>
@@ -216,13 +216,13 @@ def ncuts (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room
     | .made .. => fun _ => 0
 
 /-- A run from `ps_lines__gen` with the line's own state reaches `T`; the pair of images may be a half one. -/
-def GenN (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
+def GenN (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
     (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (T : MachineState → Prop) : Prop :=
   ∀ (g : Rd) (s : MachineData), LoopRegs LG room dc x t j p q (gNorm g) s → j < x.ls.length →
     Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem → Runs (Kraken.Labels.label! "ps_lines__gen") s T
 
 /-- What `Fr` keeps is enough inside a name line. -/
-theorem NmIn.fr {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem NmIn.fr {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {r10 : BitVec 64} {sI : List UInt8} {s s' : MachineData}
     (h : NmIn LG room dc x t j p q g r10 sI s) (hf : ConLecheX86.Hand.Prove.F1.PsLinesCopy.Fr s s') :
     NmIn LG room dc x t j p q g r10 sI s' := by
@@ -230,7 +230,7 @@ theorem NmIn.fr {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop}
   exact ⟨h1.fr hf, h2, h3, h4, by rw [hf.2.2.2.2.2.2.2.1]; exact h5, h6⟩
 
 /-- Inside a name line at a state whose scratch registers but `r10` changed. -/
-theorem NmIn.same {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem NmIn.same {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {r10 : BitVec 64} {sI : List UInt8} {s s' : MachineData}
     (h : NmIn LG room dc x t j p q g r10 sI s) (hrsp : s'.regs.rsp = s.regs.rsp) (h14 : s'.regs.r14 = s.regs.r14)
     (h15 : s'.regs.r15 = s.regs.r15) (hdf : s'.df = s.df) (hk : Kept s s') (hbp : s'.regs.rbp = s.regs.rbp)

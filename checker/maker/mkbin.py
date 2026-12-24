@@ -26,7 +26,7 @@ import elf64  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.abspath(os.path.join(HERE, ".."))          # checker/
 DEFAULT_HARNESS = os.path.join(WORK, "harness")
-DEFAULT_ALLOWED = os.path.normpath(os.path.join(WORK, "..", "Leap", "AsmReader", "allowed-instructions.tsv"))
+DEFAULT_ALLOWED = os.path.normpath(os.path.join(WORK, "..", "Doppio", "AsmReader", "allowed-instructions.tsv"))
 
 AS = ["as", "--64", "--fatal-warnings", "-mx86-used-note=no", "-mrelax-relocations=no"]
 HARNESS_CFLAGS = ["-O2", "-ffreestanding", "-fno-stack-protector", "-fno-pie", "-fno-pic",

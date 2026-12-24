@@ -1,9 +1,10 @@
 import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.M3RU5
-import ConLecheX86.F2.Compose.Supply.TwinModelAt
 import ConLecheX86.F2.Prove.F9.ClCheckCapSmall
 import ConLecheX86.F2.Prove.F9.ClCheckCapOuterRetop
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
+import ConLecheX86.F2.Compose.ValueFamilyM
+import ConLecheX86.Hand.F2.Compose.Supply.TopModelM3AtR
 
 open Kraken.X64
 
@@ -14,11 +15,13 @@ open ConLecheX86.Model (Lim2)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Prove.F9.ClCheckCap (retopSt pinsCells_retopC16 frontCells_any)
-open ConLecheX86.F2.Compose.ValueM (mapAtOf viewsAt)
+open ConLecheX86.F2.Compose.ValueM (mapAtOf)
 
 namespace ConLecheX86.F2.Compose.Supply.PartOuterRetopAt
 
-def OuterRetopAt [XHost] {L2 : Lim2} (M : LMap) (rd : ConLecheX86.Model.Parse.LineReader)
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
+
+def OuterRetopAt [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {L2 : Lim2} (M : LMap) (rd : ConLecheX86.Model.Parse.LineReader)
     (room : ConLecheX86.Model.Parse.Room) (cap : Nat) (preB : ByteArray)
     (init : Nat → ConLecheX86.Model.Store →
       (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2)).CS)
@@ -30,7 +33,7 @@ def OuterRetopAt [XHost] {L2 : Lim2} (M : LMap) (rd : ConLecheX86.Model.Parse.Li
     (ConLecheX86.F2.Compose.OuterAll.C16.theOuter F11 Front).cells S B σ o ⊢
       (ConLecheX86.F2.Compose.OuterAll.C16.theOuter F11 Front).cells S B (retopSt M.arenaWords σ) o
 
-variable [XHost]
+variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 theorem outerRetopAt_of {L2 : Lim2} (M : LMap) (rd : ConLecheX86.Model.Parse.LineReader)
     (room : ConLecheX86.Model.Parse.Room) (cap : Nat) (preB : ByteArray)
@@ -54,17 +57,5 @@ theorem outerRetopAt_theM {L2 : Lim2} (M : LMap) (rd : ConLecheX86.Model.Parse.L
       ConLecheX86.F2.Compose.OuterFront.outer :=
   outerRetopAt_of M rd room cap preB init _ _ (fun _ _ _ _ _ => rfl)
     (fun S B σ σ' o => frontCells_any S B σ σ' o)
-
-/-- The views a call is read at, with its type written out. -/
-noncomputable abbrev vAt (a : CallArgs) : ConLecheX86.F2.Compose.Views :=
-  viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size
-
-/-- **`OuterRetopAt` at a call, at the twin's front**: the map, the views' model parameters (limits
-`(mapAtOf a).M.lim2 a.b.size`), and the twin's entry state `initOf (mapAtOf a).M`. -/
-theorem outerRetopAt_call (a : CallArgs) :
-    OuterRetopAt (L2 := (mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M (vAt a).rd (vAt a).room (vAt a).cap
-      (vAt a).preB (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf (mapAtOf a).M)
-      (ConLecheX86.F2.Compose.OuterF11M.outer (mapAtOf a).M) ConLecheX86.F2.Compose.OuterFront.outer :=
-  outerRetopAt_theM _ _ _ _ _ _
 
 end ConLecheX86.F2.Compose.Supply.PartOuterRetopAt

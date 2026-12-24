@@ -2,7 +2,6 @@
 import ConLecheX86.Prove.F11.Drv.CheckBlockOvl
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
-
 namespace ConLecheX86.F2.Model.Ind
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

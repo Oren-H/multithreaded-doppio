@@ -140,12 +140,6 @@ open ConLeche (Json)
 theorem ofBitVec_eq_mt {a : BitVec 8} {c : UInt8} (h : UInt8.ofBitVec a = c) : a = c.toBitVec := by
   rw [← h]
 
-theorem mem_bytesU_mt {l : List (BitVec 8)} (h : 0x0A#8 ∉ l) : (10 : UInt8) ∉ bytesU l := by
-  intro hm
-  simp only [bytesU, List.mem_map] at hm
-  obtain ⟨a, ha, he⟩ := hm
-  exact h (by rw [ofBitVec_eq_mt he] at ha; exact ha)
-
 theorem nolf_of_bytesU_mt {l : List (BitVec 8)} (h : (10 : UInt8) ∉ bytesU l) : 0x0A#8 ∉ l := by
   intro hm
   apply h

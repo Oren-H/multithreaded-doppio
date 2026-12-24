@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.Store.MkLListROC2
 import ConLecheX86.F2.Prove.Store.MkLListLemmas2
-import ConLecheX86.F2.Prove.Store.GenVarProof2
+import ConLecheX86.F2.Prove.Store.GenVarLemmas2
+import ConLecheX86.F2.Store.GenHit2
+import ConLecheX86.F2.Store.GenWay
 import ConLecheX86.F2.Prove.Store.GenChunkMkLemmas2
 import ConLecheX86.Prove.Store.GenVarProof
 import ConLecheX86.Prove.Store.GenVarLemmas
@@ -19,6 +21,7 @@ open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
+open ConLecheX86.Hand.Prove.Store.HotSeq (placeOf left)
 
 namespace ConLecheX86.F2.Prove.Store.MkLListIn
 open_if_ns ConLecheX86.F2.Prove.Store.GenVar ConLecheX86.Prove.Store ConLecheX86.Prove
@@ -269,28 +272,42 @@ theorem node_below {x : Args} (hv : Virt x) (hwf0 : x.st.WF2) (hg0 : GenOKx x.st
   have := gen_two_le_words w
   omega
 
-/-- Units below the call's top read the same in memory (the pad written) and in `candL x`. -/
-theorem mem_cand {x : Args} (hn : x.hs.length < 2 ^ 32)
-    (hroom : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length) {j : Nat} (hj : j < x.img.top) :
-    (x.img.us.set x.img.top 0#32).getD j 0#32 = (candL x).getD j 0#32 := by
-  rw [getD_set_ne32 (by omega), candL_old x hn hroom j hj]
+/-- The units from the entry's two stores to a hit or a miss: the pad unit 0 at the old top, the count of the search behind
+it. -/
+abbrev padL (x : Args) (n : Nat) : List (BitVec 32) := (x.img.us.set x.img.top 0#32).set (x.img.top + 1) (left n)
 
-theorem mem_cand64 {x : Args} (hn : x.hs.length < 2 ^ 32)
+theorem padL_len (x : Args) (n : Nat) : (padL x n).length = x.img.us.length := by
+  simp only [padL, List.length_set]
+
+theorem padL_old (x : Args) (n : Nat) {j : Nat} (hj : j < x.img.top) : (padL x n).getD j 0#32 = x.img.us.getD j 0#32 := by
+  rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega)]
+
+/-- Units below the call's top read the same in memory (the pad written) and in `candL x`. -/
+theorem mem_cand {x : Args} {n : Nat} (hn : x.hs.length < 2 ^ 32)
+    (hroom : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length) {j : Nat} (hj : j < x.img.top) :
+    (padL x n).getD j 0#32 = (candL x).getD j 0#32 := by
+  rw [padL_old x n hj, candL_old x hn hroom j hj]
+
+theorem mem_cand64 {x : Args} {n : Nat} (hn : x.hs.length < 2 ^ 32)
     (hroom : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length) {j : Nat} (hj : j + 1 < x.img.top) :
-    u64At (x.img.us.set x.img.top 0#32) j = u64At (candL x) j := by
-  have h1 := mem_cand hn hroom (by omega : j + 1 < x.img.top)
-  have h2 := mem_cand hn hroom (by omega : j < x.img.top)
+    u64At (padL x n) j = u64At (candL x) j := by
+  have h1 := mem_cand (n := n) hn hroom (by omega : j + 1 < x.img.top)
+  have h2 := mem_cand (n := n) hn hroom (by omega : j < x.img.top)
   unfold u64At
   exact congr (congrArg HAppend.hAppend h1) h2
 
 /-! ## The cut table -/
 
-/-- The image after the pad store: the old top's unit 0, the top word unchanged. -/
-abbrev padImg (x : Args) : StoreImg2 := { x.img with us := x.img.us.set x.img.top 0#32 }
+/-- The image during the search after `n` steps: the old top's unit 0, the count behind it, the top word unchanged. -/
+abbrev padImg (x : Args) (n : Nat) : StoreImg2 := { x.img with us := padL x n }
+
+/-- The fold over the first `j` key words, begun at the number of the home of step `d`. -/
+def wfold (x : Args) (d j : Nat) : BitVec 64 := ((genKeyWords x.v).take j).foldl foldW (BitVec.ofNat 64 (placeOf d))
 
 inductive Cut
   | entry | hash (j : Nat) | hodd | hashed
   | chk (d : Nat) | next (d : Nat) | tag (d : Nat) | cmp (d j : Nat) | codd (d : Nat)
+  | look (d : Nat) | two (d j : Nat) | fodd (d : Nat) | fall (d : Nat)
   | miss (d : Nat) | mcp (j : Nat) (L : List (BitVec 32)) | modd (L : List (BitVec 32))
   | mflags (L : List (BitVec 32)) | mor (i : Nat) (L : List (BitVec 32)) | mhdr (L : List (BitVec 32))
 
@@ -304,12 +321,18 @@ def Base (x : Args) (t s : MachineData) : Prop :=
   x.hs.length < 2 ^ 32 ∧ pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.limit
 
 /-- The slot of probe step `d`. -/
-abbrev slotAt (x : Args) (d : Nat) : Nat := x.g.walk (x.g.home x.v) d
+abbrev slotAt (x : Args) (d : Nat) : Nat := x.g.way x.v d
 
 /-- At probe step `d`: the table base, the hash, the slot's byte offset, every earlier slot another node's. -/
 def PBase (x : Args) (t : MachineData) (d : Nat) (s : MachineData) : Prop :=
   Base x t s ∧ s.regs.r8.toBitVec = x.g.base ∧ s.regs.r10.toBitVec = BitVec.ofNat 64 (hash32 x.v) ∧
-  s.regs.rax.toBitVec.toNat = 8 * slotAt x d ∧ d < x.g.n ∧
+  s.regs.rax.toBitVec.toNat = 8 * slotAt x d ∧ d < x.g.seqLen ∧
+  ∀ e, e < d → x.g.slot (slotAt x e) ≠ 0#64 ∧ (stP x).node? (x.g.hdl (slotAt x e)) ≠ some x.v
+
+/-- On the way to the home that step `d` begins: `PBase` without the slot's offset. -/
+def WBase (x : Args) (t : MachineData) (d : Nat) (s : MachineData) : Prop :=
+  Base x t s ∧ s.regs.r8.toBitVec = x.g.base ∧ s.regs.r10.toBitVec = BitVec.ofNat 64 (hash32 x.v) ∧
+  0 < d ∧ d % 8 = 0 ∧ d < 528 ∧ d < x.g.seqLen ∧
   ∀ e, e < d → x.g.slot (slotAt x e) ≠ 0#64 ∧ (stP x).node? (x.g.hdl (slotAt x e)) ≠ some x.v
 
 /-- The compare at step `d`: the slot holds a node of the hash whose tag is 21, `r11` its address, and its key
@@ -334,15 +357,16 @@ structure PayWs (us : List (BitVec 32)) (c0 p : Nat) (hs : List (BitVec 32)) (i 
 `r11` is the node's address. -/
 def MBase (x : Args) (t : MachineData) (d : Nat) (s : MachineData) : Prop :=
   Base x t s ∧ s.regs.r8.toBitVec = x.g.base ∧ s.regs.r10.toBitVec = BitVec.ofNat 64 (hash32 x.v) ∧
-  s.regs.rax.toBitVec.toNat = 8 * slotAt x d ∧ d < x.g.n ∧ x.g.slot (slotAt x d) = 0#64 ∧
+  s.regs.rax.toBitVec.toNat = 8 * slotAt x d ∧ d < x.g.seqLen ∧ x.g.slot (slotAt x d) = 0#64 ∧
   (∀ e, e < d → x.g.slot (slotAt x e) ≠ 0#64 ∧ (stP x).node? (x.g.hdl (slotAt x e)) ≠ some x.v) ∧
   x.g.count < x.g.limit ∧
   s.regs.r11.toBitVec = t.regs.r15.toBitVec + BitVec.ofNat 64 (pl x) * 4#64
 
-/-- The memory from the entry's pad store to a hit: the call's store with the pad unit, T_GEN, the caller's cells. -/
-def LkMem (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : DataMem → Prop :=
+/-- The memory from the entry's stores to a hit, after `n` steps: the call's store with the pad unit and the count, T_GEN,
+the caller's cells. -/
+def LkMem (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (n : Nat) : DataMem → Prop :=
   SepProp.Satisfies ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-    ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec (padImg x) ∗ GenCells t.regs.r14.toBitVec x.g ∗
+    ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec (padImg x n) ∗ GenCells t.regs.r14.toBitVec x.g ∗
       (t.regs.rdi.toBitVec ↦₃₂ᵣ* x.hs)) ∗ R))
 
 /-- The memory of the miss path: the units `L`, the top at the placement, the count one more. -/
@@ -353,13 +377,20 @@ def MMem (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (L : List (BitV
       (t.regs.rdi.toBitVec ↦₃₂ᵣ* x.hs)) ∗ R))
 
 /-- The base of the measure at probe step `d`. -/
-abbrev pm (x : Args) (d : Nat) : Nat := 2 ^ 40 * (x.g.n - d)
+abbrev pm (x : Args) (d : Nat) : Nat := 2 ^ 40 * (x.g.seqLen - d)
+
+/-- The steps that the count in memory has seen. -/
+def Cut.cnt : Cut → Nat
+  | .chk d | .next d | .tag d | .cmp d _ | .codd d | .look d | .two d _ | .fodd d | .fall d | .miss d => d
+  | _ => 0
 
 def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab
     | .entry => "st_mk_llist" | .hash _ => "st_mk_llist__hash" | .hodd => "st_mk_llist__hodd"
     | .hashed => "st_mk_llist__hashed" | .chk _ => "st_mk_llist__chk" | .next _ => "st_mk_llist__next"
     | .tag _ => "st_mk_llist__tag" | .cmp _ _ => "st_mk_llist__cmp" | .codd _ => "st_mk_llist__codd"
+    | .look _ => "st_mk_llist__look" | .two _ _ => "st_mk_llist__two" | .fodd _ => "st_mk_llist__fodd"
+    | .fall _ => "st_mk_llist__fall"
     | .miss _ => "st_mk_llist__miss" | .mcp _ _ => "st_mk_llist__mcp" | .modd _ => "st_mk_llist__modd"
     | .mflags _ => "st_mk_llist__mflags" | .mor _ _ => "st_mk_llist__mor" | .mhdr _ => "st_mk_llist__mhdr"
   pre
@@ -379,6 +410,11 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
         (x.g.slot (slotAt x d)).toNat % 2 ^ 32 = hash32 x.v
     | .cmp d j => fun s => CBase x t d j s ∧ j < np x
     | .codd d => fun s => CBase x t d (np x) s
+    | .look d => fun s => PBase x t d s
+    | .two d j => fun s => WBase x t d s ∧ s.regs.rcx.toBitVec.toNat = j ∧ j < np x ∧
+        s.regs.rax.toBitVec = wfold x d (1 + j) ∧ s.regs.r11.toBitVec.toNat = np x
+    | .fodd d => fun s => WBase x t d s ∧ s.regs.rcx.toBitVec.toNat = np x ∧ s.regs.rax.toBitVec = wfold x d (1 + np x)
+    | .fall d => fun s => WBase x t d s ∧ s.regs.rax.toBitVec = (wayWords x.v).foldl foldW (BitVec.ofNat 64 (placeOf d))
     | .miss d => fun s => PBase x t d s ∧ x.g.slot (slotAt x d) = 0#64
     | .mcp j L => fun s => (∃ d, MBase x t d s) ∧ s.regs.rcx.toBitVec.toNat = j ∧ j < np x ∧
         s.regs.r9.toBitVec.toNat = np x ∧ PayWs x.img.us x.img.top (pl x) x.hs (2 * j) L
@@ -393,8 +429,9 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (mkLListCR.pre x t.noMem ∗ R))
-    | .hash _ | .hodd | .hashed | .chk _ | .next _ | .tag _ | .cmp _ _ | .codd _ | .miss _ => fun _ =>
-        LkMem x R ra t
+    | .hash _ | .hodd | .hashed => fun _ => LkMem x R ra t 0
+    | .chk d | .next d | .tag d | .cmp d _ | .codd d | .look d | .two d _ | .fodd d | .fall d | .miss d => fun _ =>
+        LkMem x R ra t d
     | .mcp _ L | .modd L | .mflags L | .mor _ L | .mhdr L => fun _ => MMem x R ra t L
   meas
     | .entry => fun _ => 2 ^ 128
@@ -406,6 +443,10 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
     | .tag d => fun _ => pm x d + 2 ^ 38
     | .cmp d j => fun _ => pm x d + 3 + (np x - j)
     | .codd d => fun _ => pm x d + 2
+    | .two d j => fun _ => pm x d + 2 ^ 39 + 2 ^ 38 + (np x - j)
+    | .fodd d => fun _ => pm x d + 2 ^ 39 + 2
+    | .fall d => fun _ => pm x d + 2 ^ 39 + 1
+    | .look d => fun _ => pm x d + 2 ^ 39
     | .miss _ => fun _ => 2 ^ 37
     | .mcp j _ => fun _ => 2 ^ 36 + (np x - j)
     | .modd _ => fun _ => 2 ^ 35
@@ -437,10 +478,60 @@ theorem cuts_pre_tag (d : Nat) : (cuts x R ra t).pre (.tag d) s = (PBase x t d s
 theorem cuts_mem_lk (c : Cut)
     (hc : (∃ j, c = .hash j) ∨ c = .hodd ∨ c = .hashed ∨ (∃ d, c = .chk d) ∨ (∃ d, c = .next d) ∨
       (∃ d, c = .tag d) ∨ (∃ d j, c = .cmp d j) ∨ (∃ d, c = .codd d) ∨ (∃ d, c = .miss d)) :
-    (cuts x R ra t).mem c s m = LkMem x R ra t m := by
+    (cuts x R ra t).mem c s m = LkMem x R ra t c.cnt m := by
   rcases hc with ⟨j, rfl⟩ | rfl | rfl | ⟨d, rfl⟩ | ⟨d, rfl⟩ | ⟨d, rfl⟩ | ⟨d, j, rfl⟩ | ⟨d, rfl⟩ | ⟨d, rfl⟩ <;> rfl
 
 end
+
+/-! ## The fold for the next home -/
+
+omit [XHost] in
+theorem HCK_lit : (18446744072069020081#64 : BitVec 64) = HCK := by decide
+
+omit [XHost] in
+/-- One key word more: `addq; imulq $-1640531535; movq; shrq $32; xorq`. -/
+theorem wfold_succ (x : Args) (d : Nat) {j : Nat} (hj : j < (genKeyWords x.v).length) :
+    foldW (wfold x d j) ((genKeyWords x.v).getD j 0#64) = wfold x d (j + 1) := (fold_take_succ hj _).symm
+
+omit [XHost] in
+/-- All key words. -/
+theorem wfold_full (x : Args) (d : Nat) :
+    wfold x d (genKeyWords x.v).length = (wayWords x.v).foldl foldW (BitVec.ofNat 64 (placeOf d)) := by
+  unfold wfold
+  rw [List.take_length]
+  rfl
+
+/-- The fold's first word: the number of the handles. -/
+theorem wfold_one (x : Args) (d : Nat) : foldW (BitVec.ofNat 64 (placeOf d)) (BitVec.ofNat 64 x.hs.length) = wfold x d 1 := by
+  have h := wfold_succ x d (j := 0) (by rw [key_len]; omega)
+  rw [key_zero] at h
+  exact h
+
+omit [XHost] in
+/-- `rax` at the first look: the byte offset of the home slot. -/
+theorem way0_ok {v : Node} {g : GenImg} (h3 : 3 ≤ g.flg) (h1 : g.flg ≤ g.lg) (h2 : g.lg ≤ 31) :
+    genH64 v >>>
+      ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8
+        (BitVec.ofNat 64 (61 - g.flg)))))).toNat &&& 63) &&& 18446744073709551608#64 =
+      BitVec.ofNat 64 (8 * g.way v 0) := by
+  rw [shamt8 (by omega) (by omega)]
+  apply BitVec.eq_of_toNat_eq
+  rw [GenImg.first_step h1 h2 v, BitVec.toNat_ofNat]
+  have hh := g.way_lt v 0
+  have hn : g.n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) h2
+  omega
+
+omit [XHost] in
+/-- `rax` at the first look of a further home: the fold times `HC`, its high bits. -/
+theorem wayd_ok {v : Node} {g : GenImg} (h1 : 3 ≤ g.lg) (h2 : g.lg ≤ 31) {d : Nat} {w : BitVec 64} (h0 : 0 < d)
+    (h16 : d % 8 = 0) (hd : d < 528) (hw : w = (wayWords v).foldl foldW (BitVec.ofNat 64 (placeOf d))) :
+    ∃ r, (w * 11400714819323198485#64) >>>
+      ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8
+        (BitVec.ofNat 64 (61 - g.lg)))))).toNat &&& 63) &&& 18446744073709551608#64 = r ∧ r.toNat = 8 * g.way v d := by
+  obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by omega⟩
+  refine ⟨_, rfl, ?_⟩
+  rw [shamt8 (by omega) (by omega), BitVec.mul_comm]
+  exact GenImg.far_step h1 h2 hw h16 hd
 
 /-- The maker meets the read-only contract when the regions of its cuts hold. -/
 theorem meets_of_regions (h : ∀ x R ra t, mkLListCR.args x t.noMem → mkLListCR.acc x t.noMem →

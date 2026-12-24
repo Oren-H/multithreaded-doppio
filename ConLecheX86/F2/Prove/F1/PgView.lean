@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F1.PsView
+import ConLecheX86.F2.Prove.F1.OwnLines
 import ConLecheX86.Prove.F1.DeclView
 import ConLecheX86.Prove.F1.ObjView
 import ConLecheX86.Prove.F1.PsStr
@@ -64,9 +65,9 @@ variable [XHost]
 def RestFam.view (F : RestFam) (pre : Array DeclH) : RestView where
   Img := F.Img
   cells S wi := DeclCells S (F.d wi) ∗ F.cells S wi
-  ok p wi := DeclsOK (pre ++ p.decls) (F.d wi) ∧ F.ok pre p wi
+  ok p wi := (DeclsOK (pre ++ p.decls) (F.d wi) ∧ ConLecheX86.F2.Prove.F1.Masks.OwnL p.st (F.d wi)) ∧ F.ok pre p wi
   acc S wi := DeclAcc S (F.d wi) ∧ F.acc S wi
-  keepE := fun ⟨hd, hk⟩ he => ⟨(ConLecheX86.F2.Prove.F1.PgView.exprEntry_decls he) ▸ hd, F.keepE hk he⟩
+  keepE := fun ⟨⟨hd, hw⟩, hk⟩ he => ⟨⟨(ConLecheX86.F2.Prove.F1.PgView.exprEntry_decls he) ▸ hd, hw.expr he⟩, F.keepE hk he⟩
   ro := F.ro
   roPlain := F.roPlain
   noRO S wi := .sepConj (declCells_noRO S (F.d wi)) (F.noRO S wi)
@@ -75,7 +76,7 @@ def RestFam.view (F : RestFam) (pre : Array DeclH) : RestView where
   keep_trans := F.keep_trans
 
 theorem RestFam.view_ok (F : RestFam) (pre : Array DeclH) (p : PState) (wi : F.Img) :
-    (F.view pre).ok p wi = (DeclsOK (pre ++ p.decls) (F.d wi) ∧ F.ok pre p wi) := rfl
+    (F.view pre).ok p wi = ((DeclsOK (pre ++ p.decls) (F.d wi) ∧ ConLecheX86.F2.Prove.F1.Masks.OwnL p.st (F.d wi)) ∧ F.ok pre p wi) := rfl
 
 theorem RestFam.view_ro (F : RestFam) (pre : Array DeclH) : (F.view pre).ro = F.ro := rfl
 

@@ -4,7 +4,6 @@ import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F11.CrestCanonCuts
-import ConLecheX86.F2.Prove.F11.CrestCode
 import ConLecheX86.F2.Prove.F11.CrestForms
 import ConLecheX86.F2.Prove.F11.CrestIpwOwn
 import ConLecheX86.F2.Prove.F11.CrestIpwOwnKeep
@@ -51,13 +50,7 @@ import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.CrestCanonCuts
-import ConLecheX86.Prove.F11.CrestCanonInst
-import ConLecheX86.Prove.F11.CrestCanonFin
-import ConLecheX86.Prove.F11.CrestIpwOwn
-import ConLecheX86.Prove.F11.Nest.EForm
 
 open Kraken.X64
 
@@ -97,7 +90,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72
   have hr := s.regs.rsp.toBitVec.isLt
   have hf : (s.regs.rsp.toBitVec - 72#64).toNat = s.regs.rsp.toBitVec.toNat - 72 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   rw [← hsp, frame9 h72, ← h14]
   by_cases hB : a.lo.toNat + bufSz a.a.n ≤ (s.regs.rsp.toBitVec - 72#64).toNat
   · rw [area_buf (bufSz_ge a.a.n) hB]
@@ -140,7 +133,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72
       xcut (.loop ⟨0, [], bw.1, a.σ, a.x, a.φ⟩)
       · refine ⟨rfl, ⟨?_, rfl, rfl, hcx, hn32, ?_, h14', h15', hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩,
           by rw [← hsp]; exact hal⟩, trivial, Nat.zero_le _, bw.2, by simp, rfl, by simp, hrep,
-          ConLecheX86.F2.Prove.F11.InstPis.igeom_refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩
+          ConLecheX86.F2.Prove.F11.InstPis.igeom_refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩
         · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
         · show a.lim.toNat + bufSz a.a.n ≤ (s.regs.rsp.toBitVec - 72#64).toNat
           omega

@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.Run
 public import ConLeche.Verify.Inductives.NestScope
 public import ConLecheX86.M4b.Proof.Frame
@@ -110,10 +109,22 @@ theorem denote_bvar_inv' {st : Store} (hwf : st.WF) {h : Handle} {i : Nat} {e : 
 
 theorem denote_fvar_inv' {st : Store} (hwf : st.WF) {h : Handle} {k : Nat} {ty : Handle}
     {e : Expr} (hw : st.viewE? h = some (.fvar k ty)) (he : st.decodeE h = some e) :
-    ∃ t, e = .fvar k t ∧ st.decodeE ty = some t := by
+    ∃ t, e = .fvar (Store.numIn st.ctx h k) t ∧ st.decodeE ty = some t := by
   rw [decodeE_of_view hwf hw] at he
   simp only [Option.map_eq_some_iff] at he
   obtain ⟨t, ht, rfl⟩ := he; exact ⟨t, rfl, ht⟩
+
+/-- With nothing open the number that stands in the node lies in a range that ends at most at `2 ^ 29`
+exactly where the variable's does. -/
+theorem numIn_range {ctx : List Handle} (hctx : ctx = []) {h k lo hi : Nat} (hh : hi ≤ 2 ^ 29) :
+    (decide (lo ≤ k) && decide (k < hi)) =
+      (decide (lo ≤ Store.numIn ctx h k) && decide (Store.numIn ctx h k < hi)) := by
+  subst hctx
+  by_cases hk : k < 2 ^ 29
+  · rw [Store.numIn_nil hk]
+  · have := numIn_nil_ge (h := h) (Nat.le_of_not_lt hk)
+    rw [decide_eq_false (p := k < hi) (by omega), decide_eq_false (p := Store.numIn [] h k < hi) (by omega),
+      Bool.and_false, Bool.and_false]
 
 theorem denote_sort_inv' {st : Store} (hwf : st.WF) {h : Handle} {u : Handle} {e : Expr}
     (hw : st.viewE? h = some (.sort u)) (he : st.decodeE h = some e) :
@@ -559,7 +570,7 @@ theorem intern_run'_pw {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hp
     have hst := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hX, -, -⟩ := intern_spec hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hX, fun P env V hK =>
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hX.ctx.trans hok.ctx⟩, by rw [hst]; exact hX, fun P env V hK =>
       (hI (σ := σ)).grow hK (Kept.intern_grows hok.wf hk hi) hwf'⟩, by rw [hst]⟩
 
 theorem internAppE_run' {s s' : σ} {f a : Handle} {fP aP : Expr} {h : Handle}
@@ -627,8 +638,8 @@ theorem internFVarE_run' {s s' : σ} {k : Nat} {ty : Handle} {tyP : Expr} {h : H
     (hok : StateOK s) (ht : (IndCtx.store s).decodeE ty = some tyP)
     (hrun : (Ind.internFVarE k ty : AM σ Handle) s = .ok (h, s')) :
     PStep s s' ∧ (IndCtx.store s').decodeE h = some (.fvar k tyP) := by
-  obtain ⟨hs, hi⟩ := intern_run'_pw hok (by simp only [Store.KidsOK, ht, Option.isSome_some]) hrun
-  exact ⟨hs, (mkFVar_spec hok.wf ht hi).2.2⟩
+  obtain ⟨hs, hi⟩ := intern_run'_pw hok (by simp only [Store.KidsOK, ht, Option.isSome_some]) (internFVarE_inv hrun).2
+  exact ⟨hs, (mkFVar_spec hok.ctx hok.wf ht ((mkFVar_eq (internFVarE_inv hrun).1).trans hi)).2.2⟩
 
 theorem zeroLevel_run' {s s' : σ} {u : Handle} (hok : StateOK s)
     (hrun : (Ind.zeroLevel : AM σ Handle) s = .ok (u, s')) :
@@ -945,7 +956,7 @@ theorem NestOccMemoOK.insert {names : List ConLeche.Name} {lo hi : Nat}
     exact ⟨hP, hd, heq⟩
   · exact hm k r' hk
 
-theorem nestOccGo_spec (names : List Handle) (namesP : List ConLeche.Name) (lo hi : Nat)
+theorem nestOccGo_spec (names : List Handle) (namesP : List ConLeche.Name) (lo hi : Nat) (hhi : hi ≤ 2 ^ 29)
     (memo : Std.HashMap Handle Bool) (fuel : Nat) (h : Handle) (hP : Expr) :
     PSpec σ (fun st => denoteNList st names = some namesP ∧
         Store.decodeE st h = some hP ∧ NestOccMemoOK namesP lo hi memo st)
@@ -1008,7 +1019,9 @@ theorem nestOccGo_spec (names : List Handle) (namesP : List ConLeche.Name) (lo h
       obtain ⟨rfl, rfl⟩ := AM.pure_ok h2
       obtain ⟨t, rfl, _⟩ := denote_fvar_inv' hok.wf hw hd
       refine ⟨PStep.refl hok, ?_, hm⟩
-      simp [Expr.nestOcc]
+      show (decide (lo ≤ k) && decide (k < hi)) = _
+      rw [numIn_range hok.ctx (h := h) hhi]
+      simp only [Expr.nestOcc, Bool.decide_and]
     case const n us =>
       obtain ⟨rfl, rfl⟩ := AM.pure_ok h2
       obtain ⟨nm, ls, rfl, hn, _⟩ := denote_const_inv' hok.wf hw hd
@@ -1128,7 +1141,7 @@ theorem nestOccGo_spec (names : List Handle) (namesP : List ConLeche.Name) (lo h
         simp only at hrA
         exact fin hsA (by simp only [Expr.nestOcc, ← hrA]) hmA hn1
 
-theorem nestOcc_spec (names : List Handle) (namesP : List ConLeche.Name) (lo hi : Nat)
+theorem nestOcc_spec (names : List Handle) (namesP : List ConLeche.Name) (lo hi : Nat) (hhi : hi ≤ 2 ^ 29)
     (e : Handle) (eP : Expr) :
     PSpec σ (fun st => denoteNList st names = some namesP ∧
         Store.decodeE st e = some eP)
@@ -1138,14 +1151,14 @@ theorem nestOcc_spec (names : List Handle) (namesP : List ConLeche.Name) (lo hi 
   simp only [Ind.nestOcc] at hrun
   obtain ⟨q, s₁, h1, h2⟩ := AM.bind_ok hrun
   obtain ⟨hstep, hr, _⟩ :=
-    nestOccGo_spec names namesP lo hi ∅ Ind.coreWalkFuel e eP s₀ s₁ q hok
+    nestOccGo_spec names namesP lo hi hhi ∅ Ind.coreWalkFuel e eP s₀ s₁ q hok
       ⟨hT, hd, NestOccMemoOK.empty⟩ h1
   obtain ⟨rfl, rfl⟩ := AM.pure_ok h2
   exact ⟨hstep, hr⟩
 
 /-! ## `piDomsOcc` -/
 
-theorem piDomsOcc_spec (names : List Handle) (namesP : List ConLeche.Name) (lo hi : Nat) :
+theorem piDomsOcc_spec (names : List Handle) (namesP : List ConLeche.Name) (lo hi : Nat) (hhi : hi ≤ 2 ^ 29) :
     ∀ (n : Nat) (e : Handle) (eP : Expr),
     PSpec σ (fun st => denoteNList st names = some namesP ∧
         Store.decodeE st e = some eP)
@@ -1175,7 +1188,7 @@ theorem piDomsOcc_spec (names : List Handle) (namesP : List ConLeche.Name) (lo h
       subst ho
       dsimp only at h2
       obtain ⟨c, s₂, h3, h4⟩ := AM.bind_ok h2
-      obtain ⟨p3, hc⟩ := nestOcc_spec names namesP lo hi d dP s₀ s₂ c hok ⟨hT, hdd⟩ h3
+      obtain ⟨p3, hc⟩ := nestOcc_spec names namesP lo hi hhi d dP s₀ s₂ c hok ⟨hT, hdd⟩ h3
       simp only [RV] at hc
       subst hc
       by_cases hb : Expr.nestOcc namesP lo hi dP = true
@@ -1627,6 +1640,8 @@ theorem replaceFVarsGo_spec_of (f : Ind.FvMap) (fP : Nat → Option Expr)
       exact ⟨PStep.refl hok, hd, hm⟩
     case fvar k ty =>
       obtain ⟨t, rfl, _⟩ := denote_fvar_inv' hok.wf hw hd
+      obtain ⟨hk, h2⟩ := AM.dunless_ok (AM.Never.fail _) h2
+      rw [hok.ctx, Store.numIn_nil hk] at hd fin hit ⊢
       obtain ⟨o, s₂, h3, h4⟩ := AM.bind_ok h2
       obtain ⟨p3, ho⟩ := hfm k s₀ s₂ o hok hF h3
       cases o with
@@ -1914,13 +1929,13 @@ abbrev RPh (p : ConLeche.Name × List Level) : Store → Handle × Handle → Pr
   fun st q => Store.decodeN st q.1 = some p.1 ∧ Store.decodeLs st q.2 = some p.2
 
 theorem phApp?_spec (b : Nat) :
-    ∀ (n : Nat) (e : Handle) (eP : Expr),
+    ∀ (n : Nat), b + n ≤ 2 ^ 29 → ∀ (e : Handle) (eP : Expr),
     PSpec σ (fun st => Store.decodeE st e = some eP) (Ind.phApp? b e n)
       (ROp RPh (Expr.phApp? b eP n)) := by
   intro n
   induction n with
   | zero =>
-    intro e eP s₀ s' r hok hd hrun
+    intro _ e eP s₀ s' r hok hd hrun
     simp only [Ind.phApp?] at hrun
     obtain ⟨t, s₁, ht, hrun⟩ := AM.bind_ok hrun
     obtain ⟨hs1, rfl⟩ := tagOf_run'_pw hok.wf hd ht
@@ -1945,7 +1960,7 @@ theorem phApp?_spec (b : Nat) :
       | const c us => exact absurd rfl htg
       | _ => simp [Expr.phApp?]
   | succ n ih =>
-    intro e eP s₀ s' r hok hd hrun
+    intro hbn e eP s₀ s' r hok hd hrun
     simp only [Ind.phApp?] at hrun
     obtain ⟨t, s₁, ht, hrun⟩ := AM.bind_ok hrun
     obtain ⟨hs1, rfl⟩ := tagOf_run'_pw hok.wf hd ht
@@ -1967,24 +1982,26 @@ theorem phApp?_spec (b : Nat) :
       · rw [ite_eq_left hta] at h2
         obtain ⟨j, tP, rfl⟩ : ∃ j tP, aP = .fvar j tP := by
           cases aP <;> first | exact ⟨_, _, rfl⟩ | (simp [exprTag'] at hta)
-        obtain ⟨ty, hwa, -, -⟩ := decodeE_fvar_inv ha
+        obtain ⟨k, ty, hjk, hwa, -, -⟩ := decodeE_fvar_inv ha
+        have hiff : k = b + n ↔ j = b + n := by
+          rw [hjk]; exact (numIn_eq_iff hok.ctx (by omega)).symm
         obtain ⟨o2, s₂, h3, h4⟩ := AM.bind_ok h2
         obtain ⟨hs2, ho2⟩ := viewFVarIdx_run' hwa h3
         subst s₂
         subst ho2
         dsimp only at h4
-        by_cases hj : (j == b + n) = true
+        by_cases hj : (k == b + n) = true
         · rw [ite_eq_left hj] at h4
-          have hj' : j = b + n := by simpa using hj
+          have hj' : j = b + n := hiff.mp (by simpa using hj)
           have heq : Expr.phApp? b (.app fP (.fvar j tP)) (n + 1) = Expr.phApp? b fP n := by
             simp [Expr.phApp?, hj']
           rw [heq]
-          exact ih f fP s₀ s' r hok hf h4
+          exact ih (by omega) f fP s₀ s' r hok hf h4
         · rw [ite_eq_right hj] at h4
           obtain ⟨rfl, rfl⟩ := AM.pure_ok h4
           refine ⟨PStep.refl hok, ?_⟩
           show Expr.phApp? b (.app fP (.fvar j tP)) (n + 1) = none
-          have hj' : ¬ j = b + n := by simpa using hj
+          have hj' : ¬ j = b + n := fun hc => (by simpa using hj : ¬ k = b + n) (hiff.mpr hc)
           simp [Expr.phApp?, hj']
       · rw [ite_eq_right hta] at h2
         obtain ⟨rfl, rfl⟩ := AM.pure_ok h2
@@ -2044,7 +2061,7 @@ theorem nestCanonSub_spec (names : List Handle) (namesP : List ConLeche.Name)
     simp [ConLeche.nestCanonSub, hbP]
 
 theorem appHole?_spec (names : List Handle) (namesP : List ConLeche.Name)
-    (us : Handle) (usP : List Level) (b n : Nat) (e : Handle) (eP : Expr) :
+    (us : Handle) (usP : List Level) (b n : Nat) (hbn : b + n ≤ 2 ^ 29) (e : Handle) (eP : Expr) :
     PSpecP σ (fun st => denoteNList st names = some namesP ∧
         Store.decodeLs st us = some usP ∧ Store.decodeE st e = some eP)
       (Ind.appHole? names us b n e)
@@ -2053,7 +2070,7 @@ theorem appHole?_spec (names : List Handle) (namesP : List ConLeche.Name)
   obtain ⟨hN, hU, hd⟩ := hp
   simp only [Ind.appHole?] at hrun
   obtain ⟨o, s₁, h1, h2⟩ := AM.bind_ok hrun
-  obtain ⟨p1, ho⟩ := phApp?_spec b n e eP s₀ s₁ o hok hd h1
+  obtain ⟨p1, ho⟩ := phApp?_spec b n hbn e eP s₀ s₁ o hok hd h1
   cases o with
   | none =>
     obtain ⟨rfl, rfl⟩ := AM.pure_ok h2
@@ -2105,7 +2122,7 @@ theorem RAMemoOK.insert {F : ConLeche.Name → List Level → Option Expr} {b n 
   · exact hm k v hk
 
 theorem replaceAppsGo_spec (names : List Handle) (namesP : List ConLeche.Name)
-    (us : Handle) (usP : List Level) (b n : Nat) :
+    (us : Handle) (usP : List Level) (b n : Nat) (hbn : b + n ≤ 2 ^ 29) :
     ∀ (fuel : Nat) (memo : Std.HashMap Handle Handle) (h : Handle) (hP : Expr),
     PSpecP σ (fun st => denoteNList st names = some namesP ∧
         Store.decodeLs st us = some usP ∧ Store.decodeE st h = some hP ∧
@@ -2177,7 +2194,7 @@ theorem replaceAppsGo_spec (names : List Handle) (namesP : List ConLeche.Name)
     case const c us' =>
       obtain ⟨nm, ls, rfl, _, _⟩ := denote_const_inv' hok.wf hw hd
       obtain ⟨o, s₂, h3, h4⟩ := AM.bind_ok h2
-      obtain ⟨p3, ho⟩ := appHole?_spec names namesP us usP b n h _ s₀ s₂ o hok
+      obtain ⟨p3, ho⟩ := appHole?_spec names namesP us usP b n hbn h _ s₀ s₂ o hok
         ⟨hN, hU, hd⟩ h3
       cases o with
       | none =>
@@ -2199,7 +2216,7 @@ theorem replaceAppsGo_spec (names : List Handle) (namesP : List ConLeche.Name)
       | none =>
         rw [hlk] at h2
         obtain ⟨o, s₂, h3, h4⟩ := AM.bind_ok h2
-        obtain ⟨p3, ho⟩ := appHole?_spec names namesP us usP b n h _ s₀ s₂ o hok
+        obtain ⟨p3, ho⟩ := appHole?_spec names namesP us usP b n hbn h _ s₀ s₂ o hok
           ⟨hN, hU, hd⟩ h3
         cases o with
         | some q =>
@@ -2315,7 +2332,7 @@ theorem replaceAppsGo_spec (names : List Handle) (namesP : List ConLeche.Name)
         exact fin (hsA.trans hsC) (by rw [hq]; rfl) (hmA.ext hsC.ext) hz
 
 theorem replaceApps_spec (names : List Handle) (namesP : List ConLeche.Name)
-    (us : Handle) (usP : List Level) (b n : Nat) (e : Handle) (eP : Expr) :
+    (us : Handle) (usP : List Level) (b n : Nat) (hbn : b + n ≤ 2 ^ 29) (e : Handle) (eP : Expr) :
     PSpecP σ (fun st => denoteNList st names = some namesP ∧
         Store.decodeLs st us = some usP ∧ Store.decodeE st e = some eP)
       (Ind.replaceApps names us b n e)
@@ -2324,7 +2341,7 @@ theorem replaceApps_spec (names : List Handle) (namesP : List ConLeche.Name)
   obtain ⟨hN, hU, hd⟩ := hp
   simp only [Ind.replaceApps] at hrun
   obtain ⟨q, s₁, h1, h2⟩ := AM.bind_ok hrun
-  obtain ⟨hstep, hr, _⟩ := replaceAppsGo_spec names namesP us usP b n Ind.coreWalkFuel
+  obtain ⟨hstep, hr, _⟩ := replaceAppsGo_spec names namesP us usP b n hbn Ind.coreWalkFuel
     ∅ e eP s₀ s₁ q hok ⟨hN, hU, hd, RAMemoOK.empty⟩ h1
   obtain ⟨rfl, rfl⟩ := AM.pure_ok h2
   exact ⟨hstep, hr⟩
@@ -2335,14 +2352,14 @@ theorem nestPhs_go :
         let z ← Ind.zeroLevel
         let s ← internSortE z
         internFVarE i s)
-      (REL (l.map fun i => Expr.fvar i (.sort .zero))) := by
+      (fun st r => REL (l.map fun i => Expr.fvar i (.sort .zero)) st r ∧ ∀ i ∈ l, i < 2 ^ 29) := by
   intro l
   induction l with
   | nil =>
     intro s₀ s' r hok _ hrun
     simp only [List.mapM_nil] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
-    exact ⟨PStep.refl hok, rfl⟩
+    exact ⟨PStep.refl hok, rfl, fun _ h => nomatch h⟩
   | cons i is ih =>
     intro s₀ s' r hok _ hrun
     simp only [List.mapM_cons] at hrun
@@ -2354,9 +2371,13 @@ theorem nestPhs_go :
     obtain ⟨q3, hx⟩ := internFVarE_run' q2.ok hso y2
     have p1 := (q1.trans q2).trans q3
     obtain ⟨xs', s2, k2, z2⟩ := AM.bind_ok z1
-    obtain ⟨p2, hxs⟩ := ih s1 s2 xs' p1.ok trivial k2
+    obtain ⟨p2, hxs, hlow⟩ := ih s1 s2 xs' p1.ok trivial k2
     obtain ⟨rfl, rfl⟩ := AM.pure_ok z2
-    refine ⟨p1.trans p2, ?_⟩
+    refine ⟨p1.trans p2, ?_, fun j hj => ?_⟩
+    rotate_left
+    · rcases List.mem_cons.mp hj with rfl | hj
+      · exact (internFVarE_inv y2).1
+      · exact hlow j hj
     show (x :: xs').mapM (IndCtx.store s').decodeE =
       some ((i :: is).map fun i => Expr.fvar i (.sort .zero))
     have hxs' : xs'.mapM (IndCtx.store s').decodeE =
@@ -2365,9 +2386,14 @@ theorem nestPhs_go :
       Option.bind_eq_bind, Option.bind_some, Option.pure_def]
 
 theorem nestPhs_spec (n : Nat) :
-    PSpecP σ PT (Ind.nestPhs n) (REL (ConLeche.nestPhs n)) := by
+    PSpecP σ PT (Ind.nestPhs n) (fun st r => REL (ConLeche.nestPhs n) st r ∧ n ≤ 2 ^ 29) := by
   intro s₀ s' r hok hp hrun
-  exact nestPhs_go (List.range n) s₀ s' r hok hp hrun
+  obtain ⟨p, h, hlow⟩ := nestPhs_go (List.range n) s₀ s' r hok hp hrun
+  refine ⟨p, h, ?_⟩
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact Nat.zero_le _
+  · have := hlow (n - 1) (List.mem_range.mpr (by omega))
+    omega
 
 /-! ## The list and record helpers, related -/
 

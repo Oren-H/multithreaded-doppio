@@ -9,7 +9,7 @@ open Kraken.X64.Parser
 namespace ConLecheX86.F2.Prove.Store.MkProj
 open_if_ns ConLecheX86.Prove.Store.MkProj ConLecheX86.Prove.Store ConLecheX86.Prove
 
-/-- `st_mk_proj:` (17 instructions). -/
+/-- `st_mk_proj:` (18 instructions). -/
 def b0 : Program := ⸨prog|
 st_mk_proj:
   movq %rdx, %r8
@@ -25,10 +25,11 @@ st_mk_proj:
   movq %rax, %r10
   shrq $32, %r10
   andl $2147483647, %r10d
-  movzbl 336(%r14), %ecx
+  movzbl 3704(%r14), %ecx
   shrq %cl, %rax
   andq $-8, %rax
-  movq 320(%r14), %r9⸩
+  movq 320(%r14), %r9
+  xorl %esi, %esi⸩
 
 /-- `st_mk_proj__probe:` (14 instructions). -/
 def b1 : Program := ⸨prog|
@@ -48,15 +49,21 @@ st_mk_proj__probe:
   movl %ecx, %eax
   retq⸩
 
-/-- `st_mk_proj__next:` (3 instructions). -/
+/-- `st_mk_proj__next:` (2 instructions). -/
 def b2 : Program := ⸨prog|
 st_mk_proj__next:
+  addl $536870912, %esi
+  jb st_mk_proj__far⸩
+
+/-- `st_mk_proj__on:` (3 instructions). -/
+def b3 : Program := ⸨prog|
+st_mk_proj__on:
   addq $8, %rax
   andq 328(%r14), %rax
   jmp st_mk_proj__probe⸩
 
 /-- `st_mk_proj__miss:` (45 instructions). -/
-def b3 : Program := ⸨prog|
+def b4 : Program := ⸨prog|
 st_mk_proj__miss:
   leaq (%r9,%rax), %r9
   movq %r8, %rsi
@@ -104,6 +111,31 @@ st_mk_proj__miss:
   movl %ecx, %eax
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b3
+/-- `st_mk_proj__far:` (21 instructions). -/
+def b5 : Program := ⸨prog|
+st_mk_proj__far:
+  cmpl $1040, %esi
+  jae st_mk_proj__on
+  addl $16, %esi
+  movl %esi, %eax
+  shrl $4, %eax
+  addq %rdx, %rax
+  imulq $-1640531535, %rax, %rax
+  movq %rax, %r11
+  shrq $32, %r11
+  xorq %r11, %rax
+  addq %r8, %rax
+  imulq $-1640531535, %rax, %rax
+  movq %rax, %r11
+  shrq $32, %r11
+  xorq %r11, %rax
+  movabsq $11400714819323198485, %r11
+  imulq %r11, %rax
+  movzbl 336(%r14), %ecx
+  shrq %cl, %rax
+  andq $-8, %rax
+  jmp st_mk_proj__probe⸩
+
+def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
 
 end ConLecheX86.F2.Prove.Store.MkProj

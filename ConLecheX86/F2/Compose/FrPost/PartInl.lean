@@ -22,12 +22,6 @@ import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.M4a.Real
-import ConLecheX86.M6.BiRunLink
-import ConLecheX86.M1.LinkIntern
-import ConLecheX86.Prove.F1.Lines
-import ConLecheX86.Prove.F10.FrMainC
-import ConLecheX86.Prove.F9.IfaceWhole
 import ConLecheX86.F2.Prove.F1.Lines
 
 open Kraken.X64
@@ -58,14 +52,14 @@ theorem wkok_entry {room : Room} {cap : Nat} {preB b : ByteArray} {o : BiOut} {r
     {p0 p1 p2 p3 : PState}
     (hcap1 : 2 ≤ cap) (hcap2 : cap ≤ 2 ^ 32)
     (ho : biInitTF2 (Store.empty2 cap) = some (o, rN.st))
-    (h0 : startMF2 rN.st = .ok p0) (h1 : ConLecheX86.F2.Prove.F1.Lines.streamM room p0 (splitLines preB.data.toList) = .ok p1)
+    (h0 : startMF2 rN.st = .ok p0) (h1 : ConLecheX86.F2.Prove.F10.FrMainC16.InputM room p0 (splitLines preB.data.toList) p1)
     (h2 : startMF2 p1.st = .ok p2) (h3 : ConLecheX86.F2.Prove.F10.FrMainC16.InputM room p2 (splitLines b.data.toList) p3)
     (hpre : preB.size < USize.size) (hb : b.size < USize.size) :
     ConLecheX86.Link.WKOK p3.st o.wk := by
   have hwf0 := ConLecheX86.Link.empty2_WF hcap1 hcap2
-  obtain ⟨hwf1, -, hW1, -⟩ := ConLecheX86.Link.biInitT_specF2 hwf0 ho
-  obtain ⟨hwf2, hx2, -⟩ :=
-    ConLecheX86.Link.Parse.parseStream_linkF2 rdSpec_sound hwf1 (parseStream_of_stream hpre h0 h1)
+  obtain ⟨hwf1, -, hW1, -⟩ := ConLecheX86.Link.biInitT_specF2 rfl hwf0 ho
+  obtain ⟨m, h1'⟩ := h1
+  obtain ⟨hwf2, hx2, -⟩ := ConLecheX86.F2.Prove.F1.RenumLines.parse_link_of_streamR hwf1 hpre h0 h1'
   obtain ⟨m', h3'⟩ := h3
   obtain ⟨-, hx3, -⟩ := ConLecheX86.F2.Prove.F1.RenumLines.parse_link_of_streamR hwf2 hb h2 h3'
   exact ConLecheX86.Link.WKOK.ext (hx2.trans hx3) hW1

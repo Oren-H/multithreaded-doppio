@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Version14
+import AsmRead
 
 open Kraken.X64
 
@@ -363,7 +363,5 @@ lpu2_subset__no:
 
 def codeGo : Program := j0 ++ j1 ++ j2 ++ j3 ++ j4 ++ j5 ++ j6 ++ j7 ++ j8 ++ j9 ++ j10 ++ j11 ++ j12 ++ j13 ++ j14 ++ j15 ++ j16 ++ j17 ++ j18 ++ j19 ++ j20 ++ j21 ++ j22 ++ j23 ++ j24 ++ j25 ++ j26 ++ j27
 def codeSub : Program := j28 ++ j29 ++ j30 ++ j31 ++ j32 ++ j33 ++ j34 ++ j35
-
-theorem code_eq_text : ConLecheX86.Text.Version14.fn.lpu2 = codeGo ++ codeSub := by rfl
 
 end ConLecheX86.Hand.Prove.Lpu2.Code

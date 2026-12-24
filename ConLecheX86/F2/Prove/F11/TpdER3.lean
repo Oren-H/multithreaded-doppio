@@ -43,7 +43,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.PartTpd
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.TargetParamsDefeq
 open ConLecheX86.Prove.F11.TargetParamsDefeq (Args cells regs acc sig)
-open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code code_eq_text)
+open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code)
 open ConLecheX86.F2.Prove.F11.Dmatch.TcmEC (tpdEC)
 open ConLecheX86.Prove.F9 (words32RO_splitB)
 
@@ -51,7 +51,6 @@ variable (T : TierI) [XHost]
 
 set_option linter.unusedVariables false in
 set_option maxHeartbeats 1600000 in
-/-- `r_c1E` over the link (`hnd` unused, in the statement for the composition's uniform form). -/
 theorem r_c1_linkE {k : Nat} (hk : XInfixAt code k) (nd nh : Nat) (hnd : 120 ≤ nd) (hnh : 128 + nh ≤ nd)
     (hhlb : (hlbInK T nh).Meets 0 (Kraken.Labels.label! "has_loose_bvar_in"))
     (hlink : HlbLink T)

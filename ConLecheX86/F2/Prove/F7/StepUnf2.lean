@@ -29,7 +29,7 @@ theorem r_unfA {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hM, ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hua⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -91,7 +91,7 @@ theorem r_unfB {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hM, ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hub⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -153,7 +153,7 @@ theorem r_same {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hM, ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hua, hub⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega

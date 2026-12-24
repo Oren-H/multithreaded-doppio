@@ -65,7 +65,7 @@ theorem n_entryK {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.CrestCode.code k
   obtain ⟨hka, hra, -, harea⟩ := id hacc
   have hneed' : a.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := id hsaved
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have h8 : a.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 8) h8
   refine wpS_conseq (fun m hm => by
@@ -255,14 +255,5 @@ namespace ConLecheX86.F2.Prove.F11.Crest
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Crest
 
 open ConLecheX86.F2.Prove.F11.Nest (nccKC ncrKC)
-
-open Kraken.Labels in
-theorem ib_nest_crest_meets_keep [XHost] (T : TierI) (nd : Nat) {k : Nat} {ndc ndf : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_crest k)
-    (hcc : (ConLecheX86.F2.Prove.F11.Nest.nccKC T ndc).Meets 0 (label! "ib_nest_canon_crest"))
-    (hrf : (ConLecheX86.F2.Prove.F11.ReplaceK.replaceFVarsK T ndf).Meets 0 (label! "ib_replace_fvars"))
-    (hnd : ndc + 16 ≤ nd ∧ ndf + 16 ≤ nd) :
-    (ConLecheX86.F2.Prove.F11.Nest.ncrKC T nd).Meets 0 (label! "ib_nest_crest") :=
-  NestCr.ncr_meets_codeK T (ConLecheX86.F2.Prove.F11.CrestCode.code_eq_text ▸ hk) nd hcc hrf hnd
 
 end ConLecheX86.F2.Prove.F11.Crest

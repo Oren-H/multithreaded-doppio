@@ -215,7 +215,7 @@ unfold_whnf_c__look:
 def u17 : Program := ⸨prog|
 unfold_whnf_c__look_h:
   cmpb $4, (%r15,%rax,4)
-  jne unfold_whnf_c__inst
+  jne unfold_whnf_c__look_o
   movl 8(%r15,%rax,4), %ecx
   movl 16(%r15,%rcx,4), %ecx
   testl %ecx, %ecx
@@ -224,7 +224,7 @@ unfold_whnf_c__look_h:
   cmpb $6, (%rdx,%rcx,8)
   jne unfold_whnf_c__look_d⸩
 
-/-- `unfold_whnf_c__look_go:` (18 instructions). -/
+/-- `unfold_whnf_c__look_go:` (19 instructions). -/
 def u18 : Program := ⸨prog|
 unfold_whnf_c__look_go:
   cmpw $0, 2(%r15,%rbx,4)
@@ -244,16 +244,29 @@ unfold_whnf_c__look_go:
   jne unfold_whnf_c__core
   movq -80(%rsp,%r13), %rdi
   movq -72(%rsp,%r13), %rsi
-  movq -64(%rsp,%r13), %r9⸩
+  movq -64(%rsp,%r13), %r9
+  jmp unfold_whnf_c__inst⸩
 
-/-- `unfold_whnf_c__inst:` (5 instructions). -/
+/-- `unfold_whnf_c__look_o:` (2 instructions). -/
+def u18o : Program := ⸨prog|
+unfold_whnf_c__look_o:
+  cmpb $6, (%r15,%rax,4)
+  je unfold_whnf_c__look_go⸩
+
+/-- `unfold_whnf_c__inst:` (7 instructions). -/
 def u19 : Program := ⸨prog|
 unfold_whnf_c__inst:
-  movq %rsi, %rbx
   movq %rsi, %rdx
   leaq (%r9,%rsi,4), %rsi
   xorl %ecx, %ecx
-  callq inst_rev_range_m⸩
+  cmpw $0, 2(%r15,%rbx,4)
+  movq %rdx, %rbx
+  jne unfold_whnf_c__beta_open
+  callq inst_rev_range_c⸩
+
+/-- `unfold_whnf_c__beta_put:` (the label alone). -/
+def u19o : Program := ⸨prog|
+unfold_whnf_c__beta_put:⸩
 
 /-- `unfold_whnf_c__insted:` (3 instructions). -/
 def u20 : Program := ⸨prog|
@@ -291,6 +304,12 @@ unfold_whnf_c__tail:
   popq %rbp
   popq %rbx
   jmp whnf_core⸩
+
+/-- `unfold_whnf_c__beta_open:` (2 instructions). -/
+def u24o : Program := ⸨prog|
+unfold_whnf_c__beta_open:
+  callq inst_rev_range_m
+  jmp unfold_whnf_c__beta_put⸩
 
 /-- `unfold_whnf_c__core:` (7 instructions). -/
 def u25 : Program := ⸨prog|
@@ -415,7 +434,7 @@ unfold_whnf_c__r_look:
 def u35 : Program := ⸨prog|
 unfold_whnf_c__r_look_h:
   cmpb $4, (%r15,%rax,4)
-  jne unfold_whnf_c__r_inst
+  jne unfold_whnf_c__r_look_o
   movl 8(%r15,%rax,4), %ecx
   movl 16(%r15,%rcx,4), %ecx
   testl %ecx, %ecx
@@ -424,7 +443,7 @@ unfold_whnf_c__r_look_h:
   cmpb $6, (%rdx,%rcx,8)
   jne unfold_whnf_c__r_look_d⸩
 
-/-- `unfold_whnf_c__r_look_go:` (14 instructions). -/
+/-- `unfold_whnf_c__r_look_go:` (15 instructions). -/
 def u36 : Program := ⸨prog|
 unfold_whnf_c__r_look_go:
   movq %rdi, -80(%rsp,%r13)
@@ -440,7 +459,14 @@ unfold_whnf_c__r_look_go:
   jne unfold_whnf_c__core
   movq -80(%rsp,%r13), %rdi
   movq -72(%rsp,%r13), %rsi
-  movq -64(%rsp,%r13), %r9⸩
+  movq -64(%rsp,%r13), %r9
+  jmp unfold_whnf_c__r_inst⸩
+
+/-- `unfold_whnf_c__r_look_o:` (2 instructions). -/
+def u36o : Program := ⸨prog|
+unfold_whnf_c__r_look_o:
+  cmpb $6, (%r15,%rax,4)
+  je unfold_whnf_c__r_look_go⸩
 
 /-- `unfold_whnf_c__r_inst:` (6 instructions). -/
 def u37 : Program := ⸨prog|
@@ -510,8 +536,8 @@ unfold_whnf_c__ef0:
   je unfold_whnf_c__none
   jmp unfold_whnf_c__ef_k⸩
 
-/-- `unfold_whnf_c` (327 instructions). -/
+/-- `unfold_whnf_c` (337 instructions). -/
 def code : Program :=
-  u0 ++ u1 ++ u2 ++ u3 ++ u4 ++ u5 ++ u6 ++ u7 ++ u8 ++ u9 ++ u10 ++ u11 ++ u12 ++ u13 ++ u14 ++ u15 ++ u16 ++ u17 ++ u18 ++ u19 ++ u20 ++ u21 ++ u22 ++ u23 ++ u24 ++ u25 ++ u26 ++ u27 ++ u28 ++ u29 ++ u30 ++ u31 ++ u32 ++ u33 ++ u34 ++ u35 ++ u36 ++ u37 ++ u38 ++ u39 ++ u40 ++ u41 ++ u42 ++ u43
+  u0 ++ u1 ++ u2 ++ u3 ++ u4 ++ u5 ++ u6 ++ u7 ++ u8 ++ u9 ++ u10 ++ u11 ++ u12 ++ u13 ++ u14 ++ u15 ++ u16 ++ u17 ++ u18 ++ u18o ++ u19 ++ u19o ++ u20 ++ u21 ++ u22 ++ u23 ++ u24 ++ u24o ++ u25 ++ u26 ++ u27 ++ u28 ++ u29 ++ u30 ++ u31 ++ u32 ++ u33 ++ u34 ++ u35 ++ u36 ++ u36o ++ u37 ++ u38 ++ u39 ++ u40 ++ u41 ++ u42 ++ u43
 
 end ConLecheX86.F2.Prove.UwL.Code

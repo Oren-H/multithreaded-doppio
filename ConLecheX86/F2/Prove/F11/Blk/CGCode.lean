@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F11.Blk.CtorGroupsC
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.F11.View
@@ -168,7 +167,5 @@ ib_ctor_groups__done:
 
 def code : Program :=
   cg0 ++ cg1 ++ cg2 ++ cg3 ++ cg4 ++ cg5 ++ cg6 ++ cg7 ++ cg8 ++ cg9 ++ cg10 ++ cg11 ++ cg12 ++ cg13
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_ctor_groups := by rfl
 
 end ConLecheX86.F2.Prove.F11.Blk

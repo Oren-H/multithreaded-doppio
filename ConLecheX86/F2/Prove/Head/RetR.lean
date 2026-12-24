@@ -36,8 +36,9 @@ structure Retd (hs : W.Stk) (y : KArgs (KView.withEnv W) RunA) (t : MachineData)
   df : q.df = false
   saved : q.regs.rbx = t.regs.rbx ∧ q.regs.rbp = t.regs.rbp ∧ q.regs.r12 = t.regs.r12 ∧ q.regs.r13 = t.regs.r13 ∧ q.regs.r14 = t.regs.r14 ∧ q.regs.r15 = t.regs.r15
   rax : q.regs.rax.toBitVec = BitVec.ofNat 64 v
-  rdx : q.regs.rdx.toBitVec = BitVec.ofNat 64 f.toNat
-  mem : q.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ KCells (KView.withEnv W) y.S y.B (hs.setTop x' b) ∗ KnotWords y.S y.lim φ' y.e ∗
+  /-- the flag, where a field is wanted -/
+  rdx : y.a.want = true → q.regs.rdx.toBitVec = BitVec.ofNat 64 f.toNat
+  mem : q.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗ KCells (KView.withEnv W) y.S y.B (hs.setTop x' b) ∗ KnotWords y.S y.lim φ' y.e ∗
     memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ R
 
 set_option maxHeartbeats 8000000 in
@@ -48,7 +49,7 @@ theorem r_ret {k : Nat} (hk : XInfixAt code_wm_run k)
   have h : Facts L hs K C wm n y t b M (.ret f) g s := hpre
   have h14' : s.regs.r14.toBitVec = y.S := by rw [h.r14]; exact h.run.h14
   have hwS : WrOK s.regs.r14.toBitVec 4096 := h14' ▸ h.acc.1.1
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have h1 := h.run.slack; have h2 := h.run.lim; have h3 := h.run.al; have h4 := h.run.area
   have h5 := t.regs.rsp.toBitVec.isLt
   have htop : (hs.stk g.x).top = b + 24880#64 := by rw [hs.stk_geom h.geom]; exact h.run.stk
@@ -60,9 +61,11 @@ theorem r_ret {k : Nat} (hk : XInfixAt code_wm_run k)
   have e2 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 24#64 := by rw [et]; bv_omega
   have e3 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 16#64 := by rw [et]; bv_omega
   have e4 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 8#64 := by rw [et]; bv_omega
-  simp only [Mem, WFrame, hs.kcells_eq, XStk.cells, htop, ← h.rsp, e1, e2, e3, e4] at hmem ⊢
-  rw [et] at hmem ⊢
-  rw [← h14'] at hmem ⊢
+  clear hmem
+  refine wpS_exTop fun T => ?_
+  simp only [WFrame, htop, ← h.rsp, e1, e2, e3, e4]
+  rw [et]
+  rw [← h14']
   xrun hk
   refine exit_end fun mm hm => ?_
   have hbN : (b + 24880#64).toNat = b.toNat + 24880 := by
@@ -73,10 +76,11 @@ theorem r_ret {k : Nat} (hk : XInfixAt code_wm_run k)
     rw [hs.stk_setTop]; exact hlimT
   obtain ⟨A₂, -, heq⟩ := h.eq
   refine hret g.s.t f g.σ g.x g.φ _ ⟨heq.trans (wmLoop_retF2 L _ _ _ _), live_of_dec h.safe.at', h.rep, h.geom, h.ext, h.fuel, h.pads, ?_, h.df,
-    ⟨rfl, rfl, rfl, rfl, h.r14, h.r15⟩, h.head.1, h.head.2, ?_⟩
+    ⟨rfl, rfl, rfl, rfl, h.r14, h.r15⟩, h.head.1, fun _ => h.head.2, ?_⟩
   · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64
     rw [et, BitVec.add_assoc]; rfl
-  · show mm ⊨ _
+  · refine SepProp.Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
+    show mm ⊨ _
     rw [hs.kcells_open hroom, hs.kRest_setTop, hs.stk_setTop, ← h14', et]
     have hrg : memRegion y.lo ((s.regs.rsp.toBitVec + 40#64).toNat - y.lo.toNat) =
         memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ memRegion s.regs.rsp.toBitVec 8 ∗ memRegion (s.regs.rsp.toBitVec + 8#64) 8 ∗
@@ -93,11 +97,11 @@ theorem r_ret {k : Nat} (hk : XInfixAt code_wm_run k)
         region_step _ 24 8 (by decide)
       rw [k0, k1, k2, k3]
     rw [hrg]
-    have har := area_region (b := b) (w := g.w) h.safe.wf.hp h.safe.wf.rc
+    have har := bytes_region (b := b) (w := g.w)
     refine SepProp.Satisfies.mono ?_ hm
     rw [h.rbp]
     dsimp only
-    refine entails_trans (Q := (HwC b g.w ∗ AreaC b g.s.A) ∗ ?G) ?h1 (entails_trans (sepConj_mono_left har) ?h3)
+    refine entails_trans (Q := (HwC b g.w ∗ AreaB b) ∗ ?G) ?h1 (entails_trans (sepConj_mono_left har) ?h3)
     case h1 => xent
     case h3 => xent
 

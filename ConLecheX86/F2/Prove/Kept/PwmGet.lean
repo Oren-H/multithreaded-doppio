@@ -77,14 +77,14 @@ def gcuts (s0 : MachineData) (m : SideImg) (h : Nat) (F : SepProp) (ra : Int64) 
   pre
     | .entry => GRegs s0 h
     | .probe d => fun s => GRegs s0 h s ∧ s.regs.rcx.toBitVec = m.base ∧
-        s.regs.rax.toBitVec.toNat = 8 * (SX m).walk ((SX m).home h) d ∧ d < (SX m).n ∧
-        (SX m).findAux h ((SX m).n - d) d = (SX m).find h ∧
-        (∀ e, e < d → (SX m).slot ((SX m).walk ((SX m).home h) e) ≠ 0#64)
+        s.regs.rax.toBitVec.toNat = 8 * (SX m).place h d ∧ d < (SX m).len ∧
+        (SX m).findAux h ((SX m).len - d) d = (SX m).find h ∧
+        (∀ e, e < d → (SX m).slot ((SX m).place h e) ≠ 0#64)
   mem
     | _ => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (PwmCells s.regs.r14.toBitVec m ∗ F))
   meas
     | .entry => fun _ => 2 ^ 64
-    | .probe d => fun _ => (SX m).n - d
+    | .probe d => fun _ => (SX m).len - d
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt gcode k) (s0 : MachineData) {T : SideImg} {h : Nat} (F : SepProp)
@@ -93,14 +93,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt gcode k) (s0 : MachineData) {T : SideIm
   xenter hk
   obtain ⟨hkeep, hdi, hS, hrs⟩ := hpre
   simp only [PwmCells]
-  have hr0 := rcx0 T hdi hok.lg
-  have hf0 : (SX T).findAux h ((SX T).n - 0) 0 = (SX T).find h := by rw [Nat.sub_zero]; rfl
+  have hr0 := rcx0 T hok.sh hdi hok.lg
+  have hf0 : (SX T).findAux h ((SX T).len - 0) 0 = (SX T).find h := by rw [Nat.sub_zero]; rfl
   xrun hk
   xcut (.probe 0)
-  · exact ⟨⟨hkeep, hdi, hS, hrs⟩, rfl, hr0, Nat.two_pow_pos _, hf0, fun e he => absurd he (Nat.not_lt_zero e)⟩
+  · exact ⟨⟨hkeep, hdi, hS, hrs⟩, rfl, hr0, Nat.lt_of_lt_of_le (by decide) (Nat.le_add_right 1040 _), hf0, fun e he => absurd he (Nat.not_lt_zero e)⟩
   · simp only [PwmCells]; xsep hm
-  · show (SX T).n - 0 < 2 ^ 64
+  · show (SX T).len - 0 < 2 ^ 64
     have : (SX T).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.side.lg_le
+    unfold XImg.len
     omega
 
 set_option maxHeartbeats 4000000 in
@@ -114,17 +115,17 @@ theorem r_probe {k : Nat} (hk : XInfixAt gcode k) (s0 : MachineData) {T : SideIm
   simp only [PwmCells]
   rw [← hrcx]
   rw [← hrcx] at hM
-  have hwl' : (SX T).walk ((SX T).home h) d < (SX T).n := XGet.XL.walk_lt _ _ _
+  have hwl' : (SX T).place h d < (SX T).n := XImg.place_lt _ _ _
   have hlen : T.slots.length = (SX T).n := hok.side.len
-  have hwl : (SX T).walk ((SX T).home h) d < T.slots.length := by rw [hlen]; exact hwl'
-  have hi : s.regs.rax.toBitVec.toNat / 8 = (SX T).walk ((SX T).home h) d := by omega
+  have hwl : (SX T).place h d < T.slots.length := by rw [hlen]; exact hwl'
+  have hi : s.regs.rax.toBitVec.toNat / 8 = (SX T).place h d := by omega
   have hmw : s.regs.rcx.toBitVec.toNat + 8 * T.slots.length < 2 ^ 64 := by rw [hrcx]; exact hok.side.wrap
-  have hnd : (SX T).n - d = ((SX T).n - (d + 1)) + 1 := by omega
-  have hsl : T.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = (SX T).slot ((SX T).walk ((SX T).home h) d) := by
+  have hnd : (SX T).len - d = ((SX T).len - (d + 1)) + 1 := by omega
+  have hsl : T.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = (SX T).slot ((SX T).place h d) := by
     rw [hi]; rfl
   xrun hk
   ·
-    have hz : (SX T).slot ((SX T).walk ((SX T).home h) d) = 0#64 := by rw [← hsl]; assumption
+    have hz : (SX T).slot ((SX T).place h d) = 0#64 := by rw [← hsl]; assumption
     have hnone : (SX T).find h = none := by rw [← hfind, hnd, XGet.XL.findAux_miss (SX T) hz]
     xend
     refine ⟨Or.inr ⟨rfl, ⟨k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14⟩, ?_⟩, ?_⟩
@@ -135,17 +136,17 @@ theorem r_probe {k : Nat} (hk : XInfixAt gcode k) (s0 : MachineData) {T : SideIm
     have hnz := XGet.XB.ne_of_beq0 (v := T.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64) (by assumption)
     have hne := XGet.XB.lo32_of_ne hdi hh (by assumption)
     rw [hsl] at hnz hne
-    have hd1 : d + 1 < (SX T).n := by
+    have hd1 : d + 1 < (SX T).len := by
       refine Nat.lt_of_not_le fun hc => ?_
-      obtain ⟨de, hde, hz⟩ := SP.exists_empty hok.side ((SX T).home h)
+      obtain ⟨de, hde, hz⟩ := SP.exists_empty hok.side h
       rcases Nat.lt_or_ge de d with h' | h'
       · exact hprev de h' hz
       · have : de = d := by omega
         subst this; exact hnz hz
     xcut (.probe (d + 1))
     · refine ⟨⟨⟨k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14⟩, hdi, hS, hrs⟩, hrcx, ?_, hd1, ?_, ?_⟩
-      · show ((s.regs.rax.toBitVec + 8#64) &&& 16777208#64).toNat = 8 * (SX T).walk ((SX T).home h) (d + 1)
-        rw [wrap8i T hrax hwl' hok.lg, XGet.XL.walk_succ]
+      · show ((s.regs.rax.toBitVec + 8#64) &&& 16777208#64).toNat = 8 * (SX T).place h (d + 1)
+        rw [wrap8i T hrax hwl' hok.lg, XImg.place_succ (SX T) hok.sh]
       · rw [← hfind, hnd, XGet.XL.findAux_next (SX T) hnz hne]
       · intro e he
         rcases Nat.lt_or_ge e d with h' | h'
@@ -155,19 +156,19 @@ theorem r_probe {k : Nat} (hk : XInfixAt gcode k) (s0 : MachineData) {T : SideIm
     · simp only [PwmCells]
       rw [hrcx] at hm
       xsep hm
-    · show (SX T).n - (d + 1) < (SX T).n - d
+    · show (SX T).len - (d + 1) < (SX T).len - d
       omega
   ·
     have hnz := XGet.XB.ne_of_beq0 (v := T.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64) (by assumption)
     have hl := XGet.XB.lo32_of_eq hdi hh (by assumption)
     rw [hsl] at hnz hl
-    have hsome : (SX T).find h = some ((SX T).walk ((SX T).home h) d) := by
+    have hsome : (SX T).find h = some ((SX T).place h d) := by
       rw [← hfind, hnd, XGet.XL.findAux_hit (SX T) hnz hl]
     xend
     refine ⟨Or.inl ⟨rfl, by show s.regs.rsp.toBitVec + 8#64 = _; rw [k2], ⟨k1, k3, k10, k11, k12, k13⟩, k14,
-      (SX T).walk ((SX T).home h) d, by rw [SideGet.find_SX]; exact hsome, ?_⟩, ?_⟩
+      (SX T).place h d, by rw [SideGet.find_SX]; exact hsome, ?_⟩, ?_⟩
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 (T.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32))).toNat =
-        T.val ((SX T).walk ((SX T).home h) d)
+        T.val ((SX T).place h d)
       rw [hi_val, hsl, SideGet.hi32_val]
     · rw [hrcx, k2, k12] at hm
       simp only [PwmCells]; xsep hm

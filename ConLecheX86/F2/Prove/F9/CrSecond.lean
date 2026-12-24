@@ -112,7 +112,7 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool)
         (by show s.regs.rsp.toBitVec + 16#64 = _; rw [e0]; bv_omega) rfl ⟨hbx1, rfl, h121, h131, h141, h151⟩ hkept
         haok' hans hr0 (hmem1 aws' f' m (by simp only [CrCells, StoreCells2, G1]; rw [← h15s]; xsep hm))
     · have hr1 : s2.regs.rax.toBitVec = 1#64 := hrax2
-      xrun hk
+      xstep 4
       all_goals try (exfalso; have h : BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 := by assumption
                      rw [hr1] at h; exact absurd h (by decide))
       · have h8 := htn' 8 (by decide) (by assumption)

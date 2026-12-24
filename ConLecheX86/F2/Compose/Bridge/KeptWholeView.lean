@@ -22,11 +22,9 @@ import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Compose.Bridge.KeptDefs
 import ConLecheX86.Compose.LinkF8.Ct
 import ConLecheX86.Compose.LinkF8.CtCross
 import ConLecheX86.Compose.LinkF8.Cross11
-import ConLecheX86.Prove.Kept.ModelT12
 import ConLecheX86.Compose.Bridge.KeptLbv
 import ConLecheX86.Prove.View.Whole
 
@@ -47,6 +45,7 @@ def KeptKRel.withEnv {L2 : Lim2} {V : ConLecheX86.F2.Prove.F7.KView}
     ConLecheX86.F2.Compose.Bridge.Kept.KeptKRel L2 (ConLecheX86.F2.Prove.F7.KView.withEnv V) where
   xi := K.xi
   pi := K.pi
+  hi := K.hi
   li := K.li
   t1m := K.t1m
   t2m := K.t2m
@@ -55,6 +54,7 @@ def KeptKRel.withEnv {L2 : Lim2} {V : ConLecheX86.F2.Prove.F7.KView}
   krel := K.krel
   lrel := K.lrel
   lbound := K.lbound
+  hbound := K.hbound
   live := K.live
   llive := K.llive
   acc := K.acc

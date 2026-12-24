@@ -52,7 +52,7 @@ open_if_ns ConLecheX86.Prove.F11.Nest.Proof
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Nest ConLecheX86.Prove.F11.Nest.Proof
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Nest
-open ConLecheX86.Prove.F11.Nest.Code.IbNestHoles (code_ib_nest_holes code code_eq_text)
+open ConLecheX86.Prove.F11.Nest.Code.IbNestHoles (code_ib_nest_holes code)
 
 /-! ## The model, one member at a time -/
 
@@ -61,8 +61,8 @@ theorem internFVarE_eq (T : TierI) (i : Nat) (t : Handle) (σ : RState) :
     (@internFVarEF2 RState T.I i t) σ = (M3c.mkFVarHF2 i t) σ := by
   have hs := T.store_eq σ
   have hs2 := T.setStore_eq
-  simp only [internFVarEF2, internEF2, internF2, getStore, setStore, M3c.mkFVarHF2, mkEF2, liftW, Store.internE2]
-  rcases hi : σ.store.intern2 (Node.e (NodeE.fvar i t)) with _ | ⟨h, st'⟩
+  simp only [internFVarEF2, getStore, setStore, M3c.mkFVarHF2, liftW]
+  rcases hi : σ.store.mkFVar2 i t with _ | ⟨h, st'⟩
   · simp [bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure, StateT.pure, hs, hi, fail, throw,
       throwThe, MonadExceptOf.throw, StateT.lift, CheckError.exit, Except.bind, Except.pure]
   · simp [bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure, StateT.pure, hs, hi, modify,
@@ -276,7 +276,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd : Nat) (hnd :
     · unfold LoopRegs
       refine ⟨?_, hdi, hkv, rfl, hal1.2, Nat.zero_le _, rfl, by simp, h14', h15', ?_, hkept, by rw [← h14']; exact h14,
         by rw [← h15']; exact h15, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, rfl, hrep, IGeom.refl' T _,
-        hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ht8, Nat.le_refl _, hroom8, hnp, hfv.1, hfv.2⟩
+        hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ht8, Nat.le_refl _, hroom8, hnp, hfv.1, hfv.2⟩
       · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
       · first | rfl | exact hdf
     · rw [hbx, hbp, h12, h13, hdi] at hm

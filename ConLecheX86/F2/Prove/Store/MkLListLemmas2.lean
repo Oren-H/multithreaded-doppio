@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.Store.MkLListC2
-import ConLecheX86.Hand.Prove.Store.GenVarLs
 import ConLecheX86.F2.Prove.Store.GenChunkMkLemmas2
 import ConLecheX86.Prove.Store.MkLListLemmas
 import ConLecheX86.Prove.Store.MakerTail
@@ -195,7 +194,7 @@ theorem cand_ok {st : Store} {us L : List (BitVec 32)} {c0 p : Nat} {hs : List (
   have hlt : w.toNat < 2 ^ 32 := by rw [hw]; split <;> omega
   have hh : hdrAt ((L.set p (w.extractLsb' 0 32)).set (p + 1) (w.extractLsb' 32 32)) p = w :=
     GenChunkMk.hdrAt_of_u64At hu hlt
-  refine ⟨?_, ?_, trivial, fun n h => Node.noConfusion h, key_of_loop w hL hp⟩
+  refine ⟨?_, ?_, trivial, fun n h => Node.noConfusion h, fun n h => Node.noConfusion h, key_of_loop w hL hp⟩
   · rw [hu]; exact hlt
   · rw [hh]
     exact MakerTail.hdrOK_lvl (tag := 21) b (by rw [hw]) (by decide) rfl rfl hlp rfl rfl

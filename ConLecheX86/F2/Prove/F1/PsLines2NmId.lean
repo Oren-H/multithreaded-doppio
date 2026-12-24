@@ -41,7 +41,7 @@ theorem pre_in {x : LsArgs V (withTab W)} {j : Nat} (hhead : (D x j).take 4 = nm
   exact ⟨win_join kIn 4 (by decide) w0 w4, rfl, by decide⟩
 
 set_option maxHeartbeats 4000000 in
-theorem nr_nm {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_nm {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g : Rd) (hcn : LoopCnt x j q g) {T : MachineState → Prop} (hgen : GenN LG room dc x R ra t j p q T) :
     (ncuts LG room dc x R ra t j p q g).Region (fun st => Runs st.pc st.data T) .nm := by
@@ -66,7 +66,7 @@ theorem nr_nm {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → Bi
   have rw' := rd_cur2 (dc := dc) (R := R) (ra := ra) (t := t) (q := q) (g := g) (r := s.regs.rsp.toBitVec) hLA hj (6 + n - 8) .W64
     (by simp only [Width.bytes]; omega) hA
   have kw := rdok_cur2 hLA hj hrL (6 + n - 8) 8 (by omega) hA
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have t1 : RdOK (s.regs.r14.toBitVec + 2424848#64) 4 := rdTab_rd hwT 2424848 4 (by decide) (by decide)
   have t2 : RdOK (s.regs.r14.toBitVec + 2424832#64) 8 := rdTab_rd hwT 2424832 8 (by decide) (by decide)
   clear hwT
@@ -100,7 +100,7 @@ theorem nr_nm {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → Bi
     · simp only [LoopMem, RdCells]; rw [← h14]; exact hm
 
 set_option maxHeartbeats 4000000 in
-theorem nr_rd {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_rd {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g : Rd) {T : MachineState → Prop} (hgen : GenN LG room dc x R ra t j p q T) :
     (ncuts LG room dc x R ra t j p q g).Region (fun st => Runs st.pc st.data T) .rd := by

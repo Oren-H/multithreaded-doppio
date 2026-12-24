@@ -1,7 +1,8 @@
 import ConLecheX86.F2.Compose.Bridge.MakerLeaf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Prove.F7.MajorC
-import ConLecheX86.F2.Prove.F7.IotaRecB
+import ConLecheX86.F2.Prove.F7.IotaRecBLoops
+import ConLecheX86.F2.Prove.F7.IotaRecBCase
 
 open Kraken.X64
 

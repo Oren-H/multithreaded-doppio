@@ -36,8 +36,8 @@ theorem r_tele {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.ParamsOk.c
   have hT8 := tag8n (us := a.x.img.us) hax (tag_v har hv)
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
   have hB' : s.regs.r15.toBitVec = a.B := by rw [h15', h15]
-  have hBw : WrOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hB']; exact hka.1.2.1
-  have hBr : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := RdOK.of_wr hBw
+  have hBw : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hB']; exact hka.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := hBw
   have hlen := har.len
   have hj : s.regs.rax.toBitVec.toNat + 3 ≤ a.x.img.us.length := by
     have h3 : cur + 3 ≤ a.x.img.us.length := ConLecheX86.F2.Prove.F7.viewE_span hrep.1 hv

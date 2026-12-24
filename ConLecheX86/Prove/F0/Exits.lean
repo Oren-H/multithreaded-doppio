@@ -1,7 +1,7 @@
 import X86WP.Loop.Tactic
 import X86WP.Heap.Extra
 import Kraken.X64.Parser
-import ConLecheX86Text.F0Exits
+import AsmRead
 
 open Kraken.X64
 
@@ -36,23 +36,6 @@ cl_decline:
   movq 0(%r14), %rsp
   movq 40(%r14), %r14
   retq⸩
-
-def exhaustedCode : Program := ⸨prog|
-cl_exhausted:
-  movl $3, %eax
-  movq 8(%r14), %rbx
-  movq 16(%r14), %rbp
-  movq 24(%r14), %r12
-  movq 32(%r14), %r13
-  movq 48(%r14), %r15
-  movq 0(%r14), %rsp
-  movq 40(%r14), %r14
-  retq⸩
-
-/-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem reject_eq_text : rejectCode = ConLecheX86.Text.F0Exits.fn.cl_reject := by rfl
-theorem decline_eq_text : declineCode = ConLecheX86.Text.F0Exits.fn.cl_decline := by rfl
-theorem exhausted_eq_text : exhaustedCode = ConLecheX86.Text.F0Exits.fn.cl_exhausted := by rfl
 
 /-! ## What an exit reads and what it gives back -/
 
@@ -123,50 +106,10 @@ theorem r_decline {k : Nat} (hk : XInfixAt declineCode k) (S : BitVec 64) (w : S
   xend
   exact ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hdf, hkept⟩, hm⟩
 
-theorem r_exhausted {k : Nat} (hk : XInfixAt exhaustedCode k) (S : BitVec 64) (w : Saved)
-    (ra : BitVec 64) (F : SepProp) (s0 : MachineData) :
-    (cuts "cl_exhausted" S w ra F s0).Region (ExitPost 3#64 S w ra F s0) .entry := by
-  xenter hk
-  obtain ⟨h14, hdf, hkept, hrS, hrR⟩ := hpre
-  subst h14
-  unfold ExitPost
-  unfold ExitCells at hmem ⊢
-  xrun hk
-  xend
-  exact ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hdf, hkept⟩, hm⟩
-
 omit [XHost] in
 theorem kept_refl (s : MachineData) : Kept s s := ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ## The run lemmas (on the reader's text) -/
-
-/-- **`cl_reject`**: every run from the label with `r14 = S` and the saved words, the return cell and any frame in
-memory returns to `ra` with `rax = 1` and the saved registers (`ExitPost`). -/
-theorem reject_runs {k : Nat} (hk : XInfixAt ConLecheX86.Text.F0Exits.fn.cl_reject k)
-    {s : MachineData} {S : BitVec 64} {w : Saved} {ra : BitVec 64} {F : SepProp}
-    (h14 : s.regs.r14.toBitVec = S) (hrS : RdOK S 56) (hrR : RdOK w.ersp 8)
-    (hm : s.dmem ⊨ ExitCells S w ∗ (w.ersp ↦₆₄ ra) ∗ F) :
-    Runs (Kraken.Labels.label! "cl_reject") s (ExitPost 1#64 S w ra F s) :=
-  (cuts "cl_reject" S w ra F s).runs_label (fun .entry => r_reject (reject_eq_text ▸ hk) S w ra F s)
-    .entry rfl ⟨h14, rfl, kept_refl s, hrS, hrR⟩ hm
-
-/-- **`cl_decline`**: as `reject_runs`, with `rax = 2`. -/
-theorem decline_runs {k : Nat} (hk : XInfixAt ConLecheX86.Text.F0Exits.fn.cl_decline k)
-    {s : MachineData} {S : BitVec 64} {w : Saved} {ra : BitVec 64} {F : SepProp}
-    (h14 : s.regs.r14.toBitVec = S) (hrS : RdOK S 56) (hrR : RdOK w.ersp 8)
-    (hm : s.dmem ⊨ ExitCells S w ∗ (w.ersp ↦₆₄ ra) ∗ F) :
-    Runs (Kraken.Labels.label! "cl_decline") s (ExitPost 2#64 S w ra F s) :=
-  (cuts "cl_decline" S w ra F s).runs_label (fun .entry => r_decline (decline_eq_text ▸ hk) S w ra F s)
-    .entry rfl ⟨h14, rfl, kept_refl s, hrS, hrR⟩ hm
-
-/-- **`cl_exhausted`**: as `reject_runs`, with `rax = 3`. -/
-theorem exhausted_runs {k : Nat} (hk : XInfixAt ConLecheX86.Text.F0Exits.fn.cl_exhausted k)
-    {s : MachineData} {S : BitVec 64} {w : Saved} {ra : BitVec 64} {F : SepProp}
-    (h14 : s.regs.r14.toBitVec = S) (hrS : RdOK S 56) (hrR : RdOK w.ersp 8)
-    (hm : s.dmem ⊨ ExitCells S w ∗ (w.ersp ↦₆₄ ra) ∗ F) :
-    Runs (Kraken.Labels.label! "cl_exhausted") s (ExitPost 3#64 S w ra F s) :=
-  (cuts "cl_exhausted" S w ra F s).runs_label (fun .entry => r_exhausted (exhausted_eq_text ▸ hk) S w ra F s)
-    .entry rfl ⟨h14, rfl, kept_refl s, hrS, hrR⟩ hm
 
 /-! ## From an exit's end to the System V return of `cl_check`'s call -/
 

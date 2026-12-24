@@ -14,8 +14,8 @@ open ConLecheX86.Hand.Prove.Lpu.Code
 
 /-- The code of the three entries, block by block (`codeL` unfolded to its blocks). -/
 private abbrev codeLB : Program :=
-  k0 ++ k1 ++ k2 ++ k3 ++ k4 ++ k5 ++ k6 ++ k7 ++ k8 ++ k9 ++ k10 ++ k11 ++ k12 ++ k13 ++ k14 ++ k15 ++ k16 ++
-    k22 ++ k23 ++ k9a ++ k9b ++ k17 ++ k18 ++ k19 ++ k20 ++ k21 ++ k21a
+  k0 ++ k1 ++ k2 ++ k3 ++ k4 ++ k5 ++ k6 ++ k7 ++ k8 ++ k9 ++ k9c ++ k10 ++ k11 ++ k12 ++ k13 ++ k14 ++ k15 ++ k16 ++
+    k22 ++ k23 ++ k9a ++ k9b ++ k17 ++ k18 ++ k19 ++ k20 ++ k21a ++ k21
 
 /-- A slot whose key word is the handle `h` (at least 2) gives the claim of its mask word for `h`'s used names. -/
 private theorem t_hit_claim {st : Store} {U : Handle → Option (List Handle)} {D : List Handle} {ws : List (BitVec 64)}

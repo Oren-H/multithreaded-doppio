@@ -125,12 +125,7 @@ theorem getD_mem {hs : List (BitVec 32)} {i : Nat} (hi : i < hs.length) : hs.get
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
   exact List.getElem_mem hi
 
-theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c :=
-  ⟨h2.len.trans h1.len, fun j hj => (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj),
-    Nat.le_trans h1.top h2.top, by
-      obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h1.tabs
-      obtain ⟨b1, b2, b3, b4, b5, b6⟩ := h2.tabs
-      exact ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩⟩
+theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 /-! ## The stack area in the pieces the frame uses -/
 

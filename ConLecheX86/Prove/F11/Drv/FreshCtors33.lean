@@ -68,11 +68,6 @@ theorem rmrel_ctors : ∀ {ms v : List MemberShape}, CheckBlock.RMRel ms v →
 
 variable [X86WP.XHost]
 
-/-- A miss at a grown view is a miss at the view it grew from (`findV_of_ovlX`, run-wise). -/
-theorem MissIn.descend {α : Type} {V V' : EnvV} {ns : List Handle} {x : AM RState α}
-    (h : CheckBlock.OvlX V V') (hm : MissIn V' ns x) : MissIn V ns x :=
-  fun s a s' hr n hn => findV_of_ovlX h (hm s a s' hr n hn)
-
 /-- One constructor: its check is `checkSumCtor`'s first instruction, at the view the stage is given. -/
 theorem missIn_checkSumCtor (T : TierI)
     (hccv : ∀ (V : EnvV) (cv : CValH) (aO aR aS : Bool) (s s' : RState) (u : Unit),
@@ -125,54 +120,5 @@ theorem missIn_checkBlockCtors (T : TierI)
         (ConLecheX86.Prove.F11.Drv.DeclKeepShared.dk_checkSumCtors T hkf mode fe₀ fe ms.cvT.name p.lps p.nP
           ms.nIdx p.resSort p.isProp p.large ms.cvT ms.ctors)
         fun _ => missIn_checkBlockCtors T hccv hkf mode fe₀ fe p rest)
-
-/-- **The pass, for the constructors**: `checkBlockInds` runs first and keeps the declaration words; its answer
-`(fe₁, p₁)` grows `fe` and keeps the members; `flushCaches` is a `pure`; the constructors' stage misses every
-constructor at `fe₁`, which descends to `fe`. -/
-theorem missIn_checkBlockPass_ctors (T : TierI)
-    (hccv : ∀ (V : EnvV) (cv : CValH) (aO aR aS : Bool) (s s' : RState) (u : Unit),
-      T.I.checkConstantVal V cv aO aR aS s = .ok (u, s') →
-        (V.findV s.store cv.name).isSome = false)
-    (hkf : ConLecheX86.Prove.F11.DeclKeepA.KeepsFlags T) (mode : ConLeche.CheckMode)
-    (fe : EnvV) (p : BlockShape) (isRec : Bool) :
-    MissIn fe (p.allCtors.map (·.1.name)) (@checkBlockPass RState T.I mode fe p isRec) := by
-  unfold checkBlockPass
-  refine MissIn.bind_right_post
-    (ConLecheX86.Prove.F11.Drv.DkInds.dk_checkBlockInds T hkf mode fe p isRec)
-    (@checkBlockInds_post_members RState T.I mode fe p isRec) ?_
-  rintro ⟨fe₁, p₁⟩ ⟨hov, hmem⟩
-  dsimp only at hov hmem ⊢
-  refine MissIn.bind_right (ConLecheX86.Prove.F11.DeclKeepA.DK.pure _) fun _ => ?_
-  refine MissIn.bind_left ?_
-  rw [← allCtors_of_members hmem]
-  exact MissIn.descend hov (missIn_checkBlockCtors T hccv hkf mode fe₁ fe₁ p₁ p₁.members)
-
-/-- **Row 3, `ind:fresh>miss-ctors`**: every accepting run of call 3 misses every constructor's name at `fe`
-and at call 3's ENTRY store. The statement of `FreshSkeleton.missIn_ctors` (`hccv` written out: `CcvMisses T`
-is an `abbrev` of it). -/
-theorem missIn_ctors (T : TierI)
-    (hccv : ∀ (V : EnvV) (cv : CValH) (aO aR aS : Bool) (s s' : RState) (u : Unit),
-      T.I.checkConstantVal V cv aO aR aS s = .ok (u, s') →
-        (V.findV s.store cv.name).isSome = false)
-    (hkf : ConLecheX86.Prove.F11.DeclKeepA.KeepsFlags T) (mode : ConLeche.CheckMode)
-    (fe : EnvV) (blk : List CInfoH) (p : BlockShape) :
-    MissIn fe (p.allCtors.map (·.1.name)) (@checkBlockQ RState T.I mode fe blk p) := by
-  unfold checkBlockQ
-  refine MissIn.ite (MissIn.fail T _ _ _) ?_
-  refine MissIn.bind_right (ConLecheX86.Prove.F11.DeclKeepA.dk_pinBoolTrue T) fun bt => ?_
-  refine MissIn.bind_right (ConLecheX86.Prove.F11.DeclKeepA.dk_pinBoolFalse T) fun bf => ?_
-  refine MissIn.ite (MissIn.fail T _ _ _) ?_
-  refine MissIn.bind_right_post
-    (ConLecheX86.Prove.F11.Drv.DeclKeepRM.dk_reduceMembers T hkf mode fe p.nP p.members)
-    (@CheckBlock.reduceMembers_post RState T.I mode fe p.nP p.members) fun ms hrel => ?_
-  refine MissIn.bind_right (ConLecheX86.Prove.F11.DeclKeepA.DK.pure _) fun _ => ?_
-  refine MissIn.bind_right (ConLecheX86.Prove.F11.Drv.DeclKeep.dk_blockIsRec T p) fun isRec => ?_
-  refine MissIn.bind_left ?_
-  have h := missIn_checkBlockPass_ctors T hccv hkf mode fe { p with members := ms } isRec
-  have hc : ({ p with members := ms } : BlockShape).allCtors = p.allCtors := by
-    unfold BlockShape.allCtors
-    exact congrArg List.flatten (rmrel_ctors hrel)
-  rw [hc] at h
-  exact h
 
 end ConLecheX86.Prove.F11.Drv.FreshCtors33

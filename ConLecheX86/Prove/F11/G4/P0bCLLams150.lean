@@ -11,7 +11,6 @@ namespace ConLecheX86.Prove.F11.G4.P0bCLLams150
 
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P0b
 open ConLecheX86.Prove.F11.G4.P0bCuts
-open ConLecheX86.Prove.F11.G4.P0bCode (code code_eq_text)
 
 set_option linter.unusedSectionVars false
 

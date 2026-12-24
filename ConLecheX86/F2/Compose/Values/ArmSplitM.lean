@@ -170,21 +170,21 @@ theorem split_OM {Front : Outer L2}
   ·
     intro hacc
     obtain ⟨a1, a2, a3, a4⟩ := hW.2.1 hacc
-    exact ⟨⟨a1, a2, a3, RdOK.of_wr (hacc.1.sub 8192 (4 * g.w.hs.length) hW.2.2.2.1), a4⟩,
-      ConLecheX86.F2.Compose.OuterF11M.ibRoomAcc_of_wr hM hacc.1 hI.2 hI.1⟩
+    exact ⟨⟨a1, a2, a3, hacc.1.1.sub 8192 (4 * g.w.hs.length) hW.2.2.2.1, a4⟩,
+      ConLecheX86.F2.Compose.OuterF11M.ibRoomAcc_of_wr hacc.1.2.1 hacc.1.2.2.1 hI.2 hI.1⟩
   ·
     intro x' r' φ' rt' E' hG hx hφ hx_pk hok hEnv hEG hFN hacc' hK
     have hhs : x'.hs = g.w.hs := hG.2.2.1
     have hWn : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (OM Front M Lw) M S B
         { σ with core := r', env := E' } ⟨⟨x'.img, x'.tv, x'.env, x'.kept, x'.hs⟩, g.lim, φ', g.o⟩ := by
-      refine ⟨hK, fun hacc => ?_, Nat.le_trans hφ hW.2.2.1, ?_, ?_⟩
+      refine ⟨hK, fun hacc => ?_, Nat.le_trans hφ hW.2.2.1, ?_, ?_, hx.ctx.trans hW.2.2.2.2.2⟩
       · obtain ⟨k1, k2, k3, -, k5⟩ := hacc' hacc
         exact ⟨k1, k2, k3, k5⟩
       · show 8192 + 4 * x'.hs.length ≤ _
         rw [hhs]
         exact hW.2.2.2.1
       ·
-        exact ConLecheX86.Prove.Store.TabsZeroOK2.of_geom hW.2.2.2.2 hG.1.2.2 hG.2.1.2.1 hG.2.1.2.2
+        exact ConLecheX86.Prove.Store.TabsZeroOK2.of_geom hW.2.2.2.2.1 hG.1.2.2.1 hG.2.1.2.1 hG.2.1.2.2
     obtain ⟨g', hw, hl, -, hgr, -, he⟩ :=
       vw_room_closeM hP (B := B) (σ := σ) (σ' := { σ with core := r', env := E' }) (g := g)
         (w' := ⟨x'.img, x'.tv, x'.env, x'.kept, x'.hs⟩) (φ' := φ') (rt' := rt') hI hok
@@ -226,18 +226,5 @@ theorem split_outerAt (hcIb : ∀ {M : LMap} {L : Nat}, M.Is L → M.cIb ≤ 2 ^
       (ConLecheX86.F2.Prove.F11.Drv.envLinkE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M WL)) id
       (fun _ r => r) :=
   split_OM (fun _ _ σ _ P _ => ⟨P, ConLecheX86.F2.Compose.OuterFront.grows_refl σ P, fun _ h => h⟩) hcIb hM L WL
-
-/-- **`split` at the composition's views at a map**: `A := armsWhole M V.O V.L`, `T := tierOfM M V`,
-`L := Drv.envLinkE (WholeM.wholeKView M V.WL)` at `V := ValueM.viewsAt M Lw hM`. -/
-theorem split_viewsAt (hcIb : ∀ {M : LMap} {L : Nat}, M.Is L → M.cIb ≤ 2 ^ 30)
-    (M : LMap) {Lw : Nat} (hM : M.Is Lw) (n : Nat) :
-    ConLecheX86.F2.Compose.Values.ArmSplit.SplitTR
-      (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n).O
-        (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n).LR)
-      (ConLecheX86.F2.Compose.TierM.tierOfMR M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n))
-      (ConLecheX86.F2.Prove.F11.Drv.envLinkE
-        (ConLecheX86.F2.Prove.View.WholeM.wholeKView M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n).WL))
-      id (fun _ r => r) :=
-  split_outerAt hcIb hM _ _
 
 end ConLecheX86.F2.Compose.Values.ArmSplitM

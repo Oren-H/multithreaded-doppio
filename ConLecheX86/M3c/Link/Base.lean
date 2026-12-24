@@ -1,5 +1,6 @@
 module
 
+public import ConLecheX86.M3k.OpenKeep
 public import ConLecheX86.M3c.Defeq
 public import ConLecheX86.M3k.Spec
 public import ConLecheX86.M2.ResOK
@@ -65,6 +66,22 @@ theorem runs_of_step {β : Type} {s₀ : RState} {c : RM β} {Q : β → Store �
     (h : Step P env fe s₀ c Q) : Runs P env fe s₀ c (fun st r => Q r st) :=
   step_iff_run.mp h
 
+/-- A step under an opened binder (`withOpen_runs`): what is known of the answer inside, and what that gives outside. -/
+theorem step_openQ (henv : EnvWF env) {β : Type} {s₀ : RState} {d : Nat} {T : H} {DOM : Expr} {body : H → RM β} {Q Q' : β → Store → Prop} {first : Bool}
+    (hs : KOKL P env fe s₀) (hT : s₀.store.decodeE T = some DOM) (hw : Expr.WScoped d DOM)
+    (hb : ∀ v s₁, OpenOK P env fe s₀ s₁ d v DOM → Step P env fe s₁ (body v) Q')
+    (hq : ∀ st r, Q' r st → (∀ g E, st.decodeE g = some E → Expr.WScoped d E → (st.withCtx s₀.store.ctx).decodeE g = some E) →
+      Q r (st.withCtx s₀.store.ctx)) : Step P env fe s₀ (withOpen d T body first) Q :=
+  step_of_runs (withOpen_runs (body := body) (Q := fun st x => Q x st) (Q' := fun st x => Q' x st) henv hs hT hw (fun v s₁ h => runs_of_step (hb v s₁ h))
+    fun st r _ h hk => hq st r h hk)
+
+/-- A step under an opened binder, for an answer that names no term. -/
+theorem step_open (henv : EnvWF env) {β : Type} {s₀ : RState} {d : Nat} {T : H} {DOM : Expr} {body : H → RM β} {φ : β → Prop} {first : Bool} (hs : KOKL P env fe s₀)
+    (hT : s₀.store.decodeE T = some DOM) (hw : Expr.WScoped d DOM)
+    (hb : ∀ v s₁, OpenOK P env fe s₀ s₁ d v DOM → Step P env fe s₁ (body v) (fun x _ => φ x)) :
+    Step P env fe s₀ (withOpen d T body first) (fun x _ => φ x) :=
+  step_of_runs (withOpen_runs (body := body) (Q := fun _ x => φ x) (Q' := fun _ x => φ x) henv hs hT hw (fun v s₁ h => runs_of_step (hb v s₁ h)) fun _ _ _ h _ => h)
+
 theorem kok_grow {s : RState} {st' : Store} (h : KOKL P env fe s) (hwf : st'.WF)
     (hg : Kept.Grows s.store st') : KOKL P env fe { s with store := st' } :=
   KOKL.grow h hwf hg
@@ -115,13 +132,13 @@ theorem proofIrrelH_spec {eager : Bool} {k : KnotH} (hk : KnotSpec P env fe eage
       (fun x _ => proofIrrel (R eager env) d A B = .ok x) :=
   step_iff_run.mpr fun r s' hr => proofIrrelH_sim hk hs ha hb hwa hwb r s' hr
 
-/-- M3a's `unitLikeLoopH` is con-leche's `unitLikeLoop`: from M3a's `unitLikeLoopH_sim` (the
+/-- M3a's `unitLikeLoopH` is con-leche's `unitLikeLoop` at con-leche's own budget: from M3a's `unitLikeLoopH_sim` (the
 environment's well-formedness is taken from the context). -/
 theorem unitLikeLoopH_spec {eager : Bool} {k : KnotH} (hk : KnotSpec P env fe eager k) {s₀ : RState}
     (n : Nat) {d : Nat} {t : H} {T : Expr} (hs : KOKL P env fe s₀) (ht : s₀.store.decodeE t = some T)
     (hw : Expr.WScoped d T) (henv : EnvWF env := by assumption) :
     Step P env fe s₀ (unitLikeLoopH fe eager k n d t)
-      (fun x _ => unitLikeLoop (R eager env) env n d T = .ok x) :=
+      (fun x _ => unitLikeLoop (R eager env) env unitLikeFuel d T = .ok x) :=
   step_iff_run.mpr fun r s' hr => unitLikeLoopH_sim henv hk n d t T s₀ hs ht hw r s' hr
 
 /-- con-leche's `iotaRec` answers `none` outside its recursor guard. -/

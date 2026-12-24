@@ -345,6 +345,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
       img_top := hok'.top, img_limit := ?_, in_zone := ?_, rep := hrep,
       geom := ⟨g1, (w_len hj).trans g2, g3, g4, g5, g6, g7, g8⟩, et := hinv.et, off := hinv.off,
       word0 := ?_, tails := ?_,
+      floor := hgr'.keep.1.trans hinv.floor, older := hgr'.keep.2.trans hinv.older,
       tapp := hgr'.tabs.1.trans hinv.tapp, tlam := hgr'.tabs.2.2.1.trans hinv.tlam,
       tpi := hgr'.tabs.2.2.2.2.1.trans hinv.tpi, tapp_lg := hgr'.tabs.2.1.trans hinv.tapp_lg,
       tlam_lg := hgr'.tabs.2.2.2.1.trans hinv.tlam_lg, tpi_lg := hgr'.tabs.2.2.2.2.2.trans hinv.tpi_lg,

@@ -1,3 +1,4 @@
+import ConLecheX86.Hand.Prove.F7.DomMatch.GoEntry
 import ConLecheX86.Hand.Prove.F7.DomMatch.GoBvar
 
 open Kraken.X64

@@ -1,8 +1,6 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.MakerTail2
 import ConLecheX86.F2.Prove.Store.FixMakersLN2
 import ConLecheX86.F2.Prove.Store.GenFix2
-import ConLecheX86Text.F2
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.Store.GenFix0
 
@@ -15,6 +13,7 @@ open ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Store.MakerTail
 
 namespace ConLecheX86.F2.Prove.Store.MkLMax
 
+/-- `st_mk_lmax:` (9 instructions), the version's text. -/
 def code : Program := ⸨prog|
 st_mk_lmax:
   movl 0(%r15,%rdi,4), %eax
@@ -40,7 +39,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨⟨hok, hg, hp⟩, hdu, hdv, hdi, hsi⟩, ⟨⟨hS, hB, hA, hL, hP⟩, hG⟩,
     hstk⟩ := hpre
-  have hB' : X86WP.WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hB
+  have hB' : X86WP.RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hB
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   have hn := ConLecheX86.Link.isSome_nodes_of_decodeL hdu
@@ -79,13 +78,5 @@ theorem mkLMax_meets_code {k : Nat} (hk : XInfixAt code k)
     (hfix : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
     mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax") :=
   meets_of_region (fun x R ra t => r_entry hk hfix x R ra t)
-
-omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.st_mk_lmax := by rfl
-
-theorem st_mk_lmax_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax k)
-    (hfix : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
-    mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax") :=
-  mkLMax_meets_code (code_eq_text ▸ hk) hfix
 
 end ConLecheX86.F2.Prove.Store.MkLMax

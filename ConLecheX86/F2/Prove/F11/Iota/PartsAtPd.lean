@@ -168,7 +168,7 @@ theorem r_pd {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd)
   obtain ⟨base, ws, lim, o, ob, Rest, hcj, hob, hcb, hcok, hlimw, hbw, hrdb, hEC, hLst⟩ :=
     crecSplitL a.S hER hEA hcrec
   obtain ⟨Q, hK⟩ := kcellsSplit T L a.S a.B g.x (by rw [henv]; exact hEC)
-  have hrdB : RdOK a.B (4 * g.x.img.us.length) := RdOK.of_wr hka.1.2.1
+  have hrdB : RdOK a.B (4 * g.x.img.us.length) := hka.1.2.1
   have ho6 := hcok.1
   have hk12 : (s.regs.r12.toBitVec + 12#64 - base).toNat = 8 * o + 12 := by
     rw [hr12, hcj, show base + ob * 8#64 + 12#64 - base = ob * 8#64 + 12#64 by bv_omega, BitVec.toNat_add,

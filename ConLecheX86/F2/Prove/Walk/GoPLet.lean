@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.Walk.GoPBase
 import ConLecheX86.F2.Store.WordsAt2
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -17,16 +18,16 @@ variable [XHost]
 
 set_option maxHeartbeats 4000000 in
 theorem r_lett {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm dd : Nat}
-    (ih : GoBelow V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hargs : (goMC V dm false dd).args x t.noMem) (hacc : (goMC V dm false dd).acc x t.noMem)
+    (ih : GoBelowP V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
+    (hargs : (goPC V dm dd).args x t.noMem) (hacc : (goPC V dm dd).acc x t.noMem)
     (hstk : StackOK dd t) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hdd : dd < 2 ^ 64) :
-    (cuts V dm dd x R ra t).Region ((goMC V dm false dd).Outcome dd x R ra t) .lett := by
+    (cuts V dm dd x R ra t).Region ((goPC V dm dd).Outcome dd x R ra t) .lett := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi⟩, ty, w, b, hv⟩ := hpre
-  dsimp only [goMC, MachineData.noMem] at hargs hacc
+  dsimp only [goPC, goMC, MachineData.noMem] at hargs hacc
   have hxok := XOK.of_args (dd := dd) hargs
   have hy0 := MidOK.init (dm := dm) (dd := dd) hargs hacc
-  obtain ⟨hok, hvok, hAD, hkn, -, -, htop, hdi32, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩ := hargs
+  obtain ⟨⟨hok, hvok, hAD, hkn, -, -, htop, hdi32, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩, hfit, hcl⟩ := hargs
   obtain ⟨hsa, hva, hwT, hrA⟩ := hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   obtain ⟨hty, hvv, hb, et, ev, eb, hdt, hdv, hdb⟩ := let_kids hok.wf hv hdec
@@ -64,18 +65,14 @@ theorem r_lett {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
   have e16 : s.regs.rsp.toBitVec - 24#64 + 16#64 = s.regs.rsp.toBitVec - 8#64 := by bv_omega
   have e24 : s.regs.rsp.toBitVec - 24#64 + 24#64 = s.regs.rsp.toBitVec := by bv_omega
   have e24t : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 24#64 + 24#64 := by rw [e24, hspB]
-  simp only [EntryMem, goMC_pre, StoreCells2, WalkCellsM, WalkCells, StateCells]
+  simp only [EntryMem, goPC_pre, StoreCells2, WalkCellsM, WalkCells, StateCells]
   rw [← h14, ← h15]
-  xstep 3
-  ·
-    xend
-    exact exh_out h14 h15 hdf hkept (by xdrop hm)
-  rename_i hg
-  have hge' : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
-    simp only [BitVec.ult, decide_eq_false_iff_not] at hg; omega
-  have hge : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by rw [← hspB]; exact hge'
-  have hdd' := hrsp hge
-  have hdd'' : s.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd + x.lim.toNat := by rw [hspB]; exact hdd'
+  obtain ⟨hfd, hfs⟩ := hcl.floor hok hdec
+  have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat := by rw [hspB]
+  xstep 5
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hB (fun hU => ?_)
+  obtain ⟨rk, ak⟩ := hU.unit s.regs.rdi.toBitVec 8 2 rfl hw3
+  obtain ⟨rkh, akh⟩ := hU.high (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)) hfw
   xrun hk
   ·
     have hj : (s.regs.rbp.toBitVec.setWidth 16).ult ((x.img.us.getD (BitVec.setWidth 64
@@ -84,7 +81,7 @@ theorem r_lett {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
     have hc := cut_of_jbe hok hdect hbpL' rfl hj
     rw [hlo, hbp] at hc
     xcut (.let_t ty w b (Mid.of x))
-    · refine ⟨⟨e24t, hdi, hbp, h13, h14, h15, hdf, hkept⟩, hge, hv, hy0, ?_, ?_⟩
+    · refine ⟨⟨e24t, hdi, hbp, h13, h14, h15, hdf, hkept⟩, hv, hy0, ?_, ?_⟩
       · show Run x ty _ x.st x.st (BitVec.setWidth 64
           (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat
         rw [hlo]; exact child_cut hc
@@ -98,7 +95,7 @@ theorem r_lett {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
       assumption
     have hc := nocut_of_jbe hok hdect hbpL' rfl hj
     have hr32 : (s.regs.rsp.toBitVec - 24#64 - 8).toNat = s.regs.rsp.toBitVec.toNat - 32 := by bv_omega
-    xcallRe ((ih (dd - 32) (by omega)).2) with (child x (Mid.of x) et)
+    xcallRe (ih (dd - 32) (by omega)) with (child x (Mid.of x) et)
     case frame =>
       exact ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗
         ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
@@ -107,13 +104,13 @@ theorem r_lett {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
     case hroom => omega
     case hD => omega
     case hmem =>
-      simp only [goMC_pre, child, Mid.of, StoreCells2, WalkCellsM, WalkCells, StateCells, callEntry,
+      simp only [goPC_pre, child, Mid.of, StoreCells2, WalkCellsM, WalkCells, StateCells, callEntry,
         MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xent
     case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
     case hdf => exact hdf
     case hargs =>
-      refine child_args hxok hy0' ?_ ?_ ?_ ?_ ?_
+      refine child_args hxok hy0' ?_ ?_ ?_ ?_ ?_ ?_ ?_
       · show (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat < 2 ^ 32
         rw [hlo]; exact ht32
       · exact hdect
@@ -122,6 +119,11 @@ theorem r_lett {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
       · show x.lim.toNat ≤ (s.regs.rsp.toBitVec - 24#64 - 8).toNat →
           (s.regs.rsp.toBitVec - 24#64 - 8).toNat + 48 + dm ≤ dd - 32 + x.lim.toNat
         rw [hr32]; omega
+      · show Fit x s.regs.rbp.toBitVec.toNat et
+        rw [hbp]; exact Fit.kidS hfit hdec hv (Or.inl rfl) hdt
+      · show ClassRoom dm (dd - 32) (s.regs.rsp.toBitVec - 24#64 - 8).toNat x.img.us
+          (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat
+        rw [hr32]; exact (hcl.let_t hok hy0.grow hv (by omega) (by omega)).at hlo
     case hacc => exact child_acc hy0' hsa' hwT hrA
     case hstk =>
       show StackAt (dd - 32) (s.regs.rsp.toBitVec - 24#64 - 8)
@@ -134,7 +136,7 @@ theorem r_lett {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
         (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))
     case hret =>
       intro s' _
-      rw [goMC_post]
+      rw [goPC_post]
       refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
       simp only [callEntry, Reg64s.get64, Reg64s.set64, afterCall] at hφ
       rw [hlo] at hφ hc
@@ -145,7 +147,7 @@ theorem r_lett {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
       · have hrax : (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rax.toBitVec)).toNat =
             s'.regs.rax.toBitVec.toNat := by
           simp only [BitVec.toNat_setWidth]; omega
-        refine ⟨⟨e24t, hdi, hbp, h13, h14, h15, rfl, Kept.trans' hkept ⟨rfl, rfl, rfl, rfl⟩⟩, hge, hv,
+        refine ⟨⟨e24t, hdi, hbp, h13, h14, h15, rfl, Kept.trans' hkept ⟨rfl, rfl, rfl, rfl⟩⟩, hv,
           by rw [← h14]; exact hy1, ?_, ?_⟩
         · rw [hrax]; exact hrun1
         · rw [hrax]; exact hr32'
@@ -156,18 +158,18 @@ theorem r_lett {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
 
 set_option maxHeartbeats 4000000 in
 theorem r_let_t {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm dd : Nat}
-    (ih : GoBelow V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hargs : (goMC V dm false dd).args x t.noMem) (hacc : (goMC V dm false dd).acc x t.noMem)
+    (ih : GoBelowP V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
+    (hargs : (goPC V dm dd).args x t.noMem) (hacc : (goPC V dm dd).acc x t.noMem)
     (hstk : StackOK dd t) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hdd : dd < 2 ^ 64) (f a b : Nat)
     (y : Mid V) :
-    (cuts V dm dd x R ra t).Region ((goMC V dm false dd).Outcome dd x R ra t) (.let_t f a b y) := by
+    (cuts V dm dd x R ra t).Region ((goPC V dm dd).Outcome dd x R ra t) (.let_t f a b y) := by
   xenter hk
-  obtain ⟨⟨hsp, hbx, hbp, h13, h14, h15, hdf, hkept⟩, hge, hv, hy, hrun1, hdi32⟩ := hpre
-  dsimp only [goMC, MachineData.noMem] at hargs hacc
+  obtain ⟨⟨hsp, hbx, hbp, h13, h14, h15, hdf, hkept⟩, hv, hy, hrun1, hdi32⟩ := hpre
+  dsimp only [goPC, goMC, MachineData.noMem] at hargs hacc
   have hxok := XOK.of_args (dd := dd) hargs
-  obtain ⟨hok, hvok, hAD, hkn, -, -, htop, -, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩ := hargs
+  obtain ⟨⟨hok, hvok, hAD, hkn, -, -, htop, -, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩, hfit, hcl⟩ := hargs
   obtain ⟨hsa, hva, hwT, hrA⟩ := hacc
-  have hdd' := hrsp hge
+  obtain ⟨hfd, hfs⟩ := hcl.floor hok hdec
   obtain ⟨hf, ha, hb, ef, ea, eb, hdf', hda', hdb⟩ := let_kids hok.wf hv hdec
   simp only [Handle] at hf ha hb
   have hf32 := handle_lt32 hok.wf hdf'
@@ -206,6 +208,9 @@ theorem r_let_t {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
     simp only [BitVec.toNat_setWidth]; omega
   have hsp' : s.regs.rsp.toBitVec.toNat + 24 = t.regs.rsp.toBitVec.toNat := by rw [hsp]; bv_omega
   simp only [FrameMem, MidCells, StoreCells2, WalkCellsM, WalkCells, StateCells]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := y.img.us) (by xent) hB (fun hU => ?_)
+  obtain ⟨rk, ak⟩ := hU.unit s.regs.rbx.toBitVec 12 3 rfl hw3
+  obtain ⟨rkh, akh⟩ := hU.high (BitVec.setWidth 64 (y.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)) haw
   xrun hk
   ·
     have hj : (s.regs.rbp.toBitVec.setWidth 16).ult ((y.img.us.getD (BitVec.setWidth 64
@@ -214,7 +219,7 @@ theorem r_let_t {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
     have hc := cut_of_jbe hy.ok hdeca hbpL' rfl hj
     rw [hhi, hrp] at hc
     xcut (.let_v f a b s.regs.rdi.toBitVec.toNat y)
-    · refine ⟨⟨hsp, hbx, hbp, h13, h14, h15, hdf, hkept⟩, hge, hv, by rw [← h14]; exact hy,
+    · refine ⟨⟨hsp, hbx, hbp, h13, h14, h15, hdf, hkept⟩, hv, by rw [← h14]; exact hy,
         ⟨y.st, hrun1, ?_⟩, hr12, hdi32, ?_, by rw [hef']; rfl⟩
       · show Run x a _ y.st y.st (BitVec.setWidth 64
           (y.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat
@@ -228,7 +233,7 @@ theorem r_let_t {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
       assumption
     have hc := nocut_of_jbe hy.ok hdeca hbpL' rfl hj
     have hr32 : (s.regs.rsp.toBitVec - 8).toNat = s.regs.rsp.toBitVec.toNat - 8 := by bv_omega
-    xcallRe ((ih (dd - 32) (by omega)).2) with (child x y ea)
+    xcallRe (ih (dd - 32) (by omega)) with (child x y ea)
     case frame =>
       exact (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗
         ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
@@ -238,13 +243,13 @@ theorem r_let_t {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
     case hroom => omega
     case hD => omega
     case hmem =>
-      simp only [goMC_pre, child, StoreCells2, WalkCellsM, WalkCells, StateCells, callEntry, MachineData.noMem,
+      simp only [goPC_pre, child, StoreCells2, WalkCellsM, WalkCells, StateCells, callEntry, MachineData.noMem,
         Reg64s.get64, Reg64s.set64]
       xent
     case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
     case hdf => exact hdf
     case hargs =>
-      refine child_args hxok hy ?_ ?_ ?_ ?_ ?_
+      refine child_args hxok hy ?_ ?_ ?_ ?_ ?_ ?_ ?_
       · show (BitVec.setWidth 64 (y.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat < 2 ^ 32
         rw [hhi]; exact ha32
       · exact hdeca
@@ -253,6 +258,11 @@ theorem r_let_t {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
       · show x.lim.toNat ≤ (s.regs.rsp.toBitVec - 8).toNat →
           (s.regs.rsp.toBitVec - 8).toNat + 48 + dm ≤ dd - 32 + x.lim.toNat
         rw [hr32]; omega
+      · show Fit x s.regs.rbp.toBitVec.toNat ea
+        rw [hrp]; exact Fit.kidS hfit hdec hv (Or.inr (Or.inl rfl)) hda'
+      · show ClassRoom dm (dd - 32) (s.regs.rsp.toBitVec - 8).toNat y.img.us
+          (BitVec.setWidth 64 (y.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat
+        rw [hr32]; exact (hcl.let_v hok hy.grow hv (by omega) (by omega)).at hhi
     case hacc => exact child_acc hy hsax hwT hrA
     case hstk =>
       show StackAt (dd - 32) (s.regs.rsp.toBitVec - 8)
@@ -265,7 +275,7 @@ theorem r_let_t {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
         (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))
     case hret =>
       intro s' _
-      rw [goMC_post]
+      rw [goPC_post]
       refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
       simp only [callEntry, Reg64s.get64, Reg64s.set64, afterCall] at hφ
       rw [hhi] at hφ hc
@@ -276,7 +286,7 @@ theorem r_let_t {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
       · have hrax : (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rax.toBitVec)).toNat =
             s'.regs.rax.toBitVec.toNat := by
           simp only [BitVec.toNat_setWidth]; omega
-        refine ⟨⟨hsp, hbx, hbp, h13, h14, h15, rfl, Kept.trans' hkept ⟨rfl, rfl, rfl, rfl⟩⟩, hge, hv,
+        refine ⟨⟨hsp, hbx, hbp, h13, h14, h15, rfl, Kept.trans' hkept ⟨rfl, rfl, rfl, rfl⟩⟩, hv,
           by rw [← h14]; exact hy1, ⟨y.st, hrun1, ?_⟩, hr12, hdi32, ?_, ?_⟩
         · rw [hrax]; exact hrun2
         · rw [hrax]; exact hr32'
@@ -287,19 +297,19 @@ theorem r_let_t {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
 
 set_option maxHeartbeats 4000000 in
 theorem r_let_v {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm dd : Nat}
-    (ih : GoBelow V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hargs : (goMC V dm false dd).args x t.noMem) (hacc : (goMC V dm false dd).acc x t.noMem)
+    (ih : GoBelowP V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
+    (hargs : (goPC V dm dd).args x t.noMem) (hacc : (goPC V dm dd).acc x t.noMem)
     (hstk : StackOK dd t) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hdd : dd < 2 ^ 64)
     (ty w b ty' : Nat) (y : Mid V) :
-    (cuts V dm dd x R ra t).Region ((goMC V dm false dd).Outcome dd x R ra t) (.let_v ty w b ty' y) := by
+    (cuts V dm dd x R ra t).Region ((goPC V dm dd).Outcome dd x R ra t) (.let_v ty w b ty' y) := by
   xenter hk
-  obtain ⟨⟨hsp, hbx, hbp, h13, h14, h15, hdf, hkept⟩, hge, hv, hy, ⟨st1, hrun1, hrun2⟩, hq12, ht32', hdi32,
+  obtain ⟨⟨hsp, hbx, hbp, h13, h14, h15, hdf, hkept⟩, hv, hy, ⟨st1, hrun1, hrun2⟩, hq12, ht32', hdi32,
     hdt''⟩ := hpre
-  dsimp only [goMC, MachineData.noMem] at hargs hacc
+  dsimp only [goPC, goMC, MachineData.noMem] at hargs hacc
   have hxok := XOK.of_args (dd := dd) hargs
-  obtain ⟨hok, hvok, hAD, hkn, -, -, htop, -, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩ := hargs
+  obtain ⟨⟨hok, hvok, hAD, hkn, -, -, htop, -, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩, hfit, hcl⟩ := hargs
   obtain ⟨hsa, hva, hwT, hrA⟩ := hacc
-  have hdd' := hrsp hge
+  obtain ⟨hfd, hfs⟩ := hcl.floor hok hdec
   obtain ⟨hty, hvv, hb, et, ev, eb, hdt, hdv, hdb⟩ := let_kids hok.wf hv hdec
   simp only [Handle] at hty hvv hb
   have ht32 := handle_lt32 hok.wf hdt
@@ -342,6 +352,9 @@ theorem r_let_v {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
     rw [BitVec.toNat_add, hrp]; simp only [BitVec.toNat_ofNat]; omega
   have hsp' : s.regs.rsp.toBitVec.toNat + 24 = t.regs.rsp.toBitVec.toNat := by rw [hsp]; bv_omega
   simp only [FrameMem, MidCells, StoreCells2, WalkCellsM, WalkCells, StateCells]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := y.img.us) (by xent) hB (fun hU => ?_)
+  obtain ⟨rk, ak⟩ := hU.unit s.regs.rbx.toBitVec 24 6 rfl hw3
+  obtain ⟨rkh, akh⟩ := hU.high (BitVec.setWidth 64 (y.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)) hbw
   xrun hk
   ·
     xend
@@ -356,7 +369,7 @@ theorem r_let_v {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
     have hc := cut_of_jbe hy.ok hdecb (by rw [hrp1]; exact hd1) rfl hj
     rw [hhi, hrp1] at hc
     xcut (.let_b ty w b ty' s.regs.rdi.toBitVec.toNat y)
-    · refine ⟨⟨hsp, hbx, by rw [hbp] <;> rfl, h13, h14, h15, hdf, hkept⟩, hge, hv, hy,
+    · refine ⟨⟨hsp, hbx, by rw [hbp] <;> rfl, h13, h14, h15, hdf, hkept⟩, hv, hy,
         ⟨st1, y.st, hrun1, hrun2, ?_⟩, ?_, ht32', hv32, ?_, hdt'', by rw [hev']; rfl, hd1⟩
       · show Run x b _ y.st y.st (BitVec.setWidth 64
           (y.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)).toNat
@@ -374,7 +387,7 @@ theorem r_let_v {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat, hrp1] at hg1; unfold satLbr; omega
     have hc := nocut_of_jbe hy.ok hdecb (by rw [hrp1]; exact hd1) rfl hj
     have hr32 : (s.regs.rsp.toBitVec - 8).toNat = s.regs.rsp.toBitVec.toNat - 8 := by bv_omega
-    xcallRe ((ih (dd - 32) (by omega)).2) with (child x y eb)
+    xcallRe (ih (dd - 32) (by omega)) with (child x y eb)
     case frame =>
       exact (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗
         ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
@@ -384,13 +397,13 @@ theorem r_let_v {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
     case hroom => omega
     case hD => omega
     case hmem =>
-      simp only [goMC_pre, child, StoreCells2, WalkCellsM, WalkCells, StateCells, callEntry, MachineData.noMem,
+      simp only [goPC_pre, child, StoreCells2, WalkCellsM, WalkCells, StateCells, callEntry, MachineData.noMem,
         Reg64s.get64, Reg64s.set64]
       xent
     case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
     case hdf => exact hdf
     case hargs =>
-      refine child_args hxok hy' ?_ ?_ ?_ ?_ ?_
+      refine child_args hxok hy' ?_ ?_ ?_ ?_ ?_ ?_ ?_
       · show (BitVec.setWidth 64 (y.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)).toNat < 2 ^ 32
         rw [hhi]; exact hb32
       · exact hdecb
@@ -400,6 +413,11 @@ theorem r_let_v {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
       · show x.lim.toNat ≤ (s.regs.rsp.toBitVec - 8).toNat →
           (s.regs.rsp.toBitVec - 8).toNat + 48 + dm ≤ dd - 32 + x.lim.toNat
         rw [hr32]; omega
+      · show Fit x (s.regs.rbp.toBitVec + 1#64).toNat eb
+        rw [hrp1]; exact Fit.kid hfit hdec hv (Or.inr (Or.inr rfl)) hdb
+      · show ClassRoom dm (dd - 32) (s.regs.rsp.toBitVec - 8).toNat y.img.us
+          (BitVec.setWidth 64 (y.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)).toNat
+        rw [hr32]; exact (hcl.let_b hok hy.grow hv (by omega) (by omega)).at hhi
     case hacc => exact child_acc hy' hsax hwT hrA
     case hstk =>
       show StackAt (dd - 32) (s.regs.rsp.toBitVec - 8)
@@ -412,7 +430,7 @@ theorem r_let_v {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
         (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))
     case hret =>
       intro s' _
-      rw [goMC_post]
+      rw [goPC_post]
       refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
       simp only [callEntry, Reg64s.get64, Reg64s.set64, afterCall] at hφ
       rw [hhi, hrp1] at hφ
@@ -425,7 +443,7 @@ theorem r_let_v {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
           simp only [BitVec.toNat_setWidth]; omega
         obtain ⟨et'', het''⟩ := Option.isSome_iff_exists.1 hdt''
         refine ⟨⟨hsp, hbx, by rw [hbp] <;> rfl, h13, h14, h15, rfl, Kept.trans' hkept ⟨rfl, rfl, rfl, rfl⟩⟩,
-          hge, hv, by rw [← h14]; exact hy1, ⟨st1, y.st, hrun1, hrun2, ?_⟩, ?_, ht32', hv32, ?_,
+          hv, by rw [← h14]; exact hy1, ⟨st1, y.st, hrun1, hrun2, ?_⟩, ?_, ht32', hv32, ?_,
           by rw [decodeE_ext hxy het'']; rfl, by rw [decodeE_ext hxy hev']; rfl, hd1⟩
         · rw [hrax]; exact hrun3
         · exact hq
@@ -437,17 +455,17 @@ theorem r_let_v {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
 set_option maxHeartbeats 4000000 in
 theorem r_let_b {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm dd : Nat}
     (cal : CalleesM V dm) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hargs : (goMC V dm false dd).args x t.noMem) (hacc : (goMC V dm false dd).acc x t.noMem)
+    (hargs : (goPC V dm dd).args x t.noMem) (hacc : (goPC V dm dd).acc x t.noMem)
     (hstk : StackOK dd t) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hdd : dd < 2 ^ 64)
     (ty w b ty' w' : Nat) (y : Mid V) :
-    (cuts V dm dd x R ra t).Region ((goMC V dm false dd).Outcome dd x R ra t) (.let_b ty w b ty' w' y) := by
+    (cuts V dm dd x R ra t).Region ((goPC V dm dd).Outcome dd x R ra t) (.let_b ty w b ty' w' y) := by
   xenter hk
-  obtain ⟨⟨hsp, hbx, hbp1, h13, h14, h15, hdf, hkept⟩, hge, hv, hy, ⟨st1, st2, hrun1, hrun2, hrun3⟩, hr12,
+  obtain ⟨⟨hsp, hbx, hbp1, h13, h14, h15, hdf, hkept⟩, hv, hy, ⟨st1, st2, hrun1, hrun2, hrun3⟩, hr12,
     ht32', hw32', hdi32, hdt'', hdv'', hd1⟩ := hpre
-  dsimp only [goMC, MachineData.noMem] at hargs hacc
-  obtain ⟨hok, hvok, hAD, hkn, -, -, htop, -, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩ := hargs
+  dsimp only [goPC, goMC, MachineData.noMem] at hargs hacc
+  obtain ⟨⟨hok, hvok, hAD, hkn, -, -, htop, -, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩, hfit, hcl⟩ := hargs
   obtain ⟨hsa, hva, hwT, hrA⟩ := hacc
-  have hdd' := hrsp hge
+  obtain ⟨hfd, hfs⟩ := hcl.floor hok hdec
   obtain ⟨hty, hvv, hb, et, ev, eb, hdt, hdv, hdb⟩ := let_kids hok.wf hv hdec
   simp only [Handle] at hty hvv hb
   have hsp1 := enter_spec' (by rw [args_size]; exact Nat.le_refl _) hkn hbpL hok.wf hAD hdt hrun1

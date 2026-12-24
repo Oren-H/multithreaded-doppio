@@ -31,7 +31,7 @@ namespace ConLecheX86.F2.Prove.F11.G4.P1
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P1
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code)
 
 variable [XHost] (T : TierI)
 
@@ -91,7 +91,7 @@ theorem getD_entry {k : Nat} (hk : XInfixAt code k) (nb : Nat)
       simp only [u32l, hdx, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hiN,
         Option.map_some, Option.getD_some]
     refine ConLecheX86.F2.Prove.F11.ibC.out_ret T a.a.xs[a.a.i] a.σ a.x a.φ a.rt ?_ hdf hsaved hkept
-      ⟨?_, ⟨?_, hlive _ (List.getElem_mem hiN)⟩, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+      ⟨?_, ⟨?_, hlive _ (List.getElem_mem hiN)⟩, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
         Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -170,10 +170,5 @@ theorem getD_meets_code {k : Nat} (hk : XInfixAt code k) (nb : Nat)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsD T nb x R ra t).runs_label (fun | .entry => getD_entry T hk nb hbv x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_gen_get_d_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_pieces k) (nb : Nat)
-    (hbv : (mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar")) :
-    (getDC T nb).Meets 0 (Kraken.Labels.label! "ib_gen_get_d") :=
-  getD_meets_code T (code_eq_text ▸ hk) nb hbv
 
 end ConLecheX86.F2.Prove.F11.G4.P1

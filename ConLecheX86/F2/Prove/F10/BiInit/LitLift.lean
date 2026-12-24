@@ -107,7 +107,11 @@ theorem biMakers_litT {T : BiTabs} (lr : BitVec 64) (h : BiMakers0 T)
   sort := mkVC2_litT lr (fun _ _ _ _ e => litResOK_of_fields (intern2_fields e)) h.sort
   const := mkVC2_litT lr (fun _ _ _ _ e => litResOK_of_fields (intern2_fields e)) h.const
   bvar := mkVC2_litT lr (fun _ _ _ _ e => litResOK_of_fields (intern2_fields e)) h.bvar
-  fvar := mkVC2_litT lr (fun _ _ _ _ e => litResOK_of_fields (intern2_fields e)) h.fvar
+  fvar := mkVC2_litT lr (fun _ _ _ _ e => by
+    unfold Store.mkFVar2 at e
+    split at e
+    · exact litResOK_of_fields (intern2_fields e)
+    · cases e) h.fvar
   app := mkVC2_litT lr (fun _ _ _ _ e => litResOK_of_fields (intern2_fields e)) h.app
   lam := mkVC2_litT lr (fun _ _ _ _ e => litResOK_of_fields (intern2_fields e)) h.lam
   pi := mkVC2_litT lr (fun _ _ _ _ e => litResOK_of_fields (intern2_fields e)) h.pi

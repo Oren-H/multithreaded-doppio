@@ -28,6 +28,8 @@ structure PjCallees (ng npu npl ns nr n m : Nat) : Prop where
   nplL : npl + 48 ≤ cStackSlack
   nsL : ns + 48 ≤ cStackSlack
   nrL : nr + 48 ≤ cStackSlack
+  /-- the machine's walk for levels and values is `inst_lr`'s model -/
+  lr_ : ∀ fe e k, (C fe e k).lr = ConLecheX86.F2.Prove.F7.InstLr.lrH fe
 
 /-- **`wm_proj` meets its contract** at the bound `m`, from `wm_run`'s at the same bound. -/
 theorem wm_proj_meets {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) {ng npu npl ns nr n m : Nat} (hmn : m ≤ n) (hKv : Pj.KvLaw W)
@@ -48,7 +50,7 @@ theorem wm_proj_meets {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) {ng npu np
   exact (Pj.pcuts L W K C np n m y R ra t).runs_label (fun
       | .entry => Pj.r_entry L W K C hk np n m ng H.ngL y R ra t H.get
       | .lvl σ x φ cur => Pj.r_lvl L W K C hk np n m y R ra t σ x φ cur
-      | .lvh σ x φ h => Pj.r_lvh L W K C hk np n m npl H.nplL hKv y R ra t H.lazy σ x φ h
+      | .lvh σ x φ h => Pj.r_lvh L W K C hk np n m npl H.nplL hKv y R ra t H.lazy H.lr_ σ x φ h
       | .run σ x φ => Pj.r_run L W K C hk np n m ns nr npu H.nsL H.nrL H.npuL y R ra t H.seen hrun H.put σ x φ
       | .old σ x φ => Pj.r_old L W K C hk np n m hmn y R ra t H.whnf σ x φ
       | .field σ x φ v => Pj.r_field L W K C hk np n m y R ra t H.field σ x φ v

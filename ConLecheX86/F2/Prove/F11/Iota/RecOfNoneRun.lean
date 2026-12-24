@@ -37,7 +37,6 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.Store.MkApp2
 import ConLecheX86.F2.Prove.Store.MkApp2Code
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
@@ -54,7 +53,7 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 open ConLecheX86.F2.Prove.F11.Iota.RecOfC (frame9)
-open ConLecheX86.F2.Prove.F11.Iota.RecOfNone (room_give_back none_res_field)
+open ConLecheX86.F2.Prove.F11.Iota.RecOfNone (none_res_field)
 
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false

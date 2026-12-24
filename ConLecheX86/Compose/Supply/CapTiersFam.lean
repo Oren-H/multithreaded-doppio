@@ -1,6 +1,7 @@
-import ConLecheX86.Prove.F9.ClCheckJoinAssemble
+import ConLecheX86.Prove.F9.ClCheckCapAssemble
+import ConLecheX86.Prove.F9.ClPartsELJ
 import ConLecheX86.Prove.F9.ClCheckCapSmall
-import ConLecheX86.Prove.F9.ClCheckCapTierLawSm
+import ConLecheX86.M4a.FrontPacked
 import ConLecheX86.Prove.F9.FlushInstTheM
 
 open Kraken.X64

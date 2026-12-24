@@ -21,7 +21,7 @@ set_option linter.unusedVariables false
 namespace ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.IotaB
 
-open ConLecheX86.Prove.F7.IotaB.Leaf hiding GoArgs GoMem GoPost GuardArgs GuardMem GuardPost code code_eq_text g0 g1 g2 g3 g4 g5 g6 l0 l1 l10 l11 l12 l13 l2 l3 l4 l5 l6 l7 l8 l9 leafGoC leafGuardNC
+open ConLecheX86.Prove.F7.IotaB.Leaf
 open ConLecheX86.F2.Prove.F7.IotaB.Leaf
 
 variable [XHost]
@@ -68,9 +68,9 @@ theorem call_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
     (hsb : σ.regs.rbp.toBitVec = sb) (hrdi : σ.regs.rdi.toBitVec.toNat = c) (hdf : σ.df = false)
     (h14 : σ.regs.r14 = t.regs.r14) (h15 : σ.regs.r15 = t.regs.r15) (hkept : Kept t σ)
     (hal : S.toNat % 16 = 0) (hlo : x.lo.toNat + 8 ≤ S.toNat) (hSA : StackArea x.lo S)
-    (hcN : c < N) (himg : StoreImgOK2 x.st x.img) (hdc : (x.st.decodeE c).isSome) (hbok : BlkOK x.m b)
+    (hmd : x.m = false) (hcN : c < N) (himg : StoreImgOK2 x.st x.img) (hdc : (x.st.decodeE c).isSome) (hbok : BlkOK x.m b)
     (hml : ws.length = aWords) (hwb : x.wbase.toNat + 8 * aWords ≤ 2 ^ 64) (hst : StampsLe x.gen ws)
-    (hdead : DeadExcept leafKind x.gen ws) (hmemo : MemoLE x.st x.m b x.gen ws c)
+    (hdead : DeadExcept leafKind x.gen ws) (hmemo : MemoLE x.st x.A x.m b x.gen ws c)
     (hlim : x.lo.toNat + 32 ≤ x.lim.toNat)
     (h10 : σ.regs.r10.toBitVec = x.wbase) (h11 : BitVec.setWidth 32 σ.regs.r11.toBitVec = x.gen)
     (hBr : RdOK B (4 * x.img.us.length)) (h56 : RdOK (T + 56#64) 8) (h532 : RdOK (T + 532#64) 4)
@@ -100,7 +100,7 @@ theorem call_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
     rw [hS]; exact hal
   ·
     simp only [leafGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨hrdi, hcN, himg, hdc, hbok, hml, hwb, hst, hdead, hmemo, hlim, h10, h11⟩
+    exact ⟨hrdi, hcN, himg, hdc, hbok, hml, hwb, hst, hdead, hmemo, hlim, h10, h11, hmd⟩
   ·
     intro σ' hres m hm
     simp only [leafGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, afterCall] at hm
@@ -183,9 +183,9 @@ theorem tail_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
     (hrdi : σ.regs.rdi.toBitVec.toNat = c) (hdf : σ.df = false)
     (hkept : Kept t σ) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hSA : StackArea x.lo t.regs.rsp.toBitVec)
     (hlo : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat)
-    (hcN : c < N) (himg : StoreImgOK2 x.st x.img) (hdc : (x.st.decodeE c).isSome) (hbok : BlkOK x.m b1)
+    (hmd : x.m = false) (hcN : c < N) (himg : StoreImgOK2 x.st x.img) (hdc : (x.st.decodeE c).isSome) (hbok : BlkOK x.m b1)
     (hml : ws1.length = aWords) (hwb : x.wbase.toNat + 8 * aWords ≤ 2 ^ 64) (hst : StampsLe x.gen ws1)
-    (hdead : DeadExcept leafKind x.gen ws1) (hmemo : MemoLE x.st x.m b1 x.gen ws1 c)
+    (hdead : DeadExcept leafKind x.gen ws1) (hmemo : MemoLE x.st x.A x.m b1 x.gen ws1 c)
     (hlim : x.lo.toNat + 32 ≤ x.lim.toNat)
     (h10 : σ.regs.r10 = t.regs.r10) (h11 : σ.regs.r11 = t.regs.r11)
     (hr10 : t.regs.r10.toBitVec = x.wbase) (hr11 : BitVec.setWidth 32 t.regs.r11.toBitVec = x.gen)
@@ -211,7 +211,7 @@ theorem tail_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
     rw [hS]; exact hal
   · simp only [leafGoC, MachineData.noMem]
     exact ⟨hrdi, hcN, himg, hdc, hbok, hml, hwb, hst, hdead, hmemo, hlim, by rw [h10]; exact hr10,
-      by rw [h11]; exact hr11⟩
+      by rw [h11]; exact hr11, hmd⟩
   · simp only [leafGoC, MachineData.noMem]
     rw [h14, h15, hsb, hS]
     exact ⟨hBr, h56, h532, h928, hW, hWs, hSA⟩
@@ -237,8 +237,8 @@ theorem idx_add4 {r : BitVec 64} {e : Nat} (hr : r.toNat = e) (he : e < 2 ^ 32) 
 omit [XHost] in
 /-- The post of the parent from the invariant after its last child. -/
 theorem post_of_par {x : GoArgs} {b' : Blk} {ws' : List (BitVec 64)}
-    (hpi : ParInv x.st x.m x.gen x.mws x.e b' ws') (hbok : BlkOK x.m b') (hg : ConLecheX86.Prove.F7.IotaB.Leaf.Grows x.m x.b b' (Lf x.st x.e))
-    (hd : Done x.m b' (Lf x.st x.e)) (hl : ws'.length = aWords) (hs : StampsLe x.gen ws')
+    (hpi : ParInv x.st x.A x.m x.gen x.mws x.e b' ws') (hbok : BlkOK x.m b') (hg : ConLecheX86.Prove.F7.IotaB.Leaf.Grows x.m x.b b' (Lf x.st x.e))
+    (hd : Done x.A x.m b' (Lf x.st x.e)) (hl : ws'.length = aWords) (hs : StampsLe x.gen ws')
     (hde : DeadExcept leafKind x.gen ws') : GoPost x b' ws' :=
   ⟨hbok, hg, hd, hl, hs, hde, (hpi.post hd).1, (hpi.post hd).2⟩
 
@@ -249,7 +249,7 @@ set_option hygiene false in
 /-- The facts and the memory form of an arm with calls (local names of the arm regions). -/
 macro "arm_setup" : tactic => `(tactic| (
   obtain ⟨hargs, hacc, hal, hg, hfvT⟩ := id hstatic
-  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11⟩ := id hargs
+  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11, hmd⟩ := id hargs
   obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
   dsimp only [MachineData.noMem] at hdit hB h56 h532 h928 hWs hSA hr10 hr11
   obtain ⟨he32, hix⟩ := e_bounds himg hdec

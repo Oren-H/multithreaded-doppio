@@ -40,9 +40,9 @@ theorem slot_bitVec (h : PinsOK st hs) : st.decodeN (slotM hs 1701) = some bitVe
 theorem slot_fin (h : PinsOK st hs) : st.decodeN (slotM hs 1702) = some finName := slot_wk h .finName
 
 /-- A term slot of `litSlots`. -/
-theorem slot_lit (h : PinsOK st hs) {i : Nat} {e : Expr} (hp : (i, BV.e e) ∈ litSlots) :
+theorem slot_lit (h : PinsOK st hs) {i : Nat} {e : Expr} (hp : (i, BV.e e) ∈ litSlots) (hx : e.hasFvar = false := by first | rfl | decide) :
     st.decodeE (slotM hs i) = some e := by
-  refine h.expr ?_
+  refine h.expr ?_ hx
   obtain ⟨g, hg, -, -⟩ := gRun_some
   have hH : gH = g.H := by unfold gH; rw [hg]
   rw [hH]

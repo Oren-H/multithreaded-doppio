@@ -5,7 +5,7 @@ import ConLecheX86.Hand.Lx.ReplayN
 open Kraken.X64
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
-open ConLecheX86.Hand.Kept (ExtN decodeE_extN)
+open ConLecheX86.Hand.Kept (ExtN decodeE_someN)
 open ConLecheX86.F2.Prove.Kept.MemoTable (instRevGo_stableN enter_stableN lbrCut_extN)
 open ConLecheX86.Prove.F5c (LvOK lvOK_ext)
 open ConLecheX86.Hand.Lx (NodesKept hasLP_keptN walk_growN internE2_replayN)
@@ -79,7 +79,7 @@ theorem rev_wf2 {As : Array Expr} {args : Array Handle} {n : Nat} (hn : n ≤ ar
     · rw [dite_eq_right hj] at hrun
       exact intern_wf2 (v := .bvar (i - k)) hw trivial hrun rfl
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [hv] at hrun
     cases hrun; exact hw
   | sort u =>
@@ -355,7 +355,7 @@ theorem go_stays_at (hn : n ≤ args.size) (hkn : k ≤ n) : ∀ h, GoStays ks u
   cases E with
   | bvar i => exact (leaf _ (decodeE_bvar_inv hE) (by simp) (by simp) (by simp) (by simp) (by simp)).elim
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hE
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hE
     exact (leaf _ hv (by simp) (by simp) (by simp) (by simp) (by simp)).elim
   | sort u =>
     obtain ⟨uh, hv, -, -⟩ := decodeE_sort_inv hE
@@ -463,7 +463,7 @@ theorem idle_extN {st t : Store} (hl : LvOK ks us st = true) (hx : ExtN st t) : 
 
 /-- **The answer of `inst_lr`, when it was the one walk's, stays**: it may be kept across calls. -/
 theorem topF_stays {h r : Handle} {st st' : Store} (hwf : st.WF2) (ha : ArgsDec st args As) (hl : LvOK ks us st = true)
-    (hd : (st.decodeE h).isSome) (hlp : st.hasLP h = true) (hc : lbrCut st h 0 = false) (hs : args.size ≤ 65535) (hks : ks ≠ [])
+    (hd : (st.decodeE h).isSome) (hlp : st.hasLP h = true) (hc : lbrCut st h 0 = false) (hs : args.size ≤ 65534) (hrg : lbrCut st h args.size = true) (hks : ks ≠ [])
     (hid : idle ks us st = false) (hrun : go ks us args args.size args.size h 0 st = some (r, st')) :
     Stays (topF false ks us args h) st' r := by
   obtain ⟨hw, hx, hr, hag⟩ := go_stays hwf ha hl (Nat.le_refl _) (Nat.le_refl _) hd hrun
@@ -471,14 +471,17 @@ theorem topF_stays {h r : Handle} {st st' : Store} (hwf : st.WF2) (ha : ArgsDec 
   obtain ⟨R, hR⟩ := Option.isSome_iff_exists.mp hr
   intro t ht hxt
   have hx0 : ExtN st t := ExtN.trans_left hx hxt
-  refine ⟨?_, by rw [decodeE_extN ht.toWF hxt hR]; rfl⟩
+  obtain ⟨R', hR'⟩ := decodeE_someN ht.toWF hxt hR
+  refine ⟨?_, by rw [hR']; rfl⟩
   have e1 : t.hasLP h = true := (hasLP_keptN hx0 hd).trans hlp
   have e2 : lbrCut t h 0 = false := (lbrCut_extN hx0 hE 0).trans hc
   have e3 : idle ks us t = false := (idle_extN hl hx0).trans hid
-  have e4 : ¬ (false = true ∨ 65535 < args.size ∨ ks = []) := by
-    rintro (h | h | h)
+  have e5 : lbrCut t h args.size = true := (lbrCut_extN hx0 hE args.size).trans hrg
+  have e4 : ¬ (false = true ∨ 65534 < args.size ∨ lbrCut t h args.size = false ∨ ks = []) := by
+    rintro (h | h | h | h)
     · cases h
     · omega
+    · rw [e5] at h; cases h
     · exact hks h
   unfold topF
   rw [e1, e2, e3, ite_eq_right e4]

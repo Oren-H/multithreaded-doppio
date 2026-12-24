@@ -1,8 +1,9 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M3b.Iface
+public import ConLecheX86.M3a.OpenH
+public import ConLecheX86.M3a.CloseH
 
 @[expose] public section
 
@@ -77,12 +78,12 @@ def inferSpineIOH (k : KnotH) (depth : Nat) : H → Array H → List H → RM H
 
 /-! ## The binder telescopes -/
 
-def inferLamsOutH (d : Nat) : List H → Nat → H → RM H
+def inferLamsOutH (d : Nat) (vs : List H) : List H → Nat → H → RM H
   | [], _j, cur => pure cur
   | tyo :: rest, j, cur => do
-    let tyAbs ← abstractRangeH tyo d j
+    let tyAbs ← closeH d (vs.take j) tyo
     let node ← mkE (.forallE tyAbs cur)
-    inferLamsOutH d rest (j - 1) node
+    inferLamsOutH d vs rest (j - 1) node
 
 def inferPisOutH : List H → H → RM H
   | [], v => pure v
@@ -93,8 +94,8 @@ def inferPisOutH : List H → H → RM H
 def inferLamsLeafH (k : KnotH) (d : Nat) (t : H) (n : Nat) (fvs : Array H) (stk : List H) : RM H := do
   let ob ← instListRevH t fvs
   let bt ← k.infer (d + n) ob
-  let cur ← abstractRangeH bt d n
-  inferLamsOutH d stk (n - 1) cur
+  let cur ← closeH d fvs.toList bt
+  inferLamsOutH d fvs.toList stk (n - 1) cur
 
 def inferLamsH (k : KnotH) (d : Nat) : Nat → H → Nat → Array H → List H → RM H
   | fuel + 1, t, n, fvs, stk => do
@@ -104,9 +105,8 @@ def inferLamsH (k : KnotH) (d : Nat) : Nat → H → Nat → Array H → List H 
       let tty ← k.infer (d + n) tyo
       let wtty ← k.whnf (d + n) tty
       match ← viewE wtty with
-      | .sort _ => do
-        let fv ← mkE (.fvar (d + n) tyo)
-        inferLamsH k d fuel body (n + 1) (fvs.push fv) (tyo :: stk)
+      | .sort _ =>
+        withOpen (d + n) tyo (fun fv => inferLamsH k d fuel body (n + 1) (fvs.push fv) (tyo :: stk)) (first := false)
       | _ => failE (.invalid "expected a sort")
     | _ => inferLamsLeafH k d t n fvs stk
   | 0, t, n, fvs, stk => inferLamsLeafH k d t n fvs stk
@@ -129,36 +129,22 @@ def inferPisH (k : KnotH) (d : Nat) : Nat → H → Nat → Array H → List H �
       let tty ← k.infer (d + n) tyo
       let wtty ← k.whnf (d + n) tty
       match ← viewE wtty with
-      | .sort u => do
-        let fv ← mkE (.fvar (d + n) tyo)
-        inferPisH k d fuel body (n + 1) (fvs.push fv) (u :: stk)
+      | .sort u =>
+        withOpen (d + n) tyo (fun fv => inferPisH k d fuel body (n + 1) (fvs.push fv) (u :: stk)) (first := false)
       | _ => failE (.invalid "expected a sort")
     | _ => inferPisLeafH k d t n fvs stk
   | 0, t, n, fvs, stk => inferPisLeafH k d t n fvs stk
 
 /-! ## The projection guard -/
 
-def checkGuardRowsH (k : KnotH) (guardSort : Level) : List (Nat × H) → RM Unit
-  | [] => pure ()
-  | (d, dom) :: rest => do
-    let t ← k.inferIO d dom
-    let w ← k.whnf d t
-    match ← viewE w with
-    | .sort u => do
-      let uL ← levelOf u
-      unless Level.zeroWhereZero guardSort uL do
-        failE (.invalid "projection from a propositional structure must be a proposition")
-      checkGuardRowsH k guardSort rest
-    | _ => failE (.invalid "expected a sort")
-
-def projGuardSortH (k : KnotH) (cvT : CValH) (caps : IndCapsH) (us : H) : RM (Option Level) := do
+def projGuardSortH (k : KnotH) (D : Nat) (cvT : CValH) (caps : IndCapsH) (us : H) : RM (Option Level) := do
   match ← formerResSortH cvT.type with
   | some s => do
     let sL ← levelOf s
     pure (if sL.isAlwaysZero then some .zero else none)
   | none => do
     let ty ← instLevelParamsH cvT.lps us cvT.type
-    let o ← formerSortLoopH k 0 (caps.nparams + caps.nIdx) ty
+    let o ← formerSortLoopH k D (caps.nparams + caps.nIdx) ty
     match o with
     | some s => do
       let sL ← levelOf s
@@ -172,23 +158,21 @@ def constTyOfH (fe : EnvV) (n us : H) : RM H := do
   | some ci => instLevelParamsH ci.cv.lps us ci.cv.type
   | none => failE (.internal "constTyAtM: unknown constant")
 
-def checkProjRowsH (k : KnotH) (fe : EnvV) (entry : ProjEntryH) (us : H) (guardSort : Level) :
+def checkProjRowsH (k : KnotH) (fe : EnvV) (D : Nat) (entry : ProjEntryH) (us : H) (guardSort : Level) :
     RM Unit := do
   match ← findC fe entry.ctor with
   | some _ => do
     let cty ← constTyOfH fe entry.ctor us
-    match ← projGuardRowsH entry.numParams entry.idx cty with
-    | some rows => checkGuardRowsH k guardSort rows
-    | none => failE (.invalid "projection from a propositional structure must be a proposition")
+    projGuardH k guardSort D entry.numParams entry.idx cty
   | none => failE (.invalid "projection from a propositional structure must be a proposition")
 
-def checkProjGuardH (k : KnotH) (fe : EnvV) (entry : ProjEntryH) (us : H) : RM Unit := do
+def checkProjGuardH (k : KnotH) (fe : EnvV) (D : Nat) (entry : ProjEntryH) (us : H) : RM Unit := do
   match ← findC fe entry.structName with
   | some (.indInfo cvT caps) => do
-    let b? ← projGuardSortH k cvT caps us
+    let b? ← projGuardSortH k D cvT caps us
     match b? with
     | none => pure ()
-    | some guardSort => checkProjRowsH k fe entry us guardSort
+    | some guardSort => checkProjRowsH k fe D entry us guardSort
   | _ => failE (.invalid "projection from a propositional structure must be a proposition")
 
 def projMissErrorH (fe : EnvV) (hasTable : Bool) (T sn : H) (i nArgs : Nat) : RM CheckError := do
@@ -232,7 +216,7 @@ def inferProjH (k : KnotH) (fe : EnvV) (depth : Nat) (sn : H) (i : Nat) (pe : H)
         failE (.invalid "projection parameter mismatch")
       let usl ← lsLen us
       if usl = entry.levelParams.length then do
-        checkProjGuardH k fe entry us
+        checkProjGuardH k fe depth entry us
         projTypeAtH entry us targs pe
       else failE (.notImplemented "projection without a native entry")
     | none => do
@@ -268,7 +252,7 @@ def inferBodyH (k : KnotH) (fe : EnvV) (depth : Nat) (e : H) : RM H := do
     let su ← mkL (.succ u)
     mkE (.sort su)
   | .fvar idx ty =>
-    if idx < depth then pure ty
+    if idx < depth ∨ 2 ^ 29 ≤ idx then pure ty
     else failE (.invalid "free variable out of scope")
   | .const n us => do
     match ← findC fe n with
@@ -293,17 +277,13 @@ def inferBodyH (k : KnotH) (fe : EnvV) (depth : Nat) (e : H) : RM H := do
     let tty ← k.infer depth ty
     let wtty ← k.whnf depth tty
     match ← viewE wtty with
-    | .sort u => do
-      let fv ← mkE (.fvar depth ty)
-      inferPisH k depth peelFuel body 1 #[fv] [u]
+    | .sort u => withOpen depth ty fun fv => inferPisH k depth peelFuel body 1 #[fv] [u]
     | _ => failE (.invalid "expected a sort")
   | .lam ty body => do
     let tty ← k.infer depth ty
     let wtty ← k.whnf depth tty
     match ← viewE wtty with
-    | .sort _ => do
-      let fv ← mkE (.fvar depth ty)
-      inferLamsH k depth peelFuel body 1 #[fv] [ty]
+    | .sort _ => withOpen depth ty fun fv => inferLamsH k depth peelFuel body 1 #[fv] [ty]
     | _ => failE (.invalid "expected a sort")
   | .app _ _ => do
     let h ← getAppFnH e
@@ -333,18 +313,18 @@ def inferBodyIOH (k : KnotH) (fe : EnvV) (depth : Nat) (e : H) : RM H := do
     let wtty ← k.whnf depth tty
     match ← viewE wtty with
     | .sort u => do
-      let fv ← mkE (.fvar depth ty)
-      let ob ← inst1H body fv
-      let bt ← k.inferIO (depth + 1) ob
-      let v ← ensureSortH k (depth + 1) bt
+      let v ← withOpen depth ty fun fv => do
+        let ob ← inst1H body fv
+        let bt ← k.inferIO (depth + 1) ob
+        ensureSortH k (depth + 1) bt
       let iu ← mkL (.imax u v)
       mkE (.sort iu)
     | _ => failE (.invalid "expected a sort")
   | .lam ty body => do
-    let fv ← mkE (.fvar depth ty)
-    let ob ← inst1H body fv
-    let bt ← k.inferIO (depth + 1) ob
-    let bAbs ← abstract1H bt depth
+    let bAbs ← withOpen depth ty fun fv => do
+      let ob ← inst1H body fv
+      let bt ← k.inferIO (depth + 1) ob
+      closeH depth [fv] bt
     mkE (.forallE ty bAbs)
   | .letE _ v b => do
     let ob ← inst1H b v

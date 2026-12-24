@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F11.Records
 import ConLecheX86.Prove.F11.View
 import ConLecheX86.Prove.Lvl.Zeroness
-import ConLecheX86Text.F11G4_1
 
 open Kraken.X64
 
@@ -78,9 +77,6 @@ ib_rule_out_all__ret:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F11G4_1.fn.ib_rule_out_all := by rfl
 
 /-! ## The words the copy writes -/
 
@@ -386,6 +382,56 @@ def cuts (V : OutV) (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cu
     | .loop => fun s => s.regs.rbp.toBitVec.toNat
 
 set_option maxHeartbeats 4000000 in
+theorem wpS_copy {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {u : MachineData}
+    {P F : SepProp} {ws tm : List (BitVec 64)}
+    (h : P ⊢ (u.regs.rcx.toBitVec ↦₆₄ᵣ* ws) ∗ (ws.getD 2 0#64 ↦₆₄ᵣ* tm) ∗
+      (memRegion u.regs.rdx.toBitVec 8 ∗ memRegion (u.regs.rdx.toBitVec + 8#64) 8 ∗ memRegion (u.regs.rdx.toBitVec + 16#64) 8 ∗ memRegion (u.regs.rdx.toBitVec + 24#64) 8) ∗
+      (memRegion u.regs.r8.toBitVec 8 ∗ memRegion (u.regs.r8.toBitVec + 8#64) 8 ∗ memRegion (u.regs.r8.toBitVec + 16#64) 8 ∗ memRegion (u.regs.r8.toBitVec + 24#64) 8 ∗
+        memRegion (u.regs.r8.toBitVec + 32#64) 8 ∗ memRegion (u.regs.r8.toBitVec + 40#64) 8 ∗ memRegion (u.regs.r8.toBitVec + 48#64) 8 ∗ memRegion (u.regs.r8.toBitVec + 56#64) 8) ∗ F)
+    (hc : RdOK u.regs.rcx.toBitVec (8 * ws.length)) (h9 : RdOK (ws.getD 2 0#64) (8 * tm.length))
+    (hd : WrOK u.regs.rdx.toBitVec 32) (h8 : WrOK u.regs.r8.toBitVec 64) (hl : 2 < ws.length) (ht : tm.length = 8)
+    (k : ∀ st, wpS rest Q E { u with
+        regs := { u.regs with
+          rsi := .ofBitVec (BitVec.setWidth 64 (hi32 tm 7) <<< 32)
+          rdi := .ofBitVec (ws.getD 1 0#64)
+          r9 := .ofBitVec (ws.getD 2 0#64) }
+        status := st }
+      (Satisfies ((u.regs.rcx.toBitVec ↦₆₄ᵣ* ws) ∗ (ws.getD 2 0#64 ↦₆₄ᵣ* tm) ∗
+        ((u.regs.rdx.toBitVec ↦₆₄ ws.getD 0 0#64) ∗ ((u.regs.rdx.toBitVec + 8#64) ↦₆₄ ws.getD 1 0#64) ∗ ((u.regs.rdx.toBitVec + 16#64) ↦₆₄ u.regs.r8.toBitVec) ∗ ((u.regs.rdx.toBitVec + 24#64) ↦₆₄ 0#64)) ∗
+        ((u.regs.r8.toBitVec ↦₆₄ tm.getD 0 0#64) ∗ ((u.regs.r8.toBitVec + 8#64) ↦₆₄ tm.getD 1 0#64) ∗ ((u.regs.r8.toBitVec + 16#64) ↦₆₄ tm.getD 2 0#64) ∗
+          ((u.regs.r8.toBitVec + 24#64) ↦₆₄ tm.getD 3 0#64) ∗ ((u.regs.r8.toBitVec + 32#64) ↦₆₄ tm.getD 4 0#64) ∗ ((u.regs.r8.toBitVec + 40#64) ↦₆₄ tm.getD 5 0#64) ∗ ((u.regs.r8.toBitVec + 48#64) ↦₆₄ tm.getD 6 0#64) ∗
+          ((u.regs.r8.toBitVec + 56#64) ↦₆₄ BitVec.setWidth 64 (hi32 tm 7) <<< 32)) ∗ F))) :
+    wpS (⸨prog|
+      movq 0(%rcx), %rsi
+      movq 8(%rcx), %rdi
+      movq 16(%rcx), %r9
+      movq %rsi, 0(%rdx)
+      movq %rdi, 8(%rdx)
+      movq %r8, 16(%rdx)
+      movq $0, 24(%rdx)
+      movq 0(%r9), %rsi
+      movq %rsi, 0(%r8)
+      movq 8(%r9), %rsi
+      movq %rsi, 8(%r8)
+      movq 16(%r9), %rsi
+      movq %rsi, 16(%r8)
+      movq 24(%r9), %rsi
+      movq %rsi, 24(%r8)
+      movq 32(%r9), %rsi
+      movq %rsi, 32(%r8)
+      movq 40(%r9), %rsi
+      movq %rsi, 40(%r8)
+      movq 48(%r9), %rsi
+      movq %rsi, 48(%r8)
+      movl 60(%r9), %esi
+      shlq $32, %rsi
+      movq %rsi, 56(%r8)⸩ ++ rest) Q E u (Satisfies P) := by
+  refine wpS_conseq (fun _ hm => Satisfies.mono h hm) ?_
+  simp only [List.cons_append, List.nil_append]
+  xstep 24
+  exact wpS_conseq (fun _ hm => Satisfies.mono (by xent) hm) (k _)
+
+set_option maxHeartbeats 4000000 in
 theorem r_loop (V : OutV) {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
     (t : MachineData) :
     (cuts V x R ra t).Region ((roC V).Outcome 0 x R ra t) .loop := by
@@ -404,8 +450,9 @@ theorem r_loop (V : OutV) {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepPr
   by_cases hz : s.regs.rbp.toBitVec = 0#64
   · have hz0 : s.regs.rbp.toBitVec.toNat = 0 := by rw [hz]; rfl
     have hin : i = x.out.length := by omega
-    xrun hk
+    xstep 3
     all_goals try (exfalso; exact ‹(s.regs.rbp.toBitVec == 0#64) = false› ▸ (by simp [hz]))
+    xrun hk
     xend
     have hs : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 24#64 := by rw [hT]; bv_omega
     refine Or.inl ⟨rfl, ⟨?_, hdf, ⟨rfl, rfl, h12, h13, h14, h15⟩, sysv_ret_mem (by decide) ?_⟩, hkept,
@@ -449,6 +496,10 @@ theorem r_loop (V : OutV) {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepPr
       rw [show x.T + BitVec.ofNat 64 (64 * i) = x.top + BitVec.ofNat 64 (8 + 32 * x.out.length + 64 * i)
         by simp only [Args.T]; rw [addr_norm]]
       exact hrA.2.2.2.sub _ _ (by omega)
+    xstep 3
+    · exact absurd (by assumption) hz
+    refine wpS_copy (ws := x.ows.drop (1 + 4 * i)) (tm := x.tms.getD i []) (F := ?FF) (by xent) hrc hr9 hwd hw8 hlenc h8 ?_
+    intro st
     xrun hk
     have hb1 : (s.regs.rbp.toBitVec - 1#64).toNat = s.regs.rbp.toBitVec.toNat - 1 := by
       have := s.regs.rbp.toBitVec.isLt
@@ -592,13 +643,5 @@ theorem ro_meets_code (V : OutV) {k : Nat} (hk : XInfixAt code k)
   exact (cuts V x R ra t).runs_label
     (fun | .entry => r_entry V hk ha x R ra t | .loop => r_loop V hk x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-/-- **`ib_rule_out_all` meets its contract** (`roC V`), at its place in the reader's reading of the pinned file,
-relative to `ib_alloc`'s stated contract. -/
-theorem ib_rule_out_all_meets (V : OutV) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F11G4_1.fn.ib_rule_out_all k)
-    (ha : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc")) :
-    (roC V).Meets 0 (Kraken.Labels.label! "ib_rule_out_all") :=
-  ro_meets_code V (code_eq_text ▸ hk) ha
 
 end ConLecheX86.Prove.F11.OutAll

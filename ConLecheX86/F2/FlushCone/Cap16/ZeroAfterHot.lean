@@ -63,7 +63,7 @@ theorem zavHot (hroom : SbRoom M F11 Front Lw) :
   have hT' : ConLecheX86.F2.Prove.F9.FlushInst.TiledW (ConLecheX86.F2.Prove.F9.FlushInst.capViewCM F11 Front M Lw) w.s w.g :=
     hT
   have hsbroom := hroom w.s w.g hT'
-  obtain ⟨-, -, -, -, -, -, -, -, harena, -, -, -, -, -, -, -, -, -, -, -, htoppl, -, -, hcap2, -, -, -, -, h5⟩ := hPP
+  obtain ⟨-, -, -, -, -, -, -, -, harena, -, -, -, -, -, -, -, -, -, -, -, htoppl, -, -, hcap2, -, -, -, -, h5, -⟩ := hPP
   obtain ⟨-, -, harena', -, -, -⟩ := hM2
   have hl2 : w.img2.us.length = w.g.o.2.promoLimit.toNat := harena.len.trans hcap2
   have hl' : w.img'.us.length = w.g.o.2.arenaEnd.toNat := by

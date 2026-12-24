@@ -140,32 +140,6 @@ theorem agree_ext {src st st' : Store} {h h1 : Handle} {v : Node} (hwf0 : src.WF
 def rhoAfter (rho : Handle → Handle) (hn h' : Handle) : Handle → Handle :=
   fun u => if u = hn then h' else rho u
 
-/-- **Every handle the renaming already spoke of keeps its image**. -/
-theorem rho_keep {V : Tables} {x : PromoArgs V} {gh : Ghost V} {st' : Store} {hn h' u : Handle}
-    (hwf0 : x.st.WF) (hlive : x.sb ≤ hn → (x.st.node? hn).isSome)
-    (hpw : PromotedW x.st gh.st st' x.sb hn h') (hu : RenOK x gh u) :
-    rhoAfter gh.rho hn h' u = gh.rho u := by
-  unfold rhoAfter
-  by_cases e : u = hn
-  · subst e
-    rw [if_pos rfl]
-    by_cases hlt : u < x.sb
-    · rw [(hpw.1 hlt).1, hu.2 hlt]
-    · have hge : x.sb ≤ u := Nat.le_of_not_lt hlt
-      obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (hlive hge)
-      exact (TopCanon74.promoted_canon hwf0 hv (ConLecheX86.Model.Store.Ext.refl _) (hu.1 hge).2
-        (hpw.2 hge)).symm
-  · rw [if_neg e]
-
-theorem renOK_step {V : Tables} {x : PromoArgs V} {gh gh' : Ghost V} {u : Handle}
-    (hwf0 : x.st.WF) (hwf : gh.st.WF) (hx : gh.st.Ext gh'.st) (hlive : x.sb ≤ u → (x.st.node? u).isSome)
-    (hrho : gh'.rho u = gh.rho u) (h : RenOK x gh u) : RenOK x gh' u := by
-  refine ⟨fun hge => ?_, fun hlt => by rw [hrho]; exact h.2 hlt⟩
-  obtain ⟨hlt, hag⟩ := h.1 hge
-  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (hlive hge)
-  rw [hrho]
-  exact ⟨Nat.lt_of_lt_of_le hlt hx.top, agree_ext hwf0 hv hwf hx hag⟩
-
 /-! ## Part C. Renaming a record: congruence, the value-free part -/
 
 theorem cv_congr {ρ ρ' : Handle → Handle} {cv : CValH} (h : ∀ u ∈ cv.hs, ρ' u = ρ u) :

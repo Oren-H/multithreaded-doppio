@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.MkAppN2
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
@@ -299,7 +298,7 @@ theorem mkAppNKV_of_meets {V : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat} (hro
           | exact V.kept_step hrep.2.2.2.2 hrep.1 hext hstep
           | exact V.kept_step hrep.2.2.2.2 hext hstep)⟩
     have hgeom : ConLecheX86.F2.Prove.F7.KGeom V y.x (imgOf V y.x img') :=
-      ⟨⟨hstep.1.len, hstep.1.top, hstep.1.tabs⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
+      ⟨⟨hstep.1.len, hstep.1.top, hstep.1.tabs, hstep.1.keep⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
     refine Entails.sepExists_right s.regs.rax.toBitVec.toNat (Entails.sepExists_right { y.σ with store := st' }
       (Entails.sepExists_right (imgOf V y.x img') (Entails.sepExists_right y.φ ?_)))
     have hm := post_eq V y t.noMem img' h14 h15 hsi hdx hij hj
@@ -307,13 +306,6 @@ theorem mkAppNKV_of_meets {V : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat} (hro
     rw [hm]
     exact pure_intro ⟨hrun, ⟨rfl, hlive⟩, hkrep, hgeom, hext, Nat.le_refl _,
       ConLecheX86.F2.Prove.F7.KPadsKept.of_old hrep.1.top hstep.1.old⟩
-
-theorem mkAppNK_of_native {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.mk_app_n k) {W : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat}
-    (keep : TablesKeep2 W.T) (hmk : MkApp.mkAppC2.Meets dg (Kraken.Labels.label! "st_mk_app"))
-    (hroom : dg + 32 ≤ nm) (hdg : dg + 32 < 2 ^ 64) :
-    (mkAppNK W nm).Meets 0 (Kraken.Labels.label! "mk_app_n") := by
-  rw [mkAppNK_eq]
-  exact mkAppNKV_of_meets hroom (F2.Prove.F5.MkAppN.mk_app_n_meets hk (ConLecheX86.F2.Prove.F7.KView.withEnv W).T keep hdg hmk)
 
 end Knot
 

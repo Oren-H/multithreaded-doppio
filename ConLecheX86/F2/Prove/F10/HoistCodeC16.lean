@@ -1,5 +1,5 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -182,11 +182,13 @@ pr_hoist__n1_fp:
   leaq 1(%rbx), %rsi
   movq %rsi, 264(%rsp,%rax,8)⸩
 
-/-- `pr_hoist__n1_ix:` (4 instructions). -/
+/-- `pr_hoist__n1_ix:` (6 instructions). -/
 def b10 : Program := ⸨prog|
 pr_hoist__n1_ix:
   movabsq $11400714819323198485, %rax
   imulq %rdx, %rax
+  movq %rax, %r10
+  orq $1, %r10
   movq 56(%rsp), %rcx
   shrq %cl, %rax⸩
 
@@ -198,7 +200,7 @@ pr_hoist__n1_probe:
   je pr_hoist__n1_ins
   cmpl %edx, %esi
   je pr_hoist__h1_next
-  addq $1, %rax
+  addq %r10, %rax
   andq 48(%rsp), %rax
   jmp pr_hoist__n1_probe⸩
 
@@ -256,11 +258,13 @@ pr_hoist__h1_mem:
   leaq 1(%rbx), %rsi
   movq %rsi, 264(%rsp,%rax,8)⸩
 
-/-- `pr_hoist__n2_ix:` (4 instructions). -/
+/-- `pr_hoist__n2_ix:` (6 instructions). -/
 def b15 : Program := ⸨prog|
 pr_hoist__n2_ix:
   movabsq $11400714819323198485, %rax
   imulq %rdx, %rax
+  movq %rax, %r10
+  orq $1, %r10
   movq 56(%rsp), %rcx
   shrq %cl, %rax⸩
 
@@ -272,7 +276,7 @@ pr_hoist__n2_probe:
   je pr_hoist__n2_ins
   cmpl %edx, %esi
   je pr_hoist__h1_step
-  addq $1, %rax
+  addq %r10, %rax
   andq 48(%rsp), %rax
   jmp pr_hoist__n2_probe⸩
 
@@ -521,7 +525,7 @@ pr_hoist__wpush_root:
   movl %edi, (%r13)
   addq $1, 176(%rsp)⸩
 
-/-- `pr_hoist__wl:` (12 instructions). -/
+/-- `pr_hoist__wl:` (14 instructions). -/
 def b33 : Program := ⸨prog|
 pr_hoist__wl:
   cmpq $0, 176(%rsp)
@@ -532,6 +536,8 @@ pr_hoist__wl:
   addq $1, 136(%rsp)
   movabsq $11400714819323198485, %rax
   imulq %rdx, %rax
+  movq %rax, %r10
+  orq $1, %r10
   movq 96(%rsp), %rcx
   shrq %cl, %rax
   movq 80(%rsp), %r8
@@ -547,7 +553,7 @@ pr_hoist__vprobe:
   jne pr_hoist__vins
   cmpl %edx, %esi
   je pr_hoist__wl
-  addq $1, %rax
+  addq %r10, %rax
   andq 88(%rsp), %rax
   jmp pr_hoist__vprobe⸩
 
@@ -639,11 +645,13 @@ pr_hoist__v_const:
   movl 8(%r15,%rdx,4), %edx
   xorl %r11d, %r11d⸩
 
-/-- `pr_hoist__emit:` (5 instructions). -/
+/-- `pr_hoist__emit:` (7 instructions). -/
 def b42 : Program := ⸨prog|
 pr_hoist__emit:
   movabsq $11400714819323198485, %rax
   imulq %rdx, %rax
+  movq %rax, %r10
+  orq $1, %r10
   movq 56(%rsp), %rcx
   shrq %cl, %rax
   movq 40(%rsp), %r8⸩
@@ -656,7 +664,7 @@ pr_hoist__eprobe:
   je pr_hoist__emit_done
   cmpl %edx, %esi
   je pr_hoist__emit_found
-  addq $1, %rax
+  addq %r10, %rax
   andq 48(%rsp), %rax
   jmp pr_hoist__eprobe⸩
 

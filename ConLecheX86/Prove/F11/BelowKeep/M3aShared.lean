@@ -48,32 +48,6 @@ theorem kStateSame_Red_decE (h : Handle) : KStateSame (Red.decE h) := kStateSame
 
 theorem kStateSame_Red_decL (h : Handle) : KStateSame (Red.decL h) := kStateSame_readS _
 
-theorem kStateSame_Red_decEs (hs : List Handle) : KStateSame (Red.decEs hs) := kStateSame_readS _
-
-theorem kStateSame_Red_decLs (hs : List Handle) : KStateSame (Red.decLs hs) := kStateSame_readS _
-
-theorem kStateSame_Red_decNs (hs : List Handle) : KStateSame (Red.decNs hs) := kStateSame_readS _
-
-theorem kStateSame_Red_decCV (cv : CValH) : KStateSame (Red.decCV cv) := kStateSame_readS _
-
-theorem kStateSame_Red_notProofFastD (fe : EnvV) (m : Handle) :
-    KStateSame (Red.notProofFastD fe m) := by
-  unfold Red.notProofFastD
-  refine kStateSame_bind (kStateSame_Red_decE m) (fun _ => ?_)
-  exact kStateSame_bind kStateSame_get (fun _ => kStateSame_pure _)
-
-theorem kStateSame_Red_isProofFastD (fe : EnvV) (m : Handle) :
-    KStateSame (Red.isProofFastD fe m) := by
-  unfold Red.isProofFastD
-  refine kStateSame_bind (kStateSame_Red_decE m) (fun _ => ?_)
-  exact kStateSame_bind kStateSame_get (fun _ => kStateSame_pure _)
-
-theorem kStateSame_Red_formerNeverZeroD (cvT : CValH) (us : List Handle) :
-    KStateSame (Red.formerNeverZeroD cvT us) := by
-  unfold Red.formerNeverZeroD
-  refine kStateSame_bind (kStateSame_Red_decCV cvT) (fun _ => ?_)
-  exact kStateSame_bind (kStateSame_Red_decLs us) (fun _ => kStateSame_pure _)
-
 theorem kStateSame_Red_zeronessNeverD (s : Handle) : KStateSame (Red.zeronessNeverD s) := by
   unfold Red.zeronessNeverD
   exact kStateSame_bind (kStateSame_Red_decL s) (fun _ => kStateSame_pure _)
@@ -81,6 +55,9 @@ theorem kStateSame_Red_zeronessNeverD (s : Handle) : KStateSame (Red.zeronessNev
 theorem kStateSame_Red_fabGuardD (d : Nat) (fab major : Handle) :
     KStateSame (Red.fabGuardD d fab major) := by
   unfold Red.fabGuardD
+  split
+  · exact kStateSame_throw _
+  refine kStateSame_bind (kStateSame_readS _) (fun _ => ?_)
   refine kStateSame_bind (kStateSame_Red_decE fab) (fun _ => ?_)
   exact kStateSame_bind (kStateSame_Red_decE major) (fun _ => kStateSame_pure _)
 
@@ -199,11 +176,11 @@ theorem kExtKeep_unitLikeFieldsH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (ea
     split
     · refine kExtKeep_bind (kExtKeep_isPropTypeH hK fe eager d _) (fun p => ?_)
       split
-      · refine kExtKeep_bind (kExtKeep_Red_mkE _) (fun _ => ?_)
+      · refine kExtKeep_withOpen (fun _ => ?_)
         exact kExtKeep_bind (kExtKeep_Red_inst1 _ _ _) (fun _ => ih _ _)
       · refine kExtKeep_bind (hul d _) (fun q => ?_)
         split
-        · refine kExtKeep_bind (kExtKeep_Red_mkE _) (fun _ => ?_)
+        · refine kExtKeep_withOpen (fun _ => ?_)
           exact kExtKeep_bind (kExtKeep_Red_inst1 _ _ _) (fun _ => ih _ _)
         · exact kExtKeep_pure _
     · exact kExtKeep_pure _
@@ -218,20 +195,35 @@ theorem kExtKeep_unitLikeStructH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (ea
   · exact kExtKeep_unitLikeFieldsH hK fe eager hul _ _ _
   · exact kExtKeep_pure _
 
-/-- `unitLikeLoopH`: the η nesting on its own fuel; it passes itself as the field test. -/
-theorem kExtKeep_unitLikeLoopH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool) :
-    ∀ (fuel d : Nat) (T : Handle), KExtKeep (unitLikeLoopH fe eager K fuel d T) := by
+/-- `unitKeptH`: the kept answer, or the test and the put. -/
+theorem kExtKeep_unitKeptH (fe : EnvV) (eager : Bool) {go : Nat → Handle → RM Bool} (hgo : ∀ d x, KExtKeep (go d x)) (d : Nat) (T : Handle) :
+    KExtKeep (unitKeptH fe eager go d T) := by
+  unfold unitKeptH
+  refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun s => ?_)
+  split
+  · exact kExtKeep_pure _
+  · exact kExtKeep_bind (hgo d T) (fun r => kExtKeep_bind (kExtKeep_putBM fe eager T T r) (fun _ => kExtKeep_pure _))
+
+/-- `unitLikeGoH`: the η nesting on its own fuel; its field test is itself behind the kept answer. -/
+theorem kExtKeep_unitLikeGoH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool) :
+    ∀ (fuel d : Nat) (T : Handle), KExtKeep (unitLikeGoH fe eager K fuel d T) := by
   intro fuel
   induction fuel with
-  | zero => intro d T; unfold unitLikeLoopH; exact kExtKeep_pure _
+  | zero => intro d T; unfold unitLikeGoH; exact kExtKeep_throw _
   | succ fuel ih =>
     intro d T
-    unfold unitLikeLoopH
+    unfold unitLikeGoH
     refine kExtKeep_bind (hK.whnf d T) (fun w => ?_)
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_view w)) (fun v => ?_)
     split
-    · refine kExtKeep_bind (kExtKeep_Red_mkE _) (fun _ => ?_)
+    · refine kExtKeep_withOpen (fun _ => ?_)
       exact kExtKeep_bind (kExtKeep_Red_inst1 _ _ _) (fun _ => ih _ _)
-    · exact kExtKeep_unitLikeStructH hK fe eager (fun d x => ih d x) d w
+    · exact kExtKeep_unitLikeStructH hK fe eager (kExtKeep_unitKeptH fe eager ih) d w
+
+/-- `unitLikeLoopH`: the test behind its kept answers. -/
+theorem kExtKeep_unitLikeLoopH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool) (fuel d : Nat) (T : Handle) :
+    KExtKeep (unitLikeLoopH fe eager K fuel d T) := by
+  unfold unitLikeLoopH
+  exact kExtKeep_unitKeptH fe eager (kExtKeep_unitLikeGoH hK fe eager fuel) d T
 
 end ConLecheX86.Prove.F11.BelowKeep.M3aShared

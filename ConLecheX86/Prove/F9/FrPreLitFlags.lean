@@ -5,9 +5,9 @@ open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Builtin ConLecheX86.Prove.Store
 open ConLecheX86.Model.Layout
-open ConLecheX86.Prove.F1.PgView (LOK intern_litFlags startM_litFlags)
+open ConLecheX86.Prove.F1.PgView (LOK intern_litFlags)
 open ConLecheX86.Prove.F1.Decl (DeclImg)
-open ConLecheX86.Prove.F9.FrPreLCells (wiOf lok_wiOf)
+open ConLecheX86.Prove.F9.FrPreLCells (wiOf)
 
 namespace ConLecheX86.Prove.F9.FrPreLitFlags
 

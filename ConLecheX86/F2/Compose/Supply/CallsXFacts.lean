@@ -1,6 +1,5 @@
 import ConLecheX86.Compose.BridgeF9
 import ConLecheX86.Compose.HostOf
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Prove.Env.FactsOk
@@ -16,7 +15,7 @@ open ConLecheX86.Prove.Store (StoreImg2 StoreImgOK2)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc EnvGeom tableOfK)
 open ConLecheX86.F2.Prove.Env (EnvRep)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St St.rs fvW Outer DG GrowsW NewAtW IfaceWholeLaws IfaceWholeLawsR)
-open ConLecheX86.Prove.F1.Decl (DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclCells DeclRd)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Compose (HostOf)
 open ConLecheX86.Prove.F9.Decl (Iface factsC StackCells)
@@ -190,7 +189,7 @@ theorem factsC_of_factsOkCM [XHost] {L2 : Lim2} (O : Outer L2) (M : ConLecheX86.
     obtain ⟨hsa, _, hea, _⟩ := hwacc hAcc
     refine ⟨hsa, hea, ?_⟩
     show RdOK (y.S + 8192#64) (4 * (y.g : DG O).w.hs.length)
-    exact RdOK.of_wr (hAcc.1.sub 8192 _ hhs)
+    exact hAcc.1.1.sub 8192 _ hhs
   ·
     intro s
     show ConLecheX86.F2.Prove.Env.FactsOk.Mem (ghostM O M L y) ∗ frameM O M L y t.noMem ⊢
@@ -212,31 +211,6 @@ theorem factsC_of_factsOkCM [XHost] {L2 : Lim2} (O : Outer L2) (M : ConLecheX86.
   ·
     intro _ _ he
     exact he.elim
-
-/-! ## The row's deliverable -/
-
-section
-variable [XHost]
-
-theorem factsM_at_text (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (O : Outer L2)
-    {rd : ConLecheX86.Model.Parse.LineReader} {room : ConLecheX86.Model.Parse.Room} {cap : Nat}
-    {preB : ByteArray} (L : IfaceWholeLawsR L2 rd room cap preB) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.env_facts_ok k) :
-    (factsC (ConLecheX86.F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L)).Meets 0
-      (Kraken.Labels.label! "env_facts_ok") :=
-  factsC_of_factsOkCM O M L (ConLecheX86.F2.Prove.Env.FactsOk.env_facts_ok_meets hk)
-    (fun _ _ h => h.2.2.1.envDec) (fun _ _ h => h.2.2.2.1.wkOK)
-
-variable {code ro : Program}
-
-theorem facts_at_call [HostOf code ro]
-    (hfacts : ConLecheX86.Text.F2.fn.env_facts_ok <:+: code) (a : CallArgs) :
-    (factsC (ConLecheX86.F2.Compose.ValueM.IM a)).Meets 0 (Kraken.Labels.label! "env_facts_ok") := by
-  obtain ⟨k, hk⟩ := HostOf.placed (ro := ro) hfacts
-  rw [ConLecheX86.F2.Compose.ValueM.IM_eq a]
-  exact factsM_at_text (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M _ _ hk
-
-end
 
 end ConLecheX86.F2.Compose.Supply.CallsXFacts
 

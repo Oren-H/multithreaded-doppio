@@ -26,12 +26,6 @@ theorem node?_lt_two {st : Store} (hwf : st.WF2) (h : Nat) (hh : h < 2) : st.nod
   rw [nodes_lt_two hwf h hh]
   rfl
 
-/-- Nothing counts below unit 2. -/
-theorem nodeCount_two {st : Store} (hwf : st.WF2) (p : Node → Bool) : nodeCount st 2 p = 0 := by
-  rw [show (2 : Nat) = 1 + 1 from rfl, nodeCount_pad (nodes_lt_two hwf 1 (by omega)),
-    show (1 : Nat) = 0 + 1 from rfl, nodeCount_pad (nodes_lt_two hwf 0 (by omega))]
-  rfl
-
 /-- **The store cut below unit 2 decodes nothing.** -/
 theorem node?_cutTo_two {st : Store} (hwf : st.WF2) (h : Handle) : (cutTo st 2).node? h = none := by
   rw [cutTo, ConLecheX86.Link.restrict_node?]
@@ -65,6 +59,22 @@ theorem hotOKx_clear2 {keyOf : Node → Option (BitVec 64)} {Ex : HotImg → Nat
     ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyOf Ex (cutTo st 2) (clearHot t) :=
   ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK (hotOK_clear2 hwf t hlg hlg56 hlim)
 
+/-- The same for T_APP, whose path is the fixed sequence of places. -/
+theorem hotOKs_clear2 {keyOf : Node → Option (BitVec 64)} {Ex : HotImg → Nat → Node → Prop} {st : Store} (hwf : st.WF2)
+    (t : HotImg) (hlg : 1 ≤ t.lg) (hlg31 : t.lg ≤ 31) (hlim : t.limit < t.n)
+    (hn : t.near ≤ t.limit) :
+    ConLecheX86.Hand.Prove.Store.HotSeq.HotOKs keyOf Ex (cutTo st 2) (clearHot t) :=
+  .of_empty (hotOKx_clear2 (keyOf := keyOf) (Ex := Ex) hwf t hlg (Nat.le_trans hlg31 (by decide)) hlim) hlg31 hn
+    (fun i _ => clearHot_slot t i) (node?_cutTo_two hwf)
+
+/-- The same for T_LAM and T_PI, whose paths are fixed sequences of places too. -/
+theorem hotOKw_clear2 {W : ConLecheX86.Hand.Prove.Store.HotWay.Way} {keyOf : Node → Option (BitVec 64)} {Ex : HotImg → Nat → Node → Prop} {st : Store} (hwf : st.WF2)
+    (t : HotImg) (hlg : 1 ≤ t.lg) (hlg31 : t.lg ≤ 31) (hlim : t.limit < t.n)
+    (hf : t.near ≤ t.n) :
+    ConLecheX86.Hand.Prove.Store.HotWay.HotOKw W keyOf Ex (cutTo st 2) (clearHot t) :=
+  .of_empty (hotOKx_clear2 (keyOf := keyOf) (Ex := Ex) hwf t hlg (Nat.le_trans hlg31 (by decide)) hlim) hlg31 hf
+    (fun i _ => clearHot_slot t i) (node?_cutTo_two hwf)
+
 /-- No node below unit 2, none entered. -/
 theorem enterCount_two {st : Store} (hwf : st.WF2) (keyOf : Node → Option (BitVec 64)) : enterCount st 2 keyOf = 0 := by
   rw [show (2 : Nat) = 1 + 1 from rfl, enterCount_pad (nodes_lt_two hwf 1 (by omega)),
@@ -77,10 +87,10 @@ theorem genEnterCount_two {st : Store} (hwf : st.WF2) : genEnterCount st 2 = 0 :
   rfl
 
 /-- **An empty T_GEN stands for the store cut below 2**. -/
-theorem genOK_clear2 {st : Store} (hwf : st.WF2) (t : GenImg) (hg : GenOKx st t) :
+theorem genOK_clear2 {st : Store} (hwf : st.WF2) (t : GenImg) (hg : GenGeo t) :
     GenOKx (cutTo st 2) (clearGen t) where
-  lg_pos := hg.lg_pos
-  lg_le := hg.lg_le
+  lg_pos := Nat.le_trans (by decide) hg.lg_ge3
+  lg_le31 := hg.lg_le31
   len := clearGen_len t
   count := (occ_clearGen t).symm
   limit := Nat.zero_le _
@@ -95,6 +105,8 @@ theorem genOK_clear2 {st : Store} (hwf : st.WF2) (t : GenImg) (hg : GenOKx st t)
   lg_ge3 := hg.lg_ge3
   al8 := hg.al8
   nowrap := hg.nowrap
+  flg_ge3 := hg.flg_ge3
+  flg_le := hg.flg_le
 
 /-- The image after the three hot tables are zeroed (the arena units are not touched by the calls). -/
 def clearImg2 (img : StoreImg2) : StoreImg2 :=
@@ -106,16 +118,18 @@ def clearImg2 (img : StoreImg2) : StoreImg2 :=
 
 /-- **The scan's invariant at its first handle, unit 2**. -/
 theorem scanInv2_two {st : Store} {img : StoreImg2} {g : GenImg} (sb : Nat)
-    (hok : GenImgsOK2 st img g) : ScanInv2 st sb 2 2 img (clearImg2 img) g (clearGen g) where
+    (hok : NodesOK2 st img g) : ScanInv2 st sb 2 2 img (clearImg2 img) g (clearGen g) where
   tables :=
-    { tapp := hotOKx_clear2 hok.1.wf2 _ hok.1.tapp.lg_pos hok.1.tapp.lg_le hok.1.tapp.limit_lt
-      tlam := hotOKx_clear2 hok.1.wf2 _ hok.1.tlam.lg_pos hok.1.tlam.lg_le hok.1.tlam.limit_lt
-      tpi := hotOKx_clear2 hok.1.wf2 _ hok.1.tpi.lg_pos hok.1.tpi.lg_le hok.1.tpi.limit_lt
-      tgen := genOK_clear2 hok.1.wf2 _ hok.2.1
+    { tapp := hotOKs_clear2 hok.1.wf2 _ hok.2.1.tapp.lg_pos hok.2.1.tapp.lg_le31 hok.2.1.tapp.limit_lt hok.2.1.near_app
+      tlam := hotOKw_clear2 hok.1.wf2 _ hok.2.1.tlam.lg_pos hok.2.1.tlam.lg_le31 hok.2.1.tlam.limit_lt hok.2.1.tlam.near_le
+      tpi := hotOKw_clear2 hok.1.wf2 _ hok.2.1.tpi.lg_pos hok.2.1.tpi.lg_le31 hok.2.1.tpi.limit_lt hok.2.1.tpi.near_le
+      tgen := genOK_clear2 hok.1.wf2 _ hok.2.1.tgen
       base_app := ⟨rfl, rfl⟩
       base_lam := ⟨rfl, rfl⟩
       base_pi := ⟨rfl, rfl⟩
-      base_gen := ⟨rfl, rfl⟩ }
+      base_gen := ⟨rfl, rfl⟩
+      kept := ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+      keep := ⟨rfl, rfl⟩ }
   room :=
     { count_app := by
         show (0 : Nat) = enterCount st 2 keyApp
@@ -190,36 +204,34 @@ theorem scanInv2_two {st : Store} {img : StoreImg2} {g : GenImg} (sb : Nat)
   top := rfl
   limit := rfl
 
-/-- T_APP's cells in the store's form (the count word holds the room left `limit - count`), as words. -/
-theorem hotCells_words_room (S o0 o1 o2 o3 o4 : BitVec 64) (t : HotImg) (hlen : t.slots.length = t.n)
-    (hlg : 1 ≤ t.lg) :
-    HotCells S o0 o1 o2 o3 o4 { t with count := t.limit - t.count } =
-      (((S + o0) ↦₆₄ t.base) ∗ ((S + o1) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 4)) ∗
-        ((S + o2) ↦₆₄ BitVec.ofNat 64 (62 - t.lg)) ∗ ((S + o3) ↦₆₄ BitVec.ofNat 64 (t.limit - t.count)) ∗
-        ((S + o4) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ (t.base ↦₆₄* join32 t.slots)) :=
-  hotCells_words S o0 o1 o2 o3 o4 { t with count := t.limit - t.count } hlen hlg
+/-- A hot table's slots as 64-bit words: what a call of `cap_zero_seen` is handed. -/
+theorem slots_words (t : HotImg) (hlen : t.slots.length = t.n) (hlg : 1 ≤ t.lg) :
+    ConLecheX86.Prove.Store.pointsToWords32 t.base t.slots = (t.base ↦₆₄* join32 t.slots) := by
+  have heven : t.slots.length % 2 = 0 := by
+    rw [hlen]
+    obtain ⟨j, hj⟩ : ∃ j, t.lg = j + 1 := ⟨t.lg - 1, by omega⟩
+    simp only [HotImg.n, hj, Nat.pow_succ]
+    omega
+  rw [store32_eq_heap32, hot_cells_as_words t.base t.slots heven]
 
-/-- T_APP's cells in the store's form once zeroed: the room left is the limit. -/
-theorem hotCells_cleared_room (S o0 o1 o2 o3 o4 : BitVec 64) (t : HotImg) (hlg : 1 ≤ t.lg) :
-    HotCells S o0 o1 o2 o3 o4 { clearHot t with count := (clearHot t).limit - (clearHot t).count } =
-      (((S + o0) ↦₆₄ t.base) ∗ ((S + o1) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 4)) ∗
-        ((S + o2) ↦₆₄ BitVec.ofNat 64 (62 - t.lg)) ∗ ((S + o3) ↦₆₄ BitVec.ofNat 64 t.limit) ∗
-        ((S + o4) ↦₆₄ BitVec.ofNat 64 t.limit) ∗
-        (t.base ↦₆₄* List.replicate (t.n / 2) 0#64)) := by
+/-- The same slots once zeroed. -/
+theorem slots_cleared (t : HotImg) (hlg : 1 ≤ t.lg) :
+    ConLecheX86.Prove.Store.pointsToWords32 (clearHot t).base (clearHot t).slots = (t.base ↦₆₄* List.replicate (t.n / 2) 0#64) := by
   obtain ⟨j, hj⟩ : ∃ j, t.lg = j + 1 := ⟨t.lg - 1, by omega⟩
   have hn : t.n = 2 * 2 ^ j := by simp only [HotImg.n, hj, Nat.pow_succ]; omega
   have hhalf : 2 * (t.n / 2) = t.n := by omega
-  have hdiv : 2 * (2 ^ t.lg / 2) = 2 ^ t.lg := by simp only [HotImg.n] at hhalf; omega
-  unfold HotCells
-  simp only [clearHot, HotImg.n, Nat.sub_zero]
-  rw [show (List.replicate (2 ^ t.lg) (0#32)) = List.replicate (2 * (2 ^ t.lg / 2)) (0#32) by rw [hdiv],
-    store32_eq_heap32, ← zero_words_as_cells t.base (2 ^ t.lg / 2)]
+  show ConLecheX86.Prove.Store.pointsToWords32 t.base (List.replicate t.n 0#32) = _
+  rw [show List.replicate t.n (0#32) = List.replicate (2 * (t.n / 2)) (0#32) by rw [hhalf],
+    store32_eq_heap32, ← zero_words_as_cells t.base (t.n / 2)]
+
+/-- A cleared table: the room left is the limit. -/
+theorem clearHot_room (t : HotImg) : (clearHot t).limit - (clearHot t).count = t.limit := rfl
 
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code2 k)
-    (hzw : ZeroSide.zwC.Meets 0 (Kraken.Labels.label! "cap_zero_words"))
+    (hzw : ZeroSide.zwC.Meets 0 (Kraken.Labels.label! "cap_zero_seen"))
     (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) .entry := by
   xenter hk
@@ -227,20 +239,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt code2 k)
   have hargsC : capRehashC2.args x s := hargs
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
   obtain ⟨hA, hG⟩ := hacc
-  obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hA
+  obtain ⟨hwS, hwB, hwA, hwL, hwP, hwV⟩ := hA
   have hwG : WrOK x.g.base (8 * x.g.n) := hG
   have h14 : s.regs.r14 = t.regs.r14 := hsaved.2.2.2.2.1
   have h15 : s.regs.r15 = t.regs.r15 := hsaved.2.2.2.2.2
   have hP32 : x.P ≤ 2 ^ 32 :=
     Nat.le_trans hpt (by rw [hok.1.top]; exact Nat.le_trans hok.1.wf2.top_le hok.1.wf2.cap_le)
-  have hlenA : x.img.tapp.slots.length = x.img.tapp.n := hok.1.tapp.len
-  have hlenL : x.img.tlam.slots.length = x.img.tlam.n := hok.1.tlam.len
-  have hlenP : x.img.tpi.slots.length = x.img.tpi.n := hok.1.tpi.len
+  have hlenA : x.img.tapp.slots.length = x.img.tapp.n := hok.2.1.tapp.len
+  have hlenL : x.img.tlam.slots.length = x.img.tlam.n := hok.2.1.tlam.len
+  have hlenP : x.img.tpi.slots.length = x.img.tpi.n := hok.2.1.tpi.len
   rw [capRehashC2_pre, frame16]
-  simp only [StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, GenCells, TierCells]
-  rw [hotCells_words_room _ _ _ _ _ _ x.img.tapp hlenA (by have := hz.lg_app; omega),
-    hotCells_words_room _ _ _ _ _ _ x.img.tlam hlenL (by have := hz.lg_lam; omega),
-    hotCells_words_room _ _ _ _ _ _ x.img.tpi hlenP (by have := hz.lg_pi; omega), ← h14, ← h15]
+  simp only [StoreCellsAt2, GenCells, TierCells]
+  rw [slots_words x.img.tapp hlenA (by have := hz.lg_app; omega),
+    slots_words x.img.tlam hlenL (by have := hz.lg_lam; omega),
+    slots_words x.img.tpi hlenP (by have := hz.lg_pi; omega), ← h14, ← h15]
   xrun hk
   xcallHe hzw with (⟨x.img.tapp.base, join32 x.img.tapp.slots⟩ : ZeroSide.ZwArgs) (frame := F0)
   case hd => omega
@@ -252,7 +264,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code2 k)
   case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
   case hdf => exact hdf
   case hargs =>
-    exact zwArgs_hot x.img.tapp _ hlenA hz.lg_app hok.1.tapp.lg_le hz.al_app hz.wrap_app rfl rfl
+    exact zwArgs_hot x.img.tapp _ hlenA hz.lg_app (Nat.le_trans hok.2.1.tapp.lg_le31 (by decide)) hz.al_app hz.wrap_app rfl rfl
   case hacc => exact zwAcc_hot x.img.tapp _ hlenA hz.lg_app hwA
   case hstk => exact stackAt_call hstk16
   case hend => intro _ _ _ hends _; exact hends.elim
@@ -270,7 +282,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code2 k)
     case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
     case hdf => rfl
     case hargs =>
-      exact zwArgs_hot x.img.tlam _ hlenL hz.lg_lam hok.1.tlam.lg_le hz.al_lam hz.wrap_lam rfl rfl
+      exact zwArgs_hot x.img.tlam _ hlenL hz.lg_lam (Nat.le_trans hok.2.1.tlam.lg_le31 (by decide)) hz.al_lam hz.wrap_lam rfl rfl
     case hacc => exact zwAcc_hot x.img.tlam _ hlenL hz.lg_lam hwL
     case hstk => exact stackAt_call hstk16
     case hend => intro _ _ _ hends _; exact hends.elim
@@ -288,7 +300,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code2 k)
       case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
       case hdf => rfl
       case hargs =>
-        exact zwArgs_hot x.img.tpi _ hlenP hz.lg_pi hok.1.tpi.lg_le hz.al_pi hz.wrap_pi rfl rfl
+        exact zwArgs_hot x.img.tpi _ hlenP hz.lg_pi (Nat.le_trans hok.2.1.tpi.lg_le31 (by decide)) hz.al_pi hz.wrap_pi rfl rfl
       case hacc => exact zwAcc_hot x.img.tpi _ hlenP hz.lg_pi hwP
       case hstk => exact stackAt_call hstk16
       case hend => intro _ _ _ hends _; exact hends.elim
@@ -306,8 +318,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code2 k)
         case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
         case hdf => rfl
         case hargs =>
-          exact zwArgs_gen x.g _ hok.2.1.len hz.lg_gen hok.2.1.lg_le hz.al_gen hz.wrap_gen rfl rfl
-        case hacc => exact zwAcc_gen x.g _ hok.2.1.len hwG
+          exact zwArgs_gen x.g _ hok.2.1.tgen.len hz.lg_gen (Nat.le_trans hok.2.1.tgen.lg_le31 (by decide)) hz.al_gen hz.wrap_gen rfl rfl
+        case hacc => exact zwAcc_gen x.g _ hok.2.1.tgen.len hwG
         case hstk => exact stackAt_call hstk16
         case hend => intro _ _ _ hends _; exact hends.elim
         case hret =>
@@ -323,7 +335,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code2 k)
             · exact hsaved
             · rfl
             · exact hkept
-            · exact ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩
+            · exact ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩
             · show RdOK (s.regs.rsp.toBitVec - 8#64 + 8#64) 8
               have e : s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec := by bv_omega
               have e2 : s.regs.rsp.toBitVec - (s.regs.rsp.toBitVec - BitVec.ofNat 64 16)
@@ -351,16 +363,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt code2 k)
             have ljP : (join32 x.img.tpi.slots).length = x.img.tpi.n / 2 := by
               rw [length_join32 _ (by rw [hlenP, show x.img.tpi.n = 16 * cP from hcP]; omega), hlenP]
             simp only [zwC_post_eq] at hm
-            rw [ljA, ljL, ljP, hok.2.1.len] at hm
+            rw [ljA, ljL, ljP, hok.2.1.tgen.len] at hm
             refine SepProp.Satisfies.mono ?_ hm
             simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, TierCells, clearImg2, O_PROMO_TOP, O_SCR_BASE]
-            rw [hotCells_cleared_room _ _ _ _ _ _ x.img.tapp (by have := hz.lg_app; omega),
-              hotCells_cleared_room _ _ _ _ _ _ x.img.tlam (by have := hz.lg_lam; omega),
-              hotCells_cleared_room _ _ _ _ _ _ x.img.tpi (by have := hz.lg_pi; omega), genCells_cleared]
+            rw [slots_cleared x.img.tapp (by have := hz.lg_app; omega),
+              slots_cleared x.img.tlam (by have := hz.lg_lam; omega),
+              slots_cleared x.img.tpi (by have := hz.lg_pi; omega), genCells_cleared]
             rw [show s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec from by bv_omega,
               show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 from by bv_omega,
-              frame16, show (clearHot x.img.tapp).n = x.img.tapp.n from rfl,
-              show (clearHot x.img.tapp).limit = x.img.tapp.limit from rfl,
+              frame16, clearHot_room, clearHot_room, clearHot_room, show (clearHot x.img.tapp).n = x.img.tapp.n from rfl,
+              show (clearHot x.img.tapp).limit = x.img.tapp.limit from rfl, show (clearHot x.img.tapp).near = x.img.tapp.near from rfl,
+              show (clearHot x.img.tapp).base = x.img.tapp.base from rfl, show (clearHot x.img.tlam).near = x.img.tlam.near from rfl,
+              show (clearHot x.img.tlam).base = x.img.tlam.base from rfl, show (clearHot x.img.tlam).limit = x.img.tlam.limit from rfl,
+              show (clearHot x.img.tpi).near = x.img.tpi.near from rfl, show (clearHot x.img.tpi).base = x.img.tpi.base from rfl,
+              show (clearHot x.img.tpi).limit = x.img.tpi.limit from rfl,
               show (clearHot x.img.tlam).n = x.img.tlam.n from rfl,
               show (clearHot x.img.tpi).n = x.img.tpi.n from rfl]
             xnormt

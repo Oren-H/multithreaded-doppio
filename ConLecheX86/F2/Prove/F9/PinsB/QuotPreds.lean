@@ -2,7 +2,6 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -85,8 +84,6 @@ quot_preds_ok__out:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.quot_preds_ok := by rfl
 
 variable [XHost]
 
@@ -323,10 +320,5 @@ theorem quotPreds_meets_code {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hF x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem quot_preds_ok_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.quot_preds_ok k)
-    (hF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) :
-    quotPredsC.Meets 0 (Kraken.Labels.label! "quot_preds_ok") :=
-  quotPreds_meets_code (code_eq_text ▸ hk) hF
 
 end ConLecheX86.F2.Prove.F9.PinsB.QuotPreds

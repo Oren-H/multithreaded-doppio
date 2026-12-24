@@ -1,7 +1,7 @@
 import ConLecheX86.Prove.F1.PaIndBuildFacts
-import ConLecheX86.Prove.F1.PaIndBuildFactsSum
 import ConLecheX86.Prove.F1.PaIndBuildFactsL
 import ConLecheX86.Prove.F1.PaIndBuildTyF
+import ConLecheX86.Prove.F1.GivenStep
 
 open Kraken.X64
 
@@ -9,7 +9,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.Exit
-open ConLecheX86.Prove.F1 (end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
+open ConLecheX86.Prove.F1 (Bnd Look lpCv lpTy lpCt lpRc end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
   OptBoolAt flagsMask)
 
 namespace ConLecheX86.Prove.F1.PaIndBuild
@@ -47,7 +47,8 @@ theorem ty_mem_absent {x : Args} {R : SepProp} {ra : Int64} {t s : MachineData} 
                       (s.regs.r14.toBitVec + 1112#64) ↦₆₄ x.d.bb ∗
                         (s.regs.r14.toBitVec + 1120#64) ↦₆₄ BitVec.ofNat 64 (tp + w) ∗
                           (s.regs.r14.toBitVec + 1128#64) ↦₆₄ BitVec.ofNat 64 x.d.bcap ∗ x.d.db ↦₆₄* x.d.dw) ∗
-                (x.lb + BitVec.ofNat 64 (8 * off)) ↦₆₄* List.take x.tys[i].cv.levelParams.length (List.drop off x.LW)) ∗
+                (x.lb + BitVec.ofNat 64 (8 * off)) ↦₆₄* List.take x.tys[i].cv.levelParams.length (List.drop off x.LW) ∗
+                  memRegion (s.regs.r14.toBitVec + 4040#64) 4) ∗
             (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗
                 (t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec ∗
                   (t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.rbp.toBitVec ∗
@@ -84,7 +85,7 @@ theorem ty_tail {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     (hrl : RulesLt x) (hbp : s.regs.rbp.toBitVec.toNat = x.tys.length - i)
     (hbx : s.regs.rbx.toBitVec = x.ib + BitVec.ofNat 64 (8 * (x.o + 20 * i)))
     (h12 : s.regs.r12.toBitVec = x.d.bb + BitVec.ofNat 64 (8 * mpos x i 0))
-    (hdone : List.mapM (tyInfo x.p) (List.take i x.tys) = Except.ok done) (hmw : membersWords done = 4 * i)
+    (hdone : List.mapM (tyInfo x.p x.w) (List.take i x.tys) = Except.ok done) (hmw : membersWords done = 4 * i)
     (hblk : Blk x ws tp done) (hsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64) (h13 : s.regs.r13 = t.regs.rdi)
     (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15) (hdf : s.df = false) (hkept : Kept t s)
     (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hstk : StackAt 48 t.regs.rsp.toBitVec) (hin : InOK x)
@@ -118,7 +119,7 @@ theorem ty_tail {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     (hfP : OptBoolAt (wn x.IW (x.o + 20 * i + 17)) x.tys[i].hasProjections)
     (hfE : OptBoolAt (wn x.IW (x.o + 20 * i + 18)) x.tys[i].hasEta)
     (hfL : OptBoolAt (wn x.IW (x.o + 20 * i + 19)) x.tys[i].hasLargeElim)
-    (hcv : cvH x.p x.tys[i].cv =
+    (hcv : cvH x.p (lpCv x.w x.tys[i].cv) =
       Except.ok { name := wn x.IW (x.o + 20 * i + 10), lps := hs, type := wn x.IW (x.o + 20 * i + 14) })
     (hkeep : BlkKeep ws ws1 tp) (hlen1 : ws1.length = ws.length) (hat : LpsAt ws1 (tp + w) tp hs)
     (hTP : tp + w ≤ x.d.bcap) (hW1 : 1 ≤ w) :
@@ -170,7 +171,8 @@ theorem ty_tail {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
                         (s.regs.r14.toBitVec + 1120#64) ↦₆₄ BitVec.ofNat 64 (tp + w) ∗
                           (s.regs.r14.toBitVec + 1128#64) ↦₆₄ BitVec.ofNat 64 x.d.bcap ∗
                             x.d.db ↦₆₄* x.d.dw ∗ x.d.bb ↦₆₄* ws1) ∗
-                (x.lb + BitVec.ofNat 64 (8 * off)) ↦₆₄* List.take x.tys[i].cv.levelParams.length (List.drop off x.LW)) ∗
+                (x.lb + BitVec.ofNat 64 (8 * off)) ↦₆₄* List.take x.tys[i].cv.levelParams.length (List.drop off x.LW) ∗
+                  memRegion (s.regs.r14.toBitVec + 4040#64) 4) ∗
             (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗
                 (t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec ∗
                   (t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.rbp.toBitVec ∗
@@ -197,11 +199,68 @@ theorem ty_tail {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   have hn1 : (s'.regs.rax.toBitVec <<< 32 ||| x.IW.getD (x.o + 20 * i + 10) 0#64).toNat % 2 ^ 32 =
       wn x.IW (x.o + 20 * i + 10) := by
     rw [hw1]; simp only [wn] at hnm32 ⊢; omega
-  have hty1 : tyInfo x.p x.tys[i] = .ok (CInfoH.indInfo ⟨wn x.IW (x.o + 20 * i + 10), hs, wn x.IW (x.o + 20 * i + 14)⟩
+  have hty1 : tyInfo x.p x.w x.tys[i] = .ok (CInfoH.indInfo ⟨wn x.IW (x.o + 20 * i + 10), hs, wn x.IW (x.o + 20 * i + 14)⟩
       { flags := x.tys[i].flags }) := by
     simp only [tyInfo, hcv]; rfl
-  xrun hk
+  have hq20 : x.o + 20 * i + 20 ≤ x.IW.length := by omega
+  have hqI : ∀ c : Nat, c < 20 → x.o + 20 * i + c < x.IW.length := fun c hc => Nat.lt_of_lt_of_le (Nat.add_lt_add_left hc _) hq20
+  have eI : ∀ (c : Nat) (e : BitVec 64), c < 20 → e.toNat = 8 * c → (s.regs.rbx.toBitVec + e - x.ib).toNat = 8 * (x.o + 20 * i + c) :=
+    fun c e hc he => Given.off_at hbxn he (hqI c hc) hib
+  have eI0 : (s.regs.rbx.toBitVec - x.ib).toNat = 8 * (x.o + 20 * i) := Given.off_at0 hbxn (hqI 0 (by decide)) hib
+  have hqQ : ∀ c : Nat, c < 4 → mpos x i 0 + c < x.d.bcap := fun c hc =>
+    Nat.lt_of_lt_of_le (Nat.add_lt_add_left hc _) (Nat.le_trans hmp htpc)
+  have hqW : ∀ c : Nat, c < 4 → mpos x i 0 + c < ws1.length := by rw [hlen1, hbl]; exact hqQ
+  have eQ : ∀ (c : Nat) (e : BitVec 64), c < 4 → e.toNat = 8 * c → (s.regs.r12.toBitVec + e - x.d.bb).toNat = 8 * (mpos x i 0 + c) :=
+    fun c e hc he => Given.off_at h12n he (hqQ c hc) hbb
+  have eQ0 : (s.regs.r12.toBitVec - x.d.bb).toNat = 8 * mpos x i 0 := Given.off_at0 h12n (hqQ 0 (by decide)) hbb
+  have hBB' : WrOK x.d.bb (8 * x.d.bcap) := hbw ▸ hBB
+  have a0 : RdOK s.regs.rbx.toBitVec 8 := RdOK.within hIW (by rw [eI0]; exact Nat.mul_le_mul_left 8 (hqI 0 (by decide)))
+  have a10 : RdOK (s.regs.rbx.toBitVec + 80#64) 8 := Given.acc_at 80#64 hIW (eI 10 80#64 (by decide) rfl)
+    (Nat.mul_le_mul_left 8 (hqI 10 (by decide)))
+  have a14 : RdOK (s.regs.rbx.toBitVec + 112#64) 8 := Given.acc_at 112#64 hIW (eI 14 112#64 (by decide) rfl)
+    (Nat.mul_le_mul_left 8 (hqI 14 (by decide)))
+  have a15 : RdOK (s.regs.rbx.toBitVec + 120#64) 8 := Given.acc_at 120#64 hIW (eI 15 120#64 (by decide) rfl)
+    (Nat.mul_le_mul_left 8 (hqI 15 (by decide)))
+  have a16 : RdOK (s.regs.rbx.toBitVec + 128#64) 8 := Given.acc_at 128#64 hIW (eI 16 128#64 (by decide) rfl)
+    (Nat.mul_le_mul_left 8 (hqI 16 (by decide)))
+  have a17 : RdOK (s.regs.rbx.toBitVec + 136#64) 8 := Given.acc_at 136#64 hIW (eI 17 136#64 (by decide) rfl)
+    (Nat.mul_le_mul_left 8 (hqI 17 (by decide)))
+  have a18 : RdOK (s.regs.rbx.toBitVec + 144#64) 8 := Given.acc_at 144#64 hIW (eI 18 144#64 (by decide) rfl)
+    (Nat.mul_le_mul_left 8 (hqI 18 (by decide)))
+  have a19 : RdOK (s.regs.rbx.toBitVec + 152#64) 8 := Given.acc_at 152#64 hIW (eI 19 152#64 (by decide) rfl)
+    (Nat.mul_le_mul_left 8 (hqI 19 (by decide)))
+  have b0 : WrOK s.regs.r12.toBitVec 8 := WrOK.within hBB' (by rw [eQ0]; exact Nat.mul_le_mul_left 8 (hqQ 0 (by decide)))
+  have b1 : WrOK (s.regs.r12.toBitVec + 8#64) 8 := Given.wac_at 8#64 hBB' (eQ 1 8#64 (by decide) rfl)
+    (Nat.mul_le_mul_left 8 (hqQ 1 (by decide)))
+  have b2 : WrOK (s.regs.r12.toBitVec + 16#64) 8 := Given.wac_at 16#64 hBB' (eQ 2 16#64 (by decide) rfl)
+    (Nat.mul_le_mul_left 8 (hqQ 2 (by decide)))
+  have b3 : WrOK (s.regs.r12.toBitVec + 24#64) 8 := Given.wac_at 24#64 hBB' (eQ 3 24#64 (by decide) rfl)
+    (Nat.mul_le_mul_left 8 (hqQ 3 (by decide)))
+  refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 80#64 (by xent) (eI 10 80#64 (by decide) rfl)
+    (hqI 10 (by decide))) (fun _ => ?_)
+  xstep 2
+  refine Given.wpS_wr (Given.wr_at (a := x.d.bb) (r := s.regs.r12.toBitVec) (ws := ws1)
+    8#64 (s'.regs.rax.toBitVec <<< 32 ||| x.IW.getD ((s.regs.rbx.toBitVec + 80#64 - x.ib).toNat / 8) 0#64) (by xent) (eQ 1 8#64 (by decide) rfl)
+    (by simpa only [List.length_set] using hqW 1 (by decide))) (fun _ => ?_)
+  xstep 1
+  refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 112#64 (by xent) (eI 14 112#64 (by decide) rfl)
+    (hqI 14 (by decide))) (fun _ => ?_)
+  xstep 1
+  refine Given.wpS_wr (Given.wr_at (a := x.d.bb) (r := s.regs.r12.toBitVec) (ws := ws1.set ((s.regs.r12.toBitVec + 8#64 - x.d.bb).toNat / 8) (s'.regs.rax.toBitVec <<< 32 ||| x.IW.getD ((s.regs.rbx.toBitVec + 80#64 - x.ib).toNat / 8) 0#64))
+    16#64 (x.IW.getD ((s.regs.rbx.toBitVec + 112#64 - x.ib).toNat / 8) 0#64) (by xent) (eQ 2 16#64 (by decide) rfl)
+    (by simpa only [List.length_set] using hqW 2 (by decide))) (fun _ => ?_)
+  xstep 1
+  refine Given.wpS_wr (Given.wr_at (a := x.d.bb) (r := s.regs.r12.toBitVec) (ws := (ws1.set ((s.regs.r12.toBitVec + 8#64 - x.d.bb).toNat / 8) (s'.regs.rax.toBitVec <<< 32 ||| x.IW.getD ((s.regs.rbx.toBitVec + 80#64 - x.ib).toNat / 8) 0#64)).set ((s.regs.r12.toBitVec + 16#64 - x.d.bb).toNat / 8) (x.IW.getD ((s.regs.rbx.toBitVec + 112#64 - x.ib).toNat / 8) 0#64))
+    24#64 0#64 (by xent) (eQ 3 24#64 (by decide) rfl)
+    (by simpa only [List.length_set] using hqW 3 (by decide))) (fun _ => ?_)
+  xstep 2
+  refine Given.wpS_rd (Given.rd_at0 (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) (by xent) eI0 (hqI 0 (by decide))) (fun _ => ?_)
+  xstep 4
   ·
+    refine Given.exit_wr (Given.wr_at0 (a := x.d.bb) (r := s.regs.r12.toBitVec)
+      (ws := ((ws1.set ((s.regs.r12.toBitVec + 8#64 - x.d.bb).toNat / 8) (s'.regs.rax.toBitVec <<< 32 ||| x.IW.getD ((s.regs.rbx.toBitVec + 80#64 - x.ib).toNat / 8) 0#64)).set ((s.regs.r12.toBitVec + 16#64 - x.d.bb).toNat / 8) (x.IW.getD ((s.regs.rbx.toBitVec + 112#64 - x.ib).toNat / 8) 0#64)).set ((s.regs.r12.toBitVec + 24#64 - x.d.bb).toNat / 8) 0#64)
+      1#64 (by xent) eQ0 (by simp only [List.length_set]; exact hqW 0 (by decide))) (fun hw0 => ?_)
+    xrun hk
     rename_i hb
     have hne : flagsMask x.tys[i] ≠ 63488 := by
       intro h
@@ -211,7 +270,7 @@ theorem ty_tail {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     have h0 : (1#64 : BitVec 64).toNat = 1 + flagBits x.tys[i].flags := by rw [flags_none hne]; rfl
     xcut (.ty (i + 1) ((((ws1.set (mpos x i 0 + 1) (s'.regs.rax.toBitVec <<< 32 ||| x.IW.getD (x.o + 20 * i + 10) 0#64)).set
       (mpos x i 0 + 2) (x.IW.getD (x.o + 20 * i + 14) 0#64)).set (mpos x i 0 + 3) 0#64).set (mpos x i 0) 1#64) (tp + w))
-    · refine ⟨⟨hsp, h13, h14, h15, rfl, hkept, hal, hstk, hin, hacc0, a1, a2, a3⟩, hrl, hil, ?_, ?_, ?_,
+    · refine ⟨⟨hsp, h13, h14, h15, rfl, ⟨hkept.1, hkept.2.1, hkept.2.2.1, hkept.2.2.2⟩, hal, hstk, hin, hacc0, a1, a2, a3⟩, hrl, hil, ?_, ?_, ?_,
         done ++ [CInfoH.indInfo ⟨wn x.IW (x.o + 20 * i + 10), hs, wn x.IW (x.o + 20 * i + 14)⟩
           { flags := x.tys[i].flags }], mapM_take_succ hil hdone hty1, ?_, ?_⟩
       · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -222,7 +281,22 @@ theorem ty_tail {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
           (ty_member hmp hlenw h0 hn1 hlp (by simp only [wn]) hat) (by rw [hlp]; exact hnW)
     · exact ty_mem_absent hil hsp h13 h14 hoff hQ0 i10 i14 q1 q2 q3 hm
     · omega
-  · exact ty_flags_present hk x R ra t i ws tp s s' off done hs ws1 w hrl hbp hbx h12 hdone hmw hblk hsp h13
+  · refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 120#64 (by xent) (eI 15 120#64 (by decide) rfl)
+      (hqI 15 (by decide))) (fun _ => ?_)
+    refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 128#64 (by xent) (eI 16 128#64 (by decide) rfl)
+      (hqI 16 (by decide))) (fun _ => ?_)
+    refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 136#64 (by xent) (eI 17 136#64 (by decide) rfl)
+      (hqI 17 (by decide))) (fun _ => ?_)
+    refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 144#64 (by xent) (eI 18 144#64 (by decide) rfl)
+      (hqI 18 (by decide))) (fun _ => ?_)
+    refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 152#64 (by xent) (eI 19 152#64 (by decide) rfl)
+      (hqI 19 (by decide))) (fun _ => ?_)
+    refine Given.wpS_wr (Given.wr_at0 (a := x.d.bb) (r := s.regs.r12.toBitVec)
+      (ws := ((ws1.set ((s.regs.r12.toBitVec + 8#64 - x.d.bb).toNat / 8) (s'.regs.rax.toBitVec <<< 32 ||| x.IW.getD ((s.regs.rbx.toBitVec + 80#64 - x.ib).toNat / 8) 0#64)).set ((s.regs.r12.toBitVec + 16#64 - x.d.bb).toNat / 8) (x.IW.getD ((s.regs.rbx.toBitVec + 112#64 - x.ib).toNat / 8) 0#64)).set ((s.regs.r12.toBitVec + 24#64 - x.d.bb).toNat / 8) 0#64)
+      (257#64 ||| x.IW.getD ((s.regs.rbx.toBitVec + 120#64 - x.ib).toNat / 8) 0#64 * 512#64 ||| x.IW.getD ((s.regs.rbx.toBitVec + 128#64 - x.ib).toNat / 8) 0#64 * 1024#64 ||| x.IW.getD ((s.regs.rbx.toBitVec + 136#64 - x.ib).toNat / 8) 0#64 * 2048#64 ||| x.IW.getD ((s.regs.rbx.toBitVec + 144#64 - x.ib).toNat / 8) 0#64 * 4096#64 ||| x.IW.getD ((s.regs.rbx.toBitVec + 152#64 - x.ib).toNat / 8) 0#64 * 8192#64)
+      (by xent) eQ0 (by simp only [List.length_set]; exact hqW 0 (by decide))) (fun hw0 => ?_)
+    xrun hk
+    exact ty_flags_present hk x R ra t i ws tp s s' off done hs ws1 w hrl hbp hbx h12 hdone hmw hblk hsp h13
       h14 h15 hdf hkept hal hstk hin a1 a2 a3 hacc0 hIW hty hib hbxn hS hbl hb32 hbb hil hoff hrax hmp h12n
       hBB hbw htpc hnW hI0 hQ0 i10 i14 i15 i16 i17 i18 i19 q1 q2 q3 hnm32 htp32 hw1 hflg hfI hfK hfP hfE hfL
       hcv hkeep hlen1 hat hTP hW1 (by assumption)
@@ -235,7 +309,7 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Kraken
   obtain ⟨hc, hrl, hi, hbp, hbx, h12, done, hdone, hmw, hblk⟩ := hpre
   obtain ⟨hsp, h13, h14, h15, hdf, hkept, hal, hstk, hin, hacc, a1, a2, a3⟩ := hc
   have hacc0 := hacc
-  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW⟩ := hacc
+  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW, hNA⟩ := hacc
   have hSW : WrOK (t.regs.rsp.toBitVec - 48#64) 56 := hstk.2
   have hSW' : WrOK s.regs.rsp.toBitVec 8 := hSW.within (by rw [hsp]; bv_omega)
   have hty := hin.tys.1
@@ -274,10 +348,10 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Kraken
       case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; bv_omega
       case hdf => exact hdf
       case hargs =>
-        refine ⟨?_, hin.names, hbl, hblk.2.2.2.2.1, hb32, hin.cap32⟩
+        refine ⟨?_, hin.names.len, hbl, hblk.2.2.2.2.1, hb32, hin.cap32, hin.tab⟩
         simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hidx9, hcnt', hidl]
       case hacc =>
-        refine ⟨⟨hS, hDA.2.1, ?_⟩, hNM, ?_⟩
+        refine ⟨⟨hS, hDA.2.1, ?_⟩, hNM, ?_, by simp only [callEntry, h14]; exact hNA⟩
         · show WrOK x.d.bb (8 * ws.length); rw [hbl, ← hin.decls.blen]; exact hDA.2.2
         · simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hidx8, hptr', hidl]
           exact hLW.within (by
@@ -296,8 +370,8 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Kraken
       case hret =>
         intro s' hres0
         simp only [PaLps.lpsC]
-        refine ib_wpS_pure (fun hφ => ?_)
-        obtain ⟨hrax, hk32, hroom, hidsb⟩ := hφ
+        refine ib_wpS_lps (fun own hφ => ?_)
+        obtain ⟨-, hrax, hk32, hroom, hidsb⟩ := hφ
         simp only [afterCall, dImg] at hrax hroom
         have hmp : mpos x i 0 + 4 ≤ tp := by have := hblk.2.2.2.1; simp only [mpos, nW] at this ⊢; omega
         have h12n : s.regs.r12.toBitVec.toNat = x.d.bb.toNat + 8 * mpos x i 0 := by
@@ -346,10 +420,7 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Kraken
         dsimp only [dImg] at hkeep hat hcv
         have hnm32 : wn x.IW (x.o + 20 * i + 10) < 2 ^ 32 := by
           have hn := hTy.name
-          simp only [namesR] at hn
-          obtain ⟨hk', he⟩ := Array.getElem?_eq_some_iff.mp hn
-          have hc := hin.names.cell _ hk'
-          rw [← he, ← hc]; exact (x.m.nm.cells.getD _ 0#32).isLt
+          exact hin.names32 _ _ hn
         have hwN1 : 1 ≤ PaLps.wN ⟨x.m, dImg x ws tp,
             List.take x.tys[i].cv.levelParams.length (List.drop off x.LW), x.p.names⟩ := by
           simp only [PaLps.wN, lpsWords]; omega
@@ -378,11 +449,13 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Kraken
     · exfalso; rename_i hb; rw [hb] at hbp; simp at hbp; omega
   · have hin' : i = x.tys.length := by omega
     subst hin'
-    xrun hk
+    xstep 3
+    rotate_left
     · exfalso; rename_i hb
       have : s.regs.rbp.toBitVec = 0#64 := by apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_ofNat]; omega
       simp [this] at hb
-    · xcut (.ct 0 ws tp)
+    · xrun hk
+      xcut (.ct 0 ws tp)
       · refine ⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hstk, hin, hacc0, a1, a2, a3⟩, hrl, Nat.zero_le _,
           by simp only [hin.w5, BitVec.toNat_ofNat]; omega, by simp, h12,
           done, [], by simpa using hdone, rfl, by simpa using hmw, by simpa using hblk⟩

@@ -22,7 +22,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open_if_ns ConLecheX86.F2.Model
 open ConLecheX86.F2.Prove.F9.IfaceWhole (CW St St.rs fvW Outer DG GrowsW IfaceWholeLaws IfaceWholeLawsR)
 open ConLecheX86.F2.Prove.View (WholeImg WholeLaws)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Compose.Bridge.KnotArmsM (stepS)
 open ConLecheX86.Compose.Bridge.KnotArmsDefeq (defeqK coreDefeq)
@@ -31,7 +31,7 @@ noncomputable section
 
 namespace ConLecheX86.F2.Compose.Bridge.KnotArmsDefeqM
 
-open ConLecheX86.F2.Prove.F9.Arms (AArgs AArgsR ASig ASigR amC amCR resZ fvx fvxR defeqC defeqCR)
+open ConLecheX86.F2.Prove.F9.Arms (AArgs AArgsR ASig ASigR amC amCR resZ fvx fvxR defeqCR)
 open ConLecheX86.F2.Prove.F9.Arms.WholeM (armsWhole)
 
 section
@@ -109,8 +109,7 @@ omit [XHost] in
 
 The four steps are theorems of their own, and `defeq_hmodel` applies them, so that each change of form is checked
 against the stated type of the step before it (as `KnotArmsInferM.infer_hmodel`). Written as one tactic proof with a
-`have` per step, each `have` is a `let`; a checker that infers a `let` by substituting its value (con-leche, and the
-Leap text, which follows it) then compares the arms' form of step 3 with the knot's form of step 1 directly, and the
+`have` per step, each `have` is a `let`; a checker that infers a `let` by substituting its value then compares the arms' form of step 3 with the knot's form of step 1 directly, and the
 lazy unfolding runs down the knot's tower without end. -/
 theorem defeq_hmodel_knot (σ : St L2) (a : Handle × Handle) (v : Bool) (σ1 : RState)
     (hrun : ConLecheX86.F2.Compose.Bridge.KnotArmsDefeq.defeqM L2 (defeqK a) (fvW σ) false σ.rs = .ok (v, σ1)) :

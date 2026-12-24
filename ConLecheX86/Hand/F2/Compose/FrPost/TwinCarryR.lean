@@ -15,7 +15,7 @@ open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer IfaceWholeLawsR)
 
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 
-open ConLecheX86.Compose.FrPost.TwinCarry (withFront stepXC_meets_withFront flushC_meets_withFront)
+open ConLecheX86.Compose.FrPost.TwinCarry (withFront stepXC_meets_withFront)
 
 namespace ConLecheX86.F2.Compose.FrPost.TwinCarry
 
@@ -24,7 +24,6 @@ section Tie
 variable [XHost] (M : LMap) {L2 : Lim2} (O : Outer L2) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat}
   {preB : ByteArray} (L : IfaceWholeLawsR L2 rd room cap preB)
 
-/-- R copy of `stepXC_meets_twin` with the marking resolve step. -/
 theorem stepXC_meets_twinR (l : Int64)
     (h : (ConLecheX86.Prove.F9.ArmX.stepXC
             (ConLecheX86.F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L)).Meets 0 l) :
@@ -32,7 +31,6 @@ theorem stepXC_meets_twinR (l : Int64)
         (ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeMapAtR M O L)).Meets 0 l :=
   stepXC_meets_withFront _ _ l h
 
-/-- R copy of `flushC_meets_twin` with the marking resolve step, at `flushCR`. -/
 theorem flushC_meets_twinR (l : Int64)
     (F1 : ConLecheX86.Prove.F9.Flush.FlushI
       (ConLecheX86.F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L))

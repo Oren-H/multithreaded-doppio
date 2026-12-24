@@ -1,7 +1,8 @@
 import ConLecheX86.Hand.Prove.F7.WcSkip
-import ConLecheX86.F2.Prove.F7.WcR4
+import ConLecheX86.F2.Prove.F7.WcR4Base
 import ConLecheX86.F2.Prove.F7.IotaRecBase
 import ConLecheX86.Prove.F7.WcLoopAux
+import ConLecheX86.Prove.F7.WcR1EAux
 
 open Kraken.X64
 
@@ -16,6 +17,34 @@ open ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.WhnfCore
 open ConLecheX86.Hand.Model.ProjLazy
 open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 
+/-! ## The frame at the start of the loop -/
+
+/-- The locals' 64 bytes as the frame's locals, any values. -/
+theorem locs64 (b : BitVec 64) : memRegion (b + 16#64) 64 = ∃∗ l : ConLecheX86.Prove.F7.WhnfCore.Loc, ConLecheX86.Prove.F7.WhnfCore.LocCells b l := by
+  rw [ConLecheX86.Prove.F7.WhnfCore.R1Aux.split8 _ 56 64 rfl (by decide), ConLecheX86.Prove.F7.WhnfCore.R1Aux.split8 _ 48 56 rfl (by decide),
+    ConLecheX86.Prove.F7.WhnfCore.R1Aux.split8 _ 40 48 rfl (by decide), ConLecheX86.Prove.F7.WhnfCore.R1Aux.split8 _ 32 40 rfl (by decide),
+    ConLecheX86.Prove.F7.WhnfCore.R1Aux.split8 _ 24 32 rfl (by decide), ConLecheX86.Prove.F7.WhnfCore.R1Aux.split8 _ 16 24 rfl (by decide),
+    ConLecheX86.Prove.F7.WhnfCore.R1Aux.split8 _ 8 16 rfl (by decide)]
+  simp only [BitVec.add_assoc, BitVec.reduceAdd]
+  rw [memRegion_eight (b + 16#64), memRegion_eight (b + 24#64), memRegion_eight (b + 32#64), memRegion_eight (b + 40#64), memRegion_eight (b + 48#64),
+    memRegion_eight (b + 56#64), memRegion_eight (b + 64#64), memRegion_eight (b + 72#64)]
+  simp only [sepExists_sepConj_left, sepExists_sepConj_right, ConLecheX86.Prove.F7.WhnfCore.LocCells, sepConj_assoc]
+  ext h
+  simp only [holds_sepExists_iff]
+  constructor
+  · rintro ⟨v1, v2, v3, v4, v5, v6, v7, v8, hh⟩
+    exact ⟨⟨v8, v7, v6, v5, v4, v3, v2, v1⟩, hh⟩
+  · rintro ⟨⟨v1, v2, v3, v4, v5, v6, v7, v8⟩, hh⟩
+    exact ⟨v8, v7, v6, v5, v4, v3, v2, v1, hh⟩
+
+/-- **The frame at the start**: no key, and the count is the 0 that the text writes. -/
+theorem fr_start (ra : Int64) (t : MachineData) (d : Nat) (c : Bool) (l : ConLecheX86.Prove.F7.WhnfCore.Loc) :
+    ConLecheX86.Prove.F7.WhnfCore.Saved ra t ∗ (ConLecheX86.Prove.F7.WhnfCore.fb t ↦₆₄ BitVec.ofNat 64 d) ∗
+      ((ConLecheX86.Prove.F7.WhnfCore.fb t + 8#64) ↦₆₄ BitVec.ofNat 64 c.toNat) ∗ ConLecheX86.Prove.F7.WhnfCore.LocCells (ConLecheX86.Prove.F7.WhnfCore.fb t) l ∗
+      ((ConLecheX86.Prove.F7.WhnfCore.fb t + 80#64) ↦₆₄ 0#64) ∗ ConLecheX86.Prove.F7.WhnfCore.PendAt (ConLecheX86.Prove.F7.WhnfCore.pk t []) [] ⊢
+    ConLecheX86.F2.Prove.F7.WhnfCore.Fr 4 ra t d c l [] :=
+  sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (ConLecheX86.F2.Prove.F7.WhnfCore.cnt_start c _)))))
+
 /-! ## The model -/
 
 section Model
@@ -26,7 +55,7 @@ variable {L : WcL} {K : EnvV → Nat → Bool → KnotH} {fe : EnvV} {e : Bool} 
 nor a recursor: the projection itself, the state unchanged. -/
 theorem proj_model
     (hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-      whnfCoreLoopWF2 L.lim L.C fe e (K fe f e) d c whnfCoreLoopFuel [] i)
+      startL L fe e (K fe f e) d c i)
     {f : Nat} {hh sn ix pe ph cn us : Handle} (hwf : σ.store.WF)
     (hvh : σ.store.viewE? hh = some (.proj sn ix pe)) (hpl : (σ.store.viewE? pe).isSome)
     (hfp : Red.appFnS σ.store pe = some ph) (hvp : σ.store.viewE? ph = some (.const cn us))
@@ -34,19 +63,20 @@ theorem proj_model
     (hnr : ∀ cv mI rP isK rules, fe.findV σ.store cn ≠ some (.recInfo cv mI rP isK rules))
     (hnc : ∀ cv a b c, fe.findV σ.store cn ≠ some (.ctorInfo cv a b c)) :
     (K fe (f + 2) e).whnfCore true d hh σ = .ok (hh, σ) := by
-  obtain ⟨hw1, hr1⟩ := ConLecheX86.Hand.Prove.F7.WcSkip.skip_model (L := L) (fe := fe) (e := e)
+  obtain ⟨vp, hvpe⟩ := Option.isSome_iff_exists.1 hpl
+  obtain ⟨hw1, hr1⟩ := ConLecheX86.Hand.Prove.F7.WcSkip.skip_model (L := L.at (ConLecheX86.Link.Head.coreTurns vp)) (fe := fe) (e := e)
     (k := K fe f e) (d := d) (c := true) (m := 4611686018427387903) (sn := sn)
     (i := ix) hwf hpl hfp hvp hls hnr hnc
   have hw1' : (K fe (f + 1) e).whnfCore true d pe σ = .ok (pe, σ) := by
-    rw [hKC, ConLecheX86.Prove.F7.WhnfCore.fuel_succ]; exact hw1
-  rw [hKC, ConLecheX86.Prove.F7.WhnfCore.fuel_succ, ProjAux.proj_cheap_none hvh rfl hw1' hr1, finH_nil]
+    rw [hKC, start_eq hvpe, ConLecheX86.Prove.F7.WhnfCore.fuel_succ]; exact hw1
+  rw [hKC, start_eq hvh, ConLecheX86.Prove.F7.WhnfCore.fuel_succ, ProjAux.proj_cheap_none hvh rfl hw1' hr1, finH_nil]
   rfl
 
 /-- The cheap `whnfCore` of an application whose spine's head is such a projection: the application itself, the
 state unchanged. -/
 theorem app_model
     (hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-      whnfCoreLoopWF2 L.lim L.C fe e (K fe f e) d c whnfCoreLoopFuel [] i)
+      startL L fe e (K fe f e) d c i)
     {f : Nat} {i a0 b0 hh sn ix pe ph cn us : Handle} (hwf : σ.store.WF)
     (hvi : σ.store.viewE? i = some (.app a0 b0)) (hfh : Red.appFnS σ.store i = some hh)
     (hvh : σ.store.viewE? hh = some (.proj sn ix pe)) (hpl : (σ.store.viewE? pe).isSome)
@@ -59,7 +89,7 @@ theorem app_model
   have hv := proj_model (L := L) (K := K) (fe := fe) (e := e) (d := d) hKC (f := f) hwf hvh hpl hfp hvp hls hnr hnc
   have hsame := same_h fe e (K fe (f + 2) e) d σ i hh (.proj sn ix pe) args hwf hfh hargs hvh rfl
     (fun ty b h => nomatch h)
-  rw [hKC, ConLecheX86.Prove.F7.WhnfCore.fuel_succ, ns_loop hvi hfh hvh rfl, ns_miss rfl,
+  rw [hKC, start_eq hvi, ConLecheX86.Prove.F7.WhnfCore.fuel_succ, ns_loop hvi hfh hvh rfl, ns_miss rfl,
     nsBody_call (ConLecheX86.F2.Prove.F7.IotaRec.appArgsArr_run hargs) hv, nlRest_same hsame,
     show pushKey (!true && !(i == i)) i [] = [] by simp [pushKey], finH_nil]
   rfl

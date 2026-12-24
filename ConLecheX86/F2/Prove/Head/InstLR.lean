@@ -152,7 +152,7 @@ theorem il_loop {k : Nat} (hk : XInfixAt code_wm_inst_l k) (hR : ∀ fe, RelOK G
   have hb15 : s.regs.r15.toBitVec = y.B := by rw [hs.r15]; exact hy.h15
   have hbb : s.regs.rbp.toBitVec = y.a.b := by rw [hs.rbp]; exact hy.hbp
   have hrspN := t.regs.rsp.toBitVec.isLt
-  have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
+  have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
   have hrs : (t.regs.rsp.toBitVec - 40#64).toNat = t.regs.rsp.toBitVec.toNat - 40 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   have hl1 : (A1.hp.drop (y.a.a.e - j)).length = 2048 - (y.a.a.e - j) := by rw [List.length_drop, hs.awf.hp]
@@ -247,7 +247,7 @@ theorem il_entry {k : Nat} (hk : XInfixAt code_wm_inst_l k) (n : Nat)
   obtain ⟨nd, hv⟩ : ∃ nd, y.σ.store.viewE? y.a.a.t = some nd := ConLecheX86.Link.IotaRec.viewE_isSome_of_decodeE d1
   have hlive : LiveE y.σ.store y.a.a.t := by show (y.σ.store.viewE? y.a.a.t).isSome; rw [hv]; rfl
   obtain ⟨hf0, hf3, hflen, hflt, hf32⟩ := live_facts hrep.1 hlive
-  have hB : WrOK t.regs.r15.toBitVec (4 * y.x.img.us.length) := h15 ▸ hka.1.2.1
+  have hB : RdOK t.regs.r15.toBitVec (4 * y.x.img.us.length) := h15 ▸ hka.1.2.1
   have hS : WrOK t.regs.r14.toBitVec 4096 := by rw [h14]; exact hka.1.1
   have hdx : t.regs.rdx.toBitVec = BitVec.ofNat 64 y.a.a.L := by rw [← hdL, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   refine ConLecheX86.Prove.F7.WhnfCore.R3Aux.wpS_subst { s with regs := t.regs } (by rw [← hregs]) ?_
@@ -262,7 +262,7 @@ theorem il_entry {k : Nat} (hk : XInfixAt code_wm_inst_l k) (n : Nat)
     exact arC.out_end ConLecheX86.Prove.Exit.GiveUp.exhausted rfl rfl (by first | rfl | exact hdfs) Kept.intro (ConLecheX86.Prove.F7.Whnf.end_any hm (by xent))
   · rename_i hg
     have hlim : y.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by simpa [BitVec.ult] using hg
-    have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+    have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
     have hrspN := t.regs.rsp.toBitVec.isLt
     rw [memRegion_split_below (r := t.regs.rsp.toBitVec) (n := 40) (by omega)]
     obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := StackArea.guard harea (show y.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat by omega)
@@ -383,10 +383,10 @@ theorem il_go {k : Nat} (hk : XInfixAt code_wm_inst_l k) (hR : ∀ fe, RelOK Gd 
   obtain ⟨nd1, hv⟩ : ∃ nd, σ1.store.viewE? y.a.a.t = some nd := ConLecheX86.Link.IotaRec.viewE_isSome_of_decodeE d1'
   have hlive : LiveE σ1.store y.a.a.t := by show (σ1.store.viewE? y.a.a.t).isSome; rw [hv]; rfl
   obtain ⟨hf0, hf3, hflen, hflt, hf32⟩ := live_facts hs.rep.1 hlive
-  have hB : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hb15 ▸ hacc1.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hb15 ▸ hacc1.1.2.1
   have hbn := hs.rbx
   have hrspN := t.regs.rsp.toBitVec.isLt
-  have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
+  have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
   obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := StackArea.guard hy.area (show y.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat by omega)
   have hts : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by rw [hs.rsp]; bv_omega
   rw [hts] at hsr hsw
@@ -505,14 +505,14 @@ theorem instL_step {k : Nat} (hk : XInfixAt code_wm_inst_l k) (hR : ∀ fe, RelO
 /-- **The knot of the three**, by induction on the bound of the stack pointer: `wm_force`, `wm_inst` and `wm_inst_l` meet their contracts at every bound. -/
 theorem force_knot {k1 k2 k3 : Nat} (h1 : XInfixAt code_wm_force k1) (h2 : XInfixAt code_wm_inst k2) (h3 : XInfixAt code_wm_inst_l k3)
     (hR : ∀ fe, RelOK Gd (Lv fe)) (hN : ∀ {n X}, Gd n X → NoSat X) (hlr : ∀ fe, LrOK (Lv fe) (lr fe)) (nd : Nat) (hnd : nd ≤ 65536)
-    (hW : (rangeNK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m")) (hSh : (rangeShK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
-    (hLr : (lrK Lv lr V nd).Meets 0 (Kraken.Labels.label! "inst_lr")) (hG : TabGrow) :
+    (hW : (rangeNK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_c")) (hSh : (rangeShK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_c"))
+    (hLr : (lrK Lv lr V nd).Meets 0 (Kraken.Labels.label! "inst_lr")) :
     ∀ n, (forceC Gd Lv lr V wm n).Meets 0 (Kraken.Labels.label! "wm_force") ∧ (instC Gd Lv lr V wm n).Meets 0 (Kraken.Labels.label! "wm_inst") ∧
       (instLC Gd Lv lr V wm n).Meets 0 (Kraken.Labels.label! "wm_inst_l") := by
   intro n
   induction n using Nat.strongRecOn with
   | ind n ih =>
     exact ⟨force_step h1 hR hlr n (fun m hm => (ih m hm).2.1) (fun m hm => (ih m hm).2.2),
-      inst_step h2 hR hN hlr n nd hnd (fun m hm => (ih m hm).1) hW hSh hG, instL_step h3 hR hN hlr n nd hnd (fun m hm => (ih m hm).1) hLr⟩
+      inst_step h2 hR hN hlr n nd hnd (fun m hm => (ih m hm).1) hW hSh, instL_step h3 hR hN hlr n nd hnd (fun m hm => (ih m hm).1) hLr⟩
 
 end ConLecheX86.F2.Prove.Head

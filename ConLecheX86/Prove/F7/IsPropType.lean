@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F7.G7aSpec
 import ConLecheX86.Prove.F7.G7aCode
-import AsmRead
 import X86WP.Loop.Tactic
 
 open Kraken.X64

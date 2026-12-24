@@ -10,7 +10,7 @@ open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Env
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells DeclImg)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells DeclImg)
 
 namespace ConLecheX86.F2.Prove.F9.Sg
 
@@ -130,7 +130,7 @@ theorem fvarA_of {T : Tables2} {l : Int64} (hP : PinsCIR A T) (hL : DivModPin.Co
     obtain ⟨g2, hent, hg, -, -⟩ := hafter y.a.1 y.a.2 _ st' img' g' hmk hok hgok hpay hgr hbase hlg
       (hfr 2 (List.mem_singleton_self _)) hpd
     obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp (show (x1.st.decodeE y.a.2).isSome by rw [hst]; exact hrg.2.2.2)
-    obtain ⟨-, -, hd⟩ := ConLecheX86.Link.mkFVar2_spec_WF2 himgs.1.wf2 hE hmk
+    obtain ⟨-, -, hd⟩ := ConLecheX86.Link.internFVar2_spec_WF2 himgs.1.wf2 hE (ConLecheX86.Link.mkFVar2_ok hmk).2
     refine entails_trans ?_ (amCR_post (A := A) (y := y) (t := t.noMem) (s := s) s.regs.rax.toBitVec.toNat
       (withStR A y.σ st') g2 ?_ ⟨rfl, live_withSt hP hL hok.wf2 (by rw [hd]; rfl)⟩ hg)
     · unfold ACellsR

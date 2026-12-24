@@ -1,6 +1,5 @@
 -- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
-
 public import ConLecheX86.M3b.Hyp
 public import ConLecheX86.M3b.BindersLemmas
 public import ConLeche.Verify.BinderLoop
@@ -33,9 +32,9 @@ theorem inferPisH_tail (henv : EnvWF env) (hI : IfaceOK P env fe)
   have hwopen : Expr.WScoped (d + 1) (bE.instantiateList [Expr.fvar d tyE].reverse) := by
     rw [List.reverse_singleton, instList_single]
     exact Expr.WScoped.instantiate1 hwty 0 hwb
-  refine (inferPisH_loop hI hk fuel (n := 1) (fvs := #[fv]) (stk := [u]) (FV := [Expr.fvar d tyE])
-    (STK := [uL]) hs hb (by simp [hfv]) (by simp [hu]) hwopen).mono ?_
-  rintro st res - ⟨v, hv, hp⟩
+  refine (inferPisH_loop henv hI hk fuel (n := 1) (fvs := #[fv]) (stk := [u]) (FV := [Expr.fvar d tyE])
+    (STK := [uL]) hs hb (by simp [hfv]) (by simp [hu]) hwopen hwb (by simp [Expr.WScoped, hwty])).mono ?_
+  rintro st res - ⟨v, hv, -, hp⟩
   rw [List.reverse_singleton] at hp
   have hchain := inferPis_sound fuel bE 1 [Expr.fvar d tyE] [uL] v rfl (Nat.le_refl 1) hp
   rw [instList_single] at hchain
@@ -55,7 +54,7 @@ theorem inferLamsH_tail (henv : EnvWF env) (hI : IfaceOK P env fe)
     (hk : RecSpec P env fe k (pureFns CheckMode.verified eager env)) {d fuel : Nat}
     {b ty fv : H} {bE tyE : Expr} {s₀ : RState} (hs : KOKL P env fe s₀)
     (hb : s₀.store.decodeE b = some bE) (hty : s₀.store.decodeE ty = some tyE)
-    (hfv : s₀.store.decodeE fv = some (.fvar d tyE))
+    (hfv : s₀.store.decodeE fv = some (.fvar d tyE)) (hN : Nest s₀.store [fv] d)
     (hwty : Expr.WScoped d tyE) (hwb : Expr.WScoped d bE) :
     Runs P env fe s₀ (inferLamsH k d fuel b 1 #[fv] [ty])
       (fun st res => ∃ v', st.decodeE res = some v' ∧ Expr.WScoped d v' ∧
@@ -67,9 +66,9 @@ theorem inferLamsH_tail (henv : EnvWF env) (hI : IfaceOK P env fe)
   have hwopen : Expr.WScoped (d + 1) (bE.instantiateList [Expr.fvar d tyE].reverse) := by
     rw [List.reverse_singleton, instList_single]
     exact hwopen1
-  refine (inferLamsH_loop hI hk fuel (n := 1) (fvs := #[fv]) (stk := [ty]) (FV := [Expr.fvar d tyE])
-    (STK := [tyE]) hs hb (by simp [hfv]) (by simp [hty]) hwopen).mono ?_
-  rintro st res - ⟨v, hv, hp⟩
+  refine (inferLamsH_loop henv hI hk fuel (n := 1) (fvs := #[fv]) (stk := [ty]) (FV := [Expr.fvar d tyE])
+    (STK := [tyE]) hs hb (by simp [hfv]) (by simp [hty]) hwopen hwb (by simp [Expr.WScoped, hwty]) hN rfl ⟨hwty, trivial⟩).mono ?_
+  rintro st res - ⟨v, hv, -, hp⟩
   rw [List.reverse_singleton] at hp
   have hchain := inferLams_sound fuel bE 1 [Expr.fvar d tyE] [tyE] v rfl hp
   rw [instList_single] at hchain

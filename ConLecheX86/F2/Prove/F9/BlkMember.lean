@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.F9.BlkMember
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
+import ConLecheX86.Prove.F9.BlkMemberText
 
 open Kraken.X64
 

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Compose.Bridge.SFitWhole
 import ConLecheX86.F2.Compose.Bridge.SFitWholeM
@@ -29,11 +29,11 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 namespace ConLecheX86.F2.Compose.Closed.NestShareM
 
 theorem inst1IK_m_tierOfM (M : LMap) {Lb : Nat} (hM : M.Is Lb) {ro : Program} [XHost]
-    [HostOf ConLecheX86.Text.Version14.code ro]
+    [HostOf ConLecheX86.Text.Version26.code ro]
     (V : ConLecheX86.F2.Compose.Views)
     (callees_of_places : ∀ st0 vi0, ConLecheX86.F2.Prove.Walk.CalleesM
       (ConLecheX86.F2.Compose.Bridge.freshT (ConLecheX86.F2.Compose.Bridge.dwT
-        (ConLecheX86.F2.Compose.Bridge.wTg vi0)) st0) 0) :
+        (ConLecheX86.F2.Compose.Bridge.wTg vi0)) st0) 16) :
     (ConLecheX86.F2.Prove.F11.Leaf.inst1IK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 1024).Meets 0
       (Kraken.Labels.label! "inst1_m") := by
   obtain ⟨_, hkm⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_inst_rev_m
@@ -47,7 +47,7 @@ theorem inst1IK_m_tierOfM (M : LMap) {Lb : Nat} (hM : M.Is Lb) {ro : Program} [X
     (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I
     (ConLecheX86.F2.Prove.F11.TierI.store_eq (ConLecheX86.F2.Compose.TierM.tierOfMR M V))
     (ConLecheX86.F2.Prove.F11.TierI.setStore_eq (ConLecheX86.F2.Compose.TierM.tierOfMR M V))
-    (ConLecheX86.F2.Compose.Bridge.DeclHDM.declWordOK_wholeM M V.WL) (dm := 0) (by omega) (by decide)
+    (ConLecheX86.F2.Compose.Bridge.DeclHDM.declWordOK_wholeM M V.WL) (dm := 16) (by omega) (by decide)
     (fun st0 vi0 g dd => ConLecheX86.F2.Compose.Bridge.L38.inst1NC_meets_of_inst1C
       (ConLecheX86.F2.Prove.Walk.Inst1M.inst1M_meets_text hkm (callees_of_places st0 vi0)
         (ConLecheX86.F2.Prove.Walk.go_meets (callees_of_places st0 vi0) hkgm hkgp) g dd))

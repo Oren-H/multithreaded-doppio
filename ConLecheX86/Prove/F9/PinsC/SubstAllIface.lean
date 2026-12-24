@@ -13,28 +13,6 @@ namespace ConLecheX86.Prove.F9.PinsC
 /-- The memo kind of `subst_const_all`. -/
 abbrev kSall : Nat := 15
 
-def ScaP (n r : Nat) (st : Store) (key : BitVec 64) (res : BitVec 32) : Prop :=
-  (st.decodeE key.toNat).isSome ∧
-    ∃ m', ConLecheX86.Model.NatPins.substConstAllGo n r st ∅ key.toNat = some (res.toNat, st, m')
-
-/-- The empty-memo walk as a store function. -/
-def scaM (n r : Nat) (st : Store) (e : Nat) : Option (Handle × Store) :=
-  (ConLecheX86.Model.NatPins.substConstAllGo n r st ∅ e).map (fun p => (p.1, p.2.1))
-
-/-- `subst_const_all(rdi = n, rsi = r, rdx = e)`: `subst_const0`'s arguments, `n` a decoding name and `r` a decoding
-term (the memo lemmas' hypotheses), and the memo invariant of kind 15 at the call's generation. -/
-def sigSCA (T : Tables) : QSig T SC0Args where
-  regs x a t := (sigSC0 T).regs x a t ∧ (x.st.decodeN a.n).isSome ∧ (x.st.decodeE a.r).isSome ∧
-    MemoOK (ScaP a.n a.r x.st) kSall x.gen x.ws
-
 variable [XHost]
-
-def substConstAllC (T : Tables) : Contract (QArgs T SC0Args) :=
-  { sC (sigSCA T) (fun x a => scaM a.n a.r x.st a.e) with
-    post := fun c t s => ∃∗ x' : QX T, ⌜MakeStep c.x x' ∧ QRep x' ∧ x'.gen = c.x.gen ∧
-        MemoOK (ScaP c.a.n c.a.r x'.st) kSall x'.gen x'.ws ∧
-        scaM c.a.n c.a.r c.x.st c.a.e = some (s.regs.rax.toBitVec.toNat, x'.st)⌝ ∗
-      (QCells x' ∗ (sigSCA T).xcells c.a ∗ memRegion c.x.lo (t.regs.rsp.toBitVec.toNat - c.x.lo.toNat)) }
-
 
 end ConLecheX86.Prove.F9.PinsC

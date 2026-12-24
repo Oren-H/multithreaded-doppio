@@ -11,6 +11,19 @@ namespace ConLecheX86.F2.Prove.F7.ByteData
 noncomputable section
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 
+/-- The word `c(%r14)` as the entry `i` of the handle table. -/
+theorem hs_rd {P F : SepProp} {S : BitVec 64} {hs : List (BitVec 32)} (c i : Nat)
+    (h : P ⊢ (ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) hs) ∗ F) (hi : i < hs.length) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) :
+    MemRd (Satisfies P) (S + BitVec.ofNat 64 c) .W32 (hs.getD i 0#32) := by
+  have := ConLecheX86.Prove.Store.MemRd.of_words32_in (ea := S + BitVec.ofNat 64 c) (off := 4 * i) h
+    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
+  rwa [show 4 * i / 4 = i by omega] at this
+
+/-- The access check of `hs_rd`. -/
+theorem hs_acc {S : BitVec 64} {n : Nat} [XHost] (c i : Nat) (h : RdOK (S + 8192#64) (4 * n)) (hi : i < n) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) :
+    RdOK (S + BitVec.ofNat 64 c) 4 :=
+  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+
 section Region
 
 variable [XHost] (V : KView)
@@ -39,7 +52,7 @@ theorem r_body {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 ≤
   have hhs : x'.hs = x.x.hs := inv.geo.2.2.2.1
   have hus : x'.img.us.length ≤ 2 ^ 32 := by rw [hok'.arena.len]; exact hok'.wf2.cap_le
   have hB : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := by
-    rw [hBx]; exact RdOK.of_wr (hacc.of_geom inv.geo).1.2.1
+    rw [hBx]; exact (hacc.of_geom inv.geo).1.2.1
   have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x'.hs.length) := by
     rw [hS]; exact (hacc.of_geom inv.geo).2.2.2.1
   have hneed1 : x.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hneed0
@@ -65,7 +78,22 @@ theorem r_body {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 ≤
     (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
   simp only [LMem, KCells, StoreCells2] at hrd ⊢
   rw [← hS, ← hBx] at hrd ⊢
+  xstep 3
+  all_goals first
+    | (exfalso; rename_i hz; rw [h12] at hz; have := congrArg BitVec.toNat hz; simp only [BitVec.toNat_ofNat] at this; omega)
+    | skip
+  have hea : s.regs.rbx.toBitVec + s.regs.r12.toBitVec * BitVec.ofNat 64 Width.W8.bytes + (-1 : Int64).toBitVec = s.regs.rbx.toBitVec + s.regs.r12.toBitVec - 1#64 := by
+    rw [show BitVec.ofNat 64 Width.W8.bytes = 1#64 from rfl, show (-1 : Int64).toBitVec = 18446744073709551615#64 from rfl]; bv_omega
+  refine wpS_movzx (RdM.mem AddrEq.base_idx_disp 
+      (by show MemRd (Satisfies _) (s.regs.rbx.toBitVec + s.regs.r12.toBitVec * BitVec.ofNat 64 Width.W8.bytes + (-1 : Int64).toBitVec) .W8 _; rw [hea]; exact hrd)
+      (by show RdOK (s.regs.rbx.toBitVec + s.regs.r12.toBitVec * BitVec.ofNat 64 Width.W8.bytes + (-1 : Int64).toBitVec) 1; rw [hea]; exact hrok)) WrM.reg32 ?_
+  xnorm
+  have E0 := fun (_ : Unit) => (⟨⟨hb, hsp, hal0, hbp, h14, h15, hdf, hbx, h13⟩, ⟨ht14, ht15, hS, hBx, hb', hhs, hrs⟩⟩
+      :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+  clear hb hsp hal0 hbp h14 h15 hdf hbx h13 ht14 ht15 hS hBx hb' hhs hrs
   xrun hk
+  all_goals obtain ⟨⟨hb, hsp, hal0, hbp, h14, h15, hdf, hbx, h13⟩, ⟨ht14, ht15, hS, hBx, hb', hhs, hrs⟩⟩ := E0 ()
   · rename_i hz
     obtain ⟨bb, hbb⟩ : ∃ bb, bb = b.data.toList[j - 1]'(by have := inv.le; omega) := ⟨_, rfl⟩
     have hvb : v.toNat = bb.toNat := by rw [hbb]; exact hv h0
@@ -108,7 +136,21 @@ theorem r_body {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 ≤
         rw [hS]; exact (hacc.of_geom hG1).2.2.2.1
       simp only [KCells, StoreCells2]
       rw [← hS, ← hBx]
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+        (hs_rd (hs := x1.hs) (S := s.regs.r14.toBitVec) 8608 104 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen1) rfl (by decide))
+        (hs_acc 8608 104 hHr1 (Nat.lt_of_lt_of_le (by decide) hlen1) rfl (by decide)))) WrM.reg32 ?_
+      xnorm
+      have E1 := fun (_ : Unit) => (⟨⟨hnd, hb, hsp, hal0, hbp, h14, h15, hdf, hbx⟩, ⟨h12, h13, ht14, ht15, hφn, hφt,
+          hlim, hneed0, hS⟩, ⟨hBx, hb', hspan, hn32, hbyte, hlen, hhs, hneed1, htl⟩, ⟨hrs, h24, hv, hrd, hrok, hlen',
+          hz, hbb, hvb⟩, ⟨hm1, hφ1, hr1, hΦ1, hhs1⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+      clear hnd hb hsp hal0 hbp h14 h15 hdf hbx h12 h13 ht14 ht15 hφn hφt hlim hneed0 hS hBx hb' hspan hn32 hbyte hlen
+        hhs hneed1 htl hrs h24 hv hrd hrok hlen' hz hbb hvb hm1 hφ1 hr1 hΦ1 hhs1
       xrun hk
+      all_goals obtain ⟨⟨hnd, hb, hsp, hal0, hbp, h14, h15, hdf, hbx⟩, ⟨h12, h13, ht14, ht15, hφn, hφt, hlim, hneed0,
+                  hS⟩, ⟨hBx, hb', hspan, hn32, hbyte, hlen, hhs, hneed1, htl⟩, ⟨hrs, h24, hv, hrd, hrok, hlen', hz,
+                  hbb, hvb⟩, ⟨hm1, hφ1, hr1, hΦ1, hhs1⟩⟩ := E1 ()
       xcallK2 happ with
         (⟨x.S, x.B, x.fe, x1, σ1, φ1, x.e, x.lo, x.lim, ⟨(x.x.hs.getD 104 0#32).toNat, v1⟩⟩ : KArgs V ConLecheX86.Prove.F7.HH) (frame := F2)
       case hmem =>
@@ -148,7 +190,21 @@ theorem r_body {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 ≤
           rw [hS]; exact (hacc.of_geom hG2).2.2.2.1
         simp only [KCells, StoreCells2]
         rw [← hS, ← hBx]
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+          (hs_rd (hs := x2.hs) (S := s.regs.r14.toBitVec) 8616 106 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen2) rfl (by decide))
+          (hs_acc 8616 106 hHr2 (Nat.lt_of_lt_of_le (by decide) hlen2) rfl (by decide)))) WrM.reg32 ?_
+        xnorm
+        have E2 := fun (_ : Unit) => (⟨⟨hnd, hb, hsp, hal0, hbp, h14, h15, hdf, hbx⟩, ⟨h12, h13, ht14, ht15, hφn, hφt,
+            hlim, hneed0, hS⟩, ⟨hBx, hb', hspan, hn32, hbyte, hlen, hhs, hneed1, htl⟩, ⟨hrs, h24, hv, hrd, hrok,
+            hlen', hz, hbb, hvb⟩, ⟨hm1, hφ1, hr1, hΦ1, hhs1, hlen1, hm2, hφ2, hr2⟩, ⟨hΦ2, hhs2⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _))
+        clear hnd hb hsp hal0 hbp h14 h15 hdf hbx h12 h13 ht14 ht15 hφn hφt hlim hneed0 hS hBx hb' hspan hn32 hbyte
+          hlen hhs hneed1 htl hrs h24 hv hrd hrok hlen' hz hbb hvb hm1 hφ1 hr1 hΦ1 hhs1 hlen1 hm2 hφ2 hr2 hΦ2 hhs2
         xrun hk
+        all_goals obtain ⟨⟨hnd, hb, hsp, hal0, hbp, h14, h15, hdf, hbx⟩, ⟨h12, h13, ht14, ht15, hφn, hφt, hlim,
+                    hneed0, hS⟩, ⟨hBx, hb', hspan, hn32, hbyte, hlen, hhs, hneed1, htl⟩, ⟨hrs, h24, hv, hrd, hrok,
+                    hlen', hz, hbb, hvb⟩, ⟨hm1, hφ1, hr1, hΦ1, hhs1, hlen1, hm2, hφ2, hr2⟩, ⟨hΦ2, hhs2⟩⟩ := E2 ()
         xcallK2 happ with
           (⟨x.S, x.B, x.fe, x2, σ2, φ2, x.e, x.lo, x.lim, ⟨(x.x.hs.getD 106 0#32).toNat, v2⟩⟩ : KArgs V ConLecheX86.Prove.F7.HH) (frame := F3)
         case hmem =>
@@ -188,7 +244,21 @@ theorem r_body {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 ≤
             rw [hS]; exact (hacc.of_geom hG3).2.2.2.1
           simp only [KCells, StoreCells2]
           rw [← hS, ← hBx]
+          have E3 := fun (_ : Unit) => (⟨⟨hnd, hb, hsp, hal0, hbp, h14, h15, hdf, hbx⟩, ⟨h12, h13, ht14, ht15, hφn,
+              hφt, hlim, hneed0, hS⟩, ⟨hBx, hb', hspan, hn32, hbyte, hlen, hhs, hneed1, htl⟩, ⟨hrs, h24, hv, hrd,
+              hrok, hlen', hz, hbb, hvb⟩, ⟨hm1, hφ1, hr1, hΦ1, hhs1, hlen1, hm2, hφ2, hr2⟩, ⟨hΦ2, hhs2, hlen2, hm3,
+              hφ3, hr3, hΦ3, hhs3⟩⟩ :
+              (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+              _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _
+              ∧ _ ∧ _ ∧ _))
+          clear hnd hb hsp hal0 hbp h14 h15 hdf hbx h12 h13 ht14 ht15 hφn hφt hlim hneed0 hS hBx hb' hspan hn32 hbyte
+            hlen hhs hneed1 htl hrs h24 hv hrd hrok hlen' hz hbb hvb hm1 hφ1 hr1 hΦ1 hhs1 hlen1 hm2 hφ2 hr2 hΦ2 hhs2
+            hlen2 hm3 hφ3 hr3 hΦ3 hhs3
           xrun hk
+          all_goals obtain ⟨⟨hnd, hb, hsp, hal0, hbp, h14, h15, hdf, hbx⟩, ⟨h12, h13, ht14, ht15, hφn, hφt, hlim,
+                      hneed0, hS⟩, ⟨hBx, hb', hspan, hn32, hbyte, hlen, hhs, hneed1, htl⟩, ⟨hrs, h24, hv, hrd, hrok,
+                      hlen', hz, hbb, hvb⟩, ⟨hm1, hφ1, hr1, hΦ1, hhs1, hlen1, hm2, hφ2, hr2⟩, ⟨hΦ2, hhs2, hlen2, hm3,
+                      hφ3, hr3, hΦ3, hhs3⟩⟩ := E3 ()
           xcallK2 happ with
             (⟨x.S, x.B, x.fe, x3, σ3, φ3, x.e, x.lo, x.lim, ⟨v3, e⟩⟩ : KArgs V ConLecheX86.Prove.F7.HH) (frame := F4)
           case hmem =>
@@ -244,10 +314,6 @@ theorem r_body {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 ≤
               rw [← hS, ← hBx]
               xsep hm
             · show 2 * (j - 1) + 1 < 2 * j + 1; omega
-  · rename_i hz
-    exfalso; rw [h12] at hz
-    have := congrArg BitVec.toNat hz
-    simp only [BitVec.toNat_ofNat] at this; omega
 
 end Region
 end

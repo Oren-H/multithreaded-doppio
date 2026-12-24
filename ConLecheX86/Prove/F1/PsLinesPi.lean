@@ -1,4 +1,4 @@
-import ConLecheX86.Prove.F1.PsLinesNext
+import ConLecheX86.Prove.F1.PsLinesCuts
 
 open Kraken.X64
 

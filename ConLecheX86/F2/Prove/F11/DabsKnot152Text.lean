@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F11.DabsKnot152
 import ConLecheX86.F2.Prove.F11.DabsTop152
 import ConLecheX86.F2.Compose.Bridge.WalkWk
@@ -42,6 +42,11 @@ import ConLecheX86.F2.Prove.Pins.View
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.Store.MkLamText
+import ConLecheX86.F2.Prove.Store.MkProj2Text
+import ConLecheX86.F2.Prove.Store.MkBVar2Text
+import ConLecheX86.F2.Prove.Store.MkApp2Text
+import ConLecheX86.Prove.Walk.WrapText
 
 open Kraken.X64
 
@@ -62,13 +67,13 @@ open_if_ns ConLecheX86.F2.Prove.F11.TargetAbs
 variable [XHost]
 
 /-- The walk's callees at the lift's view, from their placements. -/
-theorem callees {kap kla kpi kbv kle kpr kwr : Nat} (vi0 : StoreTImg) (st0 : Store)
-    (hap : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi)
+theorem callees [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {kap kla kpi kbv kle kpr kwr : Nat} (vi0 : StoreTImg) (st0 : Store)
+    (hap : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app kap)
+    (hla : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam kla)
+    (hpi : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi kpi)
     (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr)
+    (hle : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let kle)
+    (hpr : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj kpr)
     (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
     ConLecheX86.F2.Prove.Walk.Callees (taV vi0 st0) 0 :=
   ConLecheX86.F2.Compose.Bridge.walkCallees_wk vi0 st0 (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 hap)

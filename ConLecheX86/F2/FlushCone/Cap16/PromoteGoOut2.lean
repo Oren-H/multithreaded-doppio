@@ -60,7 +60,7 @@ theorem ret_out {V : Tables2} {n : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64
   obtain ⟨hsa, hva, harea, hsacc⟩ := id hacc
   obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
     id hargs
-  have hslack : x.lo.toNat + 1048576 ≤ x.lim.toNat := hfit.1
+  have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
   have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hres : st.regs.rax.toBitVec.toNat < 2 ^ 32 := by rw [e0]; exact hres0
   have hrsp' : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by
@@ -115,7 +115,7 @@ theorem r_ret (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfix
   obtain ⟨hsa, hva, harea, hsacc⟩ := id hacc
   obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
     id hargs
-  have hslack : x.lo.toNat + 1048576 ≤ x.lim.toNat := hfit.1
+  have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
   have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hat : StackAt 8 t.regs.rsp.toBitVec := harea.guard h8
   have hrd1 : RdOK s.regs.rsp.toBitVec 16 := by rw [hrsp]; exact hat.1
@@ -157,7 +157,7 @@ theorem r_out_mem (W : Tables2) (src : Store) (gen : BitVec 32) (wb : BitVec 64)
   obtain ⟨hsa, hva, harea, hsacc⟩ := id hacc
   obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
     id hargs
-  have hslack : x.lo.toNat + 1048576 ≤ x.lim.toNat := hfit.1
+  have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
   have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hat : StackAt 8 t.regs.rsp.toBitVec := harea.guard h8
   have hrd1 : RdOK s.regs.rsp.toBitVec 16 := by rw [hrsp]; exact hat.1

@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.Store.BvarView
-import ConLecheX86Text.Checker3C16
 import ConLecheX86.Prove.Store.Acc
 import ConLecheX86.Prove.F9.FlushIface
 import X86WP.Loop.Tactic

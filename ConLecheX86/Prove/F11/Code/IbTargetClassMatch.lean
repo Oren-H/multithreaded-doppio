@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F11Class1
+import AsmRead
 
 open Kraken.X64
 

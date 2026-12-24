@@ -1,6 +1,7 @@
 import ConLecheX86.F2.Prove.Head.ProjC
 import ConLecheX86.F2.Prove.Head.Slot14
 import ConLecheX86.F2.Prove.F7.WhnfMeets2
+import ConLecheX86.F2.Prove.F7.WhnfMeets2Text
 
 open Kraken.X64
 
@@ -31,11 +32,11 @@ theorem runC_of_wmRun {nr f : Nat} (h : (wmRunC L W K C nr f f).Meets 0 (Kraken.
     refine Entails.sepExists_elim fun v => Entails.sepExists_elim fun σ' => Entails.sepExists_elim fun x' => Entails.sepExists_elim fun φ' => ?_
     refine Entails.sepExists_right v (Entails.sepExists_right σ' (Entails.sepExists_right x' (Entails.sepExists_right φ' (sepConj_mono_left ?_))))
     intro h hh
-    obtain ⟨hz, h1, h2, h3⟩ := hh
+    obtain ⟨hz, ⟨h1, h2, h3⟩, -⟩ := hh
     refine ⟨hz, h1, ?_, h3⟩
     rcases v with _ | ⟨r, b⟩
     · exact h2
-    · exact ⟨h2.1, h2.2.2⟩
+    · exact h2
   · exact Or.inr hend
 
 omit [XHost] in
@@ -48,7 +49,7 @@ theorem head_slot_run (dq : EnvV → Bool → KnotH → Nat → Handle → Handl
 /-- **`whnf` (the text) meets the knot's contract at the knot that runs the head machine**, relative to `wm_run` at the ranks below, `kr_x_get`, `kr_x_put`,
 `reduce_nat` and `whnf_core_ua`. -/
 theorem whnf_meets_head (dq : EnvV → Bool → KnotH → Nat → Handle → Handle → RM Bool) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version14.fn.whnf k) (hRn : ReduceNat.RnView (KView.withEnv W))
+    (hk : XInfixAt ConLecheX86.Text.Version26.fn.whnf k) (hRn : ReduceNat.RnView (KView.withEnv W))
     {ng nw np nr nua : Nat} (hng : ng + 48 ≤ ConLecheX86.Prove.F7.cStackSlack) (hnw : nw + 48 ≤ ConLecheX86.Prove.F7.cStackSlack)
     (hnp : np + 48 ≤ ConLecheX86.Prove.F7.cStackSlack) (hnr : nr + 48 ≤ ConLecheX86.Prove.F7.cStackSlack)
     (hnua : nua + 48 ≤ ConLecheX86.Prove.F7.cStackSlack)

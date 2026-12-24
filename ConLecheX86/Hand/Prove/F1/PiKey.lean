@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PiKey
 
 open Kraken.X64
@@ -9,7 +8,7 @@ open X86WP.Heap X86WP.Mech X86WP.Loop
 namespace ConLecheX86.Hand.Prove.F1.PiKey
 
 open ConLecheX86.Prove.F1
-open ConLecheX86.Prove.F1.Key hiding code Cut cuts r_entry r_next r_char r_scan piKey_meets_code
+open ConLecheX86.Prove.F1.Key
 
 def bn8 : Program := ⸨prog|
 pi_key__n8:
@@ -570,15 +569,5 @@ theorem piKey_meets_code {k : Nat} (hk : XInfixAt code k) :
       | .char i j cs v => r_char hk x R ra t i j cs v
       | .scan n cs => r_scan hk x R ra t n cs)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩ hmem
-
-omit [XHost] in
-/-- The hand-written blocks are the reader's reading of `pi_key.s` in the text set. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pi_key := by rfl
-
-/-- **`pi_key` meets its contract**: the code the reader reads from the pinned text of `pi_key`, placed anywhere in any
-host program. -/
-theorem pi_key_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pi_key k) :
-    keyC.Meets 0 (Kraken.Labels.label! "pi_key") :=
-  piKey_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Hand.Prove.F1.PiKey

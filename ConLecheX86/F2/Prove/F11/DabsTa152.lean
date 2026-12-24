@@ -10,7 +10,6 @@ import ConLecheX86.Prove.Store.StoreTables
 import ConLecheX86.Prove.Walk.Wrap
 import X86WP.Heap.Store
 import X86WP.Heap.LendContract
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Prove.F11.TierCall
 import ConLecheX86.F2.Prove.F11.View
@@ -198,32 +197,20 @@ theorem ctx_cells7 (r : BitVec 64) (w0 w1 w2 w3 w4 : BitVec 64) :
 
 /-! ## `NoRO` of the cells the caller keeps of the walk's post -/
 
-theorem hotCells_noRO (S o0 o1 o2 o3 o4 : BitVec 64) (h : HotImg) :
-    SepProp.NoRO (HotCells S o0 o1 o2 o3 o4 h) := by
-  have w32 : ∀ (vs : List (BitVec 32)) (a : BitVec 64),
-      SepProp.NoRO (ConLecheX86.Prove.Store.pointsToWords32 a vs) := by
-    intro vs
-    induction vs with
-    | nil => intro a; exact SepProp.NoRO.emp
-    | cons v vs ih => intro a; exact SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo32 _ _) (ih _)
-  unfold HotCells
-  exact (SepProp.NoRO.pointsTo64 _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-    ((SepProp.NoRO.pointsTo64 _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-      ((SepProp.NoRO.pointsTo64 _ _).sepConj (w32 h.slots h.base)))))
-
 theorem storeCells_noRO (B S : BitVec 64) (img : StoreImg2) : SepProp.NoRO (StoreCells2 B S img) := by
   have w32 : ∀ (vs : List (BitVec 32)) (a : BitVec 64), SepProp.NoRO (X86WP.Heap.pointsToWords32 a vs) := by
     intro vs
     induction vs with
     | nil => intro a; exact SepProp.NoRO.emp
     | cons v vs ih => intro a; exact SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo32 _ _) (ih _)
+  have w32' : ∀ (vs : List (BitVec 32)) (a : BitVec 64),
+      SepProp.NoRO (ConLecheX86.Prove.Store.pointsToWords32 a vs) := by
+    intro vs
+    induction vs with
+    | nil => intro a; exact SepProp.NoRO.emp
+    | cons v vs ih => intro a; exact SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo32 _ _) (ih _)
   unfold StoreCells2 HotCellsLam2 HotCellsPi2 HotCellsApp2
-  exact (w32 _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-    ((SepProp.NoRO.pointsTo64 _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-    (((hotCells_noRO _ _ _ _ _ _ _).sepConj
-      ((SepProp.NoRO.pointsTo64 _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-        (SepProp.NoRO.pointsTo32 _ _)))).sepConj
-      (((hotCells_noRO _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo64 _ _))).sepConj ((hotCells_noRO _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo64 _ _))))))))
+  repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact SepProp.NoRO.pointsTo32 _ _ | exact w32' _ _ | exact w32 _ _ | refine SepProp.NoRO.sepConj ?_ ?_)
 
 theorem walkCells_noRO (S lim : BitVec 64) (gen : BitVec 32) (wbase : BitVec 64)
     (ws : List (BitVec 64)) : SepProp.NoRO (WalkCells S lim gen wbase ws) := by
@@ -672,21 +659,6 @@ theorem ta_meets_code {k : Nat} (hk : XInfixAt code k) {V : Tables2} {dm : Nat}
     | .run g ws => r_run hk hgo x R ra t g ws)
     .entry rfl ⟨rfl, rfl, rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩,
       hal, hargs, hacc, hstk.ret (by decide)⟩ hmem
-
-theorem ib_target_abs_meets_of_go {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_abs k)
-    (V : Tables2) (dm : Nat) (hkeep : TablesKeep2 V)
-    (hdecl : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us)
-    (happ : MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
-    (hlam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
-    (hpi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
-
-    (hlet : (mkLetVC V).Meets dm (Kraken.Labels.label! "st_mk_let"))
-    (hproj : (mkProjVC V).Meets dm (Kraken.Labels.label! "st_mk_proj"))
-    (hwrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
-    (hgo : (goC V dm).Meets 0 (Kraken.Labels.label! "ib_target_abs_go")) :
-    (taC V dm).Meets 0 (Kraken.Labels.label! "ib_target_abs") :=
-  ta_meets_code (code_eq_text ▸ hk) hwrap hgo
 
 end Ta152
 

@@ -13,6 +13,7 @@ open_if_ns ConLecheX86.Prove.View
 
 theorem keptMore_entry {fe : EnvV} {k : KeptW} {σ : RState} {env : Env}
     (hmemo : ∀ (e : Bool) (sl : Slot) (key : Handle), ((σ.memos e).get sl).get? key = none)
+    (hgw : ∀ p, σ.getW p = none)
     (hls : ∀ u, σ.lsimp.get? u = none)
     (hct : ∀ h, σ.constTy.get? h = none)
     (hcv : ∀ h, σ.constVal.get? h = none)
@@ -26,13 +27,13 @@ theorem keptMore_entry {fe : EnvV} {k : KeptW} {σ : RState} {env : Env}
     (hdecl : ∀ h, σ.store.declOf h = 0)
     (hnat : σ.store.natRes = false) (hstr : σ.store.strRes = (false, false))
     (hlr : k.lr.toNat % 2 ^ 8 = 0)
-    (hok : EnvOK σ.store fe.base env) (hwk : WkOK σ.store fe.wk)
+    (hctx : σ.store.ctx = []) (hok : EnvOK σ.store fe.base env) (hwk : WkOK σ.store fe.wk)
     (hres : ConLecheX86.Model.Store.ResOK env σ.store)
     (hmem : ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK fe σ k.mem)
     (hloc : σ.loc = ∅ := by first | rfl | assumption) :
     KeptMore fe k σ where
   live := by
-    intro e sl key v h
+    refine ⟨fun e sl key v h => ?_, .none hgw⟩
     rw [hmemo e sl key] at h
     exact absurd h (by simp)
   wfit := hwb
@@ -53,7 +54,7 @@ theorem keptMore_entry {fe : EnvV} {k : KeptW} {σ : RState} {env : Env}
   limbLen := hlsp
   bools := hbools
   lit := lit_entry hdecl hnat hstr hlr
-  res := RBase.of_envOK hok hwk hres
+  res := RBase.of_envOK hctx hok hwk hres
   lrHi := by omega
   llive := LocLive.of_empty hloc
   mem := hmem

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Closed.InferBodyM
 import ConLecheX86.F2.Compose.Closed.InferBodyMDis
 import ConLecheX86.F2.Compose.Supply.SuppliesM
@@ -8,6 +8,7 @@ import ConLecheX86.F2.Prove.F5.HasLooseBVar2
 import ConLecheX86.F2.Prove.F7.Infer.GuardTop
 import ConLecheX86.F2.Prove.F7.PropIrrel
 import ConLecheX86.F2.Prove.F7.Infer.Entry
+import ConLecheX86.F2.Prove.F5.HasLooseBVar2Text
 
 open Kraken.X64
 

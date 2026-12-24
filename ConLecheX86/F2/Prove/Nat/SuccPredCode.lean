@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -93,8 +93,5 @@ nat_pred__exhausted:
   jmp cl_exhausted⸩
 
 def code : Program := s0 ++ s1 ++ s2 ++ s3 ++ p0 ++ p1 ++ p2
-
-/-- The blocks are the reader's reading of the pinned text (the whole file: both functions). -/
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.nat_succ := by rfl
 
 end ConLecheX86.F2.Prove.Nat.SuccPred

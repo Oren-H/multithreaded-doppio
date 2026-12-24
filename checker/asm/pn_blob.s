@@ -28,22 +28,201 @@ pn_blob:
 pn_blob__entry:
         cmpq    $131072, %r13
         jae     cl_exhausted
+        cmpl    $576791131, (%rbx)
+        jne     pn_blob__other
+        cmpb    $44, 4(%rbx)
+        jne     pn_blob__any
+        leaq    5(%rbx), %rdi
+        movl    (%rdi), %eax
+        xorl    $808464432, %eax
+        leal    1987475062(%rax), %edx
+        orl     %eax, %edx
+        andl    $-2139062144, %edx
+        je      pn_blob__f_four
+        testb   %al, %al
+        je      pn_blob__any
+        bswapl  %edx
+        bsrl    %edx, %ecx
+        xorl    $31, %ecx
+        je      pn_blob__any
+        movl    %ecx, %edx
+        shrl    $3, %edx
+        addq    %rdx, %rdi
+        negl    %ecx
+        shll    %cl, %eax
+pn_blob__f_val:
+        imull   $2561, %eax, %eax
+        shrl    $8, %eax
+        andl    $16711935, %eax
+        imull   $6553601, %eax, %eax
+        shrl    $16, %eax
+        cmpq    %r13, %rax
+        jae     pn_blob__any
+        cmpl    $3, 4(%r12,%rax,8)
+        jne     pn_blob__any
+        movl    (%r12,%rax,8), %r8d
+        cmpb    $44, (%rdi)
+        jne     pn_blob__any
+        addq    $1, %rdi
+        movl    (%rdi), %eax
+        xorl    $808464432, %eax
+        leal    1987475062(%rax), %edx
+        orl     %eax, %edx
+        andl    $-2139062144, %edx
+        je      pn_blob__g_four
+        testb   %al, %al
+        je      pn_blob__any
+        bswapl  %edx
+        bsrl    %edx, %ecx
+        xorl    $31, %ecx
+        je      pn_blob__any
+        movl    %ecx, %edx
+        shrl    $3, %edx
+        addq    %rdx, %rdi
+        negl    %ecx
+        shll    %cl, %eax
+pn_blob__g_val:
+        imull   $2561, %eax, %eax
+        shrl    $8, %eax
+        andl    $16711935, %eax
+        imull   $6553601, %eax, %eax
+        shrl    $16, %eax
+        cmpq    %r13, %rax
+        jae     pn_blob__any
+        cmpl    $3, 4(%r12,%rax,8)
+        jne     pn_blob__any
+        movl    (%r12,%rax,8), %esi
+        cmpb    $93, (%rdi)
+        jne     pn_blob__any
+        leaq    1(%rdi), %rbx
+        movl    %r8d, %edi
+        callq   st_mk_app
+pn_blob__made:
+        movl    %eax, (%r12,%r13,8)
+        movl    $3, 4(%r12,%r13,8)
+pn_blob__next:
+        addq    $1, %r13
+        cmpw    $2604, (%rbx)
+        jne     pn_blob__last
+        addq    $2, %rbx
+        cmpq    %rbp, %rbx
+        jbe     pn_blob__entry
+        jmp     cl_exhausted
+pn_blob__f_four:
+        testb   %al, %al
+        je      pn_blob__any
+        addq    $4, %rdi
+        jmp     pn_blob__f_val
+pn_blob__g_four:
+        testb   %al, %al
+        je      pn_blob__any
+        addq    $4, %rdi
+        jmp     pn_blob__g_val
+pn_blob__other:
+        movl    (%rbx), %r9d
+        cmpl    $1634476635, %r9d
+        jne     pn_blob__fa
+        cmpl    $740453729, 3(%rbx)
+        jne     pn_blob__any
+        leaq    7(%rbx), %rdi
+        jmp     pn_blob__pair
+pn_blob__fa:
+        cmpl    $1634083419, %r9d
+        jne     pn_blob__any
+        cmpw    $11298, 4(%rbx)
+        jne     pn_blob__any
+        leaq    6(%rbx), %rdi
+pn_blob__pair:
+        movl    (%rdi), %eax
+        xorl    $808464432, %eax
+        leal    1987475062(%rax), %edx
+        orl     %eax, %edx
+        andl    $-2139062144, %edx
+        je      pn_blob__h_four
+        testb   %al, %al
+        je      pn_blob__any
+        bswapl  %edx
+        bsrl    %edx, %ecx
+        xorl    $31, %ecx
+        je      pn_blob__any
+        movl    %ecx, %edx
+        shrl    $3, %edx
+        addq    %rdx, %rdi
+        negl    %ecx
+        shll    %cl, %eax
+pn_blob__h_val:
+        imull   $2561, %eax, %eax
+        shrl    $8, %eax
+        andl    $16711935, %eax
+        imull   $6553601, %eax, %eax
+        shrl    $16, %eax
+        cmpq    %r13, %rax
+        jae     pn_blob__any
+        cmpl    $3, 4(%r12,%rax,8)
+        jne     pn_blob__any
+        movl    (%r12,%rax,8), %r8d
+        cmpb    $44, (%rdi)
+        jne     pn_blob__any
+        addq    $1, %rdi
+        movl    (%rdi), %eax
+        xorl    $808464432, %eax
+        leal    1987475062(%rax), %edx
+        orl     %eax, %edx
+        andl    $-2139062144, %edx
+        je      pn_blob__i_four
+        testb   %al, %al
+        je      pn_blob__any
+        bswapl  %edx
+        bsrl    %edx, %ecx
+        xorl    $31, %ecx
+        je      pn_blob__any
+        movl    %ecx, %edx
+        shrl    $3, %edx
+        addq    %rdx, %rdi
+        negl    %ecx
+        shll    %cl, %eax
+pn_blob__i_val:
+        imull   $2561, %eax, %eax
+        shrl    $8, %eax
+        andl    $16711935, %eax
+        imull   $6553601, %eax, %eax
+        shrl    $16, %eax
+        cmpq    %r13, %rax
+        jae     pn_blob__any
+        cmpl    $3, 4(%r12,%rax,8)
+        jne     pn_blob__any
+        movl    (%r12,%rax,8), %esi
+        cmpb    $93, (%rdi)
+        jne     pn_blob__any
+        leaq    1(%rdi), %rbx
+        movl    %r8d, %edi
+        cmpl    $1634083419, %r9d
+        je      pn_blob__mk_pi
+        callq   st_mk_lam
+        jmp     pn_blob__made
+pn_blob__mk_pi:
+        callq   st_mk_pi
+        jmp     pn_blob__made
+pn_blob__h_four:
+        testb   %al, %al
+        je      pn_blob__any
+        addq    $4, %rdi
+        jmp     pn_blob__h_val
+pn_blob__i_four:
+        testb   %al, %al
+        je      pn_blob__any
+        addq    $4, %rdi
+        jmp     pn_blob__i_val
+pn_blob__any:
         movq    %rbx, %rdi
         movq    %r13, %rsi
         callq   pn_entry
         movq    %rax, (%r12,%r13,8)
-        addq    $1, %r13
         movq    %rdx, %rbx
+        jmp     pn_blob__next
+pn_blob__last:
         cmpb    $44, (%rbx)
-        jne     pn_blob__close
-        movq    %rbx, %rdi
-        movq    %rbp, %rsi
-        leaq    pn_blob__lits(%rip), %rdx
-        addq    $21, %rdx
-        movl    $2, %ecx
-        callq   pn_lit
-        movq    %rax, %rbx
-        jmp     pn_blob__entry
+        je      cl_exhausted
 pn_blob__close:
         movq    %rbx, %rdi
         movq    %rbp, %rsi

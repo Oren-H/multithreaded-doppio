@@ -49,14 +49,14 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
   obtain ⟨hok, hvok, hLok, hwl, hwb, hsl⟩ := id hpp
   obtain ⟨hxb, hksq, hvsq, hvlu, hpool, hpa1, hrec, hrecN, hus0, hus, hxn1, hxn32⟩ := id hpairs
   obtain ⟨⟨hsa, hva, hla, hwa, harea⟩, hlxacc⟩ := id hacc
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   obtain ⟨-, hfl, hwd, hh32⟩ := ConLecheX86.F2.Prove.Walk.LiftGo.node_words hok hv
   have hfl' : u64At x.img.us (s.regs.r13.toBitVec.toNat + 2) = pack n vs := by rw [h13]; exact hfl
   have hu8 : (Node.e (.const n vs)).units = 8 := by simp [Node.units, Node.small, Node.words]
   have hwd2 : t.regs.rdi.toBitVec.toNat + 8 ≤ x.img.us.length := by rw [hu8] at hwd; exact hwd
   have hwd' : s.regs.r13.toBitVec.toNat + 3 < x.img.us.length := by rw [h13]; omega
-  have hB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
   obtain ⟨hdn, hdls⟩ := const_kids hok.wf hv
   have hn32 := name_lt32 hok.wf hdn
   obtain ⟨L, hL⟩ := Option.isSome_iff_exists.mp hdls
@@ -99,40 +99,31 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
       · exact absurd ((lp_iff_ls hok hvl).2 hb) hne0
       · rfl
     have hk12 : s.regs.r12.toBitVec = keyW x.us x.n := by rw [h12]; exact hr12
-    have hoff : (11400714819323198485#64 * (keyW x.us x.n ^^^ BitVec.ofNat 64 vs)) >>> 32 &&& 16777200#64 =
-        BitVec.ofNat 64 (16 * slOf (keyAt x.L.xws x.us x.n x.pa) vs) :=
-      ConLecheX86.Hand.Prove.F5c.GxFacts.lx_off _
-    rw [eT, hk12, hoff]
-    simp only [LxTCells, TblCells, oLxBase]
-    xstep 1
-    have hlxl : x.tws.length = 2097152 := hsh.1
-    have hj20 : slOf (keyAt x.L.xws x.us x.n x.pa) vs < 2 ^ 20 := lxSlot_lt _
-    generalize hj : slOf (keyAt x.L.xws x.us x.n x.pa) vs = j at hj20 ⊢
-    generalize hA : x.lxb + BitVec.ofNat 64 (16 * j) = A
-    have hea0 : (A - x.lxb).toNat = 16 * j := by
-      rw [← hA]; have := x.lxb.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have hea8 : (A + 8#64 - x.lxb).toNat = 16 * j + 8 := by
-      rw [← hA]; have := x.lxb.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have hea12 : (A + 12#64 - x.lxb).toNat = 16 * j + 12 := by
-      rw [← hA]; have := x.lxb.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have hlxw : x.lxb.toNat + 8 * 4194304 ≤ 2 ^ 64 := hlxb
-    have hok0 : RdOK A 8 := RdOK.within_wr hlxacc.1 (by rw [hea0]; simp only [lxWordsN]; omega)
-    have hok8 : RdOK (A + 8#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea8]; simp only [lxWordsN]; omega)
-    have hok12 : RdOK (A + 12#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea12]; simp only [lxWordsN]; omega)
-    refine wpS_rd_intro (a := A) (w := .W64) (v := lxTag x.tws j)
-      (rdTag2 (F := ?_) (by xent) hea0 (by omega)) (fun hrdT => ?_)
-    refine wpS_rd_intro (a := A + 8#64) (w := .W32) (v := lxKS x.tws j)
-      (rdKS2 (F := ?_) (by xent) hea8 (by omega)) (fun hrdK => ?_)
-    refine wpS_rd_intro (a := A + 12#64) (w := .W32) (v := lxR x.tws j)
-      (rdR2 (F := ?_) (by xent) hea12 (by omega)) (fun hrdR => ?_)
     have hrax : (BitVec.ofNat 64 vs).toNat = vs := ofNat_toNat_of_lt hvs32
     have hksv : s.regs.rbx.toBitVec = x.L.xb + BitVec.ofNat 64 (4 * x.pa) := by
       rw [hbx, hrbx, hksq]; rfl
     have hpa4 : 4 * x.pa < 2 ^ 32 := pa_lt_of_rec hpool hrec
-    xrunH hk
+    have hoff : BitVec.setWidth 64 (BitVec.setWidth 32 (((keyW x.us x.n ^^^ BitVec.ofNat 64 vs) * LHK) >>> 20) &&& 16777200#32) =
+        BitVec.ofNat 64 (16 * slOf (keyAt x.L.xws x.us x.n x.pa) vs) :=
+      ConLecheX86.Hand.Prove.F5c.GxFacts.lx_off _
+    rw [eT, hk12, hoff]
+    simp only [LxTCells, TblCells, oLxBase]
+    have hlxl : x.tws.length = 2097152 := hsh.1
+    have hj20 : slOf (keyAt x.L.xws x.us x.n x.pa) vs < 2 ^ 20 := lxSlot_lt _
+    have hlx : x.lxb = s.regs.r14.toBitVec + oLxTab := by rw [h14]; exact hlxacc.2.2
+    obtain ⟨j, hj⟩ : ∃ j, slOf (keyAt x.L.xws x.us x.n x.pa) vs = j := ⟨_, rfl⟩
+    rw [hj] at hj20 ⊢
+    have hea0 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989888#64 - x.lxb).toNat = 16 * j := lx_ea0 hlx hj20
+    have hea8 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989896#64 - x.lxb).toNat = 16 * j + 8 := lx_ea8 hlx hj20
+    have hea12 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989900#64 - x.lxb).toNat = 16 * j + 12 := lx_ea12 hlx hj20
+    obtain ⟨o, ho⟩ : ∃ o, BitVec.ofNat 64 (16 * j) = o := ⟨_, rfl⟩
+    rw [ho] at hea0 hea8 hea12 ⊢
+    have hlxw : x.lxb.toNat + 8 * 4194304 ≤ 2 ^ 64 := hlxb
+    have hok0 : RdOK (s.regs.r14.toBitVec + o + 301989888#64) 8 := RdOK.within_wr hlxacc.1 (by rw [hea0]; simp only [lxWordsN]; omega)
+    refine wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989888#64) (w := .W64) (v := lxTag x.tws j)
+      (rdTag2 (F := ?_) (by xent) hea0 (by omega)) (fun hrdT => ?_)
+    xstep 2
+    all_goals clear hrdT hok0 hea0
     ·
       rename_i hb
       have hne : lxTag x.tws j ≠ keyW x.us x.n ^^^ BitVec.ofNat 64 vs := beq_eq_false_iff_ne.mp hb
@@ -144,34 +135,44 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
         simp only [LxTCells, TblCells, oLxBase]
         rw [eL] at hm
         xsep hm
-    ·
-      rename_i hT' hKS
-      have hne : lxKS x.tws j ≠ (x.L.xb + BitVec.ofNat 64 (4 * x.pa)).setWidth 32 := by
-        rw [← hksv]; exact beq_eq_false_iff_ne.mp hKS
-      have hlm : lxHit (slOf x.key) x.key (lxImg x.L.xb x.tws x.L.xws) vs = none :=
-        lxHit_none_of_ne (k := x.key) hj hvs32 hus hxn32 hsh hj20 (Or.inr hne)
-      xcut (.lmiss n vs w2 w3)
-      · exact ⟨⟨⟨hsp, hbx, hbp, h12, h14, h15, hdf, hkept, hF, hlimt⟩, h13, hmiss⟩, hv, hlpv, hrax, hlm⟩
-      · rw [mem7_fr hsp, ← h15, ← h14, ofArgs_eq, limitCell_eq]
-        simp only [LxTCells, TblCells, oLxBase]
-        rw [eL] at hm
-        xsep hm
-    ·
-      rename_i hT' hKS
-      have hks' : lxKS x.tws j = (x.L.xb + BitVec.ofNat 64 (4 * x.pa)).setWidth 32 := by
-        rw [← hksv]; exact hKS
-      have hN : u32Of x.L.xws (x.pa - 1) = x.n := by rw [← recN_cell]; exact hrecN
-      have hh : lxHit (slOf x.key) x.key (lxImg x.L.xb x.tws x.L.xws) vs = some (lxR x.tws j).toNat :=
-        lxHit_of_match (k := x.key) hj hvs32 hus hxn32 hpa4 rfl hN hT' hks'
-          (by rw [hks']; exact ks_ne_of_rec hpa1 hrec)
-      have hdlr := ConLecheX86.Hand.Lx.lxHit_decLs htab hh hdls
-      xcut (.constMk n vs (lxR x.tws j).toNat (LS.ofArgs x) w2 w3)
-      · exact ⟨⟨hsp, hbx, hbp, h12, h14, h15, hdf, hkept, hF, hlimt⟩, hmiss, hv,
-          lsx_hit (s := LS.msX x (LS.ofArgs x)) hlpv hh, (lxR x.tws j).isLt, hdlr, hOK0⟩
-      · rw [mem7_fr hsp, ← h15, ← h14, ofArgs_eq, limitCell_eq,
-          ConLecheX86.Hand.Prove.F5c.ILPX.GxC.ofNat_toNat32 (lxR x.tws j)]
-        simp only [LxTCells, TblCells, oLxBase]
-        rw [eL] at hm
-        xsep hm
+    · have hok8 : RdOK (s.regs.r14.toBitVec + o + 301989896#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea8]; simp only [lxWordsN]; omega)
+      refine wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989896#64) (w := .W32) (v := lxKS x.tws j)
+        (rdKS2 (F := ?_) (by xent) hea8 (by omega)) (fun hrdK => ?_)
+      xstep 2
+      all_goals clear hrdK hok8 hea8
+      ·
+        rename_i hT' hKS
+        have hne : lxKS x.tws j ≠ (x.L.xb + BitVec.ofNat 64 (4 * x.pa)).setWidth 32 := by
+          rw [← hksv]; exact beq_eq_false_iff_ne.mp hKS
+        have hlm : lxHit (slOf x.key) x.key (lxImg x.L.xb x.tws x.L.xws) vs = none :=
+          lxHit_none_of_ne (k := x.key) hj hvs32 hus hxn32 hsh hj20 (Or.inr hne)
+        xcut (.lmiss n vs w2 w3)
+        · exact ⟨⟨⟨hsp, hbx, hbp, h12, h14, h15, hdf, hkept, hF, hlimt⟩, h13, hmiss⟩, hv, hlpv, hrax, hlm⟩
+        · rw [mem7_fr hsp, ← h15, ← h14, ofArgs_eq, limitCell_eq]
+          simp only [LxTCells, TblCells, oLxBase]
+          rw [eL] at hm
+          xsep hm
+      · have hok12 : RdOK (s.regs.r14.toBitVec + o + 301989900#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea12]; simp only [lxWordsN]; omega)
+        refine wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989900#64) (w := .W32) (v := lxR x.tws j)
+          (rdR2 (F := ?_) (by xent) hea12 (by omega)) (fun hrdR => ?_)
+        xstep 1
+        clear hrdR hok12 hea12
+        xrunH hk
+        rename_i hT' hKS
+        have hks' : lxKS x.tws j = (x.L.xb + BitVec.ofNat 64 (4 * x.pa)).setWidth 32 := by
+          rw [← hksv]; exact hKS
+        have hN : u32Of x.L.xws (x.pa - 1) = x.n := by rw [← recN_cell]; exact hrecN
+        have hh : lxHit (slOf x.key) x.key (lxImg x.L.xb x.tws x.L.xws) vs = some (lxR x.tws j).toNat :=
+          lxHit_of_match (k := x.key) hj hvs32 hus hxn32 hpa4 rfl hN hT' hks'
+            (by rw [hks']; exact ks_ne_of_rec hpa1 hrec)
+        have hdlr := ConLecheX86.Hand.Lx.lxHit_decLs htab hh hdls
+        xcut (.constMk n vs (lxR x.tws j).toNat (LS.ofArgs x) w2 w3)
+        · exact ⟨⟨hsp, hbx, hbp, h12, h14, h15, hdf, hkept, hF, hlimt⟩, hmiss, hv,
+            lsx_hit (s := LS.msX x (LS.ofArgs x)) hlpv hh, (lxR x.tws j).isLt, hdlr, hOK0⟩
+        · rw [mem7_fr hsp, ← h15, ← h14, ofArgs_eq, limitCell_eq,
+            ConLecheX86.Hand.Prove.F5c.ILPX.GxC.ofNat_toNat32 (lxR x.tws j)]
+          simp only [LxTCells, TblCells, oLxBase]
+          rw [eL] at hm
+          xsep hm
 
 end ConLecheX86.Hand.Prove.F5c.ILPX

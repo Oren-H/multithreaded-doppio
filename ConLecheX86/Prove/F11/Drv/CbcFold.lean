@@ -36,8 +36,6 @@ theorem readOut_fold (RD SA M RC q1 : BitVec 64) (rd : ClassRead)
   simp only [sepConj_assoc]
   exact entails_refl _
 
-/-- **`cbcOutE E` folded again after the call**: `cbcOut_fold` at a given image `E`: the same parts and
-facts, `E` a parameter of the conclusion instead of a witness. -/
 theorem cbcOutE_fold (x : G4.P4.CbA) (rd : ClassRead) (ms : List TargetMajor) (s5 : MachineData)
     (rt rt' : BitVec 64) (RD q1 K q2 O : BitVec 64) (keys : List ClassKey) (kw : List (BitVec 64))
     (tms : List (List (BitVec 64))) (E : ConLecheX86.Prove.Env.EnvImg) (SA M RC : BitVec 64)

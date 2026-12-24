@@ -54,7 +54,6 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4T.FieldsAgreeERun
 
 open Kraken.X64
 
@@ -103,7 +102,7 @@ theorem spine_regionE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.Fiel
   have hcx' : s.regs.rcx.toBitVec.toNat < f.x1.img.us.length := by omega
   have hcx2 : s.regs.rcx.toBitVec.toNat + 2 < f.x1.img.us.length := by omega
   have hrdB : RdOK s.regs.r15.toBitVec (4 * f.x1.img.us.length) := by
-    rw [h15, hfix.B]; exact RdOK.of_wr hacc1.1.2.1
+    rw [h15, hfix.B]; exact hacc1.1.2.1
   have hrdm : RdOK s.regs.rbp.toBitVec 4 := by
     have := hrdtm.sub 0 4 (by omega)
     rwa [show cxMS a.a.cw + BitVec.ofNat 64 (64 * f.t) + BitVec.ofNat 64 0 = s.regs.rbp.toBitVec by

@@ -19,7 +19,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of kindC Cells StackCells RecArgs room exit_tail ends_tail)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt DeclAt CVAt LpsAt declTag quotCode)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt DeclAt CVAt LpsAt declTag quotCode)
 
 namespace ConLecheX86.F2.Prove.F9.Arms.CheckAxiom
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.Arms
@@ -296,7 +296,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A) (hkd : KeepsD
     (x : ConLecheX86.Prove.F9.Decl.KArgs A.toIface) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts A x R ra t).Region ((armCR A 1).Outcome 0 x R ra t) .entry := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, ⟨⟨h14, h15, hdi, hkn, hk32, hshape, hat, hRL, hlo, hroom⟩, htag⟩,
+  obtain ⟨hsp, hsaved, hdf, hkept, ⟨⟨h14, h15, hdi, hkn, hk32, hshape, ⟨hat, -⟩, hRL, hlo, hroom, hcurOK⟩, htag⟩,
     ⟨⟨hacc, hdacc⟩, hsa⟩, hal⟩ := hpre
   have hlive := rl_liveR A hRL
   have h14' := hsaved.2.2.2.2.1
@@ -323,7 +323,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A) (hkd : KeepsD
       RdOK (x.d.db + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) <<< 5 + BitVec.ofNat 64 o) 4 := by
     intro o ho
     rw [← hea, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-    exact RdOK.of_wr (hdacc.2.1.sub _ 4 (by omega))
+    exact (hdacc.2.1.sub _ 4 (by omega))
   have hrw1 := hrd 8 (by omega)
   have hrw12 := hrd 12 (by omega)
   have hrw16 := hrd 16 (by omega)

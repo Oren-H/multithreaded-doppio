@@ -80,9 +80,4 @@ structure ArmBridge (A : ArmsI) (T : TierI) (L : Leaf.EnvLink T.V) : Type where
           (IbRoom S rb rt rl ∗ memRegion rb (rt.toNat - rb.toNat))) ∗ F)) ∧
       lo.toNat + cStackSlack ≤ lim.toNat
 
-omit [XHost] in
-/-- **The W_IB room's top is not address 0** when its base is not: `IbRoomOK` gives `base ≤ top`. -/
-theorem ib_rt_pos {rb rt rl : BitVec 64} (h : IbRoomOK rb rt rl) (hp : 0 < rb.toNat) : 0 < rt.toNat :=
-  Nat.lt_of_lt_of_le hp h.le1
-
 end ConLecheX86.Prove.F11.Blk

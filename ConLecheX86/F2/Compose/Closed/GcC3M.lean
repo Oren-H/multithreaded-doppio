@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.Nest.Contracts2
 import ConLecheX86.F2.Prove.F11.Nest.FrameMatesAtF2
@@ -30,7 +30,7 @@ def HMono [XHost] : Prop :=
       (ConLecheX86.F2.Prove.F11.Nest.groupCtorsC T L nd').Meets 0 l
 
 theorem group_ctors_c3M {ro} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
     (hmeets : HMeets) (hmono : HMono)
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V)

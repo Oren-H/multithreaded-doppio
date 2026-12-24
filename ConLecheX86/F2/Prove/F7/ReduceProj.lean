@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.F2.Prove.F7.ByteLitC
 import ConLecheX86.F2.Prove.F7.ReduceProjC
 import ConLecheX86.F2.Prove.F7.ProjLit
@@ -826,8 +827,8 @@ theorem r_peel {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLecheX8
   have hcur32 := hlc.lt32 hwf
   have hacc1 := hacc.of_geom hgeo
   have hRd : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hacc1.1.2.1
-  have hsl : cStackSlack = 1048576 := rfl
+    rw [h15]; exact hacc1.1.2.1
+  have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsr := s.regs.rsp.toBitVec.isLt
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlc

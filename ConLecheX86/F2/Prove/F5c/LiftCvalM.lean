@@ -9,7 +9,6 @@ import ConLecheX86.F2.Compose.Bridge.KeptLbv
 import ConLecheX86.F2.Compose.Bridge.WTg
 import ConLecheX86.F2.Compose.LinkF8.Ct
 import ConLecheX86.F2.Compose.Outer
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.BlockFold
 import ConLecheX86.F2.Prove.Env.BlockLit
@@ -38,7 +37,6 @@ import ConLecheX86.F2.Prove.F0.StateBlock
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.Lines
 import ConLecheX86.F2.Prove.F1.PgView
-import ConLecheX86.F2.Prove.F1.PiKey
 import ConLecheX86.F2.Prove.F1.PsView
 import ConLecheX86.F2.Prove.F1.PvTele
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
@@ -56,7 +54,6 @@ import ConLecheX86.F2.Prove.F11.LeafForm
 import ConLecheX86.F2.Prove.F11.Nest.Contracts
 import ConLecheX86.F2.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F11.StreamForm
-import ConLecheX86.F2.Prove.F11.StreamRulesShape
 import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Prove.F11.TierCall
 import ConLecheX86.F2.Prove.F11.TierKeep
@@ -105,7 +102,6 @@ import ConLecheX86.F2.Prove.F7.WhnfCoreCode
 import ConLecheX86.F2.Prove.F7.WhnfCoreModel
 import ConLecheX86.F2.Prove.F7.WhnfModel
 import ConLecheX86.F2.Prove.F9.IfaceWhole
-import ConLecheX86.F2.Prove.F9.PinCvOk
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.M5.RenumReader
@@ -116,32 +112,17 @@ import ConLecheX86.Prove.F9.TopModelM3
 import ConLecheX86.F2.Prove.Kept.CtGet
 import ConLecheX86.F2.Prove.Kept.CtPut
 import ConLecheX86.F2.Prove.Kept.Fresh
-import ConLecheX86.F2.Prove.Kept.LeqvGet
-import ConLecheX86.F2.Prove.Kept.LeqvPut
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
-import ConLecheX86.F2.Prove.Kept.RuleGet
 import ConLecheX86.F2.Prove.Kept.RulePutC
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.EquivC
 import ConLecheX86.F2.Prove.Lvl.EquivN
 import ConLecheX86.F2.Prove.Lvl.LvlC
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Lvl.Zww
-import ConLecheX86.F2.Prove.Nat.And
-import ConLecheX86.F2.Prove.Nat.Cmp
-import ConLecheX86.F2.Prove.Nat.Divmod
-import ConLecheX86.F2.Prove.Nat.GcdLimbs
 import ConLecheX86.F2.Prove.Nat.Mul
-import ConLecheX86.F2.Prove.Nat.Mul1Add
 import ConLecheX86.F2.Prove.Nat.NatNode
-import ConLecheX86.F2.Prove.Nat.Or
-import ConLecheX86.F2.Prove.Nat.PowLimbs
-import ConLecheX86.F2.Prove.Nat.Shl
-import ConLecheX86.F2.Prove.Nat.Shr
 import ConLecheX86.F2.Prove.Nat.Sub
-import ConLecheX86.F2.Prove.Nat.Xor
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.View
 import ConLecheX86.F2.Prove.PinsC16.ReadSpec
@@ -155,7 +136,6 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.Store.MkLam
 import ConLecheX86.F2.Prove.Store.MkLamCode
-import ConLecheX86.F2.Prove.Store.MkPi
 import ConLecheX86.F2.Prove.Store.MkPiCode
 import ConLecheX86.F2.Prove.Store.StoreTables
 import ConLecheX86.F2.Prove.Store.TabsZero
@@ -165,6 +145,26 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.StoreTables2
 import ConLecheX86.F2.Store.Views2
+import ConLecheX86.Hand.Prove.F1.PiKey
+import ConLecheX86.Prove.F11.StreamRulesShape
+import ConLecheX86.Prove.F9.PinCvOk
+import ConLecheX86.Prove.Kept.LeqvPut
+import ConLecheX86.Prove.Nat.And
+import ConLecheX86.Prove.Nat.Cmp
+import ConLecheX86.Prove.Nat.DivmodCuts
+import ConLecheX86.Prove.Nat.DivmodSub
+import ConLecheX86.Prove.Nat.DivmodStrip
+import ConLecheX86.Prove.Nat.GcdLimbs
+import ConLecheX86.Prove.Nat.Mul1Add
+import ConLecheX86.Prove.Nat.Or
+import ConLecheX86.Prove.Nat.PowLimbs
+import ConLecheX86.Prove.Nat.Shl
+import ConLecheX86.Prove.Nat.Shr
+import ConLecheX86.Prove.Nat.Xor
+import ConLecheX86.F2.Prove.Store.MkPiBehind
+import ConLecheX86.F2.Prove.Store.MkPiTags
+import ConLecheX86.F2.Prove.Store.MkPiNew
+import ConLecheX86.F2.Prove.Store.MkPiTable
 
 open Kraken.X64
 
@@ -204,19 +204,20 @@ theorem keptMore_stepM (M : LMap) {fe : EnvV} {kp kp' : ConLecheX86.F2.Prove.Vie
     (hk : ConLecheX86.F2.Prove.View.WholeM.KeptMore M fe kp σ) (hm : ∀ e, σ'.memos e = σ.memos e) (hx : σ.store.Ext σ'.store)
     (hwb : kp'.wb = kp.wb) (hlimb : kp'.lsp = kp.lsp ∧ kp'.bt = kp.bt ∧ kp'.bf = kp.bf)
     (hls : σ'.lsimp = σ.lsimp) (hrb : σ'.ruleBody = σ.ruleBody) (hmx : σ'.maxNatSize = σ.maxNatSize)
-    (h89 : ∀ h v, (σ'.constTy.get? h = some v ∨ σ'.constVal.get? h = some v) →
-      (σ.constTy.get? h = some v ∨ σ.constVal.get? h = some v) ∨ ConLecheX86.Prove.F7.LiveE σ'.store v)
+    (h89 : ∀ h v, ((σ'.constTy.get? h = some v ∧ v ≠ 1) ∨ σ'.constVal.get? h = some v) →
+      ((σ.constTy.get? h = some v ∧ v ≠ 1) ∨ σ.constVal.get? h = some v) ∨ ConLecheX86.Prove.F7.LiveE σ'.store v)
     (hlr : kp'.lr = kp.lr)
     (hfl : σ'.store.decl = σ.store.decl ∧ σ'.store.natRes = σ.store.natRes ∧
       σ'.store.strRes = σ.store.strRes)
     (hR : ConLecheX86.Prove.View.RBase σ'.store fe) (hwf : σ.store.WF)
     (hmm : kp'.mem = kp.mem := by first | rfl | assumption)
-    (hloc : σ'.loc = σ.loc := by first | rfl | assumption) (hhm : σ'.hm = σ.hm := by first | rfl | assumption) :
+    (hloc : σ'.loc = σ.loc := by first | rfl | assumption) (hhm : σ'.hm = σ.hm := by first | rfl | assumption)
+    (hcx : ConLecheX86.F2.Prove.Kept.MemoTable.CtxSame σ σ' := by first | exact ⟨rfl, rfl, rfl⟩ | assumption) :
     ConLecheX86.F2.Prove.View.WholeM.KeptMore M fe kp' σ' :=
   ConLecheX86.F2.Prove.View.WholeM.keptMore_ofOld (ConLecheX86.F2.Model.Layout.C_LIMB / 8)
     (keptMore_step (kp := ConLecheX86.F2.Prove.View.WholeM.withLsp kp (ConLecheX86.F2.Model.Layout.C_LIMB / 8))
       (kp' := ConLecheX86.F2.Prove.View.WholeM.withLsp kp' (ConLecheX86.F2.Model.Layout.C_LIMB / 8))
-      (ConLecheX86.F2.Prove.View.WholeM.keptMore_toOld hk) hm hx hwb ⟨rfl, hlimb.2.1, hlimb.2.2⟩ hls hrb hmx h89 hlr hfl hR hwf (hmm := hmm) hloc hhm)
+      (ConLecheX86.F2.Prove.View.WholeM.keptMore_toOld hk) hm hx hwb ⟨rfl, hlimb.2.1, hlimb.2.2⟩ hls hrb hmx h89 hlr hfl hR hwf (hmm := hmm) hloc hhm hcx)
     (by rw [hlimb.1]; exact hk.limbLen)
 
 /-! ## The memory at the map -/
@@ -267,8 +268,6 @@ theorem mem_eqM (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (P : Store → StoreIm
 def ximgM (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (x : KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (img' : StoreImg2) (vi' : StoreTImg) (gen' : BitVec 32)
     (ws' : List (BitVec 64)) : KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) :=
   ⟨img', vi', x.env, keptW' x.kept gen' ws', x.hs⟩
-
-/-! ## From the `withLit` form to the plain form, at the map -/
 
 theorem meets_of_withLitM {M : LMap} {L2 : Lim2} {L : WholeLaws L2} {α : Type}
     {c : Contract (KArgs (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) α)} {d : Nat} {entry : Int64}

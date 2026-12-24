@@ -27,7 +27,7 @@ theorem mkApp2_miss_eq (hwf : st.WF) {f a : Nat}
         index := st.index.insert (.e (.app f a)) st.top,
         top := st.top + 3, cap := st.cap,
         res := if st.resOf (.e (.app f a)) then st.res.insert st.top else st.res.erase st.top,
-        decl := st.decl, natRes := st.natRes, strRes := st.strRes }) := by
+        decl := st.decl, natRes := st.natRes, strRes := st.strRes, ctx := st.ctx }) := by
   have hi := index_app_none hwf hmiss
   unfold Store.mkApp2 Store.internE2 Store.intern2
   rw [hi]

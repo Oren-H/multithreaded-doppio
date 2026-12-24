@@ -18,7 +18,7 @@ open_if_ns ConLecheX86.F2.Prove.View
 open ConLecheX86.Prove.Store (StoreCells2 StoreAcc2 StoreImg2 StoreImgOK2)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc)
 open ConLecheX86.F2.Prove.Env (EnvRep)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt quotCode)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt quotCode)
 open ConLecheX86.Model.Layout (W_END W_ARENA C_STACK_SLACK)
 
 namespace ConLecheX86.F2.Prove.F9.Arms.BridgePins
@@ -245,8 +245,8 @@ theorem declCells_block (S : BitVec 64) (d : DeclImg) (k : Nat) :
   ac_rfl
 
 /-- The list's access fact from DECL / BLOCK's. -/
-theorem lacc_of (S : BitVec 64) (d : DeclImg) (k : Nat) (h : DeclAcc S d) : PinsB.LList.acc ⟨d.bb, d.bw, k⟩ :=
-  RdOK.of_wr h.2.2
+theorem lacc_of (S : BitVec 64) (d : DeclImg) (k : Nat) (h : DeclRd S d) : PinsB.LList.acc ⟨d.bb, d.bw, k⟩ :=
+  h.2.2
 
 omit [XHost] in
 theorem quotCode_slot (q : QuotKind) : quotCode q = q.slot := by

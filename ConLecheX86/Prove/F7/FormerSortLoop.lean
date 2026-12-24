@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F7.G7aSpec
 import ConLecheX86.Prove.F7.G7aCode
-import AsmRead
-import ConLecheX86.Prove.F7.RecEtaTeleM
+import ConLecheX86.M3b.Runs
 import ConLecheX86.Prove.F5.Spine
 import X86WP.Loop.Tactic
 
@@ -48,44 +47,6 @@ theorem t_of_s {s t : BitVec 64} (h : s = t - 24#64) : t = s + 24#64 := by
   rw [h]; bv_omega
 
 omit [XHost] in
-/-- The zero-extended low byte of a live expression node's header word is its tag. -/
-theorem tag_val {st : Store} {ws : List (BitVec 64)} (har : ArenaOK st ws) {h : Nat} {e : NodeE}
-    (hv : st.viewE? h = some e) :
-    BitVec.setWidth 32 (BitVec.setWidth 8 (ws.getD h 0#64)) = BitVec.ofNat 32 (tagOf (.e e)) := by
-  have hn := ConLecheX86.Link.node?_of_viewE hv
-  simp only [Store.node?, Option.map_eq_some_iff] at hn
-  obtain ⟨ent, hn, he⟩ := hn
-  have ht := (har.node h ent hn).1.tag
-  rw [he] at ht
-  have hlt : tagOf (.e e) < 256 := by cases e <;> simp [tagOf]
-  have ht' : (ws.getD h 0#64).toNat % 256 = tagOf (.e e) := by
-    have := ht; unfold ConLecheX86.Prove.Store.fld at this; simpa using this
-  apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
-
-omit [XHost] in
-/-- The machine's tag test, taken: the node's tag is `c`. -/
-theorem tag_of {st : Store} {ws : List (BitVec 64)} (har : ArenaOK st ws) {h : Nat} {e : NodeE}
-    (hv : st.viewE? h = some e) {c : Nat} (hc : c < 256)
-    (ht : BitVec.setWidth 32 (BitVec.setWidth 8 (ws.getD h 0#64)) = BitVec.ofNat 32 c) : tagOf (.e e) = c := by
-  rw [tag_val har hv] at ht
-  have := congrArg BitVec.toNat ht
-  simp only [BitVec.toNat_ofNat] at this
-  have hlt : tagOf (.e e) < 256 := by cases e <;> simp [tagOf]
-  omega
-
-omit [XHost] in
-/-- The machine's tag test, not taken: the node's tag is not `c`. -/
-theorem tag_ne {st : Store} {ws : List (BitVec 64)} (har : ArenaOK st ws) {h : Nat} {e : NodeE}
-    (hv : st.viewE? h = some e) {c : Nat}
-    (ht : (BitVec.setWidth 32 (BitVec.setWidth 8 (ws.getD h 0#64)) == BitVec.ofNat 32 c) = false) :
-    tagOf (.e e) ≠ c := by
-  intro hte
-  rw [tag_val har hv, hte] at ht
-  simp at ht
-
-omit [XHost] in
 theorem live_of_decode {st : Store} {h : Handle} (hd : (st.decodeE h).isSome) : LiveE st h := by
   rw [Store.decodeE.eq_def] at hd
   unfold LiveE
@@ -106,20 +67,5 @@ theorem forall_kids2 {st : Store} (hwf : st.WF) {h ty b : Nat} (hv : st.viewE? h
   rw [hv] at hv'
   cases hv'
   exact ⟨hty, hbb, live_of_decode (by rw [ht]; rfl), live_of_decode (by rw [hb]; rfl)⟩
-
-omit [XHost] in
-/-- `movl 8(%r15,%rax,8)` of a `forallE` node: its domain. -/
-theorem ld_lo {ws : List (BitVec 64)} {r : BitVec 64} {w dom body : Nat} (hr : r.toNat = w) (hw : w < 2 ^ 32)
-    (hpk : ws.getD (w + 1) 0#64 = pack dom body) (hd : dom < 2 ^ 32) (hb : body < 2 ^ 32) :
-    (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD ((r * 8#64 + 8#64).toNat / 8) 0#64))).toNat = dom := by
-  rw [ConLecheX86.Prove.F5.Spine.idx1 hr hw, hpk]; exact ConLecheX86.Prove.F5.Spine.lo32_pack hd hb
-
-omit [XHost] in
-/-- `movl 12(%r15,%rax,8)` of a `forallE` node: its body. -/
-theorem ld_hi {ws : List (BitVec 64)} {r : BitVec 64} {w dom body : Nat} (hr : r.toNat = w)
-    (hpk : ws.getD (w + 1) 0#64 = pack dom body) (hd : dom < 2 ^ 32) (hb : body < 2 ^ 32) :
-    (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (r.toNat + 1) 0#64 >>> 32))).toNat = body := by
-  rw [hr, hpk, ConLecheX86.Prove.F5.Spine.hi32_pack hd hb]
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
 
 end ConLecheX86.Prove.F7.FormerSortLoop

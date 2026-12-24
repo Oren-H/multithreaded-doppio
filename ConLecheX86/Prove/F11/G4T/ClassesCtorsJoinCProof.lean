@@ -3,7 +3,6 @@ import ConLecheX86.Pilot.WordArrays
 import X86WP.Heap.Words
 import ConLecheX86.Prove.F11.InstPisWithC
 import ConLecheX86.Prove.F11.InstPisWith
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.TierCall
 import ConLecheX86.Prove.F7.KFacts
 import X86WP.Loop.Tactic

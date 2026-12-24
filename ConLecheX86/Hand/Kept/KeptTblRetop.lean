@@ -10,9 +10,13 @@ namespace ConLecheX86.F2.Prove.Kept.MemoTable
 
 /-! ## Keeping every entry -/
 
-theorem ArgsDec.extN {a b : Store} {args : Array Handle} {As : Array Expr} (hwb : b.WF) (ha : ArgsDec a args As)
-    (hx : ExtN a b) : ArgsDec b args As :=
-  ⟨ha.1, fun i h h' => decodeE_extN hwb hx (ha.2 i h h')⟩
+/-- The arguments decode in every store that keeps the entries, whatever is open there. -/
+theorem ArgsDec.someN {a b : Store} {args : Array Handle} {As : Array Expr} (hwb : b.WF) (ha : ArgsDec a args As)
+    (hx : ExtN a b) : ∃ As', ArgsDec b args As' := by
+  refine ⟨args.map fun x => (b.decodeE x).getD default, (Array.size_map ..).symm, fun i h h' => ?_⟩
+  obtain ⟨E', hE⟩ := decodeE_someN hwb hx (ha.2 i h (ha.1 ▸ h))
+  rw [hE, Array.getElem_map, hE]
+  rfl
 
 theorem lbr_extN {a b : Store} (hx : ExtN a b) {h : Handle} {ent : Entry} (he : a.nodes[h]? = some ent) :
     b.lbr h = a.lbr h := by
@@ -124,7 +128,7 @@ theorem instRevGo_stableN {As : Array Expr} {args : Array Handle} {n : Nat} (hn 
     · rw [dif_neg hj] at hrun ⊢
       exact WS.intern_stableN hi.wf hrun hwt hxt rfl
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [hv, hx.viewE? hv] at hrun ⊢
     cases hrun; rfl
   | sort u =>
@@ -279,7 +283,9 @@ theorem range_rewalkN {st st' t : Store} {e r : Handle} {E : Expr} {args : Array
 theorem instHolds_extN {st t : Store} {c : InstCall} {r : Nat} (hwf : st.WF) (hwt : t.WF) (hx : ExtN st t)
     (h : instHolds st c r) : instHolds t c r := by
   obtain ⟨⟨E, As, he, ha⟩, hrun⟩ := h
-  exact ⟨⟨E, As, decodeE_extN hwt hx he, ArgsDec.extN hwt ha hx⟩, range_rewalkN hwf he ha hrun hwt (fun _ _ h => hx _ _ h)⟩
+  obtain ⟨E', he'⟩ := decodeE_someN hwt hx he
+  obtain ⟨As', ha'⟩ := ArgsDec.someN hwt ha hx
+  exact ⟨⟨E', As', he', ha'⟩, range_rewalkN hwf he ha hrun hwt (fun _ _ h => hx _ _ h)⟩
 
 theorem tblInvW_extN1 {st t : Store} {ws : List (BitVec 64)} (hm : TblInvW keptMemo keptMemoW st ws)
     (hwf : st.WF) (hx : ExtN st t) : TblInvW keptMemo keptMemoW t ws :=
@@ -304,5 +310,10 @@ theorem KeptTblOK.retop {fe : EnvV} {σ : RState} {m : TblImg} (t c : Nat) (hwf 
     (h : KeptTblOK fe σ m) :
     KeptTblOK fe { σ with store := σ.store.restrict (fun g => decide (g < σ.store.top)) t c } m :=
   ⟨⟨TblOK.extN h.1.1 hwf (extN_retop hwf t c), h.1.2.mono fun _ _ hM => hM.retop t c hwf⟩, FrOK.retop t c hwf h.2⟩
+
+/-- **The kept tables' clause says nothing of what is open now.** -/
+theorem KeptTblOK.withCtx {fe : EnvV} {σ : RState} {m : TblImg} (hwf : σ.store.WF) (h : KeptTblOK fe σ m) (G : List Handle) :
+    KeptTblOK fe { σ with store := σ.store.withCtx G } m :=
+  ⟨⟨TblOK.extN h.1.1 hwf fun _ _ he => he, h.1.2.mono fun _ _ hM => hM.withCtx G⟩, FrOK.withCtx hwf h.2 G⟩
 
 end ConLecheX86.F2.Prove.Kept.MemoTable

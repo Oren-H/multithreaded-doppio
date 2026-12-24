@@ -13,12 +13,10 @@ open X86WP (XHost XInfixAt RdOK WrOK)
 open ConLeche ConLecheX86.Model
 open ConLecheX86.Prove.Store (StoreImg StoreImgOK StoreCells StoreAcc HotCells HotOK pack)
 open ConLecheX86.Prove.Env
-open ConLecheX86.Prove.Env.Block (WkSlots LitView WkLitNames instStep LitInv litInv_entry litInv_step lit_step
-  hsl_wk)
+open ConLecheX86.Prove.Env.Block (WkSlots LitView WkLitNames instStep hsl_wk)
 open ConLecheX86.Prove.Env.Halves (halves join32 length_join32 u32At_join32)
 open ConLecheX86.Prove.Env.LitRes (litWord litSlots hsl)
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.Env.InstallBlock (vcells)
 
 namespace ConLecheX86.Prove.Env.InstallV
 

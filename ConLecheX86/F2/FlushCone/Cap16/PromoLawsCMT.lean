@@ -127,8 +127,8 @@ theorem promoLaws_cmT (hpads : PadsCM M F11 Front Lw L DF)
     (ConLecheX86.F2.Prove.Cap16.ViewCM.v_vt_CM_T M F11 Front Lw L DF) (fun _ _ _ _ => rfl)
     (scanAfterCM_ok M F11 Front Lw L DF hpads (scanT M F11 Front Lw))
     (fun S B s g img' g' _lo hT hI hM =>
-      ⟨fun h ha hb => ConLecheX86.F2.Prove.F9.FlushInst.TiledW.z_empty
-          (C := ConLecheX86.F2.Prove.F9.FlushInst.capViewCM F11 Front M Lw) hT h ha hb,
+      ⟨fun h ha hb => ConLecheX86.F2.Prove.F9.FlushInst.TiledB.z_empty
+          (C := ConLecheX86.F2.Prove.F9.FlushInst.capViewCM F11 Front M Lw) (ConLecheX86.F2.Prove.F9.FlushInst.TiledW.toTiledB hT) h ha hb,
         hgate S B s g img' g' hT hI hM⟩)
 
 end

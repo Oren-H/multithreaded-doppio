@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.FieldsF7
 import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86.F2.Prove.View.WholeM
@@ -9,21 +8,33 @@ import ConLecheX86.F2.Prove.F7.IotaIndexOk
 import ConLecheX86.F2.Prove.F7.Offset
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.IotaCaseAt
-import ConLecheX86.F2.Prove.F7.FnzTop
 import ConLecheX86.F2.Prove.F7.FormerSortLoop
 import ConLecheX86.F2.Prove.F7.G7aSpec
 import ConLecheX86.F2.Prove.Lvl.ZeronessMeets
-import ConLecheX86.F2.Prove.Store.GenMkFull2
 import ConLecheX86.F2.Compose.Bridge.MakerKnotM
 import ConLecheX86.F2.Prove.Env.EnvFind
 import ConLecheX86.Compose.Supply.PartFields
 import ConLecheX86.F2.Compose.Bridge.MkLParamRKM
-import ConLecheX86.F2.Prove.Store.MakersFull2
 import ConLecheX86.F2.Compose.Bridge.LvlSubstKM
 import ConLecheX86.F2.Compose.Bridge.B11Lvl
 import ConLecheX86.F2.Compose.Bridge.WTgParts
-import ConLecheX86.F2.Prove.Lvl.Subst
 import ConLecheX86.F2.Prove.F7.KnotRefl
+import ConLecheX86.F2.Prove.F7.CtxK
+import ConLecheX86.F2.Prove.F7.FnzWalk
+import ConLecheX86.F2.Prove.F7.FnzArms
+import ConLecheX86.F2.Prove.Store.MkFVarFix2
+import ConLecheX86.F2.Prove.Store.MkConstFix2
+import ConLecheX86.F2.Prove.Store.GenFixCuts2
+import ConLecheX86.F2.Prove.Store.GenMkLit2
+import ConLecheX86.F2.Prove.Store.MkLSucc2
+import ConLecheX86.F2.Prove.Store.MkLMax2
+import ConLecheX86.F2.Prove.Store.MkLIMax2
+import ConLecheX86.F2.Prove.Store.MkLParam2
+import ConLecheX86.F2.Prove.Store.MkNStr2
+import ConLecheX86.F2.Prove.Store.MkNNum2
+import ConLecheX86.F2.Prove.Lvl.SubstGo
+import ConLecheX86.F2.Prove.Lvl.SubstGoBin
+import ConLecheX86.F2.Prove.Lvl.SubstWrap
 
 open Kraken.X64
 

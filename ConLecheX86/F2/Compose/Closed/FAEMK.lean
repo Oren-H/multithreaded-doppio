@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Bridge.RfvKCallees
@@ -39,6 +39,11 @@ import ConLecheX86.Compose.Bridge.B11Gen
 import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86.F2.Compose.Closed.ib_nest_occ
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
+import ConLecheX86.F2.Prove.F11.G4T.K53EEraseText
+import ConLecheX86.F2.Prove.F11.DmatchTcmECText
+import ConLecheX86.F2.Prove.F5.MkAppN2Text
+import ConLecheX86.F2.Prove.Store.MkProj2Text
+import ConLecheX86.F2.Prove.F10.Mk0Text
 
 open Kraken.X64
 
@@ -50,21 +55,21 @@ open Kraken.X64.Parser
 namespace ConLecheX86.F2.Compose.Closed.FAEM
 
 /-- **`ib_target_k53_erase` at `eraseEC` on the map's view**, closed. -/
-theorem erase_closed_ecM [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
+theorem erase_closed_ecM [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro] [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
     (P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
-    (P_ib_replace_fvars : ConLecheX86.Text.F2.fn.ib_replace_fvars <:+: code)
+    (P_ib_replace_fvars : ConLecheX86.Text.Version26.fn.ib_replace_fvars <:+: code)
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
-    (P_st_mk_app : ConLecheX86.Text.Version14.fn.st_mk_app <:+: code)
-    (P_st_mk_lam : ConLecheX86.Text.Version14.fn.st_mk_lam <:+: code)
-    (P_st_mk_pi : ConLecheX86.Text.Version14.fn.st_mk_pi <:+: code)
-    (P_st_mk_let : ConLecheX86.Text.Version14.fn.st_mk_let <:+: code)
-    (P_st_mk_proj : ConLecheX86.Text.Version14.fn.st_mk_proj <:+: code)
-    (P_st_mk_sort : ConLecheX86.Text.Version14.fn.st_mk_sort <:+: code)
-    (P_st_mk_const : ConLecheX86.Text.Version14.fn.st_mk_const <:+: code)
-    (P_st_mk_fvar : ConLecheX86.Text.Version14.fn.st_mk_fvar <:+: code)
-    (P_st_mk_lzero : ConLecheX86.Text.Version14.fn.st_mk_lzero <:+: code)
-    (P_st_gen_fix : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code)
-    (P_mk_app_n : ConLecheX86.Text.Version14.fn.mk_app_n <:+: code)
+    (P_st_mk_app : ConLecheX86.Text.Version26.fn.st_mk_app <:+: code)
+    (P_st_mk_lam : ConLecheX86.Text.Version26.fn.st_mk_lam <:+: code)
+    (P_st_mk_pi : ConLecheX86.Text.Version26.fn.st_mk_pi <:+: code)
+    (P_st_mk_let : ConLecheX86.Text.Version26.fn.st_mk_let <:+: code)
+    (P_st_mk_proj : ConLecheX86.Text.Version26.fn.st_mk_proj <:+: code)
+    (P_st_mk_sort : ConLecheX86.Text.Version26.fn.st_mk_sort <:+: code)
+    (P_st_mk_const : ConLecheX86.Text.Version26.fn.st_mk_const <:+: code)
+    (P_st_mk_fvar : ConLecheX86.Text.Version26.fn.st_mk_fvar <:+: code)
+    (P_st_mk_lzero : ConLecheX86.Text.Version26.fn.st_mk_lzero <:+: code)
+    (P_st_gen_fix : ConLecheX86.Text.Version26.fn.st_gen_fix <:+: code)
+    (P_mk_app_n : ConLecheX86.Text.Version26.fn.mk_app_n <:+: code)
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
@@ -90,7 +95,7 @@ theorem erase_closed_ecM [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf
   have hgf := ConLecheX86.F2.Prove.Store.GenFix.st_gen_fix_meets_f2 h_gf
   have hgf0 := ConLecheX86.F2.Prove.Store.GenFix0.st_gen_fix0_meets_f2 h_gf
   have happ := ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 h_app
-  have hslack : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hslack : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hdm32 : dg + 32 < 2 ^ 32 := by omega
   refine ConLecheX86.F2.Prove.F11.G4T.K53Erase.ib_target_k53_erase_meetsE T hk hnd
     (ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h_al) ?_
@@ -122,21 +127,21 @@ theorem erase_closed_ecM [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf
   exact ConLecheX86.F2.Prove.F11.Rfv.Row.ib_replace_fvars_meets h_rf
     (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV vi0 st0) (dg + 32) C dd
 
-theorem k53_closed_ecM [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
+theorem k53_closed_ecM [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro] [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
     (P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
-    (P_ib_replace_fvars : ConLecheX86.Text.F2.fn.ib_replace_fvars <:+: code)
+    (P_ib_replace_fvars : ConLecheX86.Text.Version26.fn.ib_replace_fvars <:+: code)
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
-    (P_st_mk_app : ConLecheX86.Text.Version14.fn.st_mk_app <:+: code)
-    (P_st_mk_lam : ConLecheX86.Text.Version14.fn.st_mk_lam <:+: code)
-    (P_st_mk_pi : ConLecheX86.Text.Version14.fn.st_mk_pi <:+: code)
-    (P_st_mk_let : ConLecheX86.Text.Version14.fn.st_mk_let <:+: code)
-    (P_st_mk_proj : ConLecheX86.Text.Version14.fn.st_mk_proj <:+: code)
-    (P_st_mk_sort : ConLecheX86.Text.Version14.fn.st_mk_sort <:+: code)
-    (P_st_mk_const : ConLecheX86.Text.Version14.fn.st_mk_const <:+: code)
-    (P_st_mk_fvar : ConLecheX86.Text.Version14.fn.st_mk_fvar <:+: code)
-    (P_st_mk_lzero : ConLecheX86.Text.Version14.fn.st_mk_lzero <:+: code)
-    (P_st_gen_fix : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code)
-    (P_mk_app_n : ConLecheX86.Text.Version14.fn.mk_app_n <:+: code)
+    (P_st_mk_app : ConLecheX86.Text.Version26.fn.st_mk_app <:+: code)
+    (P_st_mk_lam : ConLecheX86.Text.Version26.fn.st_mk_lam <:+: code)
+    (P_st_mk_pi : ConLecheX86.Text.Version26.fn.st_mk_pi <:+: code)
+    (P_st_mk_let : ConLecheX86.Text.Version26.fn.st_mk_let <:+: code)
+    (P_st_mk_proj : ConLecheX86.Text.Version26.fn.st_mk_proj <:+: code)
+    (P_st_mk_sort : ConLecheX86.Text.Version26.fn.st_mk_sort <:+: code)
+    (P_st_mk_const : ConLecheX86.Text.Version26.fn.st_mk_const <:+: code)
+    (P_st_mk_fvar : ConLecheX86.Text.Version26.fn.st_mk_fvar <:+: code)
+    (P_st_mk_lzero : ConLecheX86.Text.Version26.fn.st_mk_lzero <:+: code)
+    (P_st_gen_fix : ConLecheX86.Text.Version26.fn.st_gen_fix <:+: code)
+    (P_mk_app_n : ConLecheX86.Text.Version26.fn.mk_app_n <:+: code)
     (P_ib_strip_pis : ConLecheX86.Text.F2.fn.ib_strip_pis <:+: code)
     (P_lps_eq : ConLecheX86.Text.F2.fn.lps_eq <:+: code)
     (P_spine : ConLecheX86.Text.F2.fn.spine <:+: code)
@@ -144,15 +149,15 @@ theorem k53_closed_ecM [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf c
     (P_lps_has : ConLecheX86.Text.F2.fn.lps_has <:+: code)
     (P_ib_target_class_match : ConLecheX86.Text.F2.fn.ib_target_class_match <:+: code)
     (_P_lvl_equiv_list : ConLecheX86.Text.F2.fn.lvl_equiv_list <:+: code)
-    (_P_lvl_equiv : ConLecheX86.Text.Version14.fn.lvl_equiv <:+: code)
+    (_P_lvl_equiv : ConLecheX86.Text.Version26.fn.lvl_equiv <:+: code)
     (_P_leqv_get : ConLecheX86.Text.F2.fn.leqv_get <:+: code)
     (_P_leqv_put : ConLecheX86.Text.F2.fn.leqv_put <:+: code)
     (_P_lvl_simplify : ConLecheX86.Text.F2.fn.lvl_simplify <:+: code)
     (_P_lvl_leq : ConLecheX86.F2.Prove.Lvl.Leq.leqText <:+: code)
-    (_P_lvl_subst : ConLecheX86.Text.Version14.fn.lvl_subst_m <:+: code)
-    (_P_st_mk_lsucc : ConLecheX86.Text.Version14.fn.st_mk_lsucc <:+: code)
-    (_P_st_mk_lmax : ConLecheX86.Text.Version14.fn.st_mk_lmax <:+: code)
-    (_P_st_mk_limax : ConLecheX86.Text.Version14.fn.st_mk_limax <:+: code)
+    (_P_lvl_subst : ConLecheX86.Text.Version26.fn.lvl_subst_m <:+: code)
+    (_P_st_mk_lsucc : ConLecheX86.Text.Version26.fn.st_mk_lsucc <:+: code)
+    (_P_st_mk_lmax : ConLecheX86.Text.Version26.fn.st_mk_lmax <:+: code)
+    (_P_st_mk_limax : ConLecheX86.Text.Version26.fn.st_mk_limax <:+: code)
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)

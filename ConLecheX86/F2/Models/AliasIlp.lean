@@ -26,7 +26,7 @@ namespace ILPS
   | some (k, r) => if k = h then some r else none
   | none => none
 
-/-- The write at the arm's end (`inst_lparams_go__out`, :196-205): the slot of `h` := `(h, r)`, whatever it held. -/
+/-- The write at the arm's end: the slot of `h` := `(h, r)`, whatever it held. -/
 @[inline] def put (s : ILPS) (h r : Handle) : ILPS :=
   { s with tab := fun i => if i = ilpSlot h then some (h, r) else s.tab i }
 
@@ -83,7 +83,7 @@ def instLPGoT (ks us : List Handle) (h : Handle) (s : ILPS) : Option (Handle × 
       ilpOut h <|
         match instLPEnterT ks us ty s with
         | none => none
-        | some (ty', s) => s.intern (.fvar idx ty')
+        | some (ty', s) => if idx < 2 ^ 29 then s.intern (.fvar idx ty') else none
     else none
   | some (.app f a) =>
     if hf : f < h then if ha : a < h then

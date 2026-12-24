@@ -22,26 +22,6 @@ structure GC where
   grp : List (Handle × Handle)
   E : ConLecheX86.Prove.Env.EnvImg
 
-/-- The signature of `ib_nest_group_ctors`: every container name a NAME node, fewer than `2^32` entries; the answer
-the CTS record made at `rax`, its entries' LPS lists in the environment's image (`LpsEnv x.E`) and their types
-live.
-
-Both come from the callee: this function copies the containers' CTS records and reads nothing of an entry but its
-three words. `NC.res` carries the types out of `ib_nest_container`, whose proof has the fact per entry from the
-`TierTypes T` that row takes; the scan loop carries them
-along `Store.Ext` and the copy loops do not touch the model. -/
-def gcSig (nd : Nat) : ISig GC (List (CValH × Nat)) where
-  regs σ x t := t.regs.rdi.toBitVec.toNat = x.nPc ∧ t.regs.rsi.toBitVec = x.G ∧ x.grp.length < 2 ^ 61 ∧
-    ∀ p ∈ x.grp, IsNameN σ.store p.1
-  res v σ' _ := 24 * v.length + 8 < 2 ^ 64 ∧ ∀ c ∈ v, LiveE σ'.store c.1.type
-  xcells x := GrpRO x.G x.grp
-  out x v s rt rt' := CtsOut (LpsEnv x.E) rt rt' s.regs.rax.toBitVec v
-  need := nd
-
-def groupCtorsC (L : Leaf.EnvLink T.V) (nd : Nat) : Contract (IArgs T GC) :=
-  ibEC T (gcSig nd) (fun x fe => @nestGroupCtors RState T.I fe x.nPc (x.grp.map (·.1)) [])
-    (fun a => L.img a.x.env = a.a.E) (fun a _ _ x' => x'.env = a.x.env)
-
 /-! ## `ib_nest_inst_type` -/
 
 /-- **A KEY at `A`** (R0 `KEY_*`, 24 bytes) standing for `k`, with its `KEY_NPC` (u32 at 20, the high half of word 2)
@@ -54,9 +34,6 @@ def KeyIn (ro : Bool) (A : BitVec 64) (k : NestKey) (nPc : Nat) : SepProp :=
 
 /-- The read-only KEY is `KeyPRO` (the KEY with its `KEY_NPC`). -/
 theorem keyIn_true (A : BitVec 64) (k : NestKey) (nPc : Nat) : KeyIn true A k nPc = KeyPRO A k nPc := rfl
-
-theorem keyIn_true_ro (A : BitVec 64) (k : NestKey) (nPc : Nat) : KeyIn true A k nPc ⊢ KeyRO A k :=
-  KeyPRO.weaken A k nPc
 
 /-- `ib_nest_inst_type(rdi NCTX, rsi hi, rdx KEY)`: the NCTX (`ctx`, `holes`), the depth, the KEY (read-only or
 owned, `ro`). -/
@@ -85,10 +62,6 @@ def itSig (nd : Nat) : ISig IT (Nat × Handle) where
   res := IT.res
   xcells x := NctxFix x.C x.ctx x.holes ∗ KeyIn x.ro x.K x.key x.nPc
   need := nd
-
-/-- **`ib_nest_inst_type`**: M4b's `nestInstType mode fe ctx hi key` at `T.I`, in the `ibC` form. -/
-def instTypeC (mode : ConLeche.CheckMode) (nd : Nat) : Contract (IArgs T IT) :=
-  ibC T (itSig nd) (fun x fe => @nestInstType RState T.I mode fe x.ctx x.hi x.key)
 
 /-! ## `ib_nest_grow_group` -/
 
@@ -126,11 +99,6 @@ def ggSig (nd : Nat) : ISig GG (List (Handle × Handle)) where
   xcells x := NctxFix x.C x.ctx x.holes ∗ KeyRO x.K x.key ∗ HsRO x.M x.mates
   out _ v s rt rt' := GrpOut rt rt' s.regs.rax.toBitVec v
   need := nd
-
-/-- **`ib_nest_grow_group`**: M4b's `nestGrowGroup mode fe ctx hi us ds mates [(n, cty0)]` at `T.I`. -/
-def growGroupC (mode : ConLeche.CheckMode) (nd : Nat) : Contract (IArgs T GG) :=
-  ibC T (ggSig nd) (fun x fe =>
-    @nestGrowGroup RState T.I mode fe x.ctx x.hi x.key.lvls x.key.ds x.mates [(x.key.cname, x.cty0)])
 
 /-! ## `ib_nest_holes` -/
 
@@ -172,10 +140,6 @@ def nhSig (nd : Nat) : ISig NH (Option (List Handle)) where
   xacc x := WrOK (x.C + 72#64) 8
   out := NH.out
   need := nd
-
-/-- **`ib_nest_holes`**: M4b's `nestHoles ctx` at `T.I`, in the `ibWC` form (`NC_HOLES` written). -/
-def holesC (nd : Nat) : Contract (IArgs T NH) :=
-  ibWC T (nhSig nd) (fun x => (x.C + 72#64) ↦₆₄ x.hw) (fun x _ => @nestHoles RState T.I x.ctx)
 
 /-! ## `ib_nest_frame_sorts` -/
 

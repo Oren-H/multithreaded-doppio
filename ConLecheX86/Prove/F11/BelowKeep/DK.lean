@@ -16,21 +16,6 @@ namespace ConLecheX86.Prove.F11.BelowKeep.DKA
 
 /-! ## The walks of the shared layer, from the store the walk started at -/
 
-theorem inst1Go_extD (v : Handle) : ∀ (h : Handle) (d : Nat) (s : WS) (r : Handle) (s' : WS)
-    (D : Store), inst1Go v h d s = some (r, s') → ExtTop D s.st → ExtTop D s'.st :=
-  fun h d s r s' _ hr hD => hD.trans (inst1Go_ext v h d s r s' hr)
-
-theorem absRange_extD (p : MemoPolicy) (d k : Nat) : ∀ (h : Handle),
-    (∀ (c : Nat) (s : WS) (r : Handle) (s' : WS) (D : Store),
-      absRangeGo p d k h c s = some (r, s') → ExtTop D s.st → ExtTop D s'.st) ∧
-    (∀ (c : Nat) (s : WS) (r : Handle) (s' : WS) (D : Store),
-      absRangeEnter p d k h c s = some (r, s') → ExtTop D s.st → ExtTop D s'.st) :=
-  fun h =>
-    ⟨fun c s r s' _ hr hD => hD.trans (ConLecheX86.Prove.F11.BelowKeep.Infer.absRangeGo_decl p d k h c s r s' hr),
-     fun _c _s _r _s' _ hr hD =>
-       hD.trans (ConLecheX86.Prove.F11.BelowKeep.Infer.absRangeEnter_of
-         (ConLecheX86.Prove.F11.BelowKeep.Infer.absRangeGo_decl p d k h) hr)⟩
-
 /-! ## Runs of the tier's monad that keep `decl` -/
 
 /-- **A run keeps the declaration words**: every accepting run leaves `store.decl` as it found it. -/
@@ -216,13 +201,13 @@ macro_rules
   | `(tactic| dkY) => `(tactic| repeat' (first
       | with_reducible exact DKX.pure _
       | with_reducible exact DKX.fail _
-      | with_reducible dkY_known
-      | with_reducible assumption
-      | dkY_hyp
       | with_reducible (refine DKX.bind ?_ (fun _ => ?_))
       | dkY_let
       | with_reducible (refine DKX.ite ?_ ?_)
       | with_reducible (refine DKX.dite (fun _ => ?_) (fun _ => ?_))
+      | with_reducible dkY_known
+      | with_reducible assumption
+      | dkY_hyp
       | (dsimp -zeta only)
       | split))
 
@@ -237,7 +222,24 @@ theorem dkx_internE (v : NodeE) : DKX (@internE RState T.I v) := dkx_intern T _
 theorem dkx_internNNode (v : NodeN) : DKX (@internNNode RState T.I v) := dkx_intern T _
 theorem dkx_internS (x : String) : DKX (@Ind.internS RState T.I x) := dkx_intern T _
 theorem dkx_internBVarE (i : Nat) : DKX (@internBVarE RState T.I i) := dkx_intern T _
-theorem dkx_internFVarE (idx : Nat) (ty : Handle) : DKX (@internFVarE RState T.I idx ty) := dkx_intern T _
+theorem dkx_internFVarE (idx : Nat) (ty : Handle) : DKX (@internFVarE RState T.I idx ty) := by
+  intro σ r σ' h
+  unfold Ind.internFVarE at h
+  obtain ⟨st, σ1, h1, h2⟩ := dkA_bind_ok h
+  obtain ⟨e1, e2⟩ := dkA_getStore_ok T h1
+  subst e1; subst σ1
+  try dsimp only at h2
+  cases hfs : σ.store.mkFVar idx ty with
+  | none => rw [hfs] at h2; exact nomatch h2
+  | some q =>
+    rw [hfs] at h2
+    obtain ⟨a, st'⟩ := q
+    try dsimp only at h2
+    obtain ⟨u, σ2, h3, h4⟩ := dkA_bind_ok h2
+    have e2 := dkA_setStore_ok T h3
+    obtain ⟨-, e3⟩ := dkA_pure_ok h4
+    rw [e3, e2]
+    exact intern_extTop (ConLecheX86.Link.mkFVar_ok hfs).2
 theorem dkx_internSortE (u : Handle) : DKX (@internSortE RState T.I u) := dkx_intern T _
 theorem dkx_internConstE (n us : Handle) : DKX (@internConstE RState T.I n us) := dkx_intern T _
 theorem dkx_internAppE (f a : Handle) : DKX (@internAppE RState T.I f a) := dkx_intern T _
@@ -278,11 +280,6 @@ macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_find)
 theorem dkx_blockLargeElimAllowed (p : BlockShape) (nested : Bool) :
     DKX (@blockLargeElimAllowed RState T.I p nested) := by
   unfold blockLargeElimAllowed; dkY
-
-/-- **`ib_large_elim_allowed`'s model declares nothing.** -/
-theorem large_elim_decl {p : BlockShape} {nested : Bool} {σ σ' : RState} {v : Bool}
-    (h : @blockLargeElimAllowed RState T.I p nested σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkx_blockLargeElimAllowed T p nested σ v σ' h
 
 /-! ## `ib_target_pins`: `targetRecPins` -/
 
@@ -332,11 +329,6 @@ macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_blockRecNameSetOk)
 theorem dkx_targetRecPins (p : BlockShape) (block : List CInfoH) : DKX (@targetRecPins RState T.I p block) := by
   unfold targetRecPins; dkY
 
-/-- **`ib_target_pins`'s model declares nothing.** -/
-theorem pins_decl {p : BlockShape} {block : List CInfoH} {σ σ' : RState} {v : Unit}
-    (h : @targetRecPins RState T.I p block σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkx_targetRecPins T p block σ v σ' h
-
 theorem dkx_checkConstantVal (hT : KeepsExtTop T) (mode : ConLeche.CheckMode) (fe : EnvV) (cv : CValH)
     (a b c : Bool) : DKX (@Ind.checkConstantVal RState T.I mode fe cv a b c) := by
   intro σ v σ' h
@@ -348,11 +340,6 @@ theorem dkx_classStreamRecs (hT : KeepsExtTop T) (mode : ConLeche.CheckMode) (fe
   induction l with
   | nil => unfold classStreamRecs; dkY
   | cons rc rcs ih => unfold classStreamRecs; dkY
-
-theorem stream_recs_decl (hT : KeepsExtTop T) {mode : ConLeche.CheckMode} {fe : EnvV} {recs : List RecShape}
-    {σ σ' : RState} {v : List CValH}
-    (h : @classStreamRecs RState T.I mode fe recs σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkx_classStreamRecs T hT mode fe recs σ v σ' h
 
 /-! ## `ib_class_former_ty`: `classFormerTy` -/
 
@@ -426,11 +413,5 @@ macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_familyTelescope)
 theorem dkx_classFormerTy (hT : KeepsExtTop T) (mode : ConLeche.CheckMode) (fe : EnvV) (formers : List CValH)
     (m : TargetMajor) : DKX (@classFormerTy RState T.I mode fe formers m) := by
   unfold classFormerTy; dkY
-
-/-- **`ib_class_former_ty`'s model declares nothing**, given the knot keeps `decl` (its `whnf`). -/
-theorem former_ty_decl (hT : KeepsExtTop T) {mode : ConLeche.CheckMode} {fe : EnvV} {formers : List CValH}
-    {m : TargetMajor} {σ σ' : RState} {v : Handle}
-    (h : @classFormerTy RState T.I mode fe formers m σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkx_classFormerTy T hT mode fe formers m σ v σ' h
 
 end ConLecheX86.Prove.F11.BelowKeep.DKA

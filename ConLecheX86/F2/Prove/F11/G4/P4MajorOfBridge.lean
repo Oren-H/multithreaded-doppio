@@ -26,7 +26,6 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4.P4Expect
 
 open Kraken.X64
 

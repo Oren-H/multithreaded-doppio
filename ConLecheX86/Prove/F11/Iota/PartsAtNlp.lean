@@ -12,7 +12,7 @@ open ConLecheX86.Prove.Env (EnvImg EnvCells EnvRep EnvAcc CRecAt CRecOK)
 namespace ConLecheX86.Prove.F11.Iota.PA
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.Leaf (EnvLink LiveLs u32s instLPXK ILA KsLoc ilpSig)
+open ConLecheX86.Prove.F11.Leaf (EnvLink LiveLs u32s ILA KsLoc)
 
 variable [XHost] (T : TierI) (L : EnvLink T.V)
 

@@ -11,7 +11,6 @@ import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -125,10 +124,6 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
-import ConLecheX86.Compose.FrPost.FrontTopJ5
-import ConLecheX86.M4a.FrontPacked
-import ConLecheX86.Prove.F0.LayoutMapInit
-import ConLecheX86.Prove.F1.Lines
 import ConLecheX86.F2.Compose.Bridge.FrPreGhost
 import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5
@@ -138,6 +133,7 @@ import ConLecheX86.F2.Compose.FrPost.PartInl
 import ConLecheX86.F2.Compose.FrPost.Assemble
 import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
+import ConLecheX86.F2.Compose.FrPost.FrontTopJ5Text
 
 open Kraken.X64
 
@@ -157,10 +153,6 @@ variable {L2 : ConLecheX86.Model.Lim2}
 variable [X86WP.XHost]
 
 set_option maxRecDepth 8192 in
-/-- **The front's run facts at the call, generic in the front's init**: from the capped post's run
-facts at the stage-5 ghost, the init-generic checker at the call's cap returns `σTopJ5At ini a g` and
-`rsTopJ5 a g`; the second stream's store is well formed; and, when the init keeps the store it is given
-(`hinis`), the state's two inline handles decode. At `ini := knotInit` this is `FrontTopJ5.front_topJ5`. -/
 theorem front_topJ5At (h64 : System.Platform.numBits = 64) {a : CallArgs} (hok : ElOK a)
     (ini : Nat → Store → RState) (hinis : ∀ n st, (ini n st).store = st)
     (g : F2.Prove.F10.FrMainC16.Out (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (mapOf a))
@@ -201,7 +193,7 @@ theorem front_topJ5At (h64 : System.Platform.numBits = 64) {a : CallArgs} (hok :
     (cap := (F2.Compose.ValueM.mapAtOf a).M.arenaLimit) (pb := a.pb) ini hc.1 hc.2
     hrun' h0 h1 h2 h3 hprep hpre hb
   have hwk : wkTopM (F2.Compose.ValueM.mapAtOf a).M = o.wk := by unfold wkTopM; rw [ho]
-  have hwfN := ConLecheX86.F2.Compose.FrPost.run_wf (ConLecheX86.Link.empty2_WF hc.1 hc.2) hrun'
+  have hwfN := ConLecheX86.F2.Compose.FrPost.run_wf rfl (ConLecheX86.Link.empty2_WF hc.1 hc.2) hrun'
   have hwf1 := ConLecheX86.F2.Compose.FrPost.stream_wf hwfN hpre h0 h1
   refine ⟨?_, (ConLecheX86.F2.Prove.F1.RenumLines.parse_link_of_streamR hwf1 hb h2 h3.choose_spec).1, ?_⟩
   · have h := hfr

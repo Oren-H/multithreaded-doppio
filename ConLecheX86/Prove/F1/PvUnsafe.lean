@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F1.ValBase
-import ConLecheX86Text.F1Ind
 
 open Kraken.X64
 
@@ -29,8 +28,6 @@ pv_unsafe__ret:
   ret⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-theorem code_eq_text : code = ConLecheX86.Text.F1Ind.fn.pv_unsafe := by rfl
 
 /-- The ghost values of a call: INDBUF (base, words), the word offset of the first TYPE block, the type records. -/
 structure Args where
@@ -177,10 +174,5 @@ theorem pvUnsafe_meets_code {k : Nat} (hk : XInfixAt code k) :
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-/-- **`pv_unsafe`, the pinned text**, placed anywhere in any host program, meets `pvUnsafeC`. -/
-theorem pv_unsafe_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F1Ind.fn.pv_unsafe k) :
-    pvUnsafeC.Meets 0 (Kraken.Labels.label! "pv_unsafe") :=
-  pvUnsafe_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.F1.PvUnsafe

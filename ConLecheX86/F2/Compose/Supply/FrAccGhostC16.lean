@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Supply.FrAccC16
 import ConLecheX86.F2.Compose.Bridge.FrPreGhostC16
 import ConLecheX86.F2.Compose.Bridge.FrAccBiHbM
@@ -13,7 +13,13 @@ import ConLecheX86Text.Checker3C16
 import ConLecheX86Text.Checker5
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Hand.Own.PinCarveV4
+import ConLecheX86.Hand.Own.PinText
+import ConLecheX86.Compose.ValuePrelude
+import ConLecheX86.Compose.RoSplit249
+import ConLecheX86.F2.Compose.Bridge.FrAccBiRo
+import ConLecheX86.Prove.F9.ClFixed
+import ConLecheX86.F2.Compose.Bridge.FrPreHcellsRoText
+import ConLecheX86.Hand.Own.PinCarveV4Text
 
 open Kraken.X64
 
@@ -31,7 +37,7 @@ open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK top B lo mapOf mapOf_is)
 
 namespace ConLecheX86.F2.Compose.Supply.FrAccGhostC16
 
-open ConLecheX86.Text.Version14 (rodata)
+open ConLecheX86.Text.Version26 (rodata)
 
 theorem cPbuf_lt_mapOf (a : CallArgs) : (mapOf a).cPbuf < 2 ^ 32 := by
   show (ConLecheX86.F2.Prove.F0.LayoutMap.ofL (Lof a)).cPbuf < 2 ^ 32
@@ -44,7 +50,7 @@ variable {room : Room} {preB : List (BitVec 8)} {D : Nat}
 
 theorem fr_acc_xgC [Host] {code : Program} {k0 k1 : Nat} {a₀ : CallArgs} {t₀ : MachineData}
     (hro : Code rodata k1) (hdata : ∀ d ∈ rodata, isInstrDir d = false)
-    [inst : XHost] (hX : inst = xhostOf code rodata k0 k1 a₀ t₀)
+    [inst : XHost] {Q : Nat → Prop} (hX : inst = (xhostOf code rodata k0 k1 a₀ t₀).narrow Q)
     {code' ro' : Program} {k0' k1' : Nat}
     (htab : ConLecheX86.Prove.F1.PgTables.TabAcc)
     (hdesc : ConLecheX86.Prove.F1.Desc.DescAcc)
@@ -64,7 +70,7 @@ theorem fr_acc_xgC [Host] {code : Program} {k0 k1 : Nat} {a₀ : CallArgs} {t₀
           (ConLecheX86.F2.Prove.F10.FrMainC16.frMainC wholeT lineF room hoistV preB) D).acc
         (ConLecheX86.F2.Compose.Bridge.FrPreGhostC16.xgC16 (mapOf a) (cPbuf_lt_mapOf a) wholeT
             ConLecheX86.F2.Compose.Bridge.FrPreViM.xvi a,
-          lo a) e := by
+          ConLecheX86.F2.Compose.Bridge.StackMasks.loR a) e := by
   have hpn : RdOK (@ConLecheX86.Hand.Own.PinConst.pnLenA (@instLabelsOfHost inst.toHost)) 8 := by
     subst hX
     exact ConLecheX86.Hand.Own.PinCarve.V4.len_rdOK hro hdata
@@ -104,11 +110,12 @@ theorem fr_acc_xgC [Host] {code : Program} {k0 k1 : Nat} {a₀ : CallArgs} {t₀
     (fun _ => rfl)
     (fun _ => Nat.le_refl _)
     (fun a => ⟨rfl, ConLecheX86.Prove.F9.ClCheck.Fix.bytesOf_length a.b⟩)
+    (fun _ => rfl)
     h_nil h_pre h_preLen hpn
 
 theorem hacc_xgC [Host] {code : Program} {k0 k1 : Nat} {a₀ : CallArgs} {t₀ : MachineData}
     (hro : Code rodata k1) (hdata : ∀ d ∈ rodata, isInstrDir d = false)
-    [inst : XHost] (hX : inst = xhostOf code rodata k0 k1 a₀ t₀)
+    [inst : XHost] {Q : Nat → Prop} (hX : inst = (xhostOf code rodata k0 k1 a₀ t₀).narrow Q)
     {code' ro' : Program} {k0' k1' : Nat}
     (htab : ConLecheX86.Prove.F1.PgTables.TabAcc)
     (hdesc : ConLecheX86.Prove.F1.Desc.DescAcc)

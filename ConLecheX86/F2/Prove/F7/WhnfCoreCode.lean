@@ -1,8 +1,6 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F7.WhnfCoreCode
+import AsmRead
 
 open Kraken.X64
 
@@ -122,7 +120,7 @@ whnf_core__fa_np_head:
   movl %edi, %eax
   retq⸩
 
-/-- `whnf_core__fa_slow:` (14 instructions). -/
+/-- `whnf_core__fa_slow:` (15 instructions). -/
 def c0e : Program := ⸨prog|
 whnf_core__fa_slow:
   cmpq 56(%r14), %rsp
@@ -133,6 +131,7 @@ whnf_core__fa_slow:
   pushq %r13
   subq $88, %rsp
   movq %rsp, %rbp
+  movq $0, 80(%rbp)
   movq %r9, 0(%rbp)
   movl %esi, %esi
   movq %rsi, 8(%rbp)
@@ -207,7 +206,7 @@ whnf_core__eps_try:
   popq %rbx
   retq⸩
 
-/-- `whnf_core__eproj_more:` (14 instructions). -/
+/-- `whnf_core__eproj_more:` (15 instructions). -/
 def c0h : Program := ⸨prog|
 whnf_core__eproj_more:
   movq 0(%rsp), %rdx
@@ -218,6 +217,7 @@ whnf_core__eproj_more:
   pushq %r13
   subq $88, %rsp
   movq %rsp, %rbp
+  movq $0, 80(%rbp)
   movq %rdx, 0(%rbp)
   movl %esi, %esi
   movq %rsi, 8(%rbp)
@@ -225,7 +225,7 @@ whnf_core__eproj_more:
   xorl %r12d, %r12d
   jmp whnf_core__loop⸩
 
-/-- `whnf_core__slow_proj:` (14 instructions). -/
+/-- `whnf_core__slow_proj:` (15 instructions). -/
 def c0f : Program := ⸨prog|
 whnf_core__slow_proj:
   cmpq 56(%r14), %rsp
@@ -236,6 +236,7 @@ whnf_core__slow_proj:
   pushq %r13
   subq $88, %rsp
   movq %rsp, %rbp
+  movq $0, 80(%rbp)
   movq %rdx, 0(%rbp)
   movl %esi, %esi
   movq %rsi, 8(%rbp)
@@ -249,7 +250,7 @@ whnf_core__app_sl_one:
   addq $1, %rax
   jmp whnf_core__app_k⸩
 
-/-- `whnf_core__slow:` (14 instructions). -/
+/-- `whnf_core__slow:` (15 instructions). -/
 def c1 : Program := ⸨prog|
 whnf_core__slow:
   cmpq 56(%r14), %rsp
@@ -260,6 +261,7 @@ whnf_core__slow:
   pushq %r13
   subq $88, %rsp
   movq %rsp, %rbp
+  movq $0, 80(%rbp)
   movq %rdx, 0(%rbp)
   movl %esi, %esi
   movq %rsi, 8(%rbp)
@@ -443,17 +445,14 @@ whnf_core__ns_kw_hit:
   movl %eax, %r13d
   jmp whnf_core__finish⸩
 
-/-- `whnf_core__ns_kw_t2m:` (6 instructions). -/
+/-- `whnf_core__ns_kw_t2m:` (3 instructions). -/
 def c7t : Program := ⸨prog|
 whnf_core__ns_kw_t2m:
-  movabsq $11400714819323198485, %rax
-  imulq %rdi, %rax
-  movzbl 1512(%r14), %ecx
-  shrq %cl, %rax
-  andq $-8, %rax
+  leaq (,%rdi,4), %rax
+  andq 1504(%r14), %rax
   movq 1496(%r14), %rcx⸩
 
-/-- `whnf_core__ns_kw_probe:` (8 instructions). -/
+/-- `whnf_core__ns_kw_probe:` (10 instructions). -/
 def c7p : Program := ⸨prog|
 whnf_core__ns_kw_probe:
   movq (%rcx,%rax), %rdx
@@ -462,7 +461,9 @@ whnf_core__ns_kw_probe:
   cmpl %edi, %edx
   je whnf_core__ns_kw_t2hit
   addq $8, %rax
-  andq 1504(%r14), %rax
+  testb $127, %al
+  jne whnf_core__ns_kw_probe
+  callq kr_far_t2m
   jmp whnf_core__ns_kw_probe⸩
 
 /-- `whnf_core__ns_kw_t2hit:` (5 instructions). -/
@@ -609,14 +610,20 @@ whnf_core__peel_l:
   cmpb $6, (%r15,%rdi,4)
   je whnf_core__peel_l⸩
 
-/-- `whnf_core__peel_end:` (12 instructions). -/
+/-- `whnf_core__peel_end:` (7 instructions). -/
 def c14 : Program := ⸨prog|
 whnf_core__peel_end:
   movq %rsi, 56(%rbp)
   movq %rsi, %rdx
   leaq (%r13,%rsi,4), %rsi
   xorl %ecx, %ecx
-  callq inst_rev_range_m
+  cmpw $0, 2(%r15,%rbx,4)
+  jne whnf_core__beta_open
+  callq inst_rev_range_c⸩
+
+/-- `whnf_core__beta_put:` (7 instructions). -/
+def c14p : Program := ⸨prog|
+whnf_core__beta_put:
   movq 56(%rbp), %rdx
   movq 16(%rbp), %rcx
   cmpq %rcx, %rdx
@@ -630,6 +637,12 @@ def c15 : Program := ⸨prog|
 whnf_core__peel_done:
   addq 24(%rbp), %rsp
   jmp whnf_core__cont_key⸩
+
+/-- `whnf_core__beta_open:` (2 instructions). -/
+def c15o : Program := ⸨prog|
+whnf_core__beta_open:
+  callq inst_rev_range_m
+  jmp whnf_core__beta_put⸩
 
 /-- `whnf_core__nl:` (11 instructions). -/
 def c16 : Program := ⸨prog|
@@ -771,7 +784,7 @@ whnf_core__push_done:
 def c24 : Program := ⸨prog|
 whnf_core__cont_key:
   cmpl $0, 8(%rbp)
-  jne whnf_core__next
+  jne whnf_core__next_c
   leaq -16(%rsp), %r8
   cmpq 56(%r14), %r8
   jb cl_exhausted⸩
@@ -788,6 +801,35 @@ def c26 : Program := ⸨prog|
 whnf_core__next:
   movl %eax, %ebx
   jmp whnf_core__loop⸩
+
+/-- `whnf_core__next_c:` (25 instructions): the cheap mode's count, and at the fourth step the jump to `wm_core`. -/
+def c26c : Program := ⸨prog|
+whnf_core__next_c:
+  movl %eax, %ebx
+  addq $1, 80(%rbp)
+  cmpq $4, 80(%rbp)
+  jne whnf_core__loop
+  movq $0, 80(%rbp)
+  cmpw $0, 2(%r15,%rbx,4)
+  jne whnf_core__loop
+  movq 680(%r14), %rax
+  addq $24880, %rax
+  cmpq 688(%r14), %rax
+  ja whnf_core__loop
+  movl %ebx, %edi
+  movl %ebx, 3712(%r14)
+  leaq 3712(%r14), %rsi
+  movl $1, %edx
+  movl $1, %ecx
+  movq 0(%rbp), %r8
+  movq $-1, %r10
+  xorl %r11d, %r11d
+  addq $88, %rsp
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  jmp wm_core⸩
 
 /-- `whnf_core__proj:` (12 instructions). -/
 def c27 : Program := ⸨prog|
@@ -824,17 +866,14 @@ whnf_core__proj_kw_hit:
   movl %eax, %r13d
   jmp whnf_core__finish⸩
 
-/-- `whnf_core__proj_kw_t2m:` (6 instructions). -/
+/-- `whnf_core__proj_kw_t2m:` (3 instructions). -/
 def c27t : Program := ⸨prog|
 whnf_core__proj_kw_t2m:
-  movabsq $11400714819323198485, %rax
-  imulq %rdi, %rax
-  movzbl 1512(%r14), %ecx
-  shrq %cl, %rax
-  andq $-8, %rax
+  leaq (,%rdi,4), %rax
+  andq 1504(%r14), %rax
   movq 1496(%r14), %rcx⸩
 
-/-- `whnf_core__proj_kw_probe:` (8 instructions). -/
+/-- `whnf_core__proj_kw_probe:` (10 instructions). -/
 def c27p : Program := ⸨prog|
 whnf_core__proj_kw_probe:
   movq (%rcx,%rax), %rdx
@@ -843,7 +882,9 @@ whnf_core__proj_kw_probe:
   cmpl %edi, %edx
   je whnf_core__proj_kw_t2hit
   addq $8, %rax
-  andq 1504(%r14), %rax
+  testb $127, %al
+  jne whnf_core__proj_kw_probe
+  callq kr_far_t2m
   jmp whnf_core__proj_kw_probe⸩
 
 /-- `whnf_core__proj_kw_t2hit:` (5 instructions). -/
@@ -999,9 +1040,6 @@ whnf_core__ef_b0:
   je whnf_core__acc
   jmp whnf_core__ef_b_k⸩
 
-def code : Program := c0 ++ c0a ++ c0b ++ c0d ++ c0c ++ c0n ++ c0nw ++ c0nwl ++ c0nh ++ c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0s ++ c1 ++ c2 ++ c2t ++ c3 ++ c3a ++ c3k ++ c3c ++ c3e ++ c4 ++ c4f ++ c5 ++ c6 ++ c7 ++ c7m ++ c7c ++ c7h ++ c7t ++ c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++ c15 ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c27 ++ c27m ++ c27c ++ c27h ++ c27t ++ c27p ++ c27th ++ c27tm ++ c28 ++ c29 ++ c29w ++ c29h ++ c29t ++ c30 ++ c31 ++ c32 ++ c33 ++ c34 ++ c35 ++ c36 ++ c37
-
-set_option maxRecDepth 20000 in
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.whnf_core := by rfl
+def code : Program := c0 ++ c0a ++ c0b ++ c0d ++ c0c ++ c0n ++ c0nw ++ c0nwl ++ c0nh ++ c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0s ++ c1 ++ c2 ++ c2t ++ c3 ++ c3a ++ c3k ++ c3c ++ c3e ++ c4 ++ c4f ++ c5 ++ c6 ++ c7 ++ c7m ++ c7c ++ c7h ++ c7t ++ c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++ c14p ++ c15 ++ c15o ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c26c ++ c27 ++ c27m ++ c27c ++ c27h ++ c27t ++ c27p ++ c27th ++ c27tm ++ c28 ++ c29 ++ c29w ++ c29h ++ c29t ++ c30 ++ c31 ++ c32 ++ c33 ++ c34 ++ c35 ++ c36 ++ c37
 
 end ConLecheX86.F2.Prove.F7.WhnfCore

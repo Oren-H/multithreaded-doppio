@@ -20,8 +20,8 @@ inductive CoreChain (mode : CheckMode) (eager : Bool) (env : Env) (c : Bool) (d 
 theorem CoreChain.up {k : Nat} {X' X W : Expr} (hu : Up mode eager env c d X' X) (h : CoreChain mode eager env c d P k X' W) :
     CoreChain mode eager env c d P k X W := by
   cases h with
-  | done h => exact .done (hu _ h)
-  | next h hP hd h' => exact .next (hu _ h) hP hd h'
+  | done h => exact .done ((hu _).mp h)
+  | next h hP hd h' => exact .next ((hu _).mp h) hP hd h'
 
 /-- **A run in front of a chain.** -/
 theorem CoreChain.run {k : Nat} {s s' : TState} {W : Expr} (hr : CRun mode eager env c d s s') (h : CoreChain mode eager env c d P k s'.term W) :

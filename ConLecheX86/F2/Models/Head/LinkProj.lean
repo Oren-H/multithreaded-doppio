@@ -7,6 +7,7 @@ public import ConLecheX86.M3b.ProjLemmas
 
 namespace ConLecheX86.Link.Head
 
+open ConLecheX86.Link.RoundBudget (ownRounds hitRounds)
 open ConLeche ConLeche.Cached ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link ConLecheX86.Link.M3c ConLecheX86.Link.M3c.WhnfL
 open ConLecheX86.Hand.Model.ProjLazy ConLecheX86.Model.WhnfCoreH
 
@@ -110,7 +111,7 @@ theorem probe_sim {P env : Env} {fe : EnvV} {s : RState} (henv : EnvWF env) (hs 
   split at hp
   · rename_i r₁ hl
     cases hp
-    obtain ⟨a, b, ha, hb, -, hop⟩ := (hs.memos eager).slot sl i _ hl
+    obtain ⟨a, b, ha, hb, -, hop⟩ := (hs.memos eager).slotAt sl i _ hl
     rw [hi] at ha; cases ha
     have hrun := hop d hw.to_wscopedB
     exact ⟨b, hb, ConLecheX86.Link.Slot.ws henv sl hrun hw, hrun⟩
@@ -149,11 +150,11 @@ theorem HeadAt.proj {env : Env} {d : Nat} {st : Store} {lo : Nat} {s : MS} {X : 
 theorem pkAns_goes {s : MS} {l : Lab} {v S x : Handle} {i : Nat} {SN : Name} {Sx V : Expr} {Xs : List Expr} (h : Lk w q l s σ) (hm : s.mode ≠ 1)
     (hd : σ.store.decodeE s.t = some (.proj SN i Sx)) (hg : GdL w.d 0 (.proj SN i Sx)) (_ : σ.store.viewE? s.t = some (.proj S i x))
     (hA : ArgsR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a Xs)
-    (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.paid (Expr.mkAppN (.proj SN i Sx) Xs))
-    (hv : σ.store.decodeE v = some V) (hwV : V.WScoped w.d) (hW : whnfCore .verified w.eager q.env w.d (.proj SN i Sx) false = .ok V) :
-    Goes w q σ (rPkAns s v) := by
+    (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n s.paid (Expr.mkAppN (.proj SN i Sx) Xs))
+    (hv : σ.store.decodeE v = some V) (hwV : V.WScoped w.d) (hW : whnfCore .verified w.eager q.env w.d (.proj SN i Sx) false = .ok V)
+    (hlf : l.fresh = true := by first | rfl | assumption) : Goes w q σ (rPkAns s v) := by
   have hc : cM s.mode = false := by unfold cM; exact decide_eq_false hm
-  have hP' : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.paid (Expr.mkAppN V Xs) :=
+  have hP' : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n s.paid (Expr.mkAppN V Xs) :=
     hP.up (by rw [hc]; exact (Up.of_ok hW).mkAppN _)
   unfold rPkAns
   refine Goes.ite (fun he => Goes.pure ?_) fun _ => Goes.ite (fun _ => Goes.pure ?_) fun _ => ?_
@@ -205,8 +206,8 @@ theorem Kp.newFrame {env : Env} {d : Nat} {st : Store} {A : Area} (hw : A.Wf) (h
   · rw [key _ 2 hl hal (by omega)]; simp
   · rw [key _ 3 hl hal (by omega)]; simp
 
-theorem Prog.mode_lt {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {mode b m : Nat} {X : Expr} (hw : A.Wf)
-    (h : Prog env eager d r cc X0 st A mode b m X) : mode < A.nx ∧ (mode ≠ 1 → m ≤ whnfLoopFuel) := by
+theorem Prog.mode_lt {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {mode b n m : Nat} {X : Expr} (hw : A.Wf)
+    (h : Prog env eager d r cc X0 st A mode b n m X) : mode < A.nx ∧ (mode ≠ 1 → m ≤ hitRounds) := by
   have hl := hw.lo
   unfold Area.recLo at hl
   cases h with

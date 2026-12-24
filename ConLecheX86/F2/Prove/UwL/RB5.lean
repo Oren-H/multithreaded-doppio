@@ -27,7 +27,7 @@ theorem r_cp {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (hC 
   obtain ⟨hB, hr10, hty, hrdi, hrdx, hrsi, hj1, hjk, hcur, hnum⟩ := hpre
   have hw := hB.way
   have h15 : s.regs.r15.toBitVec = x.B := by rw [hw.r15, F.B]
-  have hB1 : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact RdOK.of_wr (hw.accB F).1.2.1
+  have hB1 : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact (hw.accB F).1.2.1
   obtain ⟨hinl, hrbx, hrbp, hr9⟩ := hB.inb
   obtain (⟨-, -, -, h0⟩ | ⟨f, a, hvc, hfc, -, hnf⟩) := ConLecheX86.F2.Prove.F5.Spine.numArgsS_cases hnum
   · omega

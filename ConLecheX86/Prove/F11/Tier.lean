@@ -65,13 +65,6 @@ theorem isEquivL_eq (u v) : T.I.isEquivL u v = isEquivLH u v := by rw [T.I_eq]; 
 /-- M4a's `CoreI.leqL` at the knot: `leqLH`. -/
 theorem leqL_eq (u v) : T.I.leqL u v = leqLH u v := by rw [T.I_eq]; rfl
 
-def KeepsDecl : Prop :=
-  (∀ fe n e,
-    (∀ d h σ r σ', (T.K fe n e).infer d h σ = .ok (r, σ') → σ'.store.decl = σ.store.decl) ∧
-    (∀ d a b σ r σ', (T.K fe n e).defeq d a b σ = .ok (r, σ') → σ'.store.decl = σ.store.decl) ∧
-    (∀ d h σ r σ', (T.K fe n e).whnf d h σ = .ok (r, σ') → σ'.store.decl = σ.store.decl)) ∧
-  (∀ fe cv a b c σ v σ', T.I.checkConstantVal fe cv a b c σ = .ok (v, σ') → σ'.store.decl = σ.store.decl)
-
 end TierI
 
 variable (T : TierI)
@@ -122,7 +115,7 @@ section Contracts
 
 variable [XHost]
 
-/-- **THE ONE FORM of an F11 function on the core state** (see the module doc): the model's `m a fe` on the state
+/-- **THE ONE FORM of an F11 function on the core state**: the model's `m a fe` on the state
 the bytes stand for, the room grown by the records it made, or a give-up. -/
 def ibC {α β : Type} (sig : ISig α β) (m : α → EnvV → RM β) : Contract (IArgs T α) where
   pre a t := KCells T.V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ false ∗ IbRoom a.S a.rb a.rt a.rl ∗
@@ -190,12 +183,6 @@ def ibWC {α β : Type} (sig : ISig α β) (wpre : α → SepProp) (m : α → E
     pre := fun a t => KCells T.V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ false ∗ IbRoom a.S a.rb a.rt a.rl ∗
       (sig.xcells a.a ∗ wpre a.a) ∗ memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)
     args := fun a t => (ibC T sig m).args a t ∧ wargs a }
-
-/-- The outcomes of `ibWC` are `ibC`'s. -/
-theorem ibWC_outcome {α β : Type} (sig : ISig α β) (wpre : α → SepProp) (m : α → EnvV → RM β)
-    (wargs : IArgs T α → Prop) (d : Nat) (a : IArgs T α) (F : SepProp) (ra : Int64) (t : MachineData)
-    (st : MachineState) :
-    (ibWC T sig wpre m wargs).Outcome d a F ra t st = (ibC T sig m).Outcome d a F ra t st := rfl
 
 end Contracts
 

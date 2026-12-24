@@ -100,7 +100,7 @@ theorem r_letB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     hls⟩ := hpre
   obtain ⟨hwS, hwB, hwA', hwL, hwP⟩ := id hacc
   rw [← h14] at hwS
-  rw [← h15] at hwB
+  rw [← h15] at hwB hwP
   have h48 : 48 + mk ≤ dd := by omega
   have hmk := Contract.Meets.mono_room hc.lett (d' := dd - 48) (by omega) (by omega)
   obtain ⟨-, -, -, -, hlen8, hh32'⟩ := letB_words hiok hls.grow hv
@@ -516,10 +516,6 @@ theorem r_letT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
           rw [letB_room _ h48 hd64]
           xsep hm
 set_option maxHeartbeats 4000000 in
-/-- **The region of `abs_goh__let`**: the three pushes, `rbx` = h, `rbp` = c, the type child `ty` (the low half of
-word `h + 1`), skipped when its tested bit (`tmask d`) is clear or visited by `abs_goh` at the reservation `dd - 48`, then the cut
-`abs_goh__let_t`. EXTRA HYPOTHESIS `hE`: the cut's pre carries `StoreImgOK x.st x.img`
-but not the other facts of the entry's ghost state (`V.ok`, `V.acc`, the area's length, the memo, the stamps). -/
 theorem r_lett {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc : Callees V mk dd)
     (x : AbsArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (ty v b : Nat)
     (hE : LS.OK x t.regs.r14.toBitVec (LS.ofArgs x)) :
@@ -542,7 +538,7 @@ theorem r_lett {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
   have htl := ht32.2.1
   obtain ⟨hwS, hwB, hwA', hwL, hwP⟩ := id hacc
   rw [← h14] at hwS
-  rw [← h15] at hwB
+  rw [← h15] at hwB hwP
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 16#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by omega)

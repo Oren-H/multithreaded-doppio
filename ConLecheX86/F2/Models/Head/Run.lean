@@ -226,13 +226,13 @@ theorem whnfCore_fvar (i : Nat) (t : Expr) : whnfCore mode eager env d (.fvar i 
 /-- One round that unfolds a definition behind `whnfCore`'s answer. -/
 theorem LUp.round {X W X₂ : Expr} (h1 : whnfCore mode eager env d X false = .ok W)
     (hn : reduceNat (pureFns mode eager env) env d W = .ok none) (hu : unfoldDefinition env W = some X₂) :
-    LUp mode eager env d 1 X₂ X := fun n v hl => by
-  rw [loop_step h1, hn]; simp only [bind, Except.bind, hu]; exact hl
+    LUp mode eager env d 1 X₂ X := fun n v => by
+  rw [loop_step h1, hn]; simp only [bind, Except.bind, hu]
 
 /-- One round that takes the answer of a `Nat` operation, no literal. -/
 theorem LUp.nat {X W X₂ : Expr} (h1 : whnfCore mode eager env d X false = .ok W)
-    (hn : reduceNat (pureFns mode eager env) env d W = .ok (some X₂)) (hl : X₂.isLit = false) : LUp mode eager env d 1 X₂ X := fun n v h => by
-  rw [loop_step h1, hn]; simp only [bind, Except.bind, hl, Bool.false_eq_true, ↓reduceIte]; exact h
+    (hn : reduceNat (pureFns mode eager env) env d W = .ok (some X₂)) (hl : X₂.isLit = false) : LUp mode eager env d 1 X₂ X := fun n v => by
+  rw [loop_step h1, hn]; simp only [bind, Except.bind, hl, Bool.false_eq_true, ↓reduceIte]
 
 /-- **A run of the loop** with `k` rounds. -/
 inductive TRun (mode : CheckMode) (eager : Bool) (env : Env) (d : Nat) : Nat → TState → TState → Prop
@@ -304,7 +304,7 @@ theorem TRun.whnf {k : Nat} {s s' : TState} {W : Expr} (h : TRun mode eager env 
     (hW : Ends mode eager env d s'.term W) : whnf mode eager env d s.term = .ok W := by
   rw [whnf_unfold]
   show whnfLoop (pureFns mode eager env) env d whnfLoopFuel s.term = _
-  have := h.lup (whnfLoopFuel - k - 1 + 1) W (hW _)
+  have := (h.lup (whnfLoopFuel - k - 1 + 1) W).mp (hW _)
   rwa [show whnfLoopFuel - k - 1 + 1 + k = whnfLoopFuel by omega] at this
 
 end ConLecheX86.Link.Head

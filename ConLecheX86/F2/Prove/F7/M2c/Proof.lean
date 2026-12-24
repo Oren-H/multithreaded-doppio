@@ -49,9 +49,7 @@ import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Store.BvarView

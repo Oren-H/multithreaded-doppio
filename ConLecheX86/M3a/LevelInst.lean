@@ -93,10 +93,12 @@ def instLPGo (useMemo : MemoPolicy) (ks us : List Handle) (h : Handle) (s : WS) 
       | some (vs', st) => ({ s with st := st } : WS).intern (.const n vs')
   | some (.fvar idx ty) =>
     if ht : ty < h then
-      withMemo useMemo h 0 s fun s =>
-        match instLPEnter useMemo ks us ty s with
-        | none => none
-        | some (ty', s) => s.intern (.fvar idx ty')
+      if idx < 2 ^ 29 then
+        withMemo useMemo h 0 s fun s =>
+          match instLPEnter useMemo ks us ty s with
+          | none => none
+          | some (ty', s) => s.intern (.fvar idx ty')
+      else none
     else none
   | some (.app f a) =>
     if hf : f < h then if ha : a < h then

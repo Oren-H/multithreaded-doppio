@@ -107,34 +107,6 @@ theorem crec_fireAt (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.W
   · exact Or.inr rfl
   · exact Or.inl rfl
 
-theorem crec_fireNamed (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.W x.dw x.tb x.fv x.c)
-    (hG : GOK x g) (ws : List (BitVec 64)) (o : Nat) (hroom : o + szOf x ar g ≤ ws.length)
-    (hcap : ws.length < 2 ^ 32) (hfn : nRul x ≠ 0 ∨ dwW x 6 = 0#64) :
-    ConLecheX86.Prove.Env.Laid.FireNamed (crecImg x ar g ws o) o := by
-  obtain ⟨hk, hsz', hR⟩ := rec_img x ar g hD hG ws o hroom hcap
-  intro h6 hWk
-  rw [hk] at h6
-  obtain ⟨h4, hoA, hszv, hrule, -⟩ := hR h6
-  have hoA_lt : offA g o < 2 ^ 32 := by omega
-  have hfo_lt : fireOff x g o < 2 ^ 32 := by unfold fireOff; split <;> omega
-  obtain ⟨e, hfb⟩ := rec_ext h4 hoA_lt
-  obtain ⟨-, hlt⟩ := hWk
-  rw [hfb, hsz'] at hlt
-  rw [hfb, e]
-  dsimp only
-  cases hF : hasFire x
-  · simp only [hF, Bool.false_eq_true, ↓reduceIte] at hszv
-    omega
-  · have hnz : nRul x ≠ 0 := by
-      rcases hfn with h | h
-      · exact h
-      · exact absurd h ((hasFire_iff x).1 hF)
-    refine Or.inr (Or.inl ⟨0, by omega, ?_⟩)
-    rw [hrule 0 (by omega), fld_pack_hi (Nat.mod_lt _ (by decide)) hfo_lt]
-    unfold fireOff
-    rw [hF]
-    rfl
-
 theorem crec_fireNamed_core (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.W x.dw x.tb x.fv x.c)
     (hG : GOK x g) (ws : List (BitVec 64)) (o : Nat) (hroom : o + szOf x ar g ≤ ws.length)
     (hcap : ws.length < 2 ^ 32) :

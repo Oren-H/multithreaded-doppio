@@ -16,19 +16,15 @@ variable {P env : Env} {fe : EnvV}
 /-- Every field of `IfaceOK`, from M3a's RM-level theorems. -/
 theorem ifaceOK_holds : IfaceOK P env fe where
   instListRevH := instListRevH_runs
-  abstractRangeH := abstractRangeH_runs
-  abstract1H := abstract1H_runs
   inst1H := inst1H_runs
   instLevelParamsH := instLevelParamsH_runs
   getAppFnH := getAppFnH_runs
   getAppArgsH := getAppArgsH_runs
 
-/-- Every field of `ProjIfaceOK`: M3a's former-sort runs and M3b's own
-guard rows. -/
+/-- Every field of `ProjIfaceOK`: M3a's former-sort runs. -/
 theorem projIfaceOK_holds : ProjIfaceOK P env fe where
   formerResSortH := formerResSortH_runs
   formerSortLoopH := formerSortLoopH_runs
-  projGuardRowsH := projGuardRowsH_runs
 
 /-- **L-RED, the full-grade inference arm** (`BodiesOK.infer` for M3b's body): no hypothesis beyond
 con-leche's `EnvWF env`. -/

@@ -11,7 +11,6 @@ open ConLecheX86.Prove.F11.G2
 namespace ConLecheX86.Prove.F11.Tbl.CheckTables151
 
 open ConLecheX86.Prove.F11.Tbl
-open ConLecheX86.Prove.F11.Tbl.CheckTablesCode (code code_eq_text)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.Env.Halves (halves words_halves)
 open ConLecheX86.Prove.F11.Tbl.CheckTablesAux
@@ -37,7 +36,7 @@ theorem lo32_putW (x : BitVec 64) (v : BitVec 32) : BitVec.setWidth 32 (putW x 0
 /-- Absorb a give-up heap's leading conjuncts into `anyHeap` until the goal's own frame is reached. -/
 macro "xdropk " h:term : tactic => `(tactic|
   (have hdk := $h
-   repeat (first | exact hdk | (replace hdk := any_absorb hdk))))
+   repeat (first | with_reducible exact hdk | (replace hdk := any_absorb hdk))))
 
 /-! ## The theorem -/
 

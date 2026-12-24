@@ -27,9 +27,9 @@ theorem grows_mkConst {st st' : Store} {n us h : Handle} {nn : Name} {lus : List
     (by simp only [KidsOK, hn, hus, Option.isSome_some, and_self]) hi, h3.2.2⟩
 
 theorem grows_mkFVar {st st' : Store} {idx : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF)
-    (ht : st.decodeE ty = some et) (hi : st.mkFVar idx ty = some (h, st')) :
-    st'.WF ∧ Kept.Grows st st' ∧ st'.decodeE h = some (.fvar idx et) :=
-  have h3 := mkFVar_spec hwf ht hi
+    (ht : st.decodeE ty = some et) (hi : st.internE (.fvar idx ty) = some (h, st')) :
+    st'.WF ∧ Kept.Grows st st' ∧ st'.decodeE h = some (.fvar (numIn st.ctx h idx) et) :=
+  have h3 := internFVar_spec hwf ht hi
   ⟨h3.1, Kept.intern_grows (v := .e (.fvar idx ty)) hwf
     (by simp only [KidsOK, ht, Option.isSome_some]) hi, h3.2.2⟩
 

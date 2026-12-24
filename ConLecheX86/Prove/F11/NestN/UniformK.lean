@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.NestN.Uniform
-import ConLecheX86.Prove.F11.NestN.Forms
 import ConLecheX86.Prove.F11.Nest.EForm
 
 open Kraken.X64
@@ -13,7 +12,6 @@ namespace ConLecheX86.Prove.F11.NestN
 
 open ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.Nest (NctxFix NsRO)
-open ConLecheX86.Prove.F11.NestN.UniCode (code code_eq_text)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 section KC

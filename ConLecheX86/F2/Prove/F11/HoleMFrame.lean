@@ -93,7 +93,7 @@ theorem r_frame {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k
       mw.getD 2 0#64 + BitVec.ofNat 64 (32 * m') + 8#64 := by bv_omega
   rw [hha]
   have hrd' : RdOK (mw.getD 2 0#64 + BitVec.ofNat 64 (32 * m') + 8#64) 32 := by rw [← hha]; exact hrd
-  xrun hk
+  xstep 6
   rw [hr13, hsh]
   xrun hk
   · xend

@@ -67,11 +67,6 @@ theorem pt_pos_CM (S B : BitVec 64) (s : St) (g : DG (theOuterCM F11 Front M Lw)
   have hT' : TiledW (capViewCM F11 Front M Lw) s g := hT
   exact hT'.pos
 
-/-- **`RehashView.acc_of` at this instance**: the store's and T_GEN's write facts, read off the
-view's own memory. They are the view's pure cell `PureW`, whose second conjunct is
-`AccW M S B → WholeM.WholeAcc M S B g.w`, and `WholeAcc` is
-`StoreAcc B S img ∧ (BvarAcc ∧ GenAcc) ∧ ...` (`storeT_acc`). The cell is `vrCM`'s eleventh and last factor,
-so ten `sat_drop_left` steps bring it to the head. -/
 theorem acc_of_CM (S B : BitVec 64) (s : St) (g : DG (theOuterCM F11 Front M Lw)) (m : Mem 64) (F : SepProp)
     (hacc : (ICM M F11 Front Lw L).Acc S B)
     (h : m ⊨ (bvarViewCM M F11 Front Lw L).VR S B s g ∗ F) :

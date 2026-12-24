@@ -2,8 +2,7 @@ import ConLecheX86.Prove.Kept.LmGetC
 import X86WP.Heap.FldSimp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.Checker5
-import ConLecheX86Text.F8Tower1
+import AsmRead
 
 open Kraken.X64
 

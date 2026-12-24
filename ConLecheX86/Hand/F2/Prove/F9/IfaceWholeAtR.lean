@@ -22,14 +22,12 @@ namespace ConLecheX86.F2.Prove.F9.IfaceWholeAt
 
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9
 
-/-- R copy of `ifaceWholeAt` (the marking resolve step). -/
 noncomputable def ifaceWholeAtR [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (O : Outer L2) {rd : Parse.LineReader}
     {room : Parse.Room} {cap : Nat} {preB : ByteArray} (L : IfaceWholeLawsR L2 rd room cap preB)
     (init : Nat → Store → (knotCoreF2 L2 (knotBodiesF2 L2)).CS) : ConLecheX86.Prove.F9.Decl.Iface :=
   { F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L with
     P := ConLecheX86.F2.Link.theCheckerM3RAtU5R L2 rd room cap preB init }
 
-/-- R copy of `ifaceWholeMapAt` (the marking resolve step). -/
 noncomputable def ifaceWholeMapAtR [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (O : Outer L2)
     {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
     (L : IfaceWholeLawsR L2 rd room cap preB) : ConLecheX86.Prove.F9.Decl.Iface :=

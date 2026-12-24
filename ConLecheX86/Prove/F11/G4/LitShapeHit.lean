@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F11.Drv.ReduceMembersSpec
 import ConLecheX86.Prove.F11.Drv.CheckBlockSpec
-import ConLecheX86.Prove.F11.DpinsLemmas
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.F11.G4.LitShapeHitList
 

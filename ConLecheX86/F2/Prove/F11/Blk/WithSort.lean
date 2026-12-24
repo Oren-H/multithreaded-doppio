@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F11.Drv.PushersSpec
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F11.TierCall
 import ConLecheX86.F2.Prove.F7.KArm
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import X86WP.Rules.AddrArith
@@ -39,8 +38,6 @@ namespace WithSort
 open_if_ns ConLecheX86.Prove.F11.Blk.WithSort
 
 /-! ## The text -/
-
-theorem code_eq_text : ConLecheX86.Prove.F11.Blk.WithSort.code = ConLecheX86.Text.F2.fn.ib_with_sort := by rfl
 
 /-! ## The model -/
 
@@ -269,7 +266,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna : 32 +
             ⟨hW, trivial, hrep3, ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo1 (ConLecheX86.F2.Prove.F11.IGeom.trans T (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo2) (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo3)),
              (hka1.of_geom hgeo2).of_geom hgeo3,
              ⟨fun h e he => hext3.nodes h e (hext2.nodes h e he), Nat.le_trans hext2.top hext3.top,
-               hext3.cap.trans hext2.cap⟩,
+               hext3.cap.trans hext2.cap, hext3.ctx.trans hext2.ctx⟩,
              Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ1),
              ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 (ConLecheX86.Model.Store.Ext.trans hext2 hext3) hext1_pk
                (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext2 hext3 hext2_pk hext3_pk), hrt1, hroom1⟩ ?_
@@ -312,14 +309,6 @@ theorem ws_meets_code {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna 
   exact (cuts T nd x R ra t).runs_label
     (fun | .entry => r_entry T hk nd na nz nq hna hnz hnq hA hZ hQ x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_with_sort_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_with_sort k)
-    (nd na nz nq : Nat) (hna : 32 + na ≤ nd) (hnz : 32 + nz ≤ nd) (hnq : 32 + nq ≤ nd)
-    (hA : (ConLecheX86.F2.Prove.F11.G2.allocIC T na).Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hZ : (ConLecheX86.F2.Prove.F11.Leaf.mkLZeroK T nz).Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
-    (hQ : (lvlEquivK T nq).Meets 0 (Kraken.Labels.label! "lvl_equiv")) :
-    (Drv.withSortIC T nd).Meets 0 (Kraken.Labels.label! "ib_with_sort") :=
-  ws_meets_code T (code_eq_text ▸ hk) nd na nz nq hna hnz hnq hA hZ hQ
 
 end WithSort
 

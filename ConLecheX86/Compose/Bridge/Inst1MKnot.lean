@@ -1,8 +1,6 @@
 import X86WP.Mech.Conseq
 import ConLecheX86.Prove.View.Whole
-import ConLecheX86.Prove.Walk.RangeM
 import ConLecheX86.Prove.Walk.LiftModel
-import ConLecheX86.M3a.Inst1
 import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Compose.Bridge.Room

@@ -50,7 +50,7 @@ theorem installH_finish (hC : CoreSpec C KOK) {σ σ' : DS C} {c4 : C.CS} {P : E
     (hpure : checkDeclKind (pureOps .verified) σ.pins P d = .ok (push1 P ci))
     (hrt : EnvWF (push1 P ci) → Kept.ConstResT (push1 P ci) ci)
     (h : installH C c { σ with core := c4 } = .ok ((), σ'))
-    (hf : Kept.factsOkH (C.store σ'.core) σ.env σ'.env σ.wk = true) :
+    (hf : Kept.factsOkH (C.store σ'.core) σ.env σ'.env σ.wk = true) (hbn : basisNamesOk d = true) :
     ∃ P', BInv C KOK σ' P' ∧ σ'.pins = σ.pins ∧ σ'.wk = σ.wk ∧
       (C.store σ.core).Ext (C.store σ'.core) ∧ checkDeclKind (pureOps .verified) σ.pins P d = .ok P' := by
   rw [installH_eq] at h
@@ -65,14 +65,14 @@ theorem installH_finish (hC : CoreSpec C KOK) {σ σ' : DS C} {c4 : C.CS} {P : E
     installH_store_spec' hwf4 hbase4 hwk4 hres4 hci hfresh
   rw [hC.store_with] at hf ⊢
   have hH : HeadEnv (push1 P ci) := Kept.kind_headEnv hB.facts.tables hB.envWF (Kept.natTrioB_of hB.facts.stored.natTrio) hpure
-    (Kept.factsOkH_sound hok' hv'.wk hL hQ hf).1
-  have hkok := hC.install (V' := EnvV.ofT (σ.env.pushConst (C.store c4) c).2 σ.wk) hk4 rfl
-    (Kept.envExt_of_kind hB.facts.storedT hpure) hm hR hok' hv' hH
+    (Kept.factsOkH_sound hok' hv'.wk hL hQ hf).1 hbn
   have hwfP' : EnvWF (push1 P ci) := Kept.kind_envWF hB.envWF hpure
   have hpush : push1 P ci = P.pushDelta [ci] [] := by simp [push1, Env.pushDelta]
   have hfacts : Kept.Facts (push1 P ci) :=
     Kept.Facts.of_factsOkH hB.facts hwfP' hpush (fun _ _ hx => push1_find hfresh hx) hok' hv'.wk
       hL hQ hf (fun c hc => by rw [List.mem_singleton.mp hc]; exact hrt hwfP') (fun _ ht => nomatch ht) hH
+  have hkok := hC.install (V' := EnvV.ofT (σ.env.pushConst (C.store c4) c).2 σ.wk) hk4 rfl
+    (Kept.envExt_of_kind hB.facts.storedT hpure) hm hR hok' hv' hH hfacts.storedT
   refine ⟨push1 P ci, ⟨hkok, ?_, hfacts, hwfP', ?_⟩, rfl, rfl, hx4.trans (Kept.meta_ext hm).1, hpure⟩
   · rw [hC.store_with]
     exact hok'.decode
@@ -126,7 +126,7 @@ theorem defnTail_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH}
             else .ok ((), σ5)) with
         | .error e => .error e
         | .ok ((), σ6) => installH C (.defnInfo cv v hint) σ6 : Except Exit (Unit × DS C)) = .ok ((), σ'))
-    (hf : Kept.factsOkH (C.store σ'.core) σ.env σ'.env σ.wk = true) :
+    (hf : Kept.factsOkH (C.store σ'.core) σ.env σ'.env σ.wk = true) (hbn : basisNamesOk (.defnDecl vv e hint) = true) :
     ∃ P', BInv C KOK σ' P' ∧ σ'.pins = σ.pins ∧ σ'.wk = σ.wk ∧ (C.store σ.core).Ext (C.store σ'.core) ∧
       checkDeclKind (pureOps .verified) σ.pins P (.defnDecl vv e hint) = .ok P' := by
   have hci2 : (C.store c2).decCI (.defnInfo cv v hint) = some (.defnInfo vv e hint) := by
@@ -248,7 +248,7 @@ theorem defnTail_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH}
   exact installH_finish (σ := { σ with pst := p6 }) C hC hB.withPst hk6 (hx15.trans hx6)
     (decCI_ext hx6 hci5) hfresh (hpure hn hb hdm hl)
     (fun _ => constResT_plain (push1_mono hfresh) hrty (fun _ _ _ he => by cases he; exact hval.res)
-      (fun _ _ _ _ _ he => nomatch he)) h hf
+      (fun _ _ _ _ _ he => nomatch he)) h hf hbn
 
 theorem defnM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH} {v : Handle}
     {hint : ReducibilityHint} : ArmOK C KOK (defnM C K cv v hint) (.defnDecl cv v hint) := by
@@ -269,7 +269,7 @@ theorem defnM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH} {v
       (decodeE_ext hx1 he) hT h2
   obtain ⟨c2, rfl⟩ : ∃ c2, σ2 = { σ with core := c2 } := ⟨_, hσ2⟩
   have hx12 := hx1.trans hx2
-  exact defnTail_link C K hC hK hB hpn hcv he hk2 hx12 hccv hrty hval h hf
+  exact defnTail_link C K hC hK hB hpn hcv he hk2 hx12 hccv hrty hval h hf hbd
 
 theorem thmM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH} {v : Handle} :
     ArmOK C KOK (thmM C K cv v) (.thmDecl cv v) := by
@@ -305,7 +305,7 @@ theorem thmM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH} {v 
     rfl
   exact installH_finish C hC hB hk3 hx13 hci (pureCCV_fresh hccv) hpure
     (fun _ => constResT_plain (push1_mono (pureCCV_fresh hccv)) hrty (fun _ _ _ he => nomatch he)
-      (fun _ _ _ _ _ he => nomatch he)) h hf
+      (fun _ _ _ _ _ he => nomatch he)) h hf hbd
 
 theorem opaqueM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH} {v : Handle} :
     ArmOK C KOK (opaqueM C K cv v) (.opaqueDecl cv v) := by
@@ -345,7 +345,7 @@ theorem opaqueM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH} 
   · simp only [hrr, Bool.false_eq_true, ↓reduceIte] at h
     refine installH_finish C hC hB hk2 hx12 hci2 (pureCCV_fresh hccv) (hpureOf fun hc => ?_)
       (fun _ => constResT_plain (push1_mono (pureCCV_fresh hccv)) hrty (fun _ _ _ he => nomatch he)
-      (fun _ _ _ _ _ he => nomatch he)) h hf
+      (fun _ _ _ _ _ he => nomatch he)) h hf hbd
     rw [reduceOpNamesH_iff hwf2 hwk2 hN2] at hrr
     rw [hrr] at hc; cases hc
   · simp only [hrr, ↓reduceIte] at h
@@ -358,7 +358,7 @@ theorem opaqueM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH} 
     exact installH_finish C hC hB hk3 (hx12.trans hx3) (decCI_ext hx3 hci2) (pureCCV_fresh hccv)
       (hpureOf fun _ => hpin)
       (fun _ => constResT_plain (push1_mono (pureCCV_fresh hccv)) hrty (fun _ _ _ he => nomatch he)
-      (fun _ _ _ _ _ he => nomatch he)) h hf
+      (fun _ _ _ _ _ he => nomatch he)) h hf hbd
 
 /-- A name test on handles as an equation on the decoded name. -/
 theorem nameIs_eq {st : Store} {wk : Wk} {h : Handle} {N : Name} (hwf : st.WF) (hwk : WkOK st wk)
@@ -370,7 +370,7 @@ theorem quotM_gen (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {k : QuotKind} {
     (hB : BInv C KOK σ P) (hcv : (C.store σ.core).decCV cv = some vv)
     (hdk : checkDeclKind (pureOps .verified) σ.pins P d = (checkQuotRecord P k vv : CheckM Env))
     (h : quotM C K k cv σ = .ok ((), σ'))
-    (hf : Kept.factsOkH (C.store σ'.core) σ.env σ'.env σ.wk = true) :
+    (hf : Kept.factsOkH (C.store σ'.core) σ.env σ'.env σ.wk = true) (hbn : basisNamesOk d = true) :
     ∃ P', BInv C KOK σ' P' ∧ σ'.pins = σ.pins ∧ σ'.wk = σ.wk ∧
       (C.store σ.core).Ext (C.store σ'.core) ∧ checkDeclKind (pureOps .verified) σ.pins P d = .ok P' := by
   have hwf := hC.wf hB.kok
@@ -415,13 +415,13 @@ theorem quotM_gen (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {k : QuotKind} {
     rw [hdk]
     simp [checkQuotRecord, fPin, fPreds, fForm, installBasisDecl, hfresh, Pure.pure, Except.pure]
   exact installH_finish C hC hB hk1 (by rw [hC.store_with]; exact hg.ext) hci' hfresh hpure
-    (fun hw => constResT_quotAt hw (List.mem_cons_self ..)) h hf
+    (fun hw => constResT_quotAt hw (List.mem_cons_self ..)) h hf hbn
 
 theorem quotM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {k : QuotKind} {cv : CValH} :
     ArmOK C KOK (quotM C K k cv) (.quotDecl k cv) := by
   intro σ σ' P d hB hpn hd h hbd hf
   obtain ⟨vv, hcv, rfl⟩ := decD_quot hd
-  exact quotM_gen C K hC hK hB hcv rfl h hf
+  exact quotM_gen C K hC hK hB hcv rfl h hf hbd
 
 theorem axiomM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH} :
     ArmOK C KOK (axiomM C K cv) (.axiomDecl cv) := by
@@ -434,7 +434,7 @@ theorem axiomM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH} :
   split at h
   next hq =>
     have hname : vv.name = quotSoundName := (nameIs_eq hwf hwk hN _).mp hq
-    exact quotM_gen C K hC hK hB hcv (by simp [checkDeclKind, hname]) h hf
+    exact quotM_gen C K hC hK hB hcv (by simp [checkDeclKind, hname]) h hf hbd
   next hq =>
   have hname : ¬ vv.name = quotSoundName := fun e => hq ((nameIs_eq hwf hwk hN _).mpr e)
   split at h
@@ -456,7 +456,7 @@ theorem axiomM_link (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) {cv : CValH} :
       .ok (push1 P (.axiomInfo vv))) (h : installH C (.axiomInfo cv) { σ with core := c1 } = .ok ((), σ')) =>
     installH_finish C hC hB hk1 hx1 hci1 hfresh hpure
       (fun _ => constResT_plain (push1_mono hfresh) hrty (fun _ _ _ he => nomatch he)
-      (fun _ _ _ _ _ he => nomatch he)) h hf
+      (fun _ _ _ _ _ he => nomatch he)) h hf hbd
   split at h
   · exact nomatch h
   next hs =>

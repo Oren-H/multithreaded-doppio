@@ -1,7 +1,4 @@
 import ConLecheX86.Prove.Kept.RuleGet
-import X86WP.Loop.Tactic
-import ConLecheX86.Prove.Kept.Direct
-import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.Prove.View.Whole
 
 open Kraken.X64

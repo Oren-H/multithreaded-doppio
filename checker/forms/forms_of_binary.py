@@ -4,7 +4,7 @@
 Reads the executable sections (default .text and .hand.text) with llvm-objdump and prints one row for each form: the
 mnemonic, the kinds of its operands, how many instructions have it, and how many of them have a memory operand relative
 to the instruction pointer. A form is a mnemonic with the kinds of its operands, as in the list of allowed instructions
-(Leap/AsmReader/allowed-instructions.tsv): r8 r16 r32 r64, m8 m16 m32 m64, imm, imm64, cl, label, or - for none. A
+(Doppio/AsmReader/allowed-instructions.tsv): r8 r16 r32 r64, m8 m16 m32 m64, imm, imm64, cl, label, or - for none. A
 disassembler names a condition in one way (je, never jz), so a form has one name here whatever the assembly text writes;
 and a shift by one, which has an encoding of its own, is a form with one operand, also where the text writes `$1`.
 A line of the disassembly that is not understood ends the run with an error. The counts go to the standard error.
@@ -27,7 +27,7 @@ def width(mn, first):
     """The width of a memory operand of the mnemonic; `first`: it is the source."""
     if mn.startswith(("movz", "movs")) and len(mn) == 6:
         return {"b": 8, "w": 16, "l": 32}[mn[4]] if first else {"w": 16, "l": 32, "q": 64}[mn[5]]
-    if mn.startswith("set"):
+    if mn.startswith(("set", "prefetch")):      # a prefetch names a byte of the line it asks for
         return 8
     return {"b": 8, "w": 16, "l": 32, "q": 64}[mn[-1]]
 

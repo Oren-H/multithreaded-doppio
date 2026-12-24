@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5
 import ConLecheX86.F2.Compose.Supply.FrAccSocketJ
@@ -33,9 +33,9 @@ theorem xgJ5_eq_xgJ [XHost] (a : CallArgs) :
     vi a) (funext viOfLM_eq_xviFM)
 
 theorem hacc_xgJ5M [Host] {code : Program} {k0 k1 : Nat} {a₀ : CallArgs} {t₀ : MachineData}
-    (hro : Code ConLecheX86.Text.Version14.rodata k1)
-    (hdata : ∀ d ∈ ConLecheX86.Text.Version14.rodata, isInstrDir d = false)
-    [inst : XHost] (hX : inst = xhostOf code ConLecheX86.Text.Version14.rodata k0 k1 a₀ t₀)
+    (hro : Code ConLecheX86.Text.Version26.rodata k1)
+    (hdata : ∀ d ∈ ConLecheX86.Text.Version26.rodata, isInstrDir d = false)
+    [inst : XHost] {Q : Nat → Prop} (hX : inst = (xhostOf code ConLecheX86.Text.Version26.rodata k0 k1 a₀ t₀).narrow Q)
     {code' ro' : Program} {k0' k1' : Nat}
     (htab : ConLecheX86.Prove.F1.PgTables.TabAcc)
     (hdesc : ConLecheX86.Prove.F1.Desc.DescAcc)

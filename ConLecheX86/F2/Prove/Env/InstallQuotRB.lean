@@ -171,7 +171,7 @@ theorem r_rec {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
   delta Cells CellsAt StoreCells2 F1.Decl.DeclCells EnvCells at hmem ⊢
   rw [← h14, ← h15] at hmem hSA ⊢
   rw [← h14] at hVA hHA hDS
-  xrun hk
+  xstep 11
   rw [hoff12, show (32 * x.j + 12) / 8 = 4 * x.j + 1 by omega, show (32 * x.j + 12) % 8 = 4 by omega]
   xrun hk
   ·
@@ -278,11 +278,7 @@ theorem rb_spineDoms_len {st : Store} : ∀ (i : Nat) (h0 : Handle) (ds : List H
     · cases hd
 
 omit [XHost] in
-theorem rb_grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := by
-  obtain ⟨l1, o1, t1, ⟨a1, a2, a3, a4, a5, a6⟩⟩ := h1
-  obtain ⟨l2, o2, t2, ⟨b1, b2, b3, b4, b5, b6⟩⟩ := h2
-  exact ⟨l2.trans l1, fun j hj => (o2 j (Nat.lt_of_lt_of_le hj t1)).trans (o1 j hj), Nat.le_trans t1 t2,
-    b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩
+theorem rb_grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 omit [XHost] in
 /-- The first level name of a decodable list decodes. -/

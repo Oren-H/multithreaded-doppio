@@ -4,7 +4,6 @@ import ConLecheX86.M3b.Runs
 import ConLecheX86.M3k.Core
 import ConLecheX86.Prove.F11.WalkPure
 import ConLecheX86.Prove.Store.Views
-
 open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLeche ConLecheX86.Link

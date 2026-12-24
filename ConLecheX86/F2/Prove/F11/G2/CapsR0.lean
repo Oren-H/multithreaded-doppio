@@ -171,7 +171,7 @@ theorem r_entry_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → B
       rename_i hge
       xcut (.all ⟨a.σ, a.x, a.φ, a.rt, false, hdr, 0, [], [], 0, 0#64⟩)
       · refine ⟨⟨?_, hdi, hsi, ?_, hcx, h14', h15', hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal⟩,
-          ⟨hin, hsh, caps_ge T.I _ _ _ hik _, hrep, IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+          ⟨hin, hsh, caps_ge T.I _ _ _ hik _, hrep, IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
             Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩, rfl⟩
         · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 40#64 + 40#64
           rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm

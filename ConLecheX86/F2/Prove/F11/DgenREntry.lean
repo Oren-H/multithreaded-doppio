@@ -187,9 +187,7 @@ structure LawsE (P : Ph T) (a : IArgs T GA) {PA SA : Type} (ps : ISig PA Unit) (
 
 syntax "xdropD " term : tactic
 macro_rules
-  | `(tactic| xdropD $h) => `(tactic| first
-      | exact ConLecheX86.Prove.F7.any_frame $h
-      | (apply ConLecheX86.Prove.F7.any_absorb; xdropD $h))
+  | `(tactic| xdropD $h) => `(tactic| (have h0 := ConLecheX86.Prove.F7.any_frame $h; repeat (first | with_reducible exact h0 | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 syntax "xcallIED " term:max " with " term:max " (" &"frame" " := " ident ")" : tactic
 macro_rules
@@ -320,7 +318,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
   obtain ⟨Zp, hZp⟩ := L.xc_pins
   obtain ⟨Xs, hXs⟩ := L.xc_srs
-  have hExt0 : a.σ.store.Ext a.σ.store := ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+  have hExt0 : a.σ.store.Ext a.σ.store := ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
   have hr0 := s.regs.rsp.toBitVec.isLt
   have hsub120 : (s.regs.rsp.toBitVec - 120#64).toNat = s.regs.rsp.toBitVec.toNat - 120 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -427,7 +425,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
       have hn32 := (BitVec.setWidth 32 (rdw.getD 0 0#64 >>> 32)).isLt
       have hext2' : a.σ.store.Ext σ2.store :=
         ⟨fun h e he => hext2.nodes h e (hext1.nodes h e he), Nat.le_trans hext1.top hext2.top,
-          hext2.cap.trans hext1.cap⟩
+          hext2.cap.trans hext1.cap, hext2.ctx.trans hext1.ctx⟩
       have hext2'_pk : ConLecheX86.F2.Prove.F7.KPadsKept a.σ.store σ2.store a.x.img x2.img :=
         ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk
       have hgeo2' : IGeom T a.x x2 := ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo1 hgeo2

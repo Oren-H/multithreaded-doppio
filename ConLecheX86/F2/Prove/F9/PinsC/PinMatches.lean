@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.F9.PinsC.PinMatches
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
+import ConLecheX86.Prove.F9.PinsC.PinMatchesText
 
 open Kraken.X64
 

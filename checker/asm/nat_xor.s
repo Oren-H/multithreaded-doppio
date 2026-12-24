@@ -16,18 +16,57 @@ nat_xor__ordered:
 	cmpq	%rsi, %r9
 	jb	nat_xor__nofit
 	xorl	%r10d, %r10d
-nat_xor__loop:
+	movq	%rcx, %r11
+	subq	$3, %r11
+	jbe	nat_xor__one
+nat_xor__four:
+	movq	(%rdx,%r10,8), %rax
+	xorq	(%rdi,%r10,8), %rax
+	movq	%rax, (%r8,%r10,8)
+	movq	8(%rdx,%r10,8), %rax
+	xorq	8(%rdi,%r10,8), %rax
+	movq	%rax, 8(%r8,%r10,8)
+	movq	16(%rdx,%r10,8), %rax
+	xorq	16(%rdi,%r10,8), %rax
+	movq	%rax, 16(%r8,%r10,8)
+	movq	24(%rdx,%r10,8), %rax
+	xorq	24(%rdi,%r10,8), %rax
+	movq	%rax, 24(%r8,%r10,8)
+	addq	$4, %r10
+	cmpq	%r11, %r10
+	jb	nat_xor__four
+nat_xor__one:
+	cmpq	%rcx, %r10
+	jae	nat_xor__rest
+	movq	(%rdx,%r10,8), %rax
+	xorq	(%rdi,%r10,8), %rax
+	movq	%rax, (%r8,%r10,8)
+	incq	%r10
+	jmp	nat_xor__one
+nat_xor__rest:
+	leaq	4(%r10), %rax
+	cmpq	%rax, %rsi
+	jb	nat_xor__tail
+	leaq	-3(%rsi), %r11
+nat_xor__tail_four:
+	movq	(%rdi,%r10,8), %rax
+	movq	%rax, (%r8,%r10,8)
+	movq	8(%rdi,%r10,8), %rax
+	movq	%rax, 8(%r8,%r10,8)
+	movq	16(%rdi,%r10,8), %rax
+	movq	%rax, 16(%r8,%r10,8)
+	movq	24(%rdi,%r10,8), %rax
+	movq	%rax, 24(%r8,%r10,8)
+	addq	$4, %r10
+	cmpq	%r11, %r10
+	jb	nat_xor__tail_four
+nat_xor__tail:
 	cmpq	%rsi, %r10
 	jae	nat_xor__end
-	xorl	%r11d, %r11d
-	cmpq	%rcx, %r10
-	jae	nat_xor__skipb
-	movq	(%rdx,%r10,8), %r11
-nat_xor__skipb:
-	xorq	(%rdi,%r10,8), %r11
-	movq	%r11, (%r8,%r10,8)
+	movq	(%rdi,%r10,8), %rax
+	movq	%rax, (%r8,%r10,8)
 	incq	%r10
-	jmp	nat_xor__loop
+	jmp	nat_xor__tail
 nat_xor__end:
 	movq	%rsi, %rax
 nat_xor__strip:

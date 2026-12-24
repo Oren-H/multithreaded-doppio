@@ -1,13 +1,13 @@
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.Prove.Store.HotLemmas
 import ConLecheX86.M1.LinkIntern
-import ConLecheX86.Hand.Prove.Store.HomeRange
 import ConLecheX86.F2.Store.BehindKeep
 
 open Kraken.X64
 
-open ConLecheX86.Model ConLecheX86.Hand.Prove.Store.HomeRange
-open ConLecheX86.Hand.Prove.Store.HotNear (HotOKx BehindEx)
+open ConLecheX86.Model
+open ConLecheX86.Hand.Prove.Store.HotSeq (HotOKs slotSeq slotSeq_lt)
+open ConLecheX86.Hand.Prove.Store.HotNear (BehindEx)
 
 namespace ConLecheX86.Prove.Store
 
@@ -21,12 +21,12 @@ theorem ofNat32_inj {x y : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) (h : BitVec.
   exact e
 
 /-- A hit: an occupied slot whose node's units 1 and 2 are `f` and `a` names the app node `app f a`. -/
-theorem HotOKx.hit_app2 (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOKx (keyAppL t) (BehindEx placeApp) st t) {i : Nat} (hi : i < t.n)
+theorem HotOKs.hit_app2 (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOKs keyApp (BehindEx placeApp) st t) {i : Nat} (hi : i < t.n)
     (hs : t.slot i ≠ 0) {f a : Nat} (hf : f < 2 ^ 32) (ha : a < 2 ^ 32)
     (hk1 : us.getD (t.slot i + 1) 0 = BitVec.ofNat 32 f) (hk2 : us.getD (t.slot i + 2) 0 = BitVec.ofNat 32 a) :
     st.node? (t.slot i) = some (.e (.app f a)) := by
   obtain ⟨v, hv, hk'⟩ := ht.sound i hi hs
-  obtain ⟨f', a', rfl⟩ := keyApp_isSome (keyApp_isSome_of_L hk')
+  obtain ⟨f', a', rfl⟩ := keyApp_isSome hk'
   obtain ⟨ent, hent, hnode⟩ := node?_eq_some hv
   have hF := (har.node _ ent hent).2
   rw [hnode] at hF
@@ -37,16 +37,16 @@ theorem HotOKx.hit_app2 (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOKx (keyAp
   obtain rfl := ofNat32_inj ha ha2 hF.2
   exact hv
 
-/-- A miss: the node behind the younger child is not `app f a`, and the probe from the key's home met only occupied slots
+/-- A miss: the node behind the younger child is not `app f a`, and the search along the key's path met only occupied slots
 whose node's units 1, 2 are not `(f, a)`, then an empty slot. Then no live node is `app f a`. -/
-theorem HotOKx.miss_app2 (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOKx (keyAppL t) (BehindEx placeApp) st t) {f a : Nat}
+theorem HotOKs.miss_app2 (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOKs keyApp (BehindEx placeApp) st t) {f a : Nat}
     (hf : f < 2 ^ 32) (ha : a < 2 ^ 32) (hbehind : st.node? (max f a + 3) ≠ some (.e (.app f a)))
-    {d0 : Nat} (hd0 : d0 < t.n) (hz : t.slot (t.walk (t.home (rangeKey t (pack f a))) d0) = 0)
-    (hne : ∀ e, e < d0 → ¬ (us.getD (t.slot (t.walk (t.home (rangeKey t (pack f a))) e) + 1) 0 = BitVec.ofNat 32 f ∧
-      us.getD (t.slot (t.walk (t.home (rangeKey t (pack f a))) e) + 2) 0 = BitVec.ofNat 32 a)) :
+    {d0 : Nat} (hz : t.slot (slotSeq t (pack f a) d0) = 0)
+    (hne : ∀ e, e < d0 → ¬ (us.getD (t.slot (slotSeq t (pack f a) e) + 1) 0 = BitVec.ofNat 32 f ∧
+      us.getD (t.slot (slotSeq t (pack f a) e) + 2) 0 = BitVec.ofNat 32 a)) :
     ∀ h v, st.node? h = some v → keyApp v ≠ some (pack f a) := by
   intro h v hv hk
-  rcases ht.complete h v _ hv (keyAppL_eq hk) with hx | ⟨d, _, hsl, hpre⟩
+  rcases ht.complete h v _ hv hk with hx | ⟨d, hsl, hpre⟩
   · obtain ⟨f', a', rfl, hk'⟩ := keyApp_eq_some hk
     obtain ⟨-, hf', -, ha'⟩ := app_kids_lt hwf hv
     obtain ⟨rfl, rfl⟩ := pack_inj hf' ha' hf ha hk'
@@ -81,20 +81,13 @@ def missImg2 (img : StoreImg2) (f a j : Nat) (w : BitVec 32) : StoreImg2 :=
     tapp := img.tapp.put j img.top }
 
 theorem Grow2.refl (img : StoreImg2) : Grow2 img img := by
-  exact ⟨rfl, fun _ _ => rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  exact ⟨rfl, fun _ _ => rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
 /-- `Grow2` composes. -/
-theorem Grow2.trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c where
-  len := h2.len.trans h1.len
-  old j hj := (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj)
-  top := Nat.le_trans h1.top h2.top
-  tabs := by
-    obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h1.tabs
-    obtain ⟨b1, b2, b3, b4, b5, b6⟩ := h2.tabs
-    exact ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩
+theorem Grow2.trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 theorem Grow2.miss (img : StoreImg2) (f a j : Nat) (w : BitVec 32) : Grow2 img (missImg2 img f a j w) := by
-  refine ⟨?_, ?_, ?_, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  refine ⟨?_, ?_, ?_, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
   · simp only [missImg2, List.length_set]
   · intro m hm
     show (((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 f)).set (img.top + 2)
@@ -108,14 +101,14 @@ theorem StoreImgOK2.miss_app {img : StoreImg2} (hok : StoreImgOK2 st img) {f a :
     (hf : (st.decodeE f).isSome) (ha : (st.decodeE a).isSome)
     (hmiss : ∀ h v, st.node? h = some v → keyApp v ≠ some (pack f a))
     (hroom : st.top + 3 ≤ st.cap)
-    {d0 : Nat} (hd0 : d0 < img.tapp.n) (hz : img.tapp.slot (img.tapp.walk (img.tapp.home (rangeKey img.tapp (pack f a))) d0) = 0)
-    (hnz : ∀ e, e < d0 → img.tapp.slot (img.tapp.walk (img.tapp.home (rangeKey img.tapp (pack f a))) e) ≠ 0)
+    {d0 : Nat} (hz : img.tapp.slot (slotSeq img.tapp (pack f a) d0) = 0)
+    (hnz : ∀ e, e < d0 → img.tapp.slot (slotSeq img.tapp (pack f a) e) ≠ 0)
     (hlim : img.tapp.count < img.tapp.limit)
     {w : BitVec 32}
     (hw : HdrOK (w.setWidth 64) (.e (.app f a)) (hdrOf st (.e (.app f a))) (st.resOf (.e (.app f a))))
     (hfvr : FvrW (w.setWidth 64) img.us (.e (.app f a))) :
     ∃ st', st.mkApp2 f a = some (st.top, st') ∧
-      StoreImgOK2 st' (missImg2 img f a (img.tapp.walk (img.tapp.home (rangeKey img.tapp (pack f a))) d0) w) := by
+      StoreImgOK2 st' (missImg2 img f a (slotSeq img.tapp (pack f a) d0) w) := by
   have hwf := hok.wf
   obtain ⟨st', hst, hnodes, htop', hcap', hres⟩ := mkApp2_miss_of_res hwf hmiss hroom
   obtain ⟨hwf', hX, -, -⟩ := ConLecheX86.Link.intern2_spec_WF2 (v := .e (.app f a)) hok.wf2 ⟨hf, ha⟩ hst
@@ -136,7 +129,7 @@ theorem StoreImgOK2.miss_app {img : StoreImg2} (hok : StoreImgOK2 st img) {f a :
     · obtain rfl := Option.some.inj hv
       exact Or.inr hkf
     · exact Or.inl hv
-  refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_, Nat.le_trans hok.floor (Nat.le_add_right _ _), hok.tie_made hnode' (Nat.le_of_eq htopimg)⟩
   · show ArenaOK2 _ (((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 f)).set (img.top + 2)
       (BitVec.ofNat 32 a))
     rw [htopimg]
@@ -146,10 +139,10 @@ theorem StoreImgOK2.miss_app {img : StoreImg2} (hok : StoreImgOK2 st img) {f a :
   · show img.limit = st'.cap
     rw [hcap']
     exact hok.limit
-  · show HotOKx (keyAppL img.tapp) (BehindEx placeApp) _ (img.tapp.put _ img.top)
+  · show HotOKs keyApp (BehindEx placeApp) _ (img.tapp.put _ img.top)
     rw [htopimg]
-    exact HotOKx.put hwf hok.tapp (v := .e (.app f a)) (k := rangeKey img.tapp (pack f a)) rfl hnode' (by omega)
-      (HotImg.walk_lt _ _ _) hz hlim (Or.inr ⟨d0, hd0, rfl, hnz⟩) (fun _ _ _ hx => hx)
+    exact HotOKs.put hwf hok.tapp (v := .e (.app f a)) (k := pack f a) rfl hnode' (by omega)
+      (slotSeq_lt _ _ _) hz hlim (Or.inr ⟨d0, rfl, hnz⟩) (fun _ _ _ hx => hx)
   · exact hok.tlam.add_other hold (hnew keyLam rfl)
   · exact hok.tpi.add_other hold (hnew keyPi rfl)
   · have hpl : placeU st.top (.e (.app f a)) = st.top := rfl
@@ -168,7 +161,7 @@ def newImg2 (img : StoreImg2) (f a : Nat) (w : BitVec 32) : StoreImg2 :=
 
 theorem Grow2.new (img : StoreImg2) (f a : Nat) (w : BitVec 32) : Grow2 img (newImg2 img f a w) := by
   have h := Grow2.miss img f a 0 w
-  exact ⟨h.len, h.old, h.top, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  exact ⟨h.len, h.old, h.top, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
 /-- The younger child of an application is the last node below the top: then the application is no node yet. -/
 theorem app_none_of_top (hwf : st.WF2) {f a : Nat} (htop : max f a + 3 = st.top) :
@@ -233,7 +226,7 @@ theorem StoreImgOK2.new_app {img : StoreImg2} (hok : StoreImgOK2 st img) {f a : 
     · obtain rfl := Option.some.inj hv
       exact Or.inr hkf
     · exact Or.inl hv
-  refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_, Nat.le_trans hok.floor (Nat.le_add_right _ _), hok.tie_made hnode' (Nat.le_of_eq htopimg)⟩
   · show ArenaOK2 _ (((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 f)).set (img.top + 2)
       (BitVec.ofNat 32 a))
     rw [htopimg]
@@ -243,7 +236,7 @@ theorem StoreImgOK2.new_app {img : StoreImg2} (hok : StoreImgOK2 st img) {f a : 
   · show img.limit = st'.cap
     rw [hcap']
     exact hok.limit
-  · exact HotOKx.add_place hwf hok.tapp hnode' (by show st.top = max f a + 3; rw [htop, htopimg])
+  · exact HotOKs.add_place hwf hok.tapp hnode' (by show st.top = max f a + 3; rw [htop, htopimg])
   · exact hok.tlam.add_other hold (hnew keyLam rfl)
   · exact hok.tpi.add_other hold (hnew keyPi rfl)
   · have hpl : placeU st.top (.e (.app f a)) = st.top := rfl

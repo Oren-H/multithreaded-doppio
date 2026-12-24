@@ -19,7 +19,7 @@ set_option linter.unusedVariables false
 namespace ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.IotaB
 
-open ConLecheX86.Prove.F7.IotaB.Leaf hiding GoArgs GoMem GoPost GuardArgs GuardMem GuardPost code code_eq_text g0 g1 g2 g3 g4 g5 g6 l0 l1 l10 l11 l12 l13 l2 l3 l4 l5 l6 l7 l8 l9 leafGoC leafGuardNC
+open ConLecheX86.Prove.F7.IotaB.Leaf
 open ConLecheX86.F2.Prove.F7.IotaB.Leaf
 
 variable [XHost]
@@ -43,7 +43,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
     (cuts2 N x R ra t).Region ((leafGoC N).Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hdit, hsit, h10, h11, hsaved, hdf, hkept, hal, hargs, hacc⟩ := hpre
-  obtain ⟨hdi, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11⟩ := id hargs
+  obtain ⟨hdi, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11, hmd⟩ := id hargs
   obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   have hwf := himg.wf2
@@ -178,7 +178,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
     rw [slot_cells_at x.wbase (s.regs.r10.toBitVec + slotO x) x.mws (slotJ x.e) hA (by omega)]
     have hstatic : Static0 N x t :=
       ⟨⟨by rw [← hdit]; exact hdi, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim,
-          by rw [← h10]; exact hr10, by rw [← h11]; exact hr11⟩,
+          by rw [← h10]; exact hr10, by rw [← h11]; exact hr11, hmd⟩,
         ⟨by rw [← h15]; exact hB, by rw [← h14]; exact h56, by rw [← h14]; exact h532, by rw [← h14]; exact h928,
           hW, by rw [← hbp]; exact hWs, by rw [← hsp]; exact hSA⟩,
         by rw [← hsp]; exact hal, hfvT⟩
@@ -188,7 +188,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
     ·
       rename_i hkey hgen
       xend
-      have hdone : Done x.m x.b (Lf x.st x.e) :=
+      have hdone : Done x.A x.m x.b (Lf x.st x.e) :=
         memo_hit_done hmemo (slotOf_lt _) (hkey.trans hrdiB) (by omega) (hgen.trans hr11)
       refine go_ret x.b x.mws ?_ ?_ ?_ ?_ (by xn h10) (by xn h11) ⟨hbok, ConLecheX86.Prove.F7.IotaB.Leaf.Grows.refl _ _ _, hdone, hml, hst, hdead, hmemo,
         KeepAbove.refl _ _ _⟩ ?_

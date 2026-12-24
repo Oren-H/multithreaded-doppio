@@ -1,11 +1,8 @@
 import ConLecheX86.Prove.Store.GenMk
-import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
-import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.GenVarLemmas
 import X86WP.Heap.Store
 import X86WP.Heap.FieldBytes
-import AsmRead
+import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
 open Kraken.X64
@@ -71,38 +68,6 @@ theorem word_chunk {bs : List (BitVec 8)} {ub : List UInt8} (hbs : bs = ub.map U
   apply BitVec.eq_of_toNat_eq
   rw [toNat_wordOfBytes (by rw [List.length_take]; exact Nat.min_le_left _ _), BitVec.toNat_ofNat, hbs,
     ← List.map_drop, ← List.map_take, leNat_map, Nat.mod_eq_of_lt (GenVar.leNat_take8_lt _)]
-
-omit [XHost] in
-theorem getD_drop8 (l : List (BitVec 8)) (k o : Nat) : (l.drop k).getD o 0#8 = l.getD (k + o) 0#8 := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_drop]
-
-omit [XHost] in
-theorem leNat_take_succ : ∀ (l : List (BitVec 8)) (o : Nat), o < l.length →
-    X86WP.Heap.leNat (l.take (o + 1)) = X86WP.Heap.leNat (l.take o) + 2 ^ (8 * o) * (l.getD o 0#8).toNat
-  | [], o, h => absurd h (Nat.not_lt_zero _)
-  | b :: l, 0, _ => by simp
-  | b :: l, o + 1, h => by
-    rw [List.take_succ_cons, List.take_succ_cons, X86WP.Heap.leNat_cons, X86WP.Heap.leNat_cons,
-      leNat_take_succ l o (by simp at h; omega), List.getD_cons_succ, NatBytes.pow8_succ]
-    simp only [Nat.mul_add, Nat.mul_assoc, Nat.add_assoc]
-
-omit [XHost] in
-theorem putW_byte {old : BitVec 64} {v : BitVec 8} {l : List (BitVec 8)} {o : Nat} (ho : o < l.length)
-    (ho8 : o < 8) (hold : old.toNat = X86WP.Heap.leNat (l.take o)) (hv : v = l.getD o 0#8) :
-    (putW old o .W8 v).toNat = X86WP.Heap.leNat (l.take (o + 1)) := by
-  rw [toNat_putW old o .W8 v (by show o + 1 ≤ 8; omega), leNat_take_succ l o ho, ← hold, ← hv]
-  have hlt : old.toNat < 2 ^ (8 * o) := by
-    have := X86WP.Heap.leNat_lt (l.take o)
-    rw [List.length_take, Nat.min_eq_left (by omega)] at this
-    rw [hold]; exact this
-  have hle : 2 ^ (8 * o) ≤ 2 ^ (8 * (o + Width.bytes .W8)) := Nat.pow_le_pow_right (by decide) (by omega)
-  rw [Nat.mod_eq_of_lt hlt, Nat.div_eq_of_lt (by omega), Nat.zero_mul, Nat.add_zero, Nat.mul_comm]
-
-omit [XHost] in
-theorem shl3_toNat {r : BitVec 64} {q : Nat} (h : r.toNat = q) (hq : q < 2 ^ 60) : (r <<< 3).toNat = 8 * q := by
-  rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, h]
-  show q * 8 % 2 ^ 64 = 8 * q
-  omega
 
 omit [XHost] in
 theorem mul8_toNat {r : BitVec 64} {i : Nat} (h : r.toNat = i) (hi : i < 2 ^ 60) : (r * 8#64).toNat = 8 * i := by

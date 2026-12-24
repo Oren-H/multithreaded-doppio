@@ -32,7 +32,6 @@ import ConLecheX86.F2.Prove.F11.Blk.CtorGroupsC
 import ConLecheX86.F2.Prove.F11.Blk.InstallForms
 import ConLecheX86.F2.Prove.F11.Blk.MemberCountsC
 import ConLecheX86.F2.Prove.F11.DgenSpec
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.Drv.ConsRecsBareCode
 import ConLecheX86.F2.Prove.F11.Drv.PushersSpec
 import ConLecheX86.F2.Prove.F11.EnvKeepRead
@@ -68,8 +67,6 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
-import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView

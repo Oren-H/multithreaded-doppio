@@ -295,7 +295,7 @@ theorem r_arm21 {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
   obtain ⟨⟨hok, hvok, hwf, hsb, hlr, hscr, hsa, hlimsb, hdi32, hsbh, htop, hlive, hfit, hpz⟩, hlt⟩ := id hargs
   obtain ⟨hsacc, hvacc, harea, hscacc⟩ := id hacc
   have hslack : x.lo.toNat + ConLecheX86.Prove.F7.cStackSlack ≤ x.lim.toNat := hfit.1
-  have hsl : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hsl : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hrsp := t.regs.rsp.toBitVec.isLt
   have hroom : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) hroom

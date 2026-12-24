@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Prove.F11.Nest.ContCuts
+import ConLecheX86.Prove.F11.G0.FvarModel
 import ConLecheX86.M4b.Proof.Facts.ExprOps
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -174,8 +175,11 @@ theorem r_fv {k : Nat} (hk : XInfixAt contCode k) (nd ndf : Nat) (hnd : 112 + nd
   case hret =>
     intro s1 fb σ' x' φ' hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
     have hmv : @fvarB RState T.I coreWalkFuel ((x.a.args.take g.nPc).getD j 0) g.σi = .ok (fb, σ') := hm1
-    obtain ⟨rfl, -⟩ := @ConLecheX86.Link.Ind.Facts.ExprOpsAux.fvarB_run RState T.I coreWalkFuel g.σi σ'
-      ((x.a.args.take g.nPc).getD j 0) fb (by rw [T.store_eq]; exact hwf) hmv
+    obtain rfl : σ' = g.σi := by
+      have h32 : (x.a.args.take g.nPc).getD j 0 < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hok.rep.1.wf2 hlive
+      have hrun := @ConLecheX86.Prove.F11.G0.Fvar.fvarB_run RState T.I g.σi (by rw [T.store_eq]; exact hwf) _
+        (by rw [T.store_eq]; exact hlive) h32
+      exact (congrArg Prod.snd (Except.ok.inj (hmv.symm.trans hrun)))
     have hraxv : (afterCall s s1).regs.rax.toBitVec.toNat = fb := hres1
     delta ConLecheX86.F2.Prove.F7.KAt
     dsimp only

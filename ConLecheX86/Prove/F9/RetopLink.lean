@@ -69,7 +69,7 @@ theorem retop_decodeL_fun : (st.restrict (fun h => decide (h < st.top)) t c).dec
 /-- **Every decode kept**, at any set of handles. -/
 theorem retop_decKept (K : Handle → Bool) :
     DecKept st (st.restrict (fun h => decide (h < st.top)) t c) K :=
-  ⟨fun h _ _ hx => (retop_decodeE hwf t c h).trans hx, fun h _ _ hx => (retop_decodeN hwf t c h).trans hx,
+  ⟨rfl, fun G h _ _ hx => (retop_decodeE (wf_withCtx hwf G) t c h).trans hx, fun h _ _ hx => (retop_decodeN hwf t c h).trans hx,
    fun h _ _ hx => (retop_decodeL hwf t c h).trans hx, fun h _ _ hx => (retop_decodeLs hwf t c h).trans hx⟩
 
 theorem retop_renAt (h : Handle) : RenAt st (st.restrict (fun h => decide (h < st.top)) t c) id h :=
@@ -116,6 +116,16 @@ theorem retop_resOK {P : Env} (h : st.ResOK P) : (st.restrict (fun h => decide (
     rw [restrict_resBit, Bool.and_eq_true] at hg
     exact ⟨hg.2, rfl⟩)
 
+/-- The names given are the same nodes there. -/
+theorem retop_opened {l : List Handle} (h : OpenedOK st l) : OpenedOK (st.restrict (fun h => decide (h < st.top)) t c) l where
+  len := h.len
+  entry p v hp hv := by
+    obtain ⟨T, hT⟩ := h.entry p v hp hv
+    have hv' : ∀ g, (st.restrict (fun h => decide (h < st.top)) t c).viewE? g = st.viewE? g := fun g => by unfold Store.viewE?; rw [retop_node? hwf t c g]
+    exact ⟨T, by
+      rw [hv', nameCount_congr (st := st) (st' := st.restrict (fun h => decide (h < st.top)) t c) fun w _ => by unfold Store.varTy; rw [hv']]
+      exact hT⟩
+
 end Retop
 
 /-- **The knot's invariant at the retopped store** (the tables unchanged, the boundary view with no overlay):
@@ -124,12 +134,22 @@ theorem KOK.retop {P : Env} {E : EnvT} {wk : Wk} {s : RState} (h : KOK P P ⟨E,
     (ht : s.store.top ≤ t) (htc : t ≤ c) (hc : c ≤ 2 ^ 32) :
     KOK P P ⟨E, [], wk⟩ { s with store := s.store.restrict (fun h => decide (h < s.store.top)) t c } := by
   have hwf := h.wf
-  refine KOK.sub h (retop_decKept hwf t c (fun _ => true)) ?_ (retop_WF hwf ht htc hc)
-    (retop_envOK hwf t c h.base) (retop_envOKV hwf t c h.base h.view.wk) (retop_resOK hwf t c h.res)
-  exact ⟨fun _ _ _ _ hx => ⟨hx, rfl, rfl⟩, fun _ _ _ _ hx => ⟨hx, rfl, rfl⟩,
-    fun _ _ hx => ⟨hx, rfl, rfl⟩, fun _ _ hx => ⟨hx, rfl, rfl⟩,
-    fun _ _ _ _ hx => ⟨hx, rfl, rfl, rfl, rfl⟩, fun _ _ hx => ⟨hx, rfl, rfl⟩, fun _ _ hx => ⟨hx, rfl⟩,
-    fun _ _ _ hx => ⟨hx, rfl, rfl⟩, fun _ _ _ _ hx => ⟨hx, rfl, fun _ _ => rfl, rfl⟩⟩
+  have hk := retop_decKept hwf t c (fun _ => true)
+  have h0 : KOK P P ⟨E, [], wk⟩ { s with store := s.store.restrict (fun h => decide (h < s.store.top)) t c, hm := s.hm.flush } := by
+    refine KOK.sub h hk ?_ (retop_WF hwf ht htc hc)
+      (retop_envOK hwf t c h.base) (retop_envOKV hwf t c h.base h.view.wk) (retop_resOK hwf t c h.res) (retop_opened hwf t c h.opened)
+      ⟨h.names.entry, h.names.len⟩ h.strict
+    exact ⟨fun _ _ _ _ hx => ⟨hx, rfl, rfl, fun _ G h E he => hk.eAt G h E rfl he⟩, fun _ _ _ _ hx => ⟨hx, rfl, rfl, fun _ G h E he => hk.eAt G h E rfl he⟩,
+      fun _ _ hx => ⟨hx, rfl, Or.inr rfl⟩, fun _ _ hx => ⟨hx, rfl, rfl⟩,
+      fun _ _ _ _ hx => ⟨hx, rfl, rfl, rfl, rfl⟩, fun _ _ hx => ⟨hx, rfl, rfl⟩, fun _ _ hx => ⟨hx, rfl⟩,
+      fun _ _ _ hx => ⟨hx, rfl, rfl⟩, fun _ _ _ _ hx => ⟨hx, rfl, fun _ _ => rfl, rfl⟩, fun _ hx => List.eq_of_mem_replicate hx,
+      (fun i => by show ({} : Std.HashMap Nat ConLecheX86.Model.AskSlot).get? i = none; simp), (fun _ _ hx => ⟨hx, rfl, rfl⟩),
+      (fun i => by show ({} : Std.HashMap Nat ConLecheX86.Model.RkSlot).get? i = none; simp),
+      fun _ _ _ _ _ _ hx => ⟨hx, rfl, rfl, fun _ G h E he => hk.eAt G h E rfl he⟩, fun _ _ _ _ hx => ⟨hx, rfl, rfl, fun _ G h E he => hk.eAt G h E rfl he⟩⟩
+  exact h0.wordsA s.hm (fun x hx G => (h.maskOK x hx G).imp_right fun ⟨W, hd, hr, hw⟩ => ⟨W, hk.eAt G _ _ rfl hd, hr, hw⟩)
+    (fun i a ha => (h.askOK i a ha).of_dec fun G h E he => hk.eAt G h E rfl he)
+    fun i a ha => (h.rkOK i a ha).of_dec (fun G h E he => hk.eAt G h E rfl he) fun G h N hN => by
+      rw [decodeN_withCtx] at hN ⊢; exact hk.n h N rfl hN
 
 /-- **The working model's invariant at the retopped store** (`KOK` with `LOK` beside it): `KOK.retop`, and
 `LOK` by `LOK.of_stale`. The retop leaves `loc` and `lgen` alone, and at the boundary view (no overlay) the
@@ -143,7 +163,7 @@ theorem KOKL.retop {P : Env} {E : EnvT} {wk : Wk} {s : RState} (h : KOKL P P ⟨
     lok := LOK.of_stale hk.view (fun i w hget =>
       ⟨fun l hl => Nat.lt_of_le_of_ne ((h.lok.stamps i w hget).1 l hl) ((h.lok.boundary rfl i w hget).1 l hl),
        fun l hl => Nat.lt_of_le_of_ne ((h.lok.stamps i w hget).2 l hl) ((h.lok.boundary rfl i w hget).2 l hl)⟩)
-      (h.lok.pairs_stale rfl) }
+      (h.lok.pairs_stale rfl) h.lok.at2 (h.lok.pairs2_none rfl) }
 
 /-! ## The working model's boundary invariant at the retopped state -/
 
@@ -151,16 +171,6 @@ theorem KOKL.retop {P : Env} {E : EnvT} {wk : Wk} {s : RState} (h : KOKL P P ⟨
 abbrev retopDS {mkB : EnvV → Bodies} (t c : Nat) (σ : DS (knotCore mkB)) : DS (knotCore mkB) :=
   { σ with core := { σ.core with
       store := σ.core.store.restrict (fun h => decide (h < σ.core.store.top)) t c } }
-
-/-- **The boundary invariant is kept by the retop** (top not lower, at most the capacity, capacity at most
-`2^32`): the knot's invariant with `LOK` beside it (`KOKL.retop`), the table's decode, the facts and `EnvWF` of the same prefix, the
-inline handles. -/
-theorem BInv.retop {mkB : EnvV → Bodies} {σ : DS (knotCore mkB)} {P : Env}
-    (h : BInv (knotCore mkB) KOKL σ P) {t c : Nat} (ht : σ.core.store.top ≤ t) (htc : t ≤ c)
-    (hc : c ≤ 2 ^ 32) : BInv (knotCore mkB) KOKL (retopDS t c σ) P := by
-  have hwf : σ.core.store.WF := h.kok.wf
-  exact ⟨KOKL.retop h.kok ht htc hc, (retop_envOK hwf t c h.kok.base).decode, h.facts, h.envWF,
-    ⟨(retop_decodeN hwf t c _).trans h.inl.anon, (retop_decodeL hwf t c _).trans h.inl.lzero⟩⟩
 
 end ConLecheX86.Link.Kept
 

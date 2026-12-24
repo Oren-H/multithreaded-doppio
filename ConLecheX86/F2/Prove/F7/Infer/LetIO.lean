@@ -23,8 +23,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F7.CtxK
 import ConLecheX86.Prove.F7.Infer.LetIO
-import ConLecheX86.F2.Roots.R5Intern
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
@@ -119,31 +119,39 @@ theorem pi1_model {ty body : Handle} {σ0 σ1 σ2 σ3 σ4 σ5 σ6 σ7 σ8 : RSta
     {tty w u fv ob bt w2 u2 iu r : Handle}
     (hv : σ0.store.viewE? i = some (.forallE ty body)) (h1 : k.inferIO d ty σ0 = .ok (tty, σ1))
     (h2 : k.whnf d tty σ1 = .ok (w, σ2)) (h2v : σ2.store.viewE? w = some (.sort u))
-    (h3 : mkEF2 (.fvar d ty) σ2 = .ok (fv, σ3)) (h4 : inst1HF2 body fv 0 σ3 = .ok (ob, σ4))
+    (hs : σ2.strict = false) (hw : σ2.store.WF2) (hT : (σ2.store.viewE? ty).isSome)
+    (h3 : openC opF2 d ty true σ2 = .ok (fv, σ3)) (h4 : inst1HF2 body fv 0 (putCtx σ3 (ctxAt d fv σ2.store.ctx)) = .ok (ob, σ4))
     (h5 : k.inferIO (d + 1) ob σ4 = .ok (bt, σ5)) (h6 : k.whnf (d + 1) bt σ5 = .ok (w2, σ6))
-    (h6v : σ6.store.viewE? w2 = some (.sort u2)) (h7 : mkLF2 (.imax u u2) σ6 = .ok (iu, σ7))
+    (h6v : σ6.store.viewE? w2 = some (.sort u2)) (h7 : mkLF2 (.imax u u2) (putCtx σ6 σ2.store.ctx) = .ok (iu, σ7))
     (h8 : mkEF2 (.sort iu) σ7 = .ok (r, σ8)) : inferBodyIOHF2 k fe d i σ0 = .ok (r, σ8) := by
   delta inferBodyIOHF2
   rw [F7.RM.bind_ok (ConLecheX86.Link.viewE_ok.2 ⟨hv, rfl⟩)]
   dsimp only
   rw [F7.RM.bind_ok h1, F7.RM.bind_ok h2, F7.RM.bind_ok (ConLecheX86.Link.viewE_ok.2 ⟨h2v, rfl⟩)]
   dsimp only
-  rw [F7.RM.bind_ok h3, F7.RM.bind_ok h4, F7.RM.bind_ok h5, F7.RM.bind_ok (ConLecheX86.Prove.F7.Infer.Body.LetIO.ensureSort_run h6 h6v),
-    F7.RM.bind_ok h7]
-  exact h8
+  have hopen : withOpenF2 d ty (fun fv => do
+      let ob ← inst1HF2 body fv
+      let bt ← k.inferIO (d + 1) ob
+      ensureSortH k (d + 1) bt) true σ2 = .ok (u2, putCtx σ6 σ2.store.ctx) :=
+    (withOpenF2_eq hs hw hT h3).trans (under_ok (by
+      rw [F7.RM.bind_ok h4, F7.RM.bind_ok h5]
+      exact ConLecheX86.Prove.F7.Infer.Body.LetIO.ensureSort_run h6 h6v))
+  refine (F7.RM.bind_ok hopen).trans ?_
+  rw [F7.RM.bind_ok h7]; exact h8
 
-/-- **The `λ` clause at io 1**: the fresh `fvar d ty`, `inst1 body fv`, `inferIO (d + 1)`, `abstract1 bt d`,
-`forallE ty bAbs`. -/
+/-- **The `λ` clause at io 1**: the binder opened, `inst1 body fv`, `inferIO (d + 1)`, the binder closed, `forallE ty bAbs`. -/
 theorem lam1_model {ty body : Handle} {σ0 σ1 σ2 σ3 σ4 σ5 : RState} {fv ob bt ba r : Handle}
-    (hv : σ0.store.viewE? i = some (.lam ty body)) (h1 : mkEF2 (.fvar d ty) σ0 = .ok (fv, σ1))
-    (h2 : inst1HF2 body fv 0 σ1 = .ok (ob, σ2)) (h3 : k.inferIO (d + 1) ob σ2 = .ok (bt, σ3))
-    (h4 : abstract1HF2 bt d 0 σ3 = .ok (ba, σ4)) (h5 : mkEF2 (.forallE ty ba) σ4 = .ok (r, σ5)) :
+    (hv : σ0.store.viewE? i = some (.lam ty body)) (hs : σ0.strict = false) (hw : σ0.store.WF2) (hT : (σ0.store.viewE? ty).isSome)
+    (h1 : openC opF2 d ty true σ0 = .ok (fv, σ1))
+    (h2 : inst1HF2 body fv 0 (putCtx σ1 (ctxAt d fv σ0.store.ctx)) = .ok (ob, σ2)) (h3 : k.inferIO (d + 1) ob σ2 = .ok (bt, σ3))
+    (h4 : clF2 d [fv] bt σ3 = .ok (ba, σ4)) (h5 : mkEF2 (.forallE ty ba) (putCtx σ4 σ0.store.ctx) = .ok (r, σ5)) :
     inferBodyIOHF2 k fe d i σ0 = .ok (r, σ5) := by
   delta inferBodyIOHF2
   rw [F7.RM.bind_ok (ConLecheX86.Link.viewE_ok.2 ⟨hv, rfl⟩)]
   dsimp only
-  rw [F7.RM.bind_ok h1, F7.RM.bind_ok h2, F7.RM.bind_ok h3, F7.RM.bind_ok h4]
-  exact h5
+  refine (F7.RM.bind_ok ((withOpenF2_eq hs hw hT h1).trans (under_ok ?_))).trans h5
+  rw [F7.RM.bind_ok h2, F7.RM.bind_ok h3]
+  exact h4
 
 end Model
 
@@ -227,9 +235,6 @@ theorem bframe_eq {ra : Int64} {t : MachineData} {sp : BitVec 64} (hsp : sp = t.
   rw [show (56 : Nat) = 8 + 48 from rfl, memRegion_split _ 8 48 (by decide)]
   simp only [sepConj_assoc]
 
-def abs1H_eq : Prop := ∀ (e : Handle) (d : Nat) (σ σ' : RState) (r : Handle),
-  ConLecheX86.Model.M3c.abs1HF2 e d σ = .ok (r, σ') → abstract1HF2 e d 0 σ = .ok (r, σ')
-
 /-! ## The stack facts every call of an arm needs -/
 
 section
@@ -301,7 +306,7 @@ theorem r_lio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   obtain ⟨hty, hvv, hbb, hlty, hlv, hlb⟩ := let_kids hwf hview'
   have hfu := let_units hfo (by omega) (by omega) (by omega)
   have hacc' := hacc.of_geom hgeo
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hBs ▸ hacc'.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hBs ▸ hacc'.1.2.1
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
   xcallK2 hI1 with { y with x := x, σ := σ, φ := φ, a := ⟨b, v, 0⟩ } (frame := F1)
   case hmem =>
@@ -373,6 +378,7 @@ theorem r_lio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
         rw [KCells_at hBs, hsp]
         xent
 
+set_option maxHeartbeats 400000 in
 theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty v b : Handle)
@@ -384,7 +390,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   obtain ⟨hS, hB, hal, hlim, harea, hslack, hφn, hφt, hd64, hi32⟩ := hent'
   have hBs : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB
   have hSs : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   obtain ⟨hsn, hroom, harea8, hal0⟩ := ConLecheX86.Prove.F7.Infer.Body.LetIO.stack_facts (s := s) hsp hlim hslack harea hal
   refine ConLecheX86.Prove.F7.Infer.Body.LetIO.wpS_ent (P' := (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec y.x.img.us) ∗ (KRest (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B y.x ∗
     KnotWords y.S y.lim y.φ y.e ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ (BFrame ra t ∗ R))) ?_ ?_
@@ -397,7 +403,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   replace hi32 := ConLecheX86.Prove.F7.Infer.Body.LetIO.natLT hi32
   obtain ⟨hty, hvv, hbb, hlty, hlv, hlb⟩ := let_kids hwf hview
   have hfu := let_units hfo (by omega) (by omega) (by omega)
-  have hBw : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hBs ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hBs ▸ hacc.1.2.1
   cases hf : y.a.f
   · rw [hf] at h13
     xrun hk stops ["infer_body__ret", "infer_body__binders"]
@@ -468,7 +474,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
         have hG2 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x2 := hgeo1.trans hgeo2
         have hX2 : y.σ.store.Ext σ2.store := hext1.trans hext2
         have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)
-        have hBw2 : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hBs ▸ (hacc.of_geom hG2).1.2.1
+        have hBw2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hBs ▸ (hacc.of_geom hG2).1.2.1
         have hv2 := hX2.viewE? hview
         obtain ⟨-, hi4', -⟩ := view_spanW hrep2.1 hv2 8 rfl
         have hfu2 := let_units (view_fields hrep2.1 hv2) (by omega) (by omega) (by omega)
@@ -514,7 +520,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
           have hG3 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x3 := hG2.trans hgeo3
           have hX3 : y.σ.store.Ext σ3.store := hX2.trans hext3
           have hX3_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX2 hext3 hX2_pk hext3_pk)
-          have hBw3 : WrOK s.regs.r15.toBitVec (4 * x3.img.us.length) := hBs ▸ (hacc.of_geom hG3).1.2.1
+          have hBw3 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := hBs ▸ (hacc.of_geom hG3).1.2.1
           have hv3 := hX3.viewE? hview
           obtain ⟨-, hi4'', -⟩ := view_spanW hrep3.1 hv3 8 rfl
           have hfu3 := let_units (view_fields hrep3.1 hv3) (by omega) (by omega) (by omega)
@@ -554,7 +560,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
             have hG4 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x4 := hG3.trans hgeo4
             have hX4 : y.σ.store.Ext σ4.store := hX3.trans hext4
             have hX4_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX3 hext4 hX3_pk hext4_pk)
-            have hBw4 : WrOK s.regs.r15.toBitVec (4 * x4.img.us.length) := hBs ▸ (hacc.of_geom hG4).1.2.1
+            have hBw4 : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := hBs ▸ (hacc.of_geom hG4).1.2.1
             have hv4 := hX4.viewE? hview
             obtain ⟨-, hi4x, hlen4⟩ := view_spanW hrep4.1 hv4 8 rfl
             have hfu4 := let_units (view_fields hrep4.1 hv4) (by omega) (by omega) (by omega)
@@ -635,6 +641,12 @@ theorem let_goal {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat
     (fun | .arm => r_let L W K hk n hKM y R ra t ty v b (hlets ty v b)
          | .lio σ x φ => r_lio L W K hk n hKM hni hI1 y R ra t ty v b hret σ x φ) .arm rfl hpre hm
 
+/-- The instantiation of one variable is a step on the store alone. -/
+theorem inst1_store {e v r : Handle} {d : Nat} {σ σ' : RState} (h : inst1HF2 e v d σ = .ok (r, σ')) : ∃ st, σ' = { σ with store := st } := by
+  unfold inst1HF2 Red.inst1F2 at h
+  obtain ⟨st, -, e⟩ := ConLecheX86.Link.SharedL.runW_ok.mp h
+  exact ⟨st, e⟩
+
 /-- The one cut of the `pi` and `lam` arms: their label. -/
 def armCuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
     (v : NodeE) (lab : String) : Cuts Unit where
@@ -645,13 +657,14 @@ def armCuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) 
 
 set_option maxHeartbeats 400000 in
 /-- **`infer_body__pi_io`** (io 1): `infer(ty, 1, d)`, `whnf(tty, d)`, the sort test, `u` saved at `0(%rsp)`,
-`st_mk_fvar(d, ty)`, `inst1_m(b, fv, 0)`, `infer(ob, 1, d + 1)`, `whnf(bt, d + 1)`, the sort test,
+`ctx_open(d, ty, 0)`, `inst1_m(b, fv, 0)`, `infer(ob, 1, d + 1)`, `whnf(bt, d + 1)`, the sort test,
 `st_mk_limax(u, v)`, `st_mk_sort(iu)`, `jmp infer_body__ret`. -/
 theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     {nf ni nl ns : Nat} (hnf : nf + 512 ≤ cStackSlack) (hni : ni + 512 ≤ cStackSlack)
     (hnl : nl + 512 ≤ cStackSlack) (hns : ns + 512 ≤ cStackSlack)
-    (hFV : (mkFVarK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hFV : (ctxOpenC (ConLecheX86.F2.Prove.F7.KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "ctx_open"))
+    (hcf : CtxFree (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (hSt : ∀ fe e, KnotSt (K fe n e))
     (hI1 : (inst1K (ConLecheX86.F2.Prove.F7.KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (hLI : (mkLIMaxK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nl).Meets 0 (Kraken.Labels.label! "st_mk_limax"))
     (hMS : (mkSortK (ConLecheX86.F2.Prove.F7.KView.withEnv W) ns).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
@@ -664,7 +677,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   obtain ⟨hS, hB, hal, hlim, harea, hslack, hφn, hφt, hd64, hi32⟩ := hent'
   have hBs : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB
   have hSs : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   obtain ⟨hsn, hroom, harea8, hal0⟩ := ConLecheX86.Prove.F7.Infer.Body.LetIO.stack_facts (s := s) hsp hlim hslack harea hal
   have hSw : WrOK s.regs.rsp.toBitVec (88 + 8) := by
     have h := (harea.guard (slack := 88) (by omega)).2
@@ -681,7 +694,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   replace hi32 := ConLecheX86.Prove.F7.Infer.Body.LetIO.natLT hi32
   obtain ⟨hty, hbb, hlty, hlb⟩ := pi_kids hwf hview
   have hfu := bin_units hfo (by omega) (by omega)
-  have hBw : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hBs ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hBs ▸ hacc.1.2.1
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
   xcallK2 hKM.infer with { y with a := ⟨ty, true, y.a.d⟩ } (frame := F1)
   case hmem =>
@@ -750,7 +763,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   have hX2 : y.σ.store.Ext σ2.store := hext1.trans hext2
   have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)
   have hP2 : φ2 ≤ y.φ := Nat.le_trans hφ2 hφ1
-  have hBw2 : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hBs ▸ (hacc.of_geom hG2).1.2.1
+  have hBw2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hBs ▸ (hacc.of_geom hG2).1.2.1
   have hv2 := hX2.viewE? hview
   obtain ⟨-, hi3', -⟩ := view_spanW hrep2.1 hv2 3 rfl
   have hfu2 := bin_units (view_fields hrep2.1 hv2) (by omega) (by omega)
@@ -760,18 +773,22 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case ht =>
     xend
     exact ConLecheX86.F2.Prove.F7.rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 rfl hkept (ConLecheX86.Prove.F7.Infer.Body.LetIO.end_any hm (by xent))
-  rename_i htag
+  rename_i htag _
   obtain ⟨u, hsv⟩ := sort_of_tag hrep2.1 hax2 hlw2 htag
   obtain ⟨hu, hlu⟩ := sort_kid hrep2.1.wf hsv
   have hfuS := (unit_pack (view_fields hrep2.1 hsv) (by omega) (by decide)).1
-  xcallK2 hFV with { y with x := x2, σ := σ2, φ := φ2, a := ⟨y.a.d, ty⟩ } (frame := F3)
+  have hs2 := hcf.strict hrep2
+  have hty2 : LiveE σ2.store ty := hlty.ext hX2
+  xcallKF2 hFV with { y with x := x2, σ := σ2, φ := φ2, a := ⟨y.a.d, ty, true⟩ } (frame := F3)
+  case hxi => trivial
+  case hxf => exact AfterOne.first _ _
   case hmem =>
     simp only [KAt]
     rw [KCells_at hBs]
     xent
   case h14 => exact hSs
   case h15 => exact hBs
-  case hregs => exact ⟨h12, uval hbx rfl hfu2.1, hlty.ext hX2⟩
+  case hregs => exact ⟨h12, uval hbx rfl hfu2.1, ⟨fun _ => rfl, fun _ => rfl⟩, hty2⟩
   case hrep => exact hrep2
   case hn => exact Nat.le_trans hP2 hφt
   case htop => exact Nat.le_trans hP2 hφt
@@ -786,20 +803,23 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     intro ra' a' s' hg' hm'
     exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of _ hg' h14 h15 hkept (any_absorb (any_absorb hm'))))
   case hret =>
-  intro s3 fv σ3 x3 φ3 hm3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
-  replace hm3 : mkEF2 (.fvar y.a.d ty) σ2 = .ok (fv, σ3) := hm3
+  intro s3 fv σ3' x3 φ3 hm3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
+  replace hm3 : openC opF2 y.a.d ty true σ2 = .ok (fv, σ3') := hm3
   obtain ⟨hax3, hlf3⟩ := hres3
   replace hax3 : s3.regs.rax.toBitVec.toNat = fv := hax3
-  replace hrep3 : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x3 σ3 := hrep3
+  obtain ⟨hdlt, hext3, -, -, -⟩ := openOK_opF2.opened1 hs2 hrep2.1.wf2 hty2 hm3
+  obtain ⟨σ3, hσ3⟩ : ∃ σ3, putCtx σ3' (ctxAt y.a.d fv σ2.store.ctx) = σ3 := ⟨_, rfl⟩
+  replace hrep3 : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x3 σ3 := hσ3 ▸ hcf.rep _ hrep3
+  replace hlf3 : LiveE σ3.store fv := hσ3 ▸ hlf3
   replace hgeo3 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x2 x3 := hgeo3
-  replace hext3 : σ2.store.Ext σ3.store := hext3
+  replace hext3_pk : ConLecheX86.F2.Prove.F7.KPadsKept σ2.store σ3.store x2.img x3.img := hσ3 ▸ hext3_pk
+  rw [hσ3] at hext3
   replace hφ3 : φ3 ≤ φ2 := hφ3
-  have hd32 := ConLecheX86.F2.Roots.Prove.F7.Infer.Body.LetIO.fvar_lt_of_mkEC2 hrep2.1.wf hm3
+  have hd32 : y.a.d < 2 ^ 32 := by omega
   have hG3 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x3 := hG2.trans hgeo3
-  have hX3 : y.σ.store.Ext σ3.store := hX2.trans hext3
-  have hX3_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX2 hext3 hX2_pk hext3_pk)
+  have hX3 : ExtC y.σ.store σ3.store := (ExtC.of_ext hX2).trans hext3
   have hP3 : φ3 ≤ y.φ := Nat.le_trans hφ3 hP2
-  have hBw3 : WrOK s.regs.r15.toBitVec (4 * x3.img.us.length) := hBs ▸ (hacc.of_geom hG3).1.2.1
+  have hBw3 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := hBs ▸ (hacc.of_geom hG3).1.2.1
   have hv3 := hX3.viewE? hview
   obtain ⟨-, hi3'', -⟩ := view_spanW hrep3.1 hv3 3 rfl
   have hfu3 := bin_units (view_fields hrep3.1 hv3) (by omega) (by omega)
@@ -815,7 +835,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case h15 => exact hBs
   case hregs =>
     exact ⟨uval hbx rfl hfu3.2, zx32 hax3 (hlf3.lt32 hrep3.1.wf), rfl,
-      hlb.ext hX3, hlf3⟩
+      LiveE.extC hlb hX3, hlf3⟩
   case hrep => exact hrep3
   case hn => exact Nat.le_trans hP3 hφt
   case htop => exact Nat.le_trans hP3 hφt
@@ -839,8 +859,6 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   replace hext4 : σ3.store.Ext σ4.store := hext4
   replace hφ4 : φ4 ≤ φ3 := hφ4
   have hG4 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x4 := hG3.trans hgeo4
-  have hX4 : y.σ.store.Ext σ4.store := hX3.trans hext4
-  have hX4_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX3 hext4 hX3_pk hext4_pk)
   have hP4 : φ4 ≤ y.φ := Nat.le_trans hφ4 hP3
   simp only [KAt]
   rw [KCells_at hBs]
@@ -901,20 +919,27 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     intro ra' a' s' hg' hm'
     exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of _ hg' h14 h15 hkept (any_absorb (any_absorb hm'))))
   case hret =>
-  intro s6 w6 σ6 x6 φ6 hm6 hres6 hrep6 hgeo6 hext6 hφ6 hext6_pk
-  replace hm6 : (K y.fe n y.e).whnf (y.a.d + 1) bt σ5 = .ok (w6, σ6) := hm6
+  intro s6 w6 σ6' x6 φ6 hm6 hres6 hrep6 hgeo6 hext6' hφ6 hext6_pk'
+  replace hm6 : (K y.fe n y.e).whnf (y.a.d + 1) bt σ5 = .ok (w6, σ6') := hm6
   obtain ⟨hax6, hlw6⟩ := hres6
   replace hax6 : s6.regs.rax.toBitVec.toNat = w6 := hax6
-  replace hrep6 : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x6 σ6 := hrep6
+  obtain ⟨σ6, hσ6⟩ : ∃ σ6, putCtx σ6' σ2.store.ctx = σ6 := ⟨_, rfl⟩
+  replace hrep6 : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x6 σ6 := hσ6 ▸ hcf.rep _ hrep6
+  replace hlw6 : LiveE σ6.store w6 := hσ6 ▸ hlw6
   replace hgeo6 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x5 x6 := hgeo6
-  replace hext6 : σ5.store.Ext σ6.store := hext6
+  replace hext6' : σ5.store.Ext σ6'.store := hext6'
+  replace hext6_pk' : ConLecheX86.F2.Prove.F7.KPadsKept σ5.store σ6'.store x5.img x6.img := hext6_pk'
   replace hφ6 : φ6 ≤ φ5 := hφ6
   obtain ⟨-, hw63, -, hw6l, hw632⟩ := live_facts hrep6.1 hlw6
   have hG6 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x6 := hG5.trans hgeo6
   have hP6 : φ6 ≤ y.φ := Nat.le_trans hφ6 hP5
-  have hX26 : σ2.store.Ext σ6.store := hext3.trans (hext4.trans (hext5.trans hext6))
-  have hX26_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext3 (hext4.trans (hext5.trans hext6)) hext3_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext4 (hext5.trans hext6) hext4_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext5 hext6 hext5_pk hext6_pk)))
-  have hBw6 : WrOK s.regs.r15.toBitVec (4 * x6.img.us.length) := hBs ▸ (hacc.of_geom hG6).1.2.1
+  have hx36 : σ3.store.Ext σ6'.store := hext4.trans (hext5.trans hext6')
+  have hX26 : σ2.store.Ext σ6.store := hσ6 ▸ (hext3.snoc hx36).back
+  have hX26_pk : ConLecheX86.F2.Prove.F7.KPadsKept σ2.store σ6.store x2.img x6.img := by
+    have h : ConLecheX86.F2.Prove.F7.KPadsKept σ2.store σ6'.store x2.img x6.img := ConLecheX86.F2.Prove.F7.KPadsKept.transC hext3 (.of_ext hx36) hext3_pk
+      (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext4 (hext5.trans hext6') hext4_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext5 hext6' hext5_pk hext6_pk'))
+    rw [← hσ6]; exact h
+  have hBw6 : RdOK s.regs.r15.toBitVec (4 * x6.img.us.length) := hBs ▸ (hacc.of_geom hG6).1.2.1
   simp only [KAt]
   rw [KCells_at hBs]
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
@@ -991,7 +1016,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
   refine exit_runs (fun m2 hm2' => runs_trans (hret r8 σ8 x8 φ8 _ ?_ m2 ?_) (fun st hst => Runs.done (Or.inl hst)))
   · exact ⟨hsp, rfl, hkept, h14, h15, hax8, hent,
-      by rw [bodyM_true hf]; exact pi1_model hview hm1 hm2 hsv hm3 hm4 hm5 hm6 hsv6 hm7 hm8, hlr8,
+      by rw [bodyM_true hf]; exact pi1_model hview hm1 hm2 hsv hs2 hrep2.1.wf2 hty2 hm3 (hσ3 ▸ hm4) hm5 hm6 (by rw [← hσ6] at hsv6; exact hsv6) (hσ6 ▸ hm7) hm8, hlr8,
       hrep8, hG7.trans hgeo8, hX26.trans (hext7.trans hext8) |> hX2.trans, Nat.le_trans hφ8 hP7,
       ConLecheX86.F2.Prove.F7.KPadsKept.trans hX2 (hX26.trans (hext7.trans hext8)) hX2_pk
         (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX26 (hext7.trans hext8) hX26_pk
@@ -1033,18 +1058,19 @@ variable {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     {nf ni nl ns : Nat} (hnf : nf + 512 ≤ cStackSlack) (hni : ni + 512 ≤ cStackSlack)
     (hnl : nl + 512 ≤ cStackSlack) (hns : ns + 512 ≤ cStackSlack)
-    (hFV : (mkFVarK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hFV : (ctxOpenC (ConLecheX86.F2.Prove.F7.KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "ctx_open"))
+    (hcf : CtxFree (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (hSt : ∀ fe e, KnotSt (K fe n e))
     (hI1 : (inst1K (ConLecheX86.F2.Prove.F7.KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (hLI : (mkLIMaxK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nl).Meets 0 (Kraken.Labels.label! "st_mk_limax"))
     (hMS : (mkSortK (ConLecheX86.F2.Prove.F7.KView.withEnv W) ns).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
-include hk hKM hnf hni hnl hns hFV hI1 hLI hMS
+include hk hKM hnf hni hnl hns hFV hcf hSt hI1 hLI hMS
 
 theorem pio_arm (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty b : Handle)
     (hret : RetGoal L W K n y R ra t) (hf : y.a.f = true) :
     ArmGoal L W K "infer_body__pi_io" n y R ra t (.forallE ty b) := by
   intro s hpre m hm
   exact (armCuts W n y R ra t (.forallE ty b) "infer_body__pi_io").runs_label
-    (fun _ => r_pio L W K hk n hKM hnf hni hnl hns hFV hI1 hLI hMS y R ra t ty b hret hf) () rfl hpre hm
+    (fun _ => r_pio L W K hk n hKM hnf hni hnl hns hFV hcf hSt hI1 hLI hMS y R ra t ty b hret hf) () rfl hpre hm
 
 /-- **The `pi` arm** (`infer_body__pi`, both io values): io 0 through `infer_body__binders` (`hbind`), io 1
 through `infer_body__pi_io`. -/
@@ -1056,23 +1082,22 @@ theorem pi_goal
   intro ty b s hpre m hm
   exact (armCuts W n y R ra t (.forallE ty b) "infer_body__pi").runs_label
     (fun _ => r_pi L W K hk n hbind y R ra t ty b
-      (fun hf => pio_arm L W K hk n hKM hnf hni hnl hns hFV hI1 hLI hMS y R ra t ty b hret hf)) () rfl hpre hm
+      (fun hf => pio_arm L W K hk n hKM hnf hni hnl hns hFV hcf hSt hI1 hLI hMS y R ra t ty b hret hf)) () rfl hpre hm
 
 end PiGoals
 
+/-- **`infer_body__lam_io`** (io 1): `ctx_open(d, ty, 0)`, `inst1_m(b, fv, 0)`, `infer(ob, 1, d + 1)`, `ctx_close(bt, d, 1)`, `st_mk_pi(ty, bAbs)`,
+`jmp infer_body__ret`. -/
 theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     {nf ni na np : Nat} (hnf : nf + 512 ≤ cStackSlack) (hni : ni + 512 ≤ cStackSlack)
     (hna : na + 512 ≤ cStackSlack) (hnp : np + 512 ≤ cStackSlack)
-    (hFV : (mkFVarK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hFV : (ctxOpenC (ConLecheX86.F2.Prove.F7.KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "ctx_open"))
+    (hcf : CtxFree (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (hSt : ∀ fe e, KnotSt (K fe n e))
     (hI1 : (inst1K (ConLecheX86.F2.Prove.F7.KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
-    (MA : HD → EnvV → Bool → RM Handle)
-    (hAB : (rmC (ConLecheX86.F2.Prove.F7.KView.withEnv W) { regs := HD.regs0, res := resH, need := na } MA fuelTop).Meets 0
-      (Kraken.Labels.label! "abs1"))
+    (hAB : (ctxCloseC (ConLecheX86.F2.Prove.F7.KView.withEnv W) na).Meets 0 (Kraken.Labels.label! "ctx_close"))
     (hMP : (mkPiK (ConLecheX86.F2.Prove.F7.KView.withEnv W) np).Meets 0 (Kraken.Labels.label! "st_mk_pi"))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty b : Handle)
-    (hMA : ∀ (x : HD) (σ σ' : RState) (r : Handle), MA x y.fe y.e σ = .ok (r, σ') →
-      abstract1HF2 x.i x.d 0 σ = .ok (r, σ'))
     (hret : RetGoal L W K n y R ra t) (hf : y.a.f = true) :
     (armCuts W n y R ra t (.lam ty b) "infer_body__lam_io").Region ((bodyC L W K n).Outcome 0 y R ra t) () := by
   xenter hk
@@ -1081,7 +1106,7 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   obtain ⟨hS, hB, hal, hlim, harea, hslack, hφn, hφt, hd64, hi32⟩ := hent'
   have hBs : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB
   have hSs : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   obtain ⟨hsn, hroom, harea8, hal0⟩ := ConLecheX86.Prove.F7.Infer.Body.LetIO.stack_facts (s := s) hsp hlim hslack harea hal
   refine ConLecheX86.Prove.F7.Infer.Body.LetIO.wpS_ent (P' := (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec y.x.img.us) ∗ (KRest (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B y.x ∗
     KnotWords y.S y.lim y.φ y.e ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ (BFrame ra t ∗ R))) ?_ ?_
@@ -1094,16 +1119,19 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   replace hi32 := ConLecheX86.Prove.F7.Infer.Body.LetIO.natLT hi32
   obtain ⟨hty, hbb, hlty, hlb⟩ := lam_kids hwf hview
   have hfu := bin_units hfo (by omega) (by omega)
-  have hBw : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hBs ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hBs ▸ hacc.1.2.1
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
-  xcallK2 hFV with { y with a := ⟨y.a.d, ty⟩ } (frame := F1)
+  have hs0 := hcf.strict hrep
+  xcallKF2 hFV with { y with a := ⟨y.a.d, ty, true⟩ } (frame := F1)
+  case hxi => trivial
+  case hxf => exact AfterOne.first _ _
   case hmem =>
     simp only [KAt]
     rw [KCells_at hBs]
     xent
   case h14 => exact hSs
   case h15 => exact hBs
-  case hregs => exact ⟨h12, uval hbx rfl hfu.1, hlty⟩
+  case hregs => exact ⟨h12, uval hbx rfl hfu.1, ⟨fun _ => rfl, fun _ => rfl⟩, hlty⟩
   case hrep => exact hrep
   case hn => exact hφt
   case htop => exact hφt
@@ -1118,16 +1146,20 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     intro ra' a' s' hg' hm'
     exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of _ hg' h14 h15 hkept (any_absorb hm')))
   case hret =>
-  intro s1 fv σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
-  replace hm1 : mkEF2 (.fvar y.a.d ty) y.σ = .ok (fv, σ1) := hm1
+  intro s1 fv σ1' x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
+  replace hm1 : openC opF2 y.a.d ty true y.σ = .ok (fv, σ1') := hm1
   obtain ⟨hax1, hlf1⟩ := hres1
   replace hax1 : s1.regs.rax.toBitVec.toNat = fv := hax1
-  replace hrep1 : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x1 σ1 := hrep1
+  obtain ⟨hdlt, hext1, hN1, -, -⟩ := openOK_opF2.opened1 hs0 hrep.1.wf2 hlty hm1
+  obtain ⟨σ1, hσ1⟩ : ∃ σ1, putCtx σ1' (ctxAt y.a.d fv y.σ.store.ctx) = σ1 := ⟨_, rfl⟩
+  replace hrep1 : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x1 σ1 := hσ1 ▸ hcf.rep _ hrep1
+  replace hlf1 : LiveE σ1.store fv := hσ1 ▸ hlf1
   replace hgeo1 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x1 := hgeo1
-  replace hext1 : y.σ.store.Ext σ1.store := hext1
+  replace hext1_pk : ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σ1.store y.x.img x1.img := hσ1 ▸ hext1_pk
+  rw [hσ1] at hext1 hN1
   replace hφ1 : φ1 ≤ y.φ := hφ1
-  have hd32 := ConLecheX86.F2.Roots.Prove.F7.Infer.Body.LetIO.fvar_lt_of_mkEC2 hwf hm1
-  have hBw1 : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hBs ▸ (hacc.of_geom hgeo1).1.2.1
+  have hd32 : y.a.d < 2 ^ 32 := by omega
+  have hBw1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hBs ▸ (hacc.of_geom hgeo1).1.2.1
   have hv1 := hext1.viewE? hview
   obtain ⟨-, hi3', -⟩ := view_spanW hrep1.1 hv1 3 rfl
   have hfu1 := bin_units (view_fields hrep1.1 hv1) (by omega) (by omega)
@@ -1143,7 +1175,7 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case h15 => exact hBs
   case hregs =>
     exact ⟨uval hbx rfl hfu1.2, zx32 hax1 (hlf1.lt32 hrep1.1.wf), rfl,
-      hlb.ext hext1, hlf1⟩
+      LiveE.extC hlb hext1, hlf1⟩
   case hrep => exact hrep1
   case hn => exact Nat.le_trans hφ1 hφt
   case htop => exact Nat.le_trans hφ1 hφt
@@ -1167,8 +1199,9 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   replace hext2 : σ1.store.Ext σ2.store := hext2
   replace hφ2 : φ2 ≤ φ1 := hφ2
   have hG2 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x2 := hgeo1.trans hgeo2
-  have hX2 : y.σ.store.Ext σ2.store := hext1.trans hext2
-  have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)
+  have hX2 : ExtC y.σ.store σ2.store := hext1.snoc hext2
+  have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.transC hext1 (.of_ext hext2) hext1_pk hext2_pk)
+  have hN2 := hN1.step (hcf.strict hrep1) (inst1_store hm2) hext2
   have hP2 : φ2 ≤ y.φ := Nat.le_trans hφ2 hφ1
   simp only [KAt]
   rw [KCells_at hBs]
@@ -1204,13 +1237,16 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   replace hext3 : σ2.store.Ext σ3.store := hext3
   replace hφ3 : φ3 ≤ φ2 := hφ3
   have hG3 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x3 := hG2.trans hgeo3
-  have hX3 : y.σ.store.Ext σ3.store := hX2.trans hext3
-  have hX3_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX2 hext3 hX2_pk hext3_pk)
+  have hX3 : ExtC y.σ.store σ3.store := hX2.snoc hext3
+  have hX3_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.transC hX2 (.of_ext hext3) hX2_pk hext3_pk)
+  have hN3 : NestAt σ3 y.a.d [fv] := hN2.keep (((hSt y.fe y.e).inferIO _ _).kept (hcf.strict hrep2) hm3) (Nat.le_refl _) fun _ _ hv => hext3.viewE? hv
   have hP3 : φ3 ≤ y.φ := Nat.le_trans hφ3 hP2
   simp only [KAt]
   rw [KCells_at hBs]
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
-  xcallK2 hAB with { y with x := x3, σ := σ3, φ := φ3, a := ⟨bt, y.a.d⟩ } (frame := F4)
+  xcallKF2 hAB with { y with x := x3, σ := σ3, φ := φ3, a := ⟨bt, y.a.d, [fv]⟩ } (frame := F4)
+  case hxi => trivial
+  case hxf => exact hN3
   case hmem =>
     simp only [KAt]
     rw [KCells_at hBs]
@@ -1232,19 +1268,23 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     intro ra' a' s' hg' hm'
     exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of _ hg' h14 h15 hkept (any_absorb hm')))
   case hret =>
-  intro s4 ba σ4 x4 φ4 hm4 hres4 hrep4 hgeo4 hext4 hφ4 hext4_pk
-  have hm4' : abstract1HF2 bt y.a.d 0 σ3 = .ok (ba, σ4) := hMA ⟨bt, y.a.d⟩ σ3 σ4 ba hm4
+  intro s4 ba σ4' x4 φ4 hm4 hres4 hrep4 hgeo4 hext4 hφ4 hext4_pk
+  replace hm4 : clF2 y.a.d [fv] bt σ3 = .ok (ba, σ4') := hm4
   obtain ⟨hax4, hla4⟩ := hres4
   replace hax4 : s4.regs.rax.toBitVec.toNat = ba := hax4
-  replace hrep4 : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x4 σ4 := hrep4
+  replace hext4 : σ3.store.Ext σ4'.store := hext4
+  obtain ⟨σ4, hσ4⟩ : ∃ σ4, putCtx σ4' y.σ.store.ctx = σ4 := ⟨_, rfl⟩
+  have hX4 : y.σ.store.Ext σ4.store := hσ4 ▸ (hX3.snoc hext4).back
+  have hX4_pk : ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σ4.store y.x.img x4.img := by
+    have h : ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σ4'.store y.x.img x4.img := ConLecheX86.F2.Prove.F7.KPadsKept.transC hX3 (.of_ext hext4) hX3_pk hext4_pk
+    rw [← hσ4]; exact h
+  replace hrep4 : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x4 σ4 := hσ4 ▸ hcf.rep _ hrep4
+  replace hla4 : LiveE σ4.store ba := hσ4 ▸ hla4
   replace hgeo4 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x3 x4 := hgeo4
-  replace hext4 : σ3.store.Ext σ4.store := hext4
   replace hφ4 : φ4 ≤ φ3 := hφ4
   have hG4 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x4 := hG3.trans hgeo4
-  have hX4 : y.σ.store.Ext σ4.store := hX3.trans hext4
-  have hX4_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX3 hext4 hX3_pk hext4_pk)
   have hP4 : φ4 ≤ y.φ := Nat.le_trans hφ4 hP3
-  have hBw4 : WrOK s.regs.r15.toBitVec (4 * x4.img.us.length) := hBs ▸ (hacc.of_geom hG4).1.2.1
+  have hBw4 : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := hBs ▸ (hacc.of_geom hG4).1.2.1
   have hv4 := hX4.viewE? hview
   obtain ⟨-, hi3'', -⟩ := view_spanW hrep4.1 hv4 3 rfl
   have hfu4 := bin_units (view_fields hrep4.1 hv4) (by omega) (by omega)
@@ -1283,7 +1323,7 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
   refine exit_runs (fun m2 hm2' => runs_trans (hret r5 σ5 x5 φ5 _ ?_ m2 ?_) (fun st hst => Runs.done (Or.inl hst)))
   · exact ⟨hsp, rfl, hkept, h14, h15, hax5, hent,
-      by rw [bodyM_true hf]; exact lam1_model hview hm1 hm2 hm3 hm4' hm5, hlr5,
+      by rw [bodyM_true hf]; exact lam1_model hview hs0 hrep.1.wf2 hlty hm1 (hσ1 ▸ hm2) hm3 hm4 (hσ4 ▸ hm5), hlr5,
       hrep5, hG4.trans hgeo5, hX4.trans hext5, Nat.le_trans hφ5 hP4, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX4 hext5 hX4_pk hext5_pk)⟩
   · refine SepProp.Satisfies.mono ?_ hm2'
     delta RetMem
@@ -1308,34 +1348,21 @@ theorem r_lam {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     have hz : BitVec.setWidth 32 s.regs.r13.toBitVec = 0#32 := by assumption
     exact absurd hz (fun h => ConLecheX86.Prove.F7.Infer.Body.LetIO.low32_one h13 h)
 
-section LamGoals
-variable {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
+theorem lam_io_goal {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     {nf ni na np : Nat} (hnf : nf + 512 ≤ cStackSlack) (hni : ni + 512 ≤ cStackSlack)
     (hna : na + 512 ≤ cStackSlack) (hnp : np + 512 ≤ cStackSlack)
-    (hFV : (mkFVarK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hFV : (ctxOpenC (ConLecheX86.F2.Prove.F7.KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "ctx_open"))
+    (hcf : CtxFree (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (hSt : ∀ fe e, KnotSt (K fe n e))
     (hI1 : (inst1K (ConLecheX86.F2.Prove.F7.KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
-    (hAB : (abs1K (ConLecheX86.F2.Prove.F7.KView.withEnv W) na).Meets 0 (Kraken.Labels.label! "abs1"))
-    (hMP : (mkPiK (ConLecheX86.F2.Prove.F7.KView.withEnv W) np).Meets 0 (Kraken.Labels.label! "st_mk_pi"))
-    (habs : abs1H_eq)
-include hk hKM hnf hni hna hnp hFV hI1 hAB hMP habs
-
-end LamGoals
-
-theorem lam_io_goal_abs1I {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
-    (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
-    {nf ni na np : Nat} (hnf : nf + 512 ≤ cStackSlack) (hni : ni + 512 ≤ cStackSlack)
-    (hna : na + 512 ≤ cStackSlack) (hnp : np + 512 ≤ cStackSlack)
-    (hFV : (mkFVarK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
-    (hI1 : (inst1K (ConLecheX86.F2.Prove.F7.KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
-    (hAB : (abs1I (ConLecheX86.F2.Prove.F7.KView.withEnv W) na).Meets 0 (Kraken.Labels.label! "abs1"))
+    (hAB : (ctxCloseC (ConLecheX86.F2.Prove.F7.KView.withEnv W) na).Meets 0 (Kraken.Labels.label! "ctx_close"))
     (hMP : (mkPiK (ConLecheX86.F2.Prove.F7.KView.withEnv W) np).Meets 0 (Kraken.Labels.label! "st_mk_pi"))
     (hret : ∀ y R ra t, RetGoal L W K n y R ra t) :
     ∀ y R ra t ty b, y.a.f = true → ArmGoal L W K "infer_body__lam_io" n y R ra t (.lam ty b) := by
   intro y R ra t ty b hf s hpre m hm
   exact (armCuts W n y R ra t (.lam ty b) "infer_body__lam_io").runs_label
-    (fun _ => r_lamio L W K hk n hKM hnf hni hna hnp hFV hI1 (fun x _ _ => abstract1HF2 x.i x.d) hAB
-      hMP y R ra t ty b (fun _ _ _ _ h => h) (hret y R ra t) hf) () rfl hpre hm
+    (fun _ => r_lamio L W K hk n hKM hnf hni hna hnp hFV hcf hSt hI1 hAB
+      hMP y R ra t ty b (hret y R ra t) hf) () rfl hpre hm
 
 end
 

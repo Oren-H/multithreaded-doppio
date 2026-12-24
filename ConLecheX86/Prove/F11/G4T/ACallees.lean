@@ -44,12 +44,6 @@ def pdOut (x : PdArgs) (v : Option (List Handle)) (s : MachineData) (rt rt' : Bi
       ∀ d ∈ ds, d < 2 ^ 32⌝ ∗
     (IbList rt (u32s ds) ∗ memRegion (rt + BitVec.ofNat 64 (4 * ds.length)) (round8 (4 * x.xs.length) - 4 * ds.length))
 
-/-- **The contract of `ib_target_pi_doms_with`** in the F11 form (stack `nd`): `targetPiDomsWith xs e` at the
-tier's context, the list `xs` lent read-only (`HsRO`, its access facts inside). -/
-def piDomsC [XHost] (nd : Nat) : Contract (IArgs T PdArgs) :=
-  ibC T { regs := PdArgs.regs, res := pdRes, xcells := fun x => HsRO x.xa x.xs, out := pdOut, need := nd }
-    (fun x _ => @targetPiDomsWith RState T.I x.xs x.e)
-
 /-! ## `ib_tmaj_at` -/
 
 /-- The ghost arguments of `ib_tmaj_at`: the MS's address, the classes `ms`, the class `c`. -/
@@ -63,18 +57,5 @@ not wrap. -/
 def TaArgs.regs (_ : RState) (x : TaArgs) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = x.msa ∧ t.regs.rsi.toBitVec.toNat = x.ms.length ∧ t.regs.rdx.toBitVec.toNat = x.c ∧
     x.ms.length < 2 ^ 32 ∧ x.c < 2 ^ 32
-
-def DefaultTm (M : TargetMajor) (tm : List (BitVec 64)) : Prop :=
-  TmOK M tm ∧ tmDs tm = 0#64 ∧ tmCtors tm = 0#64 ∧ tmNfs tm = 0#64 ∧ tmPfvs tm = 0#64
-
-def taOut (x : TaArgs) (v : TargetMajor) (s : MachineData) (rt rt' : BitVec 64) : SepProp :=
-  if x.c < x.ms.length then ⌜s.regs.rax.toBitVec = x.msa + BitVec.ofNat 64 (64 * x.c) ∧ rt' = rt⌝
-  else ∃∗ tm : List (BitVec 64), ⌜s.regs.rax.toBitVec = rt ∧ rt'.toNat = rt.toNat + 64 ∧ DefaultTm v tm⌝ ∗
-    (rt ↦₆₄* tm)
-
-/-- **The contract of `ib_tmaj_at`** in the F11 form (stack `nd`): `targetMajorAt ms c` at the tier's context. -/
-def tmajAtC [XHost] (nd : Nat) : Contract (IArgs T TaArgs) :=
-  ibC T { regs := TaArgs.regs, res := fun _ _ _ => True, out := taOut, need := nd }
-    (fun x _ => @targetMajorAt RState T.I x.ms x.c)
 
 end ConLecheX86.Prove.F11.G4T.ACallees

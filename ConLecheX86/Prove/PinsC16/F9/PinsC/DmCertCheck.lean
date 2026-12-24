@@ -1,8 +1,6 @@
 import ConLecheX86.Prove.PinsC16.F9.PinsC.DmCertCheckModel
 import ConLecheX86.Prove.F9.ArmsBase
 import ConLecheX86.Prove.Store.MkApp
-import ConLecheX86Text.F9PinsC1
-import ConLecheX86Text.Checker3C16
 import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Heap.LendContract

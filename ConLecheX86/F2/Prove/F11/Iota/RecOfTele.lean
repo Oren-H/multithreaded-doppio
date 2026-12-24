@@ -106,8 +106,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.cod
   obtain ⟨F1, rfl⟩ : ∃ F1, F = F1 + 1 := ⟨F - 1, by omega⟩
   have hT8 := tag8n (us := a.x.img.us) hdx (tag_v har hv)
   have hB' : s.regs.r15.toBitVec = a.B := by rw [hsaved.2.2.2.2.2, hB]
-  have hBw : WrOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hB']; exact hka.1.2.1
-  have hBr : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := RdOK.of_wr hBw
+  have hBw : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hB']; exact hka.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := hBw
   have hlen := har.len
   have hj : s.regs.rdx.toBitVec.toNat + 3 ≤ a.x.img.us.length := by
     have h3 : cur + 3 ≤ a.x.img.us.length := ConLecheX86.F2.Prove.F7.viewE_span hrep.1 hv
@@ -170,8 +170,6 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.cod
       rw [hsp] at hm'
       xsep hm'
 
-theorem code_eq_text : ConLecheX86.F2.Prove.F11.Iota.IotaRecOf.code ++ ConLecheX86.F2.Prove.F11.Iota.PiTele.code = ConLecheX86.Text.F2.fn.ib_iota_rec_of := by rfl
-
 theorem pt_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.code k) :
     (piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele") := by
   intro x R ra t hcall hargs hacc _
@@ -180,9 +178,5 @@ theorem pt_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiT
   exact (cuts T x R ra t).runs_label
     (fun | .entry => r_entry T hk x R ra t | .loop n cur F => r_loop T hk x R ra t n cur F)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_pi_tele_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_iota_rec_of k) :
-    (piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele") :=
-  pt_meets_code T (XInfixAt.append_right (code_eq_text ▸ hk))
 
 end ConLecheX86.F2.Prove.F11.Iota.RecOf.Tele

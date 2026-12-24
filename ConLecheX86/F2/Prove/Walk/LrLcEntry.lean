@@ -28,7 +28,7 @@ theorem r_lc_entry {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) {x :
   obtain ⟨hrsp, hrdi, hrbx, hrbp, hr12, hr13, hr14, hr15, hdf⟩ := hpre
   have hside := G.side
   obtain ⟨hP, hh32, hE, hlp, -, -, -⟩ := id G.args
-  obtain ⟨hsa, hva, -, -, hlxa, hpin, henv⟩ := id G.acc
+  obtain ⟨hsa, hva, -, -, -, hlxa, hpin, henv⟩ := id G.acc
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [hr14]; exact hsa.1
   have h12 : s.regs.r12.toBitVec = p.pin := by rw [hr12]; exact hP.r12
   have hret : RdOK s.regs.rsp.toBitVec 8 := by
@@ -64,77 +64,86 @@ theorem r_lc_entry {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) {x :
     have hlxl : tws.length = 2097152 := hsh.1
     have hlxb' : p.lxb.toNat + 8 * 4194304 ≤ 2 ^ 64 := hside.fix.lxb
     have hrdi' : s.regs.rdi.toBitVec = BitVec.ofNat 64 t.regs.rdi.toBitVec.toNat := by rw [hrdi, BitVec.ofNat_toNat, BitVec.setWidth_eq]
-    have hA : p.lxb + ((11400714819323198485#64 * (keyW p.usn p.ks.length ^^^ s.regs.rdi.toBitVec)) >>> 32 &&& 16777200#64) =
-        p.lxb + BitVec.ofNat 64 (16 * slOf (keyAt pws p.usn p.ks.length p.pa) t.regs.rdi.toBitVec.toNat) := by
-      rw [BitVec.add_comm, hrdi']; exact lx_addr p.lxb _
+    have hoff : BitVec.setWidth 64 (BitVec.setWidth 32 (((keyW p.usn p.ks.length ^^^ s.regs.rdi.toBitVec) * LHK) >>> 20) &&& 16777200#32) =
+        BitVec.ofNat 64 (16 * slOf (keyAt pws p.usn p.ks.length p.pa) t.regs.rdi.toBitVec.toNat) := by
+      rw [hrdi']; exact lx_off _
     have hj20 : slOf (keyAt pws p.usn p.ks.length p.pa) t.regs.rdi.toBitVec.toNat < 2 ^ 20 := lxSlot_lt _
     have hw : p.w0 = pb + BitVec.ofNat 64 (4 * p.pa) := by unfold PinP.w0; rw [ite_eq_left hp, hpb]
-    generalize hAg : p.lxb + ((11400714819323198485#64 * (keyW p.usn p.ks.length ^^^ s.regs.rdi.toBitVec)) >>> 32 &&& 16777200#64) = Ag at hA ⊢
-    generalize hj : slOf (keyAt pws p.usn p.ks.length p.pa) t.regs.rdi.toBitVec.toNat = j at hA hj20
-    have hea0 : (Ag - p.lxb).toNat = 16 * j := by
-      rw [hA]; have := p.lxb.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have hok0 : RdOK Ag 8 := RdOK.within_wr hlxa.1 (by rw [hea0]; simp only [lxWordsN]; omega)
-    have hea8 : (Ag + 8#64 - p.lxb).toNat = 16 * j + 8 := by
-      rw [hA]; have := p.lxb.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have hok8 : RdOK (Ag + 8#64) 4 := RdOK.within_wr hlxa.1 (by rw [hea8]; simp only [lxWordsN]; omega)
-    have hea12 : (Ag + 12#64 - p.lxb).toNat = 16 * j + 12 := by
-      rw [hA]; have := p.lxb.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have hok12 : RdOK (Ag + 12#64) 4 := RdOK.within_wr hlxa.1 (by rw [hea12]; simp only [lxWordsN]; omega)
-    refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := Ag) (w := .W64) (v := lxTag tws j)
+    have hlx : p.lxb = s.regs.r14.toBitVec + oLxTab := by rw [hr14]; exact hlxa.2.2
+    rw [hoff]
+    obtain ⟨j, hj⟩ : ∃ j, slOf (keyAt pws p.usn p.ks.length p.pa) t.regs.rdi.toBitVec.toNat = j := ⟨_, rfl⟩
+    rw [hj] at hj20 ⊢
+    have hea0 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989888#64 - p.lxb).toNat = 16 * j := lx_ea0 hlx hj20
+    have hea8 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989896#64 - p.lxb).toNat = 16 * j + 8 := lx_ea8 hlx hj20
+    have hea12 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989900#64 - p.lxb).toNat = 16 * j + 12 := lx_ea12 hlx hj20
+    obtain ⟨o, ho⟩ : ∃ o, BitVec.ofNat 64 (16 * j) = o := ⟨_, rfl⟩
+    rw [ho] at hea0 hea8 hea12 ⊢
+    have hok0 : RdOK (s.regs.r14.toBitVec + o + 301989888#64) 8 := RdOK.within_wr hlxa.1 (by rw [hea0]; simp only [lxWordsN]; omega)
+    refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989888#64) (w := .W64) (v := lxTag tws j)
       (rdTag (F := ?_) (by xent) hea0 (by omega)) (fun hrdT => ?_)
-    refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := Ag + 8#64) (w := .W32) (v := lxKS tws j)
-      (rdKS (F := ?_) (by xent) hea8 (by omega)) (fun hrdK => ?_)
-    refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := Ag + 12#64) (w := .W32) (v := lxR tws j)
-      (rdR (F := ?_) (by xent) hea12 (by omega)) (fun hrdR => ?_)
-    xrun hk
+    xstep 2
+    all_goals clear hrdT hok0 hea0
     ·
+      have hb := ‹(lxTag tws j == keyW p.usn p.ks.length ^^^ s.regs.rdi.toBitVec) = false›
+      have hne : lxTag tws j ≠ keyW p.usn p.ks.length ^^^ BitVec.ofNat 64 t.regs.rdi.toBitVec.toNat := by rw [← hrdi']; exact beq_eq_false_iff_ne.mp hb
       xcut .gx
-      · exact ⟨hInC, hp⟩
+      · exact ⟨hInC, hp, rfl, by show o = _; rw [hrdi, hj, ho], by
+          show lxHit _ _ _ s.regs.rdi.toBitVec.toNat = none
+          rw [hrdi]; exact lxHit_none_of_ne (k := keyAt pws p.usn p.ks.length p.pa) hj hh32 hus hn32 hsh hj20 (Or.inl hne)⟩
       · simp only [lcAt, lcMem]
         rw [← hr14, ← hr15, ← h12, ← hrsp]
         xsep hm
-    ·
-      xcut .gx
-      · exact ⟨hInC, hp⟩
-      · simp only [lcAt, lcMem]
-        rw [← hr14, ← hr15, ← h12, ← hrsp]
-        xsep hm
-    ·
-      have hT : lxTag tws j = keyW p.usn p.ks.length ^^^ s.regs.rdi.toBitVec := by assumption
-      have hKS : lxKS tws j = BitVec.setWidth 32 p.w0 := by assumption
-      rw [hrdi'] at hT
-      rw [hw] at hKS
-      have hrec1 : u32Of pws (p.pa - 1) = p.ks.length := by
-        have e : recN pws (4 * (p.pa - 1)) = p.ks.length := hrecN
-        simp only [recN] at e
-        rwa [show 4 * (p.pa - 1) / 4 = p.pa - 1 by omega] at e
-      have hnz : lxKS tws j ≠ 0#32 := by
-        have h1 : 1 ≤ p.pa := (hside.pa hp).1
-        have e := hrec.2.2.2
-        change (pb + BitVec.ofNat 64 (4 * (p.pa - 1) + 4)).setWidth 32 ≠ 0#32 at e
-        rw [show 4 * (p.pa - 1) + 4 = 4 * p.pa by omega] at e
-        rw [hKS]; exact e
-      have hh : lxHit (slOf (keyAt pws p.usn p.ks.length p.pa)) (keyAt pws p.usn p.ks.length p.pa) (lxImg pb tws pws) t.regs.rdi.toBitVec.toNat =
-          some (lxR tws j).toNat :=
-        lxHit_of_match (k := keyAt pws p.usn p.ks.length p.pa) hj hh32 hus hn32 hpa32 rfl hrec1 hT hKS hnz
-      have hd : (x.st.decodeE t.regs.rdi.toBitVec.toNat).isSome := Option.isSome_of_eq_some hE
-      obtain ⟨hrun, hfix, -, -⟩ := lp_of_gx (s := { st := x.st, lx := lxImg pb tws pws }) (s' := { st := x.st, lx := lxImg pb tws pws }) hP.ok.wf2 hside.lv
-        hd hlp hkey hent (gxGo_hit hh)
-      have hrax : (BitVec.setWidth 64 (lxR tws j)).toNat = (lxR tws j).toNat := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.toNat_setWidth32 _
-      xend
-      refine lc_ret G (LSt.init x) hpb htws hpws ?_ (by first | rfl | exact hdf) ⟨hrbx, hrbp, hr12, hr14, hr15⟩ ?_ ?_ ?_ G.init ?_ ?_
-      · show s.regs.rsp.toBitVec + 8#64 = _
-        rw [hrsp]
-      · exact (congrArg (fun n => lpGo p.ks p.us t.regs.rdi.toBitVec.toNat x.st = some (n, x.st)) hrax).mpr hrun
-      · exact (congrArg (fun n => Fix (lpGo p.ks p.us t.regs.rdi.toBitVec.toNat) x.st n) hrax).mpr hfix
-      · exact (congrArg (fun n => ((x.st.decodeE n).isSome : Prop)) hrax).mpr (lpGo_dec hP.ok.wf2 hside.lv hd hrun)
-      · show s.regs.r13.toBitVec = _
-        rw [hr13]; exact hP.r13
-      · simp only [lcAt, lcMem, LSt.init]
-        rw [← hr14, ← hr15, ← h12, ← hrsp]
-        xsep hm
+    · have hok8 : RdOK (s.regs.r14.toBitVec + o + 301989896#64) 4 := RdOK.within_wr hlxa.1 (by rw [hea8]; simp only [lxWordsN]; omega)
+      refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989896#64) (w := .W32) (v := lxKS tws j)
+        (rdKS (F := ?_) (by xent) hea8 (by omega)) (fun hrdK => ?_)
+      xstep 3
+      all_goals clear hrdK hok8 hea8
+      ·
+        have hb := ‹(lxKS tws j == BitVec.setWidth 32 p.w0) = false›
+        have hne : lxKS tws j ≠ (pb + BitVec.ofNat 64 (4 * p.pa)).setWidth 32 := by rw [← hw]; exact beq_eq_false_iff_ne.mp hb
+        xcut .gx
+        · exact ⟨hInC, hp, rfl, by show o = _; rw [hrdi, hj, ho], by
+            show lxHit _ _ _ s.regs.rdi.toBitVec.toNat = none
+            rw [hrdi]; exact lxHit_none_of_ne (k := keyAt pws p.usn p.ks.length p.pa) hj hh32 hus hn32 hsh hj20 (Or.inr hne)⟩
+        · simp only [lcAt, lcMem]
+          rw [← hr14, ← hr15, ← h12, ← hrsp]
+          xsep hm
+      · have hok12 : RdOK (s.regs.r14.toBitVec + o + 301989900#64) 4 := RdOK.within_wr hlxa.1 (by rw [hea12]; simp only [lxWordsN]; omega)
+        refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989900#64) (w := .W32) (v := lxR tws j)
+          (rdR (F := ?_) (by xent) hea12 (by omega)) (fun hrdR => ?_)
+        xstep 1
+        clear hrdR hok12 hea12
+        xrun hk
+        have hT : lxTag tws j = keyW p.usn p.ks.length ^^^ s.regs.rdi.toBitVec := by assumption
+        have hKS : lxKS tws j = BitVec.setWidth 32 p.w0 := by assumption
+        rw [hrdi'] at hT
+        rw [hw] at hKS
+        have hrec1 : u32Of pws (p.pa - 1) = p.ks.length := by
+          have e : recN pws (4 * (p.pa - 1)) = p.ks.length := hrecN
+          simp only [recN] at e
+          rwa [show 4 * (p.pa - 1) / 4 = p.pa - 1 by omega] at e
+        have hnz : lxKS tws j ≠ 0#32 := by
+          have h1 : 1 ≤ p.pa := (hside.pa hp).1
+          have e := hrec.2.2.2
+          change (pb + BitVec.ofNat 64 (4 * (p.pa - 1) + 4)).setWidth 32 ≠ 0#32 at e
+          rw [show 4 * (p.pa - 1) + 4 = 4 * p.pa by omega] at e
+          rw [hKS]; exact e
+        have hh : lxHit (slOf (keyAt pws p.usn p.ks.length p.pa)) (keyAt pws p.usn p.ks.length p.pa) (lxImg pb tws pws) t.regs.rdi.toBitVec.toNat =
+            some (lxR tws j).toNat :=
+          lxHit_of_match (k := keyAt pws p.usn p.ks.length p.pa) hj hh32 hus hn32 hpa32 rfl hrec1 hT hKS hnz
+        have hd : (x.st.decodeE t.regs.rdi.toBitVec.toNat).isSome := Option.isSome_of_eq_some hE
+        obtain ⟨hrun, hfix, -, -⟩ := lp_of_gx (s := { st := x.st, lx := lxImg pb tws pws }) (s' := { st := x.st, lx := lxImg pb tws pws }) hP.ok.wf2 hside.lv
+          hd hlp hkey hent (gxGo_hit hh)
+        have hrax : (BitVec.setWidth 64 (lxR tws j)).toNat = (lxR tws j).toNat := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.toNat_setWidth32 _
+        xend
+        refine lc_ret G (LSt.init x) hpb htws hpws ?_ (by first | rfl | exact hdf) ⟨hrbx, hrbp, hr12, hr13, hr14, hr15⟩ ?_ ?_ ?_ G.init ?_
+        · show s.regs.rsp.toBitVec + 8#64 = _
+          rw [hrsp]
+        · exact (congrArg (fun n => lpGo p.ks p.us t.regs.rdi.toBitVec.toNat x.st = some (n, x.st)) hrax).mpr hrun
+        · exact (congrArg (fun n => Fix (lpGo p.ks p.us t.regs.rdi.toBitVec.toNat) x.st n) hrax).mpr hfix
+        · exact (congrArg (fun n => ((x.st.decodeE n).isSome : Prop)) hrax).mpr (lpGo_dec hP.ok.wf2 hside.lv hd hrun)
+        · simp only [lcAt, lcMem, LSt.init]
+          rw [← hr14, ← hr15, ← h12, ← hrsp]
+          xsep hm
 
 end ConLecheX86.F2.Prove.Walk.Lr

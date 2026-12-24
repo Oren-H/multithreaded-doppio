@@ -596,7 +596,7 @@ theorem r_ok {k : Nat} (hk : XInfixAt code k) (n nd : Nat) (hnd : nd ≤ 65536)
     rw [← haddrE]; exact rd_at hrdA (by omega) (by omega)
   have hrdA2 : RdOK (s.regs.r15.toBitVec + g.fr.getD 11 0#64 * 4#64 + 8#64) 4 := by
     rw [← haddrA]
-    exact rd_at (RdOK.of_wr (hlen ▸ hacc.1.2.1 : WrOK x.B (4 * g.xc.img.us.length))) (by omega) (by omega)
+    exact rd_at ((hlen ▸ hacc.1.2.1 : RdOK x.B (4 * g.xc.img.us.length))) (by omega) (by omega)
   obtain ⟨restE, hE⟩ := env_split x.S (hgenv ▸ hrarea : ConLecheX86.Prove.F7.IotaRec.RecArea g.xc.env x.a.base g.aws g.alim)
   have hHi : g.H + 2 < g.xc.img.us.length := Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by decide : 2 < 4) _) hH4
   simp only [InMem, Frame, ConLecheX86.Prove.F7.IotaRec.Buf, KCells, StoreCells2]

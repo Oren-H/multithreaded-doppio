@@ -202,18 +202,4 @@ theorem dkx_classRecsRulesOk (hT : KeepsExtTop T)
         | exact dkx_targetMajorAt T _ _
         | dkY
 
-/-- **The row's fact in the shape a caller reads**: an accepting run of `classRecsRulesOk`'s model leaves the
-three declaration words as it found them, so a caller holding `Fresh` before the call holds it after. -/
-theorem class_recs_rules_decl (hT : KeepsExtTop T)
-    (hALPD : ∀ (ps : List Handle) (e : Handle), DKX (@allLevelParamsDefined RState T.I ps e))
-    (hCRF : ∀ (fe : EnvV) (e : Handle), DKX (@constsResolveFFast RState T.I fe e))
-    (hGenRule : ∀ (g : ClassGen) (recCls : List Nat) (cvGs : List CValH) (rlvls : Handle) (c : Nat)
-      (x : ClassCtor), DKX (@classGenRule RState T.I g recCls cvGs rlvls c x))
-    {mode : ConLeche.CheckMode} {feR : EnvV} {pushed : List Handle} {g : ClassGen} {recCls : List Nat}
-    {cvGs cvs : List CValH} {cs : List Nat} {σ σ' : RState}
-    {v : List (CValH × TargetMajor × List Handle)}
-    (h : @classRecsRulesOk RState T.I mode feR pushed g recCls cvGs cvs cs σ = .ok (v, σ')) :
-    ExtTop σ.store σ'.store :=
-  dkx_classRecsRulesOk T hT hALPD hCRF hGenRule mode feR pushed g recCls cvGs cvs cs σ v σ' h
-
 end ConLecheX86.Prove.F11.BelowKeep.Drv.ClassRecsRulesDeclKeep

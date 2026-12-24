@@ -13,6 +13,7 @@ import ConLecheX86.F2.Prove.F11.Blk.TailClEnd2
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockModel2
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockComp2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.Blk.TailClEnd2Text
 
 open Kraken.X64
 

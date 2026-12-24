@@ -1,4 +1,5 @@
 import ConLecheX86.Prove.F9.PinView
+import ConLecheX86.Prove.F9.PinClosed
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link
 
@@ -47,10 +48,9 @@ def PinRecAt (st : Store) (hs : List (BitVec 32)) (b : Nat) (cv : ConstantVal) :
   (hs.getD (b + 3) 0#32).toNat = cv.levelParams.length ∧
   ∀ j x, cv.levelParams[j]? = some x → st.decodeN (hs.getD (b + 4 + j) 0#32).toNat = some x
 
-/-- **Under the pin view, a pinned record that reads is in the H area.** -/
 theorem PinsOK.recAt {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) {b : Nat} {ci : ConstantInfo}
-    (hr : recG gH b = some ci) : PinRecAt st hs b ci.toConstantVal := by
-  obtain ⟨hn, he, hc, hl⟩ := recG_cv hr
-  exact ⟨h.name hn, h.expr he, h.raw hc, fun j x hx => h.name (hl j x hx)⟩
+    (hr : recG gH b = some ci) (hx : st.ctx = [] ∨ ci.toConstantVal.type.hasFvar = false := by exact Or.inr rfl) : PinRecAt st hs b ci.toConstantVal := by
+  obtain ⟨hn, he, hl0, hl⟩ := recG_cv hr
+  exact ⟨h.name hn, hx.elim (fun hc => h.exprC hc he) (fun hx => h.expr he hx), h.raw hl0, fun j x hx => h.name (hl j x hx)⟩
 
 end ConLecheX86.Prove.F9.Pin

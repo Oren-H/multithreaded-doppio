@@ -1,8 +1,8 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.Prove.F11.Drv.MemberFlagsSpec
 import ConLecheX86.Prove.F11.Drv.MemberFlagsCheckCode
 import ConLecheX86.Prove.F11.StreamRO
 import X86WP.Loop.Tactic
-
 open Kraken.X64
 
 open Kraken.X64.Parser
@@ -612,11 +612,5 @@ theorem member_flags_meets_code {k : Nat} (hk : XInfixAt code k) :
          | .eta => r_eta hk x R ra t | .next => r_next hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-/-- **`ib_member_flags_check` meets `mfC` at every placement of the pinned text**. -/
-theorem ib_member_flags_check_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F11Drv1.fn.ib_member_flags_check k) :
-    mfC.Meets 0 (Kraken.Labels.label! "ib_member_flags_check") :=
-  member_flags_meets_code (MemberFlagsCheckCode.code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.F11.Drv.MemberFlagsCheck

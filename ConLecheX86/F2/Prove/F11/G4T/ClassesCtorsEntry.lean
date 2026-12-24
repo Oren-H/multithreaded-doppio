@@ -50,7 +50,7 @@ open_if_ns ConLecheX86.Prove.F11.G4T.ClassesCtors
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T ConLecheX86.Prove.F11.G4T.ClassesCtors
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbClassesCtors (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbClassesCtors (code)
 
 /-! ## The frame: 160 bytes below the entry's `rsp` -/
 
@@ -117,7 +117,7 @@ theorem entry_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.
     xcut (.cls ⟨⟨a.σ, a.x, a.φ, a.rt + BitVec.ofNat 64 (8 * a.a.ms.length)⟩, [], [], []⟩)
     · refine ⟨⟨?_, h14', h15', by first | rfl | exact hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal16⟩,
         ?_, Nat.zero_le _, ⟨rfl, fun c hc => absurd hc (by simp), List.nodup_nil⟩,
-        ⟨hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, by dsimp only; omega, hroom1, rfl⟩,
+        ⟨hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, by dsimp only; omega, hroom1, rfl⟩,
         by dsimp only; omega, ?_⟩
       · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 152#64 + 152#64
         rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm

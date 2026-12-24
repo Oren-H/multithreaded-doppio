@@ -1,7 +1,6 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -179,10 +178,12 @@ wscoped_go__let_b:
   movl 24(%r15,%rbx,4), %edi
   jmp wscoped_go__last⸩
 
-/-- `wscoped_go__fvar:` (8 instructions). -/
+/-- `wscoped_go__fvar:` (10 instructions). -/
 def b17 : Program := ⸨prog|
 wscoped_go__fvar:
   movl 8(%r15,%rdi,4), %ecx
+  cmpq $536870912, %rcx
+  jae wscoped_go__true
   cmpq %rsi, %rcx
   jae wscoped_go__false
   movq %rcx, %rsi
@@ -201,8 +202,5 @@ wscoped_go__proj:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++
   b14 ++ b15 ++ b16 ++ b17 ++ b18
-
-/-- The blocks above are the reader's reading of the text's `wscoped.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.wscoped := by rfl
 
 end ConLecheX86.F2.Prove.F5.Wscoped2

@@ -1,7 +1,7 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
+import AsmRead
 
 open Kraken.X64
 
@@ -81,7 +81,5 @@ ib_cons_recs_bare__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_cons_recs_bare := by rfl
 
 end ConLecheX86.F2.Prove.F11.Drv.ConsRecsBareCode

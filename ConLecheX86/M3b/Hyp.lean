@@ -1,5 +1,5 @@
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
-
 public import ConLecheX86.M3b.Runs
 public import ConLecheX86.M3b.Infer
 public import ConLecheX86.M4a.NamesLink
@@ -19,14 +19,6 @@ structure IfaceOK (P env : Env) (fe : EnvV) : Prop where
   instListRevH : ∀ {s₀ : RState} {e : H} {vs : Array H} {E : Expr} {Vs : List Expr},
     KOKL P env fe s₀ → s₀.store.decodeE e = some E → vs.toList.map s₀.store.decodeE = Vs.map some →
     Runs P env fe s₀ (instListRevH e vs) (fun st r => st.decodeE r = some (E.instantiateList Vs.reverse))
-  /-- `Expr.abstractRange e d k` (CoreC `abstractRangeM`, M3a `abstractRangeH`) -/
-  abstractRangeH : ∀ {s₀ : RState} {e : H} {E : Expr} (d j : Nat),
-    KOKL P env fe s₀ → s₀.store.decodeE e = some E →
-    Runs P env fe s₀ (abstractRangeH e d j) (fun st r => st.decodeE r = some (E.abstractRange d j))
-  /-- `Expr.abstract1 e d` (CoreC `abstract1M`, M3a `abstract1H`) -/
-  abstract1H : ∀ {s₀ : RState} {e : H} {E : Expr} (d : Nat),
-    KOKL P env fe s₀ → s₀.store.decodeE e = some E →
-    Runs P env fe s₀ (abstract1H e d) (fun st r => st.decodeE r = some (E.abstract1 d))
   /-- `Expr.instantiate1 b v` (CoreC `inst1M`, M3a `inst1H`) -/
   inst1H : ∀ {s₀ : RState} {b v : H} {B V : Expr},
     KOKL P env fe s₀ → s₀.store.decodeE b = some B → s₀.store.decodeE v = some V →
@@ -119,11 +111,13 @@ theorem constTyAt_runs {s₀ : RState} {k : H} {n : Name} {us : List Level} {ci 
       some (ci.toConstantVal.type.instantiateLevelParams ci.toConstantVal.levelParams us)) := by
   intro r s' hr
   rw [constTyAtFH_run] at hr
-  cases hl : s₀.constTy.get? k with
+  cases hl : (s₀.constTy.get? k).filter fun i => decide (1 < i) with
   | some r₀ =>
     simp only [hl, Except.ok.injEq, Prod.mk.injEq] at hr
     obtain ⟨rfl, rfl⟩ := hr
-    obtain ⟨n', us', ci', hk', -, hf', hi⟩ := hs.constTy k r₀ hl
+    obtain ⟨hl, h1⟩ := Option.filter_eq_some_iff.mp hl
+    rcases hs.constTy k r₀ hl with rfl | ⟨n', us', ci', hk', -, hf', hi⟩
+    · simp at h1
     rw [hk] at hk'
     simp only [Option.some.injEq, Expr.const.injEq] at hk'
     obtain ⟨rfl, rfl⟩ := hk'
@@ -155,12 +149,12 @@ theorem constTyAt_runs {s₀ : RState} {k : H} {n : Name} {us : List Level} {ci 
 
 theorem mkE_fvar_runs (hI : IfaceOK P env fe) {s₀ : RState} {idx : Nat} {ty : H} {Ty : Expr}
     (hs : KOKL P env fe s₀) (ht : s₀.store.decodeE ty = some Ty) :
-    Runs P env fe s₀ (mkE (.fvar idx ty)) (fun st h => st.decodeE h = some (.fvar idx Ty)) := by
+    Runs P env fe s₀ (mkE (.fvar idx ty)) (fun st h => st.decodeE h = some (.fvar (Store.numIn s₀.store.ctx h idx) Ty)) := by
   refine (mkE_runs hs (by simp [Store.KidsOK, ht])).monoK ?_
   intro s' h hk hx hv
   have hd := decodeE_of_view hk.wf hv
   simp only at hd
-  rw [hd, decodeE_ext hx ht]; rfl
+  rw [hd, decodeE_ext hx ht, hx.ctx]; rfl
 
 theorem mkE_sort_runs (hI : IfaceOK P env fe) {s₀ : RState} {u : H} {U : Level}
     (hs : KOKL P env fe s₀) (hu : s₀.store.decodeL u = some U) :

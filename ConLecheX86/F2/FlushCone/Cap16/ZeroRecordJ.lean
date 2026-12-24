@@ -38,7 +38,7 @@ def AfterPre (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Fr
     (w : M3W (ICM M F11 Front Lw L)) (gw : BitVec 32) (aw : List (BitVec 64)) : Prop :=
   (∀ (S B : BitVec 64) (s : St L2) (g : DG (theOuterCM F11 Front M Lw)),
       (RV.img S B s g).tapp = g.w.img.tapp ∧ (RV.img S B s g).tlam = g.w.img.tlam ∧
-        (RV.img S B s g).tpi = g.w.img.tpi) ∧
+        (RV.img S B s g).tpi = g.w.img.tpi ∧ (RV.img S B s g).fl = g.w.img.fl ∧ (RV.img S B s g).old = g.w.img.old) ∧
     (∀ s : St L2, W.store s = s.core.store) ∧
     M3Pure (theFlushCM M F11 Front Lw L DF) W RV (dataCM M F11 Front Lw L scan) promote S B s' g' w ∧
     ConLecheX86.F2.Prove.Cap16.StepZero.WalkCond
@@ -264,7 +264,7 @@ noncomputable def theZeroCMJ (scan : BitVec 64 → BitVec 64 → St L2 → DG (t
       (argsOfLX8 M F11 Front Lw L W S B d s' g' w
         (argsOfLX M F11 Front Lw L W S B d s' g' w
           (argsOfE7 M F11 Front Lw L W S B d s' g' w
-            (argsOf M F11 Front Lw L W S B d s' g' w hk.1.krel.x.ok hk.1.krel.pair.ok
+            (argsOf M F11 Front Lw L W S B d s' g' w hk.1.krel.x.ok hk.1.krel.pair.ok.pair
               hk.1.side.rshape hk.1.side.qshape hk.1.lrel.ok hk.1.walkLen hk.2.wfit hk.1.lbvLen hk.1.lbvFit
               (ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.geom hk.2.mem.1.1) hk.1.geom
               hk.1.krel.t12.side1.ok hk.1.krel.t12.side2.ok)
@@ -274,6 +274,8 @@ noncomputable def theZeroCMJ (scan : BitVec 64 → BitVec 64 → St L2 → DG (t
       (pwmAccOf M hK) hk.2.mem.2.2.2.2.2.1 (longAccOf M hK)
       (ConLecheX86.F2.Prove.Kept.MemoTable.LongOK.len
         (ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.long hk.2.mem.1.1))
+      (lpuAccOf M hK) hk.2.mem.2.2.2.2.2.2.1.2.2.1 (askAccOf M hK) hk.2.mem.2.2.2.2.2.2.2.2.1.tabOK
+      (rkHot_len hk.2.mem.2.2.2.2.2.2.2.2.1) (lxAccOf M hK)
   acc_of := fun S B d s' g' w t hp hacc hS =>
     accOfP M F11 Front Lw L W DF scan S B d s' g' w t hM hp hacc hS
   sz := szOf M F11 Front Lw L
@@ -286,7 +288,7 @@ noncomputable def theZeroCMJ (scan : BitVec 64 → BitVec 64 → St L2 → DG (t
       (zsOf M F11 Front Lw L W S B d s' g' w).toZsArgsJ.toZsArgs gw aw) (fun hwc => ?_)
     obtain ⟨hscr, hF, hP, hI, hpst, hpins, hcapM, hpureW⟩ :=
       hv S B d s' g' w gw aw
-        ⟨fun S B s g => by rw [hRV S B s g]; exact ⟨rfl, rfl, rfl⟩,
+        ⟨fun S B s g => by rw [hRV S B s g]; exact ⟨rfl, rfl, rfl, rfl, rfl⟩,
           hWst, hp, hwc, hcapEnd S B s' g' w hp, hStImg S B s' g' w hp,
           hTRel S B d s' g' w gw aw hp⟩
         (hdecl S B s' g' w hp) (hlow S B s' g' w hp)

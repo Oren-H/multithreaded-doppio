@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.FieldTele
 public import ConLeche.Verify.EnvBound
 public import ConLecheX86.M4b.Proof.PosWalks
@@ -483,7 +482,7 @@ theorem denote_const_inv_cr' {st : Store} (hwf : st.WF) {h n us : Handle} {hP : 
 
 theorem denote_fvar_inv_cr' {st : Store} (hwf : st.WF) {h ty : Handle} {i : Nat} {hP : Expr}
     (hv : st.viewE? h = some (.fvar i ty)) (hd : st.decodeE h = some hP) :
-    ∃ tP, hP = .fvar i tP ∧ st.decodeE ty = some tP := by
+    ∃ tP, hP = .fvar (Store.numIn st.ctx h i) tP ∧ st.decodeE ty = some tP := by
   rw [decodeE_of_view hwf hv] at hd
   simp only [Option.map_eq_some_iff] at hd
   obtain ⟨x, hx, rfl⟩ := hd
@@ -628,7 +627,7 @@ theorem fvarTypeD_run_cr' {s₀ s' : σ} {h r : Handle} {hP : Expr}
     refine ⟨rfl, ?_⟩
     cases hP with
     | fvar k t =>
-      obtain ⟨ty, hv', -⟩ := decodeE_fvar_inv hd
+      obtain ⟨_, ty, -, hv', -⟩ := decodeE_fvar_inv hd
       rw [hv] at hv'; cases hv'; exact absurd rfl htg
     | _ => exact hd
 
@@ -692,11 +691,12 @@ theorem KStep_cr'.refl {s : σ} (h : StateOK s) : KStep_cr' s s :=
 theorem KStep_cr'.trans {a b c : σ} (h₁ : KStep_cr' a b) (h₂ : KStep_cr' b c) : KStep_cr' a c :=
   ⟨h₁.p.trans h₂.p, h₁.g.trans h₂.g⟩
 
-theorem KStep_cr'.of_grows {s : σ} {st' : Store} (hwf' : st'.WF)
+theorem KStep_cr'.of_grows {s : σ} {st' : Store} (hok : StateOK s) (hwf' : st'.WF)
     (hg : Kept.Grows (IndCtx.store s) st') : KStep_cr' s (IndCtx.setStore s st') := by
   have e := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨⟨?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩, ?_⟩
+  refine ⟨⟨⟨?_, ?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩, ?_⟩
   · rw [e]; exact hwf'
+  · rw [e]; exact hg.ext.ctx.trans hok.ctx
   · rw [e]; exact hg.ext
   · rw [e]; exact hg
 
@@ -730,24 +730,16 @@ theorem intern_run_cr' {v : Node} {s s' : σ} {h : Handle}
     obtain ⟨rfl, rfl⟩ := AM.pure_ok h4
     exact ⟨st', rfl, e3⟩
 
-/-- con-ron `internFVarE_run` (at `internE (.fvar k ty)`). -/
-theorem internE_fvar_run_cr' {s s' : σ} {k : Nat} {ty : Handle} {tyP : Expr} {h : Handle}
-    (hok : StateOK s) (hty : Store.decodeE (IndCtx.store s) ty = some tyP)
-    (hrun : internE (.fvar k ty) s = .ok (h, s')) :
-    KStep_cr' s s' ∧ Store.decodeE (IndCtx.store s') h = some (.fvar k tyP) := by
-  unfold internE at hrun
-  obtain ⟨st', hi, rfl⟩ := intern_run_cr' hrun
-  have h3 := mkFVar_spec hok.wf hty hi
-  have hg := Kept.intern_grows hok.wf (by simp only [Store.KidsOK, hty, Option.isSome_some]) hi
-  refine ⟨KStep_cr'.of_grows h3.1 hg, ?_⟩
-  rw [(hI (σ := σ)).store_set]; exact h3.2.2
-
 /-- con-ron `internFVarE_run`. -/
 theorem internFVarE_run_cr' {s s' : σ} {k : Nat} {ty : Handle} {tyP : Expr} {h : Handle}
     (hok : StateOK s) (hty : Store.decodeE (IndCtx.store s) ty = some tyP)
     (hrun : internFVarE k ty s = .ok (h, s')) :
-    KStep_cr' s s' ∧ Store.decodeE (IndCtx.store s') h = some (.fvar k tyP) :=
-  internE_fvar_run_cr' hok hty hrun
+    KStep_cr' s s' ∧ Store.decodeE (IndCtx.store s') h = some (.fvar k tyP) := by
+  obtain ⟨st', hi, rfl⟩ := intern_run_cr' (internFVarE_inv hrun).2
+  have h3 := mkFVar_spec hok.ctx hok.wf hty ((mkFVar_eq (internFVarE_inv hrun).1).trans hi)
+  have hg := Kept.intern_grows hok.wf (by simp only [Store.KidsOK, hty, Option.isSome_some]) hi
+  refine ⟨KStep_cr'.of_grows hok h3.1 hg, ?_⟩
+  rw [(hI (σ := σ)).store_set]; exact h3.2.2
 
 /-- con-ron `ExprOps.instantiate1Fast_run`, on our model (M3a's `inst1W_spec`). -/
 theorem instantiate1Fast_run_cr' {fuel : Nat} {s s' : σ} {e v r : Handle} {E V : Expr} {d : Nat}
@@ -758,7 +750,7 @@ theorem instantiate1Fast_run_cr' {fuel : Nat} {s s' : σ} {e v r : Handle} {E V 
   unfold instantiate1Fast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_cr' hrun
   obtain ⟨hwf', hg, hr⟩ := inst1W_spec hok.wf he hv hf
-  refine ⟨KStep_cr'.of_grows hwf' hg, ?_⟩
+  refine ⟨KStep_cr'.of_grows hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 /-- con-ron `ExprOps.instantiateListFast_run`, on our model (M3a's `instListW_spec'`): the
@@ -772,7 +764,7 @@ theorem instantiateListFastSh_run_cr' {fuel : Nat} {s s' : σ} {e r : Handle} {E
   unfold instantiateListFastSh at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_cr' hrun
   obtain ⟨hwf', hg, hr⟩ := instListW_spec' hok.wf he (argsDec_of_instLVec_cr' hacc) hf
-  refine ⟨KStep_cr'.of_grows hwf' hg, ?_⟩
+  refine ⟨KStep_cr'.of_grows hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]
   simpa only [List.toList_toArray] using hr
 
@@ -838,7 +830,7 @@ theorem openPisRawGoSh_run_cr' : ∀ (n : Nat) {acc : Array Handle} {ws : List E
       obtain ⟨dd, s₃, h4, h5⟩ := AM.bind_ok h3
       obtain ⟨p4, hdd⟩ := instantiateListFastSh_run_cr' hok hacc hd h4
       obtain ⟨fv, s₄, h6, h7⟩ := AM.bind_ok h5
-      obtain ⟨p6, hfv⟩ := internE_fvar_run_cr' p4.p.ok hdd h6
+      obtain ⟨p6, hfv⟩ := internFVarE_run_cr' p4.p.ok hdd h6
       have hacc2 : ExprOps.InstLVec (IndCtx.store s₄) (acc.push fv)
           (.fvar i (Expr.instantiateListC domP ws 0) :: ws) := by
         rw [instLVec_iff_cr', Array.toList_push, List.reverse_cons]
@@ -983,7 +975,7 @@ theorem namesAt_of_decode_cr' {st : Store} :
   | bvar i => intro _ _; trivial
   | fvar k t ih =>
     intro h hd
-    obtain ⟨ty, -, -, hty⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, -, -, hty⟩ := decodeE_fvar_inv hd
     exact ih hty
   | sort u => intro _ _; trivial
   | const n us =>
@@ -1153,9 +1145,42 @@ def fvarHeadP (e : Expr) : Option Nat :=
   | .fvar p _ => some p
   | _ => none
 
+/-- The number `r` that stands in a node and con-leche's number `p` of the same variable: one number below
+`2 ^ 29`, both at least `2 ^ 29` otherwise. -/
+def NumRel : Option Nat → Option Nat → Prop
+  | none, none => True
+  | some k, some p => (k < 2 ^ 29 ∧ p = k) ∨ (2 ^ 29 ≤ k ∧ 2 ^ 29 ≤ p)
+  | _, _ => False
+
+theorem NumRel.of_numIn {ctx : List Handle} (hctx : ctx = []) (h k : Nat) :
+    NumRel (some k) (some (Store.numIn ctx h k)) := by
+  subst hctx
+  by_cases hk : k < 2 ^ 29
+  · exact Or.inl ⟨hk, Store.numIn_nil hk⟩
+  · exact Or.inr ⟨Nat.le_of_not_lt hk, numIn_nil_ge (Nat.le_of_not_lt hk)⟩
+
+/-- **The motive's ordinal is con-leche's**, when every motive's variable has a number below `2 ^ 29`: no other
+variable is a motive in either reading. -/
+theorem NumRel.classOf {nP : Nat} {motPos : List Nat} (hm : ∀ m ∈ motPos, nP + m < 2 ^ 29) {k p : Nat}
+    (h : NumRel (some k) (some p)) :
+    ConLeche.classOfMotiveVar nP motPos k = ConLeche.classOfMotiveVar nP motPos p := by
+  rcases h with ⟨-, rfl⟩ | ⟨hk, hp⟩
+  · rfl
+  · have none_of : ∀ q, 2 ^ 29 ≤ q → ConLeche.classOfMotiveVar nP motPos q = none := by
+      intro q hq
+      unfold ConLeche.classOfMotiveVar
+      split
+      · rw [List.findIdx?_eq_none_iff]
+        intro m hmem
+        have := hm m hmem
+        simp only [beq_eq_false_iff_ne, ne_eq]
+        omega
+      · rfl
+    rw [none_of k hk, none_of p hp]
+
 theorem fvarHead_run {e : Handle} {eP : Expr} {s₀ s' : σ} {r : Option Nat}
     (hok : StateOK s₀) (hd : Store.decodeE (IndCtx.store s₀) e = some eP)
-    (hrun : Ind.fvarHead e s₀ = .ok (r, s')) : s' = s₀ ∧ r = fvarHeadP eP := by
+    (hrun : Ind.fvarHead e s₀ = .ok (r, s')) : s' = s₀ ∧ NumRel r (fvarHeadP eP) := by
   simp only [Ind.fvarHead] at hrun
   obtain ⟨hdh, s₁, h1, h2⟩ := AM.bind_ok hrun
   obtain ⟨rfl, hhd⟩ := getAppFn_run_cr' hok hd h1
@@ -1169,7 +1194,9 @@ theorem fvarHead_run {e : Handle} {eP : Expr} {s₀ s' : σ} {r : Option Nat}
     rw [ho k ty hv] at h6
     obtain ⟨rfl, rfl⟩ := AM.pure_ok h6
     obtain ⟨tP, hP, -⟩ := denote_fvar_inv_cr' hok.wf hv hhd
-    exact ⟨rfl, by simp [fvarHeadP, hP]⟩
+    refine ⟨rfl, ?_⟩
+    simp only [fvarHeadP, hP]
+    exact NumRel.of_numIn hok.ctx _ _
   · rw [ite_eq_right htg] at h4
     obtain ⟨rfl, rfl⟩ := AM.pure_ok h4
     refine ⟨rfl, ?_⟩
@@ -1177,11 +1204,11 @@ theorem fvarHead_run {e : Handle} {eP : Expr} {s₀ s' : σ} {r : Option Nat}
     split
     · rename_i p t hg
       rw [hg] at hhd
-      obtain ⟨ty, hv', -, -⟩ := decodeE_fvar_inv hhd
+      obtain ⟨_, ty, -, hv', -, -⟩ := decodeE_fvar_inv hhd
       rw [hv] at hv'
       cases hv'
       exact absurd rfl htg
-    · rfl
+    · trivial
 
 /-! ## `classReadMinor` -/
 
@@ -1348,7 +1375,7 @@ theorem filterMapM_ro_cr' {β : Type} {f : Handle → AM σ (Option β)} {g : Ex
       exact ⟨hs2, by simp [hg]⟩
 
 theorem classReadMinor_aux_cr' (nP : Nat) (motPos : List Nat) (d : Nat) (dom : Handle)
-    (domP : Expr) {s₀ s' : σ} {r : Option Ind.ClassSlot} (hok : StateOK s₀)
+    (domP : Expr) (hm : ∀ m ∈ motPos, nP + m < 2 ^ 29) {s₀ s' : σ} {r : Option Ind.ClassSlot} (hok : StateOK s₀)
     (hd : Store.decodeE (IndCtx.store s₀) dom = some domP)
     (hrun : Ind.classReadMinor nP motPos d dom s₀ = .ok (r, s')) :
     KStep_cr' s₀ s' ∧ ROp (fun q st r => dSlot st r = some q)
@@ -1375,17 +1402,23 @@ theorem classReadMinor_aux_cr' (nP : Nat) (motPos : List Nat) (d : Nat) (dom : H
   simp only [Option.bind_some]
   dsimp only at h4
   obtain ⟨hp, s₃, h5, h6⟩ := AM.bind_ok h4
-  obtain ⟨rfl, rfl⟩ := fvarHead_run p3.p.ok hconcl h5
+  obtain ⟨rfl, hrel⟩ := fvarHead_run p3.p.ok hconcl h5
   cases hfp : fvarHeadP conclP with
   | none =>
-    rw [hfp] at h6
+    rw [hfp] at hrel
+    cases hp with
+    | some _ => exact hrel.elim
+    | none =>
     obtain ⟨rfl, rfl⟩ := AM.pure_ok h6
     exact ⟨p3, rfl⟩
   | some p =>
-  rw [hfp] at h6
+  rw [hfp] at hrel
+  cases hp with
+  | none => exact hrel.elim
+  | some k =>
   simp only [Option.bind_some]
   dsimp only at h6
-  rw [classOfMotiveVar_eq] at h6
+  rw [classOfMotiveVar_eq, hrel.classOf hm] at h6
   cases hc : ConLeche.classOfMotiveVar nP motPos p with
   | none =>
     rw [hc] at h6
@@ -1416,7 +1449,8 @@ theorem classReadMinor_aux_cr' (nP : Nat) (motPos : List Nat) (d : Nat) (dom : H
   obtain ⟨rfl, v, hv, rfl⟩ := tagOf_run_cr' h11
   by_cases htg : (tagE_cr' v == ETag.const) = true
   · rw [ite_eq_left htg] at h12
-    obtain ⟨cn0, us0, rfl⟩ : ∃ a b, v = .const a b := by cases v <;> simp_all [tagE_cr']
+    obtain ⟨cn0, us0, rfl⟩ : ∃ a b, v = .const a b := by
+      cases v <;> first | exact ⟨_, _, rfl⟩ | exact absurd htg (by simp [tagE_cr'])
     obtain ⟨o, s₇, h13, h14⟩ := AM.bind_ok h12
     obtain ⟨rfl, ho⟩ := viewConst_run_cr' h13
     rw [ho cn0 us0 hv] at h14
@@ -1431,17 +1465,24 @@ theorem classReadMinor_aux_cr' (nP : Nat) (motPos : List Nat) (d : Nat) (dom : H
       obtain ⟨rr, t2, k2, z2⟩ := AM.bind_ok z1
       obtain ⟨rfl, hrr⟩ := piResult_run_cr' hs hty k2
       obtain ⟨o2, t3, k3, z3⟩ := AM.bind_ok z2
-      obtain ⟨rfl, rfl⟩ := fvarHead_run hs hrr k3
+      obtain ⟨rfl, hrel2⟩ := fvarHead_run hs hrr k3
       unfold ihP
       cases hf1 : fvarHeadP xP.fvarTypeD.piResult with
       | none =>
-        rw [hf1] at z3
+        rw [hf1] at hrel2
+        cases o2 with
+        | some _ => exact hrel2.elim
+        | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok z3
         exact ⟨rfl, rfl⟩
       | some p2 =>
-      rw [hf1] at z3
+      rw [hf1] at hrel2
+      cases o2 with
+      | none => exact hrel2.elim
+      | some k2' =>
       simp only [Option.bind_some]
       dsimp only at z3
+      rw [hrel2.classOf hm] at z3
       cases hc2 : ConLeche.classOfMotiveVar nP motPos p2 with
       | none =>
         rw [hc2] at z3
@@ -1466,14 +1507,25 @@ theorem classReadMinor_aux_cr' (nP : Nat) (motPos : List Nat) (d : Nat) (dom : H
       simp only [Option.bind_some]
       dsimp only at z4
       obtain ⟨o5, t5, k5, z5⟩ := AM.bind_ok z4
-      obtain ⟨rfl, rfl⟩ := fvarHead_run hs ha k5
+      obtain ⟨rfl, hrel5⟩ := fvarHead_run hs ha k5
       cases hf5 : fvarHeadP aP with
       | none =>
-        rw [hf5] at z5
+        rw [hf5] at hrel5
+        cases o5 with
+        | some _ => exact hrel5.elim
+        | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok z5
         exact ⟨rfl, rfl⟩
       | some f =>
-        rw [hf5] at z5
+        rw [hf5] at hrel5
+        cases o5 with
+        | none => exact hrel5.elim
+        | some k5' =>
+        obtain ⟨hlow, z5⟩ := AM.dunless_ok (AM.Never.fail _) z5
+        obtain rfl : f = k5' := by
+          rcases hrel5 with ⟨-, h⟩ | ⟨h, -⟩
+          · exact h
+          · omega
         obtain ⟨rfl, rfl⟩ := AM.pure_ok z5
         exact ⟨rfl, rfl⟩) fvs fvsP _ _ _ p3.p.ok hfvs h15
     subst hs8
@@ -1494,11 +1546,11 @@ theorem classReadMinor_aux_cr' (nP : Nat) (motPos : List Nat) (d : Nat) (dom : H
     · rfl
 
 theorem classReadMinor_spec (nP : Nat) (motPos : List Nat) (d : Nat) (dom : Handle)
-    (domP : Expr) :
+    (domP : Expr) (hm : ∀ m ∈ motPos, nP + m < 2 ^ 29) :
     PSpec σ (fun st => Store.decodeE st dom = some domP) (Ind.classReadMinor nP motPos d dom)
       (ROp (fun q st r => dSlot st r = some q) (ConLeche.classReadMinor nP motPos d domP)) := by
   intro s₀ s' r hok hd hrun
-  obtain ⟨k, h⟩ := classReadMinor_aux_cr' nP motPos d dom domP hok hd hrun
+  obtain ⟨k, h⟩ := classReadMinor_aux_cr' nP motPos d dom domP hm hok hd hrun
   exact ⟨k.p, h⟩
 
 /-! ## `ClassRead.classes`, `ClassRead.motiveSlot` -/
@@ -1730,7 +1782,7 @@ theorem classReadSlots_succ (nPc : ConLeche.Name → Nat) (np n : Nat) (motPos :
 
 theorem classReadSlot_aux_cr' (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (env : Env)
     (fe : EnvV) (np : Nat) (motPos : List Nat) (d : Nat) (dom : Handle) (domP : Expr)
-    {st₀ : Store} {s₀ s' : σ} {r : Option Ind.ClassSlot} (hok : StateOK s₀)
+    (hm : ∀ m ∈ motPos, np + m < 2 ^ 29) {st₀ : Store} {s₀ s' : σ} {r : Option Ind.ClassSlot} (hok : StateOK s₀)
     (hfe : EnvOKV st₀ fe env) (hg : Kept.Grows st₀ (IndCtx.store s₀))
     (hsh : dShape (IndCtx.store s₀) p = some pP)
     (hd : Store.decodeE (IndCtx.store s₀) dom = some domP) (hna : NamesAt_cr' st₀ domP)
@@ -1824,17 +1876,18 @@ theorem classReadSlot_aux_cr' (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (e
       · rename_i u hu; exact absurd hu (hns u)
       · rfl
     rw [e]
-    exact classReadMinor_aux_cr' np motPos d dom domP hok hd h4
+    exact classReadMinor_aux_cr' np motPos d dom domP hm hok hd h4
 
 theorem classReadSlot_spec (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (env : Env)
-    (fe : EnvV) (np : Nat) (motPos : List Nat) (d : Nat) (dom : Handle) (domP : Expr) :
+    (fe : EnvV) (np : Nat) (motPos : List Nat) (d : Nat) (dom : Handle) (domP : Expr)
+    (hm : ∀ m ∈ motPos, np + m < 2 ^ 29) :
     PSpec σ (fun st => dShape st p = some pP ∧ IFEnvOKS env fe st ∧ Store.decodeE st dom = some domP)
       (Ind.classReadSlot p fe np motPos d dom)
       (ROp (fun q st r => dSlot st r = some q)
         (slotP (ConLeche.classNPcOf pP (mkFEnv env)) np motPos d domP)) := by
   intro s₀ s' r hok hp hrun
   obtain ⟨hsh, hfe, hd⟩ := hp
-  obtain ⟨k, h⟩ := classReadSlot_aux_cr' p pP env fe np motPos d dom domP (st₀ := IndCtx.store s₀)
+  obtain ⟨k, h⟩ := classReadSlot_aux_cr' p pP env fe np motPos d dom domP hm (st₀ := IndCtx.store s₀)
     hok hfe (Kept.Grows.refl _) hsh hd (namesAt_of_decode_cr' hd) hrun
   exact ⟨k.p, h⟩
 
@@ -1858,21 +1911,21 @@ theorem motPos_step {st : Store} {slot : Ind.ClassSlot} {q : ConLeche.ClassSlot}
 theorem classReadSlots_aux_cr' (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (env : Env)
     (fe : EnvV) (np : Nat) {st₀ : Store} (hfe : EnvOKV st₀ fe env) :
     ∀ (n : Nat) (motPos : List Nat) (d : Nat) (e : Handle) (eP : Expr) (s₀ s' : σ)
-      (r : Option (List Ind.ClassSlot)), StateOK s₀ → Kept.Grows st₀ (IndCtx.store s₀) →
+      (r : Option (List Ind.ClassSlot)), (∀ m ∈ motPos, np + m < 2 ^ 29) → np ≤ d → StateOK s₀ → Kept.Grows st₀ (IndCtx.store s₀) →
       dShape (IndCtx.store s₀) p = some pP → Store.decodeE (IndCtx.store s₀) e = some eP →
       NamesAt_cr' st₀ eP → Ind.classReadSlots p fe np n motPos d e s₀ = .ok (r, s') →
       KStep_cr' s₀ s' ∧ ROp (fun q st r => r.mapM (dSlot st) = some q)
         (ConLeche.classReadSlots (ConLeche.classNPcOf pP (mkFEnv env)) np n motPos d eP)
-        (IndCtx.store s') r := by
+        (IndCtx.store s') r ∧ ∀ l, r = some l → l ≠ [] → d + l.length ≤ 2 ^ 29 := by
   intro n
   induction n with
   | zero =>
-    intro motPos d e eP s₀ s' r hok _ _ _ _ hrun
+    intro motPos d e eP s₀ s' r _ _ hok _ _ _ _ hrun
     simp only [Ind.classReadSlots] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
-    exact ⟨KStep_cr'.refl hok, [], by simp [ConLeche.classReadSlots], rfl⟩
+    exact ⟨KStep_cr'.refl hok, ⟨[], by simp [ConLeche.classReadSlots], rfl⟩, fun l hl h => absurd (Option.some.inj hl).symm h⟩
   | succ n ih =>
-    intro motPos d e eP s₀ s' r hok hg hsh hd hna hrun
+    intro motPos d e eP s₀ s' r hm hnd hok hg hsh hd hna hrun
     simp only [Ind.classReadSlots] at hrun
     obtain ⟨t, s₁, h0, h1⟩ := AM.bind_ok hrun
     obtain ⟨rfl, v, hv, rfl⟩ := tagOf_run_cr' h0
@@ -1886,12 +1939,12 @@ theorem classReadSlots_aux_cr' (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (
       rw [classReadSlots_succ]
       dsimp only at h3
       obtain ⟨os, s₃, h4, h5⟩ := AM.bind_ok h3
-      obtain ⟨p4, hos⟩ := classReadSlot_aux_cr' p pP env fe np motPos d dom domP hok hfe hg hsh
+      obtain ⟨p4, hos⟩ := classReadSlot_aux_cr' p pP env fe np motPos d dom domP hm hok hfe hg hsh
         hdd hna.1 h4
       cases os with
       | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok h5
-        refine ⟨p4, ?_⟩
+        refine ⟨p4, ?_, fun _ h => nomatch h⟩
         simp only [ROp] at hos
         simp [ROp, hos]
       | some slot =>
@@ -1908,6 +1961,16 @@ theorem classReadSlots_aux_cr' (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (
             | some rest => pure (some (slot :: rest))) s₃ = .ok (r, s') := by
         cases slot <;> exact ⟨_, hmp.symm, h5⟩
       obtain ⟨fv, s₄, h6, h7⟩ := AM.bind_ok h5
+      have hd29 := (internFVarE_inv h6).1
+      have hm' : ∀ m ∈ motPosP motPos d np q, np + m < 2 ^ 29 := by
+        intro m hmem
+        cases q with
+        | motive k =>
+          simp only [motPosP, List.mem_append, List.mem_singleton] at hmem
+          rcases hmem with h | rfl
+          · exact hm m h
+          · omega
+        | minor c n ihs => exact hm m hmem
       obtain ⟨p6, hfv⟩ := internFVarE_run_cr' p4.p.ok (decodeE_ext p4.p.ext hdd) h6
       obtain ⟨b2, s₅, h8, h9⟩ := AM.bind_ok h7
       have hb3 : Store.decodeE (IndCtx.store s₄) body = some bodyP :=
@@ -1917,24 +1980,31 @@ theorem classReadSlots_aux_cr' (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (
       obtain ⟨o2, s₆, h10, h11⟩ := AM.bind_ok h9
       have hna2 : NamesAt_cr' st₀ (bodyP.instantiate1 (.fvar d domP) 0) :=
         NamesAt_cr'.instantiate1 (v := .fvar d domP) hna.1 bodyP 0 hna.2
-      obtain ⟨p10, ho2⟩ := ih (motPosP motPos d np q) (d + 1) b2 _ _ _ _ p8.p.ok (hg.trans p48.g)
+      obtain ⟨p10, ho2, hlow⟩ := ih (motPosP motPos d np q) (d + 1) b2 _ _ _ _ hm' (by omega) p8.p.ok (hg.trans p48.g)
         (dShape_ext_cr' p48.p.ext _ _ hsh) hb2 hna2 h10
       cases o2 with
       | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok h11
-        refine ⟨p48.trans p10, ?_⟩
+        refine ⟨p48.trans p10, ?_, fun _ h => nomatch h⟩
         simp only [ROp] at ho2
         simp [ROp, ho2]
       | some rest =>
       obtain ⟨qs, hqs, hrest⟩ := ho2
       obtain ⟨rfl, rfl⟩ := AM.pure_ok h11
-      refine ⟨p48.trans p10, ?_⟩
+      refine ⟨p48.trans p10, ?_, fun l hl _ => ?_⟩
+      rotate_left
+      · obtain rfl := Option.some.inj hl
+        simp only [List.length_cons]
+        rcases Nat.eq_zero_or_pos rest.length with h0 | h0
+        · omega
+        · have := hlow rest rfl (List.ne_nil_of_length_pos h0)
+          omega
       refine ⟨q :: qs, by rw [hqs]; rfl, ?_⟩
       simp only [List.mapM_cons, dSlot_ext (p6.p.ext.trans (p8.p.ext.trans p10.p.ext)) _ _ hsl,
         hrest, Option.bind_eq_bind, Option.bind_some, Option.pure_def]
     · rw [ite_eq_right htg] at h1
       obtain ⟨rfl, rfl⟩ := AM.pure_ok h1
-      refine ⟨KStep_cr'.refl hok, ?_⟩
+      refine ⟨KStep_cr'.refl hok, ?_, fun _ h => nomatch h⟩
       show _ = none
       cases eP with
       | forallE a b =>
@@ -1947,14 +2017,14 @@ theorem classReadSlots_aux_cr' (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (
 theorem classReadSlots_spec (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (env : Env)
     (fe : EnvV) (np : Nat) :
     ∀ (n : Nat) (motPos : List Nat) (d : Nat) (e : Handle) (eP : Expr),
-    PSpec σ (fun st => dShape st p = some pP ∧ IFEnvOKS env fe st ∧ Store.decodeE st e = some eP)
+    (∀ m ∈ motPos, np + m < 2 ^ 29) → np ≤ d → PSpec σ (fun st => dShape st p = some pP ∧ IFEnvOKS env fe st ∧ Store.decodeE st e = some eP)
       (Ind.classReadSlots p fe np n motPos d e)
       (ROp (fun q st r => r.mapM (dSlot st) = some q)
         (ConLeche.classReadSlots (ConLeche.classNPcOf pP (mkFEnv env)) np n motPos d eP)) := by
-  intro n motPos d e eP s₀ s' r hok hp hrun
+  intro n motPos d e eP hm hnd s₀ s' r hok hp hrun
   obtain ⟨hsh, hfe, hd⟩ := hp
-  obtain ⟨k, h⟩ := classReadSlots_aux_cr' p pP env fe np (st₀ := IndCtx.store s₀) hfe n motPos d e eP
-    s₀ s' r hok (Kept.Grows.refl _) hsh hd (namesAt_of_decode_cr' hd) hrun
+  obtain ⟨k, h, -⟩ := classReadSlots_aux_cr' p pP env fe np (st₀ := IndCtx.store s₀) hfe n motPos d e eP
+    s₀ s' r hm hnd hok (Kept.Grows.refl _) hsh hd (namesAt_of_decode_cr' hd) hrun
   exact ⟨k.p, h⟩
 
 /-! ## `classReadRecCls` -/
@@ -1963,7 +2033,7 @@ def recClsP (nP : Nat) (motPos : List Nat) (rc : ConLeche.RecShape) : Option Nat
   (ConLeche.openPisAtFvars (rc.mI + 1) rc.cvR.type 0).bind fun (_, concl) =>
     (fvarHeadP concl).bind fun p => ConLeche.classOfMotiveVar nP motPos p
 
-theorem classReadRecCls_spec (nP : Nat) (motPos : List Nat) :
+theorem classReadRecCls_spec (nP : Nat) (motPos : List Nat) (hm : ∀ m ∈ motPos, nP + m < 2 ^ 29) :
     ∀ (recs : List Ind.RecShape) (recsP : List ConLeche.RecShape),
     PSpec σ (fun st => recs.mapM (dRec st) = some recsP)
       (Ind.classReadRecCls nP motPos recs) (RV (recsP.mapM (recClsP nP motPos))) := by
@@ -2011,20 +2081,26 @@ theorem classReadRecCls_spec (nP : Nat) (motPos : List Nat) :
     obtain ⟨fvsP, conclP, hq, -, hconcl⟩ := denoteOpen_some_inv_cr' ho
     dsimp only at h2
     obtain ⟨hp, s₂, h3, h4⟩ := AM.bind_ok h2
-    obtain ⟨rfl, rfl⟩ := fvarHead_run p1.ok hconcl h3
+    obtain ⟨rfl, hrel⟩ := fvarHead_run p1.ok hconcl h3
     have hrc : recClsP nP motPos rcP = (fvarHeadP conclP).bind fun p =>
         ConLeche.classOfMotiveVar nP motPos p := by
       simp [recClsP, hq]
     rw [hrc]
     cases hfp : fvarHeadP conclP with
     | none =>
-      rw [hfp] at h4
+      rw [hfp] at hrel
+      cases hp with
+      | some _ => exact hrel.elim
+      | none =>
       obtain ⟨rfl, rfl⟩ := AM.pure_ok h4
       exact ⟨p1, by simp [RV]⟩
     | some p =>
-    rw [hfp] at h4
+    rw [hfp] at hrel
+    cases hp with
+    | none => exact hrel.elim
+    | some k =>
     dsimp only at h4
-    rw [classOfMotiveVar_eq] at h4
+    rw [classOfMotiveVar_eq, hrel.classOf hm] at h4
     simp only [Option.bind_some]
     cases hc : ConLeche.classOfMotiveVar nP motPos p with
     | none =>
@@ -2101,8 +2177,8 @@ theorem classRead_spec (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (env : En
   simp only [Option.bind_some]
   dsimp only at h2
   obtain ⟨os, s₂, h3, h4⟩ := AM.bind_ok h2
-  obtain ⟨p3, hos⟩ := classReadSlots_aux_cr' p pP env fe nP (st₀ := IndCtx.store s₀) hfe
-    (rc0.rP - nP) [] nP body bodyP _ _ _ p1.p.ok p1.g (dShape_ext_cr' p1.p.ext _ _ hsh) hbody
+  obtain ⟨p3, hos, hlow⟩ := classReadSlots_aux_cr' p pP env fe nP (st₀ := IndCtx.store s₀) hfe
+    (rc0.rP - nP) [] nP body bodyP _ _ _ (fun _ h => nomatch h) (Nat.le_refl _) p1.p.ok p1.g (dShape_ext_cr' p1.p.ext _ _ hsh) hbody
     (NamesAt_cr'.openPisAtFvars nP hq (namesAt_of_decode_cr' hty)) h3
   rw [hrP]
   cases os with
@@ -2123,11 +2199,17 @@ theorem classRead_spec (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (env : En
     exact motive_filter_eq hsl (fun o => match o with | some (.motive _) => true | _ => false)
       (fun o => match o with | some (.motive _) => true | _ => false)
       (fun _ => rfl) (fun _ => rfl)
+  have hm : ∀ m ∈ mT, nP + m < 2 ^ 29 := by
+    intro m hmem
+    rw [← hT] at hmem
+    have hlt := List.mem_range.mp (List.mem_filter.mp hmem).1
+    have := hlow slots rfl (List.ne_nil_of_length_pos (by omega))
+    omega
   subst hmT
   rw [mapM_option_congr_cr' (g := recClsP nP mT) ?_]
   · obtain ⟨o2, s₃, h5, h6⟩ := AM.bind_ok h4
     have p13 := p1.p.trans p3.p
-    obtain ⟨p5, ho2⟩ := classReadRecCls_spec nP mT (rc0 :: rest) (rc0P :: restP) _ _ _
+    obtain ⟨p5, ho2⟩ := classReadRecCls_spec nP mT hm (rc0 :: rest) (rc0P :: restP) _ _ _
       p3.p.ok (DExt.list_cr' dRec_ext_cr' p13.ext _ _ hrecs) h5
     simp only [RV] at ho2
     subst ho2

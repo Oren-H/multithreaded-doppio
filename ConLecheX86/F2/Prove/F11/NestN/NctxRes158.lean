@@ -37,7 +37,6 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

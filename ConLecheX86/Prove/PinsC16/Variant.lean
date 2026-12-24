@@ -1,6 +1,4 @@
 import ConLecheX86.Prove.PinsC16.Spec
-import ConLecheX86Text.Pins1b
-import ConLecheX86Text.Checker3C16
 import X86WP.Heap.LendContract
 import ConLecheX86.Pilot.WordArrays
 import ConLecheX86.Prove.Pins.Variant
@@ -25,53 +23,6 @@ pn_variant:
   movq 840(%r14), %rax
   leaq 0(%rax,%rdi), %rax
   retq⸩
-
-def b1 : Program := ⸨prog|
-pn_variant__new:
-  jne pn_variant__none
-  pushq %rbx
-  pushq %rbp
-  pushq %r12
-  pushq %r13
-  subq $8, %rsp
-  movq %rdi, %r13
-  movq 856(%r14), %rbx
-  movq 1424(%r14), %rcx
-  subq %rbx, %rcx
-  jb pn_variant__end
-  cmpq $8, %rcx
-  jb pn_variant__end
-  subq $8, %rcx
-  movq 1416(%r14), %rsi
-  movq (%rsi,%rbx), %rbp
-  cmpq %rcx, %rbp
-  ja pn_variant__end
-  cmpq $8, %r13
-  jae cl_exhausted
-  cmpq $4194288, %rbp
-  ja cl_exhausted
-  leaq 8(%rsi,%rbx), %rsi
-  movq 840(%r14), %rdi
-  addq $2097152, %rdi
-  movq %rbp, %rcx
-  shrq $3, %rcx
-  xorl %edx, %edx
-  testq %rcx, %rcx
-  je pn_variant__tail⸩
-
-def b2 : Program := ⸨prog|
-pn_variant__q:
-  movq (%rsi,%rdx,8), %r8
-  movq %r8, (%rdi,%rdx,8)
-  addq $1, %rdx
-  cmpq %rcx, %rdx
-  jne pn_variant__q⸩
-
-def b3 : Program := ⸨prog|
-pn_variant__tail:
-  leaq 0(,%rcx,8), %rdx
-  cmpq %rbp, %rdx
-  je pn_variant__copied⸩
 
 def b4 : Program := ⸨prog|
 pn_variant__b:
@@ -118,8 +69,6 @@ def b7 : Program := ⸨prog|
 pn_variant__none:
   xorl %eax, %eax
   retq⸩
-
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7
 
 /-! ## The ghost values of the parse path -/
 
@@ -203,9 +152,6 @@ theorem shl11 {r : BitVec 64} {k : Nat} (h : r.toNat = k) (_hk : k < 8) :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, h, Nat.shiftLeft_eq]
   omega
-
-theorem shr3 {L : Nat} (hL : L < 2 ^ 64) : (BitVec.ofNat 64 L >>> 3).toNat = L / 8 := by
-  rw [BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hL, Nat.shiftRight_eq_div_pow]
 
 /-- The slice fits: `L ≤ size - next - 8` unsigned. -/
 theorem fit_of {a b c : Nat} (ha : a < 2 ^ 64) (hb : b + 8 ≤ a) (hc : c < 2 ^ 64)

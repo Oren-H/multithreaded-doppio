@@ -1,6 +1,5 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M2.Ext
 import ConLeche.Kernel.Install
 import ConLeche.Semantics.Bridge.Sound
@@ -158,7 +157,7 @@ private theorem declTables_ctor {t : ProjTable} (ht : t ∈ declTables d) :
   | _ => simp [declTables] at ht
 
 /-- In a list of constants with pairwise distinct names, each is the one found under its name. -/
-private theorem find?_self_of_nodup {c : ConstantInfo} :
+theorem find?_self_of_nodup {c : ConstantInfo} :
     ∀ {L : List ConstantInfo}, (L.map (·.name)).Nodup → c ∈ L → L.find? (·.name == c.name) = some c
   | [], _, h => nomatch h
   | x :: L, hn, h => by

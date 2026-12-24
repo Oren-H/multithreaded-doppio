@@ -56,10 +56,6 @@ open X86WP X86WP.Heap X86WP.Heap.SepProp
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.G2.AbsSorts (memRegion_join)
 
-/-- **The second list's base as a BitVec equation**, from the `toNat` one the callee's `out` fact gives. The
-area's pure fact reads `rt2.toNat = (rt + 56).toNat + round8 (4 * |vs|)`;
-`rec_two_lists` asks for `rt2 = rt + 56 + ofNat (round8 (4 * |vs|))`. The two differ by a wrap, which the room's
-own bound rules out: everything here lies under `a.rl < 2 ^ 64`. -/
 theorem rt2_of_toNat {rt rt2 : BitVec 64} {n : Nat}
     (h : rt2.toNat = (rt + 56#64).toNat + n) (h56 : (rt + 56#64).toNat = rt.toNat + 56)
     (hfit : rt.toNat + 56 + n < 2 ^ 64) :
@@ -79,8 +75,6 @@ theorem region_split_two {rt rt2 rt' : BitVec 64} {n m : Nat}
     memRegion_join rt 56 (n + m) (rt + 56#64) (by first | rfl | bv_omega) (by omega)
   rw [hlen, e1, e2, Nat.add_assoc]
 
-/-- `region_split_two` taking the context as it stands, as `rec_span_two_toNat` does: the two callees' `out`
-facts in their `toNat` form and the room's bound, with no arithmetic at the call site. -/
 theorem region_split_two_toNat {rt rt2 rt' : BitVec 64} {vs ws : List (BitVec 32)}
     (h56 : (rt + 56#64).toNat = rt.toNat + 56)
     (h2 : rt2.toNat = (rt + 56#64).toNat + round8 (4 * vs.length))

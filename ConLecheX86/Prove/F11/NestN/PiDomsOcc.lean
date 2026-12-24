@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F11.NestN.Forms
 import ConLecheX86.Prove.F11.Nest.EForm
-import ConLecheX86.Prove.F11.NestN.UniformCode
 import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.Prove.F11.G4Callees
 import ConLecheX86.Prove.F7.KFacts
@@ -17,7 +16,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.NestN
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.NestN.UniCode (code code_eq_text)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 namespace PD
@@ -212,7 +210,7 @@ theorem frame7s {lo p : BitVec 64} (h : lo.toNat + 56 ≤ (p + 56#64).toNat) :
   rw [e1, e2, e3, e4, e5, e6, e7]
 
 theorem ext_trans {a b c : Store} (h1 : a.Ext b) (h2 : b.Ext c) : a.Ext c :=
-  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap⟩
+  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap, h2.ctx.trans h1.ctx⟩
 
 /-! ## The cuts -/
 
@@ -224,7 +222,7 @@ macro_rules
   | `(tactic| pdrop $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 end PD

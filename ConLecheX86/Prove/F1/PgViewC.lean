@@ -45,10 +45,6 @@ theorem LOK.toC {p : PState} {wi : LImg} (h : LOK p wi) : LOKc (2 ^ 28) p wi :=
   ⟨h.lit, h.lr, h.areas, h.sbuf, Nat.le_refl _, h.xle, h.ord, h.lw32, h.nn0, h.ib0, h.bb64, h.db64, h.dcap32⟩
 
 omit [XHost] in
-theorem LOKc.toLOK {p : PState} {wi : LImg} (h : LOKc (2 ^ 28) p wi) : LOK p wi :=
-  ⟨h.lit, h.lr, h.areas, h.sbuf, h.xle, h.ord, h.lw32, h.nn0, h.ib0, h.bb64, h.db64, h.dcap32⟩
-
-omit [XHost] in
 /-- An expression line keeps `LOKc`. -/
 theorem LOKc.keepE {cap : Nat} {p p' : PState} {i : Nat} {r : ExprRec} {wi : LImg} (hk : LOKc cap p wi)
     (he : exprEntry p i r = .ok p') : LOKc cap p' wi :=
@@ -97,8 +93,5 @@ def lineFc (cap : Nat) : RestFam where
   keep := LKeepC
   keep_refl := LKeepC.refl
   keep_trans := LKeepC.trans
-
-theorem lineFc_cells (cap : Nat) (S : BitVec 64) (wi : LImg) : (lineFc cap).cells S wi = LCellsC cap S wi := rfl
-theorem lineFc_ro (cap : Nat) : (lineFc cap).ro = LRo := rfl
 
 end ConLecheX86.Prove.F1.PgView

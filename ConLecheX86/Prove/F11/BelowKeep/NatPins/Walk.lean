@@ -58,24 +58,6 @@ theorem internNameT_extTop : ∀ (N : Name) {st st' : Store} {h : Handle},
     · next hi₁ => exact (internNameT_extTop p hi₁).trans' (internN_extTop hi)
     · exact nomatch hi
 
-/-- **A list of names.** -/
-theorem internNamesT_extTop : ∀ (Ns : List Name) {st st' : Store} {hs : List Handle},
-    NatPins.internNamesT Ns st = some (hs, st') → ExtTop st st'
-  | [], _, _, _, hi => by
-    simp only [NatPins.internNamesT, Option.some.injEq, Prod.mk.injEq] at hi
-    rw [hi.2]
-  | N :: Ns, _, _, _, hi => by
-    simp only [NatPins.internNamesT] at hi
-    split at hi
-    · next hi₁ =>
-      split at hi
-      · next hi₂ =>
-        simp only [Option.some.injEq, Prod.mk.injEq] at hi
-        rw [← hi.2]
-        exact (internNameT_extTop N hi₁).trans' (internNamesT_extTop Ns hi₂)
-      · exact nomatch hi
-    · exact nomatch hi
-
 /-- **`internLevelT` extends the store.** -/
 theorem internLevelT_extTop : ∀ (u : Level) {st st' : Store} {h : Handle},
     NatPins.internLevelT u st = some (h, st') → ExtTop st st'
@@ -137,6 +119,23 @@ theorem internLsT_extTop {us : List Level} {st st' : Store} {h : Handle}
   · next hi₁ => exact (internLevelsT_extTop us hi₁).trans' (internLs_extTop hi)
   · exact nomatch hi
 
+/-- **`mkFVar` extends the store.** -/
+theorem mkFVar_extTop {st st' : Store} {i : Nat} {ty h : Handle} (hi : st.mkFVar i ty = some (h, st')) : ExtTop st st' :=
+  internE_extTop (ConLecheX86.Link.mkFVar_ok hi).2
+
+/-- **`mkVarAs` extends the store**: it makes a variable, or finds the one that means the number. -/
+theorem mkVarAs_extTop {st st' : Store} {i : Nat} {ty h : Handle} (hi : NatPins.mkVarAs st i ty = some (h, st')) : ExtTop st st' := by
+  unfold NatPins.mkVarAs at hi
+  split at hi
+  · exact mkFVar_extTop hi
+  split at hi
+  · cases hi; exact ExtTop.refl _
+  split at hi
+  · cases hi; exact ExtTop.refl _
+  split at hi
+  · exact mkFVar_extTop hi
+  · cases hi
+
 /-- **The term intern, with its memo.** The memo is threaded but never read into the store, so the statement
 quantifies over both memos and says nothing about them. -/
 theorem internExprGo_extTop : ∀ (e : Expr) {st st' : Store} {m m' : NatPins.EMemo} {h : Handle},
@@ -157,7 +156,7 @@ theorem internExprGo_extTop : ∀ (e : Expr) {st st' : Store} {m m' : NatPins.EM
       · next hi₂ =>
         simp only [Option.some.injEq, Prod.mk.injEq] at hi
         rw [← hi.2.1]
-        exact (internExprGo_extTop ty hi₁).trans' (internE_extTop hi₂)
+        exact (internExprGo_extTop ty hi₁).trans' (mkVarAs_extTop hi₂)
       · exact nomatch hi
     · exact nomatch hi
   | .sort u, _, _, _, _, _, hi => by
@@ -464,17 +463,6 @@ theorem substConstAllGo_extTop {n r : Handle} (e : Handle) {st st' : Store} {m m
     {e' : Handle} (hi : NatPins.substConstAllGo n r st m e = some (e', st', m')) :
     ExtTop st st' := substConstAllGo_xt e hi (ExtTop.refl _)
 
-/-- **The walk under binders** (a fresh memo). -/
-theorem substConstAllH_extTop {n r e : Handle} {st st' : Store} {e' : Handle}
-    (hi : NatPins.substConstAllH n r e st = some (e', st')) : ExtTop st st' := by
-  simp only [NatPins.substConstAllH] at hi
-  split at hi
-  · next hi₁ =>
-    simp only [Option.some.injEq, Prod.mk.injEq] at hi
-    rw [← hi.2]
-    exact substConstAllGo_extTop e hi₁
-  · exact nomatch hi
-
 /-- **A list, by the walk under binders, one memo threaded through.** -/
 theorem substConstAllListGo_extTop {n r : Handle} : ∀ (es : List Handle) {st st' : Store}
     {m m' : NatPins.HMemo} {es' : List Handle},
@@ -598,7 +586,7 @@ theorem entH_sext (anonH lzH : Handle) (tab : Array Pins.HVal) (en : Pins.PEnt) 
       sext_bind (hL _) (fun _ => sext_pure _)))
   | lp _ => exact sext_bind (sext_need _) (fun _ => sext_bind (hL _) (fun _ => sext_pure _))
   | b _ => exact sext_bind (hE _) (fun _ => sext_pure _)
-  | f _ _ => exact sext_bind (sext_need _) (fun _ => sext_bind (hE _) (fun _ => sext_pure _))
+  | f _ _ => exact sext_bind (sext_need _) (fun _ => sext_bind (sext_lift mkFVar_extTop) (fun _ => sext_pure _))
   | s _ => exact sext_bind (sext_need _) (fun _ => sext_bind (hE _) (fun _ => sext_pure _))
   | c _ _ =>
     exact sext_bind (sext_need _) (fun _ => sext_bind (sext_need _) (fun _ =>
@@ -698,10 +686,6 @@ theorem cext_bind {α β : Type} {c : WM C.CS α} {f : α → WM C.CS β} (hc : 
 
 /-- A give-up never answers, so it keeps everything. -/
 theorem cext_exitW {α : Type} (x : Exit) : CExt C (NatPins.exitW (σ := C.CS) (α := α) x) := by
-  intro s s' a h
-  exact nomatch h
-
-theorem cread_exitW {α : Type} (x : Exit) : CRead C (NatPins.exitW (σ := C.CS) (α := α) x) := by
   intro s s' a h
   exact nomatch h
 

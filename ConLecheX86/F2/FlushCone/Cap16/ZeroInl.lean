@@ -27,9 +27,9 @@ open ConLecheX86.F2.Prove.Cap16.StepZero (WalkCond)
 open ConLecheX86.F2.Prove.Cap16.ZeroAfter (ZavPre)
 
 theorem inlineOK_of_node? {st st' : Store} {a l : Handle}
-    (ha : st'.node? a = st.node? a) (hl : st'.node? l = st.node? l)
+    (ha : st'.node? a = st.node? a) (hl : st'.node? l = st.node? l) (hc : st'.ctx = st.ctx)
     (h : ConLecheX86.Link.InlineOK st a l) : ConLecheX86.Link.InlineOK st' a l :=
-  ConLecheX86.Link.InlineOK.of_node? ha hl h
+  ConLecheX86.Link.InlineOK.of_node? ha hl hc h
 
 section
 variable [XHost] (M : LMap) {L2 : Lim2} (F11 Front : Outer L2) (Lw : Nat) {rd : ConLecheX86.Model.Parse.LineReader}
@@ -65,6 +65,8 @@ theorem zavInl_of (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOute
     intro h hh
     rw [← hWst']
     exact hNode h (hbelow h hh)
+  have hctx : w.st2.ctx = w.s.core.store.ctx := by
+    rw [← hWst']; exact hM3.2.2.2.2.2.1.2.1.low.2
   subst hs
   have hstore : (szOf M F11 Front Lw L S B d
         (ConLecheX86.F2.Prove.Cap16.PartStep.afterSt w.s w.g.o.2.promoTop.toNat w.st2 w.rho) g' w).rs.store
@@ -85,7 +87,7 @@ theorem zavInl_of (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOute
     rw [hr]
     exact hNode' h hh
   rw [hstore, hinl2]
-  exact inlineOK_of_node? (key _ hwk.2.1) (key _ hwk.2.2) hinl
+  exact inlineOK_of_node? (key _ hwk.2.1) (key _ hwk.2.2) hctx hinl
 
 end
 

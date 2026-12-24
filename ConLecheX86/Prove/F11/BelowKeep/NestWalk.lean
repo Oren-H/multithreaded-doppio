@@ -332,17 +332,9 @@ theorem dkx_nestContKey (fuel : Nat) :
     DKX (@nestContKey RState T.I mode fe ctx fuel prog kb n us ds nPc cty ns) :=
   dkx_nestContKey_of T mode fe ctx fuel (dkx_nestContNew T hT mode fe ctx fuel)
 
-include hT in
-theorem dkx_nestCont (fuel : Nat) :
-    ∀ (prog : List NestHole) (kb : Nat) (n us : Handle) (args : List Handle) (ns : NestState),
-    DKX (@nestCont RState T.I mode fe ctx fuel prog kb n us args ns) :=
-  dkx_nestCont_of T hT mode fe ctx fuel (dkx_nestContKey T hT mode fe ctx fuel)
-
 /-! ## `nestSeeds`, the row's clause -/
 
 include hT in
-/-- **`nestSeeds` keeps the declaration words** (`h_nest` of `dkx_checkBlockPass`, at every argument the pass
-calls it with): each seed's container instance walked through `nestContKey` at the empty frame stack. -/
 theorem dkx_nestSeeds : ∀ (seeds : List (NestKey × Nat)) (ns : NestState),
     DKX (@nestSeeds RState T.I mode fe ctx seeds ns) := by
   have hK := dkx_nestContKey T hT mode fe ctx

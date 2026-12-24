@@ -21,7 +21,7 @@ namespace ConLecheX86.F2.Prove.Head
 
 variable [XHost] {V : KView} {wm : WMem V} {Gd : Nat → Expr → Prop} {Lv : EnvV → Store → Handle → Expr → Expr → Prop} {lr : EnvV → Handle → Handle → Array Handle → RM Handle}
 
-/-- The cuts of `wm_inst`: the entry; before the slot that lies `j` below the top; behind it; the large term; its walk with a generation of its own. -/
+/-- The cuts of `wm_inst`: the entry; before the slot that lies `j` below the top; behind it; the large term; its walk with a number of its own. -/
 inductive InCut (V : KView)
   | entry
   | loop (j : Nat) (A1 : Area) (nt1 : BitVec 64) (σ1 : RState) (x1 : KImg V) (φ1 : Nat)
@@ -122,7 +122,7 @@ theorem inst_entry {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK 
   obtain ⟨nd, hv⟩ : ∃ nd, y.σ.store.viewE? y.a.a.t = some nd := ConLecheX86.Link.IotaRec.viewE_isSome_of_decodeE d1
   have hlive : LiveE y.σ.store y.a.a.t := by show (y.σ.store.viewE? y.a.a.t).isSome; rw [hv]; rfl
   obtain ⟨hf0, hf3, hflen, hflt, hf32⟩ := live_facts hrep.1 hlive
-  have hB : WrOK t.regs.r15.toBitVec (4 * y.x.img.us.length) := h15 ▸ hka.1.2.1
+  have hB : RdOK t.regs.r15.toBitVec (4 * y.x.img.us.length) := h15 ▸ hka.1.2.1
   have hS : WrOK t.regs.r14.toBitVec 4096 := by rw [h14]; exact hka.1.1
   have hrd : RdOK t.regs.rsp.toBitVec 8 := by
     obtain ⟨h1, -⟩ : StackAt 0 t.regs.rsp.toBitVec := StackArea.guard (slack := 0) harea (by have := harea.1; omega)
@@ -142,7 +142,7 @@ theorem inst_entry {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK 
     rw [hdi] at h0
     have hl0 : y.σ.store.lbr y.a.a.t ≠ 0 := lbr_ne_zero hrep.1 hv h0
     have hlim : y.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by simpa [BitVec.ult] using hg
-    have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+    have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
     have hrspN := t.regs.rsp.toBitVec.isLt
     rw [memRegion_split_below (r := t.regs.rsp.toBitVec) (n := 24) (by omega)]
     obtain ⟨hsr, hsw⟩ : StackAt 24 t.regs.rsp.toBitVec := StackArea.guard harea (show y.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat by omega)
@@ -304,6 +304,15 @@ theorem argsDec_of {st : Store} {A : Area} {e n : Nat} (hn : n ≤ e) (h : ∀ j
     simp only [Area.hsBelow, List.getElem_toArray, List.getElem_map, List.getElem_range]; congr 1; omega
   rw [Array.getElem_map, e1, hX]; rfl
 
+/-- The slots below the top that the term asks for are enough for it. -/
+theorem InY.covers {n : Nat} {y : KArgs V (ArA InA)} {t s : MachineData} {A1 : Area} {nt1 : BitVec 64} {σ1 : RState} {x1 : KImg V} {φ1 : Nat} (hy : InY Gd Lv n y t)
+    (hs : InSt wm Gd Lv y t A1 nt1 σ1 x1 φ1 s) {m : Nat} (hm : m = InN y) : Covers σ1.store y.a.a.t m := by
+  obtain ⟨bt, hi, T, Vs, d1, dsat, -⟩ := hy.env
+  intro E hE
+  rw [ConLecheX86.Link.decodeE_ext hs.ext d1] at hE
+  cases hE
+  exact bounded_iff.mpr (Nat.le_of_eq (((ConLecheX86.Link.lbr_spec hy.wf d1).2 dsat).symm.trans hm.symm))
+
 theorem InY.e1024 {n : Nat} {y : KArgs V (ArA InA)} {t s : MachineData} {A1 : Area} {nt1 : BitVec 64} {σ1 : RState} {x1 : KImg V} {φ1 : Nat} (hy : InY Gd Lv n y t)
     (hs : InSt wm Gd Lv y t A1 nt1 σ1 x1 φ1 s) : y.a.a.e ≤ 1024 := by
   have hln : 1 ≤ InN y := Nat.pos_of_ne_zero hs.lbr0
@@ -352,7 +361,7 @@ theorem inst_loop {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK G
   have hb15 : s.regs.r15.toBitVec = y.B := by rw [hs.r15]; exact hy.h15
   have hbb : s.regs.rbp.toBitVec = y.a.b := by rw [hs.rbp]; exact hy.hbp
   have hrspN := t.regs.rsp.toBitVec.isLt
-  have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
+  have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
   have hrs : (t.regs.rsp.toBitVec - 24#64).toNat = t.regs.rsp.toBitVec.toNat - 24 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   have hl1 : (A1.hp.drop (y.a.a.e - j)).length = 2048 - (y.a.a.e - j) := by rw [List.length_drop, hs.awf.hp]
@@ -430,7 +439,7 @@ theorem inst_loop {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK G
 
 set_option maxHeartbeats 16000000 in
 theorem inst_next {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd (Lv fe)) (hN : ∀ {n X}, Gd n X → NoSat X) (hlr : ∀ fe, LrOK (Lv fe) (lr fe)) (n nd : Nat) (hnd : nd ≤ 65536)
-    (hW : (rangeNK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
+    (hW : (rangeNK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_c"))
     (y : KArgs V (ArA InA)) (R : SepProp) (ra : Int64) (t : MachineData) (hy : InY Gd Lv n y t)
     (j : Nat) (A1 : Area) (nt1 : BitVec 64) (σ1 : RState) (x1 : KImg V) (φ1 : Nat) :
     (inCuts (wm := wm) (Gd := Gd) (Lv := Lv) (lr := lr) n y R ra t).Region ((instC Gd Lv lr V wm n).Outcome 0 y R ra t) (.next j A1 nt1 σ1 x1 φ1) := by
@@ -449,14 +458,14 @@ theorem inst_next {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK G
   have hb15 : s.regs.r15.toBitVec = y.B := by rw [hs.r15]; exact hy.h15
   have hbb : s.regs.rbp.toBitVec = y.a.b := by rw [hs.rbp]; exact hy.hbp
   have hrspN := t.regs.rsp.toBitVec.isLt
-  have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
+  have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
   have hrs : (t.regs.rsp.toBitVec - 24#64).toNat = t.regs.rsp.toBitVec.toNat - 24 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   have d1' := ConLecheX86.Link.decodeE_ext hs.ext d1
   obtain ⟨nd1, hv⟩ : ∃ nd, σ1.store.viewE? y.a.a.t = some nd := ConLecheX86.Link.IotaRec.viewE_isSome_of_decodeE d1'
   have hlive : LiveE σ1.store y.a.a.t := by show (σ1.store.viewE? y.a.a.t).isSome; rw [hv]; rfl
   obtain ⟨hf0, hf3, hflen, hflt, hf32⟩ := live_facts hs.rep.1 hlive
-  have hB : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hb15 ▸ hacc1.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hb15 ▸ hacc1.1.2.1
   obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
   have hj' : j' + 1 ≤ InN y := hjn
   have hn16 : InN y < 65535 := dsat
@@ -536,7 +545,7 @@ theorem inst_next {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK G
           ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r13.toBitVec) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
           (X86WP.Heap.pointsToWords32 (y.a.b + 128#64) (A1.hp.take (y.a.a.e - InN y)) ∗ X86WP.Heap.pointsToWords32 (y.a.b + BitVec.ofNat 64 (Area.off y.a.a.e)) (A1.hp.drop y.a.a.e) ∗
             X86WP.Heap.pointsToWords32 (y.a.b + 8320#64) A1.rc ∗ ((y.a.b + 56#64) ↦₆₄ nt1)) ∗ R)
-        (by xtgt) hW ?_ hb14 hb15 ⟨hbx, hs.r12, ?_, rfl, ?_, ?_, ?_⟩ ⟨fun v hv' => ⟨by obtain ⟨X, hX⟩ := (hdec v hv').1; rw [hX]; rfl, (hdec v hv').2⟩, ?_, rfl⟩ hs.rep
+        (by xtgt) hW ?_ hb14 hb15 ⟨hbx, hs.r12, ?_, rfl, ?_, ?_, ?_⟩ ⟨fun v hv' => ⟨by obtain ⟨X, hX⟩ := (hdec v hv').1; rw [hX]; rfl, (hdec v hv').2⟩, ?_, rfl, hy.covers hs (csOf_length hs.awf he1024 hje)⟩ hs.rep
         (Nat.le_trans hs.fuel hy.top) (Nat.le_trans hs.fuel hy.top) hy.slack ?_ hacc1 ?_ ?_ ?_ (by first | rfl | exact hs.df) ?_ ?_
       · simp only [KAt, AreaC, RangeA.xcells, KCells_eq]
         rw [hsplit, ← hb14, ← hb15]
@@ -617,7 +626,7 @@ theorem noteW_lo {e : Nat} (he : e ≤ 1024) (g : BitVec 32) : BitVec.setWidth 3
   simp only [noteW, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Area.off]; omega
 
 omit [XHost] in
-/-- The note with another generation, as the code makes it. -/
+/-- The note with another number, as the code makes it. -/
 theorem noteW_re {e : Nat} (he : e ≤ 1024) (g g' : BitVec 32) :
     BitVec.setWidth 64 g' + (noteW e g - BitVec.setWidth 64 (BitVec.setWidth 32 (noteW e g))) = noteW e g' := by
   rw [noteW_lo he, ← noteW_eq (b := 0#64) he g, ← noteW_eq (b := 0#64) he g']
@@ -626,14 +635,9 @@ theorem noteW_re {e : Nat} (he : e ≤ 1024) (g g' : BitVec 32) :
   generalize BitVec.setWidth 64 g' = r
   bv_omega
 
-/-- The table's slots, true for the values nearest to a top, are true for more of them. -/
-def TabGrow : Prop := ∀ (A : Area) (e n n' : Nat) (st : Store) (g : BitVec 32) (ws : List (BitVec 64)), n ≤ n' → n' ≤ e → n' < 2 ^ 16 →
-  TabTrue (A.hsBelow e n) n st g ws → TabTrue (A.hsBelow e n') n' st g ws
-
 set_option maxHeartbeats 16000000 in
 theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd (Lv fe)) (hN : ∀ {n X}, Gd n X → NoSat X) (hlr : ∀ fe, LrOK (Lv fe) (lr fe)) (n nd : Nat) (hnd : nd ≤ 65536)
-    (hW : (rangeNK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m")) (hSh : (rangeShK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
-    (hG : TabGrow)
+    (hW : (rangeNK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_c")) (hSh : (rangeShK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_c"))
     (y : KArgs V (ArA InA)) (R : SepProp) (ra : Int64) (t : MachineData) (hy : InY Gd Lv n y t)
     (A1 : Area) (nt1 : BitVec 64) (σ1 : RState) (x1 : KImg V) (φ1 : Nat) :
     (inCuts (wm := wm) (Gd := Gd) (Lv := Lv) (lr := lr) n y R ra t).Region ((instC Gd Lv lr V wm n).Outcome 0 y R ra t) (.big A1 nt1 σ1 x1 φ1) := by
@@ -647,7 +651,7 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
   have hW0 : WrOK s.regs.rbp.toBitVec 24880 := by rw [hbb]; exact hy.aacc.1
   simp only [InMem, kcells_gen wm] at hmem ⊢
   rw [← hb14, ← hbb] at hmem ⊢
-  xstep 8
+  xstep 9
   ·
     have he1024 : y.a.a.e ≤ 1024 := hy.e1024 hs
     xcut (.new A1 nt1 σ1 x1 φ1)
@@ -672,14 +676,14 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
     have hb15 : s.regs.r15.toBitVec = y.B := by rw [hs.r15]; exact hy.h15
     have hbb : s.regs.rbp.toBitVec = y.a.b := by rw [hs.rbp]; exact hy.hbp
     have hrspN := t.regs.rsp.toBitVec.isLt
-    have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
+    have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
     have hrs : (t.regs.rsp.toBitVec - 24#64).toNat = t.regs.rsp.toBitVec.toNat - 24 := by
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
     have d1' := ConLecheX86.Link.decodeE_ext hs.ext d1
     obtain ⟨nd1, hv⟩ : ∃ nd, σ1.store.viewE? y.a.a.t = some nd := ConLecheX86.Link.IotaRec.viewE_isSome_of_decodeE d1'
     have hlive : LiveE σ1.store y.a.a.t := by show (σ1.store.viewE? y.a.a.t).isSome; rw [hv]; rfl
     obtain ⟨hf0, hf3, hflen, hflt, hf32⟩ := live_facts hs.rep.1 hlive
-    have hB : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hb15 ▸ hacc1.1.2.1
+    have hB : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hb15 ▸ hacc1.1.2.1
     have hn16 : InN y < 65535 := dsat
     have hsl := (all_specF2 hR hlr).2.2.1 _ _ _ _ _ _ hrun _ _ hy.wf hy.awf dV hnV
     have hbc := built_closed hR hN hs.rep.1.wf dV1 hnV hsl.2
@@ -705,7 +709,7 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
         TabTrue (A1.hsBelow y.a.a.e N') N' σ1.store (wm.gen x1.kept) (wm.walk x1.kept) := by
       by_cases hc : InN y ≤ N
       · exact ⟨N, hc, hN1, fun j hj => ⟨(hN2 j hj).1, argsDec_slot (by omega) hN3 hj, (hN2 j hj).2⟩, hN4⟩
-      · exact ⟨InN y, Nat.le_refl _, hloe, fun j hj => ⟨hsl.2 j hj, hbc j hj⟩, hG _ _ _ _ _ _ _ (by omega) (by omega) (by omega) hN4⟩
+      · exact ⟨InN y, Nat.le_refl _, hloe, fun j hj => ⟨hsl.2 j hj, hbc j hj⟩, hN4.grow (by omega) hje hs.rep.1.wf (argsDec_of hje fun j hj => (hbc j hj).1).choose_spec⟩
     have happ := csOf_app (A := A1) (e := y.a.a.e) hnN (show N' ≤ y.a.a.e by omega)
     have hlen := csOf_length hs.awf he1024 (show N' ≤ y.a.a.e by omega)
     have hsplitN := hp_range y.a.b hs.awf (e := y.a.a.e) (n := N') he1024 (by omega) (by omega)
@@ -717,12 +721,12 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
         (X86WP.Heap.pointsToWords32 (y.a.b + 128#64) (A1.hp.take (y.a.a.e - N')) ∗ X86WP.Heap.pointsToWords32 (y.a.b + BitVec.ofNat 64 (Area.off y.a.a.e)) (A1.hp.drop y.a.a.e) ∗
           X86WP.Heap.pointsToWords32 (y.a.b + 8320#64) A1.rc ∗ ((y.a.b + 56#64) ↦₆₄ nt1)) ∗ R)
       (by xtgt) hSh ?_ ?_ ⟨hacc1, ?_, ?_⟩ ?_ ?_ (by first | rfl | exact hs.df) ?_ ?_
-    · simp only [KAt, AreaC, ShA.xcells, ShA.all]
-      rw [hbb, kcells_setGen, hsplitN, happ, ← hb14]
+    · simp only [KAtS, KSet, AreaC, ShA.xcells, ShA.all]
+      rw [hbb, hsplitN, happ, ← hb14]
       show _ ⊢ _ ∗ _ ∗ _ ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ _
       rw [hs.rsp]
       xent
-    · refine ⟨?_, ?_, ⟨hdi, hsi, ?_, hcx, ?_, ?_, ?_⟩, hs.rep, Nat.le_trans hs.fuel hy.top, hy.slack, ?_, rfl, hg0, hsm, ?_, ?_, ?_, ?_⟩
+    · refine ⟨?_, ?_, ⟨hdi, hsi, ?_, hcx, ?_, ?_, ?_⟩, hs.rep, Nat.le_trans hs.fuel hy.top, hy.slack, ?_, rfl, hg0, hsm, ?_, ?_, ?_, ?_, hy.covers hs (csOf_length hs.awf he1024 hje)⟩
       · rw [ConLecheX86.Prove.F7.callEntry_r14]; exact hb14
       · rw [ConLecheX86.Prove.F7.callEntry_r15]; exact hb15
       · show _ = (csOf A1 y.a.a.e (InN y)).length
@@ -762,8 +766,8 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
       have hts : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hs.rsp]; bv_omega
       obtain ⟨hsr, hsw⟩ : StackAt 24 t.regs.rsp.toBitVec := StackArea.guard hy.area (show y.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat by omega)
       have hspl := memRegion_split_below (lo := y.lo) (r := t.regs.rsp.toBitVec) (n := 24) (by omega)
-      simp only [KAt]
-      rw [kcells_setGen, ← hb14, ← hbb]
+      simp only [KAtS, KSet]
+      rw [← hb14, ← hbb]
       rw [hts] at hsr hsw ⊢
       xrun hk
       xend
@@ -798,7 +802,7 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
 
 set_option maxHeartbeats 16000000 in
 theorem inst_new {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd (Lv fe)) (hN : ∀ {n X}, Gd n X → NoSat X) (hlr : ∀ fe, LrOK (Lv fe) (lr fe)) (n nd : Nat) (hnd : nd ≤ 65536)
-    (hW : (rangeNK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
+    (hW : (rangeNK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_c"))
     (y : KArgs V (ArA InA)) (R : SepProp) (ra : Int64) (t : MachineData) (hy : InY Gd Lv n y t)
     (A1 : Area) (nt1 : BitVec 64) (σ1 : RState) (x1 : KImg V) (φ1 : Nat) :
     (inCuts (wm := wm) (Gd := Gd) (Lv := Lv) (lr := lr) n y R ra t).Region ((instC Gd Lv lr V wm n).Outcome 0 y R ra t) (.new A1 nt1 σ1 x1 φ1) := by
@@ -819,14 +823,14 @@ theorem inst_new {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
   have hb15 : s.regs.r15.toBitVec = y.B := by rw [hs.r15]; exact hy.h15
   have hbb : s.regs.rbp.toBitVec = y.a.b := by rw [hs.rbp]; exact hy.hbp
   have hrspN := t.regs.rsp.toBitVec.isLt
-  have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
+  have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by have := hy.slack; have := hs.lim; unfold cStackSlack at *; omega
   have hrs : (t.regs.rsp.toBitVec - 24#64).toNat = t.regs.rsp.toBitVec.toNat - 24 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   have d1' := ConLecheX86.Link.decodeE_ext hs.ext d1
   obtain ⟨nd1, hv⟩ : ∃ nd, σ1.store.viewE? y.a.a.t = some nd := ConLecheX86.Link.IotaRec.viewE_isSome_of_decodeE d1'
   have hlive : LiveE σ1.store y.a.a.t := by show (σ1.store.viewE? y.a.a.t).isSome; rw [hv]; rfl
   obtain ⟨hf0, hf3, hflen, hflt, hf32⟩ := live_facts hs.rep.1 hlive
-  have hB : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hb15 ▸ hacc1.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hb15 ▸ hacc1.1.2.1
   have hn16 : InN y < 65535 := dsat
   have hsl := (all_specF2 hR hlr).2.2.1 _ _ _ _ _ _ hrun _ _ hy.wf hy.awf dV hnV
   have hbc := built_closed hR hN hs.rep.1.wf dV1 hnV hsl.2
@@ -852,7 +856,7 @@ theorem inst_new {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
       ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r13.toBitVec) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (X86WP.Heap.pointsToWords32 (y.a.b + 128#64) (A1.hp.take (y.a.a.e - InN y)) ∗ X86WP.Heap.pointsToWords32 (y.a.b + BitVec.ofNat 64 (Area.off y.a.a.e)) (A1.hp.drop y.a.a.e) ∗
         X86WP.Heap.pointsToWords32 (y.a.b + 8320#64) A1.rc ∗ ((y.a.b + 56#64) ↦₆₄ nt1)) ∗ R)
-    (by xtgt) hW ?_ hb14 hb15 ⟨hdi, hsi, ?_, hcx, ?_, ?_, ?_⟩ ⟨fun v hv' => ⟨by obtain ⟨X, hX⟩ := (hdec v hv').1; rw [hX]; rfl, (hdec v hv').2⟩, ?_, rfl⟩ hs.rep
+    (by xtgt) hW ?_ hb14 hb15 ⟨hdi, hsi, ?_, hcx, ?_, ?_, ?_⟩ ⟨fun v hv' => ⟨by obtain ⟨X, hX⟩ := (hdec v hv').1; rw [hX]; rfl, (hdec v hv').2⟩, ?_, rfl, hy.covers hs (csOf_length hs.awf he1024 hje)⟩ hs.rep
     (Nat.le_trans hs.fuel hy.top) (Nat.le_trans hs.fuel hy.top) hy.slack ?_ hacc1 ?_ ?_ ?_ (by first | rfl | exact hs.df) ?_ ?_
   · simp only [KAt, AreaC, RangeA.xcells]
     rw [hsplit]
@@ -955,8 +959,7 @@ theorem inst_new {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
 /-- **`wm_inst` meets its contract at `n`**, from `wm_force`'s below `n` and the substitution walk's two forms. -/
 theorem inst_step {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd (Lv fe)) (hN : ∀ {n X}, Gd n X → NoSat X) (hlr : ∀ fe, LrOK (Lv fe) (lr fe)) (n nd : Nat) (hnd : nd ≤ 65536)
     (hF : ∀ m, m < n → (forceC Gd Lv lr V wm m).Meets 0 (Kraken.Labels.label! "wm_force"))
-    (hW : (rangeNK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m")) (hSh : (rangeShK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
-    (hG : TabGrow) : (instC Gd Lv lr V wm n).Meets 0 (Kraken.Labels.label! "wm_inst") := by
+    (hW : (rangeNK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_c")) (hSh : (rangeShK V wm nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_c")) : (instC Gd Lv lr V wm n).Meets 0 (Kraken.Labels.label! "wm_inst") := by
   intro y R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
@@ -965,7 +968,7 @@ theorem inst_step {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK G
       | .entry => inst_entry hk hR n y R ra t hdf hargs hacc
       | .loop j A1 nt1 σ1 x1 φ1 => inst_loop hk hR hlr n hF y R ra t hy j A1 nt1 σ1 x1 φ1
       | .next j A1 nt1 σ1 x1 φ1 => inst_next hk hR hN hlr n nd hnd hW y R ra t hy j A1 nt1 σ1 x1 φ1
-      | .big A1 nt1 σ1 x1 φ1 => inst_big hk hR hN hlr n nd hnd hW hSh hG y R ra t hy A1 nt1 σ1 x1 φ1
+      | .big A1 nt1 σ1 x1 φ1 => inst_big hk hR hN hlr n nd hnd hW hSh y R ra t hy A1 nt1 σ1 x1 φ1
       | .new A1 nt1 σ1 x1 φ1 => inst_new hk hR hN hlr n nd hnd hW y R ra t hy A1 nt1 σ1 x1 φ1)
     .entry rfl ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩⟩ hmem
 

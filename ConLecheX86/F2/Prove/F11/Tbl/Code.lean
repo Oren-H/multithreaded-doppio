@@ -1,4 +1,3 @@
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.Tbl.Code
 import Kraken.X64.Parser
 
@@ -158,8 +157,6 @@ ib_rec_fire__plain0:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_rec_fire := by rfl
-
 end ConLecheX86.F2.Prove.F11.Tbl.RecFireCode
 
 namespace ConLecheX86.F2.Prove.F11.Tbl.CheckTablesCode
@@ -278,8 +275,6 @@ ib_check_tables__fail:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_check_tables := by rfl
-
 end ConLecheX86.F2.Prove.F11.Tbl.CheckTablesCode
 
 namespace ConLecheX86.F2.Prove.F11.Tbl.StructProjBodiesCode
@@ -382,7 +377,5 @@ ib_struct_proj_bodies__out:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_struct_proj_bodies := by rfl
 
 end ConLecheX86.F2.Prove.F11.Tbl.StructProjBodiesCode

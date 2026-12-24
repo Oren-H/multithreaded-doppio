@@ -54,8 +54,7 @@ def dropIdx {α : Type} (S : List Nat) : List α → Nat → List α
 
 set_option linter.unusedVariables false in
 /-- con-leche's `usedConstsGo` on handles: the NAME handles of the `const` nodes and of the `proj`
-structure names under an expression handle, each node visited once (a seen set of handles: by L-HC a
-handle is seen iff its decoded term is). A child that is not smaller than its parent stops the walk
+structure names under an expression handle, each node visited once. A child that is not smaller than its parent stops the walk
 there (never on a decoding handle). -/
 def usedGoH (st : Store) (seen : Std.HashSet Handle) (acc : Array Handle) (h : Handle) :
     Std.HashSet Handle × Array Handle :=

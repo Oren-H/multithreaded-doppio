@@ -20,7 +20,7 @@ open ConLecheX86.Prove.F9 (pointsToWords32RO pointsToWords32RO_nil pointsToWords
 
 namespace ConLecheX86.Prove.F11.NestSt.Accept
 
-open ConLecheX86.Prove.F11.Nest (KeyRO KChain NctxFix NsCells NsAcc nsOut NfsChain)
+open ConLecheX86.Prove.F11.Nest (KeyRO KChain NctxFix NsCells NsAcc NfsChain)
 
 /-! ## The code: the function's four blocks -/
 

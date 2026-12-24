@@ -1,6 +1,7 @@
 module
 
 public import ConLecheX86.F2.Models.Head.LinkProj
+public import ConLecheX86.M3c.Link.Certs
 
 @[expose] public section
 
@@ -67,24 +68,28 @@ theorem ValAt.node {env : Env} {d : Nat} {st : Store} {A : Area} {lo bt hi e : N
     (hg : GdL d 0 Z) : ValAt env d st A lo bt hi t e Z := ⟨he, Z, [], hd, hg, .nil, (hg.closed []).symm⟩
 
 /-- **The structure followed through the slots.** -/
-theorem followVar_runs {P env : Env} (hF : FnsLink P env w) (s₀ : Handle) (e₀ : Nat) : ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat) (σ' : RState),
+theorem followVar_runs {P env : Env} (hF : FnsLink P env w) (s₀ : Handle) (e₀ : Nat) : ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat × Bool) (σ' : RState),
     followVar w A s₀ e₀ x e σ = .ok (v, σ') → ∀ (lo bt hi : Nat) (Z : Expr), KOKL P env w.fe σ → A.Wf → ValAt env w.d σ.store A lo bt hi s₀ e₀ Z →
       ValAt env w.d σ.store A lo bt hi x e Z →
-      KOKL P env w.fe σ' ∧ Kp env w.d σ.store A 0 bt σ'.store v.1 ∧ v.1.nx = A.nx ∧ ValAt env w.d σ'.store v.1 lo bt hi v.2.1 v.2.2 Z := by
+      KOKL P env w.fe σ' ∧ Kp env w.d σ.store A 0 bt σ'.store v.1 ∧ v.1.nx = A.nx ∧ ValAt env w.d σ'.store v.1 lo bt hi v.2.1 v.2.2.1 Z ∧
+        (v.2.2.2 = true → σ'.store.decodeE v.2.1 = some Z ∧ GdL w.d 0 Z) := by
   have hR := relOK_link env w.d
-  refine followVar.fixpoint_induct w s₀ e₀ (fun f => ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat) (σ' : RState),
+  refine followVar.fixpoint_induct w s₀ e₀ (fun f => ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat × Bool) (σ' : RState),
     f A x e σ = .ok (v, σ') → ∀ (lo bt hi : Nat) (Z : Expr), KOKL P env w.fe σ → A.Wf → ValAt env w.d σ.store A lo bt hi s₀ e₀ Z →
       ValAt env w.d σ.store A lo bt hi x e Z →
-      KOKL P env w.fe σ' ∧ Kp env w.d σ.store A 0 bt σ'.store v.1 ∧ v.1.nx = A.nx ∧ ValAt env w.d σ'.store v.1 lo bt hi v.2.1 v.2.2 Z) (RM.admissible_runs3 _) ?_
+      KOKL P env w.fe σ' ∧ Kp env w.d σ.store A 0 bt σ'.store v.1 ∧ v.1.nx = A.nx ∧ ValAt env w.d σ'.store v.1 lo bt hi v.2.1 v.2.2.1 Z ∧
+        (v.2.2.2 = true → σ'.store.decodeE v.2.1 = some Z ∧ GdL w.d 0 Z)) (RM.admissible_runs3 _) ?_
   intro f ih A x e σ v σ' hr lo bt hi Z hk hw h0 hx
   dsimp only at hr
   obtain ⟨he, T, V, g1, g2, g3, g4⟩ := id hx
   obtain ⟨vx, hvx⟩ := rd_view_some g1
   rw [runBind (view_run hvx)] at hr
-  have same : ∀ {y : Handle}, ValAt env w.d σ.store A lo bt hi y e Z → (pure (A, y, e) : RM (Area × Handle × Nat)) σ = .ok (v, σ') →
-      KOKL P env w.fe σ' ∧ Kp env w.d σ.store A 0 bt σ'.store v.1 ∧ v.1.nx = A.nx ∧ ValAt env w.d σ'.store v.1 lo bt hi v.2.1 v.2.2 Z := fun hy hr => by
+  have same : ∀ {y : Handle} {e₁ : Nat} {b : Bool}, ValAt env w.d σ.store A lo bt hi y e₁ Z → (b = true → σ.store.decodeE y = some Z ∧ GdL w.d 0 Z) →
+      (pure (A, y, e₁, b) : RM (Area × Handle × Nat × Bool)) σ = .ok (v, σ') →
+      KOKL P env w.fe σ' ∧ Kp env w.d σ.store A 0 bt σ'.store v.1 ∧ v.1.nx = A.nx ∧ ValAt env w.d σ'.store v.1 lo bt hi v.2.1 v.2.2.1 Z ∧
+        (v.2.2.2 = true → σ'.store.decodeE v.2.1 = some Z ∧ GdL w.d 0 Z) := fun hy hb hr => by
     obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
-    exact ⟨hk, Kp.refl hw 0 bt, rfl, hy⟩
+    exact ⟨hk, Kp.refl hw 0 bt, rfl, hy, hb⟩
   cases vx
   case bvar j =>
     obtain rfl : T = .bvar j := rd_shape hvx g1
@@ -98,7 +103,7 @@ theorem followVar_runs {P env : Env} (hF : FnsLink P env w) (s₀ : Handle) (e�
     cases hs with
     | node _ a0 a1 _ =>
       rw [ite_eq_left a0] at hr
-      exact same (.node he a1 hgj) hr
+      exact same (.node h0.1 a1 hgj) (fun _ => ⟨a1, hgj⟩) hr
     | rcd _ a0 aq ap hrec =>
       rw [ite_eq_right (by simpa using a0)] at hr
       generalize A.p (e - 1 - j) = o at hr hrec aq ap
@@ -121,8 +126,8 @@ theorem followVar_runs {P env : Env} (hF : FnsLink P env w) (s₀ : Handle) (e�
             obtain ⟨c1, c2, c3, c4⟩ := ih _ _ _ _ _ _ hr lo bt hi _ hk1 k.wf (h0.keep k) (h0.keep k)
             exact ⟨c1, k.trans c2, c3, c4⟩
         · rw [ite_eq_left hrh] at hr
-          exact same (.node he (b6 hrh) hgj) hr
-  all_goals exact same hx hr
+          exact same (.node h0.1 (b6 hrh) hgj) (fun _ => ⟨b6 hrh, hgj⟩) hr
+  all_goals exact same (b := false) hx (fun h => nomatch h) hr
 
 /-! ## An open projection -/
 
@@ -140,48 +145,37 @@ theorem inst_const_app {N : Name} {US : List Level} {Bs : List Expr} : ∀ {W : 
       simp only [Expr.instantiateList, List.map_cons, Expr.mkAppN]
   rw [this, inst_const]
 
-/-- **R11: an open projection.** -/
-theorem projOpen_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} {S x : Handle} {i : Nat} (h : Lk w q .disp s σ)
-    (hv : σ.store.viewE? s.t = some (.proj S i x)) (hm : s.mode ≠ 1) : Goes w q σ (rProjOpen w s S i x) := by
+/-- **Behind the structure** `y`: a constructor's application gives its argument at once; else the projection is built and asked. -/
+theorem openRest_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} {S y : Handle} {i e' : Nat} {SN : Name} {Sx : Expr}
+    {V As : List Expr} (h : Lk w q .disp s σ) (hm : s.mode ≠ 1) (hS : σ.store.decodeN S = some SN) (h1 : σ.store.decodeE s.t = some (.proj SN i Sx))
+    (h2 : σ.store.lbr s.t < satLbr) (h4 : GdL w.d V.length (.proj SN i Sx)) (h5 : EnvR (GdL w.d) (LvE env) σ.store s.A s.sb (placeLo s.mode) s.A.nx s.e V)
+    (h6 : ArgsR (GdL w.d) (LvE env) σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a As)
+    (hP : Prog env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n s.paid (TState.term ⟨.proj SN i Sx, V, As⟩))
+    (hval : ValAt env w.d σ.store s.A s.sb (placeLo s.mode) s.A.nx y e' (Sx.instantiateList V)) : Goes w q σ (rOpenRest w s S i y e') := by
   subst hqP; subst hqE
   have hR := relOK_link q.env w.d
-  obtain ⟨-, X, hH, hPr⟩ := h.disp
-  obtain ⟨T, ⟨T', V, As⟩, h1, h2, h3, h4, h5, h6, h7⟩ := id hH
-  dsimp only at h3 h4 h5 h6 h7
-  obtain ⟨SN, Sx, hS, hx, rfl⟩ := rd_shape hv h1
-  obtain rfl := h3.zero
-  have hgx := h4.proj
-  have hval : ValAt q.env w.d σ.store s.A s.sb (placeLo s.mode) s.A.nx x s.e (Sx.instantiateList V) := ⟨h.e, Sx, V, hx, hgx, h5, rfl⟩
-  intro l s' σ' hr
-  unfold rProjOpen at hr
-  obtain ⟨⟨A', y, e'⟩, σ₁, g1, hr⟩ := RM.bind_ok.mp hr
-  obtain ⟨hk₁, k₁, enx, hval'⟩ := followVar_runs hF x s.e _ _ _ _ _ _ g1 _ _ _ _ h.kok h.wf hval hval
-  have hx₁ := k₁.ext
-  have hH1 := hH.keep k₁ (Nat.zero_le _) (Nat.zero_le _)
-  have hP1 := hPr.keep k₁ (Nat.zero_le _)
-  have hh1 : Lk w q .hand { s with A := A' } σ₁ := h.next hk₁ hx₁ k₁.wf h.sb h.a h.e ⟨X, hH1.low, hP1⟩
-  refine (show Goes w q σ₁ _ from ?_) l s' σ' hr
+  have hh1 : Lk w q .hand s σ := h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e
+    ⟨_, (show HeadAt q.env w.d σ.store s.sb 0 s _ from ⟨_, ⟨.proj SN i Sx, V, As⟩, h1, h2, LvR.refl _, h4, h5, h6, rfl⟩).low, hP⟩
+  unfold rOpenRest
   dsimp only
-  clear hr
-  have build : Goes w q σ₁ (do
-      let (v, A) ← w.C.inst A' s.t s.e
+  have build : Goes w q σ (do
+      let (v, A) ← w.C.inst s.A s.t s.e
       pure (.pk, { s with A := A, t := v })) := by
-    have ht1 := decodeE_ext hx₁ h1
-    refine Goes.bind (hF.inst hk₁ k₁.wf ht1 (by rw [lbr_ext hx₁ h1]; exact h2) (k₁.envs (Nat.zero_le _) h5) h4) fun v σ₂ hk₂ hx₂ ⟨v1, _, k₂⟩ => Goes.pure ?_
+    refine Goes.bind (hF.inst h.kok h.wf h1 h2 h5 h4) fun v σ₂ hk₂ hx₂ ⟨v1, _, k₂⟩ => Goes.pure ?_
     have hg0 : GdL w.d 0 ((Expr.proj SN i Sx).instantiateList V) := gdInst_link w.d _ _ (h5.good hR.inst) h4
     have hlb := lbr_of_gd0 hk₂.wf v1 hg0
     have hvv : ∃ S i x, σ₂.store.viewE? v.1 = some (.proj S i x) := by
       rw [inst_proj] at v1
       obtain ⟨S', x', hv', -⟩ := decodeE_proj_inv v1
       exact ⟨S', i, x', hv'⟩
-    refine h.next hk₂ (hx₁.trans hx₂) k₂.wf h.sb h.a h.e ⟨hm, hlb, hvv, _, ⟨_, ⟨(Expr.proj SN i Sx).instantiateList V, [], As⟩, v1, (noSat_iff hk₂.wf v1).mpr hg0.2,
-      LvR.refl _, hg0, .nil, ((k₁.trans k₂).args (Nat.zero_le _) (Nat.zero_le _) h6).monoHi (k₁.trans k₂).nx, rfl⟩, ?_⟩
-    have := hP1.keep k₂ (Nat.zero_le _)
-    rw [h7] at this
+    refine h.next hk₂ hx₂ k₂.wf h.sb h.a h.e ⟨hm, hlb, hvv, _, ⟨_, ⟨(Expr.proj SN i Sx).instantiateList V, [], As⟩, v1, (noSat_iff hk₂.wf v1).mpr hg0.2,
+      LvR.refl _, hg0, .nil, (k₂.args (Nat.zero_le _) (Nat.zero_le _) h6).monoHi k₂.nx, rfl⟩, ?_⟩
+    have := hP.keep k₂ (Nat.zero_le _)
+    simp only [TState.term] at this
     simp only [TState.term, hg0.closed]
     exact this
-  obtain ⟨he', Y, W, y1, y2, y3, y4⟩ := hval'
-  obtain ⟨f, hf⟩ : ∃ f, Red.appFn y σ₁ = .ok (f, σ₁) ∧ σ₁.store.decodeE f = some Y.getAppFn := by
+  obtain ⟨he', Y, W, y1, y2, y3, y4⟩ := hval
+  obtain ⟨f, hf⟩ : ∃ f, Red.appFn y σ = .ok (f, σ) ∧ σ.store.decodeE f = some Y.getAppFn := by
     obtain ⟨f, f1, f2⟩ := rd_appFnS y1
     exact ⟨f, Red.readS_ok.mpr ⟨f1, rfl⟩, f2⟩
   obtain ⟨vf, hvf⟩ := rd_view_some hf.2
@@ -193,7 +187,7 @@ theorem projOpen_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE 
     obtain ⟨args, a1, a2⟩ := rd_appArgsAccS (acc := []) (As := []) y1 rfl
     rw [List.append_nil] at a2
     refine Goes.run (Red.readS_ok.mpr ⟨a1, rfl⟩) ?_
-    obtain ⟨o, o1, o2⟩ := ctorField_run (i := i) (n := args.length) hF hk₁ (decodeN_ext hx₁ hS) hc hu
+    obtain ⟨o, o1, o2⟩ := ctorField_run (i := i) (n := args.length) hF h.kok hS hc hu
     refine Goes.run o1 ?_
     cases o with
     | none => exact build
@@ -209,7 +203,7 @@ theorem projOpen_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE 
         dsimp only
         refine Goes.pure ?_
         have hjY : j < Y.getAppArgs.length := by rw [hlen]; exact hj
-        have hdf : σ₁.store.decodeE fh = some Y.getAppArgs[j] := by
+        have hdf : σ.store.decodeE fh = some Y.getAppArgs[j] := by
           have := ProjH.mapM_getElem? a2 j
           rw [hja, List.getElem?_eq_getElem hjY] at this
           simpa using this
@@ -224,15 +218,80 @@ theorem projOpen_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE 
         have hmap : (Y.getAppArgs.map (·.instantiateList W)).length = args.length := by rw [List.length_map, hlen]
         have hred := hE.reduce hmap (by rw [List.length_map]; exact hjY)
         rw [List.getElem_map] at hred
-        have hup : Up .verified w.eager q.env (cM s.mode) w.d (Expr.mkAppN (Y.getAppArgs[j].instantiateList W) As) X := by
-          rw [hc', h7]
+        have hup : Up .verified w.eager q.env (cM s.mode) w.d (Expr.mkAppN (Y.getAppArgs[j].instantiateList W) As)
+            (TState.term ⟨.proj SN i Sx, V, As⟩) := by
+          rw [hc']
           simp only [TState.term, inst_proj]
           refine (Up.proj (s := Expr.mkAppN (.const N US) (Y.getAppArgs.map (·.instantiateList W))) ?_ hred).mkAppN _
           rw [hSx]
           exact Ends.whnf (hE.ends hF _)
-        exact h.next hk₁ hx₁ k₁.wf h.sb h.a he' ⟨_, ⟨Y.getAppArgs[j], ⟨Y.getAppArgs[j], W, As⟩, hdf, (noSat_iff hk₁.wf hdf).mpr hgf.2, LvR.refl _, hgf,
-          y3.monoHi (Nat.le_of_eq enx.symm), (k₁.args (Nat.zero_le _) (Nat.zero_le _) h6).monoHi k₁.nx, rfl⟩,
-          (hP1.up hup).less (by unfold MS.paid; dsimp only; omega)⟩
+        exact h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a he' ⟨_, ⟨Y.getAppArgs[j], ⟨Y.getAppArgs[j], W, As⟩, hdf, (noSat_iff h.kok.wf hdf).mpr hgf.2, LvR.refl _, hgf,
+          y3, h6, rfl⟩,
+          (hP.up hup).less (by unfold MS.paid; dsimp only; omega)⟩
   all_goals exact build
+
+/-- **R11: an open projection.** -/
+theorem projOpen_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} {S x : Handle} {i : Nat} (h : Lk w q .disp s σ)
+    (hv : σ.store.viewE? s.t = some (.proj S i x)) (hm : s.mode ≠ 1) : Goes w q σ (rProjOpen w s S i x) := by
+  subst hqP; subst hqE
+  have hR := relOK_link q.env w.d
+  obtain ⟨-, X, hH, hPr⟩ := h.disp
+  obtain ⟨T, ⟨T', V, As⟩, h1, h2, h3, h4, h5, h6, h7⟩ := id hH
+  dsimp only at h3 h4 h5 h6 h7
+  obtain ⟨SN, Sx, hS, hx, rfl⟩ := rd_shape hv h1
+  obtain rfl := h3.zero
+  subst h7
+  have hgx := h4.proj
+  have hval : ValAt q.env w.d σ.store s.A s.sb (placeLo s.mode) s.A.nx x s.e (Sx.instantiateList V) := ⟨h.e, Sx, V, hx, hgx, h5, rfl⟩
+  intro l s' σ' hr
+  unfold rProjOpen at hr
+  obtain ⟨⟨A', y, e', b⟩, σ₁, g1, hr⟩ := RM.bind_ok.mp hr
+  obtain ⟨hk₁, k₁, enx, hval', hcl⟩ := followVar_runs hF x s.e _ _ _ _ _ _ g1 _ _ _ _ h.kok h.wf hval hval
+  dsimp only at k₁ enx hval' hcl
+  have hx₁ := k₁.ext
+  have hH1 := hH.keep k₁ (Nat.zero_le _) (Nat.zero_le _)
+  have hP1 := hPr.keep k₁ (Nat.zero_le _)
+  have h1' := decodeE_ext hx₁ h1
+  have hS1 := decodeN_ext hx₁ hS
+  have h5' := (k₁.envs (Nat.zero_le _) h5).monoHi k₁.nx
+  have h6' := (k₁.args (Nat.zero_le _) (Nat.zero_le _) h6).monoHi k₁.nx
+  have hd1 : Lk w q .disp { s with A := A' } σ₁ := h.next hk₁ hx₁ k₁.wf h.sb h.a h.e ⟨_, hH1, hP1⟩
+  rw [← enx] at hval'
+  refine (show Goes w q σ₁ _ from ?_) l s' σ' hr
+  clear hr
+  cases b with
+  | false => exact openRest_goes hF rfl rfl hd1 hm hS1 h1' (by dsimp only; rw [lbr_ext hx₁ h1]; exact h2) h4 h5' h6' hP1 hval'
+  | true =>
+    obtain ⟨hy, hgy⟩ := hcl rfl
+    have hgK : GdL w.d 0 (.proj SN i (Sx.instantiateList V)) := by
+      have := gdInst_link w.d _ _ (h5.good hR.inst) h4
+      rwa [inst_proj] at this
+    dsimp only
+    refine Goes.bind (Q := fun st r => st.decodeE r = some (.proj SN i (Sx.instantiateList V))) (step_iff_run.mp (certs_mkProj hk₁ hS1 hy)) fun K σ₂ hk₂ hx₂ hK => ?_
+    have k₂ := Kp.ofExt (env := q.env) (d := w.d) k₁.wf hx₂ 0 (placeLo s.mode)
+    have hA2 := k₂.args (Nat.zero_le _) (Nat.zero_le _) h6'
+    have hlb := lbr_of_gd0 hk₂.wf hK hgK
+    have hsat := (noSat_iff hk₂.wf hK).mpr hgK.2
+    obtain ⟨S', x', hvK, -⟩ := decodeE_proj_inv hK
+    have hP2 : Prog q.env w.eager w.d w.rank q.cc q.X0 σ₂.store A' s.mode s.sb s.n s.paid (Expr.mkAppN (.proj SN i (Sx.instantiateList V)) As) := by
+      have := hP1.keep k₂ (Nat.zero_le _)
+      simp only [TState.term, inst_proj] at this
+      exact this
+    have hP2' : Prog q.env w.eager w.d w.rank q.cc q.X0 σ₂.store A' s.mode s.sb s.n s.paid (TState.term ⟨.proj SN i (Sx.instantiateList V), [], As⟩) := by
+      simp only [TState.term, hgK.closed]; exact hP2
+    have hHK : HeadAt q.env w.d σ₂.store s.sb 0 { s with A := A', t := K } (TState.term ⟨.proj SN i (Sx.instantiateList V), [], As⟩) :=
+      ⟨_, ⟨.proj SN i (Sx.instantiateList V), [], As⟩, hK, hsat, LvR.refl _, hgK, .nil, hA2, rfl⟩
+    refine Goes.run (probeU_run w.fe w.eager .whnfCore K σ₂) ?_
+    cases hp : probeVal w.fe w.eager .whnfCore K σ₂ with
+    | some v =>
+      obtain ⟨V', e1, e2, e3⟩ := probe_sim hF.envwf hk₂ (kept_core _) hp hK hgK.1.scope
+      have hpk : Lk w q .pk { s with A := A', t := K } σ₂ := hd1.next hk₂ hx₂ k₁.wf h.sb h.a h.e ⟨hm, hlb, ⟨S', i, x', hvK⟩, _, hHK, hP2'⟩
+        (hf := fun _ => (hd1.first rfl).of_eq rfl rfl)
+      exact pkAns_goes hpk hm hK hgK hvK hA2 hP2 e1 e2 e3
+    | none =>
+      have hd2 : Lk w q .disp { s with A := A', t := K } σ₂ := hd1.next hk₂ hx₂ k₁.wf h.sb h.a h.e ⟨_, hHK, hP2'⟩
+        (hf := fun _ => (hd1.first rfl).of_eq rfl rfl)
+      exact openRest_goes (V := []) hF rfl rfl hd2 hm (decodeN_ext hx₂ hS1) hK hsat hgK .nil hA2 hP2'
+        (by rw [hgy.closed]; exact .node hval'.1 (decodeE_ext hx₂ hy) hgy)
 
 end ConLecheX86.Link.Head

@@ -13,15 +13,14 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
   ConLecheX86.Prove.F7 ConLecheX86.Prove.View ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F11
-open ConLecheX86.Compose.Bridge.RfvK (keptOf keptOK_walk kept_walkLen kept_stamps)
-open ConLecheX86.Compose.Bridge.WalkFuelK (ent_of_eq storeRest)
+open ConLecheX86.Compose.Bridge.RfvK (keptOf)
+open ConLecheX86.Compose.Bridge.WalkFuelK (ent_of_eq)
 open ConLecheX86.Prove.F9.Arms (CcvI resZ pureChk calleeNeed)
 open ConLecheX86.Prove.F9.Lp (names PsOK)
 open ConLecheX86.Prove.F1.Decl (u32At lpsWords)
 open ConLecheX86.Compose.Bridge.RefineRes (meets_refine_res)
 open ConLecheX86.Compose.Bridge.CcvArmsB.AllLP (pvOf tailOf pvOf_length names_pv psOK_pv u32At_slice
   resZ_of_toNat)
-open ConLecheX86.Compose.Bridge.CcvHlb278 (q_of_sat)
 
 namespace ConLecheX86.Compose.Bridge.CcvAllLP278
 

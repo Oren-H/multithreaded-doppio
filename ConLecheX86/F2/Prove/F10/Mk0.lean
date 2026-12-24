@@ -1,9 +1,6 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
 import X86WP.Loop.Tactic
 import ConLecheX86.Prove.F10.Mk0
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.GenMade2
 import ConLecheX86.F2.Store.Acc2
@@ -211,21 +208,5 @@ theorem lzero_meets_code {k : Nat} (hk : XInfixAt lzeroCode k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts "st_mk_lzero" (.l .zero) x R ra t).runs_label (fun | .entry => r_lzero hk hgf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-omit [XHost] in
-theorem nanon_eq_text : nanonCode = ConLecheX86.Text.F2.fn.st_mk_nanon := by rfl
-
-omit [XHost] in
-theorem lzero_eq_text : lzeroCode = ConLecheX86.Text.Version14.fn.st_mk_lzero := by rfl
-
-theorem st_mk_nanon_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.st_mk_nanon k)
-    (hgf : ConLecheX86.F2.Prove.Store.GenFix.genFixC.Meets 0 (Kraken.Labels.label! "st_gen_fix")) :
-    mkNAnonC.Meets 0 (Kraken.Labels.label! "st_mk_nanon") :=
-  nanon_meets_code (nanon_eq_text ▸ hk) hgf
-
-theorem st_mk_lzero_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k)
-    (hgf : ConLecheX86.F2.Prove.Store.GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
-    mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero") :=
-  lzero_meets_code (lzero_eq_text ▸ hk) hgf
 
 end ConLecheX86.F2.Prove.F10.Mk0

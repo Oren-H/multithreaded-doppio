@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F7.DefeqArms
 import X86WP.Heap.Store
 import Kraken.X64.Parser
 import ConLecheX86.M1.LinkHC
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.Lvl.EquivC
 import ConLecheX86.F2.Prove.F7.DefeqIface
 import ConLecheX86.F2.Prove.F7.KCall

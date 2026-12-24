@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -112,7 +112,5 @@ ib_nest_inst_type__ok:
 def code_ib_nest_inst_type : Program := b0 ++ b1 ++ b2 ++ b3
 
 def code : Program := code_ib_nest_inst_type
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_nest_inst_type := by rfl
 
 end ConLecheX86.F2.Prove.F11.Nest.Code.IbNestInstType

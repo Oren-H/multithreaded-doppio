@@ -5,7 +5,7 @@ open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Pins
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive DumpAcc DumpArgs DumpCells DumpCellsV DumpG DumpKeep DumpOK EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes PinTabs PinTabsAcc StoreEnvOK TabDec VarArgs VarRes dumpCells_env envOK_of_dump envOf pnBlobC pnDumpC pnEntryC pnIdnameC pnVariantC pnVariantEC pnVariantEC_meets_pnVariantC
+open ConLecheX86.Prove.Pins hiding DeclLive DumpArgs DumpG DumpKeep DumpOK EntArgs Env EnvCells PinTabs PinTabsAcc StoreEnvOK TabDec VarArgs
 open_if_ns ConLecheX86.F2.Prove.Pins
 open ConLecheX86.Prove.PinsC16
 open_if_ns ConLecheX86.F2.Prove.PinsC16
@@ -36,15 +36,6 @@ def PinsPure (σ : St L2) (o : ConLecheX86.Compose.OuterPins.C16.PinsG) : Prop :
 def PinsMem (S : BitVec 64) (σ : St L2) (o : ConLecheX86.Compose.OuterPins.C16.PinsG) : SepProp :=
   PinWords S o.p σ.pst ∗ (o.p ↦ᵣ bitsOf σ.pst.buf) ∗ (o.W ↦₆₄* o.recs) ∗ ((o.W + 2097152#64) ↦ₛ o.pb) ∗
     ConLecheX86.Compose.OuterPins.C16.DumpCellsR S o.W o.g
-
-/-- **With the literal word, the part's memory is `pnVariantC`'s pre minus `WholeCells`**: the
-equation a call of `pn_variant` uses at the junction. -/
-theorem pinsMem_lit (S : BitVec 64) (σ : St L2) (o : ConLecheX86.Compose.OuterPins.C16.PinsG) :
-    (PinsMem S σ o ∗ ConLecheX86.Prove.Store.LitCell S o.g.lr) =
-      (PinWords S o.p σ.pst ∗ (o.p ↦ᵣ bitsOf σ.pst.buf) ∗ (o.W ↦₆₄* o.recs) ∗
-        ((o.W + 2097152#64) ↦ₛ o.pb) ∗ DumpCellsV S o.W o.g) := by
-  simp only [PinsMem, ConLecheX86.Compose.OuterPins.C16.dumpCells_split]
-  ac_rfl
 
 /-- **The cells of the part** at `(S, B)` = (r14, r15). -/
 def cells (S _B : BitVec 64) (σ : St L2) (o : ConLecheX86.Compose.OuterPins.C16.PinsG) : SepProp :=

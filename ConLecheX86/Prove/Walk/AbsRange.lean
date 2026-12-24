@@ -68,6 +68,17 @@ theorem rAbs_eq0 {a : BitVec 64} (h : a = 0#64) : a.toNat = 0 := by
   rw [h]; rfl
 
 omit [XHost] in
+/-- The F_FVAR test of the text (`testl $256, 0(%r15,%rdi,8)`): the low 32 bits of the header word and `256`. -/
+theorem rAbs_fvb (w : BitVec 64) : (BitVec.setWidth 32 w &&& 256#32 = 0#32) ↔ fld w 8 1 = 0 := by
+  rw [show (256#32 : BitVec 32) = BitVec.twoPow 32 8 from rfl, BitVec.and_twoPow]
+  have e : w.toNat % 4294967296 / 256 % 2 = w.toNat / 256 % 2 := by omega
+  have hne : BitVec.twoPow 32 8 ≠ 0#32 := by decide
+  by_cases h : w.toNat / 256 % 2 = 1
+  · simp [fld, BitVec.getLsbD, Nat.testBit_eq_decide_div_mod_eq, e, h, hne]
+  · have h0 : w.toNat / 256 % 2 = 0 := by omega
+    simp [fld, BitVec.getLsbD, Nat.testBit_eq_decide_div_mod_eq, e, h0]
+
+omit [XHost] in
 theorem rAbs_lt32 {a : BitVec 64} (h : a >>> 32 = 0#64) : a.toNat < 2 ^ 32 := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat] at this
@@ -120,9 +131,5 @@ theorem rAbs_pure {φ : Prop} {p : Program} {Q : MachineData → Prop} {E : Int6
     (h : φ → wpS p Q E s (Satisfies (A ∗ B ∗ (C ∗ F)))) :
     wpS p Q E s (Satisfies (A ∗ B ∗ ((⌜φ⌝ ∗ C) ∗ F))) :=
   fun m hm => let ⟨hφ, hm'⟩ := rAbs_sat_pure hm; h hφ m hm'
-
-/-! ## The regions -/
-
-/-! ## The contract is met -/
 
 end ConLecheX86.Prove.Walk.AbsRange

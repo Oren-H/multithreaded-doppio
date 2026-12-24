@@ -157,9 +157,4 @@ theorem tail_head {B T : List (BitVec 8)} {pb : Nat} (hn : 0 < B.length) (hT : T
   refine ⟨hd, rest, hs, hla, hli, hlr, ?_⟩
   rw [← hlen, enc_cons]; simp; omega
 
-/-- The copy's length. -/
-theorem tailOf_length (B : List (BitVec 8)) (qo : Nat) :
-    (tailOf B qo).length = B.length - qo + (if B.getLast? = some 0x0A#8 then 0 else 1) := by
-  exact tailOf_length' B qo
-
 end ConLecheX86.Prove.F1.FrParseC16

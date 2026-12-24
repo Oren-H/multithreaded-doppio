@@ -84,11 +84,6 @@ def code : Program := b0 ++ b1 ++ b2
 
 end ConLecheX86.F2.Prove.F7.ProofIrrel
 
-namespace ConLecheX86.F2.Prove.F7.StuckIrrel
-open_if_ns ConLecheX86.Prove.F7.StuckIrrel ConLecheX86.Prove.F7 ConLecheX86.Prove
-
-end ConLecheX86.F2.Prove.F7.StuckIrrel
-
 namespace ConLecheX86.F2.Prove.F7.DefeqStuck
 open_if_ns ConLecheX86.Prove.F7.DefeqStuck ConLecheX86.Prove.F7 ConLecheX86.Prove
 
@@ -128,13 +123,22 @@ defeq_stuck__app_a:
   je defeq_stuck__lam_b
   jmp defeq_stuck__irrel⸩
 
-/-- `defeq_stuck__fvar:` (6 instructions). -/
+/-- `defeq_stuck__fvar:` (8 instructions). -/
 def b4 : Program := ⸨prog|
 defeq_stuck__fvar:
   cmpl $2, %ecx
   jne defeq_stuck__irrel
   movl 8(%r15,%rbx,4), %eax
+  cmpq $536870912, %rax
+  jae defeq_stuck__named
   cmpl 8(%r15,%rbp,4), %eax
+  je defeq_stuck__true
+  jmp defeq_stuck__irrel⸩
+
+/-- `defeq_stuck__named:` (3 instructions). -/
+def b4a : Program := ⸨prog|
+defeq_stuck__named:
+  cmpl %ebp, %ebx
   je defeq_stuck__true
   jmp defeq_stuck__irrel⸩
 
@@ -337,7 +341,7 @@ defeq_stuck__ret:
   popq %rbx
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b4 ++ b5 ++ (b6o ++ b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m) ++ (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j) ++ b8 ++ b9 ++ b10 ++ b11 ++ b12
+def code : Program := b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ (b6o ++ b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m) ++ (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j) ++ b8 ++ b9 ++ b10 ++ b11 ++ b12
 
 end ConLecheX86.F2.Prove.F7.DefeqStuck
 
@@ -350,7 +354,7 @@ defeq_e:
   cmpq 56(%r14), %rsp
   jb cl_exhausted
   subq $1, 64(%r14)
-  jb cl_exhausted
+  jbe cl_exhausted
   pushq %rbx
   movzbl 1240(%r14), %ebx
   movb $1, 1240(%r14)

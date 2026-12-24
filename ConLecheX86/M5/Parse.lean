@@ -119,9 +119,9 @@ def exprEntry (p : PState) (i : Nat) (r : ExprRec) : Except Exit PState := do
 read before the call, so the tables are unshared when they are updated. -/
 @[noinline] def internAddX (st : Store) (v : Node) (hd : Hdr) (r : Bool) : Handle × Store :=
   match st with
-  | ⟨nodes, index, top, cap, res, decl, natRes, strRes⟩ =>
+  | ⟨nodes, index, top, cap, res, decl, natRes, strRes, ctx⟩ =>
     (top, ⟨nodes.insert top ⟨v, hd⟩, index.insert v top, top + v.words, cap,
-      if r then res.insert top else res.erase top, decl, natRes, strRes⟩)
+      if r then res.insert top else res.erase top, decl, natRes, strRes, ctx⟩)
 
 /-- `Store.intern`, in that form. -/
 def internX (st : Store) (v : Node) : Option (Handle × Store) :=

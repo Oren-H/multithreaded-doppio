@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F7.Infer.GuardOpened
 import ConLecheX86.F2.Prove.F7.KArm
+import ConLecheX86.F2.Prove.F7.CtxK
 import X86WP.Loop.Tactic
 import X86WP.Heap.Narrow
 import ConLecheX86.F2.Store.Facts2
@@ -23,26 +24,20 @@ namespace Rows
 
 theorem rowCells_nil (p : BitVec 64) : RowCells p [] = emp := rfl
 
-theorem rowCells_cons (p : BitVec 64) (d : Nat) (h : H) (rs : List (Nat × H)) :
-    RowCells p ((d, h) :: rs) = (p ↦₆₄ BitVec.ofNat 64 d) ∗ ((p + 8#64) ↦₃₂ BitVec.ofNat 32 h) ∗
+theorem rowCells_cons (p : BitVec 64) (h : H) (rs : List H) :
+    RowCells p (h :: rs) = memRegion p 8 ∗ ((p + 8#64) ↦₃₂ BitVec.ofNat 32 h) ∗
       memRegion (p + 12#64) 4 ∗ RowCells (p + 16#64) rs := rfl
 
-theorem rowCells_cons' (p : BitVec 64) (x : Nat × H) (rs : List (Nat × H)) :
-    RowCells p (x :: rs) = (p ↦₆₄ BitVec.ofNat 64 x.1) ∗ ((p + 8#64) ↦₃₂ BitVec.ofNat 32 x.2) ∗
-      memRegion (p + 12#64) 4 ∗ RowCells (p + 16#64) rs := by
-  cases x; rfl
-
-theorem rowCells_append (p : BitVec 64) (l1 l2 : List (Nat × H)) :
+theorem rowCells_append (p : BitVec 64) (l1 l2 : List H) :
     RowCells p (l1 ++ l2) = RowCells p l1 ∗ RowCells (p + BitVec.ofNat 64 (16 * l1.length)) l2 := by
   induction l1 generalizing p with
   | nil =>
-    have e : p + BitVec.ofNat 64 (16 * ([] : List (Nat × H)).length) = p := by
+    have e : p + BitVec.ofNat 64 (16 * ([] : List H).length) = p := by
       apply BitVec.eq_of_toNat_eq; simp
     rw [List.nil_append, rowCells_nil, emp_sepConj, e]
   | cons hd l1 ih =>
-    obtain ⟨d, h⟩ := hd
     have e : p + 16#64 + BitVec.ofNat 64 (16 * l1.length) =
-        p + BitVec.ofNat 64 (16 * ((d, h) :: l1).length) := by
+        p + BitVec.ofNat 64 (16 * (hd :: l1).length) := by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat, List.length_cons]
       omega
@@ -54,15 +49,14 @@ theorem pts32_region (a : BitVec 64) (v : BitVec 32) : (a ↦₃₂ v) ⊢ memRe
   rw [← ptsW_eq] at h; simp only [bytesW_length, Width.bytes] at h; exact h
 
 /-- The rows' cells are bytes. -/
-theorem rowCells_region (p : BitVec 64) (rows : List (Nat × H)) (hl : 16 * rows.length ≤ 2 ^ 64) :
+theorem rowCells_region (p : BitVec 64) (rows : List H) (hl : 16 * rows.length ≤ 2 ^ 64) :
     RowCells p rows ⊢ memRegion p (16 * rows.length) := by
   induction rows generalizing p with
   | nil => rw [rowCells_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact SepProp.entails_refl _
   | cons hd rs ih =>
-    obtain ⟨d, h⟩ := hd
     have hl' : 16 * rs.length ≤ 2 ^ 64 := by simp only [List.length_cons] at hl; omega
     rw [rowCells_cons]
-    have e1 : 16 * ((d, h) :: rs).length = 8 + (4 + (4 + 16 * rs.length)) := by
+    have e1 : 16 * (hd :: rs).length = 8 + (4 + (4 + 16 * rs.length)) := by
       simp only [List.length_cons]; omega
     have hl2 : 8 + (4 + (4 + 16 * rs.length)) ≤ 2 ^ 64 := by rw [← e1]; exact hl
     rw [e1, memRegion_split p 8 _ (by omega), memRegion_split _ 4 _ (by omega), memRegion_split _ 4 _ (by omega)]
@@ -70,18 +64,20 @@ theorem rowCells_region (p : BitVec 64) (rows : List (Nat × H)) (hl : 16 * rows
     have a2 : p + 8#64 + BitVec.ofNat 64 4 = p + 12#64 := by bv_omega
     have a3 : p + 12#64 + BitVec.ofNat 64 4 = p + 16#64 := by bv_omega
     rw [a1, a2, a3]
-    exact sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pts32_region _ _)
+    exact sepConj_mono (SepProp.entails_refl _) (sepConj_mono (pts32_region _ _)
       (sepConj_mono (SepProp.entails_refl _) (ih _ hl')))
 
 /-- Row `r` apart, at the address `a` of its first byte. -/
-theorem rowCells_at (p : BitVec 64) (rows : List (Nat × H)) {r : Nat} (hr : r < rows.length) (a : BitVec 64)
+theorem rowCells_at (p : BitVec 64) (rows : List H) {r : Nat} (hr : r < rows.length) (a : BitVec 64)
     (ha : p + BitVec.ofNat 64 (16 * r) = a) :
-    RowCells p rows = ((a ↦₆₄ BitVec.ofNat 64 rows[r].1) ∗ ((a + 8#64) ↦₃₂ BitVec.ofNat 32 rows[r].2) ∗
+    RowCells p rows = (memRegion a 8 ∗ ((a + 8#64) ↦₃₂ BitVec.ofNat 32 rows[r]) ∗
       memRegion (a + 12#64) 4) ∗ (RowCells p (rows.take r) ∗ RowCells (a + 16#64) (rows.drop (r + 1))) := by
   conv => lhs; rw [← List.take_append_drop r rows]
   rw [rowCells_append, List.length_take, Nat.min_eq_left (Nat.le_of_lt hr), ha,
-    List.drop_eq_getElem_cons hr, rowCells_cons']
+    List.drop_eq_getElem_cons hr, rowCells_cons]
   simp only [sepConj_assoc, sepConj_left_comm (RowCells p (List.take r rows))]
+
+/-! ## Reads of a live expression node -/
 
 theorem handleR_eq : Handle = Nat := rfl
 
@@ -200,11 +196,11 @@ theorem bp_def (t : MachineData) (nP i : Nat) :
 theorem gZ_eq (nP i : Nat) : gZ nP i = (4 * nP + 15) / 16 * 16 + 16 * i + 80 := rfl
 
 /-- The buffer at `b`: the size, the counter's word (`w8` at `b + 8`), the row count, the field index, `nP`, the
-guard sort's handle, 16 spare bytes, the rows, the rest. -/
-def Buf (b : BitVec 64) (nP i g : Nat) (w8 : BitVec 64 → SepProp) (rows : List (Nat × H)) : SepProp :=
+guard sort's handle, the depth `dw`, 8 spare bytes, the rows, the rest. -/
+def Buf (b : BitVec 64) (nP i g dw : Nat) (w8 : BitVec 64 → SepProp) (rows : List H) : SepProp :=
   (b ↦₆₄ BitVec.ofNat 64 (gZ nP i)) ∗ w8 (b + 8#64) ∗ ((b + 16#64) ↦₆₄ BitVec.ofNat 64 rows.length) ∗
     ((b + 24#64) ↦₆₄ BitVec.ofNat 64 i) ∗ ((b + 32#64) ↦₆₄ BitVec.ofNat 64 nP) ∗
-    ((b + 40#64) ↦₆₄ BitVec.ofNat 64 g) ∗ memRegion (b + 48#64) 16 ∗ RowCells (b + 64#64) rows ∗
+    ((b + 40#64) ↦₆₄ BitVec.ofNat 64 g) ∗ ((b + 48#64) ↦₆₄ BitVec.ofNat 64 dw) ∗ memRegion (b + 56#64) 8 ∗ RowCells (b + 64#64) rows ∗
     memRegion (b + BitVec.ofNat 64 (64 + 16 * rows.length)) (gZ nP i - 64 - 16 * rows.length)
 
 /-- The frame of `infer_body`'s form, relative to `b = t.rsp - 88`. -/
@@ -235,26 +231,26 @@ theorem reg_cat {P Q : SepProp} {a a' : BitVec 64} {n m : Nat} (hP : P ⊢ memRe
   rw [memRegion_split a n m h, ha]; exact sepConj_mono hP hQ
 
 /-- The buffer is a stretch of `gZ` bytes. -/
-theorem buf_region {b : BitVec 64} {nP i g : Nat} {w8 : BitVec 64 → SepProp} {rows : List (Nat × H)}
+theorem buf_region {b : BitVec 64} {nP i g dw : Nat} {w8 : BitVec 64 → SepProp} {rows : List H}
     (hw : w8 (b + 8#64) ⊢ memRegion (b + 8#64) 8) (hZ : 64 + 16 * rows.length ≤ gZ nP i)
-    (hb : b.toNat + gZ nP i < 2 ^ 64) : Buf b nP i g w8 rows ⊢ memRegion b (gZ nP i) := by
-  have e : gZ nP i = 8 + (8 + (8 + (8 + (8 + (8 + (16 + (16 * rows.length +
-      (gZ nP i - 64 - 16 * rows.length)))))))) := by omega
+    (hb : b.toNat + gZ nP i < 2 ^ 64) : Buf b nP i g dw w8 rows ⊢ memRegion b (gZ nP i) := by
+  have e : gZ nP i = 8 + (8 + (8 + (8 + (8 + (8 + (8 + (8 + (16 * rows.length +
+      (gZ nP i - 64 - 16 * rows.length))))))))) := by omega
   have hb' := b.isLt
   rw [e]
   refine reg_cat (pointsTo64_memRegion _ _) (reg_cat hw (reg_cat (pointsTo64_memRegion _ _)
     (reg_cat (pointsTo64_memRegion _ _) (reg_cat (pointsTo64_memRegion _ _) (reg_cat (pointsTo64_memRegion _ _)
-    (reg_cat (entails_refl _) (reg_cat (rowCells_region _ _ (by omega)) (entails_refl _) ?_ (by omega))
-      ?_ (by omega)) ?_ (by omega)) ?_ (by omega)) ?_ (by omega)) ?_ (by omega)) ?_ (by omega)) rfl (by omega)
+    (reg_cat (pointsTo64_memRegion _ _) (reg_cat (entails_refl _) (reg_cat (rowCells_region _ _ (by omega)) (entails_refl _) ?_ (by omega))
+      ?_ (by omega)) ?_ (by omega)) ?_ (by omega)) ?_ (by omega)) ?_ (by omega)) ?_ (by omega)) ?_ (by omega)) rfl (by omega)
   all_goals (apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
 
 /-- The memory given back at the return: the stack area below `sp`, the buffer at `sp` and the frame above it
 make the stack area below `b + 88`. -/
-theorem ret_full {lo sp bb : BitVec 64} {nP i g : Nat} {w8 : BitVec 64 → SepProp} {rows : List (Nat × H)}
+theorem ret_full {lo sp bb : BitVec 64} {nP i g dw : Nat} {w8 : BitVec 64 → SepProp} {rows : List H}
     {v1 v2 v3 v4 : BitVec 64} (hsb : bb = sp) (hw : w8 (bb + 8#64) ⊢ memRegion (bb + 8#64) 8)
     (hZ : 64 + 16 * rows.length ≤ gZ nP i) (hlo : lo.toNat ≤ sp.toNat)
     (hb : sp.toNat + gZ nP i + 88 < 2 ^ 64) :
-    memRegion lo (sp.toNat - lo.toNat) ∗ (Buf bb nP i g w8 rows ∗ (memRegion (BitVec.ofNat 64 (gZ nP i) + sp) 56 ∗
+    memRegion lo (sp.toNat - lo.toNat) ∗ (Buf bb nP i g dw w8 rows ∗ (memRegion (BitVec.ofNat 64 (gZ nP i) + sp) 56 ∗
       (((BitVec.ofNat 64 (gZ nP i) + sp + 56#64) ↦₆₄ v1) ∗ (((BitVec.ofNat 64 (gZ nP i) + sp + 64#64) ↦₆₄ v2) ∗
       (((BitVec.ofNat 64 (gZ nP i) + sp + 72#64) ↦₆₄ v3) ∗ ((BitVec.ofNat 64 (gZ nP i) + sp + 80#64) ↦₆₄ v4))))))
     ⊢ memRegion lo ((BitVec.ofNat 64 (gZ nP i) + sp + 88#64).toNat - lo.toNat) := by
@@ -277,10 +273,10 @@ variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-- The memory from the cut on: the frame of `infer_body`'s form, the buffer at `b`, the reduction state's cells
 at the image `xc` and fuel `φc`, the stack area below `top`, the caller's frame. -/
-def GMem (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
-    (rows : List (Nat × H)) (b : BitVec 64) (w8 : BitVec 64 → SepProp) (xc : KImg (KView.withEnv W)) (φc : Nat)
+def GMem (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
+    (rows : List H) (dw : Nat) (b : BitVec 64) (w8 : BitVec 64 → SepProp) (xc : KImg (KView.withEnv W)) (φc : Nat)
     (top : BitVec 64) : SepProp :=
-  Body.BFrame ra t ∗ (Buf b o.nP y.a.i o.g w8 rows ∗ ((KCells (KView.withEnv W) y.S y.B xc ∗
+  Body.BFrame ra t ∗ (Buf b o.nP y.a.i o.g dw w8 rows ∗ ((KCells (KView.withEnv W) y.S y.B xc ∗
     KnotWords y.S y.lim φc y.e ∗ memRegion y.lo (top.toNat - y.lo.toNat)) ∗ R))
 
 /-- The cuts of this part. -/
@@ -290,24 +286,24 @@ inductive Cut where
   | loop (r : Nat) (σc : RState) (xc : KImg (KView.withEnv W)) (φc : Nat)
 
 /-- What holds at the loop head besides the memory. -/
-def LoopPre (n : Nat) (y : KArgs (KView.withEnv W) GA) (t : MachineData) (o : GOpen W) (rows : List (Nat × H))
+def LoopPre (n : Nat) (y : KArgs (KView.withEnv W) GArg) (t : MachineData) (o : GOpen W) (rows : List H)
     (r : Nat) (σc : RState) (xc : KImg (KView.withEnv W)) (φc : Nat) (s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = bp t o.nP y.a.i ∧ s.regs.rbp.toBitVec = bp t o.nP y.a.i ∧
     s.df = false ∧ Kept t s ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧
     t.regs.r14.toBitVec = y.S ∧ t.regs.r15.toBitVec = y.B ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
     StackArea y.lo t.regs.rsp.toBitVec ∧ y.lo.toNat + cStackSlack ≤ y.lim.toNat ∧
-    y.lim.toNat ≤ (bp t o.nP y.a.i).toNat ∧ y.φ ≤ n ∧ y.φ ≤ fuelTop ∧ y.a.i < 2 ^ 32 ∧ o.nP < 2 ^ 32 ∧
+    y.lim.toNat ≤ (bp t o.nP y.a.i).toNat ∧ y.φ ≤ n ∧ y.φ ≤ fuelTop ∧ y.a.i < 2 ^ 32 ∧ y.a.D < 2 ^ 29 ∧ o.nP < 2 ^ 32 ∧
     rows.length ≤ y.a.i + 1 ∧ r ≤ rows.length ∧
-    checkProjGuardHF2 (K y.fe n y.e) y.fe (y.a.tb.entryH y.a.i) y.a.us y.σ =
-      checkGuardRowsH (K y.fe n y.e) o.gs (rows.drop r) σc ∧
-    (∀ p ∈ rows, LiveE σc.store p.2 ∧ p.1 < 2 ^ 64) ∧ o.g < 2 ^ 32 ∧
+    RunsTo (checkProjGuardHF2 (K y.fe n y.e) y.fe y.a.D (y.a.tb.entryH y.a.i) y.a.us y.σ) y.σ.store.ctx
+      (askK (K y.fe n y.e) o.gs y.a.D o.nP y.a.i (rows.drop r)) σc ∧
+    (∀ h ∈ rows, LiveE σc.store h) ∧ o.g < 2 ^ 32 ∧
     σc.store.decodeL o.g = some o.gs ∧ Level.zeronessOf o.gs ≠ .never ∧
-    KRep (KView.withEnv W) y.fe xc σc ∧ KGeom (KView.withEnv W) y.x xc ∧ y.σ.store.Ext σc.store ∧
+    KRep (KView.withEnv W) y.fe xc σc ∧ KGeom (KView.withEnv W) y.x xc ∧ Grown y.σ.store σc ∧
     φc ≤ y.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σc.store y.x.img xc.img ∧ KAcc (KView.withEnv W) y.S y.B y.x ∧
     (bp t o.nP y.a.i).toNat + gZ o.nP y.a.i + 88 = t.regs.rsp.toBitVec.toNat
 
-def cuts (n : Nat) (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
-    (rows : List (Nat × H)) : Cuts (Cut W) where
+def cuts (n : Nat) (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
+    (rows : List H) : Cuts (Cut W) where
   lab
     | .check => "infer_guard__gcheck"
     | .loop .. => "infer_guard__gcloop"
@@ -316,9 +312,9 @@ def cuts (n : Nat) (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (
         (bp t o.nP y.a.i).toNat + gZ o.nP y.a.i + 88 = t.regs.rsp.toBitVec.toNat
     | .loop r σc xc φc => LoopPre W K n y t o rows r σc xc φc
   mem
-    | .check => fun _ => SepProp.Satisfies (GMem W y R ra t o rows (bp t o.nP y.a.i) (fun a => memRegion a 8) o.x
+    | .check => fun _ => SepProp.Satisfies (GMem W y R ra t o rows y.a.D (bp t o.nP y.a.i) (fun a => memRegion a 8) o.x
         o.φ (bp t o.nP y.a.i))
-    | .loop r _ xc φc => fun _ => SepProp.Satisfies (GMem W y R ra t o rows (bp t o.nP y.a.i)
+    | .loop r _ xc φc => fun _ => SepProp.Satisfies (GMem W y R ra t o rows (y.a.D + o.nP + y.a.i) (bp t o.nP y.a.i)
         (fun a => a ↦₆₄ BitVec.ofNat 64 r) xc φc (bp t o.nP y.a.i))
   meas
     | .check => fun _ => rows.length + 1
@@ -333,11 +329,11 @@ theorem buf_wr {lo r b : BitVec 64} {g : Nat} (ha : StackArea lo r) (hlo : lo.to
     (hnw : b.toNat + g + 88 = r.toNat) : WrOK b (g + 96) :=
   ha.2.2.within (by rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; exact hlo)]; omega)
 
-theorem r_check {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (y : KArgs (KView.withEnv W) GA)
-    (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W) (rows : List (Nat × H)) :
+theorem r_check {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (y : KArgs (KView.withEnv W) GArg)
+    (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W) (rows : List H) :
     (cuts W K n y R ra t o rows).Region ((guardC2 W K n).Outcome 0 y R ra t) .check := by
   xenter hk
-  obtain ⟨⟨hsp, hbp, -, hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hn, htop, hi32, -, hnP32, hlen, hM,
+  obtain ⟨⟨hsp, hbp, -, hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hn, htop, hi32, hD, -, hnP32, hlen, hM,
     hlive, hg32, hdg, hnv, hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hnw⟩ := hpre
   have hbp' : s.regs.rbp.toBitVec = bp t o.nP y.a.i := hbp
   have hsp' : s.regs.rsp.toBitVec = bp t o.nP y.a.i := hsp
@@ -346,28 +342,30 @@ theorem r_check {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (y : KArgs
   have hlim' : y.lim.toNat ≤ (bp t o.nP y.a.i).toNat := hlim
   have hbw : WrOK s.regs.rbp.toBitVec (gZ o.nP y.a.i + 96) := by
     rw [hbp']; exact buf_wr harea (by unfold cStackSlack at hlo; omega) hnw
-  rw [show GMem W y R ra t o rows (bp t o.nP y.a.i) (fun a => memRegion a 8) o.x o.φ (bp t o.nP y.a.i) =
-    GMem W y R ra t o rows s.regs.rbp.toBitVec (fun a => memRegion a 8) o.x o.φ s.regs.rsp.toBitVec by
+  rw [show GMem W y R ra t o rows y.a.D (bp t o.nP y.a.i) (fun a => memRegion a 8) o.x o.φ (bp t o.nP y.a.i) =
+    GMem W y R ra t o rows y.a.D s.regs.rbp.toBitVec (fun a => memRegion a 8) o.x o.φ s.regs.rsp.toBitVec by
     rw [hbp', hsp']]
   simp only [GMem, Buf]
   xrun hk
   xcut (.loop 0 o.σ o.x o.φ)
-  · exact ⟨hsp', hbp', hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim', hn, htop, hi32, hnP32, hlen,
+  · exact ⟨hsp', hbp', hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim', hn, htop, hi32, hD, hnP32, hlen,
       Nat.zero_le _, hM, hlive, hg32, hdg, hnv, hrep, hgeo, hext, hφ, hext_pk, hacc, hnw⟩
   · rw [← hbp']
     simp only [GMem, Buf]
-    rw [show s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat by rw [hbp', hsp']]
+    rw [show s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat by rw [hbp', hsp'],
+      show BitVec.ofNat 64 (y.a.D + o.nP + y.a.i) = BitVec.ofNat 64 y.a.i + BitVec.ofNat 64 o.nP + BitVec.ofNat 64 y.a.D by
+        apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
     xsep hm
   · omega
 
 set_option maxHeartbeats 2000000 in
-theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotMeets (KView.withEnv W) K n)
+theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotMeets (KView.withEnv W) K n) (hCF : CtxFree (KView.withEnv W))
     (hzww : Lvl.Zww.zwwC.Meets 0 (Kraken.Labels.label! "lvl_zero_where_zero"))
-    (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
-    (rows : List (Nat × H)) (r : Nat) (σc : RState) (xc : KImg (KView.withEnv W)) (φc : Nat) :
+    (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
+    (rows : List H) (r : Nat) (σc : RState) (xc : KImg (KView.withEnv W)) (φc : Nat) :
     (cuts W K n y R ra t o rows).Region ((guardC2 W K n).Outcome 0 y R ra t) (.loop r σc xc φc) := by
   xenter hk
-  obtain ⟨hsp, hbp, hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hn, htop, hi32, hnP32, hlen, hr, hM,
+  obtain ⟨hsp, hbp, hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hn, htop, hi32, hD, hnP32, hlen, hr, hM,
     hlive, hg32, hdg, hnv, hrep, hgeo, hext, hφ, hext_pk, hacc, hnw⟩ := hpre
   have hgz : 64 + 16 * rows.length ≤ gZ o.nP y.a.i := by rw [gZ_eq]; omega
   have hgl := gZ_lt hnP32 hi32
@@ -389,9 +387,6 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
       intro c _; rw [hsh]; apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
       have := s.regs.rbp.toBitVec.isLt; omega
-    have hrd64 : RdOK (s.regs.rbp.toBitVec + (BitVec.ofNat 64 r <<< 4) + 64#64) 8 := by
-      refine RdOK.within_wr hbw ?_
-      rw [hoff 0 (by omega)]; simp only [BitVec.toNat_ofNat]; omega
     have hrd72 : RdOK (s.regs.rbp.toBitVec + (BitVec.ofNat 64 r <<< 4) + 72#64) 4 := by
       refine RdOK.within_wr hbw ?_
       rw [hoff 8 (by omega)]; simp only [BitVec.toNat_ofNat]; omega
@@ -403,13 +398,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
       simp [X86WP.Cond.ae_sub, BitVec.ult, BitVec.toNat_ofNat] at hc; omega
     intro _
     xrun hk
-    obtain ⟨hlv, hd64⟩ := hlive rows[r] (List.getElem_mem hrl)
-    have hdom32 : rows[r].2 < 2 ^ 32 := hlv.lt32 hrep.1.wf
-    have hdi : (BitVec.setWidth 64 (BitVec.ofNat 32 rows[r].2)).toNat = rows[r].2 := by
+    have hlv := hlive rows[r] (List.getElem_mem hrl)
+    have hdom32 : rows[r] < 2 ^ 32 := hlv.lt32 hrep.1.wf
+    have hdi : (BitVec.setWidth 64 (BitVec.ofNat 32 rows[r])).toNat = rows[r] := by
       rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hdom32,
         Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hdom32 (by decide))]
-    have hdx : (BitVec.ofNat 64 rows[r].1).toNat = rows[r].1 := by
-      rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hd64]
+    have hdx : (BitVec.ofNat 64 (y.a.D + o.nP + y.a.i)).toNat = y.a.D + o.nP + y.a.i := by
+      rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
     have htl := t.regs.rsp.toBitVec.isLt
     have hgz16 : gZ o.nP y.a.i % 16 = 0 := by rw [gZ_eq]; omega
     have hspN : s.regs.rsp.toBitVec.toNat + gZ o.nP y.a.i + 88 = t.regs.rsp.toBitVec.toNat := by rw [hsp]; exact hnw
@@ -421,7 +416,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
       rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 (gZ o.nP y.a.i + 96) = s.regs.rsp.toBitVec - 8#64 by
         apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega] at this
     have hneed' : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo'; omega
-    xcallK2 hK.infer with (⟨y.S, y.B, y.fe, xc, σc, φc, y.e, y.lo, y.lim, (⟨rows[r].2, true, rows[r].1⟩ : HFD)⟩ :
+    xcallK2 hK.infer with (⟨y.S, y.B, y.fe, xc, σc, φc, y.e, y.lo, y.lim, (⟨rows[r], true, (y.a.D + o.nP + y.a.i)⟩ : HFD)⟩ :
       KArgs (KView.withEnv W) HFD) (frame := F1)
     case hmem => simp only [KAt]; xent
     case h14 => exact (congrArg UInt64.toBitVec h14).trans hS
@@ -445,16 +440,16 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
     case hret =>
     intro s1 ti σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
     simp only [KAt]
-    have hi1 : (K y.fe n y.e).inferIO rows[r].1 rows[r].2 σc = .ok (ti, σ1) := hm1
+    have hi1 : (K y.fe n y.e).inferIO (y.a.D + o.nP + y.a.i) rows[r] σc = .ok (ti, σ1) := hm1
     have hG1 : KGeom (KView.withEnv W) y.x x1 := (KGeom.trans hgeo hgeo1 : _)
-    have hX1 : y.σ.store.Ext σ1.store := hext.trans hext1
-    have hX1_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk)
+    have hX1 : Grown y.σ.store σ1 := hext.step hext1
+    have hX1_pk := pads_step hext hext1 hext_pk hext1_pk
     have hΦ1 : φ1 ≤ y.φ := Nat.le_trans hφ1 hφ
     have hrax1 : s1.regs.rax.toBitVec.toNat = ti := hres1.1
     have hti : LiveE σ1.store ti := hres1.2
     have hti32 : ti < 2 ^ 32 := hti.lt32 hrep1.1.wf
     xrun hk
-    xcallK2 hK.whnf with (⟨y.S, y.B, y.fe, x1, σ1, φ1, y.e, y.lo, y.lim, (⟨ti, rows[r].1⟩ : HD)⟩ :
+    xcallK2 hK.whnf with (⟨y.S, y.B, y.fe, x1, σ1, φ1, y.e, y.lo, y.lim, (⟨ti, (y.a.D + o.nP + y.a.i)⟩ : HD)⟩ :
       KArgs (KView.withEnv W) HD) (frame := F2)
     case hmem => simp only [KAt]; xent
     case h14 => exact (congrArg UInt64.toBitVec h14).trans hS
@@ -478,17 +473,17 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
     case hret =>
     intro s2 w σ2 x2 φ2 hm2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
     simp only [KAt, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, KCells, StoreCells2]
-    have hw2 : (K y.fe n y.e).whnf rows[r].1 ti σ1 = .ok (w, σ2) := hm2
+    have hw2 : (K y.fe n y.e).whnf (y.a.D + o.nP + y.a.i) ti σ1 = .ok (w, σ2) := hm2
     have hG2 : KGeom (KView.withEnv W) y.x x2 := hG1.trans hgeo2
-    have hX2 : y.σ.store.Ext σ2.store := hX1.trans hext2
-    have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hext2 hX1_pk hext2_pk)
+    have hX2 : Grown y.σ.store σ2 := hX1.step hext2
+    have hX2_pk := pads_step hX1 hext2 hX1_pk hext2_pk
     have hΦ2 : φ2 ≤ y.φ := Nat.le_trans hφ2 hΦ1
     obtain ⟨nv, hve⟩ := Option.isSome_iff_exists.mp hres2.2
     have hw3 := vE_span hrep2.1 hve
     have h15' : s.regs.r15.toBitVec = y.B := (congrArg UInt64.toBitVec h15).trans hB
     have h14' : s.regs.r14.toBitVec = y.S := (congrArg UInt64.toBitVec h14).trans hS
     have hacc2 := hacc.of_geom hG2
-    have hBw : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15']; exact hacc2.1.2.1
+    have hBw : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15']; exact hacc2.1.2.1
     have hrax2 : s2.regs.rax.toBitVec.toNat = w := hres2.1
     have hw32 : w < 2 ^ 32 := hres2.2.lt32 hrep2.1.wf
     simp only [handleR_eq] at hw3 hw32 hrax2
@@ -513,7 +508,6 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
     obtain ⟨hdu0, hu32, hsu⟩ := vE_sort hrep2.1 hve
     obtain ⟨uL, hdu⟩ := Option.isSome_iff_exists.mp hdu0
     have hX02 : σc.store.Ext σ2.store := hext1.trans hext2
-    have hX02_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)
     have hdg2 : σ2.store.decodeL o.g = some o.gs := ConLecheX86.Link.decodeL_ext hX02 hdg
     have hlo32 : y.lo.toNat + 262160 ≤ y.lim.toNat := by unfold cStackSlack at hlo; omega
     have hsr8 : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo'; omega
@@ -542,7 +536,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
     case hacc =>
       delta Lvl.Zww.zwwC
       simp only [callEntry, Reg64s.get64, Reg64s.set64]
-      refine ⟨RdOK.of_wr hBw, RdOK.within_wr hacc2.1.1 ?_, harea'⟩
+      refine ⟨hBw, RdOK.within_wr hacc2.1.1 ?_, harea'⟩
       rw [show y.S + 56#64 - y.S = 56#64 by bv_omega]; decide
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
@@ -572,12 +566,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
         rw [hzv] at hnz
         exact absurd hnz (by decide)
       · rfl
-    have hM' : checkProjGuardHF2 (K y.fe n y.e) y.fe (y.a.tb.entryH y.a.i) y.a.us y.σ =
-        checkGuardRowsH (K y.fe n y.e) o.gs (rows.drop (r + 1)) σ2 := by
-      rw [hM, List.drop_eq_getElem_cons hrl]; exact checkRows_pass hi1 hw2 hve hdu hz
+    have hM' : RunsTo (checkProjGuardHF2 (K y.fe n y.e) y.fe y.a.D (y.a.tb.entryH y.a.i) y.a.us y.σ) y.σ.store.ctx
+        (askK (K y.fe n y.e) o.gs y.a.D o.nP y.a.i (rows.drop (r + 1))) σ2 := by
+      refine hM.step ?_ hX02
+      rw [List.drop_eq_getElem_cons hrl]; exact checkRows_pass hi1 hw2 hve hdu hz
     xcut (.loop (r + 1) σ2 x2 φ2)
     · exact ⟨hsp, hbp, (by first | exact hdf | rfl), hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hn, htop,
-        hi32, hnP32, hlen, hrl, hM', fun p hp => ⟨(hlive p hp).1.ext hX02, (hlive p hp).2⟩, hg32, hdg2, hnv,
+        hi32, hD, hnP32, hlen, hrl, hM', fun p hp => (hlive p hp).ext hX02, hg32, hdg2, hnv,
         hrep2, hG2, hX2, hΦ2, hX2_pk, hacc, hnw⟩
     · rw [← hbp]
       simp only [GMem, Buf, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
@@ -613,9 +608,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
     xend
     rw [guardC2_outcome]
     have hrl' : rows.length - rows.length = 0 := Nat.sub_self _
-    refine rmC.out_ret (KView.withEnv W) () σc xc φc ?_ (by first | rfl | exact hdf)
+    refine rmC.out_ret (KView.withEnv W) () (putCtx σc y.σ.store.ctx) xc φc ?_ (by first | rfl | exact hdf)
       ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
-      ⟨by rw [hM, List.drop_length, checkRows_nil]; rfl, trivial, hrep, hgeo, hext, hφ, hext_pk⟩ ?_
+      ⟨hM.done (by rw [List.drop_length]; rfl) (Store.Ext.refl _), trivial, hCF.rep _ hrep, hgeo, hext, hφ, hext_pk⟩ ?_
     · show BitVec.ofNat 64 (gZ o.nP y.a.i) + s.regs.rsp.toBitVec + 96#64 = t.regs.rsp.toBitVec + 8#64
       rw [ht]; bv_omega
     · show m ⊨ memRegion t.regs.rsp.toBitVec 8 ∗ ((KCells (KView.withEnv W) y.S y.B xc ∗
@@ -627,7 +622,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
       refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ ra.toBitVec) (sepConj_mono_left
         (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
           (ret_full (lo := y.lo) (sp := s.regs.rsp.toBitVec) (bb := s.regs.rbp.toBitVec) (nP := o.nP) (i := y.a.i)
-            (g := o.g) (w8 := fun a => a ↦₆₄ BitVec.ofNat 64 rows.length) (rows := rows)
+            (g := o.g) (dw := y.a.D + o.nP + y.a.i) (w8 := fun a => a ↦₆₄ BitVec.ofNat 64 rows.length) (rows := rows)
             (v1 := t.regs.r13.toBitVec) (v2 := t.regs.r12.toBitVec) (v3 := t.regs.rbp.toBitVec)
             (v4 := t.regs.rbx.toBitVec) (by rw [hbp, hsp]) (pointsTo64_memRegion _ _) hgz hlosp hb88)))))) ?_
       simp only [Buf]
@@ -636,13 +631,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotM
 /-- **From `infer_guard__gcheck`, every run reaches `infer_guard`'s outcome** (PART ROWS of the guard). The buffer
 does not wrap below the entry's `rsp`: the return cell at `t.rsp` and the stack area below the buffer are disjoint
 (`area_below`), so `bp + gZ + 88 = t.rsp`. -/
-theorem rows_runs {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotMeets (KView.withEnv W) K n)
+theorem rows_runs {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : KnotMeets (KView.withEnv W) K n) (hCF : CtxFree (KView.withEnv W))
     (hzww : Lvl.Zww.zwwC.Meets 0 (Kraken.Labels.label! "lvl_zero_where_zero"))
-    (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData) : RowsGoal W K n y R ra t := by
+    (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData) : RowsGoal W K n y R ra t := by
   intro o rows s hpre m hm
   have hm' : m ⊨ ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ _) ∗ (_ ∗ ((_ ∗ _ ∗
       memRegion y.lo ((bp t o.nP y.a.i).toNat - y.lo.toNat)) ∗ R)) := hm
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, harea, -, -, -, -, hi32, -, hnP32, -⟩ := id hpre
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, harea, -, -, -, -, hi32, -, -, hnP32, -⟩ := id hpre
   have hb := area_below hm' harea.1
   have hgl := gZ_lt hnP32 hi32
   have htl := t.regs.rsp.toBitVec.isLt
@@ -655,7 +650,7 @@ theorem rows_runs {k : Nat} (hk : XInfixAt InferGuard.code k) (n : Nat) (hK : Kn
   intro i
   cases i with
   | check => exact r_check W K hk n y R ra t o rows
-  | loop r σc xc φc => exact r_loop W K hk n hK hzww y R ra t o rows r σc xc φc
+  | loop r σc xc φc => exact r_loop W K hk n hK hCF hzww y R ra t o rows r σc xc φc
 
 end Machine
 

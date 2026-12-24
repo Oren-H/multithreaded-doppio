@@ -4,10 +4,9 @@ import ConLecheX86.Prove.F7.KOut
 import ConLecheX86.M3c.Defeq
 import Kraken.X64.Parser
 import X86WP.Loop.Tactic
-import ConLecheX86.Prove.F7.RecEtaTeleM
+import ConLecheX86.M3b.Runs
 import ConLecheX86.Prove.F5.Spine
 import ConLecheX86.Prove.F7.KArm
-import ConLecheX86Text.G7c1
 
 open Kraken.X64
 
@@ -109,25 +108,6 @@ theorem forall_kids2 {st : Store} (hwf : st.WF) {h ty b : Nat} (hv : st.viewE? h
   rw [hv] at hv'
   cases hv'
   exact ⟨hty, hbb, live_of_decode (by rw [ht]; rfl), live_of_decode (by rw [hb]; rfl)⟩
-
-omit [XHost] in
-theorem tag_byte_eq {ws : List (BitVec 64)} {w : Nat} {v : NodeE}
-    (htag : Store.fld (ws.getD w 0) 0 8 = tagOf (.e v)) :
-    (BitVec.setWidth 8 (ws.getD w 0#64)).toNat = tagOf (.e v) := by
-  rw [ConLecheX86.Prove.F5.Spine.tag_byte]; exact htag
-
-omit [XHost] in
-theorem ld_lo {ws : List (BitVec 64)} {r : BitVec 64} {w dom body : Nat} (hr : r.toNat = w) (hw : w < 2 ^ 32)
-    (hpk : ws.getD (w + 1) 0#64 = pack dom body) (hd : dom < 2 ^ 32) (hb : body < 2 ^ 32) :
-    (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD ((r * 8#64 + 8#64).toNat / 8) 0#64))).toNat = dom := by
-  rw [ConLecheX86.Prove.F5.Spine.idx1 hr hw, hpk]; exact ConLecheX86.Prove.F5.Spine.lo32_pack hd hb
-
-omit [XHost] in
-theorem ld_hi {ws : List (BitVec 64)} {r : BitVec 64} {w dom body : Nat} (hr : r.toNat = w)
-    (hpk : ws.getD (w + 1) 0#64 = pack dom body) (hd : dom < 2 ^ 32) (hb : body < 2 ^ 32) :
-    (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (r.toNat + 1) 0#64 >>> 32))).toNat = body := by
-  rw [hr, hpk, ConLecheX86.Prove.F5.Spine.hi32_pack hd hb]
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
 
 omit [XHost] in
 /-- A callee's give-up: the caller's frame is dropped into `anyHeap`, `R` stays. -/

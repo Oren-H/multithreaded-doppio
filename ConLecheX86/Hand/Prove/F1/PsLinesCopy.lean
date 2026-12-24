@@ -1,7 +1,6 @@
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.Prove.F0.GiveUp
-import ConLecheX86.Prove.F1.PfNatRun
 import ConLecheX86.Prove.F1.PsNatRun
 import ConLecheX86.Prove.F1.PsNatVal
 import ConLecheX86.Prove.F1.SwarBsr
@@ -16,7 +15,7 @@ open ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.Swar
 open ConLecheX86.Prove.F1.PsLines (Win win_cmp bytesU_drop)
 open ConLecheX86.Prove.F1.PsNat (NatRes dist parse_pos parse_negzero val_lt val_succ digits_le_lf isD_of_ult
   not_isD_of_ult digit_val step_val not_isDigit_of entry_n)
-open ConLecheX86.Prove.F1.PfNat (NilRes nilAddr low8_eq_minus_iff)
+open ConLecheX86.Prove.F1.PfNat (nilAddr)
 
 namespace ConLecheX86.Hand.Prove.F1.PsLinesCopy
 

@@ -35,7 +35,7 @@ theorem tagE_of_view {h : Handle} {e : Expr} {v : NodeE} (hd : st.decodeE h = so
     (hv : st.viewE? h = some v) : tagE e = ConLecheX86.Prove.Store.tagOf (.e v) := by
   cases e with
   | bvar _ => have h1 := decodeE_bvar_inv hd; rw [hv] at h1; cases h1; rfl
-  | fvar _ _ => obtain ⟨_, h1, -⟩ := decodeE_fvar_inv hd; rw [hv] at h1; cases h1; rfl
+  | fvar _ _ => obtain ⟨_, _, -, h1, -⟩ := decodeE_fvar_inv hd; rw [hv] at h1; cases h1; rfl
   | sort _ => obtain ⟨_, h1, -⟩ := decodeE_sort_inv hd; rw [hv] at h1; cases h1; rfl
   | const _ _ => obtain ⟨_, _, h1, -⟩ := decodeE_const_inv hd; rw [hv] at h1; cases h1; rfl
   | app _ _ => obtain ⟨_, _, h1, -⟩ := decodeE_app_inv hd; rw [hv] at h1; cases h1; rfl
@@ -96,9 +96,9 @@ theorem decodeLList_getElem : ∀ {hs : List Handle} {us : List Level}, st.decod
     | succ i =>
       simpa using decodeLList_getElem hy i (by simpa using hi) (by simpa using hi')
 
-/-- Term decodes at a known view (no `WF`). -/
+/-- Term decodes at a known view (no `WF`); a variable's number is read under what is open. -/
 theorem decodeE_fvar_view {h ty : Handle} {i : Nat} {e : Expr} (hv : st.viewE? h = some (.fvar i ty))
-    (hd : st.decodeE h = some e) : ∃ et, e = .fvar i et ∧ ty < h ∧ st.decodeE ty = some et := by
+    (hd : st.decodeE h = some e) : ∃ et, e = .fvar (ConLecheX86.Model.Store.numIn st.ctx h i) et ∧ ty < h ∧ st.decodeE ty = some et := by
   rw [ConLecheX86.Model.Store.decodeE.eq_def, hv] at hd
   simp only at hd
   split at hd

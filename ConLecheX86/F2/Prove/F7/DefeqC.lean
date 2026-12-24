@@ -67,8 +67,11 @@ def CW.regs (σ : RState) (x : CW) (t : MachineData) : Prop :=
 def NatNameSlot [XHost] (V : KView) : Prop :=
   ∀ fe st hs, V.hOK fe st hs → hs.length = 4096 ∧ (hs.getD 3 0#32).toNat = fe.wk.get .natName
 
-/-- The probe for a lasting entry (`RState.getB`). -/
-def probeLast (e : Bool) (a b : Handle) : RM (Option Bool) := fun σ => .ok (σ.getB e (a, b), σ)
+/-- **The look for a lasting entry** of the pairs' table: the pair's set, then, where that has the mark, the second home. -/
+def last (σ : RState) (e : Bool) (a b : Handle) : Option Bool := (σ.getB e (a, b)).or (σ.getF e false (a, b))
+
+/-- The probe for a lasting entry. -/
+def probeLast (e : Bool) (a b : Handle) : RM (Option Bool) := fun σ => .ok (last σ e a b, σ)
 
 /-- The probe for a phase entry: nothing without an overlay. -/
 def probePhase (fe : EnvV) (e : Bool) (a b : Handle) : RM (Option Bool) := fun σ =>

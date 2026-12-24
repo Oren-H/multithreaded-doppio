@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.DefeqArms
 import ConLecheX86.Prove.F7.QuickDefeq
 import ConLecheX86.Prove.Store.WordsAt
@@ -7,7 +6,6 @@ import X86WP.Loop.Tactic
 import X86WP.Heap.Narrow
 import Kraken.X64.Parser
 import ConLecheX86.M1.LinkBase
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Lvl.EquivC
 import ConLecheX86.F2.Prove.F7.DefeqIface
 import ConLecheX86.F2.Prove.F7.KCall
@@ -21,6 +19,7 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -36,7 +35,6 @@ open_if_ns ConLecheX86.Prove
 
 open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
-open ConLecheX86.Prove.F7.QuickDefeq (tag32)
 
 /-! ## The code (the text's blocks, in order) -/
 
@@ -126,9 +124,6 @@ defeq_spine__call:
     jmp defeq_spine__false⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8
-
-/-- The hand-written blocks are the reader's reading of the pinned text's `defeq_spine.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.defeq_spine := by rfl
 
 section Model
 
@@ -484,7 +479,7 @@ theorem knotWords_unf (S lim : BitVec 64) (φ : Nat) (e : Bool) :
     KnotWords S lim φ e = ((S + 56#64) ↦₆₄ lim) ∗ ((S + 64#64) ↦₆₄ BitVec.ofNat 64 φ) ∗
       ((S + 1240#64) ↦₆₄ BitVec.ofNat 64 e.toNat) := rfl
 
-theorem cSlack_eq : cStackSlack = 1048576 := rfl
+theorem cSlack_eq : cStackSlack = 331776 := rfl
 
 /-- A live handle is below `2^32` (stated over `Nat`, for `omega`). -/
 theorem live32 {st : Store} {h : Nat} (hwf : st.WF) (hl : LiveE st h) : h < 2 ^ 32 := hl.lt32 hwf
@@ -841,7 +836,7 @@ theorem r_hw {k : Nat} (hk : XInfixAt code k) (n : Nat)
   obtain ⟨-, hfld2, -, hend2, hh2⟩ := live_facts2 hrep.1 hv2
   have hu1 := units3 (.e v1)
   have hu2 := units3 (.e v2)
-  have hrd : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hB ▸ RdOK.of_wr hacc.1.2.1
+  have hrd : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hB ▸ hacc.1.2.1
   have hix1 : s.regs.rax.toBitVec.toNat + 2 < y.x.img.us.length := by rw [hax]; omega
   have hix2 : s.regs.r9.toBitVec.toNat + 2 < y.x.img.us.length := by rw [h9]; omega
   have htag1 := tag8F2 hrep.1 hv1
@@ -859,6 +854,13 @@ theorem r_hw {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by rw [hsp]; exact sub40_toNat ht40
   have htop := harea.2.1
   simp only [FrameS]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := y.x.img.us) (by xent) hrd (fun hU => ?_)
+  obtain ⟨ra0, aa0⟩ := hU.tag s.regs.rax.toBitVec (by omega)
+  obtain ⟨rb0, ab0⟩ := hU.tag s.regs.r9.toBitVec (by omega)
+  obtain ⟨ra1, aa1⟩ := hU.unit s.regs.rax.toBitVec 4 1 rfl (by omega)
+  obtain ⟨rb1, ab1⟩ := hU.unit s.regs.r9.toBitVec 4 1 rfl (by omega)
+  obtain ⟨ra2, aa2⟩ := hU.unit s.regs.rax.toBitVec 8 2 rfl (by omega)
+  obtain ⟨rb2, ab2⟩ := hU.unit s.regs.r9.toBitVec 8 2 rfl (by omega)
   xrun hk
   ·
     rename_i h5a h5b
@@ -911,7 +913,11 @@ theorem r_hw {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hsl := spine_len y.a.a [] L1 h1 hfA hLA
     have hiA3 : s.regs.rax.toBitVec.toNat + 3 < y.x.img.us.length := by rw [hax]; rw [units_const] at hend1; omega
     have hiB3 : s.regs.r9.toBitVec.toNat + 3 < y.x.img.us.length := by rw [h9]; rw [units_const] at hend2; omega
+    clear ra0 aa0 rb0 ab0 ra1 aa1 rb1 ab1 ra2 aa2 rb2 ab2
+    obtain ⟨ra3, aa3⟩ := hU.unit s.regs.rax.toBitVec 12 3 rfl (by omega)
+    obtain ⟨rb3, ab3⟩ := hU.unit s.regs.r9.toBitVec 12 3 rfl (by omega)
     xrun hk
+    clear hU ra3 aa3 rb3 ab3
     spcallK hlel with (⟨y.S, y.B, y.fe, y.x, y.σ, y.φ, y.e, y.lo, y.lim, ⟨usA, usB⟩⟩ : KArgs V ConLecheX86.Prove.Lvl.Equiv.HH) (frame := F1)
     case hmem =>
       simp only [kat_unf, KCells_eq, ConLecheX86.Prove.Lvl.Equiv.sigEqL]
@@ -1137,7 +1143,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : KnotMeets V K n)
   have hb := t_of_s hsp
   have hS : y.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, hB15]
-  have hrd : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hB ▸ RdOK.of_wr haccc.1.2.1
+  have hrd : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hB ▸ haccc.1.2.1
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14, hS14]; exact haccc.1.1
   have ht40 : 40 ≤ t.regs.rsp.toBitVec.toNat := by rw [cSlack_eq] at hlo1; omega
   obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := harea.guard (by rw [cSlack_eq] at hlo1; omega)
@@ -1174,6 +1180,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : KnotMeets V K n)
   have hφ64 : φc < 2 ^ 64 := by have h := hφt; unfold fuelTop at h; omega
   simp only [FrameS, knotWords_unf]
   rw [hS]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := xc.img.us) (by xent) hrd (fun hU => ?_)
+  obtain ⟨ra2, aa2⟩ := hU.unit s.regs.rbx.toBitVec 8 2 rfl (by omega)
+  obtain ⟨rb2, ab2⟩ := hU.unit s.regs.rbp.toBitVec 8 2 rfl (by omega)
   xrun hk
   ·
     xend
@@ -1289,7 +1298,7 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hb := t_of_s hsp
   have hS : y.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, hB15]
-  have hrd : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hB ▸ RdOK.of_wr haccc.1.2.1
+  have hrd : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hB ▸ haccc.1.2.1
   have ht40 : 40 ≤ t.regs.rsp.toBitVec.toNat := by rw [cSlack_eq] at hlo1; omega
   obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := harea.guard (by rw [cSlack_eq] at hlo1; omega)
   rw [hb] at hsr hsw
@@ -1315,6 +1324,9 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by rw [hsp]; exact sub40_toNat ht40
   have htop := harea.2.1
   simp only [FrameS]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := xc.img.us) (by xent) hrd (fun hU => ?_)
+  obtain ⟨ra1, aa1⟩ := hU.unit s.regs.rbx.toBitVec 4 1 rfl (by omega)
+  obtain ⟨rb1, ab1⟩ := hU.unit s.regs.rbp.toBitVec 4 1 rfl (by omega)
   xrun hk
   ·
     rename_i hne
@@ -1393,12 +1405,5 @@ theorem defeq_spine_meets_code {k : Nat} (hk : XInfixAt code k) {n : Nat} (hK : 
       | .loop σc xc φc A B hA LA LB => r_loop V K hk n hK hrefl y R ra t σc xc φc A B hA LA LB
       | .next σc xc φc A B hA f g LA LB => r_next V K hk n y R ra t σc xc φc A B hA f g LA LB) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem'
-
-theorem defeq_spine_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.defeq_spine k) {n : Nat}
-    (hK : KnotMeets V K n)
-    (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
-    (hlel : (lelC V).Meets 0 (Kraken.Labels.label! "lvl_equiv_list")) :
-    (spineC V K n).Meets 0 (Kraken.Labels.label! "defeq_spine") :=
-  defeq_spine_meets_code V K (code_eq_text ▸ hk) hK hrefl hlel
 
 end ConLecheX86.F2.Prove.F7.Spine

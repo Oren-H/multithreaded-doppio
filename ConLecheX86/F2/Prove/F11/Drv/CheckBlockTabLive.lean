@@ -12,7 +12,6 @@ import ConLecheX86.F2.Prove.Env.InstallBlock
 import ConLecheX86.F2.Prove.Env.LitRes
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeForms
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.F11.G2.EnvForms
@@ -53,10 +52,6 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11
 namespace ConLecheX86.F2.Prove.F11.Drv.CheckBlock
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Drv ConLecheX86.Prove.F11.Drv.CheckBlock
 
-/-- **`ib_block_tables`' answer is live, from the contract's `res` as the call site has it.** `hres` is
-`Drv.tablesIC`'s `res` field verbatim (the pair), `hm` the model equation of the call's return, `hx2` the
-growth from the call's store to whatever store the fact is wanted in — `rfl`-style `Store.Ext.refl` for the
-call's own store, or the composition of the later steps' `Ext`s. -/
 theorem tabLive_of_tablesRes (I : IndCtx RState) {p : BlockShape} {σ σ' : RState}
     {v : Option (List ProjTableH)} {ts : List ProjTableH} {st : Store} {s : MachineData}
     (hm : @blockTablesF2 RState I p p.projMembers σ = .ok (v, σ'))

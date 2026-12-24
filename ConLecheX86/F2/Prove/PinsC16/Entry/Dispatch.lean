@@ -1,16 +1,13 @@
 import ConLecheX86.F2.Prove.PinsC16.Entry.Base
 import ConLecheX86.Prove.Pins.ReadSpec
 import Kraken.X64.Parser
-import ConLecheX86Text.Pins1b
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
-import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.View
 import ConLecheX86.F2.Prove.PinsC16.ReadSpec
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -26,7 +23,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 
 namespace ConLecheX86.F2.Prove.PinsC16.Entry
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes StoreEnvOK TabDec pnBlobC pnEntryC pnIdnameC
+open ConLecheX86.Prove.Pins hiding DeclLive EntArgs Env EnvCells StoreEnvOK TabDec
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 open ConLecheX86.Prove.F1

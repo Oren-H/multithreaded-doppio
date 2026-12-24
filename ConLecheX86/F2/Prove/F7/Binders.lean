@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.QuickDefeq
 import ConLecheX86.F2.Prove.F7.KWalk
-import ConLecheX86Text.F2
+import ConLecheX86.F2.Prove.F7.RangeCK
+import ConLecheX86.F2.Prove.F7.CtxK
+import ConLecheX86.F2.Prove.F7.CtxU
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
@@ -15,12 +17,10 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Spine
-import ConLecheX86.F2.Prove.F7.MajorC
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.F2.Roots.R5Intern
 
 open Kraken.X64
 
@@ -114,13 +114,14 @@ defeq_binders__dom_cmp:
   testl %eax, %eax
   je defeq_binders__false⸩
 
-/-- `defeq_binders__mkfv:` (17 instructions). -/
+/-- `defeq_binders__mkfv:` (18 instructions). -/
 def b5 : Program := ⸨prog|
 defeq_binders__mkfv:
   movq 0(%rbp), %rdi
   addq %r13, %rdi
   movq 32(%rbp), %rsi
-  callq st_mk_fvar
+  xorl %edx, %edx
+  callq ctx_open
   movl %eax, (%rbx,%r13,4)
   subq $1, 64(%r14)
   jb cl_exhausted
@@ -143,7 +144,7 @@ defeq_binders__inst_dom2:
   leaq (%rbx,%r13,4), %rsi
   movq %r13, %rdx
   xorl %ecx, %ecx
-  callq inst_rev_range_m
+  callq inst_rev_range_c
   movq %rax, 32(%rbp)
   movq 16(%rbp), %rcx
   movl 4(%r15,%rcx,4), %edi
@@ -153,7 +154,7 @@ defeq_binders__inst_dom2:
   leaq (%rbx,%r13,4), %rsi
   movq %r13, %rdx
   xorl %ecx, %ecx
-  callq inst_rev_range_m
+  callq inst_rev_range_c
   movq %rax, %rdi
   jmp defeq_binders__dom_cmp⸩
 
@@ -166,14 +167,14 @@ defeq_binders__inner:
   leaq (%rbx,%r13,4), %rsi
   movq %r13, %rdx
   xorl %ecx, %ecx
-  callq inst_rev_range_m
+  callq inst_rev_range_c
   movq %rax, 32(%rbp)
   movq 24(%rbp), %rax
   movl 8(%r15,%rax,4), %edi
   leaq (%rbx,%r13,4), %rsi
   movq %r13, %rdx
   xorl %ecx, %ecx
-  callq inst_rev_range_m
+  callq inst_rev_range_c
   movq %rax, 40(%rbp)
   movq %rax, %rsi
   movq 32(%rbp), %rdi
@@ -283,7 +284,7 @@ def Rest (st : Store) (lam : Bool) : Nat → H → H → Prop
   | n + 1, b1, b2 => ∃ t1 c1 t2 c2, st.viewE? b1 = some (bv lam t1 c1) ∧ st.viewE? b2 = some (bv lam t2 c2) ∧
       Rest st lam n c1 c2
 
-theorem Rest.ext {st st' : Store} (hx : st.Ext st') {lam : Bool} : ∀ {n : Nat} {b1 b2 : H},
+theorem Rest.ext {st st' : Store} (hx : ExtC st st') {lam : Bool} : ∀ {n : Nat} {b1 b2 : H},
     Rest st lam n b1 b2 → Rest st' lam n b1 b2
   | 0, _, _, ⟨v1, v2, h1, h2, h3⟩ => ⟨v1, v2, hx.viewE? h1, hx.viewE? h2, h3⟩
   | _ + 1, _, _, ⟨t1, c1, t2, c2, h1, h2, h3⟩ => ⟨t1, c1, t2, c2, hx.viewE? h1, hx.viewE? h2, Rest.ext hx h3⟩
@@ -301,36 +302,19 @@ theorem dbH_zero (k : KnotH) (lam : Bool) (D : Nat) (fvs : Array H) (ty₁ body�
   delta defeqBindersHF2
   rfl
 
-theorem dbH_some {k : KnotH} {lam : Bool} {F D : Nat} {fvs : Array H}
-    {ty₁ body₁ ty₂ body₂ dom₂ fv t1 b1 t2 b2 : H} {σ σ1 σ2 σ3 σ4 : RState}
-    (h1 : (Red.instRevF2 ty₂ fvs : RM H) σ = .ok (dom₂, σ1))
-    (h2 : defeqDomainHF2 k D fvs ty₁ ty₂ dom₂ σ1 = .ok (true, σ2))
-    (h3 : mkFVarHF2 D dom₂ σ2 = .ok (fv, σ3))
-    (h4 : binderPairH? lam body₁ body₂ σ3 = .ok (some (t1, b1, t2, b2), σ4)) :
-    defeqBindersHF2 k lam (F+1) D fvs ty₁ body₁ ty₂ body₂ σ =
-      defeqBindersHF2 k lam F (D+1) (fvs.push fv) t1 b1 t2 b2 σ4 := by
-  rw [dbH_succ]
-  show (Red.instRevF2 ty₂ fvs >>= _) σ = _
-  rw [RM.bind_ok h1]
-  show (defeqDomainHF2 k D fvs ty₁ ty₂ dom₂ >>= _) σ1 = _
-  rw [RM.bind_ok h2]
-  show (mkFVarHF2 D dom₂ >>= _) σ2 = _
-  rw [RM.bind_ok h3]
-  show (binderPairH? lam body₁ body₂ >>= _) σ3 = _
-  rw [RM.bind_ok h4]
-  delta defeqBindersHF2
-  rfl
+/-- What a level does behind its opening. -/
+noncomputable def level (k : KnotH) (lam : Bool) (fuel D : Nat) (fvs : Array H) (body₁ body₂ fv : H) : RM Bool := do
+  match fuel, ← binderPairH? lam body₁ body₂ with
+  | F + 1, some (t1, b1, t2, b2) => defeqBindersHF2 k lam F (D + 1) (fvs.push fv) t1 b1 t2 b2
+  | _, _ => do
+    let b₁ ← Red.instRevF2 body₁ (fvs.push fv)
+    let b₂ ← Red.instRevF2 body₂ (fvs.push fv)
+    defeqBindersInnerH k lam D b₁ b₂
 
-theorem dbH_none {k : KnotH} {lam : Bool} {fuel D : Nat} {fvs : Array H} {ty₁ body₁ ty₂ body₂ dom₂ fv : H}
-    {σ σ1 σ2 σ3 σ4 : RState}
-    (h1 : (Red.instRevF2 ty₂ fvs : RM H) σ = .ok (dom₂, σ1))
-    (h2 : defeqDomainHF2 k D fvs ty₁ ty₂ dom₂ σ1 = .ok (true, σ2))
-    (h3 : mkFVarHF2 D dom₂ σ2 = .ok (fv, σ3))
-    (h4 : binderPairH? lam body₁ body₂ σ3 = .ok (none, σ4)) :
-    defeqBindersHF2 k lam fuel D fvs ty₁ body₁ ty₂ body₂ σ =
-      (do let b₁ ← Red.instRevF2 body₁ (fvs.push fv)
-          let b₂ ← Red.instRevF2 body₂ (fvs.push fv)
-          defeqBindersInnerH k lam D b₁ b₂ : RM Bool) σ4 := by
+/-- A level whose domains are equal: its variable opened, then the rest. -/
+theorem dbH_open {k : KnotH} {lam : Bool} {fuel D : Nat} {fvs : Array H} {ty₁ body₁ ty₂ body₂ dom₂ : H} {σ σ1 σ2 : RState}
+    (h1 : (Red.instRevF2 ty₂ fvs : RM H) σ = .ok (dom₂, σ1)) (h2 : defeqDomainHF2 k D fvs ty₁ ty₂ dom₂ σ1 = .ok (true, σ2)) :
+    defeqBindersHF2 k lam fuel D fvs ty₁ body₁ ty₂ body₂ σ = withOpenG opF2 D dom₂ (level k lam fuel D fvs body₁ body₂) true σ2 := by
   cases fuel with
   | zero =>
     rw [dbH_zero]
@@ -338,20 +322,38 @@ theorem dbH_none {k : KnotH} {lam : Bool} {fuel D : Nat} {fvs : Array H} {ty₁ 
     rw [RM.bind_ok h1]
     show (defeqDomainHF2 k D fvs ty₁ ty₂ dom₂ >>= _) σ1 = _
     rw [RM.bind_ok h2]
-    show (mkFVarHF2 D dom₂ >>= _) σ2 = _
-    rw [RM.bind_ok h3]
-    show (binderPairH? lam body₁ body₂ >>= _) σ3 = _
-    rw [RM.bind_ok h4]
+    refine congrArg (fun b => withOpenG opF2 D dom₂ b true σ2) (funext fun fv => ?_)
+    refine congrArg (fun g => binderPairH? lam body₁ body₂ >>= g) (funext fun r => ?_)
+    cases r <;> rfl
   | succ F =>
     rw [dbH_succ]
     show (Red.instRevF2 ty₂ fvs >>= _) σ = _
     rw [RM.bind_ok h1]
     show (defeqDomainHF2 k D fvs ty₁ ty₂ dom₂ >>= _) σ1 = _
     rw [RM.bind_ok h2]
-    show (mkFVarHF2 D dom₂ >>= _) σ2 = _
-    rw [RM.bind_ok h3]
-    show (binderPairH? lam body₁ body₂ >>= _) σ3 = _
-    rw [RM.bind_ok h4]
+    refine congrArg (fun b => withOpenG opF2 D dom₂ b true σ2) (funext fun fv => ?_)
+    refine congrArg (fun g => binderPairH? lam body₁ body₂ >>= g) (funext fun r => ?_)
+    rcases r with _ | ⟨t1, b1, t2, b2⟩
+    · rfl
+    · show _ = defeqBindersHF2 k lam F (D + 1) (fvs.push fv) t1 b1 t2 b2
+      delta defeqBindersHF2
+      rfl
+
+theorem level_some {k : KnotH} {lam : Bool} {F D : Nat} {fvs : Array H} {body₁ body₂ fv t1 b1 t2 b2 : H} {σ σ1 : RState}
+    (h : binderPairH? lam body₁ body₂ σ = .ok (some (t1, b1, t2, b2), σ1)) :
+    level k lam (F + 1) D fvs body₁ body₂ fv σ = defeqBindersHF2 k lam F (D + 1) (fvs.push fv) t1 b1 t2 b2 σ1 := by
+  show (binderPairH? lam body₁ body₂ >>= _) σ = _
+  rw [RM.bind_ok h]
+
+theorem level_none {k : KnotH} {lam : Bool} {fuel D : Nat} {fvs : Array H} {body₁ body₂ fv : H} {σ σ1 : RState}
+    (h : binderPairH? lam body₁ body₂ σ = .ok (none, σ1)) :
+    level k lam fuel D fvs body₁ body₂ fv σ = (do
+      let b₁ ← Red.instRevF2 body₁ (fvs.push fv)
+      let b₂ ← Red.instRevF2 body₂ (fvs.push fv)
+      defeqBindersInnerH k lam D b₁ b₂ : RM Bool) σ1 := by
+  show (binderPairH? lam body₁ body₂ >>= _) σ = _
+  rw [RM.bind_ok h]
+  cases fuel <;> rfl
 
 theorem dbH_false {k : KnotH} {lam : Bool} {fuel D : Nat} {fvs : Array H} {ty₁ body₁ ty₂ body₂ dom₂ : H}
     {σ σ1 σ2 : RState}
@@ -463,18 +465,28 @@ theorem bv_kids {st : Store} (hwf : st.WF) {h t b : Nat} {lam : Bool} (hv : st.v
     subst e1 e2
     exact ⟨h1, h2, live_of_dec hx, live_of_dec hy⟩
 
-/-- A made fvar's index fits the machine's 32-bit field (M1's `Node.fits`; a found node fits by `WF`). -/
-theorem mkFVar_fits {σ σ' : RState} {D dom : Nat} {fv : H} (hwf : σ.store.WF)
-    (h : mkFVarHF2 D dom σ = .ok (fv, σ')) : D < 2 ^ 32 :=
-  ConLecheX86.F2.Roots.Prove.F7.Binders.mkFVar_fitsC2 hwf h
-
 /-- The fvar buffer's cells as handles. -/
 abbrev fvsOf (cs : List (BitVec 32)) : Array H := (cs.map BitVec.toNat).toArray
 
 theorem fvsOf_push (cs : List (BitVec 32)) (v : BitVec 32) : fvsOf (cs ++ [v]) = (fvsOf cs).push v.toNat := by
   simp [fvsOf]
 
-/-- `inst_rev_range(rdi e, rsi top, rdx k, rcx 0)` with the `k` cells `cs` of the range at `top - 4k .. top`
+/-- A live node of stored range 0: a variable of the fvar buffer. -/
+def ShutE (st : Store) (h : Handle) : Prop := LiveE st h ∧ st.lbr h = 0
+
+theorem ShutE.ext {st st' : Store} (hx : st.Ext st') {h : Handle} (hs : ShutE st h) : ShutE st' h := by
+  refine ⟨hs.1.ext hx, ?_⟩
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hs.1
+  have h0 := hs.2
+  cases hn : st.nodes[h]? with
+  | none => simp [Store.viewE?, Store.node?, hn] at hv
+  | some ent => simpa only [Store.lbr, Store.hdrD, Store.hdr?, hn, hx.nodes h ent hn] using h0
+
+/-- A free variable's node has stored range 0. -/
+theorem ShutE.fvar {st : Store} (hwf : st.WF) {h k T : Nat} (hv : st.viewE? h = some (.fvar k T)) : ShutE st h :=
+  ⟨by show (st.viewE? h).isSome = true; rw [hv]; rfl, by simp only [Store.lbr, ConLecheX86.Link.hdrD_of_viewE hwf hv, hdrOf]⟩
+
+/-- `inst_rev_range_c(rdi e, rsi top, rdx k, rcx 0)` with the `k` cells `cs` of the range at `top - 4k .. top`
 (the caller's, handed over and back unchanged); `p` = `top - 4k`. -/
 structure IRA where
   e : H
@@ -484,15 +496,7 @@ structure IRA where
 def ConLecheX86.F2.Prove.F7.IRA.regs (σ : RState) (x : IRA) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec.toNat = x.e ∧ t.regs.rsi.toBitVec = x.p + BitVec.ofNat 64 (4 * x.cs.length) ∧
     t.regs.rdx.toBitVec.toNat = x.cs.length ∧ t.regs.rcx.toBitVec.toNat = 0 ∧
-    x.p.toNat + 4 * x.cs.length < 2 ^ 64 ∧ LiveE σ.store x.e ∧ ∀ c ∈ x.cs, LiveE σ.store c.toNat
-
-/-- `st_mk_fvar(rdi idx, rsi ty)`. -/
-structure FVA where
-  idx : Nat
-  ty : H
-
-def FVA.regs (σ : RState) (x : FVA) (t : MachineData) : Prop :=
-  t.regs.rdi.toBitVec.toNat = x.idx ∧ t.regs.rsi.toBitVec.toNat = x.ty ∧ LiveE σ.store x.ty
+    x.p.toNat + 4 * x.cs.length < 2 ^ 64 ∧ LiveE σ.store x.e ∧ ∀ c ∈ x.cs, ShutE σ.store c.toNat
 
 /-- The stack bytes below `rsp` that the two off-cycle callees may use before a stack guard of their own. -/
 def calleeNeed : Nat := 4096
@@ -504,12 +508,8 @@ def instRevC (n : Nat) : Contract (KArgs V IRA) :=
           xacc := fun x => RdOK x.p (4 * x.cs.length), need := calleeNeed }
     (fun x _ _ => Red.instRevF2 x.e (fvsOf x.cs)) n
 
-/-- **`st_mk_fvar`**: M3c's `mkFVarH idx ty`. -/
-def mkFVarC (n : Nat) : Contract (KArgs V FVA) :=
-  rmC V { regs := FVA.regs, res := resH, need := calleeNeed } (fun x _ _ => mkFVarHF2 x.idx x.ty) n
-
 omit [XHost] in
-/-- The model of `inst_rev_range_m` on the whole range at depth 0 is `Red.instRev` on the range. -/
+/-- The model of `inst_rev_range_c` on the whole range at depth 0 is `Red.instRev` on the range. -/
 theorem instRevRange_whole (e : H) (cs : List (BitVec 32)) :
     (Red.instRevRangeF2 e (fvsOf cs) 0 cs.length 0 : RM H) = Red.instRevF2 e (fvsOf cs) := by
   have hs : (fvsOf cs).size = cs.length := by simp [fvsOf]
@@ -517,7 +517,9 @@ theorem instRevRange_whole (e : H) (cs : List (BitVec 32)) :
     Red.runW (instRevRangeWF2 memoNever · e (fvsOf cs) 0 (fvsOf cs).size 0)
   rw [hs]
 
-theorem instRevC_meets_of_rangeK {L : Int64} (h : (F2.Prove.F7.instRevRangeK V calleeNeed).Meets 0 L) :
+/-- **The bridge**: `inst_rev_range_c` in the knot form (`instRevRangeCK`: the ghost `RangeA` with the range's top and
+a depth) meets the form of the calls here (`instRevC`: the range's base, depth 0, the model `Red.instRev`). -/
+theorem instRevC_meets_of_rangeCK {L : Int64} (h : (F2.Prove.F7.instRevRangeCK V calleeNeed).Meets 0 L) :
     (instRevC V fuelTop).Meets 0 L := by
   intro a R ra t hcall hargs hacc hstk
   let a' : KArgs V ConLecheX86.Prove.F7.RangeA :=
@@ -526,12 +528,12 @@ theorem instRevC_meets_of_rangeK {L : Int64} (h : (F2.Prove.F7.instRevRangeK V c
     show ConLecheX86.Prove.Store.pointsToWords32
       (a.a.p + BitVec.ofNat 64 (4 * a.a.cs.length) - BitVec.ofNat 64 (4 * a.a.cs.length)) a.a.cs = _
     rw [BitVec.add_sub_cancel]
-  have hpre : ∀ t, (F2.Prove.F7.instRevRangeK V calleeNeed).pre a' t = (instRevC V fuelTop).pre a t := by
+  have hpre : ∀ t, (F2.Prove.F7.instRevRangeCK V calleeNeed).pre a' t = (instRevC V fuelTop).pre a t := by
     intro t
     show KCells V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ a.e ∗ ConLecheX86.Prove.F7.RangeA.xcells a'.a ∗
       memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat) = _
     rw [hx]; rfl
-  have hpost : ∀ t s, (F2.Prove.F7.instRevRangeK V calleeNeed).post a' t s =
+  have hpost : ∀ t s, (F2.Prove.F7.instRevRangeCK V calleeNeed).post a' t s =
       (instRevC V fuelTop).post a t s := by
     intro t s
     show (∃∗ v : H, ∃∗ σ' : RState, ∃∗ x' : KImg V, ∃∗ φ' : Nat,
@@ -540,7 +542,7 @@ theorem instRevC_meets_of_rangeK {L : Int64} (h : (F2.Prove.F7.instRevRangeK V c
       (KCells V a.S a.B x' ∗ KnotWords a.S a.lim φ' a.e ∗ ConLecheX86.Prove.F7.RangeA.xcells a'.a ∗
         memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat))) = _
     rw [hx, instRevRange_whole]; rfl
-  have hO : (F2.Prove.F7.instRevRangeK V calleeNeed).Outcome 0 a' R ra t =
+  have hO : (F2.Prove.F7.instRevRangeCK V calleeNeed).Outcome 0 a' R ra t =
       (instRevC V fuelTop).Outcome 0 a R ra t := by
     funext st
     simp only [Contract.Outcome, hpost]
@@ -555,19 +557,21 @@ theorem instRevC_meets_of_rangeK {L : Int64} (h : (F2.Prove.F7.instRevRangeK V c
   have htop : (a.a.p + BitVec.ofNat 64 (4 * a.a.cs.length)).toNat = a.a.p.toNat + 4 * a.a.cs.length := by
     rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
   have := h a' R ra t (by rw [hpre]; exact hcall)
-    ⟨h14, h15, ⟨hdi, hsi, hdx, hcx, by show 4 * a.a.cs.length ≤ (a.a.p + _).toNat; omega, hdec hle,
-      fun v hv => hdec (hlc v hv)⟩, hrep, h5, h6, h7, h8⟩
+    ⟨h14, h15, ⟨⟨hdi, hsi, hdx, hcx, by show 4 * a.a.cs.length ≤ (a.a.p + _).toNat; omega, hdec hle,
+      fun v hv => hdec (hlc v hv).1⟩, fun v hv => (hlc v hv).2, .inl rfl⟩, hrep, h5, h6, h7, h8⟩
     ⟨hka, by
       show RdOK (a.a.p + BitVec.ofNat 64 (4 * a.a.cs.length) - BitVec.ofNat 64 (4 * a.a.cs.length))
         (4 * a.a.cs.length)
       rw [BitVec.add_sub_cancel]; exact hxa, hsa⟩ hstk
   rwa [hO] at this
 
-/-- The callees: the two off-cycle functions, the knot's entries at rank `n`. -/
+/-- The callees: the two off-cycle functions (`inst_rev_range_c` in the knot form `instRevRangeCK`, used here through
+`instRevC_meets_of_rangeCK`; `ctx_open`), the knot's entries at rank `n`; the view says nothing of what stands open. -/
 structure Callees (n : Nat) : Prop where
-  ir : (F2.Prove.F7.instRevRangeK V calleeNeed).Meets 0 (Kraken.Labels.label! "inst_rev_range_m")
-  fv : (mkFVarC V fuelTop).Meets 0 (Kraken.Labels.label! "st_mk_fvar")
+  ir : (F2.Prove.F7.instRevRangeCK V calleeNeed).Meets 0 (Kraken.Labels.label! "inst_rev_range_c")
+  fv : (ctxOpenC V calleeNeed).Meets 0 (Kraken.Labels.label! "ctx_open")
   knot : KnotMeets V K n
+  free : CtxFree V
 
 /-! ## The memory -/
 
@@ -681,15 +685,16 @@ def LoopRegs (n : Nat) (x : KArgs V HHD) (t : MachineData) (g : BG) (lg : LG V) 
   Fix V n x t g s ∧ s.regs.rsp = s.regs.rbx ∧
   s.regs.rbx.toBitVec.toNat + szOf lg.L = s.regs.rbp.toBitVec.toNat ∧
   x.lim.toNat ≤ s.regs.rbx.toBitVec.toNat ∧ s.regs.r12.toBitVec.toNat = lg.L ∧ lg.cs.length = lg.i ∧
-  lg.L ≤ 2 ^ 32 ∧ KRep V x.fe lg.y lg.σ ∧ KGeom V x.x lg.y ∧ x.σ.store.Ext lg.σ.store ∧ lg.φ + lg.i ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store lg.σ.store x.x.img lg.y.img ∧
-  (∀ c ∈ lg.cs, LiveE lg.σ.store c.toNat) ∧ x.a.d + lg.i < 2 ^ 64
+  lg.L ≤ 2 ^ 32 ∧ KRep V x.fe lg.y lg.σ ∧ KGeom V x.x lg.y ∧ ExtC x.σ.store lg.σ.store ∧ lg.φ + lg.i ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store lg.σ.store x.x.img lg.y.img ∧
+  (∀ c ∈ lg.cs, ShutE lg.σ.store c.toNat) ∧ x.a.d + lg.i < 2 ^ 64
 
 /-- The model at a level: the current pair are binder nodes of the kind, `L - 1 - i` more pairs below, and the whole
-run is `defeqBindersH` from this level on. -/
+run is `defeqBindersH` from this level on, with what stood open at the call open again behind it (`RunsTo`). -/
 def AtLevel (n : Nat) (x : KArgs V HHD) (g : BG) (lg : LG V) (σl : RState) (T1 B1 T2 B2 : Nat) : Prop :=
   σl.store.viewE? lg.c1 = some (bv g.lam T1 B1) ∧ σl.store.viewE? lg.c2 = some (bv g.lam T2 B2) ∧
   Rest σl.store g.lam (lg.L - 1 - lg.i) B1 B2 ∧
-  full V K n x = defeqBindersHF2 (K x.fe n x.e) g.lam (bindersFuel - lg.i) (x.a.d + lg.i) (fvsOf lg.cs) T1 B1 T2 B2 σl
+  RunsTo x.σ.store.ctx (full V K n x)
+    (defeqBindersHF2 (K x.fe n x.e) g.lam (bindersFuel - lg.i) (x.a.d + lg.i) (fvsOf lg.cs) T1 B1 T2 B2) σl
 
 def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (g : BG) : Cuts (Cut V) where
   lab
@@ -726,7 +731,7 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
     | .inner lg => fun s => LoopRegs V n x t g lg s ∧ s.regs.rax.toBitVec.toNat = lg.L ∧ lg.i = lg.L ∧ 1 ≤ lg.L ∧
         ∃ T1 B1 T2 B2 : Nat, lg.σ.store.viewE? lg.c1 = some (bv g.lam T1 B1) ∧
           lg.σ.store.viewE? lg.c2 = some (bv g.lam T2 B2) ∧
-          full V K n x = (Red.instRevF2 B1 (fvsOf lg.cs) >>= fun b₁ => Red.instRevF2 B2 (fvsOf lg.cs) >>= fun b₂ =>
+          RunsTo x.σ.store.ctx (full V K n x) (Red.instRevF2 B1 (fvsOf lg.cs) >>= fun b₁ => Red.instRevF2 B2 (fvsOf lg.cs) >>= fun b₂ =>
             defeqBindersInnerH (K x.fe n x.e) g.lam (x.a.d + (lg.L - 1)) b₁ b₂ : RM Bool) lg.σ
     | .out v σ' y φ => fun s => Fix V n x t g s ∧ s.regs.rax.toBitVec.toNat = v.toNat ∧
         full V K n x = .ok (v, σ') ∧ KRep V x.fe y σ' ∧ KGeom V x.x y ∧ x.σ.store.Ext σ'.store ∧ φ ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σ'.store x.x.img y.img
@@ -829,7 +834,7 @@ omit [XHost] in
 theorem view_of_live {st : Store} {h : Nat} (hl : LiveE st h) : ∃ v, st.viewE? h = some v :=
   Option.isSome_iff_exists.mp hl
 
-macro "xany2 " h:ident : tactic => `(tactic| (have h0 := any_frame $h; repeat (first | exact h0 | replace h0 := any_absorb h0)))
+macro "xany2 " h:ident : tactic => `(tactic| (have h0 := any_frame $h; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0)))
 
 omit [XHost] in
 theorem meas_lt {a b : Nat} (h : a < b) : 2 ^ 63 + a < 2 ^ 63 + b := by omega
@@ -858,7 +863,7 @@ theorem fix_facts {n : Nat} {x : KArgs V HHD} {t : MachineData} {g : BG} {s : Ma
       x.lim.toNat ≤ s.regs.rbp.toBitVec.toNat + 88 ∧ s.regs.rbp.toBitVec.toNat % 16 = 0 ∧
       X86WP.WrOK s.regs.rbp.toBitVec 96 := by
   obtain ⟨hrbp, -, -, -, -, -, -, hal, -, -, hlim, hge, harea, -⟩ := h
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have e := congrArg BitVec.toNat hrbp
   rw [BitVec.toNat_add] at e; simp only [BitVec.toNat_ofNat] at e
   have hb := s.regs.rbp.toBitVec.isLt
@@ -878,7 +883,7 @@ theorem loop_facts {n : Nat} {x : KArgs V HHD} {t : MachineData} {g : BG} {lg : 
   obtain ⟨hfix, -, hbz, hlb, -⟩ := h
   obtain ⟨ht, hlim, -, h16, -⟩ := fix_facts V hfix
   have harea := hfix.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hcn : calleeNeed = 4096 := rfl
   have hZ := szOf_ge lg.L
   have hl := x.lo.isLt

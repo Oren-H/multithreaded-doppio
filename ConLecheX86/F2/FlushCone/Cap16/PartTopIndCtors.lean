@@ -174,6 +174,7 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
       tapp := hgr'.tabs.1.trans hinv.tapp, tlam := hgr'.tabs.2.2.1.trans hinv.tlam,
       tpi := hgr'.tabs.2.2.2.2.1.trans hinv.tpi, tapp_lg := hgr'.tabs.2.1.trans hinv.tapp_lg,
       tlam_lg := hgr'.tabs.2.2.2.1.trans hinv.tlam_lg, tpi_lg := hgr'.tabs.2.2.2.2.2.trans hinv.tpi_lg,
+      floor := hgr'.keep.1.trans hinv.floor, older := hgr'.keep.2.trans hinv.older,
       fire_at_cur := ?_, fire_cur := ?_, tab_below := ?_, tab_cur := ?_, tab_above := ?_,
       tab_ren := ?_, packed := hpl.packed hinv.packed, grows := hinv.grows.trans hpl.grows, c5_eq := ?_,
       cache := GoLeafArms.cz_trans hinv.wf hinv.imgok hgr' hok'.wf (pl_keeps hpl) hinv.cache hcz' }

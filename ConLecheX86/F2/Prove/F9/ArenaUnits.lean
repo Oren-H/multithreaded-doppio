@@ -14,6 +14,8 @@ def argsZ {I : Iface} (TI : TierI I) (us : I.G → List (BitVec 32)) (S B : BitV
     (wt : List (BitVec 32)) : ArgsZ :=
   { toArgs := TI.tw S B σ g, ws := us g ++ wt }
 
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
+
 /-- **The arena's units in the view and in the room behind it.** -/
 structure ArenaI (I : Iface) (TI : TierI I) (Xt : BitVec 64 → BitVec 64 → SepProp)
     (XtO : BitVec 64 → BitVec 64 → I.P.St → I.G → SepProp) where
@@ -25,6 +27,8 @@ structure ArenaI (I : Iface) (TI : TierI I) (Xt : BitVec 64 → BitVec 64 → Se
   Xr : BitVec 64 → BitVec 64 → I.P.St → I.G → List (BitVec 32) → SepProp
   /-- The second layout differs from the first in the unit at the top alone. -/
   Same : I.P.St → I.G → I.G → Prop
+  /-- A live record is live in the second layout. -/
+  same_live : ∀ {σ : I.P.St} {g g1 : I.G} {r : I.P.Rec}, Same σ g g1 → I.Live σ g r → I.Live σ g1 r
   v_in : ∀ S B σ g, (∃ b pb rs, I.P.front b pb = .ok (σ, rs)) →
     TI.VT S B σ g ∗ Xt S B ⊢ ∃∗ wt : List (BitVec 32),
       ⌜(us g ++ wt).length = n ∧

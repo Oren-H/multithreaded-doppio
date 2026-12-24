@@ -23,29 +23,6 @@ structure Needs where
   nrr : Nat
   n1 : Nat
 
-structure Hyp [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (N : Needs) : Prop where
-  get : (wgetC W N.ng).Meets 0 (Kraken.Labels.label! "kr_wcore_get")
-  put : (wputC W N.np).Meets 0 (Kraken.Labels.label! "kr_wcore_put")
-  mkn : (mkAppNK W N.nm).Meets 0 (Kraken.Labels.label! "mk_app_n")
-  rp : ∀ f, KnotBelow (KView.withEnv W) K (f + 1) →
-    (rpC W K N.nr f).Meets 0 (Kraken.Labels.label! "reduce_proj")
-  ir : ∀ f, KnotBelow (KView.withEnv W) K (f + 1) →
-    (irC W K N.ni f).Meets 0 (Kraken.Labels.label! "iota_rec")
-  irr : (instRevRangeK (KView.withEnv W) N.nrr).Meets 0 (Kraken.Labels.label! "inst_rev_range_m")
-  i1 : (inst1K (KView.withEnv W) N.n1).Meets 0 (Kraken.Labels.label! "inst1_m")
-  sl : ConLecheX86.Prove.F5.Spine.spineLenC.Meets 0 (Kraken.Labels.label! "spine_len")
-  sf : ConLecheX86.Prove.F5.Spine.spineFillC.Meets 0 (Kraken.Labels.label! "spine_fill")
-  ef : envFindC.Meets 0 (Kraken.Labels.label! "env_find")
-  hng : N.ng + 128 ≤ cStackSlack
-  hnp : N.np + 128 ≤ cStackSlack
-  hnm : N.nm + 128 ≤ cStackSlack
-  hnr : N.nr + 128 ≤ cStackSlack
-  hni : N.ni + 128 ≤ cStackSlack
-  hnrr : N.nrr + 128 ≤ cStackSlack
-  hn1 : N.n1 + 128 ≤ cStackSlack
-  hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-    whnfCoreLoopH fe e (K fe f e) d c whnfCoreLoopFuel [] i
-
 section
 
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)

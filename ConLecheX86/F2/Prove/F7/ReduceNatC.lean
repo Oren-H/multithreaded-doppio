@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.ByteLitC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.OffCycle
@@ -177,11 +176,16 @@ def code : Program := b0 ++ b0f ++ b1 ++ ConLecheX86.Prove.F7.ReduceNat.b2 ++ b3
 
 /-! ## The callees off the cycle, in the knot form at `fuelTop` -/
 
+/-- `nat_succ`'s model: the `succ` arm's tail of `reduceNatHMkF2`, verbatim: the version's text makes the successor literal through the chunk maker
+(`nat_make.s:42`), so the literal is made by the pad-first `mkNatLitHMkF2`. -/
 def succM (x : ConLecheX86.Prove.F7.ReduceNat.HN) (_ : EnvV) (_ : Bool) : RM H := do
   let maxNatSize ← maxNatSizeH
   if natSizeBytes (x.n + 1) > maxNatSize then failE natNumeralTooBig
   mkNatLitHMkF2 (x.n + 1)
 
+/-- `nat_binop`'s model: the binary arm's tail of `reduceNatHMkF2`, verbatim:
+the literal result is made by the pad-first `mkNatLitHMkF2`, except `x % 0`, which the version's text does not make
+(`natModZero`: the plain `mkNatLitHF2`, a hit on the handle it was given). -/
 def binM (x : ConLecheX86.Prove.F7.ReduceNat.BinA) (fe : EnvV) (_ : Bool) : RM H := do
   let maxNatSize ← maxNatSizeH
   match natOpRefusal maxNatSize x.op x.n1 x.n2 with

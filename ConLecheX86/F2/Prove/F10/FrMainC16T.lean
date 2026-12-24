@@ -1,8 +1,7 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F10.FrMainTextC16
 import ConLecheX86.F2.Prove.F10.FrMainTwinC16
 import ConLecheX86.F2.Prove.F10.PartTwinC
-import ConLecheX86.F2.Compose.Supply.ResetTwin
 import ConLecheX86.F2.Prove.F10.FrMainRKC16T
 import ConLecheX86.F2.Prove.F10.FrMainRFC16T
 import ConLecheX86.F2.Prove.F10.FrMainRET
@@ -27,7 +26,6 @@ open ConLecheX86.F2.Prove.F1.PsView ConLecheX86.F2.Prove.F1.FrViewC16 ConLecheX8
 open ConLecheX86.Prove.F1.PsView (nilBytes LineAt LinesAt)
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs biInitC BiCells NameW2)
 open ConLecheX86.Prove.F10.BiInit (HCells RoCells HRel boolW)
-open ConLecheX86.F2.Prove.F10.ResetIds (frResetC)
 open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
 open ConLecheX86.F2.Prove.F10.Prep (HoistSpec nflag KeyFlags)
 open ConLecheX86.Prove.F10.Prep (OrderImg OrderCells OrderAcc ofOrder)
@@ -49,12 +47,11 @@ theorem frMain_meets_code' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSp
     {k : Nat} (hk : XInfixAt code k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64) (h48 : 48 ≤ D) (hdr : dr ≤ D)
     (hdp : dp ≤ D) (hdq : dq ≤ D)
     (hbi : ∀ lr, (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC T lr).Meets 48 (Kraken.Labels.label! "bi_init"))
-    (hrs : (ConLecheX86.F2.Compose.Supply.ResetTwin.frResetTC (frV T)).Meets dr (Kraken.Labels.label! "fr_reset_ids"))
-    (hpa : ∀ pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.Twin.frParseCT (frV T) (F.view pre) room)).Meets dp (Kraken.Labels.label! "fr_parse"))
-    (hrn : ∀ pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Rn.rnFrontCT (frV T) (F.view pre) room)).Meets dp (Kraken.Labels.label! "rn_front"))
+    (hrs : (ConLecheX86.F2.Prove.F1.Gap.frResetG (frV T)).Meets dr (Kraken.Labels.label! "fr_reset_ids"))
+    (hpa : ∀ pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Gap.frParseF (frV T) (F.view pre) room)).Meets dp (Kraken.Labels.label! "fr_parse"))
     (hpp : (ConLecheX86.F2.Prove.F10.PrepTwinC16.prPrepCK H HK).Meets dq (Kraken.Labels.label! "pr_prepare"))
     (hpn : initC.Meets 0 (Kraken.Labels.label! "pn_init"))
-    (hstream : StreamOK room) (hstreamI : StreamInOK room) (hrestart : FRestart F) :
+    (hstream : StreamInOK room) (hrestart : FRestart F) :
     (ConLecheX86.F2.Prove.F10.FrMainC16.Twin.frMainCT T F room H preB HK).Meets (D + 16) (Kraken.Labels.label! "fr_main") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by omega) hcall
@@ -62,21 +59,20 @@ theorem frMain_meets_code' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSp
   exact (ConLecheX86.F2.Prove.F10.FrMainC16.Twin.cutsT room preB D x R ra t).runs_label (fun
       | .entry => ConLecheX86.F2.Prove.F10.FrMainC16.Twin.r_entry' hk D dr dp hD h48 hdr hdp hbi hrs (hpa #[]) hstream x R ra t
       | .key g => r_key' hk D x R ra t g
-      | .flag g => r_flag' hk D dr dp hD hdr hdp hrs hrn hstreamI hrestart x R ra t g
+      | .flag g => r_flag' hk D dr dp hD hdr hdp hrs hpa hstream hrestart x R ra t g
       | .parsed g => ConLecheX86.F2.Prove.F10.FrMainC16.Twin.r_parsed' hk D dq hdq hpp hpn x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
 
 theorem fr_main_meets' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.Img → H.Img → Prop} {preB : List (BitVec 8)}
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
     (h48 : 48 ≤ D) (hdr : dr ≤ D) (hdp : dp ≤ D) (hdq : dq ≤ D)
     (hbi : ∀ lr, (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC T lr).Meets 48 (Kraken.Labels.label! "bi_init"))
-    (hrs : (ConLecheX86.F2.Compose.Supply.ResetTwin.frResetTC (frV T)).Meets dr (Kraken.Labels.label! "fr_reset_ids"))
-    (hpa : ∀ pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.Twin.frParseCT (frV T) (F.view pre) room)).Meets dp (Kraken.Labels.label! "fr_parse"))
-    (hrn : ∀ pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Rn.rnFrontCT (frV T) (F.view pre) room)).Meets dp (Kraken.Labels.label! "rn_front"))
+    (hrs : (ConLecheX86.F2.Prove.F1.Gap.frResetG (frV T)).Meets dr (Kraken.Labels.label! "fr_reset_ids"))
+    (hpa : ∀ pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Gap.frParseF (frV T) (F.view pre) room)).Meets dp (Kraken.Labels.label! "fr_parse"))
     (hpp : (ConLecheX86.F2.Prove.F10.PrepTwinC16.prPrepCK H HK).Meets dq (Kraken.Labels.label! "pr_prepare"))
     (hpn : initC.Meets 0 (Kraken.Labels.label! "pn_init"))
-    (hstream : StreamOK room) (hstreamI : StreamInOK room) (hrestart : FRestart F) :
+    (hstream : StreamInOK room) (hrestart : FRestart F) :
     (ConLecheX86.F2.Prove.F10.FrMainC16.Twin.frMainCT T F room H preB HK).Meets (D + 16) (Kraken.Labels.label! "fr_main") :=
-  frMain_meets_code' (ConLecheX86.F2.Prove.F10.FrMain.code_eq_text ▸ hk) hD h48 hdr hdp hdq hbi hrs hpa hrn hpp hpn hstream hstreamI hrestart
+  frMain_meets_code' (ConLecheX86.F2.Prove.F10.FrMain.code_eq_text ▸ hk) hD h48 hdr hdp hdq hbi hrs hpa hpp hpn hstream hrestart
 
 end ConLecheX86.F2.Prove.F10.FrMainC16.Twin

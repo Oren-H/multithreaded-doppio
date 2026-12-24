@@ -44,12 +44,6 @@ def sig (nd : Nat) : ISig Args (List Handle) where
   out := out
   need := nd
 
-/-- The model: M4b's `src.mapM eraseFVarTys` at `T.I`. -/
-def model (T : TierI) (a : Args) (_ : EnvV) : RM (List Handle) :=
-  a.hs.mapM (fun b => @eraseFVarTys RState T.I b)
-
-def eraseC (T : TierI) (nd : Nat) : Contract (IArgs T Args) := ibC T (sig nd) (model T)
-
 end K53Erase
 
 namespace K53

@@ -107,22 +107,22 @@ theorem r_second {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Boo
   · show (BitVec.setWidth 64 (BitVec.ofNat 32 (kid2 v))).toNat = kid2 v
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
     simp only [Handle] at hk2lt hh32 ⊢; omega
-  · intro s2 b aws' hb hrax2 hl' hm' hs' hlive'
+  · intro s2 aws' hb hl' hm' hs' hlive'
     have haok' := AOK.trans haok hl' hm' hs' hlive'
     simp only [LpCells, G3]
     rw [← h14s, ← h15s, ← h12s]
-    cases b
-    · have hr0 : s2.regs.rax.toBitVec = 0#64 := hrax2
-      have hans : ans x.h = some false := by rw [hans2, rest2_eq]; rw [show ans (kid2 v) = some false from hb]; rfl
+    rcases hb.split with ⟨hr0, hb⟩ | ⟨hr1, hb⟩
+    · have hr0 : s2.regs.rax.toBitVec = 0#64 := hr0
+      have hans : LpNo ans x.h s2.regs := hb.imp_left fun hb => by rw [hans2, rest2_eq]; rw [show ans (kid2 v) = some false from hb]; rfl
       xrun hk
       all_goals try (exfalso; have h : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
                      rw [hr0] at h; exact absurd h (by decide))
       xend
-      exact lp_ret3 (aws := aws') (b := false) (by omega)
+      exact lp_retA3 (aws := aws') (by omega)
         (by show s.regs.rsp.toBitVec + 32#64 = _; rw [e0]; bv_omega) rfl ⟨hbx3, rfl, h123, rfl, h143, h153⟩ hkept
-        haok' hans hr0 (hmem3 aws' m (by simp only [LpCells, G3]; rw [← h14s, ← h15s, ← h12s]; xsep hm))
-    · have hr1 : s2.regs.rax.toBitVec = 1#64 := hrax2
-      xrun hk
+        haok' (LpNo.ans hans hr0) (hmem3 aws' m (by simp only [LpCells, G3]; rw [← h14s, ← h15s, ← h12s]; xsep hm))
+    · have hr1 : s2.regs.rax.toBitVec = 1#64 := hr1
+      xstep 4
       all_goals try (exfalso; have h : BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 := by assumption
                      rw [hr1] at h; exact absurd h (by decide))
       · have h8 := htn' 8 (by decide) (by assumption)
@@ -150,23 +150,23 @@ theorem r_second {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Boo
         · show (BitVec.setWidth 64 (BitVec.ofNat 32 (kid3 v))).toNat = kid3 v
           simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
           simp only [Handle] at hk3lt hh32 ⊢; omega
-        · intro s3 b2 aws'' hb2 hrax3 hl'' hm'' hs'' hlive''
+        · intro s3 aws'' hb2 hl'' hm'' hs'' hlive''
           have haok'' := AOK.trans haok' hl'' hm'' hs'' hlive''
           simp only [LpCells, G3]
           rw [← h14s, ← h15s, ← h12s]
-          cases b2
-          · have hr0 : s3.regs.rax.toBitVec = 0#64 := hrax3
-            have hans : ans x.h = some false := by
+          rcases hb2.split with ⟨hr0, hb2⟩ | ⟨hr1, hb2⟩
+          · have hr0 : s3.regs.rax.toBitVec = 0#64 := hr0
+            have hans : LpNo ans x.h s3.regs := hb2.imp_left fun hb2 => by
               rw [hans2, rest2_eq, show ans (kid2 v) = some true from hb, andA_true, hlet]
               exact hb2
             xrun hk
             all_goals try (exfalso; have h : (BitVec.setWidth 32 s3.regs.rax.toBitVec == 0#32) = false := by assumption
                            rw [hr0] at h; exact absurd h (by decide))
             xend
-            exact lp_ret3 (aws := aws'') (b := false) (by omega)
+            exact lp_retA3 (aws := aws'') (by omega)
               (by show s.regs.rsp.toBitVec + 32#64 = _; rw [e0]; bv_omega) rfl ⟨hbx3, rfl, h123, rfl, h143, h153⟩
-              hkept haok'' hans hr0 (hmem3 aws'' m (by simp only [LpCells, G3]; rw [← h14s, ← h15s, ← h12s]; xsep hm))
-          · have hr1 : s3.regs.rax.toBitVec = 1#64 := hrax3
+              hkept haok'' (LpNo.ans hans hr0) (hmem3 aws'' m (by simp only [LpCells, G3]; rw [← h14s, ← h15s, ← h12s]; xsep hm))
+          · have hr1 : s3.regs.rax.toBitVec = 1#64 := hr1
             xrun hk
             all_goals try (exfalso; have h : BitVec.setWidth 32 s3.regs.rax.toBitVec = 0#32 := by assumption
                            rw [hr1] at h; exact absurd h (by decide))

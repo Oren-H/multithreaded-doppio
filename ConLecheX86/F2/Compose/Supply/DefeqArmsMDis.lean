@@ -1,8 +1,9 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Supply.DefeqArmsM
 import ConLecheX86.F2.Prove.F7.BindersText
 import ConLecheX86.F2.Prove.F7.DefeqStuckFinal
 import ConLecheX86.F2.Prove.F7.ReduceNatTop
+import ConLecheX86.F2.Prove.F7.CtxK
 
 open Kraken.X64
 
@@ -29,15 +30,15 @@ theorem defeqArmsOut_of_below_fieldsM_dis
     (L : WholeLaws L2)
     {code ro : Program}
     (f_si : ∀ [ConLecheX86.Compose.HostOf code ro] {k : Nat} (n : Nat),
-      XInfixAt ConLecheX86.Text.F2.fn.stuck_irrel k →
+      XInfixAt ConLecheX86.Text.Version26.fn.stuck_irrel k →
       KnotBelow (KV M L) K (n + 1) →
       (armC (KV M L) K ConLecheX86.Model.M3c.stuckIrrelHF2 n).Meets 0
         (Kraken.Labels.label! "stuck_irrel"))
     (f_ec : ∀ [ConLecheX86.Compose.HostOf code ro] {k : Nat} (n : Nat),
-      XInfixAt ConLecheX86.Text.F2.fn.eta_cert k → KnotMeets (KV M L) K n →
+      XInfixAt ConLecheX86.Text.Version26.fn.eta_cert k → KnotMeets (KV M L) K n →
       (etaCertC (KV M L) K n).Meets 0 (Kraken.Labels.label! "eta_cert"))
     (f_lv : ∀ [ConLecheX86.Compose.HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv k →
+      XInfixAt ConLecheX86.Text.Version26.fn.lvl_equiv k →
       ∀ m : Nat, (lvlEquivC (KV M L) m).Meets 0 (Kraken.Labels.label! "lvl_equiv"))
     (f_ll : ∀ [ConLecheX86.Compose.HostOf code ro] {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.lvl_equiv_list k →
@@ -45,26 +46,27 @@ theorem defeqArmsOut_of_below_fieldsM_dis
         (Kraken.Labels.label! "lvl_equiv_list"))
     [ConLecheX86.Compose.HostOf code ro]
     {kq kl kp kb kst ks klp ko kds ksi kec kle klv klo kdl kr ku : Nat}
-    (hkq : XInfixAt ConLecheX86.Text.Version14.fn.quick_defeq kq)
-    (hkl : XInfixAt ConLecheX86.Text.Version14.fn.lazy_delta kl)
-    (hkp : XInfixAt ConLecheX86.Text.Version14.fn.defeq_proj_pair kp)
-    (hkb : XInfixAt ConLecheX86.Text.Version14.fn.defeq_binders kb)
-    (hkst : XInfixAt ConLecheX86.Text.Version14.fn.lazy_delta_step kst)
-    (hks : XInfixAt ConLecheX86.Text.Version14.fn.defeq_spine ks)
+    (hkq : XInfixAt ConLecheX86.Text.Version26.fn.quick_defeq kq)
+    (hkl : XInfixAt ConLecheX86.Text.Version26.fn.lazy_delta kl)
+    (hkp : XInfixAt ConLecheX86.Text.Version26.fn.defeq_proj_pair kp)
+    (hkb : XInfixAt ConLecheX86.Text.Version26.fn.defeq_binders kb)
+    (hkst : XInfixAt ConLecheX86.Text.Version26.fn.lazy_delta_step kst)
+    (hks : XInfixAt ConLecheX86.Text.Version26.fn.defeq_spine ks)
     (hklp : XInfixAt ConLecheX86.Text.F2.fn.lazy_delta_proj klp)
-    (hko : XInfixAt ConLecheX86.Text.Version14.fn.defeq_offset ko)
-    (hkdl : XInfixAt ConLecheX86.Text.Version14.fn.defeq_list kdl)
-    (hkds : XInfixAt ConLecheX86.Text.Version14.fn.defeq_stuck kds)
-    (hksi : XInfixAt ConLecheX86.Text.F2.fn.stuck_irrel ksi)
-    (hkec : XInfixAt ConLecheX86.Text.F2.fn.eta_cert kec)
+    (hko : XInfixAt ConLecheX86.Text.Version26.fn.defeq_offset ko)
+    (hkdl : XInfixAt ConLecheX86.Text.Version26.fn.defeq_list kdl)
+    (hkds : XInfixAt ConLecheX86.Text.Version26.fn.defeq_stuck kds)
+    (hksi : XInfixAt ConLecheX86.Text.Version26.fn.stuck_irrel ksi)
+    (hkec : XInfixAt ConLecheX86.Text.Version26.fn.eta_cert kec)
     (hkle : XInfixAt ConLecheX86.Text.F2.fn.lvl_equiv_list kle)
-    (hklv : XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv klv)
-    (hklo : XInfixAt ConLecheX86.Text.Version14.fn.lit_ok klo)
-    (hkr : XInfixAt ConLecheX86.Text.Version14.fn.reduce_nat kr)
-    (_hku : XInfixAt ConLecheX86.Text.Version14.fn.unfold_def ku)
-    (oB : (F2.Prove.F7.instRevRangeK (KV M L) Binders.calleeNeed).Meets 0
-        (Kraken.Labels.label! "inst_rev_range_m") ∧
-      (Binders.mkFVarC (KV M L) fuelTop).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hklv : XInfixAt ConLecheX86.Text.Version26.fn.lvl_equiv klv)
+    (hklo : XInfixAt ConLecheX86.Text.Version26.fn.lit_ok klo)
+    (hkr : XInfixAt ConLecheX86.Text.Version26.fn.reduce_nat kr)
+    (_hku : XInfixAt ConLecheX86.Text.Version26.fn.unfold_def ku)
+    (oB : (F2.Prove.F7.instRevRangeCK (KV M L) Binders.calleeNeed).Meets 0
+        (Kraken.Labels.label! "inst_rev_range_c") ∧
+      (ConLecheX86.F2.Prove.F7.ctxOpenC (KV M L) Binders.calleeNeed).Meets 0 (Kraken.Labels.label! "ctx_open") ∧
+      ConLecheX86.F2.Prove.F7.CtxFree (KV M L))
     (oO : ConLecheX86.F2.Prove.F7.Arm.HSlots (KV M L) ∧
       ∃ nd : Nat, nd + 32 ≤ cStackSlack ∧
         (Offset.natPredC (KV M L) nd).Meets 0 (Kraken.Labels.label! "nat_pred"))

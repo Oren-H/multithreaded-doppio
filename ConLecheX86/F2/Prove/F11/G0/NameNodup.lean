@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.F11.G0.NameNodup
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
+import ConLecheX86.Prove.F11.G0.NameNodupText
 
 open Kraken.X64
 

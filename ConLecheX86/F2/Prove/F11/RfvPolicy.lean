@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.F2.Prove.F11.ReplacePure
 import ConLecheX86.Prove.F11.WalkPure
 import ConLecheX86.Prove.Walk.LiftModel
@@ -33,13 +34,17 @@ section Unfold
 
 variable {f : FvMap} {h : Handle} {st : Store}
 
-theorem rfv_fvar {i : Nat} {ty : Handle} (hv : st.viewE? h = some (.fvar i ty)) :
+theorem rfv_fvar {i : Nat} {ty : Handle} (hv : st.viewE? h = some (.fvar i ty)) (hi : i < 2 ^ 29) :
     rfv f h st =
       match fvAt f i st with
       | none => none
       | some (some r, st') => some (r, st')
       | some (none, st') => some (h, st') := by
-  rw [rfv.eq_def f h st, hv]; try rfl
+  rw [rfv.eq_def f h st, hv]; dsimp only; rw [ite_eq_left hi]; try rfl
+
+/-- At a name the walk gives up. -/
+theorem rfv_name {i : Nat} {ty : Handle} (hv : st.viewE? h = some (.fvar i ty)) (hi : ¬ i < 2 ^ 29) : rfv f h st = none := by
+  rw [rfv.eq_def f h st, hv]; dsimp only; rw [ite_eq_right hi]
 
 theorem rfv_app {a b : Handle} (hv : st.viewE? h = some (.app a b)) (ha : a < h) (hb : b < h) :
     rfv f h st =
@@ -330,6 +335,14 @@ theorem Re.internE {st : Store} {v : NodeE} (hwf : st.WF2) (hk : st.KidsOK (.e v
   exact ⟨w, x, Walk.decodeE_isSome_view w.toWF (Walk.viewE_of_nodeE n),
     fun st2 hx hw => intern_found hw hx n, RStep_intern2 hwf hk hr⟩
 
+/-- The maker of a variable, with its door. -/
+theorem Re.mkFVar {st : Store} {i : Nat} {ty : Handle} (hwf : st.WF2) (hk : st.KidsOK (.e (.fvar i ty))) :
+    Re ROK (fun s => s.mkFVar2 i ty) st := by
+  by_cases hi : i < 2 ^ 29
+  · exact Re.congr (Re.internE hwf hk) (fun s _ => by unfold Store.mkFVar2; exact ite_eq_left hi)
+  · intro r st1 hr
+    exact absurd (mkFVar2_ok hr).1 hi
+
 theorem Re.internL {st : Store} {v : NodeL} (hwf : st.WF2) (hk : st.KidsOK (.l v)) :
     Re (fun s r => (s.decodeL r).isSome) (fun s => s.internL2 v) st := by
   intro r st1 hr
@@ -343,9 +356,9 @@ section BindForm
 
 variable {f : FvMap} {h : Handle} {s : Store}
 
-theorem rfv_fvar_b {i : Nat} {ty : Handle} (hv : s.viewE? h = some (.fvar i ty)) :
+theorem rfv_fvar_b {i : Nat} {ty : Handle} (hv : s.viewE? h = some (.fvar i ty)) (hi : i < 2 ^ 29) :
     rfv f h s = (fvAt f i s).map (fun p => (p.1.getD h, p.2)) := by
-  rw [rfv_fvar hv]; rcases fvAt f i s with _ | ⟨_ | r, s1⟩ <;> rfl
+  rw [rfv_fvar hv hi]; rcases fvAt f i s with _ | ⟨_ | r, s1⟩ <;> rfl
 
 theorem rfv_app_b {a b : Handle} (hv : s.viewE? h = some (.app a b)) (ha : a < h) (hb : b < h) :
     rfv f h s = (rfv f a s).bind (fun p => (rfv f b p.2).bind (fun q => q.2.mkApp2 p.1 q.1)) := by
@@ -459,7 +472,9 @@ theorem rfv_re_of (f : FvMap) (hfv : ∀ i st, st.WF2 → FvMapOK st f → Re Co
   | natLit k => exact Re.congr (Re.pure hwf hd) (fun s hx => rfv_natLit (hx.viewE? hv))
   | strLit x => exact Re.congr (Re.pure hwf hd) (fun s hx => rfv_strLit (hx.viewE? hv))
   | fvar i ty =>
-    refine Re.congr (Re.map (g := fun o => o.getD h) (hfv i st hwf hok) ?_) (fun s hx => rfv_fvar_b (hx.viewE? hv))
+    by_cases hi : i < 2 ^ 29
+    case neg => intro r st1 hr; rw [rfv_name hv hi] at hr; cases hr
+    refine Re.congr (Re.map (g := fun o => o.getD h) (hfv i st hwf hok) ?_) (fun s hx => rfv_fvar_b (hx.viewE? hv) hi)
     intro s o hx _ ho
     cases o with
     | none => exact isSome_decodeE_ext hx hd
@@ -557,7 +572,7 @@ theorem fvAt_re : ∀ (f : FvMap) (i : Nat) (st : Store), st.WF2 → FvMapOK st 
     refine Re.congr ?_ (fun s _ => fvAt_erase_b)
     refine Re.bind (Re.internL hwf trivial) fun z sz _ wz xz qz => ?_
     refine Re.bind (Re.internE wz qz) fun so ss _ ws xs qs => ?_
-    refine Re.map (g := some) (Re.internE ws qs) ?_
+    refine Re.map (g := some) (Re.mkFVar ws qs) ?_
     intro s r _ _ hr r' e; cases e; exact hr
   | .canon pfvs, i, st, hwf, hok =>
     Re.congr (Re.pure hwf (fun r e => hok r (List.mem_of_getElem? e))) (fun s _ => fvAt_canon)
@@ -658,6 +673,14 @@ theorem intern_run'F2X (I : IndCtx RState) (hs : ∀ s, I.store s = s.store)
     @internF2 RState I v σ = .ok (r, { σ with store := st' }) :=
   intern_run'F2 I hs hss hi
 
+/-- The block's maker of a variable, run at the plain context. -/
+theorem fvar_run'2 (I : IndCtx RState) (hs : ∀ s, I.store s = s.store)
+    (hss : ∀ s st, I.setStore s st = { s with store := st }) {σ : RState} {i : Nat} {ty r : Handle} {st' : Store}
+    (hi : σ.store.mkFVar2 i ty = some (r, st')) : @internFVarEF2 RState I i ty σ = .ok (r, { σ with store := st' }) := by
+  simp only [Ind.internFVarEF2, getStore, setStore, hs, hss, fail, CheckError.exit]
+  simp [hi, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, pure, StateT.pure, Except.pure,
+    modify, modifyGet, MonadStateOf.modifyGet, StateT.modifyGet, Except.bind]
+
 /-- The memo invariant: every entry is stable at the store. -/
 def MStable (f : FvMap) (st : Store) (m : Std.HashMap Handle Handle) : Prop :=
   ∀ k r, m[k]? = some r → Stable f st k r
@@ -732,12 +755,14 @@ theorem rfvGo_run_of (I : IndCtx RState) (hs : ∀ s, I.store s = s.store)
   | natLit k => rw [rfv_natLit hv] at hrun; cases hrun; exact ⟨memo, hm, rfl⟩
   | strLit x => rw [rfv_strLit hv] at hrun; cases hrun; exact ⟨memo, hm, rfl⟩
   | fvar i ty =>
-    rw [rfv_fvar_b hv] at hrun
+    by_cases hi : i < 2 ^ 29
+    case neg => rw [rfv_name hv hi] at hrun; cases hrun
+    rw [rfv_fvar_b hv hi] at hrun
     obtain ⟨⟨o, s1⟩, e1, e2⟩ := Option.map_eq_some_iff.mp hrun
     cases e2
     have g := fvAt_grows hwf hok e1
     dsimp only
-    rw [ConLecheX86.Prove.F11.Replace.RfvAux.bind_ok (hfv i σ o s1 hwf hok e1)]
+    rw [ite_eq_left hi, ConLecheX86.Prove.F11.Replace.RfvAux.bind_ok (hfv i σ o s1 hwf hok e1)]
     refine ⟨memo, hm.mono hwf hok g.2.1 g.1, ?_⟩
     cases o <;> rfl
   | app a b =>
@@ -989,7 +1014,7 @@ theorem fvLink_all (I : IndCtx RState) (hs : ∀ s, I.store s = s.store)
     try dsimp only
     rw [internSortEF2, Ind.internEF2, ConLecheX86.Prove.F11.Replace.RfvAux.bind_ok (intern_run'F2X I hs hss (σ := { σ with store := s1 }) e3 rfl)]
     try dsimp only
-    rw [internFVarEF2, Ind.internEF2, ConLecheX86.Prove.F11.Replace.RfvAux.bind_ok (intern_run'F2X I hs hss (σ := { σ with store := s2 }) e5 rfl)]
+    rw [ConLecheX86.Prove.F11.Replace.RfvAux.bind_ok (fvar_run'2 I hs hss (σ := { σ with store := s2 }) e5)]
     rfl
   | .canon pfvs => fun i σ o st' _ _ hrun => by
     rw [fvAt_canon] at hrun; cases hrun

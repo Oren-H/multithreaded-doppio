@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F9.PinsC.Bridge
 import ConLecheX86.Prove.F9.ArmsBase
 import ConLecheX86.Prove.F9.ArmsRead
 import ConLecheX86.Prove.Store.MkApp
-import ConLecheX86Text.F9PinsC1
 import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
@@ -19,7 +18,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store C
 open ConLecheX86.Prove.F9.Arms ConLecheX86.Prove.F9.Pin
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt)
 
 namespace ConLecheX86.Prove.F9.PinsC.ReducePin
 
@@ -157,23 +156,11 @@ reduce_pin__id:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14
 
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F9PinsC1.fn.reduce_pin := by rfl
-
 /-! ## Lemmas of the proof -/
 
 theorem wpS_ent [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {P P' : SepProp} (h : P ⊢ P') (k : wpS p Q E s (Satisfies P')) : wpS p Q E s (Satisfies P) :=
   fun m hm => k m (Satisfies.mono h hm)
-
-/-- The 32 bytes below `r` as four 8-byte regions (three pushes and a call's return cell). -/
-theorem region32 (r : BitVec 64) :
-    memRegion (r - BitVec.ofNat 64 32) 32 =
-      memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 8 ∗ memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 := by
-  rw [show (32 : Nat) = 8 + (8 + (8 + 8)) from rfl, memRegion_split _ 8 _ (by decide),
-    memRegion_split _ 8 _ (by decide), memRegion_split _ 8 _ (by decide)]
-  congr 2 <;> try congr 1
-  all_goals first | rfl | bv_omega | (congr 1; bv_omega) | (congr 2; bv_omega)
 
 /-- Two consecutive words of a word list taken out. -/
 theorem words_two (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hj : j + 1 < ws.length) :
@@ -204,10 +191,10 @@ theorem decl_split (db ea : BitVec 64) (dw : List (BitVec 64)) (k : Nat) (hj : 4
   simp only [sepConj_assoc]
 
 /-- A span at `j + o` of a writable area is readable. -/
-theorem rd_at [XHost] {db : BitVec 64} {N : Nat} (hw : WrOK db N) (j o n : Nat) (h : j + o + n ≤ N) :
+theorem rd_at [XHost] {db : BitVec 64} {N : Nat} (hw : RdOK db N) (j o n : Nat) (h : j + o + n ≤ N) :
     RdOK (db + BitVec.ofNat 64 j + BitVec.ofNat 64 o) n := by
   rw [BitVec.add_assoc, ← BitVec.ofNat_add]
-  exact RdOK.of_wr (hw.sub (j + o) n h)
+  exact (hw.sub (j + o) n h)
 
 /-! ## The u32 views of the lists `pin_matches` reads -/
 
@@ -325,9 +312,6 @@ abbrev DataP {T : Tables} (S B : BitVec 64) (d : DeclImg) (ea : BitVec 64) (k : 
   ((StoreCells B S x0.img ∗ T.cells S x0.tv ∗ EnvCells S x0.e ∗ FuelCell S x0.f ∗ LimitCell S x0.lim ∗
       X86WP.Heap.pointsToWords32 (S + 8192#64) x0.hs ∗ WalkArea S x0.gen x0.wb x0.ws) ∗ F0)
 
-theorem ent_any {P X Y F : SepProp} (h : P ⊢ X ∗ Y ∗ F) : P ⊢ X ∗ Y ∗ anyHeap :=
-  entails_trans h (sepConj_mono_right (sepConj_mono_right (entails_anyHeap _)))
-
 /-- `setWidth 32` of a zero-extended u32. -/
 theorem sw32_sw64 (v : BitVec 32) : (BitVec.setWidth 64 v).setWidth 32 = v := by
   apply BitVec.eq_of_toNat_eq; simp
@@ -364,13 +348,5 @@ theorem comb {L R X Y : SepProp} (h1 : L ⊢ X ∗ anyHeap) (h2 : R ⊢ Y ∗ an
   refine entails_trans (sepConj_mono h1 h2) ?_
   rw [sepConj_assoc]; refine sepConj_mono_right ?_
   rw [sepConj_left_comm]; exact sepConj_mono_right (entails_anyHeap _)
-
-/-- BLOCK and the H area out of the caller's cells. -/
-theorem dataP_BH {T : Tables} (S B : BitVec 64) (d : DeclImg) (ea : BitVec 64) (k : Nat) (x0 : QX T) (F0 : SepProp) :
-    DataP S B d ea k x0 F0 ⊢ (d.bb ↦₆₄* d.bw) ∗ X86WP.Heap.pointsToWords32 (S + 8192#64) x0.hs ∗ anyHeap := by
-  unfold DataP
-  refine comb ?_ (drop_r ?_)
-  · repeat (first | exact pick_end _ | refine drop_l ?_)
-  · repeat (first | exact pick_l | refine drop_l ?_)
 
 end ConLecheX86.Prove.F9.PinsC.ReducePin

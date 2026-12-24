@@ -1,9 +1,6 @@
 import ConLecheX86.Prove.F11.G4T.ClassesCtorsLemmas
 import ConLecheX86.Prove.F11.G4T.FiltdModel
-import ConLecheX86.Prove.F11.StreamForm
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.G4T.NSpec
-import ConLecheX86.Prove.F11.G4T.ASpec
 import ConLecheX86.Prove.F11.G4T.FiltdMem
 import ConLecheX86.Prove.F11.G4T.FiltdRegs
 import ConLecheX86.Prove.F11.G4T.MinorSlotSpec

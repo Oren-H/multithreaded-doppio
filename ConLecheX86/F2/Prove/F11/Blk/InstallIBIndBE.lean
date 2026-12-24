@@ -46,7 +46,6 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F11.StreamRecs
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
-import ConLecheX86.Prove.F11.Blk.InstallIBCtorB
 
 open Kraken.X64
 

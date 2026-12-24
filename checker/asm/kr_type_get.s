@@ -14,11 +14,8 @@ kr_type_get:
     je kr_type_get__miss
     retq
 kr_type_get__t1m:
-    movabsq $11400714819323198485, %rax
-    imulq %rdi, %rax
-    movzbl 1552(%r14), %ecx
-    shrq %cl, %rax
-    andq $-8, %rax
+    leaq (,%rdi,4), %rax
+    andq 1544(%r14), %rax
     movq 1536(%r14), %rcx
 kr_type_get__probe:
     movq (%rcx,%rax), %rdx
@@ -27,7 +24,11 @@ kr_type_get__probe:
     cmpl %edi, %edx
     je kr_type_get__t1hit
     addq $8, %rax
-    andq 1544(%r14), %rax
+    testb $127, %al
+    jne kr_type_get__probe
+    subq $8, %rsp
+    callq kr_far_t1m
+    addq $8, %rsp
     jmp kr_type_get__probe
 kr_type_get__t1hit:
     movq %rdx, %rax

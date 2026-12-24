@@ -1,3 +1,4 @@
+-- Follows con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE) in part.
 import ConLecheX86.M1.LinkBase
 
 namespace ConLecheX86.Prove.F11.Blk

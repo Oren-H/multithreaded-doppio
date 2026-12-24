@@ -110,6 +110,10 @@ theorem Means.tables {fe : EnvV} {st : Store} {key : List (BitVec 64)} {r : BitV
     Means { fe with base := { fe.base with tables := fe.base.tables ++ Q.toArray } } st key r :=
   h.keep (ExtN.refl _) fun _ _ _ _ _ hc => hc
 
+/-- The meaning of a slot says nothing of what is open now. -/
+theorem Means.withCtx {fe : EnvV} {st : Store} {key : List (BitVec 64)} {r : BitVec 64} (h : Means fe st key r) (G : List Handle) :
+    Means fe (st.withCtx G) key r := h.keep (fun _ _ he => he) fun _ _ _ _ _ hc => hc
+
 /-- A retop. -/
 theorem Means.retop {fe : EnvV} {st : Store} {key : List (BitVec 64)} {r : BitVec 64} (t c : Nat) (hwf : st.WF)
     (h : Means fe st key r) : Means fe (st.restrict (fun g => decide (g < st.top)) t c) key r :=

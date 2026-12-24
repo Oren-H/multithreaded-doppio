@@ -26,10 +26,8 @@ open ConLecheX86.Prove.F9 (pointsToWords32RO)
 namespace ConLecheX86.Prove.F11.NestN.Nctx.Pf
 
 open ConLecheX86.Prove.F11.Nest (NctxFix NsRO NsCells NsAcc)
-open ConLecheX86.Prove.F11.G2 (ShapeIn ShapeLive ShapeHdr MsIn AlA allocIC FlA flagsAtG shMembers
-  shCtors)
-open ConLecheX86.Prove.F11.Leaf (LiveL LiveNm LiveLs PLvA paramLevelsG)
-open ConLecheX86.Prove.F11.NestN.NctxCode (code b0 b1 b2)
+open ConLecheX86.Prove.F11.G2 (ShapeIn ShapeLive ShapeHdr MsIn AlA FlA shMembers shCtors)
+open ConLecheX86.Prove.F11.Leaf (LiveL LiveNm LiveLs PLvA)
 
 variable [XHost]
 
@@ -86,9 +84,7 @@ theorem getD_set_other {α : Type _} (l : List α) (i j : Nat) (v d : α) (h : j
 
 syntax "xdropG " term : tactic
 macro_rules
-  | `(tactic| xdropG $h) => `(tactic| first
-      | exact ConLecheX86.Prove.F7.any_frame $h
-      | (apply ConLecheX86.Prove.F7.any_absorb; xdropG $h))
+  | `(tactic| xdropG $h) => `(tactic| (have h0 := ConLecheX86.Prove.F7.any_frame $h; repeat (first | with_reducible exact h0 | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-! The tail's small pieces. -/
 

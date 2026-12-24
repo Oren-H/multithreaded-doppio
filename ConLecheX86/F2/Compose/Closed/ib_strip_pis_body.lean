@@ -1,6 +1,7 @@
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.F11.G0.Strip
+import ConLecheX86.F2.Prove.F11.G0.StripText
 
 open Kraken.X64
 

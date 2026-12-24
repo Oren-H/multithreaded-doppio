@@ -1,6 +1,6 @@
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -325,8 +325,5 @@ ib_gen_ih_parts__ret:
   retq⸩
 
 def code : Program := p0 ++ p1 ++ p2 ++ p3 ++ p4 ++ p5 ++ p6 ++ p7 ++ p8 ++ p9 ++ p10 ++ p11 ++ p12 ++ p13 ++ p14 ++ p15 ++ p16 ++ p17 ++ p18 ++ p19 ++ p20 ++ p21 ++ p22 ++ p23
-
-set_option maxRecDepth 100000 in
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_class_gen_pieces := by rfl
 
 end ConLecheX86.F2.Prove.F11.G4.PiecesCode

@@ -1,7 +1,6 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -94,15 +93,18 @@ lpu_go_m__miss:
   cmpb $5, %al
   jne lpu_go__miss2⸩
 
-/-- `lpu_go_m__fr:` (5 instructions): the frame of a node with two children (`app`, `lam`, `forallE`), then
-`lpu_go_m__c3`. -/
+/-- `lpu_go_m__fr:` (9 instructions): a node with two children (`app`, `lam`, `forallE`): the handle pushed, the first child's slot. -/
 def k9b : Program := ⸨prog|
 lpu_go_m__fr:
-  pushq %rbp
-  pushq %r13
-  pushq %r12
-  movq %rdi, %rbp
-  movq %rcx, %r12⸩
+  pushq %rdi
+  movl 4(%r15,%rdi,4), %edi
+  testl $512, 0(%r15,%rdi,4)
+  je lpu_go_m__c3z
+  movl %edi, %ecx
+  andl $0x1ffffe, %ecx
+  cmpq %rdi, 4194304(%rbx,%rcx,8)
+  jne lpu_go_m__c1m
+  movq 4194312(%rbx,%rcx,8), %rax⸩
 
 /-- `lpu_go__miss2:` (39 instructions). -/
 def k9 : Program := ⸨prog|
@@ -113,6 +115,12 @@ lpu_go__miss2:
   je lpu_go_m__fr
   cmpb $20, %al
   je lpu_go__param
+  cmpb $11, %al
+  je lpu_go__down
+  cmpb $2, %al
+  je lpu_go__down
+  cmpb $8, %al
+  je lpu_go__let
   pushq %rbp
   pushq %r13
   pushq %r12
@@ -131,12 +139,6 @@ lpu_go__miss2:
   je lpu_go__two
   cmpb $19, %al
   je lpu_go__two
-  cmpb $2, %al
-  je lpu_go__w1h
-  cmpb $11, %al
-  je lpu_go__w1h
-  cmpb $8, %al
-  je lpu_go__let
   cmpb $1, %al
   je lpu_go_m__mark
   cmpb $9, %al
@@ -146,6 +148,14 @@ lpu_go__miss2:
   cmpb $16, %al
   je lpu_go_m__mark
   jmp cl_exhausted⸩
+
+/-- `lpu_go__down:` (4 instructions): the handle alone pushed, the child at unit `h + 3`. -/
+def k9c : Program := ⸨prog|
+lpu_go__down:
+  pushq %rdi
+  movl 12(%r15,%rdi,4), %edi
+  callq lpu_go
+  jmp lpu_go_m__put⸩
 
 /-- `lpu_go__w1h:` (4 instructions). -/
 def k10 : Program := ⸨prog|
@@ -174,19 +184,25 @@ lpu_go__two:
   orq %rax, %r13
   jmp lpu_go_m__mark⸩
 
-/-- `lpu_go__let:` (10 instructions). -/
+/-- `lpu_go__let:` (17 instructions). -/
 def k13 : Program := ⸨prog|
 lpu_go__let:
-  movl 8(%r15,%rbp,4), %edi
+  pushq %rdi
+  movl 8(%r15,%rdi,4), %edi
   callq lpu_go
-  movq %rax, %r13
-  movl 12(%r15,%rbp,4), %edi
+  pushq %rax
+  subq $8, %rsp
+  movq 16(%rsp), %rdi
+  movl 12(%r15,%rdi,4), %edi
   callq lpu_go
-  orq %rax, %r13
-  movl 24(%r15,%rbp,4), %edi
+  orq %rax, 8(%rsp)
+  movq 16(%rsp), %rdi
+  movl 24(%r15,%rdi,4), %edi
   callq lpu_go
-  orq %rax, %r13
-  jmp lpu_go_m__mark⸩
+  addq $8, %rsp
+  popq %rcx
+  orq %rcx, %rax
+  jmp lpu_go_m__put⸩
 
 /-- `lpu_go__list:` (1 instructions). -/
 def k14 : Program := ⸨prog|
@@ -212,43 +228,45 @@ lpu_go__lend:
   andl $0x1ffffe, %r12d
   jmp lpu_go_m__mark⸩
 
-/-- `lpu_go_m__c3:` (9 instructions). -/
+/-- `lpu_go_m__k1:` (9 instructions): the second child's slot. -/
 def k17 : Program := ⸨prog|
-lpu_go_m__c3:
-  movl 4(%r15,%rbp,4), %edi
-  testl $512, 0(%r15,%rdi,4)
-  je lpu_go_m__c3z
-  movl %edi, %ecx
-  andl $0x1ffffe, %ecx
-  cmpq %rdi, 4194304(%rbx,%rcx,8)
-  jne lpu_go_m__c1m
-  movq 4194312(%rbx,%rcx,8), %r13
-  jmp lpu_go_m__k1⸩
-
-/-- `lpu_go_m__c1m:` (2 instructions). -/
-def k18 : Program := ⸨prog|
-lpu_go_m__c1m:
-  callq lpu_go_m
-  movq %rax, %r13⸩
-
-/-- `lpu_go_m__k1:` (9 instructions). -/
-def k19 : Program := ⸨prog|
 lpu_go_m__k1:
-  movl 8(%r15,%rbp,4), %edi
+  movq 0(%rsp), %rdi
+  movl 8(%r15,%rdi,4), %edi
   testl $512, 0(%r15,%rdi,4)
-  je lpu_go_m__mark
+  je lpu_go_m__put
   movl %edi, %ecx
   andl $0x1ffffe, %ecx
   cmpq %rdi, 4194304(%rbx,%rcx,8)
   jne lpu_go_m__c2m
-  orq 4194312(%rbx,%rcx,8), %r13
-  jmp lpu_go_m__mark⸩
+  orq 4194312(%rbx,%rcx,8), %rax⸩
 
-/-- `lpu_go_m__c2m:` (2 instructions). -/
+/-- `lpu_go_m__put:` (6 instructions): the node's slot. -/
+def k18 : Program := ⸨prog|
+lpu_go_m__put:
+  popq %rdi
+  movl %edi, %ecx
+  andl $0x1ffffe, %ecx
+  movq %rdi, 4194304(%rbx,%rcx,8)
+  movq %rax, 4194312(%rbx,%rcx,8)
+  retq⸩
+
+/-- `lpu_go_m__c1m:` (2 instructions). -/
+def k19 : Program := ⸨prog|
+lpu_go_m__c1m:
+  callq lpu_go_m
+  jmp lpu_go_m__k1⸩
+
+/-- `lpu_go_m__c2m:` (7 instructions). -/
 def k20 : Program := ⸨prog|
 lpu_go_m__c2m:
+  pushq %rax
+  subq $8, %rsp
   callq lpu_go_m
-  orq %rax, %r13⸩
+  addq $8, %rsp
+  popq %rcx
+  orq %rcx, %rax
+  jmp lpu_go_m__put⸩
 
 /-- `lpu_go_m__mark:` (7 instructions). -/
 def k21 : Program := ⸨prog|
@@ -264,7 +282,7 @@ lpu_go_m__mark:
 /-- `lpu_go_m__c3z:` (2 instructions). -/
 def k21a : Program := ⸨prog|
 lpu_go_m__c3z:
-  xorl %r13d, %r13d
+  xorl %eax, %eax
   jmp lpu_go_m__k1⸩
 
 /-- `lpu_go_set:` (4 instructions). -/
@@ -336,11 +354,9 @@ lpu_subset__no:
   xorl %eax, %eax
   retq⸩
 
-def codeGo : Program := k0 ++ k1 ++ k2 ++ k3 ++ k4 ++ k5 ++ k6 ++ k7 ++ k8 ++ k9 ++ k10 ++ k11 ++ k12 ++ k13 ++ k14 ++ k15 ++ k16
+def codeGo : Program := k0 ++ k1 ++ k2 ++ k3 ++ k4 ++ k5 ++ k6 ++ k7 ++ k8 ++ k9 ++ k9c ++ k10 ++ k11 ++ k12 ++ k13 ++ k14 ++ k15 ++ k16
 def codeSet : Program := k22
-def codeM : Program := k23 ++ k9a ++ k9b ++ k17 ++ k18 ++ k19 ++ k20 ++ k21 ++ k21a
+def codeM : Program := k23 ++ k9a ++ k9b ++ k17 ++ k18 ++ k19 ++ k20 ++ k21a ++ k21
 def codeSub : Program := k24 ++ k25 ++ k26 ++ k27 ++ k28 ++ k29 ++ k30
-
-theorem code_eq_text : ConLecheX86.Text.Version14.fn.lpu = codeGo ++ codeSet ++ codeM ++ codeSub := by rfl
 
 end ConLecheX86.Hand.Prove.Lpu.Code

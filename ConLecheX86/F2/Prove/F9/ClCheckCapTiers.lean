@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F9.ClCheckCapTiers
 import ConLecheX86.F2.Flush.Tiers2
 
@@ -23,10 +22,10 @@ structure TierI (I : Iface) where
   VT : BitVec 64 → BitVec 64 → I.P.St → I.G → SepProp
   /-- The view holds the nine words. -/
   v_tier : ∀ S B σ g, I.V S B σ g = ((reads S (tw S B σ g) ∗ cellsAt S (inWords (tw S B σ g))) ∗ VT S B σ g)
-  /-- The view's cells give `capTiersC`'s bounds (the store's top is at most its cap, the arena's words at most
-  `C_ARENA_WORDS`). -/
+  /-- The arena's top as the state has it: the same for every layout. -/
+  topOf : I.P.St → Nat
   t_args : ∀ S B σ g, I.V S B σ g ⊢
     ⌜(tw S B σ g).small < 2 ^ 64 ∧ (tw S B σ g).P ≤ (tw S B σ g).A ∧
-      (tw S B σ g).A ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS⌝ ∗ I.V S B σ g
+      (tw S B σ g).A ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS ∧ (tw S B σ g).P = topOf σ⌝ ∗ I.V S B σ g
 
 end ConLecheX86.F2.Prove.F9.ClCheckCap

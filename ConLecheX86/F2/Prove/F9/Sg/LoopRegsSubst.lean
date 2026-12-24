@@ -10,7 +10,7 @@ open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells DeclImg)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells DeclImg)
 open ConLecheX86.Model.StrGate
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin (CoreLaws GrowsExt SplitR splitR_of)
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinV (words_cut prf_dec dec_nodes scaList_DM_succ qacc_make rd_prf)

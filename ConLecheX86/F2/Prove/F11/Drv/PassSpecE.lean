@@ -67,7 +67,7 @@ variable [XHost] (T : TierI)
 abbrev ibXCPS {α β : Type} (sig : ISig α β)
     (xout : α → β → MachineData → BitVec 64 → BitVec 64 → KImg T.V → Store → SepProp)
     (m : α → EnvV → RM β) : Contract (IArgs T α) :=
-  ibXWC T sig xout (fun _ => emp) m (fun a => RbPos T a ∧ RbSize T a)
+  ibXWC T sig xout (fun _ => emp) m (fun a => RbPos T a ∧ RbSize T a ∧ NoneOpen T a)
 
 def passICE (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (PR : ConLecheX86.Prove.F11.Drv.PassViewE) (PL : PassLive) (PS : PassShapeB) (nd : Nat) :
     Contract (IArgs T PassA) :=

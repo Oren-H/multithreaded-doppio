@@ -39,9 +39,7 @@ import ConLecheX86.F2.Prove.F7.WhnfCoreCode
 import ConLecheX86.F2.Prove.F7.WhnfCoreModel
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
@@ -60,6 +58,7 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F5.ReadC2
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 
@@ -117,7 +116,7 @@ theorem looseBVarInS_wide {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ 
     rw [looseBVarInS]
     split
     · next hc => rw [cut_bound hwf hd hc]; rfl
-    · obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    · obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
       rw [hv]; rfl
   | sort u =>
     intro h d hd
@@ -220,7 +219,7 @@ theorem entry_of_decode {st : Store} {h : Handle} {F : Expr} (hd : st.decodeE h 
   have hv : ∃ v, st.viewE? h = some v := by
     cases F with
     | bvar i => exact ⟨_, decodeE_bvar_inv hd⟩
-    | fvar idx T => obtain ⟨_, hv, -⟩ := decodeE_fvar_inv hd; exact ⟨_, hv⟩
+    | fvar idx T => obtain ⟨_, _, -, hv, -⟩ := decodeE_fvar_inv hd; exact ⟨_, hv⟩
     | sort u => obtain ⟨_, hv, -⟩ := decodeE_sort_inv hd; exact ⟨_, hv⟩
     | const n us => obtain ⟨_, _, hv, -⟩ := decodeE_const_inv hd; exact ⟨_, hv⟩
     | app f a => obtain ⟨_, _, hv, -⟩ := decodeE_app_inv hd; exact ⟨_, hv⟩
@@ -255,37 +254,33 @@ theorem range16 {st : Store} {us : List (BitVec 32)} (hwf : st.WF) {fab : Handle
 
 /-! ## L3: the guard in the machine's short-circuit order -/
 
-/-- The decode-based guard reads only: its answer is con-leche's conjunction of the decodes. -/
-theorem fabGuardD_run {σ : RState} {d fab major : Nat} {F M : Expr}
+/-- At a depth of at most `2 ^ 29` the guard reads only: its answer is the walk's and con-leche's two other tests of the decodes. -/
+theorem fabGuardD_run {σ : RState} {d fab major : Nat} {F M : Expr} {b : Bool} (hd : d ≤ 2 ^ 29) (hws : wscopedBW σ.store d fab = some b)
     (hf : σ.store.decodeE fab = some F) (hm : σ.store.decodeE major = some M) :
     Red.fabGuardD d fab major σ =
-      .ok (Expr.wscopedBC d F && Expr.looseBVarsBounded 0 F && Expr.leafGuard F M, σ) := by
-  simp [Red.fabGuardD, Red.decE, Red.readS, hf, hm, bind, StateT.bind, get, getThe, MonadStateOf.get,
+      .ok (b && Expr.looseBVarsBounded 0 F && Expr.leafGuard F M, σ) := by
+  unfold Red.fabGuardD
+  rw [ite_eq_right (Nat.not_lt.mpr hd)]
+  simp [Red.decE, Red.readS, hf, hm, hws, bind, StateT.bind, get, getThe, MonadStateOf.get,
     StateT.get, Pure.pure, StateT.pure, Except.pure, Except.bind]
 
-/-- L3 (1): `wscoped` answers 0: the guard fails. -/
-theorem fg_ws_false {σ : RState} (hwf : σ.store.WF) {d fab major : Nat} {F M : Expr}
+theorem fg_ws_false {σ : RState} {d fab major : Nat} {F M : Expr} (hd : d ≤ 2 ^ 29)
     (hf : σ.store.decodeE fab = some F) (hm : σ.store.decodeE major = some M)
     (hws : wscopedBW σ.store d fab = some false) : Red.fabGuardD d fab major σ = .ok (false, σ) := by
-  rw [fabGuardD_run hf hm]
-  rw [wscopedBW_specC hwf hf, Option.some.injEq] at hws
-  rw [hws]; rfl
+  rw [fabGuardD_run hd hws hf hm]; rfl
 
-/-- L3 (2): `wscoped` answers 1 and the range rule finds a loose bvar: the guard fails. -/
-theorem fg_lbb_false {σ : RState} {d fab major : Nat} {F M : Expr}
+theorem fg_lbb_false {σ : RState} {d fab major : Nat} {F M : Expr} {b : Bool} (hd : d ≤ 2 ^ 29) (hws : wscopedBW σ.store d fab = some b)
     (hf : σ.store.decodeE fab = some F) (hm : σ.store.decodeE major = some M)
     (hlb : F.looseBVarsBounded 0 = false) : Red.fabGuardD d fab major σ = .ok (false, σ) := by
-  rw [fabGuardD_run hf hm, hlb, Bool.and_false, Bool.false_and]
+  rw [fabGuardD_run hd hws hf hm, hlb, Bool.and_false, Bool.false_and]
 
-/-- L3 (3): `wscoped` answers 1 and the decode is closed: the guard is `leaf_guard`'s answer. -/
-theorem fg_leaf {σ : RState} (hwf : σ.store.WF) {d fab major : Nat} {F M : Expr} {b : Bool}
+theorem fg_leaf {σ : RState} (hwf : σ.store.WF) {d fab major : Nat} {F M : Expr} {b : Bool} (hd : d ≤ 2 ^ 29)
     (hf : σ.store.decodeE fab = some F) (hm : σ.store.decodeE major = some M)
     (hws : wscopedBW σ.store d fab = some true) (hlb : F.looseBVarsBounded 0 = true)
     (hlg : leafGuardS σ.store fab major = some b) : Red.fabGuardD d fab major σ = .ok (b, σ) := by
-  rw [fabGuardD_run hf hm, hlb]
-  rw [wscopedBW_specC hwf hf, Option.some.injEq] at hws
+  rw [fabGuardD_run hd hws hf hm, hlb]
   rw [leafGuardS_spec hwf hf hm, Option.some.injEq] at hlg
-  rw [hws, hlg]; rfl
+  rw [hlg]; rfl
 
 /-! ## The return through the frame -/
 
@@ -528,6 +523,7 @@ variable {L2 : Lim2} {KK : F2.Compose.Bridge.Kept.KeptKRel L2 V}
 theorem kept_carve (LL : F2.Compose.Bridge.Kept.KeptLbv L2 V KK) (S B : BitVec 64) (k : V.Kept) :
     V.keptCells S B k = (LL.lbvI k).cells S ∗
       (ConLecheX86.Prove.Kept.XCells S (KK.xi k) ∗ ConLecheX86.Prove.Kept.PairCells S (KK.pi k) ∗
+        ConLecheX86.F2.Prove.Kept.PairHome.HCells S (KK.hi k) ∗
         ConLecheX86.Prove.Kept.LGCells S (KK.li k) ∗ ConLecheX86.Prove.Store.T1MCells S (KK.t1m k) ∗
         ConLecheX86.Prove.Store.T2MCells S (KK.t2m k) ∗ LL.krest S B k) := by
   rw [KK.cells, LL.cells]
@@ -540,6 +536,7 @@ theorem kat_carve (LL : F2.Compose.Bridge.Kept.KeptLbv L2 V KK) {β : Type} (y :
       ((LL.lbvI x.kept).cells y.S ∗
         (ConLecheX86.Prove.Kept.XCells y.S (KK.xi x.kept) ∗
           ConLecheX86.Prove.Kept.PairCells y.S (KK.pi x.kept) ∗
+          ConLecheX86.F2.Prove.Kept.PairHome.HCells y.S (KK.hi x.kept) ∗
           ConLecheX86.Prove.Kept.LGCells y.S (KK.li x.kept) ∗
           ConLecheX86.Prove.Store.T1MCells y.S (KK.t1m x.kept) ∗
           ConLecheX86.Prove.Store.T2MCells y.S (KK.t2m x.kept) ∗ LL.krest y.S y.B x.kept)) xc r F := by
@@ -597,9 +594,6 @@ theorem wpS_of_lanyR {β : Type} {p : Program} {Q : MachineData → Prop} {E : I
   simp only [SepProp.pure_sepConj] at hw
   exact h ws' hw.1.1 hw.1.2 m ⟨hh, hw.2, hh2⟩
 
-/-- **A read-only walk LENT LBV called from a function in the knot form.** As `wpS_callRead`, with the memo
-table `li` handed over inside the caller's own `xc` conjunct and handed back as `LAnyR` (new words, same base
-and length, sound at the same store). The caller splits `li.cells` out of its kept cells and folds it back there. -/
 theorem wpS_callLbvRead {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64} {β : Type}
     {need : Store → MachineData → Prop} {model : Store → MachineData → Option Bool}
@@ -678,7 +672,7 @@ theorem wpS_callLbvRead {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : M
   ·
     refine ⟨?_, ?_, ?_, ?_⟩
     · show RdOK (callEntry s 0).noMem.regs.r15.toBitVec (4 * x.img.us.length)
-      rw [e15]; exact RdOK.of_wr hacc.1.2.1
+      rw [e15]; exact hacc.1.2.1
     · show RdOK ((callEntry s 0).noMem.regs.r14.toBitVec + 56#64) 8
       rw [e14]; exact (RdOK.of_wr hacc.1.1).sub 56 8 (by decide)
     · show StackArea y.lo (callEntry s 0).noMem.regs.rsp.toBitVec
@@ -1032,7 +1026,7 @@ theorem r_closed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_
   intro s hpre m hmem
   simp only [cuts] at hpre hmem
   obtain ⟨l, hla, hlr, hl104, hlsp, hl128, hm⟩ := hmem
-  obtain ⟨hcom, hg1, hmode, hg2, hrsp, hlimrsp, hps, hlivefab, hws, ⟨FE, hdF, hlbF⟩, hnw⟩ := hpre
+  obtain ⟨hcom, hg1, hmode, hg2, hrsp, hlimrsp, hps, hlivefab, hd29, hws, ⟨FE, hdF, hlbF⟩, hnw⟩ := hpre
   have hc0 := hcom
   obtain ⟨h14t, h15t, halt, hareat, hlolim, hlimt, hφn, hφt, hregs0, hxi0, hrep0, hacc0, hbp, h14, h15, hdf,
     hkept, hmod, hrep, hgeo, hext, hφ, hext_pk⟩ := hc0
@@ -1106,7 +1100,7 @@ theorem r_closed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_
     ·
       rename_i _ hz
       obtain rfl := resB_false hres2 hz
-      have hfg := fg_leaf hrep.1.wf hdF hdM hws hlbF hlg2
+      have hfg := fg_leaf hrep.1.wf hd29 hdF hdM hws hlbF hlg2
       xcut (.stuck σ2 x2 φ2)
       case pre =>
         exact ⟨com_step W K hcom rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ (fabTail_false mode hfg) hrep2 hgeo2
@@ -1120,7 +1114,7 @@ theorem r_closed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_
     ·
       rename_i _ hnz h1
       obtain rfl := resB_true hres2 hnz
-      have hfg := fg_leaf hrep.1.wf hdF hdM hws hlbF hlg2
+      have hfg := fg_leaf hrep.1.wf hd29 hdF hdM hws hlbF hlg2
       have hmA := fabTail_cert (fe := y.fe) (e := y.e) (k := K y.fe n y.e) (tmaj := g2.tmaj)
         (mode_ne_one hl104 h1) hfg
       have hd24 : l.w24.toNat = y.a.d := by rw [hla.2.2.2]; exact hregs0.2.2.2.1
@@ -1289,7 +1283,7 @@ theorem r_closed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_
     ·
       rename_i _ hnz h1
       obtain rfl := resB_true hres2 hnz
-      have hfg := fg_leaf hrep.1.wf hdF hdM hws hlbF hlg2
+      have hfg := fg_leaf hrep.1.wf hd29 hdF hdM hws hlbF hlg2
       obtain rfl := mode_eq_one hl104 hmode2 h1
       refine wpS_callCV W (F := ?Fcv) (by xtgt) hcv y x2 σ2 φ2 fab y.a.en ?hmem (by rw [h14]; exact h14t)
         (by rw [h15]; exact h15t) ?hrdi hlivefab (hxi0.1.trans (hgeo.trans hgeo2).2.2.1.symm) hrep2 (Nat.le_trans hφ2 (Nat.le_trans hφ hφt))
@@ -1522,6 +1516,15 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
     have hdM2 : σ2.store.decodeE y.a.m = some M := decodeE_ext hext2 hdM
     simp only [KAt, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell]
     xrunH hk
+    ·
+      xend
+      exact mtc_out_end W K ConLecheX86.Prove.Exit.GiveUp.exhausted (by exact h14) (by exact h15)
+        (by first | rfl | exact hdf) (by exact hkept) (end_anyA hm (by xent))
+    rename_i hdn
+    have hd29 : y.a.d ≤ 2 ^ 29 := by
+      rw [← hd24]
+      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hdn
+      exact hdn
     refine ConLecheX86.F2.Prove.F7.M2c.CallWscoped.wpS_callWscopedK (ConLecheX86.F2.Prove.F7.KView.withEnv W) (F := ?F2) (by xtgt) hws y x2 σ2 φ2 emp y.a.d fab ?hmem
       (by rw [h14]; exact h14t) (by rw [h15]; exact h15t) hd24 hrax2 hres2.2 hrep2 (hacc0.of_geom hG2)
       (Nat.le_trans hφ2 (Nat.le_trans hφ hφt)) hlolim
@@ -1538,7 +1541,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
       have hG3 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x3 := hG2.trans hgeo3
       have hfabl : fab < x3.img.us.length := live_lt_len hrep3.1 hres2.2
       have hBr : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := by
-        rw [h15, h15t]; exact RdOK.of_wr (hacc0.of_geom hG3).1.2.1
+        rw [h15, h15t]; exact (hacc0.of_geom hG3).1.2.1
       have hidx : (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec)).toNat < x3.img.us.length := by
         rw [hrax2]; exact hfabl
       simp only [KAt, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, emp_sepConj, KCells, StoreCells2]
@@ -1551,7 +1554,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
       ·
         rename_i _ hz
         obtain rfl := bool_of_ax_zero (w := s3.regs.rax.toBitVec) hrax3 hz
-        have hfg := fg_ws_false hrep3.1.wf hdF hdM2 hb
+        have hfg := fg_ws_false hd29 hdF hdM2 hb
         xcut (.stuck σ2 x3 φ3)
         case pre =>
           exact ⟨com_step W K hcom rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ (hA.trans (fabTail_false mode hfg)) hrep3
@@ -1576,7 +1579,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
           have hg22 := g2ok_ext hext2 hg2
           exact ⟨com_step W K hcom rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hA hrep3
             (hgeo2.trans hgeo3) hext2 (Nat.le_trans hφ3 hφ2) (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext2 (Store.Ext.refl _) hext2_pk hpk3), hg1, hmode, hg22,
-            hrsp, hlimrsp, hps, hres2.2, hb, ⟨FE, hdF, hlb⟩, hnw⟩
+            hrsp, hlimrsp, hps, hres2.2, hd29, hb, ⟨FE, hdF, hlb⟩, hnw⟩
         case mem =>
           refine ⟨{ l with w128 := BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec) }, hla, hlr, hl104,
             hlsp, BitVec.eq_of_toNat_eq (by
@@ -1596,7 +1599,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
         have h65 : fld (hdrAt x3.img.us fab) 16 16 ≠ 65535 := by
           rw [← range_load]; intro hc; simp only [beq_eq_false_iff_ne, ne_eq] at hn65
           exact hn65 (BitVec.eq_of_toNat_eq (by rw [hc]; rfl))
-        have hfg := fg_lbb_false (d := y.a.d) (major := y.a.m) hdF hdM2 (range_open hR.2 h0 h65 hR.1)
+        have hfg := fg_lbb_false (d := y.a.d) (major := y.a.m) hd29 hb hdF hdM2 (range_open hR.2 h0 h65 hR.1)
         xcut (.stuck σ2 x3 φ3)
         case pre =>
           exact ⟨com_step W K hcom rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ (hA.trans (fabTail_false mode hfg)) hrep3
@@ -1617,6 +1620,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
           (LL.lbvI x3.kept)
           (ConLecheX86.Prove.Kept.XCells y.S (KK.xi x3.kept) ∗
             ConLecheX86.Prove.Kept.PairCells y.S (KK.pi x3.kept) ∗
+            ConLecheX86.F2.Prove.Kept.PairHome.HCells y.S (KK.hi x3.kept) ∗
             ConLecheX86.Prove.Kept.LGCells y.S (KK.li x3.kept) ∗
             ConLecheX86.Prove.Store.T1MCells y.S (KK.t1m x3.kept) ∗
             ConLecheX86.Prove.Store.T2MCells y.S (KK.t2m x3.kept) ∗ LL.krest y.S y.B x3.kept) ?hmem3
@@ -1636,7 +1640,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
         case hret3 =>
           intro s4 hr4
           refine wpS_of_lanyR (ConLecheX86.F2.Prove.F7.KView.withEnv W) fun ws' hlenw hokw => ?_
-          obtain ⟨k', hkept', hgeomk, hxiK, hpiK, hliK, ht1K, ht2K, hlbvK, hkrestK⟩ :=
+          obtain ⟨k', hkept', hgeomk, hxiK, hpiK, hhiK, hliK, ht1K, ht2K, hlbvK, hkrestK⟩ :=
             LL.back ws' hrep3.2.2.2.2 hlenw hokw
           have hrepK : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe ⟨x3.img, x3.tv, x3.env, k', x3.hs⟩ σ2 :=
             ⟨hrep3.1, hrep3.2.1, hrep3.2.2.1, hrep3.2.2.2.1, hkept'⟩
@@ -1649,7 +1653,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
             rename_i _ hnz
             have hlb : FE.looseBVarsBounded 0 = false := by
               have := bool_of_ax_nz (w := s4.regs.rax.toBitVec) hr4 hnz; simpa using this
-            have hfg := fg_lbb_false (d := y.a.d) (major := y.a.m) hdF hdM2 hlb
+            have hfg := fg_lbb_false (d := y.a.d) (major := y.a.m) hd29 hb hdF hdM2 hlb
             xcut (.stuck σ2 ⟨x3.img, x3.tv, x3.env, k', x3.hs⟩ φ3)
             case pre =>
               exact ⟨com_step W K hcom rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ (hA.trans (fabTail_false mode hfg)) hrepK
@@ -1660,7 +1664,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
                 (bsz (g2.margs.length + g2.extra))) (by simp only [Buf]; xent) (buf_region _ _ _ hbsz4 hbszle)
               simp only [MemF, Fr, Saved, LocCells, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, KCells, StoreCells2]
               rw [← hbp, fold_stack hrspb hnwb, ← h15t, ← h15]
-              simp only [kept_carve (ConLecheX86.F2.Prove.F7.KView.withEnv W) LL, hlbvK, hxiK, hpiK, hliK, ht1K, ht2K, hkrestK]
+              simp only [kept_carve (ConLecheX86.F2.Prove.F7.KView.withEnv W) LL, hlbvK, hxiK, hpiK, hhiK, hliK, ht1K, ht2K, hkrestK]
               xsep hm'
             case meas => simp [rank]
           ·
@@ -1672,14 +1676,14 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
               have hg22 := g2ok_ext hext2 hg2
               exact ⟨com_step W K hcom rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hA hrepK
             ((hgeo2.trans hgeo3).trans hgeoK) hext2 (Nat.le_trans hφ3 hφ2) (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext2 (Store.Ext.refl _) hext2_pk hpk3), hg1, hmode, hg22,
-                hrsp, hlimrsp, hps, hres2.2, hb, ⟨FE, hdF, hlb⟩, hnw⟩
+                hrsp, hlimrsp, hps, hres2.2, hd29, hb, ⟨FE, hdF, hlb⟩, hnw⟩
             case mem =>
               refine ⟨{ l with w128 := BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec) }, hla, hlr, hl104,
                 hlsp, BitVec.eq_of_toNat_eq (by
                   rw [hrax2, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (Nat.lt_trans hfab32 (by decide))]), ?_⟩
               simp only [MemB, Fr, Saved, LocCells, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, Buf, KCells, StoreCells2]
               rw [← hrsp, ← hbp, ← h15t, ← h15]
-              simp only [kept_carve (ConLecheX86.F2.Prove.F7.KView.withEnv W) LL, hlbvK, hxiK, hpiK, hliK, ht1K, ht2K, hkrestK]
+              simp only [kept_carve (ConLecheX86.F2.Prove.F7.KView.withEnv W) LL, hlbvK, hxiK, hpiK, hhiK, hliK, ht1K, ht2K, hkrestK]
               xsep hm
             case meas => simp [rank]
 

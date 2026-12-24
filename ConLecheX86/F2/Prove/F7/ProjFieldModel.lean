@@ -25,6 +25,8 @@ theorem run_appFn {hd : Nat} (hh : Red.appFnS σ.store h = some hd) : Red.appFn 
 theorem run_appArgs {L : List Handle} (hh : Red.appArgsAccS σ.store h [] = some L) : Red.appArgs h σ = .ok (L, σ) := by
   simp [Red.appArgs, Red.readS, hh, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure, StateT.pure, Except.pure, Except.bind]
 
+theorem run_lbr (h : Handle) (σ : RState) : ConLecheX86.Link.Head.lbrM h σ = .ok (σ.store.lbr h, σ) := rfl
+
 end Reads
 
 /-! ## The value of the projection function -/
@@ -76,42 +78,54 @@ noncomputable def twoM (p q : Handle) (l : List (Handle × Handle)) : RM (Option
   let r ← projFieldTwoHF2 k d p q l
   pure (some r)
 
+/-- One field `w` before the arguments of both sides: the arguments that the mask of `w` names are asked, or the two applications are compared. -/
+noncomputable def maskM (e : Bool) (w : Handle) (l : List (Handle × Handle)) : RM (Option Bool) := do
+  let r ← projFieldMaskHF2 k fe e d w l
+  pure (some r)
+
+/-- The arguments of a row are asked; behind a no the two applications are compared. -/
+noncomputable def bitM (w : Handle) (l : List (Handle × Handle)) (r : List Nat) : RM (Option Bool) := do
+  let b ← (do if ← askRowH k d l r then pure true else projFieldTwoHF2 k d w w l)
+  pure (some b)
+
 /-- The pairs that differ are asked; a no is no answer. -/
 def askM (l : List (Handle × Handle)) : RM (Option Bool) := do
   if ← askPairsH k d l then pure (some true) else pure none
 
 /-- What follows once the structures `f`, `g` and the arguments `xs`, `ys` behind them are known. -/
-noncomputable def tail (f g sn : Handle) (i : Nat) (xs ys : List Handle) : RM (Option Bool) := do
+noncomputable def tail (e : Bool) (f g sn : Handle) (i : Nat) (xs ys : List Handle) : RM (Option Bool) := do
   match ← projFieldOfHF2 k fe d f sn i with
   | none => pure none
   | some wf =>
     if f = g then
       if xs = ys then pure (some true) else
         match wf with
-        | some w => twoM k d w w (xs.zip ys)
+        | some w => maskM k fe d e w (xs.zip ys)
         | none => askM k d (xs.zip ys)
     else
       match wf with
       | none => pure none
       | some w =>
         match ← projFieldOfHF2 k fe d g sn i with
-        | some (some w') => twoM k d w w' (xs.zip ys)
+        | some (some w') => do
+          let r ← (if w = w' ∧ xs ≠ ys then projFieldMaskHF2 k fe e d w (xs.zip ys) else projFieldTwoHF2 k d w w' (xs.zip ys))
+          pure (some r)
         | _ => pure none
 
 /-- `tail` behind the question for the second structure's head. -/
-noncomputable def headed (f g sn : Handle) (i : Nat) (xs ys : List Handle) : RM (Option Bool) := do
-  if !(← projFieldDefH fe g) then pure none else tail k fe d f g sn i xs ys
+noncomputable def headed (e : Bool) (f g sn : Handle) (i : Nat) (xs ys : List Handle) : RM (Option Bool) := do
+  if !(← projFieldDefH fe g) then pure none else tail k fe d e f g sn i xs ys
 
-variable {k fe d} {a b v n sn i ha hb : Nat} {as bs : List Handle} {σ σ1 σ2 σ3 : RState}
+variable {k fe d} {e : Bool} {a b v n sn i ha hb : Nat} {as bs : List Handle} {σ σ1 σ2 σ3 : RState}
 
-theorem field_none_fn (h : projFnH v σ = .ok (none, σ)) : projFieldHF2 k fe d a b v σ = .ok (none, σ) := by
+theorem field_none_fn (h : projFnH v σ = .ok (none, σ)) : projFieldHF2 k fe e d a b v σ = .ok (none, σ) := by
   unfold projFieldHF2
   rw [RM.bind_ok h]
   rfl
 
 theorem field_none_args (h : projFnH v σ = .ok (some (n, sn, i), σ)) (hfa : Red.appFnS σ.store a = some ha) (hfb : Red.appFnS σ.store b = some hb)
     (haa : Red.appArgsAccS σ.store a [] = some as) (hab : Red.appArgsAccS σ.store b [] = some bs)
-    (hc : ¬ (ha = hb ∧ as.length = bs.length ∧ n < as.length ∧ as.length ≤ n + 16)) : projFieldHF2 k fe d a b v σ = .ok (none, σ) := by
+    (hc : ¬ (ha = hb ∧ as.length = bs.length ∧ n < as.length ∧ as.length ≤ n + 16)) : projFieldHF2 k fe e d a b v σ = .ok (none, σ) := by
   unfold projFieldHF2
   rw [RM.bind_ok h]
   dsimp only
@@ -120,57 +134,69 @@ theorem field_none_args (h : projFnH v σ = .ok (some (n, sn, i), σ)) (hfa : Re
 
 theorem field_tail {f g : Handle} {xs ys : List Handle} (h : projFnH v σ = .ok (some (n, sn, i), σ)) (hfa : Red.appFnS σ.store a = some ha)
     (hfb : Red.appFnS σ.store b = some hb) (haa : Red.appArgsAccS σ.store a [] = some as) (hab : Red.appArgsAccS σ.store b [] = some bs)
-    (hc : ha = hb ∧ as.length = bs.length ∧ n < as.length ∧ as.length ≤ n + 16) (hda : as.drop (n - 1) = f :: xs) (hdb : bs.drop (n - 1) = g :: ys)
-    (hne : ¬ (f = g ∧ xs = ys)) : projFieldHF2 k fe d a b v σ = headed k fe d f g sn i xs ys σ := by
+    (hc : ha = hb ∧ as.length = bs.length ∧ n < as.length ∧ as.length ≤ n + 16) (h0a : σ.store.lbr a = 0) (h0b : σ.store.lbr b = 0) (hda : as.drop (n - 1) = f :: xs) (hdb : bs.drop (n - 1) = g :: ys)
+    (hne : ¬ (f = g ∧ xs = ys)) : projFieldHF2 k fe e d a b v σ = headed k fe d e f g sn i xs ys σ := by
   unfold projFieldHF2
   rw [RM.bind_ok h]
   dsimp only
   rw [RM.bind_ok (run_appFn hfa), RM.bind_ok (run_appFn hfb), RM.bind_ok (run_appArgs haa), RM.bind_ok (run_appArgs hab), ite_eq_left hc]
+  rw [RM.bind_ok (run_lbr a σ), ite_eq_right (fun h => h h0a), RM.bind_ok (run_lbr b σ), ite_eq_right (fun h => h h0b)]
   simp only [hda, hdb]
   rw [ite_eq_right hne]
   rfl
 
-/-- One structure and no argument that differs: not answered here. -/
-theorem field_same {f : Handle} {xs : List Handle} (h : projFnH v σ = .ok (some (n, sn, i), σ)) (hfa : Red.appFnS σ.store a = some ha)
+/-- A side that is not closed is not answered. -/
+theorem field_open (h : projFnH v σ = .ok (some (n, sn, i), σ)) (hfa : Red.appFnS σ.store a = some ha)
     (hfb : Red.appFnS σ.store b = some hb) (haa : Red.appArgsAccS σ.store a [] = some as) (hab : Red.appArgsAccS σ.store b [] = some bs)
-    (hc : ha = hb ∧ as.length = bs.length ∧ n < as.length ∧ as.length ≤ n + 16) (hda : as.drop (n - 1) = f :: xs) (hdb : bs.drop (n - 1) = f :: xs) :
-    projFieldHF2 k fe d a b v σ = .ok (none, σ) := by
+    (hc : ha = hb ∧ as.length = bs.length ∧ n < as.length ∧ as.length ≤ n + 16) (h0 : σ.store.lbr a ≠ 0 ∨ σ.store.lbr b ≠ 0) :
+    projFieldHF2 k fe e d a b v σ = .ok (none, σ) := by
   unfold projFieldHF2
   rw [RM.bind_ok h]
   dsimp only
   rw [RM.bind_ok (run_appFn hfa), RM.bind_ok (run_appFn hfb), RM.bind_ok (run_appArgs haa), RM.bind_ok (run_appArgs hab), ite_eq_left hc]
+  rw [RM.bind_ok (run_lbr a σ)]
+  by_cases ha0 : σ.store.lbr a ≠ 0
+  · rw [ite_eq_left ha0]; rfl
+  · rw [ite_eq_right ha0, RM.bind_ok (run_lbr b σ), ite_eq_left (h0.resolve_left ha0)]; rfl
+
+/-- One structure and no argument that differs: not answered here. -/
+theorem field_same {f : Handle} {xs : List Handle} (h : projFnH v σ = .ok (some (n, sn, i), σ)) (hfa : Red.appFnS σ.store a = some ha)
+    (hfb : Red.appFnS σ.store b = some hb) (haa : Red.appArgsAccS σ.store a [] = some as) (hab : Red.appArgsAccS σ.store b [] = some bs)
+    (hc : ha = hb ∧ as.length = bs.length ∧ n < as.length ∧ as.length ≤ n + 16) (h0a : σ.store.lbr a = 0) (h0b : σ.store.lbr b = 0) (hda : as.drop (n - 1) = f :: xs) (hdb : bs.drop (n - 1) = f :: xs) :
+    projFieldHF2 k fe e d a b v σ = .ok (none, σ) := by
+  unfold projFieldHF2
+  rw [RM.bind_ok h]
+  dsimp only
+  rw [RM.bind_ok (run_appFn hfa), RM.bind_ok (run_appFn hfb), RM.bind_ok (run_appArgs haa), RM.bind_ok (run_appArgs hab), ite_eq_left hc]
+  rw [RM.bind_ok (run_lbr a σ), ite_eq_right (fun h => h h0a), RM.bind_ok (run_lbr b σ), ite_eq_right (fun h => h h0b)]
   simp only [hda, hdb]
   rw [ite_eq_left (by simp)]
   rfl
 
 variable {f g : Handle} {xs ys : List Handle}
 
-theorem headed_no (h : projFieldDefH fe g σ = .ok (false, σ1)) : headed k fe d f g sn i xs ys σ = .ok (none, σ1) := by
+theorem headed_no (h : projFieldDefH fe g σ = .ok (false, σ1)) : headed k fe d e f g sn i xs ys σ = .ok (none, σ1) := by
   unfold headed; rw [RM.bind_ok h]; rfl
 
-theorem headed_yes (h : projFieldDefH fe g σ = .ok (true, σ1)) : headed k fe d f g sn i xs ys σ = tail k fe d f g sn i xs ys σ1 := by
+theorem headed_yes (h : projFieldDefH fe g σ = .ok (true, σ1)) : headed k fe d e f g sn i xs ys σ = tail k fe d e f g sn i xs ys σ1 := by
   unfold headed; rw [RM.bind_ok h]; rfl
 
-theorem tail_none (h : projFieldOfHF2 k fe d f sn i σ = .ok (none, σ1)) : tail k fe d f g sn i xs ys σ = .ok (none, σ1) := by
+theorem tail_none (h : projFieldOfHF2 k fe d f sn i σ = .ok (none, σ1)) : tail k fe d e f g sn i xs ys σ = .ok (none, σ1) := by
   unfold tail; rw [RM.bind_ok h]; rfl
 
-theorem tail_same_yes {wf : Option Handle} (h : projFieldOfHF2 k fe d f sn i σ = .ok (some wf, σ1)) :
-    tail k fe d f f sn i xs xs σ = .ok (some true, σ1) := by
-  unfold tail; rw [RM.bind_ok h]; dsimp only; rw [ite_eq_left rfl, ite_eq_left rfl]; rfl
-
-theorem tail_same_two {w : Handle} (h : projFieldOfHF2 k fe d f sn i σ = .ok (some (some w), σ1)) (hne : xs ≠ ys) :
-    tail k fe d f f sn i xs ys σ = twoM k d w w (xs.zip ys) σ1 := by
+theorem tail_same_mask {w : Handle} (h : projFieldOfHF2 k fe d f sn i σ = .ok (some (some w), σ1)) (hne : xs ≠ ys) :
+    tail k fe d e f f sn i xs ys σ = maskM k fe d e w (xs.zip ys) σ1 := by
   unfold tail; rw [RM.bind_ok h]; dsimp only; rw [ite_eq_left rfl, ite_eq_right hne]
 
 theorem tail_same_ask (h : projFieldOfHF2 k fe d f sn i σ = .ok (some none, σ1)) (hne : xs ≠ ys) :
-    tail k fe d f f sn i xs ys σ = askM k d (xs.zip ys) σ1 := by
+    tail k fe d e f f sn i xs ys σ = askM k d (xs.zip ys) σ1 := by
   unfold tail; rw [RM.bind_ok h]; dsimp only; rw [ite_eq_left rfl, ite_eq_right hne]
 
-theorem tail_diff_none (h : projFieldOfHF2 k fe d f sn i σ = .ok (some none, σ1)) (hne : f ≠ g) : tail k fe d f g sn i xs ys σ = .ok (none, σ1) := by
+theorem tail_diff_none (h : projFieldOfHF2 k fe d f sn i σ = .ok (some none, σ1)) (hne : f ≠ g) : tail k fe d e f g sn i xs ys σ = .ok (none, σ1) := by
   unfold tail; rw [RM.bind_ok h]; dsimp only; rw [ite_eq_right hne]; rfl
 
 theorem tail_diff_old {w : Handle} {r : Option (Option Handle)} (h : projFieldOfHF2 k fe d f sn i σ = .ok (some (some w), σ1)) (hne : f ≠ g)
-    (h2 : projFieldOfHF2 k fe d g sn i σ1 = .ok (r, σ2)) (hr : ∀ w', r ≠ some (some w')) : tail k fe d f g sn i xs ys σ = .ok (none, σ2) := by
+    (h2 : projFieldOfHF2 k fe d g sn i σ1 = .ok (r, σ2)) (hr : ∀ w', r ≠ some (some w')) : tail k fe d e f g sn i xs ys σ = .ok (none, σ2) := by
   unfold tail; rw [RM.bind_ok h]; dsimp only; rw [ite_eq_right hne]; rw [RM.bind_ok h2]
   rcases r with _ | _ | w'
   · rfl
@@ -178,8 +204,63 @@ theorem tail_diff_old {w : Handle} {r : Option (Option Handle)} (h : projFieldOf
   · exact absurd rfl (hr w')
 
 theorem tail_diff_two {w w' : Handle} (h : projFieldOfHF2 k fe d f sn i σ = .ok (some (some w), σ1)) (hne : f ≠ g)
-    (h2 : projFieldOfHF2 k fe d g sn i σ1 = .ok (some (some w'), σ2)) : tail k fe d f g sn i xs ys σ = twoM k d w w' (xs.zip ys) σ2 := by
-  unfold tail; rw [RM.bind_ok h]; dsimp only; rw [ite_eq_right hne]; rw [RM.bind_ok h2]
+    (h2 : projFieldOfHF2 k fe d g sn i σ1 = .ok (some (some w'), σ2)) (hw : ¬ (w = w' ∧ xs ≠ ys)) :
+    tail k fe d e f g sn i xs ys σ = twoM k d w w' (xs.zip ys) σ2 := by
+  unfold tail; rw [RM.bind_ok h]; dsimp only; rw [ite_eq_right hne]; rw [RM.bind_ok h2]; dsimp only; rw [ite_eq_right hw]; rfl
+
+theorem tail_diff_mask {w : Handle} (h : projFieldOfHF2 k fe d f sn i σ = .ok (some (some w), σ1)) (hne : f ≠ g)
+    (h2 : projFieldOfHF2 k fe d g sn i σ1 = .ok (some (some w), σ2)) (hxy : xs ≠ ys) :
+    tail k fe d e f g sn i xs ys σ = maskM k fe d e w (xs.zip ys) σ2 := by
+  unfold tail; rw [RM.bind_ok h]; dsimp only; rw [ite_eq_right hne]; rw [RM.bind_ok h2]; dsimp only; rw [ite_eq_left ⟨rfl, hxy⟩]; rfl
+
+/-! ### The mask -/
+
+section Mask
+
+variable {w y : Handle} {l : List (Handle × Handle)} {r : List Nat}
+
+/-- In the eager tower, or over an overlay, no mask is asked. -/
+theorem mask_off (h : (e || !fe.ovl.isEmpty) = true) : maskM k fe d e w l σ = twoM k d w w l σ := by
+  unfold maskM projFieldMaskHF2 twoM
+  rw [ite_eq_left h]
+
+/-- No answer: the two applications. -/
+theorem mask_none (h : (e || !fe.ovl.isEmpty) = false) (hy : ConLecheX86.Link.Head.projMaskHF2 fe w l.length σ = .ok (y, σ1)) (hr : ConLecheX86.Link.rowR y = none) :
+    maskM k fe d e w l σ = twoM k d w w l σ1 := by
+  unfold maskM projFieldMaskHF2 twoM
+  rw [ite_eq_right (by rw [h]; exact Bool.false_ne_true), bind_assoc, RM.bind_ok hy, hr]
+
+/-- A row: its arguments are asked. -/
+theorem mask_some (h : (e || !fe.ovl.isEmpty) = false) (hy : ConLecheX86.Link.Head.projMaskHF2 fe w l.length σ = .ok (y, σ1)) (hr : ConLecheX86.Link.rowR y = some r) :
+    maskM k fe d e w l σ = bitM k d w l r σ1 := by
+  unfold maskM projFieldMaskHF2 bitM
+  rw [ite_eq_right (by rw [h]; exact Bool.false_ne_true), bind_assoc, RM.bind_ok hy, hr]
+
+theorem bit_nil : bitM k d w l [] σ = .ok (some true, σ) := by rfl
+
+theorem bit_eq {j : Nat} {u : Handle} (h : l[j]? = some (u, u)) : bitM k d w l (j :: r) σ = bitM k d w l r σ := by
+  unfold bitM
+  rw [askRowH, h]
+  dsimp only
+  rw [ite_eq_left rfl]
+
+theorem bit_yes {j : Nat} {u u' : Handle} (h : l[j]? = some (u, u')) (hne : u ≠ u') (hq : k.defeq d u u' σ = .ok (true, σ1)) :
+    bitM k d w l (j :: r) σ = bitM k d w l r σ1 := by
+  unfold bitM
+  rw [askRowH, h]
+  dsimp only
+  rw [ite_eq_right hne, bind_assoc, bind_assoc, RM.bind_ok hq, bind_assoc]
+  rfl
+
+theorem bit_no {j : Nat} {u u' : Handle} (h : l[j]? = some (u, u')) (hne : u ≠ u') (hq : k.defeq d u u' σ = .ok (false, σ1)) :
+    bitM k d w l (j :: r) σ = twoM k d w w l σ1 := by
+  unfold bitM
+  rw [askRowH, h]
+  dsimp only
+  rw [ite_eq_right hne, bind_assoc, bind_assoc, RM.bind_ok hq]
+  rfl
+
+end Mask
 
 /-! ### The two loops -/
 

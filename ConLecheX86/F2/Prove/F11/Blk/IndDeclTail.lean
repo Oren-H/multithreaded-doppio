@@ -95,11 +95,6 @@ theorem ipWr_xcells (T : TierI) (nd : Nat) (a : IArgs T IpA) :
   refine entails_trans ?_ (sepConj_mono_right (entails_anyHeap (ROCells a.a.R ∗ a.a.b.cells)))
   xent
 
-/-- The read-only chunks are a read-only plain assertion. -/
-theorem roCells_roPlain : ∀ R : RO, ROPlain (ROCells R)
-  | [] => ROPlain.emp
-  | _ :: R => ROPlain.sepConj (ROPlain.pointsToWords64RO _ _) (roCells_roPlain R)
-
 /-- **The lent channel**: owning the words of a chunk list lends their read-only view. -/
 theorem roCells_lends : ∀ R : RO, Lends (WRCells R) (ROCells R)
   | [] => by simp only [WRCells, ROCells]; exact Lends.emp

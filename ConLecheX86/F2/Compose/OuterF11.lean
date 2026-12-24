@@ -1,4 +1,3 @@
-import ConLecheX86.Compose.OuterKeep
 import ConLecheX86.F2.Compose.OuterFront
 import ConLecheX86.F2.Prove.F11.View
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
@@ -23,7 +22,6 @@ open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer CW)
 open ConLecheX86.Prove.F11 (IbRoom IbRoomOK)
-open ConLecheX86.F2.Compose.OuterAll (Laws theOuter)
 
 namespace ConLecheX86.F2.Compose.OuterF11
 open_if_ns ConLecheX86.Compose.OuterF11

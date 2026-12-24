@@ -53,7 +53,7 @@ theorem valueM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK 
   obtain ⟨st1, hrun, rfl⟩ := resolveAtR_store hr
   rw [natLitH_eq hwf hwk hV, litFlagsH_eq hwf hwk hV] at hrun
   obtain ⟨hcr, -, -, -, -, -, hx1⟩ := resMarkH_spec hwf hV (fun _ => hC.res hk) rfl rfl hx hrun
-  have hk1 := hM hk hx hrun
+  have hk1 := hM.run hk hx hrun
   have hx1' : (C.store σ.core).Ext (C.store (C.withStore σ.core st1)) := by rw [hC.store_with]; exact hx1
   have hx1d := decodeE_ext hx1' hx
   split at h

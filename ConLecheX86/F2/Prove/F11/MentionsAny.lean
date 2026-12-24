@@ -14,7 +14,7 @@ namespace ConLecheX86.F2.Prove.F11.MentionsAny
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.MentionsAny
 open ConLecheX86.Prove.F11.MentionsGo (mentKind names bw area_top2 area_top4 wpS_open1)
 open ConLecheX86.F2.Prove.F11.MentionsAnyCode
-open ConLecheX86.F2.Prove.F11.MentionsGo (mentGoC mentAnyC MAArgs EntryAfter EntryOK MentAnyMeets mentGo_meets)
+open ConLecheX86.F2.Prove.F11.MentionsGo (mentGoC mentAnyC MAArgs EntryAfter EntryOK mentGo_meets)
 open_if_ns ConLecheX86.F2.Prove.F11
 
 variable [XHost]
@@ -304,9 +304,5 @@ theorem mentAny_meets {k : Nat} (hk : XInfixAt code k)
     | .run g ws => r_run hk hgo y R ra t g ws) .entry rfl
     ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl⟩,
       hargs, hacc, hal, hstk.ret (by decide)⟩ hmem
-
-/-- The stated `MentAnyMeets` holds. -/
-theorem mentAnyMeets : MentAnyMeets := fun _ hk hlh hwrap =>
-  mentAny_meets (by rw [ConLecheX86.F2.Prove.F11.MentionsAnyCode.code_eq_text]; exact hk) hlh hwrap
 
 end ConLecheX86.F2.Prove.F11.MentionsAny

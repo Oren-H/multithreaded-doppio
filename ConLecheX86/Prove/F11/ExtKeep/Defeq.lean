@@ -1,4 +1,4 @@
-import ConLecheX86.Prove.F11.ExtKeep.WhnfCore
+import ConLecheX86.Prove.F11.ExtKeep.Iota
 import ConLecheX86.M3c.Defeq
 
 open Kraken.X64
@@ -13,7 +13,6 @@ open ConLecheX86.Prove.F11.ExtKeep.M3a
 open ConLecheX86.Prove.F11.ExtKeep.M3aShared
 open ConLecheX86.Prove.F11.ExtKeep.PropPW
 open ConLecheX86.Prove.F11.ExtKeep.Iota
-open ConLecheX86.Prove.F11.ExtKeep.WhnfCore
 
 namespace ConLecheX86.Prove.F11.ExtKeep.Defeq
 
@@ -47,7 +46,8 @@ theorem kStateSame_hasFvarH (h : H) : KStateSame (M3c.hasFvarH h) := by
 
 /-- `mkFVarH`, `mkLamH`: one interned node each. -/
 theorem kExtKeep_mkFVarH (idx : Nat) (ty : H) : KExtKeep (mkFVarH idx ty) := by
-  unfold mkFVarH; exact kExtKeep_mkE _
+  unfold mkFVarH
+  exact kExtKeep_liftW (fun st a st' hi => intern_keeps (.e (.fvar idx ty)) st a st' (ConLecheX86.Link.mkFVar_ok hi).2)
 
 theorem kExtKeep_mkLamH (t b : H) : KExtKeep (mkLamH t b) := by
   unfold mkLamH; exact kExtKeep_mkE _
@@ -86,7 +86,7 @@ theorem kExtKeep_isEquivLsH (us vs : H) : KExtKeep (isEquivLsH us vs) := by
   refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_levelsH vs)) (fun _ => ?_)
   exact kExtKeep_isEquivListLH _ _
 
-macro "sleaf" : tactic => `(tactic| first
+macro "sleaf" : tactic => `(tactic| with_reducible (first
   | exact kStateSame_pure _
   | exact kStateSame_throw _
   | exact kStateSame_get
@@ -103,12 +103,12 @@ macro "sleaf" : tactic => `(tactic| first
   | exact kStateSame_Red_appFn _
   | exact kStateSame_Red_appArgs _
   | exact kStateSame_Red_numArgs _
-  | exact kStateSame_liftFueledH _)
+  | exact kStateSame_liftFueledH _))
 
 macro "scone" : tactic => `(tactic|
   (repeat' (first
+     | with_reducible refine kStateSame_bind ?_ (fun _ => ?_)
      | sleaf
-     | refine kStateSame_bind ?_ (fun _ => ?_)
      | split)))
 
 /-- `headHintH`: the head constant's reducibility hint. -/
@@ -126,6 +126,15 @@ theorem kStateSame_sameConstHeadsH (a b : H) : KStateSame (sameConstHeadsH a b) 
 /-- `etaCtorShapeH`: a saturated constructor application. -/
 theorem kStateSame_etaCtorShapeH (fe : EnvV) (e : H) : KStateSame (etaCtorShapeH fe e) := by
   unfold etaCtorShapeH; scone
+
+/-- `plainCtorH`: a full constructor of a plain family. -/
+theorem kStateSame_plainCtorH (fe : EnvV) (e : H) : KStateSame (plainCtorH fe e) := by
+  unfold plainCtorH; scone
+
+/-- `plainPairH`: both sides are. -/
+theorem kStateSame_plainPairH (fe : EnvV) (a b : H) : KStateSame (plainPairH fe a b) := by
+  unfold plainPairH
+  exact kStateSame_bind (kStateSame_plainCtorH fe a) (fun x => by cases x <;> first | exact kStateSame_plainCtorH fe b | exact kStateSame_pure _)
 
 /-- `etaCtorPartialH`: how many arguments a partial constructor application still wants. -/
 theorem kStateSame_etaCtorPartialH (fe : EnvV) (e : H) : KStateSame (etaCtorPartialH fe e) := by
@@ -255,16 +264,21 @@ macro "dleaf" : tactic => `(tactic| with_reducible (first
   | exact kExtKeep_Red_strLitH _
   | exact kExtKeep_Red_strLitToCtor _
   | exact kExtKeep_isEquivLsH _ _
+  | exact kExtKeep_closeH _ _ _ _
   | exact kExtKeep_isEquivLH _ _
   | exact kExtKeep_isEquivListLH _ _
   | exact kExtKeep_natPredH? _ _
   | exact kExtKeep_projNodesH _ _ _
   | exact kExtKeep_unfoldDefinitionH _ kExtKeep_instLevelParamsH _))
 
-/-- The cone: the leaves, then the knot's own record (given as the argument, so that no name has to be
-guessed through macro hygiene), then the two combinators and `split`. -/
+/-- The cone: the combinators first (a `bind`, an `if`, an opened binder), so that no leaf is tried at their nodes; then
+the leaves, then the knot's own record (given as the argument, so that no name has to be
+guessed through macro hygiene), then `split`. -/
 macro "dcone" h:ident : tactic => `(tactic|
   (repeat' (first
+     | with_reducible (refine kExtKeep_bind ?_ (fun _ => ?_))
+     | with_reducible (refine kExtKeep_ite ?_ ?_)
+     | with_reducible (refine kExtKeep_withOpen (fun _ => ?_))
      | dleaf
      | with_reducible (first
         | exact KnotKeepsX.whnf $h _ _
@@ -278,8 +292,6 @@ macro "dcone" h:ident : tactic => `(tactic|
         | exact kExtKeep_reduceNatH $h _ _ _
         | exact kExtKeep_reduceProjCoreH _ _ _ _
         | exact kExtKeep_iotaRecAtH $h _ _ _ _)
-     | with_reducible (refine kExtKeep_ite ?_ ?_)
-     | with_reducible (refine kExtKeep_bind ?_ (fun _ => ?_))
      | split)))
 
 set_option maxHeartbeats 1000000 in

@@ -1,9 +1,6 @@
 import ConLecheX86.Prove.Walk.LiftGoREntry
 import ConLecheX86.Prove.Walk.LiftGoRMiss
 import ConLecheX86.Prove.Walk.LiftGoRNotapp
-import ConLecheX86.Prove.Walk.LiftGoEnds
-import ConLecheX86.Prove.Walk.LiftGoModel
-import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.Prove.Walk.LiftGoRBin
 import ConLecheX86.Prove.Walk.LiftGoRLet
 import ConLecheX86.Prove.Walk.LiftLooseCuts

@@ -46,11 +46,6 @@ theorem fresh_trans {a b c : Store} {ib ic : StoreImg2} (h1 : FreshFrom a b ib) 
     subst e
     exact fresh_grow h1 hok hgr g ent' hb ha w hw
 
-/-- `fresh_grow` at the whole image. -/
-theorem fresh_growW {st0 st : Store} {w w' : WholeImg2} {anonH lzH : Handle} (hf : FreshFrom st0 st w.img)
-    (hok : StoreOK st w anonH lzH) (hgr : WGrow2 w w') : FreshFrom st0 st w'.img :=
-  fresh_grow hf hok.1.img hgr
-
 /-- `fresh_trans` at the whole image. -/
 theorem fresh_transW {a b c : Store} {w1 w2 : WholeImg2} {anonH lzH : Handle} (h1 : FreshFrom a b w1.img)
     (hok : StoreOK b w1 anonH lzH) (hx : Store.Ext b c) (hgr : WGrow2 w1 w2) (h2 : FreshFrom b c w2.img) :
@@ -75,16 +70,6 @@ theorem fresh_of_intern1 {st st' : Store} {img img' : StoreImg2} {v : Node} {h :
     (hi : st.internC2 v = some (h, st')) (hgr : Grow2 img img') (hc : cacheWords2 v = [2]) (hfr : Fresh02 img img' h 2) :
     FreshFrom st st' img' :=
   fresh_of_intern hok hi hgr (fun w hw => by rw [hc, List.mem_singleton] at hw; subst hw; exact hfr)
-
-/-- A constant node: cache words 2 and 3. -/
-theorem fresh_of_intern2 {st st' : Store} {img img' : StoreImg2} {v : Node} {h : Handle} (hok : StoreImgOK2 st img)
-    (hi : st.internC2 v = some (h, st')) (hgr : Grow2 img img') (hc : cacheWords2 v = [2, 3])
-    (hfr2 : Fresh02 img img' h 2) (hfr3 : Fresh02 img img' h 3) : FreshFrom st st' img' :=
-  fresh_of_intern hok hi hgr (fun w hw => by
-    rw [hc] at hw
-    rcases List.mem_cons.1 hw with rfl | hw
-    · exact hfr2
-    · rw [List.mem_singleton] at hw; subst hw; exact hfr3)
 
 /-- A node with no cache word (a level list, a string chunk): no `Fresh0` needed. -/
 theorem fresh_of_intern0 {st st' : Store} {img img' : StoreImg2} {v : Node} {h : Handle} (hok : StoreImgOK2 st img)

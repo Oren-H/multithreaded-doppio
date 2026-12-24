@@ -384,7 +384,7 @@ theorem usedGo_dec {st : Store} (hwf : st.WF) (e : Expr) :
       exact ⟨hr.insert hwf hd, ha⟩
   | fvar idx ty ih =>
     intro h sH sE aH aE hd hr ha
-    obtain ⟨t, hv, ht, hdt⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, t, -, hv, ht, hdt⟩ := decodeE_fvar_inv hd
     rw [usedGoH, usedConstsGo]
     by_cases hc : sE.contains (.fvar idx ty) = true
     · simp only [(hr h _ hd).trans hc, hc, ite_true]; exact ⟨hr, ha⟩

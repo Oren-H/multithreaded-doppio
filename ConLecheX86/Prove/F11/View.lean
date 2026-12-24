@@ -75,23 +75,11 @@ structure WalkArgs where
 def WalkCells (S lim : BitVec 64) (gen : BitVec 32) (wbase : BitVec 64) (ws : List (BitVec 64)) : SepProp :=
   ((S + 56#64) ↦₆₄ lim) ∗ ((S + 532#64) ↦₃₂ gen) ∗ ((S + 928#64) ↦₆₄ wbase) ∗ (wbase ↦₆₄* ws)
 
-/-- At the entry of a walk's recursive function: the area is whole, the walk's kind `k` holds `P`, (WG), the
-guard's slack. -/
-def WalkOK (P : BitVec 64 → BitVec 32 → Prop) (k : Nat) (x : WalkArgs) : Prop :=
-  x.mws.length = aWords ∧ MemoOK P k x.gen x.mws ∧ StampsLe x.gen x.mws ∧ x.lo.toNat + 48 ≤ x.lim.toNat ∧
-    x.wbase.toNat + 8 * aWords ≤ 2 ^ 64
-
 /-- At its return: the new area `mws'` is whole, kind `k` still holds `P`, (WG), every other kind's live slots
 are those of the entry (`LiveFrom`: an enclosing walk of another kind keeps its invariant). -/
 def WalkAfter (P : BitVec 64 → BitVec 32 → Prop) (k : Nat) (x : WalkArgs) (mws' : List (BitVec 64)) : Prop :=
   mws'.length = aWords ∧ MemoOK P k x.gen mws' ∧ StampsLe x.gen mws' ∧
     ∀ j, j < 16 → j ≠ k → LiveFrom j x.gen x.mws x.gen mws'
-
-/-- The access facts of a walk: the arena read, the three walk words, the area written, the stack area. -/
-def WalkAcc [XHost] (x : WalkArgs) (t : MachineData) : Prop :=
-  RdOK t.regs.r15.toBitVec (8 * x.ws.length) ∧ RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧
-    WrOK (t.regs.r14.toBitVec + 532#64) 4 ∧ RdOK (t.regs.r14.toBitVec + 928#64) 8 ∧ WrOK x.wbase (8 * aWords) ∧
-    StackArea x.lo t.regs.rsp.toBitVec
 
 /-- A list of u32 handles read-only at `L` standing for the handles `hs`. -/
 def HsRO [XHost] (L : BitVec 64) (hs : List Handle) : SepProp :=

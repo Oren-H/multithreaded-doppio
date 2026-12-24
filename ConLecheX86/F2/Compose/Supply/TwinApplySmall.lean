@@ -13,7 +13,7 @@ open ConLecheX86.F2.Compose.Supply.S5LawsAt (tiCMAt)
 
 namespace ConLecheX86.F2.Compose.Supply.TwinApply
 
-variable [XHost]
+variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 noncomputable def smallLawAtL (DFA : ∀ a : CallArgs, DeclFacts2At (mapAtOf a).M ((mapAtOf a).M.lim2 a.b.size))
     (a : CallArgs) (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw) :

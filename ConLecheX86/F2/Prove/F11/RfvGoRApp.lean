@@ -64,7 +64,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) 
     case hacc =>
       simp only [ConLecheX86.F2.Prove.Store.MkApp.mkAppC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h14, h15]
-      exact ConLecheX86.Prove.Store.StoreAcc2.of_geom hE.sacc hg.grow.len hg.grow.tabs
+      exact ConLecheX86.Prove.Store.StoreAcc2.of_geom hE.sacc hg.grow.len hg.grow.tabs hg.grow.keep
     case hstk =>
       show StackAt (dd - 48) (s.regs.rsp.toBitVec - 8)
       exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [ht]; bv_omega)
@@ -138,7 +138,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) 
     case hacc =>
       simp only [ConLecheX86.F2.Prove.Store.mkLamC, ConLecheX86.F2.Prove.Store.binC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h14, h15]
-      exact ConLecheX86.Prove.Store.StoreAcc2.of_geom hE.sacc hg.grow.len hg.grow.tabs
+      exact ConLecheX86.Prove.Store.StoreAcc2.of_geom hE.sacc hg.grow.len hg.grow.tabs hg.grow.keep
     case hstk =>
       show StackAt (dd - 48) (s.regs.rsp.toBitVec - 8)
       exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [ht]; bv_omega)

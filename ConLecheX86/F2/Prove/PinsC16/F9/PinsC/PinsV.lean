@@ -35,7 +35,7 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
 open ConLecheX86.Model.Arms
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclRd)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16
 open_if_ns ConLecheX86.Prove.F9.PinsC.C16

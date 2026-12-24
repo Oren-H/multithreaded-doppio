@@ -246,7 +246,8 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
               rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]]
         exact (RdOK.of_wr hEA.1).sub (8 * oj + 4) (4 * (2 * rest0.length + 1)) (by omega)
       rw [hEnv, list_block hojle hrsi' hw0, Halves.words_halves x.env.rb]
-      xrunH hk
+      bv_hiddenK (xstep 1)
+      all_goals bv_pruneK
       rcases lps_where hlpsT' with ⟨hbT, hlT⟩ | ⟨hbT, hlT⟩
       · have hoTle : oT ≤ x.env.ews.length := by have := hlT.1; unfold listWords at this; omega
         have hrdi' : s.regs.rdi.toBitVec = x.env.eb + BitVec.ofNat 64 (8 * oT) := by rw [hrdi, hbT]
@@ -405,7 +406,8 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
               rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]]
         exact (RdOK.of_wr hEA.2.2.2).sub (8 * oj + 4) (4 * (2 * rest0.length + 1)) (by omega)
       rw [hEnv, list_block hojle hrsi' hw0]
-      xrunH hk
+      bv_hiddenK (xstep 1)
+      all_goals bv_pruneK
       have hj62 : s.regs.rdx.toBitVec.toNat < 2 ^ 62 := by
         have hgrb := hER.rb_geom.2
         have hw := hlj.1

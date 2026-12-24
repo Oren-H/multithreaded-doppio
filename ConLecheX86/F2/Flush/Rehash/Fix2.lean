@@ -106,8 +106,8 @@ theorem r_w3key {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
@@ -151,8 +151,8 @@ theorem r_fix {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le

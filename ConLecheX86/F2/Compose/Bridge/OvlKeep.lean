@@ -1,8 +1,6 @@
 import ConLecheX86.F2.Compose.Bridge.Ovl
 import ConLecheX86.Compose.Bridge.OvlKeep
 import ConLecheX86.F2.Prove.F11.G2.OvlPushKeep
-import ConLecheX86.Prove.F11.G2.EnvForms
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.Nest.EnvKeep
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -78,9 +76,9 @@ theorem ovlPushICK_of_ovlPushC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (
       hov⟩,
     hhok, hkok⟩ := hrep
   obtain ⟨hsacc, htacc, heacc, hhacc, hkacc⟩ := hka
-  refine ⟨⟨y.σ.store, y.fe, y.x.img, y.x.env, y.a.c, o, y.φ, (KK.li y.x.kept).gen⟩,
+  refine ⟨⟨y.σ.store, y.fe, y.x.img, y.x.env, y.a.c, o, y.φ, (KK.li y.x.kept).gen, (KK.hi y.x.kept).room, (KK.hi y.x.kept).num⟩,
     W.T.cells y.S y.x.tv ∗ ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗
-      (ConLecheX86.Prove.Kept.XCells y.S (KK.xi y.x.kept) ∗ ConLecheX86.Prove.Kept.PairCells y.S (KK.pi y.x.kept) ∗
+      (ConLecheX86.Prove.Kept.XCells y.S (KK.xi y.x.kept) ∗ ConLecheX86.Prove.Kept.PairCells y.S (KK.pi y.x.kept) ∗ homeRest y.S (KK.hi y.x.kept) ∗
         ConLecheX86.Prove.Kept.LCells y.S (KK.li y.x.kept) ∗ ConLecheX86.Prove.Store.T1MCells y.S (KK.t1m y.x.kept) ∗
         ConLecheX86.Prove.Store.T2MCells y.S (KK.t2m y.x.kept) ∗ KK.rest y.S y.B y.x.kept) ∗ LimitCell y.S y.lim ∗
       TowerCell y.S false ∗ IbRoom y.S y.rb y.rt y.rl ∗
@@ -93,10 +91,12 @@ theorem ovlPushICK_of_ovlPushC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (
       (StoreCells2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img ∗
         ConLecheX86.Prove.Env.EnvCells t.noMem.regs.r14.toBitVec y.x.env ∗
         ConLecheX86.Prove.Env.FuelCell t.noMem.regs.r14.toBitVec y.φ ∗
-        ((t.noMem.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (KK.li y.x.kept).gen)) ∗ _
+        ((t.noMem.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (KK.li y.x.kept).gen) ∗
+        ((t.noMem.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 (KK.hi y.x.kept).room) ∗
+        ((t.noMem.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (KK.hi y.x.kept).num)) ∗ _
     rw [h14, h15]
     simp only [ConLecheX86.F2.Prove.F7.KCells, KnotWords, ConLecheX86.F2.Prove.F7.KView.withEnv, ConLecheX86.Prove.Env.FuelCell, FuelCell, KK.cells,
-      ConLecheX86.Prove.Kept.LGCells, emp_sepConj, SepProp.sepConj_assoc]
+      ConLecheX86.Prove.Kept.LGCells, homeCells_eq, emp_sepConj, SepProp.sepConj_assoc]
     xentU2
   ·
     refine ⟨hsok, henv, hcrec, hname, ?_, ?_⟩
@@ -117,7 +117,7 @@ theorem ovlPushICK_of_ovlPushC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (
     rw [sepExists_sepConj]
     refine sepExists_elim fun f' => ?_
     rw [SepProp.sepConj_assoc]
-    refine pure_elim fun ⟨henv', hgeo, hf', hews, het, hoff, hrws, hrt, hgen⟩ => ?_
+    refine pure_elim fun ⟨henv', hgeo, hf', hews, het, hoff, hrws, hrt, hgen, hnum⟩ => ?_
     have hfresh : y.fe.base.findH y.σ.store y.a.c.cv.name = none :=
       ovl_findH_none_of_mem henv' (List.mem_cons.mpr (Or.inl rfl))
     have hL := ovl_lookupOK_push ⟨hnames, htypes, htctors, hlives, htbodies, hdecs⟩ henv hfresh hpush
@@ -127,7 +127,13 @@ theorem ovlPushICK_of_ovlPushC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (
       have h2 : (y.a.c :: y.fe.ovl).length = e'.n := henv'.ovl_len
       rw [List.length_cons] at h2
       omega
-    obtain ⟨k', hkok', hkg, hxi, hpi, hli, ht1m, ht2m, hrest⟩ := KK.bump y.a.c hkok hg28 hcnt
+    have hn31 : (KK.hi y.x.kept).num < ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT := by
+      have h1 := (KK.hbound hkok).1
+      have h2 := (KK.hbound hkok).2
+      simp only [ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT, ConLecheX86.Prove.Kept.C_OVL] at h1 h2 ⊢
+      have h3 : (KK.hi y.x.kept).num % 2 ^ 32 < 2 ^ 31 := hnum
+      omega
+    obtain ⟨k', hkok', hkg, hxi, hpi, hhi, hli, ht1m, ht2m, hrest⟩ := KK.bump y.a.c hkok hg28 hn31 hcnt
     refine Entails.sepExists_right () (Entails.sepExists_right { y.σ with lgen := y.σ.lgen + 1 }
       (Entails.sepExists_right { y.x with env := e', kept := k' } (Entails.sepExists_right f'
         (Entails.sepExists_right y.rt ?_))))
@@ -138,14 +144,14 @@ theorem ovlPushICK_of_ovlPushC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (
           hpush.2.2.1 hpush.2.2.2.2.2.2)⟩,
         hW.hOK (fe := y.fe) (fe' := y.fe.pushOvl y.a.c) rfl rfl hhok,
         hkok'⟩,
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, W.tGeom_refl _, rfl, hkg,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, W.tGeom_refl _, rfl, hkg,
         ConLecheX86.Prove.Env.EnvGrow.of_keep hgeo het hews hoff⟩,
       ⟨hsacc, htacc, ConLecheX86.Prove.Env.EnvAcc.of_geom heacc hgeo, hhacc,
         W.keptGeom_acc hkg hkacc⟩, Store.Ext.refl _, hf',
       fun _ _ _ => rfl, Nat.le_refl _, hroom⟩, hKP _ _ hgeo hews het hrws hrt⟩)
     rw [pure_sepConj_of_true rfl, h14, h15]
     simp only [ConLecheX86.F2.Prove.F7.KCells, KnotWords, ConLecheX86.F2.Prove.F7.KView.withEnv, ConLecheX86.Prove.Env.FuelCell, FuelCell, KK.cells,
-      ConLecheX86.Prove.Kept.LGCells, hxi, hpi, hli, ht1m, ht2m, hrest, ConLecheX86.Compose.Bridge.lcells_gen,
+      ConLecheX86.Prove.Kept.LGCells, hxi, hpi, hhi, homeCells_rise, hli, ht1m, ht2m, hrest, ConLecheX86.Compose.Bridge.lcells_gen,
       emp_sepConj, SepProp.sepConj_assoc]
     xentU2
 

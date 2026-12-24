@@ -9,10 +9,10 @@ open ConLecheX86.Model (Lim2)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer DG)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Compose.OuterCap (theOuterCM)
-open ConLecheX86.F2.Prove.F9.ClCheckCap (GtRSm movedG)
+open ConLecheX86.F2.Prove.F9.ClCheckCap (movedG)
 
 section
-variable [XHost]
+variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 /-- **The front's three ENV facts at a ghost**: the scan word
 is ENV's first free word, `eb + 8 et`; `8 et` fits; ENV's words fit below `2^64`. -/

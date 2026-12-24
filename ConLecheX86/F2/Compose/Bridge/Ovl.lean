@@ -42,11 +42,9 @@ import ConLecheX86.Prove.F11.Blk.InstallView
 import ConLecheX86.Prove.Env.Contracts
 import ConLecheX86.Prove.F7.EnvKView
 import ConLecheX86.Prove.View.Whole
-import ConLecheX86.Compose.Bridge.KeptDefs
 import ConLecheX86.Compose.LinkF8.Ct
 import ConLecheX86.Compose.LinkF8.CtCross
 import ConLecheX86.Compose.LinkF8.Cross11
-import ConLecheX86.Prove.Kept.ModelT12
 import ConLecheX86.Compose.Bridge.KeptLbv
 import ConLecheX86.Prove.View.LitView
 import ConLecheX86.Compose.Bridge.Ovl
@@ -221,6 +219,17 @@ structure OvlLaws [XHost] (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) : Prop
     fe'.ovl.length ≤ fe.ovl.length → W.keptOK fe img k σ → W.keptOK fe' img k σ
   kept : Nonempty (ConLecheX86.F2.Compose.Bridge.Kept.KeptKRel L2 W)
 
+/-- The cells of the pairs' second home without its room and its number. -/
+def homeRest (S : BitVec 64) (h : ConLecheX86.F2.Prove.Kept.PairHome.HImg) : SepProp := ((S + 3864#64) ↦₆₄ h.base) ∗ (h.base ↦₆₄* h.ws)
+
+/-- The room's and the number's words apart. -/
+theorem homeCells_eq (S : BitVec 64) (h : ConLecheX86.F2.Prove.Kept.PairHome.HImg) : ConLecheX86.F2.Prove.Kept.PairHome.HCells S h =
+    (((S + 3856#64) ↦₃₂ BitVec.ofNat 32 h.room) ∗ ((S + 3860#64) ↦₃₂ BitVec.ofNat 32 h.num) ∗ homeRest S h) := rfl
+
+/-- The same behind a rise of the number: the room is its bound. -/
+theorem homeCells_rise (S : BitVec 64) (h : ConLecheX86.F2.Prove.Kept.PairHome.HImg) : ConLecheX86.F2.Prove.Kept.PairHome.HCells S (ConLecheX86.Prove.Kept.riseH h) =
+    (((S + 3856#64) ↦₃₂ BitVec.ofNat 32 ConLecheX86.F2.Prove.Kept.PairHome.hBound) ∗ ((S + 3860#64) ↦₃₂ BitVec.ofNat 32 (h.num + 1)) ∗ homeRest S h) := rfl
+
 section Bridges
 
 variable [XHost]
@@ -243,9 +252,9 @@ theorem ovlPushIC_of_ovlPushC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (K
       hov⟩,
     hhok, hkok⟩ := hrep
   obtain ⟨hsacc, htacc, heacc, hhacc, hkacc⟩ := hka
-  refine ⟨⟨y.σ.store, y.fe, y.x.img, y.x.env, y.a.c, o, y.φ, (KK.li y.x.kept).gen⟩,
+  refine ⟨⟨y.σ.store, y.fe, y.x.img, y.x.env, y.a.c, o, y.φ, (KK.li y.x.kept).gen, (KK.hi y.x.kept).room, (KK.hi y.x.kept).num⟩,
     W.T.cells y.S y.x.tv ∗ ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗
-      (ConLecheX86.Prove.Kept.XCells y.S (KK.xi y.x.kept) ∗ ConLecheX86.Prove.Kept.PairCells y.S (KK.pi y.x.kept) ∗
+      (ConLecheX86.Prove.Kept.XCells y.S (KK.xi y.x.kept) ∗ ConLecheX86.Prove.Kept.PairCells y.S (KK.pi y.x.kept) ∗ homeRest y.S (KK.hi y.x.kept) ∗
         ConLecheX86.Prove.Kept.LCells y.S (KK.li y.x.kept) ∗ ConLecheX86.Prove.Store.T1MCells y.S (KK.t1m y.x.kept) ∗
         ConLecheX86.Prove.Store.T2MCells y.S (KK.t2m y.x.kept) ∗ KK.rest y.S y.B y.x.kept) ∗ LimitCell y.S y.lim ∗
       TowerCell y.S false ∗ IbRoom y.S y.rb y.rt y.rl ∗
@@ -257,10 +266,12 @@ theorem ovlPushIC_of_ovlPushC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (K
       (StoreCells2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img ∗
         ConLecheX86.Prove.Env.EnvCells t.noMem.regs.r14.toBitVec y.x.env ∗
         ConLecheX86.Prove.Env.FuelCell t.noMem.regs.r14.toBitVec y.φ ∗
-        ((t.noMem.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (KK.li y.x.kept).gen)) ∗ _
+        ((t.noMem.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (KK.li y.x.kept).gen) ∗
+        ((t.noMem.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 (KK.hi y.x.kept).room) ∗
+        ((t.noMem.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (KK.hi y.x.kept).num)) ∗ _
     rw [h14, h15]
     simp only [ConLecheX86.F2.Prove.F7.KCells, KnotWords, ConLecheX86.F2.Prove.F7.KView.withEnv, ConLecheX86.Prove.Env.FuelCell, FuelCell, KK.cells,
-      ConLecheX86.Prove.Kept.LGCells, emp_sepConj, SepProp.sepConj_assoc]
+      ConLecheX86.Prove.Kept.LGCells, homeCells_eq, emp_sepConj, SepProp.sepConj_assoc]
     xentU2
   ·
     refine ⟨hsok, henv, hcrec, hname, ?_, ?_⟩
@@ -281,7 +292,7 @@ theorem ovlPushIC_of_ovlPushC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (K
     rw [sepExists_sepConj]
     refine sepExists_elim fun f' => ?_
     rw [SepProp.sepConj_assoc]
-    refine pure_elim fun ⟨henv', hgeo, hf', hws', het', hoff', _, _, hgen⟩ => ?_
+    refine pure_elim fun ⟨henv', hgeo, hf', hws', het', hoff', _, _, hgen, hnum⟩ => ?_
     have hfresh : y.fe.base.findH y.σ.store y.a.c.cv.name = none :=
       ovl_findH_none_of_mem henv' (List.mem_cons.mpr (Or.inl rfl))
     have hL := ovl_lookupOK_push ⟨hnames, htypes, htctors, hlives, htbodies, hdecs⟩ henv hfresh hpush
@@ -291,7 +302,13 @@ theorem ovlPushIC_of_ovlPushC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (K
       have h2 : (y.a.c :: y.fe.ovl).length = e'.n := henv'.ovl_len
       rw [List.length_cons] at h2
       omega
-    obtain ⟨k', hkok', hkg, hxi, hpi, hli, ht1m, ht2m, hrest⟩ := KK.bump y.a.c hkok hg28 hcnt
+    have hn31 : (KK.hi y.x.kept).num < ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT := by
+      have h1 := (KK.hbound hkok).1
+      have h2 := (KK.hbound hkok).2
+      simp only [ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT, ConLecheX86.Prove.Kept.C_OVL] at h1 h2 ⊢
+      have h3 : (KK.hi y.x.kept).num % 2 ^ 32 < 2 ^ 31 := hnum
+      omega
+    obtain ⟨k', hkok', hkg, hxi, hpi, hhi, hli, ht1m, ht2m, hrest⟩ := KK.bump y.a.c hkok hg28 hn31 hcnt
     refine Entails.sepExists_right () (Entails.sepExists_right { y.σ with lgen := y.σ.lgen + 1 }
       (Entails.sepExists_right { y.x with env := e', kept := k' } (Entails.sepExists_right f'
         (Entails.sepExists_right y.rt ?_))))
@@ -302,13 +319,13 @@ theorem ovlPushIC_of_ovlPushC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (K
           hpush.2.2.2.2.2.2)⟩,
         hW.hOK (fe := y.fe) (fe' := y.fe.pushOvl y.a.c) rfl rfl hhok,
         hkok'⟩,
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, W.tGeom_refl _, rfl, hkg,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, W.tGeom_refl _, rfl, hkg,
         ConLecheX86.Prove.Env.EnvGrow.of_keep hgeo het' hws' hoff'⟩,
       ⟨hsacc, htacc, ConLecheX86.Prove.Env.EnvAcc.of_geom heacc hgeo, hhacc, W.keptGeom_acc hkg hkacc⟩,
       Store.Ext.refl _, hf', fun _ _ _ => rfl, Nat.le_refl _, hroom⟩)
     rw [pure_sepConj_of_true rfl, h14, h15]
     simp only [ConLecheX86.F2.Prove.F7.KCells, KnotWords, ConLecheX86.F2.Prove.F7.KView.withEnv, ConLecheX86.Prove.Env.FuelCell, FuelCell, KK.cells,
-      ConLecheX86.Prove.Kept.LGCells, hxi, hpi, hli, ht1m, ht2m, hrest, ConLecheX86.Compose.Bridge.lcells_gen, emp_sepConj, SepProp.sepConj_assoc]
+      ConLecheX86.Prove.Kept.LGCells, hxi, hpi, hhi, homeCells_rise, hli, ht1m, ht2m, hrest, ConLecheX86.Compose.Bridge.lcells_gen, emp_sepConj, SepProp.sepConj_assoc]
     xentU2
 
 theorem ovlPopToIC_of_ovlPopToC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
@@ -324,9 +341,9 @@ theorem ovlPopToIC_of_ovlPopToC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) 
   obtain ⟨hka, hra, -, hsa⟩ := hacc
   obtain ⟨hsok, htok, ⟨henv, -, -, -, -, -, -, hflags, hwkN, hdec, hdw, hfx, hov⟩, hhok, hkok⟩ := hrep
   obtain ⟨hsacc, htacc, heacc, hhacc, hkacc⟩ := hka
-  refine ⟨⟨y.σ.store, y.fe, y.x.img, y.x.env, y.a.v, (KK.li y.x.kept).gen⟩,
+  refine ⟨⟨y.σ.store, y.fe, y.x.img, y.x.env, y.a.v, (KK.li y.x.kept).gen, (KK.hi y.x.kept).room, (KK.hi y.x.kept).num⟩,
     W.T.cells y.S y.x.tv ∗ ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗
-      (ConLecheX86.Prove.Kept.XCells y.S (KK.xi y.x.kept) ∗ ConLecheX86.Prove.Kept.PairCells y.S (KK.pi y.x.kept) ∗
+      (ConLecheX86.Prove.Kept.XCells y.S (KK.xi y.x.kept) ∗ ConLecheX86.Prove.Kept.PairCells y.S (KK.pi y.x.kept) ∗ homeRest y.S (KK.hi y.x.kept) ∗
         ConLecheX86.Prove.Kept.LCells y.S (KK.li y.x.kept) ∗ ConLecheX86.Prove.Store.T1MCells y.S (KK.t1m y.x.kept) ∗
         ConLecheX86.Prove.Store.T2MCells y.S (KK.t2m y.x.kept) ∗ KK.rest y.S y.B y.x.kept) ∗
       KnotWords y.S y.lim y.φ false ∗ IbRoom y.S y.rb y.rt y.rl ∗
@@ -337,9 +354,11 @@ theorem ovlPopToIC_of_ovlPopToC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) 
         (emp ∗ emp) ∗ memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat) ⊢
       (StoreCells2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img ∗
         ConLecheX86.Prove.Env.EnvCells t.noMem.regs.r14.toBitVec y.x.env ∗
-        ((t.noMem.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (KK.li y.x.kept).gen)) ∗ _
+        ((t.noMem.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (KK.li y.x.kept).gen) ∗
+        ((t.noMem.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 (KK.hi y.x.kept).room) ∗
+        ((t.noMem.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (KK.hi y.x.kept).num)) ∗ _
     rw [h14, h15]
-    simp only [ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.F2.Prove.F7.KView.withEnv, KK.cells, ConLecheX86.Prove.Kept.LGCells, emp_sepConj,
+    simp only [ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.F2.Prove.F7.KView.withEnv, KK.cells, ConLecheX86.Prove.Kept.LGCells, homeCells_eq, emp_sepConj,
       SepProp.sepConj_assoc]
     xentU2
   ·
@@ -357,7 +376,7 @@ theorem ovlPopToIC_of_ovlPopToC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) 
     by_cases hp : y.a.v < y.fe.ovl.length
     ·
       have hp' : y.a.v < y.x.env.n := by omega
-      obtain ⟨k', hkok', hkg, hxi, hpi, hli, ht1m, ht2m, hrest⟩ := KK.bumpPop y.a.v hkok hp
+      obtain ⟨k', hkok', hkg, hxi, hpi, hhi, hli, ht1m, ht2m, hrest⟩ := KK.bumpPop y.a.v hkok hp
       refine Entails.sepExists_right () (Entails.sepExists_right { y.σ with lgen := y.σ.lgen + 1 }
         (Entails.sepExists_right
           { y.x with env := ConLecheX86.Prove.Env.popImg y.x.env y.a.v, kept := k' }
@@ -367,12 +386,12 @@ theorem ovlPopToIC_of_ovlPopToC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) 
           hwkN, hdec, hdw, hfx.of_wk rfl,
           hov.pop _⟩,
           hW.hOK (fe := y.fe) (fe' := y.fe.popOvlTo y.a.v) rfl rfl hhok, hkok'⟩,
-        ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, W.tGeom_refl _, rfl, hkg,
+        ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, W.tGeom_refl _, rfl, hkg,
           ConLecheX86.Prove.Env.EnvGrow.of_keep hgeo rfl rfl rfl⟩,
         ⟨hsacc, htacc, ConLecheX86.Prove.Env.EnvAcc.of_geom heacc hgeo, hhacc, W.keptGeom_acc hkg hkacc⟩,
         Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩)
-      rw [pure_sepConj_of_true rfl, h14, h15, if_pos hp']
-      simp only [ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.F2.Prove.F7.KView.withEnv, KK.cells, ConLecheX86.Prove.Kept.LGCells, hxi, hpi, hli, ht1m, ht2m, hrest, ConLecheX86.Compose.Bridge.lcells_gen,
+      rw [pure_sepConj_of_true rfl, h14, h15, if_pos hp', if_pos hp', if_pos hp']
+      simp only [ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.F2.Prove.F7.KView.withEnv, KK.cells, ConLecheX86.Prove.Kept.LGCells, hxi, hpi, hhi, homeCells_rise, hli, ht1m, ht2m, hrest, ConLecheX86.Compose.Bridge.lcells_gen,
         emp_sepConj, SepProp.sepConj_assoc]
       xentU2
     ·
@@ -387,12 +406,12 @@ theorem ovlPopToIC_of_ovlPopToC (L2 : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) 
           hW.hOK (fe := y.fe) (fe' := y.fe.popOvlTo y.a.v) rfl rfl hhok,
           hW.keptOK (fe := y.fe) (fe' := y.fe.popOvlTo y.a.v) rfl rfl
             (by show (List.drop _ y.fe.ovl).length ≤ _; rw [List.length_drop]; exact Nat.sub_le _ _) hkok⟩,
-        ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, W.tGeom_refl _, rfl, W.keptGeom_refl _,
+        ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, W.tGeom_refl _, rfl, W.keptGeom_refl _,
           ConLecheX86.Prove.Env.EnvGrow.of_keep hgeo rfl rfl rfl⟩,
         ⟨hsacc, htacc, ConLecheX86.Prove.Env.EnvAcc.of_geom heacc hgeo, hhacc, hkacc⟩, Store.Ext.refl _,
         Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩)
-      rw [pure_sepConj_of_true rfl, h14, h15, if_neg hp']
-      simp only [ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.F2.Prove.F7.KView.withEnv, KK.cells, ConLecheX86.Prove.Kept.LGCells, emp_sepConj,
+      rw [pure_sepConj_of_true rfl, h14, h15, if_neg hp', if_neg hp', if_neg hp']
+      simp only [ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.F2.Prove.F7.KView.withEnv, KK.cells, ConLecheX86.Prove.Kept.LGCells, homeCells_eq, emp_sepConj,
         SepProp.sepConj_assoc]
       xentU2
 

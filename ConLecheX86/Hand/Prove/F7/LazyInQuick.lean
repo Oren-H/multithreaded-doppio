@@ -1,7 +1,9 @@
 import ConLecheX86.F2.Prove.F7.Lazy
 import ConLecheX86.Hand.Prove.F7.LazyInCode
-import ConLecheX86.F2.Prove.F7.StepHead2
-import ConLecheX86.F2.Prove.F7.StepHeadB2
+import ConLecheX86.F2.Prove.F7.StepHead2Base
+import ConLecheX86.F2.Prove.F7.StepHeadBWalk
+import ConLecheX86.F2.Prove.F7.StepHeadBDone
+import ConLecheX86.F2.Prove.F7.StepHeadBFind
 import ConLecheX86.F2.Prove.F7.StepUnf2
 import ConLecheX86.F2.Prove.F7.StepDisp2
 import ConLecheX86.Hand.Prove.F7.LazyArms441
@@ -20,7 +22,7 @@ open_if_ns ConLecheX86.Prove
 open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
 open ConLecheX86.F2.Prove.F7.Loop
-open ConLecheX86.F2.Prove.F7.Step hiding contS b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 b16 b16c b16n b17 b18 b19 b20 code code_eq_text Callees Cut cuts CutMem FrameS r_entry r_ha r_haDone r_hbS r_hb r_hbDone r_disp r_unfA r_unfB r_same r_quick r_out
+open ConLecheX86.F2.Prove.F7.Step hiding contS b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 b16 b16c b16n b17 b18 b19 b20 code Callees Cut cuts CutMem FrameS r_hbS r_hb r_hbDone r_disp r_unfA r_unfB r_same r_quick r_out
 
 section RegionsV
 
@@ -35,7 +37,7 @@ theorem s_sameU {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
   xenter hk
   obtain ⟨hctx, h13, hslh, ⟨hsp, hdf, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hM, ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hua, hub⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -146,7 +148,7 @@ theorem s_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
   obtain ⟨hctx, h13, ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx,
     hbp, hlp, hlq, hM, hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hz0, hz8, hcost⟩ := hpre
   have hφg : φc ≤ g.φ := by obtain ⟨rfl, -⟩ := id hctx; exact hφ
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -159,7 +161,7 @@ theorem s_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
   have hspp := span_of_viewE hrep.1 hvp
   have hspq := span_of_viewE hrep.1 hvq
   obtain ⟨⟨-, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc
-  have hwB' : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact RdOK.of_wr hwB
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact hwB
   have hiPL : s.regs.rbx.toBitVec.toNat < xc.img.us.length := by rw [hbx]; omega
   have hiQL : s.regs.rbp.toBitVec.toNat < xc.img.us.length := by rw [hbp]; omega
   simp only [CutMemL, FrameL, KCells, StoreCells2] at hmem ⊢

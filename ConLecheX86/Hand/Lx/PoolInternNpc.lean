@@ -45,7 +45,7 @@ theorem r_npc (j4 off i : Nat) : (cuts a).Region (post a) (.npc j4 off i) := by
   have hbump : bumpOf a.pws ≤ 16777216 := by
     rcases hpok.2.1 with h0 | ⟨_, h1, _⟩
     · simp only [poolRec0] at hr0; omega
-    · simpa only [poolBytes] using h1
+    · exact Nat.le_trans h1 (by decide)
   have hoff : off + 4 + 4 * a.n ≤ 16777216 := by omega
   have heaP : (s.regs.r10.toBitVec + s.regs.r9.toBitVec * 4#64 - poolBase a.lxb).toNat = 4 * (off / 4 + 1 + i) := by
     rw [hr10, npc_ea _ _ _ _ hr9 (by omega)]; omega
@@ -59,7 +59,7 @@ theorem r_npc (j4 off i : Nat) : (cuts a).Region (post a) (.npc j4 off i) := by
     (w := .W32) (v := BitVec.ofNat 32 (a.ks.getD i 0)) (by rw [hK.rdi]; exact rdKs hks _ _ hi hr9) (fun hrdK => ?_)
   have hr9b := s.regs.r9.toBitVec.isLt
   have hdxs : s.regs.rdx.toBitVec.toNat = a.n := by rw [hK.rdx]; exact hdx
-  xrun hk stops ["inst_lparams_x__npok", "inst_lparams_x__npfull"]
+  xrun hk stops ["inst_lparams_x__npnote", "inst_lparams_x__npfull"]
   ·
     xcut (.npnew j4)
     · exact ⟨hK, hrbx, hr8, hJ⟩
@@ -97,7 +97,7 @@ theorem r_npc (j4 off i : Nat) : (cuts a).Region (post a) (.npc j4 off i) := by
       · have : i' = i := by omega
         rw [this]; exact heq
     xend
-    refine Or.inl ⟨rfl, hK, a.pws, off / 4 + 1, got_found hpok hrec hn hnm hkl, ?_, ?_⟩
+    refine Or.inl ⟨rfl, hK, a.pws, off / 4 + 1, got_found hpok hrec hn hnm hkl, fun _ _ => rfl, ?_, ?_⟩
     · show s.regs.r10.toBitVec = poolBase a.lxb + BitVec.ofNat 64 (4 * (off / 4 + 1))
       rw [hr10, show 4 * (off / 4 + 1) = off + 4 by omega]
     · show Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) m

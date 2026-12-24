@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F7.WcR1Aux
-import ConLecheX86.F2.Prove.F7.WhnfMeets2
+import ConLecheX86.F2.Prove.F7.WhnfBase2
 import ConLecheX86.Prove.F7.WcR1EAux
 import ConLecheX86.F2.Gen.OpenIf
 

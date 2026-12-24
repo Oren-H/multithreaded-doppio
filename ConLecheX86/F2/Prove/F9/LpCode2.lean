@@ -1,7 +1,5 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
 import ConLecheX86.Hand.Prove.Lpu2.TopCode
 
 open Kraken.X64
@@ -16,7 +14,7 @@ set_option maxRecDepth 8192
 def g0 : Program := ⸨prog|
 lp_go:
   cmpq 56(%r14), %rsp
-  jb cl_exhausted
+  jb lp_go__out
   movl 0(%r15,%rdi,4), %eax
   testl $512, %eax
   je lp_go__one
@@ -66,11 +64,13 @@ lp_go__one:
   movl $1, %eax
   retq⸩
 
-/-- `lp_go__param:` (3 instructions). -/
+/-- `lp_go__param:` (5 instructions). -/
 def g3 : Program := ⸨prog|
 lp_go__param:
   movl 8(%r15,%rdi,4), %edx
   movl (%r12), %ecx
+  subq %rcx, %r10
+  jb lp_go__out
   xorl %esi, %esi⸩
 
 /-- `lp_go__scan:` (6 instructions). -/
@@ -82,6 +82,11 @@ lp_go__scan:
   je lp_go__one
   addq $1, %rsi
   jmp lp_go__scan⸩
+
+/-- `lp_go__out:` (1 instructions). -/
+def g5a : Program := ⸨prog|
+lp_go__out:
+  xorl %r10d, %r10d⸩
 
 /-- `lp_go__zero:` (2 instructions). -/
 def g5 : Program := ⸨prog|
@@ -103,9 +108,11 @@ lp_go__compound:
   cmpl %edx, 8(%rcx)
   je lp_go__one⸩
 
-/-- `lp_go__miss:` (20 instructions). -/
+/-- `lp_go__miss:` (22 instructions). -/
 def g7 : Program := ⸨prog|
 lp_go__miss:
+  subq $1, %r10
+  jb lp_go__out
   pushq %rbp
   pushq %r13
   pushq %rcx
@@ -156,9 +163,11 @@ lp_go__c3:
   cmpl %edx, 8(%rcx)
   je lp_go__one⸩
 
-/-- `lp_go__m3:` (10 instructions). -/
+/-- `lp_go__m3:` (12 instructions). -/
 def g10 : Program := ⸨prog|
 lp_go__m3:
+  subq $1, %r10
+  jb lp_go__out
   pushq %rbp
   pushq %r13
   pushq %rcx
@@ -198,9 +207,11 @@ lp_go__pop:
   popq %rbp
   retq⸩
 
-/-- `lp_go__list:` (1 instructions). -/
+/-- `lp_go__list:` (3 instructions). -/
 def g14 : Program := ⸨prog|
 lp_go__list:
+  subq 8(%r15,%rbp,4), %r10
+  jb lp_go__late
   xorl %r13d, %r13d⸩
 
 /-- `lp_go__lloop:` (9 instructions). -/
@@ -216,24 +227,30 @@ lp_go__lloop:
   addq $1, %r13
   jmp lp_go__lloop⸩
 
+/-- `lp_go__late:` (3 instructions). -/
+def g16 : Program := ⸨prog|
+lp_go__late:
+  xorl %r10d, %r10d
+  xorl %eax, %eax
+  jmp lp_go__pop⸩
+
 /-- `lp_go_set:` (6 instructions). -/
 def s0 : Program := ⸨prog|
 lp_go_set:
   cmpq 56(%r14), %rsp
-  jb cl_exhausted
+  jb lp_go__out
   movl 0(%r15,%rdi,4), %eax
   cmpb $5, %al
   je lp_go__c3
   jmp lp_go__t1⸩
 
 /-- `lp_go`'s blocks. -/
-def codeGo : Program := g0 ++ g1 ++ g2 ++ g3 ++ g4 ++ g5 ++ g6 ++ g7 ++ g8 ++ g9 ++ g10 ++ g11 ++ g12 ++ g13 ++ g14 ++ g15
+def codeGo : Program := g0 ++ g1 ++ g2 ++ g3 ++ g4 ++ g5a ++ g5 ++ g6 ++ g7 ++ g8 ++ g9 ++ g10 ++ g11 ++ g12 ++ g13 ++ g14 ++ g15 ++ g16
 /-- `lp_go_set`'s block. -/
 def codeSet : Program := s0
+/-- Both routines' blocks: `lp_go_set` jumps into `lp_go`'s. -/
+def codeWalk : Program := g0 ++ g1 ++ g2 ++ g3 ++ g4 ++ g5a ++ g5 ++ g6 ++ g7 ++ g8 ++ g9 ++ g10 ++ g11 ++ g12 ++ g13 ++ g14 ++ g15 ++ g16 ++ s0
 
-/-- The blocks are the reader's reading of the text of the file (by `rfl`): the file's entry is the text's
-(`Lpu2.TopCode.codeTop`, the entry with the second dictionary's calls); `lp_go`'s and `lp_go_set`'s blocks are these. -/
-theorem code_eq_text : ConLecheX86.Text.Version14.fn.all_lparams_defined =
-    (ConLecheX86.Hand.Prove.Lpu2.TopCode.codeTop ++ codeGo) ++ codeSet := by rfl
+theorem codeWalk_eq : codeGo ++ codeSet = codeWalk := rfl
 
 end ConLecheX86.F2.Prove.F9.LpCode

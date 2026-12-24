@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.BlockTail
 import all ConLecheX86.M4b.Proof.BlockInstall
 import all ConLecheX86.M4b.Proof.BlockTail
@@ -54,7 +53,7 @@ theorem checkBlockPositivityAt_spec {env : Env} (fe : EnvV)
     (hct : ∀ ctorsA ∈ pP.memberCtors, ∀ c ∈ ctorsA, Expr.WScoped 0 c.1.type)
     (ctx : Ind.NestCtx) (holes : List Handle) (ctxP : ConLeche.NestCtx) (holesP : List ConLeche.Expr)
     (hctxOk : NestCtxOk ctxP) (hhw : ∀ x ∈ holesP, Expr.WScoped (ctxP.hiAt 0) x ∧ ∃ i ty, x = .fvar i ty)
-    (hpar : ∀ x ∈ ctxP.params, Expr.WScoped (ctxP.hiAt 0) x)
+    (hpar : ∀ x ∈ ctxP.params, Expr.WScoped (ctxP.hiAt 0) x) (hlow : ctxP.hiAt 0 ≤ 2 ^ 29)
     (hnh : ConLeche.nestHoles ctxP = some holesP)
     (fk1 : FOk (ConLeche.blockNestCtx (m := CheckM) pP env.find?) (ctxP, holesP)) :
     CSpecF σ Pf env fe
@@ -69,11 +68,11 @@ theorem checkBlockPositivityAt_spec {env : Env} (fe : EnvV)
     fun cs hcs c hc => ConLeche.Cached.ws0_hasFvar (hct cs hcs c hc)
   simp only [Ind.checkBlockPositivityAt] at hrun
   obtain ⟨u2, s₂, k2, z2⟩ := AM.bind_ok hrun
-  obtain ⟨c2, u2v, -, fk2⟩ := nestUniform_spec env.find? ctx ctxP p.memberCtors pP.memberCtors
+  obtain ⟨c2, u2v, -, fk2⟩ := nestUniform_spec env.find? ctx ctxP hlow p.memberCtors pP.memberCtors
     s₀ s₂ u2 hok ⟨hctx, hcas⟩ k2
   have x12 := c2.ext
   obtain ⟨t3, s₃, k3, z3⟩ := AM.bind_ok z2
-  obtain ⟨c3, ⟨outsP, nsP⟩, ⟨houts, hns, hwN⟩, fk3⟩ := nestRoot_spec henv hctxOk holes holesP
+  obtain ⟨c3, ⟨outsP, nsP⟩, ⟨houts, hns, hwN⟩, fk3⟩ := nestRoot_spec henv hctxOk hlow holes holesP
     (fun y hy => (hhw y hy).1) (by rw [ConLeche.nestHoles_length hnh]; exact Nat.le_refl _) hpar
     p.memberCtors pP.memberCtors {} {} [] [] hcl s₂ s₃ t3 c2.ok
     ⟨dCtx_ext _ c2.ext _ _ hctx, denoteEList_ext_bi' c2.ext _ _ hholes,
@@ -132,7 +131,7 @@ theorem checkBlockPassOnce_of {env : Env} {fe : EnvV} {p₀ : Ind.BlockShape} {p
       dPass (IndCtx.store s') env₁ q = some qP ∧ (∀ cv ∈ qP.p.formers, Expr.WScoped 0 cv.type) ∧
       EnvWF (ConLeche.consBlockCtors qP.p.nP qP.p.ctorGroups env₁) ∧
       (∀ g ∈ qP.p.ctorGroups, ∀ c ∈ g.2, Pf.find? c.1.name = none) ∧
-      (∀ M ∈ qP.cls, ConLeche.Cached.ClassMajScoped qP.p.nP M) ∧
+      (∀ M ∈ qP.cls, ConLeche.Cached.ClassMajScoped qP.p.nP M ∧ M.pfvs.length ≤ 2 ^ 29) ∧
       qP.params.length = qP.p.nP ∧
       FOk (ConLeche.checkBlockPass (pureOps .verified) env p₀P isRec) qP ∧
       fe.ovl.length < q.env1.ovl.length ∧
@@ -169,9 +168,10 @@ theorem checkBlockPassOnce_of {env : Env} {fe : EnvV} {p₀ : Ind.BlockShape} {p
       ⟨dShape_ext x2 _ _ hsh1, dMember_ext.list x2 _ _ hms1, (hI (σ := σ)).view c2.kok⟩ h5
   have x3 := c3.ext
   obtain ⟨⟨ctx, holes⟩, s₄, h7, h8⟩ := AM.bind_ok h6
-  obtain ⟨c4, ⟨ctxP, holesP⟩, ⟨hctx, hholes, hctxOk, hhw, hpar, hlen, hnh, hnP⟩, hF4⟩ :=
+  obtain ⟨c4, ⟨ctxP, holesP⟩, ⟨hctx, hholes, hctxOk, hhw, hpar, hlen, hnh, hnP, hlow⟩, hF4⟩ :=
     blockNestCtx_spec fe₁ henv₁ p₁ p₁P hT s₃ s₄ _ c3.ok (dShape_ext (x2.trans x3) _ _ hsh1) h7
-  dsimp only at h8 hctx hholes hctxOk hhw hpar hlen hnh hnP hF4
+  dsimp only at h8 hctx hholes hctxOk hhw hpar hlen hnh hnP hlow hF4
+  have h29 : ctxP.nP ≤ 2 ^ 29 := by unfold ConLeche.NestCtx.hiAt at hlow; omega
   have hparN := blockNestCtx_params_scoped hT hF4
   dsimp only at hparN
   have x4 := c4.ext
@@ -179,7 +179,7 @@ theorem checkBlockPassOnce_of {env : Env} {fe : EnvV} {p₀ : Ind.BlockShape} {p
   obtain ⟨namesP, lpsP, paramsP, sortP, _, hctxEq, -, -, hparams, -, -, _⟩ := dCtx_inv hctx
   obtain ⟨⟨rd, ms⟩, s₅, h9, h10⟩ := AM.bind_ok h8
   obtain ⟨c5, ⟨rdP, msP⟩, ⟨hrd, hmsP, hMsc⟩, hF5⟩ :=
-    checkBlockClasses_spec fe₁ henv₁ p₁ p₁P ctx.params ctxP.params (by rw [hlen, hnP])
+    checkBlockClasses_spec fe₁ henv₁ p₁ p₁P ctx.params ctxP.params (hnP ▸ h29) (by rw [hlen, hnP])
       hparN s₄ s₅ _ c4.ok
       ⟨dShape_ext x14 _ _ hsh1, by rw [hctxEq]; exact hparams⟩ h9
   dsimp only at h10 hrd hmsP hMsc hF5
@@ -188,19 +188,19 @@ theorem checkBlockPassOnce_of {env : Env} {fe : EnvV} {p₀ : Ind.BlockShape} {p
   obtain ⟨⟨outs, pos⟩, s₆, h11, h12⟩ := AM.bind_ok h10
   obtain ⟨c6, ⟨outsP, posP⟩, ⟨houts, hpos⟩, hF6⟩ :=
     checkBlockPositivityAt_spec fe₁ henv₁ p₁ p₁P (checkBlockCtors_types hF3) ctx holes ctxP holesP
-      hctxOk hhw hpar hnh hF4 s₅ s₆ _ c5.ok
+      hctxOk hhw hpar hlow hnh hF4 s₅ s₆ _ c5.ok
       ⟨dShape_ext x15 _ _ hsh1, dCtx_ext _ x5 _ _ hctx, denoteEList_ext_bt' x5 _ _ hholes⟩ h11
   dsimp only at h12 houts hpos hF6
   have x6 := c6.ext
   obtain ⟨seeds, s₇, h13, h14⟩ := AM.bind_ok h12
-  obtain ⟨p7, hseeds⟩ := classSeeds_spec env₁.find? ctx ctxP holes holesP ms msP s₆ s₇ seeds
+  obtain ⟨p7, hseeds⟩ := classSeeds_spec env₁.find? ctx ctxP h29 holes holesP ms msP s₆ s₇ seeds
     c6.ok.state
     ⟨dCtx_ext _ (x5.trans x6) _ _ hctx, denoteEList_ext_bt' (x5.trans x6) _ _ hholes,
       dMajor_ext.list x6 _ _ hmsP⟩ h13
   have c7 := p7.toCore c6.ok
   obtain ⟨ns, s₈, h15, h16⟩ := AM.bind_ok h14
   obtain ⟨c8, nsP, hns, hF8⟩ := nestSeeds_spec (env := env₁) (fe := fe₁) henv₁
-    hctxOk seeds (ConLeche.classSeeds ctxP holesP msP) pos posP
+    hctxOk hlow seeds (ConLeche.classSeeds ctxP holesP msP) pos posP
     (fun k hk x hx => by
       obtain ⟨M, hM, hMn, rfl⟩ := ConLeche.Cached.mem_classSeeds hk
       exact (ConLeche.nestSeedOf_ds hnh hlen (fun y hy => ConLeche.Expr.fvarB_le (by
@@ -230,7 +230,7 @@ theorem checkBlockPassOnce_of {env : Env} {fe : EnvV} {p₀ : Ind.BlockShape} {p
   refine ⟨env₁, _, (c1.toInst.trans i2).trans (c3.toInst.trans (c4.toInst.trans
       (c5.toInst.trans (c6.toInst.trans (c7.toInst.trans c8.toInst))))), c8.ok,
     EnvRel.ofCheck c8.ok, henv₁, ?_, hT,
-    direct_block_ctors_wf henv₁ hF3r, hfrC, hMsc, by rw [hlen, hnP], hFP,
+    direct_block_ctors_wf henv₁ hF3r, hfrC, fun M hM => ⟨hMsc M hM, by rw [(hMsc M hM).2.2, ← hnP]; exact h29⟩, by rw [hlen, hnP], hFP,
     by
       obtain ⟨ovs, hvs, hpos, -⟩ := hovl1
       show fe.ovl.length < fe₁.ovl.length

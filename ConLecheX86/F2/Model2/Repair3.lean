@@ -60,7 +60,7 @@ theorem intern_found_si'F2 {s s' : σ} {v : Node} {h r : Handle}
   subst hs2 hs1
   have hst : IndCtx.store (IndCtx.setStore s (IndCtx.store s)) = IndCtx.store s :=
     (hI (σ := σ)).store_set _ _
-  refine ⟨rfl, ⟨⟨by rw [hst]; exact hok.wf⟩, by rw [hst]; exact Store.Ext.refl _,
+  refine ⟨rfl, ⟨⟨by rw [hst]; exact hok.wf, by rw [hst]; exact hok.ctx⟩, by rw [hst]; exact Store.Ext.refl _,
     fun P env V hk => ?_⟩, hst⟩
   exact (hI (σ := σ)).grow hk (Kept.Grows.refl _) hok.wf
 

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Values.HpaApply
 import ConLeche.Verify.Scan.Proof.Objects
@@ -23,7 +23,6 @@ import ConLecheX86.Isa.LinkV2
 import ConLecheX86.F2.Compose.Supply.PinListX
 import ConLecheX86.F2.Compose.Supply.PayRo
 import ConLecheX86.F2.Compose.Supply.PayCallees
-import ConLecheX86.F2.Compose.Supply.PayStream
 import ConLecheX86.F2.Compose.Supply.FrontMakers
 import ConLecheX86.F2.Compose.Bridge.FrPreJ5Closed
 import ConLecheX86.F2.Compose.Supply.RestIMcDefeq
@@ -98,7 +97,7 @@ theorem aDF :
 
 /-- **`hstep` of both tops**: `decl_step` at every call, closed (`DeclStepClosed.hstep_closed`; B's binder `hstep`). -/
 theorem aHstep :
-    ∀ (_ : System.Platform.numBits = 64) (a : CallArgs) [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata],
+    ∀ (_ : System.Platform.numBits = 64) (a : CallArgs) [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
       (ConLecheX86.Prove.F9.ArmX.stepXC (ConLecheX86.F2.Compose.ValueM.IM a)).Meets 0
         (Kraken.Labels.label! "decl_step") := by
   intro h64 a _ _
@@ -106,7 +105,7 @@ theorem aHstep :
 
 theorem aHflush
     (hpads : ∀ [XHost] a, PadsAt dfOfH a) :
-    ∀ (h64 : System.Platform.numBits = 64) (a : CallArgs) [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata],
+    ∀ (h64 : System.Platform.numBits = 64) (a : CallArgs) [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
       (ConLecheX86.F2.Prove.F9.FlushR.flushCR (ConLecheX86.F2.Compose.ValueM.IMc a)
         (ConLecheX86.F2.Compose.ValueM.LMc (fun a => aDF h64 a) a)).Meets 0 (Kraken.Labels.label! "cap_flush") := by
   intro _ a _ _

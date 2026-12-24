@@ -6,10 +6,8 @@ import ConLecheX86.Prove.Pins.Ref
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.F1.ValBase
 import Kraken.X64.Parser
-import ConLecheX86Text.Pins1b
-import ConLecheX86Text.Checker3C16
 import X86WP.Loop.Tactic
-import ConLecheX86.Prove.Pins.OpSpec
+import ConLecheX86.Prove.Pins.Spec
 import ConLecheX86.Prove.Pins.StrSpec
 
 open Kraken.X64
@@ -500,7 +498,6 @@ theorem wpS_lit {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineDa
       rw [hTlen]; exact hrT.sub off len hol
   · exact stack_call hd hRm hsr hsw
 
-/-- A load inside read-only bytes of the assertion, as a hypothesis of the rest of the WP (H2's `wpS_rd`). -/
 theorem wpS_rd {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {P F : SepProp} {a : BitVec 64} {L : List (BitVec 8)} (off : Nat) (w : Width)
     (h : P ⊢ (a ↦ᵣ L) ∗ F) (hoff : off + w.bytes ≤ L.length) {addr : BitVec 64}

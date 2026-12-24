@@ -202,6 +202,8 @@ major_to_ctor__app:
     callq mk_app_n
     movl %eax, %eax
     movq %rax, 128(%rbp)
+    cmpq $536870912, 24(%rbp)
+    ja cl_exhausted
     movq 24(%rbp), %rdi
     movl %eax, %esi
     callq wscoped

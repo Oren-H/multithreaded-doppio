@@ -5,6 +5,7 @@ import ConLecheX86.F2.Prove.Walk.LiftGoFacts
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.Prove.F5c.ILPGoConst
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -240,7 +241,7 @@ theorem r_constMk {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Pro
   obtain ⟨hdft, ⟨⟨hpp, htab, hrbx, hrbp, hr12, hrdi, ⟨E, hdecE⟩, hlp, hfit⟩, hbnd⟩, hacc, hal⟩ := id hF
   obtain ⟨hok, hvok, hLok, hwl, hwb, hsl⟩ := id hpp
   obtain ⟨hsa, hva, hla, hwa, harea⟩ := id hacc
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hdm := H.callees.dm_le
   obtain ⟨hdn, -⟩ := const_kids hok.wf hv
@@ -320,14 +321,14 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
   obtain ⟨hdft, ⟨⟨hpp, htab, hrbx, hrbp, hr12, hrdi, ⟨E, hdecE⟩, hlp, hfit⟩, hbnd⟩, hacc, hal⟩ := id hF
   obtain ⟨hok, hvok, hLok, hwl, hwb, hsl⟩ := id hpp
   obtain ⟨hsa, hva, hla, hwa, harea⟩ := id hacc
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   obtain ⟨-, hfl, hwd, hh32⟩ := ConLecheX86.F2.Prove.Walk.LiftGo.node_words hok hv
   have hfl' : u64At x.img.us (s.regs.r13.toBitVec.toNat + 2) = pack n vs := by rw [h13]; exact hfl
   have hu8 : (Node.e (.const n vs)).units = 8 := by simp [Node.units, Node.small, Node.words]
   have hwd2 : t.regs.rdi.toBitVec.toNat + 8 ≤ x.img.us.length := by rw [hu8] at hwd; exact hwd
   have hwd' : s.regs.r13.toBitVec.toNat + 3 < x.img.us.length := by rw [h13]; omega
-  have hB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
   obtain ⟨hdn, hdls⟩ := const_kids hok.wf hv
   have hn32 := name_lt32 hok.wf hdn
   obtain ⟨L, hL⟩ := Option.isSome_iff_exists.mp hdls
@@ -360,7 +361,7 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
     omega
   have hOK0 : LS.OK x t.regs.r14.toBitVec (LS.ofArgs x) := LS.OK.ofArgs hpp htab hva
   rw [mem7_fr hsp, ← h15, ← h14, ofArgs_eq, limitCell_eq]
-  xrunH hk
+  bv_hiddenK xstep 7
   ·
     rename_i _ hz
     rw [hT] at hz
@@ -371,6 +372,9 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
     · rw [mem7_fr hsp, ← h15, ← h14, ofArgs_eq, limitCell_eq]
       rw [eT, eL] at hm
       xsep hm
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hB (fun hUl => ?_)
+  obtain ⟨rn, an⟩ := hUl.pair (BitVec.setWidth 64 (x.img.us.getD (s.regs.r13.toBitVec.toNat + 3) 0#32)) 8 2 rfl haw3
+  xrunH hk
   ·
     xend
     exact go_exh GiveUp.exhausted h14 h15 hdf hkept (drop_of (by xent) hm)
@@ -421,13 +425,13 @@ theorem r_constLoop {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.P
   obtain ⟨hdft, ⟨⟨hpp, htab, hrbx, hrbp, hr12, hrdi, ⟨E, hdecE⟩, hlp, hfit⟩, hbnd⟩, hacc, hal⟩ := id hF
   obtain ⟨hok, hvok, hLok, hwl, hwb, hsl⟩ := id hpp
   obtain ⟨hsa, hva, hla, hwa, harea⟩ := id hacc
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hdm := H.callees.dm_le
   have hvl' : ls.st.viewLs? vs = some hs :=
     ConLecheX86.Link.viewLs_of_node (hls.ext.node? (ConLecheX86.Link.node?_of_viewLs hvl))
   obtain ⟨-, ⟨hfl1, hfli⟩, hlw, hvs32, -⟩ := ls_words hls.img hvl'
-  have hB : WrOK s.regs.r15.toBitVec (4 * ls.img.us.length) := by
+  have hB : RdOK s.regs.r15.toBitVec (4 * ls.img.us.length) := by
     rw [h15]; exact (hsa.of_grow hls.step.1).arena
   have h13' : s.regs.r13.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by rw [h13]; bv_omega
   have hfr : StackAt 56 t.regs.rsp.toBitVec := harea.guard (by omega)
@@ -487,6 +491,8 @@ theorem r_constLoop {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.P
         simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
         omega
       rw [e, BitVec.toNat_ofNat]; omega
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := ls.img.us) (by xent) hB (fun hUl => ?_)
+    obtain ⟨rn, an⟩ := hUl.pair (BitVec.ofNat 64 vs) 8 2 rfl hvl1
     xrunH hk
     xcallRe H.callees.subst with (⟨ls.st, ls.img, ls.vi, x.L, x.lim, x.lo⟩ : SubstArgs V)
     case room => exact 8
@@ -573,6 +579,8 @@ theorem r_constLoop {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.P
     have hr13 : s.regs.rsp.toBitVec + BitVec.ofNat 64 need = s.regs.r13.toBitVec := by
       rw [← hbuf, BitVec.sub_add_cancel]
     rw [← stackCells_split h8, stackCells_room x.lo _ (by omega), buf_split s.regs.rsp.toBitVec cells i]
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := ls.img.us) (by xent) hB (fun hUl => ?_)
+    obtain ⟨rn, an⟩ := hUl.pair (BitVec.ofNat 64 vs) 8 2 rfl hvl1
     xstep 3
     xstep 1
     refine X86WP.wpS_jcc (fun _ => ?_) (fun hc => ?_)

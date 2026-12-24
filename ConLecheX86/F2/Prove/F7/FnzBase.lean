@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F7.G7aSpec
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.KZero
 import ConLecheX86.Prove.F7.FormerSortLoop
 import X86WP.Heap.Store
@@ -24,6 +23,7 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.FnzBase
+import ConLecheX86.Hand.Lx.UlsCode
 
 open Kraken.X64
 
@@ -59,42 +59,6 @@ theorem crec_where {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : C
     unfold EnvCells EnvState; ac_rfl
 
 /-! ## An L_LIST node of the store -/
-
-theorem lsnode {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {us : List Handle}
-    (hv : st.viewLs? h = some us) :
-    h + 2 * (2 + (us.length + 1) / 2) ≤ img.top ∧ img.top ≤ img.us.length ∧ h < 2 ^ 32 ∧ us.length < 2 ^ 32 ∧
-      u64At img.us (h + 2) = BitVec.ofNat 64 us.length ∧
-      (∀ e : EnvImg, ConLecheX86.F2.Prove.F7.KLoc.Holds img e us.length us (KLoc.arena (h + 4))) ∧
-      (∀ u ∈ us, (st.decodeL u).isSome) := by
-  have hn := ConLecheX86.Link.node?_of_viewLs hv
-  obtain ⟨ent, hent, hnode⟩ := node?_eq_some hn
-  have hwf := hok.wf2
-  have hsp := hwf.span h ent hent
-  rw [hnode] at hsp
-  have hfit := hwf.fits h ent hent
-  rw [hnode] at hfit
-  have hfo := (hok.arena.node h ent hent).2
-  rw [hnode] at hfo
-  have hdec := hwf.decodes h ent hent
-  rw [hnode] at hdec
-  have htop : img.top = st.top := hok.top
-  have hlen : img.us.length = st.cap := hok.arena.len
-  have h1 := hwf.top_le
-  have h2 := hwf.cap_le
-  have hu : (Node.ls us).units = 2 * (2 + (us.length + 1) / 2) := by
-    simp only [Node.units, Node.small, Node.words]; rfl
-  rw [hu] at hsp
-  have hs2 : h + 2 * (2 + (us.length + 1) / 2) ≤ st.top := hsp.2
-  simp only [Node.fits, decide_eq_true_eq] at hfit
-  obtain ⟨hcnt, hcells⟩ := hfo
-  refine ⟨by omega, by omega, by omega, hfit, hcnt, fun _ => ⟨by omega, ?_⟩, ?_⟩
-  · intro i hi
-    rw [hcells i hi, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
-  · simp only [Store.Decodes, Store.decodeLs, hv] at hdec
-    split at hdec
-    · obtain ⟨L, hL⟩ := Option.isSome_iff_exists.mp hdec
-      exact decodeLList_mem us hL
-    · simp at hdec
 
 macro_rules
   | `(tactic| xcallKX $h with $y (frame := $f)) =>

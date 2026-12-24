@@ -24,9 +24,7 @@ import ConLecheX86.F2.Prove.Kept.CtGet
 import ConLecheX86.F2.Prove.Kept.CtPut
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.PinsC16.ReadSpec
@@ -107,7 +105,7 @@ named field per part, so that a further field breaks only this lemma. -/
 theorem envOKW_put {fe : EnvV} {st : Store} {img img' : StoreImg2} {e : Env.EnvImg} (h : EnvOKW fe st img e)
     (hwf : st.WF2) {k : Nat} (hs : WStep st k img.us img'.us) (r : HSet) :
     EnvOKW fe { st with res := r } img' e := by
-  have hx : st.Ext { st with res := r } := ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
+  have hx : st.Ext { st with res := r } := ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
   exact {
     rep := ConLecheX86.F2.Prove.F5c.Lift.Facts.EnvRep.step h.rep hs r
     names := NamesOK.res h.names r

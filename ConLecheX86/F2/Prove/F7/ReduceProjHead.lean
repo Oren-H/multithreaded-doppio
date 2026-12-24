@@ -57,7 +57,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hwf1 := hok1.wf
   have hacc1 := hacc.of_geom hgeo1
   have hRd : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hacc1.1.2.1
+    rw [h15]; exact hacc1.1.2.1
   have henv : F2.Prove.Env.EnvRep σ1.store x.fe x1.img x1.env := hrep1.2.2.1.1
   have heA : EnvAcc x1.env := hacc1.2.2.1
   obtain ⟨hwE0, hwE1, hwE2, hwE3⟩ := heA
@@ -72,7 +72,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hdi' : s.regs.rdi.toBitVec.toNat + 5 < x1.img.us.length := by
     rw [hbx]; exact ConLecheX86.F2.Prove.Env.name_word_lt hok1 hvn1
   have hL : x1.img.us.length ≤ 2 ^ 32 := hok1.arena.len ▸ hok1.wf2.cap_le
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsr := s.regs.rsp.toBitVec.isLt
   have hR2 : ∀ B : BitVec 64, (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S B x1.env =
@@ -81,7 +81,8 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
   rw [← h14, ← h15]
   have hretS : RdOK s.regs.rsp.toBitVec 8 := by
     rw [hsp]; exact StackOK.ret (t := t) (harea.guard (slack := 0) (by have := harea.1; omega)) (by decide)
-  xrun hk
+  xstep 8
+  rotate_right 1
   ·
     have h4 := ‹BitVec.setWidth 8 (x1.img.us.getD _ 0#32) = 4#8›
     rw [hdx] at h4
@@ -99,7 +100,8 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have ho32 := nw_ltU x1.img.us x.a.sn
     have hoN : (BitVec.ofNat 64 (nw x1.img.us x.a.sn)).toNat = nw x1.img.us x.a.sn := ofNat_toNat32 ho32
     rw [hbx, sw_nwU]
-    xrun hk
+    xstep 6
+    rotate_right 1
     ·
       have hk4 : BitVec.setWidth 8 (x1.env.ews.getD (BitVec.toNat (BitVec.ofNat 64 (nw x1.img.us x.a.sn) * 8#64) / 8)
           0#64) = 4#8 := by assumption
@@ -117,7 +119,8 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
       have hpN : (BitVec.ofNat 64 (c5Of x1.env.ews (nw x1.img.us x.a.sn))).toNat = c5Of x1.env.ews (nw x1.img.us x.a.sn) :=
         ofNat_toNat32 hp32
       rw [idx_o5 ho32, sw_c5]
-      xrun hk
+      xstep 5
+      rotate_right 1
       ·
         have hlt : s.regs.rsi.toBitVec.ult (BitVec.setWidth 64 (BitVec.setWidth 32
             (x1.env.ews.getD (BitVec.ofNat 64 (c5Of x1.env.ews (nw x1.img.us x.a.sn))).toNat 0#64 >>> 32))) = true := by
@@ -168,6 +171,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
           have := ult_hi_false hge; rw [h12] at this; exact this
         have hfpv : x.fe.findProjV σ1.store x.a.sn x.a.i = none := by
           rw [findProjV_eq, htab]; simp only [hi, ↓reduceIte]
+        xrun hk
         xend
         refine ret_out W K none σ1 x1 φ1 hsp rfl hdf hbp hkept
           ⟨run_none hm1' hfpv, rfl, hrep1, hgeo1, hext1, hφ1, hext1_pk⟩ hm ?_
@@ -181,6 +185,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
       have hkind : kindOf x1.env.ews (nw x1.img.us x.a.sn) ≠ 4 := sw8_ne hk4
       rw [ite_eq_right_of_eq_false _ _ (eq_false (fun h => hkind h.1))] at htab
       have hfpv : x.fe.findProjV σ1.store x.a.sn x.a.i = none := by rw [findProjV_eq, htab]
+      xrun hk
       xend
       refine ret_out W K none σ1 x1 φ1 hsp rfl hdf hbp hkept
         ⟨run_none hm1' hfpv, rfl, hrep1, hgeo1, hext1, hφ1, hext1_pk⟩ hm ?_
@@ -194,6 +199,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
       have hc5' : c5Of x1.env.ews (nw x1.img.us x.a.sn) = 0 := sw32_eq hc5
       rw [ite_eq_right_of_eq_false _ _ (eq_false (fun h => h.2 hc5'))] at htab
       have hfpv : x.fe.findProjV σ1.store x.a.sn x.a.i = none := by rw [findProjV_eq, htab]
+      xrun hk
       xend
       refine ret_out W K none σ1 x1 φ1 hsp rfl hdf hbp hkept
         ⟨run_none hm1' hfpv, rfl, hrep1, hgeo1, hext1, hφ1, hext1_pk⟩ hm ?_
@@ -208,6 +214,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hnc : ∀ kk us, v ≠ .const kk us := by rintro kk us rfl; exact ht4 rfl
     have hfnh : Red.appFnS σ1.store e' = some cur := by
       rw [hfn, ConLecheX86.Prove.F5.Spine.appFnS_other hv hna]
+    xrun hk
     xend
     refine ret_out W K none σ1 x1 φ1 hsp rfl hdf hbp hkept
       ⟨run_notconst0 hm1' hfnh hv hnc, rfl, hrep1, hgeo1, hext1, hφ1, hext1_pk⟩ hm ?_
@@ -221,6 +228,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have h0 : nw x1.img.us x.a.sn = 0 := by rw [nw_eqU]; exact u32_eqU hz
     have hfpv : x.fe.findProjV σ1.store x.a.sn x.a.i = none := by
       rw [findProjV_eq, findTableV_of_nw_zero henv h0]
+    xrun hk
     xend
     refine ret_out W K none σ1 x1 φ1 hsp rfl hdf hbp hkept
       ⟨run_none hm1' hfpv, rfl, hrep1, hgeo1, hext1, hφ1, hext1_pk⟩ hm ?_

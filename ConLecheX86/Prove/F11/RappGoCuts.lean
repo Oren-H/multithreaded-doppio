@@ -65,18 +65,6 @@ def Mem0 {V : Tables} (dd : Nat) (x : PA V) (R : SepProp) (ra : Int64) (t : Mach
   (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
     (GCells x t (GS.ofA x) ∗ R)
 
-/-- The cuts. -/
-inductive Cut (V : Tables)
-  | entry
-  | const (c u : Handle)
-  | memo (v : NodeE)
-  | miss (v : NodeE)
-  | app (a b : Handle)
-  | bin (tag : Nat) (a b : Handle) (g : GS V)
-  | lett (ty v b : Handle)
-  | proj (sn : Handle) (i : Nat) (e : Handle)
-  | put (r : Nat) (g : GS V)
-
 #xcuts RappsCode.code ["ib_replace_apps_go", "ib_replace_apps_go__const", "ib_replace_apps_go__memo",
   "ib_replace_apps_go__miss", "ib_replace_apps_go__app", "ib_replace_apps_go__bin", "ib_replace_apps_go__let",
   "ib_replace_apps_go__proj", "ib_replace_apps_go__put"]

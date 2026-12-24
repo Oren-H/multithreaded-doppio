@@ -30,10 +30,10 @@ def fvr8R : Expr → Bool
   | .letE ty val body => fvr8R ty || fvr8R val || fvr8R body
   | .proj _ _ e => fvr8R e
 
-/-- Bit 11 of the term of node `h`: `fvr8R` of its decoding (`false` when it does not decode). Irreducible, so
+/-- Bit 11 of the term of node `h`: `fvr8R` of its decoding with nothing open (the header speaks of the numbers in the nodes; `false` when it does not decode). Irreducible, so
 that no reduction of a walk goes through `decodeE`. -/
 @[irreducible] def fvrOf (st : Store) (h : Handle) : Bool :=
-  match st.decodeE h with | some E => fvr8R E | none => false
+  match ({ st with ctx := [] } : Store).decodeE h with | some E => fvr8R E | none => false
 
 @[inline] def absCut (st : Store) (d : Nat) (h : Handle) : Bool :=
   fvCut st h || (decide (8 ≤ d) && !fvrOf st h)
@@ -115,12 +115,12 @@ end
 
 /-- **`Expr.abstract1` on handles** (con-leche `abstract1C e d k`): the cutoff, the cursor bound, then
 the walk under a fresh memo; the store after the walk.
-A cursor `k ≥ absLim` gives up at the entry, after the cutoff, so a closed term is still returned as it is at any
+A depth from `2 ^ 28` on (no name of the context is ever one) and a cursor `k ≥ absLim` give up at the entry, after the cutoff, so a closed term is still returned as it is at any
 cursor. -/
 def abs1W (useMemo : MemoPolicy) (st : Store) (e : Handle) (d : Nat) (k : Nat := 0) :
     Option (Handle × Store) :=
   if absCut st d e then some (e, st)
-  else if k < absLim then
+  else if k < absLim ∧ d < 2 ^ 28 then
     match abs1Go useMemo d e k { st := st } with
     | some (r, w) => some (r, w.st)
     | none => none
@@ -204,12 +204,12 @@ end
 
 /-- **`Expr.abstractRange` on handles** (con-leche `abstractRangeC e d k c`): `k = 0` is the identity
 (no walk), the cutoff, the cursor bound, then the walk under a fresh memo.
-As `abs1W`, a cursor `c ≥ absLim` gives up at the entry, after the two identity tests. -/
+As `abs1W`, a depth or a number of variables from `2 ^ 28` on and a cursor `c ≥ absLim` gives up at the entry, after the two identity tests. -/
 def absRangeW (useMemo : MemoPolicy) (st : Store) (e : Handle) (d k : Nat) (c : Nat := 0) :
     Option (Handle × Store) :=
   if k = 0 then some (e, st)
   else if absCut st d e then some (e, st)
-  else if c < absLim then
+  else if c < absLim ∧ d < 2 ^ 28 ∧ k < 2 ^ 28 then
     match absRangeGo useMemo d k e c { st := st } with
     | some (r, w) => some (r, w.st)
     | none => none

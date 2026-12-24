@@ -293,17 +293,6 @@ theorem map_toNat_inj {vs ws : List (BitVec 32)} (h : vs.map BitVec.toNat = ws.m
     rw [BitVec.eq_of_toNat_eq h.1, map_toNat_inj h.2]
 
 omit [XHost] in
-/-- The entry's memory, reordered (atoms: the arena words, the store's rest, `T`'s cells, the environment, the H
-area, the other kept cells (X-map, PAIR, `S_LIT_RES`, T10, T12, then the walk's three words, then the bulk walk's
-three scratch words and `inst_lift`'s two), the limit, fuel and tower words, the list, the stack area) into the native's cells and the
-frame. -/
-theorem perm_pre (Ar SR Tc En H X P G Lc D1 D2 W1 W2 W3 I1 I2 I3 I4 I5 Lm Fu To O M : SepProp) :
-    (((Ar ∗ SR) ∗ Tc ∗ En ∗ H ∗ X ∗ P ∗ G ∗ Lc ∗ D1 ∗ D2 ∗ W1 ∗ W2 ∗ W3 ∗ I1 ∗ I2 ∗ I3 ∗ I4 ∗ I5) ∗ (Lm ∗ Fu ∗ To) ∗ O ∗ M) =
-      ((Ar ∗ O ∗ Lm ∗ W2 ∗ W1 ∗ W3 ∗ M) ∗
-        (SR ∗ Tc ∗ En ∗ H ∗ X ∗ P ∗ G ∗ Lc ∗ D1 ∗ D2 ∗ I1 ∗ I2 ∗ I3 ∗ I4 ∗ I5 ∗ Fu ∗ To)) := by
-  ac_nf
-
-omit [XHost] in
 theorem entails_of_eq {P Q : SepProp} (h : P = Q) : P ⊢ Q := h ▸ entails_refl P
 
 omit [XHost] in
@@ -323,18 +312,6 @@ theorem lift_post_intro {A B M P : SepProp} {φ : List (BitVec 32) → Prop} {C 
   refine Entails.sepExists_right vs ?_
   rw [sepConj_assoc, sepConj_pure_left_comm, sepConj_pure_left_comm]
   exact Entails.pure_right hφ h
-
-omit [XHost] in
-/-- The native's two existentials at the return, eliminated. -/
-theorem post_elim2 {ψ : BitVec 32 → List (BitVec 64) → Prop} {Nc : BitVec 32 → List (BitVec 64) → SepProp}
-    {F Q : SepProp} (h : ∀ g a, ψ g a → Nc g a ∗ F ⊢ Q) :
-    (∃∗ g, ∃∗ a, ⌜ψ g a⌝ ∗ Nc g a) ∗ F ⊢ Q := by
-  rw [sepExists_sepConj]
-  refine Entails.sepExists_elim fun g => ?_
-  rw [sepExists_sepConj]
-  refine Entails.sepExists_elim fun a => ?_
-  rw [sepConj_assoc]
-  exact Entails.pure_left (h g a)
 
 end Lift
 

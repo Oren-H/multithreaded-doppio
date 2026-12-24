@@ -345,7 +345,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG)
   have hd6' := hd6.2
   have bl := ((halves g.lw).getD 0 0#32).isLt
   have b5 := (dwW x 5).isLt
-  xrun hk stops ["ib_crec_make__room"]
+  have hid := fun (_ : Unit) => (⟨hb, hfx, hdi, h14, harea, hind, hrec⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear hmem hb hfx hdi h14 hS harea hD hdesc hroom htop hwS henv hrD hbacc hro hwr hsw hdl hswl hcl hind hrec hsi
+    hS' hD' bl b5
+  xstep 15
+  rotate_left
+  all_goals (refine match hid () with
+    | ⟨hb, hfx, hdi, h14, harea, hind, hrec⟩ => ?_; clear hid)
   ·
     have n4 := kb_ne (v := dwW x 0) (c := 4) (by decide) (by assumption)
     have n6 := kb_ne (v := dwW x 0) (c := 6) (by decide) (by assumption)
@@ -372,7 +378,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG)
       exact this
     have hF0b' := hF0b.2
     have bf := ((halves g.fw).getD 1 0#32).isLt
-    xrun hk stops ["ib_crec_make__room"]
+    have hid := fun (_ : Unit) => (⟨hb, hfx, hdi, h14, harea, hind, hk6, hf, hswf, hnp⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _)
+    clear hb hfx hdi h14 harea hind hrec hk6 hf hfire hswf hnl hnp bf
+    xstep 6
+    all_goals (refine match hid () with
+      | ⟨hb, hfx, hdi, h14, harea, hind, hk6, hf, hswf, hnp⟩ => ?_; clear hid)
     ·
       have n1 := kb_ne (v := g.fw.getD 0 0#64) (c := 1) (by decide) (by assumption)
       refine room_go hk hb hfx hdi h14 ?_ (fun m hm => by simp only [entCells]; xsep hm)
@@ -386,7 +397,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG)
         exact srcWords_u32 hswf (j := 2 + rnd2 (nLev g)) (by have := hnp k1; omega)
       have hFp' := hFp.2
       have bp := ((halves g.fw).getD (2 + rnd2 (nLev g)) 0#32).isLt
+      have hid := fun (_ : Unit) => (⟨hb, hfx, hdi, h14, harea, hind, hk6, hf, k1⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _)
+      clear hb hfx hdi h14 harea hind hk6 hf hswf hnp k1 bp
       xrun hk stops ["ib_crec_make__room"]
+      all_goals (refine match hid () with
+        | ⟨hb, hfx, hdi, h14, harea, hind, hk6, hf, k1⟩ => ?_; clear hid)
       refine room_go hk hb hfx hdi h14 ?_ (fun m hm => by simp only [entCells]; xsep hm)
       dsimp only
       rw [szA_rec2 hk6 hf k1]; rent_bvsz
@@ -403,7 +419,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG)
     have hC0' := hC0.2
     have ba := ((halves g.aw).getD 0 0#32).isLt
     have bc := ((halves g.cw).getD 0 0#32).isLt
+    have hid := fun (_ : Unit) => (⟨hb, hfx, h14, harea, hk4, htab⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+    clear hb hfx h14 harea hind hrec hk4 hswa hca hswc hcc htab ba bc
     xrun hk stops ["ib_crec_make__room"]
+    all_goals (refine match hid () with
+      | ⟨hb, hfx, h14, harea, hk4, htab⟩ => ?_; clear hid)
     ·
       have har := ar_of_z harea hdi (by assumption)
       have nt : hasTab x ar = false := by rw [har]; simp only [hasTab, Bool.and_false, Bool.false_and]
@@ -426,7 +446,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG)
         srcWords_u32 hswt (j := 1) (by omega)
       have hT1' := hT1.2
       have bt := ((halves g.tw).getD 1 0#32).isLt
+      have hid := fun (_ : Unit) => (⟨hb, hfx, hdi, h14, hk4⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _)
+      clear hb hfx hdi h14 harea hk4 htab hA0 hA0' hC0 hC0' har h6 hswt bt
       xrun hk stops ["ib_crec_make__room"]
+      all_goals (refine match hid () with
+        | ⟨hb, hfx, hdi, h14, hk4⟩ => ?_; clear hid)
       refine room_go hk hb hfx hdi h14 ?_ (fun m hm => by simp only [entCells]; xsep hm)
       dsimp only
       rw [szA_ind1 hk4 ht]; rent_bvsz

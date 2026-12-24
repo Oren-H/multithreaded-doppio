@@ -153,7 +153,7 @@ theorem go_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {x : LPArgs V} {R :
   obtain ⟨hsp, hbx, hbp, h12, h14, h15, hdf, hkept, ⟨tdf, ⟨hargs, hN⟩, hacc, hal⟩, hlim⟩ := hA
   obtain ⟨hpre, htab, hrbx, hrbp, hr12, hrdi32, hdec0, hlp0, hfit⟩ := hargs
   obtain ⟨hsacc, hvacc, hlacc, hwW, harea⟩ := hacc
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have htl := t.regs.rsp.toBitVec.isLt
   have hlo := harea.1

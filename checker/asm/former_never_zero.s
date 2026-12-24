@@ -10,6 +10,7 @@ former_never_zero:
     pushq %r12
     pushq %r13
     subq $8, %rsp
+    movq %r8, 0(%rsp)
     movq %rdi, %rbx
     movq %rsi, %rbp
     movq %rdx, %r12
@@ -46,7 +47,7 @@ former_never_zero__walk:
     movl 24(%rbx), %esi
     movl 28(%rbx), %eax
     addq %rax, %rsi
-    xorl %edx, %edx
+    movq 0(%rsp), %rdx
     callq former_sort_loop
     testl %eax, %eax
     je former_never_zero__no

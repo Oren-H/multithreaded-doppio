@@ -15,8 +15,8 @@ variable [XHost]
 /-- **`FrontOut` with `E` at the front's exit ghost**, conjoined to the pure block, last. -/
 def FrontOutE (I : Iface) (E : I.G → Prop) (b pb : ByteArray) (S B lo : BitVec 64) (t : MachineData) : SepProp :=
   ∃∗ q : FrontGhost I,
-    ⌜(I.P.front b pb = .ok (q.σ0, q.rs) ∧ DeclShape q.d ∧ q.os.length < 2 ^ 32 ∧ RecsV I q.d q.os q.rs ∧
-      (∀ r ∈ q.rs, I.Live q.σ0 r) ∧ I.LoOK q.g0 lo ∧ AccD I S B q.d ∧ RdOK q.ob (4 * q.os.length)) ∧ E q.g0⌝ ∗
+    ⌜(I.P.front b pb = .ok (q.σ0, q.rs) ∧ DeclShape q.d ∧ q.os.length < 2 ^ 32 ∧ RecsV I q.d q.os q.rs q.σ0 ∧
+      (∀ r ∈ q.rs, I.Live q.σ0 q.g0 r) ∧ I.LoOK q.g0 lo ∧ AccD I S B q.d ∧ RdOK q.ob (4 * q.os.length)) ∧ E q.g0⌝ ∗
     ((Cells I S B q.d q.σ0 q.g0 ∗ OrderCells S q.ob q.os) ∗ StackCells lo t)
 
 /-- `FrontOutE` gives `FrontOut`: `E` is dropped. -/

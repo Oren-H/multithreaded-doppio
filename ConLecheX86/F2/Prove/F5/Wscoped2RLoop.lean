@@ -68,7 +68,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : Sep
       exact hm
     case meas => show t.regs.rdi.toBitVec.toNat + 10 < n + 11; omega
 
-/-- **A return before the frame** (the hit, the fvar and proj arms' leaves, an fvar out of scope): the table as at
+/-- **A return before the frame** (the hit, the fvar and proj arms' leaves, a named variable, an fvar out of scope): the table as at
 the entry, the answer `b` of the model. -/
 theorem top_ret {N : Nat} {x : WsArgs} {R : SepProp} {ra : Int64} {t st : MachineData} (b : Bool)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
@@ -195,7 +195,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
            rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hsi] at hle
            unfold ConLecheX86.Prove.Lvl.LvlC.hi32; exact hle
          have hw := hwok.getD j (by rw [hlo32]; omega)
-         have hwc := ConLecheX86.Hand.WscTab.WscOK.hit hok.wf hw hlo32 hhi
+         have hwc := ConLecheX86.Hand.WscTab.WscOK.hit hw hlo32 hhi
          as_aux_lemma =>
            xend
            exact top_ret true (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept hwl hwok
@@ -203,6 +203,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
   ·
     as_aux_lemma =>
       have h2 : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 2#8 := by
+        assumption
+      have hnm' : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).ult 536870912#64 = true := by
         assumption
       have hlt' : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).ult
           s.regs.rsi.toBitVec = true := by
@@ -218,6 +220,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
         (show u64At x.img.us (cur + 2) = pack i ty from hfl) hi32 hty32
       have hrsi : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat = i := by
         rw [hdi]; exact ConLecheX86.Prove.Store.unit_val hu2 hi32
+      have hnm : ¬ 2 ^ 29 ≤ i := by
+        simp only [BitVec.ult, decide_eq_true_eq] at hnm'; rw [hrsi] at hnm'; exact Nat.not_le.mpr hnm'
       have hic : i < c := by
         simp only [BitVec.ult, decide_eq_true_eq] at hlt'; rw [hrsi, hsi] at hlt'; exact hlt'
       have htyl : ty + 3 ≤ x.img.us.length := ConLecheX86.F2.Prove.F5.Wscoped.kid_len hok dty
@@ -242,7 +246,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
            xcut (.loop i ty)
            case pre =>
              exact ⟨⟨hsp, hsaved, hdf, hkept⟩, hrt0, hrsi, ⟨dty, hfty, by omega,
-               hW.trans (by rw [Wscoped.ws_fvar hfvc hv hty, if_pos hic])⟩, hE, hge, hrS⟩
+               hW.trans (by rw [Wscoped.ws_fvar hfvc hv hty, if_neg hnm, if_pos hic])⟩, hE, hge, hrS⟩
            case mem => exact top_mem hsp hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hm
            case meas => exact Nat.add_lt_add_right hty 10
        ·
@@ -254,11 +258,36 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
          as_aux_lemma =>
            xend
            exact top_ret true (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept hwl hwok
-             (hW.trans (by rw [Wscoped.ws_fvar hfvc hv hty, if_pos hic, Wscoped.ws_nofv hnf])) rfl
+             (hW.trans (by rw [Wscoped.ws_fvar hfvc hv hty, if_neg hnm, if_pos hic, Wscoped.ws_nofv hnf])) rfl
              (top_mem hsp hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hm)
   ·
     as_aux_lemma =>
       have h2 : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 2#8 := by
+        assumption
+      have hnm' : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).ult 536870912#64 = false := by
+        assumption
+      rw [← rl_tag8, hdi] at h2
+      obtain ⟨i, ty, rfl⟩ : ∃ i ty, v = .fvar i ty := by
+        have ht := Wscoped.tag_eq_of (ConLecheX86.F2.Prove.F5.Wscoped.rd_tag hok.arena hn) h2 (by decide)
+        cases v <;> simp [tagOf] at ht ⊢
+      obtain ⟨hty, dty⟩ := Wscoped.kids_fvar hdc hv
+      have hi32 := Wscoped.fvar_idx_lt hok.wf hn
+      have hty32 : @LT.lt Nat instLTNat ty (2 ^ 32) := Nat.lt_trans hty h32
+      obtain ⟨hu2, -⟩ := ConLecheX86.Prove.Store.u64At_pack
+        (show u64At x.img.us (cur + 2) = pack i ty from hfl) hi32 hty32
+      have hrsi : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat = i := by
+        rw [hdi]; exact ConLecheX86.Prove.Store.unit_val hu2 hi32
+      have hnm : 2 ^ 29 ≤ i := by
+        simp only [BitVec.ult, decide_eq_false_iff_not] at hnm'; rw [hrsi] at hnm'; exact Nat.not_lt.mp hnm'
+      xend
+      exact top_ret true (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept hwl hwok
+        (hW.trans (by rw [Wscoped.ws_fvar hfvc hv hty, if_pos hnm])) rfl
+        (top_mem hsp hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hm)
+  ·
+    as_aux_lemma =>
+      have h2 : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 2#8 := by
+        assumption
+      have hnm' : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).ult 536870912#64 = true := by
         assumption
       have hge' : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).ult
           s.regs.rsi.toBitVec = false := by
@@ -274,11 +303,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
         (show u64At x.img.us (cur + 2) = pack i ty from hfl) hi32 hty32
       have hrsi : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat = i := by
         rw [hdi]; exact ConLecheX86.Prove.Store.unit_val hu2 hi32
+      have hnm : ¬ 2 ^ 29 ≤ i := by
+        simp only [BitVec.ult, decide_eq_true_eq] at hnm'; rw [hrsi] at hnm'; exact Nat.not_le.mpr hnm'
       have hic : ¬ i < c := by
         simp only [BitVec.ult, decide_eq_false_iff_not] at hge'; rw [hrsi, hsi] at hge'; exact hge'
       xend
       exact top_ret false (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept hwl hwok
-        (hW.trans (by rw [Wscoped.ws_fvar hfvc hv hty, if_neg hic])) rfl
+        (hW.trans (by rw [Wscoped.ws_fvar hfvc hv hty, if_neg hnm, if_neg hic])) rfl
         (top_mem hsp hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hm)
   ·
     as_aux_lemma =>

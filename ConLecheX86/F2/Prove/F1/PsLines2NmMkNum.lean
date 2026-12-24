@@ -23,7 +23,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 variable {V : Tables2} {W : RestView} [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem nr_pre_nn {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_pre_nn {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop} (hgen : GenN LG room dc x R ra t j p q T) (hendT : EndN R t T)
     (hmk : (ConLecheX86.F2.Prove.Store.mkNNumVRC V).Meets dc (Kraken.Labels.label! "st_mk_nnum"))
@@ -51,7 +51,7 @@ theorem nr_pre_nn {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
   have hcap := hok.1.cap
   have hS := hacc.1.state
   rw [← h14] at hS
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have t1 : WrOK (s.regs.r14.toBitVec + 2424852#64) 4 := rdTab_wr hwT 2424852 4 (by decide) (by decide)
   clear hwT
   have hstk0 := hstk

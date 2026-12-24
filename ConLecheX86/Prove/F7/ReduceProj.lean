@@ -3,7 +3,6 @@ import ConLecheX86.Prove.F7.ProjLit
 import ConLecheX86.Prove.F7.KEnv
 import ConLecheX86.Prove.F5.Spine
 import ConLecheX86.Prove.Env.Contracts
-import AsmRead
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 

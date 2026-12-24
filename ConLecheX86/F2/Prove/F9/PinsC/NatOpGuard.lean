@@ -18,7 +18,7 @@ open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Env
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (stack_split wpS_open1 giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt)
 open ConLecheX86.Prove.F9 (pointsToWords32RO pointsToWords32RO_cons pointsToWords32RO_nil words32RO_append)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.NatOpGuard
@@ -172,7 +172,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
   clear hmem
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14, ← hS]; exact hdacc.1
-  have hDw : WrOK x.a.d.db (8 * x.a.d.dw.length) := hdacc.2.1
+  have hDw : RdOK x.a.d.db (8 * x.a.d.dw.length) := hdacc.2.1
   have hlen : x.x.hs.length = 4096 := hrep.pins.1
   have hdlen : x.a.d.dw.length = 4 * x.a.d.cap := hshape.2.1
   have hw1 : (x.a.d.dw.getD (4 * x.a.k + 1) 0#64).toNat % 2 ^ 32 = x.a.cv.name := hrec.2.1.1
@@ -193,7 +193,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     omega
   have hnc := hshape.1
   rw [words_rec4 x.a.d.db _ x.a.d.dw (4 * x.a.k) (by omega) hA]
-  have hAw : WrOK (x.a.d.db + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) <<< 5) 32 := by
+  have hAw : RdOK (x.a.d.db + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) <<< 5) 32 := by
     rw [hA]; exact hDw.sub (8 * (4 * x.a.k)) 32 (by omega)
   xrun hk
   xcut .find
@@ -246,6 +246,17 @@ theorem hrd {S : BitVec 64} (hH : RdOK (S + 8192#64) 16384) (c : Nat) (h1 : 8192
   rwa [BitVec.add_assoc, show (8192#64 : BitVec 64) = BitVec.ofNat 64 8192 from rfl, BitVec.ofNat_add_ofNat,
     Nat.add_sub_cancel' h1] at this
 
+/-- Slot `N` of the handle table, stated with its access right before the step that reads it. -/
+theorem wpS_hs {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {S : BitVec 64} {hs : List (BitVec 32)} (N : Nat) (h : P ⊢ X86WP.Heap.pointsToWords32 (S + 8192#64) hs ∗ F) (h1 : 8192 ≤ N ∧ N < 24576) (h2 : N % 4 = 0)
+    (h3 : (N - 8192) / 4 < hs.length) (hacc : RdOK (S + BitVec.ofNat 64 N) 4)
+    (k : MemRd (Satisfies P) (S + BitVec.ofNat 64 N) .W32 (hs.getD ((N - 8192) / 4) 0#32) → RdOK (S + BitVec.ofNat 64 N) 4 →
+      wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) :=
+  k (X86WP.Heap.MemRd.of_words32_in h (by
+    rw [show S + BitVec.ofNat 64 N = S + 8192#64 + BitVec.ofNat 64 (N - 8192) by
+      rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, Nat.add_sub_cancel' h1.1], X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
+    omega) (by omega) h3) hacc
+
 omit [XHost] in
 theorem sw_hof (hs : List (BitVec 32)) (i : Nat) : (BitVec.setWidth 64 (hs.getD i 0#32)).toNat = hslot hs i := by
   rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (BitVec.isLt _) (by decide))]; rfl
@@ -293,7 +304,7 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   refine wpS_cut (fun q hq1 hq2 => ?_)
   simp only [BodyMem, QCells, DeclCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells, QX.upd]
   rw [hS, hS14]
-  xrun hk
+  xstep 3
   ·
     xend
     exact Or.inr ⟨giveUpAt_of GiveUp.exhausted h14s h15s hdf hkept, by xdrop hm⟩
@@ -316,7 +327,7 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (T : Tables2)
       exact hHr.sub _ 4 (by omega)
     have hc32 : x.a.cv.name < 2 ^ 32 := by rw [← hrec.2.1.1]; exact Nat.mod_lt _ (by decide)
     have hcell_eq : hof x.x.hs N = (x.x.hs.getD ((N - 8192) / 4) 0#32).toNat := rfl
-    xrun hk
+    xstep 6
     ·
       rename_i heq
       have hm' : hof x.x.hs (ent j).nm = x.a.cv.name := by
@@ -395,7 +406,11 @@ theorem r_hit {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   simp only [BodyMem, QCells, DeclCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells, QX.upd]
   rw [hS, hS14, ← hsp]
   clear hHr
-  xrun hk
+  xstep 1
+  refine wpS_hs (S := s.regs.r14.toBitVec) (hs := x.x.hs) 8204 (by xent) (by decide) (by decide) (by rw [hlen]; decide) h8204 (fun hl1 ha1 => ?_)
+  xstep 2
+  refine wpS_hs (S := s.regs.r14.toBitVec) (hs := x.x.hs) 8484 (by xent) (by decide) (by decide) (by rw [hlen]; decide) h8484 (fun hl2 ha2 => ?_)
+  xstep 2
   refine call_ns (y := x.x.upd q) (a := ⟨hof x.x.hs 8204, 4, hof x.x.hs 8484, 1⟩) (F := ?F1) (by xtgt) hns ?m1
     hal0 hdf hS14.symm hB15.symm ?r1 hq2 hroom0 hqacc harea0 ?e1 ?k1
   case m1 =>
@@ -412,7 +427,7 @@ theorem r_hit {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   have hb1 := ns_bool hres1
   simp only [QCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells, QX.upd]
   rw [hS14]
-  xrun hk
+  xstep 2
   ·
     rename_i hz
     xcut .no
@@ -422,6 +437,10 @@ theorem r_hit {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     · refine sat_cut p1 (Nat.le_trans hp1 hq1) hrep1 ?_
       nog_mem
   rename_i hnz
+  refine wpS_hs (S := s.regs.r14.toBitVec) (hs := x.x.hs) 8208 (by xent) (by decide) (by decide) (by rw [hlen]; decide) h8208 (fun hl3 ha3 => ?_)
+  xstep 2
+  refine wpS_hs (S := s.regs.r14.toBitVec) (hs := x.x.hs) 8468 (by xent) (by decide) (by decide) (by rw [hlen]; decide) h8468 (fun hl4 ha4 => ?_)
+  xstep 2
   refine call_ns (y := x.x.upd p1) (a := ⟨hof x.x.hs 8208, 5, hof x.x.hs 8468, 1⟩) (F := ?F2) (by xtgt) hns ?m2
     hal0 rfl hS14.symm hB15.symm ?r2 hrep1 hroom0 hqacc harea0 ?e2 ?k2
   case m2 =>
@@ -439,7 +458,7 @@ theorem r_hit {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   have h1 : natShapeM x.x (hof x.x.hs 8204) 4 (hof x.x.hs 8484) 1 = true := hb1.2 hnz
   simp only [QCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells, QX.upd]
   rw [hS14]
-  xrun hk
+  xstep 2
   ·
     rename_i hz
     xcut .no
@@ -449,6 +468,10 @@ theorem r_hit {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     · refine sat_cut p2 (Nat.le_trans hp2 (Nat.le_trans hp1 hq1)) hrep2 ?_
       nog_mem
   rename_i hnz2
+  refine wpS_hs (S := s.regs.r14.toBitVec) (hs := x.x.hs) 8212 (by xent) (by decide) (by decide) (by rw [hlen]; decide) h8212 (fun hl5 ha5 => ?_)
+  xstep 2
+  refine wpS_hs (S := s.regs.r14.toBitVec) (hs := x.x.hs) 8488 (by xent) (by decide) (by decide) (by rw [hlen]; decide) h8488 (fun hl6 ha6 => ?_)
+  xstep 2
   refine call_ns (y := x.x.upd p2) (a := ⟨hof x.x.hs 8212, 5, hof x.x.hs 8488, 1⟩) (F := ?F3) (by xtgt) hns ?m3
     hal0 rfl hS14.symm hB15.symm ?r3 hrep2 hroom0 hqacc harea0 ?e3 ?k3
   case m3 =>
@@ -568,7 +591,7 @@ theorem r_dep {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   simp only [BodyMem, QCells, DeclCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells, QX.upd]
   rw [hS, hS14, ← hsp, tbl_cells j hj hr12]
   have hrbpn : s.regs.rbp.toBitVec.toNat = i := by rw [hrbp, BitVec.toNat_ofNat]; omega
-  xrun hk
+  xstep 3
   ·
     rename_i hge
     have hie : i = (ent j).deps.length := by
@@ -730,7 +753,7 @@ theorem r_depsOk {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   simp only [BodyMem, QCells, DeclCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells, QX.upd]
   rw [hS, hS14, ← hsp, tbl_cells j hj hr12]
   clear hHr
-  xrun hk
+  xstep 3
   ·
     rename_i hz
     have hb : nogBool x.x (ent j) = true := by
@@ -741,7 +764,11 @@ theorem r_depsOk {k : Nat} (hk : XInfixAt code k) (T : Tables2)
       simp only [BodyMem, QCells, DeclCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells, QX.upd]
       rw [hS, hS14, ← hsp, tbl_cells j hj hr12]
       xsep hm
-  rename_i hnz _
+  rename_i hnz
+  refine wpS_hs (S := s.regs.r14.toBitVec) (hs := x.x.hs) 8364 (by xent) (by decide) (by decide) (by rw [hlen]; decide) h8364 (fun hl7 ha7 => ?_)
+  xstep 2
+  refine wpS_hs (S := s.regs.r14.toBitVec) (hs := x.x.hs) 8516 (by xent) (by decide) (by decide) (by rw [hlen]; decide) h8516 (fun hl8 ha8 => ?_)
+  xstep 2
   have hf0 : ((ent j).flags % 2 == 0) = false := by rw [← hf1]; exact hnz
   refine call_ns (y := x.x.upd q) (a := ⟨hof x.x.hs 8364, 0, hof x.x.hs 8516, 1⟩) (F := ?F1) (by xtgt) hns ?m1
     hal0 hdf hS14.symm hB15.symm ?r1 hq2 hroom0 hqacc harea0 ?e1 ?k1
@@ -759,7 +786,7 @@ theorem r_depsOk {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   have hb1 := ns_bool hres1
   simp only [QCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells, QX.upd]
   rw [hS14]
-  xrun hk
+  xstep 2
   · rename_i hz
     xcut .no
     · refine ⟨BodyRegs.mono hB0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl, j, hj, hr12, hidx, nog_false hidx ?_⟩
@@ -769,7 +796,11 @@ theorem r_depsOk {k : Nat} (hk : XInfixAt code k) (T : Tables2)
       simp only [BodyMem, QCells, DeclCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells, QX.upd]
       rw [hS, hS14, ← hsp, tbl_cells j hj hr12]
       xsep hm
-  rename_i hnz1 _
+  rename_i hnz1
+  refine wpS_hs (S := s.regs.r14.toBitVec) (hs := x.x.hs) 8368 (by xent) (by decide) (by decide) (by rw [hlen]; decide) h8368 (fun hl9 ha9 => ?_)
+  xstep 2
+  refine wpS_hs (S := s.regs.r14.toBitVec) (hs := x.x.hs) 8516 (by xent) (by decide) (by decide) (by rw [hlen]; decide) h8516 (fun hl10 ha10 => ?_)
+  xstep 2
   have h1 : natShapeM x.x (hof x.x.hs 8364) 0 (hof x.x.hs 8516) 1 = true := hb1.2 hnz1
   refine call_ns (y := x.x.upd p1) (a := ⟨hof x.x.hs 8368, 0, hof x.x.hs 8516, 1⟩) (F := ?F2) (by xtgt) hns ?m2
     hal0 rfl hS14.symm hB15.symm ?r2 hrep1 hroom0 hqacc harea0 ?e2 ?k2

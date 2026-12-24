@@ -15,7 +15,7 @@ open ConLecheX86.Prove.F9.Pin
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt)
 namespace ConLecheX86.F2.Prove.F9.PinsC.ReducePin
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.ReducePin
 private abbrev DataP2 {T : Tables2} (S B : BitVec 64) (d : DeclImg) (ea : BitVec 64) (k : Nat) (x0 : QX T)
@@ -84,7 +84,7 @@ theorem kr_entry_pfR : (kcutsR A (T := T) x R ra t).Region (KPostR x R ra t) .en
     rw [h14, ← hS0]; rwa [BitVec.add_assoc] at this
   have hrD : ∀ o, o + 4 ≤ 24 → RdOK (x.d.db + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) <<< 5 +
       BitVec.ofNat 64 o) 4 := by
-    intro o ho; rw [← hea]; exact rd_at hwD _ o 4 (by omega)
+    intro o ho; rw [← hea]; rw [BitVec.add_assoc, ← BitVec.ofNat_add]; exact hwD.sub _ 4 (by omega)
   have hr8 := hrD 8 (by decide)
   have hr20 := hrD 20 (by decide)
   have hst32 : StackAt 32 s.regs.rsp.toBitVec := hsa.guard (by omega)
@@ -171,7 +171,7 @@ theorem kr_stored_bool_pfR : ∀ q : KG T, q.b = false → (kcutsR A x R ra t).R
   obtain ⟨hqs, hqt, hqe, hqh, hqw⟩ := hqacc
   have hhl : x0.hs.length = 4096 := hrep0.pins.1
   have hrD : ∀ o, o + 4 ≤ 24 → RdOK (s.regs.rbx.toBitVec + BitVec.ofNat 64 o) 4 := by
-    intro o ho; rw [← hea]; exact rd_at hwD _ o 4 (by omega)
+    intro o ho; rw [← hea]; rw [BitVec.add_assoc, ← BitVec.ofNat_add]; exact hwD.sub _ 4 (by omega)
   have hr12 := hrD 12 (by decide)
   have hr16 := hrD 16 (by decide)
   have hr8360 : RdOK (s.regs.r14.toBitVec + 8360#64) 4 := by
@@ -224,7 +224,7 @@ theorem kr_stored_bool_pfR : ∀ q : KG T, q.b = false → (kcutsR A x R ra t).R
     · rw [lps_cells_len hlps hTop', hL1]
       obtain ⟨hb, -, -⟩ := hlps
       simp only [ConLecheX86.Prove.F1.Decl.lpsWords] at hb
-      exact RdOK.of_wr (hwB.sub _ _ (by omega))
+      exact hwB.sub _ _ (by omega)
     · have hq : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x0.hs.length) := by rw [h14, ← hS0]; exact hqh
       have := hq.sub 5764 12 (by omega)
       rwa [show s.regs.r14.toBitVec + 8192#64 + BitVec.ofNat 64 5764 = s.regs.rcx.toBitVec + 4#64 by

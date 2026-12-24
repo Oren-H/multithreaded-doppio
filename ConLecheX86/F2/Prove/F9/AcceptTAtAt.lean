@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Head.KnotLinkB
+import ConLecheX86.F2.Prove.Head.KnotLaw
 import ConLecheX86.F2.M4a.FrontLinks
 import ConLecheX86.F2.Prove.F9.M3RU5
 import ConLecheX86.F2.Prove.F9.ClCheckCapAcceptT
@@ -33,19 +34,19 @@ noncomputable abbrev viewsM3RAt (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineRe
     (theColdF2 (knotCoreF2 L2 (knotBodiesF2 L2)) (thePinArmsF2 (knotCoreF2 L2 (knotBodiesF2 L2))))
     (indArmHRF2 (knotCoreF2 L2 (knotBodiesF2 L2))
       (theColdF2 (knotCoreF2 L2 (knotBodiesF2 L2)) (thePinArmsF2 (knotCoreF2 L2 (knotBodiesF2 L2)))))
-    (frontHF2 (knotCoreF2 L2 (knotBodiesF2 L2)) rd room cap preB ConLecheX86.Model.Prep.prepH init) KOKL
+    (frontHF2 (knotCoreF2 L2 (knotBodiesF2 L2)) rd room cap preB ConLecheX86.Model.Prep.prepH init) (KOKB false)
 
 theorem linksM3RAt (L2 : Lim2) {rd : ConLecheX86.Model.Parse.LineReader}
     (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) {room : ConLecheX86.Model.Parse.Room} {cap : Nat}
     {preB : ByteArray} (hcap1 : 1 ≤ cap) (hcap2 : cap ≤ 2 ^ 32)
     {init : Nat → Store → (knotCoreF2 L2 (knotBodiesF2 L2)).CS}
     (hinitS : ∀ n st, (knotCoreF2 L2 (knotBodiesF2 L2)).store (init n st) = st)
-    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL init) :
+    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) (KOKB false) init) :
     Links (ConLecheX86.F2.Link.theCheckerM3RAtU5R L2 rd room cap preB init) (viewsM3RAt L2 rd room cap preB init) := by
-  have hC := knotCore_specF2 L2 (ConLecheX86.F2.Prove.Head.knotBodies_ok L2)
-  have hK := theCold_spec'F2 (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL
+  have hC := knotCore_specF2 L2 (b := false) (ConLecheX86.F2.Prove.Head.knotBodies_ok L2) (fun _ => ConLecheX86.F2.Prove.Head.knotLaw L2)
+  have hK := theCold_spec'F2 (knotCoreF2 L2 (knotBodiesF2 L2)) (KOKB false)
     (thePinArmsF2 (knotCoreF2 L2 (knotBodiesF2 L2))) (thePinArms_specF2 hC)
-  have hM : MarkOK (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL := knotCore_markOKF2 L2 (knotBodiesF2 L2)
+  have hM : MarkOK (knotCoreF2 L2 (knotBodiesF2 L2)) (KOKB false) := knotCore_markOKF2 L2 (knotBodiesF2 L2)
   exact ConLecheX86.F2.Link.theLinksR _ _ _ hC hK hM (Ind.indArmH_okRF2 hC hK hM)
     (frontH_okRF2_links _ _ hcap1 hcap2 hrd (fun hwf hp => Parse.parseStream_growsF2 hwf hp)
       (fun hwf hp hpre hds => Prep.prepH_link hwf hpre hds hp) hinitS hinit)

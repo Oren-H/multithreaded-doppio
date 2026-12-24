@@ -53,13 +53,28 @@ check_constant_val__lit:
 check_constant_val__fv:
     testl $256, %eax
     jne cl_reject
+    testl $8, %r13d
+    jne check_constant_val__names
+    movq %rbp, %rdi
+    movl %r12d, %esi
+    callq names_first
+    cmpl $1, %eax
+    je check_constant_val__names
+    jb cl_reject
+    movq %rbp, %rdi
+    movl %r12d, %esi
+    callq names_consts
+    testl %eax, %eax
+    jne check_constant_val__both
     movq %rbp, %rdi
     movl %r12d, %esi
     callq all_lparams_defined
     testl %eax, %eax
     je cl_reject
+check_constant_val__names:
     movl %r12d, %edi
     callq cv_resolve
+check_constant_val__both:
     movl %r12d, %edi
     xorl %esi, %esi
     xorl %edx, %edx

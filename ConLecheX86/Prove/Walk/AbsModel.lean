@@ -1,5 +1,6 @@
 import ConLecheX86.Prove.Walk.LiftModel
 import ConLecheX86.M3a.Abstract
+import ConLecheX86.M3k.ContextRen
 
 namespace ConLecheX86.Prove.Walk
 
@@ -15,10 +16,12 @@ theorem fvCut_ext {st st' : Store} (hx : Ext st st') {x : Handle} {v : NodeE} (h
     fvCut st' x = fvCut st x := by
   simp only [fvCut, hasFV_ext hx hv]
 
-theorem absCut_ext {st st' : Store} (hx : Ext st st') {x : Handle} {v : NodeE} (hv : st.viewE? x = some v)
+theorem absCut_ext {st st' : Store} (hwf : st.WF) (hx : Ext st st') {x : Handle} {v : NodeE} (hv : st.viewE? x = some v)
     (hd : (st.decodeE x).isSome) (d : Nat) : absCut st' d x = absCut st d x := by
-  obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp hd
-  have hE' := decodeE_ext hx hE
+  obtain ⟨E₀, hE₀⟩ := Option.isSome_iff_exists.mp hd
+  obtain ⟨E, hE⟩ := ConLecheX86.Link.decodeE_some (G := st.ctx) hwf hE₀ []
+  have hE' := decodeE_ext (hx.withCtx []) hE
+  simp only [Store.withCtx] at hE hE'
   have hf : fvrOf st' x = fvrOf st x := by unfold fvrOf; simp only [hE, hE']
   simp only [absCut, hf, fvCut_ext hx hv]
 

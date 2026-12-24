@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.M3a.Spine
 import ConLecheX86.M1.LinkHC
 import ConLecheX86.Prove.Kept.ResWalkLemmas
@@ -210,77 +211,73 @@ theorem leafGuardS_eq {st : Store} (hwf : st.WF) {fab base : Handle} (hf : (st.d
 
 /-! ## The state block as a value -/
 
-/-- The state block: the 1024 u32 cells `F`, the count `c`, the mark count `found`. -/
 structure Blk where
   F : List (BitVec 32)
   c : Nat
-  found : Nat
 
-/-- The collected leaves `F[0..c)`. -/
+/-- The leaves `F[0..c)`. -/
 def Blk.cs (b : Blk) : List Handle := (b.F.take b.c).map BitVec.toNat
-/-- The marked leaves `F[0..found)`. -/
-def Blk.fs (b : Blk) : List Handle := (b.F.take b.found).map BitVec.toNat
 
-/-- **The leaves `L` are handled** in the block `b`: mode 0 (collect): every one is collected; mode 1 (mark):
-every collected one is marked. -/
-def Done : Bool → Blk → List Handle → Prop
-  | false, b, L => ∀ l ∈ L, l ∈ b.cs
-  | true, b, L => ∀ l ∈ L, l ∈ b.cs → l ∈ b.fs
+/-- **The leaves `L` are handled** in the block `b`: mode 0 (collect): every one is collected, or it is among the leaves `A` that are known already; mode 1 (mark):
+none of them is missing. -/
+def Done (A : List Handle) : Bool → Blk → List Handle → Prop
+  | false, b, L => ∀ l ∈ L, l ∈ b.cs ∨ l ∈ A
+  | true, b, L => ∀ l ∈ L, l ∉ b.cs
 
-/-- The block's invariant: 1024 cells, `found ≤ c ≤ 1024`, no repeat among the collected leaves; mode 0 marks
-nothing. -/
-def BlkOK (m : Bool) (b : Blk) : Prop :=
-  b.F.length = 1024 ∧ b.c ≤ 1024 ∧ b.found ≤ b.c ∧ b.cs.Nodup ∧ (m = false → b.found = 0)
+/-- The block's invariant: 1024 cells, `c ≤ 1024`, no repeat among the first `c`. -/
+def BlkOK (_m : Bool) (b : Blk) : Prop :=
+  b.F.length = 1024 ∧ b.c ≤ 1024 ∧ b.cs.Nodup
 
 /-- **The block only gained leaves of `L`**: mode 0: the collected set grew by elements of `L`; mode 1: the
-collected set is the same, the marked set grew by elements of `L`. -/
+missing set lost elements of `L`. -/
 def Grows : Bool → Blk → Blk → List Handle → Prop
-  | false, b, b', L => (∀ l ∈ b.cs, l ∈ b'.cs) ∧ (∀ l ∈ b'.cs, l ∈ b.cs ∨ l ∈ L) ∧ b'.found = b.found
-  | true, b, b', L => b'.c = b.c ∧ (∀ l, l ∈ b'.cs ↔ l ∈ b.cs) ∧ (∀ l ∈ b.fs, l ∈ b'.fs) ∧
-      (∀ l ∈ b'.fs, l ∈ b.fs ∨ l ∈ L)
+  | false, b, b', L => (∀ l ∈ b.cs, l ∈ b'.cs) ∧ (∀ l ∈ b'.cs, l ∈ b.cs ∨ l ∈ L)
+  | true, b, b', L => (∀ l ∈ b'.cs, l ∈ b.cs) ∧ (∀ l ∈ b.cs, l ∈ b'.cs ∨ l ∈ L)
 
-theorem Done.mono {m : Bool} {b b' : Blk} {L L0 : List Handle} (hg : Grows m b b' L) (hd : Done m b L0) :
-    Done m b' L0 := by
+theorem Done.mono {A : List Handle} {m : Bool} {b b' : Blk} {L L0 : List Handle} (hg : Grows m b b' L) (hd : Done A m b L0) :
+    Done A m b' L0 := by
   cases m
-  · exact fun l hl => hg.1 l (hd l hl)
-  · exact fun l hl hc => hg.2.2.1 l (hd l hl ((hg.2.1 l).mp hc))
+  · exact fun l hl => (hd l hl).imp_left (hg.1 l)
+  · exact fun l hl hc => hd l hl (hg.1 l hc)
 
-theorem Done.nil (m : Bool) (b : Blk) : Done m b [] := by
+/-- **Nothing is missing**: then the leaves of every node are handled, whatever the walk has seen. The marking walk may end there. -/
+theorem Done.all {A : List Handle} {b : Blk} (h : b.c = 0) (L : List Handle) : Done A true b L := by
+  intro l _ hc
+  exact absurd hc (by simp [Blk.cs, h])
+
+theorem Done.nil {A : List Handle} (m : Bool) (b : Blk) : Done A m b [] := by
   cases m <;> simp [Done]
 
-theorem Done.append {m : Bool} {b : Blk} {L1 L2 : List Handle} (h1 : Done m b L1) (h2 : Done m b L2) :
-    Done m b (L1 ++ L2) := by
+theorem Done.append {A : List Handle} {m : Bool} {b : Blk} {L1 L2 : List Handle} (h1 : Done A m b L1) (h2 : Done A m b L2) :
+    Done A m b (L1 ++ L2) := by
   cases m
   · intro l hl; rcases List.mem_append.mp hl with hl | hl; exact h1 l hl; exact h2 l hl
   · intro l hl; rcases List.mem_append.mp hl with hl | hl; exact h1 l hl; exact h2 l hl
 
-theorem Done.cons {m : Bool} {b : Blk} {l : Handle} {L : List Handle} (h1 : Done m b [l]) (h2 : Done m b L) :
-    Done m b (l :: L) := by
+theorem Done.cons {A : List Handle} {m : Bool} {b : Blk} {l : Handle} {L : List Handle} (h1 : Done A m b [l]) (h2 : Done A m b L) :
+    Done A m b (l :: L) := by
   have := Done.append h1 h2
   simpa using this
 
 theorem Grows.refl (m : Bool) (b : Blk) (L : List Handle) : Grows m b b L := by
-  cases m
-  · exact ⟨fun _ h => h, fun _ h => Or.inl h, rfl⟩
-  · exact ⟨rfl, fun _ => Iff.rfl, fun _ h => h, fun _ h => Or.inl h⟩
+  cases m <;> exact ⟨fun _ h => h, fun _ h => Or.inl h⟩
 
 theorem Grows.monoL {m : Bool} {b b' : Blk} {L L' : List Handle} (hg : Grows m b b' L)
     (hL : ∀ l ∈ L, l ∈ L') : Grows m b b' L' := by
   cases m
-  · exact ⟨hg.1, fun l h => (hg.2.1 l h).imp_right (hL l), hg.2.2⟩
-  · exact ⟨hg.1, hg.2.1, hg.2.2.1, fun l h => (hg.2.2.2 l h).imp_right (hL l)⟩
+  · exact ⟨hg.1, fun l h => (hg.2 l h).imp_right (hL l)⟩
+  · exact ⟨hg.1, fun l h => (hg.2 l h).imp_right (hL l)⟩
 
 theorem Grows.trans {m : Bool} {b b1 b2 : Blk} {L : List Handle} (h1 : Grows m b b1 L) (h2 : Grows m b1 b2 L) :
     Grows m b b2 L := by
   cases m
-  · refine ⟨fun l h => h2.1 l (h1.1 l h), fun l h => ?_, h2.2.2.trans h1.2.2⟩
-    rcases h2.2.1 l h with h | h
-    · exact h1.2.1 l h
+  · refine ⟨fun l h => h2.1 l (h1.1 l h), fun l h => ?_⟩
+    rcases h2.2 l h with h | h
+    · exact h1.2 l h
     · exact Or.inr h
-  · refine ⟨h2.1.trans h1.1, fun l => (h2.2.1 l).trans (h1.2.1 l), fun l h => h2.2.2.1 l (h1.2.2.1 l h),
-      fun l h => ?_⟩
-    rcases h2.2.2.2 l h with h | h
-    · exact h1.2.2.2 l h
+  · refine ⟨fun l h => h1.1 l (h2.1 l h), fun l h => ?_⟩
+    rcases h1.2 l h with h | h
+    · exact h2.2 l h
     · exact Or.inr h
 
 /-! ## The leaf steps -/
@@ -303,25 +300,21 @@ theorem cs_mem_iff {b : Blk} (hlen : b.F.length = 1024) (hc : b.c ≤ 1024) {l :
     have h2 := List.getElem_mem this
     rwa [List.getElem_take] at h2
 
-theorem fs_mem_iff {b : Blk} (hlen : b.F.length = 1024) (hf : b.found ≤ 1024) {l : Handle} :
-    l ∈ b.fs ↔ ∃ j, j < b.found ∧ (b.F.getD j 0#32).toNat = l :=
-  cs_mem_iff (b := ⟨b.F, b.found, b.found⟩) hlen hf
-
 /-- Mode 0, the scan found `e` at `j < c`: nothing changes, `e` is collected. -/
-theorem step0_found {b : Blk} (hok : BlkOK false b) {e j : Nat} (hj : j < b.c)
-    (he : (b.F.getD j 0#32).toNat = e) : Done false b [e] := by
+theorem step0_found {A : List Handle} {b : Blk} (hok : BlkOK false b) {e j : Nat} (hj : j < b.c)
+    (he : (b.F.getD j 0#32).toNat = e) : Done A false b [e] := by
   intro l hl
   simp only [List.mem_singleton] at hl
   subst hl
-  exact (cs_mem_iff hok.1 hok.2.1).mpr ⟨j, hj, he⟩
+  exact Or.inl ((cs_mem_iff hok.1 hok.2.1).mpr ⟨j, hj, he⟩)
 
 /-- Mode 0, `e` not among `F[0..c)` and `c < 1024`: `e` appended. -/
-theorem step0_append {b : Blk} (hok : BlkOK false b) {e : Nat} (he32 : e < 2 ^ 32)
+theorem step0_append {A : List Handle} {b : Blk} (hok : BlkOK false b) {e : Nat} (he32 : e < 2 ^ 32)
     (hne : ∀ j, j < b.c → (b.F.getD j 0#32).toNat ≠ e) (hc : b.c < 1024) :
-    let b' : Blk := { F := b.F.set b.c (BitVec.ofNat 32 e), c := b.c + 1, found := b.found }
-    BlkOK false b' ∧ Grows false b b' [e] ∧ Done false b' [e] := by
+    let b' : Blk := { F := b.F.set b.c (BitVec.ofNat 32 e), c := b.c + 1 }
+    BlkOK false b' ∧ Grows false b b' [e] ∧ Done A false b' [e] := by
   intro b'
-  obtain ⟨hlen, hc1, hf, hnd, hm⟩ := hok
+  obtain ⟨hlen, hc1, hnd⟩ := hok
   have hlen' : b'.F.length = 1024 := by simp [b', hlen]
   have hcs : b'.cs = b.cs ++ [e] := by
     simp only [Blk.cs, b']
@@ -340,7 +333,7 @@ theorem step0_append {b : Blk} (hok : BlkOK false b) {e : Nat} (he32 : e < 2 ^ 3
     intro hm
     obtain ⟨j, hj, hje⟩ := (cs_mem_iff hlen hc1).mp hm
     exact hne j hj hje
-  refine ⟨⟨hlen', by simp [b']; omega, by simp [b']; omega, ?_, fun _ => hm rfl⟩, ⟨?_, ?_, rfl⟩, ?_⟩
+  refine ⟨⟨hlen', by simp [b']; omega, ?_⟩, ⟨?_, ?_⟩, ?_⟩
   · rw [hcs, List.nodup_append]
     refine ⟨hnd, by simp, ?_⟩
     intro a ha x hx
@@ -356,184 +349,136 @@ theorem step0_append {b : Blk} (hok : BlkOK false b) {e : Nat} (he32 : e < 2 ^ 3
   · intro l hl
     simp only [List.mem_singleton] at hl
     subst hl
-    rw [hcs]; simp
+    exact Or.inl (by rw [hcs]; simp)
 
-/-- Mode 1, `e` not among `F[found..c)`: nothing changes, `e` (if collected) is marked. -/
-theorem step1_none {b : Blk} (hok : BlkOK true b) {e : Nat}
-    (hne : ∀ j, b.found ≤ j → j < b.c → (b.F.getD j 0#32).toNat ≠ e) : Done true b [e] := by
+/-- The first `c` cells are without repeats exactly when different places hold different leaves. -/
+theorem cs_nodup_iff {b : Blk} (hlen : b.F.length = 1024) (hc : b.c ≤ 1024) :
+    b.cs.Nodup ↔ ∀ i j, i < b.c → j < b.c → i < j → (b.F.getD i 0#32).toNat ≠ (b.F.getD j 0#32).toNat := by
+  unfold Blk.cs
+  have hl : ((b.F.take b.c).map BitVec.toNat).length = b.c := by simp; omega
+  have hg : ∀ i, (h : i < ((b.F.take b.c).map BitVec.toNat).length) → ((b.F.take b.c).map BitVec.toNat)[i] = (b.F.getD i 0#32).toNat := by
+    intro i h
+    have h1 : i < b.F.length := by rw [hl] at h; omega
+    simp [List.getD, List.getElem?_eq_getElem h1]
+  rw [List.nodup_iff_pairwise_ne, List.pairwise_iff_getElem]
+  constructor
+  · intro h i j hi hj hij
+    have := h i j (by omega) (by omega) hij
+    rwa [hg, hg] at this
+  · intro h i j hi hj hij
+    rw [hg, hg]
+    exact h i j (by omega) (by omega) hij
+
+/-- Mode 1, `e` not among `F[0..c)`: it is not missing. -/
+theorem step1_none {A : List Handle} {b : Blk} (hok : BlkOK true b) {e : Nat} (hne : ∀ j, j < b.c → (b.F.getD j 0#32).toNat ≠ e) : Done A true b [e] := by
   intro l hl hcs
   simp only [List.mem_singleton] at hl
   subst hl
-  obtain ⟨hlen, hc1, hf, -, -⟩ := hok
-  obtain ⟨j, hj, hje⟩ := (cs_mem_iff hlen hc1).mp hcs
-  have hjf : j < b.found := Nat.lt_of_not_le (fun hn => hne j hn hj hje)
-  have hb' : (⟨b.F, b.found, b.found⟩ : Blk).cs = b.fs := rfl
-  rw [← hb']
-  exact (cs_mem_iff (b := ⟨b.F, b.found, b.found⟩) hlen (by simp; omega)).mpr ⟨j, hjf, hje⟩
+  obtain ⟨j, hj, hje⟩ := (cs_mem_iff hok.1 hok.2.1).mp hcs
+  exact hne j hj hje
 
-/-- The swap of the cells `p` and `q` (`p ≤ q`), in the text's order: `F[q] := F[p]`, then `F[p] := e`
-(`e = F[q]`). -/
-def swapF (F : List (BitVec 32)) (p q : Nat) (e : BitVec 32) : List (BitVec 32) :=
-  (F.set q (F.getD p 0#32)).set p e
+/-- The block without the cell `j`: the last cell in its place. -/
+def Blk.drop (b : Blk) (j : Nat) : Blk := ⟨b.F.set j (b.F.getD (b.c - 1) 0#32), b.c - 1⟩
 
-theorem swapF_length (F : List (BitVec 32)) (p q : Nat) (e : BitVec 32) : (swapF F p q e).length = F.length := by
-  simp [swapF]
+/-- Mode 1, the scan found `e` at `j`, the last of the missing leaves: nothing is missing, whatever the cells hold. -/
+theorem step1_last {A : List Handle} {b : Blk} (hok : BlkOK true b) {e j : Nat} (hj : j < b.c) (he : (b.F.getD j 0#32).toNat = e) (h1 : b.c = 1) :
+    BlkOK true ⟨b.F, 0⟩ ∧ Grows true b ⟨b.F, 0⟩ [e] ∧ Done A true ⟨b.F, 0⟩ [e] := by
+  have h0 : (⟨b.F, 0⟩ : Blk).cs = [] := by simp [Blk.cs]
+  refine ⟨⟨hok.1, by simp, by rw [h0]; exact List.nodup_nil⟩, ⟨fun l h => absurd h (by rw [h0]; exact List.not_mem_nil), fun l h => ?_⟩, Done.all rfl _⟩
+  obtain ⟨k, hk, hkl⟩ := (cs_mem_iff hok.1 hok.2.1).mp h
+  have : k = j := by omega
+  subst this
+  exact Or.inr (by rw [← hkl, he]; exact List.mem_singleton.mpr rfl)
 
-theorem swapF_getD {F : List (BitVec 32)} {p q : Nat} {e : BitVec 32} (hp : p < F.length) (hq : q < F.length)
-    (he : F.getD q 0#32 = e) (k : Nat) :
-    (swapF F p q e).getD k 0#32 = F.getD (if k = p then q else if k = q then p else k) 0#32 := by
-  unfold swapF
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_set]
-  by_cases hkp : k = p
-  · subst hkp
-    simp only [List.length_set, hp, if_true, Option.getD_some]
-    rw [← he, List.getD_eq_getElem?_getD]
-  · rw [if_neg (Ne.symm hkp), if_neg hkp]
-    by_cases hkq : k = q
-    · subst hkq
-      simp only [hq, if_true, Option.getD_some, List.getD_eq_getElem?_getD]
-    · rw [if_neg (Ne.symm hkq), if_neg hkq]
-
-/-- No repeat among the collected leaves, by indices. -/
-theorem cs_nodup_iff {b : Blk} (hlen : b.F.length = 1024) (hc : b.c ≤ 1024) :
-    b.cs.Nodup ↔ ∀ p q, p < b.c → q < b.c → p < q → (b.F.getD p 0#32).toNat ≠ (b.F.getD q 0#32).toNat := by
-  unfold Blk.cs
-  rw [List.Nodup, List.pairwise_iff_getElem]
-  simp only [List.length_map, List.length_take, List.getElem_map, List.getElem_take]
-  constructor
-  · intro h p q hp hq hpq
-    have := h p q (by omega) (by omega) hpq
-    rwa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some,
-      List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
-  · intro h p q hp hq hpq
-    have := h p q (by omega) (by omega) hpq
-    rwa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some,
-      List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at this
-
-/-- The block after the mark step's swap at `j`. -/
-def Blk.swap (b : Blk) (j e : Nat) : Blk :=
-  { F := swapF b.F b.found j (BitVec.ofNat 32 e), c := b.c, found := b.found + 1 }
-
-/-- The transposition of `found` and `j` on indices. -/
-def sigma (p j k : Nat) : Nat := if k = p then j else if k = j then p else k
-
-theorem sigma_lt {p j c k : Nat} (hp : p < c) (hj : j < c) (hk : k < c) : sigma p j k < c := by
-  unfold sigma; split <;> (try split) <;> omega
-
-theorem sigma_inj {p j k k' : Nat} (h : sigma p j k = sigma p j k') : k = k' := by
-  unfold sigma at h; split at h <;> split at h <;> (try split at h) <;> (try split at h) <;> omega
-
-theorem sigma_sigma (p j k : Nat) : sigma p j (sigma p j k) = k := by
-  unfold sigma; split <;> split <;> (try split) <;> (try split) <;> omega
-
-theorem step1_hit {b : Blk} (hok : BlkOK true b) {e j : Nat} (hj1 : b.found ≤ j) (hj : j < b.c)
-    (he : (b.F.getD j 0#32).toNat = e) :
-    BlkOK true (b.swap j e) ∧ Grows true b (b.swap j e) [e] ∧ Done true (b.swap j e) [e] := by
-  obtain ⟨hlen, hc1, hf, hnd, -⟩ := hok
-  have he' : b.F.getD j 0#32 = BitVec.ofNat 32 e := by
-    rw [← he, BitVec.ofNat_toNat, BitVec.setWidth_eq]
-  have hlen' : (b.swap j e).F.length = 1024 := by
-    unfold Blk.swap; rw [swapF_length, hlen]
-  have hc' : (b.swap j e).c = b.c := rfl
-  have hfd' : (b.swap j e).found = b.found + 1 := rfl
-  have hg : ∀ k, ((b.swap j e).F.getD k 0#32) = b.F.getD (sigma b.found j k) 0#32 :=
-    swapF_getD (by omega) (by omega) he'
-  have hcs : ∀ l, l ∈ (b.swap j e).cs ↔ l ∈ b.cs := by
-    intro l
-    rw [cs_mem_iff hlen' (by rw [hc']; omega), cs_mem_iff hlen hc1, hc']
-    constructor
-    · rintro ⟨k, hk, rfl⟩
-      exact ⟨sigma b.found j k, sigma_lt (by omega) hj hk, by rw [hg k]⟩
-    · rintro ⟨k, hk, rfl⟩
-      refine ⟨sigma b.found j k, sigma_lt (by omega) hj hk, ?_⟩
-      rw [hg, sigma_sigma b.found j k]
-  have hfs : ∀ l, l ∈ (b.swap j e).fs ↔ l ∈ b.fs ∨ l = e := by
-    intro l
-    rw [fs_mem_iff hlen' (by rw [hfd']; omega), fs_mem_iff hlen (by omega), hfd']
-    constructor
-    · rintro ⟨k, hk, hkl⟩
-      rw [hg] at hkl
-      by_cases hkf : k = b.found
-      · right; rw [hkf] at hkl; rw [← hkl, ← he]; simp [sigma]
-      · left; exact ⟨k, by omega, by rw [← hkl]; simp [sigma, hkf, show k ≠ j by omega]⟩
-    · rintro (⟨k, hk, hkl⟩ | hle)
-      · refine ⟨k, by omega, ?_⟩
-        rw [hg, ← hkl]; simp [sigma, show k ≠ b.found by omega, show k ≠ j by omega]
-      · refine ⟨b.found, by omega, ?_⟩
-        rw [hg, hle, ← he]; simp [sigma]
-  refine ⟨⟨hlen', by rw [hc']; omega, by rw [hc', hfd']; omega, ?_, fun h => absurd h (by decide)⟩,
-    ⟨hc', hcs, fun l h => (hfs l).mpr (Or.inl h), fun l h => ?_⟩, ?_⟩
-  ·
-    rw [cs_nodup_iff hlen hc1] at hnd
-    rw [cs_nodup_iff hlen' (by rw [hc']; omega), hc']
+theorem step1_hit {A : List Handle} {b : Blk} (hok : BlkOK true b) {e j : Nat} (hj : j < b.c) (he : (b.F.getD j 0#32).toNat = e) :
+    BlkOK true (b.drop j) ∧ Grows true b (b.drop j) [e] ∧ Done A true (b.drop j) [e] := by
+  obtain ⟨hlen, hc1, hnd⟩ := hok
+  have hlen' : (b.drop j).F.length = 1024 := by simp [Blk.drop, hlen]
+  have hc' : (b.drop j).c = b.c - 1 := rfl
+  have hg : ∀ k, (b.drop j).F.getD k 0#32 = if k = j then b.F.getD (b.c - 1) 0#32 else b.F.getD k 0#32 := by
+    intro k
+    show (b.F.set j _).getD k 0#32 = _
+    by_cases h : k = j
+    · subst h
+      rw [if_pos rfl]
+      simp [List.getD, List.getElem?_set_self (by omega : k < b.F.length)]
+    · rw [if_neg h]
+      simp [List.getD, List.getElem?_set_ne (Ne.symm h)]
+  rw [cs_nodup_iff hlen hc1] at hnd
+  have hdiff : ∀ p q, p < b.c → q < b.c → p ≠ q → (b.F.getD p 0#32).toNat ≠ (b.F.getD q 0#32).toNat := by
+    intro p q hp hq hpq
+    rcases Nat.lt_or_gt_of_ne hpq with h | h
+    · exact hnd p q hp hq h
+    · exact fun h' => hnd q p hq hp h h'.symm
+  refine ⟨⟨hlen', by rw [hc']; omega, ?_⟩, ⟨fun l h => ?_, fun l h => ?_⟩, fun l hl h => ?_⟩
+  · rw [cs_nodup_iff hlen' (by rw [hc']; omega), hc']
     intro p q hp hq hpq
     rw [hg p, hg q]
-    have hne : sigma b.found j p ≠ sigma b.found j q := fun h => by have := sigma_inj h; omega
-    have h1 := sigma_lt (p := b.found) (by omega) hj hp
-    have h2 := sigma_lt (p := b.found) (by omega) hj hq
-    rcases Nat.lt_or_gt_of_ne hne with h | h
-    · exact hnd _ _ h1 h2 h
-    · exact fun heq => hnd _ _ h2 h1 h heq.symm
-  · rcases (hfs l).mp h with h | h
-    · exact Or.inl h
-    · exact Or.inr (by simp [h])
-  · intro l hl _
-    simp only [List.mem_singleton] at hl
-    exact (hfs l).mpr (Or.inr hl)
+    split <;> split
+    · omega
+    · exact hdiff _ _ (by omega) (by omega) (by omega)
+    · exact hdiff _ _ (by omega) (by omega) (by omega)
+    · exact hdiff _ _ (by omega) (by omega) (by omega)
+  · rw [cs_mem_iff hlen' (by rw [hc']; omega), hc'] at h
+    obtain ⟨k, hk, hkl⟩ := h
+    rw [hg k] at hkl
+    rw [cs_mem_iff hlen hc1]
+    split at hkl
+    · exact ⟨b.c - 1, by omega, hkl⟩
+    · exact ⟨k, by omega, hkl⟩
+  · rw [cs_mem_iff hlen hc1] at h
+    obtain ⟨k, hk, hkl⟩ := h
+    by_cases hkj : k = j
+    · subst hkj; exact Or.inr (by rw [← hkl, he]; exact List.mem_singleton.mpr rfl)
+    · refine Or.inl ?_
+      rw [cs_mem_iff hlen' (by rw [hc']; omega), hc']
+      by_cases hkc : k = b.c - 1
+      · exact ⟨j, by omega, by rw [hg j, if_pos rfl, ← hkc]; exact hkl⟩
+      · exact ⟨k, by omega, by rw [hg k, if_neg hkj]; exact hkl⟩
+  · simp only [List.mem_singleton] at hl
+    subst hl
+    rw [cs_mem_iff hlen' (by rw [hc']; omega), hc'] at h
+    obtain ⟨k, hk, hkl⟩ := h
+    rw [hg k] at hkl
+    split at hkl
+    · exact hdiff _ _ (by omega) (by omega) (by omega) (hkl.trans he.symm)
+    · exact hdiff _ _ (by omega) (by omega) (by omega) (hkl.trans he.symm)
 
 /-! ## The answer -/
 
-theorem nodup_length_le {α : Type} [DecidableEq α] : ∀ {L : List α} (P : List α), L.Nodup → (∀ x ∈ L, x ∈ P) →
-    L.length ≤ P.length
-  | [], _, _, _ => Nat.zero_le _
-  | a :: L, P, hnd, hs => by
-    rw [List.nodup_cons] at hnd
-    have ha : a ∈ P := hs a (List.mem_cons_self ..)
-    have h' : ∀ x ∈ L, x ∈ P.erase a := by
-      intro x hx
-      have hxa : x ≠ a := fun e => hnd.1 (e ▸ hx)
-      exact (List.mem_erase_of_ne hxa).mpr (hs x (List.mem_cons_of_mem _ hx))
-    have := nodup_length_le (P.erase a) hnd.2 h'
-    rw [List.length_erase_of_mem ha] at this
-    have hp : 0 < P.length := List.length_pos_of_mem ha
-    simp only [List.length_cons]
-    omega
-
-theorem cs_length {b : Blk} (hlen : b.F.length = 1024) (hc : b.c ≤ 1024) : b.cs.length = b.c := by
-  simp [Blk.cs, hlen]; omega
-
-theorem fs_length {b : Blk} (hlen : b.F.length = 1024) (hf : b.found ≤ b.c) (hc : b.c ≤ 1024) :
-    b.fs.length = b.found := by
-  simp [Blk.fs, hlen]; omega
-
-/-- **The answer**: after the collect walk on `fab` (block `b1`: exactly `Lf fab`, no repeats) and the mark walk
-on `base` from `found = 0` (block `b2`: the same collected set, the marked ones are leaves of `base`, every
-collected leaf of `base` marked), `found = c` iff every leaf of `fab` is a leaf of `base`. -/
-theorem answer_iff {Lfab Lbase : List Handle} {b1 b2 : Blk}
-    (hcs1 : ∀ l, l ∈ b1.cs ↔ l ∈ Lfab) (hok2 : BlkOK true b2) (hd2 : Done true b2 Lbase)
-    (hcs2 : ∀ l, l ∈ b2.cs ↔ l ∈ b1.cs) (hfs2 : ∀ l ∈ b2.fs, l ∈ Lbase) :
-    b2.found = b2.c ↔ ∀ l ∈ Lfab, l ∈ Lbase := by
-  obtain ⟨hlen, hc, hf, hnd, -⟩ := hok2
+/-- **The answer**: `b1` holds leaves of `Lfab`, and every leaf of `Lfab` that it does not hold is known to be in `Lbase` (`A`); behind the marking walk over `Lbase` nothing is missing exactly
+when `Lfab ⊆ Lbase`. -/
+theorem answer_iff {A A' : List Handle} {Lfab Lbase : List Handle} {b1 b2 : Blk} (hcs1 : ∀ l ∈ b1.cs, l ∈ Lfab) (hd1 : Done A false b1 Lfab) (hA : ∀ l ∈ A, l ∈ Lbase)
+    (hok2 : BlkOK true b2) (hd2 : Done A' true b2 Lbase) (hg2 : Grows true b1 b2 Lbase) : b2.c = 0 ↔ ∀ l ∈ Lfab, l ∈ Lbase := by
   constructor
-  · intro heq l hl
-    have h1 : l ∈ b2.cs := (hcs2 l).mpr ((hcs1 l).mpr hl)
-    have h2 : b2.fs = b2.cs := by unfold Blk.fs Blk.cs; rw [heq]
-    exact hfs2 l (h2 ▸ h1)
+  · intro h0 l hl
+    rcases hd1 l hl with h | h
+    · exact (hg2.2 l h).resolve_left (by simp [Blk.cs, h0])
+    · exact hA l h
   · intro hsub
-    have hall : ∀ x ∈ b2.cs, x ∈ b2.fs := fun x hx =>
-      hd2 x (hsub x ((hcs1 x).mp ((hcs2 x).mp hx))) hx
-    have := nodup_length_le b2.fs hnd hall
-    rw [cs_length hlen hc, fs_length hlen hf hc] at this
-    omega
+    rcases Nat.eq_zero_or_pos b2.c with h | h
+    · exact h
+    · have hm : (b2.F.getD 0 0#32).toNat ∈ b2.cs := (cs_mem_iff hok2.1 hok2.2.1).mpr ⟨0, h, rfl⟩
+      exact absurd hm (hd2 _ (hsub _ (hcs1 _ (hg2.1 _ hm))))
+
+/-- **Nothing collected**: every leaf is known. -/
+theorem answer_none {A Lfab Lbase : List Handle} {b1 : Blk} (hd1 : Done A false b1 Lfab) (hA : ∀ l ∈ A, l ∈ Lbase) (h0 : b1.c = 0) : ∀ l ∈ Lfab, l ∈ Lbase := by
+  intro l hl
+  rcases hd1 l hl with h | h
+  · exact absurd h (by simp [Blk.cs, h0])
+  · exact hA l h
 
 /-! ## The memo invariant of the walk (T14 kind 12) -/
 
 /-- The T14 kind of `leaf_guard` (R0 `WM_OFF_LEAF` = 12 * C_WALK_BYTES = 12582912). -/
 abbrev leafKind : Nat := 12
 
-def MemoLE (st : Store) (m : Bool) (b : Blk) (gen : BitVec 32) (ws : List (BitVec 64)) (e : Nat) : Prop :=
+def MemoLE (st : Store) (A : List Handle) (m : Bool) (b : Blk) (gen : BitVec 32) (ws : List (BitVec 64)) (e : Nat) : Prop :=
   ∀ i, i < kSlots → wGen ws (kslot leafKind i) = gen → (wKey ws (kslot leafKind i)).toNat ≤ e →
-    Done m b (Lf st (wKey ws (kslot leafKind i)).toNat)
+    Done A m b (Lf st (wKey ws (kslot leafKind i)).toNat)
+
+theorem MemoLE.all {st : Store} {A : List Handle} {b : Blk} {gen : BitVec 32} (h : b.c = 0) (ws : List (BitVec 64)) (e : Nat) : MemoLE st A true b gen ws e :=
+  fun _ _ _ _ => Done.all h _
 
 def KeepAbove (gen : BitVec 32) (ws ws' : List (BitVec 64)) (e : Nat) : Prop :=
   ∀ i, i < kSlots → wGen ws' (kslot leafKind i) = gen → e < (wKey ws' (kslot leafKind i)).toNat →
@@ -543,24 +488,24 @@ theorem KeepAbove.refl (gen : BitVec 32) (ws : List (BitVec 64)) (e : Nat) : Kee
   fun _ _ hg _ => ⟨hg, rfl⟩
 
 /-- A hit at the slot of `e` (key `e`, live): `e`'s leaves are done. -/
-theorem memo_hit_done {st : Store} {m : Bool} {b : Blk} {gen : BitVec 32} {ws : List (BitVec 64)} {e : Nat}
-    (hm : MemoLE st m b gen ws e) {i : Nat} (hi : i < kSlots) (hk : wKey ws (kslot leafKind i) = BitVec.ofNat 64 e)
-    (he : e < 2 ^ 64) (hg : wGen ws (kslot leafKind i) = gen) : Done m b (Lf st e) := by
+theorem memo_hit_done {A : List Handle} {st : Store} {m : Bool} {b : Blk} {gen : BitVec 32} {ws : List (BitVec 64)} {e : Nat}
+    (hm : MemoLE st A m b gen ws e) {i : Nat} (hi : i < kSlots) (hk : wKey ws (kslot leafKind i) = BitVec.ofNat 64 e)
+    (he : e < 2 ^ 64) (hg : wGen ws (kslot leafKind i) = gen) : Done A m b (Lf st e) := by
   have := hm i hi hg (by rw [hk, BitVec.toNat_ofNat, Nat.mod_eq_of_lt he]; exact Nat.le_refl e)
   rwa [hk, BitVec.toNat_ofNat, Nat.mod_eq_of_lt he] at this
 
 /-- **The invariant at a parent `p` after its put** (into the slot `i0`): live keys below `p` are done; live keys
 above `p` were live before the put (in `ws0`), with the same key. -/
-def ParInv (st : Store) (m : Bool) (gen : BitVec 32) (ws0 : List (BitVec 64)) (p : Nat) (b : Blk)
+def ParInv (st : Store) (A : List Handle) (m : Bool) (gen : BitVec 32) (ws0 : List (BitVec 64)) (p : Nat) (b : Blk)
     (ws : List (BitVec 64)) : Prop :=
   (∀ i, i < kSlots → wGen ws (kslot leafKind i) = gen → (wKey ws (kslot leafKind i)).toNat < p →
-    Done m b (Lf st (wKey ws (kslot leafKind i)).toNat)) ∧
+    Done A m b (Lf st (wKey ws (kslot leafKind i)).toNat)) ∧
   KeepAbove gen ws0 ws p
 
 /-- `ParInv` right after the put of `(p, gen, r)` into slot `i0` of kind 12. -/
-theorem parInv_put {st : Store} {m : Bool} {b : Blk} {gen : BitVec 32} {ws : List (BitVec 64)} {p : Nat}
-    (hm : MemoLE st m b gen ws p) (hlen : ws.length = aWords) {i0 : Nat} (hi0 : i0 < kSlots) (hp : p < 2 ^ 64)
-    (r : BitVec 32) : ParInv st m gen ws p b (wPut ws (kslot leafKind i0) (BitVec.ofNat 64 p) gen r) := by
+theorem parInv_put {A : List Handle} {st : Store} {m : Bool} {b : Blk} {gen : BitVec 32} {ws : List (BitVec 64)} {p : Nat}
+    (hm : MemoLE st A m b gen ws p) (hlen : ws.length = aWords) {i0 : Nat} (hi0 : i0 < kSlots) (hp : p < 2 ^ 64)
+    (r : BitVec 32) : ParInv st A m gen ws p b (wPut ws (kslot leafKind i0) (BitVec.ofNat 64 p) gen r) := by
   have hj : 2 * kslot leafKind i0 + 1 < ws.length := by
     rw [hlen]; simp only [kslot, kSlots, aWords, kWords, leafKind] at *; omega
   refine ⟨fun i hi hg hlt => ?_, fun i hi hg hlt => ?_⟩
@@ -582,16 +527,16 @@ theorem parInv_put {st : Store} {m : Bool} {b : Blk} {gen : BitVec 32} {ws : Lis
       exact ⟨hg, rfl⟩
 
 /-- `ParInv` gives the PRE of a child `c < p`. -/
-theorem ParInv.pre {st : Store} {m : Bool} {gen : BitVec 32} {ws0 : List (BitVec 64)} {p : Nat} {b : Blk}
-    {ws : List (BitVec 64)} (h : ParInv st m gen ws0 p b ws) {c : Nat} (hc : c < p) : MemoLE st m b gen ws c :=
+theorem ParInv.pre {A : List Handle} {st : Store} {m : Bool} {gen : BitVec 32} {ws0 : List (BitVec 64)} {p : Nat} {b : Blk}
+    {ws : List (BitVec 64)} (h : ParInv st A m gen ws0 p b ws) {c : Nat} (hc : c < p) : MemoLE st A m b gen ws c :=
   fun i hi hg hle => h.1 i hi hg (by omega)
 
 /-- **`ParInv` after a child's walk** (the child's post: its leaves done, every live key at most `c` done, the
 live keys above `c` kept, the block grown by leaves). -/
-theorem ParInv.step {st : Store} {m : Bool} {gen : BitVec 32} {ws0 : List (BitVec 64)} {p : Nat} {b : Blk}
-    {ws : List (BitVec 64)} (h : ParInv st m gen ws0 p b ws) {c : Nat} {L : List Handle} {b' : Blk}
-    {ws' : List (BitVec 64)} (hcp : c < p) (hg : Grows m b b' L) (hm' : MemoLE st m b' gen ws' c)
-    (hk : KeepAbove gen ws ws' c) : ParInv st m gen ws0 p b' ws' := by
+theorem ParInv.step {A : List Handle} {st : Store} {m : Bool} {gen : BitVec 32} {ws0 : List (BitVec 64)} {p : Nat} {b : Blk}
+    {ws : List (BitVec 64)} (h : ParInv st A m gen ws0 p b ws) {c : Nat} {L : List Handle} {b' : Blk}
+    {ws' : List (BitVec 64)} (hcp : c < p) (hg : Grows m b b' L) (hm' : MemoLE st A m b' gen ws' c)
+    (hk : KeepAbove gen ws ws' c) : ParInv st A m gen ws0 p b' ws' := by
   refine ⟨fun i hi hgen hlt => ?_, fun i hi hgen hlt => ?_⟩
   · by_cases hle : (wKey ws' (kslot leafKind i)).toNat ≤ c
     · exact hm' i hi hgen hle
@@ -605,18 +550,102 @@ theorem ParInv.step {st : Store} {m : Bool} {gen : BitVec 32} {ws0 : List (BitVe
       exact ⟨h3, h4.trans h2⟩
 
 /-- `ParInv` across a leaf step (the area unchanged, the block grown). -/
-theorem ParInv.grow {st : Store} {m : Bool} {gen : BitVec 32} {ws0 : List (BitVec 64)} {p : Nat} {b b' : Blk}
-    {ws : List (BitVec 64)} (h : ParInv st m gen ws0 p b ws) {L : List Handle} (hg : Grows m b b' L) :
-    ParInv st m gen ws0 p b' ws :=
+theorem ParInv.grow {A : List Handle} {st : Store} {m : Bool} {gen : BitVec 32} {ws0 : List (BitVec 64)} {p : Nat} {b b' : Blk}
+    {ws : List (BitVec 64)} (h : ParInv st A m gen ws0 p b ws) {L : List Handle} (hg : Grows m b b' L) :
+    ParInv st A m gen ws0 p b' ws :=
   ⟨fun i hi hgen hlt => Done.mono hg (h.1 i hi hgen hlt), h.2⟩
 
 /-- **The post at the parent** from `ParInv` and its own leaves done. -/
-theorem ParInv.post {st : Store} {m : Bool} {gen : BitVec 32} {ws0 : List (BitVec 64)} {p : Nat} {b : Blk}
-    {ws : List (BitVec 64)} (h : ParInv st m gen ws0 p b ws) (hd : Done m b (Lf st p)) :
-    MemoLE st m b gen ws p ∧ KeepAbove gen ws0 ws p := by
+theorem ParInv.post {A : List Handle} {st : Store} {m : Bool} {gen : BitVec 32} {ws0 : List (BitVec 64)} {p : Nat} {b : Blk}
+    {ws : List (BitVec 64)} (h : ParInv st A m gen ws0 p b ws) (hd : Done A m b (Lf st p)) :
+    MemoLE st A m b gen ws p ∧ KeepAbove gen ws0 ws p := by
   refine ⟨fun i hi hgen hle => ?_, h.2⟩
   rcases Nat.lt_or_eq_of_le hle with hlt | heq
   · exact h.1 i hi hgen hlt
   · rw [heq]; exact hd
+
+/-- All leaves of `h` are leaves of `base`. -/
+def Under (st : Store) (base h : Handle) : Prop := ∀ l ∈ Lf st h, l ∈ Lf st base
+
+theorem Under.refl (st : Store) (base : Handle) : Under st base base := fun _ h => h
+
+/-- The children that the look goes on to. -/
+def kids : NodeE → List Handle
+  | .fvar _ ty => [ty]
+  | .app f a => [a, f]
+  | .lam ty b | .forallE ty b => [ty, b]
+  | .letE ty v b => [ty, v, b]
+  | .proj _ _ e => [e]
+  | _ => []
+
+/-- **A child of a node that holds a free variable.** -/
+theorem Under.kid {st : Store} {base h c : Handle} {v : NodeE} (hu : Under st base h) (hd : (st.decodeE h).isSome = true) (hf : st.hasFV h = true) (hv : st.viewE? h = some v)
+    (hc : c ∈ kids v) : Under st base c := by
+  intro l hl
+  refine hu l ?_
+  cases v with
+  | fvar i ty =>
+    obtain ⟨h1, -⟩ := ConLecheX86.Prove.Kept.Fresh.dec_fvar hv hd
+    simp only [kids, List.mem_singleton] at hc
+    subst hc
+    rw [Lf_fvar_eq hf hv h1]; exact List.mem_cons_of_mem _ hl
+  | app f a =>
+    obtain ⟨h1, h2, -, -⟩ := ConLecheX86.Prove.Kept.Fresh.dec_bin hv (Or.inl rfl) hd
+    simp only [kids, List.mem_cons, List.not_mem_nil, or_false] at hc
+    rw [Lf_bin_eq hf hv (Or.inl rfl) h1 h2, List.mem_append]
+    rcases hc with rfl | rfl
+    · exact Or.inr hl
+    · exact Or.inl hl
+  | lam f a =>
+    obtain ⟨h1, h2, -, -⟩ := ConLecheX86.Prove.Kept.Fresh.dec_bin hv (Or.inr (Or.inl rfl)) hd
+    simp only [kids, List.mem_cons, List.not_mem_nil, or_false] at hc
+    rw [Lf_bin_eq hf hv (Or.inr (Or.inl rfl)) h1 h2, List.mem_append]
+    rcases hc with rfl | rfl
+    · exact Or.inl hl
+    · exact Or.inr hl
+  | forallE f a =>
+    obtain ⟨h1, h2, -, -⟩ := ConLecheX86.Prove.Kept.Fresh.dec_bin hv (Or.inr (Or.inr rfl)) hd
+    simp only [kids, List.mem_cons, List.not_mem_nil, or_false] at hc
+    rw [Lf_bin_eq hf hv (Or.inr (Or.inr rfl)) h1 h2, List.mem_append]
+    rcases hc with rfl | rfl
+    · exact Or.inl hl
+    · exact Or.inr hl
+  | letE t w b =>
+    obtain ⟨h1, h2, h3, -, -, -⟩ := ConLecheX86.Prove.Kept.Fresh.dec_let hv hd
+    simp only [kids, List.mem_cons, List.not_mem_nil, or_false] at hc
+    rw [Lf_let_eq hf hv h1 h2 h3, List.mem_append, List.mem_append]
+    rcases hc with rfl | rfl | rfl
+    · exact Or.inl (Or.inl hl)
+    · exact Or.inl (Or.inr hl)
+    · exact Or.inr hl
+  | proj sn i e =>
+    obtain ⟨h1, -, -, -⟩ := ConLecheX86.Prove.Kept.Fresh.dec_proj hv hd
+    simp only [kids, List.mem_singleton] at hc
+    subst hc
+    rw [Lf_proj_eq hf hv h1]; exact hl
+  | _ => simp [kids] at hc
+
+def Marks (st : Store) (base : Handle) (gen : BitVec 32) (ws : List (BitVec 64)) : Prop :=
+  ∀ i, i < kSlots → wGen ws (kslot leafKind i) = gen → Under st base (wKey ws (kslot leafKind i)).toNat
+
+/-- One mark more. -/
+theorem Marks.put {st : Store} {base : Handle} {gen : BitVec 32} {ws : List (BitVec 64)} (h : Marks st base gen ws) (hlen : ws.length = aWords) {p : Nat} (hu : Under st base p)
+    (hp : p < 2 ^ 64) {i0 : Nat} (hi0 : i0 < kSlots) (r : BitVec 32) : Marks st base gen (wPut ws (kslot leafKind i0) (BitVec.ofNat 64 p) gen r) := by
+  have hj : 2 * kslot leafKind i0 + 1 < ws.length := by
+    rw [hlen]; simp only [kslot, kSlots, aWords, kWords, leafKind] at *; omega
+  intro i hi hg
+  by_cases e : i = i0
+  · subst e
+    rw [wKey_wPut_same _ _ _ _ _ hj, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hp]
+    exact hu
+  · have ne : kslot leafKind i ≠ kslot leafKind i0 := by simp only [kslot]; omega
+    rw [wGen_wPut_ne _ _ _ _ ne] at hg
+    rw [wKey_wPut_ne _ _ _ _ ne]
+    exact h i hi hg
+
+/-- **The collecting walk may start behind the look**: a marked node's leaves are known. -/
+theorem Marks.memoLE {st : Store} {base : Handle} {gen : BitVec 32} {ws : List (BitVec 64)} (h : Marks st base gen ws) (b : Blk) (e : Nat) :
+    MemoLE st (Lf st base) false b gen ws e :=
+  fun i hi hg _ l hl => Or.inr (h i hi hg l hl)
 
 end ConLecheX86.Prove.F7.IotaB.Leaf

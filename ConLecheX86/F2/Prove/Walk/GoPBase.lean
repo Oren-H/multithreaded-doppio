@@ -1,6 +1,8 @@
+import ConLecheX86.F2.Prove.Walk.Shut0
 import ConLecheX86.F2.Prove.Walk.GoPLemmas
 import ConLecheX86.F2.Prove.Walk.GoCode
 import ConLecheX86.F2.Prove.Walk.GoModel
+import ConLecheX86.F2.Prove.Walk.ClassRoom
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Walk.GoPBase
@@ -18,6 +20,41 @@ namespace ConLecheX86.F2.Prove.Walk.GoP
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 
 open ConLecheX86.F2.Prove.Walk.GoCode
+
+/-! ## The contract -/
+
+/-- **The contract of `inst_rev_go_p`** at the reservation `dd`, the makers' reservation `dm`: `goMC`'s of a walk without a memo, and the visited node
+fits: it has no variable from the depth and `b` on, `b` at most the live prefix `k`, and the first `b` values are cut at depth 0; and its height class is below
+15 and has its room, so the walk needs no stack guard. `goMC`'s clause of the room below the limit stays, a condition that costs nothing. -/
+def goPC [XHost] (V : Tables2) (dm dd : Nat) : Contract (GoMArgs V) where
+  pre := (goMC V dm false dd).pre
+  args x t := (goMC V dm false dd).args x t ∧
+    (∃ b, b ≤ x.k ∧ x.E.looseBVarsBounded (t.regs.rbp.toBitVec.toNat + b) = true ∧ Wn.Shut0 x.st x.args x.vs.length b) ∧
+    ClassRoom dm dd t.regs.rsp.toBitVec.toNat x.img.us t.regs.rdi.toBitVec.toNat
+  post := (goMC V dm false dd).post
+  res := (goMC V dm false dd).res
+  ends := (goMC V dm false dd).ends
+  acc := (goMC V dm false dd).acc
+
+/-- The walk at every reservation below `dd`: the induction hypothesis of its proof. -/
+def GoBelowP [XHost] (V : Tables2) (dm dd : Nat) : Prop :=
+  ∀ dd', dd' < dd → (goPC V dm dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_p")
+
+/-- **The value `E` fits a visit at the depth `d`** over the values of `x`: no variable from `d + b` on, and the first `b` values are cut at depth 0. -/
+def Fit {V : Tables2} (x : GoMArgs V) (d : Nat) (E : Expr) : Prop :=
+  ∃ b, b ≤ x.k ∧ E.looseBVarsBounded (d + b) = true ∧ Wn.Shut0 x.st x.args x.vs.length b
+
+/-- A child at its parent's own depth fits as the parent does. -/
+theorem Fit.kidS {V : Tables2} {x : GoMArgs V} {d h c : Nat} {v : NodeE} {E Ec : Expr} (hf : Fit x d E) (hd : x.st.decodeE h = some E)
+    (hv : x.st.viewE? h = some v) (hk : GoN.KidS v c) (hc : x.st.decodeE c = some Ec) : Fit x d Ec := by
+  obtain ⟨b, hb, hE, hs⟩ := hf
+  exact ⟨b, hb, GoN.kid_boundS hd hv hk hc hE, hs⟩
+
+/-- A child one deeper, a binder's body, fits there. -/
+theorem Fit.kid {V : Tables2} {x : GoMArgs V} {d h c : Nat} {v : NodeE} {E Ec : Expr} (hf : Fit x d E) (hd : x.st.decodeE h = some E)
+    (hv : x.st.viewE? h = some v) (hk : GoM.Kid v c) (hc : x.st.decodeE c = some Ec) : Fit x (d + 1) Ec := by
+  obtain ⟨b, hb, hE, hs⟩ := hf
+  exact ⟨b, hb, by rw [show d + 1 + b = d + b + 1 by omega]; exact GoN.kid_bound hd hv hk hc hE, hs⟩
 
 /-! ## The state between children -/
 
@@ -76,10 +113,6 @@ inductive Cut (V : Tables2)
   | app_a (f a f' : Nat) (y : Mid V)
   | app_t (f a f' w : Nat) (y : Mid V)
   | bvar
-  | lower (i : Nat)
-  | re_p (i : Nat)
-  | wrap (i : Nat)
-  | re_m (i : Nat) (g : BitVec 32) (ws : List (BitVec 64))
   | bin (lam : Bool)
   | bin_tv (lam : Bool) (ty b : Nat)
   | bin_t (lam : Bool) (ty b : Nat) (y : Mid V)
@@ -123,29 +156,13 @@ abbrev AppRegs (t s : MachineData) : Prop :=
   t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 ∧ s.regs.rbp = t.regs.rbp ∧ s.regs.r12 = t.regs.r12 ∧
     s.regs.r13 = t.regs.r13 ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s
 
-/-- The registers after the bvar arm's pushes (`k`, the cell, a pad word): `rsp = t.rsp - 24`, the callee-saved
-ones (the depth `rbp`) kept. -/
-abbrev ReRegs (t s : MachineData) : Prop :=
-  t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 ∧ Kraken.X64.SysV.SavedRegs t s ∧
-    s.df = false ∧ Kept t s
-
-/-- The guard passed. -/
-abbrev Past {V : Tables2} (x : GoMArgs V) (t : MachineData) : Prop := x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat
-
-/-- The re-entry's facts: the node is `bvar i`, `j = i - d` in the live prefix, not 0, its argument `w` not cut. -/
-abbrev ReFacts {V : Tables2} (x : GoMArgs V) (t : MachineData) (i w : Nat) : Prop :=
-  x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.bvar i) ∧ i - dep t < x.k ∧
-    i - dep t ≠ 0 ∧
-    x.args[x.vs.length - 1 - (i - dep t)]? = some w ∧
-    lbrCut x.st w (dep t) = false
-
 variable [XHost]
 
 /-- The memory at the entry and at an arm head. -/
 def EntryMem (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t s : MachineData) :
     SepProp :=
   (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
-    ((goMC V dm false dd).pre x t.noMem ∗ R)
+    ((goPC V dm dd).pre x t.noMem ∗ R)
 
 /-- The memory in a compound frame (`rsp = t.rsp - 24`). -/
 def FrameMem {V : Tables2} (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t s : MachineData)
@@ -162,16 +179,6 @@ def AppMem {V : Tables2} (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (
     memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 8)) (dd - 8) ∗
     ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ (MidCells s.regs.r15.toBitVec s.regs.r14.toBitVec x y ∗ R)
 
-/-- The memory after the bvar arm's pushes (`rsp = t.rsp - 24`): the caller's `r13` pushed at `rsp`, the room below
-it, the pushed cell `x.c48` and prefix `k`, the return address; `S_IR_K = j`, the cell 3840 holding `kd48 j d`. -/
-def ReMem {V : Tables2} (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (s : MachineData) (j d : Nat)
-    (g : BitVec 32) (ws : List (BitVec 64)) : SepProp :=
-  (s.regs.rsp.toBitVec ↦₆₄ s.regs.r13.toBitVec) ∗
-    memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 24)) (dd - 24) ∗
-    ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ x.c48) ∗ ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ BitVec.ofNat 64 x.k) ∗
-    ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ ra.toBitVec) ∗
-    (MidCells s.regs.r15.toBitVec s.regs.r14.toBitVec { x with k := j } ⟨x.st, x.img, x.vi, g, ws, kd48 j d⟩ ∗ R)
-
 /-- The cut table of `inst_rev_go_p` for the entry `t`, the frame `R`, the return address `ra`. -/
 def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
     Cuts (Cut V) where
@@ -182,8 +189,7 @@ def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) 
     | .app_fw .. => "inst_rev_go_p__app_fw" | .app_av .. => "inst_rev_go_p__app_av"
     | .app_a .. => "inst_rev_go_p__app_a"
     | .app_t .. => "inst_rev_go_p__ntab"
-    | .bvar => "inst_rev_go_p__bvar" | .lower _ => "inst_rev_go_p__lower" | .re_p _ => "inst_rev_go_p__re_p"
-    | .wrap _ => "inst_rev_go_p__wrap" | .re_m .. => "inst_rev_go_p__re_m" | .bin _ => "inst_rev_go_p__bin"
+    | .bvar => "inst_rev_go_p__bvar" | .bin _ => "inst_rev_go_p__bin"
     | .bin_tv .. => "inst_rev_go_p__bin_tv" | .bin_t .. => "inst_rev_go_p__bin_t"
     | .bin_bv .. => "inst_rev_go_p__bin_bv" | .bin_b .. => "inst_rev_go_p__bin_b" | .lett => "inst_rev_go_p__let"
     | .let_t .. => "inst_rev_go_p__let_t" | .let_v .. => "inst_rev_go_p__let_v" | .let_b .. => "inst_rev_go_p__let_b"
@@ -201,58 +207,52 @@ def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) 
     | .app_et f a w => fun s => HeadRegs t s ∧ x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.app f a) ∧
         s.regs.r9.toBitVec = pack f w ∧ x.st.node? (max f w + 3) ≠ some (.e (.app f w)) ∧ w < 2 ^ 32 ∧
         Run x f (dep t) x.st x.st f ∧ Run x a (dep t) x.st x.st w
-    | .app_fw f a y => fun s => AppRegs t s ∧ s.regs.rbx = t.regs.rdi ∧ Past x t ∧
+    | .app_fw f a y => fun s => AppRegs t s ∧ s.regs.rbx = t.regs.rdi ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.app f a) ∧ MidOK x t.regs.r14.toBitVec y ∧
         Run x f (dep t) x.st y.st s.regs.rax.toBitVec.toNat ∧ s.regs.rax.toBitVec.toNat < 2 ^ 32
-    | .app_av f a f' y => fun s => AppRegs t s ∧ s.regs.rbx.toBitVec.toNat = f' ∧ Past x t ∧
+    | .app_av f a f' y => fun s => AppRegs t s ∧ s.regs.rbx.toBitVec.toNat = f' ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.app f a) ∧ MidOK x t.regs.r14.toBitVec y ∧
         Run x f (dep t) x.st y.st f' ∧ f' < 2 ^ 32 ∧ (y.st.decodeE f').isSome ∧
         s.regs.rdi.toBitVec.toNat = a ∧ lbrCut x.st a (dep t) = false ∧ ∃ i, x.st.viewE? a = some (.bvar i)
-    | .app_a f a f' y => fun s => AppRegs t s ∧ s.regs.rbx.toBitVec.toNat = f' ∧ Past x t ∧
+    | .app_a f a f' y => fun s => AppRegs t s ∧ s.regs.rbx.toBitVec.toNat = f' ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.app f a) ∧ MidOK x t.regs.r14.toBitVec y ∧
         (∃ st1, Run x f (dep t) x.st st1 f' ∧ Run x a (dep t) st1 y.st s.regs.rax.toBitVec.toNat) ∧
         f' < 2 ^ 32 ∧ s.regs.rax.toBitVec.toNat < 2 ^ 32 ∧ (y.st.decodeE f').isSome
     | .app_t f a f' w y => fun s => AppRegs t s ∧ s.regs.r9.toBitVec = pack f' w ∧
-        y.st.node? (max f' w + 3) ≠ some (.e (.app f' w)) ∧ Past x t ∧
+        y.st.node? (max f' w + 3) ≠ some (.e (.app f' w)) ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.app f a) ∧ MidOK x t.regs.r14.toBitVec y ∧
         (∃ st1, Run x f (dep t) x.st st1 f' ∧ Run x a (dep t) st1 y.st w) ∧
         f' < 2 ^ 32 ∧ w < 2 ^ 32 ∧ (y.st.decodeE f').isSome
     | .bvar => fun s => EntryRegs t s ∧ ∃ i, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.bvar i)
-    | .lower i => fun s => EntryRegs t s ∧ x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.bvar i) ∧
-        ¬ (i - dep t < x.k)
-    | .re_p i => fun s => ReRegs t s ∧ Past x t ∧ ReFacts x t i s.regs.rdi.toBitVec.toNat
-    | .wrap i => fun s => ReRegs t s ∧ Past x t ∧ ReFacts x t i s.regs.rdi.toBitVec.toNat
-    | .re_m i g ws => fun s => ReRegs t s ∧ Past x t ∧ ReFacts x t i s.regs.rdi.toBitVec.toNat ∧
-        ws.length = aWords ∧ MemoInv x.q x.args x.vs.length x.st g ws ∧ StampsLe g ws
     | .bin lam => fun s => EntryRegs t s ∧
         ∃ ty b, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (binNode lam ty b)
-    | .bin_tv lam ty b => fun s => FrameRegs t s ∧ Past x t ∧
+    | .bin_tv lam ty b => fun s => FrameRegs t s ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (binNode lam ty b) ∧ s.regs.rdi.toBitVec.toNat = ty ∧
         lbrCut x.st ty (dep t) = false ∧ ∃ i, x.st.viewE? ty = some (.bvar i)
-    | .bin_t lam ty b y => fun s => FrameRegs t s ∧ Past x t ∧
+    | .bin_t lam ty b y => fun s => FrameRegs t s ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (binNode lam ty b) ∧ MidOK x t.regs.r14.toBitVec y ∧
         Run x ty (dep t) x.st y.st s.regs.rdi.toBitVec.toNat ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32
-    | .bin_bv lam ty b ty' y => fun s => FrameRegs1 t s ∧ Past x t ∧
+    | .bin_bv lam ty b ty' y => fun s => FrameRegs1 t s ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (binNode lam ty b) ∧ MidOK x t.regs.r14.toBitVec y ∧
         Run x ty (dep t) x.st y.st ty' ∧ s.regs.r12.toBitVec.toNat = ty' ∧ ty' < 2 ^ 32 ∧
         (y.st.decodeE ty').isSome ∧ dep t + 1 < satLbr ∧ s.regs.rdi.toBitVec.toNat = b ∧
         lbrCut x.st b (dep t + 1) = false ∧ ∃ i, x.st.viewE? b = some (.bvar i)
-    | .bin_b lam ty b ty' y => fun s => FrameRegs1 t s ∧ Past x t ∧
+    | .bin_b lam ty b ty' y => fun s => FrameRegs1 t s ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (binNode lam ty b) ∧ MidOK x t.regs.r14.toBitVec y ∧
         (∃ st1, Run x ty (dep t) x.st st1 ty' ∧ Run x b (dep t + 1) st1 y.st s.regs.rdi.toBitVec.toNat) ∧
         s.regs.r12.toBitVec.toNat = ty' ∧ ty' < 2 ^ 32 ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
         (y.st.decodeE ty').isSome ∧ dep t + 1 < satLbr
     | .lett => fun s => EntryRegs t s ∧
         ∃ ty v b, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.letE ty v b)
-    | .let_t ty v b y => fun s => FrameRegs t s ∧ Past x t ∧
+    | .let_t ty v b y => fun s => FrameRegs t s ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.letE ty v b) ∧ MidOK x t.regs.r14.toBitVec y ∧
         Run x ty (dep t) x.st y.st s.regs.rdi.toBitVec.toNat ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32
-    | .let_v ty v b ty' y => fun s => FrameRegs t s ∧ Past x t ∧
+    | .let_v ty v b ty' y => fun s => FrameRegs t s ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.letE ty v b) ∧ MidOK x t.regs.r14.toBitVec y ∧
         (∃ st1, Run x ty (dep t) x.st st1 ty' ∧ Run x v (dep t) st1 y.st s.regs.rdi.toBitVec.toNat) ∧
         s.regs.r12.toBitVec.toNat = ty' ∧ ty' < 2 ^ 32 ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
         (y.st.decodeE ty').isSome
-    | .let_b ty v b ty' v' y => fun s => FrameRegs1 t s ∧ Past x t ∧
+    | .let_b ty v b ty' v' y => fun s => FrameRegs1 t s ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.letE ty v b) ∧ MidOK x t.regs.r14.toBitVec y ∧
         (∃ st1 st2, Run x ty (dep t) x.st st1 ty' ∧
           Run x v (dep t) st1 st2 v' ∧
@@ -262,16 +262,15 @@ def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) 
         dep t + 1 < satLbr
     | .proj => fun s => EntryRegs t s ∧
         ∃ sn i e, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.proj sn i e)
-    | .proj_xv sn i e => fun s => FrameRegs t s ∧ Past x t ∧
+    | .proj_xv sn i e => fun s => FrameRegs t s ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.proj sn i e) ∧ s.regs.rdi.toBitVec.toNat = e ∧
         lbrCut x.st e (dep t) = false ∧ ∃ j, x.st.viewE? e = some (.bvar j)
-    | .proj_x sn i e y => fun s => FrameRegs t s ∧ Past x t ∧
+    | .proj_x sn i e y => fun s => FrameRegs t s ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.proj sn i e) ∧ MidOK x t.regs.r14.toBitVec y ∧
         Run x e (dep t) x.st y.st s.regs.rax.toBitVec.toNat ∧ s.regs.rax.toBitVec.toNat < 2 ^ 32
   mem
     | .entry => fun s => Satisfies (EntryMem V dm dd x R ra t s)
     | .bvar => fun s => Satisfies (EntryMem V dm dd x R ra t s)
-    | .lower _ => fun s => Satisfies (EntryMem V dm dd x R ra t s)
     | .bin _ => fun s => Satisfies (EntryMem V dm dd x R ra t s)
     | .lett => fun s => Satisfies (EntryMem V dm dd x R ra t s)
     | .proj => fun s => Satisfies (EntryMem V dm dd x R ra t s)
@@ -292,15 +291,11 @@ def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) 
     | .let_t _ _ _ y => fun s => Satisfies (FrameMem dd x R ra t s y)
     | .let_v _ _ _ _ y => fun s => Satisfies (FrameMem dd x R ra t s y)
     | .let_b _ _ _ _ _ y => fun s => Satisfies (FrameMem dd x R ra t s y)
-    | .re_p i => fun s => Satisfies (ReMem dd x R ra s (i - dep t) (dep t) x.gen x.ws)
-    | .wrap i => fun s => Satisfies (ReMem dd x R ra s (i - dep t) (dep t) (x.gen + 1#32) x.ws)
-    | .re_m i g ws => fun s => Satisfies (ReMem dd x R ra s (i - dep t) (dep t) g ws)
   meas
     | .entry => fun _ => 21
     | .app_g .. => fun _ => 20 | .app_gc .. => fun _ => 19 | .app_e .. => fun _ => 17 | .app_et .. => fun _ => 16 | .app_fw .. => fun _ => 18
     | .app_av .. => fun _ => 17 | .app_a .. => fun _ => 16 | .app_t .. => fun _ => 15
-    | .bvar => fun _ => 19 | .lower _ => fun _ => 18 | .re_p _ => fun _ => 18 | .wrap _ => fun _ => 18
-    | .re_m .. => fun _ => 17
+    | .bvar => fun _ => 19
     | .bin _ => fun _ => 19 | .bin_tv .. => fun _ => 18 | .bin_t .. => fun _ => 17 | .bin_bv .. => fun _ => 16
     | .bin_b .. => fun _ => 15
     | .lett => fun _ => 19 | .let_t .. => fun _ => 18 | .let_v .. => fun _ => 17 | .let_b .. => fun _ => 16
@@ -308,18 +303,18 @@ def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) 
 
 /-! ## The contract's fields in rewriting form -/
 
-theorem goMC_pre (V : Tables2) (dm : Nat) (memo : Bool) (dd : Nat) (x : GoMArgs V) (t : MachineData) :
-    (goMC V dm memo dd).pre x t = StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
+theorem goPC_pre (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (t : MachineData) :
+    (goPC V dm dd).pre x t = StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
       V.cells t.regs.r14.toBitVec x.vi ∗ WalkCellsM t.regs.r14.toBitVec x.toGoArgs x.gen x.ws x.c48 := rfl
 
-theorem goMC_post (V : Tables2) (dm : Nat) (memo : Bool) (dd : Nat) (x : GoMArgs V) (t s : MachineData) :
-    (goMC V dm memo dd).post x t s = (∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ gen' : BitVec 32,
+theorem goPC_post (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (t s : MachineData) :
+    (goPC V dm dd).post x t s = (∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ gen' : BitVec 32,
     ∃∗ ws' : List (BitVec 64), ∃∗ c' : BitVec 64,
     ⌜instRevGoF2 memoNever x.args x.vs.length x.k t.regs.rdi.toBitVec.toNat t.regs.rbp.toBitVec.toNat
         { st := x.st } = some (s.regs.rax.toBitVec.toNat, { st := st' }) ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
       ws'.length = aWords ∧ (x.mi = true → MemoInv x.q x.args x.vs.length st' gen' ws') ∧ StampsLe gen' ws' ∧
-      c' = x.c48 ∧ (memo = true → gen' = x.gen) ∧ (memo = false → Shut x.st x.args → gen' = x.gen ∧ ws' = x.ws)⌝ ∗
+      c' = x.c48 ∧ (false = true → gen' = x.gen) ∧ (false = false → Shut x.st x.args → gen' = x.gen ∧ ws' = x.ws)⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
       WalkCellsM t.regs.r14.toBitVec x.toGoArgs gen' ws' c')) := rfl
 
@@ -335,7 +330,7 @@ theorem sat_open6 {α β γ δ ε ζ : Type} {A F : SepProp} {φ : α → β →
   rw [sepConj_assoc (⌜φ a b c d e f⌝), sepConj_pure_left_comm, pure_sepConj] at hh
   exact ⟨a, b, c, d, e, f, hh.1, h, hh.2, hk⟩
 
-/-- Opening `goMC`'s post (six witnesses) under `wpS`. -/
+/-- Opening `goPC`'s post (six witnesses) under `wpS`. -/
 theorem wpS_open6 {α β γ δ ε ζ : Type} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
     {s : MachineData} {A F : SepProp} {φ : α → β → γ → δ → ε → ζ → Prop}
     {C : α → β → γ → δ → ε → ζ → SepProp}
@@ -349,7 +344,7 @@ theorem wpS_open6 {α β γ δ ε ζ : Type} {p : Program} {Q : MachineData → 
 theorem exh_out {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
     (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false) (hkept : Kept t st)
     (hm : st.dmem ⊨ anyHeap ∗ R) :
-    (goMC V dm false dd).Outcome dd x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ :=
+    (goPC V dm dd).Outcome dd x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ :=
   Or.inr ⟨⟨rfl, h14, h15, hdf, hkept⟩, hm⟩
 
 theorem ret_out {V : Tables2} {dm dd : Nat} (hdd : dd < 2 ^ 64) {x : GoMArgs V} {R : SepProp} {ra : Int64}
@@ -362,12 +357,12 @@ theorem ret_out {V : Tables2} {dm dd : Nat} (hdd : dd < 2 ^ 64) {x : GoMArgs V} 
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
       (MidCells t.regs.r15.toBitVec t.regs.r14.toBitVec x y ∗ R)) :
-    (goMC V dm false dd).Outcome dd x R ra t ⟨st, ra⟩ := by
+    (goPC V dm dd).Outcome dd x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
   apply sysv_ret_mem (by omega)
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_right
     (sepConj_mono_left ?_))) hm
-  rw [goMC_post]
+  rw [goPC_post]
   exact Entails.sepExists_right y.st (Entails.sepExists_right y.img (Entails.sepExists_right y.vi
     (Entails.sepExists_right y.gen (Entails.sepExists_right y.ws (Entails.sepExists_right y.c48
       (SepProp.pure_intro ⟨hrun, hy.ok, hy.vok, hy.vacc, hy.grow, hy.wl, hy.mi, hy.sl, hy.c48,
@@ -383,34 +378,39 @@ structure XOK {V : Tables2} (dm : Nat) (x : GoMArgs V) : Prop where
   q : x.q = Rest.none
 
 theorem XOK.of_args {V : Tables2} {dm : Nat} {dd : Nat} {x : GoMArgs V} {t : MachineData}
-    (h : (goMC V dm false dd).args x t) : XOK dm x := by
-  obtain ⟨-, -, -, hkn, -, -, htop, -, -, -, -, -, hwb, -, -, -, hlim, -, -, hr⟩ := h
+    (h : (goPC V dm dd).args x t) : XOK dm x := by
+  obtain ⟨⟨-, -, -, hkn, -, -, htop, -, -, -, -, -, hwb, -, -, -, hlim, -, -, hr⟩, -⟩ := h
   exact ⟨hkn, htop, hwb, hlim, hr.1 rfl⟩
 
 theorem MidOK.init {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {t : MachineData}
-    (h : (goMC V dm false dd).args x t) (ha : (goMC V dm false dd).acc x t) :
+    (h : (goPC V dm dd).args x t) (ha : (goPC V dm dd).acc x t) :
     MidOK x t.regs.r14.toBitVec (Mid.of x) := by
-  obtain ⟨hok, hvok, hAD, -, -, -, -, -, -, -, -, hwl, -, -, hmi, hsl, -, -, -⟩ := h
+  obtain ⟨⟨hok, hvok, hAD, -, -, -, -, -, -, -, -, hwl, -, -, hmi, hsl, -, -, -⟩, -⟩ := h
   exact ⟨hok, hvok, ha.2.1, Grow2.refl _, hwl, hmi, hsl, Ext.refl _, hAD, rfl, hAD, fun _ => ⟨rfl, rfl⟩⟩
 
+/-- The arguments of a child's walk (same `mi`), at the call's entry `u` (depth in `u.rbp`); the child fits there (`hf`) and has its
+room (`hcl`). -/
 theorem child_args {V : Tables2} {dm dd' : Nat} {x : GoMArgs V} (hx : XOK dm x) {S : BitVec 64} {y : Mid V}
     (hy : MidOK x S y) {Ec : Expr} {u : MachineData}
     (hdi : u.regs.rdi.toBitVec.toNat < 2 ^ 32) (hdec : y.st.decodeE u.regs.rdi.toBitVec.toNat = some Ec)
     (hbp : u.regs.rbp.toBitVec.toNat < satLbr)
     (hcut : lbrCut y.st u.regs.rdi.toBitVec.toNat u.regs.rbp.toBitVec.toNat = false)
-    (hst : x.lim.toNat ≤ u.regs.rsp.toBitVec.toNat → u.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd' + x.lim.toNat) :
-    (goMC V dm false dd').args (child x y Ec) u := by
-  dsimp only [goMC, child]
-  exact ⟨hy.ok, hy.vok, hy.ad, hx.kn, fun h => absurd h (by decide), fun h => absurd h (by decide), hx.top, hdi,
+    (hst : x.lim.toNat ≤ u.regs.rsp.toBitVec.toNat → u.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd' + x.lim.toNat)
+    (hf : Fit x u.regs.rbp.toBitVec.toNat Ec)
+    (hcl : ClassRoom dm dd' u.regs.rsp.toBitVec.toNat y.img.us u.regs.rdi.toBitVec.toNat) :
+    (goPC V dm dd').args (child x y Ec) u := by
+  obtain ⟨b, hb, hE, hs⟩ := hf
+  dsimp only [goPC, goMC, child]
+  exact ⟨⟨hy.ok, hy.vok, hy.ad, hx.kn, fun h => absurd h (by decide), fun h => absurd h (by decide), hx.top, hdi,
     hdec, hbp, hcut, hy.wl, hx.wb, fun h => absurd h (by decide), hy.mi, hy.sl, hx.lim, hst,
-    fun h => absurd h (by decide), RestOK.of_none hx.q _ _ _ _⟩
+    fun h => absurd h (by decide), RestOK.of_none hx.q _ _ _ _⟩, ⟨b, hb, hE, hs.ext hy.ad0 hy.ext⟩, hcl⟩
 
 /-- The access facts of a child's walk. -/
 theorem child_acc {V : Tables2} {dm dd' : Nat} {x : GoMArgs V} {y : Mid V} {u : MachineData} {Ec : Expr}
     (hy : MidOK x u.regs.r14.toBitVec y) (hsa : StoreAcc2 u.regs.r15.toBitVec u.regs.r14.toBitVec x.img)
     (hwT : WrOK x.wbase (8 * aWords)) (hrA : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length)) :
-    (goMC V dm false dd').acc (child x y Ec) u := by
-  dsimp only [goMC, child]
+    (goPC V dm dd').acc (child x y Ec) u := by
+  dsimp only [goPC, goMC, child]
   exact ⟨hsa.of_grow hy.grow, hy.vacc, hwT, hrA⟩
 
 /-- **After a child's walk**: the state after it is a state between children, the child's run is the model's
@@ -462,7 +462,7 @@ theorem ret_frame {V : Tables2} {dm dd : Nat} (hdd : dd < 2 ^ 64) (h24 : 24 ≤ 
     (hm : st.dmem ⊨ (r ↦₆₄ t.regs.r12.toBitVec) ∗ memRegion (r - BitVec.ofNat 64 (dd - 8 - 8 - 8)) (dd - 8 - 8 - 8) ∗
       ((r + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((r + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((r + 24#64) ↦₆₄ ra.toBitVec) ∗
       (MidCells t.regs.r15.toBitVec t.regs.r14.toBitVec x y ∗ R)) :
-    (goMC V dm false dd).Outcome dd x R ra t ⟨st, ra⟩ := by
+    (goPC V dm dd).Outcome dd x R ra t ⟨st, ra⟩ := by
   refine ret_out hdd y hrsp hdf hsaved hkept hrun hy ?_
   rw [hr]
   refine Satisfies.mono ?_ hm
@@ -484,7 +484,7 @@ theorem ret_app {V : Tables2} {dm dd : Nat} (hdd : dd < 2 ^ 64) (h8 : 8 ≤ dd) 
     (hy : MidOK x t.regs.r14.toBitVec y)
     (hm : st.dmem ⊨ (r ↦₆₄ c) ∗ memRegion (r - BitVec.ofNat 64 (dd - 8)) (dd - 8) ∗ ((r + 8#64) ↦₆₄ ra.toBitVec) ∗
       (MidCells t.regs.r15.toBitVec t.regs.r14.toBitVec x y ∗ R)) :
-    (goMC V dm false dd).Outcome dd x R ra t ⟨st, ra⟩ := by
+    (goPC V dm dd).Outcome dd x R ra t ⟨st, ra⟩ := by
   refine ret_out hdd y hrsp hdf hsaved hkept hrun hy ?_
   rw [hr]
   refine Satisfies.mono ?_ hm

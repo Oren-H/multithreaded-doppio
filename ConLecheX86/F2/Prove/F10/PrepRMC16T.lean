@@ -7,6 +7,7 @@ import ConLecheX86.F2.Prove.F10.PrepCC16
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenSlots
 
 open Kraken.X64
 
@@ -31,7 +32,7 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
     ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, ⟨h9, h10, h11, h12, h13⟩, hr6, hrN, ⟨hcl, hcd⟩, hpk,
     ⟨nP, hd0⟩, hnm, hnml, hrdi, hb18, ⟨p, hrsi, hpt, hr8, hmems⟩⟩ := hpre
   have hS := hsa.1
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hDw : WrOK x.d.db (8 * x.d.dw.length) := hda.2.1
   have hKw : WrOK x.d.bb (8 * x.d.bw.length) := hda.2.2
   have hOw : WrOK x.o.ob (4 * cs.length) := by rw [hcl]; exact hoa
@@ -50,7 +51,8 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
   have a8 := rm_addr _ _ p 8 hrsi (by omega)
   have a20 := rm_addr _ _ p 20 hrsi (by omega)
   have hRs : WrOK s.regs.rsi.toBitVec (8 * x.d.bw.length - 8 * p) := hKw.within (by rw [a0]; omega)
-  xrun hk
+  xstep 5
+  rotate_left
   · xend; exact prep_endT (Or.inr (Or.inr rfl)) h14 h15 hdf hkept (by give_mem hm)
   · rename_i hz h4
     have h4' : 4 ≤ s.regs.r8.toBitVec.toNat := by
@@ -67,7 +69,7 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
     obtain ⟨hn3, hfl⟩ := hkf _ hd0mem blk[nm.length].cv.name
       (show _ ∈ blk.map (·.cv.name) from List.mem_map.mpr ⟨_, List.getElem_mem hlt, rfl⟩)
     have j8 : (8 * p + 8) / 8 = p + 1 := by omega
-    xrun hk
+    xstep 1
     simp only [a8, j8]
     have hrdx : BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.bw.getD (p + 1) 0#64)) =
         BitVec.ofNat 64 blk[nm.length].cv.name := by
@@ -91,7 +93,10 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
     have j0 : 8 * p / 8 = p := by omega
     have j20 : (8 * p + 20) / 8 = p + 2 := by omega
     have j20m : (8 * p + 20) % 8 = 4 := by omega
-    xrun hk
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hBw (fun hU => ?_)
+    obtain ⟨rf, af⟩ := hU.low8 (BitVec.ofNat 64 n) 20 5 rfl (by rw [hnmN]; omega)
+    xstep 5
+    rotate_left
     · rename_i hja
       simp only [i2, j1, j2, hnmN, Nat.reduceMul, ra_flag] at hja ⊢
       obtain ⟨hF1, hF6⟩ := ra_ja _ hF32 hja
@@ -124,6 +129,7 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
            have hl6 := hcl
            have hd6 := hcd
            rm_leaf cs)
+    xrun hk
     all_goals first
       | (xend; exact prep_endT (Or.inr (Or.inr rfl)) h14 h15 hdf hkept (by give_mem hm))
       | (rename_i hja hkind hjb
@@ -133,7 +139,8 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
          have hl6 := hcl
          have hd6 := hcd
          rm_leaf cs)
-  · rename_i hz
+  · xrun hk
+    rename_i hz
     have hz2 : s.regs.rdi.toBitVec.toNat = 0 := by rw [hz]; rfl
     have hl : nm.length = blk.length := by omega
     rw [hl, List.take_length] at hnm

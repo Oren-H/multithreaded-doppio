@@ -3,7 +3,6 @@ import ConLecheX86.Prove.Walk.Memo
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.Store.MakersVC
 import ConLecheX86.Prove.Store.AccGrow
-import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.Prove.Store.MkApp
 import X86WP.Loop.Tactic
 import X86WP.Mech.Conseq

@@ -37,13 +37,13 @@ theorem r_aLit {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hn
   have hh1 : h1 < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hok.wf2 (show LiveE σc.store h1 from hl1)
   have hb32 : b < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hok.wf2 (show LiveE σc.store b from hbl)
   have hop : op.ctorIdx < 2 ^ 32 := by have := ctorIdx_le op; omega
-  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 1048576 := rfl; omega
-  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 1048576 := rfl; omega
+  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
+  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    rw [hsp24, sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 1048576 := rfl; omega)
+    rw [hsp24, sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 331776 := rfl; omega)
   have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by omega) hal
   have hneedC : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    rw [hsp24, sub24_nat _ (by omega)]; have : cStackSlack = 1048576 := rfl; omega
+    rw [hsp24, sub24_nat _ (by omega)]; have : cStackSlack = 331776 := rfl; omega
   have hfr : StackAt 24 t.regs.rsp.toBitVec := harea.guard h24t
   obtain ⟨hfrR0, hfrW0⟩ := hfr
   have hfrR : RdOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrR0
@@ -91,7 +91,7 @@ theorem r_aLit {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hn
     have hG2 : KGeom V x.x x2 := hG.trans hgeom2
     have hacc2 : KAcc V x.S x.B x2 := hacc.of_geom hgeom2
     have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
-      rw [h15']; exact RdOK.of_wr hacc2.1.2.1
+      rw [h15']; exact hacc2.1.2.1
     have hH2 : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x2.hs.length) := by
       rw [h14']; exact hacc2.2.2.2.1
     have hax2' : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by

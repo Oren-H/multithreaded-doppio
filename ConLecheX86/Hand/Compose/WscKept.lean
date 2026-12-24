@@ -30,7 +30,7 @@ word and the other five tenants. -/
 def irTailT (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 3840#64) ↦₆₄ k.irK48) ∗ tblCells S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗
     FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
-    FrXs.cells S k.mem.fr.xs
+    FrXs.cells S k.mem.fr.xs ∗ FrCtx.cells S k.mem.fr.ctx ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later
 
 /-- **The last atom of the kept cells is the table's tenant's cells and the rest.** -/
 theorem irTailW_split (S : BitVec 64) (k : KeptW) :
@@ -57,7 +57,7 @@ theorem keptOK_T {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe : 
 theorem memSame_T {k : KeptW} {g : BitVec 32} {ws : List (BitVec 64)} {f : FrWsc.Img}
     (hf : FrWsc.Same k.mem.fr.wsc f) : MemSame k.mem (keptT k g ws f).mem :=
   ⟨TblSame.refl k.mem, FrLpu.Same.refl _, FrLx.Same.refl _, hf, FrLlq.Same.refl _, FrPwm.Same.refl _,
-    FrXs.Same.refl _⟩
+    FrXs.Same.refl _, FrCtx.Same.refl _, FrAsk.Same.refl _, FrHome.Same.refl _, FrLater.Same.refl _⟩
 
 /-- The tenant's clause out of the kept clause over the map. -/
 theorem ok_wsc {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe : EnvV}

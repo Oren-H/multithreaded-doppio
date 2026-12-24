@@ -2,7 +2,6 @@
 import ConLecheX86.F2.Prove.F9.PinsB.LitShapeVals
 import ConLeche.Kernel.FEnv
 import ConLeche.Verify.EnvPreds
-
 open ConLeche
 
 namespace ConLecheX86.F2.Prove.F9.PinsB.LitShape

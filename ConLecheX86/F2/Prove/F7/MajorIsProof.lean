@@ -15,6 +15,7 @@ import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86Text.F2
 
 open Kraken.X64
 

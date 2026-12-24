@@ -32,8 +32,6 @@ variable [XHost]
 
 end Sigs
 
-/-! ## The knot form with one more entry clause on the ghost (`rmCA`) and its call rule -/
-
 section RmCA
 
 variable (V : KView) [XHost]

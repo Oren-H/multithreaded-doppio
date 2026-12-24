@@ -1,7 +1,5 @@
 import ConLecheX86.F2.Prove.F11.NestState.CtorNfC
 import ConLecheX86.F2.Prove.F11.TierKeepW
-import ConLecheX86.Prove.F11.NestState.CtorNfC
-import ConLecheX86.Prove.F11.TierKeepW
 import ConLecheX86.F2.Gen.OpenIf
 
 open Kraken.X64

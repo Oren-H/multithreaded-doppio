@@ -51,7 +51,7 @@ theorem r_entry_p1 (w121_hcut : r_entry_G2) {k : Nat} (hk : XInfixAt ConLecheX86
     ⟨hacc, -, harea⟩⟩ := hpre
   have ha32 : x.a.a < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep.1.wf
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc.1.1
   simp only [KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
   rw [← h14, ← h15, ← hsp]
@@ -76,7 +76,7 @@ theorem r_entry_p1 (w121_hcut : r_entry_G2) {k : Nat} (hk : XInfixAt ConLecheX86
   have hal' : (s.regs.rsp.toBitVec - 104#64).toNat % 16 = 0 := by omega
   have hlo8 : x.lo.toNat + 8 ≤ (s.regs.rsp.toBitVec - 104#64).toNat := by omega
   have hsA := hacc.1
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hsA.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hsA.2.1
   have hspb : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
   have hbxr : s.regs.rbx = t.regs.rbx := hsaved.1
   have hbpr : s.regs.rbp = t.regs.rbp := hsaved.2.1

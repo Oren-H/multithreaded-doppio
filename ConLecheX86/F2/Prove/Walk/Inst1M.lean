@@ -9,9 +9,6 @@ import ConLecheX86.F2.Prove.Walk.GoCode
 import ConLecheX86.F2.Prove.Walk.GoModel
 import ConLecheX86.F2.Prove.Walk.InstRevStable
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import Kraken.X64.Parser
-import X86WP.Core
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Spine
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
@@ -65,9 +62,9 @@ def inst1C (V : Tables2) (dm dd : Nat) : Contract (Args V) where
     t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧ x.st.decodeE t.regs.rdi.toBitVec.toNat = some x.E ∧
     t.regs.rsi.toBitVec.toNat < 2 ^ 32 ∧ (x.st.decodeE t.regs.rsi.toBitVec.toNat).isSome ∧
     x.ws.length = aWords ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧ StampsLe x.gen x.ws ∧
-    48 + dm ≤ x.lim.toNat ∧ 32 ≤ dd ∧ 32 ≤ t.regs.rsp.toBitVec.toNat ∧
+    720 + dm ≤ x.lim.toNat ∧ 32 ≤ dd ∧ 32 ≤ t.regs.rsp.toBitVec.toNat ∧
     t.regs.r14.toBitVec.toNat + 468 < 2 ^ 64 ∧
-    (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd + x.lim.toNat)
+    (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + 720 + dm ≤ dd + x.lim.toNat)
   post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ tp : BitVec 64, ∃∗ kk : BitVec 64,
     ∃∗ one : BitVec 32, ∃∗ gen' : BitVec 32, ∃∗ ws' : List (BitVec 64), ∃∗ c' : BitVec 64,
     ⌜inst1WF2 x.st t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat t.regs.rdx.toBitVec.toNat =
@@ -290,10 +287,6 @@ theorem argsDec1 {st : Store} {r : BitVec 64} {Ev : Expr} (h : r.toNat < 2 ^ 32)
 
 omit [XHost] in
 theorem a468 (r : BitVec 64) : r + 468#64 - BitVec.ofNat 64 (4 * 1) = r + 464#64 := by bv_omega
-
-omit [XHost] in
-/-- The cell 3840 at the walk call holds `k48 1` or-ed with the depth's word (`movl $1, %r8d; shlq $48, %r8`). -/
-theorem k48_one : k48 1 = 281474976710656#64 := by decide
 
 omit [XHost] in
 theorem top468 {r : BitVec 64} (h : r.toNat + 468 < 2 ^ 64) : 4 * 1 ≤ (r + 468#64).toNat := by

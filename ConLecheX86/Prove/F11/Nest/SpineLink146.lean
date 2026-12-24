@@ -41,7 +41,6 @@ section Spine
 variable (T : TierI)
 
 open ConLecheX86.Prove.F5.Spine (numArgsS_app numArgsS_other app_kids)
-open ConLecheX86.Prove.F11.G4T.IbTargetMajorOf (tagOf_app tagOf_other viewApp_app)
 
 /-- A handle whose spine count is defined is live. -/
 theorem liveE_of_numArgsS {st : Store} {h : Handle} {n k : Nat} (hk : Red.numArgsS st h n = some k) :

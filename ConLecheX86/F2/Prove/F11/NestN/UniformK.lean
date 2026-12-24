@@ -35,6 +35,7 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -45,12 +46,13 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 
+open ConLecheX86.F2.Store.Given (wpS_frame wpS_rd rd_pair acc_unit)
 namespace ConLecheX86.F2.Prove.F11.NestN
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.NestN
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.Nest (NctxFix NsRO)
-open ConLecheX86.F2.Prove.F11.NestN.UniCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.NestN.UniCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 section KC
@@ -132,7 +134,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k) (a : IArgs T UA) (R : SepProp)
   refine wpS_spure fun ⟨hnc, hcs⟩ => ?_
   simp only [KnotWords, LimitCell]
   rw [show a.S + 56#64 = s.regs.r14.toBitVec + 56#64 by rw [h14], ← hsp]
-  xrun hk
+  xstep 3
   case ht =>
     xend
     exact uniK_out_end T (sig := uniSig) (m := fun x _ => @nestUniformF2 RState T.I x.ctx x.css) GiveUp.exhausted
@@ -149,7 +151,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k) (a : IArgs T UA) (R : SepProp)
     xcut (.loop ⟨0, a.σ, a.x, a.φ, cw, cc, a.rt⟩)
     · unfold LoopRegsK
       refine ⟨?_, hdi, ?_, hdx, Nat.zero_le _, h13, h14', h15', hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩,
-        by rw [← hsp]; exact hal, ?_, hnc, hcs, rfl, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+        by rw [← hsp]; exact hal, ?_, hnc, hcs, rfl, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
         Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom, hra, rfl⟩
       · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
       · rw [hsi]; simp
@@ -199,7 +201,9 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (n1 n2 n3 : Nat) (h1 : n1 + 128
   have hXr : RdOK s.regs.rbx.toBitVec 88 := hrbx ▸ hXrd
   simp only [LoopMem, XOpen]
   rw [← hrbx]
-  xrun hk
+  xstep 8
+  focus xrun hk
+  rotate_left 1
   case ht =>
     rename_i hz
     have hz' : s.regs.r12.toBitVec = 0#64 := by assumption
@@ -324,11 +328,14 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (n1 n2 n3 : Nat) (h1 : n1 + 128
         rw [hL, List.length_drop]; exact hbacc'.sub _ _ (by omega)
       have hdb : 1 ≤ (a.a.b.bw.drop l).length := by rw [List.length_drop]; omega
       have hB15 : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
-      have hB8 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB15 ▸ RdOK.of_wr hA1.1.2.1
+      have hB8 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB15 ▸ hA1.1.2.1
       simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
       rw [show (X86WP.Heap.pointsToWords32 a.B x1.img.us) = (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x1.img.us) by rw [hB15]]
-      xrun hk
+      xnorm
+      refine wpS_frame (A := (s.regs.rbx.toBitVec ↦₆₄ᵣ* g.cw) ∗ (s.regs.rbp.toBitVec ↦₆₄ᵣ* List.drop (3 * g.i) g.cc) ∗ ((List.drop (3 * g.i) g.cc).getD 2 0#64 ↦₆₄ᵣ* List.drop l a.a.b.bw) ∗ (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x1.img.us)) (by xent) (fun F0 hF0 => ?_)
+      xstep 7
       case ht =>
+        subst hF0
         xend
         exact uniK_out_end T (sig := uniSig) (m := fun x _ => @nestUniformF2 RState T.I x.ctx x.css) GiveUp.reject
           h14 h15 (by first | rfl | exact hdf) hkept (by udrop (any_frame hm))
@@ -348,7 +355,11 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (n1 n2 n3 : Nat) (h1 : n1 + 128
           BitVec.ofNat 64 a.a.ctx.lvls := by
         apply BitVec.eq_of_toNat_eq; rw [hlvN, BitVec.toNat_ofNat]; omega
       have hev : (BitVec.ofNat 64 a.a.ctx.lvls).toNat = a.a.ctx.lvls := by rw [BitVec.toNat_ofNat]; omega
+      xnorm
+      have a8 := acc_unit (i := BitVec.setWidth 64 (BitVec.setWidth 32 (g.cw.getD 7 0#64 >>> 32))) 8 8 hB8 (by omega) (by omega)
+      refine wpS_rd (rd_pair (B := s.regs.r15.toBitVec) (i := BitVec.setWidth 64 (BitVec.setWidth 32 (g.cw.getD 7 0#64 >>> 32))) (us := x1.img.us) 8 2 (by xent) rfl (by omega)) (fun g8 => ?_)
       xrun hk
+      subst hF0
       rw [hlvB]
       xrun hk
       have hw1' : u64At x1.img.us ((BitVec.ofNat 64 a.a.ctx.lvls).toNat + 2) = BitVec.ofNat 64 usL.length := by
@@ -417,7 +428,10 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (n1 n2 n3 : Nat) (h1 : n1 + 128
         have hR2 : KRep T.V a.fe x2 σ2 := hrep2
         clear hm2 hres2 hrep2 hgeo2 hext2 hφ2
         have hv2 : v2 < 2 ^ 32 := by have := ConLecheX86.F2.Prove.F7.LiveE.lt32 hR2.1.wf2 hr2.2; simpa [Handle] using this
+        xnorm
+        refine wpS_frame (A := (s.regs.rbx.toBitVec ↦₆₄ᵣ* g.cw)) (by xent) (fun F0 hF0 => ?_)
         xrun hk
+        subst hF0
         have hr8 : (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec)).toNat = v2 := by
           rw [zx_toNat, BitVec.toNat_setWidth, hr2.1]; exact Nat.mod_eq_of_lt hv2
         have hlsd2 : (σ2.store.decodeLs a.a.ctx.lvls).isSome := by
@@ -472,7 +486,10 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (n1 n2 n3 : Nat) (h1 : n1 + 128
           have hO3 : IbRoomOK a.rb rt3 a.rl := hroom3
           have hE3 : x3.env = x2.env := hxp3
           clear hm3 hrep3 hgeo3 hka3 hext3 hφ3 hrt3 hroom3 hxp3
+          xnorm
+          refine wpS_frame (A := (s.regs.rbx.toBitVec ↦₆₄ᵣ* g.cw)) (by xent) (fun F0 hF0 => ?_)
           xrun hk
+          all_goals subst hF0
           case ht =>
             xend
             exact uniK_out_end T (sig := uniSig) (m := fun x _ => @nestUniformF2 RState T.I x.ctx x.css)
@@ -588,15 +605,6 @@ theorem uni_meets_codeK {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.NestN.
     (fun | .entry => Uni.Keep.r_entryK T hk x R ra t
          | .loop g => Uni.Keep.r_loopK T hk n1 n2 n3 h1 h2 h3 hpd hilp hcc hocc x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
-
-theorem uni_meetsK {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_uniform k) (n1 n2 n3 : Nat)
-    (h1 : n1 + 128 ≤ cStackSlack) (h2 : n2 + 128 ≤ cStackSlack) (h3 : n3 + 128 ≤ cStackSlack)
-    (hpd : (pdKC T).Meets 0 (Kraken.Labels.label! "ib_pi_doms_occ"))
-    (hilp : (instLPK T n1).Meets 0 (Kraken.Labels.label! "inst_lparams"))
-    (hcc : (ConLecheX86.F2.Prove.F11.Nest.nccKC T n2).Meets 0 (Kraken.Labels.label! "ib_nest_canon_crest"))
-    (hocc : (nestOccKR T n3).Meets 0 (Kraken.Labels.label! "ib_nest_occ")) :
-    (uniKC T).Meets 0 (Kraken.Labels.label! "ib_nest_uniform") :=
-  uni_meets_codeK T (ConLecheX86.F2.Prove.F11.NestN.UniCode.code_eq_text ▸ hk) n1 n2 n3 h1 h2 h3 hpd hilp hcc hocc
 
 end ResultK
 

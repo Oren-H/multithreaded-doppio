@@ -12,7 +12,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells DeclImg)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells DeclImg)
 open ConLecheX86.Model.StrGate
 
 namespace ConLecheX86.F2.Prove.F9.Sg.Try
@@ -167,7 +167,7 @@ structure ArgOK (x : AArgsR A TryA) (t : MachineData) : Prop where
   own : x.a.own = false → x.a.sps = x.a.b.q.proofs.getD x.a.b.f [] ∧ x.a.P = blk W x.a + 32#64
   lo : A.LoOK x.g x.lo
   room : x.lo.toNat + 1280 ≤ t.regs.rsp.toBitVec.toNat
-  acc : A.Acc x.S x.B ∧ DeclAcc x.S x.d
+  acc : A.Acc x.S x.B ∧ DeclRd x.S x.d
   rdT : RdOK x.a.T 32
   rdP : x.a.own = true → RdOK x.a.P (8 * x.a.sps.length)
   area : StackArea x.lo t.regs.rsp.toBitVec

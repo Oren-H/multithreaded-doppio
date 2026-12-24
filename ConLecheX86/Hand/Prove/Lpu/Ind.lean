@@ -61,9 +61,20 @@ theorem lpu_below (hreg : URegions) :
       exact (ucuts x R ra t).runs_label (hr x R ra t hargs.2.2.2) .em rfl
         ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs.1, hacc, hal, hstk.ret (by decide), hargs.2.1, hargs.2.2.1⟩ hmem
 
+/-- `lpu_go`'s contract for every handle, from the regions. -/
+theorem lpu_go_of (hreg : URegions) : lpuC.Meets 0 (Kraken.Labels.label! "lpu_go") := by
+  intro x R ra t hcall hargs hacc hstk
+  exact (lpu_below hreg (x.h + 1)).1 x R ra t hcall ⟨hargs.1, Nat.lt_succ_self _⟩ hacc hstk
+
 /-- `lpu_go_set`'s contract for every handle, from the regions. -/
 theorem lpu_go_set_of (hreg : URegions) : lpuSetC.Meets 0 (Kraken.Labels.label! "lpu_go_set") := by
   intro x R ra t hcall hargs hacc hstk
   exact (lpu_below hreg (x.h + 1)).2.1 x R ra t hcall ⟨hargs.1, hargs.2.1, Nat.lt_succ_self _⟩ hacc hstk
+
+/-- `lpu_go_m`'s contract for every handle, from the regions. -/
+theorem lpu_go_m_of (hreg : URegions) : lpuMC.Meets 0 (Kraken.Labels.label! "lpu_go_m") := by
+  intro x R ra t hcall hargs hacc hstk
+  exact (lpu_below hreg (x.h + 1)).2.2 x R ra t hcall
+    ⟨hargs.1, hargs.2.1, hargs.2.2.1, Nat.lt_succ_self _⟩ hacc hstk
 
 end ConLecheX86.Hand.Prove.Lpu

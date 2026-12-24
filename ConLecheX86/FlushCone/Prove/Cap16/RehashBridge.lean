@@ -1,6 +1,5 @@
 import ConLecheX86.FlushCone.Prove.Cap16.RehashStage
-import ConLecheX86.FlushCone.Prove.Cap16.StepRehashRoom
-import ConLecheX86.Prove.Store.FixMakers
+import ConLecheX86.FlushCone.Prove.Cap16.RehashRoom
 
 open Kraken.X64
 

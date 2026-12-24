@@ -54,7 +54,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T Con
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code)
 
 /-! ## Helpers -/
 
@@ -277,7 +277,7 @@ theorem seg_any {k : Nat} (hk : XInfixAt code k) (nd nO nF nI nP nL : Nat) (hnO 
       have hacc1 : KAcc T.V a.S a.B x1 := hkok.2.2.1.of_geom hgeo1
       have hext31 : a.σ.store.Ext σ3.store := Store.Ext.trans hkok.2.2.2.1 hext1
       have hw944 : WrOK (s.regs.r14.toBitVec + 944#64) 8 := by rw [hS']; exact hra.2.1
-      have hrd15 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB']; exact RdOK.of_wr hacc1.1.2.1
+      have hrd15 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB']; exact hacc1.1.2.1
       have hv3 : σ3.store.viewE? g.hd = some (.const g.I g.us) := hext31.viewE? hfix.2.1.2.2.2
       have hlf := F5.Spine.live_facts hrep1.1 hv3
       obtain ⟨hcgI, hcgU, hcg4⟩ := ConLecheX86.F2.Prove.F11.Blk.cgNode_const hrep1.1.wf2 hrep1.1.arena hv3
@@ -481,7 +481,7 @@ theorem seg_any {k : Nat} (hk : XInfixAt code k) (nd nO nF nI nP nL : Nat) (hnO 
           xent
   ·
     have hin : s.regs.r13.toBitVec.toNat = c.n := by omega
-    xrun hk
+    xstep 7
     · xend
       exact Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUp.reject, h14, h15, by first | rfl | exact hdf, hkept⟩,
         any_rest (by xent) hm⟩

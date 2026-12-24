@@ -275,7 +275,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Nest Co
 
 open ConLecheX86.F2.Prove.F11.Nest.CEntry
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Nest
-open ConLecheX86.F2.Prove.F11.Nest.Code.IbNestContainer (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Nest.Code.IbNestContainer (code)
 
 variable [XHost] (T : TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V)
 

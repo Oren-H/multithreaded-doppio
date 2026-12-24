@@ -131,7 +131,7 @@ theorem entH_grows {anonH lzH : Handle} {st st' : Store} {tH : Array HVal} {tE :
     simp only [entH, sb_bind_eq_some, sb_pure_eq_some, need_eq_some, lift_apply] at h
     obtain ⟨ht, _, ⟨hgt, rfl⟩, hn, st3, h3, rfl, rfl⟩ := h
     obtain ⟨x, hx, dt⟩ := getEH_rel hT hgt
-    exact (grows_mkFVar hwf dt h3).2.1
+    exact Kept.intern_grows (v := .e (.fvar i ht)) hwf (by simp only [KidsOK, dt, Option.isSome_some]) (mkFVar_ok h3).2
   | s u =>
     simp only [entH, sb_bind_eq_some, sb_pure_eq_some, need_eq_some, lift_apply] at h
     obtain ⟨hu, _, ⟨hgu, rfl⟩, hn, st3, h3, rfl, rfl⟩ := h

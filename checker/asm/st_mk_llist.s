@@ -16,6 +16,7 @@ st_mk_llist:
     cmpq 80(%r14), %r8
     ja cl_exhausted
     movl $0, (%r15,%rcx,4)
+    movl $520, 4(%r15,%rcx,4)
     movabsq $11400714819323198485, %r10
     movl $21, %eax
     imulq %r10, %rax
@@ -42,7 +43,7 @@ st_mk_llist__hashed:
     movq %rax, %r10
     shrq $32, %r10
     orl $-2147483648, %r10d
-    movzbl 336(%r14), %ecx
+    movzbl 3704(%r14), %ecx
     shrq %cl, %rax
     andq $-8, %rax
     movq 320(%r14), %r8
@@ -54,8 +55,14 @@ st_mk_llist__chk:
     testq %r11, %r11
     je st_mk_llist__miss
 st_mk_llist__next:
+    movq 72(%r14), %r9
+    subl $1, 4(%r15,%r9,4)
+    testb $7, 4(%r15,%r9,4)
+    je st_mk_llist__far
+st_mk_llist__on:
     addq $8, %rax
     andq 328(%r14), %rax
+st_mk_llist__look:
     movq (%r8,%rax), %r11
     cmpl %r10d, %r11d
     jne st_mk_llist__chk
@@ -143,4 +150,45 @@ st_mk_llist__mhdr:
     movq %rcx, 72(%r14)
     movl %edx, %eax
     retq
+st_mk_llist__far:
+    cmpl $512, 4(%r15,%r9,4)
+    ja st_mk_llist__on
+    movl $520, %eax
+    subl 4(%r15,%r9,4), %eax
+    shrl $3, %eax
+    addq %rsi, %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %rdx
+    shrq $32, %rdx
+    xorq %rdx, %rax
+    movq %rsi, %r11
+    shrq %r11
+    xorl %ecx, %ecx
+    testq %r11, %r11
+    je st_mk_llist__fodd
+st_mk_llist__two:
+    addq (%rdi,%rcx,8), %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %rdx
+    shrq $32, %rdx
+    xorq %rdx, %rax
+    addq $1, %rcx
+    cmpq %r11, %rcx
+    jb st_mk_llist__two
+st_mk_llist__fodd:
+    testq $1, %rsi
+    je st_mk_llist__fall
+    movl (%rdi,%rcx,8), %r11d
+    addq %r11, %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %rdx
+    shrq $32, %rdx
+    xorq %rdx, %rax
+st_mk_llist__fall:
+    movabsq $11400714819323198485, %rdx
+    imulq %rdx, %rax
+    movzbl 336(%r14), %ecx
+    shrq %cl, %rax
+    andq $-8, %rax
+    jmp st_mk_llist__look
 .size st_mk_llist, .-st_mk_llist

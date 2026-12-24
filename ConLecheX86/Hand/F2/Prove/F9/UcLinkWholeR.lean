@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F9.UcLinkWhole
 import ConLecheX86.F2.Prove.F9.F9ResolveM
 import ConLecheX86.F2.Prove.F9.CrHrunR
@@ -68,7 +68,7 @@ theorem cv_resolve_meets_viewMR_of (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) 
     (hk : X86WP.XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
     (hC : ConLecheX86.F2.Prove.F9.Uc.CrForm.crTopXE.Meets 0 (Kraken.Labels.label! "consts_resolve"))
     (hL : (ConLecheX86.F2.Prove.F7.LitC.litOkX 2).Meets 16 (Kraken.Labels.label! "lit_ok"))
-    (hW : ConLecheX86.F2.Prove.Kept.Fresh.resWalkX.Meets 0 (Kraken.Labels.label! "res_walk"))
+    (hW : ConLecheX86.F2.Prove.Kept.Fresh.resMarkX.Meets 0 (Kraken.Labels.label! "res_mark"))
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     (ConLecheX86.F2.Prove.F9.Resolve.cvResolveDCR T nd).Meets 0 (Kraken.Labels.label! "cv_resolve") := by
   obtain ⟨V, K, I, I_eq, cn⟩ := T
@@ -84,11 +84,11 @@ theorem cv_resolve_meets_viewMR (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (T 
     {L2 : ConLecheX86.Model.Lim2} (LW : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW)
     (hk : X86WP.XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
-    (hkc : X86WP.XInfixAt ConLecheX86.Text.Version14.fn.consts_resolve kc)
+    (hkc : X86WP.XInfixAt ConLecheX86.Text.Version26.fn.consts_resolve kc)
     (hke : X86WP.XInfixAt ConLecheX86.Text.F2.fn.env_find k')
     (hl : ∀ h w, (ConLecheX86.F2.Prove.F7.LitC.litStoredX h w).Meets 16 (Kraken.Labels.label! "lit_stored"))
     (hL : (ConLecheX86.F2.Prove.F7.LitC.litOkX 2).Meets 16 (Kraken.Labels.label! "lit_ok"))
-    (hW : ConLecheX86.F2.Prove.Kept.Fresh.resWalkX.Meets 0 (Kraken.Labels.label! "res_walk"))
+    (hW : ConLecheX86.F2.Prove.Kept.Fresh.resMarkX.Meets 0 (Kraken.Labels.label! "res_mark"))
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     (ConLecheX86.F2.Prove.F9.Resolve.cvResolveDCR T nd).Meets 0 (Kraken.Labels.label! "cv_resolve") :=
   cv_resolve_meets_viewMR_of M T hnd LW hV hk

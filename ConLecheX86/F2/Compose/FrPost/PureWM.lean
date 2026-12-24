@@ -4,10 +4,6 @@ import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutMapInit
 import ConLecheX86.Prove.View.InitEnvOK
 import ConLecheX86.Prove.View.EntryInit
-import ConLecheX86.Compose.FrPost.Frame
-import ConLecheX86.Prove.View.EntryCells
-import ConLecheX86.Prove.F9.IfaceWhole
-import ConLecheX86.Compose.FrPost.FrameM
 import ConLecheX86.Prove.F9.ClEnvGeomM
 import ConLecheX86.Prove.View.EntryCellsM
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
@@ -38,11 +34,6 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Core2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F0.LayoutFacts
-import ConLecheX86.Prove.F0.LayoutFactsM
-import ConLecheX86.Prove.F0.LayoutMap
-import ConLecheX86.Prove.F0.LayoutMapInit
-import ConLecheX86.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Compose.FrPost.FrameM
 import ConLecheX86.F2.Prove.View.EntryCellsM
 
@@ -64,7 +55,6 @@ open ConLecheX86.Prove.F0.LayoutMap
 open_if_ns ConLecheX86.F2.Prove.F0.LayoutMap
 open ConLecheX86.F2.Prove.F0.LayoutM (wr_areaM)
 open ConLecheX86.F2.Compose.FrPost.FrameM (envEntryM)
-open ConLecheX86.Prove.F9.ClEnvGeomM (eb_geom_le_of_layout ob_geom_of_layout rb_geom_of_layout)
 
 namespace ConLecheX86.F2.Compose.FrPostM
 open_if_ns ConLecheX86.Compose.FrPostM

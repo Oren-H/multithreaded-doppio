@@ -1,3 +1,5 @@
+import ConLecheX86.F2.Compose.Bridge.WTgParts
+import ConLecheX86.F2.Compose.Bridge.B11Makers
 import X86WP.Mech.Conseq
 import ConLecheX86.Prove.F10.Mk0
 import ConLecheX86.F2.Prove.F10.Mk0
@@ -244,14 +246,8 @@ theorem proj_vcG (i0 : StoreTImg) (h : ConLecheX86.F2.Prove.Store.MkProj.mkProjC
 
 theorem fvar_vcG (i0 : StoreTImg) (h : ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 (Kraken.Labels.label! "st_mk_fvar")) :
     (mkVC2 (ConLecheX86.F2.Compose.Bridge.wTg i0) (fun st _ t => (st.decodeE (rg t.regs.rsi)).isSome)
-      (fun st t => st.mkFVar2 (rg t.regs.rdi) (rg t.regs.rsi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_fvar") := by
-  refine Contract.Meets.refine h fun y t _ _ hargs hacc _ => ?_
-  obtain ⟨hok, ⟨⟨hb, hg, hp⟩, hgeo⟩, hn⟩ := hargs
-  refine ⟨⟨y.st, y.img, y.vi.gen, rg t.noMem.regs.rdi, rg t.noMem.regs.rsi⟩,
-    BvarCells t.noMem.regs.r14.toBitVec y.vi.bv ∗ emp, ac_pre_gen _ _ _ _,
-    ⟨⟨hok, hg, hp⟩, hn, rfl, rfl⟩, ⟨hacc.1, hacc.2.1.2⟩,
-    fun _ => ?_, fun _ _ => trivial, fun _ _ he => ends_of_maker y he⟩
-  gen_post2G hok, hb, hacc, hgeo
+      (fun st t => st.mkFVar2 (rg t.regs.rdi) (rg t.regs.rsi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_fvar") :=
+  ConLecheX86.F2.Compose.Bridge.B11.mkFVarVC_of_native (ConLecheX86.F2.Compose.Bridge.genPartG i0) h
 
 theorem str_vcG (i0 : StoreTImg) (h : ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets 0 (Kraken.Labels.label! "st_intern_str")) (x : String)
     (bs : List (BitVec 8)) :

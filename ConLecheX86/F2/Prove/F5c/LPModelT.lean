@@ -66,11 +66,11 @@ theorem go_const_run {s s2 : ILPS} {st1 : Store} {h n vs vs' r : Handle} (hm : s
   simp only [hm, hv, h1, hi, ilpOut]
 
 theorem go_fvar_run {s s1 s2 : ILPS} {h ty ty' r : Handle} {idx : Nat} (hm : s.hit h = none)
-    (hv : s.st.viewE? h = some (.fvar idx ty)) (ht : ty < h)
+    (hv : s.st.viewE? h = some (.fvar idx ty)) (ht : ty < h) (hix : idx < 2 ^ 29)
     (h1 : instLPEnterTF2 ks us ty s = some (ty', s1)) (hi : s1.internF2 (.fvar idx ty') = some (r, s2)) :
     instLPGoTF2 ks us h s = some (r, s2.put h r) := by
   rw [instLPGoTF2.eq_def]
-  simp only [hm, hv, dite_eq_left ht, h1, hi, ilpOut]
+  simp only [hm, hv, dite_eq_left ht, h1, ite_eq_left hix, hi, ilpOut]
 
 theorem go_app_run {s s1 s2 s3 : ILPS} {h f a f' a' r : Handle} (hm : s.hit h = none)
     (hv : s.st.viewE? h = some (.app f a)) (hf : f < h) (ha : a < h)

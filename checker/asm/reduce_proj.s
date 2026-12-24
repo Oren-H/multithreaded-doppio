@@ -244,11 +244,20 @@ proj_lazy__kok:
     cmpl $1, %eax
     ja proj_lazy__none
     movl %eax, 32(%rsp)
+    movl $0, 36(%rsp)
     cmpl $0, 28(%r15,%rbp,4)
     jne proj_lazy__lv_k
     testl %eax, %eax
     jne proj_lazy__whole
 proj_lazy__lv_f:
+    movl 8(%r15,%rbp,4), %edx
+    cmpl $0, 16(%r15,%rdx,4)
+    je proj_lazy__lv_two
+    cmpw $-1, 2(%r15,%r13,4)
+    je proj_lazy__lv_two
+    movl %ebp, 36(%rsp)
+    jmp proj_lazy__lv_k
+proj_lazy__lv_two:
     movl %ebp, %edi
     movl %r13d, %esi
     callq const_inst_at
@@ -275,8 +284,11 @@ proj_lazy__buf:
 proj_lazy__walk:
     leaq (%rsp,%r12,4), %rsi
     movq %r12, %rdx
-    xorl %ecx, %ecx
+    movl 36(%rsp,%rbp), %ecx
+    testl %ecx, %ecx
+    jne proj_lazy__one
     callq inst_rev_range_m
+proj_lazy__walked:
     addq %rbp, %rsp
     subq $9, 64(%r14)
     jb cl_exhausted
@@ -293,6 +305,9 @@ proj_lazy__walk:
     movq 0(%rsp), %rcx
     callq reduce_proj
     jmp proj_lazy__ret
+proj_lazy__one:
+    callq inst_lr
+    jmp proj_lazy__walked
 proj_lazy__closed:
     cmpl $0, 28(%r15,%rbp,4)
     jne proj_lazy__closed_k

@@ -29,6 +29,21 @@ theorem post_intro {ans : Handle → Option Bool} {x : LArgs} {aws : List (BitVe
         ∀ k, k < 16 → k ≠ lpKind → LiveFrom k x.gen x.aws x.gen aws'⌝ ∗ LpCells x aws' r :=
   X86WP.Heap.Entails.sepExists_right aws (SepProp.pure_intro hok)
 
+/-- **A return with nothing pushed**, whatever is answered. -/
+theorem lp_retA0 {ans : Handle → Option Bool} {x : LArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+    {aws : List (BitVec 64)}
+    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hok : AOK ans x aws)
+    (hres : LpAns ans x.h st.regs)
+    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
+      (LpCells x aws t.regs.rsp.toBitVec ∗ R)) :
+    (lpGoC ans).Outcome 0 x R ra t ⟨st, ra⟩ := by
+  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
+  apply sysv_ret_mem (by omega)
+  refine SepProp.Satisfies.mono ?_ hm
+  exact SepProp.sepConj_mono (pointsTo64_memRegion _ _)
+    (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left (post_intro hok)))
+
 /-- **A return with nothing pushed.** -/
 theorem lp_ret0 {ans : Handle → Option Bool} {x : LArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
     {aws : List (BitVec 64)} {b : Bool}
@@ -37,23 +52,19 @@ theorem lp_ret0 {ans : Handle → Option Bool} {x : LArgs} {R : SepProp} {ra : I
     (hans : ans x.h = some b) (hres : st.regs.rax.toBitVec = if b then 1#64 else 0#64)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
       (LpCells x aws t.regs.rsp.toBitVec ∗ R)) :
-    (lpGoC ans).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨b, hans, hres⟩⟩
-  apply sysv_ret_mem (by omega)
-  refine SepProp.Satisfies.mono ?_ hm
-  exact SepProp.sepConj_mono (pointsTo64_memRegion _ _)
-    (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left (post_intro hok)))
+    (lpGoC ans).Outcome 0 x R ra t ⟨st, ra⟩ :=
+  lp_retA0 hrsp hdf hsaved hkept hok (.inl ⟨b, hans, hres⟩) hm
 
-/-- **A return after the pops** (`lp_go__pop`): the three pushed words (the slot address among them) go back into
+/-- **A return after the pops, whatever is answered** (`lp_go__pop`): the three pushed words (the slot address among them) go back into
 the stack area. -/
-theorem lp_ret3 {ans : Handle → Option Bool} {x : LArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
-    {aws : List (BitVec 64)} {b : Bool} (hlo : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat)
+theorem lp_retA3 {ans : Handle → Option Bool} {x : LArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+    {aws : List (BitVec 64)} (hlo : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hok : AOK ans x aws)
-    (hans : ans x.h = some b) (hres : st.regs.rax.toBitVec = if b then 1#64 else 0#64)
+    (hres : LpAns ans x.h st.regs)
     (hm : st.dmem ⊨ Mem3 x R ra t aws) :
     (lpGoC ans).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine lp_ret0 (aws := aws) hrsp hdf hsaved hkept hok hans hres (SepProp.Satisfies.mono ?_ hm)
+  refine lp_retA0 (aws := aws) hrsp hdf hsaved hkept hok hres (SepProp.Satisfies.mono ?_ hm)
   simp only [Mem3, LpCells]
   have hm3 := frame3_merge hlo t.regs.rbp.toBitVec t.regs.r13.toBitVec
   rw [memRegion_zero]
@@ -69,6 +80,17 @@ theorem lp_ret3 {ans : Handle → Option Bool} {x : LArgs} {R : SepProp} {ra : I
   refine SepProp.entails_trans (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono
     (SepProp.entails_refl _) (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left hm3)))) ?_
   xent
+
+/-- **A return after the pops** (`lp_go__pop`): the three pushed words (the slot address among them) go back into
+the stack area. -/
+theorem lp_ret3 {ans : Handle → Option Bool} {x : LArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+    {aws : List (BitVec 64)} {b : Bool} (hlo : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat)
+    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hok : AOK ans x aws)
+    (hans : ans x.h = some b) (hres : st.regs.rax.toBitVec = if b then 1#64 else 0#64)
+    (hm : st.dmem ⊨ Mem3 x R ra t aws) :
+    (lpGoC ans).Outcome 0 x R ra t ⟨st, ra⟩ :=
+  lp_retA3 hlo hrsp hdf hsaved hkept hok (.inl ⟨b, hans, hres⟩) hm
 
 /-- `lp_exh` with the memory as the region's assertion has it (`A ∗ (B ∗ R)`). -/
 theorem lp_exh2 {ans : Handle → Option Bool} {x : LArgs} {R : SepProp} {ra : Int64} {t st : MachineData}

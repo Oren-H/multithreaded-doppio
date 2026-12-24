@@ -30,18 +30,18 @@ theorem slot_set (t : XImg) (j : Nat) (w : BitVec 64) (i : Nat) (hj : j < t.slot
   · subst h; simp [List.getD_eq_getElem?_getD, List.getElem?_set_self hj]
   · simp [h, List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm h)]
 
-theorem stopAux_lt (t : XImg) (h : Nat) (hn : 0 < t.n) : ∀ f d, t.stopAux h f d < t.n
-  | 0, d => Nat.mod_lt _ hn
+theorem stopAux_lt (t : XImg) (h : Nat) : ∀ f d, t.stopAux h f d < t.n
+  | 0, d => t.place_lt h d
   | f + 1, d => by
     simp only [stopAux]
     split
-    · exact Nat.mod_lt _ hn
+    · exact t.place_lt h d
     · split
-      · exact Nat.mod_lt _ hn
-      · exact stopAux_lt t h hn f (d + 1)
+      · exact t.place_lt h d
+      · exact stopAux_lt t h f (d + 1)
 
 theorem stop_lt (t : XImg) (h : Nat) : t.stop h < t.n :=
-  stopAux_lt t h (Nat.two_pow_pos _) _ _
+  stopAux_lt t h _ _
 
 theorem hi32_new (h top : Nat) (hh : h < 2 ^ 32) (ht : top < 2 ^ 32) :
     hi32 (BitVec.ofNat 64 (h + 2 ^ 32 * top)) = top := by
@@ -49,6 +49,12 @@ theorem hi32_new (h top : Nat) (hh : h < 2 ^ 32) (ht : top < 2 ^ 32) :
   have : h + 2 ^ 32 * top < 2 ^ 64 := by omega
   rw [Nat.mod_eq_of_lt this]
   rw [Nat.add_mul_div_left _ _ (by decide), Nat.div_eq_of_lt hh, Nat.zero_add, Nat.mod_eq_of_lt ht]
+
+theorem lo32_new (h top : Nat) (hh : h < 2 ^ 32) (ht : top < 2 ^ 32) :
+    lo32 (BitVec.ofNat 64 (h + 2 ^ 32 * top)) = h := by
+  simp only [lo32, X86WP.Heap.fld, BitVec.toNat_ofNat]
+  have : h + 2 ^ 32 * top < 2 ^ 64 := by omega
+  rw [Nat.mod_eq_of_lt this, Nat.pow_zero, Nat.div_one, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hh]
 
 theorem new_ne (h top : Nat) (hh : h < 2 ^ 32) (ht : 1 ≤ top) (ht' : top < 2 ^ 30) :
     BitVec.ofNat 64 (h + 2 ^ 32 * top) ≠ 0#64 := by
@@ -64,7 +70,7 @@ theorem setRec_length (recs : List (BitVec 64)) (x k v : Nat) : (setRec recs x k
 end XImg
 
 /-- **`kr_x_put` keeps `XOK`.** -/
-theorem XOK.putK {t : XImg} (hok : XOK t) (k h v : Nat) (hh : h < 2 ^ 32) : XOK (t.putK k h v) := by
+theorem XOK.putK {t : XImg} (hok : XOK t) (k h v : Nat) (hh : h < 2 ^ 32) (h0 : h ≠ 0) : XOK (t.putK k h v) := by
   unfold XImg.putK
   split
   ·
@@ -99,7 +105,9 @@ theorem XOK.putK {t : XImg} (hok : XOK t) (k h v : Nat) (hh : h < 2 ^ 32) : XOK 
           rlim_le := hok.rlim_le
           rlen := by simp [XImg.setRec_length, hok.rlen]
           mwrap := by simp only [List.length_set]; exact hok.mwrap
-          rwrap := by simp only [XImg.setRec_length, List.length_set]; exact hok.rwrap }
+          rwrap := by simp only [XImg.setRec_length, List.length_set]; exact hok.rwrap
+          ord := hok.ord
+          key := ?_ }
       · have hc0 := hok.count
         simp only [XImg.occ, XImg.slot, XImg.n, ← List.countP_eq_length_filter] at hc0 ⊢
         rw [hc0]
@@ -119,6 +127,15 @@ theorem XOK.putK {t : XImg} (hok : XOK t) (k h v : Nat) (hh : h < 2 ^ 32) : XOK 
           rw [if_neg hij] at hsi
           have := hok.idx i (by simp [XImg.n]; omega) hsi
           exact Nat.lt_succ_of_lt this
+      · intro i hi hsi
+        simp only [XImg.slot, XImg.n] at hi hsi ⊢
+        rw [hs i] at hsi ⊢
+        split
+        · rename_i hij; subst hij
+          rw [XImg.lo32_new h t.top hh (by have := hok.top_le_c; simp [cXrec] at this; omega)]; exact h0
+        · rename_i hij
+          rw [if_neg hij] at hsi
+          exact hok.key i (by simp [XImg.n]; omega) hsi
     · exact hok
 
 /-- **`pm_put` keeps `PairOK`.** -/

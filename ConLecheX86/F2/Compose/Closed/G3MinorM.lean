@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Closed.G3MotiveM
 import ConLecheX86.F2.Compose.Bridge.SFitWhole
 import ConLecheX86.F2.Compose.Bridge.SFitWholeM
@@ -14,6 +14,8 @@ import ConLecheX86.F2.Prove.F11.G4.P2IhParts
 import ConLecheX86.F2.Prove.F11.G4.Part144.MinorTy
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.TierF11R
+import ConLecheX86.F2.Prove.F11.G4.P2IhPartsText
+import ConLecheX86.F2.Prove.F11.PiDomsProofText
 
 open Kraken.X64
 
@@ -30,19 +32,19 @@ variable [XHost]
 
 /-! ## `inst1_m` for `ib_target_pi_doms_with` at the map -/
 
-theorem inst1m_supplyM
+theorem inst1m_supplyM [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb) {L2 : Lim2}
     (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hTV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw) {c : Nat} (hc : 32 ≤ c)
     {k_app k_bvar k_lam k_pi k_let k_proj k_wrap k_irm : Nat}
-    (h_app : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app)
+    (h_app : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app)
     (h_bvar : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k_bvar)
-    (h_lam : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam)
-    (h_pi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi)
-    (h_let : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let)
-    (h_proj : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj)
+    (h_lam : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam)
+    (h_pi : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi)
+    (h_let : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let)
+    (h_proj : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj)
     (h_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap)
-    (h_irm : XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k_irm) :
+    (h_irm : XInfixAt ConLecheX86.Text.Version26.fn.inst_rev_m k_irm) :
     (ConLecheX86.F2.Prove.F11.Leaf.inst1IK T c).Meets 0 (Kraken.Labels.label! "inst1_m") := by
   show (ConLecheX86.F2.Prove.F11.Dread.inst1C T c).Meets 0 (Kraken.Labels.label! "inst1_m")
   refine ConLecheX86.F2.Compose.Bridge.L38.meets_of_withSFit
@@ -53,13 +55,13 @@ theorem inst1m_supplyM
   exact ConLecheX86.F2.Compose.Bridge.L38.inst1I_of_nativeM M Lw I
     (ConLecheX86.F2.Prove.F11.TierI.store_eq ⟨_, K, I, hI, hcT⟩)
     (ConLecheX86.F2.Prove.F11.TierI.setStore_eq ⟨_, K, I, hI, hcT⟩)
-    (ConLecheX86.F2.Compose.Bridge.DeclHDM.declWordOK_wholeM M Lw) (dm := 0) hc
-    ConLecheX86.F2.Compose.Supply.StepWalk.dm0_slack
+    (ConLecheX86.F2.Compose.Bridge.DeclHDM.declWordOK_wholeM M Lw) (dm := 16) hc
+    ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack1
     (fun st0 vi0 g dd => ConLecheX86.F2.Compose.Bridge.L38.inst1NC_meets_of_inst1C
       (ConLecheX86.F2.Compose.Supply.StepWalk.inst1M_wk h_irm h_app h_lam h_pi h_bvar h_let h_proj h_wrap
         vi0 st0 g dd))
 
-theorem ib_target_pi_doms_with_closed_ofM
+theorem ib_target_pi_doms_with_closed_ofM [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
     (f_ib_alloc : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_alloc k →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb) {L2 : Lim2}
@@ -69,14 +71,14 @@ theorem ib_target_pi_doms_with_closed_ofM
     (nd dI : Nat) (hnd : 64 + dI ≤ nd) (hdI : 32 ≤ dI)
     {k_al k_app k_bvar k_lam k_pi k_let k_proj k_wrap k_irm : Nat}
     (h_al : XInfixAt ConLecheX86.Text.F2.fn.ib_alloc k_al)
-    (h_app : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app)
+    (h_app : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app)
     (h_bvar : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k_bvar)
-    (h_lam : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam)
-    (h_pi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi)
-    (h_let : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let)
-    (h_proj : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj)
+    (h_lam : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam)
+    (h_pi : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi)
+    (h_let : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let)
+    (h_proj : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj)
     (h_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap)
-    (h_irm : XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k_irm) :
+    (h_irm : XInfixAt ConLecheX86.Text.Version26.fn.inst_rev_m k_irm) :
     (ConLecheX86.F2.Prove.F11.G4T.ACallees.piDomsC T nd).Meets 0
       (Kraken.Labels.label! "ib_target_pi_doms_with") :=
   ConLecheX86.F2.Prove.F11.G4.PiDomsProof.ib_target_pi_doms_with_meets hk T nd dI hnd (f_ib_alloc h_al)
@@ -84,7 +86,7 @@ theorem ib_target_pi_doms_with_closed_ofM
 
 section C3
 
-variable {ro : Program} [hro : HostOf ConLecheX86.Text.Version14.code ro]
+variable {ro : Program} [hro : HostOf ConLecheX86.Text.Version26.code ro]
 include hro
 
 /-! ## `ib_gen_ih_parts` and `ib_gen_mot_var` at the map -/
@@ -130,6 +132,8 @@ theorem minor_ty_closed_c3vM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : 
     (V : ConLecheX86.F2.Compose.Views) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) (nd : Nat) (hnd : 96 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.G4.P6.mtC T (nd + 64)).Meets 0 (Kraken.Labels.label! "ib_class_minor_ty") := by
+  haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
+  haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   obtain ⟨nm, rfl⟩ : ∃ nm, nd = nm + 16 := ⟨nd - 16, by omega⟩
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_class_minor_ty
   obtain ⟨_, h_gp⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_class_gen_pieces

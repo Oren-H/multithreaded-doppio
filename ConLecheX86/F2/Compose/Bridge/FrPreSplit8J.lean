@@ -1,4 +1,5 @@
 import ConLecheX86.Compose.Bridge.FrPreSplit8J
+import ConLecheX86.Hand.PinTie.KRfl
 import ConLecheX86.F2.Compose.Bridge.FrPreSplit6J
 import ConLecheX86.F2.Compose.Bridge.FrPreSplit3M
 import ConLecheX86.F2.Gen.OpenIf
@@ -28,23 +29,24 @@ open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
 /-! ## The two T9 takers -/
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
+#kernel_rfl rest2WJ_T9_fn (fun (a : CallArgs) => (ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest2WJ a).filter (fun p => inT T9 p.1))
+  (fun (a : CallArgs) => ConLecheX86.F2.Compose.Bridge.FrPreSplit3M.taken3W a)
+
 theorem rest2WJ_T9 (a : CallArgs) :
     (ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest2WJ a).filter (fun p => inT T9 p.1) =
-      ConLecheX86.F2.Compose.Bridge.FrPreSplit3M.taken3W a := by
-  simp only [ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest2WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest15WJ,
-    ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest1WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.restWJ, List.filter_filter]
-  rfl
+      ConLecheX86.F2.Compose.Bridge.FrPreSplit3M.taken3W a := congrFun rest2WJ_T9_fn a
 
-set_option maxRecDepth 100000 in
+#kernel_rfl rest2ZJ_T9_fn (ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest2ZJ.filter (inT T9))
+  (ConLecheX86.F2.Compose.Bridge.FrPreSplit3M.taken3ZR)
+
 theorem rest2ZJ_T9 :
-    ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest2ZJ.filter (inT T9) = ConLecheX86.F2.Compose.Bridge.FrPreSplit3M.taken3ZR := by
-  decide
+    ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest2ZJ.filter (inT T9) = ConLecheX86.F2.Compose.Bridge.FrPreSplit3M.taken3ZR := rest2ZJ_T9_fn
+
+#kernel_rfl rest2AJ_T9_fn (fun (M : LMap) (inl : Nat) => (rest2AJ M inl).filter (fun p => inT T9 p.1))
+  (fun (M : LMap) (inl : Nat) => taken3A M inl)
 
 theorem rest2AJ_T9 (M : LMap) (inl : Nat) :
-    (rest2AJ M inl).filter (fun p => inT T9 p.1) = taken3A M inl := by
-  rfl
+    (rest2AJ M inl).filter (fun p => inT T9 p.1) = taken3A M inl := congrFun (congrFun rest2AJ_T9_fn M) inl
 
 /-- The words left after the frame and the eight takers. -/
 def rest3WJ (a : CallArgs) : List (Nat × BitVec 64) :=
@@ -57,25 +59,26 @@ def rest3AJ (M : LMap) (inl : Nat) : List (Nat × Nat × Nat) := (rest2AJ M inl)
 
 /-! ## The three size words and the stack area -/
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
+#kernel_rfl rest3WJ_cap_fn (fun (a : CallArgs) => (rest3WJ a).filter (fun p => inT capOffsJ p.1))
+  (fun (a : CallArgs) => [(S_HOISTIX_BYTES, nb (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).hoistBytes), (S_PBUF_BYTES, nb (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cPbuf),
+        (S_STRBUF_BYTES, nb (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cStrbuf)])
+
 theorem rest3WJ_cap (a : CallArgs) :
     (rest3WJ a).filter (fun p => inT capOffsJ p.1) =
       [(S_HOISTIX_BYTES, nb (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).hoistBytes), (S_PBUF_BYTES, nb (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cPbuf),
-        (S_STRBUF_BYTES, nb (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cStrbuf)] := by
-  simp only [rest3WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest2WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest15WJ,
-    ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest1WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.restWJ, List.filter_filter]
-  rfl
+        (S_STRBUF_BYTES, nb (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cStrbuf)] := congrFun rest3WJ_cap_fn a
 
-set_option maxRecDepth 100000 in
-theorem rest3ZJ_cap : rest3ZJ.filter (inT capOffsJ) = [] := by
-  decide
+#kernel_rfl rest3ZJ_cap_fn (rest3ZJ.filter (inT capOffsJ))
+  (([] : List Nat))
 
-set_option maxRecDepth 100000 in
+theorem rest3ZJ_cap : rest3ZJ.filter (inT capOffsJ) = [] := rest3ZJ_cap_fn
+
+#kernel_rfl rest3AJ_cap_fn (fun (M : LMap) (inl : Nat) => (rest3AJ M inl).filter (fun p => inT capOffsJ p.1))
+  (fun (M : LMap) (inl : Nat) => [(W_STACK_LO, W_STACK_LO, M.stackHi - 8 - W_STACK_LO)])
+
 /-- The stack area is the last pick's one area. -/
 theorem rest3AJ_cap (M : LMap) (inl : Nat) :
-    (rest3AJ M inl).filter (fun p => inT capOffsJ p.1) = [(W_STACK_LO, W_STACK_LO, M.stackHi - 8 - W_STACK_LO)] := by
-  rfl
+    (rest3AJ M inl).filter (fun p => inT capOffsJ p.1) = [(W_STACK_LO, W_STACK_LO, M.stackHi - 8 - W_STACK_LO)] := congrFun (congrFun rest3AJ_cap_fn M) inl
 
 /-- The words left after the last pick. -/
 def rest4WJ (a : CallArgs) : List (Nat × BitVec 64) := (rest3WJ a).filter (fun p => !inT capOffsJ p.1)
@@ -108,7 +111,7 @@ theorem fr_pre_split9J (a : CallArgs) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM
       ConLecheX86.F2.Compose.FrPost.FrameJ.FrLayoutJ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size (ConLecheX86.Prove.F9.ClCheck.Lof a) ∗
         ConLecheX86.F2.Compose.FrPost.SideLay (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size ∗
         (ownCells (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ hPre (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗
-          (idWords (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ idBytes (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a)) ∗
+          (idWords (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.capM (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) a.b.size) ∗ idBytes (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a)) ∗
           declPre (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ Words (ConLecheX86.Prove.F9.ClCheck.Wof a) 0#64 0#64 0#64 0#64 0#64 ∗
           ConLecheX86.F2.Compose.Bridge.FrPreSplitM.FixOwn a ∗
           ConLecheX86.F2.Compose.Bridge.FrPreSplit3M.biPre (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size ∗

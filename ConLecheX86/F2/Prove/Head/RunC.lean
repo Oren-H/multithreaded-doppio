@@ -56,9 +56,14 @@ theorem name_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : H
   exact Nat.lt_of_lt_of_le (Nat.lt_of_le_of_lt (Nat.le_add_right _ 5) h1) h2
 
 omit [XHost] in
-theorem fuel_whnf : ConLecheX86.Prove.F7.fuelTop ≤ (wmStart Area.zero 0).n := by
-  show ConLecheX86.Prove.F7.fuelTop ≤ ConLeche.whnfLoopFuel
-  unfold ConLeche.whnfLoopFuel; decide
+/-- The units that `S_FUEL` can hold are twice the rounds that the model starts with. -/
+theorem fuel_own : ConLecheX86.Prove.F7.fuelTop = 2 * ConLecheX86.Link.RoundBudget.ownRounds := by
+  rw [ConLecheX86.Link.RoundBudget.ownRounds_eq]; rfl
+
+omit [XHost] in
+theorem fuel_whnf : ConLecheX86.Prove.F7.fuelTop ≤ 2 * (wmStart Area.zero 0).n := by
+  show ConLecheX86.Prove.F7.fuelTop ≤ 2 * ConLecheX86.Link.RoundBudget.ownRounds
+  exact Nat.le_of_eq fuel_own
 
 /-- The start is safe. -/
 theorem safe_start {n : Nat} {fe : EnvV} {e : Bool} {a : RunA} {A : Area} {t : Handle} {st : Store} (hwf : st.WF) (hl : LiveE st t) (h0 : st.lbr t = 0)
@@ -71,6 +76,7 @@ theorem safe_start {n : Nat} {fe : EnvV} {e : Bool} {a : RunA} {A : Area} {t : H
   u := Nat.zero_le _
   want := fun h => by cases h
   fr := .none (Nat.zero_le _)
+  run0 := fun _ => hl
   at' := ⟨Clo.ofRange hwf hl h0, rfl⟩
 
 def Starts (L : Lim2) {W : KView} (hs : W.Stk) (K : EnvV → Nat → Bool → KnotH) (C : EnvV → Bool → KnotH → WmFns) (wm : WMem (KView.withEnv W)) (n m m1 : Nat) : Prop :=
@@ -95,9 +101,9 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
   have hslow : (266240 : Nat) ≤ (hs.stk x.x).top.toNat := by rw [show (266240 : Nat) = ConLecheX86.Hand.Kept.FrXs.LOW from rfl]; exact hslow0
   clear hslow0
   have hal8 : (hs.stk x.x).top.toNat % 8 = 0 := hal8
-  have hl63 : (hs.stk x.x).lim.toNat + 65536 ≤ 2 ^ 64 := hl63
+  have hl63 : (hs.stk x.x).lim.toNat + 65536 ≤ 2 ^ 64 := Nat.le_trans (Nat.add_le_add_left (by decide) _) hl63
   have hstop : (hs.stk x.x).top.toNat ≤ (hs.stk x.x).lim.toNat := hstop
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hwS : WrOK t.regs.r14.toBitVec 4096 := h14 ▸ hka.1.1
   have hal2 : t.regs.rsp.toBitVec.toNat % 16 = 8 := hal
@@ -123,7 +129,7 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
     have hold : Held (t.regs.rsp.toBitVec.ult x.lim = true) := ⟨hg⟩
     clear hg
     xrun hk stops ["wm_run__noroom"]
-    case ht => exact exit_end fun mm hm => rmC.out_end (KView.withEnv W) ConLecheX86.Prove.Exit.GiveUp.exhausted rfl rfl (by first | rfl | exact hdf) Kept.intro (end_any hm (by xent))
+    case ht => exact exit_end fun mm hm => Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUp.exhausted, rfl, rfl, (by first | rfl | exact hdf), Kept.intro⟩, end_any hm (by xent)⟩
     all_goals
       rename_i h1
       exact absurd (h1.symm.trans hold.h) (by decide)
@@ -159,8 +165,8 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
       rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt] at h2
       have h3 : ((hs.stk x.x).top + 24880#64).toNat = (hs.stk x.x).top.toNat + 24880 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
       exact absurd (h3 ▸ h2) hrm
-    · refine exit_end fun mm hm => rmC.out_ret (KView.withEnv W) none x.σ x.x x.φ rfl (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ Kept.intro
-        ⟨?_, rfl, hrep, KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, KPadsKept.refl _ _⟩ ?_
+    · refine exit_end fun mm hm => wmRunC.out_ret none x.σ x.x x.φ rfl (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ Kept.intro
+        ⟨⟨?_, rfl, hrep, KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, KPadsKept.refl _ _⟩, fun _ _ _ h => by cases h⟩ ?_
       · show wmRunHF2 L (runPA K C n x.fe x.e x.a.toRunA) x.a.t x.σ = _
         unfold wmRunHF2 wmRunGF2
         rw [runBind (show (runPA K C n x.fe x.e x.a.toRunA).C.enter x.σ = _ from hno)]; rfl
@@ -200,7 +206,7 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
       exact ⟨w, A, g2.1.1, g2.1.2.1, g2.1.2.2, hh, g2.2, g1⟩
     let y : KArgs (KView.withEnv W) RunA :=
       { S := x.S, B := x.B, fe := x.fe, x := hs.setTop x.x (b + 24880#64), σ := σ1, φ := x.φ, e := x.e, lo := x.lo, lim := x.lim, a := { x.a.toRunA with m := m } }
-    let w1 : HW := { w with d := t.regs.rsi.toBitVec, want := t.regs.rdx.toBitVec, sn := t.regs.rcx.toBitVec, i := t.regs.r8.toBitVec, mode := 0#64 }
+    let w1 : HW := { w with d := t.regs.rsi.toBitVec, want := t.regs.rdx.toBitVec, sn := t.regs.rcx.toBitVec, i := t.regs.r8.toBitVec, mode := 0#64, rk := t.regs.rdi.toBitVec }
     let g : G W := { s := wmStart A x.a.t, σ := σ1, x := y.x, φ := x.φ, w := w1 }
     have hP : runP K C n y = runPA K C n x.fe x.e x.a.toRunA := rfl
     have hsafe : Safe (runPA K C n x.fe x.e x.a.toRunA) σ1.store .round (wmStart A x.a.t) := safe_start hrep1.1.wf (hst1 ▸ hl) (hst1 ▸ h0) l1 l2 l3
@@ -221,11 +227,11 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
                   name_lt hrep.1 (hwant hw).2.2⟩
                 i := fun hw => ⟨by show t.regs.r8.toBitVec = BitVec.ofNat 64 x.a.i; rw [← (hwant hw).2.1, BitVec.ofNat_toNat, BitVec.setWidth_eq],
                   by have h1 := t.regs.r8.toBitVec.isLt; rw [(hwant hw).2.1] at h1; exact h1⟩
-                mode := rfl, rk := fun h => (by cases h), sb := fun h => absurd rfl h, nx := fun h => absurd rfl h, c := fun h => absurd rfl h,
+                mode := rfl, rk := ⟨fun h => (by cases h), fun _ => by show BitVec.setWidth 32 t.regs.rdi.toBitVec = BitVec.ofNat 32 x.a.t; rw [← hdi, BitVec.ofNat_toNat]⟩, sb := fun h => absurd rfl h, nx := fun h => absurd rfl h, c := fun h => absurd rfl h,
                 u := fun h => absurd rfl h, l := fun h => (by cases h) }
         rep := hrep1, geom := KGeom.refl _, ext := Store.Ext.refl _, fuel := Nat.le_refl _, rank := (Nat.le_trans hφ hm1 : x.φ ≤ m + 1), mn := hmn, units := Nat.le_trans hφt fuel_whnf
         pads := KPadsKept.refl _ _, acc := hka1, safe := hsafe, note := trivial, eq := .start l1 l2 }
-    have hends : EndsAt t R (fun q => (wmRunC L W K C nr n m1).Outcome 0 x R ra t q) := fun a s hg hm => rmC.out_end_of (KView.withEnv W) hg rfl rfl Kept.intro hm
+    have hends : EndsAt t R (fun q => (wmRunC L W K C nr n m1).Outcome 0 x R ra t q) := fun a s hg hm => Or.inr ⟨hg, hm⟩
     have hret : ∀ v f σ' x' φ' q, Retd hs y t b (wmLoopF2 L (runP K C n y) .round (wmStart Area.zero x.a.t) g.σ) R ra v f σ' x' φ' q →
         (wmRunC L W K C nr n m1).Outcome 0 x R ra t ⟨q, ra⟩ := by
       intro v f σ' x' φ' q h
@@ -239,17 +245,17 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
         simp only [Bool.not_true, Bool.false_eq_true, ite_false]
         rw [runBind (show wmLoopF2 L (runPA K C n x.fe x.e x.a.toRunA) .round (wmStart Area.zero x.a.t) σ1 = _ from h.run),
           runBind (show (runPA K C n x.fe x.e x.a.toRunA).C.leave σ' = _ from hlv)]; rfl
-      refine rmC.out_ret (KView.withEnv W) (some (v, f)) σ2 (hs.setTop x' b) φ' h.rsp h.df h.saved Kept.intro
-        ⟨hrunH, ⟨?_, ?_, ?_⟩, hrep2, hgeo, ?_, h.fuel, ?_⟩ ?_
+      refine wmRunC.out_ret (some (v, f)) σ2 (hs.setTop x' b) φ' h.rsp h.df h.saved Kept.intro
+        ⟨⟨hrunH, ⟨?_, hst2 ▸ h.live⟩, hrep2, hgeo, ?_, h.fuel, ?_⟩, fun hw r b e => ?_⟩ ?_
       · show q.regs.rax.toBitVec.toNat = v
         rw [h.rax, BitVec.toNat_ofNat]
         exact Nat.mod_eq_of_lt (Nat.lt_trans (live_facts h.rep.1 h.live).2.2.2.2 (by decide))
-      · show q.regs.rdx.toBitVec.toNat = f.toNat
-        rw [h.rdx]; cases f <;> rfl
-      · exact hst2 ▸ h.live
       · rw [hst2, ← hst1]; exact h.ext
       · rw [hst2, ← hst1]; exact h.pads
-      · refine SepProp.Satisfies.mono (entails_trans (sepConj_mono_left (pointsTo64_memRegion _ _)) ?_) h.mem
+      · cases e
+        show q.regs.rdx.toBitVec.toNat = f.toNat
+        rw [h.rdx hw]; cases f <;> rfl
+      · refine SepProp.Satisfies.mono ?_ h.mem
         show _ ⊢ memRegion t.regs.rsp.toBitVec 8 ∗ ((KCells (KView.withEnv W) x.S x.B (hs.setTop x' b) ∗ KnotWords x.S x.lim φ' x.e ∗ SepProp.emp ∗
           memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)
         xent
@@ -299,7 +305,8 @@ theorem wm_run_meets {k : Nat} (hk : XInfixAt code_wm_run k) {n m : Nat} (hmn : 
     (nr : Nat) :
     (wmRunC L W K C nr n (m + 1)).Meets 0 (Kraken.Labels.label! "wm_run") :=
   wm_run_entry hk hmn (Nat.le_refl _) (fun y R ra t b M post hy hw hend hret _ g _ h hm =>
-    (cuts L hs K C wm n y R ra t b M).runs_label (hreg y R ra t b M post hy hw hend hret) (.lab .round g) rfl h hm) hroom nr
+    (cuts L hs K C wm n y R ra t b M).runs_label (hreg y R ra t b M post hy hw hend hret) (.lab .round g) rfl h
+      (SepProp.Satisfies.mono (mem_memA h.safe.wf.hp h.safe.wf.rc) hm)) hroom nr
 
 end
 

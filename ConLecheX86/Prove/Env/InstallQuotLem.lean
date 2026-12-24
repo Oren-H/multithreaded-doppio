@@ -63,36 +63,4 @@ theorem sat_region_words {m : DataMem} {P Q : SepProp} {a : BitVec 64} {k : Nat}
 
 /-! ## Maker steps -/
 
-/-- A successful intern keeps the declaration numbers. -/
-theorem intern_decl {st st' : Store} {v : Node} {h : Handle} (hi : st.intern v = some (h, st')) :
-    st'.decl = st.decl := by
-  rcases intern_cases hi with ⟨_, rfl⟩ | ⟨_, _, _, _, rfl⟩
-  · rfl
-  · rfl
-
-/-- A successful intern only grows the store. -/
-theorem intern_ext {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF) (hi : st.intern v = some (h, st')) :
-    st.Ext st' := by
-  rcases intern_cases hi with ⟨_, rfl⟩ | ⟨_, _, _, _, rfl⟩
-  · exact Store.Ext.refl _
-  · exact addNode_ext hwf v
-
-/-- An intern of a node that is not a name makes no name node. -/
-theorem intern_names {st st' : Store} {v : Node} {h : Handle} (hi : st.intern v = some (h, st'))
-    (hv : ∀ w, v ≠ .n w) {g : Handle} {w : NodeN} (hg : st'.node? g = some (.n w)) :
-    st.node? g = some (.n w) := by
-  rcases intern_cases hi with ⟨_, rfl⟩ | ⟨_, _, _, _, rfl⟩
-  · exact hg
-  · rw [addNode_node?] at hg
-    split at hg
-    · cases hg; exact absurd rfl (hv w)
-    · exact hg
-
-/-- **A maker step keeps the ENV view**: an intern of a node that is not a name, the image grown. -/
-theorem envRep_intern {st st' : Store} {V : EnvV} {img img' : StoreImg} {e : EnvImg} {v : Node} {h : Handle}
-    (hok : StoreImgOK st img) (hr : EnvRep st V img e) (hi : st.intern v = some (h, st'))
-    (hv : ∀ w, v ≠ .n w) (hg : Grow img img') : EnvRep st' V img' e :=
-  EnvRep.of_step hok hr (intern_ext hok.wf hi) (intern_decl hi) hg
-    (fun _ _ hg' hn => by rw [intern_names hi hv hg'] at hn; cases hn)
-
 end ConLecheX86.Prove.Env.InstallQuot

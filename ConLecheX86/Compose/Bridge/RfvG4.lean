@@ -8,7 +8,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
   ConLecheX86.Prove.F7 ConLecheX86.Prove.View ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Replace
-open ConLecheX86.Compose.Bridge (withArea meets_area freshT wTg dwT FreshFrom storeStep_of_fresh)
+open ConLecheX86.Compose.Bridge (withArea meets_area freshT wTg dwT FreshFrom)
 open ConLecheX86.Compose.Bridge.RfvK
 
 namespace ConLecheX86.Compose.Bridge.RfvG4

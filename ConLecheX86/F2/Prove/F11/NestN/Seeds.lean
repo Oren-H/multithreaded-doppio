@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F11.NestN.Forms
-import ConLecheX86Text.F11Nroot1
 import ConLecheX86.F2.Prove.F11.Nest.Keeps158
 import ConLecheX86.F2.Prove.F11.Nest.GrowGroupKC
 import ConLecheX86.F2.Prove.F11.NestN.SeedsCode
@@ -56,9 +55,8 @@ namespace ConLecheX86.F2.Prove.F11.NestN.Seeds
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.NestN
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc nsOut nsOutR roomSpan_join roomSpan_of_mem KeyRO KeyPRO
-  ProgRO HolesNRO)
-open ConLecheX86.F2.Prove.F11.NestN.SeedsCode (code code_eq_text)
+open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc nsOutR roomSpan_join roomSpan_of_mem KeyRO KeyPRO ProgRO HolesNRO)
+open ConLecheX86.F2.Prove.F11.NestN.SeedsCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9 (pointsToWords32RO words32RO_splitB)
 
@@ -396,9 +394,9 @@ theorem frame5s {lo p : BitVec 64} (h : lo.toNat + 40 ≤ (p + 40#64).toNat) :
   rw [e1, e2, e3, e4, e5]
 
 theorem ext_trans {a b c : Store} (h1 : a.Ext b) (h2 : b.Ext c) : a.Ext c :=
-  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap⟩
+  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap, h2.ctx.trans h1.ctx⟩
 
-theorem ext_refl (a : Store) : a.Ext a := ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+theorem ext_refl (a : Store) : a.Ext a := ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
 
 /-! ## The cuts -/
 
@@ -521,7 +519,7 @@ macro_rules
   | `(tactic| sdrop $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 set_option maxHeartbeats 4000000 in
@@ -763,7 +761,7 @@ theorem r_ds {k : Nat} (hk : XInfixAt code k) (n1 : Nat) (hn1 : n1 + 64 ≤ cSta
           exact sat_drop (by xent) hm
         · show _ < _
           omega
-  · xrun hk
+  · xstep 6
     ·
       have hjd : h.key.ds.length ≤ h.j := by omega
       xcut (.inst h)
@@ -964,13 +962,5 @@ theorem seeds_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.NestN
          | .ds h => r_ds T hk n1 hn1 hwf x R ra t h
          | .inst h => r_inst T hk n2 n3 hn2 hn3 hit hck x R ra t h)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_nest_seeds_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_seeds k)
-    (n1 n2 n3 : Nat) (hn1 : n1 + 64 ≤ cStackSlack) (hn2 : n2 + 64 ≤ cStackSlack) (hn3 : n3 + 64 ≤ cStackSlack)
-    (hwf : (walkFuelK T n1).Meets 0 (Kraken.Labels.label! "ib_walk_fuel"))
-    (hit : ∀ mode, (F2.Prove.F11.Nest.instTypeKC T mode n2).Meets 0 (Kraken.Labels.label! "ib_nest_inst_type"))
-    (hck : (ConLecheX86.F2.Prove.F11.Nest.nckC T n3).Meets 0 (Kraken.Labels.label! "ib_nest_cont_key")) :
-    (F2.Prove.F11.Nest.seedsKC T).Meets 0 (Kraken.Labels.label! "ib_nest_seeds") :=
-  seeds_meets_code T (code_eq_text ▸ hk) n1 n2 n3 hn1 hn2 hn3 hwf hit hck
 
 end ConLecheX86.F2.Prove.F11.NestN.Seeds

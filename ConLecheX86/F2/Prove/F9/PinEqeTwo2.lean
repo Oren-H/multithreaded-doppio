@@ -5,15 +5,13 @@ open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Link X86WP.Heap X86WP.Mech X86WP.Loop ConLeche
 open ConLecheX86.Prove.Store (ArenaOK2 FieldsOK2 tagOf pack fld)
-open ConLecheX86.Prove.F10.B3 (rd_lp rd_tag rd_fields rd_live node_of_decodeE tag8_eq_iff pack_lo32 pack_hi32
-  decodeE_two_view)
+open ConLecheX86.Prove.F10.B3 (node_of_decodeE pack_lo32 decodeE_two_view)
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.F9.PinEq.Eqe
 open_if_ns ConLecheX86.Prove.F9.PinEq.Eqe ConLecheX86.Prove.F9.PinEq ConLecheX86.Prove.F9 ConLecheX86.Prove
 
-open ConLecheX86.F2.Prove.F9.PinEq.Eql (idx8 idx8p lo32_of hi32_of setz_val beq_bv beq_bv32 beq_n any2 any_absorb
-  ret_mem tag_eq_of tag32_eq_iff frame_split sub_24_8 toNat_subk join3 ce_rsp ac_eq not_ult below8 rd_fields2)
+open ConLecheX86.F2.Prove.F9.PinEq.Eql (setz_val beq_bv beq_bv32 beq_n any2 any_absorb ret_mem tag_eq_of tag32_eq_iff frame_split sub_24_8 toNat_subk join3 ce_rsp ac_eq not_ult below8 rd_fields2)
 
 /-- A child unit read by `movl c(%r15,%reg,4)`, zero-extended: the unit `J = j` holds `a`. -/
 private theorem unit_at {us : List (BitVec 32)} {J j a : Nat} (hJ : J = j) (hf : us.getD j 0 = BitVec.ofNat 32 a)

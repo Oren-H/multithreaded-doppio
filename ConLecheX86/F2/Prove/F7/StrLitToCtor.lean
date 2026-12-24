@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F7.SlcBytes
 import ConLecheX86.Prove.F7.SlcPaths
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.SlcModel
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Prove.Store.MkApp2C
@@ -151,8 +150,6 @@ str_lit_to_ctor__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
-
-theorem code_eq_text : ConLecheX86.Text.F2.fn.str_lit_to_ctor = code := by rfl
 
 /-! ## The contract -/
 
@@ -373,7 +370,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     rw [hix]; omega
   have hws : x.img.us.length ≤ 2 ^ 32 := by
     rw [hok.1.arena.len]; exact hok.1.wf2.cap_le
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hsa.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hra2 : RdOK (s.regs.r14.toBitVec + 8536#64) 4 :=
     rdok_at hba 344 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
   have hNe : (enc x.x.toList).length = x.x.utf8ByteSize := by
@@ -750,7 +747,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   obtain ⟨v4, hv4, hr4⟩ := hbyte 4 (by omega) (by omega)
   have hrok : ∀ j, j ≤ 4 → 1 ≤ j → RdOK (s.regs.rbx.toBitVec + s.regs.r12.toBitVec - BitVec.ofNat 64 j) 1 := by
     intro j hj4 hj1
-    refine rdok_at (RdOK.of_wr hsa.2.1) (4 * x.sh + 16 + (enc pre).length - j) 1 ?_ ?_ (by omega)
+    refine rdok_at hsa.2.1 (4 * x.sh + 16 + (enc pre).length - j) 1 ?_ ?_ (by omega)
     · rw [hbx, h12]; exact byte_addr (k := j) (p := (enc pre).length) (by omega) (by omega)
     · omega
   have ha1 := hrok 1 (by omega) (by omega)
@@ -1095,19 +1092,5 @@ theorem r_mk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int
       omega
 
 /-! ## The whole function -/
-
-theorem strLit_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.str_lit_to_ctor k)
-    (hnat : ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets 0 (Kraken.Labels.label! "st_mk_natlit"))
-    (happ : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")) :
-    strLitC.Meets 32 (Kraken.Labels.label! "str_lit_to_ctor") := by
-  rw [code_eq_text] at hk
-  intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
-  obtain ⟨hal, hdf, _⟩ := hcall
-  exact (cuts x R ra t).runs_label (fun
-    | .entry => r_entry hk x R ra t hal hstk hdf hargs hacc
-    | .loop pre suf e st img g => r_loop hk x R ra t hargs hacc hstk hnat happ pre suf e st img g
-    | .mk pre suf c e st img g => r_mk hk x R ra t hargs hacc hstk hnat happ pre suf c e st img g)
-    .entry rfl rfl hmem
 
 end ConLecheX86.F2.Prove.F7.Slc

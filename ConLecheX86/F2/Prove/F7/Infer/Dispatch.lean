@@ -1,11 +1,11 @@
 import ConLecheX86.F2.Prove.F7.Infer.WantSig
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.Infer.BodyRet
 import ConLecheX86.F2.Roots.R02Dispatch
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Facts2
 import X86WP.Heap.Narrow
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -134,7 +134,7 @@ theorem disp_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.c
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨h14, h15, ⟨hdi, hsi, hdx, hlive⟩, hrep, hφn, hφt, hlo, -⟩,
     ⟨hacc, -, harea⟩⟩ := hpre
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc.1.1
-  have hBw : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   simp only [KCells, StoreCells2, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell,
     ConLecheX86.Prove.F7.TowerCell]
   rw [← h14, ← h15]
@@ -149,7 +149,7 @@ theorem disp_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.c
   have h88' : 88 ≤ s.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 88) h88
   rw [memRegion_split_below (n := 88) h88]
-  xrun hk
+  xstep 8
   obtain ⟨vv, hvv⟩ := Option.isSome_iff_exists.1 hlive
   obtain ⟨hi0, hi3, hwl, hil, hi32⟩ := dsp_live hrep.1 hlive
   have hbx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = y.a.i := zx32 hdi hi32
@@ -162,6 +162,8 @@ theorem disp_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.c
       hi32⟩
   have hsp88 : s.regs.rsp.toBitVec - 88#64 = t.regs.rsp.toBitVec - 88#64 := by rw [hsp]
   have htag := dsp_tag hrep.1.arena hvv
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := y.x.img.us) (by xent) hBw (fun hUd => ?_)
+  obtain ⟨rd0, ad0⟩ := hUd.tag (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)) (by rw [hbx]; omega)
   cases vv
   case bvar j =>
     simp only [tagOf] at htag

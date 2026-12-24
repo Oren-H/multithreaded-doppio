@@ -12,20 +12,20 @@ open ConLecheX86.F2.Prove.F7 (StoreStep2)
 open ConLecheX86.Prove.F5c (LPLists ULoc u32Of StackCells StackFit WalkCells)
 open ConLecheX86.F2.Prove.F5c (LPArgs LPMem LPPre LPAcc)
 open ConLecheX86.F2.Prove.F5c.ILPTop (lpMem_eq)
-open ConLecheX86.Hand.Lx (GXArgs ilpGXC LxTCells TblCells LxShape LxDec lxImg gxGo slOf)
+open ConLecheX86.Hand.Lx (GXArgs ilpAskC LxTCells TblCells LxShape LxDec lxImg gxGo slOf)
 
 namespace ConLecheX86.Hand.Prove.F5c.ILPXTop2
 
 variable [XHost]
 
-/-- What the caller passes to `inst_lparams_gx` besides the lent lists: the base word and the table, `LPMem`
+/-- What the caller passes to `inst_lparams_ask` besides the lent lists: the base word and the table, `LPMem`
 without the lists. -/
 def gxQ {V : Tables2} (x : GXArgs V) (t : MachineData) : SepProp :=
   LxTCells t.regs.r14.toBitVec x.lxb x.tws ∗ (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
     (V.cells t.regs.r14.toBitVec x.vi ∗ (LimitCell t.regs.r14.toBitVec x.lim ∗
       (WalkCells t.regs.r14.toBitVec x.gen x.wbase x.ws ∗ StackCells x.lo t.regs.rsp.toBitVec))))
 
-/-- What the caller keeps of `inst_lparams_gx`'s post: the post without the lists. -/
+/-- What the caller keeps of `inst_lparams_ask`'s post: the post without the lists. -/
 def gxQ' {V : Tables2} (x : GXArgs V) (t s : MachineData) : SepProp :=
   ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ tws' : List (BitVec 64),
     ⌜gxGo (slOf x.key) x.key x.L.ksL x.L.vsL t.regs.rdi.toBitVec.toNat
@@ -40,9 +40,9 @@ def gxQ' {V : Tables2} (x : GXArgs V) (t s : MachineData) : SepProp :=
 /-- What the caller owns of the lists: the extra word list and the lists' own cells (`ULoc.own`). -/
 def gxOwn {V : Tables2} (x : GXArgs V) : SepProp := (x.L.xb ↦₆₄* x.L.xws) ∗ (x.L.ks.own ∗ x.L.vs.own)
 
-/-- **`inst_lparams_gx` with its lists owned by the caller** (`gxOwn`) and lent read-only. -/
+/-- **`inst_lparams_ask` with its lists owned by the caller** (`gxOwn`) and lent read-only. -/
 def gxOwnC (V : Tables2) : Contract (GXArgs V) :=
-  lendC (ilpGXC V) (fun x _ => gxOwn x) gxQ gxQ'
+  lendC (ilpAskC V) (fun x _ => gxOwn x) gxQ gxQ'
 
 theorem gxOwn_pre (V : Tables2) (x : GXArgs V) (t : MachineData) :
     (gxOwnC V).pre x t = (gxOwn x ∗ gxQ x t) := rfl
@@ -85,15 +85,15 @@ theorem lend_out6 {P A B L D E G : SepProp} :
   rw [sepConj_left_comm B L, sepConj_left_comm A L, sepConj_left_comm P L, sepConj_comm L]
   exact sepConj_mono_right (entails_anyHeap L)
 
-/-- `inst_lparams_gx`'s contract with the lists lent (`meets_lend`, `LPLend.lends_lists`). -/
-theorem gxOwn_meets {V : Tables2} {d : Nat} {e : Int64} (h : (ilpGXC V).Meets d e) :
+/-- `inst_lparams_ask`'s contract with the lists lent (`meets_lend`, `LPLend.lends_lists`). -/
+theorem gxOwn_meets {V : Tables2} {d : Nat} {e : Int64} (h : (ilpAskC V).Meets d e) :
     (gxOwnC V).Meets d e := by
   unfold gxOwnC
   refine meets_lend h _ (fun x _ => x.L.cells) gxQ gxQ' (fun x _ => ConLecheX86.Prove.F5c.LPLend.lends_lists x.L)
     (fun x t => ?_) (fun x t s => ?_) gxQ'_noRO
   · show _ ⊢ LxTCells _ _ _ ∗ LPMem _ _ _ _ _ _ _ _
     rw [lpMem_eq]; exact lend_in6
-  · simp only [ilpGXC, gxQ', LPMem, sepExists_sepConj]
+  · simp only [ilpAskC, gxQ', LPMem, sepExists_sepConj]
     refine sepExists_elim fun a => entails_trans ?_ (sepExists_intro a)
     refine sepExists_elim fun a => entails_trans ?_ (sepExists_intro a)
     refine sepExists_elim fun a => entails_trans ?_ (sepExists_intro a)

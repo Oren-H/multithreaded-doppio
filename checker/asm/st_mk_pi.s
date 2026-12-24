@@ -16,7 +16,7 @@ st_mk_pi:
 st_mk_pi__tab:
     movabsq $11400714819323198485, %rax
     imulq %r9, %rax
-    mulq 2352(%r14)
+    mulq 272(%r14)
     movq 256(%r14), %r8
 st_mk_pi__probe:
     movl (%r8,%rdx,4), %eax
@@ -24,9 +24,17 @@ st_mk_pi__probe:
     je st_mk_pi__miss
     cmpq %r9, 4(%r15,%rax,4)
     je st_mk_pi__hit
+    movabsq $11400714819323198485, %r11
+    imulq %r9, %r11
+    movl $520, %ecx
 st_mk_pi__pn:
+    subl $1, %ecx
+    testb $7, %cl
+    je st_mk_pi__far
+st_mk_pi__on:
     addq $1, %rdx
     andq 2344(%r14), %rdx
+st_mk_pi__look:
     movl (%r8,%rdx,4), %eax
     testl %eax, %eax
     je st_mk_pi__miss
@@ -98,4 +106,12 @@ st_mk_pi__new:
     movl %r11d, 0(%r15,%rax,4)
     movq %r9, 4(%r15,%rax,4)
     retq
+st_mk_pi__far:
+    cmpl $512, %ecx
+    ja st_mk_pi__on
+    movabsq $11400714819323198485, %rax
+    imulq %rax, %r11
+    movq %r11, %rax
+    mulq 2352(%r14)
+    jmp st_mk_pi__look
 .size st_mk_pi, .-st_mk_pi

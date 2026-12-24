@@ -116,8 +116,6 @@ theorem LocLive.of_empty {σ : RState} (e : σ.loc = ∅) : LocLive σ := by
   rw [e, Std.HashMap.getElem?_empty] at hj
   exact absurd hj (by simp)
 
-/-- **A phase put keeps `LocLive`** when the value it writes is live: the new way 0 holds that value, the new way 1
-the old way 0, and the store does not move. -/
 theorem LocLive.putL {σ : RState} (h : LocLive σ) {sid k v : Nat} (hv : LiveE σ.store v) :
     LocLive (σ.putLRaw sid k v) := by
   intro j w₀ w₁ hj

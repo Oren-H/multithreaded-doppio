@@ -1,7 +1,7 @@
 import ConLecheX86.F2.Compose.Bridge.CcvAllLP278M
 import ConLecheX86.F2.Compose.Bridge.CcvAllLpWE191
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Hand.Compose.LpuKept
+import ConLecheX86.Hand.Compose.LaterLend
 import ConLecheX86.Hand.F2.Prove.F11.CcvBridgeR
 
 open Kraken.X64
@@ -20,11 +20,14 @@ open ConLecheX86.Compose.Bridge.RefineRes (meets_refine_res)
 open ConLecheX86.Compose.Bridge.CcvArmsB.AllLP (pvOf tailOf pvOf_length names_pv psOK_pv u32At_slice
   resZ_of_toNat)
 open ConLecheX86.Compose.Bridge.CcvAllLP278 (sliceRO_split)
-open ConLecheX86.Hand.Compose.LpuKept (hiCell hi2Cell keptRestU imgOf cells_imgOf keptU
-  irTailW_split irTailU_keptU lpu_keptU keptOK_U memSame_U ok_lpu acc_lpu rinv_of_ok rinv2_of_ok acc_of acc2_of
+open ConLecheX86.Hand.Compose.LpuKept (hiCell hi2Cell imgOf cells_imgOf keptU
+  lpu_keptU keptOK_U memSame_U ok_lpu acc_lpu rinv_of_ok rinv2_of_ok acc_of acc2_of
   fit_lpu fit2_lpu ok_imgOf same_imgOf length_lt length2_lt)
+open ConLecheX86.Hand.Compose.LaterKept (keptL lpu_keptL later_keptL irTailW_later irTailUL_keptL irTailUL_keptU ok_later keptOK_L memSame_L acc_later)
+open ConLecheX86.Hand.Compose.LaterLend (keptRestUL)
+open ConLecheX86.Hand.Kept (FrLater.Img FrLater.cells FrLater.Holds FrLater.Same FrLater.Acc)
 open ConLecheX86.Hand.Prove.Lpu.Top (TCells rOff RInv)
-open ConLecheX86.Hand.Prove.Lpu2.Top (allLPU2 TArgs2 TCells2 RInv2)
+open ConLecheX86.Hand.Prove.Lpu2.Top (allLPU2 TArgs2 TCells2 TPost2 RInv2)
 
 namespace ConLecheX86.F2.Compose.Bridge.CcvAllLpWE191M
 
@@ -58,7 +61,7 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
   have hlo' : y.lo.toNat + ConLecheX86.Prove.F7.cStackSlack ≤ y.g.1.lim.toNat := hlo
   have hneed' : y.lo.toNat + calleeNeed ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
   have hcn : calleeNeed = 2048 := rfl
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have h14' : t.regs.r14.toBitVec = y.S := h14
   have h15' : t.regs.r15.toBitVec = y.B := h15
   have hdi' : t.regs.rdi.toBitVec = y.d.b.bb + BitVec.ofNat 64 (8 * j) := by
@@ -81,16 +84,17 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
     rw [u32At_slice y.d.b.bw j (lpsWords y.a.lps.length) 0 (by unfold lpsWords; omega)]
     exact hat.2.1
   have hok := ok_lpu hrep.2.2.2.2
+  have hlat : FrLater.Holds y.σ.core.store y.g.1.x.kept.mem.fr.later := ok_later hrep.2.2.2.2
   have hla := acc_lpu (M := M) (B := y.B) hka.2.2.2.2
   refine ⟨⟨⟨y.σ.core.store, y.g.1.x.img.us,
       pvOf ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length, y.g.1.lim,
       y.g.1.x.kept.gen, y.g.1.x.kept.wb, y.g.1.x.kept.walk, y.lo⟩,
       ConLecheX86.Hand.Kept.FrLpu.dict y.g.1.x.kept.mem.fr.lpu, y.g.1.x.kept.mem.fr.lpu.dw,
       y.g.1.x.kept.mem.fr.lpu.ws, ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.1.x.kept.mem.fr.lpu,
-      y.g.1.x.kept.mem.fr.lpu.dw2, y.g.1.x.kept.mem.fr.lpu.ws2⟩,
+      y.g.1.x.kept.mem.fr.lpu.dw2, y.g.1.x.kept.mem.fr.lpu.ws2, y.g.1.x.kept.mem.fr.later⟩,
     ConLecheX86.F2.Compose.Bridge.CcvAllLP278.storeRestF y.S y.g.1.x.img ∗ wT.cells y.S y.g.1.x.tv ∗ wEnvCells y.S y.B y.g.1.x.env ∗
       ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.g.1.x.hs ∗
-      keptRestU M y.S y.g.1.x.kept ∗ hiCell y.S (y.g.1.x.kept.mem.fr.lpu.cw.extractLsb' 32 32) ∗
+      keptRestUL M y.S y.g.1.x.kept ∗ hiCell y.S (y.g.1.x.kept.mem.fr.lpu.cw.extractLsb' 32 32) ∗
       hi2Cell y.S (y.g.1.x.kept.mem.fr.lpu.cw2.extractLsb' 32 32) ∗
       ConLecheX86.Prove.F7.FuelCell y.S y.g.1.φ ∗ ConLecheX86.Prove.F7.TowerCell y.S false ∗
       IbRoom y.S y.d.rb y.g.1.rt y.d.rl ∗
@@ -109,7 +113,7 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
       ConLecheX86.F2.Prove.F11.TierI.toCcvE, ConLecheX86.F2.Prove.F11.TierI.toCcvR, ConLecheX86.F2.Prove.F11.CcvW, ConLecheX86.F2.Prove.F11.CcvCells,
       KCells, StoreCells2, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, Blk.cells,
       allLPU2, TCells2, TCells, ConLecheX86.F2.Prove.F9.Lp.NCells, ConLecheX86.F2.Prove.View.WholeM.wholeKView, ConLecheX86.F2.Prove.View.WholeM.keptCellsW,
-      ConLecheX86.F2.Prove.View.KeptW.lbvI, irTailW_split, keptRestU, ConLecheX86.Hand.Compose.LpuKept.cells_split, walkCellsW,
+      ConLecheX86.F2.Prove.View.KeptW.lbvI, irTailW_later, keptRestUL, ConLecheX86.Hand.Compose.LpuKept.cells_split, walkCellsW,
       ConLecheX86.F2.Compose.Bridge.CcvAllLP278.storeRestF, wT, h14', h15', hdi']
     rw [ConLecheX86.F2.Prove.F11.LpsTier.wordsRO3 y.d.b.bb y.d.b.bw j (lpsWords y.a.lps.length) hj,
       sliceRO_split _ _ y.a.lps.length hn]
@@ -118,8 +122,8 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
     refine ent_of_eq ?_
     ac_rfl
   ·
-    refine ⟨⟨hwf2, hrep.1.arena, ?_, hps, hwl, hst, ?_, hwfit _ _ _ hrep, ?_⟩, rinv_of_ok hok hwf2.toWF, ?_,
-      rinv2_of_ok hok hwf2.toWF, ?_, ?_⟩
+    refine ⟨⟨hwf2, hrep.1.arena, ?_, hps, hwl, hst, ?_, hwfit _ _ _ hrep, ?_⟩, ⟨rinv_of_ok hok hwf2.toWF, ?_,
+      rinv2_of_ok hok hwf2.toWF, ?_, ?_, hlat⟩, ?_⟩
     · show (y.σ.core.store.viewE? t.noMem.regs.rsi.toBitVec.toNat).isSome
       rw [hsi]
       exact WalkPureAux.viewE_isSome_of_decodeE hdec
@@ -133,10 +137,12 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
       rw [h14]; exact fit2_lpu hla
     · show y.lo.toNat + 48 ≤ y.g.1.lim.toNat
       omega
+    · show y.lo.toNat + 96 ≤ t.noMem.regs.rsp.toBitVec.toNat
+      omega
   ·
-    refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, hSA⟩, ?_, ?_, ?_, ?_⟩
+    refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, hSA⟩, ?_, ?_, ?_, ?_, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.g.1.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK t.noMem.regs.rdi.toBitVec
         (4 * (pvOf ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length).length)
       rw [hdi, hL, hpl]
@@ -161,6 +167,8 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
       rw [h14]; exact (acc2_of hla hok).1
     · show WrOK (t.noMem.regs.r14.toBitVec + rOff + _) _
       rw [h14]; exact (acc2_of hla hok).2
+    · show FrLater.Acc t.noMem.regs.r14.toBitVec y.g.1.x.kept.mem.fr.later
+      rw [h14]; exact acc_later (M := M) (B := y.B) hka.2.2.2.2
   ·
     intro s hres
     obtain ⟨b, hb, hrax⟩ := hres
@@ -174,14 +182,16 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
       rw [hALP, hb']
       rfl
     show _ ⊢ _
-    simp only [allLPU2, TCells2, TCells, ConLecheX86.F2.Prove.F9.Lp.NCells, hdi', h14', h15',
+    simp only [allLPU2, TPost2, TCells2, TCells, ConLecheX86.F2.Prove.F9.Lp.NCells, hdi', h14', h15',
       sepExists_sepConj]
     refine sepExists_elim fun gen' => sepExists_elim fun aws' => sepExists_elim fun D' =>
       sepExists_elim fun dw' => sepExists_elim fun ws' => sepExists_elim fun D2' =>
-      sepExists_elim fun dw2' => sepExists_elim fun ws2' => ?_
+      sepExists_elim fun dw2' => sepExists_elim fun ws2' => sepExists_elim fun q' => ?_
     simp only [sepConj_assoc]
     refine pure_elim fun hψ => ?_
-    obtain ⟨⟨hl', hs', -⟩, -, -, hR, hR2⟩ := hψ
+    obtain ⟨⟨hl', hs', -⟩, -, -, hR, hR2, hq'⟩ := hψ
+    have hq2 : FrLater.Holds y.σ.core.store q' := hq'
+    have hqs : FrLater.Same y.g.1.x.kept.mem.fr.later q' := hq2.1.trans hlat.1.symm
     have hR' : RInv y.σ.core.store D' dw' ws' := hR
     have hR2' : RInv2 y.σ.core.store D' D2' dw2' ws2' := hR2
     have hD' := length_lt hR'
@@ -189,15 +199,16 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
     let hi := y.g.1.x.kept.mem.fr.lpu.cw.extractLsb' 32 32
     let hi2 := y.g.1.x.kept.mem.fr.lpu.cw2.extractLsb' 32 32
     let x' : KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) :=
-      ⟨y.g.1.x.img, y.g.1.x.tv, y.g.1.x.env, keptU y.g.1.x.kept gen' aws' (imgOf D' dw' ws' hi D2' dw2' ws2' hi2),
+      ⟨y.g.1.x.img, y.g.1.x.tv, y.g.1.x.env, keptL (keptU y.g.1.x.kept gen' aws' (imgOf D' dw' ws' hi D2' dw2' ws2' hi2)) q',
         y.g.1.x.hs⟩
     have hkrep : KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.g.1.fe x' y.σ.core :=
       ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1,
-        keptOK_U hrep.2.2.2.2 hl' hs' (ok_imgOf hi hi2 hR' hR2')⟩
+        keptOK_L (keptOK_U hrep.2.2.2.2 hl' hs' (ok_imgOf hi hi2 hR' hR2')) hq2⟩
     have hgeom : KGeom (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.g.1.x x' :=
       ⟨ConLecheX86.F2.Prove.F7.Geom.refl _, ⟨rfl, rfl, rfl⟩, rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl'.trans hwl.symm, rfl, rfl, rfl, rfl, rfl, rfl,
-          rfl, memSame_U (same_imgOf hi hi2 hok hR' hR2')⟩⟩
+          rfl, (memSame_U (same_imgOf hi hi2 hok hR' hR2')).trans
+            (memSame_L (k := keptU y.g.1.x.kept gen' aws' (imgOf D' dw' ws' hi D2' dw2' ws2' hi2)) hqs)⟩⟩
     have hqw : ConLecheX86.F2.Prove.F11.CcvQ (⟨ConLecheX86.F2.Prove.View.WholeM.wholeKView M L, Kc, I, I_eq, cn⟩ : ConLecheX86.F2.Prove.F11.TierI)
         y.S y.B y.d y.σ.core { y.g.1 with x := x' } :=
       ⟨hkrep, ConLecheX86.F2.Prove.F7.KAcc.of_geom hka hgeom, hq.2.2.1, hq.2.2.2.1, hq.2.2.2.2.1,
@@ -215,9 +226,9 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
       { y.g.1 with x := x' } ∗ memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)
     simp only [x', ConLecheX86.F2.Prove.F11.CcvW, ConLecheX86.F2.Prove.F11.CcvCells, KCells, StoreCells2,
       ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, Blk.cells, ConLecheX86.F2.Prove.View.WholeM.wholeKView, ConLecheX86.F2.Prove.View.WholeM.keptCellsW,
-      ConLecheX86.F2.Prove.View.KeptW.lbvI, irTailW_split, keptRestU, irTailU_keptU, lpu_keptU,
+      ConLecheX86.F2.Prove.View.KeptW.lbvI, irTailW_later, keptRestUL, irTailUL_keptL, irTailUL_keptU, lpu_keptL, lpu_keptU, later_keptL,
       cells_imgOf y.S ws' hi ws2' hi2 hR'.1 hD' hR2'.1 hD2', walkCellsW, ConLecheX86.F2.Compose.Bridge.CcvAllLP278.storeRestF, wT]
-    simp only [keptU, sepConj_assoc]
+    simp only [keptL, keptU, sepConj_assoc]
     refine entails_trans ?_ (pure_intro hqw)
     rw [ConLecheX86.F2.Prove.F11.LpsTier.wordsRO3 y.d.b.bb y.d.b.bw j (lpsWords y.a.lps.length) hj,
       sliceRO_split _ _ y.a.lps.length hn]

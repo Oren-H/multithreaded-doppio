@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.Env.FindLemmas
 import ConLecheX86.F2.Prove.Env.Contracts
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.Env.EnvFind
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
@@ -27,8 +26,6 @@ env_find:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.env_find := by rfl
 
 variable [XHost]
 
@@ -262,9 +259,5 @@ theorem envFind_meets_code {k : Nat} (hk : XInfixAt code k) :
     (fun | .entry => r_entry hk x R ra t | .probe d f => r_probe hk x R ra t d f)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl, rfl, hargs, hacc,
       hstk.ret (by decide)⟩ hmem
-
-theorem env_find_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_find k) :
-    envFindC.Meets 0 (Kraken.Labels.label! "env_find") :=
-  envFind_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Env.EnvFind

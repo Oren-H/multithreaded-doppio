@@ -43,10 +43,6 @@ def getDSig (nb : Nat) : ISig GetDA Handle where
 
 variable (T : TierI)
 
-/-- **The contract of `ib_gen_get_d`**: M4b's `exprGetD xs i` at `T.I`. -/
-def getDC (nb : Nat) : Contract (IArgs T GetDA) :=
-  ibC T (getDSig nb) (fun x _ => @exprGetD RState T.I x.xs x.i)
-
 /-! ## `ib_gen_binders` -/
 
 /-- The ghost of `ib_gen_binders`: the list's address and handles. -/
@@ -62,10 +58,6 @@ def bindSig : ISig BindA (List Handle) where
   out x v s rt rt' := ⌜s.regs.rax.toBitVec = rt ∧ rt'.toNat = rt.toNat + round8 (4 * x.xs.length)⌝ ∗
     HsOut rt v ∗ memRegion (rt + BitVec.ofNat 64 (4 * x.xs.length)) (round8 (4 * x.xs.length) - 4 * x.xs.length)
   need := 32
-
-/-- **The contract of `ib_gen_binders`**: M4b's `xs.mapM classBinder` (= `xs.mapM g.binder`) at `T.I`. -/
-def bindC : Contract (IArgs T BindA) :=
-  ibC T bindSig (fun x _ => @List.mapM (AM RState) _ Handle Handle (@classBinder RState T.I) x.xs)
 
 /-! ## `ib_gen_slot_var` -/
 
@@ -84,10 +76,6 @@ def slotVarSig (nm : Nat) : ISig GA Handle where
   xcells x := GRO x.G x.g x.q
   need := nm + 16
 
-/-- **The contract of `ib_gen_slot_var`**: M4b's `g.slotVar s` at `T.I`. -/
-def slotVarC (nm : Nat) : Contract (IArgs T GA) :=
-  ibC T (slotVarSig nm) (fun x _ => @ClassGen.slotVar RState T.I x.g x.n)
-
 /-! ## `ib_gen_mot_var` -/
 
 /-- `ib_gen_mot_var(rdi G, rsi c) -> rax`: the answer a live expression; frame 8, return slot 8, `ib_gen_slot_var`'s
@@ -97,10 +85,6 @@ def motVarSig (ns : Nat) : ISig GA Handle where
   res := resH
   xcells x := GRO x.G x.g x.q
   need := ns + 16
-
-/-- **The contract of `ib_gen_mot_var`**: M4b's `g.motVar c` at `T.I`. -/
-def motVarC (ns : Nat) : Contract (IArgs T GA) :=
-  ibC T (motVarSig ns) (fun x _ => @ClassGen.motVar RState T.I x.g x.n)
 
 /-! ## `ib_tmaj_at` -/
 
@@ -129,9 +113,5 @@ def tmajAtSig (nm : Nat) : ISig TmA TargetMajor where
     else ⌜s.regs.rax.toBitVec = rt ∧ rt'.toNat = rt.toNat + 64 ∧ TmOK v (tmDefaultWords v.ind v.lvls)⌝ ∗
       (rt ↦₆₄* tmDefaultWords v.ind v.lvls)
   need := nm + 48
-
-/-- **The contract of `ib_tmaj_at`**: M4b's `targetMajorAt ms c` at `T.I`. -/
-def tmajAtC (nm : Nat) : Contract (IArgs T TmA) :=
-  ibC T (tmajAtSig nm) (fun x _ => @targetMajorAt RState T.I x.ms x.c)
 
 end ConLecheX86.Prove.F11.G4.P1

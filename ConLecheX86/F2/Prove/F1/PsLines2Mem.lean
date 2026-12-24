@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F1.PsLines2Cuts
-import ConLecheX86.Prove.F1.PsLinesNext
 
 open Kraken.X64
 
@@ -142,11 +141,37 @@ def RdK (S : BitVec 64) (z1 z2 : List (BitVec 64)) (vn vm vl : List (BitVec 32))
     ((S + 2359304#64) ↦₆₄* z2) ∗ (X86WP.Heap.pointsToWords32 (S + 2392064#64) vl) ∗
     ((S + 2424852#64) ↦₃₂ w) ∗ ((S + 2424856#64) ↦₃₂ v) ∗ memRegion (S + 2424860#64) 28 ∗ memRegion (S + 2424896#64) 128
 
+/-- The masks opened: the word of the line and the two lists. -/
+theorem mk_open (S : BitVec 64) : MkRest S ⊢ ∃∗ a : BitVec 32, ∃∗ mn : List (BitVec 32), ∃∗ ml : List (BitVec 32), ⌜mn.length = 4096 ∧ ml.length = 1024⌝ ∗ MkCells S a mn ml := by
+  unfold MkRest ConLecheX86.Prove.F1.Apply.MaskScr MkCells
+  rw [show (20480 : Nat) = 4 * 4096 + 4 * 1024 from rfl, memRegion_split (S + 3112960#64) (4 * 4096) (4 * 1024) (by decide),
+    show S + 3112960#64 + BitVec.ofNat 64 (4 * 4096) = S + 3129344#64 by rw [BitVec.add_assoc]; rfl]
+  refine entails_trans (sepConj_mono (sepConj_mono_left (region4 _)) (sepConj_mono (region32 4096 _ (by decide)) (region32 1024 _ (by decide)))) ?_
+  simp only [sepExists_sepConj, sepConj_sepExists]
+  refine sepExists_elim fun ml => sepExists_elim fun mn => sepExists_elim fun a => ?_
+  refine entails_trans ?_ (sepExists_intro a)
+  refine entails_trans ?_ (sepExists_intro mn)
+  refine entails_trans ?_ (sepExists_intro ml)
+  have e : ∀ (P Q : Prop) (A B C D : SepProp), ((A ∗ B) ∗ (⌜P⌝ ∗ C) ∗ (⌜Q⌝ ∗ D)) = (⌜P⌝ ∗ ⌜Q⌝ ∗ (A ∗ B ∗ C ∗ D)) := by intros; ac_rfl
+  rw [e]
+  exact pure_elim fun h1 => pure_elim fun h2 => pure_intro (⟨h1, h2⟩ : mn.length = 4096 ∧ ml.length = 1024)
+
+/-- The masks closed again. -/
+theorem mk_close {S : BitVec 64} {a : BitVec 32} {mn ml : List (BitVec 32)} (h : mn.length = 4096 ∧ ml.length = 1024) : MkCells S a mn ml ⊢ MkRest S := by
+  have e1 := words32_reg mn (S + 3112960#64) (by omega)
+  have e2 := words32_reg ml (S + 3129344#64) (by omega)
+  rw [h.1] at e1; rw [h.2] at e2
+  unfold MkRest ConLecheX86.Prove.F1.Apply.MaskScr MkCells
+  rw [show (20480 : Nat) = 4 * 4096 + 4 * 1024 from rfl, memRegion_split (S + 3112960#64) (4 * 4096) (4 * 1024) (by decide),
+    show S + 3112960#64 + BitVec.ofNat 64 (4 * 4096) = S + 3129344#64 by rw [BitVec.add_assoc]; rfl, sepConj_assoc]
+  exact sepConj_mono (pts4 _ _) (sepConj_mono_right (sepConj_mono e1 e2))
+
 /-- **At the entry**: the values are lists of the right lengths. -/
 theorem rdTab_open {S : BitVec 64} {F : SepProp} {m : DataMem} (hm : m ⊨ RdTab S ∗ F) :
     ∃ (vn vm vl : List (BitVec 32)) (w v : BitVec 32), vn.length = 8192 ∧ vm.length = 2048 ∧ vl.length = 2048 ∧
-      m ⊨ RdW S ∗ RdK S (List.replicate 4095 0#64) (List.replicate 1023 0#64) vn vm vl w v ∗ F := by
-  unfold RdTab at hm
+      m ⊨ RdW S ∗ RdK S (List.replicate 4095 0#64) (List.replicate 1023 0#64) vn vm vl w v ∗ (MkRest S ∗ F) := by
+  unfold RdTab RdKeys at hm
+  generalize hM : MkRest S = M at hm ⊢
   rw [words_split] at hm
   generalize hK1 : ((S + 2097160#64) ↦₆₄* List.replicate 4095 0#64) = K1 at hm
   generalize hK2 : ((S + 2162696#64) ↦₆₄* List.replicate 1023 0#64) = K2 at hm
@@ -162,9 +187,9 @@ theorem rdTab_open {S : BitVec 64} {F : SepProp} {m : DataMem} (hm : m ⊨ RdTab
   generalize hC6 : memRegion (S + 2424896#64) 128 = C6 at hm
   have h1 : m ⊨ memRegion (S + 2129920#64) (4 * 8192) ∗ (memRegion (S + 2195456#64) (4 * 2048) ∗ (memRegion (S + 2392064#64) (4 * 2048) ∗
       (memRegion (S + 2424852#64) 4 ∗ (memRegion (S + 2424856#64) 4 ∗
-        (B1 ∗ K1 ∗ B2 ∗ K2 ∗ B3 ∗ K3 ∗ C1 ∗ C2 ∗ C3 ∗ C4 ∗ C5 ∗ C6 ∗ F))))) := by
-    have e : ∀ (A1 A2 A3 A4 A5 : SepProp), ((B1 ∗ K1 ∗ A1 ∗ B2 ∗ K2 ∗ A2 ∗ B3 ∗ K3 ∗ A3 ∗ C1 ∗ C2 ∗ C3 ∗ A4 ∗ A5 ∗ C4 ∗ C5 ∗ C6) ∗ F) =
-        (A1 ∗ (A2 ∗ (A3 ∗ (A4 ∗ (A5 ∗ (B1 ∗ K1 ∗ B2 ∗ K2 ∗ B3 ∗ K3 ∗ C1 ∗ C2 ∗ C3 ∗ C4 ∗ C5 ∗ C6 ∗ F)))))) := by
+        (B1 ∗ K1 ∗ B2 ∗ K2 ∗ B3 ∗ K3 ∗ C1 ∗ C2 ∗ C3 ∗ C4 ∗ C5 ∗ C6 ∗ M ∗ F))))) := by
+    have e : ∀ (A1 A2 A3 A4 A5 : SepProp), (((B1 ∗ K1 ∗ A1 ∗ B2 ∗ K2 ∗ A2 ∗ B3 ∗ K3 ∗ A3 ∗ C1 ∗ C2 ∗ C3 ∗ A4 ∗ A5 ∗ C4 ∗ C5 ∗ C6) ∗ M) ∗ F) =
+        (A1 ∗ (A2 ∗ (A3 ∗ (A4 ∗ (A5 ∗ (B1 ∗ K1 ∗ B2 ∗ K2 ∗ B3 ∗ K3 ∗ C1 ∗ C2 ∗ C3 ∗ C4 ∗ C5 ∗ C6 ∗ M ∗ F)))))) := by
       intros; ac_rfl
     rw [e] at hm; exact hm
   obtain ⟨vn, l1, h1⟩ := open32 (by decide) h1
@@ -181,20 +206,29 @@ theorem rdTab_open {S : BitVec 64} {F : SepProp} {m : DataMem} (hm : m ⊨ RdTab
   refine ⟨vn, vm, vl, w, v, l1, l2, l3, ?_⟩
   unfold RdW RdK
   rw [hK1, hK2, hK3, hB1, hB2, hB3, hC1, hC2, hC3, hC4, hC5, hC6]
-  have e : ∀ (A1 A2 A3 A4 A5 : SepProp), ((B1 ∗ B2 ∗ B3 ∗ C1 ∗ C2 ∗ C3 ∗ C5) ∗ (K1 ∗ A1 ∗ K2 ∗ A2 ∗ K3 ∗ A3 ∗ A4 ∗ A5 ∗ C4 ∗ C6) ∗ F) =
-        (A5 ∗ (A4 ∗ (A3 ∗ (A2 ∗ (A1 ∗ (B1 ∗ K1 ∗ B2 ∗ K2 ∗ B3 ∗ K3 ∗ C1 ∗ C2 ∗ C3 ∗ C4 ∗ C5 ∗ C6 ∗ F)))))) := by
+  have e : ∀ (A1 A2 A3 A4 A5 : SepProp), ((B1 ∗ B2 ∗ B3 ∗ C1 ∗ C2 ∗ C3 ∗ C5) ∗ (K1 ∗ A1 ∗ K2 ∗ A2 ∗ K3 ∗ A3 ∗ A4 ∗ A5 ∗ C4 ∗ C6) ∗ (M ∗ F)) =
+        (A5 ∗ (A4 ∗ (A3 ∗ (A2 ∗ (A1 ∗ (B1 ∗ K1 ∗ B2 ∗ K2 ∗ B3 ∗ K3 ∗ C1 ∗ C2 ∗ C3 ∗ C4 ∗ C5 ∗ C6 ∗ M ∗ F)))))) := by
       intros; ac_rfl
   rw [e]; exact h1
 
 /-- `rdTab_open` under a WP judgement. -/
 theorem wpS_rdTab [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P : SepProp}
     (S : BitVec 64) (F : SepProp) (hP : P ⊢ RdTab S ∗ F)
-    (h : ∀ (z1 z2 : List (BitVec 64)) (vn vm vl : List (BitVec 32)) (w v : BitVec 32), z1 = List.replicate 4095 0#64 →
-      z2 = List.replicate 1023 0#64 → vn.length = 8192 → vm.length = 2048 → vl.length = 2048 →
-      wpS p Q E s (Satisfies (RdW S ∗ RdK S z1 z2 vn vm vl w v ∗ F))) : wpS p Q E s (Satisfies P) := by
+    (h : ∀ (z1 z2 : List (BitVec 64)) (vn vm vl : List (BitVec 32)) (w v : BitVec 32) (a : BitVec 32) (mn ml : List (BitVec 32)), z1 = List.replicate 4095 0#64 →
+      z2 = List.replicate 1023 0#64 → vn.length = 8192 → vm.length = 2048 → vl.length = 2048 → (mn.length = 4096 ∧ ml.length = 1024) →
+      wpS p Q E s (Satisfies (RdW S ∗ (RdK S z1 z2 vn vm vl w v ∗ MkCells S a mn ml) ∗ F))) : wpS p Q E s (Satisfies P) := by
   intro m hm
   obtain ⟨vn, vm, vl, w, v, l1, l2, l3, hm⟩ := rdTab_open (Satisfies.mono hP hm)
-  exact h _ _ vn vm vl w v rfl rfl l1 l2 l3 m hm
+  rw [← sepConj_assoc, ← sepConj_assoc, sepConj_comm (_ ∗ _) (MkRest S), sepConj_assoc] at hm
+  replace hm := Satisfies.mono (sepConj_mono_left (mk_open S)) hm
+  simp only [sepExists_sepConj, sepConj_assoc] at hm
+  obtain ⟨g1, ⟨a, mn, ml, hg⟩, h2⟩ := hm
+  dsimp only at hg
+  rw [pure_sepConj] at hg
+  refine h _ _ vn vm vl w v a mn ml rfl rfl l1 l2 l3 hg.1 m ?_
+  have hm' : m ⊨ MkCells S a mn ml ∗ (RdW S ∗ RdK S (List.replicate 4095 0#64) (List.replicate 1023 0#64) vn vm vl w v) ∗ F := ⟨g1, by rw [← sepConj_assoc]; simpa only [sepConj_assoc] using hg.2, h2⟩
+  rw [show ∀ A B C D : SepProp, (A ∗ ((B ∗ C) ∗ D)) = (C ∗ (A ∗ B) ∗ D) by intros; ac_rfl]
+  exact hm'
 
 /-- A word of 32 bits opened under a WP judgement. -/
 theorem wpS_open4 [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P : SepProp}
@@ -212,15 +246,16 @@ structure RdClean (g : Rd) : Prop where
   vn : g.vn.length = 8192
   vm : g.vm.length = 2048
   vl : g.vl.length = 2048
+  msk : g.mn.length = 4096 ∧ g.ml.length = 1024
 
 /-- **At the exit.** -/
 theorem rdCells_tab {S : BitVec 64} {g : Rd} (h : RdClean g) : RdCells S g ⊢ RdTab S := by
-  obtain ⟨⟨a, hkn⟩, ⟨b, hkm⟩, ⟨c, hkl⟩, h1, h2, h3⟩ := h
+  obtain ⟨⟨a, hkn⟩, ⟨b, hkm⟩, ⟨c, hkl⟩, h1, h2, h3, h4⟩ := h
   have e1 := words32_reg g.vn (S + 2129920#64) (by omega)
   have e2 := words32_reg g.vm (S + 2195456#64) (by omega)
   have e3 := words32_reg g.vl (S + 2392064#64) (by omega)
   rw [h1] at e1; rw [h2] at e2; rw [h3] at e3
-  unfold RdCells RdTab
+  unfold RdCells RdTab RdKeys
   rw [hkn, hkm, hkl, words_split, pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_cons]
   have a1 : S + 2097152#64 + 8#64 = S + 2097160#64 := by rw [BitVec.add_assoc]; rfl
   have a2 : S + 2162688#64 + 8#64 = S + 2162696#64 := by rw [BitVec.add_assoc]; rfl
@@ -232,7 +267,7 @@ theorem rdCells_tab {S : BitVec 64} {g : Rd} (h : RdClean g) : RdCells S g ⊢ R
       (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (entails_refl _) (sepConj_mono e3
         (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pts4 _ _)
           (sepConj_mono (pts4 _ _) (sepConj_mono (pts4 _ _) (sepConj_mono (entails_refl _)
-            (sepConj_mono (pointsTo64_memRegion _ _) (entails_refl _))))))))))))))))
+            (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (entails_refl _) (mk_close h4)))))))))))))))))
 
 /-! ## The frame -/
 
@@ -285,9 +320,17 @@ theorem grant_entry2 (a : BitVec 64) (dc : Nat) (hd : dc + 80 < 2 ^ 64) :
 /-- A place in the reader's own memory may be written. -/
 theorem rdTab_wr [XHost] {S : BitVec 64} (h : RdTabAcc S) (o n : Nat) (h1 : 2097152 ≤ o) (h2 : o + n ≤ 2425024) :
     WrOK (S + BitVec.ofNat 64 o) n := by
-  refine WrOK.within h ?_
+  refine WrOK.within h.1.1 ?_
   have e : (S + BitVec.ofNat 64 o - (S + 2097152#64)).toNat = o - 2097152 := by
     rw [show S + BitVec.ofNat 64 o - (S + 2097152#64) = BitVec.ofNat 64 o - 2097152#64 by generalize BitVec.ofNat 64 o = y; bv_omega,
+      BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+  rw [e]; omega
+
+/-- A place among the masks beside the tables may be written. -/
+theorem mkTab_wr [XHost] {S : BitVec 64} (h : RdTabAcc S) (o n : Nat) (h1 : 3112960 ≤ o) (h2 : o + n ≤ 3133440) : WrOK (S + BitVec.ofNat 64 o) n := by
+  refine WrOK.within h.1.2 ?_
+  have e : (S + BitVec.ofNat 64 o - (S + 3112960#64)).toNat = o - 3112960 := by
+    rw [show S + BitVec.ofNat 64 o - (S + 3112960#64) = BitVec.ofNat 64 o - 3112960#64 by generalize BitVec.ofNat 64 o = y; bv_omega,
       BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
   rw [e]; omega
 
@@ -355,7 +398,7 @@ theorem ps_ret2 {room : Room} {dc : Nat} (hdc : dc + 88 < 2 ^ 64) {x : LsArgs V 
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : linesM room x.p x.ls = .ok p' ∧ POK V (withTab W) p' q' ∧
       PAcc V (withTab W) t.regs.r15.toBitVec t.regs.r14.toBitVec q' ∧ Grow2 x.q.img q'.img ∧ (withTab W).keep x.q.wi q'.wi ∧
-      ConLecheX86.Prove.Twin.IdKeep x.q.ids q'.ids)
+      ConLecheX86.Prove.Twin.IdKeepW x.q.ids q'.ids)
     (hm : st.dmem ⊨ LoopMem dc x R ra t q' g r) :
     (ConLecheX86.F2.Prove.Twin.psLinesCT V (withTab W) room).Outcome (dc + 80) x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; bv_omega, hdf, hsaved, ?_⟩, hkept, trivial⟩

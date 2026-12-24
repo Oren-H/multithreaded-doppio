@@ -1,4 +1,4 @@
-import ConLecheX86.F2.Prove.Head.WmIotaRule
+import ConLecheX86.F2.Prove.Head.WmIotaFacts
 
 open Kraken.X64
 
@@ -16,14 +16,12 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 open ConLecheX86.Prove.F7.IotaRec (rulesOff)
 
-/-! ## The model's test -/
-
 section Model
 
 variable {fe : EnvV} {ind : Handle} {n : Nat} {σ : RState}
 
 theorem ncn_none (h : fe.base.findH σ.store ind = none) : noCertNear fe false ind n σ = .ok (false, σ) := by
-  unfold noCertNear
+  unfold noCertNear ConLecheX86.Link.Head.noCertNearH
   simp only [Bool.false_eq_true, ite_false]
   rw [RM.bind_ok IotaRec.get_run, h]
   rfl
@@ -35,7 +33,7 @@ def recSays (n : Nat) : CInfoH → Bool
 
 theorem ncn_some {c : CInfoH} (h : (fe.base.findH σ.store ind).isSome) (hf : fe.findV σ.store ind = some c) :
     noCertNear fe false ind n σ = .ok (recSays n c, σ) := by
-  unfold noCertNear
+  unfold noCertNear ConLecheX86.Link.Head.noCertNearH
   simp only [Bool.false_eq_true, ite_false]
   rw [RM.bind_ok IotaRec.get_run, h]
   simp only [ite_true]
@@ -48,30 +46,7 @@ theorem ncn_some {c : CInfoH} (h : (fe.base.findH σ.store ind).isSome) (hf : fe
   rw [RM.bind_ok h2]
   cases c <;> rfl
 
-/-- A name with a link stands in the environment's table. -/
-theorem findH_link {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {v : NodeN} (hr : ConLecheX86.F2.Prove.Env.EnvRep st V img e)
-    (hn : st.node? ind = some (.n v)) (hw : ConLecheX86.F2.Prove.Env.nw img.us ind ≠ 0) : (V.base.findH st ind).isSome := by
-  obtain ⟨hiff, hk⟩ := hr.word ind v hn
-  have hd : st.declOf ind ≠ 0 := fun h => hw (hiff.mp h)
-  obtain ⟨k, hk1⟩ : ∃ k, st.declOf ind = k + 1 := ⟨st.declOf ind - 1, by omega⟩
-  have hoff := hk k hk1
-  have hklt : k < V.base.consts.size := by
-    have := (List.getElem?_eq_some_iff.mp hoff).1
-    rw [hr.off_len] at this; exact this
-  unfold EnvT.findH
-  rw [hk1]
-  show (V.base.consts[k]?).isSome = true
-  rw [Array.getElem?_eq_getElem hklt]; rfl
-
 end Model
-
-/-- The frame's word 1, written, is a word of the frame. -/
-theorem frame_region {m : DataMem} {ra : Int64} {t : MachineData} {dv a v b : BitVec 64} {F : SepProp} (h : m ⊨ FrameS ra t dv (a ↦₆₄ v) b ∗ F) :
-    m ⊨ FrameS ra t dv (memRegion a 8) b ∗ F := by
-  refine SepProp.Satisfies.mono (sepConj_mono_left ?_) h
-  unfold FrameS
-  exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
-    (sepConj_mono_right (sepConj_mono_left (pointsTo64_memRegion _ _)))))))))
 
 section Regions
 
@@ -82,13 +57,13 @@ set_option maxHeartbeats 32000000 in
 theorem r_nocert {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepProp) (ra : Int64) (t : MachineData) (g : G W) (rl : RecRuleH) :
     (cuts W K n x R ra t).Region ((wmIotaC W K n).Outcome 0 x R ra t) (.nocert g rl) := by
   xenter hk
-  obtain ⟨h0, hf, hg, hdi, hfind, ⟨L, hL, hsz⟩, hK, hdx, hdl32⟩ := hpre
+  obtain ⟨h0, hf, hg, hdi, hfind, ⟨L, hL, hsz⟩, h64, hK, hdx, hdl32⟩ := hpre
   have hrep := hg.st.rep
   have hok := hrep.1
   have hacc := h0.hacc.of_geom hg.st.geo
   have hB15 : s.regs.r15.toBitVec = x.B := by rw [hf.h15]; exact h0.h15
   have hS14 : s.regs.r14.toBitVec = x.S := by rw [hf.h14]; exact h0.h14
-  have hB : WrOK s.regs.r15.toBitVec (4 * g.x₁.img.us.length) := hB15 ▸ hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * g.x₁.img.us.length) := hB15 ▸ hacc.1.2.1
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [hS14]; exact hacc.1.1
   obtain ⟨wc, lc, oc, hrac, hRc, hcc⟩ := IotaRec.crecAt_area hg.crec
   obtain ⟨hlimc, hwrc, hbNc, hEc⟩ := IotaRecA.area_split hrac hrep.2.2.1.1 hacc.2.2.1
@@ -100,15 +75,12 @@ theorem r_nocert {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepPr
   have hER := hrep.2.2.1.1
   have hEA := hacc.2.2.1
   have hask : noCertNear x.fe x.a.isK g.ind (recFireLevelCountH rl g.cvj.lps) g.σ₁ = .ok (false, g.σ₁) → Run W K n x x.σ = .ok (.ask, g.σ₁) := fun h =>
-    wi_ask hg.peel hg.run hfind hL hsz h
+    hg.run.trans (rs_ask hfind hL hsz h)
   rw [hK] at hask
-  have hfp : ∀ s' : MachineData, s'.regs.rsp = s.regs.rsp → s'.df = s.df → Kept s s' → s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 →
-      s'.regs.rbx = s.regs.rbx → s'.regs.rbp = s.regs.rbp → s'.regs.r12 = s.regs.r12 → FP W x t s' := fun s' a b c d e f g h =>
-    ⟨(congrArg _ a).trans hf.hsp, b.trans hf.hdf, ⟨c.1.trans hf.hkept.1, c.2.1.trans hf.hkept.2.1, c.2.2.1.trans hf.hkept.2.2.1, c.2.2.2.trans hf.hkept.2.2.2⟩,
-      d.trans hf.h14, e.trans hf.h15, (congrArg _ f).trans hf.hbx, (congrArg _ g).trans hf.hbp, (congrArg (fun r => r.toBitVec.toNat) h).trans hf.h12⟩
+  have hfp := fun s' => FP.keep W (x := x) (t := t) (s := s) (s' := s') hf
   obtain ⟨Rest, hES⟩ := env_split s.regs.r14.toBitVec g.x₁.env
   have henvE : (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells s.regs.r14.toBitVec s.regs.r15.toBitVec g.x₁.env = EnvCells s.regs.r14.toBitVec g.x₁.env := rfl
-  simp only [FMem, KCells, StoreCells2]
+  simp only [FMem0, FMem, KCells, StoreCells2]
   rw [← hB15, ← hS14, henvE, hES]
   refine wpS_crec W 2 4 20 .W32 (S := s.regs.r14.toBitVec) (B := s.regs.r15.toBitVec) (xc := g.x₁) (by simp only [KCells, StoreCells2]; rw [henvE, hES]; xent) hEc hwrc
     (by omega) hRc rfl (by decide) (by omega) fun hr1 hk1 => ?_
@@ -128,7 +100,7 @@ theorem r_nocert {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepPr
     xcut (.ask g)
     · exact hexit _ (hfp _ rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl) (ncn_none (ConLecheX86.F2.Prove.Env.findH_none hER hvn hw0))
     · have hm2 := frame_region hm
-      simp only [FMem, KCells, StoreCells2]
+      simp only [FMem0, FMem, KCells, StoreCells2]
       rw [← hB15, ← hS14, henvE, hES]
       xsep hm2
   rename_i hl0
@@ -138,8 +110,8 @@ theorem r_nocert {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepPr
     rw [← hun]; intro h00
     have : u = 0#32 := BitVec.eq_of_toNat_eq h00
     rw [this] at hl0; exact absurd hl0 (by decide)
-  obtain ⟨c, hfV, hcrc⟩ := ConLecheX86.F2.Prove.Env.findV_P hER hvn hw0
-  have hrun := ncn_some (fe := x.fe) (n := recFireLevelCountH rl g.cvj.lps) (findH_link hER hvn hw0) hfV
+  obtain ⟨c, hfB, hfV, hcrc⟩ := findH_P hER hvn hw0
+  have hrun := ncn_some (fe := x.fe) (n := recFireLevelCountH rl g.cvj.lps) (by rw [hfB]; rfl) hfV
   have hoL := hcrc.1
   have hetL := hER.et_le
   have hebN := hER.eb_geom.2
@@ -188,7 +160,7 @@ theorem r_nocert {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepPr
     xcut (.ask g)
     · exact hexit _ (hfp _ rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl) (by rw [hrun, hnot])
     · have hm2 := frame_region hm
-      simp only [FMem, KCells, StoreCells2]
+      simp only [FMem0, FMem, KCells, StoreCells2]
       rw [← hB15, ← hS14, henvE, hES]
       xsep hm2
   ·
@@ -201,7 +173,7 @@ theorem r_nocert {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepPr
     xcut (.ask g)
     · exact hexit _ (hfp _ rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl) (by rw [hrun]; simp only [recSays, hnz, Bool.false_and])
     · have hm2 := frame_region hm
-      simp only [FMem, KCells, StoreCells2]
+      simp only [FMem0, FMem, KCells, StoreCells2]
       rw [← hB15, ← hS14, henvE, hES]
       xsep hm2
   ·
@@ -218,7 +190,7 @@ theorem r_nocert {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepPr
     xcut (.ask g)
     · exact hexit _ (hfp _ rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl) (by rw [hrun]; simp only [recSays, hcne, Bool.and_false])
     · have hm2 := frame_region hm
-      simp only [FMem, KCells, StoreCells2]
+      simp only [FMem0, FMem, KCells, StoreCells2]
       rw [← hB15, ← hS14, henvE, hES]
       xsep hm2
   ·
@@ -238,9 +210,9 @@ theorem r_nocert {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepPr
       rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hdl32, Nat.mod_eq_of_lt (ConLecheX86.Prove.F7.IotaRec.fld_lt32 _ _)] at h1
       exact hlpsc.symm.trans h1.symm
     xcut (.ok g rl)
-    · refine ⟨h0, hfp _ rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, ⟨s, hg⟩, hg.h13, hdi, hfind, ⟨L, hL, hsz⟩, ?_⟩
+    · refine ⟨h0, hfp _ rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, ⟨s, hg⟩, hg.h13, hdi, hfind, ⟨L, hL, hsz⟩, h64, ?_⟩
       rw [hK, hrun]; simp only [recSays, hnz, hceq, Bool.and_self]
-    · simp only [FMem, KCells, StoreCells2]
+    · simp only [FMem0, FMem, KCells, StoreCells2]
       rw [← hB15, ← hS14, henvE, hES]
       xsep hm
 

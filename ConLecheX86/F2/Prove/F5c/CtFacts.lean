@@ -61,6 +61,12 @@ variable [XHost]
 theorem halfGet_post (hi : Bool) (x : ConLecheX86.F2.Prove.Kept.HArgs) (t s : MachineData) :
     (halfGetC hi).post x t s = X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.us := rfl
 
+omit [XHost] in
+theorem lpMem_eq {V : Tables2} (x : LPArgs V) (B S r : BitVec 64) (img : StoreImg2) (vi : V.Img) (g : BitVec 32)
+    (ws : List (BitVec 64)) :
+    LPMem x B S r img vi g ws = (StoreCells2 B S img ∗ V.cells S vi ∗ x.L.cells ∗ LimitCell S x.lim ∗
+      WalkCells S g x.wbase ws ∗ StackCells x.lo r) := rfl
+
 theorem put_pre (o : Nat) (x : ConLecheX86.F2.Prove.Kept.CtPut.Args) (t : MachineData) :
     (ConLecheX86.F2.Prove.Kept.CtPut.ctPutC o).pre x t = ConLecheX86.F2.Prove.Kept.Fresh.fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx x.fx.img
       (t.regs.rsp.toBitVec - 32#64) := rfl
@@ -601,7 +607,9 @@ theorem instLPGoT_g2 {ks us : List Handle} : ∀ (h : Handle) (s : ILPS) (r : Ha
       · cases hdesc
       · rename_i ty' s₁ h1
         obtain ⟨⟨w1, x1, l1, d1⟩, t1⟩ := henter ty ht s ty' s₁ hwf hl hT kt h1
-        exact ilpGT2_intern x1 l1 w1 t1 hdesc d1
+        split at hdesc
+        · exact ilpGT2_intern x1 l1 w1 t1 hdesc d1
+        · cases hdesc
     · cases hrun
   | app f a =>
     obtain ⟨kf, ka⟩ := ConLecheX86.Prove.Walk.kids_app hwf.toWF hv

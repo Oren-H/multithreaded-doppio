@@ -14,7 +14,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F11 (SlotRest slot_split slot_join wGen_eq wRes_eq)
-open ConLecheX86.Prove.F9.Lp (stamp_lo stamp_hi stamp_lo' stamp_hi' one_shl32)
+open ConLecheX86.Prove.F9.Lp (stamp_lo' stamp_hi')
 
 namespace ConLecheX86.F2.Prove.F9.Uc.R2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.Uc

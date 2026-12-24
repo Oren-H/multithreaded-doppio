@@ -48,7 +48,8 @@ theorem proj_lazy_meets_code {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) {n
     (hRP : (ConLecheX86.F2.Prove.F7.WhnfCore.rpC W K nr f).Meets 0 (Kraken.Labels.label! "reduce_proj"))
     (hSF : ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill"))
     (hIR : (ConLecheX86.F2.Prove.F7.instRevRangeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nrr).Meets 0
-      (Kraken.Labels.label! "inst_rev_range_m")) :
+      (Kraken.Labels.label! "inst_rev_range_m"))
+    (hLR : (ConLecheX86.F2.Prove.F7.InstLr.instLrK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0 (Kraken.Labels.label! "inst_lr")) :
     (plC W K L npl f).Meets 0 (Kraken.Labels.label! "proj_lazy") := by
   intro x R ra t hcall hargs hacc _
   have hmem := sysv_call_heap (by omega) hcall
@@ -66,12 +67,14 @@ theorem proj_lazy_meets_code {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) {n
       | .body g hh na b => r_body W K L hk npl f x R ra t hnr hRP hSL g hh na b
       | .khead g hh na b f' kh => r_khead W K L hk npl f x R ra t hRn g hh na b f' kh
       | .kok g hh na b f' => r_kok W K L hk npl f x R ra t hns hXS hW g hh na b f'
-      | .lvf g hh na b f' => r_lvf W K L hk npl f x R ra t hCI g hh na b f'
+      | .lvf g hh na b f' => r_lvf W K L hk npl f x R ra t g hh na b f'
+      | .lvtwo g hh na b f' => r_lvtwo W K L hk npl f x R ra t hCI g hh na b f'
       | .whole g hh na b f' => r_whole W K L hk npl f x R ra t hCV g hh na b f'
       | .peel2 g na b f' j tt => r_peel2 W K L hk npl f x R ra t g na b f' j tt
-      | .lvk g na b f' a => r_lvk W K L hk npl f x R ra t g na b f' a
-      | .buf g na b f' a => r_buf W K L hk npl f x R ra t hSF g na b f' a
-      | .walk g na b f' a args => r_walk W K L hk npl f x R ra t hnrr hIR hnp hP hnr hRP g na b f' a args
+      | .lvk g na b f' a w => r_lvk W K L hk npl f x R ra t g na b f' a w
+      | .buf g na b f' a w => r_buf W K L hk npl f x R ra t hSF g na b f' a w
+      | .walk g na b f' a w args => r_walk W K L hk npl f x R ra t hnrr hIR hLR g na b f' a w args
+      | .walked g na b a r u args => r_walked W K L hk npl f x R ra t hnp hP hnr hRP g na b a r u args
       | .closed g hh f' => r_closed W K L hk npl f x R ra t hCI hW g hh f'
       | .clk g f' => r_clk W K L hk npl f x R ra t g f'
       | .none_ g => r_none W K L hk npl f x R ra t g

@@ -58,7 +58,7 @@ theorem wpS_callUA {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
     (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false)
     (hret : ∀ (s' : MachineData) (v : Option Handle) (σ' : RState) (x' : KImg V) (φ' : Nat),
       uaH (K y.fe g y.e) y.fe y.a.d y.a.i y.σ = .ok (v, σ') → resOH v σ' (afterCall s s').noMem →
-      KRep V y.fe x' σ' → KGeom V y.x x' → y.σ.store.Ext σ'.store → φ' ≤ y.φ → (v = none ∨ φ' + 1 ≤ y.φ) →
+      KRep V y.fe x' σ' → KGeom V y.x x' → y.σ.store.Ext σ'.store → φ' ≤ y.φ → (v = none ∨ φ' + 2 ≤ y.φ) →
       KPadsKept y.σ.store σ'.store y.x.img x'.img →
       wpS rest Q E (afterCall s s')
         (SepProp.Satisfies (KAt V y x' φ' ((uaSig nua).xcells y.a) s.regs.rsp.toBitVec F)))

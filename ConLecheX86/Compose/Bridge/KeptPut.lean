@@ -2,11 +2,6 @@ import ConLecheX86.Prove.View.RBits
 import ConLecheX86.Compose.Bridge.KeptGet
 import ConLecheX86.Compose.Bridge.KeptPutFacts
 import ConLecheX86.Compose.Bridge.Room
-import ConLecheX86.Prove.Kept.XPutFind
-import ConLecheX86.Prove.Kept.XPutC
-import ConLecheX86.Prove.Kept.Tail
-import ConLecheX86.Prove.Kept.PutLemmas
-import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.Kept.ModelLink
 import ConLecheX86.Prove.Kept.LocTie
 import ConLecheX86.Prove.Kept.PutOK
@@ -17,22 +12,14 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F7.Infer.Entry
-open ConLecheX86.Prove.Kept.Fresh (FArgs fCells freshStore FreshWords FreshW NameOK)
+open ConLecheX86.Prove.Kept.Fresh (FArgs freshStore FreshW NameOK)
 
 namespace ConLecheX86.Compose.Bridge.Kept
 
 /-! ## Words and stores -/
 
-theorem putWords_refl (st : Store) (ws : List (BitVec 64)) : PutWords st ws ws := ⟨rfl, fun _ => Or.inl rfl⟩
-
-theorem putWords_of_freshW {st : Store} {ws ws' : List (BitVec 64)} (h : FreshW st ws ws') :
-    PutWords st ws ws' :=
-  ⟨h.1, fun j => (h.2 j).elim Or.inl (fun hj => Or.inr (Or.inl hj))⟩
-
-theorem storePut_refl (st : Store) (img : StoreImg) : StorePut st st img img := ⟨rfl, rfl, putWords_refl _ _⟩
-
 theorem ext_of_res {st st' : Store} (h : st' = { st with res := st'.res }) : st.Ext st' := by
-  rw [h]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+  rw [h]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
 
 theorem isE_res {st st' : Store} (h : st' = { st with res := st'.res }) {k : Nat} : IsE st' k ↔ IsE st k := by
   rw [h]; exact Iff.rfl
@@ -48,9 +35,7 @@ theorem envV_ovl_nil {fe : EnvV} (h : fe.ovl = []) : ({ fe with ovl := [] } : En
 /-- The shape of a put's model state (`PutStep`'s second part). -/
 def PutShape (σ σ' : RState) : Prop :=
   σ' = { σ with store := σ'.store, t1 := σ'.t1, t2 := σ'.t2, xrec := σ'.xrec, pair := σ'.pair,
-                loc := σ'.loc }
-
-theorem putShape_refl (σ : RState) : PutShape σ σ := rfl
+                pup := σ'.pup, pair2 := σ'.pair2, pair2At := σ'.pair2At, loc := σ'.loc }
 
 theorem freshFor_shape {s s1 : RState} {fe : EnvV} {k : Handle} (h : s.freshFor fe k = some s1) :
     s1 = { s with store := s1.store } := by
@@ -62,8 +47,8 @@ theorem freshFor_shape {s s1 : RState} {fe : EnvV} {k : Handle} (h : s.freshFor 
     rfl
 
 theorem memoLive_iff (σ : RState) : MemoLive σ ↔ Live' σ :=
-  ⟨fun h e sl k v hk => h e sl k v (by cases sl <;> exact hk),
-    fun h e sl k v hk => h e sl k v (by cases sl <;> exact hk)⟩
+  ⟨fun h => ⟨fun e sl k v hk => h.1 e sl k v (by cases sl <;> exact hk), h.2⟩,
+    fun h => ⟨fun e sl k v hk => h.1 e sl k v (by cases sl <;> exact hk), h.2⟩⟩
 
 /-! ## The knot's memory at a put -/
 
@@ -86,11 +71,6 @@ theorem putURaw_loc (s : RState) (e : Bool) (sl : Slot) (k v : Handle) :
       (s.putURaw e sl k v).localLog = s.localLog := by
   cases e <;> cases sl <;> (try exact ⟨rfl, rfl, rfl⟩) <;>
     (simp only [RState.putURaw, RState.xPut]; split <;> (try split) <;> exact ⟨rfl, rfl, rfl⟩)
-
-theorem geom_of_put {st st' : Store} {img img' : StoreImg} (h : StorePut st st' img img') : Geom img img' := by
-  obtain ⟨-, hi, hw⟩ := h
-  rw [hi]
-  exact ⟨hw.1, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem stackArea_top [XHost] {lo r : BitVec 64} {n : Nat} (h : StackArea lo r) (hn : lo.toNat + n ≤ r.toNat) :
     StackArea (r - BitVec.ofNat 64 n) r := by

@@ -2,7 +2,6 @@ import ConLecheX86.FlushCone.Cap16.TopRecRegion
 import ConLecheX86.FlushCone.Cap16.RecRegionMem
 import ConLecheX86.F2.FlushCone.Cap16.RecRegionMem
 import ConLecheX86.FlushCone.Cap16.PromoteArea
-import ConLecheX86Text.Checker3C16
 import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.F2.FlushCone.Cap16.PromoteZero
 
@@ -77,15 +76,15 @@ theorem rec_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
     hSA40.below (n := 8) (by rw [h40]; omega)
   have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
   have hsaZ : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec gh.img := by
-    obtain ⟨a1, a2, a3, a4, a5⟩ := hsa
+    obtain ⟨a1, a2, a3, a4, a5, a6⟩ := hsa
     have hz : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec (ConLecheX86.F2.Prove.Cap16.Top.zoneImg x) :=
       ⟨a1, a2.within (by simp only [ConLecheX86.F2.Prove.Cap16.Top.zoneImg, BitVec.sub_self, BitVec.toNat_zero, List.length_take]; omega),
-        a3, a4, a5⟩
-    exact hz.of_geom hinv.grow.len hinv.grow.tabs
+        a3, a4, a5, ConLecheX86.Prove.Store.wr_less a6.1 (by simp only [Top.zoneImg, List.length_take]; omega), a6.2⟩
+    exact hz.of_geom hinv.grow.len hinv.grow.tabs hinv.grow.keep
   have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit (ConLecheX86.F2.Prove.Cap16.Top.scrW x) := by
     unfold ScratchAcc; rw [hlim]
     by_cases hpl : x.pl ≤ x.img.us.length
-    · refine RdOK.within_wr hsa.2.1 ?_
+    · refine hsa.2.1.within ?_
       rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
       have := Nat.mod_le (8 * x.pl) (2 ^ 64)
       simp only [ConLecheX86.F2.Prove.Cap16.Top.scrW, List.length_drop]; omega

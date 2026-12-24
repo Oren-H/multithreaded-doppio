@@ -185,7 +185,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
         by rw [← h150]; exact h15, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, hG, hn32,
         by show a.rt.toNat + (8 + 32 * a.a.cvGs.length) ≤ a.rl.toNat; omega,
         Nat.zero_le _, rfl, rfl, MDone.zero mode a.fe _ _ _ _ _, (fun _ h => nomatch h), (fun _ h => nomatch h),
-        hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom8⟩
+        hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom8⟩
       · rw [← hsp]; exact e72.symm
       all_goals first | rfl | simp [hrax'] | bv_omega
     · simp only [hbx0, hbp0, h120, h130, hcx, hdx, hdi, hrax'] at hm

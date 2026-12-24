@@ -1,6 +1,5 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.PinsF2MHsx
-import ConLecheX86.F2.Compose.PinsF2MStackK
+import ConLecheX86.F2.Compose.PinsF2MSuppStack
 
 open Kraken.X64
 

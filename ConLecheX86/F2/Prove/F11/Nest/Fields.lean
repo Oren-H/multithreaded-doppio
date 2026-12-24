@@ -77,7 +77,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Nest
 open_if_ns ConLecheX86.F2.Prove.F11.Nest
 open ConLecheX86.Prove.F11.Leaf.FieldSorts (area_split72 locals_split split8 ret_mem72 fvar_idx_lt out_xa
   weaken_cell)
-open ConLecheX86.Prove.F11.Leaf.CloseTele (region_words32 words32_region u32s_getD zx32)
+open ConLecheX86.Prove.F11.Leaf.CloseTele (region_words32 words32_region)
 open ConLecheX86.F2.Prove.F11.Nest.PosFileCode (fnIbNestFields)
 
 /-- The code of `ib_nest_fields`: its three blocks of the file's reading, written out so that the stepping
@@ -418,6 +418,29 @@ theorem restF_step (x : IArgs T NFdA) (rem j : Nat) (cur : Handle) (ns : NestSta
   dsimp only
   rw [RM.bind_ok h2, RM.bind_ok h3]
 
+/-- The tag byte of unit `r` (`(%r15,%r,4)`, a byte), its value and its access stated before the steps that read it. -/
+theorem wpS_unit8 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {B r : BitVec 64} {us : List (BitVec 32)} (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hi : r.toNat < us.length)
+    (hw : RdOK B (4 * us.length))
+    (k : MemRd (Satisfies P) (B + r * 4#64) .W8 (BitVec.setWidth 8 (us.getD r.toNat 0#32)) →
+      RdOK (B + r * 4#64) 1 → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := by
+  refine k ?_ (RdOK.within hw (by
+    have := B.isLt
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega))
+  have h1 := MemRd.of_words32_ix_lowU (c := 0) (w := .W8) rfl (IxForm.intro B r 4 0) rfl rfl h (by decide) hi
+  rwa [show B + r * BitVec.ofNat 64 4 + BitVec.ofNat 64 0 = B + r * 4#64 from BitVec.add_zero _] at h1
+
+/-- Unit `r + i` (`4i(%r15,%r,4)`), its value and its access stated before the steps that read it. -/
+theorem wpS_unit32 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {B r : BitVec 64} {us : List (BitVec 32)} (i : Nat) (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hi : r.toNat + i < us.length)
+    (hw : RdOK B (4 * us.length))
+    (k : MemRd (Satisfies P) (B + r * 4#64 + BitVec.ofNat 64 (4 * i)) .W32 (us.getD (r.toNat + i) 0#32) →
+      RdOK (B + r * 4#64 + BitVec.ofNat 64 (4 * i)) 4 → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) :=
+  k (MemRd.of_words32_ix (c := 4 * i) rfl (IxForm.intro B r 4 (4 * i)) (by omega) (by omega) h hi)
+    (RdOK.within hw (by
+      have := B.isLt
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega))
+
 theorem frame_fold {F C P : BitVec 64} {fr : NFrame}
     {w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 : BitVec 64}
     (hC : w0 = C) (hP : w1 = P) (hhi : w2.toNat = fr.hi) (hus : w3.toNat = fr.us)
@@ -492,8 +515,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hc : c + 128 ≤ cStackSlack)
   rw [hbs]
   simp only [FrameL]
   have hbt : t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 72#64 := by rw [hbp]; bv_omega
-  xrun hk
-  case ht.h.h.h.h.h.h.h =>
+  xstep 3
+  ·
+    xrun hk
     xend
     have hbnd : s.regs.r12.toBitVec.ult (BitVec.ofNat 64 x.a.nF) = false := by assumption
     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat,
@@ -525,14 +549,15 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hc : c + 128 ≤ cStackSlack)
         (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
           (sepConj_mono_right locals40)))))) hm
       exact Frame.ret_mem_b72 (by rw [hbp]; bv_omega) (SepProp.Satisfies.mono (by xent) hm1)
-  case h.hf =>
+  ·
     have hB : x.B = s.regs.r15.toBitVec := by rw [h15s, h15]
-    have hBw : WrOK s.regs.r15.toBitVec (4 * xj.img.us.length) := by rw [← hB]; exact haccj.1.2.1
-    have hBr : RdOK s.regs.r15.toBitVec (4 * xj.img.us.length) := X86WP.RdOK.of_wr hBw
+    have hBw : RdOK s.regs.r15.toBitVec (4 * xj.img.us.length) := by rw [← hB]; exact haccj.1.2.1
+    have hBr : RdOK s.regs.r15.toBitVec (4 * xj.img.us.length) := hBw
     obtain ⟨hc0, hc3, hcwl, hcfl, hcur32⟩ := live_factsF hrep.1 hcurl
     simp only [KCells_eq2]
     rw [show X86WP.Heap.pointsToWords32 x.B xj.img.us = X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec xj.img.us by rw [hB]]
-    xrun hk
+    refine wpS_unit8 (r := s.regs.r13.toBitVec) (us := xj.img.us) (by xent) (by rw [h13]; omega) hBr (fun _ _ => ?_)
+    xstep 2
     ·
       xend
       simp only [nfdCf, restrict_outcome, nfdC]
@@ -553,7 +578,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hc : c + 128 ≤ cStackSlack)
       rw [show x.a.F = s.regs.rbx.toBitVec from hbx.symm]
       simp only [show s.regs.rbx.toBitVec + 8#64 + 8#64 = s.regs.rbx.toBitVec + 16#64 from by bv_omega]
       have hFrb : RdOK s.regs.rbx.toBitVec 128 := by rw [hbx]; exact hFr
-      xrun hk
+      xstep 6
+      refine wpS_unit32 (r := s.regs.r13.toBitVec) (us := xj.img.us) 1 (by xent) (by rw [h13]; omega) hBr (fun hl1 ha1 => ?_)
+      xstep 1
       have htagc : BitVec.setWidth 8 (xj.img.us.getD curj 0#32) = 7#8 := by rw [← h13]; assumption
       obtain ⟨vv, hvv⟩ := Option.isSome_iff_exists.1 hcurl
       have htag : (xj.img.us.getD curj 0#32).toNat % 256 = Store.tagOf (.e vv) :=
@@ -675,9 +702,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hc : c + 128 ≤ cStackSlack)
         have hvv' : σ'.store.viewE? curj = some (.forallE dm bd) := hext'.viewE? hvv
         have hfld' : x'.img.us.getD (curj + 1) 0 = BitVec.ofNat 32 dm ∧ x'.img.us.getD (curj + 2) 0 = BitVec.ofNat 32 bd :=
           viewE_fields hrep'.1.arena hvv'
-        have hBw' : WrOK s.regs.r15.toBitVec (4 * x'.img.us.length) := by
+        have hBw' : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := by
           rw [← hB]; exact hka'.1.2.1
-        have hBr' : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := X86WP.RdOK.of_wr hBw'
+        have hBr' : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := hBw'
         simp only [KCells_eq2]
         rw [show X86WP.Heap.pointsToWords32 x.B x'.img.us = X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x'.img.us by rw [hB]]
         rw [hbs]
@@ -686,7 +713,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hc : c + 128 ≤ cStackSlack)
           simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat,
             Nat.mod_eq_of_lt (show x.a.nF < 2 ^ 64 by omega)] at hult
           omega
-        xrun hk
+        xstep 6
+        refine wpS_unit32 (r := s.regs.r13.toBitVec) (us := x'.img.us) 1 (by xent) (by rw [h13]; omega) hBr' (fun hl2 ha2 => ?_)
+        xstep 1
         rw [show s.regs.r15.toBitVec = x.B from hB.symm, ← KCells_eq2]
         rw [← hbs]
         refine wpS_callK T.V
@@ -766,12 +795,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hc : c + 128 ≤ cStackSlack)
             viewE_fields hrep2.1.arena hvv2
           have hka2 : KAcc T.V x.S x.B x2 := ConLecheX86.F2.Prove.F7.KAcc.of_geom hka' hgeo2
           obtain ⟨hc02, hc32, hcwl2, hcfl2, hcur322⟩ := live_factsF hrep2.1 hcurl2
-          have hBw2 : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
+          have hBw2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
             rw [← hB]; exact hka2.1.2.1
-          have hBr2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := X86WP.RdOK.of_wr hBw2
+          have hBr2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hBw2
           simp only [ConLecheX86.F2.Prove.F7.KAt, KCells_eq2]
           rw [show X86WP.Heap.pointsToWords32 x.B x2.img.us = X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x2.img.us by rw [hB]]
-          xrun hk
+          refine wpS_unit32 (r := s.regs.r13.toBitVec) (us := x2.img.us) 2 (by xent) (by rw [h13]; omega) hBr2 (fun hl3 ha3 => ?_)
+          xstep 3
           rw [show s.regs.r15.toBitVec = x.B from hB.symm, ← KCells_eq2]
           refine wpS_callK T.V
             (F := X86WP.Heap.pointsToWords32 x.a.Np

@@ -15,13 +15,6 @@ namespace QuotG
 
 /-! ## The makers grow the store (those `WalkGrowLink` does not cover) -/
 
-theorem grows_mkFVar {st st' : Store} {idx : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF)
-    (ht : st.decodeE ty = some et) (hi : st.mkFVar idx ty = some (h, st')) :
-    st'.WF ∧ Kept.Grows st st' ∧ st'.decodeE h = some (.fvar idx et) :=
-  have h3 := mkFVar_spec hwf ht hi
-  ⟨h3.1, Kept.intern_grows (v := .e (.fvar idx ty)) hwf
-    (by simp only [KidsOK, ht, Option.isSome_some]) hi, h3.2.2⟩
-
 theorem grows_mkSort {st st' : Store} {u h : Handle} {lu : Level} (hwf : st.WF)
     (hu : st.decodeL u = some lu) (hi : st.mkSort u = some (h, st')) :
     st'.WF ∧ Kept.Grows st st' ∧ st'.decodeE h = some (.sort lu) :=
@@ -222,11 +215,8 @@ theorem internExprT_grows : ∀ (e : Expr) {st st' : Store} {h : Handle}, st.WF 
     simp only [internExprT] at hi
     exact grows_mkBVar hw hi
   | .fvar i t, st, st', h, hw, hi => by
-    simp only [internExprT, obind_eq_some, Prod.exists] at hi
-    obtain ⟨a, st₁, h1, h2⟩ := hi
-    obtain ⟨w1, x1, d1⟩ := internExprT_grows t hw h1
-    obtain ⟨w2, x2, d2⟩ := grows_mkFVar w1 d1 h2
-    exact ⟨w2, x1.trans x2, d2⟩
+    simp only [internExprT] at hi
+    cases hi
   | .sort u, st, st', h, hw, hi => by
     simp only [internExprT, obind_eq_some, Prod.exists] at hi
     obtain ⟨a, st₁, h1, h2⟩ := hi

@@ -59,14 +59,6 @@ section Bridge
 
 variable {cj : Handle} {l : List RecRuleH} {i : Nat}
 
-/-- **No rule for `cj`**: the whole list has been scanned and no rule's constructor is `cj`, so the model's
-`rules.find?` is `none` (the hypothesis of the base's `run_norule`). -/
-theorem find?_none_of_prefix_all (h : ∀ rl ∈ l.take i, rl.ctor ≠ cj) (hle : l.length ≤ i) :
-    l.find? (fun r' => r'.ctor == cj) = none := by
-  refine ConLecheX86.Prove.F7.IotaRec.scan_all (ConLecheX86.Prove.F7.IotaRec.find?_eq_none_of_forall ?_) hle
-  intro x hx
-  simpa only [beq_eq_false_iff_ne, ne_eq] using h x hx
-
 /-- **The rule for `cj` is rule `i`**: nothing before `i` is `cj`'s rule and rule `i` is, so the model's
 `rules.find?` is `some l[i]` (the hypothesis of the base's `run_km` and `run_cb`). -/
 theorem find?_some_of_prefix (h : ∀ rl ∈ l.take i, rl.ctor ≠ cj) (hi : i < l.length) (heq : l[i].ctor = cj) :

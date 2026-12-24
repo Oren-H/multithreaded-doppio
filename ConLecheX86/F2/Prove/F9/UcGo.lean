@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.UcCuts
 import ConLecheX86.F2.Prove.F9.UcOut
 import ConLecheX86.F2.Prove.F9.UcCall

@@ -183,7 +183,7 @@ theorem r_tv {k : Nat} (hk : XInfixAt codeTV k)
     intro s2 hax2
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (piResM_view hrep.img.wf hte)
     obtain ⟨htag, hfl, h1, h3, h32⟩ := node_facts ⟨hrep.img.wf2, hrep.img.arena⟩ hv
-    have hrB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := RdOK.of_wr hacc.1.arena
+    have hrB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hacc.1.arena
     have hax3 : s2.regs.rax.toBitVec.toNat < x.x.img.us.length := by rw [hax2]; exact Nat.lt_of_lt_of_le (by omega) h3
     have hax5 : s2.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by rw [hax2]; exact Nat.lt_of_lt_of_le (by omega) h3
     have hts : (BitVec.setWidth 8 (x.x.img.us.getD s2.regs.rax.toBitVec.toNat 0#32) = 3#8) ↔ tagOf (.e v) = 3 := by

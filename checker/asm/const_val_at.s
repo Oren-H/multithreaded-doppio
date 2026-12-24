@@ -16,6 +16,7 @@ const_val_at:
     je cl_exhausted
     cmpb $2, 0(%rax)
     jne cl_exhausted
+    movl %edi, %r11d
     movl 12(%rax), %ecx
     leaq (%rdx,%rcx,8), %rdi
     movl (%rdi), %r8d
@@ -52,6 +53,7 @@ const_inst_at:
     callq env_find
     testq %rax, %rax
     je cl_exhausted
+    movl %edi, %r11d
     movl 12(%rax), %ecx
     leaq (%rdx,%rcx,8), %rdi
     movl (%rdi), %r8d

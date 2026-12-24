@@ -357,7 +357,9 @@ theorem instLPGoTF2_decl : ∀ (h : Handle) (s : ILPS) (r : Handle) (s' : ILPS),
       split at hd
       · cases hd
       rename_i h1
-      exact (ilpIntern_decl hd).trans (henter ty ht h1)
+      split at hd
+      · exact (ilpIntern_decl hd).trans (henter ty ht h1)
+      · cases hd
     · cases hrun
   | app f a =>
     simp only [hh, hv] at hrun

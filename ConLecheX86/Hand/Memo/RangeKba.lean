@@ -56,17 +56,17 @@ theorem r_kba : r_kba_stmt := by
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := (hacc' : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img)
   have htacc2 : WrOK x.vi.snd.base2 (8 * x.vi.snd.ws2.length) := htacc.2.1
   have hdxS : s.regs.rdx.toBitVec.toNat = x.vs.length := by rw [hdx]; exact hrdx
-  simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
-  obtain ⟨hJ, hY64, hYlen⟩ := TagByte.idx2 htok.geom htacc.2.2.2.2.2 ((((s.regs.r8.toBitVec + (s.regs.rax.toBitVec + (s.regs.r11.toBitVec + s.regs.r10.toBitVec * 1821285621#64) *
+  obtain ⟨hJ, hY64, hYlen⟩ := TagByte.idx2 htok.geom htacc.2.2.2.2.2.1 ((((s.regs.r8.toBitVec + (s.regs.rax.toBitVec + (s.regs.r11.toBitVec + s.regs.r10.toBitVec * 1821285621#64) *
       1821285621#64) * 1821285621#64) * 18446744072069020081#64) >>> 38))
   generalize hJe : (((s.regs.r8.toBitVec + (s.regs.rax.toBitVec + (s.regs.r11.toBitVec + s.regs.r10.toBitVec * 1821285621#64) *
       1821285621#64) * 1821285621#64) * 18446744072069020081#64) >>> 38 &&& (x.vi.snd.mask2 >>> 6)) = J at hJ hY64 hYlen ⊢
   clear hJe
   have hgend := geom_end2 htok.geom
-  have heb : s.regs.r14.toBitVec + J + 279445504#64 = s.regs.r14.toBitVec + 279445504#64 + BitVec.ofNat 64 J.toNat := by
+  have heb : s.regs.r14.toBitVec + J + 277352448#64 = s.regs.r14.toBitVec + 277352448#64 + BitVec.ofNat 64 J.toNat := by
     rw [BitVec.ofNat_toNat, BitVec.setWidth_eq, BitVec.add_assoc, BitVec.add_comm J, ← BitVec.add_assoc]
-  have hwT : WrOK (s.regs.r14.toBitVec + J + 279445504#64) 1 := by
+  have hwT : WrOK (s.regs.r14.toBitVec + J + 277352448#64) 1 := by
     rw [heb]
     have := htacc.2.2.2.2.1
     rw [← h14] at this
@@ -97,25 +97,25 @@ theorem r_kba : r_kba_stmt := by
     xcutp (.kbobs (J <<< 6))
     · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, ⟨hY64, hYlen⟩, rfl, hr10, hr11, hrax, hr8⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     xcutp (.kbobs (J <<< 6))
     · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, ⟨hY64, hYlen⟩, rfl, hr10, hr11, hrax, hr8⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     xcutp (.kbobs (J <<< 6))
     · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, ⟨hY64, hYlen⟩, rfl, hr10, hr11, hrax, hr8⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     xcutp (.kbobs (J <<< 6))
     · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, ⟨hY64, hYlen⟩, rfl, hr10, hr11, hrax, hr8⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i e0 e1 e2 e3 hu
@@ -130,7 +130,7 @@ theorem r_kba : r_kba_stmt := by
         e0.trans hr10, e1.trans hr11, e2.trans hrax, e3.trans hr8, fun h => absurd h (by omega),
         fun h => absurd h (by omega)⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i e0 e1 e2 e3 hu _
@@ -145,7 +145,7 @@ theorem r_kba : r_kba_stmt := by
         rfl, fun _ _ => rfl, fun _ => ⟨e0.trans hr10, e1.trans hr11, e2.trans hrax, e3.trans hr8⟩,
         fun h => absurd h (by omega), fun h => absurd h (by omega), fun h => absurd h (by omega)⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i e0 e1 e2 e3 hu e5
@@ -162,13 +162,13 @@ theorem r_kba : r_kba_stmt := by
         fun _ => e5.trans (kv_zero x t (n := 4) (by omega) (by omega) (by omega) (by omega)).symm,
         fun h => absurd h (by omega)⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     xcutp (.kbobs (J <<< 6))
     · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, ⟨hY64, hYlen⟩, rfl, hr10, hr11, hrax, hr8⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
 
 end ConLecheX86.F2.Prove.Kept.RangeMF3.T2

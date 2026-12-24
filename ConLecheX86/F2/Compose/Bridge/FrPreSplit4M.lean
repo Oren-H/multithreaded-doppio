@@ -29,7 +29,7 @@ def taken4W (a : CallArgs) : List (Nat × BitVec 64) :=
    (S_TGEN_MASK, nb ((2 ^ lgGenM (mapOf a).toLMap a.b.size - 1) * 2 ^ EL_LG_GEN)),
    (S_TGEN_SHIFT, nb (EL_SH_GEN - lgGenM (mapOf a).toLMap a.b.size)),
    (S_TGEN_LIMIT, nb (hotLimit (lgGenM (mapOf a).toLMap a.b.size))),
-   (S_BVAR_BASE, at' (Wof a) W_BVAR)]
+   (S_BVAR_BASE, at' (Wof a) W_BVAR), (ConLecheX86.Hand.Prove.F0.FirstHomes.S_TGEN_FSHIFT, nb (61 - ConLecheX86.Hand.Prove.F0.FirstHomes.flgGen (mapOf a) a.b.size))]
 
 variable [XHost]
 
@@ -48,7 +48,7 @@ theorem taken4_eq (a : CallArgs) :
   have h8 : (2 : Nat) ^ EL_LG_GEN = 8 := by decide
   simp only [Cells3, taken4W, taken4Z, taken4A, cellsAt, zeroAreas, List.map_cons, List.map_nil, sepConj_emp,
     viPre, BvarCells, GenCells, bv0, gen0M, GenImg.n, sw32_zero, words64_zero, h8]
-  simp only [at', nb, S_TGEN_BASE, S_TGEN_MASK, S_TGEN_SHIFT, S_TGEN_LIMIT, S_BVAR_BASE,
+  simp only [at', nb, S_TGEN_BASE, S_TGEN_MASK, S_TGEN_SHIFT, S_TGEN_LIMIT, S_BVAR_BASE, ConLecheX86.Hand.Prove.F0.FirstHomes.S_TGEN_FSHIFT,
     ConLecheX86.Model.Layout.S_TGEN_COUNT, EL_SH_GEN, BitVec.ofNat_eq_ofNat]
   ac_rfl
 

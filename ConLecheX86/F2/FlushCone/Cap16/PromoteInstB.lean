@@ -107,7 +107,9 @@ def bridgeM2 {Q : Parts I F} (L : PromoLaws F W RV D Q.promote) (hM2 : Q.M2 = M2
     rw [sepConj_assoc]
     refine Entails.pure_left fun hΦ => ?_
     have hP : PostPure y.S (ghost W RV D y.S y.B y.s y.g w.1 w.2 y.lo) img2 vi2 e2 st2 rho := by
-      rw [hS] at hΦ; exact hΦ
+      rw [hS] at hΦ
+      obtain ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, f1, f2, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29⟩ := hΦ
+      exact ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29, f1, f2⟩
     obtain ⟨hp, hlo⟩ := L.step y.S y.B y.s y.g w.1 w.2 y.lo img2 vi2 e2 st2 rho h1 h2 h3 h4 hLo hP
     obtain ⟨p, hpd⟩ : ∃ p, D.after y.S y.B y.s y.g img2 vi2 e2 st2 rho = p := ⟨_, rfl⟩
     rw [hpd] at hp hlo

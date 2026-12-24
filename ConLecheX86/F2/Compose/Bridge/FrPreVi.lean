@@ -1,4 +1,3 @@
-import ConLecheX86.Compose.Bridge.FrPreVi
 import ConLecheX86.Prove.F10.BiInit.Whole
 import ConLecheX86.F2.Prove.F10.BiInit.Whole
 import ConLecheX86.Prove.F0.LayoutCells
@@ -21,11 +20,10 @@ open Kraken.X64
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Model.Layout (W_S W_END W_BVAR W_TGEN C_TINT_MAXLOG C_ARENA_WORDS)
-open ConLecheX86.Prove.F0.Layout (at' bv0 lgGen lgGen_range)
-open ConLecheX86.F2.Prove.F0.Layout (img0 gen0)
+open ConLecheX86.Prove.F0.Layout (at' bv0 lgGen)
+open ConLecheX86.F2.Prove.F0.Layout (img0)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK)
-open ConLecheX86.Prove.F9.ClCheck.EL (ElOK)
 open ConLecheX86.Compose.Values.PartFrAcc (work_wr)
 open ConLecheX86.F2.Prove.F10.BiInit (wholeT)
 
@@ -33,10 +31,6 @@ namespace ConLecheX86.F2.Compose.Bridge.FrPreVi
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
 variable [XHost]
-
-/-- The view's cells at any image, as `storeT` writes them (generic, so no table is unfolded). -/
-theorem wholeT_cells (S : BitVec 64) (i : wholeT.V.Img) :
-    wholeT.V.cells S i = (BvarCells S (StoreTImg.bv i) ∗ GenCells S (StoreTImg.gen i)) := rfl
 
 /-- The view's access facts at any image. -/
 theorem wholeT_acc (S : BitVec 64) (i : wholeT.V.Img) :

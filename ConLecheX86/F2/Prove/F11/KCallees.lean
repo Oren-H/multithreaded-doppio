@@ -48,12 +48,6 @@ def ensureSortKC (nd : Nat) : Contract (KArgs T.V HD) :=
   rmC T.V { regs := HD.regs, res := ConLecheX86.Prove.F11.resL, need := nd }
     (fun x fe e => bif e then ensureSortK (T.K fe fuelTop true) x.d x.i else T.I.ensureSort fe x.d x.i) fuelTop
 
-omit [XHost] in
-/-- At the plain tower the model of `ensureSortKC` is the tier's `ensureSort`, by definition. -/
-theorem ensureSortKC_model_false (x : HD) (fe : EnvV) :
-    (bif false then ensureSortK (T.K fe fuelTop true) x.d x.i else T.I.ensureSort fe x.d x.i) =
-      T.I.ensureSort fe x.d x.i := rfl
-
 def allLPK (nd : Nat) : Contract (KArgs T.V ConLecheX86.Prove.F11.LpsE) :=
   rmC T.V { regs := fun σ x t => t.regs.rdi.toBitVec = x.L ∧ t.regs.rsi.toBitVec.toNat = x.e ∧
               LiveE σ.store x.e ∧ ConLecheX86.Prove.F11.LpsIn x.R x.L x.lps ∧ (σ.store.decNs x.lps).isSome,

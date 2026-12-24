@@ -1,8 +1,6 @@
 import ConLecheX86.Prove.F11.G4T.Common
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import X86WP.Core
-import ConLecheX86Text.F11G4T1
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.Prove.F7.KCall
@@ -15,12 +13,10 @@ open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.G4T.FSpec ConLecheX86.Prove.F11.G4T.FCallees ConLecheX86.Prove.F11.G4T.CtorAt
-open ConLecheX86.Prove.F11.Leaf (EnvLink instLPXK ilpSig ILA KsLoc famTeleXK ftSig FTA IbFrom IbFromAcc
-  EnvListAt)
+open ConLecheX86.Prove.F11.Leaf (EnvLink ILA KsLoc ftSig FTA IbFrom IbFromAcc EnvListAt)
 open ConLecheX86.Prove.Env (envFindC FindArgs EnvImg EnvCells CRecAt CRecOK)
 
 namespace ConLecheX86.Prove.F11.G4T.FormerTy
-
 
 /-! ## The model's arms -/
 

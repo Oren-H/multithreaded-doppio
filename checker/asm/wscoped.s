@@ -124,6 +124,8 @@ wscoped_go__let_b:
     jmp wscoped_go__last
 wscoped_go__fvar:
     movl 8(%r15,%rdi,4), %ecx
+    cmpq $536870912, %rcx
+    jae wscoped_go__true
     cmpq %rsi, %rcx
     jae wscoped_go__false
     movq %rcx, %rsi

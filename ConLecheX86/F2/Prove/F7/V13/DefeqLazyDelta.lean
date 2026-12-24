@@ -87,7 +87,7 @@ theorem r_q2c {k : Nat} (hk : XInfixAt code k) (n : Nat)
   obtain ⟨vb1, hvb1⟩ := Option.isSome_iff_exists.mp hlb1
   have htna1 := viewE_tag8 hrep1.1 hva1
   have hwa1 := viewE_span hrep1.1 hva1
-  have hB : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [h15]; exact (hacc.of_geom hG1).1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [h15]; exact (hacc.of_geom hG1).1.2.1
   simp only [handle_eq] at hwa1
   rw [kc_split]
   rw [← h15]
@@ -186,7 +186,7 @@ theorem r_np {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hwb := viewE_span hrep.1 hvb
   have hPa := headIsProj_run hfa hva
   have hPb := headIsProj_run hfb hvb
-  have hB : WrOK s.regs.r15.toBitVec (4 * xi.img.us.length) := by rw [h15]; exact (hacc.of_geom hG).1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := by rw [h15]; exact (hacc.of_geom hG).1.2.1
   simp only [handle_eq] at hwa hwb hr8 hr9
   simp only [InMemB, FrameB]
   rw [kc_split, ← h15]

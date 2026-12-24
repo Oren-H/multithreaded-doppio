@@ -10,7 +10,7 @@ open_if_ns ConLecheX86.Prove.Env
 open ConLecheX86.Prove.Kept
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env ConLecheX86.F2.Prove.Kept
 open ConLecheX86.Prove.View (limbW oRuleB oRuleM oRuleS oLeqvB oLeqvM oLeqvS)
-open ConLecheX86.F2.Prove.View (LimbPart limbPartWhole keptNoLimbW KeptW WholeLaws wholeKView)
+open ConLecheX86.F2.Prove.View (keptNoLimbW KeptW WholeLaws wholeKView)
 
 namespace ConLecheX86.F2.Compose.Bridge.NatK
 

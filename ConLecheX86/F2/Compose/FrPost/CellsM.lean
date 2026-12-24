@@ -1,4 +1,7 @@
-import ConLecheX86.Compose.FrPost.CellsM
+import ConLecheX86.Compose.FrPost.Cells
+import ConLecheX86.Prove.F9.ClPartsELM
+import ConLecheX86.Compose.OuterF11
+import ConLecheX86.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutMap
 
 open Kraken.X64

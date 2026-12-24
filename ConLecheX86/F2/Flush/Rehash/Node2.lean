@@ -78,8 +78,9 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  have hK := hok.1.kept haccF.1
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have hcap : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
@@ -133,7 +134,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
       unfold ConLecheX86.Model.Store.node?; rw [hent]; rfl
     xcut (Cut2.notexpr img g h ent.node)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, hv, hlt, ⟨?_, ?_⟩⟩
+        hinv, hv, hlt, ⟨?_, ?_⟩, by rw [← htg]; exact hgt⟩
       · show BitVec.setWidth 64 (img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = hdrAt x.img.us h
         rw [hrdi, hhigh]; rfl
       · rw [← htg, ← htagN]
@@ -225,6 +226,8 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
     have hvar : genVar ent.node = true → 2 ≤ genOff ent.node := fun hg => by
       rw [genOff_of_tag_expr htle hg]; omega
     have hkind : (∃ n, ent.node = .e n) ∨ (∃ l, ent.node = .l l) := Or.inl ⟨n, hn⟩
+    have hw4 := hK.t1 (hn ▸ hv) (hn ▸ hns) hrdi
+    have hw5 := hK.t2 (hn ▸ hv) (hn ▸ hns) hrdi
     xrun hk
     ·
       rename_i c4 c5

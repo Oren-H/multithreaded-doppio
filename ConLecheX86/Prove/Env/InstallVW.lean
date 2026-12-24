@@ -12,8 +12,7 @@ open ConLecheX86.Prove.Env.Block (WkSlots LitView WkLitNames instStep)
 open ConLecheX86.Prove.Env.Halves (halves join32)
 open ConLecheX86.Prove.Env.LitRes (litWord litSlots hsl)
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.Env.InstallBlock (vcells)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt DeclAt CVAt LpsAt declTag)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt DeclAt CVAt LpsAt declTag)
 
 namespace ConLecheX86.Prove.Env.InstallV
 
@@ -89,7 +88,7 @@ theorem kind_defn {ws : List (BitVec 64)} {top : Nat} {rw : List (BitVec 64)} {r
     have hc : ConLecheX86.Prove.F1.Decl.hintCode h ≤ 2 := by
       cases h <;> simp [ConLecheX86.Prove.F1.Decl.hintCode]
     have hb : InstallW.hintB rw = ConLecheX86.Prove.F1.Decl.hintCode h := by
-      unfold InstallW.hintB; rw [h0]; omega
+      unfold InstallW.hintB; have h0 := h0.sub; omega
     refine ⟨?_, ?_, ?_, ?_⟩
     · show (2 + 256 * InstallW.hintB rw) % 256 = 2
       omega

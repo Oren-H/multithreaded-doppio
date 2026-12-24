@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.Frame
 public import ConLecheX86.M4b.Proof.Lit
 public import ConLecheX86.M4b.Shim
@@ -82,9 +81,9 @@ def eBindView (t : ETag) (ty b : Handle) : NodeE :=
 
 /-- con-ron `denoteEView`: a node's denotation from its children's (the right
 side of M1's `decodeE_of_view`). -/
-def denoteEView (st : Store) : NodeE → Option Expr
+def denoteEView (st : Store) (h : Handle) : NodeE → Option Expr
   | .bvar i => some (.bvar i)
-  | .fvar idx ty => (st.decodeE ty).map (.fvar idx)
+  | .fvar idx ty => (st.decodeE ty).map (.fvar (Store.numIn st.ctx h idx))
   | .sort u => (st.decodeL u).map .sort
   | .const n us => opt2 Expr.const (st.decodeN n) (st.decodeLs us)
   | .app f a => opt2 Expr.app (st.decodeE f) (st.decodeE a)
@@ -209,7 +208,7 @@ theorem lsview_isSome_of_denote {st : Store} {c : Handle} {us : List ConLeche.Le
 
 theorem denoteE_view_eq {st : Store} (hwf : st.WF) {h : Handle}
     {w : NodeE} (hw : st.viewE? h = some w) :
-    st.decodeE h = DecodeAux.denoteEView st w := by
+    st.decodeE h = DecodeAux.denoteEView st h w := by
   rw [decodeE_of_view hwf hw]; cases w <;> rfl
 
 theorem denote_bvar_inv {st : Store} (hwf : st.WF) {h : Handle} {i : Nat}
@@ -220,7 +219,7 @@ theorem denote_bvar_inv {st : Store} (hwf : st.WF) {h : Handle} {i : Nat}
 theorem denote_fvar_inv {st : Store} (hwf : st.WF) {h : Handle} {k : Nat}
     {ty : Handle} {e : Expr} (hw : st.viewE? h = some (.fvar k ty))
     (he : st.decodeE h = some e) :
-    ∃ t, e = .fvar k t ∧ st.decodeE ty = some t := by
+    ∃ t, e = .fvar (Store.numIn st.ctx h k) t ∧ st.decodeE ty = some t := by
   rw [denoteE_view_eq hwf hw, DecodeAux.denoteEView, Option.map_eq_some_iff] at he
   obtain ⟨t, ht, rfl⟩ := he; exact ⟨t, rfl, ht⟩
 
@@ -591,10 +590,6 @@ def PairAns (P : Expr → Expr → Bool → Prop) : Option Expr → Option Expr 
 theorem PairAns.some_eq (P : Expr → Expr → Bool → Prop) (x y : Expr)
     (r : Bool) : PairAns P (some x) (some y) r = P x y r := rfl
 
-theorem stateOK_eq {σ : Type} [IndCtx σ] [IndLaw σ] (s : σ) :
-    StateOK s = (IndCtx.store s).WF :=
-  propext ⟨fun h => h.wf, fun h => ⟨h⟩⟩
-
 theorem denote_some_of_isSome {st : Store} {h : Handle}
     (hs : (st.decodeE h).isSome = true) : ∃ e, st.decodeE h = some e :=
   Option.isSome_iff_exists.mp hs
@@ -694,7 +689,7 @@ theorem tag_of_denote {st : Store} (hwf : st.WF) {h : Handle} {e : Expr}
   cases e with
   | bvar i => simp [DecodeAux.tag, decodeE_bvar_inv hd, DecodeAux.nodeTag, exprTag]
   | fvar k t =>
-    obtain ⟨_, hv, _⟩ := decodeE_fvar_inv hd; simp [DecodeAux.tag, hv, DecodeAux.nodeTag, exprTag]
+    obtain ⟨_, _, -, hv, _⟩ := decodeE_fvar_inv hd; simp [DecodeAux.tag, hv, DecodeAux.nodeTag, exprTag]
   | sort u =>
     obtain ⟨_, hv, _⟩ := decodeE_sort_inv hd; simp [DecodeAux.tag, hv, DecodeAux.nodeTag, exprTag]
   | const n us =>
@@ -761,7 +756,7 @@ def nodeProjStruct : NodeE → Handle | .proj _ _ s => s | _ => default
 def DenoteView (st : Store) : Option NodeE → Option Expr → Prop
   | some v, some e => match v with
     | .bvar i => DecodeAux.exprBVar e = i
-    | .fvar k ty => DecodeAux.exprFVarIdx e = k ∧ st.decodeE ty = some (DecodeAux.exprFVarType e)
+    | .fvar k ty => rangeCut (k + 1) = rangeCut (DecodeAux.exprFVarIdx e + 1) ∧ st.decodeE ty = some (DecodeAux.exprFVarType e)
     | .sort u => st.decodeL u = some (exprSort e)
     | .const c us => st.decodeN c = some (exprConstName e) ∧
         idxOfName st (exprConstName e) = c ∧ st.decodeLs us = some (exprConstLevels e)
@@ -778,7 +773,7 @@ def DenoteView (st : Store) : Option NodeE → Option Expr → Prop
         st.decodeE sub = some (exprProjStruct e)
   | _, _ => True
 
-theorem denote_view {st : Store} (hwf : st.WF) (h : Handle) :
+theorem denote_view {st : Store} (hwf : st.WF) (hctx : st.ctx = []) (h : Handle) :
     DenoteView st (st.viewE? h) (st.decodeE h) := by
   cases hv : st.viewE? h with
   | none => trivial
@@ -788,7 +783,7 @@ theorem denote_view {st : Store} (hwf : st.WF) (h : Handle) :
   | some e =>
   cases v with
   | bvar i => rw [denote_bvar_inv hwf hv he]; rfl
-  | fvar k t => obtain ⟨_, rfl, h1⟩ := denote_fvar_inv hwf hv he; exact ⟨rfl, h1⟩
+  | fvar k t => obtain ⟨_, rfl, h1⟩ := denote_fvar_inv hwf hv he; exact ⟨rangeCut_numIn hctx h k, h1⟩
   | sort u => obtain ⟨_, rfl, h1⟩ := denote_sort_inv hwf hv he; exact h1
   | const n us =>
     obtain ⟨_, _, rfl, h1, h2⟩ := denote_const_inv hwf hv he

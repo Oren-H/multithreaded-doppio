@@ -29,9 +29,9 @@ theorem qrep_of_mkFVarDG {i0 : StoreTImg}
     QRep ({ x with st := st', img := img', tv := ({ x.tv with gen := g' } : StoreTImg) } :
       QX (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0))) where
   img := hok
-  tab := ⟨⟨⟨hq.tab.1.1.1.of_intern2 hq.img.wf (fun j hj => by cases hj) hmk, hgo, hpo⟩,
+  tab := ⟨⟨⟨hq.tab.1.1.1.of_intern2 hq.img.wf (fun j hj => by cases hj) (mkFVar2_ok hmk).2, hgo, hpo⟩,
     hq.tab.1.2.1, hgb.trans hq.tab.1.2.2.1, hgl.trans hq.tab.1.2.2.2⟩,
-    ConLecheX86.F2.Prove.PinsC16.DeclWordOK.of_intern (v := .e (.fvar i ty)) hq.tab.2 hq.img hmk hg
+    ConLecheX86.F2.Prove.PinsC16.DeclWordOK.of_intern (v := .e (.fvar i ty)) hq.tab.2 hq.img (mkFVar2_ok hmk).2 hg
       (Or.inl fun _ h => by cases h)⟩
   env := by
     refine ConLecheX86.F2.Prove.Env.EnvRep.of_step hq.img hq.env (mkFVar_ext hq.img.wf hmk) (mkFVar_decl hmk) hg ?_
@@ -53,6 +53,7 @@ theorem qrep_of_mkFVarDG {i0 : StoreTImg}
   wfit := hq.wfit
   stamps := hq.stamps
   lit := litBasis_of_decl (mkFVar_decl hmk) hq.lit
+  closed := (mkFVar_ext hq.img.wf hmk).ctx.trans hq.closed
 
 /-- **One `st_mk_fvar` step at `dwT (wTg i0)` is a `MakeStep`.** -/
 theorem makeStep_of_mkFVarDG {i0 : StoreTImg}
@@ -63,9 +64,9 @@ theorem makeStep_of_mkFVarDG {i0 : StoreTImg}
     (hgl : g'.lg = x.tv.gen.lg) :
     MakeStep x ({ x with st := st', img := img', tv := ({ x.tv with gen := g' } : StoreTImg) } :
       QX (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0))) := by
-  have hR := storeStepR_internE (v := .fvar i ty) hq.img.wf hwf' hmk rfl
+  have hR := storeStepR_internE (v := .fvar i ty) hq.img.wf hwf' (mkFVar2_ok hmk).2 rfl
   have hP : ConLecheX86.Model.Store.PadsOK2 x.st x.img.us → ConLecheX86.Model.Store.PadsOK2 st' img'.us :=
-    ConLecheX86.Model.Store.PadsOK2.intern2_ok (v := .e (.fvar i ty)) hq.img hmk hg hpad
+    ConLecheX86.Model.Store.PadsOK2.intern2_ok (v := .e (.fvar i ty)) hq.img (mkFVar2_ok hmk).2 hg hpad
   refine ⟨rfl, rfl, ⟨mkFVar_ext hq.img.wf hmk, hg, ?_, mkFVar_decl hmk, hR.1, hR.2.1, hR.2.2, hP⟩,
     rfl, rfl, rfl, rfl, Nat.le_refl _, rfl, rfl, rfl,
     fun hacc => ConLecheX86.F2.Compose.Bridge.B11.genPartT.upd_acc (S := x.S) (i := x.tv) hacc hgb hgl, rfl⟩

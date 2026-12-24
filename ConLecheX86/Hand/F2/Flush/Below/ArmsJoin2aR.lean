@@ -10,7 +10,6 @@ open ConLecheX86.Prove.F11.BelowKeep ConLecheX86.Prove.F11.BelowKeep.Knot
 
 namespace ConLecheX86.F2.Compose.BelowTop.DeclStep
 
-/-- R copy of `armsBelow_of5` with the marking resolve step. -/
 theorem armsBelow_of5R {L2 : Lim2} {mkB : EnvV → Bodies}
     (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (mkB fe) knotFuel false))
     (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),
@@ -35,7 +34,6 @@ theorem armsBelow_of5R {L2 : Lim2} {mkB : EnvV → Bodies}
     ArmsBelowR L2 mkB :=
   armsBelow_ofR hk hW hN hD hBy hOf hGb hR hq (fun h => propM_extTop hk h)
 
-/-- R copy of `declStep_below_stOK_hyps5` with the marking resolve step. -/
 theorem declStep_below_stOK_hyps5R {L2 : Lim2} {mkB : EnvV → Bodies}
     (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (mkB fe) knotFuel false))
     (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),

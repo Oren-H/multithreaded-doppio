@@ -1,10 +1,6 @@
 import ConLecheX86.F2.FlushCone.Cap16.PromoteArea
 import ConLecheX86.F2.FlushCone.Cap16.PromoteCode2
 import ConLecheX86.F2.FlushCone.Cap16.PromoteRun
-import ConLecheX86.FlushCone.Cap16.PromoteGoCuts
-import ConLecheX86.FlushCone.Cap16.PartSrcBelow
-import ConLecheX86.FlushCone.Cap16.ScratchCarry
-import ConLecheX86.M1.LinkIntern
 import ConLecheX86.Prove.Store.AccGrow
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoTable2

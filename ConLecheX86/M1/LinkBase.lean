@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M1.Store
 
 @[expose] public section
@@ -12,11 +11,11 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 /-! ## The order -/
 
 theorem _root_.ConLecheX86.Model.Store.Ext.refl (st : Store) : Ext st st :=
-  ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+  ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
 
 theorem _root_.ConLecheX86.Model.Store.Ext.trans {a b c : Store} (h₁ : Ext a b) (h₂ : Ext b c) :
     Ext a c :=
-  ⟨fun h e x => h₂.nodes h e (h₁.nodes h e x), Nat.le_trans h₁.top h₂.top, h₂.cap.trans h₁.cap⟩
+  ⟨fun h e x => h₂.nodes h e (h₁.nodes h e x), Nat.le_trans h₁.top h₂.top, h₂.cap.trans h₁.cap, h₂.ctx.trans h₁.ctx⟩
 
 theorem opt2_eq_some {α β γ : Type} {f : α → β → γ} {a : Option α} {b : Option β} {c : γ} :
     opt2 f a b = some c ↔ ∃ x y, a = some x ∧ b = some y ∧ f x y = c := by
@@ -99,9 +98,9 @@ theorem decodeE_bvar_inv {st : Store} {h : Handle} {i : Nat}
 
 theorem decodeE_fvar_inv {st : Store} {h : Handle} {idx : Nat} {ety : Expr}
     (hd : st.decodeE h = some (.fvar idx ety)) :
-    ∃ ty, st.viewE? h = some (.fvar idx ty) ∧ ty < h ∧ st.decodeE ty = some ety := by
+    ∃ i ty, idx = numIn st.ctx h i ∧ st.viewE? h = some (.fvar i ty) ∧ ty < h ∧ st.decodeE ty = some ety := by
   rw [decodeE.eq_def] at hd; m1_inv at hd
-  all_goals (obtain ⟨x, hx, rfl, rfl⟩ := hd; exact ⟨_, ‹_›, ‹_›, hx⟩)
+  all_goals (obtain ⟨x, hx, rfl, rfl⟩ := hd; exact ⟨_, _, rfl, ‹_›, ‹_›, hx⟩)
 
 theorem decodeE_sort_inv {st : Store} {h : Handle} {u : Level}
     (hd : st.decodeE h = some (.sort u)) :
@@ -276,7 +275,7 @@ theorem _root_.ConLecheX86.Model.Store.Ext.viewB? {st st' : Store} (hx : Ext st 
 theorem decodeE_intro {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? h = some v) :
     match v with
     | .bvar i => st.decodeE h = some (.bvar i)
-    | .fvar idx ty => ∀ {et}, ty < h → st.decodeE ty = some et → st.decodeE h = some (.fvar idx et)
+    | .fvar idx ty => ∀ {et}, ty < h → st.decodeE ty = some et → st.decodeE h = some (.fvar (numIn st.ctx h idx) et)
     | .sort u => ∀ {lu}, u < h → st.decodeL u = some lu → st.decodeE h = some (.sort lu)
     | .const n us => ∀ {nn lus}, n < h → us < h → st.decodeN n = some nn →
         st.decodeLs us = some lus → st.decodeE h = some (.const nn lus)
@@ -390,7 +389,8 @@ theorem decodeE_ext {st st' : Store} (hx : Ext st st') {h : Handle} {e : Expr}
   induction e generalizing h with
   | bvar i => exact decodeE_intro (v := .bvar i) (hx.viewE? (decodeE_bvar_inv hd))
   | fvar idx ty ih =>
-    obtain ⟨t, hv, h1, ht⟩ := decodeE_fvar_inv hd
+    obtain ⟨i, t, rfl, hv, h1, ht⟩ := decodeE_fvar_inv hd
+    rw [← hx.ctx]
     exact decodeE_intro (hx.viewE? hv) h1 (ih ht)
   | sort u =>
     obtain ⟨uh, hv, h1, hu⟩ := decodeE_sort_inv hd
@@ -513,7 +513,7 @@ theorem decodeE_of_view {st : Store} (hwf : st.WF) {h : Handle} {v : NodeE}
     (hv : st.viewE? h = some v) :
     st.decodeE h = match v with
       | .bvar i => some (.bvar i)
-      | .fvar idx ty => (st.decodeE ty).map (.fvar idx)
+      | .fvar idx ty => (st.decodeE ty).map (.fvar (numIn st.ctx h idx))
       | .sort u => (st.decodeL u).map .sort
       | .const n us => opt2 Expr.const (st.decodeN n) (st.decodeLs us)
       | .app f a => opt2 Expr.app (st.decodeE f) (st.decodeE a)

@@ -126,7 +126,7 @@ theorem fixWs2_pad {us : List (BitVec 32)} {top : Nat} {v : Node} {w : BitVec 64
 /-- **The arena image grows**. -/
 theorem Grow2.fix (img : StoreImg2) (v : Node) (w : BitVec 64) (hf : genFixed v = true) :
     Grow2 img (fixImg2 img v w) := by
-  refine ⟨?_, ?_, ?_, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+  refine ⟨?_, ?_, ?_, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
   · exact fixWs2_length _ _ _ _
   · intro m hm
     exact fixWs2_old hm
@@ -154,7 +154,7 @@ theorem fieldsOK2_of_gen {us : List (BitVec 32)} {h : Nat} {v : Node} (hf : genF
 
 theorem FvrW.or_high {w : BitVec 64} {us : List (BitVec 32)} {v : Node} (hlt : w.toNat < 2 ^ 32) (h : FvrW w us v)
     (x : Nat) (hx : x < 2 ^ 32) : FvrW (w ||| BitVec.ofNat 64 (x * 2 ^ 32)) us v :=
-  FvrW.of_word (by rw [fld_or_high hlt hx 11 1 (by omega)]) h
+  FvrW.of_word (by rw [fld_or_high hlt hx 11 5 (by omega)]) h
 
 /-- **The arena after the miss path**: the node at the placement. -/
 theorem ArenaOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaOK2 st us) {v : Node}
@@ -206,7 +206,7 @@ theorem ArenaOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
       subst hent
       refine FvrW.of_kidsOK hwf.toWF hk (fun m hm => fixWs2_old (by omega)) ?_ hfvr
       unfold hdrAt
-      rw [fixWs2_hdr (by omega), fld_low2 w 11 1 (by omega)]
+      rw [fixWs2_hdr (by omega), fld_low2 w 11 5 (by omega)]
     · simp only [hh, ite_false] at hent
       exact har.fvr_old hwf.toWF (fun m hm => fixWs2_old (by omega)) hent
 
@@ -307,10 +307,10 @@ theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
     (hp : PayloadOK2 st img.us) {v : Node} (hfx : genFixed v = true) (hkids : st.KidsOK v) (hfit : v.fits = true)
     (habs : ∀ h, st.node? h ≠ some v) (hroom : placeU st.top v + v.units ≤ st.cap)
     {w : BitVec 64} (hw : HdrOK w v (hdrOf st v) (st.resOf v)) (hfvr : FvrW w img.us v) (hnb : NatBitOK w v)
-    {d : Nat} (hd : d < t.n) (hz : t.slot (t.walk (t.home v) d) = 0#64)
-    (hnz : ∀ e, e < d → t.slot (t.walk (t.home v) e) ≠ 0#64) (hlim : t.count < t.limit) :
+    {d : Nat} (hz : t.slot (t.way v d) = 0#64)
+    (hnz : ∀ e, e < d → t.slot (t.way v e) ≠ 0#64) (hlim : t.count < t.limit) :
     ∃ st', st.intern2 v = some (placeU st.top v, st') ∧ StoreImgOK2 st' (fixImg2 img v w) ∧
-      GenOKx st' (t.put (t.walk (t.home v) d) (slotWord v (placeU st.top v))) ∧
+      GenOKx st' (t.put (t.way v d) (slotWord v (placeU st.top v))) ∧
       PayloadOK2 st' (fixImg2 img v w).us := by
   have hwf := hok.wf
   have hwf2 := hok.wf2
@@ -363,7 +363,7 @@ theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
   obtain ⟨kA, kL, kP⟩ := keys_none_of_fixed hfx
   have hin : inGen v = true := by simp [inGen, hfx]
   refine ⟨_, hi, ?_, ?_, ?_⟩
-  · refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_, Nat.le_trans hok.floor (Nat.le_trans (top_le_place _ _) (Nat.le_add_right _ _)), hok.tie_made hnode' (by rw [htopimg]; exact top_le_place _ _)⟩
     · show ArenaOK2 _ (fixWs2 img.us img.top v w)
       rw [htopimg]
       exact ArenaOK2.insert_fix hwf2 hok.arena hfx hnodes rfl hroom hres hw hfvr hkids
@@ -371,7 +371,7 @@ theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
       rw [htopimg]
     · show img.limit = st.cap
       exact hok.limit
-    · exact hok.tapp.add_other hold (hnew _ (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none kA))
+    · exact hok.tapp.add_other hold (hnew _ kA)
     · exact hok.tlam.add_other hold (hnew keyLam kL)
     · exact hok.tpi.add_other hold (hnew keyPi kP)
     · refine BehindOK.add hwf2 hok.behind hnode' rfl (by rw [hok.arena.len]; exact hroom) (fixWs2_length _ _ _ _)
@@ -381,9 +381,8 @@ theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
         rw [htopimg, fixWs2_pad hp (by have := hok.arena.len; have := hwf2.top_le; omega)]
   ·
     have hg' : GenOKx (st.padTop2 v) t :=
-      ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt, hg.sound, hg.complete, hg.lg_ge3, hg.al8,
-        hg.nowrap⟩
-    exact GenOKx.put_fix hg' (hwf.padTop2 v (by omega)) hin hnode' (by show placeU st.top v < 2 ^ 32; omega) hd
+      hg.congr (fun _ => rfl)
+    exact GenOKx.put_fix hg' (hwf.padTop2 v (by omega)) hin hnode' (by show placeU st.top v < 2 ^ 32; omega)
       hz hnz hlim
   · show PayloadOK2 _ (fixWs2 img.us img.top v w)
     rw [htopimg]

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Part1
@@ -12,6 +12,11 @@ import ConLecheX86.F2.Prove.F9.PinEqe2
 import ConLecheX86.F2.Prove.F9.PinsB.Forms
 import ConLecheX86.F2.Prove.F9.PinsB.QuotPinHit
 import ConLecheX86.F2.Prove.F9.PinsB.QuotForm
+import ConLecheX86.F2.Prove.F9.PinsB.QuotFormText
+import ConLecheX86.F2.Prove.F9.PinsB.QuotPinHitText
+import ConLecheX86.F2.Prove.F9.PinEqll2Text
+import ConLecheX86.F2.Prove.F9.PinEqlX2Text
+import ConLecheX86.F2.Prove.Env.EnvFindText
 
 open Kraken.X64
 
@@ -21,7 +26,7 @@ open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.F2.Compose.Supply.QaPinFormC16
 
-variable {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
+variable {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
 
 include ro
 

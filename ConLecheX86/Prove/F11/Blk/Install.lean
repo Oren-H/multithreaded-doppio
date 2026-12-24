@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.Blk.InstallView
-import ConLecheX86.Prove.F11.Blk.InstallFlagsX
 import ConLecheX86.Prove.F11.TierCall
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser

@@ -25,13 +25,13 @@ theorem meets0_below {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken
     have hrec := meets0_below hk hc n
     have hmem := sysv_call_heap (by decide) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
-    obtain ⟨⟨⟨hok, hlim, hneed⟩, hn⟩, hd0⟩ := hargs
+    obtain ⟨⟨⟨hok, hlim, hneed⟩, hn⟩, hd0, hft⟩ := hargs
     obtain ⟨hrB, hrS, hrA, hsa⟩ := hacc
     exact (cuts0 (n + 1) x R ra t).runs_label
       (fun | .go => r0_go hk hc (n + 1) x R ra t | .app => r0_app hk n hrec x R ra t
            | .app_f => r0_app_f hk hc (n + 1) x R ra t) .go rfl
       ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, Kept.intro, hal, hok, hlim, hneed, hn, hrB, hrS, hrA, hsa, hstk,
-        rfl, rfl, rfl⟩, hd0⟩ hmem
+        rfl, rfl, rfl⟩, hd0, hft⟩ hmem
 
 /-- **`dom_match_go0` meets its contract** (reservation 0), wherever `dom_match_go` meets `goC`. -/
 theorem go0C_meets_code {k : Nat} (hk : XInfixAt code0 k)

@@ -113,7 +113,7 @@ theorem nestOccRO_coreM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
   ·
     refine ⟨?_, ?_, ?_, ?_, ?_, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
@@ -153,7 +153,7 @@ theorem nestOccRO_coreM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     have hgeom : KGeom (F2.Prove.View.WholeM.wholeKView M L) y.x
         (⟨y.x.img, y.x.tv, y.x.env, keptOf y.x.kept gm.1 gm.2, y.x.hs⟩ :
           KImg (F2.Prove.View.WholeM.wholeKView M L)) :=
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩,
         (F2.Prove.View.WholeM.wholeKView M L).tGeom_refl _, rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl'.trans hwl.symm, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
     refine Entails.sepExists_right (noccP y.σ.store (nm y.a) (wlo y.a) (whi y.a) (we y.a))

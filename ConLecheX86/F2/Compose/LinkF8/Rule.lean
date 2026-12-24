@@ -1,4 +1,3 @@
-import ConLecheX86.F2.Prove.Kept.RuleGet
 import ConLecheX86.F2.Prove.Kept.RulePutC
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.Compose.LinkF8.Rule

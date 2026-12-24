@@ -27,6 +27,8 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F7.CtxK
+import ConLecheX86.F2.Prove.F7.CtxU
 
 open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -286,22 +288,30 @@ theorem fields_notpi {m d t : Nat} {v : NodeE} (hv : σ.store.viewE? t = some v)
   | forallE a b => exact absurd rfl (hne a b)
   | _ => rm_simp [Red.view, Red.readS, hv]
 
-theorem fields_prop {m d t dom body fv b' : Nat} {σ1 σ2 σ3 : RState}
-    (hv : σ.store.viewE? t = some (.forallE dom body)) (h1 : isPropTypeHF2 fe eg k d dom σ = .ok (true, σ1))
-    (h2 : mkFVarHF2 d dom σ1 = .ok (fv, σ2)) (h3 : Red.inst1F2 body fv 0 σ2 = .ok (b', σ3)) :
-    unitLikeFieldsHF2 fe eg k ul (m + 1) d t σ = unitLikeFieldsHF2 fe eg k ul m (d + 1) b' σ3 := by
-  have h2' : Red.mkEF2 (.fvar d dom) σ1 = .ok (fv, σ2) := h2
-  rw [unitLikeFieldsHF2]
-  rm_simp [Red.view, Red.readS, hv, h1, h2', h3]
+/-- One field's work behind its opening. -/
+noncomputable def step (fe : EnvV) (eg : Bool) (k : KnotH) (ul : Nat → Handle → RM Bool) (m d body fv : Nat) : RM Bool := do
+  let body' ← Red.inst1F2 body fv
+  unitLikeFieldsHF2 fe eg k ul m (d + 1) body'
 
-theorem fields_ul {m d t dom body fv b' : Nat} {σ1 σ2 σ3 σ4 : RState}
-    (hv : σ.store.viewE? t = some (.forallE dom body)) (h1 : isPropTypeHF2 fe eg k d dom σ = .ok (false, σ1))
-    (hu : ul d dom σ1 = .ok (true, σ2))
-    (h2 : mkFVarHF2 d dom σ2 = .ok (fv, σ3)) (h3 : Red.inst1F2 body fv 0 σ3 = .ok (b', σ4)) :
-    unitLikeFieldsHF2 fe eg k ul (m + 1) d t σ = unitLikeFieldsHF2 fe eg k ul m (d + 1) b' σ4 := by
-  have h2' : Red.mkEF2 (.fvar d dom) σ2 = .ok (fv, σ3) := h2
+theorem fields_prop {m d t dom body : Nat} {σ1 : RState}
+    (hv : σ.store.viewE? t = some (.forallE dom body)) (h1 : isPropTypeHF2 fe eg k d dom σ = .ok (true, σ1)) :
+    unitLikeFieldsHF2 fe eg k ul (m + 1) d t σ = withOpenG opF2 d dom (step fe eg k ul m d body) true σ1 := by
   rw [unitLikeFieldsHF2]
-  rm_simp [Red.view, Red.readS, hv, h1, hu, h2', h3]
+  rm_simp [Red.view, Red.readS, hv, h1]
+  rfl
+
+theorem fields_ul {m d t dom body : Nat} {σ1 σ2 : RState}
+    (hv : σ.store.viewE? t = some (.forallE dom body)) (h1 : isPropTypeHF2 fe eg k d dom σ = .ok (false, σ1))
+    (hu : ul d dom σ1 = .ok (true, σ2)) :
+    unitLikeFieldsHF2 fe eg k ul (m + 1) d t σ = withOpenG opF2 d dom (step fe eg k ul m d body) true σ2 := by
+  rw [unitLikeFieldsHF2]
+  rm_simp [Red.view, Red.readS, hv, h1, hu]
+  rfl
+
+theorem fields_step {m d body fv b' : Nat} {σ2 σ3 : RState} (h3 : Red.inst1F2 body fv 0 σ2 = .ok (b', σ3)) :
+    step fe eg k ul m d body fv σ2 = unitLikeFieldsHF2 fe eg k ul m (d + 1) b' σ3 := by
+  show (Red.inst1F2 body fv 0 >>= _) σ2 = _
+  rw [ConLecheX86.Prove.F11.OpenRun.bind_run h3]
 
 theorem fields_no {m d t dom body : Nat} {σ1 σ2 : RState}
     (hv : σ.store.viewE? t = some (.forallE dom body)) (h1 : isPropTypeHF2 fe eg k d dom σ = .ok (false, σ1))
@@ -482,8 +492,8 @@ def FieldsPre (n f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) H
     (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc : Nat) (s : MachineData) : Prop :=
   Geo W n f x t s ∧
   s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.rbp.toBitVec.toNat = dc ∧ s.regs.r12.toBitVec.toNat = m ∧
-  structM W K n f x x.σ = fieldsM W K n f x m dc cur σc ∧
-  KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.fe xc σc ∧ KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.x xc ∧ x.σ.store.Ext σc.store ∧ φc ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σc.store x.x.img xc.img ∧
+  RunsTo x.σ.store.ctx (structM W K n f x x.σ) (fieldsM W K n f x m dc cur) σc ∧
+  KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.fe xc σc ∧ KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.x xc ∧ ExtC x.σ.store σc.store ∧ φc ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σc.store x.x.img xc.img ∧
   LiveE σc.store cur ∧ KAcc (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B xc
 
 def OpenPre (n f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD) (t : MachineData) (m dc cur dom body : Nat) (σc : RState)
@@ -491,9 +501,9 @@ def OpenPre (n f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD)
   Geo W n f x t s ∧
   s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.rbp.toBitVec.toNat = dc ∧ s.regs.r12.toBitVec.toNat = m ∧
   s.regs.r13.toBitVec.toNat = dom ∧ 0 < m ∧ σc.store.viewE? cur = some (.forallE dom body) ∧
-  (∀ fv b' σ2 σ3, mkFVarHF2 dc dom σc = .ok (fv, σ2) → Red.inst1F2 body fv 0 σ2 = .ok (b', σ3) →
-    structM W K n f x x.σ = fieldsM W K n f x (m - 1) (dc + 1) b' σ3) ∧
-  KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.fe xc σc ∧ KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.x xc ∧ x.σ.store.Ext σc.store ∧ φc ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σc.store x.x.img xc.img ∧
+  RunsTo x.σ.store.ctx (structM W K n f x x.σ)
+    (withOpenG opF2 dc dom (step x.fe x.e (K x.fe n x.e) (ulM W K n f x) (m - 1) dc body) true) σc ∧
+  KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.fe xc σc ∧ KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.x xc ∧ ExtC x.σ.store σc.store ∧ φc ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σc.store x.x.img xc.img ∧
   LiveE σc.store dom ∧ KAcc (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B xc
 
 def cuts (n f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD) (R : SepProp) (ra : Int64) (t : MachineData) :

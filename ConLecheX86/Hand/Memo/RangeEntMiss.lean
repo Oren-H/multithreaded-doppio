@@ -51,17 +51,17 @@ theorem wpS_r9 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineDa
   exact hw
 
 set_option maxHeartbeats 4000000 in
-theorem r_entry {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32)} {k : Nat}
-    (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_m k) (x : Args (imT V G)) (R : SepProp)
+theorem r_entry {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} {k : Nat}
+    (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_c k) (x : Args (imT0 V G)) (R : SepProp)
     (ra : Int64) (t : MachineData) :
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) .entry := by
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) .entry := by
   xenter hk
   obtain ⟨hst, hF⟩ := hpre
   subst hst
   obtain ⟨hdf, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,
     ⟨hacc, hvacc, hwacc, hracc⟩, hstk, hrS, hal, hdd⟩ := id hF
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := id hacc
-  rw [rangeT_pre, cells_vi]
+  rw [rangeN_pre, cells_vi]
   simp only [Cells, StoreCells2, HotCellsApp2, HotCells]
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf.cap_le
   obtain ⟨-, hdiw, -⟩ := MkApp.kid_facts2 hok (by rw [hdec]; rfl)
@@ -87,7 +87,7 @@ theorem r_entry {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32
       xsep hm
   ·
     xend
-    exact rng_exhT rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ (any_absorb (any_absorb (any_frame hm)))
+    exact rng_exhN rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ (any_absorb (any_absorb (any_frame hm)))
   ·
     have h1 := ult_eq (by assumption :
       (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16
@@ -100,8 +100,8 @@ theorem r_entry {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32
       simp only [decide_eq_true_eq, decide_eq_false_iff_not, BitVec.toNat_ofNat, Nat.reduceMod] at h1 h2
       exact cut_true h1 (Nat.le_of_not_lt h2)
     xend
-    refine rng_retT x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd rfl hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-      ⟨rfl, rfl, rfl, rfl⟩ ⟨?_, hok, hvok, hvacc, Grow2.refl _, hlen, TabOut.same _ _ _ _⟩ ?_
+    refine rng_retN x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd rfl hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+      ⟨rfl, rfl, rfl, rfl⟩ ⟨?_, hok, hvok, hvacc, Grow2.refl _, hlen, TabOutN.same _ _ _ _⟩ ?_
     · rw [range_cut hcut]; exact congrArg (fun v => some (v, x.st)) hrax.symm
     · rw [cells_vi]
       simp only [Cells, StoreCells2, HotCellsApp2, HotCells]
@@ -110,18 +110,18 @@ theorem r_entry {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32
     have h0 : s.regs.rdx.toBitVec = 0#64 := by assumption
     have hk0 : x.vs.length = 0 := by rw [← hrdx, h0]; rfl
     xend
-    refine rng_retT x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd rfl hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-      ⟨rfl, rfl, rfl, rfl⟩ ⟨?_, hok, hvok, hvacc, Grow2.refl _, hlen, TabOut.same _ _ _ _⟩ ?_
+    refine rng_retN x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd rfl hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+      ⟨rfl, rfl, rfl, rfl⟩ ⟨?_, hok, hvok, hvacc, Grow2.refl _, hlen, TabOutN.same _ _ _ _⟩ ?_
     · rw [range_zero hk0]; exact congrArg (fun v => some (v, x.st)) hrax.symm
     · rw [cells_vi]
       simp only [Cells, StoreCells2, HotCellsApp2, HotCells]
       xsep hm
 
 set_option maxHeartbeats 4000000 in
-theorem r_miss1 {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32)} {k : Nat}
-    (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_m k) (x : Args (imT V G)) (R : SepProp)
+theorem r_miss1 {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} {k : Nat}
+    (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_c k) (x : Args (imT0 V G)) (R : SepProp)
     (ra : Int64) (t : MachineData) (Y : BitVec 64) :
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) (.miss1 Y) := by
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) (.miss1 Y) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcx'⟩, hk4, hkey, ⟨hY32, hYlen⟩, hr9⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,
@@ -140,7 +140,7 @@ theorem r_miss1 {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32
   have hw8 : WrOK (x.vi.snd.base + Y + 8#64) 8 := slot_wr htacc' 8 (by omega)
   have hw16 : WrOK (x.vi.snd.base + Y + 16#64) 8 := slot_wr htacc' 16 (by omega)
   refine wpS_r9 hr9 ?_
-  simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, StoreCells2, HotCellsApp2, HotCells]
+  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, StoreCells2, HotCellsApp2, HotCells]
   xrun hk
   generalize hR9 : UInt64.ofBitVec (x.vi.snd.base + Y) = R9
   xcut (.imrun (.t1 Y (((x.vi.snd.ws.set (Y.toNat / 8) s.regs.r10.toBitVec).set (Y.toNat / 8 + 1)
@@ -158,7 +158,7 @@ theorem r_miss1 {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32
         getD_set_self' _ _ (by simp only [List.length_set]; omega), getD_set_self' _ _ (by simp only [List.length_set]; omega)]
       exact hkey
   · simp only [hY8, hY16, hi1, hi2, hm8, hm16, putW_W64] at hm
-    simp only [MemF, Pend.img, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, StoreCells2, HotCellsApp2, HotCells]
+    simp only [MemF, Pend.img, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, StoreCells2, HotCellsApp2, HotCells]
     xsep hm
 
 end ConLecheX86.F2.Prove.Kept.RangeMF3

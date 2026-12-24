@@ -10,7 +10,6 @@ import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -124,6 +123,7 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.Compose.FrPost.LoJ
 import ConLecheX86.F2.Model.Layout
+import ConLecheX86.F2.Compose.FrPost.HqJ5StmtText
 
 open Kraken.X64
 
@@ -163,7 +163,7 @@ theorem wSmall_of_call {a : ConLecheX86.Check.CallArgs}
 
 omit [XHost] in
 /-- **`lo_slack_min`'s premise from the capped call**, with room to spare: `W_STACK_LO + C_STACK_SLACK` is
-`1074790400` and `W_SMALL_MIN` is `10737418240`, a factor of ten. -/
+`1074098176` and `W_SMALL_MIN` is `10737418240`, a factor of ten. -/
 theorem lo_slack_of_call {a : ConLecheX86.Check.CallArgs}
     (hb : ConLecheX86.Prove.F9.ClCheck.BootOK a)
     (he : F2.Prove.F9.ClCheck.ELM.ElOK a)

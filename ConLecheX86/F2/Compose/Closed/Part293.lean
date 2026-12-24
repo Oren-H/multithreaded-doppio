@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.F11.NestOccGo
 import ConLecheX86.F2.Prove.F11.NestOccTop
+import ConLecheX86.F2.Prove.F11.NestOccTopText
+import ConLecheX86.F2.Prove.F11.NestOccGoText
 
 open Kraken.X64
 

@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.Nat.FromDecCode
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
+import ConLecheX86.Prove.Nat.FromDecCodeText
 
 open Kraken.X64
 

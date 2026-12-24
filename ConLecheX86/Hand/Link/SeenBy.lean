@@ -51,6 +51,9 @@ theorem getB_xPut_mark (s : RState) (v : Nat) (pe : Handle) (e : Bool) :
 /-- The mark's write keeps both memo sets. -/
 theorem memos_xPut_mark (s : RState) (v : Nat) (pe : Handle) (e : Bool) :
     (s.xPut pe fun x => { x with seen := v }).memos e = s.memos e := by
-  simp only [RState.memos, getU_xPut_mark_fun, getB_xPut_mark]
+  have hW : (s.xPut pe fun x => { x with seen := v }).getW = s.getW := RState.getW_xPut s pe fun _ => rfl
+  have hP : (s.xPut pe fun x => { x with seen := v }).wayAt = s.wayAt := by rw [RState.xPut_eq]; rfl
+  have h2 : (s.xPut pe fun x => { x with seen := v }).pair2 = s.pair2 := by rw [RState.xPut_eq]
+  simp only [RState.memos, getU_xPut_mark_fun, getB_xPut_mark, hW, hP, h2]
 
 end ConLecheX86.Hand.Link.SeenBy

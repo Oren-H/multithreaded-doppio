@@ -109,7 +109,11 @@ store and a decodable handle, `abs1WF2 p st e d c = absRangeWF2 p st e d 1 c`, h
 theorem abs1W_eq_absRangeW (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Handle}
     (hd : (st.decodeE e).isSome) (d c : Nat) :
     abs1WF2 p st e d c = absRangeWF2 p st e d 1 c := by
-  rw [abs1W_eq p hwf hd, absRangeW_eq p hwf hd, ite_eq_right Nat.one_ne_zero, aw1_eq_awr]
+  rw [abs1W_eq p hwf hd, absRangeW_eq p hwf hd, ite_eq_right Nat.one_ne_zero, aw1_eq_awr,
+    show (if c < absLim ∧ d < 2 ^ 28 ∧ 1 < 2 ^ 28 then awr d 1 e c st else none) = (if c < absLim ∧ d < 2 ^ 28 then awr d 1 e c st else none) by
+      by_cases h : c < absLim ∧ d < 2 ^ 28
+      · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2, by decide⟩]
+      · rw [ite_eq_right h, ite_eq_right fun h' => h ⟨h'.1, h'.2.1⟩]]
 
 /-! ## The machine: the cut table (one cut) -/
 

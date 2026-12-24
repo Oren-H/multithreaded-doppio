@@ -1,10 +1,10 @@
 import ConLecheX86.F2.Compose.FrPost.PostJ
+import ConLecheX86.Compose.OuterCap
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.Compose.Bridge.FrPreJ
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Flush.Tiers2
 import ConLecheX86.F2.Prove.Env.InstallW
 import ConLecheX86.F2.Prove.Env.FactsOk
@@ -165,9 +165,7 @@ open ConLecheX86.Prove.F10.Hoist (depsA depsBytes)
 open ConLecheX86.F2.Prove.F10.HoistRoom (hoistV)
 open ConLecheX86.F2.Prove.F1.PgView (lineFc)
 open ConLecheX86.F2.Prove.F10.FrMainC16 (Args frMainC)
-open ConLecheX86.Prove.F9.ClCheck.Fix (RoFix)
 open ConLecheX86.Compose.Bridge (withArea meets_area)
-open ConLecheX86.Compose.FrPost.FrameJ (FrFJ)
 
 namespace ConLecheX86.F2.Compose.FrPost.FrMainBlockJ
 open_if_ns ConLecheX86.Compose.FrPost.FrMainBlockJ
@@ -180,7 +178,7 @@ open_if_ns ConLecheX86.Compose ConLecheX86.Compose.FrPost
 /-! ## The ghost's field equations -/
 
 structure XgJ [XHost] (T : BiTabs) (a : CallArgs) (x : Args T (lineFc (mapOf a).cStrbuf) hoistV) : Prop where
-  ids : x.ids = ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a)
+  ids : x.ids = ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (mapOf a) a.b.size)
   wi : x.wi = ConLecheX86.Prove.F9.FrPreLCellsM.wiOf (mapOf a).toLMap (Wof a)
     (ConLecheX86.F2.Compose.Values.FrPreDeclM.declImg0 (mapOf a) (Wof a))
   o : x.o = ConLecheX86.F2.Compose.Bridge.FrPreJ.orderGhostJ (mapOf a) (Wof a)
@@ -198,6 +196,7 @@ structure XgJ [XHost] (T : BiTabs) (a : CallArgs) (x : Args T (lineFc (mapOf a).
   pb : x.pb = (mapOf a).cPbuf
   inA : x.inA = a.inp
   inB : x.inB = bytesOf a.b
+  sm : x.sm = ConLecheX86.Compose.OuterCap.smallBit (ConLecheX86.Prove.F9.ClCheck.Lof a)
 
 /-- TAIL's size is below `2 ^ 32` in the map `ofL L` chooses, for every `L`. -/
 theorem cPbuf_ofL (L : Nat) : (F2.Prove.F0.LayoutMap.ofL L).cPbuf < 2 ^ 32 := by
@@ -226,7 +225,7 @@ def biJ [XHost] (T : BiTabs) (vi : T.V.Img) (a : CallArgs) : F2.Prove.F10.BiInit
 def xgJ [XHost] (TT : F2.Prove.F0.LayoutMap.LMap → BiTabs) (vi : ∀ a, (TT (mapOf a)).V.Img)
     (a : CallArgs) : Args (TT (mapOf a)) (lineFc (mapOf a).cStrbuf) hoistV where
   bi := biJ (TT (mapOf a)) (vi a) a
-  ids := ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a)
+  ids := ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (mapOf a) a.b.size)
   wi := ConLecheX86.Prove.F9.FrPreLCellsM.wiOf (mapOf a).toLMap (Wof a)
     (ConLecheX86.F2.Compose.Values.FrPreDeclM.declImg0 (mapOf a) (Wof a))
   tb := at' (Wof a) (mapOf a).tail
@@ -241,11 +240,12 @@ def xgJ [XHost] (TT : F2.Prove.F0.LayoutMap.LMap → BiTabs) (vi : ∀ a, (TT (m
   pl := 0#64
   c0 := 0#64
   d0 := 0#64
+  sm := ConLecheX86.Compose.OuterCap.smallBit (ConLecheX86.Prove.F9.ClCheck.Lof a)
 
 /-- `xgJ` has every field `FrPreJ5.fr_preJ5` asks for. -/
 theorem xgJ_ok [XHost] (TT : F2.Prove.F0.LayoutMap.LMap → BiTabs) (vi : ∀ a, (TT (mapOf a)).V.Img)
     (a : CallArgs) : XgJ (TT (mapOf a)) a (xgJ TT vi a) :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## The block -/
 
@@ -253,7 +253,6 @@ variable [XHost]
 
 /-! ## The post per call, and the block with it -/
 
-open ConLecheX86.Compose.FrPost.PostJ (frMainC16_post_eq CellsHalfJ)
 open ConLecheX86.F2.Compose.FrPost.PostJ (FrCallJ postFactsJ postCellsJ FrontPureJ)
 
 end ConLecheX86.F2.Compose.FrPost.FrMainBlockJ

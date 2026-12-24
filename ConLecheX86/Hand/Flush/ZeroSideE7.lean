@@ -1,4 +1,4 @@
-import ConLecheX86.Hand.Flush.ZeroSideE7Code
+import ConLecheX86.F2.Flush.ZeroSide
 import ConLecheX86.Hand.Flush.ZeroSideE7Defs
 
 open Kraken.X64
@@ -13,6 +13,8 @@ namespace ConLecheX86.Hand.Flush.ZeroSideE7.Side
 
 variable [XHost]
 
+/-! ## The memory at the cut points -/
+
 abbrev PinCellsE7 (x : ZsArgsE7) (S : BitVec 64) (W : SepProp) : SepProp :=
   (((S + oLpuTbl) ↦₆₄* List.replicate x.lpuWs.length 0#64) ∗ ((S + oLpudN) ↦₆₄ 0#64)) ∗
     PinCellsF2 x.toZsArgsF2 S W
@@ -20,7 +22,5 @@ abbrev PinCellsE7 (x : ZsArgsE7) (S : BitVec 64) (W : SepProp) : SepProp :=
 abbrev OutCellsE7 (x : ZsArgsE7) (S : BitVec 64) (W : SepProp) : SepProp :=
   (((S + oLpuTbl) ↦₆₄* List.replicate x.lpuWs.length 0#64) ∗ ((S + oLpudN) ↦₆₄ 0#64)) ∗
     OutCellsF2 x.toZsArgsF2 S W
-
-/-! ## The axiom guard -/
 
 end ConLecheX86.Hand.Flush.ZeroSideE7.Side

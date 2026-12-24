@@ -4,6 +4,7 @@ import ConLecheX86.F2.Prove.Lvl.LeqR1Steps
 import ConLecheX86.F2.Prove.Lvl.LCall
 import ConLecheX86.F2.Prove.Lvl.LvlIntern
 import ConLecheX86.F2.Store.Link2WF2
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -42,8 +43,7 @@ theorem imax2_ne20 {us : List (BitVec 32)} {h : Nat} {w : NodeL}
   cases w <;> simp [tagOf] at this
   exact hw _ rfl
 
-open ConLecheX86.Prove.Lvl.Leq (imax2_kids_imax imax2_kids_max imax2_zx imax2_tag19 imax2_rot8 imax2_rot3
-  imax2_rot0 imax2_drop imax2_close)
+open ConLecheX86.Prove.Lvl.Leq (imax2_kids_imax imax2_kids_max imax2_zx imax2_tag19 imax2_rot3 imax2_rot0 imax2_drop imax2_close)
 open ConLecheX86.Prove.Lvl.Leq.Imax1 (eax_tag)
 
 theorem imax2_rot9 {A1 A2 A3 A4 A5 A6 A7 A8 A9 L M R : SepProp} :
@@ -107,7 +107,7 @@ theorem imax2_r4do {k : Nat} {V : Tables2} (hk : XInfixAt code k) (cs : Callees 
   have ha32 : a < 2 ^ 32 := decodeL_lt32 hok hdla
   have hb32 : b < 2 ^ 32 := decodeL_lt32 hok hdlb
   obtain ⟨lx, ly, hdlx, hdly, -⟩ := imax2_kids_max hb (by rw [hdlb]; rfl)
-  have hcs : cSlack = 1048576 := rfl
+  have hcs : cSlack = 331776 := rfl
   have hsN : s.regs.rsp.toBitVec.toNat + 88 = t.regs.rsp.toBitVec.toNat := by
     have e1 := hsa.2.1; have e2 := hlimt
     rw [hsp] at e1 e2 ⊢; simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at e1 e2 ⊢; omega
@@ -124,7 +124,7 @@ theorem imax2_r4do {k : Nat} {V : Tables2} (hk : XInfixAt code k) (cs : Callees 
   case hend =>
     intro ra' a' s' hends hm'
     refine Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends h14 h15 hkept, ?_⟩))
-    repeat (first | exact hm' | replace hm' := SepProp.Satisfies.mono imax2_drop hm')
+    repeat (first | with_reducible exact hm' | replace hm' := SepProp.Satisfies.mono imax2_drop hm')
   intro s1 st1 img1 vi1 hmk hok1 hvok1 hva1 hg1 hfr1
   simp only [callEntry, Reg64s.get64, Reg64s.set64, afterCall] at hmk hfr1 hva1
   rw [hXD, hXS] at hmk
@@ -133,7 +133,7 @@ theorem imax2_r4do {k : Nat} {V : Tables2} (hk : XInfixAt code k) (cs : Callees 
   have hp1 : LPost V s.regs.r14.toBitVec σ { σ with store := st1 } img img1 vi1 :=
     LPost.intern (v := .imax a xx) hls hok ⟨by rw [hdla]; rfl, by rw [hdlx]; rfl⟩ hmk hok1 hvok1 hva1 hg1 hfr1
   have hsacc1 := LPost.acc hp1 hsacc
-  have hrB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := RdOK.of_wr hsacc1.2.1
+  have hrB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := hsacc1.2.1
   have hvl1 : st1.viewL? s.regs.rbx.toBitVec.toNat = some (.imax a b) := hext1.viewL? hvl
   have hb1 : st1.viewL? b = some (.max xx yy) := hext1.viewL? hb
   obtain ⟨hlenl1, -, hfol1, -⟩ := lnodeI hok1 hvl1
@@ -163,7 +163,7 @@ theorem imax2_r4do {k : Nat} {V : Tables2} (hk : XInfixAt code k) (cs : Callees 
   case hend2 =>
     intro ra' a' s' hends hm'
     refine Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends h14 h15 hkept, ?_⟩))
-    repeat (first | exact hm' | replace hm' := SepProp.Satisfies.mono imax2_drop hm')
+    repeat (first | with_reducible exact hm' | replace hm' := SepProp.Satisfies.mono imax2_drop hm')
   intro s2 st2 img2 vi2 hmk2 hok2 hvok2 hva2 hg2 hfr2
   simp only [callEntry, Reg64s.get64, Reg64s.set64, afterCall] at hmk2 hfr2 hva2
   rw [ea1, ey1] at hmk2
@@ -192,7 +192,7 @@ theorem imax2_r4do {k : Nat} {V : Tables2} (hk : XInfixAt code k) (cs : Callees 
   case hend3 =>
     intro ra' a' s' hends hm'
     refine Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends h14 h15 hkept, ?_⟩))
-    repeat (first | exact hm' | replace hm' := SepProp.Satisfies.mono imax2_drop hm')
+    repeat (first | with_reducible exact hm' | replace hm' := SepProp.Satisfies.mono imax2_drop hm')
   intro s3 st3 img3 vi3 hmk3 hok3 hvok3 hva3 hg3 hfr3
   simp only [callEntry, Reg64s.get64, Reg64s.set64, afterCall] at hmk3 hfr3 hva3
   rw [e3d, e3s] at hmk3
@@ -218,7 +218,7 @@ theorem imax2_r4do {k : Nat} {V : Tables2} (hk : XInfixAt code k) (cs : Callees 
   case hend4 =>
     intro ra' a' s' hends hm'
     refine Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends h14 h15 hkept, ?_⟩))
-    repeat (first | exact hm' | replace hm' := SepProp.Satisfies.mono imax2_drop hm')
+    repeat (first | with_reducible exact hm' | replace hm' := SepProp.Satisfies.mono imax2_drop hm')
   intro s4 σ4 img4 vi4 v hrun hres hp4
   simp only [callEntry, Reg64s.get64, Reg64s.set64, afterCall] at hrun hres hp4
   rw [e4] at hrun hres
@@ -261,7 +261,7 @@ theorem r_r1_c4 {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs : 
   obtain ⟨a, b, xx, yy, rfl, hb, h2⟩ := imax2_c4 hic
   have hok := hP.imgOK
   rw [← h14, ← h15] at hsacc
-  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := RdOK.of_wr hsacc.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := hsacc.2.1
   have hvS := hvl
   have hlS := hlx
   have hea : BitVec.setWidth 32 s.regs.rax.toBitVec = 19#32 := by rw [eax_tag hax]; rfl
@@ -303,6 +303,10 @@ theorem r_r1_c4 {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs : 
   have hjr : s.regs.rbp.toBitVec.toNat + 3 < img.us.length := by omega
   simp only [CM, LCells, StoreCells2]
   rw [← h14, ← h15]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := img.us) (by xent) hrB (fun hU => ?_)
+  obtain ⟨rs3, as3⟩ := hU.unit s.regs.rbx.toBitVec 12 3 rfl hjS
+  obtain ⟨rb0, ab0⟩ := hU.tag (BitVec.setWidth 64 (img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)) hjb
+  obtain ⟨rr3, ar3⟩ := hU.unit s.regs.rbp.toBitVec 12 3 rfl hjr
   xrun hk
   have hc19 : BitVec.setWidth 32 s.regs.rcx.toBitVec = 19#32 := ‹_›
   obtain ⟨x', q, rfl⟩ := imax2_tag19 hcx hc19
@@ -321,6 +325,10 @@ theorem r_r1_c4 {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs : 
   have n20q : BitVec.setWidth 8 (img.us.getD (BitVec.setWidth 64
       (img.us.getD (s.regs.rbp.toBitVec.toNat + 3) 0#32)).toNat 0#32) ≠ 20#8 := by
     rw [hqn]; exact imax2_ne20 htagq hwp
+  clear rb0 ab0 rs3 as3 rr3 ar3
+  obtain ⟨rq0, aq0⟩ := hU.tag (BitVec.setWidth 64 (img.us.getD (s.regs.rbp.toBitVec.toNat + 3) 0#32)) hjq
+  obtain ⟨rs2, as2⟩ := hU.unit s.regs.rbx.toBitVec 8 2 rfl hjS'
+  obtain ⟨rb2, ab2⟩ := hU.unit (BitVec.setWidth 64 (img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)) 8 2 rfl hjb1
   xrun hk
   all_goals exact imax2_r4do hk cs n x R ra t s σ img vi _ _ _ _ hfr hst hlp hvl hM hb h2 hbn ea ex
 

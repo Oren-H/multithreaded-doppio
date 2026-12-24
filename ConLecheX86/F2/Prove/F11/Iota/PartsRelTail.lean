@@ -48,6 +48,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Gen.HideBV
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -60,6 +62,8 @@ open ConLecheX86.F2.Prove.F11.Leaf (EnvLink)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc)
 open ConLecheX86.Prove.F11.G4.P2 (wpS_sat_pure wpS_sat_ent end_any' words32_memRegion)
 
+open ConLecheX86.F2.Gen.HideBV
+open ConLecheX86.F2.Store.Given (wpS_rd)
 namespace ConLecheX86.F2.Prove.F11.Iota.PartsRelTail
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Iota
 
@@ -393,7 +397,7 @@ theorem pr_tail {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
     exact ⟨⟨hwfI2, by rw [T.store_eq]; exact hrep1.1.arena⟩, by rw [hvT64]; exact hcvI, hroom⟩
   case hacc =>
     simp only [ConLecheX86.F2.Prove.F11.G0.stripPisC, ConLecheX86.F2.Prove.F11.G0.stripListC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨by rw [h15]; exact RdOK.of_wr hka1.1.2.1, by rw [h14]; exact hra⟩
+    exact ⟨by rw [h15]; exact hka1.1.2.1, by rw [h14]; exact hra⟩
   case hstk => exact hst8
   case hend =>
     intro ra' a' s' hg' hm'
@@ -421,6 +425,8 @@ theorem pr_tail {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
       have hnone : (@stripPis RState T.I a.a.cnP a.a.ci.cv.type : AM RState _) σ1 = .ok (none, σ1) := by
         rw [hsm, hsp']
       simp only [G0.StripOut]
+      xstep 2
+      all_goals bv_pruneK
       xrun hk
       xend
       refine pr_ret T s2.regs.rsp.toBitVec false σ1 x1 φ1 a.rt hr (by first | rfl | bv_omega)
@@ -454,6 +460,11 @@ theorem pr_tail {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
       · exact strip_nowrap (by omega) hroom.le2 (Satisfies.mono (by xent) hm)
       have hrt2 := top_toNat a.rt _ hnw
       have hb4 : 4 * tys.length ≤ 2 ^ 64 := by omega
+      xnorm
+      refine wpS_rd (X86WP.Heap.MemRd.of_words64_in (a := a.a.base) (ws := a.a.ws) (ea := s2.regs.rbp.toBitVec + 64#64) (by xent) rfl
+        (by rw [k64]; exact al64) (by rw [k64]; exact in64)) (fun g64 => ?_)
+      refine wpS_rd (X86WP.Heap.MemRd.of_words64_in (a := a.a.base) (ws := a.a.ws) (ea := s2.regs.rbp.toBitVec + 56#64) (by xent) rfl
+        (by rw [k56]; exact al56) (by rw [k56]; exact in56)) (fun g56 => ?_)
       xrun hk
       refine F2.Prove.F11.wpS_callKW T (F := ?F2) (by xtgt) hlaR
         (⟨a.S, a.B, a.fe, x1, σ1, φ1, a.lo, a.lim, a.rb, a.rt + BitVec.ofNat 64 (round8 (4 * tys.length)), a.rl,
@@ -505,6 +516,15 @@ theorem pr_tail {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
         have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)
         have hΦ2 : φ2 ≤ a.φ := Nat.le_trans hφ2 hφ1
         have hE2 : x2.env = a.x.env := henv2.trans henv1
+        xnorm
+        refine wpS_rd (X86WP.Heap.MemRd.of_words64_in (a := a.a.base) (ws := a.a.ws) (ea := s2.regs.rbp.toBitVec + 8#64) (by xent) rfl
+          (by rw [k8]; exact al8) (by rw [k8]; exact in8)) (fun g4 => ?_)
+        refine wpS_rd (X86WP.Heap.MemRd.of_words64_in (a := a.a.base) (ws := a.a.ws) (ea := s2.regs.rbp.toBitVec) (by xent) rfl
+          (by rw [k0]; exact al0) (by rw [k0]; exact in0)) (fun g3 => ?_)
+        refine wpS_rd (X86WP.Heap.MemRd.of_words64_in (a := a.a.base) (ws := a.a.ws) (ea := s2.regs.rbx.toBitVec + 8#64) (by xent) rfl
+          (by rw [k8']; exact al8') (by rw [k8']; exact in8')) (fun g2 => ?_)
+        refine wpS_rd (X86WP.Heap.MemRd.of_words64_in (a := a.a.base) (ws := a.a.ws) (ea := s2.regs.rbx.toBitVec) (by xent) rfl
+          (by rw [k0']; exact al0') (by rw [k0']; exact in0')) (fun g1 => ?_)
         xrun hk
         ·
           rename_i hz

@@ -1,9 +1,9 @@
 import X86WP.Loop.Tactic
-import ConLecheX86Text.F1Ind
 import ConLecheX86.Prove.F1.Line
 import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -153,15 +153,5 @@ theorem piDesc_meets_code {kc : Nat} (hk : XInfixAt code kc) :
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hstk.ret (by decide)⟩ hmem
-
-omit [XHost] in
-/-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F1Ind.fn.pi_desc := by rfl
-
-/-- **`pi_desc` meets its contract**: the code the reader reads from the pinned text of `pi_desc`, placed anywhere
-in any host program. -/
-theorem pi_desc_meets {kc : Nat} (hk : XInfixAt ConLecheX86.Text.F1Ind.fn.pi_desc kc) :
-    descC.Meets 0 (Kraken.Labels.label! "pi_desc") :=
-  piDesc_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.F1.Desc

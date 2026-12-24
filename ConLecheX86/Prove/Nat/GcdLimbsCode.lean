@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Node1
+import AsmRead
 
 open Kraken.X64
 
@@ -90,8 +90,5 @@ nat_gcd_limbs__exhausted:
   jmp cl_exhausted⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
-
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Node1.fn.nat_gcd_limbs := by rfl
 
 end ConLecheX86.Prove.Nat.GcdLimbs

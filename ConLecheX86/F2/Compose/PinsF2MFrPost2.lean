@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.PinsF2MKeep
 
@@ -9,26 +8,28 @@ open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof)
 open ConLecheX86.Prove.F9.Top (FrontOutE FrontGhost)
-open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
-open ConLecheX86.F2.Compose.PinsM (ERec2)
+
 open ConLecheX86.F2.Entries (RegionCell SupportedIn)
 open ConLecheX86.F2.Walk.Support (Supp)
 
 namespace ConLecheX86.F2.Compose.PinsM.Keep
 
-/-- The five words of `KeepCells` that travel in `fr_main`'s frame. -/
-def KeepR (a : CallArgs) : SepProp :=
+/-- Five words of `KeepCells` that travel in `fr_main`'s frame. -/
+def KeepW (a : CallArgs) : SepProp :=
   ((Wof a + 1216#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a) ∗
     ((Wof a + 2144#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗
     (∃∗ v : BitVec 64, (Wof a + 4088#64) ↦₆₄ v) ∗ ((Wof a + 512#64) ↦₆₄ Wof a) ∗
     ((Wof a + 1208#64) ↦₆₄ BitVec.ofNat 64 (ConLecheX86.Prove.F9.ClCheck.Lof a))
+
+/-- What of `KeepCells` travels in `fr_main`'s frame: the five words, and the copy's place with the word 0 behind it. -/
+def KeepR (a : CallArgs) : SepProp := KeepW a ∗ ConLecheX86.F2.Compose.Again0 (Wof a)
 
 /-- `KeepCells` is `KeepR` with the two `Fixed` words. -/
 theorem keep_split (a : CallArgs) :
     KeepR a ∗ (((Wof a + 1408#64) ↦₆₄ a.inp) ∗ ((Wof a + 520#64) ↦₆₄ BitVec.ofNat 64 a.b.size)) =
       ConLecheX86.F2.Compose.C.KeepCells a (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) := by
-  unfold KeepR ConLecheX86.F2.Compose.C.KeepCells
+  unfold KeepR KeepW ConLecheX86.F2.Compose.C.KeepCells
   ac_rfl
 
 /-- The call's region less the sixteen bytes of the two `Fixed` words of `KeepCells`. -/

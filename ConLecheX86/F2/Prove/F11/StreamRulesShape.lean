@@ -1,5 +1,6 @@
 import ConLecheX86.Prove.F11.StreamRulesShape
 import ConLecheX86Text.F2
+import ConLecheX86.Prove.F11.StreamRulesShapeText
 
 open Kraken.X64
 

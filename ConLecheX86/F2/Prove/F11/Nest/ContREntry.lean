@@ -5,7 +5,6 @@ import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.Prove.F10.B3Canon
 import ConLecheX86.Prove.Env.Lit
 import ConLecheX86.Prove.F11.Leaf.CtorResidModel
-import AsmRead
 import ConLecheX86.Prove.F11.LeafForm
 import ConLecheX86.Prove.F7.KArm
 import X86WP.Loop.Tactic
@@ -277,7 +276,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt contCode k) (nd ndc : Nat) (hnd : 112 +
   have hS : s.regs.r14.toBitVec = x.S := h14
   have hB : s.regs.r15.toBitVec = x.B := h15
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [hS]; exact hka.1.1
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [hB]; exact hka.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [hB]; exact hka.1.2.1
   have hrl := s.regs.rsp.toBitVec.isLt
   have h104 : (s.regs.rsp.toBitVec - 104#64).toNat = s.regs.rsp.toBitVec.toNat - 104 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -306,7 +305,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt contCode k) (nd ndc : Nat) (hnd : 112 +
   have hCr : RdOK s.regs.rdi.toBitVec 88 := by rw [hdiC]; exact hcwrd
   have hPr : RdOK s.regs.rdx.toBitVec 8 := by rw [hdxP]; exact hpwrd
   have hDr : RdOK s.regs.r9.toBitVec 16 := by rw [hr9D]; exact hArdD
-  have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := RdOK.of_wr hBw
+  have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hBw
   rw [← h14, ← h15, ← hdiC, ← hdxP, ← hr9D]
   have hlvhd : LiveE x.σ.store x.a.hd := Option.isSome_iff_exists.2 ⟨_, hhdv⟩
   obtain ⟨-, hfields, -, hhdU, hhd32⟩ := ConLecheX86.Prove.Store.live_facts2 hrep.1 hhdv

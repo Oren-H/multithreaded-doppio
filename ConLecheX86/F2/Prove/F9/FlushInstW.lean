@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F1.OwnRec
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.Prove.F9.FlushIface
 import ConLecheX86.M2.FlushEnv
@@ -247,7 +248,7 @@ theorem ScanBelow.top_of_rep {σ : St L2} {st V img} {e : ConLecheX86.Prove.Env.
     unfold ConLecheX86.Prove.Env.tableOfK
     simp [hc', ho, h4, h5]
 
-structure TiledW (σ : St L2) (g : DG O) : Prop where
+structure TiledB (σ : St L2) (g : DG O) : Prop where
   tiled : σ.rs.store.TiledS2 (C.pt g.o)
   pos : 1 ≤ C.pt g.o
   pt_sb : C.pt g.o ≤ C.sb g.o
@@ -304,6 +305,13 @@ structure TiledW (σ : St L2) (g : DG O) : Prop where
   /-- **the scratch base lies at least two units below the arena's end** (true by the map's numbers at the first entry;
   both words are never written again): the units behind a node that ends at the promotion top are units of the arena -/
   sb_room : C.sb g.o + 2 ≤ C.ae g.o
+  /-- **the arena's floor lies at or below the promotion top** (set at the first entry, where the promotion top is the front's top; the floor never moves and the promotion top never goes down) -/
+  fl_pt : g.w.img.fl ≤ C.pt g.o
+
+/-- **The tiling fact between two records**: `TiledB`, and the pairs' second home is empty at the present number (`drv_fold` raises the number behind every record). The flush needs it: it leaves
+the second home's words as they are, and its state's second home is the empty one. -/
+structure TiledW (σ : St L2) (g : DG O) : Prop extends TiledB C σ g where
+  second : σ.rs.second = ∅
 
 /-- **The scan mark is `eb + 8 * scanW`**: `ScanCell`'s address form, from `TiledW.es_dvd`. -/
 theorem TiledW.es_eq {σ : St L2} {g : DG O} (h : TiledW C σ g) :
@@ -315,7 +323,7 @@ theorem TiledW.es_eq {σ : St L2} {g : DG O} (h : TiledW C σ g) :
   rw [hb, BitVec.add_comm, BitVec.sub_add_cancel]
 
 /-- **A live record of the persistent tier** (`FlushI.LiveF` at the whole view). -/
-def LiveFW (σ : St L2) (g : DG O) (r : DeclH) : Prop := RecLiveW σ r ∧ ConLecheX86.Prove.F9.FlushInst.RecBelow (C.pt g.o) r
+def LiveFW (σ : St L2) (g : DG O) (r : DeclH) : Prop := ConLecheX86.F2.Prove.F9.IfaceWhole.LiveGW O σ g r ∧ ConLecheX86.Prove.F9.FlushInst.RecBelow (C.pt g.o) r
 
 /-- **What a flush does to the store**, as the two flush laws read it: the promotion top does not go down, the
 decodes and the nodes below the old top are kept, and the new state is tiled at the new top. -/
@@ -328,9 +336,28 @@ theorem growsW_o {L2 : Lim2} {O : Outer L2} {σ σ' : St L2} {g g' : DG O} (h : 
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -, -⟩ := h
   exact h
 
+/-- **A step that writes words of the kept part alone**: the store, the environment, the names, the pins, the cursor and every other image stay, and the pairs' second home stays empty where it was. -/
+def WordsW (σ : St L2) (g : DG O) (σ' : St L2) (g' : DG O) : Prop :=
+  ∃ (rs : RState) (k : ConLecheX86.F2.Prove.View.KeptW), rs.store = σ.rs.store ∧ (σ.rs.second = ∅ → rs.second = ∅) ∧ σ' = { σ with core := rs } ∧ g' = { g with w := { g.w with kept := k } }
+
+/-- What is said over the store's part alone goes over such a step. -/
+theorem WordsW.elim {L2 : Lim2} {O : Outer L2} {σ σ' : St L2} {g g' : DG O} (h : WordsW σ g σ' g') {P : St L2 → DG O → Prop}
+    (hP : ∀ (rs : RState) (k : ConLecheX86.F2.Prove.View.KeptW), P { σ with core := { rs with store := σ.core.store } } { g with w := { g.w with kept := k } }) : P σ' g' := by
+  obtain ⟨rs, k, hs, -, rfl, rfl⟩ := h
+  have h1 := hP rs k
+  have h2 : ({ rs with store := σ.core.store } : RState) = rs := by rw [show σ.core.store = rs.store from hs.symm]
+  rwa [h2] at h1
+
+theorem WordsW.second {L2 : Lim2} {O : Outer L2} {σ σ' : St L2} {g g' : DG O} (h : WordsW σ g σ' g') (hs : σ.rs.second = ∅) : σ'.rs.second = ∅ := by
+  obtain ⟨rs, k, -, h2, rfl, rfl⟩ := h
+  exact h2 hs
+
+/-- **A step of the flush relation**: the flush's store part, or words alone. -/
+def FlMoveW (σ : St L2) (g : DG O) (σ' : St L2) (g' : DG O) : Prop := FlStoreW C σ g σ' g' ∨ WordsW σ g σ' g'
+
 /-! ## 3. The laws -/
 
-/-- A declaration step keeps the tiling fact: the store grows (`TiledTo.of_ext`), the cap words stay. -/
+/-- A declaration step keeps the tiling fact but for the second home (`TiledB`): the store grows (`TiledTo.of_ext`), the cap words stay. -/
 theorem tiledW_step {σ σ' : St L2} {g g' : DG O} (hT : TiledW C σ g) (hg : GrowsW O σ g σ' g')
     (hl : σ'.inl = σ.inl)
     (hkb : ConLecheX86.Prove.F11.BelowKeep.StOK σ.rs.store → ConLecheX86.Prove.F11.BelowKeep.StOK σ'.rs.store ∧
@@ -339,7 +366,7 @@ theorem tiledW_step {σ σ' : St L2} {g g' : DG O} (hT : TiledW C σ g) (hg : Gr
     {r : DeclH} (hrb : ConLecheX86.Prove.F9.FlushInst.RecBelow (C.pt g.o) r)
     (hnm : ∀ (k : Nat) (c : CInfoH), σ'.env.consts[k]? = some c → σ.env.consts[k]? = some c ∨ c.cv.name ∈ r.names)
     (hwf : σ.rs.store.WF2) :
-    TiledW C σ' g' := by
+    TiledB C σ' g' := by
   have hp := C.pt_grows _ _ _ _ (growsW_o hg)
   have hs := C.sb_grows _ _ _ _ (growsW_o hg)
   have hq := C.pl_grows _ _ _ _ (growsW_o hg)
@@ -350,9 +377,9 @@ theorem tiledW_step {σ σ' : St L2} {g g' : DG O} (hT : TiledW C σ g) (hg : Gr
   have hlen : g'.w.env.ews.length = g.w.env.ews.length := hg.2.2.2.2.1.2.1
   have hss : scanW C g' = scanW C g := by unfold scanW; rw [hE, heb]
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22,
-    h23, h24⟩ := hT
+    h23, h24, h25⟩ := hT.toTiledB
   obtain ⟨k1, k2, k3⟩ := hkb h14
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, k1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, k1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hp]
     exact ConLecheX86.Model.Store.TiledS2.of_ext hg.1
       (fun h ent he hn => Nat.le_of_not_lt (fun hlt => by rw [k2 h hlt, hn] at he; cases he))
@@ -433,6 +460,9 @@ theorem tiledW_step {σ σ' : St L2} {g g' : DG O} (hT : TiledW C σ g) (hg : Gr
     rw [k2 h (Nat.lt_of_lt_of_le hh (Nat.le_trans h3 h13))]
   ·
     rw [hs, hA]; exact h24
+  ·
+    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hh, -⟩ := hg
+    rw [hp, hh.2.1]; exact h25
 
 omit [X86WP.XHost] in
 /-- A node handle below the old top: its node and its liveness are kept. -/
@@ -463,8 +493,8 @@ decode and every node. -/
 theorem recLiveW_kept {σ σ' : St L2} {P : Nat} (hn : ∀ h, h < P → σ'.rs.store.node? h = σ.rs.store.node? h)
     (hk : DecKept σ.rs.store σ'.rs.store (fun h => decide (h < P))) {r : DeclH} (hb : ConLecheX86.Prove.F9.FlushInst.RecBelow P r)
     (hl : RecLiveW σ r) : RecLiveW σ' r := by
-  obtain ⟨hd, hh⟩ := hl
-  refine ⟨?_, ?_⟩
+  obtain ⟨hd, hh, hctx⟩ := hl
+  refine ⟨?_, ?_, hk.ctx.trans hctx⟩
   · obtain ⟨D, hD⟩ := Option.isSome_iff_exists.mp hd
     rw [ConLecheX86.Prove.F9.FlushInst.decD_kept hk (fun h hm => by simpa using hb h hm) hD]
     rfl
@@ -494,11 +524,53 @@ theorem recLiveW_kept {σ σ' : St L2} {P : Nat} (hn : ∀ h, h < P → σ'.rs.s
         liveE_kept hn hk (hb _ (by simp [ConLecheX86.Model.DeclH.hs, CValH.hs])) b⟩
     | indDecl b nP => trivial
 
+theorem stretchW_of {σ σ' : St L2} {g g' : DG O} {r : DeclH} (hr : RecHandlesW σ r)
+    (hs : ∀ b (e : Entry), σ.rs.store.nodes[b]? = some e → b ∈ r.hs → (ConLecheX86.F2.Prove.F9.IfaceWhole.StretchW O σ g r → σ.rs.store.Stretch g.w.img.us 2 b) → ConLecheX86.F2.Prove.F9.IfaceWhole.StretchW O σ g r → σ'.rs.store.Stretch g'.w.img.us 2 b)
+    (h : ConLecheX86.F2.Prove.F9.IfaceWhole.StretchW O σ g r) : ConLecheX86.F2.Prove.F9.IfaceWhole.StretchW O σ' g' r := by
+  cases r with
+  | defnDecl cv v hint =>
+    obtain ⟨⟨e, he⟩, hm⟩ := ConLecheX86.F2.Prove.F9.IfaceWhole.max_root hr.1.2 hr.2
+    exact hs _ e he (by rcases hm with hm | hm <;> rw [hm] <;> simp [ConLecheX86.Model.DeclH.hs, CValH.hs]) (fun h => h) h
+  | thmDecl cv v =>
+    obtain ⟨⟨e, he⟩, hm⟩ := ConLecheX86.F2.Prove.F9.IfaceWhole.max_root hr.1.2 hr.2
+    exact hs _ e he (by rcases hm with hm | hm <;> rw [hm] <;> simp [ConLecheX86.Model.DeclH.hs, CValH.hs]) (fun h => h) h
+  | opaqueDecl cv v =>
+    obtain ⟨⟨e, he⟩, hm⟩ := ConLecheX86.F2.Prove.F9.IfaceWhole.max_root hr.1.2 hr.2
+    exact hs _ e he (by rcases hm with hm | hm <;> rw [hm] <;> simp [ConLecheX86.Model.DeclH.hs, CValH.hs]) (fun h => h) h
+  | _ => trivial
+
 /-- **A flush keeps a live record of the persistent tier.** -/
 theorem liveFW_flush {σ σ' : St L2} {g g' : DG O} {r : DeclH} (hl : LiveFW C σ g r) (hF : FlStoreW C σ g σ' g') :
     LiveFW C σ' g' r := by
-  obtain ⟨hpt, hk, hn, -⟩ := hF
-  exact ⟨recLiveW_kept hn hk hl.2 hl.1, fun h hm => Nat.lt_of_lt_of_le (hl.2 h hm) hpt⟩
+  obtain ⟨hpt, hk, hn, hT⟩ := hF
+  have hr := ConLecheX86.F2.Prove.F9.IfaceWhole.LiveGW.rec O hl.1
+  refine ⟨(recLiveW_kept hn hk hl.2 hr).withStretch O (stretchW_of hr.2.1 (fun b e he hb h1 h2 => ?_) hl.1.2.2.2), fun h hm => Nat.lt_of_lt_of_le (hl.2 h hm) hpt⟩
+  exact (h1 h2).keep hn (Nat.le_trans hpt (Nat.le_trans hT.pt_sb hT.sb_top)) (fun u hu => hT.pt_pads u (Nat.lt_of_lt_of_le hu hpt)) he (hl.2 b hb)
+
+/-- Words of the kept part alone: what is said of the tiling behind a record stays. -/
+theorem tiledB_words {σ σ' : St L2} {g g' : DG O} (hT : TiledB C σ g) (h : WordsW σ g σ' g') : TiledB C σ' g' :=
+  h.elim (P := TiledB C) fun _ _ => { hT with }
+
+/-- Words of the kept part alone: the tiling stays. -/
+theorem tiledW_words {σ σ' : St L2} {g g' : DG O} (hT : TiledW C σ g) (h : WordsW σ g σ' g') : TiledW C σ' g' :=
+  ⟨tiledB_words C hT.toTiledB h, h.second hT.second⟩
+
+/-- **A step of the flush relation keeps a live record of the persistent tier.** -/
+theorem liveFW_move {σ σ' : St L2} {g g' : DG O} {r : DeclH} (hl : LiveFW C σ g r) (hF : FlMoveW C σ g σ' g') : LiveFW C σ' g' r :=
+  hF.elim (liveFW_flush C hl) fun h => h.elim (P := fun s d => LiveFW C s d r) fun _ _ => hl
+
+theorem valRoots_hs {r : DeclH} : ∀ h ∈ ConLecheX86.F2.Prove.F1.Masks.valRoots r, h ∈ r.hs := by
+  cases r <;> simp [ConLecheX86.F2.Prove.F1.Masks.valRoots, DeclH.hs, CValH.hs]
+
+/-- **What the names bit says of such a record stays**: the nodes below the old promotion top stay, and both terms lie below it. -/
+theorem ownRec_move {σ σ' : St L2} {g g' : DG O} {r : DeclH} (hl : LiveFW C σ g r) (ho : ConLecheX86.F2.Prove.F1.Masks.OwnRec σ.core.store r) (hF : FlMoveW C σ g σ' g') :
+    ConLecheX86.F2.Prove.F1.Masks.OwnRec σ'.core.store r :=
+  hF.elim (fun h => ho.below hl.1.1 (fun x hx => hl.2 x (valRoots_hs x hx)) h.2.2.1) fun h =>
+    h.elim (P := fun s _ => ConLecheX86.F2.Prove.F1.Masks.OwnRec s.core.store r) fun _ _ => ho
+
+/-- **And the tiling.** -/
+theorem tiledW_move {σ σ' : St L2} {g g' : DG O} (hT : TiledW C σ g) (hF : FlMoveW C σ g σ' g') : TiledW C σ' g' :=
+  hF.elim (fun h => h.2.2.2) (tiledW_words C hT)
 
 end
 

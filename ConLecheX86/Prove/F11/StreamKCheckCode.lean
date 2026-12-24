@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F11Stream1
+import AsmRead
 
 open Kraken.X64
 
@@ -74,8 +74,5 @@ ib_stream_k_check__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
-
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F11Stream1.fn.ib_stream_k_check := by rfl
 
 end ConLecheX86.Prove.F11.StreamKCheckCode

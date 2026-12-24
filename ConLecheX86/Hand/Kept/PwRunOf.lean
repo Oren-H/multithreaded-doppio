@@ -1,5 +1,6 @@
 import ConLecheX86.Hand.Kept.PwRun
 import ConLecheX86.Prove.View.RBitsDef
+import ConLecheX86.Prove.View.RBitsCtx
 import ConLecheX86.F2.Prove.F11.ExtKeep.PropPW
 import ConLecheX86.F2.Prove.F11.ExtKeep.Levels
 import ConLecheX86.M1.LinkRestrict
@@ -347,7 +348,7 @@ def DecRel (st : Store) : NodeE → Expr → Prop
   | .forallE t b, e => ∃ et eb, e = .forallE et eb ∧ st.decodeE t = some et ∧ st.decodeE b = some eb
   | .letE t v b, e => ∃ et ev eb, e = .letE et ev eb ∧ st.decodeE t = some et ∧ st.decodeE v = some ev ∧
       st.decodeE b = some eb
-  | .fvar i t, e => ∃ et, e = .fvar i et ∧ st.decodeE t = some et
+  | .fvar _ t, e => ∃ i et, e = .fvar i et ∧ st.decodeE t = some et
   | .const n _, e => ∃ N Us, e = .const N Us ∧ st.decodeN n = some N
   | _, _ => True
 
@@ -358,7 +359,7 @@ theorem decRel {st : Store} {h : Handle} {e : Expr} {v : NodeE} (hd : st.decodeE
   | bvar i =>
     have h' := decodeE_bvar_inv hd; rw [hv] at h'; cases h'; trivial
   | fvar idx ty =>
-    obtain ⟨t, h', -, ht⟩ := decodeE_fvar_inv hd; rw [hv] at h'; cases h'; exact ⟨_, rfl, ht⟩
+    obtain ⟨i, t, -, h', -, ht⟩ := decodeE_fvar_inv hd; rw [hv] at h'; cases h'; exact ⟨_, _, rfl, ht⟩
   | sort u =>
     obtain ⟨uh, h', -⟩ := decodeE_sort_inv hd; rw [hv] at h'; cases h'; trivial
   | const n us =>
@@ -402,7 +403,7 @@ theorem RH.forallE {st : Store} {env : Env} {h t b : Handle} (hr : RH st env h)
 theorem RH.fvar {st : Store} {env : Env} {h t : Handle} {i : Nat} (hr : RH st env h)
     (hv : st.viewE? h = some (.fvar i t)) : RH st env t := by
   obtain ⟨e, hd, hres⟩ := hr
-  obtain ⟨et, rfl, ht⟩ := decRel hd hv
+  obtain ⟨_, et, rfl, ht⟩ := decRel hd hv
   simp only [ResT, resolves] at hres
   exact ⟨et, ht, hres⟩
 
@@ -1239,6 +1240,7 @@ theorem keep_step {fe fe₁ : EnvV} {σ σ₁ : RState} (hs : OneStep fe σ fe�
   | tables Q => exact ⟨Incl.refl _, fun _ _ _ => rfl, fun _ _ => rfl⟩
   | emptyLoc => exact Keep.refl _ _
   | bumpLgen => exact Keep.refl _ _
+  | ctx G => exact ⟨fun _ _ he => he, fun _ _ _ => rfl, fun _ _ => rfl⟩
   | retop t c hwf =>
     refine ⟨fun h e he => ?_, fun n hn _ => ?_, fun _ _ => rfl⟩
     · show (σ.store.restrict _ t c).nodes[h]? = some e
@@ -1300,11 +1302,11 @@ theorem declOf_ne_of_findH {E : EnvT} {st : Store} {n : Handle} {ci : CInfoH} (h
 
 /-- **The finds of the later view at resolved names are the first's**, when both overlays name no declared
 constant and the knot kept the declaration words and the base records. -/
-theorem findOK_of {env : Env} {fe fe' : EnvV} {st st' : Store} (hE : EnvOKV st (EnvV.ofT fe.base fe.wk) env)
+theorem findOK_of {env : Env} {fe fe' : EnvV} {st st' : Store} (hE : EnvOKV (st.withCtx []) (EnvV.ofT fe.base fe.wk) env)
     (hfr : OvlFresh fe st) (hk : Keep fe st fe' st') (hfr' : OvlFresh fe' st') : FindOK env fe fe' st st' := by
   intro n N hN hs
-  have hf := hE.find n N hN
-  rw [findV_ofT] at hf
+  have hf := hE.find n N (by rw [ConLecheX86.Link.decodeN_withCtx]; exact hN)
+  rw [findV_ofT, show fe.base.findH (st.withCtx []) n = fe.base.findH st n from rfl] at hf
   cases hb : fe.base.findH st n with
   | none => rw [hb] at hf; rw [← hf] at hs; simp at hs
   | some ci =>
@@ -1582,17 +1584,19 @@ theorem decCI_cv {st : Store} {ci : CInfoH} (h : (st.decCI ci).isSome = true) : 
 
 /-- **A resolved name's base record has a resolved type**, when the type node's F_RES bit is set at a later
 store that kept it. -/
-theorem rh_type {env : Env} {fe : EnvV} {st st₁ : Store} (hE : EnvOKV st (EnvV.ofT fe.base fe.wk) env)
-    (hres : Store.ResOK env st) (rd : RD st st₁) {n : Handle} {N : Name} {ci : CInfoH} (hN : st.decodeN n = some N)
+theorem rh_type {env : Env} {fe : EnvV} {st st₁ : Store} (hwf : st.WF) (hE : EnvOKV (st.withCtx []) (EnvV.ofT fe.base fe.wk) env)
+    (hres : Store.ResOK env (st.withCtx [])) (rd : RD st st₁) {n : Handle} {N : Name} {ci : CInfoH} (hN : st.decodeN n = some N)
     (hs : (env.find? N).isSome = true) (hf : (EnvV.ofT fe.base fe.wk).findV st n = some ci) (hb : st₁.resBit ci.cv.type = true) :
     RH st env ci.cv.type := by
-  have hfind := hE.find n N hN
-  rw [hf] at hfind
-  have hci : (st.decCI ci).isSome = true := by
-    change st.decCI ci = env.find? N at hfind
+  have hfind := hE.find n N (by rw [ConLecheX86.Link.decodeN_withCtx]; exact hN)
+  rw [show (EnvV.ofT fe.base fe.wk).findV (st.withCtx []) n = (EnvV.ofT fe.base fe.wk).findV st n from rfl, hf] at hfind
+  have hci : ((st.withCtx []).decCI ci).isSome = true := by
+    change (st.withCtx []).decCI ci = env.find? N at hfind
     rw [hfind]; exact hs
-  have hn := node_of_decodeE (decCV_type (decCI_cv hci))
-  exact hres _ (by rw [← rd.2 _ hn]; exact hb)
+  have hn : (st.node? ci.cv.type).isSome = true := node_of_decodeE (st := st.withCtx []) (decCV_type (st := st.withCtx []) (decCI_cv (st := st.withCtx []) hci))
+  exact ConLecheX86.Prove.View.resOK_withCtx (ConLecheX86.Link.wf_withCtx hwf []) hres st.ctx _ (by
+    show st.resBit ci.cv.type = true
+    rw [← rd.2 _ hn]; exact hb)
 
 end ConLecheX86.Hand.Kept.PwRun
 
@@ -1643,7 +1647,10 @@ theorem pwRun_of_run {fe : EnvV} {σ₀ σ₁ : RState} {hd : Nat} {pw : Option 
     rw [h1v] at hvc
     rw [hv, hvc]
   have hnd : (σ₀.store.node? hd).isSome = true := by rw [node?_of_viewE hv0]; rfl
-  have hRHd : RH σ₀.store env hd := hres hd (by rw [← rd.2 hd hnd]; exact hrb)
+  have hRHd : RH σ₀.store env hd :=
+    ConLecheX86.Prove.View.resOK_withCtx (ConLecheX86.Link.wf_withCtx hwf []) hres σ₀.store.ctx hd (by
+      show σ₀.store.resBit hd = true
+      rw [← rd.2 hd hnd]; exact hrb)
   have hofT : ∀ n, (EnvV.ofT fe.base fe.wk).findV σ₁.store n = (EnvV.ofT fe.base fe.wk).findV σ₀.store n :=
     fun n => by rw [findV_ofT, findV_ofT, findH_decl (hdecl n)]
   have hfe : ∀ n, σ₀.store.declOf n ≠ 0 → fe.findV σ₀.store n = (EnvV.ofT fe.base fe.wk).findV σ₀.store n :=
@@ -1660,7 +1667,7 @@ theorem pwRun_of_run {fe : EnvV} {σ₀ σ₁ : RState} {hd : Nat} {pw : Option 
     intro ci' hci'
     rw [hfc0] at hci'
     cases hci'
-    have hRT : RH σ₀.store env ci.cv.type := rh_type hE hres rd hNc hsc (by rw [← hofT c]; exact hfc) hrt
+    have hRT : RH σ₀.store env ci.cv.type := rh_type hwf hE hres rd hNc hsc (by rw [← hofT c]; exact hfc) hrt
     refine ⟨hRT, fun hd' hA I us' ciI' hvI hfI => ?_⟩
     have hdT : (σ₀.store.decodeE ci.cv.type).isSome = true := by
       obtain ⟨e, he, -⟩ := hRT; rw [he]; rfl
@@ -1673,7 +1680,7 @@ theorem pwRun_of_run {fe : EnvV} {σ₀ σ₁ : RState} {hd : Nat} {pw : Option 
     cases hfI
     have hRhd' : RH σ₀.store env hd' := RH.appFnS _ (RH.piEnd _ hRT) hA
     obtain ⟨NI, hNI, hsI⟩ := hRhd'.const hvI
-    exact rh_type hE hres rd hNI hsI hfI0 hrI
+    exact rh_type hwf hE hres rd hNI hsI hfI0 hrI
   obtain ⟨hwalk', hdp⟩ := rep_proofPWGo_const hwf hk.incl hF hv0 hc hT σ₀ σ' o rfl rfl h1
   refine ⟨pw, ?_, rfl⟩
   rw [M3c.proofPWLHF2.eq_1, bind_of_ok hwalk']

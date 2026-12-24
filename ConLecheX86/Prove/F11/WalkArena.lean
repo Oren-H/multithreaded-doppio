@@ -33,30 +33,6 @@ theorem node_of_viewE {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? h = 
 theorem words_e_ge (v : NodeE) : 3 ≤ (Node.e v).words := by
   cases v <;> simp only [Node.words] <;> (try split) <;> omega
 
-/-- An expression node lies inside the arena: its 3 first words are words of `ws`, and it is not word 0. -/
-theorem viewE_span {st : Store} {ws : List (BitVec 64)} (hwf : st.WF) (har : ArenaOK st ws) {h : Handle}
-    {v : NodeE} (hv : st.viewE? h = some v) : 1 ≤ h ∧ h + (Node.e v).words ≤ ws.length := by
-  obtain ⟨ent, he, hn⟩ := entry_of_viewE hv
-  obtain ⟨h1, h2⟩ := hwf.span h ent he
-  rw [hn] at h2
-  rw [har.len]
-  exact ⟨h1, Nat.le_trans h2 hwf.top_le⟩
-
-/-- The header word of an expression node: its tag byte. -/
-theorem viewE_tag {st : Store} {ws : List (BitVec 64)} (har : ArenaOK st ws) {h : Handle} {v : NodeE}
-    (hv : st.viewE? h = some v) : (ws.getD h 0).toNat % 256 = tagOf (.e v) := by
-  obtain ⟨ent, he, hn⟩ := entry_of_viewE hv
-  have := (har.node h ent he).1.tag
-  rw [hn] at this
-  simpa [fld] using this
-
-/-- The fields of an expression node. -/
-theorem viewE_fields {st : Store} {ws : List (BitVec 64)} (har : ArenaOK st ws) {h : Handle} {v : NodeE}
-    (hv : st.viewE? h = some v) : FieldsOK ws h (.e v) := by
-  obtain ⟨ent, he, hn⟩ := entry_of_viewE hv
-  have := (har.node h ent he).2
-  rwa [hn] at this
-
 /-- A child the walks enter is an expression node at least 3 words below its parent. -/
 theorem viewE_child {st : Store} (hwf : st.WF) {h : Handle} {v : NodeE} (hv : st.viewE? h = some v)
     {c : Handle} (hc : c ∈ (Node.e v).kids) (hce : (st.viewE? c).isSome) : c + 3 ≤ h := by

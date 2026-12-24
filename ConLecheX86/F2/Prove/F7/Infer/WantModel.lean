@@ -59,9 +59,22 @@ theorem flagF_bind {α : Type} (m : RM α) (f : α → RM Handle) : flagF (m >>=
 
 theorem flagF_fail (e : CheckError) : flagF (failE e) = failE e := rfl
 
+/-- The flag beside what stands open. -/
+theorem flagF_under (G : List Handle) (m : RM Handle) (σ : RState) : flagF (under G m) σ = under G (flagF m) σ := by
+  unfold flagF under; simp only [bind_assoc, pure_bind]
+
+theorem flagF_withOpen (d : Nat) (T : Handle) (body : Handle → RM Handle) (f : Bool) :
+    flagF (withOpenF2 d T body f) = withOpenF2 d T (fun v => flagF (body v)) f := by
+  funext σ
+  show flagF (do if σ.store.ctx.length ≤ d ∨ σ.strict = false then (do let v ← openHF2 d T f; let r ← body v; setCtx σ.store.ctx; pure r) else throw .exhausted) σ =
+    (do if σ.store.ctx.length ≤ d ∨ σ.strict = false then (do let v ← openHF2 d T f; let r ← flagF (body v); setCtx σ.store.ctx; pure r) else throw .exhausted : RM _) σ
+  split
+  · unfold flagF; simp only [bind_assoc, pure_bind]
+  · rfl
+
 theorem closeW_flag (d n : Nat) (fvs : Array Handle) (stk : List Handle) (bt : Handle) :
     lamCloseWHF2 d n fvs stk bt = flagF (do
-      let cur ← abstractRangeHF2 bt d n
+      let cur ← closeHF2 d fvs.toList bt
       inferLamsOutSHF2 d fvs stk (n - 1) cur) := by
   rw [flagF_bind]; rfl
 
@@ -97,7 +110,7 @@ theorem lamsW_zero (k : KnotH) (d : Nat) : ∀ (f : Nat) (t : Handle) (n : Nat) 
       all_goals try (exact (flagF_fail _).symm)
       case sort u =>
         simp only
-        rw [flagF_bind]
+        rw [flagF_withOpen]
         congr 1; funext fv
         exact lamsW_zero k d f body (n + 1) (fvs.push fv) (ty :: stk)
 
@@ -108,11 +121,11 @@ section Runs
 variable {k : KnotH} {d : Nat} {P : Handle}
 
 /-- **At a lambda without a wanted type the arm is `inferBodySHF2`'s**, the flag `false`. -/
-theorem lamW_zero {fe : EnvV} {e ty b : Handle} {σ : RState} (hv : σ.store.viewE? e = some (.lam ty b)) :
-    inferLamWHF2 k d 0 e σ = flagF (inferBodySHF2 k fe d e) σ := by
+theorem lamW_zero {pk : Handle → RM (Option Handle)} {fe : EnvV} {e ty b : Handle} {σ : RState} (hv : σ.store.viewE? e = some (.lam ty b)) :
+    inferLamWHF2 pk k d 0 e σ = flagF (inferBodySHF2 pk k fe d e) σ := by
   unfold inferLamWHF2 flagF
   rw [bok (viewE_run hv)]
-  show _ = ((inferBodySHF2 k fe d e) >>= fun v => pure (v, false)) σ
+  show _ = ((inferBodySHF2 pk k fe d e) >>= fun v => pure (v, false)) σ
   unfold inferBodySHF2
   rw [bind_assoc, bok (viewE_run hv)]
   simp only [bind_assoc]
@@ -123,48 +136,42 @@ theorem lamW_zero {fe : EnvV} {e ty b : Handle} {σ : RState} (hv : σ.store.vie
   cases w
   all_goals try rfl
   case sort u =>
-    simp only [bind_assoc]
+    show withOpenF2 d ty (fun fv => nestLenH pk false peelFuel b 1 >>= fun m => inferLamsWHF2 k d 0 m b 1 #[fv] [ty]) =
+      flagF (withOpenF2 d ty fun fv => nestLenH pk false peelFuel b 1 >>= fun m => inferLamsSHF2 k d m b 1 #[fv] [ty])
+    rw [flagF_withOpen]
     congr 1; funext fv
-    exact lamsW_zero k d peelFuel b 1 #[fv] [ty]
+    rw [flagF_bind]
+    congr 1; funext m
+    exact lamsW_zero k d m b 1 #[fv] [ty]
 
 /-- The arm's opening. -/
-theorem openW_run {e ty b tty w u fv : Handle} {σ σ1 σ2 σ3 : RState}
+theorem openW_run {pk : Handle → RM (Option Handle)} {e ty b tty w u fv : Handle} {σ σ1 σ2 σ3 : RState}
     (hv : σ.store.viewE? e = some (.lam ty b)) (h1 : k.infer d ty σ = .ok (tty, σ1))
     (h2 : k.whnf d tty σ1 = .ok (w, σ2)) (h3 : σ2.store.viewE? w = some (.sort u))
-    (h4 : mkEF2 (.fvar d ty) σ2 = .ok (fv, σ3)) :
-    inferLamWHF2 k d P e σ = inferLamsWHF2 k d P peelFuel b 1 [fv].toArray [ty] σ3 := by
+    (hs : σ2.strict = false) (hw : σ2.store.WF2) (hT : (σ2.store.viewE? ty).isSome)
+    (h4 : openC opF2 d ty true σ2 = .ok (fv, σ3)) :
+    inferLamWHF2 pk k d P e σ =
+      under σ2.store.ctx (nestLenH pk false peelFuel b 1 >>= fun m => inferLamsWHF2 k d P m b 1 [fv].toArray [ty]) (putCtx σ3 (ctxAt d fv σ2.store.ctx)) := by
   unfold inferLamWHF2
-  simp only [bok (viewE_run hv), bok h1, bok h2, bok (viewE_run h3), bok h4]
+  simp only [bok (viewE_run hv), bok h1, bok h2, bok (viewE_run h3)]
+  exact withOpenF2_eq hs hw hT h4
 
 /-- One binder of the telescope. -/
 theorem lamsW_step {f n : Nat} {t ty b tyo tty w u fv : Handle} {fvs stk : List Handle}
     {σ σ1 σ2 σ3 σ4 : RState} (hv : σ.store.viewE? t = some (.lam ty b))
     (h1 : instListRevHF2 ty fvs.toArray 0 σ = .ok (tyo, σ1)) (h2 : k.infer (d + n) tyo σ1 = .ok (tty, σ2))
     (h3 : k.whnf (d + n) tty σ2 = .ok (w, σ3)) (h4 : σ3.store.viewE? w = some (.sort u))
-    (h5 : mkEF2 (.fvar (d + n) tyo) σ3 = .ok (fv, σ4)) :
+    (hs : σ3.strict = false) (hw : σ3.store.WF2) (hT : (σ3.store.viewE? tyo).isSome)
+    (h5 : openC opF2 (d + n) tyo false σ3 = .ok (fv, σ4)) :
     inferLamsWHF2 k d P (f + 1) t n fvs.toArray stk σ =
-      inferLamsWHF2 k d P f b (n + 1) (fvs ++ [fv]).toArray (ty :: stk) σ4 := by
+      under σ3.store.ctx (inferLamsWHF2 k d P f b (n + 1) (fvs ++ [fv]).toArray (ty :: stk)) (putCtx σ4 (ctxAt (d + n) fv σ3.store.ctx)) := by
   show (viewE t >>= _) σ = _
-  simp only [bok (viewE_run hv), bok h1, bok h2, bok h3, bok (viewE_run h4), bok h5, List.push_toArray]
+  simp only [bok (viewE_run hv), bok h1, bok h2, bok h3, bok (viewE_run h4), List.push_toArray]
+  exact withOpenF2_eq hs hw hT h5
 
 /-- Where the telescope stops. -/
-theorem lamsW_leaf {n : Nat} {t : Handle} {fvs : Array Handle} {stk : List Handle} {σ : RState}
-    (hs : Stop σ.store false n t) (hn1 : 1 ≤ n) (hnF : n ≤ peelFuel + 1) :
-    inferLamsWHF2 k d P (peelFuel - (n - 1)) t n fvs stk σ = inferLamsLeafWHF2 k d P t n fvs stk σ := by
-  obtain ⟨hl, hs⟩ := hs
-  rcases hs with hs | hs
-  · subst hs
-    rw [show peelFuel - (peelFuel + 1 - 1) = 0 by omega]
-    rfl
-  · obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
-    cases h : peelFuel - (n - 1) with
-    | zero => rfl
-    | succ f =>
-      show (viewE t >>= _) σ = _
-      rw [bok (viewE_run hv)]
-      cases v with
-      | lam ty b => exact absurd hv (hs ty b)
-      | _ => rfl
+theorem lamsW_leaf {n : Nat} {t : Handle} {fvs : Array Handle} {stk : List Handle} {σ : RState} :
+    inferLamsWHF2 k d P 0 t n fvs stk σ = inferLamsLeafWHF2 k d P t n fvs stk σ := rfl
 
 /-- The leaf up to the body's type. -/
 theorem leafW_run {n : Nat} {t ob bt : Handle} {fvs : Array Handle} {stk : List Handle} {σ σ1 σ2 : RState}
@@ -175,7 +182,7 @@ theorem leafW_run {n : Nat} {t ob bt : Handle} {fvs : Array Handle} {stk : List 
 
 /-- The closing, up to the fold. -/
 theorem closeW_run {n : Nat} {bt cur : Handle} {fvs : Array Handle} {stk : List Handle} {σ σ1 : RState}
-    (h : abstractRangeHF2 bt d n 0 σ = .ok (cur, σ1)) :
+    (h : closeHF2 d fvs.toList bt 0 σ = .ok (cur, σ1)) :
     lamCloseWHF2 d n fvs stk bt σ = flagF (inferLamsOutSHF2 d fvs stk (n - 1) cur) σ1 := by
   rw [closeW_flag, flagF_bind, bok h]
 

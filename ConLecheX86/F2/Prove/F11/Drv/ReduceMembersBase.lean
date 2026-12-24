@@ -26,7 +26,6 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F11.InstPisWithModel
 import ConLecheX86.F2.Gen.OpenIf
-
 open Kraken.X64
 
 open Kraken.X64.Parser

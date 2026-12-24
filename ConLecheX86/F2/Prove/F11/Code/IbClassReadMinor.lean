@@ -1,6 +1,5 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
 
 open Kraken.X64
 
@@ -184,12 +183,14 @@ ib_class_read_minor__h4:
   movl 4(%r15,%rcx,4), %ecx
   jmp ib_class_read_minor__h4⸩
 
-/-- `ib_class_read_minor__h4_done:` (10 instructions). -/
+/-- `ib_class_read_minor__h4_done:` (12 instructions). -/
 def b17 : Program := ⸨prog|
 ib_class_read_minor__h4_done:
   cmpl $2, %r10d
   jne ib_class_read_minor__ih_next
   movl 8(%r15,%rcx,4), %ecx
+  cmpl $536870912, %ecx
+  jae cl_exhausted
   movq 32(%rsp), %r10
   cmpq %r10, %rcx
   jb ib_class_read_minor__ih_next
@@ -236,7 +237,5 @@ ib_class_read_minor__ret:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_class_read_minor := by rfl
 
 end ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor

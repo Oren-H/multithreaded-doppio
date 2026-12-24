@@ -13,26 +13,6 @@ section Ret
 
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
-/-- **The return of `former_never_zero`** (`former_never_zero__out`), for either arm. -/
-theorem ret_out40 {n : Nat} {x : KArgs (KView.withEnv W) FNZB} {R : SepProp} {ra : Int64}
-    {t st : MachineData} {b : BitVec 64}
-    (v : Bool) (σ' : RState) (x' : KImg (KView.withEnv W)) (φ' : Nat)
-    (hb : t.regs.rsp.toBitVec = b + 40#64) (hlo1 : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat)
-    (hrsp : st.regs.rsp.toBitVec = b + 48#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : modelFNZ K n x.a x.fe x.e x.σ = .ok (v, σ') ∧ resB v σ' st.noMem ∧
-      KRep (KView.withEnv W) x.fe x' σ' ∧ KGeom (KView.withEnv W) x.x x' ∧ x.σ.store.Ext σ'.store ∧ φ' ≤ x.φ)
-    {P : SepProp} (hm : st.dmem ⊨ P)
-    (hP : P ⊢ ((b + 40#64) ↦₆₄ ra.toBitVec) ∗ ((b + 32#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
-      ((b + 24#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((b + 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
-      ((b + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion b 8 ∗ memRegion x.lo (b.toNat - x.lo.toNat) ∗
-      KCells (KView.withEnv W) x.S x.B x' ∗ KnotWords x.S x.lim φ' x.e ∗ x.a.vs.cells ∗ R) :
-    (formerNeverZeroC W K n).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  rw [outcomeCL]
-  refine rmC.out_ret (KView.withEnv W) v σ' x' φ' (by rw [hrsp, hb]; bv_omega) hdf hsaved hkept hres ?_
-  rw [hb]
-  exact ret_mem40 (by rw [← hb]; unfold cStackSlack at hlo1; omega) (SepProp.Satisfies.mono hP hm)
-
 end Ret
 
 section Areas

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.TierF11M
@@ -16,7 +16,7 @@ open Kraken.X64.Parser X86WP
 namespace ConLecheX86.F2.Compose.Supply.NestSpineC3M
 
 theorem spine_len_nest_c3M {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (nd : Nat) :
     (ConLecheX86.F2.Prove.F11.spineLenK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
       (Kraken.Labels.label! "spine_len") := by

@@ -115,12 +115,6 @@ theorem rbOut_noRO {T : TierI} (x : RbA) (v : Except Ind.CheckError Ind.BlockSha
 
 /-! ## The call rule of a room-base callee with lending -/
 
-/-- **THE SAME CALL RULE WITH THE ROOM-KEEPING `hout`**.  `NoRO (sig.out …)` is FALSE for `ib_check_block` and cannot be mended by a
-change of the out (`CbOutNoRO` above says why), so the lending rule's one hypothesis is now that the callee's
-out leaves read-only cells only INSIDE the room it was given -- `ROInside a.rt (a.rl.toNat - a.rt.toNat)`.  The
-lent cells need no address fact at all: `ibWC_lendR` reads their disjointness from the room out of the caller's
-own precondition, where the free room is owned beside `Own`.  This wrapper is `wpS_callICP` with that `hout`;
-everything else, the room's entry facts `wargs` included, is unchanged. -/
 theorem wpS_callICPR (T : TierI) {aw : Width} {tgt : RelRegOrMem} {rest : Program}
     {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
     {f : Int64} {β γ : Type} {sig : ISig β γ} {m : β → EnvV → RM γ}
@@ -160,9 +154,6 @@ theorem wpS_callICPR (T : TierI) {aw : Width} {tgt : RelRegOrMem} {rest : Progra
 
 /-! ## The glue between the callees -/
 
-/-- **What one callee's answer gives the next one's `regs`** (see the module doc: the view predicates are
-parameters, so these steps cannot be proved here). `T` is the tier, the predicates are those of the three
-contracts in the chain. -/
 structure IndGlue (T : TierI) (QV : Drv.TablesView) (BK : Drv.BlockRel) (FA : Drv.FlagsView)
     (PS : Drv.PassShapeB) (CR : T.V.Env → BitVec 64 → CInfoH → Prop) : Prop where
   cb : ∀ (x : RbA) (σ : RState) (t : MachineData) (rt rt' : BitVec 64) (p : Ind.BlockShape)
@@ -254,6 +245,7 @@ structure IndOut (W : ConLecheX86.F2.Prove.F7.KView) (Kn : EnvV → Nat → Bool
   sw : ∀ (c : A.C.CS) (st : Store), A.C.store (A.C.withStore c st) = st
   /-- M4a's `CoreSpec.with_with` -/
   ww : ∀ (c : A.C.CS) (a b : Store), A.C.withStore (A.C.withStore c a) b = A.C.withStore c b
+  /-- M4a's `CoreSpec.with_store` -/
   ws : ∀ (c : A.C.CS), A.C.withStore c (A.C.store c) = c
   /-- the install's overlay segment is the block's constants -/
   ovl : ∀ (fe : EnvV) (cs : List CInfoH) (im im' : KImg (Drv.tierE W Kn I hI hN).V)
@@ -276,7 +268,7 @@ structure IndOut (W : ConLecheX86.F2.Prove.F7.KView) (Kn : EnvV → Nat → Bool
     x.r = .indDecl b nP →
     ConLecheX86.Prove.F9.Decl.DeclShape x.d →
     A.toIface.DeclAt x.d x.k x.r →
-    A.toIface.Live x.σ x.r →
+    A.toIface.Live x.σ x.g x.r →
     A.toIface.Inv x.σ x.g →
     RbLive (br.toR x.σ.core).store
       ⟨x.S, ⟨x.d.bb, x.d.bw, x.d.top⟩, (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, b, nP, br.toR x.σ.core⟩

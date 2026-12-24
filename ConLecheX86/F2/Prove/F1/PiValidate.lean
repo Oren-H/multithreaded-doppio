@@ -2,11 +2,6 @@ import ConLecheX86.Prove.F1.PiValidate
 import ConLecheX86.F2.Prove.F1.PvCtors
 import ConLecheX86.F2.Prove.F1.PvRecs
 import ConLecheX86.F2.Prove.F1.PvRecsRun
-import ConLecheX86.F2.Prove.F1.PvUnsafe
-import ConLecheX86.F2.Prove.F1.PvFlags
-import ConLecheX86.F2.Prove.F1.PvNParams
-import ConLecheX86.F2.Prove.F1.PvAlls
-import ConLecheX86.F2.Prove.F1.PvFlat
 
 open Kraken.X64
 
@@ -60,8 +55,6 @@ pi_validate:
   ret⸩
 
 def code : Program := b0
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.pi_validate := by rfl
 
 /-- The ghost values of a call: LREC (address, words), the state block `S`, ORD (base, words), INDBUF (base, words)
 with the TYPE, CTOR and REC blocks at word offsets `o`, `oc`, `or`, LISTBUF (base, words), the arena (base, words),
@@ -606,22 +599,5 @@ theorem piValidate_meets_code {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hu hf hn ha hl hc hr x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-theorem pi_validate_meets {k ku kf kn ka ke kl kc kt kr : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.pi_validate k)
-    (hku : XInfixAt ConLecheX86.Text.F2.fn.pv_unsafe ku)
-    (hkf : XInfixAt ConLecheX86.Text.F2.fn.pv_flags kf)
-    (hkn : XInfixAt ConLecheX86.Text.F2.fn.pv_nparams kn)
-    (hka : XInfixAt ConLecheX86.Text.F2.fn.pv_alls ka)
-    (hke : XInfixAt ConLecheX86.Text.F2.fn.pv_names_eq ke)
-    (hkl : XInfixAt ConLecheX86.Text.F2.fn.pv_flat kl)
-    (hkc : XInfixAt ConLecheX86.Text.F2.fn.pv_ctors kc)
-    (hkt : XInfixAt ConLecheX86.Text.F2.fn.pv_tele kt)
-    (hkr : XInfixAt ConLecheX86.Text.F2.fn.pv_recs kr) :
-    piValidateC.Meets D (Kraken.Labels.label! "pi_validate") :=
-  piValidate_meets_code (code_eq_text ▸ hk) (ConLecheX86.F2.Prove.F1.PvUnsafe.pv_unsafe_meets hku)
-    (ConLecheX86.F2.Prove.F1.PvFlags.pv_flags_meets hkf) (ConLecheX86.F2.Prove.F1.PvNParams.pv_nparams_meets hkn)
-    (ConLecheX86.F2.Prove.F1.PvAlls.pv_alls_meets hka hke) (ConLecheX86.F2.Prove.F1.PvFlat.pv_flat_meets hkl)
-    (ConLecheX86.F2.Prove.F1.PvCtors.pv_ctors_meets hkc hkt) (ConLecheX86.F2.Prove.F1.PvRecs.pv_recs_meets hkr hkt)
 
 end ConLecheX86.F2.Prove.F1.PiValidate

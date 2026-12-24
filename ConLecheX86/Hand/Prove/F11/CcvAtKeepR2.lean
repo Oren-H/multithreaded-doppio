@@ -30,7 +30,6 @@ end ConLecheX86.Prove.F11.BelowKeep.TierLaw
 
 namespace ConLecheX86.Prove.F11.KeepsFlagsTier
 
-/-- R form of `ccvAt_keeps_knotCoreF2` (the marking resolve step). -/
 theorem ccvAt_keeps_knotCoreF2R (L : Lim2) {mkB : EnvV → Bodies} (Kc : ConLecheX86.Model.ColdI (knotCoreF2 L mkB))
     (hk : ∀ fe : EnvV, Knot.KnotKeeps (knotHF2 L fe (mkB fe) knotFuel false))
     (fe : EnvV) (cv : CValH) (a b c : Bool) (σ : RState) (v : Unit) (σ' : RState)

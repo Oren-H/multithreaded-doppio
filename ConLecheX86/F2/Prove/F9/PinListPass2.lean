@@ -10,17 +10,9 @@ import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Prove.F9.PinListSpec
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F9.PinListPass2L
-import ConLecheX86.Prove.F9.PinListPass2Lr
-import ConLecheX86.Prove.F9.PinListPass2Lt
-import ConLecheX86Text.F9A2
-import ConLecheX86.Prove.F0.GiveUp
-import ConLecheX86.Prove.F10.B3Read
-import ConLecheX86.Prove.F10.B3Words
-import ConLecheX86.Prove.F1.DeclView
-import X86WP.Heap.Store
-import ConLecheX86.M4a.PinnedLink
-import X86WP.Loop.Tactic
+import ConLecheX86.F2.Prove.F9.PinListPass2LtText
+import ConLecheX86.F2.Prove.F9.PinListPass2LrText
+import ConLecheX86.F2.Prove.F9.PinListPass2LText
 
 open Kraken.X64
 

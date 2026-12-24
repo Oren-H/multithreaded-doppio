@@ -25,6 +25,7 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.G4.Code.P5GenRecTyText
 
 open Kraken.X64
 
@@ -58,8 +59,6 @@ theorem grt_meets_code {k : Nat} (hk : XInfixAt code k) (nd nc : Nat) (hnc : nc 
     | .cp2 g => r_cp2 T hk nd a R ra t g
     | .tail g => r_tail T hk nd nc hnc hmv han hap hct a R ra t g
 
-/-- **`ib_class_gen_rec_ty` meets `grtC T nd`**: `P5Stated.ib_class_gen_rec_ty_meets`'s
-statement. -/
 theorem grt_meets_f11gen1 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_rec_ty k)
     (nd nc : Nat) (hnc : nc + 64 ≤ nd)
     (htm : (ConLecheX86.F2.Prove.F11.G4.P1.tmajAtC T nc).Meets 0 (Kraken.Labels.label! "ib_tmaj_at"))

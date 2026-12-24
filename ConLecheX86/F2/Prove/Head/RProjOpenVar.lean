@@ -35,7 +35,7 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
     {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M .disp g q₀) (g' : G W) (z : Handle) (e hi : Nat) :
     (ocuts L K C wm n y R ra t b S i x g).Region post (.pv g' z e hi) := by
   xenter hk
-  obtain ⟨ho, hdi, hsi, hhi, hz⟩ := hpre
+  obtain ⟨ho, hdi, hsi, hhi, hz, hvt⟩ := hpre
   obtain ⟨h14, h15, hB, hS, hA, hA2, hacc⟩ := ho.regs h
   have hok := ho.fway.rep.1
   have hlz : LiveE g'.σ.store z := by obtain ⟨_, _, _, hd, _⟩ := hz; exact live_of_dec hd
@@ -45,7 +45,7 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
   obtain rfl := ho.fway.rbp
   simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC] at hmem ⊢
   rw [← h15] at hmem ⊢
-  xrun hk
+  xstep 3
   case ht =>
     rename_i h1
     have ht := ConLecheX86.F2.Prove.F7.ReduceProj.tag8_not hok.arena hvz (c := 1) (by decide) (by rw [← hdn]; exact h1)
@@ -66,7 +66,7 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
     have hwf := ho.wf
     have hs1 : e - 1 - j < 1024 := hslot
     have hpx : BitVec.setWidth 64 (BitVec.ofNat 32 (g'.s.A.p (e - 1 - j))) = BitVec.ofNat 64 (g'.s.A.p (e - 1 - j)) := zx (p_lt _ _)
-    xrun hk
+    xstep 3
     have haddr : s.regs.rsi.toBitVec + -u64At g'.x.img.us (s.regs.rdi.toBitVec.toNat + 2) * 4#64 - 4#64 = slotAt s.regs.rbp.toBitVec (e - 1 - j) := by
       rw [hdn, hw, hsi]; exact var_addr _ hje
     rw [haddr]
@@ -79,13 +79,13 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
     have a2 := RdOK.of_wr (slot2_wr hac hs1 p2)
     rw [← hp]
     clear hp
-    xrun hk
+    xstep 4
     case ht =>
       rename_i hz1
       have h0 := u32nz hz1
-      have hly : LiveE g'.σ.store (g'.s.A.h (e - 1 - j)) := by cases hans <;> first | assumption | exact absurd ‹_› h0
-      xcut (.pe g' (g'.s.A.h (e - 1 - j)) e)
-      · exact ⟨ho.at' (from_end (fv_h hvz h0)) ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, zx (h_lt _ _), hsi, hly⟩
+      have hly : Node0 g'.σ.store (g'.s.A.h (e - 1 - j)) := by cases hans <;> first | assumption | exact absurd ‹_› h0
+      xcut (.pq g' (g'.s.A.h (e - 1 - j)))
+      · exact ⟨ho.at' (from_node (fv_h hvz h0)) ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, zx (h_lt _ _), hly⟩
       · simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]
         rw [← h15]; exact hm
       · have := lvLeft_le g'.s.A
@@ -115,14 +115,14 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
     case ht =>
       rename_i hz2
       have hh : g'.s.A.rh (g'.s.A.p (e - 1 - j)) ≠ 0 := u32nz hz2
-      have hly : LiveE g'.σ.store (g'.s.A.rh (g'.s.A.p (e - 1 - j))) := by
+      have hly : Node0 g'.σ.store (g'.s.A.rh (g'.s.A.p (e - 1 - j))) := by
         cases hans with
         | node h0 _ => exact absurd h0' h0
         | built _ _ _ _ h3 => exact h3
         | term _ _ _ _ h3 _ _ _ => exact absurd h3 hh
         | lv _ _ _ h3 _ _ => exact absurd h3 hh
-      xcut (.pe g' (g'.s.A.rh (g'.s.A.p (e - 1 - j))) e)
-      · exact ⟨ho.at' (from_end (fv_rh hvz h0' hh)) ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, zx (r_lt _ _ _), hsi, hly⟩
+      xcut (.pq g' (g'.s.A.rh (g'.s.A.p (e - 1 - j))))
+      · exact ⟨ho.at' (from_node (fv_rh hvz h0' hh)) ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, zx (r_lt _ _ _), hly⟩
       · simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]
         rw [← h15]; exact hm
       · have := lvLeft_le g'.s.A
@@ -188,12 +188,13 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
         have P : LvPut y.fe g'.σ.store σ'.store g'.s.A o v := ⟨hwf, hm, h5, hv32, T, T', hT, hTT, hvd, hvb⟩
         have hle := lvLeft_put hwf hm hl hv32
         xcut (.po ⟨{ g'.s with A := lvPut g'.s.A o v }, σ', x', φ', { g'.w with nt := 0#64, w96 := BitVec.ofNat 64 o }⟩)
-        · exact
+        · refine ⟨?_, h5.viewE? hvt⟩
+          exact
             { fway := way_call ho.fway (from_to (hlvp h0o hh hl h1)) h3 h4 h5 h6 h7 _ _ ⟨rfl, rfl, rfl, rfl, rfl⟩
               rbx := ho.rbx
               r13 := ho.r13
               r12 := ho.r12
-              view := h5.viewE? ho.view
+              view := ⟨x, h5.viewE? hvt⟩
               hw := ⟨ho.hw.d, ho.hw.want, ho.hw.sn, ho.hw.i, ho.hw.mode, ho.hw.rk, ho.hw.sb, ho.hw.nx, ho.hw.c, ho.hw.u, ho.hw.l⟩
               wf := lvPut_wf hwf
               c := ho.c
@@ -217,7 +218,7 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
         | term e' _ _ _ _ _ h4 h5 => exact ⟨e', h4, h5⟩
         | lv _ _ _ _ h3 _ => exact absurd hl h3
       xcut (.pv g' (g'.s.A.rt (g'.s.A.p (e - 1 - j))) e' (g'.s.A.p (e - 1 - j)))
-      · refine ⟨ho.at' ?_ ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, zx (r_lt _ _ _), ?_, by omega, hd⟩
+      · refine ⟨ho.at' ?_ ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, zx (r_lt _ _ _), ?_, by omega, hd, hvt⟩
         · have he := fv_rec (P := runP K C n y) (s₀ := x) (e₀ := g'.s.e) hvz h0' hh hl
           rw [hr, Area.ix_off] at he
           exact from_to he

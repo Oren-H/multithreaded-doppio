@@ -28,7 +28,7 @@ theorem r_kwx {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   xenter hk
   obtain ⟨hin, hax, hdone, hA⟩ := hpre
   obtain ⟨hP, hdi32, hdecT, -, hsi1, hcut, -, hlim, hrsp⟩ := id G.args
-  obtain ⟨hsa, hva, hwW, hrA, hla⟩ := id G.acc
+  obtain ⟨hsa, hva, hwW, hrA, hwT, hla⟩ := id G.acc
   have hdd := G.dd64
   have hal := G.al
   have hstk := G.stk
@@ -40,7 +40,7 @@ theorem r_kwx {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
     obtain ⟨_, _, _, h1, h2, _⟩ := hdone; exact ⟨h1, h2⟩
   obtain ⟨sn, i, hv, hcont⟩ := proj_done hdecT hdone hA
   have hb' : (c.st.decodeE b').isSome := hA.dec
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp.2; omega
   have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨eb, heb⟩ := Option.isSome_iff_exists.mp hb'
   have hb32 : b' < 2 ^ 32 := handle_lt32 hc.ok.wf heb
@@ -71,8 +71,8 @@ theorem r_kwx {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   have hstkM : StackAt dm (s.regs.rsp.toBitVec - 8) :=
     (stack_kid hstk (j := 48) (by omega) hdd (by rw [hsp]; bv_omega)).mono (by omega) (by omega)
   have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp]; bv_omega
-  simp only [frameL, Site.depth, show ¬ (40 = 24) by decide, ite_false, frame5, lrCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
-  rw [hκd, ← h14, ← h15, ← hsp]
+  simp only [frameL, Site.depth, show ¬ (40 = 24) by decide, ite_false, frame5, lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
+  rw [← h14, ← h15, ← hsp]
   have hrdx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = b' := by
     simp only [BitVec.toNat_setWidth]; omega
   xrun hk
@@ -81,14 +81,13 @@ theorem r_kwx {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
     exact t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ (t.regs.rsp.toBitVec - 8#64) ↦₆₄ keyL x t ∗
       (t.regs.rsp.toBitVec - 16#64) ↦₆₄ slotL x t ∗ (t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.rbx.toBitVec ∗
       (t.regs.rsp.toBitVec - 32#64) ↦₆₄ κ.w1 ∗ s.regs.rsp.toBitVec ↦₆₄ κ.w0 ∗
-      WalkCellsM s.regs.r14.toBitVec x.toGoArgs c.gen c.ws (cw x (dOf t)) ∗
+      GoN.WalkCellsM s.regs.r14.toBitVec x.toGoMArgs x.gen c.ws ∗
       Λ.cells s.regs.r15.toBitVec s.regs.r14.toBitVec c.li ∗ R
   case room => exact dd - 40
   case hroom => omega
   case hD => omega
   case hmem =>
-    simp only [ConLecheX86.F2.Prove.Store.mkProjVC, mkVC2, StoreCells2, HotCellsApp2, HotCells, WalkCellsM,
-      WalkCells, StateCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, sepConj_emp]
+    simp only [ConLecheX86.F2.Prove.Store.mkProjVC, mkVC2, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, sepConj_emp]
     xent
   case hal => exact hal0
   case hdf => exact hdf
@@ -112,16 +111,16 @@ theorem r_kwx {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
     obtain ⟨hrun, hok', hvok', hva', hgr, -⟩ := hφ
     rw [hsn', hi', hrdx] at hrun
     obtain ⟨-, hxt, hdr⟩ := mkProj2_spec hc.ok.wf hdn heb hrun
-    have hc1 : LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec ⟨st', img', vi', c.gen, c.ws, c.li⟩ :=
+    have hc1 : LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec ⟨st', img', vi', c.ws, c.li⟩ :=
       hc.step hok' hvok' (by rw [← h14]; exact hva') hgr hxt
     have hdone' := hcont hrun hok'.wf2 hxt
     xrun hk
-    xcut (.out ⟨st', img', vi', c.gen, c.ws, c.li⟩ s2.regs.rax.toBitVec.toNat)
-    · exact ⟨⟨by rw [hsp]; bv_omega, rfl, hbp.trans hκd, h12, h13, h14, h15, rfl, hg⟩, rfl, hdone'.1, hdone'.2, by rw [hdr]; rfl, hc1⟩
+    xcut (.out ⟨st', img', vi', c.ws, c.li⟩ s2.regs.rax.toBitVec.toNat)
+    · exact ⟨⟨by rw [hsp]; bv_omega, rfl, hbp.trans hκd, h12, by rw [h13, hκd], h14, h15, rfl, hg⟩, rfl, hdone'.1, hdone'.2, by rw [hdr]; rfl, hc1⟩
     · rw [hsp, h14, h15] at hm
       simp only [frameL, ite_true]
       refine Satisfies.mono (sepConj_mono_left (frame_back _ _ _ _ _ κ.w1 κ.w0 (by omega) hdd)) ?_
-      simp only [frame5, lrCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells] at hm ⊢
+      simp only [frame5, lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells] at hm ⊢
       xsep hm
 
 end ConLecheX86.F2.Prove.Walk.Lr

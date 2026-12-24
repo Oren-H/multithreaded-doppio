@@ -46,6 +46,7 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.G4.P0bCodeText
 
 open Kraken.X64
 
@@ -58,7 +59,7 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 namespace ConLecheX86.F2.Prove.F11.G4.P0b
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4
 
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
+open ConLecheX86.Prove.F11.G4.P0b
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4
 
 variable [XHost] (T : TierI)

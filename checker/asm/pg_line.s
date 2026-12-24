@@ -10,7 +10,7 @@ pg_line:
         subq    $40, %rsp
         movq    %rdi, %rbx
         movl    %esi, %r12d
-        andl    $3, %r12d
+        andl    $1, %r12d
         shll    $8, %r12d
         xorl    %r13d, %r13d
 pg_line__zero:
@@ -55,7 +55,8 @@ pg_line__t_in:
         cmpb    $48, 6(%rbx)
         jb      pg_line__general
         leaq    6(%rbx), %rdi
-        callq   ps_nat
+        movl    $257, %esi
+        callq   ps_id
         movq    %rax, 8(%rbp)
         movabsq $8879447490289672748, %rcx
         cmpq    %rcx, (%rdx)
@@ -67,7 +68,8 @@ pg_line__t_in:
         cmpb    $48, 14(%rdx)
         jb      pg_line__rezero
         leaq    14(%rdx), %rdi
-        callq   ps_nat
+        movl    $1, %esi
+        callq   ps_id
         movq    %rax, 16(%rbp)
         movabsq $2466321620914086444, %rcx
         cmpq    %rcx, (%rdx)
@@ -108,7 +110,8 @@ pg_line__t_num:
         cmpb    $48, 7(%rdx)
         jb      pg_line__rezero
         leaq    7(%rdx), %rdi
-        callq   ps_nat
+        movl    $1, %esi
+        callq   ps_id
         movq    %rax, 16(%rbp)
         cmpw    $32125, (%rdx)
         jne     pg_line__rezero
@@ -133,7 +136,8 @@ pg_line__t_const:
         cmpb    $48, 17(%rbx)
         jb      pg_line__general
         leaq    17(%rbx), %rdi
-        callq   ps_nat
+        movl    $1, %esi
+        callq   ps_id
         movq    %rax, 16(%rbp)
         cmpl    $1937056300, (%rdx)
         jne     pg_line__rezero
@@ -145,6 +149,7 @@ pg_line__t_const:
         leaq    24(%rbp), %rsi
         movq    64(%r14), %rax
         movq    %rax, 32(%rsp)
+        movl    $2, %edx
         callq   pi_natlist
         cmpl    $1763847293, (%rdx)
         jne     pg_line__rezero_f
@@ -155,7 +160,8 @@ pg_line__t_const:
         cmpb    $48, 7(%rdx)
         jb      pg_line__rezero_f
         leaq    7(%rdx), %rdi
-        callq   ps_nat
+        movl    $259, %esi
+        callq   ps_id
         cmpb    $125, (%rdx)
         jne     pg_line__rezero_f
         movq    %rax, 8(%rbp)
@@ -183,6 +189,7 @@ pg_line__t_thm:
         movq    %rsp, %rsi
         movq    64(%r14), %rax
         movq    %rax, 32(%rsp)
+        movl    $1, %edx
         callq   pi_natlist
         movq    (%rsp), %rax
         movq    %rax, 760(%r14)
@@ -196,6 +203,7 @@ pg_line__t_thm:
         jne     pg_line__rezero_f
         leaq    15(%rdx), %rdi
         leaq    24(%rbp), %rsi
+        movl    $1, %edx
         callq   pi_natlist
         movabsq $4189022123868430892, %rcx
         cmpq    %rcx, (%rdx)
@@ -203,7 +211,8 @@ pg_line__t_thm:
         cmpb    $48, 8(%rdx)
         jb      pg_line__rezero_f
         leaq    8(%rdx), %rdi
-        callq   ps_nat
+        movl    $1, %esi
+        callq   ps_id
         movq    %rax, 16(%rbp)
         movabsq $4189022137156379180, %rcx
         cmpq    %rcx, (%rdx)
@@ -211,7 +220,8 @@ pg_line__t_thm:
         cmpb    $48, 8(%rdx)
         jb      pg_line__rezero_f
         leaq    8(%rdx), %rdi
-        callq   ps_nat
+        movl    $3, %esi
+        callq   ps_id
         movq    %rax, 40(%rbp)
         movabsq $2478516278289375788, %rcx
         cmpq    %rcx, (%rdx)
@@ -221,7 +231,8 @@ pg_line__t_thm:
         cmpb    $48, 9(%rdx)
         jb      pg_line__rezero_f
         leaq    9(%rdx), %rdi
-        callq   ps_nat
+        movl    $3, %esi
+        callq   ps_id
         movq    %rax, 48(%rbp)
         cmpw    $32125, (%rdx)
         jne     pg_line__rezero_f
@@ -239,6 +250,7 @@ pg_line__t_def:
         movq    %rsp, %rsi
         movq    64(%r14), %rax
         movq    %rax, 32(%rsp)
+        movl    $1, %edx
         callq   pi_natlist
         movq    (%rsp), %rax
         movq    %rax, 760(%r14)
@@ -283,6 +295,7 @@ pg_line__t_def_lp:
         jne     pg_line__rezero_f
         leaq    15(%rdx), %rdi
         leaq    24(%rbp), %rsi
+        movl    $1, %edx
         callq   pi_natlist
         movabsq $4189022123868430892, %rcx
         cmpq    %rcx, (%rdx)
@@ -290,7 +303,8 @@ pg_line__t_def_lp:
         cmpb    $48, 8(%rdx)
         jb      pg_line__rezero_f
         leaq    8(%rdx), %rdi
-        callq   ps_nat
+        movl    $1, %esi
+        callq   ps_id
         movq    %rax, 16(%rbp)
         movabsq $8751731466283721260, %rcx
         cmpq    %rcx, (%rdx)
@@ -306,7 +320,8 @@ pg_line__t_def_lp:
         cmpb    $48, 8(%rdx)
         jb      pg_line__rezero_f
         leaq    8(%rdx), %rdi
-        callq   ps_nat
+        movl    $3, %esi
+        callq   ps_id
         movq    %rax, 40(%rbp)
         movabsq $2478516278289375788, %rcx
         cmpq    %rcx, (%rdx)
@@ -316,7 +331,8 @@ pg_line__t_def_lp:
         cmpb    $48, 9(%rdx)
         jb      pg_line__rezero_f
         leaq    9(%rdx), %rdi
-        callq   ps_nat
+        movl    $3, %esi
+        callq   ps_id
         movq    %rax, 48(%rbp)
         cmpw    $32125, (%rdx)
         jne     pg_line__rezero_f
@@ -329,7 +345,8 @@ pg_line__t_ie:
         cmpb    $48, 6(%rbx)
         jb      pg_line__general
         leaq    6(%rbx), %rdi
-        callq   ps_nat
+        movl    $259, %esi
+        callq   ps_id
         movq    %rax, 8(%rbp)
         movabsq $4188986969628090924, %rcx
         cmpq    %rcx, (%rdx)
@@ -340,7 +357,8 @@ pg_line__t_ie:
         cmpb    $48, 16(%rdx)
         jb      pg_line__rezero
         leaq    16(%rdx), %rdi
-        callq   ps_nat
+        movl    $3, %esi
+        callq   ps_id
         movq    %rax, 40(%rbp)
         movabsq $4189022123868430892, %rcx
         cmpq    %rcx, (%rdx)
@@ -348,7 +366,8 @@ pg_line__t_ie:
         cmpb    $48, 8(%rdx)
         jb      pg_line__rezero
         leaq    8(%rdx), %rdi
-        callq   ps_nat
+        movl    $1, %esi
+        callq   ps_id
         movq    %rax, 16(%rbp)
         movabsq $8098989930374373932, %rcx
         cmpq    %rcx, (%rdx)
@@ -366,7 +385,8 @@ pg_line__t_ie:
         cmpb    $48, 8(%rdx)
         jb      pg_line__rezero
         leaq    8(%rdx), %rdi
-        callq   ps_nat
+        movl    $3, %esi
+        callq   ps_id
         movq    %rax, 24(%rbp)
         movabsq $2478516278289375788, %rcx
         cmpq    %rcx, (%rdx)
@@ -376,7 +396,8 @@ pg_line__t_ie:
         cmpb    $48, 9(%rdx)
         jb      pg_line__rezero
         leaq    9(%rdx), %rdi
-        callq   ps_nat
+        movl    $3, %esi
+        callq   ps_id
         movq    %rax, 32(%rbp)
         cmpw    $32125, (%rdx)
         jne     pg_line__rezero
@@ -422,7 +443,8 @@ pg_line__member:
         jne     cl_reject
         orl     %ecx, %r12d
         movq    %rbx, %rdi
-        callq   ps_nat
+        leal    256(%rcx), %esi
+        callq   ps_id
         leaq    1280(%r14), %rsi
         movq    %rax, 8(%rsi)
         jmp     pg_line__rdx
@@ -454,12 +476,20 @@ pg_line__ind:
         callq   pg_ind
         jmp     pg_line__rdx
 pg_line__nat:
+        movl    28(%rbp), %esi
+        testl   %esi, %esi
+        je      pg_line__num
+        callq   ps_id
+        jmp     pg_line__numd
+pg_line__num:
         callq   ps_nat
+pg_line__numd:
         leaq    1280(%r14), %rsi
         movq    %rax, 16(%rsi)
         jmp     pg_line__rdx
 pg_line__pair:
         movq    %rsp, %rsi
+        movl    $2, %edx
         callq   pi_natlist
         cmpq    $2, 8(%rsp)
         jne     cl_reject
@@ -552,6 +582,7 @@ pg_line__omem:
         movl    24(%rax), %esi
         leaq    1280(%r14), %rcx
         addq    %rcx, %rsi
+        movl    28(%rax), %edx
         movl    20(%rax), %eax
         cmpl    $1, %eax
         je      pg_line__onat
@@ -571,6 +602,12 @@ pg_line__omem:
         movq    %rax, 760(%r14)
         jmp     pg_line__oafter
 pg_line__onat:
+        movl    %edx, %esi
+        testl   %edx, %edx
+        je      pg_line__onum
+        callq   ps_id
+        jmp     pg_line__ostore
+pg_line__onum:
         callq   ps_nat
         jmp     pg_line__ostore
 pg_line__obool:
@@ -707,8 +744,8 @@ pg_line__class:
         movq    0(%rsi), %rax
         cmpq    $23, %rax
         je      pg_line__hdr
-        testl   $768, %r12d
-        jne     pg_line__bits
+        testl   $256, %r12d
+        jne     cl_reject
         cmpq    $17, %rax
         jb      pg_line__expr
         cmpq    $24, %rax
@@ -810,10 +847,6 @@ pg_line__a_natval:
 pg_line__a_byteval:
         callq   pa_byteval
         jmp     pg_line__ret
-pg_line__bits:
-        testl   $256, %r12d
-        jne     cl_reject
-        jmp     pg_line__ret
 pg_line__hdr:
         testl   $256, %r12d
         je      cl_reject
@@ -859,19 +892,19 @@ pg_line__keys:
         .long   2
         .long   8
         .long   0
-        .long   0
+        .long   2
         .quad   0x73756363
         .quad   0x400000000000000
         .long   2
         .long   3
         .long   0
-        .long   0
+        .long   2
         .quad   0x706172616d
         .quad   0x500000000000000
         .long   2
         .long   6
         .long   0
-        .long   0
+        .long   1
         .quad   0x6d6178
         .quad   0x300000000000000
         .long   3
@@ -1005,7 +1038,7 @@ pg_line__desc:
         .long   1
         .long   1
         .long   16
-        .long   0
+        .long   1
         .quad   0x737472
         .quad   0x300000000000000
         .long   2
@@ -1027,7 +1060,7 @@ pg_line__desc:
         .long   2
         .long   1
         .long   16
-        .long   0
+        .long   1
         .long   2
         .long   3
         .long   0
@@ -1037,13 +1070,13 @@ pg_line__desc:
         .long   1
         .long   1
         .long   24
-        .long   0
+        .long   3
         .quad   0x666e
         .quad   0x200000000000000
         .long   2
         .long   1
         .long   16
-        .long   0
+        .long   3
         .long   4
         .long   15
         .long   0
@@ -1059,19 +1092,19 @@ pg_line__desc:
         .long   2
         .long   1
         .long   40
-        .long   0
+        .long   3
         .quad   0x6e616d65
         .quad   0x400000000000000
         .long   4
         .long   1
         .long   16
-        .long   0
+        .long   1
         .quad   0x74797065
         .quad   0x400000000000000
         .long   8
         .long   1
         .long   32
-        .long   0
+        .long   3
         .long   5
         .long   27
         .long   0
@@ -1081,13 +1114,13 @@ pg_line__desc:
         .long   1
         .long   1
         .long   40
-        .long   0
+        .long   3
         .quad   0x6e616d65
         .quad   0x400000000000000
         .long   2
         .long   1
         .long   16
-        .long   0
+        .long   1
         .quad   0x6e6f6e646570
         .quad   0x600000000000000
         .long   4
@@ -1099,13 +1132,13 @@ pg_line__desc:
         .long   8
         .long   1
         .long   24
-        .long   0
+        .long   3
         .quad   0x76616c7565
         .quad   0x500000000000000
         .long   16
         .long   1
         .long   32
-        .long   0
+        .long   3
         .long   2
         .long   3
         .long   0
@@ -1115,13 +1148,13 @@ pg_line__desc:
         .long   1
         .long   1
         .long   16
-        .long   0
+        .long   1
         .quad   0x7573
         .quad   0x200000000000000
         .long   2
         .long   3
         .long   24
-        .long   0
+        .long   2
         .long   3
         .long   7
         .long   0
@@ -1137,13 +1170,13 @@ pg_line__desc:
         .long   2
         .long   1
         .long   32
-        .long   0
+        .long   3
         .quad   0x747970654e616d65
         .quad   0x800000000000000
         .long   4
         .long   1
         .long   16
-        .long   0
+        .long   1
         .long   4
         .long   15
         .long   0
@@ -1159,19 +1192,19 @@ pg_line__desc:
         .long   2
         .long   3
         .long   24
-        .long   0
+        .long   1
         .quad   0x6e616d65
         .quad   0x400000000000000
         .long   4
         .long   1
         .long   16
-        .long   0
+        .long   1
         .quad   0x74797065
         .quad   0x400000000000000
         .long   8
         .long   1
         .long   40
-        .long   0
+        .long   3
         .long   7
         .long   124
         .long   0
@@ -1181,7 +1214,7 @@ pg_line__desc:
         .long   1
         .long   7
         .long   16
-        .long   0
+        .long   1
         .quad   0x68696e7473
         .quad   0x500000000000000
         .long   2
@@ -1193,13 +1226,13 @@ pg_line__desc:
         .long   4
         .long   3
         .long   24
-        .long   0
+        .long   1
         .quad   0x6e616d65
         .quad   0x400000000000000
         .long   8
         .long   1
         .long   16
-        .long   0
+        .long   1
         .quad   0x736166657479
         .quad   0x600000000000000
         .long   16
@@ -1211,13 +1244,13 @@ pg_line__desc:
         .long   32
         .long   1
         .long   40
-        .long   0
+        .long   3
         .quad   0x76616c7565
         .quad   0x500000000000000
         .long   64
         .long   1
         .long   48
-        .long   0
+        .long   3
         .long   5
         .long   30
         .long   0
@@ -1227,31 +1260,31 @@ pg_line__desc:
         .long   1
         .long   7
         .long   16
-        .long   0
+        .long   1
         .quad   0x656c506172616d73
         .quad   0xb000000006c6576
         .long   2
         .long   3
         .long   24
-        .long   0
+        .long   1
         .quad   0x6e616d65
         .quad   0x400000000000000
         .long   4
         .long   1
         .long   16
-        .long   0
+        .long   1
         .quad   0x74797065
         .quad   0x400000000000000
         .long   8
         .long   1
         .long   40
-        .long   0
+        .long   3
         .quad   0x76616c7565
         .quad   0x500000000000000
         .long   16
         .long   1
         .long   48
-        .long   0
+        .long   3
         .long   6
         .long   62
         .long   0
@@ -1261,7 +1294,7 @@ pg_line__desc:
         .long   1
         .long   7
         .long   16
-        .long   0
+        .long   1
         .quad   0x6973556e73616665
         .quad   0x800000000000000
         .long   2
@@ -1273,25 +1306,25 @@ pg_line__desc:
         .long   4
         .long   3
         .long   24
-        .long   0
+        .long   1
         .quad   0x6e616d65
         .quad   0x400000000000000
         .long   8
         .long   1
         .long   16
-        .long   0
+        .long   1
         .quad   0x74797065
         .quad   0x400000000000000
         .long   16
         .long   1
         .long   40
-        .long   0
+        .long   3
         .quad   0x76616c7565
         .quad   0x500000000000000
         .long   32
         .long   1
         .long   48
-        .long   0
+        .long   3
         .long   4
         .long   15
         .long   0
@@ -1307,19 +1340,19 @@ pg_line__desc:
         .long   2
         .long   3
         .long   24
-        .long   0
+        .long   1
         .quad   0x6e616d65
         .quad   0x400000000000000
         .long   4
         .long   1
         .long   16
-        .long   0
+        .long   1
         .quad   0x74797065
         .quad   0x400000000000000
         .long   8
         .long   1
         .long   40
-        .long   0
+        .long   3
         .size   pg_line__desc, .-pg_line__desc
         .p2align 3
         .type   pg_line__binfo, @object

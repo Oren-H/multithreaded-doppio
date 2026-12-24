@@ -18,7 +18,7 @@ st_gen_var_ls__hash:
     movq %rax, %r10
     shrq $32, %r10
     orl $-2147483648, %r10d
-    movzbl 336(%r14), %ecx
+    movzbl 3704(%r14), %ecx
     shrq %cl, %rax
     andq $-8, %rax
     movq 320(%r14), %r8

@@ -1,8 +1,3 @@
-import ConLecheX86.Compose.Bridge.B11Gen
-import ConLecheX86.Prove.Nat.NatEntries
-import ConLecheX86.Prove.F1.PaNatVal
-import ConLecheX86.Prove.Store.MakersVC
-import ConLecheX86.Prove.Store.MkBVar
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Store.Tables2

@@ -36,7 +36,7 @@ def cinstAtCX (V : Tables2) : Contract (CiArgsX V) where
     (x.st.decodeE x.tm).isSome ∧ StackFit x.lo x.lim t.regs.rsp.toBitVec 80
   post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ ws' : List (BitVec 64),
     ∃∗ gen' : BitVec 32, ∃∗ f' : Nat, ∃∗ lxws' : List (BitVec 64),
-    ⌜CinstPost x t.regs.r14.toBitVec s.regs.rax.toBitVec.toNat st' img' vi' ws' gen' f' ∧ LxOK st' x.lxb lxws'⌝ ∗
+    ⌜CinstPost x t.regs.r14.toBitVec s.regs.rax.toBitVec.toNat st' img' vi' ws' gen' f' ∧ LxN x.toCtArgsX st' lxws'⌝ ∗
     CtMemX x.toCtArgsX t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' f' gen' ws' lxws'
   ends _ t a s := GiveUpAt t a s
   acc x t := CtAccX x.toCtArgsX t
@@ -52,7 +52,7 @@ theorem ci_ret {V : Tables2} {x : CiArgsX V} {R : SepProp} {ra : Int64} {t st : 
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : CinstPost x t.regs.r14.toBitVec st.regs.rax.toBitVec.toNat st' img' vi' ws' gen' f')
-    (hlx : LxOK st' x.lxb lxws')
+    (hlx : LxN x.toCtArgsX st' lxws')
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
         (XW ∗ (((t.regs.r14.toBitVec + 536#64) ↦₆₄ BitVec.ofNat 64 x.e.n) ∗ rest)) ∗ FuelCell t.regs.r14.toBitVec f' ∗

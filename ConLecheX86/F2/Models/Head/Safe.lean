@@ -10,85 +10,8 @@ namespace ConLecheX86.Link.Head
 
 open ConLeche ConLecheX86.Model ConLecheX86.Link
 
-/-- **No part of the term has a range that the store does not know** (`satLbr`): every variable's number is small. -/
-def NoSat : Expr → Prop
-  | .bvar i => i + 1 < satLbr
-  | .app f a => NoSat f ∧ NoSat a
-  | .lam t b | .forallE t b => NoSat t ∧ NoSat b
-  | .letE t v b => NoSat t ∧ NoSat v ∧ NoSat b
-  | .proj _ _ e => NoSat e
-  | .fvar .. | .sort _ | .const .. | .lit _ => True
-
 /-- The variables of a term, bounded, and every part's stored range is the true one. -/
 def GdS (n : Nat) (X : Expr) : Prop := X.looseBVarsBounded n = true ∧ NoSat X
-
-/-- The stored range is the true one exactly where no part's is unknown. -/
-theorem noSat_iff {st : Store} (hwf : st.WF) {X : Expr} : ∀ {h : Handle}, st.decodeE h = some X → (st.lbr h < satLbr ↔ NoSat X) := by
-  induction X with
-  | bvar i =>
-    intro h hd
-    have hv := decodeE_bvar_inv hd
-    simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrSucc, NoSat]
-    omega
-  | fvar idx ety _ =>
-    intro h hd
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
-    simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, NoSat]; decide
-  | sort u =>
-    intro h hd
-    obtain ⟨uh, hv, -, -⟩ := decodeE_sort_inv hd
-    simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, NoSat]; decide
-  | const n us =>
-    intro h hd
-    obtain ⟨nh, ush, hv, -, -, -, -⟩ := decodeE_const_inv hd
-    simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, NoSat]; decide
-  | app ef ea ihf iha =>
-    intro h hd
-    obtain ⟨f, a, hv, -, -, hf, ha⟩ := decodeE_app_inv hd
-    simp only [NoSat, ← ihf hf, ← iha ha]
-    simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf]
-    omega
-  | lam et eb iht ihb =>
-    intro h hd
-    obtain ⟨t, b, hv, -, -, ht, hb⟩ := decodeE_lam_inv hd
-    have h2 := (lbr_spec hwf hb).1
-    simp only [NoSat, ← iht ht, ← ihb hb]
-    simp only [Store.lbr] at h2
-    simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrPred]
-    split <;> omega
-  | forallE et eb iht ihb =>
-    intro h hd
-    obtain ⟨t, b, hv, -, -, ht, hb⟩ := decodeE_forallE_inv hd
-    have h2 := (lbr_spec hwf hb).1
-    simp only [NoSat, ← iht ht, ← ihb hb]
-    simp only [Store.lbr] at h2
-    simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrPred]
-    split <;> omega
-  | letE et ev eb iht ihv ihb =>
-    intro h hd
-    obtain ⟨t, v, b, hv, -, -, -, ht, hv', hb⟩ := decodeE_letE_inv hd
-    have h2 := (lbr_spec hwf hb).1
-    simp only [NoSat, ← iht ht, ← ihv hv', ← ihb hb]
-    simp only [Store.lbr] at h2
-    simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrPred]
-    split <;> omega
-  | lit l =>
-    intro h hd
-    cases l with
-    | natVal v =>
-      have hv := decodeE_natLit_inv hd
-      simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, NoSat]; decide
-    | strVal x =>
-      obtain ⟨sh, hv, -, -⟩ := decodeE_strLit_inv hd
-      simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, NoSat]; decide
-    | byteArrayVal b =>
-      obtain ⟨w, hv, -, -, -⟩ := decodeE_byteLit_inv hd
-      simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, NoSat]; decide
-  | proj n i ee ih =>
-    intro h hd
-    obtain ⟨nh, eh, hv, -, -, -, he⟩ := decodeE_proj_inv hd
-    simp only [NoSat, ← ih he]
-    simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf]
 
 theorem noSat_inst1 {v : Expr} (hv : NoSat v) : ∀ {T : Expr} {d : Nat}, NoSat T → NoSat (T.instantiate1 v d) := by
   intro T
@@ -206,12 +129,10 @@ def AtLab (fe : EnvV) (st : Store) (l : Lab) (s : MS) : Prop :=
   | .lim => HeadR fe st s.sb 0 s ∧ s.u = 0 ∧ ∃ n us, st.viewE? s.t = some (.const n us)
   | .pk => HeadR fe st s.sb 0 s ∧ st.lbr s.t = 0 ∧ s.mode ≠ 1 ∧ ∃ S i x, st.viewE? s.t = some (.proj S i x)
   | .stop | .hand => HeadR fe st 0 0 s
-  | .stopT => Clo st s.t ∧ RestR fe st s
-  | .handT => (st.decodeE s.t).isSome ∧ RestR fe st s
+  | .stopT | .handT => (st.decodeE s.t).isSome ∧ RestR fe st s
   | .round => Clo st s.t ∧ s.mode = 0
   | .old | .again => (st.decodeE s.t).isSome ∧ s.mode = 0
-  | .frStop => Clo st s.t ∧ 1 < s.mode
-  | .frHand => (st.decodeE s.t).isSome ∧ 1 < s.mode
+  | .frStop | .frHand => (st.decodeE s.t).isSome ∧ 1 < s.mode
   | .ret _ => (st.decodeE s.t).isSome
 
 /-- **What holds at every label.** -/
@@ -226,6 +147,7 @@ structure Safe (P : WmP) (st : Store) (l : Lab) (s : MS) : Prop where
   /-- `whnf_core`'s mode wants no field -/
   want : s.mode = 1 → P.want = false
   fr : FrR P.fe st s.A s.sb s.mode
+  run0 : s.e0 ≠ 0 → (st.viewE? s.e0).isSome
   at' : AtLab P.fe st l s
 
 /-- **The table's names**, at the start of a step: a declaration number finds the constant that the table has under the name; a definition's level names are

@@ -2,7 +2,6 @@ import ConLecheX86.Prove.F7.Infer.EntryModel
 import ConLecheX86.Prove.F7.Infer.Sig
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import AsmRead
 
 open Kraken.X64
 
@@ -23,10 +22,6 @@ theorem fuel_sub1 {φ : Nat} (h1 : 1 ≤ φ) (h2 : φ < 2 ^ 64) :
     BitVec.ofNat 64 φ - 1#64 = BitVec.ofNat 64 (φ - 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
-
-theorem fuel_pos {φ : Nat} (h : (BitVec.ofNat 64 φ).ult 1#64 = false) (h2 : φ < 2 ^ 64) : 1 ≤ φ := by
-  simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
   omega
 
 theorem low32_eq0 {v : BitVec 64} {r : Nat} (h : v.toNat = r) (hr : r < 2 ^ 32)
@@ -61,14 +56,6 @@ def HFV.regs (σ : RState) (x : HFV) (t : MachineData) : Prop :=
     LiveE σ.store x.h ∧ LiveE σ.store x.v
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
-
-/-- `kr_type_get(rdi h)` in the knot form at `fuelTop`: T1's probe `probeT fe e h`. -/
-def typeGetK (probeT : EnvV → Bool → Handle → RM (Option Handle)) (ng : Nat) : Contract (KArgs V Handle) :=
-  rmC V { regs := E1.regs, res := resOH, need := ng } (fun h fe e => probeT fe e h) fuelTop
-
-/-- `kr_type_put(rdi h, rsi v)` in the knot form at `fuelTop`: T1's put `putT fe e h v`. -/
-def typePutK (putT : EnvV → Bool → Handle → Handle → RM Unit) (np : Nat) : Contract (KArgs V HH) :=
-  rmC V { regs := HH.regs, res := resU, need := np } (fun x fe e => putT fe e x.a x.b) fuelTop
 
 def xGetK (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle)) (ng : Nat) : Contract (KArgs V HF) :=
   rmC V { regs := HF.regs, res := resOH, need := ng } (fun x fe e => probeX fe e x.f x.h) fuelTop

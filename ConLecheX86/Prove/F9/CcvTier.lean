@@ -6,7 +6,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost MemRd)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 
 namespace ConLecheX86.Prove.F9.Arms
 
@@ -92,14 +92,6 @@ def amW {α β : Type} (sig : WSig T α β) (m : WArgs T α → Except Exit (β 
   ends _ t a s := GiveUpAt t a s
   acc x t := T.Acc x.S x.B x.d ∧ StackArea x.lo t.regs.rsp.toBitVec
 
-/-- A handle answer, live in the new state. -/
-def resHW (v : Handle) (σ' : DS T.C) (s : MachineData) : Prop :=
-  s.regs.rax.toBitVec.toNat = v ∧ T.LiveH σ' v
-
-/-- A level answer, a live level node in the new state. -/
-def resHLW (v : Handle) (σ' : DS T.C) (s : MachineData) : Prop :=
-  s.regs.rax.toBitVec.toNat = v ∧ T.LiveH σ' v ∧ ((T.C.store σ'.core).decodeL v).isSome
-
 /-- A live NAME node. -/
 abbrev LiveNW (σ : DS T.C) (h : Handle) : Prop := T.LiveH σ h ∧ ∃ v, (T.C.store σ.core).node? h = some (.n v)
 
@@ -114,29 +106,6 @@ abbrev stW (σ : DS T.C) : Store := T.C.store σ.core
 
 abbrev fvw {α : Type} (x : WArgs T α) : EnvV := T.fv x.σ x.g
 
-/-- The common data is live: its name a name node, its type an expression node. -/
-def CVLiveW (σ : DS T.C) (cv : CValH) : Prop := T.LiveNW σ cv.name ∧ T.LiveEW σ cv.type
-
-def envFindW : Contract (WArgs T Handle) :=
-  T.amW { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a ∧ T.LiveNW x.σ x.a, res := resNZ, need := calleeNeed }
-    (fun x => .ok (((T.fvw x).findV (T.stW x.σ) x.a).isSome, x.σ))
-
-def regsNLTW (x : WArgs T CvL) (t : MachineData) : Prop :=
-  t.regs.rdi.toBitVec.toNat = x.a.cv.name ∧ t.regs.rsi.toBitVec = x.a.L ∧
-    t.regs.rdx.toBitVec.toNat = x.a.cv.type ∧ T.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ T.CVLiveW x.σ x.a.cv ∧
-    ((T.stW x.σ).decNs x.a.cv.lps).isSome
-
-def litShapeW : Contract (WArgs T CvL) :=
-  T.amW { regs := T.regsNLTW, res := resZ, need := calleeNeed }
-    (fun x => pureChk (T.K.litShapeOkH (T.stW x.σ) (T.fvw x).wk x.a.cv) x.σ)
-
-def lpsNodupW : Contract (WArgs T CvL) :=
-  T.amW
-    { regs := fun x t => t.regs.rdi.toBitVec = x.a.L + 4#64 ∧
-        t.regs.rsi.toBitVec.toNat = x.a.cv.lps.length ∧ T.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ T.CVLiveW x.σ x.a.cv
-      res := resZ, need := calleeNeed }
-    (fun x => .ok (T.K.nodupH x.a.cv.lps, x.σ))
-
 def hlbW : Contract (WArgs T Handle) :=
   T.amW
     { regs := fun x t => t.regs.rdi.toBitVec = 0#64 ∧ t.regs.rsi.toBitVec = 4294967295#64 ∧
@@ -144,40 +113,12 @@ def hlbW : Contract (WArgs T Handle) :=
       res := resZ, need := calleeNeed }
     (fun x => .ok (T.hlb (T.stW x.σ) x.a, x.σ))
 
-def allLPW : Contract (WArgs T LpsE) :=
-  T.amW
-    { regs := fun x t => t.regs.rdi.toBitVec = x.a.L ∧
-        t.regs.rsi.toBitVec.toNat = x.a.e ∧ T.LpsL x.S x.B x.d x.a.L x.a.lps ∧ T.LiveEW x.σ x.a.e
-      res := resZ, need := calleeNeed }
-    (fun x => pureChk (T.K.allLPDefinedH (T.stW x.σ) x.a.lps x.a.e) x.σ)
-
-def resolveW : Contract (WArgs T Handle) :=
-  T.amW { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a ∧ T.LiveEW x.σ x.a, res := resU, need := calleeNeed }
-    (fun x => liftC T.C (resolveAt T.C T.K (T.fvw x) x.a) x.σ)
-
 def inferW : Contract (WArgs T Handle) :=
   T.amW
     { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a ∧ t.regs.rsi.toBitVec = 0#64 ∧
         t.regs.rdx.toBitVec = 0#64 ∧ T.LiveEW x.σ x.a
       res := T.resHEW, need := 0 }
     (fun x => liftC T.C (T.C.infer (T.fvw x) 0 x.a) x.σ)
-
-def ensureSortW : Contract (WArgs T Handle) :=
-  T.amW
-    { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a ∧ t.regs.rsi.toBitVec = 0#64 ∧ T.LiveEW x.σ x.a
-      res := T.resHLW, need := calleeNeed }
-    (fun x => liftC T.C (T.C.ensureSort (T.fvw x) 0 x.a) x.σ)
-
-/-- **`check_constant_val(rdi n, rsi L, rdx t, rcx f)`** over `W`: M4a's `checkConstantValAt` at the layout's view,
-on the core's state. -/
-def ccvW : Contract (WArgs T CcvArgs) :=
-  T.amW
-    { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.cv.name ∧
-        t.regs.rsi.toBitVec = x.a.L ∧ t.regs.rdx.toBitVec.toNat = x.a.cv.type ∧
-        t.regs.rcx.toBitVec.toNat = x.a.aO.toNat + 2 * x.a.aR.toNat + 4 * x.a.aS.toNat ∧
-        T.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ T.CVLiveW x.σ x.a.cv ∧ ((T.stW x.σ).decNs x.a.cv.lps).isSome
-      res := resU, need := ccvNeed }
-    (fun x => liftC T.C (checkConstantValAt T.C T.K (T.fvw x) x.a.cv x.a.aO x.a.aR x.a.aS) x.σ)
 
 end CcvI
 
@@ -197,10 +138,6 @@ def FvLift : Prop :=
   ∀ (σ : DS A.C) (g : A.G) (c : A.C.CS) (g' : A.G), A.Grows σ g { σ with core := c } g' →
     A.fv { σ with core := c } g' = A.fv σ g
 
-theorem fvLift_of_atDecl (h : AtDecl A) : FvLift A := by
-  intro σ g c g' _
-  rw [h, h]
-
 omit [XHost] in
 private theorem ent_mid {P D V X F R : SepProp} (h : P ⊢ (D ∗ V) ∗ R) (hV : V = X ∗ F) :
     P ⊢ X ∗ ((D ∗ F) ∗ R) := by
@@ -217,14 +154,14 @@ theorem sat_V {S B : BitVec 64} {d : DeclImg} {σ : DS A.C} {g : A.G}
   simp only [ACells]
   xent
 
-/-- **The declaration level's tier**: `W := DeclCells S d ∗ V` (`ACells`), `Acc := A.Acc ∧ DeclAcc`. -/
+/-- **The declaration level's tier**: `W := DeclCells S d ∗ V` (`ACells`), `Acc := A.Acc ∧ DeclRd`. -/
 def ArmsI.toCcv (hFL : FvLift A) : CcvI where
   C := A.C
   K := A.K
   G := A.G
   D := DeclImg
   W := ACells A
-  Acc S B d := A.Acc S B ∧ DeclAcc S d
+  Acc S B d := A.Acc S B ∧ DeclRd S d
   LoOK := A.LoOK
   LiveH := A.LiveH
   Grows := A.Grows
@@ -257,39 +194,6 @@ def ArmsI.toCcv (hFL : FvLift A) : CcvI where
   lps_len := A.lps_len
 
 /-! ## Bridges: the identity map of the ghost (every field is definitionally the same) -/
-
-/-- The ghost of a declaration-level call as the tier's. -/
-def toW {α : Type} (hFL : FvLift A) (x : AArgs A α) : CcvI.WArgs (A.toCcv hFL) α := ⟨x.S, x.B, x.d, x.σ, x.g, x.lo, x.a⟩
-
-/-- The tier's ghost as a declaration-level call's. -/
-def ofW {α : Type} (hFL : FvLift A) (x : CcvI.WArgs (A.toCcv hFL) α) : AArgs A α := ⟨x.S, x.B, x.d, x.σ, x.g, x.lo, x.a⟩
-
-theorem ccvC_of_W (hFL : FvLift A) {d : Nat} {l : Int64} (h : (CcvI.ccvW (A.toCcv hFL)).Meets d l) :
-    (ccvC A).Meets d l := fun x R ra t => h (toW A hFL x) R ra t
-
-theorem envFindW_of (hFL : FvLift A) {d : Nat} {l : Int64} (h : (envFindC A).Meets d l) :
-    (CcvI.envFindW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofW A hFL x) R ra t
-
-theorem litShapeW_of (hFL : FvLift A) {d : Nat} {l : Int64} (h : (litShapeC A).Meets d l) :
-    (CcvI.litShapeW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofW A hFL x) R ra t
-
-theorem lpsNodupW_of (hFL : FvLift A) {d : Nat} {l : Int64} (h : (lpsNodupC A).Meets d l) :
-    (CcvI.lpsNodupW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofW A hFL x) R ra t
-
-theorem hlbW_of (hFL : FvLift A) {d : Nat} {l : Int64} (h : (hlbC A).Meets d l) :
-    (CcvI.hlbW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofW A hFL x) R ra t
-
-theorem allLPW_of (hFL : FvLift A) {d : Nat} {l : Int64} (h : (allLPC A).Meets d l) :
-    (CcvI.allLPW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofW A hFL x) R ra t
-
-theorem resolveW_of (hFL : FvLift A) {d : Nat} {l : Int64} (h : (resolveC A).Meets d l) :
-    (CcvI.resolveW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofW A hFL x) R ra t
-
-theorem inferW_of (hFL : FvLift A) {d : Nat} {l : Int64} (h : (inferC A).Meets d l) :
-    (CcvI.inferW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofW A hFL x) R ra t
-
-theorem ensureSortW_of (hFL : FvLift A) {d : Nat} {l : Int64} (h : (ensureSortC A).Meets d l) :
-    (CcvI.ensureSortW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofW A hFL x) R ra t
 
 end Decl
 

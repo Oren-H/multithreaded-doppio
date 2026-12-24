@@ -3,6 +3,7 @@ import ConLecheX86.F2.Prove.F11.RappGo
 import ConLecheX86.F2.Prove.F11.PhCsM
 import ConLecheX86.F2.Prove.F11.PhCsMPh
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.RappsCodeText
 
 open Kraken.X64
 

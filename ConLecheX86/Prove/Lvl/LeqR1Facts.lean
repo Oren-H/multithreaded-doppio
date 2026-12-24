@@ -4,7 +4,7 @@ open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Link
-open ConLecheX86.Prove.Lvl.LvlC ConLecheX86.Prove.Lvl.LeqModel
+open ConLecheX86.Prove.Lvl.LvlC
 
 namespace ConLecheX86.Prove.Lvl.LeqR1
 

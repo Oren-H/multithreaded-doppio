@@ -38,11 +38,4 @@ theorem laid_frame {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (hR : 
     (hc : V.base.consts[k]? = some c) (ho : e.off[k]? = some o) : LaidOut ws' o c :=
   (hR.laid k c o hc ho).frame (hR.crec k c o hc ho) (ConLecheX86.Prove.Env.Laid.tileAgree_of_below (tile_end hR ho) (hR.laid k c o hc ho).1.1 hR.et_pos hb)
 
-theorem fireDead_frame {st s s' : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (hR : EnvRep st V img e)
-    {ws' : List (BitVec 64)} (hb : AgreeBelow e.ews ws' e.et) {k : Nat} {c : CInfoH} {o : Nat}
-    (hc : V.base.consts[k]? = some c) (ho : e.off[k]? = some o) (hd : FireDead e.ews s o)
-    (htop : s.top ≤ s'.top) (hnode : ∀ x, (s.node? x).isSome → (s'.node? x).isSome) : FireDead ws' s' o :=
-  hd.frame (hR.crec k c o hc ho) (hR.laid k c o hc ho).1
-    (ConLecheX86.Prove.Env.Laid.tileAgree_of_below (tile_end hR ho) (hR.laid k c o hc ho).1.1 hR.et_pos hb) htop hnode
-
 end ConLecheX86.F2.Prove.Env.Laid

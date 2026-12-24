@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Placed3.Part1
@@ -15,6 +15,9 @@ import ConLecheX86.F2.Prove.F11.Nest.FrameMatesAtF2
 import ConLecheX86.F2.Prove.F11.Nest.Contracts
 import ConLecheX86.F2.Prove.F5.HasLooseBVarStated2
 import ConLecheX86.F2.Prove.F5.SpineText2
+import ConLecheX86.F2.Prove.F11.G0.StructUsedLaterText
+import ConLecheX86.F2.Prove.F11.G0.StripText
+import ConLecheX86.F2.Prove.Env.EnvFindText
 
 open Kraken.X64
 
@@ -61,7 +64,7 @@ theorem ib_nest_container_closed [XHost] (hNC : NestContainerMeets) : ∀ {k k_e
     (ConLecheX86.F2.Prove.F5.Spine.spine_len_meets_f2 hsl)
 
 /-- **The same at the checker's text, with all five placements discharged**, relative to `hNC`. -/
-theorem ib_nest_container_closed_c3 {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+theorem ib_nest_container_closed_c3 {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
     (hNC : NestContainerMeets) :
     ∀ (T : TierI) (W : ConLecheX86.F2.Prove.F7.KView),
       T.V = ConLecheX86.F2.Prove.F7.KView.withEnv W → ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V),
@@ -91,7 +94,7 @@ theorem ib_struct_used_later_closed : ∀ [XHost] {k k_sp k_hl : Nat},
 
 /-- **The same at the checker's text, with all three placements discharged.** -/
 theorem ib_struct_used_later_closed_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (σ : Type) [IndCtx σ],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (σ : Type) [IndCtx σ],
       (ConLecheX86.F2.Prove.F11.G0.structUsedLaterC σ).Meets 0 (Kraken.Labels.label! "ib_struct_used_later") := by
   intro _ _ σ _
   obtain ⟨k, hk⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_struct_used_later

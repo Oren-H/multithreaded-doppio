@@ -1,3 +1,4 @@
+-- Holds text of con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE), changed.
 import ConLecheX86.F2.Prove.F9.PinsC.SubstMemo
 import ConLecheX86.F2.Prove.PinsC16.F9.PinsC.DivModPinVariant
 import ConLecheX86.Prove.Store.AccGrow
@@ -29,7 +30,6 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
-
 open Kraken.X64
 
 open Kraken.X64.Parser
@@ -242,7 +242,7 @@ theorem r_subst {T : Tables2} {W : BitVec 64} {k : Nat} (hk : XInfixAt code k)
   have hB : s.regs.rbx.toBitVec = x.d.db + BitVec.ofNat 64 (8 * (4 * x.a.k)) := by
     rw [hbx]; congr 2; omega
   have hrdB : RdOK s.regs.rbx.toBitVec 24 := by
-    refine RdOK.within_wr hDAcc.2.1 ?_
+    refine RdOK.within hDAcc.2.1 ?_
     rw [hB, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
     obtain ⟨h1, h2, h3⟩ := hshape
     rw [Nat.mod_eq_of_lt (by omega)]; omega

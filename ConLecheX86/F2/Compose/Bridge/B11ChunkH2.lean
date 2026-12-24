@@ -2,9 +2,6 @@ import ConLecheX86.F2.Compose.Bridge.B11Lvl
 import ConLecheX86.F2.Compose.Bridge.B11Makers
 import ConLecheX86.F2.Prove.Store.MkLListC2
 import ConLecheX86.F2.Store.PadKeep2
-import ConLecheX86.Compose.Bridge.B11Gen
-import ConLecheX86.Prove.Store.MakersVC
-import ConLecheX86.Prove.Store.MkBVar
 import ConLecheX86.Compose.Bridge.B11Makers
 
 open Kraken.X64

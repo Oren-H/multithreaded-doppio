@@ -8,7 +8,6 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Link2WF2
 import ConLecheX86.F2.Prove.View.WholeNoRO
 import ConLecheX86.F2.Gen.HideBV
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.PinsC16.F9.PinsC.DmCertCheck
 import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
@@ -40,9 +39,6 @@ open ConLecheX86.Prove.F9.PinsC.C16.DmCertCheck (CoreLaws)
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC.C16
 open ConLecheX86.Prove.F9.PinsC (DCArgs dcHyps DCCells IArgs DArgs LimitCell WalkArea wpS_held wpS_held_ent resB dec_BI_NAT hslot hslots)
 open_if_ns ConLecheX86.F2.Prove.F9.PinsC ConLecheX86.F2.Prove.F9.PinsC.C16
-
-set_option maxRecDepth 8192 in
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.dm_cert_check := by rfl
 
 /-! ## The ends of an `amXC` contract -/
 
@@ -511,7 +507,7 @@ theorem r_one (σ : DS A.C) (g : A.G) (base : Handle) :
   have hwf1 : x1.st.WF2 := hok1.wf2
   obtain ⟨e0, he0⟩ := Option.isSome_iff_exists.mp (show (x1.st.decodeE y0.toNat).isSome by rw [hst1]; exact hy0d)
   obtain ⟨eb, heb⟩ := Option.isSome_iff_exists.mp (show (x1.st.decodeE base).isSome by rw [hst1]; exact hbd)
-  obtain ⟨hwf5, hx5, hd5⟩ := ConLecheX86.Link.mkFVar2_spec_WF2 hwf1 he0 hmk5
+  obtain ⟨hwf5, hx5, hd5⟩ := ConLecheX86.Link.internFVar2_spec_WF2 hwf1 he0 (ConLecheX86.Link.mkFVar2_ok hmk5).2
   have hv32 := (kid_facts2 hok5 (by rw [hd5]; rfl)).2.2
   refine wpS_held (V := A.V x.S x.B (withStR A σ st5) g5') (Rest := ?restHv) ?entHv (fun hHv => ?_)
   case entHv => xent
@@ -662,7 +658,7 @@ theorem r_two (σ : DS A.C) (g : A.G) (base : Handle) :
   have hwf1 : x1.st.WF2 := hok1.wf2
   obtain ⟨e0, he0⟩ := Option.isSome_iff_exists.mp (show (x1.st.decodeE y0.toNat).isSome by rw [hst1]; exact hy0d)
   obtain ⟨eb, heb⟩ := Option.isSome_iff_exists.mp (show (x1.st.decodeE base).isSome by rw [hst1]; exact hbd)
-  obtain ⟨hwf5, hx5, hd5⟩ := ConLecheX86.Link.mkFVar2_spec_WF2 hwf1 he0 hmk5
+  obtain ⟨hwf5, hx5, hd5⟩ := ConLecheX86.Link.internFVar2_spec_WF2 hwf1 he0 (ConLecheX86.Link.mkFVar2_ok hmk5).2
   have hv32 := (kid_facts2 hok5 (by rw [hd5]; rfl)).2.2
   refine wpS_held (V := A.V x.S x.B (withStR A σ st5) g5') (Rest := ?restHv) ?entHv (fun hHv => ?_)
   case entHv => xent
@@ -758,10 +754,10 @@ theorem r_two (σ : DS A.C) (g : A.G) (base : Handle) :
   case ent6 => xnormt; xent
   case k6 =>
   obtain ⟨e1, he1⟩ := Option.isSome_iff_exists.mp (show (x3.st.decodeE y1.toNat).isSome by rw [hst3']; exact hy1d6)
-  obtain ⟨hwf7, hx7, hd7⟩ := ConLecheX86.Link.mkFVar2_spec_WF2 hok3.wf2 he1 hmk7
+  obtain ⟨hwf7, hx7, hd7⟩ := ConLecheX86.Link.internFVar2_spec_WF2 hok3.wf2 he1 (ConLecheX86.Link.mkFVar2_ok hmk7).2
   have hv3 := (kid_facts2 hok7 (by rw [hd7]; rfl)).2.2
-  have hd6' : x3.st.decodeE s2.regs.rax.toBitVec.toNat = some (.app eb (.fvar 2 e0)) := by
-    rw [hst3']; exact hd6
+  have hd6' := hd6
+  rw [← hst3'] at hd6'
   refine wpS_held (V := A.V x.S x.B (withStR A (withStR A (withStR A σ st5) st6) st7) g7') (Rest := ?restHv) ?entHv (fun hHv => ?_)
   case entHv => xent
   obtain ⟨x4, Fr4, hV9, hst4, hok4, hacc4, hafter4⟩ :=
@@ -997,7 +993,7 @@ theorem r_entry : (cuts A x R ra t).Region ((dmCertCheckCR A).Outcome 0 x R ra t
     case ent3 => xnormt; xent
     case k3 =>
     rw [hst1] at hmk1 hn1
-    obtain ⟨hwfs1, hxs1, hds1⟩ := ConLecheX86.Link.mkFVar2_spec_WF2 hwf0 hn1 hmk1
+    obtain ⟨hwfs1, hxs1, hds1⟩ := ConLecheX86.Link.internFVar2_spec_WF2 hwf0 hn1 (ConLecheX86.Link.mkFVar2_ok hmk1).2
     have hfx32 := (kid_facts2 hok1' (by rw [hds1]; rfl)).2.2
     refine wpS_held (V := A.V x.S x.B (withStR A x.σ st1) g2) (Rest := ?restHv) ?entHv (fun hHv => ?_)
     case entHv => xent
@@ -1053,7 +1049,7 @@ theorem r_entry : (cuts A x R ra t).Region ((dmCertCheckCR A).Outcome 0 x R ra t
     case ent5 => xnormt; xent
     case k5 =>
     rw [hst2', hnn] at hmk2
-    obtain ⟨hwfs2, hxs2, hds2⟩ := ConLecheX86.Link.mkFVar2_spec_WF2 hwfs1 hna hmk2
+    obtain ⟨hwfs2, hxs2, hds2⟩ := ConLecheX86.Link.internFVar2_spec_WF2 hwfs1 hna (ConLecheX86.Link.mkFVar2_ok hmk2).2
     have hfy32 := (kid_facts2 hok2' (by rw [hds2]; rfl)).2.2
     xrun hk
     refine wpS_held (V := A.V x.S x.B (withStR A (withStR A x.σ st1) st2) g3) (Rest := ?restHv) ?entHv (fun hHv => ?_)
@@ -1271,16 +1267,5 @@ theorem dmCertCheck_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2) (h
       | .applied σ g ap => r_applied (hk := hk) (hP := hP) (hFL := hFL) (hI := hI) (hD := hD) (x := x) (R := R)
           (ra := ra) (t := t) (hargs := hargs) (hacc := hacc) (hal := hal) σ g ap)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, rfl, rfl⟩ hmem
-
-theorem dm_cert_check_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.dm_cert_check k)
-    (T : Tables2) (hP : PinsCIR A T) (hTno : ∀ S vi, SepProp.NoRO (T.cells S vi))
-    (hL : CoreLaws A.C) (hFL : FvLiftR A) (hTK : TablesKeep2 T) (hMQ : MkQ T) (hMF : MkFQ T)
-    (hDG : (dmCertGuardC T).Meets 0 (Kraken.Labels.label! "dm_cert_guard"))
-    (hFV : ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
-    (hM : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
-    (hI : (inferDCR A).Meets 0 (Kraken.Labels.label! "infer"))
-    (hD : (defeqDCR A).Meets 0 (Kraken.Labels.label! "defeq")) :
-    (dmCertCheckCR A).Meets 0 (Kraken.Labels.label! "dm_cert_check") :=
-  dmCertCheck_meets_code A (code_eq_text ▸ hk) T hP hTno hL hFL hTK hMQ hMF hDG hFV hM hI hD
 
 end ConLecheX86.F2.Prove.F9.PinsC.C16.DmCertCheck

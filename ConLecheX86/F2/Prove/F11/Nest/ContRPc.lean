@@ -187,8 +187,8 @@ theorem r_pc {k : Nat} (hk : XInfixAt contCode k) (nd ndh : Nat) (hnd : 112 + nd
     rw [hsp, h104]; have := hfix.al; omega
   have hneed' : x.lo.toNat + ndh + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp, h104]; omega
   have hB : x.B = s.regs.r15.toBitVec := by rw [h15]; exact hfix.B.symm
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := by rw [← hB]; exact hok.acc.1.2.1
-  have hBr : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := X86WP.RdOK.of_wr hBw
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := by rw [← hB]; exact hok.acc.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := hBw
   have hArd : RdOK g.A (4 * x.a.args.length) := by
     first | exact hok.args.2.2.2.1 | exact hok.args.2.2.2
   have hA32 : ∀ y ∈ x.a.args, y < 2 ^ 32 := hok.args.2.1

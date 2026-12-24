@@ -2,7 +2,6 @@ import ConLecheX86.F2.Compose.Bridge.MentAnyI
 import ConLecheX86.F2.Prove.F11.G4.Calls
 import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.Compose.Bridge.WalkFuelK
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64

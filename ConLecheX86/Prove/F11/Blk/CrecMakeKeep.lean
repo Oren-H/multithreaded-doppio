@@ -1,6 +1,8 @@
-import ConLecheX86.Prove.F11.Blk.CrecMakeAnyForms
-import ConLecheX86.Prove.F11.Blk.CrecMakeAny
 import ConLecheX86.Prove.F11.G2.ConsEnvKeep
+import ConLecheX86.Prove.F11.Blk.CrecREntry
+import ConLecheX86.Prove.F11.Blk.CrecRLps
+import ConLecheX86.Prove.F11.Blk.CrecRInd
+import ConLecheX86.Prove.F11.Blk.CrecSrcDesc
 
 open Kraken.X64
 

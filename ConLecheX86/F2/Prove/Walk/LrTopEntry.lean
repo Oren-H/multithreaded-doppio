@@ -1,4 +1,6 @@
 import ConLecheX86.F2.Prove.Walk.LrTopGen
+import ConLecheX86.Hand.Prove.F7.DomMatch.Go
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -15,6 +17,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 open_if_ns ConLecheX86.F2.Prove.Walk
 open ConLecheX86.F2.Prove.Walk.Lr (TopArgs TopPre TopMem topC topF revTop twoTop)
 open ConLecheX86.F2.Prove.Walk.LrTopWays
+open ConLecheX86.F2.Store.Given (wpS_rd rd_unit rd_unit0 rd_high16 acc_unit acc_unit0)
 
 variable [XHost] {V : Tables2} {fe : EnvV}
 
@@ -33,7 +36,8 @@ structure Case0 (x : TopArgs V) (t : MachineData) : Prop where
   lp : x.st.hasLP t.regs.rdi.toBitVec.toNat = true
   opn : lbrCut x.st t.regs.rdi.toBitVec.toNat 0 = false
   ovl : x.e.n = 0
-  k16 : x.vs.length ≤ 65535
+  k16 : x.vs.length ≤ 65534
+  rng : lbrCut x.st t.regs.rdi.toBitVec.toNat x.vs.length = true
   names : x.ks ≠ []
 
 /-- The memory with the frame up, its words from 64 on being `Z`. -/
@@ -164,7 +168,7 @@ inductive EEnd (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : Machin
       (lp : x.st.hasLP t.regs.rdi.toBitVec.toNat = true) (cl : lbrCut x.st t.regs.rdi.toBitVec.toNat 0 = true)
       (mem : Satisfies (jmpMem dd x R ra t) st.data.dmem)
   | two (pc : st.pc = Kraken.Labels.label! "inst_lr__two") (inf : InF t st.data) (lp : x.st.hasLP t.regs.rdi.toBitVec.toNat = true)
-      (opn : lbrCut x.st t.regs.rdi.toBitVec.toNat 0 = false) (why : x.e.n ≠ 0 ∨ 65535 < x.vs.length ∨ x.ks = [])
+      (opn : lbrCut x.st t.regs.rdi.toBitVec.toNat 0 = false) (why : x.e.n ≠ 0 ∨ 65534 < x.vs.length ∨ lbrCut x.st t.regs.rdi.toBitVec.toNat x.vs.length = false ∨ x.ks = [])
       (mem : Satisfies (twoMem dd x R ra t) st.data.dmem)
   | cp (W : List (BitVec 64)) (pc : st.pc = Kraken.Labels.label! "inst_lr__cp") (fr : FR x t st.data) (rdx : st.data.regs.rdx = t.regs.rdx)
       (r8 : st.data.regs.r8.toBitVec = 0#64 - t.regs.rdx.toBitVec) (c0 : Case0 x t) (k11 : x.vs.length ≤ 11)
@@ -183,10 +187,10 @@ def ecuts (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData
     | .nokeep => fun _ => Satisfies (frMem dd x R ra t (memRegion (fp t + 64#64) 72))
   meas | .entry => fun _ => 1 | .nokeep => fun _ => 0
 
-/-- The counters set to 0 before the two loops: at `inst_lr__miss` for the pairs, at `inst_lr__names` for the hash. -/
-def zcuts (P : SepProp) (x : TopArgs V) (t : MachineData) (rdx : Bool) : Cuts Unit where
-  lab _ := if rdx then "inst_lr__miss" else "inst_lr__names"
-  pre _ := fun s => FR x t s ∧ (rdx = true → s.regs.rdx = t.regs.rdx)
+/-- The counter set to 0 before the loop over the pairs, at `inst_lr__miss`. -/
+def zcuts (P : SepProp) (x : TopArgs V) (t : MachineData) : Cuts Unit where
+  lab _ := "inst_lr__miss"
+  pre _ := fun s => FR x t s ∧ s.regs.rdx = t.regs.rdx
   mem _ := fun _ => Satisfies P
   meas _ := fun _ => 0
 
@@ -197,22 +201,13 @@ variable {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (x : T
 include hk G
 
 omit G in
-theorem r_names (P : SepProp) (i : Unit) : (zcuts P x t false).Region (fun st => st.pc = Kraken.Labels.label! "inst_lr__nh" ∧ FR x t st.data ∧
-    st.data.regs.rcx.toBitVec = 0#64 ∧ Satisfies P st.data.dmem) i := by
-  xenter hk
-  obtain ⟨⟨⟨hsp, h14, h15, hdf⟩, hdi, hsi, h9, h10, h11⟩, -⟩ := hpre
-  xrun hk stops ["inst_lr__nh"]
-  xend
-  exact ⟨rfl, ⟨⟨hsp, h14, h15, hdf⟩, hdi, hsi, h9, h10, h11⟩, rfl, hm⟩
-
-omit G in
-theorem r_miss (P : SepProp) (i : Unit) : (zcuts P x t true).Region (fun st => st.pc = Kraken.Labels.label! "inst_lr__idl" ∧ FR x t st.data ∧
+theorem r_miss (P : SepProp) (i : Unit) : (zcuts P x t).Region (fun st => st.pc = Kraken.Labels.label! "inst_lr__idl" ∧ FR x t st.data ∧
     st.data.regs.r8.toBitVec = 0#64 ∧ st.data.regs.rdx = t.regs.rdx ∧ Satisfies P st.data.dmem) i := by
   xenter hk
   obtain ⟨⟨⟨hsp, h14, h15, hdf⟩, hdi, hsi, h9, h10, h11⟩, hdx⟩ := hpre
   xrun hk stops ["inst_lr__idl"]
   xend
-  exact ⟨rfl, ⟨⟨hsp, h14, h15, hdf⟩, hdi, hsi, h9, h10, h11⟩, rfl, hdx rfl, hm⟩
+  exact ⟨rfl, ⟨⟨hsp, h14, h15, hdf⟩, hdi, hsi, h9, h10, h11⟩, rfl, hdx, hm⟩
 
 theorem r_nokeep : (ecuts dd x R ra t).Region (EEnd dd x R ra t) .nokeep := by
   xenter hk
@@ -244,7 +239,7 @@ theorem r_entry (hdf0 : t.df = false) : (ecuts dd x R ra t).Region (EEnd dd x R 
   have hdd := G.dd64
   have hdf := hdf0
   have hS : WrOK s.regs.r14.toBitVec 4096 := hsa.1
-  have hB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hEw : WrOK x.e.eb (8 * x.e.ews.length) := hea.1
   obtain ⟨v, hv, -, -, hspan⟩ := ConLecheX86.F2.Prove.Walk.GoM.node_at hP.ok hE
   have hnd : x.st.node? s.regs.rdi.toBitVec.toNat = some (.e v) := node?_of_viewE hv
@@ -280,7 +275,17 @@ theorem r_entry (hdf0 : t.df = false) : (ecuts dd x R ra t).Region (EEnd dd x R 
   have ecn : BitVec.setWidth 64 (x.img.us.getD ((BitVec.ofNat 64 x.cn).toNat + 4) 0#32) = BitVec.ofNat 64 x.o := by
     rw [tcn, link_word hP.link]; exact zx_ofNat ho32
   have hrc2 : s.regs.rcx.toBitVec.toNat + 3 < x.img.us.length := by rw [hrcx]; omega
-  xrun hk stops ["inst_lr__rev", "inst_lr__lv", "inst_lr__two", "inst_lr__cp", "inst_lr__nokeep"]
+  have hBr := hB
+  have hul32 : x.img.us.length ≤ 2 ^ 32 := hP.ok.arena.len ▸ hP.ok.wf2.cap_le
+  have a1 := acc_unit0 (i := s.regs.rdi.toBitVec) 4 hBr (by omega) (by omega)
+  have a2 : RdOK (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 2#64) 2 := acc_unit 2 2 hBr (by omega) (by omega)
+  have a3 : RdOK (s.regs.r15.toBitVec + s.regs.rcx.toBitVec * 4#64 + 8#64) 4 := acc_unit 8 4 hBr (by omega) (by omega)
+  have a4 : RdOK (s.regs.r15.toBitVec + s.regs.rcx.toBitVec * 4#64 + 12#64) 4 := acc_unit 12 4 hBr (by omega) (by omega)
+  xnorm
+  refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := s.regs.rcx.toBitVec) (us := x.img.us) 8 2 (by xent) rfl (by omega)) (fun g3 => ?_)
+  refine wpS_rd (rd_high16 (B := s.regs.r15.toBitVec) (i := s.regs.rdi.toBitVec) (us := x.img.us) (by xent) hdl) (fun g2 => ?_)
+  refine wpS_rd (rd_unit0 (B := s.regs.r15.toBitVec) (i := s.regs.rdi.toBitVec) (us := x.img.us) (by xent) hdl) (fun g1 => ?_)
+  xstep 6
   ·
     rename_i hb
     xend
@@ -300,17 +305,25 @@ theorem r_entry (hdf0 : t.df = false) : (ecuts dd x R ra t).Region (EEnd dd x R 
   clear hback hMem hmem
   rw [eL2]
   have hx1 : (BitVec.ofNat 64 x.cn).toNat + 4 < x.img.us.length := by rw [tcn]; omega
-  xrun hk stops ["inst_lr__rev", "inst_lr__lv", "inst_lr__two", "inst_lr__cp", "inst_lr__nokeep"]
+  xnorm
+  refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := BitVec.ofNat 64 x.cn) (us := x.img.us) 16 4 (by xent) rfl hx1) (fun g5 => ?_)
+  xstep 3
   rw [ecn]
   have hx2 : (BitVec.ofNat 64 x.o).toNat + 1 < x.e.ews.length := by rw [to]; omega
-  xrun hk stops ["inst_lr__rev", "inst_lr__lv", "inst_lr__two", "inst_lr__cp", "inst_lr__nokeep"]
+  xstep 1
   have hofz : BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.ews.getD ((BitVec.ofNat 64 x.o).toNat + 1) 0#64 >>> 32)) = BitVec.ofNat 64 (nmOff x) := by
     rw [to]
     apply BitVec.eq_of_toNat_eq
     simp only [nmOff, ConLecheX86.Prove.Store.fld, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
   rw [hofz]
   have hx3 : (BitVec.ofNat 64 (nmOff x)).toNat < x.e.ews.length := by rw [tof]; exact hoffl
+  xnorm
+  refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := s.regs.rcx.toBitVec) (us := x.img.us) 12 3 (by xent) rfl hrc2) (fun g4 => ?_)
+  xstep 17
+  rotate_left 2
+  refine wpS_rd (rd_high16 (B := s.regs.r15.toBitVec) (i := s.regs.rdi.toBitVec) (us := x.img.us) (by xent) hdl) (fun g6 => ?_)
   xrun hk stops ["inst_lr__rev", "inst_lr__lv", "inst_lr__two", "inst_lr__cp", "inst_lr__nokeep"]
+  rotate_right 2
   all_goals
     have hcnt' : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.ews.getD ((BitVec.ofNat 64 (nmOff x) * 8#64).toNat / 8) 0#64))).toNat = x.ks.length := by
       have h8 : (BitVec.ofNat 64 (nmOff x) * 8#64).toNat / 8 = nmOff x := by
@@ -354,9 +367,22 @@ theorem r_entry (hdf0 : t.df = false) : (ecuts dd x R ra t).Region (EEnd dd x R 
       simp only [TopMem, StoreCells2, EnvCells, hC]
       xsep hm
   ·
-    rename_i hov hbig hn0
+    rename_i hov hbig hrg
+    have hk16 : s.regs.rdx.toBitVec.toNat < satLbr := by
+      have : satLbr = 65535 := rfl
+      simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hbig; omega
     xend
-    refine .two rfl (hInF _ rfl rfl rfl rfl) hlp hopn (Or.inr (Or.inr ?_)) ?_
+    refine .two rfl (hInF _ rfl rfl rfl rfl) hlp hopn (Or.inr (Or.inr (Or.inl ?_))) ?_
+    · rw [ConLecheX86.Hand.Prove.F7.DomMatch.Go.cut_test hP.ok hv _ hk16, hrdx] at hrg
+      simpa using hrg
+    · show Satisfies _ m
+      rw [two_words]
+      simp only [TopMem, StoreCells2, EnvCells, hC]
+      xsep hm
+  ·
+    rename_i hov hbig hrg hn0
+    xend
+    refine .two rfl (hInF _ rfl rfl rfl rfl) hlp hopn (Or.inr (Or.inr (Or.inr ?_))) ?_
     · have h0 : cv = 0#32 := by rw [← hcv]; exact hn0
       rw [h0] at hcnt'
       exact List.eq_nil_of_length_eq_zero hcnt'.symm
@@ -365,13 +391,18 @@ theorem r_entry (hdf0 : t.df = false) : (ecuts dd x R ra t).Region (EEnd dd x R 
       simp only [TopMem, StoreCells2, EnvCells, hC]
       xsep hm
   ·
-    rename_i hov hbig _ hn0 h11k
+    rename_i hov hbig hrg _ hn0 h11k
     have hc0 : Case0 x s := by
-      refine ⟨hlp, hopn, ?_, ?_, fun h0 => ?_⟩
+      refine ⟨hlp, hopn, ?_, ?_, ?_, fun h0 => ?_⟩
       · have := congrArg BitVec.toNat hov
         have hen := hP.en
         simp only [BitVec.toNat_ofNat] at this; omega
       · simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hbig; omega
+      · have hk16 : s.regs.rdx.toBitVec.toNat < satLbr := by
+          have : satLbr = 65535 := rfl
+          simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hbig; omega
+        rw [ConLecheX86.Hand.Prove.F7.DomMatch.Go.cut_test hP.ok hv _ hk16, hrdx] at hrg
+        simpa using hrg
       · rw [h0] at hcnt'
         have h1 : cv = 0#32 := by
           apply BitVec.eq_of_toNat_eq
@@ -387,13 +418,18 @@ theorem r_entry (hdf0 : t.df = false) : (ecuts dd x R ra t).Region (EEnd dd x R 
       rw [h11] at hm
       xsep hm
   ·
-    rename_i hov hbig _ hn0 h11k
+    rename_i hov hbig hrg _ hn0 h11k
     have hc0 : Case0 x s := by
-      refine ⟨hlp, hopn, ?_, ?_, fun h0 => ?_⟩
+      refine ⟨hlp, hopn, ?_, ?_, ?_, fun h0 => ?_⟩
       · have := congrArg BitVec.toNat hov
         have hen := hP.en
         simp only [BitVec.toNat_ofNat] at this; omega
       · simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hbig; omega
+      · have hk16 : s.regs.rdx.toBitVec.toNat < satLbr := by
+          have : satLbr = 65535 := rfl
+          simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hbig; omega
+        rw [ConLecheX86.Hand.Prove.F7.DomMatch.Go.cut_test hP.ok hv _ hk16, hrdx] at hrg
+        simpa using hrg
       · rw [h0] at hcnt'
         have h1 : cv = 0#32 := by
           apply BitVec.eq_of_toNat_eq

@@ -52,19 +52,6 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsEntry
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsCtor
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsFilt
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsCls
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsJoinBProof
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsJoinCProof
-import ConLecheX86.Prove.F11.G4T.ClassesCtorsJoin
-import ConLecheX86.Prove.F11.G4T.NSpec
-import ConLecheX86.Prove.F11.G4T.FSpec
-import ConLecheX86.Prove.F11.InstPisWithC
-import ConLecheX86.Prove.F11.StreamForm
-import ConLecheX86.Prove.F11.Nest.EForm
-import ConLecheX86.Prove.F11.G4T.ASpec
 
 open Kraken.X64
 
@@ -79,7 +66,7 @@ open_if_ns ConLecheX86.Prove.F11.G4T.ClassesCtors
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T ConLecheX86.Prove.F11.G4T.ClassesCtors
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbClassesCtors (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbClassesCtors (code)
 
 variable (T : TierI) [XHost]
 
@@ -99,30 +86,5 @@ theorem cc_meets_regions {k : Nat} (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.
       | .filt G J Fl => hF a R ra t G J Fl
       | .filtd G J Fl => hFd a R ra t G J Fl (fun g O s hp hm => hJ a R ra t G g J Fl O s hp hm))
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem classes_ctors_meets_of_regions {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_classes_ctors k)
-    (nd nO nF nA nI nP : Nat)
-    (hnd : 160 + max nO (max nF (max nA (max (16 + nI) (nP + 48)))) ≤ nd)
-    (halloc : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (_hms : MinorSlot.minorSlotC.Meets 0 (Kraken.Labels.label! "ib_class_minor_slot"))
-    (_hop : (openPisEC T nO).Meets 0 (Kraken.Labels.label! "ib_open_pis"))
-    (hfo : (ConLecheX86.F2.Prove.F11.G4T.FieldsOf.fieldsOfEC T nF).Meets 0 (Kraken.Labels.label! "ib_class_fields_of"))
-    (hfa : (ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.fieldsAgreeEC T nA).Meets 0 (Kraken.Labels.label! "ib_class_fields_agree"))
-    (L : F2.Prove.F11.Leaf.EnvLink T.V)
-    (hct : (ConLecheX86.F2.Prove.F11.G4T.FSpec.ctorAtC T L nI).Meets 0 (Kraken.Labels.label! "ib_target_ctor_at"))
-    (hip : (ConLecheX86.F2.Prove.F11.InstPis.ipwEC T nP).Meets 0 (Kraken.Labels.label! "ib_inst_pis_with"))
-    (hFd : FiltdRegion T L k nd) :
-    (classesCtorsC T L nd).Meets 0 (Kraken.Labels.label! "ib_classes_ctors") := by
-  have hk' : XInfixAt code k := code_eq_text ▸ hk
-  have h160 : 160 ≤ nd := by omega
-  have h176 : 176 + nI ≤ nd := by omega
-  have h208 : 208 + nP ≤ nd := by omega
-  have hnF : 160 + nF ≤ nd := by omega
-  have hnA : 160 + nA ≤ nd := by omega
-  exact cc_meets_regions T L nd (entry_region T hk' L nd h160 halloc) (cls_region T hk' L nd h160 halloc)
-    (ctor_region T hk' L nd h160 halloc) (filt_region T hk' L nd) hFd
-    (join_region T L hk' hnF hnA hfo halloc hfa
-      (joinB_region T hk' L nd nI h176 hct (joinC_region T L hk' nd nP h208 hip)))
 
 end ConLecheX86.F2.Prove.F11.G4T.ClassesCtors

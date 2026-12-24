@@ -69,18 +69,6 @@ cells. -/
 def RdFits (rd : ClassRead) (Ps : List (BitVec 64)) : Prop :=
   Ps.length = rd.slots.length ∧ rd.slots.length < 2 ^ 32 ∧ ∀ sl ∈ rd.slots, SlotFits sl
 
-theorem lends_SlotCells (o : BitVec 64) (kind m a b : BitVec 32) (P : BitVec 64) :
-    Lends ((o ↦₃₂ kind) ∗ ((o + 4#64) ↦₃₂ m) ∗ ((o + 8#64) ↦₃₂ a) ∗ ((o + 12#64) ↦₃₂ b) ∗ ((o + 16#64) ↦₆₄ P))
-      (SlotCellsRO o kind m a b P) :=
-  Lends.sepConj (Lends.pointsTo32 _ _) (Lends.sepConj (Lends.pointsTo32 _ _) (Lends.sepConj
-    (Lends.pointsTo32 _ _) (Lends.sepConj (Lends.pointsTo32 _ _) (Lends.pointsTo64 _ _))))
-
-theorem lends_RdCells (o : BitVec 64) (nslots ncls : Nat) (SA RC : BitVec 64) :
-    Lends ((o ↦₃₂ BitVec.ofNat 32 nslots) ∗ ((o + 4#64) ↦₃₂ BitVec.ofNat 32 ncls) ∗ ((o + 8#64) ↦₆₄ SA) ∗
-      ((o + 16#64) ↦₆₄ RC)) (RdCellsRO o nslots ncls SA RC) :=
-  Lends.sepConj (Lends.pointsTo32 _ _) (Lends.sepConj (Lends.pointsTo32 _ _) (Lends.sepConj
-    (Lends.pointsTo64 _ _) (Lends.pointsTo64 _ _)))
-
 /-! ## The fields of a slot, as the loads read them -/
 
 /-- `CSL_KIND`. -/

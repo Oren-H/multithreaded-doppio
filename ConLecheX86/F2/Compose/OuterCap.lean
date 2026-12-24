@@ -44,6 +44,26 @@ def capWords (S : BitVec 64) (g : ConLecheX86.Compose.OuterCap.CapG) : SepProp :
     ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_ARENA_END) ↦₆₄ g.arenaEnd) ∗
     ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_ENV_SCAN) ↦₆₄ g.envScan)
 
+/-- The cap words without `S_SMALL`, which the front has for itself while it reads the two streams. -/
+def capWordsNS (S : BitVec 64) (g : ConLecheX86.Compose.OuterCap.CapG) : SepProp :=
+  ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_SCR_BASE) ↦₆₄ g.scrBase) ∗
+    ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_SCR_MARK) ↦₆₄ g.scrMark) ∗
+    ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_TAPP_MARK) ↦₆₄ g.tappMark) ∗
+    ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_TLAM_MARK) ↦₆₄ g.tlamMark) ∗
+    ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_TPI_MARK) ↦₆₄ g.tpiMark) ∗
+    ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_TGEN_MARK) ↦₆₄ g.tgenMark) ∗
+    ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_FLUSH_N) ↦₆₄ g.flushN) ∗
+    ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_PROMO_TOP) ↦₆₄ g.promoTop) ∗
+    ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_PROMO_LIMIT) ↦₆₄ g.promoLimit) ∗
+    ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_ARENA_END) ↦₆₄ g.arenaEnd) ∗
+    ((S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_ENV_SCAN) ↦₆₄ g.envScan)
+
+/-- `S_SMALL` and the others are the cap words. -/
+theorem capWords_small (S : BitVec 64) (g : ConLecheX86.Compose.OuterCap.CapG) : capWords S g = ((S + 2184#64) ↦₆₄ g.small) ∗ capWordsNS S g := by
+  unfold capWords capWordsNS
+  rw [show S + BitVec.ofNat 64 ConLecheX86.Model.Layout.S_SMALL = S + 2184#64 from rfl]
+  ac_rfl
+
 variable [XHost]
 variable {L2 : ConLecheX86.Model.Lim2}
 
@@ -51,56 +71,6 @@ variable {L2 : ConLecheX86.Model.Lim2}
 those are at most `C_ARENA_WORDS` (`2^32`). -/
 def CapPure (σ : St L2) (g : ConLecheX86.Compose.OuterCap.CapG) : Prop :=
   σ.rs.store.cap ≤ g.arenaEnd.toNat ∧ g.arenaEnd.toNat ≤ ConLecheX86.F2.Model.Layout.C_ARENA_WORDS
-
-/-- **The outer part of the cap words**: ghost `CapG`, cells `⌜CapPure σ g⌝ ∗ capWords S g`, an install keeps the
-ghost. -/
-def capOuter : Outer L2 where
-  O := ConLecheX86.Compose.OuterCap.CapG
-  cells S _ σ g := ⌜CapPure σ g⌝ ∗ capWords S g
-  grows _ g _ g' := g' = g
-  grows_refl _ _ := rfl
-  grows_trans h1 h2 := h2.trans h1
-
-/-- `capOuter`'s cells, unfolded. -/
-theorem capOuter_cells (S B : BitVec 64) (σ : St L2) (g : capOuter.O) :
-    capOuter.cells S B σ g = (⌜CapPure σ g⌝ ∗ capWords S g) :=
-  rfl
-
-/-- **The part is framed over a step that keeps the store's cap** (every declaration step does). -/
-theorem capOuter_cells_ext {S B : BitVec 64} {σ σ' : St L2} {g : ConLecheX86.Compose.OuterCap.CapG}
-    (hc : σ'.rs.store.cap = σ.rs.store.cap) :
-    capOuter.cells S B σ g ⊢ capOuter.cells S B σ' g := by
-  intro m hm
-  simp only [capOuter, CapPure, pure_sepConj] at hm ⊢
-  exact ⟨⟨by rw [hc]; exact hm.1.1, hm.1.2⟩, hm.2⟩
-
-/-- What an install keeps: the ghost. -/
-theorem capOuter_grows {σ σ' : St L2} {g g' : capOuter.O} :
-    capOuter.grows σ g σ' g' ↔ g' = g :=
-  Iff.rfl
-
-theorem capOuter_laws : OuterAll.Laws (capOuter (L2 := L2)) :=
-  ⟨fun _ _ => rfl, fun h1 h2 => h2.trans h1⟩
-
-/-- **The checker's outer parts with the cap words**: the pins', F11's and the front's parts, then this one. -/
-def theOuterC (F11 Front : Outer L2) : Outer L2 :=
-  OuterAll.prod (OuterAll.theOuter F11 Front) capOuter
-
-theorem theOuterC_laws {F11 Front : Outer L2} (hF : OuterAll.Laws F11) (hP : OuterAll.Laws Front) :
-    OuterAll.Laws (theOuterC F11 Front) :=
-  OuterAll.prod_laws (OuterAll.theOuter_laws hF hP) capOuter_laws
-
-/-- `theOuterC`'s cells, unfolded: the three parts of `theOuter`, then the cap words. -/
-theorem theOuterC_cells (F11 Front : Outer L2) (S B : BitVec 64) (σ : St L2) (o : (theOuterC F11 Front).O) :
-    (theOuterC F11 Front).cells S B σ o =
-      ((OuterAll.theOuter F11 Front).cells S B σ o.1 ∗ (⌜CapPure σ o.2⌝ ∗ capWords S o.2)) :=
-  rfl
-
-/-- `theOuterC`'s `grows`: the three parts' and the cap ghost unchanged. -/
-theorem theOuterC_grows {F11 Front : Outer L2} {σ σ' : St L2} {o o' : (theOuterC F11 Front).O} :
-    (theOuterC F11 Front).grows σ o σ' o' ↔
-      ((OuterAll.theOuter F11 Front).grows σ o.1 σ' o'.1 ∧ o'.2 = o.2) :=
-  Iff.rfl
 
 def CapTie (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Nat) (g : ConLecheX86.Compose.OuterCap.CapG) : Prop :=
   g.small = ConLecheX86.Compose.OuterCap.smallBit L ∧ g.arenaEnd = BitVec.ofNat 64 M.arenaWords ∧
@@ -141,11 +111,6 @@ theorem capOuterM_cells_ext {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L : Na
 
 def theOuterCM (F11 Front : Outer L2) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Nat) : Outer L2 :=
   OuterAll.prod (OuterAll.C16.theOuter F11 Front) (capOuterM M L)
-
-/-- `OuterAll.Laws` and its C16 twin `OuterAll.C16.Laws` have the same two fields. -/
-theorem lawsC16_of {O : Outer L2} (h : OuterAll.Laws O) : OuterAll.C16.Laws O := ⟨h.refl, h.trans⟩
-
-theorem laws_of_C16 {O : Outer L2} (h : OuterAll.C16.Laws O) : OuterAll.Laws O := ⟨h.refl, h.trans⟩
 
 /-- `theOuterCM`'s cells, unfolded: the three parts of `theOuter`, then the cap words with the tie. -/
 theorem theOuterCM_cells (F11 Front : Outer L2) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Nat) (S B : BitVec 64)

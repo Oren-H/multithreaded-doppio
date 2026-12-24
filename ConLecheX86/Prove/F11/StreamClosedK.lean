@@ -47,22 +47,7 @@ theorem meets_refine_res [XHost] {α β : Type} {c1 : Contract α} {c2 : Contrac
 
 /-! ## The frame: the knot's cells besides the reader's -/
 
-/-- The store's cells besides the arena words (`StoreCells` without its first part). -/
-def storeRest (S : BitVec 64) (img : StoreImg) : SepProp :=
-  ((S + 72#64) ↦₆₄ BitVec.ofNat 64 img.top) ∗ ((S + 80#64) ↦₆₄ BitVec.ofNat 64 img.limit) ∗
-    HotCells S 128#64 136#64 144#64 152#64 160#64 img.tapp ∗
-    HotCells S 192#64 200#64 208#64 216#64 224#64 img.tlam ∗
-    HotCells S 256#64 264#64 272#64 280#64 288#64 img.tpi
-
-/-- The knot image's cells besides the store's (`KCells` without its first part). -/
-def kRest (V : KView) (S B : BitVec 64) (x : KImg V) : SepProp :=
-  V.T.cells S x.tv ∗ V.envCells S B x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗
-    V.keptCells S B x.kept
-
 /-! ## The bridge -/
-
-theorem kgeom_refl (V : KView) (x : KImg V) : KGeom V x x :=
-  ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
 
 variable [XHost]
 

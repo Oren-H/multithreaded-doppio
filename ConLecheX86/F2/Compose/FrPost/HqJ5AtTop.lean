@@ -10,7 +10,6 @@ import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -122,36 +121,12 @@ import ConLecheX86.F2.Prove.View.Laws.KeptStep
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeLaws
 import ConLecheX86.F2.Prove.View.WholeM
-import ConLecheX86.Compose.FrPost.HqMM
-import ConLecheX86.Compose.FrPost.Pure
-import ConLecheX86.Prove.F9.IfaceWholeM
-import ConLecheX86.Compose.FrPost.Assemble
-import ConLecheX86.Compose.FrPost.PostJ
-import ConLecheX86.Compose.FrPost.FrMainPinJ5
-import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Compose.FrPost.FrameJ5
-import ConLecheX86.Prove.View.EntryLogs
-import ConLecheX86.Compose.FrPost.HalfM
-import ConLecheX86.Compose.FrPost.FrontGrows
-import ConLecheX86.Compose.Values.PartFrAcc
-import ConLecheX86.Prove.F9.ClPartsELM
-import ConLecheX86.Compose.FrPost.LoJ
-import ConLecheX86.Compose.FrPost.HdbJ
-import ConLecheX86.Compose.FrPost.FrMainBlockJ5
-import ConLecheX86.Compose.FrPost.Prem
-import ConLecheX86.Prove.F1.PgViewC
-import ConLecheX86.Compose.Bridge.FrPreJ
-import ConLecheX86.Prove.F10.HoistPMC16
-import ConLecheX86.M4a.ModelAt
-import ConLecheX86.Prove.F0.LayoutMapInit
-import ConLecheX86.Compose.FrPost.FrontTopJ5
-import ConLecheX86.M4a.FrontPacked
-import ConLecheX86.Prove.F1.Lines
 import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Compose.FrPost.FrontTopJ5
 import ConLecheX86.F2.Compose.FrPost.PostJ
 import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
+import ConLecheX86.F2.Compose.FrPost.FrontTopJ5Text
 
 open Kraken.X64
 
@@ -194,14 +169,16 @@ theorem hqJ5At_top (M : LMap) (Lw : Nat) (hM : M.Is Lw) (ini : Nat → Store →
         ini).front a.b a.pb =
       .ok (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.σTopJ5At (L2 := (M.lim2 a.b.size)) ini a g,
         ConLecheX86.F2.Compose.FrPost.FrontTopJ5.rsTopJ5 a g))
-    (hwf : g.p3.st.WF)
-    (hq : QJSAt M Lw hM a.b.size ini x g a (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.σTopJ5At (L2 := (M.lim2 a.b.size)) ini a g) q) :
+    (hwf : g.p3.st.WF) (hctx : g.p3.st.ctx = [])
+    (hq : QJSAt M Lw hM a.b.size ini x g a (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.σTopJ5At (L2 := (M.lim2 a.b.size)) ini a g) q)
+    (hlaid : ConLecheX86.Model.Store.Laid (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.σTopJ5At (L2 := (M.lim2 a.b.size)) ini a g).rs.store
+      (q.g0 : F2.Prove.F9.IfaceWhole.DG (F2.Compose.ValueM.outerAt (M.lim2 a.b.size) M Lw)).w.img.us) :
     ConLecheX86.Compose.FrPost.FrMainPinJ5.FrontPure (imAtAt M Lw hM a.b.size ini) a.b a.pb
       (Wof a) (F2.Prove.F9.ClCheck.ELM.B a) (F2.Prove.F9.ClCheck.ELM.lo a) q := by
   have hcap : (F2.Compose.ValueM.mapAtOf a).M.arenaLimit = M.arenaLimit :=
     congrArg (fun M : LMap => M.arenaLimit) ((F2.Compose.ValueM.mapAtOf_M hok).trans hMa)
   rw [hcap] at hfr
   exact hqJ5At M Lw hM a.b.size ini p1 p2 p3 p4 p6 p7 p8 a x g _ q hMa hc hx hf hfr
-    (hinis a.b.size g.p3.st) hwf hq
+    (hinis a.b.size g.p3.st) hwf hctx hq hlaid
 
 end ConLecheX86.F2.Compose.FrPost.HqJ5AtTop

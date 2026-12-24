@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F11.Drv.PushersSpec
 import ConLecheX86.F2.Prove.F11.G2.EnvForms
 import ConLecheX86.Prove.F11.Drv.CheckIndsCode
-import ConLecheX86.Prove.F11.Drv.ConsRecsBareCode
 import ConLecheX86.M4b.BlockTail
 import ConLecheX86.M4b.BlockInstall
 import ConLecheX86.F2.Prove.Env.Base

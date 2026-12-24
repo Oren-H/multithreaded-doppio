@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Store.WordRd
 import ConLecheX86.F2.Prove.F11.G4T.K53Entry
 import ConLecheX86.F2.Prove.F11.G4T.K53ECuts
 import ConLecheX86.F2.Prove.F11.G4T.K53EMacros
@@ -45,7 +46,6 @@ import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Prove.F11.G4T.MajorOfModel
 import ConLecheX86.F2.Prove.F11.TierLendE
 import ConLecheX86.F2.Prove.F11.WalkArena
-import ConLecheX86.F2.Prove.F9.LpsEq
 import ConLecheX86.F2.Store.Views2
 
 open Kraken.X64
@@ -174,7 +174,7 @@ theorem e_fillE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.k
     case hacc =>
       simp only [F5.Spine.spineFillC2, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h15']
-      refine ⟨RdOK.of_wr himg.acc.1.2.1, ?_⟩
+      refine ⟨himg.acc.1.2.1, ?_⟩
       exact hracc1.2.2.2.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
     case hstk => exact hstk
     case hend => intro ra' a' s' hg' _; exact hg'.elim
@@ -238,7 +238,7 @@ theorem e_fillE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.k
         case hacc =>
           simp only [F5.Spine.spineFillC2, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           rw [h15']
-          refine ⟨RdOK.of_wr himg.acc.1.2.1, ?_⟩
+          refine ⟨himg.acc.1.2.1, ?_⟩
           exact hracc2.2.2.2.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
         case hstk => exact hstk
         case hend => intro ra' a' s' hg' _; exact hg'.elim
@@ -341,7 +341,7 @@ theorem e_spineE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.
     exact ⟨himg.rep.1, hlw, hw40⟩
   case hacc =>
     simp only [F5.Spine.spineLenC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [h15']; exact RdOK.of_wr himg.acc.1.2.1
+    rw [h15']; exact himg.acc.1.2.1
   case hstk => exact hstk
   case hend => intro ra' a' s' hg' _; exact hg'.elim
   case hret =>
@@ -363,7 +363,7 @@ theorem e_spineE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.
       rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by decide))]; exact hmd32
     case hacc =>
       simp only [F5.Spine.spineLenC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      rw [h15']; exact RdOK.of_wr himg.acc.1.2.1
+      rw [h15']; exact himg.acc.1.2.1
     case hstk => exact hstk
     case hend => intro ra' a' s' hg' _; exact hg'.elim
     case hret =>
@@ -390,7 +390,7 @@ theorem e_spineE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.
       have hidm : s3.regs.rdx.toBitVec.toNat < x2.img.us.length := by rw [hdx3]; omega
       have hidm1 : s3.regs.rdx.toBitVec.toNat + 2 < x2.img.us.length := by rw [hdx3]; omega
       have hacc' : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
-        rw [h15']; exact RdOK.of_wr himg.acc.1.2.1
+        rw [h15']; exact himg.acc.1.2.1
       have hc2 : k2 < 2 ^ 32 := by
         have : k2 ≤ lw := by simpa using e_numArgs_le hwf (lw + 1) (Nat.lt_succ_self _) hk2
         exact Nat.lt_of_le_of_lt this hlw32
@@ -398,7 +398,17 @@ theorem e_spineE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.
         e_args_live hwf (lw + 1) (Nat.lt_succ_self _) (by simp) hAl
       have hliveM : AllLiveH σ2.store ma :=
         e_args_live hwf (x.a.majDom + 1) (Nat.lt_succ_self _) (by simp) hAm
+      xstep 2
+      have aL : RdOK (s.regs.r15.toBitVec + s2.regs.rdx.toBitVec * 4#64) 1 := ConLecheX86.F2.Prove.Store.WordRd.acc_unitR0 hacc' (by omega)
+      have aM : RdOK (s.regs.r15.toBitVec + s3.regs.rdx.toBitVec * 4#64) 1 := ConLecheX86.F2.Prove.Store.WordRd.acc_unitR0 hacc' (by omega)
+      have aL2 : RdOK (s.regs.r15.toBitVec + s2.regs.rdx.toBitVec * 4#64 + 8#64) 4 := ConLecheX86.F2.Prove.Store.WordRd.acc_unitR (c := 8) hacc' (by omega) (by decide)
+      have aM2 : RdOK (s.regs.r15.toBitVec + s3.regs.rdx.toBitVec * 4#64 + 8#64) 4 := ConLecheX86.F2.Prove.Store.WordRd.acc_unitR (c := 8) hacc' (by omega) (by decide)
+      refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.FixRun.rd_tagU (a := s.regs.r15.toBitVec) (idx := s2.regs.rdx.toBitVec) (us := x2.img.us) (by xent) hidl) (fun rdL => ?_)
+      refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.FixRun.rd_tagU (a := s.regs.r15.toBitVec) (idx := s3.regs.rdx.toBitVec) (us := x2.img.us) (by xent) hidm) (fun rdM => ?_)
+      refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_u32 (a := s.regs.r15.toBitVec) (idx := s2.regs.rdx.toBitVec) (us := x2.img.us) (c := 8) (j := s2.regs.rdx.toBitVec.toNat + 2) (by xent) rfl rfl hidl1) (fun rdL2 => ?_)
+      refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_u32 (a := s.regs.r15.toBitVec) (idx := s3.regs.rdx.toBitVec) (us := x2.img.us) (c := 8) (j := s3.regs.rdx.toBitVec.toNat + 2) (by xent) rfl rfl hidm1) (fun rdM2 => ?_)
       xrun hk
+      all_goals clear rdL rdM rdL2 rdM2 aL aM aL2 aM2
       ·
         rename_i hne
         rw [hdx2] at hne
@@ -539,7 +549,7 @@ theorem e_tstE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.k5
   by_cases heq : G0.cells32 ew = G0.cells32 et
   · have het' : et = ew := (e_cells32_inj hwf.toWF hwf.toWF hlew hlet heq).symm
     rw [if_pos heq] at hrax
-    xrun hk
+    xstep 2
     · rename_i hz
       rw [hrax] at hz
       exact absurd hz (by decide)
@@ -550,7 +560,7 @@ theorem e_tstE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.k5
       xsep hm
   · rw [if_neg heq] at hrax
     have hne : ew ≠ et := fun h => heq (h ▸ rfl)
-    xrun hk
+    xstep 2
     · rename_i hz
       xcut (.fls σ2 x2 φ2 rt2 w)
       · exact ⟨⟨hsp, hbx, hbp, h14, h15, (by first | rfl | exact hdf), hkept⟩, hfix,
@@ -886,7 +896,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.
     exact ⟨⟨hwfI, by rw [T.store_eq]; exact hrep.1.arena⟩, by rw [hr9hi]; exact hfI, hroom⟩
   case hacc =>
     simp only [ConLecheX86.F2.Prove.F11.G0.stripPisC, ConLecheX86.F2.Prove.F11.G0.stripListC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨by rw [h15]; exact RdOK.of_wr hka.1.2.1, by rw [h14]; exact hra⟩
+    exact ⟨by rw [h15]; exact hka.1.2.1, by rw [h14]; exact hra⟩
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 152#64 - 8)
     have e0 : s.regs.rsp.toBitVec - 152#64 - 8 - BitVec.ofNat 64 0 - (s.regs.rsp.toBitVec - 160#64) =

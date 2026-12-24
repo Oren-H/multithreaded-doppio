@@ -42,11 +42,12 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.Prove.F11.Blk.Install
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -66,9 +67,6 @@ open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G2 ConLecheX86.F2.P
 variable [XHost]
 
 /-! ## The text -/
-
-omit [XHost] in
-theorem code_eq_text2 : ConLecheX86.Prove.F11.Blk.IPfx.code = ConLecheX86.Text.F2.fn.ib_install_prefix := by rfl
 
 /-! ## Helpers -/
 
@@ -610,10 +608,11 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Blk.IPfx.code k) (
         hres1 hres2 hres3
       have hlen := nwFold_length g.ws g.x1.img.us (yOf W K I hI hN a Bg g).offs
       have hG : F2.Prove.F7.Geom g.x1.img (yOf W K I hI hN a Bg g).img' :=
-        ⟨hlen, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩
+        ⟨hlen, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
       have hsame := F2.Prove.Env.Block.instAll_same2 a.a.wk a.a.cs (a.σ.store, a.a.E)
       have hExt : a.σ.store.Ext (ConLecheX86.Prove.Env.Block.instAll a.a.wk a.a.cs (a.σ.store, a.a.E)).1 :=
-        ⟨fun h ent hh => by rw [hsame.1]; exact hh, Nat.le_of_eq hsame.2.2.1.symm, hsame.2.2.2.1⟩
+        ⟨fun h ent hh => by rw [hsame.1]; exact hh, Nat.le_of_eq hsame.2.2.1.symm, hsame.2.2.2.1,
+          ConLecheX86.Prove.Env.Block.instAll_ctx a.a.wk a.a.cs (a.σ.store, a.a.E)⟩
       have hpk_x : ConLecheX86.F2.Prove.F7.KPadsKept a.σ.store
           (ConLecheX86.Prove.Env.Block.instAll a.a.wk a.a.cs (a.σ.store, a.a.E)).1 a.x.img
           (yOf W K I hI hN a Bg g).img' := by
@@ -706,15 +705,5 @@ theorem ipfx_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Blk.IPfx.
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
 end Proof
-
-theorem ib_install_prefix_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_install_prefix k)
-    (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState) (hI : I = indCtxK K I.checkConstantVal false)
-    (hN : ∀ S B x, SepProp.NoRO (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
-    (Bg : InstBridge W) (nd nc : Nat) (hnc : 64 + nc ≤ nd)
-    (hPT : (ConLecheX86.F2.Prove.F11.G2.ovlPopToICN (envTier W K I hI hN) nc).Meets 0 (Kraken.Labels.label! "ovl_pop_to"))
-    (hCM1 : crecMakeEnvC.Meets 0 (Kraken.Labels.label! "ib_crec_make"))
-    (hEB : F2.Prove.Env.InstallBlock.blockC.Meets 16 (Kraken.Labels.label! "env_install_block")) :
-    (installPrefixIC W K I hI hN nd).Meets 0 (Kraken.Labels.label! "ib_install_prefix") :=
-  ipfx_meets_code W K I hI hN nd (code_eq_text2 ▸ hk) Bg nc hnc hPT hCM1 hEB
 
 end ConLecheX86.F2.Prove.F11.Blk.IPfx

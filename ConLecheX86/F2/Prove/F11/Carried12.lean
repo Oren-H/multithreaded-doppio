@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.OutAll
 import ConLecheX86.Prove.F11.RecKExp
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
+import ConLecheX86.Prove.F11.OutAllText
+import ConLecheX86.Prove.F11.RecKExpText
 
 open Kraken.X64
 

@@ -175,7 +175,7 @@ theorem fuel_top (h : CPre V f x t σc xc φc s) : φc ≤ fuelTop := by
 
 /-- The arena is readable. -/
 theorem rdB (h : CPre V f x t σc xc φc s) : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by
-  rw [B_eq h]; exact RdOK.of_wr (kacc h).1.2.1
+  rw [B_eq h]; exact (kacc h).1.2.1
 
 /-- The H area is readable. -/
 theorem rdH (h : CPre V f x t σc xc φc s) : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * xc.hs.length) := by
@@ -193,7 +193,7 @@ theorem rdSlot (h : CPre V f x t σc xc φc s) (j : Nat) (hj : j < xc.hs.length)
 /-- The frame's three words and the return cell are readable. -/
 theorem rdF (h : CPre V f x t σc xc φc s) : RdOK s.regs.rsp.toBitVec (24 + 8) := by
   obtain ⟨hsp24, -, -, -, -, -, -, -, -, -, hlim, harea, hlo, -⟩ := h
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   obtain ⟨hr, -⟩ : StackAt 24 t.regs.rsp.toBitVec := harea.guard (by omega)
   rw [hsp24]; exact hr
 
@@ -222,7 +222,7 @@ theorem call_go {β γ : Type} {regs : RState → β → MachineData → Prop} {
   have h15' := B_eq hpre
   obtain ⟨hsp24, hdf, hkept, h13, h14, h15, hr12, hS, hB, hal, hlim, harea, hlo, hφn, hφt, hrep, hG, hX, hΦ, hX_pk,
     hacc⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
     rw [hsp24, sub24_8 _ h32]; exact harea.below (by omega)
@@ -262,7 +262,7 @@ theorem ret3 {f : Nat} {x : KArgs V HD} {R : SepProp} {ra : Int64} {t s st : Mac
     (hm : st.dmem ⊨ CMem V x R ra t xc φc) :
     (reduceByteC V K f).Outcome 0 x R ra t ⟨st, ra⟩ := by
   obtain ⟨hsp24, -, -, k13, k14, k15, -, -, -, -, hlim, harea, hlo, -, -, hrep, hG, hX, hΦ, hX_pk, -⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by omega
   refine rmC.out_ret V v σc xc φc ?_ hdf ⟨hbx, hbp, h12, h13.trans k13, h14.trans k14, h15.trans k15⟩ hkept
     ⟨hrun, hres, hrep, hG, hX, hΦ, hX_pk⟩ ?_

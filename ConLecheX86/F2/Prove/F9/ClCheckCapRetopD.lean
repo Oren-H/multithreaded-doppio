@@ -42,6 +42,16 @@ private theorem rt_liveE {v : ConLecheX86.Model.Handle} (h : ConLecheX86.Prove.F
     (fun g _ => ConLecheX86.Link.retop_node? hwf t c g) rfl]
   exact h
 
+private theorem rt_stays {v : ConLecheX86.Model.Handle} (h : ConLecheX86.Prove.F7.LiveE st v) :
+    (st.restrict (fun g => decide (g < st.top)) t c).viewE? v = st.viewE? v ∧ (st.restrict (fun g => decide (g < st.top)) t c).lbr v = st.lbr v := by
+  refine ⟨ConLecheX86.Link.viewE_congr (K := fun _ => true) (fun g _ => ConLecheX86.Link.retop_node? hwf t c g) rfl, ?_⟩
+  obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp h
+  have hlt : v < st.top := by
+    obtain ⟨ent, he, -⟩ := ConLecheX86.Prove.Store.node?_eq_some (ConLecheX86.Link.node?_of_viewE hw)
+    exact hwf.lt_top he
+  unfold Store.lbr
+  rw [ConLecheX86.Link.restrict_hdrD st (fun g => decide (g < st.top)) t c (g := v) (decide_eq_true hlt)]
+
 private theorem rt_decCV :
     (st.restrict (fun g => decide (g < st.top)) t c).decCV = st.decCV := by
   funext cv
@@ -104,13 +114,16 @@ private theorem rt_findV (V : EnvV) {n : ConLecheX86.Model.Handle} (hn : n < st.
   unfold EnvV.findV
   rw [rt_findH t c hwf V.base hn]
 
-/-- **`RBase` at the retopped store**: the view decodes and finds as before (every name handle is below the
+/-- The view's facts at the retopped store: the view decodes and finds as before (every name handle is below the
 top), the R bits are a subset of the old ones with the same decodes, the name words are the old ones or 0, and the
 literal flags are the old ones. -/
-private theorem rt_rbase {fe : EnvV} (h : ConLecheX86.Prove.View.RBase st fe) :
-    ConLecheX86.Prove.View.RBase (st.restrict (fun g => decide (g < st.top)) t c) fe := by
-  obtain ⟨env, hv, hr, hd, hl⟩ := h
-  refine ⟨env, ⟨?_, ?_, ?_⟩, ?_, ?_, ⟨hl.nat, hl.str⟩⟩
+private theorem rt_facts {V : EnvV} {env : ConLeche.Env} (hv : ConLecheX86.Model.EnvOKV st V env) (hr : ConLecheX86.Model.Store.ResOK env st)
+    (hd : ConLecheX86.Link.Kept.DeclRes st env) (hl : ConLecheX86.Link.Kept.LitRes st env) :
+    ConLecheX86.Model.EnvOKV (st.restrict (fun g => decide (g < st.top)) t c) V env ∧
+      ConLecheX86.Model.Store.ResOK env (st.restrict (fun g => decide (g < st.top)) t c) ∧
+      ConLecheX86.Link.Kept.DeclRes (st.restrict (fun g => decide (g < st.top)) t c) env ∧
+      ConLecheX86.Link.Kept.LitRes (st.restrict (fun g => decide (g < st.top)) t c) env := by
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ⟨hl.nat, hl.str⟩⟩
   · rw [rt_envVDecode t c hwf]
     exact hv.decode
   · intro n N hN
@@ -131,6 +144,12 @@ private theorem rt_rbase {fe : EnvV} (h : ConLecheX86.Prove.View.RBase st fe) :
       exact ⟨N, by rw [rt_decodeN t c hwf]; exact hN, hf⟩
     · exact absurd rfl hn
 
+/-- **`RBase` at the retopped store**: it speaks of the store with nothing open, which is retopped with it. -/
+private theorem rt_rbase {fe : EnvV} (h : ConLecheX86.Prove.View.RBase st fe) :
+    ConLecheX86.Prove.View.RBase (st.restrict (fun g => decide (g < st.top)) t c) fe := by
+  obtain ⟨env, hv, hr, hd, hl⟩ := h
+  exact ⟨env, rt_facts (st := st.withCtx []) t c (ConLecheX86.Link.wf_withCtx hwf []) hv hr hd hl⟩
+
 /-- **The literal basis at the retopped store**: it reads the name words of the view's well-known handles, which
 decode (`RBase`'s `WkOK`), so they lie below the top. -/
 private theorem rt_litBasis {fe : EnvV} {lr : BitVec 64} (hR : ConLecheX86.Prove.View.RBase st fe)
@@ -143,7 +162,7 @@ private theorem rt_litBasis {fe : EnvV} {lr : BitVec 64} (hR : ConLecheX86.Prove
     unfold ConLecheX86.Prove.View.foundBaseWk
     congr 1
     funext k
-    have hk : st.decodeN (fe.wk.get k) = some k.name := hv.wk k
+    have hk : st.decodeN (fe.wk.get k) = some k.name := (ConLecheX86.Link.decodeN_withCtx [] _).symm.trans (hv.wk k)
     rw [rt_findH t c hwf _ (lt_top_of_decodeN hwf hk)]
   unfold ConLecheX86.Prove.View.LitBasisWk at h ⊢
   rw [hfb, hfb, hfb]
@@ -163,7 +182,7 @@ theorem keptMore_retop {M : LMap} {fe : EnvV} {k : ConLecheX86.F2.Prove.View.Kep
     (hwf : σ.store.WF) (h : ConLecheX86.F2.Prove.View.WholeM.KeptMore M fe k σ) :
     ConLecheX86.F2.Prove.View.WholeM.KeptMore M fe k
       { σ with store := σ.store.restrict (fun g => decide (g < σ.store.top)) t c } where
-  live e sl key v hv := rt_liveE t c hwf (h.live e sl key v hv)
+  live := ⟨fun e sl key v hv => rt_liveE t c hwf (h.live.1 e sl key v hv), h.live.2.stays (fun _ _ h => h) fun hl => rt_stays t c hwf hl⟩
   wfit := h.wfit
   lsBack u v hv := by
     obtain ⟨lu, h1, h2⟩ := h.lsBack u v hv

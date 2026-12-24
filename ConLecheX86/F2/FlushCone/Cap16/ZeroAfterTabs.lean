@@ -32,11 +32,10 @@ variable [XHost] (M : LMap) {L2 : Lim2} (F11 Front : Outer L2) (Lw : Nat) {rd : 
   {RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) W}
   {promote : St L2 → DG (theOuterCM F11 Front M Lw) → St L2 → DG (theOuterCM F11 Front M Lw) → Prop}
 
-/-- **The rehash view's image is the layout's on the three hot tables** (the one link `M3Pure` does not give). -/
 def RVTabs (RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) W) : Prop :=
   ∀ S B s (g : DG (theOuterCM F11 Front M Lw)),
     (RV.img S B s g).tapp = g.w.img.tapp ∧ (RV.img S B s g).tlam = g.w.img.tlam ∧
-      (RV.img S B s g).tpi = g.w.img.tpi
+      (RV.img S B s g).tpi = g.w.img.tpi ∧ (RV.img S B s g).fl = g.w.img.fl ∧ (RV.img S B s g).old = g.w.img.old
 
 /-- **Piece (d)**: `TabsZeroOK2` at the image after the zero step, with the promotion's T_GEN. -/
 theorem tabsZero_after (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat)
@@ -51,13 +50,13 @@ theorem tabsZero_after (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOute
       (ConLecheX86.F2.Prove.Cap16.DataCM.wOfCM M F11 Front Lw S B w.s w.g w.img2 w.vi2 w.e2 w.st2) w.st2.top :=
     congrArg Prod.snd hafter
   subst hg'
-  obtain ⟨⟨-, -, -, -, hTZ⟩, -⟩ := hVQ
+  obtain ⟨⟨-, -, -, -, hTZ, -⟩, -⟩ := hVQ
   obtain ⟨hTC, -⟩ := hM2
   obtain ⟨-, -, -, -, -, hok, -, -, -, -, -, -, hab, hlb, hpb, hal, hll, hpl, -⟩ := hPP
   have hgen : GenOKx w.st2 w.vi2.gen := by
     obtain ⟨⟨⟨-, hg, -⟩, -⟩, -⟩ := hok
     exact hg
-  obtain ⟨hRa, hRl, hRp⟩ := hRV S B w.s w.g
+  obtain ⟨hRa, hRl, hRp, -⟩ := hRV S B w.s w.g
   refine TabsZeroOK2.of_geom_gen hTZ ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ hgen.lg_ge3 hgen.al8 hgen.nowrap
   · exact hab.trans (hTC.base_app.1.trans (congrArg HotImg.base hRa))
   · exact hal.trans (hTC.base_app.2.trans (congrArg HotImg.lg hRa))

@@ -1,5 +1,4 @@
 import ConLecheX86.FlushCone.Prove.Cap16.RehashProbe
-import ConLecheX86.FlushCone.Prove.Cap16.PartRehash
 import ConLecheX86.Prove.Store.GenFixProof
 
 open Kraken.X64

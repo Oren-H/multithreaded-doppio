@@ -87,14 +87,4 @@ theorem cont_key_meets_code_fuel {k : Nat} (hk : XInfixAt keyCode k) {nd ndN f :
     (nckCf T nd f).Meets 0 (Kraken.Labels.label! "ib_nest_cont_key") :=
   cont_key_meets_code_res T hk hnd hndN hki hdc hcn (fun _ h _ _ _ _ => h)
 
-theorem ib_nest_cont_key_meets_fuel {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_pos k) {nd ndN f : Nat} (hnd : 72 ≤ nd)
-    (hndN : ndN + 80 ≤ cStackSlack)
-    (hki : keyInC.Meets 0 (Kraken.Labels.label! "ib_key_in"))
-    (hdc : (dsClosedKC T).Meets 0 (Kraken.Labels.label! "ib_nest_ds_closed"))
-    (hcn : (ncnCf T ndN f).Meets 0 (Kraken.Labels.label! "ib_nest_cont_new")) :
-    (nckCf T nd f).Meets 0 (Kraken.Labels.label! "ib_nest_cont_key") := by
-  obtain ⟨k2, h2⟩ := at_ib_nest_cont_key hk
-  exact cont_key_meets_code_fuel T (keyCode_eq ▸ h2) hnd hndN hki hdc hcn
-
 end ConLecheX86.F2.Prove.F11.Nest.ContKey

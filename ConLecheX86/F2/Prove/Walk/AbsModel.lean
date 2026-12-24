@@ -294,10 +294,10 @@ theorem aw1_rewalk (d : Nat) : ∀ (h : Handle) (c : Nat) (st : Store) (r : Hand
     split at hrun
     · rename_i hcut
       cases hrun
-      rw [absCut_ext hx2 hv hd d, ite_eq_left hcut]
+      rw [absCut_ext hwf hx2 hv hd d, ite_eq_left hcut]
     · rename_i hcut
       have hg := aw1_grows d x c st r st1 hwf hd hrun
-      rw [absCut_ext (hg.2.1.trans hx2) hv hd d, ite_eq_right hcut]
+      rw [absCut_ext hwf (hg.2.1.trans hx2) hv hd d, ite_eq_right hcut]
       exact ih x hx c st r st1 hwf hd hrun st2 hx2 hwf2
   intro c st r st1 hwf hd hrun st2 hx2 hwf2
   have hg := aw1_grows d h c st r st1 hwf hd hrun
@@ -702,12 +702,12 @@ theorem abs1Go_top (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Handle} (hd 
 then `aw1`. -/
 theorem abs1W_eq (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Handle} (hd : (st.decodeE e).isSome)
     (d k : Nat) :
-    abs1WF2 p st e d k = if absCut st d e then some (e, st) else if k < absLim then aw1 d e k st else none := by
+    abs1WF2 p st e d k = if absCut st d e then some (e, st) else if k < absLim ∧ d < 2 ^ 28 then aw1 d e k st else none := by
   unfold abs1WF2
   by_cases h1 : absCut st d e = true
   · rw [ite_eq_left h1, ite_eq_left h1]
   · rw [ite_eq_right h1, ite_eq_right h1]
-    by_cases h2 : k < absLim
+    by_cases h2 : k < absLim ∧ d < 2 ^ 28
     · rw [ite_eq_left h2, ite_eq_left h2]; exact abs1Go_top p hwf hd d k
     · rw [ite_eq_right h2, ite_eq_right h2]
 
@@ -971,10 +971,10 @@ theorem awr_rewalk (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store) (r : Ha
     split at hrun
     · rename_i hcut
       cases hrun
-      rw [absCut_ext hx2 hv hd d, ite_eq_left hcut]
+      rw [absCut_ext hwf hx2 hv hd d, ite_eq_left hcut]
     · rename_i hcut
       have hg := awr_grows d k x c st r st1 hwf hd hrun
-      rw [absCut_ext (hg.2.1.trans hx2) hv hd d, ite_eq_right hcut]
+      rw [absCut_ext hwf (hg.2.1.trans hx2) hv hd d, ite_eq_right hcut]
       exact ih x hx c st r st1 hwf hd hrun st2 hx2 hwf2
   intro c st r st1 hwf hd hrun st2 hx2 hwf2
   have hg := awr_grows d k h c st r st1 hwf hd hrun
@@ -1380,7 +1380,7 @@ cursor bound, then `awr`. -/
 theorem absRangeW_eq (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Handle} (hd : (st.decodeE e).isSome)
     (d k c : Nat) :
     absRangeWF2 p st e d k c = if k = 0 then some (e, st) else if absCut st d e then some (e, st)
-      else if c < absLim then awr d k e c st else none := by
+      else if c < absLim ∧ d < 2 ^ 28 ∧ k < 2 ^ 28 then awr d k e c st else none := by
   unfold absRangeWF2
   by_cases h0 : k = 0
   · rw [ite_eq_left h0, ite_eq_left h0]
@@ -1388,7 +1388,7 @@ theorem absRangeW_eq (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Handle} (h
   by_cases h1 : absCut st d e = true
   · rw [ite_eq_left h1, ite_eq_left h1]
   · rw [ite_eq_right h1, ite_eq_right h1]
-    by_cases h2 : c < absLim
+    by_cases h2 : c < absLim ∧ d < 2 ^ 28 ∧ k < 2 ^ 28
     · rw [ite_eq_left h2, ite_eq_left h2]; exact absRangeGo_top p hwf hd d k c
     · rw [ite_eq_right h2, ite_eq_right h2]
 

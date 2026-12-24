@@ -275,7 +275,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt eraseCode k) {nd : Nat} (hnd : 80 ≤ 
     have hrl := x.rl.isLt
     xcut (.loop [] x.σ x.x x.φ ws)
     · refine ⟨⟨?_, hdi, hsi, hrax1, rfl, h140, h150, rfl, hkept⟩,
-        ⟨mapM_take_zero _ _ _, Nat.zero_le _, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+        ⟨mapM_take_zero _ _ _, Nat.zero_le _, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
           Nat.le_refl _, fun _ _ _ => rfl, fun _ hh => by simp at hh⟩,
         ⟨by rw [← h140]; exact h14, by rw [← h150]; exact h15, hlive, hws1, hws2, hn32, hφ, hlim,
           hsp' ▸ hneed', hroom, hroom', hka, hra, hsp' ▸ harea, hsp' ▸ hal, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩⟩
@@ -311,14 +311,5 @@ theorem erase_meets_codeE {k : Nat} (hk : XInfixAt eraseCode k) {nd ndr : Nat} (
       | .entry => r_entryE T hk (by omega) ha x R ra t
       | .loop vs σi xi φi src => r_loopE T hk hnd hr x R ra t vs σi xi φi src)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc, hstk⟩ hmem
-
-theorem ib_target_k53_erase_meetsE {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_k53 k)
-    {nd ndr : Nat} (hnd : 80 + ndr ≤ nd)
-    (ha : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hr : (replaceEraseK T ndr).Meets 0 (Kraken.Labels.label! "ib_replace_fvars")) :
-    (eraseEC T nd).Meets 0 (Kraken.Labels.label! "ib_target_k53_erase") := by
-  have h := code_eq_text ▸ hk
-  rw [code_split] at h
-  exact erase_meets_codeE T h.append_right.append_left hnd ha hr
 
 end ConLecheX86.F2.Prove.F11.G4T.K53Erase

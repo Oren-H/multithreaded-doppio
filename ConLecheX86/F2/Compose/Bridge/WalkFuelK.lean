@@ -33,7 +33,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
   ConLecheX86.Prove.F7 ConLecheX86.Prove.View ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F11
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Compose.Bridge.RfvK (keptOf keptOK_walk kept_walkLen kept_stamps)
+open ConLecheX86.F2.Compose.Bridge.RfvK (keptOf)
 
 namespace ConLecheX86.F2.Compose.Bridge.WalkFuelK
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge

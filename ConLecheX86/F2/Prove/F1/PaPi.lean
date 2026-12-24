@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PaPi
 import ConLecheX86.F2.Prove.F1.ApplySteps
 import ConLecheX86.F2.Prove.Store.MakerC
@@ -23,24 +22,7 @@ open ConLecheX86.F2.Prove.F1.Apply
 namespace ConLecheX86.F2.Prove.F1.PaPi
 open_if_ns ConLecheX86.Prove.F1.PaPi
 
-theorem code_eq_text : ConLecheX86.Prove.F1.PaPi.code = ConLecheX86.Text.Version14.fn.pa_pi := by rfl
-
 variable [XHost]
-
-abbrev paPiC (V : Tables2) : Contract (Args V ExprRec) := applyC V exprEntryF2 ConLecheX86.Prove.F1.PaPi.regs
-
-def cuts (V : Tables2) (dg : Nat) (x : Args V ExprRec) (R : SepProp) (ra : Int64) (t : MachineData) :
-    Cuts ConLecheX86.Prove.F1.PaPi.Cut where
-  lab | .entry => "pa_pi"
-  pre
-    | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (paPiC V).args x s ∧ (paPiC V).acc x s ∧
-        StackAt (dg + 16) s.regs.rsp.toBitVec
-  mem
-    | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dg + 16)) (dg + 16) ∗ ((paPiC V).pre x t.noMem ∗ R))
-  meas
-    | .entry => fun _ => 0
 
 open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.Prove.F1.Apply (IdCells wpS_open2 any_absorb)

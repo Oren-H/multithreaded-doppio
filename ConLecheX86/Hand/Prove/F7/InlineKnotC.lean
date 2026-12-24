@@ -53,7 +53,7 @@ theorem fill_exit_knot {β : Type} {L : String} {rest : Program} {k e : Nat}
     hrcx hrdx hrsi hk1 hnum hrep.1 hold hbuf ?_ hwr ?_ ?_
   · show RdOK s.regs.r15.toBitVec (4 * x.img.us.length)
     rw [h15]
-    exact RdOK.of_wr hacc.1.2.1
+    exact hacc.1.2.1
   · intro m hm
     refine Satisfies.mono ?_ (hmem m hm)
     simp only [fa, KAt, KCells, ConLecheX86.Prove.Store.StoreCells2, ConLecheX86.Prove.F7.p32_eq]

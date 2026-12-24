@@ -12,7 +12,7 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.Drv.ClsCtor
 
 open ConLecheX86.Prove.F11.Blk.RbCut.RbmAux (bind_ok bind_run pure_ok tagOf_fwd getAppFn_fwd stripPis_fwd)
-open ConLecheX86.Prove.F11.G4.P4.BlockModel (Ok ok_bind ok_bind' ok_pure ok_fail ok_failDanglingE ok_mono)
+open ConLecheX86.Prove.F11.G4.P4.BlockModel (Ok ok_bind ok_bind' ok_pure ok_fail ok_failDanglingE)
 
 variable {σ : Type} [IndCtx σ]
 

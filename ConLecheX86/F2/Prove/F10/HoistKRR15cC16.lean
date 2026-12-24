@@ -445,7 +445,20 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
   have hopsM : ∀ i ∈ opsL x, i < x.o.m := fun i hi => opsF_lt hi
   simp only [fr, bodyC, OrderCells, areaC]
   rw [← hrsi, ← hrdi, ← hr8]
-  xrun hk
+  have E0 := fun (_ : Unit) => (⟨⟨hx34, htgeq, hos, hbx, hbp, hr12, hr8, hrdi, hrsi⟩, ⟨hrdx, hcs, hsp, h14, h15, hdf,
+      hm6, hmn, hn28⟩, ⟨htop, hmle, hv10, hv26, hfit, hixl, htsl, hosl, hvsl⟩, ⟨hskl, hcsl, hlg31, hts, hAw, hOw,
+      hoOff, htOff, hOldW⟩, ⟨hTW, hclen, hrdxn, hcsm, hosm, htsm, hbple, b4, jcb⟩, ⟨jcp, hrbx1, hrbp1, hr12c, hopl,
+      hops18⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+  clear hx34 htgeq hos hbx hbp hr12 hr8 hrdi hrsi hrdx hcs hsp h14 h15 hdf hm6 hmn hn28 htop hmle hv10 hv26 hfit hixl
+    htsl hosl hvsl hskl hcsl hlg31 hts hAw hOw hoOff htOff hOldW hTW hclen hrdxn hcsm hosm htsm hbple b4 jcb jcp hrbx1
+    hrbp1 hr12c hopl hops18
+  xrun hk stops ["pr_hoist__m_self"]
+  all_goals obtain ⟨⟨hx34, htgeq, hos, hbx, hbp, hr12, hr8, hrdi, hrsi⟩, ⟨hrdx, hcs, hsp, h14, h15, hdf, hm6, hmn,
+              hn28⟩, ⟨htop, hmle, hv10, hv26, hfit, hixl, htsl, hosl, hvsl⟩, ⟨hskl, hcsl, hlg31, hts, hAw, hOw, hoOff,
+              htOff, hOldW⟩, ⟨hTW, hclen, hrdxn, hcsm, hosm, htsm, hbple, b4, jcb⟩, ⟨jcp, hrbx1, hrbp1, hr12c, hopl,
+              hops18⟩⟩ := E0 ()
   ·
     rename_i heq
     have hpM : s.regs.rbx.toBitVec.toNat = x.o.m := by rw [heq]; exact hrdxn
@@ -464,6 +477,7 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
       xsep hm
     · show 0 < _
       omega
+  rotate_right
   ·
     rename_i hne hne12 heqo _ _ _ _
     have hlt : s.regs.rbx.toBitVec.toNat < x.o.m := by
@@ -541,7 +555,21 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
     have hvP : im.os.getD (BitVec.toNat (s.regs.rbx.toBitVec * 4#64) / 4) (0 : BitVec 32)
         = x.o.cells.getD s.regs.rbx.toBitVec.toNat (0 : BitVec 32) := by
       rw [jcb]; exact x15c_take_getK _ _ _ _ _ hos hlt
+    have E1 := fun (_ : Unit) => (⟨⟨hx34, htgeq, hos, hbx, hbp, hr12, hr8, hrdi, hrsi⟩, ⟨hrdx, hcs, hsp, h14, h15,
+        hdf, hm6, hn28, htop⟩, ⟨hmle, hv10, hv26, hfit, hixl, htsl, hosl, hvsl, hskl⟩, ⟨hcsl, hlg31, hts, hAw, hOw,
+        hoOff, htOff, f144, f160⟩, ⟨hclen, h12le, i384, i384b, hrdxn, hbple, b4, jcp, hrbx1⟩, ⟨hrbp1, hr12c, hopl,
+        hops18, hne, heq12, hcl, hpn, hnf⟩, ⟨hR12, eP, hvP⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _) ∧ (_ ∧ _ ∧ _))
+    clear hx34 htgeq hos hbx hbp hr12 hr8 hrdi hrsi hrdx hcs hsp h14 h15 hdf hm6 hn28 htop hmle hv10 hv26 hfit hixl
+      htsl hosl hvsl hskl hcsl hlg31 hts hAw hOw hoOff htOff f144 f160 hclen h12le i384 i384b hrdxn hbple b4 jcp hrbx1
+      hrbp1 hr12c hopl hops18 hne heq12 hcl hpn hnf hR12 eP hvP
     xrun hk
+    all_goals obtain ⟨⟨hx34, htgeq, hos, hbx, hbp, hr12, hr8, hrdi, hrsi⟩, ⟨hrdx, hcs, hsp, h14, h15, hdf, hm6, hn28,
+                htop⟩, ⟨hmle, hv10, hv26, hfit, hixl, htsl, hosl, hvsl, hskl⟩, ⟨hcsl, hlg31, hts, hAw, hOw, hoOff,
+                htOff, f144, f160⟩, ⟨hclen, h12le, i384, i384b, hrdxn, hbple, b4, jcp, hrbx1⟩, ⟨hrbp1, hr12c, hopl,
+                hops18, hne, heq12, hcl, hpn, hnf⟩, ⟨hR12, eP, hvP⟩⟩ := E1 ()
     ·
       rename_i hT0
       have hpn : tg[s.regs.rbx.toBitVec.toNat]? = none :=
@@ -624,7 +652,21 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
     have hvP : im.os.getD (BitVec.toNat (s.regs.rbx.toBitVec * 4#64) / 4) (0 : BitVec 32)
         = x.o.cells.getD s.regs.rbx.toBitVec.toNat (0 : BitVec 32) := by
       rw [jcb]; exact x15c_take_getK _ _ _ _ _ hos hlt
+    have E3 := fun (_ : Unit) => (⟨⟨hx34, htgeq, hos, hbx, hbp, hr12, hr8, hrdi, hrsi⟩, ⟨hrdx, hcs, hsp, h14, h15,
+        hdf, hm6, hn28, htop⟩, ⟨hmle, hv10, hv26, hfit, hixl, htsl, hosl, hvsl, hskl⟩, ⟨hcsl, hlg31, hts, hAw, hOw,
+        hoOff, htOff, f144, f160⟩, ⟨hclen, h12le, i384, i384b, hrdxn, hbple, b4, jcp, hrbx1⟩, ⟨hrbp1, hr12c, hopl,
+        hops18, hne, hne12, hneo, hcl, hw⟩, ⟨hpn, hnf, hR12, eP, hvP⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hx34 htgeq hos hbx hbp hr12 hr8 hrdi hrsi hrdx hcs hsp h14 h15 hdf hm6 hn28 htop hmle hv10 hv26 hfit hixl
+      htsl hosl hvsl hskl hcsl hlg31 hts hAw hOw hoOff htOff f144 f160 hclen h12le i384 i384b hrdxn hbple b4 jcp hrbx1
+      hrbp1 hr12c hopl hops18 hne hne12 hneo hcl hw hpn hnf hR12 eP hvP
     xrun hk
+    all_goals obtain ⟨⟨hx34, htgeq, hos, hbx, hbp, hr12, hr8, hrdi, hrsi⟩, ⟨hrdx, hcs, hsp, h14, h15, hdf, hm6, hn28,
+                htop⟩, ⟨hmle, hv10, hv26, hfit, hixl, htsl, hosl, hvsl, hskl⟩, ⟨hcsl, hlg31, hts, hAw, hOw, hoOff,
+                htOff, f144, f160⟩, ⟨hclen, h12le, i384, i384b, hrdxn, hbple, b4, jcp, hrbx1⟩, ⟨hrbp1, hr12c, hopl,
+                hops18, hne, hne12, hneo, hcl, hw⟩, ⟨hpn, hnf, hR12, eP, hvP⟩⟩ := E3 ()
     ·
       rename_i hT0
       have hpn : tg[s.regs.rbx.toBitVec.toNat]? = none :=
@@ -709,7 +751,21 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
     have hvP : im.os.getD (BitVec.toNat (s.regs.rbx.toBitVec * 4#64) / 4) (0 : BitVec 32)
         = x.o.cells.getD s.regs.rbx.toBitVec.toNat (0 : BitVec 32) := by
       rw [jcb]; exact x15c_take_getK _ _ _ _ _ hos hlt
+    have E5 := fun (_ : Unit) => (⟨⟨hx34, htgeq, hos, hbx, hbp, hr12, hr8, hrdi, hrsi⟩, ⟨hrdx, hcs, hsp, h14, h15,
+        hdf, hm6, hn28, htop⟩, ⟨hmle, hv10, hv26, hfit, hixl, htsl, hosl, hvsl, hskl⟩, ⟨hcsl, hlg31, hts, hAw, hOw,
+        hoOff, htOff, f144, f160⟩, ⟨hclen, h12le, i384, i384b, hrdxn, hbple, b4, jcp, hrbx1⟩, ⟨hrbp1, hr12c, hopl,
+        hops18, hne, hne12, heqo, hbz, hcl⟩, ⟨hw, hmemc, hcM, hpc, hpin, hnf, hR12, eP, hvP⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hx34 htgeq hos hbx hbp hr12 hr8 hrdi hrsi hrdx hcs hsp h14 h15 hdf hm6 hn28 htop hmle hv10 hv26 hfit hixl
+      htsl hosl hvsl hskl hcsl hlg31 hts hAw hOw hoOff htOff f144 f160 hclen h12le i384 i384b hrdxn hbple b4 jcp hrbx1
+      hrbp1 hr12c hopl hops18 hne hne12 heqo hbz hcl hw hmemc hcM hpc hpin hnf hR12 eP hvP
     xrun hk
+    all_goals obtain ⟨⟨hx34, htgeq, hos, hbx, hbp, hr12, hr8, hrdi, hrsi⟩, ⟨hrdx, hcs, hsp, h14, h15, hdf, hm6, hn28,
+                htop⟩, ⟨hmle, hv10, hv26, hfit, hixl, htsl, hosl, hvsl, hskl⟩, ⟨hcsl, hlg31, hts, hAw, hOw, hoOff,
+                htOff, f144, f160⟩, ⟨hclen, h12le, i384, i384b, hrdxn, hbple, b4, jcp, hrbx1⟩, ⟨hrbp1, hr12c, hopl,
+                hops18, hne, hne12, heqo, hbz, hcl⟩, ⟨hw, hmemc, hcM, hpc, hpin, hnf, hR12, eP, hvP⟩⟩ := E5 ()
     ·
       rename_i hT0
       have hpn : tg[s.regs.rbx.toBitVec.toNat]? = none :=

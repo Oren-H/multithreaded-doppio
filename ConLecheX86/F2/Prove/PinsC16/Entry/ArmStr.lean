@@ -5,7 +5,6 @@ import ConLecheX86.F2.Prove.PinsC16.MkWhole
 import ConLecheX86.F2.Prove.Store.GenMakers2
 import ConLecheX86.F2.Prove.Store.FixMakersLN2
 import ConLecheX86.Prove.Store.MkApp
-import ConLecheX86.Prove.Pins.Entry.ArmStr
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Pins.Fresh
@@ -36,8 +35,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 
 namespace ConLecheX86.F2.Prove.PinsC16.Entry.ArmStr
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16 ConLecheX86.Prove.PinsC16.Entry
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes StoreEnvOK TabDec WholeNext decodeN_old decodeN_top_name intern_decl intern_ext name_word_lt node_of_viewN node_span pnBlobC pnEntryC pnIdnameC viewN_of_decodeN whole_of_bvar whole_of_gen whole_of_hot whole_of_llist whole_of_mkApp whole_of_mkLam whole_of_mkPi
-open ConLecheX86.Prove.Pins.Entry.ArmStr
+open ConLecheX86.Prove.Pins hiding DeclLive EntArgs Env EnvCells StoreEnvOK TabDec WholeNext intern_decl intern_ext name_word_lt node_of_viewN node_span viewN_of_decodeN
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 open ConLecheX86.Prove.F1 ConLecheX86.F2.Prove.PinsC16.Entry
@@ -342,14 +340,25 @@ end ConLecheX86.F2.Prove.PinsC16.Entry.ArmStr
 
 namespace ConLecheX86.F2.Prove.PinsC16.Entry
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16 ConLecheX86.Prove.PinsC16.Entry
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes StoreEnvOK TabDec WholeNext decodeN_old decodeN_top_name intern_decl intern_ext name_word_lt node_of_viewN node_span pnBlobC pnEntryC pnIdnameC viewN_of_decodeN whole_of_bvar whole_of_gen whole_of_hot whole_of_llist whole_of_mkApp whole_of_mkLam whole_of_mkPi
-open ConLecheX86.Prove.Pins.Entry
+open ConLecheX86.Prove.Pins hiding DeclLive EntArgs Env EnvCells StoreEnvOK TabDec WholeNext intern_decl intern_ext name_word_lt node_of_viewN node_span viewN_of_decodeN
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 open ConLecheX86.Prove.F1 ConLecheX86.F2.Prove.PinsC16.Entry.ArmStr
 open_if_ns ConLecheX86.F2.Prove.PinsC16
 
 variable [XHost]
+
+/-! ## Two sums of addresses, over variables -/
+
+omit [XHost] in
+/-- The entry's `rsp` behind the return: 56 bytes of frame and the return cell. -/
+theorem rsp_out (r : BitVec 64) : r + 64#64 = r + 56#64 + 8#64 := by bv_omega
+
+omit [XHost] in
+/-- The line's place behind `["ns",REF,STR]`. -/
+theorem ns_end (p : BitVec 64) (a b : Nat) :
+    p + BitVec.ofNat 64 (7 + a) + BitVec.ofNat 64 b + 1#64 = p + BitVec.ofNat 64 (7 + a + b + 1) := by
+  rw [BitVec.ofNat_add (7 + a + b) 1, BitVec.ofNat_add (7 + a) b, ← BitVec.add_assoc, ← BitVec.add_assoc]
 
 /-! ## The lstr arm -/
 
@@ -471,7 +480,7 @@ theorem r_lstr {k : Nat} (hk : XInfixAt code k) {G dS dI dL : Nat}
       simp only [ConLecheX86.F2.Prove.Store.InternStr.internStrC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨⟨hsok.1.img, hsok.1.gen, hsok.1.pay⟩, hbs, ?_⟩
       rw [hrax, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlen64, List.length_take, List.length_drop]
-      omega
+      exact hlen.symm
     case hacc =>
       simp only [ConLecheX86.F2.Prove.Store.InternStr.internStrC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h15, h14, hbx]
@@ -746,7 +755,7 @@ theorem r_ns {k : Nat} (hk : XInfixAt code k) {G dR dS dI dN : Nat}
         simp only [ConLecheX86.F2.Prove.Store.InternStr.internStrC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         refine ⟨⟨hok1.1.img, hok1.1.gen, hok1.1.pay⟩, hbs, ?_⟩
         rw [hrax2, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlen64, List.length_take, List.length_drop]
-        omega
+        exact hlen.symm
       case hacc =>
         simp only [ConLecheX86.F2.Prove.Store.InternStr.internStrC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         rw [h15, h14, hr13]
@@ -842,12 +851,11 @@ theorem r_ns {k : Nat} (hk : XInfixAt code k) {G dR dS dI dN : Nat}
               (hgeo1.trans (F2.Prove.Pins.WGeo.gen (img' := img1) hb1 hlg1)).trans (F2.Prove.Pins.WGeo.gen hb2 hlg2),
               fun hz => hpz2 (hpz1 (Pads.wgrow hsok.1 hwg1 hz))⟩ hm
           · show s.regs.rsp.toBitVec + 64#64 = t.regs.rsp.toBitVec + 8#64
-            rw [hrsp]; bv_omega
+            rw [hrsp]; exact rsp_out _
           · show s4.regs.rax.toBitVec ||| _ = _
             exact or_tag (c := 1) rfl h32 (by decide)
           · show s2.regs.rdx.toBitVec + 1#64 = _
             rw [hrdx2, hp2]
-            simp only [BitVec.ofNat_add]
-            bv_omega
+            exact ns_end _ n1 n2
 
 end ConLecheX86.F2.Prove.PinsC16.Entry

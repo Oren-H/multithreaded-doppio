@@ -24,6 +24,7 @@ import ConLecheX86.F2.Prove.F7.WhnfCoreCode
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.Store.WordRd
 
 open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -142,7 +143,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
       have := harea.below (n := 48) (by unfold cStackSlack at hlo; omega)
       rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 40#64 - 8#64 by bv_omega] at this
     have hB1 : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-      rw [← hB]; exact RdOK.of_wr hacc.1.2.1
+      rw [← hB]; exact hacc.1.2.1
     refine wpS_callSpineLen (ConLecheX86.F2.Prove.F7.KView.withEnv W) (F := ?F1) (by xtgt) hsl x x.x x.σ x.φ emp x.a.i ?hmem h14 h15
       hdi hlw hrep hacc harea' ?hlo8 ?hal hdf ?hret
     case hmem =>
@@ -163,7 +164,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
       have hrdx0 : s2.regs.rdx.toBitVec.toNat < x.x.img.us.length := by rw [hrdx']; omega
       simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
       simp only [hS, hB]
-      xrun hk
+      xnorm
+      refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.FixRun.rd_tagU (a := s.regs.r15.toBitVec) (idx := s2.regs.rdx.toBitVec) (us := x.x.img.us)
+        (by xent) hrdx0) fun hT => ?_
+      have hTa : RdOK (s.regs.r15.toBitVec + s2.regs.rdx.toBitVec * 4#64) 1 := ConLecheX86.F2.Prove.Store.WordRd.acc_unitR0 hB1 (by omega)
+      xstep 4
+      all_goals clear hT hTa
+      rotate_left 1
       ·
         rename_i h4
         simp only [hrdx'] at h4
@@ -186,7 +193,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
           rw [hrdx']; exact unit_val hpS hS32
         have hr13 : (BitVec.setWidth 64 (x.x.img.us.getD (s2.regs.rdx.toBitVec.toNat + 3) 0#32)).toNat = us := by
           rw [hrdx']; exact unit_val hpU hus32
+        have hrdx2 : s2.regs.rdx.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+        refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_u32 (a := s.regs.r15.toBitVec) (idx := s2.regs.rdx.toBitVec) (us := x.x.img.us) (c := 12)
+          (by xent) rfl rfl hrdx3) fun hU3 => ?_
+        refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_u32 (a := s.regs.r15.toBitVec) (idx := s2.regs.rdx.toBitVec) (us := x.x.img.us) (c := 8)
+          (by xent) rfl rfl hrdx2) fun hU2 => ?_
+        have hU3a : RdOK (s.regs.r15.toBitVec + s2.regs.rdx.toBitVec * 4#64 + 12#64) 4 :=
+          ConLecheX86.F2.Prove.Store.WordRd.acc_unitR (c := 12) hB1 (by omega) (by decide)
+        have hU2a : RdOK (s.regs.r15.toBitVec + s2.regs.rdx.toBitVec * 4#64 + 8#64) 4 :=
+          ConLecheX86.F2.Prove.Store.WordRd.acc_unitR (c := 8) hB1 (by omega) (by decide)
         try xrun hk
+        clear hU3 hU2 hU3a hU2a
         obtain ⟨args, hargs, hlen, hlargs⟩ := appArgs_of_num hrep.1.wf hna
         refine wpS_callEnvFindTable W (F := ?F2) (by xtgt) heft x x.x x.σ x.φ emp S ?hmem2 h14 h15 hrdiS hSn hrep
           hacc harea' ?hlo82 ?hal2 rfl ?hret2
@@ -207,6 +224,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
             have hans' := hans
             simp only [ConLecheX86.Prove.F7.TableAns, hft] at hans'
             have h0 : s3.regs.rax.toBitVec = 0#64 := hans'.1
+            xstep 2
+            rotate_left 1
+            · rename_i hz
+              rw [h0] at hz
+              exact absurd hz (by decide)
             xrun hk
             xend
             refine ent_ret W K (SepProp.entails_refl _) false x.σ x.x x.φ hsp' hsaved hlim hlo rfl rfl hsaved hkept
@@ -254,8 +276,26 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
             have hE := eta_bit _ capsF2.eta heta
             have hlps : ListAt x.x.env.ews x.x.env.et (ConLecheX86.Prove.Store.fld (x.x.env.ews.getD (o1 + 1) 0) 32 32)
                 cvS.lps := hcr.2.2.1
-            xstep 5
-            rotate_right
+            have d0 : (s3.regs.rdx.toBitVec + 0#64 - x.x.env.eb).toNat = 8 * o1 := by rw [BitVec.add_zero]; exact hrdxK
+            have d12 : (s3.regs.rdx.toBitVec + 12#64 - x.x.env.eb).toNat = 8 * o1 + 12 := by
+              rw [hrdx3, BitVec.add_assoc, X86WP.bv_add_sub_cancel_left, BitVec.toNat_add, BitVec.toNat_ofNat,
+                BitVec.toNat_ofNat]
+              omega
+            have hol : o1 + 1 < x.x.env.ews.length := by omega
+            have hd0 : RdOK (s3.regs.rdx.toBitVec + 0#64) 4 := hRdE.within (by rw [d0]; omega)
+            have hd12 : RdOK (s3.regs.rdx.toBitVec + 12#64) 4 := hRdE.within (by rw [d12]; omega)
+            xstep 2
+            rotate_left 1
+            refine wpS_test (RdM.mem AddrEq.base_disp
+              (X86WP.Heap.MemRd.of_words64_in_low (a := x.x.env.eb) (ws := x.x.env.ews) (w := .W32)
+                (ea := s3.regs.rdx.toBitVec + 0#64) (by xent) rfl (by rw [d0]; omega) (by rw [d0]; omega)) hd0) OpRdM.imm ?_
+            xstep 1
+            rotate_left 1
+            refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+              (X86WP.Heap.MemRd.of_words64_in_at (a := x.x.env.eb) (ws := x.x.env.ews) (w := .W32)
+                (ea := s3.regs.rdx.toBitVec + 12#64) (by xent) rfl
+                (by rw [d12, show (8 * o1 + 12) % 8 = 4 by omega]; decide) (by rw [d12]; omega)) hd12)) WrM.reg32 ?_
+            xnorm
             ·
               rename_i _ hnz _ hetaT
               rw [hrdxK, show 8 * o1 / 8 = o1 by omega] at hetaT
@@ -309,6 +349,43 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
                 rw [hrax3, BitVec.add_assoc, X86WP.bv_add_sub_cancel_left, BitVec.toNat_add, BitVec.toNat_ofNat,
                   BitVec.toNat_ofNat]
                 omega
+              have eL0 : (s3.regs.rcx.toBitVec + Lv * 8#64 + 0#64 - x.x.env.eb).toNat = 8 * lpo := by
+                rw [BitVec.add_zero]; exact eL
+              have e0 : (s3.regs.rax.toBitVec + 0#64 - x.x.env.eb).toNat = 8 * p := by rw [BitVec.add_zero]; exact hraxK
+              have hlpl : lpo < x.x.env.ews.length := by omega
+              have hppl : p + 1 < x.x.env.ews.length := by omega
+              have haL : RdOK (s3.regs.rcx.toBitVec + Lv * 8#64 + 0#64) 4 := hRdE.within (by rw [eL0]; omega)
+              have ha8 : RdOK (s3.regs.rax.toBitVec + 8#64) 4 := hRdE.within (by rw [e8]; omega)
+              have ha4 : RdOK (s3.regs.rax.toBitVec + 4#64) 4 := hRdE.within (by rw [e4]; omega)
+              have ha0 : RdOK (s3.regs.rax.toBitVec + 0#64) 4 := hRdE.within (by rw [e0]; omega)
+              have haU : RdOK (s.regs.r15.toBitVec + Uv * 4#64 + 8#64) 8 := by
+                refine hB1.within ?_
+                rw [show s.regs.r15.toBitVec + Uv * 4#64 + 8#64 - s.regs.r15.toBitVec = Uv * 4#64 + 8#64 from by
+                  rw [BitVec.add_assoc]; exact X86WP.bv_add_sub_cancel_left _ _]
+                rw [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+              refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+                (X86WP.Heap.MemRd.of_words64_in_low (a := x.x.env.eb) (ws := x.x.env.ews) (w := .W32)
+                  (ea := s3.regs.rcx.toBitVec + Lv * 8#64 + 0#64) (by xent) rfl (by rw [eL0]; omega) (by rw [eL0]; omega))
+                haL)) WrM.reg32 ?_
+              refine wpS_cmp RdM.reg64 (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+                (MemRd.of_words32_ix_u64U (a := s.regs.r15.toBitVec) (idx := Uv) (us := x.x.img.us) (c := 8)
+                  rfl rfl rfl (by decide) (by xent) hbU) haU)) ?_
+              xstep 1
+              rotate_left 1
+              refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+                (X86WP.Heap.MemRd.of_words64_in_low (a := x.x.env.eb) (ws := x.x.env.ews) (w := .W32)
+                  (ea := s3.regs.rax.toBitVec + 8#64) (by xent) rfl (by rw [e8]; omega) (by rw [e8]; omega)) ha8)) WrM.reg32 ?_
+              xstep 2
+              rotate_left 1
+              refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+                (X86WP.Heap.MemRd.of_words64_in_at (a := x.x.env.eb) (ws := x.x.env.ews) (w := .W32)
+                  (ea := s3.regs.rax.toBitVec + 4#64) (by xent) rfl
+                  (by rw [e4, show (8 * p + 4) % 8 = 4 by omega]; decide) (by rw [e4]; omega)) ha4)) WrM.reg32 ?_
+              xstep 1
+              refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+                (X86WP.Heap.MemRd.of_words64_in_low (a := x.x.env.eb) (ws := x.x.env.ews) (w := .W32)
+                  (ea := s3.regs.rax.toBitVec + 0#64) (by xent) rfl (by rw [e0]; omega) (by rw [e0]; omega)) ha0)) WrM.reg32 ?_
+              xnorm
               xrun hk
               all_goals try rw [eL, show 8 * lpo / 8 = lpo by omega] at *
               all_goals try rw [hlwU] at *
@@ -353,7 +430,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
                     (FormerSortLoop.end_any hm' (by xent))))
                 case hret3 =>
                   intro s4 φ4 hφ4 hfa hrdi4 hr94 hr104 hr114 hpfx
-                  have ue40 : s.regs.rsp.toBitVec - 40#64 + 40#64 = s.regs.rsp.toBitVec := by bv_omega
+                  have hrdiN : s4.regs.rdi.toBitVec.toNat = (tableAt x.x.env.ews p c12).ctor := (congrArg (fun r => r.toBitVec.toNat) hrdi4).trans hrdiC
+                  have ue40 : s.regs.rsp.toBitVec - 40#64 + 40#64 = s.regs.rsp.toBitVec := BitVec.sub_add_cancel _ _
                   have ue32 : s.regs.rsp.toBitVec - 40#64 + 32#64 = s.regs.rsp.toBitVec - 8#64 := by bv_omega
                   have ue24 : s.regs.rsp.toBitVec - 40#64 + 24#64 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
                   have ue16 : s.regs.rsp.toBitVec - 40#64 + 16#64 = s.regs.rsp.toBitVec - 24#64 := by bv_omega
@@ -368,6 +446,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
                     have hfa' := hfa
                     simp only [ConLecheX86.Prove.F7.FindAns, hfc2] at hfa'
                     have h0 : s4.regs.rax.toBitVec = 0#64 := hfa'.1
+                    xstep 2
+                    rotate_left 1
+                    · rename_i hz
+                      rw [h0] at hz
+                      exact absurd hz (by decide)
                     xrun hk
                     xend
                     refine ent_ret W K (pointsTo64_memRegion (s.regs.rsp.toBitVec - 40#64) sl) false x.σ x.x φ4 hsp'
@@ -404,7 +487,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
                       refine FormerSortLoop.wpS_ent ?_ (arm_found W K hk n f nd hnd ndX hndX hilp x R ra t _ φ4 hfn hv0 hls hfc hetaE
                         hlq'.symm hft hargs hnp' (by rw [hlen]; exact hna) hlargs hlw hk32 hfc2 hdec2 (Or.inl rfl)
                         (by simp [areaWs]) ⟨hgeo5.1, hgeo5.2⟩ hlimw hRdE hcr2 (fun _ => ⟨rfl, rfl⟩) ?hgA
-                        ?hbxA ?hbpA ?h12A ?h13A ?haxA ?hdxA hrep hacc hφ4 hslN)
+                        ?hbxA ?hbpA ?h12A ?h13A ?haxA ?hdxA hrep hacc hφ4 hslN hfnd hrdiN)
                       case hbxA => exact FormerSortLoop.zext32 hdi hi32
                       case hbpA => exact hsi
                       case h12A => exact hrax'.trans hlen.symm
@@ -438,7 +521,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
                         hlq'.symm hft hargs hnp' (by rw [hlen]; exact hna) hlargs hlw hk32 hfc2 hdec2 (Or.inr rfl)
                         (by simp [areaWs, Ne.symm hne]) ⟨hgeo5.1, Nat.le_of_lt hgeo5.2⟩ hlimw hRdR hcr2
                         (fun hn0 => absurd ((hpfx hn0 (by rw [hfc2]; simp)).symm.trans hrdx5) hne) ?hgB
-                        ?hbxB ?hbpB ?h12B ?h13B ?haxB ?hdxB hrep hacc hφ4 hslN)
+                        ?hbxB ?hbpB ?h12B ?h13B ?haxB ?hdxB hrep hacc hφ4 hslN hfnd hrdiN)
                       case hbxB => exact FormerSortLoop.zext32 hdi hi32
                       case hbpB => exact hsi
                       case h12B => exact hrax'.trans hlen.symm
@@ -524,6 +607,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) 
               simp only [EnvCells]
               xent
       ·
+        xrun hk
         rename_i h4 _
         simp only [hrdx'] at h4
         have hne := ConLecheX86.F2.Prove.F7.FormerSortLoop.tag_ne hrep.1.arena hv0 h4

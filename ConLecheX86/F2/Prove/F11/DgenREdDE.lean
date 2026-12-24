@@ -282,8 +282,6 @@ theorem edOM_out {P : Ph T} {a : IArgs T GA} {nd : Nds} (L : LawsEd T P a nd) (g
   rw [pure_sepConj_of_true hs]
   xent
 
-/-! ## P7's C4 and the classes' `TmLiveG`, from the cut's `CtorsLink` -/
-
 omit [XHost] in
 theorem tmLiveG_nfs {st : Store} {M M' : TargetMajor} (h : TmLiveG st M) (e : M' = { M with nfs := M'.nfs })
     (hn : ∀ x ∈ M'.nfs, NfLive st x) : TmLiveG st M' := by
@@ -291,9 +289,6 @@ theorem tmLiveG_nfs {st : Store} {M M' : TargetMajor} (h : TmLiveG st M) (e : M'
   rw [e]
   exact ⟨h1, h2, h3, h4, h5, h6, hn⟩
 
-/-- **P7's C4**: every recursor class's generated constructors are as many as its class's
-constructors in MS' (`CtorsLink.len`), which are its input class's (`CtorsLink.cls`), fewer than `2 ^ 32`
-(`LawsEd.ms_live`). -/
 theorem rk_c4 {P : Ph T} {a : IArgs T GA} {nd : Nds} (L : LawsEd T P a nd) {g : G T} (hedg : EdG T a g) :
     ∀ c ∈ a.a.rd.recCls, (g.ctors.getD c []).length < 2 ^ 32 ∧
       ∀ m ∈ g.ms2[c]?, (g.ctors.getD c []).length = m.ctors.length := by

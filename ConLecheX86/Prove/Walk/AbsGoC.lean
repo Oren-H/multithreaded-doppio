@@ -1,8 +1,5 @@
 import ConLecheX86.Prove.Walk.AbsC
 import ConLecheX86.Prove.Walk.AbsModel
-import Kraken.X64.Parser
-import X86WP.Core
-import AsmRead
 
 open Kraken.X64
 

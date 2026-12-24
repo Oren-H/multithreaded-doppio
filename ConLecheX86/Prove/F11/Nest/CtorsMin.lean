@@ -1,19 +1,23 @@
 import ConLecheX86.Prove.F11.NestC
-import ConLecheX86.Prove.F11.Nest.PosFileCode
+import Kraken.X64.Parser
+import X86WP.Core
+import AsmRead
 import ConLecheX86.Prove.F11.Nest.FrameForms
 import ConLecheX86.Prove.F11.G0.Contracts
 import ConLecheX86.Prove.F11.NestState.CtorNfC
-import ConLecheX86.Prove.F11.TierKeepW
 import ConLecheX86.Prove.F11.FamForm
 import ConLecheX86.Prove.F11.KCallees
 import ConLecheX86.Prove.F11.LeafForm
 import ConLecheX86.Prove.F11.G2.Forms
-import ConLecheX86.Prove.F5.SpineC
+import ConLecheX86.Prove.Store.Acc
+import ConLecheX86.M3a.RedBase
+import X86WP.Heap.Store
+import X86WP.Mech.Contract
 import ConLecheX86.Prove.F11.TierCall
 import X86WP.Loop.Tactic
 import ConLecheX86.Prove.F11.LeafCall
 import ConLecheX86.Prove.F7.KArm
-import ConLecheX86.Prove.F11.Leaf.FamKeyModel
+import ConLecheX86.M4b.Positivity
 import ConLecheX86.Prove.F11.RfvPolicy
 import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.Nest.NestLemmas
@@ -30,7 +34,6 @@ open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 namespace ConLecheX86.Prove.F11.Nest.CtorsRoot
 
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Nest
-open ConLecheX86.Prove.F11.Nest.PosFileCode (fnIbNestCtors)
 
 /-- `xcallIEm hc with y (frame := f)`: a call to an `ibEC` function (`wpS_callIE`; GroupCtors' `xcallIE`, the same
 text). -/

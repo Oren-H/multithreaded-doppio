@@ -317,7 +317,9 @@ theorem ScanInv2.write_big {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 
           base_app := hs.tables.base_app
           base_lam := hs.tables.base_lam
           base_pi := hs.tables.base_pi
-          base_gen := hs.tables.base_gen }
+          base_gen := hs.tables.base_gen
+          kept := hs.tables.kept
+          keep := hs.tables.keep }
       room :=
         { count_app := hs.room.count_app
           count_lam := hs.room.count_lam
@@ -342,9 +344,9 @@ theorem ScanInv2.write_big {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 
              fvr := by
                intro q e he
                obtain ⟨hq, he'⟩ := ConLecheX86.Prove.Cap16.cutTo_entry he
-               exact FvrW.congr (bit11_of_getD (hl4 q (Nat.lt_of_lt_of_le hq (Nat.le_add_right _ _))))
+               exact FvrW.congr (top5_of_getD (hl4 q (Nat.lt_of_lt_of_le hq (Nat.le_add_right _ _))))
                  ((fvrKids_of_node hwf.toWF he').mono fun c hc =>
-                   bit11_of_getD (hl4 c (Nat.lt_of_lt_of_le (Nat.lt_trans hc.1 hq) (Nat.le_add_right _ _))))
+                   top5_of_getD (hl4 c (Nat.lt_of_lt_of_le (Nat.lt_trans hc.1 hq) (Nat.le_add_right _ _))))
                  (hs.arena_ok.fvr q e he) }
     · show us'.getD 0 0 = 0
       rw [hl4 0 (by omega)]; exact hs.arena_ok.unit0

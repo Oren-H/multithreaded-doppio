@@ -21,12 +21,9 @@ open scoped ConLecheX86.Prove.F11.ExtKeep.Shared
 open scoped ConLecheX86.Prove.F11.ExtKeep.Replace
 open ConLecheX86.Prove.F11.ExtKeep.NestWalk (dkx_allM)
 open scoped ConLecheX86.Prove.F11.ExtKeep.NestWalk
-open ConLecheX86.Prove.F11.ExtKeep.NestAnchRead (liveE_ext internX_node)
-open ConLecheX86.Prove.F11.ExtKeep.ClassWalk (dkx_classRead dkx_classKeyCanon dkx_classKeyOf
-  dkx_classMajors dkx_checkBlockClasses dkx_targetMajorOf dkx_targetMajorPins)
-open ConLecheX86.Prove.F11.ClassLive259 (SpineRev viewE_of_node_w259 viewE_ext_w259
-  targetMajorOf_tmLiveG_shallow_w259)
-open ConLecheX86.Prove.F11.SlotLive259 (classRead_slotLive_w259)
+open ConLecheX86.Prove.F11.ExtKeep.NestAnchRead (liveE_ext)
+open ConLecheX86.Prove.F11.ExtKeep.ClassWalk (dkx_classRead dkx_classKeyCanon dkx_classKeyOf dkx_classMajors dkx_targetMajorOf dkx_targetMajorPins)
+open ConLecheX86.Prove.F11.ClassLive259 (SpineRev viewE_of_node_part259 viewE_ext_part259)
 open ConLecheX86.Prove.F11.G4.Part144.EntryModel (emptyLaw_w90)
 open ConLeche (CheckMode)
 

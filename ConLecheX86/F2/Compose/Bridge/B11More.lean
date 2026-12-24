@@ -5,7 +5,6 @@ import ConLecheX86.F2.Prove.Store.GenByteMakersVC
 import ConLecheX86.F2.Prove.Store.GenMkByteLit2
 import ConLecheX86.F2.Store.PadKeep2
 import ConLecheX86.F2.Store.PadsN2
-import ConLecheX86.Compose.Bridge.B11Gen
 import ConLecheX86.Prove.Store.GenMakersVC
 import ConLecheX86.Prove.Store.MakersVC
 import ConLecheX86.F2.Gen.OpenIf

@@ -36,6 +36,7 @@ import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
+import ConLecheX86Text.F2
 
 open Kraken.X64
 

@@ -23,7 +23,7 @@ theorem rbl_wholeM (M : LMap) {L2 : Lim2} (O : ConLecheX86.F2.Prove.F9.IfaceWhol
     (br : ArmBridgeR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L) T EL)
     (x : ConLecheX86.Prove.F9.Decl.KArgs (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).toIface)
     (b : List CInfoH) (nP : Nat) (hr : x.r = .indDecl b nP)
-    (hl : (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).toIface.Live x.σ x.r)
+    (hl : (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).toIface.Live x.σ x.g x.r)
     (hinv : (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).toIface.Inv x.σ x.g) :
     RbLive (br.toR x.σ.core).store
       ⟨x.S, ⟨x.d.bb, x.d.bw, x.d.top⟩, (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, b, nP, br.toR x.σ.core⟩ := by
@@ -45,7 +45,7 @@ abbrev FieldType : Prop :=
     (br : ConLecheX86.F2.Prove.F11.Blk.ArmBridgeR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L) T EL)
     (x : ConLecheX86.Prove.F9.Decl.KArgs (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).toIface)
     (b : List CInfoH) (nP : Nat), x.r = .indDecl b nP →
-    (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).toIface.Live x.σ x.r →
+    (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).toIface.Live x.σ x.g x.r →
     (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).toIface.Inv x.σ x.g →
     ConLecheX86.F2.Prove.F11.Blk.RbLive (br.toR x.σ.core).store
       ⟨x.S, ⟨x.d.bb, x.d.bw, x.d.top⟩, (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, b, nP, br.toR x.σ.core⟩

@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F7.QuickDefeq
 import ConLecheX86.Prove.F7.KWalk
-import AsmRead
 
 open Kraken.X64
 
@@ -36,8 +35,6 @@ variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-! ## Helpers of the regions -/
 
-macro "xany " h:ident : tactic => `(tactic| (have h0 := any_frame $h; repeat (first | exact h0 | replace h0 := any_absorb h0)))
-
-/-! ## The regions -/
+macro "xany " h:ident : tactic => `(tactic| (have h0 := any_frame $h; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0)))
 
 end ConLecheX86.Prove.F7.Binders

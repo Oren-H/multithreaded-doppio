@@ -27,11 +27,4 @@ def curCtors (ρ : Handle → Handle) : CInfoH → CInfoH
   | .indInfo v c => .indInfo (v.mapH ρ) (c.mapH ρ)
   | c => mapCv ρ c
 
-theorem curAll_ind_arm (ρ : Handle → Handle) (v : CValH) (c : IndCapsH) :
-    mapCv ρ (.indInfo v c) = .indInfo (v.mapH ρ) c := rfl
-
-theorem mapH_ind (ρ : Handle → Handle) (v : CValH) (c : IndCapsH) :
-    CInfoH.mapH ρ (.indInfo v c) = .indInfo (v.mapH ρ) { c with all := c.all.map ρ, ctors := c.ctors.map ρ } :=
-  rfl
-
 end ConLecheX86.Prove.Cap16.Top

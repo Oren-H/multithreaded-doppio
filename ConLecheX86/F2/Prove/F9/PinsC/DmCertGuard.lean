@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F9.PinsC.DmCertGuard
 import ConLecheX86.F2.Prove.F9.PinsC.DmGuardsBase
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
@@ -34,9 +33,6 @@ open ConLecheX86.F2.Prove.F9.PinsC.DmBase
 open_if_ns ConLecheX86.F2.Prove.F9.PinsC
 
 /-! ## The code -/
-
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.dm_cert_guard := by rfl
 
 /-! ## The model -/
 
@@ -404,11 +400,5 @@ theorem dmCertGuard_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     (fun | .entry => r_entry hk T htg c R ra t hargs hacc hal
          | .loop y => r_loop hk T hcr c R ra t hargs hacc hal y)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl⟩ hmem
-
-theorem dm_cert_guard_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.dm_cert_guard k) (T : Tables2)
-    (htg : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_guard"))
-    (hcr : (crC T).Meets 0 (Kraken.Labels.label! "consts_resolve")) :
-    (dmCertGuardC T).Meets 0 (Kraken.Labels.label! "dm_cert_guard") :=
-  dmCertGuard_meets_code (code_eq_text ▸ hk) T htg hcr
 
 end ConLecheX86.F2.Prove.F9.PinsC.DmCertGuard

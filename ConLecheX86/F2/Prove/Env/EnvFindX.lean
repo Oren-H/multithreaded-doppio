@@ -206,8 +206,4 @@ theorem envFind_meets_codeX {k : Nat} (hk : XInfixAt code k) :
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl, rfl, hargs, hacc,
       hstk.ret (by decide)⟩ hmem
 
-theorem env_find_meetsX {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_find k) :
-    envFindX.Meets 0 (Kraken.Labels.label! "env_find") :=
-  envFind_meets_codeX (code_eq_text ▸ hk)
-
 end ConLecheX86.F2.Prove.Env.EnvFindX

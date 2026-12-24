@@ -1,4 +1,3 @@
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.Store.Views
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.M1.LinkBase
@@ -23,17 +22,6 @@ open_if_ns ConLecheX86.Prove.Lvl.Zeroness
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Lvl
 
 /-! ## The code (the reader's reading of the pinned text, by `rfl`) -/
-
-/-- `lvl_zeroness:` (7 instructions). -/
-def b0 : Program := ⸨prog|
-lvl_zeroness:
-  cmpq 56(%r14), %rsp
-  jb cl_exhausted
-  pushq %rbx
-  pushq %rbp
-  subq $8, %rsp
-  movl %edi, %ebx
-  movl $1, %ebp⸩
 
 /-- `lvl_zeroness__loop:` (13 instructions). -/
 def b1 : Program := ⸨prog|
@@ -89,10 +77,6 @@ lvl_zeroness__out:
   popq %rbp
   popq %rbx
   retq⸩
-
-/-- The text's blocks, in order. -/
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.lvl_zeroness := by rfl
 
 /-! ## The value: the zero-ness class -/
 

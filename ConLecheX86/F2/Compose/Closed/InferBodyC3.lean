@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Placed3.Tied
 import ConLecheX86.F2.Compose.Bridge.KeptWholeView
@@ -29,13 +29,13 @@ open ConLecheX86.Compose.Supply (cNeed cNeed_slack)
 
 namespace ConLecheX86.F2.Compose.Closed.InferBodyC3
 
-abbrev C3 : Program := ConLecheX86.Text.Version14.code
-abbrev RO : Program := ConLecheX86.Text.Version14.rodata
+abbrev C3 : Program := ConLecheX86.Text.Version26.code
+abbrev RO : Program := ConLecheX86.Text.Version26.rodata
 
 variable {V : ConLecheX86.F2.Compose.Views}
 
 theorem hpfsl_c3 : ∀ [XHost] [HostOf C3 RO],
-    ∃ k : Nat, XInfixAt ConLecheX86.Text.F2.fn.former_sort_loop k := by
+    ∃ k : Nat, XInfixAt ConLecheX86.Text.Version26.fn.former_sort_loop k := by
   intro _ _
   exact HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3t_G7a1_former_sort_loop
 

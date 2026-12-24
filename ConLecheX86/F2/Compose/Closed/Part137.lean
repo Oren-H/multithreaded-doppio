@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Bridge.B21
@@ -39,7 +39,6 @@ import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Compose.Supply.PartSlots
 import ConLecheX86.F2.Prove.F7.KnotWc
 import ConLecheX86.F2.Prove.F7.Infer.GuardSig
-import ConLecheX86.Prove.F5.Spine
 import AsmRead
 import ConLecheX86.F2.Prove.Lvl.EquivC
 import ConLecheX86.F2.Prove.F7.ProofIrrel
@@ -50,10 +49,12 @@ import ConLecheX86.F2.Prove.F7.PropPwLsubSpec
 import ConLecheX86.F2.Prove.F7.Infer.Code
 import ConLecheX86.F2.Prove.F7.Infer.Entry
 import ConLecheX86.F2.Prove.F7.Whnf
-import ConLecheX86.F2.Prove.Kept.PmGet
+import ConLecheX86.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Store.TabsZero
+import ConLecheX86.F2.Prove.F11.G4T.FormerTyText
+import ConLecheX86.F2.Prove.F11.G4.P1GetDText
 
 open Kraken.X64
 

@@ -1,4 +1,3 @@
-import ConLecheX86.Prove.F11.ExtKeep.WhnfCore
 import ConLecheX86.Prove.F11.ExtKeep.Iota
 import ConLecheX86.F2.Prove.F11.ExtKeep.Iota
 import ConLecheX86.F2.Prove.Env.Base
@@ -60,12 +59,13 @@ theorem kExtKeep_whnfAppF {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : B
     unfold whnfAppHF2
     try simp only []
     repeat' (first
+      | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
+      | with_reducible refine kExtKeep_ite ?_ ?_
       | kleaf2
-      | exact M3a.kExtKeep_betaPeelH _ _ _ _
-      | exact Iota.kExtKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
-      | exact ih (i + 1) _ (by omega)
-      | refine kExtKeep_ite ?_ ?_
-      | refine kExtKeep_bind ?_ (fun _ => ?_)
+      | with_reducible exact M3a.kExtKeep_betaPeelH _ _ _ _
+      | with_reducible exact M3c.kExtKeep_Red_mkApp _ _
+      | with_reducible exact Iota.kExtKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
+      | with_reducible exact ih (i + 1) _ (by omega)
       | split)
 
 theorem kExtKeep_whnfAppH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool) (d : Nat)
@@ -80,10 +80,10 @@ theorem kExtKeep_whnfStuckH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager :
   unfold whnfStuckHF2
   try simp only []
   repeat' (first
+    | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kExtKeep_ite ?_ ?_
     | kleaf2
-    | exact Iota.kExtKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
-    | refine kExtKeep_ite ?_ ?_
-    | refine kExtKeep_bind ?_ (fun _ => ?_)
+    | with_reducible exact Iota.kExtKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
     | split)
 
 end ConLecheX86.F2.Prove.F11.ExtKeep.WhnfCore

@@ -133,8 +133,6 @@ theorem byteLit_vcG (i0 : StoreTImg)
 
 /-! ## Rows 11-13: at the front's view with the places of `i0`, every reservation -/
 
-/-- **Row 11 `internStrVC_geo`**: `st_intern_str` in the tables
-form at `tabsWithOk (frontT M) (geoP M i0)`, for every string `x` and reservation `d`. -/
 theorem internStrVC_geo (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M).V.Img)
     (h : ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets 0 (Kraken.Labels.label! "st_intern_str"))
@@ -144,8 +142,6 @@ theorem internStrVC_geo (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
         (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.geoP M i0)).V x).Meets d (Kraken.Labels.label! "st_intern_str") :=
   ConLecheX86.Compose.Bridge.B11.meets_any (mk_geo M i0 (internStr_vcG i0.1 h x)) d
 
-/-- **Row 12 `mkStrLitVC_geo`**: `st_mk_strlit` in the tables form
-at `tabsWithOk (frontT M) (geoP M i0)`, for every literal word `lr` and reservation `d`. -/
 theorem mkStrLitVC_geo (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M).V.Img)
     (h : ConLecheX86.F2.Prove.Store.MkStrLit.mkStrLitC.Meets 0 (Kraken.Labels.label! "st_mk_strlit"))
@@ -155,8 +151,6 @@ theorem mkStrLitVC_geo (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
         (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.geoP M i0)).V lr).Meets d (Kraken.Labels.label! "st_mk_strlit") :=
   ConLecheX86.Compose.Bridge.B11.meets_any (mk_geo M i0 (strLit_vcG i0.1 h lr)) d
 
-/-- **Row 13 `mkNatLitVC_geo`**: `st_mk_natlit` in the tables form
-at `tabsWithOk (frontT M) (geoP M i0)`, for every literal word `lr` and reservation `d`. -/
 theorem mkNatLitVC_geo (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M).V.Img)
     (h : ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets 0 (Kraken.Labels.label! "st_mk_natlit"))

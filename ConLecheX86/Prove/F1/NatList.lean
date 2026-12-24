@@ -4,7 +4,6 @@ import X86WP.Heap.Window
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
 import ConLecheX86.Pilot.WordArrays
-import ConLecheX86Text.F1Ind
 import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Prove.F1.ValBase
 import ConLecheX86.Prove.F1.SkipWs

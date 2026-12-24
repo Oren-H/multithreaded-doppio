@@ -16,24 +16,24 @@ namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PsLines
 
 /-- A number taken from the counter, when it does not wrap. -/
-theorem toInt_sub {c : BitVec 64} {n : Nat} (hn : n < 2 ^ 62) (h : -(2 : Int) ^ 62 - 8 ≤ c.toInt) (h2 : -(2 : Int) ^ 62 - 8 ≤ c.toInt - n) :
+theorem toInt_sub {c : BitVec 64} {n : Nat} (hn : n < 2 ^ 63) (h2 : -(2 : Int) ^ 63 ≤ c.toInt - n) :
     (c - BitVec.ofNat 64 n).toInt = c.toInt - n := by
   have e : (BitVec.ofNat 64 n).toInt = n := by
     rw [BitVec.toInt_ofNat', Int.bmod_eq_of_le] <;> omega
   have hc := BitVec.toInt_lt (x := c)
   rw [BitVec.toInt_sub, e, Int.bmod_eq_of_le] <;> omega
 
-/-- **One line on.** The line takes `n` from the counter: it has at least `4 n` bytes (LF included), and, while the counter is positive,
+/-- **One line on.** The line takes `n` from the counter, and has taken `e` before: it has at least two and a half times as many bytes (LF included), and, while the counter is positive,
 at most `64 n`, `4 n` units, `n` slots of T_APP and `n` ids. -/
-theorem CntOK.sub {ls : List (List UInt8)} {k top limit room ne cap top' limit' room' ne' : Nat} {c : BitVec 64} (n : Nat)
-    (h : CntOK ls k top limit room ne cap c) (hL : (enc ls).length < 2 ^ 64) (hk : k < ls.length)
-    (hn : 4 * n ≤ ls[k].length + 1)
+theorem CntOK.sub {ls : List (List UInt8)} {k top limit room ne cap top' limit' room' ne' e : Nat} {c : BitVec 64} (n : Nat)
+    (h : CntOK ls k top limit room ne cap c e) (hL : (enc ls).length < 2 ^ 64) (hk : k < ls.length)
+    (hn : 5 * (n + e) ≤ 2 * (ls[k].length + 1))
     (H : 0 < c.toInt → ls[k].length + 1 ≤ 64 * n ∧ limit' = limit ∧ top' ≤ top + 4 * n ∧ room ≤ room' + n ∧ ne' ≤ ne + n) :
     CntOK ls (k + 1) top' limit' room' ne' cap (c - BitVec.ofNat 64 n) := by
   have hs := off_succ hk
   have hle := off_lt hk
   have hlow := h.low
-  have e : (c - BitVec.ofNat 64 n).toInt = c.toInt - n := toInt_sub (by omega) (by omega) (by omega)
+  have e : (c - BitVec.ofNat 64 n).toInt = c.toInt - n := toInt_sub (by omega) (by omega)
   refine ⟨by rw [e, hs]; push_cast; omega, ?_, ?_, ?_, ?_⟩ <;> rw [e] <;> intro h0 <;> obtain ⟨h1, h2, h3, h4, h5⟩ := H (by omega)
   · have := h.bytes (by omega); rw [hs]; push_cast; omega
   · have := h.arena (by omega); subst h2; omega
@@ -71,13 +71,13 @@ theorem internC2_top {st st' : Store} {v : Node} {h : Handle} (hi : st.internC2 
 
 variable {V : Tables2} {W : RestView} [XHost]
 
-/-- **The counter behind `ps_lines__made`**: an expression line of 12 to 192 bytes whose maker took at most 12 units and 3 slots. -/
-theorem CntOK.made {x : LsArgs V (withTab W)} {k : Nat} {p p' : PState} {q q' : PImg V (withTab W)} {g : Rd} (h : LoopCnt x k q g)
-    (hLA : LinesAt x.ls x.L) (hk : k < x.ls.length) (h12 : 12 ≤ x.ls[k].length + 1)
+/-- **The counter behind `ps_lines__made`**: an expression line of 12 to 192 bytes whose maker took at most 12 units and 3 slots; the longer, the more the line has taken before. -/
+theorem CntOK.made {x : LsArgs V (withTab W)} {k : Nat} {p p' : PState} {q q' : PImg V (withTab W)} {g : Rd} {e : Nat} (h : LoopCnt x k q g e)
+    (hLA : LinesAt x.ls x.L) (hk : k < x.ls.length) (h12 : 5 * (3 + e) ≤ 2 * (x.ls[k].length + 1))
     (hq : StoreImgOK2 p.st q.img) (hq' : StoreImgOK2 p'.st q'.img)
     (H : 0 < g.cnt.toInt → x.ls[k].length + 1 ≤ 192 ∧ p'.st.top ≤ p.st.top + 12 ∧ p'.st.cap = p.st.cap ∧
       q'.img.tapp.limit = q.img.tapp.limit ∧ q'.img.tapp.count ≤ q.img.tapp.count + 3) :
-    CntOK x.ls (k + 1) q'.img.top q'.img.limit (q'.img.tapp.limit - q'.img.tapp.count) (q.ids.ne + 1) q.ids.cap (g.cnt - 3#64) := by
+    CntOK x.ls (k + 1) q'.img.top q'.img.limit (q'.img.tapp.limit - q'.img.tapp.count) (q.ids.ne + 1) (min q.ids.cap q.ids.xl) (g.cnt - 3#64) := by
   have hL : (enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; omega
   refine CntOK.sub 3 h hL hk (by omega) fun h0 => ?_
   obtain ⟨h1, h2, h3, h4, h5⟩ := H h0

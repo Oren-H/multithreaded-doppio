@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.Rel
 public import ConLecheX86.M4b.Proof.Run
 public import ConLecheX86.M4b.Proof.Frame
@@ -52,10 +51,10 @@ theorem setStore_ok' {s s' : σ} {st : Store} {u : Unit}
   AM.modify_ok h
 
 /-- the pure-grade frame of a store replacement that only GREW the store. -/
-theorem PStep.ofGrows' {s : σ} {st' : Store} (hg : Kept.Grows (IndCtx.store s) st')
+theorem PStep.ofGrows' {s : σ} {st' : Store} (hok : StateOK s) (hg : Kept.Grows (IndCtx.store s) st')
     (hwf : st'.WF) : PStep s (IndCtx.setStore s st') := by
   have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨by rw [hst]; exact hwf⟩, by rw [hst]; exact hg.ext, fun P env V hk => ?_⟩
+  refine ⟨⟨by rw [hst]; exact hwf, by rw [hst]; exact hg.ext.ctx.trans hok.ctx⟩, by rw [hst]; exact hg.ext, fun P env V hk => ?_⟩
   exact (hI (σ := σ)).grow hk hg hwf
 
 /-- con-ron `intern_run` (model form): an accepting intern is M1's `Store.intern` at the state's
@@ -79,7 +78,7 @@ theorem intern_run'_sp {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     subst e2
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', -, -, -⟩ := intern_spec hok.wf hk hi
-    exact ⟨by rw [hst], PStep.ofGrows' (Kept.intern_grows hok.wf hk hi) hwf'⟩
+    exact ⟨by rw [hst], PStep.ofGrows' hok (Kept.intern_grows hok.wf hk hi) hwf'⟩
 
 theorem internBVarE_run' {s s' : σ} {i : Nat} {h : Handle} (hok : StateOK s)
     (hrun : (Ind.internE (.bvar i) : AM σ Handle) s = .ok (h, s')) :
@@ -353,7 +352,7 @@ theorem decV_bvar' {st : Store} (hwf : st.WF) {h : Handle} {j : Nat} {e : Expr}
 
 theorem decV_fvar' {st : Store} (hwf : st.WF) {h : Handle} {k : Nat} {ty : Handle} {e : Expr}
     (hv : st.viewE? h = some (.fvar k ty)) (hd : st.decodeE h = some e) :
-    ∃ t, e = .fvar k t := by
+    ∃ t, e = .fvar (Store.numIn st.ctx h k) t := by
   have h0 := decodeE_of_view hwf hv
   rw [hd] at h0
   obtain ⟨t, -, ht⟩ := Option.map_eq_some_iff.1 h0.symm
@@ -780,7 +779,7 @@ theorem instantiateLiftFast_run' {fuel : Nat} {s s' : σ} {e r : Handle} {vs : A
     subst e2
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hg, hdec⟩ := instLiftW_spec hok.wf he (valsDec_of_instLVec' hvs) hi
-    exact ⟨PStep.ofGrows' hg hwf', by rw [hst]; exact hdec⟩
+    exact ⟨PStep.ofGrows' hok hg hwf', by rw [hst]; exact hdec⟩
 
 /-! ## Level lists over handles -/
 

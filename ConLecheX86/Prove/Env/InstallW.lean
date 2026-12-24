@@ -7,8 +7,7 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt RdOK WrOK)
 open ConLecheX86.Prove.Env.Halves
 open ConLecheX86.Prove.Env.LitRes (litWord litSlots hsl)
-open ConLecheX86.Prove.Env.InstallCv (envCvC top lim cnt size nameSet cells cellsPre cellsPost hdr crec exit_tail
-  envCvC_pre zext32_toNat cells_even)
+open ConLecheX86.Prove.Env.InstallCv (cnt size cells hdr crec exit_tail zext32_toNat)
 open ConLecheX86.Prove.Exit (GiveUp GiveUpAt)
 open ConLecheX86.Prove.Store (pack)
 

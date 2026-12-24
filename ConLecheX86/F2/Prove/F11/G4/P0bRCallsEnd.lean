@@ -52,13 +52,13 @@ open_if_ns ConLecheX86.F2.Prove.F7
 namespace ConLecheX86.F2.Prove.F11.G4.P0bRCalls
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4
 
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
+open ConLecheX86.Prove.F11.G4.P0b
+open ConLecheX86.Prove.F11.G4.P0b
 open ConLecheX86.F2.Prove.F11.G4.P0b ConLecheX86.F2.Prove.F11.G4.P0bCuts
-open ConLecheX86.Prove.F11.G4.P0bCuts hiding CCut CDone CFrame CG CallsRegs Cp1Regs Cp2Regs DomRegs GCut GDone GFrame GG GHit GState HitRegs LamsRegs PvRegs RofRegs callsMeas callsRm ccuts clCode clCode_of clM clMem clR closeLamsGo_eq cpRm domRest domRest_done domRest_step domRest_step' domRest_zero domsGo domsGo_length gMem gSlots gcuts grFromCalls grFromPV grM grTail lamsFold lamsFold_snoc lamsFold_take_succ nF pvF pvRm rP rofRm
-open ConLecheX86.Prove.F11.G4.P0bCuts hiding CCut CDone CFrame CG CallsRegs Cp1Regs Cp2Regs DomRegs GCut GDone GFrame GG GHit GState HitRegs LamsRegs PvRegs RofRegs callsMeas callsRm ccuts clCode clCode_of clM clMem clR closeLamsGo_eq cpRm domRest domRest_done domRest_step domRest_step' domRest_zero domsGo domsGo_length gMem gSlots gcuts grFromCalls grFromPV grM grTail lamsFold lamsFold_snoc lamsFold_take_succ nF pvF pvRm rP rofRm
+open ConLecheX86.Prove.F11.G4.P0bCuts hiding clCode clM clR gSlots grM nF rP
+open ConLecheX86.Prove.F11.G4.P0bCuts hiding clCode clM clR gSlots grM nF rP
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4
-open ConLecheX86.F2.Prove.F11.G4.P0bCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P0bCode (code)
 
 private theorem anLen_of {L r d : Nat} (hd : d = 0) (h : r = L) : L = r - d := by omega
 
@@ -134,6 +134,30 @@ theorem w32_of_lt' {x : BitVec 64} {v : Nat} (h : x.toNat = v) (hv : v < 2 ^ 32)
 
 end CallsEndLib
 
+/-- A 32-bit load at the lower or the upper half of a word of a read-only list, stated with its access right before its step. -/
+theorem wpS_ro32 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {a ea : BitVec 64} {ws : List (BitVec 64)} {v : BitVec 32} (i o : Nat) (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F)
+    (he : ea = a + BitVec.ofNat 64 (8 * i + o)) (hi : i < ws.length) (ho : o + 4 ≤ 8)
+    (hv : BitVec.setWidth 32 (ws.getD i 0#64 >>> (8 * o)) = v) (hacc : RdOK ea 4)
+    (k : MemRd (Satisfies P) ea .W32 v → RdOK ea 4 → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := by
+  refine k ?_ hacc
+  rw [ConLecheX86.WordArrays.wordsRO_split a ws i hi, ConLecheX86.WordArrays.ofNat_mul8, SepProp.sepConj_left_comm, sepConj_assoc] at h
+  have h1 := MemRd.of_pts64RO_at (w := .W32) (off := o) h ho
+  rw [wordOfBytes_bytesW64 _ _ _ ho] at h1
+  rw [← hv, he, ← BitVec.ofNat_add_ofNat, ← BitVec.add_assoc]
+  exact h1
+
+/-- A 64-bit load of a word of a read-only list, stated with its access right before its step. -/
+theorem wpS_ro64 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {a ea : BitVec 64} {ws : List (BitVec 64)} (i : Nat) (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F) (he : ea = a + BitVec.ofNat 64 (8 * i))
+    (hi : i < ws.length) (hacc : RdOK ea 8)
+    (k : MemRd (Satisfies P) ea .W64 (ws.getD i 0#64) → RdOK ea 8 → wpS p Q E s (Satisfies P)) :
+    wpS p Q E s (Satisfies P) := by
+  refine k ?_ hacc
+  rw [ConLecheX86.WordArrays.wordsRO_split a ws i hi, ConLecheX86.WordArrays.ofNat_mul8, SepProp.sepConj_left_comm, sepConj_assoc] at h
+  rw [he]
+  exact MemRd.of_pts64RO h
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 /-- **The region `calls` at the last field** (`g.i = nF`): the body made, A allocated, to the cut `cp1`. -/
@@ -200,13 +224,18 @@ theorem calls_end {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     have := (hi32 cw 0).isLt
     rw [h1] at this; exact this
   rw [h_split (g.lw.getD 5 0#64) g.w32 g.ihs.length]
-  xrun hk'
-  case h.h.h.hf.h.h =>
-    rename_i hne _ _ _ _
+  xstep 2
+  refine wpS_ro32 (a := s.regs.rbp.toBitVec) (ws := cw) (ea := s.regs.rbp.toBitVec + 4#64) (v := BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)) 0 4 (by xent) (by bv_omega) (by omega) (by decide) rfl
+    (RdOK.within hrdx (by bv_omega)) (fun hl1 ha1 => ?_)
+  xstep 3
+  rotate_right 1
+  ·
+    rename_i hne
     exfalso
     have h1 := beq_eq_false_iff_ne.1 hne
     exact h1 (BitVec.eq_of_toNat_eq (by rw [hlw7, hnF, hgi]))
-  case ht.h.h =>
+  ·
+    xrun hk'
     have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
     have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
       have := harea.below (n := 160) (by omega)
@@ -272,7 +301,10 @@ theorem calls_end {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       have hfv1 : ∀ c ∈ g.fvs, LiveE σ1.store c := fun c hc => (hfvlive c hc).ext hext1
       have hMk1 := And.intro hM1 True.intro
       clear hM1
-      xrun hk'
+      xstep 3
+      refine wpS_ro32 (a := s.regs.rbp.toBitVec) (ws := cw) (ea := s.regs.rbp.toBitVec + 4#64) (v := BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)) 0 4 (by xent) (by bv_omega) (by omega) (by decide) rfl
+        (RdOK.within hrdx (by bv_omega)) (fun hl2 ha2 => ?_)
+      xstep 1
       xcallKL2 T.cells_noRO han with
         (@ConLecheX86.F2.Prove.F7.KArgs.mk T.V AnA a.S a.B a.fe x1 σ1 φ1 false a.lo a.lim ⟨v1, g.lw.getD 2 0#64, 0, g.fvs⟩)
         (X86WP.Heap.pointsToWords32 (g.lw.getD 2 0#64) vF)
@@ -371,7 +403,13 @@ theorem calls_end {k : Nat} (hk : XInfixAt code k) (nd : Nat)
               4 * (rP T a + nF T a) := by
             rw [BitVec.toNat_shiftLeft, BitVec.toNat_add, hnp, hnF, Nat.shiftLeft_eq]
             omega
-          xrun hk'
+          xstep 1
+          refine wpS_ro32 (a := s.regs.rbx.toBitVec) (ws := a.a.q.gw) (ea := s.regs.rbx.toBitVec + 52#64) (v := BitVec.setWidth 32 (a.a.q.gw.getD 6 0#64 >>> 32)) 6 4 (by xent) (by bv_omega) (by omega) (by decide) rfl
+            (RdOK.within hrdG (by bv_omega)) (fun hl3 ha3 => ?_)
+          xstep 1
+          refine wpS_ro32 (a := s.regs.rbp.toBitVec) (ws := cw) (ea := s.regs.rbp.toBitVec + 4#64) (v := BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)) 0 4 (by xent) (by bv_omega) (by omega) (by decide) rfl
+            (RdOK.within hrdx (by bv_omega)) (fun hl4 ha4 => ?_)
+          xstep 3
           have hr0 := s.regs.rsp.toBitVec.isLt
           have hlo' : s.regs.rsp.toBitVec - BitVec.ofNat 64 (s.regs.rsp.toBitVec.toNat - a.lo.toNat) = a.lo := by
             apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -428,6 +466,8 @@ theorem calls_end {k : Nat} (hk : XInfixAt code k) (nd : Nat)
             have hq9 : ((g.lw.set 11 (putW (g.lw.getD 11 0#64) 0 Width.W32 (BitVec.setWidth 32 s3.regs.rax.toBitVec))).set 9 s4.regs.rax.toBitVec).getD 9 0#64 = s4.regs.rax.toBitVec := by
               rw [getD_set_eq' (by simp only [List.length_set]; omega)]
             have hq9' := hq9.trans hrax'
+            xstep 1
+            refine wpS_ro64 (a := s.regs.rbx.toBitVec) (ws := a.a.q.gw) (ea := s.regs.rbx.toBitVec + 56#64) 7 (by xent) (by bv_omega) (by omega) (RdOK.within hrdG (by bv_omega)) (fun hl5 ha5 => ?_)
             xrun hk'
             xcut (.cp1 ⟨σ3, x3, φ3, rt1 + BitVec.ofNat 64 (round8 (4 * (rP T a + nF T a))), ((g.lw.set 11 (putW (g.lw.getD 11 0#64) 0 Width.W32 (BitVec.setWidth 32 s3.regs.rax.toBitVec))).set 9 s4.regs.rax.toBitVec), g.s, g.fvs, g.ws,
               g.pv, [v3], 0, wsA, g.t, g.tele, g.xs, g.idx, g.iw⟩)

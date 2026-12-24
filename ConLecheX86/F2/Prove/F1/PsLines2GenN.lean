@@ -1,17 +1,6 @@
+import ConLecheX86.F2.Prove.F1.PsLines2MaskMem
 import ConLecheX86.F2.Prove.F1.PsLines2GenB
 import ConLecheX86.F2.Prove.F1.PsLines2Step
-import ConLecheX86.Prove.F1.PsLinesTwin
-import ConLecheX86.F2.Prove.F1.PsLinesCuts
-import ConLecheX86.F2.Prove.F10.PartTwinC
-import X86WP.Mech.Conseq
-import ConLecheX86.F2.Prove.F1.Apply
-import ConLecheX86.F2.Prove.F1.Lines
-import ConLecheX86.F2.Prove.F1.PsLinesBytes
-import ConLecheX86.F2.Prove.F1.PsView
-import ConLecheX86.F2.Store.HotLemmas2
-import ConLecheX86.F2.Store.Tables2
-import ConLecheX86.F2.Store.Views2
-import ConLecheX86.F2.Gen.OpenIf
 
 open Kraken.X64
 
@@ -28,7 +17,7 @@ open ConLecheX86.Prove.F1.Lines (enc)
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PsLines
 
-variable {V : Tables2} {W : RestView} [XHost] {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop}
+variable {V : Tables2} {W : RestView} [XHost] {LG : LGT}
 
 set_option maxHeartbeats 4000000 in
 /-- **`ps_lines__gen_n`**: the last expression's handle is read anew; a line that made an expression goes to `ps_lines__step`. -/
@@ -46,12 +35,12 @@ theorem r_genn {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hcap := hok.1.cap
   have hS := hacc.1.state
   rw [← h14] at hS
-  have hEx := hacc.2.2.1.2.2
+  have hEx := acc_ex hacc
   obtain ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
-  simp only [LoopMem, PCells, IdCells, toW]
+  simp only [LoopMem, PCells, IdCells, rdCells_mk, toW]
   rw [← h14, ← h15]
-  generalize hT : RdCells s.regs.r14.toBitVec g = T
+  generalize hT : RdTs s.regs.r14.toBitVec g = T
   xrun hk stops ["ps_lines__next", "ps_lines__step"]
   ·
     rename_i h0
@@ -61,7 +50,7 @@ theorem r_genn {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     xcut (.next j p q g)
     · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun h => absurd (h12 h) (by omega), ?_⟩, hcn⟩
       rw [h0', ← show N = 0 by omega]; exact hP
-    · simp only [LoopMem, PCells, IdCells, toW]
+    · simp only [LoopMem, PCells, IdCells, rdCells_mk, toW]
       rw [← h14, ← h15, hT]
       xsep hm
     · show 10 * (x.ls.length - j) + 1009 < 10 * (x.ls.length - j) + 1012
@@ -84,18 +73,22 @@ theorem r_genn {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this; omega
     · intro h
       rw [h]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  xstep 2
+  refine wpS_put (mk_acc_wr (S := s.regs.r14.toBitVec) (v := 0#32) (by xent)) fun w1 => ?_
+  xstep 1
+  clear w1
   xrun hk stops ["ps_lines__next", "ps_lines__step"]
   ·
     rename_i hne
     have hN' : p.exprs.size = N + 1 := by
       have : ¬ p.exprs.size = N := fun h => by rw [hw32.2 h] at hne; simp at hne
       omega
-    xcut (.step j p q g)
-    · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, ⟨by omega, ?_⟩, ?_⟩, hcn⟩
+    xcut (.step j p q { g with macc := 0#32 })
+    · refine ⟨⟨core_same (hC0.setAcc _) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, ⟨by omega, ?_⟩, ?_⟩, hcn⟩
       · show BitVec.setWidth 64 (q.ids.ex.cells.getD _ 0#32) = _
         rw [hi4]
       · rw [show p.exprs.size - 1 = N by omega]; exact hP.mid
-    · simp only [LoopMem, PCells, IdCells, toW]
+    · simp only [LoopMem, PCells, IdCells, rdCells_mk, rdTs_acc, toW]
       rw [← h14, ← h15, hT]
       xsep hm
     · show 10 * (x.ls.length - j) + 1011 < 10 * (x.ls.length - j) + 1012
@@ -103,12 +96,12 @@ theorem r_genn {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   ·
     rename_i he
     have hN' : p.exprs.size = N := hw32.1 (by simpa using he)
-    xcut (.next j p q g)
-    · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun _ => ⟨by omega, ?_⟩, ?_⟩, hcn⟩
+    xcut (.next j p q { g with macc := 0#32 })
+    · refine ⟨⟨core_same (hC0.setAcc _) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun _ => ⟨by omega, ?_⟩, ?_⟩, hcn⟩
       · show BitVec.setWidth 64 (q.ids.ex.cells.getD _ 0#32) = _
         rw [hi4]
       · rw [hN']; exact hP
-    · simp only [LoopMem, PCells, IdCells, toW]
+    · simp only [LoopMem, PCells, IdCells, rdCells_mk, rdTs_acc, toW]
       rw [← h14, ← h15, hT]
       xsep hm
     · show 10 * (x.ls.length - j) + 1009 < 10 * (x.ls.length - j) + 1012

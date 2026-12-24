@@ -1,7 +1,5 @@
 import ConLecheX86.F2.Prove.F9.ClCheckCapRetopAt
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F9.ClCheckCapTierLawSm
-import ConLecheX86.M4a.ModelAt
 
 open Kraken.X64
 
@@ -17,6 +15,7 @@ namespace ConLecheX86.F2.Prove.F9.ClCheckCap
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.ClCheckCap
 
 section
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 variable [XHost] {L2 : Lim2} {rd : ConLecheX86.Model.Parse.LineReader} {room : ConLecheX86.Model.Parse.Room}
   {cap : Nat} {preB : ByteArray} {ini : Nat → ConLecheX86.Model.Store → ConLecheX86.Model.RState}
 
@@ -36,7 +35,7 @@ theorem pureW_retopAt {F11 Front : Outer L2} {M : LMap} {Ln : Nat} (hPR : PureRe
   obtain ⟨ha1, ha2, ha3⟩ := hPR.1 S B σ g.w wt hR hW.2.1 hend
   obtain ⟨hc1, hc2⟩ := hPR.2.2.1 σ g.w wt hR
   exact ⟨⟨ha1, ha2, hPR.2.1 σ g.w wt hR, hc1, hc2, hPR.2.2.2 σ g.w wt hR⟩, ha3, hW.2.2.1, hW.2.2.2.1,
-    ConLecheX86.Prove.Store.TabsZeroOK2.of_tabs hR.zero rfl rfl rfl⟩
+    ConLecheX86.Prove.Store.TabsZeroOK2.of_tabs hR.zero rfl rfl rfl, hW.2.2.2.2.2⟩
 
 end
 

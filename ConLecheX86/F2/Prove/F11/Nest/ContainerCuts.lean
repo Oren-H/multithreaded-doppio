@@ -3,7 +3,10 @@ import ConLecheX86.F2.Prove.F11.Nest.ContainerModel
 import ConLecheX86.F2.Prove.F11.Nest.Code.IbNestContainer
 import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.Env.Contracts
-import ConLecheX86.Prove.F5.SpineC
+import ConLecheX86.Prove.Store.Acc
+import ConLecheX86.M3a.RedBase
+import X86WP.Heap.Store
+import X86WP.Mech.Contract
 import ConLecheX86.F2.Prove.F7.KEnv
 import ConLecheX86.F2.Prove.F11.Nest.EnvFindI
 import X86WP.Loop.Tactic
@@ -42,7 +45,7 @@ namespace ConLecheX86.F2.Prove.F11.Nest.Ctn
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Nest ConLecheX86.Prove.F11.Nest.Ctn
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Nest
-open ConLecheX86.F2.Prove.F11.Nest.Code.IbNestContainer (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Nest.Code.IbNestContainer (code)
 
 /-! ## The two areas of the environment's image -/
 

@@ -1,12 +1,9 @@
-import ConLecheX86.FlushCone.Cap16.PartZavEnv
+import ConLecheX86.FlushCone.Cap16.PromoteMach
+import ConLecheX86.FlushCone.Cap16.FlushZero
+import ConLecheX86.FlushCone.Cap16.EnvRetop
 import ConLecheX86.FlushCone.Cap16.PromoteBvarCM
 import ConLecheX86.FlushCone.Cap16.PromoLawsCM
-import ConLecheX86.Prove.F11.Blk.InstallFlagsX
-import ConLecheX86.Prove.F7.EnvKView
-import ConLecheX86.FlushCone.Cap16.PromoteEnvD5
-import ConLecheX86.FlushCone.Cap16.PromoteMach
-import ConLecheX86.FlushCone.Prove.Cap16.RehashInv
-import ConLecheX86.Prove.Env.Push
+import ConLecheX86.Prove.F11.Blk.InstallView
 
 open Kraken.X64
 
@@ -24,11 +21,8 @@ open ConLecheX86.Prove.Cap16 (RehashView)
 
 namespace ConLecheX86.Prove.Cap16.EnvLegB
 
-open ConLecheX86.Prove.Cap16.PartZero (M3W M3Pure)
 open ConLecheX86.Prove.F9.FlushInst (theFlushCM)
 open ConLecheX86.Prove.Cap16.PartStep (ICM)
-open ConLecheX86.Prove.Cap16.DataCM (dataCM)
-open ConLecheX86.Prove.Cap16.PartZavEnv (EnvAtPromoted)
 
 section
 variable [XHost] (M : LMap) (F11 Front : Outer) (Lw : Nat) {rd : ConLecheX86.Model.Parse.LineReader}
@@ -260,7 +254,12 @@ theorem pinsOK_promoted
   | n x => exact hkept.n _ _ (decide_eq_true (hbi i _ hv (by nofun))) hd
   | l x => exact hkept.l _ _ (decide_eq_true (hbi i _ hv (by nofun))) hd
   | ls x => exact hkept.ls _ _ (decide_eq_true (hbi i _ hv (by nofun))) hd
-  | e x => exact hkept.e _ _ (decide_eq_true (hbi i _ hv (by nofun))) hd
+  | e x =>
+    have hlt := decide_eq_true (hbi i _ hv (by nofun))
+    unfold ConLecheX86.Prove.F9.Pin.DecAt at hd ⊢
+    split at hd
+    · exact hkept.e _ _ hlt hd
+    · exact hkept.eAt [] _ _ hlt hd
 
 end Pins
 
@@ -270,7 +269,6 @@ open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.
 open ConLecheX86.Link.Kept (DecKept)
 open ConLecheX86.Prove.F9.FlushInst (KeepW capViewCM)
 open ConLecheX86.Prove.Cap16.BvarCM (bvarViewCM)
-open ConLecheX86.Prove.Cap16.PartStep (promoteCM)
 open ConLecheX86.Prove.Cap16.PartLaws (rvC)
 
 variable [XHost] (M : LMap) (F11 Front : Outer) (Lw : Nat) {rd : ConLecheX86.Model.Parse.LineReader}

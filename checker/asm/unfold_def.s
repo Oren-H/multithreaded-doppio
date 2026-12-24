@@ -191,11 +191,14 @@ whnf_core_ua__peel_l:
     cmpb $6, (%r15,%rdi,4)
     je whnf_core_ua__peel_l
 whnf_core_ua__peel_end:
-    movq %rsi, %rbx
     movq %rsi, %rdx
     leaq (%r13,%rsi,4), %rsi
     xorl %ecx, %ecx
-    callq inst_rev_range_m
+    cmpw $0, 2(%r15,%rbx,4)
+    movq %rdx, %rbx
+    jne whnf_core_ua__beta_open
+    callq inst_rev_range_c
+whnf_core_ua__beta_put:
     cmpq %r12, %rbx
     je whnf_core_ua__peel_done
     movl %eax, %edi
@@ -208,6 +211,9 @@ whnf_core_ua__peel_done:
     movl %eax, %ebx
     xorl %r12d, %r12d
     jmp whnf_core__loop
+whnf_core_ua__beta_open:
+    callq inst_rev_range_m
+    jmp whnf_core_ua__beta_put
 whnf_core_ua__k0:
     movl %eax, %edi
     jmp whnf_core_ua__tail
@@ -225,7 +231,7 @@ whnf_core_ua__tail:
     popq %r12
     popq %rbp
     popq %rbx
-    subq $1, 64(%r14)
+    subq $2, 64(%r14)
     jb cl_exhausted
     xorl %esi, %esi
     jmp whnf_core
@@ -425,7 +431,7 @@ unfold_whnf_c__look:
     jmp unfold_whnf_c__look
 unfold_whnf_c__look_h:
     cmpb $4, (%r15,%rax,4)
-    jne unfold_whnf_c__inst
+    jne unfold_whnf_c__look_o
     movl 8(%r15,%rax,4), %ecx
     movl 16(%r15,%rcx,4), %ecx
     testl %ecx, %ecx
@@ -452,12 +458,19 @@ unfold_whnf_c__look_go:
     movq -80(%rsp,%r13), %rdi
     movq -72(%rsp,%r13), %rsi
     movq -64(%rsp,%r13), %r9
+    jmp unfold_whnf_c__inst
+unfold_whnf_c__look_o:
+    cmpb $6, (%r15,%rax,4)
+    je unfold_whnf_c__look_go
 unfold_whnf_c__inst:
-    movq %rsi, %rbx
     movq %rsi, %rdx
     leaq (%r9,%rsi,4), %rsi
     xorl %ecx, %ecx
-    callq inst_rev_range_m
+    cmpw $0, 2(%r15,%rbx,4)
+    movq %rdx, %rbx
+    jne unfold_whnf_c__beta_open
+    callq inst_rev_range_c
+unfold_whnf_c__beta_put:
 unfold_whnf_c__insted:
     subq %r12, %rbx
     je unfold_whnf_c__lam_free
@@ -480,6 +493,9 @@ unfold_whnf_c__tail:
     popq %rbp
     popq %rbx
     jmp whnf_core
+unfold_whnf_c__beta_open:
+    callq inst_rev_range_m
+    jmp unfold_whnf_c__beta_put
 unfold_whnf_c__core:
     addq %r13, %rsp
     popq %rdx
@@ -571,7 +587,7 @@ unfold_whnf_c__r_look:
     jmp unfold_whnf_c__r_look
 unfold_whnf_c__r_look_h:
     cmpb $4, (%r15,%rax,4)
-    jne unfold_whnf_c__r_inst
+    jne unfold_whnf_c__r_look_o
     movl 8(%r15,%rax,4), %ecx
     movl 16(%r15,%rcx,4), %ecx
     testl %ecx, %ecx
@@ -594,6 +610,10 @@ unfold_whnf_c__r_look_go:
     movq -80(%rsp,%r13), %rdi
     movq -72(%rsp,%r13), %rsi
     movq -64(%rsp,%r13), %r9
+    jmp unfold_whnf_c__r_inst
+unfold_whnf_c__r_look_o:
+    cmpb $6, (%r15,%rax,4)
+    je unfold_whnf_c__r_look_go
 unfold_whnf_c__r_inst:
     movq %rsi, %rbx
     movq %rsi, %rdx

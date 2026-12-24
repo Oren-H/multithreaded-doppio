@@ -119,11 +119,11 @@ theorem r_bin {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
   obtain ⟨hok, hvok, hls, hlim, -, hu⟩ := hargs
   obtain ⟨hsa, hva, hst⟩ := hacc
   simp only [simpC, lvC] at hst hu hsa hva
-  have hlim' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim
+  have hlim' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim
   have hsN : s.regs.rsp.toBitVec.toNat + 40 = t.regs.rsp.toBitVec.toNat := by
     have h2 := hst.2.1
     have h3 := s.regs.rsp.toBitVec.isLt
-    have h4 : x.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by omega
+    have h4 : x.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by omega
     rw [hsp] at h2 h4 ⊢
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h2 h4 ⊢
     omega
@@ -144,7 +144,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
   simp only [SMem, LCells, StoreCells2]
   rw [← h14, ← h15]
   rw [← h14, ← h15] at hsa
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hsa.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hjx : s.regs.r13.toBitVec.toNat < x.img.us.length := by rw [h13]; omega
   have hjx3 : s.regs.r13.toBitVec.toNat + 3 < x.img.us.length := by rw [h13]; omega
   have ⟨hr48, hw48⟩ := StackArea.guard (slack := 48) hst (by omega)
@@ -193,8 +193,8 @@ theorem r_bin {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
     have hsa32 : sa < 2 ^ 32 := lt32L hP1.imgOK hdec1
     have hlen1 : img₁.us.length = x.img.us.length := hP1.grow.len
     have hsacc1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img₁ :=
-      StoreAcc2.of_geom hsa hP1.grow.len hP1.grow.tabs
-    have hrB1 : RdOK s.regs.r15.toBitVec (4 * img₁.us.length) := RdOK.of_wr hsacc1.2.1
+      StoreAcc2.of_geom hsa hP1.grow.len hP1.grow.tabs hP1.grow.keep
+    have hrB1 : RdOK s.regs.r15.toBitVec (4 * img₁.us.length) := hsacc1.2.1
     have hdb1 : σ₁.store.decodeL b = some lb := decodeL_ext hP1.ext hdb
     have hxL1 : IsL σ₁.store xh := (isL_of_decodeL hdx).ext hP1.ext
     have hfo1 : u64At img₁.us (xh + 2) = pack a b := by
@@ -249,8 +249,8 @@ theorem r_bin {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
       have hdsa2 : σ₂.store.decodeL sa = some (Level.simplify la) := decodeL_ext hP2.ext hdec1
       have hlen2 : img₂.us.length = x.img.us.length := hP12.grow.len
       have hsacc2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img₂ :=
-        StoreAcc2.of_geom hsa hP12.grow.len hP12.grow.tabs
-      have hrB2 : RdOK s.regs.r15.toBitVec (4 * img₂.us.length) := RdOK.of_wr hsacc2.2.1
+        StoreAcc2.of_geom hsa hP12.grow.len hP12.grow.tabs hP12.grow.keep
+      have hrB2 : RdOK s.regs.r15.toBitVec (4 * img₂.us.length) := hsacc2.2.1
       have hxL2 : IsL σ₂.store xh := hxL1.ext hP2.ext
       have htop1 := hP1.grow.top
       have hw2 : img₂.us.getD xh 0 = x.img.us.getD xh 0 := by
@@ -369,7 +369,7 @@ theorem r_imax0 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
   rw [← h14, ← h15] at hsa
   have hlen2 : img₂.us.length = x.img.us.length := hP.grow.len
   have hrB : RdOK s.regs.r15.toBitVec (4 * img₂.us.length) := by
-    rw [hlen2]; exact RdOK.of_wr hsa.2.1
+    rw [hlen2]; exact hsa.2.1
   obtain ⟨vsa, hvsa⟩ := viewL_some_of_decodeL hdsa
   obtain ⟨hlensa, htagsa, hfosa⟩ := ConLecheX86.F2.Prove.Lvl.Zeroness.lnode hP.imgOK.wf2 hP.imgOK.arena hvsa
   have hjsa : s.regs.rbp.toBitVec.toNat < img₂.us.length := by omega

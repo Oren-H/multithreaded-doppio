@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.Prove.F11.Blk.InstallIBCuts
-
 open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -167,34 +166,6 @@ theorem ctorsTake_full (p : BlockShape) : ctorsTake p p.k = blockCtors p := by
 section Recs
 
 variable {σ : Type} [IndCtx σ]
-
-/-- **One `recFire` step at the END of the list.** `blockRecs` recurses head first and conses its record in
-front, while the machine appends one record per iteration: this is the lemma that bridges the two. -/
-theorem blockRecs_snoc {p : BlockShape} : ∀ (l : List RecShape) (rc : RecShape)
-    {s s1 s2 : σ} {rs : List CInfoH} {f : RecRuleFireH},
-    @blockRecs σ _ p l s = .ok (rs, s1) → @recFire σ _ p rc s1 = .ok (f, s2) →
-    @blockRecs σ _ p (l ++ [rc]) s =
-      .ok (rs ++ [.recInfo rc.cvR rc.mI rc.rP rc.isK (rc.rules.map ({ · with fire := f }))], s2)
-  | [], rc, s, s1, s2, rs, f, h, hf => by
-    obtain ⟨hrs, hs⟩ := amPure_ok h
-    subst hrs
-    rw [hs] at hf
-    show @blockRecs σ _ p [rc] s = _
-    unfold blockRecs
-    refine amBind_mk hf ?_
-    rfl
-  | r :: l, rc, s, s1, s2, rs, f, h, hf => by
-    unfold blockRecs at h
-    obtain ⟨f0, t0, hf0, h2⟩ := amBind_ok h
-    obtain ⟨rs', t1, hrs', h3⟩ := amBind_ok h2
-    obtain ⟨hr1, hr2⟩ := amPure_ok h3
-    subst hr1
-    rw [hr2] at hf
-    show @blockRecs σ _ p (r :: (l ++ [rc])) s = _
-    unfold blockRecs
-    refine amBind_mk hf0 ?_
-    refine amBind_mk (blockRecs_snoc l rc hrs' hf) ?_
-    rfl
 
 /-- **The full prefix IS `blockRecs p p.recs`.** -/
 theorem recsTake_full (p : BlockShape) : p.recs.take p.recs.length = p.recs := List.take_length

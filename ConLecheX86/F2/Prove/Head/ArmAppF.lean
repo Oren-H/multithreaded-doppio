@@ -40,7 +40,7 @@ theorem r_full (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
   have hWr := hac.1
   have hRd := RdOK.of_wr hWr
   have h15s : s.regs.r15.toBitVec = y.B := by rw [hr.r15]; exact h.run.h15
-  have hwB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15s]; exact RdOK.of_wr h.acc.1.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15s]; exact h.acc.1.2.1
   obtain ⟨-, -, hlf, hlx, -⟩ := nodeApp hok hv
   obtain ⟨vx, hvx⟩ := Option.isSome_iff_exists.mp hlx
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hlf

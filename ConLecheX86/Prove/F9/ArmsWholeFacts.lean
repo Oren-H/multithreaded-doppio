@@ -7,7 +7,7 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost MemRd)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt u32At lpsWords)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt u32At lpsWords)
 open ConLecheX86.Prove.F9.IfaceWhole
 
 namespace ConLecheX86.Prove.F9.Arms.Whole
@@ -144,13 +144,6 @@ theorem lps_len_L (_S _B : BitVec 64) (d : DeclImg) (L : BitVec 64) (lps : List 
   rw [← hA.2.1]; exact u32At_lt _ _ _
 
 omit [XHost] in
-/-- **`lps_len`** at `LpsLW`. -/
-theorem lps_len_W (S B : BitVec 64) (d : DeclImg) (L : BitVec 64) (lps : List Handle)
-    (h : LpsLW S B d L lps) : lps.length < 2 ^ 32 := by
-  obtain ⟨l, hL, hA, -⟩ := h
-  exact lps_len_L S B d L lps ⟨l, hL, hA⟩
-
-omit [XHost] in
 theorem lps_word_lt {d : DeclImg} {l : Nat} {lps : List Handle} (hA : LpsAt d.bw d.top l lps)
     (hT : d.top ≤ d.bw.length) : l < d.bw.length := by
   have h1 := hA.1
@@ -159,10 +152,10 @@ theorem lps_word_lt {d : DeclImg} {l : Nat} {lps : List Handle} (hA : LpsAt d.bw
 
 /-- **`lps_rd`** at `LpsLW`. -/
 theorem lps_rd_W (S B : BitVec 64) (d : DeclImg) (L : BitVec 64) (lps : List Handle) (h : LpsLW S B d L lps)
-    (_ : AccW S B) (hD : DeclAcc S d) : RdOK L 4 := by
+    (_ : AccW S B) (hD : DeclRd S d) : RdOK L 4 := by
   obtain ⟨l, rfl, hA, hT⟩ := h
   have hl := lps_word_lt hA hT
-  exact (RdOK.of_wr hD.2.2).sub (8 * l) 4 (by omega)
+  exact (hD.2.2).sub (8 * l) 4 (by omega)
 
 /-- **`lps_cnt`** at `LpsLW`: the count word is BLOCK word `l`'s low half. -/
 theorem lps_cnt_W (S B : BitVec 64) (d : DeclImg) (σ : St) (g : DG O) (L : BitVec 64) (lps : List Handle)
@@ -194,12 +187,5 @@ theorem lps_cnt_W (S B : BitVec 64) (d : DeclImg) (σ : St) (g : DG O) (L : BitV
     rw [lo32_toNat, BitVec.toNat_ofNat, h2, Nat.mod_eq_of_lt hlen]
   rw [ha, hv] at hr
   exact hr
-
-omit [XHost] in
-/-- **`lps_at`** at `LpsLW` (DeclShape's last conjunct gives the bound). -/
-theorem lps_at_W (S B : BitVec 64) (d : DeclImg) (l : Nat) (lps : List Handle)
-    (hS : ConLecheX86.Prove.F9.Decl.DeclShape d) (h : LpsAt d.bw d.top l lps) :
-    LpsLW S B d (d.bb + BitVec.ofNat 64 (8 * l)) lps :=
-  ⟨l, rfl, h, hS.2.2.2.2.1⟩
 
 end ConLecheX86.Prove.F9.Arms.Whole

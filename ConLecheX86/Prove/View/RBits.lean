@@ -29,13 +29,16 @@ theorem RBase.resMarkH {st st' : Store} {fe V : EnvV} {x : Handle} {e : Expr} {b
     (hd : st.decodeE x = some e) (hrun : resMarkH st V st.natRes st.strRes x = some (b, st')) :
     RBase st' fe := by
   obtain ⟨env, hv, hr, hD, hL⟩ := h
-  have hv0 : EnvOKV st V env := by
+  have hv0 : EnvOKV (st.withCtx []) V env := by
     rw [← ofT_eq_of_ovl hV, hb, hw]
     exact hv
-  obtain ⟨heq, hr', -, hv', hx⟩ := resMarkH_sound hwf hv0 (fun _ => hr) hL.nat hL.str hd hrun
-  have hdecl : st'.decl = st.decl := by rw [heq]
-  have hn : st'.natRes = st.natRes := by rw [heq]
-  have hs : st'.strRes = st.strRes := by rw [heq]
+  obtain ⟨e₀, hd₀⟩ := decodeE_someCtx [] hwf hd
+  have hrun₀ : ConLecheX86.Model.resMarkH (st.withCtx []) V st.natRes st.strRes x = some (b, st'.withCtx []) := by
+    rw [resMarkH_withCtx, hrun]; rfl
+  obtain ⟨heq, hr', -, hv', hx⟩ := resMarkH_sound (wf_withCtx hwf []) hv0 (fun _ => hr) hL.nat hL.str hd₀ hrun₀
+  have hdecl : (st'.withCtx []).decl = (st.withCtx []).decl := by rw [heq]
+  have hn : (st'.withCtx []).natRes = (st.withCtx []).natRes := by rw [heq]
+  have hs : (st'.withCtx []).strRes = (st.withCtx []).strRes := by rw [heq]
   refine ⟨env, ?_, hr' hV, hD.ext hx hdecl, hL.ext hn hs⟩
   rw [← hb, ← hw, ofT_eq_of_ovl hV]
   exact hv'
@@ -89,9 +92,9 @@ theorem wf_freshFor {s s' : RState} {V : EnvV} {k : Handle} (hwf : s.store.WF)
     exact ConLecheX86.Link.WF_res _ _ hwf
 
 /-- **An install, and the initial state**: `RBase` at a table whose `EnvOK` holds, from the R bits' soundness at its environment. -/
-theorem RBase.of_envOK {st : Store} {fe : EnvV} {env : Env} (hok : EnvOK st fe.base env) (hwk : WkOK st fe.wk)
+theorem RBase.of_envOK {st : Store} {fe : EnvV} {env : Env} (hc : st.ctx = []) (hok : EnvOK st fe.base env) (hwk : WkOK st fe.wk)
     (hR : Store.ResOK env st) : RBase st fe :=
-  ⟨env, Install.envOKV_ofT hok hwk, hR, ConLecheX86.Link.Kept.EnvOK.declRes hok,
+  .of_closed hc ⟨env, Install.envOKV_ofT hok hwk, hR, ConLecheX86.Link.Kept.EnvOK.declRes hok,
     ConLecheX86.Link.Kept.EnvOK.litRes hok⟩
 
 end ConLecheX86.Prove.View

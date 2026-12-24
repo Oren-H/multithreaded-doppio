@@ -68,7 +68,7 @@ theorem df_if_neg {α : Sort _} {c : Prop} [Decidable c] {x y : α} (h : ¬ c) :
 /-- The shape of a decoded term at its view. -/
 def DfShape (st : Store) : NodeE → Expr → Prop
   | .bvar i, E => E = .bvar i
-  | .fvar i ty, E => ∃ T, st.decodeE ty = some T ∧ E = .fvar i T
+  | .fvar _ ty, E => ∃ T n, st.decodeE ty = some T ∧ E = .fvar n T
   | .sort u, E => ∃ U, st.decodeL u = some U ∧ E = .sort U
   | .const n us, E => ∃ N US, st.decodeN n = some N ∧ st.decodeLs us = some US ∧ E = .const N US
   | .app f x, E => ∃ F X, st.decodeE f = some F ∧ st.decodeE x = some X ∧ E = .app F X
@@ -94,6 +94,7 @@ theorem df_shape {st : Store} (hwf : st.WF) {h : H} {v : NodeE} {E : Expr}
   all_goals first
     | (cases hd; rfl)
     | (obtain ⟨x, hx, rfl⟩ := Option.map_eq_some_iff.mp hd; exact ⟨x, hx, rfl⟩)
+    | (obtain ⟨x, hx, rfl⟩ := Option.map_eq_some_iff.mp hd; exact ⟨x, _, hx, rfl⟩)
     | (split at hd
        · rename_i _ _ hx hy; cases hd; exact ⟨_, _, hx, hy, rfl⟩
        · cases hd)
@@ -252,7 +253,7 @@ theorem df_eta_exit (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {s s' : 
       (etaCert .verified (R eager env) env d T Y O >>= fun x =>
         if x = true then pure true else stuckIrrel .verified (R eager env) env d A B) = .ok r := by
   obtain ⟨x, s₁, h1, h2⟩ := RM.bind_ok.mp hrun
-  obtain ⟨k1, e1, q1⟩ := runs_of_step (etaCertH_spec hk hs ht hy ho hwt hwy hwo) x s₁ h1
+  obtain ⟨k1, e1, q1⟩ := runs_of_step (etaCertH_spec hk henv hs ht hy ho hwt hwy hwo) x s₁ h1
   rw [q1]
   cases x with
   | true =>
@@ -263,6 +264,34 @@ theorem df_eta_exit (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {s s' : 
     simp only [Bool.false_eq_true, ↓reduceIte] at h2
     exact df_stuck_exit hk henv k1 e1 ha hb hwa hwb h2
 
+/-- A variable's term, from its node. -/
+theorem df_fvar_term {st : Store} (hwf : st.WF) {h : H} {i : Nat} {t : H} {E : Expr} (hv : st.viewE? h = some (.fvar i t))
+    (hd : st.decodeE h = some E) : ∃ T, E = .fvar (Store.numIn st.ctx h i) T := by
+  rw [decodeE_of_view hwf hv] at hd
+  obtain ⟨T, -, rfl⟩ := Option.map_eq_some_iff.mp hd
+  exact ⟨T, rfl⟩
+
+/-- **The test on the nodes is con-leche's on the numbers.** -/
+theorem sameVar_eq {st : Store} (hwf : st.WF) {a b : H} {i j : Nat} {t u : H} (hva : st.viewE? a = some (.fvar i t))
+    (hvb : st.viewE? b = some (.fvar j u)) : (Store.numIn st.ctx a i == Store.numIn st.ctx b j) = sameVar a b i j := by
+  have ha := viewE_pos hwf hva
+  have hb := viewE_pos hwf hvb
+  rw [Bool.eq_iff_iff, beq_iff_eq]
+  unfold sameVar
+  constructor
+  · intro h
+    rcases Store.numIn_inj ha hb h with ⟨h1, rfl⟩ | ⟨h1, -, rfl⟩
+    · rw [ite_eq_left h1, beq_iff_eq]
+    · rw [ite_eq_right (Nat.not_lt.2 h1), beq_iff_eq]
+  · intro h
+    split at h
+    · rename_i h1
+      obtain rfl := beq_iff_eq.1 h
+      exact Store.numIn_plain h1
+    · obtain rfl := beq_iff_eq.1 h
+      rw [hva] at hvb
+      cases hvb; rfl
+
 /-- The decode facts of the two sides at their views. -/
 theorem df_fvar_arm (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {s s' : RState}
     {d : Nat} {a b : H} {A B : Expr} {r : Bool} (hs : KOKL P env fe s)
@@ -272,18 +301,16 @@ theorem df_fvar_arm (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {s s' : 
     (hrun : defeqStuckH eager k fe d a b s = .ok (r, s')) :
     KOKL P env fe s' ∧ s.store.Ext s'.store ∧
       defeqStuck .verified (R eager env) env d A B = .ok r := by
-  have hA := df_shape hs.wf hva ha
-  have hB := df_shape hs.wf hvb hb
-  simp only [DfShape] at hA hB
-  obtain ⟨T, -, rfl⟩ := hA
-  obtain ⟨U, -, rfl⟩ := hB
+  obtain ⟨T, rfl⟩ := df_fvar_term hs.wf hva ha
+  obtain ⟨U, rfl⟩ := df_fvar_term hs.wf hvb hb
   unfold defeqStuckH at hrun
   have hrun' := df_bind_view hvb (df_bind_view hva hrun)
   clear hrun
   dsimp only at hrun'
   unfold defeqStuck
   try dsimp only
-  by_cases hij : (i == j) = true
+  rw [sameVar_eq hs.wf hva hvb]
+  by_cases hij : sameVar a b i j = true
   · simp only [hij, ↓reduceIte] at hrun' ⊢
     obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hrun'
     exact ⟨hs, Store.Ext.refl _, rfl⟩
@@ -622,7 +649,7 @@ theorem defeqLazyH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d :
   unfold defeqLazyH at hrun
   unfold defeqLazy
   obtain ⟨q, s₁, k1, e1, q1, hrun1⟩ :=
-    df_step_bind (runs_of_step (quickDefEqH_spec hk hs ha hb hwa hwb)) hrun
+    df_step_bind (runs_of_step (quickDefEqH_spec hk henv hs ha hb hwa hwb)) hrun
   clear hrun
   rw [q1, df_ok_bind]
   cases q with
@@ -658,7 +685,7 @@ theorem defeqLazyH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d :
         show (R eager env).whnfCore true d B = .ok B' from qB', df_ok_bind]
       have e14 : s₀.store.Ext s₄.store := e1.trans (e2.trans (e3.trans e4))
       obtain ⟨q', s₅, k5, e5, q5, hrun5⟩ :=
-        df_step_bind (runs_of_step (quickDefEqH_spec hk k4 hA'4 hB' hwA' hwB')) hrun4
+        df_step_bind (runs_of_step (quickDefEqH_spec hk henv k4 hA'4 hB' hwA' hwB')) hrun4
       clear hrun4
       rw [q5, df_ok_bind]
       cases q' with

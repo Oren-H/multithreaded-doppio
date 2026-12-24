@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.LeafForm
-import AsmRead
 import ConLecheX86.Prove.F11.KCallO
 import ConLecheX86.Prove.F7.KCall
 import ConLecheX86.Prove.F7.KOut

@@ -1,6 +1,7 @@
 import ConLecheX86.F2.Copies.BelowKeepH2
 import ConLecheX86.F2.Compose.Values.HeadKeeps
 import ConLecheX86.Hand.F2.Model2.CopyR
+import ConLecheX86.F2.Compose.Values.MaskKeepsF2
 
 open Kraken.X64
 
@@ -21,17 +22,6 @@ open ConLecheX86.Prove.F11.KnotKeepDefeq
 namespace ConLecheX86.F2.Compose.Values.HeadKeepsF2
 
 /-! ## The field of a projection function -/
-
-theorem kDeclKeep_projFnGo : ∀ (fuel n : Nat) (v : H), KDeclKeep (projFnGo fuel n v)
-  | 0, _, _ => by unfold projFnGo; exact kDeclKeep_throw _
-  | fuel + 1, n, v => by
-    unfold projFnGo
-    refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE v)) (fun w => ?_)
-    split
-    · exact kDeclKeep_projFnGo fuel _ _
-    · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE _)) (fun w' => ?_)
-      split <;> exact kDeclKeep_pure _
-    · exact kDeclKeep_pure _
 
 theorem kDeclKeep_projFieldDefH (fe : EnvV) (f : H) : KDeclKeep (projFieldDefH fe f) := by
   unfold projFieldDefH
@@ -83,8 +73,28 @@ theorem kDeclKeep_askPairsH {K : KnotH} (hK : KnotKeeps K) (depth : Nat) : ∀ x
     refine kDeclKeep_ite (kDeclKeep_askPairsH hK depth r) ?_
     exact kDeclKeep_bind (hK.defeq _ _ _) (fun _ => kDeclKeep_ite (kDeclKeep_askPairsH hK depth r) (kDeclKeep_pure _))
 
+theorem kDeclKeep_askRowH {K : KnotH} (hK : KnotKeeps K) (depth : Nat) (xy : List (H × H)) : ∀ r : List Nat, KDeclKeep (askRowH K depth xy r)
+  | [] => by unfold askRowH; exact kDeclKeep_pure _
+  | j :: r => by
+    unfold askRowH
+    split
+    · exact kDeclKeep_throw _
+    · refine kDeclKeep_ite (kDeclKeep_askRowH hK depth xy r) ?_
+      exact kDeclKeep_bind (hK.defeq _ _ _) (fun _ => kDeclKeep_ite (kDeclKeep_askRowH hK depth xy r) (kDeclKeep_pure _))
+
+/-- One field on both sides before the arguments: the mask, the row's questions, the two applications. -/
+theorem kDeclKeep_projFieldMaskH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : Bool) (depth : Nat) (w : H) (xy : List (H × H)) :
+    KDeclKeep (projFieldMaskHF2 K fe eager depth w xy) := by
+  unfold projFieldMaskHF2
+  split
+  · exact kDeclKeep_projFieldTwoH hK _ _ _ _
+  · refine kDeclKeep_bind (kDeclKeep_projMaskH fe w _) (fun x => ?_)
+    split
+    · exact kDeclKeep_projFieldTwoH hK _ _ _ _
+    · exact kDeclKeep_bind (kDeclKeep_askRowH hK _ _ _) (fun _ => kDeclKeep_ite (kDeclKeep_pure _) (kDeclKeep_projFieldTwoH hK _ _ _ _))
+
 /-- **`projFieldH`.** -/
-theorem kDeclKeep_projFieldH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth : Nat) (a b v : H) : KDeclKeep (projFieldHF2 K fe depth a b v) := by
+theorem kDeclKeep_projFieldH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : Bool) (depth : Nat) (a b v : H) : KDeclKeep (projFieldHF2 K fe eager depth a b v) := by
   unfold projFieldHF2 projFnH
   refine kDeclKeep_bind (kDeclKeep_projFnGo _ _ _) (fun o => ?_)
   split
@@ -94,6 +104,8 @@ theorem kDeclKeep_projFieldH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth :
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_appArgs _)) (fun as => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_appArgs _)) (fun bs => ?_)
     refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
+    refine kDeclKeep_bind (kDeclKeep_maskLbr _) (fun _ => kDeclKeep_ite (kDeclKeep_pure _) ?_)
+    refine kDeclKeep_bind (kDeclKeep_maskLbr _) (fun _ => kDeclKeep_ite (kDeclKeep_pure _) ?_)
     split
     · refine kDeclKeep_ite (kDeclKeep_pure _) ?_
       refine kDeclKeep_bind (kDeclKeep_projFieldDefH fe _) (fun _ => ?_)
@@ -103,13 +115,13 @@ theorem kDeclKeep_projFieldH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth :
       · exact kDeclKeep_pure _
       · refine kDeclKeep_ite (kDeclKeep_ite (kDeclKeep_pure _) ?_) ?_
         · split
-          · exact kDeclKeep_bind (kDeclKeep_projFieldTwoH hK _ _ _ _) (fun _ => kDeclKeep_pure _)
+          · exact kDeclKeep_bind (kDeclKeep_projFieldMaskH hK fe eager _ _ _) (fun _ => kDeclKeep_pure _)
           · exact kDeclKeep_bind (kDeclKeep_askPairsH hK _ _) (fun _ => kDeclKeep_ite (kDeclKeep_pure _) (kDeclKeep_pure _))
         · split
           · exact kDeclKeep_pure _
           · refine kDeclKeep_bind (kDeclKeep_projFieldOfH hK fe _ _ _ _) (fun wg => ?_)
             split
-            · exact kDeclKeep_bind (kDeclKeep_projFieldTwoH hK _ _ _ _) (fun _ => kDeclKeep_pure _)
+            · exact kDeclKeep_bind (kDeclKeep_ite (kDeclKeep_projFieldMaskH hK fe eager _ _ _) (kDeclKeep_projFieldTwoH hK _ _ _ _)) (fun _ => kDeclKeep_pure _)
             · exact kDeclKeep_pure _
     · exact kDeclKeep_pure _
 
@@ -210,7 +222,7 @@ theorem kDeclKeep_lazyStepH (hUW : ∀ d lim e, KDeclKeep (UW d lim e)) (depth :
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_appFn _)) (fun gb => ?_)
     refine kDeclKeep_bind (kDeclKeep_ite (kDeclKeep_headLamValueH fe _) (kDeclKeep_pure _)) (fun o => ?_)
     split
-    · refine kDeclKeep_bind (kDeclKeep_projFieldH hK fe _ _ _ _) (fun r => ?_)
+    · refine kDeclKeep_bind (kDeclKeep_projFieldH hK fe eager _ _ _ _) (fun r => ?_)
       split
       · exact kDeclKeep_pure _
       · exact kDeclKeep_lazyBoth hK hUW _ _ _

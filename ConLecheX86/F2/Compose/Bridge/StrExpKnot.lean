@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F7.StrOfList
 import ConLecheX86.F2.Compose.Bridge.TestsKnotM
 import ConLecheX86.F2.Compose.Bridge.PinLaws
+import ConLecheX86.F2.Prove.F7.StrOfListText
+import ConLecheX86.F2.Prove.Env.TestTextText
 
 open Kraken.X64
 
@@ -15,10 +17,10 @@ namespace ConLecheX86.F2.Prove.F7.StrOfList
 
 /-- **`str_of_list_expand` at `KV M L`**, at every stack use of at least 64 bytes that covers `str_lit_to_ctor`'s. -/
 theorem str_of_list_expand_meetsK [XHost] (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {ko kb kp ks : Nat}
-    (ho : XInfixAt ConLecheX86.Text.Version14.fn.str_of_list ko)
-    (hb : XInfixAt ConLecheX86.Text.Version14.fn.byte_env kb)
-    (hp : XInfixAt ConLecheX86.Text.Version14.fn.env_find_proj kp)
-    (hs : XInfixAt ConLecheX86.Text.Version14.fn.nat_shape ks)
+    (ho : XInfixAt ConLecheX86.Text.Version26.fn.str_of_list ko)
+    (hb : XInfixAt ConLecheX86.Text.Version26.fn.byte_env kb)
+    (hp : XInfixAt ConLecheX86.Text.Version26.fn.env_find_proj kp)
+    (hs : XInfixAt ConLecheX86.Text.Version26.fn.nat_shape ks)
     (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) {ns nd : Nat}
     (hnd : 64 ≤ nd) (hns : ns ≤ nd)
     (hstr : (ConLecheX86.F2.Prove.F7.strLitK (KV M L) ns).Meets 0 (Kraken.Labels.label! "str_lit_to_ctor")) :

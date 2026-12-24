@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.IotaRec
 import ConLecheX86.F2.Prove.F7.IotaRecA
 import ConLecheX86.F2.Prove.F7.IotaRecA2
+import ConLecheX86.F2.Prove.F7.IotaRecCLeq
+import ConLecheX86.F2.Prove.F7.IotaRecCLeqEnd
 import ConLecheX86.F2.Prove.F7.IotaRecCPin
 import ConLecheX86.F2.Prove.F7.IotaRecCDeq
 import ConLecheX86.F2.Prove.Env.Base
@@ -37,12 +39,11 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F7.IotaRecD
-import ConLecheX86.Prove.F7.IotaRecB
-import ConLecheX86.Prove.F7.IotaRecC
-import ConLecheX86.Prove.F7.IotaRecA
-import ConLecheX86.Prove.F7.IotaRecA2
-import ConLecheX86.Prove.F7.IotaRecCDeq
+import ConLecheX86.Prove.F7.IotaRecA2Model
+import ConLecheX86.Prove.F7.IotaRecA2Aux
+import ConLecheX86.Prove.F7.KSpine
+import ConLecheX86.Prove.F7.KFacts
+import ConLecheX86.Prove.F7.ProofIrrel
 
 open Kraken.X64
 

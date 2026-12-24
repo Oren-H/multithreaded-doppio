@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.Prove.Kept.FreshMeets
 import ConLecheX86.Prove.Kept.FreshLemmas
@@ -6,7 +5,6 @@ import ConLecheX86.M4a.WalksLink
 import ConLecheX86.Prove.F0.GiveUp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Store.BehindKeep
 
 open Kraken.X64
@@ -15,8 +13,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.Kept.Fresh (kfB0 freshStore freshStore_phase freshStore_bound hot_res split16 crGo_root
-  viewE_of_decodeE nodes_of_viewE any_absorb wpS_open1)
+open ConLecheX86.Prove.Kept.Fresh (kfB0 freshStore freshStore_phase freshStore_bound split16 crGo_root viewE_of_decodeE nodes_of_viewE any_absorb wpS_open1)
 
 namespace ConLecheX86.F2.Prove.Kept.Fresh
 
@@ -28,8 +25,6 @@ kr_fresh__phase:
     retq⸩
 
 def kfCode : Program := kfB0 ++ kfPhase
-
-theorem kfCode_eq_f2 : kfCode = ConLecheX86.Text.Version14.fn.kr_fresh := by rfl
 
 variable [XHost]
 
@@ -86,7 +81,7 @@ theorem StoreImgOK2_res {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img
     StoreImgOK2 { st with res := vis } { img with us := us' } :=
   ⟨wf2_res hok.wf2 vis, har, hok.top, hok.limit, hok.tapp.congr (fun _ => rfl), hok.tlam.congr (fun _ => rfl), hok.tpi.congr (fun _ => rfl),
     hok.behind.nodes_only (fun _ => rfl) rfl hfw.1 (fun j _ hj => (hfw.2 j).resolve_right (fun h => by
-      rw [hj] at h; cases h.1))⟩
+      rw [hj] at h; cases h.1)), hok.floor, hok.tie_same (fun _ => rfl)⟩
 
 omit [XHost] in
 private theorem freshW_refl (st : Store) (us : List (BitVec 32)) : FreshW st us us :=
@@ -116,9 +111,10 @@ theorem kf_entry {k : Nat} (hk : XInfixAt kfCode k) (hc : resWalkC.Meets 0 (Krak
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hok, hdi, hdec, hovl, hl0, hl1, hname, hlim⟩, ⟨hacc, harea⟩, hstk, hal⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
+  have hkw : KeptWr s.regs.r15.toBitVec x.st := hacc.nodes hok
   obtain ⟨hSw, hBw, hAw, hLw, hPw⟩ := hacc
   have hS : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hSw
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hBw
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hBw
   rw [freshC_pre]
   simp only [fCells, StoreCells2]
   rw [← h14, ← h15, ← hsp]
@@ -157,8 +153,7 @@ theorem kf_entry {k : Nat} (hk : XInfixAt kfCode k) (hc : resWalkC.Meets 0 (Krak
       exact ⟨hdi, hok.wf2, hok.arena, hname hv0, hl0, hl1, hdec, hlim, BitVec.isLt _⟩
     case hacc =>
       simp only [resWalkCB, rwArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      refine ⟨hBw, hS, ?_⟩
-      rw [hsub16]; exact harea
+      refine ⟨hBw, hS, by rw [hsub16]; exact harea, hkw⟩
     case hstk =>
       simp only [Reg64s.get64]
       rw [hsub16]
@@ -214,10 +209,5 @@ theorem fresh_meets_code {k : Nat} (hk : XInfixAt kfCode k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (kcuts x R ra t).runs_label (fun | .entry => kf_entry hk hc x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk, hal⟩ hmem
-
-theorem kr_fresh_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.kr_fresh k)
-    (hc : resWalkC.Meets 0 (Kraken.Labels.label! "res_walk")) :
-    freshC.Meets 16 (Kraken.Labels.label! "kr_fresh") :=
-  fresh_meets_code (kfCode_eq_f2 ▸ hk) hc
 
 end ConLecheX86.F2.Prove.Kept.Fresh

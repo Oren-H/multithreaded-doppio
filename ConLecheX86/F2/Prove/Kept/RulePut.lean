@@ -6,7 +6,6 @@ import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.Prove.Kept.RuleGet
 import ConLecheX86.F2.Prove.Kept.RulePutC
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.Kept.Ret
 import ConLecheX86.Prove.Kit.Atoms
 
@@ -178,20 +177,5 @@ theorem rulePut_meets_code {k : Nat} (hk : XInfixAt rulePutCode k) :
   exact (rpcuts x R ra t).runs_label (fun | .entry => r_rulePut hk x R ra t | .skip => r_skip hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-omit [XHost] in
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem rulePutCode_eq_text : rulePutCode = ConLecheX86.Text.F2.fn.rule_put := by rfl
-
-/-- **`rule_put` meets its contract.** The code the reader reads from the pinned text of `rule_put`, placed
-anywhere in any host program, meets `rulePutC`: for every direct-mapped table image `tab` (shape `DOK`, cells
-`DCells` at `r14` + 904 / 608 / 616), every node arena `au` (4-byte units) at `r15` and every key `c` (`rdi`), `cj` (`rsi`),
-`us` (`rdx`) and body `body` (`rcx`) below `2^32` (unit `c + 4` inside the arena), the call returns with the
-System V registers kept, the arena and the caller's frame unchanged, and the table image `ruleNew`: unchanged
-when unit `c + 4` is 0, else the key's slot set to the key word `c + 2^32 us` and the value word
-`cj + 2^32 body`. -/
-theorem rule_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.rule_put k) :
-    rulePutC.Meets 0 (Kraken.Labels.label! "rule_put") :=
-  rulePut_meets_code (rulePutCode_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Kept

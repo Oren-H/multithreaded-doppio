@@ -174,7 +174,9 @@ theorem ScanInv2.write_c3 {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 g
           base_app := hs.tables.base_app
           base_lam := hs.tables.base_lam
           base_pi := hs.tables.base_pi
-          base_gen := hs.tables.base_gen }
+          base_gen := hs.tables.base_gen
+          kept := hs.tables.kept
+          keep := hs.tables.keep }
       room :=
         { count_app := hs.room.count_app
           count_lam := hs.room.count_lam
@@ -199,9 +201,9 @@ theorem ScanInv2.write_c3 {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 g
              fvr := by
                intro q e he
                obtain ⟨hq, he'⟩ := ConLecheX86.Prove.Cap16.cutTo_entry he
-               exact FvrW.congr (bit11_of_getD (hl4 q (Nat.lt_of_lt_of_le hq (Nat.le_add_right _ _))))
+               exact FvrW.congr (top5_of_getD (hl4 q (Nat.lt_of_lt_of_le hq (Nat.le_add_right _ _))))
                  ((fvrKids_of_node hwf.toWF he').mono fun c hc =>
-                   bit11_of_getD (hl4 c (Nat.lt_of_lt_of_le (Nat.lt_trans hc.1 hq) (Nat.le_add_right _ _))))
+                   top5_of_getD (hl4 c (Nat.lt_of_lt_of_le (Nat.lt_trans hc.1 hq) (Nat.le_add_right _ _))))
                  (hs.arena_ok.fvr q e he) }
     · show us'.getD 0 0 = 0
       rw [hl4 0 (by omega)]; exact hs.arena_ok.unit0
@@ -295,8 +297,9 @@ theorem r_const {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  have hK := hok.1.kept haccF.1
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have htopi : x.img.top = x.st.top := hok.1.top
@@ -310,6 +313,7 @@ theorem r_const {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
   have hh2 : 2 ≤ h := (hok.1.wf2.span h entv hentv).1
   have hhigh6 : img.us.getD (h + 6) 0#32 = x.img.us.getD (h + 6) 0#32 := hinv.arena.high _ (by omega)
   have hhigh7 : img.us.getD (h + 7) 0#32 = x.img.us.getD (h + 7) 0#32 := hinv.arena.high _ (by omega)
+  obtain ⟨hw6, hw7⟩ := hK.c3 (hcv ▸ hv) hrdi
   simp only [cutCells2, StoreCells2]
   xrun hk
   ·

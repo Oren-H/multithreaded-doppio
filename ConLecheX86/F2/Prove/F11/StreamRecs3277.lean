@@ -16,7 +16,6 @@ import ConLecheX86.F2.Prove.F11.LeafForm
 import ConLecheX86.F2.Prove.F11.Nest.Contracts
 import ConLecheX86.F2.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F11.StreamForm
-import ConLecheX86.F2.Prove.F11.StreamRulesShape
 import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Prove.F11.TierCall
 import ConLecheX86.F2.Prove.F11.TierKeep
@@ -49,7 +48,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.StreamRecsCheck
-open ConLecheX86.Prove.F11.StreamRecsCheckCode (code code_eq_text)
+open ConLecheX86.Prove.F11.StreamRecsCheckCode (code)
 
 /-- **An outcome with a larger frame** (the outcome part of `Contract.Meets.refine`'s proof): `c1`'s outcome
 with frame `F ∗ R` is `c2`'s with frame `R` when `c1`'s post with `F` gives `c2`'s and the results and ends do. -/

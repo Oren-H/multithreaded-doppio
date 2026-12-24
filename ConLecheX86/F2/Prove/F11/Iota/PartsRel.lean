@@ -73,6 +73,20 @@ macro_rules
 
 variable [XHost] (T : TierI)
 
+omit [XHost] in
+/-- A 64-bit load of a word of the records' segment, at an address whose offset in the segment is known. -/
+theorem seg_rd {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {o : Nat} (h : P ⊢ (a ↦₆₄* ws) ∗ F)
+    (hk : (ea - a).toNat = o) (hal : o % 8 = 0) (hin : o / 8 < ws.length) :
+    X86WP.MemRd (Satisfies P) ea .W64 (ws.getD ((ea - a).toNat / 8) 0#64) :=
+  X86WP.Heap.MemRd.of_words64_in h rfl (by rw [hk]; exact hal) (by rw [hk]; exact hin)
+
+omit [XHost] in
+/-- The low half of such a word. -/
+theorem seg_rd32 {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {o : Nat} (h : P ⊢ (a ↦₆₄* ws) ∗ F)
+    (hk : (ea - a).toNat = o) (hal : o % 8 = 0) (hin : o / 8 < ws.length) :
+    X86WP.MemRd (Satisfies P) ea .W32 ((ws.getD ((ea - a).toNat / 8) 0#64).setWidth 32) :=
+  X86WP.Heap.MemRd.of_words64_in_low (w := .W32) h rfl (by rw [hk]; exact hal) (by rw [hk]; exact hin)
+
 set_option maxHeartbeats 1600000 in
 theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) (nd : Nat)
     (hlps : ConLecheX86.Prove.F9.LpsEq.lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq"))
@@ -115,7 +129,19 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
   have rd24' : RdOK (s.regs.rdx.toBitVec + 24#64) 8 := RdOK.within hxa (by rw [k24']; omega)
   have rd16 : RdOK (s.regs.rcx.toBitVec + 16#64) 8 := RdOK.within hxa (by rw [k16]; omega)
   have rd24 : RdOK (s.regs.rcx.toBitVec + 24#64) 8 := RdOK.within hxa (by rw [k24]; omega)
-  xrun hk
+  xstep 11
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd (a := a.a.base) (ws := a.a.ws)
+    (ea := s.regs.rdx.toBitVec + 16#64) (by xent) k16' al16' in16') rd16')) WrM.reg64 ?_
+  xnorm
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd (a := a.a.base) (ws := a.a.ws)
+    (ea := s.regs.rdx.toBitVec + 24#64) (by xent) k24' al24' in24') rd24')) WrM.reg64 ?_
+  xnorm
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd (a := a.a.base) (ws := a.a.ws)
+    (ea := s.regs.rcx.toBitVec + 16#64) (by xent) k16 al16 in16) rd16)) WrM.reg64 ?_
+  xnorm
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd (a := a.a.base) (ws := a.a.ws)
+    (ea := s.regs.rcx.toBitVec + 24#64) (by xent) k24 al24 in24) rd24)) WrM.reg64 ?_
+  xnorm
   have sgI' : SegList a.a.base a.a.ws (segW a.a.base a.a.ws (a.a.Q' + 16)) a.a.p'.idx := hP'.2.2.2.2.1
   have sgI : SegList a.a.base a.a.ws (segW a.a.base a.a.ws (a.a.Q + 16)) a.a.p.idx := hP.2.2.2.2.1
   have nI' : a.a.p'.idx.length < 2 ^ 60 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.seg_len_lt sgI' hwl
@@ -194,7 +220,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
       rw [k32', ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by omega), hP'.2.2.2.2.2.1]
     have vU : (a.a.ws.getD ((s.regs.rcx.toBitVec + 32#64 - a.a.base).toNat / 8) 0#64).toNat = a.a.p.us := by
       rw [k32, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by omega), hP.2.2.2.2.2.1]
-    xrun hk
+    xstep 2
+    rotate_left 1
     ·
       have hieq : a.a.p'.idx = a.a.p.idx := of_decide_eq_true (resB_true hvI (by assumption))
       have hbeqI : (a.a.p'.idx == a.a.p.idx) = true := by
@@ -245,7 +272,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
         rw [k48, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by omega), hP.2.2.2.2.2.2.1, BitVec.toNat_ofNat,
           Nat.mod_eq_of_lt (by omega)]
       simp only [LpsSeg.segC, lendC, sepConj_emp]
-      xstep
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd32 (a := a.a.base) (ws := a.a.ws)
+        (ea := s.regs.rdx.toBitVec + 32#64) (by xent) k32' al32' in32') rd32'4)) WrM.reg32 ?_
+      xnorm
+      refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd32 (a := a.a.base) (ws := a.a.ws)
+        (ea := s.regs.rcx.toBitVec + 32#64) (by xent) k32 al32 in32) rd324)) ?_
+      xstep 1
       ·
         have hbeqU : (a.a.p'.us == a.a.p.us) = false := by
           have h32 : (BitVec.setWidth 32 (a.a.ws.getD ((s.regs.rdx.toBitVec + 32#64 - a.a.base).toNat / 8) 0#64) ==
@@ -268,6 +300,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
         rw [hlo40] at hm
         xsep hm
       ·
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd (a := a.a.base) (ws := a.a.ws)
+          (ea := s.regs.rdx.toBitVec + 40#64) (by xent) k40' al40' in40') rd40')) WrM.reg64 ?_
+        xnorm
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd (a := a.a.base) (ws := a.a.ws)
+          (ea := s.regs.rdx.toBitVec + 48#64) (by xent) k48' al48' in48') rd48')) WrM.reg64 ?_
+        xnorm
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd (a := a.a.base) (ws := a.a.ws)
+          (ea := s.regs.rcx.toBitVec + 40#64) (by xent) k40 al40 in40) rd40)) WrM.reg64 ?_
+        xnorm
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd (a := a.a.base) (ws := a.a.ws)
+          (ea := s.regs.rcx.toBitVec + 48#64) (by xent) k48 al48 in48) rd48)) WrM.reg64 ?_
+        xnorm
         have hbeqU : (a.a.p'.us == a.a.p.us) = true := by
           have h32 : BitVec.setWidth 32 (a.a.ws.getD ((s.regs.rdx.toBitVec + 32#64 - a.a.base).toNat / 8) 0#64) =
               BitVec.setWidth 32 (a.a.ws.getD ((s.regs.rcx.toBitVec + 32#64 - a.a.base).toNat / 8) 0#64) := by
@@ -443,7 +487,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
               subst hrt3e
               cases v3
               case true =>
-                xrun hk
+                xstep 2
                 all_goals first
                   | exact absurd (resB_false hres3 (by assumption)) (by decide)
                   | (xrun hk
@@ -461,7 +505,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
                        sub40_add24, sub40_add16, sub40_add8]
                      xsep hm)
               case false =>
-                xrun hk
+                xstep 2
                 all_goals first
                   | exact absurd (resB_true hres3 (by assumption)) (by decide)
                   | (refine wpS_sat_ent ?_ (PartsRelTail.pr_fire_flat T hk L (80 + nd) (32 + nd) (32 + nd)
@@ -480,6 +524,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
                       (by first | exact hkept | assumption))
                      xent)
     ·
+      xrun hk
       have hieq : ¬ a.a.p'.idx = a.a.p.idx := of_decide_eq_false (resB_false hvI (by assumption))
       have hbeq : (a.a.p'.idx == a.a.p.idx) = false := by
         first

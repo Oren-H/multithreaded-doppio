@@ -12,7 +12,7 @@ open ConLecheX86.F2.Prove.F7
 
 namespace ConLecheX86.F2.Prove.Head.Pj
 
-theorem slack_eq : cStackSlack = 1048576 := rfl
+theorem slack_eq : cStackSlack = 331776 := rfl
 
 variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (C : EnvV → Bool → KnotH → WmFns)
 
@@ -26,7 +26,7 @@ theorem r_lvl {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb : Nat) (y
   have hok := hS.rep.1
   obtain ⟨-, hfld, -, hend, h32⟩ := F5.HLB.live_facts2 hok hv
   have hu := Spine.units3 (.e (.app f a))
-  have hrd : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hB ▸ RdOK.of_wr hS.acc.1.2.1
+  have hrd : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hB ▸ hS.acc.1.2.1
   have hix : s.regs.rdx.toBitVec.toNat + 2 < x.img.us.length := by rw [hdx]; omega
   obtain ⟨hlt, -, hlf, -⟩ := Spine.app_kids hok.wf hv
   have hFf : x.img.us.getD (cur + 1) 0#32 = BitVec.ofNat 32 f := hfld.1

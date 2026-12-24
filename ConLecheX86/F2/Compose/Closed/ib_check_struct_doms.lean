@@ -1,6 +1,7 @@
 import ConLecheX86.F2.Prove.F11.Leaf.StructDoms
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.Leaf.StructDomsText
 
 open Kraken.X64
 
@@ -9,7 +10,7 @@ set_option autoImplicit false
 open X86WP X86WP.Heap X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC inferC defeqC
+open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11
 
 namespace ConLecheX86.F2.Compose.Closed

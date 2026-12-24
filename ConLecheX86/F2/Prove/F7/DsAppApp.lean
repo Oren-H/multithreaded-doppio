@@ -221,6 +221,29 @@ theorem numArgsS_ext {st st' : Store} (hx : st.Ext st') :
         exact hf
 
 omit [XHost] in
+/-- The same for the head. -/
+theorem appFnS_ext {st st' : Store} (hx : st.Ext st') :
+    ∀ (h : Handle) {f : Handle}, Red.appFnS st h = some f → Red.appFnS st' h = some f := by
+  intro h
+  induction h using Nat.strongRecOn with
+  | ind h ih =>
+    intro f hf
+    cases hv : st.viewE? h with
+    | none => rw [Red.appFnS, hv] at hf; cases hf
+    | some v =>
+      by_cases hav : ∃ g a, v = .app g a
+      · obtain ⟨g, a, rfl⟩ := hav
+        by_cases hgh : g < h
+        · rw [appFnS_app hv hgh] at hf
+          rw [appFnS_app (hx.viewE? hv) hgh]
+          exact ih g hgh hf
+        · rw [Red.appFnS, hv] at hf; simp only [hgh, ite_false] at hf; cases hf
+      · have hna : ∀ g a, v ≠ .app g a := fun g a he => hav ⟨g, a, he⟩
+        rw [appFnS_other hv hna] at hf
+        rw [appFnS_other (hx.viewE? hv) hna]
+        exact hf
+
+omit [XHost] in
 theorem numArgs_le {st : Store} :
     ∀ (h : Handle) (n : Nat) {kk : Nat}, Red.numArgsS st h n = some kk → kk ≤ n + h := by
   intro h
@@ -421,7 +444,7 @@ open ConLecheX86.F2.Prove.F7.SpineWalk.InDi in
 /-- The loop of `spine_len` inline on the first node (`defeq_stuck__aa_sl`), with its end label, inside `code`. -/
 theorem aa_sl_at {k : Nat} (hk : XInfixAt code k) :
     ∃ k', XInfixAt (walkK "defeq_stuck__aa_sl" "defeq_stuck__aa_sl_one" "defeq_stuck__aa_k" .r13) k' := by
-  have e : code = (b0 ++ b1 ++ b4 ++ b5 ++ b6o ++ b6p ++ b6) ++
+  have e : code = (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ b6o ++ b6p ++ b6) ++
       (walkCode "defeq_stuck__aa_sl" "defeq_stuck__aa_sl_one" .r13 ++ (endCode "defeq_stuck__aa_k" ++ b6k.tail)) ++
       (b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) := by
     simp only [code, List.append_assoc]; rfl
@@ -432,7 +455,7 @@ open ConLecheX86.F2.Prove.F7.SpineWalk in
 /-- The first loop's odd exit `defeq_stuck__aa_sl_one` inside `code`. -/
 theorem aa_one_at {k : Nat} (hk : XInfixAt code k) :
     ∃ k', XInfixAt (oneCode "defeq_stuck__aa_sl_one" "defeq_stuck__aa_k" .r13) k' := by
-  have e : code = (b0 ++ b1 ++ b4 ++ b5) ++ oneCode "defeq_stuck__aa_sl_one" "defeq_stuck__aa_k" .r13 ++
+  have e : code = (b0 ++ b1 ++ b4 ++ b4a ++ b5) ++ oneCode "defeq_stuck__aa_sl_one" "defeq_stuck__aa_k" .r13 ++
       (b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) := by
     simp only [code, List.append_assoc]; rfl
   rw [e] at hk
@@ -443,7 +466,7 @@ open ConLecheX86.F2.Prove.F7.SpineWalk.InSi in
 /-- The loop of `spine_len` inline on the second node (`defeq_stuck__ab_sl`), with its end label, inside `code`. -/
 theorem ab_sl_at {k : Nat} (hk : XInfixAt code k) :
     ∃ k', XInfixAt (walkK "defeq_stuck__ab_sl" "defeq_stuck__ab_sl_one" "defeq_stuck__ab_k" .rax) k' := by
-  have e : code = (b0 ++ b1 ++ b4 ++ b5 ++ b6o ++ b6p ++ b6 ++ b6a ++ b6k) ++
+  have e : code = (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ b6o ++ b6p ++ b6 ++ b6a ++ b6k) ++
       (walkCode "defeq_stuck__ab_sl" "defeq_stuck__ab_sl_one" .rax ++ (endCode "defeq_stuck__ab_k" ++ b6m.tail)) ++
       (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) := by
     simp only [code, List.append_assoc]; rfl
@@ -454,7 +477,7 @@ open ConLecheX86.F2.Prove.F7.SpineWalk in
 /-- The second loop's odd exit `defeq_stuck__ab_sl_one` inside `code`. -/
 theorem ab_one_at {k : Nat} (hk : XInfixAt code k) :
     ∃ k', XInfixAt (oneCode "defeq_stuck__ab_sl_one" "defeq_stuck__ab_k" .rax) k' := by
-  have e : code = (b0 ++ b1 ++ b4 ++ b5 ++ b6o) ++ oneCode "defeq_stuck__ab_sl_one" "defeq_stuck__ab_k" .rax ++
+  have e : code = (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ b6o) ++ oneCode "defeq_stuck__ab_sl_one" "defeq_stuck__ab_k" .rax ++
       (b6 ++ b6a ++ b6k ++ b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) := by
     simp only [code, List.append_assoc]; rfl
   rw [e] at hk
@@ -462,7 +485,7 @@ theorem ab_one_at {k : Nat} (hk : XInfixAt code k) :
 
 /-- `defeq_stuck__app_app` (`b6`) inside `code`. -/
 theorem app_app_at {k : Nat} (hk : XInfixAt code k) :
-    XInfixAt b6 (k + (b0 ++ b1 ++ b4 ++ b5).length + (b6o ++ b6p).length) :=
+    XInfixAt b6 (k + (b0 ++ b1 ++ b4 ++ b4a ++ b5).length + (b6o ++ b6p).length) :=
   X86WP.infix_append_right (X86WP.infix_append_left (X86WP.infix_append_left (X86WP.infix_append_left
     (X86WP.infix_append_left (X86WP.infix_append_right (X86WP.infix_append_left (X86WP.infix_append_left
       (X86WP.infix_append_left (X86WP.infix_append_left (X86WP.infix_append_left (X86WP.infix_append_left hk)))))))))))
@@ -471,8 +494,8 @@ open ConLecheX86.F2.Prove.F7.SpineWalk in
 /-- The label of the first loop, where `defeq_stuck__app_app` falls through. -/
 theorem aa_sl_head {k : Nat} (hk : XInfixAt code k) :
     Kraken.Labels.label! "defeq_stuck__aa_sl" =
-      Host.addrOf (k + (b0 ++ b1 ++ b4 ++ b5 ++ b6o ++ b6p ++ b6).length) := by
-  have e : code = (b0 ++ b1 ++ b4 ++ b5 ++ b6o ++ b6p ++ b6) ++ b6a ++
+      Host.addrOf (k + (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ b6o ++ b6p ++ b6).length) := by
+  have e : code = (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ b6o ++ b6p ++ b6) ++ b6a ++
       (b6k ++ b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) := by
     simp only [code, List.append_assoc]
   rw [e] at hk
@@ -724,10 +747,10 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
           rw [hMeq, m_tl_false h]
           exact hrun
         have hX7 := room_hX7 hk
-        have hb7 : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.b7 (k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) :=
+        have hb7 : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.b7 (k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) :=
           X86WP.infix_append_left (X86WP.infix_append_left (X86WP.infix_append_left (X86WP.infix_append_left
             (X86WP.infix_append_left hX7))))
-        have hb7f0 : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.b7f ((k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length) :=
+        have hb7f0 : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.b7f ((k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length) :=
           X86WP.Loop.infix_right_at (X86WP.infix_append_left (X86WP.infix_append_left (X86WP.infix_append_left
             (X86WP.infix_append_left hX7)))) rfl
         intro mr hmr

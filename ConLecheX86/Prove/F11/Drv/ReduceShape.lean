@@ -279,25 +279,4 @@ theorem shapeRd_reduce [XHost] (st st' : Store) (R R1 : RO) (b : Blk) (pa rt : B
     obtain ⟨h1, h2⟩ := hlive0 rc hrc
     exact ⟨LiveE.ext hext h1, fun r hr => LiveE.ext hext (h2 r hr)⟩
 
-def hPS' [XHost] : Prop :=
-  ∀ (st st' : Store) (R R1 : RO) (b : Blk) (block : List CInfoH) (pa rt : BitVec 64) (p : BlockShape)
-      (hdr mw hdr' mw' : List (BitVec 64)) (v : List MemberShape),
-      (fun st R b _ pa p => ShapeRd R b pa p ∧ ∀ rc ∈ p.recs, RcLive st rc : PassShapeB) st R b block pa p →
-      InRO R pa hdr → InRO R (G2.shMembers hdr) mw →
-      hdr.length = 9 → mw.length = 5 * p.k → (∀ a x y, InRO R a x → InRO R a y → x.length = y.length → x = y) →
-      st.Ext st' →
-      hdr'.length = 9 → hdr'.getD 6 0#64 = rt + 72#64 → (∀ j, j ≠ 6 → hdr'.getD j 0#64 = hdr.getD j 0#64) →
-      mw'.length = 5 * p.k → (∀ j, j % 5 ≠ 0 → mw'.getD j 0#64 = mw.getD j 0#64) →
-      (∀ i, i < p.k → lo32 mw' (5 * i) = lo32 mw (5 * i) ∧ (hi32 mw' (5 * i)).toNat = (v.getD i default).cvT.type) →
-      v.length = p.members.length →
-      (∀ i (h : i < p.members.length),
-        v[i]? = some { p.members[i] with cvT := { p.members[i].cvT with type := (v.getD i default).cvT.type } }) →
-      (∀ ms ∈ v, LiveE st' ms.cvT.type) →
-      (fun st R b _ pa p => ShapeRd R b pa p ∧ ∀ rc ∈ p.recs, RcLive st rc : PassShapeB)
-        st' (R1 ++ (rt, hdr') :: (rt + 72#64, mw') :: R) b block rt { p with members := v }
-
-example [XHost] : hPS' :=
-  fun st st' R R1 b _ pa rt p hdr mw hdr' mw' v h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 =>
-    shapeRd_reduce st st' R R1 b pa rt p hdr mw hdr' mw' v h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16
-
 end ConLecheX86.Prove.F11.Drv

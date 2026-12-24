@@ -1,4 +1,7 @@
-import ConLecheX86.Prove.F5.SpineC
+import ConLecheX86.Prove.Store.Acc
+import ConLecheX86.M3a.RedBase
+import X86WP.Heap.Store
+import X86WP.Mech.Contract
 import ConLecheX86.Prove.Store.StoreLemmas
 import X86WP.Heap.FldSimp
 import X86WP.Loop.Tactic
@@ -28,22 +31,6 @@ theorem node_of_viewE {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? h = 
 theorem viewE_of_node {st : Store} {h : Handle} {v : NodeE} (hv : st.node? h = some (.e v)) :
     st.viewE? h = some v := by
   unfold Store.viewE?; rw [hv]
-
-/-- A live expression node: its header's tag, its fields, its place in the arena. -/
-theorem live_facts {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {h : Nat} {v : NodeE}
-    (hv : st.viewE? h = some v) :
-    fld (img.ws.getD h 0) 0 8 = tagOf (.e v) ∧ FieldsOK img.ws h (.e v) ∧ 1 ≤ h ∧
-      h + 2 ≤ img.ws.length ∧ h < 2 ^ 32 := by
-  have hn := node_of_viewE hv
-  obtain ⟨ent, hent, hev⟩ := node?_eq_some hn
-  obtain ⟨hH, hF⟩ := hok.arena.node h ent hent
-  have h1 := hok.wf.span h ent hent
-  have h2 := two_le_words ent.node
-  have h3 := hok.wf.top_le
-  have h4 := hok.wf.cap_le
-  have h5 := hok.arena.len
-  rw [hev] at hH hF h2 h1
-  refine ⟨hH.tag, hF, h1.1, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> omega
 
 theorem tag_app_iff (v : NodeE) : tagOf (.e v) = 5 ↔ ∃ f a, v = .app f a := by
   cases v <;> simp [tagOf]
@@ -106,16 +93,8 @@ theorem appArgsAccS_other {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? 
 theorem idx0 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < 2 ^ 32) : (r * 8#64).toNat / 8 = c := by
   rw [BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; omega
 
-theorem idx1 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < 2 ^ 32) :
-    (r * 8#64 + 8#64).toNat / 8 = c + 1 := by
-  rw [BitVec.toNat_add, BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; omega
-
 theorem tag_byte (w : BitVec 64) : (BitVec.setWidth 8 w).toNat = ConLecheX86.Prove.Store.fld w 0 8 := by
   simp [ConLecheX86.Prove.Store.fld, BitVec.toNat_setWidth]
-
-theorem lo32_pack {f a : Nat} (hf : f < 2 ^ 32) (ha : a < 2 ^ 32) :
-    (BitVec.setWidth 64 (BitVec.setWidth 32 (pack f a))).toNat = f := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, pack_toNat hf ha]; omega
 
 /-! ## The count of a spine, by cases -/
 
@@ -169,13 +148,6 @@ theorem numArgsS_cases {st : Store} {h j : Nat} (hj : Red.numArgsS st h 0 = some
 
 theorem set_mid {α : Type} (l sufm : List α) (y v : α) : (l ++ y :: sufm).set l.length v = l ++ v :: sufm := by
   simp
-
-theorem hi32_pack {f a : Nat} (hf : f < 2 ^ 32) (ha : a < 2 ^ 32) :
-    BitVec.setWidth 32 (pack f a >>> 32) = BitVec.ofNat 32 a := by
-  apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, pack_toNat hf ha, BitVec.toNat_ofNat]
-  rw [Nat.shiftRight_eq_div_pow]
-  omega
 
 theorem sub1_toNat {r : BitVec 64} {j : Nat} (hr : r.toNat = j) (h1 : 1 ≤ j) : (r - 1#64).toNat = j - 1 := by
   rw [BitVec.toNat_sub, hr, BitVec.toNat_ofNat]

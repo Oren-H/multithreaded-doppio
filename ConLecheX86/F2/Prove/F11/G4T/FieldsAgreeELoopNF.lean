@@ -52,7 +52,6 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4T.FieldsAgreeERun
 
 open Kraken.X64
 

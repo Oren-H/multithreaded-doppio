@@ -80,7 +80,7 @@ theorem formerShapeG_of_formerShapeC (T : ConLecheX86.F2.Prove.F11.TierI) {nd d 
   ·
     refine ⟨?_, ?_, hsa⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]; exact RdOK.sub (RdOK.of_wr hka.1.1) 56 8 (by decide)
   ·

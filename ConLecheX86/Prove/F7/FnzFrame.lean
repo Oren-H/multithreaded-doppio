@@ -40,31 +40,6 @@ theorem frame40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     show r.toNat - 40 - lo.toNat = (r - 40#64).toNat - lo.toNat from by rw [e40]]
   simp only [sepConj_assoc]
 
-/-- The return cell and the frame of `former_never_zero` below it (`t` the entry): the four saved registers
-and the 8 bytes of padding at the bottom. -/
-def FrameCells (ra : Int64) (t : MachineData) : SepProp :=
-  (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
-    ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
-    ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r12.toBitVec) ∗
-    ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗
-    memRegion (t.regs.rsp.toBitVec - 40#64) 8
-
-/-- The same frame relative to the body's stack pointer `b` (`b = t.rsp - 40`). -/
-def FrameS (ra : Int64) (t : MachineData) (b : BitVec 64) : SepProp :=
-  ((b + 40#64) ↦₆₄ ra.toBitVec) ∗ ((b + 32#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
-    ((b + 24#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((b + 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
-    ((b + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion b 8
-
-/-- The two shapes of the frame are the same assertion (the analogue of `FormerSortLoop.frame_rel`). -/
-theorem frame_rel40 {ra : Int64} {t : MachineData} {b : BitVec 64} (hb : t.regs.rsp.toBitVec = b + 40#64) :
-    FrameCells ra t = FrameS ra t b := by
-  have e1 : b + 40#64 - 8#64 = b + 32#64 := by bv_omega
-  have e2 : b + 40#64 - 16#64 = b + 24#64 := by bv_omega
-  have e3 : b + 40#64 - 24#64 = b + 16#64 := by bv_omega
-  have e4 : b + 40#64 - 32#64 = b + 8#64 := by bv_omega
-  have e5 : b + 40#64 - 40#64 = b := by bv_omega
-  simp only [FrameCells, FrameS, hb, e1, e2, e3, e4, e5]
-
 /-- The entry's stack pointer from the body's (the analogue of `FormerSortLoop.t_of_s`). -/
 theorem t_of_s40 {s t : BitVec 64} (h : s = t - 40#64) : t = s + 40#64 := by
   rw [h]; bv_omega

@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PsNatB1
 import ConLecheX86.Prove.F1.PsNatRun
 import ConLecheX86.Prove.F1.Swar
@@ -292,16 +291,5 @@ theorem psNat_meets_code {k : Nat} (hk : XInfixAt code k) :
          | .eight => r_eight hk x R ra t | .test => r_test hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide), rfl, rfl, rfl, rfl, rfl, rfl⟩
     hmem
-
-/-- **`ps_nat`, the pinned text (R5 form B1).** The code the reader reads from the pinned text of `ps_nat`
-(`ConLecheX86Text/F1LeafB1`),
-placed anywhere in any host program, meets `psNatC`: for every cursor `p` and bytes `L` with the line invariant,
-every caller's frame and return address, the call either returns with the System V registers kept, memory
-unchanged, `rsi`, `rdi`, `r8`-`r11` kept, and `rdx = p + n`, `rax = v` where con-leche's `parseNumber` of the line
-reads the natural number `v < 10^19` from its first `n` bytes; or it jumps to a give-up exit with the caller's frame
-unchanged. -/
-theorem ps_nat_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ps_nat k) :
-    psNatC.Meets 0 (Kraken.Labels.label! "ps_nat") :=
-  psNat_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.F1.PsNatB1

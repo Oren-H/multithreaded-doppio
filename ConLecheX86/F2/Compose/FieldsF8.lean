@@ -1,10 +1,10 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Kept.PutClosed
 import ConLecheX86.F2.Prove.Kept.TypeGet
 import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.Prove.Kept.LmGetC
-import ConLecheX86.F2.Prove.Kept.PmGet
+import ConLecheX86.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.CtGet
 import ConLecheX86.F2.Prove.Kept.CtTyPut
 import ConLecheX86.F2.Prove.Kept.CtValPut
@@ -81,30 +81,26 @@ open_if_ns ConLecheX86.F2.Prove.Kept
 
 /-- **F8's fields**: each function's contract at its pinned text. -/
 structure AllF8 (code ro : Program) (V : Views) : Prop where
-  kr_fresh : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.kr_fresh k →
+  kr_fresh : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_fresh k →
     ConLecheX86.F2.Prove.Kept.Fresh.freshC.Meets 16 (Kraken.Labels.label! "kr_fresh")
-  res_walk : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.res_walk k →
+  res_walk : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.res_walk k →
     ConLecheX86.F2.Prove.Kept.Fresh.resWalkC.Meets 0 (Kraken.Labels.label! "res_walk")
-  kr_type_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.kr_type_get k →
-    ConLecheX86.F2.Prove.Kept.TypeGet.typeGetC.Meets 0 (Kraken.Labels.label! "kr_type_get")
-  kr_type_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.kr_type_put k →
-    ConLecheX86.F2.Prove.Kept.TypePut.typePutCJ.Meets 48 (Kraken.Labels.label! "kr_type_put")
-  kr_x_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.kr_x_get k →
-    XGet.xGetC.Meets 0 (Kraken.Labels.label! "kr_x_get")
-  kr_x_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.kr_x_put k →
-    ConLecheX86.F2.Prove.Kept.XPut.xPutC.Meets 48 (Kraken.Labels.label! "kr_x_put")
-  kr_wcore_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.kr_wcore_get k →
-    ConLecheX86.F2.Prove.Kept.WcoreGet.wcoreGetC.Meets 16 (Kraken.Labels.label! "kr_wcore_get")
-  kr_wcore_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.kr_wcore_put k →
-    ConLecheX86.F2.Prove.Kept.WcorePut.wcorePutC.Meets 48 (Kraken.Labels.label! "kr_wcore_put")
+  kr_type_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_type_get k →
+    ConLecheX86.F2.Prove.Kept.TypeGet.typeGetC.Meets 72 (Kraken.Labels.label! "kr_type_get")
+  kr_type_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_type_put k →
+    ConLecheX86.F2.Prove.Kept.TypePut.typePutCJ.Meets 72 (Kraken.Labels.label! "kr_type_put")
+  kr_x_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_x_get k →
+    XGet.xGetC.Meets 72 (Kraken.Labels.label! "kr_x_get")
+  kr_x_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_x_put k →
+    ConLecheX86.F2.Prove.Kept.XPut.xPutC.Meets 72 (Kraken.Labels.label! "kr_x_put")
+  kr_wcore_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_wcore_get k →
+    ConLecheX86.F2.Prove.Kept.WcoreGet.wcoreGetC.Meets 88 (Kraken.Labels.label! "kr_wcore_get")
+  kr_wcore_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_wcore_put k →
+    ConLecheX86.F2.Prove.Kept.WcorePut.wcorePutC.Meets 72 (Kraken.Labels.label! "kr_wcore_put")
   lm_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.lm_get k →
     LmGet.lmGetC.Meets 0 (Kraken.Labels.label! "lm_get")
   lm_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.lm_put k →
     LmPut.lmPutC.Meets 0 (Kraken.Labels.label! "lm_put")
-  pm_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.pm_get k →
-    PmGet.pmGetC.Meets 0 (Kraken.Labels.label! "pm_get")
-  pm_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.pm_put k →
-    ConLecheX86.F2.Prove.Kept.PmPut.pmPutC.Meets 48 (Kraken.Labels.label! "pm_put")
   kr_ctty_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.kr_ctty_get k →
     (halfGetC false).Meets 0 (Kraken.Labels.label! "kr_ctty_get")
   kr_ctval_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.kr_ctval_get k →

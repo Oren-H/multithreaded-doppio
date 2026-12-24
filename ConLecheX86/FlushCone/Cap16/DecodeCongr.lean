@@ -9,10 +9,8 @@ open ConLecheX86.Model
 
 variable {st st' : Store} {P : Handle}
 
-/-- The node maps agree below `P`, as entries: `capPromote_keeps_low`'s first conjunct, with handle `0`
-included (under `Store.WF` no entry lies there). -/
 def NodesAgree (st st' : Store) (P : Handle) : Prop :=
-  ∀ h : Handle, h < P → st'.nodes[h]? = st.nodes[h]?
+  (∀ h : Handle, h < P → st'.nodes[h]? = st.nodes[h]?) ∧ st'.ctx = st.ctx
 
 theorem nodes_zero (W : Store.WF st) : st.nodes[0]? = none := by
   cases hn : st.nodes[0]? with
@@ -23,15 +21,15 @@ theorem nodes_zero (W : Store.WF st) : st.nodes[0]? = none := by
 
 /-- The `1 <= h` form of that conjunct gives `NodesAgree` when both stores are well formed. -/
 theorem nodesAgree_of_pos (W : Store.WF st) (W' : Store.WF st')
-    (h : ∀ k : Handle, 1 ≤ k → k < P → st'.nodes[k]? = st.nodes[k]?) : NodesAgree st st' P := by
-  intro k hk
+    (h : ∀ k : Handle, 1 ≤ k → k < P → st'.nodes[k]? = st.nodes[k]?) (hc : st'.ctx = st.ctx) : NodesAgree st st' P := by
+  refine ⟨fun k hk => ?_, hc⟩
   match k with
   | 0 => rw [nodes_zero W, nodes_zero W']
   | (n + 1) => exact h (n + 1) (Nat.succ_le_succ (Nat.zero_le n)) hk
 
 theorem node_congr (hag : NodesAgree st st' P) {h : Handle} (hh : h < P) :
     st'.node? h = st.node? h := by
-  simp [Store.node?, hag h hh]
+  simp [Store.node?, hag.1 h hh]
 
 /-! ## The five decoders on the prefix, as instances of `ConLecheX86.Link`'s congruence -/
 
@@ -65,7 +63,7 @@ theorem decodeLs_below (hwf : st.WF) (hag : NodesAgree st st' P) {h : Handle} (h
 
 theorem decodeE_below (hwf : st.WF) (hag : NodesAgree st st' P) {h : Handle} (hh : h < P) :
     st'.decodeE h = st.decodeE h :=
-  ConLecheX86.Link.decodeE_congr hwf (ConLecheX86.Link.childClosed_lt hwf P) (nodeK hag) h
+  ConLecheX86.Link.decodeE_congr hwf (ConLecheX86.Link.childClosed_lt hwf P) (nodeK hag) hag.2 h
     (by simpa using hh)
 
 end ConLecheX86.Model.Cap16

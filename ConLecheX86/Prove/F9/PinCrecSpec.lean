@@ -44,7 +44,7 @@ variable [XHost]
 /-- The signature: the four argument registers; 32 bytes of stack (three pushes and `env_find`'s return cell). -/
 def sig : PSig CrecA where
   regs x a t := t.regs.rdi.toBitVec.toNat = a.n ∧ x.st.decodeN a.n = some a.N ∧
-    t.regs.rsi.toBitVec = x.S + BitVec.ofNat 64 (8192 + 4 * a.b) ∧ recG gH a.b = some a.ci ∧
+    t.regs.rsi.toBitVec = x.S + BitVec.ofNat 64 (8192 + 4 * a.b) ∧ (recG gH a.b = some a.ci ∧ a.ci.toConstantVal.type.hasFvar = false) ∧
     t.regs.rdx.toBitVec = BitVec.ofNat 64 a.k.code ∧
     t.regs.rcx.toBitVec = BitVec.ofNat 64 (a.nP + 2 ^ 32 * a.nF) ∧ a.nP < 2 ^ 32 ∧ a.nF < 2 ^ 32
   need := 32

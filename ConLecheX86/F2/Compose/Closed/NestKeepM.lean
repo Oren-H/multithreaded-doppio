@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Gen.OpenIf
@@ -34,6 +34,13 @@ import ConLecheX86.F2.Prove.F11.Nest.InstTypeK
 import ConLecheX86.F2.Prove.F11.Nest.Code.IbNestInstType
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+import ConLecheX86.F2.Prove.F11.InstPisWithEnvText
+import ConLecheX86.F2.Prove.F11.G0.PiBindersText
+import ConLecheX86.F2.Prove.F11.Nest.Code.IbNestInstTypeText
+import ConLecheX86.F2.Prove.F11.G0.StripText
+import ConLecheX86.F2.Compose.Supply.PartWalkText
+import ConLecheX86.F2.Compose.Supply.ZeroWordsText
+import ConLecheX86.F2.Prove.Env.EnvFindText
 
 open Kraken.X64
 

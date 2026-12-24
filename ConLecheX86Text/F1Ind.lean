@@ -7,8 +7,8 @@ public import AsmRead
 namespace ConLecheX86.Text
 
 asm_text_open F1Ind from "../text/F1Ind/MANIFEST"
-  sha256 "a025b9eaa61a52b01bfb3639e54809e93bc0b2f66b426d255c3db74a07d2b90d"
+  sha256 "e1901075d781fb72b34e88ae6ab4f2e1f429456db1f0d448e944c18d0ff0c071"
   allowed "../tools/asmread/allowed-instructions.tsv"
-  outside ["cl_decline", "cl_exhausted", "cl_reject", "pi_obj", "ps_skip_ws"]
+  outside ["cl_decline", "cl_exhausted", "cl_reject"]
 
 end ConLecheX86.Text

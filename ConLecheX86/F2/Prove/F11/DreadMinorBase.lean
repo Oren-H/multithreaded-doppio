@@ -161,10 +161,13 @@ def Body (nd : Nat) (a : IArgs T MinorArgs) (t s : MachineData) : Prop :=
     s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
     (minorC T nd).args a t.noMem ∧ (minorC T nd).acc a t.noMem
 
-/-- What holds after `ib_open_pis` answered `some (g.fvs, g.concl)`. -/
+/-- What holds after `ib_open_pis` answered `some (g.fvs, g.concl)`. The model's answer is the tail's where every field
+that is read has a number below `2 ^ 29`; from there on the text gives up. -/
 def Post (a : IArgs T MinorArgs) (g : G1 T) : Prop :=
-  @classReadMinorF2 RState T.I a.a.nP (posOf a.a.ms) a.a.d a.a.dom a.σ =
-      .ok (minorTailP g.σ1.store a.a.nP (posOf a.a.ms) a.a.d g.fvs g.concl, g.σ1) ∧
+  ((∀ sl, minorTailP g.σ1.store a.a.nP (posOf a.a.ms) a.a.d g.fvs g.concl = some sl →
+      ∀ f ∈ g.fvs, IhLow g.σ1.store a.a.nP (posOf a.a.ms) f) →
+    @classReadMinorF2 RState T.I a.a.nP (posOf a.a.ms) a.a.d a.a.dom a.σ =
+      .ok (minorTailP g.σ1.store a.a.nP (posOf a.a.ms) a.a.d g.fvs g.concl, g.σ1)) ∧
     KRep T.V a.fe g.x1 g.σ1 ∧ IGeom T a.x g.x1 ∧ KAcc T.V a.S a.B g.x1 ∧ a.σ.store.Ext g.σ1.store ∧
     g.φ1 ≤ a.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept a.σ.store g.σ1.store a.x.img g.x1.img ∧ g.rt1.toNat = a.rt.toNat + round8 (4 * g.fvs.length) ∧ IbRoomOK a.rb g.rt1 a.rl ∧
     LiveE g.σ1.store g.concl ∧ (∀ f ∈ g.fvs, FVarNode g.σ1.store f ∧ f < 2 ^ 32) ∧ g.fvs.length < 2 ^ 32
@@ -177,6 +180,9 @@ def doneL (a : IArgs T MinorArgs) (g : G1 T) (k : Nat) : List (Nat × Nat) :=
 def xOf (g : G1 T) (k : Nat) : Handle := g.fvs.getD (g.fvs.length - k) 0
 def rOf (g : G1 T) (k : Nat) : Handle := piResP g.σ1.store (fvarTyP g.σ1.store (xOf T g k))
 
+def LowDone (a : IArgs T MinorArgs) (g : G1 T) (k : Nat) : Prop :=
+  ∀ f ∈ g.fvs.take (g.fvs.length - k), IhLow g.σ1.store a.a.nP (posOf a.a.ms) f
+
 /-- What the ih-loop cuts know (`k` binders left). -/
 def IhRegs (nd : Nat) (a : IArgs T MinorArgs) (t s : MachineData) (g : G1 T) (c cn k : Nat) : Prop :=
   Body T nd a t s ∧ Post T a g ∧
@@ -187,7 +193,7 @@ def IhRegs (nd : Nat) (a : IArgs T MinorArgs) (t s : MachineData) (g : G1 T) (c 
     s.regs.rbp.toBitVec = a.rt + BitVec.ofNat 64 (4 * (g.fvs.length - k)) ∧
     s.regs.r12.toBitVec = g.rt1 ∧ s.regs.r8.toBitVec.toNat = (doneL T a g k).length ∧
     s.regs.r13.toBitVec.toNat = c ∧
-    s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.rdx = t.regs.rdx
+    s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.rdx = t.regs.rdx ∧ LowDone T a g k
 
 /-- The memory before `ib_open_pis` (the image of the entry). -/
 def MemA (a : IArgs T MinorArgs) (R : SepProp) (ra : Int64) (t s : MachineData) : SepProp :=

@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F11.G2.EnvForms
 import ConLecheX86.Prove.F11.Drv.CheckIndsCode
-import ConLecheX86.Prove.F11.Drv.ConsRecsBareCode
 import ConLecheX86.M4b.BlockTail
 import ConLecheX86.M4b.BlockInstall
 
@@ -89,28 +88,5 @@ def FAKept (FA : RO → BitVec 64 → BlockShape → Prop) (x : CiA) : Prop :=
 def CiA.regs (FA : RO → BitVec 64 → BlockShape → Prop) (σ : RState) (x : CiA) (t : MachineData) : Prop :=
   x.toShA.regs σ t ∧ (t.regs.rsi.toBitVec.setWidth 32).toNat = x.isRec.toNat ∧ DeclAgree x.p ∧
     (∀ ms ∈ x.p.members, ∃ v, σ.store.node? ms.cvT.name = some (.n v)) ∧ FAKept FA x ∧ x.b.top ≤ x.b.bw.length
-
-/-- **The contract of `ib_check_inds`**: M4b's `checkBlockInds mode fe p isRec` at `T.I`; the answer `(fe₁, p₁)`:
-the view `fe₁` (the `k` formers pushed), `p₁` live at the return, `p₁`'s SHAPE at `rax`, made in the room by `ib_with_sort` (`withSortIC`'s
-out, the rest any bytes: the descriptors, the capability lists). The new header is handed back READ-ONLY: `ib_caps_at` reads the SHAPE through read-only chunks only, and a writable header lent to it
-cannot be regained past callees whose posts hold the view's own cells. `need`: the frame (four pushes, a local) and a
-call's return cell, plus `nd` (the sorts' buffer is room-tested against the limit word, so the callees run above
-it). -/
-def ciIC (FA : RO → BitVec 64 → BlockShape → Prop) (nd : Nat) : Contract (IArgs T CiA) :=
-  ibC T { regs := CiA.regs FA,
-          res := fun v σ' _ => G2.ShapeLive σ'.store v.2 ∧ ∀ ms ∈ v.2.members, 3 * (v.2.nP + ms.nIdx) < 2 ^ 32,
-          xcells := fun x => ROCells x.R ∗ x.b.cells, xacc := fun x => ROAcc x.R ∧ x.b.acc,
-          out := fun x v s rt rt' => ∃∗ r1 : BitVec 64, ∃∗ r2 : BitVec 64, ∃∗ hdr : List (BitVec 64),
-            ∃∗ hdr1 : List (BitVec 64),
-            ⌜rt.toNat ≤ r1.toNat ∧ r1.toNat + 72 ≤ r2.toNat ∧ r2.toNat ≤ rt'.toNat ∧ s.regs.rax.toBitVec = r1 ∧
-              InRO x.R x.pa hdr ∧ hdr.length = 9 ∧ hdr1.length = 9 ∧
-              (∀ j, j ≠ 2 → j ≠ 3 → hdr1.getD j 0#64 = hdr.getD j 0#64) ∧ lo32 hdr1 2 = lo32 hdr 2 ∧
-              (hi32 hdr1 2).toNat = v.2.resSort ∧ hi32 hdr1 3 = hi32 hdr 3 ∧
-              (lo32 hdr1 3).getLsbD 1 = v.2.isProp ∧
-              (∀ i, i ≠ 1 → (lo32 hdr1 3).getLsbD i = (lo32 hdr 3).getLsbD i)⌝ ∗
-            (memRegion rt (r1.toNat - rt.toNat) ∗ (r1 ↦₆₄ᵣ* hdr1) ∗
-              memRegion (r1 + 72#64) (rt'.toNat - (r1.toNat + 72))),
-          view := fun _ _ v => v.1, need := 48 + nd }
-    (fun x fe => @checkBlockInds RState T.I x.mode fe x.p x.isRec)
 
 end ConLecheX86.Prove.F11.Drv

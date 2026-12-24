@@ -2,7 +2,9 @@
 module
 
 public import ConLecheX86.F2.Models.Head.Machine
+public import ConLecheX86.F2.Models.HeadTyRaw
 public import ConLecheX86.F2.Models.Bodies
+public import ConLecheX86.F2.Models.Moved
 
 @[expose] public section
 
@@ -17,7 +19,7 @@ def wmPm (d : Nat) : WmP := { fe := fe, eager := eager, k := k, C := C fe eager 
 
 /-- **`whnf`'s body.** -/
 def whnfBodyW (d : Nat) (e : Handle) : RM Handle := do
-  let loop : RM Handle := whnfLoopFH k fe d whnfLoopFuel e
+  let loop : RM Handle := whnfLoopFH k fe d ConLecheX86.Link.RoundBudget.ownRounds e
   if (← lbrM e) = 0 then
     match ← wmRunH (wmPm C fe eager k d) e with
     | some (v, _) => pure v
@@ -48,10 +50,23 @@ def whnfCoreStepW (d : Nat) (cheap : Bool) (h e : Handle) : RM WhnfStepH := do
     pure (.cont e')
   | .bvar _ => throw .decline
 
-/-- `whnfCoreLoopP` over `whnfCoreStepW`. -/
-def whnfCoreLoopW (d : Nat) (cheap : Bool) : Nat → List Handle → Handle → RM Handle
-  | 0, _, _ => throw .exhausted
-  | n + 1, pend, e => do
+/-- What `wm_core` is given where it stands in the place of `whnfCore`: no definition's rank is above this one, so nothing is unfolded. -/
+def wmPt (d : Nat) : WmP := { wmPm C fe eager k d with rank := 2 ^ 64 - 1 }
+
+/-- **The head machine for the rest of a cheap question**: `wm_core` on the closed term `e` with no unfolding; none where `e` is open or there is no room. -/
+def coreAgainH (d : Nat) (e : Handle) : RM (Option Handle) := do
+  if (← lbrM e) = 0 then wmCoreH (wmPt C fe eager k d) e 0 [e] 1 else pure none
+
+/-- The counted steps that a cheap question makes before the head machine is asked: four, a projection's own first step beside them. -/
+def coreTurns : NodeE → Nat
+  | .proj .. => 5
+  | _ => 4
+
+/-- `whnfCoreLoopP` over `whnfCoreStepW`. In the cheap mode the steps are counted, those of a recursor at a constant head apart (`r`: how many are left): at the last
+one the head machine is asked for the term that has come, and its answer is this question's; without one the loop goes on and the count begins again. -/
+def whnfCoreLoopW (d : Nat) (cheap : Bool) : Nat → Nat → List Handle → Handle → RM Handle
+  | 0, _, _, _ => throw .exhausted
+  | n + 1, r, pend, e => do
     let v ← Red.view e
     if easyN v then
       storeChainFH fe eager cheap pend [] e
@@ -72,7 +87,13 @@ def whnfCoreLoopW (d : Nat) (cheap : Bool) : Nat → List Handle → Handle → 
           pure r
         | .cont e' =>
           let st := !cheap && key
-          whnfCoreLoopW d cheap n (pushKey st e pend) e'
+          if cheap && key then
+            if r = 1 then
+              match ← coreAgainH C fe eager k d e' with
+              | some a => pure a
+              | none => whnfCoreLoopW d cheap n 4 (pushKey st e pend) e'
+            else whnfCoreLoopW d cheap n (r - 1) (pushKey st e pend) e'
+          else whnfCoreLoopW d cheap n r (pushKey st e pend) e'
 
 /-- In the cheap mode the step is `whnfCoreStepH`'s. -/
 theorem whnfCoreStepW_cheap (d : Nat) (h e : Handle) : whnfCoreStepW C fe eager k d true h e = whnfCoreStepH fe eager k d true h e := by
@@ -80,12 +101,15 @@ theorem whnfCoreStepW_cheap (d : Nat) (h e : Handle) : whnfCoreStepW C fe eager 
   rfl
 
 /-- **`whnfCore`'s body.** -/
-def whnfCoreBodyW (cheap : Bool) (d : Nat) (e : Handle) : RM Handle := whnfCoreLoopW C fe eager k d cheap whnfCoreLoopFuel [] e
+def whnfCoreBodyW (cheap : Bool) (d : Nat) (e : Handle) : RM Handle := do
+  let v ← Red.view e
+  whnfCoreLoopW C fe eager k d cheap whnfCoreLoopFuel (coreTurns v) [] e
 
-def headBodies (dq : Bool → KnotH → Nat → Handle → Handle → RM Bool) : Bodies :=
+def headBodies (F : RawFns) (dq : Bool → KnotH → Nat → Handle → Handle → RM Bool) : Bodies :=
   { m3BodiesU5 fe with
     whnfCore := fun eager k c => whnfCoreBodyW C fe eager k c
     whnf := fun eager k => whnfBodyW C fe eager k
-    defeq := dq }
+    infer := fun eager k d e => inferBodyRH F eager k fe d e
+    defeq := fun eager k d a b => movedH fe eager d a b (dq eager k d a b) }
 
 end ConLecheX86.Link.Head

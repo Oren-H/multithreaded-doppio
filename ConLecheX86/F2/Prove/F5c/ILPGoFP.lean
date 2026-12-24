@@ -129,12 +129,13 @@ theorem r_fvarT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
   · intro s' st' img' vi' hmod hok' hvok' hvacc' hg' hfw'
     simp only [ConLecheX86.Prove.F5c.ILPGo.Let.ce_rsi, ConLecheX86.Prove.F5c.ILPGo.Let.ce_rdi] at hmod
     rw [hidr, ConLecheX86.Prove.F5c.ILPGo.Let.zx32 hrax] at hmod
-    have hrun := go_fvar_run (ks := x.L.ksL) (us := x.L.vsL) hmiss hv hty hen (internF2_of hmod)
+    obtain ⟨h29, hmod⟩ := ConLecheX86.Link.mkFVar2_ok hmod
+    have hrun := go_fvar_run (ks := x.L.ksL) (us := x.L.vsL) hmiss hv hty h29 hen (internF2_of hmod)
     have hls' := LS.OK.ofMk (v := .fvar idx s.regs.rax.toBitVec.toNat) hls hdr hmod hok' hvok' hvacc' hg' hfw'
     have hr2 := Let.internE_lt32 hls.img.wf hok'.wf hmod
     xrun hk
     have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by
-      have := hfit.1; have hcs : cStackSlack = 1048576 := rfl; omega
+      have := hfit.1; have hcs : cStackSlack = 331776 := rfl; omega
     xcut (.out s'.regs.rax.toBitVec.toNat ⟨st', img', vi', ls.ws⟩)
     · exact ⟨⟨by rw [hsp]; bv_omega, hbx, hbp, h12, h14, h15, rfl, hkept, hF, hlim⟩, hrun, rfl, hr2, hls'⟩
     · exact SepProp.Satisfies.mono (mem7_mem3 hlo56) (Let.mem7_of hr (by rw [h15]) (by rw [h14]) hm)
@@ -257,7 +258,7 @@ theorem r_projE {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
     have hr2 := Let.internE_lt32 hls.img.wf hok'.wf hmod
     xrun hk
     have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by
-      have := hfit.1; have hcs : cStackSlack = 1048576 := rfl; omega
+      have := hfit.1; have hcs : cStackSlack = 331776 := rfl; omega
     xcut (.out s'.regs.rax.toBitVec.toNat ⟨st', img', vi', ls.ws⟩)
     · exact ⟨⟨by rw [hsp]; bv_omega, hbx, hbp, h12, h14, h15, rfl, hkept, hF, hlim⟩, hrun, rfl, hr2, hls'⟩
     · exact SepProp.Satisfies.mono (mem7_mem3 hlo56) (Let.mem7_of hr (by rw [h15]) (by rw [h14]) hm)

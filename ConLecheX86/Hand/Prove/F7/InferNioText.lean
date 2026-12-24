@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F7.Infer.Text
 import ConLecheX86.Hand.Prove.F7.InferNio
 
@@ -18,9 +18,9 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
 variable [XHost]
 
-theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.nio_meets_today {k : Nat} (hi : XInfixAt ConLecheX86.Text.Version14.fn.infer k) (W : KView) (L : Lim2)
+theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.nio_meets_today {k : Nat} (hi : XInfixAt ConLecheX86.Text.Version26.fn.infer k) (W : KView) (L : Lim2)
     (mkB : EnvV → Bodies)
-    (hB : ∀ fe, (mkB fe).infer = inferSWBF2 L fe ∧ (mkB fe).inferIO = inferIOBF2 fe)
+    (hB : ∀ fe, (mkB fe).infer = ConLecheX86.F2.Prove.Head.inferB L fe ∧ (mkB fe).inferIO = inferIOBF2 fe)
     (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle))
     (putX : EnvV → Bool → Nat → Handle → Handle → RM Unit)
     (hpx : ∀ fe e, probeX fe e 1 = probeU fe e .inferIO) (hux : ∀ fe e, putX fe e 1 = ConLecheX86.F2.Prove.F7.Infer.Entry.putKept L fe e .inferIO)
@@ -33,9 +33,10 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.nio_meets_today {k : Nat} (hi 
       (Kraken.Labels.label! "kr_type_put"))
     (hPI : T1PutInline (ConLecheX86.F2.Prove.F7.KView.withEnv W)
       (fun fe e => ConLecheX86.F2.Prove.F7.Infer.Entry.putKept L fe e .infer))
+    (hfar : (ConLecheX86.F2.Prove.Kept.KrFarX.farC 1536#64 1544#64).Meets 56 (Kraken.Labels.label! "kr_far_t1m"))
     (hxg : (xGetK (ConLecheX86.F2.Prove.F7.KView.withEnv W) probeX ngx).Meets 0 (Kraken.Labels.label! "kr_x_get"))
     (hxp : (xPutK (ConLecheX86.F2.Prove.F7.KView.withEnv W) putX npx).Meets 0 (Kraken.Labels.label! "kr_x_put"))
-    (hbody : ∀ f, KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) (ConLecheX86.F2.Prove.F7.theKnot L mkB) (f + 1) →
+    (hbody : ∀ f, 1 ≤ f → KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) (ConLecheX86.F2.Prove.F7.theKnot L mkB) (f + 1) →
       (bodyC L W (ConLecheX86.F2.Prove.F7.theKnot L mkB) f).Meets 0 (Kraken.Labels.label! "infer_body"))
     (n : Nat) (hbelow : KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) (ConLecheX86.F2.Prove.F7.theKnot L mkB) n) :
     (inferNioC (ConLecheX86.F2.Prove.F7.KView.withEnv W) (ConLecheX86.F2.Prove.F7.theKnot L mkB) n).Meets 0
@@ -45,6 +46,6 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.nio_meets_today {k : Nat} (hi 
     (fun fe e => ConLecheX86.F2.Prove.F7.Infer.Entry.putKept L fe e .infer) probeX putX
     (fun fe f e d i => ConLecheX86.F2.Prove.F7.Infer.Entry.today_slotI L mkB hB fe f e d i)
     (fun fe f e d i => by rw [hpx, hux]; exact ConLecheX86.F2.Prove.F7.Infer.Entry.today_slotIO L mkB hB fe f e d i)
-    hngt hnpt hngx hnpx htg hT1 htp hPI hxg hxp hbody n hbelow
+    hngt hnpt hngx hnpx htg hT1 htp hPI hfar hxg hxp hbody n hbelow
 
 end ConLecheX86.F2.Prove.F7.Infer.Entry

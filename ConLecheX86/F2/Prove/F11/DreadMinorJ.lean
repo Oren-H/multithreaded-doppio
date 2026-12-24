@@ -30,7 +30,7 @@ namespace ConLecheX86.F2.Prove.F11.Dread.MinorP
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code)
 open ConLecheX86.Prove.F11.ClassOfMotiveVar (comvC optReg Untouched)
 
 variable (T : TierI) [XHost]
@@ -89,7 +89,7 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
   obtain ⟨h0, h3, hwl, hhl, h32⟩ := live_facts hok hlh
   have htag := tag_val hok hv
   have hBs : s.regs.r15.toBitVec = a.B := by rw [e15]; exact h15
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
   obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by omega)
   delta MemC Frm
   xrun hk

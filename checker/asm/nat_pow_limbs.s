@@ -17,25 +17,44 @@ nat_pow_limbs:
 	leaq	(%rax,%rax,2), %r9
 	cmpq	%r8, %r9
 	ja	nat_pow_limbs__exhausted
+	movq	%rdi, %rbp
+	movq	%rsi, %r13
 	movq	%rcx, %rbx
-	leaq	(%rcx,%rax,8), %rbp
-	leaq	(%rbp,%rax,8), %r9
+	leaq	(%rcx,%rax,8), %r9
 	movq	%r9, 16(%rsp)
-	movq	$1, (%rbx)
-	movl	$1, %r12d
 	movq	%rdi, %rdx
 	xorl	%ecx, %ecx
-	movq	%rbp, %r8
+	movq	%rbx, %r8
 	movq	%rax, %r9
 	callq	pilot_nat_add
-	movq	%rax, %r13
+	movq	%rax, %r12
 nat_pow_limbs__loop:
-	testl	$1, (%rsp)
-	je	nat_pow_limbs__square
+	cmpq	$1, (%rsp)
+	je	nat_pow_limbs__done
 	movq	%rbx, %rdi
 	movq	%r12, %rsi
-	movq	%rbp, %rdx
-	movq	%r13, %rcx
+	movq	16(%rsp), %rdx
+	movq	8(%rsp), %rcx
+	callq	nat_sqr
+	movq	%rax, %r12
+	movq	16(%rsp), %rax
+	movq	%rbx, 16(%rsp)
+	movq	%rax, %rbx
+	movq	(%rsp), %rdx
+	bsrq	%rdx, %rcx
+	movl	$1, %eax
+	shlq	%cl, %rax
+	subq	%rax, %rdx
+	shrq	%rax
+	movq	%rdx, %rcx
+	orq	%rax, %rcx
+	movq	%rcx, (%rsp)
+	testq	%rax, %rdx
+	je	nat_pow_limbs__loop
+	movq	%rbp, %rdi
+	movq	%r13, %rsi
+	movq	%rbx, %rdx
+	movq	%r12, %rcx
 	movq	16(%rsp), %r8
 	movq	8(%rsp), %r9
 	callq	nat_mul
@@ -43,21 +62,6 @@ nat_pow_limbs__loop:
 	movq	16(%rsp), %rax
 	movq	%rbx, 16(%rsp)
 	movq	%rax, %rbx
-nat_pow_limbs__square:
-	shrq	(%rsp)
-	cmpq	$0, (%rsp)
-	je	nat_pow_limbs__done
-	movq	%rbp, %rdi
-	movq	%r13, %rsi
-	movq	%rbp, %rdx
-	movq	%r13, %rcx
-	movq	16(%rsp), %r8
-	movq	8(%rsp), %r9
-	callq	nat_mul
-	movq	%rax, %r13
-	movq	16(%rsp), %rax
-	movq	%rbp, 16(%rsp)
-	movq	%rax, %rbp
 	jmp	nat_pow_limbs__loop
 nat_pow_limbs__done:
 	movq	%rbx, %rax

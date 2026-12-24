@@ -1,3 +1,4 @@
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
@@ -65,7 +66,7 @@ def pinEqE (st : Store) (h : Handle) : Expr → Bool
     | some (.bvar j) => j == i
     | _ => false
   | .fvar i t => match st.viewE? h with
-    | some (.fvar j a) => j == i && pinEqE st a t
+    | some (.fvar j a) => numIn st.ctx h j == i && pinEqE st a t
     | _ => false
   | .sort u => match st.viewE? h with
     | some (.sort a) => st.pinEqL a u
@@ -311,9 +312,7 @@ def internLsT (st : Store) (us : List Level) : Option (Handle × Store) := do
 /-- Intern a term (a TREE walk: for the small pinned terms only). -/
 def internExprT (st : Store) : Expr → Option (Handle × Store)
   | .bvar i => st.mkBVar i
-  | .fvar i t => do
-    let (a, st₁) ← internExprT st t
-    st₁.mkFVar i a
+  | .fvar _ _ => none
   | .sort u => do
     let (a, st₁) ← internLevelT st u
     st₁.mkSort a

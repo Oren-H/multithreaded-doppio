@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F11.G4T.ACallees
 import ConLecheX86.F2.Prove.F11.LeafForm
 import ConLecheX86.F2.Prove.F11.TierCall
 import ConLecheX86.Prove.F11.StreamRO
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.F2.Prove.F11.Tier
@@ -119,8 +118,6 @@ ib_aux_rule_fire__done:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_aux_rule_fire := by rfl
-
 /-! ## Two u32 cells as one word -/
 
 /-! ## The ghost quantities read off the class -/
@@ -171,7 +168,7 @@ variable [XHost]
 
 omit [XHost] in
 theorem igeom_refl (T : TierI) (x : KImg T.V) : IGeom T x x :=
-  ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, T.V.tGeom_refl _, rfl, T.V.keptGeom_refl _, T.V.envG_refl _⟩
+  ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, T.V.tGeom_refl _, rfl, T.V.keptGeom_refl _, T.V.envG_refl _⟩
 
 omit [XHost] in
 /-- The top 8 bytes of a stack area `[lo, r)` beside the rest. -/

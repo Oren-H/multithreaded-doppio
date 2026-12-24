@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F7.M2c.RegionB
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Gen.HideBV
+import ConLecheX86.F2.Store.GivenWords
 
 open Kraken.X64
 
@@ -7,6 +9,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
 
+open ConLecheX86.F2.Store.Given (wpS_rd rd_tag rd_unit acc_unit acc_unit0 wd_hi wd_acc)
 namespace ConLecheX86.F2.Prove.F7.M2c.RegionB
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.M2c
 
@@ -158,7 +161,7 @@ theorem r_tmaj_m0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
       have hdl : s3.regs.rdx.toBitVec.toNat < x2.img.us.length := by omega
       have hdl1 : s3.regs.rdx.toBitVec.toNat + 1 < x2.img.us.length := by omega
       simp only [KAt, KCells, StoreCells2, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell]
-      have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [← hB]; exact RdOK.of_wr hacc2.1.2.1
+      have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [← hB]; exact hacc2.1.2.1
       simp only [hB]
       have hhd32 : hd < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep2.1.wf2 hhd
       obtain ⟨margs, hmargs, hmlen⟩ := appArgs_of_numArgs hnum
@@ -177,7 +180,20 @@ theorem r_tmaj_m0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
             x2.img.us.length := by
           rw [const_lpsU_toNat hrdx3 hw1 hT'32 hust32]
           exact Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by decide) _) hus2
-        xrunH hk
+        xnorm
+        have hul : x2.img.us.length ≤ 2 ^ 32 := hrep2.1.arena.len ▸ hrep2.1.wf2.cap_le
+        have a1 := acc_unit0 (i := s3.regs.rdx.toBitVec) 1 hB2 (by omega) (by omega)
+        have a2 := acc_unit (i := s3.regs.rdx.toBitVec) 8 4 hB2 (by omega) (by omega)
+        have a3 := acc_unit (i := s3.regs.rdx.toBitVec) 12 4 hB2 (by omega) (by omega)
+        refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := s3.regs.rdx.toBitVec) (us := x2.img.us) 12 3 (by xent) rfl hdl3) (fun g3 => ?_)
+        refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := s3.regs.rdx.toBitVec) (us := x2.img.us) 8 2 (by xent) rfl hdl2) (fun g2 => ?_)
+        refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s3.regs.rdx.toBitVec) (us := x2.img.us) (by xent) hdl) (fun g1 => ?_)
+        bv_hiddenK (xstep 8)
+        rotate_left 2
+        have a4 := acc_unit (i := BitVec.setWidth 64 (x2.img.us.getD (s3.regs.rdx.toBitVec.toNat + 3) 0#32)) 8 4 hB2 (by omega) (by omega)
+        refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := BitVec.setWidth 64 (x2.img.us.getD (s3.regs.rdx.toBitVec.toNat + 3) 0#32)) (us := x2.img.us) 8 2 (by xent) rfl hcx) (fun g4 => ?_)
+        bv_hiddenK (xstep 5)
+        rotate_right 2
         ·
           rename_i htag
           rw [hrdx3] at htag
@@ -198,6 +214,9 @@ theorem r_tmaj_m0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
             rw [hspb] at hm
             xsep hm
           case meas => simp [rank]
+        ·
+          rename_i htag hTe h1
+          exact absurd (mode_of hmle (by decide) (hl104.symm.trans h1)) hmode1
         ·
           rename_i htag hTe hn1
           obtain rfl : mode = 0 := by omega
@@ -220,11 +239,15 @@ theorem r_tmaj_m0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
           have hcase' := hcase
           rcases hcase' with ⟨hb, hws, -⟩ | ⟨hb, hws, -⟩ <;> rw [← hb, ← hws]
           all_goals
-            xstep 2
-            generalize hol : (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (((BitVec.ofNat 64 (8 * o)).toNat + 12) / 8)
-              0#64 >>> (8 * (((BitVec.ofNat 64 (8 * o)).toNat + 12) % 8))))) = ol
+            xnorm
             have h8o : 8 * o < 2 ^ 64 := by omega
-            have hp : ol.toNat = fld (ws.getD (o + 1) 0) 32 32 := by rw [← hol, crec_w1hi h8o]
+            have o12 : (g.bj + BitVec.ofNat 64 (8 * o) + 12#64 - g.bj).toNat = 8 * (o + 1) + 4 := by
+              rw [BitVec.add_assoc, X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            have a5 : RdOK (g.bj + BitVec.ofNat 64 (8 * o) + 12#64) 4 := wd_acc hrd o12 (by omega)
+            refine wpS_rd (wd_hi (a := g.bj) (ws := ws) (ea := g.bj + BitVec.ofNat 64 (8 * o) + 12#64) (by xent) o12 (by omega)) (fun g5 => ?_)
+            xstep 2
+            generalize hol : BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 1) 0#64 >>> 32)) = ol
+            have hp : ol.toNat = fld (ws.getD (o + 1) 0) 32 32 := by rw [← hol]; exact ConLecheX86.Prove.Env.TblWord.sw_hi _
             have hpl : ol.toNat < ws.length := by
               have h1 := hcr.2.2.1.1
               unfold listWords at h1
@@ -304,12 +327,13 @@ theorem r_tmaj_m0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
                 rw [hspb] at hm
                 xsep hm
               case meas => simp [rank]
-        ·
-          rename_i htag hTe h1
-          exact absurd (mode_of hmle (by decide) (hl104.symm.trans h1)) hmode1
       ·
         have hnc : ∀ nn uu, vh ≠ .const nn uu := fun nn uu he => hvc ⟨nn, uu, he⟩
-        xrunH hk
+        xnorm
+        have hul : x2.img.us.length ≤ 2 ^ 32 := hrep2.1.arena.len ▸ hrep2.1.wf2.cap_le
+        have a1 := acc_unit0 (i := s3.regs.rdx.toBitVec) 1 hB2 (by omega) (by omega)
+        refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s3.regs.rdx.toBitVec) (us := x2.img.us) (by xent) hdl) (fun g1 => ?_)
+        bv_hiddenK (xstep 2)
         ·
           rename_i htag
           rw [hrdx3] at htag

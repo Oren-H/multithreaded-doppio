@@ -25,7 +25,7 @@ def putFrameI (K : KeptKRel L2 V) (S B : BitVec 64) (x : ConLecheX86.F2.Prove.F7
       HotCellsLam2 S x.img.tlam ∗
       HotCellsPi2 S x.img.tpi) ∗
     V.T.cells S x.tv ∗ V.envCells S B x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗
-    XCells S (K.xi x.kept) ∗ PairCells S (K.pi x.kept) ∗ LGCells S (K.li x.kept) ∗ T2MCells S (K.t2m x.kept) ∗
+    XCells S (K.xi x.kept) ∗ PairCells S (K.pi x.kept) ∗ ConLecheX86.F2.Prove.Kept.PairHome.HCells S (K.hi x.kept) ∗ LGCells S (K.li x.kept) ∗ T2MCells S (K.t2m x.kept) ∗
     K.rest S B x.kept ∗ LimitCell S lim ∗ FuelCell S φ ∗ M
 
 /-- The knot's memory at `infer`'s inline put, reordered: the arm's cells in front. -/
@@ -62,16 +62,17 @@ theorem t1PutInline_of (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V)
   obtain ⟨hfl0, hfl1⟩ := F.litOK hsok hkept
   obtain ⟨hne0, hlen3, hcap, -, ha32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hla
   obtain ⟨hbne0, -, -, -, hb32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hlb
+  have hsa := hacc.1
   obtain ⟨⟨-, hB, -, -, -⟩, -, -, -, hka⟩ := hacc
-  obtain ⟨-, -, -, -, hsa1, -⟩ := K.acc hka
+  obtain ⟨-, -, -, -, -, hsa1, -⟩ := K.acc hka
   have hkr := K.krel hkept
   have hE := live_isE hla
   have hsm := ConLecheX86.F2.Prove.Kept.smallU_eq hsok hE
-  have hsacc : WrOK (K.t1m x.kept).base (8 * (K.t1m x.kept).slots.length) := by
-    rw [hkr.t12.side1.ok.len]; exact hsa1
+  have hsacc : T1Wr B (K.t1m x.kept) := hsa1.wr hkr.t12.side1.ok
   refine ⟨x.img.us, K.t1m x.kept, putFrameI K S B x lim φ M, pre_putI K S B x lim φ M, by omega,
     fun hs => ConLecheX86.F2.Prove.Kept.len5_of_isE hsok hE (by rw [← hsm]; exact hs), hcap,
-    hkr.t12.side1.ok, hB, hsacc, ?_⟩
+    hkr.t12.t1ok, hB, fun hs i hi => (ConLecheX86.F2.Prove.Kept.WcorePut.half_wr hsa hsok
+      (ConLecheX86.Link.decodeE_isSome_of_view hsok.wf2.toWF (Option.get_mem hla)) hs hi).1, hsacc, ?_⟩
   intro hn
   let fx : FArgs := ⟨σ.store, x.img, fe, F.ovl x.tv x.env, F.lit x.kept, 16#64, 0#64, h⟩
   have hfok : ConLecheX86.F2.Prove.Kept.TypePut.FreshOK fx :=
@@ -131,12 +132,12 @@ theorem t1PutInline_of (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V)
     obtain ⟨e1, -, -⟩ := putURaw_loc L2 s1 false .infer h v
     exact LocLive.of_loc hllS1 e1
       (by rw [ConLecheX86.F2.Prove.Kept.M.putURaw2_store]; exact ext_refl _)
-  obtain ⟨k', hk'ok, hgeom, hxi, hpi, hli, ht1, ht2, hrest⟩ :=
+  obtain ⟨k', hk'ok, hgeom, hxi, hpi, hhi, hli, ht1, ht2, hrest⟩ :=
     K.back hkept hsok ⟨hsp', hshape⟩ hkr' hlrel' hlive' hllive'
       (by
         rw [putU_store]
         exact ConLecheX86.Prove.View.RBase.freshFor hsok.wf2.toWF (K.rbase hkept) rfl rfl hfok.2.1 hf1)
-      q1 q2 q3 q4 rfl rfl ql1 ql2 qm1 qm2 rfl rfl
+      q1 q2 q3 q4 rfl rfl rfl rfl (K.hbound hkept).1 ql1 ql2 qm1 qm2 rfl rfl
   have hsok'' : StoreImgOK2 (s1.putUF2 L2 fe false .infer h v).store img' := by
     rw [hst']; exact hsok'
   have hext' : σ.store.Ext (s1.putUF2 L2 fe false .infer h v).store := by
@@ -162,6 +163,6 @@ theorem t1PutInline_of (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V)
     rw [pre_putI K S B ⟨img', x.tv, x.env, k', x.hs⟩ lim φ M]
     unfold putFrameI
     dsimp only
-    rw [hm', hx', hpi, hl', ht2, hrest S B, g1, g2, g3, g4, g5, g6]
+    rw [hm', hx', hpi, hhi, hl', ht2, hrest S B, g1, g2, g3, g4, g5, g6]
 
 end ConLecheX86.F2.Compose.Bridge.Kept

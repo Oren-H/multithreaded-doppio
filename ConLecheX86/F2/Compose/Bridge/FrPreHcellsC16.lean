@@ -12,7 +12,6 @@ import ConLecheX86.Prove.F9.ClCheck
 import ConLecheX86.F2.Prove.F9.ClPartsELM
 import ConLecheX86.Compose.Bridge.FrPreHcells
 import ConLecheX86.Compose.Bridge.FrPreHcellsM
-import ConLecheX86.Compose.Values.FrPreDeclM
 import ConLecheX86.M1.Layout
 import ConLecheX86.F2.Prove.F0.LayoutFacts
 import ConLecheX86.F2.Prove.F0.LayoutFactsM
@@ -26,7 +25,6 @@ import ConLecheX86.F2.Prove.F10.PrepC
 import ConLecheX86.F2.Prove.F10.ResetIds
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Compose.Bridge.FrPreHcellsC16
 import ConLecheX86.F2.Compose.Values.FrPreDeclM
 import ConLecheX86.F2.Compose.Bridge.FrPreHcells
 import ConLecheX86.F2.Prove.F10.FrMainC
@@ -43,14 +41,14 @@ open ConLecheX86.Check (CallArgs SliceOk)
 open ConLecheX86.Prove.F10.HoistC16 (HImg HCells HAcc depsA depsBytes)
 open ConLecheX86.F2.Prove.F10.HoistC16 (OpFlag)
 open ConLecheX86.F2.Prove.F10.HoistRoom (HNeeds hoistV)
-open ConLecheX86.Prove.F10.FrMain (NeedsFrom FlagsOK fm_names_dec)
+open ConLecheX86.Prove.F10.FrMain (FlagsOK fm_names_dec)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK GrantAcc zbytes padOf padOf_lt wr_from wr_at)
 open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK mapOf mapOf_is writesNoTopB)
 open ConLecheX86.F2.Prove.F0.LayoutCapM (writesCapM writesM newWordsM)
 open ConLecheX86.F2.Compose.Values.FrPreDeclM (declImg0)
 open ConLecheX86.Model.Layout (W_S S_HOISTIX_BASE S_HOISTIX_BYTES S_STACK_TOP S_ARENA_B C_HOISTIX C_HOISTIX_SM
   W_END W_SMALL_MIN)
-open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas zeroAreas_single at' nb)
+open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at' nb)
 open_if_ns ConLecheX86.F2.Prove.F0.LayoutMap
 
 namespace ConLecheX86.F2.Compose.Bridge.FrPreHcellsC16

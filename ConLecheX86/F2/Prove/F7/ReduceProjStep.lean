@@ -81,7 +81,7 @@ theorem r_step {k : Nat} (hk : XInfixAt code k)
   have hwf := hok.wf
   have hacc1 := hacc.of_geom hgeo
   have hRd : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hacc1.1.2.1
+    rw [h15]; exact hacc1.1.2.1
   have hm0 : g.tb.numParams + x.a.i + s0 < args.length := by omega
   have hacc0' : Red.appArgsAccS g.σ1.store cur [] = some (args.take (g.tb.numParams + x.a.i + s0 + 1)) := by
     rw [show g.tb.numParams + x.a.i + s0 + 1 = g.tb.numParams + x.a.i + 1 + s0 by omega]; exact hacc0
@@ -157,7 +157,7 @@ theorem r_take {k : Nat} (hk : XInfixAt code k)
   have hwf := hok.wf
   have hacc1 := hacc.of_geom hgeo
   have hRd : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hacc1.1.2.1
+    rw [h15]; exact hacc1.1.2.1
   have hm0 : g.tb.numParams + x.a.i < args.length := by omega
   obtain ⟨fh, hvc, hfc, hfa⟩ := step_take hm0 hacc0
   have hlc : LiveE g.σ1.store cur := by unfold LiveE; rw [hvc]; rfl
@@ -180,7 +180,7 @@ theorem r_take {k : Nat} (hk : XInfixAt code k)
   have hRS : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hwS
   simp only [BodyMem, KCells, StoreCells2, hR2, EnvCells]
   rw [← h14, ← h15]
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsr := s.regs.rsp.toBitVec.isLt
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat := by rw [hsp]
@@ -300,7 +300,7 @@ theorem r_efk {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hok := hrep.1
   have hwf := hok.wf
   have hacc1 := hacc.of_geom hgeo
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsr := s.regs.rsp.toBitVec.isLt
   have hm0 : g.tb.numParams + x.a.i < args.length := by

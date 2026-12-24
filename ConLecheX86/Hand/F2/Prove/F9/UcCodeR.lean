@@ -17,7 +17,7 @@ cv_resolve:
   movl %edi, %ebx
   cmpq $0, 536(%r14)
   jne cv_resolve__ovl
-  callq res_walk
+  callq res_mark
   jmp cv_resolve__test⸩
 
 /-- `cv_resolve__ovl:` (1 instruction). -/

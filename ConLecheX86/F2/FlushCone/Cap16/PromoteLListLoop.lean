@@ -79,12 +79,7 @@ theorem words32_region : ∀ (vs : List (BitVec 32)) (a : BitVec 64), 4 * vs.len
       (words32_region vs (a + 4#64) (by simp only [List.length_cons] at h; omega))
 
 omit [XHost] in
-theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c :=
-  ⟨h2.len.trans h1.len, fun j hj => (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj),
-    Nat.le_trans h1.top h2.top, by
-      obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h1.tabs
-      obtain ⟨b1, b2, b3, b4, b5, b6⟩ := h2.tabs
-      exact ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩⟩
+theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 omit [XHost] in
 theorem any_absorb' {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R)) : m ⊨ anyHeap ∗ R := by
@@ -227,7 +222,7 @@ theorem r_llist {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
     GoEntry.joinAcc hok hacc1 (by rw [hglim]; exact hscacc)
   have hSw : WrOK t.regs.r14.toBitVec 4096 := hacc1.1
   have hslack : x.lo.toNat + ConLecheX86.Prove.F7.cStackSlack ≤ x.lim.toNat := hfit.1
-  have hsl : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hsl : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hb1 : 4 * us.length ≤ bufSize us.length ∧ bufSize us.length ≤ 4 * us.length + 15 ∧
       bufSize us.length % 16 = 0 := by unfold bufSize; omega
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 64 + bufSize us.length) (by omega)
@@ -258,11 +253,19 @@ theorem r_llist {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
       area1 x.lo (t.regs.rsp.toBitVec - 40#64 - BitVec.ofNat 64 (bufSize us.length) - 16#64)
         (by rw [eB16]; omega),
       join_scr t.regs.r15.toBitVec g.img.us x.sus x.img.limit hlimg]
-    xrunH hk
+    xstep 4
     all_goals try (exfalso; rename_i hb; simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt,
       BitVec.toNat_ofNat] at hb; omega)
-    xcallHe hkid with (⟨x.src, x.sus, g.st, g.img, g.vi, x.sb, x.lim, x.lo, x.lr⟩ : GoArgs V) (frame := F)
-    case F =>
+    have hea : ((t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * t.regs.rdi.toBitVec.toNat + 16) + BitVec.ofNat 64 i * 4#64) + 0#64 -
+        t.regs.r15.toBitVec).toNat = (BitVec.ofNat 64 (4 * t.regs.rdi.toBitVec.toNat + 16) + BitVec.ofNat 64 i * 4#64).toNat := by
+      rw [BitVec.add_zero, BitVec.add_assoc, X86WP.bv_add_sub_cancel_left]
+    refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+      (X86WP.Heap.MemRd.of_words32_in (a := t.regs.r15.toBitVec) (vs := g.img.us ++ x.sus)
+        (by xent) hea (by rw [hoff]; omega) (by rw [hoff, List.length_append]; omega))
+      (X86WP.RdOK.within hBw (Nat.le_trans (Nat.le_of_eq (congrArg (· + 4) (hea.trans hoff))) (by rw [List.length_append]; omega))))) WrM.reg32 ?_
+    xnormt
+    xcallHe hkid with (⟨x.src, x.sus, g.st, g.img, g.vi, x.sb, x.lim, x.lo, x.lr⟩ : GoArgs V) (frame := Fkid)
+    case Fkid =>
       exact (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
         ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
         ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r12.toBitVec) ∗

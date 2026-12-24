@@ -2,7 +2,6 @@ import ConLecheX86.Prove.F11.G2.EnvForms
 import ConLecheX86.Prove.F11.Tbl.Contracts
 import ConLecheX86.Prove.F11.Drv.PushersSpec
 import ConLecheX86.Prove.Env.InstallBlockV
-import ConLecheX86Text.F11Inst1
 import ConLecheX86.Prove.F11.Blk.CrecMakeForms
 
 open Kraken.X64

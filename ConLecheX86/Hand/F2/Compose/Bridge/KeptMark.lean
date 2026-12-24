@@ -91,21 +91,20 @@ theorem kpads_of_freshW {st st' : Store} {img img' : ConLecheX86.Prove.Store.Sto
 /-- The model state's parts a put keeps, at the marked store: the kept tables' relation (`KRel`), T15's
 (`LocRel`), the memo and local-way liveness. -/
 theorem mark_rels {L2 : Lim2} {σ : ConLecheX86.Model.RState} {st' : Store} {us us' : List (BitVec 32)}
-    {t1m t2m : ConLecheX86.Prove.Store.SideImg} {t : ConLecheX86.Prove.Kept.XImg} {p : ConLecheX86.Prove.Kept.PairImg}
+    {t1m t2m : ConLecheX86.Prove.Store.SideImg} {t : ConLecheX86.Prove.Kept.XImg} {p : ConLecheX86.Prove.Kept.PairImg} {h : ConLecheX86.F2.Prove.Kept.PairHome.HImg}
     {l : ConLecheX86.Prove.Kept.LImg}
     (hwf : σ.store.WF2) (hst : st' = { σ.store with res := st'.res })
     (hw : ConLecheX86.F2.Prove.Kept.Fresh.FreshW σ.store us us')
-    (hr : ConLecheX86.F2.Prove.Kept.KRel L2 σ us t1m t2m t p) (hl : ConLecheX86.Prove.Kept.LocRel σ l)
-    (hlive : ∀ (e : Bool) (sl : Slot) (key v : Handle), ((σ.memos e).get sl).get? key = some v →
-      ConLecheX86.Prove.F7.LiveE σ.store v)
+    (hr : ConLecheX86.F2.Prove.Kept.KRel L2 σ us t1m t2m t p h) (hl : ConLecheX86.Prove.Kept.LocRel σ l)
+    (hlive : ConLecheX86.Compose.Bridge.Kept.MemoLive σ)
     (hll : ConLecheX86.Prove.Kept.LocLive σ) :
-    ConLecheX86.F2.Prove.Kept.KRel L2 { σ with store := st' } us' t1m t2m t p ∧
+    ConLecheX86.F2.Prove.Kept.KRel L2 { σ with store := st' } us' t1m t2m t p h ∧
       ConLecheX86.Prove.Kept.LocRel { σ with store := st' } l ∧
       ConLecheX86.Compose.Bridge.Kept.MemoLive { σ with store := st' } ∧
       ConLecheX86.Prove.Kept.LocLive { σ with store := st' } := by
-  have hext : σ.store.Ext st' := by rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+  have hext : σ.store.Ext st' := by rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
   refine ⟨⟨hr.t12.fresh hwf hst hw, hr.x.store st', hr.pair.store st'⟩, { hl with }, ?_, ?_⟩
-  · exact fun e sl k v hk => ConLecheX86.Prove.F7.LiveE.ext hext (hlive e sl k v hk)
+  · exact ⟨fun e sl k v hk => ConLecheX86.Prove.F7.LiveE.ext hext (hlive.1 e sl k v hk), hlive.2.mono (fun _ _ h => h) hext⟩
   · exact fun j w₀ w₁ hj =>
       ⟨fun w hw => ConLecheX86.Prove.F7.LiveE.ext hext ((hll j w₀ w₁ hj).1 w hw),
         fun w hw => ConLecheX86.Prove.F7.LiveE.ext hext ((hll j w₀ w₁ hj).2 w hw)⟩
@@ -121,7 +120,7 @@ theorem wholeRepM_mark [X86WP.XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap
     ConLecheX86.F2.Prove.View.WholeM.WholeRep M L2 fe { x with img := img' } { σ with store := st' } := by
   obtain ⟨himg, hT, henv, hH, hK, hM⟩ := hk
   have hst := mark_store hr
-  have hext : σ.store.Ext st' := by rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+  have hext : σ.store.Ext st' := by rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
   have hput : ConLecheX86.F2.Compose.Bridge.Kept.StorePut σ.store st' x.img img' :=
     ⟨hst, hfw.1, ConLecheX86.F2.Compose.Bridge.Kept.putWords_of_freshW hfw.2⟩
   have hstep : ConLecheX86.F2.Compose.Bridge.Kept.PutStep σ { σ with store := st' } x.img img' := ⟨hput, rfl⟩
@@ -130,9 +129,9 @@ theorem wholeRepM_mark [X86WP.XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap
   obtain ⟨hkrel, hlrel, hlive, hllive⟩ := mark_rels himg.wf2 hst hfw.2 hK.krel hK.lrel hM.live hM.llive
   exact ⟨hok', ConLecheX86.F2.Prove.View.law_t_put_of_freshW hT himg hok' hput hfw.2,
     ConLecheX86.F2.Prove.View.law_env_put henv himg hok' hput, L.h_step hH hext,
-    ConLecheX86.F2.Compose.Bridge.Kept.keptOKW_putStep (t := x.kept.x) (p := x.kept.p) (l := x.kept.l)
-      (m1 := x.kept.t1m) (m2 := x.kept.t2m) hK himg hstep hkrel hlrel rfl rfl rfl rfl rfl rfl rfl rfl,
-    ConLecheX86.F2.Compose.Bridge.KeptM.keptMore_putStepM (t := x.kept.x) (p := x.kept.p) (l := x.kept.l)
+    ConLecheX86.F2.Compose.Bridge.Kept.keptOKW_putStep (t := x.kept.x) (p := x.kept.p) (h := x.kept.mem.fr.home) (l := x.kept.l)
+      (m1 := x.kept.t1m) (m2 := x.kept.t2m) hK himg hstep hkrel hlrel rfl rfl rfl rfl rfl rfl rfl rfl hK.hbound.1,
+    ConLecheX86.F2.Compose.Bridge.KeptM.keptMore_putStepM (t := x.kept.x) (p := x.kept.p) (h := x.kept.mem.fr.home) (l := x.kept.l)
       (m1 := x.kept.t1m) (m2 := x.kept.t2m) hM hstep hlive hllive hR himg.wf⟩
 
 end ConLecheX86.F2.Compose.Bridge.KeptMark

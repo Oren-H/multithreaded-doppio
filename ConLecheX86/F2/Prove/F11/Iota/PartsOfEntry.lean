@@ -145,7 +145,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt PartsOfT.code k) (nd : Nat)
       segW a.a.base a.a.ws (a.a.R + 16) := by rw [e16]; rfl
   have hwPRE : (a.a.ws.getD ((s.regs.rdi.toBitVec - a.a.base).toNat / 8) 0#64).toNat =
       segW a.a.base a.a.ws a.a.R := by rw [e0]; rfl
-  xrun hk
+  xstep 14
   ·
     rename_i hge
     xcut .none
@@ -208,7 +208,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt PartsOfT.code k) (nd : Nat)
         rw [T.store_eq, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (Nat.lt_trans hp32 (by decide))]; exact hqd
     case hacc =>
       refine ⟨?_, ?_⟩
-      · show RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length); rw [h15]; exact RdOK.of_wr hka.1.2.1
+      · show RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length); rw [h15]; exact hka.1.2.1
       · show IbRoomAcc s.regs.r14.toBitVec a.rt a.rl; rw [h14]; exact hra
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 72#64 - 8)

@@ -20,7 +20,6 @@ set_option linter.unusedVariables false
 
 namespace ConLecheX86.Prove.F11.G0.PiBinders
 
-open ConLecheX86.Prove.F11.G0.PiBindersCode (code)
 open ConLecheX86.Prove.F11.WalkPureAux (kids lt3 lt_fuel fuel_lt ok_bind)
 open ConLecheX86.Link.Ind.Facts (ExprOpsAux.tagOf_apply ExprOpsAux.viewBind_apply)
 
@@ -91,7 +90,7 @@ theorem piBinders_core {s : σ} (hwf : (IndCtx.store s).WF) {e : Nat}
 
 open ConLecheX86.Prove.Store (ArenaOK FieldsOK pack fld pack_toNat)
 open ConLecheX86.Prove.F11 (IbRoom IbRoomOK IbRoomAcc IbList round8)
-open ConLecheX86.Prove.F11.G0.PiResult (node_facts tag_byte tag_pi_iff)
+open ConLecheX86.Prove.F11.G0.PiResult (tag_pi_iff)
 open ConLecheX86.Prove.Exit
 open ConLecheX86.Prove.F1 (end_mem)
 

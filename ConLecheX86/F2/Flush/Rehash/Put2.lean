@@ -10,6 +10,11 @@ open ConLecheX86.Prove.Cap16
 
 namespace ConLecheX86.F2.Flush.Rehash
 
+/-- A put leaves the ranges of the first homes. -/
+theorem hput_near (t : HotImg) (i h : Nat) : (t.put i h).near = t.near := rfl
+
+theorem gput_flg (t : GenImg) (i : Nat) (w : BitVec 64) : (t.put i w).flg = t.flg := rfl
+
 /-- **The cut store is well formed** (M1's `WF`), from `below` of the invariant. -/
 theorem cutTo_wf2 {st : Store} {i : Nat} (hwf : st.WF2)
     (hb : ∀ (q : Handle) (e : Entry), st.nodes[q]? = some e → q < i → q + e.node.units ≤ i)
@@ -47,10 +52,10 @@ theorem ScanInv2.step_tabled {st : Store} {sb i ia sz : Nat} {ent : Entry}
     (hs : ScanInv2 st sb i ia img0 img g0 g) (hwf : st.WF2) (hA : ArenaOK2 st img0.us)
     (hP : st.nodes[i]? = some ent) (hsz : ent.node.units = sz) (hia : ia = i + sz)
     (hus : img'.us = img.us) (htop' : img'.top = img.top) (hlim' : img'.limit = img.limit)
-    (htapp : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL img'.tapp)
+    (htapp : ConLecheX86.Hand.Prove.Store.HotSeq.HotOKs keyApp
       (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo st (i + sz)) img'.tapp)
-    (htlam : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo st (i + sz)) img'.tlam)
-    (htpi : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo st (i + sz)) img'.tpi)
+    (htlam : ConLecheX86.Hand.Prove.Store.HotWay.HotOKw .bin keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo st (i + sz)) img'.tlam)
+    (htpi : ConLecheX86.Hand.Prove.Store.HotWay.HotOKw .bin keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo st (i + sz)) img'.tpi)
     (htgen : GenOKx (cutTo st (i + sz)) g')
     (hba : img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg)
     (hbl : img'.tlam.base = img.tlam.base ∧ img'.tlam.lg = img.tlam.lg)
@@ -62,7 +67,10 @@ theorem ScanInv2.step_tabled {st : Store} {sb i ia sz : Nat} {ent : Entry}
     (hbig : ∀ n, ent.node = .e (.natLit n) → 2 ^ 64 ≤ n →
       u64At img.us (i + 2) = BitVec.ofNat 64 (i + 6) ∧ u64At img.us (i + 6) = 29#64)
     (hnat : NatBitOK (hdrAt img.us i) ent.node)
-    (hroom : RoomOK2 st (i + sz) img0 img' g0 g') :
+    (hkeep : img'.fl = img.fl ∧ img'.old = img.old := by exact ⟨rfl, rfl⟩)
+    (hroom : RoomOK2 st (i + sz) img0 img' g0 g')
+    (hnear : img'.tapp.near = img.tapp.near ∧ img'.tlam.near = img.tlam.near ∧ img'.tpi.near = img.tpi.near ∧ g'.flg = g.flg := by
+      exact ⟨rfl, rfl, rfl, rfl⟩) :
     ScanInv2 st sb (i + sz) (i + sz) img0 img' g0 g' := by
   have hsz1 : 1 ≤ sz := by have := Node.units_pos ent.node; omega
   have hat : (cutTo st (i + sz)).node? i = some ent.node := by
@@ -88,7 +96,10 @@ theorem ScanInv2.step_tabled {st : Store} {sb i ia sz : Nat} {ent : Entry}
           base_app := ⟨hba.1.trans hs.tables.base_app.1, hba.2.trans hs.tables.base_app.2⟩
           base_lam := ⟨hbl.1.trans hs.tables.base_lam.1, hbl.2.trans hs.tables.base_lam.2⟩
           base_pi := ⟨hbp.1.trans hs.tables.base_pi.1, hbp.2.trans hs.tables.base_pi.2⟩
-          base_gen := ⟨hbg.1.trans hs.tables.base_gen.1, hbg.2.trans hs.tables.base_gen.2⟩ }
+          base_gen := ⟨hbg.1.trans hs.tables.base_gen.1, hbg.2.trans hs.tables.base_gen.2⟩
+          kept := ⟨⟨hroom.limit_app, hnear.1.trans hs.tables.kept.1.2⟩, ⟨hroom.limit_lam, hnear.2.1.trans hs.tables.kept.2.1.2⟩,
+            ⟨hroom.limit_pi, hnear.2.2.1.trans hs.tables.kept.2.2.1.2⟩, ⟨hroom.limit_gen, hnear.2.2.2.trans hs.tables.kept.2.2.2.2⟩⟩
+          keep := ⟨hkeep.1.trans hs.tables.keep.1, hkeep.2.trans hs.tables.keep.2⟩ }
       room := hroom
       tiled := by
         have ht := Tiles2.snoc_node hs.tiled hP
@@ -125,10 +136,10 @@ theorem ScanInv2.step_tabled {st : Store} {sb i ia sz : Nat} {ent : Entry}
       intro q ent' hq
       obtain ⟨hlt, hq'⟩ := ConLecheX86.Prove.Cap16.cutTo_entry hq
       rw [hus]
-      refine FvrW.congr (bit11_of_getD (hhdr q ent' hq' hlt))
+      refine FvrW.congr (top5_of_getD (hhdr q ent' hq' hlt))
         ((fvrKids_of_node hwf.toWF hq').mono fun c hc => ?_) (hA.fvr q ent' hq')
       obtain ⟨ec, hec, -⟩ := lt_top_of_decodeE hwf.toWF hc.2
-      exact bit11_of_getD (hhdr c ec hec (Nat.lt_trans hc.1 hlt))
+      exact top5_of_getD (hhdr c ec hec (Nat.lt_trans hc.1 hlt))
     · rw [hus]; exact hs.arena_ok.len
     · rw [hus]; exact hs.arena_ok.unit0
     · rw [hus]; exact hs.arena_ok.unit1

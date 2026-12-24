@@ -7,6 +7,7 @@ import ConLecheX86.Prove.F0.LayoutFacts
 import ConLecheX86.F2.Model2.Memo2
 import ConLecheX86.Hand.Prove.F0.LogOf
 import ConLecheX86.F2.Prove.F0.TappLimit
+import ConLecheX86.Hand.Prove.F0.FirstHomes
 
 open Kraken.X64
 
@@ -21,20 +22,24 @@ namespace ConLecheX86.F2.Prove.F0.LayoutM
 
 def lgXM (M : LMap) (inl : Nat) : Nat := logOf (xOf inl / 2 ^ C_XMAP_DIVLOG) C_XMAP_MINLOG M.xmapMaxLog
 
+def lgPairM (M : LMap) (inl : Nat) : Nat := logOf (xOf inl / 2 ^ C_PAIR_DIVLOG) C_PAIR_MINLOG M.pairMaxLog
+
 /-- The empty store's image over the map (second form): `M.arenaLimit` zero units at `W' + M.arena`, top
-`ARENA_TOP_INIT`, the three hot tables empty at the map's places with the map's logs (T_APP's limit `tappLimit`). -/
+`ARENA_TOP_INIT`, the three hot tables empty at the map's places with the map's logs (T_APP's limit `tappLimit`) and the ranges of their first homes. -/
 def img0M (M : LMap) (W : BitVec 64) (inl : Nat) : StoreImg2 where
   us := List.replicate M.arenaLimit 0
   top := ARENA_TOP_INIT
   limit := M.arenaLimit
-  tapp := ConLecheX86.F2.Prove.F0.TappLimit.tapp0 (at' W M.tapp) (lgAppM M.toLMap inl)
-  tlam := hot0 (at' W M.tlam) (lgLamM M.toLMap inl)
-  tpi := hot0 (at' W M.tpi) (lgPiM M.toLMap inl)
+  tapp := ConLecheX86.F2.Prove.F0.TappLimit.tapp0 (at' W M.tapp) (lgAppM M.toLMap inl) (ConLecheX86.Hand.Prove.F0.FirstHomes.nearApp M inl)
+  tlam := hot0 (at' W M.tlam) (lgLamM M.toLMap inl) (ConLecheX86.Hand.Prove.F0.FirstHomes.fstLam M inl)
+  tpi := hot0 (at' W M.tpi) (lgPiM M.toLMap inl) (ConLecheX86.Hand.Prove.F0.FirstHomes.fstPi M inl)
+  fl := 0
+  old := ConLecheX86.Model.Store.empty2 M.arenaLimit
 
 /-- The empty T_GEN over the map. -/
 def gen0M (M : LMap) (W : BitVec 64) (inl : Nat) : GenImg :=
   ⟨at' W M.tgen, lgGenM M.toLMap inl, 0, hotLimit (lgGenM M.toLMap inl),
-    List.replicate (2 ^ lgGenM M.toLMap inl) 0⟩
+    List.replicate (2 ^ lgGenM M.toLMap inl) 0, ConLecheX86.Hand.Prove.F0.FirstHomes.flgGen M inl⟩
 
 /-! ## The side tables T2M and T1M: logs and limits (`S_T2M_LIMIT`, `S_T1M_LIMIT`) -/
 
@@ -50,8 +55,6 @@ def limOf (lg : Nat) : Nat := 2 ^ lg - 2 ^ lg / 2 ^ EL_LOAD_SHIFT
 
 theorem limOf_eq_hotLimit : limOf = hotLimit := rfl
 
-/-- **The two side-table limits the text writes** (`S_T1M_LIMIT` 1568 at :404 / :900, `S_T2M_LIMIT` 1528 at :375 /
-:884), as the model's `Lim2` (`t1` = T1M's, `t2` = T2M's). -/
 def _root_.ConLecheX86.F2.Prove.F0.LayoutMap.LMap.lim2 (M : LMap) (inLen : Nat) : Lim2 :=
   ⟨limOf (lgT1M M inLen), limOf (lgT2M M inLen)⟩
 

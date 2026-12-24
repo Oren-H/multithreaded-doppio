@@ -56,6 +56,8 @@ structure EntryArgs {V : Tables2} (x : PromoArgs2 V) : Prop where
   vok : V.ok (zoneSt x) (zoneImg x) x.vi
   rep : EnvRep x.stc ⟨x.fe.base, [], x.fe.wk⟩ (zoneImg x) x.e
   nodes_below : ∀ h : Handle, h < x.P → x.stc.nodes[h]? = x.st.nodes[h]?
+  /-- The cut keeps the open variables (`CutAt.ctx`). -/
+  ctx : x.stc.ctx = x.st.ctx
   packed : Packed2 x.stc x.img.us
   top : x.stc.top = x.P
 
@@ -122,7 +124,7 @@ theorem entry_inv {V : Tables2}
   have hwfZ : (zoneSt x).WF := hA.imgok.wf
   have hcut : (zoneImg x).us ++ scrW x = x.img.us := List.take_append_drop x.pl x.img.us
   have hsrc : ConLecheX86.Prove.Cap16.SrcAgree x.st (zoneSt x) x.sb := by
-    intro h ent hsb he
+    refine ⟨fun h ent hsb he => ?_, hA.ctx⟩
     by_cases hP' : h < x.P
     · show x.stc.nodes[h]? = some ent
       rw [hA.nodes_below h hP']; exact he
@@ -176,7 +178,7 @@ theorem entry_inv {V : Tables2}
       index := hwfZ.index
       wf := hwfZ
       children := fun h v _ _ hn => ConLecheX86.Prove.Cap16.TopValue.kids_live hwfZ hn
-      grow := ⟨rfl, fun _ _ => rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+      grow := ⟨rfl, fun _ _ => rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
       imgok := hA.imgok
       litres := litres_cap hA.lit x.pl
       thm_low := hEB.thm_word
@@ -190,6 +192,8 @@ theorem entry_inv {V : Tables2}
       img_limit := rfl
       in_zone := hwfZ.top_le
       rep := envRep_cap hA.rep x.pl
+      floor := rfl
+      older := rfl
       geom := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
       et := rfl
       off := rfl

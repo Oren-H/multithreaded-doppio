@@ -141,20 +141,6 @@ def GrowsW (σ : St) (g : DG O) (σ' : St) (g' : DG O) : Prop :=
     g'.w.img.ws.length = g.w.img.ws.length ∧ g'.w.hs = g.w.hs ∧ g'.lim = g.lim ∧ NewAtW O g g' ∧
     O.grows σ g.o σ' g'.o ∧ HotGeomW g.w.img g'.w.img ∧ FireNewW O g σ' g'
 
-/-- **`TabsZeroOK` from the tables' geometry**: it reads only the three hot tables' base and `lg` and T_GEN's. -/
-theorem tabsZeroOK_of_geom {img img' : StoreImg} {t t' : ConLecheX86.Prove.Store.GenImg}
-    (h : ConLecheX86.Prove.Store.TabsZeroOK img t) (hg : HotGeomW img img') (hb : t'.base = t.base)
-    (hl : t'.lg = t.lg) : ConLecheX86.Prove.Store.TabsZeroOK img' t' :=
-  ConLecheX86.Prove.Store.TabsZeroOK.of_geom h hg hb hl
-
-/-- **A declaration step keeps `TabsZeroOK`** (`PureW`'s last conjunct): `GrowsW`'s sixteenth conjunct keeps the hot
-tables' base and `lg`, its ninth (`wTGeom`) T_GEN's. -/
-theorem tabsZeroOK_growsW {σ σ' : St} {g g' : DG O} (hg : GrowsW O σ g σ' g')
-    (h : ConLecheX86.Prove.Store.TabsZeroOK g.w.img g.w.tv.gen) :
-    ConLecheX86.Prove.Store.TabsZeroOK g'.w.img g'.w.tv.gen := by
-  obtain ⟨-, -, -, -, -, -, -, -, ⟨-, hb, hl⟩, -, -, -, -, -, -, hh, -⟩ := hg
-  exact tabsZeroOK_of_geom h hh hb hl
-
 def LoOKW (g : DG O) (lo : BitVec 64) : Prop := lo.toNat + C_STACK_SLACK ≤ g.lim.toNat
 
 /-- **What the view's cells say of the state**: the image stands for it, and the H area
@@ -181,10 +167,6 @@ omit [XHost] in
 /-- The knot's top fuel is a word. -/
 theorem fuelTop_lt : ConLecheX86.Prove.F7.fuelTop < 2 ^ 64 := by decide
 
-/-- The fuel of a layout whose pure part holds is a word (the old conjunct of `PureW`). -/
-theorem phi_lt_of_pureW {S B : BitVec 64} {σ : St} {g : DG O} (h : PureW O S B σ g) : g.phi < 2 ^ 64 :=
-  Nat.lt_of_le_of_lt h.2.2.1 fuelTop_lt
-
 /-- **The new records start at the old top** (`NewAtW`) is reflexive and transitive along an ENV prefix. -/
 theorem newAtW_refl (g : DG O) : NewAtW O g g := by
   unfold NewAtW; simp
@@ -209,14 +191,6 @@ theorem ext_node_isSome {st st' : Store} (hx : st.Ext st') {x : Handle} (h : (st
     (st'.node? x).isSome := by
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp h
   exact Option.isSome_iff_exists.mpr ⟨v, hx.node? hv⟩
-
-theorem fireNewW_of_len_le {σ' : St} {g g' : DG O} (h : g'.w.env.off.length ≤ g.w.env.off.length) :
-    FireNewW O g σ' g' :=
-  fun _ _ hk ho => absurd ho (by rw [List.getElem?_eq_none (Nat.le_trans h hk)]; simp)
-
-/-- The same when ENV's offsets are untouched (the form the producers meet: `rfl`). -/
-theorem fireNewW_of_off_eq {σ' : St} {g g' : DG O} (h : g'.w.env.off = g.w.env.off) : FireNewW O g σ' g' :=
-  fireNewW_of_len_le O (Nat.le_of_eq (congrArg List.length h))
 
 theorem lo_growsW (σ : St) (g : DG O) (σ' : St) (g' : DG O) (lo : BitVec 64) (hg : GrowsW O σ g σ' g')
     (h : LoOKW O g lo) : LoOKW O g' lo := by
@@ -245,10 +219,15 @@ def ifaceWhole [XHost] (O : Outer) {rd : Parse.LineReader} {room : Parse.Room} {
   tagOf := declTag
   tag_byte _ _ _ h := ConLecheX86.Prove.F1.Decl.DeclAt.tag h
   Acc := AccW
-  Live := RecLiveW
+  Live := fun σ _ r => RecLiveW σ r
   Grows := GrowsW O
   live_kind σ _ σ' _ r hl hg := L.live_kind σ σ' r hl hg.1
   basis_stable σ _ σ' _ r hl hg hk hb := L.basis_stable σ σ' r hl hg.1 hk hb
+  cur := fun _ => 0
+  CurOK := fun _ _ => True
+  cur_lt _ _ _ := Nat.two_pow_pos 32
+  cur_grows _ _ _ _ _ _ _ := trivial
+  cur_gate _ _ _ _ := rfl
   LoOK := LoOKW O
   lo_grows := lo_growsW O
   Inv := InvW O

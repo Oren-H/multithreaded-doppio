@@ -42,38 +42,4 @@ theorem putT2_other {ws : List (BitVec 64)} {h j : Nat} (v : Nat) (hj : j ≠ h 
     (putT2 ws h v).getD j 0#64 = ws.getD j 0#64 := by
   simp only [putT2]; exact getD_set_ne _ _ _ (Ne.symm hj)
 
-/-- **T1 after `kr_type_put`'s write** (plain tower). -/
-theorem typeRead_putT1 {ws : List (BitVec 64)} {h : Nat} (v h' : Nat) (hl : h + 2 < ws.length) :
-    typeRead (putT1 ws h v) false h' = if h' = h then v % 2 ^ 32 else typeRead ws false h' := by
-  simp only [typeRead, Bool.false_eq_true, ↓reduceIte]
-  split
-  · subst h'; exact lo32_putT1_same v hl
-  · rw [putT1_other v (by omega)]
-
-/-- **T2 after `kr_wcore_put`'s plain write**. -/
-theorem wcoreRead_putT2 {ws : List (BitVec 64)} {h : Nat} (v h' : Nat) (hl : h + 2 < ws.length) :
-    wcoreRead (putT2 ws h v) h' = if h' = h then v % 2 ^ 32 else wcoreRead ws h' := by
-  simp only [wcoreRead]
-  split
-  · subst h'; exact hi32_putT2_same v hl
-  · rw [putT2_other v (by omega)]
-
-/-- T2 is not touched by T1's write. -/
-theorem wcoreRead_putT1 {ws : List (BitVec 64)} {h : Nat} (v h' : Nat) (hl : h + 2 < ws.length) :
-    wcoreRead (putT1 ws h v) h' = wcoreRead ws h' := by
-  simp only [wcoreRead]
-  by_cases e : h' = h
-  · subst h'; exact hi32_putT1 v hl
-  · rw [putT1_other v (by omega)]
-
-/-- T1 is not touched by T2's write. -/
-theorem typeRead_putT2 {ws : List (BitVec 64)} {h : Nat} (e : Bool) (v h' : Nat) (hl : h + 2 < ws.length) :
-    typeRead (putT2 ws h v) e h' = typeRead ws e h' := by
-  simp only [typeRead]
-  split
-  · rfl
-  · by_cases e' : h' = h
-    · subst h'; exact lo32_putT2 v hl
-    · rw [putT2_other v (by omega)]
-
 end ConLecheX86.Prove.Kept

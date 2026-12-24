@@ -1,7 +1,7 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.Proof.Rerun
 import ConLecheX86.Prove.F11.Blk.InstallIBModel
 import ConLecheX86.Prove.F11.Tier
-
 open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Ind
@@ -55,75 +55,10 @@ theorem tagOf_SK (h : Handle) : SK (tagOf (σ := σ) h) := by
   refine SK.getStore (fun st => ?_)
   split <;> first | exact SK.pure _ | exact SK.failDanglingE
 
-theorem viewApp_SK (h : Handle) : SK (viewApp (σ := σ) h) := by
-  unfold viewApp
-  refine SK.getStore (fun st => ?_)
-  split <;> exact SK.pure _
-
 theorem viewBind_SK (h : Handle) : SK (viewBind (σ := σ) h) := by
   unfold viewBind
   refine SK.getStore (fun st => ?_)
   split <;> exact SK.pure _
-
-theorem viewConst_SK (h : Handle) : SK (viewConst (σ := σ) h) := by
-  unfold viewConst
-  refine SK.getStore (fun st => ?_)
-  split <;> exact SK.pure _
-
-theorem viewLs_SK (h : Handle) : SK (viewLs (σ := σ) h) := by
-  unfold viewLs
-  refine SK.getStore (fun st => ?_)
-  split <;> first | exact SK.pure _ | exact SK.failDanglingLs
-
-theorem view_SK (h : Handle) : SK (view (σ := σ) h) := by
-  unfold view
-  refine SK.getStore (fun st => ?_)
-  split <;> first | exact SK.pure _ | exact SK.fail _
-
-theorem unwrapOr_SK {α : Type} (o : Option α) (e : Ind.CheckError) :
-    SK (unwrapOr (σ := σ) o e) := by
-  cases o with
-  | none => exact SK.fail _
-  | some a => exact SK.pure _
-
-theorem getAppFn_SK : ∀ (fuel : Nat) (h : Handle), SK (getAppFn (σ := σ) fuel h) := by
-  intro fuel
-  induction fuel with
-  | zero => intro h; rw [getAppFn]; exact SK.fail _
-  | succ fuel ih =>
-    intro h
-    rw [getAppFn]
-    refine SK.bind (tagOf_SK h) (fun t => ?_)
-    split
-    · refine SK.bind (viewApp_SK h) (fun o => ?_)
-      rcases o with _ | ⟨f, a⟩
-      · exact SK.failDanglingE
-      · exact ih f
-    · exact SK.pure _
-
-theorem getAppArgs_SK : ∀ (fuel : Nat) (h : Handle), SK (getAppArgs (σ := σ) fuel h) := by
-  intro fuel
-  induction fuel with
-  | zero => intro h; rw [getAppArgs]; exact SK.fail _
-  | succ fuel ih =>
-    intro h
-    rw [getAppArgs]
-    refine SK.bind (tagOf_SK h) (fun t => ?_)
-    split
-    · refine SK.bind (viewApp_SK h) (fun o => ?_)
-      rcases o with _ | ⟨f, a⟩
-      · exact SK.failDanglingE
-      · exact SK.bind (ih f) (fun _ => SK.pure _)
-    · exact SK.pure _
-
-theorem mapM_SK {α β : Type} (f : α → AM σ β) (hf : ∀ a, SK (f a)) :
-    ∀ as : List α, SK (as.mapM f) := by
-  intro as
-  induction as with
-  | nil => rw [List.mapM_nil]; exact SK.pure _
-  | cons a as ih =>
-    rw [List.mapM_cons]
-    exact SK.bind (hf a) (fun _ => SK.bind ih (fun _ => SK.pure _))
 
 /-! ### The combinators of `GB` (five, as `SO` has) -/
 
@@ -192,25 +127,6 @@ theorem viewLs_GB (h : Handle) : GB (viewLs (σ := σ) h) := by
   refine GB.getStore L (fun st => ?_)
   split <;> first | exact GB.pure L _ | exact GB.failDanglingLs L
 
-theorem view_GB (h : Handle) : GB (view (σ := σ) h) := by
-  unfold view
-  refine GB.getStore L (fun st => ?_)
-  split <;> first | exact GB.pure L _ | exact GB.fail L _
-
-theorem unwrapOr_GB {α : Type} (o : Option α) (e : Ind.CheckError) :
-    GB (unwrapOr (σ := σ) o e) := by
-  cases o with
-  | none => exact GB.fail L _
-  | some a => exact GB.pure L _
-
-/-- `intern` writes, so it has `GB` and NOT `SK`. -/
-theorem intern_GB (v : Node) : GB (Ind.intern (σ := σ) v) := by
-  unfold Ind.intern
-  refine GB.getStore L (fun st => ?_)
-  split
-  · exact GB.setStore L _ (GB.pure L _)
-  · exact GB.fail L _
-
 /-- `runStoreW` writes, so it has `GB` and NOT `SK`. -/
 theorem runStoreW_GB {α : Type} (f : Store → Option (α × Store)) :
     GB (runStoreW (σ := σ) f) := by
@@ -277,66 +193,9 @@ theorem stripPis_GB : ∀ (k : Nat) (h : Handle), GB (stripPis (σ := σ) k h) :
         · exact GB.pure L _
     · exact GB.pure L _
 
-theorem exprDropVars_GB : ∀ (n : Nat) (e : Handle), GB (exprDropVars (σ := σ) n e) := by
-  intro n
-  induction n with
-  | zero => intro e; rw [exprDropVars]; exact GB.pure L _
-  | succ n ih =>
-    intro e
-    rw [exprDropVars]
-    refine GB.bind L (intern_GB L _) (fun z => ?_)
-    refine GB.bind L (intern_GB L _) (fun s0 => ?_)
-    refine GB.bind L (runStoreW_GB L _) (fun e' => ?_)
-    exact ih e'
-
-theorem recFire_GB (p : Ind.BlockShape) (rc : Ind.RecShape) :
-    GB (Ind.recFire (σ := σ) p rc) := by
-  unfold Ind.recFire
-  split
-  · exact GB.pure L _
-  refine GB.bind L (stripPis_GB L _ _) (fun o => ?_)
-  rcases o with _ | q
-  · exact GB.pure L _
-  refine GB.bind L (tagOf_GB L _) (fun t => ?_)
-  split
-  · refine GB.bind L (viewBind_GB L _) (fun o2 => ?_)
-    rcases o2 with _ | ⟨dom, b⟩
-    · exact GB.failDanglingE L
-    refine GB.bind L (getAppFn_GB L _ _) (fun hd => ?_)
-    refine GB.bind L (tagOf_GB L _) (fun t2 => ?_)
-    split
-    · refine GB.bind L (viewConst_GB L _) (fun o3 => ?_)
-      rcases o3 with _ | ⟨n, us⟩
-      · exact GB.failDanglingE L
-      refine GB.bind L (viewLs_GB L _) (fun lvls => ?_)
-      refine GB.bind L (getAppArgs_GB L _ _) (fun args => ?_)
-      refine GB.bind L (mapM_GB L _ (fun x => exprDropVars_GB L _ x) _) (fun ps => ?_)
-      exact GB.pure L _
-    · exact GB.pure L _
-  · exact GB.pure L _
-
-theorem blockRecs_GB (p : Ind.BlockShape) : ∀ rcs : List Ind.RecShape,
-    GB (Ind.blockRecs (σ := σ) p rcs) := by
-  intro rcs
-  induction rcs with
-  | nil => rw [Ind.blockRecs]; exact GB.pure L _
-  | cons rc rest ih =>
-    rw [Ind.blockRecs]
-    exact GB.bind L (recFire_GB L p rc) (fun _ => GB.bind L ih (fun _ => GB.pure L _))
-
 omit L in
 theorem repeatSucc (f : σ → σ) (n : Nat) (s : σ) :
     Nat.repeat f (n + 1) s = f (Nat.repeat f n s) := rfl
-
-/-- `n` generation bumps leave the store word for word. -/
-theorem store_bumpN : ∀ (n : Nat) (s : σ),
-    IndCtx.store (Nat.repeat (@IndCtx.bumpGen σ _) n s) = IndCtx.store s := by
-  intro n
-  induction n with
-  | zero => intro s; rfl
-  | succ n ih =>
-    intro s
-    rw [repeatSucc, L.store_bump, ih]
 
 /-- **The law at `n` bumps.** By induction on `n` from `GB`. -/
 theorem GB.repeatN {α : Type} {c : AM σ α} (h : GB c) : ∀ (n : Nat) (s : σ),

@@ -1,10 +1,6 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.F2.Prove.F7.Knot
-import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.F2.Models.Fused
 import ConLecheX86.F2.Model2.U5
 import ConLecheX86.F2.Prove.F7.WhnfCoreModel
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.Prove.F7.KFacts
@@ -28,7 +24,7 @@ section Form
 
 variable (V : KView) [XHost]
 
-/-- **The knot form with a fact over the model's arguments** (see the module doc). -/
+/-- **The knot form with a fact over the model's arguments**. -/
 def rmCF {α β : Type} (sig : ConLecheX86.Prove.F7.KSig α β) (xf : EnvV → RState → α → Prop)
     (m : α → EnvV → Bool → RM β) (n : Nat) : Contract (KArgs V α) :=
   { rmC V sig m n with args := fun a t => (rmC V sig m n).args a t ∧ xf a.fe a.σ a.a }

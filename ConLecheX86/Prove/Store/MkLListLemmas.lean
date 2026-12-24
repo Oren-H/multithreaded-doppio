@@ -1,8 +1,6 @@
 import ConLecheX86.Prove.Store.MakerTail
-import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
-import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.WordsSub
+import X86WP.Loop.Tactic
 
 open Kraken.X64
 
@@ -30,18 +28,6 @@ theorem n32_of_shr {r : BitVec 64} {n : Nat} (hr : r.toNat = n) (hz : r >>> 32 =
   have h := congrArg BitVec.toNat hz
   rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hr] at h
   simp at h
-  omega
-
-omit [XHost] in
-theorem rcx_toNat {r : BitVec 64} {n : Nat} (hr : r.toNat = n) (hn : n < 2 ^ 32) :
-    ((r + 1#64) >>> 1).toNat = (n + 1) / 2 := by
-  simp only [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_add, hr, BitVec.toNat_ofNat]
-  omega
-
-omit [XHost] in
-theorem rdx_toNat {r : BitVec 64} {n : Nat} (hr : r.toNat = n) (hn : n < 2 ^ 32) :
-    ((r + 1#64) >>> 1 + 2#64).toNat = 2 + (n + 1) / 2 := by
-  simp only [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_add, hr, BitVec.toNat_ofNat]
   omega
 
 /-! ## The words above the top -/

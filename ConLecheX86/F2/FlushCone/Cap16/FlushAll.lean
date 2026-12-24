@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.FlushCone.Cap16.FlushCompose
 import ConLecheX86.F2.FlushCone.Prove.Cap16.RehashClaimCM
@@ -11,7 +11,7 @@ import ConLecheX86.F2.FlushCone.Cap16.ZavMeet
 import ConLecheX86.F2.FlushCone.Cap16.ZavMeetAt
 import ConLecheX86.F2.FlushCone.Cap16.EnvLegB
 import ConLecheX86.F2.FlushCone.Cap16.PartBoolsLow
-import ConLecheX86.F2.FlushCone.Cap16.PartZavDecl
+import ConLecheX86.F2.FlushCone.Cap16.ZavDecl
 import ConLecheX86.F2.FlushCone.Cap16.ZeroInl
 import ConLecheX86.F2.FlushCone.Cap16.ZeroCapPure
 import ConLecheX86.F2.FlushCone.Cap16.ZeroAfterTRelPost
@@ -37,7 +37,7 @@ open ConLecheX86.F2.Prove.F9.FlushInst (theFlushCM DeclFacts2)
 open ConLecheX86.F2.Prove.Cap16.PartStep (ICM promoteCM)
 open ConLecheX86.F2.Prove.Cap16.BvarCM (bvarViewCM)
 open ConLecheX86.F2.Prove.Cap16.DataCM (dataCM)
-open ConLecheX86.F2.Prove.Cap16.RehashLawsCM (rvCM rvCM_ok)
+open ConLecheX86.F2.Prove.Cap16.RehashLawsCM (rvCM_ok)
 open ConLecheX86.F2.Prove.Cap16.ViewCM (vtCM v_tab_CM)
 open ConLecheX86.F2.Prove.Cap16.PartCompose (partsCM capFlush_meets_cm)
 open ConLecheX86.F2.Prove.Cap16.LawsT (scanT)
@@ -136,7 +136,6 @@ noncomputable def zeroLawsCM (hM : M.OK Lw) (h3 : 3 ≤ M.arenaWords) (hTRel : T
     (fun _ _ _ _ _ h => (h.2.2.2.2.2.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 : ConLecheX86.Prove.Store.StoreImgOK2 _ _))
     hTRel hdecl hlow hv
 
-/-- `afterFacts_zav_at`'s `hB` at this instance: ENV at the promoted state. -/
 abbrev EnvBCM : Prop :=
   ConLecheX86.F2.Prove.Cap16.PartZavEnv.EnvAtPromoted M F11 Front Lw L (bvarViewCM M F11 Front Lw L) DF
     (RV := rvC M F11 Front Lw L DF hpads) (promote := promoteCM M F11 Front Lw) (scanT M F11 Front Lw)
@@ -147,7 +146,7 @@ theorem trel_CM : TRelCM M F11 Front Lw L DF hpads :=
     (fun _ _ _ _ => rfl) (fun _ _ _ _ => rfl) (fun _ _ _ _ => rfl) (fun _ => rfl)
 
 theorem decl_CM : DeclCM M F11 Front Lw L DF hpads :=
-  ConLecheX86.F2.Prove.Cap16.PartZavDecl.hdecl_cm M F11 Front Lw L DF hpads (scanT M F11 Front Lw)
+  ConLecheX86.F2.Prove.Cap16.ZavDecl.hdecl_cm M F11 Front Lw L DF hpads (scanT M F11 Front Lw)
     (promote := promoteCM M F11 Front Lw)
 
 theorem low_CM : LowCM M F11 Front Lw L DF hpads :=
@@ -169,14 +168,14 @@ end
 theorem flushC_meets_capFlush_all
     (DF : ∀ a : CallArgs, DeclFacts2 (L2a a))
     (hpads : ∀ [XHost] a, PadsAt DF a)
-    (hcp : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata],
+    (hcp : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
       ConLecheX86.F2.Flush.Promote.CapPromoteMeetsW ConLecheX86.F2.Prove.Cap16.Part119.PV) :
-    ∀ (a : CallArgs) [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata],
+    ∀ (a : CallArgs) [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
       (flushCR (ConLecheX86.F2.Compose.ValueM.IMc a) (ConLecheX86.F2.Compose.ValueM.LMc DF a)).Meets 0
         (Kraken.Labels.label! "cap_flush") := by
   intro a _ _
   exact capFlush_meets_cm (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a)
-    (ro := ConLecheX86.Text.Version14.rodata) (RVa DF hpads a) (scanT (Ma a) (F11a a) (Fronta a) (Lwa a))
+    (ro := ConLecheX86.Text.Version26.rodata) (RVa DF hpads a) (scanT (Ma a) (F11a a) (Fronta a) (Lwa a))
     (ConLecheX86.F2.Prove.Cap16.LawsT.promoLaws_cmT (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a) (hpads a)
       (ConLecheX86.F2.Prove.Cap16.GateFlush.hgate_cm_closed (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a)
         (RVa DF hpads a)))

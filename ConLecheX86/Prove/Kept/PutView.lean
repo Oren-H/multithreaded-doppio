@@ -7,9 +7,6 @@ open X86WP.Heap
 
 namespace ConLecheX86.Prove.Kept
 
-/-- The `F_NRES` bit (bit 10) of the header word of node `h`: `true` = the node is not known to resolve. -/
-def nres (ws : List (BitVec 64)) (h : Nat) : Bool := (ws.getD h 0#64).toNat / 1024 % 2 == 1
-
 /-- T1's write: the low half of word `h + 2` := `v`. -/
 def putT1 (ws : List (BitVec 64)) (h v : Nat) : List (BitVec 64) :=
   ws.set (h + 2) (putW (ws.getD (h + 2) 0#64) 0 .W32 (BitVec.ofNat 32 v))
@@ -23,14 +20,14 @@ namespace XImg
 /-- The slot where the probe from distance `d` with `f` steps left stops: the first slot on the chain that is
 empty or holds `h` in its low half. -/
 def stopAux (t : XImg) (h : Nat) : Nat → Nat → Nat
-  | 0, d => t.walk (t.home h) d
+  | 0, d => t.place h d
   | f + 1, d =>
-    if t.slot (t.walk (t.home h) d) = 0#64 then t.walk (t.home h) d
-    else if lo32 (t.slot (t.walk (t.home h) d)) = h then t.walk (t.home h) d
+    if t.slot (t.place h d) = 0#64 then t.place h d
+    else if lo32 (t.slot (t.place h d)) = h then t.place h d
     else t.stopAux h f (d + 1)
 
 /-- The slot where the machine's probe of key `h` stops. -/
-def stop (t : XImg) (h : Nat) : Nat := t.stopAux h t.n 0
+def stop (t : XImg) (h : Nat) : Nat := t.stopAux h t.len 0
 
 /-- Record word `4x + k / 2` with its half `k % 2` set to `v`. -/
 def setRec (recs : List (BitVec 64)) (x k v : Nat) : List (BitVec 64) :=

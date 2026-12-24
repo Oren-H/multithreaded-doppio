@@ -115,12 +115,12 @@ def StepSim (eager : Bool) (env : Env) (d : Nat) (A B : Expr) (st : Store) : Laz
   | .done v j => ∀ m, j ≤ m → rest .verified eager env d (m + 1) A B = .ok v
   | .unknown => ∀ m, rest .verified eager env d (m + 1) A B = tail .verified eager env d A B
 
-theorem lazyQuickH_runs (hk : KnotSpec P env fe eager k) {d j : Nat} {a b : H} {A B A' B' : Expr} (hs : KOKL P env fe s₀)
+theorem lazyQuickH_runs (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d j : Nat} {a b : H} {A B A' B' : Expr} (hs : KOKL P env fe s₀)
     (ha : s₀.store.decodeE a = some A') (hb : s₀.store.decodeE b = some B') (hwa : Expr.WScoped d A') (hwb : Expr.WScoped d B')
     (hr : ∀ m, j ≤ m → ∃ m', m - j ≤ m' ∧ rest .verified eager env d (m + 1) A B = quickRest .verified eager env d m' A' B') :
     Runs P env fe s₀ (lazyQuickH k d j a b) (StepSim eager env d A B) := by
   unfold lazyQuickH
-  refine Runs.bind (runs_of_step (quickDefEqH_spec hk hs ha hb hwa hwb)) fun o s₁ _ hs₁ x₁ ho => ?_
+  refine Runs.bind (runs_of_step (quickDefEqH_spec hk henv hs ha hb hwa hwb)) fun o s₁ _ hs₁ x₁ ho => ?_
   cases o with
   | some v => exact Runs.pure' hs₁ fun m hm => by obtain ⟨m', -, h⟩ := hr m hm; rw [h]; unfold quickRest; rw [ho]; rfl
   | none =>
@@ -185,7 +185,7 @@ theorem limitH_runs {coded : H → Bool} (hcd : CodedOK P env fe coded) {d r : N
   | _ => exact hno
 
 /-- The first side is unfolded, up to the limit. -/
-theorem lazyUnfoldA_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))} (hk : KnotSpec P env fe eager k) (hUW : UnfoldOK P env fe eager UW) {d : Nat}
+theorem lazyUnfoldA_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))} (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hUW : UnfoldOK P env fe eager UW) {d : Nat}
     {lim : Option Nat} {a b : H} {A B : Expr} (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A) (hb : s₀.store.decodeE b = some B)
     (hwa : Expr.WScoped d A) (hwb : Expr.WScoped d B) (ho : defeqOffset (R eager env) d A B = .ok none) (hf : FoldNone .verified eager env d A B)
     (hlim : ∀ r, lim = some r → Waits .verified eager env d B ∧ (unfoldableHead env B = true → headHint env B ≠ .abbrev ∧ hintRank (headHint env B) ≤ r))
@@ -200,7 +200,7 @@ theorem lazyUnfoldA_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat
   | some wj =>
     obtain ⟨w, j⟩ := wj
     obtain ⟨j', E₂, W, hj, hd, hch, hw, hww⟩ := hu
-    refine lazyQuickH_runs hk hs₁ hw (decodeE_ext x₁ hb) hww hwb fun m hm => ⟨m - j', by omega, ?_⟩
+    refine lazyQuickH_runs hk henv hs₁ hw (decodeE_ext x₁ hb) hww hwb fun m hm => ⟨m - j', by omega, ?_⟩
     rw [show m + 1 = m - j' + 1 + j' by omega]
     cases lim with
     | none =>
@@ -211,7 +211,7 @@ theorem lazyUnfoldA_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat
       exact rest_chainA hB (hch.imp fun x hx => hx.again hr) (m - j') ho hf fun W₁ hW₁ => hsome _ _ hd hW₁
 
 /-- The second side is unfolded, up to the limit. -/
-theorem lazyUnfoldB_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))} (hk : KnotSpec P env fe eager k) (hUW : UnfoldOK P env fe eager UW) {d : Nat}
+theorem lazyUnfoldB_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))} (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hUW : UnfoldOK P env fe eager UW) {d : Nat}
     {lim : Option Nat} {a b : H} {A B : Expr} (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A) (hb : s₀.store.decodeE b = some B)
     (hwa : Expr.WScoped d A) (hwb : Expr.WScoped d B) (ho : defeqOffset (R eager env) d A B = .ok none) (hf : FoldNone .verified eager env d A B)
     (hlim : ∀ r, lim = some r → Waits .verified eager env d A ∧ (unfoldableHead env A = true → headHint env A ≠ .abbrev ∧ hintRank (headHint env A) ≤ r))
@@ -226,7 +226,7 @@ theorem lazyUnfoldB_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat
   | some wj =>
     obtain ⟨w, j⟩ := wj
     obtain ⟨j', E₂, W, hj, hd, hch, hw, hww⟩ := hu
-    refine lazyQuickH_runs hk hs₁ (decodeE_ext x₁ ha) hw hwa hww fun m hm => ⟨m - j', by omega, ?_⟩
+    refine lazyQuickH_runs hk henv hs₁ (decodeE_ext x₁ ha) hw hwa hww fun m hm => ⟨m - j', by omega, ?_⟩
     rw [show m + 1 = m - j' + 1 + j' by omega]
     cases lim with
     | none =>
@@ -237,7 +237,7 @@ theorem lazyUnfoldB_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat
       exact rest_chainB hA (hch.imp fun x hx => hx.again hr) (m - j') ho hf fun W₁ hW₁ => hsome _ _ hd hW₁
 
 /-- Both sides are unfolded, each once. -/
-theorem lazyBoth_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))} (hk : KnotSpec P env fe eager k) (hUW : UnfoldOK P env fe eager UW) {d : Nat}
+theorem lazyBoth_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))} (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hUW : UnfoldOK P env fe eager UW) {d : Nat}
     {a b : H} {A B : Expr} (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A) (hb : s₀.store.decodeE b = some B)
     (hwa : Expr.WScoped d A) (hwb : Expr.WScoped d B) (ho : defeqOffset (R eager env) d A B = .ok none) (hf : FoldNone .verified eager env d A B)
     (hstep : lazyDeltaStep .verified (R eager env) env d A B = (match unfoldDefinition env A, unfoldDefinition env B with
@@ -262,7 +262,7 @@ theorem lazyBoth_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))}
       obtain ⟨w', j'⟩ := wj
       obtain ⟨_, E₂', W', _, hd', hch', hw', hww'⟩ := hu
       obtain ⟨-, hW'⟩ := chain_none hch'
-      refine lazyQuickH_runs hk hs₂ (decodeE_ext x₂ hw) hw' hww hww' fun m _ => ⟨m, Nat.le_refl _, lazyTurn_quick ho hf ?_⟩
+      refine lazyQuickH_runs hk henv hs₂ (decodeE_ext x₂ hw) hw' hww hww' fun m _ => ⟨m, Nat.le_refl _, lazyTurn_quick ho hf ?_⟩
       have h1 : (R eager env).whnfCore true d E₂ = .ok W := hW
       have h2 : (R eager env).whnfCore true d E₂' = .ok W' := hW'
       rw [hstep, hd, hd']
@@ -302,7 +302,7 @@ theorem headLamValueH_runs {g : H} {G : Expr} (hs : KOKL P env fe s₀) (hg : s�
 
 /-- **One step of `lazy_delta`.** -/
 theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))} {coded : H → Bool} (hk : KnotSpec P env fe eager k) (henv : EnvWF env)
-    (hpt : ConLecheX86.Link.Head.TabCtor env) (hUW : UnfoldOK P env fe eager UW) (hcd : CodedOK P env fe coded) {d : Nat} {a b : H} {A B : Expr} (hs : KOKL P env fe s₀)
+    (hpt : FieldOK P env fe) (hUW : UnfoldOK P env fe eager UW) (hcd : CodedOK P env fe coded) {d : Nat} {a b : H} {A B : Expr} (hs : KOKL P env fe s₀)
     (ha : s₀.store.decodeE a = some A) (hb : s₀.store.decodeE b = some B) (hwa : Expr.WScoped d A) (hwb : Expr.WScoped d B)
     (ho : defeqOffset (R eager env) d A B = .ok none) (hf : FoldNone .verified eager env d A B) :
     Runs P env fe s₀ (lazyStepH eager k fe UW coded d a b) (StepSim eager env d A B) := by
@@ -328,7 +328,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
       | none => rw [hE] at hoe; exact hoe.elim
       | some a₂ =>
         rw [hE] at hoe
-        exact lazyQuickH_runs hk hs₃ hoe hb (strOfListExpand_WScoped hE) hwb fun m _ => ⟨m, Nat.le_refl _, lazyTurn_quick ho hf (by simp only [lazyDeltaStep, hUA, hUB, hE])⟩
+        exact lazyQuickH_runs hk henv hs₃ hoe hb (strOfListExpand_WScoped hE) hwb fun m _ => ⟨m, Nat.le_refl _, lazyTurn_quick ho hf (by simp only [lazyDeltaStep, hUA, hUB, hE])⟩
     | none =>
       cases oe with
       | some a₂ => rw [hE] at hoe; exact hoe.elim
@@ -341,7 +341,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
         cases o with
         | some a₂ =>
           obtain ⟨A₂, hA₂, rfl, hwA₂⟩ := hoo
-          exact lazyQuickH_runs hk hs₄ hA₂ hb hwA₂ hwb fun m _ => ⟨m, Nat.le_refl _, lazyTurn_quick ho hf (by
+          exact lazyQuickH_runs hk henv hs₄ hA₂ hb hwA₂ hwb fun m _ => ⟨m, Nat.le_refl _, lazyTurn_quick ho hf (by
             simp only [lazyDeltaStep, hUA, hUB, hE, hp, bind, Except.bind])⟩
         | none =>
           simp only [OptSim] at hoo
@@ -349,7 +349,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
           dsimp only
           refine Runs.bind (limitH_runs (eager := eager) (d := d) hcd hs₄ ha) fun lim s₅ _ hs₅ x₅ hl => ?_
           obtain ⟨-, hl⟩ := hl
-          refine lazyUnfoldB_runs hk hUW hs₅ (decodeE_ext x₅ ha) (decodeE_ext x₅ hb) hwa hwb ho hf (fun r h => ?_) (fun hn => ?_) fun X₂ W₁ hd hW => ?_
+          refine lazyUnfoldB_runs hk henv hUW hs₅ (decodeE_ext x₅ ha) (decodeE_ext x₅ hb) hwa hwb ho hf (fun r h => ?_) (fun hn => ?_) fun X₂ W₁ hd hW => ?_
           · obtain ⟨rfl, hw⟩ := hl r h
             exact ⟨hw hp, fun h => by rw [hUA] at h; cases h⟩
           · simp only [lazyDeltaStep, hUA, hUB, hE, hp, hn, bind, Except.bind, pure, Except.pure]
@@ -366,7 +366,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
       | none => rw [hE] at hoe; exact hoe.elim
       | some b₂ =>
         rw [hE] at hoe
-        exact lazyQuickH_runs hk hs₃ ha hoe hwa (strOfListExpand_WScoped hE) fun m _ => ⟨m, Nat.le_refl _, lazyTurn_quick ho hf (by simp only [lazyDeltaStep, hUA, hUB, hE])⟩
+        exact lazyQuickH_runs hk henv hs₃ ha hoe hwa (strOfListExpand_WScoped hE) fun m _ => ⟨m, Nat.le_refl _, lazyTurn_quick ho hf (by simp only [lazyDeltaStep, hUA, hUB, hE])⟩
     | none =>
       cases oe with
       | some b₂ => rw [hE] at hoe; exact hoe.elim
@@ -379,7 +379,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
         cases o with
         | some b₂ =>
           obtain ⟨B₂, hB₂, rfl, hwB₂⟩ := hoo
-          exact lazyQuickH_runs hk hs₄ ha hB₂ hwa hwB₂ fun m _ => ⟨m, Nat.le_refl _, lazyTurn_quick ho hf (by
+          exact lazyQuickH_runs hk henv hs₄ ha hB₂ hwa hwB₂ fun m _ => ⟨m, Nat.le_refl _, lazyTurn_quick ho hf (by
             simp only [lazyDeltaStep, hUA, hUB, hE, hp, bind, Except.bind])⟩
         | none =>
           simp only [OptSim] at hoo
@@ -387,7 +387,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
           dsimp only
           refine Runs.bind (limitH_runs (eager := eager) (d := d) hcd hs₄ hb) fun lim s₅ _ hs₅ x₅ hl => ?_
           obtain ⟨-, hl⟩ := hl
-          refine lazyUnfoldA_runs hk hUW hs₅ (decodeE_ext x₅ ha) (decodeE_ext x₅ hb) hwa hwb ho hf (fun r h => ?_) (fun hn => ?_) fun X₂ W₁ hd hW => ?_
+          refine lazyUnfoldA_runs hk henv hUW hs₅ (decodeE_ext x₅ ha) (decodeE_ext x₅ hb) hwa hwb ho hf (fun r h => ?_) (fun hn => ?_) fun X₂ W₁ hd hW => ?_
           · obtain ⟨rfl, hw⟩ := hl r h
             exact ⟨hw hp, fun h => by rw [hUB] at h; cases h⟩
           · simp only [lazyDeltaStep, hUA, hUB, hE, hp, hn, bind, Except.bind, pure, Except.pure]
@@ -406,7 +406,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
     · rw [ite_eq_left hlt₁]
       refine Runs.bind (limitH_runs (eager := eager) (d := d) hcd hs₄ hb) fun lim s₅ _ hs₅ x₅ hl => ?_
       obtain ⟨-, hl⟩ := hl
-      refine lazyUnfoldA_runs hk hUW hs₅ (decodeE_ext x₅ ha) (decodeE_ext x₅ hb) hwa hwb ho hf (fun r h => ?_) (fun hn => ?_) fun X₂ W₁ hd hW => ?_
+      refine lazyUnfoldA_runs hk henv hUW hs₅ (decodeE_ext x₅ ha) (decodeE_ext x₅ hb) hwa hwb ho hf (fun r h => ?_) (fun hn => ?_) fun X₂ W₁ hd hW => ?_
       · obtain ⟨rfl, hw⟩ := hl r h
         exact ⟨hw (unfoldable_proj hUB), fun _ => ⟨hint_lt_ne hlt₁, Nat.le_refl _⟩⟩
       · simp only [lazyDeltaStep, hUA, hUB, hlt₁, hn, ↓reduceIte, pure, Except.pure]
@@ -417,7 +417,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
     · rw [ite_eq_left hlt₂]
       refine Runs.bind (limitH_runs (eager := eager) (d := d) hcd hs₄ ha) fun lim s₅ _ hs₅ x₅ hl => ?_
       obtain ⟨-, hl⟩ := hl
-      refine lazyUnfoldB_runs hk hUW hs₅ (decodeE_ext x₅ ha) (decodeE_ext x₅ hb) hwa hwb ho hf (fun r h => ?_) (fun hn => ?_) fun X₂ W₁ hd hW => ?_
+      refine lazyUnfoldB_runs hk henv hUW hs₅ (decodeE_ext x₅ ha) (decodeE_ext x₅ hb) hwa hwb ho hf (fun r h => ?_) (fun hn => ?_) fun X₂ W₁ hd hW => ?_
       · obtain ⟨rfl, hw⟩ := hl r h
         exact ⟨hw (unfoldable_proj hUA), fun _ => ⟨hint_lt_ne hlt₂, Nat.le_refl _⟩⟩
       · simp only [lazyDeltaStep, hUA, hUB, hlt₁, hlt₂, hn, Bool.false_eq_true, ↓reduceIte, pure, Except.pure]
@@ -445,7 +445,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
     | false =>
       have hboth : ∀ {s : RState}, KOKL P env fe s → s.store.decodeE a = some A → s.store.decodeE b = some B →
           Runs P env fe s (lazyStepH.both k UW d a b) (StepSim eager env d A B) := fun hs ha hb =>
-        lazyBoth_runs hk hUW hs ha hb hwa hwb ho hf (by
+        lazyBoth_runs hk henv hUW hs ha hb hwa hwb ho hf (by
           simp only [lazyDeltaStep, hUA, hUB, hlt₁, hlt₂, Bool.false_eq_true, ↓reduceIte]
           rw [hcv]; rfl)
       simp only [Bool.false_eq_true, ↓reduceIte]
@@ -472,7 +472,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
         obtain ⟨-, hhB⟩ := unfoldable_levels hUB hB hK
         rw [hhA, hhB] at hcv
         dsimp only
-        refine Runs.bind (projFieldH_runs hk hpt hs₇ ha hb hV hlam hwa hwb hA hK hl ⟨ho, hf, hcv⟩) fun r s₈ _ hs₈ x₈ hr => ?_
+        refine Runs.bind (projFieldH_runs hk henv hpt.2 hpt.1 hs₇ ha hb hV hlam hwa hwb hA hK hl ⟨ho, hf, hcv⟩) fun r s₈ _ hs₈ x₈ hr => ?_
         cases r with
         | none => exact hboth hs₈ (decodeE_ext x₈ ha) (decodeE_ext x₈ hb)
         | some r =>
@@ -483,7 +483,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
 /-- **THE LOOP**: where it answers with `N` rounds, con-leche's loop with `N` rounds or more and what stands behind it give the same answer; where it leaves with a
 pair, they are what stands behind the loop on that pair. -/
 theorem lazyLoopH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))} {coded : H → Bool} (hk : KnotSpec P env fe eager k) (henv : EnvWF env)
-    (hpt : ConLecheX86.Link.Head.TabCtor env) (hUW : UnfoldOK P env fe eager UW) (hcd : CodedOK P env fe coded) {d : Nat} :
+    (hpt : FieldOK P env fe) (hUW : UnfoldOK P env fe eager UW) (hcd : CodedOK P env fe coded) {d : Nat} :
     ∀ (N : Nat) {s₀ : RState} {a b : H} {A B : Expr}, KOKL P env fe s₀ → s₀.store.decodeE a = some A → s₀.store.decodeE b = some B →
       Expr.WScoped d A → Expr.WScoped d B → Runs P env fe s₀ (lazyLoopH eager k fe UW coded d N a b) (fun st r => match r with
         | .verdict v => ∀ M, N ≤ M → rest .verified eager env d M A B = .ok v

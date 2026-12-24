@@ -3,9 +3,6 @@
 import ConLecheX86.Prove.F11.Drv.PushersSpec
 import ConLecheX86.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.Prove.F11.Drv.CheckBlockPassCode
-import Kraken.X64.Parser
-import X86WP.Core
-import ConLecheX86Text.F11Drv1
 import ConLecheX86.Prove.F11.G0.Contracts
 import ConLecheX86.Prove.F11.TierKeep
 import ConLecheX86.Prove.F7.EnvKView
@@ -16,7 +13,6 @@ import ConLecheX86.M4b.Install
 import ConLecheX86.Prove.F11.Blk.InstallForms
 import ConLecheX86.Prove.F11.FamForm
 import ConLecheX86.Prove.F11.Nest.EForm
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -73,10 +69,6 @@ end Model
 
 /-- `pinBoolTrue` / `pinBoolFalse`'s names and their H-area slots (R0 `BI_N_BOOL_TRUE` 8364, `BI_N_BOOL_FALSE` 8368). -/
 def boolPins : List (ConLeche.Name × Nat) := [(ConLeche.boolTrueName, 43), (ConLeche.boolFalseName, 44)]
-
-def BoolPinsLaw (T : TierI) : Prop :=
-  ∀ fe st hs, T.V.hOK fe st hs → ∀ q ∈ boolPins, q.2 < hs.length ∧ ∀ s : RState, st.Ext s.store → s.store.WF →
-    (@internName RState T.I q.1) s = .ok ((hs.getD q.2 0#32).toNat, s)
 
 section Tier
 
@@ -179,34 +171,6 @@ def tailIC (L : Leaf.EnvLink T.V) (PR : ConLecheX86.Prove.Env.EnvImg → Store �
     (fun a => L.img a.x.env = a.a.Ex ∧ a.a.St.Ext a.σ.store) (fun _ _ _ _ => True)
 
 abbrev TabA := G2.ShA
-
-def tablesIC (QV : TablesView) (FA : FlagsView) (nd : Nat) : Contract (IArgs T TabA) :=
-  ibC T { regs := fun σ x t => G2.ShA.regs σ x t ∧ FA x.R x.pa x.p ∧ DeclAgree x.p,
-          res := fun v σ' s => (v = none → s.regs.rax.toBitVec = 0#64) ∧
-            ∀ ts, v = some ts → ∀ t ∈ ts, ∀ e ∈ t.bodies.toList, LiveE σ'.store e,
-          xcells := fun x => ROCells x.R ∗ x.b.cells, xacc := fun x => ROAcc x.R ∧ x.b.acc,
-          out := fun x v s rt rt' => match v with
-            | none => memRegion rt (rt'.toNat - rt.toNat)
-            | some Q => ∃∗ r1 : BitVec 64, ∃∗ r2 : BitVec 64,
-                ⌜rt.toNat ≤ r1.toNat ∧ r1.toNat ≤ r2.toNat ∧ r2.toNat ≤ rt'.toNat⌝ ∗
-                (memRegion rt (r1.toNat - rt.toNat) ∗ QV x.pa x.p s.regs.rax.toBitVec Q r1 r2 ∗
-                  memRegion r2 (rt'.toNat - r2.toNat)),
-          need := nd }
-    (fun x _ => @blockTables RState T.I x.p x.p.projMembers)
-
-def tablesKW (QV : TablesView) (FA : FlagsView) (nd : Nat) : Contract (IArgs T TabA) :=
-  ibKW T { regs := fun σ x t => G2.ShA.regs σ x t ∧ FA x.R x.pa x.p ∧ DeclAgree x.p,
-           res := fun v σ' s => (v = none → s.regs.rax.toBitVec = 0#64) ∧
-             ∀ ts, v = some ts → ∀ t ∈ ts, ∀ e ∈ t.bodies.toList, LiveE σ'.store e,
-           xcells := fun x => ROCells x.R ∗ x.b.cells, xacc := fun x => ROAcc x.R ∧ x.b.acc,
-           out := fun x v s rt rt' => match v with
-             | none => memRegion rt (rt'.toNat - rt.toNat)
-             | some Q => ∃∗ r1 : BitVec 64, ∃∗ r2 : BitVec 64,
-                 ⌜rt.toNat ≤ r1.toNat ∧ r1.toNat ≤ r2.toNat ∧ r2.toNat ≤ rt'.toNat⌝ ∗
-                 (memRegion rt (r1.toNat - rt.toNat) ∗ QV x.pa x.p s.regs.rax.toBitVec Q r1 r2 ∗
-                   memRegion r2 (rt'.toNat - r2.toNat)),
-           need := nd }
-    (fun x _ => @blockTables RState T.I x.p x.p.projMembers) (fun _ => True)
 
 end Contracts
 

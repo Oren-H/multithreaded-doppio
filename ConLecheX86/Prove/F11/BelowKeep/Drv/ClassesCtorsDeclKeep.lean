@@ -186,13 +186,4 @@ theorem dkx_classesCtors (hT : KeepsExtTop T) :
   | nil => unfold classesCtors; dkY
   | cons m rest ih => unfold classesCtors; dkY
 
-/-- **The row's clause in the shape a caller reads it**: an accepting run of `classesCtors` leaves the
-declaration words and the literal flags as it found them. -/
-theorem classes_ctors_decl (hT : KeepsExtTop T) {mode : ConLeche.CheckMode} {fe : EnvV} {p : BlockShape}
-    {formerTys : List Handle} {rd : ClassRead} {ms : List TargetMajor} {c : Nat} {rest : List TargetMajor}
-    {σ σ' : RState} {v : List (List ClassCtor)}
-    (h : @classesCtors RState T.I mode fe p formerTys rd ms c rest σ = .ok (v, σ')) :
-    ExtTop σ.store σ'.store :=
-  dkx_classesCtors T hT mode fe p formerTys rd ms c rest σ v σ' h
-
 end ConLecheX86.Prove.F11.BelowKeep.Drv.DeclKeepCC

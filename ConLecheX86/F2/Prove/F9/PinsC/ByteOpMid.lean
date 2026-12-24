@@ -12,7 +12,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.F9.Pin
-open ConLecheX86.Prove.F1.Decl (DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclCells DeclRd)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.ByteOpCertify
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC
@@ -51,12 +51,12 @@ theorem slots_of {A : ArmsIR} {T : Tables2} (hP : PinsCIR A T) {S B : BitVec 64}
     {lo : BitVec 64} (hlo : A.LoOK g lo) (hH : VHeldR A S B σ g) :
     ∃ (hs : List (BitVec 32)) (F0 : SepProp),
       (A.V S B σ g ⊢ X86WP.Heap.pointsToWords32 (S + 8192#64) hs ∗ F0) ∧ PinsOK (stOR A σ) hs ∧
-      (A.Acc S B → X86WP.RdOK (S + 8192#64) 16384) ∧ (stOR A σ).WF ∧ WkOK (stOR A σ) (A.fv σ g).wk := by
+      (A.Acc S B → X86WP.RdOK (S + 8192#64) 16384) ∧ (stOR A σ).WF ∧ WkOK (stOR A σ) (A.fv σ g).wk ∧ (stOR A σ).ctx = [] := by
   obtain ⟨x1, F1, hV1, hS1, hB1, hst1, hfv1, hlo1, hrep1, hacc1, -, -⟩ := hP.split S B σ g lo hlo hH
   refine ⟨x1.hs, (StoreCells2 x1.B x1.S x1.img ∗ T.cells x1.S x1.tv ∗ ConLecheX86.Prove.Env.EnvCells x1.S x1.e ∗
     ConLecheX86.Prove.Env.FuelCell x1.S x1.f ∗ ConLecheX86.Prove.F9.PinsC.LimitCell x1.S x1.lim ∗
     ConLecheX86.Prove.F9.PinsC.WalkArea x1.S x1.gen x1.wb x1.ws ∗ ConLecheX86.Prove.Store.LitCell x1.S x1.lr) ∗ F1, ?_, by rw [← hst1]; exact hrep1.pins, ?_,
-    by rw [← hst1]; exact hrep1.img.wf, by rw [← hst1, ← hfv1]; exact hrep1.okv.wk⟩
+    by rw [← hst1]; exact hrep1.img.wf, by rw [← hst1, ← hfv1]; exact hrep1.okv.wk, by rw [← hst1]; exact hrep1.closed⟩
   · refine entails_trans hV1 ?_
     simp only [QCells, ConLecheX86.Prove.F9.PinsB.HCells]
     rw [hS1]

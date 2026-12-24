@@ -21,7 +21,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 variable {V : Tables2} {W : RestView} [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem nr_num {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_num {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop} (hgen : GenN LG room dc x R ra t j p q T)
     (g : Rd) (r10 : BitVec 64) (J : Nat) (sI : List UInt8) :
@@ -72,7 +72,7 @@ theorem nr_num {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → B
         rw [hf.2.1]; exact hm
 
 set_option maxHeartbeats 4000000 in
-theorem nr_ival {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_ival {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop} (hgen : GenN LG room dc x R ra t j p q T)
     (g : Rd) (r10 : BitVec 64) (J : Nat) (sI : List UInt8) :
@@ -109,7 +109,7 @@ theorem nr_ival {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
     congr 2; omega
   have rw' := rd (7 + n - 8) .W64 _ (by simp only [Width.bytes]; omega) hA
   have kw := rk (7 + n - 8) 8 _ (by omega) hA
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have t1 : RdOK (s.regs.r14.toBitVec + 2424856#64) 4 := rdTab_rd hwT 2424856 4 (by decide) (by decide)
   have t3 : RdOK (s.regs.r14.toBitVec + 2424840#64) 8 := rdTab_rd hwT 2424840 8 (by decide) (by decide)
   clear hwT rd rk

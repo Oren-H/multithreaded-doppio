@@ -3,6 +3,7 @@ import ConLecheX86.F2.Prove.F11.G4.P7RulesOkMeets
 import ConLecheX86.F2.Prove.F11.G4.P7RulesOfMeets
 import ConLecheX86.F2.Prove.F11.G4.P7RulesOfLoop
 import ConLecheX86Text.F2
+import ConLecheX86.F2.Prove.F11.G4.P7RulesOfMeetsText
 
 open Kraken.X64
 

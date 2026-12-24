@@ -1,8 +1,8 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.ClassRead
+import ConLecheX86.Prove.F11.OpenRun
 import ConLecheX86.M4b.Proof.Rerun
 import ConLecheX86.Prove.Env.InstallQuotLem
-
 open Kraken.X64
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind
@@ -59,11 +59,6 @@ theorem keeps_mono {R R' : σ → σ → Prop} (hm : ∀ s s', R s s' → R' s s
     {c : StateT σ (Except ε) α} (h : Keeps R c) : Keeps R' c :=
   fun s s' a hr => hm s s' (h s s' a hr)
 
-/-- A run that cannot answer keeps everything, vacuously. -/
-theorem keeps_never {R : σ → σ → Prop} {α : Type} {c : StateT σ (Except ε) α}
-    (hn : ∀ (s : σ) (a : α) (s' : σ), c s ≠ .ok (a, s')) : Keeps R c :=
-  fun s s' a h => absurd h (hn s a s')
-
 theorem keeps_throw {R : σ → σ → Prop} {α : Type} (e : ε) :
     Keeps R (throw e : StateT σ (Except ε) α) := fun _ _ _ h => (gen_throw_ok h).elim
 
@@ -76,7 +71,7 @@ def StateSame {α : Type} (c : AM σ α) : Prop :=
   ∀ (s s' : σ) (a : α), c s = .ok (a, s') → s' = s
 
 abbrev DeclFlags (st st' : Store) : Prop :=
-  (st'.decl, st'.natRes, st'.strRes) = (st.decl, st.natRes, st.strRes)
+  (st'.decl, st'.natRes, st'.strRes, st'.ctx) = (st.decl, st.natRes, st.strRes, st.ctx)
 
 theorem DeclFlags.refl' (st : Store) : DeclFlags st st := rfl
 
@@ -87,7 +82,12 @@ theorem DeclFlags.trans' {a b c : Store} (h1 : DeclFlags a b) (h2 : DeclFlags b 
 theorem DeclFlags.parts {st st' : Store} (h : DeclFlags st st') :
     st'.decl = st.decl ∧ st'.natRes = st.natRes ∧ st'.strRes = st.strRes := by
   simp only [Prod.mk.injEq] at h
-  exact ⟨h.1, h.2.1, h.2.2⟩
+  exact ⟨h.1, h.2.1, h.2.2.1⟩
+
+/-- The same binders are open. -/
+theorem DeclFlags.ctx {st st' : Store} (h : DeclFlags st st') : st'.ctx = st.ctx := by
+  simp only [Prod.mk.injEq] at h
+  exact h.2.2.2
 
 /-- **A successful intern keeps all three** — `intern_decl`'s own case split gives the flags with it. -/
 theorem intern_flags {st st' : Store} {v : Node} {h : Handle} (hi : st.intern v = some (h, st')) :
@@ -98,12 +98,6 @@ theorem intern_flags {st st' : Store} {v : Node} {h : Handle} (hi : st.intern v 
 
 def DeclKeep {α : Type} (c : AM σ α) : Prop :=
   ∀ (s s' : σ) (a : α), c s = .ok (a, s') → DeclFlags (IndCtx.store s) (IndCtx.store s')
-
-omit [IndCtx σ] in
-theorem stateSame_eq {α : Type} (c : AM σ α) : StateSame c ↔ Keeps (fun s s' => s' = s) c := Iff.rfl
-
-theorem declKeep_eq {α : Type} (c : AM σ α) :
-    DeclKeep c ↔ Keeps (fun s s' => DeclFlags (IndCtx.store s) (IndCtx.store s')) c := Iff.rfl
 
 theorem declKeep_of_stateSame {α : Type} {c : AM σ α} (h : StateSame c) : DeclKeep c :=
   keeps_mono (fun _ _ he => by rw [he]) h
@@ -164,15 +158,21 @@ theorem declKeep_intern (L : StLaws σ) (v : Node) : DeclKeep (ConLecheX86.Model
     rw [(pure_ok' h4).2, setStore_ok h3, L.set_get, ← hst]
     exact intern_flags hi
 
-theorem declKeep_internE (L : StLaws σ) (v : NodeE) : DeclKeep (Ind.internE (σ := σ) v) :=
-  declKeep_intern L (Node.e v)
-
-/-- The shape every reader has: `getStore`, then arms that keep the state. A reader is an `@[inline] def`, so
-the unification needed to use this on a GOAL does not fire; each reader's lemma below unfolds its own
-definition in the HYPOTHESIS and then reads the arm off, which always works. -/
-theorem stateSame_getStore_bind {α : Type} {f : Store → AM σ α}
-    (hf : ∀ st, StateSame (f st)) : StateSame (Ind.getStore (σ := σ) >>= f) :=
-  stateSame_bind stateSame_getStore hf
+/-- The block's maker of a variable. -/
+theorem declKeep_internFVarE (L : StLaws σ) (i : Nat) (ty : Handle) : DeclKeep (ConLecheX86.Model.Ind.internFVarE (σ := σ) i ty) := by
+  intro s s' a h
+  unfold ConLecheX86.Model.Ind.internFVarE at h
+  obtain ⟨st, s₁, h1, h2⟩ := bind_ok' h
+  obtain ⟨hst, hs1⟩ := getStore_ok h1
+  subst hs1
+  cases hi : st.mkFVar i ty with
+  | none => simp only [hi] at h2; exact nomatch fail_ok' h2
+  | some p =>
+    obtain ⟨hh, st'⟩ := p
+    simp only [hi] at h2
+    obtain ⟨u, s₂, h3, h4⟩ := bind_ok' h2
+    rw [(pure_ok' h4).2, setStore_ok h3, L.set_get, ← hst]
+    exact intern_flags (ConLecheX86.Link.mkFVar_ok hi).2
 
 theorem stateSame_view (h : Handle) : StateSame (Ind.view (σ := σ) h) := by
   intro s s' a hr
@@ -477,7 +477,7 @@ theorem declKeep_openPisRawGoSh (L : StLaws σ) : ∀ (fuel : Nat) (acc : Array 
       cases w
       case forallE dom body =>
         refine declKeep_bind (declKeep_instantiateListFastSh L _ dom acc 0) (fun d => ?_)
-        refine declKeep_bind (declKeep_internE L _) (fun fv => ?_)
+        refine declKeep_bind (declKeep_internFVarE L _ _) (fun fv => ?_)
         refine declKeep_bind (declKeep_openPisRawGoSh L fuel (acc.push fv) body (i + 1)) (fun o => ?_)
         cases o <;> exact declKeep_pure _
       all_goals exact declKeep_pure _
@@ -521,7 +521,9 @@ theorem declKeep_ihBody (nP : Nat) (motPos : List Nat) (d : Nat) (x : Handle) :
           | some a =>
             match ← Ind.fvarHead a with
             | none => pure none
-            | some f => pure (if d ≤ f then some (f - d, t) else none)) := by
+            | some f =>
+              if f < 2 ^ 29 then pure (if d ≤ f then some (f - d, t) else none)
+              else Ind.fail (.native "classReadMinor: a variable of the core")) := by
   refine declKeep_bind (declKeep_of_stateSame (stateSame_fvarTypeD x)) (fun ty => ?_)
   refine declKeep_bind (declKeep_of_stateSame (stateSame_piResult _ ty)) (fun r => ?_)
   refine declKeep_bind (declKeep_of_stateSame (stateSame_fvarHead r)) (fun o3 => ?_)
@@ -535,7 +537,9 @@ theorem declKeep_ihBody (nP : Nat) (motPos : List Nat) (d : Nat) (x : Handle) :
       · refine declKeep_bind (declKeep_of_stateSame (stateSame_fvarHead _)) (fun o4 => ?_)
         split
         · exact declKeep_pure _
-        · exact declKeep_pure _
+        · split
+          · exact declKeep_pure _
+          · exact declKeep_fail _
 
 theorem declKeep_classReadMinor (L : StLaws σ) (nP : Nat) (motPos : List Nat) (d : Nat)
     (dom : Handle) : DeclKeep (Ind.classReadMinor (σ := σ) nP motPos d dom) := by
@@ -600,6 +604,20 @@ theorem kStateSame_get : KStateSame (get : RM RState) := fun _ _ _ h => (gen_pur
 theorem kGet_ok {s s' : RState} {a : RState} (h : (get : RM RState) s = .ok (a, s')) :
     a = s ∧ s' = s := ⟨(gen_pure_ok h).1, (gen_pure_ok h).2⟩
 
+/-- **An opened binder**: behind the body the open context is put back, so what the body keeps is kept. -/
+theorem kDeclKeep_withOpen {α : Type} {d : Nat} {T : Handle} {body : Handle → RM α} {first : Bool} (hb : ∀ v, KDeclKeep (body v)) :
+    KDeclKeep (withOpen d T body first) := fun s s' r h => by
+  obtain ⟨-, -, v, st, s₁, hi, -, hr, rfl⟩ := OpenRun.withOpen_run h
+  have h1 := hi (fun a b => DeclFlags a b) (fun _ => rfl) (fun _ _ _ h1 h2 => h2.trans h1) (fun _ _ _ _ h => intern_flags h)
+  have h2 := hb v _ s₁ r hr
+  simp only [Prod.mk.injEq] at h1 h2 ⊢
+  exact ⟨h2.1.trans h1.1, h2.2.1.trans h1.2.1, h2.2.2.1.trans h1.2.2.1, rfl⟩
+
+/-- A nest closed: nodes are interned, nothing else. -/
+theorem kDeclKeep_closeH (d : Nat) (vs : List Handle) (e : Handle) (c : Nat) : KDeclKeep (closeH d vs e c) := fun s s' r h => by
+  obtain ⟨st, h1, rfl⟩ := OpenRun.runW_ok h
+  exact OpenRun.closeW_interned h1 (fun a b => DeclFlags a b) (fun _ => rfl) (fun _ _ _ h1 h2 => h2.trans h1) (fun _ _ _ _ h => intern_flags h)
+
 /-- **A cache write**: `modify f` keeps whatever `f` keeps. -/
 theorem kDeclKeep_modify {f : RState → RState} (hf : ∀ s, DeclFlags s.store (f s).store) :
     KDeclKeep (modify f : RM Unit) := by
@@ -630,10 +648,7 @@ theorem store_putU (s : RState) (fe : EnvV) (e : Bool) (sl : Slot) (k v : Handle
   · split <;> rfl
 
 theorem store_putBRaw (s : RState) (e : Bool) (k : Handle × Handle) (r : Bool) :
-    (s.putBRaw e k r).store = s.store := rfl
-
-theorem store_putPRaw (s : RState) (e : Bool) (k : Handle × Handle) (r : Bool) :
-    (s.putPRaw e k r).store = s.store := rfl
+    (s.putBRaw e k r).store = s.store := (ConLecheX86.Link.RState.putWay_only s e false k r).store
 
 /-- Both writes of the pair table, the kept entry's and the phase entry's, leave the store. -/
 theorem store_putB (s : RState) (fe : EnvV) (e : Bool) (a b : Handle) (r : Bool) :
@@ -641,13 +656,12 @@ theorem store_putB (s : RState) (fe : EnvV) (e : Bool) (a b : Handle) (r : Bool)
   unfold RState.putB
   split
   · exact store_putBRaw _ _ _ _
-  · split <;> rfl
+  · split
+    · exact (ConLecheX86.Link.RState.putWay_only s e true (a, b) r).store
+    · rfl
 
 theorem store_putRule (s : RState) (k : Handle × Handle × Handle) (v : Handle) :
     (s.putRule k v).store = s.store := rfl
-
-theorem store_putEqv (s : RState) (k : Handle × Handle) (b : Bool) :
-    (s.putEqv k b).store = s.store := rfl
 
 /-- **The R-bit walk keeps the declaration numbers.** `resMarkH` answers
 either the store with a new `res` field and nothing else changed, or the store itself. -/
@@ -703,6 +717,11 @@ theorem kDeclKeep_putConstTy (k v : Handle) : KDeclKeep (putConstTy k v) := by
   unfold putConstTy
   exact kDeclKeep_modify (fun s => by split <;> rfl)
 
+/-- The mark 'asked once' leaves the store. -/
+theorem kDeclKeep_markConstTy (k : Handle) : KDeclKeep (markConstTy k) := by
+  unfold markConstTy
+  exact kDeclKeep_modify (fun s => rfl)
+
 theorem kDeclKeep_putConstVal (k v : Handle) : KDeclKeep (putConstVal k v) := by
   unfold putConstVal
   exact kDeclKeep_modify (fun s => by split <;> rfl)
@@ -711,29 +730,6 @@ theorem kDeclKeep_putRuleBody (fe : EnvV) (k : Handle × Handle × Handle) (v : 
     KDeclKeep (putRuleBody fe k v) := by
   unfold putRuleBody
   exact kDeclKeep_modify (fun s => by split <;> first | exact store_putRule _ _ _ | rfl)
-
-theorem kDeclKeep_putInst (k : Handle × List Handle × Nat) (v : Handle) : KDeclKeep (putInst k v) := by
-  unfold putInst
-  exact kDeclKeep_modify (fun s => rfl)
-
-/-- **Interning a level node keeps the declaration numbers** — the knot's own store write, by the same
-`Store.intern` fact the reader layer uses. -/
-theorem kDeclKeep_internLH (v : NodeL) : KDeclKeep (internLH v) := by
-  intro s s' a h
-  unfold internLH at h
-  obtain ⟨s₀, s₁, h1, h2⟩ := gen_bind_ok h
-  obtain ⟨ha, hs⟩ := kGet_ok h1
-  rw [ha, hs] at h2
-  cases hi : s.store.intern (.l v) with
-  | none => simp only [hi] at h2; exact (gen_throw_ok h2).elim
-  | some p =>
-    obtain ⟨hh, st'⟩ := p
-    simp only [hi] at h2
-    obtain ⟨u, s₂, h3, h4⟩ := gen_bind_ok h2
-    have he : (((), { s with store := st' }) : Unit × RState) = (u, s₂) := Except.ok.inj h3
-    have h2' : { s with store := st' } = s₂ := congrArg Prod.snd he
-    rw [(gen_pure_ok h4).2, ← h2']
-    exact intern_flags hi
 
 /-! ### The probes: `get`, then `pure` -/
 
@@ -768,7 +764,7 @@ theorem kStateSame_probeB (fe : EnvV) (e : Bool) (a b : Handle) : KStateSame (pr
   obtain ⟨s₀, s₁, h1, h2⟩ := gen_bind_ok h
   obtain ⟨-, hs⟩ := kGet_ok h1
   rw [hs] at h2
-  cases hq : (s₀.memos e).defeq.get? (a, b) with
+  cases hq : ((s₀.memos e).defeq.get? (a, b)).or (s₀.getF e false (a, b)) with
   | some r =>
     simp only [hq] at h2
     exact (gen_pure_ok h2).2
@@ -776,17 +772,17 @@ theorem kStateSame_probeB (fe : EnvV) (e : Bool) (a b : Handle) : KStateSame (pr
     simp only [hq] at h2
     split at h2 <;> exact (gen_pure_ok h2).2
 
-theorem kStateSame_probeConstTy (k : Handle) : KStateSame (probeConstTy k) := by
-  unfold probeConstTy; exact kStateSame_get_pure _
+theorem kStateSame_probeConstTyAt (k : Handle) : KStateSame (probeConstTyAt k) := by
+  unfold probeConstTyAt; exact kStateSame_get_pure _
+
+theorem kStateSame_constTyFirst (fe : EnvV) (k : Handle) : KStateSame (constTyFirst fe k) := by
+  unfold constTyFirst; exact kStateSame_get_pure _
 
 theorem kStateSame_probeConstVal (k : Handle) : KStateSame (probeConstVal k) := by
   unfold probeConstVal; exact kStateSame_get_pure _
 
 theorem kStateSame_probeRuleBody (k : Handle × Handle × Handle) : KStateSame (probeRuleBody k) := by
   unfold probeRuleBody; exact kStateSame_get_pure _
-
-theorem kStateSame_probeInst (k : Handle × List Handle × Nat) : KStateSame (probeInst k) := by
-  unfold probeInst; exact kStateSame_get_pure _
 
 theorem kStateSame_whnfCoreLookupH (fe : EnvV) (e c : Bool) (h : Handle) :
     KStateSame (whnfCoreLookupH fe e c h) := by
@@ -826,18 +822,6 @@ theorem kDeclKeep_storeChainFH (fe : EnvV) (e c : Bool) (pend pendC : List Handl
   · exact kDeclKeep_pure _
   · exact kDeclKeep_forM (fun k => kDeclKeep_putUM fe e .whnfCore k v) pend
 
-theorem kDeclKeep_memoU (fe : EnvV) (e : Bool) (sl : Slot) {body : Nat → Handle → RM Handle}
-    (hb : ∀ d i, KDeclKeep (body d i)) (d : Nat) (i : Handle) :
-    KDeclKeep (memoU fe e sl body d i) := by
-  unfold memoU
-  split
-  · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_probeU fe e sl i)) (fun o => ?_)
-    split
-    · exact kDeclKeep_pure _
-    · refine kDeclKeep_bind (hb d i) (fun r => ?_)
-      exact kDeclKeep_bind (kDeclKeep_putUM fe e sl i r) (fun _ => kDeclKeep_pure _)
-  · exact hb d i
-
 theorem kDeclKeep_memoB (fe : EnvV) (e : Bool) {body : Nat → Handle → Handle → RM Bool}
     (hb : ∀ d a b, KDeclKeep (body d a b)) (d : Nat) (a b : Handle) :
     KDeclKeep (memoB fe e body d a b) := by
@@ -847,13 +831,16 @@ theorem kDeclKeep_memoB (fe : EnvV) (e : Bool) {body : Nat → Handle → Handle
   · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_probeB fe e a b)) (fun o => ?_)
     split
     · exact kDeclKeep_pure _
-    · refine kDeclKeep_bind (hb d a b) (fun r => ?_)
-      exact kDeclKeep_bind (kDeclKeep_putBM fe e a b r) (fun _ => kDeclKeep_pure _)
+    · refine kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => ?_)
+      refine kDeclKeep_bind (hb d a b) (fun r => ?_)
+      split
+      · exact kDeclKeep_bind (kDeclKeep_modify (fun s => by rw [store_putBRaw])) (fun _ => kDeclKeep_pure _)
+      · exact kDeclKeep_bind (kDeclKeep_putBM fe e a b r) (fun _ => kDeclKeep_pure _)
 
 theorem kDeclKeep_constTyAtFH (fe : EnvV) {compute : Handle → RM Handle}
     (hc : ∀ k, KDeclKeep (compute k)) (k : Handle) : KDeclKeep (constTyAtFH fe compute k) := by
   unfold constTyAtFH
-  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_probeConstTy k)) (fun o => ?_)
+  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_probeConstTyAt k)) (fun o => ?_)
   split
   · exact kDeclKeep_pure _
   · refine kDeclKeep_bind (hc k) (fun i => ?_)
@@ -903,25 +890,6 @@ theorem knotKeeps_exhausted : KnotKeeps KnotH.exhausted where
   inferIO := fun _ _ => kDeclKeep_throw _
   defeq := fun _ _ _ => kDeclKeep_throw _
   defeqE := fun _ _ _ => kDeclKeep_throw _
-
-/-- **The knot declares nothing, at every level and in both towers, given its bodies.** -/
-theorem knotH_keeps (fe : EnvV) {B : Bodies} (hB : BodiesKeep B) :
-    ∀ (f : Nat) (e : Bool), KnotKeeps (knotH fe B f e)
-  | 0, _ => knotKeeps_exhausted
-  | f + 1, e => by
-    refine ⟨fun c d i => hB.whnfCore e _ (knotH_keeps fe hB f e) c d i, fun d i => ?_,
-      fun d i => kDeclKeep_memoU fe e .infer
-        (fun d i => hB.infer e _ (knotH_keeps fe hB f e) d i) d i,
-      fun d i => kDeclKeep_memoU fe e .inferIO
-        (fun d i => hB.inferIO e _ (knotH_keeps fe hB f e) d i) d i,
-      fun d a b => kDeclKeep_memoB fe e
-        (fun d a b => hB.defeq e _ (knotH_keeps fe hB f e) d a b) d a b,
-      fun d a b => kDeclKeep_memoB fe true
-        (fun d a b => hB.defeq true _ (knotH_keeps fe hB f true) d a b) d a b⟩
-    refine kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => ?_)
-    split
-    · exact kDeclKeep_pure _
-    · exact kDeclKeep_memoU fe e .whnf (fun d i => hB.whnf e _ (knotH_keeps fe hB f e) d i) d i
 
 end Knot
 

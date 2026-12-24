@@ -25,9 +25,9 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4.P0bCLFacts
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -43,7 +43,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConL
 
 open_if_ns ConLecheX86.Prove.F11.G4.P0b
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4 ConLecheX86.F2.Prove.F11.G4.P0b
-open ConLecheX86.F2.Prove.F11.G4.P0bCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P0bCode (code)
 
 set_option linter.unusedSectionVars false
 
@@ -133,7 +133,7 @@ theorem cl_entry_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     have h8r : round8 (4 * a.a.bs.length) % 8 = 0 := by unfold round8; omega
     xcut (.dom ⟨0, a.σ, a.x, a.φ, [], ws⟩)
     · refine ⟨⟨?_, hdi, hsi, hdx, h14', h15', rfl, hkept, by rw [← h14']; exact h14, by rw [← h15']; exact h15,
-        ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+        ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
         Nat.le_refl _, fun _ _ _ => rfl, ?_, (ConLecheX86.Prove.F11.G4.P0bCuts.roomOK_alloc hroom hR8 h8r).1, hws, hlbs, hlb, by simp, by simp⟩, rfl, Nat.zero_le _, rfl,
         fun v σ' h => by rw [domRest_zero] at h; exact h⟩
       · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 56#64 + 56#64

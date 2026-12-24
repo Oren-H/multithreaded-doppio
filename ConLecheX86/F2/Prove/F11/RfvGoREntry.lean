@@ -30,7 +30,6 @@ import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Gen.OpenIf

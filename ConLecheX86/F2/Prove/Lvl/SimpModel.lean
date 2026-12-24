@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.M3k.Levels
 import ConLecheX86.F2.Prove.Lvl.LvlC
 import ConLecheX86.F2.Prove.F7.Knot

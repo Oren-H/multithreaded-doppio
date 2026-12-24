@@ -274,7 +274,7 @@ theorem r_i_take {kk : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   obtain ⟨-, hfl, -, -, hd32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hvd
   obtain ⟨hfnh, hah, hlfn, hla⟩ := ConLecheX86.Prove.F5.Spine.app_kids hrep.1.wf hvd
   have hfl' : x.x.img.us.getD (d + 1) 0 = BitVec.ofNat 32 fn ∧ x.x.img.us.getD (d + 2) 0 = BitVec.ofNat 32 a :=
@@ -355,7 +355,7 @@ theorem r_i_j {kk : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code kk) 
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   obtain hc | ⟨fnc, ac, hvc, hfnc, -, hmc⟩ := ConLecheX86.Prove.F5.Spine.numArgsS_cases hmm
   · obtain ⟨v, -, -, hm0⟩ := hc
     omega
@@ -431,7 +431,7 @@ theorem r_i_app {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code kc
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   obtain ⟨-, hfl, -, -, hc32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hvc
   obtain ⟨hfnc, hac, hlfn, hlaa⟩ := ConLecheX86.Prove.F5.Spine.app_kids hrep.1.wf hvc
   have hfl' : x.x.img.us.getD (cur + 1) 0 = BitVec.ofNat 32 fn ∧
@@ -527,7 +527,7 @@ theorem r_i_hd {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code kc)
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   have hEB : RdOK (s.regs.r14.toBitVec + BitVec.ofNat 64 1248) 8 := by
     rw [← hS']; exact RdOK.of_wr (hacc.1.1.sub 1248 8 (by omega))
   have hL : x.x.img.us.length ≤ 2 ^ 32 := by rw [hrep.1.arena.len]; exact hrep.1.wf2.cap_le
@@ -550,7 +550,8 @@ theorem r_i_hd {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code kc)
   rw [show (KView.withEnv W).envCells s.regs.r14.toBitVec s.regs.r15.toBitVec x.x.env
       = EnvCells s.regs.r14.toBitVec x.x.env from rfl]
   simp only [EnvCells]
-  xrunH hk stops ["prop_pw__uw", "prop_pw__uw_done", "prop_pw__uw_slow", "prop_pw__uw_found"]
+  bv_hiddenK (xstep 4)
+  all_goals bv_pruneK
   case ht =>
     have hne4 : (BitVec.setWidth 32 s.regs.rax.toBitVec == 4#32) = false := by assumption
     refine exit_outer (C := cuts W nd x t R ra) (.uwDone ee k inn md φc) rfl
@@ -643,7 +644,7 @@ theorem r_i_fnd {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code kc
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   have hee32 : ee < 2 ^ 32 := hlee.lt32 hrep.1.wf
   obtain ⟨f', rfl⟩ : ∃ f', f = f' + 1 := ⟨f - 1, by omega⟩
   have hstop : ∀ (s' : MachineData), Hot W nd x t φc s' → s'.regs.rsi = s.regs.rsi →
@@ -680,7 +681,8 @@ theorem r_i_fnd {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code kc
       (Uw6.envWordsAt (S := s.regs.r14.toBitVec) (by xent) hrep.2.2.1.1 hacc.2.2.1) hrax rfl
       (by decide) (by omega)) (fun hrv => ?_)
     rw [BitVec.add_zero] at hrk
-    xrunH hk stops ["prop_pw__uw", "prop_pw__uw_done", "prop_pw__uw_lpe"]
+    bv_hiddenK (xstep 5)
+    all_goals bv_pruneK
     case ht =>
       have hne : (BitVec.ofNat 8 (ConLecheX86.Prove.Store.fld (x.x.env.ews.getD o 0#64) 0 8) == 2#8)
           = false := by
@@ -796,7 +798,8 @@ theorem r_i_fnd {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code kc
       (Uw6.rWordsAt (S := s.regs.r14.toBitVec) (by xent) hrep.2.2.1.1 hacc.2.2.1) hrax rfl
       (by decide) (by omega)) (fun hrv => ?_)
     rw [BitVec.add_zero] at hrk
-    xrunH hk stops ["prop_pw__uw", "prop_pw__uw_done", "prop_pw__uw_lpe"]
+    bv_hiddenK (xstep 5)
+    all_goals bv_pruneK
     case ht =>
       have hne : (BitVec.ofNat 8 (ConLecheX86.Prove.Store.fld (x.x.env.rws.getD o 0#64) 0 8) == 2#8)
           = false := by
@@ -1010,7 +1013,7 @@ theorem r_i_lp {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code kc)
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   obtain ⟨-, hfl, -, -, hc32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hvc
   obtain ⟨htt, hbbc, hltt, hlbb⟩ := lam_kids hrep.1.wf hvc
   have hfl' : x.x.img.us.getD (cur + 1) 0 = BitVec.ofNat 32 tt ∧
@@ -1097,7 +1100,7 @@ theorem r_i_lpe_nb {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   have hee32 : ee < 2 ^ 32 := hlee.lt32 hrep.1.wf
   have hnum : Red.numArgsS x.σ.store ee 0 = some args.length := num_of_args hargs
   have hsiee : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat = ee :=
@@ -1118,7 +1121,8 @@ theorem r_i_lpe_nb {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
     | bvar jj => exact absurd rfl (hnb jj)
     | _ => first | rfl | simp [tagOf] | decide
   have hl0 : lamProjH? 0 vv x.σ = .ok (none, x.σ) := hlpinv.trans (lp_other hvc hnlam hnb)
-  xrunH hk stops ["prop_pw__uw", "prop_pw__uw_done"]
+  bv_hiddenK (xstep 3)
+  all_goals bv_pruneK
   case ht =>
     refine exit_outer (C := cuts W nd x t R ra) (.uwDone ee k inn md φc) rfl
       (fun m' hm' => ⟨?_, ?_, ?_⟩)
@@ -1157,7 +1161,7 @@ theorem r_i_lpe_bv {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   have hee32 : ee < 2 ^ 32 := hlee.lt32 hrep.1.wf
   have hnum : Red.numArgsS x.σ.store ee 0 = some args.length := num_of_args hargs
   have hsiee : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat = ee :=
@@ -1407,7 +1411,7 @@ theorem r_uw {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code kc) (
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   obtain ⟨vee, hvee⟩ := Option.isSome_iff_exists.mp hlee
   obtain ⟨-, -, -, -, he32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hvee
   have hspan : ee + 3 ≤ x.x.img.us.length := viewE_span hrep.1 hvee

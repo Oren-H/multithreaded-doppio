@@ -48,22 +48,6 @@ theorem BvarOK.of_mkApp (hwf : st.WF) (hb : BvarOK st b) {f a h : Handle}
     (hi : st.mkApp f a = some (h, st')) : BvarOK st' b :=
   hb.of_intern hwf (fun _ e => by cases e) hi
 
-theorem BvarOK.of_mkLam (hwf : st.WF) (hb : BvarOK st b) {t c h : Handle}
-    (hi : st.mkLam t c = some (h, st')) : BvarOK st' b :=
-  hb.of_intern hwf (fun _ e => by cases e) hi
-
-theorem BvarOK.of_mkForallE (hwf : st.WF) (hb : BvarOK st b) {t c h : Handle}
-    (hi : st.mkForallE t c = some (h, st')) : BvarOK st' b :=
-  hb.of_intern hwf (fun _ e => by cases e) hi
-
-theorem BvarOK.of_mkLetE (hwf : st.WF) (hb : BvarOK st b) {t v c h : Handle}
-    (hi : st.mkLetE t v c = some (h, st')) : BvarOK st' b :=
-  hb.of_intern hwf (fun _ e => by cases e) hi
-
-theorem BvarOK.of_mkProj (hwf : st.WF) (hb : BvarOK st b) {sn e h : Handle} {i : Nat}
-    (hi : st.mkProj sn i e = some (h, st')) : BvarOK st' b :=
-  hb.of_intern hwf (fun _ e => by cases e) hi
-
 /-! ## The bvar maker's two outcomes -/
 
 /-- A hit: a nonzero cell `i` names `bvar i`, and `mkBVar` returns it with the store unchanged. -/
@@ -85,18 +69,6 @@ theorem BvarOK.index_none (hwf : st.WF) (hb : BvarOK st b) {i : Nat} (hs : b.slo
     have e : h = 0 := (hb.complete h i hv).symm.trans hs
     rw [e] at h1
     exact absurd h1 (by decide)
-
-/-- The model's `mkBVar` on a miss with room: the node is added at `top`. -/
-theorem mkBVar_miss (hwf : st.WF) (hb : BvarOK st b) {i : Nat} (hi : i < 65536) (hs : b.slot i = 0)
-    (hroom : st.top + 3 ≤ st.cap) :
-    st.mkBVar i = some (st.top, ConLecheX86.Link.addNode st (.e (.bvar i))) := by
-  have hx := hb.index_none hwf hs
-  unfold Store.mkBVar Store.internE Store.intern
-  rw [hx]
-  have hw : (Node.e (.bvar i)).words = 3 := rfl
-  have hfit : (Node.e (.bvar i)).fits = true := by simp only [Node.fits]; exact decide_eq_true hi
-  simp only [hw, hfit, Bool.true_and, decide_eq_true_eq, hroom, ite_true]
-  rfl
 
 theorem BvarOK.put (hwf : st.WF) (hb : BvarOK st b) {i : Nat} (hi : i < 65536) (hs : b.slot i = 0)
     (htop : st.top < 2 ^ 32) :

@@ -52,7 +52,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.NestSt ConLecheX86.Prove.F11.
 
 open_if_ns ConLecheX86.Prove.F11.Replace
 open_if_ns ConLecheX86.F2.Prove.F11.Replace
-open ConLecheX86.Prove.F11.Nest (NctxFix ProgRO FrameCells NFrame NsCells NsAcc nsOut)
+open ConLecheX86.Prove.F11.Nest (NctxFix ProgRO FrameCells NFrame NsCells NsAcc)
 open ConLecheX86.Prove.F11.NestState.Code
 open ConLecheX86.F2.Prove.F11.G4T.K53Erase (mapM_take_succ mapM_take_zero ibList_snoc round8_le le_round8 round8_mod
   words64_region hsRO_intro wpS_sepExists wpS_pureL region40 callEntry_regs_r14 callEntry_regs_rdi)

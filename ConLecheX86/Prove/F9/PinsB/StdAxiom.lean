@@ -2,7 +2,6 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F9.PinsB.Iface
 import ConLecheX86.Prove.F9.PinCrecSpec
 import ConLecheX86.Prove.F9.PinCvLink
@@ -147,11 +146,16 @@ theorem ciAt_of {b : Nat} {v : ConstantVal} (h : (recG gH b).map ConstantInfo.to
   | none => intro h; cases h
   | some c => intro h; exact ⟨rfl, Option.some.inj h⟩
 
+/-- The record reads, and its type holds no variable. -/
+theorem ciAt_closed {b : Nat} {v : ConstantVal} (h : (recG gH b).map ConstantInfo.toConstantVal = some v)
+    (hv : v.type.hasFvar = false := by rfl) : recG gH b = some (ciAt b) ∧ (ciAt b).toConstantVal.type.hasFvar = false :=
+  ⟨(ciAt_of h).1, by rw [(ciAt_of h).2]; exact hv⟩
+
 /-- Under the pin view, a record whose common slots are the pin's is in the H area. -/
 theorem PinG.recAt {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) {b : Nat} {cv : ConstantVal}
-    (hg : PinG b cv) : PinRecAt st hs b cv := by
+    (hg : PinG b cv) (hv : cv.type.hasFvar = false := by rfl) : PinRecAt st hs b cv := by
   obtain ⟨h1, h2, h3, h4⟩ := hg
-  refine ⟨h.name h1, h.expr h2, h.raw h3, fun j x hx => h.name ?_⟩
+  refine ⟨h.name h1, h.expr h2 hv, h.raw h3, fun j x hx => h.name ?_⟩
   have hj : j < cv.levelParams.length := (List.getElem?_eq_some_iff.mp hx).1
   have := congrArg (·[j]?) h4
   simpa [List.getElem?_map, List.getElem?_range hj, hx] using this

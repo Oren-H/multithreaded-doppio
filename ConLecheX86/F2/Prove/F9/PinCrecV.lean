@@ -7,11 +7,9 @@ import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.F9.PinCrecV
 import ConLecheX86.F2.Prove.F9.PinCrecSpec
 import ConLecheX86.F2.Prove.F9.PinsB.Forms
-import ConLecheX86.F2.Prove.F9.PinCvOk
 import ConLecheX86.F2.Prove.F9.PinCrecOk
 
 open Kraken.X64
@@ -20,16 +18,16 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
-open ConLecheX86.Prove.Env hiding FindArgs FindPre envFindC envFindTableC envFindProjC
+open ConLecheX86.Prove.Env hiding FindArgs FindPre envFindC
 open ConLecheX86.F2.Prove.Env (FindArgs FindPre envFindC envFindTableC envFindProjC)
 open ConLecheX86.Prove.F9.Pin
-open ConLecheX86.Prove.F9.PinsB hiding PArgs PCells PRep PAcc PSig CArgs cvSig pC find_rax
+open ConLecheX86.Prove.F9.PinsB hiding PArgs PCells PRep PAcc PSig CArgs cvSig pC
 open ConLecheX86.F2.Prove.F9.PinsB (PArgs PCells PRep PAcc PSig CArgs cvSig pC find_rax)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of any_frame any_absorb wpS_open1)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F9.PinCrec hiding sig pinCrecC crec_where
+open ConLecheX86.Prove.F9.PinCrec hiding sig pinCrecC
 open ConLecheX86.F2.Prove.F9.PinCrec (sig pinCrecC crec_where)
-open ConLecheX86.Prove.F9.PinsB.CrecV hiding sigV pinCrecVC meets_pinCrecC
+open ConLecheX86.Prove.F9.PinsB.CrecV
 open ConLecheX86.F2.Prove.F9.PinsB.CrecV (sigV pinCrecVC meets_pinCrecC)
 
 namespace ConLecheX86.F2.Prove.F9.PinCrecV
@@ -125,7 +123,7 @@ theorem crec_jmpV (hV : PinCv.pinCvC.Meets 0 (Kraken.Labels.label! "pin_cv_ok"))
     (hcrec : CRecOK ws lim o c) (hlim : lim ≤ ws.length)
     (hEC : EnvCells x.x.S x.x.e = (base ↦₆₄* ws) ∗ Rest) (hwrB : WrOK base (8 * ws.length))
     (hrep : PRep x.x) (hhacc : RdOK (x.x.S + 8192#64) (4 * x.x.hs.length))
-    (hrec : cvG gH x.a.b = some x.a.pin) (hf1 : f1 ≤ x.x.f)
+    (hrec : cvG gH x.a.b = some x.a.pin ∧ x.a.pin.type.hasFvar = false) (hf1 : f1 ≤ x.x.f)
     (hcv : x.x.st.decCV c.cv = some v)
     (hdec : crecModelV x.x.st x.x.V x.a = matchesPinH x.x.st c.cv x.a.pin)
     (hm : sj.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
@@ -141,8 +139,8 @@ theorem crec_jmpV (hV : PinCv.pinCvC.Meets 0 (Kraken.Labels.label! "pin_cv_ok"))
   have hclen : 2 * fld (ws.getD (o + 1) 0#64) 32 32 + 1 +
       PinCv.cnt ⟨x.x.S + 8192#64, x.x.hs, x.a.b, base, ws, fld (ws.getD (o + 1) 0#64) 32 32⟩ ≤
       (halves ws).length := by rw [hc0]; exact hclen'
-  have hpr := PinsOK.cvAt hrep.pins hrec
-  have hkb := pin_boundV hrep.pins hrec
+  have hpr := PinsOK.cvAt hrep.pins hrec.1 (.inr hrec.2)
+  have hkb := pin_boundV hrep.pins hrec.1
   have hn32 : c.cv.name < 2 ^ 32 := by rw [← hcrec.2.1]; exact Nat.mod_lt _ (by decide)
   have ht32 : c.cv.type < 2 ^ 32 := by rw [← hcrec.2.2.2.1]; exact Nat.mod_lt _ (by decide)
   have hstk : StackOK 0 sj := by
@@ -339,17 +337,6 @@ theorem pinCrec_meets_codeV {k : Nat} (hk : XInfixAt PinCv.codeC k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsV x R ra t).runs_label (fun | .entry => r_entryV hk hF hV x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`pin_crec_ok` meets `pinCrecVC`**: the code the reader reads from the pinned text, placed anywhere in any host program, for every input, every caller's frame and return address;
-relative to `env_find`'s contract and `lps_eq`'s; `pin_cv_ok`, the tail
-jump's target in the same text, is proved here too (`PinCv.pin_cv_ok_meets`). -/
-theorem pin_crec_ok_meetsV {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pin_cv_ok k)
-    (hF : envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hl : LpsEq.lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq")) :
-    pinCrecVC.Meets 0 (Kraken.Labels.label! "pin_crec_ok") :=
-  pinCrec_meets_codeV (X86WP.infix_append_right
-    ((ConLecheX86.Prove.F9.PinCv.code_eq_text.trans ConLecheX86.F2.Prove.F9.PinCv.text_eq.symm) ▸ hk)) hF
-    (ConLecheX86.F2.Prove.F9.PinCv.pin_cv_ok_meets hk hl)
 
 end Region
 

@@ -49,7 +49,7 @@ proj_field__count:
   cmpb $5, 0(%r15,%rax,4)
   je proj_field__count⸩
 
-/-- `proj_field__heads:` (19 instructions). -/
+/-- `proj_field__heads:` (23 instructions). -/
 def b_heads : Program := ⸨prog|
 proj_field__heads:
   cmpl %r9d, %eax
@@ -58,6 +58,10 @@ proj_field__heads:
   jbe proj_field__other
   cmpq $16, %r10
   ja proj_field__other
+  cmpw $0, 2(%r15,%rdi,4)
+  jne proj_field__other
+  cmpw $0, 2(%r15,%rsi,4)
+  jne proj_field__other
   cmpq 56(%r14), %rsp
   jb cl_exhausted
   pushq %rbx
@@ -98,7 +102,7 @@ proj_field__arg_eq:
   testq %r13, %r13
   je proj_field__old⸩
 
-/-- `proj_field__f:` (22 instructions). -/
+/-- `proj_field__f:` (27 instructions). -/
 def b_f : Program := ⸨prog|
 proj_field__f:
   movl %ebp, %edi
@@ -123,6 +127,10 @@ proj_field__f:
   cmpl $1, %eax
   jbe proj_field__old
   movl %eax, %ebx
+  cmpl %eax, %r13d
+  jne proj_field__two
+  cmpq $0, 144(%rsp)
+  jne proj_field__mask
   jmp proj_field__two⸩
 
 /-- `proj_field__one:` (5 instructions). -/
@@ -133,6 +141,46 @@ proj_field__one:
   movl %r13d, %ebx
   testl %r13d, %r13d
   je proj_field__stuck⸩
+
+/-- `proj_field__mask:` (14 instructions). -/
+def b_mask : Program := ⸨prog|
+proj_field__mask:
+  cmpb $0, 1240(%r14)
+  jne proj_field__two
+  cmpq $0, 536(%r14)
+  jne proj_field__two
+  movl %ebx, %edi
+  movq 128(%rsp), %rsi
+  movq %r12, %rdx
+  callq proj_mask
+  movl %eax, %r13d
+  shrl $24, %eax
+  andl $7, %eax
+  cmpl $7, %eax
+  je proj_field__mask_no
+  movl %eax, %ebp⸩
+
+/-- `proj_field__bit:` (13 instructions). -/
+def b_bit : Program := ⸨prog|
+proj_field__bit:
+  subq $1, %rbp
+  jb proj_field__yes
+  movl %r13d, %eax
+  andl $15, %eax
+  shrl $4, %r13d
+  movl (%rsp,%rax,8), %edi
+  movl 4(%rsp,%rax,8), %esi
+  cmpl %esi, %edi
+  je proj_field__bit
+  movq %r12, %rdx
+  callq defeq
+  testl %eax, %eax
+  jne proj_field__bit⸩
+
+/-- `proj_field__mask_no:` (1 instructions). -/
+def b_mask_no : Program := ⸨prog|
+proj_field__mask_no:
+  movl %ebx, %r13d⸩
 
 /-- `proj_field__two:` (1 instructions). -/
 def b_two : Program := ⸨prog|
@@ -222,111 +270,15 @@ proj_field__other:
   retq⸩
 
 /-- `proj_field`: its blocks in the order of the file. -/
-def code : Program := b_entry ++ b_peel ++ b_value ++ b_count ++ b_heads ++ b_args ++ b_arg_eq ++ b_f ++ b_one ++ b_two ++ b_make ++
-    b_stuck ++ b_ask ++ b_ask_n ++ b_yes ++ b_old ++ b_ret ++ b_other
+def code : Program := b_entry ++ b_peel ++ b_value ++ b_count ++ b_heads ++ b_args ++ b_arg_eq ++ b_f ++ b_one ++ b_mask ++ b_bit ++ b_mask_no ++
+    b_two ++ b_make ++ b_stuck ++ b_ask ++ b_ask_n ++ b_yes ++ b_old ++ b_ret ++ b_other
 
 end ConLecheX86.F2.Prove.F7.ProjField
 
 namespace ConLecheX86.F2.Prove.F7.ProjFieldOf
 
-/-- `proj_field_of:` (3 instructions). -/
-def b_entry : Program := ⸨prog|
-proj_field_of:
-  movl %edi, %eax
-  cmpb $5, 0(%r15,%rax,4)
-  jne proj_field_of__head⸩
-
-/-- `proj_field_of__walk:` (3 instructions). -/
-def b_walk : Program := ⸨prog|
-proj_field_of__walk:
-  movl 4(%r15,%rax,4), %eax
-  cmpb $5, 0(%r15,%rax,4)
-  je proj_field_of__walk⸩
-
-/-- `proj_field_of__head:` (24 instructions). -/
-def b_head : Program := ⸨prog|
-proj_field_of__head:
-  cmpb $4, 0(%r15,%rax,4)
-  jne proj_field_of__old
-  movl 8(%r15,%rax,4), %eax
-  movl 16(%r15,%rax,4), %eax
-  testl %eax, %eax
-  je proj_field_of__old
-  movq 1248(%r14), %r8
-  cmpb $2, (%r8,%rax,8)
-  jne proj_field_of__old
-  pushq %rbx
-  subq $16, %rsp
-  movq %rdx, 0(%rsp)
-  movl %edi, %edx
-  movl 8(%r15,%rsi,4), %edi
-  movq 24(%r15,%rsi,4), %rsi
-  callq st_mk_proj
-  movl %eax, %ebx
-  movl %eax, %edi
-  xorl %esi, %esi
-  movq 0(%rsp), %rdx
-  callq whnf_core
-  cmpl %eax, %ebx
-  jne proj_field_of__ret
-  xorl %eax, %eax⸩
-
-/-- `proj_field_of__ret:` (3 instructions). -/
-def b_ret : Program := ⸨prog|
-proj_field_of__ret:
-  addq $16, %rsp
-  popq %rbx
-  retq⸩
-
-/-- `proj_field_of__old:` (2 instructions). -/
-def b_old : Program := ⸨prog|
-proj_field_of__old:
-  movl $1, %eax
-  retq⸩
-
-/-- `proj_field_of`: its blocks in the order of the file. -/
-def code : Program := b_entry ++ b_walk ++ b_head ++ b_ret ++ b_old
-
 end ConLecheX86.F2.Prove.F7.ProjFieldOf
 
 namespace ConLecheX86.F2.Prove.F7.ProjFieldHead
-
-/-- `proj_field_def:` (3 instructions). -/
-def b_entry : Program := ⸨prog|
-proj_field_def:
-  movl %edi, %eax
-  cmpb $5, 0(%r15,%rax,4)
-  jne proj_field_def__head⸩
-
-/-- `proj_field_def__walk:` (3 instructions). -/
-def b_walk : Program := ⸨prog|
-proj_field_def__walk:
-  movl 4(%r15,%rax,4), %eax
-  cmpb $5, 0(%r15,%rax,4)
-  je proj_field_def__walk⸩
-
-/-- `proj_field_def__head:` (11 instructions). -/
-def b_head : Program := ⸨prog|
-proj_field_def__head:
-  cmpb $4, 0(%r15,%rax,4)
-  jne proj_field_def__no
-  movl 8(%r15,%rax,4), %eax
-  movl 16(%r15,%rax,4), %eax
-  testl %eax, %eax
-  je proj_field_def__no
-  movq 1248(%r14), %r11
-  cmpb $2, (%r11,%rax,8)
-  jne proj_field_def__no
-  movl $1, %eax
-  retq⸩
-
-/-- `proj_field_def__no:` (2 instructions). -/
-def b_no : Program := ⸨prog|
-proj_field_def__no:
-  xorl %eax, %eax
-  retq⸩
-
-/-- `proj_field_def`: its blocks in the order of the file. -/
-def code : Program := b_entry ++ b_walk ++ b_head ++ b_no
 
 end ConLecheX86.F2.Prove.F7.ProjFieldHead

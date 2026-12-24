@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F11Drv1
+import AsmRead
 
 open Kraken.X64
 
@@ -74,7 +74,5 @@ ib_member_flags_check__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
-
-theorem code_eq_text : code = ConLecheX86.Text.F11Drv1.fn.ib_member_flags_check := by rfl
 
 end ConLecheX86.Prove.F11.Drv.MemberFlagsCheckCode

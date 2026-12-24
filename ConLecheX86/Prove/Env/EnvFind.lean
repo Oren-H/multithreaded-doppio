@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.Env.FindLemmas
 import ConLecheX86.Prove.Env.Contracts
-import AsmRead
 import X86WP.Heap.Store
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser

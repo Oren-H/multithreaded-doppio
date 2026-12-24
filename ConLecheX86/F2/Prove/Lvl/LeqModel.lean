@@ -1,3 +1,5 @@
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
+-- Follows con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE) in part.
 import ConLecheX86.M3k.Model
 import ConLecheX86.F2.Model2.Copy1
 
@@ -292,7 +294,23 @@ theorem leq_eq (u v : Handle) :
     leqLHF2 u v = (do
       let u' ← simplifyLHF2 u
       let v' ← simplifyLHF2 v
+      let c := formAtLH (← get).store u' v'
+      if c ≠ 0 then pure (some (c % 2 == 1)) else
       leqSplitLHF2 Level.splitFuel u' v') := by
   rw [leqLHF2.eq_def]; try rfl
+
+/-- `lvl_leq` where the two simplified levels have a form: its bit 0. -/
+theorem leq_form {u v u' v' : Handle} {σ σ₁ σ₂ : RState} (h1 : simplifyLHF2 u σ = .ok (u', σ₁)) (h2 : simplifyLHF2 v σ₁ = .ok (v', σ₂))
+    (hc : formAtLH σ₂.store u' v' ≠ 0) : leqLHF2 u v σ = .ok (some (formAtLH σ₂.store u' v' % 2 == 1), σ₂) := by
+  rw [leq_eq]
+  simp only [bind, StateT.bind, Except.bind, h1, h2, get, getThe, MonadStateOf.get, StateT.get, Pure.pure, StateT.pure, Except.pure]
+  rw [ite_eq_left hc]; rfl
+
+/-- `lvl_leq` where they have none: the search. -/
+theorem leq_noform {u v u' v' : Handle} {σ σ₁ σ₂ : RState} (h1 : simplifyLHF2 u σ = .ok (u', σ₁)) (h2 : simplifyLHF2 v σ₁ = .ok (v', σ₂))
+    (hc : formAtLH σ₂.store u' v' = 0) : leqLHF2 u v σ = leqSplitLHF2 Level.splitFuel u' v' σ₂ := by
+  rw [leq_eq]
+  simp only [bind, StateT.bind, Except.bind, h1, h2, get, getThe, MonadStateOf.get, StateT.get, Pure.pure, StateT.pure, Except.pure]
+  rw [ite_eq_right (not_not_intro hc)]
 
 end ConLecheX86.F2.Prove.Lvl.LeqModel

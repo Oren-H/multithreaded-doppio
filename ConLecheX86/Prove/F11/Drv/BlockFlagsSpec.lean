@@ -48,33 +48,6 @@ structure BFArgs (σ : Type) [IndCtx σ] where
 
 variable {σ : Type} [IndCtx σ]
 
-/-- The memory of a call: the store's and the environment's cells, the limit word, the read-only records, the
-stack area from `lo` up to `rsp` (contents any). -/
-def Cells (x : BFArgs σ) (rsp : BitVec 64) : SepProp :=
-  StoreCells x.B x.S x.img ∗ EnvCells x.S x.e ∗ ((x.S + 56#64) ↦₆₄ x.lim) ∗ ROCells x.R ∗
-    memRegion x.lo (rsp.toNat - x.lo.toNat)
-
-/-- The static facts of a call (no register). -/
-def Stat (x : BFArgs σ) : Prop :=
-  IndCtx.store x.s = x.st ∧ StoreImgOK x.st x.img ∧ EnvRep x.st x.fe x.img x.e ∧
-    ShapeIn x.R x.a x.p x.hdr x.mw x.cw ∧ RdMsIn x.R x.rd x.Ms ∧
-    (∀ M ∈ x.Ms, ∃ v, x.st.node? M.ind = some (.n v)) ∧ x.st.decodeL x.p.resSort = some x.l ∧
-    x.lo.toNat + 32 ≤ x.lim.toNat
-
 variable [XHost]
-
-/-- **The contract of `ib_block_flags_check`** (System V, reservation 0: its frame and its callees' are in the
-stack area of `pre`; `lo + 96 ≤ rsp` covers its 48-byte frame, the return cell and `lvl_zeroness`'s first frame;
-`lvl_zeroness` guards the rest against the limit word). -/
-def bfC : Contract (BFArgs σ) where
-  pre x t := Cells x t.regs.rsp.toBitVec
-  args x t := t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ t.regs.rdi.toBitVec = x.a ∧
-    (BitVec.setWidth 32 t.regs.rsi.toBitVec).toNat = x.isRec.toNat ∧ t.regs.rdx.toBitVec = x.rd ∧ Stat x ∧
-    x.lo.toNat + 96 ≤ t.regs.rsp.toBitVec.toNat
-  post x t _ := Cells x t.regs.rsp.toBitVec
-  res x _ _ := (blockFlagsCheck x.p x.isRec x.Ms x.fe).run x.s = .ok ((), x.s)
-  ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s
-  acc x t := StoreAcc x.B x.S x.img ∧ EnvAcc x.e ∧ RdOK (x.S + 56#64) 8 ∧ ROAcc x.R ∧
-    StackArea x.lo t.regs.rsp.toBitVec
 
 end ConLecheX86.Prove.F11.Drv.BlockFlagsCheck

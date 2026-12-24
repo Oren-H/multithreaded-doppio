@@ -2,7 +2,6 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F9.PinsB.Forms
 import ConLecheX86.Prove.F9.PinsB.TrustCompiler
 
@@ -19,7 +18,6 @@ open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 namespace ConLecheX86.Prove.F9.PinsB.OfReduceAx
 
 open CrecV
-open TrustCompiler (cv_tail_out cv_post_ent)
 
 theorem pins_reduce : cvG gH 1376 = some boolCvA ∧ cvG gH 1408 = some (reduceOpCvA reduceNatName) ∧
     cvG gH 1440 = some (reduceOpCvA reduceBoolName) ∧ cvG gH 1472 = some ofReduceNatA ∧
@@ -102,8 +100,6 @@ of_reduce_ax_ok__no:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3
-
-theorem code_eq_text : code = ConLecheX86.Text.F9A2.fn.of_reduce_ax_ok := by rfl
 
 /-! ## The model on the two sides of the name test -/
 

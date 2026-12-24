@@ -76,7 +76,7 @@ theorem r_lam {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (hC
     have hlo := F.lo
     have hnu := hE.nu
     have hnu' := hE.nu'
-    have hsl : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlo
+    have hsl : x.lo.toNat + 331776 ≤ x.lim.toNat := hlo
     have hrl := s.regs.rsp.toBitVec.isLt
     have hφt := F.top
     have hφw := hw.fuel

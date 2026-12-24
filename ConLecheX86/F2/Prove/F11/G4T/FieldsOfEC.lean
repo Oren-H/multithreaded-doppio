@@ -34,7 +34,7 @@ open_if_ns ConLecheX86.Prove.F11.G4T.FieldsOf.EC
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T ConLecheX86.Prove.F11.G4T.FieldsOf
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4T.FieldsOf
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbClassFieldsOf (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbClassFieldsOf (code)
 open ConLecheX86.Link.Ind.Facts (ExprOpsAux.tagOf_apply ExprOpsAux.viewFVarTy_apply ExprOpsAux.tagV)
 
 abbrev fieldsOfE [XHost] (T : TierI) (nd : Nat) : Contract (IArgs T Args) :=
@@ -369,7 +369,7 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
     have hwf := hrep.1.wf2
     have har := hrep.1.arena
     obtain ⟨htag, hfld, hh1, hh3, hlen⟩ := node_facts' hwf har hv
-    have hB' : WrOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
+    have hB' : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
       rw [h15, hB]; exact (hka.of_geom hgeo).1.2.1
     have hrd : RdOK (a.a.fvA + s.regs.rbx.toBitVec * 4#64) 4 := by
       have := hrfv.sub (4 * g.i) 4 (by omega)
@@ -389,7 +389,7 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
     rw [← hB, ← h15]
     have hv' : (T.I.store g.σ).viewE? (a.a.fvs.getD g.i 0) = some v := by rw [T.store_eq]; exact hv
     have hlen' : nF T a - g.i = (nF T a - (g.i + 1)) + 1 := by omega
-    xrun hk
+    xstep 3
     ·
       rename_i hz
       rw [hr13v] at hz

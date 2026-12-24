@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F11Drv1
+import AsmRead
 
 open Kraken.X64
 
@@ -158,7 +158,5 @@ ib_check_block__booldone:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10
-
-theorem code_eq_text : code = ConLecheX86.Text.F11Drv1.fn.ib_check_block := by rfl
 
 end ConLecheX86.Prove.F11.Drv.CheckBlockCode

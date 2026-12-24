@@ -110,7 +110,6 @@ theorem area_split232 {lo r : BitVec 64} (h : lo.toNat + 232 ≤ r.toNat) :
       memRegion (r - BitVec.ofNat 64 232) 232 ∗ memRegion lo ((r - 232#64).toNat - lo.toNat) :=
   area_splitM (m := 200) h
 
-/-- `ret_mem232` in the frame's `b`-relative form. -/
 theorem ret_mem_b232 {m : DataMem} {b lo ra v1 v2 v3 v4 : BitVec 64} {A B C D E R : SepProp}
     (h232 : lo.toNat + 232 ≤ (b + 232#64).toNat)
     (hm : m ⊨ ((b + 232#64) ↦₆₄ ra) ∗ ((b + 224#64) ↦₆₄ v1) ∗ ((b + 216#64) ↦₆₄ v2) ∗

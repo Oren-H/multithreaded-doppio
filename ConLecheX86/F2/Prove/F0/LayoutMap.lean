@@ -1,5 +1,8 @@
 import ConLecheX86.Hand.Prove.F0.CellsLayout
 import ConLecheX86.Hand.Prove.F0.PwmLayout
+import ConLecheX86.Hand.Prove.F0.AskLayout
+import ConLecheX86.Hand.Prove.F0.FarLayout
+import ConLecheX86.Hand.Prove.F0.Pair2Layout
 import ConLecheX86.Hand.Prove.F0.IdmapLayout
 import ConLecheX86.Prove.F0.LayoutMap
 import ConLecheX86.F2.Model.Layout
@@ -20,8 +23,23 @@ structure LMap extends ConLecheX86.Prove.F0.LayoutMap.LMap where
   t1mMaxLog : Nat
   /-- PWM's place (`S_PWM_BASE` - W'): `W_PWM_FULL` on the full map, `W_PWM_SM` on the small one -/
   pwm : Nat
+  /-- The place of the table of the states met before (`S_ASK_BASE` - W'): `W_ASK_FULL` on the full map, `W_ASK_SM` on the
+  small one -/
+  ask : Nat
+  /-- The place of the list of far numbers: `W_FAR_FULL` on the full map, `W_FAR_SM` on the small one -/
+  far : Nat
+  /-- The list's largest log (`2^farMaxLog` slots of 16 bytes) -/
+  farMaxLog : Nat
+  /-- The place of the second home of the pairs' table (`S_PAIR2_BASE` - W'): `W_PAIR2_FULL` on the full map, `W_PAIR2_SM` on the small one -/
+  pair2 : Nat
   /-- The bytes `pr_hoist` may use from HOISTIX's place on (`S_HOISTIX_BYTES`), at most `cHoistix` -/
   hoistBytes : Nat
+
+/-- T1M's largest log on the full map (`C_T1M_MAXLOG`): 2^29 slots of 8 bytes, 120 to 124 GiB. -/
+def C_T1M_MAXLOG : Nat := 29
+
+/-- The bytes of T1B, the bits "this node's type is kept in T1M" (`-T1B_OFF`), right below the arena on both maps. -/
+def T1B_BYTES : Nat := 268435456
 
 def full : LMap where
   stackHi := W_STACK_HI
@@ -82,18 +100,22 @@ def full : LMap where
   t2m := W_T2M
   t2mMaxLog := C_T2M_MAXLOG
   t1m := W_T1M
-  t1mMaxLog := C_T2M_MAXLOG
+  t1mMaxLog := C_T1M_MAXLOG
   pwm := ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL
+  ask := ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_FULL
+  far := ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_FULL
+  farMaxLog := ConLecheX86.Hand.Prove.F0.FarLayout.C_FAR_LOG
+  pair2 := ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_FULL
   hoistBytes := C_HOISTIX
 
 /-- The small map's arena units: `min((L - W_ARENA_SM) >> EL_UNIT_SHIFT, C_ARENA_WORDS)` rounded down to an even
 count (`entry_layout.s`:657-662; the `2` is the text's immediate `andq $-2`, which no row names). -/
 def smArenaWords (L : Nat) : Nat := min ((L - W_ARENA_SM) / 2 ^ EL_UNIT_SHIFT) C_ARENA_WORDS / 2 * 2
 
-/-- The entries of each of the small map's three id maps: `C_IDMAP_BIG` when the arena has all its `C_ARENA_WORDS`
-units, else `C_IDMAP_SM`. -/
+/-- The entries of each of the small map's three id maps: `C_IDMAP_BIG` when the arena has at least
+`C_IDMAP_BIG_MIN` units, else `C_IDMAP_SM`. -/
 def smIdmap (L : Nat) : Nat :=
-  if smArenaWords L = C_ARENA_WORDS then ConLecheX86.Hand.Prove.F0.IdmapLayout.C_IDMAP_BIG else C_IDMAP_SM
+  if ConLecheX86.Hand.Prove.F0.IdmapLayout.C_IDMAP_BIG_MIN ≤ smArenaWords L then ConLecheX86.Hand.Prove.F0.IdmapLayout.C_IDMAP_BIG else C_IDMAP_SM
 
 /-- The bytes of the three id maps and HOISTIX at the small arena's top end. -/
 def smTopBytes (L : Nat) : Nat := 12 * smIdmap L + C_HOISTIX_SM
@@ -170,22 +192,29 @@ def small (L : Nat) : LMap where
   t1m := W_T2M_SM
   t1mMaxLog := C_T1M_SM_LOG
   pwm := ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_SM
+  ask := ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_SM
+  far := ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_SM
+  farMaxLog := ConLecheX86.Hand.Prove.F0.FarLayout.C_FAR_LOG_SM
+  pair2 := ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_SM
   hoistBytes := C_HOISTIX_SM
 
 /-! ## The regions and the map's facts -/
 
 def fixedAreas (M : LMap) : List (Nat × Nat) :=
-  [(2490368, 147456), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
+  [(2490368, 147456), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
    (W_STACK_LO, M.stackHi - W_STACK_LO), (M.xstk, M.cXstk), (M.limb, M.cLimb),
    (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog), (M.inst, 16 * 2 ^ M.sideMaxLog),
    (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.pair, 32 * 2 ^ M.pairMaxLog),
    (M.decl, 32 * M.cDecl), (M.block, 8 * M.cBlock), (M.order, 4 * M.cDecl),
    (M.tail, M.cPbuf), (M.indbuf, M.cPbuf), (M.rulebuf, M.cPbuf), (M.listbuf, M.cPbuf), (M.strbuf, M.cStrbuf),
    (M.ord, M.cOrd), (M.ib, M.cIb), (M.xrec, 2 ^ XR_SHIFT * M.cXrec), (M.xmap, 8 * 2 ^ M.xmapMaxLog),
-   (M.t2m, XM_SLOT_BYTES * 2 ^ M.t2mMaxLog), (M.t1m, XM_SLOT_BYTES * 2 ^ M.t1mMaxLog), (M.env, M.cEnv),
+   (M.t2m, XM_SLOT_BYTES * 2 ^ M.t2mMaxLog), (M.t1m, XM_SLOT_BYTES * 2 ^ M.t1mMaxLog),
+   (M.arena - T1B_BYTES, T1B_BYTES), (M.env, M.cEnv),
    (M.lmemo, 32 * 2 ^ C_LOCAL_MAXLOG), (M.lbv, C_LBV_BYTES),
    (M.tapp, 4 * 2 ^ M.tappMaxLog), (M.tlam, 4 * 2 ^ M.tlamMaxLog), (M.tpi, 4 * 2 ^ M.tpiMaxLog),
-   (M.tgen, 8 * 2 ^ M.tgenMaxLog), (M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES)]
+   (M.tgen, 8 * 2 ^ M.tgenMaxLog), (M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES),
+   (M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES), (M.far, 16 * 2 ^ M.farMaxLog),
+   (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES)]
 
 /-- The arena up to the parse's room (4-byte units), the three id maps and HOISTIX. -/
 def topAreas (M : LMap) : List (Nat × Nat) :=
@@ -223,7 +252,7 @@ theorem small_fixedAreas (L : Nat) : fixedAreas (small L) = fixedAreas (small 0)
 theorem small_fixed_apart (L : Nat) : (fixedAreas (small L)).Pairwise Apart := by
   rw [small_fixedAreas L]; decide
 
-/-- The small map's L-free regions all end at or below the arena (T2M ends exactly at it). -/
+/-- The small map's L-free regions all end at or below the arena (T1B ends exactly at it). -/
 theorem small_fixed_below (L : Nat) : ∀ a ∈ fixedAreas (small L), a.1 + a.2 ≤ W_ARENA_SM := by
   rw [small_fixedAreas L]; decide
 
@@ -232,21 +261,28 @@ theorem small_top_adj (L : Nat) : Adj (topAreas (small L)) := by
   simp only [Adj, topAreas, small, EL_UNIT_SHIFT, and_true]
   omega
 
-/-- The two cases of the sizes that depend on the arena's units. -/
+/-- The three cases of the sizes that depend on the arena's units: the whole arena; one of `C_IDMAP_BIG_MIN` units or more; a smaller one. -/
 theorem smIdmap_cases (L : Nat) :
     (smArenaWords L = 4294967296 ∧ smIdmap L = 536870912 ∧ smTopBytes L = 6710886400 ∧ smRoomMax L = 4294967296) ∨
-      (smArenaWords L < 4294967296 ∧ smIdmap L = 134217728 ∧ smTopBytes L = 1879048192 ∧
+      ((2936012800 ≤ smArenaWords L ∧ smArenaWords L < 4294967296) ∧ smIdmap L = 536870912 ∧ smTopBytes L = 6710886400 ∧
+        smRoomMax L = 1258291200) ∨
+      (smArenaWords L < 2936012800 ∧ smIdmap L = 134217728 ∧ smTopBytes L = 1879048192 ∧
         smRoomMax L = 1258291200) := by
   have hW : smArenaWords L ≤ 4294967296 := by
     simp only [smArenaWords, C_ARENA_WORDS]; omega
   by_cases h : smArenaWords L = C_ARENA_WORDS
   · refine Or.inl ⟨h, ?_⟩
-    have hi : smIdmap L = 536870912 := by unfold smIdmap; rw [if_pos h]; rfl
+    have hb : ConLecheX86.Hand.Prove.F0.IdmapLayout.C_IDMAP_BIG_MIN ≤ smArenaWords L := by rw [h]; decide
+    have hi : smIdmap L = 536870912 := by unfold smIdmap; rw [if_pos hb]; rfl
     exact ⟨hi, by unfold smTopBytes; rw [hi]; rfl, by unfold smRoomMax; rw [if_pos h]; rfl⟩
   · have h' : smArenaWords L ≠ 4294967296 := h
-    refine Or.inr ⟨by omega, ?_⟩
-    have hi : smIdmap L = 134217728 := by unfold smIdmap; rw [if_neg h]; rfl
-    exact ⟨hi, by unfold smTopBytes; rw [hi]; rfl, by unfold smRoomMax; rw [if_neg h]; rfl⟩
+    by_cases hb : 2936012800 ≤ smArenaWords L
+    · refine Or.inr (Or.inl ⟨⟨hb, by omega⟩, ?_⟩)
+      have hi : smIdmap L = 536870912 := by unfold smIdmap; rw [if_pos (show ConLecheX86.Hand.Prove.F0.IdmapLayout.C_IDMAP_BIG_MIN ≤ _ from hb)]; rfl
+      exact ⟨hi, by unfold smTopBytes; rw [hi]; rfl, by unfold smRoomMax; rw [if_neg h]; rfl⟩
+    · refine Or.inr (Or.inr ⟨by omega, ?_⟩)
+      have hi : smIdmap L = 134217728 := by unfold smIdmap; rw [if_neg (show ¬ ConLecheX86.Hand.Prove.F0.IdmapLayout.C_IDMAP_BIG_MIN ≤ _ from hb)]; rfl
+      exact ⟨hi, by unfold smTopBytes; rw [hi]; rfl, by unfold smRoomMax; rw [if_neg h]; rfl⟩
 
 /-- At `W_SMALL_MIN ≤ L` the arena has at least 973,078,528 units. -/
 theorem smArenaWords_ge {L : Nat} (hL : W_SMALL_MIN ≤ L) : 973078528 ≤ smArenaWords L := by
@@ -258,7 +294,7 @@ theorem smTop_le_words {L : Nat} (hL : W_SMALL_MIN ≤ L) :
     smTopBytes L / 2 ^ EL_UNIT_SHIFT ≤ smArenaWords L := by
   have hA := smArenaWords_ge hL
   simp only [EL_UNIT_SHIFT]
-  rcases smIdmap_cases L with ⟨h1, -, h3, -⟩ | ⟨h1, -, h3, -⟩ <;> rw [h3] <;> omega
+  rcases smIdmap_cases L with ⟨h1, -, h3, -⟩ | ⟨h1, -, h3, -⟩ | ⟨h1, -, h3, -⟩ <;> rw [h3] <;> omega
 
 /-- The parse's room and the top end fit in the arena: `4 limit + 12 I + C_HOISTIX_SM ≤ 4 A`, and the room is not
 empty. -/
@@ -267,7 +303,7 @@ theorem smTop_fits {L : Nat} (hL : W_SMALL_MIN ≤ L) :
   have hA := smArenaWords_ge hL
   unfold smArenaLimit
   simp only [EL_UNIT_SHIFT]
-  rcases smIdmap_cases L with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ <;> rw [h2, h3, h4] <;> omega
+  rcases smIdmap_cases L with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ <;> rw [h2, h3, h4] <;> omega
 
 /-- HOISTIX's area ends at the arena's end, and `pr_hoist`'s bytes lie in it. -/
 theorem smHoist_end {L : Nat} (hL : W_SMALL_MIN ≤ L) :
@@ -329,14 +365,6 @@ theorem full_is {L : Nat} (hL : W_END ≤ L) : full.Is L := Or.inl ⟨rfl, hL⟩
 
 theorem small_is {L : Nat} (hL : W_SMALL_MIN ≤ L) (hL' : L < W_END) : (small L).Is L := Or.inr ⟨rfl, hL, hL'⟩
 
-/-- Both maps lie below `W_END`. -/
-theorem LMap.Is.endB_le_W_END {M : LMap} {L : Nat} (h : M.Is L) : M.endB ≤ W_END := by
-  rcases h with ⟨rfl, -⟩ | ⟨rfl, -, hL'⟩
-  · exact Nat.le_refl _
-  · show W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * smArenaWords L ≤ W_END
-    simp only [smArenaWords, W_ARENA_SM, EL_UNIT_SHIFT, W_END, C_ARENA_WORDS] at hL' ⊢
-    omega
-
 /-- Both maps reach at least `W_SMALL_MIN` past W'. -/
 theorem LMap.Is.small_le_endB {M : LMap} {L : Nat} (h : M.Is L) : W_SMALL_MIN ≤ M.endB := by
   rcases h with ⟨rfl, -⟩ | ⟨rfl, hL, -⟩
@@ -360,6 +388,51 @@ theorem LMap.Is.pwm_lt_endB {M : LMap} {L : Nat} (h : M.Is L) :
   have c : W_SMALL_MIN = 14159970304 := rfl
   omega
 
+/-- The table of the states met before ends below `W_SMALL_MIN`, so below both maps' ends. -/
+theorem LMap.Is.ask_lt_endB {M : LMap} {L : Nat} (h : M.Is L) :
+    M.ask + ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES < M.endB := by
+  have he := h.small_le_endB
+  have hp : M.ask + ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES ≤ 10737418240 := by
+    rcases h with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
+    · show ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_FULL + ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES ≤
+        10737418240
+      decide
+    · show ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_SM + ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES ≤
+        10737418240
+      decide
+  have c : W_SMALL_MIN = 14159970304 := rfl
+  omega
+
+/-- The table of the states met before is 64-aligned on both maps: a place is one line. -/
+theorem LMap.Is.ask_mod64 {M : LMap} {L : Nat} (h : M.Is L) : M.ask % 64 = 0 := by
+  rcases h with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
+  · show ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_FULL % 64 = 0
+    decide
+  · show ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_SM % 64 = 0
+    decide
+
+/-- The list of far numbers ends inside both maps. -/
+theorem LMap.Is.far_lt_endB {M : LMap} {L : Nat} (h : M.Is L) : M.far + 16 * 2 ^ M.farMaxLog < M.endB := by
+  have he := h.small_le_endB
+  rcases h with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
+  · decide
+  · have hp : (small L).far + 16 * 2 ^ (small L).farMaxLog = 8589934592 := by
+      show ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_SM + 16 * 2 ^ ConLecheX86.Hand.Prove.F0.FarLayout.C_FAR_LOG_SM = 8589934592
+      decide
+    have c : W_SMALL_MIN = 14159970304 := rfl
+    omega
+
+/-- The second home of the pairs' table ends inside both maps. -/
+theorem LMap.Is.pair2_lt_endB {M : LMap} {L : Nat} (h : M.Is L) : M.pair2 + ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES < M.endB := by
+  have he := h.small_le_endB
+  rcases h with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
+  · decide
+  · have hp : (small L).pair2 + ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES = 7851737088 := by
+      show ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_SM + ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES = 7851737088
+      decide
+    have c : W_SMALL_MIN = 14159970304 := rfl
+    omega
+
 /-- PWM's place is 8-aligned on both maps. -/
 theorem LMap.Is.pwm_mod8 {M : LMap} {L : Nat} (h : M.Is L) : M.pwm % 8 = 0 := by
   rcases h with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
@@ -369,57 +442,5 @@ theorem LMap.Is.pwm_mod8 {M : LMap} {L : Nat} (h : M.Is L) : M.pwm % 8 = 0 := by
     decide
 
 /-! ## The zero areas handed on at the entry, over the map -/
-
-def otherAreasM (M : LMap) : List (Nat × Nat) :=
-  [(2490368, 147456), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
-   (W_STACK_LO, M.stackHi - W_STACK_LO), (M.xstk, M.cXstk), (M.limb, M.cLimb),
-   (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog), (M.inst, 16 * 2 ^ M.sideMaxLog),
-   (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.lmemo, 32 * 2 ^ C_LOCAL_MAXLOG), (M.lbv, C_LBV_BYTES),
-   (M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES), (M.pair, 32 * 2 ^ M.pairMaxLog),
-   (M.decl, 32 * M.cDecl), (M.block, 8 * M.cBlock), (M.order, 4 * M.cDecl),
-   (M.tail, M.cPbuf), (M.indbuf, M.cPbuf), (M.rulebuf, M.cPbuf), (M.listbuf, M.cPbuf), (M.strbuf, M.cStrbuf),
-   (M.ord, M.cOrd), (M.ib, M.cIb), (M.nmap, 4 * M.cIdmap), (M.lmap, 4 * M.cIdmap), (M.emap, 4 * M.cIdmap),
-   (M.xrec, 2 ^ XR_SHIFT * M.cXrec), (M.xmap, 8 * 2 ^ M.xmapMaxLog), (M.hoistix, M.cHoistix), (M.env, M.cEnv)]
-
-/-- Every zero area is a region of the map. -/
-theorem otherAreasM_sub (M : LMap) : ∀ a ∈ otherAreasM M, a ∈ areas M := by
-  intro a ha
-  simp only [otherAreasM, List.mem_cons, List.not_mem_nil, or_false] at ha
-  simp only [areas, fixedAreas, topAreas, List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
-  rcases ha with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
-    h | h | h | h | h | h | h | h | h | h <;> simp [h]
-
-def xfix (a : Nat × Nat) : Nat × Nat := if a.1 = W_XREC then (W_XREC, 2 ^ XR_SHIFT * C_XREC) else a
-
-def fixOld (l : List (Nat × Nat)) : List (Nat × Nat) :=
-  l.flatMap fun a =>
-    if a.1 = W_WALK then [a, (W_LOCAL, 32 * 2 ^ C_LOCAL_MAXLOG), (W_LBV, C_LBV_BYTES)] else [xfix a]
-
-theorem xfix_of_ne {o s : Nat} (h : o ≠ W_XREC) : xfix (o, s) = (o, s) := ite_eq_right h
-
-theorem xfix_xrec (s : Nat) : xfix (W_XREC, s) = (W_XREC, 2 ^ XR_SHIFT * C_XREC) := ite_eq_left rfl
-
-theorem fixOld_nil : fixOld [] = [] := rfl
-
-theorem fixOld_walk (s : Nat) (l : List (Nat × Nat)) :
-    fixOld ((W_WALK, s) :: l) =
-      (W_WALK, s) :: (W_LOCAL, 32 * 2 ^ C_LOCAL_MAXLOG) :: (W_LBV, C_LBV_BYTES) :: fixOld l := by
-  show (if W_WALK = W_WALK then [(W_WALK, s), (W_LOCAL, 32 * 2 ^ C_LOCAL_MAXLOG), (W_LBV, C_LBV_BYTES)]
-    else [xfix (W_WALK, s)]) ++ fixOld l = _
-  rw [ite_eq_left rfl]
-  rfl
-
-theorem fixOld_xrec (s : Nat) (l : List (Nat × Nat)) :
-    fixOld ((W_XREC, s) :: l) = (W_XREC, 2 ^ XR_SHIFT * C_XREC) :: fixOld l := by
-  have h : W_XREC ≠ W_WALK := by decide
-  show (if W_XREC = W_WALK then _ else [xfix (W_XREC, s)]) ++ fixOld l = _
-  rw [ite_eq_right h, xfix_xrec]
-  rfl
-
-theorem fixOld_cons {o s : Nat} (l : List (Nat × Nat)) (h1 : o ≠ W_WALK) (h2 : o ≠ W_XREC) :
-    fixOld ((o, s) :: l) = (o, s) :: fixOld l := by
-  show (if o = W_WALK then _ else [xfix (o, s)]) ++ fixOld l = _
-  rw [ite_eq_right h1, xfix_of_ne h2]
-  rfl
 
 end ConLecheX86.F2.Prove.F0.LayoutMap

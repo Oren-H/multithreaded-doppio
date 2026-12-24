@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.Prove.F11.Blk.CapsLive
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockC2
 import ConLecheX86.F2.Prove.F11.Blk.IndDeclModel
@@ -56,15 +57,12 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
-import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
-
 open Kraken.X64
 
 open X86WP (XHost)
@@ -83,7 +81,7 @@ variable {σ : Type} [IndCtx σ] [XHost]
 /-! ## Two inversions of the monad -/
 
 omit [IndCtx σ] in
-private theorem w202_bok {α β : Type} {x : AM σ α} {f : α → AM σ β} {s s' : σ} {b : β}
+private theorem part202_bok {α β : Type} {x : AM σ α} {f : α → AM σ β} {s s' : σ} {b : β}
     (h : (x >>= f) s = .ok (b, s')) : ∃ a s₁, x s = .ok (a, s₁) ∧ f a s₁ = .ok (b, s') := by
   have e : (x >>= f) s = (x s) >>= (fun q => f q.1 q.2) := rfl
   rw [e] at h
@@ -93,7 +91,7 @@ private theorem w202_bok {α β : Type} {x : AM σ α} {f : α → AM σ β} {s 
   | ok q => obtain ⟨a, s₁⟩ := q; intro h; exact ⟨a, s₁, rfl, h⟩
 
 omit [IndCtx σ] in
-private theorem w202_pok {α : Type} {a b : α} {s s' : σ}
+private theorem part202_pok {α : Type} {a b : α} {s s' : σ}
     (h : (pure a : AM σ α) s = .ok (b, s')) : b = a ∧ s' = s := by
   simp only [pure, StateT.pure, Except.pure, Except.ok.injEq, Prod.mk.injEq] at h
   exact ⟨h.1.symm, h.2.symm⟩
@@ -112,19 +110,19 @@ private theorem blockFormers_go_mem [ConLecheX86.Link.Ind.IndLaw σ] {p : BlockS
         c = CInfoH.indInfo cv (ConLecheX86.Link.Ind.blockCapsAtP p (k + j) isRec nz)
   | [], k, s, s', L, hrun => by
     simp only [List.zipIdx_nil, List.mapM_nil] at hrun
-    obtain ⟨rfl, -⟩ := w202_pok hrun
+    obtain ⟨rfl, -⟩ := part202_pok hrun
     intro c hc
     exact absurd hc (by simp)
   | d :: ds, k, s, s', L, hrun => by
     simp only [List.zipIdx_cons, List.mapM_cons] at hrun
-    obtain ⟨ci, s1, k1, z1⟩ := w202_bok hrun
-    obtain ⟨caps, s2, k2, z2⟩ := w202_bok k1
-    obtain ⟨rfl, rfl⟩ := w202_pok z2
-    obtain ⟨cis, s3, k3, z3⟩ := w202_bok z1
-    obtain ⟨rfl, rfl⟩ := w202_pok z3
+    obtain ⟨ci, s1, k1, z1⟩ := part202_bok hrun
+    obtain ⟨caps, s2, k2, z2⟩ := part202_bok k1
+    obtain ⟨rfl, rfl⟩ := part202_pok z2
+    obtain ⟨cis, s3, k3, z3⟩ := part202_bok z1
+    obtain ⟨rfl, rfl⟩ := part202_pok z3
     rw [ConLecheX86.Link.Ind.blockCapsAt_split] at k2
-    obtain ⟨nz, s4, -, z4⟩ := w202_bok k2
-    obtain ⟨rfl, -⟩ := w202_pok z4
+    obtain ⟨nz, s4, -, z4⟩ := part202_bok k2
+    obtain ⟨rfl, -⟩ := part202_pok z4
     intro c hc
     rcases List.mem_cons.1 hc with rfl | hc
     · exact ⟨0, d, nz, rfl, rfl⟩
@@ -163,14 +161,14 @@ theorem blockRecs_mem {p : BlockShape} :
         c = CInfoH.recInfo rc.cvR rc.mI rc.rP rc.isK (rc.rules.map ({ · with fire := f }))
   | [], s, s', L, hrun => by
     simp only [blockRecsF2] at hrun
-    obtain ⟨rfl, -⟩ := w202_pok hrun
+    obtain ⟨rfl, -⟩ := part202_pok hrun
     intro c hc
     exact absurd hc (by simp)
   | rc :: rcs, s, s', L, hrun => by
     simp only [blockRecsF2] at hrun
-    obtain ⟨f, s1, -, z1⟩ := w202_bok hrun
-    obtain ⟨rest, s2, k2, z2⟩ := w202_bok z1
-    obtain ⟨rfl, rfl⟩ := w202_pok z2
+    obtain ⟨f, s1, -, z1⟩ := part202_bok hrun
+    obtain ⟨rest, s2, k2, z2⟩ := part202_bok z1
+    obtain ⟨rfl, rfl⟩ := part202_pok z2
     intro c hc
     rcases List.mem_cons.1 hc with rfl | hc
     · exact ⟨rc, List.Mem.head _, f, rfl⟩
@@ -186,10 +184,10 @@ theorem blockConstants_runs {p : BlockShape} {cs : List CInfoH} {s s' : σ}
         (blockRecsF2 p p.recs : AM σ (List CInfoH)) s2 = .ok (recs, s') ∧
           cs = fs ++ blockCtors p ++ recs := by
   simp only [blockConstantsF2] at hrun
-  obtain ⟨isRec, s1, -, z1⟩ := w202_bok hrun
-  obtain ⟨fs, s2, k2, z2⟩ := w202_bok z1
-  obtain ⟨recs, s3, k3, z3⟩ := w202_bok z2
-  obtain ⟨rfl, rfl⟩ := w202_pok z3
+  obtain ⟨isRec, s1, -, z1⟩ := part202_bok hrun
+  obtain ⟨fs, s2, k2, z2⟩ := part202_bok z1
+  obtain ⟨recs, s3, k3, z3⟩ := part202_bok z2
+  obtain ⟨rfl, rfl⟩ := part202_pok z3
   exact ⟨isRec, fs, recs, s1, s2, k2, k3, rfl⟩
 
 /-! ## The field -/

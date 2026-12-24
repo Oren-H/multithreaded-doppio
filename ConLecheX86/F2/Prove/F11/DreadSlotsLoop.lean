@@ -69,7 +69,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt F2.Prove.F11.Code.IbClassReadSlots.code 
   have hB : a.B = s.regs.r15.toBitVec := by rw [h15, hfix.B]
   obtain ⟨hfr, hfw⟩ : StackAt 136 t.regs.rsp.toBitVec := hfix.area.guard (by omega)
   rw [← hsp] at hfr hfw
-  have hBw : WrOK s.regs.r15.toBitVec (4 * i.x.img.us.length) := hB ▸ hok.acc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * i.x.img.us.length) := hB ▸ hok.acc.1.2.1
   obtain ⟨he0, he3, -, hel, he32⟩ := sl_live hok.rep.1 hlive
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 136#64 := by rw [hsp]; bv_omega
   have hn32 := hfix.n32

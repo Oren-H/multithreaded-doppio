@@ -32,7 +32,7 @@ namespace ConLecheX86.F2.Prove.F11.StreamNested
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.StreamNested
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code)
 
 /-! ## The model at the tier's context -/
 

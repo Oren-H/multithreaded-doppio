@@ -30,14 +30,6 @@ open_if_ns ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 open X86WP (XHost)
 
-/-- **THE NARROWING AT THE CALLER'S OWN ASSERTION, which is the step a caller writes.** `IAt`'s frame is its
-LAST conjunct and the room sits inside `IbRoom` three conjuncts to its left,
-so `restrictReg_intro` does not apply to it directly: it asks for the shape `Q ∗ F`. This walks the nesting --
-narrow everything right of `IbRoom` at once, then push the narrowing through the argument cells and the stack
-area with `restrictReg_sepConj` and drop it there with `restrictReg_le`.
-
-With this, installing the narrowing at a call is ONE entailment step on the caller's `hmem`, and reading the
-room back at the return is `sat_roomBytes_regain_restrict`. -/
 theorem IAt_restrictReg (T : TierI) [XHost] {β : Type} (y : IArgs T β) (x : KImg T.V) (φ : Nat) (rt : BitVec 64)
     (xc : SepProp) (r : BitVec 64) (F : SepProp) :
     IAt T y x φ rt xc r F ⊢

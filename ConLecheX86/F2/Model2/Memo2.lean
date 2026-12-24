@@ -33,11 +33,13 @@ def RState.putURaw2 (L : Lim2) (s : RState) (eager : Bool) (sl : Slot) (k v : Ha
 
 def xLogOfF2 (inLen : Nat) : Nat := max 24 (min 31 (clog2 (inLen >>> 8)))
 
+def pairLogOfF2 (inLen : Nat) : Nat := max 16 (min 26 (clog2 (inLen >>> 8)))
+
 def localLogOfF2 (inLen : Nat) : Nat := max 12 (min 21 (clog2 (inLen >>> 8)))
 
 def RState.init2 (st : Store) (inLen : Nat) : RState :=
-  { store := st, sideLog := sideLogOf inLen, xLog := xLogOfF2 inLen, pairLog := pairLogOf inLen,
-    localLog := localLogOfF2 inLen, hm := HmSt.entry 2147483648 }
+  { store := st, sideLog := sideLogOf inLen, xLog := xLogOfF2 inLen, pairLog := pairLogOfF2 inLen,
+    localLog := localLogOfF2 inLen, hm := HmSt.entry 2147483648, strict := false }
 
 /-! ## The count -/
 

@@ -1,4 +1,4 @@
-import ConLecheX86.Compose.Bridge.FrPreSplit6J
+import ConLecheX86.Hand.PinTie.KRfl
 import ConLecheX86.F2.Compose.Bridge.FrPreSplitJ
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Compose.FrPost.SideShare
@@ -36,18 +36,22 @@ theorem restJ_eq (a : CallArgs) :
     ConLecheX86.F2.Compose.Bridge.FrPreSplitJ.RestJ a = Cells3 (ConLecheX86.Prove.F9.ClCheck.Wof a) (restWJ a) restZJ (restAJ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) a.b.size) :=
   rfl
 
-set_option maxHeartbeats 4000000 in
-theorem restWJ_T3 (a : CallArgs) :
-    (restWJ a).filter (fun p => inT T3 p.1) = takenW (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) := by
-  rfl
+#kernel_rfl restWJ_T3_fn (fun (a : CallArgs) => (restWJ a).filter (fun p => inT T3 p.1))
+  (fun (a : CallArgs) => takenW (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.capM (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) a.b.size))
 
-set_option maxRecDepth 100000 in
-theorem restZJ_T3 : restZJ.filter (inT T3) = takenZ := by
-  decide
+theorem restWJ_T3 (a : CallArgs) :
+    (restWJ a).filter (fun p => inT T3 p.1) = takenW (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.capM (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) a.b.size) := congrFun restWJ_T3_fn a
+
+#kernel_rfl restZJ_T3_fn (restZJ.filter (inT T3))
+  (takenZ)
+
+theorem restZJ_T3 : restZJ.filter (inT T3) = takenZ := restZJ_T3_fn
+
+#kernel_rfl restAJ_T3_fn (fun (M : LMap) (inl : Nat) => (restAJ M inl).filter (fun p => inT T3 p.1))
+  (fun (M : LMap) (inl : Nat) => takenA M.toLMap)
 
 theorem restAJ_T3 (M : LMap) (inl : Nat) :
-    (restAJ M inl).filter (fun p => inT T3 p.1) = takenA M.toLMap := by
-  rfl
+    (restAJ M inl).filter (fun p => inT T3 p.1) = takenA M.toLMap := congrFun (congrFun restAJ_T3_fn M) inl
 
 /-- The words left after the frame and `T3`. -/
 def rest1WJ (a : CallArgs) : List (Nat × BitVec 64) := (restWJ a).filter (fun p => !inT T3 p.1)
@@ -59,18 +63,22 @@ def rest1AJ (M : LMap) (inl : Nat) : List (Nat × Nat × Nat) := (restAJ M inl).
 
 /-! ## The next three takers (`T6`) -/
 
-set_option maxHeartbeats 4000000 in
-theorem rest1WJ_T6 (a : CallArgs) :
-    (rest1WJ a).filter (fun p => inT T6 p.1) = ConLecheX86.F2.Compose.Bridge.FrPreSplitM.taken2W a := by
-  rfl
+#kernel_rfl rest1WJ_T6_fn (fun (a : CallArgs) => (rest1WJ a).filter (fun p => inT T6 p.1))
+  (fun (a : CallArgs) => ConLecheX86.F2.Compose.Bridge.FrPreSplitM.taken2W a)
 
-set_option maxRecDepth 100000 in
-theorem rest1ZJ_T6 : rest1ZJ.filter (inT T6) = taken2Z := by
-  decide
+theorem rest1WJ_T6 (a : CallArgs) :
+    (rest1WJ a).filter (fun p => inT T6 p.1) = ConLecheX86.F2.Compose.Bridge.FrPreSplitM.taken2W a := congrFun rest1WJ_T6_fn a
+
+#kernel_rfl rest1ZJ_T6_fn (rest1ZJ.filter (inT T6))
+  (taken2Z)
+
+theorem rest1ZJ_T6 : rest1ZJ.filter (inT T6) = taken2Z := rest1ZJ_T6_fn
+
+#kernel_rfl rest1AJ_T6_fn (fun (M : LMap) (inl : Nat) => (rest1AJ M inl).filter (fun p => inT T6 p.1))
+  (fun (M : LMap) (inl : Nat) => taken2A M.toLMap)
 
 theorem rest1AJ_T6 (M : LMap) (inl : Nat) :
-    (rest1AJ M inl).filter (fun p => inT T6 p.1) = taken2A M.toLMap := by
-  rfl
+    (rest1AJ M inl).filter (fun p => inT T6 p.1) = taken2A M.toLMap := congrFun (congrFun rest1AJ_T6_fn M) inl
 
 def rest15WJ (a : CallArgs) : List (Nat × BitVec 64) := (rest1WJ a).filter (fun p => !inT T6 p.1)
 
@@ -91,22 +99,25 @@ def T21 : List Nat :=
    ConLecheX86.F2.Model.Layout.S_T2M_COUNT,
    ConLecheX86.F2.Model.Layout.S_T1M_COUNT,
    ConLecheX86.F2.Model.Layout.W_T2M,
-   ConLecheX86.F2.Model.Layout.W_T1M, ConLecheX86.F2.Model.Layout.S_IR_K48]
+   ConLecheX86.F2.Model.Layout.W_T1M, ConLecheX86.F2.Compose.Bridge.FrPreSplitJ.T1B_TAG,
+   ConLecheX86.F2.Model.Layout.S_IR_K48]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
+#kernel_rfl rest15WJ_T21_fn (fun (a : CallArgs) => (rest15WJ a).filter (fun p => inT T21 p.1))
+  (fun (a : CallArgs) => ConLecheX86.F2.Compose.FrPost.sideWordsT (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size)
+
 theorem rest15WJ_T21 (a : CallArgs) :
-    (rest15WJ a).filter (fun p => inT T21 p.1) = ConLecheX86.F2.Compose.FrPost.sideWordsT (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size := by
-  rfl
+    (rest15WJ a).filter (fun p => inT T21 p.1) = ConLecheX86.F2.Compose.FrPost.sideWordsT (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size := congrFun rest15WJ_T21_fn a
 
-set_option maxRecDepth 100000 in
-theorem rest15ZJ_T21 : rest15ZJ.filter (inT T21) = ConLecheX86.F2.Compose.FrPost.sideZerosT := by
-  decide
+#kernel_rfl rest15ZJ_T21_fn (rest15ZJ.filter (inT T21))
+  (ConLecheX86.F2.Compose.FrPost.sideZerosT)
 
-set_option maxRecDepth 100000 in
+theorem rest15ZJ_T21 : rest15ZJ.filter (inT T21) = ConLecheX86.F2.Compose.FrPost.sideZerosT := rest15ZJ_T21_fn
+
+#kernel_rfl rest15AJ_T21_fn (fun (M : LMap) (inl : Nat) => ((rest15AJ M inl).filter (fun p => inT T21 p.1)).map Prod.snd)
+  (fun (M : LMap) (inl : Nat) => ConLecheX86.F2.Compose.FrPost.sideAreasT M inl)
+
 theorem rest15AJ_T21 (M : LMap) (inl : Nat) :
-    ((rest15AJ M inl).filter (fun p => inT T21 p.1)).map Prod.snd = ConLecheX86.F2.Compose.FrPost.sideAreasT M inl := by
-  rfl
+    ((rest15AJ M inl).filter (fun p => inT T21 p.1)).map Prod.snd = ConLecheX86.F2.Compose.FrPost.sideAreasT M inl := congrFun (congrFun rest15AJ_T21_fn M) inl
 
 /-- The words left after the frame, the six takers and the side tables' share. -/
 def rest2WJ (a : CallArgs) : List (Nat × BitVec 64) := (rest15WJ a).filter (fun p => !inT T21 p.1)
@@ -121,7 +132,7 @@ variable [XHost]
 theorem restJ_split6 (a : CallArgs) :
     ConLecheX86.F2.Compose.Bridge.FrPreSplitJ.RestJ a =
       ownCells (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ hPre (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗
-        (idWords (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ idBytes (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a)) ∗
+        (idWords (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.capM (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) a.b.size) ∗ idBytes (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a)) ∗
         declPre (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ Words (ConLecheX86.Prove.F9.ClCheck.Wof a) 0#64 0#64 0#64 0#64 0#64 ∗
         ConLecheX86.F2.Compose.Bridge.FrPreSplitM.FixOwn a ∗
         ConLecheX86.F2.Compose.FrPost.SideLay (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size ∗
@@ -160,7 +171,7 @@ theorem fr_pre_split6J (a : CallArgs) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM
       ConLecheX86.F2.Compose.FrPost.FrameJ.FrLayoutJ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size (ConLecheX86.Prove.F9.ClCheck.Lof a) ∗
         ConLecheX86.F2.Compose.FrPost.SideLay (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size ∗
         (ownCells (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ hPre (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗
-          (idWords (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ idBytes (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a)) ∗
+          (idWords (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.capM (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) a.b.size) ∗ idBytes (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a)) ∗
           declPre (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ Words (ConLecheX86.Prove.F9.ClCheck.Wof a) 0#64 0#64 0#64 0#64 0#64 ∗
           ConLecheX86.F2.Compose.Bridge.FrPreSplitM.FixOwn a ∗
           (Cells3 (ConLecheX86.Prove.F9.ClCheck.Wof a) (rest2WJ a) rest2ZJ (rest2AJ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) a.b.size) ∗

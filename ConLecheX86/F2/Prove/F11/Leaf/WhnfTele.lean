@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.Leaf.WhnfTeleModel
 import ConLecheX86.F2.Prove.F11.Leaf.WhnfTeleCode
 import ConLecheX86.F2.Prove.F11.KCallO
@@ -15,8 +14,7 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
-open ConLecheX86.Prove.F7 hiding KView KImg KCells KRep KGeom KAcc KArgs KAt rmC whnfC wpS_callK Geom viewE_span
-  viewE_sort zero_decodes
+open ConLecheX86.Prove.F7 hiding KView KImg KCells KRep KGeom KAcc KArgs KAt rmC wpS_callK Geom
 open ConLecheX86.Prove.F11
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.Leaf.WhnfTeleCode (code)
@@ -387,7 +385,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd c : Nat) (hc : 48 + c ≤ nd
     obtain ⟨ev, hv⟩ := Option.isSome_iff_exists.1 hl1
     have hG1 : KGeom T.V y.x x1 := hgeo.trans hgeo1
     have hacc1 : KAcc T.V y.S y.B x1 := hacc.of_geom hgeo1
-    have hBw : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB ▸ hacc1.1.2.1
+    have hBw : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB ▸ hacc1.1.2.1
     rw [KCells_arena, hB]
     xrun hk
     all_goals (try (xend; exact Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUp.reject, h14, h15, by first | rfl | exact hdf,
@@ -593,26 +591,5 @@ namespace ConLecheX86.F2.Prove.F11.Leaf.WhnfTele
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Leaf
 
 /-! ## The theorem -/
-
-/-- **`ib_whnf_tele` meets `whnfTeleK T nd`** (M4b's `whnfTelescope` at the tier's context, entered at the plain
-tower) on every host that holds its code, at every placement `k`, when the code at its four callees meets their
-contracts (`ib_alloc`; the knot's `whnf`; `st_mk_fvar`, `inst1` with need `c`; `48 + c ≤ nd`). The statement is
-`Stated.ib_whnf_tele_meets`'s. -/
-theorem ib_whnf_tele_meets [XHost] (T : TierI) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_whnf_tele k)
-    (c nd : Nat) (hnd : 48 + c ≤ nd)
-    (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hwh : (whnfC T.V T.K knotFuel).Meets 0 (Kraken.Labels.label! "whnf"))
-    (hfv : (mkFVarIK T c).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
-    (hi1 : (inst1IK T c).Meets 0 (Kraken.Labels.label! "inst1_m")) :
-    (whnfTeleK T nd).Meets 0 (Kraken.Labels.label! "ib_whnf_tele") := by
-  rw [← WhnfTeleCode.code_eq_text] at hk
-  intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
-  obtain ⟨hal', hdf, _⟩ := hcall
-  exact (cuts T nd x R ra t).runs_label (fun
-    | .entry => r_entry T hk nd (by omega) hal x R ra t
-    | .loop j σm xm φm em out => r_loop T hk nd c hnd hwh hfv hi1 x R ra t j σm xm φm em out) .entry rfl
-    ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal', hargs, hacc⟩ hmem
 
 end ConLecheX86.F2.Prove.F11.Leaf.WhnfTele

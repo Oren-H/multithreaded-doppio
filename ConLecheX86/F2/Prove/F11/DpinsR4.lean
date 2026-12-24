@@ -15,7 +15,6 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView

@@ -10,7 +10,7 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F10.BiInit (Arm Arm.lab Arm.op StackCells rg stepsA nstepsA strlenA strsA HRel)
+open ConLecheX86.Prove.F10.BiInit (Arm Arm.op StackCells rg stepsA nstepsA strlenA strsA HRel)
 
 namespace ConLecheX86.F2.Prove.F10.BiInit
 
@@ -42,6 +42,10 @@ structure Inv {T : BiTabs} (x : Args T) (k : Nat) (c : LoopG T) : Prop where
   wsl : x.ws.length < 2 ^ 60
   bsl : x.bs.length < 2 ^ 60
   pads : ConLecheX86.Model.Store.FrontPads2 c.r.st c.img.us
+  /-- nothing is open -/
+  ctx : c.r.st.ctx = []
+  /-- nothing stands below the arena's floor: the builtins are written before any fold -/
+  flo : c.img.fl = 0
 
 variable [XHost]
 

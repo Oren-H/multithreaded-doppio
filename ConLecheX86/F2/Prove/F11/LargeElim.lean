@@ -2,9 +2,7 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.F11.Records
 import ConLecheX86.F2.Prove.Lvl.Zeroness
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
-
 open Kraken.X64
 
 open Kraken.X64.Parser
@@ -59,8 +57,6 @@ ib_large_elim_allowed__ret:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_large_elim_allowed := by rfl
 
 /-! ## The value -/
 
@@ -380,13 +376,5 @@ theorem le_meets_code {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hz x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-/-- **`ib_large_elim_allowed` meets its contract** (`leC`), at its place in the reader's reading of the pinned
-file, relative to `lvl_zeroness`'s `zC`. -/
-theorem ib_large_elim_allowed_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_large_elim_allowed k)
-    (hz : F2.Prove.Lvl.Zeroness.zC.Meets 0 (Kraken.Labels.label! "lvl_zeroness")) :
-    (leC (σ := σ)).Meets 0 (Kraken.Labels.label! "ib_large_elim_allowed") :=
-  le_meets_code (code_eq_text ▸ hk) hz
 
 end ConLecheX86.F2.Prove.F11.LargeElim

@@ -416,7 +416,7 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : L
   have hll : x.img.us.length = x.img.limit := len_limit hiok
   have hT := t.regs.rsp.toBitVec.isLt
   have hlolo : x.lo.toNat ≤ t.regs.rsp.toBitVec.toNat := hSA.1
-  have hslk : x.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by
+  have hslk : x.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hfit.1; simp only [ConLecheX86.Prove.F7.cStackSlack] at this; omega
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -506,7 +506,7 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : L
     have hbx31 : s.regs.rbx.toBitVec.toNat + 3 ≤ (img1.us ++ x.sus).length := by rw [hjl]; exact hbx3
     have hAW1 : RdOK s.regs.r15.toBitVec (4 * (img1.us ++ x.sus).length) := by rw [hjl]; exact hAW
     have hsa1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 :=
-      StoreAcc2.of_geom hsa hlen1 hgr1.tabs
+      StoreAcc2.of_geom hsa hlen1 hgr1.tabs hgr1.keep
     have hva1' : V.acc s.regs.r14.toBitVec vi1 := hva1
     have p1 : PromotedW x.src x.st st1 x.sb f s'.regs.rax.toBitVec.toNat := by
       have h := hp1
@@ -572,7 +572,7 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : L
       rw [memRegion_zero, SepProp.emp_sepConj]
       have hlen2 : img2.us.length = img1.us.length := hgr2.len
       have hsa2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img2 :=
-        StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs
+        StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs hgr2.keep
       have hva2' : V.acc s.regs.r14.toBitVec vi2 := hva2
       have p2 : PromotedW x.src st1 st2 x.sb a s2.regs.rax.toBitVec.toNat := by
         have h := hp2
@@ -685,7 +685,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : L
   have hll : x.img.us.length = x.img.limit := len_limit hiok
   have hT := t.regs.rsp.toBitVec.isLt
   have hlolo : x.lo.toNat ≤ t.regs.rsp.toBitVec.toNat := hSA.1
-  have hslk : x.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by
+  have hslk : x.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hfit.1; simp only [ConLecheX86.Prove.F7.cStackSlack] at this; omega
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -775,7 +775,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : L
     have hbx31 : s.regs.rbx.toBitVec.toNat + 3 ≤ (img1.us ++ x.sus).length := by rw [hjl]; exact hbx3
     have hAW1 : RdOK s.regs.r15.toBitVec (4 * (img1.us ++ x.sus).length) := by rw [hjl]; exact hAW
     have hsa1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 :=
-      StoreAcc2.of_geom hsa hlen1 hgr1.tabs
+      StoreAcc2.of_geom hsa hlen1 hgr1.tabs hgr1.keep
     have hva1' : V.acc s.regs.r14.toBitVec vi1 := hva1
     have p1 : PromotedW x.src x.st st1 x.sb f s'.regs.rax.toBitVec.toNat := by
       have h := hp1
@@ -841,7 +841,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : L
       rw [memRegion_zero, SepProp.emp_sepConj]
       have hlen2 : img2.us.length = img1.us.length := hgr2.len
       have hsa2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img2 :=
-        StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs
+        StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs hgr2.keep
       have hva2' : V.acc s.regs.r14.toBitVec vi2 := hva2
       have p2 : PromotedW x.src st1 st2 x.sb a s2.regs.rax.toBitVec.toNat := by
         have h := hp2
@@ -954,7 +954,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : Lo
   have hll : x.img.us.length = x.img.limit := len_limit hiok
   have hT := t.regs.rsp.toBitVec.isLt
   have hlolo : x.lo.toNat ≤ t.regs.rsp.toBitVec.toNat := hSA.1
-  have hslk : x.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by
+  have hslk : x.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hfit.1; simp only [ConLecheX86.Prove.F7.cStackSlack] at this; omega
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -1044,7 +1044,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : Lo
     have hbx31 : s.regs.rbx.toBitVec.toNat + 3 ≤ (img1.us ++ x.sus).length := by rw [hjl]; exact hbx3
     have hAW1 : RdOK s.regs.r15.toBitVec (4 * (img1.us ++ x.sus).length) := by rw [hjl]; exact hAW
     have hsa1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 :=
-      StoreAcc2.of_geom hsa hlen1 hgr1.tabs
+      StoreAcc2.of_geom hsa hlen1 hgr1.tabs hgr1.keep
     have hva1' : V.acc s.regs.r14.toBitVec vi1 := hva1
     have p1 : PromotedW x.src x.st st1 x.sb f s'.regs.rax.toBitVec.toNat := by
       have h := hp1
@@ -1110,7 +1110,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : Lo
       rw [memRegion_zero, SepProp.emp_sepConj]
       have hlen2 : img2.us.length = img1.us.length := hgr2.len
       have hsa2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img2 :=
-        StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs
+        StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs hgr2.keep
       have hva2' : V.acc s.regs.r14.toBitVec vi2 := hva2
       have p2 : PromotedW x.src st1 st2 x.sb a s2.regs.rax.toBitVec.toNat := by
         have h := hp2
@@ -1223,7 +1223,7 @@ theorem r_lmax {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
   have hll : x.img.us.length = x.img.limit := len_limit hiok
   have hT := t.regs.rsp.toBitVec.isLt
   have hlolo : x.lo.toNat ≤ t.regs.rsp.toBitVec.toNat := hSA.1
-  have hslk : x.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by
+  have hslk : x.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hfit.1; simp only [ConLecheX86.Prove.F7.cStackSlack] at this; omega
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -1313,7 +1313,7 @@ theorem r_lmax {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
     have hbx31 : s.regs.rbx.toBitVec.toNat + 6 ≤ (img1.us ++ x.sus).length := by rw [hjl]; exact hbx3
     have hAW1 : RdOK s.regs.r15.toBitVec (4 * (img1.us ++ x.sus).length) := by rw [hjl]; exact hAW
     have hsa1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 :=
-      StoreAcc2.of_geom hsa hlen1 hgr1.tabs
+      StoreAcc2.of_geom hsa hlen1 hgr1.tabs hgr1.keep
     have hva1' : V.acc s.regs.r14.toBitVec vi1 := hva1
     have p1 : PromotedW x.src x.st st1 x.sb f s'.regs.rax.toBitVec.toNat := by
       have h := hp1
@@ -1379,7 +1379,7 @@ theorem r_lmax {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
       rw [memRegion_zero, SepProp.emp_sepConj]
       have hlen2 : img2.us.length = img1.us.length := hgr2.len
       have hsa2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img2 :=
-        StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs
+        StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs hgr2.keep
       have hva2' : V.acc s.regs.r14.toBitVec vi2 := hva2
       have p2 : PromotedW x.src st1 st2 x.sb a s2.regs.rax.toBitVec.toNat := by
         have h := hp2
@@ -1493,7 +1493,7 @@ theorem r_limax {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L :
   have hll : x.img.us.length = x.img.limit := len_limit hiok
   have hT := t.regs.rsp.toBitVec.isLt
   have hlolo : x.lo.toNat ≤ t.regs.rsp.toBitVec.toNat := hSA.1
-  have hslk : x.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by
+  have hslk : x.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hfit.1; simp only [ConLecheX86.Prove.F7.cStackSlack] at this; omega
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -1583,7 +1583,7 @@ theorem r_limax {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L :
     have hbx31 : s.regs.rbx.toBitVec.toNat + 6 ≤ (img1.us ++ x.sus).length := by rw [hjl]; exact hbx3
     have hAW1 : RdOK s.regs.r15.toBitVec (4 * (img1.us ++ x.sus).length) := by rw [hjl]; exact hAW
     have hsa1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 :=
-      StoreAcc2.of_geom hsa hlen1 hgr1.tabs
+      StoreAcc2.of_geom hsa hlen1 hgr1.tabs hgr1.keep
     have hva1' : V.acc s.regs.r14.toBitVec vi1 := hva1
     have p1 : PromotedW x.src x.st st1 x.sb f s'.regs.rax.toBitVec.toNat := by
       have h := hp1
@@ -1649,7 +1649,7 @@ theorem r_limax {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L :
       rw [memRegion_zero, SepProp.emp_sepConj]
       have hlen2 : img2.us.length = img1.us.length := hgr2.len
       have hsa2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img2 :=
-        StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs
+        StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs hgr2.keep
       have hva2' : V.acc s.regs.r14.toBitVec vi2 := hva2
       have p2 : PromotedW x.src st1 st2 x.sb a s2.regs.rax.toBitVec.toNat := by
         have h := hp2
@@ -1763,7 +1763,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : L
   have hll : x.img.us.length = x.img.limit := len_limit hiok
   have hT := t.regs.rsp.toBitVec.isLt
   have hlolo : x.lo.toNat ≤ t.regs.rsp.toBitVec.toNat := hSA.1
-  have hslk : x.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by
+  have hslk : x.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hfit.1; simp only [ConLecheX86.Prove.F7.cStackSlack] at this; omega
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -1863,7 +1863,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : L
     have hbv1 : (img1.us ++ x.sus).getD (s.regs.rbx.toBitVec.toNat + 6) 0#32 = BitVec.ofNat 32 b :=
       (getD_tail hlen1 (by rw [hbxN]; omega)).trans hbv'
     have hAW1 : RdOK s.regs.r15.toBitVec (4 * (img1.us ++ x.sus).length) := by rw [hjl]; exact hAW
-    have hsa1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 := StoreAcc2.of_geom hsa hlen1 hgr1.tabs
+    have hsa1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 := StoreAcc2.of_geom hsa hlen1 hgr1.tabs hgr1.keep
     have hva1' : V.acc s.regs.r14.toBitVec vi1 := hva1
     have p1 : PromotedW x.src x.st st1 x.sb f s'.regs.rax.toBitVec.toNat := by
       have h := hp1
@@ -1937,7 +1937,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : L
         simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, h8v]; omega
       rw [area_top1 x.lo (s.regs.rsp.toBitVec - 16#64 - 8) (by omega),
         area_top1 x.lo (s.regs.rsp.toBitVec - 16#64 - 8 - 8#64) (by omega)]
-      have hsa2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img2 := StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs
+      have hsa2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img2 := StoreAcc2.of_geom hsa1 hlen2 hgr2.tabs hgr2.keep
       have hva2' : V.acc s.regs.r14.toBitVec vi2 := hva2
       have hbv2 : (img2.us ++ x.sus).getD (s.regs.rbx.toBitVec.toNat + 6) 0#32 = BitVec.ofNat 32 b :=
         (getD_tail hlen2 (by rw [hlen1, hbxN]; omega)).trans hbv1
@@ -2004,7 +2004,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : L
         rw [memRegion_zero, SepProp.emp_sepConj]
         have hlen3 : img3.us.length = img2.us.length := hgr3.len
         have hsa3 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img3 :=
-          StoreAcc2.of_geom hsa2 hlen3 hgr3.tabs
+          StoreAcc2.of_geom hsa2 hlen3 hgr3.tabs hgr3.keep
         have hva3' : V.acc s.regs.r14.toBitVec vi3 := hva3
         have p3 : PromotedW x.src st2 st3 x.sb b s3.regs.rax.toBitVec.toNat := by
           have h := hp3

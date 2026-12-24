@@ -152,9 +152,6 @@ def Cells5 (ra : Int64) (t : MachineData) : SepProp :=
     ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r12.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.r13.toBitVec)
 
-def abs1H_eq : Prop := ∀ (e : Handle) (d : Nat) (σ σ' : RState) (r : Handle),
-  ConLecheX86.Model.M3c.abs1H e d σ = .ok (r, σ') → abstract1H e d 0 σ = .ok (r, σ')
-
 /-! ## The stack facts every call of an arm needs -/
 
 /-- From the frame of `infer_body` (`rsp = t.rsp - 88`) and the entry's stack facts: `rsp` as a number, the room
@@ -166,7 +163,7 @@ theorem stack_facts [XHost] {t s : MachineData} {lo lim : BitVec 64}
     s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 88 ∧
       lo.toNat + cStackSlack ≤ s.regs.rsp.toBitVec.toNat + 88 ∧
       StackArea lo (s.regs.rsp.toBitVec - 8#64) ∧ s.regs.rsp.toBitVec.toNat % 16 = 0 := by
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 88 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   refine ⟨hsn, by omega, ?_, by omega⟩
@@ -175,33 +172,6 @@ theorem stack_facts [XHost] {t s : MachineData} {lo lim : BitVec 64}
 
 section
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
-
-section PiGoals
-variable {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F7.InferBody.code k) (n : Nat)
-    (hKM : KnotMeets (KView.withEnv W) K n)
-    {nf ni nl ns : Nat} (hnf : nf + 512 ≤ cStackSlack) (hni : ni + 512 ≤ cStackSlack)
-    (hnl : nl + 512 ≤ cStackSlack) (hns : ns + 512 ≤ cStackSlack)
-    (hFV : (mkFVarK (KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
-    (hI1 : (inst1K (KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
-    (hLI : (mkLIMaxK (KView.withEnv W) nl).Meets 0 (Kraken.Labels.label! "st_mk_limax"))
-    (hMS : (mkSortK (KView.withEnv W) ns).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
-include hk hKM hnf hni hnl hns hFV hI1 hLI hMS
-
-end PiGoals
-
-section LamGoals
-variable {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F7.InferBody.code k) (n : Nat)
-    (hKM : KnotMeets (KView.withEnv W) K n)
-    {nf ni na np : Nat} (hnf : nf + 512 ≤ cStackSlack) (hni : ni + 512 ≤ cStackSlack)
-    (hna : na + 512 ≤ cStackSlack) (hnp : np + 512 ≤ cStackSlack)
-    (hFV : (mkFVarK (KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
-    (hI1 : (inst1K (KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
-    (hAB : (abs1K (KView.withEnv W) na).Meets 0 (Kraken.Labels.label! "abs1"))
-    (hMP : (mkPiK (KView.withEnv W) np).Meets 0 (Kraken.Labels.label! "st_mk_pi"))
-    (habs : abs1H_eq)
-include hk hKM hnf hni hna hnp hFV hI1 hAB hMP habs
-
-end LamGoals
 
 end
 

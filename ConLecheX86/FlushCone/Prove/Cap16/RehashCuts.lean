@@ -1,14 +1,9 @@
 import ConLecheX86.FlushCone.Prove.Cap16.RehashInv
 import ConLecheX86.FlushCone.Prove.Cap16.RehashZero
-import X86WP.Loop.Tactic
-import X86WP.Heap.Pick
-import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
-import Kraken.X64.Parser
-import ConLecheX86Text.Checker3C16
-import ConLecheX86.FlushCone.Prove.Cap16.PartRehash
 import ConLecheX86.Prove.Cap16.ZeroSide.Words
 import ConLecheX86.Prove.Store.GenVarLemmas
+import X86WP.Loop.Tactic
 
 open Kraken.X64
 
@@ -107,16 +102,6 @@ structure GenRegs (v : Node) (sz : Nat) (s : MachineData) : Prop where
   so, `cap_rehash__fix` by `genFixed` and the chunk hash by `genVar`. -/
   inGen : inGen v = true
 
-structure GenProbe (g : GenImg) (v : Node) (h sz d : Nat) (s : MachineData) : Prop where
-  rax : s.regs.rax.toBitVec.toNat = 8 * g.walk (g.home v) d
-  r11 : s.regs.r11.toBitVec = g.base
-  rdx : s.regs.rdx.toBitVec.toNat = hash32 v
-  rsi : s.regs.rsi.toBitVec.toNat = sz
-  lt : d < g.n
-  /-- The node is one of T_GEN's. -/
-  inGen : inGen v = true
-  miss : ∀ e, e < d → g.slot (g.walk (g.home v) e) ≠ 0#64
-
 section Measure
 omit [XHost]
 
@@ -131,8 +116,6 @@ theorem gen_lt_arm {P h : Nat} : (P - h - 1) * MW + (MH - 1) < (P - h - 1) * MW 
   have h2 : MH - 1 < MF := by unfold MF MH; omega
   omega
 
-/-- **Any room inside a step is below the step's measure.** The general form of `probe_lt_step`,
-`hash_lt_step` and `arm_lt_step`, used by the dispatch's six cuts. -/
 theorem room_lt_step {P h c : Nat} (hc : c < MW) (hlt : h < P) :
     (P - h - 1) * MW + c < (P - h) * MW := by
   obtain ⟨k, hk, hr⟩ := step_room (P := P) (h := h) hlt

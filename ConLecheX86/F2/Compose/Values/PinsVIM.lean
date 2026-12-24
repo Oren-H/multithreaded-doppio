@@ -24,7 +24,7 @@ theorem pvAcc_ofC16 {L2 : Lim2} {M : LMap} {Lw : Nat} (hM : M.Is Lw) (F11 Front 
     ConLecheX86.F2.Prove.F9.PinsC.C16.PVAcc S B
       (ConLecheX86.F2.Compose.Values.PinsVIGeo.C16.pvx F11 Front σ g k) := by
   have hW : ConLecheX86.F2.Prove.View.WholeM.WholeAcc M S B g.w := hP.2.1 hA
-  have hS : WrOK S M.endB := hA.1
+  have hS : WrOK S 4096 := hA.1.2.1
   have hsm : ConLecheX86.F2.Model.Layout.W_SMALL_MIN ≤ M.endB := hM.small_le_endB
   have hsmv : ConLecheX86.F2.Model.Layout.W_SMALL_MIN = 14159970304 := rfl
   rw [hsmv] at hsm
@@ -194,7 +194,7 @@ theorem close_pvM
         ConLecheX86.F2.Prove.View.law_h_step hP.1.2.2.2.1 hx,
         ConLecheX86.F2.Prove.View.WholeM.kept_stepM M (ConLecheX86.F2.Prove.View.wholeLaws L2)
           hP.1.2.2.2.2 hP.1.1 hx hss⟩, fun hA => ?_, hP.2.2.1, hP.2.2.2.1,
-        ConLecheX86.Prove.Store.TabsZeroOK2.of_geom hP.2.2.2.2 hgr.tabs hwg.1 hwg.2.1⟩
+        ConLecheX86.Prove.Store.TabsZeroOK2.of_geom hP.2.2.2.2.1 hgr.tabs hwg.1 hwg.2.1, hx.ctx.trans hP.2.2.2.2.2⟩
     have hW : ConLecheX86.F2.Prove.View.WholeM.WholeAcc M S B g.w := hP.2.1 hA
     have hbv : WrOK w'.bv.base (4 * 65536) := by rw [hwg.2.2]; exact hW.2.1.1
     have hgn : WrOK w'.g.base (8 * 2 ^ w'.g.lg) := by rw [hwg.1, hwg.2.1]; exact hW.2.1.2
@@ -232,7 +232,7 @@ theorem close_pvM
       fun _ _ => rfl, List.prefix_refl _, ⟨hwg.2.2, hwg.1, hwg.2.1⟩,
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩, hgr.len,
       rfl, rfl, ConLecheX86.F2.Prove.F9.IfaceWhole.newAtW_refl _ g, ⟨⟨rfl, rfl, hbuf, ⟨hks, rfl, hkc⟩⟩, hg21, hg22⟩,
-      hgr.tabs, ConLecheX86.F2.Prove.F9.IfaceWhole.fireNewW_of_off_eq _ rfl,
+      ⟨hgr.tabs, hgr.keep⟩, ConLecheX86.F2.Prove.F9.IfaceWhole.fireNewW_of_off_eq _ rfl,
       fun u hu _ => hgr.old u (show u < g.w.img.top from by rw [hP.1.1.top]; exact hu)⟩
 
 end Close

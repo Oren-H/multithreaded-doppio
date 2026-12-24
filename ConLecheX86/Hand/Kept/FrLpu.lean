@@ -198,9 +198,6 @@ theorem OK.of_zero {fe : EnvV} {σ : RState} {f : Img} (hd : f.dw.length = dictW
     rw [dict2W_zero]
     exact LpInv2.zero (by decide) List.nodup_nil _
 
-theorem OK.zero {fe : EnvV} {σ : RState} {f : Img} (h : OK fe σ f) : OK fe σ (FrLpu.zero f) :=
-  OK.of_zero h.dwLen h.wsLen h.dw2Len h.ws2Len
-
 /-- The flush: the zero side empties the tenant, so the clause holds at any new state (nothing of `FlushKeep` is
 read). -/
 theorem OK.flush {fe fe' : EnvV} {σ σ' : RState} {f : Img} {P Z : Nat} (h : OK fe σ f)
@@ -266,6 +263,12 @@ theorem OK.retop {fe : EnvV} {σ : RState} {f : Img} (t c : Nat) (hwf : σ.store
   exact ⟨h.dwLen, h.wsLen, h.cnt, fun _ => LpInvU.keepN (h.inv hwf) hwf hag,
     h.dw2Len, h.ws2Len, h.cnt2, fun _ => LpInv2.keepN (h.inv2 hwf) hwf hag⟩
 
+/-- The clause says nothing of what is open now. -/
+theorem OK.withCtx {fe : EnvV} {σ : RState} {f : Img} (hwf : σ.store.WF) (h : OK fe σ f) (G : List Handle) :
+    OK fe { σ with store := σ.store.withCtx G } f :=
+  ⟨h.dwLen, h.wsLen, h.cnt, fun _ => LpInvU.keepN (h.inv hwf) hwf fun _ _ => rfl,
+    h.dw2Len, h.ws2Len, h.cnt2, fun _ => LpInv2.keepN (h.inv2 hwf) hwf fun _ _ => rfl⟩
+
 /-! ## 4. The code's stores and reads -/
 
 /-! ## 5. The entry: the tenant's cells out of the carved window -/
@@ -282,37 +285,42 @@ theorem words64_zero_halves (a : BitVec 64) (n : Nat) :
       pointsToWords32_cons, pointsToWords32_cons, ← sepConj_assoc, e3]
     rfl
 
-/-- **The tags' zero words**: the two regions of one byte per place of the memo's tables 1 and 2 (524,288 bytes at `S + 278921216`,
-262,144 bytes right after them), in the window's hole between the second count word and the table. -/
 def tagWords (S : BitVec 64) : SepProp :=
-  ((S + 278921216#64) ↦₆₄* List.replicate 65536 0#64) ∗ ((S + 279445504#64) ↦₆₄* List.replicate 32768 0#64)
+  ((S + 276828160#64) ↦₆₄* List.replicate 65536 0#64) ∗ ((S + 277352448#64) ↦₆₄* List.replicate 32768 0#64) ∗
+    ((S + 278921216#64) ↦₆₄* List.replicate 262144 0#64)
 
-/-- The window's hole gives the tags' words. -/
+def ctxWords (S : BitVec 64) : SepProp := (S + 277872640#64) ↦₆₄* List.replicate 131072 0#64
+
+/-- The window's hole gives these words. -/
 theorem hole_tags {S X : BitVec 64} (hX : X = S + 276824840#64) :
-    (X ↦₆₄* List.replicate 524191 0#64) ⊢ tagWords S ∗ anyHeap := by
+    (X ↦₆₄* List.replicate 524191 0#64) ⊢ (tagWords S ∗ ctxWords S) ∗ anyHeap := by
   subst hX
   have hsplit : List.replicate 524191 0#64 =
-      List.replicate 262047 0#64 ++ (List.replicate 65536 0#64 ++ (List.replicate 32768 0#64 ++
-        List.replicate 163840 0#64)) := by
+      List.replicate 415 0#64 ++ (List.replicate 65536 0#64 ++ (List.replicate 32768 0#64 ++
+        (List.replicate 32256 0#64 ++ (List.replicate 131072 0#64 ++ List.replicate 262144 0#64)))) := by
     simp only [List.replicate_append_replicate]
-  rw [hsplit, WordList.words_append, WordList.words_append, WordList.words_append]
+  rw [hsplit, WordList.words_append, WordList.words_append, WordList.words_append, WordList.words_append, WordList.words_append]
   simp only [List.length_replicate]
-  have b1 : S + 276824840#64 + BitVec.ofNat 64 (8 * 262047) = S + 278921216#64 := by
+  have b1 : S + 276824840#64 + BitVec.ofNat 64 (8 * 415) = S + 276828160#64 := by
     rw [BitVec.add_assoc]; rfl
-  have b2 : S + 278921216#64 + BitVec.ofNat 64 (8 * 65536) = S + 279445504#64 := by
+  have b2 : S + 276828160#64 + BitVec.ofNat 64 (8 * 65536) = S + 277352448#64 := by
     rw [BitVec.add_assoc]; rfl
-  rw [b1, b2]
-  unfold tagWords
+  have b3 : S + 277352448#64 + BitVec.ofNat 64 (8 * 32768) + BitVec.ofNat 64 (8 * 32256) = S + 277872640#64 := by
+    rw [BitVec.add_assoc, BitVec.add_assoc]; rfl
+  have b4 : S + 277872640#64 + BitVec.ofNat 64 (8 * 131072) = S + 278921216#64 := by
+    rw [BitVec.add_assoc]; rfl
+  rw [b1, b2, b3, b4]
+  unfold tagWords ctxWords
   refine entails_trans (sepConj_mono_left (entails_anyHeap _)) ?_
-  refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (entails_anyHeap _)))) ?_
+  refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (entails_anyHeap _))))) ?_
   exact entails_trans (Entails.of_eq (by ac_rfl)) (sepConj_mono_right (entails_anyHeap (anyHeap ∗ anyHeap)))
 
 /-- **The entry's cells from the carved window**: the window's zero words give the tenant's zero image (the
 dictionary's 64 words, the count word, the second dictionary's 64 words, its count word, the table, the side table),
-the tags' zero words, and the rest of the window. -/
-theorem cells_entry_tags (S : BitVec 64) :
+the zero words of its hole (the tags, the numbered walk's table, the open context), and the rest of the window. -/
+theorem cells_entry_ctx (S : BitVec 64) :
     ((S + BitVec.ofNat 64 dictOff) ↦₆₄* List.replicate winWords 0#64) ⊢
-      (cells S FrLpu.entry ∗ tagWords S) ∗ anyHeap := by
+      (cells S FrLpu.entry ∗ tagWords S ∗ ctxWords S) ∗ anyHeap := by
   have hsplit : List.replicate winWords 0#64 =
       List.replicate 32 0#64 ++ (List.replicate 1 0#64 ++ (List.replicate 31 0#64 ++
         (List.replicate 32 0#64 ++ (List.replicate 1 0#64 ++ (List.replicate 524191 0#64 ++
@@ -346,7 +354,7 @@ theorem cells_entry_tags (S : BitVec 64) :
     ((S + BitVec.ofNat 64 cntOff) ↦₆₄ 0#64) ∗ ((S + BitVec.ofNat 64 tblOff) ↦₆₄* List.replicate tblWords 0#64)) ∗
     (((S + BitVec.ofNat 64 dict2Off) ↦₃₂* List.replicate 64 0#32) ∗
     ((S + BitVec.ofNat 64 cnt2Off) ↦₆₄ 0#64) ∗
-      ((S + BitVec.ofNat 64 tbl2Off) ↦₆₄* List.replicate tbl2Words 0#64))) ∗ tagWords S) ∗ anyHeap
+      ((S + BitVec.ofNat 64 tbl2Off) ↦₆₄* List.replicate tbl2Words 0#64))) ∗ tagWords S ∗ ctxWords S) ∗ anyHeap
   rw [show List.replicate 1 0#64 = [0#64] from rfl, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp,
     pointsToWords64_cons, pointsToWords64_nil, sepConj_emp, show 2 * 32 = 64 from rfl]
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (entails_anyHeap _)))) ?_
@@ -358,7 +366,6 @@ open ConLecheX86.Prove.Cap16.ZeroSide (Area) in
 def tblArea (S : BitVec 64) (f : Img) : Area := ⟨S + BitVec.ofNat 64 tblOff, f.ws⟩
 
 open ConLecheX86.Prove.Cap16.ZeroSide (Area) in
-/-- The side table as one of the zero side's areas (Z8b): at `S + tbl2Off`, the image's words. -/
 def tbl2Area (S : BitVec 64) (f : Img) : Area := ⟨S + BitVec.ofNat 64 tbl2Off, f.ws2⟩
 
 /-- The dictionary's words: the part of the first tier the zero side does not touch. -/
@@ -373,7 +380,6 @@ theorem cnt_addr (S : BitVec 64) : S + 276824320#64 = S + BitVec.ofNat 64 cntOff
 /-- The table's address in `zsCE7`'s form (`S + oLpuTbl`). -/
 theorem tbl_addr (S : BitVec 64) : S + 281018368#64 = S + BitVec.ofNat 64 tblOff := rfl
 
-/-- The side table's address as (Z8b)'s `leaq W_LPU2(%r14), %rdi` computes it. -/
 theorem tbl2_addr (S : BitVec 64) : S + 297795584#64 = S + BitVec.ofNat 64 tbl2Off := rfl
 
 theorem cells_tiers (S : BitVec 64) (f : Img) : cells S f = cells1 S f ∗ cells2 S f := rfl
@@ -381,7 +387,6 @@ theorem cells_tiers (S : BitVec 64) (f : Img) : cells S f = cells1 S f ∗ cells
 theorem tblArea_n (S : BitVec 64) {f : Img} (hw : f.ws.length = tblWords) : (tblArea S f).n = 16777216 := by
   simp [tblArea, ConLecheX86.Prove.Cap16.ZeroSide.Area.n, hw, tblWords]
 
-/-- The byte count (Z8b) passes to `cap_zero_words` (`movl $C_LPU2_BYTES, %esi`) is the area's. -/
 theorem tbl2Area_n (S : BitVec 64) {f : Img} (hw : f.ws2.length = tbl2Words) : (tbl2Area S f).n = 4194304 := by
   simp [tbl2Area, ConLecheX86.Prove.Cap16.ZeroSide.Area.n, hw, tbl2Words]
 
@@ -456,11 +461,9 @@ theorem Acc.cnt {S : BitVec 64} {f : Img} (h : Acc S f) : WrOK (S + BitVec.ofNat
 theorem Acc.dict2 {S : BitVec 64} {f : Img} (h : Acc S f) :
     WrOK (S + BitVec.ofNat 64 dict2Off) (4 * f.dw2.length) := h.2.2.2.2.2.1
 
-/-- The access (Z8b)'s `movq $0` needs: the second count word is writable. -/
 theorem Acc.cnt2 {S : BitVec 64} {f : Img} (h : Acc S f) : WrOK (S + BitVec.ofNat 64 cnt2Off) 8 :=
   h.2.2.2.2.2.2.1
 
-/-- The access (Z8b)'s `cap_zero_words` call needs: the side table's bytes are writable. -/
 theorem Acc.tbl2 {S : BitVec 64} {f : Img} (h : Acc S f) : WrOK (tbl2Area S f).p (tbl2Area S f).n :=
   h.2.2.2.2.2.2.2.1
 
@@ -468,7 +471,6 @@ theorem Acc.tbl2 {S : BitVec 64} {f : Img} (h : Acc S f) : WrOK (tbl2Area S f).p
 theorem Acc.fit2 {S : BitVec 64} {f : Img} (h : Acc S f) : S.toNat + tbl2Off + 8 * tbl2Words ≤ 2 ^ 64 :=
   h.2.2.2.2.2.2.2.2
 
-/-- (Z8b)'s `Area.OK` from the clause's size, the access facts and an 8-aligned state block. -/
 theorem Acc.tbl2OK {fe : EnvV} {σ : RState} {S : BitVec 64} {f : Img} (h : Acc S f) (hok : OK fe σ f) :
     (tbl2Area S f).OK :=
   tbl2Area_OK hok.ws2Len h.al h.fit2

@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F10.FrMainPure
 import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.Prove.F9.ClCheck
-import ConLecheX86.Prove.F9.ClPartsEL
 import ConLecheX86.F2.Prove.F9.ClPartsELM
 import ConLecheX86.F2.Compose.Bridge.FrPreHcells
 import ConLecheX86.M1.Layout
@@ -34,10 +33,10 @@ open ConLecheX86.Check (CallArgs SliceOk)
 open ConLecheX86.Prove.F10.Hoist (HImg HCells HAcc depsA depsBytes)
 open ConLecheX86.F2.Prove.F10.Hoist (hoistV)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK GrantAcc zbytes padOf padOf_lt wr_from wr_at)
-open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK mapOf mapOf_is mapOf_full)
+open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK mapOf mapOf_is)
 open ConLecheX86.Model.Layout (W_S S_HOISTIX_BASE)
 open ConLecheX86.F2.Model.Layout (W_END W_SMALL_MIN)
-open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas zeroAreas_single at')
+open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')
 open_if_ns ConLecheX86.F2.Prove.F0.LayoutMap
 
 namespace ConLecheX86.F2.Compose.Bridge.FrPreHcellsM

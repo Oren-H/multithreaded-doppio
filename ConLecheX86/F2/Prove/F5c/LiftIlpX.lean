@@ -1,3 +1,4 @@
+-- Follows con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE) in part.
 import ConLecheX86.F2.Prove.F5c.LiftIlp
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.Prove.Store.StoreLemmas
@@ -29,7 +30,6 @@ import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.PinsC16.ReadSpec
@@ -47,6 +47,7 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 

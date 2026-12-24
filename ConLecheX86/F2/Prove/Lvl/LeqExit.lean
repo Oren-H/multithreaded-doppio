@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SubstMC
 import ConLecheX86.Prove.Lvl.LeqFacts
-import ConLecheX86Text.Lvl1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.Prove.Lvl.LeqSplit
@@ -78,7 +77,7 @@ theorem out_runs {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) {n : 
     Runs (Kraken.Labels.label! "lvl_leq_core__out") s (Tg V n x R ra t m) := by
   obtain ⟨hrsp, hal, h14, h15, hdf, hkept, hlo, hlim, hsa, hrd, hwr, hke⟩ := hfr
   obtain ⟨hpost, hacc⟩ := hst
-  have hcs : cSlack = 1048576 := rfl
+  have hcs : cSlack = 331776 := rfl
   have hr88 : s.regs.rsp.toBitVec.toNat + 88 < 2 ^ 64 := by
     have h1 := hlim
     rw [hrsp, BitVec.toNat_add, BitVec.toNat_ofNat] at h1

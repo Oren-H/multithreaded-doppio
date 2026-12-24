@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.PsLines2NmId
-import ConLecheX86.F2.Prove.F1.PsLines2NmTabs
+import ConLecheX86.F2.Prove.F1.PsLines2NmTables
 
 open Kraken.X64
 
@@ -22,7 +22,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 variable {V : Tables2} {W : RestView} [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem nr_tab_ns {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_tab_ns {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop}
     (g : Rd) (r10 : BitVec 64) (J : Nat) (sI : List UInt8) :
@@ -47,7 +47,7 @@ theorem nr_tab_ns {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
   have hlk : g.km.length = 1024 := hnam.lk
   have hlv : g.vm.length = 2048 := hnam.lv
   have hsl := slot_lt (k := 10) (by decide) (win x.L (off x.ls j + J))
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   generalize hw : win x.L (off x.ls j + J) = w at r0 hsl ⊢
   have hI1 : ((11400714819323198485#64 * w) >>> 54).toNat = slot 10 w := slot10_toNat w
   have a1 : RdOK (s.regs.r14.toBitVec + (11400714819323198485#64 * w) >>> 54 * 8#64 + 2162688#64) 8 := by
@@ -111,14 +111,14 @@ theorem nr_tab_ns {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
     · exact hm
 
 /-- What `miss` hands to the reader of the number. -/
-abbrev TabB_ns (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W))
+abbrev TabB_ns (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W))
     (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (r10 : BitVec 64) (J : Nat) (sI : List UInt8)
     (s : MachineData) : Prop :=
   NmIn LG room dc x t j p q g r10 sI s ∧ KdOK s none ∧ s.regs.rdi.toBitVec = (fldA x j J).p ∧
     s.regs.r9.toBitVec = BitVec.ofNat 64 (slot 10 (win x.L (off x.ls j + J)))
 
 set_option maxHeartbeats 4000000 in
-theorem nr_miss_ns {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_miss_ns {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop} (hgen : GenN LG room dc x R ra t j p q T)
     (g : Rd) (r10 : BitVec 64) (J : Nat) (sI : List UInt8) :

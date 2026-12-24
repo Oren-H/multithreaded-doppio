@@ -12,9 +12,7 @@ namespace ConLecheX86.F2.Prove.Nat.Big
 open ConLecheX86 ConLecheX86.Prove.Nat ConLecheX86.F2.Prove.Nat.Node
 open ConLecheX86.Prove.Nat.Node (maxNat opIdx opValue LimbCells BoolCells)
 open ConLecheX86.Pilot (AddResult natAddC)
-open ConLecheX86.Prove.Nat.Big (Fr FrameOK arena_split peel ite_cases refused_of_size ordCode_lt3
-  ordCode_one ordCode_le1 grant_e frame_of_entry opIdx_lt opIdx_inj ult2_false ult2_true beq0_false eq0_toNat shr_big
-  ult_false_le size_words shl_ok setw_ne6 ex3_intro lsp_split addr8 pow_ok shr_lt wpS_pure0 size_le noRO_out)
+open ConLecheX86.Prove.Nat.Big (Fr FrameOK arena_split peel ite_cases refused_of_size ordCode_lt3 ordCode_one ordCode_le1 frame_of_entry opIdx_lt opIdx_inj ult2_false ult2_true beq0_false eq0_toNat shr_big ult_false_le size_words shl_ok setw_ne6 ex3_intro lsp_split addr8 pow_ok shr_lt wpS_pure0 size_le noRO_out)
 open ConLecheX86.Prove.Exit
 
 set_option linter.unusedSectionVars false
@@ -22,14 +20,14 @@ set_option linter.unusedSectionVars false
 variable [XHost]
 
 theorem r_div {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 64)
-    (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts dg x R ra t).Region (binopC.Outcome (dg + 48) x R ra t) (.op .div) := by
+    (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (pl : Bool) :
+    (cuts dg x R ra t).Region (binopC.Outcome (dg + 48) x R ra t) (.op .div pl) := by
   xenter hk
   obtain ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hop, hbx, hargs, hacc, hW, hregs⟩ := hpre
   obtain ⟨⟨hok, hgen, hpay⟩, hlr, hbools, hn1, hn2, hl53⟩ := id hargs
   obtain ⟨hsa, hga, hwL⟩ := id hacc
   obtain ⟨hW, hG⟩ := id hW
-  obtain ⟨⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, h12, h13, hbp, hr8, hr9⟩ := id hregs
+  obtain ⟨⟨⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, -, -, hr9⟩, -⟩ := id hregs
   have hws := us_le hok
   have hB := hsa.2.1
   have hS : X86WP.WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
@@ -52,13 +50,13 @@ theorem r_div {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
   ·
     xcut (.dm .div (s.regs.rsi.toBitVec.toNat))
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hop, Or.inl rfl, hbx, hargs, hacc, ⟨hW, hG⟩,
-        ⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, rfl, by have := beq0_false (by assumption : (s.regs.rsi.toBitVec == 0#64) = false); dsimp only; omega, by have := beq0_false (by assumption : (s.regs.rcx.toBitVec == 0#64) = false); dsimp only; omega, hr8, hr9⟩
+        ⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, rfl, by have := beq0_false (by assumption : (s.regs.rsi.toBitVec == 0#64) = false); dsimp only; omega, by have := beq0_false (by assumption : (s.regs.rcx.toBitVec == 0#64) = false); dsimp only; omega, hr9⟩
     · simp only [CutMem, NodeCells, StoreCells2, LimbCells, BoolCells, frameTop] at hm ⊢
       xsep hm
   ·
     xcut (.dm .div (1))
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hop, Or.inl rfl, hbx, hargs, hacc, ⟨hW, hG⟩,
-        ⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, rfl, by have := eq0_toNat (by assumption : s.regs.rsi.toBitVec = 0#64); dsimp only; omega, by have := beq0_false (by assumption : (s.regs.rcx.toBitVec == 0#64) = false); dsimp only; omega, hr8, hr9⟩
+        ⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, rfl, by have := eq0_toNat (by assumption : s.regs.rsi.toBitVec = 0#64); dsimp only; omega, by have := beq0_false (by assumption : (s.regs.rcx.toBitVec == 0#64) = false); dsimp only; omega, hr9⟩
     · simp only [CutMem, NodeCells, StoreCells2, LimbCells, BoolCells, frameTop] at hm ⊢
       xsep hm
   ·
@@ -68,25 +66,25 @@ theorem r_div {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
   ·
     xcut (.dm .div (s.regs.rsi.toBitVec.toNat))
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hop, Or.inl rfl, hbx, hargs, hacc, ⟨hW, hG⟩,
-        ⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, rfl, by have := beq0_false (by assumption : (s.regs.rsi.toBitVec == 0#64) = false); dsimp only; omega, by have := ult2_false (by assumption : s.regs.rcx.toBitVec.ult 2#64 = false); dsimp only; omega, hr8, hr9⟩
+        ⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, rfl, by have := beq0_false (by assumption : (s.regs.rsi.toBitVec == 0#64) = false); dsimp only; omega, by have := ult2_false (by assumption : s.regs.rcx.toBitVec.ult 2#64 = false); dsimp only; omega, hr9⟩
     · simp only [CutMem, NodeCells, StoreCells2, LimbCells, BoolCells, frameTop] at hm ⊢
       xsep hm
   ·
     xcut (.dm .div (1))
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hop, Or.inl rfl, hbx, hargs, hacc, ⟨hW, hG⟩,
-        ⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, rfl, by have := eq0_toNat (by assumption : s.regs.rsi.toBitVec = 0#64); dsimp only; omega, by have := ult2_false (by assumption : s.regs.rcx.toBitVec.ult 2#64 = false); dsimp only; omega, hr8, hr9⟩
+        ⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, rfl, by have := eq0_toNat (by assumption : s.regs.rsi.toBitVec = 0#64); dsimp only; omega, by have := ult2_false (by assumption : s.regs.rcx.toBitVec.ult 2#64 = false); dsimp only; omega, hr9⟩
     · simp only [CutMem, NodeCells, StoreCells2, LimbCells, BoolCells, frameTop] at hm ⊢
       xsep hm
 
 theorem r_mod {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 64)
-    (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts dg x R ra t).Region (binopC.Outcome (dg + 48) x R ra t) (.op .mod) := by
+    (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (pl : Bool) :
+    (cuts dg x R ra t).Region (binopC.Outcome (dg + 48) x R ra t) (.op .mod pl) := by
   xenter hk
   obtain ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hop, hbx, hargs, hacc, hW, hregs⟩ := hpre
   obtain ⟨⟨hok, hgen, hpay⟩, hlr, hbools, hn1, hn2, hl53⟩ := id hargs
   obtain ⟨hsa, hga, hwL⟩ := id hacc
   obtain ⟨hW, hG⟩ := id hW
-  obtain ⟨⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, h12, h13, hbp, hr8, hr9⟩ := id hregs
+  obtain ⟨⟨⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, -, -, hr9⟩, -⟩ := id hregs
   have hws := us_le hok
   have hB := hsa.2.1
   have hS : X86WP.WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
@@ -118,13 +116,13 @@ theorem r_mod {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
   ·
     xcut (.dm .mod (s.regs.rsi.toBitVec.toNat))
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hop, Or.inr rfl, hbx, hargs, hacc, ⟨hW, hG⟩,
-        ⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, rfl, by have := beq0_false (by assumption : (s.regs.rsi.toBitVec == 0#64) = false); dsimp only; omega, by have := beq0_false (by assumption : (s.regs.rcx.toBitVec == 0#64) = false); dsimp only; omega, hr8, hr9⟩
+        ⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, rfl, by have := beq0_false (by assumption : (s.regs.rsi.toBitVec == 0#64) = false); dsimp only; omega, by have := beq0_false (by assumption : (s.regs.rcx.toBitVec == 0#64) = false); dsimp only; omega, hr9⟩
     · simp only [CutMem, NodeCells, StoreCells2, LimbCells, BoolCells, frameTop] at hm ⊢
       xsep hm
   ·
     xcut (.dm .mod (1))
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hop, Or.inr rfl, hbx, hargs, hacc, ⟨hW, hG⟩,
-        ⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, rfl, by have := eq0_toNat (by assumption : s.regs.rsi.toBitVec = 0#64); dsimp only; omega, by have := beq0_false (by assumption : (s.regs.rcx.toBitVec == 0#64) = false); dsimp only; omega, hr8, hr9⟩
+        ⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, rfl, by have := eq0_toNat (by assumption : s.regs.rsi.toBitVec = 0#64); dsimp only; omega, by have := beq0_false (by assumption : (s.regs.rcx.toBitVec == 0#64) = false); dsimp only; omega, hr9⟩
     · simp only [CutMem, NodeCells, StoreCells2, LimbCells, BoolCells, frameTop] at hm ⊢
       xsep hm
   ·
@@ -134,13 +132,13 @@ theorem r_mod {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
   ·
     xcut (.dm .mod (s.regs.rsi.toBitVec.toNat))
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hop, Or.inr rfl, hbx, hargs, hacc, ⟨hW, hG⟩,
-        ⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, rfl, by have := beq0_false (by assumption : (s.regs.rsi.toBitVec == 0#64) = false); dsimp only; omega, by have := ult2_false (by assumption : s.regs.rcx.toBitVec.ult 2#64 = false); dsimp only; omega, hr8, hr9⟩
+        ⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, rfl, by have := beq0_false (by assumption : (s.regs.rsi.toBitVec == 0#64) = false); dsimp only; omega, by have := ult2_false (by assumption : s.regs.rcx.toBitVec.ult 2#64 = false); dsimp only; omega, hr9⟩
     · simp only [CutMem, NodeCells, StoreCells2, LimbCells, BoolCells, frameTop] at hm ⊢
       xsep hm
   ·
     xcut (.dm .mod (1))
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hop, Or.inr rfl, hbx, hargs, hacc, ⟨hW, hG⟩,
-        ⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, rfl, by have := eq0_toNat (by assumption : s.regs.rsi.toBitVec = 0#64); dsimp only; omega, by have := ult2_false (by assumption : s.regs.rcx.toBitVec.ult 2#64 = false); dsimp only; omega, hr8, hr9⟩
+        ⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, rfl, by have := eq0_toNat (by assumption : s.regs.rsi.toBitVec = 0#64); dsimp only; omega, by have := ult2_false (by assumption : s.regs.rcx.toBitVec.ult 2#64 = false); dsimp only; omega, hr9⟩
     · simp only [CutMem, NodeCells, StoreCells2, LimbCells, BoolCells, frameTop] at hm ⊢
       xsep hm
 
@@ -153,19 +151,19 @@ theorem r_dm {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 64
   obtain ⟨⟨hok, hgen, hpay⟩, hlr, hbools, hn1, hn2, hl53⟩ := id hargs
   obtain ⟨hsa, hga, hwL⟩ := id hacc
   obtain ⟨hW, hG⟩ := id hW
-  obtain ⟨⟨i1, hp1, hik1, hv1, hc1⟩, ⟨i2, hp2, hik2, hv2, hc2⟩, h12, hm1, hk2, hr8, hr9⟩ := id hregs
+  obtain ⟨⟨i1, hp1, ⟨hik1, ht1⟩, hv1, hc1⟩, ⟨i2, hp2, ⟨hik2, ht2⟩, hv2, hc2⟩, h12, hm1, hk2, hr9⟩ := id hregs
   have hws := us_le hok
   have hB := hsa.2.1
   have hS : X86WP.WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
   have hk1 := slice_len hik1
   have hk2' := slice_len hik2
+  simp only [CutMem, NodeCells, LimbCells]
   xrun hk
   · have hle := ult_false_le (by assumption :
       s.regs.r9.toBitVec.ult (s.regs.r12.toBitVec + s.regs.rcx.toBitVec + 1#64) = false)
     rw [hr9] at hle
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hle
     have hfit : mm + s.regs.rcx.toBitVec.toNat + 1 ≤ x.lsp.length := by omega
-    simp only [CutMem, NodeCells, LimbCells]
     rw [lsp_split x.L x.lsp mm (by omega)]
     xcallH (divA_meets hdiv) with (⟨t.regs.r15.toBitVec, x.img.us, i1, s.regs.rsi.toBitVec.toNat, i2,
       s.regs.rcx.toBitVec.toNat, (x.L, x.L + BitVec.ofNat 64 (8 * mm), x.lsp.take mm, x.lsp.drop mm), ⟨by omega, by omega⟩⟩ : A2 DvZ)
@@ -180,8 +178,8 @@ theorem r_dm {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 64
     case hargs =>
       simp only [divAC, arenaC, lendC, pullC, divMk, natDivC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
-      refine ⟨hp1, ofNat_slice_len hik1, hp2, ofNat_slice_len hik2, hr8, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hc1, hc2⟩
-      · rw [hr8]; exact addr8 h12
+      refine ⟨hp1, ofNat_slice_len hik1, hp2, ofNat_slice_len hik2, trivial, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hc1, hc2⟩
+      · exact addr8 h12
       all_goals (simp only [A2.a, A2.b, View.limbsAt_length, List.length_take, List.length_drop]; omega)
     case hend => intro _ _ _ h; exact h.elim
     case hacc =>

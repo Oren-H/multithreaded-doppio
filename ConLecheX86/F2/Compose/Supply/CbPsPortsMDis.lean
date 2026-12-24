@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.CbPsPortsM
 import ConLecheX86.F2.Compose.Bridge.WTgParts
@@ -14,6 +14,9 @@ import ConLecheX86.F2.Compose.Closed.PartPos
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
+import ConLecheX86.F2.Prove.Lvl.SubstMText
+import ConLecheX86.F2.Prove.Kept.LeqvPut
+import ConLecheX86.F2.Prove.Kept.LeqvGet
 
 open Kraken.X64
 
@@ -29,18 +32,18 @@ open ConLecheX86.F2.Compose (Views)
 namespace ConLecheX86.F2.Compose.Supply.CbPsPortsMDis
 
 theorem lvl_equiv_whole_of_placements_allM_closed : ∀ [XHost]
-    [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] (_V : Views)
+    [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] (_V : Views)
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     {k_eqv k_simp k_leq k_succ k_max k_imax k_zero k_get k_put k_subst : Nat},
-    XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv k_eqv → XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify k_simp →
-    XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText k_leq → XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc k_succ →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax k_max → XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax k_imax →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k_zero → XInfixAt ConLecheX86.Text.F2.fn.leqv_get k_get →
-    XInfixAt ConLecheX86.Text.F2.fn.leqv_put k_put → XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst_m k_subst →
+    XInfixAt ConLecheX86.Text.Version26.fn.lvl_equiv k_eqv → XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify k_simp →
+    XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText k_leq → XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lsucc k_succ →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lmax k_max → XInfixAt ConLecheX86.Text.Version26.fn.st_mk_limax k_imax →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero k_zero → XInfixAt ConLecheX86.Text.F2.fn.leqv_get k_get →
+    XInfixAt ConLecheX86.Text.F2.fn.leqv_put k_put → XInfixAt ConLecheX86.Text.Version26.fn.lvl_subst_m k_subst →
     ∀ (n : Nat), (ConLecheX86.F2.Prove.F7.lvlEquivC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) n).Meets 0
       (Kraken.Labels.label! "lvl_equiv") := by
   intro _ _ _ M L2 L _ _ _ _ _ _ _ _ _ _ p_eqv p_simp p_leq p_ls p_lm p_li p_lz p_get p_put p_su n
-  obtain ⟨_, p_gf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
+  obtain ⟨_, p_gf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
   refine ConLecheX86.F2.Compose.Bridge.LvlM.lvl_equiv_meetsK_closedM M L (fun vi0 => ?_) n
   have hgf := ConLecheX86.F2.Prove.Store.GenFix.st_gen_fix_meets_f2 p_gf
@@ -62,12 +65,12 @@ theorem lvl_equiv_whole_of_placements_allM_closed : ∀ [XHost]
     (ConLecheX86.F2.Compose.Bridge.B11.mkLMaxVC_of_native G nmax)
     (ConLecheX86.F2.Compose.Bridge.B11.mkLIMaxVC_of_native G nimax)
   have hcore := ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq.split_llq p_leq hsimp hsubst hzero hsucc hmax himax
-  exact ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq.equiv_llq p_eqv
+  exact ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq.equiv_llq p_leq p_eqv
     (ConLecheX86.F2.Prove.Kept.LeqvGet.leqv_get_meets_f2 p_get)
     (ConLecheX86.F2.Prove.Kept.LeqvPut.leqv_put_meets_f2 p_put) hsimp hcore
 
 theorem pos_tierOfM [XHost]
-    [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (M : LMap) (V : Views)
     (huni : (ConLecheX86.F2.Prove.F11.NestN.uniKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0
       (Kraken.Labels.label! "ib_nest_uniform"))

@@ -1,6 +1,6 @@
 # _start.s: the start code of the binary. The kernel enters the process here.
 #
-# It reads the command line (leap FILE [--work-gib N]), opens FILE and reads it to its end into fresh memory, maps
+# It reads the command line (doppio FILE [--work-gib N]), opens FILE and reads it to its end into fresh memory, maps
 # a fresh work region, calls cl_parse, gives the input's memory back, calls cl_fold with the same arguments, prints
 # "verdict <n>" and exits with <n>: 0 ACCEPT, 1 REJECT, 2 DECLINE, 3 NO_CLAIM. A failure of its own prints a line
 # and the usage on the standard error and exits with 125.
@@ -11,7 +11,7 @@
 # were the whole. `read` is therefore never called with the length 0.
 #
 # Every instruction here is in Kraken's syntax and on the list of allowed instructions; Lean reads this file
-# (Leap/Start/Text.lean) as it reads the checker's. The six system calls are the routines of os.s (os_openat,
+# (Doppio/Start/Text.lean) as it reads the checker's. The six system calls are the routines of os.s (os_openat,
 # os_read, os_mmap, os_madvise, os_write, os_exit), which this file calls with the kernel's own argument
 # registers (rdi, rsi, rdx, r10, r8, r9).
 #

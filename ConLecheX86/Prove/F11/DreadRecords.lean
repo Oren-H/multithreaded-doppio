@@ -1,4 +1,4 @@
--- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.F11.Tmaj
 import ConLecheX86.Prove.F11.G4T.MinorSlotSpec
@@ -10,8 +10,7 @@ open Kraken.X64
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
-open ConLecheX86.Prove.F11.G4T.MinorSlot (ihWords u32s SlotFits slotCellsRO slotArrRO RdCellsRO
-  lends_SlotCells lends_RdCells)
+open ConLecheX86.Prove.F11.G4T.MinorSlot (ihWords u32s SlotFits slotCellsRO slotArrRO RdCellsRO)
 
 namespace ConLecheX86.Prove.F11.Dread
 

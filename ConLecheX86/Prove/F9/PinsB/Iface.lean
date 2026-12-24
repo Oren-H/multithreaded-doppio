@@ -23,7 +23,7 @@ namespace ConLecheX86.Prove.F9.PinsB
 def LimitCell (S lim : BitVec 64) : SepProp := (S + 56#64) ↦₆₄ lim
 
 /-- R0 `C_STACK_SLACK`. -/
-def cSlack : Nat := 1048576
+def cSlack : Nat := 331776
 
 /-- The H area: 4096 u32 slots at `S + 8192` (R0 `S_BIH`). -/
 def HCells (S : BitVec 64) (hs : List (BitVec 32)) : SepProp := X86WP.Heap.pointsToWords32 (S + 8192#64) hs
@@ -188,25 +188,8 @@ theorem findV_isSome_findN {st : Store} {V : EnvV} {env : Env} (hV : EnvOKV st V
     (hd : st.decodeN n = some N) : (V.findV st n).isSome = (findN st V N).isSome := by
   rw [findV_isSome_iff hV hd, findN_isSome hV.decode N]
 
-/-- `env_find`'s answer register: nonzero exactly when the view's lookup finds a record. -/
-theorem find_rax {st : Store} {V : EnvV} {img : StoreImg} {e : EnvImg} {n : Handle} {rax rdx : BitVec 64}
-    (hr : EnvRep st V img e)
-    (h : match V.findV st n with
-      | none => rax = 0#64 ∧ rdx = 0#64
-      | some c => CRecAt e c rax rdx) : (rax = 0#64) ↔ (V.findV st n).isSome = false := by
-  revert h
-  cases V.findV st n with
-  | none => intro h; simp [h.1]
-  | some c => intro h; simp [CRecAt.rax_ne_zero hr h]
-
 /-- `testq %rax, %rax; setne`: the bit is the lookup's presence. -/
 theorem setnz_of {r : BitVec 64} {b : Bool} (h : r = 0#64 ↔ b = false) : (!(r == 0#64)) = b := by
   cases b <;> by_cases hr : r = 0#64 <;> simp_all
-
-/-- The bit `b` set into a zeroed register, read as `eax` and zero-extended (`setne; movl`). -/
-theorem bit_reg (b : Bool) :
-    BitVec.setWidth 64 (BitVec.setWidth 32 ((0#64).replaceLow (BitVec.ofNat 8 b.toNat))) =
-      if b then 1#64 else 0#64 := by
-  cases b <;> decide
 
 end ConLecheX86.Prove.F9.PinsB

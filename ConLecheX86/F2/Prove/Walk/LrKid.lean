@@ -1,5 +1,10 @@
 import ConLecheX86.F2.Prove.Walk.LrBase
-import ConLecheX86.F2.Prove.Walk.GoMApp
+import ConLecheX86.F2.Prove.Walk.GoMAppLem
+import ConLecheX86.F2.Prove.Walk.GoMAppFc
+import ConLecheX86.F2.Prove.Walk.GoMAppFv
+import ConLecheX86.F2.Prove.Walk.GoMAppFw
+import ConLecheX86.F2.Prove.Walk.GoMAppAv
+import ConLecheX86.F2.Prove.Walk.GoMAppA
 import ConLecheX86.F2.Prove.F9.LpOut
 
 open Kraken.X64
@@ -8,6 +13,8 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.F2.Prove.Walk.GoM (frame3 frame5 stack_kid any_absorb grow_trans)
+
+open ConLecheX86.F2.Prove.Walk.Wn (keyN slotN)
 
 namespace ConLecheX86.F2.Prove.Walk.Lr
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
@@ -46,8 +53,8 @@ structure Given (V : Tables2) (Λ : LvSide) (dm dd : Nat) (x : LrArgs V Λ) (t :
 
 /-- The callees of the walk at every reservation. -/
 structure CalleesL (V : Tables2) (Λ : LvSide) (dm : Nat) : Prop extends CalleesM V dm where
-  rev : ∀ dd, (goMC V dm true dd).Meets dd (Kraken.Labels.label! "inst_rev_go_m")
-  lc : ∀ dd, Pin.MeetsPin (lcC V Λ dm dd) dd (Kraken.Labels.label! "inst_lr_lc")
+  rev : ∀ dd, (GoN.goRC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_go_n")
+  lc : ∀ dd, (lcC V Λ dm dd).Meets dd (Kraken.Labels.label! "inst_lr_lc")
 
 /-- The answer of `inst_lr_lc` on a closed child with level names is the child's. -/
 theorem kid_of_lp {x : LrArgs V Λ} {st : Store} {κ : Kd} (hd : st.decodeE κ.c = some κ.E) (hl : st.hasLP κ.c = true)
@@ -79,24 +86,24 @@ theorem lc_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : SepP
     {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop} {Ex : Int64 → MachineData → Prop} {P : SepProp}
     (htgt : ∀ m, Satisfies P m → ∀ pr, @TargetIs _ (.mk aw) tgt { s with dmem := m } pr
       (Kraken.Labels.label! "inst_lr_lc").toBitVec)
-    (hin : InL x t s σ.depth c.gen κ.rb κ.d) (hdi : s.regs.rdi.toBitVec.toNat = κ.c)
+    (hin : InL x t s σ.depth κ.rb κ.d) (hdi : s.regs.rdi.toBitVec.toNat = κ.c)
     (hc : LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec c) (hdec : c.st.decodeE κ.c = some κ.E)
     (hlp : c.st.hasLP κ.c = true) (hcut : lbrCut c.st κ.c κ.d = true)
-    (hmem : P ⊢ frameL x t ra dd κ σ.depth ∗ (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c (cw x κ.d) ∗ R))
+    (hmem : P ⊢ frameL x t ra dd κ σ.depth ∗ (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∗ R))
     (hex : ∀ st, PostL V Λ dm dd x R ra t st → Ex st.pc st.data)
-    (hret : ∀ (s' : MachineData) (c' : LSt V Λ), InL x t (Pin.afterPin s s') σ.depth c'.gen κ.rb κ.d →
-      Ans x t.regs.r15.toBitVec t.regs.r14.toBitVec κ c.st c' (Pin.afterPin s s').regs.rax.toBitVec.toNat →
-      wpS rest Q Ex (Pin.afterPin s s') (Satisfies (frameL x t ra dd κ σ.depth ∗
-        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c' (cw x κ.d) ∗ R)))) :
+    (hret : ∀ (s' : MachineData) (c' : LSt V Λ), InL x t (afterCall s s') σ.depth κ.rb κ.d →
+      Ans x t.regs.r15.toBitVec t.regs.r14.toBitVec κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat →
+      wpS rest Q Ex (afterCall s s') (Satisfies (frameL x t ra dd κ σ.depth ∗
+        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c' ∗ R)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
   obtain ⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hg⟩ := hin
   obtain ⟨hP, -, -, -, -, -, -, hlim, hrsp⟩ := id G.args
-  obtain ⟨hsa, hva, hw, hr, hla⟩ := id G.acc
+  obtain ⟨hsa, hva, hw, hr, hwt, hla⟩ := id G.acc
   have hdd := G.dd64
   have hal := G.al
   have hstk := G.stk
-  have hroom := hrsp hg
-  simp only [MachineData.noMem] at hroom hsa hva hla
+  have hroom := hrsp.2
+  simp only [MachineData.noMem] at hroom hsa hva hwt hla
   have hj : σ.depth ≤ 40 := by cases σ <;> decide
   have hj8 : σ.depth % 16 = 8 := by cases σ <;> decide
   obtain ⟨W, hW⟩ := frameL_room x t ra κ σ hdd (by omega)
@@ -110,22 +117,26 @@ theorem lc_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : SepP
     rw [hdi]; rfl
   · rintro ra' a s' ⟨h1, h2, h3, h4, -⟩
     exact ⟨h1, h2, h3, h4⟩
-  · refine ⟨own_pre hP hc h12 h13, ?_, ?_, ?_, ?_, hlim, ?_⟩
+  · refine ⟨own_pre hP hc h12 (by
+        show κ.E.looseBVarsBounded (s.regs.rbp.toBitVec.toNat + x.vs.length) = true
+        rw [hbp]; exact Expr.looseBVarsBounded_mono (Nat.le_add_right _ _) (cut_bounded hc.ok.wf hdec hcut)), ?_, ?_, ?_, ?_, hlim, ?_⟩
     · show s.regs.rdi.toBitVec.toNat < _
       rw [hdi]; exact handle_lt32 hc.ok.wf hdec
     · show c.st.decodeE s.regs.rdi.toBitVec.toNat = _
       rw [hdi]; exact hdec
     · show c.st.hasLP s.regs.rdi.toBitVec.toNat = _
       rw [hdi]; exact hlp
-    · show x.lim.toNat ≤ (s.regs.rsp.toBitVec - 8#64).toNat + 48
+    · show x.lim.toNat ≤ (s.regs.rsp.toBitVec - 8#64).toNat + 720
       rw [hrs]; omega
     · show (s.regs.rsp.toBitVec - 8#64).toNat + 48 + dm ≤ dd - σ.depth - 8 + x.lim.toNat
       rw [hrs]; omega
-  · refine ⟨?_, ?_, hw, hr, ?_⟩
+  · refine ⟨?_, ?_, hw, hr, ?_, ?_⟩
     · show StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec c.img
       rw [h14, h15]; exact hsa.of_grow hc.grow
     · show V.acc s.regs.r14.toBitVec c.vi
       rw [h14]; exact hc.vacc
+    · show WrOK (s.regs.r14.toBitVec + _) _
+      rw [h14]; exact hwt
     · show Λ.acc s.regs.r15.toBitVec s.regs.r14.toBitVec c.li
       rw [h14, h15]; exact hc.lacc
   · refine entails_trans hmem ?_
@@ -140,9 +151,9 @@ theorem lc_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : SepP
   · intro ra' a' s' h1 h2 h3 h4 hm'
     refine hex ⟨s', a'⟩ (lr_exh h1 (h2.trans h14) (h3.trans h15) h4 (A := anyHeap ∗ W) ?_)
     rw [sepConj_assoc]; exact hm'
-  · intro s' c' hA h13'
+  · intro s' c' hA
     refine wpS_conseq (fun m hm => Satisfies.mono ?_ hm)
-      (hret s' c' ⟨hsp, hbx, hbp, h12, h13', h14, h15, rfl, hg⟩ (by rw [← h14, ← h15]; exact hA))
+      (hret s' c' ⟨hsp, hbx, hbp, h12, h13, h14, h15, rfl, hg⟩ (by rw [← h14, ← h15]; exact hA))
     rw [hW, hsp, h14, h15, sepConj_assoc]
     refine sepConj_mono_right ?_
     rw [sepConj_left_comm]
@@ -154,24 +165,25 @@ theorem go_at {dm dd : Nat} (ih : LrBelow V Λ dm dd) {x : LrArgs V Λ} {R : Sep
     {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop} {Ex : Int64 → MachineData → Prop} {P : SepProp}
     (htgt : ∀ m, Satisfies P m → ∀ pr, @TargetIs _ (.mk aw) tgt { s with dmem := m } pr
       (Kraken.Labels.label! "inst_lr_go").toBitVec)
-    (hin : InL x t s σ.depth c.gen κ.rb κ.d) (hdi : s.regs.rdi.toBitVec.toNat = κ.c)
+    (hin : InL x t s σ.depth κ.rb κ.d) (hdi : s.regs.rdi.toBitVec.toNat = κ.c)
     (hc : LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec c) (hdec : c.st.decodeE κ.c = some κ.E)
-    (hlp : c.st.hasLP κ.c = true) (hcut : lbrCut c.st κ.c κ.d = false) (hdl : κ.d < satLbr)
-    (hmem : P ⊢ frameL x t ra dd κ σ.depth ∗ (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c (cw x κ.d) ∗ R))
+    (hlp : c.st.hasLP κ.c = true) (hcut : lbrCut c.st κ.c κ.d = false) (hD : Done x t c.st κ σ) (hdl : κ.d < satLbr)
+    (hmem : P ⊢ frameL x t ra dd κ σ.depth ∗ (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∗ R))
     (hex : ∀ st, PostL V Λ dm dd x R ra t st → Ex st.pc st.data)
-    (hret : ∀ (s' : MachineData) (c' : LSt V Λ), InL x t (Pin.afterPin s s') σ.depth c'.gen κ.rb κ.d →
-      Ans x t.regs.r15.toBitVec t.regs.r14.toBitVec κ c.st c' (Pin.afterPin s s').regs.rax.toBitVec.toNat →
-      wpS rest Q Ex (Pin.afterPin s s') (Satisfies (frameL x t ra dd κ σ.depth ∗
-        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c' (cw x κ.d) ∗ R)))) :
+    (hret : ∀ (s' : MachineData) (c' : LSt V Λ), InL x t (afterCall s s') σ.depth κ.rb κ.d →
+      Ans x t.regs.r15.toBitVec t.regs.r14.toBitVec κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat →
+      wpS rest Q Ex (afterCall s s') (Satisfies (frameL x t ra dd κ σ.depth ∗
+        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c' ∗ R)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
   obtain ⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hg⟩ := hin
-  obtain ⟨hP, -, -, -, -, -, -, hlim, hrsp⟩ := id G.args
-  obtain ⟨hsa, hva, hw, hr, hla⟩ := id G.acc
+  obtain ⟨hP, -, hEx, -, -, -, -, hlim, hrsp⟩ := id G.args
+  have hbd : κ.E.looseBVarsBounded (κ.d + x.vs.length) = true := kid_fits hEx hP.fits hD hc.ext hdec
+  obtain ⟨hsa, hva, hw, hr, hwt, hla⟩ := id G.acc
   have hdd := G.dd64
   have hal := G.al
   have hstk := G.stk
-  have hroom := hrsp hg
-  simp only [MachineData.noMem] at hroom hsa hva hla
+  have hroom := hrsp.2
+  simp only [MachineData.noMem] at hroom hsa hva hwt hla
   have hj : σ.depth ≤ 40 := by cases σ <;> decide
   have hj8 : σ.depth % 16 = 8 := by cases σ <;> decide
   obtain ⟨W, hW⟩ := frameL_room x t ra κ σ hdd (by omega)
@@ -185,7 +197,9 @@ theorem go_at {dm dd : Nat} (ih : LrBelow V Λ dm dd) {x : LrArgs V Λ} {R : Sep
     rw [hdi, hbp]; rfl
   · rintro ra' a s' ⟨h1, h2, h3, h4, -⟩
     exact ⟨h1, h2, h3, h4⟩
-  · refine ⟨own_pre hP hc h12 h13, ?_, ?_, ?_, ?_, ?_, ?_, hlim, ?_⟩
+  · refine ⟨own_pre hP hc h12 (by
+        show κ.E.looseBVarsBounded (s.regs.rbp.toBitVec.toNat + x.vs.length) = true
+        rw [hbp]; exact hbd), ?_, ?_, ?_, ?_, ?_, ?_, hlim, ?_⟩
     · show s.regs.rdi.toBitVec.toNat < _
       rw [hdi]; exact handle_lt32 hc.ok.wf hdec
     · show c.st.decodeE s.regs.rdi.toBitVec.toNat = _
@@ -196,16 +210,17 @@ theorem go_at {dm dd : Nat} (ih : LrBelow V Λ dm dd) {x : LrArgs V Λ} {R : Sep
       rw [hbp]; exact hdl
     · show lbrCut c.st s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat = false
       rw [hdi, hbp]; exact hcut
-    · show cw x κ.d = kd48 x.k s.regs.rbp.toBitVec.toNat
-      rw [hbp]
-    · intro _
-      show (s.regs.rsp.toBitVec - 8#64).toNat + 48 + dm ≤ dd - σ.depth - 8 + x.lim.toNat
+    · show s.regs.r13.toBitVec = keyN 0 s.regs.rbp.toBitVec.toNat x.gen.toNat
+      rw [hbp]; exact h13
+    · show x.lim.toNat ≤ (s.regs.rsp.toBitVec - 8#64).toNat + 48 ∧ (s.regs.rsp.toBitVec - 8#64).toNat + 48 + dm ≤ dd - σ.depth - 8 + x.lim.toNat
       rw [hrs]; omega
-  · refine ⟨?_, ?_, hw, hr, ?_⟩
+  · refine ⟨?_, ?_, hw, hr, ?_, ?_⟩
     · show StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec c.img
       rw [h14, h15]; exact hsa.of_grow hc.grow
     · show V.acc s.regs.r14.toBitVec c.vi
       rw [h14]; exact hc.vacc
+    · show WrOK (s.regs.r14.toBitVec + _) _
+      rw [h14]; exact hwt
     · show Λ.acc s.regs.r15.toBitVec s.regs.r14.toBitVec c.li
       rw [h14, h15]; exact hc.lacc
   · refine entails_trans hmem ?_
@@ -220,9 +235,9 @@ theorem go_at {dm dd : Nat} (ih : LrBelow V Λ dm dd) {x : LrArgs V Λ} {R : Sep
   · intro ra' a' s' h1 h2 h3 h4 hm'
     refine hex ⟨s', a'⟩ (lr_exh h1 (h2.trans h14) (h3.trans h15) h4 (A := anyHeap ∗ W) ?_)
     rw [sepConj_assoc]; exact hm'
-  · intro s' c' hA h13'
+  · intro s' c' hA
     refine wpS_conseq (fun m hm => Satisfies.mono ?_ hm)
-      (hret s' c' ⟨hsp, hbx, hbp, h12, h13', h14, h15, rfl, hg⟩ (by rw [← h14, ← h15]; exact hA))
+      (hret s' c' ⟨hsp, hbx, hbp, h12, h13, h14, h15, rfl, hg⟩ (by rw [← h14, ← h15]; exact hA))
     rw [hW, hsp, h14, h15, sepConj_assoc]
     refine sepConj_mono_right ?_
     rw [sepConj_left_comm]
@@ -243,48 +258,49 @@ theorem r_kl {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (c
     intro s' c' hin' hA
     xrun hk
     first
-    | xcut (.kw .f κ c.st c' (Pin.afterPin s s').regs.rax.toBitVec.toNat)
-    | xcut (.kw .a κ c.st c' (Pin.afterPin s s').regs.rax.toBitVec.toNat)
-    | xcut (.kw .t κ c.st c' (Pin.afterPin s s').regs.rax.toBitVec.toNat)
-    | xcut (.kw .b κ c.st c' (Pin.afterPin s s').regs.rax.toBitVec.toNat)
-    | xcut (.kw .u κ c.st c' (Pin.afterPin s s').regs.rax.toBitVec.toNat)
-    | xcut (.kw .v κ c.st c' (Pin.afterPin s s').regs.rax.toBitVec.toNat)
-    | xcut (.kw .w κ c.st c' (Pin.afterPin s s').regs.rax.toBitVec.toNat)
-    | xcut (.kw .x κ c.st c' (Pin.afterPin s s').regs.rax.toBitVec.toNat)
+    | xcut (.kw .f κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat)
+    | xcut (.kw .a κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat)
+    | xcut (.kw .t κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat)
+    | xcut (.kw .b κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat)
+    | xcut (.kw .u κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat)
+    | xcut (.kw .v κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat)
+    | xcut (.kw .w κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat)
+    | xcut (.kw .x κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat)
     · exact ⟨hin', rfl, hdone, hA⟩
     · exact hm
 
-/-- **The call of `inst_rev_go_m` at a place**, up to the state behind it. -/
+/-- **The call of `inst_rev_go_n` at a place**, up to the state behind it. -/
 theorem rev_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : SepProp} {ra : Int64} {t s : MachineData}
     (G : Given V Λ dm dd x t) (σ : Site) {κ : Kd} {c : LSt V Λ}
     {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop} {Ex : Int64 → MachineData → Prop} {P : SepProp}
     (htgt : ∀ m, Satisfies P m → ∀ pr, @TargetIs _ (.mk aw) tgt { s with dmem := m } pr
-      (Kraken.Labels.label! "inst_rev_go_m").toBitVec)
-    (hin : InL x t s σ.depth c.gen κ.rb κ.d) (hdi : s.regs.rdi.toBitVec.toNat = κ.c) (hdl : κ.d < satLbr)
+      (Kraken.Labels.label! "inst_rev_go_n").toBitVec)
+    (hin : InL x t s σ.depth κ.rb κ.d) (hdi : s.regs.rdi.toBitVec.toNat = κ.c) (hdl : κ.d < satLbr)
     (hc : LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec c) (hdec : c.st.decodeE κ.c = some κ.E)
-    (hlp : c.st.hasLP κ.c = false) (hcut : lbrCut c.st κ.c κ.d = false)
-    (hmem : P ⊢ frameL x t ra dd κ σ.depth ∗ (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c (cw x κ.d) ∗ R))
+    (hlp : c.st.hasLP κ.c = false) (hcut : lbrCut c.st κ.c κ.d = false) (hD : Done x t c.st κ σ)
+    (hmem : P ⊢ frameL x t ra dd κ σ.depth ∗ (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∗ R))
     (hex : ∀ st, PostL V Λ dm dd x R ra t st → Ex st.pc st.data)
-    (hret : ∀ (s' : MachineData) (c' : LSt V Λ), InL x t (afterCall s s') σ.depth c'.gen κ.rb κ.d →
+    (hret : ∀ (s' : MachineData) (c' : LSt V Λ), InL x t (afterCall s s') σ.depth κ.rb κ.d →
       Ans x t.regs.r15.toBitVec t.regs.r14.toBitVec κ c.st c' (afterCall s s').regs.rax.toBitVec.toNat →
       wpS rest Q Ex (afterCall s s') (Satisfies (frameL x t ra dd κ σ.depth ∗
-        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c' (cw x κ.d) ∗ R)))) :
+        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c' ∗ R)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
   obtain ⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hg⟩ := hin
-  obtain ⟨hP, -, -, -, -, -, -, hlim, hrsp⟩ := id G.args
-  obtain ⟨hsa, hva, hw, hr, hla⟩ := id G.acc
+  obtain ⟨hP, -, hEx, -, -, -, -, hlim, hrsp⟩ := id G.args
+  have hbd : κ.E.looseBVarsBounded (κ.d + x.vs.length) = true := kid_fits hEx hP.fits hD hc.ext hdec
+  obtain ⟨hsa, hva, hw, hr, hwt, hla⟩ := id G.acc
   have hdd := G.dd64
   have hal := G.al
   have hstk := G.stk
-  have hroom := hrsp hg
-  simp only [MachineData.noMem] at hroom hsa hva hla
+  have hroom := hrsp.2
+  simp only [MachineData.noMem] at hroom hsa hva hwt hla
   have hj : σ.depth ≤ 40 := by cases σ <;> decide
   have hj8 : σ.depth % 16 = 8 := by cases σ <;> decide
   obtain ⟨W, hW⟩ := frameL_room x t ra κ σ hdd (by omega)
   have hrs : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - σ.depth - 8 := by
     rw [hsp]; bv_omega
   refine rev_call (j := σ.depth) (x := x) (c := c) (κ := κ) (t := t.noMem) (F := W ∗ R) (cal.rev _) htgt (by omega) hdd ?_ ?_ hdf hP ?_ ?_ hdi hbp hdl
-    h13 hdec hlp hcut hlim ?_ ?_ ?_ ?_
+    h13 hdec hlp hcut hbd hlim ?_ ?_ ?_ ?_ ?_
   · refine entails_trans hmem ?_
     rw [hW, hsp, h14, h15, sepConj_assoc]
     refine sepConj_mono_right ?_
@@ -293,10 +309,12 @@ theorem rev_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : Sep
   · have e : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - σ.depth := by rw [hsp]; bv_omega
     rw [e]; omega
   · show StoreAcc2 _ _ _ ∧ _
-    rw [h14, h15]; exact ⟨hsa, hva, hw, hr, hla⟩
+    rw [h14, h15]; exact ⟨hsa, hva, hw, hr, hwt, hla⟩
   · rw [h14, h15]; exact hc
   · intro _
     show (s.regs.rsp.toBitVec - 8#64).toNat + 48 + dm ≤ _
+    rw [hrs]; omega
+  · show dm ≤ _ ∧ dm ≤ (s.regs.rsp.toBitVec - 8#64).toNat
     rw [hrs]; omega
   · exact stack_kid (j := σ.depth + 8) hstk (by omega) hdd (by rw [hsp]; bv_omega) |> fun h => by
       rwa [show dd - (σ.depth + 8) = dd - σ.depth - 8 by omega] at h
@@ -304,9 +322,9 @@ theorem rev_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : Sep
     subst h1
     refine hex ⟨s', _⟩ (lr_exh ConLecheX86.Prove.Exit.GiveUp.exhausted (h2.trans h14) (h3.trans h15) h4 (A := anyHeap ∗ W) ?_)
     rw [sepConj_assoc]; exact hm'
-  · intro s' c' hA hgen
+  · intro s' c' hA
     refine wpS_conseq (fun m hm => Satisfies.mono ?_ hm)
-      (hret s' c' ⟨hsp, hbx, hbp, h12, by rw [hgen]; exact h13, h14, h15, rfl, hg⟩ (by rw [← h14, ← h15]; exact hA))
+      (hret s' c' ⟨hsp, hbx, hbp, h12, h13, h14, h15, rfl, hg⟩ (by rw [← h14, ← h15]; exact hA))
     rw [hW, hsp, h14, h15, sepConj_assoc]
     refine sepConj_mono_right ?_
     rw [sepConj_left_comm]

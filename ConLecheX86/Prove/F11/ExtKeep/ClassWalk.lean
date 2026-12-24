@@ -161,11 +161,4 @@ theorem dkx_classMajors (hT : KeepsExtTop T) (mode : CheckMode) (fe : EnvV) (p :
   | cons key keys ih => unfold classMajors; dkY
 scoped macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_classMajors)
 
-/-- **`checkBlockClasses` extends the store**, with the tier's law and nothing else: the
-shape read, every class key made checkable, every key resolved to a major, and the one-class-per-member
-test. -/
-theorem dkx_checkBlockClasses (hT : KeepsExtTop T) (mode : CheckMode) (fe : EnvV) (p : BlockShape)
-    (params : List Handle) : DKX (@checkBlockClasses RState T.I mode fe p params) := by
-  unfold checkBlockClasses; dkY
-
 end ConLecheX86.Prove.F11.ExtKeep.ClassWalk

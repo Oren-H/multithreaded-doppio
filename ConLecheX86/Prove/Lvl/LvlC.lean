@@ -67,7 +67,7 @@ structure LArgs (V : Tables) where
 def LCells (V : Tables) (B S : BitVec 64) (img : StoreImg) (vi : V.Img) (lim : BitVec 64) : SepProp :=
   StoreCells B S img ∗ V.cells S vi ∗ ((S + 56#64) ↦₆₄ lim)
 
-abbrev cSlack : Nat := 1048576
+abbrev cSlack : Nat := 331776
 
 /-- **What a level call leaves besides its value**: the image of the new state, the change confined to the store
 and `lsimp`. -/
@@ -110,47 +110,10 @@ def LArg (σ : RState) (r : BitVec 64) : Prop := r.toNat < 2 ^ 32 ∧ (σ.store.
 
 /-! ## The contracts -/
 
-/-- **`lvl_simplify(edi u) -> eax`**: `simplifyLH u` (the memo `lsimp` at the call's key; on a miss the walk and
-ONE row); `rax` the result, zero-extended, a level handle of `Level.simplify` of `u`'s decode. Guarded. -/
-def simpC (V : Tables) : Contract (LArgs V) :=
-  lvC V 0 (fun x t => LArg x.σ t.regs.rdi.toBitVec) (fun t => simplifyLH t.regs.rdi.toBitVec.toNat)
-    (fun t σ σ' r s => s.regs.rax.toBitVec.toNat = r ∧ ∃ l, σ.store.decodeL t.regs.rdi.toBitVec.toNat = some l ∧
-      σ'.store.decodeL r = some (Level.simplify l))
-
-/-- `combiningLH` at the decode of its first handle (`Level.combining`'s recursion index). -/
-def combLH (a b : Handle) : RM Handle := do
-  match (← get).store.decodeL a with
-  | some la => combiningLH la a b
-  | none => throw .exhausted
-
-/-- **`lvl_combining(edi a, esi b) -> eax`**: `combiningLH` (`Level.combining` on two handles; interns the `max`
-node and the `succ` chain); `rax` the result, a level handle of `Level.combining` of the decodes. Unguarded:
-16 bytes (`rbx`, a maker's return cell). -/
-def combC (V : Tables) : Contract (LArgs V) :=
-  lvC V 16 (fun x t => LArg x.σ t.regs.rdi.toBitVec ∧ LArg x.σ t.regs.rsi.toBitVec)
-    (fun t => combLH t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat)
-    (fun t σ σ' c s => s.regs.rax.toBitVec.toNat = c ∧ ∃ la lb, σ.store.decodeL t.regs.rdi.toBitVec.toNat = some la ∧
-      σ.store.decodeL t.regs.rsi.toBitVec.toNat = some lb ∧ σ'.store.decodeL c = some (Level.combining la lb))
-
 /-- The answer code of the comparisons: `1` some true, `0` some false, `2` none. -/
 def ocode : Option Bool → Nat
   | some true => 1
   | some false => 0
   | none => 2
-
-def leqCoreC (V : Tables) : Contract (LArgs V) :=
-  lvC V 0 (fun x t => LArg x.σ t.regs.rdi.toBitVec ∧ LArg x.σ t.regs.rsi.toBitVec ∧
-      t.regs.rdx.toBitVec.toInt.natAbs + t.regs.rcx.toBitVec.toNat % 2 ^ 32 < 2 ^ 63)
-    (fun t => leqCoreLH (t.regs.rcx.toBitVec.toNat % 2 ^ 32) t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat
-      t.regs.rdx.toBitVec.toInt)
-    (fun _ _ _ o s => s.regs.rax.toBitVec.toNat = ocode o)
-
-/-- **`lvl_leq(edi u, esi v) -> eax`**: `leqLH u v` (both sides simplified, then `leqCoreLH` at
-`Level.defaultFuel`); `rax` its code. Unguarded: 32 bytes (`rbx`, `rbp`, 8 of padding, the return cell of
-`lvl_simplify`), then a tail jump to `lvl_leq_core`. -/
-def leqC (V : Tables) : Contract (LArgs V) :=
-  lvC V 32 (fun x t => LArg x.σ t.regs.rdi.toBitVec ∧ LArg x.σ t.regs.rsi.toBitVec)
-    (fun t => leqLH t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat)
-    (fun _ _ _ o s => s.regs.rax.toBitVec.toNat = ocode o)
 
 end ConLecheX86.Prove.Lvl.LvlC

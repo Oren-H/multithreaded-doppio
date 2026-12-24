@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutSpecM
 import ConLecheX86.F2.Prove.F0.LayoutJoinM
 import ConLecheX86.Prove.F0.LayoutCells
+import ConLecheX86.F2.Prove.F0.LayoutCellsM
+import ConLecheX86.F2.Store.Views2
 
 open Kraken.X64
 
@@ -24,9 +26,10 @@ def sideWordsT (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) 
 
 def sideZerosT : List Nat := [S_T2M_COUNT, S_T1M_COUNT, S_IR_K48]
 
-/-- The two side tables' used prefixes: `2 ^ lg` zero words each. -/
+/-- The two side tables' used prefixes, `2 ^ lg` zero words each, and T1M's bits right below the arena. -/
 def sideAreasT (M : LMap) (inl : Nat) : List (Nat × Nat) :=
-  [(M.t2m, 8 * 2 ^ lgT2M M inl), (M.t1m, 8 * 2 ^ lgT1M M inl)]
+  [(M.t2m, 8 * 2 ^ lgT2M M inl), (M.t1m, 8 * 2 ^ lgT1M M inl),
+   (M.arena - ConLecheX86.F2.Prove.F0.LayoutMap.T1B_BYTES, ConLecheX86.F2.Prove.F0.LayoutMap.T1B_BYTES)]
 
 /-- **The side tables' share of the stage-5 frame.** -/
 def SideLay (M : LMap) (W : BitVec 64) (inl : Nat) : SepProp :=
@@ -36,9 +39,13 @@ def SideLay (M : LMap) (W : BitVec 64) (inl : Nat) : SepProp :=
 theorem sideAreasT_words (M : LMap) (W : BitVec 64) (inl : Nat) :
     zeroAreas W (sideAreasT M inl) =
       ((at' W M.t2m ↦₆₄* List.replicate (2 ^ lgT2M M inl) 0) ∗
-        (at' W M.t1m ↦₆₄* List.replicate (2 ^ lgT1M M inl) 0)) := by
-  rw [ConLecheX86.Prove.F0.Layout.words64_zero, ConLecheX86.Prove.F0.Layout.words64_zero]
-  simp only [sideAreasT, zeroAreas, sepConj_emp]
+        (at' W M.t1m ↦₆₄* List.replicate (2 ^ lgT1M M inl) 0) ∗
+        X86WP.Heap.pointsToWords32 (at' W (M.arena - ConLecheX86.F2.Prove.F0.LayoutMap.T1B_BYTES))
+          (List.replicate ConLecheX86.Prove.Store.bitWords 0#32)) := by
+  rw [ConLecheX86.Prove.F0.Layout.words64_zero, ConLecheX86.Prove.F0.Layout.words64_zero,
+    ConLecheX86.F2.Prove.F0.LayoutCellsM.words32H_zero]
+  simp only [sideAreasT, zeroAreas, sepConj_emp, at', BitVec.ofNat_eq_ofNat, BitVec.add_zero]
+  rfl
 
 end ConLecheX86.F2.Compose.FrPost
 

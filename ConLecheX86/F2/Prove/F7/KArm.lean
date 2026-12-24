@@ -42,10 +42,4 @@ def LZeroSlot (V : KView) : Prop :=
   ∀ fe st img hs, StoreImgOK2 st img → V.hOK fe st hs →
     hs.length = 4096 ∧ st.index[Node.l .zero]? = some (hs.getD 66 0#32).toNat
 
-omit [XHost] in
-theorem LZeroSlot.of_hOK {V : KView}
-    (h : ∀ fe st hs, V.hOK fe st hs → hs.length = 4096 ∧ st.index[Node.l .zero]? = some (hs.getD 66 0#32).toNat) :
-    LZeroSlot V :=
-  fun fe st _ hs _ hh => h fe st hs hh
-
 end ConLecheX86.F2.Prove.F7

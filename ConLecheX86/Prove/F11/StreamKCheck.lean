@@ -722,10 +722,4 @@ theorem kc_meets_code (V : ShapeV) {k : Nat} (hk : XInfixAt StreamKCheckCode.cod
       | .done => r_done hk V x shw ow R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk, hkin⟩ hmem
 
-theorem ib_stream_k_check_meets (V : ShapeV) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F11Stream1.fn.ib_stream_k_check k)
-    (hrk : (rkC V).Meets 0 (Kraken.Labels.label! "ib_rec_k_expected")) :
-    (kcC V).Meets 0 (Kraken.Labels.label! "ib_stream_k_check") :=
-  kc_meets_code V (StreamKCheckCode.code_eq_text ▸ hk) hrk
-
 end ConLecheX86.Prove.F11.StreamKCheck

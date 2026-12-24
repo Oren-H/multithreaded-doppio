@@ -92,7 +92,7 @@ def kRestLbv [XHost] {L2 : Lim2} (V : KView) (K : KeptKRel L2 V) (L : KeptLbv L2
     SepProp :=
   V.T.cells S x.tv ∗ V.envCells S B x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗
     (ConLecheX86.Prove.Kept.XCells S (K.xi x.kept) ∗ ConLecheX86.Prove.Kept.PairCells S (K.pi x.kept) ∗
-      ConLecheX86.Prove.Kept.LGCells S (K.li x.kept) ∗ ConLecheX86.Prove.Store.T1MCells S (K.t1m x.kept) ∗
+      ConLecheX86.F2.Prove.Kept.PairHome.HCells S (K.hi x.kept) ∗ ConLecheX86.Prove.Kept.LGCells S (K.li x.kept) ∗ ConLecheX86.Prove.Store.T1MCells S (K.t1m x.kept) ∗
       ConLecheX86.Prove.Store.T2MCells S (K.t2m x.kept) ∗ L.krest S B x.kept)
 
 def frameK [XHost] {L2 : Lim2} (V : KView) (K : KeptKRel L2 V) (L : KeptLbv L2 V K) (S B : BitVec 64) (x : KImg V) (φ : Nat)
@@ -119,7 +119,7 @@ theorem post_join [XHost] {L2 : Lim2} {V : KView} {K : KeptKRel L2 V} (L : KeptL
     (h14 : r14 = S) (h15 : r15 = B) (x x' : KImg V) (ws' : List (BitVec 64))
     (himg : x'.img = x.img) (htv : x'.tv = x.tv) (henv : x'.env = x.env) (hhs : x'.hs = x.hs)
     (hlbv : L.lbvI x'.kept = ⟨(L.lbvI x.kept).base, ws'⟩)
-    (hxi : K.xi x'.kept = K.xi x.kept) (hpi : K.pi x'.kept = K.pi x.kept)
+    (hxi : K.xi x'.kept = K.xi x.kept) (hpi : K.pi x'.kept = K.pi x.kept) (hhi : K.hi x'.kept = K.hi x.kept)
     (hli : K.li x'.kept = K.li x.kept) (ht1 : K.t1m x'.kept = K.t1m x.kept) (ht2 : K.t2m x'.kept = K.t2m x.kept)
     (hkrest : ∀ S B, L.krest S B x'.kept = L.krest S B x.kept)
     (lim : BitVec 64) (φ : Nat) (e : Bool) (M : SepProp) :
@@ -128,7 +128,7 @@ theorem post_join [XHost] {L2 : Lim2} {V : KView} {K : KeptKRel L2 V} (L : KeptL
       KCells V S B x' ∗ KnotWords S lim φ e ∗ emp ∗ M := by
   subst h14 h15
   simp only [KCells, StoreCells2, KnotWords, LimitCell, frameK, kRestLbv, storeRest,
-    himg, htv, henv, hhs, K.cells, L.cells, hlbv, hxi, hpi, hli, ht1, ht2, hkrest,
+    himg, htv, henv, hhs, K.cells, L.cells, hlbv, hxi, hpi, hhi, hli, ht1, ht2, hkrest,
     emp_sepConj, sepConj_assoc]
   simp only [sepConj_assoc, sepConj_comm, sepConj_left_comm]
   all_goals exact entails_refl _
@@ -136,13 +136,13 @@ theorem post_join [XHost] {L2 : Lim2} {V : KView} {K : KeptKRel L2 V} (L : KeptL
 /-! ## The bridge -/
 
 theorem kgeom_refl (V : KView) (x : KImg V) : KGeom V x x :=
-  ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
+  ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
 
 /-- The image with new kept tables keeps the knot's geometry, when the view's own `keptGeom` holds of the two (what
 `KeptLbv.back` gives for a write-back of LBV's words). -/
 theorem kgeom_kept (V : KView) (x : KImg V) (k' : V.Kept) (h : V.keptGeom x.kept k') :
     KGeom V x ⟨x.img, x.tv, x.env, k', x.hs⟩ :=
-  ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, h⟩
+  ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, h⟩
 
 theorem isSome_dec {st : Store} (hwf : st.WF) {h : Handle} (hl : LiveE st h) : (st.decodeE h).isSome := by
   obtain ⟨E, hE⟩ := StreamClosed.dec_of_view hwf hl
@@ -161,7 +161,7 @@ theorem closedK_of {T : TierI} {L2 : Lim2} {K : KeptKRel L2 T.V} (L : KeptLbv L2
   intro y t m R hargs hacc _
   obtain ⟨h14, h15, ⟨hrdi, hrsi, hla, hlb⟩, hrep, -, -, hslack, hneed⟩ := hargs
   have hneed' : y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hslack' : y.lo.toNat + 1048576 ≤ y.lim.toNat := hslack
+  have hslack' : y.lo.toNat + 331776 ≤ y.lim.toNat := hslack
   obtain ⟨hka, -, harea⟩ := hacc
   have hkept : T.V.keptOK y.fe y.x.img y.x.kept y.σ := hrep.2.2.2.2
   obtain ⟨hlen0, hfit0, hok0⟩ := L.ok hkept
@@ -182,7 +182,7 @@ theorem closedK_of {T : TierI} {L2 : Lim2} {K : KeptKRel L2 T.V} (L : KeptLbv L2
   ·
     refine ⟨?_, ?_, harea, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]; exact RdOK.of_wr (WrOK.sub hka.1.1 56 8 (by decide))
     · show (L.lbvI y.x.kept).acc t.noMem.regs.r14.toBitVec
@@ -199,9 +199,9 @@ theorem closedK_of {T : TierI} {L2 : Lim2} {K : KeptKRel L2 T.V} (L : KeptLbv L2
     rw [sepConj_assoc]
     refine pure_elim ?_
     rintro ⟨hlen, hok⟩
-    obtain ⟨k', hkept', hgeom, hxi, hpi, hli, ht1, ht2, hlbv, hkrest⟩ := L.back ws' hkept hlen hok
+    obtain ⟨k', hkept', hgeom, hxi, hpi, hhi, hli, ht1, ht2, hlbv, hkrest⟩ := L.back ws' hkept hlen hok
     refine entails_trans (post_join L h14 h15 y.x ⟨y.x.img, y.x.tv, y.x.env, k', y.x.hs⟩ ws'
-      rfl rfl rfl rfl hlbv hxi hpi hli ht1 ht2 hkrest y.lim y.φ y.e _) ?_
+      rfl rfl rfl rfl hlbv hxi hpi hhi hli ht1 ht2 hkrest y.lim y.φ y.e _) ?_
     exact Entails.sepExists_right b (Entails.sepExists_right y.σ
       (Entails.sepExists_right ⟨y.x.img, y.x.tv, y.x.env, k', y.x.hs⟩
         (Entails.sepExists_right y.φ (SepProp.pure_intro
@@ -211,11 +211,5 @@ theorem closedK_of {T : TierI} {L2 : Lim2} {K : KeptKRel L2 T.V} (L : KeptLbv L2
     intro _ _; trivial
   ·
     intro _ _ he; exact he
-
-theorem ib_stream_closed_meetsK {T : TierI} {L2 : Lim2} {K : KeptKRel L2 T.V} (L : KeptLbv L2 T.V K) {nd : Nat} (hnd : 32 ≤ nd)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_stream_closed k)
-    (hhlb : hasLooseBVarInC.Meets 0 (Kraken.Labels.label! "has_loose_bvar_in")) :
-    (closedK T nd).Meets 0 (Kraken.Labels.label! "ib_stream_closed") :=
-  closedK_of L hnd (StreamClosed.ib_stream_closed_meets hk hhlb)
 
 end ConLecheX86.F2.Prove.F11.StreamClosedK

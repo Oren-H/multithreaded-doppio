@@ -18,8 +18,6 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4T.FieldsOf
-import ConLecheX86.Prove.F11.Nest.EForm
 
 open Kraken.X64
 
@@ -35,7 +33,7 @@ open_if_ns ConLecheX86.Prove.F11.G4T.FieldsOf.EC
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T ConLecheX86.Prove.F11.G4T.FieldsOf
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4T.FieldsOf
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbClassFieldsOf (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbClassFieldsOf (code)
 open ConLecheX86.Link.Ind.Facts (ExprOpsAux.tagOf_apply ExprOpsAux.viewFVarTy_apply ExprOpsAux.tagV)
 
 section RegionsE
@@ -130,7 +128,7 @@ theorem r_occE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
     case hacc =>
       refine ⟨?_, ?_⟩
       · simp only [ConLecheX86.Prove.F11.G4T.FieldsOf.callEntry_r15']
-        rw [h15, hB]; exact RdOK.of_wr hkaH.1.2.1
+        rw [h15, hB]; exact hkaH.1.2.1
       · simp only [ConLecheX86.Prove.F11.G4T.FieldsOf.callEntry_r14']
         rw [h14, hS]; exact ConLecheX86.Prove.F11.G4T.FieldsOf.roomAcc_mono hra hrtop hroom.le2
     case hstk =>

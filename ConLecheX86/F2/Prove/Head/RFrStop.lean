@@ -61,7 +61,7 @@ theorem lab_frStop {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
   obtain ⟨hal, hlo, harea⟩ := h.stk h.rsp hnpu
   obtain ⟨h8, hu2, hu3, hu6, hS32, hx32, hK32⟩ := proj_words h.rep.1 hfr.v
   obtain ⟨hs2, hxh, hxl⟩ := ConLecheX86.Prove.F7.WhnfCore.proj_kids h.rep.1.wf hfr.v
-  have hlv : LiveE g.σ.store g.s.t := live_of_clo hclo
+  have hlv : LiveE g.σ.store g.s.t := live_of_dec hclo
   have hmo : g.w.mode = BitVec.ofNat 64 g.s.mode := h.hw.mode
   have hlo8 := hfr.made.lo; have hhi := hfr.made.hi; have hal' := hfr.made.al; have hwh := hfr.wf.hi
   simp only [Area.recLo, Area.recHi] at hlo8 hwh
@@ -108,7 +108,7 @@ theorem lab_frStop {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
     obtain ⟨h8', hu2', -, -, -, -, -⟩ := proj_words h3.1 hv'
     obtain ⟨h64, hi64⟩ := proj_field h3.1 hv'
     have hacc' : KAcc (KView.withEnv W) y.S y.B x' := hacc.of_geom h4
-    have hB' : WrOK s.regs.r15.toBitVec (4 * x'.img.us.length) := h15 ▸ hacc'.1.2.1
+    have hB' : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := h15 ▸ hacc'.1.2.1
     have hK8 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 7 < x'.img.us.length := by rw [hKw]; have h9 : g.s.A.fK g.s.mode + 8 ≤ x'.img.us.length := h8'; omega
     have hK2 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 2 < x'.img.us.length := by omega
     simp only [KAt, HwC, AreaC, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq]

@@ -21,16 +21,15 @@ open ConLeche ConLecheX86.Model ConLecheX86.Prove.F11
 open_if_ns ConLecheX86.F2.Prove.F11
 
 /-- **The resolve equation at one state** `s`, at the tier `Tier.theTier L` of any whole view: the fast resolve check
-and the arms' `resolveAt` run to the same result at `s`, under `WF2`, `EnvOKV`, the R bits at a boundary view,
-`WkOK` and a live handle. -/
+and the arms' `resolveAt` run to the same result at `s`, under `WF2`, `EnvOKV`, `WkOK` and a live handle. -/
 theorem hwalk_theTier [X86WP.XHost] {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) :
     ∀ (fe : EnvV) (e : Handle) (s : RState) (env : Env), s.store.WF2 → EnvOKV s.store fe env →
-      (fe.ovl = [] → ConLecheX86.Link.ResOK env s.store) → WkOK s.store fe.wk →
+      WkOK s.store fe.wk →
       ConLecheX86.Prove.F7.LiveE s.store e →
       ConLecheX86.F2.Prove.F9.Resolve.cvResolveKR (ConLecheX86.F2.Compose.Tier.theTierR L) fe e s
         = ConLecheX86.Model.Arms.resolveAtR (ConLecheX86.F2.Compose.Tier.theTierR L).core
             (ConLecheX86.F2.Compose.Tier.theColdM3 L2) fe e s := by
-  intro fe e s env hwf2 henv hR hwk hlive
+  intro fe e s env hwf2 henv hwk hlive
   by_cases ho : fe.ovl.isEmpty = true
   ·
     have hL : ConLecheX86.F2.Prove.F9.Resolve.cvResolveKR (ConLecheX86.F2.Compose.Tier.theTierR L) fe e s
@@ -73,7 +72,7 @@ theorem hwalk_theTier [X86WP.XHost] {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.W
     rw [hb] at hrun
     have hc : ConLecheX86.Model.constsResolveH s.store fe (natLitH s.store fe fe.wk) (litFlagsH s.store fe fe.wk) e
         = some (resolves env E) :=
-      ConLecheX86.F2.Prove.F9.PinsC.rwConstsResolveH_eq hwf2 henv hR hN hS hd
+      ConLecheX86.F2.Prove.F9.PinsC.rwConstsResolveH_eq hwf2 henv (fun h => absurd (by rw [h]; rfl) ho) hN hS hd
     have hRt : ConLecheX86.Model.Arms.resolveAtR (ConLecheX86.F2.Compose.Tier.theTierR L).core
         (ConLecheX86.F2.Compose.Tier.theColdM3 L2) fe e s
         = (match ConLecheX86.Model.resMarkH s.store fe (natLitH s.store fe fe.wk) (litFlagsH s.store fe fe.wk) e with
@@ -92,21 +91,10 @@ theorem hwalk_theTier [X86WP.XHost] {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.W
 
 /-! ## The tier law `CcvRes` and its one discharge -/
 
-/-- **Two `EnvOKV` of one view name one environment** (the field `decode`). -/
-theorem envOKV_unique {st : Store} {fe : EnvV} {env env' : Env} (h : EnvOKV st fe env)
-    (h' : EnvOKV st fe env') : env' = env := by
-  have h1 := h.decode
-  have h2 := h'.decode
-  rw [h1] at h2
-  exact (Option.some.inj h2).symm
-
-/-- **`CcvRes T`**: at every state the tier's view represents, the four facts the walk equation needs: the store is
-well formed (`WF2`), the well-known words name their names, and the view denotes an environment whose R bits are
-sound at a boundary view (M3k's `Store.ResOK`; M4a's `Link.ResOK` is the same proposition,
-`CrHrun.resOK_of_storeResOK`). -/
+/-- **`CcvRes T`**: at every state the tier's view represents, the three facts the walk equation needs: the store is
+well formed (`WF2`), the well-known words name their names, and the view denotes an environment. -/
 def CcvRes (T : ConLecheX86.F2.Prove.F11.TierI) : Prop :=
   ∀ (fe : EnvV) (x : ConLecheX86.F2.Prove.F7.KImg T.V) (σ : RState), ConLecheX86.F2.Prove.F7.KRep T.V fe x σ →
-    σ.store.WF2 ∧ WkOK σ.store fe.wk ∧
-      ∃ env, EnvOKV σ.store fe env ∧ (fe.ovl = [] → ConLecheX86.Model.Store.ResOK env σ.store)
+    σ.store.WF2 ∧ WkOK σ.store fe.wk ∧ ∃ env, EnvOKV σ.store fe env
 
 end ConLecheX86.F2.Compose.Closed.HmeqWalk

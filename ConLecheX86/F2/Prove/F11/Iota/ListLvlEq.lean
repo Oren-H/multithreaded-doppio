@@ -158,7 +158,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Iota.ListLvlEq.cod
     case hend =>
       intro ra' a' s' hg' hm'
       refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibKW.out_end_of T hg' h14' h15' hkept ?_))
-      repeat (first | exact hm' | replace hm' := any_absorb hm')
+      repeat (first | with_reducible exact hm' | replace hm' := any_absorb hm')
     case hregs =>
       simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [hoffA, hoffB]
@@ -214,16 +214,6 @@ theorem ll_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Iota.ListLv
   simp only [cuts2]
   simp only [listLvlEqCA, ibKW, ibWC, ibC, sigLLA, memRegion_zero, emp_sepConj] at hmem
   xsep hmem
-
-omit [XHost] in
-theorem code_eq_text : ConLecheX86.Prove.F11.Iota.IotaPartsRel.code ++ ConLecheX86.Prove.F11.Iota.ListLvlEq.code ++
-    ConLecheX86.Prove.F11.Iota.ListAnnEq.code =
-    ConLecheX86.Text.F2.fn.ib_iota_parts_rel := by rfl
-
-theorem ib_list_lvl_eq_meetsA {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_iota_parts_rel k)
-    (hlv : (@lvlEqC _ T.V T.I fuelTop).Meets 0 (Kraken.Labels.label! "ib_lvl_eq")) :
-    (listLvlEqCA T 0).Meets 0 (Kraken.Labels.label! "ib_list_lvl_eq") :=
-  ll_meets_code T (XInfixAt.append_right (XInfixAt.append_left (code_eq_text ▸ hk))) hlv
 
 end ConLecheX86.F2.Prove.F11.Iota.ListLvlEq
 

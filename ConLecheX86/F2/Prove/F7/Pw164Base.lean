@@ -1,6 +1,4 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.PropPwM
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.G7aSpec
 import ConLecheX86.F2.Prove.F7.KEnv
 import ConLecheX86.F2.Prove.F7.PropPwLsubSpec
@@ -8,6 +6,7 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Gen.OpenIf
 import X86WP.Loop.Tactic
+import ConLecheX86.Hand.Lx.UlsCode
 
 open Kraken.X64
 

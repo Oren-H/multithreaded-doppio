@@ -36,7 +36,7 @@ def RdC (S : BitVec 64) (g : Rd) : SepProp :=
     ((S + 2162688#64) ↦₆₄* g.km) ∗ (X86WP.Heap.pointsToWords32 (S + 2195456#64) g.vm) ∗
     ((S + 2359296#64) ↦₆₄* g.kl) ∗ (X86WP.Heap.pointsToWords32 (S + 2392064#64) g.vl) ∗
     ((S + 2424832#64) ↦₆₄ g.nimg) ∗ ((S + 2424840#64) ↦₆₄ g.pimg) ∗ ((S + 2424848#64) ↦₃₂ g.noff) ∗
-    ((S + 2424852#64) ↦₃₂ g.last) ∗ ((S + 2424856#64) ↦₃₂ g.pnam) ∗ ((S + 2424888#64) ↦₆₄ g.lim)
+    ((S + 2424852#64) ↦₃₂ g.last) ∗ ((S + 2424856#64) ↦₃₂ g.pnam) ∗ ((S + 2424888#64) ↦₆₄ g.lim) ∗ MkCells S g.macc g.mn g.ml
 
 omit [XHost] in
 theorem rdB_saved (S : BitVec 64) (g : Rd) : RdB S g = (memRegion (S + 2424860#64) 4 ∗ memRegion (S + 2424864#64) 8 ∗
@@ -52,6 +52,7 @@ theorem rdB_saved (S : BitVec 64) (g : Rd) : RdB S g = (memRegion (S + 2424860#6
   rw [e]
   generalize memRegion (S + 2424860#64) 4 = A1; generalize memRegion (S + 2424864#64) 8 = A2
   generalize memRegion (S + 2424872#64) 8 = A3; generalize memRegion (S + 2424880#64) 8 = A4
+  generalize MkCells S g.macc g.mn g.ml = D
   ac_rfl
 
 /-- The loop's memory from the open one: the handles `hs` and the rest of the buffer, the three saved words in any state. -/

@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.F2.Prove.F11.StreamPreModel
 import ConLecheX86.F2.Prove.F11.G4Callees
@@ -91,7 +90,7 @@ macro_rules
   | `(tactic| xdrop2 $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-! ## `ib_stream_pre` -/
@@ -331,17 +330,6 @@ theorem stream_pre_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.
   exact (cutsP T nd x R ra t).runs_label
     (fun | .entry => p_entry T hk nd nc na nr nu hX hA hC hU hnd hSorry x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_stream_pre_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_rec_ty_check k)
-    (nd nc na nr nu : Nat)
-    (hX : (closedK T nc).Meets 0 (Kraken.Labels.label! "ib_stream_closed"))
-    (hA : (allLPK T na).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
-    (hC : (constsResolveK T nr).Meets 0 (Kraken.Labels.label! "consts_resolve"))
-    (hU : (ConLecheX86.F2.Prove.F9.Resolve.unresDC T nu).Meets 0 (Kraken.Labels.label! "unres_class"))
-    (hnd : 32 + nc ≤ nd ∧ 32 + na ≤ nd ∧ 32 + nr ≤ nd ∧ nu ≤ nd)
-    (hSorry : ∀ fe x σ, KRep T.V fe x σ → ConLecheX86.Prove.F9.Uc.SorryLive σ.store fe.wk) :
-    (streamPreIC T nd).Meets 0 (Kraken.Labels.label! "ib_stream_pre") :=
-  stream_pre_meets_code T (ConLecheX86.F2.Prove.F11.StreamRecTyCode.code_eq_text ▸ hk) nd nc na nr nu hX hA hC hU hnd hSorry
 
 end Pre
 
@@ -600,20 +588,6 @@ theorem rule_agree_meets_code {k : Nat} (hk : XInfixAt StreamRulesCheckCode.code
   exact (cutsA T nd x R ra t).runs_label
     (fun | .entry => a_entry T hk nd np hP hI hD hnd x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-omit [XHost] in
-set_option maxRecDepth 1000000 in
-theorem rules_check_code_f2 :
-    ConLecheX86.Text.F2.fn.ib_stream_rules_check = ConLecheX86.Text.F11Stream1.fn.ib_stream_rules_check := rfl
-
-theorem ib_rule_agree_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_stream_rules_check k)
-    (nd np : Nat)
-    (hP : (streamPreIC T np).Meets 0 (Kraken.Labels.label! "ib_stream_pre"))
-    (hI : (inferC T.V T.K knotFuel).Meets 0 (Kraken.Labels.label! "infer"))
-    (hD : (defeqC T.V T.K knotFuel).Meets 0 (Kraken.Labels.label! "defeq"))
-    (hnd : 32 + np ≤ nd) :
-    (ruleAgreeIC T nd).Meets 0 (Kraken.Labels.label! "ib_rule_agree") :=
-  rule_agree_meets_code T (StreamRulesCheckCode.code_eq_text ▸ rules_check_code_f2 ▸ hk) nd np hP hI hD hnd
 
 end Agree
 

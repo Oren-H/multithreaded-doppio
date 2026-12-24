@@ -11,7 +11,7 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 namespace ConLecheX86.Prove.F11.StreamRulesShape
 
 open ConLecheX86.Prove.F11 ConLecheX86.Model ConLecheX86.Model.Ind
-open ConLecheX86.Prove.F11.StreamRulesShapeCode (code code_eq_text)
+open ConLecheX86.Prove.F11.StreamRulesShapeCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 /-! ## The model's side -/
@@ -339,12 +339,5 @@ theorem rules_shape_meets_code {k : Nat} (hk : XInfixAt code k) :
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-/-- **`ib_stream_rules_shape`, the pinned text**, placed anywhere in any host program, meets
-`rsC`. -/
-theorem ib_stream_rules_shape_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F11Stream1.fn.ib_stream_rules_shape k) :
-    rsC.Meets 0 (Kraken.Labels.label! "ib_stream_rules_shape") :=
-  rules_shape_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.F11.StreamRulesShape

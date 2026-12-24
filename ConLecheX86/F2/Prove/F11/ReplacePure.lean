@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.Positivity
 import ConLecheX86.M3a.Spine
 import ConLecheX86.F2.Model2.Spine
@@ -22,10 +23,12 @@ def rfv (f : FvMap) (h : Handle) (st : Store) : Option (Handle × Store) :=
   match st.viewE? h with
   | none => none
   | some (.fvar i _) =>
-    match fvAt f i st with
-    | none => none
-    | some (some r, st') => some (r, st')
-    | some (none, st') => some (h, st')
+    if i < 2 ^ 29 then
+      match fvAt f i st with
+      | none => none
+      | some (some r, st') => some (r, st')
+      | some (none, st') => some (h, st')
+    else none
   | some (.app a b) =>
     if a < h then if b < h then
       match rfv f a st with

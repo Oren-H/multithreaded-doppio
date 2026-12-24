@@ -1,8 +1,9 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F9.CrAll
 import ConLecheX86.F2.Prove.Env.EnvFindX
 import ConLecheX86.Prove.F9.Exh
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.Env.EnvFindXText
 
 open Kraken.X64
 
@@ -20,7 +21,7 @@ variable [XHost]
 
 theorem envFindXL_eq : envFindXL = ConLecheX86.F2.Prove.Env.envFindX := rfl
 
-theorem consts_resolve_meetsX_text {k k' : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.consts_resolve k)
+theorem consts_resolve_meetsX_text {k k' : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.consts_resolve k)
     (hke : XInfixAt ConLecheX86.Text.F2.fn.env_find k')
     (hl : ∀ h w, (ConLecheX86.F2.Prove.F7.LitC.litStoredX h w).Meets 16 (Kraken.Labels.label! "lit_stored"))
     (hwrap : wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
@@ -28,7 +29,7 @@ theorem consts_resolve_meetsX_text {k k' : Nat} (hk : XInfixAt ConLecheX86.Text.
   consts_resolve_meetsX hk (ConLecheX86.F2.Prove.Env.EnvFindX.env_find_meetsX hke) hl hwrap
 
 /-- `consts_resolve` meets `crTopC`, the same hypotheses. -/
-theorem consts_resolve_meets_text {k k' : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.consts_resolve k)
+theorem consts_resolve_meets_text {k k' : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.consts_resolve k)
     (hke : XInfixAt ConLecheX86.Text.F2.fn.env_find k')
     (hl : ∀ h w, (ConLecheX86.F2.Prove.F7.LitC.litStoredX h w).Meets 16 (Kraken.Labels.label! "lit_stored"))
     (hwrap : wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :

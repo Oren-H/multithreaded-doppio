@@ -3,7 +3,6 @@ import ConLecheX86.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F11.G0.Contracts
 import ConLecheX86.Prove.F7.KFacts
 import X86WP.Mech.Conseq
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

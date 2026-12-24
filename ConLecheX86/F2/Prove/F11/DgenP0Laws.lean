@@ -55,7 +55,6 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView
@@ -575,9 +574,6 @@ theorem agfLaws_P0C_full (nd : Nat) (a : IArgs T GA) (ha : EntOK T (P0C T nd) a)
 /-! ## The assembly with the entry's laws discharged -/
 
 open ConLecheX86.F2.Prove.F11.Code.IbGenRecCheck (code) in
-/-- **`ib_gen_rec_check` meets v8's `genRecC T L nd`**: `ib_gen_rec_check_meets_P0C` with v8's entry fact
-`L.img a.x.env = a.a.E` in hand beside `EntOK` in the region `ft`'s hypothesis `hT`
-(`ib_gen_rec_check_meets_of_lawsE`). -/
 theorem ib_gen_rec_check_meets_P0CE (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) {k : Nat} (hk : XInfixAt code k)
     (ndP nc : Nat) (hnP : ndP + 80 ≤ nd) (hnS : nc + 32 ≤ nd)
     (hpins : (ConLecheX86.F2.Prove.F11.Pins.EC.pinsEC T ndP).Meets 0 (Kraken.Labels.label! "ib_target_pins"))

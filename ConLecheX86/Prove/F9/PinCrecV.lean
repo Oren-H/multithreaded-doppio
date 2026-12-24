@@ -24,7 +24,15 @@ theorem crecModelV_eq (st : Store) (V : EnvV) (a : CrecVA) : crecModelV st V a =
 theorem pin_boundV {st : Store} {hs : List (BitVec 32)} {b : Nat} {pin : ConstantVal} (hp : PinsOK st hs)
     (hr : cvG gH b = some pin) : b + 4 + (hs.getD (b + 3) 0#32).toNat ≤ hs.length := by
   have hlen : hs.length = 4096 := hp.1
-  have hc := (PinsOK.cvAt hp hr).2.2.1
+  have hc : (hs.getD (b + 3) 0#32).toNat = pin.levelParams.length := by
+    simp only [cvG, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def] at hr
+    obtain ⟨nm, hnm, ty, hty, p, h3, hr⟩ := hr
+    by_cases hp2 : p ≤ 2
+    case neg => simp [hp2] at hr
+    simp only [hp2, ↓reduceIte, Option.bind_eq_some_iff, Option.some.injEq] at hr
+    obtain ⟨lps, hlps, rfl⟩ := hr
+    rw [hp.raw h3]
+    exact (by simpa using mapM_some_length hlps : lps.length = p).symm
   rw [hc, hlen]
   simp only [cvG, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def] at hr
   obtain ⟨nm, hnm, ty, hty, p, h3, hr⟩ := hr

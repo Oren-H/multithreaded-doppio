@@ -1,6 +1,5 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M3c.Whnf
 public import ConLecheX86.M3c.PropRead
 
@@ -73,6 +72,23 @@ def etaCtorPartialH (fe : EnvV) (e : H) : RM (Option Nat) := do
       else pure none
     | _ => pure none
   | _ => pure none
+
+def plainCtorH (fe : EnvV) (e : H) : RM Bool := do
+  match ← headViewH e with
+  | .const c us =>
+    match fe.base.findH (← get).store c with
+    | some (.ctorInfo cv cnP cnF T) =>
+      if (← Red.numArgs e) = cnP + cnF ∧ (← lsLen us) = cv.lps.length then
+        match fe.base.findH (← get).store T with
+        | some (.indInfo _ caps) => pure (caps.neverZero && !caps.eta)
+        | _ => pure false
+      else pure false
+    | _ => pure false
+  | _ => pure false
+
+/-- Both sides are such constructors: no pair for `stuckIrrel` (con-leche's six questions each answer no there). -/
+def plainPairH (fe : EnvV) (a b : H) : RM Bool := do
+  if ← plainCtorH fe a then plainCtorH fe b else pure false
 
 /-- `recMajorEta`. -/
 def recMajorEtaH (fe : EnvV) : List RecRuleH → RM Bool

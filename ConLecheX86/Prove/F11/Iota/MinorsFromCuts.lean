@@ -1,11 +1,4 @@
 import ConLecheX86.Prove.F11.Iota.MinorsFromMem
-import ConLecheX86.Prove.F11.Iota.Contracts
-import ConLecheX86.Prove.F11.Iota.Model
-import ConLecheX86.Prove.F11.Iota.Code
-import ConLecheX86Text.F11IotaRead1
-import X86WP.Loop.Tactic
-import ConLecheX86.Prove.Store.WordsSub
-import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F11.G4Callees
 
 open Kraken.X64

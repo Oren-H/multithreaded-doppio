@@ -21,7 +21,6 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Compose.Bridge.OpenPisEC
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.G2.SumCtorCuts
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
@@ -41,9 +40,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G2
 open_if_ns ConLecheX86.Prove.F11.Leaf
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G2 ConLecheX86.F2.Prove.F11.Leaf
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F11.G2.SumCtor (b0 b1 b2 b4 b5 b6 am_get_bind am_bind_ok am_bind_inv am_pure_inv am_pure_eq
-  am_unwrap am_fail_ne viewApp_eq viewFVarTy_eq etag tagOf_eq tagOf_none getAppFn_ro getAppArgs_ro fvarTypeD_fvar
-  structDomsB_ok zx wpS_ent' roAcc_rd ro_agree sms sc St)
+open ConLecheX86.Prove.F11.G2.SumCtor (b0 b1 b2 b4 b5 b6 am_get_bind am_bind_ok am_bind_inv am_pure_inv am_unwrap viewApp_eq viewFVarTy_eq etag tagOf_eq tagOf_none getAppFn_ro getAppArgs_ro fvarTypeD_fvar structDomsB_ok zx wpS_ent' roAcc_rd ro_agree sms sc St)
 
 def b3 : Program := ⸨prog|
 ib_check_sum_ctor__doms:
@@ -60,8 +57,6 @@ ib_check_sum_ctor__doms:
   jmp ib_check_sum_ctor__doms⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_check_sum_ctor := by rfl
 
 /-! ## The model, step by step -/
 

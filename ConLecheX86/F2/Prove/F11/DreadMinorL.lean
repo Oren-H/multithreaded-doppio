@@ -30,7 +30,7 @@ namespace ConLecheX86.F2.Prove.F11.Dread.MinorP
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code)
 open ConLecheX86.Prove.F11.ClassOfMotiveVar (comvC optReg Untouched)
 
 variable (T : TierI) [XHost]
@@ -79,7 +79,7 @@ theorem r_h4 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
     (cuts T nd a R ra t).Region ((minorC T nd).Outcome 0 a R ra t) (.h4 g c cn kk h) := by
   xenter hk
   obtain ⟨hI, hk0, hcx, h9r, hlh, p2, tc, la, hfs, hcv, htc32, hrax, hla, hfn⟩ := hpre
-  obtain ⟨⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩, hP, -, -, -, hkn, h8n, hbx, -, h12, h8, -, edi, esi, edx⟩ :=
+  obtain ⟨⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩, hP, -, -, -, hkn, h8n, hbx, -, h12, h8, -, edi, esi, edx, -⟩ :=
     id hI
   obtain ⟨⟨h14, h15, ⟨-, -, -, hcxd, -, -, -, -, hd32, hms⟩, -, -, -, hneed, -⟩, -⟩ := id hA
   obtain ⟨-, hra, -, harea⟩ := id hC
@@ -91,7 +91,7 @@ theorem r_h4 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
   obtain ⟨h0, h3, hwl, hhl, h32⟩ := live_facts hok hlh
   have htag := tag_val hok hv
   have hBs : s.regs.r15.toBitVec = a.B := by rw [e15]; exact h15
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
   obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by omega)
   have hdl := doneL_len T (a := a) (g := g) (kk := kk)
   have hn32 : g.fvs.length < 2 ^ 32 := hP.2.2.2.2.2.2.2.2.2.2.2
@@ -128,12 +128,17 @@ theorem r_h4 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
     · show Rk T (.h4 g c cn kk f) < Rk T (.h4 g c cn kk h)
       simp only [Rk]; omega
   ·
+    xend
+    exact out_end_of T ⟨ConLecheX86.Prove.Exit.GiveUp.exhausted, e14, e15, hdf, hkept⟩ rfl rfl ⟨rfl, rfl, rfl, rfl⟩
+      (end_any hm (by xent))
+  ·
     rename_i h5 h2
     rw [hcx, htag] at h5 h2
     have hfl : appFnP g.σ1.store la = h := by rw [← hfn, appFnP_not (not_app hv (tag_ne h5))]
     have hn := ihP_none_fh (d := a.a.d) hfs hcv hla (fvarHeadP_none hfl hv (tag_ne h2))
     xcut (.ih g c cn (kk - 1))
     · refine ihregs_step T hI hk0 ⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩ rfl rfl rfl ?_ rfl rfl rfl rfl
+        (IhLow.of_field hla (fun f hf => by rw [fvarHeadP_none hfl hv (tag_ne h2)] at hf; cases hf))
       show s.regs.r8.toBitVec.toNat = _
       rw [doneL_next T hk0 hkn, hn]; simp only [Option.toList, List.append_nil]; exact h8
     · refine Satisfies.mono (memC_next T hk0 hkn hn) ?_
@@ -141,7 +146,7 @@ theorem r_h4 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
     · show Rk T (.ih g c cn (kk - 1)) < Rk T (.h4 g c cn kk h)
       simp only [Rk]; omega
   ·
-    rename_i h5 h2 hz
+    rename_i h5 h2 hlt hz
     rw [hcx, htag] at h5 h2
     obtain ⟨f, ty, rfl⟩ := tag2 h2
     have hfl : appFnP g.σ1.store la = h := by rw [← hfn, appFnP_not (not_app hv (tag_ne h5))]
@@ -152,11 +157,18 @@ theorem r_h4 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
     have hw := flds_fvar hok hv hf32 hty32
     have ercx : (BitVec.setWidth 64 (g.x1.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat = f := by
       rw [hcx]; exact ConLecheX86.Prove.Store.unit_val hw.1 hf32
+    have hlow : f < 2 ^ 29 := by
+      have h1 := hlt
+      have h2 : g.x1.img.us.getD (h + 2) 0#32 = BitVec.ofNat 32 f := hw.1
+      rw [hcx, h2] at h1
+      simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1
+      omega
     simp only [BitVec.ult, decide_eq_true_eq, ercx, hcxd'] at hz
     have hn : ihP g.σ1.store a.a.nP (posOf a.a.ms) a.a.d (xOf T g kk) = none := by
       rw [ihP_eq hfs hcv hla hff, if_neg (by omega)]
     xcut (.ih g c cn (kk - 1))
     · refine ihregs_step T hI hk0 ⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩ rfl rfl rfl ?_ rfl rfl rfl rfl
+        (IhLow.of_field hla (fun f' hf' => by rw [hff] at hf'; cases hf'; exact hlow))
       show s.regs.r8.toBitVec.toNat = _
       rw [doneL_next T hk0 hkn, hn]; simp only [Option.toList, List.append_nil]; exact h8
     · refine Satisfies.mono (memC_next T hk0 hkn hn) ?_
@@ -164,7 +176,7 @@ theorem r_h4 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
     · show Rk T (.ih g c cn (kk - 1)) < Rk T (.h4 g c cn kk h)
       simp only [Rk]; omega
   ·
-    rename_i h5 h2 hz
+    rename_i h5 h2 hlt hz
     rw [hcx, htag] at h5 h2
     obtain ⟨f, ty, rfl⟩ := tag2 h2
     have hfl : appFnP g.σ1.store la = h := by rw [← hfn, appFnP_not (not_app hv (tag_ne h5))]
@@ -175,6 +187,12 @@ theorem r_h4 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
     have hw := flds_fvar hok hv hf32 hty32
     have ercx : (BitVec.setWidth 64 (g.x1.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat = f := by
       rw [hcx]; exact ConLecheX86.Prove.Store.unit_val hw.1 hf32
+    have hlow : f < 2 ^ 29 := by
+      have h1 := hlt
+      have h2 : g.x1.img.us.getD (h + 2) 0#32 = BitVec.ofNat 32 f := hw.1
+      rw [hcx, h2] at h1
+      simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1
+      omega
     have hz' := hz
     simp only [BitVec.ult, decide_eq_false_iff_not, ercx, hcxd'] at hz'
     have hn : ihP g.σ1.store a.a.nP (posOf a.a.ms) a.a.d (xOf T g kk) = some (f - a.a.d, tc) := by
@@ -196,6 +214,7 @@ theorem r_h4 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
         8 * g.fvs.length - 8 * (doneL T a g kk).length - 0 - 4 - 0 - 4 := by omega
     xcut (.ih g c cn (kk - 1))
     · refine ihregs_step T hI hk0 ⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩ rfl rfl rfl ?_ rfl rfl rfl rfl
+        (IhLow.of_field hla (fun f' hf' => by rw [hff] at hf'; cases hf'; exact hlow))
       show (s.regs.r8.toBitVec + 1#64).toNat = _
       rw [doneL_next T hk0 hkn, hn]
       simp only [Option.toList, List.length_append, List.length_singleton, BitVec.toNat_add, BitVec.toNat_ofNat, h8]

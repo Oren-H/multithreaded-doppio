@@ -51,7 +51,17 @@ import all ConLecheX86.M2.FactsH
 import all ConLecheX86.M2.Flush
 import all ConLecheX86.M2.FlushEnv
 import all ConLecheX86.M2.FlushTiles
+import all ConLecheX86.M3k.MaskTrace
+import all ConLecheX86.M2.MaskExt
 import all ConLecheX86.M2.KOK
+import all ConLecheX86.M3a.CloseH
+import all ConLecheX86.M3a.CloseLink
+import all ConLecheX86.M3a.OpenH
+import all ConLecheX86.M3b.GuardShift
+import all ConLecheX86.M3k.ContextRen
+import all ConLecheX86.M3k.CtxSwitch
+import all ConLecheX86.M3k.OpenKeep
+import all ConLecheX86.M3k.OpenLink
 import all ConLecheX86.M2.Mark
 import all ConLecheX86.M2.MarkS
 import all ConLecheX86.M2.Meta
@@ -71,6 +81,11 @@ import all ConLecheX86.M3a.IotaLink
 import all ConLecheX86.M3a.IotaLinkBase
 import all ConLecheX86.M3a.IotaLinkMajor
 import all ConLecheX86.M3a.IotaLinkRec
+import all ConLecheX86.Hand.Link.UnitPair
+import all ConLecheX86.Hand.Link.RoundPair
+import all ConLecheX86.M3k.AskSlot
+import all ConLecheX86.M3k.RkSlot
+import all ConLecheX86.M3k.HeadForm
 import all ConLecheX86.M3a.IotaLinkShared
 import all ConLecheX86.M3a.IotaOps
 import all ConLecheX86.M3a.IotaOpsLink
@@ -131,6 +146,7 @@ import all ConLecheX86.M3c.Link.Defeq
 import all ConLecheX86.M3c.Link.IotaAt
 import all ConLecheX86.M3c.Link.Lazy
 import all ConLecheX86.M3c.Link.PropPW
+import all ConLecheX86.M3c.Link.PlainPair
 import all ConLecheX86.M3c.Link.PropRead
 import all ConLecheX86.M3c.Link.Readers
 import all ConLecheX86.M3c.Link.Whnf
@@ -285,6 +301,8 @@ import all ConLecheX86.M4a.PinArms
 import all ConLecheX86.M4a.StrGate
 import all ConLecheX86.M4a.StrGateLink
 import all ConLecheX86.M4a.TeleCert
+import all ConLecheX86.M4a.CtorTele
+import all ConLecheX86.M4a.CtorTeleRun
 import all ConLecheX86.M4a.TabCtor
 import all ConLecheX86.M4a.HeadEnv
 import all ConLecheX86.M2.KindHead

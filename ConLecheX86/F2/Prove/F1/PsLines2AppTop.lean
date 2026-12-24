@@ -26,7 +26,7 @@ open ConLecheX86.Prove.F1.Swar
 
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
-open ConLecheX86.F2.Prove.Store.MkApp (hdr3_fold n_mk hdrApp5_ok hdrApp5_fvr hdrApp5)
+open ConLecheX86.F2.Prove.Store.MkApp (hdr3_fold hdrApp5_ok hdrApp5_fvr hdrApp5)
 
 variable {V : Tables2} {W : RestView} [XHost]
 
@@ -71,6 +71,10 @@ theorem top_wpS' {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   have hpow : img.tapp.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hok.tapp.lg_le
   have hl := hok.tapp.limit_lt
   have htop3 : img.top + 3 ≤ img.us.length := by omega
+  have hTW : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64) (4 * (img.us.length - img.top)) := hwP.2.unit hax hok.floor (by omega) hws
+  have hTW4 : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64 + 4#64) 4 := WrOK.sub hTW 4 4 (by omega)
+  have hTW8 : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64 + 8#64) 4 := WrOK.sub hTW 8 4 (by omega)
+  have hTW0 : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64) 4 := wr_less hTW (by omega)
   have hroom' : st.top + 3 ≤ st.cap := by rw [← hok.top, ← hok.arena.len]; exact htop3
   have hrax : s.regs.rax.toBitVec = BitVec.ofNat 64 img.top := by
     apply BitVec.eq_of_toNat_eq; rw [hax, BitVec.toNat_ofNat]; omega
@@ -102,10 +106,7 @@ theorem top_wpS' {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
       ((img.us.set img.top (hdrApp5 (img.us.getD f 0#32) (img.us.getD a 0#32))).set (img.top + 1) (BitVec.ofNat 32 f)).set (img.top + 2) (BitVec.ofNat 32 a) := by
     rw [List.set_comm _ _ (by omega : img.top + 2 ≠ img.top), List.set_comm _ _ (by omega : img.top + 1 ≠ img.top)]
   rw [hus] at hm
-  rw [show img.tapp.n = 2 ^ img.tapp.lg from rfl] at hm
-  simp only [n_mk] at hm
-  simp only [StoreCells2, HotCellsApp2, HotCells, newImg2, n_mk]
-  rw [show img.tapp.n = 2 ^ img.tapp.lg from rfl]
+  simp only [StoreCells2, HotCellsApp2, newImg2]
   xsep hm
 
 theorem top_wpS {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {st : Store} {img : StoreImg2} {f a : Nat} {Fr : SepProp}

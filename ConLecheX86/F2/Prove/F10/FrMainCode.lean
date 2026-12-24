@@ -46,7 +46,7 @@ fr_main__flag:
   callq fr_reset_ids
   movq 1408(%r14), %rdi
   movq 520(%r14), %rsi
-  callq rn_front⸩
+  callq fr_parse⸩
 
 def b2 : Program := ⸨prog|
 fr_main__parsed:

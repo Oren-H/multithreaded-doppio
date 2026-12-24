@@ -133,7 +133,10 @@ theorem getB_xPut_seen (s : RState) (pe : Handle) (e : Bool) :
 /-- The mark's write keeps both memo sets. -/
 theorem memos_xPut_seen (s : RState) (pe : Handle) (e : Bool) :
     (s.xPut pe fun x => { x with seen := 1 }).memos e = s.memos e := by
-  simp only [RState.memos, getU_xPut_seen_fun, getB_xPut_seen]
+  have hW : (s.xPut pe fun x => { x with seen := 1 }).getW = s.getW := RState.getW_xPut s pe fun _ => rfl
+  have hP : (s.xPut pe fun x => { x with seen := 1 }).wayAt = s.wayAt := by rw [RState.xPut_eq]; rfl
+  have h2 : (s.xPut pe fun x => { x with seen := 1 }).pair2 = s.pair2 := by rw [RState.xPut_eq]
+  simp only [RState.memos, getU_xPut_seen_fun, getB_xPut_seen, hW, hP, h2]
 
 /-- **The mark keeps `KOK`**: it changes only `xrec`, and both memo sets are the old ones. -/
 theorem KOK.xPut_seen {s : RState} (h : KOK P env fe s) (pe : Handle) :
@@ -146,7 +149,7 @@ theorem KOK.xPut_seen {s : RState} (h : KOK P env fe s) (pe : Handle) :
 theorem KOKL.xPut_seen {s : RState} (h : KOKL P env fe s) (pe : Handle) :
     KOKL P env fe (s.xPut pe fun x => { x with seen := 1 }) :=
   h.frame (KOK.xPut_seen h.toKOK pe) (by rw [RState.xPut_eq]) (by rw [RState.xPut_eq])
-    (by rw [RState.xPut_store]; exact Store.Ext.refl _) (RState.xPut_pair ..)
+    (by rw [RState.xPut_store]; exact Store.Ext.refl _) (by rw [RState.xPut_eq]; rfl)
 
 /-- **`kr_x_seen`'s model keeps the invariant and the store.** -/
 theorem xSeenH_runs {s₀ : RState} (hs : KOKL P env fe s₀) (pe : Handle) :
@@ -163,9 +166,9 @@ theorem xSeenH_runs {s₀ : RState} (hs : KOKL P env fe s₀) (pe : Handle) :
 theorem slotOp_whnf (eager : Bool) (env : Env) : Slot.op eager env .whnf = whnf .verified eager env := rfl
 
 /-- **A backed put keeps the invariant** (`kr_x_put` at the key `key`, the refresh then the policy). -/
-theorem putUM_runsA {s₀ : RState} (hs : KOKL P env fe s₀) {sl : Slot} {key v : Handle} {a b : Expr}
-    (ha : s₀.store.decodeE key = some a) (hb : s₀.store.decodeE v = some b)
-    (hop : ∀ d, Expr.wscopedB d a = true → sl.op eager env d a = .ok b) :
+theorem putUM_runsA {s₀ : RState} (hs : KOKL P env fe s₀) (henv : EnvWF env) {sl : Slot} {key v : Handle} {a b : Expr}
+    (ha : s₀.store.decodeE key = some a) (hb : s₀.store.decodeE v = some b) {d₀ : Nat} (hw : Expr.WScoped d₀ a)
+    (hop : ∀ d, Expr.wscopedB d a = true → sl.op eager env d a = .ok b) (hc : SlotCount P env eager s₀.store sl a := by exact .of_ne (by decide)) :
     RunsA P env fe s₀ (putUM fe eager sl key v) (fun _ _ => True) := by
   intro r s' hr
   rw [putUM_run] at hr
@@ -175,7 +178,7 @@ theorem putUM_runsA {s₀ : RState} (hs : KOKL P env fe s₀) {sl : Slot} {key v
     simp only [hf, Except.ok.injEq, Prod.mk.injEq] at hr
     obtain ⟨-, rfl⟩ := hr
     obtain ⟨hs₂, -, -, hx₂, -⟩ := hs.freshFor ha hf
-    refine ⟨hs₂.putU (decodeE_ext hx₂ ha) (decodeE_ext hx₂ hb) hop, ?_, trivial⟩
+    refine ⟨hs₂.putU henv (decodeE_ext hx₂ ha) (decodeE_ext hx₂ hb) hw hop (hc.ext hx₂), ?_, trivial⟩
     rw [RState.store_putU]
     exact hx₂
 
@@ -671,8 +674,13 @@ theorem projLazyAtH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s�
                         intro e' s₆ _ hs₆ hx₆ he'
                         rw [hext] at he'
                         have hx₀₆ := hx₀₄.trans (hx₅.trans hx₆)
-                        refine RunsA.bind (putUM_runsA hs₆ (decodeE_ext hx₀₆ hpe) he'
-                          (fun d' _ => by rw [slotOp_whnf]; exact hwh d')) ?_
+                        have hct : SlotCount P env eager s₆.store .whnf PE := fun _ he => by
+                          have h1 := whnfLoop_oneDelta (mode := .verified) (eager := false) (d := d) 0 hfind hlv hpB'
+                            hBL hctor hn1 hn2 hk1 hk2
+                          rw [← hPE] at h1
+                          exact Counted.of_run henv hw h1 (by rw [RoundBudget.ownRounds_eq]; decide)
+                        refine RunsA.bind (putUM_runsA hs₆ henv (decodeE_ext hx₀₆ hpe) he' hw
+                          (fun d' _ => by rw [slotOp_whnf]; exact hwh d') hct) ?_
                         intro u s₇ _ hs₇ hx₇ _
                         have hwe : Expr.WScoped d ((lvE kv cv.levelParams US B).instantiateList PE.getAppArgs.reverse) :=
                           Expr.WScoped.instantiateList hwas 0 hwBL
@@ -884,7 +892,7 @@ theorem whnfCoreLoopP_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k)
         subst hcf
         obtain ⟨a, b, ha, hb, hop⟩ : UEntryOKV env ((Slot.whnfCore).op eager env) s₀.store e r := by
           rcases hl with hl | hT
-          · obtain ⟨a, b, ha, hb, -, hop⟩ := (hs.memos eager).slot .whnfCore e r hl
+          · obtain ⟨a, b, ha, hb, -, hop⟩ := (hs.memos eager).slotAt .whnfCore e r hl
             exact ⟨a, b, ha, hb, hop⟩
           · exact hs.lok.getL rfl hT
         rw [he] at ha; cases ha

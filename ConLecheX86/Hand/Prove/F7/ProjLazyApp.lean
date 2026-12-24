@@ -1,4 +1,5 @@
 import ConLecheX86.Hand.Prove.F7.ProjLazyAppBase
+import ConLecheX86.Prove.F7.ReduceNatBinEntry
 
 open Kraken.X64
 
@@ -26,8 +27,8 @@ open ConLecheX86.F2.Prove.F7.SpineWalk in
 theorem app_walk_at {k : Nat} (hk : XInfixAt codePL k) :
     ∃ k', XInfixAt (walkK "proj_lazy__app_sl" "proj_lazy__app_sl_one" "proj_lazy__app_k" .r12) k' := by
   have e : codePL = (p0 ++ p0p ++ p1o ++ p1) ++ (walkCode "proj_lazy__app_sl" "proj_lazy__app_sl_one" .r12 ++
-      (endCode "proj_lazy__app_k" ++ p1k.tail)) ++ (p2 ++ p3 ++ p3k ++ p3c ++ p4 ++ p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p7f ++ p7k ++ p8 ++
-      p8w ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l) := by
+      (endCode "proj_lazy__app_k" ++ p1k.tail)) ++ (p2 ++ p3 ++ p3k ++ p3c ++ p4 ++ p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p7o ++ p7f ++ p7k ++ p8 ++
+      p8w ++ p8x ++ p8o ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l) := by
     simp only [codePL, List.append_assoc]; rfl
   rw [e] at hk
   exact ⟨_, walkK_of hk.append_left.append_right⟩
@@ -37,7 +38,7 @@ open ConLecheX86.F2.Prove.F7.SpineWalk in
 theorem app_one_at {k : Nat} (hk : XInfixAt codePL k) :
     ∃ k', XInfixAt (oneCode "proj_lazy__app_sl_one" "proj_lazy__app_k" .r12) k' := by
   have e : codePL = (p0 ++ p0p) ++ oneCode "proj_lazy__app_sl_one" "proj_lazy__app_k" .r12 ++ (p1 ++ p1w ++ p1k ++ p2 ++ p3 ++
-      p3k ++ p3c ++ p4 ++ p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p7f ++ p7k ++ p8 ++ p8w ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l) := by
+      p3k ++ p3c ++ p4 ++ p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p7o ++ p7f ++ p7k ++ p8 ++ p8w ++ p8x ++ p8o ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l) := by
     simp only [codePL, List.append_assoc]; rfl
   rw [e] at hk
   exact ⟨_, hk.append_left.append_right⟩
@@ -58,7 +59,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
   try dsimp only at hrep hgeo hext hφ1 hpk
   have hargs0 := hargs
   have hacc00 := hacc
-  obtain ⟨h14t, h15t, ⟨hdiT, hsiT, hdxT, hcxT, hsnT, hlive⟩, -, hφn, hφt, hlo, hneed⟩ := hargs0
+  obtain ⟨h14t, h15t, ⟨hdiT, hsiT, hdxT, hcxT, hsnT, hlive, -⟩, -, hφn, hφt, hlo, hneed⟩ := hargs0
   obtain ⟨hacc0, -, harea⟩ := hacc00
   replace hacc0 := ConLecheX86.F2.Prove.F7.KAcc.of_geom hacc0 hgeo
   have hacc1 := hacc0
@@ -66,7 +67,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
   have hok := hrep.1
   have hS : s.regs.r14.toBitVec = x.S := by rw [h14]; exact h14t
   have hB : s.regs.r15.toBitVec = x.B := by rw [h15]; exact h15t
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have htN : s.regs.rsp.toBitVec.toNat + 72 = t.regs.rsp.toBitVec.toNat := by
     have h1 := congrArg BitVec.toNat hsp
     rw [BitVec.toNat_add] at h1
@@ -97,7 +98,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
     obtain ⟨vhd, hvhd⟩ := Option.isSome_iff_exists.mp hviewhd
     obtain ⟨htag, hfl, h2h, hend, hw32⟩ := ConLecheX86.Prove.Store.live_facts2 hok hvhd
     have hup := Node.units_pos (Node.e vhd)
-    have hB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact RdOK.of_wr hsA.2.1
+    have hB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact hsA.2.1
     have hrax' : vk.toNat = kk := hrax
     have hrdx' : vh.toNat = hd := hrdx
     have hdi' : vh.toNat < x1.img.us.length := by omega
@@ -118,7 +119,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
       · rw [e3]; exact h14
       · rw [e4]; exact h15
       · rw [e5]; exact hbx
-    xrun hk
+    xstep 8
     ·
       rename_i hne
       rw [hbpv] at hne
@@ -194,7 +195,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
       have hbp8 : (BitVec.setWidth 64 (BitVec.setWidth 32 vh)).toNat + 8 ≤
           x1.img.us.length := by omega
       have hu23 := ConLecheX86.Prove.Store.u64At_pack hpk2 hc32 hus32
-      xrun hk
+      xstep 1
       have hrdx2 : (BitVec.setWidth 64 (x1.img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32
           vh)).toNat + 3) 0#32)).toNat = us := by
         rw [hbpv]; exact ConLecheX86.Prove.Store.unit_val hu23.2 hus32

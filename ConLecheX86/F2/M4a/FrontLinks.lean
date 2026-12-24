@@ -44,7 +44,7 @@ theorem frontH_okF2_links (K : ColdI C) (indArm : List CInfoH → Nat → AM C U
   next ds' hpr =>
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Except.ok.inj h)
   have hwf0 := empty2_WF hcap2' hcap2
-  obtain ⟨hwf1, g1, hW1, -⟩ := biInitT_specF2 hwf0 hb
+  obtain ⟨hwf1, g1, hW1, -⟩ := biInitT_specF2 rfl hwf0 hb
   obtain ⟨hwf2, hx2, r1, -, hpre2⟩ := Renum.parseStream_link_recsF2 hrd hwf1 hp1
   have g2 := hPG hwf1 hp1
   obtain ⟨hwf3, hx3, r, hr, hds3⟩ := Renum.parseStream_link_recsF2 hrd hwf2 hp2
@@ -64,7 +64,7 @@ theorem frontH_okF2_links (K : ColdI C) (indArm : List CInfoH → Nat → AM C U
   have hok0 : EnvOK (Store.empty2 cap) EnvT.empty Env.empty := envOK_empty rfl rfl rfl
   have hres : st3.ResOK Env.empty :=
     g.res Env.empty (Kept.ResOK.emptyF2 Env.empty cap) (Kept.EnvOK.declRes hok0) (Kept.EnvOK.litRes hok0)
-  have hk := hInit (n := b.size) hwf3 hok hV hres
+  have hk := hInit (n := b.size) (g.ext.ctx.trans rfl) hwf3 hok hV hres
   have hinl : InlineOK (C.store (init b.size st3)) o.wk.nAnon o.wk.lZero := by
     rw [hInitS]; exact hW3.inline
   refine ⟨⟨Env.empty, ⟨hk, rfl, Kept.Facts.empty, envWF_empty, hinl⟩⟩, rfl, ?_, ?_⟩

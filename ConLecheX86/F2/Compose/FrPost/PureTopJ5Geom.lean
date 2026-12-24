@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.FrPost.PureTopJ5
-import ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5
+import ConLecheX86.F2.Compose.FrPost.CellsHalfJ5
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutMapInit
 import ConLecheX86.F2.Prove.F0.LayoutJoinM
@@ -17,7 +17,7 @@ open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap initAt)
 open ConLecheX86.Prove.F0.Layout (at')
-open ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5 (lZ liZ)
+open ConLecheX86.F2.Compose.FrPost.CellsHalfJ5 (lZ liZ)
 
 /-- The map's offsets that `GeomJ5` reads: six areas strictly inside the map's end, eight positive offsets,
 T15's and LBV's bases 8-aligned. -/

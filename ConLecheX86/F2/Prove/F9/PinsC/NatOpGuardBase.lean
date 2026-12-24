@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F9.PinsC.NatOpGuardIface
-import ConLecheX86.F2.Prove.F9.PinsC.NatOpGuardCode
 import ConLecheX86.F2.Prove.Env.Base
 import X86WP.Heap.Store
 import X86WP.Loop.Tactic
@@ -10,6 +9,7 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.Prove.F9.PinsC.NatOpGuardCode
 
 open Kraken.X64
 
@@ -21,7 +21,7 @@ open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Env
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (stack_split)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt)
 open ConLecheX86.Prove.F9 (pointsToWords32RO pointsToWords32RO_cons pointsToWords32RO_nil words32RO_append)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.NatOpGuard
@@ -48,7 +48,7 @@ theorem _root_.ConLecheX86.F2.Prove.F9.PinsC.CheckStep.upd {T : Tables2} {x : QX
 
 theorem _root_.ConLecheX86.F2.Prove.F9.PinsC.QRep.fuel_down {T : Tables2} {x : QX T} {f' : Nat} (h : QRep x) (hf : f' ≤ x.f) :
     QRep (x.upd (f', x.gen, x.ws)) :=
-  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit⟩
+  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed⟩
 
 /-! ## The table -/
 

@@ -27,7 +27,7 @@ variable {P env : Env} {fe : EnvV} {eager : Bool} {k : KnotH} {s₀ : RState}
 
 /-- **`lazyLoopH` is a loop with `LoopOK`.** -/
 theorem lazyLoop_ok {UW : Nat → Option Nat → H → RM (Option (H × Nat))} {coded : H → Bool} (hk : KnotSpec P env fe eager k) (henv : EnvWF env)
-    (hpt : ConLecheX86.Link.Head.TabCtor env) (hUW : UnfoldOK P env fe eager UW) (hcd : CodedOK P env fe coded) :
+    (hpt : FieldOK P env fe) (hUW : UnfoldOK P env fe eager UW) (hcd : CodedOK P env fe coded) :
     LoopOK P env fe eager (fun d a b => lazyLoopH eager k fe UW coded d defeqLoopFuel a b) :=
   fun hs ha hb hwa hwb => (lazyLoopH_runs hk henv hpt hUW hcd defeqLoopFuel hs ha hb hwa hwb).mono fun st r _ h => by
     cases r with
@@ -48,7 +48,7 @@ theorem defeqLazyLH_spec (hPI : PropIrrelOK P env fe eager PI) (hLDS : LazyStepO
   show _ ∧ _ ∧ defeqLazy .verified eager (R eager env) env d A B = .ok r
   rw [Head.defeqLazy_eq]
   obtain ⟨q, s₁, k1, e1, q1, hrun1⟩ :=
-    df_step_bind (runs_of_step (quickDefEqH_spec hk hs ha hb hwa hwb)) hrun
+    df_step_bind (runs_of_step (quickDefEqH_spec hk henv hs ha hb hwa hwb)) hrun
   clear hrun
   rw [q1, df_ok_bind]
   cases q with
@@ -85,7 +85,7 @@ theorem defeqLazyLH_spec (hPI : PropIrrelOK P env fe eager PI) (hLDS : LazyStepO
       have e14 : s₀.store.Ext s₄.store := e1.trans (e2.trans (e3.trans e4))
       unfold quickRest
       obtain ⟨q', s₅, k5, e5, q5, hrun5⟩ :=
-        df_step_bind (runs_of_step (quickDefEqH_spec hk k4 hA'4 hB' hwA' hwB')) hrun4
+        df_step_bind (runs_of_step (quickDefEqH_spec hk henv k4 hA'4 hB' hwA' hwB')) hrun4
       clear hrun4
       rw [q5, df_ok_bind]
       cases q' with

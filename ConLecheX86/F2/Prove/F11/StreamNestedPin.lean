@@ -31,7 +31,7 @@ namespace ConLecheX86.F2.Prove.F11.StreamNested
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.StreamNested
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code)
 
 set_option linter.unusedSectionVars false
 
@@ -73,7 +73,7 @@ variable (T : TierI) [XHost] (FR : Store → RO → BitVec 64 → TargetMajor �
 
 set_option maxHeartbeats 8000000 in
 theorem r_pin {k : Nat} (hk : XInfixAt code k) (nd nm : Nat)
-    (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_loose")) (hnm : nm + 8 ≤ 1048576)
+    (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_loose")) (hnm : nm + 8 ≤ 331776)
     (a : IArgs T NestedArgs) (R : SepProp) (ra : Int64) (t : MachineData) (g : G T) :
     (cuts T FR nd a R ra t).Region ((C T FR nd).Outcome 0 a R ra t) (.pin g) := by
   xenter hk

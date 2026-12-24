@@ -15,27 +15,14 @@ namespace ConLecheX86.Prove.Cap16
 
 variable [XHost]
 
-/-- **The persistent part is untouched**: every node below `sb` reads back as it did. The same conjunct as
-`capPromote_keeps_low`'s first, at the scratch base instead of at
-`P`. NOTE (the page's G7): the body bounds `h` by `st.top`, NOT by `sb`; the parameter `sb` is unused and stays
-only for the callers' spelling, so `KeepsBelow st st' sb` reads "every node of `st` is kept", whatever `sb`. -/
 def KeepsBelow (st st' : Store) (sb : Nat) : Prop :=
   ∀ h : Handle, 1 ≤ h → h < st.top → st'.nodes[h]? = st.nodes[h]?
 
 def PackedKeep (st st' : Store) : Prop := st.Packed → st'.Packed
 
 omit [XHost] in
-theorem PackedKeep.refl (st : Store) : PackedKeep st st := id
-
-omit [XHost] in
 theorem PackedKeep.trans {st st1 st2 : Store} (h1 : PackedKeep st st1) (h2 : PackedKeep st1 st2) :
     PackedKeep st st2 := fun h => h2 (h1 h)
-
-omit [XHost] in
-/-- **The intern twin**: an intern keeps the store packed. -/
-theorem PackedKeep.intern {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF)
-    (hi : st.intern v = some (h, st')) : PackedKeep st st' :=
-  fun hp => ConLecheX86.Link.intern_packed hwf hp hi
 
 structure Promoted (src st st' : Store) (sb : Nat) (h h' : Handle) : Prop where
   wf : st'.WF
@@ -63,19 +50,10 @@ theorem Promoted.trans {src st st1 st2 : Store} {sb h h1 h2 : Handle}
       obtain ⟨e2, l2, ls2, n2, s2, b2⟩ := h12.agree
       exact ⟨by rw [e2, e1], by rw [l2, l1], by rw [ls2, ls1], by rw [n2, n1], by rw [s2, s1], by rw [b2, b1]⟩ }
 
-def PromotedW (src st st' : Store) (sb : Nat) (h h' : Handle) : Prop :=
-  (h < sb → h' = h ∧ st' = st) ∧ (sb ≤ h → Promoted src st st' sb h h')
-
-/-- **The read store's nodes are in the same arena word array**, so a caller can read a scratch node's
-fields through the cells it owns. `ArenaOK` places every node of `src` in `ws`; `PayloadOK` its payload
-words. -/
-def ScratchOK (src : Store) (ws sws : List (BitVec 64)) : Prop :=
-  src.WF ∧ ArenaOK src (ws ++ sws) ∧ PayloadOK src (ws ++ sws)
-
 /-- **The read store and the makers' store agree below the scratch base**: the promotion builds above the
-zone's base and the flush's store is unchanged there (the model's `Pre.low`). -/
+zone's base and the flush's store is unchanged there (the model's `Pre.low`); the same variables are open in both. -/
 def SrcAgree (src st : Store) (sb : Nat) : Prop :=
-  ∀ (h : Handle) (ent : Entry), h < sb → src.nodes[h]? = some ent → st.nodes[h]? = some ent
+  (∀ (h : Handle) (ent : Entry), h < sb → src.nodes[h]? = some ent → st.nodes[h]? = some ent) ∧ st.ctx = src.ctx
 
 /-- `cap_promote_go`: the guard is its first instruction, so it asks nothing. -/
 def needGo : Nat := 0
@@ -117,47 +95,5 @@ structure GoArgs (V : Tables) where
   lim : BitVec 64
   lo : BitVec 64
   lr : BitVec 64
-
-/-- **The maker contracts `cap_promote_go` needs**, bundled. Every one of them is an existing statement in the
-`mkVC V` form; nothing here is new. -/
-structure Makers (V : Tables) : Prop where
-  nanon : (mkVC V (fun _ _ _ => True) (fun st _ => st.mkNAnon) [2]).Meets 0
-    (Kraken.Labels.label! "st_mk_nanon")
-  lzero : (mkVC V (fun _ _ _ => True) (fun st _ => st.mkLZero) [2]).Meets 0
-    (Kraken.Labels.label! "st_mk_lzero")
-  app : (mkVC V (fun st _ t => (st.decodeE t.regs.rdi.toBitVec.toNat).isSome ∧
-      (st.decodeE t.regs.rsi.toBitVec.toNat).isSome)
-    (fun st t => st.mkApp t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat) [2]).Meets 0
-    (Kraken.Labels.label! "st_mk_app")
-  lam : (mkVC V (fun st _ t => (st.decodeE t.regs.rdi.toBitVec.toNat).isSome ∧
-      (st.decodeE t.regs.rsi.toBitVec.toNat).isSome)
-    (fun st t => st.mkLam t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat) [2]).Meets 0
-    (Kraken.Labels.label! "st_mk_lam")
-  pi : (mkVC V (fun st _ t => (st.decodeE t.regs.rdi.toBitVec.toNat).isSome ∧
-      (st.decodeE t.regs.rsi.toBitVec.toNat).isSome)
-    (fun st t => st.mkForallE t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat) [2]).Meets 0
-    (Kraken.Labels.label! "st_mk_pi")
-  bvar : (mkBVarVC V).Meets 0 (Kraken.Labels.label! "st_mk_bvar")
-  fvar : (mkFVarVC V).Meets 0 (Kraken.Labels.label! "st_mk_fvar")
-  sort : (mkSortVC V).Meets 0 (Kraken.Labels.label! "st_mk_sort")
-  const : (mkConstVC V).Meets 0 (Kraken.Labels.label! "st_mk_const")
-  letE : (mkLetVC V).Meets 0 (Kraken.Labels.label! "st_mk_let")
-  proj : (mkProjVC V).Meets 0 (Kraken.Labels.label! "st_mk_proj")
-  natLit : ∀ lr : BitVec 64, (mkNatLitVC V lr).Meets 0 (Kraken.Labels.label! "st_mk_natlit")
-  strLit : ∀ lr : BitVec 64, (mkStrLitVC V lr).Meets 0 (Kraken.Labels.label! "st_mk_strlit")
-  lsucc : (mkLSuccVC V).Meets 0 (Kraken.Labels.label! "st_mk_lsucc")
-  lmax : (mkLMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_lmax")
-  limax : (mkLIMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_limax")
-  lparam : (mkLParamVC V).Meets 0 (Kraken.Labels.label! "st_mk_lparam")
-  nstr : (mkNStrVC V).Meets 0 (Kraken.Labels.label! "st_mk_nstr")
-  nnum : (mkNNumVC V).Meets 0 (Kraken.Labels.label! "st_mk_nnum")
-  llist : ∀ hs : List (BitVec 32), (mkLListVC V hs).Meets 0 (Kraken.Labels.label! "st_mk_llist")
-  bignat : ∀ (lr : BitVec 64) (ls : List (BitVec 64)),
-    (mkBigNatVC V lr ls).Meets 0 (Kraken.Labels.label! "st_mk_bignat")
-  internStr : ∀ y : String, (internStrVC V y).Meets 0 (Kraken.Labels.label! "st_intern_str")
-  /-- **The names' declaration words**, which `st_mk_const` and `st_mk_proj` ask in their `need` at the store the children's promotions left. `Promoted` does
-  not carry it, so it is read off the `V.ok` that `kid`'s post gives: a law of the table, not of the walk. -/
-  decl : ∀ st img vi, V.ok st img vi → DeclWordOK st img.ws
-  payload : ∀ st img vi, V.ok st img vi → PayloadOK st img.ws
 
 end ConLecheX86.Prove.Cap16

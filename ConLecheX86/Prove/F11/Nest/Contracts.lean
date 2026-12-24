@@ -16,18 +16,6 @@ open ConLecheX86.Prove.F11
 
 /-! ## The environment's constant types -/
 
-/-- **TYPES**: every constant the view `fe` finds has a live type. -/
-def TypesOK (st : Store) (fe : EnvV) : Prop := ∀ n c, fe.findV st n = some c → LiveE st c.cv.type
-
-/-- The hypothesis on the tier: wherever the image stands for the state at a view, the view's types are live. -/
-def TierTypes (T : TierI) : Prop := ∀ fe x σ, KRep T.V fe x σ → TypesOK σ.store fe
-
-theorem tierTypes_of [X86WP.XHost] {T : TierI} {W : KView} (hT : T.V = KView.withEnv W) : TierTypes T := by
-  cases T
-  dsimp only at hT
-  subst hT
-  exact fun _ _ _ h n c hf => FoundTypes.live (EnvOKW.types h.2.2.1) hf
-
 variable (T : TierI)
 
 /-! ## `ib_nest_container` -/
@@ -68,19 +56,6 @@ section Contracts
 
 variable [XHost]
 
-/-- The signature of `ib_nest_container`. -/
-def ctnSig (nd : Nat) : ISig NC (Option (Nat × List (CValH × Nat))) where
-  regs σ x t := t.regs.rdi.toBitVec.toNat = x.C ∧ IsNameN σ.store x.C
-  res := NC.res
-  out := NC.out
-  need := nd
-
-/-- **`ib_nest_container`**: M4b's `nestContainer fe C` at `T.I`, in the `ibEC` form: `ibC` with the ghost `E` the
-environment's image at the call (`L.img`) and the image's environment unchanged at the return. -/
-def nestContainerC (L : Leaf.EnvLink T.V) (nd : Nat) : Contract (IArgs T NC) :=
-  ibEC T (ctnSig nd) (fun x fe => @nestContainer RState T.I fe x.C) (fun a => L.img a.x.env = a.a.E)
-    (fun a _ _ x' => x'.env = a.x.env)
-
 end Contracts
 
 /-! ## `ib_nest_frame_mates` -/
@@ -91,29 +66,9 @@ def ListOut (rt rt' L : BitVec 64) (hs : List Handle) : SepProp :=
     (memRegion rt (L.toNat - rt.toNat) ∗ IbList L (hs.map (BitVec.ofNat 32)) ∗
       memRegion (L + BitVec.ofNat 64 (4 * hs.length)) (rt'.toNat - (L.toNat + 4 * hs.length)))
 
-/-- The answer registers of `ib_nest_frame_mates`: `rdx` the number of mates; the mates' count below `2^32` (the
-block's u32 count word) and every mate a name node of the store. -/
-def FM.res (v : List Handle) (σ' : RState) (s : MachineData) : Prop :=
-  s.regs.rdx.toBitVec.toNat = v.length ∧ v.length < 2 ^ 32 ∧ ∀ c ∈ v, IsNameN σ'.store c
-
-/-- The room's bytes at the return: the mates' list at `rax`. -/
-def FM.out (_ : NC) (v : List Handle) (s : MachineData) (rt rt' : BitVec 64) : SepProp :=
-  ListOut rt rt' s.regs.rax.toBitVec v
-
 section Contracts
 
 variable [XHost]
-
-/-- The signature of `ib_nest_frame_mates` (`rdi` = C, a name handle). -/
-def fmSig (nd : Nat) : ISig NC (List Handle) where
-  regs σ x t := t.regs.rdi.toBitVec.toNat = x.C ∧ IsNameN σ.store x.C
-  res := FM.res
-  out := FM.out
-  need := nd
-
-/-- **`ib_nest_frame_mates`**: M4b's `nestFrameMates fe C` at `T.I`, in the `ibC` form. -/
-def frameMatesC (nd : Nat) : Contract (IArgs T NC) :=
-  ibC T (fmSig nd) (fun x fe => @nestFrameMates RState T.I fe x.C)
 
 end Contracts
 

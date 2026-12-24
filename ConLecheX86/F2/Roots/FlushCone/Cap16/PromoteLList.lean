@@ -9,7 +9,6 @@ open X86WP (XHost)
 
 namespace ConLecheX86.F2.Prove.Cap16.LList120
 
-/-- `Cap16.LList120.internLs_decl` at `internLsC2`. -/
 theorem internLs_declC2 [XHost] {stn st' : Store} {us : List Handle} {h' : Handle}
     (hi : stn.internLsC2 us = some (h', st')) : st'.decl = stn.decl := by
   rcases internC2_cases hi with ⟨-, ⟨-, rfl⟩ | ⟨-, -, -, rfl⟩⟩ | ⟨-, -, -, -, rfl⟩
@@ -17,7 +16,6 @@ theorem internLs_declC2 [XHost] {stn st' : Store} {us : List Handle} {h' : Handl
   · rfl
   · rfl
 
-/-- `Cap16.LList120.internLs_ext` at `internLsC2`. -/
 theorem internLs_extC2 [XHost] {stn st' : Store} {us : List Handle} {h' : Handle} (hwf : stn.WF)
     (hi : stn.internLsC2 us = some (h', st')) : Store.Ext stn st' := by
   rcases internC2_cases hi with ⟨-, ⟨-, rfl⟩ | ⟨-, -, -, rfl⟩⟩ | ⟨-, -, -, -, rfl⟩
@@ -25,7 +23,6 @@ theorem internLs_extC2 [XHost] {stn st' : Store} {us : List Handle} {h' : Handle
   · exact hitSt_ext _ _
   · exact addNode2_ext hwf _
 
-/-- `Cap16.LList120.internLs_no_name` at `internLsC2`. -/
 theorem internLs_no_nameC2 [XHost] {stn st' : Store} {us : List Handle} {h' : Handle}
     (hi : stn.internLsC2 us = some (h', st')) {h : Handle} {v : NodeN} (hn : st'.node? h = some (.n v))
     (hnone : stn.node? h = none) : False := by

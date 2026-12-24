@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -50,7 +50,5 @@ ib_stream_closed__no:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_stream_closed := by rfl
 
 end ConLecheX86.F2.Prove.F11.StreamClosedCode

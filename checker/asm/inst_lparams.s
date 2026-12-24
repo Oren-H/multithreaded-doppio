@@ -89,7 +89,7 @@ inst_lparams_go__app_a:
     cmpq %r9, 4(%r15,%rcx,4)
     je inst_lparams_go__nbeh
 inst_lparams_go__ntab:
-    movabsq $11400714819323198485, %rax
+    movabsq $21474836484, %rax
     imulq %r9, %rax
     mulq 2320(%r14)
     movq 128(%r14), %r8

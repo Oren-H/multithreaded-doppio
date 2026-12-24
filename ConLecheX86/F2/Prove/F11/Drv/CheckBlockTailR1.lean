@@ -29,7 +29,6 @@ import ConLecheX86.F2.Prove.F11.Drv.TailModel
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.F11.G2.EnvForms
-import ConLecheX86.F2.Prove.F11.G2.IsRec
 import ConLecheX86.F2.Prove.F11.G2.IsRecCuts
 import ConLecheX86.F2.Prove.F11.G2.IsRecR0
 import ConLecheX86.F2.Prove.F11.G2.IsRecR1
@@ -121,7 +120,7 @@ macro_rules
   | `(tactic| xdropB $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 section Proof
@@ -279,7 +278,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Drv.CheckBlock
         exact ⟨v, hext1.node? hv⟩
       · exact ConLecheX86.Link.decodeL_ext hext1 hlv
       · show a.lo.toNat + 32 ≤ a.lim.toNat
-        have hs' : a.lo.toNat + 1048576 ≤ a.lim.toNat := hslack
+        have hs' : a.lo.toNat + 331776 ≤ a.lim.toNat := hslack
         omega
       · show a.lo.toNat + 96 ≤ (s.regs.rsp.toBitVec - 40#64 - 8#64).toNat; omega
     case hacc =>

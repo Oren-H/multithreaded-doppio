@@ -13,7 +13,7 @@ open ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.Key
 /-! ## Rows and keys -/
 
 /-- The default row (outside a table). -/
-def row0 : Desc.Row := ⟨0, 0, 0, 0, 0, 0⟩
+def row0 : Desc.Row := ⟨0, 0, 0, 0, 0, 0, 0⟩
 
 /-- Row `j` of kind `k`'s descriptor. -/
 def rowOf (k j : Nat) : Desc.Row := (Desc.tabOf k).rows.getD j row0

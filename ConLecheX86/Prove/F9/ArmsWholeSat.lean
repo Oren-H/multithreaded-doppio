@@ -108,7 +108,7 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
     rw [looseBVarInS]
     split
     · simp [Expr.bvarBound]
-    · obtain ⟨ty, hv, -, -⟩ := ConLecheX86.Link.decodeE_fvar_inv hd
+    · obtain ⟨_, ty, -, hv, -, -⟩ := ConLecheX86.Link.decodeE_fvar_inv hd
       rw [hv]; simp [Expr.bvarBound]
   | sort u =>
     intro h d hd

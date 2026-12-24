@@ -90,7 +90,7 @@ theorem en_mdl_hit {f : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W
     (hav : (∃ f1 a1, v = .app f1 a1) ∨ (∃ c us, v = .const c us))
     (hp : probeU x.fe x.e .whnf x.a.pe x.σ = .ok (some r, σ1)) :
     Mdl W K L f x x.σ = .ok (none, σ1) := by
-  unfold Mdl projLazyHF2
+  unfold Mdl projLazyOHF2
   rw [ConLecheX86.Prove.F7.RM.bind_ok (en_view_run hv)]
   rcases hav with ⟨f1, a1, rfl⟩ | ⟨c, us, rfl⟩
   · dsimp only
@@ -107,8 +107,8 @@ theorem en_mdl_app {f : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W
     Mdl W K L f x x.σ = (do
       let na ← Red.numArgs x.a.pe
       let h ← Red.appFn x.a.pe
-      projLazyAtHF2 L x.fe x.e x.a.sn x.a.i x.a.pe h na) x.σ := by
-  unfold Mdl projLazyHF2
+      projLazyAtOHF2 L (ConLecheX86.F2.Prove.F7.InstLr.lrH x.fe) x.fe x.e x.a.sn x.a.i x.a.pe h na) x.σ := by
+  unfold Mdl projLazyOHF2
   rw [ConLecheX86.Prove.F7.RM.bind_ok (en_view_run hv)]
   dsimp only
   rw [ConLecheX86.Prove.F7.RM.bind_ok hp]
@@ -117,7 +117,7 @@ theorem en_mdl_app {f : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W
 theorem en_mdl_none {f : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL} {v : NodeE}
     (hv : x.σ.store.viewE? x.a.pe = some v) (hna : ∀ a b, v ≠ .app a b) (hnc : ∀ c us, v ≠ .const c us) :
     Mdl W K L f x x.σ = .ok (none, x.σ) := by
-  unfold Mdl projLazyHF2
+  unfold Mdl projLazyOHF2
   rw [ConLecheX86.Prove.F7.RM.bind_ok (en_view_run hv)]
   cases v with
   | app a b => exact absurd rfl (hna a b)
@@ -129,12 +129,12 @@ theorem en_mdl_const {f : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv
     (hv : x.σ.store.viewE? x.a.pe = some (.const c us))
     (hp : probeU x.fe x.e .whnf x.a.pe x.σ = .ok (none, x.σ)) :
     Mdl W K L f x x.σ = plDef L x.fe x.e x.a.sn x.a.i x.a.pe x.a.pe c us 0 x.σ := by
-  unfold Mdl projLazyHF2
+  unfold Mdl projLazyOHF2
   rw [ConLecheX86.Prove.F7.RM.bind_ok (en_view_run hv)]
   dsimp only
   rw [ConLecheX86.Prove.F7.RM.bind_ok hp]
-  show projLazyAtHF2 L x.fe x.e x.a.sn x.a.i x.a.pe x.a.pe 0 x.σ = _
-  unfold projLazyAtHF2
+  show projLazyAtOHF2 L (ConLecheX86.F2.Prove.F7.InstLr.lrH x.fe) x.fe x.e x.a.sn x.a.i x.a.pe x.a.pe 0 x.σ = _
+  unfold projLazyAtOHF2
   rw [ConLecheX86.Prove.F7.RM.bind_ok (en_view_run hv)]
   dsimp only
   rw [ConLecheX86.Prove.F7.RM.bind_ok (m := M3c.levelsNilQH us) rfl,
@@ -209,14 +209,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Con
     rw [← hregs]; exact h
   have halT : t.regs.rsp.toBitVec.toNat % 16 = 8 := by rw [← hregs]; exact hal
   have hsp : s.regs.rsp = t.regs.rsp := by rw [hregs]
-  obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hcx, hdn, hlive⟩, hrep, hφn, hφt, hlo, hneed⟩ := hargs
+  obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hcx, hdn, hlive, -⟩, hrep, hφn, hφt, hlo, hneed⟩ := hargs
   obtain ⟨hacc0, -, harea⟩ := hacc
   have hok := hrep.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨htag, hfl, h2h, hend, hw32⟩ := ConLecheX86.Prove.Store.live_facts2 hok hv
   have hup := Node.units_pos (Node.e v)
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hacc0.1.2.1
+    rw [h15]; exact hacc0.1.2.1
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc0.1.1
   simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell,
     TowerCell]
@@ -230,7 +230,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Con
     repeat replace h' := en_any_absorb h'
     exact h'
   rename_i hg
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
   have h72 : x.lo.toNat + 72 ≤ s.regs.rsp.toBitVec.toNat := by omega
@@ -334,12 +334,12 @@ theorem r_probe {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Con
   simp only [G.ent] at hrep hgeo hext hφ1 hpk
   have hargs0 := hargsT
   have hacc00 := haccT
-  obtain ⟨h14t, h15t, ⟨-, -, -, -, -, hlive⟩, -, hφn, hφt, hlo, hneed⟩ := hargs0
+  obtain ⟨h14t, h15t, ⟨-, -, -, -, -, hlive, -⟩, -, hφn, hφt, hlo, hneed⟩ := hargs0
   obtain ⟨hacc0, -, harea⟩ := hacc00
   have hok := hrep.1
   have hS : s.regs.r14.toBitVec = x.S := by rw [h14]; exact h14t
   have hB : s.regs.r15.toBitVec = x.B := by rw [h15]; exact h15t
-  have hsl := @id (cStackSlack = 1048576) rfl
+  have hsl := @id (cStackSlack = 331776) rfl
   have htN : s.regs.rsp.toBitVec.toNat + 72 = t.regs.rsp.toBitVec.toNat := by
     have h1 := congrArg BitVec.toNat hsp
     rw [BitVec.toNat_add] at h1
@@ -388,7 +388,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Con
       · rw [e4]; exact h15
       · rw [e5]; exact hbx
     have hacc1 := ConLecheX86.F2.Prove.F7.KAcc.of_geom hacc0 hgeo1
-    have hB1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact RdOK.of_wr hacc1.1.2.1
+    have hB1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact hacc1.1.2.1
     obtain ⟨-, -, -, hend1, -⟩ := ConLecheX86.Prove.Store.live_facts2 hok1 hv
     have hpu := Node.units_pos (Node.e v)
     have hbxl : s.regs.rbx.toBitVec.toNat < x1.img.us.length := by rw [hbx]; omega

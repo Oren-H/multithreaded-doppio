@@ -22,9 +22,6 @@ theorem declOf_setDecl (st : Store) (n : Handle) (d : Nat) (m : Handle) :
     have : (n == m) = false := by rw [beq_eq_false_iff_ne]; exact Ne.symm h
     rw [this]; rfl
 
-theorem node?_setDecl (st : Store) (n : Handle) (d : Nat) (h : Handle) :
-    (st.setDecl n d).node? h = st.node? h := rfl
-
 theorem HotOK.setDecl {keyOf : Node → Option (BitVec 64)} {st : Store} {t : HotImg} (ht : HotOK keyOf st t)
     (n : Handle) (d : Nat) : HotOK keyOf (st.setDecl n d) t :=
   ⟨ht.lg_pos, ht.lg_le, ht.len, ht.count, ht.limit, ht.limit_lt, ht.sound, ht.complete⟩

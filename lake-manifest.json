@@ -25,7 +25,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "leap",
+ "name": "doppio",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }

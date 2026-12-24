@@ -16,7 +16,7 @@ open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Env
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (stack_split wpS_open1 giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt)
 open ConLecheX86.Prove.F9 (pointsToWords32RO pointsToWords32RO_cons pointsToWords32RO_nil words32RO_append)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.NatOpGuard
@@ -129,7 +129,7 @@ theorem r_stored {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   have hdlen : x.a.d.dw.length = 4 * x.a.d.cap := hshape.2.1
   have hnc := hshape.1
   have hRb : RdOK s.regs.rbx.toBitVec 32 := by
-    rw [hrbx]; exact (RdOK.of_wr hdacc.2.1).sub (8 * (4 * x.a.k)) 32 (by omega)
+    rw [hrbx]; exact (hdacc.2.1).sub (8 * (4 * x.a.k)) 32 (by omega)
   have h8360 : RdOK (s.regs.r14.toBitVec + 8360#64) 4 := hrd hHr 8360 (by decide) (by decide)
   have h8484 : RdOK (s.regs.r14.toBitVec + 8484#64) 4 := hrd hHr 8484 (by decide) (by decide)
   have e12 : s.regs.rbx.toBitVec + 8#64 + 4#64 = s.regs.rbx.toBitVec + 12#64 := by rw [BitVec.add_assoc]; rfl
@@ -140,7 +140,7 @@ theorem r_stored {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     have := hlps.1; unfold ConLecheX86.Prove.F1.Decl.lpsWords at this; omega
   have hRw : RdOK (BitVec.setWidth 64 (BitVec.extractLsb' 32 32 (x.a.d.dw.getD (4 * x.a.k + 1) 0#64)) <<< 3 +
       x.a.d.bb) 8 := by
-    rw [bw_addr]; exact (RdOK.of_wr hdacc.2.2).sub _ 8 (by omega)
+    rw [bw_addr]; exact (hdacc.2.2).sub _ 8 (by omega)
   have hTy : OffOk (ent j).ty := (ent_ok ⟨j, hj⟩).2.1
   have hHN : RdOK (s.regs.r14.toBitVec + BitVec.setWidth 64 (BitVec.ofNat 32 (ent j).ty)) 4 := by
     rw [← hcell_addr' _ hTy.1 hTy.2.1]
@@ -158,7 +158,7 @@ theorem r_stored {k : Nat} (hk : XInfixAt code k) (T : Tables2)
       x.a.cv.lps.length := hlps.2.1
   have hcty : (x.a.d.dw.getD (4 * x.a.k + 2) 0#64).toNat % 2 ^ 32 = x.a.cv.type := hrec.2.1.2.2
   clear hHr
-  xrun hk
+  xstep 12
   ·
     rename_i hnz
     rw [rd_off] at hnz
@@ -254,11 +254,5 @@ theorem natOpGuard_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2)
       | .yes => r_yes hk T x R ra t
       | .no => r_no hk T x R ra t)
     .entry rfl ⟨rfl, hdf, hal, hargs, hacc⟩ hmem
-
-theorem nat_op_guard_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard k) (T : Tables2)
-    (hns : (natShapeC T).Meets 0 (Kraken.Labels.label! "nat_shape"))
-    (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) :
-    (natOpGuardC T).Meets 0 (Kraken.Labels.label! "nat_op_guard") :=
-  natOpGuard_meets_code (code_eq_text ▸ hk) T hns hef
 
 end ConLecheX86.F2.Prove.F9.PinsC.NatOpGuard

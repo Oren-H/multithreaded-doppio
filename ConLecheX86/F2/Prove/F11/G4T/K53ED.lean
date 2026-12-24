@@ -42,7 +42,6 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F11.G4T.K53ESpec
 import ConLecheX86.F2.Prove.F11.G4T.MajorOfModel
 import ConLecheX86.F2.Prove.F11.TierLendE
-import ConLecheX86.F2.Prove.F9.LpsEq
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
@@ -137,8 +136,8 @@ theorem reg_d_eqE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase
   obtain ⟨hIl, hul, hdN, hdL⟩ := dq_const_kids hwf4 hv4
   have hu4 := const_units4 I' us'
   have hidx : w.f56.toNat + 3 < x4.img.us.length := by rw [hok.hlh]; omega
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x4.img.us.length) := by rw [h15']; exact himg4.acc.1.2.1
-  have hBr : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := X86WP.RdOK.of_wr hBw
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := by rw [h15']; exact himg4.acc.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := hBw
   clear hBw
   have hz : (BitVec.setWidth 32 s.regs.rax.toBitVec == 0#32) = false := by rw [hrax]; decide
   simp only [MemC, Fr, ConLecheX86.F2.Prove.F7.KCells, StoreCells2, hw56]

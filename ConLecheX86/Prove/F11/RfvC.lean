@@ -48,24 +48,6 @@ abbrev REnds (t : MachineData) (a : Int64) (s : MachineData) : Prop := GiveUpAt 
 
 /-! ## The contracts at the reservation `dd` -/
 
-/-- **What the cycle calls**, as hypotheses (each discharged where the callee is proved). -/
-structure RfvCallees (V : Tables) (dm : Nat) : Prop where
-  app : MkApp.mkAppC.Meets 0 (Kraken.Labels.label! "st_mk_app")
-  lam : mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam")
-  pi : mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi")
-  keep : TablesKeep V
-  letE : (mkLetVC V).Meets dm (Kraken.Labels.label! "st_mk_let")
-  proj : (mkProjVC V).Meets dm (Kraken.Labels.label! "st_mk_proj")
-  sort : (mkSortVC V).Meets dm (Kraken.Labels.label! "st_mk_sort")
-  const : (mkConstVC V).Meets dm (Kraken.Labels.label! "st_mk_const")
-  fvar : (mkFVarVC V).Meets dm (Kraken.Labels.label! "st_mk_fvar")
-  lzero : (mkVC V (fun _ _ _ => True) (fun st _ => st.mkLZero) [2]).Meets dm (Kraken.Labels.label! "st_mk_lzero")
-  appN : (ConLecheX86.Prove.F5.MkAppN.mkAppNC V).Meets dm (Kraken.Labels.label! "mk_app_n")
-  /-- `walk_wrap`, called by the top only -/
-  wrap : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")
-  decl : ∀ st img vi, V.ok st img vi → DeclWordOK st img.ws
-  dm_lt : dm < 2 ^ 32
-
 /-! ## The top: `ib_replace_fvars(rdi map, rsi e)` -/
 
 end ConLecheX86.Prove.F11.Rfv

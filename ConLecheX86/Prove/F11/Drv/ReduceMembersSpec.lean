@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F11.LeafForm
 import ConLecheX86.Prove.F11.FamForm
-import ConLecheX86Text.F11Drv1
 import ConLecheX86.M4b.BlockTail
 import ConLecheX86.M4b.Positivity
 
@@ -66,10 +65,5 @@ def rmSig (nd : Nat) : ISig RMA (List MemberShape) where
   xacc x := ROAcc x.R ∧ x.b.acc
   out := RMOut
   need := 64 + nd
-
-/-- **The contract of `ib_reduce_members`**: M4b's `reduceMembers mode fe p0.nP p0.members` at `T.I`, its answer
-in the new records (`RMOut`), the argument records untouched; or a give-up. -/
-def rmIC (nd : Nat) : Contract (IArgs T RMA) :=
-  ibC T (rmSig nd) (fun x fe => @reduceMembers RState T.I x.mode fe x.p.nP x.p.members)
 
 end ConLecheX86.Prove.F11.Drv.ReduceMembers

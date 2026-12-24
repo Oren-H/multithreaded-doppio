@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.TypePutC
+import ConLecheX86.Prove.Kept.PutLemmas
 
 open Kraken.X64
 

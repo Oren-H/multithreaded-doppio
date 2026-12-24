@@ -141,7 +141,7 @@ theorem envT_ext : ∀ {A B : EnvT}, A.consts = B.consts → A.tables = B.tables
 
 theorem resOK_cut {st z : Store} {P : Nat} {env : ConLeche.Env} (hwf : st.WF)
     (hnb : ∀ h : Handle, h < P → z.nodes[h]? = st.nodes[h]?)
-    (hrb : ∀ h : Handle, h < P → z.resBit h = st.resBit h)
+    (hc : z.ctx = st.ctx) (hrb : ∀ h : Handle, h < P → z.resBit h = st.resBit h)
     (hra : ∀ h : Handle, P ≤ h → z.resBit h = false) (hR : ConLecheX86.Model.Store.ResOK env st) :
     ConLecheX86.Model.Store.ResOK env z := by
   unfold ConLecheX86.Model.Store.ResOK at hR ⊢
@@ -149,21 +149,21 @@ theorem resOK_cut {st z : Store} {P : Nat} {env : ConLeche.Env} (hwf : st.WF)
   by_cases hh : h < P
   · rw [hrb h hh] at hb
     obtain ⟨e, he, hres⟩ := hR h hb
-    exact ⟨e, by rw [ConLecheX86.Model.Cap16.decodeE_below hwf hnb hh]; exact he, hres⟩
+    exact ⟨e, by rw [ConLecheX86.Model.Cap16.decodeE_below hwf ⟨hnb, hc⟩ hh]; exact he, hres⟩
   · rw [hra h (Nat.le_of_not_lt hh)] at hb
     cases hb
 
 /-- The name words' clause moves the same way (`CutAt.declOf_below`, `declOf_above`, the decodes below `P`). -/
 theorem declRes_cut {st z : Store} {P : Nat} {env : ConLeche.Env} (hwf : st.WF)
     (hnb : ∀ h : Handle, h < P → z.nodes[h]? = st.nodes[h]?)
-    (hdb : ∀ h : Handle, h < P → z.declOf h = st.declOf h)
+    (hc : z.ctx = st.ctx) (hdb : ∀ h : Handle, h < P → z.declOf h = st.declOf h)
     (hda : ∀ h : Handle, P ≤ h → z.declOf h = 0)
     (hD : ConLecheX86.Link.Kept.DeclRes st env) : ConLecheX86.Link.Kept.DeclRes z env := by
   intro n hn
   by_cases hh : n < P
   · rw [hdb n hh] at hn
     obtain ⟨N, hN, hf⟩ := hD n hn
-    exact ⟨N, by rw [ConLecheX86.Model.Cap16.decodeN_below hwf hnb hh]; exact hN, hf⟩
+    exact ⟨N, by rw [ConLecheX86.Model.Cap16.decodeN_below hwf ⟨hnb, hc⟩ hh]; exact hN, hf⟩
   · exact absurd (hda n (Nat.le_of_not_lt hh)) hn
 
 /-- The literal bits' clause (`CutAt.natRes`, `strRes`). -/
@@ -181,13 +181,6 @@ theorem renAt_of_agree {st st' : Store} {ρ : Handle → Handle} {h : Handle}
    fun y hy => by rw [hag.2.1]; exact hy⟩
 
 /-! ## The memory side -/
-
-/-- **A memory holds what a part of its assertion says.** -/
-theorem sat_drop {P Q : SepProp} {m : DataMem} (h : m ⊨ P ∗ Q) : m ⊨ P := by
-  obtain ⟨_, ⟨h1, h2, _, rfl, hp, _⟩, hk⟩ := h
-  refine ⟨h1, hp, fun a c hc => hk a c ?_⟩
-  show (h1.phys a).or (h2.phys a) = some c
-  rw [hc]; rfl
 
 section Body
 

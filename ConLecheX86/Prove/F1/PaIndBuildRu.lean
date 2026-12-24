@@ -1,6 +1,6 @@
 import ConLecheX86.Prove.F1.PaIndBuildFacts
-import ConLecheX86.Prove.F1.PaIndBuildFactsSum
 import ConLecheX86.Prove.F1.PaIndBuildFactsL
+import ConLecheX86.Prove.F1.GivenStep
 
 open Kraken.X64
 
@@ -8,7 +8,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.Exit
-open ConLecheX86.Prove.F1 (end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
+open ConLecheX86.Prove.F1 (Bnd Look lpCv lpTy lpCt lpRc end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
   OptBoolAt flagsMask)
 
 namespace ConLecheX86.Prove.F1.PaIndBuild
@@ -76,7 +76,7 @@ theorem r_ru {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int
     hrus, hmw, hblk, hhd, hrat⟩ := hpre
   obtain ⟨hsp, h13, h14, h15, hdf, hkept, hal, hstk, hin, hacc, a1, a2, a3⟩ := hc
   have hacc0 := hacc
-  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW⟩ := hacc
+  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW, -⟩ := hacc
   have hbl := hblk.1
   have hb32 := hin.decls.bcap32
   have hbb := hin.bb64
@@ -105,8 +105,29 @@ theorem r_ru {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int
         x.d.bb.toNat + 8 * (mpos x (x.tys.length + x.cts.length + j) (rulesBefore x j) + 4 + 2 * l) := by
       rw [h12, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
     have hBW : WrOK x.d.bb (8 * ws.length) := by rw [hbl, ← hin.decls.blen]; exact hDA.2.2
-    xrun hk
-    · have e0 : (s.regs.r12.toBitVec - x.d.bb).toNat / 8 =
+    xnorm
+    refine Given.wpS_frame (A := (x.d.bb ↦₆₄* ws) ∗ (x.ub ↦₆₄* x.UW)) (by xent) (fun F0 hF0 => ?_)
+    have eU : ∀ (c : Nat) (e : BitVec 64), c < 4 → e.toNat = 8 * c →
+        (s.regs.rdx.toBitVec + e - x.ub).toNat = 8 * (q + 4 * l + c) :=
+      fun c e hc he => Given.off_at hdxn he (by omega) hub
+    have aU : ∀ (c : Nat) (e : BitVec 64), c < 4 → e.toNat = 8 * c → RdOK (s.regs.rdx.toBitVec + e) 8 :=
+      fun c e hc he => Given.acc_at e hUW (eU c e hc he) (by omega)
+    have c1 := aU 1 8#64 (by decide) rfl
+    have c2 := aU 2 16#64 (by decide) rfl
+    have c3 := aU 3 24#64 (by decide) rfl
+    xstep 3
+    rotate_left 1
+    · refine Given.wpS_rd (Given.rd_at (a := x.ub) (r := s.regs.rdx.toBitVec) (ws := x.UW) 16#64 (by xent) (eU 2 16#64 (by decide) rfl)
+        (by omega)) (fun _ => ?_)
+      xstep 2
+      refine Given.wpS_rd (Given.rd_at (a := x.ub) (r := s.regs.rdx.toBitVec) (ws := x.UW) 8#64 (by xent) (eU 1 8#64 (by decide) rfl)
+        (by omega)) (fun _ => ?_)
+      xstep 2
+      refine Given.wpS_rd (Given.rd_at (a := x.ub) (r := s.regs.rdx.toBitVec) (ws := x.UW) 24#64 (by xent) (eU 3 24#64 (by decide) rfl)
+        (by omega)) (fun _ => ?_)
+      xrun hk
+      subst hF0
+      have e0 : (s.regs.r12.toBitVec - x.d.bb).toNat / 8 =
           mpos x (x.tys.length + x.cts.length + j) (rulesBefore x j) + 4 + 2 * l := by
         simp only [BitVec.toNat_sub]; omega
       have e1 : (s.regs.r12.toBitVec + 8#64 - x.d.bb).toNat / 8 =
@@ -125,10 +146,7 @@ theorem r_ru {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int
           .ok (RecRuleH.mk (wn x.UW (q + 4 * l + 1)) x.rcs[j].rules[l].nfields .plain (wn x.UW (q + 4 * l + 3))) := by
         simp only [ruInfo, lk, hct', hrh']; rfl
       have hmapM := mapM_take_succ hll hrus hru
-      have hc32 : wn x.UW (q + 4 * l + 1) < 2 ^ 32 := by
-        obtain ⟨hk', he⟩ := Array.getElem?_eq_some_iff.mp hct'
-        have hcell := hin.names.cell _ hk'
-        rw [← he, ← hcell]; exact (x.m.nm.cells.getD _ 0#32).isLt
+      have hc32 : wn x.UW (q + 4 * l + 1) < 2 ^ 32 := hin.names32 _ _ hct'
       have hnf32 : x.rcs[j].rules[l].nfields < 2 ^ 32 :=
         ((hin.counts.2.2 _ (List.getElem_mem hj)).2.2.2.2) _ (List.getElem_mem hll)
       have hv0 := w1_toNat (a := x.UW.getD (q + 4 * l + 2) 0#64) (w := x.UW.getD (q + 4 * l + 1) 0#64)
@@ -173,7 +191,12 @@ theorem r_ru {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int
       have hb : s.regs.rsi.toBitVec = 0#64 := by assumption
       rw [hb] at hsi; simp at hsi; omega
   · have hle : l = x.rcs[j].rules.length := by omega
-    xrun hk
+    xstep 3
+    rotate_left 1
+    focus skip
+    rotate_left 1
+    focus xrun hk
+    rotate_left 1
     · exfalso
       have hb : (s.regs.rsi.toBitVec == 0#64) = false := by assumption
       have h0 : s.regs.rsi.toBitVec = 0#64 := by
@@ -182,7 +205,7 @@ theorem r_ru {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int
     · have hrlen : rus.length = x.rcs[j].rules.length := by omega
       have hmapR : x.rcs[j].rules.mapM (ruInfo x.p) = .ok rus := by
         rwa [hle, List.take_of_length_le (Nat.le_refl _)] at hrus
-      have hrc : rcInfo x.p x.rcs[j] = .ok (CInfoH.recInfo cv
+      have hrc : rcInfo x.p x.w x.rcs[j] = .ok (CInfoH.recInfo cv
           (x.rcs[j].numParams + x.rcs[j].numMotives + x.rcs[j].numMinors + x.rcs[j].numIndices)
           (x.rcs[j].numParams + x.rcs[j].numMotives + x.rcs[j].numMinors) x.rcs[j].k rus) := by
         simp only [rcInfo, hmapR, hcv]; rfl

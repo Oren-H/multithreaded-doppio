@@ -81,11 +81,11 @@ theorem slots_val {st : Store} {hs : List (BitVec 32)} (hp : PinsOK st hs) (b : 
   · exact dec_BI_VAL_REDUCE_BOOL hp
   · exact dec_BI_VAL_REDUCE_NAT hp
 
-theorem slots_cv {st : Store} {hs : List (BitVec 32)} (hp : PinsOK st hs) (b : Bool) :
+theorem slots_cv {st : Store} {hs : List (BitVec 32)} (hp : PinsOK st hs) (hc : st.ctx = []) (b : Bool) :
     st.decodeE (hslot hs (sCv b)) = some (reduceCertVar (opName b)) := by
   cases b
-  · exact dec_BI_CERTVAR_BOOL hp
-  · exact dec_BI_CERTVAR_NAT hp
+  · exact dec_BI_CERTVAR_BOOL hp hc
+  · exact dec_BI_CERTVAR_NAT hp hc
 
 theorem elCv_lps (b : Bool) : (elCv b).levelParams = [] := by cases b <;> rfl
 theorem opCv_lps (b : Bool) : (reduceOpCvA (opName b)).levelParams = [] := by
@@ -132,8 +132,6 @@ theorem isExpr_hit (hL : CoreLaws C) (hexpr : ExprHitF2) {s : C.CS} {T : Expr} {
   simp only [isExprF2]
   rw [wm_bind_ok (exprH_hit hL hexpr hw hd)]; rfl
 
-/-- `allFoundH` over well-known names: the lookups by the well-known handles, the state itself (CrGlue's
-`allFoundH_wk` with the state, not only the store, kept). -/
 theorem allFoundH_self (hL : CoreLaws C) (hname : NameHitF2) {V : EnvV} : ∀ (ks : List WkN) {s : C.CS}, (C.store s).WF2 →
     WkOK (C.store s) V.wk →
     NatPins.allFoundHF2 C V (ks.map WkN.name) s = .ok (ks.all (fun k => (V.findV (C.store s) (V.wk.get k)).isSome), s)
@@ -205,7 +203,7 @@ theorem checkReducePinH_of {C : CoreI} (hL : CoreLaws C) (hname : NameHitF2) (he
     (h2 : pinMatchesM x.hs (pEl b) cN.cv.name cN.cv.type cN.cv.lps = true)
     (h3 : termGuardM x (hslot x.hs (sVal b)) = some true)
     (h4 : C.defeq x.V 0 v (hslot x.hs (sVal b)) s0 = .ok (true, s1))
-    (hw1 : (C.store s1).WF2) (hp1 : PinsOK (C.store s1) hs1)
+    (hw1 : (C.store s1).WF2) (hp1 : PinsOK (C.store s1) hs1) (hc1 : (C.store s1).ctx = [])
     (h5 : (C.store s1).mkApp2 v (hslot hs1 (sCv b)) = some (vx, st2))
     (h6 : C.defeq x.V 1 vx (hslot hs1 (sCv b)) (C.withStore s1 st2) = .ok (true, s3)) :
     checkReducePinHF2 C x.V (.axiomInfo cv) cv.name v s0 = .ok ((), s3) := by
@@ -240,7 +238,7 @@ theorem checkReducePinH_of {C : CoreI} (hL : CoreLaws C) (hname : NameHitF2) (he
   have hfl := litFlagsH_self hL hname (V := x.V) hw hwk
   rw [hst] at hfl
   have hpin := exprH_hit hL hexpr hw (slots_val hp b)
-  have hx := exprH_hit hL hexpr hw1 (slots_cv hp1 b)
+  have hx := exprH_hit hL hexpr hw1 (slots_cv hp1 hc1 b)
   have happ : C.liftStore (fun st => st.mkApp2 v (hslot hs1 (sCv b))) s1 = .ok (vx, C.withStore s1 st2) := by
     simp only [CoreI.liftStore, h5]
   simp only [NatPins.checkReducePinHF2]

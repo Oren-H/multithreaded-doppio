@@ -7,7 +7,7 @@ public import AsmRead
 namespace ConLecheX86.Text
 
 asm_text Nat6 from "../text/Nat6/MANIFEST"
-  sha256 "23ed6d6c741bda527f022e39ee5254e011843cea35b741ced0a9fb9b6c3affdb"
+  sha256 "599a072095e4d0f02b5a21381961f11e3d4c1fd315d4cba149b73e2fdaf4c954"
   allowed "../tools/asmread/allowed-instructions.tsv"
 
 end ConLecheX86.Text

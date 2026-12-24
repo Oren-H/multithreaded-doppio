@@ -1,4 +1,5 @@
 import ConLecheX86.Hand.Prove.F5c.ILPXTop2Cuts
+import ConLecheX86.Hand.Lx.Na
 import ConLecheX86.Prove.F9.Words32RO
 
 open Kraken.X64
@@ -78,7 +79,7 @@ theorem ks_rd {V : Tables2} (x : LXArgs V) (R : SepProp) (ra : Int64) (t u : Mac
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK t.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hacc.2.1
+  have hrb : RdOK t.regs.r15.toBitVec (4 * x.img.us.length) := hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   simp only
@@ -127,48 +128,49 @@ theorem facts_nh {V : Tables2} (x : LXArgs V) (R : SepProp) (ra : Int64) (t u : 
     (hne : ∃ j, j < x.n ∧ ¬ IdPair x.st x.L.ksL x.L.vsL j) :
     Facts ⟨u, x.lxb, poolWs x.lxws, x.n, x.L.ksL.take x.n, NpFrame V x R ra t⟩ := by
   have hrd := ks_rd x R ra t u hdi hT
-  obtain ⟨-, ⟨⟨-, -, hLok, -⟩, -, -, -, -, hlx, hlxb, hov⟩, ⟨-, hlxacc, -⟩, -⟩ := hT
+  obtain ⟨-, ⟨⟨-, -, hLok, -⟩, -, -, -, -, hlx, hlxb, hov, -⟩, ⟨-, hlxacc, -⟩, -⟩ := hT
   obtain ⟨hnm, hks, -, -, -⟩ := hLok
-  have hp : LxPairs x := (hov hov0).resolve_right (fun h0 => by obtain ⟨j, hj, -⟩ := hne; omega)
+  have hp : LxPairs x := And.left ((hov hov0).resolve_right (fun h0 => by obtain ⟨j, hj, -⟩ := hne; omega))
   obtain ⟨-, -, -, -, h1n, hn32⟩ := hp
   have hparts := ConLecheX86.Hand.Lx.LxOK.parts hlx
   refine ⟨h1n, hn32, ?_, ks_lt hks, hparts.2.2.1, ?_, pool_wr hlxacc, hrd⟩
   · show (x.L.ksL.take x.n).length = x.n
     simp only [List.length_take]; omega
   · show RdOK (u.regs.r14.toBitVec + 3632#64) 8
-    rw [h14]; exact hlxacc.2
+    rw [h14]; exact hlxacc.2.1
 
 /-- The registers the pool intern keeps. -/
 theorem npRegs_kept {V : Tables2} {x : LXArgs V} {t u s : MachineData} (h : NpRegs V x t u)
     (hk : ConLecheX86.Hand.Lx.PoolIntern.Kept u s) : NpRegs V x t s := by
-  obtain ⟨hdi, hsi, hdx, hcx, hsp, hbp, h12, h13, h14, h15, -, hdf⟩ := hk
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, rest⟩ := h
-  exact ⟨by rw [hsp]; exact h1, hdi.trans h2, hsi.trans h3, hdx.trans h4, hcx.trans h5, hbp.trans h6,
-    h12.trans h7, h13.trans h8, h14.trans h9, h15.trans h10, hdf.trans h11, rest⟩
+  obtain ⟨hdi, hsi, hdx, hcx, hsp, -, h12, h13, h14, h15, -, hdf⟩ := hk
+  obtain ⟨h1, h2, h3, h4, h5, h7, h8, h9, h10, h11, rest⟩ := h
+  exact ⟨by rw [hsp]; exact h1, hdi.trans h2, hsi.trans h3, hdx.trans h4, hcx.trans h5, h12.trans h7, h13.trans h8, h14.trans h9, h15.trans h10, hdf.trans h11, rest⟩
 
 theorem r_nh {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) .nh := by
   intro s hpre m hmem
-  obtain ⟨hnp, -, hr9, -, -⟩ := hpre
+  obtain ⟨hnp, hbp, hr9⟩ := hpre
   have hnp' := hnp
-  obtain ⟨-, hdi, -, hdx, -, -, -, -, h14, -, -, hT, -, hov0, hne⟩ := hnp'
-  obtain ⟨-, ⟨-, ⟨-, -, hn⟩, -⟩, -⟩ := id hT
+  obtain ⟨-, hdi, -, hdx, -, -, -, h14, -, -, hT, -, hov0, hne⟩ := hnp'
+  obtain ⟨-, ⟨-, ⟨-, -, hn⟩, -, -, -, -, -, -, hna⟩, -⟩ := id hT
   refine ConLecheX86.Hand.Lx.PoolIntern.pool_intern_runs hk
     ⟨{ s with dmem := m }, x.lxb, poolWs x.lxws, x.n, x.L.ksL.take x.n, NpFrame V x R ra t⟩
     (facts_nh x R ra t _ hdi h14 hT hov0 hne) hr9 (by show s.regs.rdx.toBitVec.toNat = x.n; rw [hdx]; exact hn)
     (by show Satisfies (ConLecheX86.Hand.Lx.PoolIntern.pm s.regs.r14.toBitVec _ _ _) m; rw [h14]; exact hmem)
     ?_ ?_
-  · intro s' pws' pa hgot hrbx hkp hm
-    refine Runs.done (Or.inr ⟨.npok pws' pa, by simp only [Cuts.addr, cuts], ⟨⟨npRegs_kept hnp hkp, hgot, hrbx⟩, ?_⟩,
-      by show 1 < 2; decide⟩)
+  · intro s' pws' pa hgot hfar hrbx hkp hm
+    have hna' : ConLecheX86.Hand.Lx.NaP x.nmOf (poolBase x.lxb) pws' :=
+      ConLecheX86.Hand.Lx.NaP.pool hna hgot.1 (fun j hj => hfar j (Nat.mul_le_mul_left 8 hj))
+    refine Runs.done (Or.inr ⟨.npnote pws' pa, by simp only [Cuts.addr, cuts], ⟨⟨npRegs_kept hnp hkp, hkp.2.2.2.2.2.1.trans hbp, hgot, hna', hrbx⟩, ?_⟩,
+      by show 2 < 3; decide⟩)
     show Satisfies (NpMem V x R ra t pws') s'.dmem
     simp only [NpMem]
     rw [← h14]
     exact hm
   · intro s' hkp hm
     refine Runs.done (Or.inr ⟨.npfull, by simp only [Cuts.addr, cuts], ⟨npRegs_kept hnp hkp, ?_⟩,
-      by show 1 < 2; decide⟩)
+      by show 1 < 3; decide⟩)
     show Satisfies (NpMem V x R ra t (poolWs x.lxws)) s'.dmem
     simp only [NpMem]
     rw [← h14]

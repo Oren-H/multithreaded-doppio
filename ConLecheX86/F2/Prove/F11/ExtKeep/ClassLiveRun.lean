@@ -78,9 +78,8 @@ open ConLecheX86.Prove.F11.ExtKeep.NestWalk (dkx_allM)
 open ConLecheX86.Prove.F11.ExtKeep.NestWalk
 open ConLecheX86.Prove.F11.ExtKeep.NestAnchRead (liveE_ext)
 open ConLecheX86.F2.Prove.F11.ExtKeep.NestAnchRead (internX_node)
-open ConLecheX86.F2.Prove.F11.ExtKeep.ClassWalk (dkx_classRead dkx_classKeyCanon dkx_classKeyOf dkx_classMajors dkx_checkBlockClasses dkx_targetMajorOf dkx_targetMajorPins)
-open ConLecheX86.Prove.F11.ClassLive259 (SpineRev viewE_of_node_w259 viewE_ext_w259 targetMajorOf_tmLiveG_shallow_w259)
-open ConLecheX86.Prove.F11.SlotLive259 (classRead_slotLive_w259)
+open ConLecheX86.F2.Prove.F11.ExtKeep.ClassWalk (dkx_classRead dkx_classKeyCanon dkx_classKeyOf dkx_classMajors dkx_targetMajorOf dkx_targetMajorPins)
+open ConLecheX86.Prove.F11.ClassLive259 (SpineRev viewE_of_node_part259 viewE_ext_part259)
 open ConLecheX86.Prove.F11.G4.Part144.EntryModel (emptyLaw_w90)
 open ConLeche (CheckMode)
 
@@ -92,7 +91,7 @@ theorem internConstX_view {n us h : Handle} {σ σ' : RState} (hok : StOK σ.sto
     (hrun : (@internEF2 RState T.I (.const n us)) σ = .ok (h, σ')) :
     ExtTop σ.store σ'.store ∧ σ'.store.viewE? h = some (.const n us) := by
   obtain ⟨hx, hn⟩ := internX_node T hok hrun
-  exact ⟨hx, viewE_of_node_w259 hn⟩
+  exact ⟨hx, viewE_of_node_part259 hn⟩
 
 /-- **The spine anchor at `StOK`**: an accepting `mkAppN f args` answers a handle that is, as nodes, `f`
 applied to `args`. By induction on the arguments; each step interns one application node. -/
@@ -111,16 +110,16 @@ theorem mkAppN_spineX : ∀ (as : List Handle) (f : Handle) {σ σ' : RState} {r
     (first | rw [@mkAppNF2.eq_1 RState T.I] at hrun | rw [@mkAppNF2.eq_2 RState T.I] at hrun | rw [@mkAppNF2.eq_3 RState T.I] at hrun | rw [@mkAppNF2.eq_4 RState T.I] at hrun | rw [@mkAppNF2.eq_5 RState T.I] at hrun | rw [@mkAppNF2.eq_6 RState T.I] at hrun | rw [mkAppNF2] at hrun)
     obtain ⟨g, σ1, h1, h2⟩ := dkA_bind_ok hrun
     obtain ⟨hx1, hn1⟩ := internX_node T hok h1
-    have hg1 := viewE_of_node_w259 hn1
+    have hg1 := viewE_of_node_part259 hn1
     obtain ⟨hx2, hsp⟩ := ih g (hx1.stOK hok) h2
     obtain ⟨hok2, hext2⟩ := hx2 (hx1.stOK hok)
     refine ⟨hx1.trans hx2, ?_⟩
     rw [List.reverse_cons]
-    exact SpineRev.snoc (viewE_ext_w259 hext2 hg1) hsp
+    exact SpineRev.snoc (viewE_ext_part259 hext2 hg1) hsp
 
 /-- **Both anchors of one class key**, as `classMajors` makes them: the
 head constant interned, then applied to the key's parameters. This is exactly the pair
-`targetMajorOf_tmLiveG_shallow_w259` asks for, at the call's own entry state, with no well-formedness
+`targetMajorOf_tmLiveG_shallow_part259` asks for, at the call's own entry state, with no well-formedness
 anywhere. -/
 theorem classKey_anchorsX {ind lvls hd mty : Handle} {ds : List Handle} {σ σ₁ σ₂ : RState}
     (hok : StOK σ.store)
@@ -131,7 +130,7 @@ theorem classKey_anchorsX {ind lvls hd mty : Handle} {ds : List Handle} {σ σ�
   obtain ⟨hx1, hv1⟩ := internConstX_view T hok h1
   obtain ⟨hx2, hsp⟩ := mkAppN_spineX T ds hd (hx1.stOK hok) h2
   obtain ⟨hok2, hext2⟩ := hx2 (hx1.stOK hok)
-  exact ⟨hx1.trans hx2, viewE_ext_w259 hext2 hv1, hsp⟩
+  exact ⟨hx1.trans hx2, viewE_ext_part259 hext2 hv1, hsp⟩
 
 /-! ## 2. The canonical key's parameters are live, from the pass's own closedness test -/
 

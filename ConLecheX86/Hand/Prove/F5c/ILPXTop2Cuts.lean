@@ -20,7 +20,7 @@ open ConLecheX86.Prove.F5c (LPLists ULoc u32Of StackCells StackFit WalkCells kIL
 open ConLecheX86.F2.Prove.F5c (LPArgs LPMem LPPre LPAcc ilpC ilpGoC)
 open ConLecheX86.F2.Prove.F5c.ILPTop (IdPair lpMem_eq zext32)
 open ConLecheX86.Hand.Lx (LXArgs GXArgs ilpXC ilpXKC ilpGXC LxOK LxCells LxTCells LxPairs LxPairsG LxAcc oOvlN oLxBase
-  keyW lxWordsN LHC poolBase tblWs poolWs PoolCells TblCells PoolGot)
+  keyW lxWordsN LHC poolBase tblWs poolWs PoolCells TblCells PoolGot NaP NaOK)
 
 namespace ConLecheX86.Hand.Prove.F5c.ILPXTop2
 
@@ -32,7 +32,7 @@ def ilpXPC (V : Tables2) (p : Prop) : Contract (LXArgs V) :=
       ∃∗ ws' : List (BitVec 64), ∃∗ lxws' : List (BitVec 64),
       ⌜instLPWTF2 memoAlways x.st x.L.ksL x.L.vsL t.regs.rcx.toBitVec.toNat = some (s.regs.rax.toBitVec.toNat, st') ∧
         StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
-        ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ (p → LiveFrom 0 x.gen x.ws gen' ws')⌝ ∗
+        ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ NaOK x.nmOf x.lxb lxws' ∧ (p → LiveFrom 0 x.gen x.ws gen' ws')⌝ ∗
       (((t.regs.r14.toBitVec + oOvlN) ↦₆₄ᵣ x.ovl) ∗ LxCells t.regs.r14.toBitVec x.lxb lxws' ∗
         LPMem x.toLPArgs t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' gen' ws') }
 
@@ -47,16 +47,16 @@ def TFacts (V : Tables2) (x : LXArgs V) (t : MachineData) : Prop :=
   t.df = false ∧ (ilpXC V).args x t ∧ (ilpXC V).acc x t ∧ t.regs.rsp.toBitVec.toNat % 16 = 8
 
 /-- The registers at `inst_lparams_x__idl` and `inst_lparams_x__walk`: the entry's, `rax` = the zero-extended `e`,
-`hasLP e`, and `S_OVL_N = 0`. (`r8 r9 r10` and the flags are free.) -/
+`hasLP e`, `S_OVL_N = 0`, and `r11` the name. (`r8 r9 r10` and the flags are free.) -/
 def IdRegs (V : Tables2) (x : LXArgs V) (t s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.rdx = t.regs.rdx ∧
     s.regs.rcx = t.regs.rcx ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧ TFacts V x t ∧
     s.regs.rax.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32 t.regs.rcx.toBitVec) ∧
-    x.st.hasLP t.regs.rcx.toBitVec.toNat = true ∧ x.ovl = 0#64
+    x.st.hasLP t.regs.rcx.toBitVec.toNat = true ∧ x.ovl = 0#64 ∧ s.regs.r11 = t.regs.r11
 
 def NpRegs (V : Tables2) (x : LXArgs V) (t s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 24#64 ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧
-    s.regs.rdx = t.regs.rdx ∧ s.regs.rcx = t.regs.rcx ∧ s.regs.rbp = t.regs.rbp ∧ s.regs.r12 = t.regs.r12 ∧
+    s.regs.rdx = t.regs.rdx ∧ s.regs.rcx = t.regs.rcx ∧ s.regs.r12 = t.regs.r12 ∧
     s.regs.r13 = t.regs.r13 ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ TFacts V x t ∧
     x.st.hasLP t.regs.rcx.toBitVec.toNat = true ∧ x.ovl = 0#64 ∧
     ∃ j, j < x.n ∧ ¬ IdPair x.st x.L.ksL x.L.vsL j
@@ -79,22 +79,24 @@ def NpMem (V : Tables2) (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineDa
     SepProp :=
   ConLecheX86.Hand.Lx.PoolIntern.pm t.regs.r14.toBitVec x.lxb pws (NpFrame V x R ra t)
 
-inductive Cut | entry | idl (i : Nat) | walk | nh | npok (pws : List (BitVec 64)) (pa : Nat) | npfull
+inductive Cut | entry | idl (i : Nat) | walk | npold | nh | npnote (pws : List (BitVec 64)) (pa : Nat) | npok (pws : List (BitVec 64)) (pa : Nat) | npfull
 
 def cuts (V : Tables2) (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab
     | .entry => "inst_lparams_x" | .idl _ => "inst_lparams_x__idl" | .walk => "inst_lparams_x__walk"
-    | .nh => "inst_lparams_x__nh" | .npok _ _ => "inst_lparams_x__npok" | .npfull => "inst_lparams_x__npfull"
+    | .npold => "inst_lparams_x__npold" | .nh => "inst_lparams_x__nh" | .npnote _ _ => "inst_lparams_x__npnote" | .npok _ _ => "inst_lparams_x__npok" | .npfull => "inst_lparams_x__npfull"
   pre
     | .entry => fun s => s = t ∧ TFacts V x t
     | .idl i => fun s => IdRegs V x t s ∧ s.regs.r8.toBitVec.toNat = i ∧ i ≤ x.n ∧
         ∀ j, j < i → IdPair x.st x.L.ksL x.L.vsL j
     | .walk => fun s => IdRegs V x t s ∧ ∃ j, j < x.n ∧ ¬ IdPair x.st x.L.ksL x.L.vsL j
-    | .nh => fun s => NpRegs V x t s ∧ s.regs.rbx = t.regs.rbx ∧ s.regs.r9.toBitVec = 0#64 ∧
-        s.regs.r8.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32 t.regs.rdx.toBitVec) ∧
-        s.regs.r11.toBitVec = LHC
+    | .npold => fun s => NpRegs V x t s ∧ s.regs.r11 = t.regs.r11
+    | .nh => fun s => NpRegs V x t s ∧ s.regs.rbp = t.regs.r11 ∧ s.regs.r9.toBitVec = 0#64
+    | .npnote pws pa => fun s => NpRegs V x t s ∧ s.regs.rbp = t.regs.r11 ∧
+        PoolGot (poolBase x.lxb) (poolWs x.lxws) pws x.n (x.L.ksL.take x.n) pa ∧ NaP x.nmOf (poolBase x.lxb) pws ∧
+        s.regs.rbx.toBitVec = poolBase x.lxb + BitVec.ofNat 64 (4 * pa)
     | .npok pws pa => fun s => NpRegs V x t s ∧
-        PoolGot (poolBase x.lxb) (poolWs x.lxws) pws x.n (x.L.ksL.take x.n) pa ∧
+        PoolGot (poolBase x.lxb) (poolWs x.lxws) pws x.n (x.L.ksL.take x.n) pa ∧ NaP x.nmOf (poolBase x.lxb) pws ∧
         s.regs.rbx.toBitVec = poolBase x.lxb + BitVec.ofNat 64 (4 * pa)
     | .npfull => fun s => NpRegs V x t s
   mem
@@ -102,10 +104,11 @@ def cuts (V : Tables2) (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineDat
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ ((ilpXC V).pre x t.noMem ∗ R))
     | .idl _ | .walk => fun _ => SepProp.Satisfies ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         ((ilpXC V).pre x t.noMem ∗ R))
-    | .nh | .npfull => fun _ => SepProp.Satisfies (NpMem V x R ra t (poolWs x.lxws))
-    | .npok pws _ => fun _ => SepProp.Satisfies (NpMem V x R ra t pws)
+    | .npold | .nh | .npfull => fun _ => SepProp.Satisfies (NpMem V x R ra t (poolWs x.lxws))
+    | .npnote pws _ | .npok pws _ => fun _ => SepProp.Satisfies (NpMem V x R ra t pws)
   meas
-    | .entry => fun _ => x.n + 4 | .idl i => fun _ => x.n + 3 - i | .walk => fun _ => 3 | .nh => fun _ => 2
+    | .entry => fun _ => x.n + 7 | .idl i => fun _ => x.n + 6 - i | .walk => fun _ => 5 | .npold => fun _ => 4 | .nh => fun _ => 3
+    | .npnote _ _ => fun _ => 2
     | .npok _ _ => fun _ => 1 | .npfull => fun _ => 1
 
 theorem ilpXC_pre (V : Tables2) (x : LXArgs V) (t : MachineData) :
@@ -125,7 +128,7 @@ theorem top_retX {V : Tables2} {p : Prop} {x : LXArgs V} {R : SepProp} {ra : Int
     (hres : instLPWTF2 memoAlways x.st x.L.ksL x.L.vsL t.regs.rcx.toBitVec.toNat =
         some (st.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ (p → LiveFrom 0 x.gen x.ws gen' ws'))
+      ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ NaOK x.nmOf x.lxb lxws' ∧ (p → LiveFrom 0 x.gen x.ws gen' ws'))
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((((t.regs.r14.toBitVec + oOvlN) ↦₆₄ᵣ x.ovl) ∗ LxCells t.regs.r14.toBitVec x.lxb lxws' ∗
         LPMem x.toLPArgs t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' gen' ws') ∗ R)) :

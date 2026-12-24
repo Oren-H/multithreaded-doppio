@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.Drv.PassRecG
@@ -57,6 +57,7 @@ import ConLecheX86.F2.Prove.Store.GenMkFull2
 import ConLecheX86.F2.Compose.Bridge.B16MakersM
 import ConLecheX86.F2.Compose.Placed3.Part4
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+import ConLecheX86.F2.Compose.Bridge.LeafAbsMapMText
 
 open Kraken.X64
 
@@ -72,7 +73,7 @@ open ConLecheX86.F2.Compose.ValueM (MapAt)
 namespace ConLecheX86.F2.Compose.Supply.HtlAtKTail
 
 theorem tailField_K :
-    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       (∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
         ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
@@ -106,13 +107,14 @@ theorem tailField_K :
           Dgen.TmLiveG σ.store M →
           (∃ tm, InRO R m tm ∧ TmOK M tm ∧ Dgen.U32In R32 (tmDs tm) M.ds) → FR σ.store R m M rP) →
         (ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nB ∧ 128 ≤ nI ∧ 192 ≤ nS ∧
-          ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG ∧ 32 ≤ nT) →
+          ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG ∧ 96 ≤ nT) →
         (32 ≤ nd ∧ 96 ≤ nd ∧ 64 + (96 + nB) ≤ nd ∧ 48 + nI ≤ nd ∧ 48 + nC ≤ nd ∧ nG + 128 ≤ nd ∧
           64 + Vs.need ≤ nd ∧ 48 + nR ≤ nd ∧ nS ≤ nd ∧ nO ≤ nd ∧ 64 + nT ≤ nd) →
         ∀ (FAp : FlagsView),
         (ConLecheX86.F2.Prove.F11.Drv.tailEC W K I hI hN (PassRecG FAp) TailPL TabsQV BK nd).Meets 0
           (Kraken.Labels.label! "ib_check_block_tail") := by
   intro ro _ _ M V f_ib_check_ctors hfs F h_gen
+  haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   have pay_dw : ConLecheX86.F2.Compose.Supply.IdxMDis.InstListDwF := by
     intro X f1 f2 f3 f4 f5 f6 f7 f8
     exact @ConLecheX86.F2.Compose.Supply.Part117.instList_dw_f X f1 f2 f3 f4 f5 f6 f7 f8
@@ -163,6 +165,8 @@ theorem tailField_K :
       (by
         intro M'' L2 L T hV nd' hnd' k_op k_mf k_il k_rm k_app k_lam k_pi k_bv k_let k_pj k_ww
           h_op h_mf h_il h_rm h_app h_lam h_pi h_bv h_let h_pj h_ww
+        haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro'
+        haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro'
         exact ConLecheX86.F2.Compose.Supply.OpenPisM.openPisIC_whole_fM
           (by
             intro Y σ _ _ W k hk hil hfv

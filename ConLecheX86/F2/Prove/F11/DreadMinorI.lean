@@ -31,7 +31,7 @@ namespace ConLecheX86.F2.Prove.F11.Dread.MinorP
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code)
 
 variable (T : TierI) [XHost]
 
@@ -143,7 +143,7 @@ theorem r_ih {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
     (cuts T nd a R ra t).Region ((minorC T nd).Outcome 0 a R ra t) (.ih g c cn kk) := by
   xenter hk
   obtain ⟨⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩, hP, hmt, hc32, hcn32, hkn, h8n, hbx, hbp, h12, h8, h13,
-    edi, esi, edx⟩ := hpre
+    edi, esi, edx, hlow⟩ := hpre
   obtain ⟨⟨h14, h15, ⟨-, -, -, -, -, h9, -, -, -, hms⟩, -, -, -, hneed, -⟩, -⟩ := id hA
   obtain ⟨-, hra, ⟨-, hout⟩, harea⟩ := id hC
   have hneed' : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hneed
@@ -154,7 +154,7 @@ theorem r_ih {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
   have hn32 : g.fvs.length < 2 ^ 32 := hP.2.2.2.2.2.2.2.2.2.2.2
   have hrt1 : g.rt1.toNat = a.rt.toNat + round8 (4 * g.fvs.length) := hP.2.2.2.2.2.2.2.1
   have hBs : s.regs.r15.toBitVec = a.B := by rw [e15]; exact h15
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
   obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by omega)
   have h9' : t.regs.r9.toBitVec = a.a.out := h9
   rcases Nat.eq_zero_or_pos kk with rfl | hk0
@@ -179,7 +179,7 @@ theorem r_ih {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
         g.σ1 g.x1 g.φ1 (g.rt1 + BitVec.ofNat 64 (8 * g.fvs.length)))
       · refine ⟨⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩, rfl, ?_, hP.2.1, hP.2.2.1, hka1, hP.2.2.2.2.1,
           hP.2.2.2.2.2.1, hP.2.2.2.2.2.2.1, ?_, hroomN⟩
-        · rw [hP.1, hmt]
+        · rw [hP.1 (fun _ _ f hf => hlow f (by rw [Nat.sub_zero, List.take_length]; exact hf)), hmt]
         · rw [hrtN]; omega
       · refine Satisfies.mono (memRS_le T hrt1 (by rw [hrtN]; omega) hfit) ?_
         delta MemRS Frm SlotCells IhCells
@@ -236,7 +236,7 @@ theorem r_ih {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
       xrun hk
       xcut (.pr g c cn kk ty)
       · refine ⟨⟨⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩, hP, hmt, hc32, hcn32, hkn, h8n, hbx, hbp, h12, h8, h13,
-          edi, esi, edx⟩, hk0, ?_, hty, ?_⟩
+          edi, esi, edx, hlow⟩, hk0, ?_, hty, ?_⟩
         · rw [hXn]; exact ConLecheX86.Prove.Store.unit_val hwx.2 hty32
         · unfold rOf fvarTyP; rw [hvx]
       · delta MemC Frm; xnormt

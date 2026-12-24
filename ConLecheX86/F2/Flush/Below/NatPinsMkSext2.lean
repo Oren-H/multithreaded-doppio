@@ -62,7 +62,7 @@ theorem entHMk_sext2 (anonH lzH : Handle) (tab : Array Pins.HVal) (en : Pins.PEn
       sext_bind (hL _) (fun _ => sext_pure _)))
   | lp _ => exact sext_bind (sext_need _) (fun _ => sext_bind (hL _) (fun _ => sext_pure _))
   | b _ => exact sext_bind (hE _) (fun _ => sext_pure _)
-  | f _ _ => exact sext_bind (sext_need _) (fun _ => sext_bind (hE _) (fun _ => sext_pure _))
+  | f _ _ => exact sext_bind (sext_need _) (fun _ => sext_bind (sext_lift fun hi => internE2_extTop (ConLecheX86.Link.mkFVar2_ok hi).2) (fun _ => sext_pure _))
   | s _ => exact sext_bind (sext_need _) (fun _ => sext_bind (hE _) (fun _ => sext_pure _))
   | c _ _ =>
     exact sext_bind (sext_need _) (fun _ => sext_bind (sext_need _) (fun _ =>

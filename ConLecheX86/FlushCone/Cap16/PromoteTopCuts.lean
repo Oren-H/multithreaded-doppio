@@ -1,6 +1,5 @@
 import ConLecheX86.FlushCone.Cap16.PromoteMach
 import ConLecheX86.FlushCone.Cap16.PromoteArea
-import ConLecheX86Text.Checker3C16
 import ConLecheX86.FlushCone.Cap16.PartCode648
 
 open Kraken.X64

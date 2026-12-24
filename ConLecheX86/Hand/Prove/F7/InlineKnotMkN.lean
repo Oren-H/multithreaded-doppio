@@ -89,7 +89,7 @@ theorem mk_exit_knotN13 (hV : TablesKeep2 V.T) {β : Type} {L : String} {rest : 
       ⟨hok', hvok', V.env_step hrep.2.2.1 hrep.1 hext hstep, V.h_step hrep.2.2.2.1 hext,
         V.kept_step hrep.2.2.2.2 hrep.1 hext hstep⟩
     have hgeom : KGeom V x (ConLecheX86.F2.Prove.F5.MkAppNK.imgOf V x img') :=
-      ⟨⟨hstep.1.len, hstep.1.top, hstep.1.tabs⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
+      ⟨⟨hstep.1.len, hstep.1.top, hstep.1.tabs, hstep.1.keep⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
     have hpads : KPadsKept σ.store st' x.img img' :=
       ConLecheX86.F2.Prove.F7.KPadsKept.of_old hrep.1.top hstep.1.old
     have hk' : KAt V y (ConLecheX86.F2.Prove.F5.MkAppNK.imgOf V x img') φ (ConLecheX86.Prove.Store.pointsToWords32 A ws)

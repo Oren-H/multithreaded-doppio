@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.F2.Models.AliasInd
 public import ConLecheX86.M4b.Proof.RecCheck
 public import ConLecheX86.M4b.Proof.IotaRead
@@ -113,7 +112,7 @@ theorem internMk_run_rc'R {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hp
     have hst := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hX⟩ := hspec hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hX, fun P env V hK =>
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hX.ctx.trans hok.ctx⟩, by rw [hst]; exact hX, fun P env V hK =>
       (hI (σ := σ)).grow hK (Kept.internMk_grows hok.wf hk hi) hwf'⟩, by rw [hst]⟩
 
 /-- `internS_run_rc'` at the alias. -/
@@ -484,7 +483,7 @@ private theorem internMk_run_ir'R {s s' : σ} {v : Node} {h : Handle} (hok : Sta
     subst hs₂
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hp
     have hst := (hI (σ := σ)).store_set s st'
-    refine ⟨GS_ir'.of_grows (hspec hi) (Kept.internMk_grows hok.wf hk hi), ?_⟩
+    refine ⟨GS_ir'.of_grows hok (hspec hi) (Kept.internMk_grows hok.wf hk hi), ?_⟩
     rw [hst]
 
 /-- `internS_run_ir'` at the alias. -/

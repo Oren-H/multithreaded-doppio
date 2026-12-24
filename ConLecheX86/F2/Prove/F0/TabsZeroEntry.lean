@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.Store.TabsZero
 import ConLecheX86.F2.Prove.F0.LayoutSpecM
 import ConLecheX86.F2.Prove.F0.LayoutFacts
+import ConLecheX86.Prove.F0.LayoutFactsM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutSpec
 import ConLecheX86.F2.Store.Core2
@@ -51,10 +52,8 @@ theorem tabsZeroOK_entry (M : LMap) (W : BitVec 64) (inl : Nat) (hM : EntryMapZe
     M.tappMaxLog (by decide) hM.lg_app
   have rL := logOf_range (C_TLAM_KFP * ConLecheX86.Prove.F0.Layout.xOf inl / 2 ^ C_KFP_SHIFT) C_TLAM_MINLOG
     M.tlamMaxLog (by decide) hM.lg_lam
-  have rP := logOf_range (C_TPI_KFP * ConLecheX86.Prove.F0.Layout.xOf inl / 2 ^ C_KFP_SHIFT) C_TPI_MINLOG
-    M.tpiMaxLog (by decide) hM.lg_pi
-  have rG := logOf_range (C_TGEN_KFP * ConLecheX86.Prove.F0.Layout.xOf inl / 2 ^ C_KFP_SHIFT) C_TGEN_MINLOG
-    M.tgenMaxLog (by decide) hM.lg_gen
+  have rP := ConLecheX86.Prove.F0.LayoutM.lgPiM_range M.toLMap hM.lg_pi inl
+  have rG := ConLecheX86.Prove.F0.LayoutM.lgGenM_range M.toLMap hM.lg_gen inl
   have eA : C_TAPP_MINLOG = 28 := rfl
   have eL : C_TLAM_MINLOG = 26 := rfl
   have eP : C_TPI_MINLOG = 24 := rfl

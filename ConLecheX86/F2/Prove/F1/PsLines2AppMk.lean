@@ -1,4 +1,4 @@
-import ConLecheX86.F2.Prove.F1.PsLines2AppH
+import ConLecheX86.F2.Prove.F1.PsLines2FnH
 import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Prove.F1.PsLinesBytes
 import ConLecheX86.F2.Prove.F1.ApplySteps2F104
@@ -6,22 +6,6 @@ import ConLecheX86.F2.Prove.F1.ApplySteps
 import ConLecheX86.F2.Prove.Store.AppRoomBin
 import ConLecheX86.F2.Prove.F1.PsLines2Cnt
 import ConLecheX86.Prove.F1.PsLinesLbody
-import ConLecheX86.Hand.Prove.F1.PsLinesInlineSep
-import ConLecheX86.Prove.F1.PsLinesApp
-import ConLecheX86.Prove.F1.PsLinesPi
-import ConLecheX86.F2.Prove.F1.PsLinesCuts
-import ConLecheX86.Prove.F1.PsLinesFast
-import ConLecheX86.F2.Prove.F1.Apply
-import ConLecheX86.F2.Prove.F1.Lines
-import ConLecheX86.F2.Prove.F1.PsView
-import ConLecheX86.F2.Store.HotLemmas2
-import ConLecheX86.F2.Store.Tables2
-import ConLecheX86.F2.Store.Views2
-import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Hand.Prove.F1.PsLinesPredict
-import ConLecheX86.F2.Prove.F1.PaLam
-import ConLecheX86.F2.Prove.F1.PaPi
-import ConLecheX86.Prove.F10.PartTwinC
 
 open Kraken.X64
 
@@ -42,15 +26,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
 variable {V : Tables2} {W : RestView} [XHost]
 
-/-- `ps_lines__app_mk`: the whole line is read as the application of the next id, `rbx` is the next line. -/
-def AppMkH (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
-    (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (T : MachineState → Prop) : Prop :=
-  ∀ (g : Rd) (a f : Nat) (s : MachineData), LoopCore LG room dc x t j p q g s → ∀ hj : j < x.ls.length,
-    lineStep room p x.ls[j] = exprEntryF2 p p.exprs.size (.app f a) → (12 ≤ x.ls[j].length + 1 ∧ x.ls[j].length + 1 ≤ 192) →
-    a < p.exprs.size → f < p.exprs.size → s.regs.rsi.toBitVec = (exAt q.ids a).setWidth 64 → s.regs.rdi.toBitVec = (exAt q.ids f).setWidth 64 →
-    s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls (j + 1)) → MidSt p.exprs.size s.regs.r13.toBitVec g.off g.ie g.fn →
-    LoopCnt x j q g → Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem → Runs (Kraken.Labels.label! "ps_lines__app_mk") s T
-
 inductive AMCut where
   | entry
 
@@ -67,14 +42,14 @@ def amcuts (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t :
     | .entry => fun _ => 1
 
 set_option maxHeartbeats 1000000 in
-theorem am_entry {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (hLG : LGKeep LG)
+theorem am_entry {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     (room : Room) (dc : Nat) (hV : TablesKeep2 V) (hmk : ConLecheX86.F2.Prove.Store.MkApp.mkAppRC.Meets dc (Kraken.Labels.label! "st_mk_app"))
     (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) {T : MachineState → Prop} (hE : GiveH R t T) (hmade : MadeH LG room dc x R ra t j p q T)
     (g : Rd) (v1 v3 : Nat) (s0 : MachineData) (hcore : LoopCore LG room dc x t j p q g s0) (hj : j < x.ls.length)
     (hst : lineStep room p x.ls[j] = exprEntryF2 p p.exprs.size (.app v3 v1))
     (hlen : 12 ≤ x.ls[j].length + 1 ∧ x.ls[j].length + 1 ≤ 192) (hv1 : v1 < p.exprs.size) (hv3 : v3 < p.exprs.size)
-    (hsi : s0.regs.rsi.toBitVec = (exAt q.ids v1).setWidth 64) (hdi : s0.regs.rdi.toBitVec = (exAt q.ids v3).setWidth 64)
+    (hsi : s0.regs.rsi.toBitVec = (exAt q.ids v1).setWidth 64) (hdi : s0.regs.rdi.toBitVec = (exAt q.ids v3).setWidth 64) (hcv : Cov2 p q g v1 v3)
     (hbx : s0.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls (j + 1))) (hpred : MidSt p.exprs.size s0.regs.r13.toBitVec g.off g.ie g.fn)
     (hcnt : LoopCnt x j q g) :
     (amcuts dc x R ra t q g s0).Region (fun st => Runs st.pc st.data T) .entry := by
@@ -137,23 +112,25 @@ theorem am_entry {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
     have htop := intern2_top (show p.st.intern2 (.e (.app p.exprs[v3] p.exprs[v1])) = some (s4.regs.rax.toBitVec.toNat, st') from hmk2)
     have hu : (Node.e (.app p.exprs[v3] p.exprs[v1])).units = 3 := rfl
     have hcnt' := CntOK.made (p := p) (p' := { p with st := st', exprs := p.exprs.push s4.regs.rax.toBitVec.toNat })
-      (q' := ⟨img', q.vi, q.ids, q.wi⟩) hcnt hLA hj hlen.1 hio.st hok'
+      (q' := ⟨img', q.vi, q.ids, q.wi⟩) hcnt hLA hj (by have := hlen.1; omega) hio.st hok'
       (fun _ => ⟨hlen.2, by show st'.top ≤ _; omega, htop.2, hkeep.1, Nat.le_trans hkeep.2 (Nat.add_le_add_left (by decide) _)⟩)
     xrun hk stops ["ps_lines__made"]
-    refine exit_end fun m hm => hmade g _ _ _ ⟨img', q.vi, q.ids, q.wi⟩ _ ?_ hM hbx rfl hpred hcnt' ?_
+    refine exit_end fun m hm => hmade g _ _ _ ⟨img', q.vi, q.ids, q.wi⟩ _ ?_ hM
+      (mcov_app hio.st.wf (hio.exDec _ (Array.getElem_mem hv3)) (hio.exDec _ (Array.getElem_mem hv1)) hmk2 (by rw [← hio.ex.cell v3 hv3]; exact hcv.2)
+        (by rw [← hio.ex.cell v1 hv1]; exact hcv.1)) hbx rfl hpred hcnt' ?_
     · exact hcore'.same rfl rfl rfl hdf.symm ⟨rfl, rfl, rfl, rfl⟩ rfl
     · show m ⊨ LoopMem dc x R ra t ⟨img', q.vi, q.ids, q.wi⟩ g s.regs.rsp.toBitVec
       simp only [LoopMem, PCells, toW]; rw [← h14, ← h15]; simp only [toW, callEntry, Reg64s.get64, Reg64s.set64, show (8 : BitVec 64) = 8#64 from rfl] at hm; xsep hm
 
 /-- **The call of `st_mk_app`.** -/
-theorem appMk_runs {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (hLG : LGKeep LG)
+theorem appMk_runs {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     (room : Room) (dc : Nat) (hV : TablesKeep2 V) (hmk : ConLecheX86.F2.Prove.Store.MkApp.mkAppRC.Meets dc (Kraken.Labels.label! "st_mk_app"))
     (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) {T : MachineState → Prop} (hE : GiveH R t T) (hmade : MadeH LG room dc x R ra t j p q T) :
     AppMkH LG room dc x R ra t j p q T := by
-  intro g a f s hC hj hst hlen ha hf hsi hdi hbx hmid hcnt hm
+  intro g a f s hC hj hst hlen ha hf hsi hdi hcv hbx hmid hcnt hm
   have hR : ∀ c, (amcuts dc x R ra t q g s).Region (fun st => Runs st.pc st.data T) c
-    | .entry => am_entry hk LG hLG room dc hV hmk x R ra t j p q hE hmade g a f s hC hj hst hlen ha hf hsi hdi hbx hmid hcnt
+    | .entry => am_entry hk LG hLG room dc hV hmk x R ra t j p q hE hmade g a f s hC hj hst hlen ha hf hsi hdi hcv hbx hmid hcnt
   exact runs_trans ((amcuts dc x R ra t q g s).runs_label hR .entry rfl rfl hm) fun _ h => h
 
 end ConLecheX86.F2.Prove.F1.PsLines2

@@ -171,11 +171,11 @@ theorem value_region {V : Tables2} (hC : Callees V)
     hSA40.below (n := 8) (by rw [h40]; omega)
   have h48 := ConLecheX86.Prove.Cap16.TopValue.rsp48 t.regs.rsp.toBitVec (by omega)
   have hsaZ : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec gh.img := by
-    obtain ⟨a1, a2, a3, a4, a5⟩ := hsa
+    obtain ⟨a1, a2, a3, a4, a5, a6⟩ := hsa
     have hz : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec (zoneImg x) :=
       ⟨a1, a2.within (by simp only [zoneImg, BitVec.sub_self, BitVec.toNat_zero, List.length_take]; omega),
-        a3, a4, a5⟩
-    exact hz.of_geom hinv.grow.len hinv.grow.tabs
+        a3, a4, a5, ConLecheX86.Prove.Store.wr_less a6.1 (by simp only [zoneImg, List.length_take]; omega), a6.2⟩
+    exact hz.of_geom hinv.grow.len hinv.grow.tabs hinv.grow.keep
   have hwf : WrOK (gh.e.eb + BitVec.ofNat 64 (8 * gh.i) + BitVec.ofNat 64 20) 4 := by
     refine WrOK.within (hea.of_geom hinv.geom).1 ?_
     rw [BitVec.add_assoc, BitVec.add_comm gh.e.eb, BitVec.add_sub_cancel, BitVec.ofNat_add_ofNat,
@@ -185,7 +185,7 @@ theorem value_region {V : Tables2} (hC : Callees V)
   have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit (scrW x) := by
     unfold ScratchAcc; rw [hlim]
     by_cases hpl : x.pl ≤ x.img.us.length
-    · refine RdOK.within_wr hsa.2.1 ?_
+    · refine hsa.2.1.within ?_
       rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
       have := Nat.mod_le (8 * x.pl) (2 ^ 64)
       simp only [scrW, List.length_drop]; omega

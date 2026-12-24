@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F11.FamForm
 import ConLecheX86.Prove.F11.G0.Contracts
-import AsmRead
 import ConLecheX86.Prove.F11.Leaf.FamTeleModel
 import ConLecheX86.Prove.F11.KCallO
 import ConLecheX86.Prove.F7.KArm
@@ -18,7 +17,7 @@ open ConLecheX86.Prove.Env (EnvImg EnvCells EnvRep EnvAcc CRecAt CRecOK KindAt)
 
 namespace ConLecheX86.Prove.F11.Leaf.FamTele
 
-open ConLecheX86.Prove.F11.G0 (RArgs ArenaR Arena ArenaAcc piResultC)
+open ConLecheX86.Prove.F11.G0 (ArenaR Arena ArenaAcc)
 
 /-! ## Memory lemmas -/
 

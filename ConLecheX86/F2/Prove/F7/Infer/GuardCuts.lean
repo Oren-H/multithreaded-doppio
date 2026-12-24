@@ -22,7 +22,7 @@ variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 def PW : Nat := 17179869184
 
 /-- The saved registers, the return cell and the four argument words of the frame (`t` the entry, `b = rsp - 88`
-the locals' base); `[b + 32, b + 56)` free. -/
+the locals' base), the depth `r8` at `b + 40`; `[b + 32, b + 40)` and `[b + 48, b + 56)` free. -/
 def FrameG (ra : Int64) (t : MachineData) : SepProp :=
   (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
@@ -30,10 +30,10 @@ def FrameG (ra : Int64) (t : MachineData) : SepProp :=
     ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 88#64) ↦₆₄ t.regs.rdi.toBitVec) ∗ ((t.regs.rsp.toBitVec - 80#64) ↦₆₄ t.regs.rsi.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 72#64) ↦₆₄ t.regs.rdx.toBitVec) ∗ ((t.regs.rsp.toBitVec - 64#64) ↦₆₄ t.regs.rcx.toBitVec) ∗
-    memRegion (t.regs.rsp.toBitVec - 56#64) 24
+    memRegion (t.regs.rsp.toBitVec - 56#64) 8 ∗ ((t.regs.rsp.toBitVec - 48#64) ↦₆₄ t.regs.r8.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 40#64) 8
 
 /-- What every cut after the entry carries of the entry (`t`), the ghost `y`, and the structure's record. -/
-structure GFix (n : Nat) (y : KArgs (KView.withEnv W) GA) (t : MachineData) (o : Nat) (cvT : CValH)
+structure GFix (n : Nat) (y : KArgs (KView.withEnv W) GArg) (t : MachineData) (o : Nat) (cvT : CValH)
     (caps : IndCapsH) : Prop where
   S : t.regs.r14.toBitVec = y.S
   B : t.regs.r15.toBitVec = y.B
@@ -43,7 +43,7 @@ structure GFix (n : Nat) (y : KArgs (KView.withEnv W) GA) (t : MachineData) (o :
   lo : y.lo.toNat + cStackSlack ≤ y.lim.toNat
   top : y.φ ≤ fuelTop
   rank : y.φ ≤ n
-  regs : GA.regs y.σ y.a t
+  regs : GArg.regs y.σ y.a t
   rep : KRep (KView.withEnv W) y.fe y.x y.σ
   tab : TableAt (envOf y.x) y.a.tb y.a.A y.a.C (envOf y.x).eb
   ilt : y.a.i < y.a.tb.numFields
@@ -62,7 +62,7 @@ def FrameG2 (ra : Int64) (t : MachineData) (g : Nat) : SepProp :=
     ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 88#64) ↦₆₄ t.regs.rdi.toBitVec) ∗ ((t.regs.rsp.toBitVec - 80#64) ↦₆₄ t.regs.rsi.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 72#64) ↦₆₄ t.regs.rdx.toBitVec) ∗ ((t.regs.rsp.toBitVec - 64#64) ↦₆₄ t.regs.rcx.toBitVec) ∗
-    ((t.regs.rsp.toBitVec - 56#64) ↦₆₄ BitVec.ofNat 64 g) ∗ memRegion (t.regs.rsp.toBitVec - 48#64) 16
+    ((t.regs.rsp.toBitVec - 56#64) ↦₆₄ BitVec.ofNat 64 g) ∗ ((t.regs.rsp.toBitVec - 48#64) ↦₆₄ t.regs.r8.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 40#64) 8
 
 /-- The cuts. -/
 inductive Cut where
@@ -79,15 +79,15 @@ inductive Cut where
   | gok (o : Nat) (cvT : CValH) (caps : IndCapsH) (σ1 : RState) (x1 : KImg (KView.withEnv W)) (φ1 : Nat)
 
 /-- The model of `infer_guard` at the ghost `y`. -/
-noncomputable def gM (n : Nat) (y : KArgs (KView.withEnv W) GA) : RM Unit :=
-  checkProjGuardHF2 (K y.fe n y.e) y.fe (y.a.tb.entryH y.a.i) y.a.us
+noncomputable def gM (n : Nat) (y : KArgs (KView.withEnv W) GArg) : RM Unit :=
+  checkProjGuardHF2 (K y.fe n y.e) y.fe y.a.D (y.a.tb.entryH y.a.i) y.a.us
 
 /-- What every cut after the entry has of the registers. -/
 def GRegs (t s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 88#64 ∧ s.df = false ∧ Kept t s ∧ s.regs.r14 = t.regs.r14 ∧
     s.regs.r15 = t.regs.r15 ∧ s.regs.r12 = t.regs.r12
 
-def cuts (n : Nat) (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData) :
+def cuts (n : Nat) (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData) :
     Cuts (Cut W) where
   lab
     | .entry => "infer_guard"
@@ -111,7 +111,7 @@ def cuts (n : Nat) (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (
         Red.piResultS y.σ.store cvT.type = some r ∧
         ∃ v, y.σ.store.viewE? r = some v ∧ ∀ u, v ≠ .sort u
     | .grows o cvT caps σ1 x1 φ1 g gs => fun s => GRegs t s ∧ GFix W n y t o cvT caps ∧
-        gM W K n y y.σ = checkProjRowsHF2 (K y.fe n y.e) y.fe (y.a.tb.entryH y.a.i) y.a.us gs σ1 ∧
+        gM W K n y y.σ = checkProjRowsHF2 (K y.fe n y.e) y.fe y.a.D (y.a.tb.entryH y.a.i) y.a.us gs σ1 ∧
         σ1.store.decodeL g = some gs ∧ g < 2 ^ 32 ∧ Level.zeronessOf gs ≠ .never ∧
         KRep (KView.withEnv W) y.fe x1 σ1 ∧ KGeom (KView.withEnv W) y.x x1 ∧ y.σ.store.Ext σ1.store ∧ φ1 ≤ y.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σ1.store y.x.img x1.img
     | .gok o cvT caps σ1 x1 φ1 => fun s => GRegs t s ∧ GFix W n y t o cvT caps ∧ gM W K n y y.σ = .ok ((), σ1) ∧

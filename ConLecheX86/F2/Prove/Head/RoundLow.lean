@@ -29,9 +29,9 @@ def roundCut (P : MachineData → Prop) (Q : DataMem → Prop) : Cuts Unit where
   meas := fun _ _ => 1
 
 set_option maxHeartbeats 4000000 in
-/-- **Fewer than 32,768 units**: the round gives up. -/
+/-- **Fewer than 262,144 units**: the round gives up. -/
 theorem round_low {k : Nat} (hk : XInfixAt code_wm_run k) (hend : EndsAt t R post) {g : G W} {q : MachineData} (h : Facts L hs K C wm n y t b M .round g q)
-    (hm : q.dmem ⊨ Mem y R ra t b g) (hlow : g.φ < 32768) : Runs (Kraken.Labels.label! "wm_run__round") q post := by
+    (hm : q.dmem ⊨ Mem y R ra t b g) (hlow : g.φ < 262144) : Runs (Kraken.Labels.label! "wm_run__round") q post := by
   refine (roundCut (Facts L hs K C wm n y t b M .round g) (SepProp.Satisfies (Mem y R ra t b g))).runs_label (fun _ => ?_) () rfl h hm
   clear h hm q
   xenter hk
@@ -49,8 +49,8 @@ theorem round_low {k : Nat} (hk : XInfixAt code_wm_run k) (hend : EndsAt t R pos
     refine hend _ _ ⟨.exhausted, h.r14, h.r15, h.df, Kept.intro⟩ ?_
     exact ConLecheX86.F2.Prove.F7.Infer.Body.App.end_any hm (by xent)
   · rename_i hlt
-    have h3 : (BitVec.ofNat 64 g.φ).ult 32768#64 = true := by
-      have h1 : (BitVec.ofNat 64 g.φ).toNat < 32768 := by rw [BitVec.toNat_ofNat]; omega
+    have h3 : (BitVec.ofNat 64 g.φ).ult 262144#64 = true := by
+      have h1 : (BitVec.ofNat 64 g.φ).toNat < 262144 := by rw [BitVec.toNat_ofNat]; omega
       rw [BitVec.ult]; simpa using h1
     rw [h3] at hlt; cases hlt
 

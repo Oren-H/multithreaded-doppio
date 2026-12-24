@@ -361,7 +361,7 @@ theorem r_n (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C n y)) (hf 
   have hu32 : r.us < 2 ^ 32 := hu32
   refine wpS_iotaRec (ra := ra) (R := R) (b := s.regs.rbp.toBitVec) (g' := { g' with w := { g'.w with nt := 0#64 } }) hcal (l := .recr) (by decide) h
     (hS.way.upd g'.s _ rfl rfl rfl rfl rfl NoteOK.zero) hS.awf hal4 (a := g.s.a) (m := r.mI + 1) (by omega) (by omega) (vs := vs) (by omega) hvs hx.find hx.len
-    (Nat.le_refl _) hx.crec (by xtgt) ?_ hS.w64 hS.w72 ?_ hS.r13 ?_ ?_ rfl hpost (fun _ _ h => Runs.done (Or.inl (Or.inl h))) ?_
+    (Nat.le_refl _) hx.crec.crec (by xtgt) ?_ hS.w64 hS.w72 ?_ hS.r13 ?_ ?_ rfl hpost (fun _ _ h => Runs.done (Or.inl (Or.inl h))) ?_
   · simp only [Mem, HwC]
     xent
   · show g'.w.w80.toNat = _
@@ -378,12 +378,12 @@ theorem r_n (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C n y)) (hf 
     · rw [e, es]
     · exact absurd e (by simp [Lab.looseC])
   have hc4 := h.safe.c
-  have hw3 : ∀ (l' : Lab) (s' : MS) (c' : BitVec 64), l' ≠ .ldisp → s'.A = g'.s.A → s'.sb = g.s.sb → s'.mode = g.s.mode → s'.u = g.s.u → cntOK l'.looseC s'.c c' →
+  have hw3 : ∀ (l' : Lab) (s' : MS) (c' : BitVec 64), l' ≠ .ldisp → s'.A = g'.s.A → s'.sb = g.s.sb → s'.mode = g.s.mode → s'.u = g.s.u → s'.e0 = g.s.e0 → cntOK l'.looseC s'.c c' →
       HwOK (runP K C n y) s.regs.rbp.toBitVec l' s' { g'.w with nt := 0#64, c := c' } := by
-    intro l' s' c' hl' e1 e2 e3 e4 hcc
+    intro l' s' c' hl' e1 e2 e3 e4 e5 hcc
     have h0 := hS.hw
     rw [es] at h0
-    exact { d := h0.d, want := h0.want, sn := h0.sn, i := h0.i, mode := by rw [e3]; exact h0.mode, rk := fun e => h0.rk (by rw [← e3]; exact e),
+    exact { d := h0.d, want := h0.want, sn := h0.sn, i := h0.i, mode := by rw [e3]; exact h0.mode, rk := by rw [e3, e5]; exact h0.rk,
             sb := fun _ => by rw [e2]; exact h0.sb (by decide), nx := fun _ => by rw [e1]; exact h0.nx (by decide), c := fun _ => hcc,
             u := fun _ => .inl (by rw [e4]; exact (h0.u (by decide)).resolve_right (fun x => absurd x.1 (by decide))), l := fun e => absurd e hl' }
   have hwx : ∀ (s' : MS) (c' : BitVec 64) (q : MachineData), q.regs.rbp = s.regs.rbp → q.regs.rsp = s.regs.rsp → q.df = false → q.regs.r14 = s.regs.r14 →
@@ -394,7 +394,7 @@ theorem r_n (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C n y)) (hf 
   unfold rcRec at hst3
   rw [runBind (show (runP K C n y).C.iotaRec (runP K C n y).d r.c r.us r.ci vs g'.σ = .ok (v, σ3) from h3)] at hst3
   have hr15 : s.regs.r15.toBitVec = y.B := by rw [hS.way.r15]; exact h.run.h15
-  have hrB : RdOK s.regs.r15.toBitVec (4 * im3.img.us.length) := by rw [hr15]; exact RdOK.of_wr (KAcc.of_geom h.acc w3.geom).1.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * im3.img.us.length) := by rw [hr15]; exact (KAcc.of_geom h.acc w3.geom).1.2.1
   simp only [Mem, HwC, KCells, StoreCells2]
   rw [← hr15]
   xstep 3
@@ -410,7 +410,7 @@ theorem r_n (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C n y)) (hf 
         rw [hz] at h1
         exact absurd h1.symm h2
     refine rc_exit (exit_lab hk hf h hm0 .stop rfl fun m hm => ⟨{ s := { g.s with A := g'.s.A, e := g.s.a + (r.mI + 1) }, σ := σ3, x := im3, φ := φ3, w := { g'.w with nt := 0#64, c := g'.w.c } },
-      Way.did ?_ (by decide) (by decide) hst3 ?_ ⟨?_, hS.r13, h12, trivial⟩ (hw3 .stop _ _ (by decide) rfl rfl rfl rfl (.inl hcw)), ?_⟩)
+      Way.did ?_ (by decide) (by decide) hst3 ?_ ⟨?_, hS.r13, h12, trivial⟩ (hw3 .stop _ _ (by decide) rfl rfl rfl rfl rfl (.inl hcw)), ?_⟩)
     · exact hwx _ _ _ rfl rfl rfl rfl rfl
     · exact hx.live w3.ext
     · exact hS.w96
@@ -445,7 +445,7 @@ theorem r_n (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C n y)) (hf 
       omega
     rw [ite_eq_left hc0] at hst3
     refine rc_exit (exit_lab hk hf h hm0 .handT rfl fun m hm => ⟨{ s := { g.s with A := g'.s.A, t := v, e := g.s.a + (r.mI + 1), a := g.s.a + (r.mI + 1), c := g.s.c - 1 }, σ := σ3, x := im3, φ := φ3, w := { g'.w with nt := 0#64, c := g'.w.c - 1#64 } },
-      Way.did ?_ (by decide) (by decide) hst3 hlv ⟨hvw, h12, h12⟩ (hw3 .handT _ _ (by decide) rfl rfl rfl rfl (.inr ⟨trivial, by show g.s.c - 1 = 0; omega, by rw [hcw, hc0]; rfl⟩)), ?_⟩)
+      Way.did ?_ (by decide) (by decide) hst3 hlv ⟨hvw, h12, h12⟩ (hw3 .handT _ _ (by decide) rfl rfl rfl rfl rfl (.inr ⟨trivial, by show g.s.c - 1 = 0; omega, by rw [hcw, hc0]; rfl⟩)), ?_⟩)
     · exact hwx _ _ _ rfl rfl rfl rfl rfl
     · simp only [Mem, HwC, KCells, StoreCells2]
       rw [← hr15]
@@ -463,7 +463,7 @@ theorem r_n (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C n y)) (hf 
     rw [hvn] at hl0
     rw [ite_eq_left (lbr16_zero w3.rep.1 hlv hl0)] at hst3
     refine rc_exit (exit_lab hk hf h hm0 .disp rfl fun m hm => ⟨{ s := { g.s with A := g'.s.A, t := v, e := g.s.a + (r.mI + 1), a := g.s.a + (r.mI + 1), c := g.s.c - 1 }, σ := σ3, x := im3, φ := φ3, w := { g'.w with nt := 0#64, c := g'.w.c - 1#64 } },
-      Way.did ?_ (by decide) (by decide) hst3 hlv ⟨hvw, h12, h12, trivial⟩ (hw3 .disp _ _ (by decide) rfl rfl rfl rfl (.inl hcw')), ?_⟩)
+      Way.did ?_ (by decide) (by decide) hst3 hlv ⟨hvw, h12, h12, trivial⟩ (hw3 .disp _ _ (by decide) rfl rfl rfl rfl rfl (.inl hcw')), ?_⟩)
     · exact hwx _ _ _ rfl rfl rfl rfl rfl
     · simp only [Mem, HwC, KCells, StoreCells2]
       rw [← hr15]
@@ -472,7 +472,7 @@ theorem r_n (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C n y)) (hf 
     rw [hvn] at hl0
     rw [ite_eq_right (lbr16_ne w3.rep.1 hlv hl0)] at hst3
     refine rc_exit (exit_lab hk hf h hm0 .handT rfl fun m hm => ⟨{ s := { g.s with A := g'.s.A, t := v, e := g.s.a + (r.mI + 1), a := g.s.a + (r.mI + 1), c := g.s.c - 1 }, σ := σ3, x := im3, φ := φ3, w := { g'.w with nt := 0#64, c := g'.w.c - 1#64 } },
-      Way.did ?_ (by decide) (by decide) hst3 hlv ⟨hvw, h12, h12⟩ (hw3 .handT _ _ (by decide) rfl rfl rfl rfl (.inl hcw')), ?_⟩)
+      Way.did ?_ (by decide) (by decide) hst3 hlv ⟨hvw, h12, h12⟩ (hw3 .handT _ _ (by decide) rfl rfl rfl rfl rfl (.inl hcw')), ?_⟩)
     · exact hwx _ _ _ rfl rfl rfl rfl rfl
     · simp only [Mem, HwC, KCells, StoreCells2]
       rw [← hr15]

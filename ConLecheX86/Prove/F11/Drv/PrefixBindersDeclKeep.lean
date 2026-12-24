@@ -162,14 +162,4 @@ theorem dk_prefixBinders
     (g : ClassGen) : DK (@ClassGen.prefixBinders RState T.I g) := by
   unfold ClassGen.prefixBinders; dkA
 
-/-- The row in the form a caller reads it: an accepting run of `prefixBinders` leaves `decl`, `natRes` and
-`strRes` as it found them. -/
-theorem prefix_binders_decl
-    (h_ipw : ∀ (ds : List Handle) (ty : Handle), DK (@instPisWith RState T.I ds ty))
-    (h_opf : ∀ (n : Nat) (e : Handle) (i : Nat), DK (@openPisAtFvarsF RState T.I n e i))
-    (h_gaa : ∀ (fuel : Nat) (e : Handle), DK (@getAppArgs RState T.I fuel e))
-    {g : ClassGen} {σ σ' : RState} {v : Option (List Handle)}
-    (h : @ClassGen.prefixBinders RState T.I g σ = .ok (v, σ')) : DeclFlags σ.store σ'.store :=
-  dk_prefixBinders T h_ipw h_opf h_gaa g σ v σ' h
-
 end ConLecheX86.Prove.F11.Drv.DeclKeepPB

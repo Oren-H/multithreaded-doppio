@@ -109,4 +109,17 @@ theorem lxOK_zero (st : Store) (lxb : BitVec 64) : LxOK st lxb (List.replicate l
 
 /-! ## The invariant with a grown pool -/
 
+/-- The LX invariant survives replacing the pool's words by a grown, well-formed pool of the same length. -/
+theorem LxOK_poolExt {st : Store} {lxb : BitVec 64} {ws pws' : List (BitVec 64)} (hok : LxOK st lxb ws)
+    (he : PoolExt (poolWs ws) pws') (hp : PoolOK (poolBase lxb) pws') (hl : pws'.length = poolWordsN) :
+    LxOK st lxb (tblWs ws ++ pws') := by
+  obtain ⟨hlen, hsh, _, hent⟩ := hok
+  have htl : (tblWs ws).length = lxTblWordsN := tblWs_length hlen
+  have ht : tblWs (tblWs ws ++ pws') = tblWs ws := List.take_left' htl
+  have hpw : poolWs (tblWs ws ++ pws') = pws' := List.drop_left' htl
+  unfold LxOK
+  rw [ht, hpw, lxImg_poolExt hsh he]
+  refine ⟨?_, LxShape_poolExt hsh he, hp, hent⟩
+  rw [List.length_append, htl, hl] <;> rfl
+
 end ConLecheX86.Hand.Lx

@@ -1,6 +1,7 @@
 module
 
 public import ConLecheX86.F2.Models.Head.Safe
+public import ConLecheX86.F2.Models.Head.AskOut
 public import ConLecheX86.M3b.Runs
 public import ConLecheX86.M1.LinkHdr
 
@@ -224,6 +225,12 @@ theorem drop_clink (h : rClink P s σ = .ok ((l', s'), σ')) : Drop 5 s l' s' :=
     · split at h <;> (obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide))
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
 
+theorem AskOut.drop {A : Area} {v : Handle} (h : AskOut s v A l' s') : Drop 6 s l' s' := by
+  cases h with
+  | lim _ => exact .lab (by decide)
+  | go hu => exact .inl (by show s.c + (s.u - 1) < _; omega)
+  | hit => exact .lab (by decide)
+
 theorem drop_cval {n : Handle} (h : rCval P s n σ = .ok ((l', s'), σ')) : Drop 6 s l' s' := by
   unfold rCval at h
   obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
@@ -236,8 +243,8 @@ theorem drop_cval {n : Handle} (h : rCval P s n σ = .ok ((l', s'), σ')) : Drop
   split at h
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
   split at h
-  · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
-  · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl (by show s.c + (s.u - 1) < _; omega)
+  · obtain ⟨_, _, o⟩ := rAsk_ok h; exact o.drop
+  · exact (AskOut.ofKept (s := s) (A := s.A) h).2.drop
 
 theorem drop_nat {q : Nat} (h : rNat P s q σ = .ok ((l', s'), σ')) : Drop 6 s l' s' := by
   unfold rNat at h
@@ -251,6 +258,8 @@ theorem drop_nat {q : Nat} (h : rNat P s q σ = .ok ((l', s'), σ')) : Drop 6 s 
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
   obtain ⟨⟨x, A⟩, _, _, h⟩ := RM.bind_ok.mp h
   obtain ⟨⟨y, A'⟩, _, _, h⟩ := RM.bind_ok.mp h
+  obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
+  obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
   obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
   split at h
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩
@@ -286,6 +295,30 @@ theorem drop_recOld {c us : Handle} {ci : CInfoH} {m : Nat} (h : rRecOld P s c u
     · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨by show s.c - 1 + s.u ≤ _; omega, .inr ⟨Nat.le_refl _, by decide⟩⟩
     · exact drop_enter h (.inl (by show s.c - 1 + s.u < _; omega))
 
+/-- A hit takes a step. -/
+theorem drop_hotHit {m : Nat} {p : Handle} (h : rHotHit P s m p σ = .ok (some (l', s'), σ')) : Drop 4 s l' s' := by
+  obtain ⟨-, h⟩ := rHotHit_ok h
+  obtain ⟨_, _, _, _, _, _, e⟩ := h _ rfl
+  obtain ⟨g1, -, g3, -, g5⟩ := (rChain_to e).2.out
+  dsimp only at g1 g3 g5
+  rcases g5 with ⟨g5, g6, g7⟩ | ⟨g5, g6⟩
+  · exact .inr ⟨by omega, .inr ⟨Nat.le_of_eq g3, by rw [g6]; decide⟩⟩
+  · exact .inl (by omega)
+
+theorem drop_recY {c us : Handle} {cv : CValH} {mI rP : Nat} {isK : Bool} {rules : List RecRuleH} (h : rRecY P s c us cv mI rP isK rules σ = .ok ((l', s'), σ')) :
+    Drop 4 s l' s' := by
+  unfold rRecY at h
+  dsimp only at h
+  obtain ⟨⟨x, A⟩, _, _, h⟩ := RM.bind_ok.mp h
+  obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
+  split at h
+  · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩
+  · exact (drop_recOld h).mono (Nat.le_refl _) rfl
+  · obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
+    split at h
+    · exact (drop_recOld h).mono (Nat.le_refl _) rfl
+    · exact (drop_fire h).mono (Nat.le_refl _) rfl
+
 theorem drop_recr (h : rRecr P s σ = .ok ((l', s'), σ')) : Drop 4 s l' s' := by
   unfold rRecr at h
   obtain ⟨v, _, _, h⟩ := RM.bind_ok.mp h
@@ -300,15 +333,12 @@ theorem drop_recr (h : rRecr P s σ = .ok ((l', s'), σ')) : Drop 4 s l' s' := b
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
   split at h
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
-  obtain ⟨⟨x, A⟩, _, _, h⟩ := RM.bind_ok.mp h
-  obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
+  obtain ⟨o, _, h1, h⟩ := RM.bind_ok.mp h
   split at h
-  · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩
-  · exact (drop_recOld h).mono (Nat.le_refl _) rfl
-  · obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
-    split at h
-    · exact (drop_recOld h).mono (Nat.le_refl _) rfl
-    · exact (drop_fire h).mono (Nat.le_refl _) rfl
+  · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e
+    obtain ⟨-, _, h2⟩ := rHot_some h1
+    exact drop_hotHit h2
+  · exact drop_recY h
 
 /-- A lambda's step takes a step in every way out but those of `no` and `full`. -/
 theorem drop_lamStep {s₀ : MS} {next : Lab} {no full : MS → RM Next} (h : lamStep next s no full σ = .ok ((l', s'), σ')) (h0 : s.c + s.u < s₀.c + s₀.u)
@@ -354,15 +384,22 @@ theorem drop_lconv {s₀ : MS} (h : rLconv P s σ = .ok ((l', s'), σ')) (h0 : s
   obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
   obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl h0
 
-theorem drop_projOpen {S x : Handle} {i : Nat} (h : rProjOpen P s S i x σ = .ok ((l', s'), σ')) : Drop 6 s l' s' := by
+theorem drop_pkAns {v : Handle} (h : rPkAns s v σ = .ok ((l', s'), σ')) : Drop 4 s l' s' := by
+  unfold rPkAns at h
+  split at h
+  · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
+  split at h
+  · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩
+  · exact drop_enter h (.inl (by show s.c - 1 + s.u < _; omega))
+
+theorem drop_openRest {S y : Handle} {i e : Nat} (h : rOpenRest P s S i y e σ = .ok ((l', s'), σ')) : Drop 6 s l' s' := by
   have hb : ∀ {A : Area} {σ₁ : RState}, (do
       let (v, A) ← P.C.inst A s.t s.e
       pure (Lab.pk, ({ s with A := A, t := v } : MS)) : RM Next) σ₁ = .ok ((l', s'), σ') → Drop 6 s l' s' := by
     intro A σ₁ h
     obtain ⟨⟨v, A⟩, _, _, h⟩ := RM.bind_ok.mp h
     obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩
-  unfold rProjOpen at h
-  obtain ⟨⟨A, y, e⟩, _, _, h⟩ := RM.bind_ok.mp h
+  unfold rOpenRest at h
   simp only at h
   obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
   obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
@@ -380,13 +417,19 @@ theorem drop_projOpen {S x : Handle} {i : Nat} (h : rProjOpen P s S i x σ = .ok
         | some f => rw [hq] at h; obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl (by show s.c - 1 + s.u < _; omega)
   · exact hb h
 
-theorem drop_pkAns {v : Handle} (h : rPkAns s v σ = .ok ((l', s'), σ')) : Drop 4 s l' s' := by
-  unfold rPkAns at h
-  split at h
-  · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
-  split at h
-  · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩
-  · exact drop_enter h (.inl (by show s.c - 1 + s.u < _; omega))
+theorem drop_projOpen {S x : Handle} {i : Nat} (h : rProjOpen P s S i x σ = .ok ((l', s'), σ')) : Drop 6 s l' s' := by
+  unfold rProjOpen at h
+  obtain ⟨⟨A, y, e, b⟩, _, _, h⟩ := RM.bind_ok.mp h
+  cases b with
+  | false => exact drop_openRest (s := { s with A := A }) h
+  | true =>
+    obtain ⟨t, _, _, h⟩ := RM.bind_ok.mp h
+    obtain ⟨o, _, _, h⟩ := RM.bind_ok.mp h
+    cases o with
+    | none => exact drop_openRest (s := { s with A := A, t := t }) h
+    | some v =>
+      have := drop_pkAns (s := { s with A := A, t := t }) h
+      unfold Drop at this ⊢; dsimp only at this; omega
 
 theorem drop_pk (h : rPk P s σ = .ok ((l', s'), σ')) : Drop 4 s l' s' := by
   unfold rPk at h
@@ -777,6 +820,8 @@ theorem falls_all (hF : FnsFall P) {l : Lab} (hs : Safe P σ.store l s) (hwf : �
     · simp only at h
       split at h
       · obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
+        obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
+        obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
         obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e
         exact .inr (Drop.falls (l := .handT) rfl rfl (.inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩))
       · split at h <;> (obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr (Drop.falls rfl rfl (.lab (by decide))))

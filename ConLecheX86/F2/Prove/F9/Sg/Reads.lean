@@ -8,7 +8,7 @@ open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open_if_ns ConLecheX86.Prove.Env
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells DeclImg)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells DeclImg)
 open ConLecheX86.Prove.F9.Pin (PinsOK)
 open ConLecheX86.Model.StrGate
 
@@ -80,16 +80,16 @@ theorem stmtW_d (hp : PinsOK st hs) (h : StmtG i q) : (hs.getD (i + 1) 0#32).toN
 
 omit [XHost] in
 /-- The conclusion of a statement record. -/
-theorem stmtW_c (hp : PinsOK st hs) (h : StmtG i q) :
-    st.decodeE (hs.getD (i + 2) 0#32).toNat = some q.concl := hp.expr h.2.2.2.2.1
+theorem stmtW_c (hp : PinsOK st hs) (hc : st.ctx = []) (h : StmtG i q) :
+    st.decodeE (hs.getD (i + 2) 0#32).toNat = some q.concl := hp.exprC hc h.2.2.2.2.1
 
 omit [XHost] in
 /-- Binder type `j` of a statement record. -/
-theorem stmtW_t (hp : PinsOK st hs) (h : StmtG i q) {j : Nat} (hj : j < q.tys.length) :
+theorem stmtW_t (hp : PinsOK st hs) (hc : st.ctx = []) (h : StmtG i q) {j : Nat} (hj : j < q.tys.length) :
     st.decodeE (hs.getD (i + 4 + j) 0#32).toNat = some q.tys[j] := by
   have h1 := h.2.2.2.2.2 j hj
   rw [List.getElem?_eq_getElem hj] at h1
-  exact hp.expr h1
+  exact hp.exprC hc h1
 
 end Stmt
 
@@ -107,6 +107,12 @@ theorem wf_of_held {T : Tables2} (hP : PinsCIR A T) {S B : BitVec 64} {σ : DS A
     (hlo : A.LoOK g lo) (hH : VHeldR A S B σ g) : (stOR A σ).WF2 := by
   obtain ⟨x, F, -, -, -, hst, -, -, hrep, -, -, -⟩ := hP.split S B σ g lo hlo hH
   rw [← hst]; exact hrep.img.wf2
+
+/-- Nothing of the core is open in a state that the view holds. -/
+theorem ctx_of_held {T : Tables2} (hP : PinsCIR A T) {S B : BitVec 64} {σ : DS A.C} {g : A.G} {lo : BitVec 64}
+    (hlo : A.LoOK g lo) (hH : VHeldR A S B σ g) : (stOR A σ).ctx = [] := by
+  obtain ⟨x, F, -, -, -, hst, -, -, hrep, -, -, -⟩ := hP.split S B σ g lo hlo hH
+  rw [← hst]; exact hrep.closed
 
 /-! ## The op blocks of the parsed variants -/
 

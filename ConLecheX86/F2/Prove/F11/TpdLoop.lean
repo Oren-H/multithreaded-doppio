@@ -41,7 +41,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.PartTpd
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.TargetParamsDefeq
 open ConLecheX86.Prove.F11.TargetParamsDefeq (Args cells regs acc sig)
-open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code code_eq_text)
+open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code)
 open ConLecheX86.Prove.F9 (words32RO_splitB)
 
 variable (T : TierI) [XHost]

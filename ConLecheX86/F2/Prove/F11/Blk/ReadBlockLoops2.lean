@@ -6,6 +6,7 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.Pilot.WordArrays
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -15,6 +16,7 @@ open_if_ns ConLecheX86.F2.Prove.F7
 open ConLecheX86.Prove.F7 (fuelTop KnotWords cStackSlack LiveE)
 open ConLecheX86.Prove.F11 (lo32 hi32 IbRoom IbRoomOK IbRoomAcc IbList round8 TierI IArgs ISig ibC)
 open ConLecheX86.F2.Prove.F11.Blk.RbCut
+open ConLecheX86.F2.Store.Given (wpS_rd wpS_wr)
 
 namespace ConLecheX86.F2.Prove.F11.Blk.RbLoops
 open_if_ns ConLecheX86.Prove.F11.Blk.RbLoops ConLecheX86.Prove.F11.Blk ConLecheX86.Prove.F11 ConLecheX86.Prove
@@ -48,6 +50,29 @@ theorem take_append_getD_r {L E : List (BitVec 64)} {n : Nat} (j : Nat) (hn : n 
 
 theorem drop_getD (L : List (BitVec 64)) (n j : Nat) : (L.drop n).getD j 0#64 = L.getD (n + j) 0#64 := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
+
+/-! ## Loads and stores of half a word, each by one lemma -/
+
+/-- `movl c(%a)` in a read-only list of words: one half of word `j`, for `c = 8 j` or `c = 8 j + 4`. -/
+theorem rdRO32 {P F : SepProp} {a : BitVec 64} {ws : List (BitVec 64)} (c j k : Nat) (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F)
+    (hc : c = 8 * j + k / 8) (hk : k = 0 ∨ k = 32) (hj : j < ws.length) :
+    X86WP.MemRd (Satisfies P) (a + BitVec.ofNat 64 c) .W32 (BitVec.setWidth 32 (ws.getD j 0#64 >>> k)) := by
+  have h2 := MemRd.of_words64RO_word (j := j) (o := k / 8) (w := .W32) h (by rcases hk with rfl | rfl <;> decide) hj
+  rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, ← hc, show 8 * (k / 8) = k by omega] at h2
+  exact h2
+
+/-- `movl (%a)`: the low half of word 0. -/
+theorem rdRO32_0 {P F : SepProp} {a : BitVec 64} {ws : List (BitVec 64)} (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F)
+    (hj : 0 < ws.length) : X86WP.MemRd (Satisfies P) a .W32 (BitVec.setWidth 32 (ws.getD 0 0#64 >>> 0)) := by
+  have h2 := rdRO32 0 0 0 h rfl (Or.inl rfl) hj
+  rwa [BitVec.add_zero] at h2
+
+/-- `movl v, (%a)` at the start of a list of words: word 0 with its low half replaced. -/
+theorem wr_lo32 {P F : SepProp} {a : BitVec 64} {ws : List (BitVec 64)} (v : BitVec 32) (h : P ⊢ (a ↦₆₄* ws) ∗ F)
+    (hl : 0 < ws.length) : X86WP.MemWr (Satisfies P) a .W32 v
+      (Satisfies ((a ↦₆₄* ws.set 0 (putW (ws.getD 0 0#64) 0 .W32 v)) ∗ F)) := by
+  have h2 := MemWr.of_words64_word (j := 0) (o := 0) (w := .W32) (v := v) h (by decide) hl
+  simpa only [Nat.mul_zero, BitVec.ofNat_eq_ofNat, BitVec.add_zero] using h2
 
 /-! ## Narrow stores (`putW`, the rule library's form) -/
 
@@ -348,7 +373,7 @@ theorem r_ms {kk : Nat} (hk : XInfixAt RbCode.code kk) (a : IArgs T RbA) (R : Se
   have hr8 := hpre.r8
   have hround : 4 * a.a.nT ≤ round8 (4 * a.a.nT) := by unfold round8; omega
   have hWr := hroomacc.2.2.2
-  xrun hk
+  xstep 3
   ·
     have hge : mi = a.a.nT := by
       have h' : s.regs.rcx.toBitVec.ult s.regs.r9.toBitVec = false := by assumption
@@ -390,6 +415,16 @@ theorem r_ms {kk : Nat} (hk : XInfixAt RbCode.code kk) (a : IArgs T RbA) (R : Se
     have hw0 := hmat.1
     have hn := hmat.2.2.1.1
     have hmw5 : 5 * mi + 5 ≤ w.mw.length := by omega
+    refine wpS_rd (rdRO32 (ws := a.a.b.bw.drop (a.a.o + 1 + 4 * mi)) 8 1 0 (by xent) (by decide) (by decide) (by omega)) (fun _ => ?_)
+    xstep 1
+    refine wpS_wr (wr_lo32 (a := s.regs.rdi.toBitVec) (ws := w.mw.drop (5 * mi))
+      (BitVec.setWidth 32 ((a.a.b.bw.drop (a.a.o + 1 + 4 * mi)).getD 1 0#64 >>> 0)) (by xent) (by omega)) (fun _ => ?_)
+    xstep 2
+    refine wpS_rd (rdRO32 (ws := a.a.b.bw.drop (a.a.o + 1 + 4 * mi)) 16 2 0 (by xent) (by decide) (by decide) (by omega)) (fun _ => ?_)
+    xstep 3
+    refine wpS_rd (rdRO32 (ws := a.a.b.bw.drop (a.a.o + 1 + 4 * mi)) 12 1 32 (by xent) (by decide) (by decide) (by omega)) (fun _ => ?_)
+    xstep 3
+    refine wpS_rd (rdRO32_0 (ws := a.a.b.bw.drop (a.a.o + 1 + 4 * mi)) (by xent) (by omega)) (fun _ => ?_)
     xrun hk
     xcut (.ms (mi + 1) { w with
       mw := w.mw.take (5 * mi) ++ msEntry (w.mw.drop (5 * mi)) (a.a.b.bw.drop (a.a.o + 1 + 4 * mi))

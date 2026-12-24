@@ -33,7 +33,6 @@ import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Iota.LvlEqCuts
 
 open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -69,7 +68,7 @@ theorem r_entry [I : IndCtx RState] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prov
     rename_i hg
     have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
-    have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 1048576 := rfl; omega
+    have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 331776 := rfl; omega
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) (by omega)
     rw [ConLecheX86.Prove.F11.Iota.LvlEq.split24 h24]
     xrun hk
@@ -106,9 +105,9 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
   obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hkept, hS, hB, hlim, hge, hφn, hφt, hacc, harea, hN, hbx, hbp,
     hrep, hgeo, hext, hφ, hext_pk⟩, hla, hlb, hF, hFx, hM⟩ := hpre
   have hacc' : KAcc V x.S x.B xc := hacc.of_geom hgeo
-  have hBw : WrOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hB]; exact hacc'.1.2.1
-  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := RdOK.of_wr hBw
-  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 1048576 := rfl; omega
+  have hBw : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hB]; exact hacc'.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBw
+  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 331776 := rfl; omega
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
   rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by bv_omega] at hsr hsw
   have hwf := hrep.1.wf
@@ -140,7 +139,15 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
   · subst hab
     have hE : BitVec.setWidth 32 s.regs.rbx.toBitVec = BitVec.setWidth 32 s.regs.rbp.toBitVec := by
       apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, hbx, hbp]
+    have E2 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hφ,
+        h24, hF⟩, ⟨hFx, hva, htA, hsA, hA8, hB8, hbp, hM, hvb⟩, ⟨htB, hsB⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _))
+    clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hφ h24 hF hFx hva htA hsA hA8 hB8 hbp hM hvb htB
+      hsB
     xrun hk
+    all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hφ, h24, hF⟩, ⟨hFx,
+                hva, htA, hsA, hA8, hB8, hbp, hM, hvb⟩, ⟨htB, hsB⟩⟩ := E2 ()
     xend
     exact le_ret V s.regs.rsp.toBitVec true σc xc φc hsp rfl (by first | rfl | exact hdf) ⟨rfl, rfl, h12, h13, h14, h15⟩
       hkept h24 (hM.trans (lvlEq_same F1 a σc)) rfl hrep hgeo hext hφ hext_pk
@@ -152,6 +159,28 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
     · have hT : BitVec.setWidth 8 (xc.img.us.getD s.regs.rbp.toBitVec.toNat 0#32) =
           BitVec.setWidth 8 (xc.img.us.getD s.regs.rbx.toBitVec.toNat 0#32) := by
         rw [hA8, hB8, htag]
+      have E1 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩,
+          ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+          ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩,
+          ⟨htB, hsB, hB8, hA32, ha32, hb32⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+      clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24
+        hF hFx hM hab hva htA hsA hA8 hvb htB hsB hB8 hA32 ha32 hb32
+      xstep 3
+      all_goals first
+        | exact absurd (by assumption) hE
+        | skip
+      xstep 3
+      all_goals first
+        | (rename_i hz; exact absurd (hz.symm.trans (beq_iff_eq.mpr hT)) (by decide))
+        | skip
+      all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩,
+          ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+          ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩,
+          ⟨htB, hsB, hB8, hA32, ha32, hb32⟩⟩ := E1 ()
       cases va <;> cases vb <;> simp [Store.tagOf] at htag
       case bvar.bvar =>
         replace hA32 : BitVec.setWidth 32 (BitVec.setWidth 8 (xc.img.us.getD s.regs.rbx.toBitVec.toNat 0#32)) =
@@ -163,7 +192,15 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
         have n3 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 3
         have n8 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 8
         have n11 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 11
+        have E3 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ := E3 ()
         xend
         exact le_ret V s.regs.rsp.toBitVec false σc xc φc hsp rfl (by first | rfl | exact hdf)
           ⟨rfl, rfl, h12, h13, h14, h15⟩ hkept h24 (hM.trans (lvlEq_no hI hab hva hvb rfl)) rfl hrep hgeo hext hφ hext_pk
@@ -178,7 +215,15 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
         have n3 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 3
         have n8 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 8
         have n11 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 11
+        have E4 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ := E4 ()
         xend
         exact le_ret V s.regs.rsp.toBitVec false σc xc φc hsp rfl (by first | rfl | exact hdf)
           ⟨rfl, rfl, h12, h13, h14, h15⟩ hkept h24 (hM.trans (lvlEq_no hI hab hva hvb rfl)) rfl hrep hgeo hext hφ hext_pk
@@ -193,7 +238,15 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
         have n3 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 3
         have n8 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 8
         have n11 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 11
+        have E5 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ := E5 ()
         xend
         exact le_ret V s.regs.rsp.toBitVec false σc xc φc hsp rfl (by first | rfl | exact hdf)
           ⟨rfl, rfl, h12, h13, h14, h15⟩ hkept h24 (hM.trans (lvlEq_no hI hab hva hvb rfl)) rfl hrep hgeo hext hφ hext_pk
@@ -208,7 +261,15 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
         have n3 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 3
         have n8 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 8
         have n11 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 11
+        have E6 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ := E6 ()
         xend
         exact le_ret V s.regs.rsp.toBitVec false σc xc φc hsp rfl (by first | rfl | exact hdf)
           ⟨rfl, rfl, h12, h13, h14, h15⟩ hkept h24 (hM.trans (lvlEq_no hI hab hva hvb rfl)) rfl hrep hgeo hext hφ hext_pk
@@ -232,7 +293,17 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
           rw [units_small rfl] at hsA; exact hsA
         have hwB : b + 3 ≤ xc.img.us.length := by
           rw [units_small rfl] at hsB; exact hsB
+        have E7 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8, hfa1, hfa2, hfb1, hfb2, hlf,
+            hf3⟩, ⟨hly, hy3, hlg, hly'⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8 hfa1 hfa2 hfb1 hfb2 hlf hf3 hly hy3 hlg hly'
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8, hfa1, hfa2, hfb1, hfb2, hlf, hf3⟩,
+                    ⟨hly, hy3, hlg, hly'⟩⟩ := E7 ()
         xcut (Cut.bin a b f y g y' F1 σc xc φc)
         case pre =>
           exact ⟨hbase, hfa1, hfa2, hfb1, hfb2, hwA, hwB, hlf, hly, hlg, hly', hf3, hy3, hF, hFx,
@@ -258,7 +329,17 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
           rw [units_small rfl] at hsA; exact hsA
         have hwB : b + 3 ≤ xc.img.us.length := by
           rw [units_small rfl] at hsB; exact hsB
+        have E8 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8, hfa1, hfa2, hfb1, hfb2, hlf,
+            hf3⟩, ⟨hly, hy3, hlg, hly'⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8 hfa1 hfa2 hfb1 hfb2 hlf hf3 hly hy3 hlg hly'
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8, hfa1, hfa2, hfb1, hfb2, hlf, hf3⟩,
+                    ⟨hly, hy3, hlg, hly'⟩⟩ := E8 ()
         xcut (Cut.bin a b f y g y' F1 σc xc φc)
         case pre =>
           exact ⟨hbase, hfa1, hfa2, hfb1, hfb2, hwA, hwB, hlf, hly, hlg, hly', hf3, hy3, hF, hFx,
@@ -284,7 +365,17 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
           rw [units_small rfl] at hsA; exact hsA
         have hwB : b + 3 ≤ xc.img.us.length := by
           rw [units_small rfl] at hsB; exact hsB
+        have E9 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8, hfa1, hfa2, hfb1, hfb2, hlf,
+            hf3⟩, ⟨hly, hy3, hlg, hly'⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8 hfa1 hfa2 hfb1 hfb2 hlf hf3 hly hy3 hlg hly'
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8, hfa1, hfa2, hfb1, hfb2, hlf, hf3⟩,
+                    ⟨hly, hy3, hlg, hly'⟩⟩ := E9 ()
         xcut (Cut.bin a b f y g y' F1 σc xc φc)
         case pre =>
           exact ⟨hbase, hfa1, hfa2, hfb1, hfb2, hwA, hwB, hlf, hly, hlg, hly', hf3, hy3, hF, hFx,
@@ -300,7 +391,15 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
         have n4 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 4
         have n3 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 3
         have n11 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 11
+        have E10 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ := E10 ()
         xcut (Cut.let_ a b t1 v y t' v' y' F1 σc xc φc)
         case pre => exact ⟨hbase, hab, hva, hvb, hF, hFx, hM⟩
         case mem => simp only [LoopMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]; rw [← hS, ← hB]; xsep hm
@@ -314,7 +413,15 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
         have n4 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 4
         have n3 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 3
         have n8 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 8
+        have E11 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ := E11 ()
         xcut (Cut.proj a b sn i e sn' i' e' F1 σc xc φc)
         case pre => exact ⟨hbase, hab, hva, hvb, hF, hFx, hM⟩
         case mem => simp only [LoopMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]; rw [← hS, ← hB]; xsep hm
@@ -328,7 +435,15 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
         have n4 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 4
         have n8 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 8
         have n11 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 11
+        have E12 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ := E12 ()
         xcut (Cut.sort a b u v F1 σc xc φc)
         case pre => exact ⟨hbase, hab, hva, hvb, hF, hFx, hM⟩
         case mem => simp only [LoopMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]; rw [← hS, ← hB]; xsep hm
@@ -342,7 +457,15 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
         have n3 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 3
         have n8 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 8
         have n11 := ConLecheX86.Prove.F11.Iota.LvlEq.tagNe hA32 11
+        have E13 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx,
+            hbp, hφ, h24⟩, ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _))
+        clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hab hva htA hsA hA8 hvb
+          htB hsB hB8
         xrun hk
+        all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                    ⟨hF, hFx, hM, hab, hva, htA, hsA, hA8, hvb⟩, ⟨htB, hsB, hB8⟩⟩ := E13 ()
         xcut (Cut.const a b nm us nm' vs F1 σc xc φc)
         case pre => exact ⟨hbase, hab, hva, hvb, hF, hFx, hM⟩
         case mem => simp only [LoopMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]; rw [← hS, ← hB]; xsep hm
@@ -354,7 +477,15 @@ theorem r_top [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
         have h1 : Store.tagOf (.e va) < 256 := by cases va <;> simp [Store.tagOf]
         have h2 : Store.tagOf (.e vb) < 256 := by cases vb <;> simp [Store.tagOf]
         simp only [BitVec.toNat_ofNat] at this; omega
+      have E14 := fun (_ : Unit) => (⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp,
+          hφ, h24⟩, ⟨hF, hFx, hM, hva, hvb, htA, hsA, htB, hsB⟩, ⟨hA8, hB8, hab, htag⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _) ∧ (_ ∧ _ ∧ _ ∧ _))
+      clear hsp hal h12 h13 h14 h15 hdf hS hB hlim hge hφn hφt hN hbx hbp hφ h24 hF hFx hM hva hvb htA hsA htB hsB hA8
+        hB8 hab htag
       xrun hk
+      all_goals obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hS, hB⟩, ⟨hlim, hge, hφn, hφt, hN, hbx, hbp, hφ, h24⟩,
+                  ⟨hF, hFx, hM, hva, hvb, htA, hsA, htB, hsB⟩, ⟨hA8, hB8, hab, htag⟩⟩ := E14 ()
       xend
       exact le_ret V s.regs.rsp.toBitVec false σc xc φc hsp rfl (by first | rfl | exact hdf)
         ⟨rfl, rfl, h12, h13, h14, h15⟩ hkept h24 (hM.trans (lvlEq_no hI hab hva hvb (lvlArm_of_tag_ne htag))) rfl

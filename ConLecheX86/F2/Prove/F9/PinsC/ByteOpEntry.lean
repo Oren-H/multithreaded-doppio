@@ -10,7 +10,7 @@ open ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
 open ConLecheX86.Prove.F9.Pin
-open ConLecheX86.Prove.F1.Decl (DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclCells DeclRd)
 open ConLecheX86.F2.Gen.HideBV
 open ConLecheX86.F2.Prove.F9.PinsC.NatOpCertify (stack_layout)
 open ConLecheX86.Prove.F9.PinsC.NatOpCertify (region_words wpS_ent nodeE_of_decodeE)
@@ -58,7 +58,7 @@ theorem r_entry : (cuts A F x cv v N L R ra t).Region ((byteOpCR A F).Outcome 0 
     have h := hmem
     simp only [byteOpCR, amCR, ACellsR, MachineData.noMem] at h
     exact vheld_ofR A h (by xent)
-  obtain ⟨hs, F0, hV0, hpo, hra, hwf, hwk⟩ := slots_of hP hlo0 hH
+  obtain ⟨hs, F0, hV0, hpo, hra, hwf, hwk, -⟩ := slots_of hP hlo0 hH
   obtain ⟨cv', v', hh', hrec', hnm⟩ := hnames
   rw [hrec, DeclH.defnDecl.injEq] at hrec'
   obtain ⟨rfl, rfl, rfl⟩ := hrec'

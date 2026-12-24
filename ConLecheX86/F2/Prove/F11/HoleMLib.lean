@@ -12,8 +12,7 @@ open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86
 
 namespace ConLecheX86.F2.Prove.F11.Rfv.HoleM
 
-open ConLecheX86.Prove.F11.Rfv.HoleM (af_base af_cons sat_drop ld_lo grant_call24 sw64 lo32_toNat sum_m1
-  getD_map_toNat getD_mem' wpS_ent wpS_eqm wpS_open wpS_openE3 wpS_pure3 stack_top stk_sub)
+open ConLecheX86.Prove.F11.Rfv.HoleM (af_base af_cons sat_drop ld_lo grant_call24 sw64 lo32_toNat sum_m1 getD_map_toNat getD_mem' wpS_openE3 wpS_pure3 stack_top stk_sub)
 open ConLecheX86.F2.Prove.F11.Replace
 
 /-! ## The model's facts -/

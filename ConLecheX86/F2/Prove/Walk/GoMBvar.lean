@@ -15,6 +15,7 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -258,7 +259,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
   have hc0 : StOK x t.regs.r14.toBitVec (ConLecheX86.F2.Prove.Walk.GoM.St.init x) :=
     ConLecheX86.F2.Prove.Walk.GoM.StOK.init hargs hva
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.state
-  have hwB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
+  have hwB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
   have hsp' : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
   have hsw : WrOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) (dd + 8) := by rw [hsp']; exact hstk.2
   have hsr : RdOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) (dd + 8) := by rw [hsp']; exact hstk.1
@@ -288,7 +289,10 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
       memRegion (s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 (dd - 8)) (dd - 8) ∗
         (memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ X) := by
     intro X; rw [hsplit, sepConj_assoc]
-  xrun hk
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hwB (fun hU => ?_)
+  obtain ⟨rn2, an2⟩ := hU.pair s.regs.rdi.toBitVec 8 2 rfl hw3
+  xstep 6
+  rotate_left
   ·
     rename_i hj
     rw [hfl'] at hj ⊢
@@ -308,7 +312,8 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
     obtain ⟨Ew, hEw⟩ : ∃ Ew, x.st.decodeE (x.vs.getD (x.vs.length - 1 - (i - s.regs.rbp.toBitVec.toNat)) 0#32).toNat =
         some Ew := arg_dec hAD hag
     have hwk := MkApp.kid_facts2 hok (by rw [hEw]; rfl)
-    xrun hk
+    xstep 2
+    rotate_left
     · rename_i hne
       rw [hJ]
       obtain ⟨vw, hvw⟩ : ∃ vw, x.vs.getD (x.vs.length - 1 - (i - s.regs.rbp.toBitVec.toNat)) 0#32 = vw := ⟨_, rfl⟩
@@ -323,6 +328,8 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
       have hbpN : BitVec.ofNat 64 s.regs.rbp.toBitVec.toNat = s.regs.rbp.toBitVec := by
         rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]
       rw [region_top_split (n := 24) (by omega) hdd]
+      refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hwB (fun hU1 => ?_)
+      obtain ⟨rvh, avh⟩ := hU1.high (BitVec.setWidth 64 vw) hvwL
       xrun hk
       ·
         have hjbe : (BitVec.setWidth 16 s.regs.rbp.toBitVec).ult
@@ -331,7 +338,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
         have hcut' : lbrCut x.st vw.toNat s.regs.rbp.toBitVec.toNat = false := nocut_of_jbe hok hEw hsi1 rfl hjbe
         rw [hK]
         simp only [BitVec.neg_neg]
-        refine re_call (ih (dd - 32) (by omega)).1
+        refine re_call (ih (dd - 32) (by omega))
           (x' := reArgs x (i - s.regs.rbp.toBitVec.toNat) s.regs.rbp.toBitVec.toNat Ew)
           (F := memRegion (s.regs.rsp.toBitVec - 24#64) 8 ∗ (s.regs.rsp.toBitVec - 16#64) ↦₆₄ x.c48 ∗
             (s.regs.rsp.toBitVec - 8#64) ↦₆₄ BitVec.ofNat 64 x.k ∗ s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ R)
@@ -401,6 +408,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
             WalkCells, StateCells]
           xsep hm
     ·
+      xrun hk
       rename_i h0
       rw [hJ]
       xend
@@ -421,6 +429,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
           WalkCells, StateCells]
         xsep hm
   ·
+    xrun hk
     rename_i hj
     rw [hfl'] at hj ⊢
     have hj' : ¬ i - s.regs.rbp.toBitVec.toNat < x.k := by

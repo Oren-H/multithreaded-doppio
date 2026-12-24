@@ -22,7 +22,7 @@ open ConLecheX86.F2.Compose.ValueM (mapAtOf)
 namespace ConLecheX86.F2.Compose.Supply
 
 /-- **The inputs of `partsF2M` at one host and placement**. -/
-structure PartsInM [XHost] [HostOf C R] (k0 k1 : Nat) where
+structure PartsInM [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] [HostOf C R] (k0 k1 : Nat) where
   hEL : ConLecheX86.F2.Prove.F0.LayoutJoinM.EntryLayoutJoinMeets
   L : ∀ a, FlushI (MMi a).I
   fold : ∀ a, (ConLecheX86.Prove.F9.Decl.Tbl30C16.foldXFC (MMi a).I (L a)).Meets 0
@@ -51,7 +51,8 @@ structure PartsInM [XHost] [HostOf C R] (k0 k1 : Nat) where
       ⌜((L a).bnd (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) (tier a q.σ0) g').small = 0 ∨
         (L a).Tiled (tier a q.σ0) g'⌝ ∗
         (MMi a).I.V (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) (tier a q.σ0) g'
-  /-- form (Q): the tier law's front fact at the front's exit, from `ERec2` -/
+  /-- the state that the fold starts from has the cursor at the arena's first node -/
+  hcur : ∀ (a : CallArgs) σ rs, (MMi a).I.P.front a.b a.pb = .ok (σ, rs) → (MMi a).I.cur (tier a σ) = 2 ∧ ∀ g, (MMi a).I.CurOK (tier a σ) g
   hFp : ∀ (a : CallArgs) (q : FrontGhost (MMi a).I),
     frontPure (MMi a).I a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) q → ConLecheX86.F2.Compose.PinsM.ERec2 a q.g0 →
@@ -64,25 +65,30 @@ structure PartsInM [XHost] [HostOf C R] (k0 k1 : Nat) where
     GrantAcc C R k0 k1 a → F.side.frC.res (F.side.frx a) e e' → ConLecheX86.Hand.Own.PinCells.PinsAt a →
     F.side.frC.post (F.side.frx a) e e' ∗ F.side.FrF a ⊢
       SupportedIn (RegionCell C R k0 k1 a)
-          (FrontOutE (MMi a).I (ConLecheX86.F2.Compose.PinsM.ERec2 a) a.b a.pb (Wof a)
+          (ConLecheX86.F2.Entries.FrontOutQ (MMi a).I (ConLecheX86.F2.Compose.PinsM.ERec2Q a) a.b a.pb (Wof a)
             (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) e ∗
             XtM a (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)) ∗
         KeepCells a (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗
         anyHeap
+  /-- the frame around `fr_main` holds the areas that are zero -/
+  hz : ∀ a, F.side.FrF a ⊢ ConLecheX86.F2.Compose.FrPost.AreasZero.AreasZ a ∗ anyHeap
+  /-- and the word 0 behind the copy's place -/
+  hoff : ∀ a, F.side.FrF a ⊢ ((Wof a + 57741312#64) ↦₆₄ 0#64) ∗ anyHeap
 
 /-- `partsF2M` at a bundle of its inputs. -/
-noncomputable def PartsInM.parts [XHost] [HostOf C R] {k0 k1 : Nat} (p : PartsInM k0 k1) : PartsF2 C R k0 k1 :=
-  partsF2M p.hEL k0 k1 p.L p.fold p.F p.tier p.TierOk p.acceptT p.TI p.XtO p.AI p.hE p.hAcc p.TL p.hT p.hFp p.hfr2
+noncomputable def PartsInM.parts [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] [HostOf C R] {k0 k1 : Nat} (p : PartsInM k0 k1) : PartsF2 C R k0 k1 :=
+  partsF2M p.hEL k0 k1 p.L p.fold p.F p.tier p.TierOk p.acceptT p.TI p.XtO p.AI p.hE p.hAcc p.TL p.hT p.hcur p.hFp p.hfr2 p.hz p.hoff
 
 end ConLecheX86.F2.Compose.Supply
 
 namespace ConLecheX86.F2.Compose.TopB
 
 theorem twoStepF2_PIn
-    (Pin : ∀ (k0 k1 : Nat) [XHost] [HostOf C R], Code C k0 → Code R k1 →
-      ConLecheX86.F2.Compose.Supply.PartsInM k0 k1) :
+    (Pin : ∀ (k0 k1 : Nat) [XHost] [HostOf C R] [ConLecheX86.F2.Flush.Tiers.SecondRun], Code C k0 → Code R k1 →
+      ConLecheX86.F2.Compose.Supply.PartsInM k0 k1)
+    (hretry : ConLecheX86.F2.Again.RetryS fun k0 k1 _ _ _ hc hr => (Pin k0 k1 hc hr).parts) :
     ConLecheX86.Hand.Own.Top.TwoStepF2Own :=
-  twoStepF2_rec2S (fun k0 k1 _ _ hc hr => (Pin k0 k1 hc hr).parts)
-    (fun _ _ _ _ _ _ _ => rfl)
+  twoStepF2_rec2S (fun k0 k1 _ _ _ hc hr => (Pin k0 k1 hc hr).parts)
+    (fun _ _ _ _ _ _ _ => rfl) hretry
 
 end ConLecheX86.F2.Compose.TopB

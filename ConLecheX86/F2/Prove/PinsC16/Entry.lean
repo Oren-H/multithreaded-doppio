@@ -5,22 +5,7 @@ import ConLecheX86.F2.Prove.PinsC16.Entry.ArmStr
 import ConLecheX86.F2.Prove.PinsC16.Entry.ArmC
 import ConLecheX86.F2.Prove.PinsC16.Entry.ArmNat
 import ConLecheX86.Prove.Pins.NatLemmas
-import ConLecheX86.Prove.Pins.ReadSpec
-import Kraken.X64.Parser
-import ConLecheX86Text.Pins1b
-import ConLecheX86.Prove.Pins.Fresh
-import ConLecheX86.Prove.Pins.RefSpec
-import ConLecheX86.Prove.Pins.MkWhole
-import ConLecheX86.Prove.Store.MakerC
-import X86WP.Mech.CallRoom
-import ConLecheX86.Prove.Pins.Entry.ArmStr
-import ConLecheX86.Prove.Store.WordsAt
-import ConLecheX86.Prove.Store.GenMakers
-import ConLecheX86.Prove.F1.PsNat
-import ConLecheX86.Prove.Store.MkBVar
-import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
-import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.RefSpec
 import ConLecheX86.F2.Prove.Pins.View
@@ -29,8 +14,6 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.Insert
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.F7.MajorIsProof
-import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.Store.GenMakers2
@@ -39,6 +22,7 @@ import ConLecheX86.F2.Prove.Store.FixMakers2
 import ConLecheX86.F2.Prove.Store.MkProjC2
 import ConLecheX86.F2.Prove.Store.MkBVar2
 import ConLecheX86.F2.Prove.Store.MkLListC2
+import ConLecheX86.F2.Prove.PinsC16.Entry.BaseText
 
 open Kraken.X64
 
@@ -50,7 +34,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 
 namespace ConLecheX86.F2.Prove.PinsC16.Entry
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16
-open ConLecheX86.Prove.Pins ConLecheX86.Prove.Pins.Entry
+open ConLecheX86.Prove.Pins
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 open ConLecheX86.Prove.F1

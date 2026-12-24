@@ -340,7 +340,7 @@ simproc_decl fldLandLit (@HAnd.hAnd Nat Nat Nat _ _ _) := X86WP.Heap.FldTac.fldL
 simproc_decl fldLor (@HOr.hOr Nat Nat Nat _ _ _) := X86WP.Heap.FldTac.fldLorProc
 simproc_decl fldLit (X86WP.Heap.fld _ _ _) := X86WP.Heap.FldTac.fldLitProc
 
-/-- The field normaliser (see the module doc). -/
+/-- The field normaliser. -/
 macro "fld_simp" : tactic => `(tactic| simp (disch := fld_disch) only
   [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_shiftLeft, BitVec.toNat_and, BitVec.toNat_or,
   BitVec.toNat_xor, BitVec.toNat_add, BitVec.reduceToNat, fldLit, Nat.mul_max_mul_right, Nat.mul_min_mul_right,

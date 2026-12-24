@@ -1,20 +1,26 @@
 import ConLecheX86.Prove.Kept.ModelT12
 import ConLecheX86.Prove.Kept.ModelX
 import ConLecheX86.Prove.Kept.ModelPair
-import ConLecheX86.Prove.Kept.PmPutWrite
-import ConLecheX86.Prove.Kept.TypePutC
+import ConLecheX86.Prove.Kept.PutView
+import ConLecheX86.Prove.Kept.View
+import X86WP.Loop.Tactic
+import ConLecheX86.Prove.Kept.PmGet
+import X86WP.Heap.FldSimp
+import ConLecheX86.Prove.Kept.PutLemmas
+import ConLecheX86.Prove.Kept.Fresh
+import ConLecheX86.Prove.Kept.LmPutC
+import ConLecheX86.Prove.Kept.XPutFind
 import ConLecheX86.Prove.Kept.Tail
-import ConLecheX86.Prove.Kept.XPutC
-import ConLecheX86.Prove.Kept.TypePutCJ
-import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.WcoreGet
+import ConLecheX86.Prove.Kept.CtPut
+import ConLecheX86.Prove.Kept.T12View
+import ConLecheX86.Prove.Kept.TypeGet
 import ConLecheX86.Prove.Kept.ResWalkLemmas
 import ConLecheX86.Prove.Kept.FreshStep
 
 open Kraken.X64
 
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
-open ConLecheX86.Prove.Kept.Fresh (freshStore FreshWords FreshW)
+open ConLecheX86.Prove.Kept.Fresh (freshStore FreshW)
 
 namespace ConLecheX86.Prove.Kept
 

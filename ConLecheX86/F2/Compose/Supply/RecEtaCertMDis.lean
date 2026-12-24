@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Supply.PartRecEtaCertM
 import ConLecheX86.F2.Prove.F7.StepIotaRecM
 import ConLecheX86.F2.Compose.Closed.RecEtaTeleOutMDis
+import ConLecheX86.F2.Prove.F11.Strict.Defeq
+import ConLecheX86.F2.Prove.Head.KnotLaw
 
 open Kraken.X64
 
@@ -17,9 +19,8 @@ namespace ConLecheX86.F2.Compose.Supply.RecEtaCertMDis
 
 local notation "KVM" => ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV
 
-/-- **`iota_rec` at the map's view, CLOSED**. -/
 theorem iotaRec_c3M_closed [XHost]
-    [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (M : LMap) (V : Views) (oI : ConLecheX86.F2.Compose.IotaRecOutM M V) (hpm : PrepareMajorM M V) :
     IotaRecM M V :=
   ConLecheX86.F2.Compose.Supply.PartRecEtaCertM.iotaRec_c3M

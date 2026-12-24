@@ -160,7 +160,7 @@ theorem inst_at (hlr : LrAt P env fe lr) {d lo bt hi e : Nat} {A : Area} {t : Ha
 end
 
 /-- **What the head machine's link asks for**, as `fnsLink_of` says it, with the walk's laws where the state stands for the environment. -/
-theorem fnsLink_walk {P env : Env} {w : WmP} {lr : Handle → Handle → Array Handle → RM Handle} (hC : RecForm lr w) (hlr : LrAt P env w.fe lr)
+theorem fnsLink_walk {P env : Env} {w : WmP} {lr : Handle → Handle → Array Handle → RM Handle} (hC : RecForm lr w) (hlr : LrAt P env w.fe lr) (hR : LrRuns P env w.fe lr)
     (knot : KnotSpec P env w.fe w.eager w.k) (envwf : EnvWF env)
     (link : ∀ {σ : RState} {n : Handle} {c : CInfoH}, KOKL P env w.fe σ → w.fe.base.findH σ.store n = some c → w.fe.findV σ.store n = some c)
     (cvLen : ∀ {σ : RState} {k i : Handle} {K : Name} {us : List Level} {cv : ConstantVal} {v : Expr} {hint : ReducibilityHint}, KOKL P env w.fe σ →
@@ -181,10 +181,11 @@ theorem fnsLink_walk {P env : Env} {w : WmP} {lr : Handle → Handle → Array H
   force := fun hk hw hs => by rw [hC.force]; exact force_at hlr hk hw hs
   inst := fun hk hw ht hs hE hg => by rw [hC.inst]; exact inst_at hlr hk hw ht hs hE hg
   lv := fun hk ht hL h => by rw [hC.lv]; exact lv_runs hk ht hL h
-  iota := fun hk hcv hrs hf hc hus hl hm hw => by
+  lr := by rw [hC.lr]; exact hR
+  iota := fun hk hcv hrs hf hfP hc hr hl hm hw => by
     rw [hC.iota]
-    refine fun o σ' hr => ?_
-    obtain ⟨g1, g2, g3⟩ := iota_runs envwf knot hk hcv hrs hf hc hus hl hm hw o σ' hr
+    refine fun o σ' ho => ?_
+    obtain ⟨g1, g2, g3⟩ := iota_runs envwf knot link hk ⟨hcv, hrs, hf, hfP, hc, hr, hl.trans (ConLecheX86.Link.IotaRec.decCV_lps_length hcv).symm⟩ hm hw o σ' ho
     exact ⟨g1, g2, by cases o <;> exact g3⟩
   iotaRec := fun hk hcv hrs hf hc hus hl ha hn hw => by rw [hC.iotaRec]; exact iotaRec_runs envwf knot hk hcv hrs hf hc hus hl ha hn hw
   seenBy := seenBy
@@ -193,9 +194,12 @@ theorem fnsLink_walk {P env : Env} {w : WmP} {lr : Handle → Handle → Array H
   leave := leave
   num := num
   opKind := fun h1 h2 => henv.ops _ _ h2 (natOpName_of_bin h1)
-  opRec := fun h1 h2 => by have := hrec _ _ _ _ _ _ h2; rw [natOpName_of_bin (.inl h1)] at this; cases this
+  opRec := fun h1 h2 => by have := (hrec _ _ _ _ _ _ h2).1; rw [natOpName_of_bin (.inl h1)] at this; cases this
   tabLv := fun hk h1 h2 => henv.tabLv hk (link hk) h1 h2
   tabSucc := fun hk h => henv.tabSucc hk h
   numOp := numOp
+  head := fun hk hp hP h1 => by rw [hC.head]; exact wmHeadH_runs envwf ⟨henv.nat, link, num⟩ knot hk hp hP _ h1
+  apps := fun hk hf hl => by rw [hC.apps]; exact ConLecheX86.Link.IP.mkAppN_runs _ hk hf hl
+  keepHead := fun hk hp h1 h2 h3 => by rw [hC.keepHead]; exact keepHead_runs hk hp h1 h2 h3
 
 end ConLecheX86.Link.Head

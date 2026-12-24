@@ -56,7 +56,6 @@ import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Acc2
-import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.Prove.F10.FrMainTwinC16
 
 open Kraken.X64
@@ -93,17 +92,17 @@ the two keeps, in ONE flat chain, as `frMainCT` has them. -/
 def postFactsJT {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : HoistSpec} (room : Room) (preB : List (BitVec 8))
     (HK : H.Img → H.Img → Prop) (x : Args T F H) (g : Out T F H) (S B : BitVec 64) : Prop :=
   runStepsF2 x.bi.bs x.bi.mws x.bi.r0 = some g.rN ∧
-      startMF2 g.rN.st = .ok g.p0 ∧ ConLecheX86.F2.Prove.F1.Lines.streamM room g.p0 (splitLines (bytesU preB)) = .ok g.p1 ∧
+      startMF2 g.rN.st = .ok g.p0 ∧ ConLecheX86.F2.Prove.F10.FrMainC16.InputM room g.p0 (splitLines (bytesU preB)) g.p1 ∧
       startMF2 g.p1.st = .ok g.p2 ∧ ConLecheX86.F2.Prove.F10.FrMainC16.InputM room g.p2 (splitLines (bytesU x.inB)) g.p3 ∧
       prepH g.p3.st g.p1.decls g.p3.decls = .ok (ofOrder (g.p1.decls ++ g.p3.decls) g.ord) ∧
       (∀ c ∈ g.ord, c < (g.p1.decls ++ g.p3.decls).size) ∧
-      ImgOK g.p3 g.img g.ids ∧ (frV T).ok g.p3.st g.img g.vi ∧ (F.view g.p1.decls).ok g.p3 g.wi ∧
+      ConLecheX86.F2.Prove.F1.Gap.GapAt g.p3 g.img g.ids g.gp ∧ (frV T).ok g.p3.st g.img g.vi ∧ (F.view g.p1.decls).ok g.p3 g.wi ∧
       StoreAcc2 B S g.img ∧ T.V.acc S g.vi ∧
       IdAcc g.ids ∧ (F.view g.p1.decls).acc S g.wi ∧ HRel g.rN.H g.hs ∧
       H.acc S g.hi ∧ F.keep x.wi g.wi ∧
       (∀ r ∈ (g.p1.decls ++ g.p3.decls).toList, (g.p3.st.decD r).isSome) ∧
       F2.Prove.F10.BiInit.Geom x.bi.img g.img ∧
-      ConLecheX86.Prove.Twin.IdKeep x.ids g.ids ∧ HK x.hi g.hi
+      ConLecheX86.Prove.Twin.IdKeepW x.ids g.ids ∧ HK x.hi g.hi
 
 theorem frMainCT_post_eq {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : HoistSpec} (room : Room)
     (preB : List (BitVec 8)) (HK : H.Img → H.Img → Prop) (x : Args T F H) (t s : MachineData) :
@@ -118,18 +117,26 @@ theorem facts_landed {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, -, -⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19⟩
 
-/-- **The post's `ImgOK`, out of the block**, for the three cell lengths the carve's supplier takes. The eighth conjunct. -/
-theorem facts_imgOK {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : HoistSpec} {room : Room} {preB : List (BitVec 8)}
+/-- **The law of the id maps, out of the block**, for the three cell lengths the carve's supplier takes (`KindOK.len`). The eighth
+conjunct. -/
+theorem facts_gap {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : HoistSpec} {room : Room} {preB : List (BitVec 8)}
     {HK : H.Img → H.Img → Prop} {x : Args T F H} {g : Out T F H} {S B : BitVec 64}
-    (h : postFactsJT room preB HK x g S B) : ImgOK g.p3 g.img g.ids := by
+    (h : postFactsJT room preB HK x g S B) : ConLecheX86.F2.Prove.F1.Gap.GapAt g.p3 g.img g.ids g.gp := by
   obtain ⟨_, _, _, _, _, _, _, h8, _, _, _, _, _, _, _, _, _, _, _, _, _⟩ := h
   exact h8
+
+/-- **The access to the id maps, out of the block**: with it where the expressions' masks begin (`OffAcc`). -/
+theorem facts_idAcc {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : HoistSpec} {room : Room} {preB : List (BitVec 8)}
+    {HK : H.Img → H.Img → Prop} {x : Args T F H} {g : Out T F H} {S B : BitVec 64}
+    (h : postFactsJT room preB HK x g S B) : IdAcc g.ids := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, h13, _, _, _, _, _, _, _, _⟩ := h
+  exact h13
 
 /-- **The two keeps, out of the block**, for the carve's supplier. -/
 theorem facts_keeps {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : HoistSpec} {room : Room} {preB : List (BitVec 8)}
     {HK : H.Img → H.Img → Prop} {x : Args T F H} {g : Out T F H} {S B : BitVec 64}
     (h : postFactsJT room preB HK x g S B) :
-    ConLecheX86.Prove.Twin.IdKeep x.ids g.ids ∧ HK x.hi g.hi := by
+    ConLecheX86.Prove.Twin.IdKeepW x.ids g.ids ∧ HK x.hi g.hi := by
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hk1, hk2⟩ := h
   exact ⟨hk1, hk2⟩
 

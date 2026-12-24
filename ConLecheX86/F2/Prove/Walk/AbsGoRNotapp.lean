@@ -58,10 +58,6 @@ private theorem rNotapp_v11 {v : NodeE} (h : tagOf (.e v) = 11) : ∃ sn i e, v 
 variable [XHost]
 
 set_option maxHeartbeats 1000000 in
-/-- **The region of `abs_go__notapp`**: the tag tests go to `abs_go__bin` (tags 6, 7), `abs_go__let` (8),
-`abs_go__proj` (11); every other node is a leaf: `rax = h`, the store unchanged, the return.
-EXTRA HYPOTHESIS `hE` (the cut's pre does not carry it): the entry's ghost state is OK
-(`LS.OK.ofArgs` from the contract's `args` and `acc` at the entry). -/
 theorem r_notapp {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (x : AbsArgs V) (R : SepProp)
     (ra : Int64) (t : MachineData) (hE : LS.OK x t.regs.r14.toBitVec (LS.ofArgs x)) :
     (cuts V mk dd x R ra t).Region ((absGoC V mk dd).Outcome dd x R ra t) .notapp := by
@@ -161,12 +157,6 @@ theorem rProj_same_eq {u : BitVec 32} {r : BitVec 64} {e : Nat} (hu : u = BitVec
   omega
 
 set_option maxHeartbeats 2000000 in
-/-- **The region of `abs_go__proj`**: the three pushes, the recursive visit of `e` (`abs_go` at the
-reservation `dd - 48`, called with no test: its cutoff is the node's, `proj_cut`); the result equal to unit
-`h + 3` (the structure unchanged): `abs_go__same`, `abs_go__out` with `awr x.d x.k h c x.st = some (h, st1)`
-(`awr_proj_same`) and the ghost state after the visit; else `st_mk_proj sn i e'` (at the whole rest `dd - 48`,
-`mono_room`), then `abs_go__out` with `awr_proj_run`. A give-up of either callee ends the region. EXTRA
-HYPOTHESIS `hE` as in `r_notapp` (the cut's pre does not carry it). -/
 theorem r_proj {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc : Callees V mk dd)
     (x : AbsArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
     (hE : LS.OK x t.regs.r14.toBitVec (LS.ofArgs x)) :
@@ -191,7 +181,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
   have hj8' : s.regs.rdi.toBitVec.toNat + 8 ≤ x.img.us.length := by rw [hrdi]; exact hj8
   obtain ⟨hwS, hwB, hwA', hwL, hwP⟩ := id hacc
   rw [← h14] at hwS
-  rw [← h15] at hwB
+  rw [← h15] at hwB hwP
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 16#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by omega)
@@ -240,7 +230,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     rw [hed, hsi] at hrun1
     rw [h14] at hvacc1
     obtain ⟨hls1, hdr1, hx1⟩ := LS.OK.after_go hE hde hrun1 hok1 hvok1 hvacc1 hgr1 hlen1 hmemo1 hst1 hlive1
-    have hwB1 : WrOK s.regs.r15.toBitVec (4 * img1.us.length) := by rw [hgr1.len]; exact hwB
+    have hwB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := by rw [hgr1.len]; exact hwB
     have hj81 : s.regs.rdi.toBitVec.toNat + 8 ≤ img1.us.length := by rw [hgr1.len]; exact hj8'
     have hv1 := rProj_view_ext hx1 hv
     obtain ⟨hsnU1, heU1, hiU1, -⟩ := rProj_units hok1 hv1 (by omega) (by omega)
@@ -285,7 +275,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
         simp only [ConLecheX86.F2.Prove.Store.mkProjVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64,
           Reg64s.set64]
         rw [h14, h15]
-        exact ⟨StoreAcc2.of_geom hacc hgr1.len hgr1.tabs, hvacc1, trivial⟩
+        exact ⟨StoreAcc2.of_geom hacc hgr1.len hgr1.tabs hgr1.keep, hvacc1, trivial⟩
       case hstk =>
         show StackAt (dd - 48) (s.regs.rsp.toBitVec - 24#64 - 8)
         exact rProj_stk hstk h48 hd64 (by rw [hsp]; bv_omega)

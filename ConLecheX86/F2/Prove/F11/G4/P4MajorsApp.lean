@@ -40,8 +40,6 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4.P4Majors
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64
@@ -60,7 +58,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConL
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.G4.P1 (hsRO_eq u32l sat_pure_sepConj)
-open ConLecheX86.F2.Prove.F11.G4.P4.MajorsCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P4.MajorsCode (code)
 
 variable [XHost] (T : TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V)
 
@@ -180,7 +178,7 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
       · rw [F7.callEntry_r14]; exact h14
       · rw [F7.callEntry_r15]; exact h15
-      · repeat (first | exact hm' | replace hm' := ConLecheX86.Prove.F11.G4.P4.anyAbs hm')
+      · repeat (first | with_reducible exact hm' | replace hm' := ConLecheX86.Prove.F11.G4.P4.anyAbs hm')
     case hret =>
       intro s1 v σ1 x1 φ1 hM1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
       delta ConLecheX86.F2.Prove.F7.KAt
@@ -261,7 +259,7 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
       · rw [F7.callEntry_r14]; exact h14
       · rw [F7.callEntry_r15]; exact h15
-      · repeat (first | exact hm' | replace hm' := ConLecheX86.Prove.F11.G4.P4.anyAbs hm')
+      · repeat (first | with_reducible exact hm' | replace hm' := ConLecheX86.Prove.F11.G4.P4.anyAbs hm')
     case hret =>
       intro s1 m1 σ1 x1 φ1 rt1 hM1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1 henv1
       simp only [IAt, ConLecheX86.Prove.F11.G4.P4.sigE, ConLecheX86.Prove.F11.G4.P4.outE, G4T.IbTargetMajorOf.sig, G4T.IbTargetMajorOf.cells, MjA.ma]

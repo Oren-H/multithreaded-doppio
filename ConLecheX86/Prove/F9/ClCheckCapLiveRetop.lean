@@ -183,8 +183,6 @@ variable {σ : St}
 
 end Live
 
-/-! ## 3. The cap words' view at the tied outer part, and `LiveRetop` -/
-
 section
 variable [XHost]
 

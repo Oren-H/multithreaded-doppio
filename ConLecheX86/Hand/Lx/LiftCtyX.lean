@@ -15,7 +15,7 @@ open ConLecheX86.F2.Prove.Kept (ctyRead)
 open ConLecheX86.Prove.F5c.Lift.Facts (sigmaC sigmaC_meets namesDec_of_mem ext_res freshFor_shape ctPutS_live
   levels_decode viewE_of_decodeE constTyAtFH_hit constValAtFH_hit BvarOK.res)
 open ConLecheX86.Hand.Lx (LxOK LxCells LxAcc lxWordsN)
-open ConLecheX86.Hand.Lx.CtAtX (CtArgsX CtMemX ctAtCX ctyAtCX)
+open ConLecheX86.Hand.Lx.CtAtX (CtArgsX CtMemX ctAtCX ctyAtCX ctyHeld ctyHeld_none ctyHeld_some ctyHeld_eq_zero)
 open ConLecheX86.Hand.Kept
 
 namespace ConLecheX86.F2.Prove.F5c.Lift.Cty.LX

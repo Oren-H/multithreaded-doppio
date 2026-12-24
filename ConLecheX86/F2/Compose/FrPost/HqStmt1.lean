@@ -3,13 +3,11 @@ import ConLecheX86.F2.Compose.FrPost.HqJ5Stmt
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -120,16 +118,6 @@ import ConLecheX86.F2.Prove.View.Laws.KeptStep
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeLaws
 import ConLecheX86.F2.Prove.View.WholeM
-import ConLecheX86.Compose.FrPost.Pure
-import ConLecheX86.Prove.F9.IfaceWholeM
-import ConLecheX86.Compose.FrPost.Assemble
-import ConLecheX86.Compose.FrPost.PostJ
-import ConLecheX86.Compose.FrPost.FrMainPinJ5
-import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Compose.FrPost.FrameJ5
-import ConLecheX86.Prove.View.EntryLogs
-import ConLecheX86.Compose.FrPost.HalfM
-import ConLecheX86.Compose.FrPost.FrontGrows
 
 open Kraken.X64
 
@@ -142,6 +130,6 @@ variable {L2 : ConLecheX86.Model.Lim2}
 variable [XHost]
 
 theorem front_pureMS : ConLecheX86.F2.Compose.FrPost.HqJ5.FrontPureMS (L2 := L2) :=
-  fun M O _rd _room _cap _preB L S B σ => front_pureM M O L S B σ
+  fun M O _rd _room _cap _preB L S B σ _ _ _ _ _ hl => front_pureM M O L S B σ hl
 
 end ConLecheX86.F2.Compose.FrPost.PureM

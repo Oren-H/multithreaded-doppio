@@ -169,6 +169,19 @@ def axiomMR (cv : CValH) : AM C Unit := fun σ =>
   else if nameIs wk cv.name .sorryAxName then .ok ((), σ1)
   else .error .decline
 
+/-- **A declaration's stretch passed over**, before its checks: the state's cursor goes on to the later of the declaration's type and value. No node of the stretch is marked: the marks are
+those of the checks behind it (`markV`, the marks of a whole stretch, is not asked here). -/
+def markM (cv : CValH) (value : Handle) : DS C → DS C := fun σ => { σ with cur := max σ.cur (max cv.type value) }
+
+/-- The `.defnDecl` arm behind the pass over its stretch. -/
+def defnMS (cv : CValH) (value : Handle) (hint : ReducibilityHint) : AM C Unit := fun σ => defnMR C K cv value hint (markM C cv value σ)
+
+/-- The `.thmDecl` arm behind the pass over its stretch. -/
+def thmMS (cv : CValH) (value : Handle) : AM C Unit := fun σ => thmMR C K cv value (markM C cv value σ)
+
+/-- The `.opaqueDecl` arm behind the pass over its stretch. -/
+def opaqueMS (cv : CValH) (value : Handle) : AM C Unit := fun σ => opaqueMR C K cv value (markM C cv value σ)
+
 /-- The tier's context on the core's state, marking: M4b's `indCtx` at `checkConstantValAtR`. -/
 @[reducible] def indCtxR : Ind.IndCtx C.CS := Ind.IndCtx.ofCore C (checkConstantValAtR C K)
 
@@ -186,6 +199,13 @@ def indArmHR (b : List CInfoH) (nP : Nat) : AM C Unit := fun σ =>
     | .ok σ₂ => .ok ((), { σ₂ with env := { σ₂.env with tables := σ₂.env.tables ++ Q.toArray } })
 
 variable {C} {K}
+
+/-- A pin step does not move the cursor. -/
+theorem pinC_cur {m : C.CS → Except Exit (Pins.PinSt × C.CS)} {σ σ' : DS C} (h : pinC C m σ = .ok ((), σ')) : σ'.cur = σ.cur := by
+  unfold pinC at h
+  split at h
+  · cases h; rfl
+  · cases h
 
 /-- **An accepted marking resolve is the walk with its store written back.** -/
 theorem resolveAtR_store {V : EnvV} {h : Handle} {c c' : C.CS} {u : Unit}
@@ -221,13 +241,13 @@ variable (C : CoreI) (K : ColdI C)
 def kindPartsHR (indArm : List CInfoH → Nat → AM C Unit) : KindParts (DS C) DeclH where
   kindOf _ r := r.kindH
   defnArm r := match r with
-    | .defnDecl cv v h => Arms.defnMR C K cv v h
+    | .defnDecl cv v h => Arms.defnMS C K cv v h
     | _ => fun _ => .error .exhausted
   thmArm r := match r with
-    | .thmDecl cv v => Arms.thmMR C K cv v
+    | .thmDecl cv v => Arms.thmMS C K cv v
     | _ => fun _ => .error .exhausted
   opaqueArm r := match r with
-    | .opaqueDecl cv v => Arms.opaqueMR C K cv v
+    | .opaqueDecl cv v => Arms.opaqueMS C K cv v
     | _ => fun _ => .error .exhausted
   axiomArm r := match r with
     | .axiomDecl cv => Arms.axiomMR C K cv

@@ -277,7 +277,7 @@ theorem r_out {k : Nat} (hk : XInfixAt IbClassFormerTy.code k) (mode : ConLeche.
             x1.img.us.length := by
           rw [hidx]; exact hlv2
         have hka1 := ConLecheX86.F2.Prove.F7.KAcc.of_geom hka hg1
-        have hB4 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := RdOK.of_wr (hB' ▸ hka1.1.2.1)
+        have hB4 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := (hB' ▸ hka1.1.2.1)
         have hcnt : (BitVec.setWidth 64 (BitVec.setWidth 32
             (ws.getD (ConLecheX86.Prove.Store.fld (ws.getD (o + 1) 0#64) 32 32) 0#64))).toNat = cvF2.lps.length := by
           rw [zx32_toNat]; exact list_count hL
@@ -375,14 +375,5 @@ theorem r_out {k : Nat} (hk : XInfixAt IbClassFormerTy.code k) (mode : ConLeche.
 /-- **The outside arm**: `r_out`. -/
 theorem outArm : OutArm T := fun hk mode nB nF nI L hfl hef hft hil a R ra t tm =>
   r_out T hk mode nB nF nI L hfl hef hft hil a R ra t tm
-
-theorem ib_class_former_ty_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_former_ty k)
-    (mode : ConLeche.CheckMode) (nB nF nI : Nat) (L : EnvLink T.V) (hfl : FoundLive T.V)
-    (hmb : (mkBVarK T nB).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-    (hef : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hft : (famTeleXK T mode L nF).Meets 0 (Kraken.Labels.label! "ib_family_telescope"))
-    (hil : (instLPXK T L nI).Meets 0 (Kraken.Labels.label! "inst_lparams")) :
-    (formerTyC T mode nB nF nI).Meets 0 (Kraken.Labels.label! "ib_class_former_ty") :=
-  ib_class_former_ty_meets_of_out T (outArm T) hk mode nB nF nI L hfl hmb hef hft hil
 
 end ConLecheX86.F2.Prove.F11.G4T.FormerTy

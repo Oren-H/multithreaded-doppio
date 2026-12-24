@@ -23,7 +23,6 @@ open ConLecheX86.F2.Prove.F1.PsView ConLecheX86.F2.Prove.F1.FrViewC16 ConLecheX8
 open ConLecheX86.Prove.F1.PsView (nilBytes LineAt LinesAt)
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs biInitC BiCells NameW2)
 open ConLecheX86.Prove.F10.BiInit (HCells RoCells HRel boolW)
-open ConLecheX86.F2.Prove.F10.ResetIds (frResetC)
 open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
 open ConLecheX86.F2.Prove.F10.Prep (HoistSpec nflag KeyFlags)
 open ConLecheX86.Prove.F10.Prep (OrderImg OrderCells OrderAcc ofOrder)
@@ -43,16 +42,16 @@ def frMainCT (T : BiTabs) (F : RestFam) (room : Room) (H : HoistSpec) (preB : Li
   { frMainC T F room H preB with
     post := fun x t _ => ∃∗ g : Out T F H,
       ⌜runStepsF2 x.bi.bs x.bi.mws x.bi.r0 = some g.rN ∧
-        startMF2 g.rN.st = .ok g.p0 ∧ ConLecheX86.F2.Prove.F1.Lines.streamM room g.p0 (splitLines (bytesU preB)) = .ok g.p1 ∧
+        startMF2 g.rN.st = .ok g.p0 ∧ InputM room g.p0 (splitLines (bytesU preB)) g.p1 ∧
         startMF2 g.p1.st = .ok g.p2 ∧ InputM room g.p2 (splitLines (bytesU x.inB)) g.p3 ∧
         prepH g.p3.st g.p1.decls g.p3.decls = .ok (ofOrder (g.p1.decls ++ g.p3.decls) g.ord) ∧
         (∀ c ∈ g.ord, c < (g.p1.decls ++ g.p3.decls).size) ∧
-        ImgOK g.p3 g.img g.ids ∧ (frV T).ok g.p3.st g.img g.vi ∧ (F.view g.p1.decls).ok g.p3 g.wi ∧
+        ConLecheX86.F2.Prove.F1.Gap.GapAt g.p3 g.img g.ids g.gp ∧ (frV T).ok g.p3.st g.img g.vi ∧ (F.view g.p1.decls).ok g.p3 g.wi ∧
         StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec g.img ∧ T.V.acc t.regs.r14.toBitVec g.vi ∧
         IdAcc g.ids ∧ (F.view g.p1.decls).acc t.regs.r14.toBitVec g.wi ∧ HRel g.rN.H g.hs ∧
         H.acc t.regs.r14.toBitVec g.hi ∧ F.keep x.wi g.wi ∧
         (∀ r ∈ (g.p1.decls ++ g.p3.decls).toList, (g.p3.st.decD r).isSome) ∧ ConLecheX86.F2.Prove.F10.BiInit.Geom x.bi.img g.img ∧
-        ConLecheX86.Prove.Twin.IdKeep x.ids g.ids ∧ HK x.hi g.hi⌝ ∗
+        ConLecheX86.Prove.Twin.IdKeepW x.ids g.ids ∧ HK x.hi g.hi⌝ ∗
       (BiCells T t.regs.r15.toBitVec t.regs.r14.toBitVec g.img g.vi g.hs (boolW g.hs 67) (boolW g.hs 68) x.bi.ws x.bi.bs ∗
         (IdCells t.regs.r14.toBitVec g.ids ∗ (DeclCells t.regs.r14.toBitVec (F.d g.wi) ∗ F.cells t.regs.r14.toBitVec g.wi)) ∗
         Fixed preB x t.regs.r14.toBitVec ∗ ((t.regs.r14.toBitVec + 1104#64) ↦₆₄ 5#64) ∗
@@ -61,28 +60,26 @@ def frMainCT (T : BiTabs) (F : RestFam) (room : Room) (H : HoistSpec) (preB : Li
         (((t.regs.r14.toBitVec + 1416#64) ↦₆₄ ConLecheX86.Hand.Own.Weak.pnA) ∗
           ((t.regs.r14.toBitVec + 1424#64) ↦₆₄ BitVec.ofNat 64 ConLecheX86.Hand.Own.PinConst.pnLen) ∗
           ((t.regs.r14.toBitVec + 848#64) ↦₆₄ 0#64) ∗ ((t.regs.r14.toBitVec + 856#64) ↦₆₄ 0#64)) ∗
-        ConLecheX86.Prove.F1.Rn.TabCells t.regs.r14.toBitVec g.tabs ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem t.regs.r14.toBitVec) }
+        ConLecheX86.F2.Prove.F1.Gap.GapCells t.regs.r14.toBitVec g.gp ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem t.regs.r14.toBitVec ∗
+        ConLecheX86.F2.Prove.F1.Gap.FarMem t.regs.r14.toBitVec x.sm g.gp) }
 
 def M1T {T : BiTabs} {F : RestFam} {H : HoistSpec} (room : Room) (preB : List (BitVec 8)) (x : Args T F H)
     (B S : BitVec 64) (g : G1 T F) : Prop :=
   runStepsF2 x.bi.bs x.bi.mws x.bi.r0 = some g.rN ∧ startMF2 g.rN.st = .ok g.p0 ∧
-  ConLecheX86.F2.Prove.F1.Lines.streamM room g.p0 (splitLines (bytesU preB)) = .ok g.p1 ∧ POK (frV T) (F.view #[]) g.p1 g.q ∧
+  InputM room g.p0 (splitLines (bytesU preB)) g.p1 ∧ (ConLecheX86.F2.Prove.F1.Gap.GapAt g.p1 g.img g.ids g.gp ∧ (frV T).ok g.p1.st g.img g.vi ∧ (F.view #[]).ok g.p1 g.wi) ∧
   PAcc (frV T) (F.view #[]) B S g.q ∧ HRel g.rN.H g.hs ∧ (F.d g.wi).n = 5 ∧ g.p1.decls.size = 5 ∧
   ConLecheX86.Prove.F10.FrMainC16.AllDecD g.p1 ∧ 1 ≤ g.p1.names.size ∧ F.keep x.wi g.wi ∧ ConLecheX86.F2.Prove.F10.BiInit.Geom x.bi.img g.img ∧
-  ConLecheX86.Prove.Twin.IdKeep x.ids g.ids
+  ConLecheX86.Prove.Twin.IdKeepW x.ids g.ids
 
-/-- **The twin's invariant after the input's parse**: `M3` with
-`ConLecheX86.Prove.Twin.IdKeep x.ids g.ids` appended LAST. Note the ghost is `G3`, so `g.ids` here is the image AFTER the second
-`fr_reset_ids` and the input's `fr_parse`: the `.flag` region builds this component, it does not pass it on. -/
 def M3T {T : BiTabs} {F : RestFam} {H : HoistSpec} (room : Room) (preB : List (BitVec 8)) (x : Args T F H)
     (B S : BitVec 64) (g : G3 T F) : Prop :=
   runStepsF2 x.bi.bs x.bi.mws x.bi.r0 = some g.rN ∧ startMF2 g.rN.st = .ok g.p0 ∧
-  ConLecheX86.F2.Prove.F1.Lines.streamM room g.p0 (splitLines (bytesU preB)) = .ok g.p1 ∧ startMF2 g.p1.st = .ok g.p2 ∧
-  InputM room g.p2 (splitLines (bytesU x.inB)) g.p3 ∧ POK (frV T) (F.view g.p1.decls) g.p3 g.q ∧
+  InputM room g.p0 (splitLines (bytesU preB)) g.p1 ∧ startMF2 g.p1.st = .ok g.p2 ∧
+  InputM room g.p2 (splitLines (bytesU x.inB)) g.p3 ∧ (ConLecheX86.F2.Prove.F1.Gap.GapAt g.p3 g.img g.ids g.gp ∧ (frV T).ok g.p3.st g.img g.vi ∧ (F.view g.p1.decls).ok g.p3 g.wi) ∧
   PAcc (frV T) (F.view g.p1.decls) B S g.q ∧ HRel g.rN.H g.hs ∧ g.p1.decls.size = 5 ∧
   keysH g.p1.decls.toList = .ok g.keys ∧ KeyFlags g.img.us g.keys g.p3.decls ∧ F.keep x.wi g.wi ∧
   (∀ r ∈ (g.p1.decls ++ g.p3.decls).toList, (g.p3.st.decD r).isSome) ∧ ConLecheX86.F2.Prove.F10.BiInit.Geom x.bi.img g.img ∧
-  ConLecheX86.Prove.Twin.IdKeep x.ids g.ids
+  ConLecheX86.Prove.Twin.IdKeepW x.ids g.ids
 
 def cutsT {T : BiTabs} {F : RestFam} {H : HoistSpec} (room : Room) (preB : List (BitVec 8)) (D : Nat)
     (x : Args T F H) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (Cut T F) :=

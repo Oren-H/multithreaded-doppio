@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F7.RecEtaCertA
 import X86WP.Loop.Tactic
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -17,6 +16,8 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Gen.HideBV
+import ConLecheX86.F2.Store.GivenWords
 
 open Kraken.X64
 
@@ -26,6 +27,7 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc CRecAt CRecOK KindAt RuleAt BitIs kindOf ckOf)
 open ConLecheX86.F2.Prove.Env (EnvRep envFindC FindArgs)
 
+open ConLecheX86.F2.Store.Given (wpS_rd rd_tag acc_unit0 wd_acc wd_ix_off wd_ix_hi)
 namespace ConLecheX86.F2.Prove.F7.RecEtaCert
 open_if_ns ConLecheX86.Prove.F7.RecEtaCert
 open_if_ns ConLecheX86.Prove
@@ -99,6 +101,49 @@ section Cuts
 
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
+/-! ## The refusal -/
+
+omit [XHost] in
+/-- The words of the entry's frame, counted from its lowest address. -/
+theorem off40 (b : BitVec 64) : b + 40#64 - 8#64 = b + 32#64 ∧ b + 40#64 - 16#64 = b + 24#64 ∧ b + 40#64 - 24#64 = b + 16#64 ∧
+    b + 40#64 - 32#64 = b + 8#64 ∧ b + 40#64 - 40#64 = b := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+
+set_option maxHeartbeats 1000000 in
+/-- **The refusal**, once for every test that leaves to it: from any state `u` with the entry's frame up (`s` the state at the
+entry), the answer `false` with the state and the image of the entry. -/
+theorem no_ret {k : Nat} (hk : XInfixAt code k) {n : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HHD} {R : SepProp} {ra : Int64}
+    {t s u : MachineData} {mm φ' : Nat} {P : SepProp}
+    (hsp : s.regs.rsp = t.regs.rsp) (h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat)
+    (hb : s.regs.rsp.toBitVec = u.regs.rsp.toBitVec + 40#64) (hrd : RdOK u.regs.rsp.toBitVec 48) (hdf : u.df = false)
+    (hsaved : Kraken.X64.SysV.SavedRegs t s) (h14 : u.regs.r14 = s.regs.r14) (h15 : u.regs.r15 = s.regs.r15) (hkept : Kept t u)
+    (hres : recEtaCertHF2 x.e (K x.fe n x.e) x.fe x.a.d x.a.a x.a.b x.σ = .ok (false, x.σ))
+    (hrep : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.fe x.x x.σ) (hφ : φ' ≤ x.φ)
+    (hP : P ⊢ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗
+      ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗ ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗
+      ((s.regs.rsp.toBitVec - 32#64) ↦₆₄ s.regs.r13.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 40#64) 8 ∗
+      (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim φ' x.e ∗
+        memRegion x.lo ((s.regs.rsp.toBitVec - 40#64).toNat - x.lo.toNat) ∗ R)) :
+    ExitS (fun a s' => Runs a s' ((cuts W K n x R ra t).Tgt ((recEtaCertC W K n).Outcome 0 x R ra t) mm))
+      (Kraken.Labels.label! "rec_eta_cert__no") u (Satisfies P) := by
+  obtain ⟨c8, c16, c24, c32, c40⟩ := off40 u.regs.rsp.toBitVec
+  rw [hb, c8, c16, c24, c32, c40] at hP
+  suffices h : ExitS (fun a s' => Runs a s' ((cuts W K n x R ra t).Tgt ((recEtaCertC W K n).Outcome 0 x R ra t) mm))
+      (Kraken.Labels.label! "rec_eta_cert__no") u (Satisfies (((u.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((u.regs.rsp.toBitVec + 32#64) ↦₆₄ s.regs.rbx.toBitVec) ∗
+      ((u.regs.rsp.toBitVec + 24#64) ↦₆₄ s.regs.rbp.toBitVec) ∗ ((u.regs.rsp.toBitVec + 16#64) ↦₆₄ s.regs.r12.toBitVec) ∗
+      ((u.regs.rsp.toBitVec + 8#64) ↦₆₄ s.regs.r13.toBitVec) ∗ memRegion u.regs.rsp.toBitVec 8 ∗
+      (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim φ' x.e ∗
+        memRegion x.lo (u.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗ R))) from
+    fun m hm => h m (Satisfies.mono hP hm)
+  xrun hk
+  xend
+  refine ret_out W K false x.σ x.x φ' hsp h40 (by rw [hb]; show u.regs.rsp.toBitVec + 48#64 = _; rw [BitVec.add_assoc]; rfl) hdf ?_ hkept
+    ⟨hres, rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl⟩ hm ?_
+  · obtain ⟨e1, e2, e3, e4, e5, e6⟩ := hsaved
+    exact ⟨e1, e2, e3, e4, h14.trans e5, h15.trans e6⟩
+  · rw [hb, c8, c16, c24, c32, c40]
+    xent
+
 /-! ## The entry: the checks -/
 
 set_option maxHeartbeats 8000000 in
@@ -125,18 +170,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hlim : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact hguard
     have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by
-      have : cStackSlack = 1048576 := rfl; omega
+      have : cStackSlack = 331776 := rfl; omega
     obtain ⟨hfrR, hfrW⟩ : StackAt 40 s.regs.rsp.toBitVec := harea.guard h40
     rw [frame5 h40]
     have h48 : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by
-      have : cStackSlack = 1048576 := rfl; omega
+      have : cStackSlack = 331776 := rfl; omega
     have hsn : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := sub40_toNat (by omega)
     have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 40#64 - 8#64) := by
       rw [show s.regs.rsp.toBitVec - 40#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 48 by bv_omega]
       exact harea.below h48
     have hlo8 : x.lo.toNat + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat := by omega
     have halC : (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0 := by omega
-    have hB : RdOK x.B (4 * x.x.img.us.length) := RdOK.of_wr hsA.2.1
+    have hB : RdOK x.B (4 * x.x.img.us.length) := hsA.2.1
     have hB' : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hB
     have hok := hrep.1
     have ha32 : x.a.a < 2 ^ 32 := hla.lt32 hok.wf
@@ -156,7 +201,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
       have hha' : s1.regs.rdx.toBitVec.toNat < x.x.img.us.length := by rw [hdx1']; omega
       simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
       rw [← h14, ← h15]
-      xrun hk
+      xnorm
+      have hul : x.x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
+      have a1 := acc_unit0 (i := s1.regs.rdx.toBitVec) 1 hB' (by omega) (by omega)
+      refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s1.regs.rdx.toBitVec) (us := x.x.img.us) (by xent) hha') (fun g1 => ?_)
+      xstep 8
+      rotate_left 3
       ·
         have hio := io_yesU hdx1' htag1 (by assumption) (by assumption) (by assumption)
         refine wpS_callSpineLen (F := ?F2) (by xtgt) hSp x x.x x.σ x.φ emp x.a.b ?hmem h15 ?hrdi hlb hok hB hareaC
@@ -178,7 +228,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
           have hioT : ioNeutralH x.a.a x.σ = .ok (true, x.σ) := by rw [io_ok hha hva, hio]
           simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
           rw [← h14, ← h15]
-          xrun hk
+          xnorm
+          have a2 := acc_unit0 (i := s2.regs.rdx.toBitVec) 1 hB' (by omega) (by omega)
+          refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s2.regs.rdx.toBitVec) (us := x.x.img.us) (by xent) hhb') (fun g2 => ?_)
+          xstep 4
+          rotate_left 1
           ·
             obtain ⟨c, us, rfl⟩ := const_ofU hdx2' htag2 (by assumption)
             have hpk : u64At x.x.img.us (hb2 + 2) = pack c us := hfl2
@@ -207,10 +261,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
                 have h0 : s3.regs.rax.toBitVec = 0#64 := hans.1
                 simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                 rw [← h14, ← h15]
-                xrun hk
-                xend
-                refine ret_out W K false x.σ x.x φ3 hsp h40 rfl rfl hsaved hkept
-                  ⟨cert_none hioT (p_nofind hhb hvb hfc), rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ3, fun _ _ _ => rfl⟩ hm ?_
+                xstep 2
+                all_goals bv_pruneK
+                refine no_ret W K hk (s := s) (φ' := φ3) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+                  (cert_none hioT (p_nofind hhb hvb hfc)) hrep (hφ3) ?_
                 simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                 rw [← h14, ← h15]
                 xent
@@ -226,7 +280,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
                   ← h14, ← h15]
                 have ho6 := hcr.1
                 have hb8 : 8 * o + 48 < 2 ^ 64 := by omega
-                xrun hk
+                xnorm
+                have a3 : RdOK (base + ob * 8#64 + 36#64) 4 := wd_acc hrd (wd_ix_off (by omega)) (by omega)
+                refine wpS_rd (wd_ix_hi (a := base) (i := ob) (ws := ws) 36 4 (by xent) rfl (by omega) (by omega)) (fun g3 => ?_)
+                xstep 16
+                focus bv_pruneK
+                rotate_left 2
                 ·
                   rename_i hK256
                   obtain ⟨v, mI, rP, isK, rulesF2, rfl⟩ := rec_of hob (by omega) hcr (by assumption)
@@ -251,6 +310,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
                       ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1, ← h14, ← h15]
                     xsep hm
                   all_goals decide
+                rotate_left 1
                 ·
                   rename_i hK0 hl1
                   obtain ⟨v, mI, rP, isK, rulesF2, rfl⟩ := rec_of hob (by omega) hcr (by assumption)
@@ -301,11 +361,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
                       have h0 : s4.regs.rax.toBitVec = 0#64 := hans2.1
                       simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                       rw [← h14, ← h15]
-                      xrun hk
-                      xend
-                      refine ret_out W K false x.σ x.x φ4 hsp h40 rfl rfl hsaved hkept
-                        ⟨m_rule_false hioT hhb hvb hfc hkb (maj_nofind hfc2), rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _,
-                          Store.Ext.refl _, by omega, fun _ _ _ => rfl⟩ hm ?_
+                      xstep 2
+                      all_goals bv_pruneK
+                      refine no_ret W K hk (s := s) (φ' := φ4) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+                        (m_rule_false hioT hhb hvb hfc hkb (maj_nofind hfc2)) hrep (by omega) ?_
                       simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                       rw [← h14, ← h15]
                       xent
@@ -321,7 +380,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
                         ← h14, ← h15]
                       have ho62 := hcr2.1
                       have hb82 : 8 * o2 + 48 < 2 ^ 64 := by omega
-                      xrun hk
+                      xnorm
+                      have a4 : RdOK (base2 + ob2 * 8#64 + 20#64) 4 := wd_acc hrd2 (wd_ix_off (by omega)) (by omega)
+                      refine wpS_rd (wd_ix_hi (a := base2) (i := ob2) (ws := ws2) 20 2 (by xent) rfl (by omega) (by omega)) (fun g4 => ?_)
+                      xstep 5
+                      focus bv_pruneK
+                      rotate_left 1
                       ·
                         rename_i hk5
                         obtain ⟨v2, np, nf, T, rfl⟩ := ctor_of hob2 (by omega) hcr2 hk5
@@ -348,11 +412,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
                             have h0 : s5.regs.rax.toBitVec = 0#64 := hans3.1
                             simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                             rw [← h14, ← h15]
-                            xrun hk
-                            xend
-                            refine ret_out W K false x.σ x.x φ5 hsp h40 rfl rfl hsaved hkept
-                              ⟨m_rule_false hioT hhb hvb hfc hkb (maj_noind hfc2 hfc3), rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _,
-                                Store.Ext.refl _, by omega, fun _ _ _ => rfl⟩ hm ?_
+                            xstep 2
+                            all_goals bv_pruneK
+                            refine no_ret W K hk (s := s) (φ' := φ5) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+                              (m_rule_false hioT hhb hvb hfc hkb (maj_noind hfc2 hfc3)) hrep (by omega) ?_
                             simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                             rw [← h14, ← h15]
                             xent
@@ -367,7 +430,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
                             rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hES3, ← h14, ← h15]
                             have ho63 := hcr3.1
                             have hb83 : 8 * o3 + 48 < 2 ^ 64 := by omega
-                            xrun hk
+                            xstep 6
+                            focus bv_pruneK
+                            rotate_left 2
+                            focus xrun hk
                             ·
                               obtain ⟨w, capsF2, rfl⟩ := ind_of hob3 (by omega) hcr3 (by assumption)
                               obtain ⟨-, heta, -⟩ := hcr3.2.2.2.2
@@ -386,10 +452,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
                                 xsep hm
                               all_goals decide
                             ·
-                              xend
-                              refine ret_out W K false x.σ x.x φ5 hsp h40 rfl rfl hsaved hkept
-                                ⟨m_rule_false hioT hhb hvb hfc hkb (maj_notind hfc2 hfc3 (notind_of hob3 (by omega) hcr3 (by assumption))), rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _,
-                                  Store.Ext.refl _, by omega, fun _ _ _ => rfl⟩ hm ?_
+                              refine no_ret W K hk (s := s) (φ' := φ5) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+                                (m_rule_false hioT hhb hvb hfc hkb (maj_notind hfc2 hfc3 (notind_of hob3 (by omega) hcr3 (by assumption)))) hrep (by omega) ?_
                               simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                               rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hES3, ← h14, ← h15]
                               xent
@@ -397,61 +461,48 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
                               obtain ⟨w, capsF2, rfl⟩ := ind_of hob3 (by omega) hcr3 (by assumption)
                               obtain ⟨-, heta, -⟩ := hcr3.2.2.2.2
                               have he0 : capsF2.eta = false := bitE_eq0 hob3 (by omega) heta (by assumption)
-                              xend
-                              refine ret_out W K false x.σ x.x φ5 hsp h40 rfl rfl hsaved hkept
-                                ⟨m_rule_false hioT hhb hvb hfc hkb (by rw [maj_ind hfc2 hfc3, he0]), rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _,
-                                  Store.Ext.refl _, by omega, fun _ _ _ => rfl⟩ hm ?_
+                              refine no_ret W K hk (s := s) (φ' := φ5) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+                                (m_rule_false hioT hhb hvb hfc hkb (by rw [maj_ind hfc2 hfc3, he0])) hrep (by omega) ?_
                               simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                               rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hES3, ← h14, ← h15]
                               xent
                       ·
-                        xend
-                        refine ret_out W K false x.σ x.x φ4 hsp h40 rfl rfl hsaved hkept
-                          ⟨m_rule_false hioT hhb hvb hfc hkb (maj_notctor hfc2 (notctor_of hob2 (by omega) hcr2 (by assumption))), rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _,
-                            Store.Ext.refl _, by omega, fun _ _ _ => rfl⟩ hm ?_
+                        refine no_ret W K hk (s := s) (φ' := φ4) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+                          (m_rule_false hioT hhb hvb hfc hkb (maj_notctor hfc2 (notctor_of hob2 (by omega) hcr2 (by assumption)))) hrep (by omega) ?_
                         simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                         rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hES2, ← h14, ← h15]
                         xent
                 ·
-                  xend
-                  refine ret_out W K false x.σ x.x φ3 hsp h40 rfl rfl hsaved hkept
-                    ⟨m_notrec hioT hhb hvb hfc hob (by omega) hcr (by assumption), rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _,
-                      Store.Ext.refl _, hφ3, fun _ _ _ => rfl⟩ hm ?_
+                  refine no_ret W K hk (s := s) (φ' := φ3) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+                    (m_notrec hioT hhb hvb hfc hob (by omega) hcr (by assumption)) hrep (hφ3) ?_
                   simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                   rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hES,
                     ← h14, ← h15]
                   xent
                 ·
-                  xend
-                  refine ret_out W K false x.σ x.x φ3 hsp h40 rfl rfl hsaved hkept
-                    ⟨m_gt hioT hhb hvb hfc hkb hob hb8 hcr (by assumption) hax2' (by assumption), rfl, hrep,
-                      ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ3, fun _ _ _ => rfl⟩ hm ?_
+                  refine no_ret W K hk (s := s) (φ' := φ3) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+                    (m_gt hioT hhb hvb hfc hkb hob hb8 hcr (by assumption) hax2' (by assumption)) hrep (hφ3) ?_
                   simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                   rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hES,
                     ← h14, ← h15]
                   xent
                 ·
-                  xend
-                  refine ret_out W K false x.σ x.x φ3 hsp h40 rfl rfl hsaved hkept
-                    ⟨m_len hioT hhb hvb hfc hkb hob hb8 hcr (by assumption) (by assumption) (by assumption), rfl,
-                      hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ3, fun _ _ _ => rfl⟩ hm ?_
+                  refine no_ret W K hk (s := s) (φ' := φ3) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+                    (m_len hioT hhb hvb hfc hkb hob hb8 hcr (by assumption) (by assumption) (by assumption)) hrep (hφ3) ?_
                   simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                   rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hES,
                     ← h14, ← h15]
                   xent
           ·
-            xend
-            refine ret_out W K false x.σ x.x x.φ hsp h40 rfl rfl hsaved hkept
-              ⟨cert_none hioT (p_notconst hhb hvb (notconst_ofU hdx2' htag2 (by assumption))), rfl, hrep,
-                ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩ hm ?_
+            refine no_ret W K hk (s := s) (φ' := x.φ) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+              (cert_none hioT (p_notconst hhb hvb (notconst_ofU hdx2' htag2 (by assumption)))) hrep (Nat.le_refl _) ?_
             simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
             rw [← h14, ← h15]
             xent
       all_goals
-        xend
         have hio := io_noU hdx1' htag1 (by assumption) (by decide)
-        refine ret_out W K false x.σ x.x x.φ hsp h40 rfl rfl hsaved hkept
-          ⟨cert_io (by rw [io_ok hha hva, hio]), rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩ hm ?_
+        refine no_ret W K hk (s := s) (φ' := x.φ) hsp h40 (BitVec.sub_add_cancel _ _).symm hfrR rfl hsaved rfl rfl hkept
+          (cert_io (by rw [io_ok hha hva, hio])) hrep (Nat.le_refl _) ?_
         simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
         rw [← h14, ← h15]
         xent
@@ -478,9 +529,6 @@ theorem meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat)
       | .entry => r_entry W K hk n hSp hFd x R ra t
       | .go nn φg => r_go W K hk n hK hRT x R ra t nn φg) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.rec_eta_cert := by rfl
 
 end Main
 

@@ -122,7 +122,6 @@ def lendImgC {α : Type} (c : Contract α) (Own Q : α → MachineData → SepPr
   res := c.res
   ends := c.ends
 
-/-- **RO lending with the image kept**: `meets_lend_drop` on `core_frame_img`. -/
 theorem meets_lend_img [XHost] {α : Type} {c : Contract α} {d : Nat} {entry : Int64}
     (hc : c.Meets d entry)
     (Own Lent Q : α → MachineData → SepProp) (base : α → BitVec 64) (len : α → Nat)

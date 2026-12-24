@@ -1,34 +1,40 @@
 import ConLecheX86.F2.Models.Head.ForceLink
 import ConLecheX86.F2.Prove.F7.Knot
-import ConLecheX86.F2.Prove.Walk.GoMemoLemmas
+import ConLecheX86.F2.Prove.Walk.WnMemo
+import ConLecheX86.F2.Prove.Walk.WnCount
 
 open Kraken.X64
 
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.Link.Head
 open ConLecheX86.F2.Prove.F7
-open ConLecheX86.Prove.Walk (StampsLe MemoOK)
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.F2.Prove.Head
 
-/-- **Where the kept image holds the walk table**: its generation and its words; the generation's cell apart. -/
+/-- **Where the kept image holds the numbered walk's table**: the word of the running number, the word of the number that the older table's generation was taken for, the
+table's words; the two words' cells apart. -/
 structure WMem (W : KView) where
   gen : W.Kept → BitVec 32
+  old : W.Kept → BitVec 32
   walk : W.Kept → List (BitVec 64)
-  setGen : W.Kept → BitVec 32 → W.Kept
-  /-- the kept cells without the generation's -/
+  /-- the kept cells without the two words' -/
   rest : BitVec 64 → BitVec 64 → W.Kept → SepProp
-  cells : ∀ S B k, W.keptCells S B k = (rest S B k ∗ ((S + 532#64) ↦₃₂ gen k))
-  rest_set : ∀ S B k g, rest S B (setGen k g) = rest S B k
-  gen_set : ∀ k g, gen (setGen k g) = g
-  set_gen : ∀ k, setGen k (gen k) = k
+  cells : ∀ S B k, W.keptCells S B k = (rest S B k ∗ ((S + 3640#64) ↦₃₂ gen k) ∗ ((S + 3644#64) ↦₃₂ old k))
 
-/-- What the live slots of the generation `gen` hold when the array `args` has `n` values. -/
+/-- The number that a word holds. -/
+def numOf (g : BitVec 32) : Nat := g.toNat / 65536
+
+/-- What the slots with the number of the word `gen` hold when the array `args` has `n` values. -/
 def TabTrue (args : Array Handle) (n : Nat) (st : Store) (gen : BitVec 32) (ws : List (BitVec 64)) : Prop :=
-  ConLecheX86.F2.Prove.Walk.MemoInv ConLecheX86.F2.Prove.Walk.Rest.none args n st gen ws
+  ConLecheX86.F2.Prove.Walk.Wn.NInv args n n st (numOf gen) ws
 
-/-- The note's word for the environment with the top `e` and the generation `g`. -/
+/-- What the slots hold stands at a larger store. -/
+theorem TabTrue.ext {args : Array Handle} {n : Nat} {st st' : Store} {g : BitVec 32} {ws : List (BitVec 64)} {As : Array Expr} (h : TabTrue args n st g ws)
+    (hn : n ≤ args.size) (hwf : st.WF) (ha : ArgsDec st args As) (hwf' : st'.WF) (hx : st.Ext st') : TabTrue args n st' g ws :=
+  ConLecheX86.F2.Prove.Walk.Wn.NInv.ext hn h hwf ha hwf' hx
+
+/-- The note's word for the environment with the top `e` and the number's word `g`. -/
 def noteW (e : Nat) (g : BitVec 32) : BitVec 64 := BitVec.ofNat 64 (Area.off e * 2 ^ 32 + g.toNat)
 
 /-- **The note is true.** -/
@@ -70,7 +76,7 @@ theorem argsDec_slot {e n : Nat} {As : Array Expr} (hn : n ≤ e) (h : ArgsDec s
     simp only [Area.hsBelow, List.getElem_toArray, List.getElem_map, List.getElem_range]; congr 1; omega] at h2
   exact ⟨_, h2⟩
 
-/-- **The note stays true** while no built slot at or above `lo` changes, the generation and the table stay, and the store grows. -/
+/-- **The note stays true** while no built slot at or above `lo` changes, the number and the table stay, and the store grows. -/
 theorem NoteOK.step {A' : Area} {st' : Store} {k' : W.Kept} (h : NoteOK m lo nt A st k) (hs : ∀ i, lo ≤ i → A.h i ≠ 0 → A'.h i = A.h i)
     (hg : m.gen k' = m.gen k) (hw : m.walk k' = m.walk k) (hwf : st.WF2) (hwf' : st'.WF2) (hx : st.Ext st') : NoteOK m lo nt A' st' k' := fun e he hn => by
   rw [hg] at hn
@@ -82,6 +88,14 @@ theorem NoteOK.step {A' : Area} {st' : Store} {k' : W.Kept} (h : NoteOK m lo nt 
     obtain ⟨X, hX⟩ := argsDec_slot (by omega) h3 hj
     exact ⟨(h2 j hj).1, by rw [ConLecheX86.Link.Head.lbr_ext hx hX]; exact (h2 j hj).2⟩
   · rw [hb]; exact ArgsDec.ext h3 hx
-  · rw [hb, hg, hw]; exact ConLecheX86.F2.Prove.Walk.GoM.memoInv_ext (by simp [Area.hsBelow]) h4 hwf h3 hwf' hx
+  · rw [hb, hg, hw]; exact h4.ext (by simp [Area.hsBelow]) hwf.toWF h3 hwf'.toWF hx
+
+/-- **The table's slots, true for the values nearest to a top, are true for more of them**: no node in them has a variable that the first values do not cover. -/
+theorem TabTrue.grow {A : Area} {e n n' : Nat} {st : Store} {g : BitVec 32} {ws : List (BitVec 64)} {As : Array Expr} (hn : n ≤ n') (he : n' ≤ e) (hwf : st.WF)
+    (ha : ArgsDec st (A.hsBelow e n') As) (h : TabTrue (A.hsBelow e n) n st g ws) : TabTrue (A.hsBelow e n') n' st g ws := by
+  intro j hj t d hk ht hd
+  obtain ⟨h1, ⟨E, hE, hb⟩, h3, h4⟩ := h j hj t d hk ht hd
+  have hb' : E.looseBVarsBounded (d + n') = true := bounded_iff.mpr (Nat.le_trans (bounded_iff.mp hb) (by omega))
+  exact ⟨h1, ⟨E, hE, hb'⟩, h3, (ConLecheX86.F2.Prove.Walk.stableAt_hsBelow A hn he hwf ha hE hb hb').mp h4⟩
 
 end ConLecheX86.F2.Prove.Head

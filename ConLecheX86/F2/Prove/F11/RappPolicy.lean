@@ -533,7 +533,7 @@ theorem canonSubS_cases {st st' : Store} {c v : Handle} {o : Option Handle} (hwf
             obtain ⟨r, st₃⟩ := p3
             rw [hf] at hrun
             cases hrun
-            obtain ⟨w3, x3, d3⟩ := mkFVar2_spec w2 d2 hf
+            obtain ⟨w3, x3, d3⟩ := internFVar2_spec w2 d2 (mkFVar2_ok hf).2
             exact Or.inr ⟨r, rfl, w3, (x1.trans x2).trans x3, by rw [d3]; rfl⟩
   · cases hrun; exact Or.inl ⟨rfl, rfl⟩
 
@@ -673,13 +673,15 @@ theorem canonSubS_rewalk {st st1 : Store} (hwf : st.WF) {c v : Handle} {o : Opti
             obtain ⟨r, st₃⟩ := p3
             rw [hf] at hrun
             cases hrun
-            obtain ⟨w3, x3, d3⟩ := mkFVar2_spec w2 d2 hf
+            obtain ⟨w3, x3, d3⟩ := internFVar2_spec w2 d2 (mkFVar2_ok hf).2
             have f1 : st2.mkLZero2 = some (z, st2) :=
               internAny_found hwf2 ((x2.trans x3).trans hx) (internAny_node hwf hz)
             have f2 : st2.mkSort2 z = some (s, st2) :=
               internAny_found hwf2 (x3.trans hx) (internAny_node w1 hs)
-            have f3 : st2.mkFVar2 (n + m) s = some (r, st2) :=
-              internAny_found hwf2 hx (internAny_node w2 hf)
+            have f3 : st2.mkFVar2 (n + m) s = some (r, st2) := by
+              unfold Store.mkFVar2
+              rw [ite_eq_left (mkFVar2_ok hf).1]
+              exact internAny_found hwf2 hx (internAny_node w2 (mkFVar2_ok hf).2)
             rw [f1]; simp only; rw [f2]; simp only; rw [f3]
   · rw [ite_eq_right hvu] at hrun ⊢; cases hrun; rfl
 
@@ -961,13 +963,24 @@ theorem MemoA.empty (st : Store) : MemoA names us b n st (∅ : Std.HashMap Hand
   intro k r hk; rw [Std.HashMap.getElem?_empty] at hk; cases hk
 
 include hs hss in
-/-- An intern at `RState` from the store's find-first intern. `hc` (not a chunk kind) is kept for the callers and for `intern_runR`. -/
 theorem intern2_runR {s : RState} {v : Node} {r : Handle} {st' : Store} (hi : s.store.intern2 v = some (r, st'))
     (hc : v.chunk2 = false := by rfl) :
     (@Ind.internF2 RState I v).run s = .ok (r, upd s st') := by
   have hi' : (I.store s).intern2 v = some (r, st') := by rw [hs]; exact hi
   have hg : (@Ind.getStore RState I).run s = .ok (I.store s, s) := rfl
   simp only [Ind.internF2]
+  rw [bind_run_ok hg]
+  rw [hi']
+  rw [bind_run_ok (s' := I.setStore s st') (a := PUnit.unit) rfl, hss]
+  rfl
+
+include hs hss in
+/-- The block's maker of a variable at `RState`: M1's `mkFVar`, the store replaced. -/
+theorem fvar_runR {s : RState} {i : Nat} {ty r : Handle} {st' : Store} (hi : s.store.mkFVar2 i ty = some (r, st')) :
+    (@Ind.internFVarEF2 RState I i ty).run s = .ok (r, upd s st') := by
+  have hi' : (I.store s).mkFVar2 i ty = some (r, st') := by rw [hs]; exact hi
+  have hg : (@Ind.getStore RState I).run s = .ok (I.store s, s) := rfl
+  simp only [Ind.internFVarEF2]
   rw [bind_run_ok hg]
   rw [hi']
   rw [bind_run_ok (s' := I.setStore s st') (a := PUnit.unit) rfl, hss]
@@ -1007,7 +1020,7 @@ theorem nestCanonSub_run {s : RState} {c v : Handle} {o : Option Handle} {st' : 
             cases hrun
             rw [bind_run_ok (x := @Ind.zeroLevelF2 RState I) (intern2_runR I hs hss hz)]
             rw [bind_run_ok (x := @Ind.internSortEF2 RState I z) (intern2_runR I hs hss (s := upd s st₁) hst)]
-            rw [bind_run_ok (x := @Ind.internFVarEF2 RState I (n + m) sh) (intern2_runR I hs hss (s := upd (upd s st₁) st₂) hf)]
+            rw [bind_run_ok (x := @Ind.internFVarEF2 RState I (n + m) sh) (fvar_runR I hs hss (s := upd (upd s st₁) st₂) hf)]
             rfl
   · rw [ite_eq_right hvu] at hrun
     have hb : ¬ (v == us) = true := fun h => hvu (beq_iff_eq.mp h)

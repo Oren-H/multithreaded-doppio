@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F11.Iota.ListEqForms
 import ConLecheX86.Prove.F11.Iota.Code
-import ConLecheX86Text.F11IotaRead1
 
 open Kraken.X64
 

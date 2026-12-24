@@ -1,19 +1,14 @@
 import ConLecheX86.F2.Prove.PinsC16.ReadSpec
 import ConLecheX86.F2.Prove.PinsC16.PadsKeep
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.Pins.ReadSpec
-import ConLecheX86Text.Pins1b
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
-import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.View
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
-import ConLecheX86.F2.Prove.F7.MajorIsProof
-import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -29,7 +24,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 
 namespace ConLecheX86.F2.Prove.PinsC16.Entry
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes StoreEnvOK TabDec pnBlobC pnEntryC pnIdnameC
+open ConLecheX86.Prove.Pins hiding DeclLive EntArgs Env EnvCells StoreEnvOK TabDec
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 open ConLecheX86.Prove.F1
@@ -483,11 +478,6 @@ pn_entry__ret:
 def code : Program :=
   b0 ++ ba ++ blam ++ bns ++ bc ++ bclist ++ bcend ++ bfa ++ bb ++ bp ++ bln ++ bs ++ bls ++ bnn ++ blp ++ bf ++ ble ++ blmax ++ blimax ++ blstr ++ bretlevel ++ bretexpr ++ bret
 variable [XHost]
-
-omit [XHost] in
-set_option maxRecDepth 100000 in
-set_option maxRecDepth 8192 in
-theorem code_eq_text2 : code = ConLecheX86.Text.F2.fn.pn_entry := by rfl
 
 /-! ## The line facts of the cuts -/
 

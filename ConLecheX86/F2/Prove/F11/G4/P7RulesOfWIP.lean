@@ -418,7 +418,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
       dsimp only
       refine ⟨?_, ?_, ?_, ?_, ?_, h14', h15', ?_, hkept, by rw [← h14']; exact h14, by rw [← h15']; exact h15,
         ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, hG, hasl, ht8, wr_prefix hra.2.2.2 hle, Nat.zero_le _, rfl,
-        by simp, by simp, ConLecheX86.F2.Prove.F11.G4.P7.RulesOf.RDone.zero, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _,
+        by simp, by simp, ConLecheX86.F2.Prove.F11.G4.P7.RulesOf.RDone.zero, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _,
         fun _ _ _ => rfl, Nat.le_refl _, hroom8⟩
       · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
       · simp

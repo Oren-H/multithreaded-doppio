@@ -19,7 +19,8 @@ variable (C : EnvV → Bool → KnotH → WmFns) (fe : EnvV) (eager : Bool) (k :
 /-- What `wm_core` is given: the limit. -/
 def wmPc (d : Nat) (lim : Option Nat) : WmP := { wmPm C fe eager k d with rank := limWord lim }
 
-/-- **The machine is asked for the body `t`**: an application with a recursor at the head, or with a definition of rank above the limit that is no operation. -/
+/-- **The machine is asked for the body `t`**: an application with a recursor at the head, or with a definition of rank above the limit that is no operation, or with a
+lambda. -/
 def coreLook (lim : Option Nat) (t : Handle) : RM Bool := do
   match ← viewE t with
   | .app .. =>
@@ -30,6 +31,7 @@ def coreLook (lim : Option Nat) (t : Handle) : RM Bool := do
       | some (.recInfo ..) => pure true
       | some (.defnInfo _ _ hint) => pure (!codedH fe n && decide (limWord lim < rankOf hint))
       | _ => pure false
+    | .lam .. => pure true
     | _ => pure false
   | _ => pure false
 

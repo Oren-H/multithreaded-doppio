@@ -7,7 +7,6 @@ import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Loop.Tactic
 import X86WP.Heap.Narrow
 import Kraken.X64.Parser
-import ConLecheX86Text.G7c1
 
 open Kraken.X64
 
@@ -63,55 +62,9 @@ theorem area_split40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
   omega
 
-/-- A live expression node is not handle 0 and lies below `2^32` (its three words inside the arena). -/
-theorem live_facts {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {h : Nat} (hl : LiveE st h) :
-    h ≠ 0 ∧ h + 3 ≤ img.ws.length ∧ img.ws.length ≤ 2 ^ 32 ∧ h < img.ws.length ∧ h < 2 ^ 32 := by
-  obtain ⟨e, hv⟩ := Option.isSome_iff_exists.1 hl
-  have hn := ConLecheX86.Link.node?_of_viewE hv
-  simp only [Store.node?, Option.map_eq_some_iff] at hn
-  obtain ⟨ent, he, hnode⟩ := hn
-  have hs := hok.wf.span h ent he
-  have hs2 : (h : Nat) + ent.node.words ≤ st.top := hs.2
-  have h3 : 3 ≤ ent.node.words := by
-    rw [hnode]; cases e <;> simp only [Node.words] <;> (try split) <;> omega
-  have := hok.wf.top_le
-  have := hok.wf.cap_le
-  rw [hok.arena.len]
-  refine ⟨?_, by omega, by omega, by omega, by omega⟩
-  rintro rfl
-  exact absurd hs.1 (by decide)
-
-/-- The zero-extended low byte of a live expression node's header word is its tag. -/
-theorem tag_val {st : Store} {ws : List (BitVec 64)} (har : ArenaOK st ws) {h : Nat} {e : NodeE}
-    (hv : st.viewE? h = some e) :
-    BitVec.setWidth 32 (BitVec.setWidth 8 (ws.getD h 0#64)) = BitVec.ofNat 32 (tagOf (.e e)) := by
-  have hn := ConLecheX86.Link.node?_of_viewE hv
-  simp only [Store.node?, Option.map_eq_some_iff] at hn
-  obtain ⟨ent, hn, he⟩ := hn
-  have ht := (har.node h ent hn).1.tag
-  rw [he] at ht
-  have hlt : tagOf (.e e) < 256 := by cases e <;> simp [tagOf]
-  have ht' : (ws.getD h 0#64).toNat % 256 = tagOf (.e e) := by
-    have := ht; unfold fld at this; simpa using this
-  apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
-
 theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
   SepProp.Satisfies.mono (SepProp.entails_trans he (by
     rw [sepConj_comm]; exact sepConj_mono_left (entails_anyHeap _))) hm
-
-/-- The store's and the view's cells besides the arena. -/
-def KRest (V : KView) (S B : BitVec 64) (x : KImg V) : SepProp :=
-  ((S + 72#64) ↦₆₄ BitVec.ofNat 64 x.img.top) ∗ ((S + 80#64) ↦₆₄ BitVec.ofNat 64 x.img.limit) ∗
-    HotCells S 128#64 136#64 144#64 152#64 160#64 x.img.tapp ∗
-    HotCells S 192#64 200#64 208#64 216#64 224#64 x.img.tlam ∗
-    HotCells S 256#64 264#64 272#64 280#64 288#64 x.img.tpi ∗
-    V.T.cells S x.tv ∗ V.envCells S B x.env ∗ ((S + 8192#64) ↦₃₂* x.hs) ∗ V.keptCells S B x.kept
-
-theorem KCells_eq (V : KView) (S B : BitVec 64) (x : KImg V) :
-    KCells V S B x = (B ↦₆₄* x.img.ws) ∗ KRest V S B x := by
-  simp only [KCells, StoreCells, KRest, sepConj_assoc]
 
 /-- A return cell given back as a region of 8 bytes. -/
 theorem ret_cell {P X : SepProp} {a v : BitVec 64} (h : P ⊢ (a ↦₆₄ v) ∗ X) : P ⊢ memRegion a 8 ∗ X :=
@@ -217,21 +170,6 @@ theorem t_of_s {s t : BitVec 64} (h : s = t - 40#64) : t = s + 40#64 := by
   rw [h]; bv_omega
 
 variable (V : KView) (K : EnvV → Nat → Bool → KnotH) [XHost]
-
-/-- `kr_x_get` in the knot form at `fuelTop`: the whnf slot's probe `probeW fe e h`. -/
-def getC (probeW : EnvV → Bool → Handle → RM (Option Handle)) (ng : Nat) : Contract (KArgs V Handle) :=
-  rmC V { regs := getRegs, res := resOH, need := ng } (fun h fe e => probeW fe e h) fuelTop
-
-/-- `kr_x_put` in the knot form at `fuelTop`: the whnf slot's put `putW fe e h v`. -/
-def putC (putW : EnvV → Bool → Handle → Handle → RM Unit) (np : Nat) : Contract (KArgs V HV) :=
-  rmC V { regs := putRegs, res := fun _ _ _ => True, need := np } (fun p fe e => putW fe e p.h p.v) fuelTop
-
-def rnC (nr f : Nat) : Contract (KArgs V HD) :=
-  rmC V { regs := HD.regs, res := resOH, need := nr } (fun x fe e => M3c.reduceNatH (K fe f e) fe x.d x.i) f
-
-/-- `unfold_def` at `fuelTop`: M3c's `unfoldDefinitionH`. -/
-def udC (nu : Nat) : Contract (KArgs V Handle) :=
-  rmC V { regs := eRegs, res := resOH, need := nu } (fun h fe _ => M3c.unfoldDefinitionH fe h) fuelTop
 
 /-! ## The model's run after the loop head -/
 

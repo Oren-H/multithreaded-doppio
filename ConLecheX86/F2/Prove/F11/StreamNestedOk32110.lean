@@ -48,6 +48,7 @@ import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.StreamNestedOkCodeText
 
 open Kraken.X64
 
@@ -112,7 +113,7 @@ abbrev EntryOf (nd : Nat) : Prop :=
 theorem nestedOk32_meets_of {k : Nat} (hk : XInfixAt code k) (nd nm nb : Nat)
     (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_loose"))
     (hB : (mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-    (hnm : nm + 8 ≤ 1048576) (hnb : nb + 8 ≤ 1048576) (h40 : 40 ≤ nd)
+    (hnm : nm + 8 ≤ 331776) (hnb : nb + 8 ≤ 331776) (h40 : 40 ≤ nd)
     (hentry : EntryOf T FR32 nd) :
     (nestedOkIC32 T FR32 nd).Meets 0 (Kraken.Labels.label! "ib_stream_nested_ok") := by
   intro y R ra t hcall hargs hacc hstk
@@ -162,7 +163,7 @@ theorem ib_stream_nested_ok_meets32 {k : Nat}
     (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_loose"))
     (hB : (mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
     (hFR : ∀ st R R32 m M rP, FR32 st R R32 m M rP → ∀ d ∈ M.ds, LiveE st d)
-    (hnm : nm + 8 ≤ 1048576) (hnb : nb + 8 ≤ 1048576)
+    (hnm : nm + 8 ≤ 331776) (hnb : nb + 8 ≤ 331776)
     (hnd : 64 + nf ≤ nd ∧ 64 + ns ≤ nd ∧ 64 + nl ≤ nd ∧ 64 + nm ≤ nd ∧ 64 + nb ≤ nd) :
     (nestedOkIC32 T FR32 nd).Meets 0 (Kraken.Labels.label! "ib_stream_nested_ok") := by
   obtain ⟨h1, h2, h3, -, -⟩ := hnd
@@ -178,7 +179,7 @@ theorem ib_stream_nested_ok_meets_fireFR32 {k : Nat}
     (hL : (spineLenK T nl).Meets 0 (Kraken.Labels.label! "spine_len"))
     (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_loose"))
     (hB : (mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-    (hnm : nm + 8 ≤ 1048576) (hnb : nb + 8 ≤ 1048576)
+    (hnm : nm + 8 ≤ 331776) (hnb : nb + 8 ≤ 331776)
     (hnd : 64 + nf ≤ nd ∧ 64 + ns ≤ nd ∧ 64 + nl ≤ nd ∧ 64 + nm ≤ nd ∧ 64 + nb ≤ nd) :
     (nestedOkIC32 T fireFR32 nd).Meets 0 (Kraken.Labels.label! "ib_stream_nested_ok") :=
   ib_stream_nested_ok_meets32 T fireFR32 hk nd nf ns nl nm nb hF hS hL hLL hB fireFR32_live hnm hnb hnd

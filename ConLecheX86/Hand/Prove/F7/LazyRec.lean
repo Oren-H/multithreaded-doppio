@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.F7.Lazy
 import ConLecheX86.F2.Prove.F7.StepRec
-import ConLecheX86.F2.Prove.F7.StepHead2
+import ConLecheX86.F2.Prove.F7.StepHead2Base
 
 open Kraken.X64
 

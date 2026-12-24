@@ -21,15 +21,6 @@ def Pushed3 (t : MachineData) : SepProp :=
   ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r12.toBitVec)
 
-theorem ilpC_pre (V : Tables) (x : LPArgs V) (t : MachineData) :
-    (ilpC V).pre x t.noMem = LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec x.img x.vi
-      x.gen x.ws := rfl
-
-theorem lpMem_eq {V : Tables} (x : LPArgs V) (B S r : BitVec 64) (img : StoreImg) (vi : V.Img) (g : BitVec 32)
-    (ws : List (BitVec 64)) :
-    LPMem x B S r img vi g ws = (StoreCells B S img ∗ V.cells S vi ∗ x.L.cells ∗ LimitCell S x.lim ∗
-      WalkCells S g x.wbase ws ∗ StackCells x.lo r) := rfl
-
 theorem walkCells_eq (S : BitVec 64) (g : BitVec 32) (wbase : BitVec 64) (ws : List (BitVec 64)) :
     WalkCells S g wbase ws = (((S + 532#64) ↦₃₂ g) ∗ ((S + 928#64) ↦₆₄ wbase) ∗ (wbase ↦₆₄* ws)) := rfl
 
@@ -102,9 +93,6 @@ theorem kept_trans {t s : MachineData} (h1 h2 : Kept t s) (c : MachineData := t)
   ⟨h2.1.trans h1.1, h2.2.1.trans h1.2.1, h2.2.2.1.trans h1.2.2.1, h2.2.2.2.trans h1.2.2.2⟩
 
 omit [XHost] in
-theorem sub24_8 (r : BitVec 64) : r - 24#64 - 8#64 = r - 32#64 := by bv_omega
-
-omit [XHost] in
 theorem sub24_8' (r : BitVec 64) : r - 24#64 - 8 = r - 32#64 := by bv_omega
 
 omit [XHost] in
@@ -146,24 +134,6 @@ omit [XHost] in
 theorem sub8_lit (r : BitVec 64) : r - 8 = r - 8#64 := rfl
 
 /-! ## The ends -/
-
-/-- The return of `inst_lparams`. -/
-theorem top_ret {V : Tables} {x : LPArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
-    (st' : Store) (img' : StoreImg) (vi' : V.Img) (gen' : BitVec 32) (ws' : List (BitVec 64))
-    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : instLPW memoAlways x.st x.L.ksL x.L.vsL t.regs.rcx.toBitVec.toNat = some (st.regs.rax.toBitVec.toNat, st') ∧
-      StoreImgOK st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep x.st st' x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws')
-    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-      (LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' gen' ws' ∗ R)) :
-    (ilpC V).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
-  simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj]
-  refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left ?_)) hm
-  exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'
-    (Entails.sepExists_right gen' (Entails.sepExists_right ws' (SepProp.pure_intro hres)))))
 
 /-! ## The regions -/
 

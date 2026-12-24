@@ -1,4 +1,3 @@
-import AsmRead
 import ConLecheX86.Prove.Lvl.Zeroness
 import ConLecheX86.M1.LinkHC
 
@@ -7,8 +6,7 @@ open Kraken.X64
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLeche ConLecheX86.Model.Store ConLecheX86.Link
-open ConLecheX86.Prove.Lvl.Zeroness (lnode split8 split24 any_of tagX tagNe hi_half lo_half zo_zero zo_succ zo_param
-  zo_max zo_imax inter_nv inter_iz_nv inter_iz_iz)
+open ConLecheX86.Prove.Lvl.Zeroness (split8 split24 any_of tagNe zo_param zo_max inter_nv inter_iz_nv inter_iz_iz)
 
 namespace ConLecheX86.Prove.Lvl.Zww
 
@@ -36,10 +34,6 @@ theorem nn_max {a b : Level} (h : Level.zeronessOf (.max a b) ≠ .never) :
 
 theorem nn_succ (l : Level) : Level.zeronessOf (.succ l) = .never := rfl
 
-theorem hasZ_zero (n : Name) : hasZ n .zero = false := rfl
-
-theorem hasZ_imax (n : Name) (a b : Level) : hasZ n (.imax a b) = hasZ n b := rfl
-
 theorem hasZ_param (n m : Name) : hasZ n (.param m) = decide (m = n) := by
   simp only [hasZ, zo_param, List.contains_cons, List.contains_nil, Bool.or_false]
   by_cases h : m = n
@@ -59,8 +53,6 @@ theorem hasZ_max (n : Name) {a b : Level} (h : Level.zeronessOf (.max a b) ≠ .
 theorem allZ_zero (ps : List Name) : allZ ps .zero = true := rfl
 
 theorem allZ_succ (ps : List Name) (l : Level) : allZ ps (.succ l) = false := rfl
-
-theorem allZ_imax (ps : List Name) (a b : Level) : allZ ps (.imax a b) = allZ ps b := rfl
 
 theorem allZ_param (ps : List Name) (m : Name) : allZ ps (.param m) = ps.contains m := by
   simp [allZ, zo_param]

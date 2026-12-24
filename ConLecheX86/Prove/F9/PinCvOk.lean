@@ -4,7 +4,6 @@ import X86WP.Rules.FlagsMore
 import X86WP.Mech.CallRoom
 import Kraken.X64.Parser
 import ConLecheX86.Prove.F9.LpsEqRW
-import ConLecheX86Text.F9A2
 
 open Kraken.X64
 
@@ -88,9 +87,6 @@ def codeC : Program := q0 ++ q1 ++ q2 ++ q3
 
 /-- The file's two functions. -/
 def code : Program := codeV ++ codeC
-
-/-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F9A2.fn.pin_cv_ok := by rfl
 
 /-! ## The contract -/
 
@@ -325,10 +321,5 @@ theorem pinCv_meets_code {k : Nat} (hk : XInfixAt codeV k)
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hl x R ra t) .entry rfl
     ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk,
       hal⟩ hmem
-
-theorem pin_cv_ok_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_cv_ok k)
-    (hl : LpsEq.lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq")) :
-    pinCvC.Meets 0 (Kraken.Labels.label! "pin_cv_ok") :=
-  pinCv_meets_code (X86WP.infix_append_left (code_eq_text ▸ hk)) (LpsEqRW.lpsEqRW_meets hl)
 
 end ConLecheX86.Prove.F9.PinCv

@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F7.G7aSpec
 import ConLecheX86.F2.Prove.F7.G7aCode
-import ConLecheX86.F2.Prove.F7.G7aText
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -22,6 +21,7 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.Hand.Lx.UlsCode
 
 open Kraken.X64
 
@@ -241,7 +241,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.IsPropType.code
     have hΦ2 : φ2 ≤ x.φ := Nat.le_trans hφ2 hΦ1
     obtain ⟨nv, hnv⟩ := Option.isSome_iff_exists.mp hres2.2
     have hw3 := viewE_span hrep2.1 hnv
-    have hB : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact (hacc.of_geom hG2).1.2.1
+    have hB : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact (hacc.of_geom hG2).1.2.1
     have hrax2 : s2.regs.rax.toBitVec.toNat = w := hres2.1
     have hw32 : w < 2 ^ 32 := hres2.2.lt32 hrep2.1.wf
     rw [← h15]
@@ -255,7 +255,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.IsPropType.code
     simp only [Handle] at hw3 hw32 hrax2
     have hbw : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by rw [hrax2]; omega
     have hbw2 : s2.regs.rax.toBitVec.toNat + 2 < x2.img.us.length := by rw [hrax2]; omega
-    have hBr : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := RdOK.of_wr hB
+    have hBr : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hB
     xrun hk
     ·
       rename_i heq
@@ -361,15 +361,5 @@ theorem is_prop_type_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7
     memRegion_zero, emp_sepConj] at hmem
   exact (cuts V K n x R ra t).runs_label (fun | .entry => r_entry V K hk n hK hlv hLZ x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`is_prop_type` meets its contract.** The code the reader reads from the pinned text of `is_prop_type`, placed anywhere in any host program, meets `isPropC V K n` whenever the knot's entries meet theirs at rank `n`, `lvl_equiv` meets its contract and
-`BI_LZERO` holds the handle of `Level.zero`: for every model state the bytes stand for (`KRep`), every live
-expression handle `T` in `rdi` and depth `d` in `rsi`, the call returns `rax` = the value of
-`isPropTypeH fe eager (K fe n eager) d T` with the new state's image in memory, or ends at a give-up. -/
-theorem is_prop_type_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.is_prop_type k) (n : Nat)
-    (hK : KnotMeets V K n) (hlv : (lvlEquivC V fuelTop).Meets 0 (Kraken.Labels.label! "lvl_equiv"))
-    (hLZ : LZeroSlot V) :
-    (isPropC V K n).Meets 0 (Kraken.Labels.label! "is_prop_type") :=
-  is_prop_type_meets_code V K (ConLecheX86.F2.Prove.F7.IsPropType.code_eq_text ▸ hk) n hK hlv hLZ
 
 end ConLecheX86.F2.Prove.F7.IsPropType

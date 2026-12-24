@@ -639,7 +639,7 @@ theorem rd_exit (hlr : ConLecheX86.F2.Prove.Env.LitRes.litResC.Meets 0 (Kraken.L
   · show RdOK u.regs.r15.toBitVec (4 * (setNW img7.us x.cv.name x.e.et).length) ∧
       RdOK (u.regs.r14.toBitVec + 8192#64) (4 * x.hs.length) ∧ WrOK (u.regs.r14.toBitVec + 704#64) 8
     rw [h14, h15, hlen2]
-    exact ⟨RdOK.of_wr hB, hH, hS.sub 704 8 (by omega)⟩
+    exact ⟨hB, hH, hS.sub 704 8 (by omega)⟩
   · show StackAt 96 u.regs.rsp.toBitVec
     rw [hr, ← hsp]
     exact hstk
@@ -697,11 +697,11 @@ theorem r_rcopy {k : Nat} (hk : XInfixAt code k)
   have hdl1 : (x.d.bw.drop (lpsOff V x)).length = x.d.bw.length - lpsOff V x := List.length_drop ..
   have hel : (ews.drop x.e.et).length = ews.length - x.e.et := List.length_drop ..
   have hdl : (x.d.dw.drop (4 * x.j)).length = x.d.dw.length - 4 * x.j := List.length_drop ..
-  have hwsi : WrOK s.regs.rsi.toBitVec (8 * (x.d.bw.length - lpsOff V x)) := by
+  have hwsi : RdOK s.regs.rsi.toBitVec (8 * (x.d.bw.length - lpsOff V x)) := by
     rw [hrsi]; exact hd3.sub _ _ (by omega)
   have hwax : WrOK s.regs.rax.toBitVec (8 * (ews.length - x.e.et)) := by
     rw [hrax]; exact he1.sub _ _ (by omega)
-  have hw12 : WrOK s.regs.r12.toBitVec (8 * (x.d.dw.length - 4 * x.j)) := by
+  have hw12 : RdOK s.regs.r12.toBitVec (8 * (x.d.dw.length - 4 * x.j)) := by
     rw [hr12, show 32 * x.j = 8 * (4 * x.j) by omega]; exact hd2.sub _ _ (by omega)
   have hsr : RdOK (s.regs.rsp.toBitVec - 8#64) 104 := by
     have := hstk.1; rw [hsp] at this

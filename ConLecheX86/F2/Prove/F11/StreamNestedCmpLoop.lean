@@ -30,7 +30,7 @@ namespace ConLecheX86.F2.Prove.F11.StreamNested
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.StreamNested
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code)
 
 set_option linter.unusedSectionVars false
 
@@ -113,7 +113,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
   have hidx1 : s.regs.rsi.toBitVec.toNat + 1 < g.x.img.us.length := by omega
   have hidx0 : s.regs.rsi.toBitVec.toNat < g.x.img.us.length := by omega
   have hBacc : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hka.1.2.1
+    rw [h15]; exact hka.1.2.1
   have hargv : (g.x.img.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0#32).toNat = x := by
     rw [hrsi, show (0#32 : BitVec 32) = 0 from rfl, hpk.2, BitVec.toNat_ofNat]; omega
   have hfunv1 : (g.x.img.us.getD (s.regs.rsi.toBitVec.toNat + 1) 0#32).toNat = f := by

@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.RfvGoCuts
-import ConLecheX86.Prove.Walk.LiftModel
 
 open Kraken.X64
 

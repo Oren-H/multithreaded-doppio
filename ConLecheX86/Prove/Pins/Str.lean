@@ -3,7 +3,6 @@ import ConLecheX86.Prove.Pins.StrLemmas
 import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Prove.F1.ValBase
 import Kraken.X64.Parser
-import ConLecheX86Text.Pins1b
 
 open Kraken.X64
 

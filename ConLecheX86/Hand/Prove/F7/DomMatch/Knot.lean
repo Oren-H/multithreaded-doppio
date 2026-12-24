@@ -44,7 +44,7 @@ theorem pre_post (V : KView) (nd : Nat) (a : KArgs V DMA) (t s : MachineData)
     (hres : resHit (domMatchCall a.σ.store a.a.e a.a.args a.a.t) a.σ s) (hrep : KRep V a.fe a.x a.σ) :
     (domMatchGoK V nd).pre a t ⊢ (domMatchGoK V nd).post a t s := by
   intro h hp
-  have hgeom : KGeom V a.x a.x := ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
+  have hgeom : KGeom V a.x a.x := ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
   exact ⟨domMatchCall a.σ.store a.a.e a.a.args a.a.t, a.σ, a.x, a.φ,
     (pure_intro (P := (domMatchGoK V nd).pre a t)
       ⟨run_read _ _ _ _, hres, hrep, hgeom, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩) h hp⟩

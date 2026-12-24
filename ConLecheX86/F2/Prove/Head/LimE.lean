@@ -179,7 +179,7 @@ theorem r_lim {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y)
   obtain ⟨-, -, -, hend, ht32⟩ := live_facts2 hok hcst
   obtain ⟨⟨vN, hvN⟩, ⟨lus, hlus⟩, hn32, hus32, hpk⟩ := ConLecheX86.Hand.Prove.F7.ProjLazy.UW.viewE_const2 hok hcst
   have hn4 := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvN
-  have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hu8 : (Node.e (NodeE.const nm us)).units = 8 := by simp [Node.units, Node.small, Node.words]
   have hbxN : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans ht32 (by decide))
   have hbx2 : s.regs.rbx.toBitVec.toNat + 2 < g.x.img.us.length := by omega
@@ -206,7 +206,7 @@ theorem r_lim {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y)
   have hm64 := mode_lt16 h.safe.wf h.safe.fr
   have hnm := hnum y.e (K y.fe n y.e) nm vN hvN
   have hmid := (h.mid (by simp) hbx h13 h12 ⟨_, _, hcst⟩ (lim_hw hw0 hu0) h.note (q' := s) ⟨rfl, rfl, h.df, rfl, rfl, rfl, rfl, rfl⟩)
-  xrun hk
+  xstep 14
   ·
     rename_i hmo
     have hmo' : g.s.mode ≠ 1 := by intro e; rw [hmw, e] at hmo; exact absurd hmo (by decide)
@@ -309,7 +309,7 @@ theorem r_lim {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y)
       rw [hob] at hh1 hh2
       refine exit_runs fun m' hm' => ?_
       refine (dcuts L K C wm n y R ra t _ .lim g).runs_label (hD h (Nat.le_succ _)) (.k { g with s := g.s, w := { g.w with u := 0#64 } } us cv x hint) rfl
-        ⟨hmid.next (lim_defn hcst hmo' hae hnn hfc) ⟨rfl, rfl, h.df, rfl, rfl, rfl, rfl, rfl⟩, hlx, ⟨_, by show g.x.env.eb + ob * 8#64 = _; rw [hidx.2.2.2.2.1], rfl, hcr⟩, h.safe.c, ⟨nm, hcst⟩, hr0 hh1 hh2, (hw0.rk hmo').1, (hw0.rk hmo').2⟩ ?_
+        ⟨hmid.next (lim_defn hcst hmo' hae hnn hfc) ⟨rfl, rfl, h.df, rfl, rfl, rfl, rfl, rfl⟩, hlx, ⟨_, by show g.x.env.eb + ob * 8#64 = _; rw [hidx.2.2.2.2.1], rfl, hcr⟩, h.safe.c, ⟨nm, hcst⟩, hr0 hh1 hh2, (hw0.rk.1 hmo').1, (hw0.rk.1 hmo').2⟩ ?_
       show m' ⊨ Mem y R ra t _ _
       refine Satisfies.mono ?_ hm'
       simp only [Mem, HwC, KCells, StoreCells2]
@@ -326,7 +326,7 @@ theorem r_lim {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y)
       rw [hob] at hh1 hh2
       refine exit_runs fun m' hm' => ?_
       refine (dcuts L K C wm n y R ra t _ .lim g).runs_label (hD h (Nat.le_succ _)) (.k { g with s := g.s, w := { g.w with u := 0#64 } } us cv x hint) rfl
-        ⟨hmid.next (lim_defn hcst hmo' hae hnn hfc) ⟨rfl, rfl, h.df, rfl, rfl, rfl, rfl, rfl⟩, hlx, ⟨_, by show g.x.env.eb + ob * 8#64 = _; rw [hidx.2.2.2.2.1], rfl, hcr⟩, h.safe.c, ⟨nm, hcst⟩, (by rw [hidx.2.2.2.1]; exact hr2 hh2), (hw0.rk hmo').1, (hw0.rk hmo').2⟩ ?_
+        ⟨hmid.next (lim_defn hcst hmo' hae hnn hfc) ⟨rfl, rfl, h.df, rfl, rfl, rfl, rfl, rfl⟩, hlx, ⟨_, by show g.x.env.eb + ob * 8#64 = _; rw [hidx.2.2.2.2.1], rfl, hcr⟩, h.safe.c, ⟨nm, hcst⟩, (by rw [hidx.2.2.2.1]; exact hr2 hh2), (hw0.rk.1 hmo').1, (hw0.rk.1 hmo').2⟩ ?_
       show m' ⊨ Mem y R ra t _ _
       refine Satisfies.mono ?_ hm'
       simp only [Mem, HwC, KCells, StoreCells2]
@@ -343,7 +343,7 @@ theorem r_lim {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y)
       rw [hob] at hh1
       refine exit_runs fun m' hm' => ?_
       refine (dcuts L K C wm n y R ra t _ .lim g).runs_label (hD h (Nat.le_succ _)) (.k { g with s := g.s, w := { g.w with u := 0#64 } } us cv x hint) rfl
-        ⟨hmid.next (lim_defn hcst hmo' hae hnn hfc) ⟨rfl, rfl, h.df, rfl, rfl, rfl, rfl, rfl⟩, hlx, ⟨_, by show g.x.env.eb + ob * 8#64 = _; rw [hidx.2.2.2.2.1], rfl, hcr⟩, h.safe.c, ⟨nm, hcst⟩, hr1 hh1, (hw0.rk hmo').1, (hw0.rk hmo').2⟩ ?_
+        ⟨hmid.next (lim_defn hcst hmo' hae hnn hfc) ⟨rfl, rfl, h.df, rfl, rfl, rfl, rfl, rfl⟩, hlx, ⟨_, by show g.x.env.eb + ob * 8#64 = _; rw [hidx.2.2.2.2.1], rfl, hcr⟩, h.safe.c, ⟨nm, hcst⟩, hr1 hh1, (hw0.rk.1 hmo').1, (hw0.rk.1 hmo').2⟩ ?_
       show m' ⊨ Mem y R ra t _ _
       refine Satisfies.mono ?_ hm'
       simp only [Mem, HwC, KCells, StoreCells2]

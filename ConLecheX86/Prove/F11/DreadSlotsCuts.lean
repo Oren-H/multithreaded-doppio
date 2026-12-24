@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.DreadSlotsCall
-import ConLecheX86.Prove.F11.Code.IbClassReadSlots
 import ConLecheX86.Prove.F7.KArm
 import ConLecheX86.Prove.F7.KSpine
 import ConLecheX86.Prove.F11.WalkArena

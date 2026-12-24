@@ -1,7 +1,6 @@
 -- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M3b.Proj
 public import ConLecheX86.M3b.InferPure
 public import ConLeche.Verify.EnvWF
@@ -217,7 +216,7 @@ theorem litTypeH_runs (henv : EnvWF env) (hI : IfaceOK P env fe) {s₀ : RState}
 
 /-- **The clauses of `inferBodyH` that do not batch** (sort, fvar, const, the literals, proj, letE, bvar),
 over any record simulating a pure record: they serve both grades (the io body runs them on `k.ioView`). -/
-theorem inferBodyH_leaves (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe)
+theorem inferBodyH_leaves (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe) (hl : RenLaw r)
     (hk : RecSpec P env fe k r) {s₀ : RState} {d : Nat} {i : H} {e : Expr}
     (hs : KOKL P env fe s₀) (hd : s₀.store.decodeE i = some e) (hw : Expr.WScoped d e)
     (happ : ∀ f a, e ≠ .app f a) (hpi : ∀ t b, e ≠ .forallE t b) (hlam : ∀ t b, e ≠ .lam t b) :
@@ -235,7 +234,7 @@ theorem inferBodyH_leaves (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjI
   | fvar idx ty =>
     simp only at hdv; rw [hdv] at hd
     obtain ⟨Ty, hTy, rfl⟩ := Option.map_eq_some_iff.mp hd
-    refine Runs.ite (fun hlt => Runs.pure' hs ⟨Ty, hTy, ?_, inferBody_fvar hlt⟩) (fun _ => Runs.failE')
+    refine Runs.ite (fun hlt => Runs.pure' hs ⟨Ty, hTy, ?_, inferBody_fvar (by rw [Expr.WScoped] at hw; exact hw.1)⟩) (fun _ => Runs.failE')
     rw [Expr.WScoped] at hw
     exact Expr.WScoped.mono (Nat.le_of_lt hw.1) hw.2
   | const n us =>
@@ -287,7 +286,7 @@ theorem inferBodyH_leaves (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjI
     simp only at hdv; rw [hdv] at hd
     obtain ⟨SN, PE, hSN, hPE, rfl⟩ := opt2_eq_some.mp hd
     rw [Expr.WScoped] at hw
-    exact inferProjH_sim henv hI hJ hk hs hSN hPE hw
+    exact inferProjH_sim henv hI hJ hl hk hs hSN hPE hw
   | letE ty v b =>
     simp only at hdv; rw [hdv] at hd
     obtain ⟨Ty, V, B, hTy, hV, hB, rfl⟩ := opt3_eq_some.mp hd

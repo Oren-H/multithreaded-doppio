@@ -58,13 +58,13 @@ theorem r_kz6 : r_kz6_stmt := by
   have i32 : (Y.toNat + 32) / 8 = Y.toNat / 8 + 4 := by omega
   have i56 : (Y.toNat + 56) / 8 = Y.toNat / 8 + 7 := by omega
   refine T2.wpS_r9 hr9 ?_
-  simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
   ·
     xcut (.kzm6 Y x.vi.2.ws2)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk10, hY, rfl,
         MBH.miss_of_hit hh (by omega)⟩
-    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i h7
@@ -75,14 +75,14 @@ theorem r_kz6 : r_kz6_stmt := by
       ← T2.kv_zero x t (n := 6) (by omega) (by omega) (by omega) (by omega)] at h7
     have hres := T2.hit_res x t htok hok.wf hrdi hsat hT hY hh h7
     obtain ⟨hbx, hbp, h12', h13, h14, h15⟩ := id hsaved
-    refine rng_retT x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd ?_ hdf hsaved hkept
-      ⟨?_, hok, ⟨hvok, htok, hsame⟩, ⟨hvacc, htacc⟩, Grow2.refl _, hlen, TabOut.same _ _ _ _⟩ ?_
+    refine rng_retN x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd ?_ hdf hsaved hkept
+      ⟨?_, hok, ⟨hvok, htok, hsame⟩, ⟨hvacc, htacc⟩, Grow2.refl _, hlen, TabOutN.same _ _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = _
       rw [hsp]
     · rw [hres, e32, i32, Nat.mul_zero, BitVec.ushiftRight_zero]
       rfl
     · rw [← hsp, ← h14, ← h15, T2.cells_vi]
-      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
 
 set_option maxHeartbeats 4000000 in
@@ -101,13 +101,13 @@ theorem r_kz5 : r_kz5_stmt := by
   have hr48 : RdOK (x.vi.2.base2 + Y + 48#64) 8 := RdOK.of_wr (T2.slot_wr hw2 48 (by omega))
   have i48 : (Y.toNat + 48) / 8 = Y.toNat / 8 + 6 := by omega
   refine T2.wpS_r9 hr9 ?_
-  simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
   ·
     xcut (.kzm5 Y x.vi.2.ws2)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk8, hY, rfl,
         MBH.miss_of_hit hh (by omega)⟩
-    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i h6
@@ -117,7 +117,7 @@ theorem r_kz5 : r_kz5_stmt := by
     xcut (.kz6 Y)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by omega, hY, rfl,
         MBH.hit_next hh (Or.inr rfl) h6⟩
-    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
 
 set_option maxHeartbeats 4000000 in

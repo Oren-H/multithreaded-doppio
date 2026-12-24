@@ -6,7 +6,6 @@ import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Prove.F11.TierCall
 import ConLecheX86.F2.Prove.F11.TierLend
 import ConLecheX86.F2.Prove.F11.G4.P5Lend
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.F11.G4.P2Spec
@@ -39,7 +38,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConL
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open_if_ns ConLecheX86.F2.Prove.F11.G4.P2
-open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code)
 
 /-- `mkAppN` over an append is the two applications in turn (the text's two `mk_app_n` calls). -/
 theorem mkAppN_append {σ : Type} [IndCtx σ] (f : Handle) (xs ys : List Handle) :
@@ -618,15 +617,5 @@ theorem major_meets_code {k : Nat} (hk : XInfixAt code k) (nd nb : Nat) (hnb : n
   exact (cuts T nd x R ra t).runs_label
     (fun | .entry => r_entry T hk nd nb hnb hgd hip hop hmc han x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_gen_major_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_pieces k)
-    (nd nb : Nat) (hnb : nb + 16 ≤ nd)
-    (hgd : (ConLecheX86.F2.Prove.F11.G4.P1.getDC T nb).Meets 0 (Kraken.Labels.label! "ib_gen_get_d"))
-    (hip : (ConLecheX86.F2.Prove.F11.G4.instPisWithIC T nd).Meets 0 (Kraken.Labels.label! "ib_inst_pis_with"))
-    (hop : (openPisIC T nd).Meets 0 (Kraken.Labels.label! "ib_open_pis"))
-    (hmc : (mkConstK T nd).Meets 0 (Kraken.Labels.label! "st_mk_const"))
-    (han : (ConLecheX86.F2.Prove.F11.G4.mkAppNK T nd).Meets 0 (Kraken.Labels.label! "mk_app_n")) :
-    (majorIC T nd).Meets 0 (Kraken.Labels.label! "ib_gen_major") :=
-  major_meets_code T (code_eq_text ▸ hk) nd nb hnb hgd hip hop hmc han
 
 end ConLecheX86.F2.Prove.F11.G4.P2.Major

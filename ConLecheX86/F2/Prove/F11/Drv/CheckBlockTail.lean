@@ -39,7 +39,6 @@ import ConLecheX86.F2.Prove.F11.G2.EnvForms
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F11.G2.IdxSorts
 import ConLecheX86.F2.Prove.F11.G2.IdxSortsE
-import ConLecheX86.F2.Prove.F11.G2.IsRec
 import ConLecheX86.F2.Prove.F11.G2.IsRecCuts
 import ConLecheX86.F2.Prove.F11.G2.IsRecK
 import ConLecheX86.F2.Prove.F11.G2.IsRecR0
@@ -63,7 +62,6 @@ import ConLecheX86.F2.Prove.F11.Nest.Contracts
 import ConLecheX86.F2.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.F2.Prove.F11.StreamRecsCheck
-import ConLecheX86.F2.Prove.F11.StreamRulesShape
 import ConLecheX86.F2.Prove.F11.Tbl.Contracts
 import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Prove.F11.TierCall

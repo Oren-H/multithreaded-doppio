@@ -1,7 +1,5 @@
-import ConLecheX86.Prove.F5.Spine
 import AsmRead
 import ConLecheX86.Prove.F5.MkAppNC
-import ConLecheX86.Prove.F5c.CalleesC
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.Env.EnvFindX
 import ConLecheX86.Prove.F11.Drv.CheckBlockOvl
@@ -73,6 +71,7 @@ import ConLecheX86.F2.Prove.Walk.LiftCode
 import ConLecheX86.F2.Prove.Walk.LiftGoC
 import ConLecheX86.F2.Prove.Walk.LiftModel
 import ConLecheX86.F2.Prove.Walk.Wrap
+import ConLecheX86.F2.Prove.F5.HasLooseBVar2Text
 
 open Kraken.X64
 

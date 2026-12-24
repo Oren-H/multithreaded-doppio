@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv
@@ -9,6 +9,7 @@ import ConLecheX86.Hand.Prove.F7.WhnfCoreUaBuf
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel
 import ConLecheX86.F2.Prove.F7.WhnfCore
 import ConLecheX86.F2.Prove.Env.Contracts
+import ConLecheX86.F2.Prove.F7.WhnfCoreCodeText
 
 open Kraken.X64
 
@@ -31,7 +32,7 @@ abbrev Rg (nua n : Nat) (y : KArgs (KView.withEnv W) HD) (R : SepProp) (ra : Int
     (j : ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Cut (KView.withEnv W)) : Prop :=
   (cuts W K nua n y R ra t).Region ((uaC (KView.withEnv W) K nua n).Outcome 0 y R ra t) j
 
-theorem wc_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.whnf_core k) :
+theorem wc_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.whnf_core k) :
     XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k := by
   rw [ConLecheX86.F2.Prove.F7.WhnfCore.code_eq_text]
   exact hk
@@ -56,10 +57,10 @@ theorem groups_of {k : Nat} (hk : XInfixAt codeUA k) :
     ⟨_, hk.append_left.append_right⟩⟩
 
 /-- **`whnf_core_ua` meets `uaC`** at rank `n`: on the block fact of its code and `whnf_core`'s, the knot's
-hypotheses `H` below `n` (`inst_rev_range_m` and `mk_app_n` among them), and the contracts of its callees `env_find`
+hypotheses `H` below `n` (`inst_rev_range_c`, `inst_rev_range_m` and `mk_app_n` among them), and the contracts of its callees `env_find`
 and `const_val_at`. -/
 theorem whnf_core_ua_meets_code {k k0 : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode.codeUA k)
-    (hk0 : XInfixAt ConLecheX86.Text.Version14.fn.whnf_core k0)
+    (hk0 : XInfixAt ConLecheX86.Text.Version26.fn.whnf_core k0)
     {N : ConLecheX86.Prove.F7.WhnfCore.Needs} (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp W K L N) (nua n : Nat)
     (hbelow : ConLecheX86.F2.Prove.F7.KnotBelow (KView.withEnv W) K n)
     (hEF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))

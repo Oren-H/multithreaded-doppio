@@ -3,7 +3,6 @@ import ConLecheX86.F2.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F11.G4T.MajorNfsESpec
 import ConLecheX86.F2.Prove.F11.G4T.NSpec
 import ConLecheX86.F2.Prove.F11.G4Callees
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -22,10 +21,9 @@ namespace ConLecheX86.F2.Prove.F11.G4.P3.ClassesNfsE
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P3
 open ConLecheX86.Prove.F11.G4T
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4T ConLecheX86.F2.Prove.F11.G4.P3
-open ConLecheX86.Prove.F11.G4.P3.ClassesNfs hiding model nfsC
+open ConLecheX86.Prove.F11.G4.P3.ClassesNfs
 open ConLecheX86.F2.Prove.F11.G4.P3.ClassesNfs
-open ConLecheX86.Prove.F11.G4.P3.ClassesNfsProof hiding code_eq_text cn_cons Done tmn_length G Cut rtAt LoopRegs cuts
-  r_entry r_loop nfs_meets_code ib_classes_nfs_meets
+open ConLecheX86.Prove.F11.G4.P3.ClassesNfsProof hiding cn_cons Done G
 open ConLecheX86.F2.Prove.F11.G4.P3.ClassesNfsProof
 
 variable [XHost] (T : TierI)
@@ -146,7 +144,7 @@ theorem r_entryNfsE {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.G4.P3.Classes
     · unfold LoopRegsNfsE LoopRegs
       refine ⟨⟨?_, ?_, ?_, Nat.zero_le _, ?_, h13, h14', h15', ?_, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩,
         by rw [← hsp]; exact hal, ConLecheX86.F2.Prove.F11.G4.P3.ClassesNfsProof.Done.zero _ _ _ _ _ _ _ _, rfl, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka,
-        ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ?_, ?_⟩, rfl⟩
+        ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ?_, ?_⟩, rfl⟩
       · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 72#64 + 72#64
         rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
       · show a.a.msA = a.a.msA + BitVec.ofNat 64 (64 * 0); simp
@@ -341,7 +339,7 @@ theorem r_loopNfsE {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.G4.P3.ClassesN
         refine ⟨⟨htsp, ?_, ?_, show g.i + 1 ≤ _ by omega, ?_, h13, h14, h15, ?_, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩,
           hal, ConLecheX86.F2.Prove.F11.G4.P3.ClassesNfsProof.Done.step hlt hdone hM1, by simp [hlen], hrep1, ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo hgeo1, hka1,
           ⟨fun h e he => hext1.nodes h e (hext.nodes h e he), Nat.le_trans hext.top hext1.top,
-            hext1.cap.trans hext.cap⟩, Nat.le_trans hφ1 hφ,
+            hext1.cap.trans hext.cap, hext1.ctx.trans hext.ctx⟩, Nat.le_trans hφ1 hφ,
             (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), hrtN, hrt1eq ▸ hroom1⟩, henv1⟩
         · show s.regs.rbx.toBitVec + 64#64 = _
           rw [hrbx, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
@@ -391,22 +389,6 @@ theorem nfs_meets_codeE {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.G4.P3.Cla
     (fun | .entry => r_entryNfsE T hk nd halloc x R ra t | .loop g => r_loopNfsE T hk nd hmn x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
 
-/-- **`ib_classes_nfs` meets `nfsEC T nd` (THE RESULT, the environment image kept).** Under the hypotheses of
-`ClassesNfsProof.ib_classes_nfs_meets`, with
-`ib_target_major_nfs`'s contract in its environment-keeping form `majorNfsEnv T nd`: `nfsC T nd`'s outcome, and at
-the return the new image's environment words are the entry's (`x'.env = a.x.env`). -/
-theorem ib_classes_nfs_meetsE {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_classes_nfs k) (nd : Nat)
-    (halloc : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hmn : (majorNfsEnv T nd).Meets 0 (Kraken.Labels.label! "ib_target_major_nfs")) :
-    (nfsEC T nd).Meets 0 (Kraken.Labels.label! "ib_classes_nfs") :=
-  nfs_meets_codeE T (ConLecheX86.F2.Prove.F11.G4.P3.ClassesNfsProof.code_eq_text ▸ hk) nd halloc hmn
-
 theorem majorNfsEnv_eq (nd : Nat) : majorNfsEnv T nd = G4T.MajorNfs.majorNfsEC T nd := rfl
-
-theorem ib_classes_nfs_meetsEC {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_classes_nfs k) (nd : Nat)
-    (halloc : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hmn : (G4T.MajorNfs.majorNfsEC T nd).Meets 0 (Kraken.Labels.label! "ib_target_major_nfs")) :
-    (nfsEC T nd).Meets 0 (Kraken.Labels.label! "ib_classes_nfs") :=
-  ib_classes_nfs_meetsE T hk nd halloc (by rw [majorNfsEnv_eq]; exact hmn)
 
 end ConLecheX86.F2.Prove.F11.G4.P3.ClassesNfsE

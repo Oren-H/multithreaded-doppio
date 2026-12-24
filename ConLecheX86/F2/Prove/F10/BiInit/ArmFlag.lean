@@ -110,7 +110,8 @@ theorem r_flag {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
   rw [← h14, ← h15] at hA1; rw [← h14] at hA2 hA3
   have hhl : c.hs.length = 4096 := hinv.hrel.1
   simp only [rg] at hbp hdi hsi
-  xrun hk
+  xstep 5
+  rotate_right 1
   · rename_i hlt hlt2
     have ha20 : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; omega
     have hb : s.regs.rdi.toBitVec.toNat < c.hs.length := by
@@ -118,7 +119,7 @@ theorem r_flag {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
       simp only [BitVec.ult, BitVec.toNat_setWidth, decide_eq_true_eq] at hlt
       rw [Nat.mod_eq_of_lt (by omega)] at hlt
       simpa using hlt
-    xrun hk
+    xstep 1
     have hi1 : s.regs.rdi.toBitVec.toNat < 2 ^ 62 := by omega
     rw [idx4_eq _ _ hi1, hdi]
     obtain ⟨h, ehs, hn, hb255, hstep⟩ := flag_model hinv hkN hop
@@ -129,7 +130,12 @@ theorem r_flag {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
       rw [ehv]; omega
     have hax5 : (BitVec.setWidth 64 (c.hs.getD (decStep (x.mws.getD k 0)).a 0#32)).toNat + 5 < c.img.us.length := by
       rw [ehv]; omega
-    have hAr : WrOK s.regs.r15.toBitVec (4 * c.img.us.length) := hA1.2.1
+    have hAr : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := hA1.2.1
+    have hWn : WrOK (s.regs.r15.toBitVec + BitVec.setWidth 64 (c.hs.getD (decStep (x.mws.getD k 0)).a 0#32) * 4#64 + 20#64) 4 := by
+      have hcap := hinv.img.wf2.cap_le
+      have hal := hinv.img.arena.len
+      rw [show (20#64) = BitVec.ofNat 64 20 from rfl, unit_adr ehv]
+      exact hA1.wr.at (by rw [hinv.flo]; omega) (by omega) (by omega)
     xrun hk
     rotate_left 2
     · have hv8 : BitVec.setWidth 8 s.regs.rsi.toBitVec = BitVec.ofNat 8 (decStep (x.mws.getD k 0)).b := by
@@ -157,6 +163,6 @@ theorem r_flag {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
         xsep hm
       · omega
     all_goals (xend; exact bi_exh h14 h15 hdf hkept hm)
-  all_goals (xend; exact bi_exh h14 h15 hdf hkept hm)
+  all_goals (xrun hk; xend; exact bi_exh h14 h15 hdf hkept hm)
 
 end ConLecheX86.F2.Prove.F10.BiInit

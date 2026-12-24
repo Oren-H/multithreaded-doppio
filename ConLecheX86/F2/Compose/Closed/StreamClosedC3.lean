@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.StreamClosedK
 import ConLecheX86.F2.Prove.F5.HasLooseBVar2
 import ConLecheX86.F2.Compose.Placed3.Tied
 import ConLecheX86.F2.Compose.Bridge.KeptLbv
+import ConLecheX86.F2.Prove.F11.StreamClosedKText
+import ConLecheX86.F2.Prove.F5.HasLooseBVar2Text
 
 open Kraken.X64
 
@@ -16,7 +18,7 @@ namespace ConLecheX86.F2.Compose.Closed.StreamClosedC3
 
 open ConLecheX86.Compose (HostOf)
 
-theorem ib_stream_closed_closed_c3 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+theorem ib_stream_closed_closed_c3 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
     (T : ConLecheX86.F2.Prove.F11.TierI) {L2 : ConLecheX86.Model.Lim2}
     {K : ConLecheX86.F2.Compose.Bridge.Kept.KeptKRel L2 T.V}
     (L : ConLecheX86.F2.Compose.Bridge.Kept.KeptLbv L2 T.V K) (nd : Nat), 32 ≤ nd →

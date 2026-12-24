@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.Env.ByteArrTest
 import ConLecheX86.F2.Prove.Env.TestText
 import ConLecheX86.F2.Prove.F9.PinsB.LitShape
+import ConLecheX86.F2.Prove.Env.TestTextText
+import ConLecheX86.F2.Prove.F9.PinsB.LitShapeSmallText
 
 open Kraken.X64
 
@@ -11,7 +13,7 @@ open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.Env.Tests
 
-open ConLecheX86.Text.Version14
+open ConLecheX86.Text.Version26
 
 theorem lit_name_ok_text : fn.byte_env = fn.byte_env.take 24 ++ (codeName ++ fn.byte_env.drop 39) := by rfl
 

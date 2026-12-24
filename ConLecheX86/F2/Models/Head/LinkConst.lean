@@ -6,6 +6,7 @@ public import ConLecheX86.F2.Models.Head.LinkBind
 
 namespace ConLecheX86.Link.Head
 
+open ConLecheX86.Link.RoundBudget (ownRounds hitRounds)
 open ConLeche ConLeche.Cached ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link ConLecheX86.Link.M3c ConLecheX86.Link.M3c.WhnfL
 
 /-! ## An operation on two arguments, the application not built -/
@@ -120,19 +121,19 @@ theorem fin_const {env : Env} {eager : Bool} {d mode : Nat} {K : Name} {us : Lis
   · exact Ends.self (whnfCore_const A hr) hn (unfoldDefinition_none hd A)
 
 /-- **A definition unfolded**: a round of the loop. -/
-theorem delta_prog {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {mode b m : Nat} {K : Name} {us : List Level}
+theorem delta_prog {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {mode b n m : Nat} {K : Name} {us : List Level}
     {Xs : List Expr} {cv : ConstantVal} {value : Expr} {hint : ReducibilityHint} (hf : env.find? K = some (.defnInfo cv value hint))
     (hl : us.length = cv.levelParams.length) (h1 : mode ≠ 1) (hn : reduceNat (pureFns .verified eager env) env d (Expr.mkAppN (.const K us) Xs) = .ok none)
-    (hP : Prog env eager d r cc X0 st A mode b (m + 1) (Expr.mkAppN (.const K us) Xs)) :
-    Prog env eager d r cc X0 st A mode b m (Expr.mkAppN (value.instantiateLevelParams cv.levelParams us) Xs) :=
+    (hP : Prog env eager d r cc X0 st A mode b n (m + 1) (Expr.mkAppN (.const K us) Xs)) :
+    Prog env eager d r cc X0 st A mode b n m (Expr.mkAppN (value.instantiateLevelParams cv.levelParams us) Xs) :=
   hP.round h1 (LUp.delta (whnfCore_const Xs (not_rec hf (by intros; intro h; cases h))) hn (unfold_const hf hl))
 
 /-- The same in `whnf_core`'s mode, above the rank. -/
-theorem chain_prog {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {b m : Nat} {K : Name} {us : List Level}
+theorem chain_prog {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {b n m : Nat} {K : Name} {us : List Level}
     {Xs : List Expr} {cv : ConstantVal} {value : Expr} {hint : ReducibilityHint} (hf : env.find? K = some (.defnInfo cv value hint))
     (hl : us.length = cv.levelParams.length) (hne : Xs ≠ []) (hno : NoOp K) (hr : r < rankOf hint)
-    (hP : Prog env eager d r cc X0 st A 1 b (m + 1) (Expr.mkAppN (.const K us) Xs)) :
-    Prog env eager d r cc X0 st A 1 b m (Expr.mkAppN (value.instantiateLevelParams cv.levelParams us) Xs) :=
+    (hP : Prog env eager d r cc X0 st A 1 b n (m + 8) (Expr.mkAppN (.const K us) Xs)) :
+    Prog env eager d r cc X0 st A 1 b n m (Expr.mkAppN (value.instantiateLevelParams cv.levelParams us) Xs) :=
   hP.chain fun _ _ h => .next (whnfCore_const Xs (not_rec hf (by intros; intro h; cases h))) ⟨K, us, cv, value, hint, Xs, rfl, hne, hf, hl, hno, hr⟩
     (unfold_const hf hl) h
 
@@ -150,7 +151,7 @@ theorem Lk.hand_grow {s : MS} {σ₁ : RState} (h : Lk w q .hand s σ) (hk : KOK
 
 /-- **The value of the constant at the head**, as a node at its levels. -/
 theorem defnV_goes {s : MS} {v : Handle} {Y : Expr} {Xs : List Expr} (h : Lk w q .hand s σ)
-    (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.paid (Expr.mkAppN Y Xs))
+    (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n s.paid (Expr.mkAppN Y Xs))
     (hA : ArgsR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a Xs) (hd : σ.store.decodeE v = some Y) (hw : Y.WScoped w.d) :
     Goes w q σ (rDefnV s v) := by
   unfold rDefnV
@@ -160,7 +161,7 @@ theorem defnV_goes {s : MS} {v : Handle} {Y : Expr} {Xs : List Expr} (h : Lk w q
 theorem defnX_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} {x : Handle} {N : Name} {US : List Level} {Xs : List Expr}
     {cv : ConstantVal} {val : Expr} {hint : ReducibilityHint} (h : Lk w q .hand s σ) (ht : σ.store.decodeE s.t = some (.const N US))
     (hf : env.find? N = some (.defnInfo cv val hint)) (hl : US.length = cv.levelParams.length) (hx : σ.store.decodeE x = some val)
-    (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.paid (Expr.mkAppN (val.instantiateLevelParams cv.levelParams US) Xs))
+    (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n s.paid (Expr.mkAppN (val.instantiateLevelParams cv.levelParams US) Xs))
     (hA : ArgsR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a Xs) : Goes w q σ (rDefnX w s x) := by
   subst hqP; subst hqE
   have hR := relOK_link q.env w.d
@@ -196,27 +197,27 @@ theorem defnX_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
 
 /-! ## R4: the kept value, a number's operation -/
 
-theorem Prog.mode1 {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {b m : Nat} {X : Expr}
-    (h : Prog env eager d r cc X0 st A 1 b m X) : cc = true := by
+theorem Prog.mode1 {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {b n m : Nat} {X : Expr}
+    (h : Prog env eager d r cc X0 st A 1 b n m X) : cc = true := by
   cases h with
   | core h0 _ _ => exact h0
   | frame h1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => exact absurd h1 (Nat.lt_irrefl _)
 
-theorem Prog.mode0 {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {b m : Nat} {X : Expr}
-    (h : Prog env eager d r cc X0 st A 0 b m X) : cc = false ∧ ∃ k, LUp .verified eager env d k X X0 ∧ k + m ≤ whnfLoopFuel := by
+theorem Prog.mode0 {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {b n m : Nat} {X : Expr}
+    (h : Prog env eager d r cc X0 st A 0 b n m X) : cc = false ∧ ∃ k, LUp .verified eager env d k X X0 ∧ k + n + m ≤ ownRounds ∧ m ≤ hitRounds := by
   cases h with
-  | whnf h0 h1 h2 => exact ⟨h0, _, h1, h2⟩
+  | whnf h0 h1 h2 h3 => exact ⟨h0, _, h1, h2, h3⟩
   | frame h1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => exact absurd h1 (by omega)
 
-theorem Prog.core1 {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {b m : Nat} {X : Expr}
-    (h : Prog env eager d r cc X0 st A 1 b m X) : ∃ j, cc = true ∧ CUp eager env d r j X X0 ∧ j + m ≤ whnfLoopFuel + 4097 := by
+theorem Prog.core1 {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {b n m : Nat} {X : Expr}
+    (h : Prog env eager d r cc X0 st A 1 b n m X) : ∃ j, cc = true ∧ CUp eager env d r j X X0 ∧ 8 * j + m ≤ 32777 := by
   cases h with
   | core h0 h1 h2 => exact ⟨_, h0, h1, h2⟩
   | frame h1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => exact absurd h1 (Nat.lt_irrefl _)
 
 /-- One unfolding is paid. -/
 theorem paid_u {s : MS} (hu : s.u ≠ 0) : s.paid = ({ s with u := s.u - 1 } : MS).paid + 1 := by unfold MS.paid; dsimp only; omega
-theorem paid_c {s : MS} (hc : s.c ≠ 0) : s.paid = ({ s with c := s.c - 1 } : MS).paid + 1 := by unfold MS.paid; dsimp only; omega
+theorem paid_c {s : MS} (hc : s.c ≠ 0) : s.paid = ({ s with c := s.c - 1 } : MS).paid + 8 := by unfold MS.paid; dsimp only; omega
 
 /-- The record of a linked name. -/
 theorem link_rec {P env : Env} (hF : FnsLink P env w) {n : Handle} {N : Name} {c : CInfoH} (hk : KOKL P env w.fe σ) (hn : σ.store.decodeN n = some N)
@@ -238,113 +239,5 @@ theorem natk_defn {env : Env} (hnk : NatKinds env) {N : Name} {cv : ConstantVal}
   rintro rfl
   obtain ⟨_, _, _, _, h⟩ := hnk.2.2 _ hf
   cases h
-
-/-- **R4: a constant.** -/
-theorem const_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} {n us : Handle} (h : Lk w q .disp s σ)
-    (hv : σ.store.viewE? s.t = some (.const n us)) : Goes w q σ (rConst w s n) := by
-  subst hqP; subst hqE
-  have hR := relOK_link q.env w.d
-  have hh := hand_lk h
-  obtain ⟨-, X, hH, hPr⟩ := h.disp
-  obtain ⟨N, US, Xs, ht, hN, hUS, hA, hX⟩ := hH.const hv
-  have clink : NatQ w q σ.store s X → Lk w q .clink s σ := fun hq =>
-    h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨⟨n, us, hv⟩, (fun hh => nomatch hh), X, hH, hPr, hq⟩
-  have clink' : (w.C.num n ≤ 8 ∨ 24 < w.C.num n) → Lk w q .clink s σ := fun hq => clink fun N' US' ht' h0 => by
-    rw [ht] at ht'; cases ht'
-    rw [hX]; exact natOp_none hF h.kok hN hq h0
-  unfold rConst
-  dsimp only
-  refine Goes.ite (fun hq => ?_) fun hq => Goes.ite (fun hq' => Goes.pure (clink' (.inr hq'))) fun hq' => ?_
-  ·
-    unfold rCval
-    refine Goes.run (keptVal_run s.t σ) ?_
-    cases hkv : σ.constVal.get? s.t with
-    | none => exact Goes.pure (clink' (.inl hq))
-    | some v =>
-      dsimp only
-      refine Goes.run (linkC_at w.fe n σ) (Goes.ite (fun _ => Goes.pure hh) fun hfd => ?_)
-      refine Goes.run (lbrM_at v σ) (Goes.ite (fun _ => Goes.pure hh) fun h0 => ?_)
-      obtain ⟨N', US', cv, val, hint, g1, -, g2, g3, -⟩ := h.kok.constVal s.t v hkv
-      rw [ht] at g1; cases g1
-      have hl := hF.cvLen h.kok hkv ht g2
-      have hfP : q.P.find? N = some (.defnInfo cv val hint) := by
-        cases hc : w.fe.base.findH σ.store n with
-        | none => rw [hc] at hfd; exact absurd rfl hfd
-        | some c =>
-          obtain ⟨ci, -, r1, -, r2⟩ := link_rec hF h.kok hN hc
-          rw [g2] at r1; rw [r2, ← r1]
-      refine Goes.ite (fun hu => Goes.pure ?_) fun hu => Goes.pure ?_
-      · exact h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨hu, ⟨N, US, cv, val, hint, ht, g2⟩, X, hH, hPr⟩
-      · have h1 : s.mode ≠ 1 := fun h1 => hu (h.core h1).1
-        have hP' : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb ({ s with u := s.u - 1 } : MS).paid
-            (Expr.mkAppN (val.instantiateLevelParams cv.levelParams US) Xs) := by
-          rw [paid_u hu, hX] at hPr
-          exact delta_prog g2 hl h1 (natOp_none hF h.kok hN (.inl hq) (natk_defn hF.natk hfP)) hPr
-        have hb : Lk w q .hand { s with u := s.u - 1 } σ :=
-          h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨X, hH.low, hPr.less (by unfold MS.paid; dsimp only; omega)⟩ (fun h1' => absurd h1' h1)
-        exact headNode hb hP' hA rfl g3 (gd0_of_lbr h.kok.wf g3 (value_ws hF.envwf g2 US w.d) (by simpa using h0))
-  ·
-    unfold rNat
-    have hAl := hA.slots.1
-    refine Goes.ite (fun h3 => Goes.pure (clink fun N' US' ht' h0 => ?_)) fun _ => Goes.ite (fun _ => Goes.pure hh) fun _ =>
-      Goes.ite (fun _ => Goes.pure hh) fun hq2 => Goes.ite (fun _ => Goes.pure hh) fun hm => ?_
-    · rw [ht] at ht'; cases ht'
-      rw [hX]; exact reduceNat_args (fun hh => by omega) (fun hh => by omega)
-    have hm0 : s.mode = 0 := by simpa using hm
-    obtain ⟨A₀, B₀, rfl⟩ : ∃ A₀ B₀, Xs = [A₀, B₀] := by
-      match Xs, hAl with
-      | [A₀, B₀], _ => exact ⟨A₀, B₀, rfl⟩
-      | [], h => simp at h; omega
-      | [a₁], h => simp at h; omega
-      | a₁ :: a₂ :: a₃ :: rs, h => simp at h; omega
-    have hs0 := hA.slots.2 0 (by simp)
-    have hs1 := hA.slots.2 1 (by simp)
-    simp only [Nat.add_zero, List.getElem_cons_zero, List.getElem_cons_succ] at hs0 hs1
-    have hgA := (hs0.good (gdInst_link w.d)).1
-    have hgB := (hs1.good (gdInst_link w.d)).1
-    refine Goes.bind (hF.force h.kok h.wf hs0) fun x σ₁ hk₁ hx₁ ⟨x1, _, _, k₁⟩ => ?_
-    have hs1' := k₁.slot (Nat.zero_le _) (Nat.zero_le _) hs1
-    refine Goes.bind (hF.force hk₁ k₁.wf hs1') fun y σ₂ hk₂ hx₂ ⟨y1, _, _, k₂⟩ => ?_
-    have k₁₂ := k₁.trans k₂
-    have hx₁₂ := hx₁.trans hx₂
-    have hop : (natBinOpOfH? w.fe n).isSome = true := hF.numOp (by omega) (by omega)
-    refine Goes.bind (natTwoH_runs hF.knot hk₂ (viewE_grow hx₁₂ hv) (decodeE_ext hx₁₂ ht) (decodeE_ext hx₂ x1) y1 hgA.scope hgB.scope hop)
-      fun o σ₃ hk₃ hx₃ ⟨o', ho', hos⟩ => ?_
-    have k₁₃ := k₁₂.trans (Kp.ofExt (bt := placeLo s.mode) (b := 0) k₂.wf hx₃)
-    have hx₁₃ := hx₁₂.trans hx₃
-    have hterm : Expr.mkAppN (.const N US) [A₀, B₀] = .app (.app (.const N US) A₀) B₀ := rfl
-    have hP3 := hPr.keep k₁₃ (Nat.zero_le _)
-    cases o with
-    | none =>
-      obtain rfl := hos
-      refine Goes.pure (h.next hk₃ hx₁₃ k₁₃.wf h.sb h.a h.e ⟨⟨n, us, viewE_grow hx₁₃ hv⟩, (fun hh => nomatch hh), X, hH.keep k₁₃ (Nat.zero_le _) (Nat.zero_le _), hP3,
-        fun N' US' ht' h0 => ?_⟩)
-      have : σ₃.store.decodeE s.t = some (.const N' US') := ht'
-      rw [decodeE_ext hx₁₃ ht] at this; cases this
-      rw [hX, hterm]; exact ho'
-    | some v =>
-      obtain ⟨V₂, hV₂, rfl, hwV₂⟩ := hos
-      refine Goes.bind (runs_of_step (isLitH_spec hk₃ hV₂)) fun b σ₄ hk₄ hx₄ hb => ?_
-      subst hb
-      have hx₁₄ := hx₁₃.trans hx₄
-      have k₁₄ := k₁₃.trans (Kp.ofExt (bt := placeLo s.mode) (b := 0) k₁₃.wf hx₄)
-      have hP4 := hPr.keep k₁₄ (Nat.zero_le _)
-      obtain ⟨hop', hopn⟩ : ∃ op, NatBinOp.ofName? N = some op := by
-        rw [natBinOpOfH_eq h.kok.toKOK hN] at hop; exact Option.isSome_iff_exists.mp hop
-      have hmem : N ∈ natBinNames := by
-        rw [ofName_some hopn]; cases hop' <;> simp [NatBinOp.name, natBinNames]
-      have hwc : whnfCore .verified w.eager q.env w.d X false = .ok X := by
-        rw [hX]; exact whnfCore_const _ (fun _ _ _ _ _ => hF.opRec hmem)
-      have hrn : reduceNat (pureFns .verified w.eager q.env) q.env w.d X = .ok (some V₂) := by rw [hX, hterm]; exact ho'
-      rw [hm0] at hP4
-      refine Goes.ite (fun hb => Goes.pure ?_) fun hb => Goes.pure ?_
-      · refine h.next hk₄ hx₁₄ k₁₄.wf h.sb h.a h.e ⟨V₂, decodeE_ext hx₄ hV₂, hwV₂, ?_⟩
-        obtain ⟨hcc, k, g1, g2⟩ := hP4.mode0
-        unfold Res
-        rw [hcc]
-        exact whnf_of_lup g1 (by unfold MS.paid at g2; omega) (Ends.lit hwc hrn hb)
-      · refine h.next hk₄ hx₁₄ k₁₄.wf h.sb h.a h.e ⟨hm0, V₂, decodeE_ext hx₄ hV₂, hwV₂, ?_⟩
-        have hle : s.n + 1 ≤ s.paid := by unfold MS.paid; omega
-        exact (hP4.less hle).round (by decide) (LUp.nat hwc hrn (by simpa using hb))
 
 end ConLecheX86.Link.Head

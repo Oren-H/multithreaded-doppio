@@ -7,21 +7,19 @@ open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.F7.V13.Defeq 
 
-/-- `defeq:` (20 instructions). -/
+/-- `defeq:` (18 instructions). -/
 def b_entry : Program := ⸨prog|
 defeq:
   subq $1, 64(%r14)
-  jb cl_exhausted
+  jbe cl_exhausted
   cmpl %esi, %edi
   je defeq__refl
   movq %rsi, %r8
   shlq $32, %r8
   orq %rdi, %r8
-  movabsq $11400714819323198485, %rax
-  imulq %r8, %rax
-  movzbl 600(%r14), %ecx
-  shrq %cl, %rax
-  andq $-32, %rax
+  imulq $-1640531535, %r8, %rax
+  shrq $27, %rax
+  andq 592(%r14), %rax
   addq 896(%r14), %rax
   cmpq %r8, 0(%rax)
   jne defeq__way1
@@ -35,14 +33,20 @@ defeq:
 def b_way1 : Program := ⸨prog|
 defeq__way1:
   cmpq %r8, 16(%rax)
-  jne defeq__miss
+  jne defeq__mark
   movzbl 1240(%r14), %ecx
   cmpb %cl, 25(%rax)
   jne defeq__miss
   movzbl 24(%rax), %eax
   retq⸩
 
-/-- `defeq__miss:` (9 instructions). -/
+/-- `defeq__mark:` (2 instructions). -/
+def b_mark : Program := ⸨prog|
+defeq__mark:
+  cmpq $-1, 16(%rax)
+  je defeq__far⸩
+
+/-- `defeq__miss:` (12 instructions). -/
 def b_miss : Program := ⸨prog|
 defeq__miss:
   cmpq 56(%r14), %rsp
@@ -53,29 +57,29 @@ defeq__miss:
   testl $1024, 0(%r15,%rdi,4)
   jne defeq__ask
   testl $1024, 0(%r15,%rsi,4)
-  jne defeq__ask⸩
+  jne defeq__ask
+  cmpl $-1, 3744(%r14)
+  jne defeq__mq
+  callq defeq_body⸩
 
-/-- `defeq__body:` (18 instructions). -/
-def b_body : Program := ⸨prog|
-defeq__body:
-  callq defeq_body
-  movl 0(%rsp), %edi
-  movl 4(%rsp), %esi
-  testl $1024, 0(%r15,%rdi,4)
-  jne defeq__put
-  testl $1024, 0(%r15,%rsi,4)
-  jne defeq__put
+/-- `defeq__after:` (15 instructions). -/
+def b_after : Program := ⸨prog|
+defeq__after:
   movq 8(%rsp), %r10
   movq 0(%rsp), %r8
   movzbl 1240(%r14), %ecx
   shll $8, %ecx
   leal (%rax,%rcx), %edx
+  movl 3860(%r14), %ecx
+  cmpl %ecx, 28(%r10)
+  je defeq__over
   movq 0(%r10), %r9
   movq 8(%r10), %r11
   movq %r9, 16(%r10)
   movq %r11, 24(%r10)
   movq %r8, 0(%r10)
-  movq %rdx, 8(%r10)⸩
+  movl %edx, 8(%r10)
+  movl %ecx, 12(%r10)⸩
 
 /-- `defeq__ret:` (2 instructions). -/
 def b_ret : Program := ⸨prog|
@@ -83,16 +87,38 @@ defeq__ret:
   addq $40, %rsp
   retq⸩
 
-/-- `defeq__put:` (5 instructions). -/
+/-- `defeq__over:` (2 instructions). -/
+def b_over : Program := ⸨prog|
+defeq__over:
+  callq pm_over
+  jmp defeq__ret⸩
+
+/-- `defeq__far:` (10 instructions). -/
+def b_far : Program := ⸨prog|
+defeq__far:
+  cmpq 56(%r14), %rsp
+  jb cl_exhausted
+  movzbl 1240(%r14), %ecx
+  subq $8, %rsp
+  callq pm_far
+  addq $8, %rsp
+  testl %ecx, %ecx
+  je defeq__miss
+  leal -1(%rcx), %eax
+  retq⸩
+
+/-- `defeq__put:` (7 instructions). -/
 def b_put : Program := ⸨prog|
 defeq__put:
+  movl 0(%rsp), %edi
+  movl 4(%rsp), %esi
   movl %eax, 24(%rsp)
   movl %eax, %edx
   callq pm_put
   movl 24(%rsp), %eax
   jmp defeq__ret⸩
 
-/-- `defeq__ask:` (8 instructions). -/
+/-- `defeq__ask:` (11 instructions). -/
 def b_ask : Program := ⸨prog|
 defeq__ask:
   movq %rdx, 16(%rsp)
@@ -102,7 +128,10 @@ defeq__ask:
   movl 0(%rsp), %edi
   movl 4(%rsp), %esi
   movq 16(%rsp), %rdx
-  jmp defeq__body⸩
+  cmpl $-1, 3744(%r14)
+  jne defeq__mq
+  callq defeq_body
+  jmp defeq__put⸩
 
 /-- `defeq__hit_l:` (2 instructions). -/
 def b_hit_l : Program := ⸨prog|
@@ -110,13 +139,90 @@ defeq__hit_l:
   subl $1, %eax
   jmp defeq__ret⸩
 
+/-- `defeq__mq:` (8 instructions). -/
+def b_mq : Program := ⸨prog|
+defeq__mq:
+  movq %rdx, 16(%rsp)
+  callq mq_move
+  testq %rax, %rax
+  jne defeq__mqlook
+  movl 0(%rsp), %edi
+  movl 4(%rsp), %esi
+  movq 16(%rsp), %rdx
+  callq defeq_body⸩
+
+/-- `defeq__mqafter:` (7 instructions). -/
+def b_mqafter : Program := ⸨prog|
+defeq__mqafter:
+  movl 0(%rsp), %edi
+  movl 4(%rsp), %esi
+  testl $1024, 0(%r15,%rdi,4)
+  jne defeq__put
+  testl $1024, 0(%r15,%rsi,4)
+  jne defeq__put
+  jmp defeq__after⸩
+
+/-- `defeq__mqlook:` (15 instructions). -/
+def b_mqlook : Program := ⸨prog|
+defeq__mqlook:
+  movq %rax, 32(%rsp)
+  movl %eax, %edi
+  shrq $32, %rax
+  movl %eax, %esi
+  cmpl %esi, %edi
+  je defeq__mqyes
+  callq pm_get
+  testl %eax, %eax
+  jne defeq__mqhit
+  movl 32(%rsp), %edi
+  movl 36(%rsp), %esi
+  testl $1024, 0(%r15,%rdi,4)
+  jne defeq__mqask
+  testl $1024, 0(%r15,%rsi,4)
+  je defeq__mqnone⸩
+
+/-- `defeq__mqask:` (3 instructions). -/
+def b_mqask : Program := ⸨prog|
+defeq__mqask:
+  callq pm_get_l
+  testl %eax, %eax
+  jne defeq__mqhit⸩
+
+/-- `defeq__mqnone:` (13 instructions). -/
+def b_mqnone : Program := ⸨prog|
+defeq__mqnone:
+  movl 0(%rsp), %edi
+  movl 4(%rsp), %esi
+  movq 16(%rsp), %rdx
+  movq $-1, 3824(%r14)
+  callq defeq_body
+  movq $0, 3824(%r14)
+  movl %eax, 24(%rsp)
+  movl 32(%rsp), %edi
+  movl 36(%rsp), %esi
+  movl %eax, %edx
+  callq pm_put
+  movl 24(%rsp), %eax
+  jmp defeq__mqafter⸩
+
+/-- `defeq__mqyes:` (1 instructions). -/
+def b_mqyes : Program := ⸨prog|
+defeq__mqyes:
+  movl $2, %eax⸩
+
+/-- `defeq__mqhit:` (2 instructions). -/
+def b_mqhit : Program := ⸨prog|
+defeq__mqhit:
+  subl $1, %eax
+  jmp defeq__mqafter⸩
+
 /-- `defeq__refl:` (2 instructions). -/
 def b_refl : Program := ⸨prog|
 defeq__refl:
   movl $1, %eax
   retq⸩
 
-def code : Program := b_entry ++ b_way1 ++ b_miss ++ b_body ++ b_ret ++ b_put ++ b_ask ++ b_hit_l ++ b_refl
+def code : Program := b_entry ++ b_way1 ++ b_mark ++ b_miss ++ b_after ++ b_ret ++ b_over ++ b_far ++ b_put ++ b_ask ++ b_hit_l ++ b_mq ++ b_mqafter ++ b_mqlook ++ b_mqask ++ b_mqnone ++ b_mqyes ++ b_mqhit ++ b_refl
 
 end ConLecheX86.F2.Prove.F7.V13.Defeq
 
@@ -128,7 +234,7 @@ defeq_e:
   cmpq 56(%r14), %rsp
   jb cl_exhausted
   subq $1, 64(%r14)
-  jb cl_exhausted
+  jbe cl_exhausted
   pushq %rbx
   movzbl 1240(%r14), %ebx
   movb $1, 1240(%r14)
@@ -384,7 +490,7 @@ defeq_lazy__pz1_l:
   cmpb $5, 0(%r15,%rdx,4)
   je defeq_lazy__pz1_l⸩
 
-/-- The code behind the loop `b_pz1_l` (15 instructions). -/
+/-- The code behind the loop `b_pz1_l` (13 instructions). -/
 def b_pz1_l_t : Program := ⸨prog|
   cmpb $4, 0(%r15,%rdx,4)
   jne defeq_lazy__pz1_c
@@ -395,8 +501,6 @@ def b_pz1_l_t : Program := ⸨prog|
   movq 1248(%r14), %r11
   cmpb $6, 0(%r11,%r10,8)
   je defeq_lazy__pz1_c
-  subq $2, 64(%r14)
-  jb cl_exhausted
   movl %edx, %ecx
   movl (%rsp), %edx
   cmpb $5, (%r15,%rdx,4)
@@ -434,10 +538,18 @@ defeq_lazy__q2n:
   xorl %r8d, %r8d
   jmp defeq_lazy__q2c⸩
 
-/-- `defeq_lazy__s_q1n:` (13 instructions). -/
+/-- `defeq_lazy__s_q1n:` (1 instructions). -/
 def b_s_q1n : Program := ⸨prog|
 defeq_lazy__s_q1n:
-  movl %ebx, %edi
+  movl %ebx, %edi⸩
+
+/-- `defeq_lazy__s_ha:` (15 instructions). -/
+def b_s_ha : Program := ⸨prog|
+defeq_lazy__s_ha:
+  movl 4(%r15,%rdi,4), %edi
+  cmpb $5, (%r15,%rdi,4)
+  je defeq_lazy__s_ha
+  movl %edi, 24(%rsp)
   callq prop_pw
   cmpl $1, %eax
   je defeq_lazy__s_pi0
@@ -461,20 +573,10 @@ defeq_lazy__s_pis:
   testl %eax, %eax
   jne defeq_lazy__true⸩
 
-/-- `defeq_lazy__s_pi0:` (1 instructions). -/
+/-- `defeq_lazy__s_pi0:` (12 instructions). -/
 def b_s_pi0 : Program := ⸨prog|
 defeq_lazy__s_pi0:
-  movl %ebx, %edx⸩
-
-/-- `defeq_lazy__s_pz1_l:` (3 instructions). -/
-def b_s_pz1_l : Program := ⸨prog|
-defeq_lazy__s_pz1_l:
-  movl 4(%r15,%rdx,4), %edx
-  cmpb $5, (%r15,%rdx,4)
-  je defeq_lazy__s_pz1_l⸩
-
-/-- The code behind the loop `b_s_pz1_l` (13 instructions). -/
-def b_s_pz1_l_t : Program := ⸨prog|
+  movl 24(%rsp), %edx
   cmpb $4, (%r15,%rdx,4)
   jne defeq_lazy__s_pz1_c
   movl 8(%r15,%rdx,4), %r8d
@@ -484,8 +586,6 @@ def b_s_pz1_l_t : Program := ⸨prog|
   movq 1248(%r14), %r11
   cmpb $6, (%r11,%r10,8)
   je defeq_lazy__s_pz1_c
-  subq $2, 64(%r14)
-  jb cl_exhausted
   movl %edx, %ecx
   movl (%rsp), %edx⸩
 
@@ -496,7 +596,7 @@ defeq_lazy__pz2i_l:
   cmpb $5, (%r15,%rdx,4)
   je defeq_lazy__pz2i_l⸩
 
-/-- The code behind the loop `b_pz2i_l` (11 instructions). -/
+/-- The code behind the loop `b_pz2i_l` (9 instructions). -/
 def b_pz2i_l_t : Program := ⸨prog|
   cmpb $4, (%r15,%rdx,4)
   jne defeq_lazy__pz2_c
@@ -506,9 +606,7 @@ def b_pz2i_l_t : Program := ⸨prog|
   je defeq_lazy__pz2_c
   movq 1248(%r14), %r11
   cmpb $6, (%r11,%r10,8)
-  je defeq_lazy__pz2_c
-  subq $2, 64(%r14)
-  jb cl_exhausted⸩
+  je defeq_lazy__pz2_c⸩
 
 /-- `defeq_lazy__q2h:` (1 instructions). -/
 def b_q2h : Program := ⸨prog|
@@ -617,7 +715,7 @@ defeq_lazy__pz2_l:
   cmpb $5, 0(%r15,%rdx,4)
   je defeq_lazy__pz2_l⸩
 
-/-- The code behind the loop `b_pz2_l` (16 instructions). -/
+/-- The code behind the loop `b_pz2_l` (14 instructions). -/
 def b_pz2_l_t : Program := ⸨prog|
   cmpb $4, 0(%r15,%rdx,4)
   jne defeq_lazy__pz2_c
@@ -628,8 +726,6 @@ def b_pz2_l_t : Program := ⸨prog|
   movq 1248(%r14), %r11
   cmpb $6, 0(%r11,%r10,8)
   je defeq_lazy__pz2_c
-  subq $2, 64(%r14)
-  jb cl_exhausted
   cmpb $5, 0(%r15,%rbx,4)
   jne defeq_lazy__q2
   cmpl (%rsp), %ebx
@@ -658,7 +754,7 @@ defeq_lazy__s_pz2_l:
   cmpb $5, (%r15,%rdx,4)
   je defeq_lazy__s_pz2_l⸩
 
-/-- The code behind the loop `b_s_pz2_l` (16 instructions). -/
+/-- The code behind the loop `b_s_pz2_l` (14 instructions). -/
 def b_s_pz2_l_t : Program := ⸨prog|
   cmpb $4, (%r15,%rdx,4)
   jne defeq_lazy__pz2_c
@@ -669,15 +765,13 @@ def b_s_pz2_l_t : Program := ⸨prog|
   movq 1248(%r14), %r11
   cmpb $6, (%r11,%r10,8)
   je defeq_lazy__pz2_c
-  subq $2, 64(%r14)
-  jb cl_exhausted
   cmpb $5, (%r15,%rbx,4)
   jne defeq_lazy__q2
   cmpl (%rsp), %ebx
   jne defeq_lazy__q2h
   jmp defeq_lazy__q2⸩
 
-def code : Program := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0 ++ b_s_pz1_l ++ b_s_pz1_l_t ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t
+def code : Program := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_ha ++ b_s_pis ++ b_s_pi0 ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t
 
 end ConLecheX86.F2.Prove.F7.V13.DefeqLazy
 

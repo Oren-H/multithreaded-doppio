@@ -49,7 +49,7 @@ theorem enterM_ok {σ : RState} (hk : KOKL P env fe σ) : Runs P env fe σ enter
   by_cases h : 24880 ≤ σ.hm.room
   · rw [enterM_yes h] at hr
     cases hr
-    exact ⟨KOKL.hm hk _, Store.Ext.refl _, trivial⟩
+    exact ⟨KOKL.hm hk _ rfl, Store.Ext.refl _, trivial⟩
   · rw [enterM_no h] at hr
     cases hr
     exact ⟨hk, Store.Ext.refl _, trivial⟩
@@ -58,6 +58,6 @@ theorem leaveM_ok {σ : RState} (hk : KOKL P env fe σ) : Runs P env fe σ leave
   intro r s' hr
   rw [leaveM_run] at hr
   cases hr
-  exact ⟨KOKL.hm hk _, Store.Ext.refl _, trivial⟩
+  exact ⟨KOKL.hm hk _ rfl, Store.Ext.refl _, trivial⟩
 
 end ConLecheX86.F2.Prove.Head

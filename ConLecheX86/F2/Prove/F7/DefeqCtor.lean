@@ -1,8 +1,6 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.KSpine
 import ConLecheX86.F2.Prove.F7.DefeqC
 import ConLecheX86.F2.Prove.F7.G7eCode
-import ConLecheX86.F2.Prove.F7.DefeqTie
 import ConLecheX86.Prove.F5.Spine
 import ConLecheX86.M3b.Runs
 import ConLecheX86.M3a.RedLink
@@ -28,6 +26,7 @@ import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.Tag2
 import ConLecheX86.F2.Store.WordsAt2
+import ConLecheX86.F2.Prove.F7.V13.Code
 
 open Kraken.X64
 
@@ -264,13 +263,9 @@ macro_rules
 section Machine
 variable [XHost] (W : KView)
 
-/-- **`CW.regs` with the bound the text needs**: `c < 2^32` (`movl %edi, %ebx; ...; cmpl %ebx, %edi` compares the
-low halves only; see the module doc). -/
 def CW.regs32 (σ : RState) (x : CW) (t : MachineData) : Prop :=
   (t.regs.rdi.toBitVec.toNat = x.c ∧ t.regs.rsi.toBitVec.toNat = x.w ∧ LiveE σ.store x.w) ∧ x.c < 2 ^ 32
 
-/-- `defeq_ctor_against(rdi c, rsi w)` (`ctorHeadAgainstH fe c w`) at any argument predicate `regs`: DefeqC's
-`ctorAgainstK V nd` is `ctorAgainstKR V CW.regs nd` (`ctorAgainstK_eq`, by `rfl`). -/
 abbrev ctorAgainstKR (V : KView) (regs : RState → CW → MachineData → Prop) (nd : Nat) : Contract (KArgs V CW) :=
   rmC V { regs := regs, res := resOB, need := nd } (fun x fe _ => ctorHeadAgainstH fe x.c x.w) fuelTop
 
@@ -356,7 +351,7 @@ theorem rA_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqCtorAgain
   have hax1' : s1.regs.rax.toBitVec.toNat = na := hax1
   have hdx1' : s1.regs.rdx.toBitVec.toNat = h1 := hdx1
   have hhl : h1 < x.x.img.us.length := by omega
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have htv := tag_val8 hrep.1.arena hv1
   have hφ64 : x.φ < 2 ^ 64 := by unfold fuelTop at hφt; omega
   have hc' : (BitVec.setWidth 32 s.regs.rdi.toBitVec).toNat = x.a.c := by

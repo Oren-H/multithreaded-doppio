@@ -12,7 +12,7 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 namespace ConLecheX86.F2.Prove.Nat.Big
 
 open ConLecheX86 ConLecheX86.Prove.Nat ConLecheX86.Pilot
-open ConLecheX86.Prove.Nat.Big (lends_drop swap_mid noRO_out keep_last2 noRO_words32 noRO_gen size_le)
+open ConLecheX86.Prove.Nat.Big (lends_drop swap_mid noRO_out keep_last2 noRO_gen size_le)
 
 set_option linter.unusedSectionVars false
 

@@ -1,3 +1,5 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.F2.Prove.F11.LeafForm
 import ConLecheX86.F2.Prove.F11.WalkArena
 import ConLecheX86.Prove.Store.StoreLemmas
@@ -18,7 +20,6 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Leaf.FieldSortsModel
-
 open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store

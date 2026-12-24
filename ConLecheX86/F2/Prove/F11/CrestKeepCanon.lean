@@ -56,11 +56,6 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.CrestCanonCuts
-import ConLecheX86.Prove.F11.CrestCanonInst
-import ConLecheX86.Prove.F11.CrestCanonFin
-import ConLecheX86.Prove.F11.CrestIpwOwn
-import ConLecheX86.Prove.F11.Nest.EForm
 
 open Kraken.X64
 

@@ -1,3 +1,5 @@
+import ConLecheX86.F2.Prove.F7.ArenaFree
+import ConLecheX86.F2.Prove.F7.LitMajorModel
 import ConLecheX86.F2.Prove.F7.MajorC
 import ConLecheX86.Prove.F7.ProjLit
 import ConLecheX86.M3a.Iota
@@ -34,6 +36,7 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.Model.M3c (mkNatLitHF2 mkAppHF2)
 open ConLeche (natZeroName natSuccName)
+open ConLecheX86.F2.Prove.Store.BigPlace (limb0)
 
 namespace ConLecheX86.F2.Prove.F7
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
@@ -67,49 +70,13 @@ end BigNat
 end ConLecheX86.F2.Prove.F7
 
 namespace ConLecheX86.F2.Prove.F7.LitMajor
+open ConLecheX86.F2.Prove.F7.LitMajorModel
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 
 /-! ## The model's runs -/
 
 open ConLecheX86.Prove.F7.ProjLit (view_run)
 
-/-- No `Nat` literal: the answer is `e`. -/
-theorem m_other {fe : EnvV} {σ : RState} {e : Handle} {v : NodeE}
-    (hv : σ.store.viewE? e = some v) (hn : ∀ m, v ≠ .natLit m) :
-    litToCtorIfNatHF2 fe e σ = .ok (e, σ) := by
-  unfold litToCtorIfNatHF2
-  rw [RM.bind_ok (view_run hv)]
-  cases v <;> first | exact absurd rfl (hn _) | rfl
-
-/-- A `Nat` literal, `Nat` literals not expandable: `e`. -/
-theorem m_keep {fe : EnvV} {σ σ₁ : RState} {e : Handle} {m : Nat}
-    (hv : σ.store.viewE? e = some (.natLit m)) (hb : Red.natLitHF2 fe σ = .ok (false, σ₁)) :
-    litToCtorIfNatHF2 fe e σ = .ok (e, σ₁) := by
-  unfold litToCtorIfNatHF2
-  show (Red.view e >>= fun v => match v with
-    | .natLit n => (Red.natLitHF2 fe >>= fun b => if b = true then Red.natLitToCtorMkF2 n else pure e)
-    | _ => pure e) σ = _
-  rw [RM.bind_ok (view_run hv)]
-  show (Red.natLitHF2 fe >>= fun b => if b = true then Red.natLitToCtorMkF2 m else pure e) σ = _
-  rw [RM.bind_ok hb]
-  rfl
-
-/-- The literal `0`: `const Nat.zero []`. -/
-theorem m_zero {fe : EnvV} {σ σ₁ σ₂ : RState} {e h : Handle}
-    (hv : σ.store.viewE? e = some (.natLit 0)) (hb : Red.natLitHF2 fe σ = .ok (true, σ₁))
-    (hz : Red.const0F2 natZeroName σ₁ = .ok (h, σ₂)) :
-    litToCtorIfNatHF2 fe e σ = .ok (h, σ₂) := by
-  unfold litToCtorIfNatHF2
-  show (Red.view e >>= fun v => match v with
-    | .natLit n => (Red.natLitHF2 fe >>= fun b => if b = true then Red.natLitToCtorMkF2 n else pure e)
-    | _ => pure e) σ = _
-  rw [RM.bind_ok (view_run hv)]
-  show (Red.natLitHF2 fe >>= fun b => if b = true then Red.natLitToCtorMkF2 0 else pure e) σ = _
-  rw [RM.bind_ok hb]
-  exact hz
-
-/-- **H2: a literal below `2^64` is not a chunk**: the pad-first image `M3c.mkNatLitHMkF2` (`internEC2`) is
-the find-first `mkNatLitHF2` (`internE2`) there (`Store.mkNatLitC2_small`). -/
 theorem mkNatLitHMk_small {j : Nat} (hj : j < 2 ^ 64) :
     ConLecheX86.Model.M3c.mkNatLitHMkF2 j = mkNatLitHF2 j := by
   have hf : (fun st : ConLecheX86.Model.Store => st.internEC2 (.natLit j)) =
@@ -122,26 +89,6 @@ theorem mkNatLitHMk_small {j : Nat} (hj : j < 2 ^ 64) :
 theorem mkNatLitHMk_ok {j : Nat} (hj : j < 2 ^ 64) {σ σ' : RState} {l : Handle}
     (h : mkNatLitHF2 j σ = .ok (l, σ')) : ConLecheX86.Model.M3c.mkNatLitHMkF2 j σ = .ok (l, σ') := by
   rw [mkNatLitHMk_small hj]; exact h
-
-/-- The literal `j + 1`: `app (const Nat.succ []) (lit j)`, in the model's intern order. -/
-theorem m_succ {fe : EnvV} {σ σ₁ σ₁' σ₂ σ₃ : RState} {e hS l r : Handle}
-    {j : Nat}
-    (hv : σ.store.viewE? e = some (.natLit (j + 1))) (hb : Red.natLitHF2 fe σ = .ok (true, σ₁))
-    (hs : Red.const0F2 natSuccName σ₁ = .ok (hS, σ₁'))
-    (hl : ConLecheX86.Model.M3c.mkNatLitHMkF2 j σ₁' = .ok (l, σ₂))
-    (ha : mkAppHF2 hS l σ₂ = .ok (r, σ₃)) :
-    litToCtorIfNatHF2 fe e σ = .ok (r, σ₃) := by
-  unfold litToCtorIfNatHF2
-  show (Red.view e >>= fun v => match v with
-    | .natLit n => (Red.natLitHF2 fe >>= fun b => if b = true then Red.natLitToCtorMkF2 n else pure e)
-    | _ => pure e) σ = _
-  rw [RM.bind_ok (view_run hv)]
-  show (Red.natLitHF2 fe >>= fun b => if b = true then Red.natLitToCtorMkF2 (j + 1) else pure e) σ = _
-  rw [RM.bind_ok hb]
-  show (Red.const0F2 natSuccName >>= fun s => Red.mkEMkF2 (.natLit j) >>= fun l => Red.mkAppF2 s l) σ₁ = _
-  have hl' : Red.mkEMkF2 (.natLit j) σ₁' = .ok (l, σ₂) := hl
-  rw [RM.bind_ok hs, RM.bind_ok hl']
-  exact ha
 
 /-! ## Facts of the store -/
 
@@ -238,17 +185,6 @@ theorem inv_step {L done : List (BitVec 64)} {i b : Nat} (hi : i < L.length) (hd
   have e4 : b * 2 ^ (64 * i) = 2 ^ (64 * i) * b := Nat.mul_comm _ _
   omega
 
-/-- At the end of the loop the borrow is out and the buffer holds `v - 1`. -/
-theorem inv_end {L done : List (BitVec 64)} {b v : Nat} (hd : done.length = L.length) (hv : limbVal L = v)
-    (hv1 : 1 ≤ v) (hinv : limbVal done + 1 = limbVal (L.take L.length) + b * 2 ^ (64 * L.length)) (hb : b ≤ 1) :
-    limbVal done = v - 1 := by
-  rw [List.take_length, hv] at hinv
-  have hl := limbVal_lt done
-  have hL := limbVal_lt L
-  rw [hd] at hl
-  rw [hv] at hL
-  rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl <;> omega
-
 /-- A zero top word adds nothing. -/
 theorem limbVal_dropTop {ws : List (BitVec 64)} {k : Nat} (hk : ws.length = k + 1) (h0 : ws.getD k 0#64 = 0#64) :
     limbVal (ws.take k) = limbVal ws := by
@@ -308,6 +244,23 @@ theorem big_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) (hp 
     have := hok.wf2.cap_le
     rw [hok.arena.len]
     omega
+
+/-- A big literal's node lies below the top. -/
+theorem big_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h v : Nat} (hv : st.viewE? h = some (.natLit v)) (hbig : 2 ^ 64 ≤ v) :
+    h + 10 + 2 * limbs v ≤ st.top := by
+  have hn := ConLecheX86.Link.node?_of_viewE hv
+  have hgv : genVar (.e (.natLit v)) = true := by simp only [genVar, decide_eq_true_eq]; omega
+  have hn' := hn
+  simp only [Store.node?, Option.map_eq_some_iff] at hn'
+  obtain ⟨ent, he, hnode⟩ := hn'
+  have hs := hok.wf2.span h ent he
+  have hs2 : h + ent.node.units ≤ st.top := hs.2
+  have hsp := gen_chunk_span hgv
+  rw [← hnode] at hsp
+  rw [hnode, ConLecheX86.Prove.Store.units_big rfl] at hs2
+  rw [hnode] at hsp
+  simp only [genOff, genKeyWords, List.length_cons, gen_limbList_length] at hsp
+  omega
 
 theorem small_word1 {st : Store} {us : List (BitVec 32)} (hp : PayloadOK2 st us) {h v : Nat}
     (hv : st.viewE? h = some (.natLit v)) (hs : v < 2 ^ 64) : u64At us (h + 2) = BitVec.ofNat 64 v :=
@@ -432,7 +385,7 @@ theorem merge_buf {lo r : BitVec 64} {k c : Nat} (buf : List (BitVec 64)) (hk : 
   exact Entails.of_eq (by ac_rfl)
 
 macro "xabsorb2 " h:ident : tactic =>
-  `(tactic| (have hA := any_frame $h; repeat (first | exact hA | replace hA := any_absorb hA)))
+  `(tactic| (have hA := any_frame $h; repeat (first | with_reducible exact hA | replace hA := any_absorb hA)))
 
 /-! ## Buffer cells at a register index -/
 
@@ -479,18 +432,6 @@ theorem words_split_top (a j : BitVec 64) (ws : List (BitVec 64)) (hj : 1 ≤ j.
   rw [addr_top_succ a j hj, addr_top a j hj, Nat.sub_add_cancel hj] at h
   exact h
 
-theorem take1_cells (a : BitVec 64) (ws : List (BitVec 64)) (h : 1 ≤ ws.length) :
-    (a ↦₆₄* ws.take 1) = (a ↦₆₄ ws.getD 0 0#64) ∗ ((a + 8#64) ↦₆₄* []) := by
-  cases ws with
-  | nil => simp at h
-  | cons w ws => rfl
-
-theorem ult_bit (a b : BitVec 64) :
-    (BitVec.ofNat 64 (a.ult b).toNat).toNat = if a.toNat < b.toNat then 1 else 0 := by
-  rw [BitVec.toNat_ofNat]
-  unfold BitVec.ult
-  by_cases h : a.toNat < b.toNat <;> simp [h]
-
 theorem mono_mid {A B C D P : SepProp} {m : Mem 64} (h : P ⊢ C) (hm : m ⊨ A ∗ B ∗ P ∗ D) : m ⊨ A ∗ B ∗ C ∗ D :=
   Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left h))) hm
 
@@ -502,17 +443,24 @@ structure SG (V : KView) where
   φ : Nat
   l : Handle
 
-/-- The ghost of the limb loop: the state and image after `lit_ok`, the literal's value, the buffer's words. -/
+/-- The ghost of the big predecessor: the state and image after `lit_ok`, the literal's value, where its limbs go (`pl`: in the arena, at the place of the next big number's
+limbs; else a buffer on the stack), the words that stand there. -/
 structure LG (V : KView) where
   σ : RState
   x : KImg V
   φ : Nat
   v : Nat
+  pl : Bool
   buf : List (BitVec 64)
 
 inductive Cut (V : KView) where
   | entry
-  | limb (g : LG V)
+  | big (g : LG V)
+  | borrow (g : LG V) (i : Nat)
+  | four (g : LG V) (i : Nat)
+  | rest (g : LG V) (i : Nat)
+  | done (g : LG V)
+  | kept (g : SG V) (v : Nat)
   | succ (g : SG V)
 
 section Region
@@ -534,54 +482,95 @@ def SuccPre (n : Nat) (x : KArgs V HD) (t : MachineData) (g : SG V) (s : Machine
     s.regs.rax.toBitVec.toNat = g.l ∧ LiveE g.σ.store g.l ∧ KRep V x.fe g.x g.σ ∧ KGeom V x.x g.x ∧
     x.σ.store.Ext g.σ.store ∧ g.φ ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store g.σ.store x.x.img g.x.img ∧
     ∀ r σ', mkAppHF2 (x.x.hs.getD 71 0#32).toNat g.l g.σ = .ok (r, σ') →
-      litToCtorIfNatHF2 x.fe x.a.i x.σ = .ok (r, σ')
+      litToCtorIfNatHF2 x.fe x.e x.a.i x.σ = .ok (r, σ')
 
-def LimbPre (n : Nat) (x : KArgs V HD) (t : MachineData) (g : LG V) (s : MachineData) : Prop :=
-  s.regs.rbp.toBitVec = t.regs.rsp.toBitVec - 24#64 ∧ FR t s ∧ EF V n x t ∧
-    x.σ.store.viewE? x.a.i = some (.natLit g.v) ∧ 2 ^ 64 ≤ g.v ∧ Red.natLitHF2 x.fe x.σ = .ok (true, g.σ) ∧
+def KeptPre (n : Nat) (x : KArgs V HD) (t : MachineData) (g : SG V) (v : Nat) (s : MachineData) : Prop :=
+  s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 24#64 ∧ FR t s ∧ EF V n x t ∧
+    s.regs.rax.toBitVec.toNat = g.l ∧ LiveE g.σ.store g.l ∧ KRep V x.fe g.x g.σ ∧ KGeom V x.x g.x ∧
+    x.σ.store.Ext g.σ.store ∧ g.φ ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store g.σ.store x.x.img g.x.img ∧
+    s.regs.rbx.toBitVec.toNat = x.a.i ∧ s.regs.r12.toBitVec.toNat = x.a.i + 6 ∧ x.σ.store.viewE? x.a.i = some (.natLit v) ∧ 2 ^ 64 ≤ v ∧
+    ∀ r σ', mkAppHF2 (x.x.hs.getD 71 0#32).toNat g.l g.σ = .ok (r, σ') →
+      (¬ LitMajorModel.KeepsLong v σ' → litToCtorIfNatHF2 x.fe x.e x.a.i x.σ = .ok (r, σ')) ∧
+      ∀ (L : Lim2) (σ'' : RState), LitMajorModel.KeepsLong v σ' → putUMF2 L x.fe x.e .whnf r x.a.i σ' = .ok ((), σ'') → litToCtorIfNatHF2 x.fe x.e x.a.i x.σ = .ok (r, σ'')
+
+/-- What every cut of the big predecessor knows: the literal, `lit_ok`'s yes, the state behind it, the literal's limbs in the arena. -/
+def LC (n : Nat) (x : KArgs V HD) (t : MachineData) (g : LG V) (s : MachineData) : Prop :=
+  FR t s ∧ EF V n x t ∧ x.σ.store.viewE? x.a.i = some (.natLit g.v) ∧ 2 ^ 64 ≤ g.v ∧ Red.natLitHF2 x.fe x.σ = .ok (true, g.σ) ∧
     KRep V x.fe g.x g.σ ∧ KGeom V x.x g.x ∧ x.σ.store.Ext g.σ.store ∧ g.φ ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store g.σ.store x.x.img g.x.img ∧
-    x.a.i + 10 + 2 * limbs g.v ≤ g.x.img.us.length ∧
-    (∀ j, j < limbs g.v → u64At g.x.img.us (x.a.i + 10 + 2 * j) = (limbList (limbs g.v) g.v).getD j 0#64) ∧
-    s.regs.rdi.toBitVec = x.B + BitVec.ofNat 64 (4 * (x.a.i + 10)) ∧
-    s.regs.rdx.toBitVec = BitVec.ofNat 64 (limbs g.v) ∧
-    s.regs.rsi.toBitVec.toNat ≤ limbs g.v ∧ s.regs.r8.toBitVec.toNat ≤ 1 ∧
-    s.regs.rsp.toBitVec.toNat + 16 * ((8 * limbs g.v + 15) / 16) = s.regs.rbp.toBitVec.toNat ∧
-    x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat ∧ g.buf.length = limbs g.v ∧
-    limbVal (g.buf.take s.regs.rsi.toBitVec.toNat) + 1 =
-      limbVal ((limbList (limbs g.v) g.v).take s.regs.rsi.toBitVec.toNat) +
-        s.regs.r8.toBitVec.toNat * 2 ^ (64 * s.regs.rsi.toBitVec.toNat)
+    @LE.le Nat _ (x.a.i + 10 + 2 * limbs g.v) g.σ.store.top ∧
+    (∀ j, j < limbs g.v → u64At g.x.img.us (x.a.i + 10 + 2 * j) = (limbList (limbs g.v) g.v).getD j 0#64)
+
+/-- Where the limbs go: `d` = `rsi`, `sp` the stack pointer, `bp` the frame. -/
+def Dst (x : KArgs V HD) (g : LG V) (d sp bp : BitVec 64) : Prop :=
+  match g.pl with
+  | false => d = sp ∧ sp.toNat + 16 * ((8 * limbs g.v + 15) / 16) = bp.toNat ∧ x.lim.toNat ≤ sp.toNat
+  | true => d = x.B + BitVec.ofNat 64 (limb0 g.x.img) * 4#64 ∧ limb0 g.x.img + 2 * limbs g.v ≤ g.x.img.us.length ∧ sp = bp
+
+/-- The registers of the loops. -/
+def LR (n : Nat) (x : KArgs V HD) (t : MachineData) (g : LG V) (s : MachineData) : Prop :=
+  (s.regs.rbp.toBitVec = t.regs.rsp.toBitVec - 24#64 ∧ s.regs.rbx.toBitVec.toNat = x.a.i ∧ s.regs.r12.toBitVec.toNat = x.a.i + 6) ∧ LC V n x t g s ∧ s.regs.rdx.toBitVec = BitVec.ofNat 64 (limbs g.v) ∧
+    Dst V x g s.regs.rsi.toBitVec s.regs.rsp.toBitVec s.regs.rbp.toBitVec ∧ g.buf.length = limbs g.v
+
+/-- The first `i` words are those of the literal minus one, `b` the borrow left. -/
+def Inv {V : KView} (g : LG V) (i b : Nat) : Prop :=
+  limbVal (g.buf.take i) + 1 = limbVal ((limbList (limbs g.v) g.v).take i) + b * 2 ^ (64 * i)
+
+/-- The frame's words. -/
+def FrW (t : MachineData) (ra : Int64) (b : BitVec 64) (R : SepProp) : SepProp :=
+  (b ↦₆₄ t.regs.r12.toBitVec) ∗ ((b + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((b + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((b + 24#64) ↦₆₄ ra.toBitVec) ∗ R
+
+/-- The memory with the frame at `b` and no buffer. -/
+def FM (x : KArgs V HD) (R : SepProp) (ra : Int64) (t : MachineData) (x' : KImg V) (φ : Nat) (b : BitVec 64) : SepProp :=
+  KCells V x.S x.B x' ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗ ((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 φ) ∗ ((x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗
+    memRegion x.lo (b.toNat - x.lo.toNat) ∗ FrW t ra b R
+
+/-- The memory of the loops: the words in the arena, or in a buffer between the stack pointer and the frame. -/
+def LMem (x : KArgs V HD) (R : SepProp) (ra : Int64) (t : MachineData) (g : LG V) (sp bp : BitVec 64) : SepProp :=
+  match g.pl with
+  | false => KCells V x.S x.B g.x ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗ ((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 g.φ) ∗ ((x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗
+      memRegion x.lo (sp.toNat - x.lo.toNat) ∗ (sp ↦₆₄* g.buf) ∗
+      memRegion (sp + BitVec.ofNat 64 (8 * limbs g.v)) (16 * ((8 * limbs g.v + 15) / 16) - 8 * limbs g.v) ∗ FrW t ra bp R
+  | true => FM V x R ra t (g.x.putAt g.buf) g.φ bp
 
 def cuts (n : Nat) (x : KArgs V HD) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (Cut V) where
   lab
     | .entry => "lit_major_to_ctor"
-    | .limb _ => "lit_major_to_ctor__limb"
+    | .big _ => "lit_major_to_ctor__big"
+    | .borrow .. => "lit_major_to_ctor__borrow"
+    | .four .. => "lit_major_to_ctor__four"
+    | .rest .. => "lit_major_to_ctor__rest"
+    | .done _ => "lit_major_to_ctor__limbs_done"
+    | .kept .. => "lit_major_to_ctor__succ_kept"
     | .succ _ => "lit_major_to_ctor__succ"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
         s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (ConLecheX86.F2.Prove.F7.litMajorC V K n).args x s ∧ (ConLecheX86.F2.Prove.F7.litMajorC V K n).acc x s
-    | .limb g => LimbPre V n x t g
+    | .big g => fun s => s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 24#64 ∧ s.regs.rbx.toBitVec.toNat = x.a.i ∧ LC V n x t g s
+    | .borrow g i => fun s => LR V n x t g s ∧ s.regs.rdi.toBitVec = x.B + BitVec.ofNat 64 (4 * (x.a.i + 10)) ∧ s.regs.rcx.toBitVec.toNat = i ∧ i < limbs g.v ∧ Inv g i 1
+    | .four g i => fun s => LR V n x t g s ∧ s.regs.rdi.toBitVec = x.B + BitVec.ofNat 64 (4 * (x.a.i + 10)) ∧ s.regs.rcx.toBitVec.toNat = i ∧
+        s.regs.r8.toBitVec.toNat = i + 4 ∧ i + 4 ≤ limbs g.v ∧ Inv g i 0
+    | .rest g i => fun s => LR V n x t g s ∧ s.regs.rdi.toBitVec = x.B + BitVec.ofNat 64 (4 * (x.a.i + 10)) ∧ s.regs.rcx.toBitVec.toNat = i ∧ i ≤ limbs g.v ∧ Inv g i 0
+    | .done g => fun s => LR V n x t g s ∧ limbVal g.buf = g.v - 1
+    | .kept g v => KeptPre V n x t g v
     | .succ g => SuccPre V n x t g
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         ((KCells V x.S x.B x.x ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗ ((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 x.φ) ∗
           ((x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗ memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗
           R))
-    | .limb g => fun s => SepProp.Satisfies (KCells V x.S x.B g.x ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗
-        ((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 g.φ) ∗ ((x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗
-        memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗ (s.regs.rsp.toBitVec ↦₆₄* g.buf) ∗
-        memRegion (s.regs.rsp.toBitVec + BitVec.ofNat 64 (8 * limbs g.v))
-          (16 * ((8 * limbs g.v + 15) / 16) - 8 * limbs g.v) ∗
-        (s.regs.rbp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗ ((s.regs.rbp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
-        ((s.regs.rbp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((s.regs.rbp.toBitVec + 24#64) ↦₆₄ ra.toBitVec) ∗ R)
-    | .succ g => fun s => SepProp.Satisfies (KCells V x.S x.B g.x ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗
+    | .big g => fun s => SepProp.Satisfies (FM V x R ra t g.x g.φ s.regs.rsp.toBitVec)
+    | .borrow g _ | .four g _ | .rest g _ | .done g => fun s => SepProp.Satisfies (LMem V x R ra t g s.regs.rsp.toBitVec s.regs.rbp.toBitVec)
+    | .kept g _ | .succ g => fun s => SepProp.Satisfies (KCells V x.S x.B g.x ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗
         ((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 g.φ) ∗ ((x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗
         memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗
         (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
         ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ ra.toBitVec) ∗ R)
   meas
     | .entry => fun _ => 2 ^ 64 + 2
-    | .limb g => fun s => 1 + (limbs g.v - s.regs.rsi.toBitVec.toNat)
-    | .succ _ => fun _ => 0
+    | .big _ => fun _ => 2 ^ 64 + 1
+    | .borrow g i | .four g i | .rest g i => fun _ => 2 * (limbs g.v - i) + 2
+    | .done _ => fun _ => 1
+    | .kept .. | .succ _ => fun _ => 0
 
 /-- The return without a frame. -/
 theorem ret0 {n : Nat} {x : KArgs V HD} {R : SepProp} {ra : Int64} {t s st : MachineData}
@@ -589,7 +578,7 @@ theorem ret0 {n : Nat} {x : KArgs V HD} {R : SepProp} {ra : Int64} {t s st : Mac
     (hsp : s.regs.rsp = t.regs.rsp)
     (hrsp : st.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : litToCtorIfNatHF2 x.fe x.a.i x.σ = .ok (v, σ') ∧ resH v σ' st.noMem ∧
+    (hres : litToCtorIfNatHF2 x.fe x.e x.a.i x.σ = .ok (v, σ') ∧ resH v σ' st.noMem ∧
       KRep V x.fe x' σ' ∧ KGeom V x.x x' ∧ x.σ.store.Ext σ'.store ∧ φ' ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σ'.store x.x.img x'.img)
     (hm : st.dmem ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((KCells V x.S x.B x' ∗ ((x.S + 56#64) ↦₆₄ x.lim ∗
         (x.S + 64#64) ↦₆₄ BitVec.ofNat 64 φ' ∗ (x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗
@@ -607,7 +596,7 @@ theorem ret3 {n : Nat} {x : KArgs V HD} {R : SepProp} {ra : Int64} {t s st : Mac
     (hsp : s.regs.rsp = t.regs.rsp) (h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat)
     (hrsp : st.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : litToCtorIfNatHF2 x.fe x.a.i x.σ = .ok (v, σ') ∧ resH v σ' st.noMem ∧
+    (hres : litToCtorIfNatHF2 x.fe x.e x.a.i x.σ = .ok (v, σ') ∧ resH v σ' st.noMem ∧
       KRep V x.fe x' σ' ∧ KGeom V x.x x' ∧ x.σ.store.Ext σ'.store ∧ φ' ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σ'.store x.x.img x'.img)
     (hm : st.dmem ⊨ KCells V x.S x.B x' ∗ ((x.S + 56#64) ↦₆₄ x.lim ∗ (x.S + 64#64) ↦₆₄ BitVec.ofNat 64 φ' ∗
         (x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat) ∗

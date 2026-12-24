@@ -27,9 +27,6 @@ theorem bit8_toNat (w : BitVec 64) :
     X86WP.Heap.land_shifted_mask _ 1 8 rfl, X86WP.Heap.fld_mod_low (by decide)]
   rfl
 
-theorem fld8_lt (w : BitVec 64) : ConLecheX86.Prove.Store.fld w 8 1 < 2 := by
-  unfold ConLecheX86.Prove.Store.fld; exact Nat.mod_lt _ (by decide)
-
 /-! ## New: the bit-8 flag and the range field as `ib_check_tables` tests them -/
 
 /-- The high half of the low 32 bits, masked in place (`andl $0xFFFF0000`): its number. -/
@@ -39,9 +36,6 @@ theorem hi16_toNat (w : BitVec 64) :
     show (4294901760 : Nat) % 2 ^ 32 = (2 ^ 16 - 1) * 2 ^ 16 by decide,
     X86WP.Heap.land_shifted_mask _ 16 16 rfl, X86WP.Heap.fld_mod_low (by decide)]
   rfl
-
-theorem fld16_lt (w : BitVec 64) : ConLecheX86.Prove.Store.fld w 16 16 < 2 ^ 16 := by
-  unfold ConLecheX86.Prove.Store.fld; exact Nat.mod_lt _ (by decide)
 
 /-- `cmpl $0xFFFF0000` after the mask: equal iff the range field is `0xFFFF`. -/
 theorem hi16_eq_iff (w : BitVec 64) :

@@ -1,10 +1,12 @@
 import ConLecheX86.F2.Prove.Env.InstallQuotRuns
-import ConLecheX86.F2.Prove.Env.InstallQuotRA
+import ConLecheX86.F2.Prove.Env.InstallQuotRAType
+import ConLecheX86.F2.Prove.Env.InstallQuotRACopy
 import ConLecheX86.F2.Prove.Env.InstallQuotRB
 import ConLecheX86.F2.Prove.Env.InstallQuotRC
 import ConLecheX86.F2.Prove.Env.InstallQuotRD
 import ConLecheX86.F2.Prove.Env.InstallQuotRE
 import ConLecheX86.F2.Prove.Env.QuotAt
+import ConLecheX86.F2.Prove.Env.InstallQuotText
 
 open Kraken.X64
 

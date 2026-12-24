@@ -3,13 +3,11 @@ import ConLecheX86.M6.FlagNames
 import ConLecheX86.F2.Prove.F11.CcvBridge
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Prove.F9.ArmsWholeRead
-import ConLecheX86.F2.Prove.F11.CcvCompose
 import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.Hand.F2.Prove.F11.CcvBridgeR
 import ConLecheX86.F2.Compose.TierNoRO
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
-import ConLecheX86.F2.Pilot.NatAdd
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
@@ -43,7 +41,6 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.TopModelM3
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.PutView
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView
@@ -65,6 +62,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
+import ConLecheX86.F2.Pilot.NatAddRun
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 

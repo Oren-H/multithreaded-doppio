@@ -55,7 +55,7 @@ theorem intern_none {st : Store} {v : Node} (hi : st.intern v = none) :
 
 /-- The resolution bit's writer changes nothing else. -/
 theorem setRes_ext (st : Store) (h : Handle) : Ext st (st.setRes h) ∧ Ext (st.setRes h) st := by
-  exact ⟨⟨fun _ _ he => he, Nat.le_refl _, rfl⟩, ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩⟩
+  exact ⟨⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩, ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩⟩
 
 theorem setRes_WF {st : Store} (hwf : st.WF) (h : Handle) : (st.setRes h).WF := by
   have hX := (setRes_ext st h).1
@@ -69,7 +69,7 @@ theorem setRes_WF {st : Store} (hwf : st.WF) (h : Handle) : (st.setRes h).WF := 
 /-- The declaration word's writer changes nothing the store's theorems see. -/
 theorem setDecl_ext (st : Store) (n : Handle) (d : Nat) :
     Ext st (st.setDecl n d) ∧ Ext (st.setDecl n d) st := by
-  exact ⟨⟨fun _ _ he => he, Nat.le_refl _, rfl⟩, ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩⟩
+  exact ⟨⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩, ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩⟩
 
 theorem setDecl_WF {st : Store} (hwf : st.WF) (n : Handle) (d : Nat) : (st.setDecl n d).WF := by
   have hX := (setDecl_ext st n d).1
@@ -83,7 +83,7 @@ theorem setDecl_WF {st : Store} (hwf : st.WF) (n : Handle) (d : Nat) : (st.setDe
 /-- The literal flags' writer changes nothing the store's theorems see. -/
 theorem setLitRes_ext (st : Store) (nat : Bool) (str : Bool × Bool) :
     Ext st (st.setLitRes nat str) ∧ Ext (st.setLitRes nat str) st := by
-  exact ⟨⟨fun _ _ he => he, Nat.le_refl _, rfl⟩, ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩⟩
+  exact ⟨⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩, ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩⟩
 
 theorem setLitRes_WF {st : Store} (hwf : st.WF) (nat : Bool) (str : Bool × Bool) : (st.setLitRes nat str).WF := by
   have hX := (setLitRes_ext st nat str).1
@@ -160,14 +160,34 @@ theorem mkBVar_spec {st st' : Store} {i h : Nat} (hwf : st.WF)
   refine ⟨hwf', hX, ?_⟩
   rw [decodeE_view_lt (viewE_of_node hN) (hwf'.kids_lt hN)]
 
-theorem mkFVar_spec {st st' : Store} {idx : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF)
-    (ht : st.decodeE ty = some et) (hi : st.mkFVar idx ty = some (h, st')) :
-    st'.WF ∧ Ext st st' ∧ st'.decodeE h = some (.fvar idx et) := by
+theorem internFVar_spec {st st' : Store} {idx : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF)
+    (ht : st.decodeE ty = some et) (hi : st.internE (.fvar idx ty) = some (h, st')) :
+    st'.WF ∧ Ext st st' ∧ st'.decodeE h = some (.fvar (numIn st.ctx h idx) et) := by
   obtain ⟨hwf', hX, hN, -⟩ := intern_spec (v := .e (.fvar idx ty)) hwf
     (by simp only [KidsOK, ht, Option.isSome_some]) hi
   refine ⟨hwf', hX, ?_⟩
   rw [decodeE_view_lt (viewE_of_node hN) (hwf'.kids_lt hN)]
-  simp only [decodeE_ext hX ht, Option.map_some]
+  simp only [decodeE_ext hX ht, Option.map_some, hX.ctx]
+
+/-- Below the door the maker of a variable is the intern. -/
+theorem mkFVar_eq {st : Store} {idx : Nat} {ty : Handle} (hi : idx < 2 ^ 29) : st.mkFVar idx ty = st.internE (.fvar idx ty) := by
+  unfold Store.mkFVar; rw [if_pos hi]
+
+/-- A variable made with a number of its own has one below `2 ^ 29`. -/
+theorem mkFVar_ok {st st' : Store} {idx : Nat} {ty h : Handle} (hi : st.mkFVar idx ty = some (h, st')) :
+    idx < 2 ^ 29 ∧ st.internE (.fvar idx ty) = some (h, st') := by
+  unfold Store.mkFVar at hi
+  split at hi
+  · exact ⟨‹_›, hi⟩
+  · cases hi
+
+/-- With nothing open the variable is con-leche's with that number. -/
+theorem mkFVar_spec {st st' : Store} {idx : Nat} {ty h : Handle} {et : Expr} (hctx : st.ctx = []) (hwf : st.WF)
+    (ht : st.decodeE ty = some et) (hi : st.mkFVar idx ty = some (h, st')) :
+    st'.WF ∧ Ext st st' ∧ st'.decodeE h = some (.fvar idx et) := by
+  obtain ⟨hlow, hi'⟩ := mkFVar_ok hi
+  have h3 := internFVar_spec hwf ht hi'
+  rwa [hctx, numIn_nil hlow] at h3
 
 theorem mkSort_spec {st st' : Store} {u h : Handle} {lu : Level} (hwf : st.WF)
     (hu : st.decodeL u = some lu) (hi : st.mkSort u = some (h, st')) :

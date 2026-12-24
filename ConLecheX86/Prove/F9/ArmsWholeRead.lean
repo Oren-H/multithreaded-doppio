@@ -51,13 +51,6 @@ theorem harea_of (S B : BitVec 64) (σ : St) (g : DG O)
   · intro hA
     exact (RdOK.of_wr hA.1).sub 8192 _ hlen
 
-/-- The same from the whole pure part. -/
-theorem harea_of_pure (S B : BitVec 64) (σ : St) (g : DG O) (hP : PureW O S B σ g)
-    (hlen : 8192 + 4 * g.w.hs.length ≤ W_END) :
-    ∃ (hs : List (BitVec 32)) (F : SepProp), VW O S B σ g = (((S + 8192#64) ↦₃₂* hs) ∗ F) ∧
-      HOK (fvW σ).wk hs ∧ (AccW S B → RdOK (S + 8192#64) (4 * hs.length)) :=
-  harea_of O S B σ g hP.1.2.2.2.1 hlen
-
 /-! ## The header word of a live node -/
 
 /-- The closedness test's saturated case: at `RANGE_SAT` (the header's range field

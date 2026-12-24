@@ -11,13 +11,11 @@ open ConLecheX86.Prove.F11.EnvKeepRead
 
 namespace ConLecheX86.Prove.F11.DeclKeepA
 
-/-- The three numbers, as a value. -/
-abbrev Flags := Std.HashMap Handle Nat × Bool × Bool × Bool
+/-- The three numbers and what is open, as a value. -/
+abbrev Flags := Std.HashMap Handle Nat × Bool × (Bool × Bool) × List Handle
 
-/-- The three numbers of a store. -/
-abbrev flags (st : Store) : Flags := (st.decl, st.natRes, st.strRes)
-
-theorem declFlags_iff {st st' : Store} : DeclFlags st st' ↔ flags st' = flags st := Iff.rfl
+/-- The three numbers of a store and what is open. -/
+abbrev flags (st : Store) : Flags := (st.decl, st.natRes, st.strRes, st.ctx)
 
 /-! ## The store's maker and the walk state -/
 
@@ -92,23 +90,9 @@ scoped macro "dkA_walk" : tactic => `(tactic| (
 theorem inst1W_keepsDecl {st st' : Store} {e v r : Handle} {d : Nat}
     (hr : inst1W st e v d = some (r, st')) : DeclFlags st st' := EnvKeepRead.inst1W_decl hr
 
-theorem inst1Go_keepsDecl (v : Handle) : ∀ (h : Handle) (d : Nat) (s : WS) (r : Handle) (s' : WS)
-    (D : Flags), inst1Go v h d s = some (r, s') → flags s.st = D → flags s'.st = D :=
-  fun h d s r s' _ hr hD => (EnvKeepRead.inst1Go_decl v h d s r s' hr).trans hD
-
 theorem absRangeW_keepsDecl {p : MemoPolicy} {st st' : Store} {e r : Handle} {d k c : Nat}
     (hr : absRangeW p st e d k c = some (r, st')) : DeclFlags st st' :=
   KnotKeepInfer.absRangeW_decl hr
-
-theorem absRange_keepsDecl (p : MemoPolicy) (d k : Nat) : ∀ (h : Handle),
-    (∀ (c : Nat) (s : WS) (r : Handle) (s' : WS) (D : Flags),
-      absRangeGo p d k h c s = some (r, s') → flags s.st = D → flags s'.st = D) ∧
-    (∀ (c : Nat) (s : WS) (r : Handle) (s' : WS) (D : Flags),
-      absRangeEnter p d k h c s = some (r, s') → flags s.st = D → flags s'.st = D) :=
-  fun h =>
-    ⟨fun c s r s' _ hr hD => (KnotKeepInfer.absRangeGo_decl p d k h c s r s' hr).trans hD,
-     fun _c _s _r _s' _ hr hD =>
-       (KnotKeepInfer.absRangeEnter_of (KnotKeepInfer.absRangeGo_decl p d k h) hr).trans hD⟩
 
 theorem substLW_keepsDecl (ks us : List Handle) : ∀ (h : Handle) (st : Store) (r : Handle) (st' : Store)
     (D : Flags), substLW st ks us h = some (r, st') → flags st = D → flags st' = D := by
@@ -368,13 +352,13 @@ macro_rules
   | `(tactic| dkA) => `(tactic| repeat' (first
       | with_reducible exact DK.pure _
       | with_reducible exact DK.fail _
-      | with_reducible dkA_known
-      | with_reducible assumption
-      | dkA_hyp
       | with_reducible (refine DK.bind ?_ (fun _ => ?_))
       | dkA_let
       | with_reducible (refine DK.ite ?_ ?_)
       | with_reducible (refine DK.dite (fun _ => ?_) (fun _ => ?_))
+      | with_reducible dkA_known
+      | with_reducible assumption
+      | dkA_hyp
       | (dsimp -zeta only)
       | split))
 
@@ -389,7 +373,24 @@ theorem dk_internE (v : NodeE) : DK (@internE RState T.I v) := dk_intern T _
 theorem dk_internNNode (v : NodeN) : DK (@internNNode RState T.I v) := dk_intern T _
 theorem dk_internS (x : String) : DK (@Ind.internS RState T.I x) := dk_intern T _
 theorem dk_internBVarE (i : Nat) : DK (@internBVarE RState T.I i) := dk_intern T _
-theorem dk_internFVarE (idx : Nat) (ty : Handle) : DK (@internFVarE RState T.I idx ty) := dk_intern T _
+theorem dk_internFVarE (idx : Nat) (ty : Handle) : DK (@internFVarE RState T.I idx ty) := by
+  intro σ r σ' h
+  unfold Ind.internFVarE at h
+  obtain ⟨st, σ1, h1, h2⟩ := dkA_bind_ok h
+  obtain ⟨e1, e2⟩ := dkA_getStore_ok T h1
+  subst e1; subst σ1
+  try dsimp only at h2
+  cases hfs : σ.store.mkFVar idx ty with
+  | none => rw [hfs] at h2; exact nomatch h2
+  | some q =>
+    rw [hfs] at h2
+    obtain ⟨a, st'⟩ := q
+    try dsimp only at h2
+    obtain ⟨u, σ2, h3, h4⟩ := dkA_bind_ok h2
+    have e2 := dkA_setStore_ok T h3
+    obtain ⟨-, e3⟩ := dkA_pure_ok h4
+    rw [e3, e2]
+    exact storeIntern_decl (ConLecheX86.Link.mkFVar_ok hfs).2
 theorem dk_internSortE (u : Handle) : DK (@internSortE RState T.I u) := dk_intern T _
 theorem dk_internConstE (n us : Handle) : DK (@internConstE RState T.I n us) := dk_intern T _
 theorem dk_internAppE (f a : Handle) : DK (@internAppE RState T.I f a) := dk_intern T _
@@ -430,11 +431,6 @@ macro_rules | `(tactic| dkA_known) => `(tactic| apply dk_find)
 theorem dk_blockLargeElimAllowed (p : BlockShape) (nested : Bool) :
     DK (@blockLargeElimAllowed RState T.I p nested) := by
   unfold blockLargeElimAllowed; dkA
-
-/-- **`ib_large_elim_allowed`'s model declares nothing.** -/
-theorem large_elim_decl {p : BlockShape} {nested : Bool} {σ σ' : RState} {v : Bool}
-    (h : @blockLargeElimAllowed RState T.I p nested σ = .ok (v, σ')) : DeclFlags σ.store σ'.store :=
-  dk_blockLargeElimAllowed T p nested σ v σ' h
 
 /-! ## `ib_target_pins`: `targetRecPins` -/
 
@@ -484,11 +480,6 @@ macro_rules | `(tactic| dkA_known) => `(tactic| apply dk_blockRecNameSetOk)
 theorem dk_targetRecPins (p : BlockShape) (block : List CInfoH) : DK (@targetRecPins RState T.I p block) := by
   unfold targetRecPins; dkA
 
-/-- **`ib_target_pins`'s model declares nothing.** -/
-theorem pins_decl {p : BlockShape} {block : List CInfoH} {σ σ' : RState} {v : Unit}
-    (h : @targetRecPins RState T.I p block σ = .ok (v, σ')) : DeclFlags σ.store σ'.store :=
-  dk_targetRecPins T p block σ v σ' h
-
 theorem dk_checkConstantVal (hT : KeepsFlags T) (mode : ConLeche.CheckMode) (fe : EnvV) (cv : CValH)
     (a b c : Bool) : DK (@Ind.checkConstantVal RState T.I mode fe cv a b c) := by
   intro σ v σ' h
@@ -500,11 +491,6 @@ theorem dk_classStreamRecs (hT : KeepsFlags T) (mode : ConLeche.CheckMode) (fe :
   induction l with
   | nil => unfold classStreamRecs; dkA
   | cons rc rcs ih => unfold classStreamRecs; dkA
-
-theorem stream_recs_decl (hT : KeepsFlags T) {mode : ConLeche.CheckMode} {fe : EnvV} {recs : List RecShape}
-    {σ σ' : RState} {v : List CValH}
-    (h : @classStreamRecs RState T.I mode fe recs σ = .ok (v, σ')) : DeclFlags σ.store σ'.store :=
-  dk_classStreamRecs T hT mode fe recs σ v σ' h
 
 /-! ## `ib_class_former_ty`: `classFormerTy` -/
 
@@ -578,11 +564,5 @@ macro_rules | `(tactic| dkA_known) => `(tactic| apply dk_familyTelescope)
 theorem dk_classFormerTy (hT : KeepsFlags T) (mode : ConLeche.CheckMode) (fe : EnvV) (formers : List CValH)
     (m : TargetMajor) : DK (@classFormerTy RState T.I mode fe formers m) := by
   unfold classFormerTy; dkA
-
-/-- **`ib_class_former_ty`'s model declares nothing**, given the knot keeps `decl` (its `whnf`). -/
-theorem former_ty_decl (hT : KeepsFlags T) {mode : ConLeche.CheckMode} {fe : EnvV} {formers : List CValH}
-    {m : TargetMajor} {σ σ' : RState} {v : Handle}
-    (h : @classFormerTy RState T.I mode fe formers m σ = .ok (v, σ')) : DeclFlags σ.store σ'.store :=
-  dk_classFormerTy T hT mode fe formers m σ v σ' h
 
 end ConLecheX86.Prove.F11.DeclKeepA

@@ -10,10 +10,7 @@ import ConLecheX86.F2.Prove.F11.RfvGoRApp
 import ConLecheX86.F2.Prove.F11.RfvGoRLet
 import ConLecheX86.F2.Prove.F11.RfvGoRPut
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.RfvGoCuts
-import ConLecheX86.Prove.Walk.LiftModel
 import ConLecheX86.Prove.F11.RfvGoArm
-import ConLecheX86.Prove.F11.RfvGoArm2
 
 open Kraken.X64
 

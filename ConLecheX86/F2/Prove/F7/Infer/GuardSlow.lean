@@ -6,6 +6,9 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.F7.CtxK
+import ConLecheX86.Prove.F7.WcR4Aux
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -24,6 +27,10 @@ open ConLecheX86.Prove.F7.Infer
 section Slow
 
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+
+omit [XHost] in
+/-- A grown state's store, in the kit's form. -/
+theorem Grown.extC {s : Store} {σ : RState} (h : Grown s σ) : ExtC s σ.store := ⟨h.nodes, h.top, h.cap, rfl⟩
 
 omit [XHost] in
 /-- A live expression node is not handle 0 and lies below `2^32` (its three words inside the arena). -/
@@ -47,16 +54,15 @@ theorem shl4G (L : Nat) : BitVec.ofNat 64 L <<< 4 = BitVec.ofNat 64 (16 * L) := 
 
 omit [XHost] in
 /-- The rows with one more at the end. -/
-theorem RowCells_snoc (p : BitVec 64) (rs : List (Nat × H)) (d : Nat) (h : H) :
-    RowCells p (rs ++ [(d, h)]) = RowCells p rs ∗ (((p + BitVec.ofNat 64 (16 * rs.length)) ↦₆₄ BitVec.ofNat 64 d) ∗
+theorem RowCells_snoc (p : BitVec 64) (rs : List H) (h : H) :
+    RowCells p (rs ++ [h]) = RowCells p rs ∗ (memRegion (p + BitVec.ofNat 64 (16 * rs.length)) 8 ∗
       ((p + BitVec.ofNat 64 (16 * rs.length) + 8#64) ↦₃₂ BitVec.ofNat 32 h) ∗
       memRegion (p + BitVec.ofNat 64 (16 * rs.length) + 12#64) 4) := by
   induction rs generalizing p with
   | nil =>
     simp only [List.nil_append, RowCells, List.length_nil, Nat.mul_zero, SepProp.emp_sepConj, SepProp.sepConj_emp]
     rw [show p + BitVec.ofNat 64 0 = p by simp]
-  | cons r rs ih =>
-    obtain ⟨d', h'⟩ := r
+  | cons h' rs ih =>
     simp only [List.cons_append, RowCells, ih, List.length_cons, SepProp.sepConj_assoc]
     have e : p + 16#64 + BitVec.ofNat 64 (16 * rs.length) = p + BitVec.ofNat 64 (16 * (rs.length + 1)) := by
       apply BitVec.eq_of_toNat_eq
@@ -86,10 +92,10 @@ theorem row_carve (b : BitVec 64) (L Z : Nat) (hZ : 16 ≤ Z) (hZ2 : Z ≤ 2 ^ 6
   rw [e4, e3, e2, e1]
 
 omit [XHost] in
-theorem row_close (b : BitVec 64) (rs : List (Nat × H)) (d : Nat) (h : H) :
-    RowCells (b + 64#64) rs ∗ (((b + BitVec.ofNat 64 rs.length <<< 4 + 64#64) ↦₆₄ BitVec.ofNat 64 d) ∗
+theorem row_close (b : BitVec 64) (rs : List H) (h : H) :
+    RowCells (b + 64#64) rs ∗ (memRegion (b + BitVec.ofNat 64 rs.length <<< 4 + 64#64) 8 ∗
       (((b + BitVec.ofNat 64 rs.length <<< 4 + 72#64) ↦₃₂ BitVec.ofNat 32 h) ∗
-        memRegion (b + BitVec.ofNat 64 rs.length <<< 4 + 76#64) 4)) = RowCells (b + 64#64) (rs ++ [(d, h)]) := by
+        memRegion (b + BitVec.ofNat 64 rs.length <<< 4 + 76#64) 4)) = RowCells (b + 64#64) (rs ++ [h]) := by
   rw [RowCells_snoc, shl4G]
   have e1 : b + 64#64 + BitVec.ofNat 64 (16 * rs.length) = b + BitVec.ofNat 64 (16 * rs.length) + 64#64 := by
     apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
@@ -231,26 +237,18 @@ theorem region_clashG {a b : BitVec 64} {k n : Nat} {P X : SepProp} {m : DataMem
   rcases this with h | h | ⟨_, h, _⟩ <;> simp at h
 
 omit [XHost] in
-/-- The 16 bytes at `48(%rbp)`: the spare word and the residual's word. -/
-theorem res_splitG (b : BitVec 64) :
-    memRegion (b + 48#64) 16 = memRegion (b + 48#64) 8 ∗ memRegion (b + 56#64) 8 := by
-  rw [show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide),
-    show b + 48#64 + BitVec.ofNat 64 8 = b + 56#64 by
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
-
-omit [XHost] in
 /-- The rows' bytes, the free variables' array and its padding are the free part of the buffer with no row. -/
 theorem buf_joinG (b : BitVec 64) (i nP : Nat) (hi : i < 2 ^ 32) (hn : nP < 2 ^ 32) :
-    memRegion (b + BitVec.ofNat 64 (64 + 16 * ([] : List (Nat × H)).length))
-        (gZ nP i - 64 - 16 * ([] : List (Nat × H)).length) =
+    memRegion (b + BitVec.ofNat 64 (64 + 16 * ([] : List H).length))
+        (gZ nP i - 64 - 16 * ([] : List H).length) =
       memRegion (b + 64#64) (16 + 16 * i) ∗ (memRegion (b + BitVec.ofNat 64 (80 + 16 * i)) (4 * nP) ∗
         memRegion (b + BitVec.ofNat 64 (80 + 16 * i) + BitVec.ofNat 64 (4 * nP))
           ((4 * nP + 15) / 16 * 16 - 4 * nP)) := by
-  have e : gZ nP i - 64 - 16 * ([] : List (Nat × H)).length =
+  have e : gZ nP i - 64 - 16 * ([] : List H).length =
       (16 + 16 * i) + (4 * nP + ((4 * nP + 15) / 16 * 16 - 4 * nP)) := by
     simp only [List.length_nil]; unfold gZ; omega
   rw [e, memRegion_split _ (16 + 16 * i) _ (by omega), memRegion_split _ (4 * nP) _ (by omega)]
-  have e1 : b + BitVec.ofNat 64 (64 + 16 * ([] : List (Nat × H)).length) = b + 64#64 := by simp
+  have e1 : b + BitVec.ofNat 64 (64 + 16 * ([] : List H).length) = b + 64#64 := by simp
   have e2 : b + 64#64 + BitVec.ofNat 64 (16 + 16 * i) = b + BitVec.ofNat 64 (80 + 16 * i) := by
     apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
   rw [e1, e2]
@@ -281,7 +279,7 @@ def KRestLbvG (V : KView) (L2 : Lim2) (KR : KeptKRel L2 V) (L : KeptLbv L2 V KR)
     HotCellsPi2 S x.img.tpi ∗
     V.T.cells S x.tv ∗ V.envCells S B x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗
     (ConLecheX86.Prove.Kept.XCells S (KR.xi x.kept) ∗ ConLecheX86.Prove.Kept.PairCells S (KR.pi x.kept) ∗
-      ConLecheX86.Prove.Kept.LGCells S (KR.li x.kept) ∗ T1MCells S (KR.t1m x.kept) ∗ T2MCells S (KR.t2m x.kept) ∗
+      ConLecheX86.F2.Prove.Kept.PairHome.HCells S (KR.hi x.kept) ∗ ConLecheX86.Prove.Kept.LGCells S (KR.li x.kept) ∗ T1MCells S (KR.t1m x.kept) ∗ T2MCells S (KR.t2m x.kept) ∗
       L.krest S B x.kept)
 
 /-- The table comes out of `KRestG`: two equations of the view's own cells, so no word is owned twice. -/
@@ -294,11 +292,11 @@ theorem KRest_splitG (V : KView) (L2 : Lim2) (KR : KeptKRel L2 V) (L : KeptLbv L
 theorem KRest_joinG (V : KView) (L2 : Lim2) (KR : KeptKRel L2 V) (L : KeptLbv L2 V KR) (S B : BitVec 64) (x x' : KImg V)
     (ws' : List (BitVec 64)) (himg : x'.img = x.img) (htv : x'.tv = x.tv) (henv : x'.env = x.env)
     (hhs : x'.hs = x.hs) (hlbv : L.lbvI x'.kept = ⟨(L.lbvI x.kept).base, ws'⟩)
-    (hxi : KR.xi x'.kept = KR.xi x.kept) (hpi : KR.pi x'.kept = KR.pi x.kept)
+    (hxi : KR.xi x'.kept = KR.xi x.kept) (hpi : KR.pi x'.kept = KR.pi x.kept) (hhi : KR.hi x'.kept = KR.hi x.kept)
     (hli : KR.li x'.kept = KR.li x.kept) (ht1 : KR.t1m x'.kept = KR.t1m x.kept)
     (ht2 : KR.t2m x'.kept = KR.t2m x.kept) (hkrest : ∀ S B, L.krest S B x'.kept = L.krest S B x.kept) :
     KRestG V S B x' = (LbvImg.cells ⟨(L.lbvI x.kept).base, ws'⟩ S ∗ KRestLbvG V L2 KR L S B x) := by
-  simp only [KRestG, KRestLbvG, himg, htv, henv, hhs, KR.cells, L.cells, hlbv, hxi, hpi, hli, ht1, ht2, hkrest]
+  simp only [KRestG, KRestLbvG, himg, htv, henv, hhs, KR.cells, L.cells, hlbv, hxi, hpi, hhi, hli, ht1, ht2, hkrest]
   simp only [sepConj_assoc, sepConj_comm, sepConj_left_comm]
 
 theorem kept_atG (V : KView) (L2 : Lim2) (KR : KeptKRel L2 V) (L : KeptLbv L2 V KR) {fe : EnvV} {x : KImg V} {σ : RState}
@@ -309,12 +307,12 @@ theorem kept_atG (V : KView) (L2 : Lim2) (KR : KeptKRel L2 V) (L : KeptLbv L2 V 
       KAcc V S B { x with kept := k } ∧
       ∀ S' B', KRestG V S' B' { x with kept := k } =
         (LbvImg.cells ⟨(L.lbvI x.kept).base, ws⟩ S' ∗ KRestLbvG V L2 KR L S' B' x) := by
-  obtain ⟨k, hkOK, hkGeom, hkXi, hkPi, hkLi, hkT1, hkT2, hkLbv, hkKrest⟩ := L.back ws hrep.2.2.2.2 hlen hok
+  obtain ⟨k, hkOK, hkGeom, hkXi, hkPi, hkHi, hkLi, hkT1, hkT2, hkLbv, hkKrest⟩ := L.back ws hrep.2.2.2.2 hlen hok
   exact ⟨k, ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1, hkOK⟩,
     ⟨hgeo.1, hgeo.2.1, hgeo.2.2.1, hgeo.2.2.2.1, V.keptGeom_trans hgeo.2.2.2.2 hkGeom⟩,
     ⟨hacc.1, hacc.2.1, hacc.2.2.1, hacc.2.2.2.1, V.keptGeom_acc hkGeom hacc.2.2.2.2⟩,
     fun S' B' =>
-      KRest_joinG V L2 KR L S' B' x { x with kept := k } ws rfl rfl rfl rfl hkLbv hkXi hkPi hkLi hkT1 hkT2 hkKrest⟩
+      KRest_joinG V L2 KR L S' B' x { x with kept := k } ws rfl rfl rfl rfl hkLbv hkXi hkPi hkHi hkLi hkT1 hkT2 hkKrest⟩
 
 /-- A `∃∗` in the memory assertion of a `wpS` is a `∀` in front of it. -/
 theorem wpS_sepExistsG {α : Type} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -373,38 +371,39 @@ theorem any_splitG {F : SepProp} {base S : BitVec 64} {st : Store} {m : DataMem}
 
 inductive SCut (W : KView) where
   | slow
-  | go (pre : List (Nat × H)) (j : Nat) (e : H) (σ : RState) (x : KImg (KView.withEnv W)) (φ : Nat)
+  | go (pre : List H) (j : Nat) (e : H) (σ : RState) (x : KImg (KView.withEnv W)) (φ : Nat)
 
 /-- **The registers and the facts at `infer_guard__ggo`**. -/
-def GoPre (n : Nat) (y : KArgs (KView.withEnv W) GA) (t : MachineData) (o : GOpen W) (pre : List (Nat × H))
+def GoPre (n : Nat) (y : KArgs (KView.withEnv W) GArg) (t : MachineData) (o : GOpen W) (pre : List H)
     (j : Nat) (e : H) (σ : RState) (x : KImg (KView.withEnv W)) (φ : Nat) (s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = o.bp W t y.a.i ∧ s.regs.rbp.toBitVec = o.bp W t y.a.i ∧
     s.regs.rbx.toBitVec.toNat = e ∧ s.regs.r12 = t.regs.r12 ∧
     s.df = false ∧ Kept t s ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧
     t.regs.r14.toBitVec = y.S ∧ t.regs.r15.toBitVec = y.B ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
     StackArea y.lo t.regs.rsp.toBitVec ∧ y.lo.toNat + cStackSlack ≤ y.lim.toNat ∧
-    y.lim.toNat ≤ (o.bp W t y.a.i).toNat ∧ y.φ ≤ n ∧ y.φ ≤ fuelTop ∧ y.a.i < 2 ^ 32 ∧
+    y.lim.toNat ≤ (o.bp W t y.a.i).toNat ∧ y.φ ≤ n ∧ y.φ ≤ fuelTop ∧ y.a.i < 2 ^ 32 ∧ y.a.D < 2 ^ 29 ∧
     o.nP = y.a.tb.numParams ∧ o.nP < 2 ^ 32 ∧
     (o.bp W t y.a.i).toNat + 88 + gZ o.nP y.a.i = t.regs.rsp.toBitVec.toNat ∧
     j ≤ y.a.i ∧ pre.length ≤ j ∧
-    checkProjGuardHF2 (K y.fe n y.e) y.fe (y.a.tb.entryH y.a.i) y.a.us y.σ =
-      (goK pre (y.a.i - j) (o.nP + j) e >>= rowsK (K y.fe n y.e) o.gs) σ ∧
-    LiveE σ.store e ∧ (∀ p ∈ pre, LiveE σ.store p.2 ∧ p.1 < 2 ^ 64) ∧ o.g < 2 ^ 32 ∧
+    RunsTo (checkProjGuardHF2 (K y.fe n y.e) y.fe y.a.D (y.a.tb.entryH y.a.i) y.a.us y.σ) y.σ.store.ctx
+      (guardRowsHF2 (askK (K y.fe n y.e) o.gs y.a.D o.nP y.a.i) pre.reverse (y.a.i - j) (y.a.D + o.nP + j) e) σ ∧
+    LiveE σ.store e ∧ (∀ h ∈ pre, LiveE σ.store h) ∧ o.g < 2 ^ 32 ∧
     σ.store.decodeL o.g = some o.gs ∧ Level.zeronessOf o.gs ≠ .never ∧
-    KRep (KView.withEnv W) y.fe x σ ∧ KGeom (KView.withEnv W) y.x x ∧ y.σ.store.Ext σ.store ∧
+    KRep (KView.withEnv W) y.fe x σ ∧ KGeom (KView.withEnv W) y.x x ∧ Grown y.σ.store σ ∧
     φ ≤ y.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σ.store y.x.img x.img ∧ KAcc (KView.withEnv W) y.S y.B y.x
 
 /-- **The memory at `infer_guard__ggo`**: the counter `j` at `8(%rbp)`, the row count at `16(%rbp)`, the rows at
 `64(%rbp)`, the rest of the buffer any bytes. -/
 def GoMemC (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (KView.withEnv W) KR)
-    (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
-    (pre : List (Nat × H)) (j : Nat) (x : KImg (KView.withEnv W)) (φ : Nat) (ws : List (BitVec 64)) : SepProp :=
+    (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
+    (pre : List H) (j : Nat) (x : KImg (KView.withEnv W)) (φ : Nat) (ws : List (BitVec 64)) : SepProp :=
   Body.BFrame ra t ∗
     ((((o.bp W t y.a.i) ↦₆₄ BitVec.ofNat 64 (gZ o.nP y.a.i)) ∗ ((o.bp W t y.a.i + 8#64) ↦₆₄ BitVec.ofNat 64 j) ∗
         ((o.bp W t y.a.i + 16#64) ↦₆₄ BitVec.ofNat 64 pre.length) ∗
         ((o.bp W t y.a.i + 24#64) ↦₆₄ BitVec.ofNat 64 y.a.i) ∗
         ((o.bp W t y.a.i + 32#64) ↦₆₄ BitVec.ofNat 64 o.nP) ∗
-        ((o.bp W t y.a.i + 40#64) ↦₆₄ BitVec.ofNat 64 o.g) ∗ memRegion (o.bp W t y.a.i + 48#64) 16 ∗
+        ((o.bp W t y.a.i + 40#64) ↦₆₄ BitVec.ofNat 64 o.g) ∗ ((o.bp W t y.a.i + 48#64) ↦₆₄ BitVec.ofNat 64 y.a.D) ∗
+        memRegion (o.bp W t y.a.i + 56#64) 8 ∗
         RowCells (o.bp W t y.a.i + 64#64) pre ∗
         memRegion (o.bp W t y.a.i + BitVec.ofNat 64 (64 + 16 * pre.length))
           (gZ o.nP y.a.i - 64 - 16 * pre.length)) ∗
@@ -415,15 +414,15 @@ def GoMemC (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (KVi
 /-- **The memory at `infer_guard__ggo`**: `GoMemC` at SOME admissible words. The cut cannot name the words,
 because the call to `has_loose_bvar` hands the table back with others. -/
 def GoMem (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (KView.withEnv W) KR)
-    (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
-    (pre : List (Nat × H)) (j : Nat) (x : KImg (KView.withEnv W)) (φ : Nat) (st : Store) : SepProp :=
+    (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
+    (pre : List H) (j : Nat) (x : KImg (KView.withEnv W)) (φ : Nat) (st : Store) : SepProp :=
   ∃∗ ws : List (BitVec 64),
     ⌜ws.length = lbvWords ∧ LbvImg.OK ⟨(L.lbvI x.kept).base, ws⟩ st⌝ ∗
       GoMemC W L2 KR L y R ra t o pre j x φ ws
 
 /-- The cut table of part SLOW. -/
 def scuts (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (KView.withEnv W) KR) (n : Nat)
-    (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W) :
+    (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W) :
     Cuts (SCut W) where
   lab
     | .slow => "infer_guard__gslow"
@@ -442,10 +441,10 @@ def scuts (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (KVie
 theorem r_slow (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (KView.withEnv W) KR) {k : Nat}
     (hk : XInfixAt InferGuard.code k) (n : Nat) {ni : Nat} (hni : ni + 512 ≤ cStackSlack)
     (hil : (instListI (KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst_list"))
-    (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W) :
+    (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W) :
     (scuts W K L2 KR L n y R ra t o).Region ((guardC2 W K n).Outcome 0 y R ra t) .slow := by
   xenter hk
-  obtain ⟨hsp, hbp, h13, h12, hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hφn, hφt, hi32, hnP, hnP32,
+  obtain ⟨hsp, hbp, h13, h12, hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hφn, hφt, hi32, hD29, hnP, hnP32,
     hlen, hmod, hlr, hlacc, hg32, hdg, hzn, hrep, hgeo, hext, hφ, hext_pk, hacc⟩ := hpre
   have htl := t.regs.rsp.toBitVec.isLt
   have hgZb : gZ o.nP y.a.i < 2 ^ 40 := by unfold gZ; omega
@@ -540,10 +539,11 @@ theorem r_slow (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 
     xcut (.go [] 0 r' σ1 x1 φ1)
     case pre =>
       refine ⟨hsp, hbp, zx32 hax1' hr'32, h12, rfl, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hφn, hφt,
-        hi32, hnP, hnP32, hnw, Nat.zero_le _, Nat.le_refl _, ?_, hlv1, fun p hp => absurd hp List.not_mem_nil,
-        hg32, ConLecheX86.Link.decodeL_ext hext1 hdg, hzn, hrep1, hgeo.trans hgeo1, hext.trans hext1,
-        Nat.le_trans hφ1 hφ, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), hacc⟩
-      rw [hmod, slowK_go, bind_assoc, run_bind_ok hm1', Nat.sub_zero, Nat.add_zero]
+        hi32, hD29, hnP, hnP32, hnw, Nat.zero_le _, Nat.le_refl _, ?_, hlv1, fun p hp => absurd hp List.not_mem_nil,
+        hg32, ConLecheX86.Link.decodeL_ext hext1 hdg, hzn, hrep1, hgeo.trans hgeo1, hext.step hext1,
+        Nat.le_trans hφ1 hφ, (KPadsKept.transC hext.extC (.of_ext hext1) hext_pk hext1_pk), hacc⟩
+      rw [Nat.sub_zero, Nat.add_zero]
+      exact RunsTo.bind (c := instListHF2 o.r o.acc) hmod hm1' hext1
     case mem =>
       have hm2 := sat_weakenG hm (by xent)
         (words32_regionG (o.acc.reverse.map (BitVec.ofNat 32)) s.regs.r13.toBitVec (by simp; omega))
@@ -552,7 +552,7 @@ theorem r_slow (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 
       simp only [GoMem]
       refine mem_anyG (L.lbvI x1.kept).ws ⟨(L.ok hrep1.2.2.2.2).1, (L.ok hrep1.2.2.2.2).2.2⟩ ?_
       simp only [GoMemC, RowCells]
-      rw [← hbp, buf_joinG _ _ _ hi32 hnP32, ← hac, hB', res_splitG]
+      rw [← hbp, buf_joinG _ _ _ hi32 hnP32, ← hac, hB']
       simp only [List.length_nil]
       exact SepProp.Satisfies.mono (by xent) hm2
     case meas => omega
@@ -563,17 +563,17 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
     (hk : XInfixAt InferGuard.code k) (n : Nat) {nf nn : Nat}
     (hnf : nf + 512 ≤ cStackSlack) (hnn : nn + 512 ≤ cStackSlack)
     (hlb : hasLooseBVarC.Meets 0 (Kraken.Labels.label! "has_loose_bvar"))
-    (hfv : (mkFVarI (KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hcf : CtxFree (KView.withEnv W)) (hfv : (ctxOpenK (KView.withEnv W) opF2 nf).Meets 0 (Kraken.Labels.label! "ctx_open"))
     (hi1 : (inst1I (KView.withEnv W) nn).Meets 0 (Kraken.Labels.label! "inst1_m"))
-    (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
-    (hrows : RowsGoal W K n y R ra t) (pre : List (Nat × H)) (j : Nat) (e : H) (σ : RState)
+    (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData) (o : GOpen W)
+    (hrows : RowsGoal W K n y R ra t) (pre : List H) (j : Nat) (e : H) (σ : RState)
     (x : KImg (KView.withEnv W)) (φ : Nat) :
     (scuts W K L2 KR L n y R ra t o).Region ((guardC2 W K n).Outcome 0 y R ra t) (.go pre j e σ x φ) := by
   xenter hk
   simp only [GoMem]
   refine wpS_sepExistsG (fun ws => wpS_pureLG (fun hws => ?_))
   obtain ⟨hwlen, hwok⟩ := hws
-  obtain ⟨hsp, hbp, hbx, h12, hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hφn, hφt, hi32, hnP, hnP32,
+  obtain ⟨hsp, hbp, hbx, h12, hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hφn, hφt, hi32, hD29, hnP, hnP32,
     hnw, hji, hpl, hmod, hle, hlpre, hg32, hdg, hzn, hrep, hgeo, hext, hφ, hext_pk, hacc⟩ := hpre
   have hB' : y.B = s.regs.r15.toBitVec := by rw [h15, hB]
   have hS' : y.S = s.regs.r14.toBitVec := by rw [h14, hS]
@@ -588,7 +588,8 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
         ((s.regs.rbp.toBitVec + 16#64) ↦₆₄ BitVec.ofNat 64 pre.length) ∗
         ((s.regs.rbp.toBitVec + 24#64) ↦₆₄ BitVec.ofNat 64 y.a.i) ∗
         ((s.regs.rbp.toBitVec + 32#64) ↦₆₄ BitVec.ofNat 64 o.nP) ∗
-        ((s.regs.rbp.toBitVec + 40#64) ↦₆₄ BitVec.ofNat 64 o.g) ∗ memRegion (s.regs.rbp.toBitVec + 48#64) 16 ∗
+        ((s.regs.rbp.toBitVec + 40#64) ↦₆₄ BitVec.ofNat 64 o.g) ∗ ((s.regs.rbp.toBitVec + 48#64) ↦₆₄ BitVec.ofNat 64 y.a.D) ∗
+        memRegion (s.regs.rbp.toBitVec + 56#64) 8 ∗
         RowCells (s.regs.rbp.toBitVec + 64#64) pre ∗
         memRegion (s.regs.rbp.toBitVec + BitVec.ofNat 64 (64 + 16 * pre.length))
           (gZ o.nP y.a.i - 64 - 16 * pre.length)) ∗
@@ -598,7 +599,7 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
   · simp only [GoMemC]
     rw [hbp, hsp, ← hB', ← hS']
     xent
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [← hB']; exact (hacc.of_geom hgeo).1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [← hB']; exact (hacc.of_geom hgeo).1.2.1
   obtain ⟨he0, he3, hwl, -, he32⟩ := live_factsG hrep.1 hle
   have hbxl : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.us.length := by rw [hbx]; exact he3
   have hbx32 : s.regs.rbx.toBitVec.toNat < 2 ^ 32 := by rw [hbx]; exact he32
@@ -613,12 +614,17 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
   xstep 1
   xstep 1
   rw [hbx]
-  xrun hk stops ["infer_guard__gcheck"]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hBw (fun hUg => ?_)
+  obtain ⟨rg1, ag1⟩ := hUg.unit s.regs.rbx.toBitVec 4 1 rfl (by omega)
+  obtain ⟨rg2, ag2⟩ := hUg.unit s.regs.rbx.toBitVec 8 2 rfl (by omega)
+  xstep 5
   ·
     xend
     rw [guardC2_outcome]
     exact rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 hdf hkept (end_anyG hm (by xent))
+  rotate_left
   ·
+    xrun hk
     rename_i h7 hjne _
     obtain ⟨dom, body, rfl⟩ := tag_eq7G hok.arena hv0 h7
     have hpw := pi_wordG hok.arena hv0
@@ -657,7 +663,7 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
       obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.1 hlbd
       exact ConLecheX86.Link.decodeE_isSome_of_view hok.wf hvb
     case hacc =>
-      refine ⟨RdOK.of_wr hBw, ?_, harea8, hlaccS⟩
+      refine ⟨hBw, ?_, harea8, hlaccS⟩
       show RdOK (s.regs.r14.toBitVec + 56#64) 8
       rw [← hS']
       exact RdOK.within_wr (hacc.of_geom hgeo).1.1 (by simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
@@ -676,15 +682,17 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
       simp only [hasLooseBVarC, lbvReadC, post_eq, RdCells, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64] at hax ⊢
       have hax' : s1.regs.rax.toBitVec.toNat = b.toNat := hax
-      xrun hk
+      refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hBw (fun hUh => ?_)
+      obtain ⟨rh1, ah1⟩ := hUh.unit s.regs.rbx.toBitVec 4 1 rfl (by omega)
+      obtain ⟨rh2, ah2⟩ := hUh.unit s.regs.rbx.toBitVec 8 2 rfl (by omega)
+      xstep 5
+      rotate_left
       ·
         rename_i _ hz _ _
         have hbt := resB_true hax' hz
         subst hbt
         have hZ16 : 16 ≤ gZ o.nP y.a.i - 64 - 16 * pre.length := by omega
         rw [row_carve s.regs.rbp.toBitVec pre.length _ hZ16 (by omega)]
-        have hw64 : WrOK (s.regs.rbp.toBitVec + BitVec.ofNat 64 pre.length <<< 4 + 64#64) 8 := hwbp.within (by
-          rw [shl4G]; simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
         have hw72 : WrOK (s.regs.rbp.toBitVec + BitVec.ofNat 64 pre.length <<< 4 + 72#64) 4 := hwbp.within (by
           rw [shl4G]; simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
         xrun hk
@@ -701,8 +709,10 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
         obtain ⟨hwTl, hwTo⟩ := hwT
         obtain ⟨kwT, hrepT, hgeoT, haccT, hjoinT⟩ :=
           kept_atG (KView.withEnv W) L2 KR L hrep (hacc.of_geom hgeo) hgeo wsT hwTl hwTo
-        xcallK2 hfv with (⟨y.S, y.B, y.fe, { x with kept := kwT }, σ, φ, y.e, y.lo, y.lim,
-            (⟨o.nP + j, dom⟩ : NH)⟩ : KArgs (KView.withEnv W) NH) (frame := F1)
+        xcallKF2 hfv with (⟨y.S, y.B, y.fe, { x with kept := kwT }, σ, φ, y.e, y.lo, y.lim,
+            (⟨y.a.D + o.nP + j, dom, true⟩ : OA)⟩ : KArgs (KView.withEnv W) OA) (frame := F1)
+        case hxi => trivial
+        case hxf => exact AfterOne.first _ _
         case hmem =>
           simp only [KAt, KCells_eqG, hjoinT y.S y.B, KnotWords, LimitCell]
           rw [← hB', ← hS', area_split8G hlo8]
@@ -710,8 +720,8 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
         case h14 => exact hS'.symm
         case h15 => exact hB'.symm
         case hregs =>
-          refine ⟨?_, ?_, hld⟩
-          · show (BitVec.ofNat 64 (o.nP + j)).toNat = o.nP + j
+          refine ⟨?_, ?_, ⟨fun _ => rfl, fun _ => rfl⟩, hld⟩
+          · show (BitVec.ofNat 64 (y.a.D + (o.nP + j))).toNat = y.a.D + o.nP + j
             rw [BitVec.toNat_ofNat]; omega
           · show (BitVec.setWidth 64 (BitVec.ofNat 32 dom)).toNat = dom
             rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
@@ -735,22 +745,27 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
           have hX2_pk := hext2_pk
           have hG2 : KGeom (KView.withEnv W) y.x x2 := hgeoT.trans hgeo2
           have hΦ2 : φ2 ≤ y.φ := Nat.le_trans hφ2 hφ
-          have hm2' : mkEF2 (.fvar (o.nP + j) dom) σ = .ok (v, σ2) := hm2
+          have hm2' : openC opF2 (y.a.D + o.nP + j) dom true σ = .ok (v, σ2) := hm2
+          have hrun := RunsTo.opened (hmod.same (by
+            rw [show y.a.i - j = (y.a.i - (j + 1)) + 1 by omega]; exact goRows_row hv0 hm1)) openOK_opF2 (hcf.strict hrep) hrep.1.wf2 hld hm2'
+          have hrepo := hcf.rep (ctxAt (y.a.D + o.nP + j) v σ.store.ctx) hrep2
           obtain ⟨hax2, hlv2⟩ := hres2
           have hax2' : s2.regs.rax.toBitVec.toNat = v := hax2
           have hv2 := hX2.viewE? hv0
           have hpw2 := pi_wordG hrep2.1.arena hv2
           obtain ⟨-, he3', -, -, -⟩ := live_factsG hrep2.1 (hle.ext hX2)
           have hbxl2 : s.regs.rbx.toBitVec.toNat + 3 ≤ x2.img.us.length := by rw [hbx]; exact he3'
-          have hBw2 : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
+          have hBw2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
             rw [← hB']; exact (hacc.of_geom hG2).1.2.1
           have hv32 : v < 2 ^ 32 := hlv2.lt32 hrep2.1.wf
           simp only [KAt, KCells_eqG]
           rw [hB']
+          refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x2.img.us) (by xent) hBw2 (fun hUi => ?_)
+          obtain ⟨ri2, ai2⟩ := hUi.unit s.regs.rbx.toBitVec 8 2 rfl (by omega)
           xrun hk
           have hlo1 : y.lo.toNat + nn + 8 ≤ s.regs.rsp.toBitVec.toNat := by
             rw [hspN]; unfold cStackSlack at hlo hnn; omega
-          xcallK2 hi1 with (⟨y.S, y.B, y.fe, x2, σ2, φ2, y.e, y.lo, y.lim, (⟨body, v, 0⟩ : HHN)⟩ :
+          xcallK2 hi1 with (⟨y.S, y.B, y.fe, x2, putCtx σ2 (ctxAt (y.a.D + o.nP + j) v σ.store.ctx), φ2, y.e, y.lo, y.lim, (⟨body, v, 0⟩ : HHN)⟩ :
               KArgs (KView.withEnv W) HHN) (frame := F2)
           case hmem =>
             simp only [KAt, KCells_eqG]
@@ -759,10 +774,10 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
           case h14 => exact hS'.symm
           case h15 => exact hB'.symm
           case hregs =>
-            refine ⟨?_, zx32 hax2' hv32, rfl, hlbd.ext hX2, hlv2⟩
+            refine ⟨?_, zx32 hax2' hv32, rfl, (show LiveE σ2.store body from hlbd.ext hX2), hlv2⟩
             show (BitVec.setWidth 64 (x2.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = body
             rw [hbx]; exact unit_val hpw2.2 hb32
-          case hrep => exact hrep2
+          case hrep => exact hrepo
           case hn => exact Nat.le_trans hΦ2 hφt
           case htop => exact Nat.le_trans hΦ2 hφt
           case hlo => exact hlo
@@ -778,50 +793,52 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
               rw [guardC2_outcome]; exact rmC.out_end_of _ hg' h14 h15 hkept (end_anyG hm' (by xent))))
           case hret =>
             intro s3 b' σ3 x3 φ3 hm3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
-            have hX3 : σ2.store.Ext σ3.store := hext3
-            have hX3_pk := hext3_pk
-            have hm3' : inst1HF2 body v 0 σ2 = .ok (b', σ3) := hm3
+            have hX3 : (putCtx σ2 (ctxAt (y.a.D + o.nP + j) v σ.store.ctx)).store.Ext σ3.store := hext3
+            have hm3' : inst1HF2 body v 0 (putCtx σ2 (ctxAt (y.a.D + o.nP + j) v σ.store.ctx)) = .ok (b', σ3) := hm3
             obtain ⟨hax3, hlv3⟩ := hres3
             have hax3' : s3.regs.rax.toBitVec.toNat = b' := hax3
             have hb'32 : b' < 2 ^ 32 := hlv3.lt32 hrep3.1.wf
             simp only [KAt, KCells_eqG]
             xrun hk
-            have hX03 : σ.store.Ext σ3.store := hX2.trans hX3
-            have hX03_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX2 hX3 hX2_pk hX3_pk)
-            xcut (.go (pre ++ [(o.nP + j, dom)]) (j + 1) b' σ3 x3 φ3)
+            have hXo : ExtC σ.store (putCtx σ2 (ctxAt (y.a.D + o.nP + j) v σ.store.ctx)).store := (ExtC.of_ext hX2).withCtx _
+            have hX03 : ExtC σ.store σ3.store := hXo.snoc hX3
+            have hX03_pk : KPadsKept σ.store σ3.store x.img x3.img := KPadsKept.transC hXo (.of_ext hX3) hX2_pk hext3_pk
+            have hdg3 : σ3.store.decodeL o.g = some o.gs := ConLecheX86.Link.decodeL_ext hX3 ((decodeL_put _ _).trans (ConLecheX86.Link.decodeL_ext hX2 hdg))
+            xcut (.go (pre ++ [dom]) (j + 1) b' σ3 x3 φ3)
             case pre =>
               refine ⟨hsp, hbp, zx32 hax3' hb'32, h12, rfl, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hφn, hφt,
-                hi32, hnP, hnP32, hnw, by omega, by rw [List.length_append, List.length_singleton]; omega, ?_, hlv3,
-                ?_, hg32, ConLecheX86.Link.decodeL_ext hX03 hdg, hzn, hrep3, hG2.trans hgeo3,
-                (hext.trans hX2).trans hX3, Nat.le_trans hφ3 hΦ2, (ConLecheX86.F2.Prove.F7.KPadsKept.trans (hext.trans hX2) hX3 (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hX2 hext_pk hX2_pk) hX3_pk), hacc⟩
-              · rw [hmod, show y.a.i - j = (y.a.i - (j + 1)) + 1 by omega, run_bind_congr (goK_row hv0 hm1),
-                  bind_assoc, run_bind_ok hm2', bind_assoc, run_bind_ok hm3', ← Nat.add_assoc]
+                hi32, hD29, hnP, hnP32, hnw, by omega, by rw [List.length_append, List.length_singleton]; omega, ?_, hlv3,
+                ?_, hg32, hdg3, hzn, hrep3, hG2.trans hgeo3,
+                ((hext.step hX2).put _).step hX3, Nat.le_trans hφ3 hΦ2, KPadsKept.transC hext.extC hX03 hext_pk hX03_pk, hacc⟩
+              · rw [List.reverse_append, ← Nat.add_assoc]
+                exact RunsTo.bind (c := inst1HF2 body v) hrun hm3' hX3
               · intro p hp
                 rcases List.mem_append.1 hp with hp | hp
-                · exact ⟨(hlpre p hp).1.ext hX03, (hlpre p hp).2⟩
-                · rw [List.mem_singleton] at hp; subst hp; exact ⟨hld.ext hX03, by show o.nP + j < 2 ^ 64; omega⟩
+                · exact LiveE.extC (hlpre p hp) hX03
+                · rw [List.mem_singleton] at hp; subst hp; exact LiveE.extC hld hX03
             case mem =>
-              rw [BitVec.ofNat_add_ofNat, hspN] at hm
+              rw [BitVec.ofNat_add_ofNat, hspN, show BitVec.ofNat 64 pre.length + 1#64 = BitVec.ofNat 64 (pre.length + 1) from BitVec.ofNat_add_ofNat ..] at hm
               rw [KRest_splitG (KR := KR) (L := L)] at hm
               simp only [GoMem]
               refine mem_anyG (L.lbvI x3.kept).ws ⟨(L.ok hrep3.2.2.2.2).1, (L.ok hrep3.2.2.2.2).2.2⟩ ?_
               simp only [GoMemC]
-              rw [← hbp, ← row_close s.regs.rbp.toBitVec pre (o.nP + j) dom]
+              rw [← hbp, ← row_close s.regs.rbp.toBitVec pre dom]
               simp only [List.length_append, List.length_singleton]
               rw [show gZ o.nP y.a.i - 64 - 16 * (pre.length + 1) = gZ o.nP y.a.i - 64 - 16 * pre.length - 16 by
                 omega]
               xsep hm
             case meas => omega
       ·
+        xrun hk
         rename_i _ hz
         have hbf := resB_false hax' hz
         subst hbf
         xcut (.go pre (j + 1) body σ x φ)
         case pre =>
-          refine ⟨hsp, hbp, hrsi, h12, rfl, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hφn, hφt, hi32, hnP,
+          refine ⟨hsp, hbp, hrsi, h12, rfl, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hφn, hφt, hi32, hD29, hnP,
             hnP32, hnw, by omega, by omega, ?_, hlbd, hlpre, hg32, hdg, hzn, hrep, hgeo, hext, hφ, hext_pk, hacc⟩
-          rw [hmod, show y.a.i - j = (y.a.i - (j + 1)) + 1 by omega, ← Nat.add_assoc]
-          exact run_bind_congr (goK_skip hv0 hm1)
+          rw [← Nat.add_assoc]
+          exact hmod.same (by rw [show y.a.i - j = (y.a.i - (j + 1)) + 1 by omega]; exact goRows_skip hv0 hm1)
         case mem =>
           rw [BitVec.ofNat_add_ofNat, hspN, ← hB', ← hS'] at hm
           obtain ⟨wsF, hwFl, hwFo, hm⟩ := any_splitG (SepProp.Satisfies.mono
@@ -833,6 +850,9 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
           xsep hm
         case meas => omega
   ·
+    intro m0 hm0
+    xgoto hk hm0
+    xstep 4
     rename_i h7 hjeq _ _
     obtain ⟨dom, body, rfl⟩ := tag_eq7G hok.arena hv0 h7
     have hpw := pi_wordG hok.arena hv0
@@ -845,8 +865,6 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
     have hZ16 : 16 ≤ gZ o.nP y.a.i - 64 - 16 * pre.length := by omega
     rw [row_carve s.regs.rbp.toBitVec pre.length _ hZ16 (by omega)]
     have htl := t.regs.rsp.toBitVec.isLt
-    have hw64 : WrOK (s.regs.rbp.toBitVec + BitVec.ofNat 64 pre.length <<< 4 + 64#64) 8 := hwbp.within (by
-      rw [shl4G]; simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
     have hw72 : WrOK (s.regs.rbp.toBitVec + BitVec.ofNat 64 pre.length <<< 4 + 72#64) 4 := hwbp.within (by
       rw [shl4G]; simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
     xrun hk stops ["infer_guard__gcheck"]
@@ -854,26 +872,26 @@ theorem r_go (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (K
     have hrd : x.img.us.getD (s.regs.rbx.toBitVec.toNat + 1) 0#32 =
         BitVec.ofNat 32 dom := by
       rw [hbx]; exact hpw.1
-    have hcnt : BitVec.ofNat 64 pre.length + 1#64 = BitVec.ofNat 64 (pre ++ [(o.nP + y.a.i, dom)]).length := by
+    have hcnt : BitVec.ofNat 64 pre.length + 1#64 = BitVec.ofNat 64 (pre ++ [dom]).length := by
       rw [List.length_append, List.length_singleton]
       apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    rw [hrd, hcnt, BitVec.ofNat_add_ofNat] at hm'
+    rw [hrd, hcnt] at hm'
     refine runs_trans (hrows { o with σ := σ, x := { x with kept := kw }, φ := φ }
-        (pre ++ [(o.nP + y.a.i, dom)]) _ ?_ m' ?_)
+        (pre ++ [dom]) _ ?_ m' ?_)
       (fun st hst => Runs.done (Or.inl hst))
-    · refine ⟨hsp, hbp, h12, hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hφn, hφt, hi32, hnP, hnP32,
+    · refine ⟨hsp, hbp, h12, hdf, hkept, h14, h15, hS, hB, hal, harea, hlo, hlim, hφn, hφt, hi32, hD29, hnP, hnP32,
         ?_, ?_, ?_, hg32, hdg, hzn, hrep', hgeo', hext, hφ, hext_pk, hacc⟩
       · rw [List.length_append, List.length_singleton]; omega
-      · rw [hmod, Nat.sub_self, run_bind_ok (goK_last hv0)]; rfl
+      · exact hmod.same (by rw [Nat.sub_self, goRows_last hv0, List.reverse_cons, List.reverse_reverse])
       · intro p hp
         rcases List.mem_append.1 hp with hp | hp
         · exact hlpre p hp
-        · rw [List.mem_singleton] at hp; subst hp; exact ⟨hld, by omega⟩
+        · rw [List.mem_singleton] at hp; subst hp; exact hld
     · refine SepProp.Satisfies.mono ?_ hm'
       simp only [RowsMem]
       rw [show GOpen.bp W t y.a.i { o with σ := σ, x := { x with kept := kw }, φ := φ } =
             s.regs.rbp.toBitVec from hbp.symm,
-        ← row_close s.regs.rbp.toBitVec pre (o.nP + y.a.i) dom, KCells_eqG, hjoinw y.S y.B, ← hB', ← hS',
+        ← row_close s.regs.rbp.toBitVec pre dom, KCells_eqG, hjoinw y.S y.B, ← hB', ← hS',
         ← hspN]
       simp only [List.length_append, List.length_singleton]
       rw [show gZ o.nP y.a.i - 64 - 16 * (pre.length + 1) = gZ o.nP y.a.i - 64 - 16 * pre.length - 16 by omega]
@@ -886,15 +904,15 @@ theorem slow_runs (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv 
     (hni : ni + 512 ≤ cStackSlack) (hnf : nf + 512 ≤ cStackSlack) (hnn : nn + 512 ≤ cStackSlack)
     (hil : (instListI (KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst_list"))
     (hlb : hasLooseBVarC.Meets 0 (Kraken.Labels.label! "has_loose_bvar"))
-    (hfv : (mkFVarI (KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hCF : CtxFree (KView.withEnv W)) (hco : (ctxOpenC (KView.withEnv W) nf).Meets 0 (Kraken.Labels.label! "ctx_open"))
     (hi1 : (inst1I (KView.withEnv W) nn).Meets 0 (Kraken.Labels.label! "inst1_m"))
-    (y : KArgs (KView.withEnv W) GA) (R : SepProp) (ra : Int64) (t : MachineData)
+    (y : KArgs (KView.withEnv W) GArg) (R : SepProp) (ra : Int64) (t : MachineData)
     (hrows : RowsGoal W K n y R ra t) : SlowGoal W K n y R ra t := by
   intro o s hpre m hmem
   exact (scuts W K L2 KR L n y R ra t o).runs_label
     (fun
       | .slow => r_slow W K L2 KR L hk n hni hil y R ra t o
-      | .go pre j e σ x φ => r_go W K L2 KR L hk n hnf hnn hlb hfv hi1 y R ra t o hrows pre j e σ x φ)
+      | .go pre j e σ x φ => r_go W K L2 KR L hk n hnf hnn hlb hCF hco hi1 y R ra t o hrows pre j e σ x φ)
     .slow rfl (s := { s with dmem := m }) hpre hmem
 
 end Slow

@@ -52,19 +52,29 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
-open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC inferC defeqC
+open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 
 namespace ConLecheX86.F2.Prove.F11.G4.Part144.MinorTy
 open_if_ns ConLecheX86.Prove.F11.G4.Part144.MinorTy
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.Part144 ConLecheX86.Prove.F11.G4.Part144.MinorTy
 
-open ConLecheX86.Prove.F11.G4.P6 hiding mtC pbC
+open ConLecheX86.Prove.F11.G4.P6
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4 ConLecheX86.F2.Prove.F11.G4.P6
 open_if_ns ConLecheX86.Prove.F11.G4.Part144.Mt
 open_if_ns ConLecheX86.F2.Prove.F11.G4.Part144.Mt
 
 variable [XHost] (T : TierI)
+
+/-- The load of the upper half of a read-only word, stated before the step that makes it. -/
+theorem wpS_hiRO {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {a ea v : BitVec 64} (h : P ⊢ (a ↦₆₄ᵣ v) ∗ F) (he : ea = a + 4#64) (hacc : RdOK ea 4)
+    (k : MemRd (Satisfies P) ea .W32 (BitVec.setWidth 32 (v >>> 32)) → RdOK ea 4 → wpS p Q E s (Satisfies P)) :
+    wpS p Q E s (Satisfies P) := by
+  refine k ?_ hacc
+  subst he
+  have h1 := MemRd.of_pts64RO_at (w := .W32) (off := 4) h (by decide)
+  rwa [wordOfBytes_bytesW64 _ _ _ (by decide)] at h1
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -125,7 +135,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
     ConLecheX86.WordArrays.wordsRO_split _ (cw.drop 1) 0 (by omega), ← hdi, ← hdx]
   simp only [cellsDown, sepConj_emp, sepConj_assoc, getD_drop']
   xnormt
-  xrun hk
+  xstep 11
+  refine wpS_hiRO (a := s.regs.rdi.toBitVec) (ea := s.regs.rdi.toBitVec + 4#64) (v := a.a.q.gw.getD 0 0#64) (by xent) (by bv_omega) (RdOK.within hgrd' (by bv_omega)) (fun hrd hac => ?_)
+  xstep 2
+  clear hrd hac
   xcallI htm with (⟨a.S, a.B, a.fe, a.x, a.σ, a.φ, a.lo, a.lim, a.rb, a.rt, a.rl,
       ⟨gMS a.a.q.gw, a.a.g.cls, a.a.c⟩⟩ : IArgs T P1.TmA) (frame := F1)
   case hmem =>
@@ -181,7 +194,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
         exact (ConLecheX86.Prove.F11.G4.Part144.MinorTy.sat_pure_mtE (by
           conv => lhs; simp only [if_neg hc, sepConj_assoc, sepConj_pure_left_comm]
           exact entails_refl _) hmm).1
-    xrun hk
+    xstep 1
+    refine wpS_hiRO (a := s.regs.rdx.toBitVec) (ea := s.regs.rdx.toBitVec + 4#64) (v := cw.getD 0 0#64) (by xent) (by bv_omega) (RdOK.within hcrd' (by bv_omega)) (fun hrd hac => ?_)
+    xstep 3
+    clear hrd hac
     xcallI hop with (⟨a.S, a.B, a.fe, x1, σ1, φ1, a.lo, a.lim, a.rb, rt1, a.rl,
         ⟨a.a.x.nF, a.a.x.tyD, a.a.d⟩⟩ : IArgs T OpA) (frame := F2)
     case hmem =>
@@ -230,7 +246,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
       | none =>
         have hz : (afterCall s s2).regs.rax.toBitVec.toNat = 0 := hres2
         simp only [afterCall] at hz
-        xrun hk
+        xstep 2
+        rotate_right 1
+        all_goals try (show X86WP.ExitS _ _ _ _; xrun hk)
         ·
           rename_i hne
           refine absurd (show BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 from
@@ -298,8 +316,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
             omega
           rw [hd, List.length_map]
           omega
-        xrun hk
+        xstep 5
+        rotate_right 1
+        all_goals try (show X86WP.ExitS _ _ _ _; xrun hk)
         ·
+          refine wpS_hiRO (a := s.regs.rdx.toBitVec) (ea := s.regs.rdx.toBitVec + 4#64) (v := cw.getD 0 0#64) (by xent) (by bv_omega) (RdOK.within hcrd' (by bv_omega)) (fun hrd hac => ?_)
+          refine wpS_hiRO (a := s.regs.rdx.toBitVec + 8#64) (ea := s.regs.rdx.toBitVec + 12#64) (v := cw.getD 1 0#64) (by xent) (by bv_omega) (RdOK.within hcrd' (by bv_omega)) (fun hrd1 hac1 => ?_)
+          xstep 2
+          clear hrd hac hrd1 hac1
           xcallIL (fun x v s rt rt' => by
               cases v with
               | none => exact SepProp.NoRO.pure _
@@ -387,7 +411,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
             | none =>
               have hz : (afterCall s s3).regs.rax.toBitVec = 0#64 := hres3.1
               simp only [afterCall] at hz
-              xrun hk
+              xstep 2
+              rotate_right 1
+              all_goals try (show X86WP.ExitS _ _ _ _; xrun hk)
               ·
                 have h0 : BitVec.setWidth 32 s3.regs.rax.toBitVec = 0#32 := by
                   rw [hz]; first | rfl | decide | simp
@@ -426,8 +452,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
                 rw [BitVec.toNat_sub, BitVec.toNat_ofNat, hsub136]
                 omega
               have hnF32 : a.a.x.nF < 2 ^ 32 := by rw [← hcok.nf]; exact (hi32 cw 0).isLt
-              xrun hk
+              xstep 3
+              rotate_right 1
+              all_goals try (show X86WP.ExitS _ _ _ _; xrun hk)
               ·
+                refine wpS_hiRO (a := s.regs.rdx.toBitVec) (ea := s.regs.rdx.toBitVec + 4#64) (v := cw.getD 0 0#64) (by xent) (by bv_omega) (RdOK.within hcrd' (by bv_omega)) (fun hrd hac => ?_)
+                xstep 2
+                clear hrd hac
                 xcallRe hal with (⟨a.rb, rt3, a.rl⟩ : AllocArgs)
                 case room => exact (s.regs.rsp.toBitVec - 136#64).toNat - a.lo.toNat
                 case hroom => rw [hsub136]; omega

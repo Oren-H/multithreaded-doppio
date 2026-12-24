@@ -120,6 +120,14 @@ theorem wpS_pure_in4' {φ : Prop} {p : Program} {Q : MachineData → Prop} {E : 
     wpS p Q E s (Satisfies (A ∗ B ∗ C ∗ (D ∗ (⌜φ⌝ ∗ E')) ∗ G ∗ F)) :=
   fun m hm => let ⟨hφ, hm'⟩ := sat_pure_in4' hm; h hφ m hm'
 
+/-- The access of the 8 bytes at unit `idx + c / 4` of the arena, `c(%a,%idx,4)`, stays in the arena. -/
+theorem units_acc {a idx : BitVec 64} {n c : Nat} (h : RdOK a (4 * n)) (hi : idx.toNat < 2 ^ 32)
+    (hb : idx.toNat + c / 4 + 1 < n) (hc : c % 4 = 0) (hc' : c < 2 ^ 32) :
+    RdOK (a + idx * 4#64 + BitVec.ofNat 64 c) 8 := by
+  refine h.within ?_
+  rw [show a + idx * 4#64 + BitVec.ofNat 64 c - a = idx * 4#64 + BitVec.ofNat 64 c by bv_omega]
+  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; omega
+
 set_option maxHeartbeats 8000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     (hstrip : (stripPisBodyIC T nd).Meets 0 (Kraken.Labels.label! "ib_strip_pis_body"))
@@ -209,7 +217,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_))
     · rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1
     · rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2
-    · repeat (first | exact hm' | apply any_absorb)
+    · repeat (first | (with_reducible exact hm') | apply any_absorb)
   case hret =>
     intro s1 v1 σ1 x1 φ1 rt1 hM1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1
     dsimp only at hM1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1
@@ -219,7 +227,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     rw [kcells_at (B' := s.regs.r15.toBitVec) (by rw [h15])]
     rcases r1 with _ | ⟨ds, h⟩
     · have hrax : s1.regs.rax.toBitVec.toNat = 0 := hres1
-      xrun hk
+      xstep 2
       case ht =>
         xcut (.plain ⟨σ1, x1, φ1, rt1⟩)
         · refine ⟨⟨?_, h14', h15', rfl, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal⟩,
@@ -250,7 +258,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       dsimp only [Handle] at hb3 hlt32 hsp1 hrax'
       have hb : s1.regs.rax.toBitVec.toNat + 3 ≤ x1.img.us.length := by rw [hrax']; exact hb3
       have hrdB : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-        rw [h15]; exact RdOK.of_wr hka1.1.2.1
+        rw [h15]; exact hka1.1.2.1
       xrun hk
       case ht =>
         rename_i hz
@@ -312,7 +320,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_))
         · rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1
         · rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2
-        · repeat (first | exact hm' | apply any_absorb)
+        · repeat (first | (with_reducible exact hm') | apply any_absorb)
       case hret =>
         intro s2 v2 σ2 x2 φ2 hM2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
         dsimp only at hM2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
@@ -332,9 +340,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         have hb2 : s2.regs.rdx.toBitVec.toNat + 3 ≤ x2.img.us.length := by rw [hrdx2']; exact hb32
         have hka2 := hka1.of_geom hgeo2
         have hrdB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
-          rw [h15]; exact RdOK.of_wr hka2.1.2.1
+          rw [h15]; exact hka2.1.2.1
         rw [kcells_at (B' := s.regs.r15.toBitVec) (by rw [h15])]
-        xrun hk
+        xstep 2
         case ht =>
           rename_i hb4
           rw [hrdx2'] at hb4
@@ -368,7 +376,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         have hu4 : (Node.e (.const cn us)).units = 8 := by simp [Node.units, Node.small, Node.words]
         have hb24 : s2.regs.rdx.toBitVec.toNat + 3 < x2.img.us.length := by
           rw [hrdx2']; have := hsp2.2; rw [hu4] at this; omega
-        xrun hk
+        xstep 12
         have hr12 : BitVec.setWidth 64 (x2.img.us.getD (s2.regs.rdx.toBitVec.toNat + 3) 0#32) = BitVec.ofNat 64 us := by
           apply BitVec.eq_of_toNat_eq
           have e : (x2.img.us.getD (v2.2 + 3) 0#32).toNat = us := hus
@@ -393,6 +401,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         have hA32 : args.length < 2 ^ 32 := by simp only [Handle] at *; omega
         have hnp32 : args.length - (a.a.rc.mI - a.a.rc.rP) < 2 ^ 32 := by omega
         have hφ2t : φ2 ≤ fuelTop := Nat.le_trans hφ2 hφ1t
+        have hus32' : (BitVec.ofNat 64 us).toNat < 2 ^ 32 := by rw [husv]; exact hus32
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+          (MemRd.of_words32_ix_u64U (a := s.regs.r15.toBitVec) (idx := BitVec.ofNat 64 us) (us := x2.img.us) (c := 8)
+            rfl rfl rfl (by decide) (by xent) hb12)
+          (units_acc hrdB2 hus32' hb12 (by decide) (by decide)))) WrM.reg64 ?_
         xrun hk
         refine F2.Prove.F11.wpS_callIE _ (F := ?F3) (by xtgt) halloc (⟨a.S, a.B, a.fe, x2, σ1, φ2, a.lo, a.lim, a.rb, rt1, a.rl,
             ⟨fbOf lvls.length (args.length - (a.a.rc.mI - a.a.rc.rP))⟩⟩ : IArgs T AlA)
@@ -428,7 +441,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_))
           · rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1
           · rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2
-          · repeat (first | exact hm' | apply any_absorb)
+          · repeat (first | (with_reducible exact hm') | apply any_absorb)
         case hret =>
           intro s3 v3 σ3 x3 φ3 rt3 hM3 _ hrep3 hgeo3 hka3 hext3 hφ3 hext3_pk hrt3 hroom3 hkeep
           dsimp only at hM3 hrep3 hgeo3 hka3 hext3 hφ3 hext3_pk hrt3 hroom3
@@ -450,13 +463,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           dsimp only [Handle] at hlsb3
           have hb13 : (BitVec.ofNat 64 us).toNat + 2 + 1 < x3.img.us.length := by omega
           have hrdB3 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := by
-            rw [h15]; exact RdOK.of_wr hka3.1.2.1
+            rw [h15]; exact hka3.1.2.1
           have hwr8 : WrOK s3.regs.rax.toBitVec 8 := by
             rw [hax']
             refine hra.2.2.2.within ?_
             have := hroom3.le2; have := rt1.isLt; have := a.rt.isLt
             rw [BitVec.toNat_sub]; omega
           rw [kcells_at (B' := s.regs.r15.toBitVec) (by rw [h15])]
+          xstep 1
+          refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+            (MemRd.of_words32_ix_u64U (a := s.regs.r15.toBitVec) (idx := BitVec.ofNat 64 us) (us := x3.img.us) (c := 8)
+              rfl rfl rfl (by decide) (by xent) hb13)
+            (units_acc hrdB3 hus32' hb13 (by decide) (by decide)))) WrM.reg64 ?_
           xrun hk
           have hcx : u64At x3.img.us ((BitVec.ofNat 64 us).toNat + 2) =
               BitVec.ofNat 64 lvls.length := by rw [husv, hcnt3]

@@ -1,5 +1,6 @@
 import ConLecheX86.Compose.FrPost.Assemble
-import ConLecheX86.Compose.FrPost.FrMainBlockJ5
+import ConLecheX86.Compose.FrPost.FrMainBlockJ
+import ConLecheX86.Compose.Bridge.FrPreSplit12J
 import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.Compose.ValueFamilyM
 

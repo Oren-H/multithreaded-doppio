@@ -1,7 +1,7 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
+import AsmRead
 
 open Kraken.X64
 
@@ -375,9 +375,5 @@ def code : Program :=
   rb10 ++ rb11 ++ rb12 ++ rb13 ++ rb14 ++ rb15 ++ rb16 ++ rb17 ++ rb18 ++ rb19 ++
   rb20 ++ rb21 ++ rb22 ++ rb23 ++ rb24 ++ rb25 ++ rb26 ++ rb27 ++ rb28 ++ rb29 ++
   rb30 ++ rb31 ++ rb32
-
-set_option maxRecDepth 100000 in
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_read_block := by rfl
 
 end ConLecheX86.F2.Prove.F11.Blk.RbCode

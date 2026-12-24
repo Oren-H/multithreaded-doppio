@@ -143,10 +143,10 @@ section LitMajor
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
-/-- **`lit_major_to_ctor` at rank `n`** (`rdi e`, `rsi d`): `litToCtorIfNatH fe e`, `rax` the handle (at any view:
+/-- **`lit_major_to_ctor` at rank `n`** (`rdi e`, `rsi d`): `litToCtorIfNatH fe eager e`, `rax` the handle (at any view:
 it reads no environment record). It asks nothing of the knot: `_K` is there for the form of its neighbours. -/
 def litMajorC (_K : EnvV → Nat → Bool → KnotH) (n : Nat) : Contract (KArgs V HD) :=
-  rmC V { regs := HD.regs, res := resH } (fun x fe _ => litToCtorIfNatHF2 fe x.i) n
+  rmC V { regs := HD.regs, res := resH } (fun x fe e => litToCtorIfNatHF2 fe e x.i) n
 
 /-- **`st_mk_lparam(rdi n)`** as the iota model calls it (`paramLs`: `runW (·.mkLParam n)`, M1's intern of
 `.param n`), `n` a name node; unguarded, stack need `nd`; `rax` the level handle. -/

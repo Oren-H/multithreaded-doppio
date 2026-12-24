@@ -30,10 +30,10 @@ open ConLeche.Frontend hiding Field Field.of Field.check appFields axiomFields b
 open ConLeche.Json (parseValue parseMembers parseAfterMember parseStringRest skipWs parseText parseNumber)
 open ConLecheX86.Prove.F1 (line bytesU)
 
-open ConLecheX86.Prove.F1.PgLine hiding W qw K pm FRegs FMem LInv R12 LAll PayPre OBase OVal LDone Cut cuts
+open ConLecheX86.Prove.F1.PgLine hiding W
 
 namespace ConLecheX86.F2.Prove.F1.PgLineC16BTmpl
-open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC LKeepCB.toC lineFcB lineFcB_ro lineFcB_cells lineFcB_ok lineFcB_acc lineFcB_keep)
+open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC lineFcB lineFcB_ro)
 open ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.Twin
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PgLineC16
 open ConLecheX86.Prove.F1.PsView (LineAt LinesAt nilBytes)

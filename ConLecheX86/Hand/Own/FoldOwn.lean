@@ -14,10 +14,6 @@ section FoldF
 variable {I : Iface} {V : Views I.P} {Lv : I.P.St → I.G → I.P.Rec → Prop}
   {Fl : I.P.St → I.G → I.P.St → I.G → Prop}
 
-/-- **The accept from the tier state, with the own claim** (`acceptT_of_links` with two premises added): the front's own
-fact for `(σ, rs)` (`hown`: con-leche parses the prelude bytes `preB` into `r1` and `b` into `r`, and the records decode
-at `σ` to the prepared list), and the tier state's pins `pinsOfBuf pb` (`hpins`). Then the plain checking function
-accepts `b` at the prelude parsed from `preB` and at the pins `pinsOfBuf pb`. -/
 theorem acceptT_of_links_own (L : Links I.P V) (hLs : LvStep I Lv) (hF : FlushKeep I V Lv Fl)
     {preB b pb : ByteArray} {σ σt : I.P.St} {rs : List I.P.Rec} {g0 : I.G} {σn : I.P.St} {gn : I.G}
     (hfront : I.P.front b pb = .ok (σ, rs))

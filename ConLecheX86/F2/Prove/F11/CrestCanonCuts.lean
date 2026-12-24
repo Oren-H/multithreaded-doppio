@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F11.CrestForms
-import ConLecheX86.F2.Prove.F11.CrestCode
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.Env.Base
@@ -138,7 +137,7 @@ theorem fr_facts {nd : Nat} (hnd : 72 ≤ nd) {a : IArgs T CCA} {t s : MachineDa
   rw [hs0] at hneed harea
   have hneed' : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hneed
   obtain ⟨hlo, hr8, hw⟩ := harea
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have h13r := s.regs.r13.toBitVec.isLt
   have h13 : s.regs.r13.toBitVec.toNat + 72 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.r13.toBitVec.toNat + 72) % 2 ^ 64 := by

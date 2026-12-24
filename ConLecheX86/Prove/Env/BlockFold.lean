@@ -26,10 +26,6 @@ def setNW (ws : List (BitVec 64)) (h v : Nat) : List (BitVec 64) :=
 
 theorem nameAt_def (ews : List (BitVec 64)) (o : Nat) : nameAt ews o = fld (ews.getD (o + 1) 0) 0 32 := rfl
 
-/-- The unfolding of `setNW` (for users in other modules). -/
-theorem setNW_def (ws : List (BitVec 64)) (h v : Nat) :
-    setNW ws h v = ws.set (h + 2) (putW (ws.getD (h + 2) 0#64) 0 .W32 (BitVec.ofNat 32 v)) := rfl
-
 /-- One CREC on the machine: its name word := its word offset, then `env_lit_res`'s word at `S + 704`. -/
 def stepM (ews : List (BitVec 64)) (hs : List (BitVec 32)) (p : List (BitVec 64) × BitVec 64) (o : Nat) :
     List (BitVec 64) × BitVec 64 :=
@@ -64,26 +60,6 @@ theorem chainOffs_get_succ (ews : List (BitVec 64)) (o n i : Nat) (hi : i + 1 < 
       rw [chainOffs_succ, List.getElem?_cons_succ, List.getElem?_cons_succ]
       exact ih _ _ (by omega)
 
-theorem chainOffs_get_zero (ews : List (BitVec 64)) (o n : Nat) (hn : 0 < n) :
-    (chainOffs ews o n)[0]? = some o := by
-  cases n with
-  | zero => omega
-  | succ n => rfl
-
-/-- The tail of the chain after `i` steps is the chain from element `i`. -/
-theorem chainOffs_drop (ews : List (BitVec 64)) (o n i : Nat) (hi : i < n) :
-    ∃ p, (chainOffs ews o n)[i]? = some p ∧ (chainOffs ews o n).drop i = chainOffs ews p (n - i) := by
-  induction i generalizing o n with
-  | zero => exact ⟨o, chainOffs_get_zero ews o n hi, by simp⟩
-  | succ i ih =>
-    cases n with
-    | zero => omega
-    | succ n =>
-      obtain ⟨p, hp, hd⟩ := ih (o + crecSize ews o) n (by omega)
-      refine ⟨p, ?_, ?_⟩
-      · rw [chainOffs_succ, List.getElem?_cons_succ]; exact hp
-      · rw [chainOffs_succ, List.drop_succ_cons, hd, show n + 1 - (i + 1) = n - i by omega]
-
 theorem getD_eq' {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 = l[i] :=
   (List.getElem_eq_getD 0).symm
 
@@ -98,24 +74,6 @@ theorem hi32_toNat (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w 
   unfold ConLecheX86.Prove.Store.fld
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   exact Nat.mod_eq_of_lt (by have := Nat.mod_lt (w.toNat / 2 ^ 32) (show 0 < 2 ^ 32 by decide); omega)
-
-theorem setNW_length (ws : List (BitVec 64)) (h v : Nat) : (setNW ws h v).length = ws.length := by
-  simp [setNW]
-
-theorem foldM_length (ews : List (BitVec 64)) (hs : List (BitVec 32)) (ws : List (BitVec 64)) (lr : BitVec 64)
-    (offs : List Nat) : (foldM ews hs ws lr offs).1.length = ws.length := by
-  induction offs generalizing ws lr with
-  | nil => rfl
-  | cons o offs ih =>
-    simp only [foldM, List.foldl_cons] at ih ⊢
-    rw [ih]; simp [stepM, setNW_length]
-
-theorem foldM_append (ews : List (BitVec 64)) (hs : List (BitVec 32)) (ws : List (BitVec 64)) (lr : BitVec 64)
-    (offs : List Nat) (o : Nat) :
-    foldM ews hs ws lr (offs ++ [o]) = stepM ews hs (foldM ews hs ws lr offs) o := by
-  simp [foldM, List.foldl_append]
-
-theorem chainOffs_zero (ews : List (BitVec 64)) (o : Nat) : chainOffs ews o 0 = [] := rfl
 
 theorem chainOffs_getD_zero (ews : List (BitVec 64)) (o n : Nat) (hn : 0 < n) :
     (chainOffs ews o n).getD 0 0 = o := by

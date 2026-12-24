@@ -1,6 +1,5 @@
 -- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
-
 public import ConLecheX86.M4b.Route
 public import ConLecheX86.M4a.Core
 public import ConLeche.Verify.EnvExt.Reads
@@ -29,6 +28,6 @@ structure IndHyp (C : CoreI) (KOK : Env → Env → EnvV → C.CS → Prop)
       resolves env c.type = true
   kept : ∀ {P env env' : Env} {V V' : EnvV} {s : C.CS},
     KOK P env V s → Kept.EnvExtT P env → Kept.EnvExtT P env' → V'.base = V.base →
-    EnvOKV (C.store s) V' env' → RecFree env' → KOK P env' V' (C.bumpGen s)
+    EnvOKV (C.store s) V' env' → PhaseEnv env' → KOK P env' V' (C.bumpGen s)
 
 end ConLecheX86.Link.Ind

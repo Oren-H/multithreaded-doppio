@@ -115,7 +115,7 @@ theorem r_letT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
   have hr : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 56#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hsacc.of_grow hls.step.1
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hrs, hws⟩ := StackArea.guard harea (slack := 56) hlo56
@@ -181,7 +181,7 @@ theorem r_letV {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
   have hr : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 56#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hsacc.of_grow hls.step.1
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hrs, hws⟩ := StackArea.guard harea (slack := 56) hlo56
@@ -247,7 +247,7 @@ theorem r_letB {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
   obtain ⟨hen, hr32, hls, hdr⟩ := id hch
   have hr : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 56#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hrs, hws⟩ := StackArea.guard harea (slack := 56) hlo56

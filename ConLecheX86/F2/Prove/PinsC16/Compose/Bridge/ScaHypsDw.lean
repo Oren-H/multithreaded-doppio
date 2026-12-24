@@ -5,7 +5,6 @@ import ConLecheX86.F2.Compose.Bridge.DeclTKeep
 import ConLecheX86.F2.Prove.F9.PinsC.SubstAllDefs
 import ConLecheX86.F2.Prove.F9.PinsC.SubstAllIface
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86Text.F2
 
 open Kraken.X64
 
@@ -20,11 +19,6 @@ open ConLecheX86.F2.Compose.Bridge (dwT dwT_keep mkVC_dw dw_internE)
 variable [XHost]
 
 universe u
-
-def SubstConstAllMeetsF2 : Prop :=
-  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.subst_const_all k →
-    ∀ (T : Tables2) {dm : Nat}, ConLecheX86.F2.Prove.F9.PinsC.SCA.Hyps T dm →
-      (ConLecheX86.F2.Prove.F9.PinsC.substConstAllC T).Meets 0 (Kraken.Labels.label! "subst_const_all")
 
 def LetEOfNativeF2 (GP : Tables2 → Sort u) : Prop :=
   ∀ {V : Tables2} (_G : GP V) {e : Int64}
@@ -57,19 +51,5 @@ theorem hyps_of_dw {GP : Tables2 → Sort u} (hLetN : LetEOfNativeF2 GP) (hProjN
     (hProjN G hproj dm)
   dm_le := hdm
   qstep := ConLecheX86.F2.Prove.F9.PinsC.SCA.qStep_all (dwT V)
-
-theorem substConstAll_dw {GP : Tables2 → Sort u} (hSCA : SubstConstAllMeetsF2) (hLetN : LetEOfNativeF2 GP)
-    (hProjN : ProjOfNativeF2 GP)
-    {V : Tables2} {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.subst_const_all k)
-    (G : GP V) (hTK : TablesKeep2 V) {dm : Nat}
-    (hdm : dm + 128 ≤ ConLecheX86.Prove.F9.PinsC.cSlack)
-    (hM : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
-    (hLam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
-    (hPi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
-    (hLet : ConLecheX86.F2.Prove.Store.MkLet.mkLetC.Meets 0 (Kraken.Labels.label! "st_mk_let"))
-    (hProj : ConLecheX86.F2.Prove.Store.MkProj.mkProjC.Meets 0 (Kraken.Labels.label! "st_mk_proj")) :
-    (ConLecheX86.F2.Prove.F9.PinsC.substConstAllC (dwT V)).Meets 0 (Kraken.Labels.label! "subst_const_all") :=
-  hSCA hk (dwT V) (hyps_of_dw hLetN hProjN G hTK hdm hM hLam hPi hLet hProj)
 
 end ConLecheX86.F2.Compose.Bridge.ScaHypsDw.C16

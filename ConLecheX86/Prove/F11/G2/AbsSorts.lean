@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F7.KArm
 import ConLecheX86.Prove.F11.LeafCall
-import AsmRead
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 

@@ -14,8 +14,7 @@ namespace ConLecheX86.F2.Prove.Cap16.GoLeaf2
 open ConLecheX86.Prove.Cap16 ConLecheX86.Prove.Cap16.GoCuts ConLecheX86.F2.Prove.Cap16.GoTable
 open ConLecheX86.F2.Prove.Cap16.GoLeafArms
 open ConLecheX86.Prove.Cap16.GoLeafArms (area_split drop_to wpS_open3 node_isSome)
-open ConLecheX86.Prove.Cap16.GoLeaf2 (shape_fvar shape_const shape_nstr fvar_idx_lt32 kid_fvar kids_const
-  kids_nstr sub8_8' sub16_8'' sub24 pts_region area_at)
+open ConLecheX86.Prove.Cap16.GoLeaf2 (shape_fvar shape_const shape_nstr fvar_idx_lt32 kid_fvar kids_const kids_nstr sub8_8' sub16_8'' pts_region area_at)
 open ConLecheX86.F2.Prove.Cap16.GoLeaf (arm_fvar arm_const arm_nstr opt2_some some_of_isSome)
 
 variable [XHost]
@@ -57,7 +56,7 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
   obtain ⟨hsa, hva, harea, hsca⟩ := id hacc
   have hwfS : x.src.WF := hsok.1.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlen : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
   have htc := hwfS.top_le
@@ -192,7 +191,8 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
       change V.acc s.regs.r14.toBitVec vi2 at hva2
       rw [h14] at hva2
       have hP : Promoted x.src x.st st2 x.sb t.regs.rdi.toBitVec.toNat s2.regs.rax.toBitVec.toNat :=
-        arm_fvar hwfS hnd hsb hk1 hmk2
+        arm_fvar hwfS hnd hsb hsag1.2 hk1 hmk2
+      have hmk2 := (ConLecheX86.Link.mkFVar2_ok hmk2).2
       have hlr2 : LitResOK st2 x.lr := litRes_intern (v := .e (.fvar _ _)) hmk2 hlr1
       have hrax : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := promoted_lt32 hP
       simp only [StoreCells2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]

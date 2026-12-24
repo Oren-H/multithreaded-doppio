@@ -1,7 +1,8 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Isa.RoImage
 import ConLecheX86.Compose.RoSplit249
 import ConLecheX86.F2.Tables.NatOpTbl
+import ConLecheX86.F2.Tables.NatOpTblText
 
 open Kraken.X64
 
@@ -16,7 +17,7 @@ open ConLecheX86.Prove.F10.Hoist (u32Bytes u32Bytes_length)
 
 namespace ConLecheX86.F2.Tables.TblRd
 
-open ConLecheX86.Text.Version14 (rodata)
+open ConLecheX86.Text.Version26 (rodata)
 open ConLecheX86.F2.Tables.NatOpTbl (rodata_nat_op_tbl tbl_run tbl_bytes)
 
 /-- **The group's bytes are the table's words' bytes**, at every address map and every offset. -/

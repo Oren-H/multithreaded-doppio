@@ -106,10 +106,6 @@ theorem e80_occMem (x : IArgs T NPA) (t : MachineData) (ra : Int64) (R : SepProp
     (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
       (sepConj_mono hN (sepConj_mono_left hP))))))))
 
-/-- **The memory at the `ret` cut**, the NCTX and the PROG segment folded back, the slot words read back as the
-frame's 72 bytes. Both arms of the entry return at the top they were called with (`hrt`), so the room span of
-`nsOutR` is empty here (`roomBytes_zero`) - where the old `nsOut` had an `anyHeap` that this proof created
-EMPTY (`e80_any_r : P ⊢ P ∗ anyHeap`), nothing is needed at all. -/
 theorem e80_retMem (x : IArgs T NPA) (t : MachineData) (ra : Int64) (R : SepProp) (ns' : NestState)
     (x' : ConLecheX86.F2.Prove.F7.KImg T.V) (φ' : Nat) (rt' : BitVec 64) (fw : List (BitVec 64))
     (hfw : fw.length = 9)

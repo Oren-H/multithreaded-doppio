@@ -1,6 +1,6 @@
 import ConLecheX86.Prove.F1.PaIndBuildFacts
-import ConLecheX86.Prove.F1.PaIndBuildFactsSum
 import ConLecheX86.Prove.F1.PaIndBuildFactsL
+import ConLecheX86.Prove.F1.GivenStep
 
 open Kraken.X64
 
@@ -8,7 +8,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.Exit
-open ConLecheX86.Prove.F1 (end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
+open ConLecheX86.Prove.F1 (Bnd Look lpCv lpTy lpCt lpRc end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
   OptBoolAt flagsMask)
 
 namespace ConLecheX86.Prove.F1.PaIndBuild
@@ -74,10 +74,8 @@ theorem rc_w0 {w : BitVec 64} {b : Bool} (h : w.toNat = b.toNat) :
 
 omit [XHost] in
 /-- A resolved id is a 32-bit handle (the map's cells are 32 bits). -/
-theorem rc_lt32 {a : Array Handle} {mi : MapImg} {n cap : Nat} (h : MapOK a mi n cap) {k w : Nat}
-    (hk : a[k]? = some w) : @LT.lt Nat _ w (2 ^ 32) := by
-  obtain ⟨hk', he⟩ := Array.getElem?_eq_some_iff.mp hk
-  rw [← he, ← h.cell _ hk']; exact (mi.cells.getD _ 0#32).isLt
+theorem rc_lt32 {a : Array Handle} (h : ∀ (k h : Nat), a[k]? = some h → h < 2 ^ 32) {k w : Nat}
+    (hk : a[k]? = some w) : @LT.lt Nat _ w (2 ^ 32) := h k w hk
 
 omit [XHost] in
 /-- BLOCK and the REC member's first four words after the three stores over `pa_lps`'s result `ws1` (word
@@ -116,6 +114,15 @@ theorem rc_blk_hd {x : Args} {ws ws1 : List (BitVec 64)} {tp tp1 q0 : Nat} {done
   · rw [e3, hk3, hv3]
   · rw [e1, hw1, show (cv.name + 2 ^ 32 * tp) / 2 ^ 32 = tp by omega]; exact h4
 
+omit [XHost] in
+theorem rc_sp8 {a b : BitVec 64} (h : a = b - 40#64) : a - 8#64 = b - 48#64 := by subst h; bv_omega
+
+omit [XHost] in
+/-- The write cursor behind the four words of the member at word `p`. -/
+theorem rc_r12 {a bb : BitVec 64} {p tp cap : Nat} (h : a.toNat = bb.toNat + 8 * p) (hp : p + 4 ≤ tp)
+    (htp : tp ≤ cap) (hbb : bb.toNat + 8 * cap < 2 ^ 64) : a + 32#64 = bb + BitVec.ofNat 64 (8 * (p + 4)) := by
+  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, h]; omega
+
 set_option maxHeartbeats 4000000 in
 theorem rc_last {k : Nat} (hk : XInfixAt code k)
     (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (ws : List (BitVec 64)) (tp : Nat)
@@ -125,7 +132,7 @@ theorem rc_last {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hc, hrl, hj, hbp, hbx, h12, types, ctors, rs, htypes, hctors, hrs, hmw, hblk⟩ := hpre
   obtain ⟨hsp, h13, h14, h15, hdf, hkept, hal, hstk, hin, hacc, a1, a2, a3⟩ := hc
   have hacc0 := hacc
-  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW⟩ := hacc
+  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW, -⟩ := hacc
   have hrc := hin.rcs.1
   have hib := hin.ib64
   have hbxn : s.regs.rbx.toBitVec.toNat = x.ib.toNat + 8 * (x.oR + 15 * j) := by
@@ -134,7 +141,10 @@ theorem rc_last {k : Nat} (hk : XInfixAt code k)
   rw [← h14, ← h13, ← hsp]
   have hjn : j = x.rcs.length := by omega
   subst hjn
-  xrun hk
+  xnorm
+  refine Given.wpS_frame (A := s.regs.r13.toBitVec ↦₆₄* x.LR) (by xent) (fun F0 hF0 => ?_)
+  xstep 3
+  all_goals subst hF0
   · xcut (.decl ws tp)
     · refine ⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hstk, hin, hacc0, a1, a2, a3⟩, hrl, types, ctors, rs, htypes,
         hctors, by simpa using hrs, by simp only [nW]; omega, hblk⟩
@@ -155,7 +165,7 @@ theorem rc_mem {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
   obtain ⟨hc, hrl, hj, hbp, hbx, h12, types, ctors, rs, htypes, hctors, hrs, hmw, hblk⟩ := hpre
   obtain ⟨hsp, h13, h14, h15, hdf, hkept, hal, hstk, hin, hacc, a1, a2, a3⟩ := hc
   have hacc0 := hacc
-  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW⟩ := hacc
+  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW, hNA⟩ := hacc
   have hrc := hin.rcs.1
   have hib := hin.ib64
   have hbxn : s.regs.rbx.toBitVec.toNat = x.ib.toNat + 8 * (x.oR + 15 * j) := by
@@ -175,8 +185,40 @@ theorem rc_mem {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
       (rulesBefore x j) := by
     rw [h12, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
   have hBBw : WrOK x.d.bb (8 * ws.length) := by rw [hbl, ← hin.decls.blen]; exact hDA.2.2
-  xrun hk
+  have eI : ∀ (c : Nat) (e : BitVec 64), c < 15 → e.toNat = 8 * c →
+      (s.regs.rbx.toBitVec + e - x.ib).toNat = 8 * (x.oR + 15 * j + c) :=
+    fun c e hc he => Given.off_at hbxn he (by omega) hib
+  have aI : ∀ (c : Nat) (e : BitVec 64), c < 15 → e.toNat = 8 * c → RdOK (s.regs.rbx.toBitVec + e) 8 :=
+    fun c e hc he => Given.acc_at e hIW (eI c e hc he) (by omega)
+  have c4 := aI 4 32#64 (by decide) rfl
+  have c5 := aI 5 40#64 (by decide) rfl
+  have c6 := aI 6 48#64 (by decide) rfl
+  have c7 := aI 7 56#64 (by decide) rfl
+  have c8 := aI 8 64#64 (by decide) rfl
+  have c9 := aI 9 72#64 (by decide) rfl
+  have c10 := aI 10 80#64 (by decide) rfl
+  have c11 := aI 11 88#64 (by decide) rfl
+  have c12 := aI 12 96#64 (by decide) rfl
+  have c13 := aI 13 104#64 (by decide) rfl
+  have c14 := aI 14 112#64 (by decide) rfl
+  xnorm
+  refine Given.wpS_frame (A := (x.d.bb ↦₆₄* ws) ∗ (x.ib ↦₆₄* x.IW)) (by xent) (fun F0 hF0 => ?_)
+  xstep 3
   · exfalso; rename_i hb; rw [hb] at hbp; simp at hbp; omega
+  refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 88#64 (by xent)
+    (eI 11 88#64 (by decide) rfl) (by omega)) (fun g11 => ?_)
+  xstep 1
+  refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 80#64 (by xent)
+    (eI 10 80#64 (by decide) rfl) (by omega)) (fun g10 => ?_)
+  xstep 1
+  refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 72#64 (by xent)
+    (eI 9 72#64 (by decide) rfl) (by omega)) (fun g9 => ?_)
+  xstep 2
+  refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 64#64 (by xent)
+    (eI 8 64#64 (by decide) rfl) (by omega)) (fun g8 => ?_)
+  xstep 1
+  xrun hk
+  all_goals subst hF0
   · xend
     exact Or.inr ⟨⟨GiveUp.decline, h14, h15, hdf, hkept⟩,
       give_mem (by simp only [← SepProp.sepConj_assoc] at hm; exact hm)⟩
@@ -233,16 +275,16 @@ theorem rc_mem {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
   case hmem =>
     simp only [PaLps.lpsC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, IdCells, DeclCells, dImg,
       hptr']
-    rw [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 48#64 by rw [hsp]; bv_omega]
+    rw [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 48#64 from rc_sp8 hsp]
     simp only [BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
     xent
   case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; bv_omega
   case hdf => exact hdf
   case hargs =>
-    refine ⟨?_, hin.names, by simp only [dImg, List.length_set]; exact hbl, htpc, hb32, hin.cap32⟩
+    refine ⟨?_, hin.names.len, by simp only [dImg, List.length_set]; exact hbl, htpc, hb32, hin.cap32, hin.tab⟩
     simp only [callEntry, Reg64s.get64, Reg64s.set64, hcnt', hidl]
   case hacc =>
-    refine ⟨⟨hS, hDA.2.1, ?_⟩, hNM, ?_⟩
+    refine ⟨⟨hS, hDA.2.1, ?_⟩, hNM, ?_, by simp only [callEntry, h14]; exact hNA⟩
     · show WrOK x.d.bb (8 * (ws.set _ v3).length); rw [List.length_set]; exact hBBw
     · simp only [callEntry, Reg64s.get64, Reg64s.set64, hptr', hidl]
       exact hLW.within (by
@@ -251,7 +293,7 @@ theorem rc_mem {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
         have := hin.lb64; omega)
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 8)
-    rw [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 48#64 by rw [hsp]; bv_omega]
+    rw [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 48#64 from rc_sp8 hsp]
     exact ib_stk48 hstk
   case hend =>
     intro ra' a' s' hends hm'
@@ -261,8 +303,8 @@ theorem rc_mem {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
   case hret =>
     intro s' _
     simp only [PaLps.lpsC]
-    refine ib_wpS_pure (fun hφ => ?_)
-    obtain ⟨hrax, hk32, hroom, hidsb⟩ := hφ
+    refine ib_wpS_lps (fun own hφ => ?_)
+    obtain ⟨-, hrax, hk32, hroom, hidsb⟩ := hφ
     simp only [afterCall, dImg] at hrax hroom
     simp only [callEntry, Reg64s.get64, Reg64s.set64, IdCells, DeclCells, PaLps.lpsD, dImg, hptr']
     have hkeep := PaLps.lpsOut_keep ⟨x.m, dImg x (ws.set (mpos x (x.tys.length + x.cts.length + j)
@@ -294,7 +336,25 @@ theorem rc_mem {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
       (x.IW.getD (x.oR + 15 * j + 10) 0#64 + x.IW.getD (x.oR + 15 * j + 11) 0#64)) = c0 at ⊢
     have hL := rc_Box.mk (And.intro hrl (And.intro hj (And.intro hbp (And.intro hbx (And.intro htypes (And.intro hctors (And.intro hrs (And.intro hmw (And.intro hblk (And.intro hsp (And.intro h13 (And.intro h14 (And.intro h15 (And.intro hdf (And.intro hkept (And.intro hal (And.intro hstk (And.intro hin (And.intro hacc0 (And.intro hDA (And.intro hNM (And.intro hLR (And.intro hOW (And.intro hLW (And.intro hUW (And.intro hLR' (And.intro hS (And.intro hrb (And.intro hsh (And.intro hRc (And.intro hcnt (And.intro hptr (And.intro hoff (And.intro hvals (And.intro hrn (And.intro hqp (And.intro hqU (And.intro hRuAt (And.intro hI (And.intro i5 (And.intro i6 (And.intro i8 (And.intro i9 (And.intro i10 (And.intro i11 (And.intro q3 (And.intro hcb (And.intro hP (And.intro hMo (And.intro hMi (And.intro hIx (And.intro hpre (And.intro hmaj (And.intro hm32 (And.intro hv3 (And.intro hptr' (And.intro hcnt' (And.intro hidl (And.intro hb32 (And.intro hSW (And.intro hrax (And.intro hk32 (And.intro hroom (And.intro hidsb (And.intro hkeep (And.intro hat (And.intro hmapM (And.intro hcv (And.intro hW hBBw)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     clear hBBw hW hcv hmapM hat hkeep hidsb hroom hk32 hrax hSW hb32 hidl hcnt' hptr' hv3 hm32 hmaj hpre hIx hMi hMo hP hcb q3 i11 i10 i9 i8 i6 i5 hI hRuAt hqU hqp hrn hvals hoff hptr hcnt hRc hsh hrb hS hLR' hUW hLW hOW hLR hNM hDA hacc0 hin hstk hal hkept hdf h15 h14 h13 hsp hblk hmw hrs hctors htypes hbx hbp hj hrl
+    xnorm
+    refine Given.wpS_frame (A := (x.d.bb ↦₆₄* _) ∗ (x.ib ↦₆₄* x.IW)) (by xent) (fun F0 hF0 => ?_)
+    xstep 1
+    refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 56#64 (by xent)
+      (eI 7 56#64 (by decide) rfl) (by omega)) (fun _ => ?_)
+    xstep 2
+    refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 104#64 (by xent)
+      (eI 13 104#64 (by decide) rfl) (by omega)) (fun _ => ?_)
+    xstep 3
+    refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 112#64 (by xent)
+      (eI 14 112#64 (by decide) rfl) (by omega)) (fun _ => ?_)
+    xstep 2
+    refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 32#64 (by xent)
+      (eI 4 32#64 (by decide) rfl) (by omega)) (fun _ => ?_)
+    xstep 4
+    refine Given.wpS_rd (Given.rd_at (a := x.ib) (r := s.regs.rbx.toBitVec) (ws := x.IW) 96#64 (by xent)
+      (eI 12 96#64 (by decide) rfl) (by omega)) (fun _ => ?_)
     xrun hk
+    subst hF0
     obtain ⟨hrl, hj, hbp, hbx, htypes, hctors, hrs, hmw, hblk, hsp, h13, h14, h15, hdf, hkept, hal, hstk, hin,
       hacc0, hDA, hNM, hLR, hOW, hLW, hUW, hLR', hS, hrb, hsh, hRc, hcnt, hptr, hoff, hvals, hrn, hqp, hqU, hRuAt,
       hI, i5, i6, i8, i9, i10, i11, q3, hcb, hP, hMo, hMi, hIx, hpre, hmaj, hm32, hv3, hptr', hcnt', hidl, hb32,
@@ -313,8 +373,8 @@ theorem rc_mem {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
       simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
     have q0 : (s.regs.r12.toBitVec - x.d.bb).toNat / 8 = mpos x (x.tys.length + x.cts.length + j) (rulesBefore x j) := by
       simp only [BitVec.toNat_sub]; omega
-    have hn32 : @LT.lt Nat _ (wn x.IW (x.oR + 15 * j + 7)) (2 ^ 32) := rc_lt32 hin.names hRc.name
-    have ht32 : @LT.lt Nat _ (wn x.IW (x.oR + 15 * j + 14)) (2 ^ 32) := rc_lt32 hin.exprs hRc.type
+    have hn32 : @LT.lt Nat _ (wn x.IW (x.oR + 15 * j + 7)) (2 ^ 32) := rc_lt32 hin.names32 hRc.name
+    have ht32 : @LT.lt Nat _ (wn x.IW (x.oR + 15 * j + 14)) (2 ^ 32) := rc_lt32 hin.exprs32 hRc.type
     have htp32 : tp < 2 ^ 32 := by
       have := hat.1; simp only [lpsWords] at this; omega
     have hw0 := rc_w0 (w := x.IW.getD (x.oR + 15 * j + 4) 0#64) hRc.k
@@ -340,10 +400,9 @@ theorem rc_mem {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
         Nat.zero_le _, hbp, hbx, ?_, ?_, hqU, hRuAt, ?_, types, ctors, rs, _, [], htypes, hctors, hrs, hcv, rfl, hmw,
         hB.1, hB.2, trivial⟩
       · simp only [i13]; simp only [wn] at hrn; omega
-      · simp only [i12, hqp, Nat.mul_zero]
-      · rw [h12]; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    · rw [show s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 48#64 by rw [hsp]; bv_omega] at hm
+      · simp only [i12, hqp]
+      · exact rc_r12 h12n (Nat.le_trans hmp hnW) htpc hbb
+    · rw [rc_sp8 hsp] at hm
       simp only [LMem, Fr, Slot, IdCells, DeclCells, Bufs, dImg] at hm ⊢
       rw [← h14, ← h13, ← hsp]
       rw [PaLps.words_split3 x.lb x.LW off x.rcs[j].cv.levelParams.length (by omega), WordList.ofNat_mul8]

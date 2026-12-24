@@ -84,14 +84,6 @@ open ConLecheX86.Prove.F11.BelowKeep.DKA
 
 variable (T : TierI)
 
-/-- `classConstOk` with no premise but the law. -/
-theorem dkx_classConstOk' (hT : KeepsExtTop T) (mode : ConLeche.CheckMode) (fe : EnvV) (cv : CValH) :
-    DKX (@classConstOk RState T.I mode fe cv) :=
-  DeclKeepCRT.dkx_classConstOk T hT
-    (DeclKeepCRT.dkx_litShapeOk T)
-    (ConLecheX86.Prove.F11.BelowKeep.Shared.dkx_allLevelParamsDefined T)
-    (ConLecheX86.Prove.F11.BelowKeep.Shared.dkx_constsResolveFFast T) mode fe cv
-
 theorem dkx_classRecTysOk' (hT : KeepsExtTop T) (mode : ConLeche.CheckMode) (fe : EnvV) (g : ClassGen)
     (k : Nat) (rcs : List RecShape) (cvs : List CValH) (cs : List Nat) :
     DKX (@classRecTysOk RState T.I mode fe g k rcs cvs cs) :=
@@ -100,11 +92,5 @@ theorem dkx_classRecTysOk' (hT : KeepsExtTop T) (mode : ConLeche.CheckMode) (fe 
     (DeclKeepCRT.dkx_litShapeOk T)
     (ConLecheX86.Prove.F11.BelowKeep.Shared.dkx_allLevelParamsDefined T)
     (ConLecheX86.Prove.F11.BelowKeep.Shared.dkx_constsResolveFFast T) mode fe g k rcs cvs cs
-
-/-- The same in the `ExtTop` form a caller reads. -/
-theorem class_rec_tys_ok_decl' (hT : KeepsExtTop T) {mode : ConLeche.CheckMode} {fe : EnvV} {g : ClassGen}
-    {k : Nat} {rcs : List RecShape} {cvs : List CValH} {cs : List Nat} {σ σ' : RState} {v : List CValH}
-    (h : @classRecTysOk RState T.I mode fe g k rcs cvs cs σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkx_classRecTysOk' T hT mode fe g k rcs cvs cs σ v σ' h
 
 end ConLecheX86.Prove.F11.BelowKeep.Drv.DeclKeepCRTClose

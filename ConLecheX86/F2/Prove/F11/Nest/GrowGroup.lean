@@ -1,4 +1,3 @@
-import ConLecheX86.F2.Prove.F11.Nest.Code.IbNestGroup
 import ConLecheX86.F2.Prove.F11.Nest.GrowGroupLemmas
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts

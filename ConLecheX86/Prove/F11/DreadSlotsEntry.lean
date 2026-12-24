@@ -12,7 +12,6 @@ open ConLecheX86.Prove.F11.G4T.MinorSlot (u32s ihWords SlotFits)
 namespace ConLecheX86.Prove.F11.Dread.SlotsProof
 
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread ConLecheX86.Prove.F11.Dread.SlotsModel
-open ConLecheX86.Prove.F11.Code.IbClassReadSlots (code)
 
 set_option linter.unusedVariables false
 

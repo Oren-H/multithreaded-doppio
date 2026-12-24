@@ -1,7 +1,7 @@
 import ConLecheX86.Prove.F11.G4T.Common
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F11G4T1
+import AsmRead
 import ConLecheX86.Prove.F11.Nest.EForm
 import X86WP.Heap.Store
 import ConLecheX86.Prove.F7.KFacts
@@ -15,7 +15,7 @@ open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.G4T.FSpec ConLecheX86.Prove.F11.G4T.FCallees
-open ConLecheX86.Prove.F11.Leaf (EnvLink instLPXK ilpSig ILA KsLoc)
+open ConLecheX86.Prove.F11.Leaf (EnvLink ILA KsLoc)
 
 namespace ConLecheX86.Prove.F11.G4T.CtorAt
 

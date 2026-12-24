@@ -201,16 +201,11 @@ theorem mkBVarK_of_mkBVarC {T : ConLecheX86.F2.Prove.F11.TierI} (L : BvarLaws T.
         ⟨hrun, ⟨rfl, hlive⟩,
           ⟨hso, hto, T.V.env_step hrep.2.2.1 hrep.1 hext hstep, T.V.h_step hrep.2.2.2.1 hext,
             (by first | exact T.V.kept_step hrep.2.2.2.2 hrep.1 hext hstep | exact T.V.kept_step hrep.2.2.2.2 hext hstep)⟩,
-          ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, htg, rfl, rfl, T.V.keptGeom_refl _⟩, hext, Nat.le_refl _,
+          ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, htg, rfl, rfl, T.V.keptGeom_refl _⟩, hext, Nat.le_refl _,
           ConLecheX86.F2.Prove.F7.KPadsKept.of_old hrep.1.top hgr.old⟩))))
   ·
     intro _ _; trivial
   ·
     intro _ _ he; exact he.1
-
-theorem st_mk_bvar_meetsK {T : ConLecheX86.F2.Prove.F11.TierI} (L : BvarLaws T.V) {nd k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k) :
-    (ConLecheX86.F2.Prove.F11.mkBVarK T nd).Meets 0 (Kraken.Labels.label! "st_mk_bvar") :=
-  mkBVarK_of_mkBVarC L (ConLecheX86.F2.Prove.Store.MkBVar.st_mk_bvar_meets_f2 hk)
 
 end ConLecheX86.F2.Compose.Bridge.B21

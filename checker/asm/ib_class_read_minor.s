@@ -135,6 +135,8 @@ ib_class_read_minor__h4_done:
     cmpl $2, %r10d
     jne ib_class_read_minor__ih_next
     movl 8(%r15,%rcx,4), %ecx
+    cmpl $536870912, %ecx
+    jae cl_exhausted
     movq 32(%rsp), %r10
     cmpq %r10, %rcx
     jb ib_class_read_minor__ih_next

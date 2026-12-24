@@ -42,6 +42,7 @@ theorem keptCellsWM_noRO (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : Bit
     | exact SepProp.NoRO.pointsTo64 _ _
     | exact SepProp.NoRO.pointsTo32 _ _
     | exact SepProp.NoRO.pointsToWords64 _ _
+    | exact ConLecheX86.Prove.Store.bitCells_noRO _ _
     | refine SepProp.NoRO.sepConj ?_ ?_)
 
 section Main

@@ -49,6 +49,21 @@ def WalkStepOK (S : Expr → Nat → Expr) (Q : Store → Prop)
   ∀ (c : Nat) (s : WS) (X : Expr) (r : Handle) (s' : WS), HWalkInv S Q s → s.st.decodeE x = some X →
     f x c s = some (r, s') → WalkRes S Q s (S X c) r s'
 
+/-- `enter` from `go`, the cut read under the side property. -/
+theorem walk_enter_okQ {S : Expr → Nat → Expr} {Q : Store → Prop}
+    {cut : Store → Handle → Nat → Bool} {go : Handle → Nat → WS → Option (Handle × WS)}
+    (hcut : ∀ (st : Store) (x : Handle) (X : Expr) (c : Nat), Q st → st.WF → st.decodeE x = some X →
+      cut st x c = true → S X c = X)
+    {x : Handle} (hgo : WalkStepOK S Q go x) :
+    WalkStepOK S Q (fun x c s => if cut s.st x c then some (x, s) else go x c s) x := by
+  intro c s X r s' hi hd hrun
+  simp only at hrun
+  split at hrun
+  · rename_i hc
+    cases hrun
+    exact WalkRes.cast (hcut _ _ _ _ hi.q hi.wf hd hc).symm (WalkRes.refl hi hd)
+  · exact hgo c s X r s' hi hd hrun
+
 /-- `enter` from `go`: a cut child is its own answer. -/
 theorem walk_enter_ok {S : Expr → Nat → Expr} {Q : Store → Prop}
     {cut : Store → Handle → Nat → Bool} {go : Handle → Nat → WS → Option (Handle × WS)}

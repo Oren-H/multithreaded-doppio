@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Link
 public import ConLecheX86.M2.ResOK
 
@@ -61,16 +60,18 @@ structure ISpec (σ : Type) [IndCtx σ] (KOK : Env → Env → EnvV → σ → P
   store_bump : ∀ (s : σ), IndCtx.store (IndCtx.bumpGen s) = IndCtx.store s
   bump : ∀ {P env V s}, KOK P env V s → KOK P env V (IndCtx.bumpGen s)
   wf : ∀ {P env V s}, KOK P env V s → (IndCtx.store s).WF
+  /-- no variable of the core is open between two questions -/
+  ctx : ∀ {P env V s}, KOK P env V s → (IndCtx.store s).ctx = []
   base : ∀ {P env V s}, KOK P env V s → EnvOK (IndCtx.store s) V.base P
   view : ∀ {P env V s}, KOK P env V s → EnvOKV (IndCtx.store s) V env
   res : ∀ {P env V s}, KOK P env V s → (IndCtx.store s).ResOK P
-  recs : ∀ {P env V s}, KOK P env V s → RecFree env
+  recs : ∀ {P env V s}, KOK P env V s → PhaseEnv env
   /-- an intern between core calls keeps `KOK` (M4a's `CoreSpec.grow`) -/
   grow : ∀ {P env V s} {st' : Store}, KOK P env V s → Link.Kept.Grows (IndCtx.store s) st' →
     st'.WF → KOK P env V (IndCtx.setStore s st')
   kept : ∀ {P env env' : Env} {V V' : EnvV} {s : σ},
     KOK P env V s → Kept.EnvExtT P env → Kept.EnvExtT P env' → V'.base = V.base →
-    EnvOKV (IndCtx.store s) V' env' → RecFree env' → KOK P env' V' (IndCtx.bumpGen s)
+    EnvOKV (IndCtx.store s) V' env' → PhaseEnv env' → KOK P env' V' (IndCtx.bumpGen s)
 
 /-- **The law** the tier's proofs carry as an instance: the invariant and its hypothesis. -/
 class IndLaw (σ : Type) [IndCtx σ] where
@@ -82,7 +83,7 @@ theorem IndHyp.toI {C : CoreI} {KOK : Env → Env → EnvV → C.CS → Prop}
     {ccv : EnvV → CValH → Bool → Bool → Bool → WM C.CS Unit} (H : IndHyp C KOK ccv) :
     @ISpec C.CS (IndCtx.ofCore C ccv) KOK :=
   @ISpec.mk C.CS (IndCtx.ofCore C ccv) KOK H.core.infer H.core.ensureSort H.core.defeq H.core.whnf H.core.isEquivL H.core.leqL H.ccv
-    H.core.store_with H.core.store_bump H.core.bump H.core.wf H.core.base H.core.view H.core.res H.core.recs H.core.grow H.kept
+    H.core.store_with H.core.store_bump H.core.bump H.core.wf H.core.ctx H.core.base H.core.view H.core.res H.core.recs H.core.grow H.kept
 
 /-- The law of `IndHyp`, as a value (pass it with `(law := ...)` or `@`). -/
 @[instance_reducible] def IndHyp.law {C : CoreI} {KOK : Env → Env → EnvV → C.CS → Prop}
@@ -90,7 +91,44 @@ theorem IndHyp.toI {C : CoreI} {KOK : Env → Env → EnvV → C.CS → Prop}
     @IndLaw C.CS (IndCtx.ofCore C ccv) :=
   @IndLaw.mk C.CS (IndCtx.ofCore C ccv) KOK H.toI
 
+/-- Below the door the maker of a variable is the intern, as a program. -/
+theorem internFVarE_eq {σ : Type} [IndCtx σ] {k : Nat} {ty : Handle} (hk : k < 2 ^ 29) :
+    (Ind.internFVarE k ty : AM σ Handle) = Ind.intern (.e (.fvar k ty)) := by
+  unfold Ind.internFVarE Ind.intern
+  simp only [Link.mkFVar_eq hk]
+  rfl
+
 section Frame
+
+/-- A range up to `2 ^ 29`; every larger one is `2 ^ 29 + 1`. -/
+def rangeCut (n : Nat) : Nat := min n (2 ^ 29 + 1)
+
+theorem rangeCut_le {a b c : Nat} (h : rangeCut a = rangeCut b) (hc : c ≤ 2 ^ 29) : a ≤ c ↔ b ≤ c := by
+  unfold rangeCut at h; omega
+
+theorem rangeCut_max {a b a' b' : Nat} (h : rangeCut a = rangeCut a') (h' : rangeCut b = rangeCut b') : rangeCut (max a b) = rangeCut (max a' b') := by
+  unfold rangeCut at *; omega
+
+theorem numIn_nil_ge {h k : Nat} (hk : 2 ^ 29 ≤ k) : 2 ^ 29 ≤ Store.numIn [] h k := by
+  unfold Store.numIn
+  rw [if_neg (Nat.not_lt.mpr hk)]
+  simp only [List.idxOf?_nil]
+  omega
+
+theorem rangeCut_numIn {ctx : List Handle} (hctx : ctx = []) (h k : Nat) : rangeCut (k + 1) = rangeCut (Store.numIn ctx h k + 1) := by
+  subst hctx
+  by_cases hk : k < 2 ^ 29
+  · rw [Store.numIn_nil hk]
+  · have := numIn_nil_ge (h := h) (Nat.le_of_not_lt hk)
+    unfold rangeCut; omega
+
+/-- A number below `2 ^ 29` is the node's exactly where it is the variable's. -/
+theorem numIn_eq_iff {ctx : List Handle} (hctx : ctx = []) {h k c : Nat} (hc : c < 2 ^ 29) : Store.numIn ctx h k = c ↔ k = c := by
+  subst hctx
+  by_cases hk : k < 2 ^ 29
+  · rw [Store.numIn_nil hk]
+  · have := numIn_nil_ge (h := h) (Nat.le_of_not_lt hk)
+    omega
 
 variable {σ : Type} [IndCtx σ] [IndLaw σ]
 
@@ -210,11 +248,31 @@ theorem AM.pure_bind_ok {α β : Type} {a : α} {g : α → AM σ β} {s s' : σ
     {b : β} (h : ((pure a : AM σ α) >>= g) s = .ok (b, s')) :
     g a s = .ok (b, s') := h
 
+theorem internFVarE_inv {k : Nat} {ty h : Handle} {s s' : σ} (hrun : (Ind.internFVarE k ty : AM σ Handle) s = .ok (h, s')) :
+    k < 2 ^ 29 ∧ (Ind.intern (.e (.fvar k ty)) : AM σ Handle) s = .ok (h, s') := by
+  have hk : k < 2 ^ 29 := by
+    by_cases hk : k < 2 ^ 29
+    · exact hk
+    · unfold Ind.internFVarE at hrun
+      obtain ⟨st, s₁, h1, h2⟩ := AM.bind_ok hrun
+      have : st.mkFVar k ty = none := by unfold Store.mkFVar; rw [if_neg hk]
+      rw [this] at h2
+      exact absurd h2 (fun hc => nomatch hc)
+  refine ⟨hk, ?_⟩
+  unfold Ind.internFVarE at hrun
+  unfold Ind.intern
+  obtain ⟨st, s₁, h1, h2⟩ := AM.bind_ok hrun
+  rw [Link.mkFVar_eq hk] at h2
+  rw [AM.bind_apply, h1]
+  exact h2
+
 /-! ## The pure frame -/
 
 /-- con-ron `StateOK`: the store clause. -/
 structure StateOK (s : σ) : Prop where
   wf : (IndCtx.store s).WF
+  /-- no variable of the core is open: the block's own have numbers of their own -/
+  ctx : (IndCtx.store s).ctx = []
 
 /-- con-ron `PStep`: **the frame of the PURE grade**: the store is well formed and only
 grew, and the core's invariant holds after the step at every view it held at before (a pure-grade run
@@ -231,7 +289,7 @@ theorem PStep.trans {a b c : σ} (h₁ : PStep a b) (h₂ : PStep b c) : PStep a
   ⟨h₂.ok, h₁.ext.trans h₂.ext, fun P env V hk => h₂.kok P env V (h₁.kok P env V hk)⟩
 
 theorem PStep.bump {s : σ} (h : StateOK s) : PStep s (IndCtx.bumpGen s) :=
-  ⟨⟨by rw [hI.store_bump]; exact h.wf⟩,
+  ⟨⟨by rw [hI.store_bump]; exact h.wf, by rw [hI.store_bump]; exact h.ctx⟩,
    by rw [hI.store_bump]; exact Store.Ext.refl _,
    fun _ _ _ hk => hI.bump hk⟩
 

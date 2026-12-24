@@ -208,7 +208,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat) (x : LA
   rw [← h14, ← h15] at hsa
   rw [← h14] at hva
   rw [← hsp] at hst
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hsa.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hrS : RdOK (s.regs.r14.toBitVec + 56#64) 8 := RdOK.within_wr hsa.1 (by
     rw [show s.regs.r14.toBitVec + 56#64 - s.regs.r14.toBitVec = 56#64 by bv_omega]; decide)
   simp only [LCells, StoreCells2]
@@ -221,7 +221,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat) (x : LA
       have h := ‹s.regs.rsp.toBitVec.ult x.lim = false›
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h
       exact h
-    have hlim' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim
+    have hlim' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim
     have ⟨hr40, hw40⟩ := StackArea.guard (slack := 40) hst (by omega)
     obtain ⟨hu32, hud⟩ := hu
     obtain ⟨l, hdl⟩ := Option.isSome_iff_exists.1 hud
@@ -293,7 +293,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat) (x : LAr
   simp only [SMem, LCells, StoreCells2]
   rw [← h14, ← h15]
   rw [← h14, ← h15] at hsa
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hsa.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hwf := hok.wf2
   have har := hok.arena
   obtain ⟨l, hdl⟩ := Option.isSome_iff_exists.1 hu.2

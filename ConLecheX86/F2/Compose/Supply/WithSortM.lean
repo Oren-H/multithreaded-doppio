@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.TierF11M
@@ -14,6 +14,9 @@ import ConLecheX86.F2.Prove.Store.GenFixProof2
 import ConLecheX86.F2.Prove.Lvl.EquivC
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
+import ConLecheX86.F2.Prove.F11.Blk.WithSortText
+import ConLecheX86.F2.Prove.Store.GenFix0Proof2Text
+import ConLecheX86.F2.Prove.F10.Mk0Text
 
 open Kraken.X64
 
@@ -33,7 +36,7 @@ theorem ib_with_sort_closed_ofM [XHost] {code ro : Program}
       ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_alloc k →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (f_st_mk_lzero :
-      ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k →
+      ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero k →
       ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     [HostOf code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
@@ -41,7 +44,7 @@ theorem ib_with_sort_closed_ofM [XHost] {code ro : Program}
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
     {k ka kz : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_with_sort k)
     (p_ib_alloc : XInfixAt ConLecheX86.Text.F2.fn.ib_alloc ka)
-    (p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero kz)
+    (p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero kz)
     (nd na nz nq : Nat) (hna : 32 + na ≤ nd) (hnz : 32 + nz ≤ nd) (hnq : 32 + nq ≤ nd) (h48 : 48 ≤ nq)
     (heq : (ConLecheX86.F2.Prove.Lvl.Equiv.equivK T.V ConLecheX86.Prove.F7.fuelTop).Meets 0
       (Kraken.Labels.label! "lvl_equiv")) :
@@ -59,28 +62,28 @@ theorem ib_with_sort_tierOfM {code ro : Program} {M : ConLecheX86.F2.Prove.F0.La
       (ConLecheX86.F2.Prove.F11.lvlEquivK T nd).Meets d e)
     (lvl_equiv_whole_of_placements_allM : ∀ [XHost] [HostOf code ro]
       {k_eqv k_simp k_leq k_succ k_max k_imax k_zero k_get k_put k_subst : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv k_eqv →
+      XInfixAt ConLecheX86.Text.Version26.fn.lvl_equiv k_eqv →
       XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify k_simp →
       XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText k_leq →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc k_succ →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax k_max →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax k_imax →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k_zero →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lsucc k_succ →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lmax k_max →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_limax k_imax →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero k_zero →
       XInfixAt ConLecheX86.Text.F2.fn.leqv_get k_get →
       XInfixAt ConLecheX86.Text.F2.fn.leqv_put k_put →
-      XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst_m k_subst →
+      XInfixAt ConLecheX86.Text.Version26.fn.lvl_subst_m k_subst →
       ∀ (n : Nat), (ConLecheX86.F2.Prove.F7.lvlEquivC
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) n).Meets 0 (Kraken.Labels.label! "lvl_equiv"))
     (inf_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
-    (inf_gf : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code)
-    (inf_lz : ConLecheX86.Text.Version14.fn.st_mk_lzero <:+: code)
-    (inf_eqv : ConLecheX86.Text.Version14.fn.lvl_equiv <:+: code)
+    (inf_gf : ConLecheX86.Text.Version26.fn.st_gen_fix <:+: code)
+    (inf_lz : ConLecheX86.Text.Version26.fn.st_mk_lzero <:+: code)
+    (inf_eqv : ConLecheX86.Text.Version26.fn.lvl_equiv <:+: code)
     (inf_simp : ConLecheX86.Text.F2.fn.lvl_simplify <:+: code)
     (inf_leq : ConLecheX86.F2.Prove.Lvl.Leq.leqText <:+: code)
-    (inf_subst : ConLecheX86.Text.Version14.fn.lvl_subst_m <:+: code)
-    (inf_succ : ConLecheX86.Text.Version14.fn.st_mk_lsucc <:+: code)
-    (inf_max : ConLecheX86.Text.Version14.fn.st_mk_lmax <:+: code)
-    (inf_imax : ConLecheX86.Text.Version14.fn.st_mk_limax <:+: code)
+    (inf_subst : ConLecheX86.Text.Version26.fn.lvl_subst_m <:+: code)
+    (inf_succ : ConLecheX86.Text.Version26.fn.st_mk_lsucc <:+: code)
+    (inf_max : ConLecheX86.Text.Version26.fn.st_mk_lmax <:+: code)
+    (inf_imax : ConLecheX86.Text.Version26.fn.st_mk_limax <:+: code)
     (inf_get : ConLecheX86.Text.F2.fn.leqv_get <:+: code)
     (inf_put : ConLecheX86.Text.F2.fn.leqv_put <:+: code) :
     ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_with_sort k →

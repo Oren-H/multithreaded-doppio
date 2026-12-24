@@ -41,10 +41,6 @@ theorem zx32_toNat (w : BitVec 32) : (BitVec.setWidth 64 w).toNat = w.toNat := b
 theorem cnt_toNat {n : Nat} (h : n < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 n)).toNat = n := by
   rw [zx32_toNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h]
 
-theorem len_toNat {n : Nat} (h : n < 2 ^ 32) :
-    (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 n >>> 0))).toNat = n := by
-  rw [zx32_toNat]; simp only [BitVec.ushiftRight_zero, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-
 theorem min_ult_false {a b : BitVec 64} {x y : Nat} (ha : a.toNat = x) (hb : b.toNat = y) (h : a.ult b = false) :
     b.toNat = min y x := by
   have : ¬ a.toNat < b.toNat := by simpa [BitVec.ult] using h

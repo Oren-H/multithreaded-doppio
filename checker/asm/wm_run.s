@@ -47,8 +47,8 @@ wm_force__hl:
 .globl wm_lv
 .type wm_lv, @function
 wm_lv:
-    movl 8(%r15,%rsi,4), %eax
-    movl 16(%r15,%rax,4), %eax
+    movl 8(%r15,%rsi,4), %r11d
+    movl 16(%r15,%r11,4), %eax
     movq 1248(%r14), %r8
     leaq (%r8,%rax,8), %r9
     movl 12(%r9), %eax
@@ -88,7 +88,7 @@ wm_inst__n:
     xorl %ecx, %ecx
     cmpb $240, 1(%r15,%rbx,4)
     jae wm_inst__big
-    callq inst_rev_range_m
+    callq inst_rev_range_c
     popq %r13
     popq %r12
     popq %rbx
@@ -97,21 +97,22 @@ wm_inst__big:
     movq %r12, %r13
     subq %rbp, %r13
     shlq $32, %r13
-    movl 532(%r14), %eax
+    movl 3640(%r14), %eax
     addq %rax, %r13
     cmpq %r13, 56(%rbp)
     jne wm_inst__new
-    subl $1, 532(%r14)
-    callq inst_rev_range_m
+    subl $65536, 3640(%r14)
+    movl $0, 3644(%r14)
+    callq inst_rev_range_c
     movl 56(%rbp), %ecx
-    movl %ecx, 532(%r14)
+    movl %ecx, 3640(%r14)
     popq %r13
     popq %r12
     popq %rbx
     retq
 wm_inst__new:
-    callq inst_rev_range_m
-    movl 532(%r14), %ecx
+    callq inst_rev_range_c
+    movl 3640(%r14), %ecx
     cmpl %r13d, %ecx
     je wm_inst__r
     movl %r13d, %edx
@@ -184,9 +185,10 @@ wm_run:
     movq %rcx, 16(%rbp)
     movq %r8, 24(%rbp)
     movq $0, 104(%rbp)
+    movq %rdi, 120(%rbp)
     movl %edi, %ebx
 wm_run__round:
-    subq $32768, 64(%r14)
+    subq $262144, 64(%r14)
     jb cl_exhausted
     movq $0, 56(%rbp)
     leaq 4224(%rbp), %r13
@@ -299,12 +301,117 @@ wm_run__c_val:
     je wm_run__hand
     cmpw $0, 2(%r15,%rax,4)
     jne wm_run__hand
+    cmpq $4089, 48(%rbp)
+    jb wm_run__ask
+wm_run__asked:
     subq $1, 112(%rbp)
     jb wm_run__c_lim
     movl %eax, %ebx
     cmpb $6, (%r15,%rbx,4)
     je wm_run__lam
     jmp wm_run__disp
+wm_run__ask:
+    cmpb $0, 1240(%r14)
+    jne wm_run__asked
+    cmpq $0, 536(%r14)
+    jne wm_run__asked
+    movq 32(%rbp), %rdx
+    subq %r13, %rdx
+    je wm_run__asked
+    cmpq $56, %rdx
+    ja wm_run__asked
+    movq 104(%rbp), %rsi
+    cmpq $1, %rsi
+    je wm_run__asked
+    movl %ebx, %ecx
+    movabsq $11400714819323198485, %r11
+    movq %rdx, %r8
+wm_run__ask_h:
+    movl -4(%r13,%r8), %edi
+    testl %edi, %edi
+    jne wm_run__ask_n
+    movl 4092(%r13,%r8), %r9d
+    movl 8(%rbp,%r9), %edi
+    testl %edi, %edi
+    je wm_run__asked
+    movl %edi, -4(%r13,%r8)
+wm_run__ask_n:
+    testl $1024, (%r15,%rdi,4)
+    jne wm_run__asked
+    addq %rdi, %rcx
+    imulq %r11, %rcx
+    subq $4, %r8
+    jne wm_run__ask_h
+    movq %rcx, %rdi
+    shrq $24, %rdi
+    movzwl %di, %edi
+    movl $4096, %r10d
+    subq 48(%rbp), %r10
+    imulq %r10, %rdi
+    cmpq $2097152, %rdi
+    ja wm_run__asked
+    shrq $39, %rcx
+    andq $33554368, %rcx
+    addq 3688(%r14), %rcx
+    movl 120(%rbp), %r10d
+    testq %rsi, %rsi
+    je wm_run__ask_e
+    movl 4(%rbp,%rsi), %r10d
+    movl 12(%r15,%r10,4), %r10d
+wm_run__ask_e:
+    testl %r10d, %r10d
+    je wm_run__asked
+    testl $1024, (%r15,%r10,4)
+    jne wm_run__asked
+    cmpl %ebx, (%rcx)
+    jne wm_run__ask_new
+    movq %rdx, %r8
+wm_run__ask_c:
+    movl -4(%r13,%r8), %edi
+    cmpl %edi, 4(%rcx,%r8)
+    jne wm_run__ask_new
+    subq $4, %r8
+    jne wm_run__ask_c
+    cmpq $56, %rdx
+    je wm_run__ask_same
+    cmpl $0, 8(%rcx,%rdx)
+    jne wm_run__ask_new
+wm_run__ask_same:
+    movl 4(%rcx), %edi
+    cmpl %r10d, %edi
+    je wm_run__asked
+    pushq %rax
+    pushq %r10
+    pushq %rcx
+    subq $8, %rsp
+    movl $0, %esi
+    callq kr_x_get
+    addq $8, %rsp
+    popq %rcx
+    popq %r10
+    testl %eax, %eax
+    jne wm_run__ask_hit
+    popq %rax
+    movl %r10d, 4(%rcx)
+    jmp wm_run__asked
+wm_run__ask_hit:
+    addq $8, %rsp
+    movl %eax, %ebx
+    movq 32(%rbp), %r13
+    jmp wm_run__stop_t
+wm_run__ask_new:
+    movl %ebx, (%rcx)
+    movl %r10d, 4(%rcx)
+    movq %rdx, %r8
+wm_run__ask_w:
+    movl -4(%r13,%r8), %edi
+    movl %edi, 4(%rcx,%r8)
+    subq $4, %r8
+    jne wm_run__ask_w
+    cmpq $56, %rdx
+    je wm_run__asked
+    movl $0, 8(%rcx,%rdx)
+    jmp wm_run__asked
 wm_run__c_nat:
     movzbl 20(%r15,%rdx,4), %eax
     andl $31, %eax
@@ -328,9 +435,15 @@ wm_run__c_nat:
     movl %ebx, %edi
     movl (%r13), %esi
     movl 4(%r13), %edx
+    movl %esi, 80(%rbp)
+    movl %edx, 84(%rbp)
+    leaq 136(%rbp), %rax
+    movq %rax, 680(%r14)
     movq 0(%rbp), %rcx
     movq $0, 56(%rbp)
     callq reduce_nat2
+    leaq 24880(%rbp), %rcx
+    movq %rcx, 680(%r14)
     testq %rax, %rax
     je wm_run__nat_no
     movl %eax, %ebx
@@ -341,6 +454,9 @@ wm_run__c_nat:
     je wm_run__answer
     jmp wm_run__again
 wm_run__nat_no:
+    movq 80(%rbp), %rax
+    movq %rax, (%r13)
+    movq $8320, 40(%rbp)
     movl 8(%r15,%rbx,4), %edx
     movl $8, %ecx
 wm_run__c_link:
@@ -472,6 +588,9 @@ wm_run__rec:
     movq %rdx, 80(%rbp)
     movq %rax, 88(%rbp)
     movq %rbx, 96(%rbp)
+    cmpq %rcx, %rax
+    jb wm_run__rec_x
+wm_run__rec_y:
     leaq -4(%r13,%rax), %rdi
     movl (%rdi), %ecx
     testl %ecx, %ecx
@@ -481,7 +600,7 @@ wm_run__rec:
 wm_run__rec_m:
     movq 64(%rbp), %rdi
     movq 72(%rbp), %rsi
-    movq 80(%rbp), %rdx
+    movq 96(%rbp), %rdx
     movq 0(%rbp), %r8
     movq $0, 56(%rbp)
     callq wm_iota
@@ -564,6 +683,182 @@ wm_run__rec_g:
     subq $1, %rcx
     jne wm_run__rec_g
     jmp wm_run__disp
+wm_run__rec_x:
+    movl -4(%r13,%rax), %edi
+    testl %edi, %edi
+    je wm_run__rec_y
+    cmpb $255, (%r15,%rdi,4)
+    jne wm_run__rec_y
+    cmpl $4, %eax
+    je wm_run__rec_y
+    movl -8(%r13,%rax), %edx
+    imulq $1821285621, %rdx, %rdx
+    addq %rdi, %rdx
+    imulq $-1640531535, %rdx, %rcx
+    shrq $16, %rcx
+    andl $32760, %ecx
+    addq %r14, %rcx
+    cmpl %edx, 57671680(%rcx)
+    jne wm_run__rec_xn
+    movl 57671684(%rcx), %edx
+    cmpl $15, %edx
+    jae wm_run__rec_xh
+    addl $1, 57671684(%rcx)
+    jmp wm_run__rec_y
+wm_run__rec_xn:
+    movl %edx, 57671680(%rcx)
+    movl $1, 57671684(%rcx)
+    jmp wm_run__rec_y
+wm_run__rec_xh:
+    je wm_run__rec_xm
+    cmpq $1, 104(%rbp)
+    je wm_run__rec_y
+    movl %edx, %edi
+    movq %rax, %rsi
+wm_run__rec_xg:
+    cmpb $5, (%r15,%rdx,4)
+    jne wm_run__rec_y
+    movl 8(%r15,%rdx,4), %ecx
+    cmpl %ecx, -4(%r13,%rsi)
+    jne wm_run__rec_y
+    movl 4(%r15,%rdx,4), %edx
+    subq $4, %rsi
+    jne wm_run__rec_xg
+    cmpl %ebx, %edx
+    jne wm_run__rec_y
+    movl $4, %esi
+    callq kr_x_get
+    testl %eax, %eax
+    je wm_run__rec_xz
+    movl 8(%r15,%rax,4), %ecx
+    cmpb $6, (%r15,%rcx,4)
+    je wm_run__rec_xl
+wm_run__rec_xt:
+    addq 88(%rbp), %r13
+wm_run__rec_xs:
+    movl %eax, %ebx
+    subq $1, 48(%rbp)
+    jb wm_run__hand_t
+    movq 32(%rbp), %rcx
+    subq %r13, %rcx
+    cmpq $4, %rcx
+    jne wm_run__lam
+    leaq 132(%rbp), %r8
+    cmpq %r8, %r13
+    jbe wm_run__lam
+    cmpq $24848, 40(%rbp)
+    ja wm_run__lam
+    movl 8(%r15,%rbx,4), %ecx
+    cmpb $5, (%r15,%rcx,4)
+    jne wm_run__lam
+    movl 4(%r15,%rcx,4), %edi
+    cmpw $0, 2(%r15,%rdi,4)
+    jne wm_run__lam
+    cmpb $5, (%r15,%rdi,4)
+    jne wm_run__lam
+    movl $4, %esi
+    callq kr_x_get
+    testl %eax, %eax
+    je wm_run__lam
+    movl 8(%r15,%rax,4), %ecx
+    cmpb $6, (%r15,%rcx,4)
+    je wm_run__lam
+    movl 8(%r15,%rbx,4), %ecx
+    movl 8(%r15,%rcx,4), %ecx
+    leaq 4(%r13), %r12
+    movq %r13, 32(%rbp)
+    subq $4, %r13
+    cmpw $0, 2(%r15,%rcx,4)
+    je wm_run__rec_xv
+    cmpb $1, (%r15,%rcx,4)
+    je wm_run__rec_x0
+    movq 40(%rbp), %rdx
+    movl %ecx, (%rbp,%rdx)
+    movq %r12, %r9
+    subq %rbp, %r9
+    movl %r9d, 4(%rbp,%rdx)
+    movq $0, 8(%rbp,%rdx)
+    movl $0, (%r13)
+    movl %edx, 4096(%r13)
+    addq $16, %rdx
+    movq %rdx, 40(%rbp)
+    jmp wm_run__rec_xs
+wm_run__rec_xv:
+    movl %ecx, (%r13)
+    jmp wm_run__rec_xs
+wm_run__rec_x0:
+    movl -4(%r12), %edx
+    movl 4092(%r12), %r9d
+    movl %edx, (%r13)
+    movl %r9d, 4096(%r13)
+    jmp wm_run__rec_xs
+wm_run__rec_xl:
+    movq 32(%rbp), %rdx
+    subq %r13, %rdx
+    subq 88(%rbp), %rdx
+    movl %eax, %ecx
+wm_run__rec_xi:
+    cmpb $6, (%r15,%rcx,4)
+    jne wm_run__rec_xt
+    movl 8(%r15,%rcx,4), %ecx
+    subq $4, %rdx
+    jae wm_run__rec_xi
+    jmp wm_run__rec_xz
+wm_run__rec_xm:
+    cmpq $1, 104(%rbp)
+    je wm_run__rec_y
+    cmpq $0, 3848(%r14)
+    jne wm_run__rec_y
+    cmpb $0, 1240(%r14)
+    jne wm_run__rec_y
+    cmpq $0, 536(%r14)
+    jne wm_run__rec_y
+    movq %rax, %rsi
+wm_run__rec_xc:
+    cmpl $0, -4(%r13,%rsi)
+    je wm_run__rec_xo
+    subq $4, %rsi
+    jne wm_run__rec_xc
+    movq %rcx, 80(%rbp)
+    movl %ebx, %edi
+    movq %r13, %rsi
+    xorl %edx, %edx
+    movq %rax, %rcx
+    shrq $2, %rcx
+    callq mk_app_n
+    movl %eax, %ebx
+    movq $0, 56(%rbp)
+    testl $-65280, (%r15,%rax,4)
+    jne wm_run__rec_xf
+    movl %eax, %edi
+    movq 0(%rbp), %rsi
+    movq 32(%rbp), %rdx
+    subq %r13, %rdx
+    subq 88(%rbp), %rdx
+    shrq $2, %rdx
+    callq wm_head
+    movq 80(%rbp), %rcx
+    testl %eax, %eax
+    je wm_run__rec_xf
+    movl %ebx, 57671684(%rcx)
+    movl %ebx, %edi
+    movl $4, %esi
+    movl %eax, %edx
+    callq kr_x_put
+    jmp wm_run__rec_xz
+wm_run__rec_xf:
+    movq 80(%rbp), %rcx
+    movq 96(%rbp), %rbx
+    movl %ebx, 57671684(%rcx)
+wm_run__rec_xz:
+    movq 96(%rbp), %rbx
+    movl 12(%r15,%rbx,4), %edx
+    movq %rdx, 80(%rbp)
+    movq 88(%rbp), %rax
+    jmp wm_run__rec_y
+wm_run__rec_xo:
+    movl %ebx, 57671684(%rcx)
+    jmp wm_run__rec_y
 wm_run__rec_full:
     movq 96(%rbp), %rbx
     jmp wm_run__hand
@@ -800,17 +1095,32 @@ wm_run__pv:
     leaq -4(%rsi,%rcx,4), %r11
     movl (%r11), %edi
     testl %edi, %edi
-    jne wm_run__pv_end
+    jne wm_run__pq
     movl 4096(%r11), %ecx
     movl 8(%rbp,%rcx), %edi
     testl %edi, %edi
-    jne wm_run__pv_end
+    jne wm_run__pq
     cmpl $0, 12(%rbp,%rcx)
     jne wm_run__pv_lv
     movl (%rbp,%rcx), %edi
     movl 4(%rbp,%rcx), %esi
     addq %rbp, %rsi
     jmp wm_run__pv
+wm_run__pq:
+    movq $0, 56(%rbp)
+    movl %edi, 96(%rbp)
+    movl %edi, %edx
+    movl 8(%r15,%rbx,4), %edi
+    movq 24(%r15,%rbx,4), %rsi
+    callq st_mk_proj
+    movl %eax, %ebx
+    movl %eax, %edi
+    callq kr_wcore_get
+    testl %eax, %eax
+    jne wm_run__pk_ans
+    movl 96(%rbp), %edi
+    movq %r12, %rsi
+    jmp wm_run__pv_end
 wm_run__pv_lv:
     movq %rcx, 96(%rbp)
     movl (%rbp,%rcx), %edi
@@ -1297,12 +1607,16 @@ wm_run__ret:
     popq %rbx
     retq
 wm_run__core_end:
+    movq 0(%rbp), %rdx
+    movq %rbp, 680(%r14)
     movl %ebx, %edi
     movl $1, %esi
-    movq 0(%rbp), %rdx
-    callq whnf_core
-    movl %eax, %ebx
-    jmp wm_run__answer
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp whnf_core
 wm_run__hand:
     movl %ebx, %edi
     movq %r12, %rsi
@@ -1324,7 +1638,9 @@ wm_run__hand_t:
     je wm_run__core_end
     ja wm_run__fr_hand
 wm_run__old:
-    subq $1, 64(%r14)
+    leaq 136(%rbp), %rax
+    movq %rax, 680(%r14)
+    subq $2, 64(%r14)
     jb cl_exhausted
     movl %ebx, %edi
     xorl %esi, %esi
@@ -1351,8 +1667,11 @@ wm_run__old_u:
     movl %eax, %ebx
     jmp wm_run__again
 wm_run__again:
+    movq $0, 120(%rbp)
     cmpw $0, 2(%r15,%rbx,4)
     jne wm_run__old
+    leaq 24880(%rbp), %rax
+    movq %rax, 680(%r14)
     jmp wm_run__round
 wm_run__noroom:
     xorl %eax, %eax
@@ -1379,7 +1698,7 @@ wm_core:
     subq $8, %rsp
     movq %r9, %rbp
     movq %rax, 680(%r14)
-    subq $32768, 64(%r14)
+    subq $262144, 64(%r14)
     jb cl_exhausted
     movq %r8, 0(%rbp)
     movq $0, 8(%rbp)

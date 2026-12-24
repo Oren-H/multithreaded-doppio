@@ -19,16 +19,4 @@ def CK.regs (σ : RState) (x : CK) (t : MachineData) : Prop :=
 
 variable (V : KView) [XHost]
 
-/-- **The contract of `const_ty_at`**: `rax` = the level-instantiated stored type of the constant of `k`, through
-the cache T8 (EQUAL STATE). -/
-def constTyAtK : Contract (KArgs V CK) :=
-  rmC V { regs := CK.regs, res := resH, need := 80 }
-    (fun x fe _ => constTyAtFH fe (constTyCompute fe) x.k) fuelTop
-
-/-- **The contract of `const_val_at`**: `rax` = the level-instantiated value of the definition of `k`, through the
-cache T9 (EQUAL STATE). -/
-def constValAtK : Contract (KArgs V CK) :=
-  rmC V { regs := CK.regs, res := resH, need := 80 }
-    (fun x fe _ => constValAtFH fe (M3c.constValMissH fe) x.k) fuelTop
-
 end ConLecheX86.Prove.F5c

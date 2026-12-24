@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.Store.MkBVar2
 import ConLecheX86Text.F2
+import ConLecheX86.F2.Prove.Store.MkBVar2Text
 
 open Kraken.X64
 

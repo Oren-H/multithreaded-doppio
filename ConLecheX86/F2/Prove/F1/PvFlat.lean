@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.F1.PvFlat
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
+import ConLecheX86.Prove.F1.PvFlatText
 
 open Kraken.X64
 

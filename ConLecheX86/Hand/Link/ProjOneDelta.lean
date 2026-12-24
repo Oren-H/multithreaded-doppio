@@ -1,3 +1,4 @@
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
 
 public import ConLeche.Verify.BetaSpine
@@ -317,10 +318,10 @@ theorem reduceProjCore_ctor {sn : Name} {i : Nat} {K : Name} {us : List Level} {
       · rw [ite_eq_right hcert] at hrp; cases hrp
     · rw [ite_eq_right hC] at hrp; cases hrp
 
-/-- **The `whnf` of a one-delta instance**: `c a1 .. ak` with `c` a stored definition at its own number of levels, its
+/-- **The loop of `whnf` at a one-delta instance**, two rounds or more: `c a1 .. ak` with `c` a stored definition at its own number of levels, its
 value there exactly `k` lambdas over `b = K bs` with `K` a stored constructor, and neither `c` nor `K` at a name and
 arity where `reduceNat` fires: `whnf` answers `K bs` with `a1 .. ak` substituted. -/
-theorem whnf_oneDelta {c : Name} {us : List Level} {as : List Expr}
+theorem whnfLoop_oneDelta (n : Nat) {c : Name} {us : List Level} {as : List Expr}
     {cv : ConstantVal} {val : Expr} {hint : ReducibilityHint} {b : Expr} {K : Name} {us' : List Level}
     {bs : List Expr}
     (hc : E.find? c = some (.defnInfo cv val hint)) (hlv : us.length = cv.levelParams.length)
@@ -331,7 +332,7 @@ theorem whnf_oneDelta {c : Name} {us : List Level} {as : List Expr}
     (hn2 : as.length = 2 → us = [] → ¬ BinOpName c)
     (hk1 : bs.length = 1 → us' = [] → ¬ UnOpName K)
     (hk2 : bs.length = 2 → us' = [] → ¬ BinOpName K) :
-    whnf mode eager E d (Expr.mkAppN (.const c us) as) = .ok (b.instantiateList as.reverse) := by
+    whnfLoop (pureFns mode eager E) E d (n + 2) (Expr.mkAppN (.const c us) as) = .ok (b.instantiateList as.reverse) := by
   obtain ⟨cvC, nP, nF, T, hKf⟩ := hK
   have hKrec : ∀ cv mI rP isK rules, E.find? K ≠ some (.recInfo cv mI rP isK rules) := by
     intro cv mI rP isK rules h; rw [hKf] at h; cases h
@@ -349,11 +350,8 @@ theorem whnf_oneDelta {c : Name} {us : List Level} {as : List Expr}
     show whnfCore mode eager E d (b.instantiateList ρ 0) false = _
     rw [hZ]
     exact whnfCore_const_spine false K us' bs' hKrec
-  show whnf mode eager E d (Expr.mkAppN (.const c us) as) = .ok (b.instantiateList ρ 0)
-  rw [hZ, whnf_unfold]
-  unfold whnfBody
-  have hF : whnfLoopFuel = 4611686018427387902 + 2 := by unfold whnfLoopFuel; rfl
-  rw [hF]
+  show whnfLoop (pureFns mode eager E) E d (n + 2) (Expr.mkAppN (.const c us) as) = .ok (b.instantiateList ρ 0)
+  rw [hZ]
   refine whnfLoop_delta_stop _ (whnfCore_const_spine false c us as hcrec)
     (reduceNat_const_spine _ c us as hn1 hn2) ?_ hY
     (reduceNat_const_spine _ K us' bs' (by simpa [bs'] using hk1) (by simpa [bs'] using hk2)) ?_
@@ -363,6 +361,25 @@ theorem whnf_oneDelta {c : Name} {us : List Level} {as : List Expr}
   · unfold unfoldDefinition
     rw [Expr.getAppFn_mkAppN]
     simp only [Expr.getAppFn, hKf]
+
+/-- **The `whnf` of a one-delta instance** (`whnfLoop_oneDelta` at con-leche's budget). -/
+theorem whnf_oneDelta {c : Name} {us : List Level} {as : List Expr}
+    {cv : ConstantVal} {val : Expr} {hint : ReducibilityHint} {b : Expr} {K : Name} {us' : List Level}
+    {bs : List Expr}
+    (hc : E.find? c = some (.defnInfo cv val hint)) (hlv : us.length = cv.levelParams.length)
+    (hpeel : peelLams as.length (val.instantiateLevelParams cv.levelParams us) = some b)
+    (hb : b = Expr.mkAppN (.const K us') bs)
+    (hK : ∃ cvC nP nF T, E.find? K = some (.ctorInfo cvC nP nF T))
+    (hn1 : as.length = 1 → us = [] → ¬ UnOpName c)
+    (hn2 : as.length = 2 → us = [] → ¬ BinOpName c)
+    (hk1 : bs.length = 1 → us' = [] → ¬ UnOpName K)
+    (hk2 : bs.length = 2 → us' = [] → ¬ BinOpName K) :
+    whnf mode eager E d (Expr.mkAppN (.const c us) as) = .ok (b.instantiateList as.reverse) := by
+  rw [whnf_unfold]
+  unfold whnfBody
+  have hF : whnfLoopFuel = 4611686018427387902 + 2 := by unfold whnfLoopFuel; rfl
+  rw [hF]
+  exact whnfLoop_oneDelta _ hc hlv hpeel hb hK hn1 hn2 hk1 hk2
 
 /-- The field of the substituted structure is the substituted field. -/
 theorem reduceProjCore_oneDelta {sn : Name} {i : Nat} {b : Expr} {K : Name} {us' : List Level} {bs : List Expr}

@@ -37,7 +37,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.PartTpd
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.TargetParamsDefeq
 open ConLecheX86.Prove.F11.TargetParamsDefeq (Args cells regs acc sig)
-open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code code_eq_text)
+open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code)
 open ConLecheX86.F2.Prove.F11.Dmatch.TcmEC (tpdEC)
 
 variable (T : TierI) [XHost]
@@ -132,7 +132,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 120 ≤ nd) 
     · refine ⟨⟨?_, hdx, hdi, ?_, h14', h15', hdf, hkept, ?_, ?_,
           ⟨s, hsp, hargs, hacc⟩, ?_, htmok, hrep,
           ⟨ConLecheX86.F2.Prove.F7.Geom.refl _, T.V.tGeom_refl _, rfl, T.V.keptGeom_refl _, T.V.envG_refl _⟩, hka,
-          ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩,
+          ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩,
         rfl, Nat.zero_le _, ConLecheX86.F2.Prove.F11.PartTpd.Done.zero T a.a a.fe a.σ⟩
       · rw [← hsp]; bv_omega
       · dsimp only [nmin]; omega
@@ -156,7 +156,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 120 ≤ nd) 
     · refine ⟨⟨?_, hdx, hdi, ?_, h14', h15', hdf, hkept, ?_, ?_,
           ⟨s, hsp, hargs, hacc⟩, ?_, htmok, hrep,
           ⟨ConLecheX86.F2.Prove.F7.Geom.refl _, T.V.tGeom_refl _, rfl, T.V.keptGeom_refl _, T.V.envG_refl _⟩, hka,
-          ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩,
+          ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩,
         rfl, Nat.zero_le _, ConLecheX86.F2.Prove.F11.PartTpd.Done.zero T a.a a.fe a.σ⟩
       · rw [← hsp]; bv_omega
       · dsimp only [nmin]; omega

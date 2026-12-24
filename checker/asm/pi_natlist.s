@@ -9,6 +9,7 @@ pi_natlist:
         movq    %rdi, %rbx
         movq    %rsi, %rbp
         xorl    %r12d, %r12d
+        movq    %rdx, 8(%rbp)
         movq    760(%r14), %rax
         movq    %rax, (%rbp)
         cmpb    $91, (%rbx)
@@ -24,7 +25,8 @@ pi_natlist__open_ok:
         je      pi_natlist__close
 pi_natlist__elem:
         movq    %rbx, %rdi
-        callq   ps_nat
+        movl    8(%rbp), %esi
+        callq   ps_id
         movq    760(%r14), %rcx
         movq    768(%r14), %rsi
         subq    %rcx, %rsi

@@ -13,7 +13,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclAcc DeclCells RecAt DeclAt BlockAt MemberAt CVAt declTag ciWords
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclRd DeclCells RecAt DeclAt BlockAt MemberAt CVAt declTag ciWords
   membersWords)
 open ConLecheX86.Prove.F9.BlkMember (nTC nTC_lt memW rd_word rd_hi ult_ofNat eq_ofNat ne_ofNat hdr_fields blockAt_memW
   blockAt_reads addr_hi nTC_eq_of_hdr)
@@ -219,7 +219,7 @@ structure Facts (x : AArgsR A RecK) (hs : List (BitVec 32)) (F : SepProp) (t : M
   view : A.V x.S x.B x.σ x.g = ((x.S + 8192#64) ↦₃₂* hs) ∗ F
   hok : HOK (fvxR A x).wk hs
   rdH : RdOK (x.S + 8192#64) (4 * hs.length)
-  accD : DeclAcc x.S x.d
+  accD : DeclRd x.S x.d
   area : StackArea x.lo t.regs.rsp.toBitVec
 
 /-- **A return** of `decl_stores_string` with the answer `b`. -/
@@ -299,7 +299,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {x : AArgsR A RecK} {hs : List 
   have hrs : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact StackOK.ret (d := 0) (hF.area.guard (by have := hF.area.1; omega)) (by decide)
   have hra : x.d.db + s.regs.rdi.toBitVec <<< 5 = x.d.db + BitVec.ofNat 64 (8 * (4 * x.a.k)) := rec_addr hdi'
   have hrR : RdOK (x.d.db + s.regs.rdi.toBitVec <<< 5) 32 := by
-    rw [hra]; exact (RdOK.of_wr hwD).sub (8 * (4 * x.a.k)) 32 (by omega)
+    rw [hra]; exact hwD.sub (8 * (4 * x.a.k)) 32 (by omega)
   simp only [Mem0, DeclCells]
   rw [← h14]
   xstep 3
@@ -347,7 +347,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {x : AArgsR A RecK} {hs : List 
       simp only [oB, BitVec.toNat_mul, BitVec.toNat_ofNat]
       omega
     have hrH2 : RdOK (x.d.bb + x.d.dw.getD (4 * x.a.k + 3) 0#64 * 8#64) 8 := by
-      rw [hea]; exact (RdOK.of_wr hwB).sub _ _ (by omega)
+      rw [hea]; exact hwB.sub _ _ (by omega)
     xrun hk
     have hlen2 := hdr_len hb
     xcut (.loop block nP)
@@ -406,7 +406,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {x : AArgsR A RecK} {hs : List (
       have := ne_ofNat (by omega) hne; omega
     obtain ⟨hin, hnm, hnext⟩ := member_facts hb htl hlt
     have hrM : RdOK s.regs.rcx.toBitVec 32 := by
-      rw [hcx]; exact (RdOK.of_wr hwB).sub _ _ (by omega)
+      rw [hcx]; exact hwB.sub _ _ (by omega)
     have hi1 : (s.regs.rdx.toBitVec + 1#64).toNat = s.regs.rdx.toBitVec.toNat + 1 := by
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
     have htest := name_test hF.hok hnm

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.F11.DpinsLemmas
@@ -23,6 +23,10 @@ import ConLecheX86.F2.Prove.F10.Mk0
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
+import ConLecheX86.F2.Prove.F11.StreamRecsECText
+import ConLecheX86.F2.Prove.Store.MkNStr2Text
+import ConLecheX86.F2.Prove.Store.GenFix0Proof2Text
+import ConLecheX86.F2.Prove.F10.Mk0Text
 
 open Kraken.X64
 
@@ -44,11 +48,11 @@ theorem resSlots_wholeM [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2
   exact ConLecheX86.Prove.F9.PinsB.pins_wk hp _
 
 theorem pins_atM [XHost] {ro : Program}
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
     (pinsEC : (T : ConLecheX86.F2.Prove.F11.TierI) → Nat →
       Contract (ConLecheX86.F2.Prove.F11.IArgs T ConLecheX86.Prove.F11.Pins.PinsA))
     (ib_target_pins_meets_env : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.ib_target_pins k → ∀ (nd : Nat), 16 ≤ nd →
+      XInfixAt ConLecheX86.Text.Version26.fn.ib_target_pins k → ∀ (nd : Nat), 16 ≤ nd →
       ConLecheX86.F2.Prove.F11.Pins.ResSlots T.V →
       ConLecheX86.Prove.F9.LpsEq.lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq") →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc") →
@@ -105,7 +109,7 @@ theorem pins_atM [XHost] {ro : Program}
       (ConLecheX86.F2.Prove.F10.Mk0.st_mk_nanon_meets h_na hgf))
 
 theorem sr_atM [XHost] {ro : Program}
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (nSr : Nat)
     (hcv : (ConLecheX86.F2.Prove.F11.StreamRecs.EC.ccvEC
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nSr).Meets 0

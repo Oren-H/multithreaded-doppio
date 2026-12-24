@@ -14,20 +14,32 @@ public import ConLecheX86.Hand.M4a.FrontR
 public import ConLecheX86.Hand.M4a.ConcreteR
 public import ConLecheX86.Hand.M4a.ModelAtR
 public import ConLecheX86.F2.Model2.U5
+public import ConLecheX86.F2.Models.Head.FieldFn
+public import ConLecheX86.F2.Models.Head.MaskH
 public import ConLecheX86.F2.Models.Head.FieldH
 public import ConLecheX86.F2.Models.Head.Order
 public import ConLecheX86.F2.Models.Head.Area
+public import ConLecheX86.F2.Models.Head.AskState
+public import ConLecheX86.F2.Models.Head.Rk
 public import ConLecheX86.F2.Models.Head.Force
 public import ConLecheX86.F2.Models.Head.ForceLink
+public import ConLecheX86.F2.Models.Head.ProjOne
+public import ConLecheX86.F2.Models.Head.ProjOneLink
 public import ConLecheX86.F2.Models.Head.Machine
+public import ConLecheX86.F2.Models.Head.AskOut
 public import ConLecheX86.F2.Models.Head.Units
+public import ConLecheX86.F2.Models.HeadTyRaw
+public import ConLecheX86.F2.Models.HeadTyRawLink
 public import ConLecheX86.F2.Models.Head.Bodies14
 public import ConLecheX86.F2.Models.Head.Falls
 public import ConLecheX86.F2.Models.Head.Keeps
 public import ConLecheX86.F2.Models.Head.ZeroFns
 public import ConLecheX86.F2.Models.Head.LazyH
+public import ConLecheX86.F2.Models.Moved
+public import ConLecheX86.F2.Models.Head.MovedLink
 public import ConLecheX86.F2.Models.Head.LazyBodyH
 public import ConLecheX86.F2.Models.Head.StepU
+public import ConLecheX86.F2.Models.Head.MaskUse
 public import ConLecheX86.F2.Models.Head.FieldLink
 public import ConLecheX86.F2.Models.Head.LazyLink
 public import ConLecheX86.F2.Models.Head.LazyBody
@@ -36,11 +48,16 @@ public import ConLecheX86.F2.Models.Head.DefeqW
 public import ConLecheX86.F2.Models.Head.LinkWords
 public import ConLecheX86.F2.Models.Head.Counts
 public import ConLecheX86.F2.Models.Head.LinkWalk
+public import ConLecheX86.F2.Models.Head.MaskLink
 public import ConLecheX86.F2.Models.Head.KnotLink
 public import ConLecheX86.F2.Models.Head.DefeqWLink
 public import ConLecheX86.F2.Models.Head.StepULink
 public import ConLecheX86.F2.Models.Head.UnfoldLink
 public import ConLecheX86.F2.Models.Head.LinkIota
+public import ConLecheX86.F2.Models.Head.HotLaw
+public import ConLecheX86.F2.Models.Head.HotKept
+public import ConLecheX86.F2.Models.Head.HotHead
+public import ConLecheX86.F2.Models.Head.HotHeadLink
 public import ConLecheX86.F2.Models.Head.LinkFns
 public import ConLecheX86.F2.Models.Head.LinkBodies
 public import ConLecheX86.F2.Models.Head.LinkCore
@@ -50,6 +67,7 @@ public import ConLecheX86.F2.Models.Head.LinkFrame
 public import ConLecheX86.F2.Models.Head.LinkField
 public import ConLecheX86.F2.Models.Head.LinkProj
 public import ConLecheX86.F2.Models.Head.LinkRec
+public import ConLecheX86.F2.Models.Head.LinkKept
 public import ConLecheX86.F2.Models.Head.LinkClink
 public import ConLecheX86.F2.Models.Head.LinkConst
 public import ConLecheX86.F2.Models.Head.LinkBind
@@ -91,7 +109,17 @@ import all ConLecheX86.M2.FactsH
 import all ConLecheX86.M2.Flush
 import all ConLecheX86.M2.FlushEnv
 import all ConLecheX86.M2.FlushTiles
+import all ConLecheX86.M3k.MaskTrace
+import all ConLecheX86.M2.MaskExt
 import all ConLecheX86.M2.KOK
+import all ConLecheX86.M3a.CloseH
+import all ConLecheX86.M3a.CloseLink
+import all ConLecheX86.M3a.OpenH
+import all ConLecheX86.M3b.GuardShift
+import all ConLecheX86.M3k.ContextRen
+import all ConLecheX86.M3k.CtxSwitch
+import all ConLecheX86.M3k.OpenKeep
+import all ConLecheX86.M3k.OpenLink
 import all ConLecheX86.M2.Mark
 import all ConLecheX86.M2.MarkS
 import all ConLecheX86.M2.Meta
@@ -111,6 +139,11 @@ import all ConLecheX86.M3a.IotaLink
 import all ConLecheX86.M3a.IotaLinkBase
 import all ConLecheX86.M3a.IotaLinkMajor
 import all ConLecheX86.M3a.IotaLinkRec
+import all ConLecheX86.Hand.Link.UnitPair
+import all ConLecheX86.Hand.Link.RoundPair
+import all ConLecheX86.M3k.AskSlot
+import all ConLecheX86.M3k.RkSlot
+import all ConLecheX86.M3k.HeadForm
 import all ConLecheX86.M3a.IotaLinkShared
 import all ConLecheX86.M3a.IotaOps
 import all ConLecheX86.M3a.IotaOpsLink
@@ -171,6 +204,7 @@ import all ConLecheX86.M3c.Link.Defeq
 import all ConLecheX86.M3c.Link.IotaAt
 import all ConLecheX86.M3c.Link.Lazy
 import all ConLecheX86.M3c.Link.PropPW
+import all ConLecheX86.M3c.Link.PlainPair
 import all ConLecheX86.M3c.Link.PropRead
 import all ConLecheX86.M3c.Link.Readers
 import all ConLecheX86.M3c.Link.Whnf
@@ -325,6 +359,8 @@ import all ConLecheX86.M4a.PinArms
 import all ConLecheX86.M4a.StrGate
 import all ConLecheX86.M4a.StrGateLink
 import all ConLecheX86.M4a.TeleCert
+import all ConLecheX86.M4a.CtorTele
+import all ConLecheX86.M4a.CtorTeleRun
 import all ConLecheX86.M4a.TabCtor
 import all ConLecheX86.M4a.HeadEnv
 import all ConLecheX86.M2.KindHead
@@ -349,14 +385,16 @@ import all ConLecheX86.Hand.M4a.FinalR
 import all ConLecheX86.Hand.M4a.FrontR
 import all ConLecheX86.Hand.M4a.ConcreteR
 import all ConLecheX86.Hand.M4a.ModelAtR
+import all ConLecheX86.F2.Models.Head.FieldFn
+import all ConLecheX86.F2.Models.Head.MaskH
 import all ConLecheX86.F2.Models.Head.FieldH
 import all ConLecheX86.F2.Models.Strict
 import all ConLecheX86.F2.Models.StrictLink
 import all ConLecheX86.F2.Models.StrictLinkStated
-import all ConLecheX86.F2.Models.StrictBodies
 import all ConLecheX86.F2.Models.LamWanted
 import all ConLecheX86.F2.Models.LamWantedPure
 import all ConLecheX86.F2.Models.LamWantedLink
+import all ConLecheX86.F2.Models.LamWantedKept
 import all ConLecheX86.F2.Models.LamWantedSpine
 import all ConLecheX86.F2.Models.PropIrrel
 import all ConLecheX86.F2.Models.PropIrrelLink
@@ -366,7 +404,6 @@ import all ConLecheX86.F2.Models.FusedLinkStated
 import all ConLecheX86.F2.Models.DefeqG
 import all ConLecheX86.F2.Models.DefeqGLink
 import all ConLecheX86.F2.Models.Bodies
-import all ConLecheX86.F2.Models.BodiesPI
 import all ConLecheX86.Hand.Model.ProjLazy
 import all ConLecheX86.Hand.Model.ProjLazyEqns
 import all ConLecheX86.Hand.Link.ProjOneDelta
@@ -374,10 +411,16 @@ import all ConLecheX86.Hand.Link.ProjLazy
 import all ConLecheX86.F2.Models.Head.Order
 import all ConLecheX86.F2.Models.Head.Force
 import all ConLecheX86.F2.Models.Head.ForceLink
+import all ConLecheX86.F2.Models.Head.ProjOne
 import all ConLecheX86.F2.Models.Head.Machine
+import all ConLecheX86.F2.Models.Head.AskOut
 import all ConLecheX86.F2.Models.Head.Units
+import all ConLecheX86.F2.Models.HeadTyRaw
+import all ConLecheX86.F2.Models.HeadTyRawLink
 import all ConLecheX86.F2.Models.Head.Bodies14
 import all ConLecheX86.F2.Models.Head.Area
+import all ConLecheX86.F2.Models.Head.AskState
+import all ConLecheX86.F2.Models.Head.Rk
 import all ConLecheX86.F2.Models.Head.Safe
 import all ConLecheX86.F2.Models.Head.Falls
 import all ConLecheX86.F2.Models.Head.Slots
@@ -387,8 +430,11 @@ import all ConLecheX86.F2.Models.Head.ZeroTwin
 import all ConLecheX86.F2.Models.Head.Zero
 import all ConLecheX86.F2.Models.Head.ZeroFns
 import all ConLecheX86.F2.Models.Head.LazyH
+import all ConLecheX86.F2.Models.Moved
+import all ConLecheX86.F2.Models.Head.MovedLink
 import all ConLecheX86.F2.Models.Head.LazyBodyH
 import all ConLecheX86.F2.Models.Head.StepU
+import all ConLecheX86.F2.Models.Head.MaskUse
 import all ConLecheX86.F2.Models.Head.FieldLink
 import all ConLecheX86.F2.Models.Head.LazyLink
 import all ConLecheX86.F2.Models.Head.LazyBody
@@ -402,11 +448,13 @@ import all ConLecheX86.F2.Models.Head.Sim
 import all ConLecheX86.F2.Models.Head.Field
 import all ConLecheX86.F2.Models.Head.Lazy
 import all ConLecheX86.F2.Models.Head.LazyRest
+import all ConLecheX86.F2.Models.Head.ProjOneLink
 import all ConLecheX86.F2.Models.Head.LinkRel
 import all ConLecheX86.F2.Models.Head.LinkSlots
 import all ConLecheX86.F2.Models.Head.LinkArms
 import all ConLecheX86.F2.Models.Head.LinkBind
 import all ConLecheX86.F2.Models.Head.LinkConst
+import all ConLecheX86.F2.Models.Head.LinkKept
 import all ConLecheX86.F2.Models.Head.LinkClink
 import all ConLecheX86.F2.Models.Head.LinkRec
 import all ConLecheX86.F2.Models.Head.LinkProj
@@ -418,9 +466,14 @@ import all ConLecheX86.F2.Models.Head.LinkCore
 import all ConLecheX86.F2.Models.Head.LinkBodies
 import all ConLecheX86.F2.Models.Head.LinkFns
 import all ConLecheX86.F2.Models.Head.LinkIota
+import all ConLecheX86.F2.Models.Head.HotLaw
+import all ConLecheX86.F2.Models.Head.HotKept
+import all ConLecheX86.F2.Models.Head.HotHead
+import all ConLecheX86.F2.Models.Head.HotHeadLink
 import all ConLecheX86.F2.Models.Head.UnfoldLink
 import all ConLecheX86.F2.Models.Head.StepULink
 import all ConLecheX86.F2.Models.Head.DefeqWLink
+import all ConLecheX86.F2.Models.Head.MaskLink
 import all ConLecheX86.F2.Models.Head.KnotLink
 import all ConLecheX86.F2.Models.Head.LinkWalk
 import all ConLecheX86.F2.Models.Head.Counts
@@ -461,19 +514,19 @@ run_cmd liftCoreM do
   let before := #[`ConLecheX86.Hand.Model.ProjLazy, `ConLecheX86.Hand.Model.ProjLazyEqns,
     `ConLecheX86.Hand.Link.ProjOneDelta, `ConLecheX86.Hand.Link.ProjLazy] ++ u5 ++
     (#[`ConLecheX86.F2.Models.Bodies].filter fun m => !u5.contains m && (env.getModuleIdx? m).isSome)
-  let mods := #[`ConLecheX86.F2.Models.Head.FieldH, `ConLecheX86.F2.Models.Head.Steps, `ConLecheX86.F2.Models.Head.State, `ConLecheX86.F2.Models.Head.Run,
-    `ConLecheX86.F2.Models.Head.Area, `ConLecheX86.F2.Models.Head.Order, `ConLecheX86.F2.Models.Head.Force, `ConLecheX86.F2.Models.Head.ForceLink,
-    `ConLecheX86.F2.Models.Head.Machine, `ConLecheX86.F2.Models.Head.Units, `ConLecheX86.F2.Models.Head.Bodies14, `ConLecheX86.F2.Models.Head.Safe,
+  let mods := #[`ConLecheX86.F2.Models.Head.FieldFn, `ConLecheX86.F2.Models.Head.Steps, `ConLecheX86.F2.Models.Head.State, `ConLecheX86.F2.Models.Head.Run,
+    `ConLecheX86.F2.Models.Head.Area, `ConLecheX86.F2.Models.Head.AskState, `ConLecheX86.F2.Models.Head.Rk, `ConLecheX86.F2.Models.Head.Order, `ConLecheX86.F2.Models.Head.Force, `ConLecheX86.F2.Models.Head.ForceLink,
+    `ConLecheX86.F2.Models.Head.ProjOne, `ConLecheX86.F2.Models.Head.Machine, `ConLecheX86.F2.Models.Head.AskOut, `ConLecheX86.F2.Models.Head.MaskH, `ConLecheX86.F2.Models.Head.FieldH, `ConLecheX86.F2.Models.Head.Units, `ConLecheX86.F2.Models.HeadTyRaw, `ConLecheX86.F2.Models.Moved, `ConLecheX86.F2.Models.Head.Bodies14, `ConLecheX86.F2.Models.Head.Safe,
     `ConLecheX86.F2.Models.Head.Falls, `ConLecheX86.F2.Models.Head.Slots, `ConLecheX86.F2.Models.Head.Keeps, `ConLecheX86.F2.Models.Head.ZeroSim,
     `ConLecheX86.F2.Models.Head.ZeroTwin, `ConLecheX86.F2.Models.Head.Zero, `ConLecheX86.F2.Models.Head.ZeroFns, `ConLecheX86.F2.Models.Head.LazyH,
     `ConLecheX86.F2.Models.Head.LazyBodyH, `ConLecheX86.F2.Models.Head.StepU, `ConLecheX86.F2.Models.Head.Ends, `ConLecheX86.F2.Models.Head.Sim,
-    `ConLecheX86.F2.Models.Head.Field, `ConLecheX86.F2.Models.Head.Lazy, `ConLecheX86.F2.Models.Head.LazyRest, `ConLecheX86.F2.Models.Head.FieldLink,
+    `ConLecheX86.F2.Models.Head.Field, `ConLecheX86.F2.Models.Head.Lazy, `ConLecheX86.F2.Models.Head.LazyRest, `ConLecheX86.F2.Models.Head.MaskUse, `ConLecheX86.F2.Models.Head.FieldLink,
     `ConLecheX86.F2.Models.Head.LazyLink, `ConLecheX86.F2.Models.Head.LazyBody, `ConLecheX86.F2.Models.Head.UnfoldLim, `ConLecheX86.F2.Models.Head.DefeqW,
-    `ConLecheX86.F2.Models.Head.LinkRel, `ConLecheX86.F2.Models.Head.LinkSlots, `ConLecheX86.F2.Models.Head.LinkArms, `ConLecheX86.F2.Models.Head.LinkBind,
-    `ConLecheX86.F2.Models.Head.LinkConst, `ConLecheX86.F2.Models.Head.LinkClink, `ConLecheX86.F2.Models.Head.LinkRec, `ConLecheX86.F2.Models.Head.LinkProj,
+    `ConLecheX86.F2.Models.Head.ProjOneLink, `ConLecheX86.F2.Models.Head.LinkRel, `ConLecheX86.F2.Models.Head.LinkSlots, `ConLecheX86.F2.Models.Head.LinkArms, `ConLecheX86.F2.Models.Head.LinkBind,
+    `ConLecheX86.F2.Models.Head.LinkConst, `ConLecheX86.F2.Models.Head.LinkKept, `ConLecheX86.F2.Models.Head.LinkClink, `ConLecheX86.F2.Models.Head.LinkRec, `ConLecheX86.F2.Models.Head.LinkProj,
     `ConLecheX86.F2.Models.Head.LinkField, `ConLecheX86.F2.Models.Head.LinkFrame, `ConLecheX86.F2.Models.Head.LinkEnds, `ConLecheX86.F2.Models.Head.LinkRun,
-    `ConLecheX86.F2.Models.Head.LinkCore, `ConLecheX86.F2.Models.Head.LinkBodies, `ConLecheX86.F2.Models.Head.LinkFns, `ConLecheX86.F2.Models.Head.LinkIota,
-    `ConLecheX86.F2.Models.Head.UnfoldLink, `ConLecheX86.F2.Models.Head.StepULink, `ConLecheX86.F2.Models.Head.DefeqWLink, `ConLecheX86.F2.Models.Head.KnotLink,
+    `ConLecheX86.F2.Models.Head.LinkCore, `ConLecheX86.F2.Models.HeadTyRawLink, `ConLecheX86.F2.Models.Head.MovedLink, `ConLecheX86.F2.Models.Head.LinkBodies, `ConLecheX86.F2.Models.Head.LinkFns, `ConLecheX86.F2.Models.Head.LinkIota, `ConLecheX86.F2.Models.Head.HotLaw, `ConLecheX86.F2.Models.Head.HotKept, `ConLecheX86.F2.Models.Head.HotHead, `ConLecheX86.F2.Models.Head.HotHeadLink,
+    `ConLecheX86.F2.Models.Head.UnfoldLink, `ConLecheX86.F2.Models.Head.StepULink, `ConLecheX86.F2.Models.Head.DefeqWLink, `ConLecheX86.F2.Models.Head.MaskLink, `ConLecheX86.F2.Models.Head.KnotLink,
     `ConLecheX86.F2.Models.Head.LinkWalk, `ConLecheX86.F2.Models.Head.Counts, `ConLecheX86.F2.Models.Head.LinkWords]
   let t0 ← IO.monoMsNow
   let defs := ConLecheX86.F2Copy.Map.defs ++ ConLecheX86.F2Copy.Map.memoDefs ++ ConLecheX86.F2Copy.Map.blockDefs

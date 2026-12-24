@@ -32,15 +32,26 @@ theorem eqv_miss_eq {u v w : Handle} {σ σ₁ σ₂ : RState} (huv : u ≠ v) (
     Pure.pure, StateT.pure, Except.pure, Except.bind, h, h1, h2, beq_self_eq_true, modify, modifyGet,
     MonadStateOf.modifyGet, StateT.modifyGet]
 
+theorem eqv_miss_form {u v u' v' : Handle} {σ σ₁ σ₂ : RState} (huv : u ≠ v) (h : σ.eqv.get? (u, v) = none)
+    (h1 : simplifyLHF2 u σ = .ok (u', σ₁)) (h2 : simplifyLHF2 v σ₁ = .ok (v', σ₂)) (hne : u' ≠ v')
+    (hc : formAtLH σ₂.store u' v' ≠ 0) :
+    isEquivLHF2 u v σ = .ok (some (formAtLH σ₂.store u' v' == 7), σ₂.putEqv (u, v) (formAtLH σ₂.store u' v' == 7)) := by
+  have hb : (u == v) = false := by simp [huv]
+  have hb' : (u' == v') = false := by simp [hne]
+  unfold isEquivLHF2
+  simp only [hb, hb', Bool.false_eq_true, ↓reduceIte, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get,
+    Pure.pure, StateT.pure, Except.pure, Except.bind, h, h1, h2, modify, modifyGet, MonadStateOf.modifyGet, StateT.modifyGet,
+    ne_eq, hc, not_false_eq_true]
+
 theorem eqv_miss_one {u v u' v' : Handle} {σ σ₁ σ₂ σ₃ : RState} {o : Option Bool} (huv : u ≠ v)
     (h : σ.eqv.get? (u, v) = none) (h1 : simplifyLHF2 u σ = .ok (u', σ₁)) (h2 : simplifyLHF2 v σ₁ = .ok (v', σ₂))
-    (hne : u' ≠ v') (h3 : leqSplitLHF2 Level.splitFuel u' v' σ₂ = .ok (o, σ₃)) (ho : o ≠ some true) :
+    (hne : u' ≠ v') (hc : formAtLH σ₂.store u' v' = 0) (h3 : leqSplitLHF2 Level.splitFuel u' v' σ₂ = .ok (o, σ₃)) (ho : o ≠ some true) :
     isEquivLHF2 u v σ = fin u v o σ₃ := by
   have hb : (u == v) = false := by simp [huv]
   have hb' : (u' == v') = false := by simp [hne]
   unfold isEquivLHF2
   simp only [hb, hb', Bool.false_eq_true, ↓reduceIte, bind, StateT.bind, get, getThe, MonadStateOf.get,
-    StateT.get, Pure.pure, StateT.pure, Except.pure, Except.bind, h, h1, h2, h3, modify, modifyGet,
+    StateT.get, Pure.pure, StateT.pure, Except.pure, Except.bind, h, h1, h2, hc, ne_eq, not_true_eq_false, h3, modify, modifyGet,
     MonadStateOf.modifyGet, StateT.modifyGet]
   rcases o with _ | _ | _
   · rfl
@@ -49,14 +60,14 @@ theorem eqv_miss_one {u v u' v' : Handle} {σ σ₁ σ₂ σ₃ : RState} {o : O
 
 theorem eqv_miss_two {u v u' v' : Handle} {σ σ₁ σ₂ σ₃ σ₄ : RState} {o : Option Bool} (huv : u ≠ v)
     (h : σ.eqv.get? (u, v) = none) (h1 : simplifyLHF2 u σ = .ok (u', σ₁)) (h2 : simplifyLHF2 v σ₁ = .ok (v', σ₂))
-    (hne : u' ≠ v') (h3 : leqSplitLHF2 Level.splitFuel u' v' σ₂ = .ok (some true, σ₃))
+    (hne : u' ≠ v') (hc : formAtLH σ₂.store u' v' = 0) (h3 : leqSplitLHF2 Level.splitFuel u' v' σ₂ = .ok (some true, σ₃))
     (h4 : leqSplitLHF2 Level.splitFuel v' u' σ₃ = .ok (o, σ₄)) :
     isEquivLHF2 u v σ = fin u v o σ₄ := by
   have hb : (u == v) = false := by simp [huv]
   have hb' : (u' == v') = false := by simp [hne]
   unfold isEquivLHF2
   simp only [hb, hb', Bool.false_eq_true, ↓reduceIte, bind, StateT.bind, get, getThe, MonadStateOf.get,
-    StateT.get, Pure.pure, StateT.pure, Except.pure, Except.bind, h, h1, h2, h3, h4, modify, modifyGet,
+    StateT.get, Pure.pure, StateT.pure, Except.pure, Except.bind, h, h1, h2, hc, ne_eq, not_true_eq_false, h3, h4, modify, modifyGet,
     MonadStateOf.modifyGet, StateT.modifyGet]
   rcases o with _ | _ | _ <;> rfl
 

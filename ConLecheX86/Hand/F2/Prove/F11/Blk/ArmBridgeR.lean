@@ -49,6 +49,8 @@ structure ArmBridgeR (A : ConLecheX86.F2.Prove.F9.Arms.ArmsIR) (T : ConLecheX86.
   ofR_toR : ∀ c, ofR c (toR c) = c
   /-- the core's store is the reduction state's -/
   store_toR : ∀ c, A.C.store c = (toR c).store
+  /-- with a live record in hand nothing is open: the declaration level's state -/
+  closed : ∀ σ g r, A.RL σ g r → (toR σ.core).store.ctx = []
   /-- the core's store update is the reduction state's (an install writes the name word and the literal bits) -/
   withStore_ofR : ∀ c r st, A.C.withStore (ofR c r) st = ofR c { r with store := st }
   /-- the arm's model is the marking inductive arm -/

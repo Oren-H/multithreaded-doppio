@@ -232,7 +232,7 @@ theorem fixKX_of_dw (T : TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) 
           (Entails.sepExists_right y.φ ?_)))
     refine entails_trans ?_ (pure_intro ⟨hmodel, ⟨rfl, live_of_decode hdec⟩,
       ⟨hso', hvok', T.V.env_step henv hso hext hstep, T.V.h_step hh hext, hk2⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hgeo', rfl, rfl, IV.upd_geom _ _ _ _ _ (hlen'.trans hwl.symm)⟩,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hgeo', rfl, rfl, IV.upd_geom _ _ _ _ _ (hlen'.trans hwl.symm)⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
     refine Entails.of_eq ?_
     simp only [newImgX, frameOfX, hlocE, KCells, KnotWords,

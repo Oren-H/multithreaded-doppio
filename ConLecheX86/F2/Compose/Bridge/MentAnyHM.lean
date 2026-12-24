@@ -24,8 +24,6 @@ open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
 variable [XHost]
 
-/-- **`ib_mentions_any` meets P7's H-slot form** `G4.P7.mentionsAnyHIC T nd` at every tier whose view is the whole
-view, from its native contract, for every stack need `nd ≥ 32`. -/
 theorem mentionsAnyHIC_of_mentAnyCM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {nd : Nat}
@@ -99,7 +97,7 @@ theorem mentionsAnyHIC_of_mentAnyCM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.Lay
   ·
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, harea⟩, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
@@ -136,7 +134,7 @@ theorem mentionsAnyHIC_of_mentAnyCM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.Lay
       ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1, keptOK_walkM hrep.2.2.2.2 hl' hs'⟩
     have hgeom : KGeom (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.x
         (⟨y.x.img, y.x.tv, y.x.env, keptOf y.x.kept gen' mws', y.x.hs⟩ : KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) :=
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).tGeom_refl _, rfl, rfl,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).tGeom_refl _, rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl'.trans hwl.symm, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
     have hacc' : KAcc (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.S y.B
         (⟨y.x.img, y.x.tv, y.x.env, keptOf y.x.kept gen' mws', y.x.hs⟩ : KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) :=

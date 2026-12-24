@@ -5,7 +5,6 @@ import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.M6.BiRunLink
 import ConLecheX86.M6.BiRunSplit
-import AsmRead
 
 open Kraken.X64
 
@@ -69,41 +68,6 @@ variable [XHost]
 /-- The register argument `r` as a handle. -/
 abbrev rg (r : UInt64) : Nat := r.toBitVec.toNat
 
-structure BiMakers (T : BiTabs) : Prop where
-  str : ∀ (x : String) (bs : List (BitVec 8)), (mkVC T.V
-    (fun _ _ t => bs = (utf8Bytes x).map UInt8.toBitVec ∧ rg t.regs.rsi = bs.length)
-    (fun st _ => st.internS x) [] (fun t => t.regs.rdi.toBitVec ↦ᵣ bs)
-    (fun t => RdOK t.regs.rdi.toBitVec bs.length)).Meets 0 (Kraken.Labels.label! "st_intern_str")
-  nanon : (mkVC T.V (fun _ _ _ => True) (fun st _ => st.mkNAnon) [2]).Meets 0 (Kraken.Labels.label! "st_mk_nanon")
-  nstr : (mkVC T.V (fun st _ t => (st.decodeN (rg t.regs.rdi)).isSome ∧ (st.decodeS (rg t.regs.rsi)).isSome)
-    (fun st t => st.mkNStr (rg t.regs.rdi) (rg t.regs.rsi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_nstr")
-  lzero : (mkVC T.V (fun _ _ _ => True) (fun st _ => st.mkLZero) [2]).Meets 0 (Kraken.Labels.label! "st_mk_lzero")
-  lsucc : (mkVC T.V (fun st _ t => (st.decodeL (rg t.regs.rdi)).isSome)
-    (fun st t => st.mkLSucc (rg t.regs.rdi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_lsucc")
-  lmax : (mkVC T.V (fun st _ t => (st.decodeL (rg t.regs.rdi)).isSome ∧ (st.decodeL (rg t.regs.rsi)).isSome)
-    (fun st t => st.mkLMax (rg t.regs.rdi) (rg t.regs.rsi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_lmax")
-  lparam : (mkVC T.V (fun st _ t => (st.decodeN (rg t.regs.rdi)).isSome)
-    (fun st t => st.mkLParam (rg t.regs.rdi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_lparam")
-  llist : ∀ us : List (BitVec 32), (mkVC T.V
-    (fun st _ t => (∀ h ∈ us, (st.decodeL h.toNat).isSome) ∧ rg t.regs.rsi = us.length)
-    (fun st _ => st.internLs (us.map (·.toNat))) [] (fun t => t.regs.rdi.toBitVec ↦₃₂* us)
-    (fun t => RdOK t.regs.rdi.toBitVec (4 * us.length))).Meets 0 (Kraken.Labels.label! "st_mk_llist")
-  sort : (mkVC T.V (fun st _ t => (st.decodeL (rg t.regs.rdi)).isSome)
-    (fun st t => st.mkSort (rg t.regs.rdi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_sort")
-  const : (mkVC T.V (fun st img t => DeclWordOK st img.ws ∧ (st.decodeN (rg t.regs.rdi)).isSome ∧
-      (st.decodeLs (rg t.regs.rsi)).isSome)
-    (fun st t => st.mkConst (rg t.regs.rdi) (rg t.regs.rsi)) [2, 3]).Meets 0 (Kraken.Labels.label! "st_mk_const")
-  bvar : (mkVC T.V (fun _ _ _ => True) (fun st t => st.mkBVar (rg t.regs.rdi)) [2]).Meets 0
-    (Kraken.Labels.label! "st_mk_bvar")
-  fvar : (mkVC T.V (fun st _ t => (st.decodeE (rg t.regs.rsi)).isSome)
-    (fun st t => st.mkFVar (rg t.regs.rdi) (rg t.regs.rsi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_fvar")
-  app : (mkVC T.V (fun st _ t => (st.decodeE (rg t.regs.rdi)).isSome ∧ (st.decodeE (rg t.regs.rsi)).isSome)
-    (fun st t => st.mkApp (rg t.regs.rdi) (rg t.regs.rsi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_app")
-  lam : (mkVC T.V (fun st _ t => (st.decodeE (rg t.regs.rdi)).isSome ∧ (st.decodeE (rg t.regs.rsi)).isSome)
-    (fun st t => st.mkLam (rg t.regs.rdi) (rg t.regs.rsi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_lam")
-  pi : (mkVC T.V (fun st _ t => (st.decodeE (rg t.regs.rdi)).isSome ∧ (st.decodeE (rg t.regs.rsi)).isSome)
-    (fun st t => st.mkForallE (rg t.regs.rdi) (rg t.regs.rsi)) [2]).Meets 0 (Kraken.Labels.label! "st_mk_pi")
-
 /-! ## The contract -/
 
 /-- The `.rodata` labels. -/
@@ -149,12 +113,12 @@ def BiCells (T : BiTabs) (B S : BitVec 64) (img : StoreImg) (vi : T.V.Img) (hs :
 /-- The two bool words after the loop: the slots 67 and 68, zero-extended. -/
 abbrev boolW (hs : List (BitVec 32)) (i : Nat) : BitVec 64 := (hs.getD i 0).setWidth 64
 
-/-- What holds of the model and the images: the ghost run succeeds, the images stand for the store. -/
+/-- What holds of the model and the images: the ghost run succeeds, the images stand for the store, nothing is open. -/
 def ArgsOK {T : BiTabs} (x : Args T) : Prop :=
   StoreImgOK x.st x.img ∧ T.V.ok x.st x.img x.vi ∧ HRel x.H0 x.hs ∧ Rel x.st x.H0 x.g0.H ∧
     FRel x.st x.fl0 x.g0.flags ∧ NameW2 x.st x.img.ws (flagT x.fl0) ∧ ElW2 x.st x.img.ws ∧ ConstW3 x.st x.img.ws ∧
     (∀ h, x.st.declOf h = 0) ∧ (∀ p ∈ x.fl0, p.2 < 256) ∧
-    (runG x.bs x.mws x.g0).isSome ∧ x.ws.length < 2 ^ 60 ∧ x.bs.length < 2 ^ 60
+    (runG x.bs x.mws x.g0).isSome ∧ x.ws.length < 2 ^ 60 ∧ x.bs.length < 2 ^ 60 ∧ x.st.ctx = []
 
 /-- The access facts of a call. -/
 def ArgsAcc {T : BiTabs} (x : Args T) (t : MachineData) : Prop :=

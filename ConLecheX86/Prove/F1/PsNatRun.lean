@@ -34,12 +34,6 @@ def LongRegs (x : LineArgs) (t s : MachineData) : Prop :=
 def NoDigitRegs (x : LineArgs) (t s : MachineData) : Prop :=
   Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, s.regs.rax.toBitVec = xw x.L ∧ ¬ IsD (x.L[0]'(by omega))
 
-/-- At `ps_nat__zero`: the byte at `p` is `0`, the first non-digit is at `n`, `1 ≤ n < 8`, and `ecx = 8n + 7`. -/
-def ZeroRegs (x : LineArgs) (t s : MachineData) : Prop :=
-  Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, x.L[0]'(by omega) = 0x30#8 ∧
-    ∃ n, ∃ hn : n < 8, 1 ≤ n ∧ (∀ i (hi : i < n), IsD (x.L[i]'(by omega))) ∧ ¬ IsD (x.L[n]'(by omega)) ∧
-      (BitVec.setWidth 32 s.regs.rcx.toBitVec).toNat = 8 * n + 7
-
 /-- At `ps_nat__test`: `rdx = p + j` with `j ≥ 8`, the first `j` bytes digits, the first not `0`, `rax` their
 value (modulo `2^64`). -/
 def TestRegs (x : LineArgs) (t s : MachineData) : Prop :=
@@ -87,17 +81,5 @@ theorem entry_n {L : List (BitVec 8)} (h8 : 8 ≤ L.length) (hm0 : (mk L == 0#64
     exact absurd hm0 (by decide)
   obtain ⟨n, hn, hd, hnd⟩ := first_nd h8 hnall
   exact ⟨n, hn, hd, hnd, ctz_mk h8 hn hd hnd⟩
-
-omit [XHost] in
-theorem ctz32 {c : BitVec 64} {n : Nat} (hc : c.toNat = 8 * n + 7) (hn : n < 8) :
-    (BitVec.setWidth 32 c).toNat = 8 * n + 7 := by
-  rw [BitVec.toNat_setWidth, hc]
-  exact Nat.mod_eq_of_lt (by have : (2 : Nat) ^ 32 = 4294967296 := rfl; omega)
-
-omit [XHost] in
-theorem ctz7 {c : BitVec 64} {n : Nat} (hc : c.toNat = 8 * n + 7) (hn : n < 8) :
-    BitVec.setWidth 32 c = 7#32 ↔ n = 0 := by
-  rw [← BitVec.toNat_inj, ctz32 hc hn, show (7#32).toNat = 7 from rfl]
-  constructor <;> intro h <;> omega
 
 end ConLecheX86.Prove.F1.PsNat

@@ -62,7 +62,7 @@ theorem foldF_link (L : Links I.P V) (hLs : LvStep I Lv) (hF : FlushKeep I V Lv 
     · obtain ⟨hLy, hOky, hDy⟩ := hrec y hy
       obtain ⟨hOk', hD'⟩ := hfr y hOky
       exact ⟨hLs σ g σ' g' y r hLy hd hg, hOk', hD'.trans hDy⟩
-  | @flush rs σ σ' g g' _ _ hfl ih =>
+  | @flush rs σ σ' g g' _ hfl ih =>
     intro hsub
     obtain ⟨hrun, hIσ, hpins, hrec⟩ := ih hsub
     have hk := hF σ g σ' g' hIσ hfl
@@ -70,21 +70,5 @@ theorem foldF_link (L : Links I.P V) (hLs : LvStep I Lv) (hF : FlushKeep I V Lv 
     obtain ⟨hLy, hOky, hDy⟩ := hrec y hy
     obtain ⟨hL', hOk', hD'⟩ := hk.recs y hLy hOky
     exact ⟨hL', hOk', hD'.trans hDy⟩
-
-theorem acceptT_of_links (L : Links I.P V) (hLs : LvStep I Lv) (hF : FlushKeep I V Lv Fl)
-    {b pb : ByteArray} {σ σt : I.P.St} {rs : List I.P.Rec} {g0 : I.G} {σn : I.P.St} {gn : I.G}
-    (hfront : I.P.front b pb = .ok (σ, rs)) (hp : PinsNoStr (V.pinsOf σt))
-    (hT : V.Inv σ → (∀ x ∈ rs, V.RecOk σ x) →
-      V.Inv σt ∧ V.envOf σt = V.envOf σ ∧
-        ∀ x ∈ rs, Lv σt g0 x ∧ V.RecOk σt x ∧ V.declOf σt x = V.declOf σ x)
-    (hfold : FoldF I Fl σt g0 rs σn gn) : ConLecheX86.Check.PureAccepts b := by
-  obtain ⟨hI, henv, hrs, r, pre, hparse, hprep⟩ := L.front hfront
-  obtain ⟨hIt, henvt, hrst⟩ := hT hI hrs
-  obtain ⟨hrun, -, -, -⟩ := foldF_link L hLs hF hfold hIt hp (R := rs)
-    (fun y hy => ⟨(hrst y hy).1, (hrst y hy).2.1⟩) (fun x hx => hx)
-  have hmap : rs.map (V.declOf σt) = rs.map (V.declOf σ) :=
-    List.map_congr_left fun y hy => (hrst y hy).2.2
-  rw [hmap, hprep, henvt, henv] at hrun
-  exact ⟨V.pinsOf σt, pre, r, _, hparse, PureRun.checkDeclsPure hrun⟩
 
 end ConLecheX86.Prove.F9.Decl.Cap16Fold

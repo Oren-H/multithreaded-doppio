@@ -105,10 +105,23 @@ def genOff : Node → Nat
 
 /-! ## The hash -/
 
-/-- The 64-bit hash of a T_GEN node: a function of its key only. -/
+/-- Four chains beside each other over the words of a long key: a round gives the chains `a`, `b`, `c`, `d` one word each. Behind the last round the four are folded into
+one, and the words that are left, fewer than four, go into that one. -/
+def keyFour : List (BitVec 64) → BitVec 64 → BitVec 64 → BitVec 64 → BitVec 64 → BitVec 64
+  | w0 :: w1 :: w2 :: w3 :: ws, a, b, c, d => keyFour ws (HC * (a ^^^ w0)) (HC * (b ^^^ w1)) (HC * (c ^^^ w2)) (HC * (d ^^^ w3))
+  | ws, a, b, c, d => ws.foldl (fun a w => HC * (a ^^^ w)) (HC * (HC * (HC * (a ^^^ b) ^^^ c) ^^^ d))
+
+def keyLong : Node → Bool
+  | .ls _ => false
+  | v => decide (16 ≤ v.words)
+
+/-- The 64-bit hash of a T_GEN node: a function of its key only. A chunk's key words go through one chain that starts from the key tag; in a long chunk the first key word
+does, and the others go through four chains, the first of them this one. -/
 def genH64 (v : Node) : BitVec 64 :=
   if genVar v then
-    (genKeyWords v).foldl (fun a w => HC * (a ^^^ w)) (HC * BitVec.ofNat 64 (genKeyTag v))
+    if keyLong v then
+      keyFour ((genKeyWords v).drop 1) (((genKeyWords v).take 1).foldl (fun a w => HC * (a ^^^ w)) (HC * BitVec.ofNat 64 (genKeyTag v))) HC HC HC
+    else (genKeyWords v).foldl (fun a w => HC * (a ^^^ w)) (HC * BitVec.ofNat 64 (genKeyTag v))
   else
     HC * ((HC * genW3 v) ^^^ genW1 v ^^^ BitVec.ofNat 64 (tagOf v))
 
@@ -137,6 +150,8 @@ structure GenImg where
   count : Nat
   limit : Nat
   slots : List (BitVec 64)
+  /-- The first home of a node lies in the first `2 ^ flg` places. -/
+  flg : Nat := lg
 
 namespace GenImg
 def n (t : GenImg) : Nat := 2 ^ t.lg
@@ -154,11 +169,11 @@ def put (t : GenImg) (i : Nat) (w : BitVec 64) : GenImg :=
 end GenImg
 
 /-- The cells of T_GEN: five state-block words at `S + 320 .. 352` (base, wrap mask `(n - 1) * 8`,
-shift `61 - lg`, count, limit) and the slots. -/
+shift `61 - lg`, count, limit), the shift of the first home `61 - flg` at `S + 3704`, and the slots. -/
 def GenCells (S : BitVec 64) (t : GenImg) : SepProp :=
   ((S + 320#64) ↦₆₄ t.base) ∗ ((S + 328#64) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 8)) ∗
     ((S + 336#64) ↦₆₄ BitVec.ofNat 64 (61 - t.lg)) ∗ ((S + 344#64) ↦₆₄ BitVec.ofNat 64 t.count) ∗
-    ((S + 352#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ (t.base ↦₆₄* t.slots)
+    ((S + 352#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ ((S + 3704#64) ↦₆₄ BitVec.ofNat 64 (61 - t.flg)) ∗ (t.base ↦₆₄* t.slots)
 
 structure GenOK (st : Store) (t : GenImg) : Prop where
   lg_pos : 1 ≤ t.lg

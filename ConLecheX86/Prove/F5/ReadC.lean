@@ -11,31 +11,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
 
 namespace ConLecheX86.Prove.F5.Read
 
-/-- The ghost of a call of a read-only walk: the store, its image, the stack-limit word, the stack area's
-lowest byte. -/
-structure RdArgs where
-  st : Store
-  img : StoreImg
-  lim : BitVec 64
-  lo : BitVec 64
-
-/-- The cells a reader is handed: the arena words, the stack-limit word, the stack area below the entry. -/
-def RdCells (x : RdArgs) (t : MachineData) : SepProp :=
-  (t.regs.r15.toBitVec ↦₆₄* x.img.ws) ∗ ((t.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗
-    memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)
-
 variable [XHost]
-
-/-- **The reader form**: `model st t` is the model's answer on the argument registers of `t`, `need st t` what
-the reader asks of them. -/
-def readC (need : Store → MachineData → Prop) (model : Store → MachineData → Option Bool) : Contract RdArgs where
-  pre x t := RdCells x t
-  args x t := StoreImgOK x.st x.img ∧ x.lo.toNat + 64 ≤ x.lim.toNat ∧ need x.st t
-  post x t _ := RdCells x t
-  res x t s := ∃ b : Bool, model x.st t = some b ∧ s.regs.rax.toBitVec.toNat = b.toNat
-  ends _ t a s := GiveUpAt t a s
-  acc x t := RdOK t.regs.r15.toBitVec (8 * x.img.ws.length) ∧ RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧
-    StackArea x.lo t.regs.rsp.toBitVec
 
 /-- LBV's base word in the state block (R0 `S_LBV_BASE`). -/
 def sLbvBase : Nat := 1488
@@ -72,30 +48,6 @@ def LbvImg.cells (li : LbvImg) (S : BitVec 64) : SepProp :=
 def LbvImg.acc (li : LbvImg) (S : BitVec 64) : Prop :=
   RdOK (S + BitVec.ofNat 64 sLbvBase) 8 ∧ RdOK li.base (8 * lbvWords) ∧ WrOK li.base (8 * lbvWords)
 
-/-- The ghost values of a reader that is lent LBV as well. -/
-structure LbvArgs extends RdArgs where
-  li : LbvImg
-
-/-- The cells such a reader is handed: `RdCells` and LBV's, the table at the state block. -/
-def LbvCells (x : LbvArgs) (t : MachineData) : SepProp :=
-  RdCells x.toRdArgs t ∗ x.li.cells t.regs.r14.toBitVec
-
-/-- **The reader form that is lent LBV**: `readC` with the memo's table in the cells, the access facts, the
-arguments and the post. The store is not touched, so the answer is the same model read as `readC`'s; what the
-post gives back is the table's words, of the same length and sound for the same store. -/
-def lbvReadC (need : Store → MachineData → Prop) (model : Store → MachineData → Option Bool) :
-    Contract LbvArgs where
-  pre x t := LbvCells x t
-  args x t := StoreImgOK x.st x.img ∧ x.lo.toNat + 64 ≤ x.lim.toNat ∧
-    x.li.ws.length = lbvWords ∧ x.li.base.toNat + 8 * lbvWords ≤ 2 ^ 64 ∧ x.li.OK x.st ∧ need x.st t
-  post x t _ := ∃∗ ws' : List (BitVec 64),
-    ⌜ws'.length = lbvWords ∧ LbvImg.OK ⟨x.li.base, ws'⟩ x.st⌝ ∗
-      (RdCells x.toRdArgs t ∗ LbvImg.cells ⟨x.li.base, ws'⟩ t.regs.r14.toBitVec)
-  res x t s := ∃ b : Bool, model x.st t = some b ∧ s.regs.rax.toBitVec.toNat = b.toNat
-  ends _ t a s := GiveUpAt t a s
-  acc x t := RdOK t.regs.r15.toBitVec (8 * x.img.ws.length) ∧ RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧
-    StackArea x.lo t.regs.rsp.toBitVec ∧ x.li.acc t.regs.r14.toBitVec
-
 /-- **LBV's table at `S` with SOME words**: the length and the invariant kept, which is what `lbvReadC`'s `post`
 hands back. -/
 def LAny (base : BitVec 64) (st : Store) (S : BitVec 64) : SepProp :=
@@ -120,23 +72,5 @@ theorem post_eq (A : SepProp) (base : BitVec 64) (st : Store) (S : BitVec 64) :
   congr 1
   funext ws'
   exact (sepConj_pure_left_comm _ _ _).symm
-
-/-- **`wscoped(rdi d, rsi e)`**: `wscopedBW st d e`; `e` a live expression handle. -/
-def wscopedC : Contract RdArgs :=
-  readC (fun st t => (st.decodeE t.regs.rsi.toBitVec.toNat).isSome)
-    (fun st t => wscopedBW st t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat)
-
-/-- **`has_loose_bvar_in(rdi d, rsi w, rdx e)`**: `hasLooseBVarInH d w e`'s value; `e` a live expression handle.
-Lent LBV: the walk takes the memo arm when byte 1 of the root node is at least 240. -/
-def hasLooseBVarInC : Contract LbvArgs :=
-  lbvReadC (fun st t => (st.decodeE t.regs.rdx.toBitVec.toNat).isSome)
-    (fun st t => if t.regs.rsi.toBitVec.toNat = 0 then some false
-      else looseBVarInS st t.regs.rsi.toBitVec.toNat t.regs.rdx.toBitVec.toNat t.regs.rdi.toBitVec.toNat)
-
-/-- **`has_loose_bvar(rdi i, rsi e)`**: `hasLooseBVarBH i e`'s value; `e` a live expression handle. Lent LBV as
-`hasLooseBVarInC` is. -/
-def hasLooseBVarC : Contract LbvArgs :=
-  lbvReadC (fun st t => (st.decodeE t.regs.rsi.toBitVec.toNat).isSome)
-    (fun st t => looseBVarBS st t.regs.rsi.toBitVec.toNat t.regs.rdi.toBitVec.toNat)
 
 end ConLecheX86.Prove.F5.Read

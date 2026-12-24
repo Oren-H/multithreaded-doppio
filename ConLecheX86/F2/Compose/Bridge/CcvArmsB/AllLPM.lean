@@ -1,14 +1,9 @@
-import ConLecheX86.Carry.Tie
-import ConLecheX86Text.Version14
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLP
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Compose.HostOf
-import ConLecheX86.Compose.CutTieC3
-import ConLecheX86Text.Checker3C16
 import ConLecheX86.Compose.Placed3.Base
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
@@ -42,11 +37,14 @@ import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.F2.Prove.F9.ArmsWholeStatedM
 import ConLecheX86.F2.Prove.F9.ArmsBridgePins
 import ConLecheX86.F2.Prove.F9.LpTopC
-import ConLecheX86.F2.Prove.F9.LpGo
-import ConLecheX86.F2.Prove.Walk.Wrap
-import ConLecheX86.Hand.Compose.LpuLend
+import ConLecheX86.Hand.Compose.LaterLend
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+import ConLecheX86.F2.Prove.F9.LpEntry
+import ConLecheX86.F2.Prove.F9.LpScan
+import ConLecheX86.F2.Prove.F9.LpCompound
+import ConLecheX86.F2.Prove.F9.LpLoop
+import ConLecheX86.F2.Prove.F9.LpM3
 
 open Kraken.X64
 
@@ -54,7 +52,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt u32At lpsWords)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt u32At lpsWords)
 open ConLecheX86.Prove.Walk (aWords StampsLe LiveFrom)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.Prove.Store (StoreCells2 StoreImg2 HotCells HotCellsApp2 HotCellsLam2 HotCellsPi2)
@@ -67,7 +65,10 @@ open ConLecheX86.Hand.Prove.Lpu2.Top (allLPU2 TArgs2 RInv2)
 open ConLecheX86.Hand.Compose.LpuKept (hiCell hi2Cell keptRestU irTailW_split keptU imgOf keptOK_U keptAccW_U ok_lpu
   acc_lpu rinv_of_ok rinv2_of_ok acc_of acc2_of fit_lpu fit2_lpu ok_imgOf same_imgOf length_lt length2_lt dict_imgOf
   hi_imgOf dict2_imgOf hi2_imgOf)
-open ConLecheX86.Hand.Compose.LpuLend (NQU keepQU lpLU lpLU_meets post_elim8 gU growsW_U)
+open ConLecheX86.Hand.Compose.LpuLend (NQU keepQU lpLU lpLU_meets post_elim9)
+open ConLecheX86.Hand.Compose.LaterLend (gUL growsW_UL keptRestUL keptRestU_later)
+open ConLecheX86.Hand.Compose.LaterKept (keptOK_L keptAccW_L ok_later acc_later)
+open ConLecheX86.Hand.Kept (FrLater.Img FrLater.cells FrLater.Holds FrLater.Same)
 
 namespace ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLPM
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
@@ -93,7 +94,7 @@ theorem restW_split (S B : BitVec 64) (σ : St L2) (g : DG O) :
 
 /-- **The frame of the call over the map**: the declaration's cells but the lent list, the store's cells other than
 the arena units (T_APP as `HotCellsApp2`), the tables, the environment, the H area, the kept tables but the walk's
-and the level-parameter tables' (`keptRestU`), the count words' upper halves `hi` and `hi2`, and `restX`. -/
+the level-parameter tables' and the list's (`keptRestUL`), the count words' upper halves `hi` and `hi2`, and `restX`. -/
 def frameL (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) (j K n : Nat) (hi hi2 : BitVec 32) : SepProp :=
   declRest S d j K ∗
     ((d.bb + BitVec.ofNat 64 (8 * j) + BitVec.ofNat 64 (4 * (n + 1))) ↦₃₂* tailOf ((d.bw.drop j).take K) n) ∗
@@ -103,7 +104,7 @@ def frameL (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) (j K n : Nat)
       HotCellsPi2 S g.w.img.tpi) ∗
     ConLecheX86.F2.Prove.View.wT.cells S g.w.tv ∗ ConLecheX86.F2.Prove.View.wEnvCells S B g.w.env ∗
     ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) g.w.hs ∗
-    keptRestU M S g.w.kept ∗ hiCell S hi ∗ hi2Cell S hi2 ∗
+    keptRestUL M S g.w.kept ∗ hiCell S hi ∗ hi2Cell S hi2 ∗
     ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLP.restX O S B σ g
 
 set_option maxRecDepth 16384 in
@@ -122,29 +123,29 @@ theorem pre_eq (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) (R : SepP
             ((S + 532#64) ↦₃₂ g.w.kept.gen) ∗
             ((S + 928#64) ↦₆₄ g.w.kept.wb) ∗ (g.w.kept.wb ↦₆₄* g.w.kept.walk) ∗ R) ∗
             (RCells (S + rOff) D g.w.kept.mem.fr.lpu.dw g.w.kept.mem.fr.lpu.ws ∗
-              R2Cells (S + rOff) D2 g.w.kept.mem.fr.lpu.dw2 g.w.kept.mem.fr.lpu.ws2))) ∗
+              (R2Cells (S + rOff) D2 g.w.kept.mem.fr.lpu.dw2 g.w.kept.mem.fr.lpu.ws2 ∗ FrLater.cells S g.w.kept.mem.fr.later)))) ∗
           frameL M O S B d σ g j K n hi hi2)) := by
   rw [declCells_split S d j K hj, slice_split _ _ n hn, ConLecheX86.F2.Prove.F9.IfaceWholeM.v_whole,
     restW_split]
   simp only [ConLecheX86.F2.Prove.View.WholeM.WholeCells, StoreCells2,
     ConLecheX86.F2.Prove.View.WholeM.keptCellsW_split, ConLecheX86.F2.Prove.View.WholeM.keptRestW,
-    ConLecheX86.F2.Prove.View.walkCellsW, frameL, irTailW_split, keptRestU,
+    ConLecheX86.F2.Prove.View.walkCellsW, frameL, irTailW_split, ConLecheX86.Hand.Compose.LaterKept.irTailU_later, keptRestUL,
     ConLecheX86.Hand.Compose.LpuKept.cells_split, hD, hhi, hD2, hhi2]
   ac_rfl
 
 /-! ## 3. The pure part at the new layout, over the map -/
 
 theorem pureW_U {S B : BitVec 64} {σ : St L2} {g : DG O} {gen' : BitVec 32} {aws' : List (BitVec 64)}
-    {f : ConLecheX86.Hand.Kept.FrLpu.Img}
+    {f : ConLecheX86.Hand.Kept.FrLpu.Img} {l : FrLater.Img}
     (hP : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ g) (hl : aws'.length = aWords)
     (hs : StampsLe gen' aws') (hf : ConLecheX86.Hand.Kept.FrLpu.OK (ConLecheX86.F2.Prove.F9.IfaceWhole.fvW σ) σ.rs f)
-    (hsame : ConLecheX86.Hand.Kept.FrLpu.Same g.w.kept.mem.fr.lpu f) :
-    ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ (gU O g gen' aws' f) := by
+    (hsame : ConLecheX86.Hand.Kept.FrLpu.Same g.w.kept.mem.fr.lpu f) (hq : FrLater.Holds σ.rs.store l) (hqs : FrLater.Same g.w.kept.mem.fr.later l) :
+    ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ (gUL O g gen' aws' f l) := by
   have hwl : g.w.kept.walk.length = aWords := hP.1.2.2.2.2.1.walkLen
-  refine ⟨⟨hP.1.1, hP.1.2.1, hP.1.2.2.1, hP.1.2.2.2.1, keptOK_U hP.1.2.2.2.2 hl hs hf⟩,
+  refine ⟨⟨hP.1.1, hP.1.2.1, hP.1.2.2.1, hP.1.2.2.2.1, keptOK_L (keptOK_U hP.1.2.2.2.2 hl hs hf) hq⟩,
     fun hA => ?_, hP.2.2.1, hP.2.2.2⟩
   obtain ⟨h1, h2, h3, hk⟩ := hP.2.1 hA
-  exact ⟨h1, h2, h3, keptAccW_U hk (hl.trans hwl.symm) hsame⟩
+  exact ⟨h1, h2, h3, keptAccW_L (keptAccW_U hk (hl.trans hwl.symm) hsame) hqs⟩
 
 /-! ## 4. The bridge over the map -/
 
@@ -182,11 +183,11 @@ theorem allLP_pre
   obtain ⟨h14, h15, ⟨hdi, hsi, ⟨⟨j, hL, hat⟩, hbl, htop, hnw⟩, ⟨hlive, hdec⟩⟩, hlo, hneed⟩ := hargs
   obtain ⟨⟨hA, hDA⟩, hSA⟩ := hacc
   have hA' : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap y.S y.B := hA
-  have hDA' : DeclAcc y.S y.d := hDA
+  have hDA' : DeclRd y.S y.d := hDA
   have hlo' : y.lo.toNat + ConLecheX86.F2.Model.Layout.C_STACK_SLACK ≤ y.g.lim.toNat := hlo
   have hneed' : y.lo.toNat + ConLecheX86.F2.Prove.F9.Arms.calleeNeed ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
   have hcn : ConLecheX86.F2.Prove.F9.Arms.calleeNeed = 2048 := rfl
-  have hcs : ConLecheX86.F2.Model.Layout.C_STACK_SLACK = 1048576 := rfl
+  have hcs : ConLecheX86.F2.Model.Layout.C_STACK_SLACK = 331776 := rfl
   have hjK : j + lpsWords y.a.lps.length ≤ y.d.bw.length := Nat.le_trans hat.1 htop
   have hj : j ≤ y.d.bw.length := by omega
   have hsl : ((y.d.bw.drop j).take (lpsWords y.a.lps.length)).length = lpsWords y.a.lps.length := by
@@ -207,8 +208,8 @@ theorem allLP_pre
           memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗
           (RCells (y.S + rOff) (ConLecheX86.Hand.Kept.FrLpu.dict y.g.w.kept.mem.fr.lpu) y.g.w.kept.mem.fr.lpu.dw
             y.g.w.kept.mem.fr.lpu.ws ∗
-           R2Cells (y.S + rOff) (ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.w.kept.mem.fr.lpu) y.g.w.kept.mem.fr.lpu.dw2
-            y.g.w.kept.mem.fr.lpu.ws2))) ∗
+           (R2Cells (y.S + rOff) (ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.w.kept.mem.fr.lpu) y.g.w.kept.mem.fr.lpu.dw2
+            y.g.w.kept.mem.fr.lpu.ws2 ∗ FrLater.cells y.S y.g.w.kept.mem.fr.later)))) ∗
         frameL M O y.S y.B y.d y.σ y.g j (lpsWords y.a.lps.length) y.a.lps.length hi0 hi20)) ∗ R := by
     show ((DeclCells y.S y.d ∗ ConLecheX86.F2.Prove.F9.IfaceWholeM.VW O M y.S y.B y.σ y.g) ∗
       memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ R = _
@@ -219,6 +220,7 @@ theorem allLP_pre
   have hwl : y.g.w.kept.walk.length = aWords := hP.1.2.2.2.2.1.walkLen
   have hW := hP.2.1 hA'
   have hok := ok_lpu hP.1.2.2.2.2
+  have hlat : FrLater.Holds (ConLecheX86.F2.Prove.F9.IfaceWhole.St.rs y.σ).store y.g.w.kept.mem.fr.later := ok_later hP.1.2.2.2.2
   have hla : ConLecheX86.Hand.Kept.FrLpu.Acc y.S y.g.w.kept.mem.fr.lpu := acc_lpu hW.2.2.2
   have hnames : ConLecheX86.Prove.F9.Lp.names
       (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) = y.a.lps := by
@@ -233,7 +235,7 @@ theorem allLP_pre
   refine ⟨⟨ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLP.xOf O y.σ y.g
       (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) y.lo,
       ConLecheX86.Hand.Kept.FrLpu.dict y.g.w.kept.mem.fr.lpu, y.g.w.kept.mem.fr.lpu.dw, y.g.w.kept.mem.fr.lpu.ws,
-      ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.w.kept.mem.fr.lpu, y.g.w.kept.mem.fr.lpu.dw2, y.g.w.kept.mem.fr.lpu.ws2⟩,
+      ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.w.kept.mem.fr.lpu, y.g.w.kept.mem.fr.lpu.dw2, y.g.w.kept.mem.fr.lpu.ws2, y.g.w.kept.mem.fr.later⟩,
     frameL M O y.S y.B y.d y.σ y.g j (lpsWords y.a.lps.length) y.a.lps.length hi0 hi20, ?_, ?_, ?_, ?_,
     fun _ _ => trivial, fun _ _ h => h.1⟩
   ·
@@ -244,17 +246,17 @@ theorem allLP_pre
         NQU ⟨ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLP.xOf O y.σ y.g
             (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) y.lo,
             ConLecheX86.Hand.Kept.FrLpu.dict y.g.w.kept.mem.fr.lpu, y.g.w.kept.mem.fr.lpu.dw, y.g.w.kept.mem.fr.lpu.ws,
-      ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.w.kept.mem.fr.lpu, y.g.w.kept.mem.fr.lpu.dw2, y.g.w.kept.mem.fr.lpu.ws2⟩
+      ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.w.kept.mem.fr.lpu, y.g.w.kept.mem.fr.lpu.dw2, y.g.w.kept.mem.fr.lpu.ws2, y.g.w.kept.mem.fr.later⟩
           t.noMem.regs.r14.toBitVec t.noMem.regs.r15.toBitVec y.g.w.kept.gen y.g.w.kept.walk
           (ConLecheX86.Hand.Kept.FrLpu.dict y.g.w.kept.mem.fr.lpu) y.g.w.kept.mem.fr.lpu.dw y.g.w.kept.mem.fr.lpu.ws
-          (ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.w.kept.mem.fr.lpu) y.g.w.kept.mem.fr.lpu.dw2 y.g.w.kept.mem.fr.lpu.ws2
+          (ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.w.kept.mem.fr.lpu) y.g.w.kept.mem.fr.lpu.dw2 y.g.w.kept.mem.fr.lpu.ws2 y.g.w.kept.mem.fr.later
           t.noMem.regs.rsp.toBitVec) ∗
         frameL M O y.S y.B y.d y.σ y.g j (lpsWords y.a.lps.length) y.a.lps.length hi0 hi20
     rw [hdi, hL, h14, h15, pre_eq M O y.S y.B y.d y.σ y.g _ j _ _ hj hn _ hi0 _ hi20 rfl rfl rfl rfl]
     exact pure_elim fun _ => entails_refl _
   ·
     refine ⟨⟨hwf, hP.1.1.arena, ?_, hps, hwl, hP.1.2.2.2.2.1.stamps, ?_, hP.1.2.2.2.2.2.wfit, ?_⟩,
-      rinv_of_ok hok hwf.toWF, ?_, rinv2_of_ok hok hwf.toWF, ?_, ?_⟩
+      ⟨rinv_of_ok hok hwf.toWF, ?_, rinv2_of_ok hok hwf.toWF, ?_, ?_, hlat⟩, ?_⟩
     · show ((ConLecheX86.F2.Prove.F9.IfaceWhole.St.rs y.σ).store.viewE? t.noMem.regs.rsi.toBitVec.toNat).isSome = true
       rw [hsi]
       exact ConLecheX86.Prove.F11.WalkPureAux.viewE_isSome_of_decodeE hdec
@@ -268,14 +270,16 @@ theorem allLP_pre
       rw [h14]; exact fit2_lpu hla
     · show y.lo.toNat + 48 ≤ y.g.lim.toNat
       omega
+    · show y.lo.toNat + 96 ≤ t.noMem.regs.rsp.toBitVec.toNat
+      omega
   ·
-    refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, hSA⟩, ?_, ?_, ?_, ?_⟩
+    refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, hSA⟩, ?_, ?_, ?_, ?_, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.g.w.img.us.length)
-      rw [h15]; exact RdOK.of_wr hW.1.2.1
+      rw [h15]; exact hW.1.2.1
     · show RdOK t.noMem.regs.rdi.toBitVec
         (4 * (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length).length)
       rw [hdi, hL, hpl]
-      exact (RdOK.of_wr hDA'.2.2).sub (8 * j) _ (by unfold lpsWords at hjK; omega)
+      exact (hDA'.2.2).sub (8 * j) _ (by unfold lpsWords at hjK; omega)
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]; exact RdOK.of_wr (hDA'.1.sub 56 8 (by omega))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
@@ -292,6 +296,8 @@ theorem allLP_pre
       rw [h14]; exact (acc2_of hla hok).1
     · show WrOK (t.noMem.regs.r14.toBitVec + rOff + _) _
       rw [h14]; exact (acc2_of hla hok).2
+    · show ConLecheX86.Hand.Kept.FrLater.Acc t.noMem.regs.r14.toBitVec y.g.w.kept.mem.fr.later
+      rw [h14]; exact acc_later hW.2.2.2
   ·
     intro s hres
     obtain ⟨b, hb, hrax⟩ := hres
@@ -315,30 +321,32 @@ theorem allLP_pre
         keepQU ⟨ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLP.xOf O y.σ y.g
             (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) y.lo,
             ConLecheX86.Hand.Kept.FrLpu.dict y.g.w.kept.mem.fr.lpu, y.g.w.kept.mem.fr.lpu.dw, y.g.w.kept.mem.fr.lpu.ws,
-      ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.w.kept.mem.fr.lpu, y.g.w.kept.mem.fr.lpu.dw2, y.g.w.kept.mem.fr.lpu.ws2⟩
+      ConLecheX86.Hand.Kept.FrLpu.dict2 y.g.w.kept.mem.fr.lpu, y.g.w.kept.mem.fr.lpu.dw2, y.g.w.kept.mem.fr.lpu.ws2, y.g.w.kept.mem.fr.later⟩
           t.noMem) ∗ frameL M O y.S y.B y.d y.σ y.g j (lpsWords y.a.lps.length) y.a.lps.length hi0 hi20 ⊢ _
     unfold keepQU
-    refine post_elim8 fun gen' aws' D' dw' ws' D2' dw2' ws2' hψ => ?_
-    obtain ⟨⟨hl', hs', -⟩, -, -, hR, hR2⟩ := hψ
+    refine post_elim9 fun gen' aws' D' dw' ws' D2' dw2' ws2' q' hψ => ?_
+    obtain ⟨⟨hl', hs', -⟩, -, -, hR, hR2, hq'⟩ := hψ
+    have hq2 : FrLater.Holds (ConLecheX86.F2.Prove.F9.IfaceWhole.St.rs y.σ).store q' := hq'
+    have hqs : FrLater.Same y.g.w.kept.mem.fr.later q' := hq2.1.trans hlat.1.symm
     have hR' : RInv (ConLecheX86.F2.Prove.F9.IfaceWhole.St.rs y.σ).store D' dw' ws' := hR
     have hR2' : RInv2 (ConLecheX86.F2.Prove.F9.IfaceWhole.St.rs y.σ).store D' D2' dw2' ws2' := hR2
     have hD' := length_lt hR'
     have hD2' := length2_lt hR2'
     refine entails_trans ?_ (sepExists_intro b)
     refine entails_trans ?_
-      (sepExists_intro ((y.σ, gU O y.g gen' aws' (imgOf D' dw' ws' hi0 D2' dw2' ws2' hi20)) :
+      (sepExists_intro ((y.σ, gUL O y.g gen' aws' (imgOf D' dw' ws' hi0 D2' dw2' ws2' hi20) q') :
         DS (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).C ×
           (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).G))
     refine entails_trans ?_
       (pure_intro ⟨hmA, resZ_of_toNat hrax,
-        growsW_U O y.σ y.g gen' aws' (imgOf D' dw' ws' hi0 D2' dw2' ws2' hi20) (hl'.trans hwl.symm) (same_imgOf hi0 hi20 hok hR' hR2')⟩)
+        growsW_UL O y.σ y.g gen' aws' (imgOf D' dw' ws' hi0 D2' dw2' ws2' hi20) q' (hl'.trans hwl.symm) (same_imgOf hi0 hi20 hok hR' hR2') hqs⟩)
     show _ ⊢ (DeclCells y.S y.d ∗ ConLecheX86.F2.Prove.F9.IfaceWholeM.VW O M y.S y.B y.σ
-        (gU O y.g gen' aws' (imgOf D' dw' ws' hi0 D2' dw2' ws2' hi20))) ∗
+        (gUL O y.g gen' aws' (imgOf D' dw' ws' hi0 D2' dw2' ws2' hi20) q')) ∗
       memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)
-    rw [pre_eq M O y.S y.B y.d y.σ (gU O y.g gen' aws' (imgOf D' dw' ws' hi0 D2' dw2' ws2' hi20)) _ j _ _ hj hn D' hi0 D2' hi20
+    rw [pre_eq M O y.S y.B y.d y.σ (gUL O y.g gen' aws' (imgOf D' dw' ws' hi0 D2' dw2' ws2' hi20) q') _ j _ _ hj hn D' hi0 D2' hi20
       (dict_imgOf ws' hi0 hR'.1 hD') (hi_imgOf dw' ws' hi0 hD') (dict2_imgOf ws2' hi20 hR2'.1 hD2')
       (hi2_imgOf dw2' ws2' hi20 hD2')]
-    refine entails_trans ?_ (pure_intro (pureW_U M O hP hl' hs' (ok_imgOf hi0 hi20 hR' hR2') (same_imgOf hi0 hi20 hok hR' hR2')))
+    refine entails_trans ?_ (pure_intro (pureW_U M O hP hl' hs' (ok_imgOf hi0 hi20 hR' hR2') (same_imgOf hi0 hi20 hok hR' hR2') hq2 hqs))
     rw [hdi, hL, h14, h15]
     all_goals exact entails_refl _
 
@@ -359,26 +367,6 @@ theorem allLP_bridge
 
 end Bridge
 
-set_option maxRecDepth 100000 in
-theorem inf3t_G9c1_all_lparams_defined_c16 :
-    ConLecheX86.Text.Version14.fn.all_lparams_defined <:+: ConLecheX86.Text.Version14.code := by
-  delta ConLecheX86.Text.Version14.code
-  infix_tree
-
-set_option maxRecDepth 100000 in
-theorem inf3t_InstRev3_walk_wrap_c16 :
-    ConLecheX86.Text.F2.fn.walk_wrap <:+: ConLecheX86.Text.Version14.code := by
-  rw [← ConLecheX86.Carry.Tie.walk_wrap]
-  delta ConLecheX86.Text.Version14.code
-  infix_tree
-
-theorem allLP_c16 [XHost] (M : LMap) {L2 : ConLecheX86.Model.Lim2} (O : ConLecheX86.F2.Prove.F9.IfaceWhole.Outer L2)
-    {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat}
-    {preB : ByteArray} (L : ConLecheX86.F2.Prove.F9.IfaceWhole.IfaceWholeLawsR L2 rd room cap preB) {ro : Program}
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
-    (hU : allLPU2.Meets 0 (Kraken.Labels.label! "all_lparams_defined")) :
-    (ConLecheX86.F2.Prove.F9.Arms.allLPCR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L)).Meets 0
-      (Kraken.Labels.label! "all_lparams_defined") :=
-  allLP_bridge M O L hU
+/-! ## 5. At the version's text -/
 
 end ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLPM

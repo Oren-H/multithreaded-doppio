@@ -1,6 +1,7 @@
 import ConLecheX86.F2.Compose.FrPost.GhostAt
-import ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5
+import ConLecheX86.F2.Compose.FrPost.CellsHalfJ5
 import ConLecheX86.F2.Compose.FrPost.FrameJ5
+import ConLecheX86.F2.Compose.FrPost.GhostAtText
 
 open Kraken.X64
 
@@ -15,7 +16,7 @@ open ConLecheX86.Prove.F9.Top (FrontGhost)
 open ConLecheX86.F2.Compose.ValueM (mapAtOf)
 open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
 open ConLecheX86.F2.Compose.FrPostM (OFM g0OfM)
-open ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5 (lZ liZ)
+open ConLecheX86.F2.Compose.FrPost.CellsHalfJ5 (lZ liZ)
 open ConLecheX86.F2.Compose.FrPost.GhostAt (OutJ iniAt qAt)
 
 namespace ConLecheX86.F2.Compose.FrPost.CellsTwinAt

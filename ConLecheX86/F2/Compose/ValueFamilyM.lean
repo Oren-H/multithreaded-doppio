@@ -5,14 +5,8 @@ import ConLecheX86.Prove.F9.ClTop
 import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.TopModelM3
-import ConLecheX86.F2.Prove.Head.KnotB
-import ConLecheX86.F2.M4a.FrontLinks
-import ConLecheX86.F2.Prove.F9.IfaceWhole
 import ConLecheX86.F2.Prove.F9.RetopLink
-import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
-import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 import ConLecheX86.Hand.F2.Prove.F9.RetopLinkR
-import ConLecheX86.Hand.F2.Model2.CopyR
 
 open Kraken.X64
 
@@ -46,22 +40,11 @@ theorem mapAtOf_M {a : CallArgs} (h : ElOK a) : (mapAtOf a).M = mapOf a := by rw
 
 /-! ## The interface family -/
 
-/-- **The interface at a call**: `imAt` at the map the call is read at and the call's input length. -/
-noncomputable def IM [XHost] (a : CallArgs) : ConLecheX86.Prove.F9.Decl.Iface :=
-  imAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size
-
-/-- `IM a` unfolded: `imAt` at the call's `MapAt` and input length. -/
-theorem IM_eq [XHost] (a : CallArgs) :
-    IM a = imAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size := rfl
-
 /-! ## The model family's room -/
 
 /-- The parse's room at a call: the arena limit of the map it is read at (4-byte units); a store capacity at
 every call. -/
 theorem capAt_range (a : CallArgs) : 1 ≤ (mapAtOf a).M.arenaLimit ∧ (mapAtOf a).M.arenaLimit ≤ 2 ^ 32 :=
   (mapAtOf a).is.limit_range
-
-/-- **`IM` with the call first**: the same values, `IMc a = IM a` under every host. -/
-noncomputable abbrev IMc : CallArgs → ∀ [XHost], ConLecheX86.Prove.F9.Decl.Iface := fun a => IM a
 
 end ConLecheX86.F2.Compose.ValueM

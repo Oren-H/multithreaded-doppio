@@ -1,4 +1,3 @@
--- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.Prove.F11.G4.P1Spec
 import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.M4b.GenRec
@@ -82,23 +81,6 @@ section Models
 
 variable {σ : Type} [IndCtx σ]
 
-/-- **`ClassGen.major` after its first step** (`targetMajorAt g.cls c`): `ib_gen_major`'s model, `ci` the class. -/
-def majorAfter (g : ClassGen) (ci : TargetMajor) (c d : Nat) : AM σ (Option (List Handle × Handle)) := do
-  let fty ← exprGetD g.formerTys c
-  match ← instPisWith ci.ds fty with
-  | none => pure none
-  | some ty =>
-    match ← openPisAtFvarsF ci.nIdx ty d with
-    | none => pure none
-    | some (ifs, _) => do
-      let hd ← internE (.const ci.ind ci.lvls)
-      let maj ← mkAppN hd (ci.ds ++ ifs)
-      pure (some (ifs, maj))
-
-/-- `ClassGen.major` is `targetMajorAt` (the caller's `ib_tmaj_at`), then `majorAfter`. -/
-theorem major_eq (g : ClassGen) (c d : Nat) :
-    (g.major c d : AM σ _) = (do let ci ← targetMajorAt g.cls c; majorAfter g ci c d) := rfl
-
 end Models
 
 variable (T : TierI) [XHost]
@@ -144,10 +126,6 @@ def ihSig (nd : Nat) : ISig IhA (Option (List Handle × List Handle)) where
     | some (xs, idx) => ⌜xs.length = x.tele⌝ ∗ IhpOwn rt rt' s.regs.rax.toBitVec xs idx
   need := nd + 64
 
-/-- **`ib_gen_ih_parts`**: M4b's `g.ihParts t tele w d` at `T.I`. -/
-def ihPartsIC (nd : Nat) : Contract (IArgs T IhA) :=
-  ibC T (ihSig nd) (fun x _ => @ClassGen.ihParts RState T.I x.g x.t x.tele x.w x.d)
-
 /-! ## `ib_gen_major(rdi = G, rsi = ci, rdx = c, rcx = d) -> rax = maj | 0, rdx = ifs L | 0` -/
 
 /-- The ghost of `ib_gen_major`: the G, the class's TMAJ (address `ci`, model `M`: what `ib_tmaj_at` gave the
@@ -179,10 +157,6 @@ def majSig (nd : Nat) : ISig MajA (Option (List Handle × Handle)) where
         RoomHas rt rt' (P1.HsOut s.regs.rdx.toBitVec ifs)
   need := nd + 48
 
-/-- **`ib_gen_major`**: M4b's `majorAfter g M c d` at `T.I` (`ClassGen.major` after `targetMajorAt`, `major_eq`). -/
-def majorIC (nd : Nat) : Contract (IArgs T MajA) :=
-  ibC T (majSig nd) (fun x _ => @majorAfter RState T.I x.g x.M x.c x.d)
-
 /-! ## `ib_gen_motive_ty(rdi = G, rsi = c, rdx = d) -> rax = ty | 0` -/
 
 /-- The ghost of `ib_gen_motive_ty`: the G, `c` and `d`. -/
@@ -201,9 +175,5 @@ def motSig (nd : Nat) : ISig MotA (Option Handle) where
   res := resOH
   xcells x := GRO x.G x.g x.q
   need := nd + 64
-
-/-- **`ib_gen_motive_ty`**: M4b's `g.motiveTy c d` at `T.I`. -/
-def motiveTyIC (nd : Nat) : Contract (IArgs T MotA) :=
-  ibC T (motSig nd) (fun x _ => @ClassGen.motiveTy RState T.I x.g x.c x.d)
 
 end ConLecheX86.Prove.F11.G4.P2

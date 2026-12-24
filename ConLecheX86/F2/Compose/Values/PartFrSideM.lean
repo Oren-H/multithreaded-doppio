@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Compose.Bridge.StackMasks
 import ConLecheX86.Check.Statement2
 import ConLecheX86.Prove.F9.ClCheck
 import ConLecheX86.F2.Model.Layout
@@ -28,18 +29,10 @@ theorem wEnd_of_call {a : CallArgs} (hb : BootOK a) (he : ElOK a)
     rw [BitVec.toNat_add, Nat.mod_eq_of_lt (by unfold W_SMALL_MIN at he; omega)]
   rw [hW]; omega
 
-theorem w287_fr_room {D : Nat} (a : CallArgs) (hb : BootOK a) (hok : ElOK a)
-    (hs : SliceOk a.work a.wlen) (hD : D + 16 ≤ (mapOf a).stackHi - 8 - W_STACK_LO) :
-    (lo a).toNat + (D + 16) ≤ (top a - 8#64).toNat := by
-  have hW := wEnd_of_call hb hok hs
-  have hM := mapOf_is hok
-  have hsm := hM.stackOK.lt_small
-  have hle := hM.small_le_endB
-  obtain ⟨hsl, h8, -, -⟩ := stack_facts hok
-  obtain ⟨-, er, -, el⟩ := stk_numsM (Wof a) (mapOf a).endB (mapOf a).stackHi hW (by omega) (by omega)
-    (by omega)
-  simp only [lo, top]
-  rw [er, el]
+theorem part287_fr_room {D : Nat} (a : CallArgs) (hb : BootOK a) (hok : ElOK a)
+    (hs : SliceOk a.work a.wlen) (hD : D + 16 ≤ (mapOf a).stackHi - 8 - W_STACK_LO - ConLecheX86.Hand.Prove.F0.MasksLayout.RD_LOW) :
+    (ConLecheX86.F2.Compose.Bridge.StackMasks.loR a).toNat + (D + 16) ≤ (top a - 8#64).toNat := by
+  obtain ⟨-, h2, h3, h4⟩ := ConLecheX86.F2.Compose.Bridge.StackMasks.loR_nums hb hok hs rfl
   omega
 
 end ConLecheX86.F2.Compose.ValuesM

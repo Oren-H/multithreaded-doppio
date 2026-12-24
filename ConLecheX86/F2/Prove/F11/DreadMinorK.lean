@@ -30,10 +30,21 @@ namespace ConLecheX86.F2.Prove.F11.Dread.MinorP
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code)
 open ConLecheX86.Prove.F11.ClassOfMotiveVar (comvC optReg Untouched)
 
 variable (T : TierI) [XHost]
+
+theorem lowDone_next {a : IArgs T MinorArgs} {g : G1 T} {kk : Nat} (hk0 : 0 < kk) (hkn : kk ≤ g.fvs.length)
+    (h : LowDone T a g kk) (hl : IhLow g.σ1.store a.a.nP (posOf a.a.ms) (xOf T g kk)) : LowDone T a g (kk - 1) := by
+  unfold LowDone at h ⊢
+  rw [show g.fvs.length - (kk - 1) = (g.fvs.length - kk) + 1 by omega, List.take_succ,
+    List.getElem?_eq_getElem (xOf_lt T hk0 hkn), ← xOf_eq T hk0 hkn]
+  intro f hf
+  rcases List.mem_append.1 hf with hf | hf
+  · exact h f hf
+  · simp only [Option.toList, List.mem_singleton] at hf
+    rw [hf]; exact hl
 
 /-- The ih loop's registers after `ih_next`: one binder fewer, the list pointer 4 bytes on. -/
 theorem ihregs_step {nd : Nat} {a : IArgs T MinorArgs} {t s s' : MachineData} {g : G1 T} {c cn kk : Nat}
@@ -41,12 +52,13 @@ theorem ihregs_step {nd : Nat} {a : IArgs T MinorArgs} {t s s' : MachineData} {g
     (hbx' : s'.regs.rbx.toBitVec = s.regs.rbx.toBitVec - 1#64)
     (hbp' : s'.regs.rbp.toBitVec = s.regs.rbp.toBitVec + 4#64) (h12' : s'.regs.r12 = s.regs.r12)
     (h8' : s'.regs.r8.toBitVec.toNat = (doneL T a g (kk - 1)).length) (h13' : s'.regs.r13 = s.regs.r13)
-    (edi' : s'.regs.rdi = s.regs.rdi) (esi' : s'.regs.rsi = s.regs.rsi) (edx' : s'.regs.rdx = s.regs.rdx) :
+    (edi' : s'.regs.rdi = s.regs.rdi) (esi' : s'.regs.rsi = s.regs.rsi) (edx' : s'.regs.rdx = s.regs.rdx)
+    (hl : IhLow g.σ1.store a.a.nP (posOf a.a.ms) (xOf T g kk)) :
     IhRegs T nd a t s' g c cn (kk - 1) := by
-  obtain ⟨-, hP, hmt, hc32, hcn32, hkn, h8n, hbx, hbp, h12, -, h13, edi, esi, edx⟩ := hI
+  obtain ⟨-, hP, hmt, hc32, hcn32, hkn, h8n, hbx, hbp, h12, -, h13, edi, esi, edx, hlow⟩ := hI
   have hn32 : g.fvs.length < 2 ^ 32 := hP.2.2.2.2.2.2.2.2.2.2.2
   refine ⟨hB, hP, hmt, hc32, hcn32, by omega, h8n, ?_, ?_, by rw [h12']; exact h12, h8', by rw [h13']; exact h13,
-    by rw [edi']; exact edi, by rw [esi']; exact esi, by rw [edx']; exact edx⟩
+    by rw [edi']; exact edi, by rw [esi']; exact esi, by rw [edx']; exact edx, lowDone_next T hk0 hkn hlow hl⟩
   · rw [hbx', BitVec.toNat_sub, hbx]; simp only [BitVec.toNat_ofNat]; omega
   · rw [hbp', hbp, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
@@ -58,10 +70,10 @@ theorem ihregs_same {nd : Nat} {a : IArgs T MinorArgs} {t s s' : MachineData} {g
     (h8' : s'.regs.r8 = s.regs.r8) (h13' : s'.regs.r13 = s.regs.r13)
     (edi' : s'.regs.rdi = s.regs.rdi) (esi' : s'.regs.rsi = s.regs.rsi) (edx' : s'.regs.rdx = s.regs.rdx) :
     IhRegs T nd a t s' g c cn kk := by
-  obtain ⟨-, hP, hmt, hc32, hcn32, hkn, h8n, hbx, hbp, h12, h8, h13, edi, esi, edx⟩ := hI
+  obtain ⟨-, hP, hmt, hc32, hcn32, hkn, h8n, hbx, hbp, h12, h8, h13, edi, esi, edx, hlow⟩ := hI
   exact ⟨hB, hP, hmt, hc32, hcn32, hkn, h8n, by rw [hbx']; exact hbx, by rw [hbp']; exact hbp,
     by rw [h12']; exact h12, by rw [h8']; exact h8, by rw [h13']; exact h13, by rw [edi']; exact edi,
-    by rw [esi']; exact esi, by rw [edx']; exact edx⟩
+    by rw [esi']; exact esi, by rw [edx']; exact edx, hlow⟩
 
 /-! ## Region `h3`: the head of the binder's telescope body -/
 
@@ -72,7 +84,7 @@ theorem r_h3 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
   have hcomv := F2.Prove.F11.ClassOfMotiveVar.comv_meets_code hk
   xenter hk
   obtain ⟨hI, hk0, hax, h9r, hlr, hlh, hfn⟩ := hpre
-  obtain ⟨⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩, hP, -, -, -, hkn, -, hbx, -, -, h8, -, edi, esi, edx⟩ := id hI
+  obtain ⟨⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩, hP, -, -, -, hkn, -, hbx, -, -, h8, -, edi, esi, edx, -⟩ := id hI
   obtain ⟨⟨h14, h15, ⟨hdi, hsi, hdx, -, -, -, -, -, -, hms⟩, -, -, -, hneed, -⟩, -⟩ := id hA
   obtain ⟨-, -, ⟨hmpr, -⟩, harea⟩ := id hC
   have hneed' : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hneed
@@ -86,7 +98,7 @@ theorem r_h3 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
   have htag := tag_val hok hv
   have htagr := tag_val hok hvr
   have hBs : s.regs.r15.toBitVec = a.B := by rw [e15]; exact h15
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
   obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by omega)
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
     have := harea.below (n := 96) (by show a.lo.toNat + 96 ≤ t.regs.rsp.toBitVec.toNat; omega)
@@ -168,7 +180,7 @@ theorem r_h3 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
         · rename_i hz _
           rw [hrax2'] at hz; exact absurd hz (by decide)
         · xcut (.ih g c cn (kk - 1))
-          · refine ihregs_step T hI hk0 ⟨htsp, rfl, hkept, e14, e15, hal, hA, hC⟩ rfl rfl rfl ?_ rfl u1' u2' u3'
+          · refine ihregs_step T hI hk0 ⟨htsp, rfl, hkept, e14, e15, hal, hA, hC⟩ rfl rfl rfl ?_ rfl u1' u2' u3' (IhLow.of_class hfs hcv)
             show s2.regs.r8.toBitVec.toNat = _
             rw [u5', doneL_next T hk0 hkn, hn]; simp only [Option.toList, List.append_nil]; exact h8
           · refine Satisfies.mono (memC_next T hk0 hkn hn) ?_
@@ -211,6 +223,7 @@ theorem r_h3 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
           have hn := ihP_none_last (d := a.a.d) hfs hcv (lastArgP_none hvr (tag_ne h5r))
           xcut (.ih g c cn (kk - 1))
           · refine ihregs_step T hI hk0 ⟨htsp, rfl, hkept, e14, e15, hal, hA, hC⟩ rfl rfl rfl ?_ rfl u1' u2' u3'
+              (IhLow.of_last (lastArgP_none hvr (tag_ne h5r)))
             show s2.regs.r8.toBitVec.toNat = _
             rw [u5', doneL_next T hk0 hkn, hn]; simp only [Option.toList, List.append_nil]; exact h8
           · refine Satisfies.mono (memC_next T hk0 hkn hn) ?_
@@ -225,6 +238,7 @@ theorem r_h3 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
       (fvarHeadP_none hfh hv (tag_ne h2))
     xcut (.ih g c cn (kk - 1))
     · refine ihregs_step T hI hk0 ⟨htsp, hdf, hkept, e14, e15, hal, hA, hC⟩ rfl rfl rfl ?_ rfl rfl rfl rfl
+        (IhLow.of_head (fvarHeadP_none hfh hv (tag_ne h2)))
       show s.regs.r8.toBitVec.toNat = _
       rw [doneL_next T hk0 hkn, hn]; simp only [Option.toList, List.append_nil]; exact h8
     · refine Satisfies.mono (memC_next T hk0 hkn hn) ?_

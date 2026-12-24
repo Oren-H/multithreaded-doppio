@@ -65,7 +65,6 @@ abbrev oA (x : CmE) (ar : Bool) : Nat := aTop x.e ar
 abbrev bA (x : CmE) (ar : Bool) : BitVec 64 := aBase x.e ar
 /-- The CREC's address (the area's top at entry). -/
 abbrev topA (x : CmE) (ar : Bool) : BitVec 64 := aBase x.e ar + BitVec.ofNat 64 (8 * aTop x.e ar)
-/-- The area's cells after the header, as they were. -/
 abbrev frA (x : CmE) (ar : Bool) : List (BitVec 32) := halves ((aWords x.e ar).drop (aTop x.e ar + 6))
 /-- The tail cells the text writes. -/
 abbrev outA (x : CmE) (ar : Bool) (g : CmG) : List (BitVec 32) := tailOut x ar g (aTop x.e ar)

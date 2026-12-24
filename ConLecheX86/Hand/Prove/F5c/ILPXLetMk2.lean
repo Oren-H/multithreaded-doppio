@@ -25,7 +25,7 @@ variable [XHost]
 caller's frame). -/
 def FrM {V : Tables2} (x : GXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (S r : BitVec 64) (ls : LS V)
     (w0 w1 w2 w3 : BitVec 64) : SepProp :=
-  ((r + 56#64) ↦₆₄ ra.toBitVec) ∗ (((r + 48#64) ↦₆₄ keyOf t) ∗ ((r + 40#64) ↦₆₄ lxAddr x (keyOf t)) ∗
+  ((r + 56#64) ↦₆₄ ra.toBitVec) ∗ (((r + 48#64) ↦₆₄ keyOf t) ∗ ((r + 40#64) ↦₆₄ lxOff x (keyOf t)) ∗
     ((r + 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((r + 24#64) ↦₆₄ w3) ∗ ((r + 16#64) ↦₆₄ w2) ∗
     ((r + 8#64) ↦₆₄ w1) ∗ (r ↦₆₄ w0)) ∗
     ((x.L.cells ∗ LimitCell S x.lim ∗ WalkCells S x.gen x.wbase x.ws ∗ LxTCells S x.lxb ls.lxws) ∗ R)
@@ -69,7 +69,7 @@ theorem mk_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {need : Store → S
   obtain ⟨hsp, hbx, hbp, h12, h14, h15, hdf, hkept, ⟨tdf, ⟨hargs, hN⟩, hacc, hal⟩, hlim⟩ := hA
   obtain ⟨hpre, hpairs, hsh, htab, hlxb, hrbx, hrbp, hr12, hrdi32, hdec0, hlp0, hfit⟩ := hargs
   obtain ⟨⟨hsacc, hvacc, hlacc, hwW, harea⟩, hlxacc⟩ := hacc
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hdm := H.callees.dm_le
   have htl := t.regs.rsp.toBitVec.isLt

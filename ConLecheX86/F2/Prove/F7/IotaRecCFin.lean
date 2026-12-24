@@ -23,7 +23,6 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F7.IotaRecC
 
 open Kraken.X64
 

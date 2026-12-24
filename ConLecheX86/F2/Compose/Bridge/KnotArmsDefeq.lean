@@ -19,8 +19,8 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model
 open ConLecheX86.F2.Prove.F9.IfaceWhole
 open ConLecheX86.F2.Prove.View (WholeLaws)
-open ConLecheX86.F2.Compose.Bridge.KnotArms (KV AY stepS KnotView OuterKeepCore knotView lift)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.F2.Compose.Bridge.KnotArms (KV AY stepS OuterKeepCore)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 
 namespace ConLecheX86.F2.Compose.Bridge.KnotArmsDefeq
 

@@ -1,4 +1,3 @@
-import AsmRead
 import ConLecheX86.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F11.Drv.Shape
 import ConLecheX86.Prove.F11.G0.Contracts2
@@ -26,14 +25,6 @@ namespace ConLecheX86.Prove.F11.Blk
 section Makers
 
 variable [XHost] (T : TierI)
-
-/-- A name handle answer: `rax` the handle, a name node that decodes. -/
-def resNm (v : Handle) (σ' : RState) (s : MachineData) : Prop :=
-  s.regs.rax.toBitVec.toNat = v ∧ Leaf.LiveNm σ'.store v
-
-def mkNAnonT (nd : Nat) : Contract (KArgs T.V Leaf.U0) :=
-  rmC T.V { regs := fun _ _ _ => True, res := resNm, need := nd }
-    (fun _ _ _ => @internNNode RState T.I .anonymous) fuelTop
 
 end Makers
 

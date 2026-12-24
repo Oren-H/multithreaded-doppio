@@ -29,7 +29,7 @@ theorem cvG_of_recG {H : Nat → Option BV} {b : Nat} {ci : ConstantInfo} (h : r
 
 /-- **Under the pin view, a record that `cvG` reads is in the H area** (as `PinsOK.recAt`). -/
 theorem PinsOK.cvAt {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) {b : Nat} {cv : ConstantVal}
-    (hr : cvG gH b = some cv) : PinRecAt st hs b cv := by
+    (hr : cvG gH b = some cv) (hx : st.ctx = [] ∨ cv.type.hasFvar = false := by exact Or.inr rfl) : PinRecAt st hs b cv := by
   simp only [cvG, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def] at hr
   obtain ⟨nm, hnm, ty, hty, p, hp, hr⟩ := hr
   by_cases hp2 : p ≤ 2
@@ -37,7 +37,7 @@ theorem PinsOK.cvAt {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) {b :
   simp only [hp2, ↓reduceIte, Option.bind_eq_some_iff, Option.some.injEq] at hr
   obtain ⟨lps, hlps, rfl⟩ := hr
   have hlen : lps.length = p := by simpa using mapM_some_length hlps
-  refine ⟨h.name hnm, h.expr hty, by rw [h.raw hp]; exact hlen.symm, fun j x hx => h.name ?_⟩
+  refine ⟨h.name hnm, hx.elim (fun hc => h.exprC hc hty) (fun hx => h.expr hty hx), by rw [h.raw hp]; exact hlen.symm, fun j x hx => h.name ?_⟩
   have hj : j < p := by
     have := (List.getElem?_eq_some_iff.mp hx).1
     simp only at this; omega
@@ -65,30 +65,6 @@ def crecModelV (st : Store) (V : EnvV) (a : CrecVA) : Bool :=
   | .recr => recPinH st a.nP a.nF (findN st V a.N) a.pin
 
 variable [XHost]
-
-/-- The signature: `PinCrec.sig` with `cvG gH b = some pin` in place of `recG gH b = some ci`. -/
-def sigV : PSig CrecVA where
-  regs x a t := t.regs.rdi.toBitVec.toNat = a.n ∧ x.st.decodeN a.n = some a.N ∧
-    t.regs.rsi.toBitVec = x.S + BitVec.ofNat 64 (8192 + 4 * a.b) ∧ cvG gH a.b = some a.pin ∧
-    t.regs.rdx.toBitVec = BitVec.ofNat 64 a.k.code ∧
-    t.regs.rcx.toBitVec = BitVec.ofNat 64 (a.nP + 2 ^ 32 * a.nF) ∧ a.nP < 2 ^ 32 ∧ a.nF < 2 ^ 32
-  need := 32
-
-/-- **The contract of `pin_crec_ok` over a pin record of any kind**: `rax` = `crecModelV st V a`. -/
-def pinCrecVC : Contract (CArgs CrecVA) := pC sigV (fun x a => some (crecModelV x.st x.V a))
-
-theorem meets_pinCrecC {e : Int64} (h : pinCrecVC.Meets 0 e) : pinCrecC.Meets 0 e := by
-  intro x R ra t hcall hargs hacc hstk
-  obtain ⟨h14, h15, ⟨hdi, hdN, hsi, hrec, hdx, hcx, hP, hF⟩, hrep, hneed⟩ := hargs
-  let a' : CrecVA := ⟨x.a.n, x.a.N, x.a.b, x.a.ci.toConstantVal, x.a.k, x.a.nP, x.a.nF⟩
-  have hm : crecModelV x.x.st x.x.V a' = crecModel x.x.st x.x.V x.a := rfl
-  refine eventually_weaken _ _ _ _ ?_ (h ⟨x.x, a'⟩ R ra t hcall
-    ⟨h14, h15, ⟨hdi, hdN, hsi, cvG_of_recG hrec, hdx, hcx, hP, hF⟩, hrep, hneed⟩ hacc hstk)
-  rintro st (⟨hpc, hret, hk, ⟨b, hb, hres⟩⟩ | hend)
-  · refine Or.inl ⟨hpc, hret, hk, ⟨b, ?_, hres⟩⟩
-    show some (crecModel x.x.st x.x.V x.a) = some b
-    rw [← hm]; exact hb
-  · exact Or.inr hend
 
 end ConLecheX86.Prove.F9.PinsB.CrecV
 

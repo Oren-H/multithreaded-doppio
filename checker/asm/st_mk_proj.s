@@ -16,10 +16,11 @@ st_mk_proj:
     movq %rax, %r10
     shrq $32, %r10
     andl $2147483647, %r10d
-    movzbl 336(%r14), %ecx
+    movzbl 3704(%r14), %ecx
     shrq %cl, %rax
     andq $-8, %rax
     movq 320(%r14), %r9
+    xorl %esi, %esi
 st_mk_proj__probe:
     movq (%r9,%rax), %rcx
     testq %rcx, %rcx
@@ -36,6 +37,9 @@ st_mk_proj__probe:
     movl %ecx, %eax
     retq
 st_mk_proj__next:
+    addl $536870912, %esi
+    jb st_mk_proj__far
+st_mk_proj__on:
     addq $8, %rax
     andq 328(%r14), %rax
     jmp st_mk_proj__probe
@@ -85,4 +89,26 @@ st_mk_proj__miss:
     movq %rdx, 24(%r15,%rcx,4)
     movl %ecx, %eax
     retq
+st_mk_proj__far:
+    cmpl $1040, %esi
+    jae st_mk_proj__on
+    addl $16, %esi
+    movl %esi, %eax
+    shrl $4, %eax
+    addq %rdx, %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+    addq %r8, %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+    movabsq $11400714819323198485, %r11
+    imulq %r11, %rax
+    movzbl 336(%r14), %ecx
+    shrq %cl, %rax
+    andq $-8, %rax
+    jmp st_mk_proj__probe
 .size st_mk_proj, .-st_mk_proj

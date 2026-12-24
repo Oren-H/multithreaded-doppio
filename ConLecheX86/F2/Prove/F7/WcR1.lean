@@ -1,6 +1,6 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.WcR1EAux
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.Hand.Prove.F7.WcFast
 import ConLecheX86.Hand.Prove.F7.WcSlow
 import ConLecheX86.Hand.Prove.F7.WcEproj
 import ConLecheX86.Prove.F7.WcR4Aux
@@ -36,7 +36,7 @@ theorem meas_slow {φ : Nat} (hφ2 : 2 ≤ φ) (hme : (φ - 1) * 2 ^ 66 + 0 < 2 
 set_option maxHeartbeats 3200000 in
 /-- The entry: `S_FUEL` counted down by two, the easy tags (return), a term of tag 5 to the walk of its spine, a
 projection to `whnf_core__eproj`, a let term or a bound variable to `whnf_core__slow`. -/
-theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (n : Nat)
+theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (hr4 : L.r = 4) (n : Nat)
     (hbelow : KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64)
     (t : MachineData) (hd : y.a.d < 2 ^ 64) :
     Reg W K L n y R ra t .entry := by
@@ -54,7 +54,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
   · simp only [whnfCoreC, rmC, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, h14]
     xent
   have hS : WrOK s.regs.r14.toBitVec 4096 := h14 ▸ hacc.1.1
-  have hB : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := h15 ▸ hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := h15 ▸ hacc.1.2.1
   have hdil : s.regs.rdi.toBitVec.toNat < y.x.img.us.length := by omega
   have hrt : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec := by rw [hsp]
   have h56 : y.S + 56#64 = s.regs.r14.toBitVec + 56#64 := by rw [h14]
@@ -98,7 +98,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
       cases ev <;> simp [tagOf] at h5 ⊢
     have hiN : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = y.a.i := Whnf.zext32 hdi hi32
     rw [← R1Aux.cuts_eq_S]
-    refine ConLecheX86.Prove.F7.WhnfCore.R4.exitS_conseq ?_ (ConLecheX86.Hand.Prove.F7.WcFast.fa_loop W K L hk H f hbelow y R ra t hd
+    refine ConLecheX86.Prove.F7.WhnfCore.R4.exitS_conseq ?_ (ConLecheX86.Hand.Prove.F7.WcFast.fa_loop W K L hk H hr4 f hbelow y R ra t hd
       (by rw [← hsaved.2.2.2.2.1]; exact h14) (by rw [← hsaved.2.2.2.2.2]; exact h15)
       (by rw [hrt]; exact hal) (by rw [hrt]; exact harea) hlo (by rw [hrt]; exact hrs) htop hn hφ2
       hrep hacc ⟨a0, b0, hv⟩ y.a.i 0 _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl rfl ⟨a0, b0, hv⟩ (by omega) _ ?_)
@@ -121,7 +121,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
       rw [hdi, Whnf.tag_val hok.arena hv] at h11
       cases ev <;> simp [tagOf] at h11 ⊢
     rw [← R1Aux.cuts_eq_S]
-    refine ConLecheX86.Prove.F7.WhnfCore.R4.exitS_conseq ?_ (ConLecheX86.Hand.Prove.F7.WcEproj.eproj W K L hk H f hbelow y R ra t hd
+    refine ConLecheX86.Prove.F7.WhnfCore.R4.exitS_conseq ?_ (ConLecheX86.Hand.Prove.F7.WcEproj.eproj W K L hk H hr4 f hbelow y R ra t hd
       (by rw [← hsaved.2.2.2.2.1]; exact h14) (by rw [← hsaved.2.2.2.2.2]; exact h15)
       (by rw [hrt]; exact hal) (by rw [hrt]; exact harea) hlo htop hn hφ2
       hrep hacc ⟨sn, ix, pe, hv⟩ _ ?_ ?_ ?_ ?_ ?_ ?_ _ hn0)
@@ -138,7 +138,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
     · exact hdx
   case slet =>
     rw [← R1Aux.cuts_eq_S]
-    refine ConLecheX86.Prove.F7.WhnfCore.R4.exitS_conseq ?_ (ConLecheX86.Hand.Prove.F7.WcSlow.slow W K L hk H f hbelow y R ra t hd
+    refine ConLecheX86.Prove.F7.WhnfCore.R4.exitS_conseq ?_ (ConLecheX86.Hand.Prove.F7.WcSlow.slow W K L hk H hr4 f hbelow y R ra t hd
       (by rw [← hsaved.2.2.2.2.1]; exact h14) (by rw [← hsaved.2.2.2.2.2]; exact h15)
       (by rw [hrt]; exact hal) (by rw [hrt]; exact harea) hlo htop hn hφ2
       hrep hacc ev hv (Or.inl (LoopAux.tag_eq hok.arena hv (by decide) (by rw [← hdi]; exact h8))) _ ?_ ?_ ?_ ?_ ?_ ?_ _ hn0)
@@ -155,7 +155,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
     · exact hdx
   case sbvar =>
     rw [← R1Aux.cuts_eq_S]
-    refine ConLecheX86.Prove.F7.WhnfCore.R4.exitS_conseq ?_ (ConLecheX86.Hand.Prove.F7.WcSlow.slow W K L hk H f hbelow y R ra t hd
+    refine ConLecheX86.Prove.F7.WhnfCore.R4.exitS_conseq ?_ (ConLecheX86.Hand.Prove.F7.WcSlow.slow W K L hk H hr4 f hbelow y R ra t hd
       (by rw [← hsaved.2.2.2.2.1]; exact h14) (by rw [← hsaved.2.2.2.2.2]; exact h15)
       (by rw [hrt]; exact hal) (by rw [hrt]; exact harea) hlo htop hn hφ2
       hrep hacc ev hv (Or.inr (LoopAux.tag_eq hok.arena hv (by decide) (by rw [← hdi]; exact h1))) _ ?_ ?_ ?_ ?_ ?_ ?_ _ hn0)
@@ -180,7 +180,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
   · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
     rw [hrt]
   · show (K y.fe (f + 1) y.e).whnfCore y.a.f y.a.d y.a.i y.σ = _
-    rw [H.hKC, fuel_succ, loop_easy hv he, finH_nil]
+    rw [H.hKC, start_eq hv, fuel_succ, loop_easy hv he, finH_nil]
     rfl
   · refine SepProp.Satisfies.mono (Whnf.ret_cell (v := ra.toBitVec) ?_) hm
     rw [hrt, Whnf.KCells_eq_at _ _ h15]

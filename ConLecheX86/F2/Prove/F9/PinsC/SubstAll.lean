@@ -8,6 +8,7 @@ import ConLecheX86.F2.Prove.F9.PinsC.SubstAllIface
 import ConLecheX86.F2.Prove.F9.PinsC.SubstAllCode
 import X86WP.Mech.Conseq
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F9.PinsC.SubstAllCodeText
 
 open Kraken.X64
 

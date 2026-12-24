@@ -41,7 +41,7 @@ theorem mem7_eq {V : Tables2} (x : GXArgs V) (R : SepProp) (ra : Int64) (t : Mac
     (w0 w1 w2 w3 : BitVec 64) :
     Mem7 x R ra t ls w0 w1 w2 w3 =
       ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        (((t.regs.rsp.toBitVec - 8#64) ↦₆₄ keyOf t) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ lxAddr x (keyOf t)) ∗
+        (((t.regs.rsp.toBitVec - 8#64) ↦₆₄ keyOf t) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ lxOff x (keyOf t)) ∗
           ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ w3) ∗
           ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ w2) ∗ ((t.regs.rsp.toBitVec - 48#64) ↦₆₄ w1) ∗
           ((t.regs.rsp.toBitVec - 56#64) ↦₆₄ w0)) ∗
@@ -191,8 +191,8 @@ theorem r_sort {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
       | exact hwd
       | (simp only [Node.units, Node.small, Node.words, ite_true, Bool.false_eq_true, ite_false] at hwd; omega)
   have hwd' : s.regs.r13.toBitVec.toNat + 2 < x.img.us.length := by rw [h13]; omega
-  have hB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
-  have hcs : cStackSlack = 1048576 := rfl
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hs8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by bv_omega
   have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by

@@ -8,9 +8,8 @@ open Kraken.X64
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link ConLecheX86.Link.Ind
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.Blk.IndInstPremises (ViewEntry)
-open ConLecheX86.Prove.F11.Blk.IndRuleCtorSrc (CSrc MSrc targetMajorOf_post)
+open ConLecheX86.Prove.F11.Blk.IndRuleCtorSrc (CSrc MSrc)
 open ConLecheX86.Prove.F11.Blk.DecDLive (rbl_decCV_live)
-open ConLecheX86.Prove.F11.G4.Part144.EntryModel (live_of_decode_w90 live_of_denoteEList_w90)
 
 namespace ConLecheX86.Prove.F11.ClassLive259
 
@@ -84,49 +83,6 @@ theorem cvLiveN_of_csrc {st : Store} {fe : EnvV} {p : Ind.BlockShape} {c : CValH
   · exact (hsh.1 mb hmb).2.2 c hc
   · exact cvLiveN_of_viewEntry hov hbd hv
 
-/-- Two handle lists that decode to the same expressions are the same list (`decodeE_inj` elementwise). -/
-theorem eq_of_denoteEList {st : Store} (hwf : st.WF) :
-    ∀ {as bs : List Handle} {xs : List Expr},
-      denoteEList st as = some xs → denoteEList st bs = some xs → as = bs
-  | [], [], _, _, _ => rfl
-  | [], b :: bs, xs, ha, hb => by
-    simp only [denoteEList, Option.some.injEq] at ha
-    subst ha
-    cases hd : st.decodeE b with
-    | none => simp [denoteEList, hd] at hb
-    | some x =>
-      cases hr : denoteEList st bs with
-      | none => simp [denoteEList, hd, hr] at hb
-      | some ys => simp [denoteEList, hd, hr] at hb
-  | a :: as, [], xs, ha, hb => by
-    simp only [denoteEList, Option.some.injEq] at hb
-    subst hb
-    cases hd : st.decodeE a with
-    | none => simp [denoteEList, hd] at ha
-    | some x =>
-      cases hr : denoteEList st as with
-      | none => simp [denoteEList, hd, hr] at ha
-      | some ys => simp [denoteEList, hd, hr] at ha
-  | a :: as, b :: bs, xs, ha, hb => by
-    cases hda : st.decodeE a with
-    | none => simp [denoteEList, hda] at ha
-    | some x =>
-    cases hra : denoteEList st as with
-    | none => simp [denoteEList, hda, hra] at ha
-    | some ys =>
-    cases hdb : st.decodeE b with
-    | none => simp [denoteEList, hdb] at hb
-    | some x' =>
-    cases hrb : denoteEList st bs with
-    | none => simp [denoteEList, hdb, hrb] at hb
-    | some ys' =>
-    simp only [denoteEList, hda, hra, Option.some.injEq] at ha
-    simp only [denoteEList, hdb, hrb, Option.some.injEq] at hb
-    subst ha
-    simp only [List.cons.injEq] at hb
-    obtain ⟨rfl, rfl⟩ := hb
-    rw [decodeE_inj hwf hda hdb, eq_of_denoteEList hwf hra hrb]
-
 section LPost
 
 variable {σ : Type} [IndCtx σ] [IndLaw σ]
@@ -171,59 +127,6 @@ section Fields
 
 variable {σ : Type} [IndCtx σ] [IndLaw σ]
 
-/-- **What `targetMajorOf` writes into the major**: its name and level list are the head constant's two kids,
-its `pfvs` the argument, its `nfs` empty, and its parameters either the opened variables' prefix (the member
-arm) or a prefix of the head's own arguments (the outside arm). The run is not followed past the point where
-the two kids are read: every later step is a read or a check, and the two `pure`s are the only exits. -/
-theorem targetMajorOf_fields_w259 {mode : ConLeche.CheckMode} {fe : EnvV} {p : Ind.BlockShape}
-    {pfvs fvs ds : List Handle} {c0 mty ind lvls : Handle} {nP' : ConLeche.Name} {usP : List Level}
-    {dsP : List Expr} {s : σ}
-    (hok : StateOK s)
-    (hc0v : (IndCtx.store s).viewE? c0 = some (.const ind lvls))
-    (hc0 : (IndCtx.store s).decodeE c0 = some (.const nP' usP))
-    (hdsP : denoteEList (IndCtx.store s) ds = some dsP)
-    (hmty : (IndCtx.store s).decodeE mty = some (Expr.mkAppN (.const nP' usP) dsP)) :
-    lPost s (Ind.targetMajorOf mode fe p pfvs fvs mty : AM σ Ind.TargetMajor)
-      (fun (M : Ind.TargetMajor) => M.ind = ind ∧ M.lvls = lvls ∧ M.pfvs = pfvs ∧ M.nfs = [] ∧
-        (M.ds = fvs.take p.nP ∨ ∃ k, M.ds = ds.take k)) := by
-  unfold Ind.targetMajorOf
-  refine lPost_bind fun args s1 k1 => ?_
-  obtain ⟨rfl, hargs⟩ := getAppArgs_run_gr' hok hmty k1
-  rw [Expr.getAppArgs_mkAppN] at hargs
-  simp only [Expr.getAppArgs, List.nil_append] at hargs
-  have hargs' : args = ds := eq_of_denoteEList hok.wf hargs hdsP
-  subst hargs'
-  refine lPost_bind fun hdr s2 k2 => ?_
-  obtain ⟨rfl, hhdr⟩ := getAppFn_run_gr' hok hmty k2
-  rw [Expr.getAppFn_mkAppN] at hhdr
-  simp only [Expr.getAppFn] at hhdr
-  have hhdr' : hdr = c0 := decodeE_inj hok.wf hhdr hc0
-  subst hhdr'
-  refine lPost_bind fun t s3 k3 => ?_
-  obtain ⟨rfl, v, hv, rfl⟩ := tagOf_run_gr' k3
-  rw [hc0v] at hv
-  cases hv
-  refine lPost_bind fun o s4 k4 => ?_
-  obtain ⟨rfl, ho⟩ := viewConst_run_cr' k4
-  have hoo := ho ind lvls hc0v
-  subst hoo
-  dsimp only
-  split
-  ·
-    refine lPost_bind' fun _ _ => lPost_bind' fun _ _ => ?_
-    split
-    · exact lPost_pure ⟨rfl, rfl, rfl, rfl, Or.inl rfl⟩
-    · exact lPost_fail _ _
-  ·
-    repeat' (first
-      | exact lPost_fail _ _
-      | exact lPost_fail_bind _ _ _
-      | exact lPost_pure ⟨rfl, rfl, rfl, rfl, Or.inr ⟨_, rfl⟩⟩
-      | refine lPost_bind' fun _ _ => ?_
-      | split
-      | (dsimp only; done)
-      | dsimp only)
-
 end Fields
 
 /-! ## 4. The row's fact -/
@@ -232,64 +135,6 @@ section Live
 
 variable {σ : Type} [IndCtx σ] [IndLaw σ]
 
-/-- **A class of the block's check is `TmLiveG` at the store the resolution starts from**. The hypotheses are the caller's: a well-formed store, the block's handles live
-(`G2.ShapeLive`), the view's entries decoding (`OvlDec`, `EnvDec`), the opened variables and the class's
-openers live, and the class key's three handles live — the key's name and level list are the kids of the head
-constant `c0` the caller interned, its parameters are `ds`. -/
-theorem targetMajorOf_tmLiveG_w259 {mode : ConLeche.CheckMode} {fe : EnvV} {p : Ind.BlockShape}
-    {pfvs fvs ds : List Handle} {c0 mty ind lvls : Handle} {nP' : ConLeche.Name} {usP : List Level}
-    {dsP : List Expr} {s s' : σ} {M : Ind.TargetMajor}
-    (hok : StateOK s)
-    (hsh : G2.ShapeLive (IndCtx.store s) p)
-    (hov : OvlDec (IndCtx.store s) fe) (hbd : EnvDec (IndCtx.store s) fe)
-    (hpf : ∀ h ∈ pfvs, LiveE (IndCtx.store s) h)
-    (hfv : ∀ h ∈ fvs, LiveE (IndCtx.store s) h)
-    (hn : (IndCtx.store s).decodeN ind = some nP')
-    (hus : (IndCtx.store s).decodeLs lvls = some usP)
-    (hc0v : (IndCtx.store s).viewE? c0 = some (.const ind lvls))
-    (hc0 : (IndCtx.store s).decodeE c0 = some (.const nP' usP))
-    (hdsP : denoteEList (IndCtx.store s) ds = some dsP)
-    (hmty : (IndCtx.store s).decodeE mty = some (Expr.mkAppN (.const nP' usP) dsP))
-    (hrun : (Ind.targetMajorOf mode fe p pfvs fvs mty : AM σ Ind.TargetMajor) s = .ok (M, s')) :
-    Dgen.TmLiveG (IndCtx.store s) M := by
-  obtain ⟨hind, hlvls, hpfvs, hnfs, hdsE⟩ :=
-    targetMajorOf_fields_w259 hok hc0v hc0 hdsP hmty M s' hrun
-  have hM : MSrc (CSrc fe p) M := targetMajorOf_post mode fe p pfvs fvs mty s M s' hrun
-  have hnm : (Store.decodeN (IndCtx.store s) M.ind).isSome = true := by rw [hind, hn]; rfl
-  have hls : (Store.decodeLs (IndCtx.store s) M.lvls).isSome = true := by rw [hlvls, hus]; rfl
-  refine ⟨hnm, hls, fun _ => ⟨?_, ?_⟩, ?_, ?_, ?_, ?_⟩
-  · exact nameNode_of_decodeN hnm
-  · exact lsNode_of_decodeLs hls
-  · intro d hd
-    rcases hdsE with he | ⟨k, he⟩
-    · exact hfv d (List.mem_of_mem_take (he ▸ hd))
-    · exact live_of_denoteEList_w90 hdsP d (List.mem_of_mem_take (he ▸ hd))
-  · rw [hpfvs]; exact hpf
-  · exact fun c hc => cvLiveN_of_csrc hsh hov hbd (hM c hc)
-  · rw [hnfs]; exact fun e he => absurd he List.not_mem_nil
-
-/-- **The same fact at a later store** (the shape a region proof reads it in): every `ibC` post carries
-`Store.Ext` from the call's state to the return's, and `Dgen.gm_TmLiveG_ext` carries the fact along it. -/
-theorem targetMajorOf_tmLiveG_at_w259 {mode : ConLeche.CheckMode} {fe : EnvV} {p : Ind.BlockShape}
-    {pfvs fvs ds : List Handle} {c0 mty ind lvls : Handle} {nP' : ConLeche.Name} {usP : List Level}
-    {dsP : List Expr} {s s' : σ} {st' : Store} {M : Ind.TargetMajor}
-    (hok : StateOK s)
-    (hsh : G2.ShapeLive (IndCtx.store s) p)
-    (hov : OvlDec (IndCtx.store s) fe) (hbd : EnvDec (IndCtx.store s) fe)
-    (hpf : ∀ h ∈ pfvs, LiveE (IndCtx.store s) h)
-    (hfv : ∀ h ∈ fvs, LiveE (IndCtx.store s) h)
-    (hn : (IndCtx.store s).decodeN ind = some nP')
-    (hus : (IndCtx.store s).decodeLs lvls = some usP)
-    (hc0v : (IndCtx.store s).viewE? c0 = some (.const ind lvls))
-    (hc0 : (IndCtx.store s).decodeE c0 = some (.const nP' usP))
-    (hdsP : denoteEList (IndCtx.store s) ds = some dsP)
-    (hmty : (IndCtx.store s).decodeE mty = some (Expr.mkAppN (.const nP' usP) dsP))
-    (hrun : (Ind.targetMajorOf mode fe p pfvs fvs mty : AM σ Ind.TargetMajor) s = .ok (M, s'))
-    (hx : (IndCtx.store s).Ext st') :
-    Dgen.TmLiveG st' M :=
-  Dgen.gm_TmLiveG_ext hx
-    (targetMajorOf_tmLiveG_w259 hok hsh hov hbd hpf hfv hn hus hc0v hc0 hdsP hmty hrun)
-
 end Live
 
 section Shallow
@@ -297,7 +142,7 @@ section Shallow
 variable {σ : Type} [IndCtx σ] [IndLaw σ]
 
 /-- A node of the store stays a node of every later store. -/
-theorem viewE_ext_w259 {st st' : Store} (hx : st.Ext st') {h : Handle} {v : NodeE}
+theorem viewE_ext_part259 {st st' : Store} (hx : st.Ext st') {h : Handle} {v : NodeE}
     (hv : st.viewE? h = some v) : st'.viewE? h = some v := by
   unfold Store.viewE? at hv ⊢
   cases hn : st.node? h with
@@ -322,11 +167,11 @@ def SpineRev (st : Store) (hd : Handle) : List Handle → Handle → Prop
 theorem SpineRev.ext {st st' : Store} (hx : st.Ext st') {hd : Handle} :
     ∀ {rs : List Handle} {m : Handle}, SpineRev st hd rs m → SpineRev st' hd rs m
   | [], _, h => h
-  | _ :: _, _, ⟨m', hv, h⟩ => ⟨m', viewE_ext_w259 hx hv, SpineRev.ext hx h⟩
+  | _ :: _, _, ⟨m', hv, h⟩ => ⟨m', viewE_ext_part259 hx hv, SpineRev.ext hx h⟩
 
 /-- **The head of a spine, read off the nodes**: an accepting `getAppFn` on `m` answers `hd` and leaves the
 state. No well-formedness: the walk only views nodes. -/
-theorem getAppFn_spine_w259 {c0 ind lvls : Handle} {s : σ}
+theorem getAppFn_spine_part259 {c0 ind lvls : Handle} {s : σ}
     (hc0 : (IndCtx.store s).viewE? c0 = some (.const ind lvls)) :
     ∀ {rs : List Handle} {m : Handle} {fuel : Nat} {r : Handle} {s' : σ},
       SpineRev (IndCtx.store s) c0 rs m →
@@ -366,12 +211,12 @@ theorem getAppFn_spine_w259 {c0 ind lvls : Handle} {s : σ}
           have hfx := ho f x rfl
           rw [hv'] at hfx
           cases hfx
-          exact getAppFn_spine_w259 hc0 hsp' z3
+          exact getAppFn_spine_part259 hc0 hsp' z3
       · exact absurd htg (by simp [tagN_gr'])
 
 /-- **The arguments of a spine, read off the nodes**: an accepting `getAppArgs` on `m` answers the arguments
 and leaves the state. No well-formedness, for the same reason. -/
-theorem getAppArgs_spine_w259 {c0 ind lvls : Handle} {s : σ}
+theorem getAppArgs_spine_part259 {c0 ind lvls : Handle} {s : σ}
     (hc0 : (IndCtx.store s).viewE? c0 = some (.const ind lvls)) :
     ∀ {rs : List Handle} {m : Handle} {fuel : Nat} {as : List Handle} {s' : σ},
       SpineRev (IndCtx.store s) c0 rs m →
@@ -412,78 +257,10 @@ theorem getAppArgs_spine_w259 {c0 ind lvls : Handle} {s : σ}
           rw [hv'] at hfx
           cases hfx
           obtain ⟨as', s3, k3, z4⟩ := AM.bind_ok z3
-          obtain ⟨rfl, rfl⟩ := getAppArgs_spine_w259 hc0 hsp' k3
+          obtain ⟨rfl, rfl⟩ := getAppArgs_spine_part259 hc0 hsp' k3
           obtain ⟨rfl, rfl⟩ := AM.pure_ok z4
           exact ⟨rfl, by rw [List.reverse_cons]⟩
       · exact absurd htg (by simp [tagN_gr'])
-
-/-- **The fields of the major, with no well-formedness**: section 3's statement, proved from the spine's nodes
-alone. -/
-theorem targetMajorOf_fields_shallow_w259 {mode : ConLeche.CheckMode} {fe : EnvV} {p : Ind.BlockShape}
-    {pfvs fvs ds : List Handle} {c0 mty ind lvls : Handle} {s : σ}
-    (hc0v : (IndCtx.store s).viewE? c0 = some (.const ind lvls))
-    (hsp : SpineRev (IndCtx.store s) c0 ds.reverse mty) :
-    lPost s (Ind.targetMajorOf mode fe p pfvs fvs mty : AM σ Ind.TargetMajor)
-      (fun (M : Ind.TargetMajor) => M.ind = ind ∧ M.lvls = lvls ∧ M.pfvs = pfvs ∧ M.nfs = [] ∧
-        (M.ds = fvs.take p.nP ∨ ∃ k, M.ds = ds.take k)) := by
-  unfold Ind.targetMajorOf
-  refine lPost_bind fun args s1 k1 => ?_
-  obtain ⟨rfl, hargs⟩ := getAppArgs_spine_w259 hc0v hsp k1
-  rw [List.reverse_reverse] at hargs
-  subst hargs
-  refine lPost_bind fun hdr s2 k2 => ?_
-  obtain ⟨rfl, rfl⟩ := getAppFn_spine_w259 hc0v hsp k2
-  refine lPost_bind fun t s3 k3 => ?_
-  obtain ⟨rfl, v, hv, rfl⟩ := tagOf_run_gr' k3
-  rw [hc0v] at hv
-  cases hv
-  refine lPost_bind fun o s4 k4 => ?_
-  obtain ⟨rfl, ho⟩ := viewConst_run_cr' k4
-  have hoo := ho ind lvls hc0v
-  subst hoo
-  dsimp only
-  split
-  · refine lPost_bind' fun _ _ => lPost_bind' fun _ _ => ?_
-    split
-    · exact lPost_pure ⟨rfl, rfl, rfl, rfl, Or.inl rfl⟩
-    · exact lPost_fail _ _
-  · repeat' (first
-      | exact lPost_fail _ _
-      | exact lPost_fail_bind _ _ _
-      | exact lPost_pure ⟨rfl, rfl, rfl, rfl, Or.inr ⟨_, rfl⟩⟩
-      | refine lPost_bind' fun _ _ => ?_
-      | split
-      | (dsimp only; done)
-      | dsimp only)
-
-/-- **A class of the block's check is `TmLiveG`, at the store the CALLER has the facts at**. The resolution runs from a state whose store need not be well formed;
-what is asked is the spine's two nodes there, and the handles' own facts at `st`, the store the answer is
-wanted at. Every one of those is kept by `Store.Ext`, so `st` may be the call's EXIT store, where `ibC`'s post
-carries well-formedness, and nothing is asked in between. -/
-theorem targetMajorOf_tmLiveG_shallow_w259 {mode : ConLeche.CheckMode} {fe : EnvV} {p : Ind.BlockShape}
-    {pfvs fvs ds : List Handle} {c0 mty ind lvls : Handle} {s s' : σ} {st : Store}
-    {M : Ind.TargetMajor}
-    (hc0v : (IndCtx.store s).viewE? c0 = some (.const ind lvls))
-    (hsp : SpineRev (IndCtx.store s) c0 ds.reverse mty)
-    (hsh : G2.ShapeLive st p) (hov : OvlDec st fe) (hbd : EnvDec st fe)
-    (hpf : ∀ h ∈ pfvs, LiveE st h) (hfv : ∀ h ∈ fvs, LiveE st h)
-    (hds : ∀ d ∈ ds, LiveE st d)
-    (hn : (st.decodeN ind).isSome = true) (hus : (st.decodeLs lvls).isSome = true)
-    (hrun : (Ind.targetMajorOf mode fe p pfvs fvs mty : AM σ Ind.TargetMajor) s = .ok (M, s')) :
-    Dgen.TmLiveG st M := by
-  obtain ⟨hind, hlvls, hpfvs, hnfs, hdsE⟩ :=
-    targetMajorOf_fields_shallow_w259 hc0v hsp M s' hrun
-  have hM : MSrc (CSrc fe p) M := targetMajorOf_post mode fe p pfvs fvs mty s M s' hrun
-  have hnm : (Store.decodeN st M.ind).isSome = true := by rw [hind]; exact hn
-  have hls : (Store.decodeLs st M.lvls).isSome = true := by rw [hlvls]; exact hus
-  refine ⟨hnm, hls, fun _ => ⟨nameNode_of_decodeN hnm, lsNode_of_decodeLs hls⟩, ?_, ?_, ?_, ?_⟩
-  · intro d hd
-    rcases hdsE with he | ⟨k, he⟩
-    · exact hfv d (List.mem_of_mem_take (he ▸ hd))
-    · exact hds d (List.mem_of_mem_take (he ▸ hd))
-  · rw [hpfvs]; exact hpf
-  · exact fun c hc => cvLiveN_of_csrc hsh hov hbd (hM c hc)
-  · rw [hnfs]; exact fun e he => absurd he List.not_mem_nil
 
 end Shallow
 
@@ -492,21 +269,9 @@ section Anchors
 variable {σ : Type} [IndCtx σ] [IndLaw σ]
 
 /-- A node read-back is a view read-back, by the definition of `Store.viewE?`. -/
-theorem viewE_of_node_w259 {st : Store} {h : Handle} {v : NodeE}
+theorem viewE_of_node_part259 {st : Store} {h : Handle} {v : NodeE}
     (hn : st.node? h = some (.e v)) : st.viewE? h = some v := by
   simp only [Store.viewE?, hn]
-
-/-- **The head anchor.** An accepting `internE (.const n us)` answers a handle that IS the constant node,
-with those KID HANDLES, at the store it ends in. The companion of `internConstE_run_gr'`, which answers the same run's DECODING. -/
-theorem internConstE_node_w259 {s s' : σ} {n us h : Handle} {nP : ConLeche.Name} {usP : List Level}
-    (hok : StateOK s) (hn : (IndCtx.store s).decodeN n = some nP)
-    (hus : (IndCtx.store s).decodeLs us = some usP)
-    (hrun : (internE (.const n us) : AM σ Handle) s = .ok (h, s')) :
-    PStep s s' ∧ (IndCtx.store s').viewE? h = some (.const n us) := by
-  have hk : (IndCtx.store s).KidsOK (.e (.const n us)) := by
-    simp only [Store.KidsOK, hn, hus, Option.isSome_some, and_self]
-  obtain ⟨hs, hi⟩ := intern_run_gr' (v := .e (.const n us)) hok hk hrun
-  exact ⟨hs, viewE_of_node_w259 (intern_spec hok.wf hk hi).2.2.1⟩
 
 /-- **One argument more.** A node `st.viewE? g = some (.app f a)` extends a spine that ends at `g` into one
 that ends at `f`, with `a` as its innermost argument — the shape `Ind.mkAppN` builds, one intern per step. -/
@@ -514,64 +279,6 @@ theorem SpineRev.snoc {st : Store} {f g a : Handle} (hg : st.viewE? g = some (.a
     ∀ {rs : List Handle} {m : Handle}, SpineRev st g rs m → SpineRev st f (rs ++ [a]) m
   | [], m, h => ⟨f, by rw [show m = g from h]; exact hg, rfl⟩
   | _ :: _, _, ⟨m', hv, h⟩ => ⟨m', hv, SpineRev.snoc hg h⟩
-
-/-- **The spine anchor.** An accepting `Ind.mkAppN f args` answers a handle that is, AS NODES, `f` applied to
-`args` — the second hypothesis of `targetMajorOf_tmLiveG_shallow_w259`, at the store the walk ends in and the
-call begins at. The hypotheses are those of `mkAppN_run_gr'`: they are what the
-interns need to fit their fields, and the caller holds them already for that lemma. -/
-theorem mkAppN_spine_w259 : ∀ (args : List Handle) (argsP : List Expr) {s s' : σ}
-    {f : Handle} {fP : Expr} {r : Handle}, StateOK s →
-    (IndCtx.store s).decodeE f = some fP →
-    denoteEList (IndCtx.store s) args = some argsP →
-    (Ind.mkAppN f args : AM σ Handle) s = .ok (r, s') →
-    PStep s s' ∧ SpineRev (IndCtx.store s') f args.reverse r := by
-  intro args
-  induction args with
-  | nil =>
-    intro argsP s s' f fP r hok hf hargs hrun
-    simp only [Ind.mkAppN] at hrun
-    obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
-    exact ⟨PStep.refl hok, rfl⟩
-  | cons a as ih =>
-    intro argsP s s' f fP r hok hf hargs hrun
-    simp only [denoteEList] at hargs
-    cases ha : (IndCtx.store s).decodeE a with
-    | none => rw [ha] at hargs; simp at hargs
-    | some x =>
-      cases has : denoteEList (IndCtx.store s) as with
-      | none => rw [ha, has] at hargs; simp at hargs
-      | some xs =>
-        simp only [Ind.mkAppN] at hrun
-        obtain ⟨g, s₁, h1, h2⟩ := AM.bind_ok hrun
-        have hk : (IndCtx.store s).KidsOK (.e (.app f a)) := by
-          simp only [Store.KidsOK, hf, ha, Option.isSome_some, and_self]
-        obtain ⟨hstep1, hi1⟩ := intern_run_gr' (v := .e (.app f a)) hok hk h1
-        have hg1 : (IndCtx.store s₁).viewE? g = some (.app f a) :=
-          viewE_of_node_w259 (intern_spec hok.wf hk hi1).2.2.1
-        obtain ⟨-, hgd⟩ := internAppE_run_gr' hok hf ha h1
-        obtain ⟨hstep2, hsp⟩ :=
-          ih xs hstep1.ok hgd (denoteEList_ext_gr' hstep1.ext _ _ has) h2
-        refine ⟨hstep1.trans hstep2, ?_⟩
-        rw [List.reverse_cons]
-        exact SpineRev.snoc (viewE_ext_w259 hstep2.ext hg1) hsp
-
-/-- **Both anchors of one class key**, as `Ind.classMajors` makes them: intern the head constant, apply it to
-the key's arguments, and call `Ind.targetMajorOf` on the result. What comes out is exactly the pair
-`targetMajorOf_tmLiveG_shallow_w259` asks for, at that call's own entry state, plus the pure step from the
-loop's entry — so the caller may also move anything it holds at `s` forward to `s₂`. -/
-theorem classKey_anchors_w259 {s s₁ s₂ : σ} {ind lvls hd mty : Handle} {ds : List Handle}
-    {dsP : List Expr} {nP : ConLeche.Name} {usP : List Level}
-    (hok : StateOK s) (hn : (IndCtx.store s).decodeN ind = some nP)
-    (hus : (IndCtx.store s).decodeLs lvls = some usP)
-    (h1 : (internE (.const ind lvls) : AM σ Handle) s = .ok (hd, s₁))
-    (hds : denoteEList (IndCtx.store s₁) ds = some dsP)
-    (h2 : (Ind.mkAppN hd ds : AM σ Handle) s₁ = .ok (mty, s₂)) :
-    PStep s s₂ ∧ (IndCtx.store s₂).viewE? hd = some (.const ind lvls)
-      ∧ SpineRev (IndCtx.store s₂) hd ds.reverse mty := by
-  obtain ⟨hstep1, hv1⟩ := internConstE_node_w259 hok hn hus h1
-  obtain ⟨-, hd1⟩ := internConstE_run_gr' hok hn hus h1
-  obtain ⟨hstep2, hsp⟩ := mkAppN_spine_w259 ds dsP hstep1.ok hd1 hds h2
-  exact ⟨hstep1.trans hstep2, viewE_ext_w259 hstep2.ext hv1, hsp⟩
 
 end Anchors
 

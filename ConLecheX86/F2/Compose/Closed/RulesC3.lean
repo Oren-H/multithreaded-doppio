@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Closed.StreamC3
 import ConLecheX86.F2.Compose.F11Edges.StepRules
 import ConLecheX86.Compose.HostOf
@@ -14,7 +14,7 @@ namespace ConLecheX86.F2.Compose.Closed.RulesC3
 
 open ConLecheX86.Compose (HostOf)
 
-theorem ruleBindsIC_closed_c3 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+theorem ruleBindsIC_closed_c3 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
     (T : ConLecheX86.F2.Prove.F11.TierI),
     (ConLecheX86.F2.Prove.F11.ruleBindsIC T 16).Meets 0 (Kraken.Labels.label! "ib_rule_binds") := by
   intro _ _ T
@@ -27,7 +27,7 @@ theorem ruleBindsIC_closed_c3 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.T
   exact ConLecheX86.F2.Compose.F11Edges.StepRules.ruleBindsIC_text T 16 0 (by decide) h_sp h_rb
 
 theorem ib_stream_rules_check_closed_c3_binds {ro : Program} : ∀ [XHost]
-    [HostOf ConLecheX86.Text.Version14.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) (na nd : Nat),
+    [HostOf ConLecheX86.Text.Version26.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) (na nd : Nat),
     (ConLecheX86.F2.Prove.F11.ruleAgreeIC T na).Meets 0 (Kraken.Labels.label! "ib_rule_agree") →
     (80 ≤ nd ∧ na + 64 ≤ nd) →
     (ConLecheX86.F2.Prove.F11.rulesCheckIC T nd).Meets 0 (Kraken.Labels.label! "ib_stream_rules_check") := by

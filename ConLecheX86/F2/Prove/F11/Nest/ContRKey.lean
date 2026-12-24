@@ -53,8 +53,7 @@ open_if_ns ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 open ConLecheX86.Prove.F11
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.Prove.F11.Nest.GrowGroup (join32 join32_toNat pts32_pair region_peel roomOK_alloc
-  callEntry_r14' callEntry_rdi' memRegion_four wpS_sat_mono)
+open ConLecheX86.Prove.F11.Nest.GrowGroup (region_peel roomOK_alloc callEntry_r14' callEntry_rdi' wpS_sat_mono)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 namespace ConLecheX86.F2.Prove.F11.Nest.Cont
@@ -273,7 +272,7 @@ theorem r_key {k : Nat} (hk : XInfixAt contCode k) (nd nda : Nat) (hnd : 112 + n
   have hhi32 := unit_hi_pack hu3 hok.n32 hok.us32
   obtain ⟨P, hP⟩ : ∃ P, pack x.a.n x.a.us = P := ⟨_, rfl⟩
   rw [hP] at hlo32 hhi32
-  have hBw : RdOK x.B (4 * g.xi.img.us.length) := RdOK.of_wr hok.acc.1.2.1
+  have hBw : RdOK x.B (4 * g.xi.img.us.length) := hok.acc.1.2.1
   have adlo : s.regs.r15.toBitVec + BitVec.ofNat 64 x.a.hd * 4#64 + 8#64
       = x.B + BitVec.ofNat 64 (4 * (x.a.hd + 2)) := by
     rw [h15']
@@ -420,7 +419,7 @@ theorem r_key {k : Nat} (hk : XInfixAt contCode k) (nd nda : Nat) (hnd : 112 + n
     xnorm_at hw16
     xnorm_at hw20
     simp only [KeyMem, KeyFree] at r1 r1' ⊢
-    xrun hk
+    xstep 4
     try
       first
         | refine X86WP.wpS_mov (X86WP.OpRdM.rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp r1 hArlo))

@@ -16,10 +16,10 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole
 open ConLecheX86.F2.Prove.F9.Arms.Whole (armsWhole)
 open ConLecheX86.F2.Prove.Env.InstallV (installVC IVArgs)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Prove.Store (StoreImg2)
 open ConLecheX86.Prove.Env (EnvImg)
-open ConLecheX86.F2.Compose.Supply.InstCells (frameI instAfter pre_inst acc_inst post_inst_cells outer_inst)
+open ConLecheX86.F2.Compose.Supply.InstCells (instAfter outer_inst)
 
 namespace ConLecheX86.F2.Compose.Supply.InstLink
 

@@ -7,6 +7,7 @@ public import ConLecheX86.F2.Models.Head.Field
 
 namespace ConLecheX86.Link.Head
 
+open ConLecheX86.Link.RoundBudget (ownRounds hitRounds)
 open ConLeche ConLeche.Cached ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link ConLecheX86.Link.M3c ConLecheX86.Link.M3c.WhnfL
 open ConLecheX86.Hand.Link.ProjLazy
 
@@ -30,70 +31,38 @@ theorem ArgsR.lower {env : Env} {d : Nat} {st : Store} {A : Area} {o : Nat} (hal
   ArgsR.of_slots S h.slots.1 fun j hj => (h.slots.2 j hj).lower hal hh
 
 /-- The frames below `o` stay. -/
-theorem Prog.lower {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {o mode b m : Nat} {X : Expr} (hal : o % 16 = 0)
-    (h : Prog env eager d r cc X0 st A mode b m X) (hlt : mode < o) : Prog env eager d r cc X0 st { A with nx := o } mode b m X := by
+theorem Prog.lower {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {o mode b n m : Nat} {X : Expr} (hal : o % 16 = 0)
+    (h : Prog env eager d r cc X0 st A mode b n m X) (hlt : mode < o) : Prog env eager d r cc X0 st { A with nx := o } mode b n m X := by
   induction h with
-  | whnf h0 h1 h2 => exact .whnf h0 h1 h2
+  | whnf h0 h1 h2 h3 => exact .whnf h0 h1 h2 h3
   | core h0 h1 h2 => exact .core h0 h1 h2
-  | @frame b m o' k' S x i SN Sx af sbf Xs X h1 h2 h3 h4 h4' h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 _ ih =>
+  | @frame b n m o' k' S x i SN Sx af sbf Xs X h1 h2 h3 h4 h4' h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 _ ih =>
     exact .frame (Xs := Xs) h1 (made_lower h2 hlt hal) h3 h4 h4' h5 h6 h7 h8 h9 h10 h11 (h12.lower hal (Nat.le_of_lt hlt)) h13 h14 h15 h16 (ih (Nat.lt_trans h13 hlt))
 
 /-! ## What waits at a frame -/
-
-structure Popped (w : WmP) (q : LkP) (st : Store) (s : MS) (X : Expr) (S x : Handle) (i : Nat) (SN : Name) (Sx : Expr) (Xs : List Expr) (k : Nat) : Prop where
-  view : st.viewE? (s.A.fK s.mode) = some (.proj S i x)
-  dec : st.decodeE (s.A.fK s.mode) = some (.proj SN i Sx)
-  lbr : st.lbr (s.A.fK s.mode) = 0
-  sn : st.decodeN S = some SN
-  x : st.decodeE x = some Sx
-  good : GdL w.d 0 Sx
-  run : LUp .verified w.eager q.env w.d k X Sx
-  cnt : k + s.paid ≤ whnfLoopFuel
-  mode1 : s.A.fMode s.mode ≠ 1
-  lt : s.A.fMode s.mode < s.mode
-  made : s.A.Made s.mode
-  a : s.sb ≤ s.A.fA s.mode
-  sb : s.A.fSB s.mode ≤ Area.nSlots
-  args : ArgsR (GdL w.d) (LvE q.env) st s.A (s.A.fSB s.mode) (placeLo (s.A.fMode s.mode)) s.mode (s.A.fSB s.mode) (s.A.fA s.mode) Xs
-  prog : Prog q.env w.eager w.d w.rank q.cc q.X0 st s.A (s.A.fMode s.mode) (s.A.fSB s.mode) s.paid (Expr.mkAppN (.proj SN i Sx) Xs)
-
-theorem Prog.pop {st : Store} {s : MS} {X : Expr} (h : Prog q.env w.eager w.d w.rank q.cc q.X0 st s.A s.mode s.sb s.paid X) (h1 : 1 < s.mode) :
-    ∃ S x i SN Sx Xs k, Popped w q st s X S x i SN Sx Xs k := by
-  generalize hm : s.mode = mode at h h1
-  generalize hb : s.sb = b at h
-  generalize hp : s.paid = m at h
-  cases h with
-  | whnf => exact absurd h1 (by omega)
-  | core => exact absurd h1 (by omega)
-  | @frame _ _ _ k S x i SN Sx af sbf Xs _ g1 g2 g3 g4 g4' g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g16 g17 =>
-    subst hm; subst hb; subst hp
-    have ea : s.A.fA s.mode = af := by unfold Area.fA; rw [g8, Area.ix_off]
-    have es : s.A.fSB s.mode = sbf := by unfold Area.fSB; rw [g9, Area.ix_off]
-    exact ⟨S, x, i, SN, Sx, Xs, k, g3, g4, g4', g5, g6, g7, g15, g16, g14, g13, g2, by rw [ea]; exact g10, by rw [es]; exact g11, by rw [ea, es]; exact g12,
-      by rw [es]; exact g17⟩
 
 section Popped
 
 variable {s : MS} {X : Expr} {S x : Handle} {i : Nat} {SN : Name} {Sx : Expr} {Xs : List Expr} {k : Nat}
 
-theorem Popped.wf {st : Store} (h : Popped w q st s X S x i SN Sx Xs k) (hw : s.A.Wf) (t : Handle) : (unframe s t).A.Wf :=
+theorem Wait.wf {st : Store} (h : Wait w q st s S x i SN Sx Xs) (hw : s.A.Wf) (t : Handle) : (unframe s t).A.Wf :=
   ⟨hw.hp, hw.rc, h.made.lo, by have := h.made.hi; have := hw.hi; show s.mode ≤ _; omega, h.made.al⟩
 
 /-- The arguments that wait, once the records made since are free. -/
-theorem Popped.args' {st : Store} (h : Popped w q st s X S x i SN Sx Xs k) (t : Handle) :
+theorem Wait.args' {st : Store} (h : Wait w q st s S x i SN Sx Xs) (t : Handle) :
     ArgsR (GdL w.d) (LvE q.env) st (unframe s t).A (unframe s t).sb (placeLo (unframe s t).mode) (unframe s t).A.nx (unframe s t).sb (unframe s t).a Xs :=
   h.args.lower h.made.al (Nat.le_refl _)
 
 /-- The run of the frame before, with another term in the projection's place. -/
-theorem Popped.prog' {st : Store} (h : Popped w q st s X S x i SN Sx Xs k) (t : Handle) {Y : Expr}
+theorem Wait.prog' {st : Store} (h : Wait w q st s S x i SN Sx Xs) (t : Handle) {Y : Expr}
     (hu : Up .verified w.eager q.env false w.d Y (.proj SN i Sx)) :
-    Prog q.env w.eager w.d w.rank q.cc q.X0 st (unframe s t).A (unframe s t).mode (unframe s t).sb (unframe s t).paid (Expr.mkAppN Y Xs) := by
+    Prog q.env w.eager w.d w.rank q.cc q.X0 st (unframe s t).A (unframe s t).mode (unframe s t).sb (unframe s t).n (unframe s t).paid (Expr.mkAppN Y Xs) := by
   have hc : cM (s.A.fMode s.mode) = false := by unfold cM; exact decide_eq_false h.mode1
   exact ((h.prog.up (by rw [hc]; exact hu.mkAppN _)).lower h.made.al h.lt)
 
 /-- The store grows, the frame stands. -/
-theorem Popped.keep {st st' : Store} {A' : Area} (h : Popped w q st s X S x i SN Sx Xs k) (h1 : 1 < s.mode) (hk : Kp q.env w.d st s.A 0 (placeLo s.mode) st' A') :
-    Popped w q st' { s with A := A' } X S x i SN Sx Xs k := by
+theorem Wait.keep {st st' : Store} {A' : Area} (h : Wait w q st s S x i SN Sx Xs) (h1 : 1 < s.mode) (hk : Kp q.env w.d st s.A 0 (placeLo s.mode) st' A') :
+    Wait w q st' { s with A := A' } S x i SN Sx Xs := by
   have hx := hk.ext
   have hw : ∀ k, k < 4 → A'.r s.mode k = s.A.r s.mode k := fun j hj => hk.low _ j h.made (by unfold placeLo; split <;> omega) hj
   have eK : A'.fK s.mode = s.A.fK s.mode := hw 1 (by omega)
@@ -107,8 +76,6 @@ theorem Popped.keep {st st' : Store} {A' : Area} (h : Popped w q st s X S x i SN
     sn := decodeN_ext hx h.sn
     x := decodeE_ext hx h.x
     good := h.good
-    run := h.run
-    cnt := h.cnt
     mode1 := by dsimp only; rw [eM]; exact h.mode1
     lt := by dsimp only; rw [eM]; exact h.lt
     made := hk.made h.made
@@ -118,14 +85,30 @@ theorem Popped.keep {st st' : Store} {A' : Area} (h : Popped w q st s X S x i SN
     prog := by dsimp only; rw [eM, eS]; exact h.prog.keep (hk.mono (Nat.le_refl _) (placeLo_le (Nat.le_of_lt h.lt))) (Nat.zero_le _) }
 
 /-- **The projection's answer is the next head.** -/
-theorem Popped.enter {l : Lab} {σ : RState} {s₀ : MS} {v : Handle} {Y : Expr} {e : Nat} (h : Popped w q σ.store s X S x i SN Sx Xs k) (h0 : Lk w q l s₀ σ)
+theorem Wait.enter {l : Lab} {σ : RState} {s₀ : MS} {v : Handle} {Y : Expr} {e : Nat} (h : Wait w q σ.store s S x i SN Sx Xs) (h0 : Lk w q l s₀ σ)
     (hw : s.A.Wf) (he : Area.off e < 2 ^ 32) (hd : σ.store.decodeE v = some Y) (hwY : Y.WScoped w.d)
-    (hu : Up .verified w.eager q.env false w.d Y (.proj SN i Sx)) : Goes w q σ (rEnter { unframe s v with e := e }) :=
-  enter_goes (s := { unframe s v with e := e }) h0 (h.wf hw v) h.sb he (fun h1 => absurd h1 h.mode1) hd hwY (h.args' v) (h.prog' v hu)
+    (hu : Up .verified w.eager q.env false w.d Y (.proj SN i Sx))
+    (hfs : Fst q σ.store s := by exact h0.first (by first | rfl | assumption)) : Goes w q σ (rEnter { unframe s v with e := e }) :=
+  enter_goes (s := { unframe s v with e := e }) h0 (h.wf hw v) h.sb he (fun h1 => absurd h1 h.mode1) hd hwY (h.args' v) (h.prog' v hu) hfs
+
+/-- The end of a run stands while the words of what waits stand. -/
+theorem Ended.keep {st st' : Store} {s' : MS} {X : Expr} (h : Ended w q st s X) (hk : Kp q.env w.d st s.A 0 (placeLo s.mode) st' s'.A) (e1 : s'.mode = s.mode)
+    (e2 : s'.sb = s.sb) (e3 : s'.paid = s.paid) (e4 : s'.n = s.n) : Ended w q st' s' X := by
+  rcases h with ⟨h0, hcc, g1, g2⟩ | ⟨h1, hP, g1⟩ | ⟨h1, S, x, i, SN, Sx, Xs, hp, g1, g2⟩
+  · exact .inl ⟨by rw [e1]; exact h0, hcc, g1, slotCount_ext g2 hk.ext⟩
+  · refine .inr (.inl ⟨by rw [e1]; exact h1, ?_, g1⟩)
+    rw [e2, e3, e4]
+    rw [h1] at hk
+    exact hP.keep hk (Nat.zero_le _)
+  · obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13⟩ := hp.keep h1 hk
+    dsimp only at a1 a2 a3 a7 a8 a9 a10 a11 a12 a13
+    exact .inr (.inr ⟨by rw [e1]; exact h1, S, x, i, SN, Sx, Xs, ⟨by rw [e1]; exact a1, by rw [e1]; exact a2, by rw [e1]; exact a3, a4, a5, a6, by rw [e1]; exact a7,
+      by rw [e1]; exact a8, by rw [e1]; exact a9, by rw [e1, e2]; exact a10, by rw [e1]; exact a11, by rw [e1]; exact a12,
+      by rw [e1, e3, e4]; exact a13⟩, g1, slotCount_ext g2 hk.ext⟩)
 
 /-- The structure's normal form. -/
 theorem Popped.whnf {st : Store} (h : Popped w q st s X S x i SN Sx Xs k) (hp : 0 < s.paid) {V : Expr} (hV : Ends .verified w.eager q.env w.d X V) :
-    ConLeche.whnf .verified w.eager q.env w.d Sx = .ok V := whnf_of_lup h.run (by have := h.cnt; omega) hV
+    ConLeche.whnf .verified w.eager q.env w.d Sx = .ok V := whnf_of_lup h.run (Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hp) h.cnt) hitRounds_le_fuel) hV
 
 theorem Popped.up {st : Store} (h : Popped w q st s X S x i SN Sx Xs k) (hp : 0 < s.paid) {V M : Expr} (hV : Ends .verified w.eager q.env w.d X V)
     (hr : reduceProjCore .verified q.env SN i V = some M) : Up .verified w.eager q.env false w.d M (.proj SN i Sx) :=
@@ -133,43 +116,39 @@ theorem Popped.up {st : Store} (h : Popped w q st s X S x i SN Sx Xs k) (hp : 0 
 
 end Popped
 
-theorem frameK_run {s : MS} {S x : Handle} {i : Nat} (hv : σ.store.viewE? (s.A.fK s.mode) = some (.proj S i x)) : frameK s σ = .ok ((S, i, x), σ) := by
-  unfold frameK; rw [runBind (view_run hv)]; rfl
-
-theorem paid_pos (s : MS) : 0 < s.paid := by unfold MS.paid; omega
-
 /-! ## The projection's answer -/
 
 /-- A backed put. -/
-theorem putUM_runs {P env : Env} {fe : EnvV} {eager : Bool} {s₀ : RState} (hs : KOKL P env fe s₀) {sl : ConLecheX86.Model.Slot} {key v : Handle} {a b : Expr}
-    (ha : s₀.store.decodeE key = some a) (hb : s₀.store.decodeE v = some b)
-    (hop : ∀ d, Expr.wscopedB d a = true → sl.op eager env d a = .ok b) : Runs P env fe s₀ (putUM fe eager sl key v) (fun _ _ => True) :=
-  putUM_runsA hs ha hb hop
+theorem putUM_runs {P env : Env} {fe : EnvV} {eager : Bool} {s₀ : RState} (hs : KOKL P env fe s₀) (henv : EnvWF env) {sl : ConLecheX86.Model.Slot} {key v : Handle}
+    {a b : Expr} (ha : s₀.store.decodeE key = some a) (hb : s₀.store.decodeE v = some b) {d₀ : Nat} (hw : Expr.WScoped d₀ a)
+    (hop : ∀ d, Expr.wscopedB d a = true → sl.op eager env d a = .ok b) (hc : SlotCount P env eager s₀.store sl a := by exact .of_ne (by decide)) :
+    Runs P env fe s₀ (putUM fe eager sl key v) (fun _ _ => True) := putUM_runsA hs henv ha hb hw hop hc
 
 /-- **The answer `r` of the projection rule on the structure's normal form**: the next head, or the projection is stuck. -/
-theorem frRes_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {l : Lab} {s s₀ : MS} {X : Expr} {S x : Handle} {i : Nat} {SN : Name}
-    {Sx : Expr} {Xs : List Expr} {k : Nat} (h0 : Lk w q l s₀ σ) (hw : s.A.Wf) (he : Area.off s.e < 2 ^ 32) (h : Popped w q σ.store s X S x i SN Sx Xs k)
+theorem frRes_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {l : Lab} {s s₀ : MS} {S x : Handle} {i : Nat} {SN : Name}
+    {Sx : Expr} {Xs : List Expr} (h0 : Lk w q l s₀ σ) (hw : s.A.Wf) (he : Area.off s.e < 2 ^ 32) (h : Wait w q σ.store s S x i SN Sx Xs)
     {V : Expr} (hV : ConLeche.whnf .verified w.eager q.env w.d Sx = .ok V) {r : Option Handle}
-    (hr : OptSim w.d σ.store r (reduceProjCore .verified q.env SN i V)) : Goes w q σ (rFrRes w s r) := by
+    (hr : OptSim w.d σ.store r (reduceProjCore .verified q.env SN i V))
+    (hfs : Fst q σ.store s := by exact h0.first (by first | rfl | assumption)) : Goes w q σ (rFrRes w s r) := by
   subst hqP; subst hqE
   unfold rFrRes
   cases r with
   | some v =>
     obtain ⟨M, g1, g2, g3⟩ := hr
-    exact h.enter h0 hw he g1 g3 (Up.proj hV g2)
+    exact h.enter h0 hw he g1 g3 (Up.proj hV g2) hfs
   | none =>
     have hn : reduceProjCore .verified q.env SN i V = none := hr
     dsimp only
     have hwK : (Expr.proj SN i Sx).WScoped w.d := by simp only [Expr.WScoped]; exact h.good.1.scope
     have hK : whnfCore .verified w.eager q.env w.d (.proj SN i Sx) false = .ok (.proj SN i Sx) := whnfCore_proj_none (by simpa using hV) hn
-    refine Goes.bind (putUM_runs (sl := .whnfCore) h0.kok h.dec h.dec fun d' hd' => ?_) fun _ σ₁ hk hx _ => Goes.pure ?_
+    refine Goes.bind (putUM_runs (sl := .whnfCore) h0.kok hF.envwf h.dec h.dec hwK fun d' hd' => ?_) fun _ σ₁ hk hx _ => Goes.pure ?_
     · rw [ConLecheX86.Link.Slot.depth_inv hF.envwf .whnfCore hd' hwK.to_wscopedB]; exact hK
     · have hgK : GdL w.d 0 (.proj SN i Sx) := ⟨⟨h.good.1.bound, hwK⟩, h.good.2⟩
       have hdK := decodeE_ext hx h.dec
       have kx := Kp.ofExt (env := q.env) (d := w.d) (h.wf hw (s.A.fK s.mode)) hx 0 (placeLo (s.A.fMode s.mode))
       have hA := kx.args (Nat.zero_le _) (Nat.zero_le _) (h.args' (s.A.fK s.mode))
       refine h0.next hk hx (h.wf hw _) h.sb (by exact h.args.le) he ⟨_, ⟨_, ⟨.proj SN i Sx, [], Xs⟩, hdK, (noSat_iff hk.wf hdK).mpr hgK.2, LvR.refl _, hgK, .nil,
-        ArgsR.of_slots _ hA.slots.1 (fun k hk => (hA.slots.2 k hk).mono (Nat.zero_le _)), rfl⟩, ?_, ?_⟩ (fun h1 => absurd h1 h.mode1)
+        ArgsR.of_slots _ hA.slots.1 (fun k hk => (hA.slots.2 k hk).mono (Nat.zero_le _)), rfl⟩, ?_, ?_⟩ (fun h1 => absurd h1 h.mode1) fun _ => hfs
       · simp only [TState.term, hgK.closed]
         exact (h.prog' _ (Up.refl _)).keep kx (Nat.zero_le _)
       · simp only [TState.term, hgK.closed]
@@ -178,28 +157,28 @@ theorem frRes_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
 /-- **The structure has come to its end, built.** -/
 theorem frStop_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} (h : Lk w q .frStop s σ) : Goes w q σ (rFrStop w s) := by
   subst hqP; subst hqE
-  obtain ⟨h1, X, hd, hwX, hPr, hE⟩ := h.at'
-  obtain ⟨S, x, i, SN, Sx, Xs, k, hp⟩ := hPr.pop h1
-  have hV := hp.whnf (paid_pos s) hE
+  obtain ⟨h1, X, hd, hwX, hE⟩ := h.at'
+  obtain ⟨S, x, i, SN, Sx, Xs, hp, hV, hc⟩ := hE.frame h1
   unfold rFrStop
   refine Goes.run (frameK_run hp.view) ?_
   dsimp only
-  refine Goes.bind (putUM_runs (sl := .whnf) h.kok hp.x hd fun d' hd' => ?_) fun _ σ₁ hk hx _ => ?_
+  refine Goes.bind (putUM_runs (sl := .whnf) h.kok hF.envwf hp.x hd hp.good.1.scope (fun d' hd' => ?_) hc) fun _ σ₁ hk hx _ => ?_
   · rw [ConLecheX86.Link.Slot.depth_inv hF.envwf .whnf hd' hp.good.1.scope.to_wscopedB]; exact hV
   have k1 := Kp.ofExt (env := q.env) (d := w.d) h.wf hx 0 (placeLo s.mode)
   refine Goes.bind (runs_of_step (reduceProjCoreH_spec (d := w.d) hk (decodeN_ext hx hp.sn) (decodeE_ext hx hd) hwX hF.envwf)) fun r σ₂ hk₂ hx₂ hr => ?_
   have hx₁₂ := hx.trans hx₂
   have k2 := Kp.ofExt (env := q.env) (d := w.d) h.wf hx₁₂ 0 (placeLo s.mode)
-  have h' : Lk w q .frStop s σ₂ := h.next hk₂ hx₁₂ h.wf h.sb h.a h.e ⟨h1, X, decodeE_ext hx₁₂ hd, hwX, hPr.keep k2 (Nat.zero_le _), hE⟩
-  exact frRes_goes hF rfl rfl h' h.wf h.e (hp.keep h1 k2) hV hr
+  have h' : Lk w q .frStop s σ₂ := h.next hk₂ hx₁₂ h.wf h.sb h.a h.e ⟨h1, X, decodeE_ext hx₁₂ hd, hwX, .inr (.inr ⟨h1, S, x, i, SN, Sx, Xs, hp.keep h1 k2, hV, slotCount_ext hc hx₁₂⟩)⟩
+  exact frRes_goes hF rfl rfl h' h.wf h.e (hp.keep h1 k2) hV hr (h'.first rfl)
 
 /-! ## The constructor -/
 
 /-- **The field as a handle**: `whnf_core`'s answer for it is the projection's. -/
-theorem frBuilt_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {l : Lab} {s s₀ : MS} {X : Expr} {S x : Handle} {i : Nat} {SN : Name}
-    {Sx : Expr} {Xs : List Expr} {k : Nat} (h0 : Lk w q l s₀ σ) (hw : s.A.Wf) (h1 : 1 < s.mode) (h : Popped w q σ.store s X S x i SN Sx Xs k)
+theorem frBuilt_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {l : Lab} {s s₀ : MS} {S x : Handle} {i : Nat} {SN : Name}
+    {Sx : Expr} {Xs : List Expr} (h0 : Lk w q l s₀ σ) (hw : s.A.Wf) (h1 : 1 < s.mode) (h : Wait w q σ.store s S x i SN Sx Xs)
     {V M : Expr} (hV : ConLeche.whnf .verified w.eager q.env w.d Sx = .ok V) (hr : reduceProjCore .verified q.env SN i V = some M) {v : Handle}
-    (hd : σ.store.decodeE v = some M) (hwM : M.WScoped w.d) : Goes w q σ (rFrBuilt w s v) := by
+    (hd : σ.store.decodeE v = some M) (hwM : M.WScoped w.d)
+    (hfs : Fst q σ.store s := by exact h0.first (by first | rfl | assumption)) : Goes w q σ (rFrBuilt w s v) := by
   subst hqP; subst hqE
   have hwK : (Expr.proj SN i Sx).WScoped w.d := by simp only [Expr.WScoped]; exact h.good.1.scope
   have hu : Up .verified w.eager q.env false w.d M (.proj SN i Sx) := Up.proj hV hr
@@ -207,13 +186,13 @@ theorem frBuilt_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE :
   dsimp only
   refine Goes.bind (triple_iff_run.mp (hF.knot.whnfCore false σ w.d v M h0.kok hd hwM)) fun r σ₁ hk₁ hx₁ ⟨R', g1, g2, g3⟩ => ?_
   have hdK := decodeE_ext hx₁ h.dec
-  refine Goes.bind (putUM_runs (sl := .whnfCore) hk₁ hdK g1 fun d' hd' => ?_) fun _ σ₂ hk₂ hx₂ _ => ?_
-  · rw [ConLecheX86.Link.Slot.depth_inv hF.envwf .whnfCore hd' hwK.to_wscopedB]; exact hu _ g3
+  refine Goes.bind (putUM_runs (sl := .whnfCore) hk₁ hF.envwf hdK g1 hwK fun d' hd' => ?_) fun _ σ₂ hk₂ hx₂ _ => ?_
+  · rw [ConLecheX86.Link.Slot.depth_inv hF.envwf .whnfCore hd' hwK.to_wscopedB]; exact (hu _).mp g3
   have hx₁₂ := hx₁.trans hx₂
   have k2 := Kp.ofExt (env := q.env) (d := w.d) hw hx₁₂ 0 (placeLo s.mode)
   have hp2 := h.keep h1 k2
-  have hbase : ∀ {lb : Lab} {s' : MS}, s'.A.Wf → s'.sb ≤ Area.nSlots → s'.a ≤ s'.sb → Area.off s'.e < 2 ^ 32 → LkAt w q σ₂.store lb s' → (s'.mode = 1 → s'.u = 0 ∧ s'.n = whnfLoopFuel) →
-      Lk w q lb s' σ₂ := fun a1 a2 a3 a4 a5 a6 => h0.next hk₂ hx₁₂ a1 a2 a3 a4 a5 a6
+  have hbase : ∀ {lb : Lab} {s' : MS}, s'.A.Wf → s'.sb ≤ Area.nSlots → s'.a ≤ s'.sb → Area.off s'.e < 2 ^ 32 → LkAt w q σ₂.store lb s' → (s'.mode = 1 → s'.u = 0 ∧ s'.n = ownRounds) →
+      Fst q σ.store s' → Lk w q lb s' σ₂ := fun a1 a2 a3 a4 a5 a6 a7 => h0.next hk₂ hx₁₂ a1 a2 a3 a4 a5 a6 fun _ => a7
   have hA := hp2.args' r
   have hP := hp2.prog' r (Y := R') ((Up.of_ok g3).trans hu)
   show Goes w q σ₂ (rEnter { unframe s r with e := Area.nSlots })
@@ -222,13 +201,13 @@ theorem frBuilt_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE :
   · have hd2 := decodeE_ext hx₂ g1
     have hg := gd0_of_lbr hk₂.wf hd2 g2 hl
     exact hbase (hp2.wf hw r) hp2.sb hA.le (slotOff_lt (Nat.le_refl _)) ⟨_, ⟨R', ⟨R', [], Xs⟩, hd2, (noSat_iff hk₂.wf hd2).mpr hg.2, LvR.refl _, hg, .nil, hA,
-      by simp only [TState.term, hg.closed]⟩, hP⟩ (fun h1 => absurd h1 hp2.mode1)
+      by simp only [TState.term, hg.closed]⟩, hP⟩ (fun h1 => absurd h1 hp2.mode1) hfs
   · exact hbase (hp2.wf hw r) hp2.sb hA.le (slotOff_lt (Nat.le_refl _)) ⟨_, ⟨R', Xs, decodeE_ext hx₂ g1, g2,
-      ArgsR.of_slots _ hA.slots.1 (fun k hk => (hA.slots.2 k hk).mono (Nat.zero_le _)), rfl⟩, hP⟩ (fun h1 => absurd h1 hp2.mode1)
+      ArgsR.of_slots _ hA.slots.1 (fun k hk => (hA.slots.2 k hk).mono (Nat.zero_le _)), rfl⟩, .inl hP⟩ (fun h1 => absurd h1 hp2.mode1) hfs
 
 /-- **The field in the slot `j`** goes on under the waiting arguments. -/
-theorem frField_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} {X : Expr} {S x : Handle} {i : Nat} {SN : Name}
-    {Sx : Expr} {Xs : List Expr} {k : Nat} (h0 : Lk w q .hand s σ) (h1 : 1 < s.mode) (h : Popped w q σ.store s X S x i SN Sx Xs k)
+theorem frField_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} {S x : Handle} {i : Nat} {SN : Name}
+    {Sx : Expr} {Xs : List Expr} (h0 : Lk w q .hand s σ) (h1 : 1 < s.mode) (h : Wait w q σ.store s S x i SN Sx Xs)
     {V M : Expr} (hV : ConLeche.whnf .verified w.eager q.env w.d Sx = .ok V) (hr : reduceProjCore .verified q.env SN i V = some M) {j : Nat}
     (hs : SlotR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx j M) : Goes w q σ (rFrField w s j) := by
   subst hqP; subst hqE
@@ -240,8 +219,8 @@ theorem frField_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE :
       rFrBuilt w { s with A := A } v) := by
     refine Goes.bind (hF.force h0.kok h0.wf hs) fun v σ₁ hk₁ hx₁ ⟨v1, _, _, k₁⟩ => ?_
     obtain ⟨X', hH, hP⟩ := h0.at'
-    have h0' : Lk w q .hand { s with A := v.2 } σ₁ := h0.next hk₁ hx₁ k₁.wf h0.sb h0.a h0.e ⟨X', hH.keep k₁ (Nat.le_refl _) (Nat.zero_le _), hP.keep k₁ (Nat.zero_le _)⟩ h0.core
-    exact frBuilt_goes hF rfl rfl h0' (s := { s with A := v.2 }) k₁.wf h1 (h.keep h1 k₁) hV hr v1 hgM.1.scope
+    have h0' : Lk w q .hand { s with A := v.2 } σ₁ := h0.next hk₁ hx₁ k₁.wf h0.sb h0.a h0.e ⟨X', hH.keep k₁ (Nat.le_refl _) (Nat.zero_le _), hP.keep k₁ (Nat.zero_le _)⟩ h0.core fun _ => h0.first rfl
+    exact frBuilt_goes hF rfl rfl h0' (s := { s with A := v.2 }) k₁.wf h1 (h.keep h1 k₁) hV hr v1 hgM.1.scope (h0'.first rfl)
   unfold rFrField
   cases hs with
   | node _ a0 a1 _ => rw [ite_eq_left a0]; exact built a1
@@ -269,9 +248,9 @@ theorem frField_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE :
         by_cases hrl : s.A.rl o = 0
         · rw [ite_eq_left hrl]
           rw [hrl] at hH
-          exact Goes.pure (h0.next h0.kok (Store.Ext.refl _) k1.wf h0.sb (Nat.sub_le _ _) he1 ⟨_, by rw [← hrl]; rw [hrl]; exact hH, hP⟩ (fun h1 => absurd h1 h.mode1))
+          exact Goes.pure (h0.next h0.kok (Store.Ext.refl _) k1.wf h0.sb (Nat.sub_le _ _) he1 ⟨_, by rw [← hrl]; rw [hrl]; exact hH, hP⟩ (fun h1 => absurd h1 h.mode1) fun _ => h0.first rfl)
         · rw [ite_eq_right hrl]
-          exact Goes.pure (h0.next h0.kok (Store.Ext.refl _) k1.wf h0.sb (Nat.sub_le _ _) he1 ⟨hrl, _, hH, hP⟩ (fun h1 => absurd h1 h.mode1))
+          exact Goes.pure (h0.next h0.kok (Store.Ext.refl _) k1.wf h0.sb (Nat.sub_le _ _) he1 ⟨hrl, _, hH, hP⟩ (fun h1 => absurd h1 h.mode1) fun _ => h0.first rfl)
       · rw [ite_eq_left hrh]
         exact built (b6 hrh)
 
@@ -318,9 +297,9 @@ theorem ctor_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
       rw [ite_eq_left h0]
       refine Goes.bind (hF.force h.kok h.wf hsj) fun v σ₁ hk₁ hx₁ ⟨v1, _, _, k₁⟩ => Goes.pure ?_
       rw [h0] at hPr
-      obtain ⟨hcc, k, g1, g2⟩ := hPr.mode0
-      exact h.next hk₁ hx₁ k₁.wf h.sb h.a h.e ⟨hcc, hwant h0, X, As[j], whnf_of_lup g1 (by have := paid_pos s; omega) hends, hred, v1, (hsj.good (gdInst_link w.d)).1.scope⟩
+      obtain ⟨hcc, k, g1, g2, -⟩ := hPr.mode0
+      exact h.next hk₁ hx₁ k₁.wf h.sb h.a h.e ⟨hcc, hwant h0, X, As[j], whnf_of_lup g1 (by have := paid_pos s; have := own_le_fuel; omega) hends, hred, v1, (hsj.good (gdInst_link w.d)).1.scope⟩
     · rw [ite_eq_right (by omega)]
-      exact frField_goes hF rfl rfl hh h1 hp (hp.whnf (paid_pos s) hends) hred hsj
+      exact frField_goes hF rfl rfl hh h1 hp.toWait (hp.whnf (paid_pos s) hends) hred hsj
 
 end ConLecheX86.Link.Head

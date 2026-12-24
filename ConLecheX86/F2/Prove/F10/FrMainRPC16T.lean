@@ -20,7 +20,6 @@ open ConLecheX86.F2.Prove.F1.PsView ConLecheX86.F2.Prove.F1.FrViewC16 ConLecheX8
 open ConLecheX86.Prove.F1.PsView (nilBytes LineAt LinesAt)
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs biInitC BiCells NameW2)
 open ConLecheX86.Prove.F10.BiInit (HCells RoCells HRel boolW)
-open ConLecheX86.F2.Prove.F10.ResetIds (frResetC)
 open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
 open ConLecheX86.F2.Prove.F10.Prep (HoistSpec nflag KeyFlags)
 open ConLecheX86.Prove.F10.Prep (OrderImg OrderCells OrderAcc ofOrder)
@@ -63,8 +62,8 @@ theorem r_parsed' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB
   case hargs =>
     have hcap : (F.d g.wi).cap = (F.d x.wi).cap := h28.2.2 _ hkp
     have hbcap : (F.d g.wi).bcap = (F.d x.wi).bcap := hneeds.1 _ hkp
-    exact ⟨hio.st, hdo, h6, hkeys, hkf, ⟨hcap ▸ h28.1, hcap ▸ h28.2.1⟩,
-      hneeds.2 _ _ _ _ ⟨hio.st, hdo, hflo, hdec⟩ hcap hbcap⟩
+    exact ⟨hio.st, hdo.1, h6, hkeys, hkf, ⟨hcap ▸ h28.1, hcap ▸ h28.2.1⟩,
+      hneeds.2 _ _ _ _ ⟨hio.st, hdo.1, hflo, hdec⟩ hcap hbcap⟩
   case hacc => exact ⟨hsa, hda, hoa, hha⟩
   case hstk => exact StackAt.mono hstk hdq (by omega)
   case hend =>
@@ -107,7 +106,7 @@ theorem r_parsed' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB
       · apply sysv_ret_mem (by omega)
         simp only [frMainCT, frMainC, MachineData.noMem]
         refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
-          (Entails.sepExists_right (⟨g.rN, g.p0, g.p1, g.p2, g.p3, g.img, g.vi, g.ids, g.wi, g.hs, ord, hi', g.tabs⟩ :
+          (Entails.sepExists_right (⟨g.rN, g.p0, g.p1, g.p2, g.p3, g.img, g.vi, g.ids, g.wi, g.hs, ord, hi', g.gp⟩ :
             Out T F H) (SepProp.pure_intro ?_))))) ?_
         · rw [← h14, ← h15]
           exact ⟨hrun, hs0, hst0, hs2, hst2, hprep, hob, hio, ⟨hvo, hflo, he2o, hc3o, hdzo⟩, ⟨hdo, hfo⟩, hsa, hva, hia, ⟨hda, hfa⟩, hhr,

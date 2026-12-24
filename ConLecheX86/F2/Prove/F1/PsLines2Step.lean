@@ -15,7 +15,7 @@ open ConLecheX86.Prove.F1.Lines (enc)
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PsLines
 
-variable {V : Tables2} {W : RestView} [XHost] {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop}
+variable {V : Tables2} {W : RestView} [XHost] {LG : LGT}
 
 /-- The state with other registers than those of the frame. -/
 theorem core_same {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}

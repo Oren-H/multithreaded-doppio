@@ -39,7 +39,7 @@ open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of frame32 wpS_open1)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DmTpCheck
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.C16

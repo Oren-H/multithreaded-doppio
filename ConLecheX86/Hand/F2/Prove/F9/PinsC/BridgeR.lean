@@ -11,7 +11,7 @@ open_if_ns ConLecheX86.F2.Prove.Env
 open ConLecheX86.Model.Arms
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclRd)
 namespace ConLecheX86.F2.Prove.F9.PinsC
 open_if_ns ConLecheX86.Prove.F9.PinsC
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC
@@ -52,7 +52,7 @@ def amXCR {α β : Type} (sig : ASigR A α β) (X : α → SepProp) (XAcc : α �
   post x t s := ∃∗ v : β, ∃∗ p : DS A.C × A.G, ⌜m x = .ok (v, p.1) ∧ sig.res v p.1 s ∧ A.Grows x.σ x.g p.1 p.2⌝ ∗
     ((ACellsR A x.S x.B x.d p.1 p.2 ∗ X x.a) ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat))
   ends _ t a s := GiveUpAt t a s
-  acc x t := (A.Acc x.S x.B ∧ DeclAcc x.S x.d) ∧ XAcc x.a ∧ StackArea x.lo t.regs.rsp.toBitVec
+  acc x t := (A.Acc x.S x.B ∧ DeclRd x.S x.d) ∧ XAcc x.a ∧ StackArea x.lo t.regs.rsp.toBitVec
 /-- `amXC`'s pre with a frame is `amC`'s pre with the extra cells in the frame. -/
 theorem amXC_preR {α β : Type} (sig : ASigR A α β) (X : α → SepProp) (XAcc : α → Prop)
     (m : AArgsR A α → Except Exit (β × DS A.C)) (x : AArgsR A α) (t : MachineData) (R : SepProp) :
@@ -85,30 +85,24 @@ theorem amXC_outcomeR {α β : Type} {sig : ASigR A α β} {X : α → SepProp} 
   · refine Or.inr ⟨he, SepProp.Satisfies.mono ?_ hany⟩
     rw [← sepConj_assoc]
     exact sepConj_mono_left (entails_anyHeap _)
-/-- R copy of `natOpSig` with the marking resolve step. -/
 def natOpSigR : ASigR A RecK Unit :=
   { regs := fun x t => regsKR A x t ∧
       ∃ cvF2 v h, x.a.r = .defnDecl cvF2 v h ∧ natOpNamesH (fvxR A x).wk cvF2.name = true
     res := resU, need := calleeNeed }
-/-- R copy of `natOpM` with the marking resolve step. -/
 def natOpMR (x : AArgsR A RecK) : Except Exit (Unit × DS A.C) :=
   match defnCI x.a.r with
   | some ciF2 => ConLecheX86.Model.Arms.liftC A.C (A.K.natOpArmH (fvxR A x).wk (fvxR A x) ciF2) x.σ
   | none => .error .exhausted
-/-- R copy of `natOpXC` with the marking resolve step. -/
 def natOpXCR : Contract (AArgsR A RecK) := amXCR A (natOpSigR A) ConLecheX86.Prove.F9.PinsC.TblX ConLecheX86.Prove.F9.PinsC.TblAcc (natOpMR A)
-/-- R copy of `divModSig` with the marking resolve step. -/
 def divModSigR : ASigR A RecK Unit :=
   { regs := fun x t => regsKR A x t ∧
       ∃ cvF2 v h, x.a.r = .defnDecl cvF2 v h ∧ natDivModNamesH (fvxR A x).wk cvF2.name = true
     res := resU, need := calleeNeed }
-/-- R copy of `divModM` with the marking resolve step. -/
 def divModMR (x : AArgsR A RecK) : Except Exit (Unit × DS A.C) :=
   match defnCI x.a.r with
   | some ciF2 => ConLecheX86.Model.Arms.pinC A.C
       (A.K.divModPinH x.σ.pins x.σ.pst x.σ.inl (fvxR A x).wk (fvxR A x) ciF2) x.σ
   | none => .error .exhausted
-/-- R copy of `divModXC` with the marking resolve step. -/
 def divModXCR : Contract (AArgsR A RecK) := amXCR A (divModSigR A) ConLecheX86.Prove.F9.PinsC.TblX ConLecheX86.Prove.F9.PinsC.TblAcc (divModMR A)
 /-- **The entries' `Meets` with the table lent**: an entry state of `amXC` is one of `amC` whose frame holds `X x.a`,
 with `XAcc x.a` known; it suffices that its runs reach `amXC`'s outcomes (a give-up keeps the caller's frame `R`,

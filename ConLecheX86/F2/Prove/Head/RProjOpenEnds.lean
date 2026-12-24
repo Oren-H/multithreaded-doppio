@@ -115,10 +115,10 @@ theorem r_pn {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
     {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M .disp g q₀) {n₀ : Nat} (hm : wmMeas g.σ.store g.φ .disp g.s ≤ n₀ + 1) (g' : G W) :
     (ocuts L K C wm n y R ra t b S i x g).Region ((cuts L hs K C wm n y R ra t b M).Tgt post n₀) (.pn g') := by
   xenter hk
-  have ho : OCom L K C wm n y t b S i x g (openBuild (runP K C n y) g'.s) g' s := hpre
+  have ho : OCom L K C wm n y t b S i g (openBuild (runP K C n y) g'.s) g' s := hpre
   obtain ⟨h14, h15, hB, hS, hA, hA2, hacc⟩ := ho.regs h
   obtain ⟨bt, T, V, hd, hsat, hgd, henv⟩ := ho.env
-  have hlt : LiveE g'.σ.store g'.s.t := by rw [LiveE, ho.view]; rfl
+  have hlt : LiveE g'.σ.store g'.s.t := by obtain ⟨_, hv⟩ := ho.view; rw [LiveE, hv]; rfl
   obtain ⟨-, h3, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts ho.fway.rep.1 hlt
   have hbn : s.regs.rbx.toBitVec.toNat = g'.s.t := by rw [ho.rbx, BitVec.toNat_ofNat]; omega
   obtain ⟨hal, hlo, harea⟩ := h.stk ho.fway.rsp (u := 0) (by decide)

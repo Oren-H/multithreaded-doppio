@@ -1,14 +1,14 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F1.PaIndC
 import ConLecheX86.F2.Prove.F1.PiValidate
 import ConLecheX86.Prove.F1.PaIndC
 import ConLecheX86.Prove.F1.PaIndBuildFacts
+import ConLecheX86.Prove.F1.MixedVal
 
 open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
-open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
+open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Renum ConLecheX86.Prove.Store
   ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.Exit
 
 namespace ConLecheX86.F2.Prove.F1.PaInd
@@ -63,7 +63,7 @@ noncomputable def pvx (x : Args) (lr S : BitVec 64) : ConLecheX86.F2.Prove.F1.Pi
   { lr := lr, LR := x.LR, S := S, ob := x.ob, OW := x.OW, ib := x.ib,
     IW := PaIndRes.IWs (rx x) x.tys.length x.cts.length x.rcs.length, o := x.o, oc := x.oc, or := x.or,
     lb := x.lb, LW := PaIndRes.LWs (rx x) x.tys.length x.rcs.length, B := x.B, us := x.us, p := x.p,
-    tys := x.tys, cts := x.cts, rcs := x.rcs }
+    tys := PaIndRes.mT (rx x), cts := PaIndRes.mC (rx x), rcs := PaIndRes.mR (rx x) }
 
 /-- `pa_ind_build`'s ghost record: the words after `pa_ind_res`, ORD after `pi_validate`, its `ordered`. -/
 noncomputable def bx (x : Args) (lr S : BitVec 64) (ord : List (IndCtorRec × Handle)) : PaIndBuild.Args :=
@@ -71,7 +71,7 @@ noncomputable def bx (x : Args) (lr S : BitVec 64) (ord : List (IndCtorRec × Ha
     IW := PaIndRes.IWs (rx x) x.tys.length x.cts.length x.rcs.length, o := x.o, oc := x.oc, oR := x.or,
     lb := x.lb, LW := PaIndRes.LWs (rx x) x.tys.length x.rcs.length, ub := x.rb,
     UW := PaIndRes.RWs (rx x) x.rcs.length 0, ob := x.ob, OW := ConLecheX86.F2.Prove.F1.PiValidate.finalOrd (pvx x lr S),
-    tys := x.tys, cts := x.cts, rcs := x.rcs, ord := ord }
+    tys := PaIndRes.mT (rx x), cts := PaIndRes.mC (rx x), rcs := PaIndRes.mR (rx x), ord := ord, w := x.ren.names.word }
 
 /-! ## The ghost records' fields (rewritten one by one; the records stay folded where they are arguments) -/
 
@@ -132,11 +132,11 @@ theorem pvx_us (x : Args) (lr S : BitVec 64) : (pvx x lr S).us = x.us := rfl
 omit [XHost] in
 theorem pvx_p (x : Args) (lr S : BitVec 64) : (pvx x lr S).p = x.p := rfl
 omit [XHost] in
-theorem pvx_tys (x : Args) (lr S : BitVec 64) : (pvx x lr S).tys = x.tys := rfl
+theorem pvx_tys (x : Args) (lr S : BitVec 64) : (pvx x lr S).tys = PaIndRes.mT (rx x) := rfl
 omit [XHost] in
-theorem pvx_cts (x : Args) (lr S : BitVec 64) : (pvx x lr S).cts = x.cts := rfl
+theorem pvx_cts (x : Args) (lr S : BitVec 64) : (pvx x lr S).cts = PaIndRes.mC (rx x) := rfl
 omit [XHost] in
-theorem pvx_rcs (x : Args) (lr S : BitVec 64) : (pvx x lr S).rcs = x.rcs := rfl
+theorem pvx_rcs (x : Args) (lr S : BitVec 64) : (pvx x lr S).rcs = PaIndRes.mR (rx x) := rfl
 omit [XHost] in
 theorem pvx_IW (x : Args) (lr S : BitVec 64) : (pvx x lr S).IW = PaIndRes.IWs (rx x) x.tys.length x.cts.length x.rcs.length := rfl
 omit [XHost] in
@@ -179,13 +179,13 @@ theorem bx_ob (x : Args) (lr S : BitVec 64) (ord : List (IndCtorRec × Handle)) 
     (bx x lr S ord).ob = x.ob := rfl
 omit [XHost] in
 theorem bx_tys (x : Args) (lr S : BitVec 64) (ord : List (IndCtorRec × Handle)) :
-    (bx x lr S ord).tys = x.tys := rfl
+    (bx x lr S ord).tys = PaIndRes.mT (rx x) := rfl
 omit [XHost] in
 theorem bx_cts (x : Args) (lr S : BitVec 64) (ord : List (IndCtorRec × Handle)) :
-    (bx x lr S ord).cts = x.cts := rfl
+    (bx x lr S ord).cts = PaIndRes.mC (rx x) := rfl
 omit [XHost] in
 theorem bx_rcs (x : Args) (lr S : BitVec 64) (ord : List (IndCtorRec × Handle)) :
-    (bx x lr S ord).rcs = x.rcs := rfl
+    (bx x lr S ord).rcs = PaIndRes.mR (rx x) := rfl
 omit [XHost] in
 theorem bx_ord (x : Args) (lr S : BitVec 64) (ord : List (IndCtorRec × Handle)) :
     (bx x lr S ord).ord = ord := rfl
@@ -320,13 +320,32 @@ theorem rules_of {nm ex : Rsv} {rb : BitVec 64} {RW IW : List (BitVec 64)} {or :
   exact ⟨hc, off, hp, hb, fun j hj => ⟨(hu j hj).1, (hu j hj).2.1, (hu j hj).2.2⟩⟩
 
 omit [XHost] in
-/-- The model's step of the inductive record: `validateIndH` then `indBlockH` (M5's `declOfH`). -/
+theorem mT_len (x : Args) : (PaIndRes.mT (rx x)).length = x.tys.length := List.length_map _
+omit [XHost] in
+theorem mC_len (x : Args) : (PaIndRes.mC (rx x)).length = x.cts.length := List.length_map _
+omit [XHost] in
+theorem mR_len (x : Args) : (PaIndRes.mR (rx x)).length = x.rcs.length := List.length_map _
+
+omit [XHost] in
+/-- The mixed records with their `levelParams` renumbered too are the renumbered ones. -/
+theorem lpT (x : Args) : (PaIndRes.mT (rx x)).map (lpTy x.ren.names.word) = x.tys.map (typeIds x.ren.names.word x.ren.exprs.word) := List.map_map ..
+omit [XHost] in
+theorem lpC (x : Args) : (PaIndRes.mC (rx x)).map (lpCt x.ren.names.word) = x.cts.map (ctorIds x.ren.names.word x.ren.exprs.word) := List.map_map ..
+omit [XHost] in
+theorem lpR (x : Args) : (PaIndRes.mR (rx x)).map (lpRc x.ren.names.word) = x.rcs.map (recIds x.ren.names.word x.ren.exprs.word) := List.map_map ..
+
+omit [XHost] in
+/-- The model's step of the inductive record: `validateIndH` then `indBlockH` (M5's `declOfH`), over the renumbered records: `validateIndH` does not read the `levelParams`, which the
+memory still held raw when `pi_validate` ran (`validateIndH_lp`). -/
 theorem step_of {x : Args} {lr S : BitVec 64} {ordered : List (IndCtorRec × Handle)} {d' : DeclImg}
-    (hv : validateIndH x.p x.tys x.cts x.rcs = .ok (ordered, ValLink.nPdOf x.tys))
+    (hv : validateIndH x.p (PaIndRes.mT (rx x)) (PaIndRes.mC (rx x)) (PaIndRes.mR (rx x)) = .ok (ordered, ValLink.nPdOf (PaIndRes.mT (rx x))))
     (hb : PaIndBuild.BuildOK (bx x lr S ordered) d') : IndStep x d' := by
   obtain ⟨dh, hdh, hds, h1, h2, h3, h4⟩ := hb
   refine ⟨dh, ?_, hds, h1, h2, h3, h4⟩
-  simp only [declOfH, hv, bind, Except.bind]
+  have hv' := validateIndH_lp x.ren.names.word x.p (PaIndRes.mT (rx x)) (PaIndRes.mC (rx x)) (PaIndRes.mR (rx x))
+  rw [hv, lpT, lpC, lpR] at hv'
+  simp only [recG, declIds, declOfH, hv', Except.map, bind, Except.bind]
+  rw [← lpT, ← lpR]
   exact hdh
 
 /-- A return of `pa_ind`: what the contract's outcome asks, from the step and the memory. -/
@@ -368,9 +387,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   have hstk' := hstk
   obtain ⟨hsr, hsw⟩ := hstk'
   have hacc' := hacc
-  obtain ⟨⟨hS, hDB, hBB⟩, hNM, hEX, hLR, hIB, hLB, hRB, hOB, hAB⟩ := hacc'
+  obtain ⟨⟨hS, hDB, hBB⟩, hNM, hEX, hLR, hIB, hLB, hRB, hOB, hAB, hNA⟩ := hacc'
   have hA' := hA
-  obtain ⟨hRA, hib0, hib64, hlb64, hrb64, hob64, hwf, harena, hstr, hhd, hnn0, hds, hbb64⟩ := hA'
+  obtain ⟨hRA, hib0, hib64, hlb64, hrb64, hob64, hwf, harena, hstr, hhd, hnn0, hds, hbb64, htab⟩ := hA'
   have hRA' := hRA
   obtain ⟨hLRl, hL2, hL3, hL4, hL5, hL6, hL7, hT, hC, hR, hU, hLay, hnm, hex, hcap, hiw, hlw, hrw⟩ := hRA'
   have hLR12 : x.LR.length = 12 := hLRl
@@ -467,7 +486,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   case hargs =>
     show ConLecheX86.F2.Prove.F1.PiValidate.ArgsOK _ _
     unfold ConLecheX86.F2.Prove.F1.PiValidate.ArgsOK
-    exact ⟨rfl, rfl, hB, hLRl, hL2, hL3, hL4, hL5, hL6, hL7,
+    exact ⟨rfl, rfl, hB, hLRl, hL2, by rw [pvx_tys, mT_len]; exact hL3, hL4, by rw [pvx_cts, mC_len]; exact hL5, hL6, by rw [pvx_rcs, mR_len]; exact hL7,
       ⟨hvT, hvC, hvR, by rw [show (pvx x s.regs.rdi.toBitVec s.regs.r14.toBitVec).IW.length = x.IW.length from
           iws_len x _ _ _]; exact hiw,
         by rw [show (pvx x s.regs.rdi.toBitVec s.regs.r14.toBitVec).LW.length = x.LW.length from lws_len x _ _]
@@ -502,14 +521,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   case hdf => rfl
   case hargs =>
     show PaIndBuild.InOK _
-    exact ⟨hLRl, hL2, hL3, hL4, hL5, hL6, hL7, hvT, hvC, hvR, rules_of hvU, hcnt,
-      ⟨hordlen, by show 2 * x.cts.length ≤ (ConLecheX86.F2.Prove.F1.PiValidate.finalOrd _).length; rw [hfl]; exact howl,
+    exact ⟨hLRl, hL2, by rw [bx_tys, mT_len]; exact hL3, hL4, by rw [bx_cts, mC_len]; exact hL5, hL6, by rw [bx_rcs, mR_len]; exact hL7, hvT, hvC, hvR, rules_of hvU, hcnt,
+      ⟨hordlen, by show 2 * (PaIndRes.mC (rx x)).length ≤ (ConLecheX86.F2.Prove.F1.PiValidate.finalOrd _).length; rw [hfl]; exact howl,
         fun k hk' => hent k hk'⟩,
       by show x.ib.toNat + 8 * (PaIndRes.IWs (rx x) _ _ _).length < _; rw [iws_len]; exact hib64,
       by show x.lb.toNat + 8 * (PaIndRes.LWs (rx x) _ _).length < _; rw [lws_len]; exact hlb64,
       by show x.rb.toNat + 8 * (PaIndRes.RWs (rx x) _ _).length < _; rw [rws_len]; exact hrb64,
       by show x.ob.toNat + 8 * (ConLecheX86.F2.Prove.F1.PiValidate.finalOrd _).length < _; rw [hfl]; exact hob64,
-      hnm, hex, hcap, hnn0, hds, hbb64⟩
+      hnm, fun k h e => (hhd.1 k h e).1, fun k h e => (hhd.2 k h e).1, hcap, hnn0, hds, hbb64, htab⟩
   case hend =>
     intro ra' a' s' hg hm'
     exact giveup_end hg hm' h14 h15 hkept (by xent)
@@ -518,7 +537,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
       RdOK.of_wr (by show WrOK x.ob (8 * (ConLecheX86.F2.Prove.F1.PiValidate.finalOrd _).length); rw [hfl]; exact hOB),
       RdOK.of_wr (by show WrOK x.ib (8 * (PaIndRes.IWs (rx x) _ _ _).length); rw [iws_len]; exact hIB),
       RdOK.of_wr (by show WrOK x.lb (8 * (PaIndRes.LWs (rx x) _ _).length); rw [lws_len]; exact hLB),
-      RdOK.of_wr (by show WrOK x.rb (8 * (PaIndRes.RWs (rx x) _ _).length); rw [rws_len]; exact hRB)⟩
+      RdOK.of_wr (by show WrOK x.rb (8 * (PaIndRes.RWs (rx x) _ _).length); rw [rws_len]; exact hRB), hNA⟩
   case hstk => exact stk_at hsr hsw (by decide)
   intro s3 _
   simp only [PaIndBuild.buildC]
@@ -538,10 +557,6 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     simp only [Cells, PaIndBuild.Bufs, bx_p, bx_m, bx_d, bx_ds, bx_LR, bx_ib, bx_o, bx_oc, bx_oR, bx_lb, bx_ub, bx_ob, bx_tys, bx_cts, bx_rcs, bx_ord, bx_IW, bx_LW, bx_UW, bx_OW] at hm ⊢
     xsep hm
 
-omit [XHost] in
-/-- The block above is the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pa_ind := by rfl
-
 theorem pa_ind_meets_code {k : Nat} (hk : XInfixAt code k)
     (hu : PvUnsafe.pvUnsafeC.Meets 0 (Kraken.Labels.label! "pv_unsafe"))
     (hf : PvFlags.pvFlagsC.Meets 0 (Kraken.Labels.label! "pv_flags"))
@@ -555,18 +570,5 @@ theorem pa_ind_meets_code {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hu hf hn hres hval hbld x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, rfl, hargs, hacc, hstk⟩ hmem
-
-/-- **`pa_ind`, the pinned text.** The code the reader reads from the pinned text of `pa_ind`,
-placed anywhere in any host program, meets `indC`, when `pa_ind_res`, `pi_validate` and `pa_ind_build` meet
-theirs. -/
-theorem pa_ind_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_ind k)
-    (hu : PvUnsafe.pvUnsafeC.Meets 0 (Kraken.Labels.label! "pv_unsafe"))
-    (hf : PvFlags.pvFlagsC.Meets 0 (Kraken.Labels.label! "pv_flags"))
-    (hn : PvNParams.pvNParamsC.Meets 0 (Kraken.Labels.label! "pv_nparams"))
-    (hres : PaIndRes.iresC.Meets 32 (Kraken.Labels.label! "pa_ind_res"))
-    (hval : ConLecheX86.F2.Prove.F1.PiValidate.piValidateC.Meets ConLecheX86.F2.Prove.F1.PiValidate.D (Kraken.Labels.label! "pi_validate"))
-    (hbld : PaIndBuild.buildC.Meets 48 (Kraken.Labels.label! "pa_ind_build")) :
-    PaInd.indC.Meets PaInd.D (Kraken.Labels.label! "pa_ind") :=
-  pa_ind_meets_code (code_eq_text ▸ hk) hu hf hn hres hval hbld
 
 end ConLecheX86.F2.Prove.F1.PaInd

@@ -55,7 +55,7 @@ omit [XHost] in
 theorem ext_instAll (wk : Wk) (cs : List CInfoH) (st : Store) (E : EnvT) :
     st.Ext (ConLecheX86.Prove.Env.Block.instAll wk cs (st, E)).1 :=
   let h := (ConLecheX86.Prove.Env.Block.instAll_same wk cs (st, E)).1
-  ⟨fun _ _ hh => by rw [h.1]; exact hh, Nat.le_of_eq h.2.2.1.symm, h.2.2.2.1⟩
+  ⟨fun _ _ hh => by rw [h.1]; exact hh, Nat.le_of_eq h.2.2.1.symm, h.2.2.2.1, ConLecheX86.Prove.Env.Block.instAll_ctx wk cs (st, E)⟩
 
 omit [XHost] in
 /-- The bvar table reads only `node?`, which the install keeps. -/

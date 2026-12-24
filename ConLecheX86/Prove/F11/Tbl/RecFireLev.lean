@@ -12,8 +12,6 @@ open ConLecheX86.Prove.F11.Leaf (u32s LiveNm)
 
 namespace ConLecheX86.Prove.F11.Tbl.RecFire
 
-open ConLecheX86.Prove.F11.Tbl.RecFireCode (code)
-
 theorem lev_ib_snoc (fr : BitVec 64) (l : List Handle) (j : Nat) (hj : j < l.length) :
     IbList (fr + 8#64) (u32s (l.take (j + 1))) =
       IbList (fr + 8#64) (u32s (l.take j)) ∗ ((fr + 8#64 + BitVec.ofNat 64 (4 * j)) ↦₃₂ BitVec.ofNat 32 l[j]) := by

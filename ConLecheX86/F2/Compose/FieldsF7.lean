@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.KArm
@@ -9,11 +8,6 @@ import ConLecheX86.F2.Prove.F7.DefeqC
 import ConLecheX86.F2.Prove.F7.MajorC
 import ConLecheX86.F2.Prove.F7.ReduceProjC
 import ConLecheX86.F2.Prove.F7.ProjLit
-import ConLecheX86.Prove.F7.OffCycle
-import ConLecheX86.F2.Models.Fused
-import ConLecheX86.F2.Model2.U5
-import ConLecheX86.F2.Prove.F7.WhnfCoreModel
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.RecEtaTeleC
 import ConLecheX86.F2.Prove.F7.IotaBCallees
 import ConLecheX86.F2.Prove.F7.KWalk
@@ -59,6 +53,7 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.KSpine
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
+import ConLecheX86.F2.Prove.F7.WhnfCoreModel
 import ConLecheX86.F2.Prove.F7.WhnfModel
 import ConLecheX86.F2.Prove.F9.IfaceWhole
 import ConLecheX86.M5.RenumReader
@@ -69,7 +64,6 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.TopModelM3
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.LvlC
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Store.BvarView
@@ -80,6 +74,8 @@ import ConLecheX86.F2.Prove.Store.StoreTables
 import ConLecheX86.F2.Prove.Store.TabsZero
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Model2.Copy1
+import ConLecheX86.F2.Prove.F7.CtxK
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 
@@ -109,16 +105,6 @@ structure F7Shared [XHost] : Prop where
   wscoped : ConLecheX86.F2.Prove.F5.Wscoped2.wscoped2C.Meets 0 (Kraken.Labels.label! "wscoped")
   mkConst : ConLecheX86.F2.Prove.Store.MkConst.mkConstC.Meets 0 (Kraken.Labels.label! "st_mk_const")
   mkProj : ConLecheX86.F2.Prove.Store.MkProj.mkProjC.Meets 0 (Kraken.Labels.label! "st_mk_proj")
-
-/-- `rec_eta_tele`'s callees that are not F7 functions: the five off-cycle makers in knot form, under one
-unguarded need of at most 64 KiB. -/
-def RecEtaTeleOut : Prop :=
-  ∃ nd : Nat, nd ≤ 65536 ∧
-    (mkFVarK V.K7 nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar") ∧
-    (inst1K V.K7 nd).Meets 0 (Kraken.Labels.label! "inst1_m") ∧
-    (mkAppK V.K7 nd).Meets 0 (Kraken.Labels.label! "st_mk_app") ∧
-    (abs1K V.K7 nd).Meets 0 (Kraken.Labels.label! "abs1") ∧
-    (mkLamK V.K7 nd).Meets 0 (Kraken.Labels.label! "st_mk_lam")
 
 /-! ## F7's fields -/
 

@@ -1,10 +1,11 @@
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M1.LinkLit
 public import ConLecheX86.M3a.IotaLinkBase
 public import ConLecheX86.M3a.IotaOpsLinkA
 public import ConLecheX86.M3k.Grow
+public import ConLecheX86.M3k.OpenLink
 public import ConLecheX86.M3k.Levels
 public import ConLecheX86.M3k.LevelsKeep
 public import ConLecheX86.M3a.Inst1Link
@@ -159,15 +160,6 @@ theorem knot_defeq (hk : KnotSpec P env fe eager k) {s₀ : RState} {d : Nat} {i
       (fun _ x => SimV (isDefEqCore .verified eager env) d a b x) :=
   triple_iff_run.mp (hk.defeq s₀ d i j a b hs ha hb hwa hwb)
 
-/-- `mkE (.fvar i ty)`: the handle of `.fvar i TY`. -/
-theorem mkFVar_runs {s₀ : RState} {i : Nat} {ty : Handle} {TY : Expr} (hs : KOKL P env fe s₀)
-    (ht : s₀.store.decodeE ty = some TY) :
-    RunsA P env fe s₀ (Red.mkE (.fvar i ty)) (fun st h => st.decodeE h = some (.fvar i TY)) := by
-  refine runs_runW hs fun a st' hi => ?_
-  have hk : s₀.store.KidsOK (.e (.fvar i ty)) := by simp only [Store.KidsOK, ht, Option.isSome_some]
-  obtain ⟨hwf', -, hd⟩ := mkFVar_spec hs.wf ht hi
-  exact ⟨hwf', Kept.intern_grows hs.wf hk hi, hd⟩
-
 /-- `zeroL`: the handle of the level `zero`. -/
 theorem zeroL_runs {s₀ : RState} (hs : KOKL P env fe s₀) :
     RunsA P env fe s₀ Red.zeroL (fun st h => st.decodeL h = some .zero) := by
@@ -181,13 +173,34 @@ theorem inst1_runs {s₀ : RState} {b v : Handle} {B V : Expr} (hs : KOKL P env 
     RunsA P env fe s₀ (Red.inst1 b v) (fun st h => st.decodeE h = some (B.instantiate1 V)) :=
   runs_runW hs fun _ _ hi => inst1W_spec hs.wf hb hv hi
 
-/-- Open a binder body at the fresh variable `d` of type `dom`: `inst1 b (mkE (.fvar d dom))`. -/
-theorem open_runs {s₀ : RState} {d : Nat} {b dom : Handle} {B DOM : Expr} (hs : KOKL P env fe s₀)
-    (hb : s₀.store.decodeE b = some B) (hdom : s₀.store.decodeE dom = some DOM) :
-    RunsA P env fe s₀ (do Red.inst1 b (← Red.mkE (.fvar d dom)))
-      (fun st h => st.decodeE h = some (B.instantiate1 (.fvar d DOM))) := by
-  refine runs_bind (mkFVar_runs hs hdom) fun v s₁ hs₁ hx₁ hv => ?_
-  exact inst1_runs hs₁ (decodeE_ext hx₁ hb) hv
+/-- **A binder's body opened at the depth `d`**: the instance of the body is con-leche's, and what is known of the answer inside is known outside. `keep`: the
+terms that were well scoped at `d` are what they were. -/
+theorem open_runs {α : Type} (henv : EnvWF env) {s₀ : RState} {d : Nat} {b dom : Handle} {B DOM : Expr} {f : Handle → RM α} {Q Q' : Store → α → Prop}
+    (hs : KOKL P env fe s₀) (hb : s₀.store.decodeE b = some B) (hdom : s₀.store.decodeE dom = some DOM) (hwD : Expr.WScoped d DOM) (hwB : Expr.WScoped d B)
+    (hf : ∀ b' s₁, KOKL P env fe s₁ → (∀ g E, s₀.store.decodeE g = some E → Expr.WScoped d E → s₁.store.decodeE g = some E) →
+      s₁.store.decodeE b' = some (B.instantiate1 (.fvar d DOM)) → RunsA P env fe s₁ (f b') Q')
+    (hq : ∀ (st : Store) r, (s₀.store.withCtx st.ctx).Ext st → Q' st r →
+      (∀ g E, st.decodeE g = some E → Expr.WScoped d E → (st.withCtx s₀.store.ctx).decodeE g = some E) → Q (st.withCtx s₀.store.ctx) r) :
+    RunsA P env fe s₀ (withOpen d dom fun fv => do let b' ← Red.inst1 b fv; f b') Q :=
+  withOpen_runs henv hs hdom hwD (fun v s₁ hO => runs_bind (inst1_runs hO.ok (hO.keep hs.wf hb hwB) hO.var) fun b' s₂ hs₂ hx₂ hb' =>
+    hf b' s₂ hs₂ (fun g E hg hw => decodeE_ext hx₂ (hO.keep hs.wf hg hw)) hb') hq
+
+/-- The same for an answer that does not see what is open. -/
+theorem open_runsC {α : Type} (henv : EnvWF env) {s₀ : RState} {d : Nat} {b dom : Handle} {B DOM : Expr} {f : Handle → RM α} {Q : Store → α → Prop}
+    (hs : KOKL P env fe s₀) (hb : s₀.store.decodeE b = some B) (hdom : s₀.store.decodeE dom = some DOM) (hw : Expr.WScoped d (.forallE DOM B))
+    (hQ : ∀ st G r, Q st r → Q (st.withCtx G) r)
+    (hf : ∀ b' s₁, KOKL P env fe s₁ → s₁.store.decodeE b' = some (B.instantiate1 (.fvar d DOM)) → RunsA P env fe s₁ (f b') Q) :
+    RunsA P env fe s₀ (withOpen d dom fun fv => do let b' ← Red.inst1 b fv; f b') Q := by
+  rw [Expr.WScoped] at hw
+  exact open_runs henv hs hb hdom hw.1 hw.2 (fun b' s₁ h1 _ h2 => hf b' s₁ h1 h2) fun _ _ _ h _ => hQ _ _ _ h
+
+/-- The same for an answer that does not name the store. -/
+theorem open_runs' {α : Type} (henv : EnvWF env) {s₀ : RState} {d : Nat} {b dom : Handle} {B DOM : Expr} {f : Handle → RM α} {Q : α → Prop}
+    (hs : KOKL P env fe s₀) (hb : s₀.store.decodeE b = some B) (hdom : s₀.store.decodeE dom = some DOM) (hw : Expr.WScoped d (.forallE DOM B))
+    (hf : ∀ b' s₁, KOKL P env fe s₁ → s₁.store.decodeE b' = some (B.instantiate1 (.fvar d DOM)) → RunsA P env fe s₁ (f b') (fun _ r => Q r)) :
+    RunsA P env fe s₀ (withOpen d dom fun fv => do let b' ← Red.inst1 b fv; f b') (fun _ r => Q r) := by
+  rw [Expr.WScoped] at hw
+  exact open_runs henv hs hb hdom hw.1 hw.2 (fun b' s₁ h1 _ h2 => hf b' s₁ h1 h2) fun _ _ _ h _ => h
 
 /-- The level comparison through the memo. -/
 theorem isEquivLH_runs {s₀ : RState} {u v : Handle} {lu lv : Level} (hs : KOKL P env fe s₀)
@@ -449,8 +462,7 @@ theorem internExpr_runs : ∀ (E : Expr) {s₀ : RState}, KOKL P env fe s₀ →
     exact mkE_runs hs trivial fun _ _ hi _ => (mkBVar_spec hs.wf hi).2.2
   | .fvar i ty, s₀, hs => by
     rw [Red.internExpr]
-    refine runs_bind (internExpr_runs ty hs) fun ht s₁ hs₁ _ hdt => ?_
-    exact mkFVar_runs hs₁ hdt
+    exact runs_throw
   | .sort u, s₀, hs => by
     rw [Red.internExpr]
     refine runs_bind (internLevel_runs u hs) fun hu s₁ hs₁ _ hdu => ?_
@@ -739,8 +751,7 @@ theorem findV_isSome {st : Store} {V : EnvV} {env : Env} (hV : EnvOKV st V env) 
   obtain ⟨C, -, hC⟩ := findV_spec hV hn hc
   rw [hC]; rfl
 
-/-- **`findTableV` is `Env.findTable?` on the decoded name** (the scan's name compare is the handle
-compare by L-HC). -/
+/-- **`findTableV` is `Env.findTable?` on the decoded name**. -/
 theorem findTableV_spec {st : Store} (hwf : st.WF) {V : EnvV} {env : Env} (hV : EnvOKV st V env)
     {T : Handle} {TN : Name} (hT : st.decodeN T = some TN) {t : ProjTableH}
     (h : V.findTableV st T = some t) :

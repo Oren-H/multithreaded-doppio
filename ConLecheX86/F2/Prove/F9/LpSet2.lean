@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.LpCode2
 import ConLecheX86.F2.Prove.F9.Lp
 import ConLecheX86.F2.Store.Views2
@@ -92,7 +91,7 @@ def cuts (ans : Handle → Option Bool) (Q : LArgs → Prop) (x : LArgs) (R : Se
   meas
     | .entry => fun _ => 0
 
-theorem r_set {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.LpCode.codeSet k) (ans : Handle → Option Bool)
+theorem r_set {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.LpCode.codeWalk k) (ans : Handle → Option Bool)
     (Q : LArgs → Prop)
     (ht1 : (t1Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__t1"))
     (hc3 : (c3Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__c3"))
@@ -122,9 +121,8 @@ theorem r_set {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.LpCode.codeSet k)
     simp only [Handle] at h1 h2 h3 h4 h5 ⊢
     omega
   have hdi : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [edi]; exact hlen
-  xrun hk
-  · xend
-    exact lp_exh (P := _ ∗ _) h14 h15 hdf hkept (by rw [SepProp.sepConj_assoc]; exact hm)
+  have hret : RdOK s.regs.rsp.toBitVec 8 := hstk.ret (by decide)
+  xrun hk stops ["lp_go__c3", "lp_go__t1"]
   · refine exit_runs (fun m hm => ?_)
     refine Contract.Meets.use hc3 (x := x) (R := R) (ra := ra) ?_ ?_ ?_ ?_ ?_
     · refine call0_of_sat (by simpa using hal) (by simpa using hdf) ?_
@@ -165,8 +163,19 @@ theorem r_set {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.LpCode.codeSet k)
     · exact hstk
     · intro st hst
       exact Eventually.done _ (Or.inl (tail_out (Rq := fun x t => AtT1 x t ∧ Q x) hsp hsaved hkept hst))
+  · xend
+    refine Or.inl ⟨rfl, ⟨congrArg (· + 8#64) hsp', hdf, hsaved, ?_⟩, hkept, .inr ⟨rfl, rfl⟩⟩
+    apply sysv_ret_mem (by omega)
+    refine SepProp.Satisfies.mono ?_ hm
+    rw [← hsp']
+    refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) ?_
+    rw [memRegion_zero, emp_sepConj]
+    refine SepProp.sepConj_mono_left ?_
+    refine SepProp.entails_trans (Q := LpCells x x.aws t.regs.rsp.toBitVec) (by simp only [LpCells]; rw [← hsp', ← e14, ← e15]; exact SepProp.entails_refl _) ?_
+    exact X86WP.Heap.Entails.sepExists_right x.aws (SepProp.pure_intro (show x.aws.length = aWords ∧ MemoOK (LpP ans) lpKind x.gen x.aws ∧ StampsLe x.gen x.aws ∧
+      ∀ k, k < 16 → k ≠ lpKind → LiveFrom k x.gen x.aws x.gen x.aws from ⟨hal', hmo, hstp, fun k _ _ => LiveFrom.refl k x.gen x.aws⟩))
 
-theorem lp_go_set_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.LpCode.codeSet k)
+theorem lp_go_set_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.LpCode.codeWalk k)
     (ans : Handle → Option Bool) (Q : LArgs → Prop)
     (ht1 : (t1Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__t1"))
     (hc3 : (c3Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__c3")) :
@@ -176,12 +185,5 @@ theorem lp_go_set_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Lp
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts ans Q x R ra t).runs_label (fun | .entry => r_set hk ans Q ht1 hc3 x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-theorem lp_go_set_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.all_lparams_defined k)
-    (ans : Handle → Option Bool) (Q : LArgs → Prop)
-    (ht1 : (t1Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__t1"))
-    (hc3 : (c3Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__c3")) :
-    (lpGoSetQ ans Q).Meets 0 (Kraken.Labels.label! "lp_go_set") :=
-  lp_go_set_meets_code (XInfixAt.append_right (ConLecheX86.F2.Prove.F9.LpCode.code_eq_text ▸ hk)) ans Q ht1 hc3
 
 end ConLecheX86.F2.Prove.F9.Lp

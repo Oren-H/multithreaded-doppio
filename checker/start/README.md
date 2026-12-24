@@ -1,33 +1,41 @@
-# checker/start: the part of `leap` that runs first
+# checker/start: the part of `doppio` that runs first
 
-`leap` reads a file of proofs and answers with its exit status. This folder holds its first part, the start code: it
+`doppio` reads a file of proofs and answers with its exit status. This folder holds its first part, the start code: it
 reads the command line, reads FILE into memory, calls the checker (`checker/asm/`), and exits with the checker's answer.
 It is assembly like the rest: no C, no C compiler.
 
-The theorem about `leap` covers this part too, from the first instruction to the exit. It takes as given that Linux
-itself answers the six system calls made here; what they may do is written in `Leap/Start/Os.lean`, and
+The theorem about `doppio` covers this part too, from the first instruction to the exit. It takes as given that Linux
+itself answers the six system calls made here; what they may do is written in `Doppio/Start/Os.lean`, and
 `checker/start-tests/` compares that with a real Linux.
 
 ## Run
 
-    leap FILE [--work-gib N]
+    doppio FILE [--work-gib N]
 
 | Exit status | Meaning |
 |---:|---|
 | 0 | accepted: the theorem applies |
 | 1 | rejected |
-| 2 | declined: FILE uses something that `leap` does not support, or has too many expressions for this N |
-| 3 | no claim: `leap` ran out of room while it worked |
+| 2 | declined: FILE uses something that `doppio` does not support, or has more expressions than it can number |
+| 3 | no claim: `doppio` ran out of room while it worked |
 | 125 | no answer: the command line, the file or the memory was not in order |
 
 For 0 to 3 the program prints one line, `verdict <n>`; for 125 it prints the reason.
 
-**Choosing N.** Leave it out unless FILE is large: 21 is used then. N is an amount of address space in GiB, once for the
-file and once for the work; a run uses only what it touches. FILE has to be smaller than N GiB, or the run ends with 125.
-A file with more than 134 million expressions needs 26 or more, or `leap` ends with 2: such a file
-of 8.3 GB is accepted at 26. Useful values are 14 to 263. The start code itself takes 1 to 65536, but below 14 the
-checker has no room to work and ends with 3, and from 264 on it keeps everything instead of clearing its work tables
-between declarations, so that a very large file may get no answer.
+**Choosing N.** N is an amount of address space in GiB, once for the file and once for the work; a run uses only what
+it touches. Leave the option out at first. The values:
+
+| N | What it is |
+|---|---|
+| 21 | the value without the option; right for nearly every FILE |
+| 14 to 263 | the useful values. Among these a larger one can leave more room for the memory that one declaration needs, and takes a larger FILE |
+| below 14 | the checker has no room to work: no FILE gets a yes |
+| 264 and more | the checker never clears its work tables. It needs much more memory, and a FILE that fills a table may end with 3 |
+| 1 to 65536 | what the start code takes; every other value ends the run with 125 |
+
+FILE has to be smaller than N GiB, or the run ends with 125. How many expressions Doppio can number depends on N as
+well: with a value below the usual one it is fewer, and a FILE that has more ends with 2. No value is the best for
+every FILE. Another N can cost an answer or give one; it never makes a 0 wrong.
 
 Any other argument that begins with `-`, a second FILE, or an N that is no such number ends the run with 125.
 
@@ -51,23 +59,23 @@ read, the bytes cannot change: what another process does to the file afterwards 
 
 **If something else answers in the place of Linux,** a filter or a tracer that makes up answers, the program can be told
 that the file has ended before anything was read; it then sees an empty file and accepts it. Nothing of the kind
-happens when you start `leap` in the ordinary way.
+happens when you start `doppio` in the ordinary way.
 
 ## The files
 
 | File | What |
 |---|---|
-| `_start.s` | the start code, 192 instructions and the texts that it prints. Lean reads this file (`Leap/Start/Text.lean`) |
-| `os.s` | the six system calls, one short routine each, 18 instructions together. The six `syscall` are the only instructions of `leap` that the Lean model of x86-64 (Kraken) does not describe: `Leap/Start/Os.lean` does |
-| `link.ld` | where the parts lie in memory: start code from 0x401000, the checker's code at 0x20000000, its tables at 0x30000000; nothing in the binary is writable |
+| `_start.s` | the start code and the texts that it prints. Lean reads this file (`Doppio/Start/Text.lean`) |
+| `os.s` | the six system calls, one short routine each. The six `syscall` are the only instructions of `doppio` that the Lean model of x86-64 (Kraken) does not describe: `Doppio/Start/Os.lean` does |
+| `link.ld` | where the parts lie in memory; nothing in the binary is writable |
 | `MANIFEST`, `SHA256SUMS` | the sha256 of `_start.s`, which Lean compares, and of the four files that the build reads |
 | `TEXT-HOLDS-PINS` | read by the build script only: the name of a table that the checker's assembly must contain |
 
 ## Make the binary again
 
-    bash checker/build-start.sh checker/asm /tmp/leap.elf --layout none
+    bash checker/build-start.sh checker/asm /tmp/doppio.elf --layout none
 
-It assembles and links `checker/asm/` and this folder twice, compares the two results, and prints the sha256, which has to be
-that of `checker/bin/leap`. It needs python3, GNU as and ld, llvm-objdump and objcopy; the bytes depend on the versions of
-as and ld (2.41 here). `--layout none` leaves out a comparison with templates that are not in this repository; the bytes do
-not depend on it.
+It assembles and links `checker/asm/` and this folder twice, compares the two results, and prints the sha256. With the
+same versions of as and ld as ours (2.41) it is that of `checker/bin/doppio`; with others the bytes can differ. It
+needs python3, GNU as and ld, llvm-objdump and objcopy. `--layout none` leaves out a comparison with a layout table
+that is not in this repository; the bytes do not depend on it.

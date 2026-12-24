@@ -49,7 +49,7 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
   obtain ⟨e0, e8, e16, e24, e32, e36, e40, e48, e56⟩ := fr_addr hsp
   have hms0 := hms
   obtain ⟨hS', hB', hstep, hV, henv, he, hhs, hf, hlim', hwb', hlo', hacc⟩ := hms0
-  have hsl : x.x.lo.toNat + 1048576 ≤ x.x.lim.toNat := hq.slack
+  have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
   have h56 : x.x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 56) h56
   have e56' : t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec := by rw [hsp]
@@ -101,7 +101,7 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
   have hst2 := stamps_put64 hq'.stamps j hj s.regs.r12.toBitVec W hw32
   have hq2 : QRep ({ x' with ws := wSet2 x'.ws j s.regs.r12.toBitVec W } : QX T) :=
     ⟨hq'.img, hq'.tab, hq'.env, hq'.okv, hq'.pins, hq'.fuel, hq'.slack,
-      by show (wSet2 x'.ws j s.regs.r12.toBitVec W).length = _; rw [length_wSet2]; exact hwlen, hq'.wfit, hst2, hq'.lit⟩
+      by show (wSet2 x'.ws j s.regs.r12.toBitVec W).length = _; rw [length_wSet2]; exact hwlen, hq'.wfit, hst2, hq'.lit, hq'.closed⟩
   refine sc_ret ({ x' with ws := wSet2 x'.ws j s.regs.r12.toBitVec W } : QX T) ?_ hdf
     ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept hms hq2 hacc' hgen hmo2 ?_ ?_
   · show s.regs.rsp.toBitVec + 64#64 = t.regs.rsp.toBitVec + 8#64

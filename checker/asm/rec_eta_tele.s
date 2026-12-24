@@ -24,7 +24,8 @@ rec_eta_tele:
     movl %eax, %ebp
     movq %r13, %rdi
     movl 4(%r15,%rbp,4), %esi
-    callq st_mk_fvar
+    xorl %edx, %edx
+    callq ctx_open
     movq %rax, 0(%rsp)
     movl 8(%r15,%rbp,4), %edi
     movl %eax, %esi
@@ -43,8 +44,8 @@ rec_eta_tele:
     je rec_eta_tele__ret
     movl %eax, %edi
     movq %r13, %rsi
-    xorl %edx, %edx
-    callq abs1
+    movl $1, %edx
+    callq ctx_close
     movl 4(%r15,%rbp,4), %edi
     movl %eax, %esi
     callq st_mk_lam

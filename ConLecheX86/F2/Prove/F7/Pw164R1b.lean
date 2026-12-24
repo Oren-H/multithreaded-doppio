@@ -66,8 +66,8 @@ theorem r_projE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [← hB']; exact hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [← hB']; exact hacc.1.2.1
   have hdiS : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat = S :=
     ldPkLoU hdi hfl.1 hS32 hy32
   have hwi : u64At x.x.img.us (s.regs.rdi.toBitVec.toNat + 6) = BitVec.ofNat 64 i := by

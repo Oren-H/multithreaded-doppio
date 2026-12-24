@@ -20,6 +20,62 @@ local notation "VW" => ConLecheX86.F2.Prove.F7.KView.withEnv W
 
 open_if_ns ConLecheX86.F2.Prove.F7.M2c
 
+open ConLecheX86.F2.Prove.F7.M2c.Code in
+theorem eta_at {k : Nat} (hk : XInfixAt code_major_to_ctor k) :
+    XInfixAt c4 (k + c0.length + c1.length + c2.length + c3.length) :=
+  X86WP.infix_append_left (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right
+    (X86WP.infix_append_right (show XInfixAt (c0 ++ (c1 ++ (c2 ++ (c3 ++ (c4 ++ (c5 ++ c6 ++ c7 ++ c8 ++ c9 ++ c10 ++ c11 ++
+      c12 ++ c13)))))) k from hk)))))
+
+/-- `movl c(%a), r` with `a` at word `o` of a word list: the load. -/
+theorem word_rd32 {P F : SepProp} {b : BitVec 64} {ws : List (BitVec 64)} {o c : Nat} (h8 : 8 * o < 2 ^ 64)
+    (h : P ⊢ (b ↦₆₄* ws) ∗ F) (hb : o + c / 8 < ws.length) (hc : c % 8 + 4 ≤ 8) (h64 : 8 * o + c < 2 ^ 64) :
+    MemRd (Satisfies P) (b + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 c) .W32
+      ((ws.getD (((BitVec.ofNat 64 (8 * o)).toNat + c) / 8) 0#64 >>>
+        (8 * (((BitVec.ofNat 64 (8 * o)).toNat + c) % 8))).setWidth 32) := by
+  have ho : (BitVec.ofNat 64 (8 * o)).toNat = 8 * o := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h8
+  exact MemRd.of_words64_ix1_at (w := .W32) rfl rfl (by omega) rfl rfl h
+    (by show ((BitVec.ofNat 64 (8 * o)).toNat + c) % 8 + 4 ≤ 8; omega) (by omega)
+
+/-- The access of `word_rd32` stays in the word list. -/
+theorem word_acc32 {b : BitVec 64} {n o c : Nat} (h8 : 8 * o < 2 ^ 64) (h : RdOK b (8 * n))
+    (hb : o + c / 8 < n) (hc : c % 8 + 4 ≤ 8) :
+    RdOK (b + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 c) 4 := by
+  have ho : (BitVec.ofNat 64 (8 * o)).toNat = 8 * o := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h8
+  refine h.within ?_
+  rw [show b + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 c - b = BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 c by bv_omega]
+  rw [BitVec.toNat_add, ho, BitVec.toNat_ofNat]; omega
+
+/-- `movl (%b,%i,8), r`: the low half of word `i` of a word list. -/
+theorem word_ix_rd32 {P F : SepProp} {b i : BitVec 64} {ws : List (BitVec 64)} (h : P ⊢ (b ↦₆₄* ws) ∗ F)
+    (hi : i.toNat < ws.length) (hi32 : i.toNat < 2 ^ 32) :
+    MemRd (Satisfies P) (b + i * 8#64 + 0#64) .W32 ((ws.getD ((i * 8#64).toNat / 8) 0#64).setWidth 32) := by
+  have e : (i * 8#64).toNat / 8 = i.toNat := ix0B rfl hi32
+  rw [e]
+  exact MemRd.of_words64_ix0_low (w := .W32) (BitVec.add_zero _) rfl h hi
+
+/-- The access of `word_ix_rd32` stays in the word list. -/
+theorem word_ix_acc32 {b i : BitVec 64} {n : Nat} (h : RdOK b (8 * n)) (hi : i.toNat < n) (hi32 : i.toNat < 2 ^ 32) :
+    RdOK (b + i * 8#64 + 0#64) 4 := by
+  rw [BitVec.add_zero]
+  refine h.within ?_
+  rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+
+/-- `cmpb $k, (%a,%idx,4)`: the access of a unit's low byte. -/
+theorem tag_acc {a idx : BitVec 64} {n : Nat} (h : RdOK a (4 * n)) (hi : idx.toNat < 2 ^ 32) (hb : idx.toNat < n) :
+    RdOK (a + idx * 4#64 + 0#64) 1 := by
+  rw [BitVec.add_zero]
+  refine h.within ?_
+  rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+
+/-- The access of unit `idx + c / 4` of the arena, `c(%a,%idx,4)`, stays in the arena. -/
+theorem unit_acc {a idx : BitVec 64} {n c : Nat} (h : RdOK a (4 * n)) (hi : idx.toNat < 2 ^ 32)
+    (hb : idx.toNat + c / 4 < n) (hc : c % 4 = 0) (hc' : c < 2 ^ 32) :
+    RdOK (a + idx * 4#64 + BitVec.ofNat 64 c) 4 := by
+  refine h.within ?_
+  rw [show a + idx * 4#64 + BitVec.ofNat 64 c - a = idx * 4#64 + BitVec.ofNat 64 c by bv_omega]
+  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; omega
+
 set_option maxHeartbeats 8000000 in
 theorem r_tmaj_m1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_major_to_ctor k) (n : Nat)
     (hinf : (inferC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "infer"))
@@ -158,7 +214,7 @@ theorem r_tmaj_m1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
       have hdl : s3.regs.rdx.toBitVec.toNat < x2.img.us.length := by omega
       have hdl1 : s3.regs.rdx.toBitVec.toNat + 1 < x2.img.us.length := by omega
       simp only [KAt, KCells, StoreCells2, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell]
-      have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [← hB]; exact RdOK.of_wr hacc2.1.2.1
+      have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [← hB]; exact hacc2.1.2.1
       simp only [hB]
       have hhd32 : hd < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep2.1.wf2 hhd
       obtain ⟨margs, hmargs, hmlen⟩ := appArgs_of_numArgs hnum
@@ -177,7 +233,32 @@ theorem r_tmaj_m1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
             x2.img.us.length := by
           rw [const_lpsU_toNat hrdx3 hw1 hT'32 hust32]
           exact Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by decide) _) hus2
-        xrunH hk
+        have hrdx32 : s3.regs.rdx.toBitVec.toNat < 2 ^ 32 := by rw [hrdx3]; exact hhd32
+        have hust32' : (BitVec.setWidth 64 (x2.img.us.getD (s3.regs.rdx.toBitVec.toNat + 3) 0#32)).toNat < 2 ^ 32 := by
+          rw [const_lpsU_toNat hrdx3 hw1 hT'32 hust32]; exact hust32
+        refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
+          (MemRd.of_words32_ix0_lowU (a := s.regs.r15.toBitVec) (idx := s3.regs.rdx.toBitVec) (us := x2.img.us) (w := .W8)
+            (BitVec.add_zero _) rfl (by xent) (by decide) hdl) (tag_acc hB2 hrdx32 hdl)) OpRdM.imm ?_
+        bv_hiddenK (xstep 1)
+        rotate_left 1
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+          (MemRd.of_words32_ix (a := s.regs.r15.toBitVec) (idx := s3.regs.rdx.toBitVec)
+            (vs := x2.img.us) (c := 8) rfl rfl rfl (by decide) (by xent) hdl2)
+          (unit_acc hB2 hrdx32 hdl2 (by decide) (by decide)))) WrM.reg32 ?_
+        bv_hiddenK (xstep 2)
+        rotate_left 1
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+          (MemRd.of_words32_ix (a := s.regs.r15.toBitVec) (idx := s3.regs.rdx.toBitVec)
+            (vs := x2.img.us) (c := 12) rfl rfl rfl (by decide) (by xent) hdl3)
+          (unit_acc hB2 hrdx32 hdl3 (by decide) (by decide)))) WrM.reg32 ?_
+        bv_hiddenK (xstep 2)
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+          (MemRd.of_words32_ix (a := s.regs.r15.toBitVec) (idx := BitVec.setWidth 64 (x2.img.us.getD (s3.regs.rdx.toBitVec.toNat + 3) 0#32))
+            (vs := x2.img.us) (c := 8) rfl rfl rfl (by decide) (by xent) hcx)
+          (unit_acc hB2 hust32' hcx (by decide) (by decide)))) WrM.reg32 ?_
+        bv_hiddenK (xstep 3)
+        rotate_left 2
+        all_goals bv_pruneK
         ·
           rename_i htag
           rw [hrdx3] at htag
@@ -198,6 +279,7 @@ theorem r_tmaj_m1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
             rw [hspb] at hm
             xsep hm
           case meas => simp [rank]
+        rotate_left 1
         ·
           rename_i htag hTe hn1
           exact absurd hmode1 (fun e => ne_of_beqB hn1 (by rw [hl104, e]))
@@ -262,7 +344,9 @@ theorem r_tmaj_m1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
           have hustv : ustv.toNat = ust := by
             rw [← hug]; exact const_lpsU_toNat hrdx3 hw1 hT32 hust32
           rw [hlr.2.2.2.2.1, htw]
-          xrunH hk
+          refine X86WP.Loop.exit_goto_at (eta_at hk) (X86WP.Loop.label_head (eta_at hk) rfl) rfl ?_
+          bv_hiddenK (xstep 6)
+          all_goals bv_pruneK
           ·
             rename_i hne
             have hvP : v.toNat = tbl.numParams := by
@@ -311,11 +395,16 @@ theorem r_tmaj_m1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
           all_goals
             as_aux_lemma =>
               obtain ⟨q, H⟩ := tab_readB hrep2.2.2.1.1 hacc2.2.2.1 (by rw [hG2env]; exact htabQ)
+              have hq12 : q + 4 / 8 < x2.env.ews.length := by have := H.2.2.1; omega
               try rw [← hb, ← hws] at H
               obtain ⟨htwq, hq0, hq2, hrdQ, hbpQ, hbwQ, -, hqF, -⟩ := H
               have h8q : 8 * q < 2 ^ 64 := by omega
               rw [htwq]
-              xstep 2
+              have ho12 : o + 12 / 8 < ws.length := by omega
+              refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+                (word_rd32 (ws := ws) (o := o) (c := 12) h8o (by xent) ho12 (by decide) (by omega))
+                (word_acc32 (o := o) (c := 12) h8o hrd ho12 (by decide)))) WrM.reg32 ?_
+              xstep 1
               generalize hol : (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD
                 (((BitVec.ofNat 64 (8 * o)).toNat + 12) / 8) 0#64 >>>
                   (8 * (((BitVec.ofNat 64 (8 * o)).toNat + 12) % 8))))) = ol
@@ -332,7 +421,21 @@ theorem r_tmaj_m1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
               have hc8V : ∀ {X : BitVec 64}, BitVec.setWidth 64 (BitVec.setWidth 32
                   (ws.getD (BitVec.toNat (ol * 8#64) / 8) 0#64)) = X → X.toNat = g.cvT.lps.length :=
                 fun h => h ▸ hc8E
-              xrunH hk
+              refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+                (word_ix_rd32 (b := g.bT) (i := ol) (ws := ws) (by xent) hpl hol32) (word_ix_acc32 hrd hpl hol32))) WrM.reg32 ?_
+              bv_hiddenK (xstep 3)
+              rotate_left 1
+              first
+                | (have hbe : g.bT = x2.env.eb := by with_reducible exact hb
+                   have hq12' : q + 4 / 8 < ws.length := by rw [hws]; exact hq12
+                   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+                    (word_rd32 (b := g.bT) (ws := ws) (o := q) (c := 4) h8q (by xent) hq12' (by decide) (by omega))
+                    (word_acc32 (o := q) (c := 4) h8q hrd hq12' (by decide)))) WrM.reg32 ?_)
+                | refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+                    (word_rd32 (b := x2.env.eb) (ws := x2.env.ews) (o := q) (c := 4) h8q (by xent) hq12 (by decide) (by omega))
+                    (word_acc32 (o := q) (c := 4) h8q hrdE hq12 (by decide)))) WrM.reg32 ?_
+              xrun hk
+              rotate_left 1
               ·
                 rename_i hne
                 have hno : ¬ (g.T = g.T ∧ margs.length = tbl.numParams ∧ usL.length = g.cvT.lps.length) := by
@@ -400,7 +503,12 @@ theorem r_tmaj_m1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code
               case meas => simp [rank]
       ·
         have hnc : ∀ nn uu, vh ≠ .const nn uu := fun nn uu he => hvc ⟨nn, uu, he⟩
-        xrunH hk
+        have hrdx32 : s3.regs.rdx.toBitVec.toNat < 2 ^ 32 := by rw [hrdx3]; exact hhd32
+        refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
+          (MemRd.of_words32_ix0_lowU (a := s.regs.r15.toBitVec) (idx := s3.regs.rdx.toBitVec) (us := x2.img.us) (w := .W8)
+            (BitVec.add_zero _) rfl (by xent) (by decide) hdl) (tag_acc hB2 hrdx32 hdl)) OpRdM.imm ?_
+        bv_hiddenK (xstep 1)
+        all_goals bv_pruneK
         ·
           rename_i htag
           rw [hrdx3] at htag

@@ -41,7 +41,7 @@ theorem ans_eq_seenAns {s : RState} {t : XImg} (hr : XRel s t) {us : List (BitVe
 
 /-- **The image after `kr_x_seen` stands for the model's state after `xSeenH`.** -/
 theorem rel_seenPut {s : RState} {t : XImg} (hr : XRel s t) {us : List (BitVec 32)} {h : Nat}
-    (hh : h < 2 ^ 32) (hn : ConLecheX86.F2.Prove.Kept.nres us h = !s.store.resBit h) :
+    (hh : h < 2 ^ 32) (h0 : h ≠ 0) (hn : ConLecheX86.F2.Prove.Kept.nres us h = !s.store.resBit h) :
     XRel (seenPut s h) (after ⟨us, t, h⟩) := by
   cases hb : s.store.resBit h with
   | false =>
@@ -53,6 +53,6 @@ theorem rel_seenPut {s : RState} {t : XImg} (hr : XRel s t) {us : List (BitVec 3
     have hn0 : ConLecheX86.F2.Prove.Kept.nres us h = false := by simp only [hn, hb, Bool.not_true]
     rw [after_clear (x := ⟨us, t, h⟩) hn0]
     simp only [seenPut, hb, ↓reduceIte]
-    exact hr.putSeen hh
+    exact hr.putSeen hh h0
 
 end ConLecheX86.Hand.Prove.Kept.XSeen

@@ -10,7 +10,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells DeclImg)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells DeclImg)
 open ConLecheX86.Model.StrGate
 
 namespace ConLecheX86.F2.Prove.F9.Sg
@@ -242,7 +242,7 @@ theorem g_loop {α' β' : Type} {ι : Type} {C : Cuts ι} {n0 : Nat} {sig0 : ASi
     (h14t : t.regs.r14.toBitVec = x.S) (h15t : t.regs.r15.toBitVec = x.B)
     (hdi : s.regs.rdi.toBitVec = a.T) (hT : TaskOK A σ a.k) (hF : FldOK a.k a.fld)
     (hfl : FlOK (stOR A σ) (A.fv σ g) a.fl) (hlo : A.LoOK g x.lo) (hw : WrOK a.T 96)
-    (hneed : x.lo.toNat + (n + 1544) ≤ t.regs.rsp.toBitVec.toNat) (hacc : A.Acc x.S x.B ∧ DeclAcc x.S x.d)
+    (hneed : x.lo.toNat + (n + 1544) ≤ t.regs.rsp.toBitVec.toNat) (hacc : A.Acc x.S x.B ∧ DeclRd x.S x.d)
     (hret : ∀ (s' : MachineData) (σ' : DS A.C) (g' : A.G),
       pinC A.C (gateLoopHF2 A.C (A.fv σ g) a.fl a.k.s a.k.Q a.k.u a.fld σ.inl 0 σ.pst σ.pins) σ = .ok ((), σ') →
       A.Grows σ g σ' g' →
@@ -298,7 +298,7 @@ theorem acells_d (S B : BitVec 64) (d : DeclImg) (σ : DS A.C) (g : A.G) (K : Se
 /-- The declaration record of a definition, read. -/
 theorem drd_of {S : BitVec 64} {d : DeclImg} {k : Nat} {cv : CValH} {v : Handle} {h : ReducibilityHint}
     (hk : k < d.n) (hsh : ConLecheX86.Prove.F9.Decl.DeclShape d)
-    (hr : ConLecheX86.Prove.F1.Decl.RecAt d.dw d.bw d.top k (.defnDecl cv v h)) (ha : DeclAcc S d) :
+    (hr : ConLecheX86.Prove.F1.Decl.RecAt d.dw d.bw d.top k (.defnDecl cv v h)) (ha : DeclRd S d) :
     DRd S d k cv v := by
   obtain ⟨-, hda, hba⟩ := ha
   obtain ⟨hn, hdl, -, -, ht, -, -⟩ := hsh
@@ -337,9 +337,9 @@ theorem drd_of {S : BitVec 64} {d : DeclImg} {k : Nat} {cv : CValH} {v : Handle}
     have e : ConLecheX86.Prove.F1.Decl.u32At d.bw p 0 = (d.bw.getD p 0#64).toNat % 2 ^ 32 := by
       simp [ConLecheX86.Prove.F1.Decl.u32At]
     rw [← e]; exact hl2
-  · exact (X86WP.RdOK.of_wr hda).sub (32 * k) 32 (by omega)
+  · exact hda.sub (32 * k) 32 (by omega)
   · rw [ab, show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.add_zero]
-    exact (X86WP.RdOK.of_wr hba).sub (8 * p) 4 (by omega)
+    exact hba.sub (8 * p) 4 (by omega)
   · unfold DeclCells at hP
     obtain ⟨X, hX⟩ : ∃ X, X = ((S + 1088#64) ↦₆₄ BitVec.ofNat 64 d.n) ∗ ((S + 1096#64) ↦₆₄ BitVec.ofNat 64 d.cap) ∗
       ((S + 1120#64) ↦₆₄ BitVec.ofNat 64 d.top) ∗ ((S + 1128#64) ↦₆₄ BitVec.ofNat 64 d.bcap) := ⟨_, rfl⟩

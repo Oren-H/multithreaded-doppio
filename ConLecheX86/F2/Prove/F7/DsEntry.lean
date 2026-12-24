@@ -141,12 +141,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
     rename_i hg
     have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
-    have hslack : cStackSlack = 1048576 := rfl
+    have hslack : cStackSlack = 331776 := rfl
     have hrspLt := s.regs.rsp.toBitVec.isLt
     have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) h40
-    have hBw : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hkacc.1.2.1
-    have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := RdOK.of_wr hBw
+    have hBw : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hkacc.1.2.1
+    have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hBw
     obtain ⟨va, hva⟩ := Option.isSome_iff_exists.mp hla
     obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.mp hlb
     obtain ⟨-, -, -, haLen, -⟩ := F2.Prove.F5.Spine.live_facts hrep.1 hva

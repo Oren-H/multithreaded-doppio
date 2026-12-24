@@ -1,6 +1,10 @@
 import ConLecheX86.Prove.F9.CcvTier
+import ConLecheX86.F2.Prove.F1.OwnDeclared
+import ConLecheX86.F2.Prove.F1.OwnRec
 import ConLecheX86.F2.Prove.F9.IfaceWhole
 import ConLecheX86.M4a.BasisExt
+import ConLecheX86.Prove.F9.LpModel
+import ConLecheX86.M4a.NatPinsLink
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
@@ -21,7 +25,7 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost MemRd)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt u32At lpsWords)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt u32At lpsWords)
 open ConLecheX86.F2.Prove.F9.IfaceWhole
 open ConLecheX86.Prove.F9.IfaceWhole (AccW ext_node_isSome)
 
@@ -133,6 +137,36 @@ theorem nsW_grows {σ σ' : St L2} {g g' : DG O} {hs : List Handle} (hg : GrowsW
     (hd : (σ.core.store.decNs hs).isSome) : (σ'.core.store.decNs hs).isSome :=
   decNs_isSome_ext hg.1 hd
 
+omit [XHost] in
+/-- **`lp_grows`**: the level names of a term are the same after a growth, so a yes stays a yes. -/
+theorem lpW_grows {st st' : Store} (hx : st.Ext st') (hwf : st.WF) (hwf' : st'.WF) {lps : List Handle} {h : Handle} (hn : (st.decNs lps).isSome)
+    (hd : (st.decodeE h).isSome) (hy : allLPDefinedH st lps h = some true) : allLPDefinedH st' lps h = some true := by
+  obtain ⟨Ps, hPs⟩ := Option.isSome_iff_exists.mp hn
+  obtain ⟨e, he⟩ := Option.isSome_iff_exists.mp hd
+  have h1 := ConLecheX86.Link.allLPDefinedH_eq hwf hPs he hy
+  have he' := ConLecheX86.Link.decodeE_ext hx he
+  obtain ⟨v, hv⟩ : ∃ v, st'.viewE? h = some v := by
+    cases hv : st'.viewE? h with
+    | some v => exact ⟨v, rfl⟩
+    | none => rw [Store.decodeE, hv] at he'; cases he'
+  cases hr : allLPDefinedH st' lps h with
+  | none =>
+    obtain ⟨b, vis, hg, -, -⟩ := ConLecheX86.Prove.F9.Lp.lpGoE_memo (ps := lps) hwf' ⟨v, hv⟩ (ConLecheX86.Prove.F9.Lp.Sound.empty (st := st'))
+    unfold allLPDefinedH at hr
+    split at hr
+    · cases hr
+    · rw [hg] at hr; cases hr
+  | some b => rw [ConLecheX86.Link.allLPDefinedH_eq hwf' (ConLecheX86.Link.decNs_ext hx hPs) he' hr, ← h1]
+
+omit [XHost] in
+/-- **`own_lp`**: a record whose names bit says yes names declared levels alone. -/
+theorem ownW_lp {st : Store} (hwf : st.WF) {r : DeclH} {cv : CValH} {v : Handle} (hd : (st.decD r).isSome) (ho : ConLecheX86.F2.Prove.F1.Masks.OwnRec st r)
+    (hr : (∃ h, r = .defnDecl cv v h) ∨ r = .thmDecl cv v ∨ r = .opaqueDecl cv v) :
+    allLPDefinedH st cv.lps cv.type = some true ∧ allLPDefinedH st cv.lps v = some true := by
+  have hs := ConLecheX86.F2.Prove.F1.Masks.valRoots_dec hd
+  rcases hr with ⟨h, rfl⟩ | rfl | rfl
+  all_goals exact ⟨ho.1.declared hwf (hs _ List.mem_cons_self), ho.2.declared hwf (hs _ (List.mem_cons_of_mem _ List.mem_cons_self))⟩
+
 /-! ## The lps list facts -/
 
 /-- `LpsL` of the instance with the count word inside BLOCK's words (DeclShape's last conjunct). -/
@@ -168,10 +202,10 @@ theorem lps_word_lt {d : DeclImg} {l : Nat} {lps : List Handle} (hA : LpsAt d.bw
 
 /-- **`lps_rd`** at `LpsLW`. -/
 theorem lps_rd_W (S B : BitVec 64) (d : DeclImg) (L : BitVec 64) (lps : List Handle) (h : LpsLW S B d L lps)
-    (_ : AccW S B) (hD : DeclAcc S d) : RdOK L 4 := by
+    (_ : AccW S B) (hD : DeclRd S d) : RdOK L 4 := by
   obtain ⟨l, rfl, hA, hT⟩ := h
   have hl := lps_word_lt hA hT
-  exact (RdOK.of_wr hD.2.2).sub (8 * l) 4 (by omega)
+  exact (hD.2.2).sub (8 * l) 4 (by omega)
 
 /-- **`lps_cnt`** at `LpsLW`: the count word is BLOCK word `l`'s low half. -/
 theorem lps_cnt_W (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) (L : BitVec 64) (lps : List Handle)

@@ -6,7 +6,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
-open ConLecheX86.Prove.F11.Leaf.CloseTeleRK (map_toNat_inj ibC_of_ibWC_emp)
+open ConLecheX86.Prove.F11.Leaf.CloseTeleRK (map_toNat_inj)
 
 namespace ConLecheX86.Prove.F11.Leaf.ParamLevelsRK
 

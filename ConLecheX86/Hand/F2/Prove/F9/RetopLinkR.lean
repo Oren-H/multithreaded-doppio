@@ -38,9 +38,9 @@ theorem theLinksR {C : CoreI} {KOK : Env → Env → EnvV → C.CS → Prop} (K 
       have hk' : (kindPartsHRF2 C K indArm).kind x σ = .ok ((), σ') := hk
       unfold KindParts.kind at hk'
       cases x with
-      | defnDecl cvF2 v hint => exact (defnM_linkR C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
-      | thmDecl cvF2 v => exact (thmM_linkRF2 C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
-      | opaqueDecl cvF2 v => exact (opaqueM_linkR C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
+      | defnDecl cvF2 v hint => exact (defnM_linkS C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
+      | thmDecl cvF2 v => exact (thmM_linkSF2 C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
+      | opaqueDecl cvF2 v => exact (opaqueM_linkS C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
       | axiomDecl cvF2 => exact (axiomM_linkR C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
       | quotDecl k cvF2 => exact (quotM_link C K hC hK hB hp hd hk' hbd hf).choose_spec.2.2.2.1
       | indDecl b nP => exact (hInd b nP hB hp hd hk' hbd hf).choose_spec.2.2.2.1

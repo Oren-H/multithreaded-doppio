@@ -185,9 +185,24 @@ theorem enterCount_one {i sz : Nat} {ent : Entry} {k : BitVec 64} (hwf : st.WF2)
   rw [enterCount_step2 hwf hP hsz]
   simp [enters, hk, Ne.symm hb]
 
-/-- **Room for the rehash**: the nodes that are entered are no more than the limit of the table that stands for the store. -/
-theorem _root_.ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.enterCount_le {t : HotImg} (hwf : st.WF)
-    (ht : HotOKx keyOf (BehindEx placeApp) st t) (P : Nat) : enterCount st P keyOf ≤ t.limit := by
+/-- **Room for the rehash, T_APP**: the nodes that are entered are no more than the limit of the table that stands for the store. -/
+theorem _root_.ConLecheX86.Hand.Prove.Store.HotSeq.HotOKs.enterCount_le {t : HotImg} (hwf : st.WF)
+    (ht : ConLecheX86.Hand.Prove.Store.HotSeq.HotOKs keyOf (BehindEx placeApp) st t) (P : Nat) : enterCount st P keyOf ≤ t.limit := by
+  unfold enterCount handleCount
+  rw [List.countP_eq_length_filter]
+  refine ht.others_le hwf (List.nodup_range.filter _) (fun h hh => ?_)
+  have hp := (List.mem_filter.mp hh).2
+  cases hv : st.node? h with
+  | none => rw [hv] at hp; cases hp
+  | some v =>
+    rw [hv] at hp
+    obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp hp
+    obtain ⟨k, hk⟩ := Option.isSome_iff_exists.mp h1
+    exact ⟨v, k, rfl, hk, fun hx => (of_decide_eq_true h2 : h ≠ placeApp v) hx⟩
+
+/-- **Room for the rehash, T_LAM and T_PI**: the nodes that are entered are no more than the limit of the table that stands for the store. -/
+theorem _root_.ConLecheX86.Hand.Prove.Store.HotWay.HotOKw.enterCount_le {W : ConLecheX86.Hand.Prove.Store.HotWay.Way} {t : HotImg} (hwf : st.WF)
+    (ht : ConLecheX86.Hand.Prove.Store.HotWay.HotOKw W keyOf (BehindEx placeApp) st t) (P : Nat) : enterCount st P keyOf ≤ t.limit := by
   unfold enterCount handleCount
   rw [List.countP_eq_length_filter]
   refine ht.others_le hwf (List.nodup_range.filter _) (fun h hh => ?_)

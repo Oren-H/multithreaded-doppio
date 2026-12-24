@@ -75,7 +75,8 @@ grown store. -/
 def Geom (img img' : StoreImg2) : Prop :=
   img'.us.length = img.us.length ∧ img.top ≤ img'.top ∧
     (img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg ∧ img'.tlam.base = img.tlam.base ∧
-      img'.tlam.lg = img.tlam.lg ∧ img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg)
+      img'.tlam.lg = img.tlam.lg ∧ img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg) ∧
+    img'.fl = img.fl ∧ img'.old = img.old
 
 /-! ## The view of the reduction state -/
 
@@ -173,7 +174,7 @@ def KAcc (S B : BitVec 64) (x : KImg V) : Prop :=
     V.keptAcc S B x.kept
 
 /-- **THE ONE CONTRACT FORM of a function on the knot cycle**, at rank `n`: it computes the model's `m` on the
-model state the bytes stand for, or gives up (see the module doc). -/
+model state the bytes stand for, or gives up. -/
 def rmC {α β : Type} (sig : ConLecheX86.Prove.F7.KSig α β) (m : α → EnvV → Bool → RM β) (n : Nat) : Contract (KArgs V α) where
   pre a t := KCells V a.S a.B a.x ∗ ConLecheX86.Prove.F7.KnotWords a.S a.lim a.φ a.e ∗ sig.xcells a.a ∗
     memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)
@@ -269,46 +270,8 @@ theorem knot_all
     have hd := hD n hb
     exact ⟨hWC n hb, hW n hb, hI n hb, hd, hDE n hd, hIN n hb⟩
 
-/-- The family below every rank, from the same hypotheses (what an arm's theorem at rank `n` takes). -/
-theorem knot_below
-    (hWC : ∀ n, KnotBelow V K n → (whnfCoreC V K n).Meets 0 (Kraken.Labels.label! "whnf_core"))
-    (hW : ∀ n, KnotBelow V K n → (whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf"))
-    (hI : ∀ n, KnotBelow V K n → (inferC V K n).Meets 0 (Kraken.Labels.label! "infer"))
-    (hD : ∀ n, KnotBelow V K n → (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq"))
-    (hDE : ∀ n, (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq") →
-      (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e"))
-    (hIN : ∀ n, KnotBelow V K n → (inferNioC V K n).Meets 0 (Kraken.Labels.label! "infer_nio")) (n : Nat) :
-    KnotBelow V K n :=
-  fun m _ => knot_all V K hWC hW hI hD hDE hIN m
-
-/-- **At the checker's level** (`knotFuel` = 2^62 = the `S_FUEL` that `cl_check` writes): what the declaration
-level's machine side takes (the model's `knotCore mkB` runs `knotH (mkB V) knotFuel false`, i.e. `theKnot mkB V
-knotFuel false`). -/
-theorem knot_entry
-    (hWC : ∀ n, KnotBelow V K n → (whnfCoreC V K n).Meets 0 (Kraken.Labels.label! "whnf_core"))
-    (hW : ∀ n, KnotBelow V K n → (whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf"))
-    (hI : ∀ n, KnotBelow V K n → (inferC V K n).Meets 0 (Kraken.Labels.label! "infer"))
-    (hD : ∀ n, KnotBelow V K n → (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq"))
-    (hDE : ∀ n, (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq") →
-      (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e"))
-    (hIN : ∀ n, KnotBelow V K n → (inferNioC V K n).Meets 0 (Kraken.Labels.label! "infer_nio")) :
-    KnotMeets V K knotFuel :=
-  knot_all V K hWC hW hI hD hDE hIN knotFuel
-
 end Entries
 
 noncomputable def theKnot (L : Lim2) (mkB : EnvV → Bodies) : EnvV → Nat → Bool → KnotH := fun fe => knotHF2 L fe (mkB fe)
-
-/-- The eager slot is the eager tower's defeq slot at the same level (so `defeq_e` at rank `n` is `defeq` at rank
-`n` with `S_EAGER = 1`). -/
-theorem knotH_defeqE (L : Lim2) (fe : EnvV) (B : Bodies) (n : Nat) (e : Bool) :
-    (knotHF2 L fe B n e).defeqE = (knotHF2 L fe B n true).defeq := by
-  cases n <;> rfl
-
-/-- Level 0 stops in every slot (an entry at rank 0 meets its contract by its fuel test: `S_FUEL = 0`). -/
-theorem knotH_zero (L : Lim2) (fe : EnvV) (B : Bodies) (e : Bool) : knotHF2 L fe B 0 e = KnotH.exhausted := rfl
-
-theorem knotH_succ_whnfCore (L : Lim2) (fe : EnvV) (B : Bodies) (n : Nat) (e c : Bool) (d : Nat) (i : Handle) :
-    (knotHF2 L fe B (n + 1) e).whnfCore c d i = B.whnfCore e (knotHF2 L fe B n e) c d i := rfl
 
 end ConLecheX86.F2.Prove.F7

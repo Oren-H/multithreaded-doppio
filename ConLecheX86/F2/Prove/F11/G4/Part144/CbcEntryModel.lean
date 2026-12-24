@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.Proof.ClassRead
 import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Prove.F11.View
@@ -9,7 +10,6 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
-
 open Kraken.X64
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link ConLecheX86.Link.Ind
@@ -57,9 +57,18 @@ theorem classNPcOf_st_w90 {p : Ind.BlockShape} {fe : EnvV} {i : Handle} {s s' : 
     · intro h2; exact (AM.pure_ok h2).2
     · cases c <;> intro h2 <;> exact (AM.pure_ok h2).2
 
+/-- Every motive's variable keeps a number below `2 ^ 29` when the binder just read goes in at a depth below it. -/
+theorem motPos_low_w90 {np d : Nat} {motPos : List Nat} (hm : ∀ m ∈ motPos, np + m < 2 ^ 29) (hnd : np ≤ d) (hd : d < 2 ^ 29) :
+    ∀ m ∈ motPos ++ [d - np], np + m < 2 ^ 29 := by
+  intro m hmem
+  simp only [List.mem_append, List.mem_singleton] at hmem
+  rcases hmem with h | rfl
+  · exact hm m h
+  · omega
+
 /-- **One prefix binder read**: the store grows and stays well formed, and a motive's key denotes. -/
 theorem classReadSlot_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (np : Nat) (motPos : List Nat) (d : Nat)
-    (dom : Handle) (domP : Expr) {s₀ s' : σ} {r : Option Ind.ClassSlot} (hok : StateOK s₀)
+    (dom : Handle) (domP : Expr) (hm : ∀ m ∈ motPos, np + m < 2 ^ 29) {s₀ s' : σ} {r : Option Ind.ClassSlot} (hok : StateOK s₀)
     (hd : Store.decodeE (IndCtx.store s₀) dom = some domP)
     (hrun : Ind.classReadSlotF2 p fe np motPos d dom s₀ = .ok (r, s')) :
     KStep_cr' s₀ s' ∧ ∀ k, r = some (.motive k) → (dClassKey (IndCtx.store s') k).isSome := by
@@ -109,7 +118,7 @@ theorem classReadSlot_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (np : Nat) (motPos
       obtain ⟨rfl, rfl⟩ := AM.pure_ok h10
       exact ⟨KStep_cr'.refl hok, fun k hk => nomatch hk⟩
   · rw [ite_eq_right htg] at h4
-    obtain ⟨p4, hro⟩ := classReadMinor_aux_cr'F2 np motPos d dom domP hok hd h4
+    obtain ⟨p4, hro⟩ := classReadMinor_aux_cr'F2 np motPos d dom domP hm hok hd h4
     refine ⟨p4, ?_⟩
     intro k hk
     subst hk
@@ -122,13 +131,13 @@ theorem classReadSlot_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (np : Nat) (motPos
 store the read ends in. -/
 theorem classReadSlots_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
     ∀ (n : Nat) (motPos : List Nat) (d : Nat) (e : Handle) (eP : Expr) (s₀ s' : σ)
-      (r : Option (List Ind.ClassSlot)), StateOK s₀ → Store.decodeE (IndCtx.store s₀) e = some eP →
+      (r : Option (List Ind.ClassSlot)), (∀ m ∈ motPos, np + m < 2 ^ 29) → np ≤ d → StateOK s₀ → Store.decodeE (IndCtx.store s₀) e = some eP →
       Ind.classReadSlotsF2 p fe np n motPos d e s₀ = .ok (r, s') →
       KStep_cr' s₀ s' ∧ ∀ slots, r = some slots → SlotsOK (IndCtx.store s') slots := by
   intro n
   induction n with
   | zero =>
-    intro motPos d e eP s₀ s' r hok _ hrun
+    intro motPos d e eP s₀ s' r _ _ hok _ hrun
     simp only [Ind.classReadSlotsF2] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
     refine ⟨KStep_cr'.refl hok, ?_⟩
@@ -137,7 +146,7 @@ theorem classReadSlots_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
     subst hs
     intro k hk; exact absurd hk (List.not_mem_nil)
   | succ n ih =>
-    intro motPos d e eP s₀ s' r hok hd hrun
+    intro motPos d e eP s₀ s' r hm hnd hok hd hrun
     simp only [Ind.classReadSlotsF2] at hrun
     obtain ⟨t, s₁, h0, h1⟩ := AM.bind_ok hrun
     obtain ⟨rfl, v, hv, rfl⟩ := tagOf_run_cr' h0
@@ -150,7 +159,7 @@ theorem classReadSlots_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
       obtain ⟨domP, bodyP, rfl, hdd, hbd⟩ := denote_forallE_inv_cr' hok.wf hv hd
       dsimp only at h3
       obtain ⟨os, s₃, h4, h5⟩ := AM.bind_ok h3
-      obtain ⟨p4, hos⟩ := classReadSlot_ok_w90 p fe np motPos d dom domP hok hdd h4
+      obtain ⟨p4, hos⟩ := classReadSlot_ok_w90 p fe np motPos d dom domP hm hok hdd h4
       cases os with
       | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok h5
@@ -158,6 +167,7 @@ theorem classReadSlots_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
       | some slot =>
       dsimp only at h5
       obtain ⟨fv, s₄, h6, h7⟩ := AM.bind_ok h5
+      have hd29 := (internFVarE_invF2 h6).1
       obtain ⟨p6, hfv⟩ := internFVarE_run_cr'F2 p4.p.ok (decodeE_ext p4.p.ext hdd) h6
       obtain ⟨b2, s₅, h8, h9⟩ := AM.bind_ok h7
       have hb3 : Store.decodeE (IndCtx.store s₄) body = some bodyP :=
@@ -165,7 +175,10 @@ theorem classReadSlots_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
       obtain ⟨p8, hb2⟩ := instantiate1Fast_run_cr'F2 p6.p.ok hb3 hfv h8
       have p48 := p4.trans (p6.trans p8)
       obtain ⟨o2, s₆, h10, h11⟩ := AM.bind_ok h9
-      obtain ⟨p10, ho2⟩ := ih _ (d + 1) b2 _ _ _ _ p8.p.ok hb2 h10
+      obtain ⟨p10, ho2⟩ := ih _ (d + 1) b2 _ _ _ _ (by
+        cases slot with
+        | motive k => exact motPos_low_w90 hm hnd hd29
+        | minor c n ihs => exact hm) (by omega) p8.p.ok hb2 h10
       cases o2 with
       | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok h11
@@ -269,7 +282,7 @@ theorem classRead_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (nP : Nat) (recs : Lis
   obtain ⟨fvsP, bodyP, -, -, hbody⟩ := denoteOpen_some_inv_cr' ho
   dsimp only at h2
   obtain ⟨os, s₂, h3, h4⟩ := AM.bind_ok h2
-  obtain ⟨p3, hos⟩ := classReadSlots_ok_w90 p fe nP (rc0.rP - nP) [] nP body bodyP _ _ _ p1.p.ok hbody h3
+  obtain ⟨p3, hos⟩ := classReadSlots_ok_w90 p fe nP (rc0.rP - nP) [] nP body bodyP _ _ _ (fun _ h => nomatch h) (Nat.le_refl _) p1.p.ok hbody h3
   cases os with
   | none =>
     obtain ⟨h, -⟩ := AM.pure_ok h4
@@ -312,6 +325,7 @@ end Generic
       store_bump := fun s => T.store_bumpGen s
       bump := fun hk => False.elim hk
       wf := fun hk => False.elim hk
+      ctx := fun hk => False.elim hk
       base := fun hk => False.elim hk
       view := fun hk => False.elim hk
       res := fun hk => False.elim hk
@@ -365,13 +379,13 @@ from a well-formed store at which every recursor's type is live, an ok run of `c
 that read a record `rd` leaves a state `σa` at which every class of `rd.slots` is `KeyLive` (unfolded here). -/
 theorem classRead_keyLive_w90 (T : TierI) {p : Ind.BlockShape} {fe : EnvV} {nP : Nat}
     {recs : List Ind.RecShape} {σ σa : RState} {rd : Ind.ClassRead}
-    (hwf : σ.store.WF) (hty : ∀ rc ∈ recs, LiveE σ.store rc.cvR.type)
+    (hwf : σ.store.WF) (hctx : σ.store.ctx = []) (hty : ∀ rc ∈ recs, LiveE σ.store rc.cvR.type)
     (hrun : @classReadF2 RState T.I p fe nP recs σ = .ok (some rd, σa)) :
     ∀ k ∈ Ind.ClassRead.classes rd.slots,
       (σa.store.decodeN k.ind).isSome ∧ (σa.store.decodeLs k.lvls).isSome ∧ ∀ d ∈ k.ds, LiveE σa.store d := by
   letI : IndCtx RState := T.I
   letI : IndLaw RState := emptyLaw_w90 T
-  have hok : StateOK σ := ⟨by rw [T.store_eq]; exact hwf⟩
+  have hok : StateOK σ := ⟨by rw [T.store_eq]; exact hwf, by rw [T.store_eq]; exact hctx⟩
   have hty' : ∀ rc ∈ recs, (Store.decodeE (IndCtx.store σ) rc.cvR.type).isSome := by
     intro rc hrc
     rw [T.store_eq]

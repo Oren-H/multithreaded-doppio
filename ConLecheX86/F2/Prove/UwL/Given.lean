@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F7.RangeCK
 import ConLecheX86.F2.Prove.UwL.Cuts
 import ConLecheX86.F2.Prove.F7.InstLrC
 import ConLecheX86.F2.Prove.Head.KForm
@@ -33,13 +34,14 @@ def appNK (nm : Nat) : Contract (KArgs (KView.withEnv W) ConLecheX86.Prove.F7.Wh
                           xacc := ConLecheX86.Prove.F7.WhnfCore.MA.xacc, need := nm }
     (fun x _ _ => Red.mkAppRangeF2 x.f x.args x.i x.j) fuelTop
 
-/-- What the routine calls; `nc`, `nd`, `nm`: the bytes below `rsp` that `wm_core`, `inst_rev_range_m`, `mk_app_n` use before they read a guard. -/
+/-- What the routine calls; `nc`, `nd`, `nm`: the bytes below `rsp` that `wm_core`, `inst_rev_range_m` and `inst_rev_range_c`, `mk_app_n` use before they read a guard. -/
 structure Callees (nc nd nm : Nat) : Prop where
   find : ConLecheX86.Hand.Lx.EnvFindP.envFindPC.Meets 0 (Kraken.Labels.label! "env_find")
   cval : (ConLecheX86.F2.Prove.F5c.constValAtK (KView.withEnv W)).Meets 0 (Kraken.Labels.label! "const_val_at")
   fill : ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill")
   appn : (appNK W nm).Meets 0 (Kraken.Labels.label! "mk_app_n")
   range : (instRevRangeK (KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m")
+  rangeC : (instRevRangeCK (KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_c")
   lr : (ConLecheX86.F2.Prove.F7.InstLr.instLrK (KView.withEnv W)).Meets 0 (Kraken.Labels.label! "inst_lr")
   lr_ : E.lr = ConLecheX86.F2.Prove.F7.InstLr.lrH
   app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")

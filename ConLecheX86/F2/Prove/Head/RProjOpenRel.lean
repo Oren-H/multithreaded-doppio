@@ -145,10 +145,13 @@ theorem lvLeft_put {A : Area} {o v : Nat} (hw : A.Wf) (hm : A.Made o) (hl : A.rl
 
 /-! ## The structure behind a variable -/
 
+/-- A closed node. -/
+def Node0 (st : Store) (h : Handle) : Prop := ∃ T, st.decodeE h = some T ∧ GdS 0 T
+
 /-- **The slot of a variable at the head**: a node, or a record with its term, its environment below it. -/
 inductive SlotAns (fe : EnvV) (st : Store) (A : Area) (lo hi i : Nat) : Prop
-  | node : A.h i ≠ 0 → LiveE st (A.h i) → SlotAns fe st A lo hi i
-  | built : A.h i = 0 → A.Made (A.p i) → A.p i < hi → A.rh (A.p i) ≠ 0 → LiveE st (A.rh (A.p i)) → SlotAns fe st A lo hi i
+  | node : A.h i ≠ 0 → Node0 st (A.h i) → SlotAns fe st A lo hi i
+  | built : A.h i = 0 → A.Made (A.p i) → A.p i < hi → A.rh (A.p i) ≠ 0 → Node0 st (A.rh (A.p i)) → SlotAns fe st A lo hi i
   | lv : A.h i = 0 → A.Made (A.p i) → A.p i < hi → A.rh (A.p i) = 0 → A.rl (A.p i) ≠ 0 →
       (∃ T T', st.decodeE (A.rt (A.p i)) = some T ∧ st.lbr (A.rt (A.p i)) < satLbr ∧ LvS fe st (A.rl (A.p i)) T T') → SlotAns fe st A lo hi i
   | term (e : Nat) : A.h i = 0 → A.Made (A.p i) → A.p i < hi → A.rh (A.p i) = 0 → A.rl (A.p i) = 0 → A.rtop (A.p i) = Area.off e →
@@ -173,10 +176,11 @@ theorem HdS.var {fe : EnvV} {st : Store} {A : Area} {lo hi t e j : Nat} (h : HdS
   have hj : j < V.length := by simpa [Expr.looseBVarsBounded] using h3.1
   obtain ⟨q1, -, q3⟩ := h4.get (List.getElem?_eq_getElem hj)
   cases q3 with
-  | node hn h0 hd _ => exact ⟨q1, hn, .node h0 (live_of_dec hd)⟩
+  | node hn h0 hd hg => exact ⟨q1, hn, .node h0 ⟨_, hd, hg⟩⟩
   | rcd hn h0 _ hp hr =>
     refine ⟨q1, hn, ?_⟩
-    generalize hX : V[j] = X at hr
+    have hgr := hr.good (relOK_safe fe).inst
+    generalize hX : V[j] = X at hr hgr
     cases hr with
     | @mk _ e' T T' V' hm r1 rs r2 r3 rE rg rb =>
       by_cases hh : A.rh (A.p (e - 1 - j)) = 0
@@ -185,7 +189,25 @@ theorem HdS.var {fe : EnvV} {st : Store} {A : Area} {lo hi t e j : Nat} (h : HdS
           obtain rfl := (relOK_safe fe).zero r2
           exact .term e' h0 hm hp hh hl r3 ⟨bt, _, _, r1, rs, rg, rE⟩
         · exact .lv h0 hm hp hh hl ⟨T, T', r1, rs, r2⟩
-      · exact .built h0 hm hp hh (live_of_dec (rb hh))
+      · exact .built h0 hm hp hh ⟨_, rb hh, hgr⟩
+
+theorem Node0.live {st : Store} {h : Handle} (hn : Node0 st h) : LiveE st h := by
+  obtain ⟨T, hd, -⟩ := hn; exact live_of_dec hd
+
+/-- **The projection of a closed node, built**: a closed node. -/
+theorem mkProjF2_ok {σ σ' : RState} (hwf : σ.store.WF) {S a r : Handle} {i : Nat} (hS : (σ.store.decodeN S).isSome) (ha : Node0 σ.store a)
+    (hr : M3c.mkProjHF2 S i a σ = .ok (r, σ')) : σ'.store.viewE? r = some (.proj S i a) ∧ ∃ T, σ'.store.decodeE r = some T ∧ σ'.store.lbr r < satLbr ∧ GdS 0 T := by
+  obtain ⟨T, hd, hg⟩ := ha
+  obtain ⟨N, hN⟩ := Option.isSome_iff_exists.mp hS
+  obtain ⟨st', hi, rfl⟩ := ConLecheX86.Link.Red.runW_ok.mp (show Red.runW (·.mkProj2 S i a) σ = .ok (r, σ') from hr)
+  obtain ⟨-, -, hn, -⟩ := ConLecheX86.Link.intern2_spec (v := .e (.proj S i a)) hwf ⟨hS, by rw [hd]; rfl⟩ hi
+  obtain ⟨w', -, hK⟩ := ConLecheX86.Link.mkProj2_spec hwf hN hd hi
+  have hgK : GdS 0 (.proj N i T) := ⟨by simpa [Expr.looseBVarsBounded] using hg.1, hg.2⟩
+  exact ⟨by unfold Store.viewE?; rw [hn], _, hK, (noSat_iff w' hK).mpr hgK.2, hgK⟩
+
+/-- A closed node at the head needs no environment. -/
+theorem HdS.node0 {fe : EnvV} {st : Store} {A : Area} {lo hi t e : Nat} {T : Expr} (h : st.decodeE t = some T) (hs : st.lbr t < satLbr) (hg : GdS 0 T) :
+    HdS fe st A lo hi t e := ⟨0, T, [], h, hs, hg, .nil⟩
 
 /-- The structure of a projection under the projection's environment. -/
 theorem HdS.proj {fe : EnvV} {st : Store} {A : Area} {lo hi t e : Nat} {S x : Handle} {i : Nat} (hwf : st.WF) (h : HdS fe st A lo hi t e)
@@ -215,7 +237,7 @@ variable {P : WmP} {A : Area} {s₀ : Handle} {e₀ e : Nat} {x : Handle} {σ : 
 
 theorem view_run {h : Handle} {v : NodeE} (hv : σ.store.viewE? h = some v) : Red.view h σ = .ok (v, σ) := ConLecheX86.Link.Red.view_ok.2 ⟨hv, rfl⟩
 
-theorem fv_other {v : NodeE} (hv : σ.store.viewE? x = some v) (hn : ∀ j, v ≠ .bvar j) : followVar P A s₀ e₀ x e σ = .ok ((A, x, e), σ) := by
+theorem fv_other {v : NodeE} (hv : σ.store.viewE? x = some v) (hn : ∀ j, v ≠ .bvar j) : followVar P A s₀ e₀ x e σ = .ok ((A, x, e, false), σ) := by
   rw [followVar, runBind (view_run hv)]
   cases v with
   | bvar j => exact absurd rfl (hn j)
@@ -224,11 +246,11 @@ theorem fv_other {v : NodeE} (hv : σ.store.viewE? x = some v) (hn : ∀ j, v �
 variable {j : Nat} (hv : σ.store.viewE? x = some (.bvar j))
 include hv
 
-theorem fv_h (h : A.h (e - 1 - j) ≠ 0) : followVar P A s₀ e₀ x e σ = .ok ((A, A.h (e - 1 - j), e), σ) := by
+theorem fv_h (h : A.h (e - 1 - j) ≠ 0) : followVar P A s₀ e₀ x e σ = .ok ((A, A.h (e - 1 - j), e₀, true), σ) := by
   rw [followVar, runBind (view_run hv)]; simp only [ite_eq_left h]; rfl
 
 theorem fv_rh (h : A.h (e - 1 - j) = 0) (h1 : A.rh (A.p (e - 1 - j)) ≠ 0) :
-    followVar P A s₀ e₀ x e σ = .ok ((A, A.rh (A.p (e - 1 - j)), e), σ) := by
+    followVar P A s₀ e₀ x e σ = .ok ((A, A.rh (A.p (e - 1 - j)), e₀, true), σ) := by
   rw [followVar, runBind (view_run hv)]; simp only [ite_eq_right (not_not_intro h), ite_eq_left h1]; rfl
 
 theorem fv_rec (h : A.h (e - 1 - j) = 0) (h1 : A.rh (A.p (e - 1 - j)) = 0) (h2 : A.rl (A.p (e - 1 - j)) = 0) :

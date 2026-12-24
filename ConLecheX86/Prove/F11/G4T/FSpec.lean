@@ -20,14 +20,6 @@ def NameNode (st : Store) (h : Handle) : Prop := ∃ v, st.node? h = some (.n v)
 /-- A level-list node of the store (a TMAJ's `lvls`, a const node's level list). -/
 def LsNode (st : Store) (h : Handle) : Prop := ∃ vs, st.viewLs? h = some vs
 
-/-- **A constant the view finds has a live type** (a fact of the knot view `V`, like `Leaf.EnvLink`): wherever its
-environment invariant holds, every constant `findV` returns has its type a live expression node. `ib_family_telescope`
-asks `LiveE` of the IND CREC's type (`Leaf.ftSig`); its callers `ib_class_former_ty` and `ib_target_outside_inst` find
-that CREC with `env_find` and have no other source: `ISig.regs` does not see the view `fe`, and neither `EnvRep` nor
-`KView.withEnv`'s `NamesOK` says it. -/
-def FoundLive (V : KView) : Prop :=
-  ∀ fe st im (e : V.Env), V.envOK fe st im e → ∀ n c, EnvV.findV st fe n = some c → LiveE st c.cv.type
-
 section Contracts
 
 variable [XHost] (T : TierI)
@@ -52,10 +44,6 @@ def ctSig (nI : Nat) : ISig CtA Handle where
   res := resH
   xcells x := TmajRO x.aM x.M ∗ CsRO x.ac [x.c] (LocOf x.E x.M)
   need := 16 + nI
-
-def ctorAtC (L : Leaf.EnvLink T.V) (nI : Nat) : Contract (IArgs T CtA) :=
-  ibEC T (ctSig nI) (fun x _ => @targetCtorAt RState T.I x.M x.c.1) (fun a => L.img a.x.env = a.a.E)
-    (fun a _ _ x' => x'.env = a.x.env)
 
 /-! ## `ib_class_former_ty(rdi p, rsi M) -> rax h` -/
 
@@ -83,10 +71,6 @@ def fySig (nB nF nI : Nat) : ISig FyA Handle where
     TmajRO x.aM x.M
   need := 32 + max nB (max nF nI)
 
-/-- **The contract of `ib_class_former_ty`**: M4b's `classFormerTy mode fe p.formers M`. -/
-def formerTyC (mode : ConLeche.CheckMode) (nB nF nI : Nat) : Contract (IArgs T FyA) :=
-  ibC T (fySig nB nF nI) (fun x fe => @classFormerTy RState T.I mode fe x.p.formers x.M)
-
 /-! ## `ib_target_outside_inst(rdi I, rsi us, rdx ds, rcx nds) -> rax nIdx, rdx s` -/
 
 /-- The ghost arguments: the inductive's name, the major's level list, the ds list's address and handles. -/
@@ -111,10 +95,6 @@ def oiSig (nF nI nP : Nat) : ISig OiA (Nat × Handle) where
   res := resNS
   xcells x := HsRO x.A x.ds
   need := 64 + max nF (max nI (nP + 48))
-
-def outsideInstC (mode : ConLeche.CheckMode) (nF nI nP : Nat) : Contract (IArgs T OiA) :=
-  ibEC T (oiSig nF nI nP) (fun x fe => @targetOutsideInst RState T.I mode fe x.I x.us x.ds) (fun _ => True)
-    (fun a _ _ x' => x'.env = a.x.env)
 
 end Contracts
 

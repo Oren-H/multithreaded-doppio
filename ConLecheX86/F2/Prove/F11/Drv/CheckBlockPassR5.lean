@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F11.Drv.CheckBlockPassR5
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPass
 import ConLecheX86.F2.Prove.F11.Drv.PassNestLive
-import ConLecheX86.F2.Pilot.NatAdd
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.BlockFold
 import ConLecheX86.F2.Prove.Env.BlockLit
@@ -82,11 +81,8 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
-import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.PutView
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Store.Acc2
@@ -217,7 +213,7 @@ theorem r5 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd np : Nat) (hnp 
   obtain ⟨hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom⟩ := id hok
   obtain ⟨hio, h2, hnc, hrt2, -⟩ := id hf4
   obtain ⟨h1, hr1, hroa, hin0, hl0, hcp, hco, hSR, hFA1⟩ := id hio
-  obtain ⟨hM3, hCrt, hC128, hnsa, hwr, hholes, hpar, hlvls, hnk, hwf3⟩ := id hnc
+  obtain ⟨hM3, hCrt, hC128, hnsa, hwr, hholes, hpar, hlvls, hnk, hwf3, -⟩ := id hnc
   obtain ⟨-, -, -, -, -, -, -, -, hext34, hM4, hres4⟩ := id hcls
   obtain ⟨sr, ip, hp1⟩ := @ConLecheX86.F2.Prove.F11.Drv.PassModel.inds_shape RState T.I _ _ _ _ _ _ _ _ h1
   obtain ⟨lv, hdrG, mwG, cwG, rwG, hG, hPL⟩ := hPS.1.2.1

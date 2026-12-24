@@ -10,7 +10,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F9.Arms
-open ConLecheX86.Prove.F1.Decl (DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclCells DeclRd)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.ByteOpCertify
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC

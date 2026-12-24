@@ -51,7 +51,7 @@ def ilViewWholeM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
   upd_top _ _ _ _ _ := rfl
   upd_k _ _ _ _ _ := rfl
   upd_rest _ _ _ _ _ _ _ := rfl
-  upd_ok h hl hs _ := ⟨⟨h.1.krel, h.1.t89, h.1.t11, h.1.side, h.1.leqvVals, h.1.inst, hl, hs, h.1.lrel, h.1.lbound,
+  upd_ok h hl hs _ := ⟨⟨h.1.krel, h.1.t89, h.1.t11, h.1.side, h.1.leqvVals, h.1.inst, hl, hs, h.1.lrel, h.1.lbound, h.1.hbound,
     h.1.lbvLen, h.1.lbvFit, h.1.lbvOK, h.1.geom⟩, { h.2 with }⟩
   upd_geom _ _ _ _ _ hl := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl, rfl, rfl, rfl, rfl, rfl, rfl,
     rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩

@@ -87,7 +87,7 @@ theorem r_letBody (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl
   have hWr := hac.1
   have hRd := RdOK.of_wr hWr
   have h15s : s.regs.r15.toBitVec = y.B := by rw [hr.r15]; exact h.run.h15
-  have hwB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15s]; exact RdOK.of_wr h.acc.1.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15s]; exact h.acc.1.2.1
   obtain ⟨htg, hsp3, ht32⟩ := nodeTag hok hv
   obtain ⟨-, hbd, -, hlb, hsp8⟩ := nodeLet hok hv
   have hbx' : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, ofNat64_toNat ht32]

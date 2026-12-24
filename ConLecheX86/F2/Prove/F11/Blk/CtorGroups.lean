@@ -13,12 +13,7 @@ import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.F11.View
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Blk.CGRP1
-import ConLecheX86.Prove.F11.Blk.CGFacts
-import ConLecheX86.Prove.F11.Blk.CGRSt
-import ConLecheX86.Prove.F11.Blk.CGRM
-import ConLecheX86.Prove.F11.Blk.CGREntry
-import ConLecheX86.Prove.F11.Blk.CGRJ
+import ConLecheX86.F2.Prove.F11.Blk.CGCodeText
 
 open Kraken.X64
 

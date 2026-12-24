@@ -35,7 +35,7 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
 open ConLecheX86.Model.Arms
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinG
 
@@ -56,21 +56,9 @@ theorem heapWords32_noRO (a : BitVec 64) (vs : List (BitVec 32)) :
   | nil => exact SepProp.NoRO.emp
   | cons v vs ih => exact (SepProp.NoRO.pointsTo32 _ _).sepConj (ih _)
 
-theorem hotCells_noRO (S o0 o1 o2 o3 o4 : BitVec 64) (t : HotImg) :
-    SepProp.NoRO (HotCells S o0 o1 o2 o3 o4 t) := by
-  unfold HotCells
-  repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact storeWords32_noRO _ _ | apply SepProp.NoRO.sepConj)
-
-theorem hotCellsApp2_noRO (S : BitVec 64) (t : HotImg) : SepProp.NoRO (HotCellsApp2 S t) := by
-  unfold HotCellsApp2
-  exact (hotCells_noRO _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-    ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo32 _ _)))
-
 theorem storeCells_noRO (B S : BitVec 64) (img : StoreImg2) : SepProp.NoRO (StoreCells2 B S img) := by
-  unfold StoreCells2
-  refine (heapWords32_noRO _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-    ((SepProp.NoRO.pointsTo64 _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj ((hotCellsApp2_noRO _ _).sepConj
-    (((hotCells_noRO _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo64 _ _))).sepConj ((hotCells_noRO _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo64 _ _))))))))
+  unfold StoreCells2 HotCellsLam2 HotCellsPi2 HotCellsApp2
+  repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact SepProp.NoRO.pointsTo32 _ _ | exact storeWords32_noRO _ _ | exact heapWords32_noRO _ _ | refine SepProp.NoRO.sepConj ?_ ?_)
 
 theorem envCells_noRO (S : BitVec 64) (e : EnvImg) : SepProp.NoRO (EnvCells S e) := by
   unfold EnvCells
@@ -140,74 +128,6 @@ theorem qC_lend {T : Tables2} {α : Type} {sig : QSig T α} {m : QX T → α →
 
 variable (A : ArmsI)
 
-/-- **A check of the `qC` form called from the arms' view**, with the caller's cells `Own` (lent to the check as
-its extra cells) handed back unchanged; the state is unchanged, the layout grows to one with the same view. -/
-def qAC {T : Tables2} {α : Type} (sig : QSig T α) (m : QX T → α → Option Bool) (Own : α → SepProp) :
-    Contract (AArgs A α) where
-  pre y t := (ACells A y.S y.B y.d y.σ y.g ∗ Own y.a) ∗ memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)
-  args y t := t.regs.r14.toBitVec = y.S ∧ t.regs.r15.toBitVec = y.B ∧
-    (∀ xq : QX T, xq.st = stO A y.σ → xq.V = fvx A y → sig.regs xq y.a t) ∧
-    A.LoOK y.g y.lo ∧ y.lo.toNat + sig.need ≤ t.regs.rsp.toBitVec.toNat
-  post y t _ := ∃∗ g' : A.G, ⌜A.Grows y.σ y.g y.σ g' ∧ A.fv y.σ g' = A.fv y.σ y.g ∧ A.LoOK g' y.lo⌝ ∗
-    ((ACells A y.S y.B y.d y.σ g' ∗ Own y.a) ∗ memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat))
-  res y _ s := ∃ (xq : QX T) (b : Bool), xq.st = stO A y.σ ∧ xq.V = fvx A y ∧ QRep xq ∧ m xq y.a = some b ∧
-    resB b s
-  ends _ t a s := GiveUpAt t a s
-  acc y t := (A.Acc y.S y.B ∧ DeclAcc y.S y.d) ∧ sig.xacc y.a ∧ StackArea y.lo t.regs.rsp.toBitVec
-
-/-- The close of a split after a check, under the check's existential: the arms' post. -/
-theorem close_check {T : Tables2} {S B : BitVec 64} {d : ConLecheX86.Prove.F1.Decl.DeclImg} {σ : DS A.C}
-    {g : A.G} {lo : BitVec 64} {x : QX T} {F O M : SepProp}
-    (hclose : ∀ x' : QX T, CheckStep x x' → QRep x' →
-      ∃ g', (QCells x' ∗ F ⊢ A.V S B σ g') ∧ A.Grows σ g σ g' ∧ A.fv σ g' = A.fv σ g ∧ A.LoOK g' lo) :
-    (O ∗ (∃∗ x' : QX T, ⌜CheckStep x x' ∧ QRep x'⌝ ∗ (QCells x' ∗ M))) ∗ (DeclCells S d ∗ F) ⊢
-      ∃∗ g' : A.G, ⌜A.Grows σ g σ g' ∧ A.fv σ g' = A.fv σ g ∧ A.LoOK g' lo⌝ ∗
-        ((ACells A S B d σ g' ∗ O) ∗ M) := by
-  rw [sepConj_sepExists, sepExists_sepConj]
-  refine sepExists_elim (fun x' => ?_)
-  rw [sepConj_pure_left_comm, sepConj_assoc, pure_sepConj]
-  intro h ⟨⟨hcs, hrep⟩, hh⟩
-  obtain ⟨g', hent, hgr, hfv, hlo⟩ := hclose x' hcs hrep
-  refine sepExists_intro (P := fun g' : A.G => ⌜A.Grows σ g σ g' ∧ A.fv σ g' = A.fv σ g ∧ A.LoOK g' lo⌝ ∗
-    ((ACells A S B d σ g' ∗ O) ∗ M)) g' h ?_
-  rw [pure_sepConj]
-  refine ⟨⟨hgr, hfv, hlo⟩, ?_⟩
-  unfold ACells
-  have e : (O ∗ (QCells x' ∗ M)) ∗ (DeclCells S d ∗ F) = ((DeclCells S d ∗ (QCells x' ∗ F)) ∗ O) ∗ M := by
-    ac_rfl
-  rw [e] at hh
-  exact sepConj_mono_left (sepConj_mono_left (sepConj_mono_right hent)) h hh
-
-/-- **The lent check over the arms' view** (`Contract.Meets.refine` with `PinsCI.split`). -/
-theorem qAC_meets {T : Tables2} {α : Type} {sig : QSig T α} {m : QX T → α → Option Bool} {Own : α → SepProp}
-    {d : Nat} {l : Int64} (hP : PinsCI A T) (hc : (qLC sig m (fun c => Own c.a)).Meets d l) :
-    (qAC A sig m Own).Meets d l := by
-  refine Contract.Meets.refine hc ?_
-  intro y t _ _ hargs hacc hm
-  obtain ⟨h14, h15, hregs, hlo, hneed⟩ := hargs
-  obtain ⟨⟨hA, _⟩, hxacc, hsa⟩ := hacc
-  have hH : VHeld A y.S y.B y.σ y.g := vheld_of A hm (by simp only [qAC, ACells]; xent)
-  obtain ⟨xq, F, hsplit, hS, hB, hst, hV, hlo', hrep, hqacc, hclose, -⟩ := hP.split y.S y.B y.σ y.g y.lo hlo hH
-  refine ⟨⟨xq, y.a⟩, DeclCells y.S y.d ∗ F, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · show (ACells A y.S y.B y.d y.σ y.g ∗ Own y.a) ∗ memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat) ⊢
-      (Own y.a ∗ (QCells xq ∗ memRegion xq.lo (t.noMem.regs.rsp.toBitVec.toNat - xq.lo.toNat))) ∗
-        (DeclCells y.S y.d ∗ F)
-    rw [hlo']
-    unfold ACells
-    refine entails_trans (sepConj_mono_left (sepConj_mono_left (sepConj_mono_right hsplit))) ?_
-    exact Entails.of_eq (by ac_rfl)
-  · exact ⟨by rw [hS]; exact h14, by rw [hB]; exact h15, hregs xq hst hV, hrep, by rw [hlo']; exact hneed⟩
-  · exact ⟨hqacc hA, hxacc, by rw [hlo']; exact hsa⟩
-  · intro s
-    show (Own y.a ∗ qKeep ⟨xq, y.a⟩ t.noMem) ∗ (DeclCells y.S y.d ∗ F) ⊢ _
-    unfold qKeep
-    rw [hlo']
-    exact close_check A hclose
-  · intro s hr
-    obtain ⟨b, hb, hres⟩ := hr
-    exact ⟨xq, b, hst, hV, hrep, hb, hres⟩
-  · intro _ _ he; exact he
-
 /-! ## The cells lent: a statement record of the caller's frame, the type-pin words of an op block -/
 
 omit [XHost] in
@@ -220,10 +140,6 @@ theorem lends_words32 (a : BitVec 64) (vs : List (BitVec 32)) :
 omit [XHost] in
 theorem lends_dc (a : DCArgs) : Lends (ConLecheX86.Prove.F9.PinsC.C16.DCOwn a) (DCCells a) :=
   Lends.sepConj (Lends.pointsTo32 _ _) (Lends.sepConj (lends_words32 _ _) (Lends.pointsTo32 _ _))
-
-omit [XHost] in
-theorem dcOwn_noRO (a : DCArgs) : SepProp.NoRO (ConLecheX86.Prove.F9.PinsC.C16.DCOwn a) :=
-  (SepProp.NoRO.pointsTo32 _ _).sepConj ((heapWords32_noRO _ _).sepConj (SepProp.NoRO.pointsTo32 _ _))
 
 omit [XHost] in
 theorem addr8 (W : BitVec 64) (i j : Nat) :

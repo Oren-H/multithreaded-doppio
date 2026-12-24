@@ -2,7 +2,6 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.F9.PinsB.QuotLink
 import ConLecheX86.Prove.F9.LpsNodup
 import ConLecheX86.F2.Prove.Env.Base
@@ -15,8 +14,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.PinsB.QuotHit
-import ConLecheX86.Compose.CutTieC3
-import ConLecheX86.F2.Tie
 
 open Kraken.X64
 
@@ -34,9 +31,7 @@ open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 namespace ConLecheX86.F2.Prove.F9.PinsB.QuotHit
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsB
-open ConLecheX86.Prove.F9.PinsB.QuotHit (QA Cut code code_eq_text w32_split w64_split getD_drop32 getD_drop64
-  drop4 drop1 mr_split8 region64 rec_bound fc_close cnt_val cnt32 cmp32 mapM_of_getElem lpH lpH_length lpH_get
-  lpH_names)
+open ConLecheX86.Prove.F9.PinsB.QuotHit (QA code w32_split w64_split drop4 drop1 mr_split8 region64 rec_bound fc_close cnt_val cnt32 cmp32 mapM_of_getElem lpH lpH_length lpH_get lpH_names)
 
 variable [XHost]
 
@@ -47,7 +42,7 @@ type; 64 bytes of stack (four pushes, the 24-byte map block, a return cell). -/
 def hitSig : PSig QA where
   regs x a t := t.regs.rdi.toBitVec = x.S + BitVec.ofNat 64 (8192 + 4 * a.b) ∧
     t.regs.rsi.toBitVec.toNat = a.cv.name ∧ t.regs.rdx.toBitVec = a.L.addr ∧
-    t.regs.rcx.toBitVec.toNat = a.cv.type ∧ CvA.ok x.st ⟨a.L, a.cv⟩ ∧ recG gH a.b = some a.pin
+    t.regs.rcx.toBitVec.toNat = a.cv.type ∧ CvA.ok x.st ⟨a.L, a.cv⟩ ∧ (recG gH a.b = some a.pin ∧ a.pin.toConstantVal.type.hasFvar = false)
   xcells a := a.L.cells
   xacc a := a.L.acc
   need := 64
@@ -109,8 +104,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   simp only [hitC, pC, hitSig, MachineData.noMem] at hneed hdi hsi hdx hcx hok hrec hLacc
   obtain ⟨⟨hlps, hlb, hlw⟩, hn32, ht32, v, hv⟩ := hok
   have hlen : x.x.hs.length = 4096 := hrep.pins.1
-  have hbd := rec_bound hrec
-  have hpin := hrep.pins.recAt hrec
+  have hbd := rec_bound hrec.1
+  have hpin := hrep.pins.recAt hrec.1 (.inr hrec.2)
   have hP : s.regs.rdi.toBitVec = x.x.S + 8192#64 + BitVec.ofNat 64 (4 * x.a.b) := by
     rw [hdi, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
   have hQ : s.regs.rdx.toBitVec = x.a.L.lb + BitVec.ofNat 64 (8 * x.a.L.o) := hdx
@@ -229,7 +224,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
         · have := hrep.slack; simp only [cSlack] at this; omega
       case hacc =>
         simp only [ConLecheX86.F2.Prove.F9.PinEq.eqeC, ConLecheX86.F2.Prove.F9.PinEq.pinC, callEntry, MachineData.noMem]
-        refine ⟨RdOK.of_wr hsacc.2.1, by rw [hlen]; exact hhacc, hLacc, ?_, ?_, ?_⟩
+        refine ⟨hsacc.2.1, by rw [hlen]; exact hhacc, hLacc, ?_, ?_, ?_⟩
         · exact (RdOK.of_wr hsacc.1).sub 56 8 (by omega)
         · have h := hrd64.sub 8 24 (by omega)
           rwa [show s.regs.rsp.toBitVec - 64#64 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 56#64 by bv_omega] at h
@@ -334,17 +329,5 @@ theorem hit_meets_code {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hN hE x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem text_eq : ConLecheX86.Text.F2.fn.quot_pin_hit = ConLecheX86.Text.F9A2.fn.quot_pin_hit :=
-  ConLecheX86.F2.Tie.Checker5_quot_pin_hit_f2.trans ConLecheX86.Compose.CutTieC3.F9A2_quot_pin_hit_c3
-
-/-- **`quot_hit_at` meets `hitC`**: the code read from the pinned text,
-placed anywhere, for every input, every caller's frame and return address; the post is `quotPinHitAtH`.
-Relative to `lps_nodup`'s contract and `pin_eqe`'s. -/
-theorem quot_hit_at_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.quot_pin_hit k)
-    (hN : LpsNodup.lpsNodupC.Meets 0 (Kraken.Labels.label! "lps_nodup"))
-    (hE : ConLecheX86.F2.Prove.F9.PinEq.eqeC.Meets 0 (Kraken.Labels.label! "pin_eqe")) :
-    hitC.Meets 0 (Kraken.Labels.label! "quot_hit_at") :=
-  hit_meets_code ((code_eq_text.trans text_eq.symm) ▸ hk) hN hE
 
 end ConLecheX86.F2.Prove.F9.PinsB.QuotHit

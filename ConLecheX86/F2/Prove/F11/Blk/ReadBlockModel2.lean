@@ -2,7 +2,6 @@
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockBase2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.Tag2
-
 open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
@@ -117,15 +116,6 @@ theorem membersAt_append {ws : List (BitVec 64)} {top : Nat} : ∀ {p : Nat} {l1
     simp only [membersWords, ← Nat.add_assoc]
     exact h4
 
-theorem membersAt_T {ws : List (BitVec 64)} {top : Nat} : ∀ {p : Nat} {A : List (CValH × IndCapsH)},
-    MembersAt ws top p (A.map tI) → ∀ m (hm : m < A.length), MemberAt ws top (p + 4 * m) (tI A[m])
-  | p, [], _, m, hm => absurd hm (Nat.not_lt_zero _)
-  | p, a :: A, h, 0, _ => h.1
-  | p, a :: A, h, m + 1, hm => by
-    have := membersAt_T h.2 m (by simpa using hm)
-    rw [show p + 4 * (m + 1) = p + ciWords (tI a) + 4 * m by simp [ciWords, tI]; omega]
-    exact this
-
 theorem membersAt_C {ws : List (BitVec 64)} {top : Nat} : ∀ {p : Nat} {B : List (CValH × Nat × Nat × Handle)},
     MembersAt ws top p (B.map cI) → ∀ m (hm : m < B.length), MemberAt ws top (p + 4 * m) (cI B[m])
   | p, [], _, m, hm => absurd hm (Nat.not_lt_zero _)
@@ -221,19 +211,6 @@ theorem parts_len (h : F1.Decl.BlockAt bw top o block) :
 theorem flagRecs_len (h : F1.Decl.BlockAt bw top o block) : (blockFlagRecs block).length = hT bw o := by
   obtain ⟨A, B, C, rfl, hA, -⟩ := decomp h
   rw [flagRecs_map, List.length_map, hA]
-
-/-- TYPE record `m` at word `o + 1 + 4 m`. -/
-theorem type_at (h : F1.Decl.BlockAt bw top o block) {m : Nat} {cv : CValH} (hm : (parts block).1[m]? = some cv) :
-    ∃ caps, F1.Decl.MemberAt bw top (o + 1 + 4 * m) (.indInfo cv caps) ∧ tyFlags block m = caps.flags := by
-  obtain ⟨A, B, C, rfl, hA, -, -, hM⟩ := decomp h
-  rw [parts_eq] at hm
-  simp only [List.getElem?_map, Option.map_eq_some_iff, List.getElem?_eq_some_iff] at hm
-  obtain ⟨a, ⟨hmA, rfl⟩, rfl⟩ := hm
-  refine ⟨A[m].2, ?_, ?_⟩
-  · have := membersAt_T (membersAt_append (membersAt_append hM).1).1 m hmA
-    exact this
-  · simp only [tyFlags, flagRecs_map, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hmA,
-      Option.map_some, Option.getD_some]
 
 /-- CTOR record `j` at word `o + 1 + 4 nT + 4 j`. -/
 theorem ctor_at (h : F1.Decl.BlockAt bw top o block) {j : Nat} {c : CValH × Nat × Nat}

@@ -516,14 +516,28 @@ theorem se_sort (ks : List Name) (us : List Level) {r p : Handle} {er ep : Expr}
   exact ⟨l, l', hl, hl', hu', by simp only [inst_sort, Expr.sort.injEq]⟩
 
 omit [XHost] in
-theorem se_fvar (ks : List Name) (us : List Level) {r p : Handle} {er ep : Expr}
+/-- Two variables: the terms equal give one stored number (a number of the open context belongs to one node); with one number below `2 ^ 29` the terms are
+equal exactly when the types are. -/
+theorem se_fvar (hwf : st.WF) (ks : List Name) (us : List Level) {r p : Handle} {er ep : Expr}
     (hr : st.decodeE r = some er) (hp : st.decodeE p = some ep) {i ty i' ty' : Nat}
     (hvr : st.viewE? r = some (.fvar i ty)) (hvp : st.viewE? p = some (.fvar i' ty')) :
     ∃ e e', st.decodeE ty = some e ∧ st.decodeE ty' = some e' ∧ ty' < p ∧
-      (er = ep.instantiateLevelParams ks us ↔ i = i' ∧ e = e'.instantiateLevelParams ks us) := by
+      (er = ep.instantiateLevelParams ks us → i = i' ∧ e = e'.instantiateLevelParams ks us) ∧
+      (i < 2 ^ 29 → i = i' → e = e'.instantiateLevelParams ks us → er = ep.instantiateLevelParams ks us) := by
   obtain ⟨e, rfl, -, he⟩ := decodeE_fvar_view hvr hr
   obtain ⟨e', rfl, hty', he'⟩ := decodeE_fvar_view hvp hp
-  exact ⟨e, e', he, he', hty', by simp only [inst_fvar, Expr.fvar.injEq]⟩
+  refine ⟨e, e', he, he', hty', fun h => ?_, fun hi h1 h2 => ?_⟩
+  · simp only [inst_fvar, Expr.fvar.injEq] at h
+    refine ⟨?_, h.2⟩
+    rcases ConLecheX86.Model.Store.numIn_inj (ConLecheX86.Link.viewE_pos hwf hvr) (ConLecheX86.Link.viewE_pos hwf hvp) h.1 with ⟨-, e1⟩ | ⟨-, -, e1⟩
+    · exact e1
+    · rw [e1, hvp] at hvr
+      injection hvr with hvr
+      injection hvr with h3 h4
+      exact h3.symm
+  · subst h1
+    simp only [inst_fvar, Expr.fvar.injEq]
+    exact ⟨ConLecheX86.Model.Store.numIn_plain hi, h2⟩
 
 end model
 

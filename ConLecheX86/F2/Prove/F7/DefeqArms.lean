@@ -115,22 +115,5 @@ def bindersC (n : Nat) : Contract (KArgs V HHD) :=
   rmC V { regs := fun σ x t => HHD.regs σ x t ∧ ConLecheX86.Prove.F7.Arm.SameBinder σ.store x.a x.b, res := resB }
     (fun x fe e => bindersM (K fe n e) x.d x.a x.b) n
 
-def stepC (n : Nat) : Contract (KArgs V HHD) :=
-  rmC V { regs := HHD.regs, res := ConLecheX86.Prove.F7.Arm.resStep } (fun x fe e => lazyDeltaStepFHF2 e (K fe n e) fe x.d x.a x.b) n
-
-def lazyC (n : Nat) : Contract (KArgs V HHD) :=
-  rmC V { regs := fun σ x t => HHD.regs σ x t ∧ HeadZ σ x.a t.regs.rcx.toBitVec ∧ HeadZ σ x.b t.regs.r8.toBitVec,
-          res := resLazyH }
-    (fun x fe e => lazyDeltaReductionGHF2 e (K fe n e) fe (lazyDeltaStepFHF2 e (K fe n e) fe) x.d defeqLoopFuel x.a x.b) n
-
-def projC (n : Nat) : Contract (KArgs V ConLecheX86.Prove.F7.Arm.PArgs) :=
-  rmC V { regs := ConLecheX86.Prove.F7.Arm.PArgs.regs, res := resB }
-    (fun x fe e => lazyDeltaProjReductionGHF2 (K fe n e) fe (lazyDeltaStepFHF2 e (K fe n e) fe) x.d x.sn x.i
-      defeqLoopFuel x.a x.b) n
-
-def pairC (n : Nat) : Contract (KArgs V HHD) :=
-  rmC V { regs := HHD.regs, res := resB }
-    (fun x fe e => defeqProjPairGHF2 (K fe n e) fe (lazyDeltaStepFHF2 e (K fe n e) fe) x.d x.a x.b) n
-
 end
 end ConLecheX86.F2.Prove.F7.Arm

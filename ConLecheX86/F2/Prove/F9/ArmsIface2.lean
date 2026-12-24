@@ -10,7 +10,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt declTag quotCode)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt declTag quotCode)
 open X86WP (MemRd)
 
 namespace ConLecheX86.F2.Prove.F9.Arms
@@ -79,7 +79,7 @@ def RecLiveOf {C : CoreI} (LiveH : DS C → Handle → Prop) (σ : DS C) : DeclH
       (LiveH σ cv.type ∧ ((C.store σ.core).decodeE cv.type).isSome)
   | .indDecl .. => True
 
-/-- **The arms' view of the machine** (see the module doc). -/
+/-- **The arms' view of the machine**. -/
 structure ArmsI [XHost] where
   C : CoreI
   K : ColdI C
@@ -127,7 +127,7 @@ structure ArmsI [XHost] where
   /-- READ: the count word of such a list (check_constant_val's `movl (%rbp), %esi`), from the cells -/
   lps_cnt : ∀ S B d σ g L lps (R : SepProp), LpsL S B d L lps →
     MemRd (Satisfies ((DeclCells S d ∗ V S B σ g) ∗ R)) L .W32 (BitVec.ofNat 32 lps.length)
-  lps_rd : ∀ S B d L lps, LpsL S B d L lps → Acc S B → DeclAcc S d → RdOK L 4
+  lps_rd : ∀ S B d L lps, LpsL S B d L lps → Acc S B → DeclRd S d → RdOK L 4
   lps_len : ∀ S B d L lps, LpsL S B d L lps → lps.length < 2 ^ 32
   /-- a BLOCK list of a DECL record is such a list (the arms compute `L = S_BLOCK_BASE + 8 l` from `w1 >> 32`) -/
   lps_at : ∀ S B d l lps, ConLecheX86.Prove.F9.Decl.DeclShape d → LpsAt d.bw d.top l lps →
@@ -226,7 +226,7 @@ def amC {α β : Type} (sig : ASig A α β) (m : AArgs A α → Except Exit (β 
   post x t s := ∃∗ v : β, ∃∗ p : DS A.C × A.G, ⌜m x = .ok (v, p.1) ∧ sig.res v p.1 s ∧ A.Grows x.σ x.g p.1 p.2⌝ ∗
     (ACells A x.S x.B x.d p.1 p.2 ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat))
   ends _ t a s := GiveUpAt t a s
-  acc x t := (A.Acc x.S x.B ∧ DeclAcc x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec
+  acc x t := (A.Acc x.S x.B ∧ DeclRd x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec
 
 /-! ## Return registers -/
 
@@ -238,10 +238,6 @@ def resZ {σ' : Type} (b : Bool) (_ : σ') (s : MachineData) : Prop :=
 /-- A 64-bit nonzero answer (env_find: `testq %rax, %rax`). -/
 def resNZ {σ' : Type} (b : Bool) (_ : σ') (s : MachineData) : Prop :=
   (s.regs.rax.toBitVec ≠ 0#64) ↔ b = true
-
-/-- An expression answer: `rax` is the handle (zero-extended), a live expression node in the new state (infer's). -/
-def resHE (v : Handle) (σ' : DS A.C) (s : MachineData) : Prop :=
-  s.regs.rax.toBitVec.toNat = v ∧ LiveE A σ' v
 
 /-- `lvl_equiv`'s answer: `eax` 1 for `some true`, 0 for `some false`, anything else (2) for `none`. -/
 def res012 {σ' : Type} (v : Option Bool) (_ : σ') (s : MachineData) : Prop :=
@@ -285,10 +281,6 @@ def RecOK (d : DeclImg) (σ : DS A.C) (x : RecK) : Prop :=
 def regsK (x : AArgs A RecK) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = BitVec.ofNat 64 x.a.k ∧ x.a.k < 2 ^ 32 ∧ RecOK A x.d x.σ x.a
 
-/-- `rdi = D = S_DECL_BASE + 32 k`. -/
-def regsD (x : AArgs A RecK) (t : MachineData) : Prop :=
-  t.regs.rdi.toBitVec = x.d.db + BitVec.ofNat 64 (32 * x.a.k) ∧ x.a.k < 2 ^ 32 ∧ RecOK A x.d x.σ x.a
-
 /-- The stack bytes an unguarded callee of the arms may use below its `rsp` (every callee's `need` is at most this:
 a callee that needs less meets the contract with this bound too). -/
 def calleeNeed : Nat := 2048
@@ -305,22 +297,6 @@ structure LpsE where
   lps : List Handle
   L : BitVec 64
   e : Handle
-
-def defeqC : Contract (AArgs A (Handle × Handle)) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.1 ∧ t.regs.rsi.toBitVec.toNat = x.a.2 ∧
-        t.regs.rdx.toBitVec = 0#64 ∧ LiveE A x.σ x.a.1 ∧ LiveE A x.σ x.a.2
-      res := resZ, need := 0 }
-    (fun x => liftC A.C (A.C.defeq (fvx A x) 0 x.a.1 x.a.2) x.σ)
-
-def natOpC : Contract (AArgs A RecK) :=
-  amC A
-    { regs := fun x t => regsK A x t ∧
-        ∃ cv v h, x.a.r = .defnDecl cv v h ∧ natOpNamesH (fvx A x).wk cv.name = true
-      res := resU, need := calleeNeed }
-    (fun x => match defnCI x.a.r with
-      | some ci => liftC A.C (A.K.natOpArmH (fvx A x).wk (fvx A x) ci) x.σ
-      | none => .error .exhausted)
 
 /-- `reduce_pin(rdi k)`: `reducePinH` on the opaque record `k` (as an axiom record, with its value), whose name
 is one of `reduceOpNames`. -/
@@ -340,17 +316,6 @@ def installCI : DeclH → Option CInfoH
   | .opaqueDecl cv _ => some (.axiomInfo cv)
   | .axiomDecl cv => some (.axiomInfo cv)
   | _ => none
-
-def InstallFresh (x : AArgs A RecK) : Prop :=
-  ∀ c : CInfoH, installCI x.a.r = some c → x.σ.env.declared (A.C.store x.σ.core) c.cv.name = false
-
-def installC (tag : Nat) : Contract (AArgs A RecK) :=
-  amC A { regs := fun x t => regsD A x t ∧ declTag x.a.r = tag ∧ InstallFresh A x ∧
-            ((A.C.store x.σ.core).decD x.a.r).isSome
-        , res := resU, need := calleeNeed }
-    (fun x => match installCI x.a.r with
-      | some ci => installH A.C ci x.σ
-      | none => .error .exhausted)
 
 structure QRec where
   k : Nat
@@ -382,9 +347,6 @@ structure VcArgs where
   L : BitVec 64
   v : Handle
 
-/-- `value_check`'s own unguarded stack: three pushes (24 bytes), the call's return slot. -/
-def vcNeed : Nat := 32 + calleeNeed
-
 /-- `prop_check`'s own unguarded stack: one push, the call's return slot. -/
 def pcNeed : Nat := 16 + calleeNeed
 
@@ -393,39 +355,6 @@ def qaNeed : Nat := 48 + calleeNeed
 
 /-- The declaration level's views: the layout's view is the boundary view. -/
 def AtDecl : Prop := ∀ σ g, A.fv σ g = view σ
-
-/-- **The arm's own steps keep the declaration words** (`Store.decl`) — a side condition on `A`, in the style
-of `AtDecl`, discharged where the core is concrete.
-
-WHAT IT IS FOR. An install's caller owes `InstallFresh` (above), and what establishes it is
-`check_constant_val`'s rejection on an already-declared name — a fact at the ENTRY state, while the install runs
-some steps later. The carry needs two things: the env table does not move, which is `liftC_wk`, and the name words do not move, which is this. With both, the view's lookup is unchanged.
-
-WHY IT IS NOT A LAW OF `Grows`. An install IS a `Grows` step and it declares a name: `GrowsW` lets `env.consts` grow and `Store.Ext` says nothing about `decl`. So "undeclared stays
-undeclared" is refuted at the level of `Grows`, and the fact has to be named per step, as here. -/
-def KeepsDecl : Prop :=
-  (∀ (V : EnvV) (cv : CValH) (aO aR aS : Bool) (σ σ' : DS A.C) (u : Unit),
-      liftC A.C (checkConstantValAt A.C A.K V cv aO aR aS) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (cv : CValH) (v : Handle) (σ σ' : DS A.C) (u : Unit),
-      valueM A.C A.K cv v σ = .ok (u, σ') → (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (cv : CValH) (σ σ' : DS A.C) (u : Unit),
-      propMF2 A.C cv σ = .ok (u, σ') → (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (wk : Wk) (V : EnvV) (ci : CInfoH) (σ σ' : DS A.C) (u : Unit),
-      liftC A.C (A.K.natOpArmH wk V ci) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (wk : Wk) (V : EnvV) (ci : CInfoH) (v : Handle) (σ σ' : DS A.C) (u : Unit),
-      liftC A.C (A.K.reducePinH wk V ci v) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (wk : Wk) (V : EnvV) (ci : CInfoH) (σ σ' : DS A.C) (u : Unit),
-      pinC A.C (A.K.divModPinH σ.pins σ.pst σ.inl wk V ci) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (wk : Wk) (V : EnvV) (ci : CInfoH) (σ σ' : DS A.C) (u : Unit),
-      liftC A.C (A.K.byteOpArmH wk V ci) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (wk : Wk) (V : EnvV) (ci : CInfoH) (σ σ' : DS A.C) (u : Unit),
-      pinC A.C (A.K.ofListGateH σ.pins σ.pst σ.inl wk V ci) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env)
 
 end Own
 

@@ -24,7 +24,7 @@ open ConLecheX86.F2.Prove.Cap16.PartZeroCM (szOf gzOf zsOf zeroKeptOf)
 theorem keptOKW_ovl {L2 : Lim2} {fe fe' : EnvV} {img : StoreImg2} {k : ConLecheX86.F2.Prove.View.KeptW}
     {σ : RState} (h : ConLecheX86.F2.Prove.View.KeptOKW L2 fe img k σ) (ho : fe'.ovl.length = fe.ovl.length) :
     ConLecheX86.F2.Prove.View.KeptOKW L2 fe' img k σ :=
-  { h with lbound := by rw [ho]; exact h.lbound }
+  { h with lbound := by rw [ho]; exact h.lbound, hbound := by rw [ho]; exact h.hbound }
 
 theorem getD_replicate0 (n i : Nat) : (List.replicate n (0#64)).getD i 0#64 = 0#64 := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_replicate]
@@ -34,6 +34,7 @@ theorem getD_replicate0 (n i : Nat) : (List.replicate n (0#64)).getD i 0#64 = 0#
 theorem keptZeroed_zeroKeptOf (k : ConLecheX86.F2.Prove.View.KeptW) (gw : BitVec 32) (aw : List (BitVec 64))
     (hlen : aw.length = k.walk.length) :
     ConLecheX86.F2.Prove.View.KeptZeroed k (zeroKeptOf k gw aw) where
+  xhs := rfl
   xmbase := rfl
   xlg := rfl
   xlimit := rfl
@@ -71,6 +72,7 @@ theorem keptZeroed_zeroKeptOf (k : ConLecheX86.F2.Prove.View.KeptW) (gw : BitVec
   t1lg := rfl
   t2base := rfl
   t2lg := rfl
+  home := rfl
 
 /-- **The walk words after the zero step**: the length is kept and the stamps are at most the new generation,
 in both cases of `WalkCond`. -/
@@ -173,11 +175,15 @@ theorem zavKeptOK : ZavKeptOK M F11 Front Lw L W DF (RV := RV) (promote := promo
   subst hs hg
   have hfl := ConLecheX86.F2.Prove.View.flushT_sizes (fun h => decide (h < w.g.o.2.promoTop.toNat)) w.st2
     (ConLecheX86.F2.Prove.F9.IfaceWhole.St.rs w.s)
+  have hpr := ConLecheX86.F2.Prove.View.flushT_pairs (fun h => decide (h < w.g.o.2.promoTop.toNat)) w.st2
+    (ConLecheX86.F2.Prove.F9.IfaceWhole.St.rs w.s)
+  have hsec : (ConLecheX86.F2.Prove.F9.IfaceWhole.St.rs w.s).second = ∅ :=
+    (show ConLecheX86.F2.Prove.F9.FlushInst.TiledW (ConLecheX86.F2.Prove.F9.FlushInst.capViewCM F11 Front M Lw) w.s w.g from hp.2.2.1).second
   exact ConLecheX86.F2.Prove.View.keptOKW_zeroed _ (keptOKW_ovl hk rfl)
     (keptZeroed_zeroKeptOf w.g.w.kept gw aw hlen)
     hfl.1 hfl.2.1 hfl.2.2.1 hfl.2.2.2.1 hfl.2.2.2.2.1 hfl.2.2.2.2.2.1
     hfl.2.2.2.2.2.2.1 hfl.2.2.2.2.2.2.2.1 hfl.2.2.2.2.2.2.2.2.1 hfl.2.2.2.2.2.2.2.2.2.1 rfl
-    hfl.2.2.2.2.2.2.2.2.2.2 t12 t89 t11 hst
+    hfl.2.2.2.2.2.2.2.2.2.2 t12 t89 t11 hst hsec hpr.1 hpr.2.1 hpr.2.2
 
 end
 

@@ -73,6 +73,12 @@ theorem rec_defn {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (h : ConLech
     · show 0 < 2 ^ 64; decide
     · rw [← hH.2]; exact BitVec.isLt _
 
+/-- The kind byte in the 16-bit load. -/
+theorem kh8 (w : BitVec 64) : BitVec.setWidth 8 (BitVec.setWidth 16 w) = BitVec.ofNat 8 (ConLecheX86.Prove.Store.fld w 0 8) := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [ConLecheX86.Prove.Store.fld, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.pow_zero, Nat.div_one]
+  omega
+
 /-- The 16-bit load of a definition's kind and hint bytes. -/
 theorem kh16 {w : BitVec 64} {c : Nat} (h2 : ConLecheX86.Prove.Store.fld w 0 8 = 2) (hc : ConLecheX86.Prove.Store.fld w 8 8 = c) :
     (BitVec.setWidth 16 w).toNat = 2 + 256 * c := by

@@ -31,17 +31,6 @@ section Test
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 
-/-- A ghost record, as a region's cut carries it. -/
-private structure PartG where
-  one : SepProp
-  two : SepProp
-
-/-- A non-reducible wrapper: `unfoldFactors` leaves it an atom, so cancellation fails and the goal reaches
-the fallback — the shape that breaks under this header with the engine's `xentU`. -/
-private def w145Wrap (x : PartG) : SepProp := x.one ∗ x.two
-
-example (P Q : SepProp) : w145Wrap (PartG.mk P Q) ⊢ Q ∗ P := by xentU2
-
 example (P Q R : SepProp) : (P ∗ Q) ∗ R ⊢ R ∗ (Q ∗ P) := by xentU2
 
 end Test

@@ -70,8 +70,8 @@ theorem wkE_made (B S lo : BitVec 64) (st st' : Store) (wi : WkImg T.V) (v : Nod
       hkg⟩, hφ,
       ConLecheX86.F2.Prove.F7.KPadsKept.trans hx0 hext hpk0 (ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso0.top hgr.old)⟩, henv0⟩, ⟨StoreAcc2.of_grow hsa hgr, G.upd_acc hta hgb hgl, hea, hra, hka⟩, hlok, ?_⟩
   · obtain ⟨t1, t2, t3, t4, t5, t6⟩ := hgr.tabs
-    obtain ⟨u1, u2, u3, u4, u5, u6⟩ := hgeo.2.2
-    exact ⟨t1.trans u1, t2.trans u2, t3.trans u3, t4.trans u4, t5.trans u5, t6.trans u6⟩
+    obtain ⟨⟨u1, u2, u3, u4, u5, u6⟩, v1, v2⟩ := hgeo.2.2
+    exact ⟨⟨t1.trans u1, t2.trans u2, t3.trans u3, t4.trans u4, t5.trans u5, t6.trans u6⟩, hgr.keep.1.trans v1, hgr.keep.2.trans v2⟩
   · rw [wkE_cells]
     unfold KCells wkFr
     refine entails_trans ?_ (sepConj_mono_left (sepConj_mono_right (sepConj_mono_left
@@ -96,11 +96,14 @@ theorem mkFVarWC_of_mkFVarC_E (T : TierI) (G : TGen T.V) (fe : EnvV) (σ0 : RSta
     (hm : ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets d e) :
     (@ConLecheX86.F2.Prove.F11.G0.mkFVarWC _ RState T.I (WkE T fe σ0 x0 φ0 lim nw)).Meets d e := by
   letI : IndCtx RState := T.I
-  exact wFnC_of_genMaker (c := ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC) (genLaws_wkE T G fe σ0 x0 φ0 lim nw)
+  exact wFnC_of_genMade (c := ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC) (genLaws_wkE T G fe σ0 x0 φ0 lim nw)
     (fun s st => by rw [T.setStore_eq, T.store_eq])
     (fun s t => t.regs.rsi.toBitVec.toNat < 2 ^ 32 ∧
       ((IndCtx.store s).viewE? t.regs.rsi.toBitVec.toNat).isSome)
-    (fun t => .e (.fvar t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat)) (fun _ => [2])
+    (fun t => .e (.fvar t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat))
+    (fun s t => (IndCtx.store s).mkFVar2 t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat)
+    (fun t => ConLecheX86.Model.Ind.internFVarEF2 t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat)
+    (fun _ _ _ h => (ConLecheX86.Link.mkFVar2_ok h).2) (fun _ _ _ _ h => internFVar_runF2 h) (fun _ => [2])
     (fun s img g t => ⟨IndCtx.store s, img, g, t.regs.rdi.toBitVec.toNat, t.regs.rsi.toBitVec.toNat⟩)
     (fun _ _ _ _ _ hh => hh)
     (fun s _ _ t hg hwf ⟨_, hv⟩ => by
@@ -169,7 +172,7 @@ theorem openPisEC_of_openPisC (T : TierI) {nd nw : Nat} {e : Int64} (hnd : 48 + 
     · show KAcc T.V t'.noMem.regs.r14.toBitVec t'.noMem.regs.r15.toBitVec y'.x
       rw [h14, h15]; exact hkacc
     · show RdOK t'.noMem.regs.r15.toBitVec (4 * y'.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hkacc.1.2.1
+      rw [h15]; exact hkacc.1.2.1
     · show ConLecheX86.Prove.F11.IbRoomAcc t'.noMem.regs.r14.toBitVec y'.rt y'.rl
       rw [h14]; exact hiba
   ·

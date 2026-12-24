@@ -302,7 +302,8 @@ scoped macro_rules | `(tactic| dkA_known) => `(tactic| apply dk_nestOcc)
 theorem dk_leqLH (u v : Handle) : DK (leqLH u v) := by
   unfold leqLH
   exact DK.bind (DgenDeclKeepB.simplifyLH_dk u) fun u' =>
-    DK.bind (DgenDeclKeepB.simplifyLH_dk v) fun v' => DgenDeclKeepB.leqSplit_dk _ _ _
+    DK.bind (DgenDeclKeepB.simplifyLH_dk v) fun v' =>
+      DK.bind (fun _ _ _ h => by cases h; rfl) fun _ => DK.ite (DK.pure _) (DgenDeclKeepB.leqSplit_dk _ _ _)
 
 theorem dk_lvlEqQ (u v : Handle) : DK (@Ind.lvlEq? RState T.I u v) := by
   unfold Ind.lvlEq?

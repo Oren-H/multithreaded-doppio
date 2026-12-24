@@ -77,10 +77,10 @@ theorem t_argsFM (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG (theOuterCM F
     ConLecheX86.F2.Prove.F9.IfaceWholeM.VW (theOuterCM F11 Front Mc Ln) M S B σ g ⊢
       ⌜(twFM F11 Front Mc Ln σ g).small < 2 ^ 64 ∧
           (twFM F11 Front Mc Ln σ g).P ≤ (twFM F11 Front Mc Ln σ g).A ∧
-          (twFM F11 Front Mc Ln σ g).A ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS⌝ ∗
+          (twFM F11 Front Mc Ln σ g).A ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS ∧ (twFM F11 Front Mc Ln σ g).P = (St.rs σ).store.top⌝ ∗
         ConLecheX86.F2.Prove.F9.IfaceWholeM.VW (theOuterCM F11 Front Mc Ln) M S B σ g := by
   refine entails_trans (t_argsCM F11 Front Mc Ln M S B σ g) (pure_elim (fun hc => ?_))
-  exact Entails.pure_right ⟨by simp [twFM], hc.2.1, hc.2.2⟩ (Entails.refl _)
+  exact Entails.pure_right ⟨by simp [twFM], hc.2.1, hc.2.2.1, hc.2.2.2⟩ (Entails.refl _)
 
 end
 

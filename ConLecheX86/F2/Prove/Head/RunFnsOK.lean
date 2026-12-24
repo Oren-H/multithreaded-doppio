@@ -17,7 +17,7 @@ namespace ConLecheX86.F2.Prove.Head
 
 /-- What holds at a label does not look at the machine's routines. -/
 theorem safe_guard {P : WmP} {st : Store} {l : Lab} {s : MS} : Safe (guardP P) st l s ↔ Safe P st l s :=
-  ⟨fun h => ⟨h.wf, h.a, h.sb, h.e, h.c, h.u, h.want, h.fr, h.at'⟩, fun h => ⟨h.wf, h.a, h.sb, h.e, h.c, h.u, h.want, h.fr, h.at'⟩⟩
+  ⟨fun h => ⟨h.wf, h.a, h.sb, h.e, h.c, h.u, h.want, h.fr, h.run0, h.at'⟩, fun h => ⟨h.wf, h.a, h.sb, h.e, h.c, h.u, h.want, h.fr, h.run0, h.at'⟩⟩
 
 /-- **A step keeps what holds**, from the guarded machine's. -/
 theorem stepKeeps_guard {L : Lim2} {P : WmP} (hX : FnsKeepX P.C) (h : StepKeeps L (guardP P)) : StepKeeps L P where

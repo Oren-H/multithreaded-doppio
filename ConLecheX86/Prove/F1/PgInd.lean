@@ -55,9 +55,6 @@ pg_ind:
 
 def code : Program := b0
 
-/-- The hand-written block is the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F1Ind.fn.pg_ind := by rfl
-
 /-! ## The contract -/
 
 /-- `pg_ind`'s ghost values: the cursor and the line from it, the state block, the reader's cells before the line,
@@ -337,7 +334,7 @@ theorem r_entry {kk : Nat} (hk : XInfixAt code kk)
         intro ra' a' s' hends hm'
         refine X86WP.Runs.done (Or.inl (pg_end (ConLecheX86.Prove.Exit.GiveUpAt.trans hends hsaved.2.2.2.2.1
           hsaved.2.2.2.2.2 hkept) ?_))
-        repeat (first | exact hm' | replace hm' := ObjList.any_absorbL hm')
+        repeat (first | with_reducible exact hm' | replace hm' := ObjList.any_absorbL hm')
       case hret =>
         intro s2 _
         simp only [objC_post]
@@ -416,13 +413,5 @@ theorem pgInd_meets_code {kk : Nat} (hk : XInfixAt code kk)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hobj hws x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-/-- **`pg_ind` meets its contract**: the code the reader reads from the pinned text of `pg_ind`, placed anywhere in any host program, given `pi_obj`'s contract at rank bound 2 and
-`ps_skip_ws`'s. -/
-theorem pg_ind_meets {kk : Nat} (hk : XInfixAt ConLecheX86.Text.F1Ind.fn.pg_ind kk)
-    (hobj : (objC 2).Meets (dObj 2) (Kraken.Labels.label! "pi_obj"))
-    (hws : SkipWs.skipWsC.Meets 0 (Kraken.Labels.label! "ps_skip_ws")) :
-    pgIndC.Meets 288 (Kraken.Labels.label! "pg_ind") :=
-  pgInd_meets_code (code_eq_text ▸ hk) hobj hws
 
 end ConLecheX86.Prove.F1.PgInd

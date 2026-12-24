@@ -3,7 +3,7 @@ import ConLecheX86.Prove.F0.LayoutCapM
 open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Prove.Store
-open ConLecheX86.Prove.F0.Layout (nb hotLimit hotWords)
+open ConLecheX86.Prove.F0.Layout (nb hotLimit)
 
 namespace ConLecheX86.F2.Prove.F0.TappLimit
 
@@ -20,8 +20,8 @@ theorem tappLimit_lt (lg : Nat) (h : 3 ≤ lg) : tappLimit lg < 2 ^ lg := by
 /-- T_APP's mark: `hotLimit lg - hotLimit lg / 4` on the small map (`q = true`), the limit on the full map. -/
 def tappMark (q : Bool) (lg : Nat) : Nat := if q then hotLimit lg - hotLimit lg / 4 else tappLimit lg
 
-/-- The empty T_APP image at `base` with `2^lg` zero slots, count 0, limit `tappLimit lg`. -/
-def tapp0 (base : BitVec 64) (lg : Nat) : HotImg := ⟨base, lg, 0, tappLimit lg, List.replicate (2 ^ lg) 0⟩
+/-- The empty T_APP image at `base` with `2^lg` zero slots, count 0, limit `tappLimit lg`, its homes 1 to 3 in the first `near` places. -/
+def tapp0 (base : BitVec 64) (lg near : Nat) : HotImg := ⟨base, lg, 0, tappLimit lg, List.replicate (2 ^ lg) 0, near⟩
 
 /-- The full map's sequence on `rdx = r8 = 2^L`: `shrq $3, %r8; subq %r8, %rdx; shrq %r8; subq %r8, %rdx`. -/
 theorem tlim_eq {L : Nat} (h : L < 64) :

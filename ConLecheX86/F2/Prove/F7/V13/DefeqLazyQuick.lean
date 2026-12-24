@@ -77,7 +77,7 @@ theorem r_pz2c {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : KnotMeets V K n)
   have htnb := viewE_tag8 hrep2.1 hvb
   have hwa := viewE_span hrep2.1 hva
   have hwb := viewE_span hrep2.1 hvb
-  have hB : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact (hacc.of_geom hG2).1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact (hacc.of_geom hG2).1.2.1
   simp only [handle_eq] at hwa hwb
   have hr2 : s2.regs.rax.toBitVec.toNat = b' := hres2.1
   have hbR : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by rw [hr2]; omega

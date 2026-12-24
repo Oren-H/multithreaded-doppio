@@ -256,7 +256,8 @@ theorem r_lv {k : Nat} (hk : XInfixAt code k) (nd n0 : Nat) (h0 : 112 + n0 ≤ n
   have hfw : f < ws.length := fire_lt hFA' (by omega) hlimw
   delta FrameA FrameB RoomU
   rw [words9 hrbx.symm hwl, RecC, hK]
-  xrun hk
+  xstep 9
+  rotate_right 1
   ·
     rename_i hc0
     rw [hX] at hc0 ⊢
@@ -275,7 +276,8 @@ theorem r_lv {k : Nat} (hk : XInfixAt code k) (nd n0 : Nat) (h0 : 112 + n0 ≤ n
       omega
     have hrdC : RdOK (a.a.rb + BitVec.ofNat 64 (8 * f) + 4#64) 4 := RdOK.within hrdb (by rw [hkC]; omega)
     have hk8 : (BitVec.ofNat 64 (8 * f)).toNat = 8 * f := by rw [BitVec.toNat_ofNat]; omega
-    xrun hk
+    xstep 6
+    rotate_right 1
     ·
       rename_i hk1 af2
       rw [hk8, show 8 * f / 8 = f by omega] at hk1
@@ -387,6 +389,7 @@ theorem r_lv {k : Nat} (hk : XInfixAt code k) (nd n0 : Nat) (h0 : 112 + n0 ≤ n
           rw [← hqrt] at hm ⊢
           xsep hm
         all_goals omega
+    xrun hk
     ·
       rename_i hc1 hcj
       rw [hk8, show 8 * f / 8 = f by omega] at hc1
@@ -423,6 +426,7 @@ theorem r_lv {k : Nat} (hk : XInfixAt code k) (nd n0 : Nat) (h0 : 112 + n0 ≤ n
         simp only [List.getD_cons_zero, List.getD_cons_succ, sepConj_emp]
         rw [hz] at hm
         xsep hm
+  xrun hk
   ·
     rename_i hc0 hcj
     rw [hX] at hc0

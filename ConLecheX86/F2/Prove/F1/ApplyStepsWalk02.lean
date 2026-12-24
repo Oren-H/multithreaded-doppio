@@ -1,4 +1,7 @@
-import ConLecheX86.F2.Prove.F1.ApplyBI
+import ConLecheX86.F2.Prove.F1.ApplyB
+import ConLecheX86.Prove.F1.ApplyB
+import ConLecheX86.Prove.Store.GenMakers
+import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Model2.Copy1
@@ -9,15 +12,6 @@ open Kraken.X64
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.F1.Apply
-
-theorem exprEntryF2_strVal {p : PState} {i : Nat} {x : String} {hs h : Handle} {st1 st2 : Store}
-    (hi : i = p.exprs.size) (hi32 : i < 2 ^ 32)
-    (hs1 : p.st.internSC2 x = some (hs, st1)) (hmk : st1.mkStrLit2 hs = some (h, st2)) :
-    exprEntryF2 p i (.strVal x) = .ok { p with st := st2, exprs := p.exprs.push h } := by
-  subst hi
-  have h32 : p.exprs.size < 2 ^ 32 := hi32
-  simp only [exprEntryF2, nextId, exprNodeMkF2, liftO, h32, and_self, ite_true, bind, Except.bind, hs1, hmk]
-  rfl
 
 theorem nameEntryF2_str {p : PState} {i q : Nat} {x : String} {hs h : Handle} {st1 st2 : Store}
     (hi : i = p.names.size) (hi32 : i < 2 ^ 32) (hq : q < p.names.size)

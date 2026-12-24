@@ -26,23 +26,38 @@ def btab : Program := ⸨prog|
 st_mk_pi__tab:
   movabsq $11400714819323198485, %rax
   imulq %r9, %rax
-  mulq 2352(%r14)
+  mulq 272(%r14)
   movq 256(%r14), %r8⸩
 
-/-- `st_mk_pi__probe:` (5 instructions): the first slot. -/
+/-- `st_mk_pi__probe:` (8 instructions): the first slot; behind a slot with another node the walk's registers: the running product
+`HC * key` and the count 520. -/
 def bprobe : Program := ⸨prog|
 st_mk_pi__probe:
   movl (%r8,%rdx,4), %eax
   testl %eax, %eax
   je st_mk_pi__miss
   cmpq %r9, 4(%r15,%rax,4)
-  je st_mk_pi__hit⸩
+  je st_mk_pi__hit
+  movabsq $11400714819323198485, %r11
+  imulq %r9, %r11
+  movl $520, %ecx⸩
 
-/-- `st_mk_pi__pn:` (7 instructions): the next slots. -/
+/-- `st_mk_pi__pn:` (3 instructions): one step more: the count, and whether 8 slots of a place are seen. -/
 def bpn : Program := ⸨prog|
 st_mk_pi__pn:
+  subl $1, %ecx
+  testb $7, %cl
+  je st_mk_pi__far⸩
+
+/-- `st_mk_pi__on:` (2 instructions): one slot further. -/
+def bon : Program := ⸨prog|
+st_mk_pi__on:
   addq $1, %rdx
-  andq 2344(%r14), %rdx
+  andq 2344(%r14), %rdx⸩
+
+/-- `st_mk_pi__look:` (5 instructions): the slot of this step. -/
+def blook : Program := ⸨prog|
+st_mk_pi__look:
   movl (%r8,%rdx,4), %eax
   testl %eax, %eax
   je st_mk_pi__miss
@@ -127,6 +142,17 @@ st_mk_pi__new:
   movq %r9, 4(%r15,%rax,4)
   retq⸩
 
-def code : Program := b0 ++ btab ++ bprobe ++ bpn ++ bhit ++ bmiss ++ bbeh ++ bnew
+/-- `st_mk_pi__far:` (7 instructions): the key's next place, or one slot further where the 65 places are used up. -/
+def bfar : Program := ⸨prog|
+st_mk_pi__far:
+  cmpl $512, %ecx
+  ja st_mk_pi__on
+  movabsq $11400714819323198485, %rax
+  imulq %rax, %r11
+  movq %r11, %rax
+  mulq 2352(%r14)
+  jmp st_mk_pi__look⸩
+
+def code : Program := b0 ++ btab ++ bprobe ++ bpn ++ bon ++ blook ++ bhit ++ bmiss ++ bbeh ++ bnew ++ bfar
 
 end ConLecheX86.F2.Prove.Store.MkPi

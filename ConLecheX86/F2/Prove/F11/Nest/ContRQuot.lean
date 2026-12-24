@@ -157,7 +157,7 @@ theorem r_quot {k : Nat} (hk : XInfixAt contCode k) (nd : Nat) (hnd : 112 ≤ nd
   have hqn : g.σi.store.decodeN (G4T.IbTargetMajorOf.hslotN g.xi.hs 11) = some ConLeche.quotName :=
     (hq x.fe g.σi.store g.xi.hs hrep.2.2.2.1).2
   have hacc : KAcc T.V x.S x.B g.xi := hmid.acc
-  have hBw : RdOK x.B (4 * g.xi.img.us.length) := RdOK.of_wr hacc.1.2.1
+  have hBw : RdOK x.B (4 * g.xi.img.us.length) := hacc.1.2.1
   have hHr : RdOK (s.regs.r14.toBitVec + 8236#64) 4 := by
     rw [h14']
     have h := hacc.2.2.2.1.sub 44 4 (by omega)

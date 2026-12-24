@@ -1,7 +1,5 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode
 import ConLecheX86.F2.Prove.UwL.Code
 
@@ -145,14 +143,5 @@ unfold_def__ef0:
 def codeUD : Program := d0 ++ d1 ++ d2 ++ d2k ++ d2c ++ d3 ++ d4 ++ d5 ++ d6 ++ d7 ++ d8 ++ d9
 
 def codeUWC : Program := ConLecheX86.F2.Prove.UwL.Code.code
-
-theorem code_eq_text : ConLecheX86.Text.Version14.fn.unfold_def =
-    codeUD ++ ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode.codeUA ++ codeUWC := by rfl
-
-/-- `unfold_whnf_c`'s blocks inside the text of the file. -/
-theorem uwc_at [X86WP.XHost] {k : Nat} (hk : X86WP.XInfixAt ConLecheX86.Text.Version14.fn.unfold_def k) :
-    ∃ k', X86WP.XInfixAt ConLecheX86.F2.Prove.UwL.Code.code k' := by
-  rw [code_eq_text] at hk
-  exact ⟨_, hk.append_right⟩
 
 end ConLecheX86.F2.Prove.F7.UnfoldCode

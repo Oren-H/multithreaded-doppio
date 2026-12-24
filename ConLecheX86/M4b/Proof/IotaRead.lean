@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.BlockTail
 public import ConLecheX86.M4b.Proof.Install
 public import ConLeche.Kernel.Inductives.IotaRead
@@ -50,11 +49,12 @@ private theorem GS_ir'.toCore {P env : Env} {fe : EnvV} {s s' : σ} (g : GS_ir' 
 private theorem GS_ir'.check {P env : Env} {fe : EnvV} {s s' : σ} (g : GS_ir' s s')
     (hc : CheckOK P env fe s) : CheckOK P env fe s' := (g.toCore hc).ok
 
-private theorem GS_ir'.of_grows {s : σ} {st' : Store} (hwf' : st'.WF)
+private theorem GS_ir'.of_grows {s : σ} {st' : Store} (hok : StateOK s) (hwf' : st'.WF)
     (hg : Kept.Grows (IndCtx.store s) st') : GS_ir' s (IndCtx.setStore s st') := by
   have e := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
+  refine ⟨⟨?_, ?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
   · rw [e]; exact hwf'
+  · rw [e]; exact hg.ext.ctx.trans hok.ctx
   · rw [e]; exact hg.ext
 
 private theorem mapM_option_cons_inv_ir' {α β : Type} {f : α → Option β} {x : α} {xs : List α}
@@ -392,7 +392,7 @@ private theorem intern_run_ir' {s s' : σ} {v : Node} {h : Handle} (hok : StateO
     subst hs₂
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hp
     have hst := (hI (σ := σ)).store_set s st'
-    refine ⟨GS_ir'.of_grows (intern_spec hok.wf hk hi).1 (Kept.intern_grows hok.wf hk hi), ?_⟩
+    refine ⟨GS_ir'.of_grows hok (intern_spec hok.wf hk hi).1 (Kept.intern_grows hok.wf hk hi), ?_⟩
     rw [hst]
 
 private theorem internBVarE_run_ir' {s s' : σ} {i : Nat} {h : Handle} (hok : StateOK s)
@@ -466,8 +466,8 @@ private theorem internFVarE_run_ir' {s s' : σ} {k : Nat} {ty : Handle} {tyP : E
     (hok : StateOK s) (ht : (IndCtx.store s).decodeE ty = some tyP)
     (hrun : (Ind.internFVarE k ty : AM σ Handle) s = .ok (h, s')) :
     GS_ir' s s' ∧ (IndCtx.store s').decodeE h = some (.fvar k tyP) := by
-  obtain ⟨hs, hi⟩ := intern_run_ir' hok (by simp only [Store.KidsOK, ht, Option.isSome_some]) hrun
-  exact ⟨hs, (mkFVar_spec hok.wf ht hi).2.2⟩
+  obtain ⟨hs, hi⟩ := intern_run_ir' hok (by simp only [Store.KidsOK, ht, Option.isSome_some]) (internFVarE_inv hrun).2
+  exact ⟨hs, (mkFVar_spec hok.ctx hok.wf ht ((mkFVar_eq (internFVarE_inv hrun).1).trans hi)).2.2⟩
 
 private theorem zeroLevel_run_ir' {s s' : σ} {u : Handle} (hok : StateOK s)
     (hrun : (Ind.zeroLevel : AM σ Handle) s = .ok (u, s')) :
@@ -646,7 +646,7 @@ private theorem liftFast_run_ir' {fuel n c : Nat} {s s' : σ} {e r : Handle} {E 
   unfold liftLooseBVarsFast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_ir' hrun
   obtain ⟨hwf', hg, hr⟩ := liftLBW_spec hok.wf he hf
-  refine ⟨GS_ir'.of_grows hwf' hg, ?_⟩
+  refine ⟨GS_ir'.of_grows hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 private theorem instantiate1Fast_run_ir' {fuel : Nat} {s s' : σ} {e v r : Handle} {E V : Expr}
@@ -657,7 +657,7 @@ private theorem instantiate1Fast_run_ir' {fuel : Nat} {s s' : σ} {e v r : Handl
   unfold instantiate1Fast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_ir' hrun
   obtain ⟨hwf', hg, hr⟩ := inst1W_spec hok.wf he hv hf
-  refine ⟨GS_ir'.of_grows hwf' hg, ?_⟩
+  refine ⟨GS_ir'.of_grows hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 private theorem instantiateLiftFast_run_ir' {fuel : Nat} {s s' : σ} {e r : Handle}
@@ -668,7 +668,7 @@ private theorem instantiateLiftFast_run_ir' {fuel : Nat} {s s' : σ} {e r : Hand
   unfold Ind.instantiateLiftFast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_ir' hrun
   obtain ⟨hwf', hg, hr⟩ := instLiftW_spec hok.wf he hvs hf
-  refine ⟨GS_ir'.of_grows hwf' hg, ?_⟩
+  refine ⟨GS_ir'.of_grows hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 /-! ### Lists of handles -/
@@ -1049,7 +1049,7 @@ private theorem lvlEq_run_ir' : ∀ (fuel : Nat) {P env : Env} {V : EnvV} {s s' 
     simp only [lvlEq] at hrun; exact absurd hrun (fun hc => AM.fail_ok hc)
   | fuel + 1, P, env, V, s, s', a, b, aP, bP, r, hk, ha, hb, hrun => by
     have hwf := (hI (σ := σ)).wf hk
-    have hok : StateOK s := ⟨hwf⟩
+    have hok : StateOK s := ⟨hwf, (hI (σ := σ)).ctx hk⟩
     rw [lvlEq_eq]
     simp only [lvlEq] at hrun
     have hbe := beq_decodeE hwf ha hb
@@ -2103,19 +2103,19 @@ private theorem listLvlEq_run_ir' : ∀ (as bs : List Handle) (asP bsP : List Ex
     simp only [denoteEList, Option.some.injEq] at ha hb; subst ha; subst hb
     simp only [Ind.listLvlEq] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
-    exact ⟨GS_ir'.refl ⟨(hI (σ := σ)).wf hk⟩, rfl⟩
+    exact ⟨GS_ir'.refl ⟨(hI (σ := σ)).wf hk, (hI (σ := σ)).ctx hk⟩, rfl⟩
   | [], b :: bs, asP, bsP, _, _, _, s, s', r, hk, ha, hb, hrun => by
     obtain ⟨y, ys, rfl, -, -⟩ := denoteEList_inv_ir' hb
     simp only [denoteEList, Option.some.injEq] at ha; subst ha
     simp only [Ind.listLvlEq] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
-    exact ⟨GS_ir'.refl ⟨(hI (σ := σ)).wf hk⟩, rfl⟩
+    exact ⟨GS_ir'.refl ⟨(hI (σ := σ)).wf hk, (hI (σ := σ)).ctx hk⟩, rfl⟩
   | a :: as, [], asP, bsP, _, _, _, s, s', r, hk, ha, hb, hrun => by
     obtain ⟨x, xs, rfl, -, -⟩ := denoteEList_inv_ir' ha
     simp only [denoteEList, Option.some.injEq] at hb; subst hb
     simp only [Ind.listLvlEq] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
-    exact ⟨GS_ir'.refl ⟨(hI (σ := σ)).wf hk⟩, rfl⟩
+    exact ⟨GS_ir'.refl ⟨(hI (σ := σ)).wf hk, (hI (σ := σ)).ctx hk⟩, rfl⟩
   | a :: as, b :: bs, asP, bsP, _, _, _, s, s', r, hk, ha, hb, hrun => by
     obtain ⟨x, xs, rfl, hx, hxs⟩ := denoteEList_inv_ir' ha
     obtain ⟨y, ys, rfl, hy, hys⟩ := denoteEList_inv_ir' hb

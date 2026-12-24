@@ -35,7 +35,7 @@ namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin
 noncomputable section
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.C16
 
-/-- A decoding expression handle is an expression node (DMV's `dec_nodes`, the second half). -/
+/-- A decoding expression handle is an expression node. -/
 theorem exprNode_of_decodeE {st : Store} {h : Handle} {E : Expr} (hd : st.decodeE h = some E) : ExprNode st h := by
   cases hv : st.viewE? h with
   | none => rw [Store.decodeE.eq_def, hv] at hd; cases hd

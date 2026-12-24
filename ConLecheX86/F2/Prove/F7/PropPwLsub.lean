@@ -233,7 +233,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPwLsub.code
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) (by omega)
   have hok := hrep.1
   obtain ⟨hu2, hu3, hc32, hus32, hspan⟩ := const_facts hok hvE hcN hvLs
-  have hB : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hbx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = x.a.h := zx32 hdi hh32
   have hr15lt := s.regs.r15.toBitVec.isLt
   simp only [Handle] at hdi hsi hh32 hu32 hspan hbx hc32 hus32

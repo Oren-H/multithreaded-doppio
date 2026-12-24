@@ -9,8 +9,7 @@ open ConLecheX86.F2.Prove.Kept (SX)
 namespace ConLecheX86.F2.Prove.Kept.SideGet
 
 theorem slot_SX (m : SideImg) (i : Nat) : (SX m).slot i = m.slot i := rfl
-theorem home_SX (m : SideImg) (h : Nat) : (SX m).home h = m.home h := rfl
-theorem walk_SX (m : SideImg) (y d : Nat) : (SX m).walk y d = m.walk y d := rfl
+theorem place_SX (m : SideImg) (h d : Nat) : (SX m).place h d = m.place h d := rfl
 
 /-- The low half as the X-map reads it is the side table's key. -/
 theorem lo32_key (m : SideImg) (i : Nat) : lo32 ((SX m).slot i) = m.key i := by
@@ -27,10 +26,10 @@ theorem zero_eq : (0 : BitVec 64) = 0#64 := rfl
 theorem findAux_SX (m : SideImg) (h : Nat) : ∀ f d, m.findAux h f d = (SX m).findAux h f d
   | 0, _ => rfl
   | f + 1, d => by
-    simp only [SideImg.findAux, XImg.findAux, walk_SX, home_SX, slot_SX, lo32_slot, zero_eq,
+    simp only [SideImg.findAux, XImg.findAux, place_SX, slot_SX, lo32_slot, zero_eq,
       findAux_SX m h f (d + 1)]
 
-theorem find_SX (m : SideImg) (h : Nat) : m.find h = (SX m).find h := findAux_SX m h m.n 0
+theorem find_SX (m : SideImg) (h : Nat) : m.find h = (SX m).find h := findAux_SX m h m.len 0
 
 /-- `get` on a miss of the probe. -/
 theorem get_none {m : SideImg} {h : Nat} (hf : (SX m).find h = none) : m.get h = 0 := by

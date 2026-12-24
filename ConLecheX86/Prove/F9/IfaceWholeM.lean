@@ -21,13 +21,17 @@ namespace ConLecheX86.Prove.F9.IfaceWholeM
 section
 variable [XHost] (O : Outer)
 
-/-- **The region's static access facts over the map** at `(S, B)` = (r14, r15): the work region from `S` (= W')
-holds `M.endB` bytes, writable; the arena base is `S + M.arena`. -/
 def AccW (M : LMap) (S B : BitVec 64) : Prop :=
-  WrOK S M.endB ∧ B = S + BitVec.ofNat 64 M.arena
+  (RdOK S M.endB ∧ WrOK S 4096 ∧ WrOK (S + BitVec.ofNat 64 M.ib) M.cIb ∧ WrOK (S + 56623104#64) (8 * 135168) ∧
+    WrOK (S + 58265664#64) 16 ∧ WrOK (S + BitVec.ofNat 64 (M.arena + 4 * M.arenaLimit)) (4 * (M.arenaWords - M.arenaLimit))) ∧
+    B = S + BitVec.ofNat 64 M.arena
 
-/-- **The pure part of the view over the map**; its last conjunct is the four tables' geometry, as in
-`IfaceWhole.PureW` (so that `PureW_full` stays `rfl` after the `WholeRep` rewrite). -/
+/-- From a region that may be written whole. -/
+theorem AccW.of_wr {M : LMap} {S B : BitVec 64} (h : WrOK S M.endB) (hib : M.ib + M.cIb ≤ M.endB) (hr : 58720272 ≤ M.endB)
+    (hl : M.arenaLimit ≤ M.arenaWords) (ha : M.arena + 4 * M.arenaWords ≤ M.endB) (hB : B = S + BitVec.ofNat 64 M.arena) : AccW M S B :=
+  ⟨⟨RdOK.of_wr h, fun j hj => h j (by omega), h.sub _ _ hib, h.sub 56623104 (8 * 135168) (by omega), h.sub 58265664 16 (by omega),
+    h.sub _ _ (by omega)⟩, hB⟩
+
 def PureW (M : LMap) (S B : BitVec 64) (σ : St) (g : DG O) : Prop :=
   ConLecheX86.Prove.View.WholeM.WholeRep M (fvW σ) g.w σ.rs ∧
     (AccW M S B → ConLecheX86.Prove.View.WholeM.WholeAcc M S B g.w) ∧ g.phi ≤ ConLecheX86.Prove.F7.fuelTop ∧
@@ -80,10 +84,15 @@ def ifaceWhole [XHost] (M : LMap) (O : Outer) {rd : Parse.LineReader} {room : Pa
   tagOf := declTag
   tag_byte _ _ _ h := ConLecheX86.Prove.F1.Decl.DeclAt.tag h
   Acc := AccW M
-  Live := RecLiveW
+  Live := fun σ _ r => RecLiveW σ r
   Grows := GrowsW O
   live_kind σ _ σ' _ r hl hg := L.live_kind σ σ' r hl hg.1
   basis_stable σ _ σ' _ r hl hg hk hb := L.basis_stable σ σ' r hl hg.1 hk hb
+  cur := fun _ => 0
+  CurOK := fun _ _ => True
+  cur_lt _ _ _ := Nat.two_pow_pos 32
+  cur_grows _ _ _ _ _ _ _ := trivial
+  cur_gate _ _ _ _ := rfl
   LoOK := LoOKW O
   lo_grows := lo_growsW O
   Inv := InvW O M
@@ -92,6 +101,5 @@ def ifaceWhole [XHost] (M : LMap) (O : Outer) {rd : Parse.LineReader} {room : Pa
 end ConLecheX86.Prove.F9.IfaceWholeM
 
 /-! ## The axioms of what this file adds -/
-
 
 /-! Axiom prints: bare in this commit; guarded from its build. -/

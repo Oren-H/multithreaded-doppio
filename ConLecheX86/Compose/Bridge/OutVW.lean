@@ -44,7 +44,7 @@ theorem tmOK_clear7 {M : TargetMajor} {w : List (BitVec 64)} (h : TmOK M w) :
     rw [e]
     exact hnnfs
 
-/-- **The composition's `OutV`**: the word-level reading of an OUT entry and its TMAJ (see the module note). -/
+/-- **The composition's `OutV`**: the word-level reading of an OUT entry and its TMAJ. -/
 def outVW : OutAll.OutV where
   cv g w0 _ := (BitVec.setWidth 32 w0).toNat = g.name ∧ (BitVec.setWidth 32 (w0 >>> 32)).toNat = g.type
   tm M w := TmOK M w

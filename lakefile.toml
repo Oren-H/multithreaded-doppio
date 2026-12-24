@@ -1,7 +1,7 @@
-# Leap: the theorem about the checker's binary, with every proof, as one Lake project.
-name = "leap"
+# Doppio: the theorem about the checker's binary, with every proof, as one Lake project.
+name = "doppio"
 version = "0.1.0"
-defaultTargets = ["Leap"]
+defaultTargets = ["Doppio"]
 # Most files of the proof have no `module` line, but import Kraken, whose files have one. Without this option Lake prints a warning about it for
 # every file above such an import, over and over.
 allowNonModules = true
@@ -23,12 +23,12 @@ rev = "e3f386afa3429c9cae6e8f1280710eb23a120683"
 
 # The headline theorem, the contract of the system calls, the start code's proof, the bytes of the binary.
 [[lean_lib]]
-name = "Leap"
-globs = ["Leap.+"]
+name = "Doppio"
+globs = ["Doppio.+"]
 needs = ["checkerText", "startText", "allowedList"]
 
 # The proofs about the checker's assembly.
-# These five libraries are compiled with Elab.async off, as they were when the proofs were made, and `Leap` without the option: with it Lean
+# These five libraries are compiled with Elab.async off, as they were when the proofs were made, and `Doppio` without the option: with it Lean
 # numbers some helpers that it makes itself (reg.match_2, reg.match_3) in another order.
 [[lean_lib]]
 name = "ConLecheX86"
@@ -50,7 +50,7 @@ leanOptions = { weak.Elab.async = false }
 # The rules for reasoning about assembly, and the definitions of the statement.
 [[lean_lib]]
 name = "X86WP"
-globs = ["X86WP.+"]
+globs = ["X86WP.*"]
 leanOptions = { weak.Elab.async = false }
 
 [[lean_lib]]

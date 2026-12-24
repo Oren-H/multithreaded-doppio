@@ -71,9 +71,6 @@ def ccvSig (nc : Nat) : ISig CcvA Unit where
 
 variable (T : TierI)
 
-def ccvIC (nc : Nat) : Contract (IArgs T CcvA) :=
-  ibC T (ccvSig nc) (fun x fe => T.I.checkConstantVal fe x.cv x.aO x.aR x.aS)
-
 /-! ## Small facts the F11 proofs share -/
 
 /-- The room's access facts at a higher top. -/

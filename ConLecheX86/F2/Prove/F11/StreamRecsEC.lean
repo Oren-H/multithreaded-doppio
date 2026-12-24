@@ -96,7 +96,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (n
   xcut (.loop ⟨0, a.σ, a.x, a.φ, a.rt⟩)
   · unfold LoopRegsE LoopRegs
     refine ⟨⟨?_, ?_, ?_, Nat.zero_le _, ?_, ?_, ?_, ?_, hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩,
-      by rw [← hsp]; exact hal, ConLecheX86.Prove.F11.StreamRecs.Done.zero _ _ _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+      by rw [← hsp]; exact hal, ConLecheX86.Prove.F11.StreamRecs.Done.zero _ _ _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
       Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩, rfl⟩
     · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
     · delta shRecs; simp
@@ -239,7 +239,7 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nc
         refine ⟨⟨htsp, ?_, ?_, show g.i + 1 ≤ _ by omega, h12, h13, h14, h15, ?_, hkept, hS, hB,
           ⟨s0, hs0, hargs, hacc⟩, hal, ConLecheX86.Prove.F11.StreamRecs.Done.step hlt hdone hM1, hrep1, ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo hgeo1, hka1,
           ⟨fun h e he => hext1.nodes h e (hext.nodes h e he), Nat.le_trans hext.top hext1.top,
-            hext1.cap.trans hext.cap⟩, Nat.le_trans hφ1 hφ,
+            hext1.cap.trans hext.cap, hext1.ctx.trans hext.ctx⟩, Nat.le_trans hφ1 hφ,
           ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk, Nat.le_trans hrt hrt1, hroom1⟩, Eq.trans hx1 henv⟩
         · show s.regs.rbx.toBitVec + 48#64 = _
           rw [hrbx, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
@@ -266,11 +266,5 @@ theorem sr_meets_codeE {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMo
   exact (cutsE T mode nc x R ra t).runs_label
     (fun | .entry => r_entryE T hk mode nc x R ra t | .loop g => r_loopE T hk mode nc hcv x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
-
-theorem ib_class_stream_recs_meets_env {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_stream_recs k) (mode : ConLeche.CheckMode) (nc : Nat)
-    (hcv : (ccvEC T nc).Meets 0 (Kraken.Labels.label! "check_constant_val")) :
-    (srEC T mode nc).Meets 0 (Kraken.Labels.label! "ib_class_stream_recs") :=
-  sr_meets_codeE T (code_eq_text ▸ hk) mode nc hcv
 
 end ConLecheX86.F2.Prove.F11.StreamRecs.EC

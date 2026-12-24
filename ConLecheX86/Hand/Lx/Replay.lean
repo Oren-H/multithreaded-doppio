@@ -39,7 +39,7 @@ theorem addNode2_keeps {s : Store} {v : Node} (hb : NodesBelowTop s) (hidx : s.i
       (addNode2 s v).index[v]? = some (placeU s.top v) := by
   have hp := top_le_place s.top v
   have hu := Node.units_pos v
-  refine ⟨?_, ⟨⟨?_, ?_, rfl⟩, ?_⟩, ?_⟩
+  refine ⟨?_, ⟨⟨?_, ?_, rfl, rfl⟩, ?_⟩, ?_⟩
   · intro g e he
     rw [addNode2_nodes] at he
     show (g : Nat) < placeU s.top v + v.units
@@ -222,6 +222,15 @@ theorem substLWF2_replay_aux {ks us : List Handle} :
       refine ⟨hb, KeepsIndex.refl _, fun st1 st2 hk hw1 hx hw2 => ?_⟩
       have hx02 : Ext s st2 := hk.1.trans hx
       rw [substLWF2.eq_def, lp_hasLP_ext hx02 (node?_of_viewL hv), ite_eq_right hcut, hx02.viewL? hv]
+
+/-- `lvl_subst`'s model replays on a grown store. -/
+theorem substLWF2_replay {st st1 st2 : Store} {ks us : List Handle} {u u' : Handle} (hwf : st.WF2)
+    (hd : (st.decodeL u).isSome)
+    (hs : substLWF2 st ks us u = some (u', st1)) (hg : Grown st1 st2) :
+    substLWF2 st2 ks us u = some (u', st2) := by
+  obtain ⟨U, hU⟩ := Option.isSome_iff_exists.mp hd
+  exact (substLWF2_replay_aux U u st u' st1 (nodesBelowTop_of_WF2 hwf) hU hs).2.2 st1 st2
+    (KeepsIndex.refl _) hg.1 hg.2.2 hg.2.1
 
 /-- The list form of `substLWF2_replay_aux`. -/
 theorem substLsWF2_replay_aux {ks us : List Handle} :
@@ -589,6 +598,9 @@ theorem walk_grow : ∀ (h : Handle) (s : ILPS) (r : Handle) (s1 : ILPS),
         obtain ⟨ty', sA⟩ := p1
         rw [h1] at ho
         simp only at ho
+        split at ho
+        case isFalse => cases ho
+        rename_i hix
         obtain ⟨w1, x1, d1, t1⟩ := instLPEnterTF2_grows hwf hl kt ht h1
         obtain ⟨-, x3, -, -⟩ := lp_fin (Ext.refl _) w1 t1 ho d1
         obtain ⟨hi', htab⟩ := internF2_inv ho
@@ -596,7 +608,7 @@ theorem walk_grow : ∀ (h : Handle) (s : ILPS) (r : Handle) (s1 : ILPS),
         have ei : ({ st := st2, tab := sA.tab } : ILPS).internF2 (.fvar idx ty') =
             some (r, { st := st2, tab := sA.tab }) :=
           internF2_of (internE2_replay w1 hi' hg)
-        rw [go_fvar_run (s := { st := st2, tab := s.tab }) hm hv2 hty e1 ei, put_eq h r htab]
+        rw [go_fvar_run (s := { st := st2, tab := s.tab }) hm hv2 hty hix e1 ei, put_eq h r htab]
     · cases hrun
   | app f a =>
     obtain ⟨kf, ka⟩ := kids_app hwf.toWF hv
@@ -905,6 +917,9 @@ theorem walk_main : ∀ (h : Handle) (s : ILPS) (r : Handle) (s1 : ILPS),
           obtain ⟨ty', sA⟩ := p1
           rw [h1] at ho
           simp only at ho
+          split at ho
+          case isFalse => cases ho
+          rename_i hix
           obtain ⟨w1, x1, d1, q1⟩ := instLPEnterTF2_grows hwf hl kt hT h1
           obtain ⟨w3, x3, -, -⟩ := lp_fin (Ext.refl _) w1 q1 ho d1
           obtain ⟨hi', htab⟩ := internF2_inv ho
@@ -913,7 +928,7 @@ theorem walk_main : ∀ (h : Handle) (s : ILPS) (r : Handle) (s1 : ILPS),
           · rw [htab]; exact r1.grow (lvOK_ext x1 hl) ⟨w1, w3, x3⟩
           · obtain ⟨tA, eA⟩ := c1 t2 h2
             exact ⟨_, go_fvar_run (s := { st := s.st, tab := t2 }) (s1 := { st := sA.st, tab := tA })
-              (s2 := { st := s2.st, tab := tA }) hm2 hv hty eA (internF2_of (s := { st := sA.st, tab := tA }) hi')⟩
+              (s2 := { st := s2.st, tab := tA }) hm2 hv hty hix eA (internF2_of (s := { st := sA.st, tab := tA }) hi')⟩
       · cases hrun
     | app f a =>
       obtain ⟨kf, ka⟩ := kids_app hwf.toWF hv

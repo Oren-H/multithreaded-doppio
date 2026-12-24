@@ -6,8 +6,7 @@ open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Link X86WP.Heap X86WP.Mech X86WP.Loop ConLeche
 open ConLecheX86.Prove.Store (ArenaOK2 FieldsOK2 tagOf pack fld)
-open ConLecheX86.Prove.F10.B3 (rd_lp rd_tag rd_fields rd_live node_of_decodeL node_of_decodeLs pack_lo32
-  pack_hi32)
+open ConLecheX86.Prove.F10.B3 (node_of_decodeL node_of_decodeLs pack_lo32)
 open ConLecheX86.F2.Prove.F9.PinEq.Eql (setz_val beq_bv beq_n any2 any_absorb ret_mem below8 sub_sub8
   toNat_subk ce_rsp ac_eq not_ult rd_tag2 rd_tag2q rd_lp2 rd_fields2)
 open X86WP (XHost XInfixAt)
@@ -436,10 +435,5 @@ theorem pin_eqll_meetsX_code {k : Nat} (hk : XInfixAt code k)
     (fun | .entry => r_entry hk x R ra t | .loop i vi vr vp vc => r_loop hk hl x R ra t i vi vr vp vc)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl⟩, hal, hargs, hacc,
       by simpa using hstk.1⟩ hmem
-
-theorem pin_eqll_meetsX {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pin_eq k)
-    (hl : (ConLecheX86.Prove.F9.Exh.exh ConLecheX86.F2.Prove.F9.PinEq.RO.eqlC).Meets 0 (Kraken.Labels.label! "pin_eql")) :
-    (exh eqllC).Meets 0 (Kraken.Labels.label! "pin_eqll") :=
-  pin_eqll_meetsX_code (code_eq_text ▸ hk) hl
 
 end ConLecheX86.F2.Prove.F9.PinEq.RO.Eqll

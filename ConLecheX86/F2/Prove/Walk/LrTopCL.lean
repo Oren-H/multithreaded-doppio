@@ -16,7 +16,7 @@ variable [XHost]
 
 /-- **The contract of `inst_lr` over the kept answers.** -/
 noncomputable def topCL (V : Tables2) (g : TblImg) (fe : EnvV) (dm dd : Nat) : Contract (Lr.TopArgs (imL V g fe)) :=
-  { Lr.topC (imL V g fe) 232 dm dd with
-    args := fun x t => (Lr.topC (imL V g fe) 232 dm dd).args x t ∧ (x.e.n = 0 → fe.base.findH x.st x.cn = some x.c) ∧ x.ks.length < 2 ^ 32 }
+  { Lr.topC (imL V g fe) Lr.topFl dm dd with
+    args := fun x t => (Lr.topC (imL V g fe) Lr.topFl dm dd).args x t ∧ (x.e.n = 0 → fe.base.findH x.st x.cn = some x.c) ∧ x.ks.length < 2 ^ 32 }
 
 end ConLecheX86.F2.Prove.Walk.LrTop

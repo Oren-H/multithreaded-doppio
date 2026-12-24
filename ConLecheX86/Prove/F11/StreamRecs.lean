@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F11.G4Callees
 import ConLecheX86.Prove.F11.G2.Forms
-import ConLecheX86Text.F11Gen1
 import ConLecheX86.M4b.GenRec
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser

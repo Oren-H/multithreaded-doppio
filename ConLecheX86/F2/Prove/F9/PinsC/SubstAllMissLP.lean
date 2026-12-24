@@ -72,7 +72,7 @@ theorem r_miss_let {k : Nat} (hk : XInfixAt code k) (T : Tables2) (N : Nat)
   obtain ⟨e0, e8, e16, e24, e32, e36, e40, e48, e56⟩ := fr_addr hsp
   have hwf := hq.img.wf
   have he32 : x.a.e < 2 ^ 32 := by obtain ⟨ent, hent⟩ := hen; exact lt32_of_ent hwf hent
-  have hsl : x.x.lo.toNat + 1048576 ≤ x.x.lim.toNat := hq.slack
+  have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
   have h56 : x.x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 56) h56
   have e56' : t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec := by rw [hsp]
@@ -135,7 +135,7 @@ theorem r_miss_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) (N : Nat)
   obtain ⟨e0, e8, e16, e24, e32, e36, e40, e48, e56⟩ := fr_addr hsp
   have hwf := hq.img.wf
   have he32 : x.a.e < 2 ^ 32 := by obtain ⟨ent, hent⟩ := hen; exact lt32_of_ent hwf hent
-  have hsl : x.x.lo.toNat + 1048576 ≤ x.x.lim.toNat := hq.slack
+  have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
   have h56 : x.x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 56) h56
   have e56' : t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec := by rw [hsp]

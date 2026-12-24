@@ -2,22 +2,16 @@ import ConLecheX86.F2.Prove.PinsC16.DumpLemmas
 import ConLecheX86.Prove.Pins.Lit
 import ConLecheX86.F2.Prove.Store.GenMakers2
 import ConLecheX86.Prove.Store.WordsAt
-import ConLecheX86Text.F2
 import X86WP.Rules.Window
 import Kraken.X64.Parser
 import ConLecheX86.Prove.Pins.Spec
-import ConLecheX86.Prove.Pins.OpSpec
 import ConLecheX86.Prove.Pins.Lines
 import ConLecheX86.Prove.Pins.StrSpec
 import ConLecheX86.Prove.Pins.Str
-import ConLecheX86.Prove.F1.Line
-import ConLecheX86.Prove.F1.ValBase
-import ConLecheX86Text.Pins1b
 import ConLecheX86.Prove.Store.BvarView
 import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.Prove.Store.GenMakers
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
-import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.View
 import ConLecheX86.F2.Prove.PinsC16.OpSpec
@@ -28,8 +22,6 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Repair3
-import ConLecheX86.F2.Prove.F7.MajorIsProof
-import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.GenMade2
 import ConLecheX86.F2.Store.HotLemmas2
 import ConLecheX86.F2.Store.InternC2Core
@@ -47,7 +39,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 namespace ConLecheX86.F2.Prove.PinsC16.Dump
 open_if_ns ConLecheX86.Prove.PinsC16.Dump
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive DumpAcc DumpArgs DumpCells DumpCellsV DumpG DumpKeep DumpOK EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes OpArgs OpRes PinTabs PinTabsAcc ReadsOp StoreEnvOK TabDec VarArgs VarRes dumpCells_env envOK_of_dump envOf opBlock pnBlobC pnDumpC pnEntryC pnIdnameC pnOpC pnVariantC pnVariantEC pnVariantEC_meets_pnVariantC
+open ConLecheX86.Prove.Pins hiding DeclLive DumpArgs DumpG DumpKeep DumpOK EntArgs Env EnvCells PinTabs PinTabsAcc StoreEnvOK TabDec VarArgs
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 variable [XHost]
@@ -433,7 +425,8 @@ theorem step_op {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
   case hargs =>
     simp only [pnOpC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨hdi, ?_, hdx, hcx, hj, endInv_bx x hc hargs.2.2.2.2.1 (by have := hargs.2.2.2.1; omega),
-      hS.1, hS.2.1, envOK_of_dump hS.2.2.2.2.1 hargs.2.2.2.2.2.2.2.2.1, hrl, hrp.1⟩
+      hS.1, hS.2.1, envOK_of_dump hS.2.2.2.2.1 hargs.2.2.2.2.2.2.2.2.1, hrl, hrp.1,
+      by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := hargs.2.2.2.1; omega⟩
     rw [hsi, ConLecheX86.Prove.PinsC16.Dump.off_add2, Nat.add_sub_cancel' hc]
   case hacc =>
     simp only [pnOpC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]

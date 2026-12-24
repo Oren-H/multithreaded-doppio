@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Supply.ArmsAtMap
 import ConLecheX86.F2.Compose.Values.F9PinsGeoMClosed
@@ -11,6 +11,9 @@ import ConLecheX86.F2.Compose.Placed3.Part1
 import ConLecheX86.F2.Compose.Placed3.Part2
 import ConLecheX86.F2.Compose.Placed3.Part3
 import ConLecheX86.F2.Compose.Placed3.Tied
+import ConLecheX86.F2.Compose.Supply.ArmsAtMapText
+import ConLecheX86.F2.Prove.F9.PinsC.ByteEnvMeetsText
+import ConLecheX86.F2.Prove.PinsC16.Compose.Values.F9PinsText
 
 open Kraken.X64
 
@@ -32,8 +35,8 @@ namespace ConLecheX86.F2.Compose.Supply.ByteOpAt
 
 set_option maxRecDepth 100000 in
 /-- The routine's place in the text. -/
-theorem pl_byte_op_certify : ConLecheX86.Text.Version14.fn.byte_op_certify <:+: ConLecheX86.Text.Version14.code := by
-  delta ConLecheX86.Text.Version14.code
+theorem pl_byte_op_certify : ConLecheX86.Text.Version26.fn.byte_op_certify <:+: ConLecheX86.Text.Version26.code := by
+  delta ConLecheX86.Text.Version26.code
   infix_tree
 
 variable [XHost]
@@ -70,7 +73,7 @@ theorem byteOp_geo {d : Nat} {e : Int64}
   byteOp_restrict (AWM M O L) (GeoAtM M O L) (geoAt_growsM M O L) (geo_allM M O L) h
 
 /-- **`byte_op_certify` at the composition's view**, its callees' contracts at every view of the store's tables. -/
-theorem byteOp_geoWM {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.byte_op_certify k)
+theorem byteOp_geoWM {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.byte_op_certify k)
     (hP : ∀ i0, PinsCIR (AGM M O L i0) (TG i0))
     (hBA : ∀ i0, (byteArrC (TG i0)).Meets 0 (Kraken.Labels.label! "byte_arr_ok"))
     (hNL : ∀ i0, (natLitC (TG i0)).Meets 0 (Kraken.Labels.label! "nat_lit_ok"))
@@ -90,7 +93,7 @@ theorem byteOp_geoWM {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.byte
 end Whole
 
 /-- **`byte_op_certify` at the arms' table of a map, for a host that holds the text.** -/
-theorem byteOp_at {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro] (P : MapAt) (n : Nat)
+theorem byteOp_at {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro] (P : MapAt) (n : Nat)
     (hBA : ∀ i0, (byteArrC (TG i0)).Meets 0 (Kraken.Labels.label! "byte_arr_ok"))
     (hNL : ∀ i0, (natLitC (TG i0)).Meets 0 (Kraken.Labels.label! "nat_lit_ok"))
     (hLN : ∀ i0, (litNameC (TG i0)).Meets 0 (Kraken.Labels.label! "lit_name_ok"))
@@ -109,7 +112,7 @@ theorem byteOp_at {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro] (P 
 
 section Host
 
-variable {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+variable {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
 
 include ro in
 /-- `env_find` at a host of the text. -/
@@ -159,6 +162,7 @@ include ro in
 /-- `subst_const0` at a host of the text, at every view of the store's tables. -/
 theorem subst_const0_host (i0 : StoreTImg) :
     (substConst0C (TG i0)).Meets 0 (Kraken.Labels.label! "subst_const0") := by
+  haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F9PinsC1_subst_const0
   obtain ⟨_, hkM⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_app
   obtain ⟨_, hkPj⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_proj

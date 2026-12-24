@@ -18,7 +18,7 @@ def pairLogAt (mx inLen : Nat) : Nat := max C_PAIR_MINLOG (min mx (clog2 (inLen 
 def initAt (M : LMap) (st : Store) (inLen : Nat) : RState :=
   { store := st, sideLog := sideLogAt M.sideMaxLog inLen, xLog := xLogAt M.xmapMaxLog inLen,
     pairLog := pairLogAt M.pairMaxLog inLen, localLog := localLogOfF2 inLen, xRecLim := M.cXrec,
-    hm := ConLecheX86.Model.HmSt.entry M.cXstk }
+    hm := ConLecheX86.Model.HmSt.entry M.cXstk, strict := false }
 
 /-- The three maxLogs are at least the MINLOG rows, in both maps. -/
 structure LMap.LogsOK (M : LMap) : Prop where
@@ -56,5 +56,14 @@ end
 theorem initAt_hm (M : LMap) (st : Store) (inLen : Nat) : (initAt M st inLen).hm = ConLecheX86.Model.HmSt.entry M.cXstk := rfl
 
 theorem initAt_store (M : LMap) (st : Store) (inLen : Nat) : (initAt M st inLen).store = st := rfl
+
+/-- The openings' question is off at the entry. -/
+theorem initAt_strict (M : LMap) (st : Store) (inLen : Nat) : (initAt M st inLen).strict = false := rfl
+
+/-- No name is given at the entry. -/
+theorem initAt_opened (M : LMap) (st : Store) (inLen : Nat) : (initAt M st inLen).opened = [] := rfl
+
+/-- No depth is noted at the entry. -/
+theorem initAt_lows (M : LMap) (st : Store) (inLen : Nat) : (initAt M st inLen).lows = [] := rfl
 
 end ConLecheX86.F2.Prove.F0.LayoutMap

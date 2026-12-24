@@ -51,11 +51,6 @@ theorem lmGetC_pre (x : Args) (t : MachineData) :
     lmGetC.pre x t = (LCells t.regs.r14.toBitVec x.l ∗
       ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen)) := rfl
 
-theorem lmGetC_post (x : Args) (t s : MachineData) :
-    lmGetC.post x t s = (⌜s.regs.rax.toBitVec.toNat = x.l.get x.sid x.h⌝ ∗
-      (LCells t.regs.r14.toBitVec x.l ∗
-        ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen))) := rfl
-
 end LmGet
 
 end ConLecheX86.Prove.Kept

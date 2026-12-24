@@ -164,7 +164,7 @@ theorem r_imax1 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
   obtain ⟨hok, hvok, hls, hlim, -, hu⟩ := hargs
   obtain ⟨hsa, hva, hst⟩ := hacc
   simp only [simpC, lvC, MachineData.noMem] at hst hu hsa hva
-  have hlim' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim
+  have hlim' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim
   have ⟨hr48, hw48⟩ := StackArea.guard (slack := 48) hst (by omega)
   have hsN : s.regs.rsp.toBitVec.toNat + 40 = t.regs.rsp.toBitVec.toNat := by
     have h2 := hst.2.1
@@ -184,11 +184,11 @@ theorem r_imax1 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
   obtain ⟨vb, hvb⟩ := viewL_some_of_decodeL hdb
   obtain ⟨hlenb, htagb, hfob⟩ := ConLecheX86.F2.Prove.Lvl.Zeroness.lnode hwf2 har2 hvb
   have hsa2 : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec img₂ :=
-    StoreAcc2.of_geom hsa hP.grow.len hP.grow.tabs
+    StoreAcc2.of_geom hsa hP.grow.len hP.grow.tabs hP.grow.keep
   simp only [SMem, LCells, StoreCells2]
   rw [← h14, ← h15]
   rw [← h14, ← h15] at hsa2
-  have hrB : RdOK s.regs.r15.toBitVec (4 * img₂.us.length) := RdOK.of_wr hsa2.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * img₂.us.length) := hsa2.2.1
   have hjb : s.regs.rsi.toBitVec.toNat < img₂.us.length := by omega
   have hj13 : s.regs.r13.toBitVec.toNat + 3 < img₂.us.length := by omega
   have hXb := tag8 (us := img₂.us) hsi hsb32 htagb
@@ -349,7 +349,7 @@ theorem r_imax2 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
   obtain ⟨hok, hvok, hls, hlim, -, hu⟩ := hargs
   obtain ⟨hsa, hva, hst⟩ := hacc
   simp only [simpC, lvC, MachineData.noMem] at hst hu hsa hva
-  have hlim' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim
+  have hlim' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim
   have ⟨hr48, hw48⟩ := StackArea.guard (slack := 48) hst (by omega)
   have hsN : s.regs.rsp.toBitVec.toNat + 40 = t.regs.rsp.toBitVec.toNat := by
     have h2 := hst.2.1
@@ -376,7 +376,7 @@ theorem r_imax2 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n : Nat)
   case hacc =>
     simp only [ConLecheX86.F2.Prove.Store.mkLIMaxVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [h14, h15]
-    exact ⟨StoreAcc2.of_geom hsa hP.grow.len hP.grow.tabs, hP.tacc, trivial⟩
+    exact ⟨StoreAcc2.of_geom hsa hP.grow.len hP.grow.tabs hP.grow.keep, hP.tacc, trivial⟩
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     have e : s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 0 - (t.regs.rsp.toBitVec - 48#64) = 0#64 := by

@@ -9,7 +9,7 @@ open ConLecheX86.Prove.F5c
 open ConLecheX86.Prove.Walk (aWords StampsLe)
 open ConLecheX86.F2.Prove.F5c.Lift.Ilp
 open ConLecheX86.F2.Prove.F5c.Lift.Ilp.LX2 (lends_ownX lxb_fit pure_of_sat pure_swap keptX)
-open ConLecheX86.Hand.Lx (LXArgs ilpXC LxPairs LxOK LxCells LxAcc oOvlN oLxBase lxWordsN)
+open ConLecheX86.Hand.Lx (LXArgs ilpXC LxPairs LxName LxOK NaOK LxCells LxAcc oOvlN oLxBase lxWordsN)
 open ConLecheX86.Hand.Kept
 
 namespace ConLecheX86.F2.Prove.F5c.Lift.IlpM.LX2M
@@ -39,7 +39,7 @@ def ilFrameX (S : BitVec 64) (x : F7.KImg (VW M L)) (φ : Nat) (e : Bool) : SepP
     T1MCells S x.kept.t1m ∗ T2MCells S x.kept.t2m ∗ ((S + 3840#64) ↦₆₄ x.kept.irK48) ∗
     ConLecheX86.F2.Prove.Kept.MemoTable.tblCells S x.kept.mem ∗ ((S + 640#64) ↦₆₄ x.kept.mem.zmask) ∗
     FrLpu.cells S x.kept.mem.fr.lpu ∗ FrWsc.cells S x.kept.mem.fr.wsc ∗ FrLlq.cells S x.kept.mem.fr.llq ∗
-    FrPwm.cells S x.kept.mem.fr.pwm ∗ FrXs.cells S x.kept.mem.fr.xs
+    FrPwm.cells S x.kept.mem.fr.pwm ∗ FrXs.cells S x.kept.mem.fr.xs ∗ FrCtx.cells S x.kept.mem.fr.ctx ∗ FrAsk.cells S x.kept.mem.fr.ask ∗ FrHome.cells S x.kept.mem.fr.home ∗ FrLater.cells S x.kept.mem.fr.later
 
 /-- **The memory**: `S + 536` read-only, the lent cells and the knot's rest are the native memory of
 `inst_lparams_x` (at the view `NV.tv P`) and the frame. -/
@@ -69,7 +69,8 @@ def ghostX (P : StoreTImg → Store → StoreImg2 → StoreTImg → Prop) (a : F
     LXArgs (NV.tv (P a.x.tv)) :=
   { st := a.σ.store, img := a.x.img, vi := a.x.tv, L := lists a.x.env a.a, n := a.a.n, ws := a.x.kept.walk,
     wbase := a.x.kept.wb, gen := a.x.kept.gen, lim := a.lim, lo := a.lo,
-    lxb := FrLx.lxBase a.S, lxws := a.x.kept.mem.fr.lx.lxws, ovl := BitVec.ofNat 64 a.x.env.n, us := us }
+    lxb := FrLx.lxBase a.S, lxws := a.x.kept.mem.fr.lx.lxws, ovl := BitVec.ofNat 64 a.x.env.n, us := us,
+    nmOf := FrLx.nmOf a.fe.base a.σ.store }
 
 /-- The pairs clause of `ilpXC` at the ghost, from the knot's registers' clause and its pairs clause. -/
 theorem pairs_ofX (P : StoreTImg → Store → StoreImg2 → StoreTImg → Prop) (a : F7.KArgs (VW M L) ILA) {us : Nat}
@@ -77,8 +78,10 @@ theorem pairs_ofX (P : StoreTImg → Store → StoreImg2 → StoreTImg → Prop)
     (hnle : a.x.env.n ≤ COVL)
     (hpr : a.x.env.n = 0 → a.a.n = 0 ∨ ∃ q us' : Nat, a.a.ks = .env a.x.env.eb q ∧ a.a.vs = .arena (us' + 4) ∧
       1 ≤ q ∧ us' ≠ 0 ∧ q + a.a.ksL.length ≤ 2 * a.x.env.et ∧
-      u32Of (a.x.env.ews.take a.x.env.et) (q - 1) = a.a.ksL.length ∧ a.a.n < 2 ^ 32) :
-    (ghostX M L P a us).ovl = 0#64 → LxPairs (ghostX M L P a us) ∨ (ghostX M L P a us).n = 0 := by
+      u32Of (a.x.env.ews.take a.x.env.et) (q - 1) = a.a.ksL.length ∧ a.a.n < 2 ^ 32)
+    {r : BitVec 64} (hnm : a.x.env.n = 0 → a.a.n = 0 ∨ (r ≠ 0#64 ∧ ∃ L, FrLx.nmOf a.fe.base a.σ.store r.toNat = some L ∧
+      a.a.n ≤ L.length ∧ L.take a.a.n = a.a.ksL.take a.a.n)) :
+    (ghostX M L P a us).ovl = 0#64 → (LxPairs (ghostX M L P a us) ∧ LxName (ghostX M L P a us) r) ∨ (ghostX M L P a us).n = 0 := by
   intro h0
   have he0 : a.x.env.n = 0 := by
     have h1 : (BitVec.ofNat 64 a.x.env.n).toNat = 0 := by
@@ -98,7 +101,7 @@ theorem pairs_ofX (P : StoreTImg → Store → StoreImg2 → StoreTImg → Prop)
         omega
       subst hu
       left
-      refine ⟨?_, hls0, hus1, hus0, Nat.pos_of_ne_zero hn0, hn32⟩
+      refine ⟨⟨?_, hls0, hus1, hus0, Nat.pos_of_ne_zero hn0, hn32⟩, (hnm he0).resolve_left hn0⟩
       show uloc a.x.env a.a.vs = _
       rw [hvs0]; rfl
 
@@ -113,7 +116,7 @@ theorem lift_coreX (a : F7.KArgs (VW M L) ILA) (hrep : F7.KRep (VW M L) a.fe a.x
     (hok' : StoreImgOK2 st' img') (htok' : View.wT.ok st' img' vi')
     (hss : F7.StoreStep2 a.σ.store st' a.x.img img')
     (hwl : ws'.length = aWords) (hst : StampsLe gen' ws') (hG : View.wTGeom a.x.tv vi')
-    (hlx : LxOK st' (FrLx.lxBase a.S) lxws') :
+    (hlx : LxOK st' (FrLx.lxBase a.S) lxws') (hna : NaOK (FrLx.nmOf a.fe.base a.σ.store) (FrLx.lxBase a.S) lxws') :
     Red.instLPHF2 a.a.ksL a.a.vsL a.a.h a.σ = .ok (rax, { a.σ with store := st' }) ∧ LiveE st' rax ∧
       F7.KRep (VW M L) a.fe (ximgX M L a.S a.x img' vi' gen' ws' lxws') { a.σ with store := st' } ∧
       F7.KGeom (VW M L) a.x (ximgX M L a.S a.x img' vi' gen' ws' lxws') ∧ a.σ.store.Ext st' := by
@@ -122,14 +125,15 @@ theorem lift_coreX (a : F7.KArgs (VW M L) ILA) (hrep : F7.KRep (VW M L) a.fe a.x
   have r5' : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 a.fe img'
       (ConLecheX86.F2.Prove.F5c.Lift.IlpM.keptW' a.x.kept gen' ws') { a.σ with store := st' } := r5
   have hof : FrLx.OK a.fe { a.σ with store := st' } ⟨lxws', FrLx.lxBase a.S⟩ := FrLx.OK.of_lx hlx hok'.wf2
+    (hna.mono (FrLx.nmOf_ext hext.nodes fun n _ => congrArg (fun d => d.getD n 0) hss.2.2.1))
   have hk' : View.KeptOKW L2 a.fe a.x.img a.x.kept a.σ := hrep.2.2.2.2.1
   refine ⟨hlp, hlive, ⟨r1, r2, r3, r4, ⟨{ r5'.1 with },
     { r5'.2 with mem := ⟨r5'.2.mem.1, r5'.2.mem.2.1, hof, r5'.2.mem.2.2.2⟩ }⟩⟩, ?_, hext⟩
-  obtain ⟨gl, -, gt, gtabs⟩ := hss.1
-  exact ⟨⟨gl, gt, gtabs⟩, hG, rfl, rfl,
+  obtain ⟨gl, -, gt, gtabs, gkeep⟩ := hss.1
+  exact ⟨⟨gl, gt, gtabs, gkeep⟩, hG, rfl, rfl,
     ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hwl.trans hk'.walkLen.symm, rfl, rfl, rfl, rfl, rfl,
       rfl, rfl, ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, FrLpu.Same.refl _, trivial, FrWsc.Same.refl _,
-        FrLlq.Same.refl _, FrPwm.Same.refl _, FrXs.Same.refl _⟩⟩⟩
+        FrLlq.Same.refl _, FrPwm.Same.refl _, FrXs.Same.refl _, FrCtx.Same.refl _, FrAsk.Same.refl _, FrHome.Same.refl _, FrLater.Same.refl _⟩⟩⟩
 
 /-! ## The contracts of the steps -/
 
@@ -155,8 +159,8 @@ theorem lift_nativeGX {nd : Nat} (hnd : 48 ≤ nd)
   refine Contract.Meets.refine
     (ConLecheX86.F2.Prove.F5c.Lift.IlpM.sigC_meets (c := fun i0 => ilpXC (NV.tv (P i0))) hn) ?_
   intro a t m R hargs hacc hmem
-  obtain ⟨⟨hr14, hr15, ⟨⟨⟨hrdi, hrsi, hrdx, hrcx, hdecL⟩, hdecE⟩, us0, hvs0, hls0, hus0⟩, hrep, -, -, hlim, hneed⟩,
-    ⟨hks, hvs⟩, hpr⟩ := hargs
+  obtain ⟨⟨⟨hr14, hr15, ⟨⟨⟨hrdi, hrsi, hrdx, hrcx, hdecL⟩, hdecE⟩, us0, hvs0, hls0, hus0⟩, hrep, -, -, hlim, hneed⟩,
+    ⟨hks, hvs⟩, hpr⟩, hnm⟩ := hargs
   obtain ⟨⟨hsA, htA, heA, -, hkA⟩, ⟨hxa1, hxa2⟩, hsa⟩ := hacc
   have hrep0 := hrep
   obtain ⟨hok, htok, henv, -, hk⟩ := hrep0
@@ -193,7 +197,7 @@ theorem lift_nativeGX {nd : Nat} (hnd : 48 ≤ nd)
     have hlive := live_of_dec hdecE
     refine ⟨⟨hok, hF.enter htok henv'.decls, ⟨rfl, holds_uloc henv'.rep hks, holds_uloc henv'.rep hvs, hdecL,
       by simp [ghostX, lists]⟩, hk'.walkLen, hwrap, hk'.stamps⟩, ⟨?_, ?_, hrdx⟩, ?_, ?_, ⟨hlim, ?_⟩, hlxOK,
-      lxb_fit hxA.2, pairs_ofX M L P a hvs0 hls0 hus0 henv'.rep.n_le hpr⟩
+      lxb_fit hxA.2, pairs_ofX M L P a hvs0 hls0 hus0 henv'.rep.n_le hpr hnm, FrLx.OK.na hfx htie⟩
     · exact hrdi.trans (addr_uloc a.x.env _ _ a.a.ks).symm
     · exact hrsi.trans (addr_uloc a.x.env _ _ a.a.vs).symm
     · show t.noMem.regs.rcx.toBitVec.toNat < 2 ^ 32
@@ -224,10 +228,10 @@ theorem lift_nativeGX {nd : Nat} (hnd : 48 ≤ nd)
       Entails.sepExists_elim fun gen' => Entails.sepExists_elim fun ws' => Entails.sepExists_elim fun lxws' => ?_
     refine Entails.trans (Entails.of_eq (sepConj_assoc _ _ _)) (Entails.pure_left fun hP => ?_)
     rw [hrcx] at hP
-    obtain ⟨hrun, hok', hv', -, hss, hwl, hst, hlx'⟩ := hP
+    obtain ⟨hrun, hok', hv', -, hss, hwl, hst, hlx', hna'⟩ := hP
     obtain ⟨htok', hG⟩ := hF.leave hv'
     obtain ⟨hlp, hlive', hrep', hgeom, hext⟩ :=
-      lift_coreX M L a hrep hdecL hdecE hrun hok' htok' hss hwl hst hG hlx'
+      lift_coreX M L a hrep hdecL hdecE hrun hok' htok' hss hwl hst hG hlx' hna'
     simp only [ilQ', sepExists_sepConj_left]
     refine Entails.sepExists_right s.regs.rax.toBitVec.toNat (Entails.sepExists_right { a.σ with store := st' }
       (Entails.sepExists_right (ximgX M L a.S a.x img' vi' gen' ws' lxws') (Entails.sepExists_right a.φ ?_)))

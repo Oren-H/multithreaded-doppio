@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Store.MkLamCuts
+import ConLecheX86.F2.Prove.Store.HotRun2
 
 open Kraken.X64
 
@@ -8,8 +9,7 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 namespace ConLecheX86.F2.Prove.Store.MkLam
 
 open ConLecheX86.F2.Prove.Store (binC mkLamC mkLamRC AppKeep AppKeep.refl bin_exhR bin_retR bin_slot_facts)
-open ConLecheX86.F2.Prove.Store.MkApp (Args NotApp kid_facts2 slot_ne_of_beq zext_toNat
-  sw32_of_toNat sw32_ofNat put_base put_lg put_count put_limit put_slots wrap1_toNat)
+open ConLecheX86.F2.Prove.Store.MkApp (Args NotApp kid_facts2 slot_ne_of_beq zext_toNat sw32_ofNat put_base put_lg put_count put_limit put_slots)
 
 variable [XHost]
 
@@ -26,13 +26,11 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   simp only [StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
   have hpow : x.img.tlam.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hok.tlam.lg_le
-  xstep
-  xstep
+  xstep 3
   generalize hA : s.regs.rsi.toBitVec >>> 32 = A
   have hA' : A.toNat = x.a := hA ▸ shr32_toNat hsi
   clear hA
-  simp only [n_mk]
-  xrun hk
+  xstep 19
   ·
     xend; exact bin_exhR hsp hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept hm
   ·
@@ -47,10 +45,17 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
       have hli := hok.limit
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hroom
       omega
-    xrun hk
-    xend
     have htopN : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by
       rw [BitVec.toNat_ofNat]; omega
+    have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
+      first
+        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws
+        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws)
+    refine HotRun.wpS_hotNew (us := x.img.us) (F := ?FF) (by xent) (by show WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - (BitVec.ofNat 64 x.img.top).toNat)); rw [htopN]; exact hTW) hwS hws
+      (by show (BitVec.ofNat 64 x.img.top).toNat + 3 ≤ _; rw [htopN]; exact htop3) ?_
+    intro st
+    xrun hk
+    xend
     rw [lea_sub32, rng3_eq] at hm
     rw [hdx, pack_loU, pack_hiU hf32, hdi, hA', htopN, hdrL3_fold 6 (by decide),
       ofNat_add_ofNat, hsp,

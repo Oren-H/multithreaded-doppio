@@ -14,7 +14,6 @@ open_if_ns ConLecheX86.Prove.F11
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11
 section Eight
 variable [XHost] (T : TierI)
-/-- R copy of `inferW_of_inferC` (the marking resolve step). -/
 
 theorem inferW_of_inferCR (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb)
     (cap : Nat) {d : Nat} {l : Int64} (h : (inferC T.V T.K fuelTop).Meets d l) :
@@ -95,8 +94,6 @@ theorem inferW_of_inferCR (K : ColdI T.core) (hlb : Store → Handle → Bool) (
     intro _ _; trivial
   ·
     intro _ _ he; exact he
-
-/-- R copy of `envFindW_of_envFindK` (the marking resolve step). -/
 
 theorem envFindW_of_envFindKR (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb)
     (cap : Nat) {nd : Nat} {d : Nat} {l : Int64} (hnd : nd ≤ calleeNeed)

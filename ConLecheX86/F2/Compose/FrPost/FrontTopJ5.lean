@@ -8,13 +8,11 @@ import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueViewsM
 import ConLecheX86.F2.Compose.Views
@@ -149,17 +147,6 @@ noncomputable def wkTopM (M : F2.Prove.F0.LayoutMap.LMap) : WK :=
   match biInitTF2 (Store.empty2 M.arenaLimit) with
   | some (o, _) => o.wk
   | none => default
-
-/-- **The prelude's bytes as `ValueM.viewsAt` holds them**. -/
-def preBM : ByteArray := ⟨⟨ConLecheX86.Prove.F1.bytesU ConLecheX86.F2.Compose.Value.prelude3⟩⟩
-
-theorem preBM_toList : preBM.data.toList = ConLecheX86.Prove.F1.bytesU ConLecheX86.F2.Compose.Value.prelude3 :=
-  ConLecheX86.Compose.FrPost.FrontTopJ5.mk_toList (ConLecheX86.Prove.F1.bytesU ConLecheX86.F2.Compose.Value.prelude3)
-
-/-- The prelude's `ByteArray` has the prelude's length. -/
-theorem preBM_size : preBM.size = ConLecheX86.F2.Compose.Value.prelude3.length := by
-  show preBM.data.size = _
-  rw [← Array.length_toList, preBM_toList, ConLecheX86.Prove.F1.bytesU, List.length_map]
 
 end Model
 

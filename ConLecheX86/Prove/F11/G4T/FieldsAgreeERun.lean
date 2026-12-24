@@ -1,8 +1,5 @@
 import ConLecheX86.Prove.F11.G4T.FieldsAgreeRun
-import ConLecheX86.Prove.F11.StreamForm
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.G4T.NSpec
-import ConLecheX86.Prove.F11.G4T.ASpec
 import ConLecheX86.Prove.F11.G4.P1TmajAt
 import ConLecheX86.Prove.F11.G4T.FieldsAgreeNodesE
 import ConLecheX86.Prove.F11.TierLendE

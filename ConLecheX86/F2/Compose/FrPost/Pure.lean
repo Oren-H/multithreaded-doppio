@@ -60,10 +60,9 @@ theorem liveE_of_decodeE {σ : St L2} {h : Handle} (hwf : σ.rs.store.WF)
     (hd : (σ.rs.store.decodeE h).isSome) : LiveE σ h :=
   ⟨liveW_of_decodeE hwf hd, hd⟩
 
-/-- **A record that decodes has live handles**: the store's well-formedness gives the u32 bound of every live handle
-(`Store.handle_bounds`), the decode gives the nodes. -/
-theorem recLiveW_of_decD {σ : St L2} (hwf : σ.rs.store.WF) {r : DeclH}
-    (hd : (σ.rs.store.decD r).isSome) : RecLiveW σ r := by
+/-- The handles of a record that decodes are live. -/
+theorem recHandlesW_of_decD {σ : St L2} (hwf : σ.rs.store.WF) {r : DeclH}
+    (hd : (σ.rs.store.decD r).isSome) : (σ.rs.store.decD r).isSome ∧ RecHandlesW σ r := by
   cases r with
   | axiomDecl cv =>
     cases hc : σ.rs.store.decCV cv with
@@ -108,6 +107,12 @@ theorem recLiveW_of_decD {σ : St L2} (hwf : σ.rs.store.WF) {r : DeclH}
         exact ⟨hd, ⟨liveN_of_decodeN hwf hn, liveE_of_decodeE hwf he⟩,
           liveE_of_decodeE hwf (by rw [hx]; rfl)⟩
   | indDecl block nP => exact ⟨hd, trivial⟩
+
+/-- **A record that decodes has live handles**: the store's well-formedness gives the u32 bound of every live handle
+(`Store.handle_bounds`), the decode gives the nodes. -/
+theorem recLiveW_of_decD {σ : St L2} (hwf : σ.rs.store.WF) (hctx : σ.rs.store.ctx = []) {r : DeclH}
+    (hd : (σ.rs.store.decD r).isSome) : RecLiveW σ r :=
+  ⟨hd, (recHandlesW_of_decD hwf hd).2, hctx⟩
 
 /-! ## DECL's shape -/
 

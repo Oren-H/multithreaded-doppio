@@ -12,7 +12,7 @@ open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86
 namespace ConLecheX86.Prove.F11.NestSt.CtorNf
 
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Replace
-open ConLecheX86.Prove.F11.Nest (NctxFix ProgRO FrameCells NFrame NsCells NsAcc nsOut)
+open ConLecheX86.Prove.F11.Nest (NctxFix ProgRO FrameCells NFrame NsCells NsAcc)
 
 variable (T : TierI) [XHost]
 
@@ -24,10 +24,6 @@ structure RFA where
 /-- Its registers. -/
 def RFA.regs (σ : RState) (x : RFA) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = x.p ∧ t.regs.rsi.toBitVec.toNat = x.e ∧ LiveE σ.store x.e ∧ FvMapOK σ.store x.F
-
-def rfvK (nd : Nat) : Contract (KArgs T.V RFA) :=
-  rmC T.V { regs := RFA.regs, res := resH, xcells := fun x => Rfv.FvOwn x.p x.F, need := nd }
-    (fun x _ _ => @replaceFVars RState T.I x.F x.e) fuelTop
 
 /-! ## `ib_nest_ctor_nf(rdi FRAME, rsi name, edx closed)` -/
 

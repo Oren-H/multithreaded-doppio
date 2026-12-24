@@ -1,3 +1,4 @@
+-- Follows con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE) in part.
 import ConLecheX86.F2.Prove.F11.Drv.PassCallees
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.BlockFold

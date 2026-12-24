@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F1.ValBase
-import ConLecheX86Text.F1Ind
 import ConLecheX86.Prove.F1.PvFlatLemmas
 
 open Kraken.X64
@@ -86,8 +85,6 @@ pv_flat__ret:
   ret⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8
-
-theorem code_eq_text : code = ConLecheX86.Text.F1Ind.fn.pv_flat := by rfl
 
 /-- The ghost values of a call: LREC (address, its 12 words), the state block `S` (`r14`) with the ORD base and
 limit words (`S_ORD_BASE` 824, `S_ORD_LIMIT` 832), ORD (base `ob`, its words `OW`, the limit `ob + 8 |OW|`),
@@ -658,10 +655,5 @@ theorem pvFlat_meets_code {k : Nat} (hk : XInfixAt code k) :
          | .inner p q => r_inner hk x R ra t hargs p q)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-/-- **`pv_flat`, the pinned text**, placed anywhere in any host program. -/
-theorem pv_flat_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F1Ind.fn.pv_flat k) :
-    pvFlatC.Meets 0 (Kraken.Labels.label! "pv_flat") :=
-  pvFlat_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.F1.PvFlat

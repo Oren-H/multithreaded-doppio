@@ -36,12 +36,6 @@ theorem frame3_merge {lo r : BitVec 64} (hlo : lo.toNat + 24 ≤ r.toNat) (a b :
 
 /-! ## The tag tests -/
 
-omit [XHost] in
-theorem tag_of {st : Store} {ws : List (BitVec 64)} (har : ArenaOK st ws) {h : Handle} {v : Node}
-    (hv : st.node? h = some v) {k : Nat} (hk : k < 256)
-    (ht : BitVec.setWidth 8 (ws.getD h 0#64) = BitVec.ofNat 8 k) : tagOf v = k :=
-  tag_eq ((ConLecheX86.Prove.F10.B3.rd_tag har hv).symm.trans ht) hk
-
 end ConLecheX86.Prove.F9.Lp
 
 namespace ConLecheX86.Prove.F9.Lp

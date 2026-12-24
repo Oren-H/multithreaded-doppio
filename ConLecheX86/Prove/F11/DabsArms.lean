@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.DabsSpec
-import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.M3a.RedBase
 import ConLecheX86.Prove.Walk.LiftModel
 import ConLecheX86.Prove.F11.WalkArena

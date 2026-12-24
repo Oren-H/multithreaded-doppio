@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version14
+import ConLecheX86.F2.Entries.FrontAt
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
-import ConLecheX86.F2.Compose.PinsF2MRest
 import ConLecheX86.F2.Walk.Support
+import ConLecheX86.F2.Compose.FrPost.EnvFitEntry
+import ConLecheX86.F2.Compose.FrPost.FrSideTJEAt
+import ConLecheX86.F2.Compose.FrPost.GhostAt
 
 open Kraken.X64
 
@@ -53,12 +55,12 @@ variable [XHost]
 
 theorem absorb_exPTE_S {I : Iface} {b pb : ByteArray} {S B lo : BitVec 64} {t : MachineData} {α : Sort _}
     (Rg : BitVec 64 → HeapCell → Prop)
-    (E : I.G → Prop) (φ : α → Prop) (C X : α → SepProp) (Fr : SepProp) (qOf : α → FrontGhost I)
+    (Q : FrontGhost I → Prop) (φ : α → Prop) (C X : α → SepProp) (Fr : SepProp) (qOf : α → FrontGhost I)
     (hpure : ∀ g, φ g → I.P.front b pb = .ok ((qOf g).σ0, (qOf g).rs) ∧ DeclShape (qOf g).d ∧
-      (qOf g).os.length < 2 ^ 32 ∧ RecsV I (qOf g).d (qOf g).os (qOf g).rs ∧
-      (∀ r ∈ (qOf g).rs, I.Live (qOf g).σ0 r) ∧ I.LoOK (qOf g).g0 lo ∧
+      (qOf g).os.length < 2 ^ 32 ∧ RecsV I (qOf g).d (qOf g).os (qOf g).rs (qOf g).σ0 ∧
+      (∀ r ∈ (qOf g).rs, I.Live (qOf g).σ0 (qOf g).g0 r) ∧ I.LoOK (qOf g).g0 lo ∧
       AccD I S B (qOf g).d ∧ RdOK (qOf g).ob (4 * (qOf g).os.length))
-    (hE : ∀ g, φ g → E (qOf g).g0)
+    (hQ : ∀ g, φ g → Q (qOf g))
     (hcells : ∀ g, φ g → C g ∗ Fr ⊢ ((Cells I S B (qOf g).d (qOf g).σ0 (qOf g).g0 ∗
       OrderCells S (qOf g).ob (qOf g).os) ∗ X g) ∗ anyHeap)
     (hsupp : ∀ g, φ g → Supp Rg (Cells I S B (qOf g).d (qOf g).σ0 (qOf g).g0 ∗
@@ -66,7 +68,7 @@ theorem absorb_exPTE_S {I : Iface} {b pb : ByteArray} {S B lo : BitVec 64} {t : 
     (hsx : ∀ g, φ g → Supp Rg (X g))
     (hst : Supp Rg (StackCells lo t)) :
     ((∃∗ g, ⌜φ g⌝ ∗ C g) ∗ StackCells lo t) ∗ Fr ⊢
-      SupportedIn Rg (FrontOutE I E b pb S B lo t ∗ (∃∗ g, ⌜φ g⌝ ∗ X g)) ∗ anyHeap := by
+      SupportedIn Rg (ConLecheX86.F2.Entries.FrontOutQ I Q b pb S B lo t ∗ (∃∗ g, ⌜φ g⌝ ∗ X g)) ∗ anyHeap := by
   rw [sepExists_sepConj, sepExists_sepConj]
   refine sepExists_elim fun g => ?_
   refine entails_trans (Entails.of_eq
@@ -82,7 +84,7 @@ theorem absorb_exPTE_S {I : Iface} {b pb : ByteArray} {S B lo : BitVec 64} {t : 
   refine sepConj_mono_left (entails_trans
     (supportedIn_intro (supp_sepConj (supp_sepConj (hsupp g h) hst) (hsx g h))) (supportedIn_mono ?_))
   exact sepConj_mono
-    (ConLecheX86.Compose.FrPost.frontOutE_of I E b pb S B lo t (qOf g) (hpure g h) (hE g h))
+    (ConLecheX86.F2.Entries.frontOutQ_of I Q b pb S B lo t (qOf g) (hpure g h) (hQ g h))
     (entails_trans (pure_intro h) (fun _ hh => ⟨g, hh⟩))
 
 end Absorb
@@ -134,13 +136,12 @@ open ConLecheX86.F2.Prove.F10.PrepTwinC16 (hiKeep16)
 open ConLecheX86.Compose.Bridge (withArea)
 open ConLecheX86.F2.Compose.FrPost.FrameJ5 (FrFJ5)
 open ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5 (xgJ5)
-open ConLecheX86.F2.Compose.Value (prelude3)
+
 open ConLecheX86.F2.Compose.FrPost.PostJ (FrCallJ postFactsJ postCellsJ FrontPureJ)
 open ConLecheX86.F2.Compose.FrPostM.HalfMT (XT)
 open ConLecheX86.F2.Compose.ValueM (MapAt mapAtOf mapAtOf_M)
 open ConLecheX86.F2.Compose.FrPost.FrSideTJ5MImc (TIimc)
-open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
-open ConLecheX86.F2.Compose.FrPost.HqJ5At (imAtAt QJSAt)
+
 open ConLecheX86.F2.Entries (RegionCell SupportedIn)
 open ConLecheX86.F2.Walk.Support (Supp)
 
@@ -164,8 +165,7 @@ open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof)
 open ConLecheX86.Prove.F9.Top (FrontOutE FrontGhost)
-open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
-open ConLecheX86.F2.Compose.PinsM (ERec2 PinE2 qOf154_pinAreaM)
+
 open ConLecheX86.F2.Entries (RegionCell SupportedIn)
 open ConLecheX86.F2.Walk.Support (Supp)
 

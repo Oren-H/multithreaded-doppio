@@ -2,6 +2,7 @@ import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.F11.Iota.ParamsOkIForm
 import ConLecheX86.F2.Prove.F11.Iota.ParamsOkITop
 import ConLecheX86Text.F2
+import ConLecheX86.F2.Prove.F11.Iota.ParamsOkITopText
 
 open Kraken.X64
 

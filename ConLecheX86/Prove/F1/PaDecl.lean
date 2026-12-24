@@ -1,5 +1,6 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.Prove.F1.PaDeclFacts
+import ConLecheX86.Prove.F1.PaDeclC
+import ConLecheX86.Prove.F1.GivenStep
+import ConLecheX86.F2.Prove.F1.MaskMode
 import X86WP.Rules.AddrArith
 
 open Kraken.X64
@@ -8,13 +9,15 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Decl
 open ConLecheX86.Prove.Exit ConLeche.Frontend
-open ConLecheX86.Prove.F1 (end_mem bytesU)
+open ConLecheX86.Prove.F1 (end_mem bytesU Bnd Look below_of bnd_of cell_word)
+open ConLecheX86.Model.Renum
+open ConLecheX86.F2.Prove.F1.Masks (MasksOK OwnW OwnAtW Own Covers NamesOf OwnNames pageBits lmask under_look page_names)
 
 namespace ConLecheX86.Prove.F1.PaDecl
 
 open ConLecheX86.Prove.F1.Apply
 
-/-- `pa_decl:` (32 instructions). -/
+/-- `pa_decl:` (25 instructions). -/
 def b_entry : Program := ⸨prog|
 pa_decl:
   pushq %rbx
@@ -24,19 +27,32 @@ pa_decl:
   subq $8, %rsp
   movq %rdi, %rbx
   movq 16(%rbx), %rax
-  cmpq 1048(%r14), %rax
+  cmpq 1072(%r14), %rax
   jae cl_reject
   movq 1024(%r14), %rcx
   movl (%rcx,%rax,4), %r12d
+  testl %r12d, %r12d
+  je cl_reject
   movq 24(%rbx), %rdi
   movq 32(%rbx), %rsi
   callq pa_lps
   movq %rax, %r13
   movq 40(%rbx), %rax
-  cmpq 1064(%r14), %rax
+  cmpq 1072(%r14), %rax
   jae cl_reject
   movq 1040(%r14), %rcx
+  movl $-2147483648, %edx
+  cmpq 4048(%r14), %rax
+  jae pa_decl__xmask1
+  movl -536868800(%rcx,%rax,4), %edx⸩
+
+/-- `pa_decl__xmask1:` (16 instructions). -/
+def b_x1 : Program := ⸨prog|
+pa_decl__xmask1:
+  movl %edx, 4032(%r14)
   movl (%rcx,%rax,4), %ebp
+  testl %ebp, %ebp
+  je cl_reject
   movq 0(%rbx), %rax
   cmpq $19, %rax
   je pa_decl__thm
@@ -50,21 +66,32 @@ pa_decl:
   je pa_decl__quot
   jmp cl_exhausted⸩
 
-/-- `pa_decl__thm:` (10 instructions). -/
+/-- `pa_decl__thm:` (8 instructions). -/
 def b_thm : Program := ⸨prog|
 pa_decl__thm:
   movq 48(%rbx), %rax
-  cmpq 1064(%r14), %rax
+  cmpq 1072(%r14), %rax
   jae cl_reject
   movq 1040(%r14), %rcx
+  movl $-2147483648, %edx
+  cmpq 4048(%r14), %rax
+  jae pa_decl__xmask2
+  movl -536868800(%rcx,%rax,4), %edx⸩
+
+/-- `pa_decl__xmask2:` (9 instructions). -/
+def b_x2 : Program := ⸨prog|
+pa_decl__xmask2:
+  orl %edx, 4032(%r14)
   movl (%rcx,%rax,4), %edx
+  testl %edx, %edx
+  je cl_reject
   shlq $32, %rdx
   orq %rbp, %rdx
   movl $3, %edi
   xorl %ecx, %ecx
-  jmp pa_decl__push⸩
+  jmp pa_decl__names⸩
 
-/-- `pa_decl__def:` (17 instructions). -/
+/-- `pa_decl__def:` (13 instructions). -/
 def b_def : Program := ⸨prog|
 pa_decl__def:
   cmpq $4, 80(%rbx)
@@ -73,10 +100,21 @@ pa_decl__def:
   cmpl $1701208435, (%rax)
   jne cl_decline
   movq 48(%rbx), %rax
-  cmpq 1064(%r14), %rax
+  cmpq 1072(%r14), %rax
   jae cl_reject
   movq 1040(%r14), %rcx
+  movl $-2147483648, %edx
+  cmpq 4048(%r14), %rax
+  jae pa_decl__xmask3
+  movl -536868800(%rcx,%rax,4), %edx⸩
+
+/-- `pa_decl__xmask3:` (11 instructions). -/
+def b_x3 : Program := ⸨prog|
+pa_decl__xmask3:
+  orl %edx, 4032(%r14)
   movl (%rcx,%rax,4), %edx
+  testl %edx, %edx
+  je cl_reject
   shlq $32, %rdx
   orq %rbp, %rdx
   movq 56(%rbx), %rax
@@ -91,7 +129,7 @@ pa_decl__defw0:
   shlq $8, %rax
   orq $2, %rax
   movq %rax, %rdi
-  jmp pa_decl__push⸩
+  jmp pa_decl__names⸩
 
 /-- `pa_decl__ax:` (6 instructions). -/
 def b_ax : Program := ⸨prog|
@@ -103,21 +141,32 @@ pa_decl__ax:
   xorl %ecx, %ecx
   jmp pa_decl__push⸩
 
-/-- `pa_decl__opq:` (12 instructions). -/
+/-- `pa_decl__opq:` (10 instructions). -/
 def b_opq : Program := ⸨prog|
 pa_decl__opq:
   cmpq $0, 56(%rbx)
   jne cl_decline
   movq 48(%rbx), %rax
-  cmpq 1064(%r14), %rax
+  cmpq 1072(%r14), %rax
   jae cl_reject
   movq 1040(%r14), %rcx
+  movl $-2147483648, %edx
+  cmpq 4048(%r14), %rax
+  jae pa_decl__xmask4
+  movl -536868800(%rcx,%rax,4), %edx⸩
+
+/-- `pa_decl__xmask4:` (9 instructions). -/
+def b_x4 : Program := ⸨prog|
+pa_decl__xmask4:
+  orl %edx, 4032(%r14)
   movl (%rcx,%rax,4), %edx
+  testl %edx, %edx
+  je cl_reject
   shlq $32, %rdx
   orq %rbp, %rdx
   movl $4, %edi
   xorl %ecx, %ecx
-  jmp pa_decl__push⸩
+  jmp pa_decl__names⸩
 
 /-- `pa_decl__quot:` (13 instructions). -/
 def b_quot : Program := ⸨prog|
@@ -150,14 +199,31 @@ pa_decl__q4:
   cmpl $1952868716, %ecx
   jne cl_reject⸩
 
-/-- `pa_decl__q:` (5 instructions). -/
+/-- `pa_decl__q:` (6 instructions). -/
 def b_q : Program := ⸨prog|
 pa_decl__q:
   shlq $8, %rax
   orq $5, %rax
   movq %rax, %rdi
   movq %rbp, %rdx
-  xorl %ecx, %ecx⸩
+  xorl %ecx, %ecx
+  jmp pa_decl__push⸩
+
+/-- `pa_decl__names:` (12 instructions). -/
+def b_names : Program := ⸨prog|
+pa_decl__names:
+  movl 4040(%r14), %eax
+  andl $2147483647, %eax
+  movl %eax, %r8d
+  andl $8355840, %r8d
+  leal -1(%r8), %r9d
+  testl %r9d, %r8d
+  jne pa_decl__push
+  notl %eax
+  testl %eax, 4032(%r14)
+  jne pa_decl__push
+  movabsq $4611686018427387904, %rax
+  orq %rax, %rdi⸩
 
 /-- `pa_decl__push:` (10 instructions). -/
 def b_push : Program := ⸨prog|
@@ -173,23 +239,9 @@ pa_decl__push:
   popq %rbx
   retq⸩
 
-def code : Program := b_entry ++ b_thm ++ b_def ++ b_defw0 ++ b_ax ++ b_opq ++ b_quot ++ b_q4 ++ b_q ++ b_push
+def code : Program := b_entry ++ b_x1 ++ b_thm ++ b_x2 ++ b_def ++ b_x3 ++ b_defw0 ++ b_ax ++ b_opq ++ b_x4 ++ b_quot ++ b_q4 ++ b_q ++ b_names ++ b_push
 
 variable [XHost]
-
-/-- **The contract of `pa_decl`.** -/
-def declC : Contract Args where
-  pre x t := IdCells t.regs.r14.toBitVec x.m ∗ DeclCells t.regs.r14.toBitVec x.d ∗
-    (t.regs.rdi.toBitVec ↦₆₄* x.lw) ∗ (wd x.lw 3 ↦₆₄* x.lps) ∗ (strPtr x.lw x.r ↦ᵣ x.sb)
-  args x _ := LRecOK x ∧ MapOK x.p.names x.m.nm x.m.nn x.m.cap ∧ MapOK x.p.exprs x.m.ex x.m.ne x.m.cap ∧
-    x.m.cap ≤ 2 ^ 32 ∧ DeclsOK x.ds x.d
-  post x t _ := ∃∗ d' : DeclImg, ⌜DeclStep x d'⌝ ∗
-    (IdCells t.regs.r14.toBitVec x.m ∗ DeclCells t.regs.r14.toBitVec d' ∗
-      (t.regs.rdi.toBitVec ↦₆₄* x.lw) ∗ (wd x.lw 3 ↦₆₄* x.lps) ∗ (strPtr x.lw x.r ↦ᵣ x.sb))
-  ends _ t a s := GiveUpAt t a s
-  acc x t := DeclAcc t.regs.r14.toBitVec x.d ∧ RdOK x.m.nm.base (4 * x.m.cap) ∧
-    RdOK x.m.ex.base (4 * x.m.cap) ∧ RdOK t.regs.rdi.toBitVec 96 ∧ RdOK (wd x.lw 3) (8 * x.lps.length) ∧
-    RdOK (strPtr x.lw x.r) x.sb.length
 
 omit [XHost] in
 /-- An end's memory: everything but the caller's frame `R` (the last part) dropped into `anyHeap`. -/
@@ -210,6 +262,33 @@ theorem wpS_pure {p : Program} {Q : MachineData → Prop} {E : Int64 → Machine
     wpS p Q E s (Satisfies (A ∗ B ∗ ((⌜φ⌝ ∗ C) ∗ F))) :=
   fun m hm => let ⟨hφ, hm'⟩ := sat_pure hm; h hφ m hm'
 
+/-- The same with the ghost value of the post. -/
+theorem wpS_pure1 {α : Type} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {A B F : SepProp} {φ : α → Prop} {C : α → SepProp}
+    (h : ∀ a, φ a → wpS p Q E s (Satisfies (A ∗ B ∗ (C a ∗ F)))) : wpS p Q E s (Satisfies (A ∗ B ∗ ((∃∗ a, ⌜φ a⌝ ∗ C a) ∗ F))) := by
+  intro m hm
+  obtain ⟨h1, hh, hk⟩ := hm
+  simp only [sepExists_sepConj, sepConj_sepExists] at hh
+  obtain ⟨a, hh⟩ := hh
+  obtain ⟨hφ, hm'⟩ := sat_pure (m := m) ⟨h1, hh, hk⟩
+  exact h a hφ m hm'
+
+omit [XHost] in
+/-- The words of the line in three pieces. -/
+theorem scr_split (S : BitVec 64) : MaskScr S = (memRegion (S + 4032#64) 4 ∗ memRegion (S + 4040#64) 4 ∗ memRegion (S + 4044#64) 4) := by
+  unfold MaskScr
+  rw [show (8 : Nat) = 4 + 4 from rfl, memRegion_split (S + 4040#64) 4 4 (by omega), show S + 4040#64 + BitVec.ofNat 64 4 = S + 4044#64 by bv_omega]
+
+omit [XHost] in
+theorem pts32_region (a : BitVec 64) (v : BitVec 32) : (a ↦₃₂ v) ⊢ memRegion a 4 := by
+  have h := pointsToBytes_memRegion a (bytesW .W32 v)
+  rw [← ptsW_eq] at h; simp only [bytesW_length, Width.bytes] at h; exact h
+
+omit [XHost] in
+/-- The two words of the line forgotten. -/
+theorem words_out {P F : SepProp} {S : BitVec 64} {a o : BitVec 32} (h : P ⊢ ((S + 4032#64) ↦₃₂ a) ∗ ((S + 4040#64) ↦₃₂ o) ∗ F) :
+    P ⊢ memRegion (S + 4032#64) 4 ∗ memRegion (S + 4040#64) 4 ∗ F :=
+  entails_trans h (sepConj_mono (pts32_region _ _) (sepConj_mono_left (pts32_region _ _)))
+
 omit [XHost] in
 theorem kept_trans {t s : MachineData} (h1 h2 : Kept t s) (c : MachineData := t) : Kept t s :=
   ⟨h2.1.trans h1.1, h2.2.1.trans h1.2.1, h2.2.2.1.trans h1.2.2.1, h2.2.2.2.trans h1.2.2.2⟩
@@ -228,44 +307,66 @@ theorem stk48 {r : BitVec 64} (h : StackAt 48 r) : StackAt 0 (r - 48#64) := by
   · exact h.1.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
   · exact h.2.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
 
-inductive Cut | entry | push
+inductive Cut | entry | names (a o : BitVec 32) | push (a o : BitVec 32)
 
-/-- The registers at `pa_decl__push`. -/
-def PushRegs (x : Args) (t s : MachineData) : Prop :=
+/-- The registers behind the arms: at `pa_decl__names` and at `pa_decl__push`. -/
+def CoreRegs (x : Args) (t s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 ∧ s.regs.rbx = t.regs.rdi ∧ s.regs.r14 = t.regs.r14 ∧
     s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧ StackAt 48 t.regs.rsp.toBitVec ∧
     t.regs.rsp.toBitVec.toNat % 16 = 8 ∧ DeclAcc t.regs.r14.toBitVec (PaLps.lpsD (lx x)) ∧
     DeclsOK x.ds (PaLps.lpsD (lx x)) ∧
     s.regs.r12.toBitVec.toNat < 2 ^ 32 ∧ s.regs.r13.toBitVec.toNat = x.d.top ∧ x.d.top < 2 ^ 32 ∧
-    x.d.top + PaLps.wN (lx x) ≤ x.d.bcap ∧
-    ∃ dh, declOfH x.p x.r = .ok dh ∧ ∀ w1 : BitVec 64, w1.toNat % 2 ^ 32 = s.regs.r12.toBitVec.toNat →
-      w1.toNat / 2 ^ 32 = s.regs.r13.toBitVec.toNat →
-      DeclAt (PaLps.lpsOut (lx x)) (x.d.top + PaLps.wN (lx x)) s.regs.rdi.toBitVec w1 s.regs.rdx.toBitVec
-        s.regs.rcx.toBitVec dh
+    x.d.top + PaLps.wN (lx x) ≤ x.d.bcap ∧ x.d.bw.length = x.d.bcap ∧ MaskRd x
 
-/-- The memory at `pa_decl__push`. -/
-def PushMem (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : SepProp :=
+def RecAtR (x : Args) (s : MachineData) (dh : DeclH) : Prop :=
+  declOfH x.p (recG x) = .ok dh ∧ ∀ w1 : BitVec 64, w1.toNat % 2 ^ 32 = s.regs.r12.toBitVec.toNat → w1.toNat / 2 ^ 32 = s.regs.r13.toBitVec.toNat →
+    DeclAt (PaLps.lpsOut (lx x)) (x.d.top + PaLps.wN (lx x)) s.regs.rdi.toBitVec w1 s.regs.rdx.toBitVec s.regs.rcx.toBitVec dh
+
+def NamesRegs (x : Args) (t s : MachineData) (a o : BitVec 32) : Prop :=
+  CoreRegs x t s ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 62 ∧ Own x.m.tab o (PaLps.hsOf (lx x)) ∧ (∃ dh, HasVal dh ∧ RecAtR x s dh) ∧
+    LpsAt (PaLps.lpsOut (lx x)) (x.d.top + PaLps.wN (lx x)) x.d.top (PaLps.hsOf (lx x)) ∧
+    ∃ ty v m1 m2, s.regs.rdx.toBitVec.toNat % 2 ^ 32 = ty ∧ s.regs.rdx.toBitVec.toNat / 2 ^ 32 = v ∧ a = m1 ||| m2 ∧ (x.p.st.decodeE ty).isSome ∧ (x.p.st.decodeE v).isSome ∧
+      Covers x.m.tab m1 (NamesOf x.p.st ty) ∧ Covers x.m.tab m2 (NamesOf x.p.st v)
+
+def PushRegs (x : Args) (t s : MachineData) : Prop :=
+  CoreRegs x t s ∧ (∃ dh, RecAtR x s dh) ∧ ∀ w1 : BitVec 64, w1.toNat % 2 ^ 32 = s.regs.r12.toBitVec.toNat → w1.toNat / 2 ^ 32 = s.regs.r13.toBitVec.toNat →
+    OwnAtW x.p.st (PaLps.lpsOut (lx x)) (x.d.top + PaLps.wN (lx x)) s.regs.rdi.toBitVec w1 s.regs.rdx.toBitVec
+
+/-- An arm of a record with a value ends at `pa_decl__names`. -/
+theorem names_regs {x : Args} {t s : MachineData} {o : BitVec 32} {i j : Nat} (hc : CoreRegs x t s) (h62 : s.regs.rdi.toBitVec.toNat < 2 ^ 62) (ho : Own x.m.tab o (PaLps.hsOf (lx x)))
+    (hr : ∃ dh, HasVal dh ∧ RecAtR x s dh) (hl : LpsAt (PaLps.lpsOut (lx x)) (x.d.top + PaLps.wN (lx x)) x.d.top (PaLps.hsOf (lx x)))
+    (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap) (hi : Bnd x.m.ex.cells x.m.cap i) (hj : Bnd x.m.ex.cells x.m.cap j)
+    (hty : s.regs.rdx.toBitVec.toNat % 2 ^ 32 = (x.m.ex.cells.getD i 0#32).toNat) (hv : s.regs.rdx.toBitVec.toNat / 2 ^ 32 = (x.m.ex.cells.getD j 0#32).toNat) :
+    NamesRegs x t s (lmask x.m.exm i ||| lmask x.m.exm j) o :=
+  have hmk : MaskRd x := hc.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  ⟨hc, h62, ho, hr, hl, _, _, _, _, hty, hv, rfl, hmk.dec_at hex hi, hmk.dec_at hex hj, hmk.masks.ex.lmask hi.2, hmk.masks.ex.lmask hj.2⟩
+
+/-- The memory behind the arms. -/
+def PushMem (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (a o : BitVec 32) : SepProp :=
   (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r12.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 40#64) 8 ∗
-    memRegion (t.regs.rsp.toBitVec - 48#64) 8 ∗
+    memRegion (t.regs.rsp.toBitVec - 48#64) 8 ∗ ((t.regs.r14.toBitVec + 4032#64) ↦₃₂ a) ∗ ((t.regs.r14.toBitVec + 4040#64) ↦₃₂ o) ∗ memRegion (t.regs.r14.toBitVec + 4044#64) 4 ∗
     ((IdCells t.regs.r14.toBitVec x.m ∗ DeclCells t.regs.r14.toBitVec (PaLps.lpsD (lx x)) ∗
       (t.regs.rdi.toBitVec ↦₆₄* x.lw) ∗ (x.lw.getD 3 0#64 ↦₆₄* x.lps) ∗ (strPtr x.lw x.r ↦ᵣ x.sb)) ∗ R)
 
 def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
-  lab | .entry => "pa_decl" | .push => "pa_decl__push"
+  lab | .entry => "pa_decl" | .names _ _ => "pa_decl__names" | .push _ _ => "pa_decl__push"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
         s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ s.regs.rdi = t.regs.rdi ∧ declC.args x s ∧ declC.acc x s ∧
         StackAt 48 s.regs.rsp.toBitVec
-    | .push => fun s => PushRegs x t s
+    | .names a o => fun s => NamesRegs x t s a o
+    | .push _ _ => fun s => PushRegs x t s
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 48) 48 ∗ (declC.pre x t.noMem ∗ R))
-    | .push => fun _ => SepProp.Satisfies (PushMem x R ra t)
+    | .names a o => fun _ => SepProp.Satisfies (PushMem x R ra t a o)
+    | .push a o => fun _ => SepProp.Satisfies (PushMem x R ra t a o)
   meas
     | .entry => fun _ => 2 ^ 64
-    | .push => fun _ => 0
+    | .names _ _ => fun _ => 1
+    | .push _ _ => fun _ => 0
 
 set_option hygiene false in
 /-- An end at an exit of the code, the frame `R` kept. -/
@@ -275,43 +376,139 @@ macro "xgive" g:term : tactic => `(tactic| focus
   exact Or.inr ⟨⟨$g, h14, h15, (by first | exact hdf | rfl), hkept⟩, end_left hm⟩)
 
 set_option hygiene false in
-macro "xpregs" h:term : tactic => `(tactic| refine ⟨by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp], hdi, h14, h15,
-  rfl, hkept, hsp ▸ hstk, hsp ▸ hal, by rw [← h14]; exact ⟨hS, hDB, hBB'⟩, hDS, cell_lt, hrax, htop32, hroom, _, $h, ?_⟩)
-
-set_option hygiene false in
-/-- The memory at `pa_decl__push`. -/
+/-- The memory behind the arms. -/
 macro "xpmem" : tactic => `(tactic| focus
-  simp only [PushMem, IdCells, DeclCells, PaLps.lpsD, lx]
+  simp only [PushMem, IdCells, MaskCells, DeclCells, PaLps.lpsD, lx]
   rw [hsp, hbx, hbp, h12, h13, h14, hdi] at hm
   xsep hm)
+
+/-- The block `b_x1` in the code. -/
+theorem at_x1 {k : Nat} (hk : XInfixAt code k) : XInfixAt b_x1 (k + List.length b_entry) := by
+  unfold code at hk
+  iterate 13 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | simp only [List.length_append, Nat.add_assoc] | rfl)
+
+/-- The block `b_thm` in the code. -/
+theorem at_thm {k : Nat} (hk : XInfixAt code k) : XInfixAt b_thm (k + List.length b_entry + List.length b_x1) := by
+  unfold code at hk
+  iterate 12 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | simp only [List.length_append, Nat.add_assoc] | rfl)
+
+/-- The block `b_x2` in the code. -/
+theorem at_x2 {k : Nat} (hk : XInfixAt code k) : XInfixAt b_x2 (k + List.length b_entry + List.length b_x1 + List.length b_thm) := by
+  unfold code at hk
+  iterate 11 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | simp only [List.length_append, Nat.add_assoc] | rfl)
+
+/-- The block `b_def` in the code. -/
+theorem at_def {k : Nat} (hk : XInfixAt code k) : XInfixAt b_def (k + List.length b_entry + List.length b_x1 + List.length b_thm + List.length b_x2) := by
+  unfold code at hk
+  iterate 10 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | simp only [List.length_append, Nat.add_assoc] | rfl)
+
+/-- The block `b_x3` in the code. -/
+theorem at_x3 {k : Nat} (hk : XInfixAt code k) : XInfixAt b_x3 (k + List.length b_entry + List.length b_x1 + List.length b_thm + List.length b_x2 + List.length b_def) := by
+  unfold code at hk
+  iterate 9 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | simp only [List.length_append, Nat.add_assoc] | rfl)
+
+/-- The block `b_ax` in the code. -/
+theorem at_ax {k : Nat} (hk : XInfixAt code k) : XInfixAt b_ax (k + List.length b_entry + List.length b_x1 + List.length b_thm + List.length b_x2 + List.length b_def + List.length b_x3 + List.length b_defw0) := by
+  unfold code at hk
+  iterate 7 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | simp only [List.length_append, Nat.add_assoc] | rfl)
+
+/-- The block `b_opq` in the code. -/
+theorem at_opq {k : Nat} (hk : XInfixAt code k) : XInfixAt b_opq (k + List.length b_entry + List.length b_x1 + List.length b_thm + List.length b_x2 + List.length b_def + List.length b_x3 + List.length b_defw0 + List.length b_ax) := by
+  unfold code at hk
+  iterate 6 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | simp only [List.length_append, Nat.add_assoc] | rfl)
+
+/-- The block `b_x4` in the code. -/
+theorem at_x4 {k : Nat} (hk : XInfixAt code k) : XInfixAt b_x4 (k + List.length b_entry + List.length b_x1 + List.length b_thm + List.length b_x2 + List.length b_def + List.length b_x3 + List.length b_defw0 + List.length b_ax + List.length b_opq) := by
+  unfold code at hk
+  iterate 5 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | simp only [List.length_append, Nat.add_assoc] | rfl)
+
+/-- The block `b_quot` in the code. -/
+theorem at_quot {k : Nat} (hk : XInfixAt code k) : XInfixAt b_quot (k + List.length b_entry + List.length b_x1 + List.length b_thm + List.length b_x2 + List.length b_def + List.length b_x3 + List.length b_defw0 + List.length b_ax + List.length b_opq + List.length b_x4) := by
+  unfold code at hk
+  iterate 4 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | simp only [List.length_append, Nat.add_assoc] | rfl)
+
+/-- The block `b_q4` in the code. -/
+theorem at_q4 {k : Nat} (hk : XInfixAt code k) : XInfixAt b_q4 (k + List.length b_entry + List.length b_x1 + List.length b_thm + List.length b_x2 + List.length b_def + List.length b_x3 + List.length b_defw0 + List.length b_ax + List.length b_opq + List.length b_x4 + List.length b_quot) := by
+  unfold code at hk
+  iterate 3 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | simp only [List.length_append, Nat.add_assoc] | rfl)
+
+/-- The look-up of an operand's mask: the four instructions in front of the label `l`, the id in `rax`, the expressions' map in `rcx`: the masks stand right below it. An id from the limit on (the word `S_XMLIM` at `S + 4048`) has no mask: "beyond". -/
+def look (l : String) : Program := ⸨prog|
+  movl $-2147483648, %edx
+  cmpq 4048(%r14), %rax
+  jae ❰l❱
+  movl -536868800(%rcx,%rax,4), %edx⸩
+
+/-- **The look-up of an operand's mask**: both ways come to the label with the mask in `edx`. -/
+theorem look_runs {T : MachineState → Prop} {s : MachineData} {S idx eb : BitVec 64} (h14 : s.regs.r14.toBitVec = S) (hax : s.regs.rax.toBitVec = idx) (hcx : s.regs.rcx.toBitVec = eb) {P F F' : SepProp} {xm : List (BitVec 32)} {xl : Nat}
+    (hP : P ⊢ ConLecheX86.Prove.Store.pointsToWords32 (ConLecheX86.Prove.F1.Apply.xmB eb) xm ∗ F) (hL : P ⊢ ((S + 4048#64) ↦₆₄ BitVec.ofNat 64 xl) ∗ F')
+    (hxl : xm.length = xl) (hlim : xl ≤ 2 ^ 28) (hrL : RdOK (S + 4048#64) 8) (ha : WrOK (ConLecheX86.Prove.F1.Apply.xmB eb) (4 * xl)) {l : String} {B : Program} {k2 e : Nat} (hB : XInfixAt B k2)
+    (hl : Kraken.Labels.label! l = Host.addrOf k2) (he : k2 + B.length = e)
+    (h : ∀ f, wpS B (fun s' => Runs (Host.addrOf e) s' T) (fun a s' => Runs a s' T)
+      { s with regs := { s.regs with rdx := ⟨BitVec.setWidth 64 (lmask xm idx.toNat)⟩ }, status := f } (Satisfies P)) :
+    wpS (look l) (fun s' => Runs (Host.addrOf k2) s' T) (fun a s' => Runs a s' T) s (Satisfies P) := by
+  subst h14 hax hcx
+  have h28 : xl ≤ 2 ^ 32 := Nat.le_trans hlim (by decide)
+  unfold look
+  refine Given.wpS_rd (X86WP.Heap.MemRd.of_pts64 (a := s.regs.r14.toBitVec + 4048#64) (v := BitVec.ofNat 64 xl) hL) fun _ => ?_
+  xstep 3
+  · have hge : ¬ s.regs.rax.toBitVec.toNat < xm.length := by
+      have h := ‹s.regs.rax.toBitVec.ult (BitVec.ofNat 64 xl) = false›
+      simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h
+      omega
+    have e1 : lmask xm s.regs.rax.toBitVec.toNat = 2147483648#32 := by unfold lmask; rw [ite_eq_right hge]; rfl
+    rw [e1] at h
+    exact X86WP.Loop.exit_goto_at hB hl he (h _)
+  · have hlt' : s.regs.rax.toBitVec.toNat < xm.length := by
+      have h := ‹s.regs.rax.toBitVec.ult (BitVec.ofNat 64 xl) = true›
+      simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h
+      omega
+    have hlt : s.regs.rax.toBitVec.toNat < xl := by omega
+    have e1 : lmask xm s.regs.rax.toBitVec.toNat = xm.getD s.regs.rax.toBitVec.toNat 0#32 := by unfold lmask; rw [ite_eq_left hlt']
+    rw [e1] at h
+    refine under_look (n := xl) (b := s.regs.rcx.toBitVec) (K := 536868800#64) (idx := s.regs.rax.toBitVec) (vs := xm) hP hlt' ha h28 hlt fun hm hr => ?_
+    xstep 1
+    exact X86WP.Loop.nil_goto_at hB he (h _)
 
 set_option maxHeartbeats 8000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Kraken.Labels.label! "pa_lps"))
     (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts x R ra t).Region (declC.Outcome 48 x R ra t) .entry := by
   xenter hk
-  obtain ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hal, hdi, ⟨hrec, hnm, hex, hcap, hds⟩,
-    ⟨⟨hS, hDB, hBB⟩, hNM, hEX, hLR, hLP, hSB⟩, hstk⟩ := hpre
+  obtain ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hal, hdi, ⟨hrec, hnm, hex, hcap, hds, hmk⟩,
+    ⟨⟨hS, hDB, hBB⟩, hNM, hEX, hLR, hLP, hSB, hNA, hXA⟩, hstk⟩ := hpre
   have hrec0 := hrec
   obtain ⟨hl12, hname, hcnt, hlpsv, htype, hkind⟩ := hrec
   have hstk' := hstk
   obtain ⟨hsr, hsw⟩ := hstk'
   have hcl := hnm.len
-  have hnn := hnm.le
   have hcle := hex.len
-  have hnne := hex.le
+  have hxl := hmk.masks.xlen
   simp only [declC, IdCells, DeclCells, wd] at *
   rw [← h14, ← hdi]
-  xrun hk
+  have hxr : RdOK (s.regs.r14.toBitVec + 4048#64) 8 := RdOK.of_wr (hS.sub 4048 8 (by decide))
+  xstep 11
   · xend
     simp only [← SepProp.sepConj_assoc] at hm
     exact Or.inr ⟨⟨by first | exact ConLecheX86.Prove.Exit.GiveUp.reject | exact ConLecheX86.Prove.Exit.GiveUp.exhausted, h14, h15, hdf, hkept⟩, end_left hm⟩
-  · have hn1 : (x.lw.getD 2 0#64).toNat < x.m.nn := by
-      have h : (x.lw.getD 2 0#64).ult (BitVec.ofNat 64 x.m.nn) = true := by assumption
-      simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; omega
+  · have hn1 : (x.lw.getD 2 0#64).toNat < x.m.cap := below_of hcap (by assumption)
     have hi4 : (x.lw.getD 2 0#64 * 4#64).toNat = 4 * (x.lw.getD 2 0#64).toNat := PaLps.mul4_toNat (by omega)
     xrun hk
-    rw [pad_split]
+    · xend
+      simp only [← SepProp.sepConj_assoc] at hm
+      exact Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUp.reject, h14, h15, hdf, hkept⟩, end_left hm⟩
+    have hb2 := bnd_of hi4 hn1 (by assumption)
+    rw [pad_split, scr_split]
     xcallHe hlps with (lx x) (frame := F)
     case hd => omega
     case hmem =>
@@ -321,8 +518,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Kra
       xent
     case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; bv_omega
     case hdf => exact hdf
-    case hargs => exact ⟨hcnt, hnm, hds.blen, hds.tle, hds.bcap32, hcap⟩
-    case hacc => exact ⟨⟨hS, hDB, hBB⟩, hNM, hLP⟩
+    case hargs => exact ⟨hcnt, hcl, hds.blen, hds.tle, hds.bcap32, hcap, hmk.masks.tab⟩
+    case hacc => exact ⟨⟨hS, hDB, hBB⟩, hNM, hLP, hNA⟩
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 40#64 - 8)
       rw [show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
@@ -335,19 +532,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Kra
     case hret =>
       intro s' _
       simp only [PaLps.lpsC]
-      refine wpS_pure (fun hφ => ?_)
-      obtain ⟨hrax, hk32, hroom, hids⟩ := hφ
+      refine wpS_pure1 (fun o hφ => ?_)
+      obtain ⟨hown, hrax, hk32, hroom, hids⟩ := hφ
+      replace hown : Own x.m.tab o (PaLps.hsOf (lx x)) := by
+        have h := hown
+        rw [show PaLps.Ps (lx x) (lx x).ids.length = (PaLps.vals (lx x) (lx x).ids.length).map BitVec.toNat from rfl, PaLps.vals_full, List.map_map] at h
+        exact h
       simp only [afterCall, lx] at hrax
       simp only [lx] at hk32 hroom hids
-      simp only [lx, IdCells, DeclCells, PaLps.lpsD]
-      xrun hk
+      simp only [lx, IdCells, MaskCells, DeclCells, PaLps.lpsD]
+      xstep 5
       · first | xgive GiveUp.reject | xgive GiveUp.exhausted
-      · have hn5 : (x.lw.getD 5 0#64).toNat < x.m.ne := by
-          have h : (x.lw.getD 5 0#64).ult (BitVec.ofNat 64 x.m.ne) = true := by assumption
-          simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; omega
+      · have hn5 : (x.lw.getD 5 0#64).toNat < x.m.cap := below_of hcap (by assumption)
         have hi5 : (x.lw.getD 5 0#64 * 4#64).toNat = 4 * (x.lw.getD 5 0#64).toNat :=
           PaLps.mul4_toNat (by omega)
-        have hcv := cv_ok' x hnm hex hrec0 hn1 hn5 hids
         replace hroom : x.d.top + PaLps.wN (lx x) ≤ x.d.bcap := hroom
         have hroom' : x.d.top + PaLps.wN (lx x) ≤ x.d.bw.length := by rw [hds.blen]; exact hroom
         have hwN1 : 1 ≤ PaLps.wN (lx x) := by simp only [PaLps.wN, lpsWords]; omega
@@ -355,195 +553,314 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Kra
         have hDS := PaLps.DeclsOK.lps (lx x) hds hroom
         have hBB' : WrOK x.d.bb (8 * (PaLps.lpsD (lx x)).bw.length) := by
           rw [hDS.blen]; show WrOK x.d.bb (8 * x.d.bcap); rw [← hds.blen]; exact hBB
-        have hc12 := cell_toNat hnm hn1 hi4
-        have hc5 := cell_toNat hex hn5 hi5
-        xrun hk
+        have hc12 := cell_word (cells := x.m.nm.cells) hi4
+        have hc5 := cell_word (cells := x.m.ex.cells) hi5
+        have core : ∀ s2 : MachineData, s2.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 40#64 → s2.regs.rbx = s.regs.rdi → s2.regs.r14 = s.regs.r14 → s2.regs.r15 = s.regs.r15 →
+            s2.df = false → Kept t s2 → s2.regs.r12.toBitVec.toNat < 2 ^ 32 → s2.regs.r13.toBitVec.toNat = x.d.top → CoreRegs x t s2 := by
+          intro s2 a1 a2 a3 a4 a5 a6 a7 a8
+          exact ⟨by rw [a1, hsp], a2.trans hdi, a3.trans h14, a4.trans h15, a5, a6, hsp ▸ hstk, hsp ▸ hal, by rw [← h14]; exact ⟨hS, hDB, hBB'⟩, hDS, a7, a8, htop32, hroom, hds.blen, hmk⟩
+        refine look_runs (by rfl) (by rfl) (by rfl) (by xent) (by xent) hxl hmk.masks.lim hxr hXA (at_x1 hk) (X86WP.Loop.label_head (at_x1 hk) rfl) rfl fun f1 => ?_
+        xstep 2
+        have hlw : ∀ j : Nat, j < 12 → j < x.lw.length := fun j hj => by rw [hl12]; exact hj
+        have acc48 : RdOK (s.regs.rdi.toBitVec + 48#64) 8 := hLR.sub 48 8 (by decide)
+        refine Given.wpS_rd (Given.rd_word (a := s.regs.rdi.toBitVec) (ws := x.lw) 48 6 (by xent) rfl (hlw 6 (by decide)) (by decide))
+          (fun g48 => ?_)
+        have acc56 : RdOK (s.regs.rdi.toBitVec + 56#64) 8 := hLR.sub 56 8 (by decide)
+        refine Given.wpS_rd (Given.rd_word (a := s.regs.rdi.toBitVec) (ws := x.lw) 56 7 (by xent) rfl (hlw 7 (by decide)) (by decide))
+          (fun g56 => ?_)
+        have acc64 : RdOK (s.regs.rdi.toBitVec + 64#64) 8 := hLR.sub 64 8 (by decide)
+        refine Given.wpS_rd (Given.rd_word (a := s.regs.rdi.toBitVec) (ws := x.lw) 64 8 (by xent) rfl (hlw 8 (by decide)) (by decide))
+          (fun g64 => ?_)
+        have acc72 : RdOK (s.regs.rdi.toBitVec + 72#64) 8 := hLR.sub 72 8 (by decide)
+        refine Given.wpS_rd (Given.rd_word (a := s.regs.rdi.toBitVec) (ws := x.lw) 72 9 (by xent) rfl (hlw 9 (by decide)) (by decide))
+          (fun g72 => ?_)
+        have acc80 : RdOK (s.regs.rdi.toBitVec + 80#64) 8 := hLR.sub 80 8 (by decide)
+        refine Given.wpS_rd (Given.rd_word (a := s.regs.rdi.toBitVec) (ws := x.lw) 80 10 (by xent) rfl (hlw 10 (by decide)) (by decide))
+          (fun g80 => ?_)
+        have acc1040 : RdOK (s.regs.r14.toBitVec + 1040#64) 8 := RdOK.of_wr (hS.sub 1040 8 (by decide))
+        have acc1072 : RdOK (s.regs.r14.toBitVec + 1072#64) 8 := RdOK.of_wr (hS.sub 1072 8 (by decide))
+        refine Given.wpS_rd (X86WP.Heap.MemRd.of_pts64 (a := s.regs.r14.toBitVec + 1040#64) (v := x.m.ex.base) (by xent)) (fun g1040 => ?_)
+        refine Given.wpS_rd (X86WP.Heap.MemRd.of_pts64 (a := s.regs.r14.toBitVec + 1072#64) (v := BitVec.ofNat 64 x.m.cap) (by xent))
+          (fun g1072 => ?_)
+        xstep 15
         all_goals first | xgive GiveUp.reject | xgive GiveUp.exhausted | xgive GiveUp.decline | skip
+        all_goals have hB5 : Bnd x.m.ex.cells x.m.cap (x.lw.getD 5 0#64).toNat := bnd_of hi5 hn5 (by assumption)
+        all_goals have hcv := cv_ok x hnm hex hrec0 hb2 hB5 hids
+        all_goals have hlist : LpsAt (PaLps.lpsOut (lx x)) (x.d.top + PaLps.wN (lx x)) x.d.top (PaLps.hsOf (lx x)) := PaLps.lpsOut_at (lx x) hroom' hk32
         ·
+          refine X86WP.Loop.exit_goto_at (at_thm hk) (X86WP.Loop.label_head (at_thm hk) rfl) rfl ?_
+          have a48 := acc48
+          have b48 := g48
+          xstep 2
+          have a1072 := acc1072
+          have b1072 := g1072
+          xstep 2
+          all_goals first | xgive GiveUp.reject | xgive GiveUp.decline | skip
+          have a1040 := acc1040
+          have b1040 := g1040
+          xstep 1
           have h0 : x.lw.getD 0 0#64 = 19#64 := by assumption
           obtain ⟨cvr, v, hr, hv, -⟩ := kind_thm hkind h0
-          have hn6 : (x.lw.getD 6 0#64).toNat < x.m.ne := by
-            have h : (x.lw.getD 6 0#64).ult (BitVec.ofNat 64 x.m.ne) = true := by assumption
-            simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; omega
+          have hn6 : (x.lw.getD 6 0#64).toNat < x.m.cap := below_of hcap (by assumption)
           have hi6 : (x.lw.getD 6 0#64 * 4#64).toNat = 4 * (x.lw.getD 6 0#64).toNat := PaLps.mul4_toNat (by omega)
-          have hc6 := cell_toNat hex hn6 hi6
-          have hc : cvH x.p cvr = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
-          have hvs : v < x.p.exprs.size := by have := hex.size; omega
-          have hdecl : declOfH x.p x.r = .ok (.thmDecl (cvOf x) (x.p.exprs.getD v 0)) := by
-            rw [hr]; exact decl_thm hc hvs
-          have hb5 : x.p.exprs.getD (x.lw.getD 5 0#64).toNat 0 < 2 ^ 32 := hc5 ▸ cell_lt
+          have hc6 := cell_word (cells := x.m.ex.cells) hi6
+          have hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
+          have hb5 : (x.m.ex.cells.getD (x.lw.getD 5 0#64).toNat 0#32).toNat < 2 ^ 32 := (x.m.ex.cells.getD (x.lw.getD 5 0#64).toNat 0#32).isLt
+          refine look_runs (by rfl) (by rfl) (by rfl) (by xent) (by xent) hxl hmk.masks.lim hxr hXA (at_x2 hk) (X86WP.Loop.label_head (at_x2 hk) rfl) rfl fun f2 => ?_
           xrun hk
-          xcut .push
-          · refine ⟨by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp], hdi, h14, h15, rfl, hkept,
-              hsp ▸ hstk, hsp ▸ hal, by rw [← h14]; exact ⟨hS, hDB, hBB'⟩, hDS, cell_lt, hrax, htop32, hroom,
-              _, hdecl, fun w1 hw1 hw2 => ⟨rfl, ?_, ?_, rfl⟩⟩
+          all_goals first | xgive GiveUp.reject | skip
+          all_goals have hB6 : Bnd x.m.ex.cells x.m.cap (x.lw.getD 6 0#64).toNat := bnd_of hi6 hn6 (by assumption)
+          all_goals have hdecl : declOfH x.p (recG x) = .ok (.thmDecl (cvOf x) (x.m.ex.cells.getD v 0#32).toNat) := declG_thm hr hc hex (hv ▸ hB6)
+          xcut (.names (lmask x.m.exm (x.lw.getD 5 0#64).toNat ||| lmask x.m.exm (x.lw.getD 6 0#64).toNat) o)
+          · refine names_regs (core _ rfl rfl rfl rfl rfl hkept cell_lt hrax) (by dsimp only; decide) hown ⟨.thmDecl (cvOf x) _, trivial, hdecl, fun w1 hw1 hw2 => ⟨.plain rfl (by decide), ?_, ?_, rfl⟩⟩ hlist hex hB5 hB6 ?_ ?_
             · refine cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax) ?_
               rw [or_shl_toNat cell_lt cell_lt, hc5, ← htype, pack_mod hb5]
             · rw [or_shl_toNat cell_lt cell_lt, hc6, hc5, pack_div hb5, hv]
-          · simp only [PushMem, IdCells, DeclCells, PaLps.lpsD, lx]
-            rw [hsp, hbx, hbp, h12, h13, h14, hdi] at hm
-            xsep hm
+            · rw [or_shl_toNat cell_lt cell_lt, hc5, pack_mod hb5]
+            · rw [or_shl_toNat cell_lt cell_lt, hc6, hc5, pack_div hb5]
+          · xpmem
         ·
+          refine X86WP.Loop.exit_goto_at (at_def hk) (X86WP.Loop.label_head (at_def hk) rfl) rfl ?_
+          have a80 := acc80
+          have b80 := g80
+          xstep 3
+          all_goals first | xgive GiveUp.reject | xgive GiveUp.decline | skip
+          have a72 := acc72
+          have b72 := g72
+          xstep 1
           have h0 : x.lw.getD 0 0#64 = 18#64 := by assumption
           have h10 : x.lw.getD 10 0#64 = 4#64 := by assumption
           obtain ⟨cvr, v, hs, sf, hr, hv, hh7, hh8, hlen, hbytes⟩ := kind_def hkind h0
           have hsb4 : x.sb.length = 4 := by rw [← hlen, h10]; rfl
           have hsp9 : strPtr x.lw x.r = x.lw.getD 9 0#64 := by rw [hr]; rfl
           rw [hsp9]
-          rw [hsp9] at hSB
-          xrun hk
-          all_goals first | xgive GiveUp.reject | xgive GiveUp.exhausted | xgive GiveUp.decline | skip
+          rw [hsp9] at hSB g48 g56 g64 g1040 g1072
+          xstep 2
+          all_goals first | xgive GiveUp.reject | xgive GiveUp.decline | skip
+          have a48 := acc48
+          have b48 := g48
+          xstep 1
+          have a1072 := acc1072
+          have b1072 := g1072
+          xstep 2
+          all_goals first | xgive GiveUp.reject | xgive GiveUp.decline | skip
+          have a1040 := acc1040
+          have b1040 := g1040
+          xstep 1
           have hw : wordOfBytes .W32 (List.take 4 x.sb) = 1701208435#32 := by assumption
           have hsf := str_safe hbytes hsb4 hw
           subst hsf
-          have hn6 : (x.lw.getD 6 0#64).toNat < x.m.ne := by
-            have h : (x.lw.getD 6 0#64).ult (BitVec.ofNat 64 x.m.ne) = true := by assumption
-            simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; omega
+          have hn6 : (x.lw.getD 6 0#64).toNat < x.m.cap := below_of hcap (by assumption)
           have hi6 : (x.lw.getD 6 0#64 * 4#64).toNat = 4 * (x.lw.getD 6 0#64).toNat := PaLps.mul4_toNat (by omega)
-          have hc6 := cell_toNat hex hn6 hi6
-          have hc : cvH x.p cvr = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
-          have hvs : v < x.p.exprs.size := by have := hex.size; omega
-          have hdecl : declOfH x.p x.r = .ok (.defnDecl (cvOf x) (x.p.exprs.getD v 0) (hintOf hs)) := by
-            rw [hr]; exact decl_def hc hvs
-          have hb5 : x.p.exprs.getD (x.lw.getD 5 0#64).toNat 0 < 2 ^ 32 := hc5 ▸ cell_lt
+          have hc6 := cell_word (cells := x.m.ex.cells) hi6
+          have hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
+          have hb5 : (x.m.ex.cells.getD (x.lw.getD 5 0#64).toNat 0#32).toNat < 2 ^ 32 := (x.m.ex.cells.getD (x.lw.getD 5 0#64).toNat 0#32).isLt
+          have a64 := acc64
+          have b64 := g64
+          have a56 := acc56
+          have b56 := g56
+          refine look_runs (by rfl) (by rfl) (by rfl) (by xent) (by xent) hxl hmk.masks.lim hxr hXA (at_x3 hk) (X86WP.Loop.label_head (at_x3 hk) rfl) rfl fun f2 => ?_
           xrun hk
+          all_goals first | xgive GiveUp.reject | skip
+          all_goals have hB6 : Bnd x.m.ex.cells x.m.cap (x.lw.getD 6 0#64).toNat := bnd_of hi6 hn6 (by assumption)
+          all_goals have hdecl : declOfH x.p (recG x) = .ok (.defnDecl (cvOf x) (x.m.ex.cells.getD v 0#32).toNat (hintOf hs)) := declG_def hr hc hex (hv ▸ hB6)
           ·
             have h2 : (x.lw.getD 7 0#64 == 2#64) = false := by assumption
-            xcut .push
-            · xpregs hdecl
-              intro w1 hw1 hw2
-              refine ⟨hint_w0 hh7, ?_, ?_, hint_nreg hh7 h2⟩
+            xcut (.names (lmask x.m.exm (x.lw.getD 5 0#64).toNat ||| lmask x.m.exm (x.lw.getD 6 0#64).toNat) o)
+            · refine names_regs (core _ rfl rfl rfl rfl rfl hkept cell_lt hrax) (hint_lt hh7) hown ⟨.defnDecl (cvOf x) _ _, trivial, hdecl, fun w1 hw1 hw2 => ⟨hint_w0 hh7, ?_, ?_, hint_nreg hh7 h2⟩⟩ hlist hex hB5 hB6 ?_ ?_
               · refine cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax) ?_
                 rw [or_shl_toNat cell_lt cell_lt, hc5, ← htype, pack_mod hb5]
               · rw [or_shl_toNat cell_lt cell_lt, hc6, hc5, pack_div hb5, hv]
+              · rw [or_shl_toNat cell_lt cell_lt, hc5, pack_mod hb5]
+              · rw [or_shl_toNat cell_lt cell_lt, hc6, hc5, pack_div hb5]
             · rw [← hsp9] at hm
               xpmem
           ·
             have h2 : x.lw.getD 7 0#64 = 2#64 := by assumption
-            xcut .push
-            · xpregs hdecl
-              intro w1 hw1 hw2
-              refine ⟨hint_w0 hh7, ?_, ?_, hint_reg hh7 h2 hh8⟩
+            xcut (.names (lmask x.m.exm (x.lw.getD 5 0#64).toNat ||| lmask x.m.exm (x.lw.getD 6 0#64).toNat) o)
+            · refine names_regs (core _ rfl rfl rfl rfl rfl hkept cell_lt hrax) (hint_lt hh7) hown ⟨.defnDecl (cvOf x) _ _, trivial, hdecl, fun w1 hw1 hw2 => ⟨hint_w0 hh7, ?_, ?_, hint_reg hh7 h2 hh8⟩⟩ hlist hex hB5 hB6 ?_ ?_
               · refine cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax) ?_
                 rw [or_shl_toNat cell_lt cell_lt, hc5, ← htype, pack_mod hb5]
               · rw [or_shl_toNat cell_lt cell_lt, hc6, hc5, pack_div hb5, hv]
+              · rw [or_shl_toNat cell_lt cell_lt, hc5, pack_mod hb5]
+              · rw [or_shl_toNat cell_lt cell_lt, hc6, hc5, pack_div hb5]
             · rw [← hsp9] at hm
               xpmem
         ·
+          refine X86WP.Loop.exit_goto_at (at_ax hk) (X86WP.Loop.label_head (at_ax hk) rfl) rfl ?_
+          have a48 := acc48
+          have b48 := g48
+          xrun hk
+          all_goals first | xgive GiveUp.reject | xgive GiveUp.exhausted | xgive GiveUp.decline | skip
           have h0 : x.lw.getD 0 0#64 = 17#64 := by assumption
           have h6 : x.lw.getD 6 0#64 = 0#64 := by assumption
           obtain ⟨cvr, u, hr, hu, -⟩ := kind_ax hkind h0
           have hu' := hu h6
           subst hu'
-          have hc : cvH x.p cvr = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
-          have hdecl : declOfH x.p x.r = .ok (.axiomDecl (cvOf x)) := by rw [hr]; exact decl_ax hc
-          xcut .push
-          · refine ⟨by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp], hdi, h14, h15, rfl, hkept,
-              hsp ▸ hstk, hsp ▸ hal, by rw [← h14]; exact ⟨hS, hDB, hBB'⟩, hDS, cell_lt, hrax, htop32, hroom,
-              _, hdecl, fun w1 hw1 hw2 => ⟨rfl, ?_, rfl⟩⟩
+          have hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
+          have hdecl : declOfH x.p (recG x) = .ok (.axiomDecl (cvOf x)) := declG_ax hr hc
+          xcut (.push (lmask x.m.exm (x.lw.getD 5 0#64).toNat) o)
+          · refine ⟨core _ rfl rfl rfl rfl rfl hkept cell_lt hrax, ⟨_, hdecl, fun w1 hw1 hw2 => ⟨rfl, ?_, rfl⟩⟩, fun _ _ _ => .none (by dsimp only; decide)⟩
             exact cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax)
               (by rw [hc5, ← htype])
-          · simp only [PushMem, IdCells, DeclCells, PaLps.lpsD, lx]
-            rw [hsp, hbx, hbp, h12, h13, h14, hdi] at hm
-            xsep hm
+          · xpmem
         ·
+          refine X86WP.Loop.exit_goto_at (at_opq hk) (X86WP.Loop.label_head (at_opq hk) rfl) rfl ?_
+          have a56 := acc56
+          have b56 := g56
+          xstep 3
+          all_goals first | xgive GiveUp.reject | xgive GiveUp.decline | skip
+          have a48 := acc48
+          have b48 := g48
+          xstep 1
+          have a1072 := acc1072
+          have b1072 := g1072
+          xstep 2
+          all_goals first | xgive GiveUp.reject | xgive GiveUp.decline | skip
+          have a1040 := acc1040
+          have b1040 := g1040
+          xstep 1
           have h0 : x.lw.getD 0 0#64 = 20#64 := by assumption
           have h7 : x.lw.getD 7 0#64 = 0#64 := by assumption
           obtain ⟨cvr, v, u, hr, hv, hu, -⟩ := kind_opq hkind h0
           have hu' := hu h7
           subst hu'
-          have hn6 : (x.lw.getD 6 0#64).toNat < x.m.ne := by
-            have h : (x.lw.getD 6 0#64).ult (BitVec.ofNat 64 x.m.ne) = true := by assumption
-            simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; omega
+          have hn6 : (x.lw.getD 6 0#64).toNat < x.m.cap := below_of hcap (by assumption)
           have hi6 : (x.lw.getD 6 0#64 * 4#64).toNat = 4 * (x.lw.getD 6 0#64).toNat := PaLps.mul4_toNat (by omega)
-          have hc6 := cell_toNat hex hn6 hi6
-          have hc : cvH x.p cvr = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
-          have hvs : v < x.p.exprs.size := by have := hex.size; omega
-          have hdecl : declOfH x.p x.r = .ok (.opaqueDecl (cvOf x) (x.p.exprs.getD v 0)) := by
-            rw [hr]; exact decl_opq hc hvs
-          have hb5 : x.p.exprs.getD (x.lw.getD 5 0#64).toNat 0 < 2 ^ 32 := hc5 ▸ cell_lt
+          have hc6 := cell_word (cells := x.m.ex.cells) hi6
+          have hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
+          have hb5 : (x.m.ex.cells.getD (x.lw.getD 5 0#64).toNat 0#32).toNat < 2 ^ 32 := (x.m.ex.cells.getD (x.lw.getD 5 0#64).toNat 0#32).isLt
+          refine look_runs (by rfl) (by rfl) (by rfl) (by xent) (by xent) hxl hmk.masks.lim hxr hXA (at_x4 hk) (X86WP.Loop.label_head (at_x4 hk) rfl) rfl fun f2 => ?_
           xrun hk
-          xcut .push
-          · refine ⟨by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp], hdi, h14, h15, rfl, hkept,
-              hsp ▸ hstk, hsp ▸ hal, by rw [← h14]; exact ⟨hS, hDB, hBB'⟩, hDS, cell_lt, hrax, htop32, hroom,
-              _, hdecl, fun w1 hw1 hw2 => ⟨rfl, ?_, ?_, rfl⟩⟩
+          all_goals first | xgive GiveUp.reject | skip
+          all_goals have hB6 : Bnd x.m.ex.cells x.m.cap (x.lw.getD 6 0#64).toNat := bnd_of hi6 hn6 (by assumption)
+          all_goals have hdecl : declOfH x.p (recG x) = .ok (.opaqueDecl (cvOf x) (x.m.ex.cells.getD v 0#32).toNat) := declG_opq hr hc hex (hv ▸ hB6)
+          xcut (.names (lmask x.m.exm (x.lw.getD 5 0#64).toNat ||| lmask x.m.exm (x.lw.getD 6 0#64).toNat) o)
+          · refine names_regs (core _ rfl rfl rfl rfl rfl hkept cell_lt hrax) (by dsimp only; decide) hown ⟨.opaqueDecl (cvOf x) _, trivial, hdecl, fun w1 hw1 hw2 => ⟨.plain rfl (by decide), ?_, ?_, rfl⟩⟩ hlist hex hB5 hB6 ?_ ?_
             · refine cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax) ?_
               rw [or_shl_toNat cell_lt cell_lt, hc5, ← htype, pack_mod hb5]
             · rw [or_shl_toNat cell_lt cell_lt, hc6, hc5, pack_div hb5, hv]
-          · simp only [PushMem, IdCells, DeclCells, PaLps.lpsD, lx]
-            rw [hsp, hbx, hbp, h12, h13, h14, hdi] at hm
-            xsep hm
+            · rw [or_shl_toNat cell_lt cell_lt, hc5, pack_mod hb5]
+            · rw [or_shl_toNat cell_lt cell_lt, hc6, hc5, pack_div hb5]
+          · xpmem
         ·
-          have h0 : x.lw.getD 0 0#64 = 21#64 := by assumption
-          obtain ⟨cvr, k, hr, hlen, hbytes⟩ := kind_quot hkind h0
-          have hsp6 : strPtr x.lw x.r = x.lw.getD 6 0#64 := by rw [hr]; rfl
-          rw [hsp6]
-          rw [hsp6] at hSB
-          have h7 : x.lw.getD 7 0#64 = 3#64 := by assumption
-          have hsb3 : x.sb.length = 3 := by rw [← hlen, h7]; rfl
-          xrun hk
+          refine X86WP.Loop.exit_goto_at (at_quot hk) (X86WP.Loop.label_head (at_quot hk) rfl) rfl ?_
+          have a48 := acc48
+          have b48 := g48
+          xstep 2
+          have a56 := acc56
+          have b56 := g56
+          xstep 5
           all_goals first | xgive GiveUp.reject | xgive GiveUp.exhausted | xgive GiveUp.decline | skip
-          have hq1 : BitVec.setWidth 32 (wordOfBytes .W16 (List.take 2 x.sb)) = 28265#32 := by assumption
-          have hq2 : wordOfBytes .W8 (List.take 1 (List.drop 2 x.sb)) = 100#8 := by assumption
-          have hk := str_ind hbytes hsb3 hq1 hq2
-          have hc : cvH x.p cvr = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
-          have hdecl : declOfH x.p x.r = .ok (.quotDecl .ind (cvOf x)) := by
-            rw [hr]; exact decl_quot hc (Or.inr (Or.inr (Or.inr ⟨hk, rfl⟩)))
-          xcut .push
-          · xpregs hdecl
-            intro w1 hw1 hw2
-            refine ⟨rfl, ?_, rfl⟩
-            exact cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax)
-              (by rw [hc5, ← htype])
-          · rw [← hsp6] at hm
-            xpmem
-        ·
-          have h0 : x.lw.getD 0 0#64 = 21#64 := by assumption
-          obtain ⟨cvr, k, hr, hlen, hbytes⟩ := kind_quot hkind h0
-          have hsp6 : strPtr x.lw x.r = x.lw.getD 6 0#64 := by rw [hr]; rfl
-          rw [hsp6]
-          rw [hsp6] at hSB
-          have h7 : x.lw.getD 7 0#64 = 4#64 := by assumption
-          have hsb4 : x.sb.length = 4 := by rw [← hlen, h7]; rfl
-          have hc : cvH x.p cvr = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
-          xrun hk
-          all_goals first | xgive GiveUp.reject | xgive GiveUp.exhausted | xgive GiveUp.decline | skip
-          · have hq : wordOfBytes .W32 (List.take 4 x.sb) = 1701869940#32 := by assumption
-            have hk := str_type hbytes hsb4 hq
-            have hdecl : declOfH x.p x.r = .ok (.quotDecl .type (cvOf x)) := by
-              rw [hr]; exact decl_quot hc (Or.inl ⟨hk, rfl⟩)
-            xcut .push
-            · xpregs hdecl
-              intro w1 hw1 hw2
-              refine ⟨rfl, ?_, rfl⟩
+          rotate_left
+          ·
+            have h0 : x.lw.getD 0 0#64 = 21#64 := by assumption
+            obtain ⟨cvr, k, hr, hlen, hbytes⟩ := kind_quot hkind h0
+            have hsp6 : strPtr x.lw x.r = x.lw.getD 6 0#64 := by rw [hr]; rfl
+            rw [hsp6]
+            rw [hsp6] at hSB
+            have h7 : x.lw.getD 7 0#64 = 3#64 := by assumption
+            have hsb3 : x.sb.length = 3 := by rw [← hlen, h7]; rfl
+            xrun hk
+            all_goals first | xgive GiveUp.reject | xgive GiveUp.exhausted | xgive GiveUp.decline | skip
+            have hq1 : BitVec.setWidth 32 (wordOfBytes .W16 (List.take 2 x.sb)) = 28265#32 := by assumption
+            have hq2 : wordOfBytes .W8 (List.take 1 (List.drop 2 x.sb)) = 100#8 := by assumption
+            have hk := str_ind hbytes hsb3 hq1 hq2
+            have hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
+            have hdecl : declOfH x.p (recG x) = .ok (.quotDecl .ind (cvOf x)) := declG_quot hr hc (Or.inr (Or.inr (Or.inr ⟨hk, rfl⟩)))
+            xcut (.push (lmask x.m.exm (x.lw.getD 5 0#64).toNat) o)
+            · refine ⟨core _ rfl rfl rfl rfl rfl hkept cell_lt hrax, ⟨_, hdecl, fun w1 hw1 hw2 => ⟨rfl, ?_, rfl⟩⟩, fun _ _ _ => .none (by dsimp only; decide)⟩
               exact cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax)
                 (by rw [hc5, ← htype])
             · rw [← hsp6] at hm
               xpmem
-          · have hq : wordOfBytes .W32 (List.take 4 x.sb) = 1919906915#32 := by assumption
-            have hk := str_ctor hbytes hsb4 hq
-            have hdecl : declOfH x.p x.r = .ok (.quotDecl .ctor (cvOf x)) := by
-              rw [hr]; exact decl_quot hc (Or.inr (Or.inl ⟨hk, rfl⟩))
-            xcut .push
-            · xpregs hdecl
-              intro w1 hw1 hw2
-              refine ⟨rfl, ?_, rfl⟩
-              exact cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax)
-                (by rw [hc5, ← htype])
-            · rw [← hsp6] at hm
-              xpmem
-          · have hq : wordOfBytes .W32 (List.take 4 x.sb) = 1952868716#32 := by assumption
-            have hk := str_lift hbytes hsb4 hq
-            have hdecl : declOfH x.p x.r = .ok (.quotDecl .lift (cvOf x)) := by
-              rw [hr]; exact decl_quot hc (Or.inr (Or.inr (Or.inl ⟨hk, rfl⟩)))
-            xcut .push
-            · xpregs hdecl
-              intro w1 hw1 hw2
-              refine ⟨rfl, ?_, rfl⟩
-              exact cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax)
-                (by rw [hc5, ← htype])
-            · rw [← hsp6] at hm
-              xpmem
+          ·
+            refine X86WP.Loop.exit_goto_at (at_q4 hk) (X86WP.Loop.label_head (at_q4 hk) rfl) rfl ?_
+            xstep 1
+            have h0 : x.lw.getD 0 0#64 = 21#64 := by assumption
+            obtain ⟨cvr, k, hr, hlen, hbytes⟩ := kind_quot hkind h0
+            have hsp6 : strPtr x.lw x.r = x.lw.getD 6 0#64 := by rw [hr]; rfl
+            rw [hsp6]
+            rw [hsp6] at hSB
+            have h7 : x.lw.getD 7 0#64 = 4#64 := by assumption
+            have hsb4 : x.sb.length = 4 := by rw [← hlen, h7]; rfl
+            have hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok (cvOf x) := by have h := hcv; rw [hr] at h; exact h
+            xrun hk
+            all_goals first | xgive GiveUp.reject | xgive GiveUp.exhausted | xgive GiveUp.decline | skip
+            · have hq : wordOfBytes .W32 (List.take 4 x.sb) = 1701869940#32 := by assumption
+              have hk := str_type hbytes hsb4 hq
+              have hdecl : declOfH x.p (recG x) = .ok (.quotDecl .type (cvOf x)) := declG_quot hr hc (Or.inl ⟨hk, rfl⟩)
+              xcut (.push (lmask x.m.exm (x.lw.getD 5 0#64).toNat) o)
+              · refine ⟨core _ rfl rfl rfl rfl rfl hkept cell_lt hrax, ⟨_, hdecl, fun w1 hw1 hw2 => ⟨rfl, ?_, rfl⟩⟩, fun _ _ _ => .none (by dsimp only; decide)⟩
+                exact cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax)
+                  (by rw [hc5, ← htype])
+              · rw [← hsp6] at hm
+                xpmem
+            · have hq : wordOfBytes .W32 (List.take 4 x.sb) = 1919906915#32 := by assumption
+              have hk := str_ctor hbytes hsb4 hq
+              have hdecl : declOfH x.p (recG x) = .ok (.quotDecl .ctor (cvOf x)) := declG_quot hr hc (Or.inr (Or.inl ⟨hk, rfl⟩))
+              xcut (.push (lmask x.m.exm (x.lw.getD 5 0#64).toNat) o)
+              · refine ⟨core _ rfl rfl rfl rfl rfl hkept cell_lt hrax, ⟨_, hdecl, fun w1 hw1 hw2 => ⟨rfl, ?_, rfl⟩⟩, fun _ _ _ => .none (by dsimp only; decide)⟩
+                exact cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax)
+                  (by rw [hc5, ← htype])
+              · rw [← hsp6] at hm
+                xpmem
+            · have hq : wordOfBytes .W32 (List.take 4 x.sb) = 1952868716#32 := by assumption
+              have hk := str_lift hbytes hsb4 hq
+              have hdecl : declOfH x.p (recG x) = .ok (.quotDecl .lift (cvOf x)) := declG_quot hr hc (Or.inr (Or.inr (Or.inl ⟨hk, rfl⟩)))
+              xcut (.push (lmask x.m.exm (x.lw.getD 5 0#64).toNat) o)
+              · refine ⟨core _ rfl rfl rfl rfl rfl hkept cell_lt hrax, ⟨_, hdecl, fun w1 hw1 hw2 => ⟨rfl, ?_, rfl⟩⟩, fun _ _ _ => .none (by dsimp only; decide)⟩
+                exact cv_at x hroom' hk32 (by rw [hw1, ← hname]; exact hc12) (by rw [hw2]; exact hrax)
+                  (by rw [hc5, ← htype])
+              · rw [← hsp6] at hm
+                xpmem
+
+omit [XHost] in
+/-- `leal -1(r), r'`. -/
+theorem leal_pred (g : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 g - 1#64) = g - 1#32 := by
+  apply BitVec.eq_of_toNat_eq
+  have := g.isLt
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat]
+  omega
+
+theorem r_names {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (a o : BitVec 32) :
+    (cuts x R ra t).Region (declC.Outcome 48 x R ra t) (.names a o) := by
+  xenter hk
+  obtain ⟨hcore, h62, hown, ⟨dh, hval, hdecl, hdat⟩, hlist, ty, v, m1, m2, hty, hv, ha, dty, dv, c1, c2⟩ := hpre
+  have hc := hcore
+  obtain ⟨hsp, hbx, h14, h15, hdf, hkept, hstk, hal, hacc, hDS, h12, h13, htop32, hroom, hbl, hmk⟩ := hc
+  have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc.1
+  simp only [PushMem, IdCells, MaskCells]
+  rw [← h14]
+  have plain : ∀ s2 : MachineData, s2.regs.rsp = s.regs.rsp → s2.regs.rbx = s.regs.rbx → s2.regs.r12 = s.regs.r12 → s2.regs.r13 = s.regs.r13 → s2.regs.r14 = s.regs.r14 →
+      s2.regs.r15 = s.regs.r15 → s2.regs.rdi = s.regs.rdi → s2.regs.rdx = s.regs.rdx → s2.regs.rcx = s.regs.rcx → s2.df = false → Kept t s2 → PushRegs x t s2 := by
+    intro s2 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11
+    refine ⟨⟨by rw [a1]; exact hsp, a2.trans hbx, a5.trans h14, a6.trans h15, a10, a11, hstk, hal, hacc, hDS, by rw [a3]; exact h12, by rw [a4]; exact h13, htop32, hroom, hbl, hmk⟩,
+      ⟨dh, hdecl, fun w1 h1 h2 => ?_⟩, fun w1 _ _ => .none (by rw [a7]; exact ownBit_plain h62)⟩
+    rw [a7, a8, a9]; exact hdat w1 (by rw [← a3]; exact h1) (by rw [← a4]; exact h2)
+  xrun hk
+  iterate 2
+    xcut (.push a o)
+    · exact plain _ rfl rfl rfl rfl rfl rfl rfl rfl rfl hdf hkept
+    · simp only [PushMem, IdCells, MaskCells]
+      rw [← h14]
+      xsep hm
+  have hb : a &&& ~~~(o &&& 2147483647#32) = 0#32 := by assumption
+  have hpg : (o &&& 2147483647#32 &&& pageBits) &&& ((o &&& 2147483647#32 &&& pageBits) - 1#32) = 0#32 := by
+    show (o &&& 2147483647#32 &&& 8355840#32) &&& ((o &&& 2147483647#32 &&& 8355840#32) - 1#32) = 0#32
+    rw [← leal_pred]; assumption
+  obtain ⟨n1, n2⟩ := page_names hmk.masks.tab hown rfl hpg (ha ▸ hb) c1 c2
+  xcut (.push a o)
+  · refine ⟨⟨hsp, hbx, h14, h15, hdf, hkept, hstk, hal, hacc, hDS, h12, h13, htop32, hroom, hbl, hmk⟩, ⟨dh, hdecl, fun w1 h1 h2 => declAt_bit (hdat w1 h1 h2) hval h62⟩, fun w1 _ h2 _ _ => ?_⟩
+    refine ⟨PaLps.hsOf (lx x), ?_, ⟨?_, ?_⟩, ?_, ?_⟩
+    · rw [h2]; show LpsAt _ _ s.regs.r13.toBitVec.toNat _; rw [h13]; exact hlist
+    · show (x.p.st.decodeE (s.regs.rdx.toBitVec.toNat % 2 ^ 32)).isSome; rw [hty]; exact dty
+    · show OwnNames _ _ (s.regs.rdx.toBitVec.toNat % 2 ^ 32); rw [hty]; exact n1
+    · show (x.p.st.decodeE (s.regs.rdx.toBitVec.toNat / 2 ^ 32)).isSome; rw [hv]; exact dv
+    · show OwnNames _ _ (s.regs.rdx.toBitVec.toNat / 2 ^ 32); rw [hv]; exact n2
+  · simp only [PushMem, IdCells, MaskCells]
+    rw [← h14]
+    xsep hm
 
 omit [XHost] in
 /-- The six pieces below the return cell at the return (the callee's return cell, the pad, the four saved words)
@@ -572,7 +889,7 @@ theorem decl_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} {d' 
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hstep : DeclStep x d')
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 48#64) 48 ∗
-      ((IdCells t.regs.r14.toBitVec x.m ∗ DeclCells t.regs.r14.toBitVec d' ∗ (t.regs.rdi.toBitVec ↦₆₄* x.lw) ∗
+      ((IdCells t.regs.r14.toBitVec x.m ∗ MaskScr t.regs.r14.toBitVec ∗ DeclCells t.regs.r14.toBitVec d' ∗ (t.regs.rdi.toBitVec ↦₆₄* x.lw) ∗
         (x.lw.getD 3 0#64 ↦₆₄* x.lps) ∗ (strPtr x.lw x.r ↦ᵣ x.sb)) ∗ R)) :
     declC.Outcome 48 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
@@ -585,10 +902,10 @@ theorem decl_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} {d' 
 
 set_option maxHeartbeats 4000000 in
 theorem r_push {k : Nat} (hk : XInfixAt code k) (hpush : PaPush.pushC.Meets 0 (Kraken.Labels.label! "pa_push"))
-    (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts x R ra t).Region (declC.Outcome 48 x R ra t) .push := by
+    (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (a o : BitVec 32) :
+    (cuts x R ra t).Region (declC.Outcome 48 x R ra t) (.push a o) := by
   xenter hk
-  obtain ⟨hsp, hbx, h14, h15, hdf, hkept, hstk, hal, hacc, hDS, h12, h13, htop32, hroom, dh, hdecl, hdat⟩ := hpre
+  obtain ⟨⟨hsp, hbx, h14, h15, hdf, hkept, hstk, hal, hacc, hDS, h12, h13, htop32, hroom, hbl, hmk⟩, ⟨dh, hdecl, hdat⟩, hown⟩ := hpre
   have hstk' := hstk
   obtain ⟨hsr, hsw⟩ := hstk'
   simp only [PushMem]
@@ -621,7 +938,7 @@ theorem r_push {k : Nat} (hk : XInfixAt code k) (hpush : PaPush.pushC.Meets 0 (K
     simp only [PaPush.pushC]
     refine wpS_pure (fun hφ => ?_)
     obtain ⟨hrax, hn⟩ := hφ
-    xrun hk
+    xstep 1
     rw [hsp]
     xrun hk
     xend
@@ -630,18 +947,21 @@ theorem r_push {k : Nat} (hk : XInfixAt code k) (hpush : PaPush.pushC.Meets 0 (K
       rw [or_shl_toNat h4 h12, pack_mod h12]
     have hw2 : (s.regs.r13.toBitVec <<< 32 ||| s.regs.r12.toBitVec).toNat / 2 ^ 32 = s.regs.r13.toBitVec.toNat := by
       rw [or_shl_toNat h4 h12, pack_div h12]
+    have hdlen : 4 * x.d.n + 3 < x.d.dw.length := by
+      have h1 : x.d.dw.length = 4 * x.d.cap := hDS.dlen
+      have h2 : x.d.n < x.d.cap := hn
+      omega
+    have hblen : x.d.top + PaLps.wN (lx x) ≤ x.d.bw.length := by rw [hbl]; exact hroom
     refine decl_ret (d' := PaPush.pushed (PaLps.lpsD (lx x)) s.regs.rdi.toBitVec
       (s.regs.r13.toBitVec <<< 32 ||| s.regs.r12.toBitVec) s.regs.rdx.toBitVec s.regs.rcx.toBitVec) rfl rfl ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
-      ⟨dh, hdecl, DeclsOK.push hDS hn (BlkKeep.refl _ _) (Nat.le_refl _) hroom (hdat _ hw1 hw2), rfl, rfl, rfl, rfl⟩ ?_
+      ⟨dh, hdecl, DeclsOK.push hDS hn (BlkKeep.refl _ _) (Nat.le_refl _) hroom (hdat _ hw1 hw2), rfl, rfl, rfl, rfl,
+        hmk.own.push hdlen (PaLps.lpsOut_keep (lx x) hblen) (Nat.le_add_right _ _) (hown _ hw1 hw2)⟩ ?_
     rw [h14] at hm
+    rw [scr_split]
     refine SepProp.Satisfies.mono (SepProp.entails_trans ?_ (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left
       (frame48 t.regs.rsp.toBitVec t.regs.r13.toBitVec t.regs.r12.toBitVec t.regs.rbp.toBitVec
-        t.regs.rbx.toBitVec)))) hm
+        t.regs.rbx.toBitVec)))) (SepProp.Satisfies.mono (words_out (S := t.regs.r14.toBitVec) (a := a) (o := o) (by xent)) hm)
     xent
-
-omit [XHost] in
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pa_decl := by rfl
 
 theorem pa_decl_meets_code {k : Nat} (hk : XInfixAt code k)
     (hlps : PaLps.lpsC.Meets 0 (Kraken.Labels.label! "pa_lps"))
@@ -650,15 +970,7 @@ theorem pa_decl_meets_code {k : Nat} (hk : XInfixAt code k)
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
-  exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hlps x R ra t | .push => r_push hk hpush x R ra t)
+  exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hlps x R ra t | .names a o => r_names hk x R ra t a o | .push a o => r_push hk hpush x R ra t a o)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, rfl, hargs, hacc, hstk⟩ hmem
-
-/-- **`pa_decl`, the pinned text.** The code the reader reads from the pinned text of `pa_decl`,
-placed anywhere in any host program, meets `declC`, when `pa_lps` and `pa_push` meet theirs. -/
-theorem pa_decl_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_decl k)
-    (hlps : PaLps.lpsC.Meets 0 (Kraken.Labels.label! "pa_lps"))
-    (hpush : PaPush.pushC.Meets 0 (Kraken.Labels.label! "pa_push")) :
-    declC.Meets 48 (Kraken.Labels.label! "pa_decl") :=
-  pa_decl_meets_code (code_eq_text ▸ hk) hlps hpush
 
 end ConLecheX86.Prove.F1.PaDecl

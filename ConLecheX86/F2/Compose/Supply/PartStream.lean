@@ -39,39 +39,4 @@ theorem applyLineM_nn0 {room : Room} {p p' : PState} {r : LineRec} {n : Nat}
   · rw [ite_eq_right (by simpa using hpl)] at h
     cases h
 
-/-- Every line but the first keeps the name map non-empty. -/
-theorem linesM_nn0 {room : Room} : ∀ {ls : List (List UInt8)} {p p' : PState}, 0 < p.names.size →
-    ConLecheX86.F2.Prove.F1.Lines.linesM room p ls = .ok p' → 0 < p'.names.size
-  | [], p, p', hp, h => by cases h; exact hp
-  | l :: ls, p, p', hp, h => by
-    rw [ConLecheX86.F2.Prove.F1.Lines.linesM_cons] at h
-    cases hl : ConLecheX86.F2.Prove.F1.Lines.lineStep room p l with
-    | error e => rw [hl] at h; cases h
-    | ok p₁ =>
-      rw [hl] at h
-      refine linesM_nn0 (p := p₁) ?_ h
-      unfold ConLecheX86.F2.Prove.F1.Lines.lineStep at hl
-      split at hl
-      · exact applyLineM_nn0 hp hl
-      · cases hl
-
-/-- **A whole stream keeps the name map non-empty.** -/
-theorem streamM_nn0 {room : Room} {ls : List (List UInt8)} {p p' : PState} (hp : 0 < p.names.size)
-    (h : ConLecheX86.F2.Prove.F1.Lines.streamM room p ls = .ok p') : 0 < p'.names.size := by
-  cases ls with
-  | nil => cases h; exact hp
-  | cons l ls =>
-    rw [ConLecheX86.F2.Prove.F1.Lines.streamM_cons] at h
-    cases hl : ConLecheX86.F2.Prove.F1.Lines.headStep room p l with
-    | error e => rw [hl] at h; cases h
-    | ok p₁ =>
-      rw [hl] at h
-      refine linesM_nn0 (p := p₁) ?_ h
-      unfold ConLecheX86.F2.Prove.F1.Lines.headStep at hl
-      split at hl
-      · exact applyLineM_nn0 hp hl
-      · cases hl
-
-/-! ## `StreamOK` -/
-
 end ConLecheX86.F2.Compose.Supply.PartStream

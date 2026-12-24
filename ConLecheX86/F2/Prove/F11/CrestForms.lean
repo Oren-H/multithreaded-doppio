@@ -60,8 +60,7 @@ theorem tier_internSortE (u : Handle) : @internSortEF2 RState T.I u = ConLecheX8
   rfl
 
 theorem tier_internFVarE (i : Nat) (s : Handle) : @internFVarEF2 RState T.I i s = M3c.mkFVarHF2 i s := by
-  unfold internFVarEF2
-  rw [tier_internE]
+  rw [tier_mkFVar]
   rfl
 
 /-- One step of `nestPhs`: the level zero, its sort, the fvar `i` at it. -/

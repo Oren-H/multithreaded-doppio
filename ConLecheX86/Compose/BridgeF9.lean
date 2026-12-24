@@ -12,7 +12,7 @@ open ConLecheX86.Prove.Store (StoreCells StoreAcc StoreImg StoreImgOK)
 open ConLecheX86.Prove.Env (EnvImg EnvRep EnvCells EnvAcc EnvGeom tableOfK)
 open ConLecheX86.Prove.View
 open ConLecheX86.Prove.F9.IfaceWhole
-open ConLecheX86.Prove.F1.Decl (DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclCells DeclRd)
 open ConLecheX86.Model.Layout (W_END W_ARENA)
 
 namespace ConLecheX86.Compose.BridgeF9

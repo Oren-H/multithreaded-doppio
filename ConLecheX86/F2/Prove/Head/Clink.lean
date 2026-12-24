@@ -218,7 +218,7 @@ theorem r_clink {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n 
   obtain ⟨-, -, -, hend, ht32⟩ := live_facts2 hok hcst
   obtain ⟨⟨vN, hvN⟩, ⟨lus, hlus⟩, hn32, hus32, hpk⟩ := ConLecheX86.Hand.Prove.F7.ProjLazy.UW.viewE_const2 hok hcst
   have hn4 := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvN
-  have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hdxN : s.regs.rdx.toBitVec.toNat = nm := by rw [hdx, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans hn32 (by decide))
   have hdl : s.regs.rdx.toBitVec.toNat + 4 < g.x.img.us.length := by rw [hdxN]; omega
   have henv := @id (ConLecheX86.F2.Prove.Env.EnvRep g.σ.store y.fe g.x.img g.x.env) h.rep.2.2.1.rep
@@ -299,7 +299,7 @@ theorem r_clink {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n 
       obtain ⟨cv, mI, rP, isK, rules, rfl⟩ := ConLecheX86.Prove.Env.ckOf_eq_rec.mp h6'
       refine exit_lab hK hF h (Nat.le_succ _) .recr rfl ?_
       intro m' hm'
-      refine ⟨g, hmid.did (l' := .recr) (s' := g.s) (w' := g.w) hr6 hlive rfl rfl h.df rfl rfl ⟨hbx, h13, h12, nm, us, cv, mI, rP, isK, rules, hcst, hfc, hrec.crec⟩ (hw1 (by simp)), ?_⟩
+      refine ⟨g, hmid.did (l' := .recr) (s' := g.s) (w' := g.w) hr6 hlive rfl rfl h.df rfl rfl ⟨hbx, h13, h12, nm, us, cv, mI, rP, isK, rules, hcst, hfc, hrec⟩ (hw1 (by simp)), ?_⟩
       simp only [Mem, HwC, KCells, StoreCells2]
       rw [show (KView.withEnv W).envCells y.S y.B g.x.env = ConLecheX86.Prove.Env.EnvCells y.S g.x.env from rfl]
       simp only [ConLecheX86.Prove.Env.EnvCells]

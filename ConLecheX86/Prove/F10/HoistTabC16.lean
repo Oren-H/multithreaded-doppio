@@ -9,8 +9,11 @@ namespace ConLecheX86.Prove.F10.HoistC16
 /-- The home slot of key `n` in a table of `2^lg` slots: `(HC * n) >> (64 - lg)` (R0 `HC_BIN`). -/
 def homeOf (lg n : Nat) : Nat := (HC * BitVec.ofNat 64 n).toNat / 2 ^ (64 - lg)
 
-/-- The slot `d` steps after `n`'s home. -/
-def probeAt (lg n d : Nat) : Nat := (homeOf lg n + d) % 2 ^ lg
+/-- The step of key `n`: its product with the last bit set, an odd number (the machine's r10). -/
+def stepW (n : Nat) : BitVec 64 := HC * BitVec.ofNat 64 n ||| 1#64
+
+/-- The slot `d` steps of `n`'s own after `n`'s home. -/
+def probeAt (lg n d : Nat) : Nat := (homeOf lg n + d * (stepW n).toNat) % 2 ^ lg
 
 /-- An IX slot: name `n`, position `p`. -/
 def ixEnc (n p : Nat) : BitVec 64 := BitVec.ofNat 64 (n + (p + 1) * 2 ^ 32)

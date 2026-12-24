@@ -130,27 +130,11 @@ section Forms
 
 variable [XHost] (W : KView)
 
-/-- **`inst_lparams` in the knot form** (`fuelTop`; need `nd`): `Red.instLPH ksL vsL e`. -/
-def instLPK (nd : Nat) : Contract (KArgs (KView.withEnv W) ILA) :=
-  rmCX (KView.withEnv W)
-    { regs := ILA.regsE, res := resH, xcells := ILA.xcells, xacc := ILA.xacc, need := nd } (ILA.xi W)
-    (fun x _ _ => Red.instLPH x.ksL x.vsL x.h) fuelTop
-
-/-- **`lvl_subst` in the knot form** (`fuelTop`; need `nd`): `Red.substLH ksL vsL u`. -/
-def lvlSubstK (nd : Nat) : Contract (KArgs (KView.withEnv W) ILA) :=
-  rmCX (KView.withEnv W)
-    { regs := ILA.regsU, res := resLv, xcells := ILA.xcells, xacc := ILA.xacc, need := nd } (ILA.xi W)
-    (fun x _ _ => Red.substLH x.ksL x.vsL x.h) fuelTop
-
 end Forms
 
 section RangeForm
 
 variable [XHost] (V : KView)
-
-def instRevRangeK (nd : Nat) : Contract (KArgs V RangeA) :=
-  rmC V { regs := RangeA.regs, res := resH, xcells := RangeA.xcells, xacc := RangeA.xacc, need := nd }
-    (fun x _ _ => Red.instRevRange x.e x.args 0 x.cs.length x.d) fuelTop
 
 end RangeForm
 

@@ -13,7 +13,7 @@ open ConLecheX86.Prove.F11
 namespace ConLecheX86.Prove.F11.NestN.Nctx
 
 open ConLecheX86.Prove.F11.Nest (NctxFix NsRO NsCells NsAcc OutsCells nkCode)
-open ConLecheX86.Prove.F11.G2 (AbsA absC)
+open ConLecheX86.Prove.F11.G2 (AbsA)
 
 /-! ## 1. The OUTS array around `ib_abs_ctor_sorts` -/
 

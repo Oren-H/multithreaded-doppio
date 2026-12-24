@@ -10,7 +10,7 @@ namespace ConLecheX86.F2.Prove.Store.MkLet
 open_if_ns ConLecheX86.Prove.Store.MkLet ConLecheX86.Prove.Store ConLecheX86.Prove
 
 /-- `st_mk_let:` (23 instructions). -/
-def b_entry : Program := ⸨prog|
+def b0 : Program := ⸨prog|
 st_mk_let:
   movq %rsi, %r8
   shlq $32, %r8
@@ -36,13 +36,13 @@ st_mk_let:
   addq $1, %rcx
   jmp st_mk_let__chk⸩
 
-/-- `st_mk_let__b8:` (1 instructions). -/
-def b_b8 : Program := ⸨prog|
+/-- `st_mk_let__b8:` (1 instruction). -/
+def b1 : Program := ⸨prog|
 st_mk_let__b8:
   addq $8, %rcx⸩
 
 /-- `st_mk_let__chk:` (10 instructions). -/
-def b_chk : Program := ⸨prog|
+def b2 : Program := ⸨prog|
 st_mk_let__chk:
   cmpq 72(%r14), %rcx
   jae st_mk_let__new
@@ -55,8 +55,8 @@ st_mk_let__chk:
   movl %ecx, %eax
   retq⸩
 
-/-- `st_mk_let__tab:` (13 instructions). -/
-def b_tab : Program := ⸨prog|
+/-- `st_mk_let__tab:` (14 instructions). -/
+def b3 : Program := ⸨prog|
 st_mk_let__tab:
   movabsq $11400714819323198485, %r11
   movq %rdx, %rax
@@ -67,13 +67,14 @@ st_mk_let__tab:
   movq %rax, %r10
   shrq $32, %r10
   andl $2147483647, %r10d
-  movzbl 336(%r14), %ecx
+  movzbl 3704(%r14), %ecx
   shrq %cl, %rax
   andq $-8, %rax
-  movq 320(%r14), %r9⸩
+  movq 320(%r14), %r9
+  xorl %r11d, %r11d⸩
 
 /-- `st_mk_let__probe:` (14 instructions). -/
-def b_probe : Program := ⸨prog|
+def b4 : Program := ⸨prog|
 st_mk_let__probe:
   movq (%r9,%rax), %rcx
   testq %rcx, %rcx
@@ -90,15 +91,21 @@ st_mk_let__probe:
   movl %ecx, %eax
   retq⸩
 
-/-- `st_mk_let__next:` (3 instructions). -/
-def b_next : Program := ⸨prog|
+/-- `st_mk_let__next:` (2 instructions). -/
+def b5 : Program := ⸨prog|
 st_mk_let__next:
+  addl $536870912, %r11d
+  jb st_mk_let__far⸩
+
+/-- `st_mk_let__on:` (3 instructions). -/
+def b6 : Program := ⸨prog|
+st_mk_let__on:
   addq $8, %rax
   andq 328(%r14), %rax
   jmp st_mk_let__probe⸩
 
 /-- `st_mk_let__miss:` (21 instructions). -/
-def b_miss : Program := ⸨prog|
+def b7 : Program := ⸨prog|
 st_mk_let__miss:
   leaq (%r9,%rax), %r9
   movq 344(%r14), %rax
@@ -123,7 +130,7 @@ st_mk_let__miss:
   movq %rcx, %r9⸩
 
 /-- `st_mk_let__node:` (44 instructions). -/
-def b_node : Program := ⸨prog|
+def b8 : Program := ⸨prog|
 st_mk_let__node:
   movl 0(%r15,%rdi,4), %edi
   movl 0(%r15,%rsi,4), %esi
@@ -155,7 +162,7 @@ st_mk_let__node:
   cmpl %ecx, %eax
   cmovbl %ecx, %eax
   orl %eax, %r11d
-  addl $4096, %edi
+  addl $8192, %edi
   movl $61440, %eax
   cmpl %eax, %edi
   cmoval %eax, %edi
@@ -171,7 +178,7 @@ st_mk_let__node:
   retq⸩
 
 /-- `st_mk_let__new:` (20 instructions). -/
-def b_new : Program := ⸨prog|
+def b9 : Program := ⸨prog|
 st_mk_let__new:
   movabsq $11400714819323198485, %r11
   movq %rdx, %rax
@@ -194,6 +201,32 @@ st_mk_let__new:
   movq %r11, 72(%r14)
   jmp st_mk_let__node⸩
 
-def code : Program := b_entry ++ b_b8 ++ b_chk ++ b_tab ++ b_probe ++ b_next ++ b_miss ++ b_node ++ b_new
+/-- `st_mk_let__far:` (22 instructions). -/
+def b10 : Program := ⸨prog|
+st_mk_let__far:
+  cmpl $1040, %r11d
+  jae st_mk_let__on
+  addl $16, %r11d
+  movl %r11d, %eax
+  shrl $4, %eax
+  addq %rdx, %rax
+  imulq $-1640531535, %rax, %rax
+  movq %rax, %r9
+  shrq $32, %r9
+  xorq %r9, %rax
+  addq %r8, %rax
+  imulq $-1640531535, %rax, %rax
+  movq %rax, %r9
+  shrq $32, %r9
+  xorq %r9, %rax
+  movabsq $11400714819323198485, %r9
+  imulq %r9, %rax
+  movzbl 336(%r14), %ecx
+  shrq %cl, %rax
+  andq $-8, %rax
+  movq 320(%r14), %r9
+  jmp st_mk_let__probe⸩
+
+def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10
 
 end ConLecheX86.F2.Prove.Store.MkLet

@@ -1,8 +1,6 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.MakerTail2
 import ConLecheX86.F2.Prove.Store.FixMakersLN2
 import ConLecheX86.F2.Prove.Store.GenFix2
-import ConLecheX86Text.F2
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.Store.GenFix0
 
@@ -64,13 +62,5 @@ theorem mkNStr_meets_code {k : Nat} (hk : XInfixAt code k)
     (hfix : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
     mkNStrC.Meets 0 (Kraken.Labels.label! "st_mk_nstr") :=
   meets_of_region (fun x R ra t => r_entry hk hfix x R ra t)
-
-omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.st_mk_nstr := by rfl
-
-theorem st_mk_nstr_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_nstr k)
-    (hfix : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
-    mkNStrC.Meets 0 (Kraken.Labels.label! "st_mk_nstr") :=
-  mkNStr_meets_code (code_eq_text ▸ hk) hfix
 
 end ConLecheX86.F2.Prove.Store.MkNStr

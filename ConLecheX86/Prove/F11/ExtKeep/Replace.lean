@@ -140,7 +140,6 @@ theorem dkx_nestSeedOf (ctx : NestCtx) (holes : List Handle) (I us : Handle) (ds
   unfold nestSeedOf; dkY
 scoped macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_nestSeedOf)
 
-/-- **`classSeeds` keeps the three declaration words** — the binder `h_seeds` of `dkx_checkBlockPass`, word for word. -/
 theorem dkx_classSeeds : ∀ (ctx : NestCtx) (holes : List Handle) (ms : List TargetMajor),
     DKX (@classSeeds RState T.I ctx holes ms) := by
   intro ctx holes ms

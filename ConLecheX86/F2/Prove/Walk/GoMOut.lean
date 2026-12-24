@@ -24,37 +24,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk.GoM
 
 /-! ## The three stores of the put are `wPut` -/
 
-theorem halves_eq {a b : BitVec 64} (hl : a.setWidth 32 = b.setWidth 32)
-    (hh : (a >>> 32).setWidth 32 = (b >>> 32).setWidth 32) : a = b := by
-  apply BitVec.eq_of_toNat_eq
-  have h1 := congrArg BitVec.toNat hl
-  have h2 := congrArg BitVec.toNat hh
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow] at h1 h2
-  have ha := a.isLt
-  have hb := b.isLt
-  omega
-
-theorem extract_hi (x : BitVec 64) : x.extractLsb' 32 32 = (x >>> 32).setWidth 32 := by
-  apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight]
-
-theorem extract_lo (x : BitVec 64) : x.extractLsb' 0 32 = x.setWidth 32 := by
-  apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, Nat.shiftRight_zero]
-
-theorem putW0_append (x : BitVec 64) (g : BitVec 32) : putW x 0 .W32 g = x.extractLsb' 32 32 ++ g :=
-  halves_eq (by rw [lo_putW0, lo32_hi_append]) (by rw [hi_putW0, hi32_hi_append, extract_hi])
-
-theorem putW4_append (x : BitVec 64) (r : BitVec 32) : putW x 4 .W32 r = r ++ x.extractLsb' 0 32 :=
-  halves_eq (by rw [lo_putW4, lo32_hi_append, extract_lo]) (by rw [hi_putW4, hi32_hi_append])
-
-/-- The key store, then the two half stores of the slot's second word, give `wPut`. -/
-theorem wPut_sets (ws : List (BitVec 64)) (j : Nat) (key : BitVec 64) (gen res : BitVec 32) :
-    let ws1 := ws.set (2 * j) key
-    let ws2 := ws1.set (2 * j + 1) ((ws1.getD (2 * j + 1) 0#64).extractLsb' 32 32 ++ gen)
-    ws2.set (2 * j + 1) (res ++ (ws2.getD (2 * j + 1) 0#64).extractLsb' 0 32) = wPut ws j key gen res := by
-  simp only [wPut, putW0_append, putW4_append]
-
 variable [XHost]
 
 /-- The stage after the put of the visit's result. -/

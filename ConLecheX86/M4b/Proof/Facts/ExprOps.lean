@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.Frame
 public import ConLecheX86.M4b.Proof.Lit
 public import ConLecheX86.M4b.Shim
@@ -102,9 +101,9 @@ theorem ExprOpsAux.triple_of_run {α : Type} {prog : AM σ α} {P : σ → Prop}
 
 /-- con-ron `Arena.denoteEView`: the decode of a node VIEW, its children decoded
 (the right side of M1's `decodeE_of_view`). -/
-def ExprOpsAux.denoteEView (st : Store) : NodeE → Option Expr
+def ExprOpsAux.denoteEView (st : Store) (h : Handle) : NodeE → Option Expr
   | .bvar i => some (.bvar i)
-  | .fvar idx ty => (st.decodeE ty).map (.fvar idx)
+  | .fvar idx ty => (st.decodeE ty).map (.fvar (Store.numIn st.ctx h idx))
   | .sort u => (st.decodeL u).map .sort
   | .const n us => opt2 Expr.const (st.decodeN n) (st.decodeLs us)
   | .app f a => opt2 Expr.app (st.decodeE f) (st.decodeE a)
@@ -119,13 +118,13 @@ def ExprOpsAux.denoteEView (st : Store) : NodeE → Option Expr
 /-- con-ron `denoteE_view_eq`, at `ExprOpsAux.denoteEView`: M1's
 `decodeE_of_view`. -/
 theorem ExprOpsAux.decodeE_view_eq {st : Store} (hwf : st.WF) {h : Handle} {w : NodeE}
-    (hw : st.viewE? h = some w) : st.decodeE h = ExprOpsAux.denoteEView st w := by
+    (hw : st.viewE? h = some w) : st.decodeE h = ExprOpsAux.denoteEView st h w := by
   rw [decodeE_of_view hwf hw]
   cases w <;> rfl
 
 /-- What a node over bytes reads as is a literal. -/
-theorem ExprOpsAux.denoteEView_bytes {st : Store} {k : Handle} {x : Expr}
-    (h : ExprOpsAux.denoteEView st (.strLit k) = some x) : ∃ l, x = .lit l := by
+theorem ExprOpsAux.denoteEView_bytes {st : Store} {g k : Handle} {x : Expr}
+    (h : ExprOpsAux.denoteEView st g (.strLit k) = some x) : ∃ l, x = .lit l := by
   simp only [ExprOpsAux.denoteEView] at h
   split at h <;> (obtain ⟨_, -, rfl⟩ := Option.map_eq_some_iff.mp h; exact ⟨_, rfl⟩)
 
@@ -228,7 +227,7 @@ theorem ExprOpsAux.dec_lam {st : Store} (hwf : st.WF) {h ty b : Handle} {x : Exp
 
 theorem ExprOpsAux.dec_fvar {st : Store} (hwf : st.WF) {h ty : Handle} {i : Nat} {x : Expr}
     (hv : st.viewE? h = some (.fvar i ty)) (hd : st.decodeE h = some x) :
-    ∃ et, x = .fvar i et ∧ st.decodeE ty = some et := by
+    ∃ et, x = .fvar (Store.numIn st.ctx h i) et ∧ st.decodeE ty = some et := by
   rw [ExprOpsAux.decodeE_view_eq hwf hv] at hd
   obtain ⟨et, h1, rfl⟩ := Option.map_eq_some_iff.1 hd
   exact ⟨et, rfl, h1⟩
@@ -504,16 +503,16 @@ theorem ExprOpsAux.view_ok {h : Handle} {s s' : σ} {v : NodeE}
   | none => intro hr; exact nomatch hr
   | some w => intro hr; cases hr; exact ⟨rfl, rfl⟩
 
-/-- the memo of a range walk holds the range of the decode at every key -/
-def ExprOpsAux.RMemo (f : Expr → Nat) (st : Store) (memo : Std.HashMap Handle Nat) : Prop :=
-  ∀ h n, memo[h]? = some n → ∀ x, st.decodeE h = some x → n = f x
+/-- the memo of a range walk holds the range of the decode at every key, as `φ` sees it -/
+def ExprOpsAux.RMemo (φ : Nat → Nat) (f : Expr → Nat) (st : Store) (memo : Std.HashMap Handle Nat) : Prop :=
+  ∀ h n, memo[h]? = some n → ∀ x, st.decodeE h = some x → φ n = φ (f x)
 
-theorem ExprOpsAux.RMemo.empty (f : Expr → Nat) (st : Store) : ExprOpsAux.RMemo f st ∅ := by
+theorem ExprOpsAux.RMemo.empty (φ : Nat → Nat) (f : Expr → Nat) (st : Store) : ExprOpsAux.RMemo φ f st ∅ := by
   intro h n hn; simp at hn
 
-theorem ExprOpsAux.RMemo.insert {f : Expr → Nat} {st : Store} {memo : Std.HashMap Handle Nat}
-    {h : Handle} {n : Nat} (hm : ExprOpsAux.RMemo f st memo)
-    (hn : ∀ x, st.decodeE h = some x → n = f x) : ExprOpsAux.RMemo f st (memo.insert h n) := by
+theorem ExprOpsAux.RMemo.insert {φ : Nat → Nat} {f : Expr → Nat} {st : Store} {memo : Std.HashMap Handle Nat}
+    {h : Handle} {n : Nat} (hm : ExprOpsAux.RMemo φ f st memo)
+    (hn : ∀ x, st.decodeE h = some x → φ n = φ (f x)) : ExprOpsAux.RMemo φ f st (memo.insert h n) := by
   intro h' n' hn'
   rw [Std.HashMap.getElem?_insert] at hn'
   split at hn'
@@ -524,24 +523,24 @@ theorem ExprOpsAux.RMemo.insert {f : Expr → Nat} {st : Store} {memo : Std.Hash
     exact hn
   · exact hm h' n' hn'
 
-theorem ExprOpsAux.rtail {f : Expr → Nat} {st : Store} {memo' m : Std.HashMap Handle Nat} {h : Handle}
-    {n r : Nat} {s s' : σ} (hm : ExprOpsAux.RMemo f st m)
-    (hr : ∀ x, st.decodeE h = some x → r = f x)
+theorem ExprOpsAux.rtail {φ : Nat → Nat} {f : Expr → Nat} {st : Store} {memo' m : Std.HashMap Handle Nat} {h : Handle}
+    {n r : Nat} {s s' : σ} (hm : ExprOpsAux.RMemo φ f st m)
+    (hr : ∀ x, st.decodeE h = some x → φ r = φ (f x))
     (h6 : (pure ((r, m).1, (r, m).2.insert h (r, m).1) : AM σ (Nat × Std.HashMap Handle Nat)) s =
       .ok ((n, memo'), s')) :
-    s' = s ∧ ExprOpsAux.RMemo f st memo' ∧ ∀ x, st.decodeE h = some x → n = f x := by
+    s' = s ∧ ExprOpsAux.RMemo φ f st memo' ∧ ∀ x, st.decodeE h = some x → φ n = φ (f x) := by
   obtain ⟨he, rfl⟩ := ExprOpsAux.pure_ok h6
   cases he
   exact ⟨rfl, hm.insert hr, hr⟩
 
 theorem ExprOpsAux.fvarRangeGo_run : ∀ (fuel : Nat) {memo memo' : Std.HashMap Handle Nat} {s s' : σ}
     {h : Handle} {n : Nat},
-    (IndCtx.store s).WF → ExprOpsAux.RMemo Expr.fvarRange (IndCtx.store s) memo →
+    (IndCtx.store s).WF → (IndCtx.store s).ctx = [] → ExprOpsAux.RMemo rangeCut Expr.fvarRange (IndCtx.store s) memo →
     (Ind.fvarRangeGoSh memo fuel h : AM σ _) s = .ok ((n, memo'), s') →
-    s' = s ∧ ExprOpsAux.RMemo Expr.fvarRange (IndCtx.store s) memo' ∧
-      ∀ x, (IndCtx.store s).decodeE h = some x → n = x.fvarRange
-  | 0, _, _, _, _, _, _, _, _, hr => absurd hr (fun hc => ExprOpsAux.fail_ok hc)
-  | fuel + 1, memo, memo', s, s', h, n, hwf, hm, hr => by
+    s' = s ∧ ExprOpsAux.RMemo rangeCut Expr.fvarRange (IndCtx.store s) memo' ∧
+      ∀ x, (IndCtx.store s).decodeE h = some x → rangeCut n = rangeCut x.fvarRange
+  | 0, _, _, _, _, _, _, _, _, _, hr => absurd hr (fun hc => ExprOpsAux.fail_ok hc)
+  | fuel + 1, memo, memo', s, s', h, n, hwf, hctx, hm, hr => by
     rw [Ind.fvarRangeGoSh.eq_2] at hr
     cases hr0 : memo[h]? with
     | some r =>
@@ -562,7 +561,7 @@ theorem ExprOpsAux.fvarRangeGo_run : ∀ (fuel : Nat) {memo memo' : Std.HashMap 
         obtain ⟨rfl, rfl⟩ := ExprOpsAux.pure_ok h9
         refine ExprOpsAux.rtail hm (fun x hx => ?_) h10
         obtain ⟨et, rfl, -⟩ := ExprOpsAux.dec_fvar hwf hv hx
-        rfl
+        exact rangeCut_numIn hctx h idx
       | bvar i =>
         obtain ⟨p, s5, h9, h10⟩ := ExprOpsAux.bind_ok h4
         obtain ⟨rfl, rfl⟩ := ExprOpsAux.pure_ok h9
@@ -592,69 +591,69 @@ theorem ExprOpsAux.fvarRangeGo_run : ∀ (fuel : Nat) {memo memo' : Std.HashMap 
       | app f a =>
         obtain ⟨q1, s3, h5, h6⟩ := ExprOpsAux.bind_ok h4
         obtain ⟨rf, m1⟩ := q1
-        obtain ⟨rfl, hm1, hf⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hm h5
+        obtain ⟨rfl, hm1, hf⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx hm h5
         obtain ⟨q2, s4, h7, h8⟩ := ExprOpsAux.bind_ok h6
         obtain ⟨ra, m2⟩ := q2
-        obtain ⟨rfl, hm2, ha⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hm1 h7
+        obtain ⟨rfl, hm2, ha⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx hm1 h7
         obtain ⟨p, s5, h9, h10⟩ := ExprOpsAux.bind_ok h8
         obtain ⟨rfl, rfl⟩ := ExprOpsAux.pure_ok h9
         refine ExprOpsAux.rtail hm2 (fun x hx => ?_) h10
         obtain ⟨ef, ea, rfl, h1', h2'⟩ := ExprOpsAux.dec_app hwf hv hx
-        simp only [Expr.fvarRange, hf ef h1', ha ea h2']
+        exact rangeCut_max (hf ef h1') (ha ea h2')
       | lam ty b =>
         obtain ⟨q1, s3, h5, h6⟩ := ExprOpsAux.bind_ok h4
         obtain ⟨rf, m1⟩ := q1
-        obtain ⟨rfl, hm1, hf⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hm h5
+        obtain ⟨rfl, hm1, hf⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx hm h5
         obtain ⟨q2, s4, h7, h8⟩ := ExprOpsAux.bind_ok h6
         obtain ⟨ra, m2⟩ := q2
-        obtain ⟨rfl, hm2, ha⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hm1 h7
+        obtain ⟨rfl, hm2, ha⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx hm1 h7
         obtain ⟨p, s5, h9, h10⟩ := ExprOpsAux.bind_ok h8
         obtain ⟨rfl, rfl⟩ := ExprOpsAux.pure_ok h9
         refine ExprOpsAux.rtail hm2 (fun x hx => ?_) h10
         obtain ⟨ef, ea, rfl, h1', h2'⟩ := ExprOpsAux.dec_lam hwf hv hx
-        simp only [Expr.fvarRange, hf ef h1', ha ea h2']
+        exact rangeCut_max (hf ef h1') (ha ea h2')
       | forallE ty b =>
         obtain ⟨q1, s3, h5, h6⟩ := ExprOpsAux.bind_ok h4
         obtain ⟨rf, m1⟩ := q1
-        obtain ⟨rfl, hm1, hf⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hm h5
+        obtain ⟨rfl, hm1, hf⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx hm h5
         obtain ⟨q2, s4, h7, h8⟩ := ExprOpsAux.bind_ok h6
         obtain ⟨ra, m2⟩ := q2
-        obtain ⟨rfl, hm2, ha⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hm1 h7
+        obtain ⟨rfl, hm2, ha⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx hm1 h7
         obtain ⟨p, s5, h9, h10⟩ := ExprOpsAux.bind_ok h8
         obtain ⟨rfl, rfl⟩ := ExprOpsAux.pure_ok h9
         refine ExprOpsAux.rtail hm2 (fun x hx => ?_) h10
         obtain ⟨ef, ea, rfl, h1', h2'⟩ := ExprOpsAux.dec_forallE hwf hv hx
-        simp only [Expr.fvarRange, hf ef h1', ha ea h2']
+        exact rangeCut_max (hf ef h1') (ha ea h2')
       | letE ty w b =>
         obtain ⟨q1, s3, h5, h6⟩ := ExprOpsAux.bind_ok h4
         obtain ⟨rt, m1⟩ := q1
-        obtain ⟨rfl, hm1, ht⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hm h5
+        obtain ⟨rfl, hm1, ht⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx hm h5
         obtain ⟨q2, s4, h7, h8⟩ := ExprOpsAux.bind_ok h6
         obtain ⟨rv, m2⟩ := q2
-        obtain ⟨rfl, hm2, hw⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hm1 h7
+        obtain ⟨rfl, hm2, hw⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx hm1 h7
         obtain ⟨q3, s6, h11, h12⟩ := ExprOpsAux.bind_ok h8
         obtain ⟨rb, m3⟩ := q3
-        obtain ⟨rfl, hm3, hb⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hm2 h11
+        obtain ⟨rfl, hm3, hb⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx hm2 h11
         obtain ⟨p, s5, h9, h10⟩ := ExprOpsAux.bind_ok h12
         obtain ⟨rfl, rfl⟩ := ExprOpsAux.pure_ok h9
         refine ExprOpsAux.rtail hm3 (fun x hx => ?_) h10
         have := hd x hx; simp only [ExprOpsAux.denoteEView, opt3_eq_some] at this
         obtain ⟨et, ew, eb, h1', h2', h3', rfl⟩ := this
-        simp only [Expr.fvarRange, ht et h1', hw ew h2', hb eb h3']
+        exact rangeCut_max (rangeCut_max (ht et h1') (hw ew h2')) (hb eb h3')
       | proj sn i sub =>
         obtain ⟨p, s5, h9, h10⟩ := ExprOpsAux.bind_ok h4
         obtain ⟨q, m1⟩ := p
-        obtain ⟨rfl, hm1, hs⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hm h9
+        obtain ⟨rfl, hm1, hs⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx hm h9
         refine ExprOpsAux.rtail hm1 (fun x hx => ?_) h10
         have := hd x hx; simp only [ExprOpsAux.denoteEView, opt2_eq_some] at this
         obtain ⟨_, ee, -, h1', rfl⟩ := this
-        simp only [Expr.fvarRange, hs ee h1']
+        exact hs ee h1'
 
 theorem ExprOpsAux.bvarBoundGo_run : ∀ (fuel : Nat) {memo memo' : Std.HashMap Handle Nat} {s s' : σ}
     {h : Handle} {n : Nat},
-    (IndCtx.store s).WF → ExprOpsAux.RMemo Expr.bvarBound (IndCtx.store s) memo →
+    (IndCtx.store s).WF → ExprOpsAux.RMemo id Expr.bvarBound (IndCtx.store s) memo →
     (Ind.bvarBoundGoSh memo fuel h : AM σ _) s = .ok ((n, memo'), s') →
-    s' = s ∧ ExprOpsAux.RMemo Expr.bvarBound (IndCtx.store s) memo' ∧
+    s' = s ∧ ExprOpsAux.RMemo id Expr.bvarBound (IndCtx.store s) memo' ∧
       ∀ x, (IndCtx.store s).decodeE h = some x → n = x.bvarBound
   | 0, _, _, _, _, _, _, _, _, hr => absurd hr (fun hc => ExprOpsAux.fail_ok hc)
   | fuel + 1, memo, memo', s, s', h, n, hwf, hm, hr => by
@@ -768,14 +767,14 @@ theorem ExprOpsAux.bvarBoundGo_run : ∀ (fuel : Nat) {memo memo' : Std.HashMap 
 
 theorem ExprOpsAux.getStore_apply (s : σ) : (getStore : AM σ Store) s = .ok (IndCtx.store s, s) := rfl
 
-theorem ExprOpsAux.fvarB_run {fuel : Nat} {s s' : σ} {e : Handle} {r : Nat} (hwf : (IndCtx.store s).WF)
+theorem ExprOpsAux.fvarB_run {fuel : Nat} {s s' : σ} {e : Handle} {r : Nat} (hwf : (IndCtx.store s).WF) (hctx : (IndCtx.store s).ctx = [])
     (hrun : (Ind.fvarB fuel e : AM σ Nat) s = .ok (r, s')) :
-    s' = s ∧ ∀ x, (IndCtx.store s).decodeE e = some x → r = x.fvarRange := by
+    s' = s ∧ ∀ x, (IndCtx.store s).decodeE e = some x → rangeCut r = rangeCut x.fvarRange := by
   simp only [Ind.fvarB] at hrun
   obtain ⟨p, s1, h1, h2⟩ := ExprOpsAux.bind_ok hrun
   obtain ⟨rfl, rfl⟩ := ExprOpsAux.pure_ok h2
   obtain ⟨n, m⟩ := p
-  obtain ⟨rfl, -, hn⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf (ExprOpsAux.RMemo.empty _ _) h1
+  obtain ⟨rfl, -, hn⟩ := ExprOpsAux.fvarRangeGo_run fuel hwf hctx (ExprOpsAux.RMemo.empty _ _ _) h1
   exact ⟨rfl, hn⟩
 
 theorem ExprOpsAux.bvarB_run {fuel : Nat} {s s' : σ} {e : Handle} {r : Nat} (hwf : (IndCtx.store s).WF)
@@ -794,7 +793,7 @@ theorem ExprOpsAux.bvarB_run {fuel : Nat} {s s' : σ} {e : Handle} {r : Nat} (hw
       obtain ⟨p, s2, h3, h4⟩ := ExprOpsAux.bind_ok h2
       obtain ⟨rfl, rfl⟩ := ExprOpsAux.pure_ok h4
       obtain ⟨n, m⟩ := p
-      obtain ⟨rfl, -, hn⟩ := ExprOpsAux.bvarBoundGo_run fuel hwf (ExprOpsAux.RMemo.empty _ _) h3
+      obtain ⟨rfl, -, hn⟩ := ExprOpsAux.bvarBoundGo_run fuel hwf (ExprOpsAux.RMemo.empty _ _ _) h3
       exact ⟨rfl, hn⟩
     · rw [ite_eq_right (by simpa using hsat)] at h2
       obtain ⟨rfl, rfl⟩ := ExprOpsAux.pure_ok h2
@@ -970,14 +969,14 @@ structure ExprOpsAux.FvarBSpec : Prop where
     ⦃fun s => s = s₁⦄ Ind.fvarB fuel h
     ⦃fun r s' => IndCtx.store s' = IndCtx.store s₁ ∧
         (∀ (P env : Env) (V : EnvV), KOK P env V s₁ → KOK P env V s') ∧
-        (∀ x, (IndCtx.store s₁).decodeE h = some x → r = x.fvarRange); ⊤⦄
+        (∀ x, (IndCtx.store s₁).decodeE h = some x → rangeCut r = rangeCut x.fvarRange); ⊤⦄
 
-theorem ExprOpsAux.grow_frame {s : σ} {st' : Store} (_hok : StateOK s)
+theorem ExprOpsAux.grow_frame {s : σ} {st' : Store} (hok : StateOK s)
     (hg : Kept.Grows (IndCtx.store s) st') (hwf' : st'.WF) :
     StateOK (IndCtx.setStore s st') ∧ (IndCtx.store s).Ext (IndCtx.store (IndCtx.setStore s st')) ∧
     (∀ (P env : Env) (V : EnvV), KOK P env V s → KOK P env V (IndCtx.setStore s st')) := by
   have e := (hI (σ := σ)).store_set s st'
-  exact ⟨⟨by rw [e]; exact hwf'⟩, by rw [e]; exact hg.ext,
+  exact ⟨⟨by rw [e]; exact hwf', by rw [e]; exact hg.ext.ctx.trans hok.ctx⟩, by rw [e]; exact hg.ext,
     fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
 
 theorem ExprOpsAux.intern_step {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
@@ -1145,7 +1144,7 @@ theorem InstLVec.ext {st st' : Store} {vs : Array Handle} {ws : List Expr}
 
 /-- con-ron `ExprOps.denoteEView_not_forallE`: a non-`∀` view denotes a non-`∀`. -/
 theorem denoteEView_not_forallE {st : Store} {v : NodeE} {e : Expr}
-    (h : ExprOpsAux.denoteEView st v = some e) (hv : ∀ ty b, v ≠ .forallE ty b) :
+    {g : Handle} (h : ExprOpsAux.denoteEView st g v = some e) (hv : ∀ ty b, v ≠ .forallE ty b) :
     ∀ ty b, e ≠ .forallE ty b := by
   rintro ty b rfl
   cases v
@@ -1154,7 +1153,7 @@ theorem denoteEView_not_forallE {st : Store} {v : NodeE} {e : Expr}
 
 /-- con-ron `ExprOps.denoteEView_not_sort`: a non-`sort` view denotes a non-`sort`. -/
 theorem denoteEView_not_sort {st : Store} {v : NodeE} {e : Expr}
-    (h : ExprOpsAux.denoteEView st v = some e) (hv : ∀ u, v ≠ .sort u) :
+    {g : Handle} (h : ExprOpsAux.denoteEView st g v = some e) (hv : ∀ u, v ≠ .sort u) :
     ∀ l, e ≠ .sort l := by
   rintro l rfl
   cases v
@@ -1268,10 +1267,10 @@ theorem fvarB_spec (fuel : Nat) (s₀ : σ) (e : Handle) (hok : StateOK s₀)
     ⦃fun s => s = s₀⦄ Ind.fvarB fuel e
     ⦃fun r s' => IndCtx.store s' = IndCtx.store s₀ ∧
         (∀ (P env : Env) (V : EnvV), KOK P env V s₀ → KOK P env V s') ∧
-        (∀ x, (IndCtx.store s₀).decodeE e = some x → r = Expr.fvarRange x); ⊤⦄ := by
+        (∀ x, (IndCtx.store s₀).decodeE e = some x → rangeCut r = rangeCut (Expr.fvarRange x)); ⊤⦄ := by
   exact ExprOpsAux.triple_of_run fun s r s' hs hr => by
     subst hs
-    obtain ⟨rfl, hn⟩ := ExprOpsAux.fvarB_run hok.wf hr
+    obtain ⟨rfl, hn⟩ := ExprOpsAux.fvarB_run hok.wf hok.ctx hr
     exact ⟨rfl, fun _ _ _ hk => hk, hn⟩
 
 /-- con-ron `ExprOps.hasFvarFast_spec`: **THEOREM 1 for `hasFvarFast`**, at
@@ -1428,7 +1427,7 @@ theorem abstract1Fast_spec (hfv : ExprOpsAux.FvarBSpec (σ := σ)) (fuel : Nat) 
     unfold Ind.abstract1Fast at hrun
     obtain ⟨st', hw, rfl⟩ := ExprOpsAux.runStoreW_ok hrun
     obtain ⟨E, hE⟩ := Option.isSome_iff_exists.1 hden
-    obtain ⟨hwf', hg, hr⟩ := abs1W_spec hok.wf hE hw
+    obtain ⟨hwf', hg, hr⟩ := abs1W_spec hok.ctx hok.wf hE hw
     obtain ⟨a, b, c⟩ := ExprOpsAux.grow_frame hok hg hwf'
     refine ⟨a, b, c, fun x hx => ?_⟩
     rw [hE] at hx; cases hx
@@ -1450,7 +1449,7 @@ theorem abstractRangeFast_spec (hfv : ExprOpsAux.FvarBSpec (σ := σ)) (fuel : N
     unfold Ind.abstractRangeFast at hrun
     obtain ⟨st', hw, rfl⟩ := ExprOpsAux.runStoreW_ok hrun
     obtain ⟨E, hE⟩ := Option.isSome_iff_exists.1 hden
-    obtain ⟨hwf', hg, hr⟩ := absRangeW_spec hok.wf hE hw
+    obtain ⟨hwf', hg, hr⟩ := absRangeW_spec hok.ctx hok.wf hE hw
     obtain ⟨a, b, c⟩ := ExprOpsAux.grow_frame hok hg hwf'
     refine ⟨a, b, c, fun x hx => ?_⟩
     rw [hE] at hx; cases hx

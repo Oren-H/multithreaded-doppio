@@ -84,40 +84,4 @@ def DTCells (a : DTArgs) : SepProp :=
 /-- The type pins `(hn, ht)` of the block, in order. -/
 def dtPins (a : DTArgs) : List (Handle × Handle) := a.ps.map (fun w => (pinN w, pinT w))
 
-/-- `dm_tp_guard(rdi = A)`: the count word is a 64-bit number; when it is at most `OP_TP_MAX = 4` the block's pin
-words are `ps` (at most 4 of them in any case); each pin's name is a name node and its type an expression node.
-Extra cells: the count word and the pin words (read-only). Stack: 32 bytes of its own, 32 of its callees'. -/
-def sigDT [XHost] (T : Tables) : QSig T DTArgs where
-  regs x a t := t.regs.rdi.toBitVec = a.A ∧ a.m < 2 ^ 64 ∧ (a.m ≤ 4 → a.ps.length = a.m) ∧ a.ps.length ≤ 4 ∧
-    ∀ w ∈ a.ps, NameNode x.st (pinN w) ∧ ExprNode x.st (pinT w)
-  xcells a := DTCells a
-  xacc a := RdOK (a.A + 16#64) 8 ∧ RdOK (a.A + 96#64) (8 * a.ps.length)
-  need := 64
-
-/-- The per-pin tests in order (M4a's `typePinsGuardH`, with the model's give-ups). -/
-def tpGoM {T : Tables} (x : QX T) : List (Handle × Handle) → Option Bool
-  | [] => some true
-  | (hn, ht) :: rest =>
-    match x.V.findV x.st hn with
-    | none => some false
-    | some ci =>
-      if x.st.hasFV ci.cv.type = true then some false
-      else if x.st.lbr ht = satLbr then none
-      else if x.st.lbr ht = 0 then
-        if x.st.hasFV ht = true then some false
-        else
-          match crM x ht with
-          | none => none
-          | some false => some false
-          | some true => tpGoM x rest
-      else some false
-
-/-- **`dm_tp_guard`'s model**: a give-up of ours above `OP_TP_MAX = 4` pins, else the per-pin tests. -/
-def dmTpGuardM {T : Tables} (x : QX T) (a : DTArgs) : Option Bool :=
-  if 4 < a.m then none else tpGoM x (dtPins a)
-
-variable [XHost] in
-/-- **`dm_tp_guard`** (callees: `env_find` meets `envFindC`, `consts_resolve` meets `crC T`). -/
-def dmTpGuardC (T : Tables) : Contract (QArgs T DTArgs) := qC (sigDT T) dmTpGuardM
-
 end ConLecheX86.Prove.F9.PinsC

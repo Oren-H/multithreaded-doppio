@@ -15,7 +15,7 @@ open ConLecheX86.Prove.View hiding WholeImg WholeCells WholeRep WholeAcc WholeLa
   wEnvAcc wEnv wT wTGeom KeptW keptCellsW keptAccW keptGeomW KeptOKW keptOKW
 open_if_ns ConLecheX86.F2.Prove.View
 open ConLecheX86.Prove.Store (StoreCells2 StoreImgOK2)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt)
 
 namespace ConLecheX86.F2.Prove.F9.Arms.BridgeAx
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.Arms

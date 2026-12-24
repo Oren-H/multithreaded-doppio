@@ -10,6 +10,7 @@ import ConLecheX86.F2.Prove.F9.ArmsWholeStatedM
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+import ConLecheX86.F2.Compose.ValueFamilyMText
 
 open Kraken.X64
 

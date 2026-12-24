@@ -6,9 +6,9 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (at' nb xOf logOf cellsAt hotLimit)
-open ConLecheX86.Prove.F0.LayoutM (lgAppM lgLamM lgPiM lgGenM lgPairM lgSideM)
+open ConLecheX86.Prove.F0.LayoutM (lgAppM lgLamM lgPiM lgGenM lgSideM)
 open ConLecheX86.F2.Prove.F0.LayoutMap
-open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgT2M lgT1M limOf)
+open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgPairM lgT2M lgT1M limOf)
 open ConLecheX86.F2.Prove.F0.LayoutCapM
 open ConLecheX86.F2.Prove.F0.LayoutJoinM
 
@@ -83,24 +83,33 @@ theorem sB_whole_iff (L : Nat) : nb (smArenaWords L) = 4294967296#64 ↔ smArena
     omega
   · intro h; rw [h]
 
-/-- The entries of the id maps: the first `cmoveq`. -/
-theorem sB_idmap_eq (L : Nat) :
-    (if nb (smArenaWords L) = 4294967296#64 then 536870912#64 else 134217728#64) = nb (smIdmap L) := by
-  rcases smIdmap_cases L with ⟨h1, h2, -, -⟩ | ⟨h1, h2, -, -⟩
-  · rw [if_pos ((sB_whole_iff L).2 h1), h2]
-  · rw [if_neg (fun h => absurd ((sB_whole_iff L).1 h) (by omega)), h2]
+/-- The arena has `C_IDMAP_BIG_MIN` units or more exactly when the word `A` is not below it. -/
+theorem sB_big_iff (L : Nat) : (nb (smArenaWords L)).ult 2936012800#64 = false ↔ 2936012800 ≤ smArenaWords L := by
+  have hw : smArenaWords L ≤ 4294967296 := sB_words_le
+  rw [BitVec.ult_eq_decide, decide_eq_false_iff_not]
+  simp only [nb, BitVec.toNat_ofNat]
+  omega
 
-/-- The bound on the parse's room: the second `cmoveq`. -/
+/-- The entries of the id maps: the `cmovaeq`. -/
+theorem sB_idmap_eq (L : Nat) :
+    (if (nb (smArenaWords L)).ult 2936012800#64 = false then 536870912#64 else 134217728#64) = nb (smIdmap L) := by
+  rcases smIdmap_cases L with ⟨h1, h2, -, -⟩ | ⟨h1, h2, -, -⟩ | ⟨h1, h2, -, -⟩
+  · rw [if_pos ((sB_big_iff L).2 (by omega)), h2]
+  · rw [if_pos ((sB_big_iff L).2 h1.1), h2]
+  · rw [if_neg (fun h => absurd ((sB_big_iff L).1 h) (by omega)), h2]
+
+/-- The bound on the parse's room: the `cmoveq`. -/
 theorem sB_room_eq (L : Nat) :
     (if nb (smArenaWords L) = 4294967296#64 then 4294967296#64 else 1258291200#64) = nb (smRoomMax L) := by
-  rcases smIdmap_cases L with ⟨h1, -, -, h2⟩ | ⟨h1, -, -, h2⟩
+  rcases smIdmap_cases L with ⟨h1, -, -, h2⟩ | ⟨h1, -, -, h2⟩ | ⟨h1, -, -, h2⟩
   · rw [if_pos ((sB_whole_iff L).2 h1), h2]
+  · rw [if_neg (fun h => absurd ((sB_whole_iff L).1 h) (by omega)), h2]
   · rw [if_neg (fun h => absurd ((sB_whole_iff L).1 h) (by omega)), h2]
 
 /-- The units of the three id maps and HOISTIX: `(12 I + C_HOISTIX_SM) >> EL_UNIT_SHIFT`. -/
 theorem sB_top_eq (L : Nat) :
     ((nb (smIdmap L) + nb (smIdmap L) * 2#64) <<< 2 + 268435456#64) >>> 2 = nb (smTopBytes L / 2 ^ EL_UNIT_SHIFT) := by
-  rcases smIdmap_cases L with ⟨-, h1, h2, -⟩ | ⟨-, h1, h2, -⟩ <;> rw [h1, h2] <;> decide
+  rcases smIdmap_cases L with ⟨-, h1, h2, -⟩ | ⟨-, h1, h2, -⟩ | ⟨-, h1, h2, -⟩ <;> rw [h1, h2] <;> decide
 
 /-- The parse's room: `min (A - R >> EL_UNIT_SHIFT) Z`, no wrap. -/
 theorem sB_limit_eq {L : Nat} (h1 : W_SMALL_MIN ≤ L) :
@@ -109,7 +118,7 @@ theorem sB_limit_eq {L : Nat} (h1 : W_SMALL_MIN ≤ L) :
   have hr := smTop_le_words h1
   have hw : smArenaWords L ≤ 4294967296 := sB_words_le
   have hz : smRoomMax L ≤ 4294967296 := by
-    rcases smIdmap_cases L with ⟨-, -, -, h⟩ | ⟨-, -, -, h⟩ <;> rw [h] <;> decide
+    rcases smIdmap_cases L with ⟨-, -, -, h⟩ | ⟨-, -, -, h⟩ | ⟨-, -, -, h⟩ <;> rw [h] <;> decide
   unfold smArenaLimit
   obtain ⟨T, hT⟩ : ∃ T, smTopBytes L / 2 ^ EL_UNIT_SHIFT = T := ⟨_, rfl⟩
   rw [hT] at hr ⊢

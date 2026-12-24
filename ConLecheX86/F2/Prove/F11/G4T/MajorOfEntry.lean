@@ -45,7 +45,7 @@ namespace ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T ConLecheX86.Prove.F11.G4T.IbTargetMajorOf
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code)
 
 variable [XHost] (T : TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V)
 
@@ -126,7 +126,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd)
       exact ⟨hrep.1, hlive, hr9⟩
     case hacc =>
       simp only [ConLecheX86.F2.Prove.F5.Spine.spineLenC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     case hstk => show StackAt 0 (s.regs.rsp.toBitVec - 104#64 - 8#64); rw [e112]; exact hst112
     case hend => intro ra' a' s' hg' _; exact hg'.elim
     case hret =>
@@ -191,7 +191,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd)
         case hacc =>
           simp only [ConLecheX86.F2.Prove.F5.Spine.spineFillC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           rw [h15]
-          refine ⟨RdOK.of_wr hka.1.2.1, ?_⟩
+          refine ⟨hka.1.2.1, ?_⟩
           have := (room_acc_mono hra (by rw [hrt1]; omega) hroom1.le2).2.2.2
           exact this.within (by rw [BitVec.sub_self, BitVec.toNat_zero, hrt1]; omega)
         case hstk => show StackAt 0 (s.regs.rsp.toBitVec - 104#64 - 8#64); rw [e112]; exact hst112
@@ -208,7 +208,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd)
           have hhl : 8 < a.a.hdr.length := by rw [hshp.1]; decide
           rw [← hdi] at hrh
           have hacc' : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by
-            rw [h15]; exact RdOK.of_wr hka.1.2.1
+            rw [h15]; exact hka.1.2.1
           simp only [IbTargetMajorOf.cells]
           rw [← hdi]
           xrun hk

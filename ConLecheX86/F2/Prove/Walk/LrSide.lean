@@ -9,7 +9,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLech
 open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.Prove.F5c (LvOK u32Of)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc CRecOK)
-open ConLecheX86.Hand.Lx (LxOK LxCells LxAcc poolBase poolWs bumpOf RecOK recN namesAt keyW lxWordsN)
+open ConLecheX86.Hand.Lx (NaOK LxOK LxCells LxAcc poolBase poolWs bumpOf RecOK recN namesAt keyW lxWordsN)
 
 namespace ConLecheX86.F2.Prove.Walk.Lr
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
@@ -29,6 +29,8 @@ structure PinP where
   us : List Handle
   pooled : Bool
   pa : Nat
+  /-- the installed constants' level names, by the name's handle -/
+  nmOf : Handle → Option (List Handle)
 
 def PinP.ks (p : PinP) : List Handle := p.c.cv.lps
 
@@ -54,6 +56,7 @@ structure PinFix (p : PinP) : Prop where
   pos : 1 ≤ p.ks.length
   us0 : p.usn ≠ 0
   lxb : p.lxb.toNat + 8 * lxWordsN ≤ 2 ^ 64
+  name : p.nmOf p.cn = some p.ks
 
 /-- What holds at a store and its image; `nid`: not every name stands for itself (then the text does not enter the walk). -/
 structure SideOK (p : PinP) (st : Store) (img : StoreImg2) (ws : List (BitVec 64)) : Prop where
@@ -65,6 +68,7 @@ structure SideOK (p : PinP) (st : Store) (img : StoreImg2) (ws : List (BitVec 64
   lx : LxOK st p.lxb ws
   pin : PinOK p ws
   nid : lpIdPairs st p.ks p.us = false
+  na : NaOK p.nmOf p.lxb ws
 
 /-- A name node of a constant. -/
 theorem const_name {st : Store} (hwf : st.WF) {h cn us : Handle} (hv : st.viewE? h = some (.const cn us)) : ∃ v, st.node? cn = some (.n v) := by
@@ -107,7 +111,7 @@ theorem SideOK.grow {p : PinP} {st st' : Store} {img img' : StoreImg2} {ws : Lis
   obtain ⟨v, hv⟩ := const_name hok.wf h.view
   exact ⟨h.fix, ConLecheX86.Prove.F5c.lvOK_ext hx h.lv, hx.viewE? h.view, by rw [ConLecheX86.F2.Prove.Env.nw_grow hok hg hv]; exact h.link,
     hx.viewLs? h.lvls, h.lx.grow ⟨hok.wf2, hok'.wf2, hx⟩, h.pin,
-    by rw [lpIdPairs_ext hx (lv_all h.lv h.fix.len)]; exact h.nid⟩
+    by rw [lpIdPairs_ext hx (lv_all h.lv h.fix.len)]; exact h.nid, h.na⟩
 
 /-- **The level side of a call of `inst_lr`.** -/
 def lvSide [XHost] (p : PinP) : LvSide where

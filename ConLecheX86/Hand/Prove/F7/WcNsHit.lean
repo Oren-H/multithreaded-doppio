@@ -8,6 +8,7 @@ open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH ConLecheX86.Prove.Store ConLe
 open ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.WhnfCore
 open ConLecheX86.Hand.Model.ProjLazy
 open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
+open ConLecheX86.F2.Prove.F7.WhnfCore (startL)
 open X86WP.Heap SepProp
 
 namespace ConLecheX86.Hand.Prove.F7.WcNsHit
@@ -15,11 +16,11 @@ namespace ConLecheX86.Hand.Prove.F7.WcNsHit
 /-- **The knot's whnfCore of a projection on a plain memo hit** (full mode): the memo's answer, the state kept. -/
 theorem core_proj_hit {L : WcL} {K : EnvV → Nat → Bool → KnotH}
     (hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-      whnfCoreLoopWF2 L.lim L.C fe e (K fe f e) d c whnfCoreLoopFuel [] i)
+      startL L fe e (K fe f e) d c i)
     {fe : EnvV} {e : Bool} {f d : Nat} {h r : Handle} {σ : RState} {sn i pe : Nat}
     (hv : σ.store.viewE? h = some (.proj sn i pe)) (hp : probeU fe e .whnfCore h σ = .ok (some r, σ)) :
     (K fe (f + 1) e).whnfCore false d h σ = .ok (r, σ) := by
-  rw [hKC, ConLecheX86.Prove.F7.WhnfCore.fuel_succ, ConLecheX86.F2.Prove.F7.WhnfCore.ProjAux.proj_hit hv rfl hp,
+  rw [hKC, ConLecheX86.F2.Prove.F7.WhnfCore.start_eq hv, ConLecheX86.Prove.F7.WhnfCore.fuel_succ, ConLecheX86.F2.Prove.F7.WhnfCore.ProjAux.proj_hit hv rfl hp,
     ConLecheX86.F2.Prove.F7.WhnfCore.finH_nil]
   rfl
 
@@ -40,7 +41,7 @@ theorem proj_h5 [X86WP.XHost] {W : ConLecheX86.F2.Prove.F7.KView}
   have hlive : ConLecheX86.Prove.F7.LiveE σ.store h := by
     show (σ.store.viewE? h).isSome = true
     rw [hv]; rfl
-  obtain ⟨a, -, -, -, -, haus, -, h5, -⟩ := hT S B 0#64 0 fe x σ h emp hrep hlive hacc
+  obtain ⟨a, -, -, -, -, haus, -, h5, -⟩ := hT S B 0#64 0 fe x σ h emp hrep hlive (ConLecheX86.F2.Prove.F7.isFv_of_view hv (fun _ _ => nofun)) hacc
   have hE : ConLecheX86.Prove.Kept.IsE σ.store h := ⟨_, ConLecheX86.Link.node?_of_viewE hv⟩
   have hs : ConLecheX86.F2.Prove.Kept.smallU x.img.us h = false := by
     rw [ConLecheX86.F2.Prove.Kept.smallU_eq hrep.1 hE, smallAt_proj hv]
@@ -52,7 +53,7 @@ projection `h` whose unit `h + 5` is nonzero has, in full mode with the plain to
 unit, the state kept; the unit is a live expression node. -/
 theorem ns_hit [X86WP.XHost] {W : ConLecheX86.F2.Prove.F7.KView} {L : WcL} {K : EnvV → Nat → Bool → KnotH}
     (hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-      whnfCoreLoopWF2 L.lim L.C fe e (K fe f e) d c whnfCoreLoopFuel [] i)
+      startL L fe e (K fe f e) d c i)
     (hT : ConLecheX86.Hand.Prove.F7.WcT2.WcT2 W (fun fe e => probeU fe e .whnfCore))
     {S B : BitVec 64} {fe : EnvV} {x : ConLecheX86.F2.Prove.F7.KImg W} {σ : RState}
     (hrep : ConLecheX86.F2.Prove.F7.KRep W fe x σ) (hacc : ConLecheX86.F2.Prove.F7.KAcc W S B x)
@@ -64,7 +65,7 @@ theorem ns_hit [X86WP.XHost] {W : ConLecheX86.F2.Prove.F7.KView} {L : WcL} {K : 
     show (σ.store.viewE? h).isSome = true
     rw [hv]; rfl
   obtain ⟨a, -, -, hah, -, haus, -, -, -, -, -, -, -, hhit, -⟩ :=
-    hT S B 0#64 0 fe x σ h emp hrep hlive hacc
+    hT S B 0#64 0 fe x σ h emp hrep hlive (ConLecheX86.F2.Prove.F7.isFv_of_view hv (fun _ _ => nofun)) hacc
   have hE : ConLecheX86.Prove.Kept.IsE σ.store h := ⟨_, ConLecheX86.Link.node?_of_viewE hv⟩
   have hs : ConLecheX86.F2.Prove.Kept.smallU x.img.us h = false := by
     rw [ConLecheX86.F2.Prove.Kept.smallU_eq hrep.1 hE, smallAt_proj hv]

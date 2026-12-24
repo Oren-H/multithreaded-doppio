@@ -125,7 +125,7 @@ theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
     {l : Lab} {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M l g q₀) {n₀ : Nat}
     (hm : wmMeas g.σ.store g.φ l g.s ≤ n₀ + 1) (g' : G W) (q : MachineData) {S x : Handle} {i : Nat} (hv : g'.σ.store.viewE? g'.s.t = some (.proj S i x))
     (hx : LiveE g'.σ.store x) (hw : FWay L K C n y t b l g (pkRest (runP K C n y) g'.s i x true) g' q) (hhd : HdR b g'.s q) (hA : g'.s.A.Wf)
-    (hc : g'.s.c ≤ 4096) (hhw : HwOK (runP K C n y) b .pk g'.s g'.w) (hnt : g'.w.nt = 0#64) :
+    (hc : g'.s.c ≤ 4096) (hhw : HwOK (runP K C n y) b .pk g'.s g'.w) (hnt : g'.w.nt = 0#64) (hmd1 : g'.s.mode ≠ 1) :
     ExitS (fun a s' => Runs a s' ((cuts L hs K C wm n y R ra t b M).Tgt post n₀)) (Kraken.Labels.label! "wm_run__pk_q") q
       (SepProp.Satisfies (Mem y R ra t b g')) := by
   refine exit_runs (fun m0 hm0 => ?_)
@@ -234,7 +234,7 @@ theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
     have hv' : σ'.store.viewE? g'.s.t = some (.proj S i x) := h5.viewE? hv
     obtain ⟨h8', -, hu3', -, -, -, -⟩ := proj_words h3.1 hv'
     have hacc' : KAcc (KView.withEnv W) y.S y.B x' := hacc.of_geom h4
-    have hB' : WrOK q.regs.r15.toBitVec (4 * x'.img.us.length) := h15 ▸ hacc'.1.2.1
+    have hB' : RdOK q.regs.r15.toBitVec (4 * x'.img.us.length) := h15 ▸ hacc'.1.2.1
     have hb3 : q.regs.rbx.toBitVec.toNat + 3 < x'.img.us.length := by rw [hbn]; have h9 : (g'.s.t : Nat) + 8 ≤ x'.img.us.length := h8'; omega
     have hwc' : g'.w.c = BitVec.ofNat 64 g'.s.c := (hhw.c (by simp)).elim id (fun e => absurd e.1 (by simp [Lab.looseC]))
     obtain ⟨hc1, hc2, hc3⟩ := cnt_sub hwc' hc
@@ -292,7 +292,7 @@ theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
         σ', x', φ', { g'.w with c := g'.w.c - 1#64, mode := g'.w.nx, nx := g'.w.nx + 16#64, sb := q.regs.r13.toBitVec }⟩, ?_, ?_⟩)
       · refine hw2.did (s' := { g'.s with A := g'.s.A.newFrame g'.s.mode g'.s.t g'.s.a g'.s.sb, mode := g'.s.A.nx, sb := g'.s.a, t := x, c := g'.s.c - 1 })
           (w' := { g'.w with c := g'.w.c - 1#64, mode := g'.w.nx, nx := g'.w.nx + 16#64, sb := q.regs.r13.toBitVec }) ?_ hx' rfl rfl rfl rfl rfl ⟨?_, h13, h12, trivial⟩
-          ⟨hhw.d, hhw.want, hhw.sn, hhw.i, hnx, fun e => absurd e hmne, fun _ => h13, fun _ => hnx16, fun _ => .inl (hc3 hc0),
+          ⟨hhw.d, hhw.want, hhw.sn, hhw.i, hnx, ⟨fun e => absurd e hmne, fun _ => hhw.rk.2 hmd1⟩, fun _ => h13, fun _ => hnx16, fun _ => .inl (hc3 hc0),
             fun _ => (hhw.u (by simp)).elim .inl (fun e => absurd e.1 (by simp)), fun e => absurd e (by simp)⟩ (noteAt_zero hnt)
         · dsimp only; rw [ite_eq_right (by simp [hv0]), ite_eq_right hc0]; rfl
         · show BitVec.setWidth 64 (x'.img.us.getD (q.regs.rbx.toBitVec.toNat + 3) 0#32) = BitVec.ofNat 64 x

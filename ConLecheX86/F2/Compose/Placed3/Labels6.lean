@@ -1,12 +1,10 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Check.Final
 import ConLecheX86Text.Checker5
 import ConLecheX86.Prove.F11.OutAll
 import ConLecheX86.Prove.F11.G4T.ACallees
 import ConLecheX86.Prove.F11.RappsCode
 import ConLecheX86.Prove.F11.RecK
-import Kraken.X64.Parser
-import X86WP.Core
 import AsmRead
 import ConLecheX86.Prove.F11.RuleBinds
 import ConLecheX86.Prove.F11.StreamKCheckCode
@@ -15,6 +13,8 @@ import ConLecheX86.Prove.F11.StreamRecsCheckCode
 import ConLecheX86.Prove.F11.StreamRulesCheckCode
 import ConLecheX86.Prove.F11.StreamRulesShapeCode
 import ConLecheX86.Prove.F11.Tbl.Code
+import Kraken.X64.Parser
+import X86WP.Core
 import ConLecheX86.Prove.F5.InstList
 import ConLecheX86.Prove.F5.MkAppNC
 import ConLecheX86.Prove.F5.Spine
@@ -69,11 +69,11 @@ namespace ConLecheX86.F2.Compose.Placed3
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Placed3
 
 set_option maxRecDepth 1000000 in
-theorem inf3l_F5_Spine_code_fill : ConLecheX86.F2.Prove.F5.Spine.code_fill <:+: ConLecheX86.Text.Version14.code :=
+theorem inf3l_F5_Spine_code_fill : ConLecheX86.F2.Prove.F5.Spine.code_fill <:+: ConLecheX86.Text.Version26.code :=
   List.IsInfix.trans (⟨(ConLecheX86.Text.F2.fn.spine).take 18, (ConLecheX86.Text.F2.fn.spine).drop 29, rfl⟩ : ConLecheX86.F2.Prove.F5.Spine.code_fill <:+: ConLecheX86.Text.F2.fn.spine) inf3_spine
 
 set_option maxRecDepth 1000000 in
-theorem inf3l_F5_Spine_code_len : ConLecheX86.F2.Prove.F5.Spine.code_len <:+: ConLecheX86.Text.Version14.code :=
+theorem inf3l_F5_Spine_code_len : ConLecheX86.F2.Prove.F5.Spine.code_len <:+: ConLecheX86.Text.Version26.code :=
   List.IsInfix.trans (⟨(ConLecheX86.Text.F2.fn.spine).take 0, (ConLecheX86.Text.F2.fn.spine).drop 18, rfl⟩ : ConLecheX86.F2.Prove.F5.Spine.code_len <:+: ConLecheX86.Text.F2.fn.spine) inf3_spine
 
 end ConLecheX86.F2.Compose.Placed3

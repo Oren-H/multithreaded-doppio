@@ -28,7 +28,6 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -99,6 +98,14 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
   xnormt
   as_aux_lemma =>
     xrun hk
+    ·
+      xend
+      exact go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by xaf)
+    rename_i hlow0
+    have hlow : i < 2 ^ 29 := by
+      have h := hlow0
+      simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h hlo
+      omega
     xcallHe ((hb (dd - 16) (by omega)).2.1) with x (frame := F1)
     case F1 =>
       exact ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdi.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R
@@ -138,7 +145,7 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
       have hg1 := ConLecheX86.F2.Prove.F11.Replace.fvAt_grows hE.iok.wf2 (hE.fok_at (Ext.refl _)) hrun
       have hG : ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.OK x t.regs.r14.toBitVec ⟨st1, img1, vi1, ws1⟩ :=
         ⟨hok1, hvok1, hvacc1, hgr1, hg1.2.1, hlen1, hmemo1, hst1, hlive1⟩
-      have hmodel := ConLecheX86.F2.Prove.F11.Replace.rfv_fvar (f := fOf x t) hv
+      have hmodel := ConLecheX86.F2.Prove.F11.Replace.rfv_fvar (f := fOf x t) hv hlow
       rw [hrun] at hmodel
       simp only [callEntry, afterCall, Reg64s.get64, Reg64s.set64, RCells, WalkCells, StoreCells2,
         HotCells]

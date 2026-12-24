@@ -52,7 +52,7 @@ theorem vw_QFull (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG (theOuterCM F
     exact hp.1.1.1.wf
 
 theorem liveFW_of_QFull (M : LMap) (σ : St L2) (g : DG (theOuterCM F11 Front M Ln))
-    {r : ConLecheX86.Model.DeclH} (hl : RecLiveW σ r) (hq : QFull F11 Front Ln M σ g) :
+    {r : ConLecheX86.Model.DeclH} (hl : ConLecheX86.F2.Prove.F9.IfaceWhole.LiveGW (theOuterCM F11 Front M Ln) σ g r) (hq : QFull F11 Front Ln M σ g) :
     ConLecheX86.F2.Prove.F9.FlushInst.LiveFW
       (ConLecheX86.F2.Prove.F9.FlushInst.capViewCM F11 Front M Ln) σ g r := by
   refine ⟨hl, fun x hx => ?_⟩

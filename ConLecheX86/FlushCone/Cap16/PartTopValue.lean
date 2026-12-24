@@ -30,30 +30,6 @@ abbrev Spat (x : PromoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (gh :
   (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Saved t ∗
     (Top.Mem x gh t.regs.r15.toBitVec t.regs.r14.toBitVec (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame) ∗ R)
 
-theorem sat_body {m : DataMem} (hm : m ⊨ BodyMem x R ra t s0 cur hsCur extra) :
-    ∃ gh : Ghost V, (Inv x gh cur hsCur ∧ ScanAt gh s0 ∧ extra gh s0 ∧ V.acc t.regs.r14.toBitVec gh.vi) ∧
-      m ⊨ Spat x R ra t gh := by
-  obtain ⟨h, ⟨gh, hh⟩, hk⟩ := hm
-  have hh' : (⌜Inv x gh cur hsCur ∧ ScanAt gh s0 ∧ extra gh s0 ∧ V.acc t.regs.r14.toBitVec gh.vi⌝ ∗
-      Spat x R ra t gh).holds h := hh
-  rw [pure_sepConj] at hh'
-  exact ⟨gh, hh'.1, h, hh'.2, hk⟩
-
-theorem sat_close_body {m : DataMem} (gh : Ghost V)
-    (hφ : Inv x gh cur hsCur ∧ ScanAt gh s0 ∧ extra gh s0 ∧ V.acc t.regs.r14.toBitVec gh.vi)
-    (hm : m ⊨ Spat x R ra t gh) : m ⊨ BodyMem x R ra t s0 cur hsCur extra := by
-  obtain ⟨h, hh, hk⟩ := hm
-  have hh' : (⌜Inv x gh cur hsCur ∧ ScanAt gh s0 ∧ extra gh s0 ∧ V.acc t.regs.r14.toBitVec gh.vi⌝ ∗
-      Spat x R ra t gh).holds h := by
-    rw [pure_sepConj]; exact ⟨hφ, hh⟩
-  exact ⟨h, ⟨gh, hh'⟩, hk⟩
-
-theorem wpS_body {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
-    (h : ∀ gh : Ghost V, (Inv x gh cur hsCur ∧ ScanAt gh s0 ∧ extra gh s0 ∧ V.acc t.regs.r14.toBitVec gh.vi) →
-      wpS p Q E s (Satisfies (Spat x R ra t gh))) :
-    wpS p Q E s (Satisfies (BodyMem x R ra t s0 cur hsCur extra)) :=
-  fun m hm => let ⟨gh, hφ, hm'⟩ := sat_body hm; h gh hφ m hm'
-
 end Body
 
 /-- The pure part and the four witnesses of `cap_promote_field`'s post, opened. -/

@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F7.ReduceNatBinBase
 import ConLecheX86.F2.Prove.F7.ReduceNatBase
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Prove.F7.KFacts
@@ -22,26 +23,6 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 
 namespace ConLecheX86.F2.Prove.F7.ReduceNat
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7.ReduceNat
-
-/-! ## Store-free helpers -/
-
-/-- A `wpS` goal at a weaker assertion. -/
-theorem be_wpS_ent [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
-    {s : MachineData} {P P' : SepProp} (he : P ⊢ P') (h : wpS p Q E s (SepProp.Satisfies P')) :
-    wpS p Q E s (SepProp.Satisfies P) :=
-  wpS_conseq (fun _ hm => SepProp.Satisfies.mono he hm) h
-
-/-- The return's `rsp`: three pops and the `ret` above the frame's bottom. -/
-theorem be_rsp_ret {a b : BitVec 64} (h : a = b - 24#64) : a + 32#64 = b + 8#64 := by rw [h]; bv_omega
-
-theorem be_off24_16 (a : BitVec 64) : a + 24#64 - 16#64 = a + 8#64 := by bv_omega
-
-theorem be_off24_8 (a : BitVec 64) : a + 24#64 - 8#64 = a + 16#64 := by bv_omega
-
-/-- The flag number read at the register's unit is the one at the name node's handle. -/
-theorem be_flag_eq {us : List (BitVec 32)} {r : BitVec 64} {c : Nat} (hr : r.toNat = c) :
-    (u64At us (r.toNat + 4) >>> 32).toNat % 32 = (u64At us (c + 4) >>> 32).toNat % 32 := by
-  rw [hr]
 
 variable (V : KView) [XHost] (K : EnvV → Nat → Bool → KnotH)
 
@@ -107,7 +88,7 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
   have hu2 := Node.units_pos (Node.e v2)
   have hrcx' : s.regs.rcx.toBitVec.toNat < x.x.img.us.length := by omega
   have haa32 : aa < 2 ^ 32 := (show LiveE x.σ.store aa from haal).lt32 hwf
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
@@ -119,12 +100,13 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
   have hfrR : RdOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrR0
   have hfrW : WrOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrW0
   have hB0 : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [h15']; exact RdOK.of_wr hacc.1.2.1
+    rw [h15']; exact hacc.1.2.1
   have hH0 : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x.x.hs.length) := by
     rw [h14']; exact hacc.2.2.2.1
   simp only [FrameC, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
   rw [← hsp24, ht, ← h14', ← h15']
-  xrun hk
+  xstep 3
+  rotate_left
   ·
     have h4e := ‹BitVec.setWidth 8 (x.x.img.us.getD _ 0#32) = 4#8›
     rw [hrcx] at h4e
@@ -138,7 +120,7 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
       first | rfl | simp [Node.units, Node.small, Node.words]
     rw [h8u] at hf22
     have hrcx8 : s.regs.rcx.toBitVec.toNat + 8 ≤ x.x.img.us.length := by omega
-    xrun hk
+    xstep 1
     have hrdx : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 3) 0#32)).toNat = usv := by
       rw [hrcx]; exact unit_val hu3c hus32
     generalize BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 3) 0#32) = rU at hrdx ⊢
@@ -224,7 +206,7 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
           have hupw := Node.units_pos (Node.e vw)
           have hacc2 : KAcc V x.S x.B x2 := hacc.of_geom hgeom2
           have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
-            rw [h15']; exact RdOK.of_wr hacc2.1.2.1
+            rw [h15']; exact hacc2.1.2.1
           have hH2 : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x2.hs.length) := by
             rw [h14']; exact hacc2.2.2.2.1
           have hax2' : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by omega
@@ -346,7 +328,7 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
         simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
         rw [← hsp24, ht, be_off24_16, be_off24_8, ← h14', ← h15']
         xent
-  ·
+  · xrun hk
     have h4b : (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rcx.toBitVec.toNat 0#32) == 4#8) = false := by
       assumption
     rw [hrcx] at h4b

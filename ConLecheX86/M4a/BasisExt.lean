@@ -52,9 +52,9 @@ theorem theCheckerM3R_front_decD {rd : Parse.LineReader} (hrd : Parse.ReaderSoun
     {cap : Nat} {preB : ByteArray} (hcap1 : 1 ≤ cap) (hcap2 : cap ≤ 2 ^ 32) {b pb : ByteArray} {σ0 : StM}
     {rs : List DeclH} (h : (theCheckerM3R rd room cap preB).front b pb = .ok (σ0, rs)) :
     ∀ r ∈ rs, (σ0.core.store.decD r).isSome :=
-  (frontH_ok (C := knotCore m3Bodies) (KOK := KOK) (theCold (knotCore m3Bodies) (thePinArms (knotCore m3Bodies)))
+  (frontH_ok (C := knotCore m3Bodies) (KOK := KOKB (RState.init (Store.empty 0) 0).strict) (theCold (knotCore m3Bodies) (thePinArms (knotCore m3Bodies)))
     (indArmH (knotCore m3Bodies) (theCold (knotCore m3Bodies) (thePinArms (knotCore m3Bodies))))
     hcap1 hcap2 hrd (fun hwf hp => Parse.parseStream_grows hwf hp)
-    (fun hwf hp hpre hds => Prep.prepH_link hwf hpre hds hp) (fun _ _ => rfl) (knotInit_ok m3Bodies) h).2.2.1
+    (fun hwf hp hpre hds => Prep.prepH_link hwf hpre hds hp) (fun _ _ => rfl) (knotInit_okL m3Bodies) h).2.2.1
 
 end ConLecheX86.Link.BasisExt

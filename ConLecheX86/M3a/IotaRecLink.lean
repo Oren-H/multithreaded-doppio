@@ -1,9 +1,9 @@
 -- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M1.LinkLit
 public import ConLecheX86.M3a.IotaLinkMajor
+public import ConLecheX86.M3b.GuardShift
 public import ConLecheX86.M3a.IotaLinkShared
 public import ConLecheX86.M3a.RedLink
 public import ConLecheX86.M3b.Runs
@@ -205,9 +205,7 @@ theorem Red.internExpr_runs : ∀ (e : Expr) {s₀ : RState}, KOKL P env fe s₀
     exact Red.mkE_dec_runs (v := .bvar i) hs trivial fun _ _ hi => mkBVar_spec hs.wf hi
   | .fvar i ty, s₀, hs => by
     unfold Red.internExpr
-    refine Runs.bind (Red.internExpr_runs ty hs) fun a s₁ _ hs₁ _ ha => ?_
-    exact Red.mkE_dec_runs hs₁ (by simp only [Store.KidsOK, ha, Option.isSome_some])
-      fun _ _ hi => mkFVar_spec hs₁.wf ha hi
+    exact Runs.throw'
   | .sort u, s₀, hs => by
     unfold Red.internExpr
     refine Runs.bind (Red.internLevel_runs u hs) fun a s₁ _ hs₁ _ ha => ?_
@@ -712,12 +710,12 @@ theorem ctorFamily_some {find? : Name → Option ConstantInfo} {T : Name} {cvT :
   · cases h
 
 /-- con-leche `formerNeverZeroC_spec` on handles. -/
-theorem formerNeverZeroH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState}
+theorem formerNeverZeroH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s₀ : RState} {d : Nat}
     (hs : KOKL P env fe s₀) {cvT : CValH} {caps : IndCapsH} {cvTE : ConstantVal} {capsE : IndCaps}
     (hcv : s₀.store.decCV cvT = some cvTE) (hcaps : s₀.store.decCaps caps = some capsE)
     (hcl : cvTE.type.hasFvar = false) {us : List Handle} {usL : List Level}
     (hus : s₀.store.decLs us = some usL) :
-    Runs P env fe s₀ (formerNeverZeroH fe eager k cvT caps us)
+    Runs P env fe s₀ (formerNeverZeroH fe eager k d cvT caps us)
       (fun _ b => formerNeverZeroAt (pureFns .verified eager env).whnf cvTE capsE usL = .ok b) := by
   obtain ⟨-, hlps, hty⟩ := decCV_iff.mp hcv
   unfold formerNeverZeroH
@@ -749,11 +747,11 @@ theorem formerNeverZeroH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState}
     | none =>
       refine Runs.bind (Red.instLPH_runs hs₁ (decNs_ext hx₁ hlps) (decLs_ext hx₁ hus)
         (decodeE_ext hx₁ hty)) fun ty s₂ _ hs₂ _ hty' => ?_
-      have hw : Expr.WScoped 0 (cvTE.type.instantiateLevelParams cvTE.levelParams usL) :=
-        Expr.WScoped.of_not_hasFvar (by rw [Expr.hasFvar_instantiateLevelParams]; exact hcl)
-      refine Runs.bind (runsA_iff.mp (formerSortLoopH_sim hk (caps.nparams + caps.nIdx) 0 ty _ s₂
-        hs₂ hty' hw)) fun o s₃ _ hs₃ _ ho => ?_
+      have hclo : (cvTE.type.instantiateLevelParams cvTE.levelParams usL).hasFvar = false := by rw [Expr.hasFvar_instantiateLevelParams]; exact hcl
+      refine Runs.bind (runsA_iff.mp (formerSortLoopH_sim henv hk (caps.nparams + caps.nIdx) d ty _ s₂
+        hs₂ hty' (Expr.WScoped.of_not_hasFvar hclo))) fun o s₃ _ hs₃ _ ho => ?_
       obtain ⟨oL, hoL, hloop⟩ := ho
+      rw [formerSortLoop_closed (RenLaw.pure henv) d _ hclo] at hloop
       obtain ⟨-, hnp, hni, -⟩ := decCaps_some hcaps
       rw [hnp, hni] at hloop
       cases o with
@@ -771,11 +769,11 @@ theorem formerNeverZeroH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState}
           exact Runs.pure' hs₃ (by simp only [formerNeverZeroAt, hr, ex_bind_ok hloop]; rfl)
 
 /-- con-leche `iotaCase3C_spec` on handles. -/
-theorem iotaCase3H_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s₀ : RState}
+theorem iotaCase3H_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s₀ : RState} {d : Nat}
     (hs : KOKL P env fe s₀) {induct : Handle} {inductN : Name}
     (hT : s₀.store.decodeN induct = some inductN) (isK : Bool) {us : List Handle}
     {usL : List Level} (hus : s₀.store.decLs us = some usL) :
-    Runs P env fe s₀ (iotaCase3H fe eager k isK induct us)
+    Runs P env fe s₀ (iotaCase3H fe eager k d isK induct us)
       (fun _ b => iotaCase3At (pureFns .verified eager env).whnf env.find? isK inductN usL = .ok b) := by
   unfold iotaCase3H
   refine Runs.ite (fun hK => Runs.pure' hs (by simp only [iotaCase3At, hK]; rfl)) (fun hK => ?_)
@@ -799,7 +797,7 @@ theorem iotaCase3H_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s�
         rw [decCV_lps_length h1, mapM_length_some hus]
       simp only
       refine Runs.ite (fun hc => ?_) (fun hc => ?_)
-      · refine Runs.bind (formerNeverZeroH_runs hk hs₁ h1 h2
+      · refine Runs.bind (formerNeverZeroH_runs henv hk hs₁ h1 h2
           (Cached.EnvWF.indTy_closed henv (ctorFamily_some hfam)) (decLs_ext hx₁ hus))
           fun nz s₂ _ hs₂ _ hnz => ?_
         refine Runs.pure' hs₂ ?_
@@ -1116,7 +1114,7 @@ def iotaCertH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (us : Handle) (cv
       | .nested lvls _ => substLsH cv.lps usL lvls
       | .plain => do substLsH cv.lps usL (← paramLs cvj.lps)
       | .levels lvls => substLsH cv.lps usL lvls
-    if ← iotaCase3H fe eager k isK induct cmpLvls then do
+    if ← iotaCase3H fe eager k d isK induct cmpLvls then do
       let oL ← isEquivListLH (← lsView usj) cmpLvls
       if ← fueled oL then do
         let argsL := args.toList.take (mI + 1)
@@ -1214,7 +1212,7 @@ def iotaCertTailH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (cv : CValH) 
     (isK : Bool) (args : Array Handle) (cj usj : Handle) (cnP : Nat) (induct : Handle)
     (rl : RecRuleH) (margs : Array Handle) (usL : List Handle) (cmpLvls : List Handle) :
     RM Bool := do
-  if ← iotaCase3H fe eager k isK induct cmpLvls then do
+  if ← iotaCase3H fe eager k d isK induct cmpLvls then do
     let oL ← isEquivListLH (← Red.lsView usj) cmpLvls
     if ← Red.fueled oL then do
       let cmpArgs ← cmpArgsH cv usL rP cnP (args.toList.take (mI + 1)) rl.fire

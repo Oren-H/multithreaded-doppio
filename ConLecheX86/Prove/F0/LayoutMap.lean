@@ -341,16 +341,6 @@ theorem LMap.Is.ok {M : LMap} {L : Nat} (h : M.Is L) : M.OK L := by
 
 theorem full_is {L : Nat} (hL : W_END ≤ L) : full.Is L := Or.inl ⟨rfl, hL⟩
 
-theorem small_is {L : Nat} (hL : W_SMALL_MIN ≤ L) (hL' : L < W_END) : (small L).Is L := Or.inr ⟨rfl, hL, hL'⟩
-
-/-- Both maps lie below `W_END` and L bounds them: `M.endB ≤ W_END` and `M.endB ≤ L`. -/
-theorem LMap.Is.endB_le_W_END {M : LMap} {L : Nat} (h : M.Is L) : M.endB ≤ W_END := by
-  rcases h with ⟨rfl, -⟩ | ⟨rfl, -, hL'⟩
-  · exact Nat.le_refl _
-  · show W_ARENA_SM + 8 * smArenaWords L ≤ W_END
-    simp only [smArenaWords, W_ARENA_SM, EL_WORD_SHIFT, W_END, C_ARENA_WORDS] at hL' ⊢
-    omega
-
 /-- Both maps reach at least `W_SMALL_MIN` past W'. -/
 theorem LMap.Is.small_le_endB {M : LMap} {L : Nat} (h : M.Is L) : W_SMALL_MIN ≤ M.endB := by
   rcases h with ⟨rfl, -⟩ | ⟨rfl, hL, -⟩
@@ -360,73 +350,6 @@ theorem LMap.Is.small_le_endB {M : LMap} {L : Nat} (h : M.Is L) : W_SMALL_MIN �
     omega
 
 /-! ## The zero areas handed on at the entry, over the map -/
-
-def otherAreasM (M : LMap) : List (Nat × Nat) :=
-  [(2490368, 147456), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
-   (W_STACK_LO, M.stackHi - W_STACK_LO), (M.xstk, M.cXstk), (M.limb, M.cLimb),
-   (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog), (M.inst, 16 * 2 ^ M.sideMaxLog),
-   (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.lmemo, 32 * 2 ^ C_LOCAL_MAXLOG), (M.lbv, C_LBV_BYTES),
-   (M.pair, 32 * 2 ^ M.pairMaxLog),
-   (M.decl, 32 * M.cDecl), (M.block, 8 * M.cBlock), (M.order, 4 * M.cDecl),
-   (M.tail, M.cPbuf), (M.indbuf, M.cPbuf), (M.rulebuf, M.cPbuf), (M.listbuf, M.cPbuf), (M.strbuf, M.cStrbuf),
-   (M.ord, M.cOrd), (M.ib, M.cIb), (M.nmap, 4 * M.cIdmap), (M.lmap, 4 * M.cIdmap), (M.emap, 4 * M.cIdmap),
-   (M.xrec, 2 ^ XR_SHIFT * M.cXrec), (M.xmap, 8 * 2 ^ M.xmapMaxLog), (M.hoistix, M.cHoistix), (M.env, M.cEnv)]
-
-/-- Every zero area is a region of the map. -/
-theorem otherAreasM_sub (M : LMap) : ∀ a ∈ otherAreasM M, a ∈ areas M := by
-  intro a ha
-  simp only [otherAreasM, List.mem_cons, List.not_mem_nil, or_false] at ha
-  simp only [areas, fixedAreas, topAreas, List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
-  rcases ha with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h |
-    h | h | h | h | h | h | h | h | h <;> simp [h]
-
-def xfix (a : Nat × Nat) : Nat × Nat := if a.1 = W_XREC then (W_XREC, 2 ^ XR_SHIFT * C_XREC) else a
-
-def fixOld (l : List (Nat × Nat)) : List (Nat × Nat) :=
-  l.flatMap fun a =>
-    if a.1 = W_WALK then [a, (W_LOCAL, 32 * 2 ^ C_LOCAL_MAXLOG), (W_LBV, C_LBV_BYTES)] else [xfix a]
-
-theorem xfix_of_ne {o s : Nat} (h : o ≠ W_XREC) : xfix (o, s) = (o, s) := if_neg h
-
-theorem xfix_xrec (s : Nat) : xfix (W_XREC, s) = (W_XREC, 2 ^ XR_SHIFT * C_XREC) := if_pos rfl
-
-theorem xfix_fst (a : Nat × Nat) : (xfix a).1 = a.1 := by
-  unfold xfix
-  split
-  · next h => exact h.symm
-  · rfl
-
-/-- `xfix` keeps the offsets, so a filter by offset commutes with it. -/
-theorem filter_map_xfix (l : List (Nat × Nat)) (q : Nat → Bool) :
-    (l.map xfix).filter (fun p => q p.1) = (l.filter (fun p => q p.1)).map xfix := by
-  rw [List.filter_map]
-  congr 1
-  apply List.filter_congr
-  intro a _
-  simp only [Function.comp_apply, Function.comp_def, xfix_fst]
-
-theorem fixOld_nil : fixOld [] = [] := rfl
-
-theorem fixOld_walk (s : Nat) (l : List (Nat × Nat)) :
-    fixOld ((W_WALK, s) :: l) =
-      (W_WALK, s) :: (W_LOCAL, 32 * 2 ^ C_LOCAL_MAXLOG) :: (W_LBV, C_LBV_BYTES) :: fixOld l := by
-  show (if W_WALK = W_WALK then [(W_WALK, s), (W_LOCAL, 32 * 2 ^ C_LOCAL_MAXLOG), (W_LBV, C_LBV_BYTES)]
-    else [xfix (W_WALK, s)]) ++ fixOld l = _
-  rw [if_pos rfl]
-  rfl
-
-theorem fixOld_xrec (s : Nat) (l : List (Nat × Nat)) :
-    fixOld ((W_XREC, s) :: l) = (W_XREC, 2 ^ XR_SHIFT * C_XREC) :: fixOld l := by
-  have h : W_XREC ≠ W_WALK := by decide
-  show (if W_XREC = W_WALK then _ else [xfix (W_XREC, s)]) ++ fixOld l = _
-  rw [if_neg h, xfix_xrec]
-  rfl
-
-theorem fixOld_cons {o s : Nat} (l : List (Nat × Nat)) (h1 : o ≠ W_WALK) (h2 : o ≠ W_XREC) :
-    fixOld ((o, s) :: l) = (o, s) :: fixOld l := by
-  show (if o = W_WALK then _ else [xfix (o, s)]) ++ fixOld l = _
-  rw [if_neg h1, xfix_of_ne h2]
-  rfl
 
 end ConLecheX86.Prove.F0.LayoutMap
 

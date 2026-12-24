@@ -1,5 +1,5 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M3c.Link.Whnf
 public import ConLecheX86.M3a.WhnfCoreLink
 public import ConLecheX86.M3k.Levels
@@ -429,12 +429,12 @@ theorem lazy_defeqBindersH_zero (lam : Bool) (d : Nat) (fvs : Array H) (t₁ y�
     defeqBindersH k lam 0 d fvs t₁ y₁ t₂ y₂ = (do
       let dom₂ ← Red.instRev t₂ fvs
       let c ← defeqDomainH k d fvs t₁ t₂ dom₂
-      if c = true then do
-        let fv ← mkFVarH d dom₂
-        let _ ← binderPairH? lam y₁ y₂
-        let b₁ ← Red.instRev y₁ (fvs.push fv)
-        let b₂ ← Red.instRev y₂ (fvs.push fv)
-        defeqBindersInnerH k lam d b₁ b₂
+      if c = true then
+        withOpen d dom₂ fun fv => do
+          let _ ← binderPairH? lam y₁ y₂
+          let b₁ ← Red.instRev y₁ (fvs.push fv)
+          let b₂ ← Red.instRev y₂ (fvs.push fv)
+          defeqBindersInnerH k lam d b₁ b₂
       else pure false) := rfl
 
 /-- The step of the telescope (its recursion sits under the binds, past the `binderPairH?` read; smart
@@ -443,22 +443,22 @@ theorem lazy_defeqBindersH_succ (lam : Bool) (n d : Nat) (fvs : Array H) (t₁ y
     defeqBindersH k lam (n + 1) d fvs t₁ y₁ t₂ y₂ = (do
       let dom₂ ← Red.instRev t₂ fvs
       let c ← defeqDomainH k d fvs t₁ t₂ dom₂
-      if c = true then do
-        let fv ← mkFVarH d dom₂
-        let o ← binderPairH? lam y₁ y₂
-        match o with
-        | some (t₁', y₁', t₂', y₂') => defeqBindersH k lam n (d + 1) (fvs.push fv) t₁' y₁' t₂' y₂'
-        | none => do
-          let b₁ ← Red.instRev y₁ (fvs.push fv)
-          let b₂ ← Red.instRev y₂ (fvs.push fv)
-          defeqBindersInnerH k lam d b₁ b₂
+      if c = true then
+        withOpen d dom₂ fun fv => do
+          let o ← binderPairH? lam y₁ y₂
+          match o with
+          | some (t₁', y₁', t₂', y₂') => defeqBindersH k lam n (d + 1) (fvs.push fv) t₁' y₁' t₂' y₂'
+          | none => do
+            let b₁ ← Red.instRev y₁ (fvs.push fv)
+            let b₂ ← Red.instRev y₂ (fvs.push fv)
+            defeqBindersInnerH k lam d b₁ b₂
       else pure false) := by
   delta defeqBindersH
   refine congrArg (Red.instRev t₂ fvs >>= ·) (funext fun dom₂ => ?_)
   refine congrArg (defeqDomainH k d fvs t₁ t₂ dom₂ >>= ·) (funext fun c => ?_)
   cases c
   · rfl
-  · refine congrArg (mkFVarH d dom₂ >>= ·) (funext fun fv => ?_)
+  · refine congrArg (withOpen d dom₂) (funext fun fv => ?_)
     refine congrArg (binderPairH? lam y₁ y₂ >>= ·) (funext fun o => ?_)
     rcases o with _ | ⟨a, b, c, e⟩
     · rfl
@@ -496,128 +496,120 @@ theorem lazy_bindersLeaf (hk : KnotSpec P env fe eager k) {lam : Bool} {d : Nat}
     lazy_run (defeqBindersInnerH_spec hk hs₂ (decodeE_ext hx₂ hb₁) hb₂ hw₁ hw₂) hr
   exact ⟨hs', hx₁.trans (hx₂.trans hx'), hv⟩
 
-/-- The telescope at any accumulator (con-leche `BindersSpec`): the scope facts are the level's parts
-opened over the accumulator. -/
-theorem lazy_binders (hk : KnotSpec P env fe eager k) (lam : Bool) (fuel : Nat) :
+/-- The telescope at any accumulator (con-leche `BindersSpec`): the level's raw parts and the variables of the accumulator are scoped at the depth. -/
+theorem lazy_binders (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (lam : Bool) (fuel : Nat) :
     ∀ {d : Nat} {fvs : Array H} {FVS : List Expr} {t₁ y₁ t₂ y₂ : H} {T₁ Y₁ T₂ Y₂ : Expr}
-      {s₀ : RState}, KOKL P env fe s₀ → s₀.store.decodeList fvs.toList.reverse = some FVS →
+      {s₀ : RState}, KOKL P env fe s₀ → s₀.store.decodeList fvs.toList.reverse = some FVS → (∀ x ∈ FVS, Expr.WScoped d x) →
       s₀.store.decodeE t₁ = some T₁ → s₀.store.decodeE y₁ = some Y₁ →
       s₀.store.decodeE t₂ = some T₂ → s₀.store.decodeE y₂ = some Y₂ →
-      Expr.WScoped d (T₁.instantiateList FVS) → Expr.WScoped d (Y₁.instantiateList FVS 1) →
-      Expr.WScoped d (T₂.instantiateList FVS) → Expr.WScoped d (Y₂.instantiateList FVS 1) →
+      Expr.WScoped d T₁ → Expr.WScoped d Y₁ → Expr.WScoped d T₂ → Expr.WScoped d Y₂ →
       Step P env fe s₀ (defeqBindersH k lam fuel d fvs t₁ y₁ t₂ y₂)
         (fun x _ => defeqBinders .verified (R eager env) lam fuel d FVS T₁ Y₁ T₂ Y₂ = .ok x) := by
+  have go : ∀ {d : Nat} {fvs : Array H} {FVS : List Expr} {t₁ y₁ t₂ y₂ : H} {T₁ Y₁ T₂ Y₂ : Expr} {s₀ : RState}
+      {body : H → RM Bool}, KOKL P env fe s₀ → s₀.store.decodeList fvs.toList.reverse = some FVS → (∀ x ∈ FVS, Expr.WScoped d x) →
+      s₀.store.decodeE t₁ = some T₁ → s₀.store.decodeE y₁ = some Y₁ → s₀.store.decodeE t₂ = some T₂ → s₀.store.decodeE y₂ = some Y₂ →
+      Expr.WScoped d T₁ → Expr.WScoped d Y₁ → Expr.WScoped d T₂ → Expr.WScoped d Y₂ →
+      ∀ {n : Nat},
+      (∀ (fv : H) (s₁ : RState), KOKL P env fe s₁ →
+        s₁.store.decodeList (fvs.push fv).toList.reverse = some (Expr.fvar d (T₂.instantiateList FVS) :: FVS) →
+        s₁.store.decodeE y₁ = some Y₁ → s₁.store.decodeE y₂ = some Y₂ →
+        defeqDomain (R eager env) d FVS T₁ T₂ (T₂.instantiateList FVS) = .ok true →
+        Step P env fe s₁ (body fv) (fun x _ => defeqBinders .verified (R eager env) lam n d FVS T₁ Y₁ T₂ Y₂ = .ok x)) →
+      Step P env fe s₀ (do
+        let dom₂ ← Red.instRev t₂ fvs
+        let c ← defeqDomainH k d fvs t₁ t₂ dom₂
+        if c = true then withOpen d dom₂ body else pure false)
+        (fun x _ => defeqBinders .verified (R eager env) lam n d FVS T₁ Y₁ T₂ Y₂ = .ok x) := by
+    intro d fvs FVS t₁ y₁ t₂ y₂ T₁ Y₁ T₂ Y₂ s₀ body hs hf hF h₁ h₂ h₃ h₄ hw₁ hw₂ hw₃ hw₄ n hb
+    have hi₁ : Expr.WScoped d (T₁.instantiateList FVS) := Expr.WScoped.instantiateList hF 0 hw₁
+    have hi₃ : Expr.WScoped d (T₂.instantiateList FVS) := Expr.WScoped.instantiateList hF 0 hw₃
+    rw [step_iff_run]
+    intro x s' hr
+    obtain ⟨dm, s₁, hr₁, hr⟩ := RM.bind_ok.mp hr
+    obtain ⟨hs₁, hx₁, hdm⟩ := lazy_instRev_run hs h₃ hf hr₁
+    obtain ⟨c, s₂, hr₂, hr⟩ := RM.bind_ok.mp hr
+    obtain ⟨hs₂, hx₂, hc⟩ := lazy_run (defeqDomainH_spec hk hs₁ (decodeList_ext hx₁ hf)
+      (decodeE_ext hx₁ h₁) (decodeE_ext hx₁ h₃) hdm hi₁ hi₃) hr₂
+    have hx₀₂ := hx₁.trans hx₂
+    cases c with
+    | false =>
+      simp only [Bool.false_eq_true, ite_false] at hr
+      obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
+      exact ⟨hs₂, hx₀₂, by rw [defeqBinders.eq_def]; dsimp only; rw [hc]; rfl⟩
+    | true =>
+      simp only [ite_true] at hr
+      have hO := step_open (first := true) henv (φ := fun x => defeqBinders .verified (R eager env) lam n d FVS T₁ Y₁ T₂ Y₂ = .ok x) hs₂ (decodeE_ext hx₂ hdm) hi₃
+        (body := body) fun fv s₃ hO => by
+          have hf₃ := hO.keepList hs₂.wf (decodeList_ext hx₀₂ hf) hF
+          refine hb fv s₃ hO.ok ?_ (hO.keep hs₂.wf (decodeE_ext hx₀₂ h₂) hw₂) (hO.keep hs₂.wf (decodeE_ext hx₀₂ h₄) hw₄) hc
+          simp only [Store.decodeList] at hf₃ ⊢
+          simp [hO.var, hf₃]
+      obtain ⟨hs', hx', hv⟩ := lazy_run hO hr
+      exact ⟨hs', hx₀₂.trans hx', hv⟩
   induction fuel with
   | zero =>
-    intro d fvs FVS t₁ y₁ t₂ y₂ T₁ Y₁ T₂ Y₂ s₀ hs hf h₁ h₂ h₃ h₄ hw₁ hw₂ hw₃ hw₄
+    intro d fvs FVS t₁ y₁ t₂ y₂ T₁ Y₁ T₂ Y₂ s₀ hs hf hF h₁ h₂ h₃ h₄ hw₁ hw₂ hw₃ hw₄
+    have hi₂ : Expr.WScoped d (Y₁.instantiateList FVS 1) := Expr.WScoped.instantiateList hF 1 hw₂
+    have hi₃ : Expr.WScoped d (T₂.instantiateList FVS) := Expr.WScoped.instantiateList hF 0 hw₃
+    have hi₄ : Expr.WScoped d (Y₂.instantiateList FVS 1) := Expr.WScoped.instantiateList hF 1 hw₄
+    rw [lazy_defeqBindersH_zero]
+    refine go hs hf hF h₁ h₂ h₃ h₄ hw₁ hw₂ hw₃ hw₄ fun fv s₃ hs₃ hf₃ h₂' h₄' hc => ?_
     rw [step_iff_run]
     intro x s' hr
-    rw [lazy_defeqBindersH_zero] at hr
-    obtain ⟨dm, s₁, hr₁, hr⟩ := RM.bind_ok.mp hr
-    obtain ⟨hs₁, hx₁, hdm⟩ := lazy_instRev_run hs h₃ hf hr₁
-    obtain ⟨c, s₂, hr₂, hr⟩ := RM.bind_ok.mp hr
-    obtain ⟨hs₂, hx₂, hc⟩ := lazy_run (defeqDomainH_spec hk hs₁ (decodeList_ext hx₁ hf)
-      (decodeE_ext hx₁ h₁) (decodeE_ext hx₁ h₃) hdm hw₁ hw₃) hr₂
-    cases c with
-    | false =>
-      simp only [Bool.false_eq_true, ite_false] at hr
-      obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
-      exact ⟨hs₂, hx₁.trans hx₂, by rw [defeqBinders.eq_def]; dsimp only; rw [hc]; rfl⟩
-    | true =>
-      simp only [ite_true] at hr
-      obtain ⟨fv, s₃, hr₃, hr⟩ := RM.bind_ok.mp hr
-      unfold mkFVarH mkE at hr₃
-      obtain ⟨st₃, hi, rfl⟩ := liftW_ok.mp hr₃
-      have hdm₂ := decodeE_ext hx₂ hdm
-      obtain ⟨hwf₃, hx₃, hfv⟩ := mkFVar_spec hs₂.wf hdm₂ hi
-      have hs₃ : KOKL P env fe { s₂ with store := st₃ } :=
-        lazy_kok_intern hs₂ (by simp [Store.KidsOK, hdm₂]) hi
-      have hx₀₃ : s₀.store.Ext st₃ := hx₁.trans (hx₂.trans hx₃)
-      have hf₃ : st₃.decodeList (fvs.push fv).toList.reverse =
-          some (Expr.fvar d (T₂.instantiateList FVS) :: FVS) := by
-        have := decodeList_ext hx₀₃ hf
-        simp only [Store.decodeList] at this ⊢
-        simp [hfv, this]
-      obtain ⟨o, s₄, hr₄, hr⟩ := RM.bind_ok.mp hr
-      obtain ⟨hs₄, hx₄, -⟩ := lazy_run (binderPairH?_spec (lam := lam) hs₃
-        (decodeE_ext hx₀₃ h₂) (decodeE_ext hx₀₃ h₄)) hr₄
-      obtain ⟨hs', hx', hv⟩ := lazy_run (lazy_bindersLeaf hk hs₄ (decodeList_ext hx₄ hf₃)
-        (decodeE_ext (hx₀₃.trans hx₄) h₂) (decodeE_ext (hx₀₃.trans hx₄) h₄)
-        (wscoped_open_binder hw₃ hw₂ rfl) (wscoped_open_binder hw₃ hw₄ rfl)) hr
-      exact ⟨hs', hx₀₃.trans (hx₄.trans hx'), by rw [defeqBinders.eq_def]; dsimp only; rw [hc]; exact hv⟩
+    obtain ⟨o, s₄, hr₄, hr⟩ := RM.bind_ok.mp hr
+    obtain ⟨hs₄, hx₄, -⟩ := lazy_run (binderPairH?_spec (lam := lam) hs₃ h₂' h₄') hr₄
+    obtain ⟨hs', hx', hv⟩ := lazy_run (lazy_bindersLeaf hk hs₄ (decodeList_ext hx₄ hf₃)
+      (decodeE_ext hx₄ h₂') (decodeE_ext hx₄ h₄')
+      (wscoped_open_binder hi₃ hi₂ rfl) (wscoped_open_binder hi₃ hi₄ rfl)) hr
+    exact ⟨hs', hx₄.trans hx', by rw [defeqBinders.eq_def]; dsimp only; rw [hc]; exact hv⟩
   | succ n ih =>
-    intro d fvs FVS t₁ y₁ t₂ y₂ T₁ Y₁ T₂ Y₂ s₀ hs hf h₁ h₂ h₃ h₄ hw₁ hw₂ hw₃ hw₄
+    intro d fvs FVS t₁ y₁ t₂ y₂ T₁ Y₁ T₂ Y₂ s₀ hs hf hF h₁ h₂ h₃ h₄ hw₁ hw₂ hw₃ hw₄
+    have hi₂ : Expr.WScoped d (Y₁.instantiateList FVS 1) := Expr.WScoped.instantiateList hF 1 hw₂
+    have hi₃ : Expr.WScoped d (T₂.instantiateList FVS) := Expr.WScoped.instantiateList hF 0 hw₃
+    have hi₄ : Expr.WScoped d (Y₂.instantiateList FVS 1) := Expr.WScoped.instantiateList hF 1 hw₄
+    rw [lazy_defeqBindersH_succ]
+    refine go hs hf hF h₁ h₂ h₃ h₄ hw₁ hw₂ hw₃ hw₄ fun fv s₃ hs₃ hf₃ h₂' h₄' hc => ?_
     rw [step_iff_run]
     intro x s' hr
-    rw [lazy_defeqBindersH_succ] at hr
-    obtain ⟨dm, s₁, hr₁, hr⟩ := RM.bind_ok.mp hr
-    obtain ⟨hs₁, hx₁, hdm⟩ := lazy_instRev_run hs h₃ hf hr₁
-    obtain ⟨c, s₂, hr₂, hr⟩ := RM.bind_ok.mp hr
-    obtain ⟨hs₂, hx₂, hc⟩ := lazy_run (defeqDomainH_spec hk hs₁ (decodeList_ext hx₁ hf)
-      (decodeE_ext hx₁ h₁) (decodeE_ext hx₁ h₃) hdm hw₁ hw₃) hr₂
-    cases c with
-    | false =>
-      simp only [Bool.false_eq_true, ite_false] at hr
-      obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
-      exact ⟨hs₂, hx₁.trans hx₂, by rw [defeqBinders.eq_def]; dsimp only; rw [hc]; rfl⟩
-    | true =>
-      simp only [ite_true] at hr
-      obtain ⟨fv, s₃, hr₃, hr⟩ := RM.bind_ok.mp hr
-      unfold mkFVarH mkE at hr₃
-      obtain ⟨st₃, hi, rfl⟩ := liftW_ok.mp hr₃
-      have hdm₂ := decodeE_ext hx₂ hdm
-      obtain ⟨hwf₃, hx₃, hfv⟩ := mkFVar_spec hs₂.wf hdm₂ hi
-      have hs₃ : KOKL P env fe { s₂ with store := st₃ } :=
-        lazy_kok_intern hs₂ (by simp [Store.KidsOK, hdm₂]) hi
-      have hx₀₃ : s₀.store.Ext st₃ := hx₁.trans (hx₂.trans hx₃)
-      have hf₃ : st₃.decodeList (fvs.push fv).toList.reverse =
-          some (Expr.fvar d (T₂.instantiateList FVS) :: FVS) := by
-        have := decodeList_ext hx₀₃ hf
-        simp only [Store.decodeList] at this ⊢
-        simp [hfv, this]
-      obtain ⟨o, s₄, hr₄, hr⟩ := RM.bind_ok.mp hr
-      obtain ⟨hs₄, hx₄, hbp⟩ := lazy_run (binderPairH?_spec (lam := lam) hs₃
-        (decodeE_ext hx₀₃ h₂) (decodeE_ext hx₀₃ h₄)) hr₄
-      have hx₀₄ := hx₀₃.trans hx₄
-      cases o with
+    obtain ⟨o, s₄, hr₄, hr⟩ := RM.bind_ok.mp hr
+    obtain ⟨hs₄, hx₄, hbp⟩ := lazy_run (binderPairH?_spec (lam := lam) hs₃ h₂' h₄') hr₄
+    cases o with
+    | none =>
+      cases hbE : Expr.binderPair? lam Y₁ Y₂ with
+      | some q => rw [hbE] at hbp; exact hbp.elim
       | none =>
-        cases hbE : Expr.binderPair? lam Y₁ Y₂ with
-        | some q => rw [hbE] at hbp; exact hbp.elim
-        | none =>
-          simp only at hr
-          obtain ⟨hs', hx', hv⟩ := lazy_run (lazy_bindersLeaf hk hs₄ (decodeList_ext hx₄ hf₃)
-            (decodeE_ext hx₀₄ h₂) (decodeE_ext hx₀₄ h₄)
-            (wscoped_open_binder hw₃ hw₂ rfl) (wscoped_open_binder hw₃ hw₄ rfl)) hr
-          exact ⟨hs', hx₀₄.trans hx', by rw [defeqBinders.eq_def]; dsimp only; rw [hc]; simp only [hbE]; exact hv⟩
-      | some q =>
-        obtain ⟨t₁', y₁', t₂', y₂'⟩ := q
-        cases hbE : Expr.binderPair? lam Y₁ Y₂ with
-        | none => rw [hbE] at hbp; exact hbp.elim
-        | some Q =>
-          obtain ⟨T₁', Y₁', T₂', Y₂'⟩ := Q
-          rw [hbE] at hbp
-          obtain ⟨d₁, d₂, d₃, d₄⟩ := hbp
-          obtain ⟨rfl, rfl⟩ := Expr.binderPair?_some hbE
-          rw [lazy_instList_binderOf, lazy_wscoped_binderOf] at hw₂ hw₄
-          have hD := hw₃
-          simp only at hr
-          obtain ⟨hs', hx', hv⟩ := lazy_run (ih hs₄ (decodeList_ext hx₄ hf₃) d₁ d₂ d₃ d₄
-            (by rw [Expr.instantiateList_cons]; exact Expr.WScoped.instantiate1 hD 0 hw₂.1)
-            (by rw [Expr.instantiateList_cons]; exact Expr.WScoped.instantiate1 hD 1 hw₂.2)
-            (by rw [Expr.instantiateList_cons]; exact Expr.WScoped.instantiate1 hD 0 hw₄.1)
-            (by rw [Expr.instantiateList_cons]; exact Expr.WScoped.instantiate1 hD 1 hw₄.2)) hr
-          exact ⟨hs', hx₀₄.trans hx', by rw [defeqBinders.eq_def]; dsimp only; rw [hc]; simp only [hbE]; exact hv⟩
+        simp only at hr
+        obtain ⟨hs', hx', hv⟩ := lazy_run (lazy_bindersLeaf hk hs₄ (decodeList_ext hx₄ hf₃)
+          (decodeE_ext hx₄ h₂') (decodeE_ext hx₄ h₄')
+          (wscoped_open_binder hi₃ hi₂ rfl) (wscoped_open_binder hi₃ hi₄ rfl)) hr
+        exact ⟨hs', hx₄.trans hx', by rw [defeqBinders.eq_def]; dsimp only; rw [hc]; simp only [hbE]; exact hv⟩
+    | some q =>
+      obtain ⟨t₁', y₁', t₂', y₂'⟩ := q
+      cases hbE : Expr.binderPair? lam Y₁ Y₂ with
+      | none => rw [hbE] at hbp; exact hbp.elim
+      | some Q =>
+        obtain ⟨T₁', Y₁', T₂', Y₂'⟩ := Q
+        rw [hbE] at hbp
+        obtain ⟨d₁, d₂, d₃, d₄⟩ := hbp
+        obtain ⟨rfl, rfl⟩ := Expr.binderPair?_some hbE
+        rw [lazy_wscoped_binderOf] at hw₂ hw₄
+        simp only at hr
+        obtain ⟨hs', hx', hv⟩ := lazy_run (ih hs₄ (decodeList_ext hx₄ hf₃) (fun x hx => by
+            rcases List.mem_cons.1 hx with rfl | hx
+            · rw [Expr.WScoped]; exact ⟨Nat.lt_succ_self d, hi₃⟩
+            · exact (hF x hx).mono (Nat.le_succ d)) d₁ d₂ d₃ d₄
+          (hw₂.1.mono (Nat.le_succ d)) (hw₂.2.mono (Nat.le_succ d)) (hw₄.1.mono (Nat.le_succ d)) (hw₄.2.mono (Nat.le_succ d))) hr
+        exact ⟨hs', hx₄.trans hx', by rw [defeqBinders.eq_def]; dsimp only; rw [hc]; simp only [hbE]; exact hv⟩
 
-theorem defeqBindersH_spec (hk : KnotSpec P env fe eager k) (fuel : Nat) {lam : Bool} {d : Nat}
+theorem defeqBindersH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (fuel : Nat) {lam : Bool} {d : Nat}
     {t₁ y₁ t₂ y₂ : H} {T₁ Y₁ T₂ Y₂ : Expr} (hs : KOKL P env fe s₀)
     (h₁ : s₀.store.decodeE t₁ = some T₁) (h₂ : s₀.store.decodeE y₁ = some Y₁)
     (h₃ : s₀.store.decodeE t₂ = some T₂) (h₄ : s₀.store.decodeE y₂ = some Y₂)
     (hw₁ : Expr.WScoped d T₁) (hw₂ : Expr.WScoped d Y₁) (hw₃ : Expr.WScoped d T₂)
     (hw₄ : Expr.WScoped d Y₂) :
     Step P env fe s₀ (defeqBindersH k lam fuel d #[] t₁ y₁ t₂ y₂)
-      (fun x _ => defeqBinders .verified (R eager env) lam fuel d [] T₁ Y₁ T₂ Y₂ = .ok x) := by
-  refine lazy_binders hk lam fuel hs (by simp [Store.decodeList]) h₁ h₂ h₃ h₄ ?_ ?_ ?_ ?_ <;>
-    simpa [Expr.instantiateList_nil]
+      (fun x _ => defeqBinders .verified (R eager env) lam fuel d [] T₁ Y₁ T₂ Y₂ = .ok x) :=
+  lazy_binders hk henv lam fuel hs (by simp [Store.decodeList]) (fun x hx => nomatch hx) h₁ h₂ h₃ h₄ hw₁ hw₂ hw₃ hw₄
 
 /-! ## The quick test -/
 
@@ -643,7 +635,7 @@ theorem lazy_nat_lit {n : Nat} {l : Literal} (h : ∀ n, l ≠ .natVal n) :
     (Literal.natVal n == l) = false ∧ (l == Literal.natVal n) = false :=
   ⟨beq_eq_false_iff_ne.mpr fun e => h n e.symm, beq_eq_false_iff_ne.mpr (h n)⟩
 
-theorem quickDefEqH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {a b : H} {A B : Expr}
+theorem quickDefEqH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {a b : H} {A B : Expr}
     (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A) (hb : s₀.store.decodeE b = some B)
     (hwa : Expr.WScoped d A) (hwb : Expr.WScoped d B) :
     Step P env fe s₀ (quickDefEqH k d a b)
@@ -730,7 +722,7 @@ theorem quickDefEqH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {a b : H} {A
       obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
       have hwa' : Expr.WScoped d T₁ ∧ Expr.WScoped d Y₁ := by simpa [Expr.WScoped] using hwa
       have hwb' : Expr.WScoped d T₂ ∧ Expr.WScoped d Y₂ := by simpa [Expr.WScoped] using hwb
-      obtain ⟨hs₃, hx₃, hv⟩ := lazy_run (defeqBindersH_spec hk bindersFuel hs h₁ h₂ h₃ h₄
+      obtain ⟨hs₃, hx₃, hv⟩ := lazy_run (defeqBindersH_spec hk henv bindersFuel hs h₁ h₂ h₃ h₄
         hwa'.1 hwa'.2 hwb'.1 hwb'.2) hr₃
       exact ⟨hs₃, hx₃, by (try simp only); rw [hv]; rfl⟩
 
@@ -827,7 +819,7 @@ theorem tryUnfoldProjAppH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {e : H
       rw [hb] at hbeq
       simp [tryUnfoldProjApp, hp, hpure, hbeq, bind, Except.bind, pure, Except.pure]
 
-theorem deltaQuickH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {a b : H} {A B : Expr}
+theorem deltaQuickH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {a b : H} {A B : Expr}
     (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A) (hb : s₀.store.decodeE b = some B)
     (hwa : Expr.WScoped d A) (hwb : Expr.WScoped d B) :
     Step P env fe s₀ (deltaQuickH k d a b) (fun x st =>
@@ -836,7 +828,7 @@ theorem deltaQuickH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {a b : H} {A
   intro x s' hr
   simp only [deltaQuickH] at hr
   obtain ⟨c₁, s₁, hr₁, hr⟩ := RM.bind_ok.mp hr
-  obtain ⟨hs₁, hx₁, hq₁⟩ := lazy_run (quickDefEqH_spec hk hs ha hb hwa hwb) hr₁
+  obtain ⟨hs₁, hx₁, hq₁⟩ := lazy_run (quickDefEqH_spec hk henv hs ha hb hwa hwb) hr₁
   rcases c₁ with _ | _ | _ <;> simp only at hr <;> obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
   · exact ⟨hs₁, hx₁, .cont A B, by simp [deltaQuick, hq₁, bind, Except.bind, pure, Except.pure],
       A, B, decodeE_ext hx₁ ha, decodeE_ext hx₁ hb, rfl, hwa, hwb⟩
@@ -844,7 +836,7 @@ theorem deltaQuickH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {a b : H} {A
   · exact ⟨hs₁, hx₁, .eq, by simp [deltaQuick, hq₁, bind, Except.bind, pure, Except.pure], rfl⟩
 
 /-- After an unfold of the left side: the cheap whnfCore, then the quick test. -/
-theorem lazy_wqL (hk : KnotSpec P env fe eager k) {d : Nat} {a₂ b : H} {A₂ B : Expr}
+theorem lazy_wqL (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {a₂ b : H} {A₂ B : Expr}
     (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a₂ = some A₂) (hb : s₀.store.decodeE b = some B)
     (hwa : Expr.WScoped d A₂) (hwb : Expr.WScoped d B) :
     Step P env fe s₀ (do let a₃ ← k.whnfCore true d a₂; deltaQuickH k d a₃ b) (fun x st =>
@@ -855,11 +847,11 @@ theorem lazy_wqL (hk : KnotSpec P env fe eager k) {d : Nat} {a₂ b : H} {A₂ B
   obtain ⟨a₃, s₁, hr₁, hr⟩ := RM.bind_ok.mp hr
   obtain ⟨hs₁, hx₁, V, hv, hwv, hV⟩ := lazy_whnfCore_run hk true hs ha hwa hr₁
   have hpure : (R eager env).whnfCore true d A₂ = .ok V := hV
-  obtain ⟨hs', hx', w, hw, hsim⟩ := lazy_run (deltaQuickH_spec hk hs₁ hv (decodeE_ext hx₁ hb) hwv hwb) hr
+  obtain ⟨hs', hx', w, hw, hsim⟩ := lazy_run (deltaQuickH_spec hk henv hs₁ hv (decodeE_ext hx₁ hb) hwv hwb) hr
   exact ⟨hs', hx₁.trans hx', w, by rw [hpure]; exact hw, hsim⟩
 
 /-- After an unfold of the right side. -/
-theorem lazy_wqR (hk : KnotSpec P env fe eager k) {d : Nat} {a b₂ : H} {A B₂ : Expr}
+theorem lazy_wqR (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {a b₂ : H} {A B₂ : Expr}
     (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A) (hb : s₀.store.decodeE b₂ = some B₂)
     (hwa : Expr.WScoped d A) (hwb : Expr.WScoped d B₂) :
     Step P env fe s₀ (do let b₃ ← k.whnfCore true d b₂; deltaQuickH k d a b₃) (fun x st =>
@@ -870,11 +862,11 @@ theorem lazy_wqR (hk : KnotSpec P env fe eager k) {d : Nat} {a b₂ : H} {A B₂
   obtain ⟨b₃, s₁, hr₁, hr⟩ := RM.bind_ok.mp hr
   obtain ⟨hs₁, hx₁, V, hv, hwv, hV⟩ := lazy_whnfCore_run hk true hs hb hwb hr₁
   have hpure : (R eager env).whnfCore true d B₂ = .ok V := hV
-  obtain ⟨hs', hx', w, hw, hsim⟩ := lazy_run (deltaQuickH_spec hk hs₁ (decodeE_ext hx₁ ha) hv hwa hwv) hr
+  obtain ⟨hs', hx', w, hw, hsim⟩ := lazy_run (deltaQuickH_spec hk henv hs₁ (decodeE_ext hx₁ ha) hv hwa hwv) hr
   exact ⟨hs', hx₁.trans hx', w, by rw [hpure]; exact hw, hsim⟩
 
 /-- After unfolding both sides. -/
-theorem lazy_wqLR (hk : KnotSpec P env fe eager k) {d : Nat} {a₂ b₂ : H} {A₂ B₂ : Expr}
+theorem lazy_wqLR (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {a₂ b₂ : H} {A₂ B₂ : Expr}
     (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a₂ = some A₂) (hb : s₀.store.decodeE b₂ = some B₂)
     (hwa : Expr.WScoped d A₂) (hwb : Expr.WScoped d B₂) :
     Step P env fe s₀ (do
@@ -893,7 +885,7 @@ theorem lazy_wqLR (hk : KnotSpec P env fe eager k) {d : Nat} {a₂ b₂ : H} {A�
   obtain ⟨b₃, s₂, hr₂, hr⟩ := RM.bind_ok.mp hr
   obtain ⟨hs₂, hx₂, W, hw, hww, hW⟩ := lazy_whnfCore_run hk true hs₁ (decodeE_ext hx₁ hb) hwb hr₂
   have hp₂ : (R eager env).whnfCore true d B₂ = .ok W := hW
-  obtain ⟨hs', hx', u, hu, hsim⟩ := lazy_run (deltaQuickH_spec hk hs₂ (decodeE_ext hx₂ hv) hw hwv hww) hr
+  obtain ⟨hs', hx', u, hu, hsim⟩ := lazy_run (deltaQuickH_spec hk henv hs₂ (decodeE_ext hx₂ hv) hw hwv hww) hr
   exact ⟨hs', hx₁.trans (hx₂.trans hx'), u, by rw [hp₁]; simp only [bind, Except.bind]; rw [hp₂]; exact hu, hsim⟩
 
 theorem lazyDeltaStepH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {a b : H}
@@ -929,7 +921,7 @@ theorem lazyDeltaStepH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) 
         rw [hE] at hoe
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (deltaQuickH_spec hk hse hoe hbe (strOfListExpand_WScoped hE) hwb) hr
+          lazy_run (deltaQuickH_spec hk henv hse hoe hbe (strOfListExpand_WScoped hE) hwb) hr
         exact ⟨hs', hx₀₂.trans (hxe.trans hx'), v, by
           simp only [lazyDeltaStep, hUA, hUB, hE]; exact hv, hsim⟩
     | none =>
@@ -950,7 +942,7 @@ theorem lazyDeltaStepH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) 
     | some a₂ =>
       obtain ⟨A₂, hA₂, rfl, hwA₂⟩ := hoo
       simp only at hr
-      obtain ⟨hs', hx', v, hv, hsim⟩ := lazy_run (deltaQuickH_spec hk hs₃ hA₂ hb₃ hwA₂ hwb) hr
+      obtain ⟨hs', hx', v, hv, hsim⟩ := lazy_run (deltaQuickH_spec hk henv hs₃ hA₂ hb₃ hwA₂ hwb) hr
       exact ⟨hs', hx₀₂.trans (hx₃.trans hx'), v, by
         simp only [lazyDeltaStep, hUA, hUB, hE, ho', bind, Except.bind]; exact hv, hsim⟩
     | none =>
@@ -970,7 +962,7 @@ theorem lazyDeltaStepH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) 
         obtain ⟨B₂, hB₂, hu', hwB₂⟩ := hu
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (lazy_wqR hk hs₄ (decodeE_ext hx₄ ha₃) hB₂ hwa hwB₂) hr
+          lazy_run (lazy_wqR hk henv hs₄ (decodeE_ext hx₄ ha₃) hB₂ hwa hwB₂) hr
         exact ⟨hs', hx₀₂.trans (hx₃.trans (hx₄.trans hx')), v, by
           simp only [lazyDeltaStep, hUA, hUB, hE, ho', hu', bind, Except.bind]; exact hv, hsim⟩
   ·
@@ -986,7 +978,7 @@ theorem lazyDeltaStepH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) 
         rw [hE] at hoe
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (deltaQuickH_spec hk hse hae hoe hwa (strOfListExpand_WScoped hE)) hr
+          lazy_run (deltaQuickH_spec hk henv hse hae hoe hwa (strOfListExpand_WScoped hE)) hr
         exact ⟨hs', hx₀₂.trans (hxe.trans hx'), v, by
           simp only [lazyDeltaStep, hUA, hUB, hE]; exact hv, hsim⟩
     | none =>
@@ -1007,7 +999,7 @@ theorem lazyDeltaStepH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) 
     | some b₂ =>
       obtain ⟨B₂, hB₂, rfl, hwB₂⟩ := hoo
       simp only at hr
-      obtain ⟨hs', hx', v, hv, hsim⟩ := lazy_run (deltaQuickH_spec hk hs₃ ha₃ hB₂ hwa hwB₂) hr
+      obtain ⟨hs', hx', v, hv, hsim⟩ := lazy_run (deltaQuickH_spec hk henv hs₃ ha₃ hB₂ hwa hwB₂) hr
       exact ⟨hs', hx₀₂.trans (hx₃.trans hx'), v, by
         simp only [lazyDeltaStep, hUA, hUB, hE, ho', bind, Except.bind]; exact hv, hsim⟩
     | none =>
@@ -1027,7 +1019,7 @@ theorem lazyDeltaStepH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) 
         obtain ⟨A₂, hA₂, hu', hwA₂⟩ := hu
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (lazy_wqL hk hs₄ hA₂ (decodeE_ext hx₄ hb₃) hwA₂ hwb) hr
+          lazy_run (lazy_wqL hk henv hs₄ hA₂ (decodeE_ext hx₄ hb₃) hwA₂ hwb) hr
         exact ⟨hs', hx₀₂.trans (hx₃.trans (hx₄.trans hx')), v, by
           simp only [lazyDeltaStep, hUA, hUB, hE, ho', hu', bind, Except.bind]; exact hv, hsim⟩
   ·
@@ -1054,7 +1046,7 @@ theorem lazyDeltaStepH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) 
         obtain ⟨A₂, hA₂, hu', hwA₂⟩ := hu
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (lazy_wqL hk hs₅ hA₂ (decodeE_ext hx₅ hb₄) hwA₂ hwb) hr
+          lazy_run (lazy_wqL hk henv hs₅ hA₂ (decodeE_ext hx₅ hb₄) hwA₂ hwb) hr
         exact ⟨hs', hx₀₄.trans (hx₅.trans hx'), v, by
           simp only [lazyDeltaStep, hUA, hUB, hlt₁, hu', ite_true]; exact hv, hsim⟩
     simp only [hlt₁, Bool.false_eq_true, ite_false] at hr
@@ -1074,7 +1066,7 @@ theorem lazyDeltaStepH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) 
         obtain ⟨B₂, hB₂, hu', hwB₂⟩ := hu
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (lazy_wqR hk hs₅ (decodeE_ext hx₅ ha₄) hB₂ hwa hwB₂) hr
+          lazy_run (lazy_wqR hk henv hs₅ (decodeE_ext hx₅ ha₄) hB₂ hwa hwB₂) hr
         exact ⟨hs', hx₀₄.trans (hx₅.trans hx'), v, by
           simp only [lazyDeltaStep, hUA, hUB, hlt₁, hlt₂, hu', ite_true, Bool.false_eq_true,
             ite_false]; exact hv, hsim⟩
@@ -1137,7 +1129,7 @@ theorem lazyDeltaStepH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) 
           obtain ⟨B₂, hB₂, hu₂', hwB₂⟩ := hu₂
           simp only at hr
           obtain ⟨hs', hx', v, hv, hsim⟩ :=
-            lazy_run (lazy_wqLR hk hs₈ (decodeE_ext hx₈ hA₂) hB₂ hwA₂ hwB₂) hr
+            lazy_run (lazy_wqLR hk henv hs₈ (decodeE_ext hx₈ hA₂) hB₂ hwA₂ hwB₂) hr
           exact ⟨hs', hx₀₈.trans hx', v, by rw [hpre, hu₁', hu₂']; exact hv, hsim⟩
 
 theorem lazy_hasFvarH_ok {h : H} {s s' : RState} {r : Bool} :

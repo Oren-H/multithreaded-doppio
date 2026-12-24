@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.BrdTopM
 import ConLecheX86.F2.Prove.F11.Iota.AnnEq
@@ -8,7 +8,6 @@ import ConLecheX86.F2.Compose.Bridge.MakerLListXM
 import ConLecheX86.F2.Compose.AllF5Of
 import ConLecheX86.F2.Prove.F5c.ILPGoMeets
 import ConLecheX86.F2.Prove.F5c.CtFacts
-import ConLecheX86.F2.Compose.F5Walk
 import ConLecheX86.F2.Compose.Closed.PartLiftGo
 import ConLecheX86.F2.Compose.Closed.C3ClosedDis
 import ConLecheX86.F2.Compose.Closed.BlockReadsC3MDis
@@ -16,6 +15,10 @@ import ConLecheX86.F2.Prove.F11.Iota.RecOf
 import ConLecheX86.F2.Prove.F11.Iota.MinorsFromLoop
 import ConLecheX86.F2.Prove.F11.Iota.RecOfTele
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+import ConLecheX86.F2.Prove.F11.Iota.MinorsFromLoopText
+import ConLecheX86.F2.Prove.F11.Iota.RecOfText
+import ConLecheX86.F2.Prove.F11.Iota.AnnEqText
+import ConLecheX86.F2.Compose.F5WalkText
 
 open Kraken.X64
 
@@ -46,8 +49,8 @@ theorem partsAtClosedCallees : ConLecheX86.F2.Compose.Closed.PartsAtM.ClosedCall
   walkCallees_c3 := @fun ro _ _ i0 st0 _ hdm =>
     ConLecheX86.F2.Compose.Closed.PartLiftGo.walkCallees_c3 (ro := ro) i0 st0 hdm
 
-theorem hBR_closed : ConLecheX86.F2.Compose.Closed.BrdTopM.HBlockReads ConLecheX86.Text.Version14.rodata :=
-  ConLecheX86.F2.Compose.Closed.BlockReadsC3MDis.ib_block_reads_c3m_dis2 (ro := ConLecheX86.Text.Version14.rodata)
+theorem hBR_closed : ConLecheX86.F2.Compose.Closed.BrdTopM.HBlockReads ConLecheX86.Text.Version26.rodata :=
+  ConLecheX86.F2.Compose.Closed.BlockReadsC3MDis.ib_block_reads_c3m_dis2 (ro := ConLecheX86.Text.Version26.rodata)
     (fun T L _ hk nd nd1 nd2 h64 hnd1 hnd2 hal hsl hsf hmf hsp hdv =>
       ConLecheX86.F2.Prove.F11.Iota.RecOf.ib_iota_rec_of_meets T L hk nd nd1 nd2 h64 hnd1 hnd2
         hal hsl hsf hmf hsp hdv)
@@ -64,12 +67,12 @@ theorem rr_of (ann_ident : ConLecheX86.F2.Compose.Closed.BrdTopM.HAnnIdent) :
     ConLecheX86.F2.Prove.F11.Iota.AnnEq.ib_ann_eq_meets W (I := I) hI hk nd n hH hlv hai
   parts_at := partsAtCallees
   parts_at_closed := partsAtClosedCallees
-  w108 := ConLecheX86.F2.Compose.Closed.C3ClosedDis.w108Callees_closed
+  w108 := ConLecheX86.F2.Compose.Closed.C3ClosedDis.part108Callees_closed
   ann_ident := ann_ident
 
 section Consumer
 
-variable [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+variable [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
 
 end Consumer
 

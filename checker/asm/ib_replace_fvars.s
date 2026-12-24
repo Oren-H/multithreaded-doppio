@@ -53,6 +53,8 @@ ib_replace_fvars_go:
 ib_replace_fvars_go__fvar:
     pushq %rdi
     movl 8(%r15,%rdi,4), %edi
+    cmpl $536870912, %edi
+    jae cl_exhausted
     callq ib_fv_map_at
     popq %rdi
     testl %eax, %eax

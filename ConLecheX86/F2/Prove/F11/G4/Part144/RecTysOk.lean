@@ -9,7 +9,6 @@ import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Prove.F11.View
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.Knot
-import ConLecheX86.F2.Prove.F11.G4.P5GrtMeets
 import ConLecheX86.F2.Prove.F11.G4.Code.P5RecTysOk
 import ConLecheX86.Prove.F11.G4.P1Lists
 import ConLecheX86.Prove.F11.G4T.MajorNfs
@@ -74,7 +73,6 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Prove.F11.G2.AbsSorts
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
-
 open Kraken.X64
 
 open Kraken.X64.Parser
@@ -90,7 +88,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConL
 open ConLecheX86.F2.Prove.F11.G4.P5
 open ConLecheX86.Prove.F11.G4.P5 (RtoA rtoSig CvgRep RsMiRp)
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4
-open ConLecheX86.F2.Prove.F11.G4.P5.CodeRto (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P5.CodeRto (code)
 open ConLecheX86.Prove.F11.G4T.MajorNfs (wpS_sat_ex wpS_sat_pure roomOK_alloc end_any' callEntry_r14'
   callEntry_rdi' callEntry_rdi)
 open ConLecheX86.Prove.F11.G4T.MinorSlot (RdRO RdCellsRO RdFits slotArrRO)
@@ -431,7 +429,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
       refine ⟨⟨?_, ?_, ?_, Nat.zero_le _, ?_, ?_, h14', h15', ?_, hkept, ?_, ?_,
         ⟨s, hsp, hargs, hacc⟩, ?_⟩,
         ⟨rfl, ⟨rfl, by simp⟩, by simp, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka,
-          ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ?_, hroom16⟩,
+          ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ?_, hroom16⟩,
         ConLecheX86.F2.Prove.F11.G4.Part144.Rto.Done.zero _ _ _ _ _ _ _ _⟩
       · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
       · simp

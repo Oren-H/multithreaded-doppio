@@ -1,9 +1,7 @@
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.G7eCode
-import ConLecheX86.F2.Prove.F7.G7eIrrelText
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86Text.F2
 import ConLecheX86.M3a.Shared
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.F7.KCall
@@ -227,7 +225,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ProofIrrel.code k) (n : Nat) (hK : Knot
   have ha32 : x.a.a < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep.1.wf
   rw [← h14]
-  xrun hk
+  xstep 3
   case ht =>
     xend
     exact ConLecheX86.F2.Prove.F7.rmC.out_end V Exit.GiveUp.exhausted hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
@@ -236,8 +234,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ProofIrrel.code k) (n : Nat) (hK : Knot
     rename_i hg
     have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
-    have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by have hl' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim; omega
-    have h48 : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by have hl' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim; omega
+    have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by have hl' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim; omega
+    have h48 : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by have hl' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim; omega
     rw [memRegion_split_below (n := 40) h40]
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
     have hr40 : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := by
@@ -248,7 +246,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ProofIrrel.code k) (n : Nat) (hK : Knot
     have hal' : (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0 := by omega
     have hneed' : x.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat := by omega
     have hneed48 : x.lo.toNat + 48 + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat := by
-      have hl' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim; omega
+      have hl' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim; omega
     xrun hk
     xcallK hK.infer with (ConLecheX86.F2.Prove.F7.KArgs.next V x x.x x.σ x.φ (⟨x.a.a, true, x.a.d⟩ : HFD)) (frame := F1)
     case hmem =>
@@ -341,7 +339,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ProofIrrel.code k) (n : Nat) (hK : Knot
     have hΦ3 : φ3 ≤ x.φ := Nat.le_trans hφ3 hΦ2
     obtain ⟨nv, hnv⟩ := Option.isSome_iff_exists.mp hres3.2
     have hw3 := viewE_span hrep3.1 hnv
-    have hB : WrOK s.regs.r15.toBitVec (4 * x3.img.us.length) := by rw [h15]; exact (hacc.of_geom hG3).1.2.1
+    have hB : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := by rw [h15]; exact (hacc.of_geom hG3).1.2.1
     have hrax3 : s3.regs.rax.toBitVec.toNat = w := hres3.1
     have hw32 : w < 2 ^ 32 := hres3.2.lt32 hrep3.1.wf
     rw [← h15]
@@ -351,7 +349,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ProofIrrel.code k) (n : Nat) (hK : Knot
       have := (hacc.of_geom hG3).2.2.2.1; rw [hhs3] at this; rw [h14]; exact this
     have hix : s3.regs.rax.toBitVec.toNat = w := hrax3
     simp only [handle_eq] at hw3 hw32 hrax3
-    have hBr : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := RdOK.of_wr hB
+    have hBr : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := hB
     have hdi3 : s3.regs.rax.toBitVec.toNat < x3.img.us.length := by omega
     have hdi3' : s3.regs.rax.toBitVec.toNat + 2 < x3.img.us.length := by omega
     xrun hk
@@ -500,7 +498,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ProofIrrel.code k) (n : Nat) (hK : Knot
       have hΦ7 : φ7 ≤ x.φ := Nat.le_trans hφ7 hΦ6
       obtain ⟨nv', hnv'⟩ := Option.isSome_iff_exists.mp hres7.2
       have hw7 := viewE_span hrep7.1 hnv'
-      have hB7 : WrOK s.regs.r15.toBitVec (4 * x7.img.us.length) := by rw [h15]; exact (hacc.of_geom hG7).1.2.1
+      have hB7 : RdOK s.regs.r15.toBitVec (4 * x7.img.us.length) := by rw [h15]; exact (hacc.of_geom hG7).1.2.1
       have hrax7 : s7.regs.rax.toBitVec.toNat = w' := hres7.1
       have hw'32 : w' < 2 ^ 32 := hres7.2.lt32 hrep7.1.wf
       rw [← h15]
@@ -511,7 +509,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ProofIrrel.code k) (n : Nat) (hK : Knot
         have := (hacc.of_geom hG7).2.2.2.1; rw [hhs7] at this; rw [h14]; exact this
       have hix7 : s7.regs.rax.toBitVec.toNat = w' := hrax7
       simp only [handle_eq] at hw7 hw'32 hrax7
-      have hBr7 : RdOK s.regs.r15.toBitVec (4 * x7.img.us.length) := RdOK.of_wr hB7
+      have hBr7 : RdOK s.regs.r15.toBitVec (4 * x7.img.us.length) := hB7
       have hdi7 : s7.regs.rax.toBitVec.toNat < x7.img.us.length := by omega
       have hdi7' : s7.regs.rax.toBitVec.toNat + 2 < x7.img.us.length := by omega
       xrun hk
@@ -616,11 +614,5 @@ theorem proofIrrel_meets_code {k : Nat} (hk : XInfixAt ProofIrrel.code k) (n : N
     memRegion_zero, emp_sepConj] at hmem
   exact (cuts V K n x R ra t).runs_label (fun | .entry => r_entry V K hk n hK hlv hLZ x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem proof_irrel_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.proof_irrel k) (n : Nat)
-    (hK : KnotMeets V K n) (hlv : (lvlEquivC V n).Meets 0 (Kraken.Labels.label! "lvl_equiv"))
-    (hLZ : LZeroSlot V) :
-    (armC V K proofIrrelA n).Meets 0 (Kraken.Labels.label! "proof_irrel") :=
-  proofIrrel_meets_code V K (code_eq_text ▸ hk) n hK hlv hLZ
 
 end ConLecheX86.F2.Prove.F7.ProofIrrel

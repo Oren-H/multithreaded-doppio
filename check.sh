@@ -6,7 +6,7 @@
 # tree against is written in check.conf: the statement, the files a reader reads, Lean's version, and the two projects
 # the statement is written with (con-leche and Kraken: an address and a commit, or a folder and its hash; without a
 # line for Kraken its files count as this repository's).
-#   1. binary      a copy of checker/bin/leap is made; its sha256 is the one that check.conf names. This copy is run;
+#   1. binary      a copy of checker/bin/doppio is made; its sha256 is the one that check.conf names. This copy is run;
 #   2. build       `lake build`, from nothing: Lean checks every proof, and warns of no `sorry`. The two projects are
 #                  those of check.conf;
 #   3. statement   Lean reads the statement written in check.conf, in which {sha256} stands for the sha256 of
@@ -23,7 +23,7 @@
 #   6. comparison  con-leche compares the two: the theorem of the export has the statement of step 3, over the same
 #                  definitions (`--compare`; both theorems in one call, so both speak of one and the same constant
 #                  for the binary's bytes). So nothing that another file declares can change how it is read;
-#   7. leap        the copy of checker/bin/leap, the program the theorem is about, checks every declaration of
+#   7. doppio        the copy of checker/bin/doppio, the program the theorem is about, checks every declaration of
 #                  the export. The file on the disk is still that of step 1.
 # 7 runs beside 5 and 6. With --lean-kernel, a step 8: the Lean kernel once more, on the export
 # (`leanchecker --from-export`, one thread).
@@ -66,7 +66,7 @@ py=(python3 -I -X utf8)
 [ -f "$conf" ] || { echo "check: no $conf"; exit 2; }
 twice=$(awk 'NF {n[$1]++} END {for (k in n) if (n[k] > 1) {print k; exit}}' "$conf")
 [ -z "$twice" ] || { echo "check: $conf gives $twice more than once"; exit 2; }
-odd=$(awk 'NF && $1 !~ /^#/ {print $1}' "$conf" | grep -vxE 'target|module|theorem|statement|statement-imports|statement-reads|statement-data|also-(module|theorem|statement|imports|reads)|con-leche|kraken|lean|binary|sha256|leap-arguments' | head -1)
+odd=$(awk 'NF && $1 !~ /^#/ {print $1}' "$conf" | grep -vxE 'target|module|theorem|statement|statement-imports|statement-reads|statement-data|also-(module|theorem|statement|imports|reads)|con-leche|kraken|lean|binary|sha256|doppio-arguments' | head -1)
 [ -z "$odd" ] || { echo "check: $conf has a line for $odd, which this script does not know"; exit 2; }
 setting() { awk -v k="$1" '$1 == k {$1 = ""; sub(/^ +/, ""); print; exit}' "$conf"; }
 target=$(setting target); module=$(setting module)
@@ -80,7 +80,7 @@ read -r -a also_imports <<< "$(setting also-imports)"
 read -r -a also_reads <<< "$(setting also-reads)"
 read -r cl_where cl_hash <<< "$(setting con-leche)"
 read -r kr_where kr_hash <<< "$(setting kraken)"
-read -r -a leap_args <<< "$(setting leap-arguments)"
+read -r -a doppio_args <<< "$(setting doppio-arguments)"
 for v in target module theorem statement binary want lean cl_hash; do
   case "$v" in want) k=sha256 ;; cl_hash) k=con-leche ;; *) k=$v ;; esac
   [ -n "${!v}" ] || { echo "check: $conf lacks a line for $k, or the line is not whole"; exit 2; }
@@ -148,9 +148,9 @@ sees() {
 
 # 1. the binary: a copy, so that the file that is hashed is the file that runs
 [ -f "$binary" ] || broke "1 binary: there is no $binary"
-leap=$out/leap
-cp -- "$binary" "$leap" && chmod 755 "$leap" || broke "1 binary: $binary cannot be copied"
-have=$(sha256sum < "$leap" | cut -d' ' -f1)
+doppio=$out/doppio
+cp -- "$binary" "$doppio" && chmod 755 "$doppio" || broke "1 binary: $binary cannot be copied"
+have=$(sha256sum < "$doppio" | cut -d' ' -f1)
 [ "$have" = "$want" ] || fail "1 binary: $binary has the sha256 $have, $name names $want"
 echo "check: 1 binary: $binary has the sha256 $have"
 
@@ -293,8 +293,8 @@ fi
 # axioms, as Lean says them (they go to `said`)
 in_words() {
   local tag=$1 t=$2 mod=$3 says=${4//\{sha256\}/$have} i a; shift 4
-  { for i in "$@"; do echo "import $i"; done; echo "universe u v w"; echo "theorem _root_.$t : $says := sorry"; echo "#check @$t"; } > "$out/LeapStatement$tag.lean"
-  lake env lean -R "$out" -o "$out/LeapStatement$tag.olean" "$out/LeapStatement$tag.lean" > "$out/statement$tag.log" 2>&1 \
+  { for i in "$@"; do echo "import $i"; done; echo "universe u v w"; echo "theorem _root_.$t : $says := sorry"; echo "#check @$t"; } > "$out/DoppioStatement$tag.lean"
+  lake env lean -R "$out" -o "$out/DoppioStatement$tag.olean" "$out/DoppioStatement$tag.lean" > "$out/statement$tag.log" 2>&1 \
     || { head -20 "$out/statement$tag.log"; fail "3 statement: Lean cannot read the statement of $name with $* alone: $says"; }
   { echo "import $mod"; echo "universe u v w"; echo "#check @$t"; echo "#print axioms $t"; echo "example : $says :="; echo "  @$t"; } > "$out/theorem$tag.lean"
   lake env lean -R "$out" "$out/theorem$tag.lean" > "$out/theorem$tag.log" 2>&1 \
@@ -361,21 +361,21 @@ for a in $axioms; do
 done
 [ "$axioms" = "$said" ] || fail "4 export: the axioms of the export ($axioms) are not those Lean printed ($said)"
 echo "check: 4 export: $theorem${also:+, $also} and everything $rest on: $declared declarations, $(wc -c < "$x") bytes, sha256 $(sha256sum < "$x" | cut -d' ' -f1), $(took "$t0"); axioms: ${axioms:-none}"
-LEAN_PATH=$out:$lean_path "$tools/leanexport" LeapStatement ${also:+LeapStatementAlso} -- "$theorem" ${also:+"$also"} > "$out/statement.ndjson" 2> "$out/statement.err" \
+LEAN_PATH=$out:$lean_path "$tools/leanexport" DoppioStatement ${also:+DoppioStatementAlso} -- "$theorem" ${also:+"$also"} > "$out/statement.ndjson" 2> "$out/statement.err" \
   || { head -5 "$out/statement.err"; broke "4 export: leanexport failed on the statement"; }
 [ ! -s "$out/statement.err" ] || { head -5 "$out/statement.err"; broke "4 export: leanexport complained of the statement"; }
 
-# 5. con-leche and 6. the comparison; beside them 7. Leap
+# 5. con-leche and 6. the comparison; beside them 7. Doppio
 lake build @con-leche/con-leche > "$out/con-leche-build.log" 2>&1 || broke "5 con-leche: lake build @con-leche/con-leche failed"
 checker=$package/.lake/build/bin/con-leche
 (
   t0=$(date +%s)
-  "$leap" "$x" "${leap_args[@]}" > "$out/leap.log" 2>&1 & p=$!
-  echo "$p" > "$out/leap.pid"; wait "$p"; rc=$?
-  echo "$rc $(( $(date +%s) - t0 ))" > "$out/leap.status"
+  "$doppio" "$x" "${doppio_args[@]}" > "$out/doppio.log" 2>&1 & p=$!
+  echo "$p" > "$out/doppio.pid"; wait "$p"; rc=$?
+  echo "$rc $(( $(date +%s) - t0 ))" > "$out/doppio.status"
 ) &
-leap_pid=$!
-trap '[ -s "$out/leap.status" ] || kill "$(cat "$out/leap.pid")" 2> /dev/null; exit 130' INT TERM
+doppio_pid=$!
+trap '[ -s "$out/doppio.status" ] || kill "$(cat "$out/doppio.pid")" 2> /dev/null; exit 130' INT TERM
 t0=$(date +%s)
 [ "${jobs[*]}" = "--jobs=1" ] || echo "check: 5 con-leche: started; this script sets it no time limit. No answer for very long, or an abort: run again with --incremental --jobs=1"
 "$checker" --verified "${jobs[@]}" -- "$x" > "$out/con-leche.log" 2>&1; rc=$?
@@ -397,16 +397,16 @@ else
   echo "check: 6 comparison: con-leche does not find that the theorem of the export has the statement of step 3 (exit $rc)"
   case "$rc" in 0|1) refused=1 ;; *) unsure=1 ;; esac
 fi
-wait "$leap_pid"
+wait "$doppio_pid"
 trap - INT TERM
 rc=none; seconds=0
-[ ! -s "$out/leap.status" ] || read -r rc seconds < "$out/leap.status"
-[ "$(sha256sum < "$leap" | cut -d' ' -f1)" = "$have" ] || fail "7 leap: the copy of $binary is not the file of step 1 any more"
-echo "check: 7 leap: $binary <export> ${leap_args[*]}: '$(tail -1 "$out/leap.log" | cut -c1-300)', exit $rc, $seconds s, one thread"
+[ ! -s "$out/doppio.status" ] || read -r rc seconds < "$out/doppio.status"
+[ "$(sha256sum < "$doppio" | cut -d' ' -f1)" = "$have" ] || fail "7 doppio: the copy of $binary is not the file of step 1 any more"
+echo "check: 7 doppio: $binary <export> ${doppio_args[*]}: '$(tail -1 "$out/doppio.log" | cut -c1-300)', exit $rc, $seconds s, one thread"
 case "$rc" in
-  0) [ "$(tail -1 "$out/leap.log")" = "verdict 0" ] || { echo "check: 7 leap: exit 0 without the line 'verdict 0'"; unsure=1; } ;;
-  1) echo "check: 7 leap REJECTS the export"; refused=1 ;;
-  *) echo "check: 7 leap did not accept (2: it declines; 3: it makes no claim; anything else: it could not run): not a rejection"; unsure=1 ;;
+  0) [ "$(tail -1 "$out/doppio.log")" = "verdict 0" ] || { echo "check: 7 doppio: exit 0 without the line 'verdict 0'"; unsure=1; } ;;
+  1) echo "check: 7 doppio REJECTS the export"; refused=1 ;;
+  *) echo "check: 7 doppio did not accept (2: it declines; 3: it makes no claim; anything else: it could not run): not a rejection"; unsure=1 ;;
 esac
 
 # 8. the Lean kernel on the export
@@ -427,4 +427,4 @@ fi
 echo "check: $(took "$start") in all; the logs and the export are in $out"
 [ "$refused" = "0" ] || { echo "FAILED"; exit 1; }
 [ "$unsure" = "0" ] || { echo "NOT CONFIRMED: Lean accepts the theorem, and a second checker gave no verdict"; exit 3; }
-echo "CHECKED: $theorem${also:+, and the additional theorem $also} (built $how; axioms ${axioms:-none}; its export accepted by con-leche and by Leap)"
+echo "CHECKED: $theorem${also:+, and the additional theorem $also} (built $how; axioms ${axioms:-none}; its export accepted by con-leche and by Doppio)"

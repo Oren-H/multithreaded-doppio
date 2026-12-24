@@ -426,17 +426,4 @@ theorem iro_meets_code (L : F2.Prove.F11.Leaf.EnvLink T.V) {k : Nat}
       | .loop g => r_loop T L nd nd2 hk hdv hnd2 a R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal', hargs, hacc⟩ hmem
 
-theorem ib_iota_rec_of_meets (L : F2.Prove.F11.Leaf.EnvLink T.V) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_iota_rec_of k) (nd nd1 nd2 : Nat) (h64 : 64 ≤ nd)
-    (hnd1 : nd1 ≤ nd) (hnd2 : nd2 ≤ nd)
-    (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hsl : spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
-    (hsf : spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill"))
-    (hmf : (minorsFromC T 0).Meets 0 (Kraken.Labels.label! "ib_minors_from"))
-    (hsp : (PA.stripPisKW T nd1).Meets 0 (Kraken.Labels.label! "ib_strip_pis"))
-    (hdv : (dropVarsKWC T nd2).Meets 0 (Kraken.Labels.label! "ib_drop_vars")) :
-    (iotaRecOfC T L nd).Meets 0 (Kraken.Labels.label! "ib_iota_rec_of") :=
-  iro_meets_code T L (XInfixAt.append_left (ConLecheX86.F2.Prove.F11.Iota.RecOf.Tele.code_eq_text ▸ hk)) nd nd1 nd2 h64 hnd1 hnd2
-    hal hsl hsf hmf hsp hdv
-
 end ConLecheX86.F2.Prove.F11.Iota.RecOf

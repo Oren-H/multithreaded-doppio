@@ -169,9 +169,6 @@ theorem tabLive_ext {st st' : Store} (hx : st.Ext st') {tb : ProjTableH} (h : Bl
   rw [ConLecheX86.Link.decodeE_ext hx he]
   rfl
 
-/-- **`ib_block_tables`' answer, as `ib_check_block` reads it** (the post of `blockTablesC` / `Drv.tablesIC`: the
-model run, the store's growth, its well-formedness, and the `res` conjunct "every body of `some ts` is live"):
-every table is `TabLive` in the call's return store and in every store that grows from it. -/
 theorem tabLive_of_btRes (I : IndCtx RState) {p : BlockShape} {σ σ' : RState} {v : Option (List ProjTableH)}
     {ts : List ProjTableH} {st : Store}
     (hm : @blockTablesF2 RState I p p.projMembers σ = .ok (v, σ')) (hv : v = some ts)

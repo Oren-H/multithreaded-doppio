@@ -36,112 +36,10 @@ theorem RbLive.ext {st st' : Store} {x : RbA} (hx : st.Ext st') (h : RbLive st x
   rhsLive c hc ru hru := LiveE.ext hx (h.rhsLive c hc ru hru)
   ctor c hc ru hru := Leaf.LiveNm.ext hx (h.ctor c hc ru hru)
 
-/-- **`rbOut` owns no read-only chunk**: it is an existential over pure facts, four word lists and two regions. -/
-theorem rbOut_noRO {T : TierI} (x : RbA) (v : Except Ind.CheckError Ind.BlockShape) (s : MachineData)
-    (rt rt' : BitVec 64) : SepProp.NoRO (rbOut T x v s rt rt') := by
-  refine SepProp.NoRO.sepExists fun p => SepProp.NoRO.sepExists fun hdr =>
-    SepProp.NoRO.sepExists fun mw => SepProp.NoRO.sepExists fun cw =>
-      SepProp.NoRO.sepExists fun rw => ?_
-  repeat (first
-    | exact SepProp.NoRO.pointsToWords64 _ _
-    | exact SepProp.NoRO.memRegion _ _
-    | refine SepProp.NoRO.sepConj (SepProp.NoRO.pure _) ?_
-    | refine SepProp.NoRO.sepConj (SepProp.NoRO.pointsToWords64 _ _) ?_
-    | refine SepProp.NoRO.sepConj (SepProp.NoRO.memRegion _ _) ?_)
-
 /-! ## The call rule of a room-base callee with lending -/
-
-theorem wpS_callICP (T : TierI) {aw : Width} {tgt : RelRegOrMem} {rest : Program}
-    {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
-    {f : Int64} {β γ : Type} {sig : ISig β γ} {m : β → EnvV → RM γ}
-    {wargs : IArgs T β → Prop}
-    (hout : ∀ a v s rt rt', SepProp.NoRO (sig.out a v s rt rt'))
-    (htgt : ∀ mm, SepProp.Satisfies P mm → ∀ pr,
-      @TargetIs _ (.mk aw) tgt { s with dmem := mm } pr f.toBitVec)
-    (hc : (ibWC T sig (fun _ => SepProp.emp) m wargs).Meets 0 f) (y : IArgs T β) (Own Lent X : SepProp)
-    (hl : Lends Own Lent) (hx : Lent ∗ X ⊢ sig.xcells y.a) (hdup : X ⊢ X ∗ X)
-    (hmem : P ⊢ IAt T y y.x y.φ y.rt (Own ∗ X) s.regs.rsp.toBitVec F)
-    (h14 : s.regs.r14.toBitVec = y.S) (h15 : s.regs.r15.toBitVec = y.B)
-    (hregs : sig.regs y.σ y.a (callEntry s 0).noMem)
-    (hrep : KRep T.V y.fe y.x y.σ) (htop : y.φ ≤ fuelTop)
-    (hlo : y.lo.toNat + cStackSlack ≤ y.lim.toNat)
-    (hneed : y.lo.toNat + sig.need + 8 ≤ s.regs.rsp.toBitVec.toNat)
-    (hroom : IbRoomOK y.rb y.rt y.rl) (hrb : wargs y)
-    (hacc : KAcc T.V y.S y.B y.x) (hracc : IbRoomAcc y.S y.rt y.rl) (hxacc : sig.xacc y.a)
-    (harea : StackArea y.lo (s.regs.rsp.toBitVec - 8#64))
-    (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false)
-    (hret : ∀ (s' : MachineData) (v : γ) (σ' : RState) (x' : KImg T.V) (φ' : Nat) (rt' : BitVec 64),
-      m y.a y.fe y.σ = .ok (v, σ') → sig.res v σ' (afterCall s s').noMem →
-      KRep T.V (sig.view y.a y.fe v) x' σ' → IGeom T y.x x' → KAcc T.V y.S y.B x' →
-      y.σ.store.Ext σ'.store →
-      φ' ≤ y.φ → y.rt.toNat ≤ rt'.toNat → IbRoomOK y.rb rt' y.rl →
-      wpS rest Q E (afterCall s s')
-        (SepProp.Satisfies (IAt T y x' φ' rt'
-          ((Own ∗ X) ∗ sig.out y.a v (afterCall s s').noMem y.rt rt') s.regs.rsp.toBitVec F)))
-    (hend : ∀ (ra a' : Int64) (s' : MachineData),
-      ConLecheX86.Prove.Exit.GiveUpAt (callEntry s ra).noMem a' s'.noMem →
-      (s'.dmem ⊨ SepProp.anyHeap ∗ F) → E a' s') :
-    wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
-  refine ConLecheX86.Prove.F11.wpS_callIW_lend T hout htgt hc y Own Lent X hl hx hdup ?_ h14 h15
-    hregs hrep htop hlo hneed hroom hrb hacc hracc hxacc harea hal hdf hret hend
-  simp only [SepProp.sepConj_emp]
-  exact hmem
-
-/-- **THE SAME CALL RULE WITH THE ROOM-KEEPING `hout`**.  `NoRO (sig.out …)` is FALSE for `ib_check_block` and cannot be mended by a
-change of the out (`CbOutNoRO` above says why), so the lending rule's one hypothesis is now that the callee's
-out leaves read-only cells only INSIDE the room it was given -- `ROInside a.rt (a.rl.toNat - a.rt.toNat)`.  The
-lent cells need no address fact at all: `ibWC_lendR` reads their disjointness from the room out of the caller's
-own precondition, where the free room is owned beside `Own`.  This wrapper is `wpS_callICP` with that `hout`;
-everything else, the room's entry facts `wargs` included, is unchanged. -/
-theorem wpS_callICPR (T : TierI) {aw : Width} {tgt : RelRegOrMem} {rest : Program}
-    {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
-    {f : Int64} {β γ : Type} {sig : ISig β γ} {m : β → EnvV → RM γ}
-    {wargs : IArgs T β → Prop}
-    (hout : ∀ (a : IArgs T β) v s' rt', a.rt.toNat ≤ rt'.toNat → IbRoomOK a.rb rt' a.rl →
-      ROInside a.rt (a.rl.toNat - a.rt.toNat) (sig.out a.a v s' a.rt rt'))
-    (htgt : ∀ mm, SepProp.Satisfies P mm → ∀ pr,
-      @TargetIs _ (.mk aw) tgt { s with dmem := mm } pr f.toBitVec)
-    (hc : (ibWC T sig (fun _ => SepProp.emp) m wargs).Meets 0 f) (y : IArgs T β) (Own Lent X : SepProp)
-    (hl : Lends Own Lent) (hx : Lent ∗ X ⊢ sig.xcells y.a) (hdup : X ⊢ X ∗ X)
-    (hmem : P ⊢ IAt T y y.x y.φ y.rt (Own ∗ X) s.regs.rsp.toBitVec F)
-    (h14 : s.regs.r14.toBitVec = y.S) (h15 : s.regs.r15.toBitVec = y.B)
-    (hregs : sig.regs y.σ y.a (callEntry s 0).noMem)
-    (hrep : KRep T.V y.fe y.x y.σ) (htop : y.φ ≤ fuelTop)
-    (hlo : y.lo.toNat + cStackSlack ≤ y.lim.toNat)
-    (hneed : y.lo.toNat + sig.need + 8 ≤ s.regs.rsp.toBitVec.toNat)
-    (hroom : IbRoomOK y.rb y.rt y.rl) (hrb : wargs y)
-    (hacc : KAcc T.V y.S y.B y.x) (hracc : IbRoomAcc y.S y.rt y.rl) (hxacc : sig.xacc y.a)
-    (harea : StackArea y.lo (s.regs.rsp.toBitVec - 8#64))
-    (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false)
-    (hret : ∀ (s' : MachineData) (v : γ) (σ' : RState) (x' : KImg T.V) (φ' : Nat) (rt' : BitVec 64),
-      m y.a y.fe y.σ = .ok (v, σ') → sig.res v σ' (afterCall s s').noMem →
-      KRep T.V (sig.view y.a y.fe v) x' σ' → IGeom T y.x x' → KAcc T.V y.S y.B x' →
-      y.σ.store.Ext σ'.store →
-      φ' ≤ y.φ → y.rt.toNat ≤ rt'.toNat → IbRoomOK y.rb rt' y.rl →
-      wpS rest Q E (afterCall s s')
-        (SepProp.Satisfies (IAt T y x' φ' rt'
-          ((Own ∗ X) ∗ sig.out y.a v (afterCall s s').noMem y.rt rt') s.regs.rsp.toBitVec F)))
-    (hend : ∀ (ra a' : Int64) (s' : MachineData),
-      ConLecheX86.Prove.Exit.GiveUpAt (callEntry s ra).noMem a' s'.noMem →
-      (s'.dmem ⊨ SepProp.anyHeap ∗ F) → E a' s') :
-    wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
-  refine ConLecheX86.Prove.F11.wpS_callIW_lendR T hout htgt hc y Own Lent X hl hx hdup ?_ h14 h15
-    hregs hrep htop hlo hneed hroom hrb hacc hracc hxacc harea hal hdf hret hend
-  simp only [SepProp.sepConj_emp]
-  exact hmem
-
-def CbOutNoRO (QV : Drv.TablesView) : Prop :=
-  ∀ (a : Drv.CbA) (v : List ProjTableH) (st : MachineData) (rtx rty : BitVec 64),
-    SepProp.NoRO (∃∗ r1 : BitVec 64, ∃∗ r2 : BitVec 64,
-      ⌜rtx.toNat ≤ r1.toNat ∧ r1.toNat ≤ r2.toNat ∧ r2.toNat ≤ rty.toNat⌝ ∗
-      (RoomBytes rtx (r1.toNat - rtx.toNat) ∗ QV a.pa a.p st.regs.rax.toBitVec v r1 r2 ∗
-        RoomBytes r2 (rty.toNat - r2.toNat)))
 
 /-! ## The glue between the callees -/
 
-/-- **What one callee's answer gives the next one's `regs`** (see the module doc: the view predicates are
-parameters, so these steps cannot be proved here). `T` is the tier, the predicates are those of the three
-contracts in the chain. -/
 structure IndGlue (T : TierI) (QV : Drv.TablesView) (BK : Drv.BlockRel) (FA : Drv.FlagsView)
     (PS : Drv.PassShapeB) (CR : T.V.Env → BitVec 64 → CInfoH → Prop) : Prop where
   cb : ∀ (x : RbA) (σ : RState) (t : MachineData) (rt rt' : BitVec 64) (p : Ind.BlockShape)
@@ -233,6 +131,7 @@ structure IndOut (W : KView) (Kn : EnvV → Nat → Bool → KnotH) (I : IndCtx 
   sw : ∀ (c : A.C.CS) (st : Store), A.C.store (A.C.withStore c st) = st
   /-- M4a's `CoreSpec.with_with` -/
   ww : ∀ (c : A.C.CS) (a b : Store), A.C.withStore (A.C.withStore c a) b = A.C.withStore c b
+  /-- M4a's `CoreSpec.with_store` -/
   ws : ∀ (c : A.C.CS), A.C.withStore c (A.C.store c) = c
   /-- the install's overlay segment is the block's constants -/
   ovl : ∀ (fe : EnvV) (cs : List CInfoH) (im im' : KImg (Drv.tierE W Kn I hI hN).V)
@@ -255,7 +154,7 @@ structure IndOut (W : KView) (Kn : EnvV → Nat → Bool → KnotH) (I : IndCtx 
     x.r = .indDecl b nP →
     ConLecheX86.Prove.F9.Decl.DeclShape x.d →
     A.toIface.DeclAt x.d x.k x.r →
-    A.toIface.Live x.σ x.r →
+    A.toIface.Live x.σ x.g x.r →
     A.toIface.Inv x.σ x.g →
     RbLive (br.toR x.σ.core).store
       ⟨x.S, ⟨x.d.bb, x.d.bw, x.d.top⟩, (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, b, nP, br.toR x.σ.core⟩

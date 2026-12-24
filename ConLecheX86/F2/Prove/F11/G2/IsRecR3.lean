@@ -245,7 +245,7 @@ theorem r_pi_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : nd + 8 ≤ cS
   obtain ⟨-, -, -, -, hφt, hlim, -, hroom⟩ := id hargs
   obtain ⟨hka0, -, hRacc, harea⟩ := id hacc
   rw [hs0] at harea
-  have hlim' : a.lo.toNat + 1048576 ≤ a.lim.toNat := hlim
+  have hlim' : a.lo.toNat + 331776 ≤ a.lim.toNat := hlim
   have hfr8 := frF_mod (kk T a)
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 32 + frF (kk T a)) (by omega)
   have hts : t.regs.rsp.toBitVec - BitVec.ofNat 64 (32 + frF (kk T a)) = s.regs.rsp.toBitVec := by
@@ -270,7 +270,7 @@ theorem r_pi_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : nd + 8 ≤ cS
   have hka := ConLecheX86.F2.Prove.F7.KAcc.of_geom hka0 hgeo
   obtain ⟨hn3, hlen⟩ := r_pi_span hok hv
   obtain ⟨htag, hfld⟩ := r_pi_viewE_hdr hok.arena hv
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15, hB]; exact hka.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15, hB]; exact hka.1.2.1
   have ha0 : a.B + BitVec.ofNat 64 (4 * n) = s.regs.r15.toBitVec + s.regs.r13.toBitVec * 4#64 := by
     rw [h15, hB]; congr 1; apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hr13]; omega

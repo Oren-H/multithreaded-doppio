@@ -114,6 +114,7 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
+import ConLecheX86.F2.Prove.F11.Blk.IndDeclCodeText
 
 open Kraken.X64
 

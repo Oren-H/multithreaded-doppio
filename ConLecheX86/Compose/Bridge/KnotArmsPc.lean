@@ -10,7 +10,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.F9.IfaceWhole
 open ConLecheX86.Prove.View
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Compose.Bridge.KnotArms
 
 namespace ConLecheX86.Compose.Bridge.KnotArmsPc

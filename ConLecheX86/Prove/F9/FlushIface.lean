@@ -39,12 +39,6 @@ def BndCells (S : BitVec 64) (w : BndW) : SepProp :=
     ((S + 2072#64) ↦₆₄ w.mlam) ∗ ((S + 280#64) ↦₆₄ w.cpi) ∗ ((S + 2080#64) ↦₆₄ w.mpi) ∗
     ((S + 344#64) ↦₆₄ w.cgen) ∗ ((S + 2088#64) ↦₆₄ w.mgen)
 
-/-- **The boundary test is false**: the arena top is at most the scratch mark and each table's count at most
-its mark (unsigned, as the text's `ja` reads them). -/
-def BndClear (w : BndW) : Prop :=
-  w.atop.toNat ≤ w.smark.toNat ∧ w.capp.toNat ≤ w.mapp.toNat ∧ w.clam.toNat ≤ w.mlam.toNat ∧
-    w.cpi.toNat ≤ w.mpi.toNat ∧ w.cgen.toNat ≤ w.mgen.toNat
-
 /-! ## The flush interface and `cap_flush`'s contract -/
 
 /-- **The flush over the declaration level's interface `I`**: the model's flush and the boundary words of the
@@ -57,7 +51,7 @@ structure FlushI (I : Iface) where
   the front's records, all of whose handles lie below the promotion top after `cap_tiers`. -/
   LiveF : I.P.St → I.G → I.P.Rec → Prop
   /-- It is liveness. -/
-  liveF_live : ∀ s g r, LiveF s g r → I.Live s r
+  liveF_live : ∀ s g r, LiveF s g r → I.Live s g r
   /-- **A declaration step keeps it, for every record**, the step's own record `r0` among them. No record
   becomes `LiveF` by a step: every record of the fold's list is `LiveF` from the start (the caller pays
   `∀ r ∈ rs, LiveF σ0 g0 r` in `foldFC`'s args, from the front's `RecOk` and "every handle below the front's
@@ -67,6 +61,7 @@ structure FlushI (I : Iface) where
     I.Grows s g s' g' → LiveF s' g' r
   /-- A flush keeps it (at the top: the decodes below the old promotion top are kept, and the top grows). -/
   liveF_flush : ∀ s g s' g' r, LiveF s g r → Fl s g s' g' → LiveF s' g' r
+  own_flush : ∀ s g s' g' r, LiveF s g r → I.Own s r → Fl s g s' g' → I.Own s' r := by intros; exact True.intro
   /-- The eleven words of a laid-out state. -/
   bnd : BitVec 64 → BitVec 64 → I.P.St → I.G → BndW
   /-- The view without the eleven words. -/
@@ -76,11 +71,17 @@ structure FlushI (I : Iface) where
   small_step : ∀ S B s g s' g' r, ConLecheX86.Model.declStep I.P r s = .ok ((), s') → I.Grows s g s' g' →
     (bnd S B s' g').small = (bnd S B s g).small
   Tiled : I.P.St → I.G → Prop
+  TiledB : I.P.St → I.G → Prop
   tiled_step : ∀ s g s' g' r, Tiled s g → I.Inv s g → LiveF s g r →
     ConLecheX86.Model.declStep I.P r s = .ok ((), s') →
-    I.Grows s g s' g' → Tiled s' g'
+    I.Grows s g s' g' → TiledB s' g'
   /-- A flush gives it at the new PT (at the top: `TiledTo.flush`). -/
   tiled_flush : ∀ s g s' g', Tiled s g → Fl s g s' g' → Tiled s' g'
+
+/-- A flush keeps what the names bits of the listed records say. -/
+theorem _root_.ConLecheX86.Prove.F9.Decl.OwnV.flush {I : Iface} (F : FlushI I) {d : DeclImg} {os : List (BitVec 32)} {rs : List I.P.Rec} {s s' : I.P.St} {g g' : I.G}
+    (h : ConLecheX86.Prove.F9.Decl.OwnV I d os rs s) (hl : ∀ r ∈ rs, F.LiveF s g r) (hf : F.Fl s g s' g') : ConLecheX86.Prove.F9.Decl.OwnV I d os rs s' :=
+  fun i hi hk hb => F.own_flush _ _ _ _ _ (hl _ (List.getElem_mem hi)) (h i hi hk hb) hf
 
 /-- The ghost of a call of the flush or of one of its parts: the state block and arena base, the DECL image (the
 cells `Cells I` hold it; the flush does not change it), the state and its layout, the stack area's lowest byte. -/
@@ -93,20 +94,6 @@ structure LArgs (I : Iface) where
   lo : BitVec 64
 
 variable (I : Iface)
-
-/-- **The flush** (`cap_flush`'s contract): it returns with the model's flush done (`Fl`), the boundary test
-false on the new words and the stack floor kept, or it ends in the give-up form (`cl_exhausted`: the
-promotion zone full, or the test still true after the flush). Its own frame (the 8-byte pad and the parts'
-return slot: 16 bytes) and the parts' lie in the stack area above `room`. -/
-def flushC [XHost] (F : FlushI I) : Contract (LArgs I) where
-  pre x t := Cells I x.S x.B x.d x.s x.g ∗ StackCells x.lo t
-  args x t := t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ DeclShape x.d ∧ I.LoOK x.g x.lo ∧
-    x.lo.toNat + (room + 32) ≤ t.regs.rsp.toBitVec.toNat ∧ F.Tiled x.s x.g
-  post x t _ := ∃∗ p : I.P.St × I.G,
-    ⌜F.Fl x.s x.g p.1 p.2 ∧ BndClear (F.bnd x.S x.B p.1 p.2) ∧ I.LoOK p.2 x.lo ∧ F.Tiled p.1 p.2⌝ ∗
-      (Cells I x.S x.B x.d p.1 p.2 ∗ StackCells x.lo t)
-  ends _ t a s := GiveUpAt t a s
-  acc x t := AccD I x.S x.B x.d ∧ StackArea x.lo t.regs.rsp.toBitVec
 
 /-- A view of a stage of the flush: what the work region holds between two parts. -/
 abbrev StageV := BitVec 64 → BitVec 64 → DeclImg → I.P.St → I.G → SepProp

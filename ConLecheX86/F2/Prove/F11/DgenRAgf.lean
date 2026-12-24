@@ -254,7 +254,6 @@ macro_rules
   | `(tactic| xdropA $h:ident) =>
     `(tactic| (simp only [← sepConj_assoc] at $h:ident; exact ConLecheX86.Prove.F7.any_frame $h))
 
-/-- The cut labels (the tactic's table reader does not see the labels behind `labOf`). -/
 abbrev cutLabs : List String :=
   ["ib_gen_rec_check__any", "ib_gen_rec_check__guard", "ib_gen_rec_check__formers", "ib_gen_rec_check__ft",
     "ib_gen_rec_check__mc", "ib_gen_rec_check__cc", "ib_gen_rec_check__fc", "ib_gen_rec_check__ed"]
@@ -406,12 +405,12 @@ theorem r_guard {k : Nat} (hk : XInfixAt code k)
       cases nb' T a <;> rfl
     · show a.lo.toNat + 32 ≤ a.lim.toNat
       have h1 : a.lo.toNat + cStackSlack ≤ a.lim.toNat := hslack
-      have h2 : cStackSlack = 1048576 := rfl
+      have h2 : cStackSlack = 331776 := rfl
       omega
     · show a.lo.toNat + 32 ≤ (s.regs.rsp.toBitVec - 8#64).toNat
       rw [hs8]; omega
   case hacc =>
-    refine ⟨RdOK.of_wr hka.1.2.1, (RdOK.of_wr hka.1.1).sub 56 8 (by omega), hpaR, ?_⟩
+    refine ⟨hka.1.2.1, (RdOK.of_wr hka.1.1).sub 56 8 (by omega), hpaR, ?_⟩
     have h1 := harea.below (n := 128) (by omega)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 128 = s.regs.rsp.toBitVec - 8 by rw [htsp]; bv_omega] at h1
   case hstk =>

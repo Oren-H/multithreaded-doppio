@@ -1,21 +1,19 @@
 import ConLecheX86.Compose.Views
 import ConLecheX86.Prove.F9.ClCheck
-import ConLecheX86.Prove.F9.DrvFold
 import ConLecheX86.Prove.F9.DeclStep
 import ConLecheX86.Prove.F9.DeclKind
 import ConLecheX86.Prove.F9.ArmX193
 import ConLecheX86.Prove.F9.LpsEq
 import ConLecheX86.Prove.F9.LpsHas
 import ConLecheX86.Prove.F0.EntryLayoutSlices
-import AsmRead
-import ConLecheX86Text.F9A2
-import ConLecheX86Text.G6b1
 import ConLecheX86.Prove.F9.DeclTbl30
-import ConLecheX86.Prove.F9.ClPartsEL
 import ConLecheX86.Prove.F10.FrMainPure
 import ConLecheX86.Prove.F10.PrepCuts
 import ConLecheX86.Compose.Bridge.Room
-import ConLecheX86.Compose.Values.PartFrSideM
+import ConLecheX86.Prove.F0.LayoutMap
+import ConLecheX86.Prove.F0.LayoutFactsM
+import ConLecheX86.Prove.F9.ClPartsELM
+import ConLecheX86.Prove.F9.ClEnvGeomM
 
 open Kraken.X64
 

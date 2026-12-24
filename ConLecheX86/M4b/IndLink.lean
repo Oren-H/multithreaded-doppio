@@ -1,6 +1,5 @@
 -- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
-
 public import ConLecheX86.M4b.Link
 public import ConLecheX86.M4b.Proof.Decl
 public import ConLecheX86.M2.Ext
@@ -29,7 +28,7 @@ theorem checkIndDelta_link {C : CoreI} {KOK : Env → Env → EnvV → C.CS → 
   letI : IndCtx C.CS := IndCtx.ofCore C ccv
   letI : IndLaw C.CS := H.law
   have hok : FoldOK P P V s :=
-    ⟨⟨⟨H.core.wf hK⟩, hK, Kept.envExt_refl hst⟩, hwf, trivial⟩
+    ⟨⟨⟨H.core.wf hK, H.core.ctx hK⟩, hK, Kept.envExt_refl hst⟩, hwf, trivial⟩
   have hb' : denoteCIList (C.store s) block = some b := by rw [denoteCIList_eq_mapM]; exact hb
   have hout := checkIndDelta_bridge (σ := C.CS) (Pf := P) (pinsP := pins) hok hb' h
   obtain ⟨LP, QP, hpure, hL, hQ, hnd, hfr, hRL, hRQ⟩ := hout.run

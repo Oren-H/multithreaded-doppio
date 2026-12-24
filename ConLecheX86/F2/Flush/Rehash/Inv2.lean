@@ -84,14 +84,6 @@ theorem TablesCut2.congr {A B : Store} {img0 img : StoreImg2} {g0 g : GenImg}
     tpi := h.tpi.congr (fun q => (he q).symm)
     tgen := h.tgen.congr (fun q => (he q).symm) }
 
-/-- No node at `h`: the count is the same one handle on. -/
-theorem nodeCount_pad {st : Store} {h : Nat} (hn : st.nodes[h]? = none) (p : Node → Bool) :
-    nodeCount st (h + 1) p = nodeCount st h p := by
-  have h0 : st.node? h = none := by
-    unfold ConLecheX86.Model.Store.node?; rw [hn]; rfl
-  rw [nodeCount_succ, h0]
-  simp
-
 /-! ## The tiling with pads -/
 
 theorem Tiles2.le {st : Store} {us : List (BitVec 32)} {a b : Nat} (h : Tiles2 st us a b) : a ≤ b := by

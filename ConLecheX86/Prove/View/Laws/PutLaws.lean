@@ -31,6 +31,10 @@ theorem put_decl {st st' : Store} (h : st' = { st with res := st'.res }) : st'.d
   have h2 := congrArg Store.decl h
   exact h2
 
+theorem put_ctx {st st' : Store} (h : st' = { st with res := st'.res }) : st'.ctx = st.ctx := by
+  have h2 := congrArg Store.ctx h
+  exact h2
+
 /-- A put's store has the same nodes. -/
 theorem put_node? {st st' : Store} (h : st' = { st with res := st'.res }) (g : Handle) :
     st'.node? g = st.node? g := by
@@ -39,7 +43,7 @@ theorem put_node? {st st' : Store} (h : st' = { st with res := st'.res }) (g : H
 
 /-- A put's store is an extension (same nodes, same top, same capacity). -/
 theorem put_ext {st st' : Store} (h : st' = { st with res := st'.res }) : st.Ext st' :=
-  ⟨fun g ent hg => by rw [put_nodes h]; exact hg, Nat.le_of_eq (put_top h).symm, put_cap h⟩
+  ⟨fun g ent hg => by rw [put_nodes h]; exact hg, Nat.le_of_eq (put_top h).symm, put_cap h, put_ctx h⟩
 
 /-! ## Footprints -/
 
@@ -75,15 +79,6 @@ theorem put_bvarOK {st st' : Store} {b : BvarImg} (hb : BvarOK st b)
   refine ⟨hb.len, fun i hi hs => ?_, fun g i hg => ?_⟩
   · rw [hnode]; exact hb.sound i hi hs
   · rw [hnode] at hg; exact hb.complete g i hg
-
-theorem put_genOK {st st' : Store} {t : GenImg} (hg : GenOK st t)
-    (he : st' = { st with res := st'.res }) : GenOK st' t := by
-  have hnode := put_node? he
-  refine ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt, fun i hi hs => ?_,
-    fun g v hv hin => ?_, hg.lg_ge3, hg.al8, hg.nowrap⟩
-  · obtain ⟨w, hw, h1, h2⟩ := hg.sound i hi hs
-    exact ⟨w, by rw [hnode]; exact hw, h1, h2⟩
-  · rw [hnode] at hv; exact hg.complete g v hv hin
 
 /-! ## The environment's view -/
 

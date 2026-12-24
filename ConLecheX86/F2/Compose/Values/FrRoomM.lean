@@ -1,3 +1,4 @@
+import ConLecheX86.Hand.Prove.F0.MasksLayout
 import ConLecheX86.Check.Statement2
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Prove.F0.LayoutMap
@@ -19,9 +20,9 @@ theorem stackHi_ge_small (a : CallArgs) :
   · show W_STACK_HI_SM ≤ W_STACK_HI_SM
     exact Nat.le_refl _
 
-theorem room_of_small {D : Nat} (h2 : D + 16 ≤ W_STACK_HI_SM - 8 - W_STACK_LO) :
+theorem room_of_small {D : Nat} (h2 : D + 16 ≤ W_STACK_HI_SM - 8 - W_STACK_LO - ConLecheX86.Hand.Prove.F0.MasksLayout.RD_LOW) :
     ∀ a, ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a →
-      D + 16 ≤ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 - W_STACK_LO := by
+      D + 16 ≤ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 - W_STACK_LO - ConLecheX86.Hand.Prove.F0.MasksLayout.RD_LOW := by
   intro a _
   have := stackHi_ge_small a
   omega

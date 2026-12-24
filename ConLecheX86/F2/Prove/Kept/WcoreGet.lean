@@ -1,4 +1,9 @@
-import ConLecheX86.F2.Prove.Kept.TypeGet
+import ConLecheX86.F2.Prove.Kept.FarT2
+import ConLecheX86.F2.Flush.Rehash.Rd64
+import ConLecheX86.F2.Store.Acc2
+import ConLecheX86.Prove.Kept.TypeGet
+import X86WP.Heap.FldSimp
+import X86WP.Loop.Tactic
 import X86WP.Mech.Conseq
 
 open Kraken.X64
@@ -7,6 +12,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 open ConLecheX86.F2.Prove.Kept (SX smallU)
+open ConLecheX86.F2.Prove.Kept.FarT2 (At left farT2C)
 
 namespace ConLecheX86.F2.Prove.Kept.WcoreGet
 
@@ -43,11 +49,8 @@ def b4 : Program := ⸨prog|
 kr_wcore_get__t2m:
   pushq %rcx
   pushq %rdx
-  movabsq $11400714819323198485, %rax
-  imulq %rdi, %rax
-  movzbl 1512(%r14), %ecx
-  shrq %cl, %rax
-  andq $-8, %rax
+  leaq (,%rdi,4), %rax
+  andq 1504(%r14), %rax
   movq 1496(%r14), %rcx⸩
 
 def b5 : Program := ⸨prog|
@@ -58,7 +61,11 @@ kr_wcore_get__probe:
   cmpl %edi, %edx
   je kr_wcore_get__hit
   addq $8, %rax
-  andq 1504(%r14), %rax
+  testb $127, %al
+  jne kr_wcore_get__probe
+  subq $8, %rsp
+  callq kr_far_t2m
+  addq $8, %rsp
   jmp kr_wcore_get__probe⸩
 
 def b6 : Program := ⸨prog|
@@ -79,8 +86,6 @@ kr_wcore_get__t2miss:
   jmp kr_wcore_get__miss⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.kr_wcore_get := by rfl
 
 /-- The ghost values of a call: the arena units, T2M's image, the X-map image, the tower, the key, the overlay
 count `S_OVL_N`, and the T15 image. -/
@@ -113,7 +118,7 @@ def wcoreGetC : Contract Args where
   pre x t := Cells t.regs.r14.toBitVec t.regs.r15.toBitVec x
   args x t := t.regs.rdi.toBitVec.toNat = x.h ∧ x.h + 2 < x.us.length ∧
     (smallU x.us x.h = false → x.h + 5 < x.us.length) ∧ x.us.length ≤ 2 ^ 32 ∧ XOK x.xt ∧
-    x.n < 2 ^ 64 ∧ LOK x.l ∧ SideOK x.t2
+    x.n < 2 ^ 64 ∧ LOK x.l ∧ T2OK x.t2
   post x t s := ⌜s.regs.rax.toBitVec.toNat = res x⌝ ∗ Cells t.regs.r14.toBitVec t.regs.r15.toBitVec x
   acc x t := RdOK t.regs.r14.toBitVec 4096 ∧ RdOK t.regs.r15.toBitVec (4 * x.us.length) ∧
     RdOK x.xt.mbase (8 * x.xt.slots.length) ∧ RdOK x.xt.rbase (8 * x.xt.recs.length) ∧
@@ -151,16 +156,33 @@ theorem plain_small {x : Args} (hs : smallU x.us x.h = true) : plain x = x.t2.ge
 /-! ## The stack -/
 
 omit [XHost] in
-/-- The two pushed cells are the reservation's 16 bytes. -/
-theorem cells16 (a v w : BitVec 64) : (a ↦₆₄ v) ∗ ((a + 8#64) ↦₆₄ w) ⊢ memRegion a 16 := by
-  rw [show (16 : Nat) = 8 + 8 from rfl, memRegion_split a 8 8 (by decide)]
-  exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _)
+/-- The reservation: the leaf's 72 bytes and the two pushed cells. -/
+theorem region88 (r : BitVec 64) :
+    memRegion (r - BitVec.ofNat 64 88) 88 = memRegion (r - 88#64) 72 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8) := by
+  rw [show (88 : Nat) = 72 + (8 + 8) from rfl, memRegion_split _ 72 (8 + 8) (by decide), memRegion_split _ 8 8 (by decide),
+    show r - BitVec.ofNat 64 (72 + (8 + 8)) + BitVec.ofNat 64 72 = r - 16#64 by bv_omega,
+    show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega]
 
 omit [XHost] in
-theorem region16 (r : BitVec 64) :
-    memRegion (r - BitVec.ofNat 64 16) 16 = memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 := by
-  rw [show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide),
-    show r - BitVec.ofNat 64 (8 + 8) + BitVec.ofNat 64 8 = r - 8#64 by bv_omega]
+/-- The leaf's 72 bytes at its call: its reservation, the return address, the word that aligns. -/
+theorem region72 (q : BitVec 64) :
+    memRegion (q - 72#64) 72 = memRegion (q - 72#64) 56 ∗ (memRegion (q - 16#64) 8 ∗ memRegion (q - 8#64) 8) := by
+  rw [show (72 : Nat) = 56 + (8 + 8) from rfl, memRegion_split _ 56 (8 + 8) (by decide), memRegion_split _ 8 8 (by decide),
+    show q - 72#64 + BitVec.ofNat 64 56 = q - 16#64 by bv_omega, show q - 16#64 + BitVec.ofNat 64 8 = q - 8#64 by bv_omega]
+
+omit [XHost] in
+/-- The two pushed cells beside the leaf's bytes are the reservation. -/
+theorem cells88 (r v w : BitVec 64) : memRegion (r - 88#64) 72 ∗ ((r - 16#64) ↦₆₄ v) ∗ ((r - 8#64) ↦₆₄ w) ⊢ memRegion (r - 88#64) 88 := by
+  have e := region88 r
+  rw [show r - BitVec.ofNat 64 88 = r - 88#64 from rfl] at e
+  rw [e]
+  exact SepProp.sepConj_mono_right (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _))
+
+omit [XHost] in
+/-- The same seen from the walk's stack pointer. -/
+theorem cells88q (q v w : BitVec 64) : memRegion (q - 72#64) 72 ∗ (q ↦₆₄ v) ∗ ((q + 8#64) ↦₆₄ w) ⊢ memRegion (q - 72#64) 88 := by
+  have h := cells88 (q + 16#64) v w
+  rwa [show q + 16#64 - 88#64 = q - 72#64 by bv_omega, BitVec.add_sub_cancel, show q + 16#64 - 8#64 = q + 8#64 by bv_omega] at h
 
 omit [XHost] in
 theorem rsp_eq {a r : UInt64} (h : a.toBitVec = r.toBitVec) : a = r := by
@@ -175,46 +197,42 @@ theorem hi_val (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 
 
 /-! ## The region -/
 
-inductive Cut | entry | probe (d : Nat) (c dx : BitVec 64) | miss
+inductive Cut | entry | probe (far : Bool) (p : Nat) (c dx : BitVec 64) | miss
 
-/-- What holds at the probe head after `d` probes of T2M: `rsp` 16 below the entry's, the entry's stack facts. -/
-def ProbeRegs (x : Args) (t : MachineData) (d : Nat) (s : MachineData) : Prop :=
+/-- What holds at the probe head: `rsp` 16 below the entry's, `rax` eight times the place `p` where the walk stands. -/
+def ProbeRegs (x : Args) (t : MachineData) (far : Bool) (p : Nat) (s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 16#64 ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-  XOK x.xt ∧ LOK x.l ∧ SideOK x.t2 ∧ s.regs.rdi.toBitVec.toNat = x.h ∧ x.h < 2 ^ 32 ∧ x.n < 2 ^ 64 ∧
+  XOK x.xt ∧ LOK x.l ∧ T2OK x.t2 ∧ s.regs.rdi.toBitVec.toNat = x.h ∧ x.h < 2 ^ 32 ∧ x.n < 2 ^ 64 ∧
   x.e = false ∧ smallU x.us x.h = true ∧
-  s.regs.rcx.toBitVec = x.t2.base ∧
-  s.regs.rax.toBitVec.toNat = 8 * (SX x.t2).walk ((SX x.t2).home x.h) d ∧ d < (SX x.t2).n ∧
-  (SX x.t2).findAux x.h ((SX x.t2).n - d) d = (SX x.t2).find x.h ∧
-  (∀ e, e < d → (SX x.t2).slot ((SX x.t2).walk ((SX x.t2).home x.h) e) ≠ 0#64) ∧
-  wcoreGetC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧ RdOK (s.regs.rsp.toBitVec + 8#64) 8 ∧
-  RdOK (s.regs.rsp.toBitVec + 16#64) 8 ∧ StackAt 16 t.regs.rsp.toBitVec ∧ t.regs.rsp.toBitVec.toNat % 16 = 8
+  s.regs.rcx.toBitVec = x.t2.base ∧ s.regs.rax.toBitVec.toNat = 8 * p ∧ At (SX x.t2) x.h far p ∧
+  wcoreGetC.acc x s ∧ StackAt 88 t.regs.rsp.toBitVec ∧ t.regs.rsp.toBitVec.toNat % 16 = 8
 
 /-- What holds at the miss head (`kr_wcore_get__miss`): the plain read is `0`, and so is `rax`. -/
 def MissRegs (x : Args) (t : MachineData) (s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
   LOK x.l ∧ s.regs.rdi.toBitVec.toNat = x.h ∧ x.h < 2 ^ 32 ∧ x.n < 2 ^ 64 ∧
   x.e = false ∧ plain x = 0 ∧ s.regs.rax.toBitVec.toNat = 0 ∧
-  wcoreGetC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧ StackOK 16 s ∧ Kraken.X64.Stack.EntryAligned s
+  wcoreGetC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧ StackOK 88 s ∧ Kraken.X64.Stack.EntryAligned s
 
 def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
-  lab | .entry => "kr_wcore_get" | .probe _ _ _ => "kr_wcore_get__probe" | .miss => "kr_wcore_get__miss"
+  lab | .entry => "kr_wcore_get" | .probe _ _ _ _ => "kr_wcore_get__probe" | .miss => "kr_wcore_get__miss"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        wcoreGetC.args x s ∧ wcoreGetC.acc x s ∧ StackOK 16 s ∧ Kraken.X64.Stack.EntryAligned s
-    | .probe d _ _ => ProbeRegs x t d
+        wcoreGetC.args x s ∧ wcoreGetC.acc x s ∧ StackOK 88 s ∧ Kraken.X64.Stack.EntryAligned s
+    | .probe far p _ _ => ProbeRegs x t far p
     | .miss => MissRegs x t
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 16) 16 ∗ (wcoreGetC.pre x t.noMem ∗ R))
-    | .probe _ c dx => fun s => SepProp.Satisfies (((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗
-        (((s.regs.rsp.toBitVec + 8#64) ↦₆₄ c) ∗ (s.regs.rsp.toBitVec ↦₆₄ dx)) ∗
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 88) 88 ∗ (wcoreGetC.pre x t.noMem ∗ R))
+    | .probe _ _ c dx => fun s => SepProp.Satisfies (((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗
+        (memRegion (s.regs.rsp.toBitVec - 72#64) 72 ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ c) ∗ (s.regs.rsp.toBitVec ↦₆₄ dx)) ∗
         (Cells s.regs.r14.toBitVec s.regs.r15.toBitVec x ∗ R))
     | .miss => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 16) 16 ∗
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 88) 88 ∗
         (Cells s.regs.r14.toBitVec s.regs.r15.toBitVec x ∗ R))
   meas
     | .entry => fun _ => 2 ^ 64
-    | .probe d _ _ => fun _ => (SX x.t2).n - d
+    | .probe far p _ _ => fun _ => left (SX x.t2) far p
     | .miss => fun _ => 0
 
 /-- A return: what the contract's outcome asks, from the result and the memory. -/
@@ -222,9 +240,9 @@ theorem wg_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : st.regs.rax.toBitVec.toNat = res x)
-    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 16#64) 16 ∗
+    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 88#64) 88 ∗
       (Cells t.regs.r14.toBitVec t.regs.r15.toBitVec x ∗ R)) :
-    wcoreGetC.Outcome 16 x R ra t ⟨st, ra⟩ := by
+    wcoreGetC.Outcome 88 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
   apply sysv_ret_mem (by decide)
   simp only [wcoreGetC]
@@ -233,30 +251,30 @@ theorem wg_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
       (SepProp.sepConj_mono_left ?_))) hm
   exact SepProp.pure_intro hres
 
-/-- `wg_ret` with the reservation as the two cells `pushq %rcx; pushq %rdx` left. -/
+/-- `wg_ret` with the reservation as the walk left it. -/
 theorem wg_ret2 {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} {a b : BitVec 64}
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : st.regs.rax.toBitVec.toNat = res x)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-      (((t.regs.rsp.toBitVec - 16#64) ↦₆₄ a) ∗ ((t.regs.rsp.toBitVec - 16#64 + 8#64) ↦₆₄ b)) ∗
+      (memRegion (t.regs.rsp.toBitVec - 88#64) 72 ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ a) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ b)) ∗
       (Cells t.regs.r14.toBitVec t.regs.r15.toBitVec x ∗ R)) :
-    wcoreGetC.Outcome 16 x R ra t ⟨st, ra⟩ :=
+    wcoreGetC.Outcome 88 x R ra t ⟨st, ra⟩ :=
   wg_ret hrsp hdf hsaved hkept hres
-    (SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left (cells16 _ _ _))) hm)
+    (SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left (cells88 _ _ _))) hm)
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k)
-    (hx : XGet.xGetC.Meets 0 (Kraken.Labels.label! "kr_x_get"))
+    (hx : XGet.xGetC.Meets 72 (Kraken.Labels.label! "kr_x_get"))
     (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts x R ra t).Region (wcoreGetC.Outcome 16 x R ra t) .entry := by
+    (cuts x R ra t).Region (wcoreGetC.Outcome 88 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hdi, hlen, hbig, hcap, hxok, hn, hlok, hsok⟩, ⟨hS, hB, hM, hRb, hL, hT⟩,
     hstk, hal⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   rw [wcoreGetC_pre]
   simp only [Cells, TowerCell, T2MCells, SideCells]
-  rw [← h14, ← h15, region16]
+  rw [← h14, ← h15, region88]
   have hrs : RdOK s.regs.rsp.toBitVec 8 := hstk.ret (by decide)
   have hstk0 := hstk
   obtain ⟨hsr, hsw⟩ := hstk
@@ -264,22 +282,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   have hpow : (SX x.t2).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hsok.lg_le
   rcases Bool.eq_false_or_eq_true (smallU x.us x.h) with hs0 | hs0
   · have htag : (2#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 (x.us.getD s.regs.rdi.toBitVec.toNat 0#32)) -
-        5#32) = false := by rw [ConLecheX86.F2.Prove.Kept.TypeGet.tag_ult, hdi, hs0]; rfl
+        5#32) = false := by rw [FarT2.tag_ult, hdi, hs0]; rfl
     xrun hk
     ·
       simp only [htag, Bool.false_eq_true] at *
     ·
       have he := XGet.XB.e_true (by assumption)
       have hres : res x = XGet.ans ⟨x.xt, x.e, 2, x.h, x.n, x.l⟩ := by rw [res_eager he, he]
-      have hx16 := Contract.Meets.mono_room hx (d' := 16) (by decide) (by decide)
+      have hx88 := Contract.Meets.mono_room hx (d' := 88) (by decide) (by decide)
       refine exit_runs (fun m hm => ?_)
-      refine hx16.use (x := ⟨x.xt, x.e, 2, x.h, x.n, x.l⟩)
+      refine hx88.use (x := ⟨x.xt, x.e, 2, x.h, x.n, x.l⟩)
         (R := (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.us ∗ T2MCells s.regs.r14.toBitVec x.t2) ∗ R)
         (ra := ra) ?_ ?_ ?_ ?_ (fun st hst => Eventually.done _ (Or.inl ?_))
       · refine ConLecheX86.Prove.Kept.Tail.call_of_heap hal hdf (by decide) ?_
-        simp only [XGet.xGetC_pre, XGet.cells, XGet.OvlNCell, TowerCell, T2MCells, SideCells, region16]
+        simp only [XGet.xGetC_pre, XGet.cells, XGet.OvlNCell, TowerCell, T2MCells, SideCells, region88]
         xsep hm
-      · exact ⟨hxok, hlok, hdi, by show x.h < 2 ^ 32; omega, rfl, hn⟩
+      · exact ⟨hxok, hlok, hdi, by show x.h < 2 ^ 32; omega, rfl, hn, fun h => absurd h.2 (by show ¬ (2 = 4); decide)⟩
       · exact ⟨hS, hM, hRb, hL⟩
       · exact hstk0
       · refine ConLecheX86.Prove.Kept.Tail.outcome_tail hst hsp ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_
@@ -294,31 +312,24 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
       have he := XGet.XB.e_false (by assumption)
       have hu : (2#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 (x.us.getD s.regs.rdi.toBitVec.toNat 0#32)) -
         5#32) = false := by assumption
-      rw [ConLecheX86.F2.Prove.Kept.TypeGet.tag_ult, hdi] at hu
+      rw [FarT2.tag_ult, hdi] at hu
       have hs : smallU x.us x.h = true := by simpa using hu
-      have hr0 := XGet.XB.rax0 (SX x.t2) hdi hsok.lg_pos hsok.lg_le
-      have hf0 : (SX x.t2).findAux x.h ((SX x.t2).n - 0) 0 = (SX x.t2).find x.h := by rw [Nat.sub_zero]; rfl
-      have hq16 : RdOK (s.regs.rsp.toBitVec - 16#64) 8 := hstk0.rd (by decide) (j := 16) (by decide) (by decide)
-      have hq8 : RdOK (s.regs.rsp.toBitVec - 16#64 + 8#64) 8 := by
-        rw [show s.regs.rsp.toBitVec - 16#64 + 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 8 by bv_omega]
-        exact hstk0.rd (by decide) (j := 8) (by decide) (by decide)
-      have hq0 : RdOK (s.regs.rsp.toBitVec - 16#64 + 16#64) 8 := by rw [BitVec.sub_add_cancel]; exact hrs
-      xcut (.probe 0 s.regs.rcx.toBitVec s.regs.rdx.toBitVec)
+      have hr0 := XGet.XB.raxN (SX x.t2) hsok.ord hdi (by omega) hsok.lg_pos hsok.lg_le
+      xcut (.probe false ((SX x.t2).place x.h 0) s.regs.rcx.toBitVec s.regs.rdx.toBitVec)
       · exact ⟨by show s.regs.rsp.toBitVec - 16#64 = _; rw [hsp], ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hxok,
-          hlok, hsok, hdi, by omega, hn, he, hs, rfl, hr0, Nat.two_pow_pos _, hf0,
-          fun e he => absurd he (Nat.not_lt_zero e), ⟨hS, hB, hM, hRb, hL, hT⟩, hq16, hq8, hq0,
+          hlok, hsok, hdi, by omega, hn, he, hs, rfl, hr0, XImg.front_home _ _, ⟨hS, hB, hM, hRb, hL, hT⟩,
           by rw [← hsp]; exact hstk0, by rw [← hsp]; exact hal⟩
       · simp only [Cells, TowerCell, T2MCells, SideCells]
         xsep hm
-      · show (SX x.t2).n - 0 < 2 ^ 64
-        omega
+      · show left (SX x.t2) false _ < 2 ^ 64
+        simp only [left, Bool.false_eq_true, ↓reduceIte]; omega
   have hj5 : s.regs.rdi.toBitVec.toNat + 5 < x.us.length := by have := hbig hs0; omega
   xrun hk
   ·
     have he := XGet.XB.e_false (by assumption)
     have hu : (2#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 (x.us.getD s.regs.rdi.toBitVec.toNat 0#32)) -
       5#32) = true := by assumption
-    rw [ConLecheX86.F2.Prove.Kept.TypeGet.tag_ult, hdi] at hu
+    rw [FarT2.tag_ult, hdi] at hu
     have hs : smallU x.us x.h = false := by simpa using hu
     have hz : x.us.getD (s.regs.rdi.toBitVec.toNat + 5) 0#32 = 0#32 := by assumption
     rw [hdi] at hz
@@ -328,12 +339,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
       · rw [plain_big hs, hz]; rfl
       · show (BitVec.setWidth 64 (x.us.getD (s.regs.rdi.toBitVec.toNat + 5) 0#32)).toNat = 0
         rw [hdi, hz]; rfl
-    · simp only [Cells, TowerCell, T2MCells, SideCells, region16]; xsep hm
+    · simp only [Cells, TowerCell, T2MCells, SideCells, region88]; xsep hm
   ·
     have he := XGet.XB.e_false (by assumption)
     have hu : (2#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 (x.us.getD s.regs.rdi.toBitVec.toNat 0#32)) -
       5#32) = true := by assumption
-    rw [ConLecheX86.F2.Prove.Kept.TypeGet.tag_ult, hdi] at hu
+    rw [FarT2.tag_ult, hdi] at hu
     have hs : smallU x.us x.h = false := by simpa using hu
     have hnz : (x.us.getD (s.regs.rdi.toBitVec.toNat + 5) 0#32 == 0#32) = false := by assumption
     rw [hdi] at hnz
@@ -349,19 +360,19 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
       rw [hdi, BitVec.toNat_setWidth]
       have := (x.us.getD (x.h + 5) 0#32).isLt
       omega
-    · rw [hsp, h14, h15] at hm; simp only [Cells, TowerCell, T2MCells, SideCells, region16]; xsep hm
+    · rw [hsp, h14, h15] at hm; simp only [Cells, TowerCell, T2MCells, SideCells, region88]; xsep hm
   ·
     have he := XGet.XB.e_true (by assumption)
     have hres : res x = XGet.ans ⟨x.xt, x.e, 2, x.h, x.n, x.l⟩ := by rw [res_eager he, he]
-    have hx16 := Contract.Meets.mono_room hx (d' := 16) (by decide) (by decide)
+    have hx88 := Contract.Meets.mono_room hx (d' := 88) (by decide) (by decide)
     refine exit_runs (fun m hm => ?_)
-    refine hx16.use (x := ⟨x.xt, x.e, 2, x.h, x.n, x.l⟩)
+    refine hx88.use (x := ⟨x.xt, x.e, 2, x.h, x.n, x.l⟩)
       (R := (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.us ∗ T2MCells s.regs.r14.toBitVec x.t2) ∗ R)
       (ra := ra) ?_ ?_ ?_ ?_ (fun st hst => Eventually.done _ (Or.inl ?_))
     · refine ConLecheX86.Prove.Kept.Tail.call_of_heap hal hdf (by decide) ?_
-      simp only [XGet.xGetC_pre, XGet.cells, XGet.OvlNCell, TowerCell, T2MCells, SideCells, region16]
+      simp only [XGet.xGetC_pre, XGet.cells, XGet.OvlNCell, TowerCell, T2MCells, SideCells, region88]
       xsep hm
-    · exact ⟨hxok, hlok, hdi, by show x.h < 2 ^ 32; omega, rfl, hn⟩
+    · exact ⟨hxok, hlok, hdi, by show x.h < 2 ^ 32; omega, rfl, hn, fun h => absurd h.2 (by show ¬ (2 = 4); decide)⟩
     · exact ⟨hS, hM, hRb, hL⟩
     · exact hstk0
     · refine ConLecheX86.Prove.Kept.Tail.outcome_tail hst hsp ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_
@@ -375,60 +386,92 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   ·
     have hu : (2#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 (x.us.getD s.regs.rdi.toBitVec.toNat 0#32)) -
       5#32) = false := by assumption
-    rw [ConLecheX86.F2.Prove.Kept.TypeGet.tag_ult, hdi, hs0] at hu
+    rw [FarT2.tag_ult, hdi, hs0] at hu
     exact absurd hu (by decide)
 
 set_option maxHeartbeats 4000000 in
-theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
-    (t : MachineData) (d : Nat) (c dx : BitVec 64) :
-    (cuts x R ra t).Region (wcoreGetC.Outcome 16 x R ra t) (.probe d c dx) := by
+theorem r_probe {k : Nat} (hk : XInfixAt code k) (hf : farT2C.Meets 56 (Kraken.Labels.label! "kr_far_t2m")) (x : Args) (R : SepProp) (ra : Int64)
+    (t : MachineData) (far : Bool) (p : Nat) (c dx : BitVec 64) :
+    (cuts x R ra t).Region (wcoreGetC.Outcome 88 x R ra t) (.probe far p c dx) := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, hxok, hlok, hsok, hdi, hh, hnb, he, hs, hrcx, hrax, hd, hfind, hprev,
-    ⟨hS, hB, hM, hRb, hL, hT⟩, hq16, hq8, hq0, hstkT, halT⟩ := hpre
+  obtain ⟨hsp, hsaved, hdf, hkept, hxok, hlok, hsok, hdi, hh, hnb, he, hs, hrcx, hrax, hat,
+    ⟨hS, hB, hM, hRb, hL, hT⟩, hstkT, halT⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
+  have hstk1 : StackAt 88 (s.regs.rsp.toBitVec + 16#64) := by rw [hsp, BitVec.sub_add_cancel]; exact hstkT
+  have hq16 : RdOK s.regs.rsp.toBitVec 8 := hstk1.1.within (by bv_omega)
+  have hq8 : RdOK (s.regs.rsp.toBitVec + 8#64) 8 := hstk1.1.within (by bv_omega)
+  have hq0 : RdOK (s.regs.rsp.toBitVec + 16#64) 8 := hstk1.1.within (by bv_omega)
+  have hqw : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := hstk1.2.within (by bv_omega)
+  have hfree : (SX x.t2).Free := SP.free hsok.toSideOK
   simp only [Cells, TowerCell, T2MCells, SideCells]
-  rw [← hrcx]
+  rw [← hrcx, region72]
   rw [← hrcx] at hT
-  have hwl' : (SX x.t2).walk ((SX x.t2).home x.h) d < (SX x.t2).n := XGet.XL.walk_lt _ _ _
-  have hwl : (SX x.t2).walk ((SX x.t2).home x.h) d < x.t2.slots.length := by rw [hsok.len]; exact hwl'
-  have hi : s.regs.rax.toBitVec.toNat / 8 = (SX x.t2).walk ((SX x.t2).home x.h) d := by omega
-  have hnd : (SX x.t2).n - d = ((SX x.t2).n - (d + 1)) + 1 := by omega
-  have hsl : x.t2.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 =
-      (SX x.t2).slot ((SX x.t2).walk ((SX x.t2).home x.h) d) := by
-    rw [hi]; rfl
+  have hwl' : p < (SX x.t2).n := hat.lt
+  have hwl : p < x.t2.slots.length := by rw [hsok.len]; exact hwl'
+  have hi : s.regs.rax.toBitVec.toNat / 8 = p := by omega
+  have hsl : x.t2.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = (SX x.t2).slot p := by rw [hi]; rfl
   have hpow : (SX x.t2).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hsok.lg_le
+  have hr8 := FarT2.step8 (X := SX x.t2) hrax hwl' hsok.lg_le
   xrun hk
   ·
     have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64) (by assumption)
     have hne := XGet.XB.lo32_of_ne hdi hh (by assumption)
     rw [hsl] at hnz hne
-    have hd1 : d + 1 < (SX x.t2).n := by
-      refine Nat.lt_of_not_le fun hc => ?_
-      obtain ⟨de, hde, hz⟩ := SP.exists_empty hsok ((SX x.t2).home x.h)
-      rcases Nat.lt_or_ge de d with h | h
-      · exact hprev de h hz
-      · have : de = d := by omega
-        subst this; exact hnz hz
-    xcut (.probe (d + 1) c dx)
-    · refine ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hxok, hlok, hsok, hdi, hh, hnb, he, hs, hrcx, ?_,
-        hd1, ?_, ?_, ⟨hS, hB, hM, hRb, hL, hrcx ▸ hT⟩, hq16, hq8, hq0, hstkT, halT⟩
-      · show ((s.regs.rax.toBitVec + 8#64) &&& BitVec.ofNat 64 (((SX x.t2).n - 1) * 8)).toNat =
-          8 * (SX x.t2).walk ((SX x.t2).home x.h) (d + 1)
-        rw [XGet.XB.wrap8 (SX x.t2) hrax hwl' hsok.lg_le, XGet.XL.walk_succ]
-      · rw [← hfind, hnd, XGet.XL.findAux_next (SX x.t2) hnz hne]
-      · intro e he
-        rcases Nat.lt_or_ge e d with h | h
-        · exact hprev e h
-        · have : e = d := by omega
-          subst this; exact hnz
+    have h7 : (BitVec.setWidth 8 (s.regs.rax.toBitVec + 8#64) &&& 127#8 == 0#8) = false := by assumption
+    have hp : (p + 1) % 16 ≠ 0 := fun h0 => by rw [(Path.low7 hr8).mpr h0] at h7; exact absurd h7 (by decide)
+    obtain ⟨hat', hlt⟩ := hat.next hfree hsok.ord hsok.lg_pos ⟨hnz, hne⟩ hp
+    xcut (.probe false (p + 1) c dx)
+    · exact ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hxok, hlok, hsok, hdi, hh, hnb, he, hs, hrcx, hr8, hat',
+        ⟨hS, hB, hM, hRb, hL, hrcx ▸ hT⟩, hstkT, halT⟩
     · simp only [Cells, TowerCell, T2MCells, SideCells]
+      rw [region72]
       rw [hrcx] at hm
       xsep hm
-    · show (SX x.t2).n - (d + 1) < (SX x.t2).n - d
-      omega
+    · exact hlt
   ·
-    have hz : (SX x.t2).slot ((SX x.t2).walk ((SX x.t2).home x.h) d) = 0#64 := by rw [← hsl]; assumption
-    have hnone : (SX x.t2).find x.h = none := by rw [← hfind, hnd, XGet.XL.findAux_miss (SX x.t2) hz]
+    have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64) (by assumption)
+    have hne := XGet.XB.lo32_of_ne hdi hh (by assumption)
+    rw [hsl] at hnz hne
+    have h7 : BitVec.setWidth 8 (s.regs.rax.toBitVec + 8#64) &&& 127#8 = 0#8 := by assumption
+    obtain ⟨hbe, hlt⟩ := hat.behind hfree hsok.ord hsok.lg_pos ⟨hnz, hne⟩ ((Path.low7 hr8).mp h7)
+    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
+    have e2 : s.regs.rsp.toBitVec - 16#64 - 56#64 = s.regs.rsp.toBitVec - 72#64 := by bv_omega
+    xcallHe hf with (⟨SX x.t2, x.h⟩ : KrFarX.FarArgs) (frame := F)
+    case hd => omega
+    case hmem =>
+      simp only [KrFarX.farC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      rw [e1, e2, FarT2.far_cells, ← hrcx]
+      xent
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+    case hdf => exact hdf
+    case hargs => exact ⟨hdi, hh, FarT2.far_ok hsok, hbe⟩
+    case hend => intro ra' a' s' hends hm'; exact hends.elim
+    case hacc => exact ⟨hS, by show RdOK x.t2.base _; rw [← hrcx]; exact hT⟩
+    case hstk =>
+      simp only [Reg64s.get64]
+      refine ⟨hstk1.1.within ?_, hstk1.2.within ?_⟩ <;> bv_omega
+    case hret =>
+      intro s' _
+      refine FarT2.wpS_post (fun hφ => ?_)
+      obtain ⟨hax, hkr⟩ := hφ
+      have hcx' : s'.regs.rcx = s.regs.rcx := hkr.rcx
+      have hdx' : s'.regs.rdi = s.regs.rdi := hkr.rdi
+      have hax' : s'.regs.rax.toBitVec.toNat = 8 * (SX x.t2).stop x.h := hax
+      simp only [callEntry, afterCall, Reg64s.get64, Reg64s.set64]
+      rw [FarT2.far_cells, ← hrcx]
+      xrun hk
+      xcut (.probe true ((SX x.t2).stop x.h) c dx)
+      · exact ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, rfl, hkept, hxok, hlok, hsok,
+          by show s'.regs.rdi.toBitVec.toNat = x.h; rw [hdx']; exact hdi, hh, hnb, he, hs, (congrArg UInt64.toBitVec hcx').trans hrcx, hax', rfl,
+          ⟨hS, hB, hM, hRb, hL, hrcx ▸ hT⟩, hstkT, halT⟩
+      · simp only [Cells, TowerCell, T2MCells, SideCells]
+        rw [region72]
+        rw [hrcx] at hm
+        xsep hm
+      · exact hlt
+  ·
+    have hz : (SX x.t2).slot p = 0#64 := by rw [← hsl]; assumption
+    have hnone : (SX x.t2).find x.h = none := by rw [XImg.find_stop hfree, hat.stop (fun ho => ho.1 hz), ite_eq_left hz]
     xcut .miss
     · refine ⟨?_, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hlok,
         hdi, hh, hnb, he, ?_, rfl, ⟨hS, hB, hM, hRb, hL, hrcx ▸ hT⟩, hq0, ?_, ?_⟩
@@ -436,22 +479,21 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
         show s.regs.rsp.toBitVec + 16#64 = _
         rw [hsp, BitVec.sub_add_cancel]
       · rw [plain_small hs, SideGet.get_none hnone]
-      · show StackAt 16 (s.regs.rsp.toBitVec + 16#64)
+      · show StackAt 88 (s.regs.rsp.toBitVec + 16#64)
         rw [hsp, BitVec.sub_add_cancel]; exact hstkT
       · show (s.regs.rsp.toBitVec + 16#64).toNat % 16 = 8
         rw [hsp, BitVec.sub_add_cancel]; exact halT
     · simp only [Cells, TowerCell, T2MCells, SideCells]
-      refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left (cells16 _ dx c))) ?_
+      refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left (cells88q s.regs.rsp.toBitVec dx c))) ?_
       rw [hrcx] at hm
+      rw [region72]
       xsep hm
-    · show 0 < (SX x.t2).n - d
-      omega
+    · exact FarT2.left_pos
   ·
     have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64) (by assumption)
     have hl := XGet.XB.lo32_of_eq hdi hh (by assumption)
     rw [hsl] at hnz hl
-    have hsome : (SX x.t2).find x.h = some ((SX x.t2).walk ((SX x.t2).home x.h) d) := by
-      rw [← hfind, hnd, XGet.XL.findAux_hit (SX x.t2) hnz hl]
+    have hsome : (SX x.t2).find x.h = some p := by rw [XImg.find_stop hfree, hat.stop (fun ho => ho.2 hl), ite_eq_right hnz]
     have hv := SideGet.get_some hsome
     have hz0 : BitVec.setWidth 32 (x.t2.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32) = 0#32 := by
       assumption
@@ -468,22 +510,21 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       · show (BitVec.setWidth 64 (BitVec.setWidth 32
           (x.t2.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = 0
         rw [hz0]; rfl
-      · show StackAt 16 (s.regs.rsp.toBitVec + 16#64)
+      · show StackAt 88 (s.regs.rsp.toBitVec + 16#64)
         rw [hsp, BitVec.sub_add_cancel]; exact hstkT
       · show (s.regs.rsp.toBitVec + 16#64).toNat % 16 = 8
         rw [hsp, BitVec.sub_add_cancel]; exact halT
     · simp only [Cells, TowerCell, T2MCells, SideCells]
-      refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left (cells16 _ dx c))) ?_
+      refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left (cells88q s.regs.rsp.toBitVec dx c))) ?_
       rw [hrcx] at hm
+      rw [region72]
       xsep hm
-    · show 0 < (SX x.t2).n - d
-      omega
+    · exact FarT2.left_pos
   ·
     have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64) (by assumption)
     have hl := XGet.XB.lo32_of_eq hdi hh (by assumption)
     rw [hsl] at hnz hl
-    have hsome : (SX x.t2).find x.h = some ((SX x.t2).walk ((SX x.t2).home x.h) d) := by
-      rw [← hfind, hnd, XGet.XL.findAux_hit (SX x.t2) hnz hl]
+    have hsome : (SX x.t2).find x.h = some p := by rw [XImg.find_stop hfree, hat.stop (fun ho => ho.2 hl), ite_eq_right hnz]
     have hv := SideGet.get_some hsome
     have hnz0 : (BitVec.setWidth 32 (x.t2.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32) == 0#32) =
       false := by assumption
@@ -505,16 +546,17 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       ?_ ?_
     · rw [res_hit he hne]; exact hval
     · rw [hsp, h14, h15, hrcx, BitVec.sub_add_cancel] at hm
+      rw [show t.regs.rsp.toBitVec - 88#64 = t.regs.rsp.toBitVec - 16#64 - 72#64 by bv_omega, region72, show t.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 16#64 + 8#64 by bv_omega]
       simp only [Cells, TowerCell, T2MCells, SideCells]
       xsep hm
 
 set_option maxHeartbeats 2000000 in
 /-- The miss head `kr_wcore_get__miss`: outside a phase the answer is `0`; inside one `r9d` = 7 and the routine
-TAIL JUMPS to `lm_get` (premise `hl`, raised to the reservation 16), so the answer is the phase memo's. -/
+TAIL JUMPS to `lm_get` (premise `hl`, raised to the reservation 88), so the answer is the phase memo's. -/
 theorem r_miss {k : Nat} (hk : XInfixAt code k)
     (hl : ConLecheX86.Prove.Kept.LmGet.lmGetC.Meets 0 (Kraken.Labels.label! "lm_get")) (x : Args) (R : SepProp)
     (ra : Int64) (t : MachineData) :
-    (cuts x R ra t).Region (wcoreGetC.Outcome 16 x R ra t) .miss := by
+    (cuts x R ra t).Region (wcoreGetC.Outcome 88 x R ra t) .miss := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hlok, hdi, hh, hnb, he, hp0, hrax, ⟨hS, hB, hM, hRb, hL, hT⟩, hrs, hstk,
     hal⟩ := hpre
@@ -534,9 +576,9 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k)
   ·
     have hN : (BitVec.ofNat 64 x.n == 0#64) = false := by assumption
     have hres : res x = x.l.get 7 x.h := res_phase he hp0 (ConLecheX86.Prove.Kept.TypeGet.n_ne hN)
-    have hl16 := Contract.Meets.mono_room hl (d' := 16) (by decide) (by decide)
+    have hl88 := Contract.Meets.mono_room hl (d' := 88) (by decide) (by decide)
     refine exit_runs (fun m hm => ?_)
-    refine hl16.use (x := ⟨x.l, x.h, 7⟩)
+    refine hl88.use (x := ⟨x.l, x.h, 7⟩)
       (R := ((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.us ∗
         (XCells s.regs.r14.toBitVec x.xt ∗ ((s.regs.r14.toBitVec + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗
         ((s.regs.r14.toBitVec + 536#64) ↦₆₄ BitVec.ofNat 64 x.n)) ∗ T2MCells s.regs.r14.toBitVec x.t2) ∗ R)
@@ -557,22 +599,17 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k)
       xent
 
 theorem wcoreGet_meets_code {k : Nat} (hk : XInfixAt code k)
-    (hx : XGet.xGetC.Meets 0 (Kraken.Labels.label! "kr_x_get"))
-    (hl : ConLecheX86.Prove.Kept.LmGet.lmGetC.Meets 0 (Kraken.Labels.label! "lm_get")) :
-    wcoreGetC.Meets 16 (Kraken.Labels.label! "kr_wcore_get") := by
+    (hx : XGet.xGetC.Meets 72 (Kraken.Labels.label! "kr_x_get"))
+    (hl : ConLecheX86.Prove.Kept.LmGet.lmGetC.Meets 0 (Kraken.Labels.label! "lm_get"))
+    (hf : farT2C.Meets 56 (Kraken.Labels.label! "kr_far_t2m")) :
+    wcoreGetC.Meets 88 (Kraken.Labels.label! "kr_wcore_get") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
-    (fun | .entry => r_entry hk hx x R ra t | .probe d c dx => r_probe hk x R ra t d c dx
+    (fun | .entry => r_entry hk hx x R ra t | .probe far p c dx => r_probe hk hf x R ra t far p c dx
          | .miss => r_miss hk hl x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk, hal⟩
     hmem
-
-theorem kr_wcore_get_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.kr_wcore_get k)
-    (hx : XGet.xGetC.Meets 0 (Kraken.Labels.label! "kr_x_get"))
-    (hl : ConLecheX86.Prove.Kept.LmGet.lmGetC.Meets 0 (Kraken.Labels.label! "lm_get")) :
-    wcoreGetC.Meets 16 (Kraken.Labels.label! "kr_wcore_get") :=
-  wcoreGet_meets_code (code_eq_text ▸ hk) hx hl
 
 end ConLecheX86.F2.Prove.Kept.WcoreGet

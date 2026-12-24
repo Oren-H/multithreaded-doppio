@@ -3,7 +3,7 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.Prove.PinsC16.ReadSpec
 import ConLecheX86.Prove.F10.Mk0
 import ConLecheX86.Prove.Store.AccGrow
-import ConLecheX86.Prove.Pins.IdnameLemmas
+import ConLecheX86.Prove.Pins.ReadSpec
 
 open Kraken.X64
 

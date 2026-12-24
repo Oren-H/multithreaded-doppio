@@ -45,7 +45,7 @@ theorem wscopedKM_of_wscoped2C (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {entry 
   have hk : KeptOKW L2 y.fe y.x.img y.x.kept y.σ := hkept.1
   have hxi : (KeptW.wb y.x.kept).toNat + 8 * ConLecheX86.Prove.Walk.aWords ≤ 2 ^ 64 := hkept.2.wfit
   have hka' : ConLecheX86.F2.Prove.View.WholeM.keptAccW M y.S y.B y.x.kept := hka
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hf : ConLecheX86.Hand.Kept.FrWsc.OK y.fe y.σ y.x.kept.mem.fr.wsc := ok_wsc (M := M) (L2 := L2) hkept
   have hfa : ConLecheX86.Hand.Kept.FrWsc.Acc y.S y.x.kept.mem.fr.wsc := acc_wsc hka'
   refine ⟨⟨y.σ.store, y.x.img, y.lim, y.lo, KeptW.gen y.x.kept, KeptW.wb y.x.kept, KeptW.walk y.x.kept,
@@ -76,7 +76,7 @@ theorem wscopedKM_of_wscoped2C (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {entry 
   ·
     refine ⟨?_, ?_, ?_, ?_, ?_, harea, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hsa.2.1
+      rw [h15]; exact hsa.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]; exact RdOK.of_wr (hsa.1.sub 56 8 (by decide))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
@@ -117,7 +117,7 @@ theorem wscopedKM_of_wscoped2C (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {entry 
           KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (Entails.sepExists_right y.φ ?_)))
       refine entails_trans ?_ (pure_intro ⟨wscopedH_run hb', hrax,
         ⟨hso, hwt, henv, hh, keptOK_T (M := M) (g := gen') (ws := ws') (f := ⟨wsc'⟩) hkept hlen' hsl' ⟨hwl', hwok'⟩⟩,
-        ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl,
+        ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl,
           ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hlen'.trans hk.walkLen.symm, rfl, rfl, rfl, rfl, rfl,
             rfl, rfl, memSame_T (k := y.x.kept) (g := gen') (ws := ws') (f := ⟨wsc'⟩) (hf.1.trans hwl'.symm)⟩⟩,
         Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩)

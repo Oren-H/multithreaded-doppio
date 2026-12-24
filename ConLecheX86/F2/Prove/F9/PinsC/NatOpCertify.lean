@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.F9.PinsC.Bridge
 import ConLecheX86.F2.Prove.F9.PinsC.NatOpCertifyModel
 import ConLecheX86.F2.Prove.F9.ArmsRead
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
@@ -22,14 +21,11 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclCells DeclRd)
 open ConLecheX86.F2.Gen.HideBV
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.NatOpCertify
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.NatOpCertify
-
-theorem code_eq_text : ConLecheX86.Prove.F9.PinsC.NatOpCertify.code = ConLecheX86.Text.F2.fn.nat_op_certify := by
-  rfl
 
 /-- The stack below the entry `rsp` of `nat_op_certify`: the area below the callees' return slot, the return slot,
 the 72-byte frame, the four pushes. -/
@@ -301,10 +297,10 @@ theorem r_subst (N : Name) (j : Nat) (σ : DS A.C) (g : A.G) (ps : List (Handle 
   obtain ⟨x1, F1, hV1, hS1, hB1, hst1, hfv1, hlo1, hrep1, hacc1, hchk1, hmk1⟩ :=
     hP.split x.S x.B σ g x.lo hkp.lo hH
   have hpins := hrep1.pins
-  have hea := slots.eqn x1.st x1.hs hpins j hkp.j7
+  have hea := slots.eqn x1.st x1.hs hpins hrep1.closed j hkp.j7
   rw [sl_dat hkp.j7, ← hkp.nN] at hea
   obtain ⟨hcount, hdecs⟩ := hea
-  have hn7 := (dec_eqnArea hpins (eqn_area (natOpNames_some hkp.j7))).1
+  have hn7 := (dec_eqnArea hpins hrep1.closed (eqn_area (natOpNames_some hkp.j7))).1
   rw [← hkp.nN] at hn7
   have hhl : x1.hs.length = 4096 := hpins.1
   have hj7 := hkp.j7
@@ -315,7 +311,7 @@ theorem r_subst (N : Name) (j : Nat) (σ : DS A.C) (g : A.G) (ps : List (Handle 
   have hwinH := words32_window (x1.S + 8192#64) x1.hs (eqnBase j) 8 (by simp only [eqnBase]; omega)
     s.regs.r12.toBitVec hr12
   have hrb : X86WP.RdOK s.regs.rbx.toBitVec 32 := by
-    rw [hbx]; exact X86WP.RdOK.of_wr (hdacc.2.1.sub (32 * x.a.k) 32 (by omega))
+    rw [hbx]; exact (hdacc.2.1.sub (32 * x.a.k) 32 (by omega))
   have hQA := hacc1 hA
   have hrH : X86WP.RdOK s.regs.r12.toBitVec 64 := by
     rw [← hr12]; exact hQA.2.2.2.1.sub (4 * eqnBase j) 64 (by rw [hhl]; simp only [eqnBase]; omega)
@@ -595,8 +591,6 @@ theorem r_subst (N : Name) (j : Nat) (σ : DS A.C) (g : A.G) (ps : List (Handle 
     · omega
 
 include hk hP hL hGS hVal hG hrec hargs hacc hal htr in
-/-- The entry: the guard, the op's EQN area, into the substitution loop. The table `nat_op_tbl` is the caller's,
-lent in the frame (`natOpXC`, route B). -/
 theorem r_entry : (cuts A x cv v hh (NatOpTblCells ∗ R) ra t).Region
     ((natOpXCR A).Outcome 0 x R ra t) .entry := by
   xenter hk
@@ -713,7 +707,8 @@ theorem r_entry : (cuts A x cv v hh (NatOpTblCells ∗ R) ra t).Region
     rw [words32RO_split tblAddr natOpWords (12 * j + 3) (by rw [natOpWords_length]; omega),
       ConLecheX86.Prove.F9.ofNat_mul4, hent]
     ac_rfl
-  xrunH hk
+  bv_hiddenK (xstep 2)
+  all_goals bv_pruneK
   ·
     xend
     exact Or.inr ⟨giveUpAt_of GiveUp.decline h14t' h15t' (by first | rfl | exact hdf | assumption) hkept,
@@ -730,7 +725,8 @@ theorem r_entry : (cuts A x cv v hh (NatOpTblCells ∗ R) ra t).Region
     obtain ⟨g', hcl, hgr, hfvg, hlog⟩ := hchk1 x1' hcs hrep1'
     simp only [sigNOG]
     rw [htblsplit]
-    xrunH hk
+    bv_hiddenK (xstep 2)
+    all_goals bv_pruneK
     obtain ⟨hS1', hB1', hst1', himg1', htv1', hV1'', henv1', he1', hhs1', hf1', hlim1', hwb1', hlo1', -⟩ := hcs
     have hr12 : x1'.S + 8192#64 + BitVec.ofNat 64 (4 * eqnBase j) =
         s.regs.r14.toBitVec + BitVec.setWidth 64 (natOpWords.getD (12 * j + 3) 0#32) := by
@@ -755,7 +751,7 @@ theorem r_entry : (cuts A x cv v hh (NatOpTblCells ∗ R) ra t).Region
     simp only [QCells, ConLecheX86.Prove.F9.PinsB.HCells, DeclCells]
     rw [X86WP.Heap.WordList.words32_cell (x1'.S + 8192#64) x1'.hs (eqnBase j) hlen, hr12,
       show x.S + 1080#64 = s.regs.r14.toBitVec + 1080#64 by rw [h14S]]
-    have hea := slots.eqn x1'.st x1'.hs hrep1'.pins j hj7
+    have hea := slots.eqn x1'.st x1'.hs hrep1'.pins hrep1'.closed j hj7
     rw [sl_dat hj7] at hea
     obtain ⟨hcount, -⟩ := hea
     have hguard : guardM A.C (fvxR A x) (.defnInfo cv v hh) (natOpNames.getD j Name.anonymous) cv.name
@@ -842,17 +838,5 @@ theorem natOpCertify_meets_code {k : Nat} (T : Tables2) (hk : XInfixAt ConLecheX
         (r_cert hk hK hFL hD x cv v hh hrec (NatOpTblCells ∗ R) ra t hargs hacc hal N j σ1 σ g ps e fw)
         (fun _ h => amXC_outcomeR A h))
     .entry rfl ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal⟩ hmem
-
-theorem nat_op_certify_meets_f2 {k : Nat} (T : Tables2)
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.nat_op_certify k)
-    (hK : ∀ wk V ci, A.K.natOpArmH wk V ci = NatPins.natOpArmHF2 A.C V ci ci.cv.name)
-    (hP : PinsCIR A T) (hL : CoreLaws A.C) (hFL : FvLiftQ A) (hGS : GuardSpec A.C T)
-    (hVal : ∀ x : AArgsR A RecK, RecOKR A x.d x.σ x.a → ∀ cv v hh, x.a.r = .defnDecl cv v hh →
-      ((stOR A x.σ).decodeE v).isSome)
-    (hG : (natOpGuardC T).Meets 0 (Kraken.Labels.label! "nat_op_guard"))
-    (hS : (substConst0C T).Meets 0 (Kraken.Labels.label! "subst_const0"))
-    (hD : (defeqDCR A).Meets 0 (Kraken.Labels.label! "defeq")) :
-    (natOpXCR A).Meets 0 (Kraken.Labels.label! "nat_op_certify") :=
-  natOpCertify_meets_code A T (code_eq_text ▸ hk) hK hP hL hFL hGS hVal hG hS hD
 
 end ConLecheX86.F2.Prove.F9.PinsC.NatOpCertify

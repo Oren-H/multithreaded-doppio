@@ -71,7 +71,7 @@ theorem KOKL.freshFor {s s' : RState} (h : KOKL P env fe s) {k : Handle} {e : Ex
       s'.store = { s.store with res := s'.store.res } ∧ Store.Ext s.store s'.store ∧
       (∀ x, s.store.resBit x = true → s'.store.resBit x = true) := by
   obtain ⟨hK, he, hm, hx, hb⟩ := h.toKOK.freshFor hd hr
-  exact ⟨h.frame hK (by rw [he]) (by rw [he]) hx (by rw [he]), he, hm, hx, hb⟩
+  exact ⟨h.frame hK (by rw [he]) (by rw [he]) hx (by rw [he]; rfl), he, hm, hx, hb⟩
 
 /-! ## Run equations -/
 
@@ -193,20 +193,20 @@ theorem memoU_not_kept (fe : EnvV) (eager : Bool) (sl : Slot) (body : Nat → Ha
 /-- **The defeq probe's answer** at a state: the lasting entries; on a miss in a phase, unless both keys' R bits are
 set, the entries of the current generation. -/
 @[expose] def probeBVal (fe : EnvV) (eager : Bool) (a b : Handle) (s : RState) : Option Bool :=
-  match ((s.memos eager).defeq).get? (a, b) with
+  match (((s.memos eager).defeq).get? (a, b)).or (s.getF eager false (a, b)) with
   | some r => some r
   | none =>
     if !fe.ovl.isEmpty && !(s.store.resBit a && s.store.resBit b) then s.getP eager (a, b) else none
 
 theorem probeB_run (fe : EnvV) (eager : Bool) (a b : Handle) (s₀ : RState) :
     probeB fe eager a b s₀ = .ok (probeBVal fe eager a b s₀, s₀) := by
-  show (match ((s₀.memos eager).defeq).get? (a, b) with
+  show (match (((s₀.memos eager).defeq).get? (a, b)).or (s₀.getF eager false (a, b)) with
       | some r => (pure (some r) : RM (Option Bool))
       | none =>
         if !fe.ovl.isEmpty && !(s₀.store.resBit a && s₀.store.resBit b) then pure (s₀.getP eager (a, b))
         else pure none) s₀ = _
   unfold probeBVal
-  cases ((s₀.memos eager).defeq).get? (a, b) with
+  cases (((s₀.memos eager).defeq).get? (a, b)).or (s₀.getF eager false (a, b)) with
   | some r => rfl
   | none =>
     dsimp only
@@ -221,6 +221,7 @@ theorem memoB_run (fe : EnvV) (eager : Bool) (body : Nat → Handle → Handle �
       | none =>
         match body d a b s₀ with
         | .ok (r, s₁) =>
+          if s₀.store.resBit a && s₀.store.resBit b && s₀.hm.w.mqPlace == -1 then .ok (r, s₁.putBRaw eager (a, b) r) else
           match s₁.freshFor fe a with
           | none => .error .exhausted
           | some s₂ =>
@@ -233,26 +234,33 @@ theorem memoB_run (fe : EnvV) (eager : Bool) (body : Nat → Handle → Handle �
   show (if (a == b) = true then pure true else
     StateT.bind (probeB fe eager a b) (fun o => match o with
         | some r => pure r
-        | none => StateT.bind (body d a b) fun r =>
-            StateT.bind (putBM fe eager a b r) fun _ => pure r) : RM Bool) s₀ = _
+        | none => StateT.bind get fun s => StateT.bind (body d a b) fun r =>
+            if (s.store.resBit a && s.store.resBit b && s.hm.w.mqPlace == -1) = true then StateT.bind (modify fun s => s.putBRaw eager (a, b) r) fun _ => pure r
+            else StateT.bind (putBM fe eager a b r) fun _ => pure r) : RM Bool) s₀ = _
   cases (a == b)
   case true => rfl
   show StateT.bind (probeB fe eager a b) (fun o => match o with
         | some r => pure r
-        | none => StateT.bind (body d a b) fun r =>
-            StateT.bind (putBM fe eager a b r) fun _ => pure r) s₀ = _
+        | none => StateT.bind get fun s => StateT.bind (body d a b) fun r =>
+            if (s.store.resBit a && s.store.resBit b && s.hm.w.mqPlace == -1) = true then StateT.bind (modify fun s => s.putBRaw eager (a, b) r) fun _ => pure r
+            else StateT.bind (putBM fe eager a b r) fun _ => pure r) s₀ = _
   unfold StateT.bind
   rw [probeB_run]
   dsimp only
   cases probeBVal fe eager a b s₀ with
   | some r => rfl
   | none =>
-    show StateT.bind (body d a b) (fun r => StateT.bind (putBM fe eager a b r) fun _ => pure r) s₀ = _
+    show StateT.bind (body d a b) (fun r => if (s₀.store.resBit a && s₀.store.resBit b && s₀.hm.w.mqPlace == -1) = true then StateT.bind (modify fun s => s.putBRaw eager (a, b) r) fun _ => pure r
+      else StateT.bind (putBM fe eager a b r) fun _ => pure r) s₀ = _
     unfold StateT.bind
     cases body d a b s₀ with
     | error e => rfl
     | ok p =>
       obtain ⟨r, s₁⟩ := p
+      show (if (s₀.store.resBit a && s₀.store.resBit b && s₀.hm.w.mqPlace == -1) = true then StateT.bind (modify fun s => s.putBRaw eager (a, b) r) fun _ => pure r
+        else StateT.bind (putBM fe eager a b r) fun _ => pure r) s₁ = _
+      cases (s₀.store.resBit a && s₀.store.resBit b && s₀.hm.w.mqPlace == -1)
+      case true => rfl
       show StateT.bind (putBM fe eager a b r) (fun _ => pure r) s₁ = _
       unfold StateT.bind
       rw [putBM_run]
@@ -277,12 +285,12 @@ theorem storeChainFH_run (fe : EnvV) (eager cheap : Bool) (pend pendC : List Han
 
 /-- **The unary memo wrapper meets the body's triple** (a miss: the body, the refresh at the key, the
 policy put). -/
-theorem memoU_step (henv : EnvWF env) {eager : Bool} {sl : Slot}
-    {body : Nat → Handle → RM Handle} (hbody : BodySpec P env fe body (sl.op eager env)) :
+theorem memoU_stepS (henv : EnvWF env) {eager : Bool} {sl : Slot}
+    {body : Nat → Handle → RM Handle} (hbody : BodySpecS P env fe eager sl body) :
     BodySpec P env fe (memoU fe eager sl body) (sl.op eager env) := by
   intro s₀ d i e hs hi hw
   cases hk : sl.kept eager
-  · rw [memoU_not_kept fe eager sl body d i hk]; exact hbody s₀ d i e hs hi hw
+  · rw [memoU_not_kept fe eager sl body d i hk]; exact hbody.body s₀ d i e hs hi hw
   refine triple_iff_run.mpr fun r s' hr => ?_
   rw [memoU_run fe eager sl body d i s₀ hk] at hr
   cases hp : probeVal fe eager sl i s₀ with
@@ -294,7 +302,7 @@ theorem memoU_step (henv : EnvWF env) {eager : Bool} {sl : Slot}
     ·
       rename_i r₁ hl
       cases hp
-      obtain ⟨a, b, ha, hb, -, hop⟩ := (hs.memos eager).slot sl i _ hl
+      obtain ⟨a, b, ha, hb, -, hop⟩ := (hs.memos eager).slotAt sl i _ hl
       rw [hi] at ha; cases ha
       have hrun := hop d hw.to_wscopedB
       exact ⟨hs, Store.Ext.refl _, b, hb, Slot.ws henv sl hrun hw, hrun⟩
@@ -312,7 +320,7 @@ theorem memoU_step (henv : EnvWF env) {eager : Bool} {sl : Slot}
     | ok p =>
       obtain ⟨r₁, s₁⟩ := p
       simp only [hb₁] at hr
-      obtain ⟨hs₁, hx₁, v, hv, hwv, hrun⟩ :=
+      obtain ⟨hs₁, hx₁, ⟨v, hv, hwv, hrun⟩, hct⟩ :=
         triple_iff_run.mp (hbody s₀ d i e hs hi hw) r₁ s₁ hb₁
       have hi₁ : s₁.store.decodeE i = some e := decodeE_ext hx₁ hi
       cases hf : s₁.freshFor fe i with
@@ -323,10 +331,14 @@ theorem memoU_step (henv : EnvWF env) {eager : Bool} {sl : Slot}
         obtain ⟨hs₂, -, -, hx₂, -⟩ := hs₁.freshFor hi₁ hf
         have hi₂ := decodeE_ext hx₂ hi₁
         have hv₂ := decodeE_ext hx₂ hv
-        refine ⟨hs₂.putU hi₂ hv₂ (fun d' hd' => ?_), ?_, ?_⟩
+        refine ⟨hs₂.putU henv hi₂ hv₂ hw (fun d' hd' => ?_) (hct.ext hx₂), ?_, ?_⟩
         · rw [Slot.depth_inv henv sl hd' hw.to_wscopedB]; exact hrun
         · rw [RState.store_putU]; exact hx₁.trans hx₂
         · rw [RState.store_putU]; exact ⟨v, hv₂, hwv, hrun⟩
+
+/-- The same at a slot that asks nothing beside the answer. -/
+theorem memoU_step (henv : EnvWF env) {eager : Bool} {sl : Slot} {body : Nat → Handle → RM Handle} (hbody : BodySpec P env fe body (sl.op eager env))
+    (hsl : sl ≠ .whnf := by decide) : BodySpec P env fe (memoU fe eager sl body) (sl.op eager env) := memoU_stepS henv (hbody.slot hsl)
 
 /-- **The defeq memo wrapper meets the body's triple** (a miss: the body, the refresh at `a`, on a
 set bit the refresh at `b`, the policy put). -/
@@ -359,16 +371,18 @@ theorem memoB_step (henv : EnvWF env) {eager : Bool}
     ·
       rename_i r₁ hl'
       cases hl
-      obtain ⟨ea, eb, ha, hb, -, -, hop⟩ := (hs.memos eager).defeq i j _ hl'
+      obtain ⟨ea, eb, ha, hb, -, -, hop⟩ := (hs.toKOK.memos eager).lasting (RState.lasting_look hl') s₀.store.ctx
+      change s₀.store.decodeE i = some ea at ha
+      change s₀.store.decodeE j = some eb at hb
       rw [hi] at ha; cases ha
       rw [hj] at hb; cases hb
-      exact ⟨hs, Store.Ext.refl _, hop d hwa.to_wscopedB hwb.to_wscopedB⟩
+      exact ⟨hs, Store.Ext.refl _, hop.1 (fun h => hij (beq_iff_eq.mpr h)) d hwa.to_wscopedB hwb.to_wscopedB⟩
     ·
       split at hl
       · obtain ⟨ea, eb, ha, hb, hop⟩ := hs.lok.getP hl
         rw [hi] at ha; cases ha
         rw [hj] at hb; cases hb
-        exact ⟨hs, Store.Ext.refl _, hop d hwa.to_wscopedB hwb.to_wscopedB⟩
+        exact ⟨hs, Store.Ext.refl _, hop.1 (fun h => hij (beq_iff_eq.mpr h)) d hwa.to_wscopedB hwb.to_wscopedB⟩
       · cases hl
   | none =>
     simp only [hl] at hr
@@ -382,6 +396,16 @@ theorem memoB_step (henv : EnvWF env) {eager : Bool}
       have hop : ∀ d', Expr.wscopedB d' a = true → Expr.wscopedB d' b = true →
           isDefEqCore .verified eager env d' a b = .ok r₁ := fun d' ha' hb' => by
         rw [isDefEqCore_depth_inv henv ha' hb' hwa.to_wscopedB hwb.to_wscopedB]; exact hrun
+      by_cases hclear : (s₀.store.resBit i && s₀.store.resBit j && s₀.hm.w.mqPlace == -1) = true
+      ·
+        rw [ite_eq_left hclear] at hr
+        simp only [Except.ok.injEq, Prod.mk.injEq] at hr
+        obtain ⟨rfl, rfl⟩ := hr
+        simp only [Bool.and_eq_true] at hclear
+        refine ⟨hs₁.putClear henv (decodeE_ext hx₁ hi) (decodeE_ext hx₁ hj) (hs.toKOK.res_of_bit hclear.1.1 hi) (hs.toKOK.res_of_bit hclear.1.2 hj) hwa hwb ?_, ?_, hrun⟩
+        · exact ⟨fun _ => hop, fun h => absurd (beq_iff_eq.mpr h) hij⟩
+        · rw [RState.store_putBRaw]; exact hx₁
+      rw [ite_eq_right hclear] at hr
       cases hf : s₁.freshFor fe i with
       | none => simp only [hf] at hr; cases hr
       | some s₂ =>
@@ -396,16 +420,16 @@ theorem memoB_step (henv : EnvWF env) {eager : Bool}
             obtain ⟨rfl, rfl⟩ := hr
             obtain ⟨hs₃, -, -, hx₃, -⟩ := hs₂.freshFor (decodeE_ext hx₁₂ hj) hg
             have hx₁₃ := hx₁₂.trans hx₃
-            refine ⟨hs₃.putB (decodeE_ext hx₁₃ hi) (decodeE_ext hx₁₃ hj) hop, ?_, hrun⟩
+            refine ⟨hs₃.putB henv (decodeE_ext hx₁₃ hi) (decodeE_ext hx₁₃ hj) hwa hwb ⟨fun _ => hop, fun h => absurd (beq_iff_eq.mpr h) hij⟩, ?_, hrun⟩
             rw [RState.store_putB]; exact hx₁₃
         · simp only [Except.ok.injEq, Prod.mk.injEq] at hr
           obtain ⟨rfl, rfl⟩ := hr
-          refine ⟨hs₂.putB (decodeE_ext hx₁₂ hi) (decodeE_ext hx₁₂ hj) hop, ?_, hrun⟩
+          refine ⟨hs₂.putB henv (decodeE_ext hx₁₂ hi) (decodeE_ext hx₁₂ hj) hwa hwb ⟨fun _ => hop, fun h => absurd (beq_iff_eq.mpr h) hij⟩, ?_, hrun⟩
           rw [RState.store_putB]; exact hx₁₂
 
 /-- **The whnf slot**: easy cases answer themselves before the memo (con-leche `whnfI`). -/
 theorem whnfSlot_step (henv : EnvWF env) {eager : Bool} {body : Nat → Handle → RM Handle}
-    (hbody : BodySpec P env fe body (whnf .verified eager env)) :
+    (hbody : BodySpecS P env fe eager .whnf body) :
     BodySpec P env fe (fun d i => do
         if (← get).store.isWhnfEasy i then pure i
         else memoU fe eager .whnf body d i) (whnf .verified eager env) := by
@@ -420,15 +444,15 @@ theorem whnfSlot_step (henv : EnvWF env) {eager : Bool} {body : Nat → Handle �
     have heasy := Store.isWhnfEasy_decodeE hi he
     exact ⟨hs, Store.Ext.refl _, e, hi, hw, Cached.whnf_easy (mode := .verified) (eager := eager)
       (env := env) (d := d) heasy⟩
-  · exact triple_iff_run.mp (memoU_step henv (sl := .whnf) hbody s₀ d i e hs hi hw) r s' hr
+  · exact triple_iff_run.mp (memoU_stepS henv (sl := .whnf) hbody s₀ d i e hs hi hw) r s' hr
 
 /-! ## The chain store with the refresh (the machine's `kr_wcore_put` per key) -/
 
 /-- The chain's loop: every key refreshed and put, in order, keeps `KOK`; the store changes only in
 `res` and grows. -/
-theorem KOK.forM_putUM {eager : Bool} {v : Handle} {b : Expr} :
+theorem KOK.forM_putUM (henv : EnvWF env) {eager : Bool} {v : Handle} {b : Expr} :
     ∀ {pend : List Handle} {s s' : RState}, KOK P env fe s → s.store.decodeE v = some b →
-      (∀ k ∈ pend, ∃ a, s.store.decodeE k = some a ∧
+      (∀ k ∈ pend, ∃ a, s.store.decodeE k = some a ∧ (∃ d, Expr.WScoped d a) ∧
         ∀ d, Expr.wscopedB d a = true → whnfCore .verified eager env d a = .ok b) →
       (pend.forM fun k => putUM fe eager .whnfCore k v) s = .ok ((), s') →
       KOK P env fe s' ∧ s'.store = { s.store with res := s'.store.res } ∧ Store.Ext s.store s'.store
@@ -441,7 +465,7 @@ theorem KOK.forM_putUM {eager : Bool} {v : Handle} {b : Expr} :
       .ok ((), s') at hr
     obtain ⟨u, s₁, h1, h2⟩ := rm_bind_run hr
     rw [putUM_run] at h1
-    obtain ⟨a, ha, hop⟩ := hp k List.mem_cons_self
+    obtain ⟨a, ha, ⟨d₀, hw⟩, hop⟩ := hp k List.mem_cons_self
     cases hf : s.freshFor fe k with
     | none => simp only [hf] at h1; cases h1
     | some s₂ =>
@@ -449,21 +473,21 @@ theorem KOK.forM_putUM {eager : Bool} {v : Handle} {b : Expr} :
       obtain ⟨-, rfl⟩ := h1
       obtain ⟨hs₂, -, hm₂, hx₂, -⟩ := h.freshFor ha hf
       have hs₁ : KOK P env fe (s₂.putU fe eager .whnfCore k v) :=
-        hs₂.putU (decodeE_ext hx₂ ha) (decodeE_ext hx₂ hv) hop
+        hs₂.putU henv (decodeE_ext hx₂ ha) (decodeE_ext hx₂ hv) hw hop
       have hst := RState.store_putU s₂ fe eager .whnfCore k v
-      obtain ⟨hs', hm', hx'⟩ := KOK.forM_putUM hs₁ (by rw [hst]; exact decodeE_ext hx₂ hv)
+      obtain ⟨hs', hm', hx'⟩ := KOK.forM_putUM henv hs₁ (by rw [hst]; exact decodeE_ext hx₂ hv)
         (fun k' hk' => by
-          obtain ⟨a', ha', hop'⟩ := hp k' (List.mem_cons_of_mem k hk')
-          exact ⟨a', by rw [hst]; exact decodeE_ext hx₂ ha', hop'⟩) h2
+          obtain ⟨a', ha', hw', hop'⟩ := hp k' (List.mem_cons_of_mem k hk')
+          exact ⟨a', by rw [hst]; exact decodeE_ext hx₂ ha', hw', hop'⟩) h2
       rw [hst] at hm' hx'
       refine ⟨hs', ?_, hx₂.trans hx'⟩
       rw [hm', hm₂]
 
 /-- **A finished chain with the refresh keeps `KOK`**: every key backed by the chain's answer; the
 store changes only in `res` and grows. -/
-theorem KOK.storeChainF {s s' : RState} (h : KOK P env fe s) {eager cheap : Bool}
+theorem KOK.storeChainF {s s' : RState} (h : KOK P env fe s) (henv : EnvWF env) {eager cheap : Bool}
     {pend pendC : List Handle} {v : Handle} {b : Expr} (hv : s.store.decodeE v = some b)
-    (hp : ∀ k ∈ pend, ∃ a, s.store.decodeE k = some a ∧
+    (hp : ∀ k ∈ pend, ∃ a, s.store.decodeE k = some a ∧ (∃ d, Expr.WScoped d a) ∧
       ∀ d, Expr.wscopedB d a = true → whnfCore .verified eager env d a = .ok b)
     (hr : storeChainFH fe eager cheap pend pendC v s = .ok ((), s')) :
     KOK P env fe s' ∧ s'.store = { s.store with res := s'.store.res } ∧
@@ -472,15 +496,15 @@ theorem KOK.storeChainF {s s' : RState} (h : KOK P env fe s) {eager cheap : Bool
   split at hr
   · cases hr
     exact ⟨h, rfl, Store.Ext.refl _⟩
-  · exact KOK.forM_putUM h hv hp hr
+  · exact KOK.forM_putUM henv h hv hp hr
 
 /-! ### The same over `KOKL` -/
 
 /-- The chain's loop: every key refreshed and put, in order, keeps `KOK`; the store changes only in
 `res` and grows. -/
-theorem KOKL.forM_putUM {eager : Bool} {v : Handle} {b : Expr} :
+theorem KOKL.forM_putUM (henv : EnvWF env) {eager : Bool} {v : Handle} {b : Expr} :
     ∀ {pend : List Handle} {s s' : RState}, KOKL P env fe s → s.store.decodeE v = some b →
-      (∀ k ∈ pend, ∃ a, s.store.decodeE k = some a ∧
+      (∀ k ∈ pend, ∃ a, s.store.decodeE k = some a ∧ (∃ d, Expr.WScoped d a) ∧
         ∀ d, Expr.wscopedB d a = true → whnfCore .verified eager env d a = .ok b) →
       (pend.forM fun k => putUM fe eager .whnfCore k v) s = .ok ((), s') →
       KOKL P env fe s' ∧ s'.store = { s.store with res := s'.store.res } ∧ Store.Ext s.store s'.store
@@ -493,7 +517,7 @@ theorem KOKL.forM_putUM {eager : Bool} {v : Handle} {b : Expr} :
       .ok ((), s') at hr
     obtain ⟨u, s₁, h1, h2⟩ := rm_bind_run hr
     rw [putUM_run] at h1
-    obtain ⟨a, ha, hop⟩ := hp k List.mem_cons_self
+    obtain ⟨a, ha, ⟨d₀, hw⟩, hop⟩ := hp k List.mem_cons_self
     cases hf : s.freshFor fe k with
     | none => simp only [hf] at h1; cases h1
     | some s₂ =>
@@ -501,21 +525,21 @@ theorem KOKL.forM_putUM {eager : Bool} {v : Handle} {b : Expr} :
       obtain ⟨-, rfl⟩ := h1
       obtain ⟨hs₂, -, hm₂, hx₂, -⟩ := h.freshFor ha hf
       have hs₁ : KOKL P env fe (s₂.putU fe eager .whnfCore k v) :=
-        hs₂.putU (decodeE_ext hx₂ ha) (decodeE_ext hx₂ hv) hop
+        hs₂.putU henv (decodeE_ext hx₂ ha) (decodeE_ext hx₂ hv) hw hop
       have hst := RState.store_putU s₂ fe eager .whnfCore k v
-      obtain ⟨hs', hm', hx'⟩ := KOKL.forM_putUM hs₁ (by rw [hst]; exact decodeE_ext hx₂ hv)
+      obtain ⟨hs', hm', hx'⟩ := KOKL.forM_putUM henv hs₁ (by rw [hst]; exact decodeE_ext hx₂ hv)
         (fun k' hk' => by
-          obtain ⟨a', ha', hop'⟩ := hp k' (List.mem_cons_of_mem k hk')
-          exact ⟨a', by rw [hst]; exact decodeE_ext hx₂ ha', hop'⟩) h2
+          obtain ⟨a', ha', hw', hop'⟩ := hp k' (List.mem_cons_of_mem k hk')
+          exact ⟨a', by rw [hst]; exact decodeE_ext hx₂ ha', hw', hop'⟩) h2
       rw [hst] at hm' hx'
       refine ⟨hs', ?_, hx₂.trans hx'⟩
       rw [hm', hm₂]
 
 /-- **A finished chain with the refresh keeps `KOK`**: every key backed by the chain's answer; the
 store changes only in `res` and grows. -/
-theorem KOKL.storeChainF {s s' : RState} (h : KOKL P env fe s) {eager cheap : Bool}
+theorem KOKL.storeChainF {s s' : RState} (h : KOKL P env fe s) (henv : EnvWF env) {eager cheap : Bool}
     {pend pendC : List Handle} {v : Handle} {b : Expr} (hv : s.store.decodeE v = some b)
-    (hp : ∀ k ∈ pend, ∃ a, s.store.decodeE k = some a ∧
+    (hp : ∀ k ∈ pend, ∃ a, s.store.decodeE k = some a ∧ (∃ d, Expr.WScoped d a) ∧
       ∀ d, Expr.wscopedB d a = true → whnfCore .verified eager env d a = .ok b)
     (hr : storeChainFH fe eager cheap pend pendC v s = .ok ((), s')) :
     KOKL P env fe s' ∧ s'.store = { s.store with res := s'.store.res } ∧
@@ -524,6 +548,6 @@ theorem KOKL.storeChainF {s s' : RState} (h : KOKL P env fe s) {eager cheap : Bo
   split at hr
   · cases hr
     exact ⟨h, rfl, Store.Ext.refl _⟩
-  · exact KOKL.forM_putUM h hv hp hr
+  · exact KOKL.forM_putUM henv h hv hp hr
 
 end ConLecheX86.Link

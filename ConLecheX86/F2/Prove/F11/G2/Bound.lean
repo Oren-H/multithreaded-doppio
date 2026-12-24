@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F11.G2.Forms
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KFacts
 import X86WP.Loop.Tactic
@@ -37,8 +36,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.G2
 open_if_ns ConLecheX86.F2.Prove.F11.G2
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
-theorem code_eq_text : ConLecheX86.Prove.F11.G2.Bound.code = ConLecheX86.Text.F2.fn.ib_check_bound := by rfl
-
 /-! ## Small facts -/
 
 /-- `m ⊨ anyHeap ∗ R` from `h : m ⊨ A₁ ∗ (A₂ ∗ (… ∗ R))`. -/
@@ -47,7 +44,7 @@ macro_rules
   | `(tactic| xdropB $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-- `checkBlockBound` at a bounded block is the constructors' check at the block taken as no proposition. -/

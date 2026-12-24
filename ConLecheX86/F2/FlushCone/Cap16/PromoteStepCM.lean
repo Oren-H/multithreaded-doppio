@@ -22,9 +22,9 @@ namespace ConLecheX86.F2.Prove.Cap16.PartStep
 /-- The nodes below `P` agreeing give the decodes below `P` kept. -/
 theorem decKept_of_agree {st st' : Store} {P : Nat} (hwf : st.WF) (hag : NodesAgree st st' P) :
     ConLecheX86.Link.Kept.DecKept st st' (fun h => decide (h < P)) := by
-  refine ⟨fun h x hK hd => ?_, fun h x hK hd => ?_, fun h x hK hd => ?_, fun h x hK hd => ?_⟩
+  refine ⟨hag.2, fun G h x hK hd => ?_, fun h x hK hd => ?_, fun h x hK hd => ?_, fun h x hK hd => ?_⟩
   · have hh : h < P := by simpa using hK
-    rw [decodeE_below hwf hag hh]; exact hd
+    rw [decodeE_below (st := st.withCtx G) (st' := st'.withCtx G) (ConLecheX86.Link.wf_withCtx hwf G) ⟨hag.1, rfl⟩ hh]; exact hd
   · have hh : h < P := by simpa using hK
     rw [decodeN_below hwf hag hh]; exact hd
   · have hh : h < P := by simpa using hK
@@ -48,8 +48,7 @@ theorem flSem_after (hD5 : D5Env) {L2 : Lim2} {σ : St L2} {P Z : Nat} {st2 : St
     (ht : ∀ t ∈ σ.env.tables.toList, ∀ x ∈ t.hs, roots x)
     (hroots : ∀ r, roots r → r < Z → r < P)
     (hinv : InvW σ → InvW (afterSt σ P st2 rho)) : FlSemW σ (afterSt σ P st2 rho) := by
-  intro hI
-  refine ⟨hinv hI, ?_, rfl⟩
+  refine ⟨rfl, fun hI => ⟨hinv hI, ?_, rfl⟩⟩
   obtain ⟨E0, hB⟩ := hI
   have hdec : σ.env.decode σ.rs.store = some E0 := hB.dec
   have h' := hD5 σ.env σ.rs.store st2 Z P rho roots hc ht hden (decKept_of_agree hwf hlow) hroots E0 hdec
@@ -84,13 +83,13 @@ theorem keepTiled_after {σ : St L2} {g : DG (theOuterCM F11 Front M Lw)} {st2 :
     (hoff : ∀ (k o : Nat), w.env.off[k]? = some o → o < w.env.et)
     (hhs : w.hs = g.w.hs) (hedge : ConLecheX86.Model.Store.TopEdgeZ2 st2 w.img.us)
     (hpb : ConLecheX86.Model.Store.PadsBelow st2 w.img.us st2.top)
-    (hrm : ConLecheX86.Prove.Store.RoomAt st2 st2.top g.o.2.scrBase.toNat) :
+    (hrm : ConLecheX86.Prove.Store.RoomAt st2 st2.top g.o.2.scrBase.toNat) (hfl : w.img.fl ≤ st2.top) :
     KeepW (capViewCM F11 Front M Lw) σ g (afterSt σ g.o.2.promoTop.toNat st2 rho) (afterG g w st2.top) ∧
       ConLecheX86.F2.Prove.F9.FlushInst.TiledW4 (capViewCM F11 Front M Lw) (afterSt σ g.o.2.promoTop.toNat st2 rho)
         (afterG g w st2.top) := by
   have hsr : g.o.2.scrBase.toNat + 2 ≤ g.o.2.arenaEnd.toNat := hT.sb_room
   obtain ⟨_h1, h2, _h3, h4, _h5, h6, h7, _h8, _h9, h10, _h11, _h12, _h13, _h14, _h15, _h16, _h17,
-    h18, h19, h20⟩ := hT
+    h18, h19, h20⟩ := hT.toTiledB
   have h2' : 1 ≤ g.o.2.promoTop.toNat := h2
   have h4' : g.o.2.scrBase.toNat ≤ 2 ^ 32 := h4
   have hlt : st2.top < 2 ^ 64 := by omega
@@ -111,7 +110,7 @@ theorem keepTiled_after {σ : St L2} {g : DG (theOuterCM F11 Front M Lw)} {st2 :
     unfold ConLecheX86.F2.Prove.F9.FlushInst.scanW
     rw [hd, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
     exact Nat.mul_div_cancel_left _ (by decide)
-  refine ⟨⟨?_, ?_, ?_, hsem⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨⟨?_, ?_, ?_, hsem⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hpt', hpt]; exact hgrow
   · rw [afterSt_store, hpt]; exact decKept_of_agree hwf hag
   · intro h hh
@@ -151,7 +150,7 @@ theorem keepTiled_after {σ : St L2} {g : DG (theOuterCM F11 Front M Lw)} {st2 :
   ·
     rw [afterSt_store]
     exact ⟨(decKept_of_agree hwf hag).n _ _ (by simp only [decide_eq_true_eq]; exact h6.2.1) h19.anon,
-      (decKept_of_agree hwf hag).l _ _ (by simp only [decide_eq_true_eq]; exact h6.2.2) h19.lzero⟩
+      (decKept_of_agree hwf hag).l _ _ (by simp only [decide_eq_true_eq]; exact h6.2.2) h19.lzero, hag.2.trans h19.ctx⟩
   ·
     have h20' : ConLecheX86.Prove.F9.PinsLow w.hs g.o.2.promoTop.toNat := by
       rw [hhs]; exact h20
@@ -168,6 +167,10 @@ theorem keepTiled_after {σ : St L2} {g : DG (theOuterCM F11 Front M Lw)} {st2 :
     exact hrm
   ·
     exact hsr
+  ·
+    rw [hpt']; exact hfl
+  ·
+    exact ConLecheX86.Link.RState.second_of_empty rfl
 
 end
 

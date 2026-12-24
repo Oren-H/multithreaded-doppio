@@ -1,7 +1,7 @@
 import ConLecheX86.Prove.F11.Records
-import ConLecheX86Text.F11G4_1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -68,9 +68,6 @@ def rkCode : Program := rk0 ++ rk1
 
 /-- The file's text: `ib_rec_k_expected`'s blocks, then `ib_block_nested_bit`'s. -/
 def code : Program := rk0 ++ rk1 ++ nb0 ++ nb1 ++ nb2 ++ nb3
-
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F11G4_1.fn.ib_rec_k_expected := by rfl
 
 theorem code_split : code = rkCode ++ nbCode := by
   simp only [code, rkCode, nbCode, List.append_assoc]
@@ -283,11 +280,5 @@ end ConLecheX86.Prove.F11.RecK
 
 namespace ConLecheX86.Prove.F11.RecK
 variable [XHost]
-
-/-- **`ib_block_nested_bit` meets `nbC`**, at its place in the reader's reading of the pinned file. -/
-theorem ib_block_nested_bit_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F11G4_1.fn.ib_rec_k_expected k) :
-    nbC.Meets 0 (Kraken.Labels.label! "ib_block_nested_bit") :=
-  nb_meets_code (XInfixAt.append_right (a := rkCode) (code_split ▸ code_eq_text ▸ hk))
 
 end ConLecheX86.Prove.F11.RecK

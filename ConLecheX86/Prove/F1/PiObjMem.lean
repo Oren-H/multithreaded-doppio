@@ -25,37 +25,7 @@ theorem split8 (q : BitVec 64) (a d : Nat) (hd : 8 ≤ d) (h : d < 2 ^ 64) :
         memRegion (q - BitVec.ofNat 64 (a + 8) - BitVec.ofNat 64 (d - 8)) (d - 8) := by
   rw [X86WP.region_top_split (r := q - BitVec.ofNat 64 a) (n := 8) hd h, addr_sub q a 8]
 
-theorem grantO_lt (r : Nat) (q : BitVec 64) (hd : dObj r < 2 ^ 64) :
-    memRegion (q - BitVec.ofNat 64 (dObj r)) (dObj r) =
-      memRegion (q - 8#64) 8 ∗ (memRegion (q - 16#64) 8 ∗ (memRegion (q - 24#64) 8 ∗
-        (memRegion (q - 32#64) 8 ∗ (memRegion (q - 40#64) 8 ∗ (memRegion (q - 48#64) 8 ∗
-        memRegion (q - 48#64 - BitVec.ofNat 64 (dIn r)) (dIn r)))))) := by
-  have hdo : dObj r = 80 + 96 * r := rfl
-  have e0 : q - BitVec.ofNat 64 (dObj r) = q - BitVec.ofNat 64 0 - BitVec.ofNat 64 (dObj r) := by
-    rw [addr_sub, Nat.zero_add]
-  rw [e0, split8 q 0 (dObj r) (by omega) hd, split8 q (0 + 8) (dObj r - 8) (by omega) (by omega),
-    split8 q (0 + 8 + 8) (dObj r - 8 - 8) (by omega) (by omega),
-    split8 q (0 + 8 + 8 + 8) (dObj r - 8 - 8 - 8) (by omega) (by omega),
-    split8 q (0 + 8 + 8 + 8 + 8) (dObj r - 8 - 8 - 8 - 8) (by omega) (by omega),
-    split8 q (0 + 8 + 8 + 8 + 8 + 8) (dObj r - 8 - 8 - 8 - 8 - 8) (by omega) (by omega),
-    show dObj r - 8 - 8 - 8 - 8 - 8 - 8 = dIn r by simp only [hdo, dIn]; omega]
-
-theorem grantNl_lt (r : Nat) (q : BitVec 64) (hd : dIn r < 2 ^ 64) :
-    memRegion (q - 8#64 - BitVec.ofNat 64 (dIn r)) (dIn r) =
-      memRegion (q - 8#64 - BitVec.ofNat 64 32) 32 ∗
-        memRegion (q - 8#64 - BitVec.ofNat 64 32 - BitVec.ofNat 64 (96 * r)) (96 * r) := by
-  have hdi : dIn r = 32 + 96 * r := rfl
-  rw [X86WP.region_top_split (r := q - 8#64) (n := 32) (by omega) hd, show dIn r - 32 = 96 * r by omega]
-
 variable [XHost]
-
-/-- The slot's word given up as a region. -/
-theorem fmem_slot (r : Nat) (x : OArgs) (R : SepProp) (ra : Int64) (t : MachineData) (q w : BitVec 64)
-    (cc : Cells) : FMem r x R ra t q (q ↦₆₄ w) cc ⊢ FMem r x R ra t q (memRegion q 8) cc := by
-  unfold FMem
-  exact SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono (SepProp.entails_refl _)
-    (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono (SepProp.entails_refl _)
-    (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left (pointsTo64_memRegion _ _))))))
 
 /-! ## The cells a store or a callee takes -/
 
@@ -174,51 +144,6 @@ theorem objCells_nl (S : BitVec 64) (k : Nat) (c : Cells) {i : Nat} (hi : i + 1 
 
 /-! ## The descriptor in memory -/
 
-/-- A descriptor: its four head words and its rows. -/
-theorem desc_split (k : Nat) :
-    (descAddr k ↦₆₄ᵣ* descWords k) =
-      (descAddr k ↦₆₄ᵣ* (descWords k).take 4) ∗ ((descAddr k + 32#64) ↦₆₄ᵣ* rowsW k) := by
-  have hl : ((descWords k).take 4).length = 4 := by rw [List.length_take, descWords_length]; omega
-  conv => lhs; rw [← List.take_append_drop 4 (descWords k)]
-  rw [ConLecheX86.WordArrays.pointsToWords64RO_append, hl]
-  rfl
-
-/-- The descriptor of kind `k` out of the descriptors, as an equality. -/
-theorem descImg_eq {k : Nat} (hk1 : 1 ≤ k) (hk5 : k ≤ 5) :
-    ∃ F, DescImg = (descAddr k ↦₆₄ᵣ* descWords k) ∗ F := by
-  unfold DescImg
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl
-  · exact ⟨_, rfl⟩
-  · exact ⟨(descAddr 1 ↦₆₄ᵣ* descWords 1) ∗ (descAddr 3 ↦₆₄ᵣ* descWords 3) ∗ (descAddr 4 ↦₆₄ᵣ* descWords 4) ∗
-      (descAddr 5 ↦₆₄ᵣ* descWords 5), by ac_rfl⟩
-  · exact ⟨(descAddr 1 ↦₆₄ᵣ* descWords 1) ∗ (descAddr 2 ↦₆₄ᵣ* descWords 2) ∗ (descAddr 4 ↦₆₄ᵣ* descWords 4) ∗
-      (descAddr 5 ↦₆₄ᵣ* descWords 5), by ac_rfl⟩
-  · exact ⟨(descAddr 1 ↦₆₄ᵣ* descWords 1) ∗ (descAddr 2 ↦₆₄ᵣ* descWords 2) ∗ (descAddr 3 ↦₆₄ᵣ* descWords 3) ∗
-      (descAddr 5 ↦₆₄ᵣ* descWords 5), by ac_rfl⟩
-  · exact ⟨(descAddr 1 ↦₆₄ᵣ* descWords 1) ∗ (descAddr 2 ↦₆₄ᵣ* descWords 2) ∗ (descAddr 3 ↦₆₄ᵣ* descWords 3) ∗
-      (descAddr 4 ↦₆₄ᵣ* descWords 4), by ac_rfl⟩
-
-/-- `pi_key`'s rows out of the descriptors. -/
-theorem descImg_key {k : Nat} (hk1 : 1 ≤ k) (hk5 : k ≤ 5) :
-    ∃ F, DescImg = ((descAddr k + 32#64) ↦₆₄ᵣ* rowsW k) ∗ F := by
-  obtain ⟨F, hF⟩ := descImg_eq hk1 hk5
-  exact ⟨(descAddr k ↦₆₄ᵣ* (descWords k).take 4) ∗ F, by
-    rw [hF, desc_split, SepProp.sepConj_assoc, SepProp.sepConj_left_comm]⟩
-
-/-- The descriptor of kind `k` out of a memory that holds the descriptors. -/
-theorem desc_in {P F : SepProp} {k : Nat} (hk1 : 1 ≤ k) (hk5 : k ≤ 5) (h : P ⊢ DescImg ∗ F) :
-    ∃ G, P ⊢ (descAddr k ↦₆₄ᵣ* descWords k) ∗ G := by
-  obtain ⟨G, hG⟩ := descImg_eq hk1 hk5
-  rw [hG, SepProp.sepConj_assoc] at h
-  exact ⟨G ∗ F, h⟩
-
-/-- The rows of kind `k`'s descriptor out of a memory that holds the descriptors. -/
-theorem rows_in {P F : SepProp} {k : Nat} (hk1 : 1 ≤ k) (hk5 : k ≤ 5) (h : P ⊢ DescImg ∗ F) :
-    ∃ G, P ⊢ ((descAddr k + 32#64) ↦₆₄ᵣ* rowsW k) ∗ G := by
-  obtain ⟨G, hG⟩ := descImg_key hk1 hk5
-  rw [hG, SepProp.sepConj_assoc] at h
-  exact ⟨G ∗ F, h⟩
-
 /-- **A load of `w.bytes` bytes at byte `off` of word `i` of a read-only word list** (the value the window gives). -/
 theorem rdRO_at {Q F : SepProp} {a : BitVec 64} {W : List (BitVec 64)} (i off : Nat) (w : Width)
     (h : Q ⊢ (a ↦₆₄ᵣ* W) ∗ F) (hi : i < W.length) (hoff : off + w.bytes ≤ 8) {addr : BitVec 64}
@@ -254,30 +179,6 @@ theorem objAcc_tr {S : BitVec 64} {k o : Nat} {c c' : Cells} (h : ObjAcc S c) (h
 /-! ## The outcomes -/
 
 omit [XHost] in
-theorem any_frame {Q R : SepProp} : (Q ∗ R) ⊢ anyHeap ∗ R :=
-  SepProp.sepConj_mono_left (SepProp.entails_anyHeap _)
-
-/-- A jump to one of the three exits: the contract's end, the caller's frame unchanged. -/
-theorem ob_rej {r : Nat} {x : OArgs} {R : SepProp} {ra : Int64} {t st : MachineData} {a : Int64} {P : SepProp}
-    (hm : st.dmem ⊨ P) (hP : P ⊢ anyHeap ∗ R) (h14 : st.regs.r14 = t.regs.r14)
-    (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false) (hkept : Kept t st)
-    (ha : ConLecheX86.Prove.Exit.GiveUp a := by
-      first
-        | exact Or.inl rfl
-        | exact Or.inr (Or.inl rfl)
-        | exact Or.inr (Or.inr rfl)) :
-    (objC r).Outcome (dObj r) x R ra t ⟨st, a⟩ :=
-  Or.inr ⟨⟨ha, h14, h15, hdf, hkept⟩, SepProp.Satisfies.mono hP hm⟩
-
-/-- A callee's give-up exit: the contract's end, the caller's frame unchanged. -/
-theorem ob_end {r : Nat} {x : OArgs} {R : SepProp} {ra : Int64} {t c st : MachineData} {a : Int64}
-    {F : SepProp} (he : GiveUpAt c a st) (h14 : c.regs.r14 = t.regs.r14) (h15 : c.regs.r15 = t.regs.r15)
-    (hkc : Kept t c) (hm : st.dmem ⊨ anyHeap ∗ F) (hF : anyHeap ∗ F ⊢ anyHeap ∗ R) :
-    (objC r).Outcome (dObj r) x R ra t ⟨st, a⟩ :=
-  Or.inr ⟨⟨he.1, he.2.1.trans h14, he.2.2.1.trans h15, he.2.2.2.1,
-    ConLecheX86.Prove.Exit.kept_trans hkc he.2.2.2.2⟩, SepProp.Satisfies.mono hF hm⟩
-
-omit [XHost] in
 /-- Eight bytes beside a region of `2 ^ 64` bytes or more: no memory. -/
 theorem region_big_false {a b : BitVec 64} {n : Nat} {Q : SepProp} {m : Mem 64} (hn : 2 ^ 64 ≤ n)
     (h : m ⊨ memRegion a 8 ∗ memRegion b n ∗ Q) : False := by
@@ -293,23 +194,5 @@ theorem region_big_false {a b : BitVec 64} {n : Nat} {Q : SepProp} {m : Mem 64} 
     simp only [InRegion]; have := (a - b).isLt; omega
   simp only [regionHeap, Heap.union, i1, i2, ↓reduceIte, Heap.CellDisjoint] at c
   simp at c
-
-/-- A return of `pi_obj`: what the contract's outcome asks, from the result and the memory. -/
-theorem ob_ret {r : Nat} {x : OArgs} {R : SepProp} {ra : Int64} {t st : MachineData} (cf : Cells)
-    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hres : ObjRes x st.regs.rdx.toBitVec cf)
-    (hm : st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
-      memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 (dObj r)) (dObj r) ∗
-      (((x.p ↦ᵣ x.L) ∗ DescImg ∗ ObjCells x.S cf) ∗ R)) :
-    (objC r).Outcome (dObj r) x R ra t ⟨st, ra⟩ := by
-  by_cases hd : dObj r ≤ 2 ^ 64
-  · refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-    apply sysv_ret_mem hd
-    refine SepProp.Satisfies.mono ?_ hm
-    refine SepProp.sepConj_mono (SepProp.entails_refl _)
-      (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left ?_))
-    simp only [objC]
-    exact X86WP.Heap.Entails.sepExists_right cf (SepProp.pure_intro hres)
-  · exact (region_big_false (by omega) hm).elim
 
 end ConLecheX86.Prove.F1.PiObj

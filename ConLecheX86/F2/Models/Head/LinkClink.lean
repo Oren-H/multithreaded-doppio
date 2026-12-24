@@ -1,11 +1,12 @@
 module
 
-public import ConLecheX86.F2.Models.Head.LinkConst
+public import ConLecheX86.F2.Models.Head.LinkKept
 
 @[expose] public section
 
 namespace ConLecheX86.Link.Head
 
+open ConLecheX86.Link.RoundBudget (ownRounds hitRounds)
 open ConLeche ConLeche.Cached ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link ConLecheX86.Link.M3c ConLecheX86.Link.M3c.WhnfL
 
 variable {w : WmP} {q : LkP} {σ : RState}
@@ -51,7 +52,7 @@ theorem clink_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
         refine Goes.ite (fun hu => Goes.pure ?_) fun hu => ?_
         · exact h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨hu, ⟨N, US, CV, val, hint, ht, hf⟩, X, hH, hPr⟩
         · have h1 : s.mode ≠ 1 := fun h1 => hu (h.core h1).1
-          have hP' : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb ({ s with u := s.u - 1 } : MS).paid
+          have hP' : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n ({ s with u := s.u - 1 } : MS).paid
               (Expr.mkAppN (val.instantiateLevelParams CV.levelParams US) Xs) := by
             have hPr' := hPr
             rw [paid_u hu, hX] at hPr'
@@ -143,7 +144,7 @@ theorem lim_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.e
       have hlv : US.length = CV.levelParams.length := by rw [hlen]; exact Decidable.of_not_not hne
       have hXs : Xs ≠ [] := by rintro rfl; have := hA.slots.1; simp at this; exact ha this
       obtain ⟨hno1, hno2⟩ := hF.num h.kok hN (.inl (by omega))
-      have hP' : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb ({ s with c := s.c - 1 } : MS).paid
+      have hP' : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n ({ s with c := s.c - 1 } : MS).paid
           (Expr.mkAppN (val.instantiateLevelParams CV.levelParams US) Xs) := by
         have hPr' := hPr
         rw [paid_c hc, hX, hm1] at hPr'

@@ -1,5 +1,9 @@
+import ConLecheX86.Isa.OutKeep
 import ConLecheX86.F2.Entries.BridgeProof
-import ConLecheX86.F2.Compose.PinsF2M
+import ConLecheX86.F2.Compose.ValueFamilyM
+import ConLecheX86.Hand.F2.Compose.Supply.TopModelM3AtR
+import ConLecheX86.F2.Compose.FrPost.FrameJ5
+import ConLecheX86.F2.Compose.FrPost.EnvFitEntry
 
 open Kraken.X64
 
@@ -99,6 +103,68 @@ theorem wrOK_of_cells {X : XHost} (hX : FoldHostOK X code ro k0 k1 a) {h : Heap}
   rwa [toNat_add_ofNat] at h'
 
 end Cells
+
+/-! ### A host that writes a part of the work region -/
+
+/-- **The fold's host with a part of its writable bytes**: `FoldHostOK` with the bytes of the work region writable where `Q` says so. -/
+def FoldHostQ [h : Host] (X : XHost) (Q : Nat → Prop) (code ro : Program) (k0 k1 : Nat) (a : CallArgs) : Prop :=
+  X.toHost = h ∧ @RdOK X a.pins a.pb.size ∧ @RdOK X a.work a.wlen ∧ (∀ x, InBlock a.work a.wlen x → Q x → X.wr x) ∧ ∀ x, ImageSet code ro k0 k1 x → X.rd x
+
+section Part
+variable [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} {Q : Nat → Prop}
+
+/-- The whole host writes every part. -/
+theorem _root_.ConLecheX86.F2.Entries.FoldHostOK.part {X : XHost} (hX : FoldHostOK X code ro k0 k1 a) : FoldHostQ X Q code ro k0 k1 a :=
+  ⟨hX.1, hX.2.1, hX.2.2.1, fun x hx _ => by obtain ⟨i, hi, e⟩ := hx; rw [e]; exact hX.2.2.2.1 i hi, hX.2.2.2.2⟩
+
+/-- **The host narrowed by `Q` writes the part `Q`.** -/
+theorem _root_.ConLecheX86.F2.Entries.FoldHostOK.narrow {X : XHost} (hX : FoldHostOK X code ro k0 k1 a) : FoldHostQ (X.narrow Q) Q code ro k0 k1 a :=
+  ⟨hX.1, hX.2.1, hX.2.2.1, fun x hx hq => by obtain ⟨i, hi, e⟩ := hx; exact ⟨by rw [e]; exact hX.2.2.2.1 i hi, hq⟩, hX.2.2.2.2⟩
+
+theorem toHost_eqQ {X1 X2 : XHost} (hX1 : FoldHostOK X1 code ro k0 k1 a) (hX2 : FoldHostQ X2 Q code ro k0 k1 a) : X1.toHost = X2.toHost := hX1.1.trans hX2.1.symm
+
+theorem rdOK_of_inQ {X : XHost} (hX : FoldHostQ X Q code ro k0 k1 a) {p : BitVec 64} {n : Nat}
+    (hin : ∀ j, j < n → InBlock a.work a.wlen ((p.toNat + j) % 2 ^ 64) ∨ InBlock a.pins a.pb.size ((p.toNat + j) % 2 ^ 64) ∨ ImageSet code ro k0 k1 ((p.toNat + j) % 2 ^ 64)) : @RdOK X p n := by
+  intro j hj
+  rcases hin j hj with ⟨i, hi, hx⟩ | ⟨i, hi, hx⟩ | hI
+  · rw [hx]; exact hX.2.2.1 i hi
+  · rw [hx]; exact hX.2.1 i hi
+  · exact hX.2.2.2.2 _ hI
+
+theorem wrOK_of_inQ {X : XHost} (hX : FoldHostQ X Q code ro k0 k1 a) {p : BitVec 64} {n : Nat}
+    (hin : ∀ j, j < n → InBlock a.work a.wlen ((p.toNat + j) % 2 ^ 64)) (hq : ∀ j, j < n → Q ((p.toNat + j) % 2 ^ 64)) : @WrOK X p n :=
+  fun j hj => hX.2.2.2.1 _ (hin j hj) (hq j hj)
+
+theorem rdOK_of_cellsQ {X : XHost} (hX : FoldHostQ X Q code ro k0 k1 a) {h : Heap} (hs : ∀ x c, h.phys x = some c → RegionCell code ro k0 k1 a x c) {p : BitVec 64} {n : Nat}
+    (hc : ∀ j, j < n → ∃ c, h.phys (p + BitVec.ofNat 64 j) = some c) : @RdOK X p n := by
+  apply rdOK_of_inQ hX
+  intro j hj
+  obtain ⟨c, hcj⟩ := hc j hj
+  have hr := hs _ c hcj
+  cases c with
+  | rw b =>
+    have h' : InBlock a.work a.wlen (p + BitVec.ofNat 64 j).toNat := hr
+    rw [toNat_add_ofNat] at h'
+    exact Or.inl h'
+  | ro b =>
+    have h' : InBlock a.pins a.pb.size (p + BitVec.ofNat 64 j).toNat ∨ ImageSet code ro k0 k1 (p + BitVec.ofNat 64 j).toNat := hr
+    rw [toNat_add_ofNat] at h'
+    exact Or.inr h'
+
+/-- **`WrOK` from the read-write cells of a supported heap whose cells lie in the part.** -/
+theorem wrOK_of_cellsQ {X : XHost} (hX : FoldHostQ X Q code ro k0 k1 a) {h : Heap} (hs : ∀ x c, h.phys x = some c → RegionCell code ro k0 k1 a x c)
+    (hq : ∀ x c, h.phys x = some c → Q x.toNat) {p : BitVec 64} {n : Nat} (hc : ∀ j, j < n → ∃ b, h.phys (p + BitVec.ofNat 64 j) = some (.rw b)) : @WrOK X p n := by
+  apply wrOK_of_inQ hX
+  · intro j hj
+    obtain ⟨b, hb⟩ := hc j hj
+    have h' : InBlock a.work a.wlen (p + BitVec.ofNat 64 j).toNat := hs _ _ hb
+    rwa [toNat_add_ofNat] at h'
+  · intro j hj
+    obtain ⟨b, hb⟩ := hc j hj
+    have h' := hq _ _ hb
+    rwa [toNat_add_ofNat] at h'
+
+end Part
 
 /-! ### Which bytes an assertion holds as read-write cells -/
 
@@ -288,11 +354,14 @@ theorem wrOK_of_coversAt {X : XHost} (hX : FoldHostOK X code ro k0 k1 a) {P : Se
     (hc : CoversAt P p (fun j => j < n)) : @WrOK X p n :=
   wrOK_of_cells hX hs fun j hj => hc h hP j hj
 
-/-- **`RdOK` of an assertion's block of cells of either kind, at every host of the fold's shape**. -/
-theorem rdOK_of_coversAnyAt {X : XHost} (hX : FoldHostOK X code ro k0 k1 a) {P : SepProp} {h : Heap}
-    (hP : P.holds h) (hs : ∀ x c, h.phys x = some c → RegionCell code ro k0 k1 a x c) {p : BitVec 64} {n : Nat}
-    (hc : CoversAnyAt P p (fun j => j < n)) : @RdOK X p n :=
-  rdOK_of_cells hX hs fun j hj => hc h hP j hj
+theorem wrOK_of_coversAtQ {Q : Nat → Prop} {X : XHost} (hX : FoldHostQ X Q code ro k0 k1 a) {P : SepProp} {h : Heap} (hP : P.holds h) (hs : ∀ x c, h.phys x = some c → RegionCell code ro k0 k1 a x c)
+    (hq : ∀ x c, h.phys x = some c → Q x.toNat) {p : BitVec 64} {n : Nat} (hc : CoversAt P p (fun j => j < n)) : @WrOK X p n := wrOK_of_cellsQ hX hs hq fun j hj => hc h hP j hj
+
+theorem rdOK_of_coversAnyAtQ {Q : Nat → Prop} {X : XHost} (hX : FoldHostQ X Q code ro k0 k1 a) {P : SepProp} {h : Heap} (hP : P.holds h) (hs : ∀ x c, h.phys x = some c → RegionCell code ro k0 k1 a x c)
+    {p : BitVec 64} {n : Nat} (hc : CoversAnyAt P p (fun j => j < n)) : @RdOK X p n := rdOK_of_cellsQ hX hs fun j hj => hc h hP j hj
+
+theorem rdOK_of_coversAtQ {Q : Nat → Prop} {X : XHost} (hX : FoldHostQ X Q code ro k0 k1 a) {P : SepProp} {h : Heap} (hP : P.holds h) (hs : ∀ x c, h.phys x = some c → RegionCell code ro k0 k1 a x c)
+    {p : BitVec 64} {n : Nat} (hc : CoversAt P p (fun j => j < n)) : @RdOK X p n := rdOK_of_cellsQ hX hs fun j hj => (hc h hP j hj).imp' _ fun _ h => h
 
 theorem rdOK_orderCells {X : XHost} (hX : FoldHostOK X code ro k0 k1 a) {S ob : BitVec 64}
     {os : List (BitVec 32)} {h : Heap} (hP : (ConLecheX86.Prove.F9.Decl.OrderCells S ob os).holds h)
@@ -325,31 +394,11 @@ theorem mapped_union_false {h1 h2 : Heap} (hm : ∀ x, (h1.union h2).mapped x = 
 end Connectives
 
 open ConLecheX86.F2.Compose.ValueM (mapAtOf outerAt)
-open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
 
 abbrev L2At (a : CallArgs) : ConLecheX86.Model.Lim2 := (mapAtOf a).M.lim2 a.b.size
 
 noncomputable abbrev OutAt [XHost] (a : CallArgs) : ConLecheX86.F2.Prove.F9.IfaceWhole.Outer (L2At a) :=
   outerAt (L2At a) (mapAtOf a).M (mapAtOf a).Lw
-
-noncomputable def gmap (X1 X2 : XHost) (a : CallArgs) (g : (@MMi X1 a).I.G) : (@MMi X2 a).I.G :=
-  @ConLecheX86.F2.Prove.F9.IfaceWhole.DG.mk X2 _ (@OutAt X2 a)
-    (@ConLecheX86.F2.Prove.F9.IfaceWhole.DG.w X1 _ (@OutAt X1 a) g)
-    (@ConLecheX86.F2.Prove.F9.IfaceWhole.DG.lim X1 _ (@OutAt X1 a) g)
-    (@ConLecheX86.F2.Prove.F9.IfaceWhole.DG.phi X1 _ (@OutAt X1 a) g)
-    (@ConLecheX86.F2.Prove.F9.IfaceWhole.DG.o X1 _ (@OutAt X1 a) g)
-
-theorem acc_transfer [h : Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (X1 X2 : XHost)
-    (hX2 : FoldHostOK X2 code ro k0 k1 a) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a) {B : BitVec 64}
-    (h1 : (@MMi X1 a).I.Acc (Wof a) B) : (@MMi X2 a).I.Acc (Wof a) B := by
-  have h1' : @ConLecheX86.Prove.F9.IfaceWholeM.AccW X1 (mapAtOf a).M.toLMap (Wof a) B := h1
-  show @ConLecheX86.Prove.F9.IfaceWholeM.AccW X2 (mapAtOf a).M.toLMap (Wof a) B
-  refine ⟨?_, h1'.2⟩
-  have hM := ConLecheX86.F2.Compose.ValueM.mapAtOf_M hok
-  have hle : (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).endB ≤ Lof a :=
-    (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf_is hok).ok.endB_le
-  rw [hM]
-  exact wrOK_wof hX2 hle
 
 /-- **`DeclAcc` transfers from a supported heap that holds `DeclCells S d`**:
 `WrOK S 4096` from the layout (`4096 ≤ Lof a`, which `ElOK a` gives), DECL and BLOCK from their words
@@ -358,8 +407,8 @@ theorem declAcc_transfer [h : Host] {code ro : Program} {k0 k1 : Nat} {a : CallA
     (hX2 : FoldHostOK X2 code ro k0 k1 a) (h4096 : 4096 ≤ Lof a) {d : ConLecheX86.Prove.F1.Decl.DeclImg}
     {hh : Heap} (hD : (ConLecheX86.Prove.F1.Decl.DeclCells (Wof a) d).holds hh)
     (hs : ∀ x c, hh.phys x = some c → RegionCell code ro k0 k1 a x c) :
-    @ConLecheX86.Prove.F1.Decl.DeclAcc X2 (Wof a) d := by
-  refine ⟨wrOK_wof hX2 h4096, ?_, ?_⟩
+    @ConLecheX86.Prove.F1.Decl.DeclRd X2 (Wof a) d := by
+  refine @ConLecheX86.Prove.F1.Decl.DeclAcc.rd X2 _ _ ⟨wrOK_wof hX2 h4096, ?_, ?_⟩
   · refine wrOK_of_coversAt hX2 hD hs ?_
     unfold ConLecheX86.Prove.F1.Decl.DeclCells
     exact coversAt_sep_right (coversAt_sep_right (coversAt_sep_right (coversAt_sep_right

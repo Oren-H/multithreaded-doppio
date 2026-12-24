@@ -16,7 +16,7 @@ theorem paramLvlsAt_ext' {st st' : Store} (hx : st.Ext st') {lps : List Handle} 
   obtain ⟨us, hl, hq, hv⟩ := h
   exact ⟨us, hl, fun q hq' => hx.node? (hq q hq'), hx.node? hv⟩
 
-/-- **The PASS record at `pp`, room-bytes form, its `E` kept into `Ex`** (see the module doc). -/
+/-- **The PASS record at `pp`, room-bytes form, its `E` kept into `Ex`**. -/
 def PassRecG (FA : FlagsView) (Ex : ConLecheX86.Prove.Env.EnvImg) (st : Store) : PassViewB := fun R b block pp q r1 r2 =>
   ∃∗ p1 : BitVec 64, ∃∗ rd : BitVec 64, ∃∗ prm : BitVec 64, ∃∗ L : BitVec 64, ∃∗ ntbl : BitVec 64,
   ∃∗ kflat : BitVec 64, ∃∗ C : BitVec 64, ∃∗ Rn : RO, ∃∗ Rn32 : Dgen.RO32, ∃∗ as : List (BitVec 64),

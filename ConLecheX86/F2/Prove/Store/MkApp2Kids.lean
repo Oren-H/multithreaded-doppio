@@ -32,7 +32,7 @@ theorem slot_facts2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) (h
   by_cases hs : img.tapp.slot i = 0
   · rw [hs]; omega
   obtain ⟨v, hv, hk⟩ := hok.tapp.sound i hi hs
-  obtain ⟨f, a, rfl⟩ := keyApp_isSome (ConLecheX86.Hand.Prove.Store.HomeRange.keyApp_isSome_of_L hk)
+  obtain ⟨f, a, rfl⟩ := keyApp_isSome hk
   obtain ⟨ent, hent, hnode⟩ := node?_eq_some hv
   have h1 := hok.wf2.span _ ent hent
   have h2 := hok.wf2.top_le
@@ -40,22 +40,6 @@ theorem slot_facts2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) (h
   have hu : ent.node.units = 3 := by rw [hnode]; rfl
   simp only [Handle] at h1
   omega
-
-/-- The probe meets an empty slot within `n` steps: if `d + 1` slots were occupied, `d + 1 < n`. -/
-theorem next_lt {st : Store} {t : HotImg} {kf : Node → Option (BitVec 64)} {Ex : HotImg → Nat → Node → Prop}
-    (ht : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx kf Ex st t) {x d : Nat}
-    (hb : ∀ e, e < d + 1 → t.slot (t.walk x e) ≠ 0) : d + 1 < t.n := by
-  refine Nat.lt_of_not_le fun hc => ?_
-  obtain ⟨de, hde, hz⟩ := ht.exists_empty x
-  exact hb de (by omega) hz
-
-/-- The wrap of the probe: `(r + 1) &&& (n - 1)` is the next slot, `n = 2^lg`. -/
-theorem wrap1_toNat {r : BitVec 64} {i lg : Nat} (hr : r.toNat = i) (hi : i < 2 ^ lg) (hlg : lg ≤ 56) :
-    ((r + 1#64) &&& BitVec.ofNat 64 (2 ^ lg - 1)).toNat = (i + 1) % 2 ^ lg := by
-  have hp : 2 ^ lg ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hlg
-  rw [BitVec.toNat_and, BitVec.toNat_add, hr, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (by omega : 2 ^ lg - 1 < 2 ^ 64), Nat.mod_eq_of_lt (by decide : 1 < 2 ^ 64),
-    Nat.mod_eq_of_lt (by omega : i + 1 < 2 ^ 64), Nat.and_two_pow_sub_one_eq_mod]
 
 theorem hdrH_eq (x y : BitVec 32) :
     (if (BitVec.setWidth 16 x).ult (BitVec.setWidth 16 y) = true then y else x) &&& 61440#32 =
@@ -90,13 +74,11 @@ theorem put_base (t : HotImg) (i h : Nat) : (t.put i h).base = t.base := rfl
 theorem put_lg (t : HotImg) (i h : Nat) : (t.put i h).lg = t.lg := rfl
 theorem put_count (t : HotImg) (i h : Nat) : (t.put i h).count = t.count + 1 := rfl
 theorem put_limit (t : HotImg) (i h : Nat) : (t.put i h).limit = t.limit := rfl
+theorem put_near (t : HotImg) (i h : Nat) : (t.put i h).near = t.near := rfl
 theorem put_slots (t : HotImg) (i h : Nat) : (t.put i h).slots = t.slots.set i (BitVec.ofNat 32 h) := rfl
 
 theorem zext_toNat (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
   rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := v.isLt; omega)]
-
-theorem sw32_of_toNat {r : BitVec 64} {f : Nat} (h : r.toNat = f) : BitVec.setWidth 32 r = BitVec.ofNat 32 f := by
-  rw [← h, BitVec.ofNat_toNat]
 
 theorem slot_ne_of_beq {v : BitVec 32} (h : (v == 0#32) = false) : v.toNat ≠ 0 := by
   intro h0
@@ -116,6 +98,6 @@ theorem hit_facts {x : Args} (hok : StoreImgOK2 x.st x.img) {j : Nat} (hj : j < 
     have := congrArg BitVec.toNat h1
     simp only [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hf32, Nat.zero_mod] at this
     omega
-  exact mkApp2_hit hok.wf (HotOKx.hit_app2 hok.wf hok.arena hok.tapp hj hnz hf32 ha32 h1 h2)
+  exact mkApp2_hit hok.wf (HotOKs.hit_app2 hok.wf hok.arena hok.tapp hj hnz hf32 ha32 h1 h2)
 
 end ConLecheX86.F2.Prove.Store.MkApp

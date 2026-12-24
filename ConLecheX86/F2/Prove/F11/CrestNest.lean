@@ -7,7 +7,6 @@ import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F11.CrestCanonCuts
-import ConLecheX86.F2.Prove.F11.CrestCode
 import ConLecheX86.F2.Prove.F11.CrestForms
 import ConLecheX86.F2.Prove.F11.CrestIpwOwn
 import ConLecheX86.F2.Prove.F11.FamForm
@@ -53,7 +52,6 @@ import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.CrestNest

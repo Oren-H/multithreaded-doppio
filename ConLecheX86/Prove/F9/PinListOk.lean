@@ -4,7 +4,6 @@ import X86WP.Rules.Call
 import Kraken.X64.Parser
 import ConLecheX86.Prove.F9.PinListSpec
 import ConLecheX86.Prove.F9.PinListPass2Spec
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.F10.B3Read
 import ConLecheX86.Prove.F10.B3Words

@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.Nat.Make
-import ConLecheX86.F2.Prove.Nat.MakeCode
 import ConLecheX86.F2.Prove.Store.GenMakers2
 import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.Prove.Nat.Make
@@ -221,12 +220,5 @@ theorem make_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.Nat.Make.code
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts dg x R ra t).runs_label (fun | .entry => r_entry hk dg hdg hnl hbn x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk.2, rfl⟩ hmem
-
-theorem nat_make_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.nat_make k) (dg : Nat)
-    (hdg : dg + 16 < 2 ^ 64)
-    (hnl : ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets dg (Kraken.Labels.label! "st_mk_natlit"))
-    (hbn : ConLecheX86.F2.Prove.Store.MkBigNat.mkBigNatC.Meets dg (Kraken.Labels.label! "st_mk_bignat")) :
-    makeC.Meets (dg + 16) (Kraken.Labels.label! "nat_make") :=
-  make_meets_code (code_eq_text_f2 ▸ hk) dg hdg hnl hbn
 
 end ConLecheX86.F2.Prove.Nat.Make

@@ -1,5 +1,3 @@
-import ConLecheX86.Prove.F11.Tier
-import ConLecheX86.Prove.F11.G0.Contracts
 import ConLecheX86.Prove.F11.G0.Contracts2
 import ConLecheX86.Prove.F11.DreadCallees
 import ConLecheX86.Prove.F7.KFacts

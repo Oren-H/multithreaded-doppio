@@ -31,6 +31,7 @@ import ConLecheX86.Hand.F2.Prove.F9.PinsC.ReducePinIdR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.ReducePinIfaceR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.ReducePinNatR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.ReducePinValNR
+import ConLecheX86.F2.Prove.F9.PinsC.ReducePinText
 
 open Kraken.X64
 

@@ -2,14 +2,12 @@
 import ConLecheX86.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F11.G2.EnvForms
 import ConLecheX86.Prove.F11.Nest.PiChainRun
-import ConLecheX86Text.F11G2_1
 import ConLecheX86.Prove.Store.Views
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.Store.GenLemmas
 import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-
 open Kraken.X64
 
 open Kraken.X64.Parser
@@ -131,7 +129,7 @@ macro_rules
   | `(tactic| xdrop $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-! ## The cut -/

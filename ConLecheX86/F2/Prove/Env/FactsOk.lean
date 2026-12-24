@@ -3,12 +3,12 @@ import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
 import X86WP.Heap.FldSimp
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.FactsBits
 import ConLecheX86.Prove.Env.FactsTopBV
 import ConLecheX86.Prove.Env.FactsOk
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.GenView2
+import ConLecheX86.F2.Store.GivenWords
 
 open Kraken.X64
 
@@ -120,9 +120,6 @@ env_facts_ok__ind:
   jmp env_facts_ok__next⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9
-
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.env_facts_ok := by rfl
 
 /-! ## The contract -/
 
@@ -421,6 +418,44 @@ theorem fo_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) (by
       simpa only [memRegion_zero, SepProp.emp_sepConj] using hm)
 
+/-- The word `c(%r14)` as the entry `i` of the handle table. -/
+theorem hs_rd {P F : SepProp} {S : BitVec 64} {hs : List (BitVec 32)} (c i : Nat)
+    (h : P ⊢ (X86WP.Heap.pointsToWords32 (S + 8192#64) hs) ∗ F) (hi : i < hs.length) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) :
+    MemRd (Satisfies P) (S + BitVec.ofNat 64 c) .W32 (hs.getD i 0#32) := by
+  have := X86WP.Heap.MemRd.of_words32_in (ea := S + BitVec.ofNat 64 c) (off := 4 * i) h
+    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
+  rwa [show 4 * i / 4 = i by omega] at this
+
+/-- The access check of `hs_rd`. -/
+theorem hs_acc {S : BitVec 64} {n : Nat} (c i : Nat) (h : RdOK (S + 8192#64) (4 * n)) (hi : i < n) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) :
+    RdOK (S + BitVec.ofNat 64 c) 4 :=
+  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+
+/-- The block of an IND record stands behind the nine others. -/
+theorem at_b9 {k : Nat} (hk : XInfixAt code k) :
+    XInfixAt b9 (k + (b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8).length) := by
+  unfold code at hk
+  exact X86WP.Loop.infix_right_at hk rfl
+
+/-- The access check of `cmpl $0, 16(%r15,%r,4)` for a name id `v` of 32 bits. -/
+theorem us_acc {B : BitVec 64} {v : BitVec 32} {L : Nat} (h : RdOK B (4 * L)) (hv : (BitVec.setWidth 64 v).toNat + 4 < L) :
+    RdOK (B + BitVec.setWidth 64 v * 4#64 + 16#64) 4 := by
+  have := v.isLt
+  rw [BitVec.toNat_setWidth] at hv
+  exact RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_setWidth]; omega)
+
+/-- The access check of a load of `n` bytes at `(%r9,%r,8)`, for an index `v` of 32 bits. -/
+theorem ws_acc {A : BitVec 64} {v : BitVec 32} {L n : Nat} (hn : n ≤ 8) (h : RdOK A (8 * L)) (hv : (BitVec.setWidth 64 v).toNat < L) :
+    RdOK (A + BitVec.setWidth 64 v * 8#64) n := by
+  have := v.isLt
+  rw [BitVec.toNat_setWidth] at hv
+  exact RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_setWidth]; omega)
+
+/-- The place of `(%r9,%r,8)` in the list at `r9`. -/
+theorem ws_off {A : BitVec 64} {v : BitVec 32} : (A + BitVec.setWidth 64 v * 8#64 - A).toNat = 8 * (BitVec.setWidth 64 v).toNat := by
+  have := v.isLt
+  simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_setWidth]; omega
+
 /-! ## The regions -/
 
 set_option maxRecDepth 8192 in
@@ -429,7 +464,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     (cuts x R ra t).Region (factsOkC.Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨h14, h15, hdi, hst⟩, ⟨hsA, heA, hhA⟩, hrS⟩ := hpre
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ RdOK.of_wr hsA.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ hsA.2.1
   have hrH : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x.hs.length) := h14 ▸ hhA
   simp only [Core]
   rw [← h14, ← h15]
@@ -439,7 +474,48 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   have hn32 : (BitVec.setWidth 64 (x.hs.getD 32 0#32)).toNat + 4 < x.img.us.length := hn_of hst .natBeqName
   have hn33 : (BitVec.setWidth 64 (x.hs.getD 33 0#32)).toNat + 4 < x.img.us.length := hn_of hst .natBleName
   have hlen := hst.hlen
-  xrun hk
+  xstep 1
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8204 3 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide))
+    (hs_acc 8204 3 hrH (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  have c3 := us_acc hrB hn3
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_unit 16 4 (by xent) rfl hn3) (fun g3 => ?_)
+  xstep 2
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8208 4 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide))
+    (hs_acc 8208 4 hrH (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  have c4 := us_acc hrB hn4
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_unit 16 4 (by xent) rfl hn4) (fun g4 => ?_)
+  xstep 4
+  rotate_left
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8212 5 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide))
+    (hs_acc 8212 5 hrH (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  have c5 := us_acc hrB hn5
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_unit 16 4 (by xent) rfl hn5) (fun g5 => ?_)
+  xstep 4
+  rotate_left
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8320 32 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide))
+    (hs_acc 8320 32 hrH (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  have c32 := us_acc hrB hn32
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_unit 16 4 (by xent) rfl hn32) (fun g32 => ?_)
+  xstep 2
+  rotate_left
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8324 33 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide))
+    (hs_acc 8324 33 hrH (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  have c33 := us_acc hrB hn33
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_unit 16 4 (by xent) rfl hn33) (fun g33 => ?_)
+  xstep 2
+  rotate_right
+  all_goals have hrS1 := hrS
+  all_goals xrun hk
   ·
     rename_i h1 h2 h3
     xcut .bool
@@ -486,14 +562,32 @@ theorem r_bool {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     (cuts x R ra t).Region (factsOkC.Outcome 0 x R ra t) .bool := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, hdi, heq⟩ := hpre
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ RdOK.of_wr hsA.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ hsA.2.1
   have hrH : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x.hs.length) := h14 ▸ hhA
   simp only [Core]
   rw [← h14, ← h15]
   have hn43 : (BitVec.setWidth 64 (x.hs.getD 43 0#32)).toNat + 4 < x.img.us.length := hn_of hst .boolTrueName
   have hn44 : (BitVec.setWidth 64 (x.hs.getD 44 0#32)).toNat + 4 < x.img.us.length := hn_of hst .boolFalseName
   have hlen := hst.hlen
-  xrun hk
+  xstep 1
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8364 43 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide))
+    (hs_acc 8364 43 hrH (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  have c43 := us_acc hrB hn43
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_unit 16 4 (by xent) rfl hn43) (fun g43 => ?_)
+  xstep 2
+  rotate_left
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8368 44 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide))
+    (hs_acc 8368 44 hrH (Nat.lt_of_lt_of_le (by decide) hlen) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  have c44 := us_acc hrB hn44
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_unit 16 4 (by xent) rfl hn44) (fun g44 => ?_)
+  xstep 2
+  rotate_left
+  all_goals have hrS1 := hrS
+  all_goals xrun hk
   ·
     rename_i h1 h2
     xcut .slice
@@ -535,6 +629,9 @@ theorem r_slice {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   have hle := hst.rep.et_le
   have hi0 := hst.le
   have hs0 := startOf_le hst.rep hi0
+  have hrS1 := hrS
+  have e1256 : RdOK (s.regs.r14.toBitVec + BitVec.ofNat 64 1256) 8 := ConLecheX86.F2.Store.Given.wd_acc hrS0 (ConLecheX86.F2.Store.Given.wd_c_off (by decide)) (by decide)
+  have e1248 : RdOK (s.regs.r14.toBitVec + BitVec.ofNat 64 1248) 8 := ConLecheX86.F2.Store.Given.wd_acc hrS0 (ConLecheX86.F2.Store.Given.wd_c_off (by decide)) (by decide)
   xrun hk
   ·
     rename_i hne
@@ -575,8 +672,8 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     (cuts x R ra t).Region (factsOkC.Outcome 0 x R ra t) (.walk i) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨hi0, hi, hdi, hr8, hr9⟩, heq⟩ := hpre
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ RdOK.of_wr hsA.2.1
-  have hrE : RdOK s.regs.r9.toBitVec (8 * x.e.ews.length) := hr9 ▸ RdOK.of_wr heA.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ hsA.2.1
+  have hrE : RdOK s.regs.r9.toBitVec (8 * x.e.ews.length) := RdOK.of_wr (hr9 ▸ heA.1)
   simp only [Core]
   rw [← h14, ← h15, ← hr9]
   have hdi9 : s.regs.rdi.toBitVec.toNat = s.regs.r9.toBitVec.toNat + 8 * startOf x.e i := by rw [hr9]; exact hdi
@@ -593,7 +690,40 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     rw [idx_add_sub (c := 40) hdi9 (by omega)]; omega
   have hnx := next_at hst hi hdi9 hr9
   have hckind : kindOf x.e.ews (startOf x.e i) = ckind x.E.consts[i] := kindOf_crec hcr.2
-  xrun hk
+  have o0 : (s.regs.rdi.toBitVec - s.regs.r9.toBitVec).toNat = 8 * startOf x.e i := idx_sub hdi9
+  have o32 : (s.regs.rdi.toBitVec + 32#64 - s.regs.r9.toBitVec).toNat = 8 * (startOf x.e i + 4) := by
+    rw [idx_add_sub (c := 32) hdi9 (by omega)]; omega
+  have o36 : (s.regs.rdi.toBitVec + 36#64 - s.regs.r9.toBitVec).toNat = 8 * (startOf x.e i + 4) + 4 := by
+    rw [idx_add_sub (c := 36) hdi9 (by omega)]; omega
+  have o40 : (s.regs.rdi.toBitVec + 40#64 - s.regs.r9.toBitVec).toNat = 8 * (startOf x.e i + 5) := by
+    rw [idx_add_sub (c := 40) hdi9 (by omega)]; omega
+  have b0 : RdOK s.regs.rdi.toBitVec 8 := RdOK.within hrE (by rw [o0]; omega)
+  have b32 : RdOK (s.regs.rdi.toBitVec + 32#64) 4 := RdOK.within hrE (by rw [o32]; omega)
+  have b36 : RdOK (s.regs.rdi.toBitVec + 36#64) 4 := RdOK.within hrE (by rw [o36]; omega)
+  have b40 : RdOK (s.regs.rdi.toBitVec + 40#64) 4 := RdOK.within hrE (by rw [o40]; omega)
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_rd (X86WP.Heap.MemRd.of_words64_in_low (w := .W32) (a := s.regs.r9.toBitVec) (ws := x.e.ews)
+    (by xent) rfl (by rw [o40]; omega) (by rw [o40]; omega)) (fun g40 => ?_)
+  refine ConLecheX86.F2.Store.Given.wpS_rd (X86WP.Heap.MemRd.of_words64_in_at (w := .W32) (a := s.regs.r9.toBitVec) (ws := x.e.ews)
+    (by xent) rfl (by rw [o36]; show (8 * _ + 4) % 8 + 4 ≤ 8; omega) (by rw [o36]; omega)) (fun g36 => ?_)
+  refine ConLecheX86.F2.Store.Given.wpS_rd (X86WP.Heap.MemRd.of_words64_in_low (w := .W32) (a := s.regs.r9.toBitVec) (ws := x.e.ews)
+    (by xent) rfl (by rw [o32]; omega) (by rw [o32]; omega)) (fun g32 => ?_)
+  refine ConLecheX86.F2.Store.Given.wpS_rd (X86WP.Heap.MemRd.of_words64_in (a := s.regs.r9.toBitVec) (ws := x.e.ews)
+    (by xent) rfl (by rw [o0]; omega) (by rw [o0]; omega)) (fun g0 => ?_)
+  have hrS1 := hrS
+  xstep 5
+  focus xrun hk
+  rotate_left 3
+  xstep 2
+  focus
+    refine X86WP.Loop.exit_goto_at (at_b9 hk) (X86WP.Loop.label_head (at_b9 hk) rfl) rfl ?_
+    xstep 4
+    rotate_left 1
+  rotate_left 1
+  focus xrun hk
+  rotate_left 2
+  focus xrun hk
+  rotate_left 2
   ·
     rename_i hk6 _ hcnt
     have hk6' : kindOf x.e.ews (startOf x.e i) = 6 :=
@@ -701,6 +831,12 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
         (x.e.ews.getD (startOf x.e i + 5) 0#64))).toNat 0#64))).toNat =
           fld (x.e.ews.getD (c5Of x.e.ews (startOf x.e i)) 0) 0 32 := by
       rw [lo32_64, lo32_64]; rfl
+    have bA := ws_acc (n := 4) (by decide) hrE hA
+    have bB := us_acc hrB hB2
+    xnorm
+    refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_unit 16 4 (by xent) rfl hB2) (fun gB => ?_)
+    refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.wd_lo (a := s.regs.r9.toBitVec) (ws := x.e.ews) (by xent) ws_off hA) (fun gA => ?_)
+    have hrS2 := hrS
     xrun hk
     ·
       rename_i hz _
@@ -830,8 +966,8 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨hi0, hi, hdi, hr8, hr9⟩,
     ⟨v, mI, rP, isK, rules, hci, hj, hk6, hcx, hdx, hax, heq⟩⟩ := hpre
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ RdOK.of_wr hsA.2.1
-  have hrE : RdOK s.regs.r9.toBitVec (8 * x.e.ews.length) := hr9 ▸ RdOK.of_wr heA.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ hsA.2.1
+  have hrE : RdOK s.regs.r9.toBitVec (8 * x.e.ews.length) := RdOK.of_wr (hr9 ▸ heA.1)
   simp only [Core]
   rw [← h14, ← h15, ← hr9]
   have hdx9 : s.regs.rdx.toBitVec.toNat = s.regs.r9.toBitVec.toNat + 8 * (rulesAt x i + 2 * j) := by
@@ -850,6 +986,7 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   have hcl := name_word_lt' hst.img hcv
   have ixr : (s.regs.rdx.toBitVec - s.regs.r9.toBitVec).toNat / 8 = rulesAt x i + 2 * j := by
     rw [idx_sub hdx9]; omega
+  have b0 : RdOK s.regs.rdx.toBitVec 4 := RdOK.within hrE (by rw [idx_sub hdx9]; omega)
   xstep 2
   rw [ixr]
   have hRSI : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.ews.getD (rulesAt x i + 2 * j) 0#64))).toNat =
@@ -874,6 +1011,12 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     obtain ⟨hb1, -, -⟩ := hall (j + 1) hj1
     have hb1' : rulesAt x i + 2 * (j + 1) + 2 ≤ x.e.et := hb1
     rw [add_c (a := s.regs.rdx.toBitVec) (c := 16) (by omega)]; omega
+  have bA := us_acc hrB hct
+  have bB := ws_acc (n := 1) (by decide) hrE hnw1
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.wd_b (a := s.regs.r9.toBitVec) (ws := x.e.ews) (by xent) ws_off hnw1) (fun gB => ?_)
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_unit 16 4 (by xent) rfl hct) (fun gA => ?_)
+  have hrS1 := hrS
   xrun hk
   ·
     rename_i _ hnz hk5 hc1
@@ -994,9 +1137,5 @@ theorem env_facts_ok_meets_code {k : Nat} (hk : XInfixAt code k) :
          | .walk i => r_walk hk x R ra t i | .rule i j => r_rule hk x R ra t i j)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-theorem env_facts_ok_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_facts_ok k) :
-    factsOkC.Meets 0 (Kraken.Labels.label! "env_facts_ok") :=
-  env_facts_ok_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Env.FactsOk

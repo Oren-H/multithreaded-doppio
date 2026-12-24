@@ -21,7 +21,6 @@ open ConLecheX86.F2.Prove.F1.PsView ConLecheX86.F2.Prove.F1.FrViewC16 ConLecheX8
 open ConLecheX86.Prove.F1.PsView (nilBytes LineAt LinesAt)
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs biInitC BiCells NameW2)
 open ConLecheX86.Prove.F10.BiInit (HCells RoCells HRel boolW)
-open ConLecheX86.F2.Prove.F10.ResetIds (frResetC)
 open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
 open ConLecheX86.F2.Prove.F10.Prep (HoistSpec nflag KeyFlags)
 open ConLecheX86.Prove.F10.Prep (OrderImg OrderCells OrderAcc ofOrder)
@@ -46,7 +45,7 @@ theorem r_key' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.
   obtain ⟨⟨hsp, hal, hsaved, hdf, hkept, hstk, hret8, hargs, hacc, hD'⟩, hM, hrax, hrcx, hjs, hks⟩ := hpre
   obtain ⟨hrun, hs0, hst0, hpok, hpacc, hhr, hn5, hsz5, hdec, hnm, hkp⟩ := hM
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  obtain ⟨hio, ⟨hvo, hflo⟩, ⟨hdo, hfo⟩⟩ := hpok
+  obtain ⟨hio, ⟨hvo, hflo⟩, ⟨⟨hdo, hwo⟩, hfo⟩⟩ := hpok
   obtain ⟨hsa, hva, hia1, ⟨hda1, hfa1⟩⟩ := hpacc
   have hS := hda1.1
   have hDw : WrOK (F.d g.wi).db (8 * (F.d g.wi).dw.length) := hda1.2.1
@@ -104,7 +103,7 @@ theorem r_key' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.
       have hkc : KeyOK g.p1.decls[s.regs.rcx.toBitVec.toNat] := by rw [hr]; exact rk_keyOK_ind hblk hnt
       xcut (.flag g)
       · refine ⟨⟨hsp, hal, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hstk, hret8, hargs, hacc, hD'⟩,
-          ⟨hrun, hs0, hst0, ⟨hio, ⟨hvo, hflo⟩, ⟨hdo, hfo⟩⟩, ⟨hsa, hva, hia1, ⟨hda1, hfa1⟩⟩, hhr, hn5, hsz5, hdec,
+          ⟨hrun, hs0, hst0, ⟨hio, ⟨hvo, hflo⟩, ⟨⟨hdo, hwo⟩, hfo⟩⟩, ⟨hsa, hva, hia1, ⟨hda1, hfa1⟩⟩, hhr, hn5, hsz5, hdec,
             hnm, hkp⟩, by rw [hb], hrcx, hjs, ?_⟩
         intro j hj hle
         rcases Nat.lt_or_eq_of_le hle with hlt | heq
@@ -130,7 +129,7 @@ theorem r_key' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.
     have hkc := rk_keyOK_ne hrec hne'
     xcut (.flag g)
     · refine ⟨⟨hsp, hal, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hstk, hret8, hargs, hacc, hD'⟩,
-        ⟨hrun, hs0, hst0, ⟨hio, ⟨hvo, hflo⟩, ⟨hdo, hfo⟩⟩, ⟨hsa, hva, hia1, ⟨hda1, hfa1⟩⟩, hhr, hn5, hsz5, hdec,
+        ⟨hrun, hs0, hst0, ⟨hio, ⟨hvo, hflo⟩, ⟨⟨hdo, hwo⟩, hfo⟩⟩, ⟨hsa, hva, hia1, ⟨hda1, hfa1⟩⟩, hhr, hn5, hsz5, hdec,
           hnm, hkp⟩, by rw [hb], hrcx, hjs, ?_⟩
       intro j hj hle
       rcases Nat.lt_or_eq_of_le hle with hlt | heq

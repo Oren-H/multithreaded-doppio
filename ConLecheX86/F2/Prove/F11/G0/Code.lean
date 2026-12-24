@@ -1,5 +1,5 @@
-import ConLecheX86Text.F2
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -109,8 +109,6 @@ ib_pi_result__done:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_strip_pis := by rfl
-
 end ConLecheX86.F2.Prove.F11.G0.StripCode
 
 namespace ConLecheX86.F2.Prove.F11.G0.PiBindersCode
@@ -151,8 +149,6 @@ ib_pi_binders__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_pi_binders := by rfl
 
 end ConLecheX86.F2.Prove.F11.G0.PiBindersCode
 
@@ -230,8 +226,6 @@ ib_open_pis__ret:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_open_pis := by rfl
 
 end ConLecheX86.F2.Prove.F11.G0.OpenPisCode
 
@@ -404,8 +398,6 @@ ib_fvr_go__write:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_fvar_range := by rfl
-
 end ConLecheX86.F2.Prove.F11.G0.FvarRangeCode
 
 namespace ConLecheX86.F2.Prove.F11.G0.FormerShapeCode
@@ -434,7 +426,5 @@ ib_former_shape__none:
   retq⸩
 
 def code : Program := b0 ++ b1
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_former_shape := by rfl
 
 end ConLecheX86.F2.Prove.F11.G0.FormerShapeCode

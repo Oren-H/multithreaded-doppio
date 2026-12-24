@@ -50,40 +50,6 @@ theorem formerResSort_other {σ : RState} {ty r : Handle} {v : NodeE}
 
 /-! ## `formerNeverZeroH`, one arm at a time -/
 
-/-- **The stored-sort arm**: the stored type already ends in a sort, so the model substitutes the comparand
-levels into it and answers its zero-ness. -/
-theorem m_sort_arm {fe : EnvV} {eager : Bool} {k : KnotH} {cvT : CValH} {caps : IndCapsH}
-    {us : List Handle} {σ σ1 : RState} {s s' : Handle} {l : Level}
-    (h1 : formerResSortH cvT.type σ = .ok (some s, σ))
-    (h2 : Red.substLH cvT.lps us s σ = .ok (s', σ1))
-    (h3 : σ1.store.decodeL s' = some l) :
-    formerNeverZeroH fe eager k cvT caps us σ = .ok ((Level.zeronessOf l).isNever, σ1) := by
-  rw [formerNeverZeroH]
-  rm_simp [h1, h2, zeronessNeverD_ok h3]
-
-/-- **The walk arm, answered**: the stored type does not end in a sort, so the model instantiates its level
-parameters and runs `formerSortLoopH` over the family's parameters and indices; a `some` is the level whose
-zero-ness is the answer. -/
-theorem m_walk_arm_some {fe : EnvV} {eager : Bool} {k : KnotH} {cvT : CValH} {caps : IndCapsH}
-    {us : List Handle} {σ σ1 σ2 : RState} {ty s : Handle} {l : Level}
-    (h1 : formerResSortH cvT.type σ = .ok (none, σ))
-    (h2 : Red.instLPH cvT.lps us cvT.type σ = .ok (ty, σ1))
-    (h3 : formerSortLoopH k 0 (caps.nparams + caps.nIdx) ty σ1 = .ok (some s, σ2))
-    (h4 : σ2.store.decodeL s = some l) :
-    formerNeverZeroH fe eager k cvT caps us σ = .ok ((Level.zeronessOf l).isNever, σ2) := by
-  rw [formerNeverZeroH]
-  rm_simp [h1, h2, h3, zeronessNeverD_ok h4]
-
-/-- **The walk arm, unanswered**: `formerSortLoopH` gives up, and the model answers `false`. -/
-theorem m_walk_arm_none {fe : EnvV} {eager : Bool} {k : KnotH} {cvT : CValH} {caps : IndCapsH}
-    {us : List Handle} {σ σ1 σ2 : RState} {ty : Handle}
-    (h1 : formerResSortH cvT.type σ = .ok (none, σ))
-    (h2 : Red.instLPH cvT.lps us cvT.type σ = .ok (ty, σ1))
-    (h3 : formerSortLoopH k 0 (caps.nparams + caps.nIdx) ty σ1 = .ok (none, σ2)) :
-    formerNeverZeroH fe eager k cvT caps us σ = .ok (false, σ2) := by
-  rw [formerNeverZeroH]
-  rm_simp [h1, h2, h3]
-
 /-! ## The walk ends somewhere, from `Store.WF` alone -/
 
 /-- **The walk started at a live node ends at a live node.** By strong induction on the handle: the `forallE`
@@ -113,7 +79,7 @@ end ConLecheX86.Prove.F7.FnzModel
 
 namespace ConLecheX86.Prove.F7
 
-export FnzModel (piResultS_pi piResultS_stop formerResSort_sort formerResSort_other m_sort_arm
-  m_walk_arm_some m_walk_arm_none piResultS_live piResult_decodes)
+export FnzModel (piResultS_pi piResultS_stop formerResSort_sort formerResSort_other
+  piResultS_live piResult_decodes)
 
 end ConLecheX86.Prove.F7

@@ -49,7 +49,7 @@ def KeepW (σ : St L2) (g : DG O) (σ' : St L2) (g' : DG O) : Prop :=
     ConLecheX86.F2.Prove.F9.ClCheckCap.FlSemW σ σ'
 
 theorem KeepW.refl (σ : St L2) (g : DG O) : KeepW C σ g σ g :=
-  ⟨Nat.le_refl _, ConLecheX86.Link.Kept.DecKept.refl _ _, fun _ _ => rfl, fun hI => ⟨hI, rfl, rfl⟩⟩
+  ⟨Nat.le_refl _, ConLecheX86.Link.Kept.DecKept.refl _ _, fun _ _ => rfl, rfl, fun hI => ⟨hI, rfl, rfl⟩⟩
 
 theorem KeepW.trans {σ σ1 σ2 : St L2} {g g1 g2 : DG O} (k1 : KeepW C σ g σ1 g1) (k2 : KeepW C σ1 g1 σ2 g2) :
     KeepW C σ g σ2 g2 := by
@@ -60,15 +60,15 @@ theorem KeepW.trans {σ σ1 σ2 : St L2} {g g1 g2 : DG O} (k1 : KeepW C σ g σ1
     simp only [decide_eq_true_eq] at hh ⊢
     omega
   refine ⟨Nat.le_trans p1 p2, ?_, ?_, ?_⟩
-  · exact ⟨fun h x hh hd => d2.e h x (hK h hh) (d1.e h x hh hd),
+  · exact ⟨d2.ctx.trans d1.ctx, fun G h x hh hd => d2.eAt G h x (hK h hh) (d1.eAt G h x hh hd),
       fun h x hh hd => d2.n h x (hK h hh) (d1.n h x hh hd),
       fun h x hh hd => d2.l h x (hK h hh) (d1.l h x hh hd),
       fun h x hh hd => d2.ls h x (hK h hh) (d1.ls h x hh hd)⟩
   · intro h hh
     rw [n2 h (Nat.lt_of_lt_of_le hh p1), n1 h hh]
-  · intro hI
-    obtain ⟨i1, e1, q1⟩ := s1 hI
-    obtain ⟨i2, e2, q2⟩ := s2 i1
+  · refine ⟨s2.1.trans s1.1, fun hI => ?_⟩
+    obtain ⟨i1, e1, q1⟩ := s1.2 hI
+    obtain ⟨i2, e2, q2⟩ := s2.2 i1
     exact ⟨i2, e2.trans e1, q2.trans q1⟩
 
 structure TiledW4 (σ : St L2) (g : DG O) : Prop where
@@ -107,6 +107,10 @@ structure TiledW4 (σ : St L2) (g : DG O) : Prop where
   pt_room : ConLecheX86.Prove.Store.RoomAt σ.rs.store (C.pt g.o) (C.sb g.o)
   /-- `TiledW.sb_room`: the scratch base lies at least two units below the arena's end -/
   sb_room : C.sb g.o + 2 ≤ C.ae g.o
+  /-- `TiledW.fl_pt`: the arena's floor lies at or below the promotion top -/
+  fl_pt : g.w.img.fl ≤ C.pt g.o
+  /-- `TiledW.second`: the pairs' second home is empty (the state after the promotion is the model's flush, whose map is empty) -/
+  second : σ.rs.second = ∅
 
 omit [XHost] in
 /-- **Every record offset of an `EnvRep` lies below ENV's top** (`crec`'s `o + 6 ≤ et`). -/

@@ -1,6 +1,6 @@
 {
-  "binary": "checker/bin/leap",
-  "sha256": "d59751742680a103be11f3cf18caf96f8db45ac655ac9820aaff255b9615757d",
-  "checker": {"program": "ConLecheX86.Text.Version14", "modules": ["ConLecheX86Text.Version14", "ConLecheX86Text.PinData_7dff9c53"]},
-  "start": {"program": "ConLecheX86.Text.Start", "modules": ["Leap.Start.Text"]}
+  "binary": "checker/bin/doppio",
+  "sha256": "4097a221cb1c196fa927dec6e09d260af736efa1080a9ab58b7b9bb9fb844dcb",
+  "checker": {"program": "ConLecheX86.Text.Version26", "modules": ["ConLecheX86Text.Version26", "ConLecheX86Text.PinData_7dff9c53"]},
+  "start": {"program": "ConLecheX86.Text.Start", "modules": ["Doppio.Start.Text"]}
 }

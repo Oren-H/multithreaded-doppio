@@ -32,7 +32,7 @@ structure Slots : Prop where
   name : ∀ st hs, PinsOK st hs → ∀ j, j < 15 →
     st.decodeN (hslot hs (sl (natOpTbl.getD j e0).nm)) = some (opNames.getD j .anonymous)
   /-- the EQN area of entry `j < 7` holds `natOpEquations 0` of its name -/
-  eqn : ∀ st hs, PinsOK st hs → ∀ j, j < 7 →
+  eqn : ∀ st hs, PinsOK st hs → st.ctx = [] → ∀ j, j < 7 →
     EqnAreaS st hs (sl (natOpTbl.getD j e0).dat) (natOpEquations 0 (natOpNames.getD j .anonymous))
 
 theorem sl_nm {j : Nat} (hj : j < 15) : sl (natOpTbl.getD j e0).nm = 27 + j := by
@@ -51,9 +51,9 @@ theorem natOpNames_some {j : Nat} (hj : j < 7) : natOpNames[j]? = some (natOpNam
 /-- **The slots hold** (BiSlots). -/
 theorem slots : Slots where
   name st hs h j hj := by rw [sl_nm hj]; exact dec_ops h (opNames_some hj)
-  eqn st hs h j hj := by
+  eqn st hs h hc0 j hj := by
     rw [sl_dat hj]
-    obtain ⟨-, hc, hd⟩ := dec_eqnArea h (eqn_area (natOpNames_some hj))
+    obtain ⟨-, hc, hd⟩ := dec_eqnArea h hc0 (eqn_area (natOpNames_some hj))
     refine ⟨hc, fun e he => ?_⟩
     generalize natOpEquations 0 (natOpNames.getD j .anonymous) = L at hc hd he ⊢
     have hq : L[e]? = some (L.getD e (default, default)) := by
@@ -112,85 +112,7 @@ theorem op_of_idx {st : Store} {hs : List (BitVec 32)} (hp : PinsOK st hs) {wk :
 
 variable {C : CoreI}
 
-/-- **The block's run** from the code's three answers: the guard said `true`, the substitutions gave the pairs
-`ps`, every `defeq` of them said `true`. -/
-theorem natOpArmH_run {V : EnvV} {cv : CValH} {v : Handle} {hh : ReducibilityHint}
-    {s : C.CS} {N : Name} (hN : (C.store s).decodeN cv.name = some N)
-    (hg : guardM C V (.defnInfo cv v hh) N cv.name s = .ok (true, s))
-    {ps : List (Handle × Handle)} {s1 : C.CS} (hsub : natEqsH C N cv.name v s = .ok (ps, s1))
-    {s2 : C.CS} (hcert : certifyNatEqsH C V ps s1 = .ok (true, s2)) :
-    natOpArmH C V (.defnInfo cv v hh) cv.name s = .ok ((), s2) := by
-  simp only [guardM, bind, StateT.bind, Except.bind] at hg
-  simp only [natOpArmH, nameOf, bind, StateT.bind, Except.bind, hN]
-  rcases hgd : natOpGuardH C (V.pushOvl (.defnInfo cv v hh)) N s with _ | ⟨g, s'⟩
-  · rw [hgd] at hg; cases hg
-  · rw [hgd] at hg
-    cases g
-    · simp only [Bool.false_eq_true, ite_false, pure, StateT.pure, Except.pure, Except.ok.injEq,
-        Prod.mk.injEq] at hg
-      exact absurd hg.1 (by decide)
-    · simp only [ite_true] at hg ⊢
-      simp only [StateT.bind]
-      rw [hg]
-      simp only [ite_true, findHd, getSt, bind, StateT.bind, Except.bind, pure, StateT.pure, Except.pure]
-      have hf := findV_pushOvl_self (C.store s) V (.defnInfo cv v hh)
-      simp only [CInfoH.cv] at hf
-      rw [hf]
-      simp only [StateT.bind]
-      rw [hsub]
-      simp only [bind, Except.bind]
-      rw [hcert]
-      rfl
-
 /-! ## The substitution loop -/
-
-/-- One equation of the substitution loop: both sides found (hits), then substituted, lhs first. -/
-theorem go_cons (hL : CoreLaws C) {c v : Handle} {eq : Expr × Expr} {rest : List (Expr × Expr)} {s : C.CS}
-    {hl hr a b : Handle} {st1 st2 : Store}
-    (hil : internExprT eq.1 (C.store s) = some (hl, C.store s))
-    (hir : internExprT eq.2 (C.store s) = some (hr, C.store s))
-    (h1 : substConst0H c v (C.store s) hl = some (a, st1))
-    (h2 : substConst0H c v st1 hr = some (b, st2)) {r : List (Handle × Handle) × C.CS}
-    (hr' : natEqsH.go C c v rest (C.withStore (C.withStore s st1) st2) = .ok r) :
-    natEqsH.go C c v (eq :: rest) s = .ok ((a, b) :: r.1, r.2) := by
-  simp only [natEqsH.go, exprH, CoreI.liftStore, bind, StateT.bind, pure, StateT.pure, Except.bind, Except.pure]
-  rw [hil]; simp only [hL.ws]; rw [hir]; simp only [hL.ws]; rw [h1]; simp only [hL.sw]; rw [h2]
-  simp only
-  rw [hr']
-
-def SubInv (C : CoreI) (N : Name) (c v : Handle) (s0 : C.CS) (e : Nat) (ps : List (Handle × Handle))
-    (s : C.CS) : Prop :=
-  ∀ r, natEqsH.go C c v ((natOpEquations 0 N).drop e) s = .ok r → natEqsH C N c v s0 = .ok (ps ++ r.1, r.2)
-
-theorem subInv_start (N : Name) (c v : Handle) (s0 : C.CS) : SubInv C N c v s0 0 [] s0 := by
-  intro r hr
-  simp only [List.drop_zero] at hr
-  simp only [natEqsH, List.nil_append, hr]
-
-theorem subInv_step (hL : CoreLaws C) {N : Name} {c v : Handle} {s0 s : C.CS} {e : Nat}
-    {ps : List (Handle × Handle)} (h : SubInv C N c v s0 e ps s) (he : e < (natOpEquations 0 N).length)
-    (hwf : (C.store s).WF) {hl hr a b : Handle} {st1 st2 : Store}
-    (hdl : (C.store s).decodeE hl = some ((natOpEquations 0 N).getD e (default, default)).1)
-    (hdr : (C.store s).decodeE hr = some ((natOpEquations 0 N).getD e (default, default)).2)
-    (h1 : substConst0H c v (C.store s) hl = some (a, st1))
-    (h2 : substConst0H c v st1 hr = some (b, st2)) :
-    SubInv C N c v s0 (e + 1) (ps ++ [(a, b)]) (C.withStore (C.withStore s st1) st2) := by
-  intro r hr'
-  have hd : (natOpEquations 0 N).drop e =
-      (natOpEquations 0 N).getD e (default, default) :: (natOpEquations 0 N).drop (e + 1) := by
-    rw [List.drop_eq_getElem_cons he, getD_of_lt _ _ he]
-  have := h ((a, b) :: r.1, r.2) (by
-    rw [hd]
-    exact go_cons hL (PinsC.internExprT_hit hwf hdl) (PinsC.internExprT_hit hwf hdr) h1 h2 hr')
-  rw [this, List.append_assoc, List.singleton_append]
-
-theorem subInv_stop {N : Name} {c v : Handle} {s0 s : C.CS} {n : Nat} {ps : List (Handle × Handle)}
-    (h : SubInv C N c v s0 n ps s) (hn : (natOpEquations 0 N).length ≤ n) :
-    natEqsH C N c v s0 = .ok (ps, s) := by
-  have := h ([], s) (by
-    rw [List.drop_eq_nil_of_le hn]
-    rfl)
-  rw [this, List.append_nil]
 
 /-! ## The certification loop -/
 
@@ -216,82 +138,5 @@ theorem certInv_stop {V : EnvV} {ps : List (Handle × Handle)} {s1 s : C.CS} {n 
   unfold CertInv at h
   rw [h, List.drop_eq_nil_of_le hn]
   rfl
-
-theorem substConst0H_node {n r e h : Handle} {st st' : Store} (hi : substConst0H n r st e = some (h, st'))
-    (hwf' : st'.WF) : h = r ∨ h = e ∨ ∃ ent, st'.nodes[h]? = some ent := by
-  rw [substConst0H] at hi
-  split at hi
-  · simp only [Option.some.injEq, Prod.mk.injEq] at hi
-    obtain ⟨rfl, -⟩ := hi
-    split
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-  · split at hi
-    · split at hi
-      · split at hi
-        · split at hi
-          · split at hi
-            · simp only [Option.some.injEq, Prod.mk.injEq] at hi
-              exact Or.inr (Or.inl hi.1.symm)
-            · right; right
-              rcases ConLecheX86.Link.intern_cases hi with ⟨hidx, rfl⟩ | ⟨-, -, -, rfl, rfl⟩
-              · exact nodes_of_node? ((hwf'.index _ h).mp hidx)
-              · exact nodes_of_node? (ConLecheX86.Link.addNode_node_top _ _)
-          · cases hi
-        · cases hi
-      · cases hi
-    · cases hi
-  · split at hi
-    · split at hi
-      · split at hi
-        · simp only [Option.some.injEq, Prod.mk.injEq] at hi
-          exact Or.inr (Or.inl hi.1.symm)
-        · right; right
-          rcases ConLecheX86.Link.intern_cases hi with ⟨hidx, rfl⟩ | ⟨-, -, -, rfl, rfl⟩
-          · exact nodes_of_node? ((hwf'.index _ h).mp hidx)
-          · exact nodes_of_node? (ConLecheX86.Link.addNode_node_top _ _)
-      · cases hi
-    · cases hi
-  · simp only [Option.some.injEq, Prod.mk.injEq] at hi
-    exact Or.inr (Or.inl hi.1.symm)
-
-/-- `substConst0H_node` with the node's kind: an answer that is not `r` or `e` is an EXPRESSION node. -/
-theorem substConst0H_node_e {n r e h : Handle} {st st' : Store} (hi : substConst0H n r st e = some (h, st'))
-    (hwf' : st'.WF) : h = r ∨ h = e ∨ ∃ w, st'.node? h = some (.e w) := by
-  rw [substConst0H] at hi
-  split at hi
-  · simp only [Option.some.injEq, Prod.mk.injEq] at hi
-    obtain ⟨rfl, -⟩ := hi
-    split
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-  · split at hi
-    · split at hi
-      · split at hi
-        · split at hi
-          · split at hi
-            · simp only [Option.some.injEq, Prod.mk.injEq] at hi
-              exact Or.inr (Or.inl hi.1.symm)
-            · right; right
-              rcases ConLecheX86.Link.intern_cases hi with ⟨hidx, rfl⟩ | ⟨-, -, -, rfl, rfl⟩
-              · exact ⟨_, (hwf'.index _ h).mp hidx⟩
-              · exact ⟨_, ConLecheX86.Link.addNode_node_top _ _⟩
-          · cases hi
-        · cases hi
-      · cases hi
-    · cases hi
-  · split at hi
-    · split at hi
-      · split at hi
-        · simp only [Option.some.injEq, Prod.mk.injEq] at hi
-          exact Or.inr (Or.inl hi.1.symm)
-        · right; right
-          rcases ConLecheX86.Link.intern_cases hi with ⟨hidx, rfl⟩ | ⟨-, -, -, rfl, rfl⟩
-          · exact ⟨_, (hwf'.index _ h).mp hidx⟩
-          · exact ⟨_, ConLecheX86.Link.addNode_node_top _ _⟩
-      · cases hi
-    · cases hi
-  · simp only [Option.some.injEq, Prod.mk.injEq] at hi
-    exact Or.inr (Or.inl hi.1.symm)
 
 end ConLecheX86.Prove.F9.PinsC.NatOpCertify

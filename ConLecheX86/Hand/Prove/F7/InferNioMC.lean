@@ -28,7 +28,7 @@ def _root_.ConLecheX86.Hand.Prove.F7.InferNioM.T1At (probeT : EnvV → Bool → 
     (ConLecheX86.F2.Prove.Kept.TypeGet.Cells y.S y.B a ∗ Fr) ∧
   a.h = y.a.i ∧ a.e = false ∧ y.a.f = false ∧ y.e = false ∧ y.a.i + 2 < a.us.length ∧
   (ConLecheX86.F2.Prove.Kept.smallU a.us y.a.i = false → y.a.i + 5 < a.us.length) ∧ a.us.length ≤ 2 ^ 32 ∧
-  SideOK a.t1 ∧ a.n < 2 ^ 64 ∧ RdOK y.B (4 * a.us.length) ∧ RdOK a.t1.base (8 * a.t1.slots.length) ∧
+  T1OK a.t1 ∧ a.n < 2 ^ 64 ∧ RdOK y.B (4 * a.us.length) ∧ T1Rd y.B a.t1 ∧
   (ConLecheX86.F2.Prove.Kept.TypeGet.plain a ≠ 0 →
     probeT y.fe false y.a.i y.σ = .ok (some (ConLecheX86.F2.Prove.Kept.TypeGet.plain a), y.σ) ∧
     LiveE y.σ.store (ConLecheX86.F2.Prove.Kept.TypeGet.plain a)) ∧
@@ -41,13 +41,13 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.t1Facts_iff (probeT : EnvV �
     T1Facts V probeT y t a Fr ↔ T1At V probeT y t.regs.rsp.toBitVec a Fr :=
   Iff.rfl
 
-/-- **`rmC` after a fuel step of the caller**: the fuel word one below the ghost's `φ` at the entry, `1 ≤ φ` and a
+/-- **`rmC` after a fuel step of the caller**: the fuel word one below the ghost's `φ` at the entry, `2 ≤ φ` and a
 further fact `X` of the entry; `rmC`'s post, give-up and access facts. -/
 def _root_.ConLecheX86.Hand.Prove.F7.InferNioM.rmCS {α β : Type} (sig : ConLecheX86.Prove.F7.KSig α β)
     (m : α → EnvV → Bool → RM β) (n : Nat) (X : KArgs V α → MachineData → Prop) : Contract (KArgs V α) where
   pre a t := KCells V a.S a.B a.x ∗ KnotWords a.S a.lim (a.φ - 1) a.e ∗ sig.xcells a.a ∗
     memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)
-  args a t := (rmC V sig m n).args a t ∧ 1 ≤ a.φ ∧ X a t
+  args a t := (rmC V sig m n).args a t ∧ 2 ≤ a.φ ∧ X a t
   post := (rmC V sig m n).post
   ends := (rmC V sig m n).ends
   acc := (rmC V sig m n).acc
@@ -61,7 +61,7 @@ def _root_.ConLecheX86.Hand.Prove.F7.InferNioM.inferNioMC (probeT : EnvV → Boo
     (fun a t => ∃ (ga : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp),
       T1At V probeT a t.regs.rsp.toBitVec ga Fr ∧ ConLecheX86.F2.Prove.Kept.TypeGet.plain ga = 0)
 
-/-- **The call rule of `rmCS`** (`wpS_callK` with the fuel word one below the ghost's `φ`, `1 ≤ φ` and the entry's
+/-- **The call rule of `rmCS`** (`wpS_callK` with the fuel word one below the ghost's `φ`, `2 ≤ φ` and the entry's
 fact `X`). -/
 theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.wpS_callS {aw : Width} {tgt : RelRegOrMem} {rest : Program}
     {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64}
@@ -75,7 +75,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.wpS_callS {aw : Width} {tgt :
     (hrep : KRep V y.fe y.x y.σ) (hn : y.φ ≤ n) (htop : y.φ ≤ ConLecheX86.Prove.F7.fuelTop)
     (hlo : y.lo.toNat + ConLecheX86.Prove.F7.cStackSlack ≤ y.lim.toNat)
     (hneed : y.lo.toNat + sig.need + 8 ≤ s.regs.rsp.toBitVec.toNat)
-    (hφ : 1 ≤ y.φ) (hX : X y (callEntry s 0).noMem)
+    (hφ : 2 ≤ y.φ) (hX : X y (callEntry s 0).noMem)
     (hacc : KAcc V y.S y.B y.x) (hxacc : sig.xacc y.a) (harea : StackArea y.lo (s.regs.rsp.toBitVec - 8#64))
     (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false)
     (hret : ∀ (s' : MachineData) (v : γ) (σ' : RState) (x' : KImg V) (φ' : Nat),

@@ -1,9 +1,10 @@
 -- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M1.LinkLit
 public import ConLecheX86.M3a.IotaLinkShared
+public import ConLecheX86.M3a.ScopeLink
+public import ConLecheX86.M3b.GuardShift
 public import ConLecheX86.M3a.IotaOpsLinkA
 public import ConLecheX86.M3k.Grow
 public import ConLecheX86.M1.Link
@@ -14,6 +15,8 @@ public import ConLeche.Verify.InstLevels
 public import ConLeche.Verify.PropWhen
 public import ConLecheX86.M3a.SubstLLink
 public import ConLecheX86.M3c.Link.PropPW
+import ConLecheX86.M3k.Fresh
+import ConLecheX86.Hand.Link.ProjOneDelta
 
 public section
 
@@ -1010,9 +1013,8 @@ theorem internExpr_runs : ∀ (e : Expr) {s₀ : RState}, KOKL P env fe s₀ →
     RunsA P env fe s₀ (Red.internExpr e) (fun st h => st.decodeE h = some e)
   | .bvar i, s₀, hs => mkBVar_runs hs
   | .fvar i ty, s₀, hs => by
-    refine runs_bind (internExpr_runs ty hs) fun ht s₁ hs₁ _ hd₁ => ?_
-    exact runs_mono (mkE_runs (v := .fvar i ht) hs₁ (by simp only [Store.KidsOK, hd₁, Option.isSome_some]))
-      fun _ _ _ hi => (mkFVar_spec hs₁.wf hd₁ hi).2.2
+    rw [Red.internExpr]
+    exact runs_throw
   | .sort u, s₀, hs => by
     refine runs_bind (internLevel_runs u hs) fun hu s₁ hs₁ _ hd₁ => ?_
     exact runs_mono (mkE_runs (v := .sort hu) hs₁ (by simp only [Store.KidsOK, hd₁, Option.isSome_some]))
@@ -1098,17 +1100,24 @@ theorem decCV_read {cv : CValH} {s₀ : RState} :
 
 /-- `fabGuardD`: con-leche's fabrication guard on the decodes, in `majorToCtor`'s form. -/
 theorem fabGuardD_runs {s₀ : RState} {d : Nat} {fab major : Handle} {fabE majorE : Expr}
-    (hs : KOKL P env fe s₀) (hf : s₀.store.decodeE fab = some fabE)
+    (hs : KOKL P env fe s₀) (hf : s₀.store.decodeE fab = some fabE) (hw : Expr.WScoped d fabE)
     (hm : s₀.store.decodeE major = some majorE) :
     RunsA P env fe s₀ (Red.fabGuardD d fab major)
       (fun _ b => b = (fabE.wscopedB d && fabE.looseBVarsBounded 0 &&
         Cached.leafGuardP fabE majorE)) := by
   unfold Red.fabGuardD
+  split
+  · exact runs_throw
+  rename_i hd
+  have hd29 : d ≤ 2 ^ 29 := Nat.le_of_not_lt hd
+  refine runs_read readS_read fun w hb0 => ?_
+  rw [wscopedBW_true hs.wf fabE d fab hd29 hf hw, ← hw.to_wscopedB] at hb0
+  cases hb0
   refine runs_read decE_read fun a ha => ?_
   refine runs_read decE_read fun b hb => ?_
   rw [hf] at ha; rw [hm] at hb
   cases ha; cases hb
-  exact runs_pure hs (by rw [Cached.wscopedBC_eq, Cached.leafGuard_eq])
+  exact runs_pure hs (by rw [Cached.leafGuard_eq])
 
 /-- `notProofFastD`: con-leche's `notProofFast` at the view's environment. -/
 theorem notProofFastD_runs {s₀ : RState} {m : Handle} {mE : Expr} (hs : KOKL P env fe s₀)
@@ -1560,10 +1569,76 @@ theorem natLitToCtor_runs {s₀ : RState} {n : Nat} (hs : KOKL P env fe s₀) :
 theorem hasFvar_natLitToConstructor (n : Nat) : (natLitToConstructor n).hasFvar = false := by
   cases n <;> rfl
 
+/-! ### The way back from a long number's constructor form -/
+
+/-- A literal is its own head normal form, in one round. -/
+theorem whnf_natLit (eager : Bool) (env : Env) (d k : Nat) : whnf .verified eager env d (.lit (.natVal k)) = .ok (.lit (.natVal k)) := by
+  have h1 : RoundBudget.loopAt .verified eager env 1 d (.lit (.natVal k)) = .ok (.lit (.natVal k)) := by
+    unfold RoundBudget.loopAt whnfLoop whnfStep
+    rw [show (pureFns .verified eager env).whnfCore false d (.lit (.natVal k)) = .ok (.lit (.natVal k)) from by rw [whnfCore_def, whnfCore_unfold]; rfl]
+    rfl
+  have hf : 1 ≤ whnfLoopFuel := by unfold whnfLoopFuel; decide
+  rw [whnf_unfold]; exact RoundBudget.loop_mono hf h1
+
+/-- **The head normal form of `Nat.succ` on a literal is the next literal**, in one round, where the literals' names are stored and no recursor has the name
+`Nat.succ`. -/
+theorem loop_succLit {eager : Bool} {env : Env} (hrec : RecFree env) (hl : natLitStored env = true) (d k : Nat) :
+    RoundBudget.loopAt .verified eager env 1 d (.app (.const natSuccName []) (.lit (.natVal k))) = .ok (.lit (.natVal (k + 1))) := by
+  have h0 : (pureFns .verified eager env).whnfCore false d (.app (.const natSuccName []) (.lit (.natVal k))) = .ok (.app (.const natSuccName []) (.lit (.natVal k))) :=
+    Hand.Link.ProjOneDelta.whnfCore_const_spine false natSuccName [] [.lit (.natVal k)] fun cv mI rP isK rules hf => (hrec _ _ _ _ _ _ hf).2 rfl
+  have hr : reduceNat (pureFns .verified eager env) env d (.app (.const natSuccName []) (.lit (.natVal k))) = .ok (some (.lit (.natVal (k + 1)))) := by
+    unfold reduceNat
+    simp only [hl, and_self, if_true]
+    rw [show (pureFns .verified eager env).whnf d (.lit (.natVal k)) = .ok (.lit (.natVal k)) from whnf_natLit eager env d k]
+    rfl
+  unfold RoundBudget.loopAt whnfLoop whnfStep
+  rw [h0]
+  show (reduceNat (pureFns .verified eager env) env d _ >>= _) = _
+  rw [hr]
+  rfl
+
+/-- `putWhnfM` is the put of the slot `whnf`. -/
+theorem putWhnfM_eq (fe : EnvV) (eager : Bool) (k v : Handle) : putWhnfM fe eager k v = putUM fe eager .whnf k v := by
+  unfold putWhnfM putUM
+  congr 1; funext _; congr 1; funext s
+  unfold RState.putU
+  cases eager <;> simp [RState.putURaw, Slot.kept]
+
+/-- **The kept way back is right**: `keepLongH` keeps the invariant. -/
+theorem keepLongH_runs (henv : EnvWF env) {s₀ : RState} {n : Nat} {c e : Handle} (hs : KOKL P env fe s₀) (hl : natLitStored env = true)
+    (hc : s₀.store.decodeE c = some (natLitToConstructor n)) (he : s₀.store.decodeE e = some (.lit (.natVal n))) :
+    RunsA P env fe s₀ (keepLongH fe eager n c e) (fun _ _ => True) := by
+  intro r s' h0
+  unfold keepLongH at h0
+  obtain ⟨s, s₁, h1, hr⟩ := bind_ok.mp h0
+  clear h0
+  cases h1
+  split at hr
+  · rename_i hn
+    cases n with
+    | zero => exact absurd hn.1 (by decide)
+    | succ k =>
+      have hw : ∀ d, Expr.WScoped d (natLitToConstructor (k + 1)) := fun d => Expr.WScoped.of_not_hasFvar rfl
+      have hop : ∀ d, whnf .verified eager env d (natLitToConstructor (k + 1)) = .ok (.lit (.natVal (k + 1))) ∧
+          SlotCount P env eager s₀.store .whnf (natLitToConstructor (k + 1)) := fun d =>
+        whnf_of_own henv (hw d) (by rw [RoundBudget.ownRounds_eq]; decide) (loop_succLit hs.tabC.recs hl d k)
+      rw [putWhnfM_eq, putUM_run] at hr
+      cases hf : s₀.freshFor fe c with
+      | none => simp only [hf] at hr; cases hr
+      | some s₂ =>
+        simp only [hf, Except.ok.injEq, Prod.mk.injEq] at hr
+        obtain ⟨-, rfl⟩ := hr
+        obtain ⟨hs₂, -, -, hx₂, -⟩ := hs.freshFor hc hf
+        refine ⟨hs₂.putU henv (decodeE_ext hx₂ hc) (decodeE_ext hx₂ he) (hw 0) (fun d _ => (hop d).1) ((hop 0).2.ext hx₂), ?_, trivial⟩
+        rw [RState.store_putU]
+        exact hx₂
+  · cases hr
+    exact ⟨hs, Store.Ext.refl _, trivial⟩
+
 /-- `litToCtorIfNatH`: con-leche's `litToCtorIfNat`. -/
-theorem litToCtorIfNatH_runs {s₀ : RState} {e : Handle} {E : Expr} (hs : KOKL P env fe s₀)
+theorem litToCtorIfNatH_runs (henv : EnvWF env) {s₀ : RState} {e : Handle} {E : Expr} (hs : KOKL P env fe s₀)
     (he : s₀.store.decodeE e = some E) :
-    RunsA P env fe s₀ (litToCtorIfNatH fe e) (fun st h => st.decodeE h = some (litToCtorIfNat env E)) := by
+    RunsA P env fe s₀ (litToCtorIfNatH fe eager e) (fun st h => st.decodeE h = some (litToCtorIfNat env E)) := by
   unfold litToCtorIfNatH
   refine runs_read view_read fun nv hnv => ?_
   split
@@ -1574,7 +1649,10 @@ theorem litToCtorIfNatH_runs {s₀ : RState} {e : Handle} {E : Expr} (hs : KOKL 
     subst hb
     simp only [litToCtorIfNat]
     split
-    · exact natLitToCtor_runs hs₁
+    · rename_i hl
+      refine runs_bind (natLitToCtor_runs hs₁) fun c s₂ hs₂ hx₂ hc => ?_
+      refine runs_bind (keepLongH_runs henv hs₂ hl hc (decodeE_ext (hx₁.trans hx₂) he)) fun _ s₃ hs₃ hx₃ _ => ?_
+      exact runs_pure hs₃ (decodeE_ext hx₃ hc)
     · exact runs_pure hs₁ (decodeE_ext hx₁ he)
   · rename_i hne
     refine runs_pure hs ?_
@@ -1644,12 +1722,12 @@ theorem majorIsProofH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState} {d :
 
 /-- `formerNeverZeroH`: con-leche's `formerNeverZeroAt` over the pure knot's `whnf` (I1's
 `formerResSortH_sim`, `formerSortLoopH_sim`); the former's stored type is closed. -/
-theorem formerNeverZeroH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState} {cvT : CValH}
+theorem formerNeverZeroH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s₀ : RState} {d : Nat} {cvT : CValH}
     {caps : IndCapsH} {us : List Handle} {cvTE : ConstantVal} {capsE : IndCaps} {usL : List Level}
     (hs : KOKL P env fe s₀) (hcv : s₀.store.decCV cvT = some cvTE)
     (hcaps : s₀.store.decCaps caps = some capsE) (hus : s₀.store.decLs us = some usL)
     (hcl : cvTE.type.hasFvar = false) :
-    RunsA P env fe s₀ (formerNeverZeroH fe eager k cvT caps us)
+    RunsA P env fe s₀ (formerNeverZeroH fe eager k d cvT caps us)
       (fun _ b => formerNeverZeroAt (pureFns .verified eager env).whnf cvTE capsE usL = .ok b) := by
   obtain ⟨-, hlps, hty⟩ := decCV_inv hcv
   unfold formerNeverZeroH formerNeverZeroAt
@@ -1683,10 +1761,10 @@ theorem formerNeverZeroH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState} {
       simp only
       refine runs_bind (Red.instLPH_runsA hs₁ (decNs_ext hx₁ hlps) (decLs_ext hx₁ hus)
         (decodeE_ext hx₁ hty)) fun ty s₂ hs₂ hx₂ hd₂ => ?_
-      have hw : Expr.WScoped 0 (cvTE.type.instantiateLevelParams cvTE.levelParams usL) :=
-        Expr.WScoped.of_not_hasFvar (by rw [Expr.hasFvar_instantiateLevelParams]; exact hcl)
-      refine runs_bind (formerSortLoopH_sim hk _ _ _ _ _ hs₂ hd₂ hw) fun o' s₃ hs₃ hx₃ hq' => ?_
+      have hclo : (cvTE.type.instantiateLevelParams cvTE.levelParams usL).hasFvar = false := by rw [Expr.hasFvar_instantiateLevelParams]; exact hcl
+      refine runs_bind (formerSortLoopH_sim henv hk _ _ _ _ _ hs₂ hd₂ (Expr.WScoped.of_not_hasFvar hclo)) fun o' s₃ hs₃ hx₃ hq' => ?_
       obtain ⟨oL, hrel, hloop⟩ := hq'
+      rw [formerSortLoop_closed (RenLaw.pure henv) d _ hclo] at hloop
       revert hrel
       cases o' with
       | some sh =>
@@ -1784,9 +1862,11 @@ theorem mtcKH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState} {d : Nat} {m
         refine runs_bind (mkConst_runs hs₂ (decodeN_ext hx₀₂ hrl₂) hust) fun h s₃ hs₃ hx₃ hd₃ => ?_
         refine runs_bind (mkAppN_runs _ hs₃ hd₃ (decEs_take cnP (decEs_ext hx₃ hmd)))
           fun fab s₄ hs₄ hx₄ hd₄ => ?_
-        generalize hF : Expr.mkAppN (Expr.const rlE.ctor ustL) (List.take cnP tE.getAppArgs) = fabE at hd₄ ⊢
+        have hfw0 : Expr.WScoped d (Expr.mkAppN (Expr.const rlE.ctor ustL) (List.take cnP tE.getAppArgs)) :=
+          Expr.WScoped.mkAppN (by rw [Expr.WScoped]; trivial) fun x hx => Expr.WScoped.getAppArgs htw x (List.mem_of_mem_take hx)
+        generalize hF : Expr.mkAppN (Expr.const rlE.ctor ustL) (List.take cnP tE.getAppArgs) = fabE at hd₄ hfw0 ⊢
         have hm₄ := decodeE_ext (hx₀₂.trans (hx₃.trans hx₄)) hm
-        refine runs_bind (fabGuardD_runs (d := d) hs₄ hd₄ hm₄) fun g s₅ hs₅ hx₅ hg => ?_
+        refine runs_bind (fabGuardD_runs (d := d) hs₄ hd₄ hfw0 hm₄) fun g s₅ hs₅ hx₅ hg => ?_
         subst hg
         by_cases hgd : (fabE.wscopedB d && fabE.looseBVarsBounded 0 && Cached.leafGuardP fabE majorE) = true
         · rw [ite_eq_left hgd, ite_eq_left hgd]
@@ -1898,10 +1978,18 @@ theorem mtcEtaH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState} {d : Nat} 
         (decEs_ext hx₅ hpr))) fun fab s₆ hs₆ hx₆ hd₆ => ?_
       have hd₆' : s₆.store.decodeE fab = some (Expr.mkAppN (Expr.const tblE.ctor ustL)
           (etaFabArgsE TN tE.getAppArgs majorE tblE.numFields)) := hd₆
+      have hfw0 : Expr.WScoped d (Expr.mkAppN (Expr.const tblE.ctor ustL)
+          (etaFabArgsE TN tE.getAppArgs majorE tblE.numFields)) := by
+        refine Expr.WScoped.mkAppN (by rw [Expr.WScoped]; trivial) fun x hx => ?_
+        unfold etaFabArgsE at hx
+        rcases List.mem_append.mp hx with h1 | h1
+        · exact Expr.WScoped.getAppArgs htw x h1
+        · obtain ⟨i, -, rfl⟩ := List.mem_map.mp h1
+          rw [Expr.WScoped]; exact hw
       generalize Expr.mkAppN (Expr.const tblE.ctor ustL)
-          (etaFabArgsE TN tE.getAppArgs majorE tblE.numFields) = fabE at hd₆' ⊢
+          (etaFabArgsE TN tE.getAppArgs majorE tblE.numFields) = fabE at hd₆' hfw0 ⊢
       have hx₀₆ := hx₀₄.trans (hx₅.trans hx₆)
-      refine runs_bind (fabGuardD_runs (d := d) hs₆ hd₆' (decodeE_ext hx₀₆ hm)) fun g s₇ hs₇ hx₇ hg => ?_
+      refine runs_bind (fabGuardD_runs (d := d) hs₆ hd₆' hfw0 (decodeE_ext hx₀₆ hm)) fun g s₇ hs₇ hx₇ hg => ?_
       subst hg
       by_cases hgd : (fabE.wscopedB d && fabE.looseBVarsBounded 0 && Cached.leafGuardP fabE majorE) = true
       · rw [ite_eq_left hgd, ite_eq_left hgd]
@@ -2013,7 +2101,7 @@ theorem prepareMajor_K (mode : CheckMode) (r : CoreFns) (env : Env) (d : Nat) (r
     (rules : List RecRuleH) (v : MajorViewH) (succ : Bool) : RM MajorViewH :=
   if v.isCtor && !succ then pure v else
     (majorIsProofH fe eager k d rules v.expr >>= fun b => if b then pure v else
-      (k.whnf d v.expr >>= fun m0 => litToCtorIfNatH fe m0 >>= fun m1 =>
+      (k.whnf d v.expr >>= fun m0 => litToCtorIfNatH fe eager m0 >>= fun m1 =>
         majorToCtorH fe eager k d recName false rules m1))
 
 /-- `prepareMajorH`'s outer join point (past the first rescue). -/

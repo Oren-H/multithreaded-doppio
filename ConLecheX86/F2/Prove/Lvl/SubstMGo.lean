@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SubstMBase
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -287,6 +288,9 @@ theorem r_entryM {k : Nat} (hk : XInfixAt codeG k) (V : Tables2) (nb : Nat)
       exact e
     have hax : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = x.h := by
       simp only [BitVec.toNat_setWidth]; omega
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hBw (fun hU => ?_)
+    obtain ⟨rh0, ah0⟩ := hU.tag s.regs.rdi.toBitVec hdil
+    obtain ⟨rh4, ah4⟩ := hU.unit0 s.regs.rdi.toBitVec hdil
     have hwl : x.ws.length = 256 := hst.memo.1
     have hpl := place_lt s.regs.rdi.toBitVec
     have hpl' := place_lt' s.regs.rdi.toBitVec
@@ -552,7 +556,7 @@ theorem r_succM {k : Nat} (hk : XInfixAt codeG k) (V : Tables2) (nb : Nat)
   simp only [FieldsOK2] at hfo
   have htop3 := lnode_top hok hv
   have hu32 : u < 2 ^ 32 := Nat.lt_trans hult hh32
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hBw
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hBw
   have hr15 : s.regs.r15.toBitVec.toNat < 2 ^ 64 := s.regs.r15.toBitVec.isLt
   have hlenw := hok.arena.len
   have htopw := hok.wf.top_le
@@ -611,7 +615,7 @@ theorem r_succM {k : Nat} (hk : XInfixAt codeG k) (V : Tables2) (nb : Nat)
     have hwidth : (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rax.toBitVec)).toNat =
         s'.regs.rax.toBitVec.toNat := by simp only [BitVec.toNat_setWidth]; omega
     have hsa1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 :=
-      StoreAcc2.of_geom ⟨hS4, hBw, hTA, hTL, hTP⟩ hstep1.1.len hstep1.1.tabs
+      StoreAcc2.of_geom ⟨hS4, hBw, hTA, hTL, hTP⟩ hstep1.1.len hstep1.1.tabs hstep1.1.keep
     simp only [MCells, StoreCells2, HotCells, LimitCell, StackCells]
     xrun hk
     all_goals (first
@@ -726,7 +730,7 @@ theorem r_walkM {k : Nat} (hk : XInfixAt codeG k) (V : Tables2) (nb : Nat)
   obtain ⟨hhl, hh32⟩ := kid_lt hok hnn
   have ha32 : a < 2 ^ 32 := Nat.lt_trans halt hh32
   have hb32 : b < 2 ^ 32 := Nat.lt_trans hblt hh32
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hBw
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hBw
   have hr15 : s.regs.r15.toBitVec.toNat < 2 ^ 64 := s.regs.r15.toBitVec.isLt
   have hlenw := hok.arena.len
   have htopw := hok.wf.top_le
@@ -778,7 +782,7 @@ theorem r_walkM {k : Nat} (hk : XInfixAt codeG k) (V : Tables2) (nb : Nat)
     have hr1 : s1.regs.rax.toBitVec.toNat < 2 ^ 32 :=
       (kid_lt hok1 (ConLecheX86.Link.isSome_nodes_of_decodeL hdec1)).2
     have hsa1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 :=
-      StoreAcc2.of_geom ⟨hS4, hBw, hTA, hTL, hTP⟩ hstep1.1.len hstep1.1.tabs
+      StoreAcc2.of_geom ⟨hS4, hBw, hTA, hTL, hTP⟩ hstep1.1.len hstep1.1.tabs hstep1.1.keep
     have hdb1 : (st1.decodeL b).isSome = true := decodeL_some_ext hext1 hdb
     simp only [MCells, StoreCells2, HotCells, LimitCell, StackCells]
     xrun hk
@@ -896,9 +900,9 @@ theorem r_mkM {k : Nat} (hk : XInfixAt codeG k) (V : Tables2) (nb : Nat)
   have htag : fld (hdrAt img.us x.h) 0 8 = (if m then 18 else 19) := by
     rw [old_hdr hstep.1 (show x.h < x.img.top by omega)]; exact htag0
   have hsa2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img := by
-    rw [h14, h15]; exact StoreAcc2.of_geom hsaT hstep.1.len hstep.1.tabs
+    rw [h14, h15]; exact StoreAcc2.of_geom hsaT hstep.1.len hstep.1.tabs hstep.1.keep
   obtain ⟨hS4, hBw, hTA, hTL, hTP⟩ := id hsa2
-  have hrb : RdOK s.regs.r15.toBitVec (4 * img.us.length) := RdOK.of_wr hBw
+  have hrb : RdOK s.regs.r15.toBitVec (4 * img.us.length) := hBw
   have hlen : img.us.length = x.img.us.length := hstep.1.len
   have hhl := (kid_lt hst.ok (ConLecheX86.Link.isSome_nodes_of_decodeL hdh)).1
   have hdil : s.regs.r13.toBitVec.toNat < img.us.length := by omega

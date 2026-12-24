@@ -1,10 +1,15 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.StepBase2
-import ConLecheX86.F2.Prove.F7.StepHead2
-import ConLecheX86.F2.Prove.F7.StepHeadB2
+import ConLecheX86.F2.Prove.F7.StepHead2E
+import ConLecheX86.F2.Prove.F7.StepHead2D
+import ConLecheX86.F2.Prove.F7.StepHead2F
+import ConLecheX86.F2.Prove.F7.StepHeadBWalk
+import ConLecheX86.F2.Prove.F7.StepHeadBDone
+import ConLecheX86.F2.Prove.F7.StepHeadBFind
 import ConLecheX86.F2.Prove.F7.StepUnf2
 import ConLecheX86.F2.Prove.F7.StepDisp2
+import ConLecheX86.F2.Prove.F7.StepBase2Text
 
 open Kraken.X64
 
@@ -82,7 +87,7 @@ theorem lazy_delta_step_meets_code (W : KView) {k : Nat} (hk : XInfixAt code k) 
 the unfolding `UW` and the knot `K fe n e`, the knot form `rmC` at rank `n`), relative to the knot's entries at rank `n` (`whnf_core`
 only), `defeq_spine` and `quick_defeq` at rank `n`, `env_find`, and `unfold_whnf_c` (`uwlC`,
 the head facts at the call) and `str_of_list_expand` (`strExpK`) off the cycle; at `V := KView.withEnv W` (any `W`). -/
-theorem lazy_delta_step_meets (W : KView) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lazy_delta_step k)
+theorem lazy_delta_step_meets (W : KView) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.lazy_delta_step k)
     {nu n : Nat} (hnu : nu + 112 ≤ cStackSlack) (hc : Callees (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW nu n) :
     (ConLecheX86.F2.Prove.F7.Loop.stepUC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW n).Meets 0
       (Kraken.Labels.label! "lazy_delta_step") :=

@@ -18,6 +18,7 @@ theorem keptCellsW_noRO (S B : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) 
     | exact SepProp.NoRO.pointsTo32 _ _
     | exact SepProp.NoRO.pointsToWords64 _ _
     | exact ConLecheX86.Compose.Tier.noro_words32 _ _
+    | exact ConLecheX86.Prove.Store.bitCells_noRO _ _
     | exact SepProp.NoRO.memRegion _ _
     | exact SepProp.NoRO.emp
     | exact SepProp.NoRO.pure _
@@ -46,8 +47,9 @@ theorem law_keptGeom_acc {S B : BitVec 64} {a b : ConLecheX86.F2.Prove.View.Kept
   · rw [e11, e12]; exact a6
   · rw [e11, e12]; exact a7
   · rw [e13, e14]; exact a10
-  · show WrOK b.t1m.base (8 * 2 ^ b.t1m.lg)
-    rw [e16, e17]; exact a12
+  · obtain ⟨e16, e16'⟩ := Prod.mk.inj e16
+    show WrOK b.t1m.base (8 * 2 ^ b.t1m.lg) ∧ b.t1m.bbase = B - 268435456#64 ∧ WrOK b.t1m.bbase (4 * bitWords)
+    rw [e16, e16', e17]; exact a12
   · show WrOK b.t2m.base (8 * 2 ^ b.t2m.lg)
     rw [e18, e19]; exact a13
   · exact ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc.same e20 a14

@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.Leaf.FamKeyCode2
 import ConLecheX86.F2.Prove.F11.Leaf.FamKeyModel2
@@ -25,7 +24,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC inferC defeqC
+open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11
 
 namespace ConLecheX86.F2.Prove.F11.Leaf.FamKey
@@ -54,7 +53,7 @@ macro_rules
   | `(tactic| xdropF $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-- **The stack area at the frame of four pushed words and 56 bytes** (`[b, b + 88)`, `b + 88` the entry's `rsp`). -/
@@ -519,7 +518,8 @@ theorem r_c {k : Nat} (hk : XInfixAt FamKeyCode.code k) (L : EnvLink T.V) (c nd 
   rw [hts] at hsr hsw
   have hcl : a.a.csw.length < 2 ^ 64 := h9 ▸ s0.regs.r9.toBitVec.isLt
   delta LRest Frame
-  xrun hk
+  xstep 4
+  rotate_left
   ·
     rename_i hnz
     have hilt : g.i < a.a.csw.length := by
@@ -593,7 +593,7 @@ theorem r_c {k : Nat} (hk : XInfixAt FamKeyCode.code k) (L : EnvLink T.V) (c nd 
         xsep hm
       delta LRest Frame
       dsimp only
-      xrun hk
+      xstep 2
       ·
         xend
         exact ibKW.out_end T GiveUp.reject h14s h15s rfl hkept (end_any hm (by xent))
@@ -617,7 +617,7 @@ theorem r_c {k : Nat} (hk : XInfixAt FamKeyCode.code k) (L : EnvLink T.V) (c nd 
       have rk := rd_word_low hPW o .W8 (by omega) (addr := s1.regs.rax.toBitVec) hrax
       have ak : RdOK s1.regs.rax.toBitVec 1 := rdok_at hrdE (j := o) (off := 0) (by omega)
         (by rw [hrax]; simp)
-      xrun hk
+      xstep 4
       ·
         xend
         exact ibKW.out_end T GiveUp.reject h14s h15s rfl hkept (end_any hm (by xent))
@@ -650,8 +650,8 @@ theorem r_c {k : Nat} (hk : XInfixAt FamKeyCode.code k) (L : EnvLink T.V) (c nd 
         (a := a.B) (idx := BitVec.ofNat 64 a.a.us) (c := 8) (j := a.a.us + 2) (by rw [hB15]) rfl
         (by rw [BitVec.toNat_ofNat]; omega) (by decide) hPS (by omega)
       have aus : RdOK (s.regs.r15.toBitVec + BitVec.ofNat 64 a.a.us * 4#64 + 8#64) 4 := by
-        rw [eus]; exact (RdOK.of_wr hka1.1.2.1).sub _ _ (by omega)
-      xrun hk
+        rw [eus]; exact (hka1.1.2.1).sub _ _ (by omega)
+      xstep 4
       have hlpo : (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 1) 0#64 >>> 32))).toNat =
           fld (ws.getD (o + 1) 0#64) 32 32 := zx_hi32 _
       have ead : s1.regs.rdx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 1) 0#64 >>> 32)) * 8#64
@@ -808,6 +808,7 @@ theorem r_c {k : Nat} (hk : XInfixAt FamKeyCode.code k) (L : EnvLink T.V) (c nd 
       have h1 : (BitVec.ofNat 64 (a.a.csw.length - g.i)).toNat = 0 := by rw [hz]; rfl
       rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at h1
       omega
+    xrun hk
     xend
     have hr : rO T a g.i = pure () :=
       @restO_end RState T.I _ _ _ _ _ _ _ (by simp only [csH, List.length_map]; omega)
@@ -855,7 +856,7 @@ theorem r_spine {k : Nat} (hk : XInfixAt FamKeyCode.code k) (c nd : Nat) (hnd : 
   have hd64 : a.a.d < 2 ^ 64 := by have := s0.regs.rdi.toBitVec.isLt; omega
   obtain ⟨hfr, hfw⟩ : StackAt 88 t.regs.rsp.toBitVec := harea'.guard (by omega)
   rw [← hsr] at hfr hfw
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := hB' ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := hB' ▸ hacc.1.2.1
   delta LRest Frame
   rw [KCells_eqF, hB']
   rcases Nat.lt_or_ge g.j a.a.dsw.length with hjn | hjn
@@ -939,7 +940,7 @@ theorem r_spine {k : Nat} (hk : XInfixAt FamKeyCode.code k) (c nd : Nat) (hnd : 
         obtain ⟨-, htc3', -, htcl', -⟩ := live_factsF hrep1.1 (LiveE.ext hX1 hlive)
         have hG1 : KGeom T.V g.x x1 := hgeo1
         have hacc1 : KAcc T.V a.S a.B x1 := hacc.of_geom hG1
-        have hBw1 : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB' ▸ hacc1.1.2.1
+        have hBw1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB' ▸ hacc1.1.2.1
         have hfo1 : FieldsOK2 x1.img.us g.tc (.e (.forallE dom body)) :=
           ConLecheX86.F2.Prove.F11.viewE_fields hrep1.1.arena hv1
         have hdomv : x1.img.us.getD (s.regs.r12.toBitVec.toNat + 1) 0 = BitVec.ofNat 32 dom := by
@@ -990,7 +991,7 @@ theorem r_spine {k : Nat} (hk : XInfixAt FamKeyCode.code k) (c nd : Nat) (hnd : 
             live_factsF hrep2.1 (LiveE.ext (ConLecheX86.Model.Store.Ext.trans hX1 hX2) hlive)
           have hG2 : KGeom T.V g.x x2 := hG1.trans hgeo2
           have hacc2 : KAcc T.V a.S a.B x2 := hacc.of_geom hG2
-          have hBw2 : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hB' ▸ hacc2.1.2.1
+          have hBw2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hB' ▸ hacc2.1.2.1
           have hfo2 : FieldsOK2 x2.img.us g.tc (.e (.forallE dom body)) :=
             ConLecheX86.F2.Prove.F11.viewE_fields hrep2.1.arena hv2
           have hbodyv : x2.img.us.getD (s.regs.r12.toBitVec.toNat + 2) 0 = BitVec.ofNat 32 body := by
@@ -1141,7 +1142,7 @@ theorem r_spine {k : Nat} (hk : XInfixAt FamKeyCode.code k) (c nd : Nat) (hnd : 
         obtain ⟨-, htc3', -, htcl', -⟩ := live_factsF hrep1.1 (LiveE.ext hX1 hlive)
         have hG1 : KGeom T.V g.x x1 := hgeo1
         have hacc1 : KAcc T.V a.S a.B x1 := hacc.of_geom hG1
-        have hBw1 : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB' ▸ hacc1.1.2.1
+        have hBw1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB' ▸ hacc1.1.2.1
         have hfo1 : FieldsOK2 x1.img.us g.tc (.e (.forallE dom body)) :=
           ConLecheX86.F2.Prove.F11.viewE_fields hrep1.1.arena hv1
         have hdomv : x1.img.us.getD (s.regs.r12.toBitVec.toNat + 1) 0 = BitVec.ofNat 32 dom := by
@@ -1192,7 +1193,7 @@ theorem r_spine {k : Nat} (hk : XInfixAt FamKeyCode.code k) (c nd : Nat) (hnd : 
             live_factsF hrep2.1 (LiveE.ext (ConLecheX86.Model.Store.Ext.trans hX1 hX2) hlive)
           have hG2 : KGeom T.V g.x x2 := hG1.trans hgeo2
           have hacc2 : KAcc T.V a.S a.B x2 := hacc.of_geom hG2
-          have hBw2 : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hB' ▸ hacc2.1.2.1
+          have hBw2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hB' ▸ hacc2.1.2.1
           have hfo2 : FieldsOK2 x2.img.us g.tc (.e (.forallE dom body)) :=
             ConLecheX86.F2.Prove.F11.viewE_fields hrep2.1.arena hv2
           have hbodyv : x2.img.us.getD (s.regs.r12.toBitVec.toNat + 2) 0 = BitVec.ofNat 32 body := by
@@ -1279,12 +1280,13 @@ theorem r_spine {k : Nat} (hk : XInfixAt FamKeyCode.code k) (c nd : Nat) (hnd : 
             · omega
   ·
     have hje : g.j = a.a.dsw.length := by omega
-    xrun hk
+    xstep 3
     all_goals try (
       exfalso
       have hne : (s.regs.r13.toBitVec == BitVec.ofNat 64 a.a.dsw.length) = false := by assumption
       have h1 : s.regs.r13.toBitVec ≠ BitVec.ofNat 64 a.a.dsw.length := by simpa using hne
       exact h1 (BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hnds]; omega)))
+    xrun hk
     have e40 : BitVec.ofNat 64 (a.a.csw.length - g.i) - 1#64 = BitVec.ofNat 64 (a.a.csw.length - (g.i + 1)) := by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
@@ -1336,19 +1338,6 @@ theorem fam_key_meets_code {k : Nat} (hk : XInfixAt FamKeyCode.code k)
   delta ERest
   xnormt
   xsep hm
-
-theorem ib_family_key_checks_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_family_key_checks k)
-    (L : EnvLink T.V) (c nd : Nat) (hnd : 96 + c ≤ nd)
-    (hTy : ∀ fe st img e, T.V.envOK fe st img e → ∀ n ci, fe.findV st n = some ci →
-      (st.decodeE ci.cv.type).isSome)
-    (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hft : ∀ mode, (famTeleXK T mode L c).Meets 0 (Kraken.Labels.label! "ib_family_telescope"))
-    (hil : (instLPXK T L c).Meets 0 (Kraken.Labels.label! "inst_lparams"))
-    (hin : (inferC T.V T.K knotFuel).Meets 0 (Kraken.Labels.label! "infer"))
-    (hdq : (defeqC T.V T.K knotFuel).Meets 0 (Kraken.Labels.label! "defeq"))
-    (hi1 : (inst1IK T c).Meets 0 (Kraken.Labels.label! "inst1_m")) :
-    (fkcC T nd).Meets 0 (Kraken.Labels.label! "ib_family_key_checks") :=
-  fam_key_meets_code T (FamKeyCode.code_eq_text ▸ hk) L c nd hnd hTy hef hft hil hin hdq hi1
 
 end Proof
 

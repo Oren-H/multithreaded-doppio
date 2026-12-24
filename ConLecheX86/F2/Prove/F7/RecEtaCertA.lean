@@ -5,7 +5,6 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F5.Spine2
 import X86WP.Loop.Tactic
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step

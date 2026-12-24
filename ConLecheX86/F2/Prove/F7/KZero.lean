@@ -98,7 +98,7 @@ theorem wpS_callZeroness {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
     intro ra a' s' hg hm'
     exact hend ra a' s' hg (any_absorb hm')
   ·
-    refine ⟨RdOK.of_wr hacc.1.2.1, RdOK.of_wr (hacc.1.1.sub 56 8 (by omega)), ?_⟩
+    refine ⟨hacc.1.2.1, RdOK.of_wr (hacc.1.1.sub 56 8 (by omega)), ?_⟩
     show StackArea y.lo (callEntry s 0).noMem.regs.rsp.toBitVec
     rw [esp]; exact harea
   ·

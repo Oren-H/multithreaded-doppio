@@ -26,7 +26,7 @@ open_if_ns ConLecheX86.Prove.F11.NestSt
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.NestSt
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.Prove.F11.Nest (KeyRO KChain NctxFix NsCells NsAcc nsOut GrpRO)
+open ConLecheX86.Prove.F11.Nest (KeyRO KChain NctxFix NsCells NsAcc GrpRO)
 
 variable [XHost]
 
@@ -34,9 +34,6 @@ variable [XHost]
 
 /-! ## The closed test -/
 
-/-- **The model's closed test** of a key's parameters (`nestWalkStack` :984-986, `nestContKey` :1145-1147,
-`nestContNew` :1129-1131: the same text): every element's `fvarB` is at most `hi`, in order, the first failure
-stops. -/
 def closedM (T : TierI) (hi : Nat) (ds : List Handle) : RM Bool :=
   @List.allM RM _ Handle (fun x => do
     let b ← @fvarB RState T.I coreWalkFuel x

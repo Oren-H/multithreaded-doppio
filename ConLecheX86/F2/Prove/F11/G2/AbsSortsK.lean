@@ -19,9 +19,6 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F11.InstPisWithModel
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G2.AbsSorts
-import ConLecheX86.Prove.F11.StreamForm
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64
@@ -126,7 +123,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T AbsA)
     unfold LoopRegs
     refine ⟨?_, hdi, ?_, ?_, ?_, Nat.zero_le _, h14', h15', hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩,
       by rw [← hsp]; exact hal, ConLecheX86.F2.Prove.F11.G2.AbsSorts.Done.zero _ _ _ _ _ _ _ _ hlen hgrp, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka,
-      ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩
+      ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩
     · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 56#64 + 56#64
       rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
     · show s.regs.rdx.toBitVec = _
@@ -143,6 +140,46 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T AbsA)
     simp only [IbRoom]
     xsep hm
   · omega
+
+omit [XHost] in
+/-- `c(%r)`, 32 bits: the half at byte `o` of word `i` of a read-only list. -/
+theorem absK_rd_ro {P F : SepProp} {r : BitVec 64} {ws : List (BitVec 64)} (c i o : Nat) (h : P ⊢ (r ↦₆₄ᵣ* ws) ∗ F)
+    (hi : i < ws.length) (hc : 8 * i + o = c) (ho : o + 4 ≤ 8) :
+    X86WP.MemRd (Satisfies P) (r + BitVec.ofNat 64 c) .W32 (BitVec.setWidth 32 (ws.getD i 0#64 >>> (8 * o))) := by
+  have := MemRd.of_words64RO_word (w := .W32) h ho hi
+  rwa [BitVec.add_assoc, ← BitVec.ofNat_add, hc] at this
+
+omit [XHost] in
+/-- `c(%r)`, 64 bits: word `i` of a read-only list. -/
+theorem absK_rd_ro64 {P F : SepProp} {r : BitVec 64} {ws : List (BitVec 64)} (c i : Nat) (h : P ⊢ (r ↦₆₄ᵣ* ws) ∗ F)
+    (hi : i < ws.length) (hc : 8 * i = c) :
+    X86WP.MemRd (Satisfies P) (r + BitVec.ofNat 64 c) .W64 (ws.getD i 0#64) := by
+  have := MemRd.of_words64RO_word (w := .W64) (o := 0) h (by decide) hi
+  rw [BitVec.add_assoc, ← BitVec.ofNat_add, Nat.add_zero, hc, Nat.mul_zero, BitVec.ushiftRight_zero] at this
+  rwa [show BitVec.setWidth Width.W64.bits (ws.getD i 0#64) = ws.getD i 0#64 from BitVec.setWidth_eq _] at this
+
+omit [XHost] in
+/-- `c(%r)`, 32 bits: the half at byte `o` of word `i` of a list. -/
+theorem absK_rd {P F : SepProp} {r : BitVec 64} {ws : List (BitVec 64)} (c i o : Nat) (h : P ⊢ (r ↦₆₄* ws) ∗ F)
+    (hi : i < ws.length) (hc : 8 * i + o = c) (ho : o + 4 ≤ 8) :
+    X86WP.MemRd (Satisfies P) (r + BitVec.ofNat 64 c) .W32 (BitVec.setWidth 32 (ws.getD i 0#64 >>> (8 * o))) := by
+  have := MemRd.of_words64_word (w := .W32) h ho hi
+  rwa [BitVec.add_assoc, ← BitVec.ofNat_add, hc] at this
+
+omit [XHost] in
+/-- `0(%rsp)`, 64 bits. -/
+theorem absK_rd_sp {P F : SepProp} {r v : BitVec 64} (h : P ⊢ (r ↦₆₄ v) ∗ F) :
+    X86WP.MemRd (Satisfies P) (r + 0#64) .W64 v := by
+  rw [BitVec.add_zero]; exact MemRd.of_pts64 h
+
+/-- The access check of a read of `n` bytes at offset `c` of an area of `N` bytes. -/
+theorem absK_acc_in {r : BitVec 64} {N : Nat} (c n : Nat) (h : RdOK r N) (hc : c + n ≤ N) :
+    RdOK (r + BitVec.ofNat 64 c) n :=
+  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+
+/-- The same for a list of words. -/
+theorem absK_acc {r : BitVec 64} {l : Nat} (c n : Nat) (h : RdOK r (8 * l)) (hc : c + n ≤ 8 * l) :
+    RdOK (r + BitVec.ofNat 64 c) n := absK_acc_in c n h hc
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
@@ -227,7 +264,14 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   have hcl7 : 7 < cw.length := by omega
   simp only [ConLecheX86.Prove.F11.G2.AbsSorts.NcBody]
   rw [← hrbx]
-  xrun hk
+  refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+      (absK_rd_ro64 (r := s.regs.rbx.toBitVec) (ws := cw) 16 2 (by xent) (by omega) rfl)
+      (absK_acc (r := s.regs.rbx.toBitVec) 16 8 hrdc (by omega)))) WrM.reg64 ?_
+  xnorm
+  refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+      (absK_rd (r := s.regs.r12.toBitVec) (ws := a.a.ow.drop (2 * g.i)) 0 0 0 (by xent) (by omega) rfl (by decide))
+      (absK_acc (r := s.regs.r12.toBitVec) 0 4 hrdo (by omega)))) WrM.reg32 ?_
+  xnorm
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
     have := harea.below (n := 64) (by omega)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
@@ -267,11 +311,29 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     intro s1 v1 σ1 x1 φ1 hM1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
     delta ConLecheX86.F2.Prove.F7.KAt
     dsimp only
-    xrun hk
+    xnorm
+    xstep 2
     case ht =>
       xend
       exact absK_out_end T GiveUp.exhausted h14 h15 (by first | rfl | exact hdf) hkept (ConLecheX86.Prove.F11.G2.AbsSorts.sat_any (by xent) hm)
     rename_i hnz1
+    refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+        (absK_rd_ro (r := s.regs.rbp.toBitVec) (ws := cw3) 8 1 0 (by xent) (by omega) rfl (by decide))
+        (absK_acc (r := s.regs.rbp.toBitVec) 8 4 hrd3 (by omega)))) WrM.reg32 ?_
+    xnorm
+    refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+        (absK_rd (r := s.regs.r12.toBitVec) (ws := a.a.ow.drop (2 * g.i)) 0 0 0 (by xent) (by omega) rfl (by decide))
+        (absK_acc (r := s.regs.r12.toBitVec) 0 4 hrdo (by omega)))) WrM.reg32 ?_
+    xnorm
+    refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+        (absK_rd_ro (r := s.regs.rbx.toBitVec) (ws := cw) 4 0 4 (by xent) (by omega) rfl (by decide))
+        (absK_acc (r := s.regs.rbx.toBitVec) 4 4 hrdc (by omega)))) WrM.reg32 ?_
+    xnorm
+    refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+        (absK_rd_ro (r := s.regs.rbx.toBitVec) (ws := cw) 0 0 0 (by xent) (by omega) rfl (by decide))
+        (absK_acc (r := s.regs.rbx.toBitVec) 0 4 hrdc (by omega)))) WrM.reg32 ?_
+    xnorm
+    xstep 1
     have hr1 : s1.regs.rax.toBitVec.toNat = v1.toNat := hres1
     obtain rfl : v1 = true := by
       cases v1
@@ -329,7 +391,8 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       intro s2 v2 σ2 x2 φ2 rt2 hM2 hres2 hrep2 hgeo2 hka2 hext2 hφ2 hext2_pk hrt2 hroom2 henv2
       rcases v2 with _ | ⟨fvs, r⟩
       · simp only [IAt]
-        xrun hk
+        xnorm
+        xstep 2
         case ht =>
           xend
           exact absK_out_end T GiveUp.exhausted h14 h15 (by first | rfl | exact hdf) hkept (ConLecheX86.Prove.F11.G2.AbsSorts.sat_any (by xent) hm)
@@ -349,10 +412,34 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         refine ConLecheX86.Prove.F11.G2.AbsSorts.wpS_pure (φ := a.rt.toNat ≤ s2.regs.rdx.toBitVec.toNat ∧
           s2.regs.rdx.toBitVec.toNat + 4 * fvs.length ≤ rt2.toNat) (by xent) (fun hle => ?_)
         obtain ⟨hle1, hle2⟩ := hle
-        xrun hk
+        xnorm
+        xstep 2
         case ht =>
           xend
           exact absK_out_end T GiveUp.exhausted h14 h15 (by first | rfl | exact hdf) hkept (ConLecheX86.Prove.F11.G2.AbsSorts.sat_any (by xent) hm)
+        xstep 1
+        refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+            (absK_rd_ro (r := s.regs.rbp.toBitVec) (ws := cw3) 8 1 0 (by xent) (by omega) rfl (by decide))
+            (absK_acc (r := s.regs.rbp.toBitVec) 8 4 hrd3 (by omega)))) WrM.reg32 ?_
+        xnorm
+        refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+            (absK_rd_ro (r := s.regs.rbx.toBitVec) (ws := cw) 4 0 4 (by xent) (by omega) rfl (by decide))
+            (absK_acc (r := s.regs.rbx.toBitVec) 4 4 hrdc (by omega)))) WrM.reg32 ?_
+        xnorm
+        refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+            (absK_rd_ro (r := s.regs.rbx.toBitVec) (ws := cw) 0 0 0 (by xent) (by omega) rfl (by decide))
+            (absK_acc (r := s.regs.rbx.toBitVec) 0 4 hrdc (by omega)))) WrM.reg32 ?_
+        xnorm
+        xstep 1
+        refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+            (absK_rd_ro (r := s.regs.rbx.toBitVec) (ws := cw) 56 7 0 (by xent) (by omega) rfl (by decide))
+            (absK_acc (r := s.regs.rbx.toBitVec) 56 4 hrdc (by omega)))) WrM.reg32 ?_
+        xnorm
+        refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+            (absK_rd_sp (r := s.regs.rsp.toBitVec) (v := BitVec.ofNat 64 a.a.isProp.toNat) (by xent))
+            (absK_acc_in (r := s.regs.rsp.toBitVec) 0 8 hsr (by decide)))) WrM.reg64 ?_
+        xnorm
+        xstep 1
         have hSort : (BitVec.setWidth 32 (cw.getD 7 0#64)).toNat = a.a.ctx.sort := hcf.2.2.2.2.2.2.2.2.1
         have hnf32 := (BitVec.setWidth 32 (cw3.getD 1 0#64)).isLt
         have hext2' : a.σ.store.Ext σ2.store := ConLecheX86.Model.Store.Ext.trans hext1' hext2
@@ -429,7 +516,15 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           simp only [u32s, List.map_nil, ConLecheX86.Prove.F11.G2.AbsSorts.ibList_nil, sepConj_emp, IbRoom]
           rw [← hS14]
           have hw944 : WrOK (s.regs.r14.toBitVec + 944#64) 8 := by rw [hS14]; exact hra.2.1
-          xrun hk
+          xnorm
+          refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp
+              (MemRd.of_pts64 (a := s.regs.rsp.toBitVec + 8#64) (v := a.rt) (by xent))
+              (absK_acc_in (r := s.regs.rsp.toBitVec) 8 8 hsr (by decide)))) WrM.reg64 ?_
+          xnorm
+          refine wpS_mov (OpRdM.rm RdM.reg64) (WrM.mem AddrEq.base_disp
+              (MemWr.of_pts64 (a := s.regs.r14.toBitVec + 944#64) (by xent)) hw944) ?_
+          xnorm
+          xstep 4
           xcut (.loop ⟨g.i + 1, σ3, x3, φ3⟩)
           · refine ⟨?_, (absK_kgeom_env hgeo3).trans (henv2.trans ((absK_kgeom_env hgeo1).trans henv))⟩
             unfold LoopRegs
@@ -474,17 +569,6 @@ theorem ib_abs_ctor_sorts_meets_keep_code {k : Nat} (hk : XInfixAt code k) (nd :
   exact (cutsK T nd x R ra t).runs_label
     (fun | .entry => r_entryK T hk nd x R ra t | .loop g => r_loopK T hk nd hlp hop hfs x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
-
-/-- **`ib_abs_ctor_sorts` meets `absKC` (THE KEEP-ENV RESULT).** As `ib_abs_ctor_sorts_meets`, at
-the reader's reading of the pinned text, with `ib_open_pis` at `openPisEC`; at the return the knot image's
-environment is the entry's. -/
-theorem ib_abs_ctor_sorts_meets_keep {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_abs_ctor_sorts k)
-    (nd : Nat)
-    (hlp : (allLPRG T nd).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
-    (hop : (ConLecheX86.F2.Prove.F11.openPisEC T nd).Meets 0 (Kraken.Labels.label! "ib_open_pis"))
-    (hfs : (fieldSortsG T nd).Meets 0 (Kraken.Labels.label! "ib_field_sorts")) :
-    (absKC T nd).Meets 0 (Kraken.Labels.label! "ib_abs_ctor_sorts") :=
-  ib_abs_ctor_sorts_meets_keep_code T (code_eq_text ▸ hk) nd hlp hop hfs
 
 end ProofK
 

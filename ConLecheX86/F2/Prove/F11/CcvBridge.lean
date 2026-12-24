@@ -25,7 +25,7 @@ open_if_ns ConLecheX86.Prove.F11
   store := RState.store
   withStore := fun s st => { s with store := st }
   infer := T.I.infer
-  inferW := fun V d h p => ConLecheX86.Model.inferLamWHF2 (T.K V fuelTop false) d p h
+  inferW := fun V d h p => ConLecheX86.Model.inferLamWHF2 (probeU V false .infer) (T.K V fuelTop false) d p h
   ensureSort := T.I.ensureSort
   defeq := T.I.defeq
   whnf := T.I.whnf
@@ -74,21 +74,6 @@ def CcvW (S B : BitVec 64) (d : CcvD) (s : RState) (g : CcvG T) : SepProp :=
   ⌜CcvQ T S B d s g⌝ ∗ CcvCells T S B d g
 
 end Cells
-
-structure CcvFacts (K : ColdI T.core) (hlb : Store → Handle → Bool) : Prop where
-  /-- the context's constant check is M4a's at its core view (`rfl` at M4b's instance) -/
-  ccv : ∀ fe cv aO aR aS, T.I.checkConstantVal fe cv aO aR aS = checkConstantValAt T.core K fe cv aO aR aS
-  /-- the H area's meaning gives the well-known name slots (4096 u32 slots) -/
-  hok : ∀ fe st hs, T.V.hOK fe st hs → hs.length = 4096 ∧ HOK fe.wk hs
-  /-- the view's Nat-op names and div/mod names are apart (a flag byte exists for every handle) -/
-  wkflag : ∀ fe st hs, T.V.hOK fe st hs → ∀ n, ∃ w, NFlagOK fe.wk n w
-  /-- the header unit of a live node says what the cold checks say -/
-  hdr : ∀ fe x s h, KRep T.V fe x s → LiveN s.store h →
-    h < 2 ^ 32 ∧ h < x.img.us.length ∧
-      ConLecheX86.F2.Prove.F9.Arms.HdrOK K hlb s.store h ((x.img.us.getD h 0#32).setWidth 64)
-  /-- word 2 of a live NAME node (units `n+4`, `n+5`) holds the name flag byte the view's names give -/
-  nflag : ∀ fe x s n, KRep T.V fe x s → (∃ v, s.store.node? n = some (.n v)) →
-    n + 6 ≤ x.img.us.length ∧ NFlagOK fe.wk n (u64At x.img.us (n + 4))
 
 /-! ## Small lemmas -/
 

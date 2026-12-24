@@ -1,3 +1,4 @@
+-- Follows con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE) in part.
 module
 
 public import ConLecheX86.M5.LinkSpec

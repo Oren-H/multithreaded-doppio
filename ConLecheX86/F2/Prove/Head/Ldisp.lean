@@ -46,7 +46,7 @@ theorem r_ldisp {k : Nat} (hk : XInfixAt code_wm_run k) (g : G W) : (cuts L hs K
     exact live_of_dec (by rw [hd]; rfl)
   obtain ⟨-, h3, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts h.rep.1 hl
   have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
-  have hB : WrOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := h15' ▸ h.acc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := h15' ▸ h.acc.1.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
   have ht : BitVec.setWidth 32 (BitVec.setWidth 8 (g.x.img.us.getD s.regs.rbx.toBitVec.toNat 0#32)) = BitVec.ofNat 32 (tagOf (.e v)) := by
     rw [hbn]; exact ConLecheX86.F2.Prove.F7.Infer.Body.App.tag_val h.rep.1.arena hv

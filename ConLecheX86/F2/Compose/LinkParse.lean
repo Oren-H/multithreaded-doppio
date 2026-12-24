@@ -202,8 +202,7 @@ theorem parseStep_of_goal {P : CallArgs → List (BitVec 8) → Prop}
 
 end Link
 
-open ConLecheX86.F2.Compose.B (C R)
-open ConLecheX86.F2.Compose.C (JC PartsF2)
+open ConLecheX86.F2.Compose.C (PartsF2)
 open ConLecheX86.F2.Entries (InvOfH)
 
 end ConLecheX86.F2.Compose.LinkB

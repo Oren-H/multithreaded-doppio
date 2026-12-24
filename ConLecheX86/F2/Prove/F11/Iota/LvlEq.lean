@@ -35,12 +35,10 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.Store.MakersVC
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Iota.LvlEqCuts
-import ConLecheX86.Prove.F11.Iota.LvlEqSort
-import ConLecheX86.Prove.F11.Iota.LvlEqConst
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -92,14 +90,5 @@ theorem lvlEq_meets_code [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfi
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hargs
   exact meets_below V hI hk n heq heqL (x.a.F + 1) x R ra t hcall
     ⟨h1, h2, ⟨h3, Nat.lt_succ_self _⟩, h4, h5, h6, h7, h8⟩ hacc hstk
-
-theorem code_eq_text2 : ConLecheX86.F2.Prove.F11.Iota.LvlEq.code = ConLecheX86.Text.F2.fn.ib_lvl_eq := by rfl
-
-theorem ib_lvl_eq_meets [I : IndCtx RState] (hI : ILaw I) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_lvl_eq k) (n : Nat)
-    (heq : (F2.Prove.Lvl.Equiv.equivK V n).Meets 0 (Kraken.Labels.label! "lvl_equiv"))
-    (heqL : (F2.Prove.Lvl.Equiv.equivListK V n).Meets 0 (Kraken.Labels.label! "lvl_equiv_list")) :
-    (lvlEqC V n).Meets 0 (Kraken.Labels.label! "ib_lvl_eq") :=
-  lvlEq_meets_code V hI (code_eq_text2 ▸ hk) n heq heqL
 
 end ConLecheX86.F2.Prove.F11.Iota.LvlEq

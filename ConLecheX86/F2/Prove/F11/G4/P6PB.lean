@@ -56,7 +56,7 @@ namespace ConLecheX86.F2.Prove.F11.G4.P6.PB
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P6
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4.P6
-open ConLecheX86.F2.Prove.F11.G4.P6.PrefixBinders (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P6.PrefixBinders (code)
 open ConLecheX86.Prove.F11.G4T.MajorNfs (wpS_sat_ex wpS_sat_pure roomOK_alloc callEntry_r14' end_any')
 open ConLecheX86.Prove.F11.G4T.MinorSlot (RdRO RdCellsRO RdFits)
 open ConLecheX86.Prove.F11.Dread (fvarTyP)
@@ -557,7 +557,7 @@ theorem r_par {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T PbA) (R :
         (vs.getD s.regs.rcx.toBitVec.toNat 0#32).toNat := by
       rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by omega)
     have hB : a.B = s.regs.r15.toBitVec := by rw [← h15t, ← h15]
-    have hrA : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [← hB]; exact RdOK.of_wr hka.1.2.1
+    have hrA : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [← hB]; exact hka.1.2.1
     rw [kcells_eqU, show X86WP.Heap.pointsToWords32 a.B a.x.img.us =
       X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec a.x.img.us by rw [hB]]
     have hc4 : s.regs.rcx.toBitVec * 4#64 = BitVec.ofNat 64 (4 * j) := by

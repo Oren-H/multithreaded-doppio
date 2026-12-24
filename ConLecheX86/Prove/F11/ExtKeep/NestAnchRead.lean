@@ -54,27 +54,6 @@ theorem liveE_of_node {st : Store} {h : Handle} {v : NodeE} (hn : st.node? h = s
 
 /-! ## 1. The two runs that make a node: the view and the intern -/
 
-/-- **An intern, as a run of the tier's monad**: it extends the store, and its answer HOLDS the node interned
-(`intern_node`, which needs `StOK` and not `Store.WF`). -/
-theorem internX_node {v : Node} {σ σ' : RState} {r : Handle} (hok : StOK σ.store)
-    (hrun : (@Ind.intern RState T.I v) σ = .ok (r, σ')) :
-    ExtTop σ.store σ'.store ∧ σ'.store.node? r = some v := by
-  unfold Ind.intern at hrun
-  obtain ⟨st, σ1, h1, h2⟩ := dkA_bind_ok hrun
-  obtain ⟨e1, e2⟩ := dkA_getStore_ok T h1
-  subst e1; subst σ1
-  revert h2
-  cases hfs : σ.store.intern v with
-  | none => intro h2; exact nomatch h2
-  | some q =>
-    obtain ⟨a, st'⟩ := q
-    intro h2
-    obtain ⟨u, σ2, h3, h4⟩ := dkA_bind_ok h2
-    have e3 := dkA_setStore_ok T h3
-    obtain ⟨rfl, e4⟩ := dkA_pure_ok h4
-    subst e4; subst e3
-    exact ⟨intern_extTop hfs, intern_node hok hfs⟩
-
 /-! ## 2. `mkAppN`'s answer is live -/
 
 /-! ## 3. The read-back of the holes: every answer is live -/

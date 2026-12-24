@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.G7eCode
 

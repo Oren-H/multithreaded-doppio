@@ -55,7 +55,7 @@ theorem Same.trans {a b c : Img} (h1 : Same a b) (h2 : Same b c) : Same a c := E
 
 theorem Same.zero (f : Img) : Same f (FrWsc.zero f) := by simp [Same, FrWsc.zero]
 
-/-- A store step of the knot keeps the clause: every word's decode extends. -/
+/-- A store step of the knot keeps the clause: every word's nodes stay. -/
 theorem OK.ext {fe : EnvV} {σ : RState} {st' : Store} {f : Img} (h : OK fe σ f) (_hwf : σ.store.WF)
     (hx : Ext σ.store st') (_hd : st'.decl = σ.store.decl) : OK fe { σ with store := st' } f :=
   ⟨h.1, ConLecheX86.Hand.WscTab.WscOK.ext hx h.2⟩
@@ -79,26 +79,14 @@ theorem OK.tables {fe : EnvV} {σ : RState} {f : Img} (_Q : List ProjTableH) (h 
 theorem OK.bumpLgen {fe : EnvV} {σ : RState} {f : Img} (h : OK fe σ f) :
     OK fe { σ with lgen := σ.lgen + 1 } f := h
 
-/-- A retop keeps the clause: a handle that decodes lies below the top, where the restricted store decodes as the
-old one. -/
+/-- A retop keeps the clause: every node lies below the top. -/
 theorem OK.retop {fe : EnvV} {σ : RState} {f : Img} (t c : Nat) (hwf : σ.store.WF) (h : OK fe σ f) :
-    OK fe { σ with store := σ.store.restrict (fun g => decide (g < σ.store.top)) t c } f := by
-  refine ⟨h.1, fun w hw h0 => ?_⟩
-  obtain ⟨E, hd, hb⟩ := h.2 w hw h0
-  refine ⟨E, ?_, hb⟩
-  have hK : decide (ConLecheX86.Prove.Lvl.LvlC.lo32 w < σ.store.top) = true := by
-    have hs : (σ.store.nodes[ConLecheX86.Prove.Lvl.LvlC.lo32 w]?).isSome = true :=
-      ConLecheX86.Link.isSome_nodes_of_decodeE (by rw [hd]; rfl)
-    obtain ⟨ent, he⟩ := Option.isSome_iff_exists.mp hs
-    simp only [decide_eq_true_eq]
-    exact hwf.lt_top he
-  show (σ.store.restrict (fun g => decide (g < σ.store.top)) t c).decodeE _ = some E
-  rw [ConLecheX86.Link.restrict_decodeE hwf (ConLecheX86.Link.childClosed_lt hwf _) hK]
-  exact hd
+    OK fe { σ with store := σ.store.restrict (fun g => decide (g < σ.store.top)) t c } f :=
+  ⟨h.1, h.2.restrict hwf t c⟩
 
-/-- The zero side at the old state: the clause for `zero f`. -/
-theorem OK.zero {fe : EnvV} {σ : RState} {f : Img} (h : OK fe σ f) : OK fe σ (FrWsc.zero f) :=
-  ⟨by simp [FrWsc.zero, h.1], WscOK.zero _ _⟩
+/-- **What stands open says nothing of the table.** -/
+theorem OK.withCtx {fe : EnvV} {σ : RState} {f : Img} (h : OK fe σ f) (G : List Handle) :
+    OK fe { σ with store := σ.store.withCtx G } f := ⟨h.1, h.2.withCtx G⟩
 
 /-- The flush: the zero image holds the clause at the new state. -/
 theorem OK.flush {fe fe' : EnvV} {σ σ' : RState} {f : Img} {P Z : Nat} (h : OK fe σ f)

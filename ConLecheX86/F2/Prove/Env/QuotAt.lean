@@ -14,7 +14,6 @@ theorem internL_eq (st : Store) (v : NodeL) : st.internL2 v = st.intern2 (.l v) 
 theorem internLs_eq (st : Store) (us : List Handle) : st.internLs2 us = st.intern2 (.ls us) := rfl
 theorem internN_eq (st : Store) (v : NodeN) : st.internN2 v = st.intern2 (.n v) := rfl
 theorem mkBVar_eq (st : Store) (i : Nat) : st.mkBVar2 i = st.internE2 (.bvar i) := rfl
-theorem mkFVar_eq (st : Store) (idx : Nat) (ty : Handle) : st.mkFVar2 idx ty = st.internE2 (.fvar idx ty) := rfl
 theorem mkSort_eq (st : Store) (u : Handle) : st.mkSort2 u = st.internE2 (.sort u) := rfl
 theorem mkConst_eq (st : Store) (n us : Handle) : st.mkConst2 n us = st.internE2 (.const n us) := rfl
 theorem mkApp_eq (st : Store) (f a : Handle) : st.mkApp2 f a = st.internE2 (.app f a) := rfl
@@ -115,67 +114,69 @@ theorem internLsT_hit {st : Store} (hw : st.WF) {us : List Level} {h : Handle}
   exact intern_hit hw (node?_of_viewLs hv)
 
 theorem internExprT_hit {st : Store} (hw : st.WF) :
-    ∀ (e : Expr) {h : Handle}, st.decodeE h = some e → internExprTF2 st e = some (h, st)
-  | .bvar i, h, hd => by
+    ∀ (e : Expr) {h : Handle}, ConLecheX86.Prove.Env.QuotAt.noFV e = true → st.decodeE h = some e → internExprTF2 st e = some (h, st)
+  | .bvar i, h, _, hd => by
     have hv := decodeE_bvar_inv hd
     simp only [internExprTF2, mkBVar_eq, internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
-  | .fvar i t, h, hd => by
-    obtain ⟨ty, hv, -, ht⟩ := decodeE_fvar_inv hd
-    simp only [internExprTF2, internExprT_hit hw t ht, obind_some, mkFVar_eq, internE_eq]
-    exact intern_hit hw (node?_of_viewE hv)
-  | .sort u, h, hd => by
+  | .fvar _ _, _, hf, _ => nomatch hf
+  | .sort u, h, _, hd => by
     obtain ⟨uh, hv, -, hu⟩ := decodeE_sort_inv hd
     simp only [internExprTF2, internLevelT_hit hw u hu, obind_some, mkSort_eq, internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
-  | .const n us, h, hd => by
+  | .const n us, h, _, hd => by
     obtain ⟨nh, ush, hv, -, -, hn, hus⟩ := decodeE_const_inv hd
     simp only [internExprTF2, internNameT_hit hw n hn, internLsT_hit hw hus, obind_some, mkConst_eq, internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
-  | .app f y, h, hd => by
+  | .app f y, h, hf, hd => by
+    obtain ⟨hf1, hf2⟩ := Bool.and_eq_true_iff.1 hf
     obtain ⟨a, b, hv, -, -, ha, hb⟩ := decodeE_app_inv hd
-    simp only [internExprTF2, internExprT_hit hw f ha, internExprT_hit hw y hb, obind_some, mkApp_eq, internE_eq]
+    simp only [internExprTF2, internExprT_hit hw f hf1 ha, internExprT_hit hw y hf2 hb, obind_some, mkApp_eq, internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
-  | .lam t y, h, hd => by
+  | .lam t y, h, hf, hd => by
+    obtain ⟨hf1, hf2⟩ := Bool.and_eq_true_iff.1 hf
     obtain ⟨a, b, hv, -, -, ha, hb⟩ := decodeE_lam_inv hd
-    simp only [internExprTF2, internExprT_hit hw t ha, internExprT_hit hw y hb, obind_some, mkLam_eq, internE_eq]
+    simp only [internExprTF2, internExprT_hit hw t hf1 ha, internExprT_hit hw y hf2 hb, obind_some, mkLam_eq, internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
-  | .forallE t y, h, hd => by
+  | .forallE t y, h, hf, hd => by
+    obtain ⟨hf1, hf2⟩ := Bool.and_eq_true_iff.1 hf
     obtain ⟨a, b, hv, -, -, ha, hb⟩ := decodeE_forallE_inv hd
-    simp only [internExprTF2, internExprT_hit hw t ha, internExprT_hit hw y hb, obind_some, mkForallE_eq,
+    simp only [internExprTF2, internExprT_hit hw t hf1 ha, internExprT_hit hw y hf2 hb, obind_some, mkForallE_eq,
       internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
-  | .letE t y z, h, hd => by
+  | .letE t y z, h, hf, hd => by
+    obtain ⟨hf1, hf23⟩ := Bool.and_eq_true_iff.1 hf
+    obtain ⟨hf2, hf3⟩ := Bool.and_eq_true_iff.1 hf23
     obtain ⟨a, b, c, hv, -, -, -, ha, hb, hc⟩ := decodeE_letE_inv hd
-    simp only [internExprTF2, internExprT_hit hw t ha, internExprT_hit hw y hb, internExprT_hit hw z hc,
+    simp only [internExprTF2, internExprT_hit hw t hf1 ha, internExprT_hit hw y hf2 hb, internExprT_hit hw z hf3 hc,
       obind_some, mkLetE_eq, internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
-  | .lit (.natVal v), h, hd => by
+  | .lit (.natVal v), h, _, hd => by
     have hv := decodeE_natLit_inv hd
     simp only [internExprTF2, mkNatLit_eq, internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
-  | .lit (.strVal s), h, hd => by
+  | .lit (.strVal s), h, _, hd => by
     obtain ⟨sh, hv, -, hs⟩ := decodeE_strLit_inv hd
     simp only [internExprTF2, internS_hit hw hs, obind_some, mkStrLit_eq, internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
-  | .lit (.byteArrayVal s), h, hd => by
+  | .lit (.byteArrayVal s), h, _, hd => by
     obtain ⟨w, hv, hm, -, hs⟩ := decodeE_byteLit_inv hd
     obtain ⟨sh, rfl⟩ : ∃ sh, w = sh + byteMark := ⟨w - byteMark, (Nat.sub_add_cancel hm).symm⟩
     rw [litKid_of_le hm, Nat.add_sub_cancel] at hs
     simp only [internExprTF2, internB_hit hw hs, obind_some, mkByteLit_eq, internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
-  | .proj n i e, h, hd => by
+  | .proj n i e, h, hf, hd => by
     obtain ⟨nh, eh, hv, -, -, hn, he⟩ := decodeE_proj_inv hd
-    simp only [internExprTF2, internNameT_hit hw n hn, internExprT_hit hw e he, obind_some, mkProj_eq,
+    simp only [internExprTF2, internNameT_hit hw n hn, internExprT_hit hw e hf he, obind_some, mkProj_eq,
       internE_eq]
     exact intern_hit hw (node?_of_viewE hv)
 
 /-- A constant value whose three parts already decode is interned as a hit. -/
 theorem internCVT_hit {st : Store} (hw : st.WF) {c : CValH} {v : ConstantVal}
     (hn : st.decodeN c.name = some v.name) (hps : st.decNs c.lps = some v.levelParams)
-    (ht : st.decodeE c.type = some v.type) : internCVTF2 st v = some (c, st) := by
+    (hf : ConLecheX86.Prove.Env.QuotAt.noFV v.type = true) (ht : st.decodeE c.type = some v.type) : internCVTF2 st v = some (c, st) := by
   obtain ⟨n, ps, t⟩ := c
-  simp only [internCVTF2, internNameT_hit hw _ hn, obind_some, internNames_hit hw hps, internExprT_hit hw _ ht,
+  simp only [internCVTF2, internNameT_hit hw _ hn, obind_some, internNames_hit hw hps, internExprT_hit hw _ hf ht,
     Option.pure_def]
 
 theorem internCapsT_empty (st : Store) :
@@ -188,7 +189,7 @@ theorem quotAtH_ctor {st : Store} {wk : Wk} {cv : CValH} (hw : st.WF) (hwk : WkO
     quotAtHF2 st .ctor cv = some (.ctorInfo cv 2 1 (wk.get .quotName), st) := by
   obtain ⟨b, ps, hb, hps, hn, ht⟩ := ConLecheX86.Prove.Env.QuotAt.hit_parts hw hhit
   have hcv : internCVTF2 st ((quotPinOf b .ctor).toConstantVal.atLps ps) = some (cv, st) :=
-    internCVT_hit hw hn hps ht
+    internCVT_hit hw hn hps (by cases b <;> rfl) ht
   have hT : internNameTF2 st quotName = some (wk.get .quotName, st) :=
     internNameT_hit hw _ (hwk .quotName)
   unfold quotAtHF2
@@ -199,7 +200,7 @@ theorem quotAtH_sound {st : Store} {cv : CValH} (hw : st.WF) (hhit : quotPinHitH
     quotAtHF2 st .sound cv = some (.axiomInfo cv, st) := by
   obtain ⟨b, ps, hb, hps, hn, ht⟩ := ConLecheX86.Prove.Env.QuotAt.hit_parts hw hhit
   have hcv : internCVTF2 st ((quotPinOf b .sound).toConstantVal.atLps ps) = some (cv, st) :=
-    internCVT_hit hw hn hps ht
+    internCVT_hit hw hn hps (by cases b <;> rfl) ht
   unfold quotAtHF2
   rw [hb, obind_some, hps, obind_some, ConLecheX86.Prove.Env.QuotAt.sound_shape]
   simp only [internCITF2, hcv, obind_some, Option.pure_def]
@@ -208,7 +209,7 @@ theorem quotAtH_type {st : Store} {cv : CValH} (hw : st.WF) (hhit : quotPinHitH 
     quotAtHF2 st .type cv = some (.indInfo cv ConLecheX86.Prove.Env.QuotAt.quotCapsH, st) := by
   obtain ⟨b, ps, hb, hps, hn, ht⟩ := ConLecheX86.Prove.Env.QuotAt.hit_parts hw hhit
   have hcv : internCVTF2 st ((quotPinOf b .type).toConstantVal.atLps ps) = some (cv, st) :=
-    internCVT_hit hw hn hps ht
+    internCVT_hit hw hn hps (by cases b <;> rfl) ht
   unfold quotAtHF2
   rw [hb, obind_some, hps, obind_some, ConLecheX86.Prove.Env.QuotAt.type_shape]
   simp only [internCITF2, hcv, obind_some, internCapsT_empty, Option.pure_def]
@@ -218,15 +219,16 @@ theorem quotAtH_type {st : Store} {cv : CValH} (hw : st.WF) (hhit : quotPinHitH 
 /-- **Interning a lam spine whose domains already decode**: the domains are hits (all at the same store,
 before the body), then the body is interned, then the lams are made innermost first. -/
 theorem internExprT_lams {st : Store} (hw : st.WF) {inner : Expr} :
-    ∀ {ds : List Handle} {Ds : List Expr}, ConLecheX86.Prove.Env.QuotAt.DecAll st ds Ds →
+    ∀ {ds : List Handle} {Ds : List Expr}, Ds.all ConLecheX86.Prove.Env.QuotAt.noFV = true → ConLecheX86.Prove.Env.QuotAt.DecAll st ds Ds →
       internExprTF2 st (ConLecheX86.Prove.Env.QuotAt.lamsE Ds inner) =
         (internExprTF2 st inner).bind (fun p => lamsM p.2 ds p.1)
-  | [], [], _ => by
+  | [], [], _, _ => by
     simp only [ConLecheX86.Prove.Env.QuotAt.lamsE]
     cases internExprTF2 st inner <;> rfl
-  | d :: ds, D :: Ds, ⟨hd, hrest⟩ => by
-    simp only [ConLecheX86.Prove.Env.QuotAt.lamsE, internExprTF2, internExprT_hit hw D hd, obind_some]
-    rw [internExprT_lams hw hrest]
+  | d :: ds, D :: Ds, hf, ⟨hd, hrest⟩ => by
+    obtain ⟨hf1, hf2⟩ := Bool.and_eq_true_iff.1 (List.all_cons ▸ hf)
+    simp only [ConLecheX86.Prove.Env.QuotAt.lamsE, internExprTF2, internExprT_hit hw D hf1 hd, obind_some]
+    rw [internExprT_lams hw hf2 hrest]
     cases internExprTF2 st inner with
     | none => rfl
     | some p =>
@@ -239,7 +241,7 @@ well-known `Quot.mk`, its level `param n0` is the name hit `p0` made into a leve
 theorem rec_part {st : Store} {wk : Wk} (hw : st.WF) (hwk : WkOK st wk) {cv : CValH} {v : ConstantVal}
     (hcv : internCVTF2 st v = some (cv, st))
     {n0 : Name} {p0 : Handle} (hn0 : st.decodeN p0 = some n0) {Ds : List Expr} {ds : List Handle}
-    (hdoms : ConLecheX86.Prove.Env.QuotAt.DecAll st ds Ds) (n : Nat) :
+    (hfv : Ds.all ConLecheX86.Prove.Env.QuotAt.noFV = true) (hdoms : ConLecheX86.Prove.Env.QuotAt.DecAll st ds Ds) (n : Nat) :
     internCITF2 st (.recInfo v n n false
         [⟨quotMkName, 1, .levels [.param n0],
           ConLecheX86.Prove.Env.QuotAt.lamsE Ds (.lam (.bvar (n - 1)) (.app (.bvar (n - 3)) (.bvar 0)))⟩]) =
@@ -256,7 +258,7 @@ theorem rec_part {st : Store} {wk : Wk} (hw : st.WF) (hwk : WkOK st wk) {cv : CV
     have hdoms1 : ConLecheX86.Prove.Env.QuotAt.DecAll st1 ds Ds :=
       ConLecheX86.Prove.Env.QuotAt.DecAll.ext x1 hdoms
     simp only [obind_some, Option.pure_def]
-    rw [internExprT_lams w1 hdoms1]
+    rw [internExprT_lams w1 hfv hdoms1]
     simp only [internExprTF2]
     rcases h1 : st1.mkBVar2 (n - 1) with _ | ⟨b1, s2⟩
     · simp
@@ -288,7 +290,7 @@ theorem quotAtH_rec {st : Store} {wk : Wk} {cv : CValH} {k : QuotKind} (hw : st.
   have hps2 : st.decNs (p0 :: rest) = some ps := by rw [← hlps]; exact hps
   obtain ⟨n0, ns, hn0, -, rfl⟩ := mapM_cons_some.mp hps2
   have hcv : internCVTF2 st ((quotPinOf b k).toConstantVal.atLps (n0 :: ns)) = some (cv, st) :=
-    internCVT_hit hw hn hps ht
+    internCVT_hit hw hn hps (by rcases hk with rfl | rfl <;> cases b <;> rfl) ht
   unfold quotAtHF2
   rw [hb, obind_some, hps, obind_some]
   rcases hk with rfl | rfl
@@ -296,12 +298,12 @@ theorem quotAtH_rec {st : Store} {wk : Wk} {cv : CValH} {k : QuotKind} (hw : st.
     rw [ConLecheX86.Prove.Env.QuotAt.lift_pin] at hcv ht ⊢
     rw [hshape, ConLecheX86.Prove.Env.QuotAt.subst_u_lift]
     rw [hty] at ht
-    exact rec_part hw hwk hcv hn0 (ConLecheX86.Prove.Env.QuotAt.spineDoms_dec ht hds) 5
+    exact rec_part hw hwk hcv hn0 rfl (ConLecheX86.Prove.Env.QuotAt.spineDoms_dec ht hds) 5
   · obtain ⟨hty, hshape⟩ := ConLecheX86.Prove.Env.QuotAt.ind_shape (n0 :: ns)
     rw [ConLecheX86.Prove.Env.QuotAt.ind_pin] at hcv ht ⊢
     rw [hshape, ConLecheX86.Prove.Env.QuotAt.subst_u_ind]
     rw [hty] at ht
-    exact rec_part hw hwk hcv hn0 (ConLecheX86.Prove.Env.QuotAt.spineDoms_dec ht hds) 4
+    exact rec_part hw hwk hcv hn0 rfl (ConLecheX86.Prove.Env.QuotAt.spineDoms_dec ht hds) 4
 
 /-! ## The four facts the regions of `env_install_quot` take -/
 

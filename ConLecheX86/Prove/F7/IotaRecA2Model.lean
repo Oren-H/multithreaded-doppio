@@ -24,10 +24,6 @@ theorem find?_eq_none_of_forall (h : ∀ x ∈ l, p x = false) : l.find? p = non
   rw [h x hx] at hpx
   exact Bool.noConfusion hpx
 
-/-- **The scan runs off the end**: the whole list has been scanned, so `find?` is `none`. -/
-theorem scan_all (h : (l.take i).find? p = none) (hle : l.length ≤ i) : l.find? p = none := by
-  rwa [List.take_of_length_le hle] at h
-
 end Scan
 
 section Bridge

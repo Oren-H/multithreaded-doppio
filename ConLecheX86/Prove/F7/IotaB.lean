@@ -119,10 +119,6 @@ def indexSig : KSig IdxA Bool :=
   { regs := IdxA.regs, res := resB, xcells := fun x => BufCells x.mbuf x.ms ∗ BufCells x.ibuf x.is,
     xacc := fun x => BufAcc x.mbuf x.ms ∧ BufAcc x.ibuf x.is }
 
-/-- `iota_case_at`'s signature (guarded). -/
-def caseSig : KSig CaseA Bool :=
-  { regs := CaseA.regs, res := resB, xcells := fun x => BufCells x.buf x.vs, xacc := fun x => BufAcc x.buf x.vs }
-
 /-- `leaf_guard`'s signature (guarded at both functions; the state block's room is tested: `need = nd` is kept as a
 parameter for the walk's callee `walk_wrap`). -/
 def leafSig (nd : Nat) : KSig HH Bool := { regs := HH.regs, res := resB, need := nd }
@@ -130,24 +126,6 @@ def leafSig (nd : Nat) : KSig HH Bool := { regs := HH.regs, res := resB, need :=
 end Sigs
 
 /-! ## The models -/
-
-/-- `pi_residual`'s model: `Red.piResidualH e args`. -/
-def piResidualM (x : EB) (_ : EnvV) (_ : Bool) : RM (Option Handle) := Red.piResidualH x.e (hs x.vs)
-
-/-- `inst_spine`'s model: `Red.instSpineH args t e`. -/
-def instSpineM (x : EB) (_ : EnvV) (_ : Bool) : RM Handle := Red.instSpineH (hs x.vs) x.t x.e
-
-/-- `iota_certs_full`'s model at rank `n`. -/
-def certsM (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : TBD) (fe : EnvV) (e : Bool) : RM Bool :=
-  iotaCertsFullH fe e (K fe n e) x.d x.ty (hs x.vs)
-
-/-- `iota_index_ok`'s model at rank `n`. -/
-def indexM (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : IdxA) (fe : EnvV) (e : Bool) : RM Bool :=
-  iotaIndexOkH fe e (K fe n e) x.d x.mI x.rP x.cnP x.ty (hs x.ms) (hs x.is)
-
-/-- `iota_case_at`'s model at rank `n`. -/
-def caseM (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : CaseA) (fe : EnvV) (e : Bool) : RM Bool :=
-  iotaCase3H fe e (K fe n e) x.isK x.induct (hs x.vs)
 
 /-- `leaf_guard`'s model: con-leche's `Expr.leafGuard` on handles (`leafGuardS`, `leafGuardS_spec`). -/
 def leafM (x : HH) (_ : EnvV) (_ : Bool) : RM Bool := Red.readS (leafGuardS · x.a x.b)
@@ -157,31 +135,6 @@ def leafM (x : HH) (_ : EnvV) (_ : Bool) : RM Bool := Red.readS (leafGuardS · x
 section Contracts
 
 variable (V : KView) [XHost] (K : EnvV → Nat → Bool → KnotH)
-
-/-- **`pi_residual`**: `Red.piResidualH e args`, `rax` = the residual or 0. -/
-def piResidualK (nd : Nat) : Contract (KArgs V EB) := rmC V (piResidualSig nd) piResidualM fuelTop
-
-/-- **`inst_spine`**: `Red.instSpineH args t e`. -/
-def instSpineK (nd : Nat) : Contract (KArgs V EB) := rmC V (instSpineSig nd) instSpineM fuelTop
-
-/-- **`iota_certs_full`** at rank `n`. -/
-def iotaCertsFullK (n : Nat) : Contract (KArgs V TBD) := rmC V certsSig (certsM K n) n
-
-/-- **`iota_index_ok`** at rank `n`. -/
-def iotaIndexOkK (n : Nat) : Contract (KArgs V IdxA) := rmC V indexSig (indexM K n) n
-
-/-- **`iota_case_at`** at rank `n`. -/
-def iotaCaseAtK (n : Nat) : Contract (KArgs V CaseA) := rmC V caseSig (caseM K n) n
-
-/-- **`leaf_guard`**: con-leche's `Expr.leafGuard`. -/
-def leafGuardK (nd : Nat) : Contract (KArgs V HH) := rmC V (leafSig nd) leafM fuelTop
-
-theorem piResidualK_eq (nd : Nat) : piResidualK V nd = rmC V (piResidualSig nd) piResidualM fuelTop := rfl
-theorem instSpineK_eq (nd : Nat) : instSpineK V nd = rmC V (instSpineSig nd) instSpineM fuelTop := rfl
-theorem iotaCertsFullK_eq (n : Nat) : iotaCertsFullK V K n = rmC V certsSig (certsM K n) n := rfl
-theorem iotaIndexOkK_eq (n : Nat) : iotaIndexOkK V K n = rmC V indexSig (indexM K n) n := rfl
-theorem iotaCaseAtK_eq (n : Nat) : iotaCaseAtK V K n = rmC V caseSig (caseM K n) n := rfl
-theorem leafGuardK_eq (nd : Nat) : leafGuardK V nd = rmC V (leafSig nd) leafM fuelTop := rfl
 
 end Contracts
 
@@ -193,19 +146,7 @@ variable [XHost]
 
 theorem piResidualSig_xcells (nd : Nat) (x : EB) : (piResidualSig nd).xcells x = BufCells x.buf x.vs := rfl
 theorem indexSig_xcells (x : IdxA) : indexSig.xcells x = (BufCells x.mbuf x.ms ∗ BufCells x.ibuf x.is) := rfl
-theorem caseSig_xcells (x : CaseA) : caseSig.xcells x = BufCells x.buf x.vs := rfl
 
 end Fields
-
-/-- The model of `iota_index_ok` at `mI ≠ rP` is the else-branch of `iotaIndexOkH` (what the text computes). -/
-theorem indexM_eq (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : IdxA) (fe : EnvV) (e : Bool)
-    (h : x.mI ≠ x.rP) :
-    indexM K n x fe e = (do
-      match ← Red.piResidualH x.ty (hs x.ms) with
-      | some residual => do
-        let resArgs ← Red.appArgs residual
-        defEqListH fe e (K fe n e) x.d (resArgs.drop x.cnP) (hs x.is)
-      | none => pure false) := by
-  simp only [indexM, iotaIndexOkH, h, ite_false]; rfl
 
 end ConLecheX86.Prove.F7.IotaB

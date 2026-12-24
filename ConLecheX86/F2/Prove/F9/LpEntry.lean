@@ -68,8 +68,6 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool
   have hgf : s.regs.rsp.toBitVec.ult x.lim = false → x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
     intro h; rw [← hsp]; simpa [BitVec.ult] using h
   xrun hk
-  · xend
-    exact lp_exh2 hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept hm
   · xcut (.c3 v)
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdiT⟩, ⟨hargsT, haccT, hal16, hgf ‹_›, hretT⟩, hv,
         compound3_of_tag (tag_eq (htagI.symm.trans ‹_›) (by decide)) (by decide), hlpB ‹_›⟩
@@ -79,6 +77,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool
       show BitVec.setWidth 64 (x.us.getD s.regs.rdi.toBitVec.toNat 0#32) = _
       rw [hdi]
     · exact hmem0 m hm
+  · xend
+    exact lp_retA0 (aws := x.aws) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept haok (.inr ⟨rfl, rfl⟩) (hmem0 m hm)
   · xend
     exact lp_ret0 (aws := x.aws) (b := true) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved
       hkept haok (cut_ans hspec hv hkd (hlpI.1 ‹_›)) rfl (hmem0 m hm)
@@ -135,6 +135,7 @@ theorem r_t1 {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool) (
         compound3_of_tag (htk _ ‹_› (by decide)) (by decide), hlpT⟩
     | exact hmem0 m hm)
   all_goals try (xend; exact lp_exh2 hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept hm)
+  all_goals try (xend; exact lp_retA0 (aws := x.aws) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept haok (.inr ⟨rfl, rfl⟩) (hmem0 m hm))
   all_goals try (
     xend
     exact lp_ret0 (aws := x.aws) (b := true) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved

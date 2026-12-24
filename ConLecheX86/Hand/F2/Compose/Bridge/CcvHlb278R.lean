@@ -23,7 +23,6 @@ variable [XHost] (T : TierI) (K : ColdI T.core)
 def rdOfR {α : Type} (a : CcvI.WArgs (T.toCcvR K hlb hf cap) α) : Read.RdArgs :=
   ⟨a.σ.core.store, a.g.1.x.img, a.g.1.lim, a.lo⟩
 
-/-- R copy of `restWLc` (the marking resolve step). -/
 def restWLcR {α : Type} (L : HasLooseBVar.LbvView T.V) (a : CcvI.WArgs (T.toCcvR K hlb hf cap) α) : SepProp :=
   (((a.S + 72#64) ↦₆₄ BitVec.ofNat 64 a.g.1.x.img.top) ∗
       ((a.S + 80#64) ↦₆₄ BitVec.ofNat 64 a.g.1.x.img.limit) ∗ ((a.S + 88#64) ↦₆₄ BitVec.ofNat 64 (a.g.1.x.img.limit - 3)) ∗
@@ -41,7 +40,6 @@ def restWLcR {α : Type} (L : HasLooseBVar.LbvView T.V) (a : CcvI.WArgs (T.toCcv
 def lbvOfR {α : Type} (L : HasLooseBVar.LbvView T.V) (a : CcvI.WArgs (T.toCcvR K hlb hf cap) α) : Read.LbvArgs :=
   ⟨rdOfR T K hlb hf cap a, L.lbvI a.g.1.x.kept⟩
 
-/-- R copy of `pre_eqL` (the marking resolve step). -/
 theorem pre_eqLR {α β : Type} (L : HasLooseBVar.LbvView T.V) (sig : CcvI.WSig (T.toCcvR K hlb hf cap) α β)
     (m : CcvI.WArgs (T.toCcvR K hlb hf cap) α → Except Exit (β × DS T.core))
     (a : CcvI.WArgs (T.toCcvR K hlb hf cap) α) (t : MachineData)
@@ -54,11 +52,8 @@ theorem pre_eqLR {α β : Type} (L : HasLooseBVar.LbvView T.V) (sig : CcvI.WSig 
   simp only [sepConj_assoc]
   ac_nf
 
-/-- R copy of `gBack` (the marking resolve step). -/
 def gBackR {α : Type} (a : CcvI.WArgs (T.toCcvR K hlb hf cap) α) (k' : T.V.Kept) : CcvGT T :=
   ⟨{ a.g.1 with x := { a.g.1.x with kept := k' } }, a.g.2⟩
-
-/-- R copy of `post_cellsL` (the marking resolve step). -/
 
 theorem post_cellsLR {α : Type} (L : HasLooseBVar.LbvView T.V) (a : CcvI.WArgs (T.toCcvR K hlb hf cap) α)
     (t : MachineData) (k' : T.V.Kept) (ws' : List (BitVec 64))
@@ -74,7 +69,6 @@ theorem post_cellsLR {α : Type} (L : HasLooseBVar.LbvView T.V) (a : CcvI.WArgs 
   simp only [sepConj_assoc]
   ac_nf
 
-/-- R copy of `q_back` (the marking resolve step). -/
 theorem q_backR {α : Type} (a : CcvI.WArgs (T.toCcvR K hlb hf cap) α) (k' : T.V.Kept)
     (hq : CcvQ T a.S a.B a.d a.σ.core a.g.1)
     (hk' : T.V.keptOK a.g.1.fe a.g.1.x.img k' a.σ.core) (hgk : T.V.keptGeom a.g.1.x.kept k') :
@@ -82,14 +76,12 @@ theorem q_backR {α : Type} (a : CcvI.WArgs (T.toCcvR K hlb hf cap) α) (k' : T.
   obtain ⟨⟨r1, r2, r3, r4, -⟩, ⟨c1, c2, c3, c4, c5⟩, q3, q4, q5, q6⟩ := hq
   exact ⟨⟨r1, r2, r3, r4, hk'⟩, ⟨c1, c2, c3, c4, T.V.keptGeom_acc hgk c5⟩, q3, q4, q5, q6⟩
 
-/-- R copy of `grows_back` (the marking resolve step). -/
 theorem grows_backR {α : Type} (a : CcvI.WArgs (T.toCcvR K hlb hf cap) α) (k' : T.V.Kept)
     (hgk : T.V.keptGeom a.g.1.x.kept k') :
     (T.toCcvR K hlb hf cap).Grows a.σ a.g a.σ (gBackR T K hlb hf cap a k') := by
   obtain ⟨g1, g2, g3, -, g5⟩ := IGeom.refl T a.g.1.x
   exact ⟨Store.Ext.refl _, ⟨g1, g2, g3, hgk, g5⟩, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.refl _ _, rfl, rfl, id⟩
 
-/-- R copy of `q_of_sat` (the marking resolve step). -/
 theorem q_of_satR {α β : Type} (sig : CcvI.WSig (T.toCcvR K hlb hf cap) α β)
     (m' : CcvI.WArgs (T.toCcvR K hlb hf cap) α → Except Exit (β × DS T.core))
     {a : CcvI.WArgs (T.toCcvR K hlb hf cap) α} {t : MachineData} {R : SepProp} {mm : Mem 64}
@@ -98,8 +90,6 @@ theorem q_of_satR {α β : Type} (sig : CcvI.WSig (T.toCcvR K hlb hf cap) α β)
   simp only [CcvI.amW, TierI.toCcvR, CcvW] at h
   rw [sepConj_assoc] at h
   exact pure_of_sat h
-
-/-- R copy of `hlbW_of_readC` (the marking resolve step). -/
 
 theorem hlbW_of_readCR (L : HasLooseBVar.LbvView T.V)
     (hhlb : ∀ (st : Store) (e : Handle) (b : Bool),
@@ -127,7 +117,7 @@ theorem hlbW_of_readCR (L : HasLooseBVar.LbvView T.V)
   · refine ⟨?_, ?_, harea, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * a.g.1.x.img.us.length)
       rw [show t.noMem.regs.r15.toBitVec = a.B from h15]
-      exact RdOK.of_wr hq.2.1.1.2.1
+      exact hq.2.1.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [show t.noMem.regs.r14.toBitVec = a.S from h14]
       exact RdOK.of_wr (hq.2.1.1.1.sub 56 8 (by omega))

@@ -32,11 +32,6 @@ def ofOrder (all : Array DeclH) (cs : List Nat) : Array DeclH := (cs.filterMap (
 `B + 8 n + 20` (byte 4 of arena word `n + 2`). -/
 def nflag (ws : List (BitVec 64)) (n : Nat) : Nat := (ws.getD (n + 2) 0#64).toNat / 2 ^ 32 % 32
 
-/-- **The keys' flags**: every name an input record declares is in the arena, and its flag number is `k + 1`
-(`k < 6`) exactly when it is the key of prelude record `k`. -/
-def KeyFlags (ws : List (BitVec 64)) (keys : List Handle) (ds : Array DeclH) : Prop :=
-  ∀ d ∈ ds.toList, ∀ n ∈ namesH d, n + 3 ≤ ws.length ∧ ∀ k < 6, (nflag ws n = k + 1 ↔ keys[k]? = some n)
-
 /-- The view of the hoist area (at the state block `S`): an image type, its cells, what `pr_hoist` asks of the
 store, the records and DECL (`needs`), and its access facts. -/
 structure HoistSpec where
@@ -88,24 +83,5 @@ structure Args (H : HoistSpec) where
   d : DeclImg
   o : OrderImg
   hi : H.Img
-
-/-- **The contract of `pr_prepare`** over the hoist view `H`: M5's `prepH st pre ds` returns the records of
-the order `ord` that ORDER holds at the return (`S_ORDER_N = |ord|`); the store, DECL and BLOCK as they were. -/
-def prPrepC (H : HoistSpec) : Contract (Args H) where
-  pre x t := StoreCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
-    (DeclCells t.regs.r14.toBitVec x.d ∗ (OrderCells t.regs.r14.toBitVec x.o ∗ H.cells t.regs.r14.toBitVec x.hi))
-  args x _ := StoreImgOK x.st x.img ∧ DeclsOK (x.pre ++ x.ds) x.d ∧ x.pre.size = 6 ∧
-    keysH x.pre.toList = .ok x.keys ∧ KeyFlags x.img.ws x.keys x.ds ∧ 2 ^ 28 ≤ x.o.cells.length ∧
-    H.needs x.st x.img (x.pre ++ x.ds) x.d x.hi
-  acc x t := StoreAcc t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ DeclAcc t.regs.r14.toBitVec x.d ∧
-    OrderAcc x.o ∧ H.acc t.regs.r14.toBitVec x.hi
-  post x t _ := ∃∗ ord : List Nat, ∃∗ hi' : H.Img,
-    ⌜prepH x.st x.pre x.ds = .ok (ofOrder (x.pre ++ x.ds) ord) ∧ (∀ c ∈ ord, c < (x.pre ++ x.ds).size) ∧
-      H.acc t.regs.r14.toBitVec hi'⌝ ∗
-    (StoreCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
-      (DeclCells t.regs.r14.toBitVec x.d ∗
-        (OrderCells t.regs.r14.toBitVec ⟨x.o.ob, ord.length, ord.map (BitVec.ofNat 32) ++ x.o.cells.drop ord.length⟩ ∗
-          H.cells t.regs.r14.toBitVec hi')))
-  ends _ t a s := GiveUpAt t a s
 
 end ConLecheX86.Prove.F10.Prep

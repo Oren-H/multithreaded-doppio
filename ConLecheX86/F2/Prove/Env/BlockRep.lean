@@ -12,10 +12,7 @@ open Kraken.X64
 
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
-open ConLecheX86.Prove.Env.Block (nameAt chainOffs chainEnd BlockAt Fresh envAfter blockTabs instStep instAll
-  instStep_fst instAll_snd instAll_declOf_mem instAll_declOf_other chainOffs_length chainOffs_mem_ge chainEnd_ge
-  chain_tile chain_head chain_pairwise br_get_some_of_len br_arr_some br_arr_get_right br_list_get_right
-  br_filterMap_congr hotOK_congr br_crec_mono)
+open ConLecheX86.Prove.Env.Block (nameAt chainOffs chainEnd BlockAt Fresh envAfter blockTabs instStep instAll instStep_fst instAll_snd instAll_declOf_mem instAll_declOf_other chainOffs_length chainOffs_mem_ge chainEnd_ge chain_tile chain_head chain_pairwise br_get_some_of_len br_arr_some br_arr_get_right br_list_get_right br_filterMap_congr br_crec_mono)
 
 namespace ConLecheX86.F2.Prove.Env.Block
 
@@ -241,7 +238,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     rw [heq] at hw
     omega
   refine ⟨⟨hwf', arenaOK2_congr (arenaOK2_nwFold hok.wf2 e.ews offs img.us hok.arena hnames) hnodes hres hcap,
-    ?_, ?_, hok.tapp.congr hnode, hok.tlam.congr hnode, hok.tpi.congr hnode, ?_⟩, ?_⟩
+    ?_, ?_, hok.tapp.congr hnode, hok.tlam.congr hnode, hok.tpi.congr hnode, ?_, hok.floor, hok.tie_same hnode⟩, ?_⟩
   · show img.top = st'.top
     rw [htop]; exact hok.top
   · show img.limit = st'.cap

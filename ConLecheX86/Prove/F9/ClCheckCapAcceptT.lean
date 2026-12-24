@@ -8,12 +8,12 @@ open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer IfaceWholeLaws)
 open ConLecheX86.Prove.F0.LayoutMap (LMap)
-open ConLecheX86.Prove.F9.Decl.Cap16Fold (ViewKeep LvStep FlushKeep acceptT_of_links)
+open ConLecheX86.Prove.F9.Decl.Cap16Fold (ViewKeep LvStep FlushKeep)
 
 namespace ConLecheX86.Prove.F9.ClCheckCap
 
 /-- The working model's boundary invariant at a whole-view state (`theViews`' `Inv`). -/
-abbrev InvW (σ : St) : Prop := ∃ P, BInv (knotCore m3Bodies) KOKL σ P
+abbrev InvW (σ : St) : Prop := ∃ P, BInv (knotCore m3Bodies) (KOKB true) σ P
 
 /-- The environment a whole-view state's table decodes to (`theViews`' `envOf`). -/
 abbrev envW (σ : St) : Env := (σ.env.decode σ.core.store).getD Env.empty

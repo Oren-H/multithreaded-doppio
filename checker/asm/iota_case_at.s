@@ -12,6 +12,7 @@ iota_case_at:
     pushq %r12
     movq %rdx, %rbx
     movq %rcx, %rbp
+    movq %r8, %r12
     movl %esi, %edi
     callq env_find
     testq %rax, %rax
@@ -26,6 +27,7 @@ iota_case_at:
     movq %rdx, %rsi
     movq %rbx, %rdx
     movq %rbp, %rcx
+    movq %r12, %r8
     callq former_never_zero
     xorl $1, %eax
     jmp iota_case_at__out

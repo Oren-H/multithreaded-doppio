@@ -995,15 +995,13 @@ theorem isEquiv_above {u v : Handle} {s s' : RState} {r : Option Bool} (hinv : L
          | (rw [rm_pure] at hk
             cases hk
             exact ⟨it, at_⟩))
-    · obtain ⟨o1, t1, g1, g⟩ := bind_ok h
-      have q1' := q1.ext a2.ext
-      obtain ⟨j1, b1⟩ := leqSplit_above _ i2 q1' q2 g1
-      split at g
-      · obtain ⟨o2, t2, g2, g'⟩ := bind_ok g
-        obtain ⟨j2, b2⟩ := leqSplit_above _ j1 (q2.ext b1.ext) (q1'.ext b1.ext) g2
-        have it := j2
-        have at_ := a12.trans (b1.trans b2)
-        have hk := g'
+    · rw [rm_get_bind] at h
+      split at h
+      ·
+        rw [rm_bind_ok (rm_pure _ s₂)] at h
+        have it := i2
+        have at_ := a12
+        have hk := h
         (first | split at hk | dsimp only at hk
          all_goals first
            | (obtain ⟨rfl, rfl⟩ := modify_bind_pure hk
@@ -1011,17 +1009,33 @@ theorem isEquiv_above {u v : Handle} {s s' : RState} {r : Option Bool} (hinv : L
            | (rw [rm_pure] at hk
               cases hk
               exact ⟨it, at_⟩))
-      · rw [rm_bind_ok (rm_pure _ t1)] at g
-        have it := j1
-        have at_ := a12.trans b1
-        have hk := g
-        (first | split at hk | dsimp only at hk
-         all_goals first
-           | (obtain ⟨rfl, rfl⟩ := modify_bind_pure hk
-              exact ⟨putEqv_inv _ _ it, at_.trans (putEqv_above _ _ _)⟩)
-           | (rw [rm_pure] at hk
-              cases hk
-              exact ⟨it, at_⟩))
+      · obtain ⟨o1, t1, g1, g⟩ := bind_ok h
+        have q1' := q1.ext a2.ext
+        obtain ⟨j1, b1⟩ := leqSplit_above _ i2 q1' q2 g1
+        split at g
+        · obtain ⟨o2, t2, g2, g'⟩ := bind_ok g
+          obtain ⟨j2, b2⟩ := leqSplit_above _ j1 (q2.ext b1.ext) (q1'.ext b1.ext) g2
+          have it := j2
+          have at_ := a12.trans (b1.trans b2)
+          have hk := g'
+          (first | split at hk | dsimp only at hk
+           all_goals first
+             | (obtain ⟨rfl, rfl⟩ := modify_bind_pure hk
+                exact ⟨putEqv_inv _ _ it, at_.trans (putEqv_above _ _ _)⟩)
+             | (rw [rm_pure] at hk
+                cases hk
+                exact ⟨it, at_⟩))
+        · rw [rm_bind_ok (rm_pure _ t1)] at g
+          have it := j1
+          have at_ := a12.trans b1
+          have hk := g
+          (first | split at hk | dsimp only at hk
+           all_goals first
+             | (obtain ⟨rfl, rfl⟩ := modify_bind_pure hk
+                exact ⟨putEqv_inv _ _ it, at_.trans (putEqv_above _ _ _)⟩)
+             | (rw [rm_pure] at hk
+                cases hk
+                exact ⟨it, at_⟩))
 
 /-- **`isEquivListLHF2` goes up**: the same for the pointwise compare of two handle lists. -/
 theorem isEquivList_above : ∀ (us vs : List Handle) {s s' : RState} {r : Option Bool}, LvInv s →

@@ -28,77 +28,88 @@ cap_zero_side:
     shrq $3, %rsi
     addq $1, %rsi
     shlq $3, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 888(%r14), %rdi
     movq 2152(%r14), %rsi
     shlq $5, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 896(%r14), %rdi
     movq 592(%r14), %rsi
     shrq $5, %rsi
     addq $1, %rsi
     shlq $5, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 904(%r14), %rdi
     movq 608(%r14), %rsi
     shrq $4, %rsi
     addq $1, %rsi
     shlq $4, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 912(%r14), %rdi
     movq 624(%r14), %rsi
     shrq $4, %rsi
     addq $1, %rsi
     shlq $4, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 920(%r14), %rdi
     movq 640(%r14), %rsi
     shrq $4, %rsi
     addq $1, %rsi
     shlq $4, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 1480(%r14), %rdi
     movq 656(%r14), %rsi
     shrq $5, %rsi
     addq $1, %rsi
     shlq $5, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 1488(%r14), %rdi
     movl $67108864, %esi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 3632(%r14), %rdi
     movl $33554432, %esi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 1496(%r14), %rdi
     movq 1504(%r14), %rsi
     addq $8, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 1536(%r14), %rdi
     movq 1544(%r14), %rsi
     addq $8, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     leaq 276824064(%r14), %rdi
     movq $0, 256(%rdi)
+    movq $0, 58265664(%r14)
+    movq $0, 58265672(%r14)
     leaq 281018368(%r14), %rdi
     movl $16777216, %esi
-    callq cap_zero_words
+    callq cap_zero_seen
     leaq 276824064(%r14), %rdi
     movq $0, 768(%rdi)
     leaq 297795584(%r14), %rdi
     movl $4194304, %esi
-    callq cap_zero_words
+    callq cap_zero_seen
     leaq 37748736(%r14), %rdi
     movl $16777216, %esi
-    callq cap_zero_words
+    callq cap_zero_seen
     leaq 520093696(%r14), %rdi
     movl $16777216, %esi
-    callq cap_zero_words
+    callq cap_zero_seen
     leaq 2490368(%r14), %rdi
     movl $147456, %esi
-    callq cap_zero_words
+    callq cap_zero_seen
+    leaq 2850816(%r14), %rdi
+    movl $262144, %esi
+    callq cap_zero_seen
     movq 1576(%r14), %rdi
     movl $16777216, %esi
-    callq cap_zero_words
+    callq cap_zero_seen
+    leaq 56623104(%r14), %rdi
+    movl $1081344, %esi
+    callq cap_zero_seen
+    movq 3688(%r14), %rdi
+    movl $33554432, %esi
+    callq cap_zero_seen
     movq $0, 1560(%r14)
     movq $1, 552(%r14)
     movq $0, 576(%r14)
@@ -107,6 +118,7 @@ cap_zero_side:
     addl $1, 532(%r14)
     jb cap_zero_side__wrap
 cap_zero_side__pins:
+    movq $0, 3672(%r14)
     movq $0, 848(%r14)
     movq $0, 856(%r14)
     movq 2048(%r14), %rax

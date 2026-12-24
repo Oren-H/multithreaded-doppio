@@ -88,10 +88,11 @@ def envCvC : Contract Args where
   res x t s := s.regs.rax.toBitVec = top x ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.rdi = t.regs.rdi ∧
     s.regs.r9 = t.regs.r9 ∧ size x ≤ x.fr.length
   ends _ t a s := GiveUpAt t a s
-  acc x t := WrOK t.regs.r15.toBitVec (4 * x.us.length) ∧ RdOK (t.regs.r14.toBitVec + 8192#64) (4 * x.hs.length) ∧
+  acc x t := RdOK t.regs.r15.toBitVec (4 * x.us.length) ∧ RdOK (t.regs.r14.toBitVec + 8192#64) (4 * x.hs.length) ∧
     WrOK (t.regs.r14.toBitVec + 704#64) 8 ∧ RdOK (t.regs.r14.toBitVec + 1248#64) 8 ∧
     WrOK (t.regs.r14.toBitVec + 1256#64) 8 ∧ RdOK (t.regs.r14.toBitVec + 1264#64) 8 ∧
-    WrOK (top x) (8 * x.fr.length) ∧ RdOK t.regs.rsi.toBitVec (4 * x.ls.length)
+    WrOK (top x) (8 * x.fr.length) ∧ RdOK t.regs.rsi.toBitVec (4 * x.ls.length) ∧
+    WrOK (t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * x.n + 16)) 4
 
 theorem envCvC_pre (x : Args) (u : MachineData) : envCvC.pre x u = cellsPre x u := rfl
 

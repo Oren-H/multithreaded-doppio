@@ -220,8 +220,8 @@ theorem r_hlen' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
   have ha2 : x.B + BitVec.ofNat 64 (4 * (q.hd + 2)) =
       s.regs.r15.toBitVec + (fw.getD 6 0#64) * 4#64 + 8#64 := by
     rw [← h15]; exact ix4_addr2 _ _ _ hspslot.hd
-  have hB : WrOK x.B (4 * u.x.img.us.length) := hwok.acc.1.2.1
-  have hrdB : RdOK s.regs.r15.toBitVec (4 * u.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hB
+  have hB : RdOK x.B (4 * u.x.img.us.length) := hwok.acc.1.2.1
+  have hrdB : RdOK s.regs.r15.toBitVec (4 * u.x.img.us.length) := by rw [h15]; exact hB
   have hrdS : RdOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact RdOK.of_wr hwok.acc.1.1
   have hlen := hslot.len
   have hhd6 : (fw.getD 6 0#64).toNat = q.hd := hspslot.hd

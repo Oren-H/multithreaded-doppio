@@ -1,4 +1,6 @@
-import ConLecheX86.FlushCone.Cap16.ZeroAfterView
+import ConLecheX86.FlushCone.Cap16.PromoteMach
+import ConLecheX86.FlushCone.Cap16.PromoteLawCM
+import ConLecheX86.FlushCone.Cap16.FlushZero
 
 open Kraken.X64
 
@@ -19,12 +21,8 @@ namespace ConLecheX86.Prove.Cap16.ZeroAfterTRel
 
 open ConLecheX86.Prove.Kept (IsE T12Rel lo32 hi32 dec32)
 open ConLecheX86.Prove.View (IsConstN IsLevelN T89Rel T11Rel)
-open ConLecheX86.Prove.Cap16.PartZero (M3W M3Pure)
 open ConLecheX86.Prove.F9.FlushInst (TiledW capViewCM theFlushCM)
 open ConLecheX86.Prove.Cap16.PartStep (ICM)
-open ConLecheX86.Prove.Cap16.DataCM (dataCM)
-open ConLecheX86.Prove.Cap16.PartZeroCM (szOf gzOf)
-open ConLecheX86.Prove.Cap16.ZeroAfter (WStore)
 
 /-! ## Small facts -/
 
@@ -92,8 +90,6 @@ theorem live_split {st : Store} {P sb v : Nat}
     · have hn := hz v (by omega) (by omega)
       simp [Store.node?, hn] at hv
 
-/-! ## One memo row against one forced half -/
-
 theorem isE_congr (st st' : Store) (h : Nat) (e : st.node? h = st'.node? h) : IsE st h ↔ IsE st' h := by
   unfold IsE; rw [e]
 
@@ -104,19 +100,5 @@ theorem isConst_congr (st st' : Store) (h : Nat) (e : st.node? h = st'.node? h) 
 theorem isLevel_congr (st st' : Store) (h : Nat) (e : st.node? h = st'.node? h) :
     IsLevelN st h ↔ IsLevelN st' h := by
   unfold IsLevelN; rw [e]
-
-/-! ## The three relations after the step, at the model's states -/
-
-/-! ## At the instance -/
-
-section
-variable [XHost] (M : LMap) (F11 Front : Outer) (Lw : Nat) {rd : ConLecheX86.Model.Parse.LineReader}
-  {room : ConLecheX86.Model.Parse.Room} {cap : Nat} {preB : ByteArray} (L : IfaceWholeLaws rd room cap preB)
-  (W : BvarView (ICM M F11 Front Lw L))
-  {RV : RehashView (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L) W}
-  {promote : St → DG (theOuterCM F11 Front M Lw) → St → DG (theOuterCM F11 Front M Lw) → Prop}
-  (scan : BitVec 64 → BitVec 64 → St → DG (theOuterCM F11 Front M Lw) → Nat)
-
-end
 
 end ConLecheX86.Prove.Cap16.ZeroAfterTRel

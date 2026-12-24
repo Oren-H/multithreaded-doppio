@@ -1,4 +1,4 @@
-import ConLecheX86.Prove.F11.Blk.InstallFlagsX
+import ConLecheX86.Prove.F11.Blk.InstallView
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.Env.BlockView
 import ConLecheX86.F2.Store.GenView2
@@ -9,8 +9,6 @@ open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Env.Block (setNW setNW_def nwFold)
 
 namespace ConLecheX86.F2.Prove.F11.Blk.IPfx
-
-open ConLecheX86.Prove.F11.Blk.IPfx (iflx_flagX)
 
 /-- The high half of the 64-bit load at unit `i` is unit `i + 1`. -/
 theorem u64At_hi (us : List (BitVec 32)) (i : Nat) : (u64At us i).toNat / 2 ^ 32 = (us.getD (i + 1) 0).toNat := by

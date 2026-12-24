@@ -100,15 +100,6 @@ theorem frame88 {lo r : BitVec 64} (h : lo.toNat + 88 ≤ r.toNat) :
   rw [e0, cell_next 0 (by omega) (by omega), cell_next 8 (by omega) (by omega), cell_next 16 (by omega) (by omega), cell_next 24 (by omega) (by omega), cell_next 32 (by omega) (by omega), cell_next 40 (by omega) (by omega), cell_next 48 (by omega) (by omega), cell_next 56 (by omega) (by omega), cell_next 64 (by omega) (by omega), cell_next 72 (by omega) (by omega), cell_next 80 (by omega) (by omega)]
 
 omit [XHost] in
-/-- A copy of a record of the chunks taken into the memory assertion of a WP goal. -/
-theorem wpS_take' [XHost] {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (h : InRO R a rec) {P Q : SepProp}
-    {p : Program} {Qp : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
-    (he : P ⊢ ROCells R ∗ Q) (hw : wpS p Qp E s (SepProp.Satisfies ((a ↦₆₄ᵣ* rec) ∗ (ROCells R ∗ Q)))) :
-    wpS p Qp E s (SepProp.Satisfies P) :=
-  wpS_conseq (fun _ hm => SepProp.Satisfies.mono (SepProp.entails_trans he
-    (SepProp.entails_trans (sepConj_mono_left (ro_take h)) (by xent))) hm) hw
-
-omit [XHost] in
 /-- Facts kept out of the step tactics' sight (their `omega` reads every hypothesis of the context). -/
 def Hid (p : Prop) : Prop := p
 
@@ -117,11 +108,6 @@ theorem Hid.mk {p : Prop} (h : p) : Hid p := h
 
 omit [XHost] in
 theorem Hid.get {p : Prop} (h : Hid p) : p := h
-
-theorem wpS_front {X Q P : SepProp} {p : Program} {Qp : MachineData → Prop} {E : Int64 → MachineData → Prop}
-    {s : MachineData} (he : P ⊢ X ∗ Q) (hw : wpS p Qp E s (SepProp.Satisfies (X ∗ Q))) :
-    wpS p Qp E s (SepProp.Satisfies P) :=
-  wpS_conseq (fun _ hm => SepProp.Satisfies.mono he hm) hw
 
 omit [XHost] in
 theorem cells3 (a w0 w1 w2 : BitVec 64) :

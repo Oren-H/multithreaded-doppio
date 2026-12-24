@@ -14,7 +14,6 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.Prove.Store.Whole
 import ConLecheX86.FlushCone.Cap16.PromoteArea
-import ConLecheX86Text.Checker3C16
 import ConLecheX86.FlushCone.Cap16.PromoteLeafHelp
 import X86WP.Loop.Tactic
 
@@ -165,19 +164,6 @@ def LoopRegion {V : Tables2} (x : ProjArgs V) (R : SepProp) (ra : Int64) (t : Ma
 def OutRegion {V : Tables2} (x : ProjArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : Prop :=
   (cuts x R ra t).Region ((projC V).Outcome 0 x R ra t) .out
 
-/-- **The assembly, and it is proved.** The three regions above are not a convenient decomposition: by the cut
-fixpoint they are *sufficient*, so whatever is still owed for this row is exactly those three and nothing
-around them. This is `Cuts.runs` at the entry cut with the three regions supplied by name; the measure
-`measure_loop_gt_out` and `measure_loop_step` are what make the recursion well founded, and they are proved
-above. **It asserts none of the three** -- they are hypotheses. -/
-theorem runs_of_obligations {V : Tables2} (x : ProjArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hkid : KidMeets V)
-    (he : EntryRegion x R ra t) (hl : ∀ i : Nat, LoopRegion x R ra t i) (ho : OutRegion x R ra t) :
-    ∀ s, (cuts x R ra t).P .entry s →
-      Runs ((cuts x R ra t).addr .entry) s ((projC V).Outcome 0 x R ra t) :=
-  fun s hp =>
-    (cuts x R ra t).runs (fun | .entry => he hkid | .loop i => (hl i) hkid | .out => ho) .entry s hp
-
 /-- **The frame's cells become an area again.** After the four pops nothing reads the saved words, and what
 the contract's `post` asks for is an undifferentiated stack area, so the five eight-byte cells below the
 caller's return address are weakened to one forty-byte region. -/
@@ -274,11 +260,6 @@ theorem out_frame (r a b c d e : BitVec 64) (C C' E P R : SepProp) (hC : C ∗ m
     (SepProp.sepConj_mono (SepProp.entails_trans
       (SepProp.sepConj_mono_right (frame_region r a b c d)) hC) (SepProp.entails_refl _))
 
-/-- **The exit's memory.** At the `.out` cut the frame holds the pad, the four saved words and the return
-address, and `stageMem` holds the heap after the last body with the stack area below the cut's own `rsp`.
-After the pops the two fit together into what the caller is owed: the return cell is the `Owned 8` of
-`SysV.Ret`, and the frame rejoins the stack area, which is `projC.post`'s `cells` at the CALLER's `rsp`. The
-stage's table is the post's table by `stageTab_out`. -/
 theorem out_mem {V : Tables2} (x : ProjArgs V) (t : MachineData) (ra : Int64) (r : BitVec 64)
     (R : SepProp) (s : MachineData) (hlo : x.lo.toNat ≤ r.toNat) (hn : r.toNat + 40 < 2 ^ 64)
     (hts : t.regs.rsp.toBitVec = r + BitVec.ofNat 64 40) :

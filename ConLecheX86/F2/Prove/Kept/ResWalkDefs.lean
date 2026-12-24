@@ -2,7 +2,7 @@ import ConLecheX86.M4a.ResWalk
 import ConLecheX86.Prove.Store.Views
 import ConLecheX86.Prove.F0.GiveUp
 import Kraken.X64.Parser
-import ConLecheX86.F2.Store.Views2
+import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Kept.ResWalkDefs
 
@@ -66,8 +66,8 @@ def resWalkCB (n : Nat) : Contract RArgs where
       ArenaOK2 { x.st with res := r.2.1 } r.2.2 ∧ FreshW x.st x.us r.2.2⌝ ∗
     rwCells t.regs.r15.toBitVec t.regs.r14.toBitVec x r.2.2 t.regs.rsp.toBitVec
   ends _ t a s := GiveUpAt t a s
-  acc x t := WrOK t.regs.r15.toBitVec (4 * x.us.length) ∧ RdOK t.regs.r14.toBitVec 4096 ∧
-    StackArea x.lo t.regs.rsp.toBitVec
+  acc x t := RdOK t.regs.r15.toBitVec (4 * x.us.length) ∧ RdOK t.regs.r14.toBitVec 4096 ∧
+    StackArea x.lo t.regs.rsp.toBitVec ∧ KeptWr t.regs.r15.toBitVec x.st
 
 /-- The contract of `res_walk`. -/
 abbrev resWalkC : Contract RArgs := resWalkCB (2 ^ 64)

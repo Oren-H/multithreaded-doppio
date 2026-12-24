@@ -36,7 +36,7 @@ theorem r_klcmp : r_klcmp_stmt := by
   have hlb : LongAcc s.regs.r14.toBitVec := hla
   rw [← h14] at hr9
   have hwB : WrOK (s.regs.r14.toBitVec + 2490368#64) 147456 := hla.1
-  simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
   rw [← hsiv]
   refine wpS_r9r11 hr9 hr11 ?_
   generalize hB : s.regs.r14.toBitVec + 2490368#64 = B at hwB ⊢
@@ -64,7 +64,7 @@ theorem r_klcmp : r_klcmp_stmt := by
     xcut (.klput Y i x.vi.2.ws3)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], hr.symm, hi1, hin,
         rfl, fun _ _ => rfl, hkey⟩
-    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB, hH]
       xsep hm
     · omega
@@ -89,7 +89,7 @@ theorem r_klcmp : r_klcmp_stmt := by
     · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], ?_, by omega,
         by omega, hkey'⟩
       rw [← hr]; exact negN_succ hi1 (by omega)
-    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB]
       xsep hm
     · omega
@@ -100,13 +100,13 @@ theorem r_klcmp : r_klcmp_stmt := by
     xend
     have hres := hit3 x t htok hok.wf hrdi ⟨h13, h32, hrc0⟩ hY hkey'
     obtain ⟨hbx, hbp, h12', h13', h14', h15⟩ := id hsaved
-    refine rng_retT x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, ⟨hvok1, htok, hsame⟩, ⟨hvacc1, htacc⟩, Grow2.refl _, hlen, TabOut.same _ _ _ _⟩ ?_
+    refine rng_retN x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd ?_ (by first | rfl | exact hdf) hsaved hkept
+      ⟨?_, hok, ⟨hvok1, htok, hsame⟩, ⟨hvacc1, htacc⟩, Grow2.refl _, hlen, TabOutN.same _ _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = _
       rw [hsp]
     · rw [hres, rd_word _ (by omega) (show 8 = 8 * 1 from rfl)]
     · rw [← hsp, ← h14', ← h15, cells_vi]
-      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB]
       xsep hm
 

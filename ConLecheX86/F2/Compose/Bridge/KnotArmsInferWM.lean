@@ -31,7 +31,7 @@ def lamRes (v : Handle × Bool) (σ' : RState) (s : MachineData) : Prop :=
 
 /-- The model: the lambda's inference with the wanted type at the arms' knot. -/
 def lamM (L2 : Lim2) (a : Handle × Handle) (fe : EnvV) (e : Bool) : RM (Handle × Bool) :=
-  inferLamWHF2 (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2) fe ConLecheX86.Prove.F7.fuelTop e)
+  inferLamWHF2 (probeU fe e .infer) (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2) fe ConLecheX86.Prove.F7.fuelTop e)
     0 a.2 a.1
 
 /-- **`infer_body` at a lambda with a wanted type, the knot's form**, at the checker's fuel. -/
@@ -45,7 +45,7 @@ def lamKC (KVm : ConLecheX86.F2.Prove.F7.KView) (L2 : Lim2) :
 theorem lam_gen (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) (n : Nat)
     (h : ∀ P : Handle, (ConLecheX86.F2.Prove.F7.Infer.Body.lamWC W K P n).Meets 0 l) :
     (ConLecheX86.F2.Prove.F7.rmC (ConLecheX86.F2.Prove.F7.KView.withEnv W) { regs := lamRegs, res := lamRes, need := 0 }
-      (fun a fe e => inferLamWHF2 (K fe n e) 0 a.2 a.1) n).Meets 0 l := by
+      (fun a fe e => inferLamWHF2 (probeU fe e .infer) (K fe n e) 0 a.2 a.1) n).Meets 0 l := by
   intro a R ra t hcall hargs hacc hstk
   obtain ⟨h1, h2, ⟨r1, r2, r3, ⟨ty, b, hv⟩, r5⟩, h4⟩ := hargs
   have hl : ConLecheX86.Prove.F7.LiveE a.σ.store a.a.1 := by

@@ -1,8 +1,7 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import X86WP.Policy
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -12,7 +11,7 @@ namespace ConLecheX86.F2.Prove.F5c.CvalCode
 
 set_option maxRecDepth 8192
 
-/-- `const_val_at:` (23 instructions). -/
+/-- `const_val_at:` (24 instructions). -/
 def b0 : Program := ⸨prog|
 const_val_at:
   pushq %rbx
@@ -28,6 +27,7 @@ const_val_at:
   je cl_exhausted
   cmpb $2, 0(%rax)
   jne cl_exhausted
+  movl %edi, %r11d
   movl 12(%rax), %ecx
   leaq (%rdx,%rcx,8), %rdi
   movl (%rdi), %r8d
@@ -60,7 +60,7 @@ const_val_at__done:
 
 def code : Program := b0 ++ b1 ++ b2
 
-/-- `const_inst_at:` (19 instructions). -/
+/-- `const_inst_at:` (20 instructions). -/
 def i0 : Program := ⸨prog|
 const_inst_at:
   pushq %rbx
@@ -72,6 +72,7 @@ const_inst_at:
   callq env_find
   testq %rax, %rax
   je cl_exhausted
+  movl %edi, %r11d
   movl 12(%rax), %ecx
   leaq (%rdx,%rcx,8), %rdi
   movl (%rdi), %r8d
@@ -96,21 +97,6 @@ const_inst_at__n:
 /-- `const_inst_at`, the second routine of the file. -/
 def codeI : Program := i0 ++ i1
 
-/-- The blocks are the pinned text's `const_val_at.s`. -/
-theorem code_eq_text : code ++ codeI = ConLecheX86.Text.Version14.fn.const_val_at := by rfl
-
 variable [X86WP.XHost]
-
-/-- Where `const_val_at` sits in a placement of the pinned `const_val_at.s`. -/
-theorem cval_infix {k : Nat} (hk : X86WP.XInfixAt ConLecheX86.Text.Version14.fn.const_val_at k) :
-    X86WP.XInfixAt code k := by
-  rw [← code_eq_text] at hk
-  exact X86WP.XInfixAt.append_left hk
-
-/-- Where `const_inst_at` sits in a placement of the pinned `const_val_at.s`. -/
-theorem cinst_infix {k : Nat} (hk : X86WP.XInfixAt ConLecheX86.Text.Version14.fn.const_val_at k) :
-    X86WP.XInfixAt codeI (k + code.length) := by
-  rw [← code_eq_text] at hk
-  exact X86WP.XInfixAt.append_right hk
 
 end ConLecheX86.F2.Prove.F5c.CvalCode

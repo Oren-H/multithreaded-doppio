@@ -57,7 +57,7 @@ theorem wk_cells (T : TierI) (fe : EnvV) (σ0 : RState) (x0 : KImg T.V) (φ0 : N
 
 omit [XHost] in
 theorem igeom_refl (T : TierI) (x : KImg T.V) : IGeom T x x :=
-  ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, T.V.tGeom_refl _, rfl, T.V.keptGeom_refl _, T.V.envG_refl _⟩
+  ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, T.V.tGeom_refl _, rfl, T.V.keptGeom_refl _, T.V.envG_refl _⟩
 
 end ConLecheX86.F2.Compose.Bridge
 

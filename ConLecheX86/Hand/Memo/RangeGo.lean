@@ -16,10 +16,10 @@ variable [XHost]
 attribute [local xside] MemRd.of_words32_w64
 
 set_option maxHeartbeats 4000000 in
-theorem r_go {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32)} {k : Nat}
-    (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_m k) (x : Args (imT V G)) (R : SepProp)
+theorem r_go {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} {k : Nat}
+    (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_c k) (x : Args (imT0 V G)) (R : SepProp)
     (ra : Int64) (t : MachineData) :
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) .go := by
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) .go := by
   xenter hk
   obtain ⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcx'⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,
@@ -36,7 +36,7 @@ theorem r_go {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32)} 
   have hdi32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by rw [hdi]; exact hrdi
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hrS
   have hcxs : s.regs.rcx.toBitVec.toNat < 65535 := by unfold satLbr at hcx'; rw [hcx]; exact hcx'
-  xrun hk
+  xstep 8
   ·
     have hk04 := km1_gt (c := 3) (d := s.regs.rdx.toBitVec) (by decide) (by assumption)
     xcut .kb
@@ -46,7 +46,7 @@ theorem r_go {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32)} 
       xsep hm
   · have hk14 := km1_le (c := 3) (d := s.regs.rdx.toBitVec) (by decide) (by assumption)
     have hk1 : 1 ≤ x.vs.length := by omega
-    xrun hk
+    xstep 3
     ·
       xult
       have hl : x.vs.length = 1 := by omega
@@ -59,7 +59,7 @@ theorem r_go {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32)} 
         rw [hsiv] at hm
         xsep hm
     · xult
-      xrun hk
+      xstep 3
       ·
         xult
         have hl : x.vs.length = 2 := by omega
@@ -72,7 +72,7 @@ theorem r_go {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32)} 
           rw [hsiv] at hm
           xsep hm
       · xult
-        xrun hk
+        xstep 2
         ·
           xult
           have hl : x.vs.length = 3 := by omega

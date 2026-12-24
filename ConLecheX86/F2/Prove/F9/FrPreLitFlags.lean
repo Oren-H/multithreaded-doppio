@@ -13,6 +13,13 @@ open ConLecheX86.Prove.F9.FrPreLitFlags (FK FK.trans put_ok bind_ok litResOK_zer
 
 namespace ConLecheX86.F2.Prove.F9.FrPreLitFlags
 
+/-- The maker of a variable keeps the two literal flags. -/
+theorem fvar_litFlags {st st' : Store} {i : Nat} {t h : Handle} (hp : st.mkFVar2 i t = some (h, st')) : FK st st' := by
+  unfold Store.mkFVar2 at hp
+  split at hp
+  · exact ConLecheX86.F2.Prove.F1.PgView.intern2_litFlags hp
+  · cases hp
+
 theorem stepH_litFlags {strs : List UInt8} {r r' : BiSt} {s : BiStep} (h : stepHMkF2 strs r s = some r') :
     FK r.st r'.st := by
   unfold stepHMkF2 at h
@@ -30,7 +37,8 @@ theorem stepH_litFlags {strs : List UInt8} {r r' : BiSt} {s : BiStep} (h : stepH
            | exact put_ok (fun ⟨_, _⟩ => rfl)
                (fun _ _ hp => ConLecheX86.F2.Prove.F1.PgView.intern2_litFlags hp) h
            | exact put_ok (fun ⟨_, _⟩ => rfl)
-               (fun _ _ hp => ConLecheX86.F2.Prove.F1.PgView.intern_litFlags hp) h)
+               (fun _ _ hp => ConLecheX86.F2.Prove.F1.PgView.intern_litFlags hp) h
+           | exact put_ok (fun ⟨_, _⟩ => rfl) (fun _ _ hp => fvar_litFlags hp) h)
       | (refine bind_ok h fun _ h => ?_
          refine bind_ok h fun _ h => ?_
          first

@@ -18,18 +18,4 @@ def DepthSlot (st : Store) (key : BitVec 64) (res : BitVec 32) : Prop := res.toN
 
 variable [XHost]
 
-/-- **The contract of `ib_depth_go`** for the handles below `n`. -/
-def depthGoC (n : Nat) : Contract WalkArgs where
-  pre x t := (t.regs.r15.toBitVec ↦₆₄* x.ws) ∗ WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.mws ∗
-    memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)
-  args x t := x.st.WF ∧ ArenaOK x.st x.ws ∧ t.regs.rdi.toBitVec.toNat < n ∧ t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
-    (x.st.viewE? t.regs.rdi.toBitVec.toNat).isSome ∧ WalkOK (DepthSlot x.st) depthKind x
-  post x t _ := ∃∗ mws' : List (BitVec 64),
-    ⌜WalkAfter (DepthSlot x.st) depthKind x mws'⌝ ∗
-    ((t.regs.r15.toBitVec ↦₆₄* x.ws) ∗ WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase mws' ∗
-      memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat))
-  res x t s := s.regs.rax.toBitVec.toNat = depthP x.st t.regs.rdi.toBitVec.toNat
-  ends _ t a s := GiveUpAt t a s
-  acc x t := WalkAcc x t
-
 end ConLecheX86.Prove.F11.DepthGo

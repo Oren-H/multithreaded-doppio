@@ -177,7 +177,7 @@ def capPromoteC2 (V : Tables2) : Contract (PromoArgs2 V) where
       img'.tapp.base = x.img.tapp.base ∧ img'.tlam.base = x.img.tlam.base ∧
       img'.tpi.base = x.img.tpi.base ∧
       img'.tapp.lg = x.img.tapp.lg ∧ img'.tlam.lg = x.img.tlam.lg ∧
-      img'.tpi.lg = x.img.tpi.lg ∧
+      img'.tpi.lg = x.img.tpi.lg ∧ img'.fl = x.img.fl ∧ img'.old = x.img.old ∧
       x.P ≤ st2.top ∧ (∀ h, h < x.P → st2.node? h = x.st.node? h) ∧ st2.top ≤ x.pl ∧
       (∀ env : ConLeche.Env, ConLecheX86.Model.Store.ResOK env x.st →
         ConLecheX86.Model.EnvOK x.st x.fe.base env →

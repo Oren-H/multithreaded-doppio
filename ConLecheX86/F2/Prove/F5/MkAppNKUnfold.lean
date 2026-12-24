@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.MkAppNK
 import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.Env.Base
@@ -171,7 +170,7 @@ theorem mkAppNK_unfold_of_meets {V : ConLecheX86.F2.Prove.F7.KView} {nd dg : Nat
           | exact V.kept_step hrep.2.2.2.2 hrep.1 hext hstep
           | exact V.kept_step hrep.2.2.2.2 hext hstep)⟩
     have hgeom : ConLecheX86.F2.Prove.F7.KGeom V y.x (imgOf V y.x img') :=
-      ⟨⟨hstep.1.len, hstep.1.top, hstep.1.tabs⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
+      ⟨⟨hstep.1.len, hstep.1.top, hstep.1.tabs, hstep.1.keep⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
     refine Entails.sepExists_right s.regs.rax.toBitVec.toNat (Entails.sepExists_right { y.σ with store := st' }
       (Entails.sepExists_right (imgOf V y.x img') (Entails.sepExists_right y.φ ?_)))
     have hm := postU_eq V y t.noMem img' h14 h15 hsi hdx

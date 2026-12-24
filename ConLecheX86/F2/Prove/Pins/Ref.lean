@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F1.PsNat
 import ConLecheX86.F2.Prove.F10.Mk0
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.Store.AccGrow
-import ConLecheX86Text.F2
 import X86WP.Rules.Window
 import Kraken.X64.Parser
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
@@ -87,8 +86,6 @@ pn_ref__anon:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.pn_ref := by rfl
 
 /-! ## The bytes of a REF -/
 
@@ -639,18 +636,5 @@ theorem pn_ref_meets_code {k dN dA dZ : Nat} (hk : XInfixAt code k)
   exact (cuts (16 + max dN (max dA dZ)) x R ra t).runs_label
     (fun | .entry => r_entry hk hnat hanon hlz hD x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-/-- **`pn_ref`, the pinned text.** The code the reader reads from the pinned text of `pn_ref`, placed anywhere in any host program, meets `pnRefC` with the reservation
-`16 + max dN (max dA dZ)` (the saved `rbx`, a call's return slot, the largest callee's reservation), given the
-contracts of `ps_nat` (`psNatC`), `st_mk_nanon` and `st_mk_lzero` (`mk0C`): every call either returns (System V
-registers kept, the store unchanged, its images grown) with M6's reference `rdRef` read in the same bytes and
-M6's lookup at the slot's sort giving the handle in `rax`, or ends at a give-up (`GiveUpAt`). -/
-theorem pn_ref_meets {k dN dA dZ : Nat}
-    (hnat : psNatC.Meets dN (Kraken.Labels.label! "ps_nat"))
-    (hanon : (mk0C (.n .anonymous)).Meets dA (Kraken.Labels.label! "st_mk_nanon"))
-    (hlz : (mk0C (.l .zero)).Meets dZ (Kraken.Labels.label! "st_mk_lzero"))
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.pn_ref k) :
-    pnRefC.Meets (16 + max dN (max dA dZ)) (Kraken.Labels.label! "pn_ref") :=
-  pn_ref_meets_code (code_eq_text ▸ hk) hnat hanon hlz
 
 end ConLecheX86.F2.Prove.Pins.Ref

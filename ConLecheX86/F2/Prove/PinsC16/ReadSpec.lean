@@ -123,7 +123,7 @@ def pnBlobC : Contract BlobArgs where
     ConLecheX86.Prove.PinsC16.EnvCells t.regs.r14.toBitVec x.e ∗
     ((Kraken.Labels.label! "pn_blob__lits").toBitVec ↦ᵣ Tabs.blobLits)
   args x t := t.regs.rdi.toBitVec = x.p ∧ t.regs.rsi.toBitVec = x.p + BitVec.ofNat 64 x.m ∧ EndInv x.L x.m ∧
-    StoreOK x.st x.w x.anonH x.lzH ∧ StoreEnvOK x.st x.w x.e ∧ ConLecheX86.Prove.PinsC16.EnvOK x.e
+    StoreOK x.st x.w x.anonH x.lzH ∧ StoreEnvOK x.st x.w x.e ∧ ConLecheX86.Prove.PinsC16.EnvOK x.e ∧ x.p.toNat + x.m + 16 ≤ 2 ^ 64
   post x t s := ∃∗ st' : Store, ∃∗ w' : WholeImg2, ∃∗ e' : ConLecheX86.Prove.PinsC16.Env,
     ⌜BlobRes x st' s.regs.rax.toBitVec s.regs.rdx.toBitVec ∧ StoreOK st' w' x.anonH x.lzH ∧
       StoreEnvOK st' w' e' ∧ WGrow2 x.w w' ∧ WholeAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec w' ∧

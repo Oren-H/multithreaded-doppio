@@ -3,7 +3,6 @@ import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
 import ConLecheX86.Prove.F9.DeclIface
-import ConLecheX86Text.F9Decl2
 
 open Kraken.X64
 
@@ -11,7 +10,7 @@ open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 
 namespace ConLecheX86.Prove.F9.Decl.Kind
 
@@ -55,7 +54,5 @@ theorem tag_of_byte {w a b : BitVec 64} {c : Nat} (hc : c < 256)
 theorem post_eq {tg tg' : Option Nat} {x : KArgs I} {s t : MachineData} (h : s.regs.rsp = t.regs.rsp) :
     (kindC I tg).post x s.noMem = (kindC I tg').post x t.noMem := by
   funext v; simp only [kindC, StackCells, MachineData.noMem]; rw [h]
-
-theorem code_eq_text : code = ConLecheX86.Text.F9Decl2.fn.decl_kind := by rfl
 
 end ConLecheX86.Prove.F9.Decl.Kind

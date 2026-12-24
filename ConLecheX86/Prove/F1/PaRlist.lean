@@ -1,5 +1,5 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.IdMaps
+import ConLecheX86.Prove.F1.Look
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.F1.ValBase
 import X86WP.Heap.Store
@@ -10,7 +10,7 @@ open Kraken.X64
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
-open ConLecheX86.Prove.F1 (end_mem)
+open ConLecheX86.Prove.F1 (end_mem Bnd Look below_of word_ne)
 
 namespace ConLecheX86.Prove.F1.PaRlist
 
@@ -19,11 +19,11 @@ open ConLecheX86.Prove.F1.Apply
 /-- `pa_rlist:` the head (3 instructions). -/
 def b0 : Program := ⸨prog|
 pa_rlist:
-  movq 1048(%r14), %rdx
+  movq 1072(%r14), %rdx
   movq 1024(%r14), %r8
   xorl %ecx, %ecx⸩
 
-/-- `pa_rlist__loop:` the loop (9 instructions). -/
+/-- `pa_rlist__loop:` the loop (11 instructions). -/
 def b1 : Program := ⸨prog|
 pa_rlist__loop:
   cmpq %rsi, %rcx
@@ -32,6 +32,8 @@ pa_rlist__loop:
   cmpq %rdx, %rax
   jae cl_reject
   movl (%r8,%rax,4), %eax
+  testl %eax, %eax
+  je cl_reject
   movq %rax, (%rdi,%rcx,8)
   addq $1, %rcx
   jmp pa_rlist__loop⸩
@@ -61,9 +63,9 @@ variable [XHost]
 /-- **The contract of `pa_rlist`.** -/
 def rlC : Contract Args where
   pre x t := IdCells t.regs.r14.toBitVec x.m ∗ (t.regs.rdi.toBitVec ↦₆₄* x.ids)
-  args x t := t.regs.rsi.toBitVec.toNat = x.ids.length ∧ MapOK x.names x.m.nm x.m.nn x.m.cap ∧
+  args x t := t.regs.rsi.toBitVec.toNat = x.ids.length ∧ x.m.cap ≤ x.m.nm.cells.length ∧
     x.m.cap ≤ 2 ^ 32 ∧ x.ids.length < 2 ^ 32
-  post x t _ := ⌜∀ i (hi : i < x.ids.length), (x.ids[i]).toNat < x.m.nn⌝ ∗
+  post x t _ := ⌜∀ i (hi : i < x.ids.length), Bnd x.m.nm.cells x.m.cap (x.ids[i]).toNat⌝ ∗
     IdCells t.regs.r14.toBitVec x.m ∗ (t.regs.rdi.toBitVec ↦₆₄* rlOut x)
   ends _ t a s := GiveUpAt t a s
   acc x t := WrOK t.regs.r14.toBitVec 4096 ∧ RdOK x.m.nm.base (4 * x.m.cap) ∧
@@ -109,7 +111,7 @@ theorem mul4_toNat {v : BitVec 64} (h : v.toNat < 2 ^ 62) : (v * 4#64).toNat = 4
 theorem rl_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : ∀ i (hi : i < x.ids.length), (x.ids[i]).toNat < x.m.nn)
+    (hres : ∀ i (hi : i < x.ids.length), Bnd x.m.nm.cells x.m.cap (x.ids[i]).toNat)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((IdCells t.regs.r14.toBitVec x.m ∗ (t.regs.rdi.toBitVec ↦₆₄* rlOut x)) ∗ R)) :
     rlC.Outcome 0 x R ra t ⟨st, ra⟩ := by
@@ -132,6 +134,7 @@ def LoopMem (x : Args) (t s : MachineData) : SepProp :=
   ConLecheX86.Prove.Store.pointsToWords32 s.regs.r8.toBitVec x.m.nm.cells ∗
   ConLecheX86.Prove.Store.pointsToWords32 x.m.lv.base x.m.lv.cells ∗
   ConLecheX86.Prove.Store.pointsToWords32 x.m.ex.base x.m.ex.cells ∗
+  MaskCells t.regs.r14.toBitVec x.m.ex.base x.m.exm x.m.lvm x.m.tab x.m.xl ∗
   (s.regs.rdi.toBitVec ↦₆₄* rlPart x s.regs.rcx.toBitVec.toNat)
 
 /-- The registers at the loop's head. -/
@@ -139,9 +142,9 @@ def LoopRegs (x : Args) (t s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
     s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧
     rlC.args x s ∧ rlC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
-    s.regs.rdx.toBitVec = BitVec.ofNat 64 x.m.nn ∧ s.regs.r8.toBitVec = x.m.nm.base ∧
+    s.regs.rdx.toBitVec = BitVec.ofNat 64 x.m.cap ∧ s.regs.r8.toBitVec = x.m.nm.base ∧
     s.regs.rcx.toBitVec.toNat ≤ x.ids.length ∧
-    ∀ i, i < s.regs.rcx.toBitVec.toNat → (x.ids.getD i 0#64).toNat < x.m.nn
+    ∀ i, i < s.regs.rcx.toBitVec.toNat → Bnd x.m.nm.cells x.m.cap (x.ids.getD i 0#64).toNat
 
 def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab | .entry => "pa_rlist" | .loop => "pa_rlist__loop"
@@ -185,8 +188,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   simp only [LoopMem]
   have hpl : (rlPart x s.regs.rcx.toBitVec.toNat).length = x.ids.length := rlPart_length x hcle
   have hNM' : RdOK s.regs.r8.toBitVec (4 * x.m.cap) := hr8 ▸ hNM
-  have hcl : x.m.nm.cells.length = x.m.cap := hmap.len
-  have hnn : x.m.nn ≤ x.m.cap := hmap.le
+  have hcl : x.m.cap ≤ x.m.nm.cells.length := hmap
   xrun hk
   · have hlt : s.regs.rcx.toBitVec.ult s.regs.rsi.toBitVec = true := by assumption
     have hi : s.regs.rcx.toBitVec.toNat < x.ids.length := by
@@ -200,13 +202,15 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
           0#64).ult s.regs.rdx.toBitVec = true := by
         assumption
       rw [he, rlPart_getD_self x hi] at hult ⊢
-      have hid : (x.ids.getD s.regs.rcx.toBitVec.toNat 0#64).toNat < x.m.nn := by
-        simp only [BitVec.ult, decide_eq_true_eq, hdx, BitVec.toNat_ofNat] at hult; omega
+      have hid : (x.ids.getD s.regs.rcx.toBitVec.toNat 0#64).toNat < x.m.cap := below_of hc32 (hdx ▸ hult)
       have hid4 : (x.ids.getD s.regs.rcx.toBitVec.toNat 0#64 * 4#64).toNat =
           4 * (x.ids.getD s.regs.rcx.toBitVec.toNat 0#64).toNat := mul4_toNat (by omega)
       have hrc1 : (s.regs.rcx.toBitVec + 1#64).toNat = s.regs.rcx.toBitVec.toNat + 1 := by
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
       xrun hk
+      · xend
+        exact Or.inr ⟨⟨GiveUp.reject, h14, h15, hdf, hkept⟩, end_mem hm⟩
+      have hne := word_ne ‹(_ == 0#32) = false›
       xcut .loop
       · refine ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hdi, hsi, ⟨hlen, hmap, hc32, hk32⟩,
           ⟨hS, hNM, hID⟩, hrS, hdx, hr8, ?_, ?_⟩
@@ -215,7 +219,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
           rw [hrc1] at hi'
           rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi') with h | h
           · exact hpref i h
-          · subst h; exact hid
+          · subst h; exact ⟨hid, by rw [hid4, Nat.mul_div_cancel_left _ (by decide)] at hne; exact hne⟩
       · simp only [LoopMem]
         rw [hrc1, rlPart_succ x hi]
         have q3 : 4 * (x.ids.getD s.regs.rcx.toBitVec.toNat 0#64).toNat / 4 =
@@ -245,14 +249,5 @@ theorem pa_rlist_meets_code {k : Nat} (hk : XInfixAt code k) :
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, hargs, hacc,
       hstk.ret (by decide)⟩ hmem
-
-omit [XHost] in
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pa_rlist := by rfl
-
-/-- **`pa_rlist`, the pinned text.** The code the reader reads from the pinned text of `pa_rlist`, placed anywhere in any host program, meets `rlC`. -/
-theorem pa_rlist_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_rlist k) :
-    rlC.Meets 0 (Kraken.Labels.label! "pa_rlist") :=
-  pa_rlist_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.F1.PaRlist

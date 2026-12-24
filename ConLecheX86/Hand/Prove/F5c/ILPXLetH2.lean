@@ -42,7 +42,7 @@ variable [XHost]
 apart. -/
 def M7 {V : Tables2} (x : GXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (B S r : BitVec 64) (ls : LS V)
     (w0 w1 w2 w3 : BitVec 64) : SepProp :=
-  ((r + 56#64) ↦₆₄ ra.toBitVec) ∗ (((r + 48#64) ↦₆₄ keyOf t) ∗ ((r + 40#64) ↦₆₄ lxAddr x (keyOf t)) ∗
+  ((r + 56#64) ↦₆₄ ra.toBitVec) ∗ (((r + 48#64) ↦₆₄ keyOf t) ∗ ((r + 40#64) ↦₆₄ lxOff x (keyOf t)) ∗
     ((r + 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((r + 24#64) ↦₆₄ w3) ∗ ((r + 16#64) ↦₆₄ w2) ∗
     ((r + 8#64) ↦₆₄ w1) ∗ (r ↦₆₄ w0)) ∗ StackCells x.lo r ∗
     (((X86WP.Heap.pointsToWords32 B ls.img.us ∗ SRest S ls.img) ∗ V.cells S ls.vi ∗ x.L.cells ∗
@@ -51,7 +51,7 @@ def M7 {V : Tables2} (x : GXArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
 /-- The frame a call keeps (the return cell, the pushed words, the caller's frame). -/
 def Fr {V : Tables2} (x : GXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (r w0 w1 w2 w3 : BitVec 64) :
     SepProp :=
-  ((r + 56#64) ↦₆₄ ra.toBitVec) ∗ (((r + 48#64) ↦₆₄ keyOf t) ∗ ((r + 40#64) ↦₆₄ lxAddr x (keyOf t)) ∗
+  ((r + 56#64) ↦₆₄ ra.toBitVec) ∗ (((r + 48#64) ↦₆₄ keyOf t) ∗ ((r + 40#64) ↦₆₄ lxOff x (keyOf t)) ∗
     ((r + 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((r + 24#64) ↦₆₄ w3) ∗ ((r + 16#64) ↦₆₄ w2) ∗
     ((r + 8#64) ↦₆₄ w1) ∗ (r ↦₆₄ w0)) ∗ R
 
@@ -140,7 +140,7 @@ theorem go_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {x : GXArgs V} {R :
     {t : MachineData} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {ls : LS V} {B S r w0 w1 w2 w3 : BitVec 64}
     (htgt : ∀ m, SepProp.Satisfies (M7 x R ra t B S r ls w0 w1 w2 w3) m → ∀ pr,
-      @TargetIs _ (.mk aw) tgt { s with dmem := m } pr (Kraken.Labels.label! "inst_lparams_gx").toBitVec)
+      @TargetIs _ (.mk aw) tgt { s with dmem := m } pr (Kraken.Labels.label! "inst_lparams_ask").toBitVec)
     (hA : Frame V N x t 56 s) (hB : s.regs.r15.toBitVec = B) (hS : s.regs.r14.toBitVec = S)
     (hr : s.regs.rsp.toBitVec = r) (hls : LS.OK x t.regs.r14.toBitVec ls)
     (hc32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32) (hdec : (ls.st.decodeE s.regs.rdi.toBitVec.toNat).isSome)
@@ -156,7 +156,7 @@ theorem go_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {x : GXArgs V} {R :
   obtain ⟨hsp, hbx, hbp, h12, h14, h15, hdf, hkept, ⟨tdf, ⟨hargs, hN⟩, hacc, hal⟩, hlim⟩ := hA
   obtain ⟨hpre, hpairs, hsh, hdx, hlxb, hrbx, hrbp, hr12, hrdi32, hdec0, hlp0, hfit⟩ := hargs
   obtain ⟨⟨hsacc, hvacc, hlacc, hwW, harea⟩, hlxacc⟩ := hacc
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have htl := t.regs.rsp.toBitVec.isLt
   have hlo := harea.1
@@ -174,7 +174,7 @@ theorem go_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {x : GXArgs V} {R :
   refine wpS_callR' htgt hc (x := LXArgs.at x ls) (F := Fr x R ra t r w0 w1 w2 w3) (D := 8) (by omega) (by decide)
     ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
   ·
-    rw [goCbX_pre]
+    rw [askCbX_pre]
     simp only [LPMem, LXArgs.at, M7, Fr, ConLecheX86.Prove.F5c.ILPGo.Let.ce_r15,
       ConLecheX86.Prove.F5c.ILPGo.Let.ce_r14, ConLecheX86.Prove.F5c.ILPGo.Let.ce_rsp, sc_eq]
     rw [hB, hS, show s.regs.get64 .rsp = r from hr, hr, stackCells_split h8]

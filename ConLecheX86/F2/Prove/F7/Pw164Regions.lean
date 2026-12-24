@@ -2,7 +2,8 @@ import ConLecheX86.F2.Prove.F7.Pw164R1
 import ConLecheX86.F2.Prove.F7.Pw164R1b
 import ConLecheX86.F2.Prove.F7.Pw164R2
 import ConLecheX86.F2.Prove.F7.Pw164R3
-import ConLecheX86.F2.Prove.F7.Pw164R4
+import ConLecheX86.F2.Prove.F7.Pw164R4Tsp
+import ConLecheX86.F2.Prove.F7.Pw164R4Htp
 import ConLecheX86.F2.Prove.F7.Pw164R5
 import ConLecheX86.F2.Prove.F7.Pw164R6
 import ConLecheX86.F2.Prove.F7.Pw164R7

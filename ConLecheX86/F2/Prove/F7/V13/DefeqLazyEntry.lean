@@ -92,9 +92,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
     have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by
-      have hl' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim; omega
+      have hl' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim; omega
     have h48 : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by
-      have hl' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlim; omega
+      have hl' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlim; omega
     rw [frame40E h40]
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
     have hr40 : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := by
@@ -116,7 +116,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have htnb := viewE_tag8 hrep.1 hvb
     have hwa := viewE_span hrep.1 hva
     have hwb := viewE_span hrep.1 hvb
-    have hB : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
+    have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
     simp only [handle_eq] at hwa hwb
     rw [kc_split]
     rw [← h15]

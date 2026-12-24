@@ -45,7 +45,7 @@ theorem WF2.padTop2 {st : Store} (hwf : st.WF2) (v : Node) (hc : placeU st.top v
   apart := hwf.apart
   parity := hwf.parity
   decodes := fun g ent he =>
-    ConLecheX86.Link.decodes_ext (st := st) (st' := st.padTop2 v) ⟨fun _ _ he => he, top_le_place st.top v, rfl⟩
+    ConLecheX86.Link.decodes_ext (st := st) (st' := st.padTop2 v) ⟨fun _ _ he => he, top_le_place st.top v, rfl, rfl⟩
       (hwf.decodes g ent he)
   fits := hwf.fits
   hdr := hwf.hdr
@@ -90,12 +90,11 @@ def internC2 (st : Store) (v : Node) : Option (Handle × Store) :=
 
 theorem padTop2_nodes (st : Store) (v : Node) : (st.padTop2 v).nodes = st.nodes := rfl
 theorem padTop2_index (st : Store) (v : Node) : (st.padTop2 v).index = st.index := rfl
-theorem padTop2_top (st : Store) (v : Node) : (st.padTop2 v).top = placeU st.top v := rfl
 theorem padTop2_node? (st : Store) (v : Node) (h : Handle) : (st.padTop2 v).node? h = st.node? h := rfl
 
 /-- The pad step only grows the store (the top moves up to the placement). -/
 theorem padTop2_ext (st : Store) (v : Node) : Ext st (st.padTop2 v) :=
-  ⟨fun _ _ he => he, top_le_place st.top v, rfl⟩
+  ⟨fun _ _ he => he, top_le_place st.top v, rfl, rfl⟩
 
 /-- `KidsOK` is kept by every `Ext`-larger store (it reads only the children's decodes). -/
 theorem KidsOK_ext {st st' : Store} (hx : Ext st st') {v : Node} (hk : st.KidsOK v) : st'.KidsOK v := by
@@ -395,7 +394,7 @@ theorem _root_.ConLecheX86.Model.Store.WF.padTop2 {st : Store} (hwf : st.WF) (v 
     exact ⟨h1.1, show h + ent.node.words ≤ placeU st.top v by ((try simp only [Handle] at *); omega)⟩
   apart := hwf.apart
   decodes := fun g ent he =>
-    ConLecheX86.Link.decodes_ext (st := st) (st' := st.padTop2 v) ⟨fun _ _ he => he, top_le_place st.top v, rfl⟩
+    ConLecheX86.Link.decodes_ext (st := st) (st' := st.padTop2 v) ⟨fun _ _ he => he, top_le_place st.top v, rfl, rfl⟩
       (hwf.decodes g ent he)
   fits := hwf.fits
   hdr := hwf.hdr

@@ -1,6 +1,4 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.MkApp2Code
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Prove.Store.Behind
@@ -15,14 +13,14 @@ import ConLecheX86.Hand.F2.HdrMask5
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
-open ConLecheX86.Model ConLecheX86.Prove.Store
+open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Hand.Prove.Store.HotSeq
 
 namespace ConLecheX86.F2.Prove.Store.MkApp
 
 variable [XHost]
 
 /-- The cuts of `st_mk_app`. -/
-inductive Cut | entry | tab | probe | step (d : Nat) | miss (d : Nat) | beh | new
+inductive Cut | entry | tab | probe | miss (d : Nat) | beh | new
 
 /-- The registers every probe cut keeps: the caller's frame, the key in `r9`, T_APP's base in `r8`. -/
 def ProbeRegs (x : Args) (t : MachineData) (s : MachineData) : Prop :=
@@ -32,6 +30,54 @@ def ProbeRegs (x : Args) (t : MachineData) (s : MachineData) : Prop :=
 /-- The probes before `d` met occupied slots whose node is not `app f a`. -/
 def Before (x : Args) (d : Nat) : Prop :=
   ∀ e, e < d → x.img.tapp.slot (x.slotAt e) ≠ 0 ∧ NotApp x.img.us (x.img.tapp.slot (x.slotAt e)) x.f x.a
+
+/-- What the two registers of a walker that counts the slots hold after `d` steps: the running key and the count. -/
+def Walk (x : Args) (d : Nat) (s : MachineData) : Prop :=
+  s.regs.r11.toBitVec = runKey4 x.k d ∧ BitVec.setWidth 32 s.regs.rcx.toBitVec = left4 d
+
+omit [XHost] in
+/-- No place ends: one slot further. -/
+theorem step_on {keyOf : Node → Option (BitVec 64)} {Ex : HotImg → Nat → Node → Prop} {st : Store} {g : HotImg} (ht : HotOKs keyOf Ex st g) {k r : BitVec 64} {n : Nat}
+    (hr : r.toNat = slotSeq g k n) (h : (BitVec.setWidth 8 (left4 (n + 1)) &&& 3#8 == 0#8) = false) :
+    ((r + 1#64) &&& BitVec.ofNat 64 (g.n - 1)).toNat = slotSeq g k (n + 1) ∧ runKey4 k n = runKey4 k (n + 1) := by
+  have h4 := fun e => beq_eq_false_iff_ne.mp h ((left4_low2 _).mpr e)
+  exact ⟨ht.on_step hr (Or.inl h4), (runKey4_on k (Or.inl h4)).symm⟩
+
+omit [XHost] in
+/-- The last place ends: one slot further. -/
+theorem step_ring {keyOf : Node → Option (BitVec 64)} {Ex : HotImg → Nat → Node → Prop} {st : Store} {g : HotImg} (ht : HotOKs keyOf Ex st g) {k r : BitVec 64} {n : Nat}
+    (hr : r.toNat = slotSeq g k n) (h32 : n + 1 < 2 ^ 32) (h : BitVec.setWidth 8 (left4 (n + 1)) &&& 3#8 = 0#8) (ha : (256#32).ult (left4 (n + 1)) = true) :
+    ((r + 1#64) &&& BitVec.ofNat 64 (g.n - 1)).toNat = slotSeq g k (n + 1) ∧ runKey4 k n = runKey4 k (n + 1) := by
+  have hn := (left4_above ((left4_low2 _).mp h) (Nat.succ_pos n) h32).mp (by simpa only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] using ha)
+  exact ⟨ht.on_step hr (Or.inr hn), (runKey4_on k (Or.inr hn)).symm⟩
+
+omit [XHost] in
+/-- A place ends and is not the last one: the running key at the next. -/
+theorem step_key {k r : BitVec 64} {n : Nat} (hr : r = runKey4 k n) (h32 : n + 1 < 2 ^ 32) (h : BitVec.setWidth 8 (left4 (n + 1)) &&& 3#8 = 0#8)
+    (ha : (256#32).ult (left4 (n + 1)) = false) : r * 11400714819323198485#64 = runKey4 k (n + 1) := by
+  have h4 := (left4_low2 _).mp h
+  have hn := fun e => (decide_eq_false_iff_not.mp ha) ((left4_above h4 (Nat.succ_pos n) h32).mpr e)
+  rw [hr, BitVec.mul_comm]
+  exact runKey4_far k h4 (Nat.lt_of_not_le hn)
+
+omit [XHost] in
+/-- The next place is one of the near ones: `mulq S_TAPP_NEAR`. -/
+theorem step_near {keyOf : Node → Option (BitVec 64)} {Ex : HotImg → Nat → Node → Prop} {st : Store} {g : HotImg} (ht : HotOKs keyOf Ex st g) {k r : BitVec 64} {n : Nat}
+    (hr : r = runKey4 k (n + 1)) (h32 : n + 1 < 2 ^ 32) (h : BitVec.setWidth 8 (left4 (n + 1)) &&& 3#8 = 0#8) (ha : (256#32).ult (left4 (n + 1)) = false)
+    (hb : (left4 (n + 1)).ult 248#32 = false) : (BitVec.ofInt 64 ((BitVec.unsigned r * (BitVec.ofNat 64 g.near).unsigned) >>> 64)).toNat = slotSeq g k (n + 1) := by
+  have h4 := (left4_low2 _).mp h
+  have hn := fun e => (decide_eq_false_iff_not.mp ha) ((left4_above h4 (Nat.succ_pos n) h32).mpr e)
+  have hb' := fun e => (decide_eq_false_iff_not.mp hb) ((left4_near (Nat.lt_of_not_le hn) h4).mpr e)
+  exact ht.near_step hr h4 (Nat.le_of_not_lt hb')
+
+omit [XHost] in
+/-- The next place is none of the near ones: `mulq S_TAPP_CAP`. -/
+theorem step_far {keyOf : Node → Option (BitVec 64)} {Ex : HotImg → Nat → Node → Prop} {st : Store} {g : HotImg} (ht : HotOKs keyOf Ex st g) {k r : BitVec 64} {n : Nat}
+    (hr : r = runKey4 k (n + 1)) (h32 : n + 1 < 2 ^ 32) (h : BitVec.setWidth 8 (left4 (n + 1)) &&& 3#8 = 0#8) (ha : (256#32).ult (left4 (n + 1)) = false)
+    (hb : (left4 (n + 1)).ult 248#32 = true) : (BitVec.ofInt 64 ((BitVec.unsigned r * (BitVec.ofNat 64 g.limit).unsigned) >>> 64)).toNat = slotSeq g k (n + 1) := by
+  have h4 := (left4_low2 _).mp h
+  have hn := fun e => (decide_eq_false_iff_not.mp ha) ((left4_above h4 (Nat.succ_pos n) h32).mpr e)
+  exact ht.far_step hr h4 ((left4_near (Nat.lt_of_not_le hn) h4).mp (of_decide_eq_true hb)) (Nat.lt_of_not_le hn)
 
 /-- What every cut of the table's probe may access, the store's bytes and the return cell; and what the tests before the table
 left: the node behind the younger child is not `app f a`. -/
@@ -44,7 +90,7 @@ def KeyRegs (x : Args) (t : MachineData) (s : MachineData) : Prop :=
 
 /-- The cut table of `st_mk_app`. -/
 def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
-  lab | .entry => "st_mk_app" | .probe => "st_mk_app__probe" | .step _ => "st_mk_app__step"
+  lab | .entry => "st_mk_app" | .probe => "st_mk_app__probe"
       | .miss _ => "st_mk_app__miss" | .tab => "st_mk_app__ntab" | .beh => "st_mk_app__nbeh" | .new => "st_mk_app_new"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
@@ -59,10 +105,8 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
         StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∧ RdOK s.regs.rsp.toBitVec 8
     | .probe => fun s => ProbeRegs x t s ∧ s.regs.rdi.toBitVec.toNat = x.f ∧ s.regs.rsi.toBitVec.toNat = x.a * 2 ^ 32 ∧
         s.regs.rdx.toBitVec.toNat = x.slotAt 0 ∧ CutAcc x s
-    | .step d => fun s => ProbeRegs x t s ∧ s.regs.rdi.toBitVec.toNat = x.f ∧ s.regs.rsi.toBitVec.toNat = x.a * 2 ^ 32 ∧
-        s.regs.rdx.toBitVec.toNat = x.slotAt d ∧ d + 1 < x.img.tapp.n ∧ Before x (d + 1) ∧ CutAcc x s
     | .miss d => fun s => ProbeRegs x t s ∧ s.regs.rdi.toBitVec.toNat = x.f ∧ s.regs.rsi.toBitVec.toNat = x.a * 2 ^ 32 ∧
-        s.regs.rdx.toBitVec.toNat = x.slotAt d ∧ d < x.img.tapp.n ∧ x.img.tapp.slot (x.slotAt d) = 0 ∧
+        s.regs.rdx.toBitVec.toNat = x.slotAt d ∧ x.img.tapp.slot (x.slotAt d) = 0 ∧
         Before x d ∧ CutAcc x s
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
@@ -76,7 +120,6 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
     | .tab => fun _ => 2 ^ 64 + 2
     | .new => fun _ => 0
     | .probe => fun _ => 2 ^ 64 + 1
-    | .step d => fun _ => x.img.tapp.n - d
     | .miss _ => fun _ => 0
 
 theorem mkAppC2_pre (x : Args) (t : MachineData) :
@@ -290,7 +333,7 @@ theorem hdr3_fold (x y : BitVec 32) :
   hdrApp3_eq x y
 
 /-- `HotImg.n` of a record written out field by field: `2 ^ lg`. -/
-theorem n_mk {b : BitVec 64} {l c m : Nat} {sl : List (BitVec 32)} : (HotImg.mk b l c m sl).n = 2 ^ l := rfl
+theorem n_mk {b : BitVec 64} {l c m f : Nat} {sl : List (BitVec 32)} : (HotImg.mk b l c m sl f).n = 2 ^ l := rfl
 
 /-- The miss block's `subq $1` on T_APP's room word `limit - count`, when room is left: the room after the put. -/
 theorem room_sub1 {L C : Nat} (h : C < L) (h2 : L < 2 ^ 64) :
@@ -370,14 +413,21 @@ theorem hdrApp5_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {
     omega
 
 omit [XHost] in
+/-- **Bit 11 (F_FVR) of the header unit of a new app node is the OR of its children's, its height class one more than the larger one's** (`FvrW` of the node,
+the children read in the units `us` the miss block reads them from). -/
 theorem hdrApp5_fvr (us : List (BitVec 32)) (f a : Nat) :
     FvrW ((hdrApp5 (us.getD f 0) (us.getD a 0)).setWidth 64) us (.e (.app f a)) := by
-  show decide (ConLecheX86.Prove.Store.fld ((hdrApp5 (us.getD f 0) (us.getD a 0)).setWidth 64) 11 1 = 1) = (bit11 us f || bit11 us a)
   have hm : max ((us.getD f 0).toNat / 65536 % 65536) ((us.getD a 0).toNat / 65536 % 65536) < 65536 := by
     rw [Nat.max_def]; split <;> omega
   obtain ⟨k, hk, ec⟩ := hdrC_toNat (us.getD f 0) (us.getD a 0)
-  unfold bit11 hdrAt
-  exact ConLecheX86.Hand.F2.HdrMask5.fld11_word5 _ _ (hdrR _ _) (hdrC _ _) 5#32 (hdrR_toNat _ _) hm ec hk
-    (by decide)
+  refine ⟨?_, ?_⟩
+  · show decide (ConLecheX86.Prove.Store.fld ((hdrApp5 (us.getD f 0) (us.getD a 0)).setWidth 64) 11 1 = 1) = (bit11 us f || bit11 us a)
+    unfold bit11 hdrAt
+    exact ConLecheX86.Hand.F2.HdrMask5.fld11_word5 _ _ (hdrR _ _) (hdrC _ _) 5#32 (hdrR_toNat _ _) hm ec hk
+      (by decide)
+  · show ConLecheX86.Prove.Store.fld ((hdrApp5 (us.getD f 0) (us.getD a 0)).setWidth 64) 12 4 = min 15 (max (cls us f) (cls us a) + 1)
+    rw [cls_unit, cls_unit]
+    exact ConLecheX86.Hand.F2.HdrMask5.fld12_word5 _ _ (hdrR _ _) (hdrC _ _) 5#32 (hdrR_toNat _ _) hm (ConLecheX86.Hand.F2.HdrMask5.hdrC_val _ _)
+      (by omega) (by decide)
 
 end ConLecheX86.F2.Prove.Store.MkApp

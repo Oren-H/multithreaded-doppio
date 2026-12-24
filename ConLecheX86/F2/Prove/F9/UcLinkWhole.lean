@@ -18,9 +18,8 @@ end ConLecheX86.F2.Prove.F9.Uc
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 open ConLecheX86.Prove.Walk (aWords StampsLe)
-open ConLecheX86.Prove.View (hOKW hnames_of_pins)
-open ConLecheX86.F2.Prove.View (KeptW keptRestW keptCellsW keptCellsW_split keptOKW keptGeomW keptAccW WholeLaws
-  wholeKView)
+open ConLecheX86.Prove.View (hOKW)
+open ConLecheX86.F2.Prove.View (KeptW keptRestW keptCellsW keptOKW keptGeomW keptAccW WholeLaws wholeKView)
 open ConLecheX86.F2.Prove.F9.Uc.CrForm (HNames HWk)
 
 namespace ConLecheX86.F2.Prove.F9.Uc

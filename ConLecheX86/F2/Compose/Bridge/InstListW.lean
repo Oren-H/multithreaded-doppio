@@ -49,6 +49,6 @@ open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 /-! ## Small facts -/
 
 theorem grow_geom {img img' : StoreImg2} (h : Grow2 img img') : ConLecheX86.F2.Prove.F7.Geom img img' :=
-  ⟨h.len, h.top, h.tabs⟩
+  ⟨h.len, h.top, h.tabs, h.keep⟩
 
 end ConLecheX86.F2.Compose.Bridge

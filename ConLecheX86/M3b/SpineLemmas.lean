@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M3b.Hyp
 public import ConLeche.Verify.BetaSpine
 public import ConLecheX86.M1.LinkHC
@@ -79,7 +78,7 @@ theorem isEagerReduce_false {A : Expr} (h : ∀ c us y x, A ≠ .app (.app (.con
 
 /-- **`isEagerReduceH` is `Expr.isEagerReduce` on the decode**: the views of the
 spine `a = (g y) x` decode the term's two applications and its head constant; the head's name handle
-against the well-known handle (`IfaceOK.nameEagerReduce`) is the name compare (L-HC `beq_decodeN`). -/
+against the well-known handle (`IfaceOK.nameEagerReduce`) is the name compare. -/
 theorem isEagerReduceH_runs (hI : IfaceOK P env fe) {s₀ : RState} {a : H} {A : Expr}
     (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A) :
     Runs P env fe s₀ (isEagerReduceH fe a) (fun _ b => b = A.isEagerReduce) := by

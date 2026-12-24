@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import X86WP.Loop.Tactic
 import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
@@ -509,12 +508,5 @@ theorem lpuSubset_meets_code {k : Nat} (hk : XInfixAt codeSub k) :
   refine SepProp.Satisfies.mono ?_ hmem
   simp only [lpuSubsetC]
   xent
-
-/-- **`lpu_subset` meets `lpuSubsetC`**: the code the reader reads from the text (the last function of `lpu.s`),
-placed anywhere in any host program, for every input, every caller's frame and return address. -/
-theorem lpu_subset_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lpu k) :
-    lpuSubsetC.Meets 0 (Kraken.Labels.label! "lpu_subset") := by
-  rw [ConLecheX86.Hand.Prove.Lpu.Code.code_eq_text] at hk
-  exact lpuSubset_meets_code hk.append_right
 
 end ConLecheX86.Hand.Prove.Lpu.Sub

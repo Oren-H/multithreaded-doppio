@@ -46,13 +46,13 @@ theorem r_k1 {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLec
   obtain ⟨htag, hfl, h2h, hend, hw32⟩ := ConLecheX86.Prove.Store.live_facts2 hok hvh
   have hu8 : (Node.e (NodeE.const c us)).units = 8 := by simp [Node.units, Node.small, Node.words]
   rw [hu8] at hend
-  have hB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact RdOK.of_wr hsA.2.1
+  have hB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact hsA.2.1
   have hH : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x1.hs.length) := by rw [hS]; exact hhA
   have hbp8 : s.regs.rbp.toBitVec.toNat + 8 ≤ x1.img.us.length := by omega
   simp only [Mem, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, KnotWords, ConLecheX86.Prove.F7.LimitCell,
     ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, ConLecheX86.Prove.Store.StoreCells2]
   rw [← hS, ← hB]
-  xrun hk
+  xstep 2
   have hu23 := ConLecheX86.Prove.Store.u64At_pack hpk2 hc32 hus32
   have hrdx : (BitVec.setWidth 64 (x1.img.us.getD (s.regs.rbp.toBitVec.toNat + 3) 0#32)).toNat = us := by
     rw [hbp]; exact ConLecheX86.Prove.Store.unit_val hu23.2 hus32

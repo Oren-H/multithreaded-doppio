@@ -13,9 +13,6 @@ open ConLecheX86.Prove.Cap16.EnvFrame (TailsIn TileAgree WAgree)
 
 namespace ConLecheX86.Prove.Cap16.EnvGate
 
-/-- **The ENV facts of `cap_promote`'s entry** (`EnvAtBoundary`'s `tails_in`, `fire_at`, `env_word0`, `env_fits` by
-`env_fits_of` from `env_fit`,
-`name_low`, `thm_word`), at the table `E`, the image `e` and the persistent top `P`. -/
 structure EnvFactsG (E : EnvT) (e : EnvImg) (P : Nat) : Prop where
   tails_in : ∀ (k : Nat) (c : CInfoH) (o : Nat), E.consts[k]? = some c → e.off[k]? = some o → TailsIn e.ews o c
   fire_at : ∀ (k o : Nat), e.off[k]? = some o → ConLecheX86.Prove.Cap16.FireAtW e.ews o

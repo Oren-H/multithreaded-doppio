@@ -1,5 +1,3 @@
-import ConLecheX86.Prove.F11.Blk.CrecMakeForms
-import ConLecheX86.Prove.F11.TierCall
 import ConLecheX86.Prove.F11.Blk.InstallIBModel
 
 open Kraken.X64
@@ -138,7 +136,7 @@ section XAcc
 
 open ConLecheX86.Prove.F11.Blk.IIns
 
-theorem ofs_add_w202 (o : BitVec 64) (c d : Nat) :
+theorem ofs_add_part202 (o : BitVec 64) (c d : Nat) :
     o + BitVec.ofNat 64 c + BitVec.ofNat 64 d = o + BitVec.ofNat 64 (c + d) := by
   rw [BitVec.add_assoc]
   congr 1
@@ -146,14 +144,14 @@ theorem ofs_add_w202 (o : BitVec 64) (c d : Nat) :
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
   omega
 
-theorem wrLay_acc_w202 [XHost] : ∀ (W : WR) (base : BitVec 64) (ws : List (BitVec 64)),
+theorem wrLay_acc_part202 [XHost] : ∀ (W : WR) (base : BitVec 64) (ws : List (BitVec 64)),
     WRLay base W ws → RdOK base (8 * ws.length) → WRAcc W
   | [], _, _, _, _ => trivial
   | (_q, es) :: rest, base, ws, h, hr => by
     obtain ⟨rfl, tl, rfl, hrest⟩ := h
     simp only [List.length_append] at hr
     simp only [WRAcc]
-    refine ⟨?_, wrLay_acc_w202 rest _ tl hrest ?_⟩
+    refine ⟨?_, wrLay_acc_part202 rest _ tl hrest ?_⟩
     · exact hr.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
     · exact hr.sub (8 * es.length) (8 * tl.length) (by omega)
 

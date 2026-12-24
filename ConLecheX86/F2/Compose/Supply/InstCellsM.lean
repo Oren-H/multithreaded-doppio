@@ -19,7 +19,7 @@ open_if_ns ConLecheX86.F2.Prove.View
 open ConLecheX86.Prove.Store (StoreCells2 StoreImgOK2 StoreAcc2 StoreImg2)
 open ConLecheX86.Prove.Env (EnvCells EnvAcc EnvImg)
 open ConLecheX86.F2.Prove.Env.InstallBlock (vcells)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Prove.F9.Arms.BridgeEnv (envCells_off)
 open ConLecheX86.F2.Prove.F9.Arms.BridgeEnvM (keptNoLit frameQ split_quot acc_quot)
@@ -51,9 +51,9 @@ theorem pre_inst {S B r14 r15 : BitVec 64} (h14 : r14 = S) (h15 : r15 = B) (d : 
 /-- **The access facts** the wrapper asks (`installVC`'s `acc`), from the arms' at the map. -/
 theorem acc_inst {S B r14 r15 : BitVec 64} (h14 : r14 = S) (h15 : r15 = B) {d : DeclImg} {σ : St L2} {g : DG O}
     (hP : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ g)
-    (hA : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B) (hD : DeclAcc S d) :
+    (hA : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B) (hD : DeclRd S d) :
     StoreAcc2 r15 r14 g.w.img ∧ EnvAcc g.w.env ∧
-      X86WP.RdOK (r14 + 8192#64) (4 * g.w.hs.length) ∧ DeclAcc r14 d := by
+      X86WP.RdOK (r14 + 8192#64) (4 * g.w.hs.length) ∧ DeclRd r14 d := by
   have h := acc_quot O M h14 h15 hP hA hD
   exact ⟨h.1, h.2.2.1, h.2.2.2.2, h.2.2.2.1⟩
 

@@ -1,10 +1,9 @@
-import ConLecheX86Text.Version14
 import X86WP.Loop.Tactic
 import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -19,19 +18,19 @@ cap_rehash:
   movq 128(%r14), %rdi
   movq 136(%r14), %rsi
   addq $4, %rsi
-  callq cap_zero_words
+  callq cap_zero_seen
   movq 192(%r14), %rdi
   movq 200(%r14), %rsi
   addq $4, %rsi
-  callq cap_zero_words
+  callq cap_zero_seen
   movq 256(%r14), %rdi
   movq 264(%r14), %rsi
   addq $4, %rsi
-  callq cap_zero_words
+  callq cap_zero_seen
   movq 320(%r14), %rdi
   movq 328(%r14), %rsi
   addq $8, %rsi
-  callq cap_zero_words
+  callq cap_zero_seen
   movq 160(%r14), %rax
   movq %rax, 152(%r14)
   movq 224(%r14), %rax
@@ -97,7 +96,7 @@ cap_rehash__natlit:
   movq 32(%r15,%rdi,4), %rsi
   leaq 10(%rsi,%rsi), %rsi
   leaq 6(%rdi), %rdx
-  jmp cap_rehash__var⸩
+  jmp cap_rehash__vlen⸩
 
 /-- Block `cap_rehash__const`. -/
 def c5 : Program := ⸨prog|
@@ -216,8 +215,54 @@ cap_rehash__tstr:
   addq $7, %rsi
   shrq $3, %rsi
   leaq 4(%rsi,%rsi), %rsi
-  movq %rdi, %rdx
-  jmp cap_rehash__var⸩
+  movq %rdi, %rdx⸩
+
+/-- Block `cap_rehash__vlen`. -/
+def c14l : Program := ⸨prog|
+cap_rehash__vlen:
+  cmpq $32, %rsi
+  jb cap_rehash__var⸩
+
+/-- Block `cap_rehash__vlong`. -/
+def c14v : Program := ⸨prog|
+cap_rehash__vlong:
+  leaq -8(%rdi,%rsi), %r11
+  movabsq $11400714819323198485, %r10
+  movzbl 0(%r15,%rdx,4), %eax
+  imulq %r10, %rax
+  xorq 8(%r15,%rdx,4), %rax
+  imulq %r10, %rax
+  addq $4, %rdx
+  movq %r10, %rcx
+  movq %r10, %r8
+  movq %r10, %r9⸩
+
+/-- Block `cap_rehash__vhash4`. -/
+def c14h : Program := ⸨prog|
+cap_rehash__vhash4:
+  xorq (%r15,%rdx,4), %rax
+  imulq %r10, %rax
+  xorq 8(%r15,%rdx,4), %rcx
+  imulq %r10, %rcx
+  xorq 16(%r15,%rdx,4), %r8
+  imulq %r10, %r8
+  xorq 24(%r15,%rdx,4), %r9
+  imulq %r10, %r9
+  addq $8, %rdx
+  cmpq %r11, %rdx
+  jbe cap_rehash__vhash4
+  addq $8, %r11
+  xorq %rcx, %rax
+  imulq %r10, %rax
+  xorq %r8, %rax
+  imulq %r10, %rax
+  xorq %r9, %rax
+  imulq %r10, %rax
+  movq 2104(%r14), %r8
+  movq 2048(%r14), %r9
+  cmpq %r11, %rdx
+  jb cap_rehash__vhash
+  jmp cap_rehash__vhashed⸩
 
 /-- Block `cap_rehash__fix`. -/
 def c15 : Program := ⸨prog|
@@ -249,7 +294,11 @@ cap_rehash__vhash:
   imulq %r10, %rax
   addq $2, %rdx
   cmpq %r11, %rdx
-  jne cap_rehash__vhash
+  jne cap_rehash__vhash⸩
+
+/-- Block `cap_rehash__vhashed`. -/
+def c17h : Program := ⸨prog|
+cap_rehash__vhashed:
   movq %rax, %rdx
   shrq $32, %rdx
   orl $-2147483648, %edx⸩
@@ -257,10 +306,11 @@ cap_rehash__vhash:
 /-- Block `cap_rehash__gen`. -/
 def c18 : Program := ⸨prog|
 cap_rehash__gen:
-  movzbl 336(%r14), %ecx
+  movzbl 3704(%r14), %ecx
   shrq %cl, %rax
   andq $-8, %rax
-  movq 320(%r14), %r11⸩
+  movq 320(%r14), %r11
+  movl $520, %ecx⸩
 
 /-- Block `cap_rehash__gprobe`. -/
 def c19 : Program := ⸨prog|
@@ -268,8 +318,87 @@ cap_rehash__gprobe:
   movq (%r11,%rax), %r10
   testq %r10, %r10
   je cap_rehash__gput
+  subl $1, %ecx
+  testb $7, %cl
+  je cap_rehash__gfar⸩
+
+/-- Block `cap_rehash__gon`. -/
+def c19n : Program := ⸨prog|
+cap_rehash__gon:
   addq $8, %rax
   andq 328(%r14), %rax
+  jmp cap_rehash__gprobe⸩
+
+/-- Block `cap_rehash__gfar`. -/
+def c19f : Program := ⸨prog|
+cap_rehash__gfar:
+  cmpl $512, %ecx
+  ja cap_rehash__gon
+  movl $520, %eax
+  subl %ecx, %eax
+  shrl $3, %eax
+  testl %edx, %edx
+  jns cap_rehash__gfix
+  movq %rdi, %r10
+  cmpb $9, 0(%r15,%rdi,4)
+  jne cap_rehash__gtwo
+  addq $6, %r10⸩
+
+/-- Block `cap_rehash__gtwo`. -/
+def c19t : Program := ⸨prog|
+cap_rehash__gtwo:
+  addq $2, %r10
+  addq (%r15,%r10,4), %rax
+  imulq $-1640531535, %rax, %rax
+  movq %rax, %r11
+  shrq $32, %r11
+  xorq %r11, %rax
+  leaq 2(%r10), %r11
+  subq %rdi, %r11
+  cmpq %rsi, %r11
+  jb cap_rehash__gtwo
+  jmp cap_rehash__gplace⸩
+
+/-- Block `cap_rehash__gfix`. -/
+def c19x : Program := ⸨prog|
+cap_rehash__gfix:
+  movzbl 0(%r15,%rdi,4), %r10d
+  cmpl $8, %r10d
+  je cap_rehash__gfw3
+  cmpl $11, %r10d
+  je cap_rehash__gfw3
+  cmpl $26, %r10d
+  jne cap_rehash__gfw1⸩
+
+/-- Block `cap_rehash__gfw3`. -/
+def c19w : Program := ⸨prog|
+cap_rehash__gfw3:
+  addq 24(%r15,%rdi,4), %rax⸩
+
+/-- Block `cap_rehash__gfw1`. -/
+def c19v : Program := ⸨prog|
+cap_rehash__gfw1:
+  imulq $-1640531535, %rax, %rax
+  movq %rax, %r11
+  shrq $32, %r11
+  xorq %r11, %rax
+  addq 8(%r15,%rdi,4), %rax
+  imulq $-1640531535, %rax, %rax
+  movq %rax, %r11
+  shrq $32, %r11
+  xorq %r11, %rax⸩
+
+/-- Block `cap_rehash__gplace`. -/
+def c19p : Program := ⸨prog|
+cap_rehash__gplace:
+  movabsq $11400714819323198485, %r11
+  imulq %r11, %rax
+  movl %ecx, %r11d
+  movzbl 336(%r14), %ecx
+  shrq %cl, %rax
+  andq $-8, %rax
+  movl %r11d, %ecx
+  movq 320(%r14), %r11
   jmp cap_rehash__gprobe⸩
 
 /-- Block `cap_rehash__gput`. -/
@@ -306,11 +435,13 @@ cap_rehash__app:
   shlq $32, %rdx
   movl 4(%r15,%rdi,4), %eax
   orq %rax, %rdx
-  movabsq $11400714819323198485, %rax
+  movabsq $21474836484, %rax
   imulq %rdx, %rax
   mulq 2320(%r14)
   leaq 0(,%rdx,4), %rax
-  movq 128(%r14), %r11⸩
+  movq 128(%r14), %r11
+  movq 4(%r15,%rdi,4), %r10
+  movl $260, %ecx⸩
 
 /-- Block `cap_rehash__aprobe`. -/
 def c23 : Program := ⸨prog|
@@ -318,8 +449,36 @@ cap_rehash__aprobe:
   movl (%r11,%rax), %edx
   testl %edx, %edx
   je cap_rehash__aput
+  subl $1, %ecx
+  testb $3, %cl
+  je cap_rehash__afar⸩
+
+/-- Block `cap_rehash__aon`. -/
+def c23n : Program := ⸨prog|
+cap_rehash__aon:
   addq $4, %rax
   andq 136(%r14), %rax
+  jmp cap_rehash__aprobe⸩
+
+/-- Block `cap_rehash__afar`. -/
+def c23f : Program := ⸨prog|
+cap_rehash__afar:
+  cmpl $256, %ecx
+  ja cap_rehash__aon
+  movabsq $11400714819323198485, %rax
+  imulq %rax, %r10
+  movq %r10, %rax
+  cmpl $248, %ecx
+  jb cap_rehash__afarw
+  mulq 144(%r14)
+  leaq 0(,%rdx,4), %rax
+  jmp cap_rehash__aprobe⸩
+
+/-- Block `cap_rehash__afarw`. -/
+def c23w : Program := ⸨prog|
+cap_rehash__afarw:
+  mulq 2320(%r14)
+  leaq 0(,%rdx,4), %rax
   jmp cap_rehash__aprobe⸩
 
 /-- Block `cap_rehash__aput`. -/
@@ -338,10 +497,11 @@ cap_rehash__lam:
   orq %rax, %rdx
   movabsq $11400714819323198485, %rax
   imulq %rdx, %rax
-  movzbl 208(%r14), %ecx
-  shrq %cl, %rax
-  andq $-4, %rax
-  movq 192(%r14), %r11⸩
+  movq %rax, %r10
+  mulq 208(%r14)
+  leaq 0(,%rdx,4), %rax
+  movq 192(%r14), %r11
+  movl $520, %ecx⸩
 
 /-- Block `cap_rehash__lprobe`. -/
 def c26 : Program := ⸨prog|
@@ -349,8 +509,27 @@ cap_rehash__lprobe:
   movl (%r11,%rax), %edx
   testl %edx, %edx
   je cap_rehash__lput
+  subl $1, %ecx
+  testb $7, %cl
+  je cap_rehash__lfar⸩
+
+/-- Block `cap_rehash__lon`. -/
+def c26n : Program := ⸨prog|
+cap_rehash__lon:
   addq $4, %rax
   andq 200(%r14), %rax
+  jmp cap_rehash__lprobe⸩
+
+/-- Block `cap_rehash__lfar`. -/
+def c26f : Program := ⸨prog|
+cap_rehash__lfar:
+  cmpl $512, %ecx
+  ja cap_rehash__lon
+  movabsq $11400714819323198485, %rax
+  imulq %rax, %r10
+  movq %r10, %rax
+  mulq 2336(%r14)
+  leaq 0(,%rdx,4), %rax
   jmp cap_rehash__lprobe⸩
 
 /-- Block `cap_rehash__lput`. -/
@@ -369,10 +548,11 @@ cap_rehash__pi:
   orq %rax, %rdx
   movabsq $11400714819323198485, %rax
   imulq %rdx, %rax
-  movzbl 272(%r14), %ecx
-  shrq %cl, %rax
-  andq $-4, %rax
-  movq 256(%r14), %r11⸩
+  movq %rax, %r10
+  mulq 272(%r14)
+  leaq 0(,%rdx,4), %rax
+  movq 256(%r14), %r11
+  movl $520, %ecx⸩
 
 /-- Block `cap_rehash__pprobe`. -/
 def c29 : Program := ⸨prog|
@@ -380,8 +560,27 @@ cap_rehash__pprobe:
   movl (%r11,%rax), %edx
   testl %edx, %edx
   je cap_rehash__pput
+  subl $1, %ecx
+  testb $7, %cl
+  je cap_rehash__pfar⸩
+
+/-- Block `cap_rehash__pon`. -/
+def c29n : Program := ⸨prog|
+cap_rehash__pon:
   addq $4, %rax
   andq 264(%r14), %rax
+  jmp cap_rehash__pprobe⸩
+
+/-- Block `cap_rehash__pfar`. -/
+def c29f : Program := ⸨prog|
+cap_rehash__pfar:
+  cmpl $512, %ecx
+  ja cap_rehash__pon
+  movabsq $11400714819323198485, %rax
+  imulq %rax, %r10
+  movq %r10, %rax
+  mulq 2352(%r14)
+  leaq 0(,%rdx,4), %rax
   jmp cap_rehash__pprobe⸩
 
 /-- Block `cap_rehash__pput`. -/
@@ -403,10 +602,7 @@ cap_rehash__test:
   addq $8, %rsp
   retq⸩
 
-def code2 : Program := c0 ++ c1 ++ c2 ++ c3 ++ c4 ++ c5 ++ c6 ++ c7 ++ c8 ++ c8l ++ c8p ++ c9 ++ c10 ++ c11 ++ c12 ++ c13 ++ c14 ++ c15 ++ c16 ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c27 ++ c28 ++ c29 ++ c30 ++ c31 ++ c32
-
-set_option maxRecDepth 20000 in
-/-- **The tie**: this reading IS the text's `cap_rehash`. -/
-theorem code2_eq_text : code2 = ConLecheX86.Text.Version14.fn.cap_rehash := by rfl
+/-- The version's `cap_rehash`: the 39 blocks in the text's order. -/
+def code2 : Program := c0 ++ c1 ++ c2 ++ c3 ++ c4 ++ c5 ++ c6 ++ c7 ++ c8 ++ c8l ++ c8p ++ c9 ++ c10 ++ c11 ++ c12 ++ c13 ++ c14 ++ c14l ++ c14v ++ c14h ++ c15 ++ c16 ++ c17 ++ c17h ++ c18 ++ c19 ++ c19n ++ c19f ++ c19t ++ c19x ++ c19w ++ c19v ++ c19p ++ c20 ++ c21 ++ c22 ++ c23 ++ c23n ++ c23f ++ c23w ++ c24 ++ c25 ++ c26 ++ c26n ++ c26f ++ c27 ++ c28 ++ c29 ++ c29n ++ c29f ++ c30 ++ c31 ++ c32
 
 end ConLecheX86.F2.Flush.Rehash

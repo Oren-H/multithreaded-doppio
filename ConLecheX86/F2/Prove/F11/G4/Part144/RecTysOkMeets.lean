@@ -83,6 +83,7 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
+import ConLecheX86.F2.Prove.F11.G4.Code.P5RecTysOkText
 
 open Kraken.X64
 

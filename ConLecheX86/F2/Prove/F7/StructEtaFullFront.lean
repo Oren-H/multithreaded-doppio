@@ -1,3 +1,4 @@
+-- Holds text of con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE), changed.
 import ConLecheX86.Prove.F5.Spine
 import ConLecheX86.F2.Prove.F7.StructEtaFullCut
 import ConLecheX86.F2.Prove.F7.KEnv
@@ -26,7 +27,7 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-
+import ConLecheX86.F2.Store.GivenReads
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -273,7 +274,7 @@ theorem r_fls {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.StructEtaFull.cod
     (cuts W K n x R ra t).Region ((structEtaFullC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Outcome 0 x R ra t) (.fls σc xc φc) := by
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hS, hB, hlim, harea, hlo, hmod, hrep, hgeo, hext, hφ, hext_pk⟩ := hpre
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hb : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 104#64 := by rw [hsp]; bv_omega
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hfrR, hfrW⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard h104
@@ -327,6 +328,19 @@ theorem lst_item_od {ws : List (BitVec 64)} {lim p : Nat} {hs : List Nat} {r bas
   simp only [u32At, Store.fld, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight,
     show rc.toNat - 1 + 1 = rc.toNat by omega, hod, Nat.mul_one, Nat.shiftRight_eq_div_pow]
   rfl
+
+/-- The load of such an item, at an even index. -/
+theorem lst_rd_ev {P F : SepProp} {base r rc : BitVec 64} {ws : List (BitVec 64)} {p : Nat} (h : P ⊢ (base ↦₆₄* ws) ∗ F)
+    (ho : (r + rc * 4#64 - base).toNat = 8 * p + 4 * rc.toNat) (hev : rc.toNat % 2 = 0) (hb : p + rc.toNat / 2 < ws.length) :
+    X86WP.MemRd (Satisfies P) (r + rc * 4#64) .W32 (BitVec.setWidth 32 (ws.getD ((r + rc * 4#64 - base).toNat / 8) 0#64)) :=
+  X86WP.Heap.MemRd.of_words64_in_low h rfl (by rw [ho]; omega) (by rw [ho]; omega)
+
+/-- The load of such an item, at an odd index. -/
+theorem lst_rd_od {P F : SepProp} {base r rc : BitVec 64} {ws : List (BitVec 64)} {p : Nat} (h : P ⊢ (base ↦₆₄* ws) ∗ F)
+    (ho : (r + rc * 4#64 - base).toNat = 8 * p + 4 * rc.toNat) (hod : rc.toNat % 2 = 1) (hb : p + rc.toNat / 2 < ws.length) :
+    X86WP.MemRd (Satisfies P) (r + rc * 4#64) .W32 (BitVec.setWidth 32 (ws.getD ((r + rc * 4#64 - base).toNat / 8) 0#64 >>>
+      (8 * ((r + rc * 4#64 - base).toNat % 8)))) :=
+  X86WP.Heap.MemRd.of_words64_in_at h rfl (by rw [ho]; show (8 * p + 4 * rc.toNat) % 8 + 4 ≤ 8; omega) (by rw [ho]; omega)
 
 theorem list_eq_of_getD {lc lt : List Nat} (hlen : lc.length = lt.length)
     (h : ∀ j, j < lt.length → lt.getD j 0 = lc.getD j 0) : lc = lt := by
@@ -432,15 +446,33 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.StructEtaFull.cod
     · exact ⟨Nat.le_of_lt hrbg.2, hrtl⟩
   have hr13N : s.regs.r13.toBitVec.toNat = bC.toNat + 8 * pC := by
     rw [hr13]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have hoT := lst_off (rc := s.regs.rcx.toBitVec) hrsiN (by omega)
+  have hoC := lst_off (rc := s.regs.rcx.toBitVec) hr13N (by omega)
+  have hbT : pT + s.regs.rcx.toBitVec.toNat / 2 < g.xc.env.ews.length := by omega
+  have hbC : pC + s.regs.rcx.toBitVec.toNat / 2 < wsC.length := by have := hCg.2; omega
+  have hwC : WrOK bC (8 * wsC.length) := by
+    rcases hC with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact hwE0
+    · exact hwE3
+  have haT : RdOK (s.regs.rsi.toBitVec + s.regs.rcx.toBitVec * 4#64) 4 := RdOK.within (RdOK.of_wr hwE0) (by rw [hoT]; omega)
+  have haC : RdOK (s.regs.r13.toBitVec + s.regs.rcx.toBitVec * 4#64) 4 := RdOK.within (RdOK.of_wr hwC) (by rw [hoC]; omega)
   have hC0 := hC
   obtain ⟨j, hj | hj⟩ : ∃ j, s.regs.rcx.toBitVec.toNat = 2 * j ∨ s.regs.rcx.toBitVec.toNat = 2 * j + 1 :=
     ⟨s.regs.rcx.toBitVec.toNat / 2, by omega⟩
   · rcases hC with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · lps_exits lst_item_ev ⟨lc, lt, g.xc.env.eb, g.xc.env.ews, g.xc.env.et, pC, pT⟩
-    · lps_exits lst_item_ev ⟨lc, lt, g.xc.env.rb, g.xc.env.rws, g.xc.env.rt, pC, pT⟩
+    · refine ConLecheX86.F2.Store.Given.wpS_rd (lst_rd_ev (base := g.xc.env.eb) (ws := g.xc.env.ews) (by xent) hoT (by omega) hbT) (fun _ => ?_)
+      refine ConLecheX86.F2.Store.Given.wpS_rd (lst_rd_ev (base := g.xc.env.eb) (ws := g.xc.env.ews) (by xent) hoC (by omega) hbC) (fun _ => ?_)
+      lps_exits lst_item_ev ⟨lc, lt, g.xc.env.eb, g.xc.env.ews, g.xc.env.et, pC, pT⟩
+    · refine ConLecheX86.F2.Store.Given.wpS_rd (lst_rd_ev (base := g.xc.env.eb) (ws := g.xc.env.ews) (by xent) hoT (by omega) hbT) (fun _ => ?_)
+      refine ConLecheX86.F2.Store.Given.wpS_rd (lst_rd_ev (base := g.xc.env.rb) (ws := g.xc.env.rws) (by xent) hoC (by omega) hbC) (fun _ => ?_)
+      lps_exits lst_item_ev ⟨lc, lt, g.xc.env.rb, g.xc.env.rws, g.xc.env.rt, pC, pT⟩
   · rcases hC with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · lps_exits lst_item_od ⟨lc, lt, g.xc.env.eb, g.xc.env.ews, g.xc.env.et, pC, pT⟩
-    · lps_exits lst_item_od ⟨lc, lt, g.xc.env.rb, g.xc.env.rws, g.xc.env.rt, pC, pT⟩
+    · refine ConLecheX86.F2.Store.Given.wpS_rd (lst_rd_od (base := g.xc.env.eb) (ws := g.xc.env.ews) (by xent) hoT (by omega) hbT) (fun _ => ?_)
+      refine ConLecheX86.F2.Store.Given.wpS_rd (lst_rd_od (base := g.xc.env.eb) (ws := g.xc.env.ews) (by xent) hoC (by omega) hbC) (fun _ => ?_)
+      lps_exits lst_item_od ⟨lc, lt, g.xc.env.eb, g.xc.env.ews, g.xc.env.et, pC, pT⟩
+    · refine ConLecheX86.F2.Store.Given.wpS_rd (lst_rd_od (base := g.xc.env.eb) (ws := g.xc.env.ews) (by xent) hoT (by omega) hbT) (fun _ => ?_)
+      refine ConLecheX86.F2.Store.Given.wpS_rd (lst_rd_od (base := g.xc.env.rb) (ws := g.xc.env.rws) (by xent) hoC (by omega) hbC) (fun _ => ?_)
+      lps_exits lst_item_od ⟨lc, lt, g.xc.env.rb, g.xc.env.rws, g.xc.env.rt, pC, pT⟩
 
 /-! ## The entry -/
 

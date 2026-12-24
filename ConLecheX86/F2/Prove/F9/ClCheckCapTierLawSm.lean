@@ -9,7 +9,6 @@ import ConLecheX86.Prove.Store.TabsZero
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -64,6 +63,8 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.ClCheckCa
 
 /-! ## The front keeps the model's capacity -/
 
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
+
 def movedImg (M : LMap) (x : F2.Prove.View.WholeImg) (wt : List (BitVec 32)) :
     F2.Prove.View.WholeImg :=
   { x with img := { x.img with us := x.img.us ++ wt, top := scrBase x.img.top, limit := M.arenaWords } }
@@ -72,7 +73,7 @@ def movedImg (M : LMap) (x : F2.Prove.View.WholeImg) (wt : List (BitVec 32)) :
 theorem movedImg_eq (M : LMap) (x : F2.Prove.View.WholeImg) (wt : List (BitVec 32)) :
     movedImg M x wt =
       { img := { us := x.img.us ++ wt, top := scrBase x.img.top, limit := M.arenaWords, tapp := x.img.tapp,
-                 tlam := x.img.tlam, tpi := x.img.tpi },
+                 tlam := x.img.tlam, tpi := x.img.tpi, fl := x.img.fl, old := x.img.old },
         tv := x.tv, env := x.env, kept := x.kept, hs := x.hs } :=
   rfl
 
@@ -90,7 +91,7 @@ variable [XHost] {L2 : Lim2} (F11 Front : Outer L2) (M : LMap) (Ln : Nat)
 def movedGV (g : DG (theOuterCM F11 Front M Ln)) (ws' : List (BitVec 32)) (t' : Nat) (ptF2 pl sb sm : BitVec 64) :
     DG (theOuterCM F11 Front M Ln) where
   w := { img := ({ us := ws', top := t', limit := M.arenaWords, tapp := g.w.img.tapp, tlam := g.w.img.tlam,
-                   tpi := g.w.img.tpi } : ConLecheX86.Prove.Store.StoreImg2),
+                   tpi := g.w.img.tpi, fl := g.w.img.fl, old := g.w.img.old } : ConLecheX86.Prove.Store.StoreImg2),
          tv := g.w.tv, env := g.w.env, kept := g.w.kept, hs := g.w.hs }
   lim := g.lim
   phi := g.phi
@@ -109,7 +110,7 @@ variable {F11 Front M Ln} {g : DG (theOuterCM F11 Front M Ln)} {ws' : List (BitV
 
 theorem movedGV_w : (movedGV F11 Front M Ln g ws' t' ptF2 pl sb sm).w =
     { img := ({ us := ws', top := t', limit := M.arenaWords, tapp := g.w.img.tapp, tlam := g.w.img.tlam,
-                tpi := g.w.img.tpi } : ConLecheX86.Prove.Store.StoreImg2),
+                tpi := g.w.img.tpi, fl := g.w.img.fl, old := g.w.img.old } : ConLecheX86.Prove.Store.StoreImg2),
       tv := g.w.tv, env := g.w.env, kept := g.w.kept, hs := g.w.hs } := rfl
 
 theorem movedGV_phi : (movedGV F11 Front M Ln g ws' t' ptF2 pl sb sm).phi = g.phi := rfl
@@ -200,21 +201,6 @@ end
 section
 variable [XHost] (M : LMap) (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineReader) (room : ConLecheX86.Model.Parse.Room)
   (cap : Nat) (preB : ByteArray)
-
-structure RetopHyp (σ : St L2) (x : F2.Prove.View.WholeImg) (wt : List (BitVec 32)) : Prop where
-  front : ∃ b pb rs, (ConLecheX86.F2.Link.theCheckerM3RU5R L2 rd room cap preB).front b pb = .ok (σ, rs)
-  rep : F2.Prove.View.WholeM.WholeRep M L2 (fvW σ) x σ.rs
-  tier : tierOkSm M.arenaWords σ
-  cap : σ.core.store.cap = M.arenaLimit
-  room : wt.length = M.arenaWords - M.arenaLimit
-  words : M.arenaWords ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS
-  limit : M.arenaLimit ≤ M.arenaWords
-  zero : ConLecheX86.Prove.Store.TabsZeroOK2 x.img x.tv.gen
-  pads : ConLecheX86.Model.Store.FrontPads2 σ.rs.store x.img.us
-
-def GtRSm (F11 Front : Outer L2) (Ln : Nat) (_S _B : BitVec 64) (σ : St L2) (g g' : DG (theOuterCM F11 Front M Ln)) :
-    Prop :=
-  ∃ wt, g' = movedG F11 Front M Ln g wt ∧ RetopHyp M L2 rd room cap preB σ g.w wt ∧ CapTie M Ln g.o.2
 
 end
 

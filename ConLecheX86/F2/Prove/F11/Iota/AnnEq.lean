@@ -32,9 +32,10 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.Store.MakersVC
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -70,18 +71,5 @@ theorem annEq_meets_code [I : IndCtx RState] (hI : ILaw I) (hH : HNames V) {k : 
   simp only [cuts2]
   simp only [annEqC, ConLecheX86.F2.Prove.F7.rmC, KnotWords, LimitCell, FuelCell, TowerCell, memRegion_zero] at hmem
   xsep hmem
-
-theorem code_eq_text2 : ConLecheX86.F2.Prove.F11.Iota.AnnEq.code = ConLecheX86.Text.F2.fn.ib_ann_eq := by rfl
-
-/-- **`ib_ann_eq` meets its contract.** The code the reader reads from the pinned text of `ib_ann_eq`, placed anywhere in any host program, meets `annEqC V nd n` (M4b's
-`annEq fe F s c` at any instance `I` with `ILaw I`), given `ib_lvl_eq` meets `lvlEqC V n`, `ib_ann_ident` meets
-`annIdentC V nd n`, and the four annotation names are store hits with their handles in the H slots 61..64
-(`HNames V`). -/
-theorem ib_ann_eq_meets [I : IndCtx RState] (hI : ILaw I) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_ann_eq k) (nd n : Nat) (hH : HNames V)
-    (hlv : (lvlEqC V n).Meets 0 (Kraken.Labels.label! "ib_lvl_eq"))
-    (hai : (annIdentC V nd n).Meets 0 (Kraken.Labels.label! "ib_ann_ident")) :
-    (annEqC V nd n).Meets 0 (Kraken.Labels.label! "ib_ann_eq") :=
-  annEq_meets_code V hI hH (code_eq_text2 ▸ hk) nd n hlv hai
 
 end ConLecheX86.F2.Prove.F11.Iota.AnnEq

@@ -14,7 +14,7 @@ open ConLecheX86.Prove.F9.Pin
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt)
 namespace ConLecheX86.F2.Prove.F9.PinsC.ReducePin
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.ReducePin
 variable [XHost]
@@ -47,7 +47,7 @@ theorem kr_app_bool_pfR : ∀ (q : KG T) (cN : CInfoH) (σ1 : DS A.C) (g1 : A.G)
     have h0 := H.hR.valE x.d x.σ x.a.k cvF2 v (by rw [← hr]; exact hrec)
     rw [hst1]; exact ConLecheX86.Link.isSome_decodeE_ext (H.hR.ext _ _ _ _ hGr) h0
   have hdc : (x1.st.decodeE (hslot x1.hs (sCv false))).isSome := by
-    rw [show sCv false = 93 from rfl, dec_BI_CERTVAR_BOOL hrep1.pins]; rfl
+    rw [show sCv false = 93 from rfl, dec_BI_CERTVAR_BOOL hrep1.pins hrep1.closed]; rfl
   have h12' : s.regs.r12.toBitVec = 0#64 := by simpa using h12
   have hhl : x1.hs.length = 4096 := hrep1.pins.1
   obtain ⟨hqs, hqt, hqe, hqh, hqw⟩ := hqacc1
@@ -138,7 +138,7 @@ theorem kr_app_nat_pfR : ∀ (q : KG T) (cN : CInfoH) (σ1 : DS A.C) (g1 : A.G) 
     have h0 := H.hR.valE x.d x.σ x.a.k cvF2 v (by rw [← hr]; exact hrec)
     rw [hst1]; exact ConLecheX86.Link.isSome_decodeE_ext (H.hR.ext _ _ _ _ hGr) h0
   have hdc : (x1.st.decodeE (hslot x1.hs (sCv true))).isSome := by
-    rw [show sCv true = 92 from rfl, dec_BI_CERTVAR_NAT hrep1.pins]; rfl
+    rw [show sCv true = 92 from rfl, dec_BI_CERTVAR_NAT hrep1.pins hrep1.closed]; rfl
   have h12' : s.regs.r12.toBitVec = 1#64 := by simpa using h12
   have hhl : x1.hs.length = 4096 := hrep1.pins.1
   obtain ⟨hqs, hqt, hqe, hqh, hqw⟩ := hqacc1

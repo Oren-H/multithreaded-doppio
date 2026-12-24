@@ -2,10 +2,14 @@ module
 
 public import ConLecheX86.M3c.Whnf
 public import ConLecheX86.M3a.WhnfCore
+public import ConLecheX86.M3k.OwnRounds
 public import ConLecheX86.Hand.Model.ProjLazy
 public import ConLecheX86.F2.Models.Head.Area
+public import ConLecheX86.F2.Models.Head.AskState
 public import ConLecheX86.F2.Models.Head.Order
 public import ConLecheX86.F2.Models.AliasM3
+public import ConLecheX86.F2.Models.Head.ProjOne
+public import ConLecheX86.F2.Models.LamWanted
 
 @[expose] public section
 
@@ -27,7 +31,7 @@ structure WmFns where
   /-- `wm_inst`: the term with the values under the top `e` put in. -/
   inst : Area → Handle → Nat → RM (Handle × Area)
   lv : Handle → Handle → RM Handle
-  /-- `wm_iota`: recursor `c`, its levels `us`, its record, the major, built. -/
+  /-- `wm_iota`: recursor `c`, its node (the constant at its levels), its record, the major, built. -/
   iota : Nat → Handle → Handle → CInfoH → Handle → RM IotaAns
   /-- `iota_rec`: the same on all the arguments up to the major. -/
   iotaRec : Nat → Handle → Handle → CInfoH → List Handle → RM (Option Handle)
@@ -37,8 +41,16 @@ structure WmFns where
   /-- The room of the explicit stack: an area is taken (`true`), or there is none; the area is given back. -/
   enter : RM Bool
   leave : RM Unit
+  /-- `inst_lr`: the term with the levels of the constant node and the values put in, in one walk. -/
+  lr : Handle → Handle → Array Handle → RM Handle
   /-- The number of a name: 0 to 7 no operation, 8 to 24 an operation's, above 24 another name that a rule asks for. -/
   num : Handle → Nat
+  /-- `wm_head`: the head form of the recursor's application (a node without a variable), at a depth, behind which so many arguments wait. -/
+  head : Handle → Nat → Nat → RM (Option Handle)
+  /-- `mk_app_n`: a head on arguments. -/
+  apps : Handle → List Handle → RM Handle
+  /-- the head form (second node) of an application (first node) is kept, outside a block and in the plain tower -/
+  keepHead : Handle → Handle → RM Unit
 
 /-- What a run is given. -/
 structure WmP where
@@ -69,8 +81,9 @@ structure MS where
   u : Nat
   /-- `104(%rbp)`: 0 no frame; 1 `whnf_core`'s mode; else the last frame's place -/
   mode : Nat
-  /-- the units left for the rounds: a round takes 32,768, an old round 1 (a bound of the number of rounds; `S_FUEL` is never above it) -/
-  n : Nat := whnfLoopFuel
+  e0 : Handle := 0
+  /-- con-leche's rounds left behind this round: a round takes 65,537 (8 for each of its 8,192 steps), an old round 1 (`S_FUEL`, of which they take 262,144 and 2, is never above its double) -/
+  n : Nat := RoundBudget.ownRounds
 
 inductive Lab where
   | round | disp | ldisp | clink | lim | recr | ctor | pk
@@ -213,17 +226,114 @@ def natTwoH (k : KnotH) (fe : EnvV) (depth : Nat) (c a b : Handle) : RM (Option 
     | none => pure none
   | _ => pure none
 
-/-- The value kept at the constant's node, one unfolding paid. -/
+/-- The projection of the last frame. -/
+def frameK (s : MS) : RM (Handle × Nat × Handle) := do
+  match ← Red.view (s.A.fK s.mode) with
+  | .proj S i x => pure (S, i, x)
+  | _ => throw .exhausted
+
+/-- The kept value `v` is the next head, one unfolding paid. -/
+def rKept (s : MS) (v : Handle) : RM Next := do
+  if s.u = 0 then pure (.lim, s) else pure (.disp, { s with t := v, u := s.u - 1 })
+
+/-- **The states met before are asked about here**: the plain tower, no block open, eight steps of the round behind, one to fourteen arguments, not `whnf_core`'s
+mode. -/
+def askOn (s : MS) : Bool :=
+  !P.eager && P.fe.ovl.isEmpty && decide (s.c < 4089 ∧ 0 < s.sb - s.a ∧ s.sb - s.a ≤ 14 ∧ s.mode ≠ 1)
+
+def askTerm (s : MS) : RM Handle := do
+  if s.mode = 0 then pure s.e0 else
+  let (_, _, x) ← frameK s
+  pure x
+
+/-- The state `q` at the place `i`. -/
+def putAsk (i : Nat) (q : AskSlot) : RM Unit := modify fun σ => { σ with hm := { σ.hm with ask := σ.hm.ask.insert i q } }
+
+/-- **The state, its arguments nodes, at its place `i`**; `e` the term under way, `v` the value kept at the head. The place holds the same state from another
+term: that one's kept answer is this one's; without an answer, and where the place holds another state, the state is written there. -/
+def rAskAt (s : MS) (v e : Handle) (i : Nat) : RM Next := do
+  let q : AskSlot := ⟨s.t, e, s.A.nodesUp s.a (s.sb - s.a)⟩
+  let new : RM Next := do
+    putAsk i q
+    rKept s v
+  match (← get).hm.ask.get? i with
+  | none => new
+  | some q' =>
+    if q'.c = q.c ∧ q'.args = q.args then
+      if q'.e = e then rKept s v else
+      match ← probeU P.fe P.eager .whnf q'.e with
+      | some w => pure (.stopT, { s with t := w, a := s.sb })
+      | none => new
+    else new
+
+/-- **Has this state been met before?** The arguments' slots get the nodes that their records have been built to; an argument that is no node or may not resolve, a
+state that its hash leaves out, a term under way that is not known or may not resolve: not asked. -/
+def rAsk (s : MS) (v : Handle) : RM Next := do
+  let st := (← get).store
+  match askHash st s.A s.a (s.sb - s.a) (BitVec.ofNat 64 s.t) with
+  | (A, none) => rKept { s with A := A } v
+  | (A, some x) =>
+    let s := { s with A := A }
+    if askFar x s.c then rKept s v else
+    let e ← askTerm s
+    if e = 0 then rKept s v else
+    if !st.resBit e then rKept s v else rAskAt P s v e (askPlace x)
+
+/-- The value kept at the constant's node. -/
 def rCval (s : MS) (n : Handle) : RM Next := do
   match ← keptVal s.t with
   | none => pure (.clink, s)
   | some v =>
     if (← linkC P.fe n).isNone then pure (.hand, s)
     else if (← lbrM v) ≠ 0 then pure (.hand, s)
-    else if s.u = 0 then pure (.lim, s)
-    else pure (.disp, { s with t := v, u := s.u - 1 })
+    else if askOn P s then rAsk P s v
+    else rKept s v
 
-/-- An operation on numbers with its two arguments. -/
+/-- The bytes of a run's area behind its first 136. The number is kept folded: a comparison of two states must not count it down. -/
+@[irreducible] def backBytes : Nat := 24744
+
+theorem backBytes_eq : backBytes = 24744 := by unfold backBytes; rfl
+
+def giveM : RM Unit := modify fun s => { s with hm := { s.hm with room := s.hm.room + backBytes } }
+
+/-- They are taken again. -/
+def takeM : RM Unit := modify fun s => { s with hm := { s.hm with room := s.hm.room - backBytes } }
+
+/-- The state behind `giveM`, and behind `takeM`: the room alone is another. -/
+def gvS (s : RState) : RState := { s with hm := { s.hm with room := s.hm.room + backBytes } }
+def tkS (s : RState) : RState := { s with hm := { s.hm with room := s.hm.room - backBytes } }
+
+@[simp] theorem gvS_store (s : RState) : (gvS s).store = s.store := by cases s; rfl
+@[simp] theorem tkS_store (s : RState) : (tkS s).store = s.store := by cases s; rfl
+
+theorem giveM_bind {α : Type} {f : Unit → RM α} {σ : RState} : (giveM >>= f) σ = f () (gvS σ) := rfl
+theorem takeM_bind {α : Type} {f : Unit → RM α} {σ : RState} : (takeM >>= f) σ = f () (tkS σ) := rfl
+
+/-- The bytes of a run's area. The number is kept folded, as `backBytes`. -/
+@[irreducible] def areaBytes : Nat := 24880
+
+theorem areaBytes_eq : areaBytes = 24880 := by unfold areaBytes; rfl
+
+/-- **The whole area goes back to the explicit stack**, where nothing of it is read any more. -/
+def giveAM : RM Unit := modify fun s => { s with hm := { s.hm with room := s.hm.room + areaBytes } }
+
+/-- It is taken again. -/
+def takeAM : RM Unit := modify fun s => { s with hm := { s.hm with room := s.hm.room - areaBytes } }
+
+/-- The states behind them: the room alone is another. -/
+def gaS (s : RState) : RState := { s with hm := { s.hm with room := s.hm.room + areaBytes } }
+def taS (s : RState) : RState := { s with hm := { s.hm with room := s.hm.room - areaBytes } }
+
+@[simp] theorem gaS_store (s : RState) : (gaS s).store = s.store := by cases s; rfl
+@[simp] theorem taS_store (s : RState) : (taS s).store = s.store := by cases s; rfl
+
+theorem giveAM_bind {α : Type} {f : Unit → RM α} {σ : RState} : (giveAM >>= f) σ = f () (gaS σ) := rfl
+theorem takeAM_bind {α : Type} {f : Unit → RM α} {σ : RState} : (takeAM >>= f) σ = f () (taS σ) := rfl
+
+/-- The area behind a question that had no answer: the two arguments are nodes again in their slots, and no record is made. -/
+def MS.twoArgs (s : MS) (A : Area) (x y : Handle) : Area := (({ A with nx := Area.recLo } : Area).setH s.a x).setH (s.a + 1) y
+
+/-- An operation on numbers with its two arguments; the arguments' values are asked for with the area's room given back. -/
 def rNat (s : MS) (q : Nat) : RM Next := do
   if s.sb - s.a > 2 then pure (.clink, s)
   else if s.sb - s.a < 2 then pure (.hand, s)
@@ -232,8 +342,11 @@ def rNat (s : MS) (q : Nat) : RM Next := do
   else do
     let (x, A) ← P.C.force s.A s.a
     let (y, A) ← P.C.force A (s.a + 1)
-    match ← natTwoH P.k P.fe P.d s.t x y with
-    | none => pure (.clink, { s with A := A })
+    giveM
+    let r ← natTwoH P.k P.fe P.d s.t x y
+    takeM
+    match r with
+    | none => pure (.clink, { s with A := s.twoArgs A x y })
     | some v =>
       if ← isLitH v then pure (.ret false, { s with A := A, t := v })
       else pure (.again, { s with A := A, t := v })
@@ -330,20 +443,157 @@ def rRecOld (s : MS) (c us : Handle) (ci : CInfoH) (m : Nat) : RM Next := do
     let s' := { s with A := A, t := r, e := s.a + m, a := s.a + m, c := s.c - 1 }
     if s.c = 0 then pure (.handT, s') else rEnter s'
 
+/-- The question's number: made of the argument before the major and the major. -/
+def hotSum (x m : Handle) : Nat := (x * 1821285621 + m) % 2 ^ 64
+
+/-- Its place. -/
+def hotIx (n : Nat) : Nat := n * 18446744072069020081 % 2 ^ 64 / 2 ^ 19 % 4096
+
+/-- A place's word: the question's low 32 bits; how often it was met, or a node. -/
+def hotW (n v : Nat) : BitVec 64 := BitVec.ofNat 64 (v * 4294967296 + n % 4294967296)
+
+/-- The word of the place `i`. -/
+def putHot (i : Nat) (w : BitVec 64) : RM Unit := modify fun σ => { σ with hm := { σ.hm with hot := σ.hm.hot.set i w } }
+
+/-- The second word alone. -/
+def putHotV (i v : Nat) : RM Unit := modify fun σ =>
+  { σ with hm := { σ.hm with hot := σ.hm.hot.set i (hotW (σ.hm.hot.getD i 0#64).toNat v) } }
+
+/-- The node `p` is the head `c` on the nodes that stand in the slots `a .. a + n - 1`. -/
+def spineIs (st : Store) (A : Area) (c : Handle) (a : Nat) : Nat → Handle → Bool
+  | 0, p => decide (p = c)
+  | n + 1, p =>
+    match st.viewE? p with
+    | some (.app f x) => decide (A.h (a + n) = x) && spineIs st A c a n f
+    | _ => false
+
+/-- At most `n` lambdas stand in front of `q`. -/
+def lamsLe (st : Store) : Nat → Handle → Bool
+  | n, q =>
+    match st.viewE? q with
+    | some (.lam _ b) =>
+      match n with
+      | 0 => false
+      | n + 1 => lamsLe st n b
+    | _ => true
+
+/-- The next link's head: `Q = fun a => H x`, `H` an application with a kept head form that is one lambda: that form, and `x`. -/
+def chainNext (Q : Handle) : RM (Option (Handle × Handle)) := do
+  match ← Red.view Q with
+  | .lam _ b =>
+    match ← Red.view b with
+    | .app H x =>
+      if (← lbrM H) ≠ 0 then pure none else
+      match ← Red.view H with
+      | .app _ _ =>
+        match ← wantGetH P.eager P.fe H with
+        | none => pure none
+        | some q =>
+          match ← Red.view q with
+          | .lam _ b' =>
+            match ← Red.view b' with
+            | .lam _ _ => pure none
+            | _ => if (← lbrM q) = 0 then pure (some (q, x)) else pure none
+          | _ => pure none
+      | _ => pure none
+    | _ => pure none
+  | _ => pure none
+
+/-- The argument `x` of the next link, under the one argument that waits: it stands in the slot before that one. -/
+def chainPush (s : MS) (q x : Handle) : RM MS := do
+  let b := s.a - 1
+  let s' : MS := { s with t := q, e := s.a + 1, sb := s.a, a := b }
+  if (← lbrM x) = 0 then pure { s' with A := s.A.setH b x } else
+  match ← Red.view x with
+  | .bvar _ => pure { s' with A := s.A.copy b s.a }
+  | _ => pure { s' with A := (s.A.newRec x (s.a + 1) 0).setRec b s.A.nx }
+
+/-- **The chain** from a kept head form `s.t` on, `c` steps left: while one argument waits and the form is a kept head form's application, that form is the next head,
+a step each. -/
+def rChain : Nat → MS → RM Next
+  | 0, s => pure (.handT, { s with c := 0 })
+  | c + 1, s => do
+    if s.sb - s.a ≠ 1 ∨ s.a ≤ 1 ∨ s.A.room = false then pure (.disp, { s with c := c }) else
+    match ← chainNext P s.t with
+    | none => pure (.disp, { s with c := c })
+    | some (q, x) => do
+      let s' ← chainPush s q x
+      rChain c s'
+
+/-- **The hit**: the place names the node of the recursor's application on these arguments, a head form is kept there, and no fewer arguments wait than lambdas stand
+in front of it. The form is the next head, a step; the chain goes on from it. `m`: the arguments up to the major. -/
+def rHotHit (s : MS) (m : Nat) (p : Handle) : RM (Option Next) := do
+  if s.mode = 1 then pure none else
+  if !spineIs (← get).store s.A s.t s.a m p then pure none else
+  match ← wantGetH P.eager P.fe p with
+  | none => pure none
+  | some q =>
+    let st := (← get).store
+    if st.lbr q = 0 ∧ lamsLe st (s.sb - (s.a + m)) q = true then
+      let r ← rChain P s.c { s with t := q, a := s.a + m }
+      pure (some r)
+    else pure none
+
+/-- **The sixteenth meeting**: the application built, its head form made and kept, the node written at the place; the recursor's own node there where nothing can be
+kept. Not in the eager tower, not in a block, not while another form is being made. -/
+def rHotMake (s : MS) (m i : Nat) : RM Unit := do
+  if s.mode = 1 then pure () else
+  if (← get).hm.w.headOn ≠ 0 then pure () else
+  if P.eager || !P.fe.ovl.isEmpty then pure () else
+  if (s.A.nodesUp s.a m).contains 0 then putHotV i s.t else
+  let p ← P.C.apps s.t (s.A.nodesUp s.a m)
+  let σ ← get
+  if σ.store.lbr p ≠ 0 ∨ σ.store.hasFV p = true then putHotV i s.t else
+  match ← P.C.head p P.d (s.sb - (s.a + m)) with
+  | none => putHotV i s.t
+  | some q => do
+    putHotV i p
+    P.C.keepHead p q
+
+def hotMajor : Nat := 255
+
+/-- **Has this application been met before?** Asked where arguments wait behind a major that is a number. `none`: the step goes its own way. -/
+def rHot (s : MS) (mI : Nat) : RM (Option Next) := do
+  if s.sb - s.a ≤ mI + 1 ∨ hotMajor ≠ 9 then pure none else
+  let d := s.A.h (s.a + mI)
+  if d = 0 then pure none else
+  match ← Red.view d with
+  | .natLit _ =>
+    if mI = 0 then pure none else
+    let n := hotSum (s.A.h (s.a + mI - 1)) d
+    let w := ((← get).hm.hot.getD (hotIx n) 0#64).toNat
+    if w % 2 ^ 32 ≠ n % 2 ^ 32 then do
+      putHot (hotIx n) (hotW n 1)
+      pure none
+    else if w / 2 ^ 32 < 15 then do
+      putHotV (hotIx n) (w / 2 ^ 32 + 1)
+      pure none
+    else if w / 2 ^ 32 = 15 then do
+      rHotMake P s (mI + 1) (hotIx n)
+      pure none
+    else rHotHit P s (mI + 1) (w / 2 ^ 32)
+  | _ => pure none
+
+/-- The recursor's own way: the major built, the rule. -/
+def rRecY (s : MS) (c us : Handle) (cv : CValH) (mI rP : Nat) (isK : Bool) (rules : List RecRuleH) : RM Next := do
+  let ci : CInfoH := .recInfo cv mI rP isK rules
+  let (x, A) ← P.C.force s.A (s.a + mI)
+  let s := { s with A := A }
+  match ← P.C.iota P.d c s.t ci x with
+  | .no => pure (.stop, s)
+  | .ask => rRecOld P s c us ci (mI + 1)
+  | .fire body major nf =>
+    if (← lbrM major) ≠ 0 then rRecOld P s c us ci (mI + 1)
+    else rFire s (mI + 1) (min rP (mI + 1)) body major nf
+
 /-- **R7: a recursor.** -/
 def rRec (s : MS) (c us : Handle) (cv : CValH) (mI rP : Nat) (isK : Bool) (rules : List RecRuleH) : RM Next := do
   if (← Red.lsLen us) ≠ cv.lps.length then pure (.stop, s)
   else if s.sb - s.a < mI + 1 then pure (.stop, s)
   else do
-    let ci : CInfoH := .recInfo cv mI rP isK rules
-    let (x, A) ← P.C.force s.A (s.a + mI)
-    let s := { s with A := A }
-    match ← P.C.iota P.d c us ci x with
-    | .no => pure (.stop, s)
-    | .ask => rRecOld P s c us ci (mI + 1)
-    | .fire body major nf =>
-      if (← lbrM major) ≠ 0 then rRecOld P s c us ci (mI + 1)
-      else rFire s (mI + 1) (min rP (mI + 1)) body major nf
+    match ← rHot P s mI with
+    | some r => pure r
+    | none => rRecY P s c us cv mI rP isK rules
 
 /-- **R5: the constant's record chooses.** -/
 def rClink (s : MS) : RM Next := do
@@ -438,25 +688,29 @@ def ctorField (fe : EnvV) (S : Handle) (i : Nat) (c us : Handle) (n : Nat) : RM 
     else pure none
   | _, _, _ => pure none
 
-/-- The structure as it stands: a variable is followed into its slot, a record without levels to come entered; one with levels gets them first, written back. -/
-def followVar (A : Area) (s₀ : Handle) (e₀ : Nat) (x : Handle) (e : Nat) : RM (Area × Handle × Nat) := do
+def followVar (A : Area) (s₀ : Handle) (e₀ : Nat) (x : Handle) (e : Nat) : RM (Area × Handle × Nat × Bool) := do
   match ← Red.view x with
   | .bvar j =>
     let i := e - 1 - j
-    if A.h i ≠ 0 then pure (A, A.h i, e) else
+    if A.h i ≠ 0 then pure (A, A.h i, e₀, true) else
     let o := A.p i
-    if A.rh o ≠ 0 then pure (A, A.rh o, e)
+    if A.rh o ≠ 0 then pure (A, A.rh o, e₀, true)
     else if A.rl o ≠ 0 then do
       let v ← P.C.lv (A.rt o) (A.rl o)
       followVar ((A.setR o 0 v).setR o 3 0) s₀ e₀ s₀ e₀
     else followVar A s₀ e₀ (A.rt o) (Area.ix (A.rtop o))
-  | _ => pure (A, x, e)
+  | _ => pure (A, x, e, false)
 partial_fixpoint
 
-/-- An open projection: the constructor's argument under the structure's own environment, or the projection built and asked as a whole. -/
-def rProjOpen (s : MS) (S : Handle) (i : Nat) (x : Handle) : RM Next := do
-  let (A, y, e) ← followVar P s.A x s.e x s.e
-  let s := { s with A := A }
+/-- `whnf_core`'s answer for the projection `s.t`: itself, or the next head, a step. -/
+def rPkAns (s : MS) (v : Handle) : RM Next := do
+  if v = s.t then pure (.stop, s)
+  else if s.c = 0 then pure (.handT, { s with t := v })
+  else rEnter { s with t := v, c := s.c - 1 }
+
+/-- An open projection behind its structure `y` under the top `e`: the constructor's argument under the structure's own environment, or the projection built and
+asked as a whole. -/
+def rOpenRest (s : MS) (S : Handle) (i : Nat) (y : Handle) (e : Nat) : RM Next := do
   let build : RM Next := do
     let (v, A) ← P.C.inst s.A s.t s.e
     pure (.pk, { s with A := A, t := v })
@@ -472,11 +726,15 @@ def rProjOpen (s : MS) (S : Handle) (i : Nat) (x : Handle) : RM Next := do
     | none => build
   | _ => build
 
-/-- `whnf_core`'s answer for the projection `s.t`: itself, or the next head, a step. -/
-def rPkAns (s : MS) (v : Handle) : RM Next := do
-  if v = s.t then pure (.stop, s)
-  else if s.c = 0 then pure (.handT, { s with t := v })
-  else rEnter { s with t := v, c := s.c - 1 }
+/-- An open projection. A structure that is a node already: the projection of it is built and its kept answer asked first. -/
+def rProjOpen (s : MS) (S : Handle) (i : Nat) (x : Handle) : RM Next := do
+  let (A, y, e, b) ← followVar P s.A x s.e x s.e
+  if b then do
+    let t ← mkProjH S i y
+    match ← whnfCoreLookupH P.fe P.eager false t with
+    | some v => rPkAns { s with A := A, t := t } v
+    | none => rOpenRest P { s with A := A, t := t } S i y e
+  else rOpenRest P { s with A := A } S i y e
 
 /-- The structure is worth a frame: a constant with a kept value at its head, or a projection. -/
 def pkHead (x : Handle) : RM Bool := do
@@ -504,12 +762,6 @@ def rPk (s : MS) : RM Next := do
   | _ => throw .exhausted
 
 /-! ## R12, R13: a constructor that is asked for a field; a frame's end -/
-
-/-- The projection of the last frame. -/
-def frameK (s : MS) : RM (Handle × Nat × Handle) := do
-  match ← Red.view (s.A.fK s.mode) with
-  | .proj S i x => pure (S, i, x)
-  | _ => throw .exhausted
 
 /-- The waiting state again: its arguments, its frame; the records made since are free. -/
 def unframe (s : MS) (t : Handle) : MS :=
@@ -586,7 +838,7 @@ def rFrStop (s : MS) : RM Next := do
 
 /-- A new round: no arguments, no record, the counters full. -/
 def rRound (s : MS) : MS :=
-  { s with A := { s.A with nx := Area.recLo }, e := Area.nSlots, a := Area.nSlots, sb := Area.nSlots, c := 4096, u := 4096, n := s.n - 32768 }
+  { s with A := { s.A with nx := Area.recLo }, e := Area.nSlots, a := Area.nSlots, sb := Area.nSlots, c := 4096, u := 4096, n := s.n - 65537 }
 
 /-- The next argument, built, put on the head, both ends alike; `none`: no argument left. -/
 def rGive (s : MS) : RM (Option MS) := do
@@ -598,18 +850,25 @@ def rGive (s : MS) : RM (Option MS) := do
 def rOld (s : MS) : RM Next := do
   if s.n = 0 then throw .exhausted else
   let s := { s with n := s.n - 1 }
+  giveM
   let e₁ ← P.k.whnfCore false P.d s.t
   match ← reduceNatH P.k P.fe P.d e₁ with
-  | some v => if ← isLitH v then pure (.ret false, { s with t := v }) else pure (.again, { s with t := v })
+  | some v => do
+    takeM
+    if ← isLitH v then pure (.ret false, { s with t := v }) else pure (.again, { s with t := v })
   | none =>
     match ← unfoldDefinitionH P.fe e₁ with
-    | some v => pure (.again, { s with t := v })
-    | none => pure (.ret false, { s with t := e₁ })
+    | some v => do
+      takeM
+      pure (.again, { s with t := v })
+    | none => do
+      takeM
+      pure (.ret false, { s with t := e₁ })
 
 /-- **One way from a label to the next.** (`ret`, `frHand`: the loop's own.) -/
 def wmStep (l : Lab) (s : MS) : RM Next := do
   match l with
-  | .round => if s.n < 32768 then throw .exhausted else pure (.disp, rRound s)
+  | .round => if s.n < 65537 then throw .exhausted else pure (.disp, rRound s)
   | .disp =>
     match ← Red.view s.t with
     | .app f x => rApp P s f x
@@ -646,17 +905,19 @@ def wmStep (l : Lab) (s : MS) : RM Next := do
     | some s' => pure (.handT, s')
     | none =>
       if s.mode = 1 then do
+        giveAM
         let r ← P.k.whnfCore true P.d s.t
+        takeAM
         pure (.ret false, { s with t := r })
       else if s.mode = 0 then pure (.old, s) else pure (.frHand, s)
   | .old => rOld P s
-  | .again => if (← lbrM s.t) = 0 then pure (.round, s) else pure (.old, s)
+  | .again => if (← lbrM s.t) = 0 then pure (.round, { s with e0 := 0 }) else pure (.old, { s with e0 := 0 })
   | .frStop => rFrStop P s
   | .frHand => throw .exhausted
   | .ret _ => throw .exhausted
 
 /-- The start, before the first round: the term `t`, closed, over the words `A`. -/
-def wmStart (A : Area) (t : Handle) : MS := { A := A, t := t, e := 0, a := 0, sb := 0, c := 0, u := 0, mode := 0 }
+def wmStart (A : Area) (t : Handle) : MS := { A := A, t := t, e := 0, a := 0, sb := 0, c := 0, u := 0, mode := 0, e0 := t }
 
 end Steps
 
@@ -702,7 +963,7 @@ def wmProjH (P : WmP) (pe S : Handle) (i : Nat) : RM (Option Handle) := do
       match ← Red.view h with
       | .const .. =>
         if (← keptVal h).isSome then go else
-        match ← projLazyH P.fe P.eager S i pe with
+        match ← projLazyOH P.C.lr P.fe P.eager S i pe with
         | some v => pure (some v)
         | none => go
       | _ => go
@@ -794,7 +1055,7 @@ theorem wmProjH_eq (P : WmP) (pe S : Handle) (i : Nat) : wmProjH P pe S i = (do
         match ← Red.view h with
         | .const .. =>
           if (← keptVal h).isSome then pjGo P pe S i else
-          match ← projLazyH P.fe P.eager S i pe with
+          match ← projLazyOH P.C.lr P.fe P.eager S i pe with
           | some v => pure (some v)
           | none => pjGo P pe S i
         | _ => pjGo P pe S i

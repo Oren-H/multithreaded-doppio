@@ -78,11 +78,6 @@ def faSig [XHost] (nd : Nat) : ISig Cx Unit where
   xcells x := x.cells
   need := nd
 
-/-- **THE CONTRACT OF `ib_class_fields_agree`** (stack `nd`): `classFieldsAgree mode fe p formerTys ms fvs es 0
-kinds` at the tier's context and the call's view `fe`. -/
-def fieldsAgreeC [XHost] (nd : Nat) : Contract (IArgs T Cx) :=
-  ibC T (faSig nd) (fun x fe => @classFieldsAgree RState T.I x.mode fe x.p x.formerTys x.ms x.fvs x.es 0 x.kinds)
-
 /-! ## `ib_class_nodes_agree` -/
 
 /-- The ghost of a call of `ib_class_nodes_agree`: the CX, the TMAJ at `mt` (`M`, its words `tm`), the telescope
@@ -113,12 +108,6 @@ def naSig [XHost] (nd : Nat) : ISig Na Unit where
   res _ _ _ := True
   xcells x := x.c.cells ∗ TmajROw x.mt x.M x.tm ∗ HsRO x.L x.tele
   need := nd
-
-/-- **THE CONTRACT OF `ib_class_nodes_agree`** (stack `nd`): `classNodesAgree mode fe p formerTys M tele leaf fvs
-i es` at the tier's context and the call's view `fe`. -/
-def nodesAgreeC [XHost] (nd : Nat) : Contract (IArgs T Na) :=
-  ibC T (naSig nd) (fun x fe =>
-    @classNodesAgree RState T.I x.c.mode fe x.c.p x.c.formerTys x.M x.tele x.leaf x.c.fvs x.i x.c.es)
 
 end ConLecheX86.Prove.F11.G4T.FieldsAgree
 

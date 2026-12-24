@@ -58,17 +58,14 @@ def applyC (V : Tables) (entry : PState → Nat → R → Except Exit PState) (r
   acc x t := StoreAcc t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ V.acc t.regs.r14.toBitVec x.vi ∧
     IdAcc x.ids
 
-/-- The equation lemma of `applyC` is made here, once, so that two modules that unfold `applyC` can be imported
-together (each would otherwise make its own copy of `applyC.eq_1`). -/
-example : True := by have := @applyC.eq_1; trivial
-
 /-! ## Lean-level facts of the maps -/
 
 /-- The machine's write of the next entry. -/
 theorem MapOK.push {a : Array Handle} {m : MapImg} {n cap : Nat} (h : MapOK a m n cap) (hn : n < cap)
     {v : BitVec 32} {hh : Handle} (hv : v.toNat = hh) :
     MapOK (a.push hh) ⟨m.base, m.cells.set n v⟩ (n + 1) cap := by
-  refine ⟨by rw [Array.size_push, h.size], by rw [List.length_set, h.len], hn, ?_⟩
+  refine ⟨by rw [Array.size_push, h.size], by rw [List.length_set]; exact h.len, hn, ?_, fun k hk => by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]; exact h.zero k (by omega)⟩
   intro k hk
   rw [Array.size_push] at hk
   have hsz := h.size
@@ -115,14 +112,6 @@ theorem ImgOK.pushE {p : PState} {img : StoreImg} {ids : IdImg} (hok : ImgOK p i
   ⟨hok', hok.nm, hok.lv, hok.ex.push hn hv, hok.cap, AllDec.extN hx hok.nmDec, AllDec.extL hx hok.lvDec,
     AllDec.push (AllDec.extE hx hok.exDec) hh⟩
 
-theorem ImgOK.pushL {p : PState} {img : StoreImg} {ids : IdImg} (hok : ImgOK p img ids) {st' : Store}
-    {img' : StoreImg} (hx : Store.Ext p.st st') (hok' : StoreImgOK st' img') {h : Handle}
-    (hh : (st'.decodeL h).isSome) (hn : ids.nl < ids.cap) {v : BitVec 32} (hv : v.toNat = h) :
-    ImgOK { p with st := st', levels := p.levels.push h } img'
-      { ids with lv := ⟨ids.lv.base, ids.lv.cells.set ids.nl v⟩, nl := ids.nl + 1 } :=
-  ⟨hok', hok.nm, hok.lv.push hn hv, hok.ex, hok.cap, AllDec.extN hx hok.nmDec,
-    AllDec.push (AllDec.extL hx hok.lvDec) hh, AllDec.extE hx hok.exDec⟩
-
 /-- **A name entry made**: the same for the name map. -/
 theorem ImgOK.pushN {p : PState} {img : StoreImg} {ids : IdImg} (hok : ImgOK p img ids) {st' : Store}
     {img' : StoreImg} (hx : Store.Ext p.st st') (hok' : StoreImgOK st' img') {h : Handle}
@@ -131,17 +120,6 @@ theorem ImgOK.pushN {p : PState} {img : StoreImg} {ids : IdImg} (hok : ImgOK p i
       { ids with nm := ⟨ids.nm.base, ids.nm.cells.set ids.nn v⟩, nn := ids.nn + 1 } :=
   ⟨hok', hok.nm.push hn hv, hok.lv, hok.ex, hok.cap, AllDec.push (AllDec.extN hx hok.nmDec) hh,
     AllDec.extL hx hok.lvDec, AllDec.extE hx hok.exDec⟩
-
-/-- A cell of a map read at a register's index, as the handle it holds. -/
-theorem MapOK.cell_at {a : Array Handle} {m : MapImg} {n cap : Nat} (h : MapOK a m n cap) (hcap : cap ≤ 2 ^ 32)
-    {r : BitVec 64} {j : Nat} (hr : r.toNat = j) (hj : j < a.size) :
-    (BitVec.setWidth 64 (m.cells.getD ((r * 4#64).toNat / 4) 0#32)).toNat = a[j] := by
-  have hs := h.size
-  have hle := h.le
-  have i1 : (r * 4#64).toNat / 4 = j := by
-    rw [BitVec.toNat_mul]; simp only [BitVec.toNat_ofNat]; omega
-  rw [i1, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (m.cells.getD j 0#32).isLt; omega)]
-  exact h.cell j hj
 
 /-! ## Opening a callee's post and ending a run -/
 
@@ -163,14 +141,6 @@ theorem wpS_open2 {α β : Type} {p : Program} {Q : MachineData → Prop} {E : I
     wpS p Q E s (Satisfies (A ∗ B ∗ ((∃∗ a, ∃∗ b, ⌜φ a b⌝ ∗ C a b) ∗ F))) :=
   fun m hm => let ⟨a, b, hφ, hm'⟩ := sat_open2 hm; h a b hφ m hm'
 
-/-- An end of an applier at an exit, the caller's frame kept. -/
-theorem out_end {entry : PState → Nat → R → Except Exit PState} {regs : R → MachineData → Prop} {d : Nat}
-    {x : Args V R} {F : SepProp} {ra : Int64} {t st : MachineData} {a : Int64}
-    (ha : GiveUp a) (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false)
-    (hkept : Kept t st) (hm : st.dmem ⊨ anyHeap ∗ F) :
-    (applyC V entry regs).Outcome d x F ra t ⟨st, a⟩ :=
-  Or.inr ⟨⟨ha, h14, h15, hdf, hkept⟩, hm⟩
-
 omit [XHost] in
 /-- Every part but the frame `R` is dropped into `anyHeap`. -/
 theorem any_frame {A R : SepProp} {m : Mem 64} (hm : m ⊨ A ∗ R) : m ⊨ anyHeap ∗ R :=
@@ -180,24 +150,6 @@ omit [XHost] in
 /-- Three parts before the frame are dropped into `anyHeap`. -/
 theorem drop3 {A B C R : SepProp} {m : Mem 64} (hm : m ⊨ A ∗ (B ∗ (C ∗ R))) : m ⊨ anyHeap ∗ R := by
   rw [← sepConj_assoc, ← sepConj_assoc] at hm; exact any_frame hm
-
-/-- A return of an applier: what the contract's outcome asks, from the new state's image and the memory. -/
-theorem out_ret {entry : PState → Nat → R → Except Exit PState} {regs : R → MachineData → Prop} {d : Nat}
-    (hd : d ≤ 2 ^ 64) {x : Args V R} {F : SepProp} {ra : Int64} {t st : MachineData}
-    (p' : PState) (img' : StoreImg) (vi' : V.Img) (ids' : IdImg)
-    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : entry x.p x.i x.r = .ok p' ∧ ImgOK p' img' ids' ∧ V.ok p'.st img' vi' ∧ Grow x.img img' ∧
-      StoreAcc t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∧ V.acc t.regs.r14.toBitVec vi' ∧ IdAcc ids')
-    (hm : st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 d) d ∗
-      ((StoreCells t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗
-        (V.cells t.regs.r14.toBitVec vi' ∗ IdCells t.regs.r14.toBitVec ids')) ∗ F)) :
-    (applyC V entry regs).Outcome d x F ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem hd
-  refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left ?_))) hm
-  exact Entails.sepExists_right p' (Entails.sepExists_right img' (Entails.sepExists_right vi'
-    (Entails.sepExists_right ids' (SepProp.pure_intro hres))))
 
 omit [XHost] in
 /-- One part next to `anyHeap` is absorbed into it. -/

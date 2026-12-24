@@ -20,7 +20,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Store.StoreTables2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Compose.Bridge.FrontTM
+import ConLecheX86.Prove.View.WholeM
+import ConLecheX86.Prove.F0.LayoutMap
 import ConLecheX86.F2.Compose.Bridge.LimbT
 import ConLecheX86.F2.Prove.F10.BiInit.Whole
 import ConLecheX86.F2.Compose.Bridge.FrontT
@@ -36,7 +37,6 @@ open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Prove.Store
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs BiMakers0)
 open ConLecheX86.F2.Prove.F10.FrMain (frV)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
-open ConLecheX86.Compose.Bridge (limbT_keep mkVC_limbT)
 open ConLecheX86.F2.Compose.Bridge (limbT)
 
 namespace ConLecheX86.F2.Compose.Bridge.FrontTM

@@ -449,9 +449,6 @@ structure LawsEd (P : Ph T) (a : IArgs T GA) (nd : Nds) where
   c3 : a.a.rd.recCls.length = a.a.p.recs.length
   c1 : ∀ c ∈ a.a.rd.recCls, c < nCls T a
   recs_live : ∀ rc ∈ a.a.p.recs, G2.CVLiveN a.σ.store rc.cvR
-  /-- The input classes live at the entry (`GenLive`'s `TmLiveG`), each with fewer than `2 ^ 32` constructors
-  (`GenIn`'s `GRd` → `GMs` → `GTm`: `TmOK.nctors`, the u32 `TMAJ_NCTORS`). With `CtorsLink` they give P7's
-  `RkA.regs` C4 and the `TmLiveG` of MS' at segment E. -/
   ms_live : ∀ M ∈ a.a.ms, TmLiveG a.σ.store M ∧ M.ctors.length < 2 ^ 32
   /-- The table's entries live at the entry (`GenLive`'s `NfLive`): MS' takes its `nfs` from them (`CtorsLink`). -/
   tbl_live : ∀ e ∈ a.a.tbl, NfLive a.σ.store e

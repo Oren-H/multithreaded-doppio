@@ -140,7 +140,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool)
       exact this
     · show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    · intro s2 b aws' hb hrax2 hl' hm' hs' hlive'
+    · intro s2 aws' hb hl' hm' hs' hlive'
       have haok' := AOK.trans haok hl' hm' hs' hlive'
       have hrdT : BitVec.setWidth 8 (x.us.getD x.h 0#32) = BitVec.ofNat 8 (tagOf v) := rd_tag2 har hv
       simp only [LpCells, F3]
@@ -162,18 +162,18 @@ theorem r_miss {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool)
         simp only [Mem3, LpCells]
         rw [← hsp, ← hsaved.2.1, ← hsaved.2.2.2.1, ← h14s, ← h15s, ← h12s, ← hrcx]
         xsep hm
-      cases b
-      · have hr0 : s2.regs.rax.toBitVec = 0#64 := hrax2
-        have hans : ans x.h = some false := by rw [hstep, hb]; rfl
+      rcases hb.split with ⟨hr0, hb⟩ | ⟨hr1, hb⟩
+      · have hr0 : s2.regs.rax.toBitVec = 0#64 := hr0
+        have hans : LpNo ans x.h s2.regs := hb.imp_left fun hb => by rw [hstep, hb]; rfl
         xrun hk
         all_goals try simp only [hdis] at *
         all_goals try (exfalso; have h : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
                        rw [hr0] at h; exact absurd h (by decide))
         xend
-        exact lp_ret3 (aws := aws') (b := false) (by rw [← hspN]; omega)
+        exact lp_retA3 (aws := aws') (by rw [← hspN]; omega)
           (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept
-          haok' hans hr0 (hmem3 m hm)
-      · have hr1 : s2.regs.rax.toBitVec = 1#64 := hrax2
+          haok' (LpNo.ans hans hr0) (hmem3 m hm)
+      · have hr1 : s2.regs.rax.toBitVec = 1#64 := hr1
         xrun hk
         all_goals try simp only [hdis] at *
         all_goals try (exfalso; have h : BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 := by assumption
@@ -198,14 +198,37 @@ theorem r_miss {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool)
     · intro ra' a' s' hg ha hm'
       exact Runs.done (Or.inl (Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hg hsaved.2.2.2.2.1
         hsaved.2.2.2.2.2 hkept, ha⟩, anyF3 hm'⟩))
+  · xend
+    exact lp_retA0 (aws := x.aws) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept haok (.inr ⟨rfl, rfl⟩) (by
+      simp only [Mem0, LpCells]
+      rw [← h14s, ← h15s, ← h12s, ← hsp, memRegion_zero, hsplit]; xsep hm)
   · obtain ⟨us, rfl⟩ := tag21 (htk 21 (by decide) (by assumption))
     have hlen := (ls_len hwf.toWF har hv).2
-    xcut (.lloop us 0 x.aws)
-    · exact ⟨hfr3 _ rfl rfl rfl rfl rfl rfl hdf hkept, hent, hv, hlp, trivial, Nat.zero_le _,
-        fun _ h => absurd h (Nat.not_lt_zero _), haok⟩
-    · simp only [Mem3, LpCells]
+    have hh3 : s.regs.rdi.toBitVec.toNat + 3 < x.us.length := by
+      rw [hdis]
+      have hwds : (Node.ls us).units = 2 * (2 + (us.length + 1) / 2) := rfl
+      have := hlive.2.1
+      rw [hwds] at this
+      simp only [Handle] at *; omega
+    have hmemL : ∀ m, m ⊨ ((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.us) ∗
+        ConLecheX86.Prove.F9.pointsToWords32RO s.regs.r12.toBitVec x.pv ∗ ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗
+        ((s.regs.r14.toBitVec + 532#64) ↦₃₂ x.gen) ∗ (x.A ↦₆₄* x.aws) ∗
+        memRegion x.lo ((s.regs.rsp.toBitVec - 24#64).toNat - x.lo.toNat)) ∗
+        ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.r13.toBitVec) ∗ ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
+        (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.rcx.toBitVec) ∗ R →
+        m ⊨ Mem3 x R ra t x.aws := by
+      intro m hm
+      simp only [Mem3, LpCells]
       rw [← hsp, ← hsaved.2.1, ← hsaved.2.2.2.1, ← h14s, ← h15s, ← h12s, ← hrcx]
       xsep hm
-    · omega
+    xrun hk
+    · xcut (.lloop us 0 x.aws)
+      · exact ⟨hfr3 _ rfl rfl rfl rfl rfl rfl hdf hkept, hent, hv, hlp, trivial, Nat.zero_le _,
+          fun _ h => absurd h (Nat.not_lt_zero _), haok⟩
+      · exact hmemL m (by xsep hm)
+      · omega
+    · xend
+      exact lp_retA3 (aws := x.aws) (by rw [← hspN]; omega)
+        (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept haok (.inr ⟨rfl, rfl⟩) (hmemL m (by xsep hm))
 
 end ConLecheX86.F2.Prove.F9.Lp

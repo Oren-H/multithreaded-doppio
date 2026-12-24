@@ -92,14 +92,15 @@ theorem lazy_unknown2 {v : LazyResH} {σ : RState} {s : MachineData} (h : resLaz
 /-- The cuts of `defeq_lazy`: the entry and the inner labels, each with the model state `σ`, the image `xi`, the fuel
 `φ`, the frame's cell of the second side `bw` and of the depth `dw` as its ghost; from `pz2` on also the first side's
 cheap `whnf_core` answer, from `q2` on the pair of handles at the cut. `restart` has the first side's full answer in the
-frame's answer cell `sw`. The cuts `sq1n`, `spi0`, `spz1c`, `spz2` are those of the path on which both sides are known to
-be applications. -/
+frame's answer cell `sw`. The cuts `sq1n`, `sha`, `spi0`, `spz1c`, `spz2` are those of the path on which both sides are known to
+be applications: `sha` is a round of the walk to the first side's head, at the application `c`; from there to `spi0` the head stands in the frame (`hw`). -/
 inductive Cut (V : KView) where
   | entry
   | q1n (σ : RState) (xi : KImg V) (φ : Nat) (bw : BitVec 32) (dw : BitVec 64)
   | sq1n (σ : RState) (xi : KImg V) (φ : Nat) (bw : BitVec 32) (dw : BitVec 64)
+  | sha (σ : RState) (xi : KImg V) (φ : Nat) (c : Handle) (bw : BitVec 32) (dw : BitVec 64)
   | pi0 (σ : RState) (xi : KImg V) (φ : Nat) (bw : BitVec 32) (dw : BitVec 64)
-  | spi0 (σ : RState) (xi : KImg V) (φ : Nat) (bw : BitVec 32) (dw : BitVec 64)
+  | spi0 (σ : RState) (xi : KImg V) (φ : Nat) (hw bw : BitVec 32) (dw : BitVec 64)
   | pz1c (σ : RState) (xi : KImg V) (φ : Nat) (bw : BitVec 32) (dw : BitVec 64)
   | spz1c (σ : RState) (xi : KImg V) (φ : Nat) (bw : BitVec 32) (dw : BitVec 64)
   | pz2 (σ : RState) (xi : KImg V) (φ : Nat) (a : Handle) (bw : BitVec 32) (dw : BitVec 64)
@@ -149,6 +150,13 @@ def InMemB (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (xi : 
   FrameB ra t b bw dw ∗
     ((KCells V x.S x.B xi ∗ KnotWords x.S x.lim φ x.e ∗ memRegion x.lo (b.toNat - x.lo.toNat)) ∗ R)
 
+/-- The memory on the way from the first side's walk to `defeq_lazy__s_pi0`: the head `hw` in the frame. -/
+def InMemH (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (xi : KImg V) (φ : Nat) (hw bw : BitVec 32)
+    (dw : BitVec 64) (b : BitVec 64) : SepProp :=
+  (((b + 40#64) ↦₆₄ ra.toBitVec) ∗ ((b + 32#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (((b + 24#64) ↦₃₂ hw) ∗ memRegion (b + 28#64) 4) ∗
+    memRegion (b + 20#64) 4 ∗ memRegion (b + 16#64) 4 ∗ ((b + 8#64) ↦₆₄ dw) ∗ memRegion (b + 4#64) 4 ∗ (b ↦₃₂ bw)) ∗
+    ((KCells V x.S x.B xi ∗ KnotWords x.S x.lim φ x.e ∗ memRegion x.lo (b.toNat - x.lo.toNat)) ∗ R)
+
 /-- The memory at `defeq_lazy__restart`: the answer cell holds `sw`. -/
 def InMemR (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (xi : KImg V) (φ : Nat) (sw bw : BitVec 32)
     (dw : BitVec 64) (b : BitVec 64) : SepProp :=
@@ -161,6 +169,7 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
     | .entry => "defeq_lazy"
     | .q1n .. => "defeq_lazy__q1n"
     | .sq1n .. => "defeq_lazy__s_q1n"
+    | .sha .. => "defeq_lazy__s_ha"
     | .pi0 .. => "defeq_lazy__pi0"
     | .spi0 .. => "defeq_lazy__s_pi0"
     | .pz1c .. => "defeq_lazy__pz1_c"
@@ -189,12 +198,18 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
           x.a.d x.a.a x.a.b σ ∧
         s.regs.rbx.toBitVec.toNat = x.a.a ∧ bw.toNat = x.a.b ∧
         IsApp σ x.a.a ∧ IsApp σ x.a.b ∧ x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat + 40
+    | .sha σ xi φ c bw dw => fun s => InPre V n x t σ xi φ dw s ∧
+        LzM V K PI LDS LR n x x.σ = st1 x.e (K x.fe n x.e) x.fe (PI (K x.fe n x.e) x.fe) (LDS x.e (K x.fe n x.e) x.fe) (LR x.e (K x.fe n x.e) x.fe)
+          x.a.d x.a.a x.a.b σ ∧
+        s.regs.rbx.toBitVec.toNat = x.a.a ∧ bw.toNat = x.a.b ∧
+        IsApp σ x.a.a ∧ IsApp σ x.a.b ∧ x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat + 40 ∧
+        s.regs.rdi.toBitVec.toNat = c ∧ IsApp σ c ∧ Red.appFnS σ.store x.a.a = Red.appFnS σ.store c
     | .pi0 σ xi φ bw dw => fun s => InPre V n x t σ xi φ dw s ∧
         LzM V K PI LDS LR n x x.σ = st2 x.e (K x.fe n x.e) x.fe (LDS x.e (K x.fe n x.e) x.fe) (LR x.e (K x.fe n x.e) x.fe) x.a.d x.a.a x.a.b σ ∧
         s.regs.rbx.toBitVec.toNat = x.a.a ∧ bw.toNat = x.a.b ∧ LiveE σ.store x.a.a ∧ LiveE σ.store x.a.b
-    | .spi0 σ xi φ bw dw => fun s => InPre V n x t σ xi φ dw s ∧
+    | .spi0 σ xi φ hw bw dw => fun s => InPre V n x t σ xi φ dw s ∧
         LzM V K PI LDS LR n x x.σ = st2 x.e (K x.fe n x.e) x.fe (LDS x.e (K x.fe n x.e) x.fe) (LR x.e (K x.fe n x.e) x.fe) x.a.d x.a.a x.a.b σ ∧
-        s.regs.rbx.toBitVec.toNat = x.a.a ∧ bw.toNat = x.a.b ∧ IsApp σ x.a.a ∧ IsApp σ x.a.b
+        s.regs.rbx.toBitVec.toNat = x.a.a ∧ bw.toNat = x.a.b ∧ IsApp σ x.a.a ∧ IsApp σ x.a.b ∧ Red.appFnS σ.store x.a.a = some hw.toNat
     | .pz1c σ xi φ bw dw => fun s => InPre V n x t σ xi φ dw s ∧
         LzM V K PI LDS LR n x x.σ = st2 x.e (K x.fe n x.e) x.fe (LDS x.e (K x.fe n x.e) x.fe) (LR x.e (K x.fe n x.e) x.fe) x.a.d x.a.a x.a.b σ ∧
         s.regs.rbx.toBitVec.toNat = x.a.a ∧ bw.toNat = x.a.b ∧ LiveE σ.store x.a.a ∧ LiveE σ.store x.a.b
@@ -248,7 +263,8 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
     | .q1n _ xi φ bw dw => fun s => SepProp.Satisfies (InMemB V x R ra t xi φ bw dw s.regs.rsp.toBitVec)
     | .sq1n _ xi φ bw dw => fun s => SepProp.Satisfies (InMemB V x R ra t xi φ bw dw s.regs.rsp.toBitVec)
     | .pi0 _ xi φ bw dw => fun s => SepProp.Satisfies (InMemB V x R ra t xi φ bw dw s.regs.rsp.toBitVec)
-    | .spi0 _ xi φ bw dw => fun s => SepProp.Satisfies (InMemB V x R ra t xi φ bw dw s.regs.rsp.toBitVec)
+    | .sha _ xi φ _ bw dw => fun s => SepProp.Satisfies (InMemB V x R ra t xi φ bw dw s.regs.rsp.toBitVec)
+    | .spi0 _ xi φ hw bw dw => fun s => SepProp.Satisfies (InMemH V x R ra t xi φ hw bw dw s.regs.rsp.toBitVec)
     | .pz1c _ xi φ bw dw => fun s => SepProp.Satisfies (InMemB V x R ra t xi φ bw dw s.regs.rsp.toBitVec)
     | .spz1c _ xi φ bw dw => fun s => SepProp.Satisfies (InMemB V x R ra t xi φ bw dw s.regs.rsp.toBitVec)
     | .pz2 _ xi φ _ bw dw => fun s => SepProp.Satisfies (InMemB V x R ra t xi φ bw dw s.regs.rsp.toBitVec)
@@ -263,8 +279,9 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
     | .restart _ xi φ _ _ sw bw dw => fun s => SepProp.Satisfies (InMemR V x R ra t xi φ sw bw dw s.regs.rsp.toBitVec)
     | .stuck _ xi φ _ _ bw dw => fun s => SepProp.Satisfies (InMemB V x R ra t xi φ bw dw s.regs.rsp.toBitVec)
   meas
-    | .entry => fun _ => 30
-    | .sq1n .. => fun _ => 21
+    | .entry => fun _ => 2 ^ 34
+    | .sq1n .. => fun _ => 2 ^ 33
+    | .sha _ _ _ c _ _ => fun _ => 21 + c
     | .q1n .. => fun _ => 20
     | .pi0 .. => fun _ => 19
     | .spi0 .. => fun _ => 18

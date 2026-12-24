@@ -18,10 +18,10 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St St.rs Outer DG CW IfaceWholeLaws IfaceWholeLawsR)
-open ConLecheX86.F2.Prove.F9.Arms (AArgs AArgsR RecK installC installCR InstallFresh InstallFreshR installCI)
+open ConLecheX86.F2.Prove.F9.Arms (AArgs AArgsR RecK installCR InstallFreshR installCI)
 open ConLecheX86.F2.Prove.F9.Arms.WholeM (armsWhole)
 open ConLecheX86.F2.Prove.Env.InstallV (installVC IVArgs)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Compose.Supply.InstCellsM (frameI pre_inst acc_inst post_inst_cells)
 

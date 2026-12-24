@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.F2.Prove.F11.Nest.Frame
 import ConLecheX86.Prove.F11.RoomTile
 import ConLecheX86.F2.Prove.F11.Nest.FrameNames
@@ -52,7 +53,6 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
@@ -486,9 +486,15 @@ variable [XHost] (T : TierI) (c : Nat)
 
 variable (nd f : Nat)
 
+/-- The placement of the block `ib_nest_frame__ctors` in the function's code. -/
+theorem code_ctors80 {k : Nat} (hk : XInfixAt fnIbNestFrame k) :
+    XInfixAt PosFileCode.b37 (k + PosFileCode.b31.length + PosFileCode.b32.length + PosFileCode.b33.length +
+      PosFileCode.b34.length + PosFileCode.b35.length + PosFileCode.b36.length) := by
+  unfold fnIbNestFrame at hk
+  iterate 3 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by simp only [List.length_append, Nat.add_assoc])
+
 set_option maxHeartbeats 16000000 in
-set_option profiler true in
-set_option profiler.threshold 3000 in
 theorem r_frl80 {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk : XInfixAt fnIbNestFrame k)
     (hc : c + 240 ≤ cStackSlack)
     (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
@@ -505,7 +511,7 @@ theorem r_frl80 {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk :
   obtain ⟨hS, hB, hal16, hneed, harea, hlimrsp, hslack, hφtop, hkaccx, hracc, hnsacc, hnsroom, hhi, hlive,
     hwf, -, -, hgnm, -⟩ := hcom
   have hnm : ∀ g ∈ x.a.grp, IsNameN x.σ.store g.1 := hgnm
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have h240 : x.lo.toNat + 240 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hsr, hsw⟩ : StackAt 240 t.regs.rsp.toBitVec := harea.guard h240
   have hRb : RdOK s.regs.rbp.toBitVec 240 := by
@@ -533,7 +539,23 @@ theorem r_frl80 {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk :
     have := x.lo.isLt; have := s.regs.rsp.toBitVec.isLt
     rw [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := s.regs.rsp.toBitVec.toNat - x.lo.toNat) (by omega)]
     omega
-  xrun hk
+  have hid := fun (_ : Unit) => (⟨hc, hal, hpb, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo, hkacc,
+    hext, hφ, hext_pk, hrt, hroom, hile, hnl, hmod, hw8, hw7, h12, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv,
+    hcom0, hS, hB, hal16, hneed, harea, hlimrsp, hslack, hφtop, hkaccx, hracc, hnsacc, hnsroom, hhi, hlive, hwf,
+    hgnm, hnm, hsl, h240, hsr, hsw, hkn, hkc, hkv, hkd, hkr, hgl, hge, hgr, hgsz, htl, hrsp, hlo2⟩ : _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear hc hal hpb hgc hsp hdf hkept h14 h15 hbx hbp h13 hrep hgeo hkacc hext hφ hext_pk hrt hroom hile hnl hmod hw8
+    hw7 h12 hw0 hw1 hw2 hw3 hw4 hsz hP2top hP2 henv hcom0 hS hB hal16 hneed harea hlimrsp hslack hφtop hkaccx hracc
+    hnsacc hnsroom hhi hlive hwf hgnm hnm hsl h240 hsr hsw hkn hkc hkv hkd hkr hgl hge hgr hgsz htl hrsp hlo2
+  xstep 4
+  all_goals (refine match hid () with
+    | ⟨hc, hal, hpb, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo, hkacc, hext, hφ, hext_pk, hrt,
+      hroom, hile, hnl, hmod, hw8, hw7, h12, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv, hcom0, hS, hB, hal16,
+      hneed, harea, hlimrsp, hslack, hφtop, hkaccx, hracc, hnsacc, hnsroom, hhi, hlive, hwf, hgnm, hnm, hsl, h240,
+      hsr, hsw, hkn, hkc, hkv, hkd, hkr, hgl, hge, hgr, hgsz, htl, hrsp, hlo2⟩ => ?_; clear hid)
+  rotate_right 1
   ·
     rename_i hb8
     have hig : i < x.a.grp.length := by
@@ -577,7 +599,23 @@ theorem r_frl80 {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk :
       hmm (by xent)
     refine (show wpS _ _ _ _ (SepProp.Satisfies _) from ?_) mm hmm
     clear hmm
-    xrun hk
+    have hid := fun (_ : Unit) => (⟨hal, hpb, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo, hkacc,
+      hext, hφ, hext_pk, hrt, hroom, hile, hnl, hmod, hw8, hw7, h12, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2,
+      henv, hcom0, hS, hB, hal16, hneed, harea, hslack, hφtop, hracc, hhi, hnm, hsl, h240, hsr, hsw, hkn, hkc, hkv,
+      hkd, hkr, hgl, hge, hgr, hgsz, htl, hrsp, hlo2, hb8, hr12, hrtl, hr12n, hge_i, hlw, hRP2, hmm, hF0⟩ : _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+    clear hc hal hpb hgc hsp hdf hkept h14 h15 hbx hbp h13 hrep hgeo hkacc hext hφ hext_pk hrt hroom hile hnl hmod
+      hw8 hw7 h12 hw0 hw1 hw2 hw3 hw4 hsz hP2top hP2 henv hcom0 hS hB hal16 hneed harea hlimrsp hslack hφtop hkaccx
+      hracc hnsacc hnsroom hhi hlive hwf hgnm hnm hsl h240 hsr hsw hkn hkc hkv hkd hkr hgl hge hgr hgsz htl hrsp
+      hlo2 hb8 hr12 hrtl hr12n hge_i hlw hRP2 hmm hF0
+    xstep 11
+    all_goals (refine match hid () with
+      | ⟨hal, hpb, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo, hkacc, hext, hφ, hext_pk, hrt, hroom,
+        hile, hnl, hmod, hw8, hw7, h12, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv, hcom0, hS, hB, hal16,
+        hneed, harea, hslack, hφtop, hracc, hhi, hnm, hsl, h240, hsr, hsw, hkn, hkc, hkv, hkd, hkr, hgl, hge, hgr,
+        hgsz, htl, hrsp, hlo2, hb8, hr12, hrtl, hr12n, hge_i, hlw, hRP2, hmm, hF0⟩ => ?_; clear hid)
     have hrdi : (BitVec.setWidth 64 (BitVec.setWidth 32 (gw.getD i 0#64 >>> 32))).toNat = x.a.grp[i].2 := by
       have := hge_i.2
       simp only [hi32, BitVec.toNat_setWidth] at this ⊢
@@ -600,7 +638,7 @@ theorem r_frl80 {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk :
     case hacc =>
       refine ⟨?_, ?_⟩
       · simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-        rw [h15, hB]; exact RdOK.of_wr hkacc.1.2.1
+        rw [h15, hB]; exact hkacc.1.2.1
       · simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         rw [h14, hS]; exact roomAcc_mono80 hracc hrt hroom.le2
     case hstk =>
@@ -645,7 +683,25 @@ theorem r_frl80 {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk :
       have hW8 : ((w.set 7 (w.getD 7 0#64 + 8#64)).set 8
           ((w.set 7 (w.getD 7 0#64 + 8#64)).getD 8 0#64 - 1#64)).getD 8 0#64 = w.getD 8 0#64 - 1#64 := by
         rw [ConLecheX86.Prove.F11.Nest.getD_set_eq _ 8 _ (by rw [length_set]; omega), ConLecheX86.Prove.F11.Nest.getD_set_ne _ 7 8 _ (by decide)]
+      have hid := fun (_ : Unit) => (⟨hal, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo, hkacc, hext,
+        hφ, hext_pk, hrt, hroom, hile, hnl, hmod, hw8, hw7, h12, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv,
+        hcom0, hS, hB, hal16, hneed, harea, hslack, hφtop, hracc, hhi, hnm, hsl, h240, hkn, hkc, hkv, hkd, hkr, hgl,
+        hge, hgr, hgsz, htl, hrsp, hlo2, hb8, hr12, hrtl, hr12n, hge_i, hRP2, hF0, hrax1, hrdx1, hmm, hgrow, hpb1,
+        hrcx1, hbs32, htop', hW5, hW7, hW8⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _)
+      clear hal hpb hgc hsp hdf hkept h14 h15 hbx hbp h13 hrep hgeo hkacc hext hφ hext_pk hrt hroom hile hnl hmod
+        hw8 hw7 h12 hw0 hw1 hw2 hw3 hw4 hsz hP2top hP2 henv hcom0 hS hB hal16 hneed harea hslack hφtop hracc hhi hnm
+        hsl h240 hsr hsw hkn hkc hkv hkd hkr hgl hge hgr hgsz htl hrsp hlo2 hb8 hr12 hrtl hr12n hge_i hlw hRP2 hF0
+        hrdi hrax1 hrdx1 hmm hpb2 hgrow hpb1 hrcx1 hbs32 htop' hW5 hW7 hW8
       xrun hk
+      all_goals (refine match hid () with
+        | ⟨hal, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo, hkacc, hext, hφ, hext_pk, hrt, hroom,
+          hile, hnl, hmod, hw8, hw7, h12, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv, hcom0, hS, hB, hal16,
+          hneed, harea, hslack, hφtop, hracc, hhi, hnm, hsl, h240, hkn, hkc, hkv, hkd, hkr, hgl, hge, hgr, hgsz,
+          htl, hrsp, hlo2, hb8, hr12, hrtl, hr12n, hge_i, hRP2, hF0, hrax1, hrdx1, hmm, hgrow, hpb1, hrcx1, hbs32,
+          htop', hW5, hW7, hW8⟩ => ?_; clear hid)
       xcut (.frl (i + 1) σj xj φj (rtj + BitVec.ofNat 64 (round8 (4 * bs'.length)))
         ((w.set 7 (w.getD 7 0#64 + 8#64)).set 8 ((w.set 7 (w.getD 7 0#64 + 8#64)).getD 8 0#64 - 1#64))
         (nhs ++ [{ key := ⟨x.a.grp[i].1, x.a.key.lvls, x.a.key.ds⟩, base := x.a.hi, nIdx := bs'.length }]))
@@ -787,6 +843,26 @@ theorem r_frl80 {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk :
       all_goals (try simp only [Cut.meas]); omega
   ·
     rename_i hb8
+    have hbC := code_ctors80 hk
+    refine X86WP.Loop.exit_goto_at hbC (X86WP.Loop.label_head hbC rfl) rfl ?_
+    have hid := fun (_ : Unit) => (⟨hc, hal, hpb, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo, hkacc,
+      hext, hφ, hext_pk, hrt, hroom, hile, hnl, hmod, hw8, hw7, h12, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2,
+      henv, hcom0, hS, hB, hal16, hneed, harea, hlimrsp, hslack, hφtop, hkaccx, hracc, hnsacc, hnsroom, hhi, hlive,
+      hwf, hgnm, hnm, hsl, h240, hsr, hsw, hkn, hkc, hkv, hkd, hkr, hgl, hge, hgr, hgsz, htl, hrsp, hlo2, hb8, hbC⟩
+      : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+    clear hc hal hpb hgc hsp hdf hkept h14 h15 hbx hbp h13 hrep hgeo hkacc hext hφ hext_pk hrt hroom hile hnl hmod
+      hw8 hw7 h12 hw0 hw1 hw2 hw3 hw4 hsz hP2top hP2 henv hcom0 hS hB hal16 hneed harea hlimrsp hslack hφtop hkaccx
+      hracc hnsacc hnsroom hhi hlive hwf hgnm hnm hsl h240 hsr hsw hkn hkc hkv hkd hkr hgl hge hgr hgsz htl hrsp
+      hlo2 hb8 hbC
+    xstep 3
+    all_goals (refine match hid () with
+      | ⟨hc, hal, hpb, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo, hkacc, hext, hφ, hext_pk, hrt,
+        hroom, hile, hnl, hmod, hw8, hw7, h12, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv, hcom0, hS, hB,
+        hal16, hneed, harea, hlimrsp, hslack, hφtop, hkaccx, hracc, hnsacc, hnsroom, hhi, hlive, hwf, hgnm, hnm,
+        hsl, h240, hsr, hsw, hkn, hkc, hkv, hkd, hkr, hgl, hge, hgr, hgsz, htl, hrsp, hlo2, hb8,
+        hbC⟩ => ?_; clear hid)
     have hig : i = x.a.grp.length := by
       have h := congrArg BitVec.toNat hb8
       rw [hw8, BitVec.toNat_zero] at h
@@ -869,9 +945,51 @@ theorem r_frl80 {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk :
       refine (show wpS _ _ _ _ (SepProp.Satisfies _) from ?_) mm hmm
       clear hmm
       simp only [afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      xrun hk
+      have hid := fun (_ : Unit) => (⟨hc, hal, hpb, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo,
+        hkacc, hext, hφ, hext_pk, hrt, hroom, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv, hcom0, hS, hB, hal16,
+        hneed, harea, hlimrsp, hslack, hφtop, hkaccx, hracc, hnsacc, hnsroom, hhi, hlive, hwf, hgnm, hnm, hsl, h240,
+        hsr, hsw, hkn, hkc, hkv, hkd, hkr, hgl, hge, hgr, hgsz, htl, hrsp, hlo2, hb8, hbC, hile, hnl, hmod, hw8,
+        hw7, h12, hF0, hm1, hres1, hrep1, hgeo1, hacc1, hext1, hφ1, hext1_pk, hrt1, hroom1, hxp, hm1', hv32, hcty,
+        henv', hcw, hmm, hgw2⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      clear hc hal hpb hgc hsp hdf hkept h14 h15 hbx hbp h13 hrep hgeo hkacc hext hφ hext_pk hrt hroom hw0 hw1 hw2
+        hw3 hw4 hsz hP2top hP2 henv hcom0 hS hB hal16 hneed harea hlimrsp hslack hφtop hkaccx hracc hnsacc hnsroom
+        hhi hlive hwf hgnm hnm hsl h240 hsr hsw hkn hkc hkv hkd hkr hgl hge hgr hgsz htl hrsp hlo2 hb8 hbC hile hnl
+        hmod hw8 hw7 h12 hF0 hm1 hres1 hrep1 hgeo1 hacc1 hext1 hφ1 hext1_pk hrt1 hroom1 hxp hm1' hv32 hcty henv' hcw
+        hmm hgw2
+      xstep 2
+      all_goals (refine match hid () with
+        | ⟨hc, hal, hpb, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo, hkacc, hext, hφ, hext_pk, hrt,
+          hroom, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv, hcom0, hS, hB, hal16, hneed, harea, hlimrsp,
+          hslack, hφtop, hkaccx, hracc, hnsacc, hnsroom, hhi, hlive, hwf, hgnm, hnm, hsl, h240, hsr, hsw, hkn, hkc,
+          hkv, hkd, hkr, hgl, hge, hgr, hgsz, htl, hrsp, hlo2, hb8, hbC, hile, hnl, hmod, hw8, hw7, h12, hF0, hm1,
+          hres1, hrep1, hgeo1, hacc1, hext1, hφ1, hext1_pk, hrt1, hroom1, hxp, hm1', hv32, hcty, henv', hcw, hmm,
+          hgw2⟩ => ?_; clear hid)
       rw [ConLecheX86.Prove.F11.Nest.getD_set_ne w 6 3 s1.regs.rax.toBitVec (by decide)]
-      xrun hk
+      have hid := fun (_ : Unit) => (⟨hc, hal, hpb, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo,
+        hkacc, hext, hφ, hext_pk, hrt, hroom, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv, hcom0, hS, hB, hal16,
+        hneed, harea, hlimrsp, hslack, hφtop, hkaccx, hracc, hnsacc, hnsroom, hhi, hlive, hwf, hgnm, hnm, hsl, h240,
+        hsr, hsw, hkn, hkc, hkv, hkd, hkr, hgl, hge, hgr, hgsz, htl, hrsp, hlo2, hb8, hbC, hile, hnl, hmod, hw8,
+        hw7, h12, hF0, hm1, hres1, hrep1, hgeo1, hacc1, hext1, hφ1, hext1_pk, hrt1, hroom1, hxp, hm1', hv32, hcty,
+        henv', hcw, hmm, hgw2⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      clear hc hal hpb hgc hsp hdf hkept h14 h15 hbx hbp h13 hrep hgeo hkacc hext hφ hext_pk hrt hroom hw0 hw1 hw2
+        hw3 hw4 hsz hP2top hP2 henv hcom0 hS hB hal16 hneed harea hlimrsp hslack hφtop hkaccx hracc hnsacc hnsroom
+        hhi hlive hwf hgnm hnm hsl h240 hsr hsw hkn hkc hkv hkd hkr hgl hge hgr hgsz htl hrsp hlo2 hb8 hbC hile hnl
+        hmod hw8 hw7 h12 hF0 hm1 hres1 hrep1 hgeo1 hacc1 hext1 hφ1 hext1_pk hrt1 hroom1 hxp hm1' hv32 hcty henv' hcw
+        hmm hgw2
+      xstep 2
+      all_goals (refine match hid () with
+        | ⟨hc, hal, hpb, hgc, hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hrep, hgeo, hkacc, hext, hφ, hext_pk, hrt,
+          hroom, hw0, hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv, hcom0, hS, hB, hal16, hneed, harea, hlimrsp,
+          hslack, hφtop, hkaccx, hracc, hnsacc, hnsroom, hhi, hlive, hwf, hgnm, hnm, hsl, h240, hsr, hsw, hkn, hkc,
+          hkv, hkd, hkr, hgl, hge, hgr, hgsz, htl, hrsp, hlo2, hb8, hbC, hile, hnl, hmod, hw8, hw7, h12, hF0, hm1,
+          hres1, hrep1, hgeo1, hacc1, hext1, hφ1, hext1_pk, hrt1, hroom1, hxp, hm1', hv32, hcty, henv', hcw, hmm,
+          hgw2⟩ => ?_; clear hid)
       have h14S : s.regs.r14.toBitVec = x.S := by rw [h14]; exact hS
       have hcnt : (BitVec.ofNat 64 x.a.grp.length <<< (2 : Nat)).toNat = 4 * x.a.grp.length := by
         simp only [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq, Nat.pow_succ,
@@ -930,7 +1048,23 @@ theorem r_frl80 {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk :
           (round8_le80 hal1.1 h8) (round8_mod80 _)
         rw [← hrax2] at hroomA
         rw [← hrax2]
+        have hid := fun (_ : Unit) => (⟨hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hgeo, hext, hφ, hext_pk, hrt, hw0,
+          hw1, hw2, hw3, hw4, hsz, hP2top, hP2, henv, hcom0, hal16, hneed, hslack, hracc, hhi, hsl, h240, hkn, hkc,
+          hkv, hkd, hkr, htl, hrsp, hlo2, hile, hnl, hmod, hrep1, hacc1, hext1, hext1_pk, hm1', hv32, hcty, henv',
+          hcw, hgw2, h14S, hrax2, hgeo1', hphi1', hrt1', hroom1', hrax2n, hroomA⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+        clear hc hal hpb hgc hsp hdf hkept h14 h15 hbx hbp h13 hrep hgeo hkacc hext hφ hext_pk hrt hroom hw0 hw1 hw2
+          hw3 hw4 hsz hP2top hP2 henv hcom0 hS hB hal16 hneed harea hlimrsp hslack hφtop hkaccx hracc hnsacc hnsroom
+          hhi hlive hwf hgnm hnm hsl h240 hsr hsw hkn hkc hkv hkd hkr hgl hge hgr hgsz htl hrsp hlo2 hb8 hbC hile
+          hnl hmod hw8 hw7 h12 hm1 hres1 hrep1 hgeo1 hacc1 hext1 hφ1 hext1_pk hrt1 hroom1 hxp hm1' hv32 hcty henv'
+          hcw hgw2 hGzero hRG h14S hcnt harea8 hmm hres2 hrax2 hal1 hgeo1' hphi1' hrt1' hroom1' hrax2n h8 hroomA
         xrun hk
+        all_goals (refine match hid () with
+          | ⟨hsp, hdf, hkept, h14, h15, hbx, hbp, h13, hgeo, hext, hφ, hext_pk, hrt, hw0, hw1, hw2, hw3, hw4, hsz,
+            hP2top, hP2, henv, hcom0, hal16, hneed, hslack, hracc, hhi, hsl, h240, hkn, hkc, hkv, hkd, hkr, htl,
+            hrsp, hlo2, hile, hnl, hmod, hrep1, hacc1, hext1, hext1_pk, hm1', hv32, hcty, henv', hcw, hgw2, h14S,
+            hrax2, hgeo1', hphi1', hrt1', hroom1', hrax2n, hroomA⟩ => ?_; clear hid)
         have eslot : ∀ (j : Nat), j < 6 →
             (((w.set 6 s1.regs.rax.toBitVec).set 7 s2.regs.rax.toBitVec).set 8
               (x.a.G + 8#64)).getD j 0#64 = w.getD j 0#64 := by

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.Views
 import ConLecheX86.Prove.Store.GenFixProof
 import ConLecheX86.Prove.Store.GenVarProof
@@ -10,14 +10,13 @@ import AsmRead
 import ConLecheX86.Prove.Store.MkBVar
 import ConLecheX86.Prove.Store.BinLemmas
 import ConLecheX86.Prove.F10.Mk0
-import ConLecheX86.Prove.F5.Spine
 import ConLecheX86.Prove.F5.MkAppNC
 import ConLecheX86.Prove.F5c.CtAtC
-import ConLecheX86.Prove.F5c.CalleesC
 import ConLecheX86.Prove.F7.Whnf
 import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.Prove.F7.Infer.Entry
-import ConLecheX86.Prove.F7.G7eCode
+import Kraken.X64.Parser
+import X86WP.Core
 import ConLecheX86.Prove.F7.ProofIrrel
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.M4a.Real
@@ -29,7 +28,6 @@ import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.Prove.F7.KCall
 import ConLecheX86.Prove.F7.KOut
 import ConLecheX86.M3c.Defeq
-import Kraken.X64.Parser
 import ConLecheX86.Prove.F7.IotaBCallees
 import ConLecheX86.Prove.F7.DefeqIface
 import ConLecheX86.Prove.F7.DefeqArms
@@ -37,8 +35,11 @@ import ConLecheX86.Prove.F7.Binders
 import ConLecheX86.Prove.F7.ReduceNatC
 import ConLecheX86.Prove.F7.UnfoldDefC
 import ConLecheX86Text.Checker2
-import ConLecheX86.Prove.F7.Infer.GuardSig
-import ConLecheX86.Prove.F7.G7aEtaSpec
+import ConLecheX86.Prove.F7.Infer.Sig
+import ConLecheX86.Prove.F7.G7aSpec
+import ConLecheX86.M3a.Shared
+import ConLecheX86.Prove.F5.ReadC
+import ConLecheX86.Prove.F7.KArm
 import ConLecheX86.Prove.F7.PropPwLsubSpec
 import ConLecheX86.Prove.F9.ArmsIface
 import ConLecheX86.Compose.TierF11
@@ -50,7 +51,6 @@ import ConLecheX86.Prove.F11.DreadCallees
 import ConLecheX86.Prove.F11.DmatchSpec
 import ConLecheX86.Prove.F11.DpinsSpec
 import ConLecheX86.Prove.F11.Hlb
-import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.Prove.F11.Tbl.Contracts
 import ConLecheX86.Prove.F11.Iota.FlagsAtForms
 import ConLecheX86.Prove.F11.G4T.FSpec
@@ -63,7 +63,6 @@ import ConLecheX86.Prove.F11.G4.P6Spec
 import ConLecheX86.Prove.F11.G4.P7Spec
 import ConLecheX86.Prove.F11.Blk.InstallForms
 import ConLecheX86Text.F11Nest1
-import ConLecheX86Text.F11Tbl1
 import ConLecheX86Text.F11G4T1
 import ConLecheX86Text.IbTpd1
 import ConLecheX86.Prove.F11.Blk.IndDeclForms
@@ -81,10 +80,8 @@ import ConLecheX86.Prove.F11.G2.IdxSortsE
 import ConLecheX86.Prove.F11.G2.ConsEnvKeep
 import ConLecheX86.Prove.F11.Drv.CheckBlockTailR1
 import ConLecheX86.Compose.Bridge.B11Gen
-import ConLecheX86.Compose.Bridge.MakerKnot
 import ConLecheX86.Compose.Bridge.KWofRm
 import ConLecheX86.Compose.Bridge.MakerLListX
-import ConLecheX86.Prove.F5.ReadC
 import ConLecheX86.Prove.F5.HasLooseBVarModel
 import ConLecheX86.Prove.F11.WalkPure
 import ConLecheX86.Compose.Bridge.FreshT
@@ -95,7 +92,6 @@ import ConLecheX86.Prove.F11.DabsSlot
 import ConLecheX86.Prove.F11.Slot
 import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.Prove.F11.DabsTac
-import ConLecheX86.Prove.Store.MakersVC
 import ConLecheX86.Prove.Store.MkProjHdr
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.Knot
@@ -189,7 +185,6 @@ theorem hlbInK_of_hlbInKV (T : ConLecheX86.F2.Prove.F11.TierI) (nd : Nat) {l : I
   · intro _ _ _
     rfl
 
-/-- **EDGE CLOSED: `ib_target_params_defeq` → `has_loose_bvar_in`**. -/
 theorem edge_ib_target_params_defeq__has_loose_bvar_in
     (f_has_loose_bvar_in : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.has_loose_bvar k →
       ConLecheX86.F2.Prove.F5.Read.hasLooseBVarInC.Meets 0 (Kraken.Labels.label! "has_loose_bvar_in"))

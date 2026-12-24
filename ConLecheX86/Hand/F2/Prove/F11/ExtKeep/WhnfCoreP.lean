@@ -1,4 +1,3 @@
-import ConLecheX86.Prove.F11.ExtKeep.WhnfCore
 import ConLecheX86.F2.Prove.F11.ExtKeep.WhnfCore
 import ConLecheX86.Prove.F11.ExtKeep.Iota
 import ConLecheX86.F2.Prove.F11.ExtKeep.Iota
@@ -106,21 +105,22 @@ theorem kExtKeep_projLazyAtH (L : Lim2) (fe : EnvV) (eager : Bool)
   unfold projLazyAtHF2
   try simp only []
   repeat' (first
-    | kleaf2
-    | exact kExtKeep_of_stateSame (kStateSame_levelsNilQH _)
-    | exact kExtKeep_of_stateSame (kStateSame_probeU _ _ _ _)
-    | exact ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_constValH _
-        (fun _ _ _ => ConLecheX86.F2.Prove.F11.ExtKeep.PropPW.kExtKeep_instLevelParamsH _ _ _) _
-    | exact kExtKeep_of_stateSame (kStateSame_probeConstVal _)
-    | exact kExtKeep_atLevelsH _ _ _
-    | exact kExtKeep_partsAtH _ _ _ _ _ _
-    | exact kExtKeep_peelLamsH _ _
-    | exact ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_reduceProjCoreH _ _ _ _
-    | exact ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_Red_instRevRange _ _ _ _ _
-    | exact kExtKeep_xSeenH _
-    | exact ConLecheX86.F2.Prove.F11.ExtKeep.Knot.kExtKeep_putUM _ _ _ _ _ _
-    | refine kExtKeep_ite ?_ ?_
-    | refine kExtKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kExtKeep_ite ?_ ?_
+    | with_reducible kleaf2
+    | with_reducible exact kExtKeep_of_stateSame (kStateSame_levelsNilQH _)
+    | with_reducible exact kExtKeep_of_stateSame (kStateSame_probeU _ _ _ _)
+    | with_reducible
+        exact ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_constValH _
+          (fun _ _ _ => ConLecheX86.F2.Prove.F11.ExtKeep.PropPW.kExtKeep_instLevelParamsH _ _ _) _
+    | with_reducible exact kExtKeep_of_stateSame (kStateSame_probeConstVal _)
+    | with_reducible exact kExtKeep_atLevelsH _ _ _
+    | with_reducible exact kExtKeep_partsAtH _ _ _ _ _ _
+    | with_reducible exact kExtKeep_peelLamsH _ _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_reduceProjCoreH _ _ _ _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_Red_instRevRange _ _ _ _ _
+    | with_reducible exact kExtKeep_xSeenH _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.Knot.kExtKeep_putUM _ _ _ _ _ _
     | split)
 
 /-- `projLazyHF2`: the second form of the model of `proj_lazy` declares nothing. -/
@@ -148,15 +148,16 @@ theorem kExtKeep_whnfCoreStepP {K : KnotH} (hK : KnotKeepsX K) (L : Lim2) (fe : 
   unfold whnfCoreStepPF2
   try simp only []
   repeat' (first
-    | kleaf2
-    | exact hK.whnf _ _
-    | exact hK.whnfCore _ _ _
-    | exact kExtKeep_projLazyH _ _ _ _ _ _
-    | exact ConLecheX86.F2.Prove.F11.ExtKeep.WhnfCore.kExtKeep_whnfStuckH hK _ _ _ _ _
-    | exact ConLecheX86.F2.Prove.F11.ExtKeep.WhnfCore.kExtKeep_whnfAppH hK _ _ _ _ _ _
-    | exact ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_reduceProjCoreH _ _ _ _
-    | refine kExtKeep_ite ?_ ?_
-    | refine kExtKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kExtKeep_ite ?_ ?_
+    | with_reducible kleaf2
+    | with_reducible exact hK.whnf _ _
+    | with_reducible exact kExtKeep_of_stateSame (kStateSame_Red_isStuckHead _)
+    | with_reducible exact hK.whnfCore _ _ _
+    | with_reducible exact kExtKeep_projLazyH _ _ _ _ _ _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.WhnfCore.kExtKeep_whnfStuckH hK _ _ _ _ _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.WhnfCore.kExtKeep_whnfAppH hK _ _ _ _ _ _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_reduceProjCoreH _ _ _ _
     | split)
 
 set_option maxHeartbeats 1000000 in
@@ -172,13 +173,13 @@ theorem kExtKeep_whnfCoreLoopP {K : KnotH} (hK : KnotKeepsX K) (L : Lim2) (fe : 
     rw [whnfCoreLoopPF2]
     try simp only []
     repeat' (first
-      | kleaf2
-      | exact Knot.kExtKeep_storeChainFH _ _ _ _ _ _ _
-      | exact kExtKeep_of_stateSame (kStateSame_whnfCoreLookupH _ _ _ _)
-      | exact kExtKeep_whnfCoreStepP hK _ _ _ _ _ _ _
-      | exact ih _ _
-      | refine kExtKeep_ite ?_ ?_
-      | refine kExtKeep_bind ?_ (fun _ => ?_)
+      | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
+      | with_reducible refine kExtKeep_ite ?_ ?_
+      | with_reducible kleaf2
+      | with_reducible exact Knot.kExtKeep_storeChainFH _ _ _ _ _ _ _
+      | with_reducible exact kExtKeep_of_stateSame (kStateSame_whnfCoreLookupH _ _ _ _)
+      | with_reducible exact kExtKeep_whnfCoreStepP hK _ _ _ _ _ _ _
+      | with_reducible exact ih _ _
       | split)
 
 /-- **The second form of the `whnfCore` body with the lazy projection declares nothing**, given the knot one level

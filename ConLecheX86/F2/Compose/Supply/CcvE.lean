@@ -1,21 +1,11 @@
-import ConLecheX86Text.Version14
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.CcvBridgeE
 import ConLecheX86.F2.Prove.F11.StreamRecsEC
 import ConLecheX86.F2.Compose.Supply.PartCcvFacts
-import ConLecheX86.F2.Compose.Placed3.Tied
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.TierF11
-import ConLecheX86.F2.Compose.CutTieC3
-import ConLecheX86.F2.Compose.CutTieC3C2
-import ConLecheX86.F2.Compose.Placed3.Part1
-import ConLecheX86.F2.Compose.Placed3.Part2
-import ConLecheX86.F2.Compose.Placed3.Part3
-import ConLecheX86.F2.Compose.Placed3.Part4
 import ConLecheX86.F2.Compose.TierNoRO
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
-import ConLecheX86.F2.Pilot.NatAdd
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.BlockFold
 import ConLecheX86.F2.Prove.Env.BlockLit
@@ -74,7 +64,6 @@ import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.Prove.F9.TopModelM3
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.PutView
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Store.Acc2
@@ -93,6 +82,18 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
+import ConLecheX86.F2.Prove.Lvl.LeqFn
+import ConLecheX86.F2.Prove.Lvl.LeqTop
+import ConLecheX86.F2.Prove.Lvl.LeqRest1A
+import ConLecheX86.F2.Prove.Lvl.LeqRest1B
+import ConLecheX86.F2.Prove.Lvl.LeqRest2
+import ConLecheX86.F2.Prove.Lvl.LeqImax2
+import ConLecheX86.F2.Prove.Lvl.LeqImax3
+import ConLecheX86.F2.Prove.Lvl.Split
+import ConLecheX86.F2.Prove.Lvl.FlatMeets
+import ConLecheX86.F2.Prove.Lvl.Nf.Top
+import ConLecheX86.Check.Final
+import ConLecheX86.Compose.Placed3.Base
 
 open Kraken.X64
 

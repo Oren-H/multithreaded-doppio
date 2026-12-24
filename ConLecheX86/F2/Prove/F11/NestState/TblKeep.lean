@@ -14,8 +14,8 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
-import ConLecheX86.F2.Prove.F11.NestState.KeyIn
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.Prove.F11.NestState.KeyIn
 
 open Kraken.X64
 
@@ -31,7 +31,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.NestSt
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.Nest (NsCells NsAcc NfsChain)
-open ConLecheX86.Prove.F11.NestState.Code (code code_eq_text)
+open ConLecheX86.Prove.F11.NestState.Code (code)
 
 variable [XHost]
 
@@ -177,7 +177,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (a : IArgs T TbArgs) (R : SepPr
   xenter hk
   obtain ⟨htsp, hrbx, hrax, hrcx, hj, has, hbp, h12, h13, h14, h15, hdf, hkept, hS, hB, hnb, hrep, hka, hna,
     hrl, hroom8, hwt, harea, hlim, hlimr⟩ := hpre
-  have hlim' : a.lo.toNat + 1048576 ≤ a.lim.toNat := hlim
+  have hlim' : a.lo.toNat + 331776 ≤ a.lim.toNat := hlim
   have hs8 : s.regs.rsp.toBitVec.toNat + 8 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 8) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
@@ -234,7 +234,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code k) (a : IArgs T TbArgs) (R : SepPr
         rw [pure_sepConj_of_true ⟨hl, hXa, hXd, by rw [ht8, hl]⟩]
         exact entails_refl _
       refine ConLecheX86.F2.Prove.F11.ibEC.out_ret T () a.σ a.x a.φ (top8 T a) ?_ hdf ⟨rfl, hbp, h12, h13, h14, h15⟩ hkept
-        ⟨rfl, trivial, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, by omega,
+        ⟨rfl, trivial, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, by omega,
           hroom8⟩ rfl ?_
       · show s.regs.rsp.toBitVec + 16#64 = t.regs.rsp.toBitVec + 8#64
         rw [htsp, BitVec.add_assoc]; rfl
@@ -326,11 +326,5 @@ theorem tblK_meets_code {k : Nat} (hk : XInfixAt code k)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
 
 end ProofK
-
-/-- The same at the reader's reading of the pinned text. -/
-theorem ib_nest_tbl_meets_keep_text {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_state k)
-    (halloc : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc")) (T : TierI) :
-    (tblKC T).Meets 0 (Kraken.Labels.label! "ib_nest_tbl") :=
-  tblK_meets_code T (ConLecheX86.F2.Prove.F11.NestSt.code_eq_f2 ▸ hk) halloc
 
 end ConLecheX86.F2.Prove.F11.NestSt.Tbl

@@ -175,17 +175,4 @@ theorem dkx_classRecTysOk (hT : KeepsExtTop T)
       | nil => unfold classRecTysOk; dkY
       | cons c cs => unfold classRecTysOk; dkY
 
-/-- The row in the form a caller reads it: an accepting run of `classRecTysOk` leaves `decl`, `natRes` and
-`strRes` as it found them. -/
-theorem class_rec_tys_ok_decl (hT : KeepsExtTop T)
-    (h_ipw : ∀ (ds : List Handle) (ty : Handle), DKX (@instPisWith RState T.I ds ty))
-    (h_lsh : ∀ c : CInfoH, DKX (@litShapeOk RState T.I c))
-    (hALPD : ∀ (lps : List Handle) (e : Handle), DKX (@allLevelParamsDefined RState T.I lps e))
-    (hCRF : ∀ (fe : EnvV) (e : Handle), DKX (@constsResolveFFast RState T.I fe e))
-    {mode : ConLeche.CheckMode} {fe : EnvV} {g : ClassGen} {k : Nat} {rcs : List RecShape}
-    {cvs : List CValH} {cs : List Nat} {σ σ' : RState} {v : List CValH}
-    (h : @classRecTysOk RState T.I mode fe g k rcs cvs cs σ = .ok (v, σ')) :
-    ExtTop σ.store σ'.store :=
-  dkx_classRecTysOk T hT h_ipw h_lsh hALPD hCRF mode fe g k rcs cvs cs σ v σ' h
-
 end ConLecheX86.Prove.F11.BelowKeep.Drv.DeclKeepCRT

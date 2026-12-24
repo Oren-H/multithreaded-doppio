@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
@@ -61,6 +61,13 @@ import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
+import ConLecheX86.F2.Prove.F11.G4T.FormerTyOutText
+import ConLecheX86.F2.Prove.F11.Leaf.FamTeleText
+import ConLecheX86.F2.Prove.F11.G0.PiBindersText
+import ConLecheX86.F2.Compose.Bridge.B21Text
+import ConLecheX86.F2.Prove.F11.G4.FeRText
+import ConLecheX86.F2.Prove.Env.OvlPushText
+import ConLecheX86.F2.Prove.Env.EnvFindText
 
 open Kraken.X64
 
@@ -77,7 +84,7 @@ namespace ConLecheX86.F2.Compose.Supply.G4ClassesM
 
 /-! ## `ib_class_fe_r` (premise `hfe`) -/
 
-theorem feRC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem feRC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : Views) (nd : Nat)
     (crecMake_meets_any : ∀ (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH)
       (I : IndCtx RState) (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
@@ -110,7 +117,7 @@ theorem feRC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.c
 
 /-! ## `ib_target_params_defeq` and `ib_classes_nfs` (premise `hnfs`) -/
 
-theorem tpdEC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem tpdEC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : Views)
     (hhlb : (ConLecheX86.F2.Prove.F11.hlbInK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 0).Meets 0
       (Kraken.Labels.label! "has_loose_bvar_in"))
@@ -139,7 +146,7 @@ theorem tpdEC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.
       exact ConLecheX86.Prove.Store.storeT2_decode_bvarBound hwf.toWF hok hd)
     (ConLecheX86.F2.Compose.Bridge.SatWalk.bvarB_sat_ok _)
 
-theorem nfsEC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem nfsEC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : Views) (n : Nat) (hn : 336 ≤ n)
     (nfs_supply_c3 : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) (n : Nat), 336 ≤ n →
       (ConLecheX86.F2.Prove.F11.lvlEqListK T 96).Meets 0 (Kraken.Labels.label! "lvl_equiv_list") →
@@ -186,25 +193,25 @@ theorem nfsEC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.
 
 /-! ## `ib_class_former_ty` (premise `hft`) -/
 
-theorem ilpCallees [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem ilpCallees [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (V : Views)
     (f5c_callees_wTg_dw_supplied : ∀ {dm : Nat}
       {k_app k_lam k_pi k_sort k_const k_fvar k_let k_proj k_llist k_wrap : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_sort k_sort →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_const k_const →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar k_fvar →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist k_llist →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_sort k_sort →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_const k_const →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k_fvar →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_llist k_llist →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap →
       ∀ {k_subst k_ls k_lm k_li : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst k_subst →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc k_ls →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax k_lm →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax k_li →
+      XInfixAt ConLecheX86.Text.Version26.fn.lvl_subst k_subst →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lsucc k_ls →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lmax k_lm →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_limax k_li →
       dm + 128 ≤ ConLecheX86.Prove.F7.cStackSlack →
       ∀ i0 : ConLecheX86.Prove.Store.StoreTImg,
         ConLecheX86.F2.Prove.F5c.Callees
@@ -232,36 +239,36 @@ theorem ilpCallees [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.cod
 /-- **`inst_lparams` in the tier's knot form at the map**, every link, every `nI ≥ 32`: `ilpXK_of_fieldM`
 (named hypothesis) at the map's tier,
 its field by `inst_lparams_meets` (named hypothesis), its callees by `ilpCallees`. -/
-theorem instLPXK_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem instLPXK_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : Views)
     (f5c_callees_wTg_dw_supplied : ∀ {dm : Nat}
       {k_app k_lam k_pi k_sort k_const k_fvar k_let k_proj k_llist k_wrap : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_sort k_sort →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_const k_const →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar k_fvar →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist k_llist →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_sort k_sort →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_const k_const →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k_fvar →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_llist k_llist →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap →
       ∀ {k_subst k_ls k_lm k_li : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst k_subst →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc k_ls →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax k_lm →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax k_li →
+      XInfixAt ConLecheX86.Text.Version26.fn.lvl_subst k_subst →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lsucc k_ls →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lmax k_lm →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_limax k_li →
       dm + 128 ≤ ConLecheX86.Prove.F7.cStackSlack →
       ∀ i0 : ConLecheX86.Prove.Store.StoreTImg,
         ConLecheX86.F2.Prove.F5c.Callees
           (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) dm)
     (inst_lparams_meets : ∀ {T : ConLecheX86.Prove.Store.Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
+      XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (ilpXK_of_fieldM : (∀ {T : ConLecheX86.Prove.Store.Tables2} {dm k : Nat},
-        XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
+        XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
         (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams")) →
-      ∀ {k_ilp dm : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k_ilp →
+      ∀ {k_ilp dm : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k_ilp →
       (∀ i0, ConLecheX86.F2.Prove.F5c.Callees
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) dm) →
       ∀ (M : LMap) {L2 : Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
@@ -277,12 +284,12 @@ theorem instLPXK_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version
     (ilpCallees (ro := ro) V f5c_callees_wTg_dw_supplied)
     M V.WL (ConLecheX86.F2.Compose.TierM.tierOfMR M V) (ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL) L hnI
 
-theorem famTeleXK_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem famTeleXK_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : Views) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V)
     (nd : Nat) (hnd : 112 ≤ nd)
     (ib_whnf_tele_closed : ∀ {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
       (_P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code) (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat}
-      (_hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_whnf_tele k) (c nd : Nat) (_hnd : 48 + c ≤ nd)
+      (_hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_whnf_tele k) (c nd : Nat) (_hnd : 48 + c ≤ nd)
       (_hwh : (ConLecheX86.F2.Prove.F7.whnfC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
         (Kraken.Labels.label! "whnf"))
       (_hfv : (ConLecheX86.F2.Prove.F11.Leaf.mkFVarIK T c).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
@@ -315,7 +322,7 @@ theorem famTeleXK_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Versio
   obtain ⟨_, h_cl⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11Leaf1_ib_close_tele
   exact ConLecheX86.F2.Prove.F11.Leaf.FamTele.ib_family_telescope_meets (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
     L hk 80 nd (by omega)
-    (@ConLecheX86.F2.Compose.Closed.ib_pi_result_closed _ ConLecheX86.Text.Version14.code ro _
+    (@ConLecheX86.F2.Compose.Closed.ib_pi_result_closed _ ConLecheX86.Text.Version26.code ro _
       ConLecheX86.F2.Compose.Placed3.inf3t_F11G0_1_ib_strip_pis RState (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I)
     (ib_whnf_tele_closed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11G0_1_ib_alloc
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V) h_wt 32 80 (by omega) hwh hfvI hi1)
@@ -323,36 +330,36 @@ theorem famTeleXK_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Versio
     (ib_close_tele_closed (ConLecheX86.F2.Compose.TierM.tierOfMR M V) h_cl 16 80 (by omega)
       (by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega) har hpi)
 
-theorem formerTyC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem formerTyC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : Views) (nB nF nI : Nat) (hnF : 112 ≤ nF) (hnI : 32 ≤ nI)
     (f5c_callees_wTg_dw_supplied : ∀ {dm : Nat}
       {k_app k_lam k_pi k_sort k_const k_fvar k_let k_proj k_llist k_wrap : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_sort k_sort →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_const k_const →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar k_fvar →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist k_llist →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_sort k_sort →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_const k_const →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k_fvar →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_llist k_llist →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap →
       ∀ {k_subst k_ls k_lm k_li : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst k_subst →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc k_ls →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax k_lm →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax k_li →
+      XInfixAt ConLecheX86.Text.Version26.fn.lvl_subst k_subst →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lsucc k_ls →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lmax k_lm →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_limax k_li →
       dm + 128 ≤ ConLecheX86.Prove.F7.cStackSlack →
       ∀ i0 : ConLecheX86.Prove.Store.StoreTImg,
         ConLecheX86.F2.Prove.F5c.Callees
           (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) dm)
     (inst_lparams_meets : ∀ {T : ConLecheX86.Prove.Store.Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
+      XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (ilpXK_of_fieldM : (∀ {T : ConLecheX86.Prove.Store.Tables2} {dm k : Nat},
-        XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
+        XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
         (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams")) →
-      ∀ {k_ilp dm : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k_ilp →
+      ∀ {k_ilp dm : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k_ilp →
       (∀ i0, ConLecheX86.F2.Prove.F5c.Callees
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) dm) →
       ∀ (M : LMap) {L2 : Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
@@ -361,7 +368,7 @@ theorem formerTyC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Versio
       (ConLecheX86.F2.Prove.F11.Leaf.instLPXK T L n).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (ib_whnf_tele_closed : ∀ {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
       (_P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code) (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat}
-      (_hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_whnf_tele k) (c nd : Nat) (_hnd : 48 + c ≤ nd)
+      (_hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_whnf_tele k) (c nd : Nat) (_hnd : 48 + c ≤ nd)
       (_hwh : (ConLecheX86.F2.Prove.F7.whnfC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
         (Kraken.Labels.label! "whnf"))
       (_hfv : (ConLecheX86.F2.Prove.F11.Leaf.mkFVarIK T c).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
@@ -408,36 +415,36 @@ theorem formerTyC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Versio
 
 /-! ## `ib_classes_ctors` (premise `hct`) -/
 
-theorem ctorAtC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem ctorAtC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : Views)
     (f5c_callees_wTg_dw_supplied : ∀ {dm : Nat}
       {k_app k_lam k_pi k_sort k_const k_fvar k_let k_proj k_llist k_wrap : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_sort k_sort →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_const k_const →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar k_fvar →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist k_llist →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_sort k_sort →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_const k_const →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k_fvar →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_llist k_llist →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap →
       ∀ {k_subst k_ls k_lm k_li : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst k_subst →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc k_ls →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax k_lm →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax k_li →
+      XInfixAt ConLecheX86.Text.Version26.fn.lvl_subst k_subst →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lsucc k_ls →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lmax k_lm →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_limax k_li →
       dm + 128 ≤ ConLecheX86.Prove.F7.cStackSlack →
       ∀ i0 : ConLecheX86.Prove.Store.StoreTImg,
         ConLecheX86.F2.Prove.F5c.Callees
           (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) dm)
     (inst_lparams_meets : ∀ {T : ConLecheX86.Prove.Store.Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
+      XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (ilpXK_of_fieldM : (∀ {T : ConLecheX86.Prove.Store.Tables2} {dm k : Nat},
-        XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
+        XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
         (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams")) →
-      ∀ {k_ilp dm : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k_ilp →
+      ∀ {k_ilp dm : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k_ilp →
       (∀ i0, ConLecheX86.F2.Prove.F5c.Callees
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) dm) →
       ∀ (M : LMap) {L2 : Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
@@ -457,36 +464,36 @@ theorem ctorAtC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version1
     (instLPXK_tierOfM (ro := ro) M V f5c_callees_wTg_dw_supplied inst_lparams_meets
       ilpXK_of_fieldM L nI hnI)
 
-theorem classesCtorsC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem classesCtorsC_tierOfM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : Views) (nd : Nat) (hnd : 720 ≤ nd)
     (f5c_callees_wTg_dw_supplied : ∀ {dm : Nat}
       {k_app k_lam k_pi k_sort k_const k_fvar k_let k_proj k_llist k_wrap : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_sort k_sort →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_const k_const →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar k_fvar →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist k_llist →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_sort k_sort →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_const k_const →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k_fvar →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_llist k_llist →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap →
       ∀ {k_subst k_ls k_lm k_li : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst k_subst →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc k_ls →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax k_lm →
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax k_li →
+      XInfixAt ConLecheX86.Text.Version26.fn.lvl_subst k_subst →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lsucc k_ls →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lmax k_lm →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_limax k_li →
       dm + 128 ≤ ConLecheX86.Prove.F7.cStackSlack →
       ∀ i0 : ConLecheX86.Prove.Store.StoreTImg,
         ConLecheX86.F2.Prove.F5c.Callees
           (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) dm)
     (inst_lparams_meets : ∀ {T : ConLecheX86.Prove.Store.Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
+      XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (ilpXK_of_fieldM : (∀ {T : ConLecheX86.Prove.Store.Tables2} {dm k : Nat},
-        XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
+        XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
         (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams")) →
-      ∀ {k_ilp dm : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k_ilp →
+      ∀ {k_ilp dm : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k_ilp →
       (∀ i0, ConLecheX86.F2.Prove.F5c.Callees
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) dm) →
       ∀ (M : LMap) {L2 : Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),

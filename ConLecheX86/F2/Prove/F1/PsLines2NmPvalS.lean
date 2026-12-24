@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.PsLines2NmId
-import ConLecheX86.F2.Prove.F1.PsLines2NmTabs
+import ConLecheX86.F2.Prove.F1.PsLines2NmTables
 import ConLecheX86.Prove.F1.PaConst
 
 open Kraken.X64
@@ -23,7 +23,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 variable {V : Tables2} {W : RestView} [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem nr_pval_ns {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_pval_ns {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop} (hgen : GenN LG room dc x R ra t j p q T)
     (g : Rd) (r10 : BitVec 64) (J : Nat) (sI : List UInt8) :
@@ -58,7 +58,7 @@ theorem nr_pval_ns {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
   have hlk : g.km.length = 1024 := hnam.lk
   have hlv : g.vm.length = 2048 := hnam.lv
   have hsl := slot_lt (k := 10) (by decide) (win x.L (off x.ls j + J))
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have a0 : RdOK (s.regs.r14.toBitVec + 2424888#64) 8 := rdTab_rd hwT 2424888 8 (by decide) (by decide)
   have k0 : RdOK s.regs.rdi.toBitVec 8 := RdOK.within hrL (by rw [hdi', off_toNat (by omega)]; omega)
   have h9n : s.regs.r9.toBitVec.toNat = slot 10 (win x.L (off x.ls j + J)) := by

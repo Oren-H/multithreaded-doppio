@@ -14,15 +14,6 @@ namespace ConLecheX86.F2.Prove.F7.Whnf
 open_if_ns ConLecheX86.Prove.F7.Whnf
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 
-theorem today_slot (L : Lim2) (fe : EnvV) (B : Bodies) (hB : B.whnf = M3c.whnfBodyFHF2 fe) (f : Nat) (e : Bool) (d : Nat)
-    (i : Handle) :
-    (knotHF2 L fe B (f + 1) e).whnf d i =
-      ConLecheX86.Prove.F7.Whnf.slotH (probeU fe e .whnf) (putUMF2 L fe e .whnf) (fun i => M3c.whnfLoopFHF2 (knotHF2 L fe B f e) fe d whnfLoopFuel i) i := by
-  obtain ⟨wc, w, inf, infIO, dq⟩ := B
-  change w = _ at hB
-  subst hB
-  cases e <;> rfl
-
 /-! ## The runs of `slotH` -/
 
 /-! ## One iteration of the loop -/
@@ -30,9 +21,6 @@ theorem today_slot (L : Lim2) (fe : EnvV) (B : Bodies) (hB : B.whnf = M3c.whnfBo
 section Loop
 
 variable {k : KnotH} {fe : EnvV} {d mf : Nat} {cur e₁ r : Handle} {σ σ₁ σ₂ σ₃ : RState}
-
-/-- Fuel 0 stops. -/
-theorem loop_zero : M3c.whnfLoopFHF2 k fe d 0 cur σ = .error .exhausted := rfl
 
 /-- A computed literal is the answer. -/
 theorem loop_lit (h1 : k.whnfCore false d cur σ = .ok (e₁, σ₁))
@@ -68,13 +56,6 @@ noncomputable def tailH (k : KnotH) (fe : EnvV) (d : Nat) (put : Handle → Hand
   let r ← M3c.whnfLoopFHF2 k fe d mf cur
   put i r
   pure r
-
-theorem slot_miss_tail {probe : Handle → RM (Option Handle)} {put : Handle → Handle → RM Unit} {k : KnotH}
-    {fe : EnvV} {d : Nat} {i : Handle} {σ σ₁ : RState} (h : σ.store.isWhnfEasy i = false)
-    (hp : probe i σ = .ok (none, σ₁)) :
-    ConLecheX86.Prove.F7.Whnf.slotH probe put (fun i => M3c.whnfLoopFHF2 k fe d whnfLoopFuel i) i σ = tailH k fe d put i whnfLoopFuel i σ₁ := by
-  simp [ConLecheX86.Prove.F7.Whnf.slotH, h, hp, tailH, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, pure, StateT.pure,
-    Except.pure, Except.bind]
 
 theorem tailH_eq {k : KnotH} {fe : EnvV} {d : Nat} {put : Handle → Handle → RM Unit} {i : Handle} {mf : Nat}
     {cur : Handle} {σ : RState} :

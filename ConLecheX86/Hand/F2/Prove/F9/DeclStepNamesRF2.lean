@@ -109,13 +109,13 @@ theorem kind_namesRF2 (hq : QuotNamesOK K) {r : DeclH} {σ σ' : DS C}
     exact axiomM_namesR hq (hwf cv (.inl rfl)) h
   | defnDecl cv v hint =>
     simp only [KindParts.kind, kindPartsHRF2, DeclH.kindH] at h
-    exact defnM_namesR h
+    exact (NamesIn.of_env_eq rfl).trans (defnM_namesR (σ := markM C cv v σ) h)
   | thmDecl cv v =>
     simp only [KindParts.kind, kindPartsHRF2, DeclH.kindH] at h
-    exact thmM_namesRF2 h
+    exact (NamesIn.of_env_eq rfl).trans (thmM_namesRF2 (σ := markM C cv v σ) h)
   | opaqueDecl cv v =>
     simp only [KindParts.kind, kindPartsHRF2, DeclH.kindH] at h
-    exact opaqueM_namesR h
+    exact (NamesIn.of_env_eq rfl).trans (opaqueM_namesR (σ := markM C cv v σ) h)
   | quotDecl k cv =>
     simp only [KindParts.kind, kindPartsHRF2, DeclH.kindH] at h
     exact quotM_names hq (hwf cv (.inr ⟨k, rfl⟩)) h

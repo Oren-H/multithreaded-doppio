@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.Pins.StrSpecC16
 import ConLecheX86.Prove.Pins.Str
 import ConLecheX86.Prove.F1.PsStrC16
-import ConLecheX86Text.Checker3C16
 
 open Kraken.X64
 
@@ -16,10 +15,6 @@ open ConLecheX86.Prove.F1.PsStr (clsBytes)
 open ConLecheX86.Prove.F1.PsStrC16 (clsAddr)
 open ConLecheX86.Prove.Pins.Str (code ro_split1 byte0_eq lineInv_drop1 strAt_of ro_rw_false wpS_open2 kept_trans
   any_frame3 drop3 wpS_rdw any_of)
-
-set_option maxRecDepth 8192 in
-/-- The capped cut's text holds `pn_str`'s block (`pn_str.s` is not one of the eight changed texts). -/
-theorem code_eq_text : code = ConLecheX86.Text.Checker3C16.fn.pn_str := by rfl
 
 variable [XHost]
 
@@ -167,10 +162,5 @@ theorem pn_str_meets_code {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hps x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-theorem pn_str_meets {k : Nat}
-    (hps : ConLecheX86.Prove.F1.PsStrC16.psStrC.Meets 0 (Kraken.Labels.label! "ps_str"))
-    (hk : XInfixAt ConLecheX86.Text.Checker3C16.fn.pn_str k) : pnStrC.Meets D (Kraken.Labels.label! "pn_str") :=
-  pn_str_meets_code (code_eq_text ▸ hk) hps
 
 end ConLecheX86.Prove.Pins.StrC16

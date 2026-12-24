@@ -33,7 +33,7 @@ namespace ConLecheX86.F2.Prove.F11.StreamNested
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.StreamNested
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code)
 
 set_option linter.unusedSectionVars false
 
@@ -65,7 +65,7 @@ private theorem bv_bsz_ge (g : G T) (x : NestedArgs) : 4 * (g.pins.length + nB x
 
 set_option maxHeartbeats 8000000 in
 theorem r_bv {k : Nat} (hk : XInfixAt code k) (nd nb : Nat)
-    (hB : (mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar")) (hnb : nb + 8 ≤ 1048576)
+    (hB : (mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar")) (hnb : nb + 8 ≤ 331776)
     (a : IArgs T NestedArgs) (R : SepProp) (ra : Int64) (t : MachineData) (g : G T) :
     (cuts T FR nd a R ra t).Region ((C T FR nd).Outcome 0 a R ra t) (.bv g) := by
   xenter hk

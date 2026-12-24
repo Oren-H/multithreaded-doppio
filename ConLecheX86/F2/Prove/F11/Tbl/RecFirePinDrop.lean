@@ -212,7 +212,7 @@ theorem pin_br2 {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_))
       · rw [F7.callEntry_r14]; exact h14
       · rw [F7.callEntry_r15]; exact h15
-      · repeat (first | exact hm' | apply any_absorb)
+      · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
     case hret =>
       intro s1 v σ1 x1 φ1 rt1 hM1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1
       dsimp only at hM1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1

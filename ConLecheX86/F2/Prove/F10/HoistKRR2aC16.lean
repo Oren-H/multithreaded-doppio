@@ -9,6 +9,7 @@ import ConLecheX86.F2.Prove.F10.PrepCC16
 import ConLecheX86.F2.Prove.F10.PartPrepTwinC16
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -190,7 +191,17 @@ theorem r_h2OpK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp
   have e18 : im.fw.getD 18 0#64 = BitVec.ofNat 64 (opsL x).length := h18
   have hl64 : (opsL x).length < 2 ^ 64 := by omega
   have ho64 : og.o < 2 ^ 64 := by omega
+  have E0 := fun (_ : Unit) => (⟨⟨hx34, hole, h30, hcs, h12, hsp, h14, h15, hdf⟩, ⟨hm6, hmn, hn28, ht30, hopl, h18,
+      hopl', hxs, e30⟩, ⟨e18, hl64, ho64⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _))
+  clear hx34 hole h30 hcs h12 hsp h14 h15 hdf hm6 hmn hn28 ht30 hopl h18 hopl' hxs e30 e18 hl64 ho64
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _)) (by xent) (fun F0 hF0 => ?_)
   xrun hk
+  all_goals subst hF0
+  all_goals refine match E0 () with
+    | ⟨⟨hx34, hole, h30, hcs, h12, hsp, h14, h15, hdf⟩, ⟨hm6, hmn, hn28, ht30, hopl, h18, hopl', hxs,
+              e30⟩, ⟨e18, hl64, ho64⟩⟩ => ?_
   ·
     rename_i hne
     rw [e30, e18] at hne
@@ -200,7 +211,10 @@ theorem r_h2OpK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp
     have hoo : og.o < 15 := by omega
     obtain ⟨h48, h63⟩ := hopw og.o hlt
     rw [e30]
+    xnorm
+    refine ConLecheX86.F2.Store.Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _)) (by xent) (fun F0 hF0 => ?_)
     xrun hk
+    all_goals subst hF0
     have i48 := r2a_off8K og.o 384 (by omega) (by omega)
     simp only [i48, show (8 * og.o + 384) / 8 = 48 + og.o by omega]
     have hget : (opsL x)[og.o]? = some (opI x og.o) := by
@@ -367,9 +381,15 @@ theorem r_h2GK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp)
   obtain ⟨hcop, hk15, hcname⟩ := r2a_opCK x hlt
   have e30 : im.fw.getD 30 0#64 = BitVec.ofNat 64 og.o := h30
   simp only [fr, bodyC, areaC, StoreCells2, DeclCells, OrderCells]
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _)) (by xent) (fun F0 hF0 => ?_)
   xstep 2
+  all_goals subst hF0
   rw [e30]
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _)) (by xent) (fun F0 hF0 => ?_)
   xstep 2
+  all_goals subst hF0
   have i504 := r2a_off8K og.o 504 (by omega) (by omega)
   have e63 : im.fw.getD (63 + og.o) 0#64 = BitVec.ofNat 64 (opkF x.st (xsOf x) (opI x og.o)) := h63
   simp only [i504, show (8 * og.o + 504) / 8 = 63 + og.o by omega]
@@ -386,7 +406,10 @@ theorem r_h2GK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp)
     rw [hrowG, List.length_map]
   have hrl7 := depsRows_len G hk15
   have e31 : im.fw.getD 31 0#64 = BitVec.ofNat 64 og.gi := h31
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (depsA ↦ᵣ depsBytes)) (by xent) (fun F0 hF0 => ?_)
   xstep 4
+  all_goals subst hF0
   simp only [eoff, ecnt]
   rw [e31]
   xstep 1
@@ -436,7 +459,10 @@ theorem r_h2GK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp)
       rw [hrowG, List.getElem?_map, r2a_getD_someK hgi]; rfl
     generalize hgg : (depsRows.getD G []).getD og.gi 0 = g' at hg15 hdep ebyte
     try rw [em8]
+    xnorm
+    refine ConLecheX86.F2.Store.Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (depsA ↦ᵣ depsBytes)) (by xent) (fun F0 hF0 => ?_)
     xstep 1
+    all_goals subst hF0
     simp only [eoffB, ebyte]
     have efw : ∀ v : BitVec 64, (im.fw.set 31 v).getD (33 + g') 0#64 =
         BitVec.ofNat 64 (enc (fpF x.st (xsOf x) x.o.m [] g')) :=
@@ -554,7 +580,12 @@ theorem r_h2GK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp)
           (restDeps x.st (xsOf x) (opI x og.o) (opC x (opI x og.o)) (og.gi + 1) r)
         rw [hgoal, restDeps_cons _ _ _ _ _ _ hdep, depStep_dfs _ _ _ _ _ hgnd hgt, dfsR_dfsW hr']
       simp only [hsub]
+      xnorm
+      refine ConLecheX86.F2.Store.Given.wpS_frame
+        (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (ConLecheX86.Prove.Store.pointsToWords32 (aS x g) im.sk))
+        (by xent) (fun F0 hF0 => ?_)
       xrun hk
+      all_goals subst hF0
       try simp only [e21]
       try simp only [hdec]
       try simp only [aD]

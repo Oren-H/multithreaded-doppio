@@ -14,7 +14,7 @@ open ConLecheX86.F2.Prove.F5c.Lift.Facts
 open ConLecheX86.Prove.F5c.Lift.Facts (sigmaC sigmaC_meets viewE_of_decodeE)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 open ConLecheX86.F2.Prove.F5c.Lift.CvalM (withLitM meets_of_withLitM)
-open ConLecheX86.Hand.Lx (LxOK LxCells LxAcc lxWordsN)
+open ConLecheX86.Hand.Lx (LxOK NaOK LxCells LxAcc lxWordsN)
 open ConLecheX86.Hand.Lx.CtAtX (CtArgsX CtMemX)
 open ConLecheX86.Hand.Kept
 open ConLecheX86.F2.Prove.F5c.Lift.Cty.LX (ghostX)
@@ -62,7 +62,7 @@ theorem coreC (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {P : StoreTImg → Store
     {S : BitVec 64} {rax : Nat} {st' : Store} {img' : StoreImg2} {vi' : StoreTImg} {ws' lxws' : List (BitVec 64)}
     {gen' : BitVec 32} {f' : Nat}
     (hP : CinstPost (ghostC (P a.x.tv) a a.x.img a.x.tv a.x.env a.x.kept n us) S rax st' img' vi' ws' gen' f')
-    (hlx : LxOK st' (FrLx.lxBase a.S) lxws') :
+    (hlx : LxOK st' (FrLx.lxBase a.S) lxws') (hna : NaOK (FrLx.nmOf a.fe.base a.σ.store) (FrLx.lxBase a.S) lxws') :
     ConLecheX86.Hand.Model.ProjLazy.constInstHF2 a.fe a.a.k a.a.tm a.σ = .ok (rax, { a.σ with store := st' }) ∧ LiveE st' rax ∧
       KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) a.fe (ximgXM M L a.S a.x img' vi' gen' ws' lxws')
         { a.σ with store := st' } ∧
@@ -79,7 +79,7 @@ theorem coreC (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {P : StoreTImg → Store
   obtain ⟨vt, hvt⟩ := Option.isSome_iff_exists.mp hlv
   have hdE : (a.σ.store.decodeE a.a.tm).isSome := ConLecheX86.Link.decodeE_isSome_of_view hok.wf hvt
   obtain ⟨-, h2, h3, h4, h5⟩ := ConLecheX86.F2.Prove.F5c.Lift.IlpM.LX2M.lift_coreX M L (toILA a c.cv.lps usL') hrep
-    (fun v hv' => hulv v (List.mem_of_mem_take hv')) hdE hrun hok1 htok1.1 hss hwl hst htok1.2 hlx
+    (fun v hv' => hulv v (List.mem_of_mem_take hv')) hdE hrun hok1 htok1.1 hss hwl hst htok1.2 hlx hna
   exact ⟨constInstH_ok hv hfnd hl hrun, h2, h3, h4, h5, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hok.top hss.1.old⟩
 
 /-! ## The lift -/
@@ -120,7 +120,7 @@ theorem cinstKL_of_nativeGM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
       omega
     obtain ⟨vt, hvt⟩ := Option.isSome_iff_exists.mp hlv
     exact ⟨⟨⟨hok, hF.enter htok henvW.decls, henv, hv, ConLecheX86.Link.decodeE_isSome_of_view hok.wf hv, hf, hl0,
-      hl1, fun hb => nameOK_of_rep henv hb, hk.1.walkLen, hk.2.wfit, hk.1.stamps⟩, hlxOK,
+      hl1, fun hb => nameOK_of_rep henv hb, hk.1.walkLen, hk.2.wfit, hk.1.stamps⟩, ⟨hlxOK, FrLx.OK.na hfx htie⟩,
       ConLecheX86.F2.Prove.F5c.Lift.Ilp.LX2.lxb_fit hxA.2⟩, hrdi, hrsi,
       ConLecheX86.Link.decodeE_isSome_of_view hok.wf hvt, hlim, hneed⟩
   ·
@@ -141,8 +141,8 @@ theorem cinstKL_of_nativeGM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
       Entails.sepExists_elim fun ws' => Entails.sepExists_elim fun gen' => Entails.sepExists_elim fun f' =>
         Entails.sepExists_elim fun lxws' => ?_
     refine Entails.trans (Entails.of_eq (sepConj_assoc _ _ _)) (Entails.pure_left fun hPX => ?_)
-    obtain ⟨hP, hlx'⟩ := hPX
-    obtain ⟨hrun, hlive, hrep', hgeom, hext, hpk⟩ := coreC M L hF a hv hlv hrep hP hlx'
+    obtain ⟨hP, hlx', hna'⟩ := hPX
+    obtain ⟨hrun, hlive, hrep', hgeom, hext, hpk⟩ := coreC M L hF a hv hlv hrep hP hlx' hna'
     refine Entails.sepExists_right s.regs.rax.toBitVec.toNat (Entails.sepExists_right { a.σ with store := st' }
       (Entails.sepExists_right (ximgXM M L a.S a.x img' vi' gen' ws' lxws') (Entails.sepExists_right f' ?_)))
     refine Entails.pure_right ⟨hrun, ⟨rfl, hlive⟩, hrep', hgeom, hext, hP.1, hpk⟩ ?_

@@ -13,14 +13,13 @@ open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (at' nb cellsAt zeroAreas zeroAreas_append carve Fits any_any)
 open ConLecheX86.Prove.F0.LayoutM (lgAppM lgLamM lgPiM lgGenM)
 open ConLecheX86.F2.Prove.F0.LayoutM (lgT2M lgT1M)
-open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full small xfix xfix_of_ne xfix_xrec)
+open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full small)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (zbytes Wof Lof)
 open ConLecheX86.F2.Prove.F9.ClCheck.ELM (mapOf)
 open ConLecheX86.Prove.F9.FrPreWords (Words)
 open ConLecheX86.Compose.Bridge.FrPreSplit (inT T3 T6 bootA fitB taken2Z zeroAreas_perm')
-open ConLecheX86.Compose.Bridge.FrPreSplitM (loA loAS loAt tag map_snd_tag filter_tag Cells3 takenW takenA taken2A
-  hPre declPre)
+open ConLecheX86.Compose.Bridge.FrPreSplitM (loA loAS loAt Cells3 takenW takenA taken2A hPre declPre)
 
 namespace ConLecheX86.F2.Compose.Bridge.FrPreSplitM
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge

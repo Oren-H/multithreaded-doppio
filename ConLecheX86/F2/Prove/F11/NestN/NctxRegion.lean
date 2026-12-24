@@ -63,36 +63,6 @@ theorem memRegion_words64 : ∀ (n : Nat) (a : BitVec 64), 8 * n ≤ 2 ^ 64 →
     refine Entails.pure_left fun hl => Entails.pure_right (by simp [hl]) ?_
     exact SepProp.entails_refl _
 
-/-- **A region given up to `anyHeap`.** -/
-theorem memRegion_anyHeap (a : BitVec 64) (n : Nat) : memRegion a n ⊢ SepProp.anyHeap := by
-  intro _ _
-  trivial
-
-theorem nctx_room_split (X : BitVec 64) (n m : Nat) (hn : 128 + 12 * n ≤ m) (hm : m ≤ 2 ^ 64) :
-    memRegion X m ⊢
-      (∃∗ cw : List (BitVec 64), ⌜cw.length = 16⌝ ∗ (X ↦₆₄* cw)) ∗
-      ((∃∗ a1 : List (BitVec 32), ⌜a1.length = n⌝ ∗
-          X86WP.Heap.pointsToWords32 (X + BitVec.ofNat 64 128) a1) ∗
-       ((∃∗ a2 : List (BitVec 32), ⌜a2.length = n⌝ ∗
-          X86WP.Heap.pointsToWords32 (X + BitVec.ofNat 64 128 + BitVec.ofNat 64 (4 * n)) a2) ∗
-        ((∃∗ a3 : List (BitVec 32), ⌜a3.length = n⌝ ∗
-          X86WP.Heap.pointsToWords32
-            (X + BitVec.ofNat 64 128 + BitVec.ofNat 64 (4 * n) + BitVec.ofNat 64 (4 * n)) a3) ∗
-         SepProp.anyHeap))) := by
-  rw [show m = 128 + (m - 128) by omega, memRegion_split X 128 (m - 128) (by omega)]
-  refine sepConj_mono ?_ ?_
-  · exact memRegion_words64 16 X (by omega)
-  rw [show m - 128 = 4 * n + (m - 128 - 4 * n) by omega,
-    memRegion_split (X + BitVec.ofNat 64 128) (4 * n) (m - 128 - 4 * n) (by omega)]
-  refine sepConj_mono (memRegion_words32 n _ (by omega)) ?_
-  rw [show m - 128 - 4 * n = 4 * n + (m - 128 - 8 * n) by omega,
-    memRegion_split (X + BitVec.ofNat 64 128 + BitVec.ofNat 64 (4 * n)) (4 * n) (m - 128 - 8 * n) (by omega)]
-  refine sepConj_mono (memRegion_words32 n _ (by omega)) ?_
-  rw [show m - 128 - 8 * n = 4 * n + (m - 128 - 12 * n) by omega,
-    memRegion_split (X + BitVec.ofNat 64 128 + BitVec.ofNat 64 (4 * n) + BitVec.ofNat 64 (4 * n)) (4 * n)
-      (m - 128 - 12 * n) (by omega)]
-  exact sepConj_mono (memRegion_words32 n _ (by omega)) (memRegion_anyHeap _ _)
-
 /-- Two offsets from one base folded into one. -/
 theorem fold_addr (X : BitVec 64) (a b : Nat) :
     X + BitVec.ofNat 64 a + BitVec.ofNat 64 b = X + BitVec.ofNat 64 (a + b) := by

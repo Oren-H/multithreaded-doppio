@@ -24,7 +24,6 @@ import ConLecheX86.F2.Prove.F11.G4.P2Spec
 import ConLecheX86.F2.Prove.F11.G4.P5Bridge
 import ConLecheX86.F2.Prove.F11.G4.P5Grt
 import ConLecheX86.F2.Prove.F11.G4.P5GrtEntry
-import ConLecheX86.F2.Prove.F11.G4.P5GrtMeets
 import ConLecheX86.F2.Prove.F11.G4.P5GrtModel
 import ConLecheX86.F2.Prove.F11.G4.P5GrtRuns
 import ConLecheX86.F2.Prove.F11.G4.P5GrtTailWIP
@@ -85,7 +84,7 @@ open ConLecheX86.F2.Prove.F11.G4.P5
 open ConLecheX86.Prove.F11.G4.P5 (RtoA rtoSig CvgRep RsMiRp)
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4
 open ConLecheX86.F2.Prove.F11.G4.Part144.Rto
-open ConLecheX86.F2.Prove.F11.G4.P5.CodeRto (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P5.CodeRto (code)
 open ConLecheX86.Prove.F11.G4T.MajorNfs (wpS_sat_ex wpS_sat_pure end_any' callEntry_r14' callEntry_rdi'
   callEntry_rdi)
 

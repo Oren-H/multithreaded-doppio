@@ -73,7 +73,7 @@ theorem r_buf {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (hC
   have h14 : s.regs.r14.toBitVec = x.S := by rw [hw.r14, F.S]
   have h15 : s.regs.r15.toBitVec = x.B := by rw [hw.r15, F.B]
   have hlo := F.lo
-  have hsl : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlo
+  have hsl : x.lo.toNat + 331776 ≤ x.lim.toNat := hlo
   have hrl := s.regs.rsp.toBitVec.isLt
   have hok := hw.rep.1
   have hi32 : x.a.i < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hok.wf2 (hw.liveB F)

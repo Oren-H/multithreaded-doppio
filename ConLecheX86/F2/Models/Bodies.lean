@@ -4,7 +4,6 @@ public import ConLecheX86.M4a.Real
 public import ConLecheX86.F2.Models.DefeqGLink
 public import ConLecheX86.F2.Models.PropIrrelLink
 public import ConLecheX86.F2.Models.FusedLink
-public import ConLecheX86.F2.Models.StrictBodies
 public import ConLecheX86.F2.Models.LamWantedSpine
 public import ConLecheX86.Hand.Model.ProjLazy
 public import ConLecheX86.Hand.Link.ProjLazy
@@ -21,7 +20,7 @@ def m3BodiesU5 (fe : EnvV) : Bodies where
   infer := inferSWB fe
   inferIO := inferIOB fe
   defeq := M3c.defeqBodyBG (fun _ k => M3c.propIrrelSH k fe) (fun eager k => M3c.lazyDeltaStepFH eager k fe) fe
-  inferW := fun _ k d e p => inferLamWH k d p e
+  inferW := fun eager k d e p => inferLamWH (probeU fe eager .infer) k d p e
 
 theorem m3BodiesU5_fields (fe : EnvV) :
     m3BodiesU5 fe = { m3Bodies fe with
@@ -29,7 +28,7 @@ theorem m3BodiesU5_fields (fe : EnvV) :
       whnf := M3c.whnfBodyFH fe
       infer := inferSWB fe
       defeq := M3c.defeqBodyBG (fun _ k => M3c.propIrrelSH k fe) (fun eager k => M3c.lazyDeltaStepFH eager k fe) fe
-      inferW := fun _ k d e p => inferLamWH k d p e } :=
+      inferW := fun eager k d e p => inferLamWH (probeU fe eager .infer) k d p e } :=
   rfl
 
 end ConLecheX86.Model

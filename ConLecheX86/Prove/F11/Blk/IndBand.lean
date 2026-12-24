@@ -72,7 +72,7 @@ theorem band_meets {rest : Program} {Q : MachineData → Prop} {E : Int64 → Ma
   have hR8 : RdOK (ea + 8#64) 4 := hRE'.within (by bv_omega)
   have hR24 : RdOK (ea + 24#64) 8 := hRE'.within (by bv_omega)
   have hW8a : WrOK (s.regs.r12.toBitVec + 8#64) 4 := hW8.within (by simp)
-  have h12x : WrOK (s.regs.r12.toBitVec + 12#64) 4 := hW8.within (by bv_omega)
+  have hPart12 : WrOK (s.regs.r12.toBitVec + 12#64) 4 := hW8.within (by bv_omega)
   have hr13N : s.regs.r13.toBitVec.toNat = i := by rw [hr13, BitVec.toNat_ofNat]; omega
   xstep
   have hEA : entA hdr i = ea := hEa.trans hea

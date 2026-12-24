@@ -1,6 +1,4 @@
 import ConLecheX86.Compose.Bridge.Ovl
-import ConLecheX86.Prove.F11.G2.EnvForms
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.Nest.EnvKeep
 
 open Kraken.X64

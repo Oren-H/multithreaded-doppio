@@ -16,6 +16,7 @@ import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.Lvl.SimpText
 
 open Kraken.X64
 

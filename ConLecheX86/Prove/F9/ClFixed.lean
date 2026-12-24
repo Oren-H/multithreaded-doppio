@@ -1,4 +1,5 @@
-import ConLecheX86.Prove.F9.ClPartsEL
+import ConLecheX86.Prove.F9.ClCheck
+import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86.Prove.F10.FrMainC
 import ConLecheX86.Isa.LinkTopHeap
 
@@ -20,19 +21,6 @@ namespace ConLecheX86.Prove.F9.ClCheck.Fix
 variable [XHost]
 
 /-! ## The two halves of `Fixed` -/
-
-/-- The cells of `Fixed` that come from the layout: the TAIL buffer (as the zero bytes the boot left) and the
-three state words `S_TAIL_BASE`, `S_IN`, `S_IN_LEN`, with the values `entry_layout` leaves. -/
-def FixOwn (a : CallArgs) : SepProp :=
-  zbytes (at' (Wof a) W_TAIL) C_PBUF ∗ ((Wof a + 744#64) ↦₆₄ at' (Wof a) W_TAIL) ∗
-    ((Wof a + 1408#64) ↦₆₄ a.inp) ∗ ((Wof a + 520#64) ↦₆₄ BitVec.ofNat 64 a.b.size)
-
-/-- The read-only chunks of `Fixed` that are images of `.rodata` runs: the nil cell, the line reader's tables
-(`lineF.ro` = `PgView.LRo`), the prelude's bytes and their length word. The input's bytes are not here: they
-are a conjunct of `RO3` on their own. -/
-def RoFix (preB : List (BitVec 8)) : SepProp :=
-  (ConLecheX86.Prove.F1.PfNat.nilAddr ↦ᵣ ConLecheX86.Prove.F1.PsView.nilBytes) ∗ lineF.ro ∗
-    (preA ↦ᵣ preB) ∗ (preLenA ↦₆₄ᵣ BitVec.ofNat 64 preB.length)
 
 omit [XHost] in
 theorem bytesOf_length (b : ByteArray) : (bytesOf b).length = b.size := by

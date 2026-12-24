@@ -8,19 +8,20 @@ namespace ConLecheX86.F2.Prove.F7.StructEtaFull
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.StructEtaFull
 
 open Lean Meta Elab Tactic in
-partial def w121RunB (tag : String) (ctx : Simp.Context) (hb : Nat) (fuel : Nat) (gs : List MVarId) :
+partial def part121RunB (tag : String) (ctx : Simp.Context) (hb : Nat) (fuel : Nat) (gs : List MVarId) :
     MetaM (List MVarId) := do
   match fuel, gs with
   | 0, _ => return gs
   | _, [] => return []
   | fuel + 1, g :: gs =>
-    let some g ← X86WP.Tac.introAll ctx g | w121RunB tag ctx hb fuel gs
+    let some g ← X86WP.Tac.introAll ctx g | part121RunB tag ctx hb fuel gs
     let g ← match ← X86WP.Tac.fragHead? g with
       | some (g', _) => pure g'
       | none => pure g
     let h0 ← IO.getNumHeartbeats
     let t0 ← IO.monoMsNow
     let s0 ← saveState
+    let made := (← getThe Core.State).nextMacroScope
     let r ← tryCatchRuntimeEx
       (withTheReader Core.Context (fun c => { c with maxHeartbeats := hb * 1000 })
         (withCurrHeartbeats (X86WP.Tac.step ctx g)))
@@ -32,7 +33,15 @@ partial def w121RunB (tag : String) (ctx : Simp.Context) (hb : Nat) (fuel : Nat)
     let h1 ← IO.getNumHeartbeats
     let t1 ← IO.monoMsNow
     let used := (h1 - h0) / 1000
-    let over := used > hb
+    let over := used ≥ hb
+    let r ← match r with
+      | .stuck _ =>
+        if over then
+          s0.restore
+          modifyThe Core.State fun s => { s with nextMacroScope := made }
+          pure (.stuck g)
+        else pure r
+      | .stepped _ => pure r
     if t1 - t0 ≥ 1000 || over then
       let what := match r with
         | .stepped _ => "stepped"
@@ -43,13 +52,13 @@ partial def w121RunB (tag : String) (ctx : Simp.Context) (hb : Nat) (fuel : Nat)
       let new ← new.filterMapM fun g' => do
         let some g' ← X86WP.Tac.introAll ctx g' | return none
         some <$> X86WP.Tac.normGoal ctx g'
-      w121RunB tag ctx hb fuel (new ++ gs)
-    | .stuck g' => return g' :: (← w121RunB tag ctx hb (fuel + 1) gs)
+      part121RunB tag ctx hb fuel (new ++ gs)
+    | .stuck g' => return g' :: (← part121RunB tag ctx hb (fuel + 1) gs)
 
 open Lean Meta Elab Tactic X86WP.Loop.Tac in
-/-- `X86WP.Loop.Tac.runAll` (the loop of `xrun`), word for word, with `w121RunB` in place of
+/-- `X86WP.Loop.Tac.runAll` (the loop of `xrun`), word for word, with `part121RunB` in place of
 `X86WP.Tac.run` for the stepping of each goal. -/
-partial def w121RunAllB (tag : String) (hb : Nat) (hk : Expr) (gs : List MVarId) (extra : Array Expr := #[]) :
+partial def part121RunAllB (tag : String) (hb : Nat) (hk : Expr) (gs : List MVarId) (extra : Array Expr := #[]) :
     TacticM (List MVarId) := do
   let bs ← blocksOf hk
   let mut cuts := {}
@@ -68,7 +77,7 @@ partial def w121RunAllB (tag : String) (hb : Nat) (hk : Expr) (gs : List MVarId)
       let g ← do
         let t ← instantiateMVars (← g.getType)
         if t.isMData then g.replaceTargetDefEq t.consumeMData else pure g
-      let stepped ← try w121RunB tag ctx hb 10000 [g]
+      let stepped ← try part121RunB tag ctx hb 10000 [g]
         catch e =>
           logWarning m!"xrun: xstep failed on a goal, left as it was: {e.toMessageData}"
           pure [g]
@@ -114,7 +123,7 @@ open Lean Meta Elab Tactic in
 elab "w121_xrun " hk:term " budget " n:num : tactic => withMainContext do
   let hk ← Term.elabTerm hk none
   let gs ← getGoals
-  let out ← w121RunAllB "xrun" n.getNat hk gs
+  let out ← part121RunAllB "xrun" n.getNat hk gs
   setGoals out
 
 end ConLecheX86.F2.Prove.F7.StructEtaFull

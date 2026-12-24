@@ -56,28 +56,12 @@ theorem store32_eq_heap32 (a : BitVec 64) (vs : List (BitVec 32)) :
   | cons v vs ih =>
     simp only [ConLecheX86.Prove.Store.pointsToWords32, X86WP.Heap.pointsToWords32, ih]
 
-/-- **A hot table's cells, its slots as 64-bit words**: what one call of `cap_zero_words` is handed. -/
-theorem hotCells_words (S o0 o1 o2 o3 o4 : BitVec 64) (t : HotImg) (hlen : t.slots.length = t.n)
-    (hlg : 1 ≤ t.lg) :
-    HotCells S o0 o1 o2 o3 o4 t =
-      (((S + o0) ↦₆₄ t.base) ∗ ((S + o1) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 4)) ∗
-        ((S + o2) ↦₆₄ BitVec.ofNat 64 (62 - t.lg)) ∗ ((S + o3) ↦₆₄ BitVec.ofNat 64 t.count) ∗
-        ((S + o4) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ (t.base ↦₆₄* join32 t.slots)) := by
-  have heven : t.slots.length % 2 = 0 := by
-    rw [hlen]
-    have : (2 : Nat) ∣ t.n := by
-      obtain ⟨j, hj⟩ : ∃ j, t.lg = j + 1 := ⟨t.lg - 1, by omega⟩
-      exact ⟨2 ^ j, by simp only [HotImg.n, hj, Nat.pow_succ]; omega⟩
-    omega
-  unfold HotCells
-  rw [store32_eq_heap32, hot_cells_as_words t.base t.slots heven]
-
 /-- **T_GEN once zeroed.** -/
 theorem genCells_cleared (S : BitVec 64) (t : GenImg) :
     GenCells S (clearGen t) =
       (((S + 320#64) ↦₆₄ t.base) ∗ ((S + 328#64) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 8)) ∗
         ((S + 336#64) ↦₆₄ BitVec.ofNat 64 (61 - t.lg)) ∗ ((S + 344#64) ↦₆₄ BitVec.ofNat 64 0) ∗
-        ((S + 352#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ (t.base ↦₆₄* List.replicate t.n 0#64)) := by
+        ((S + 352#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ ((S + 3704#64) ↦₆₄ BitVec.ofNat 64 (61 - t.flg)) ∗ (t.base ↦₆₄* List.replicate t.n 0#64)) := by
   unfold GenCells
   simp only [clearGen, GenImg.n]
 

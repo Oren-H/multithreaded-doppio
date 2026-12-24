@@ -23,6 +23,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 
 open ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.F2.Prove.F7.InstLr (lrH)
 
 noncomputable section
 
@@ -42,6 +43,13 @@ def plWalk (na : Nat) (b f a : Nat) (args : Array Handle) : RM (Option Handle) :
     let e' ← Red.instRevRangeF2 b args 0 na
     putUMF2 L fe eager .whnf pe e'
     reduceProjCoreHF2 fe sn i e'
+
+/-- Behind the walk, `r` its answer: at the answer 0 the field; at the answer 1 `r` is put into the `whnf` memo at `pe`, then `reduceProjCoreH` on it. -/
+def plAfter (a r : Nat) : RM (Option Handle) :=
+  if a = 0 then pure (some r)
+  else do
+    putUMF2 L fe eager .whnf pe r
+    reduceProjCoreHF2 fe sn i r
 
 /-- From the answer `a` (0 or 1) of `kr_x_seen` on: the arguments of `pe`, then the walk. -/
 def plArgs (na : Nat) (b f a : Nat) : RM (Option Handle) := do
@@ -66,10 +74,36 @@ def plClosed (h f : Nat) : RM (Option Handle) := do
   let f' ← atLevelsHF2 fe h f
   pure (some f')
 
+/-- The one walk on the arguments `args`: `inst_lr` gives the field `f` at the levels of the constant `h` with the arguments put in. -/
+def plOneW (h f : Nat) (args : Array Handle) : RM (Option Handle) := do
+  let r ← lrH fe h f args
+  pure (some r)
+
+/-- The arguments of `pe`, then the one walk. -/
+def plOne (h f : Nat) : RM (Option Handle) := do
+  let args ← Red.appArgsArr pe
+  plOneW fe h f args
+
+/-- The walk by the word that `proj_lazy` keeps: 0, the two walks' second one (`plWalk`); else the constant node `w`, the one walk. -/
+def plWalkO (na : Nat) (b f a w : Nat) (args : Array Handle) : RM (Option Handle) :=
+  if w = 0 then plWalk L fe eager sn i pe na b f a args else plOneW fe w f args
+
+/-- The arguments of `pe`, then the walk by the kept word. -/
+def plArgsO (na : Nat) (b f a w : Nat) : RM (Option Handle) := do
+  let args ← Red.appArgsArr pe
+  plWalkO L fe eager sn i pe na b f a w args
+
+/-- The answer 0 and no value kept: the one walk where the constant's name has a link and the field's stored range is known; else the field at the levels, then the
+arguments and the walk. -/
+def plLvf (h na : Nat) (b f : Nat) : RM (Option Handle) := do
+  if ← oneWalkH fe h f then plOne fe pe h f
+  else constInstHF2 fe h f >>= fun f1 => plArgs L fe eager sn i pe na b f1 0
+
 /-- From `kr_x_seen` on: an answer above 1 gives none. -/
 def plSeen (h na : Nat) (b f : Nat) : RM (Option Handle) := do
   let a ← xSeenH pe
   if 1 < a then pure none
+  else if a = 0 && (← oneWalkH fe h f) then plOne fe pe h f
   else plParts L fe eager sn i pe h na b f a
 
 /-- From the head test of the body `b` on (`f` the field `reduce_proj` answered). -/
@@ -122,11 +156,11 @@ def Fr (ra : Int64) (t : MachineData) (b : BitVec 64) (w : Option (BitVec 64)) :
     ((b + 40#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion (b + 32#64) 8 ∗ Slot b w ∗
     ((b + 16#64) ↦₆₄ t.regs.rdx.toBitVec) ∗ ((b + 8#64) ↦₆₄ t.regs.rsi.toBitVec) ∗ (b ↦₆₄ t.regs.rcx.toBitVec)
 
-/-- The frame once `kr_x_seen`'s answer is kept: the answer `v` in the low half of the word at `b + 32`. -/
-def FrA (ra : Int64) (t : MachineData) (b : BitVec 64) (w : Option (BitVec 64)) (v : BitVec 32) : SepProp :=
+/-- The frame once `kr_x_seen`'s answer is kept: the answer `v` in the low half of the word at `b + 32`, the one walk's constant `u` (or 0) in its high half. -/
+def FrA (ra : Int64) (t : MachineData) (b : BitVec 64) (w : Option (BitVec 64)) (v u : BitVec 32) : SepProp :=
   ((b + 72#64) ↦₆₄ ra.toBitVec) ∗ ((b + 64#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
     ((b + 56#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((b + 48#64) ↦₆₄ t.regs.r12.toBitVec) ∗
-    ((b + 40#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((b + 32#64) ↦₃₂ v) ∗ memRegion (b + 36#64) 4 ∗ Slot b w ∗
+    ((b + 40#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((b + 32#64) ↦₃₂ v) ∗ ((b + 36#64) ↦₃₂ u) ∗ Slot b w ∗
     ((b + 16#64) ↦₆₄ t.regs.rdx.toBitVec) ∗ ((b + 8#64) ↦₆₄ t.regs.rsi.toBitVec) ∗ (b ↦₆₄ t.regs.rcx.toBitVec)
 
 /-- The body's slot holding a word is weakened back to a region. -/
@@ -146,9 +180,17 @@ theorem fr_ans_weaken (b : BitVec 64) (v : BitVec 32) :
   rw [show (8 : Nat) = 4 + 4 from rfl, e]
   exact sepConj_mono_left h
 
+/-- The two kept words are weakened back to the region of their word. -/
+theorem fr_two_weaken (b : BitVec 64) (v u : BitVec 32) :
+    ((b + 32#64) ↦₃₂ v) ∗ ((b + 36#64) ↦₃₂ u) ⊢ memRegion (b + 32#64) 8 := by
+  have h := pointsToBytes_memRegion (b + 36#64) (bytesW .W32 u)
+  rw [← ptsW_eq] at h
+  simp only [bytesW_length, Width.bytes] at h
+  exact SepProp.entails_trans (sepConj_mono_right h) (fr_ans_weaken b v)
+
 /-- The kept answer and the body's slot are weakened back to regions. -/
-theorem frA_weaken (ra : Int64) (t : MachineData) (b : BitVec 64) (w : Option (BitVec 64)) (v : BitVec 32) :
-    FrA ra t b w v ⊢ Fr ra t b none := by
+theorem frA_weaken (ra : Int64) (t : MachineData) (b : BitVec 64) (w : Option (BitVec 64)) (v u : BitVec 32) :
+    FrA ra t b w v u ⊢ Fr ra t b none := by
   have hs : Slot b w ⊢ Slot b none := by
     cases w with
     | none => exact entails_refl _
@@ -156,7 +198,7 @@ theorem frA_weaken (ra : Int64) (t : MachineData) (b : BitVec 64) (w : Option (B
   unfold FrA Fr
   refine sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right ?_))))
   rw [← sepConj_assoc]
-  exact sepConj_mono (fr_ans_weaken b v) (sepConj_mono_left hs)
+  exact sepConj_mono (fr_two_weaken b v u) (sepConj_mono_left hs)
 
 section Region
 
@@ -169,19 +211,19 @@ def Mem (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (R : SepProp) (
   Fr ra t b w ∗ ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x1 ∗ KnotWords x.S x.lim φ x.e ∗
     memRegion x.lo (b.toNat - x.lo.toNat)) ∗ R)
 
-/-- `Mem` with the answer `v` of `kr_x_seen` kept at `b + 32`. -/
+/-- `Mem` with the answer `v` of `kr_x_seen` kept at `b + 32` and the one walk's constant `u` at `b + 36`. -/
 def MemA (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (R : SepProp) (ra : Int64) (t : MachineData)
-    (x1 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ : Nat) (w : Option (BitVec 64)) (v : BitVec 32)
+    (x1 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ : Nat) (w : Option (BitVec 64)) (v u : BitVec 32)
     (b : BitVec 64) : SepProp :=
-  FrA ra t b w v ∗ ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x1 ∗ KnotWords x.S x.lim φ x.e ∗
+  FrA ra t b w v u ∗ ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x1 ∗ KnotWords x.S x.lim φ x.e ∗
     memRegion x.lo (b.toNat - x.lo.toNat)) ∗ R)
 
 /-- The memory at the walk: the spine buffer at `p` (its first `4·na` bytes the arguments `cs`, the rest of no fixed
 value), `MemA`'s frame at `p + B`, and the stack area below the buffer. -/
 def MemW (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (R : SepProp) (ra : Int64) (t : MachineData)
-    (x1 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ : Nat) (w : Option (BitVec 64)) (v : BitVec 32)
+    (x1 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ : Nat) (w : Option (BitVec 64)) (v u : BitVec 32)
     (B : Nat) (cs : List (BitVec 32)) (p : BitVec 64) : SepProp :=
-  FrA ra t (p + BitVec.ofNat 64 B) w v ∗ ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x1 ∗
+  FrA ra t (p + BitVec.ofNat 64 B) w v u ∗ ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x1 ∗
     KnotWords x.S x.lim φ x.e ∗ (ConLecheX86.Prove.Store.pointsToWords32 p cs ∗
       memRegion (p + BitVec.ofNat 64 (4 * cs.length)) (B - 4 * cs.length) ∗
       memRegion x.lo (p.toNat - x.lo.toNat))) ∗ R)
@@ -195,14 +237,14 @@ theorem Mem.weaken {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL} {R :
 /-- The kept answer and the body's slot are weakened back to regions in the memory of a cut. -/
 theorem MemA.weaken {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL} {R : SepProp} {ra : Int64}
     {t : MachineData} {x1 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)} {φ : Nat} {w : Option (BitVec 64)}
-    {v : BitVec 32} {b : BitVec 64} :
-    MemA W x R ra t x1 φ w v b ⊢ Mem W x R ra t x1 φ none b :=
-  sepConj_mono_left (frA_weaken ra t b w v)
+    {v u : BitVec 32} {b : BitVec 64} :
+    MemA W x R ra t x1 φ w v u b ⊢ Mem W x R ra t x1 φ none b :=
+  sepConj_mono_left (frA_weaken ra t b w v u)
 
 /-- The model of the call. It names neither the knot nor the rank: `proj_lazy` calls nothing of the knot. -/
 def Mdl [XHost] (W : ConLecheX86.F2.Prove.F7.KView) (_K : EnvV → Nat → Bool → KnotH) (L : Lim2) (_f : Nat)
     (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) : RM (Option Handle) :=
-  projLazyHF2 L x.fe x.e x.a.sn x.a.i x.a.pe
+  projLazyOHF2 L (lrH x.fe) x.fe x.e x.a.sn x.a.i x.a.pe
 
 /-- **The rest `rest`, run from `σ`, gives the call's answer.** -/
 def Tie (f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (rest : RM (Option Handle)) (σ : RState) : Prop :=
@@ -255,9 +297,19 @@ def Head (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (σ : RState) 
   s.regs.rbp.toBitVec.toNat = h ∧ s.regs.r12.toBitVec.toNat = na ∧ σ.store.viewE? h = some (.const c us) ∧
   Red.appFnS σ.store x.a.pe = some h ∧ Red.numArgsS σ.store x.a.pe 0 = some na
 
-/-- The head constant `h`, kept in `rbp` until the levels are put in, at the store of `σ`. -/
-def HdK (σ : RState) (h : Nat) (s : MachineData) : Prop :=
-  s.regs.rbp.toBitVec.toNat = h ∧ ∃ c us, σ.store.viewE? h = some (.const c us)
+/-- The head constant `h`, kept in `rbp` until the levels are put in, at the store of `σ`: a definition of the environment, with as many levels as its names. -/
+def HdK (fe : EnvV) (σ : RState) (h : Nat) (s : MachineData) : Prop :=
+  s.regs.rbp.toBitVec.toNat = h ∧ ∃ c us, σ.store.viewE? h = some (.const c us) ∧
+    ∃ cv y r, fe.findV σ.store c = some (.defnInfo cv y r) ∧ σ.store.lsLen? us = some cv.lps.length
+
+/-- What `inst_lr` asks of the constant `h`: a constant of the table with as many levels as names. -/
+def OneOK (fe : EnvV) (σ : RState) (h : Nat) : Prop :=
+  ∃ n us usL c, σ.store.viewE? h = some (.const n us) ∧ σ.store.viewLs? us = some usL ∧ fe.base.findH σ.store n = some c ∧ usL.length = c.cv.lps.length
+
+/-- The word that chooses the walk: 0, or the constant node of the one walk, which is taken at the answer 0 alone. -/
+def Kw (fe : EnvV) (σ : RState) (a w : Nat) : Prop := w < 2 ^ 32 ∧ (w ≠ 0 → a = 0 ∧ OneOK fe σ w)
+
+theorem Kw.zero {fe : EnvV} {σ : RState} {a : Nat} : Kw fe σ a 0 := ⟨by decide, fun h => absurd rfl h⟩
 
 /-- The cuts. After the probe (`app`, `k1`, `dfn`, `dfk`) the model state is the entry's (the probe reads only)
 and the image and fuel are the probe's (`x1`, `φ1`). -/
@@ -274,11 +326,13 @@ inductive Cut
   | khead (g : G W) (h na b f kh : Nat)
   | kok (g : G W) (h na b f : Nat)
   | lvf (g : G W) (h na b f : Nat)
+  | lvtwo (g : G W) (h na b f : Nat)
   | whole (g : G W) (h na b f : Nat)
   | peel2 (g : G W) (na b f j tt : Nat)
-  | lvk (g : G W) (na b f a : Nat)
-  | buf (g : G W) (na b f a : Nat)
-  | walk (g : G W) (na b f a : Nat) (args : List Handle)
+  | lvk (g : G W) (na b f a w : Nat)
+  | buf (g : G W) (na b f a w : Nat)
+  | walk (g : G W) (na b f a w : Nat) (args : List Handle)
+  | walked (g : G W) (na b a r : Nat) (u : BitVec 32) (args : List Handle)
   | closed (g : G W) (h f : Nat)
   | clk (g : G W) (f : Nat)
   | none_ (g : G W)
@@ -286,8 +340,8 @@ inductive Cut
 
 /-- The cut table of `proj_lazy`. Measures: the entry, `probe`, `app`, `k1` above every other; `dfn` above `dfk` above
 every `peel`; `peel` and `peel_l` by the lambdas left, `peel` above `peel_l` at the same count; then `body` > `khead` >
-`kok`, above every later cut (the argument count is below `2 ^ 32`); then `whole` > `peel2` (by the lambdas left) > `lvf` > `lvk` >
-`buf` > `walk` > `closed` > `clk` > `none_` > `ret`. The peel loop counts down: `rsi` holds the number of lambdas
+`kok`, above every later cut (the argument count is below `2 ^ 32`); then `whole` > `peel2` (by the lambdas left) > `lvf` > `lvtwo` > `lvk` >
+`buf` > `walk` > `walked` > `closed` > `clk` > `none_` > `ret`. The peel loop counts down: `rsi` holds the number of lambdas
 left, `na - j` after `j` lambdas peeled; `proj_lazy__peel` tests it once for zero, the loop's head
 `proj_lazy__peel_l` is entered with at least one lambda left. -/
 def cuts (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (R : SepProp) (ra : Int64) (t : MachineData) :
@@ -305,11 +359,13 @@ def cuts (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) 
     | .khead .. => "proj_lazy__khead"
     | .kok .. => "proj_lazy__kok"
     | .lvf .. => "proj_lazy__lv_f"
+    | .lvtwo .. => "proj_lazy__lv_two"
     | .whole .. => "proj_lazy__whole"
     | .peel2 .. => "proj_lazy__peel2"
     | .lvk .. => "proj_lazy__lv_k"
     | .buf .. => "proj_lazy__buf"
     | .walk .. => "proj_lazy__walk"
+    | .walked .. => "proj_lazy__walked"
     | .closed .. => "proj_lazy__closed"
     | .clk .. => "proj_lazy__closed_k"
     | .none_ .. => "proj_lazy__none"
@@ -325,7 +381,7 @@ def cuts (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) 
         Tie W K L f x (do
           let na ← Red.numArgs x.a.pe
           let h ← Red.appFn x.a.pe
-          projLazyAtHF2 L x.fe x.e x.a.sn x.a.i x.a.pe h na) x.σ
+          projLazyAtOHF2 L (lrH x.fe) x.fe x.e x.a.sn x.a.i x.a.pe h na) x.σ
     | .k1 x1 φ1 h c us => fun s => Base W K L npl f x t ⟨x1, x.σ, φ1⟩ s ∧ Head W x x.σ h c us 1 s ∧
         Tie W K L f x (do
           if (← M3c.levelsNilQH us) ∧ (M3c.wkIs x.fe c .natSuccName ∨ M3c.wkIs x.fe c .byteArraySizeName) then pure none
@@ -336,30 +392,34 @@ def cuts (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) 
         Tie W K L f x (plDef L x.fe x.e x.a.sn x.a.i x.a.pe h c us na) x.σ ∧
         x.fe.findV x.σ.store c = some ci ∧
         ConLecheX86.Prove.Env.CRecAt x1.env ci s.regs.rax.toBitVec s.regs.rdx.toBitVec
-    | .peel g h na j tt => fun s => Base W K L npl f x t g s ∧ HdK g.σ1 h s ∧ s.regs.r12.toBitVec.toNat = na ∧
+    | .peel g h na j tt => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧ s.regs.r12.toBitVec.toNat = na ∧
         Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧ s.regs.rsi.toBitVec.toNat = na - j ∧ s.regs.rdi.toBitVec.toNat = tt ∧ j ≤ na ∧ LiveE g.σ1.store tt ∧
         Tie W K L f x (plPeel L x.fe x.e x.a.sn x.a.i x.a.pe h na (na - j) tt) g.σ1
-    | .peel_l g h na j tt => fun s => Base W K L npl f x t g s ∧ HdK g.σ1 h s ∧ s.regs.r12.toBitVec.toNat = na ∧
+    | .peel_l g h na j tt => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧ s.regs.r12.toBitVec.toNat = na ∧
         Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧ s.regs.rsi.toBitVec.toNat = na - j ∧ s.regs.rdi.toBitVec.toNat = tt ∧ j < na ∧ LiveE g.σ1.store tt ∧
         Tie W K L f x (plPeel L x.fe x.e x.a.sn x.a.i x.a.pe h na (na - j) tt) g.σ1
-    | .body g h na b => fun s => Base W K L npl f x t g s ∧ HdK g.σ1 h s ∧ s.regs.r12.toBitVec.toNat = na ∧
+    | .body g h na b => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧ s.regs.r12.toBitVec.toNat = na ∧
         Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧ s.regs.rdi.toBitVec.toNat = b ∧ LiveE g.σ1.store b ∧
         Tie W K L f x (plBody L x.fe x.e x.a.sn x.a.i x.a.pe h na b) g.σ1
-    | .khead g h na b f' kh => fun s => Base W K L npl f x t g s ∧ HdK g.σ1 h s ∧
+    | .khead g h na b f' kh => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧
         s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧ s.regs.rdi.toBitVec.toNat = kh ∧
         Red.appFnS g.σ1.store b = some kh ∧ (∃ kk us', g.σ1.store.viewE? kh = some (.const kk us')) ∧
         LiveE g.σ1.store f' ∧ LiveE g.σ1.store b ∧ Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧
         Tie W K L f x (plTail L x.fe x.e x.a.sn x.a.i x.a.pe h na b f') g.σ1
-    | .kok g h na b f' => fun s => Base W K L npl f x t g s ∧ HdK g.σ1 h s ∧
+    | .kok g h na b f' => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧
         s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧ LiveE g.σ1.store f' ∧
         LiveE g.σ1.store b ∧ Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧
         Tie W K L f x (if na = 0 then plClosed x.fe h f' else
           plSeen L x.fe x.e x.a.sn x.a.i x.a.pe h na b f') g.σ1
-    | .lvf g h na b f' => fun s => Base W K L npl f x t g s ∧ HdK g.σ1 h s ∧
+    | .lvf g h na b f' => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧
+        s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧ LiveE g.σ1.store f' ∧
+        LiveE g.σ1.store b ∧ 1 ≤ na ∧ Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧
+        g.σ1.constVal.get? h = none ∧ Tie W K L f x (plLvf L x.fe x.e x.a.sn x.a.i x.a.pe h na b f') g.σ1
+    | .lvtwo g h na b f' => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧
         s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧ LiveE g.σ1.store f' ∧
         LiveE g.σ1.store b ∧ 1 ≤ na ∧ Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧
         Tie W K L f x (constInstHF2 x.fe h f' >>= fun f1 => plArgs L x.fe x.e x.a.sn x.a.i x.a.pe na b f1 0) g.σ1
-    | .whole g h na b f' => fun s => Base W K L npl f x t g s ∧ HdK g.σ1 h s ∧
+    | .whole g h na b f' => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧
         s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧ LiveE g.σ1.store f' ∧
         1 ≤ na ∧ Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧
         Tie W K L f x (M3c.constValHF2 x.fe h >>= fun v => plPeel2 L x.fe x.e x.a.sn x.a.i x.a.pe na na f' v) g.σ1
@@ -368,19 +428,19 @@ def cuts (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) 
         Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧ s.regs.rsi.toBitVec.toNat = na - j ∧
         s.regs.rdi.toBitVec.toNat = tt ∧ j < na ∧ LiveE g.σ1.store tt ∧
         Tie W K L f x (plPeel2 L x.fe x.e x.a.sn x.a.i x.a.pe na (na - j) f' tt) g.σ1
-    | .lvk g na b f' a => fun s => Base W K L npl f x t g s ∧
+    | .lvk g na b f' a w => fun s => Base W K L npl f x t g s ∧
         s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧ LiveE g.σ1.store f' ∧
         LiveE g.σ1.store b ∧ 1 ≤ na ∧ a ≤ 1 ∧ Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧
-        Tie W K L f x (plArgs L x.fe x.e x.a.sn x.a.i x.a.pe na b f' a) g.σ1
-    | .buf g na b f' a => fun s => Base W K L npl f x t g s ∧
+        Kw x.fe g.σ1 a w ∧ Tie W K L f x (plArgsO L x.fe x.e x.a.sn x.a.i x.a.pe na b f' a w) g.σ1
+    | .buf g na b f' a w => fun s => Base W K L npl f x t g s ∧
         s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧ LiveE g.σ1.store f' ∧
         LiveE g.σ1.store b ∧ 1 ≤ na ∧ a ≤ 1 ∧
         Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧
         s.regs.rcx.toBitVec.toNat = ConLecheX86.Prove.F7.WhnfCore.bufSz na ∧
         x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat ∧
         ConLecheX86.Prove.F7.WhnfCore.bufSz na ≤ s.regs.rsp.toBitVec.toNat - x.lim.toNat ∧
-        Tie W K L f x (plArgs L x.fe x.e x.a.sn x.a.i x.a.pe na b f' a) g.σ1
-    | .walk g na b f' a args => fun s =>
+        Kw x.fe g.σ1 a w ∧ Tie W K L f x (plArgsO L x.fe x.e x.a.sn x.a.i x.a.pe na b f' a w) g.σ1
+    | .walk g na b f' a w args => fun s =>
         BaseAt W K L npl f x t g (s.regs.rsp.toBitVec + BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz na)) s ∧
         s.regs.rbp.toBitVec.toNat = ConLecheX86.Prove.F7.WhnfCore.bufSz na ∧
         s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧
@@ -390,8 +450,15 @@ def cuts (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) 
         Red.appArgsAccS g.σ1.store x.a.pe [] = some args ∧ args.length = na ∧ (∀ v ∈ args, LiveE g.σ1.store v) ∧
         x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat ∧
         s.regs.rsp.toBitVec.toNat + ConLecheX86.Prove.F7.WhnfCore.bufSz na < 2 ^ 64 ∧
-        Tie W K L f x (plWalk L x.fe x.e x.a.sn x.a.i x.a.pe na b f' a args.toArray) g.σ1
-    | .closed g h f' => fun s => Base W K L npl f x t g s ∧ HdK g.σ1 h s ∧ s.regs.r13.toBitVec.toNat = f' ∧
+        Kw x.fe g.σ1 a w ∧ Tie W K L f x (plWalkO L x.fe x.e x.a.sn x.a.i x.a.pe na b f' a w args.toArray) g.σ1
+    | .walked g na _ a r _ args => fun s =>
+        BaseAt W K L npl f x t g (s.regs.rsp.toBitVec + BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz na)) s ∧
+        s.regs.rbp.toBitVec.toNat = ConLecheX86.Prove.F7.WhnfCore.bufSz na ∧
+        s.regs.rax.toBitVec.toNat = r ∧ LiveE g.σ1.store r ∧ a ≤ 1 ∧ args.length = na ∧
+        x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat ∧
+        s.regs.rsp.toBitVec.toNat + ConLecheX86.Prove.F7.WhnfCore.bufSz na < 2 ^ 64 ∧
+        Tie W K L f x (plAfter L x.fe x.e x.a.sn x.a.i x.a.pe a r) g.σ1
+    | .closed g h f' => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧ s.regs.r13.toBitVec.toNat = f' ∧
         LiveE g.σ1.store f' ∧ Tie W K L f x (plClosed x.fe h f') g.σ1
     | .clk g f' => fun s => Base W K L npl f x t g s ∧ s.regs.r13.toBitVec.toNat = f' ∧
         LiveE g.σ1.store f' ∧ Mdl W K L f x x.σ = .ok (some f', g.σ1)
@@ -414,18 +481,21 @@ def cuts (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) 
         SepProp.Satisfies (Mem W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) s.regs.rsp.toBitVec)
     | .kok g _ _ b _ => fun s =>
         SepProp.Satisfies (Mem W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) s.regs.rsp.toBitVec)
-    | .lvf g _ _ b _ => fun s =>
-        SepProp.Satisfies (MemA W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) 0#32 s.regs.rsp.toBitVec)
+    | .lvf g _ _ b _ | .lvtwo g _ _ b _ => fun s =>
+        SepProp.Satisfies (MemA W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) 0#32 0#32 s.regs.rsp.toBitVec)
     | .whole g _ _ b _ | .peel2 g _ b .. => fun s =>
-        SepProp.Satisfies (MemA W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) 1#32 s.regs.rsp.toBitVec)
-    | .lvk g _ b _ a => fun s =>
-        SepProp.Satisfies (MemA W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) (BitVec.ofNat 32 a)
+        SepProp.Satisfies (MemA W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) 1#32 0#32 s.regs.rsp.toBitVec)
+    | .lvk g _ b _ a w => fun s =>
+        SepProp.Satisfies (MemA W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) (BitVec.ofNat 32 a) (BitVec.ofNat 32 w)
           s.regs.rsp.toBitVec)
-    | .buf g _ b _ a => fun s =>
-        SepProp.Satisfies (MemA W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) (BitVec.ofNat 32 a)
+    | .buf g _ b _ a w => fun s =>
+        SepProp.Satisfies (MemA W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) (BitVec.ofNat 32 a) (BitVec.ofNat 32 w)
           s.regs.rsp.toBitVec)
-    | .walk g na b _ a args => fun s =>
-        SepProp.Satisfies (MemW W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) (BitVec.ofNat 32 a)
+    | .walk g na b _ a w args => fun s =>
+        SepProp.Satisfies (MemW W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) (BitVec.ofNat 32 a) (BitVec.ofNat 32 w)
+          (ConLecheX86.Prove.F7.WhnfCore.bufSz na) (args.map (BitVec.ofNat 32)) s.regs.rsp.toBitVec)
+    | .walked g na b a _ u args => fun s =>
+        SepProp.Satisfies (MemW W x R ra t g.x1 g.φ1 (some (BitVec.ofNat 64 b)) (BitVec.ofNat 32 a) u
           (ConLecheX86.Prove.F7.WhnfCore.bufSz na) (args.map (BitVec.ofNat 32)) s.regs.rsp.toBitVec)
     | .closed g .. => fun s => SepProp.Satisfies (Mem W x R ra t g.x1 g.φ1 none s.regs.rsp.toBitVec)
     | .clk g .. => fun s => SepProp.Satisfies (Mem W x R ra t g.x1 g.φ1 none s.regs.rsp.toBitVec)
@@ -446,9 +516,11 @@ def cuts (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) 
     | .whole _ _ na _ _ => fun _ => 2 ^ 65 + 2 * na + 40
     | .peel2 _ na _ _ j _ => fun _ => 2 ^ 65 + 2 * (na - j) + 30
     | .lvf .. => fun _ => 2 ^ 65 + 14
+    | .lvtwo .. => fun _ => 2 ^ 65 + 13
     | .lvk .. => fun _ => 2 ^ 65 + 12
-    | .buf .. => fun _ => 2 ^ 65 + 8
-    | .walk .. => fun _ => 2 ^ 65 + 7
+    | .buf .. => fun _ => 2 ^ 65 + 9
+    | .walk .. => fun _ => 2 ^ 65 + 8
+    | .walked .. => fun _ => 2 ^ 65 + 7
     | .closed .. => fun _ => 2 ^ 65 + 6
     | .clk .. => fun _ => 2 ^ 65 + 5
     | .none_ .. => fun _ => 2 ^ 65 + 4

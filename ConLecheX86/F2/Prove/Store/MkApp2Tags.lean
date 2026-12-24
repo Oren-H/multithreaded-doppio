@@ -1,7 +1,5 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.MkApp2Code
 import ConLecheX86.F2.Prove.Store.MkApp2Cuts
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Prove.Store.Behind
@@ -50,7 +48,7 @@ theorem r_beh {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
     simp only [BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, hcx]; omega
   have hb0 : s.regs.rcx.toBitVec.toNat < x.img.us.length := by omega
   have hb3 : 3 ≤ s.regs.rcx.toBitVec.toNat := by omega
-  simp only [StoreCells2, HotCellsApp2, HotCells]
+  simp only [StoreCells2, HotCellsApp2]
   xrun hk
   ·
     have hn5 : (BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat (s.regs.rcx.toBitVec * 4#64 - 12#64) / 4) 0#32) == 5#8) = false := by assumption
@@ -66,7 +64,7 @@ theorem r_beh {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
       omega
     xcut .tab
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hkey⟩, hdi, hsi, ⟨hwS, hwB, hwA, hwL, hwP⟩, hrS, Behind.behind_miss hok hfd had (fun h => hno h.1)⟩
-    · simp only [StoreCells2, HotCellsApp2, HotCells]
+    · simp only [StoreCells2, HotCellsApp2]
       xsep hm
   ·
     have hr : (BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat s.regs.rcx.toBitVec) 0#32) == 5#8) = false := by assumption
@@ -76,7 +74,7 @@ theorem r_beh {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
       exact hr (Behind.tag_five.mpr h)
     xcut .tab
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hkey⟩, hdi, hsi, ⟨hwS, hwB, hwA, hwL, hwP⟩, hrS, Behind.behind_miss hok hfd had (fun h => hno h.2.1)⟩
-    · simp only [StoreCells2, HotCellsApp2, HotCells]
+    · simp only [StoreCells2, HotCellsApp2]
       xsep hm
   ·
     have hr5 : BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat s.regs.rcx.toBitVec) 0#32) = 5#8 := by assumption
@@ -96,7 +94,7 @@ theorem r_beh {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
         Nat.mod_eq_of_lt (by omega)]
       exact hmk
     · show m ⊨ _
-      simp only [StoreCells2, HotCellsApp2, HotCells]
+      simp only [StoreCells2, HotCellsApp2]
       rw [hsp, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2] at hm
       xsep hm
   ·
@@ -107,7 +105,7 @@ theorem r_beh {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
       exact hr (Behind.tag_five.mpr h)
     xcut .tab
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hkey⟩, hdi, hsi, ⟨hwS, hwB, hwA, hwL, hwP⟩, hrS, Behind.behind_miss hok hfd had (fun h => hno h.2.1)⟩
-    · simp only [StoreCells2, HotCellsApp2, HotCells]
+    · simp only [StoreCells2, HotCellsApp2]
       xsep hm
   ·
     have hr : BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat (s.regs.rcx.toBitVec * 4#64 - 12#64) / 4) 0#32) = 5#8 := by assumption
@@ -126,7 +124,7 @@ theorem r_beh {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
         Nat.mod_eq_of_lt (by omega)]
       exact hmk
     · show m ⊨ _
-      simp only [StoreCells2, HotCellsApp2, HotCells]
+      simp only [StoreCells2, HotCellsApp2]
       rw [hsp, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2] at hm
       xsep hm
 

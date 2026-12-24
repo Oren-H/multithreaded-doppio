@@ -14,7 +14,7 @@ open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86
 namespace ConLecheX86.Prove.F11.NestSt
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.Nest (KeyRO KChain NctxFix NsCells NsAcc nsOut GrpRO)
+open ConLecheX86.Prove.F11.Nest (KeyRO KChain NctxFix NsCells NsAcc GrpRO)
 
 variable [XHost]
 
@@ -37,19 +37,6 @@ def keyInC : Contract KIArgs where
   res x _ s := s.regs.rax.toBitVec = (if x.ks.contains x.k then 1#64 else 0#64)
 
 /-! ## The closed test -/
-
-/-- **The model's closed test** of a key's parameters (`nestWalkStack` :984-986, `nestContKey` :1145-1147,
-`nestContNew` :1129-1131: the same text): every element's `fvarB` is at most `hi`, in order, the first failure
-stops. -/
-def closedM (T : TierI) (hi : Nat) (ds : List Handle) : RM Bool :=
-  @List.allM RM _ Handle (fun x => do
-    let b ← @fvarB RState T.I coreWalkFuel x
-    pure (decide (b ≤ hi))) ds
-
-/-- `nestWalkStack` is the closed test, then `[]` or `prog`. -/
-theorem nestWalkStack_eq (T : TierI) (ctx : NestCtx) (prog : List NestHole) (ds : List Handle) :
-    @nestWalkStack RState T.I ctx prog ds =
-      (do let c ← closedM T (ctx.hiAt 0) ds; if c then pure [] else pure prog) := rfl
 
 /-- A 0/1 answer in `rax` (`movl $1, %eax` / `xorl %eax, %eax`). -/
 def resB01 (v : Bool) (_ : RState) (s : MachineData) : Prop :=
@@ -79,15 +66,6 @@ def dsClosedSig : ISig DCArgs Bool where
   regs := DCArgs.regs
   res := resB01
   xcells := DCArgs.cells
-
-def dsClosedC (T : TierI) : Contract (IArgs T DCArgs) :=
-  ibC T dsClosedSig (fun x _ => closedM T (x.ctx.hiAt 0) x.k.ds)
-
-/-- **`ib_nest_ds_closed` keeping the env image**: `dsClosedC` whose
-post also gives `x'.env = a.x.env`, the form the nest cycle's callers (`ib_nest_cont_key`) need under `ibKWC`. -/
-def dsClosedKC (T : TierI) : Contract (IArgs T DCArgs) :=
-  ibEC T dsClosedSig (fun x _ => closedM T (x.ctx.hiAt 0) x.k.ds) (fun _ => True)
-    (fun a _ _ x' => x'.env = a.x.env)
 
 /-! ## `ib_nest_walk_stack` -/
 
@@ -119,13 +97,6 @@ def walkStackSig : ISig WSArgs (List NestHole) where
   out := fun x v s rt rt' => ⌜(v = [] ∧ s.regs.rax.toBitVec = x.C + 80#64) ∨
       (v = x.prog ∧ s.regs.rax.toBitVec = x.P)⌝ ∗ memRegion rt (rt'.toNat - rt.toNat)
 
-def walkStackC (T : TierI) : Contract (IArgs T WSArgs) :=
-  ibC T walkStackSig (fun x _ => @nestWalkStack RState T.I x.ctx x.prog x.k.ds)
-
-def walkStackKC (T : TierI) : Contract (IArgs T WSArgs) :=
-  ibEC T walkStackSig (fun x _ => @nestWalkStack RState T.I x.ctx x.prog x.k.ds) (fun _ => True)
-    (fun a _ _ x' => x'.env = a.x.env)
-
 /-! ## `ib_nest_accept_group` -/
 
 /-- The arguments of `ib_nest_accept_group`: the NCTX `C` and its state `ns`, the KEY `K` (its `us = k.lvls` and
@@ -152,18 +123,6 @@ def acceptSig : ISig AGArgs NestState where
   xacc := fun x => NsAcc x.C
   out := fun x v _ rt rt' => ConLecheX86.Prove.F11.Nest.nsOutR x.C v rt rt'
 
-/-- The room's base is above 0: a pushed KEY cell is at the room's top, and `KChain`'s cons
-asks a cell's address to differ from 0; `IbRoomOK` gives only `rb ≤ top ≤ rl`. -/
-def acceptC (T : TierI) : Contract (IArgs T AGArgs) :=
-  ibWC T acceptSig (fun x => NsCells x.C x.ns)
-    (fun x _ => pure { x.ns with keys := nestAcceptGroup x.k.lvls x.k.ds x.grp x.ns.keys })
-    (fun a => 0 < a.rb.toNat)
-
-def acceptKC (T : TierI) : Contract (IArgs T AGArgs) :=
-  ibKWC T acceptSig (fun x => NsCells x.C x.ns)
-    (fun x _ => pure { x.ns with keys := nestAcceptGroup x.k.lvls x.k.ds x.grp x.ns.keys })
-    (fun a => 0 < a.rb.toNat)
-
 /-! ## `ib_nest_tbl` -/
 
 /-- The arguments of `ib_nest_tbl`: the NCTX and its state. -/
@@ -183,11 +142,5 @@ def tblSig : ISig TbArgs Unit where
     ⌜as.length = x.ns.ctorNfs.size ∧ s.regs.rax.toBitVec = rt ∧
       s.regs.rdx.toBitVec = BitVec.ofNat 64 x.ns.ctorNfs.size ∧ rt'.toNat = rt.toNat + 8 * as.length⌝ ∗
     (rt ↦₆₄* as) ∗ nfsCellsRO as x.ns.ctorNfs.toList
-
-def tblC (T : TierI) : Contract (IArgs T TbArgs) :=
-  ibC T tblSig (fun _ _ => pure ())
-
-def tblKC (T : TierI) : Contract (IArgs T TbArgs) :=
-  ibEC T tblSig (fun _ _ => pure ()) (fun _ => True) (fun a _ _ x' => x'.env = a.x.env)
 
 end ConLecheX86.Prove.F11.NestSt

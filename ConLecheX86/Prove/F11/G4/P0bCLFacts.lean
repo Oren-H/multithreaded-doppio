@@ -19,85 +19,7 @@ variable (T : TierI)
 
 /-! ## The model -/
 
-/-- `closeLamsGo` = the domains from `k`, the body at `k + |bs|`, the lams. -/
-theorem closeLamsGo_eq (i : Nat) (bs : List Handle) (body : Handle) : ∀ k,
-    @closeLamsGo RState T.I i k bs body = (do
-      let ds ← domsGo T i k bs
-      let b ← @abstractRangeFast RState T.I coreWalkFuel body i (k + bs.length) 0
-      lamsFold T ds b) := by
-  induction bs with
-  | nil => intro k; simp [closeLamsGo, domsGo, lamsFold]
-  | cons d bs ih =>
-    intro k
-    simp only [closeLamsGo, domsGo, lamsFold, ih (k + 1), bind_assoc, pure_bind, List.length_cons]
-    rw [show k + 1 + bs.length = k + (bs.length + 1) by omega]
-
-theorem domsGo_length (i : Nat) : ∀ (k : Nat) (bs : List Handle) (v : List Handle) (σ σ' : RState),
-    domsGo T i k bs σ = .ok (v, σ') → v.length = bs.length
-  | _, [], v, σ, σ', h => by
-    simp only [domsGo] at h
-    cases h; rfl
-  | k, b :: bs, v, σ, σ', h => by
-    simp only [domsGo, bind, StateT.bind, Except.bind] at h
-    split at h
-    · cases h
-    · rename_i p hp
-      obtain ⟨d, σ1⟩ := p
-      dsimp only at h
-      split at h
-      · cases h
-      · rename_i q hq
-        obtain ⟨ds, σ2⟩ := q
-        cases h
-        simp [domsGo_length i (k + 1) bs ds σ1 σ2 hq]
-
 variable [XHost]
-
-/-- The model's rest at `dom` with no domain made: the whole model. -/
-theorem domRest_zero (a : IArgs T ClA) : domRest T a 0 [] = clM T a := by
-  simp only [domRest, clM, closeLams, closeLamsGo_eq, List.drop_zero, List.nil_append, Nat.zero_add]
-
-/-- The rest at `dom` after the domain `k` (`d = abs bs[k] i k 0`). -/
-theorem domRest_step (a : IArgs T ClA) (k : Nat) (ds : List Handle) (hk : k < a.a.bs.length)
-    {σ σ1 : RState} {d : Handle}
-    (hd : @abstractRangeFast RState T.I coreWalkFuel (a.a.bs[k]) a.a.i k 0 σ = .ok (d, σ1)) :
-    domRest T a k ds σ = domRest T a (k + 1) (ds ++ [d]) σ1 := by
-  simp only [domRest]
-  rw [List.drop_eq_getElem_cons hk]
-  simp only [domsGo, bind_assoc, pure_bind]
-  simp only [bind, StateT.bind, Except.bind, hd]
-  simp only [List.append_assoc, List.cons_append, List.nil_append]
-
-/-- `domRest_step` with the domain as `getD` (the ghost of the call). -/
-theorem domRest_step' (a : IArgs T ClA) (k : Nat) (ds : List Handle) (hk : k < a.a.bs.length)
-    {σ σ1 : RState} {d : Handle}
-    (hd : @abstractRangeFast RState T.I coreWalkFuel (a.a.bs.getD k 0) a.a.i k 0 σ = .ok (d, σ1)) :
-    domRest T a k ds σ = domRest T a (k + 1) (ds ++ [d]) σ1 := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some] at hd
-  exact domRest_step T a k ds hk hd
-
-/-- The rest at `dom` with all domains made: the body, then the lams. -/
-theorem domRest_done (a : IArgs T ClA) (ds : List Handle) :
-    domRest T a a.a.bs.length ds = (do
-      let b ← @abstractRangeFast RState T.I coreWalkFuel a.a.body a.a.i a.a.bs.length 0
-      lamsFold T ds b) := by
-  simp only [domRest, List.drop_length, domsGo, pure_bind, List.append_nil]
-
-/-- `lamsFold` of `xs ++ [d]`: the lam of `d` first, then the rest. -/
-theorem lamsFold_snoc (xs : List Handle) (d acc : Handle) :
-    lamsFold T (xs ++ [d]) acc = (do
-      let a' ← @internE RState T.I (.lam d acc)
-      lamsFold T xs a') := by
-  induction xs with
-  | nil => simp [lamsFold]
-  | cons x xs ih => simp only [List.cons_append, lamsFold, ih, bind_assoc]
-
-/-- The rest at `lams` with `k + 1` lams left, one lam on. -/
-theorem lamsFold_take_succ (ds : List Handle) (k : Nat) (hk : k < ds.length) (acc : Handle) {σ σ1 : RState}
-    {r : Handle} (hr : @internE RState T.I (.lam (ds[k]) acc) σ = .ok (r, σ1)) :
-    lamsFold T (ds.take (k + 1)) acc σ = lamsFold T (ds.take k) r σ1 := by
-  rw [List.take_add_one, List.getElem?_eq_getElem hk, Option.toList_some, lamsFold_snoc]
-  simp only [bind, StateT.bind, Except.bind, hr]
 
 /-! ## D's bytes -/
 
@@ -227,9 +149,6 @@ theorem rd32_at {P F : SepProp} {a ea : BitVec 64} {vs : List (BitVec 32)} {j : 
 
 /-- `ib_close_lams`' blocks, spelled out. -/
 abbrev clCode : Program := P0bCode.c0 ++ P0bCode.c1 ++ P0bCode.c2 ++ P0bCode.c3 ++ P0bCode.c4
-
-theorem clCode_of {k : Nat} (hk : XInfixAt P0bCode.code k) : XInfixAt (clCode) k :=
-  infix_append_left (b := P0bCode.gcode) hk
 
 theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 56#64) 8 ∗ (memRegion (r - 48#64) 8 ∗

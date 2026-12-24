@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Closed.lps_has
 import ConLecheX86.F2.Compose.Closed.walk_wrap
 import ConLecheX86.F2.Prove.F11.NestOccGo
 import ConLecheX86.F2.Prove.F11.NestOccTop
+import ConLecheX86.F2.Prove.F11.NestOccTopText
+import ConLecheX86.F2.Prove.F11.NestOccGoText
 
 open Kraken.X64
 

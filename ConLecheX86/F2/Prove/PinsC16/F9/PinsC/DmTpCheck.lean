@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.PinsC16.F9.PinsC.PinsV
 import ConLecheX86.Prove.F9.PinsC.BiSlots
 import ConLecheX86.F2.Prove.F9.ArmsBase2
 import ConLecheX86.Prove.Store.WordsSub
-import ConLecheX86Text.F2
 import ConLecheX86.M4a.NamesLink
 import ConLecheX86.M4a.PinnedLink
 import X86WP.Loop.Tactic
@@ -28,7 +27,6 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
@@ -37,6 +35,8 @@ import ConLecheX86.Hand.F2.Prove.F9.ArmsBase2R
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -49,7 +49,7 @@ open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of frame32 wpS_open1)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DmTpCheck
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.C16
@@ -112,10 +112,6 @@ dm_tp_check__out:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
-
-set_option maxRecDepth 8192 in
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text2 : code = ConLecheX86.Text.F2.fn.dm_tp_check := by rfl
 
 /-! ## The model side: `checkTypePinsH` one pin at a time -/
 
@@ -261,7 +257,7 @@ theorem pack_hi_toNat {x y : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) :
   simp only [pack, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]; omega
 
 theorem storeStepQ_refl (st : Store) (img : StoreImg2) : StoreStepQ st st img img :=
-  ⟨Store.Ext.refl _, ⟨rfl, fun _ _ => rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩,
+  ⟨Store.Ext.refl _, ⟨rfl, fun _ _ => rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩,
     fun _ _ h1 h2 => (by rw [h1] at h2; cases h2), rfl, rfl, rfl, ConLecheX86.Prove.View.StoreStepR.refl _, id⟩
 
 theorem lit_r14 {v a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 : UInt64} {z st df dm}
@@ -309,7 +305,7 @@ theorem lit_kept {t : MachineData} {R z st df dm}
 def qf {T : Tables2} (y : QX T) (f : Nat) : QX T := { y with f := f }
 
 theorem qrep_qf {T : Tables2} {y : QX T} {f : Nat} (h : QRep y) (hf : f ≤ y.f) : QRep (qf y f) :=
-  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit⟩
+  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed⟩
 
 /-- The stack area at a call: its return cell taken off the top. -/
 theorem area_call {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
@@ -322,7 +318,7 @@ theorem off_const (a : BitVec 64) (b c : Nat) (hcb : c ≤ b) (hb : b < 2 ^ 64) 
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
   omega
 
-/-- An H slot widened to 64 bits is the slot's number (DM's `sw_hof`). -/
+/-- An H slot widened to 64 bits is the slot's number. -/
 theorem dt_sw_hof (hs : List (BitVec 32)) (i : Nat) :
     (BitVec.setWidth 64 (hs.getD i 0#32)).toNat = hslot hs i := by
   rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (BitVec.isLt _) (by decide))]; rfl
@@ -469,7 +465,7 @@ def Frame (W : BitVec 64) (x : AArgsR A ConLecheX86.Prove.F9.PinsC.C16.TCArgs) (
     s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧ t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧
     s.regs.rbx.toBitVec = ConLecheX86.Prove.F9.PinsC.C16.blkAddr W x.a.k x.a.f ∧ x.a.k < 8 ∧ x.a.f < 11 ∧ x.σ.pst.parsed[x.a.k]? = some x.a.q ∧
     t.regs.rsp.toBitVec.toNat % 16 = 8 ∧ x.lo.toNat + ConLecheX86.Prove.F9.PinsC.C16.dmNeed ≤ t.regs.rsp.toBitVec.toNat ∧
-    (A.Acc x.S x.B ∧ DeclAcc x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec
+    (A.Acc x.S x.B ∧ DeclRd x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec
 
 /-- The stack cells of the loop: the three saved words, the call's return slot, the rest of the area. -/
 def StkCells (x : AArgsR A ConLecheX86.Prove.F9.PinsC.C16.TCArgs) (ra : Int64) (t : MachineData) : SepProp :=

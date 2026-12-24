@@ -1,7 +1,7 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.MkLetCode2
 import ConLecheX86.F2.Prove.Store.FixMakers2
 import ConLecheX86.Prove.Store.GenLemmas
+import ConLecheX86.F2.Store.GenNext2
 import ConLecheX86.F2.Store.Core2
 import ConLecheX86.Prove.Store.GenProbe
 import ConLecheX86.F2.Prove.Store.MkLetHdr2
@@ -9,7 +9,6 @@ import ConLecheX86.Hand.F2.FvrHigh
 import ConLecheX86.Prove.Store.Bits
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86Text.F2
 import ConLecheX86.M1.LinkInternAux
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
@@ -35,7 +34,7 @@ variable [XHost]
 /-- The node of the call. -/
 abbrev Args.node (x : Args) : Node := .e (.letE x.ty x.v x.b)
 /-- The slot the probe is at after `d` steps. -/
-abbrev Args.slotAt (x : Args) (d : Nat) : Nat := x.g.walk (x.g.home x.node) d
+abbrev Args.slotAt (x : Args) (d : Nat) : Nat := x.g.way x.node d
 /-- The youngest child. -/
 abbrev Args.y (x : Args) : Nat := max (max x.ty x.v) x.b
 
@@ -46,7 +45,7 @@ def Args.NotBehind (x : Args) : Prop := ∀ h, x.st.node? h = some x.node → ¬
 def Args.img1 (x : Args) : StoreImg2 :=
   { x.img with us := x.img.us.set x.img.top 0#32, top := x.img.top + x.img.top % 2 + 8 }
 
-inductive Cut | entry | chk (n : Node) | tab | probe (d : Nat) | miss (d : Nat) | new (n : Node) | node (g' : GenImg)
+inductive Cut | entry | chk (n : Node) | tab | probe (d : Nat) | next (d : Nat) | miss (d : Nat) | new (n : Node) | node (g' : GenImg)
 
 /-- What the routine keeps from its entry on: the frame, the three children, the first two in one word. -/
 def KeepRegs (x : Args) (t s : MachineData) : Prop :=
@@ -57,7 +56,7 @@ def KeepRegs (x : Args) (t s : MachineData) : Prop :=
 /-- What holds at the probe head after `d` probes: every earlier probe met an occupied slot holding another node. -/
 def ProbeRegs (x : Args) (t : MachineData) (d : Nat) (s : MachineData) : Prop :=
   KeepRegs x t s ∧ s.regs.r10.toBitVec = BitVec.ofNat 64 (hash32 x.node) ∧ s.regs.r9.toBitVec = x.g.base ∧
-  s.regs.rax.toBitVec.toNat = 8 * x.slotAt d ∧ d < x.g.n ∧
+  s.regs.rax.toBitVec.toNat = 8 * x.slotAt d ∧ d < x.g.seqLen ∧ BitVec.setWidth 32 s.regs.r11.toBitVec = up 0 d ∧
   (∀ e, e < d → x.g.slot (x.slotAt e) ≠ 0#64 ∧ x.st.node? (x.g.hdl (x.slotAt e)) ≠ some x.node) ∧ x.NotBehind
 
 /-- The youngest child's node, of a kind that a let may stand behind. -/
@@ -72,6 +71,7 @@ def Finish (x : Args) (g' : GenImg) : Prop :=
 def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab
     | .entry => "st_mk_let" | .chk _ => "st_mk_let__chk" | .tab => "st_mk_let__tab" | .probe _ => "st_mk_let__probe"
+    | .next _ => "st_mk_let__next"
     | .miss _ => "st_mk_let__miss" | .new _ => "st_mk_let__new" | .node _ => "st_mk_let__node"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
@@ -80,6 +80,7 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
         ((x.y + n.units) % 2 = 1 → x.img.us.getD (x.y + n.units) 0#32 = 0#32)
     | .tab => fun s => KeepRegs x t s ∧ x.NotBehind
     | .probe d => ProbeRegs x t d
+    | .next d => fun s => ProbeRegs x t d s ∧ x.g.slot (x.slotAt d) ≠ 0#64 ∧ x.st.node? (x.g.hdl (x.slotAt d)) ≠ some x.node
     | .miss d => fun s => ProbeRegs x t d s ∧ x.g.slot (x.slotAt d) = 0#64
     | .new n => fun s => KeepRegs x t s ∧ YoungAt x n ∧ x.st.top ≤ placeL x.y n
     | .node g' => fun s => KeepRegs x t s ∧ s.regs.r10.toBitVec = BitVec.ofNat 64 (hash32 x.node) ∧
@@ -97,7 +98,8 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
     | .entry => fun _ => 2 ^ 64
     | .chk _ => fun _ => 2 ^ 63
     | .tab => fun _ => 2 ^ 62
-    | .probe d => fun _ => x.g.n - d + 2
+    | .probe d => fun _ => 2 * (x.g.seqLen - d) + 2
+    | .next d => fun _ => 2 * (x.g.seqLen - d) + 1
     | .miss _ => fun _ => 1
     | .new _ => fun _ => 1
     | .node _ => fun _ => 0
@@ -126,14 +128,6 @@ theorem let_keys {x : Args} {di si dx : BitVec 64} (hdi : di.toNat = x.ty) (hsi 
 theorem mkLetC_pre (x : Args) (t : MachineData) :
     mkLetC.pre x t = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
       GenCells t.regs.r14.toBitVec x.g) := rfl
-
-/-- `rax` at the first probe: the home slot's byte offset. -/
-theorem rax0 {v : Node} {g : GenImg} (h1 : 1 ≤ g.lg) (h2 : g.lg ≤ 56) :
-    (genH64 v >>>
-      ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8
-        (BitVec.ofNat 64 (61 - g.lg)))))).toNat &&& 63) &&& 18446744073709551608#64).toNat =
-      8 * g.walk (g.home v) 0 := by
-  rw [shamt8 h1 h2, home8 _ _ h1 h2, GenImg.walk, Nat.add_zero, Nat.mod_eq_of_lt (GenImg.home_lt _ _ h1 h2)]
 
 omit [XHost] in
 /-- A node with tag 8 is a `letE` node: four words. -/
@@ -210,7 +204,6 @@ theorem hdrLet_units (a b c h : BitVec 32) :
   simp only [hdrLet, e]
 
 omit [XHost] in
-/-- `ecx` after the two `cmovb`: the youngest child, zero-extended. -/
 theorem max3_reg {x y z : BitVec 64} {a b c : Nat} (hx : x.toNat = a) (hy : y.toNat = b) (hz : z.toNat = c)
     (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (hc : c < 2 ^ 32) :
     (BitVec.setWidth 64

@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version14
+import ConLecheX86.Hand.Prove.Store.HotWay
+import ConLecheX86.F2.Store.GenWay
 import ConLecheX86.F2.Flush.RehashStmt
 import ConLecheX86.F2.Flush.Rehash.Code2
 import ConLecheX86.F2.Store.Tag2
@@ -63,11 +64,19 @@ inductive Cut2
   | llist (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node)
   | tstr (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node)
   | next (img : StoreImg2) (g : GenImg) (h sz : Nat)
+  | vlen (img : StoreImg2) (g : GenImg) (h sz q e : Nat) (v : Node)
+  | vhash4 (img : StoreImg2) (g : GenImg) (h sz q e j : Nat) (v : Node)
   | vhash (img : StoreImg2) (g : GenImg) (h sz q e j : Nat) (v : Node)
+  | vhashed (img : StoreImg2) (g : GenImg) (h sz q e : Nat) (v : Node)
   | aprobe (img : StoreImg2) (g : GenImg) (h sz d : Nat) (v : Node)
   | lprobe (img : StoreImg2) (g : GenImg) (h sz d : Nat) (v : Node)
   | pprobe (img : StoreImg2) (g : GenImg) (h sz d : Nat) (v : Node)
   | gprobe (img : StoreImg2) (g : GenImg) (h sz d : Nat) (v : Node)
+  | gfar (img : StoreImg2) (g : GenImg) (h sz d : Nat) (v : Node)
+  | gtwo (img : StoreImg2) (g : GenImg) (h sz n i : Nat) (v : Node)
+  | gfix (img : StoreImg2) (g : GenImg) (h sz n : Nat) (v : Node)
+  | gfw1 (img : StoreImg2) (g : GenImg) (h sz n : Nat) (v : Node)
+  | gplace (img : StoreImg2) (g : GenImg) (h sz n : Nat) (v : Node)
   | fix (img : StoreImg2) (g : GenImg) (h sz : Nat) (v : Node)
   | var (img : StoreImg2) (g : GenImg) (h sz q e : Nat) (v : Node)
   | gen (img : StoreImg2) (g : GenImg) (h sz : Nat) (v : Node)
@@ -92,6 +101,12 @@ structure ScanRegs2 (x : Args2) (t : MachineData) (h : Nat) (s : MachineData) : 
   le : h ≤ x.P
   tiles : Tiles2 x.st x.img.us h x.P
 
+/-- The same while a long chunk's four chains run: `r8` and `r9` are chains there, and are read again from the state block behind the loop. -/
+structure ScanRegs4 (x : Args2) (t : MachineData) (h : Nat) (s : MachineData) : Prop extends Frame2 x t s where
+  rdi : s.regs.rdi.toBitVec.toNat = h
+  le : h ≤ x.P
+  tiles : Tiles2 x.st x.img.us h x.P
+
 /-- What the dispatch has in hand: the header UNIT, zero-extended, in `rax`, its tag byte in `rcx`.
 The unit is the ENTRY arena's. -/
 structure NodeRegs2 (img : StoreImg2) (h : Nat) (v : Node) (s : MachineData) : Prop where
@@ -100,16 +115,56 @@ structure NodeRegs2 (img : StoreImg2) (h : Nat) (v : Node) (s : MachineData) : P
 
 def hotKey2 (img : StoreImg2) (h : Nat) : BitVec 64 := u64At img.us (h + 1)
 
-structure HotProbe2 (t : HotImg) (keyOf : Node → Option (BitVec 64)) (k : BitVec 64) (v : Node)
-    (img : StoreImg2) (h sz d : Nat) (s : MachineData) : Prop where
-  rax : s.regs.rax.toBitVec.toNat = 4 * t.walk (t.home k) d
+/-- The probe of T_LAM or T_PI after `d` steps along the key's sequence of places `W`: the slot's byte offset, the count, the running product. -/
+structure WayProbe2 (W : ConLecheX86.Hand.Prove.Store.HotWay.Way) (t : HotImg) (keyOf : Node → Option (BitVec 64)) (v : Node) (img : StoreImg2) (h sz d : Nat)
+    (s : MachineData) : Prop where
+  rax : s.regs.rax.toBitVec.toNat = 4 * W.seq t (hotKey2 img h) d
   r11 : s.regs.r11.toBitVec = t.base
   rsi : s.regs.rsi.toBitVec.toNat = sz
-  lt : d < t.n
+  rcx : BitVec.setWidth 32 s.regs.rcx.toBitVec = ConLecheX86.Hand.Prove.Store.HotSeq.left d
+  r10 : s.regs.r10.toBitVec = ConLecheX86.Hand.Prove.Store.HotSeq.runKey (W.base (hotKey2 img h)) d
   key : keyOf v = some (hotKey2 img h)
   /-- the node does not stand behind its younger child -/
   apart : placeApp v ≠ h
-  miss : ∀ e, e < d → t.slot (t.walk (t.home k) e) ≠ 0
+  miss : ∀ e, e < d → t.slot (W.seq t (hotKey2 img h) e) ≠ 0
+
+/-- The probe of T_APP after `d` steps along the key's fixed sequence of places: the slot's byte offset, the count, the
+running key. -/
+structure SeqProbe2 (t : HotImg) (v : Node) (img : StoreImg2) (h sz d : Nat) (s : MachineData) : Prop where
+  rax : s.regs.rax.toBitVec.toNat = 4 * ConLecheX86.Hand.Prove.Store.HotSeq.slotSeq t (hotKey2 img h) d
+  r11 : s.regs.r11.toBitVec = t.base
+  rsi : s.regs.rsi.toBitVec.toNat = sz
+  rcx : BitVec.setWidth 32 s.regs.rcx.toBitVec = ConLecheX86.Hand.Prove.Store.HotSeq.left4 d
+  r10 : s.regs.r10.toBitVec = ConLecheX86.Hand.Prove.Store.HotSeq.runKey4 (hotKey2 img h) d
+  key : keyApp v = some (hotKey2 img h)
+  /-- the node does not stand behind its younger child -/
+  apart : placeApp v ≠ h
+  miss : ∀ e, e < d → t.slot (ConLecheX86.Hand.Prove.Store.HotSeq.slotSeq t (hotKey2 img h) e) ≠ 0
+
+/-- The probe of T_GEN after `d` steps along the node's path of 66 homes (`GenImg.way`): the slot's byte offset and the count. -/
+structure GenProbe2 (g : GenImg) (v : Node) (sz d : Nat) (s : MachineData) : Prop where
+  rax : s.regs.rax.toBitVec.toNat = 8 * g.way v d
+  r11 : s.regs.r11.toBitVec = g.base
+  rdx : s.regs.rdx.toBitVec.toNat = hash32 v
+  rsi : s.regs.rsi.toBitVec.toNat = sz
+  rcx : BitVec.setWidth 32 s.regs.rcx.toBitVec = ConLecheX86.Hand.Prove.Store.HotSeq.left d
+  inGen : inGen v = true
+  miss : ∀ e, e < d → g.slot (g.way v e) ≠ 0#64
+
+/-- Eight slots seen, all occupied; `n` is the next step. -/
+structure GenFar0 (g : GenImg) (v : Node) (sz n : Nat) (s : MachineData) : Prop where
+  rdx : s.regs.rdx.toBitVec.toNat = hash32 v
+  rsi : s.regs.rsi.toBitVec.toNat = sz
+  rcx : BitVec.setWidth 32 s.regs.rcx.toBitVec = ConLecheX86.Hand.Prove.Store.HotSeq.left n
+  inGen : inGen v = true
+  pos : 0 < n
+  ends : n % 8 = 0
+  lt : n < g.seqLen
+  miss : ∀ e, e < n → g.slot (g.way v e) ≠ 0#64
+
+/-- ... and a home is left. -/
+structure GenFar2 (g : GenImg) (v : Node) (sz n : Nat) (s : MachineData) : Prop extends GenFar0 g v sz n s where
+  far : n < 528
 
 /-- What holds at `cap_rehash__var`, in units: the key-tag unit `q = h + 2 genOff`, the end
 `e = h + sz`. -/
@@ -124,7 +179,8 @@ structure VarRegs2 (v : Node) (h sz q e : Nat) (s : MachineData) : Prop where
 
 /-- What holds at the chunk-hash head, in units: the word index `j` steps by 2 from `q + 2`. -/
 structure HashRegs2 (v : Node) (h sz q e j : Nat) (s : MachineData) : Prop where
-  rax : s.regs.rax.toBitVec = hpart v ((j - (q + 2)) / 2)
+  /-- the words that are left give the hash -/
+  rax : KeyRest v ((j - (q + 2)) / 2) s.regs.rax.toBitVec
   rdx : s.regs.rdx.toBitVec.toNat = j
   r11 : s.regs.r11.toBitVec.toNat = e
   r10 : s.regs.r10.toBitVec = HC
@@ -135,6 +191,31 @@ structure HashRegs2 (v : Node) (h sz q e j : Nat) (s : MachineData) : Prop where
   lo : q + 2 ≤ j
   even : (j - q) % 2 = 0
   hi : j < e
+  small : e ≤ 2 ^ 32
+
+/-- What holds at the head of a long chunk's rounds, in units: `rax`, `rcx`, `r8`, `r9` are the four chains, `r11` the unit four words before the chunk's end; a round is left. -/
+structure Hash4Regs2 (v : Node) (h sz q e j : Nat) (s : MachineData) : Prop where
+  chains : KeyRest4 v ((j - (q + 2)) / 2) s.regs.rax.toBitVec s.regs.rcx.toBitVec s.regs.r8.toBitVec s.regs.r9.toBitVec
+  rdx : s.regs.rdx.toBitVec.toNat = j
+  r11 : s.regs.r11.toBitVec.toNat = e - 8
+  r10 : s.regs.r10.toBitVec = HC
+  rsi : s.regs.rsi.toBitVec.toNat = sz
+  ends : e = h + sz
+  isVar : genVar v = true
+  off : q = h + 2 * genOff v
+  lo : q + 2 ≤ j
+  even : (j - q) % 2 = 0
+  hi : j + 8 ≤ e
+  small : e ≤ 2 ^ 32
+
+/-- What holds behind a chunk's hash, before the slot word is made of it. -/
+structure HashedRegs2 (v : Node) (h sz q e : Nat) (s : MachineData) : Prop where
+  rax : s.regs.rax.toBitVec = genH64 v
+  rsi : s.regs.rsi.toBitVec.toNat = sz
+  ends : e = h + sz
+  isVar : genVar v = true
+  off : q = h + 2 * genOff v
+  hiq : q < e
   small : e ≤ 2 ^ 32
 
 def cutCells2 (x : Args2) (ra : Int64) (R : SepProp) (img : StoreImg2) (g : GenImg) (s : MachineData) : SepProp :=
@@ -164,11 +245,19 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
     | .llist .. => "cap_rehash__llist"
     | .tstr .. => "cap_rehash__tstr"
     | .next .. => "cap_rehash__next"
+    | .vlen .. => "cap_rehash__vlen"
+    | .vhash4 .. => "cap_rehash__vhash4"
     | .vhash .. => "cap_rehash__vhash"
+    | .vhashed .. => "cap_rehash__vhashed"
     | .aprobe .. => "cap_rehash__aprobe"
     | .lprobe .. => "cap_rehash__lprobe"
     | .pprobe .. => "cap_rehash__pprobe"
     | .gprobe .. => "cap_rehash__gprobe"
+    | .gfar .. => "cap_rehash__gfar"
+    | .gtwo .. => "cap_rehash__gtwo"
+    | .gfix .. => "cap_rehash__gfix"
+    | .gfw1 .. => "cap_rehash__gfw1"
+    | .gplace .. => "cap_rehash__gplace"
     | .fix .. => "cap_rehash__fix"
     | .var .. => "cap_rehash__var"
     | .gen .. => "cap_rehash__gen"
@@ -185,11 +274,11 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
     | .edisp img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 6) x.img img x.g g ∧
         x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧ tagOf v ≤ 11 ∧ v.small = false
     | .notexpr img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h h x.img img x.g g ∧
-        x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s
+        x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧ 11 < tagOf v
     | .l3 img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 6) x.img img x.g g ∧
         x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧ 16 ≤ tagOf v ∧ tagOf v ≤ 20
     | .notlevel img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h h x.img img x.g g ∧
-        x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s
+        x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧ 20 < tagOf v
     | .c4 img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 8) x.img img x.g g ∧
         x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧ tagOf v = 4
     | .app img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 3) x.img img x.g g ∧
@@ -220,18 +309,35 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
         1 ≤ sz ∧ s.regs.rsi.toBitVec.toNat = sz ∧ h < x.P
     | .vhash img g h sz q e j v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h q x.img img x.g g ∧
         (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ HashRegs2 v h sz q e j s
+    | .vlen img g h sz q e v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h q x.img img x.g g ∧
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ VarRegs2 v h sz q e s ∧ (∀ us, v ≠ .ls us)
+    | .vhash4 img g h sz q e j v => fun s => ScanRegs4 x t h s ∧ ScanInv2 x.st x.sb h q x.img img x.g g ∧
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ Hash4Regs2 v h sz q e j s
+    | .vhashed img g h sz q e v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h q x.img img x.g g ∧
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ HashedRegs2 v h sz q e s
     | .aprobe img g h sz d v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
-        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ HotProbe2 img.tapp keyApp (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey img.tapp (hotKey2 img h)) v img h sz d s
+        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ SeqProbe2 img.tapp v img h sz d s
     | .lprobe img g h sz d v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
-        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ HotProbe2 img.tlam keyLam (hotKey2 img h) v img h sz d s
+        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ WayProbe2 .bin img.tlam keyLam v img h sz d s
     | .pprobe img g h sz d v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
-        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ HotProbe2 img.tpi keyPi (hotKey2 img h) v img h sz d s
+        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ WayProbe2 .bin img.tpi keyPi v img h sz d s
     | .gprobe img g h sz d v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
-        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ GenProbe g v h sz d s
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ GenProbe2 g v sz d s
+    | .gfar img g h sz d v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ (s.regs.rax.toBitVec.toNat = 8 * g.way v d ∧ s.regs.r11.toBitVec = g.base) ∧ GenFar0 g v sz (d + 1) s
+    | .gtwo img g h sz n i v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ GenFar2 g v sz n s ∧ genVar v = true ∧ i < (genKeyWords v).length ∧
+        s.regs.rax.toBitVec = ((genKeyWords v).take i).foldl foldW (BitVec.ofNat 64 (ConLecheX86.Hand.Prove.Store.HotSeq.placeOf n)) ∧ s.regs.r10.toBitVec.toNat = h + 2 * genOff v + 2 * i
+    | .gfix img g h sz n v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ GenFar2 g v sz n s ∧ genFixed v = true ∧ s.regs.rax.toBitVec = BitVec.ofNat 64 (ConLecheX86.Hand.Prove.Store.HotSeq.placeOf n)
+    | .gfw1 img g h sz n v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ GenFar2 g v sz n s ∧ genFixed v = true ∧ s.regs.rax.toBitVec = BitVec.ofNat 64 (ConLecheX86.Hand.Prove.Store.HotSeq.placeOf n) + genW3 v
+    | .gplace img g h sz n v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ GenFar2 g v sz n s ∧ s.regs.rax.toBitVec = (wayWords v).foldl foldW (BitVec.ofNat 64 (ConLecheX86.Hand.Prove.Store.HotSeq.placeOf n))
     | .fix img g h sz v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
         (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ FixRegs v sz s
     | .var img g h sz q e v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h q x.img img x.g g ∧
-        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ VarRegs2 v h sz q e s
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ VarRegs2 v h sz q e s ∧ keyLong v = false
     | .gen img g h sz v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
         (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ GenRegs v sz s
   mem
@@ -256,11 +362,19 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
     | .llist img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .tstr img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .next img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
+    | .vlen img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
+    | .vhash4 img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .vhash img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
+    | .vhashed img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .aprobe img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .lprobe img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .pprobe img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .gprobe img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
+    | .gfar img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
+    | .gtwo img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
+    | .gfix img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
+    | .gfw1 img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
+    | .gplace img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .fix img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .var img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .gen img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
@@ -285,11 +399,19 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
     | .tstr _ _ h _ => fun _ => (x.P - h - 1) * MW + (MF + 2)
     | .c4 _ _ h _ => fun _ => (x.P - h - 1) * MW + (MF + 1)
     | .next _ _ h sz => fun _ => (x.P - (h + sz)) * MW + 1
+    | .vlen _ _ h _ _ _ _ => fun _ => (x.P - h - 1) * MW + (MF + 1)
+    | .vhash4 _ _ h _ _ e j _ => fun _ => (x.P - h - 1) * MW + MH + (e - j)
     | .vhash _ _ h _ _ e j _ => fun _ => (x.P - h - 1) * MW + MH + (e - j)
-    | .aprobe img _ h _ d _ => fun _ => (x.P - h - 1) * MW + (img.tapp.n - d)
-    | .lprobe img _ h _ d _ => fun _ => (x.P - h - 1) * MW + (img.tlam.n - d)
-    | .pprobe img _ h _ d _ => fun _ => (x.P - h - 1) * MW + (img.tpi.n - d)
-    | .gprobe _ g h _ d _ => fun _ => (x.P - h - 1) * MW + (g.n - d)
+    | .vhashed _ _ h _ _ _ _ => fun _ => (x.P - h - 1) * MW + MH
+    | .aprobe img _ h _ d _ => fun _ => (x.P - h - 1) * MW + (ConLecheX86.Hand.Prove.Store.HotSeq.seqLen4 img.tapp - d)
+    | .lprobe img _ h _ d _ => fun _ => (x.P - h - 1) * MW + (ConLecheX86.Hand.Prove.Store.HotSeq.seqLen img.tlam - d)
+    | .pprobe img _ h _ d _ => fun _ => (x.P - h - 1) * MW + (ConLecheX86.Hand.Prove.Store.HotSeq.seqLen img.tpi - d)
+    | .gprobe _ g h _ d _ => fun _ => (x.P - h - 1) * MW + ((65 - ConLecheX86.Hand.Prove.Store.HotSeq.placeOf d) * 2 ^ 34 + 2 * (g.seqLen - d))
+    | .gfar _ g h _ d _ => fun _ => (x.P - h - 1) * MW + ((65 - ConLecheX86.Hand.Prove.Store.HotSeq.placeOf d) * 2 ^ 34 + 2 * (g.seqLen - d) - 1)
+    | .gtwo _ _ h _ n i v => fun _ => (x.P - h - 1) * MW + ((65 - ConLecheX86.Hand.Prove.Store.HotSeq.placeOf n) * 2 ^ 34 + 2 ^ 33 + 1 + ((genKeyWords v).length - i))
+    | .gfix _ _ h _ n _ => fun _ => (x.P - h - 1) * MW + ((65 - ConLecheX86.Hand.Prove.Store.HotSeq.placeOf n) * 2 ^ 34 + 2 ^ 33 + 2)
+    | .gfw1 _ _ h _ n _ => fun _ => (x.P - h - 1) * MW + ((65 - ConLecheX86.Hand.Prove.Store.HotSeq.placeOf n) * 2 ^ 34 + 2 ^ 33 + 1)
+    | .gplace _ _ h _ n _ => fun _ => (x.P - h - 1) * MW + ((65 - ConLecheX86.Hand.Prove.Store.HotSeq.placeOf n) * 2 ^ 34 + 2 ^ 33)
     | .fix _ _ h _ _ => fun _ => (x.P - h - 1) * MW + MF
     | .var _ _ h _ _ _ _ => fun _ => (x.P - h - 1) * MW + MF
     | .gen _ _ h _ _ => fun _ => (x.P - h - 1) * MW + (MH - 1)

@@ -20,10 +20,10 @@ theorem biGhostH_eq : biGhostH = gH := by
   generalize runG biStrs biSteps ⟨emptyG, []⟩ = r
   cases r <;> rfl
 
-theorem biSlotsOK_iff_pins : BiSlotsOK st hs ↔ PinsOK st hs := by
+theorem biSlotsOK_iff_pins (hc : st.ctx = []) : BiSlotsOK st hs ↔ PinsOK st hs := by
   unfold BiSlotsOK PinsOK
   rw [biGhostH_eq]
-  exact Iff.rfl
+  exact and_congr_right fun _ => forall_congr' fun _ => forall_congr' fun _ => imp_congr_right fun _ => (F9.Pin.decAt_closed hc).symm
 
 /-! ## The pinned table's slots read here -/
 
@@ -46,17 +46,21 @@ theorem gH_lzero : gH 66 = some (.l .zero) := by
   simp only [WKV.mk.injEq] at heq
   rw [gL_some hlZ, ← heq.2.2.1]
 
+/-- The four constants of the slots 69, 82, 70 and 71, in one evaluation of the pinned table. -/
+theorem gH_consts : gH 69 = some (.e (.const natName [])) ∧ gH 82 = some (.e (.const stringName [])) ∧
+    gH 70 = some (.e (.const natZeroName [])) ∧ gH 71 = some (.e (.const natSuccName [])) := by decide +kernel
+
 /-- **Slot 69 of the pinned table is `const Nat []`.** -/
-theorem gH_nat : gH 69 = some (.e (.const natName [])) := by decide +kernel
+theorem gH_nat : gH 69 = some (.e (.const natName [])) := gH_consts.1
 
 /-- **Slot 82 of the pinned table is `const String []`.** -/
-theorem gH_string : gH 82 = some (.e (.const stringName [])) := by decide +kernel
+theorem gH_string : gH 82 = some (.e (.const stringName [])) := gH_consts.2.1
 
 /-- **Slot 70 of the pinned table is `const Nat.zero []`.** -/
-theorem gH_natZero : gH 70 = some (.e (.const natZeroName [])) := by decide +kernel
+theorem gH_natZero : gH 70 = some (.e (.const natZeroName [])) := gH_consts.2.2.1
 
 /-- **Slot 71 of the pinned table is `const Nat.succ []`.** -/
-theorem gH_natSucc : gH 71 = some (.e (.const natSuccName [])) := by decide +kernel
+theorem gH_natSucc : gH 71 = some (.e (.const natSuccName [])) := gH_consts.2.2.2
 
 /-! ## The facts -/
 
@@ -79,27 +83,6 @@ theorem sorryLive_of_wkOK (hwf : st.WF) (hok : WkOK st fe.wk) :
     fe.wk.get .sorryAxName ≠ 0 ∧ ∃ v, st.node? (fe.wk.get .sorryAxName) = some (.n v) := by
   obtain ⟨v, hv⟩ := F9.PinsB.node_of_decodeN (hok .sorryAxName)
   exact ⟨ne_zero_of_node hwf hv, v, hv⟩
-
-/-- The first 23 well-known names in `WkN.all` sit at their own index. -/
-theorem wkN_all_idx : ∀ j < 23, (WkN.all[j]?).map (·.idx) = some j := by decide
-
-/-- **A well-known name slot holds a live NAME node.** -/
-theorem nameNode_of_pins (hbi : PinsOK st hs) (k : WkN) :
-    ∃ v, st.node? (hs.getD k.idx 0#32).toNat = some (.n v) :=
-  F9.PinsB.node_of_decodeN (F9.PinsB.pins_wk hbi k)
-
-/-- **Every slot below 23 (the first well-known names) holds a live NAME node.** -/
-theorem nameNode_of_slot (hbi : PinsOK st hs) {j : Nat} (hj : j < 23) :
-    ∃ v, st.node? (hs.getD j 0#32).toNat = some (.n v) := by
-  obtain ⟨k, -, hk⟩ := Option.map_eq_some_iff.1 (wkN_all_idx j hj)
-  rw [← hk]
-  exact nameNode_of_pins hbi k
-
-theorem hnames_of_pins (hbi : PinsOK st hs) :
-    23 ≤ hs.length ∧ ∀ j, (3 ≤ j ∧ j < 6) ∨ (16 ≤ j ∧ j < 23) →
-      ∃ v, st.node? (hs.getD j 0#32).toNat = some (.n v) := by
-  refine ⟨by rw [hbi.1]; decide, fun j hj => nameNode_of_slot hbi ?_⟩
-  omega
 
 /-- **Slot 66 holds the handle the intern finds for `Level.zero`**. -/
 theorem lzero_of_pins (hwf : st.WF) (hbi : PinsOK st hs) :

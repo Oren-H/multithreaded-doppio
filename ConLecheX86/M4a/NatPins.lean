@@ -86,6 +86,22 @@ def internLsT (us : List Level) (st : Store) : Option (Handle × Store) :=
 pointer-first). -/
 abbrev EMemo := Std.HashMap Expr Handle
 
+/-- The node `h` is a variable of type `ty` that stands as number `i` in the open context. -/
+def isVarAs (st : Store) (i : Nat) (ty h : Handle) : Bool :=
+  match st.viewE? h with
+  | some (.fvar j a) => a == ty && Store.numIn st.ctx h j == i
+  | _ => false
+
+/-- The variable that stands as number `i` with type `ty`, in every open context (`Store.numIn`): a number that is free there is made (the pins' own
+case); a number that means a node is that node: the one at its place, or the one it codes. -/
+def mkVarAs (st : Store) (i : Nat) (ty : Handle) : Option (Handle × Store) :=
+  if i < 2 ^ 29 ∧ st.ctx[i]?.getD 0 = 0 then st.mkFVar i ty
+  else if isVarAs st i ty (st.ctx[i]?.getD 0) then some (st.ctx[i]?.getD 0, st)
+  else if isVarAs st i ty ((i - 2 ^ 29 - st.ctx.length) / 2) then some ((i - 2 ^ 29 - st.ctx.length) / 2, st)
+  else if (i - 2 ^ 29 - st.ctx.length) / 2 < 2 ^ 29 ∧ Store.numIn st.ctx 0 ((i - 2 ^ 29 - st.ctx.length) / 2) = i then
+    st.mkFVar ((i - 2 ^ 29 - st.ctx.length) / 2) ty
+  else none
+
 /-- Intern a term (find or add), memoising the compound nodes by the term itself. -/
 def internExprGo : Expr → Store → EMemo → Option (Handle × Store × EMemo)
   | .bvar i, st, m =>
@@ -95,7 +111,7 @@ def internExprGo : Expr → Store → EMemo → Option (Handle × Store × EMemo
   | .fvar idx ty, st, m =>
     match internExprGo ty st m with
     | some (hty, st₁, m₁) =>
-      match st₁.mkFVar idx hty with
+      match mkVarAs st₁ idx hty with
       | some (h, st₂) => some (h, st₂, m₁)
       | none => none
     | none => none
@@ -509,7 +525,7 @@ def findHd (V : EnvV) (c : Handle) : WM C.CS (Option CInfoH) := do
   let st ← getSt C
   pure (V.findV st c)
 
-/-- `h` decodes to the con-leche term `T` (L-HC: a handle compare against `T` interned). -/
+/-- `h` decodes to the con-leche term `T`. -/
 def isExpr (h : Handle) (T : Expr) : WM C.CS Bool := do
   let t ← exprH C T
   pure (h == t)

@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F9.ClFixed
 import ConLecheX86.F2.Compose.Bridge.FrPreJ5
+import ConLecheX86.F2.Compose.Bridge.FrPreMasks
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5M
 import ConLecheX86.F2.Prove.F0.LayoutFactsM
 
@@ -28,12 +29,13 @@ namespace ConLecheX86.F2.Compose.Bridge.FrPreJ5
 variable [XHost]
 
 omit [XHost] in
-theorem idCells_of_layout (a : CallArgs) :
-    ConLecheX86.Compose.Bridge.FrPreIdsM.idWords (mapOf a).toLMap (Wof a) ∗
-        ConLecheX86.Compose.Bridge.FrPreIdsM.idBytes (mapOf a).toLMap (Wof a) ⊢
-      IdCells (Wof a) (ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a)) := by
-  rw [ConLecheX86.Compose.Bridge.FrPreIdsM.idCells_eq]
-  exact entails_refl _
+theorem idCells_of_layout (a : CallArgs) (hok : ElOK a) :
+    (ConLecheX86.Compose.Bridge.FrPreIdsM.idWords (mapOf a).toLMap (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.capM (mapOf a) a.b.size) ∗
+        ConLecheX86.Compose.Bridge.FrPreIdsM.idBytes (mapOf a).toLMap (Wof a)) ∗
+        (ConLecheX86.F2.Compose.Bridge.FrPreSplit12J.MskZ (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (mapOf a) a.b.size) ∗ ConLecheX86.F2.Compose.Bridge.FrPreSplitJ.MtZ (Wof a)) ⊢
+      IdCells (Wof a) (ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (mapOf a) a.b.size)) ∗
+        (ConLecheX86.Prove.F1.Apply.MaskScr (Wof a) ∗ zbytes (Wof a + 3112960#64) 20480) :=
+  ConLecheX86.F2.Compose.Bridge.FrPreMasks.idCells_masks (mapOf_is hok) (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM_ok _ _)
 
 omit [XHost] in
 theorem orderCells_of_entryJ (M : LMap) (W : BitVec 64) :
@@ -43,23 +45,8 @@ theorem orderCells_of_entryJ (M : LMap) (W : BitVec 64) :
 theorem stack_areaJ (a : CallArgs) (e : MachineData) (hb : BootOK a) (hok : ElOK a)
     (hs : SliceOk a.work a.wlen) (hsp : e.regs.rsp.toBitVec = top a - 8#64) :
     zbytes (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) ((mapOf a).stackHi - 8 - W_STACK_LO) ⊢
-      memRegion (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a)
-        (e.regs.rsp.toBitVec.toNat - (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a).toNat) := by
-  have hW := ConLecheX86.F2.Prove.F9.ClEnvGeomM.wEnd_of_call hb hok hs
-  have hM := mapOf_is hok
-  have hsm := hM.stackOK.lt_small
-  have hle := hM.small_le_endB
-  obtain ⟨hsl, h8, -, -⟩ := stack_facts hok
-  obtain ⟨-, er, -, el⟩ := stk_numsM (Wof a) (mapOf a).endB (mapOf a).stackHi hW (by omega) (by omega)
-    (by omega)
-  have hlen : e.regs.rsp.toBitVec.toNat - (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a).toNat =
-      (mapOf a).stackHi - 8 - W_STACK_LO := by
-    rw [hsp]
-    simp only [top, ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo]
-    rw [er, el]
-    omega
-  rw [hlen]
-  exact zb_region _ _
+      memRegion (ConLecheX86.F2.Compose.Bridge.StackMasks.loR a) (e.regs.rsp.toBitVec.toNat - (ConLecheX86.F2.Compose.Bridge.StackMasks.loR a).toNat) :=
+  ConLecheX86.F2.Compose.Bridge.StackMasks.stack_split hb hok hs hsp
 
 theorem pre_of_groupsC16 {T : BiTabs} {F : RestFam} {room : ConLecheX86.Model.Parse.Room} {H : HoistSpec}
     {preB : List (BitVec 8)}
@@ -74,8 +61,8 @@ theorem pre_of_groupsC16 {T : BiTabs} {F : RestFam} {room : ConLecheX86.Model.Pa
     (hw0 : PW0 ⊢ (W + 1104#64) ↦₆₄ x.i0)
     (hoh : POH ⊢ OrderCells W x.o ∗ H.cells W x.hi)
     (hw4 : PW4 ⊢ (((W + 1416#64) ↦₆₄ x.pa) ∗ ((W + 1424#64) ↦₆₄ x.pl) ∗ ((W + 848#64) ↦₆₄ x.c0) ∗
-      ((W + 856#64) ↦₆₄ x.d0)) ∗ ConLecheX86.Prove.F1.Rn.TabCells W ConLecheX86.F2.Prove.F1.Rn.zeroTabs ∗
-        ConLecheX86.F2.Prove.F1.PsLines2.RdMem W) :
+      ((W + 856#64) ↦₆₄ x.d0)) ∗ ConLecheX86.F2.Prove.F1.Gap.GapCells W false ∗
+        ConLecheX86.F2.Prove.F1.PsLines2.RdMem W ∗ ConLecheX86.F2.Prove.F1.Gap.FarMem W x.sm false) :
     (PBi ∗ (PId ∗ (PDe ∗ PF)) ∗ PFx ∗ PW0 ∗ POH ∗ PW4) ∗ R ⊢ (frMainC T F room H preB).pre x e ∗ R := by
   refine sepConj_mono_left ?_
   simp only [frMainC, h14, h15]
@@ -95,8 +82,8 @@ theorem fr_pre_of_groupsQC16 {T : BiTabs} {F : RestFam} {room : ConLecheX86.Mode
     (hw0 : PW0 ⊢ (W + 1104#64) ↦₆₄ x.i0)
     (hoh : POH ⊢ OrderCells W x.o ∗ H.cells W x.hi)
     (hw4 : PW4 ⊢ (((W + 1416#64) ↦₆₄ x.pa) ∗ ((W + 1424#64) ↦₆₄ x.pl) ∗ ((W + 848#64) ↦₆₄ x.c0) ∗
-      ((W + 856#64) ↦₆₄ x.d0)) ∗ ConLecheX86.Prove.F1.Rn.TabCells W ConLecheX86.F2.Prove.F1.Rn.zeroTabs ∗
-        ConLecheX86.F2.Prove.F1.PsLines2.RdMem W)
+      ((W + 856#64) ↦₆₄ x.d0)) ∗ ConLecheX86.F2.Prove.F1.Gap.GapCells W false ∗
+        ConLecheX86.F2.Prove.F1.PsLines2.RdMem W ∗ ConLecheX86.F2.Prove.F1.Gap.FarMem W x.sm false)
     (hstk : Rs ⊢ memRegion lo (e.regs.rsp.toBitVec.toNat - lo.toNat))
     (hfr : Q ∗ Rf ⊢ Fr) :
     (PBi ∗ (PId ∗ (PDe ∗ PF)) ∗ PFx ∗ PW0 ∗ POH ∗ PW4) ∗ (Rs ∗ Rf) ⊢

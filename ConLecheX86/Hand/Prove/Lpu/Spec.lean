@@ -95,4 +95,6 @@ abbrev lpuSetC : Contract UArgs := lpuSetQ fun _ _ => True
 abbrev lpuMQ (Rq : UArgs → MachineData → Prop) : Contract UArgs :=
   lpuQ fun x t => x.st.hasLP x.h = true ∧ t.regs.rcx.toBitVec = uidx t.regs.rdi.toBitVec ∧ Rq x t
 
+abbrev lpuMC : Contract UArgs := lpuMQ fun _ _ => True
+
 end ConLecheX86.Hand.Prove.Lpu

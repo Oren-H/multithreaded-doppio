@@ -20,9 +20,9 @@ variable {n : Nat} {y : KArgs (KView.withEnv W) RunA} {R : SepProp} {ra : Int64}
   {M : Except Stop ((Handle × Bool) × RState)}
 
 /-- **The registers inside**: the arena's base and its access, the state area's, the area's; the head. -/
-theorem OCom.regs {S x : Handle} {i : Nat} {g g' : G W} {run : RM Next} {q₀ q : MachineData} (h : Facts L hs K C wm n y t b M .disp g q₀)
-    (ho : OCom L K C wm n y t b S i x g run g' q) :
-    q.regs.r14.toBitVec = y.S ∧ q.regs.r15.toBitVec = y.B ∧ WrOK q.regs.r15.toBitVec (4 * g'.x.img.us.length) ∧ WrOK q.regs.r14.toBitVec 4096 ∧
+theorem OCom.regs {S : Handle} {i : Nat} {g g' : G W} {run : RM Next} {q₀ q : MachineData} (h : Facts L hs K C wm n y t b M .disp g q₀)
+    (ho : OCom L K C wm n y t b S i g run g' q) :
+    q.regs.r14.toBitVec = y.S ∧ q.regs.r15.toBitVec = y.B ∧ RdOK q.regs.r15.toBitVec (4 * g'.x.img.us.length) ∧ WrOK q.regs.r14.toBitVec 4096 ∧
       WrOK q.regs.rbp.toBitVec 24880 ∧ q.regs.rbp.toBitVec.toNat + 24880 < 2 ^ 64 ∧ KAcc (KView.withEnv W) y.S y.B g'.x := by
   have h14 : q.regs.r14.toBitVec = y.S := by rw [ho.fway.r14]; exact h.run.h14
   have h15 : q.regs.r15.toBitVec = y.B := by rw [ho.fway.r15]; exact h.run.h15
@@ -67,10 +67,10 @@ theorem r_po {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
     (h : Facts L hs K C wm n y t b M .disp g q₀) (g' : G W) :
     (ocuts L K C wm n y R ra t b S i x g).Region post (.po g') := by
   xenter hk
-  have ho : OCom L K C wm n y t b S i x g _ g' s := hpre
+  obtain ⟨ho, hv⟩ := hpre
   obtain ⟨h14, h15, hB, hS, hA, hA2, hacc⟩ := ho.regs h
-  obtain ⟨hw2, hw3, hlx, hxh, hS32, hx32, hlen, -⟩ := proj_words ho.fway.rep.1 ho.view
-  obtain ⟨-, -, -, hh, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts ho.fway.rep.1 (by rw [LiveE, ho.view]; rfl : LiveE g'.σ.store g'.s.t)
+  obtain ⟨hw2, hw3, hlx, hxh, hS32, hx32, hlen, -⟩ := proj_words ho.fway.rep.1 hv
+  obtain ⟨-, -, -, hh, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts ho.fway.rep.1 (by rw [LiveE, hv]; rfl : LiveE g'.σ.store g'.s.t)
   have hbn : s.regs.rbx.toBitVec.toNat = g'.s.t := by rw [ho.rbx, BitVec.toNat_ofNat]; omega
   obtain rfl := ho.fway.rbp
   simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC] at hmem ⊢
@@ -79,7 +79,7 @@ theorem r_po {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   xcut (.pv g' x g'.s.e g'.s.A.nx)
   · have hnx := ho.wf.hi
     refine ⟨⟨ho.fway.next (s' := g'.s) (w' := g'.w) rfl ⟨rfl, rfl, ho.fway.df, rfl, rfl⟩, ho.rbx, ho.r13, ho.r12, ho.view, ho.hw, ho.wf, ho.c, ho.env, ho.note⟩, ?_,
-      ho.r12, Nat.le_refl _, ho.env.proj ho.fway.rep.1.wf ho.view⟩
+      ho.r12, Nat.le_refl _, ho.env.proj ho.fway.rep.1.wf hv, hv⟩
     rw [hbn, hw3]; exact zx hx32
   · simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]
     rw [← h15]; exact hm
@@ -134,10 +134,10 @@ theorem way_call {l : Lab} {g g' : G W} {run run' : RM Next} {q q' : MachineData
       pads := KPadsKept.trans h.ext hext h.pads hpads }
 
 /-- The common state at another place inside: the ghost and the memory as they were. -/
-theorem OCom.at' {S x : Handle} {i : Nat} {g g' : G W} {run run' : RM Next} {q q' : MachineData} (ho : OCom L K C wm n y t b S i x g run g' q)
+theorem OCom.at' {S : Handle} {i : Nat} {g g' : G W} {run run' : RM Next} {q q' : MachineData} (ho : OCom L K C wm n y t b S i g run g' q)
     (hrun : run g'.σ = run' g'.σ) (hr : q'.regs.rbp = q.regs.rbp ∧ q'.regs.rsp = q.regs.rsp ∧ q'.df = q.df ∧ q'.regs.r14 = q.regs.r14 ∧
       q'.regs.r15 = q.regs.r15) (hr' : q'.regs.rbx = q.regs.rbx ∧ q'.regs.r13 = q.regs.r13 ∧ q'.regs.r12 = q.regs.r12) :
-    OCom L K C wm n y t b S i x g run' g' q' where
+    OCom L K C wm n y t b S i g run' g' q' where
   fway := ho.fway.next (s' := g'.s) (w' := g'.w) hrun ⟨hr.1, hr.2.1, hr.2.2.1.trans ho.fway.df, hr.2.2.2.1, hr.2.2.2.2⟩
   rbx := by rw [hr'.1]; exact ho.rbx
   r13 := by rw [hr'.2.1]; exact ho.r13
@@ -151,8 +151,14 @@ theorem OCom.at' {S x : Handle} {i : Nat} {g g' : G W} {run run' : RM Next} {q q
 
 omit [XHost] in
 /-- The walk ends. -/
-theorem from_end {P : WmP} {s : MS} {S x z y' : Handle} {i e : Nat} {σ : RState} (h : followVar P s.A x s.e z e σ = .ok ((s.A, y', e), σ)) :
+theorem from_end {P : WmP} {s : MS} {S x z y' : Handle} {i e : Nat} {σ : RState} (h : followVar P s.A x s.e z e σ = .ok ((s.A, y', e, false), σ)) :
     openFrom P s S i x z e σ = openRest P s S i y' e σ := by
-  rw [openFrom, runBind h]
+  rw [openFrom, runBind h]; rfl
+
+omit [XHost] in
+/-- The walk ends at a node of a slot or a record. -/
+theorem from_node {P : WmP} {s : MS} {S x z y' : Handle} {i e : Nat} {σ : RState} (h : followVar P s.A x s.e z e σ = .ok ((s.A, y', s.e, true), σ)) :
+    openFrom P s S i x z e σ = openAsk P s S i y' s.e σ := by
+  rw [openFrom, runBind h]; rfl
 
 end ConLecheX86.F2.Prove.Head.POpen

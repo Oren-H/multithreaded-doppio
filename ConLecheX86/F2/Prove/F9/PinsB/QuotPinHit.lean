@@ -2,7 +2,6 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.F9.PinsB.QuotPinHit
 import ConLecheX86.F2.Prove.F9.PinsB.QuotPin
 import ConLecheX86.F2.Gen.OpenIf
@@ -205,7 +204,7 @@ theorem rp_entry {k : Nat} (hk : XInfixAt codeP k)
           (v3 := s.regs.r12.toBitVec) (v4 := s.regs.r13.toBitVec) (by omega) ?_
         simp only [PCells, HCells] at hm' ⊢
         xsep hm'
-      · refine ⟨h14, h15, ⟨?_, hsi, hdx, hcx, hok, rec_quot x.a.k⟩,
+      · refine ⟨h14, h15, ⟨?_, hsi, hdx, hcx, hok, ⟨rec_quot x.a.k, by cases x.a.k <;> rfl⟩⟩,
           ⟨hrep.img, hrep.env, hrep.okv, hrep.pins, Nat.lt_of_le_of_lt hf1 hrep.fuel, hrep.slack⟩, ?_⟩
         · show s.regs.r14.toBitVec + s.regs.rdi.toBitVec * 128#64 + 10112#64 =
             x.x.S + BitVec.ofNat 64 (8192 + 4 * recBase (11 + x.a.k.slot))
@@ -241,13 +240,5 @@ theorem pin_hit_meets_code {k : Nat} (hk : XInfixAt codeP k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsP x R ra t).runs_label (fun | .entry => rp_entry hk hL hH x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem quot_pin_hit_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.quot_pin_hit k)
-    (hN : LpsNodup.lpsNodupC.Meets 0 (Kraken.Labels.label! "lps_nodup"))
-    (hE : ConLecheX86.F2.Prove.F9.PinEq.eqeC.Meets 0 (Kraken.Labels.label! "pin_eqe")) :
-    pinHitC.Meets 0 (Kraken.Labels.label! "quot_pin_hit") :=
-  let ⟨_, hP⟩ := codeP_infix ((ConLecheX86.Prove.F9.PinsB.QuotHit.code_eq_text.trans
-    ConLecheX86.F2.Prove.F9.PinsB.QuotHit.text_eq.symm) ▸ hk)
-  pin_hit_meets_code hP (quot_lifted_meets hk hN hE) (ConLecheX86.F2.Prove.F9.PinsB.QuotHit.quot_hit_at_meets hk hN hE)
 
 end ConLecheX86.F2.Prove.F9.PinsB.QuotPin

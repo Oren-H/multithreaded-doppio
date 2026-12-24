@@ -80,8 +80,8 @@ theorem installH_extTop {c : CInfoH} {σ σ' : DS CW} (h : installH CW c σ = .o
   subst h
   show ExtTop σ.core.store (if _ then _ else _)
   split
-  · exact ExtTop.of_same rfl rfl rfl rfl
-  · exact ExtTop.of_same rfl rfl rfl rfl
+  · exact ExtTop.of_same rfl rfl rfl rfl rfl
+  · exact ExtTop.of_same rfl rfl rfl rfl rfl
 
 /-- **`installBasisDecl` extends the store**: a check of the name, then the install. -/
 theorem installBasisH_extTop {c : CInfoH} {σ σ' : DS CW} (h : installBasisH CW c σ = .ok ((), σ')) :

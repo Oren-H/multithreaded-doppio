@@ -106,9 +106,4 @@ abbrev ihpXs (iw : List (BitVec 64)) : BitVec 64 := iw.getD 0 0#64
 /-- `IHP_IDX` (word 1). -/
 abbrev ihpIdx (iw : List (BitVec 64)) : BitVec 64 := iw.getD 1 0#64
 
-/-- **An IHP read-only at `a`** for the parts `(xs, idx)`: its words and its two lists. -/
-def IhpRO [XHost] (a : BitVec 64) (xs idx : List Handle) : SepProp :=
-  ∃∗ iw : List (BitVec 64), ⌜IhpOK xs idx iw ∧ RdOK a 24⌝ ∗ (a ↦₆₄ᵣ* iw) ∗ HsRO (ihpXs iw) xs ∗
-    HsRO (ihpIdx iw) idx
-
 end ConLecheX86.Prove.F11

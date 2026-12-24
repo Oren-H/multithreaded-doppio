@@ -1,4 +1,3 @@
-import ConLecheX86Text.Checker5
 import ConLecheX86.Isa.RoImage
 import ConLecheX86.Isa.DirImageLit169
 import ConLecheX86.Compose.RoSplit249
@@ -12,7 +11,6 @@ open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Heap.SepProp
 open ConLecheX86.Check ConLecheX86.Engine.RoImage
-open ConLecheX86.Text
 
 namespace ConLecheX86.Prove.F9.RoChunks
 

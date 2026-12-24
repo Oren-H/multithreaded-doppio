@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.Env.FindProjCall
 import ConLecheX86.F2.Prove.Env.TestModel
 import ConLecheX86.F2.Prove.F9.PinsC.NatShapeBase
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 
 open Kraken.X64

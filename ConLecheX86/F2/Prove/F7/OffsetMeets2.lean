@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.Offset
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Facts2
@@ -233,9 +232,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS : HSlots V)
   have hspb := span_of_viewE hrep.1 hvb
   have hr56 : X86WP.RdOK (s.regs.r14.toBitVec + 56#64) 8 := by
     rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by omega))
-  have hwB' : X86WP.WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
-  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := X86WP.RdOK.of_wr hwB'
-  have hsl : cStackSlack = 1048576 := rfl
+  have hwB' : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
+  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hwB'
+  have hsl : cStackSlack = 331776 := rfl
   obtain ⟨hhl, hz70, hs71⟩ := hS x.fe x.σ.store x.x.img x.x.hs hrep.1 hrep.2.2.2.1
   have hr70 : X86WP.RdOK (s.regs.r14.toBitVec + 8472#64) 4 := by
     have e : x.S + 8472#64 = x.S + 8192#64 + BitVec.ofNat 64 280 := by rw [BitVec.add_assoc]; rfl
@@ -281,7 +280,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS : HSlots V)
     rw [← h14, ← h15]; rw [hsp] at h; exact h
   simp only [KnotWords, LimitCell, StoreCells2] at hmem ⊢
   rw [← h14, ← h15] at hmem ⊢
+  have hid := fun (_ : Unit) => (⟨hsp, hsaved, hdf, hkept, hal, h14, h15, hdi, hsi, hdx, hla, hlb, hrep, hφn, hφt,
+    hlo, hneed, hka, hxacc, harea, hwS, hwB, hrH, hva, hvb, hspa, hspb, hwB', hsl, hz70, hs71, htA, htB, hca, hcb,
+    hwf, hwf2, har, hp, hrsp', hmem'⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear hS hmem hsp hsaved hdf hkept hal h14 h15 hdi hsi hdx hla hlb hrep hφn hφt hlo hneed hka hxacc harea hwS hwB
+    hrH hva hvb hspa hspb hwB' hsl hz70 hs71 htA htB hca hcb hwf hwf2 har hp hrsp' hmem'
   xrun hk
+  all_goals (refine match hid () with
+    | ⟨hsp, hsaved, hdf, hkept, hal, h14, h15, hdi, hsi, hdx, hla, hlb, hrep, hφn, hφt, hlo, hneed, hka, hxacc,
+      harea, hwS, hwB, hrH, hva, hvb, hspa, hspb, hwB', hsl, hz70, hs71, htA, htB, hca, hcb, hwf, hwf2, har, hp,
+      hrsp', hmem'⟩ => ?_; clear hid)
   all_goals try (
     xend
     exact rmC_end ConLecheX86.Prove.Exit.GiveUp.exhausted hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
@@ -346,9 +355,9 @@ theorem r_full {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS : HSlots V)
   have hnb := natLit_span hrep.1 hvb
   have hr56 : X86WP.RdOK (s.regs.r14.toBitVec + 56#64) 8 := by
     rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by omega))
-  have hwB' : X86WP.WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
-  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := X86WP.RdOK.of_wr hwB'
-  have hsl : cStackSlack = 1048576 := rfl
+  have hwB' : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
+  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hwB'
+  have hsl : cStackSlack = 331776 := rfl
   obtain ⟨hhl, hz70, hs71⟩ := hS x.fe x.σ.store x.x.img x.x.hs hrep.1 hrep.2.2.2.1
   have hr70 : X86WP.RdOK (s.regs.r14.toBitVec + 8472#64) 4 := by
     have e : x.S + 8472#64 = x.S + 8192#64 + BitVec.ofNat 64 280 := by rw [BitVec.add_assoc]; rfl
@@ -372,11 +381,31 @@ theorem r_full {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS : HSlots V)
   have hal8 : s.regs.rsp.toBitVec.toNat % 16 = 8 := hal
   rw [memRegion_split_below (n := 24) h24]
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) (by omega)
+  have hid := fun (_ : Unit) => (⟨hsp, hsaved, hdf, hkept, hal, hge, h14, h15, hdi, hsi, hdx, hla, hlb, hrep, hφn,
+    hφt, hlo, hneed, hka, hxacc, harea, hwS, hwB, hrH, hva, hvb, hspa, hspb, hna, hnb, hwB', hsl, hz70, hs71, htA,
+    htB, hca, hcb, hwf, har, hp, hal8⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear hS hmem hsp hsaved hdf hkept hal hge h14 h15 hdi hsi hdx hla hlb hrep hφn hφt hlo hneed hka hxacc harea hwS
+    hwB hrH hva hvb hspa hspb hna hnb hwB' hsl hz70 hs71 htA htB hca hcb hwf har hp hal8
   xrun hk
+  all_goals (refine match hid () with
+    | ⟨hsp, hsaved, hdf, hkept, hal, hge, h14, h15, hdi, hsi, hdx, hla, hlb, hrep, hφn, hφt, hlo, hneed, hka, hxacc,
+      harea, hwS, hwB, hrH, hva, hvb, hspa, hspb, hna, hnb, hwB', hsl, hz70, hs71, htA, htB, hca, hcb, hwf, har, hp,
+      hal8⟩ => ?_; clear hid)
   all_goals try (simp only [htA', htB', ConLecheX86.F2.Prove.F7.QuickDefeq.tag_eq_iff _ _ (by decide : 9 < 32)] at *)
   all_goals try (
     have hja3 : s.regs.rdi.toBitVec.toNat + 3 < x.x.img.us.length := (by omega)
-    xrun hk)
+    have hid := fun (_ : Unit) => (⟨hsp, hsaved, hdf, hkept, hal, hge, h14, h15, hdi, hsi, hdx, hla, hlb, hrep, hφn,
+      hφt, hlo, hneed, hka, hxacc, harea, hwS, hwB, hrH, hva, hvb, hspa, hspb, hna, hnb, hwB', hsl, hz70, hs71, htA,
+      htB, hca, hcb, hwf, har, hp, hal8⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+    clear hsp hsaved hdf hkept hal hge h14 h15 hdi hsi hdx hla hlb hrep hφn hφt hlo hneed hka hxacc harea hwS hwB
+      hrH hva hvb hspa hspb hna hnb hwB' hsl hz70 hs71 htA htB hca hcb hwf har hp hal8
+    xrun hk
+    all_goals (refine match hid () with
+      | ⟨hsp, hsaved, hdf, hkept, hal, hge, h14, h15, hdi, hsi, hdx, hla, hlb, hrep, hφn, hφt, hlo, hneed, hka,
+        hxacc, harea, hwS, hwB, hrH, hva, hvb, hspa, hspb, hna, hnb, hwB', hsl, hz70, hs71, htA, htB, hca, hcb, hwf,
+        har, hp, hal8⟩ => ?_; clear hid))
   all_goals try (
     have htB2 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.e vb)) := hsi ▸ htB
@@ -384,7 +413,17 @@ theorem r_full {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS : HSlots V)
       ne_eq, bv0] at *)
   all_goals try (
     have hjb3 : s.regs.rsi.toBitVec.toNat + 3 < x.x.img.us.length := (by omega)
-    xrun hk)
+    have hid := fun (_ : Unit) => (⟨hsp, hsaved, hdf, hkept, hal, hge, h14, h15, hdi, hsi, hdx, hla, hlb, hrep, hφn,
+      hφt, hlo, hneed, hka, hxacc, harea, hwS, hwB, hrH, hva, hvb, hspa, hspb, hna, hnb, hwB', hsl, hz70, hs71, htA,
+      htB, hca, hcb, hwf, har, hp, hal8, htB2⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+    clear hsp hsaved hdf hkept hal hge h14 h15 hdi hsi hdx hla hlb hrep hφn hφt hlo hneed hka hxacc harea hwS hwB
+      hrH hva hvb hspa hspb hna hnb hwB' hsl hz70 hs71 htA htB hca hcb hwf har hp hal8 htB2
+    xrun hk
+    all_goals (refine match hid () with
+      | ⟨hsp, hsaved, hdf, hkept, hal, hge, h14, h15, hdi, hsi, hdx, hla, hlb, hrep, hφn, hφt, hlo, hneed, hka,
+        hxacc, harea, hwS, hwB, hrH, hva, hvb, hspa, hspb, hna, hnb, hwB', hsl, hz70, hs71, htA, htB, hca, hcb, hwf,
+        har, hp, hal8, htB2⟩ => ?_; clear hid))
   all_goals (try (
     have hA1 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.e va)) := hdi ▸ htA
@@ -429,9 +468,9 @@ theorem r_lits {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS : HSlots V) {nd :
   have hspa := span_of_viewE hrep.1 hva
   have hspb := span_of_viewE hrep.1 hvb
   have hna := natLit_span hrep.1 hva
-  have hwB' : X86WP.WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
-  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := X86WP.RdOK.of_wr hwB'
-  have hsl : cStackSlack = 1048576 := rfl
+  have hwB' : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
+  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hwB'
+  have hsl : cStackSlack = 331776 := rfl
   obtain ⟨hhl, hz70, hs71⟩ := hS x.fe x.σ.store x.x.img x.x.hs hrep.1 hrep.2.2.2.1
   have hr71 : X86WP.RdOK (s.regs.r14.toBitVec + 8476#64) 4 := by
     have e : x.S + 8476#64 = x.S + 8192#64 + BitVec.ofNat 64 284 := by rw [BitVec.add_assoc]; rfl
@@ -450,14 +489,35 @@ theorem r_lits {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS : HSlots V) {nd :
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   simp only [PMem] at hmem ⊢
   rw [← h14, ← h15] at hmem ⊢
+  have hid := fun (_ : Unit) => (⟨hnd, hnp, hP, h12, hM, hsp24, hdf, hkept, hal, hge, hlo, h14, h15, hbx, hbp, hφn,
+    hφt, hka, harea, hla, hlb, hrep, hwS, hwB, hrH, hva, hvb, hspa, hspb, hna, hwB', hsl, hz70, hs71, htA, htB, hwf,
+    hwf2, har, hp, h14e, h15e, hr24⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear hS hnd hnp hmem hP h12 hM hsp24 hdf hkept hal hge hlo h14 h15 hbx hbp hφn hφt hka harea hla hlb hrep hwS hwB
+    hrH hva hvb hspa hspb hna hwB' hsl hz70 hs71 htA htB hwf hwf2 har hp h14e h15e hr24
   xrun hk
+  all_goals (refine match hid () with
+    | ⟨hnd, hnp, hP, h12, hM, hsp24, hdf, hkept, hal, hge, hlo, h14, h15, hbx, hbp, hφn, hφt, hka, harea, hla, hlb,
+      hrep, hwS, hwB, hrH, hva, hvb, hspa, hspb, hna, hwB', hsl, hz70, hs71, htA, htB, hwf, hwf2, har, hp, h14e,
+      h15e, hr24⟩ => ?_; clear hid)
   all_goals try (
     have hA1 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.r12.toBitVec.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.e va)) := h12 ▸ htA
     simp only [hA1, ConLecheX86.F2.Prove.F7.QuickDefeq.tag_eq_iff _ _ (by decide : 9 < 32)] at *)
   all_goals try (
     have hja3 : s.regs.r12.toBitVec.toNat + 3 < x.x.img.us.length := (by omega)
-    xrun hk)
+    have hid := fun (_ : Unit) => (⟨hnd, hnp, hP, h12, hM, hsp24, hdf, hkept, hal, hge, hlo, h14, h15, hbx, hbp,
+      hφn, hφt, hka, harea, hla, hlb, hrep, hwS, hwB, hrH, hva, hvb, hspa, hspb, hna, hwB', hsl, hz70, hs71, htA,
+      htB, hwf, hwf2, har, hp, h14e, h15e, hr24, hA1⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _)
+    clear hnd hnp hP h12 hM hsp24 hdf hkept hal hge hlo h14 h15 hbx hbp hφn hφt hka harea hla hlb hrep hwS hwB hrH
+      hva hvb hspa hspb hna hwB' hsl hz70 hs71 htA htB hwf hwf2 har hp h14e h15e hr24 hA1
+    xrun hk
+    all_goals (refine match hid () with
+      | ⟨hnd, hnp, hP, h12, hM, hsp24, hdf, hkept, hal, hge, hlo, h14, h15, hbx, hbp, hφn, hφt, hka, harea, hla,
+        hlb, hrep, hwS, hwB, hrH, hva, hvb, hspa, hspb, hna, hwB', hsl, hz70, hs71, htA, htB, hwf, hwf2, har, hp,
+        h14e, h15e, hr24, hA1⟩ => ?_; clear hid))
   all_goals (try (
     have hA1 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.r12.toBitVec.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.e va)) := h12 ▸ htA
@@ -578,9 +638,9 @@ theorem r_predb {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS : HSlots V) {nd 
   obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.mp (hlb0.ext hext)
   have hspb := span_of_viewE hrepY.1 hvb
   have hnb := natLit_span hrepY.1 hvb
-  have hwB' : X86WP.WrOK s.regs.r15.toBitVec (4 * y.img.us.length) := h15 ▸ hwB
-  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * y.img.us.length) := X86WP.RdOK.of_wr hwB'
-  have hsl : cStackSlack = 1048576 := rfl
+  have hwB' : X86WP.RdOK s.regs.r15.toBitVec (4 * y.img.us.length) := h15 ▸ hwB
+  have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * y.img.us.length) := hwB'
+  have hsl : cStackSlack = 331776 := rfl
   obtain ⟨hhl, -, hs71⟩ := hS x.fe σ.store y.img y.hs hrepY.1 hrepY.2.2.2.1
   have hr71 : X86WP.RdOK (s.regs.r14.toBitVec + 8476#64) 4 := by
     have e : x.S + 8476#64 = x.S + 8192#64 + BitVec.ofNat 64 284 := by rw [BitVec.add_assoc]; rfl
@@ -595,14 +655,36 @@ theorem r_predb {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS : HSlots V) {nd 
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   simp only [PMem] at hmem ⊢
   rw [← h14, ← h15] at hmem ⊢
+  have hid := fun (_ : Unit) => (⟨hnd, hnp, hP, hrepY, hgeo, hext, hφ, hext_pk, h12, hlpa, hM, hsp24, h14e, h15e,
+    hdf, hkept, hal, hge, hlo, h14, h15, hbx, hbp, hφn, hφt, hka0, harea, hlb0, hka, hwS, hwB, hrH, hvb, hspb, hnb,
+    hwB', hsl, hs71, htB, hwf, hwf2, har, hp, hr24⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _)
+  clear hS hnd hnp hmem hP hrepY hgeo hext hφ hext_pk h12 hlpa hM hsp24 h14e h15e hdf hkept hal hge hlo h14 h15 hbx
+    hbp hφn hφt hka0 harea hlb0 hka hwS hwB hrH hvb hspb hnb hwB' hsl hs71 htB hwf hwf2 har hp hr24
   xrun hk
+  all_goals (refine match hid () with
+    | ⟨hnd, hnp, hP, hrepY, hgeo, hext, hφ, hext_pk, h12, hlpa, hM, hsp24, h14e, h15e, hdf, hkept, hal, hge, hlo,
+      h14, h15, hbx, hbp, hφn, hφt, hka0, harea, hlb0, hka, hwS, hwB, hrH, hvb, hspb, hnb, hwB', hsl, hs71, htB,
+      hwf, hwf2, har, hp, hr24⟩ => ?_; clear hid)
   all_goals try (
     have hB1 : BitVec.setWidth 32 (BitVec.setWidth 8 (y.img.us.getD s.regs.rbx.toBitVec.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.e vb)) := hbx ▸ htB
     simp only [hB1, ConLecheX86.F2.Prove.F7.QuickDefeq.tag_eq_iff _ _ (by decide : 9 < 32)] at *)
   all_goals try (
     have hjb3 : s.regs.rbx.toBitVec.toNat + 3 < y.img.us.length := (by omega)
-    xrun hk)
+    have hid := fun (_ : Unit) => (⟨hnd, hnp, hP, hrepY, hgeo, hext, hφ, hext_pk, h12, hlpa, hM, hsp24, h14e, h15e,
+      hdf, hkept, hal, hge, hlo, h14, h15, hbx, hbp, hφn, hφt, hka0, harea, hlb0, hka, hwS, hwB, hrH, hvb, hspb,
+      hnb, hwB', hsl, hs71, htB, hwf, hwf2, har, hp, hr24, hB1⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+    clear hnd hnp hP hrepY hgeo hext hφ hext_pk h12 hlpa hM hsp24 h14e h15e hdf hkept hal hge hlo h14 h15 hbx hbp
+      hφn hφt hka0 harea hlb0 hka hwS hwB hrH hvb hspb hnb hwB' hsl hs71 htB hwf hwf2 har hp hr24 hB1
+    xrun hk
+    all_goals (refine match hid () with
+      | ⟨hnd, hnp, hP, hrepY, hgeo, hext, hφ, hext_pk, h12, hlpa, hM, hsp24, h14e, h15e, hdf, hkept, hal, hge, hlo,
+        h14, h15, hbx, hbp, hφn, hφt, hka0, harea, hlb0, hka, hwS, hwB, hrH, hvb, hspb, hnb, hwB', hsl, hs71, htB,
+        hwf, hwf2, har, hp, hr24, hB1⟩ => ?_; clear hid))
   all_goals (try (
     have hB1 : BitVec.setWidth 32 (BitVec.setWidth 8 (y.img.us.getD s.regs.rbx.toBitVec.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.e vb)) := hbx ▸ htB
@@ -700,7 +782,7 @@ theorem r_both {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hK : KnotMeets V K n
   obtain ⟨hsp24, -, h14e, h15e, hdf, hkept, hal, hge, hlo, h14, h15, hbx, hbp, hφn, hφt, hka0, harea, -, -, -⟩ :=
     hP0
   have hka := hka0.of_geom hgeo
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hr24 : (t.regs.rsp.toBitVec - 24#64).toNat = t.regs.rsp.toBitVec.toNat - 24 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   simp only [PMem] at hmem ⊢
@@ -761,7 +843,7 @@ theorem r_out {k : Nat} (hk : XInfixAt ocode k) {n : Nat}
   xenter hk
   obtain ⟨hP, ⟨hrepY, hgeo, hext, hφ, hext_pk⟩, hrax, hM⟩ := hpre
   obtain ⟨hsp24, h13, h14e, h15e, hdf, hkept, hal, hge, hlo, h14, h15, -, -, -, -, -, harea, -, -, -⟩ := hP
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) (by omega)
   have hsr' : X86WP.RdOK s.regs.rsp.toBitVec 32 := by rw [hsp24]; exact hsr
   have hsw' : X86WP.WrOK s.regs.rsp.toBitVec 32 := by rw [hsp24]; exact hsw
@@ -792,12 +874,6 @@ theorem defeq_offset_meets_code {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS 
       | .both pa yh σ y φ => r_both V K hk hK x R ra t pa yh σ y φ
       | .out v σ y φ => r_out V K hk x R ra t v σ y φ)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
-
-theorem defeq_offset_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.defeq_offset k) {n : Nat}
-    (hS : HSlots V) (hK : KnotMeets V K n) {nd : Nat} (hnd : nd + 32 ≤ cStackSlack)
-    (hnp : (natPredC V nd).Meets 0 (Kraken.Labels.label! "nat_pred")) :
-    (offsetC V K n).Meets 0 (Kraken.Labels.label! "defeq_offset") :=
-  defeq_offset_meets_code V K (ocode_eq_text ▸ hk) hS hK hnd hnp
 
 end Region2
 

@@ -867,7 +867,7 @@ theorem i1_closed {v : Handle} {st : Store} {E : Expr} {h d : Nat} (hE : st.deco
     · simp only [hv]
       rw [if_neg (by omega), if_neg (by omega)]
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hE
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hE
     rw [i1]; split <;> simp only [hv]
   | sort u =>
     obtain ⟨uh, hv, -, -⟩ := decodeE_sort_inv hE

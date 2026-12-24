@@ -13,7 +13,7 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
 open ConLecheX86.Prove.F9.Pin
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt)
 namespace ConLecheX86.F2.Prove.F9.PinsC.ReducePin.Asm
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.ReducePin
 open_if_ns ConLecheX86.F2.Prove.F9.PinsC.ReducePin

@@ -10,7 +10,7 @@ open ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
 open ConLecheX86.Prove.F9.Pin
-open ConLecheX86.Prove.F1.Decl (DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclCells DeclRd)
 open ConLecheX86.F2.Gen.HideBV
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.ByteOpCertify

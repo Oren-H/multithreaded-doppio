@@ -1,4 +1,5 @@
-import ConLecheX86.F2.Prove.F7.IotaRecB
+import ConLecheX86.F2.Prove.F7.IotaRecBLoops
+import ConLecheX86.F2.Prove.F7.IotaRecBCase
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -22,7 +23,6 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F7.IotaRecB
 
 open Kraken.X64
 

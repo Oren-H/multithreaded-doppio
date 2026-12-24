@@ -8,8 +8,8 @@ open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Check.V2 (InBlock)
 open ConLecheX86.F2.Entries
 open ConLecheX86.F2.Entries.BridgeProof
-open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK padOf Gaps)
-open ConLecheX86.Prove.F0.Layout (cellsAt cellsAt_perm cellsAt_append zeroOffs offs)
+open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK padOf)
+open ConLecheX86.Prove.F0.Layout (cellsAt cellsAt_perm cellsAt_append)
 open ConLecheX86.F2.Compose.C (PartsF2)
 
 namespace ConLecheX86.F2.Walk.Support
@@ -137,70 +137,12 @@ theorem supportedIn_sepConj {Q : BitVec 64 → HeapCell → Prop} {A B : SepProp
   exact supp_sepConj (P1 := ⟨fun h => h = g1⟩) (P2 := ⟨fun h => h = g2⟩)
     (fun h e => by subst e; exact hs1) (fun h e => by subst e; exact hs2) _ ⟨g1, g2, hd, rfl, rfl, rfl⟩
 
-/-- **3b**: a pure fact is supported. -/
-theorem supportedIn_pure {Q : BitVec 64 → HeapCell → Prop} (φ : Prop) : ⌜φ⌝ ⊢ SupportedIn Q ⌜φ⌝ :=
-  supportedIn_intro (supp_pure φ)
-
-/-- **3b**, the form with a part beside the fact. -/
-theorem supportedIn_pure_sep {Q : BitVec 64 → HeapCell → Prop} (φ : Prop) {A : SepProp} :
-    ⌜φ⌝ ∗ SupportedIn Q A ⊢ SupportedIn Q (⌜φ⌝ ∗ A) :=
-  entails_trans (sepConj_mono_left (supportedIn_pure φ)) supportedIn_sepConj
-
 /-- **3c**: `ExtraCells` is supported, under the boot check and the return cell's place. -/
 theorem extra_supportedIn [Host] {code ro : Program} {k0 k1 : Nat} (a : CallArgs) (top B : BitVec 64)
     (hB : BootOK a) (hret : ∀ j, j < 8 → InBlock a.work a.wlen (((top - 8#64).toNat + j) % 2 ^ 64)) :
     ExtraCells a top B ⊢ SupportedIn (RegionCell code ro k0 k1 a) (ExtraCells a top B) :=
   supportedIn_intro (supp_extra a top B hB hret)
 
-/-- A pure fact in front gives its fact to the entailment of the rest. -/
-theorem pure_sep_mono {φ : Prop} {A B : SepProp} (h : φ → A ⊢ B) : ⌜φ⌝ ∗ A ⊢ ⌜φ⌝ ∗ B := by
-  rintro _ ⟨g0, g1, hd, rfl, ⟨h0, hφ⟩, hA⟩
-  exact ⟨g0, g1, hd, rfl, ⟨h0, hφ⟩, h hφ g1 hA⟩
-
-/-- **3d**: the supported front and tiers, `ExtraCells` and the fact `ElOK a` give the supported junction `JP`
-(the return cell's place from `PartsF2.ret_in`, at the fact `ElOK a` the junction carries). -/
-theorem jp_supportedIn [XHost] {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) (a : CallArgs)
-    (hB : BootOK a) (hS : ConLecheX86.Check.SliceOk a.work a.wlen) :
-    ⌜P.ElOK a⌝ ∗ SupportedIn (RegionCell code ro k0 k1 a)
-        (ConLecheX86.Prove.F9.ClCheckCap.FrontOutRE (P.M a).I (P.E a) a.b a.pb (Wof a) (P.B a) (P.lo a)
-          (P.top a - 8#64) ∗ P.TierIn a) ∗ ExtraCells a (P.top a) (P.B a) ⊢
-      SupportedIn (RegionCell code ro k0 k1 a) (JP P.toPartsCE a) := by
-  have h1 : ∀ hE : P.ElOK a, SupportedIn (RegionCell code ro k0 k1 a)
-        (ConLecheX86.Prove.F9.ClCheckCap.FrontOutRE (P.M a).I (P.E a) a.b a.pb (Wof a) (P.B a) (P.lo a)
-          (P.top a - 8#64) ∗ P.TierIn a) ∗ ExtraCells a (P.top a) (P.B a) ⊢
-      SupportedIn (RegionCell code ro k0 k1 a)
-        ((ConLecheX86.Prove.F9.ClCheckCap.FrontOutRE (P.M a).I (P.E a) a.b a.pb (Wof a) (P.B a) (P.lo a)
-          (P.top a - 8#64) ∗ P.TierIn a) ∗ ExtraCells a (P.top a) (P.B a)) := fun hE =>
-    entails_trans (sepConj_mono_right (extra_supportedIn a _ _ hB (P.ret_in a hB hE hS))) supportedIn_sepConj
-  refine entails_trans (pure_sep_mono h1) (entails_trans (supportedIn_pure_sep _) ?_)
-  refine supportedIn_mono (sepConj_mono_right ?_)
-  intro h hh
-  rw [sepConj_assoc] at hh
-  exact hh
-
-/-- **3d**, the form with the fact `ElOK a` as a hypothesis. -/
-theorem jp_supportedIn' [XHost] {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) (a : CallArgs)
-    (hB : BootOK a) (hS : ConLecheX86.Check.SliceOk a.work a.wlen) (hE : P.ElOK a) :
-    SupportedIn (RegionCell code ro k0 k1 a)
-        (ConLecheX86.Prove.F9.ClCheckCap.FrontOutRE (P.M a).I (P.E a) a.b a.pb (Wof a) (P.B a) (P.lo a)
-          (P.top a - 8#64) ∗ P.TierIn a) ∗ ExtraCells a (P.top a) (P.B a) ⊢
-      SupportedIn (RegionCell code ro k0 k1 a) (JP P.toPartsCE a) := by
-  refine entails_trans ?_ (jp_supportedIn P a hB hS)
-  intro h hh
-  exact ⟨Heap.empty, h, ⟨fun _ => Or.inl rfl, fun _ => Or.inl rfl⟩, by apply Heap.ext <;> funext x <;> rfl,
-    ⟨rfl, hE⟩, hh⟩
-
-/-- `fr_post2`'s supported front (read at the state `e`) is the supported front of `JP` when `rsp = top - 8` at
-`e`, as at `fr_main`'s call. -/
-theorem supportedIn_frontOutE [XHost] {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) (a : CallArgs)
-    (e : MachineData) (hrsp : e.regs.rsp.toBitVec = P.top a - 8#64) :
-    SupportedIn (RegionCell code ro k0 k1 a)
-        (ConLecheX86.Prove.F9.Top.FrontOutE (P.M a).I (P.E a) a.b a.pb (Wof a) (P.B a) (P.lo a) e ∗
-          P.TierIn a) ⊢
-      SupportedIn (RegionCell code ro k0 k1 a)
-        (ConLecheX86.Prove.F9.ClCheckCap.FrontOutRE (P.M a).I (P.E a) a.b a.pb (Wof a) (P.B a) (P.lo a)
-          (P.top a - 8#64) ∗ P.TierIn a) := by
-  rw [ConLecheX86.Prove.F9.ClCheckCap.frontOutE_eq, hrsp]
-  exact fun _ h => h
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 end ConLecheX86.F2.Walk.Support

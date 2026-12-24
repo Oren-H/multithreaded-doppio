@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F9.ClCheckCapTierLaw
-import ConLecheX86.Prove.F9.ClCheckCapTierLaw
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.M1.LinkRestrict
 import ConLecheX86.M5.RenumReader
@@ -36,6 +35,8 @@ open ConLecheX86.Model (Lim2)
 namespace ConLecheX86.F2.Prove.F9.ClCheckCap
 open_if_ns ConLecheX86.Prove.F9.ClCheckCap
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.ClCheckCap
+
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 def retopSt {L2 : Lim2} (A : Nat) (σ : St L2) : St L2 :=
   let st := σ.core.store

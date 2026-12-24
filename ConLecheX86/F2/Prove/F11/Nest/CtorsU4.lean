@@ -44,9 +44,7 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
@@ -54,6 +52,7 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 
@@ -289,7 +288,7 @@ theorem r_u4 (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (root :
   obtain ⟨hkw, hksl, hnll, hnF32⟩ := id hak
   have hj32 : j < 2 ^ 32 := by omega
   have hcs32 := hcom.cs32
-  have hslack : cStackSlack = 1048576 := rfl
+  have hslack : cStackSlack = 331776 := rfl
   have hb : t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 := by rw [hregs.rbp]; bv_omega
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hcom.guard; have := hcom.slack; omega
@@ -401,7 +400,7 @@ theorem r_u4 (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (root :
       obtain ⟨hlen0, hfit0, hok0⟩ := L.ok hkept
       refine wpS_callSUL T (F := ?F) (by xtgt) hsu g.σc g.xc.img x.S x.B g.rtc x.lim x.lo closed 0 j
         (L.lbvI g.xc.kept) ?hmem ?h14 ?h15 ?hrdi ?hrsi ?hrdx hre.rep.1 hlcl hlen0 hfit0 hok0 ?hlo ?hlim
-        (RdOK.of_wr hre.acc.1.2.1) hre.acc.1.1 harea' (L.acc hre.acc.2.2.2.2) ?hal ?hdf ?hret ?hend
+        hre.acc.1.2.1 hre.acc.1.1 harea' (L.acc hre.acc.2.2.2.2) ?hal ?hdf ?hret ?hend
       case hmem =>
         simp only [ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.Prove.Store.StoreCells2, KnotWords, LimitCell, IbRoom, K.cells, L.cells]
         xent

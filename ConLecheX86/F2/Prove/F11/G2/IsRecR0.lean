@@ -231,7 +231,7 @@ theorem r_entry_pf {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepPr
       · unfold MemR
         refine ⟨com_entry T a t s _ _ rfl rfl hsp hfit hk32 hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
           (by rw [← hsaved.2.2.2.2.1]; exact h14) (by rw [← hsaved.2.2.2.2.2]; exact h15) ⟨s, hsp, hargs, hacc⟩
-          (by rw [← hsp]; exact hal) hin hH hrep (ConLecheX86.F2.Prove.F7.KGeom.refl _) ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+          (by rw [← hsp]; exact hal) hin hH hrep (ConLecheX86.F2.Prove.F7.KGeom.refl _) ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
           (Nat.le_refl _) (fun _ _ _ => rfl), Nat.zero_le _, ?_, rfl⟩
         show hdr.getD 6 0#64 = ConLecheX86.Prove.F11.G2.shMembers hdr + BitVec.ofNat 64 (40 * 0)
         simp
@@ -258,7 +258,7 @@ theorem r_entry_pf {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepPr
       · unfold FillR
         refine ⟨com_entry T a t s _ _ rfl rfl hsp hfit hk32 hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
           (by rw [← hsaved.2.2.2.2.1]; exact h14) (by rw [← hsaved.2.2.2.2.2]; exact h15) ⟨s, hsp, hargs, hacc⟩
-          (by rw [← hsp]; exact hal) hin hH hrep (ConLecheX86.F2.Prove.F7.KGeom.refl _) ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+          (by rw [← hsp]; exact hal) hin hH hrep (ConLecheX86.F2.Prove.F7.KGeom.refl _) ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
           (Nat.le_refl _) (fun _ _ _ => rfl), rfl, rfl, rfl, hkpos, rfl, ?_, ?_, ?_⟩
         · show (BitVec.ofNat 64 (kk T a)).toNat = _
           rw [BitVec.toNat_ofNat]; omega

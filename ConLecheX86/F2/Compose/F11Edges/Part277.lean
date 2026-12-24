@@ -5,7 +5,6 @@ import ConLecheX86.Prove.F11.Tbl.CtModelAux
 import ConLecheX86.Prove.F11.G4.LsDecNs
 import ConLecheX86.Prove.F11.StreamClosed
 import ConLecheX86.Prove.F11.G2.ConsAfterDesc
-import ConLecheX86Text.F11G2_1
 import ConLecheX86Text.F11G0_1
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.Knot
@@ -16,10 +15,47 @@ import ConLecheX86.F2.Prove.F11.G4.Calls
 import ConLecheX86.F2.Prove.F11.G4.P2Spec
 import ConLecheX86.F2.Prove.F11.G4.P5Spec
 import ConLecheX86.F2.Prove.F11.G4.P6Spec
-import ConLecheX86.F2.Prove.F11.G4.P6Final
+import ConLecheX86.F2.Prove.F11.G4.P6Loop
+import ConLecheX86.F2.Prove.F11.G4.P6Find
+import ConLecheX86.F2.Prove.F11.G4.P6Ty
+import ConLecheX86.F2.Prove.F11.DabsSpec
+import ConLecheX86.F2.Prove.F11.DmatchSpec
+import ConLecheX86.F2.Prove.F11.DreadRead
+import ConLecheX86.F2.Prove.F11.G4.P1Spec
+import ConLecheX86.F2.Prove.F11.G4.P6Model
+import ConLecheX86.F2.Prove.F11.G4.P6Read
+import ConLecheX86.F2.Prove.F11.G4Callees
+import ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorNfs
+import ConLecheX86.F2.Prove.F11.G4T.NSpec
+import ConLecheX86.F2.Prove.F11.StreamForm
+import ConLecheX86.F2.Prove.F11.TierBridge
+import ConLecheX86.F2.Prove.F11.TierCall
+import ConLecheX86.F2.Prove.F11.TierLend
+import ConLecheX86.F2.Prove.F11.View
+import ConLecheX86.F2.Prove.F11.WalkArena
+import ConLecheX86.F2.Prove.F7.KArm
+import ConLecheX86.F2.Prove.F7.KCall
+import ConLecheX86.F2.Prove.F7.KFacts
+import ConLecheX86.F2.Prove.F7.KOut
+import ConLecheX86.F2.Prove.F7.OffCycle
+import ConLecheX86.F2.Prove.F7.Whnf
+import ConLecheX86.F2.Prove.F7.WhnfModel
+import ConLecheX86.F2.Store.Acc2
+import ConLecheX86.F2.Prove.Store.BvarView
+import ConLecheX86.F2.Prove.Store.GenLemmas
+import ConLecheX86.F2.Prove.Store.GenView
+import ConLecheX86.F2.Prove.Store.MakerC
+import ConLecheX86.F2.Prove.Store.MkApp2
+import ConLecheX86.F2.Prove.Store.MkApp2Code
+import ConLecheX86.F2.Store.StoreLemmas2
+import ConLecheX86.F2.Store.Tables2
+import ConLecheX86.F2.Store.Views2
+import ConLecheX86.F2.Store.WordsAt2
+import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F11.G4.P7Spec
 import ConLecheX86.F2.Prove.F11.G4.P7Stated
 import ConLecheX86.F2.Compose.Bridge.Alloc
+import ConLecheX86.F2.Prove.F11.G4.P6FinalText
 
 open Kraken.X64
 
@@ -27,8 +63,6 @@ namespace ConLecheX86.F2.Compose.F11Edges.Part277
 
 open X86WP (XHost XInfixAt)
 
-/-- **EDGE CLOSED: `ib_gen_rec_check` → `ib_class_rec_tys_ok`**, from the NAMED
-HYPOTHESIS `rec_tys_ok_meets`. -/
 theorem edge_ib_gen_rec_check__ib_class_rec_tys_ok [XHost]
     (rec_tys_ok_meets : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_class_rec_tys_ok k →

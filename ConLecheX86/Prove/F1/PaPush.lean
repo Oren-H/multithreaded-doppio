@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F1.DeclView
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.F1.ValBase
-import ConLecheX86Text.Pa1
 import X86WP.Heap.Store
 import X86WP.Loop.Tactic
 
@@ -138,15 +137,5 @@ theorem pa_push_meets_code {k : Nat} (hk : XInfixAt code k) :
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl, rfl, hargs, hacc,
       hstk.ret (by decide)⟩ hmem
-
-omit [XHost] in
-/-- The block above is the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Pa1.fn.pa_push := by rfl
-
-/-- **`pa_push`, the pinned text.** The code the reader reads from the pinned text of `pa_push`,
-placed anywhere in any host program, meets `pushC`. -/
-theorem pa_push_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Pa1.fn.pa_push k) :
-    pushC.Meets 0 (Kraken.Labels.label! "pa_push") :=
-  pa_push_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.F1.PaPush

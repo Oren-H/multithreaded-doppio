@@ -35,7 +35,6 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

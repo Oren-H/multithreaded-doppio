@@ -47,7 +47,7 @@ theorem grt_run_some {σ : Type} [IndCtx σ] (g : ClassGen) (c : Nat) {s0 s1 s2 
     {ci : TargetMajor} {ifs ibs : List Handle} {maj t mv a1 body r : Handle}
     (h0 : (targetMajorAtF2 g.cls c : AM σ _) s0 = .ok (ci, s1))
     (h1 : (ConLecheX86.F2.Prove.F11.G4.P2.majorAfter g ci c g.pre.length : AM σ _) s1 = .ok (some (ifs, maj), s2))
-    (h2 : (internEF2 (.fvar (g.pre.length + ifs.length) maj) : AM σ _) s2 = .ok (t, s3))
+    (h2 : (internFVarEF2 (g.pre.length + ifs.length) maj : AM σ _) s2 = .ok (t, s3))
     (h3 : (ifs.mapM classBinder : AM σ _) s3 = .ok (ibs, s3))
     (h4 : (g.motVarF2 c : AM σ _) s3 = .ok (mv, s4))
     (h5 : (mkAppNF2 mv ifs : AM σ _) s4 = .ok (a1, s5))

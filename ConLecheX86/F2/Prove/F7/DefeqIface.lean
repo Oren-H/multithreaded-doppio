@@ -27,11 +27,6 @@ def HSlots (V : KView) : Prop :=
   ∀ fe st img hs, StoreImgOK2 st img → V.hOK fe st hs → hs.length = 4096 ∧
     ConLecheX86.Prove.F7.Arm.PinnedConst st fe .natZeroName (ConLecheX86.Prove.F7.Arm.slotH hs 70) ∧ ConLecheX86.Prove.F7.Arm.PinnedConst st fe .natSuccName (ConLecheX86.Prove.F7.Arm.slotH hs 71)
 
-theorem HSlots.of_hOK {V : KView}
-    (h : ∀ fe st hs, V.hOK fe st hs → hs.length = 4096 ∧ ConLecheX86.Prove.F7.Arm.PinnedConst st fe .natZeroName (ConLecheX86.Prove.F7.Arm.slotH hs 70) ∧
-      ConLecheX86.Prove.F7.Arm.PinnedConst st fe .natSuccName (ConLecheX86.Prove.F7.Arm.slotH hs 71)) : HSlots V :=
-  fun fe st _ hs _ hh => h fe st hs hh
-
 /-! ## The ends of an `rmC` contract -/
 
 variable {V : KView}

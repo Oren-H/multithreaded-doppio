@@ -26,23 +26,38 @@ def btab : Program := ⸨prog|
 st_mk_lam__tab:
   movabsq $11400714819323198485, %rax
   imulq %r9, %rax
-  mulq 2336(%r14)
+  mulq 208(%r14)
   movq 192(%r14), %r8⸩
 
-/-- `st_mk_lam__probe:` (5 instructions): the first slot. -/
+/-- `st_mk_lam__probe:` (8 instructions): the first slot; behind a slot with another node the walk's registers: the running product
+`HC * key` and the count 520. -/
 def bprobe : Program := ⸨prog|
 st_mk_lam__probe:
   movl (%r8,%rdx,4), %eax
   testl %eax, %eax
   je st_mk_lam__miss
   cmpq %r9, 4(%r15,%rax,4)
-  je st_mk_lam__hit⸩
+  je st_mk_lam__hit
+  movabsq $11400714819323198485, %r11
+  imulq %r9, %r11
+  movl $520, %ecx⸩
 
-/-- `st_mk_lam__pn:` (7 instructions): the next slots. -/
+/-- `st_mk_lam__pn:` (3 instructions): one step more: the count, and whether 8 slots of a place are seen. -/
 def bpn : Program := ⸨prog|
 st_mk_lam__pn:
+  subl $1, %ecx
+  testb $7, %cl
+  je st_mk_lam__far⸩
+
+/-- `st_mk_lam__on:` (2 instructions): one slot further. -/
+def bon : Program := ⸨prog|
+st_mk_lam__on:
   addq $1, %rdx
-  andq 2328(%r14), %rdx
+  andq 2328(%r14), %rdx⸩
+
+/-- `st_mk_lam__look:` (5 instructions): the slot of this step. -/
+def blook : Program := ⸨prog|
+st_mk_lam__look:
   movl (%r8,%rdx,4), %eax
   testl %eax, %eax
   je st_mk_lam__miss
@@ -127,6 +142,17 @@ st_mk_lam__new:
   movq %r9, 4(%r15,%rax,4)
   retq⸩
 
-def code : Program := b0 ++ btab ++ bprobe ++ bpn ++ bhit ++ bmiss ++ bbeh ++ bnew
+/-- `st_mk_lam__far:` (7 instructions): the key's next place, or one slot further where the 65 places are used up. -/
+def bfar : Program := ⸨prog|
+st_mk_lam__far:
+  cmpl $512, %ecx
+  ja st_mk_lam__on
+  movabsq $11400714819323198485, %rax
+  imulq %rax, %r11
+  movq %r11, %rax
+  mulq 2336(%r14)
+  jmp st_mk_lam__look⸩
+
+def code : Program := b0 ++ btab ++ bprobe ++ bpn ++ bon ++ blook ++ bhit ++ bmiss ++ bbeh ++ bnew ++ bfar
 
 end ConLecheX86.F2.Prove.Store.MkLam

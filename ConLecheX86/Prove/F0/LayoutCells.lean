@@ -95,10 +95,6 @@ theorem zeroAreas_append (W : BitVec 64) (l₁ l₂ : List (Nat × Nat)) :
   | nil => rw [List.nil_append, zeroAreas, emp_sepConj]
   | cons p r ih => obtain ⟨o, n⟩ := p; rw [List.cons_append, zeroAreas, zeroAreas, ih, sepConj_assoc]
 
-theorem zeroAreas_single (W : BitVec 64) (o n : Nat) :
-    zeroAreas W [(o, n)] = (at' W o ↦ₛ List.replicate n 0) := by
-  rw [zeroAreas, zeroAreas, sepConj_emp]
-
 /-! ## The areas above the boot stack, in address order -/
 
 /-! ## The state words -/

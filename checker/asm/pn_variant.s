@@ -37,18 +37,23 @@ pn_variant__new:
         movq    840(%r14), %rdi
         addq    $2097152, %rdi
         movq    %rbp, %rcx
-        shrq    $3, %rcx
+        andq    $-32, %rcx
         xorl    %edx, %edx
         testq   %rcx, %rcx
         je      pn_variant__tail
 pn_variant__q:
-        movq    (%rsi,%rdx,8), %r8
-        movq    %r8, (%rdi,%rdx,8)
-        addq    $1, %rdx
+        movq    (%rsi,%rdx), %r8
+        movq    8(%rsi,%rdx), %r9
+        movq    %r8, (%rdi,%rdx)
+        movq    %r9, 8(%rdi,%rdx)
+        movq    16(%rsi,%rdx), %r8
+        movq    24(%rsi,%rdx), %r9
+        movq    %r8, 16(%rdi,%rdx)
+        movq    %r9, 24(%rdi,%rdx)
+        addq    $32, %rdx
         cmpq    %rcx, %rdx
         jne     pn_variant__q
 pn_variant__tail:
-        leaq    0(,%rcx,8), %rdx
         cmpq    %rbp, %rdx
         je      pn_variant__copied
 pn_variant__b:

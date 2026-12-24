@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.StructParts
 public import ConLecheX86.M4b.Proof.PosWalks
 public import ConLecheX86.M4b.Proof.FieldTele
@@ -350,11 +349,12 @@ theorem denoteRules_ext_bs' {st st' : Store} (hx : Store.Ext st st') :
 
 /-! ### Store steps of the pure grade -/
 
-theorem PStep.of_grows_bs' {s : σ} {st' : Store} (hwf' : st'.WF)
+theorem PStep.of_grows_bs' {s : σ} {st' : Store} (hok : StateOK s) (hwf' : st'.WF)
     (hg : Kept.Grows (IndCtx.store s) st') : PStep s (IndCtx.setStore s st') := by
   have e := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
+  refine ⟨⟨?_, ?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
   · rw [e]; exact hwf'
+  · rw [e]; exact hg.ext.ctx.trans hok.ctx
   · rw [e]; exact hg.ext
 
 theorem intern_run_bs' {v : Node} {s s' : σ} {h : Handle}
@@ -379,7 +379,7 @@ theorem intern_pstep_bs' {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
   obtain ⟨st', hi, rfl⟩ := intern_run_bs' hrun
   have hg := Kept.intern_grows hok.wf hk hi
   obtain ⟨hwf', -, -, -⟩ := intern_spec hok.wf hk hi
-  refine ⟨PStep.of_grows_bs' hwf' hg, ?_⟩
+  refine ⟨PStep.of_grows_bs' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hi
 
 theorem zeroLevel_run_bs' {s s' : σ} {z : Handle} (hok : StateOK s)
@@ -478,7 +478,7 @@ theorem lvlEq?_run_bs' {P env : Env} {V : EnvV} {s s' : σ} {u v : Handle} {lu l
     (hv : Store.decodeL (IndCtx.store s) v = some lv) (hrun : (lvlEq? u v : AM σ _) s = .ok (r, s')) :
     PStep s s' ∧ r = some (Level.isEquiv lu lv) := by
   obtain ⟨hk', hx, hr⟩ := (hI (σ := σ)).isEquivL hk hu hv hrun
-  refine ⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hx, fun P' env' V' hk2 => ?_⟩, hr⟩
+  refine ⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hx, fun P' env' V' hk2 => ?_⟩, hr⟩
   exact ((hI (σ := σ)).isEquivL hk2 hu hv hrun).1
 
 theorem mapM_pstep_bs' {α β γ : Type} (f : α → AM σ β) (g : α → γ)

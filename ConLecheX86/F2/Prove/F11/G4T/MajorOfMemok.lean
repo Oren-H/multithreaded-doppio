@@ -42,7 +42,7 @@ namespace ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T ConLecheX86.Prove.F11.G4T.IbTargetMajorOf
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code)
 
 inductive MCut | memok (g : Sp) (j : Nat) (vs : List (BitVec 32))
 

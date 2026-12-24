@@ -12,7 +12,7 @@ namespace ConLecheX86.F2.Prove.F11.G0.FvarRange
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G0
 open ConLecheX86.Prove.F11.G0.Fvar
 open ConLecheX86.Prove.F11.G0.FvarGo (fvKind FvSlot open1 absorb1)
-open ConLecheX86.Prove.F11.G0.FvarRange (eOf wpS_open1f area_top2 WrapMem call_wrap)
+open ConLecheX86.Prove.F11.G0.FvarRange (eOf area_top2 WrapMem call_wrap)
 
 open ConLecheX86.F2.Prove.F11.G0.FvarRangeCode ConLecheX86.F2.Prove.F11.G0.FvarGo
 open_if_ns ConLecheX86.F2.Prove.F11
@@ -173,11 +173,5 @@ theorem ib_fvar_range_meets_of {σ : Type} [IndCtx σ] {k : Nat} (hk : XInfixAt 
       | .go g a => r_go hk hfvr x R ra t g a) .entry rfl
     ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc,
       hstk.ret (by decide)⟩ hmem
-
-theorem ib_fvar_range_meets {σ : Type} [IndCtx σ] {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_fvar_range k)
-    (hwrap : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
-    (fvarRangeC σ).Meets 0 (Kraken.Labels.label! "ib_fvar_range") :=
-  ib_fvar_range_meets_of (code_eq_text ▸ hk) (fvr_go_meets_f2 hk) hwrap
 
 end ConLecheX86.F2.Prove.F11.G0.FvarRange

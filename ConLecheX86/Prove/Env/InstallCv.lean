@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.Env.LitRes
-import ConLecheX86Text.G6b1
 import ConLecheX86.Prove.Env.Halves
 import ConLecheX86.Prove.F0.GiveUp
 
@@ -9,7 +8,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt RdOK WrOK)
 open ConLecheX86.Prove.Env.Halves
-open ConLecheX86.Prove.Env.LitRes (litResC litWord litSlots hsl Keeps leaf_ret)
+open ConLecheX86.Prove.Env.LitRes (litWord litSlots hsl Keeps leaf_ret)
 open ConLecheX86.Prove.Exit (GiveUp GiveUpAt)
 open ConLecheX86.Prove.Store (pack)
 
@@ -38,21 +37,11 @@ structure Args where
   /-- the name handle (`rdi`) -/
   n : Nat
 
-/-- `S_ENV_TOP`. -/
-def top (x : Args) : BitVec 64 := x.eb + BitVec.ofNat 64 (8 * x.et)
-
-/-- `S_ENV_LIMIT`. -/
-def lim (x : Args) : BitVec 64 := top x + BitVec.ofNat 64 (8 * x.fr.length)
-
 /-- The count `p` of the lps list. -/
 def cnt (x : Args) : Nat := (x.ls.getD 0 0#32).toNat
 
 /-- The CREC's words: 6 header words and the list's words. -/
 def size (x : Args) : Nat := 6 + (cnt x + 2) / 2
-
-/-- The arena after the name word store: the low half of word `n + 2` is `et`. -/
-def nameSet (ws : List (BitVec 64)) (n et : Nat) : List (BitVec 64) :=
-  ws.set (n + 2) (putW (ws.getD (n + 2) 0#64) 0 .W32 (BitVec.ofNat 32 et))
 
 /-- The u32 cells the copy writes: the count and the `p` handles, a zero pad when `p` is even. -/
 def cells (x : Args) : List (BitVec 32) := x.ls.take (cnt x + 1) ++ (if cnt x % 2 = 0 then [0#32] else [])
@@ -67,55 +56,9 @@ def crec (t : MachineData) (x : Args) : List (BitVec 64) := hdr t x ++ join32 (c
 
 /-! ## The contract -/
 
-/-- The cells the function reads or writes besides the arena: state words of `S` and the two lists. -/
-def cellsPre (x : Args) (t : MachineData) : SepProp :=
-  (t.regs.r15.toBitVec ↦₆₄* x.ws) ∗ ((t.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗
-    ((t.regs.r14.toBitVec + 704#64) ↦₆₄ x.lr) ∗ ((t.regs.r14.toBitVec + 1248#64) ↦₆₄ x.eb) ∗
-    ((t.regs.r14.toBitVec + 1256#64) ↦₆₄ top x) ∗ ((t.regs.r14.toBitVec + 1264#64) ↦₆₄ lim x) ∗
-    (top x ↦₆₄* x.fr) ∗ (t.regs.rsi.toBitVec ↦₃₂* x.ls)
-
-/-- The cells after a successful install. -/
-def cellsPost (x : Args) (t : MachineData) : SepProp :=
-  (t.regs.r15.toBitVec ↦₆₄* nameSet x.ws x.n x.et) ∗ ((t.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗
-    ((t.regs.r14.toBitVec + 704#64) ↦₆₄ litWord x.lr (nameSet x.ws x.n x.et) x.hs x.n) ∗
-    ((t.regs.r14.toBitVec + 1248#64) ↦₆₄ x.eb) ∗
-    ((t.regs.r14.toBitVec + 1256#64) ↦₆₄ (top x + BitVec.ofNat 64 (8 * size x))) ∗
-    ((t.regs.r14.toBitVec + 1264#64) ↦₆₄ lim x) ∗
-    (top x ↦₆₄* (crec t x ++ x.fr.drop (size x))) ∗ (t.regs.rsi.toBitVec ↦₃₂* x.ls)
-
 variable [XHost]
 
-/-- **The contract of `env_install_cv`** (System V; `rdi` = the name, `rsi` = the u32 lps list, `edx` = c0's low half,
-`ecx` = the type, `r8d` = c2's high half, `r9` = c3; `r14` = S, `r15` = B). Ends: a give-up (`cl_exhausted`, ENV
-full). -/
-def envCvC : Contract Args where
-  pre x t := cellsPre x t
-  args x t := t.regs.rdi.toBitVec.toNat = x.n ∧ x.n < 2 ^ 32 ∧ x.n + 3 ≤ x.ws.length ∧ 101 ≤ x.hs.length ∧
-    (∀ i ∈ litSlots, hsl x.hs i + 3 ≤ x.ws.length) ∧ cnt x + 1 ≤ x.ls.length ∧
-    8 * (x.et + x.fr.length) < 2 ^ 64 ∧ x.et + x.fr.length ≤ 2 ^ 32 ∧ 4 * x.ls.length < 2 ^ 64
-  post x t _ := cellsPost x t
-  res x t s := s.regs.rax.toBitVec = top x ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.rdi = t.regs.rdi ∧
-    s.regs.r9 = t.regs.r9 ∧ size x ≤ x.fr.length
-  ends _ t a s := GiveUpAt t a s
-  acc x t := WrOK t.regs.r15.toBitVec (8 * x.ws.length) ∧ RdOK (t.regs.r14.toBitVec + 8192#64) (4 * x.hs.length) ∧
-    WrOK (t.regs.r14.toBitVec + 704#64) 8 ∧ RdOK (t.regs.r14.toBitVec + 1248#64) 8 ∧
-    WrOK (t.regs.r14.toBitVec + 1256#64) 8 ∧ RdOK (t.regs.r14.toBitVec + 1264#64) 8 ∧
-    WrOK (top x) (8 * x.fr.length) ∧ RdOK t.regs.rsi.toBitVec (4 * x.ls.length)
-
 open X86WP.Heap.SepProp
-
-theorem sub_shr3 (a : BitVec 64) (k : Nat) (hk : 8 * k < 2 ^ 64) :
-    ((a + BitVec.ofNat 64 (8 * k) - a) >>> 3).toNat = k := by
-  rw [show a + BitVec.ofNat 64 (8 * k) - a = BitVec.ofNat 64 (8 * k) by
-      rw [BitVec.add_comm, BitVec.add_sub_cancel], BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hk,
-    Nat.shiftRight_eq_div_pow]
-  omega
-
-theorem r11_toNat (v : BitVec 32) : ((BitVec.setWidth 64 v + 2#64) >>> 1 + 6#64).toNat = 6 + (v.toNat + 2) / 2 := by
-  have hv := v.isLt
-  rw [BitVec.toNat_add, BitVec.toNat_ushiftRight, BitVec.toNat_add, BitVec.toNat_setWidth, Nat.shiftRight_eq_div_pow]
-  simp only [BitVec.toNat_ofNat]
-  omega
 
 theorem or_shl_pack {a b : BitVec 64} {x y : Nat} (ha : a.toNat = y) (hb : b.toNat = x) (hx : x < 2 ^ 32)
     (hy : y < 2 ^ 32) : (a <<< 32 ||| b) = pack x y := by
@@ -208,10 +151,6 @@ theorem idx4 (a b : BitVec 64) (h : b.toNat < 2 ^ 62) :
   simp only [BitVec.toNat_ofNat]
   omega
 
-theorem cells_even (x : Args) (h : cnt x + 1 ≤ x.ls.length) : (cells x).length % 2 = 0 := by
-  unfold cells
-  split <;> simp only [List.length_append, List.length_take, List.length_cons, List.length_nil] <;> omega
-
 inductive Cut | entry | copy
 
 /-- The registers at every cut: System V's, DF, `Kept`, the entry's alignment and stack. -/
@@ -235,8 +174,6 @@ theorem exit_tail {α : Type} {c : Contract α} {d : Nat} {e : Int64} (hc : c.Me
   exact hc.use (x := x) (R := R) (ra := ra) (t := { s with dmem := m })
     ⟨hal, hdf, Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => sat_split_region hd h) (sat_split_retCell h1)⟩
     hargs hacc hstk (fun st h => Eventually.done _ (hout m st hm h))
-
-theorem envCvC_pre (x : Args) (u : MachineData) : envCvC.pre x u = cellsPre x u := rfl
 
 /-! ## The contract is met -/
 

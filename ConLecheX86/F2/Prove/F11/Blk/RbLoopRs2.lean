@@ -337,6 +337,19 @@ section RRs
 
 variable [XHost] {T : TierI} {nd : Nat}
 
+/-- A 32-bit load at the lower or the upper half of a word of a read-only list, stated with its access right before its step. -/
+theorem wpS_ro32 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {a ea : BitVec 64} {ws : List (BitVec 64)} {v : BitVec 32} (i o : Nat) (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F)
+    (he : ea = a + BitVec.ofNat 64 (8 * i + o)) (hi : i < ws.length) (ho : o + 4 ≤ 8)
+    (hv : BitVec.setWidth 32 (ws.getD i 0#64 >>> (8 * o)) = v) (hacc : RdOK ea 4)
+    (k : MemRd (Satisfies P) ea .W32 v → RdOK ea 4 → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := by
+  refine k ?_ hacc
+  rw [ConLecheX86.WordArrays.wordsRO_split a ws i hi, ConLecheX86.WordArrays.ofNat_mul8, SepProp.sepConj_left_comm, sepConj_assoc] at h
+  have h1 := MemRd.of_pts64RO_at (w := .W32) (off := o) h ho
+  rw [wordOfBytes_bytesW64 _ _ _ ho] at h1
+  rw [← hv, he, ← BitVec.ofNat_add_ofNat, ← BitVec.add_assoc]
+  exact h1
+
 set_option maxHeartbeats 20000000 in
 theorem r_rs {kk : Nat} (hk : XInfixAt RbCode.code kk) (a : IArgs T RbA) (R : SepProp) (ra : Int64)
     (t : MachineData) (j : Nat) (w : W T)
@@ -428,7 +441,48 @@ theorem r_rs {kk : Nat} (hk : XInfixAt RbCode.code kk) (a : IArgs T RbA) (R : Se
     have hnwl : w.nw.length = a.a.nT := hpre.nm.1
     have hk0 := hpre.hdr.k
     simp only [lo32, BitVec.toNat_setWidth] at hk0
-    xrun hk
+    have E0 := fun (_ : Unit) => (⟨⟨hS0, hB0, hS1, hnw, hneed, hnR0, hfit, hroom, hnT16⟩, ⟨hnR16, hrwl, hround, hTn,
+        hspT, hrl, hr, hend, hsucc⟩, ⟨hr12, hS14, hrbx, hal, e80, h15, h14, hSS, hdcv⟩, ⟨hw3, hmaj, hcl, hnwN, hnwl,
+        hk0⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hS0 hB0 hS1 hnw hneed hnR0 hfit hroom hnT16 hnR16 hrwl hround hTn hspT hrl hr hend hsucc hr12 hS14 hrbx hal
+      e80 h15 h14 hSS hdcv hw3 hmaj hcl hnwN hnwl hk0
+    xstep 3
+    rotate_left 1
+    refine wpS_ro32 (a := s.regs.r12.toBitVec) (ws := List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw) (ea := s.regs.r12.toBitVec + 8#64) (v := BitVec.setWidth 32 ((List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw).getD 1 0#64 >>> 0)) 1 0
+      (by xent) (by bv_omega) (by omega) (by decide) rfl (RdOK.within hR12 (by bv_omega)) (fun hl1 ha1 => ?_)
+    xstep 2
+    clear hl1 ha1
+    refine wpS_ro32 (a := s.regs.r12.toBitVec) (ws := List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw) (ea := s.regs.r12.toBitVec + 16#64) (v := BitVec.setWidth 32 ((List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw).getD 2 0#64 >>> 0)) 2 0
+      (by xent) (by bv_omega) (by omega) (by decide) rfl (RdOK.within hR12 (by bv_omega)) (fun hl2 ha2 => ?_)
+    xstep 2
+    clear hl2 ha2
+    refine wpS_ro32 (a := s.regs.r12.toBitVec) (ws := List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw) (ea := s.regs.r12.toBitVec + 24#64) (v := BitVec.setWidth 32 ((List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw).getD 3 0#64 >>> 0)) 3 0
+      (by xent) (by bv_omega) (by omega) (by decide) rfl (RdOK.within hR12 (by bv_omega)) (fun hl3 ha3 => ?_)
+    xstep 2
+    clear hl3 ha3
+    refine wpS_ro32 (a := s.regs.r12.toBitVec) (ws := List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw) (ea := s.regs.r12.toBitVec + 28#64) (v := BitVec.setWidth 32 ((List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw).getD 3 0#64 >>> 32)) 3 4
+      (by xent) (by bv_omega) (by omega) (by decide) rfl (RdOK.within hR12 (by bv_omega)) (fun hl4 ha4 => ?_)
+    xstep 2
+    clear hl4 ha4
+    refine wpS_ro32 (a := s.regs.r12.toBitVec) (ws := List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw) (ea := s.regs.r12.toBitVec + 20#64) (v := BitVec.setWidth 32 ((List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw).getD 2 0#64 >>> 32)) 2 4
+      (by xent) (by bv_omega) (by omega) (by decide) rfl (RdOK.within hR12 (by bv_omega)) (fun hl5 ha5 => ?_)
+    xstep 2
+    clear hl5 ha5
+    refine wpS_ro32 (a := s.regs.r12.toBitVec) (ws := List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw) (ea := s.regs.r12.toBitVec + 12#64) (v := BitVec.setWidth 32 ((List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw).getD 1 0#64 >>> 32)) 1 4
+      (by xent) (by bv_omega) (by omega) (by decide) rfl (RdOK.within hR12 (by bv_omega)) (fun hl6 ha6 => ?_)
+    xstep 1
+    clear hl6 ha6
+    xstep 7
+    refine wpS_ro32 (a := s.regs.r12.toBitVec) (ws := List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw) (ea := s.regs.r12.toBitVec) (v := BitVec.setWidth 32 ((List.drop (a.a.o + recW (recs a) a.a.nT a.a.nC j) a.a.b.bw).getD 0 0#64 >>> 0)) 0 0
+      (by xent) (by bv_omega) (by omega) (by decide) rfl (RdOK.within hR12 (by bv_omega)) (fun hl7 ha7 => ?_)
+    xstep 5
+    clear hl7 ha7
+    rotate_left 1
+    all_goals obtain ⟨⟨hS0, hB0, hS1, hnw, hneed, hnR0, hfit, hroom, hnT16⟩, ⟨hnR16, hrwl, hround, hTn, hspT, hrl, hr,
+                hend, hsucc⟩, ⟨hr12, hS14, hrbx, hal, e80, h15, h14, hSS, hdcv⟩, ⟨hw3, hmaj, hcl, hnwN, hnwl, hk0⟩⟩
+                := E0 ()
     · exfalso; rename_i hz; have := congrArg BitVec.toNat hz
       simp only [BitVec.toNat_setWidth, hrbpN, BitVec.toNat_ofNat] at this; omega
     xcallRe (rtLC_meets hrt) with (⟨a.σ, w.x.img, rt5 a, nmA a, w.nw, a.lo⟩ : G0.TArgs RState)
@@ -455,7 +509,7 @@ theorem r_rs {kk : Nat} (hk : XInfixAt RbCode.code kk) (a : IArgs T RbA) (R : Se
     case hacc =>
       simp only [rtLC, lendC, G0.recTargetC, MachineData.noMem, ce_r15, ce_r14, ce_rsp, G0.ArenaAcc]
       refine ⟨?_, ?_, ?_, ?_⟩
-      · rw [h15]; exact RdOK.of_wr hfx.kacc.1.2.1
+      · rw [h15]; exact hfx.kacc.1.2.1
       · first
           | (rw [h14]; exact RdOK.of_wr hroomacc.2.1)
           | (rw [hS14]; exact RdOK.of_wr hroomacc.2.1)
@@ -469,7 +523,15 @@ theorem r_rs {kk : Nat} (hk : XInfixAt RbCode.code kk) (a : IArgs T RbA) (R : Se
       intro s' hres
       obtain ⟨rv, hrv, hrax⟩ := hres
       simp only [Reg64s.get64]
+      have E1 := fun (_ : Unit) => (⟨⟨hS0, hB0, hS1, hnR0, hfit, hrbpN, hspT, hrl, hr⟩, ⟨hsucc, hr12, hS14, hrbx,
+          hhdl, hspN, hal, e80, hsub8⟩, ⟨h15, h14, hSS, hdcv, hw3, hcl, hnwN, hnwl, hk0⟩, ⟨hrv, hrax⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _) ∧ (_ ∧ _))
+      clear hS0 hB0 hS1 hnR0 hfit hrbpN hspT hrl hr hsucc hr12 hS14 hrbx hhdl hspN hal e80 hsub8 h15 h14 hSS hdcv hw3
+        hcl hnwN hnwl hk0 hrv hrax
       xrun hk
+      all_goals obtain ⟨⟨hS0, hB0, hS1, hnR0, hfit, hrbpN, hspT, hrl, hr⟩, ⟨hsucc, hr12, hS14, hrbx, hhdl, hspN, hal,
+                  e80, hsub8⟩, ⟨h15, h14, hSS, hdcv, hw3, hcl, hnwN, hnwl, hk0⟩, ⟨hrv, hrax⟩⟩ := E1 ()
       have hr13 : s.regs.r13.toBitVec = rsA a + BitVec.ofNat 64 (8 * (6 * j)) := by
         rw [hpre.r13]; congr 2; omega
       xcut (.rs (j + 1) { w with rw := (w.rw.take (6 * j) ++ rsEntry (w.rw.drop (6 * j))
@@ -539,7 +601,12 @@ theorem r_rs {kk : Nat} (hk : XInfixAt RbCode.code kk) (a : IArgs T RbA) (R : Se
         omega
   ·
     have hjR : j = a.a.nR := by omega
-    xrun hk
+    have E2 := fun (_ : Unit) => (⟨⟨hS0, hB0, hS1, hnR0, hfit, hrwl, hrbpN, hr13, hspT⟩, ⟨hj, hjR⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _))
+    clear hS0 hB0 hS1 hnR0 hfit hrwl hrbpN hr13 hspT hj hjR
+    xstep 3
+    all_goals try (show X86WP.ExitS _ _ _ _; xrun hk)
+    all_goals obtain ⟨⟨hS0, hB0, hS1, hnR0, hfit, hrwl, hrbpN, hr13, hspT⟩, ⟨hj, hjR⟩⟩ := E2 ()
     · subst hjR
       xcut (.rsEnd w)
       · exact { hpre with }

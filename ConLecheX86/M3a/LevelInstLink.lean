@@ -381,9 +381,12 @@ theorem instLPGo_spec {useMemo : MemoPolicy} {ks us : List Handle} {Ks : List Na
         hdesc
   | fvar idx ety ih =>
     intro h s r s' hi hd hrun
-    obtain ⟨ty, hv, hlt, hty⟩ := decodeE_fvar_inv hd
+    obtain ⟨i, ty, rfl, hv, hlt, hty⟩ := decodeE_fvar_inv hd
     rw [instLPGo] at hrun
     simp only [hv, dif_pos hlt] at hrun
+    split at hrun
+    case isFalse => cases hrun
+    rename_i hlow
     refine lp_withMemo hi hd ?_ hrun
     intro r s' hdesc
     split at hdesc
@@ -391,7 +394,10 @@ theorem instLPGo_spec {useMemo : MemoPolicy} {ks us : List Handle} {Ks : List Na
     · rename_i ty' s₁ hr₁
       obtain ⟨hi₁, hx₁, hty'⟩ := lp_enter (fun r₉ s₉ => ih ty s r₉ s₉ hi hty) hi hty hr₁
       exact lp_intern hi₁ hx₁
-        (fun st' hin => by simpa [Expr.instantiateLevelParams] using grows_mkFVar hi₁.wf hty' hin)
+        (fun st' hin => by
+          have h1 := grows_mkFVar hi₁.wf hty' hin
+          rw [hx₁.ext.ctx, numIn_plain (h' := h) hlow] at h1
+          simpa [Expr.instantiateLevelParams] using h1)
         hdesc
   | app F A ihf iha =>
     intro h s r s' hi hd hrun

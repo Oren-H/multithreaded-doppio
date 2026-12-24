@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.F2.Models.AliasInd
 public import ConLecheX86.M4b.GenRec
 public import ConLecheX86.M4b.IotaRead
@@ -122,7 +121,7 @@ theorem internLsNodeMk_run' {s s' : σ} {hs : List Handle} {h : Handle} {lus : L
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     have hi' : (IndCtx.store s).internLsMk hs = some (_, st') := hi
     obtain ⟨hwf', -, hdec⟩ := internLsMk_spec hok.wf hd hi'
-    exact ⟨PStep.ofGrows' (Kept.internMk_grows hok.wf hk hi) hwf', by rw [hst]; exact hdec⟩
+    exact ⟨PStep.ofGrows' hok (Kept.internMk_grows hok.wf hk hi) hwf', by rw [hst]; exact hdec⟩
 
 /-- `paramLevels_spec` at the maker form. -/
 theorem paramLevelsMk_spec (lps : List Handle) (lpsP : List ConLeche.Name) :

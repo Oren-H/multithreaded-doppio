@@ -89,7 +89,7 @@ variable {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : 
 
 theorem ns_loop {f a h : Handle} {hv : NodeE} {σ : RState} (hv1 : σ.store.viewE? cur = some (.app f a))
     (ha : Red.appFnS σ.store cur = some h) (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = false) :
-    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ =
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) L.r P cur σ =
       ((if !c then probeU fe e .whnfCore cur else pure none) >>= fun o => match o with
         | some r => finH L fe e c P r
         | none => nsBody L fe e k d c m P cur h) σ :=

@@ -23,11 +23,10 @@ section GeoM
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model
 open ConLecheX86.F2.Prove.F9.Arms (ArmsI ArmsIR reducePinC reducePinCR)
-open ConLecheX86.F2.Prove.F9.PinsC (natOpXC natOpXCR divModXC divModXCR defeqDC defeqDCR inferDC inferDCR)
+open ConLecheX86.F2.Prove.F9.PinsC (natOpXCR divModXCR defeqDC defeqDCR inferDCR)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (Outer IfaceWholeLaws IfaceWholeLawsR DG GrowsW LoOKW)
 open ConLecheX86.F2.Prove.View (wTGeom)
-open ConLecheX86.F2.Compose.Values.ArmsGeo (restrictLo restrictLoR natOp_restrict natOp_restrictR reducePin_restrict reducePin_restrictR defeqDC_restrict defeqDC_restrictR
-  inferDC_restrictR wTGeom_trans wTGeom_refl)
+open ConLecheX86.F2.Compose.Values.ArmsGeo (restrictLoR natOp_restrictR reducePin_restrictR defeqDC_restrictR inferDC_restrictR wTGeom_trans wTGeom_refl)
 
 variable (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (O : Outer L2) {rd : Parse.LineReader}
   {room : Parse.Room} {cap : Nat} {preB : ByteArray} (L : IfaceWholeLawsR L2 rd room cap preB)
@@ -46,9 +45,6 @@ theorem geoAt_growsM (i0 : StoreTImg) :
 /-- **The per-map arms view with the geometry `i0` of the store's other tables in its `LoOK`**. -/
 noncomputable abbrev armsGeoM (i0 : StoreTImg) : ArmsIR :=
   restrictLoR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L) (GeoAtM M O L i0) (geoAt_growsM M O L i0)
-
-theorem armsGeoM_lo (i0 : StoreTImg) (g : DG O) (lo : BitVec 64) :
-    (armsGeoM M O L i0).LoOK g lo = (LoOKW O g lo ∧ wTGeom i0 g.w.tv) := rfl
 
 theorem geo_allM (g : (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).G) : ∃ i0, GeoAtM M O L i0 g :=
   ⟨(show DG O from g).w.tv, wTGeom_refl _⟩

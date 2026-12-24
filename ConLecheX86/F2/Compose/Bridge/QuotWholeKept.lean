@@ -55,8 +55,8 @@ theorem gk_ext (wk : Wk) (st : Store) (E : EnvT) (c : CInfoH) :
     st.Ext (Block.instStep wk (st, E) c).1 := by
   unfold Block.instStep
   split
-  · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
-  · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
+  · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
+  · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
 
 /-! ## The store's other tables read only the nodes -/
 
@@ -198,11 +198,12 @@ theorem keptOKW_install {L2 : Lim2} {fe fe' : EnvV} {img : StoreImg2} {k : ConLe
        stamps := hk1.stamps
        lrel := ConLecheX86.Prove.Kept.LocRel.of_eq hk1.lrel rfl rfl rfl
        lbound := by rw [hov]; exact hk1.lbound
+       hbound := by rw [hov]; exact hk1.hbound
        lbvLen := hk1.lbvLen
        lbvFit := hk1.lbvFit
        lbvOK := F2.Prove.View.lbvOK_ext hk1.lbvOK hok.wf2 hx
        geom := hk1.geom },
-     { live := fun e sl key u hget => ConLecheX86.Prove.F7.LiveE.ext hx (hk2.live e sl key u hget)
+     { live := ⟨fun e sl key u hget => ConLecheX86.Prove.F7.LiveE.ext hx (hk2.live.1 e sl key u hget), hk2.live.2.mono (fun _ _ h => h) hx⟩
        wfit := hk2.wfit
        lsBack := fun u u' hget => by
          obtain ⟨lu, h1, h2⟩ := hk2.lsBack u u' hget

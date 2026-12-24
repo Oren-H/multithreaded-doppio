@@ -243,7 +243,7 @@ theorem succK_of_succC (Lk : NatKLink V) {d nd : Nat} (hd : d ≤ nd) {e : Int64
       ⟨hso', Lk.G.made htok hso (ConLecheX86.Compose.Bridge.NatK.inGen_natLit _) (B11.GenMake.of_internC2 hm')
           hso' hgo' hpo' hgr hgb hgl (B11.padsOK_natLit hso hm' hgr hpad),
         V.env_step henv hso hext hstep, V.h_step hh hext, Lk.upd_ok hlen (V.kept_step hkept hso hext hstep)⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, Lk.tgeom hgb hgl, rfl, rfl, Lk.upd_geom _ _⟩, hext, Nat.le_refl _,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, Lk.tgeom hgb hgl, rfl, rfl, Lk.upd_geom _ _⟩, hext, Nat.le_refl _,
         ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
     show _ ⊢ (StoreCells2 y.B y.S img' ∗ V.T.cells y.S (Lk.G.upd y.x.tv g') ∗ V.envCells y.S y.B y.x.env ∗
         ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗ V.keptCells y.S y.B (Lk.upd y.x.kept lsp')) ∗
@@ -341,7 +341,7 @@ theorem binopK_of_binopC (Lk : NatKLink V) {d nd : Nat} (hd : d ≤ nd) {e : Int
         ⟨rfl, hlive⟩,
         ⟨hso', Lk.G.made htok hso (ConLecheX86.Compose.Bridge.NatK.inGen_natLit _) hgm hso' hgo' hpo' hgr hgb hgl hpz,
           V.env_step henv hso hext hstep, V.h_step hh hext, Lk.upd_ok hlen (V.kept_step hkept hso hext hstep)⟩,
-        ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, Lk.tgeom hgb hgl, rfl, rfl, Lk.upd_geom _ _⟩, hext, Nat.le_refl _,
+        ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, Lk.tgeom hgb hgl, rfl, rfl, Lk.upd_geom _ _⟩, hext, Nat.le_refl _,
           ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
       show _ ⊢ (StoreCells2 y.B y.S img' ∗ V.T.cells y.S (Lk.G.upd y.x.tv g') ∗ V.envCells y.S y.B y.x.env ∗
           ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗

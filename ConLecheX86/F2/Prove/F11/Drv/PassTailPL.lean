@@ -1,12 +1,4 @@
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR4
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR5
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR6
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR7
-import ConLecheX86.Prove.F11.Drv.CheckBlockPass
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR10
-import ConLecheX86.Prove.F11.Drv.PassMonoPL
 import ConLecheX86.Prove.F11.Drv.TailLocal
-import ConLecheX86.Prove.F11.Blk.RecsNodup
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPassMeets
 import ConLecheX86.F2.Prove.F11.Drv.PassMonoPL
 import ConLecheX86.F2.Prove.F11.Blk.RecsNodup
@@ -70,10 +62,6 @@ theorem passGenQ_X (T : TierI) (FA : FlagsView) : PassGenQ T (PassPS FA) TailSto
   · rw [hrecs]; exact hN.1
   · rw [helim]; exact hN.2
 
-/-- **The pass at `TailPL`**, under the tier's laws: `ib_check_block_pass_meets_X` by `passICE_tailPL_of` and
-`passGenQ_X`. The callee contracts and the two size hypotheses are `ib_check_block_pass_meets_E`'s. At `TailStoreX`
-the parameters', the table's, the classes' and the slots' liveness are the regions'; the recursors' names and the eliminator are
-the entry SHAPE's (`PassPS`). -/
 theorem ib_check_block_pass_meets_TailPL (T : TierI) {k : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_check_block_pass k)
     (nd ni nc nn nk np ns na : Nat)

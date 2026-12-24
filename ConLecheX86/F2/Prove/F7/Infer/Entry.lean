@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F7.Infer.EntryModel
 import ConLecheX86.F2.Prove.F7.Infer.Sig
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -20,6 +19,7 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.Kept.TypeGet
+import ConLecheX86.F2.Prove.Kept.SideWalk
 import ConLecheX86.Prove.F7.Infer.Entry
 
 open Kraken.X64
@@ -34,6 +34,11 @@ open_if_ns ConLecheX86.Prove.F7.Infer.Entry
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.Infer
 
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
+
+/-- What `subq $1` and `jbe` leave of the fuel: two at least before the step. -/
+theorem fuel_two {φ : Nat} (h : (1#64).ult (BitVec.ofNat 64 φ) = true) (h2 : φ < 2 ^ 64) : 2 ≤ φ := by
+  simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h
+  omega
 
 /-- A live expression node is not handle 0 and lies below `2^32`. -/
 theorem live_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hl : LiveE st h) :
@@ -66,10 +71,21 @@ def typePutK (putT : EnvV → Bool → Handle → Handle → RM Unit) (np : Nat)
   rmC V { regs := HH.regs, res := resU, need := np } (fun x fe e => putT fe e x.a x.b) fuelTop
 
 def xGetK (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle)) (ng : Nat) : Contract (KArgs V HF) :=
-  rmC V { regs := HF.regs, res := resOH, need := ng } (fun x fe e => probeX fe e x.f x.h) fuelTop
+  rmC V { regs := fun σ x t => HF.regs σ x t ∧ x.f < 4, res := resOH, need := ng } (fun x fe e => probeX fe e x.f x.h) fuelTop
 
 def xPutK (putX : EnvV → Bool → Nat → Handle → Handle → RM Unit) (np : Nat) : Contract (KArgs V HFV) :=
-  rmC V { regs := HFV.regs, res := resU, need := np } (fun x fe e => putX fe e x.f x.h x.v) fuelTop
+  rmC V { regs := fun σ x t => HFV.regs σ x t ∧ x.f < 4, res := resU, need := np } (fun x fe e => putX fe e x.f x.h x.v) fuelTop
+
+/-- `kr_x_get(rdi h, rsi 4)`: the type that the term `h` was accepted at (`wantGetH`), 0 without one. Nothing is said of the answer's node: the caller compares it. -/
+def wantGetK (ng : Nat) : Contract (KArgs V Handle) :=
+  rmC V { regs := fun σ h t => t.regs.rdi.toBitVec.toNat = h ∧ t.regs.rsi.toBitVec.toNat = 4 ∧ LiveE σ.store h,
+          res := fun (o : Option Handle) _ s => s.regs.rax.toBitVec.toNat = o.getD 0 ∧ o.getD 0 < 2 ^ 32, need := ng } (fun h fe e => wantGetH e fe h) fuelTop
+
+/-- `kr_x_put(rdi h, rsi 4, rdx W)`: the type `W` is kept at the term `h` (`wantPut1H`), whatever the names in `W` are: its caller has asked that. -/
+def wantPutK (np : Nat) : Contract (KArgs V HH) :=
+  rmC V { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.a ∧ t.regs.rsi.toBitVec.toNat = 4 ∧ t.regs.rdx.toBitVec.toNat = x.b ∧ LiveE σ.store x.a ∧ LiveE σ.store x.b ∧
+            (∀ f a, σ.store.viewE? x.a = some (.app f a) → (∃ ty b, σ.store.viewE? x.b = some (.lam ty b)) ∧ σ.store.lbr x.b = 0),
+          res := resU, need := np } (fun x fe e => wantPut1H e fe x.a x.b) fuelTop
 
 /-- `infer_body(rdi e, rsi io, rdx d)` at rank `n` over any view. -/
 noncomputable def bodyR (L : Lim2) (n : Nat) : Contract (KArgs V HFD) :=
@@ -115,9 +131,9 @@ def xGetAt (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle)) (f
   rmC V { regs := fun σ h t => t.regs.rdi.toBitVec.toNat = h ∧ t.regs.rsi.toBitVec.toNat = f0 ∧ LiveE σ.store h,
           res := resOH, need := ng } (fun h fe e => probeX fe e f0 h) fuelTop
 
-theorem xGetK.at {probeX : EnvV → Bool → Nat → Handle → RM (Option Handle)} {ng : Nat} (f0 : Nat) {l : Int64}
+theorem xGetK.at {probeX : EnvV → Bool → Nat → Handle → RM (Option Handle)} {ng : Nat} {f0 : Nat} (hf0 : f0 < 4) {l : Int64}
     (h : (xGetK V probeX ng).Meets 0 l) : (xGetAt V probeX f0 ng).Meets 0 l :=
-  rmC.pull V (fun h => (⟨h, f0⟩ : HF)) (fun _ _ _ h => h) (fun _ _ _ => rfl) (fun _ _ _ h => h) (fun _ => rfl)
+  rmC.pull V (fun h => (⟨h, f0⟩ : HF)) (fun _ _ _ h => And.intro h hf0) (fun _ _ _ => rfl) (fun _ _ _ h => h) (fun _ => rfl)
     (fun _ h => h) (Nat.le_refl _) h
 
 /-! ## The knot view's read of T1 (the inline probe's premise) -/
@@ -129,7 +145,7 @@ def T1Inline (probeT : EnvV → Bool → Handle → RM (Option Handle)) : Prop :
       (KCells V S B x ∗ KnotWords S lim φ false ∗ M) = (ConLecheX86.F2.Prove.Kept.TypeGet.Cells S B a ∗ Fr) ∧
       a.h = h ∧ a.e = false ∧ h + 2 < a.us.length ∧
       (ConLecheX86.F2.Prove.Kept.smallU a.us h = false → h + 5 < a.us.length) ∧ a.us.length ≤ 2 ^ 32 ∧
-      SideOK a.t1 ∧ a.n < 2 ^ 64 ∧ RdOK B (4 * a.us.length) ∧ RdOK a.t1.base (8 * a.t1.slots.length) ∧
+      T1OK a.t1 ∧ a.n < 2 ^ 64 ∧ RdOK B (4 * a.us.length) ∧ T1Rd B a.t1 ∧
       (ConLecheX86.F2.Prove.Kept.TypeGet.plain a ≠ 0 →
         probeT fe false h σ = .ok (some (ConLecheX86.F2.Prove.Kept.TypeGet.plain a), σ) ∧
         LiveE σ.store (ConLecheX86.F2.Prove.Kept.TypeGet.plain a)) ∧
@@ -147,7 +163,7 @@ inductive Cut (V : KView) where
   | slow
   /-- `infer__miss`: the plain read of T1 (ghost `a`, frame `Fr`) is `0` -/
   | miss (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp)
-  /-- `infer__probe`: `d` probes of T1M done (ghost `a`, frame `Fr`) -/
+  /-- `infer__probe`: the walk along the node's path in T1M stands at the place `d` (ghost `a`, frame `Fr`) -/
   | probe (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp) (d : Nat)
 
 /-- What holds at `infer__io` besides the memory. -/
@@ -158,7 +174,7 @@ def IoPre (n : Nat) (y : KArgs V HFD) (t : MachineData) (s : MachineData) : Prop
   y.a.f = true ∧
   t.regs.r14.toBitVec = y.S ∧ t.regs.r15.toBitVec = y.B ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
   y.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧ StackArea y.lo t.regs.rsp.toBitVec ∧
-  y.lo.toNat + cStackSlack ≤ y.lim.toNat ∧ 1 ≤ y.φ ∧ y.φ ≤ n ∧ y.φ ≤ fuelTop ∧
+  y.lo.toNat + cStackSlack ≤ y.lim.toNat ∧ 2 ≤ y.φ ∧ y.φ ≤ n ∧ y.φ ≤ fuelTop ∧
   KRep V y.fe y.x y.σ ∧ LiveE y.σ.store y.a.i ∧ KAcc V y.S y.B y.x
 
 /-- What holds at `infer__out` besides the memory. -/
@@ -175,7 +191,7 @@ def OutPre (n : Nat) (y : KArgs V HFD) (t : MachineData) (σp : RState) (xp : KI
 def FuelPre (n : Nat) (y : KArgs V HFD) (t : MachineData) (s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
   s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ s.regs.r14.toBitVec = y.S ∧ s.regs.r15.toBitVec = y.B ∧
-  HFD.regs y.σ y.a s ∧ KRep V y.fe y.x y.σ ∧ 1 ≤ y.φ ∧ y.φ ≤ n ∧ y.φ ≤ fuelTop ∧
+  HFD.regs y.σ y.a s ∧ KRep V y.fe y.x y.σ ∧ 2 ≤ y.φ ∧ y.φ ≤ n ∧ y.φ ≤ fuelTop ∧
   y.lo.toNat + cStackSlack ≤ y.lim.toNat ∧ y.lim.toNat ≤ s.regs.rsp.toBitVec.toNat ∧
   KAcc V y.S y.B y.x ∧ StackArea y.lo s.regs.rsp.toBitVec
 
@@ -184,7 +200,7 @@ def FuelPre (n : Nat) (y : KArgs V HFD) (t : MachineData) (s : MachineData) : Pr
 def FuelPre0 (n : Nat) (y : KArgs V HFD) (t : MachineData) (s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
   s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ s.regs.r14.toBitVec = y.S ∧ s.regs.r15.toBitVec = y.B ∧
-  HFD.regs y.σ y.a s ∧ KRep V y.fe y.x y.σ ∧ 1 ≤ y.φ ∧ y.φ ≤ n ∧ y.φ ≤ fuelTop ∧
+  HFD.regs y.σ y.a s ∧ KRep V y.fe y.x y.σ ∧ 2 ≤ y.φ ∧ y.φ ≤ n ∧ y.φ ≤ fuelTop ∧
   y.lo.toNat + cStackSlack ≤ y.lim.toNat ∧
   KAcc V y.S y.B y.x ∧ StackArea y.lo s.regs.rsp.toBitVec
 
@@ -201,25 +217,20 @@ def T1Facts (probeT : EnvV → Bool → Handle → RM (Option Handle)) (y : KArg
     (ConLecheX86.F2.Prove.Kept.TypeGet.Cells y.S y.B a ∗ Fr) ∧
   a.h = y.a.i ∧ a.e = false ∧ y.a.f = false ∧ y.e = false ∧ y.a.i + 2 < a.us.length ∧
   (ConLecheX86.F2.Prove.Kept.smallU a.us y.a.i = false → y.a.i + 5 < a.us.length) ∧ a.us.length ≤ 2 ^ 32 ∧
-  SideOK a.t1 ∧ a.n < 2 ^ 64 ∧ RdOK y.B (4 * a.us.length) ∧ RdOK a.t1.base (8 * a.t1.slots.length) ∧
+  T1OK a.t1 ∧ a.n < 2 ^ 64 ∧ RdOK y.B (4 * a.us.length) ∧ T1Rd y.B a.t1 ∧
   (ConLecheX86.F2.Prove.Kept.TypeGet.plain a ≠ 0 →
     probeT y.fe false y.a.i y.σ = .ok (some (ConLecheX86.F2.Prove.Kept.TypeGet.plain a), y.σ) ∧
     LiveE y.σ.store (ConLecheX86.F2.Prove.Kept.TypeGet.plain a)) ∧
   (ConLecheX86.F2.Prove.Kept.TypeGet.plain a = 0 → a.n = 0 → probeT y.fe false y.a.i y.σ = .ok (none, y.σ))
 
-/-- What holds at the probe head after `d` probes of T1M (`kr_type_get`'s `ProbeRegs`, `r8` for `rdx`), before
-the stack guard. -/
+/-- What holds at the probe head where the walk along the node's path in T1M stands at the place `p` (`XImg.At`, `r8` for `kr_type_get`'s `rdx`), before
+the stack guard; the frame `Fr` holds the stack area (`kr_far_t1m`'s room is taken from it behind the guard). -/
 def ProbePre (n : Nat) (probeT : EnvV → Bool → Handle → RM (Option Handle)) (y : KArgs V HFD) (t : MachineData)
-    (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp) (d : Nat) (s : MachineData) : Prop :=
+    (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp) (p : Nat) (s : MachineData) : Prop :=
   FuelPre0 V n y t s ∧ T1Facts V probeT y t a Fr ∧
   ConLecheX86.F2.Prove.Kept.smallU a.us y.a.i = true ∧ s.regs.rcx.toBitVec = a.t1.base ∧
-  s.regs.rax.toBitVec.toNat = 8 * (ConLecheX86.F2.Prove.Kept.SX a.t1).walk
-    ((ConLecheX86.F2.Prove.Kept.SX a.t1).home y.a.i) d ∧
-  d < (ConLecheX86.F2.Prove.Kept.SX a.t1).n ∧
-  (ConLecheX86.F2.Prove.Kept.SX a.t1).findAux y.a.i ((ConLecheX86.F2.Prove.Kept.SX a.t1).n - d) d =
-    (ConLecheX86.F2.Prove.Kept.SX a.t1).find y.a.i ∧
-  (∀ e, e < d → (ConLecheX86.F2.Prove.Kept.SX a.t1).slot
-    ((ConLecheX86.F2.Prove.Kept.SX a.t1).walk ((ConLecheX86.F2.Prove.Kept.SX a.t1).home y.a.i) e) ≠ 0#64)
+  s.regs.rax.toBitVec.toNat = 8 * p ∧ ConLecheX86.Prove.Kept.XImg.At (ConLecheX86.F2.Prove.Kept.SX a.t1) y.a.i p ∧
+  ∃ F0 : SepProp, Fr = (F0 ∗ memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat))
 
 /-- What holds at `infer__miss`: T1's plain read is `0`. -/
 def MissPre (n : Nat) (probeT : EnvV → Bool → Handle → RM (Option Handle)) (y : KArgs V HFD) (t : MachineData)
@@ -261,6 +272,6 @@ def cuts (probeT : EnvV → Bool → Handle → RM (Option Handle)) (n : Nat) (y
     | .out .. => fun _ => 0
     | .slow => fun _ => 2
     | .miss .. => fun _ => 3
-    | .probe a _ d => fun _ => 4 + ((ConLecheX86.F2.Prove.Kept.SX a.t1).n - d)
+    | .probe a _ p => fun _ => 4 + ConLecheX86.Prove.Kept.XImg.left (ConLecheX86.F2.Prove.Kept.SX a.t1) y.a.i p
 
 end ConLecheX86.F2.Prove.F7.Infer.Entry

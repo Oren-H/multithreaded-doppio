@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.Prove.F11.StreamRec
@@ -15,7 +16,6 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.StreamForm
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -71,17 +71,6 @@ def closedK (nd : Nat) : Contract (KArgs T.V HH) :=
 
 /-! ### F11 functions, in `ibC` -/
 
-/-- **`ib_mentions_const(rdi n, rsi e)`**: M4b's `mentionsConstGoSh n ∅ coreWalkFuel e`'s
-answer. Called only on a path that then gives up (the sorryAx class of `unresolvedConstsError`). `n < 2^32`: the
-code compares only the low 32 bits of `n` (`movl %edi, (%rsp)`), the model the whole `Nat`. -/
-def mentionsConstIC (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.NE) :=
-  ibC T { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.n ∧ t.regs.rsi.toBitVec.toNat = x.e ∧
-            LiveE σ.store x.e ∧ x.n < 2 ^ 32,
-          res := resB, need := nd }
-    (fun x _ => do
-      let p ← @mentionsConstGoSh RState T.I x.n ∅ coreWalkFuel x.e
-      pure p.1)
-
 def stripPisBodyIC (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.NE) :=
   ibC T { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.n ∧ t.regs.rsi.toBitVec.toNat = x.e ∧
             LiveE σ.store x.e,
@@ -117,17 +106,6 @@ def openPisIC (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.OpA) :=
             | some (fvs, _) => ⌜fvs.length = x.n⌝ ∗ ConLecheX86.Prove.F11.RoomWith rt rt' s.regs.rdx.toBitVec (4 * fvs.length)
                 (IbList s.regs.rdx.toBitVec (fvs.map (BitVec.ofNat 32))) }
     (fun x _ => @openPisAtFvarsFF2 RState T.I x.n x.e x.i)
-
-/-- **`ib_aux_rule_fire(rdi M, rsi rP)`**: M4b's `auxRuleFire M rP`; `rax` the FIRE
-record, made in the room. `FR st R m M rP`: what it reads of its class. -/
-def auxFireIC (FR : Store → ConLecheX86.Prove.F11.RO → BitVec 64 → TargetMajor → Nat → Prop) (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.FireArgs) :=
-  ibC T { regs := fun σ x t => t.regs.rdi.toBitVec = x.m ∧ t.regs.rsi.toBitVec.toNat = x.rP ∧
-            FR σ.store x.R x.m x.M x.rP,
-          res := fun _ _ _ => True, need := nd,
-          xcells := fun x => ConLecheX86.Prove.F11.ROCells x.R, xacc := fun x => ConLecheX86.Prove.F11.ROAcc x.R,
-          out := fun _ v s rt rt' => ConLecheX86.Prove.F11.RoomWith rt rt' s.regs.rax.toBitVec (ConLecheX86.Prove.F11.fireBytes v)
-            (∃∗ fw : List (BitVec 64), ⌜ConLecheX86.Prove.F11.FireAt v fw⌝ ∗ (s.regs.rax.toBitVec ↦₆₄* fw)) }
-    (fun x _ => @auxRuleFireF2 RState T.I x.M x.rP)
 
 end Callees
 

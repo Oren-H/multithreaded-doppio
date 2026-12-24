@@ -159,20 +159,6 @@ private theorem slot_x15aK (r : BitVec 64) (n : Nat) (hn : n < 2 ^ 32) (hr : r.t
   rfl
 
 omit [XHost] in
-private theorem probe_next_x15aK (lg n d : Nat) (hlg : lg ≤ 31) :
-    (BitVec.ofNat 64 (probeAt lg n d) + 1#64) &&& BitVec.ofNat 64 (2 ^ lg - 1) =
-      BitVec.ofNat 64 (probeAt lg n (d + 1)) := by
-  apply BitVec.eq_of_toNat_eq
-  have hP := probeAt_lt lg n d
-  have hpow : 2 ^ lg ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hlg
-  have hP1 := probeAt_lt lg n (d + 1)
-  rw [BitVec.toNat_and, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := probeAt lg n d) (by omega),
-    Nat.mod_eq_of_lt (a := 2 ^ lg - 1) (by omega), Nat.mod_eq_of_lt (a := 1) (by decide),
-    Nat.mod_eq_of_lt (a := probeAt lg n d + 1) (by omega), Nat.and_two_pow_sub_one_eq_mod, probeAt_succ,
-    Nat.mod_eq_of_lt (a := (probeAt lg n d + 1) % 2 ^ lg) (by rw [← probeAt_succ]; omega)]
-
-omit [XHost] in
 private theorem ne0_x15aK {w : BitVec 64} (h : (w == 0#64) = false) : w ≠ 0 := by
   intro he; rw [he] at h; exact absurd h (by decide)
 
@@ -213,7 +199,7 @@ theorem r_n1ProbeK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepP
   have hx34 : hxOf x ≤ 2 ^ 34 := hx34_of x
   xenter hk
   obtain ⟨⟨⟨hsp, h14, h15, hdf, hkept, hrd, hwr, ⟨hok, hds, hneeds, hmc, hcells⟩, ⟨hsa, hda, hoa, hha⟩,
-    hm6, hmn, hn28, ht30⟩, hfix, hgeo, hlen⟩, hz1, hp, h12, hnames, hn32, hix, hfp, hops, hrdx, hrax, hd,
+    hm6, hmn, hn28, ht30⟩, hfix, hgeo, hlen⟩, hz1, hp, h12, hnames, hn32, hix, hfp, hops, hrdx, hrax, hr10, hd,
     hprev⟩ := hpre
   have hfl79 : im.fw.length = 79 := hfix.1.1
   have hf6 : im.fw.getD 6 0#64 = BitVec.ofNat 64 (2 ^ g.lg - 1) := hfix.2.1.1
@@ -254,9 +240,9 @@ theorem r_n1ProbeK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepP
     have hd1 : d + 1 < 2 ^ g.lg := by omega
     xcut (.n1Probe g im n (d + 1))
     · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hrd, hwr, ⟨hok, hds, hneeds, hmc, hcells⟩, ⟨hsa, hda, hoa, hha⟩,
-        hm6, hmn, hn28, ht30⟩, hfix, hgeo, hlen⟩, hz1, hp, h12, hnames, hn32, hix, hfp, hops, hrdx, ?_, hd1,
+        hm6, hmn, hn28, ht30⟩, hfix, hgeo, hlen⟩, hz1, hp, h12, hnames, hn32, hix, hfp, hops, hrdx, ?_, hr10, hd1,
         hall⟩
-      rw [hrax, hf6]; exact probe_next_x15aK _ _ _ hlg31
+      rw [hrax, hr10, hf6]; exact probeAt_next g.lg _ _ (by omega)
     · simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
       xsep hm
     · omega

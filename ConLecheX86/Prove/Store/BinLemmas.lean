@@ -120,7 +120,6 @@ def missImgBin (bk : Bin) (img : StoreImg) (x y j : Nat) (w : BitVec 64) : Store
 
 /-! ## The header word of a new binder node (lam, forallE) -/
 
-/-- The binder range part of `hdrBin`. -/
 def hdrRB (x y : BitVec 32) : BitVec 32 :=
   let p := if y &&& 4294901760#32 = 4294901760#32 then y &&& 4294901760#32
     else if BitVec.ult (y &&& 4294901760#32) 65536#32 = true then y &&& 4294901760#32

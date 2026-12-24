@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F11.G2.EnvForms
 import ConLecheX86.Prove.F11.G2.ConsEnvKeep
-import ConLecheX86Text.F11G2_1
 import X86WP.Loop.Tactic
 import X86WP.Heap.Words
 import Kraken.X64.Parser

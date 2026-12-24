@@ -239,7 +239,7 @@ theorem wpS_callSpineLenG (V : ConLecheX86.F2.Prove.F7.KView) {aw : Width} {tgt 
     exact hg.elim
   · show RdOK (callEntry s 0).noMem.regs.r15.toBitVec (4 * x.img.us.length)
     rw [e15]
-    exact RdOK.of_wr hacc.1.2.1
+    exact hacc.1.2.1
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
 
@@ -272,7 +272,7 @@ theorem r_rocc (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (ro
   obtain ⟨⟨hregs, hcom, hre, hr12, hile, hr13, houts, hlen, hs0, hs1⟩, hent, hsle, hlc, haok, harr, hns, hs8, hs3,
     hun, hn32, hlive, hrsp, hlimb, hrun⟩ := hpre
   have hb : t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 := by rw [hregs.rbp]; bv_omega
-  have hslack : cStackSlack = 1048576 := rfl
+  have hslack : cStackSlack = 331776 := rfl
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hcom.guard; have := hcom.slack; omega
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := hcom.area.guard h104
@@ -491,7 +491,7 @@ theorem r_res (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (roo
   obtain ⟨⟨hregs, hcom, hre, hr12, hile, hr13, houts, hlen, hs0, hs1⟩, hat, hent, hsle, hlcur, hlc, haok, harr, hns,
     hrun⟩ := hpre
   have hb : t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 := by rw [hregs.rbp]; bv_omega
-  have hslack : cStackSlack = 1048576 := rfl
+  have hslack : cStackSlack = 331776 := rfl
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hcom.guard; have := hcom.slack; omega
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := hcom.area.guard h104
@@ -503,7 +503,7 @@ theorem r_res (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (roo
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   have hsp : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by rw [hat, ht104]
   have hg1 : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := hcom.guard
-  have hg2 : x.lo.toNat + 1048576 ≤ x.lim.toNat := hcom.slack
+  have hg2 : x.lo.toNat + 331776 ≤ x.lim.toNat := hcom.slack
   have hal8 : t.regs.rsp.toBitVec.toNat % 16 = 8 := hcom.al
   have h14 : s.regs.r14.toBitVec = x.S := by rw [hregs.r14]; exact hcom.r14
   have h15 : s.regs.r15.toBitVec = x.B := by rw [hregs.r15]; exact hcom.r15
@@ -550,7 +550,7 @@ theorem r_res (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (roo
         Nat.mod_eq_of_lt (Nat.lt_trans hh32 (by decide))]
     have hidx' : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rdx.toBitVec)).toNat < g.xc.img.us.length := by
       rw [hidx]; exact hhl
-    have hB : RdOK s.regs.r15.toBitVec (4 * g.xc.img.us.length) := by rw [h15]; exact RdOK.of_wr hre.acc.1.2.1
+    have hB : RdOK s.regs.r15.toBitVec (4 * g.xc.img.us.length) := by rw [h15]; exact hre.acc.1.2.1
     have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hre.acc.1.1
     simp only [ConLecheX86.F2.Prove.F7.KAt, ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.Prove.Store.StoreCells2, KnotWords, LimitCell]
     rw [← h15, ← h14]

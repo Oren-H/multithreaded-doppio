@@ -34,11 +34,6 @@ def put (l : LImg) (sid h : Nat) (v : BitVec 64) : LImg :=
 
 end LImg
 
-/-- The cells of T15: the two state-block words of its geometry (`S_LOCAL_SHIFT` at `S + 664`, `S_LOCAL_BASE` at
-`S + 1480`), the sets, and the MASK word `S_LOCAL_MASK` (`S + 656`) the cap16 zero side reads, LAST so that the
-three of before split off as they did. The mask is `(2 ^ lg - 1) * 32` for T15's four-word entries, the value
-`entry_layout.s:357-359` writes and `cap_zero_side.s:135-138` reads back as `((m >>> 5) + 1) <<< 5`; it is a function of `lg`, as the shift word is. The generation word is
-not here (see the module's head). -/
 def LCells (S : BitVec 64) (l : LImg) : SepProp :=
   ((S + 664#64) ↦₆₄ BitVec.ofNat 64 (59 - l.lg)) ∗ ((S + 1480#64) ↦₆₄ l.base) ∗ (l.base ↦₆₄* l.ws) ∗
     ((S + 656#64) ↦₆₄ BitVec.ofNat 64 ((2 ^ l.lg - 1) * 32))

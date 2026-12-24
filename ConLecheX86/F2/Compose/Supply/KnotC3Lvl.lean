@@ -1,6 +1,3 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.Hand.Compose.Placed3.GenVarLs
-import ConLecheX86.Hand.Prove.Store.GenVarLsProof
 import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F5c.CalleesC
@@ -19,51 +16,87 @@ import ConLecheX86.F2.Prove.F5c.IlpM
 import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86.F2.Prove.Store.FixMakersLN2
 import ConLecheX86.Compose.HostOf
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Bridge.WTgParts
 import ConLecheX86.F2.Compose.Bridge.B11Lvl
-import ConLecheX86.F2.Prove.Lvl.Subst
-import ConLecheX86.F2.Prove.Store.GenFixProof2
 import ConLecheX86.F2.Prove.Store.MkLSucc2
 import ConLecheX86.F2.Prove.Store.MkLMax2
 import ConLecheX86.F2.Prove.Store.MkLIMax2
-import ConLecheX86.F2.Compose.Placed3.Part1
-import ConLecheX86.F2.Compose.Placed3.Part2
-import ConLecheX86.F2.Compose.Placed3.Part3
-import ConLecheX86.F2.Compose.Placed3.Part4
-import ConLecheX86.F2.Compose.FieldsF8
 import ConLecheX86.F2.Compose.Bridge.FreshT
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.DeclTKeep
 import ConLecheX86.F2.Compose.Bridge.B11Gen
 import ConLecheX86.F2.Compose.Bridge.B11Makers
-import ConLecheX86.F2.Compose.Values.F2C3
-import ConLecheX86.F2.Compose.Values.F2C3Chunk
 import ConLecheX86.F2.Prove.Kept.RuleBodyAt
-import ConLecheX86.F2.Prove.Kept.RuleGet
 import ConLecheX86.F2.Prove.Kept.RulePut
 import ConLecheX86.F2.Prove.Env.EnvFind
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.PinsC16.DumpLemmas
 import ConLecheX86.F2.Prove.Store.MkLListC2
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.F7.Knot
 import X86WP.Mech.Conseq
 import ConLecheX86.F2.Compose.Bridge.B11ChunkH2
-import ConLecheX86.F2.Prove.F5c.ILPGoMeets
 import ConLecheX86.F2.Prove.Store.MkApp2
 import ConLecheX86.F2.Prove.Store.MkLam
-import ConLecheX86.F2.Prove.Store.MkPi
-import ConLecheX86.F2.Prove.Store.GenMk2
-import ConLecheX86.F2.Prove.Store.MkLet2
 import ConLecheX86.F2.Prove.Store.MkProj2
-import ConLecheX86.F2.Prove.Store.MkLListMeets2
 import ConLecheX86.F2.Prove.Store.GenVarProof2
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
+import ConLecheX86.F2.Prove.Lvl.SubstGo
+import ConLecheX86.F2.Prove.Lvl.SubstGoBin
+import ConLecheX86.F2.Prove.Lvl.SubstWrap
+import ConLecheX86.F2.Prove.Store.GenFixCuts2
+import ConLecheX86.Compose.Placed3.Base
+import ConLecheX86.F2.Prove.Lvl.LeqFn
+import ConLecheX86.F2.Prove.Lvl.LeqTop
+import ConLecheX86.F2.Prove.Lvl.LeqRest1A
+import ConLecheX86.F2.Prove.Lvl.LeqRest1B
+import ConLecheX86.F2.Prove.Lvl.LeqRest2
+import ConLecheX86.F2.Prove.Lvl.LeqImax2
+import ConLecheX86.F2.Prove.Lvl.LeqImax3
+import ConLecheX86.F2.Prove.Lvl.Split
+import ConLecheX86.F2.Prove.Lvl.FlatMeets
+import ConLecheX86.F2.Prove.Lvl.Nf.Top
+import ConLecheX86.F2.Prove.Kept.PutClosed
+import ConLecheX86.F2.Prove.Kept.TypeGet
+import ConLecheX86.F2.Prove.Kept.CtTyPut
+import ConLecheX86.F2.Prove.Kept.CtValPut
+import ConLecheX86.Prove.Kept.LeqvPut
+import ConLecheX86.F2.Pilot.NatAddRun
+import ConLecheX86.F2.Prove.F5.ReadC2
+import ConLecheX86.F2.Prove.Kept.WcoreGet
+import ConLecheX86.F2.Prove.Nat.NatNode
+import ConLecheX86.F2.Prove.Store.TabsZero
+import ConLecheX86.F2.Prove.Store.MkFVarFix2
+import ConLecheX86.F2.Prove.Store.MkConstFix2
+import ConLecheX86.F2.Prove.Store.GenMkLit2
+import ConLecheX86.F2.Prove.Store.MkLParam2
+import ConLecheX86.F2.Prove.Store.MkNStr2
+import ConLecheX86.F2.Prove.Store.MkNNum2
+import ConLecheX86.F2.Prove.Store.MkPiBehind
+import ConLecheX86.F2.Prove.Store.MkPiTags
+import ConLecheX86.F2.Prove.Store.MkPiNew
+import ConLecheX86.F2.Prove.Store.MkPiTable
+import ConLecheX86.F2.Prove.Store.MkLetBehind2
+import ConLecheX86.F2.Prove.Store.MkLetTable2
+import ConLecheX86.F2.Prove.Store.MkLetNode2
+import ConLecheX86.F2.Prove.Store.GenChunkMkStr2
+import ConLecheX86.F2.Prove.Store.MkLListRW2
+import ConLecheX86.F2.Prove.Store.MkLList2
+import ConLecheX86.F2.Prove.Store.MkLListMiss2
+import ConLecheX86.F2.Prove.Store.MkLListProbe2
+import ConLecheX86.F2.Prove.Store.MkLListWay2
+import ConLecheX86.F2.Prove.F5c.ILPGoArms
+import ConLecheX86.F2.Prove.F5c.ILPGoEntry
+import ConLecheX86.F2.Prove.F5c.ILPGoAppT
+import ConLecheX86.F2.Prove.F5c.ILPGoBin
+import ConLecheX86.F2.Prove.F5c.ILPGoLet
+import ConLecheX86.F2.Prove.F5c.ILPGoFP
+import ConLecheX86.F2.Prove.F5c.ILPGoConst
+import ConLecheX86.F2.Prove.F5c.ILPGoOut
+import ConLecheX86.F2.Prove.F5c.ILPTop
 
 open Kraken.X64
 
@@ -250,8 +283,8 @@ theorem lift_core (a : KArgs (VW M L) ILA) (hrep : KRep (VW M L) a.fe a.x a.σ)
     ConLecheX86.F2.Prove.View.WholeM.kept_stepM M L hk hok hext hss
   refine ⟨substLH_ok hrun, liveL_of_dec hdr,
     ⟨hok', htok', EnvOKW.of_step henv' hok hext hss, L.h_step hh hext, hk1⟩, ?_, hext⟩
-  obtain ⟨gl, -, gt, gtabs⟩ := hss.1
-  exact ⟨⟨gl, gt, gtabs⟩, hG, rfl, rfl, (VW M L).keptGeom_refl _⟩
+  obtain ⟨gl, -, gt, gtabs, gkeep⟩ := hss.1
+  exact ⟨⟨gl, gt, gtabs, gkeep⟩, hG, rfl, rfl, (VW M L).keptGeom_refl _⟩
 
 /-! ## The three steps -/
 
@@ -373,7 +406,7 @@ namespace ConLecheX86.F2.Compose.Supply.KnotC3Lvl.Rba
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 open ConLecheX86.Compose (HostOf)
-open ConLecheX86.F2.Compose (AllF8 Views)
+open ConLecheX86.F2.Compose (Views)
 open ConLecheX86.F2.Compose.Bridge (freshT dwT wTg freshT_keep dwT_keep wTg_keep genPartG mkVC_fresh mkVC_dw
   dw_internE fresh_internE)
 open ConLecheX86.F2.Prove.F7 (cacheWords2)
@@ -453,8 +486,8 @@ theorem f5cCallees_fdw_of {T : Tables2} (G : ConLecheX86.F2.Compose.Bridge.B11.G
       (ConLecheX86.F2.Compose.Bridge.B11.mkConstVC_of_native G m_const))
   fvar := mkVC_fresh st0 (fun st t _ _ hm => fresh_internE
       (v := .fvar t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat)
-      (fun _ _ h => by cases h) (by show st.internC2 _ = _; rw [Store.internC2_fixed rfl]; exact hm))
-    (mkVC_dw (fun _ _ _ _ hm => dw_internE hm)
+      (fun _ _ h => by cases h) (by show st.internC2 _ = _; rw [Store.internC2_fixed rfl]; exact (ConLecheX86.Link.mkFVar2_ok hm).2))
+    (mkVC_dw (fun _ _ _ _ hm => dw_internE (ConLecheX86.Link.mkFVar2_ok hm).2)
       (ConLecheX86.F2.Compose.Bridge.B11.mkFVarVC_of_native G m_fvar))
   letE := mkVC_fresh st0 (fun st t _ _ hm => fresh_internE
       (v := .letE t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat t.regs.rdx.toBitVec.toNat)
@@ -503,33 +536,6 @@ theorem fresh_internL {st st' : Store} {v : NodeL} {h : Handle} (hm : st.internL
 
 variable [XHost]
 
-theorem lvlSubstC_dw {T : Tables2} (G : ConLecheX86.F2.Compose.Bridge.B11.GenPart T) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst k)
-    (hs : ConLecheX86.F2.Prove.Store.MkLSucc.mkLSuccC.Meets 0 (Kraken.Labels.label! "st_mk_lsucc"))
-    (hm : ConLecheX86.F2.Prove.Store.MkLMax.mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax"))
-    (hi : ConLecheX86.F2.Prove.Store.MkLIMax.mkLIMaxC.Meets 0 (Kraken.Labels.label! "st_mk_limax")) :
-    (ConLecheX86.F2.Prove.F5c.lvlSubstC (dwT T)).Meets 0 (Kraken.Labels.label! "lvl_subst") :=
-  ConLecheX86.F2.Prove.Lvl.Subst.lvl_subst_meets hk (dwT T)
-    (mkVC_dw (fun _ _ _ _ hm' => dw_internL hm') (ConLecheX86.F2.Compose.Bridge.B11.mkLSuccVC_of_native G hs))
-    (mkVC_dw (fun _ _ _ _ hm' => dw_internL hm') (ConLecheX86.F2.Compose.Bridge.B11.mkLMaxVC_of_native G hm))
-    (mkVC_dw (fun _ _ _ _ hm' => dw_internL hm') (ConLecheX86.F2.Compose.Bridge.B11.mkLIMaxVC_of_native G hi))
-
-/-- **`lvl_subst`'s native contract at `freshT (dwT T) st0`**: as `lvlSubstC_dw`, each maker lifted once more by
-`mkVC_fresh` (a level node's one cache word is word 2, `fresh_internL`). -/
-theorem lvlSubstC_fdw {T : Tables2} (G : ConLecheX86.F2.Compose.Bridge.B11.GenPart T) (st0 : Store) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst k)
-    (hs : ConLecheX86.F2.Prove.Store.MkLSucc.mkLSuccC.Meets 0 (Kraken.Labels.label! "st_mk_lsucc"))
-    (hm : ConLecheX86.F2.Prove.Store.MkLMax.mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax"))
-    (hi : ConLecheX86.F2.Prove.Store.MkLIMax.mkLIMaxC.Meets 0 (Kraken.Labels.label! "st_mk_limax")) :
-    (ConLecheX86.F2.Prove.F5c.lvlSubstC (freshT (dwT T) st0)).Meets 0 (Kraken.Labels.label! "lvl_subst") :=
-  ConLecheX86.F2.Prove.Lvl.Subst.lvl_subst_meets hk (freshT (dwT T) st0)
-    (mkVC_fresh st0 (fun _ _ _ _ hm' => fresh_internL hm')
-      (mkVC_dw (fun _ _ _ _ hm' => dw_internL hm') (ConLecheX86.F2.Compose.Bridge.B11.mkLSuccVC_of_native G hs)))
-    (mkVC_fresh st0 (fun _ _ _ _ hm' => fresh_internL hm')
-      (mkVC_dw (fun _ _ _ _ hm' => dw_internL hm') (ConLecheX86.F2.Compose.Bridge.B11.mkLMaxVC_of_native G hm)))
-    (mkVC_fresh st0 (fun _ _ _ _ hm' => fresh_internL hm')
-      (mkVC_dw (fun _ _ _ _ hm' => dw_internL hm') (ConLecheX86.F2.Compose.Bridge.B11.mkLIMaxVC_of_native G hi)))
-
 theorem callees_dw {T : Tables2} (G : ConLecheX86.F2.Compose.Bridge.B11.GenPart T) (keep : TablesKeep2 T)
     (m_app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (m_swk : ConLecheX86.F2.Prove.Store.MkApp.mkAppSwkC2.Meets 0 (Kraken.Labels.label! "st_mk_app_swk"))
@@ -555,7 +561,7 @@ theorem callees_dw {T : Tables2} (G : ConLecheX86.F2.Compose.Bridge.B11.GenPart 
     (ConLecheX86.F2.Compose.Bridge.B11.mkSortVC_of_native G m_sort)
   const := mkVC_dw (fun _ _ _ _ hm => dw_internE hm)
     (ConLecheX86.F2.Compose.Bridge.B11.mkConstVC_of_native G m_const)
-  fvar := mkVC_dw (fun _ _ _ _ hm => dw_internE hm)
+  fvar := mkVC_dw (fun _ _ _ _ hm => dw_internE (ConLecheX86.Link.mkFVar2_ok hm).2)
     (ConLecheX86.F2.Compose.Bridge.B11.mkFVarVC_of_native G m_fvar)
   letE := mkVC_dw (fun _ _ _ _ hm => dw_internE hm)
     (ConLecheX86.F2.Compose.Bridge.B11.mkLetVC_of_native G m_let)
@@ -569,104 +575,6 @@ theorem callees_dw {T : Tables2} (G : ConLecheX86.F2.Compose.Bridge.B11.GenPart 
   dm_le := by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega
 
 open ConLecheX86.Compose (HostOf)
-
-theorem lvlSubstC_wTg_c3 [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] (i0 : StoreTImg) :
-    (ConLecheX86.F2.Prove.F5c.lvlSubstC (wTg i0)).Meets 0 (Kraken.Labels.label! "lvl_subst") := by
-  obtain ⟨_, p_su⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_lvl_subst
-  obtain ⟨_, p_gf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
-  obtain ⟨_, p_ls⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
-    ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lsucc
-  obtain ⟨_, p_lm⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lmax
-  obtain ⟨_, p_li⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
-    ConLecheX86.F2.Compose.Placed3.inf3_st_mk_limax
-  have hgf0 := ConLecheX86.F2.Prove.Store.GenFix0.st_gen_fix0_meets_f2 p_gf
-  exact ConLecheX86.F2.Prove.Lvl.Subst.lvl_subst_meets p_su (wTg i0)
-    (ConLecheX86.F2.Compose.Bridge.B11.mkLSuccVC_of_native (genPartG i0)
-      (ConLecheX86.F2.Prove.Store.MkLSucc.st_mk_lsucc_meets p_ls hgf0))
-    (ConLecheX86.F2.Compose.Bridge.B11.mkLMaxVC_of_native (genPartG i0)
-      (ConLecheX86.F2.Prove.Store.MkLMax.st_mk_lmax_meets p_lm hgf0))
-    (ConLecheX86.F2.Compose.Bridge.B11.mkLIMaxVC_of_native (genPartG i0)
-      (ConLecheX86.F2.Prove.Store.MkLIMax.st_mk_limax_meets p_li hgf0))
-
-theorem ilpC_dw_c3 [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] (i0 : StoreTImg) :
-    (ConLecheX86.F2.Prove.F5c.ilpC (dwT (wTg i0))).Meets 0 (Kraken.Labels.label! "inst_lparams") := by
-  obtain ⟨_, p_ilp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
-    ConLecheX86.F2.Compose.Placed3.inf3_inst_lparams
-  obtain ⟨_, p_ap⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
-  obtain ⟨_, p_la⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
-  obtain ⟨_, p_pi⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
-  obtain ⟨_, p_so⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_sort
-  obtain ⟨_, p_co⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
-    ConLecheX86.F2.Compose.Placed3.inf3_st_mk_const
-  obtain ⟨_, p_fv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_fvar
-  obtain ⟨_, p_le⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_let
-  obtain ⟨_, p_pr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
-  obtain ⟨_, p_ll⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
-    ConLecheX86.F2.Compose.Placed3.inf3_st_mk_llist
-  obtain ⟨_, p_wr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
-  obtain ⟨_, p_gf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
-  obtain ⟨_, p_gv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.Hand.Compose.Placed3.inf3_st_gen_var_ls
-  obtain ⟨_, p_su⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_lvl_subst
-  obtain ⟨_, p_ls⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
-    ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lsucc
-  obtain ⟨_, p_lm⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lmax
-  obtain ⟨_, p_li⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
-    ConLecheX86.F2.Compose.Placed3.inf3_st_mk_limax
-  have hgf0 := ConLecheX86.F2.Prove.Store.GenFix0.st_gen_fix0_meets_f2 p_gf
-  exact ConLecheX86.F2.Prove.F5c.ILPGo.inst_lparams_meets p_ilp
-    (callees_dw (genPartG i0) (wTg_keep i0)
-      (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 p_ap)
-      (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_swk_meets_f2 p_ap)
-      (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_new_meets_f2 p_ap)
-      (ConLecheX86.F2.Prove.Store.MkLam.st_mk_lam_meets p_la)
-      (ConLecheX86.F2.Prove.Store.MkPi.st_mk_pi_meets p_pi)
-      (ConLecheX86.F2.Prove.Store.GenMk.st_mk_sort_meets_f2 p_so hgf0)
-      (ConLecheX86.F2.Prove.Store.GenMk.st_mk_const_meets_f2 p_co hgf0)
-      (ConLecheX86.F2.Prove.Store.GenMk.st_mk_fvar_meets_f2 p_fv hgf0)
-      (ConLecheX86.F2.Prove.Store.MkLet.st_mk_let_meets_f2 p_le)
-      (ConLecheX86.F2.Prove.Store.MkProj.st_mk_proj_meets_f2 p_pr)
-      (ConLecheX86.F2.Prove.Store.MkLList.st_mk_llist_meets_f2 p_ll
-        (ConLecheX86.Hand.Prove.Store.GenVarLs.st_gen_var_ls_meets p_gv))
-      (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn p_wr)
-      (lvlSubstC_dw (genPartG i0) p_su
-        (ConLecheX86.F2.Prove.Store.MkLSucc.st_mk_lsucc_meets p_ls hgf0)
-        (ConLecheX86.F2.Prove.Store.MkLMax.st_mk_lmax_meets p_lm hgf0)
-        (ConLecheX86.F2.Prove.Store.MkLIMax.st_mk_limax_meets p_li hgf0)))
-
-/-- **`lvl_subst`'s knot form at every whole view over a map, every need `32 ≤ nd`**, with no hypothesis
-(`LvlSubstKM.lvlSubstK_of_nativeM` over `lvlSubstC_wTg_c3`). -/
-theorem lvlSubstK_whole [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
-    (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
-    {nd : Nat} (hnd : 32 ≤ nd) :
-    (ConLecheX86.F2.Prove.F7.lvlSubstK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) nd).Meets 0
-      (Kraken.Labels.label! "lvl_subst") :=
-  LvlSubstKM.lvlSubstK_of_nativeM M L _ rfl hnd lvlSubstC_wTg_c3
-
-/-- **`inst_lparams`'s knot form at every whole view over a map, every need `32 ≤ nd`**, with no hypothesis. -/
-theorem instLPK_whole [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
-    (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
-    {nd : Nat} (hnd : 32 ≤ nd) :
-    (ConLecheX86.F2.Prove.F7.instLPK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) nd).Meets 0
-      (Kraken.Labels.label! "inst_lparams") :=
-  ConLecheX86.F2.Prove.F5c.Lift.IlpM.ilpKW_of_native_dw M L hnd ilpC_dw_c3
-
-/-- **`lvl_subst` at every map and views, every need `32 ≤ nd`** (the `lvl_subst` conjunct of
-`Knot.PlugIR.IotaFlat (wholeKView M V.WL) nd`). -/
-theorem lvlSubstK_c3 [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] :
-    ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb → ∀ V : ConLecheX86.F2.Compose.Views,
-      ∀ nd : Nat, 32 ≤ nd →
-        (ConLecheX86.F2.Prove.F7.lvlSubstK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) nd).Meets 0
-          (Kraken.Labels.label! "lvl_subst") :=
-  fun M _ _ V _ hnd => lvlSubstK_whole M V.WL hnd
-
-/-- **`inst_lparams` at every map and views, every need `32 ≤ nd`** (the `inst_lparams` conjunct of
-`Knot.PlugIR.IotaFlat (wholeKView M V.WL) nd`). -/
-theorem instLPK_c3 [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] :
-    ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb → ∀ V : ConLecheX86.F2.Compose.Views,
-      ∀ nd : Nat, 32 ≤ nd →
-        (ConLecheX86.F2.Prove.F7.instLPK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) nd).Meets 0
-          (Kraken.Labels.label! "inst_lparams") :=
-  fun M _ _ V _ hnd => instLPK_whole M V.WL hnd
 
 end ConLecheX86.F2.Compose.Supply.KnotC3Lvl
 

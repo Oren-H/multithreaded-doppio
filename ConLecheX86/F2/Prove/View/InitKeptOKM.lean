@@ -37,7 +37,7 @@ theorem xLog_le {M : LayoutMap.LMap} (hxm : M.xmapMaxLog ≤ ConLecheX86.F2.Mode
 
 theorem pairLog_le {M : LayoutMap.LMap} (hpm : M.pairMaxLog ≤ ConLecheX86.F2.Model.Layout.C_PAIR_MAXLOG)
     (st : Store) (inl : Nat) : (LayoutMap.initAt M st inl).pairLog ≤ 26 := by
-  have h1 : ConLecheX86.F2.Model.Layout.C_PAIR_MINLOG = 12 := rfl
+  have h1 : ConLecheX86.F2.Model.Layout.C_PAIR_MINLOG = 16 := rfl
   have h2 : ConLecheX86.F2.Model.Layout.C_PAIR_MAXLOG = 26 := rfl
   simp only [LayoutMap.initAt, LayoutMap.pairLogAt]
   omega
@@ -71,7 +71,7 @@ theorem XOK.initAt {M : LayoutMap.LMap} {st : Store} {inl : Nat} {t : XImg}
     (hz : ∀ i, t.slots.getD i 0#64 = 0#64) (hslen : t.slots.length = t.n)
     (hrlen : t.recs.length = 4 * M.cXrec) (hrlim : t.rlim = M.cXrec)
     (hmwrap : t.mbase.toNat + 8 * t.slots.length < 2 ^ 64)
-    (hrwrap : t.rbase.toNat + 8 * t.recs.length < 2 ^ 64) : XOK t where
+    (hrwrap : t.rbase.toNat + 8 * t.recs.length < 2 ^ 64) (hsh : t.ord = true := by rfl) : XOK t where
   lg_pos := by have := xLog_ge (M := M) st inl; omega
   lg_le := by have := xLog_le hxm st inl; omega
   len := hslen
@@ -90,6 +90,8 @@ theorem XOK.initAt {M : LayoutMap.LMap} {st : Store} {inl : Nat} {t : XImg}
   rlen := by rw [hrlim]; exact hrlen
   mwrap := hmwrap
   rwrap := hrwrap
+  ord := hsh
+  key i _ hne := absurd (show t.slot i = 0#64 from hz i) hne
 
 theorem PairOK.initAt {M : LayoutMap.LMap} {st : Store} {inl : Nat} {p : PairImg}
     (hpm : M.pairMaxLog ≤ ConLecheX86.F2.Model.Layout.C_PAIR_MAXLOG)
@@ -114,14 +116,18 @@ theorem T12Rel.initAt {M : LayoutMap.LMap} {L2 : Lim2} {st : Store} {inl : Nat} 
     (hz4 : ∀ h, IsE st h → st.smallAt h = false → us.getD (h + 4) 0#32 = 0#32)
     (hz5 : ∀ h, IsE st h → st.smallAt h = false → us.getD (h + 5) 0#32 = 0#32)
     (hs1 : SideView st (fun _ => none) t1m) (hs2 : SideView st (fun _ => none) t2m)
-    (hc1 : t1m.count = 0) (hc2 : t2m.count = 0) (hl1 : t1m.limit = L2.t1) (hl2 : t2m.limit = L2.t2) :
+    (hc1 : t1m.count = 0) (hc2 : t2m.count = 0) (hl1 : t1m.limit = L2.t1) (hl2 : t2m.limit = L2.t2)
+    (hok1 : T1OK t1m) (hsh2 : t2m.ord = true) :
     ConLecheX86.F2.Prove.Kept.T12Rel L2 (LayoutMap.initAt M st inl) us t1m t2m where
+  t1ok := hok1
+  sh2 := hsh2
   t1 h hh hs := by
     rw [hz4 h hh hs]
     exact Memo.get?_empty
   t2 h hh hs := by
-    rw [hz5 h hh hs]
+    rw [ConLecheX86.F2.Prove.Kept.w2hi_zero (st := (LayoutMap.initAt M st inl).store) (hz5 h hh hs)]
     exact Memo.get?_empty
+  pl := fun p v h => by simp [LayoutMap.initAt] at h
   side1 := by simpa [LayoutMap.initAt, Memo.get?_empty] using hs1
   side2 := by simpa [LayoutMap.initAt, Memo.get?_empty] using hs2
   cnt1 := by
@@ -144,20 +150,21 @@ theorem T12Rel.initAt {M : LayoutMap.LMap} {L2 : Lim2} {st : Store} {inl : Nat} 
   t2dom h hs := by simp [LayoutMap.initAt, Memo.get?_empty] at hs
 
 theorem KRel.initAt {M : LayoutMap.LMap} {L2 : Lim2} {st : Store} {inl : Nat} {us : List (BitVec 32)}
-    {t1m t2m : SideImg} {t : XImg} {p : PairImg}
+    {t1m t2m : SideImg} {t : XImg} {p : PairImg} {h : ConLecheX86.F2.Prove.Kept.PairHome.HImg}
     (hz4 : ∀ h, IsE st h → st.smallAt h = false → us.getD (h + 4) 0#32 = 0#32)
     (hz5 : ∀ h, IsE st h → st.smallAt h = false → us.getD (h + 5) 0#32 = 0#32)
     (hs1 : SideView st (fun _ => none) t1m) (hs2 : SideView st (fun _ => none) t2m)
     (hc1 : t1m.count = 0) (hc2 : t2m.count = 0) (hl1 : t1m.limit = L2.t1) (hl2 : t2m.limit = L2.t2)
+    (hok1 : T1OK t1m) (hsh2 : t2m.ord = true)
     (hxok : XOK t) (hxinv : XInv t) (hxz : ∀ i, i < t.n → t.slot i = 0#64)
     (hxlg : t.lg = (LayoutMap.initAt M st inl).xLog)
     (hxlim : t.limit = 2 ^ (LayoutMap.initAt M st inl).xLog / 2) (hxcount : t.count = 0)
     (hxtop : t.top = 1) (hxrlim : t.rlim = M.cXrec)
-    (hpok : PairOK p) (hplg : p.lg = (LayoutMap.initAt M st inl).pairLog)
-    (hpz : ∀ j, j < 4 * p.n → p.word j = 0#64) :
-    ConLecheX86.F2.Prove.Kept.KRel L2 (LayoutMap.initAt M st inl) us t1m t2m t p :=
-  ConLecheX86.F2.Prove.Kept.KRel.of_empty (T12Rel.initAt hz4 hz5 hs1 hs2 hc1 hc2 hl1 hl2) rfl hxok hxinv hxz
-    hxlg hxlim hxcount hxtop hxrlim rfl hpok hplg hpz
+    (hpok : PairOK p) (hrel : ConLecheX86.F2.Prove.Kept.PairHome.HRel h ∅) (hnum : h.num = 1)
+    (hplg : p.lg = (LayoutMap.initAt M st inl).pairLog) (hpz : ∀ j, j < 4 * p.n → p.word j = 0#64) :
+    ConLecheX86.F2.Prove.Kept.KRel L2 (LayoutMap.initAt M st inl) us t1m t2m t p h :=
+  ConLecheX86.F2.Prove.Kept.KRel.of_empty (T12Rel.initAt hz4 hz5 hs1 hs2 hc1 hc2 hl1 hl2 hok1 hsh2) rfl hxok hxinv hxz
+    hxlg hxlim hxcount hxtop hxrlim rfl hpok hrel hnum (Nat.zero_le _) hplg hpz
 
 theorem T89Rel.initAt {M : LayoutMap.LMap} {st : Store} {inl : Nat} {us : List (BitVec 32)}
     (hz : ∀ h, IsConstN st h → us.getD (h + 6) 0#32 = 0#32 ∧ us.getD (h + 7) 0#32 = 0#32) :
@@ -226,6 +233,7 @@ theorem keptOKW_entry_ofM {M : LayoutMap.LMap} {L2 : Lim2} (fe : EnvV) {st : Sto
     (xrlim : k.x.rlim = M.cXrec)
     (xmwrap : k.x.mbase.toNat + 8 * k.x.slots.length < 2 ^ 64)
     (xrwrap : k.x.rbase.toNat + 8 * k.x.recs.length < 2 ^ 64)
+    (xsh : k.x.ord = true)
     (plg : k.p.lg = (LayoutMap.initAt M st inl).pairLog) (pws : ∀ i, k.p.ws.getD i 0#64 = 0#64)
     (plen : k.p.ws.length = 4 * k.p.n) (pwrap : k.p.base.toNat + 8 * k.p.ws.length < 2 ^ 64)
     (rlg : k.rule.lg = (LayoutMap.initAt M st inl).sideLog) (rws : ∀ i, k.rule.ws.getD i 0#64 = 0#64)
@@ -242,21 +250,24 @@ theorem keptOKW_entry_ofM {M : LayoutMap.LMap} {L2 : Lim2} (fe : EnvV) {st : Sto
     (lbvFit : k.lbvB.toNat + 8 * ConLecheX86.Prove.F5.Read.lbvWords ≤ 2 ^ 64)
     (lbv0 : ∀ i, k.lbv.getD i 0#64 = 0#64)
     (t1count : k.t1m.count = 0) (t1slots : ∀ i, k.t1m.slots.getD i 0 = 0) (t1len : k.t1m.slots.length = k.t1m.n)
-    (t1lg : 3 ≤ k.t1m.lg ∧ k.t1m.lg ≤ 31) (t1limLt : k.t1m.limit < k.t1m.n)
+    (t1lg : 4 ≤ k.t1m.lg ∧ k.t1m.lg ≤ 31) (t1limLt : k.t1m.limit < k.t1m.n)
     (t1wrap : k.t1m.base.toNat + 8 * k.t1m.slots.length < 2 ^ 64) (t1lim : k.t1m.limit = L2.t1)
     (t2count : k.t2m.count = 0) (t2slots : ∀ i, k.t2m.slots.getD i 0 = 0) (t2len : k.t2m.slots.length = k.t2m.n)
-    (t2lg : 3 ≤ k.t2m.lg ∧ k.t2m.lg ≤ 31) (t2limLt : k.t2m.limit < k.t2m.n)
+    (t2lg : 4 ≤ k.t2m.lg ∧ k.t2m.lg ≤ 31) (t2limLt : k.t2m.limit < k.t2m.n)
     (t2wrap : k.t2m.base.toNat + 8 * k.t2m.slots.length < 2 ^ 64) (t2lim : k.t2m.limit = L2.t2)
-    (hgeom : ConLecheX86.F2.Prove.View.KeptGeomOK k.x k.p k.rule k.leqv k.l k.lbvB k.wb k.t1m k.t2m) :
+    (t1sh : k.t1m.ord = true) (t1bits : k.t1m.bits.length = bitWords) (t2sh : k.t2m.ord = true)
+    (hgeom : ConLecheX86.F2.Prove.View.KeptGeomOK k.x k.p k.rule k.leqv k.l k.lbvB k.wb k.t1m k.t2m)
+    (hhr : ConLecheX86.F2.Prove.Kept.PairHome.HRel k.mem.fr.home ∅) (hhn : k.mem.fr.home.num = 1) :
     ConLecheX86.F2.Prove.View.KeptOKW L2 fe img k (LayoutMap.initAt M st inl) where
   krel := KRel.initAt
     (fun h hh hs => (hw2 h (Or.inl hh) hs).1) (fun h hh hs => (hw2 h (Or.inl hh) hs).2)
     (ConLecheX86.F2.Prove.View.sideView_entry t1count t1slots t1len ⟨by omega, t1lg.2⟩ t1limLt t1wrap)
     (ConLecheX86.F2.Prove.View.sideView_entry t2count t2slots t2len ⟨by omega, t2lg.2⟩ t2limLt t2wrap)
     t1count t2count t1lim t2lim
-    (XOK.initAt hxc1 hxc2 hxm xlg xcount xtop xlimit xslots xslen xrlen xrlim xmwrap xrwrap)
+    (T1OK.empty (ConLecheX86.F2.Prove.View.sideView_entry (st := st) t1count t1slots t1len ⟨by omega, t1lg.2⟩ t1limLt t1wrap).ok t1sh t1bits (fun i _ => t1slots i)) t2sh
+    (XOK.initAt hxc1 hxc2 hxm xlg xcount xtop xlimit xslots xslen xrlen xrlim xmwrap xrwrap xsh)
     (XInv.init xslots) (fun i _ => xslots i) xlg xlimit xcount (by omega) xrlim
-    (PairOK.initAt hpm plg plen pwrap) plg (fun j _ => pws j)
+    (PairOK.initAt hpm plg plen pwrap) hhr hhn plg (fun j _ => pws j)
   t89 := T89Rel.initAt hw3
   t11 := T11Rel.initAt (fun h hh => (hw2 h (Or.inr hh) (ConLecheX86.F2.Prove.View.smallAt_of_level hh)).1)
   side := SideRel.initAt hsm rlg qlg rlen qlen rws qws
@@ -266,6 +277,7 @@ theorem keptOKW_entry_ofM {M : LayoutMap.LMap} {L2 : Lim2} (fe : EnvV) {st : Sto
   stamps := stampsLe_init gen0 walk0
   lrel := locRel_initAt llg lle lLen lwrap lgen1 lws
   lbound := by rw [lgen1]; simp only [LM_GEN_LIMIT, C_OVL] at hovl ⊢; omega
+  hbound := ⟨by rw [hhn]; simp only [ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT, C_OVL] at hovl ⊢; omega, hovl⟩
   lbvLen := lbvLen
   lbvFit := lbvFit
   lbvOK := lbvOK_of_zero lbv0 _
@@ -279,7 +291,7 @@ theorem keptOKWEntryM_of {M : LayoutMap.LMap} (hxc1 : 1 ≤ M.cXrec)
     KeptOKWEntryM M := fun _L2 fe _st _inl _img _k hovl _ hw2 hw3 hK =>
   keptOKW_entry_ofM fe hxc1 hxc2 hxm hpm hsm hw2 hw3
     hK.xlg hK.xcount hK.xtop hK.xlimit (fun i => hK.xslots i)
-    hK.xslotsLen hK.xrecsLen hK.xrecLim hK.xmwrap hK.xrwrap
+    hK.xslotsLen hK.xrecsLen hK.xrecLim hK.xmwrap hK.xrwrap hK.xsh
     hK.plg (fun i => hK.pws i) hK.pLen hK.pwrap
     hK.rlg (fun i => hK.rws i) hK.rLen
     hK.qlg (fun i => hK.qws i) hK.qLen
@@ -288,7 +300,8 @@ theorem keptOKWEntryM_of {M : LayoutMap.LMap} (hxc1 : 1 ≤ M.cXrec)
     hK.lbvLen hK.lbvFit (fun i => hK.lbv0 i)
     hK.t1count hK.t1slots hK.t1len hK.t1lg hK.t1limLt hK.t1wrap hK.t1lim
     hK.t2count hK.t2slots hK.t2len hK.t2lg hK.t2limLt hK.t2wrap hK.t2lim
-    hK.geom
+    hK.t1sh hK.t1bits hK.t2sh
+    hK.geom hK.homeRel hK.homeNum
 
 theorem keptOKWEntryM_of_is {M : LayoutMap.LMap} {L : Nat} (h : M.Is L) : KeptOKWEntryM M :=
   keptOKWEntryM_of (caps_of_is h).1 (caps_of_is h).2.1 (caps_of_is h).2.2.1 (caps_of_is h).2.2.2.1

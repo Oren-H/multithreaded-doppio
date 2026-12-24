@@ -6,12 +6,13 @@ public import ConLecheX86.F2.Models.Head.LinkRun
 
 namespace ConLecheX86.Link.Head
 
+open ConLecheX86.Link.RoundBudget (ownRounds hitRounds)
 open ConLeche ConLeche.Cached ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link ConLecheX86.Link.M3c ConLecheX86.Link.M3c.WhnfL
 
 /-- The laws do not name the rank either. -/
 theorem FnsLink.ranked {P env : Env} {w : WmP} (h : FnsLink P env w) (r : Nat) : FnsLink P env { w with rank := r } :=
-  ⟨h.knot, h.envwf, h.natk, h.link, h.cvLen, h.force, h.inst, h.lv, h.iota, h.iotaRec, h.seenBy, h.askRaw, h.enter, h.leave, h.num, h.opKind, h.opRec, h.tabLv, h.tabSucc,
-    h.numOp⟩
+  ⟨h.knot, h.envwf, h.natk, h.link, h.cvLen, h.force, h.inst, h.lv, h.lr, h.iota, h.iotaRec, h.seenBy, h.askRaw, h.enter, h.leave, h.num, h.opKind, h.opRec, h.tabLv, h.tabSucc,
+    h.numOp, h.head, h.apps, h.keepHead⟩
 
 theorem decodeList_getElem {st : Store} : ∀ {xs : List Handle} {Xs : List Expr}, st.decodeList xs = some Xs → ∀ j (h1 : j < xs.length) (h2 : j < Xs.length),
     st.decodeE xs[j] = some Xs[j]
@@ -125,11 +126,11 @@ theorem wmCoreG_link {P env : Env} {w : WmP} {σ : RState} (hF : FnsLink P env w
   have hH : HeadAt env w.d σ₁.store (Area.nSlots - i) L (wmCoreStart A b L args i) q.X0 :=
     ⟨T, ⟨T', (As.take i).reverse, As.drop i⟩, hb₁, by show σ₁.store.lbr b < _; rw [lbr_ext hx₁ hb]; exact hs, hL.ext hx₁,
       by dsimp only; rw [List.length_reverse, List.length_take, Nat.min_eq_left hi]; exact ⟨hg, hnT⟩, (hE _ _ _).resolve_right (by omega), hAr _ _ _, rfl⟩
-  have hPr : Prog env w.eager w.d w.rank true q.X0 σ₁.store (wmCoreStart A b L args i).A 1 (Area.nSlots - i) (wmCoreStart A b L args i).paid q.X0 :=
-    .core (j := 0) rfl (fun _ _ h => h) (by show 0 + (whnfLoopFuel + 4096 + 0 + 1) ≤ whnfLoopFuel + 4097; generalize whnfLoopFuel = n; omega)
+  have hPr : Prog env w.eager w.d w.rank true q.X0 σ₁.store (wmCoreStart A b L args i).A 1 (Area.nSlots - i) (wmCoreStart A b L args i).n (wmCoreStart A b L args i).paid q.X0 :=
+    .core (j := 0) rfl (fun _ _ h => h) (by show 8 * 0 + (8 * 4096 + 0 + 9) ≤ 32777; omega)
   have h : Lk w q (if L = 0 then .disp else .ldisp) (wmCoreStart A b L args i) σ₁ := by
     refine ⟨hk₁, hwA, Nat.sub_le _ _, by show Area.nSlots - args.length ≤ Area.nSlots - i; omega, slotOff_lt (Nat.le_refl _), fun _ => ⟨rfl, rfl⟩, fun _ => hwant, Store.Ext.refl _,
-      fun h => absurd (hwant.symm.trans h) (by decide), ?_⟩
+      fun h => absurd (hwant.symm.trans h) (by decide), (fun h => nomatch h), fun _ h0 => absurd rfl h0, ?_⟩
     by_cases hL0 : L = 0
     · rw [ite_eq_left hL0]
       subst hL0

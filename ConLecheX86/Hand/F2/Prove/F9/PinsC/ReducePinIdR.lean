@@ -16,7 +16,7 @@ open ConLecheX86.Prove.F9.Pin
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt)
 namespace ConLecheX86.F2.Prove.F9.PinsC.ReducePin
 open_if_ns ConLecheX86.Prove.F9.PinsC.ReducePin
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.ReducePin
@@ -56,7 +56,7 @@ theorem kr_id_pfR (hNH : NameHitF2) (hEH : ExprHitF2) : ∀ (q : KG T) (cN : CIn
     obtain ⟨ent, hent, -⟩ := ConLecheX86.Prove.Store.node?_eq_some hn
     exact ⟨ent, hent⟩
   have hd2 : x2.st.decodeE (hslot x1.hs (sCv q.b)) = some (reduceCertVar (opName q.b)) :=
-    ConLecheX86.Link.decodeE_ext hmk.2.2.1.1 (slots_cv hrep1.pins q.b)
+    ConLecheX86.Link.decodeE_ext hmk.2.2.1.1 (slots_cv hrep1.pins hrep1.closed q.b)
   have hcvlive : A.LiveH (withStR A σ1 x2.st) (hslot x1.hs (sCv q.b)) := by
     refine H.hP.live_mpr _ _ (by rw [hstore2]; exact hrep2.img.wf2) ?_
     rw [hstore2]
@@ -140,7 +140,7 @@ theorem kr_id_pfR (hNH : NameHitF2) (hEH : ExprHitF2) : ∀ (q : KG T) (cN : CIn
   have happ1 : (A.C.store σ1.core).mkApp2 q.v (hslot x1.hs (sCv q.b)) = some (vx, x2.st) := by
     rw [hstA]; exact happ
   have hcheck := checkReducePinH_of H.hL hNH hEH q.x0 hst0.symm hrep0.img.wf2 hrep0.pins hrep0.okv hR0
-    hchkel.1 hchkel.2.1 hchkel.2.2.1 hchkel.2.2.2 htg hd1 hwf1 hpins1 happ1 hd2
+    hchkel.1 hchkel.2.1 hchkel.2.2.1 hchkel.2.2.2 htg hd1 hwf1 hpins1 (by rw [hstA]; exact hrep1.closed) happ1 hd2
   have hlift := ConLecheX86.Prove.F9.PinsC.ReducePin.rpid_liftC (σ := x.σ) hcheck
   have hσ' : p'.1 = { x.σ with core := p'.1.core } := ConLecheX86.Prove.F9.PinsC.ReducePin.rpid_core_trans (ConLecheX86.Prove.F9.PinsC.ReducePin.rpid_core_trans hc1 rfl) hc2
   rw [← hσ'] at hlift

@@ -22,7 +22,7 @@ namespace ConLecheX86.F2.Compose.Bridge.MkFQStore
 
 theorem mkFVar_cases {st st' : Store} {i ty h : Handle} (hmk : st.mkFVar2 i ty = some (h, st')) :
     st' = st ∨ (h = placeU st.top (.e (.fvar i ty)) ∧ st' = addNode2 st (.e (.fvar i ty))) := by
-  rcases intern2_cases hmk with ⟨-, rfl⟩ | ⟨-, -, -, h1, h2⟩
+  rcases intern2_cases (mkFVar2_ok hmk).2 with ⟨-, rfl⟩ | ⟨-, -, -, h1, h2⟩
   · exact Or.inl rfl
   · exact Or.inr ⟨h1, h2⟩
 

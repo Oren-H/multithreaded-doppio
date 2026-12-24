@@ -70,7 +70,6 @@ section InstCall
 
 variable [XHost] (T : TierI)
 
-/-- `move_in` with one `∗`-factor fewer: `itSig.xcells` has `NctxFix` where `nkSig.xcells` has `NctxFix ∗ ProgRO`. -/
 theorem move_in2 (Key A B C N M : SepProp) :
     Key ∗ (A ∗ (B ∗ (C ∗ (N ∗ M)))) = A ∗ (B ∗ (C ∗ ((N ∗ Key) ∗ M))) := by
   simp only [sepConj_assoc]

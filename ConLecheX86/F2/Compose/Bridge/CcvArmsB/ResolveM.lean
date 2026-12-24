@@ -70,7 +70,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 open ConLecheX86.F2.Compose.Bridge.KeptLit (keptRestLM keptRestW_lit)
 
@@ -119,7 +119,7 @@ theorem pureW_updM {S B : BitVec 64} {σ : St L2} {g : DG O} {gen : BitVec 32} {
   refine ⟨⟨himg, hT, hE, hH, ?_, ?_⟩, ?_, ?_, hH8⟩
   · exact
       { krel := hK.krel, t89 := hK.t89, t11 := hK.t11, side := hK.side, leqvVals := hK.leqvVals,
-        inst := hK.inst, walkLen := hl, stamps := hs, lrel := hK.lrel, lbound := hK.lbound,
+        inst := hK.inst, walkLen := hl, stamps := hs, lrel := hK.lrel, lbound := hK.lbound, hbound := hK.hbound,
         lbvLen := hK.lbvLen, lbvFit := hK.lbvFit, lbvOK := hK.lbvOK, geom := hK.geom }
   · exact { hM with }
   · intro hacc
@@ -174,6 +174,7 @@ theorem split_topM (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) (lo r
     ConLecheX86.Prove.Env.FuelCell]
   ac_rfl
 
+set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
 theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (hO : ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSort.OuterKeepCore O)
@@ -221,7 +222,7 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
     rw [e]
     exact pure_elim fun _ => entails_refl _
   ·
-    have hlim : lo.toNat + 1048576 ≤ g.lim.toNat := hlo
+    have hlim : lo.toNat + 331776 ≤ g.lim.toNat := hlo
     have hn : lo.toNat + 2048 ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
     show ConLecheX86.F2.Prove.F9.Uc.TopArgs (gx O S B σ g lo h) t.noMem
     unfold ConLecheX86.F2.Prove.F9.Uc.TopArgs
@@ -232,12 +233,13 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
       Nat.lt_of_le_of_lt hphi ConLecheX86.Prove.F9.IfaceWhole.fuelTop_lt⟩
   · obtain ⟨hsa, -, hea, hka⟩ := hAW hA'
     obtain ⟨-, -, -, -, -, k6, -⟩ := hka
-    have hW : WrOK S M.endB := hA'.1
+    have hW : RdOK S M.endB := hA'.1.1
+    have hWs : WrOK S 4096 := hA'.1.2.1
     have hbig : 8192 ≤ M.endB := Nat.le_trans (Nat.le_add_right 8192 _) hH8
     show ConLecheX86.F2.Prove.F9.Uc.TopAcc (gx O S B σ g lo h) t.noMem
     unfold ConLecheX86.F2.Prove.F9.Uc.TopAcc
-    refine ⟨hsa, hea, (RdOK.of_wr hW).sub 8192 _ hH8, (RdOK.of_wr hW).sub 56 8 (by omega),
-      hW.sub 532 4 (by omega), (RdOK.of_wr hW).sub 928 8 (by omega), ?_, hSA⟩
+    refine ⟨hsa, hea, hW.sub 8192 _ hH8, hW.sub 56 8 (by omega),
+      hWs.sub 532 4 (by omega), hW.sub 928 8 (by omega), ?_, hSA⟩
     show WrOK g.w.kept.wb (8 * ConLecheX86.Prove.Walk.aWords)
     rw [← hK.walkLen]
     exact k6
@@ -256,7 +258,7 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
     have hf' : f' ≤ g.phi := hf0
     have hst : st' = { σ.rs.store with res := st'.res } := ConLecheX86.F2.Compose.Bridge.KeptMark.mark_store hrun
     have hext : σ.rs.store.Ext st' := by
-      rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+      rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
     have hmA := resolve_ok σ h hrun
     obtain ⟨o', hog, hoc⟩ :=
       hO S B σ { σ with core := (CW L2).withStore σ.core st' } g.o ⟨hext, rfl, rfl, rfl⟩
@@ -267,22 +269,22 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
     have hgu := growsW_upd O σ g gen' aws' f' (hl'.trans hK.walkLen.symm)
     obtain ⟨-, c2, c3, c4, c5, c6, c7, c8, c9, c10, -, c12, c13, -, -, -, -, -⟩ := hgu
     have hhot : HotGeomW g.w.img img' := by
-      rw [hfw.1]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+      rw [hfw.1]; exact ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
     have hgrows : GrowsW O σ g σ' g' :=
       ⟨hext, c2, c3, c4, c5, c6, c7, c8, c9, c10, hfw.2.1, c12, c13, newAtW_refl O g, hog, hhot,
         fireNewW_of_off_eq O rfl, ConLecheX86.F2.Compose.Bridge.KeptMark.kpads_of_freshW hst hfw.2⟩
     have hPure : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ' g' := by
       have hPu := pureW_updM O M hP hl' hs' hf'
       obtain ⟨-, hAU, hphiU, hH8U, -⟩ := hPu
-      refine ⟨⟨hok', hT1, hE1, hH1, ?_, ?_⟩, ?_, hphiU, hH8U, tabsZeroOK_growsW O hgrows hP.2.2.2.2⟩
+      refine ⟨⟨hok', hT1, hE1, hH1, ?_, ?_⟩, ?_, hphiU, hH8U, tabsZeroOK_growsW O hgrows hP.2.2.2.2.1, hgrows.1.ctx.trans hP.2.2.2.2.2⟩
       · exact
           { krel := hK1.krel, t89 := hK1.t89, t11 := hK1.t11, side := hK1.side, leqvVals := hK1.leqvVals,
-            inst := hK1.inst, walkLen := hl', stamps := hs', lrel := hK1.lrel, lbound := hK1.lbound,
+            inst := hK1.inst, walkLen := hl', stamps := hs', lrel := hK1.lrel, lbound := hK1.lbound, hbound := hK1.hbound,
             lbvLen := hK1.lbvLen, lbvFit := hK1.lbvFit, lbvOK := hK1.lbvOK, geom := hK1.geom }
       · exact { hM1 with }
       · intro hacc
         obtain ⟨hsa, hta, hea, hka⟩ := hAU hacc
-        exact ⟨ConLecheX86.Prove.Store.StoreAcc2.of_geom hsa hfw.2.1 hhot, hta, hea, hka⟩
+        exact ⟨ConLecheX86.Prove.Store.StoreAcc2.of_geom hsa hfw.2.1 hhot.1 hhot.2, hta, hea, hka⟩
     refine entails_trans ?_ (sepExists_intro ())
     refine entails_trans ?_
       (sepExists_intro ((σ', g') :

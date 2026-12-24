@@ -1,13 +1,3 @@
-import ConLecheX86.Compose.Bridge.KeptDefs
-import ConLecheX86.Compose.LinkF8.Ct
-import ConLecheX86.Compose.LinkF8.CtCross
-import ConLecheX86.Compose.LinkF8.Cross11
-import ConLecheX86.Prove.Kept.ModelT12
-import ConLecheX86.Compose.Bridge.KeptLbv
-import ConLecheX86.Prove.View.Whole
-import ConLecheX86.Prove.View.LitView
-import ConLecheX86.Prove.F0.LayoutMap
-import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
 import ConLecheX86.F2.Compose.Bridge.KeptLbv
 import ConLecheX86.F2.Compose.Bridge.KeptWholeView
@@ -57,7 +47,8 @@ def keptTailNoLbvWM (M : LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.Ke
     ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne) ∗
     ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK) ∗
     ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) k.lsp ∗
-    ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗ ConLecheX86.F2.Prove.View.irTailW S k
+    ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗ ((S + 3840#64) ↦₆₄ k.irK48) ∗
+    ConLecheX86.F2.Prove.Kept.MemoTable.tblNoHome S k.mem
 
 omit [XHost] in
 theorem keptOKW_lbvM {M : LMap} {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {k : ConLecheX86.F2.Prove.View.KeptW}
@@ -93,7 +84,7 @@ def wholeKeptLbvM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaw
   acc := fun {_S B _k} ha => keptAccW_lbvM (B := B) ha
   back ws hk hl hok :=
     ⟨_, keptOKW_setLbvM hk ws hl hok, ConLecheX86.F2.Prove.View.keptGeomW_setLbv _ ws,
-      rfl, rfl, rfl, rfl, rfl, rfl, fun _ _ => rfl⟩
+      rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun _ _ => rfl⟩
 
 /-! ## The ties the types DO allow: field by field at the full map -/
 

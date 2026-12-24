@@ -201,13 +201,13 @@ macro_rules
   | `(tactic| dkY) => `(tactic| repeat' (first
       | with_reducible exact DKX.pure _
       | with_reducible exact DKX.fail _
-      | with_reducible dkY_known
-      | with_reducible assumption
-      | dkY_hyp
       | with_reducible (refine DKX.bind ?_ (fun _ => ?_))
       | dkY_let
       | with_reducible (refine DKX.ite ?_ ?_)
       | with_reducible (refine DKX.dite (fun _ => ?_) (fun _ => ?_))
+      | with_reducible dkY_known
+      | with_reducible assumption
+      | dkY_hyp
       | (dsimp -zeta only)
       | split))
 
@@ -222,7 +222,24 @@ theorem dkx_internE (v : NodeE) : DKX (@internE RState T.I v) := dkx_intern T _
 theorem dkx_internNNode (v : NodeN) : DKX (@internNNode RState T.I v) := dkx_intern T _
 theorem dkx_internS (x : String) : DKX (@Ind.internS RState T.I x) := dkx_intern T _
 theorem dkx_internBVarE (i : Nat) : DKX (@internBVarE RState T.I i) := dkx_intern T _
-theorem dkx_internFVarE (idx : Nat) (ty : Handle) : DKX (@internFVarE RState T.I idx ty) := dkx_intern T _
+theorem dkx_internFVarE (idx : Nat) (ty : Handle) : DKX (@internFVarE RState T.I idx ty) := by
+  intro σ r σ' h
+  unfold Ind.internFVarE at h
+  obtain ⟨st, σ1, h1, h2⟩ := dkA_bind_ok h
+  obtain ⟨e1, e2⟩ := dkA_getStore_ok T h1
+  subst e1; subst σ1
+  try dsimp only at h2
+  cases hfs : σ.store.mkFVar idx ty with
+  | none => rw [hfs] at h2; exact nomatch h2
+  | some q =>
+    rw [hfs] at h2
+    obtain ⟨a, st'⟩ := q
+    try dsimp only at h2
+    obtain ⟨u, σ2, h3, h4⟩ := dkA_bind_ok h2
+    have e2 := dkA_setStore_ok T h3
+    obtain ⟨-, e3⟩ := dkA_pure_ok h4
+    rw [e3, e2]
+    exact intern_extTop (ConLecheX86.Link.mkFVar_ok hfs).2
 theorem dkx_internSortE (u : Handle) : DKX (@internSortE RState T.I u) := dkx_intern T _
 theorem dkx_internConstE (n us : Handle) : DKX (@internConstE RState T.I n us) := dkx_intern T _
 theorem dkx_internAppE (f a : Handle) : DKX (@internAppE RState T.I f a) := dkx_intern T _

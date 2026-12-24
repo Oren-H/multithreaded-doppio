@@ -22,7 +22,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost MemRd)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open_if_ns ConLecheX86.F2.Model
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt u32At lpsWords)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt u32At lpsWords)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St DG Outer)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 open ConLecheX86.F2.Prove.F9.Arms.Whole (LpsLW lps_word_lt u32At_lt)
@@ -34,10 +34,10 @@ variable [XHost] {L2 : Lim2} (O : Outer L2)
 
 /-- **`lps_rd`** at `LpsLW`, over the map (the access fact is `IfaceWholeM.AccW M`; the proof does not use it). -/
 theorem lps_rd_W (M : LMap) (S B : BitVec 64) (d : DeclImg) (L : BitVec 64) (lps : List Handle)
-    (h : LpsLW S B d L lps) (_ : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B) (hD : DeclAcc S d) : RdOK L 4 := by
+    (h : LpsLW S B d L lps) (_ : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B) (hD : DeclRd S d) : RdOK L 4 := by
   obtain ⟨l, rfl, hA, hT⟩ := h
   have hl := lps_word_lt hA hT
-  exact (RdOK.of_wr hD.2.2).sub (8 * l) 4 (by omega)
+  exact (hD.2.2).sub (8 * l) 4 (by omega)
 
 /-- **`lps_cnt`** at `LpsLW`, over the map: the count word is BLOCK word `l`'s low half. -/
 theorem lps_cnt_W (M : LMap) (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) (L : BitVec 64)

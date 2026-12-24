@@ -44,7 +44,7 @@ namespace ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T ConLecheX86.Prove.F11.G4T.IbTargetMajorOf
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorOf (code)
 
 /-- The spine's arguments lie below any bound the head and the accumulator lie below. -/
 theorem appArgsAccS_lt {st : Store} (hwf : st.WF2) {B : Nat} : ∀ (N : Nat) {h : Handle} {acc r : List Handle},

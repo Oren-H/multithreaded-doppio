@@ -71,7 +71,7 @@ theorem viewE_tag {st : Store} {h : Handle} {E : Expr} (hd : st.decodeE h = some
     ∃ v, st.viewE? h = some v ∧ nodeTag v = exprTag E := by
   cases E with
   | bvar i => exact ⟨_, decodeE_bvar_inv hd, rfl⟩
-  | fvar idx T => obtain ⟨_, hv, _⟩ := decodeE_fvar_inv hd; exact ⟨_, hv, rfl⟩
+  | fvar idx T => obtain ⟨_, _, -, hv, _⟩ := decodeE_fvar_inv hd; exact ⟨_, hv, rfl⟩
   | sort u => obtain ⟨_, hv, _⟩ := decodeE_sort_inv hd; exact ⟨_, hv, rfl⟩
   | const n us => obtain ⟨_, _, hv, _⟩ := decodeE_const_inv hd; exact ⟨_, hv, rfl⟩
   | app F A => obtain ⟨_, _, hv, _⟩ := decodeE_app_inv hd; exact ⟨_, hv, rfl⟩
@@ -269,10 +269,18 @@ theorem isEagerReduceS_spec {st : Store} (hwf : st.WF) {er : Handle}
 
 /-! ## The leaf guard -/
 
-/-- Decode of a leaf list (index, annotation handle). -/
+/-- Decode of a leaf list (index, annotation handle): the number of a variable is read at its node. -/
 def decodeLeaves (st : Store) : List (Nat × Handle) → Option (List (Nat × Expr))
   | [] => some []
-  | (i, t) :: ls => opt2 (fun T Ls => (i, T) :: Ls) (st.decodeE t) (decodeLeaves st ls)
+  | (i, t) :: ls => opt2 (fun p Ls => p :: Ls)
+      (opt2 (fun h T => (numIn st.ctx h i, T)) st.index[Node.e (.fvar i t)]? (st.decodeE t)) (decodeLeaves st ls)
+
+theorem decodeLeaves_cons {st : Store} {i t : Nat} {ls : List (Nat × Handle)} {L : List (Nat × Expr)} (h : decodeLeaves st ((i, t) :: ls) = some L) :
+    ∃ h T L', st.index[Node.e (.fvar i t)]? = some h ∧ st.decodeE t = some T ∧ decodeLeaves st ls = some L' ∧ L = (numIn st.ctx h i, T) :: L' := by
+  unfold decodeLeaves at h
+  obtain ⟨p, L', h1, h2, rfl⟩ := opt2_eq_some.1 h
+  obtain ⟨g, T, h3, h4, rfl⟩ := opt2_eq_some.1 h1
+  exact ⟨g, T, L', h3, h4, h2, rfl⟩
 
 theorem decodeLeaves_append {st : Store} :
     ∀ {l₁ l₂ : List (Nat × Handle)} {L₁ L₂ : List (Nat × Expr)}, decodeLeaves st l₁ = some L₁ →
@@ -280,10 +288,9 @@ theorem decodeLeaves_append {st : Store} :
   | [], l₂, L₁, L₂, h₁, h₂ => by
     simp only [decodeLeaves, Option.some.injEq] at h₁; subst h₁; simpa using h₂
   | (i, t) :: l₁, l₂, L₁, L₂, h₁, h₂ => by
-    unfold decodeLeaves at h₁
-    obtain ⟨T, L₁', ht, h₁', rfl⟩ := opt2_eq_some.1 h₁
+    obtain ⟨g, T, L₁', h3, ht, h₁', rfl⟩ := decodeLeaves_cons h₁
     simp only [List.cons_append, decodeLeaves]
-    exact opt2_eq_some.2 ⟨T, _, ht, decodeLeaves_append h₁' h₂, rfl⟩
+    exact opt2_eq_some.2 ⟨_, _, opt2_eq_some.2 ⟨g, T, h3, ht, rfl⟩, decodeLeaves_append h₁' h₂, rfl⟩
 
 theorem fvarLeaves_of_hasFvar_false : ∀ (E : Expr), E.hasFvar = false → E.fvarLeaves = [] := by
   intro E
@@ -302,10 +309,10 @@ theorem fvarLeavesS_spec {st : Store} (hwf : st.WF) :
     · rename_i hc
       have : (Expr.fvar idx T).hasFvar = false := by rw [← hasFV_spec hwf hd]; simpa using hc
       simp [Expr.hasFvar] at this
-    · obtain ⟨ty, hv, hlt, hty⟩ := decodeE_fvar_inv hd
+    · obtain ⟨i, ty, rfl, hv, hlt, hty⟩ := decodeE_fvar_inv hd
       obtain ⟨ls, hl, hdl⟩ := ih ty hty
-      refine ⟨(idx, ty) :: ls, by simp only [hv, dif_pos hlt, hl, Option.map_some], ?_⟩
-      simp only [decodeLeaves, hty, hdl, opt2, Expr.fvarLeaves]
+      refine ⟨(i, ty) :: ls, by simp only [hv, dif_pos hlt, hl, Option.map_some], ?_⟩
+      simp only [decodeLeaves, (hwf.index _ h).mpr (node?_of_viewE hv), hty, hdl, opt2, Expr.fvarLeaves]
   | app F A ihf iha =>
     intro h hd
     rw [fvarLeavesS]
@@ -380,21 +387,31 @@ theorem fvarLeavesS_spec {st : Store} (hwf : st.WF) :
         exact absurd (by rw [hasFV_spec hwf hX, hfx]; rfl) hc
     exact hf _ hd (by simp [Expr.hasFvar])
 
-/-- Leaf membership on handles is leaf membership on the decoded pairs (L-HC). -/
-theorem leaves_contains {st : Store} (hwf : st.WF) {i : Nat} {t : Handle} {T : Expr}
+/-- Leaf membership on handles is leaf membership on the decoded pairs. -/
+theorem leaves_contains {st : Store} (hwf : st.WF) {i : Nat} {t h : Handle} {T : Expr} (hi : st.index[Node.e (.fvar i t)]? = some h)
     (ht : st.decodeE t = some T) :
     ∀ {bl : List (Nat × Handle)} {BL : List (Nat × Expr)}, decodeLeaves st bl = some BL →
-    bl.contains (i, t) = BL.contains (i, T)
+    bl.contains (i, t) = BL.contains (numIn st.ctx h i, T)
   | [], BL, hb => by simp only [decodeLeaves, Option.some.injEq] at hb; subst hb; rfl
   | (j, u) :: bl, BL, hb => by
-    unfold decodeLeaves at hb
-    obtain ⟨U, BL', hu, hb', rfl⟩ := opt2_eq_some.1 hb
-    simp only [List.contains_cons, leaves_contains hwf ht hb']
+    obtain ⟨g, U, BL', hj, hu, hb', rfl⟩ := decodeLeaves_cons hb
+    simp only [List.contains_cons, leaves_contains hwf hi ht hb']
     congr 1
     rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq, Prod.mk.injEq, Prod.mk.injEq]
     constructor
-    · rintro ⟨rfl, rfl⟩; rw [ht] at hu; exact ⟨rfl, Option.some.inj hu⟩
-    · rintro ⟨rfl, rfl⟩; exact ⟨rfl, decodeE_inj hwf ht hu⟩
+    · rintro ⟨rfl, rfl⟩
+      rw [hi] at hj; rw [ht] at hu
+      obtain rfl := Option.some.inj hj
+      exact ⟨rfl, Option.some.inj hu⟩
+    · rintro ⟨h1, rfl⟩
+      obtain rfl := decodeE_inj hwf ht hu
+      have v1 := viewE_of_node ((hwf.index _ h).mp hi)
+      have v2 := viewE_of_node ((hwf.index _ g).mp hj)
+      rcases numIn_inj (viewE_pos hwf v1) (viewE_pos hwf v2) h1 with ⟨-, rfl⟩ | ⟨-, -, rfl⟩
+      · exact ⟨rfl, rfl⟩
+      · rw [v1] at v2
+        simp only [Option.some.injEq, NodeE.fvar.injEq] at v2
+        exact ⟨v2.1, rfl⟩
 
 theorem leaves_all {st : Store} (hwf : st.WF) {bl : List (Nat × Handle)}
     {BL : List (Nat × Expr)} (hb : decodeLeaves st bl = some BL) :
@@ -402,9 +419,8 @@ theorem leaves_all {st : Store} (hwf : st.WF) {bl : List (Nat × Handle)}
     (fl.all fun l => bl.contains l) = (FL.all fun l => BL.contains l)
   | [], FL, hf => by simp only [decodeLeaves, Option.some.injEq] at hf; subst hf; rfl
   | (i, t) :: fl, FL, hf => by
-    unfold decodeLeaves at hf
-    obtain ⟨T, FL', ht, hf', rfl⟩ := opt2_eq_some.1 hf
-    simp only [List.all_cons, leaves_contains hwf ht hb, leaves_all hwf hb hf']
+    obtain ⟨g, T, FL', hi, ht, hf', rfl⟩ := decodeLeaves_cons hf
+    simp only [List.all_cons, leaves_contains hwf hi ht hb, leaves_all hwf hb hf']
 
 /-- **`leafGuardS` is con-leche's `Expr.leafGuard`** (never gives up on a well-formed store). -/
 theorem leafGuardS_spec {st : Store} (hwf : st.WF) {fab base : Handle} {FAB BASE : Expr}

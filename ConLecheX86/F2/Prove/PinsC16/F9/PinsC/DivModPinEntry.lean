@@ -41,7 +41,7 @@ open ConLecheX86.Model.NatPins
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt)
 open ConLecheX86.Prove.F9.Pin (PinsOK)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin
@@ -367,7 +367,7 @@ theorem r_entry_of (hWE : WholeEntryS A) : (cuts A T W x cv v hh (NatOpTblCells 
   have hW := hWE hL hGS x x1 ⟨x.S, x.d, x.a.k, cv, v, hh⟩ rfl rfl rfl hst1 hfv1 hrep1
     hrep1.img.wf2 hnn htn hdN (List.mem_of_getElem? hfN) hb1 (dec_BI_N_EQ hrep1.pins) hfE
     (dec_BI_N_BOOL_TRUE hrep1.pins) hsT1 (dec_BI_N_BOOL_FALSE hrep1.pins) hsF1 (dec_BI_BOOL hrep1.pins)
-  have hcert := dec_certArea hrep5.pins (cert_area hfN)
+  have hcert := dec_certArea hrep5.pins hrep5.closed (cert_area hfN)
   have hslotc : hslot x5.hs (800 + 16 * f) = (divModCertStmts N).length := hcert.2.1
   have hnsw : x5.hs.getD (800 + 16 * f) 0#32 = BitVec.ofNat 32 (divModCertStmts N).length := by
     apply BitVec.eq_of_toNat_eq

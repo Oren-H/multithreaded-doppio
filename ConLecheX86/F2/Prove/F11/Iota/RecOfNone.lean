@@ -38,7 +38,6 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.Store.MkApp2
 import ConLecheX86.F2.Prove.Store.MkApp2Code
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
@@ -53,30 +52,12 @@ open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
-open ConLecheX86.Prove.F11.Drv.ConsRecsBare (words_region)
 
 namespace ConLecheX86.F2.Prove.F11.Iota.RecOfNone
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Iota
 
 open ConLecheX86.F2.Prove.F11.Iota.RecOf
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Iota
-
-theorem room_give_back {S rb rt rt' rl : BitVec 64} {ws : List (BitVec 64)}
-    (hlen : rt'.toNat = rt.toNat + 8 * ws.length) (hle : rt'.toNat ≤ rl.toNat) :
-    (((S + 936#64) ↦₆₄ rb) ∗ ((S + 944#64) ↦₆₄ rt) ∗ ((S + 952#64) ↦₆₄ rl) ∗
-        ((rt ↦₆₄* ws) ∗ memRegion rt' (rl.toNat - rt'.toNat))) ⊢ IbRoom S rb rt rl := by
-  have hrl := rl.isLt
-  have hrt' := rt'.isLt
-  have e1 : rl.toNat - rt.toNat = 8 * ws.length + (rl.toNat - rt'.toNat) := by omega
-  have e2 : rt + BitVec.ofNat 64 (8 * ws.length) = rt' := by
-    apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  show _ ⊢ ((S + 936#64) ↦₆₄ rb) ∗ ((S + 944#64) ↦₆₄ rt) ∗ ((S + 952#64) ↦₆₄ rl) ∗
-    memRegion rt (rl.toNat - rt.toNat)
-  rw [e1, memRegion_split rt (8 * ws.length) (rl.toNat - rt'.toNat) (by omega), e2]
-  exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
-    (sepConj_mono_left (words_region rt ws (by omega)))))
 
 variable (T : TierI)
 

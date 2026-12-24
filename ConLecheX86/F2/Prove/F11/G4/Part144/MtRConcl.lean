@@ -49,7 +49,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
-open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC inferC defeqC
+open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 
 namespace ConLecheX86.F2.Prove.F11.G4.Part144.Mt
@@ -58,7 +58,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConL
 
 open ConLecheX86.Prove.F11.Dread ConLecheX86.Prove.F11.WalkPureAux
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.Prove.F11.G4.P6 hiding mtC pbC
+open ConLecheX86.Prove.F11.G4.P6
 open_if_ns ConLecheX86.F2.Prove.F11.G4.P6
 open ConLecheX86.Prove.F11.G4T.MinorSlot (RdRO RdFits)
 
@@ -218,7 +218,7 @@ namespace ConLecheX86.F2.Prove.F11.G4.Part144.MinorTy
 open_if_ns ConLecheX86.Prove.F11.G4.Part144.MinorTy
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.Part144 ConLecheX86.Prove.F11.G4.Part144.MinorTy
 
-open ConLecheX86.Prove.F11.G4.P6 hiding mtC pbC
+open ConLecheX86.Prove.F11.G4.P6
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4 ConLecheX86.F2.Prove.F11.G4.P6
 open ConLecheX86.F2.Prove.F11.G4.Part144.Mt
 

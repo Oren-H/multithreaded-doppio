@@ -1,11 +1,11 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.Lvl.LeqFacts
-import ConLecheX86Text.Lvl1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.Prove.Lvl.LeqSplit
 import ConLecheX86.F2.Prove.Lvl.LeqExit
 import ConLecheX86.F2.Prove.Lvl.LeqFacts
+import ConLecheX86.F2.Prove.Lvl.FormC
+import ConLecheX86.F2.Prove.Lvl.SimpRoom
 
 open Kraken.X64
 
@@ -180,6 +180,25 @@ theorem leq_tail {V : Tables2} {x : LArgs V} {R : SepProp} {ra : Int64} {t s2 : 
       exact ⟨k1.trans j1, k2.trans j2, k3.trans j3, k4.trans j4⟩
   · exact Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans he h14 h15 hkept, hm⟩
 
+/-! ## `lvl_leq`: a return with a form's answer -/
+
+theorem leq_out {V : Tables2} {x : LArgs V} {R : SepProp} {ra : Int64} {t st : MachineData} {o : Option Bool}
+    {σ' : RState} {img' : StoreImg2} {vi' : V.Img}
+    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
+    (hrun : leqLHF2 t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat x.σ = .ok (o, σ'))
+    (hres : st.regs.rax.toBitVec.toNat = ocode o) (hpost : LPost V t.regs.r14.toBitVec x.σ σ' x.img img' vi')
+    (hm : st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
+      ((LCells V t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi' x.lim ∗
+        memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) :
+    (leqC V).Outcome 0 x R ra t ⟨st, ra⟩ := by
+  refine Or.inl ⟨rfl, ⟨by rw [hrsp]; rfl, hdf, hsaved, sysv_ret_mem (by decide) ?_⟩, hkept, trivial⟩
+  rw [memRegion_zero, emp_sepConj]
+  simp only [leqC, lvC, MachineData.noMem]
+  exact Satisfies.mono (sepConj_mono_right (sepConj_mono_left
+    (fn_close3 (C := fun σ' img' vi' => LCells V t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi' x.lim ∗
+      memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) σ' img' vi' ⟨o, hrun, hres, hpost⟩))) hm
+
 /-! ## `lvl_leq`: the one region -/
 
 inductive WCut | entry
@@ -199,7 +218,8 @@ def wcuts (V : Tables2) (x : LArgs V) (R : SepProp) (ra : Int64) (t : MachineDat
 
 set_option maxHeartbeats 4000000 in
 theorem w_entry {k : Nat} (hk : XInfixAt b_leq k) {V : Tables2}
-    (hsimp : (simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
+    (hsimp : (SimpRoom.simpRC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
+    (hform : FormC.LvlFormC)
     (hsplit : (splitC V).Meets 0 (Kraken.Labels.label! "lvl_leq_split"))
     (x : LArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
     (wcuts V x R ra t).Region ((leqC V).Outcome 0 x R ra t) .entry := by
@@ -231,16 +251,16 @@ theorem w_entry {k : Nat} (hk : XInfixAt b_leq k) {V : Tables2}
   xcallHe hsimp with (⟨x.σ, x.img, x.vi, x.lo, x.lim⟩ : LArgs V) (frame := Fs1)
   case hd => decide
   case hmem =>
-    simp only [simpC, lvC, LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    simp only [SimpRoom.simpRC, simpC, lvC, LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [memRegion_zero, show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
     xent
   case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
   case hdf => exact hdf
   case hargs =>
-    simp only [simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    simp only [SimpRoom.simpRC, simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     exact ⟨hok, hvok, hls, hslack, hlo32, hu32, by rw [hlu]; rfl⟩
   case hacc =>
-    simp only [simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    simp only [SimpRoom.simpRC, simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     exact ⟨hsacc, hvacc, hsa32⟩
   case hstk => exact hst32
   case hend =>
@@ -265,16 +285,16 @@ theorem w_entry {k : Nat} (hk : XInfixAt b_leq k) {V : Tables2}
     xcallHe hsimp with (⟨σ₁, img₁, vi₁, x.lo, x.lim⟩ : LArgs V) (frame := Fs2)
     case hd => decide
     case hmem =>
-      simp only [simpC, lvC, LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [SimpRoom.simpRC, simpC, lvC, LCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [memRegion_zero, show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
       xent
     case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
     case hdf => first | rfl | exact hdf
     case hargs =>
-      simp only [simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [SimpRoom.simpRC, simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       exact ⟨hlp1.imgOK, hlp1.tabs, hlp1.ls, hslack, hlo32, hv32, by rw [hlv1]; rfl⟩
     case hacc =>
-      simp only [simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [SimpRoom.simpRC, simpC, lvC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       exact ⟨hsacc1, hlp1.tacc, hsa32⟩
     case hstk => exact hst32
     case hend =>
@@ -283,7 +303,7 @@ theorem w_entry {k : Nat} (hk : XInfixAt b_leq k) {V : Tables2}
       exact Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends h14 h15 hkept,
         ConLecheX86.Prove.Lvl.Zeroness.any_of (by xent) hm'⟩))
     case hret =>
-      intro s₂ _
+      intro s₂ hroom
       refine fn_wpS_open3 (fun σ₂ img₂ vi₂ hφ => ?_)
       obtain ⟨v', hrun2, ⟨hrax2, l2, hdl2, hdv'⟩, hlp2⟩ := hφ
       simp only [callEntry, afterCall, Reg64s.get64, Reg64s.set64] at hrun2 hrax2 hdl2 hlp2
@@ -294,32 +314,131 @@ theorem w_entry {k : Nat} (hk : XInfixAt b_leq k) {V : Tables2}
         fn_zext_eq (by omega)
       have hsacc2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img₂ := hlp2.acc hsacc1
       have hdu2 : σ₂.store.decodeL u' = some (Level.simplify l1) := decodeL_ext hlp2.ext hdu'
+      have hbig : x.lo.toNat + 331776 ≤ (s.regs.rsp.toBitVec - 24#64 - 8).toNat := Nat.le_trans hslack hroom
+      have hrB2 : RdOK s.regs.r15.toBitVec (4 * img₂.us.length) := hsacc2.2.1
+      have hf : formAtLH σ₂.store u' v' = Level.form (Level.simplify l1) (Level.simplify l2) := by
+        unfold formAtLH; rw [hdu2, hdv']
+      simp only [StoreCells2, sepConj_assoc]
       xrun hk
       simp only [hz1, hz2]
-      refine exit_runs (fun m hm => ?_)
-      refine Contract.Meets.use hsplit (x := (⟨σ₂, img₂, vi₂, x.lo, x.lim⟩ : LArgs V)) (R := R) (ra := ra)
-        ?_ ?_ ?_ ?_ ?_
-      · refine fn_call0_sat hal rfl ?_
-        simp only [splitC, lvC, LCells, MachineData.noMem]
-        rw [fn_split32 (by omega)]
-        xsep hm
-      · simp only [splitC, lvC, MachineData.noMem]
-        refine ⟨hlp2.imgOK, hlp2.tabs, hlp2.ls, hslack, by omega, ⟨by omega, by rw [hrax1, hdu2]; rfl⟩,
-          ⟨by omega, by rw [hrax2, hdv']; rfl⟩⟩
-      · exact ⟨hsacc2, hlp2.tacc, hsa⟩
-      · exact hstk
-      · intro st hst
-        rw [← hO]
-        refine Eventually.done _ (Or.inl (leq_tail (h := hst) ?_ ?_ ?_ ?_ ?_))
-        · exact hsp
-        · exact ⟨hbx, hbp, h12, h13, h14, h15⟩
-        · exact hkept
+      xcallHe hform.flat with (⟨s.regs.r15.toBitVec, σ₂.store, img₂.us, x.lo, u', Level.simplify l1, v', Level.simplify l2⟩ : Flat.Args)
+        (frame := Ff)
+      case hd => decide
+      case hmem =>
+        simp only [FormC.formC, Flat.Cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+        rw [memRegion_zero, show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
+        xent
+      case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+      case hdf => first | rfl | exact hdf
+      case hargs =>
+        simp only [FormC.formC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+        exact ⟨trivial, hrax1, hrax2, hlp2.imgOK.wf2, hlp2.imgOK.arena, hdu2, hdv', by omega⟩
+      case hacc =>
+        simp only [FormC.formC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+        exact ⟨hrB2, hsa32⟩
+      case hstk => exact hst32
+      case hend =>
+        intro ra' a' s'' hends
+        exact hends.elim
+      case hret =>
+        intro s₃ hraxf
+        simp only [FormC.formC] at hraxf
+        simp only [FormC.formC, Flat.Cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero, sepConj_assoc]
+        rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
+        have hfl := FormC.flat_le (Level.simplify l1) (Level.simplify l2)
+        have hnl := FormC.nf_le (Level.simplify l1) (Level.simplify l2)
+        simp only [afterCall] at hraxf
+        have hlp12 := h14 ▸ hlp1.trans hlp2
+        have hout : ∀ (c : Nat), formAtLH σ₂.store u' v' = c → c ≠ 0 → leqLHF2 t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat x.σ = .ok (some (c % 2 == 1), σ₂) := by
+          intro c hc h0
+          subst hc
+          rw [← hdi, ← hsi]; exact leq_form hrun1 hrun2 h0
+        xrun hk
         rotate_left
-        · exact h14 ▸ hlp1.trans hlp2
-        rw [← hdi, ← hsi, leq_eq, rm_bind_ok hrun1]
-        show (simplifyLHF2 s.regs.rsi.toBitVec.toNat >>= fun v' => leqSplitLHF2 Level.splitFuel u' v') σ₁ = _
-        rw [rm_bind_ok hrun2]
-        simp only [fn_fuel_lit, hrax1, hrax2]
+        ·
+          xend
+          rw [← hO]
+          have h0 := FormC.t_pos hraxf ‹(BitVec.setWidth 32 s₃.regs.rax.toBitVec == 0#32) = false›
+          refine leq_out (σ' := σ₂) (img' := img₂) (vi' := vi₂) ?_ ?_ ?_ hkept
+            (hout _ (hf.trans (FormC.form_flat h0)) h0) ?_ hlp12 ?_
+          · show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]
+          · rfl
+          · exact ⟨hbx, hbp, h12, h13, h14, h15⟩
+          · exact (FormC.t_bit hfl hraxf).trans (FormC.ocode_some _).symm
+          · show m ⊨ _
+            simp only [LCells, StoreCells2, sepConj_assoc]
+            rw [← hsp, ← h14, ← h15, fn_split32 (by omega)]
+            xsep hm
+        ·
+          have h0 := FormC.t_zero hfl hraxf ‹BitVec.setWidth 32 s₃.regs.rax.toBitVec = 0#32›
+          have hf' := hf.trans (FormC.form_nf h0)
+          simp only [hz1, hz2]
+          xcallHe hform.nf with (⟨s.regs.r15.toBitVec, σ₂.store, img₂.us, x.lo, u', Level.simplify l1, v', Level.simplify l2⟩ : Flat.Args)
+            (frame := Fn)
+          case hd => decide
+          case hmem =>
+            simp only [FormC.formC, Flat.Cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+            rw [memRegion_zero, show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
+            xent
+          case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+          case hdf => first | rfl | exact hdf
+          case hargs =>
+            simp only [FormC.formC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+            exact ⟨trivial, hrax1, hrax2, hlp2.imgOK.wf2, hlp2.imgOK.arena, hdu2, hdv', by unfold FormC.nfNeed; omega⟩
+          case hacc =>
+            simp only [FormC.formC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+            exact ⟨hrB2, hsa32⟩
+          case hstk => exact hst32
+          case hend =>
+            intro ra' a' s'' hends
+            exact hends.elim
+          case hret =>
+            intro s₄ hraxn
+            simp only [FormC.formC] at hraxn
+            simp only [FormC.formC, Flat.Cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero, sepConj_assoc]
+            rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
+            simp only [afterCall] at hraxn
+            xrun hk
+            rotate_left
+            ·
+              xend
+              rw [← hO]
+              have h0 := FormC.t_pos hraxn ‹(BitVec.setWidth 32 s₄.regs.rax.toBitVec == 0#32) = false›
+              refine leq_out (σ' := σ₂) (img' := img₂) (vi' := vi₂) ?_ ?_ ?_ hkept
+                (hout _ hf' h0) ?_ hlp12 ?_
+              · show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]
+              · rfl
+              · exact ⟨hbx, hbp, h12, h13, h14, h15⟩
+              · exact (FormC.t_bit hnl hraxn).trans (FormC.ocode_some _).symm
+              · show m ⊨ _
+                simp only [LCells, StoreCells2, sepConj_assoc]
+                rw [← hsp, ← h14, ← h15, fn_split32 (by omega)]
+                xsep hm
+            ·
+              have h1 := FormC.t_zero hnl hraxn ‹BitVec.setWidth 32 s₄.regs.rax.toBitVec = 0#32›
+              simp only [hz1, hz2]
+              refine exit_runs (fun m hm => ?_)
+              refine Contract.Meets.use hsplit (x := (⟨σ₂, img₂, vi₂, x.lo, x.lim⟩ : LArgs V)) (R := R) (ra := ra)
+                ?_ ?_ ?_ ?_ ?_
+              · refine fn_call0_sat hal rfl ?_
+                simp only [splitC, lvC, LCells, StoreCells2, MachineData.noMem, sepConj_assoc]
+                rw [fn_split32 (by omega)]
+                xsep hm
+              · simp only [splitC, lvC, MachineData.noMem]
+                refine ⟨hlp2.imgOK, hlp2.tabs, hlp2.ls, hslack, by omega, ⟨by omega, by rw [hrax1, hdu2]; rfl⟩,
+                  ⟨by omega, by rw [hrax2, hdv']; rfl⟩⟩
+              · exact ⟨hsacc2, hlp2.tacc, hsa⟩
+              · exact hstk
+              · intro st hst
+                rw [← hO]
+                refine Eventually.done _ (Or.inl (leq_tail (h := hst) ?_ ?_ ?_ ?_ ?_))
+                · exact hsp
+                · exact ⟨hbx, hbp, h12, h13, h14, h15⟩
+                · exact hkept
+                rotate_left
+                · exact hlp12
+                rw [← hdi, ← hsi, leq_noform hrun1 hrun2 (hf'.trans h1)]
+                simp only [fn_fuel_lit, hrax1, hrax2]
 
 theorem bleq_at {k : Nat} (hk : XInfixAt code k) : XInfixAt b_leq k := by
   unfold code at hk
@@ -328,32 +447,16 @@ theorem bleq_at {k : Nat} (hk : XInfixAt code k) : XInfixAt b_leq k := by
 
 /-- **`lvl_leq` meets `leqC`** (the code), given `lvl_simplify`'s and `lvl_leq_split`'s contracts. -/
 theorem leq_meets_code {k : Nat} (hk : XInfixAt code k) {V : Tables2}
-    (hsimp : (simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
+    (hsimp : (SimpRoom.simpRC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
+    (hform : FormC.LvlFormC)
     (hsplit : (splitC V).Meets 0 (Kraken.Labels.label! "lvl_leq_split")) :
     (leqC V).Meets 0 (Kraken.Labels.label! "lvl_leq") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by decide) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
-  exact (wcuts V x R ra t).runs_label (fun | .entry => w_entry (bleq_at hk) hsimp hsplit x R ra t) .entry rfl
+  exact (wcuts V x R ra t).runs_label (fun | .entry => w_entry (bleq_at hk) hsimp hform hsplit x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk, rfl, rfl⟩ hmem
 
 /-! ## The forms over the pinned text -/
-
-theorem code_at {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_leq k) : XInfixAt code k :=
-  code_eq_text ▸ hk
-
-/-- **`lvl_leq_core` meets `leqCoreC`**, for the code read from the pinned text of `lvl_leq.s`, given the
-regions of its cut table. -/
-theorem lvl_leq_core_meets_of {k : Nat} (_hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_leq k) {V : Tables2}
-    (hreg : Regions V) : (leqCoreC V).Meets 0 (Kraken.Labels.label! "lvl_leq_core") :=
-  core_meets hreg
-
-/-- **`lvl_leq` meets `leqC`**, for the code read from the pinned text, given `lvl_simplify`'s and `lvl_leq_split`'s
-contracts. -/
-theorem lvl_leq_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_leq k) {V : Tables2}
-    (hsimp : (simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
-    (hsplit : (splitC V).Meets 0 (Kraken.Labels.label! "lvl_leq_split")) :
-    (leqC V).Meets 0 (Kraken.Labels.label! "lvl_leq") :=
-  leq_meets_code (code_at hk) hsimp hsplit
 
 end ConLecheX86.F2.Prove.Lvl.Leq

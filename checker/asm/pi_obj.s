@@ -57,9 +57,16 @@ pi_obj__member:
         callq   pi_objlist
         jmp     pi_obj__after
 pi_obj__natlist:
+        movzbl  23(%rax), %edx
         callq   pi_natlist
         jmp     pi_obj__after
 pi_obj__nat:
+        movzbl  23(%rax), %esi
+        testl   %esi, %esi
+        je      pi_obj__num
+        callq   ps_id
+        jmp     pi_obj__store
+pi_obj__num:
         callq   ps_nat
         jmp     pi_obj__store
 pi_obj__bool:

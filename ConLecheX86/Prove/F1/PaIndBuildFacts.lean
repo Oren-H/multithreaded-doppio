@@ -1,4 +1,6 @@
 import ConLecheX86.Prove.F1.LpsFacts
+import ConLecheX86.F2.Prove.F1.OwnRec
+import ConLecheX86.Prove.F1.Mixed
 import ConLecheX86.Prove.F1.PaPush
 import ConLecheX86.Prove.F1.Blocks
 
@@ -8,7 +10,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.Exit
-open ConLecheX86.Prove.F1 (end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
+open ConLecheX86.Prove.F1 (Bnd Look lpCv lpTy lpCt lpRc end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
   OptBoolAt flagsMask)
 
 namespace ConLecheX86.Prove.F1.PaIndBuild
@@ -254,37 +256,34 @@ pa_ind_build__push:
 def code : Program := b_entry ++ b_sum ++ b_room ++ b_ty ++ b_tyw0 ++ b_ct0 ++ b_ct ++ b_rc0 ++ b_rc ++ b_ru ++
   b_rcn ++ b_decl ++ b_empty ++ b_push
 
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Pa1.fn.pa_ind_build := by rfl
-
-/-! ## The model's members -/
-
 /-- A TYPE member (`indBlockH`'s first map). -/
-def tyInfo (p : PState) (t : IndTypeRec) : Except Exit CInfoH := do
-  pure (CInfoH.indInfo (← cvH p t.cv) { flags := t.flags })
+def tyInfo (p : PState) (w : Nat → Nat) (t : IndTypeRec) : Except Exit CInfoH := do
+  pure (CInfoH.indInfo (← cvH p (lpCv w t.cv)) { flags := t.flags })
 
 /-- A CTOR member, with its type's name (`indBlockH`'s second map). -/
-def ctInfo (p : PState) : IndCtorRec × Handle → Except Exit CInfoH := fun (c, T) => do
-  pure (CInfoH.ctorInfo (← cvH p c.cv) c.numParams c.numFields T)
+def ctInfo (p : PState) (w : Nat → Nat) : IndCtorRec × Handle → Except Exit CInfoH := fun (c, T) => do
+  pure (CInfoH.ctorInfo (← cvH p (lpCv w c.cv)) c.numParams c.numFields T)
 
 /-- A rule of a recursor. -/
 def ruInfo (p : PState) (ru : RuleRec) : Except Exit RecRuleH := do
   pure (RecRuleH.mk (← lk p.names ru.ctor) ru.nfields .plain (← lk p.exprs ru.rhs))
 
 /-- A REC member (`indBlockH`'s third map). -/
-def rcInfo (p : PState) (r : IndRecRec) : Except Exit CInfoH := do
+def rcInfo (p : PState) (w : Nat → Nat) (r : IndRecRec) : Except Exit CInfoH := do
   let rules ← r.rules.mapM (ruInfo p)
-  pure (CInfoH.recInfo (← cvH p r.cv)
+  pure (CInfoH.recInfo (← cvH p (lpCv w r.cv))
     (r.numParams + r.numMotives + r.numMinors + r.numIndices)
     (r.numParams + r.numMotives + r.numMinors) r.k rules)
 
-theorem indBlockH_eq (p : PState) (tys : List IndTypeRec) (cts : List (IndCtorRec × Handle))
+theorem indBlockH_eq (p : PState) (w : Nat → Nat) (tys : List IndTypeRec) (cts : List (IndCtorRec × Handle))
     (rcs : List IndRecRec) (nPd : Nat) :
-    indBlockH p tys cts rcs nPd = (do
-      let types ← tys.mapM (tyInfo p)
-      let ctors ← cts.mapM (ctInfo p)
-      let recs ← rcs.mapM (rcInfo p)
-      return .indDecl (types ++ ctors ++ recs) nPd) := rfl
+    indBlockH p (tys.map (lpTy w)) (cts.map fun q => (lpCt w q.1, q.2)) (rcs.map (lpRc w)) nPd = (do
+      let types ← tys.mapM (tyInfo p w)
+      let ctors ← cts.mapM (ctInfo p w)
+      let recs ← rcs.mapM (rcInfo p w)
+      return .indDecl (types ++ ctors ++ recs) nPd) := by
+  simp only [indBlockH, List.mapM_map]
+  rfl
 
 /-- validateIndH's `nPd`: the first type's numParams, 0 without a type. -/
 def nPdOf (tys : List IndTypeRec) : Nat := (tys.map (·.numParams)).head?.getD 0
@@ -330,6 +329,8 @@ structure Args where
   cts : List IndCtorRec
   rcs : List IndRecRec
   ord : List (IndCtorRec × Handle)
+  /-- a name id's place (the stream's renumbering before the line) -/
+  w : Nat → Nat
 
 /-- ORD as `pi_validate`'s post leaves it: entry `k` = the CTOR block of `ord[k]` and the index of
 its type, whose name word is `ord[k]`'s second part. -/
@@ -361,22 +362,24 @@ structure InOK (x : Args) : Prop where
   lb64 : x.lb.toNat + 8 * x.LW.length < 2 ^ 64
   ub64 : x.ub.toNat + 8 * x.UW.length < 2 ^ 64
   ob64 : x.ob.toNat + 8 * x.OW.length < 2 ^ 64
-  names : MapOK x.p.names x.m.nm x.m.nn x.m.cap
-  exprs : MapOK x.p.exprs x.m.ex x.m.ne x.m.cap
+  names : Look x.p.names x.w x.m.nm.cells x.m.cap
+  /-- a handle is a word -/
+  names32 : ∀ (k h : Nat), x.p.names[k]? = some h → h < 2 ^ 32
+  exprs32 : ∀ (k h : Nat), x.p.exprs[k]? = some h → h < 2 ^ 32
   cap32 : x.m.cap ≤ 2 ^ 32
-  nn0 : 0 < x.p.names.size
+  cap0 : 0 < x.m.cap
   decls : DeclsOK x.ds x.d
   bb64 : x.d.bb.toNat + 8 * x.d.bcap < 2 ^ 64
+  tab : x.m.tab.OK
 
-/-- The result: the block of `indBlockH` and its record pushed; the areas' places and capacities unchanged. -/
+/-- The result: the block of `indBlockH` and its record pushed; the areas' places and capacities unchanged; what the names bits of the records say stays. -/
 def BuildOK (x : Args) (d' : DeclImg) : Prop :=
-  ∃ dh, indBlockH x.p x.tys x.ord x.rcs (nPdOf x.tys) = .ok dh ∧ DeclsOK (x.ds.push dh) d' ∧
-    d'.db = x.d.db ∧ d'.cap = x.d.cap ∧ d'.bb = x.d.bb ∧ d'.bcap = x.d.bcap
+  ∃ dh, indBlockH x.p (x.tys.map (lpTy x.w)) (x.ord.map fun q => (lpCt x.w q.1, q.2)) (x.rcs.map (lpRc x.w)) (nPdOf x.tys) = .ok dh ∧ DeclsOK (x.ds.push dh) d' ∧
+    d'.db = x.d.db ∧ d'.cap = x.d.cap ∧ d'.bb = x.d.bb ∧ d'.bcap = x.d.bcap ∧ ∀ st, ConLecheX86.F2.Prove.F1.Masks.OwnW st x.d → ConLecheX86.F2.Prove.F1.Masks.OwnW st d'
 
-/-- The buffers the function reads (LREC at `L`, ORD's base word, ORD, INDBUF, LISTBUF, RULEBUF). -/
 def Bufs (x : Args) (S L : BitVec 64) : SepProp :=
   (L ↦₆₄* x.LR) ∗ ((S + 824#64) ↦₆₄ x.ob) ∗ (x.ob ↦₆₄* x.OW) ∗ (x.ib ↦₆₄* x.IW) ∗ (x.lb ↦₆₄* x.LW) ∗
-    (x.ub ↦₆₄* x.UW)
+    (x.ub ↦₆₄* x.UW) ∗ memRegion (S + 4040#64) 4
 
 variable [XHost]
 
@@ -390,7 +393,7 @@ def buildC : Contract Args where
   ends _ t a s := GiveUpAt t a s
   acc x t := DeclAcc t.regs.r14.toBitVec x.d ∧ RdOK x.m.nm.base (4 * x.m.cap) ∧
     RdOK t.regs.rdi.toBitVec (8 * x.LR.length) ∧ RdOK x.ob (8 * x.OW.length) ∧ RdOK x.ib (8 * x.IW.length) ∧
-    RdOK x.lb (8 * x.LW.length) ∧ RdOK x.ub (8 * x.UW.length)
+    RdOK x.lb (8 * x.LW.length) ∧ RdOK x.ub (8 * x.UW.length) ∧ NamAcc t.regs.r14.toBitVec
 
 omit [XHost] in
 /-- An end: every part but the frame `R` dropped into `anyHeap` (any right-nested chain ending in `R`). -/
@@ -703,20 +706,20 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
         s.regs.rbp.toBitVec.toNat = x.tys.length - i ∧
         s.regs.rbx.toBitVec = x.ib + BitVec.ofNat 64 (8 * (x.o + 20 * i)) ∧
         s.regs.r12.toBitVec = x.d.bb + BitVec.ofNat 64 (8 * mpos x i 0) ∧
-        ∃ done, (x.tys.take i).mapM (tyInfo x.p) = .ok done ∧ membersWords done = 4 * i ∧ Blk x ws tp done
+        ∃ done, (x.tys.take i).mapM (tyInfo x.p x.w) = .ok done ∧ membersWords done = 4 * i ∧ Blk x ws tp done
     | .ct k ws tp => fun s => Com x t s ∧ RulesLt x ∧ k ≤ x.cts.length ∧
         s.regs.rbp.toBitVec.toNat = x.cts.length - k ∧
         s.regs.rbx.toBitVec = x.ob + BitVec.ofNat 64 (16 * k) ∧
         s.regs.r12.toBitVec = x.d.bb + BitVec.ofNat 64 (8 * mpos x (x.tys.length + k) 0) ∧
-        ∃ types cs, x.tys.mapM (tyInfo x.p) = .ok types ∧ (x.ord.take k).mapM (ctInfo x.p) = .ok cs ∧
+        ∃ types cs, x.tys.mapM (tyInfo x.p x.w) = .ok types ∧ (x.ord.take k).mapM (ctInfo x.p x.w) = .ok cs ∧
           membersWords (types ++ cs) = 4 * (x.tys.length + k) ∧ Blk x ws tp (types ++ cs)
     | .rc j ws tp => fun s => Com x t s ∧ RulesLt x ∧ j ≤ x.rcs.length ∧
         s.regs.rbp.toBitVec.toNat = x.rcs.length - j ∧
         s.regs.rbx.toBitVec = x.ib + BitVec.ofNat 64 (8 * (x.oR + 15 * j)) ∧
         s.regs.r12.toBitVec = x.d.bb +
           BitVec.ofNat 64 (8 * mpos x (x.tys.length + x.cts.length + j) (rulesBefore x j)) ∧
-        ∃ types ctors rs, x.tys.mapM (tyInfo x.p) = .ok types ∧ x.ord.mapM (ctInfo x.p) = .ok ctors ∧
-          (x.rcs.take j).mapM (rcInfo x.p) = .ok rs ∧
+        ∃ types ctors rs, x.tys.mapM (tyInfo x.p x.w) = .ok types ∧ x.ord.mapM (ctInfo x.p x.w) = .ok ctors ∧
+          (x.rcs.take j).mapM (rcInfo x.p x.w) = .ok rs ∧
           membersWords (types ++ ctors ++ rs) = 4 * (x.tys.length + x.cts.length + j) + 2 * rulesBefore x j ∧
           Blk x ws tp (types ++ ctors ++ rs)
     | .ru j l q ws tp => fun s => Com x t s ∧ RulesLt x ∧ ∃ (hj : j < x.rcs.length),
@@ -730,21 +733,21 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
           x.rcs[j].rules[l']) ∧
         s.regs.r12.toBitVec = x.d.bb +
           BitVec.ofNat 64 (8 * (mpos x (x.tys.length + x.cts.length + j) (rulesBefore x j) + 4 + 2 * l)) ∧
-        ∃ types ctors rs cv rus, x.tys.mapM (tyInfo x.p) = .ok types ∧ x.ord.mapM (ctInfo x.p) = .ok ctors ∧
-          (x.rcs.take j).mapM (rcInfo x.p) = .ok rs ∧ cvH x.p x.rcs[j].cv = .ok cv ∧
+        ∃ types ctors rs cv rus, x.tys.mapM (tyInfo x.p x.w) = .ok types ∧ x.ord.mapM (ctInfo x.p x.w) = .ok ctors ∧
+          (x.rcs.take j).mapM (rcInfo x.p x.w) = .ok rs ∧ cvH x.p (lpCv x.w x.rcs[j].cv) = .ok cv ∧
           (x.rcs[j].rules.take l).mapM (ruInfo x.p) = .ok rus ∧
           membersWords (types ++ ctors ++ rs) = 4 * (x.tys.length + x.cts.length + j) + 2 * rulesBefore x j ∧
           Blk x ws tp (types ++ ctors ++ rs) ∧
           RecHd x ws tp (mpos x (x.tys.length + x.cts.length + j) (rulesBefore x j)) x.rcs[j] cv ∧
           RulesAt ws (mpos x (x.tys.length + x.cts.length + j) (rulesBefore x j) + 4) rus
     | .decl ws tp => fun s => Com x t s ∧ RulesLt x ∧
-        ∃ types ctors recs, x.tys.mapM (tyInfo x.p) = .ok types ∧ x.ord.mapM (ctInfo x.p) = .ok ctors ∧
-          x.rcs.mapM (rcInfo x.p) = .ok recs ∧ membersWords (types ++ ctors ++ recs) + 1 = nW x ∧
+        ∃ types ctors recs, x.tys.mapM (tyInfo x.p x.w) = .ok types ∧ x.ord.mapM (ctInfo x.p x.w) = .ok ctors ∧
+          x.rcs.mapM (rcInfo x.p x.w) = .ok recs ∧ membersWords (types ++ ctors ++ recs) + 1 = nW x ∧
           Blk x ws tp (types ++ ctors ++ recs)
     | .push ws tp => fun s => Com x t s ∧ s.regs.rcx.toBitVec = BitVec.ofNat 64 x.d.top ∧
         s.regs.rdi.toBitVec.toNat = nPdOf x.tys ∧ nPdOf x.tys < 2 ^ 32 ∧ ws.length = x.d.bcap ∧
         BlkKeep x.d.bw ws x.d.top ∧ x.d.top ≤ tp ∧ tp ≤ x.d.bcap ∧
-        ∃ dh, indBlockH x.p x.tys x.ord x.rcs (nPdOf x.tys) = .ok dh ∧
+        ∃ dh, indBlockH x.p (x.tys.map (lpTy x.w)) (x.ord.map fun q => (lpCt x.w q.1, q.2)) (x.rcs.map (lpRc x.w)) (nPdOf x.tys) = .ok dh ∧
           DeclAt ws tp (BitVec.ofNat 64 (6 + 2 ^ 32 * nPdOf x.tys)) s.regs.rsi.toBitVec 0#64
             (BitVec.ofNat 64 x.d.top) dh
   mem

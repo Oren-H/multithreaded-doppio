@@ -15,8 +15,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Compose.Bridge.LeafMakersA
 
-/-- **The knot monad's intern at a context whose store is the reduction state's** (H2: `Ind.internF2` is the
-find-first `intern2`): one run of `internF2 v` is `Store.intern2 v` on `σ.store`, the store put back. -/
 theorem intern_at {I : IndCtx RState} (hst : ∀ s, I.store s = s.store)
     (hset : ∀ s st, I.setStore s st = { s with store := st }) {σ : RState} {v : Node} {h : Handle} {st' : Store}
     (hm : σ.store.intern2 v = some (h, st')) :

@@ -1,7 +1,5 @@
 import ConLecheX86.Prove.F11.G4T.FieldsAgree
 import ConLecheX86.Prove.F11.Nest.EForm
-import ConLecheX86.Prove.F11.G4T.K53ESpec
-import ConLecheX86.Prove.F11.G4T.ACallees
 
 open Kraken.X64
 

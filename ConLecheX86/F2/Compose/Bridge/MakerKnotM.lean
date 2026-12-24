@@ -55,7 +55,7 @@ theorem mkFVarK_of_mkFVarCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : L
       Entails.sepExists_elim fun g' => ?_
     rw [sepConj_assoc]
     refine Entails.pure_left fun ⟨hm, hso', hgo', hpo', hgr, hgb, hgl, hf, _⟩ => ?_
-    have hm' : y.σ.store.intern2 (.e (.fvar y.a.i y.a.h)) = some (s.regs.rax.toBitVec.toNat, st') := hm
+    have hm' : y.σ.store.intern2 (.e (.fvar y.a.i y.a.h)) = some (s.regs.rax.toBitVec.toNat, st') := (ConLecheX86.Link.mkFVar2_ok hm).2
     have hk : y.σ.store.KidsOK (.e (.fvar y.a.i y.a.h)) := hde
     have hext : y.σ.store.Ext st' := ext_of_intern hso.wf hm'
     have hstep : ConLecheX86.F2.Prove.F7.StoreStep2 y.σ.store st' y.x.img img' :=
@@ -65,10 +65,10 @@ theorem mkFVarK_of_mkFVarCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : L
         (⟨img', ⟨y.x.tv.bv, g'⟩, y.x.env, y.x.kept, y.x.hs⟩ :
           ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L))
       (Entails.sepExists_right y.φ ?_)))
-    refine entails_trans ?_ (pure_intro ⟨?_, ⟨rfl, ConLecheX86.F2.Compose.Bridge.liveE_of_internE2 hso.wf hm⟩,
+    refine entails_trans ?_ (pure_intro ⟨?_, ⟨rfl, ConLecheX86.F2.Compose.Bridge.liveE_of_internE2 hso.wf hm'⟩,
       ⟨hso', ⟨bvarOK_of_intern2 hso.wf hbv (fun _ e => by cases e) hm', hgo', hpo'⟩,
         L.env_step henv hso hext hstep, L.h_step hh hext, ConLecheX86.F2.Prove.View.WholeM.kept_stepM M L hkept hso hext hstep⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, ⟨rfl, hgb, hgl⟩, rfl, rfl,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, ⟨rfl, hgb, hgl⟩, rfl, rfl,
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).keptGeom_refl _⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
     · show (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ _ ⊢ _
@@ -79,7 +79,7 @@ theorem mkFVarK_of_mkFVarCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : L
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).keptCells y.S y.B y.x.kept) ∗ KnotWords y.S y.lim y.φ y.e ∗ emp ∗
         memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)
       xentU
-    · show mkEF2 (.fvar y.a.i y.a.h) y.σ = _
+    · show mkFVarHF2 y.a.i y.a.h y.σ = _
       first
       | exact ConLecheX86.Link.liftW_ok.mpr ⟨st', hm, rfl⟩
       | exact ConLecheX86.Link.liftW_ok.mpr

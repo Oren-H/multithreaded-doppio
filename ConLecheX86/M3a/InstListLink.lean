@@ -110,7 +110,7 @@ theorem instListGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array H
       have hjl : ¬ i - d < (As.toList.take k).length := by rw [pre_length hkA]; exact hj
       rw [iL_bvar_hi hdi hjl, pre_length hkA]; exact hb
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [hv] at hrun
     cases hrun
     exact rev_leaf hi hd (by simp only [Expr.instantiateList])

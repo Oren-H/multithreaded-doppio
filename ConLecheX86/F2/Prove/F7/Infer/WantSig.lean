@@ -52,11 +52,11 @@ variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 /-- **`infer_body` at a lambda with the wanted type `P`**, at rank `n`. -/
 def lamWC (P : Handle) (n : Nat) : Contract (KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) :=
   rmC (ConLecheX86.F2.Prove.F7.KView.withEnv W) { regs := lamRegs P, res := resW }
-    (fun x fe e => inferLamWHF2 (K fe n e) x.d P x.i) n
+    (fun x fe e => inferLamWHF2 (probeU fe e .infer) (K fe n e) x.d P x.i) n
 
 /-- The binder arm's model: the arrow's is `infer_body`'s with the flag `false`, the lambda's has the wanted type. -/
 def armM (pi : Bool) (P : Handle) (n : Nat) (x : HFD) (fe : EnvV) (e : Bool) : RM (Handle × Bool) :=
-  if pi then Bind.flagF (bodyM L K n x fe e) else inferLamWHF2 (K fe n e) x.d P x.i
+  if pi then Bind.flagF (bodyM L K n x fe e) else inferLamWHF2 (probeU fe e .infer) (K fe n e) x.d P x.i
 
 /-- The form whose outcome the binder arm reaches. -/
 def armC (pi : Bool) (P : Handle) (n : Nat) : Contract (KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) :=
@@ -203,35 +203,94 @@ theorem armW_open {L : Lim2} {K : EnvV → Nat → Bool → KnotH} {m : Nat} {x 
     {ty b tty w u fv : Handle} {σ σ1 σ2 σ3 : RState} (hf : x.f = false)
     (hv : σ.store.viewE? x.i = some (mkB pi ty b)) (h1 : (K fe m el).infer x.d ty σ = .ok (tty, σ1))
     (h2 : (K fe m el).whnf x.d tty σ1 = .ok (w, σ2)) (h3 : σ2.store.viewE? w = some (.sort u))
-    (h4 : mkEF2 (.fvar x.d ty) σ2 = .ok (fv, σ3)) :
+    (hs : σ2.strict = false) (hw : σ2.store.WF2) (hT : (σ2.store.viewE? ty).isSome)
+    (h4 : openC opF2 x.d ty true σ2 = .ok (fv, σ3)) :
     armM L K pi P m x fe el σ =
-      teleWH pi (K fe m el) x.d P peelFuel b 1 [fv].toArray [if pi then u else ty] σ3 := by
+      under σ2.store.ctx (nestLenH (probeU fe el .infer) pi peelFuel b 1 >>= fun c => teleWH pi (K fe m el) x.d P c b 1 [fv].toArray [if pi then u else ty]) (putCtx σ3 (ctxAt x.d fv σ2.store.ctx)) := by
   cases pi
   · have hv' : σ.store.viewE? x.i = some (.lam ty b) := hv
-    have h := openW_run (P := P) hv' h1 h2 h3 h4
+    have h := openW_run (pk := probeU fe el .infer) (P := P) hv' h1 h2 h3 hs hw hT h4
     simp only [armM, teleWH, Bool.false_eq_true, ↓reduceIte]
     exact h
-  · refine flagF_congr ?_
+  · refine ((flagF_congr ?_).trans (flagF_under _ _ _)).trans (by rw [flagF_bind]; rfl)
     rw [bodyM_false hf hv (by simp [mkB, tagOf]) (by simp [mkB, tagOf])]
-    exact open_run hv h1 h2 h3 h4
+    exact open_run hv h1 h2 h3 hs hw hT h4
 
 theorem teleW_step {pi : Bool} {f n : Nat} {t ty b tyo tty w u fv : Handle} {fvs stk : List Handle}
     {σ σ1 σ2 σ3 σ4 : RState} (hv : σ.store.viewE? t = some (mkB pi ty b))
     (h1 : instListRevHF2 ty fvs.toArray 0 σ = .ok (tyo, σ1)) (h2 : k.infer (d + n) tyo σ1 = .ok (tty, σ2))
     (h3 : k.whnf (d + n) tty σ2 = .ok (w, σ3)) (h4 : σ3.store.viewE? w = some (.sort u))
-    (h5 : mkEF2 (.fvar (d + n) tyo) σ3 = .ok (fv, σ4)) :
+    (hs : σ3.strict = false) (hw : σ3.store.WF2) (hT : (σ3.store.viewE? tyo).isSome)
+    (h5 : openC opF2 (d + n) tyo false σ3 = .ok (fv, σ4)) :
     teleWH pi k d P (f + 1) t n fvs.toArray stk σ =
-      teleWH pi k d P f b (n + 1) (fvs ++ [fv]).toArray ((if pi then u else ty) :: stk) σ4 := by
+      under σ3.store.ctx (teleWH pi k d P f b (n + 1) (fvs ++ [fv]).toArray ((if pi then u else ty) :: stk)) (putCtx σ4 (ctxAt (d + n) fv σ3.store.ctx)) := by
   cases pi
-  · exact lamsW_step hv h1 h2 h3 h4 h5
-  · exact flagF_congr (tele_step hv h1 h2 h3 h4 h5)
+  · exact lamsW_step hv h1 h2 h3 h4 hs hw hT h5
+  · exact (flagF_congr (tele_step hv h1 h2 h3 h4 hs hw hT h5)).trans (flagF_under _ _ _)
 
-theorem teleW_leaf {pi : Bool} {n : Nat} {t : Handle} {fvs : Array Handle} {stk : List Handle} {σ : RState}
-    (hs : Stop σ.store pi n t) (hn1 : 1 ≤ n) (hnF : n ≤ peelFuel + 1) :
-    teleWH pi k d P (peelFuel - (n - 1)) t n fvs stk σ = leafWH pi k d P t n fvs stk σ := by
+theorem teleW_leaf {pi : Bool} {n : Nat} {t : Handle} {fvs : Array Handle} {stk : List Handle} {σ : RState} :
+    teleWH pi k d P 0 t n fvs stk σ = leafWH pi k d P t n fvs stk σ := by
   cases pi
-  · exact lamsW_leaf hs hn1 hnF
-  · exact flagF_congr (tele_leaf hs hn1 hnF)
+  · exact lamsW_leaf
+  · exact flagF_congr (tele_leaf (pi := true))
+
+/-! ## The length of the nest, step by step -/
+
+theorem nextH_run {pi : Bool} {t : Handle} {v : NodeE} {σ : RState} (hv : σ.store.viewE? t = some v) :
+    nestNextH pi t σ = .ok ((match v with | .forallE _ b => if pi then some b else none | .lam _ b => if pi then none else some b | _ => none), σ) := by
+  unfold nestNextH
+  rw [bok (viewE_run hv)]
+  cases v <;> rfl
+
+variable {pk : Handle → RM (Option Handle)}
+
+/-- The fuel is out. -/
+theorem nest_out {pi : Bool} {t : Handle} {n : Nat} {σ : RState} : nestLenH pk pi 0 t n σ = .ok (n - 1, σ) := rfl
+
+/-- The rest is no binder of the nest's kind. -/
+theorem nest_kind {pi : Bool} {f : Nat} {t : Handle} {n : Nat} {v : NodeE} {σ : RState} (hv : σ.store.viewE? t = some v) (hne : ∀ ty b, v ≠ mkB pi ty b) :
+    nestLenH pk pi (f + 1) t n σ = .ok (n - 1, σ) := by
+  unfold nestLenH
+  rw [bok (nextH_run hv)]
+  cases pi <;> cases v <;> first | rfl | exact absurd rfl (hne _ _)
+
+/-- One binder more, the nest goes on. -/
+theorem nest_more {pi : Bool} {f : Nat} {t ty b : Handle} {n : Nat} {σ : RState} (hv : σ.store.viewE? t = some (mkB pi ty b))
+    (he : nestEndH pk t n σ = .ok (false, σ)) : nestLenH pk pi (f + 1) t n σ = nestLenH pk pi f b (n + 1) σ := by
+  conv => lhs; unfold nestLenH
+  rw [bok (nextH_run hv)]
+  cases pi <;>
+    (show (nestEndH pk t n >>= fun e => if e = true then pure (n - 1) else nestLenH pk _ f b (n + 1)) σ = _
+     rw [bok he]; rfl)
+
+/-- The nest ends at a rest of its kind. -/
+theorem nest_end {pi : Bool} {f : Nat} {t ty b : Handle} {n : Nat} {σ : RState} (hv : σ.store.viewE? t = some (mkB pi ty b))
+    (he : nestEndH pk t n σ = .ok (true, σ)) : nestLenH pk pi (f + 1) t n σ = .ok (n - 1, σ) := by
+  unfold nestLenH
+  rw [bok (nextH_run hv)]
+  cases pi <;>
+    (show (nestEndH pk t n >>= fun e => if e = true then pure (n - 1) else nestLenH pk _ f b (n + 1)) σ = _
+     rw [bok he]; rfl)
+
+theorem end_near {t : Handle} {n : Nat} {σ : RState} (h : n ≤ 64) : nestEndH pk t n σ = .ok (false, σ) := by
+  unfold nestEndH; rw [ite_eq_left h]; rfl
+
+theorem end_open {t : Handle} {n : Nat} {σ : RState} (h : 64 < n) (hl : σ.store.lbr t ≠ 0) : nestEndH pk t n σ = .ok (false, σ) := by
+  unfold nestEndH; rw [ite_eq_right (by omega)]
+  show (if σ.store.lbr t ≠ 0 then (pure false : RM Bool) else (do let o ← pk t; pure o.isSome)) σ = _
+  rw [ite_eq_left hl]; rfl
+
+theorem end_kept {t : Handle} {n : Nat} {σ : RState} {o : Option Handle} (h : 64 < n) (hl : σ.store.lbr t = 0) (hp : pk t σ = .ok (o, σ)) :
+    nestEndH pk t n σ = .ok (o.isSome, σ) := by
+  unfold nestEndH; rw [ite_eq_right (by omega)]
+  show (if σ.store.lbr t ≠ 0 then (pure false : RM Bool) else (do let o ← pk t; pure o.isSome)) σ = _
+  rw [ite_eq_right (by simpa using hl), bok hp]; rfl
+
+/-- The same rest, asked in two ways. -/
+theorem bind_same {α β : Type} {m m' : RM α} {f : α → RM β} {σ : RState} (h : m σ = m' σ) : (m >>= f) σ = (m' >>= f) σ := by
+  cases hm : m σ with
+  | error e => rw [RM.bind_err hm, RM.bind_err (h.symm.trans hm)]
+  | ok p => obtain ⟨v, σ₁⟩ := p; rw [bok hm, bok (h.symm.trans hm)]
 
 end Steps
 

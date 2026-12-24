@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F9.EnsureSort
 import ConLecheX86.Compose.HostOf
@@ -25,6 +25,7 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F9.EnsureSortText
 
 open Kraken.X64
 
@@ -48,7 +49,7 @@ theorem ensure_sort_closed : ∀ [XHost] {k : Nat} (V : ConLecheX86.F2.Prove.F7.
   exact F2.Prove.F9.ESort.ensure_sort_meets_text V K hw hk
 
 theorem ensure_sort_closed_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (V : ConLecheX86.F2.Prove.F7.KView)
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (V : ConLecheX86.F2.Prove.F7.KView)
       (K : EnvV → Nat → Bool → KnotH) (n : Nat),
       (F2.Prove.F7.whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf") →
       (F2.Prove.F9.ESort.ensureSortC V K n).Meets 0 (Kraken.Labels.label! "ensure_sort") := by

@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Version14
+import AsmRead
 
 open Kraken.X64
 
@@ -233,12 +233,14 @@ major_to_ctor__mk:
   jne major_to_ctor__app
   movq 96(%rbp), %rcx⸩
 
-/-- `major_to_ctor__app:` (19 instructions). -/
+/-- `major_to_ctor__app:` (21 instructions). -/
 def c9 : Program := ⸨prog|
 major_to_ctor__app:
   callq mk_app_n
   movl %eax, %eax
   movq %rax, 128(%rbp)
+  cmpq $536870912, 24(%rbp)
+  ja cl_exhausted
   movq 24(%rbp), %rdi
   movl %eax, %esi
   callq wscoped
@@ -314,9 +316,5 @@ def code_ctor_view : Program := b0 ++ b1
 def code_major_to_ctor : Program := c0 ++ c1 ++ c2 ++ c3 ++ c4 ++ c5 ++ c6 ++ c7 ++ c8 ++ c9 ++ c10 ++ c11 ++ c12 ++ c13
 
 def code : Program := code_ctor_view ++ code_major_to_ctor
-
-set_option maxRecDepth 20000 in
-/-- The blocks are the reader's reading of the text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.major_to_ctor := by rfl
 
 end ConLecheX86.F2.Prove.F7.M2c.Code

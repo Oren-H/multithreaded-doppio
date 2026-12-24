@@ -1,4 +1,5 @@
 import ConLecheX86.Prove.View.RBitsDef
+import ConLecheX86.Prove.View.RBitsCtx
 import ConLecheX86.M3k.Install
 import ConLecheX86.Prove.Env.BlockView
 
@@ -43,8 +44,16 @@ lookup of the old environment is one of the new. -/
 theorem RBase.install {st : Store} {E : EnvT} {wk : Wk} {c : CInfoH} {ci : ConstantInfo} (hwf : st.WF)
     (h : RBase st (EnvV.ofT E wk)) (hci : st.decCI c = some ci) (hun : st.declOf c.cv.name = 0) :
     RBase (installStore st E wk c) (EnvV.ofT (E.pushConst st c).2 wk) := by
-  obtain ⟨P, hv, hr, hd, hl⟩ : ∃ P, EnvOKV st (EnvV.ofT E wk) P ∧ Store.ResOK P st ∧ DeclRes st P ∧
-      LitRes st P := h
+  obtain ⟨P, hv, hr, hd, hl⟩ : ∃ P, EnvOKV (st.withCtx []) (EnvV.ofT E wk) P ∧ Store.ResOK P (st.withCtx []) ∧ DeclRes (st.withCtx []) P ∧
+      LitRes (st.withCtx []) P := h
+  obtain ⟨ci, hci⟩ := decCI_some [] hwf hci
+  have hwf := wf_withCtx hwf []
+  have hun : (st.withCtx []).declOf c.cv.name = 0 := hun
+  have hst : (installStore st E wk c).withCtx [] = installStore (st.withCtx []) E wk c := by
+    unfold installStore; split <;> rfl
+  unfold RBase
+  rw [hst, show (E.pushConst st c).2 = (E.pushConst (st.withCtx []) c).2 from rfl]
+  generalize st.withCtx [] = st at hv hr hd hl hci hwf hun ⊢
   have hok : EnvOK st E P := envOK_of_parts hv hd hl
   have hfr : P.find? ci.name = none := by
     have h1 := hok.find c.cv.name ci.name (EnvGrow.decCI_name hci)
@@ -74,10 +83,16 @@ theorem mapM_decPT {st : Store} : ∀ {Q : List ProjTableH}, (∀ t ∈ Q, (st.d
 
 /-- **Appending projection tables keeps the R base**: lookups and the literal flags read the constants only. -/
 theorem RBase.appendTables {st : Store} {E : EnvT} {wk : Wk} {Q : List ProjTableH}
-    (h : RBase st (EnvV.ofT E wk)) (hQ : ∀ t ∈ Q, (st.decPT t).isSome = true) :
+    (hwf : st.WF) (h : RBase st (EnvV.ofT E wk)) (hQ : ∀ t ∈ Q, (st.decPT t).isSome = true) :
     RBase st (EnvV.ofT { E with tables := E.tables ++ Q.toArray } wk) := by
-  obtain ⟨P, hv, hr, hd, hl⟩ : ∃ P, EnvOKV st (EnvV.ofT E wk) P ∧ Store.ResOK P st ∧ DeclRes st P ∧
-      LitRes st P := h
+  obtain ⟨P, hv, hr, hd, hl⟩ : ∃ P, EnvOKV (st.withCtx []) (EnvV.ofT E wk) P ∧ Store.ResOK P (st.withCtx []) ∧ DeclRes (st.withCtx []) P ∧
+      LitRes (st.withCtx []) P := h
+  have hQ : ∀ t ∈ Q, ((st.withCtx []).decPT t).isSome = true := fun t ht => by
+    obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (hQ t ht)
+    obtain ⟨y', hy'⟩ := decPT_some [] hwf hy
+    rw [hy']; rfl
+  unfold RBase
+  generalize st.withCtx [] = st at hv hr hd hl hQ ⊢
   have hok := envOK_of_parts hv hd hl
   obtain ⟨qs, hqs⟩ := mapM_decPT hQ
   have hd0 := hok.decode
@@ -97,10 +112,10 @@ theorem RBase.appendTables {st : Store} {E : EnvT} {wk : Wk} {Q : List ProjTable
 theorem instAll_rbase (wk : Wk) : ∀ (L : List CInfoH) (st : Store) (E : EnvT),
     st.WF → RBase st (EnvV.ofT E wk) → ConLecheX86.Prove.Env.Block.Fresh st L →
     (∀ c ∈ L, (st.decCI c).isSome = true) →
-    st.Ext (ConLecheX86.Prove.Env.Block.instAll wk L (st, E)).1 ∧
+    st.Ext (ConLecheX86.Prove.Env.Block.instAll wk L (st, E)).1 ∧ (ConLecheX86.Prove.Env.Block.instAll wk L (st, E)).1.WF ∧
       RBase (ConLecheX86.Prove.Env.Block.instAll wk L (st, E)).1
         (EnvV.ofT (ConLecheX86.Prove.Env.Block.instAll wk L (st, E)).2 wk)
-  | [], st, _, _, h, _, _ => ⟨Store.Ext.refl st, h⟩
+  | [], st, _, hwf, h, _, _ => ⟨Store.Ext.refl st, hwf, h⟩
   | c :: L, st, E, hwf, h, hfr, hL => by
     obtain ⟨ci, hci⟩ := Option.isSome_iff_exists.mp (hL c (by simp))
     have hun : st.declOf c.cv.name = 0 := hfr.undecl c (by simp)
@@ -128,10 +143,10 @@ theorem instAll_rbase (wk : Wk) : ∀ (L : List CInfoH) (st : Store) (E : EnvT),
       rfl
     have hfold : ConLecheX86.Prove.Env.Block.instAll wk (c :: L) (st, E) =
         ConLecheX86.Prove.Env.Block.instAll wk L (installStore st E wk c, (E.pushConst st c).2) := rfl
-    obtain ⟨hx2, h2⟩ := instAll_rbase wk L (installStore st E wk c) (E.pushConst st c).2 hwf1
+    obtain ⟨hx2, hw2, h2⟩ := instAll_rbase wk L (installStore st E wk c) (E.pushConst st c).2 hwf1
       (RBase.install hwf h hci hun) hfr1 hL1
     rw [hfold]
-    exact ⟨Store.Ext.trans hx hx2, h2⟩
+    exact ⟨Store.Ext.trans hx hx2, hw2, h2⟩
 
 /-- **The R base after the installs of a block and its tables** (`InstBridge.inst`'s `res`): at the table
 `Block.envAfter`, from the R base before, the store's well-formedness, `Block.Fresh` and the decodes of the
@@ -141,12 +156,12 @@ theorem RBase.instAll {st : Store} {E : EnvT} {wk : Wk} {L : List CInfoH} {Q : L
     (hL : ∀ c ∈ L, (st.decCI c).isSome = true) (hQ : ∀ t ∈ Q, (st.decPT t).isSome = true) :
     RBase (ConLecheX86.Prove.Env.Block.instAll wk L (st, E)).1
       (EnvV.ofT (ConLecheX86.Prove.Env.Block.envAfter wk st E L Q) wk) := by
-  obtain ⟨hx, h1⟩ := instAll_rbase wk L st E hwf h hfr hL
+  obtain ⟨hx, hw1, h1⟩ := instAll_rbase wk L st E hwf h hfr hL
   have hQ' : ∀ t ∈ Q, ((ConLecheX86.Prove.Env.Block.instAll wk L (st, E)).1.decPT t).isSome = true :=
     fun t ht => by
       obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (hQ t ht)
       rw [ConLecheX86.Link.decPT_ext hx hy]
       rfl
-  exact RBase.appendTables h1 hQ'
+  exact RBase.appendTables hw1 h1 hQ'
 
 end ConLecheX86.Prove.View

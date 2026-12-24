@@ -160,11 +160,11 @@ theorem replaceFVarsIC_of_rfvTopCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) 
       ⟨hok', hT', (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).env_step hrep.2.2.1 hrep.1 hext hstep, (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).h_step hrep.2.2.2.1 hext,
         ConLecheX86.F2.Compose.Bridge.RfvKM.keptOK_walkM hkept hl' hs'⟩
     have hgeom : KGeom (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.x (imgOfIM M L K I I_eq cn y img' vi' gen' ws') :=
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hg', rfl, rfl,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hg', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl'.trans hwl.symm, rfl, rfl, rfl, rfl, rfl, rfl,
           rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
     have hacc' : KAcc (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.S y.B (imgOfIM M L K I I_eq cn y img' vi' gen' ws') :=
-      ⟨ConLecheX86.Prove.Store.StoreAcc2.of_geom hka.1 hgr.len hgr.tabs, by rw [← h14']; exact hvacc,
+      ⟨ConLecheX86.Prove.Store.StoreAcc2.of_geom hka.1 hgr.len hgr.tabs hgr.keep, by rw [← h14']; exact hvacc,
         hka.2.2.1, hka.2.2.2.1, ConLecheX86.F2.Compose.Bridge.MentAnyIM.keptAcc_keptOfM (M := M) (S := y.S) (B := y.B) hka.2.2.2.2 (hl'.trans hwl.symm)⟩
     refine Entails.sepExists_right s.regs.rax.toBitVec.toNat (Entails.sepExists_right
       { y.σ with store := st' } (Entails.sepExists_right (imgOfIM M L K I I_eq cn y img' vi' gen' ws')
@@ -252,7 +252,7 @@ theorem fvarRangeIC_of_fvarRangeCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) 
   have hwl : y.x.kept.walk.length = aWords := ConLecheX86.F2.Compose.Bridge.RfvKM.kept_walkLenM hrep.2.2.2.2
   have hst : StampsLe y.x.kept.gen y.x.kept.walk := ConLecheX86.F2.Compose.Bridge.RfvKM.kept_stampsM hrep.2.2.2.2
   have hneed' : y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hslack' : y.lo.toNat + 1048576 ≤ y.lim.toNat := hslack
+  have hslack' : y.lo.toNat + 331776 ≤ y.lim.toNat := hslack
   have h14' : t.regs.r14.toBitVec = y.S := h14
   have h15' : t.regs.r15.toBitVec = y.B := h15
   have h32 : y.a.e < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep.1.wf2 hlive
@@ -280,7 +280,7 @@ theorem fvarRangeIC_of_fvarRangeCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) 
   ·
     refine ⟨?_, ?_, ?_, ?_, ?_, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4

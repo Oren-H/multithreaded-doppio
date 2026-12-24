@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Version14
+import AsmRead
 
 open Kraken.X64
 
@@ -10,7 +10,7 @@ namespace ConLecheX86.Hand.Prove.Lpu2.TopCode
 
 set_option maxRecDepth 8192
 
-/-- `all_lparams_defined:` (18 instructions). -/
+/-- `all_lparams_defined:` (14 instructions). -/
 def a0 : Program := ⸨prog|
 all_lparams_defined:
   movl %esi, %esi
@@ -22,8 +22,17 @@ all_lparams_defined:
   subq $8, %rsp
   movq %rdi, %r12
   movq %rsi, 0(%rsp)
+  cmpq $0, 58265664(%r14)
+  je all_lparams_defined__ask
+  callq names_first
+  cmpl $2, %eax
+  jne all_lparams_defined__out⸩
+
+/-- `all_lparams_defined__ask:` (9 instructions). -/
+def a1 : Program := ⸨prog|
+all_lparams_defined__ask:
   leaq 276824064(%r14), %rbx
-  movq %rsi, %rdi
+  movq 0(%rsp), %rdi
   callq lpu_go_set
   testq %rax, %rax
   js all_lparams_defined__other
@@ -33,7 +42,7 @@ all_lparams_defined:
   jmp all_lparams_defined__out⸩
 
 /-- `all_lparams_defined__other:` (8 instructions). -/
-def a1 : Program := ⸨prog|
+def a2 : Program := ⸨prog|
 all_lparams_defined__other:
   movq 0(%rsp), %rdi
   callq lpu2_go
@@ -45,49 +54,54 @@ all_lparams_defined__other:
   jmp all_lparams_defined__out⸩
 
 /-- `all_lparams_defined__fall:` (2 instructions). -/
-def a2 : Program := ⸨prog|
+def a3 : Program := ⸨prog|
 all_lparams_defined__fall:
   movq %r12, %rdi
   movq 0(%rsp), %rsi⸩
 
 /-- `all_lparams_defined__base:` (2 instructions). -/
-def a3 : Program := ⸨prog|
+def a4 : Program := ⸨prog|
 all_lparams_defined__base:
   addl $1, 532(%r14)
   jb all_lparams_defined__wrap⸩
 
-/-- `all_lparams_defined__go:` (5 instructions). -/
-def a4 : Program := ⸨prog|
+/-- `all_lparams_defined__go:` (10 instructions). -/
+def a5 : Program := ⸨prog|
 all_lparams_defined__go:
   movq 928(%r14), %rbx
   addq $6291456, %rbx
   movq %rdi, %r12
   movq %rsi, %rdi
-  callq lp_go⸩
+  movq $-1, %r10
+  callq lp_go
+  testl %eax, %eax
+  jne all_lparams_defined__out
+  testq %r10, %r10
+  je cl_exhausted⸩
 
 /-- `all_lparams_defined__out:` (3 instructions). -/
-def a5 : Program := ⸨prog|
+def a6 : Program := ⸨prog|
 all_lparams_defined__out:
   addq $8, %rsp
   popq %r12
   popq %rbx⸩
 
-/-- `all_lparams_defined__ret:` (1 instructions). -/
-def a6 : Program := ⸨prog|
+/-- `all_lparams_defined__ret:` (1 instruction). -/
+def a7 : Program := ⸨prog|
 all_lparams_defined__ret:
   retq⸩
 
 /-- `all_lparams_defined__wrap:` (2 instructions). -/
-def a7 : Program := ⸨prog|
+def a8 : Program := ⸨prog|
 all_lparams_defined__wrap:
   callq walk_wrap
   jmp all_lparams_defined__go⸩
 
 /-- `lp_go:` (7 instructions). -/
-def a8 : Program := ⸨prog|
+def a9 : Program := ⸨prog|
 lp_go:
   cmpq 56(%r14), %rsp
-  jb cl_exhausted
+  jb lp_go__out
   movl 0(%r15,%rdi,4), %eax
   testl $512, %eax
   je lp_go__one
@@ -95,7 +109,7 @@ lp_go:
   je lp_go__c3⸩
 
 /-- `lp_go__t1:` (33 instructions). -/
-def a9 : Program := ⸨prog|
+def a10 : Program := ⸨prog|
 lp_go__t1:
   cmpb $4, %al
   je lp_go__compound
@@ -132,20 +146,22 @@ lp_go__t1:
   jmp cl_exhausted⸩
 
 /-- `lp_go__one:` (2 instructions). -/
-def a10 : Program := ⸨prog|
+def a11 : Program := ⸨prog|
 lp_go__one:
   movl $1, %eax
   retq⸩
 
-/-- `lp_go__param:` (3 instructions). -/
-def a11 : Program := ⸨prog|
+/-- `lp_go__param:` (5 instructions). -/
+def a12 : Program := ⸨prog|
 lp_go__param:
   movl 8(%r15,%rdi,4), %edx
   movl (%r12), %ecx
+  subq %rcx, %r10
+  jb lp_go__out
   xorl %esi, %esi⸩
 
 /-- `lp_go__scan:` (6 instructions). -/
-def a12 : Program := ⸨prog|
+def a13 : Program := ⸨prog|
 lp_go__scan:
   cmpq %rcx, %rsi
   je lp_go__zero
@@ -154,14 +170,19 @@ lp_go__scan:
   addq $1, %rsi
   jmp lp_go__scan⸩
 
+/-- `lp_go__out:` (1 instruction). -/
+def a14 : Program := ⸨prog|
+lp_go__out:
+  xorl %r10d, %r10d⸩
+
 /-- `lp_go__zero:` (2 instructions). -/
-def a13 : Program := ⸨prog|
+def a15 : Program := ⸨prog|
 lp_go__zero:
   xorl %eax, %eax
   retq⸩
 
 /-- `lp_go__compound:` (10 instructions). -/
-def a14 : Program := ⸨prog|
+def a16 : Program := ⸨prog|
 lp_go__compound:
   movabsq $11400714819323198485, %rcx
   imulq %rdi, %rcx
@@ -174,9 +195,11 @@ lp_go__compound:
   cmpl %edx, 8(%rcx)
   je lp_go__one⸩
 
-/-- `lp_go__miss:` (20 instructions). -/
-def a15 : Program := ⸨prog|
+/-- `lp_go__miss:` (22 instructions). -/
+def a17 : Program := ⸨prog|
 lp_go__miss:
+  subq $1, %r10
+  jb lp_go__out
   pushq %rbp
   pushq %r13
   pushq %rcx
@@ -199,7 +222,7 @@ lp_go__miss:
   je lp_go__mark⸩
 
 /-- `lp_go__second:` (11 instructions). -/
-def a16 : Program := ⸨prog|
+def a18 : Program := ⸨prog|
 lp_go__second:
   movl 12(%r15,%rbp,4), %edi
   callq lp_go
@@ -214,7 +237,7 @@ lp_go__second:
   jmp lp_go__mark⸩
 
 /-- `lp_go__c3:` (10 instructions). -/
-def a17 : Program := ⸨prog|
+def a19 : Program := ⸨prog|
 lp_go__c3:
   movabsq $11400714819323198485, %rcx
   imulq %rdi, %rcx
@@ -227,9 +250,11 @@ lp_go__c3:
   cmpl %edx, 8(%rcx)
   je lp_go__one⸩
 
-/-- `lp_go__m3:` (10 instructions). -/
-def a18 : Program := ⸨prog|
+/-- `lp_go__m3:` (12 instructions). -/
+def a20 : Program := ⸨prog|
 lp_go__m3:
+  subq $1, %r10
+  jb lp_go__out
   pushq %rbp
   pushq %r13
   pushq %rcx
@@ -242,7 +267,7 @@ lp_go__m3:
   je lp_go__pop⸩
 
 /-- `lp_go__k1:` (6 instructions). -/
-def a19 : Program := ⸨prog|
+def a21 : Program := ⸨prog|
 lp_go__k1:
   movl 8(%r15,%rbp,4), %edi
   testl $512, 0(%r15,%rdi,4)
@@ -252,7 +277,7 @@ lp_go__k1:
   je lp_go__pop⸩
 
 /-- `lp_go__mark:` (6 instructions). -/
-def a20 : Program := ⸨prog|
+def a22 : Program := ⸨prog|
 lp_go__mark:
   movq 0(%rsp), %rcx
   movq %rbp, 0(%rcx)
@@ -262,20 +287,22 @@ lp_go__mark:
   movl %eax, 12(%rcx)⸩
 
 /-- `lp_go__pop:` (4 instructions). -/
-def a21 : Program := ⸨prog|
+def a23 : Program := ⸨prog|
 lp_go__pop:
   addq $8, %rsp
   popq %r13
   popq %rbp
   retq⸩
 
-/-- `lp_go__list:` (1 instructions). -/
-def a22 : Program := ⸨prog|
+/-- `lp_go__list:` (3 instructions). -/
+def a24 : Program := ⸨prog|
 lp_go__list:
+  subq 8(%r15,%rbp,4), %r10
+  jb lp_go__late
   xorl %r13d, %r13d⸩
 
 /-- `lp_go__lloop:` (9 instructions). -/
-def a23 : Program := ⸨prog|
+def a25 : Program := ⸨prog|
 lp_go__lloop:
   cmpq 8(%r15,%rbp,4), %r13
   je lp_go__mark
@@ -287,20 +314,25 @@ lp_go__lloop:
   addq $1, %r13
   jmp lp_go__lloop⸩
 
+/-- `lp_go__late:` (3 instructions). -/
+def a26 : Program := ⸨prog|
+lp_go__late:
+  xorl %r10d, %r10d
+  xorl %eax, %eax
+  jmp lp_go__pop⸩
+
 /-- `lp_go_set:` (6 instructions). -/
-def a24 : Program := ⸨prog|
+def a27 : Program := ⸨prog|
 lp_go_set:
   cmpq 56(%r14), %rsp
-  jb cl_exhausted
+  jb lp_go__out
   movl 0(%r15,%rdi,4), %eax
   cmpb $5, %al
   je lp_go__c3
   jmp lp_go__t1⸩
 
-def codeTop : Program := a0 ++ a1 ++ a2 ++ a3 ++ a4 ++ a5 ++ a6 ++ a7
-def codeGo : Program := a8 ++ a9 ++ a10 ++ a11 ++ a12 ++ a13 ++ a14 ++ a15 ++ a16 ++ a17 ++ a18 ++ a19 ++ a20 ++ a21 ++ a22 ++ a23
-def codeSet : Program := a24
-
-theorem code_eq_text : ConLecheX86.Text.Version14.fn.all_lparams_defined = codeTop ++ codeGo ++ codeSet := by rfl
+def codeTop : Program := a0 ++ a1 ++ a2 ++ a3 ++ a4 ++ a5 ++ a6 ++ a7 ++ a8
+def codeGo : Program := a9 ++ a10 ++ a11 ++ a12 ++ a13 ++ a14 ++ a15 ++ a16 ++ a17 ++ a18 ++ a19 ++ a20 ++ a21 ++ a22 ++ a23 ++ a24 ++ a25 ++ a26
+def codeSet : Program := a27
 
 end ConLecheX86.Hand.Prove.Lpu2.TopCode

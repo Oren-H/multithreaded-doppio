@@ -1,6 +1,5 @@
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F9.PinsB.Iface
 import ConLecheX86.Prove.F9.PinListLink
 import ConLecheX86.Prove.F0.GiveUp
@@ -189,37 +188,7 @@ structure BArgs where
   lo : BitVec 64
   lim : BitVec 64
 
-/-- The memory of a call (the same as `PinList.LCells`): the store, the declaration area, the limit word, the H
-area, and the stack area from `lo` up to the entry's `rsp`. -/
-def BCells (x : BArgs) (rsp : BitVec 64) : SepProp :=
-  StoreCells x.B x.S x.img ∗ DeclCells x.S x.d ∗ LimitCell x.S x.lim ∗ HCells x.S x.hs ∗
-    memRegion x.lo (rsp.toNat - x.lo.toNat)
-
-structure Facts (x : BArgs) : Prop where
-  kn : x.k < x.d.n
-  recAt : RecAt x.d.dw x.d.bw x.d.top x.k x.r
-  dec : x.st.decD x.r = some x.D
-  img : StoreImgOK x.st x.img
-  pins : PinsOK x.st x.hs
-  dlen : x.d.dw.length = 4 * x.d.cap
-  nle : x.d.n ≤ x.d.cap
-  cap58 : x.d.cap < 2 ^ 58
-  tle : x.d.top ≤ x.d.bw.length
-  blen : x.d.bw.length < 2 ^ 58
-  slack : x.lo.toNat + 48 ≤ x.lim.toNat
-
 variable [XHost]
-
-def basisNamesC : Contract BArgs where
-  pre x t := BCells x t.regs.rsp.toBitVec
-  args x t := t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ t.regs.rdi.toBitVec = BitVec.ofNat 64 x.k ∧
-    Facts x ∧ x.lo.toNat + 128 ≤ t.regs.rsp.toBitVec.toNat
-  post x t _ := BCells x t.regs.rsp.toBitVec
-  res x _ s := ∃ b, basisNamesOkH x.st x.r = some b ∧ s.regs.rax.toBitVec = if b then 1#64 else 0#64
-  ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s
-  acc x t := X86WP.RdOK x.B (8 * x.img.ws.length) ∧ X86WP.RdOK (x.S + 1080#64) 8 ∧
-    X86WP.RdOK (x.S + 1112#64) 8 ∧ X86WP.RdOK x.d.db (8 * x.d.dw.length) ∧ X86WP.RdOK x.d.bb (8 * x.d.bw.length) ∧
-    X86WP.RdOK (x.S + 8192#64) (4 * x.hs.length) ∧ X86WP.RdOK (x.S + 56#64) 8 ∧ StackArea x.lo t.regs.rsp.toBitVec
 
 /-! The definitions above, as `rfl` lemmas for the modules that import this one. -/
 

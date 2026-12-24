@@ -41,19 +41,4 @@ def storeT : Tables where
 theorem storeT_cells (S : BitVec 64) (i : StoreTImg) : storeT.cells S i = (BvarCells S i.bv ∗ GenCells S i.gen) :=
   rfl
 
-theorem storeT_ok (st : Store) (img : StoreImg) (i : StoreTImg) :
-    storeT.ok st img i = (BvarOK st i.bv ∧ GenOK st i.gen ∧ PayloadOK st img.ws) := rfl
-
-theorem storeT_acc (S : BitVec 64) (i : StoreTImg) : storeT.acc S i = (BvarAcc i.bv ∧ GenAcc i.gen) := rfl
-
-/-- **The hot makers keep the other tables.** -/
-theorem storeT_keep : TablesKeep storeT where
-  app := fun hmk hok _ hgr _ ⟨hb, hg, hp⟩ =>
-    ⟨hb.of_mkApp hok.wf hmk, hg.of_intern_nonGen hok.wf rfl hmk, PayloadOK.of_intern_nonGen hp hok rfl hmk hgr⟩
-  lam := fun hmk hok _ hgr _ ⟨hb, hg, hp⟩ =>
-    ⟨hb.of_mkLam hok.wf hmk, hg.of_intern_nonGen hok.wf rfl hmk, PayloadOK.of_intern_nonGen hp hok rfl hmk hgr⟩
-  pi := fun hmk hok _ hgr _ ⟨hb, hg, hp⟩ =>
-    ⟨hb.of_mkForallE hok.wf hmk, hg.of_intern_nonGen hok.wf rfl hmk,
-      PayloadOK.of_intern_nonGen hp hok rfl hmk hgr⟩
-
 end ConLecheX86.Prove.Store

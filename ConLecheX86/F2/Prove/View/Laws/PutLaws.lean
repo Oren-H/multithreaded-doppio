@@ -9,8 +9,7 @@ open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 open ConLecheX86.F2.Compose.Bridge.Kept (PutWords StorePut)
 open ConLecheX86.F2.Prove.Kept.Fresh (FreshW)
-open ConLecheX86.Prove.View (put_nodes put_top put_cap put_decl put_node? put_ext put_entry_of_node?
-  put_bvarOK put_genOK put_genVar_e_off put_two_lt_words_e put_two_lt_words_n)
+open ConLecheX86.Prove.View (put_nodes put_top put_cap put_decl put_node? put_ext put_entry_of_node? put_bvarOK put_genVar_e_off put_two_lt_words_e put_two_lt_words_n)
 
 namespace ConLecheX86.F2.Prove.View
 

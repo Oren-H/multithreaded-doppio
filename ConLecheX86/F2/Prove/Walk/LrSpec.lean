@@ -96,7 +96,7 @@ theorem go_says_at (hn : n ≤ args.size) (hkn : k ≤ n) : ∀ h, GoSays ks us 
   cases E with
   | bvar i => exact (leaf _ (decodeE_bvar_inv hE) (by simp) (by simp) (by simp) (by simp) (by simp)).elim
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hE
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hE
     exact (leaf _ hv (by simp) (by simp) (by simp) (by simp) (by simp)).elim
   | sort u =>
     obtain ⟨uh, hv, -, -⟩ := decodeE_sort_inv hE

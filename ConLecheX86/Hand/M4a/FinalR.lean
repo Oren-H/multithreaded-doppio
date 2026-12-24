@@ -50,19 +50,19 @@ theorem theKindLinksR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK
     cases x with
     | defnDecl cv v hint =>
       rw [← hd]
-      exact armPost_of_armOKR C K indArm front (defnM_linkR C K hC hK hM) hI hp hx h hb hf hK hC
+      exact armPost_of_armOKR C K indArm front (defnM_linkS C K hC hK hM) hI hp hx h hb hf hK hC
     | _ => exact nomatch h
   thmLink := fun {σ σ' x} _ _ hI hp hx hd h hb hf => by
     cases x with
     | thmDecl cv v =>
       rw [← hd]
-      exact armPost_of_armOKR C K indArm front (thmM_linkR C K hC hK hM) hI hp hx h hb hf hK hC
+      exact armPost_of_armOKR C K indArm front (thmM_linkS C K hC hK hM) hI hp hx h hb hf hK hC
     | _ => exact nomatch h
   opaqueLink := fun {σ σ' x} _ _ hI hp hx hd h hb hf => by
     cases x with
     | opaqueDecl cv v =>
       rw [← hd]
-      exact armPost_of_armOKR C K indArm front (opaqueM_linkR C K hC hK hM) hI hp hx h hb hf hK hC
+      exact armPost_of_armOKR C K indArm front (opaqueM_linkS C K hC hK hM) hI hp hx h hb hf hK hC
     | _ => exact nomatch h
   axiomLink := fun {σ σ' x} _ hI hp hx hd h hb hf => by
     cases x with
@@ -140,9 +140,9 @@ theorem theParts_pureAcceptsR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM 
       have hk' : (kindPartsHR C K indArm).kind x σ = .ok ((), σ') := hk
       unfold KindParts.kind at hk'
       cases x with
-      | defnDecl cv v hint => exact (defnM_linkR C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
-      | thmDecl cv v => exact (thmM_linkR C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
-      | opaqueDecl cv v => exact (opaqueM_linkR C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
+      | defnDecl cv v hint => exact (defnM_linkS C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
+      | thmDecl cv v => exact (thmM_linkS C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
+      | opaqueDecl cv v => exact (opaqueM_linkS C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
       | axiomDecl cv => exact (axiomM_linkR C K hC hK hM hB hp hd hk' hbd hf).choose_spec.2.2.2.1
       | quotDecl k cv => exact (quotM_link C K hC hK hB hp hd hk' hbd hf).choose_spec.2.2.2.1
       | indDecl b nP => exact (hInd b nP hB hp hd hk' hbd hf).choose_spec.2.2.2.1

@@ -3,6 +3,8 @@ module
 public import ConLecheX86.M3b.ProjGuard
 public import ConLecheX86.M3b.Runs
 public import ConLecheX86.M3b.ProjLemmas
+public import ConLecheX86.M3b.GuardShift
+public import ConLecheX86.M3k.OpenKeep
 public import ConLecheX86.M3a.RMLink
 public import ConLecheX86.M3k.Grow
 public import ConLecheX86.M3k.Levels
@@ -103,7 +105,7 @@ theorem pg_looseBVarBS_spec {st : Store} (hwf : st.WF) :
     rw [looseBVarBS]
     split
     · next hc => rw [Expr.hasLooseBVar_eq_false_of_bound _ _ (pg_bvarBound_cut hwf hd hc)]
-    · obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd; rw [hv]; rfl
+    · obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd; rw [hv]; rfl
   | sort u =>
     intro h i hd
     rw [looseBVarBS]
@@ -266,7 +268,7 @@ theorem pg_looseBVarInS_spec {st : Store} (hwf : st.WF) {w : Nat} :
     rw [looseBVarInS]
     split
     · next hc => rw [Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; exact pg_bvarBound_cut hwf hd hc)]
-    · obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    · obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
       rw [hv, Expr.hasLooseBVarInP.eq_def]; simp
   | sort u =>
     intro h d hd
@@ -376,16 +378,12 @@ theorem pg_projGuardRowsGoC_nf {k d : Nat} {E : Expr} (hE : ∀ T B, E ≠ .fora
 
 variable {P env : Env} {fe : EnvV}
 
-/-- `mkE (.fvar i t)` (M1's intern): the free variable of the decoded type. -/
-theorem pg_mkE_fvar_runs {s₀ : RState} {i : Nat} {t : H} {T : Expr} (hs : KOKL P env fe s₀)
-    (ht : s₀.store.decodeE t = some T) :
-    Runs P env fe s₀ (mkE (.fvar i t)) (fun st r => st.decodeE r = some (.fvar i T)) := by
-  intro r s' h
-  obtain ⟨st', hi, rfl⟩ := liftW_ok.mp h
-  have hi' : s₀.store.intern (.e (.fvar i t)) = some (r, st') := hi
-  have h3 := mkFVar_spec (idx := i) hs.wf ht hi'
-  have hg := Kept.intern_grows (v := .e (.fvar i t)) hs.wf (by simp [Store.KidsOK, ht]) hi'
-  exact ⟨hs.grow h3.1 hg, h3.2.1, h3.2.2⟩
+/-- A run under an opened binder (`withOpen_runs`), for an answer that names no term. -/
+theorem pg_open_runs (henv : EnvWF env) {α : Type} {s₀ : RState} {d : Nat} {T : H} {DOM : Expr} {body : H → RM α} {Q : Prop} (hs : KOKL P env fe s₀)
+    (hT : s₀.store.decodeE T = some DOM) (hw : Expr.WScoped d DOM)
+    (hb : ∀ v s₁, OpenOK P env fe s₀ s₁ d v DOM → Runs P env fe s₁ (body v) fun _ _ => Q) :
+    Runs P env fe s₀ (withOpen d T body) fun _ _ => Q :=
+  withOpen_runs (Q := fun _ _ => Q) (Q' := fun _ _ => Q) henv hs hT hw hb fun _ _ _ h _ => h
 
 /-- `inst1H b v d` (M3a's `inst1W`): `Expr.instantiate1` of the decodes. -/
 theorem pg_inst1H_runs {s₀ : RState} {b v : H} {B V : Expr} {d : Nat} (hs : KOKL P env fe s₀)
@@ -417,51 +415,42 @@ theorem pg_instListH_runs {s₀ : RState} {e : H} {vs : List H} {E : Expr} {ES :
       (fun st r => st.decodeE r = some (Expr.instantiateListC E ES d)) :=
   instListH_runs' hs he hvs
 
-/-- The answer relation of the opening: the substitution and the residual decode to CoreC's (the free
-variables are not read by the guard). -/
-def pg_OpenRel (st : Store) :
-    Option (List H × List H × H) → Option (List Expr × List Expr × Expr) → Prop
-  | some (_, acc', r), some (_, ACC', R) => st.decodeList acc' = some ACC' ∧ st.decodeE r = some R
-  | none, none => True
-  | _, _ => False
-
-/-- **`openPisRawGoH` is CoreC's `openPisRawGoC`** on the decodes. -/
-theorem pg_openPisRawGoH_runs : ∀ (n : Nat) {s₀ : RState} {acc : List H} {ACC : List Expr} {e : H}
-    {E : Expr} {i : Nat}, KOKL P env fe s₀ → s₀.store.decodeList acc = some ACC →
-    s₀.store.decodeE e = some E →
-    Runs P env fe s₀ (openPisRawGoH acc n e i)
-      (fun st o => pg_OpenRel st o (openPisRawGoC ACC n E i))
-  | 0, s₀, acc, ACC, e, E, i, hs, hacc, he => by
-    rw [openPisRawGoH]
-    exact Runs.pure' hs ⟨hacc, he⟩
-  | n + 1, s₀, acc, ACC, e, E, i, hs, hacc, he => by
-    rw [openPisRawGoH]
+/-- **`openPisH` goes on with what CoreC's `openPisRawGoC` gives**: what holds behind `cont` for every such start holds behind the openings. -/
+theorem pg_openPisH_runs (henv : EnvWF env) {Q : Prop} {cont : List H → H → RM Unit} : ∀ (n : Nat) {s₀ : RState} {acc : List H} {ACC : List Expr} {e : H}
+    {E : Expr} {d : Nat}, KOKL P env fe s₀ → s₀.store.decodeList acc = some ACC → (∀ x ∈ ACC, Expr.WScoped d x) →
+    s₀.store.decodeE e = some E → Expr.WScoped d E →
+    (∀ (s : RState) acc' ACC' r R FVS, KOKL P env fe s → s.store.decodeList acc' = some ACC' → (∀ x ∈ ACC', Expr.WScoped (d + n) x) →
+      s.store.decodeE r = some R → Expr.WScoped (d + n) R → openPisRawGoC ACC n E d = some (FVS, ACC', R) →
+      Runs P env fe s (cont acc' r) fun _ _ => Q) →
+    Runs P env fe s₀ (openPisH cont acc n e d) fun _ _ => Q
+  | 0, s₀, acc, ACC, e, E, d, hs, hacc, hA, he, hE, hc => by
+    rw [openPisH]
+    exact hc s₀ acc ACC e E [] hs hacc hA he hE rfl
+  | n + 1, s₀, acc, ACC, e, E, d, hs, hacc, hA, he, hE, hc => by
+    rw [openPisH]
     refine Runs.bind_read (fun _ _ h => (viewE_ok.mp h).2) ?_
     intro v hv
     have hv := (viewE_ok.mp hv).1
     split
-    · next dom body =>
+    · next dom body _ =>
       obtain ⟨DOM, BODY, rfl, hdom, hbody⟩ := pg_view_forallE hs.wf hv he
+      simp only [Expr.WScoped] at hE
       refine Runs.bind (pg_instListH_runs (d := 0) hs hdom hacc) ?_
       intro t s₁ _ hs₁ hx₁ ht
-      refine Runs.bind (pg_mkE_fvar_runs (i := i) hs₁ ht) ?_
-      intro fv s₂ _ hs₂ hx₂ hfv
-      have hacc₂ := pg_decodeList_cons hfv (decodeList_ext (hx₁.trans hx₂) hacc)
-      refine Runs.bind (pg_openPisRawGoH_runs n hs₂ hacc₂ (decodeE_ext (hx₁.trans hx₂) hbody)) ?_
-      intro o s₃ _ hs₃ _ ho
-      have hC : openPisRawGoC ACC (n + 1) (.forallE DOM BODY) i =
-          match openPisRawGoC (.fvar i (Expr.instantiateListC DOM ACC 0) :: ACC) n BODY (i + 1) with
-          | some (fvs, acc', e) => some (.fvar i (Expr.instantiateListC DOM ACC 0) :: fvs, acc', e)
-          | none => none := rfl
-      rw [hC]
-      revert ho
-      rcases o with _ | ⟨fvs, acc', r⟩ <;>
-        rcases openPisRawGoC (.fvar i (Expr.instantiateListC DOM ACC 0) :: ACC) n BODY (i + 1) with
-          _ | ⟨FVS, ACC', R⟩ <;> intro ho <;> simp only [pg_OpenRel] at ho
-      · exact Runs.pure' hs₃ trivial
-      · exact Runs.pure' hs₃ ho
-    · next hne =>
-      exact Runs.pure' hs (by rw [pg_openPisRawGoC_nf (pg_not_forallE hv he hne)]; trivial)
+      have hwt : Expr.WScoped d (Expr.instantiateListC DOM ACC 0) := by
+        rw [Expr.instantiateListC_spec]; exact Expr.WScoped.instantiateList hA 0 hE.1
+      refine pg_open_runs henv hs₁ ht hwt fun fv s₂ hO => ?_
+      have hacc₁ := decodeList_ext hx₁ hacc
+      have hacc₂ := pg_decodeList_cons hO.var (hO.keepList hs₁.wf hacc₁ hA)
+      refine pg_openPisH_runs henv n hO.ok hacc₂ (fun x hx => ?_) (hO.keep hs₁.wf (decodeE_ext hx₁ hbody) hE.2) (hE.2.mono (Nat.le_succ d))
+        (fun s acc' ACC' r R FVS h1 h2 h3 h4 h5 h6 => ?_)
+      · rcases List.mem_cons.1 hx with rfl | hx
+        · simp only [Expr.WScoped]; exact ⟨Nat.lt_succ_self d, hwt⟩
+        · exact (hA x hx).mono (Nat.le_succ d)
+      · rw [show d + 1 + n = d + (n + 1) by omega] at h3 h5
+        refine hc s acc' ACC' r R (.fvar d (Expr.instantiateListC DOM ACC 0) :: FVS) h1 h2 h3 h4 h5 ?_
+        simp only [openPisRawGoC, h6]
+    · exact Runs.failE'
 
 /-! ## The fast case -/
 
@@ -510,117 +499,132 @@ theorem pg_projGuardFastH_runs : ∀ (k : Nat) {s₀ : RState} {j : Nat} {e : H}
 
 /-! ## The field loop -/
 
-/-- **`projGuardRowsGoH` is CoreC's `projGuardRowsGoC`** on the decodes. -/
-theorem pg_projGuardRowsGoH_runs : ∀ (k : Nat) {s₀ : RState} {d : Nat} {e : H} {E : Expr},
-    KOKL P env fe s₀ → s₀.store.decodeE e = some E →
-    Runs P env fe s₀ (projGuardRowsGoH k d e) (fun st o =>
-      o.map (List.map fun p => (p.1, st.decodeE p.2)) =
-        (projGuardRowsGoC k d E).map (List.map fun p => (p.1, some p.2)))
-  | 0, s₀, d, e, E, hs, he => by
-    rw [projGuardRowsGoH]
+/-- **`guardRowsH` goes on with CoreC's rows** (`projGuardRowsGoC`), behind those found before. -/
+theorem pg_guardRowsH_runs (henv : EnvWF env) {Q : Prop} {cont : List H → RM Unit} : ∀ (k : Nat) {s₀ : RState} {rows : List H} {ROWS : List Expr} {e : H}
+    {E : Expr} {d : Nat}, KOKL P env fe s₀ → rows.map s₀.store.decodeE = ROWS.map some → (∀ x ∈ ROWS, Expr.WScoped d x) →
+    s₀.store.decodeE e = some E → Expr.WScoped d E →
+    (∀ (s : RState) l L, KOKL P env fe s → l.map s.store.decodeE = L.map some → (∀ x ∈ L, Expr.WScoped (d + k) x) →
+      (∃ G, projGuardRowsGoC k d E = some G ∧ L = ROWS.reverse ++ G.map (·.2)) → Runs P env fe s (cont l) fun _ _ => Q) →
+    Runs P env fe s₀ (guardRowsH cont rows k d e) fun _ _ => Q
+  | 0, s₀, rows, ROWS, e, E, d, hs, hr, hR, he, hE, hc => by
+    rw [guardRowsH]
     refine Runs.bind_read (fun _ _ h => (viewE_ok.mp h).2) ?_
     intro v hv
     have hv := (viewE_ok.mp hv).1
     split
-    · next dom body =>
+    · next dom body _ =>
       obtain ⟨DOM, BODY, rfl, hdom, -⟩ := pg_view_forallE hs.wf hv he
-      exact Runs.pure' hs (by simp [projGuardRowsGoC, hdom])
-    · next hne =>
-      exact Runs.pure' hs (by rw [pg_projGuardRowsGoC_nf (pg_not_forallE hv he hne)]; rfl)
-  | k + 1, s₀, d, e, E, hs, he => by
-    rw [projGuardRowsGoH]
+      simp only [Expr.WScoped] at hE
+      refine hc s₀ (dom :: rows).reverse (DOM :: ROWS).reverse hs ?_ (fun x hx => ?_) ⟨[(d, DOM)], rfl, by simp⟩
+      · rw [List.map_reverse, List.map_reverse, List.map_cons, List.map_cons, hdom, hr]
+      · rcases List.mem_cons.1 (List.mem_reverse.1 hx) with rfl | hx
+        · exact hE.1
+        · exact hR x hx
+    · exact Runs.failE'
+  | k + 1, s₀, rows, ROWS, e, E, d, hs, hr, hR, he, hE, hc => by
+    rw [guardRowsH]
     refine Runs.bind_read (fun _ _ h => (viewE_ok.mp h).2) ?_
     intro v hv
     have hv := (viewE_ok.mp hv).1
     split
-    · next dom body =>
+    · next dom body _ =>
       obtain ⟨DOM, BODY, rfl, hdom, hbody⟩ := pg_view_forallE hs.wf hv he
+      simp only [Expr.WScoped] at hE
       refine Runs.bind_read (fun _ _ h => (pg_hasLooseBVarBH_ok hs.wf hbody h).1) ?_
       intro b hb
       have hb := (pg_hasLooseBVarBH_ok hs.wf hbody hb).2
       subst hb
       split
-      · next hc =>
-        refine Runs.bind (pg_mkE_fvar_runs (i := d) hs hdom) ?_
-        intro fv s₁ _ hs₁ hx₁ hfv
-        refine Runs.bind (pg_inst1H_runs (d := 0) hs₁ (decodeE_ext hx₁ hbody) hfv) ?_
+      · next hu =>
+        refine pg_open_runs henv hs hdom hE.1 fun fv s₁ hO => ?_
+        refine Runs.bind (pg_inst1H_runs (d := 0) hO.ok (hO.keep hs.wf hbody hE.2) hO.var) ?_
         intro b' s₂ _ hs₂ hx₂ hb'
-        refine Runs.bind (pg_projGuardRowsGoH_runs k (d := d + 1) hs₂ hb') ?_
-        intro o s₃ _ hs₃ hx₃ ho
-        have hdom₃ := decodeE_ext (hx₁.trans (hx₂.trans hx₃)) hdom
-        have hC : projGuardRowsGoC (k + 1) d (.forallE DOM BODY) =
-            match projGuardRowsGoC k (d + 1) (BODY.instantiate1 (.fvar d DOM) 0) with
-            | some rows => some ((d, DOM) :: rows)
-            | none => none := by
-          simp only [projGuardRowsGoC, hc, ↓reduceIte, Expr.instantiate1C_spec]; rfl
-        rw [hC]
-        revert ho
-        rcases o with _ | rows <;>
-          rcases projGuardRowsGoC k (d + 1) (BODY.instantiate1 (.fvar d DOM) 0) with _ | ROWS <;>
-          intro ho
-        · exact Runs.pure' hs₃ rfl
-        · simp at ho
-        · simp at ho
-        · refine Runs.pure' hs₃ ?_
-          simp only [Option.map_some, Option.some.injEq] at ho ⊢
-          simp only [List.map_cons, hdom₃, ho]
-      · next hc =>
-        refine (pg_projGuardRowsGoH_runs k hs hbody).mono ?_
-        intro st o _ ho
-        simpa [projGuardRowsGoC, hc] using ho
-    · next hne =>
-      exact Runs.pure' hs (by rw [pg_projGuardRowsGoC_nf (pg_not_forallE hv he hne)]; rfl)
+        have hR' : ∀ x ∈ DOM :: ROWS, Expr.WScoped d x := fun x hx => by
+          rcases List.mem_cons.1 hx with rfl | hx
+          · exact hE.1
+          · exact hR x hx
+        have hr' : (dom :: rows).map s₀.store.decodeE = (DOM :: ROWS).map some := by rw [List.map_cons, List.map_cons, hdom, hr]
+        refine pg_guardRowsH_runs henv k hs₂ (ProjH.mapDecE_ext hx₂ (hO.keepMap hs.wf hr' hR')) (fun x hx => (hR' x hx).mono (Nat.le_succ d)) hb'
+          (Expr.WScoped.instantiate1 hE.1 0 hE.2) (fun s l L h1 h2 h3 h4 => ?_)
+        obtain ⟨G, h5, h6⟩ := h4
+        rw [show d + 1 + k = d + (k + 1) by omega] at h3
+        refine hc s l L h1 h2 h3 ⟨(d, DOM) :: G, ?_, ?_⟩
+        · simp only [projGuardRowsGoC, hu, ite_true, Expr.instantiate1C_spec, h5]
+        · rw [h6, List.reverse_cons, List.append_assoc, List.map_cons]; rfl
+      · next hu =>
+        refine pg_guardRowsH_runs henv k hs hr (fun x hx => (hR x hx).mono (Nat.le_succ d)) hbody (hE.2.mono (Nat.le_succ d)) (fun s l L h1 h2 h3 h4 => ?_)
+        obtain ⟨G, h5, h6⟩ := h4
+        rw [show d + 1 + k = d + (k + 1) by omega] at h3
+        refine hc s l L h1 h2 h3 ⟨G, ?_, h6⟩
+        simp only [projGuardRowsGoC, hu, h5]
+        rfl
+    · exact Runs.failE'
 
-/-! ## The guard's rows -/
+/-! ## The rows that the two ways give -/
 
-/-- `projGuardRowsH` is CoreC's `projGuardRowsC` on the decodes. -/
-theorem pg_projGuardRowsH_C {s₀ : RState} {nP idx : Nat} {cty : H} {CTY : Expr}
-    (hs : KOKL P env fe s₀) (hc : s₀.store.decodeE cty = some CTY) :
-    Runs P env fe s₀ (projGuardRowsH nP idx cty) (fun st o =>
-      o.map (List.map fun p => (p.1, st.decodeE p.2)) =
-        (projGuardRowsC nP idx CTY).map (List.map fun p => (p.1, some p.2))) := by
-  unfold projGuardRowsH
-  refine Runs.bind (pg_openPisRawGoH_runs nP (acc := []) (ACC := []) (i := 0) hs rfl hc) ?_
-  intro o s₁ _ hs₁ hx₁ ho
-  unfold projGuardRowsC
-  revert ho
-  rcases o with _ | ⟨fvs, acc, r⟩ <;> rcases openPisRawGoC [] nP CTY 0 with _ | ⟨FVS, ACC, R⟩ <;>
-    intro ho <;> simp only [pg_OpenRel] at ho
-  · exact Runs.pure' hs₁ rfl
-  · obtain ⟨hacc, hr⟩ := ho
-    dsimp only
-    refine Runs.bind (pg_projGuardFastH_runs idx (j := 0) hs₁ hr) ?_
-    intro of s₂ _ hs₂ hx₂ hof
-    revert hof
-    rcases of with _ | dom <;> rcases projGuardFastC idx 0 R with _ | DOM <;> intro hof <;>
-      dsimp only
-    · refine Runs.bind (pg_instListH_runs (d := 0) hs₂ (decodeE_ext hx₂ hr)
-        (decodeList_ext hx₂ hacc)) ?_
-      intro r' s₃ _ hs₃ hx₃ hr'
-      exact pg_projGuardRowsGoH_runs idx (d := nP) hs₃ hr'
-    · simp at hof
-    · simp at hof
-    · simp only [Option.map_some, Option.some.injEq] at hof
-      refine Runs.bind (pg_instListH_runs (d := idx) hs₂ hof (decodeList_ext hx₂ hacc)) ?_
-      intro t s₃ _ hs₃ hx₃ ht
-      exact Runs.pure' hs₃ (by simp [ht])
+/-- The parameters opened by CoreC's raw loop from the depth `D`: the pure opening. -/
+theorem openPisRawGoC_pure {D nP : Nat} {cty R : Expr} {FVS ACC : List Expr} (h : openPisRawGoC [] nP cty D = some (FVS, ACC, R)) :
+    openPisAtFvars nP cty D = some (FVS, R.instantiateList ACC) ∧ ∀ a ∈ ACC, ∃ k t, a = Expr.fvar k t := by
+  have ho := Cached.openPisAtFvarsC_eq nP cty D
+  simp only [openPisAtFvarsC, openPisAtFvarsGoC, h, Expr.instantiateListC_spec] at ho
+  exact ⟨ho.symm, Cached.openPisRawGoC_fvars [] nP cty D (by simp) h⟩
 
-/-- **The guard rows on handles are con-leche's**: a successful run keeps `KOKL`, grows the store, and returns the rows of con-leche's
-pure `projGuardRows` after its lookup (`ProjH.projGuardRowsAt`), each row's handle decoding to its term. -/
-theorem projGuardRowsH_runs : ∀ {s₀ : RState} {nP idx : Nat} {cty : H} {CTY : Expr},
-    KOKL P env fe s₀ → s₀.store.decodeE cty = some CTY →
-    Runs P env fe s₀ (projGuardRowsH nP idx cty)
-      (fun st o => o.map (List.map fun p => (p.1, st.decodeE p.2)) =
-        (ProjH.projGuardRowsAt nP idx CTY).map (List.map fun p => (p.1, some p.2))) := by
-  intro s₀ nP idx cty CTY hs hc
-  have heq : projGuardRowsC nP idx CTY = ProjH.projGuardRowsAt nP idx CTY := by
-    unfold ProjH.projGuardRowsAt
-    cases ho : openPisAtFvars nP CTY 0 with
-    | none => exact Cached.projGuardRowsC_none ho
-    | some p =>
-      obtain ⟨fvs, r⟩ := p
-      exact Cached.projGuardRowsC_some ho
-  rw [← heq]
-  exact pg_projGuardRowsH_C hs hc
+/-- The fast case's one row is the only one. -/
+theorem guardRowsFrom_fast {D nP idx : Nat} {cty R DOM : Expr} {FVS ACC : List Expr} (h : openPisRawGoC [] nP cty D = some (FVS, ACC, R))
+    (hf : projGuardFastC idx 0 R = some DOM) : guardRowsFrom D nP idx cty = some [(D + nP + idx, DOM.instantiateList ACC idx)] := by
+  obtain ⟨h1, h2⟩ := openPisRawGoC_pure h
+  unfold guardRowsFrom
+  rw [h1]
+  have := Cached.projGuardFastC_rows h2 idx 0 (D + nP) R hf
+  rw [Nat.zero_add] at this
+  exact this
+
+theorem guardRowsFrom_slow {D nP idx : Nat} {cty R : Expr} {FVS ACC : List Expr} (h : openPisRawGoC [] nP cty D = some (FVS, ACC, R)) :
+    guardRowsFrom D nP idx cty = projGuardRowsGoC idx (D + nP) (R.instantiateList ACC) := by
+  obtain ⟨h1, -⟩ := openPisRawGoC_pure h
+  unfold guardRowsFrom
+  rw [h1, Cached.projGuardRowsGoC_eq]
+
+theorem guardRowsFrom_zero (nP idx : Nat) (cty : Expr) : guardRowsFrom 0 nP idx cty = ProjH.projGuardRowsAt nP idx cty := by
+  unfold guardRowsFrom ProjH.projGuardRowsAt
+  rw [Nat.zero_add]
+  cases openPisAtFvars nP cty 0 <;> rfl
+
+/-- **The guard on handles goes on with con-leche's rows, `D` higher**: `chk` gets them, each well scoped at the depth above all. -/
+theorem projGuardK_runs (henv : EnvWF env) {Q : Prop} {chk : List H → RM Unit} {s₀ : RState} {D nP idx : Nat} {cty : H} {CTY : Expr} (hs : KOKL P env fe s₀)
+    (hc : s₀.store.decodeE cty = some CTY) (hcl : CTY.hasFvar = false)
+    (hq : ∀ (s : RState) l rows, KOKL P env fe s → ProjH.projGuardRowsAt nP idx CTY = some rows →
+      l.map s.store.decodeE = (rows.map fun p => Names.ren (up D) p.2).map some → Runs P env fe s (chk l) fun _ _ => Q) :
+    Runs P env fe s₀ (openPisH (fun acc r => do
+      match ← projGuardFastH idx 0 r with
+      | some dom => let t ← instListH dom acc idx; chk [t]
+      | none => let r' ← instListH r acc; guardRowsH chk [] idx (D + nP) r') [] nP cty D) fun _ _ => Q := by
+  have hq' : ∀ (s : RState) l G, KOKL P env fe s → guardRowsFrom D nP idx CTY = some G → l.map s.store.decodeE = (G.map (·.2)).map some →
+      Runs P env fe s (chk l) fun _ _ => Q := by
+    intro s l G h1 h2 h3
+    rw [guardRowsFrom_eq D nP idx hcl, guardRowsFrom_zero] at h2
+    obtain ⟨rows, h4, rfl⟩ := Option.map_eq_some_iff.1 h2
+    refine hq s l rows h1 h4 ?_
+    rw [h3, List.map_map, List.map_map, List.map_map]; rfl
+  refine pg_openPisH_runs henv nP hs rfl (fun x hx => nomatch hx) hc (Expr.WScoped.of_not_hasFvar hcl) ?_
+  intro s acc ACC r R FVS hs₁ hacc hA hr hR ho
+  refine Runs.bind (pg_projGuardFastH_runs idx (j := 0) hs₁ hr) ?_
+  intro of s₂ _ hs₂ hx₂ hof
+  revert hof
+  rcases of with _ | dom <;> rcases hf : projGuardFastC idx 0 R with _ | DOM <;> intro hof <;> dsimp only
+  · refine Runs.bind (pg_instListH_runs (d := 0) hs₂ (decodeE_ext hx₂ hr) (decodeList_ext hx₂ hacc)) ?_
+    intro r' s₃ _ hs₃ hx₃ hr'
+    rw [Expr.instantiateListC_spec] at hr'
+    refine pg_guardRowsH_runs henv idx (ROWS := []) hs₃ rfl (fun x hx => nomatch hx) hr' (Expr.WScoped.instantiateList hA 0 hR) ?_
+    rintro s' l L h1 h2 - ⟨G, h3, h4⟩
+    refine hq' s' l G h1 (by rw [guardRowsFrom_slow ho, h3]) ?_
+    rw [h2, h4]; rfl
+  · simp at hof
+  · simp at hof
+  · simp only [Option.map_some, Option.some.injEq] at hof
+    refine Runs.bind (pg_instListH_runs (d := idx) hs₂ hof (decodeList_ext hx₂ hacc)) ?_
+    intro t s₃ _ hs₃ hx₃ ht
+    rw [Expr.instantiateListC_spec] at ht
+    exact hq' s₃ [t] _ hs₃ (guardRowsFrom_fast ho hf) (by simp [ht])
 
 end ConLecheX86.Link

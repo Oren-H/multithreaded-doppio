@@ -44,9 +44,6 @@ variable [XHost]
 
 /-! ## The bridge -/
 
-/-- **The bridge for a from-form that asks the names to decode**: `allLPK_of_core`
-with `(σ.store.decNs (lpsf x)).isSome` the last conjunct of the from-form's `regs`, passed
-through from `allLPK`'s own last conjunct. -/
 theorem allLPK_of_coreN {T : ConLecheX86.F2.Prove.F11.TierI} {nd d : Nat} {entry : Int64} {γ : Type}
     (Lf : γ → BitVec 64) (lpsf : γ → List Handle) (ef : γ → Handle) (mk : LpsE → γ)
     (hL : ∀ y, Lf (mk y) = y.L) (hlps : ∀ y, lpsf (mk y) = y.lps) (he : ∀ y, ef (mk y) = y.e)

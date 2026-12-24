@@ -97,7 +97,7 @@ def lazyStepH (depth : Nat) (a b : H) : RM LazyStepH := do
         let gb ← Red.appFn b
         match ← (if ga = gb then headLamValueH fe ga else pure none) with
         | some v =>
-          match ← projFieldH k fe depth a b v with
+          match ← projFieldH k fe eager depth a b v with
           | some r => pure (.done r 1)
           | none => both depth a b
         | none => both depth a b

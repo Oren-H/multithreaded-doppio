@@ -116,7 +116,7 @@ theorem stoimg_set2_pf {st : Store} {img : StoreImg2} {h : Handle} {j : Nat} (w 
     · bomega
   refine ⟨hwf2, ⟨?_, ?_, ?_, ?_, fun g eg hg => fvr_frame hwf2.toWF hoff hg (hok.arena.fvr g eg hg)⟩,
     hok.top, hok.limit, hok.tapp, hok.tlam, hok.tpi, hok.behind.write_in hwf2 (List.length_set ..)
-      ⟨h, enth, henth, by bomega, by bomega⟩ (fun m hm => getD_set_ne2 (Ne.symm hm))⟩
+      ⟨h, enth, henth, by bomega, by bomega⟩ (fun m hm => getD_set_ne2 (Ne.symm hm)), hok.floor, hok.tie⟩
   · show (img.us.set j w).length = st.cap
     rw [List.length_set]; exact hok.arena.len
   · show (img.us.set j w).getD 0 0 = 0

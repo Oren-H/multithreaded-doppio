@@ -51,6 +51,7 @@ import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.Prove.F11.Blk.InstallIBCtorB
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -61,6 +62,7 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 
+open ConLecheX86.F2.Store.Given (wpS_frame)
 namespace ConLecheX86.F2.Prove.F11.Blk.IIns
 open_if_ns ConLecheX86.Prove.F11.Blk.IIns
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Blk ConLecheX86.Prove.F11.Blk.IIns
@@ -274,7 +276,12 @@ theorem r_ctorB {k : Nat} (hk : XInfixAt code k)
     rw [ConLecheX86.Prove.F11.Blk.IIns.cgb_ro_eq hcwIn', ConLecheX86.Prove.F11.Blk.IIns.cgb_ro_eq hms0', ConLecheX86.Prove.F11.Blk.IIns.cgb_ro_eq hdr0']
     have hws : [w0, w1, w2, w3, w4, w5, w6, w7].length = 8 := rfl
     have hhl0 : hh0.length = 9 := hShape0.1
+    xnorm
+    refine wpS_frame (A := ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ BitVec.ofNat 64 (ConLecheX86.Prove.F11.Blk.IIns.ctorsOf a.a.p mi - ci)) ∗
+      ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ CsAddr hh1 e ci) ∗ (s.regs.r12.toBitVec ↦₆₄* [w0, w1, w2, w3, w4, w5, w6, w7]) ∗
+      (CsAddr hh1 e ci ↦₆₄ᵣ* cw) ∗ (s.regs.rbp.toBitVec ↦₆₄ᵣ* e0) ∗ (s.regs.rbx.toBitVec ↦₆₄ᵣ* hh0)) (by xent) (fun F0 hF0 => ?_)
     xrunH hk
+    all_goals subst hF0
     all_goals first | (exfalso; rename_i hz; exact hnz (by simpa using hz)) | skip
     simp only [List.set_cons_zero, List.set_cons_succ, List.getD_cons_zero, List.getD_cons_succ]
     simp only [BitVec.ushiftRight_zero]

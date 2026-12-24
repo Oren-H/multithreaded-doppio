@@ -59,6 +59,12 @@ lpu_go__miss2:
     je lpu_go_m__fr
     cmpb $20, %al
     je lpu_go__param
+    cmpb $11, %al
+    je lpu_go__down
+    cmpb $2, %al
+    je lpu_go__down
+    cmpb $8, %al
+    je lpu_go__let
     pushq %rbp
     pushq %r13
     pushq %r12
@@ -77,12 +83,6 @@ lpu_go__miss2:
     je lpu_go__two
     cmpb $19, %al
     je lpu_go__two
-    cmpb $2, %al
-    je lpu_go__w1h
-    cmpb $11, %al
-    je lpu_go__w1h
-    cmpb $8, %al
-    je lpu_go__let
     cmpb $1, %al
     je lpu_go_m__mark
     cmpb $9, %al
@@ -92,6 +92,11 @@ lpu_go__miss2:
     cmpb $16, %al
     je lpu_go_m__mark
     jmp cl_exhausted
+lpu_go__down:
+    pushq %rdi
+    movl 12(%r15,%rdi,4), %edi
+    callq lpu_go
+    jmp lpu_go_m__put
 lpu_go__w1h:
     movl 12(%r15,%rbp,4), %edi
     callq lpu_go
@@ -111,16 +116,22 @@ lpu_go__two:
     orq %rax, %r13
     jmp lpu_go_m__mark
 lpu_go__let:
-    movl 8(%r15,%rbp,4), %edi
+    pushq %rdi
+    movl 8(%r15,%rdi,4), %edi
     callq lpu_go
-    movq %rax, %r13
-    movl 12(%r15,%rbp,4), %edi
+    pushq %rax
+    subq $8, %rsp
+    movq 16(%rsp), %rdi
+    movl 12(%r15,%rdi,4), %edi
     callq lpu_go
-    orq %rax, %r13
-    movl 24(%r15,%rbp,4), %edi
+    orq %rax, 8(%rsp)
+    movq 16(%rsp), %rdi
+    movl 24(%r15,%rdi,4), %edi
     callq lpu_go
-    orq %rax, %r13
-    jmp lpu_go_m__mark
+    addq $8, %rsp
+    popq %rcx
+    orq %rcx, %rax
+    jmp lpu_go_m__put
 lpu_go__list:
     xorl %r12d, %r12d
 lpu_go__lloop:
@@ -155,37 +166,46 @@ lpu_go_m__miss:
     cmpb $5, %al
     jne lpu_go__miss2
 lpu_go_m__fr:
-    pushq %rbp
-    pushq %r13
-    pushq %r12
-    movq %rdi, %rbp
-    movq %rcx, %r12
-lpu_go_m__c3:
-    movl 4(%r15,%rbp,4), %edi
+    pushq %rdi
+    movl 4(%r15,%rdi,4), %edi
     testl $512, 0(%r15,%rdi,4)
     je lpu_go_m__c3z
     movl %edi, %ecx
     andl $0x1ffffe, %ecx
     cmpq %rdi, 4194304(%rbx,%rcx,8)
     jne lpu_go_m__c1m
-    movq 4194312(%rbx,%rcx,8), %r13
-    jmp lpu_go_m__k1
-lpu_go_m__c1m:
-    callq lpu_go_m
-    movq %rax, %r13
+    movq 4194312(%rbx,%rcx,8), %rax
 lpu_go_m__k1:
-    movl 8(%r15,%rbp,4), %edi
+    movq 0(%rsp), %rdi
+    movl 8(%r15,%rdi,4), %edi
     testl $512, 0(%r15,%rdi,4)
-    je lpu_go_m__mark
+    je lpu_go_m__put
     movl %edi, %ecx
     andl $0x1ffffe, %ecx
     cmpq %rdi, 4194304(%rbx,%rcx,8)
     jne lpu_go_m__c2m
-    orq 4194312(%rbx,%rcx,8), %r13
-    jmp lpu_go_m__mark
-lpu_go_m__c2m:
+    orq 4194312(%rbx,%rcx,8), %rax
+lpu_go_m__put:
+    popq %rdi
+    movl %edi, %ecx
+    andl $0x1ffffe, %ecx
+    movq %rdi, 4194304(%rbx,%rcx,8)
+    movq %rax, 4194312(%rbx,%rcx,8)
+    retq
+lpu_go_m__c1m:
     callq lpu_go_m
-    orq %rax, %r13
+    jmp lpu_go_m__k1
+lpu_go_m__c2m:
+    pushq %rax
+    subq $8, %rsp
+    callq lpu_go_m
+    addq $8, %rsp
+    popq %rcx
+    orq %rcx, %rax
+    jmp lpu_go_m__put
+lpu_go_m__c3z:
+    xorl %eax, %eax
+    jmp lpu_go_m__k1
 lpu_go_m__mark:
     movq %rbp, 4194304(%rbx,%r12,8)
     movq %r13, 4194312(%rbx,%r12,8)
@@ -194,9 +214,6 @@ lpu_go_m__mark:
     popq %r13
     popq %rbp
     retq
-lpu_go_m__c3z:
-    xorl %r13d, %r13d
-    jmp lpu_go_m__k1
 .size lpu_go_m, .-lpu_go_m
 .globl lpu_subset
 .type lpu_subset, @function
@@ -232,5 +249,11 @@ lpu_subset__yes:
     retq
 lpu_subset__no:
     xorl %eax, %eax
+    retq
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
+    retq
+    retq
     retq
 .size lpu_subset, .-lpu_subset

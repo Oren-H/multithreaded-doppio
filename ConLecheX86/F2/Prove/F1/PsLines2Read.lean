@@ -20,7 +20,6 @@ structure RLabs where
   more : String
   ret : String
 
-/-- The old copy's names for the head: "no digit" is `ps_lines__gen`. -/
 def RLabs.cl (ℓ : RLabs) : CLabs :=
   { zero := ℓ.zero, nodigit := "ps_lines__gen", long := ℓ.eight, l8 := "", body := "", test := "", none := "",
     ret := ℓ.ret, sep := "" }
@@ -458,8 +457,6 @@ theorem read_runs (ℓ : RLabs) (tl : Program) {k : Nat} (hk : XInfixAt (outR �
     runs_trans ((rcuts ℓ A B P).runs_at hR i hp hm) (fun st h => h)
   exact ⟨fun s hB hP hm => run .zero s ⟨hB, hP⟩ hm, fun s hB hP hm => run .eight s ⟨hB, hP⟩ hm⟩
 
-/-- **The head**, followed by any program `rest` (the old copy's `head_wpS` with the digits kept): from the field `A` at `rdi`, the jumps to `ℓ.long`,
-`ℓ.nodigit`, `ℓ.zero` with their cut facts, or a number of one to seven digits at the end of the head. -/
 theorem head_wpS (ℓ : CLabs) (A : LineArgs) {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {M : DataMem → Prop}
     (hdi : s.regs.rdi.toBitVec = A.p) (hinv : LineInv A.L) (hrA : X86WP.RdOK A.p A.L.length)

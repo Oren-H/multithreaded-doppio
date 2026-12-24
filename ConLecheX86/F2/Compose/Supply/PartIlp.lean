@@ -1,5 +1,4 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.Hand.Prove.Store.GenVarLsProof
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.Supply.PartFields
 import ConLecheX86.F2.Compose.Views
@@ -29,6 +28,13 @@ import ConLecheX86.F2.Prove.Store.MkLMax2
 import ConLecheX86.F2.Prove.Store.MkLIMax2
 import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
+import ConLecheX86.F2.Prove.Store.MkLamText
+import ConLecheX86.F2.Prove.Store.MkLIMax2Text
+import ConLecheX86.F2.Prove.Store.MkLMax2Text
+import ConLecheX86.F2.Prove.Store.MkLSucc2Text
+import ConLecheX86.F2.Prove.Store.MkProj2Text
+import ConLecheX86.F2.Prove.Store.MkApp2Text
+import ConLecheX86.F2.Prove.Store.GenFix0Proof2Text
 
 open Kraken.X64
 
@@ -74,7 +80,7 @@ theorem dw_internLsC2 {st st' : Store} {us : List Handle} {h : Handle}
   ⟨Node.ls us, hm, fun _ h => by cases h⟩
 
 theorem calleesDwT_of_texts
-    (lvlSubstC_dw_wTg : ∀ [XHost] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst k →
+    (lvlSubstC_dw_wTg : ∀ [XHost] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.lvl_subst k →
       ConLecheX86.F2.Prove.Store.MkLSucc.mkLSuccC.Meets 0 (Kraken.Labels.label! "st_mk_lsucc") →
       ConLecheX86.F2.Prove.Store.MkLMax.mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax") →
       ConLecheX86.F2.Prove.Store.MkLIMax.mkLIMaxC.Meets 0 (Kraken.Labels.label! "st_mk_limax") →
@@ -86,27 +92,26 @@ theorem calleesDwT_of_texts
       (_G : ConLecheX86.F2.Compose.Bridge.B11.GenPart V) {e : Int64},
       ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 e → ∀ {d : Nat} (hs : List (BitVec 32)),
       (ConLecheX86.F2.Prove.Store.mkLListVC V hs).Meets d e) :
-    ∀ [XHost]
-    {kap kla kpi kso kco kfv kle kpr kll kwr kgf kgv ksu kls klm kli : Nat},
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_sort kso →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_const kco →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar kfv →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist kll →
+    ∀ [XHost] [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
+    {kap kla kpi kso kco kfv kle kpr kll kwr kgf ksu kls klm kli : Nat},
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app kap →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam kla →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi kpi →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_sort kso →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_const kco →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar kfv →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let kle →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj kpr →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_llist kll →
     XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix kgf →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_gen_var_ls kgv →
-    XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst ksu →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc kls →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax klm →
-    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax kli →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_gen_fix kgf →
+    XInfixAt ConLecheX86.Text.Version26.fn.lvl_subst ksu →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lsucc kls →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lmax klm →
+    XInfixAt ConLecheX86.Text.Version26.fn.st_mk_limax kli →
     ∀ i0, ConLecheX86.F2.Prove.F5c.Callees
       (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) 0 := by
-  intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ p_ap p_la p_pi p_so p_co p_fv p_le p_pr p_ll p_wr p_gf p_gv p_su p_ls p_lm
+  intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ p_ap p_la p_pi p_so p_co p_fv p_le p_pr p_ll p_wr p_gf p_su p_ls p_lm
     p_li i0
   have hgf0 := ConLecheX86.F2.Prove.Store.GenFix0.st_gen_fix0_meets_f2 p_gf
   exact
@@ -125,7 +130,7 @@ theorem calleesDwT_of_texts
         (ConLecheX86.F2.Compose.Bridge.B11.mkConstVC_of_native (ConLecheX86.F2.Compose.Bridge.genPartG i0)
           (ConLecheX86.F2.Prove.Store.GenMk.st_mk_const_meets_f2 p_co hgf0))
       fvar := ConLecheX86.F2.Compose.Bridge.mkVC_dw
-        (fun _ _ _ _ hm => ConLecheX86.F2.Compose.Bridge.dw_internE hm)
+        (fun _ _ _ _ hm => ConLecheX86.F2.Compose.Bridge.dw_internE (ConLecheX86.Link.mkFVar2_ok hm).2)
         (ConLecheX86.F2.Compose.Bridge.B11.mkFVarVC_of_native (ConLecheX86.F2.Compose.Bridge.genPartG i0)
           (ConLecheX86.F2.Prove.Store.GenMk.st_mk_fvar_meets_f2 p_fv hgf0))
       letE := ConLecheX86.F2.Compose.Bridge.mkVC_dw
@@ -138,8 +143,7 @@ theorem calleesDwT_of_texts
           (ConLecheX86.F2.Prove.Store.MkProj.st_mk_proj_meets_f2 p_pr))
       llist := fun hs => mkVC_dwC (fun _ _ _ _ hm => dw_internLsC2 hm)
         (mkLListVC_of_native (ConLecheX86.F2.Compose.Bridge.genPartG i0)
-          (ConLecheX86.F2.Prove.Store.MkLList.st_mk_llist_meets_f2 p_ll
-            (ConLecheX86.Hand.Prove.Store.GenVarLs.st_gen_var_ls_meets p_gv)) hs)
+          (ConLecheX86.F2.Prove.Store.MkLList.st_mk_llist_meets_f2 p_ll) hs)
       subst := lvlSubstC_dw_wTg p_su
         (ConLecheX86.F2.Prove.Store.MkLSucc.st_mk_lsucc_meets p_ls hgf0)
         (ConLecheX86.F2.Prove.Store.MkLMax.st_mk_lmax_meets p_lm hgf0)

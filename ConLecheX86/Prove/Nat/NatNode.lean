@@ -43,63 +43,7 @@ def LimbCells (S L : BitVec 64) (lsp : List (BitVec 64)) : SepProp :=
 /-- The words `S_BOOL_TRUE`, `S_BOOL_FALSE` of the state block. -/
 def BoolCells (S bt bf : BitVec 64) : SepProp := ((S + 728#64) ↦₆₄ bt) ∗ ((S + 736#64) ↦₆₄ bf)
 
-/-- The two words are the handles of `const Bool.true []` and `const Bool.false []`. -/
-def BoolsOK (st : Store) (nT nF : Handle) (bt bf : BitVec 64) : Prop :=
-  ∃ nil : Handle, st.internLs [] = some (nil, st) ∧ st.internE (.const nT nil) = some (bt.toNat, st) ∧
-    st.internE (.const nF nil) = some (bf.toNat, st)
-
-structure Args where
-  st : Store
-  img : StoreImg
-  g : GenImg
-  lr : BitVec 64
-  L : BitVec 64
-  lsp : List (BitVec 64)
-  nT : Handle
-  nF : Handle
-  bt : BitVec 64
-  bf : BitVec 64
-  op : ConLeche.Cached.NatBinOp
-  h1 : Handle
-  h2 : Handle
-  n1 : Nat
-  n2 : Nat
-
 variable [XHost]
-
-/-- The cells of a nat node entry (registers of the call: `r15` = the arena `B`, `r14` = the state block `S`). -/
-def NodeCells (B S : BitVec 64) (x : Args) : SepProp :=
-  ((StoreCells B S x.img ∗ GenCells S x.g) ∗ LitCell S x.lr) ∗ LimbCells S x.L x.lsp ∗ BoolCells S x.bt x.bf
-
-/-- What a return gives: the refusal before computing is `none`; a number is made (M1's `mkNatLit` on the
-store at the call, the images after it) and not refused after computing; a boolean is the state block's word. The
-limb space's words are any (same length); the literal word, the limb space's two words and the bool words are
-kept. -/
-def NodePost (x : Args) (t s : MachineData) : SepProp :=
-  ⌜ConLeche.Cached.natOpRefusal maxNat x.op x.n1 x.n2 = none⌝ ∗
-  match opValue x.op x.n1 x.n2 with
-  | .inl v => ⌜ConLeche.Cached.natResultRefused maxNat x.op (.lit (.natVal v)) = false⌝ ∗
-      ((GenMadePost (x.st.mkNatLit v) x.img x.g [2] t s ∗ LitCell t.regs.r14.toBitVec x.lr) ∗
-        (∃∗ lsp' : List (BitVec 64), ⌜lsp'.length = x.lsp.length⌝ ∗ LimbCells t.regs.r14.toBitVec x.L lsp') ∗
-        BoolCells t.regs.r14.toBitVec x.bt x.bf)
-  | .inr b => ⌜s.regs.rax.toBitVec = (if b then x.bt else x.bf)⌝ ∗
-      (((StoreCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ GenCells t.regs.r14.toBitVec x.g) ∗
-          LitCell t.regs.r14.toBitVec x.lr) ∗
-        (∃∗ lsp' : List (BitVec 64), ⌜lsp'.length = x.lsp.length⌝ ∗ LimbCells t.regs.r14.toBitVec x.L lsp') ∗
-        BoolCells t.regs.r14.toBitVec x.bt x.bf)
-
-/-- **The contract of `nat_binop` and of `nat_big`**. -/
-def binopC : Contract Args where
-  pre x t := NodeCells t.regs.r15.toBitVec t.regs.r14.toBitVec x
-  args x t := GenImgsOK x.st x.img x.g ∧ LitResOK x.st x.lr ∧ BoolsOK x.st x.nT x.nF x.bt x.bf ∧
-    t.regs.rdi.toBitVec.toNat = opIdx x.op ∧ t.regs.rsi.toBitVec.toNat = x.h1 ∧
-    t.regs.rdx.toBitVec.toNat = x.h2 ∧
-    x.st.node? x.h1 = some (.e (.natLit x.n1)) ∧ x.st.node? x.h2 = some (.e (.natLit x.n2)) ∧
-    x.lsp.length < 2 ^ 53
-  acc x t := StoreAcc t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ GenAcc x.g ∧
-    WrOK x.L (8 * x.lsp.length)
-  post x t s := NodePost x t s
-  ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s
 
 /-! ## The refusals on small numbers (pure) -/
 

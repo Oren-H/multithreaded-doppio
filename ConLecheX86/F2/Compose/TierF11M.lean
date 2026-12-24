@@ -11,8 +11,6 @@ open ConLecheX86.Model (Lim2)
 
 namespace ConLecheX86.F2.Compose.TierM
 
-/-- **The kept tables' cells over the map hold no read-only cell**: `keptCellsW_noRO`'s proof at
-`WholeM.keptCellsW M`, whose only change is the limb space's base `limbW M S`. -/
 theorem keptCellsWM_noRO (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64)
     (k : ConLecheX86.F2.Prove.View.KeptW) :
     SepProp.NoRO (ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B k) := by
@@ -25,6 +23,7 @@ theorem keptCellsWM_noRO (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : Bit
     | exact SepProp.NoRO.pointsTo32 _ _
     | exact SepProp.NoRO.pointsToWords64 _ _
     | exact ConLecheX86.Compose.Tier.noro_words32 _ _
+    | exact ConLecheX86.Prove.Store.bitCells_noRO _ _
     | exact SepProp.NoRO.memRegion _ _
     | exact SepProp.NoRO.emp
     | exact SepProp.NoRO.pure _
@@ -71,15 +70,6 @@ noncomputable def theTierM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Li
 @[simp] theorem theTierM_I (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) :
     (theTierM M L).I = (ConLecheX86.F2.Compose.Tier.theTier L).I := rfl
-
-/-- The tier of the composition's views at a map. -/
-noncomputable def tierOfM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) :
-    ConLecheX86.F2.Prove.F11.TierI :=
-  theTierM M V.WL
-
-theorem theTierM_V_whole (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
-    (L : ConLecheX86.F2.Prove.View.WholeLaws L2) :
-    (theTierM M L).V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L := rfl
 
 end ConLecheX86.F2.Compose.TierM
 

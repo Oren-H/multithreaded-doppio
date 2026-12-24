@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.F11.G4.P2Lemmas
 import ConLecheX86.F2.Prove.F11.G4.P2Spec
 import ConLecheX86.F2.Prove.F11.G4.P1Spec
@@ -38,7 +39,7 @@ namespace ConLecheX86.F2.Prove.F11.G4.P1
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P1
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code)
 open ConLecheX86.Prove.F11.G4.P2 (RoomHas InRoom TmLiveD GLive majSig MajA motSig MotA frame7
   wpS_sat_ex wpS_sat_pure wpS_sat_ent end_any')
 open ConLecheX86.F2.Prove.F11.G4.P2 (majorIC motiveTyIC)
@@ -503,13 +504,15 @@ theorem mt_entry {k : Nat} (hk : XInfixAt code k) (nd nm nM : Nat) (hnm : nm + 4
         ·
           have hrax2 : s2.regs.rax.toBitVec.toNat = 0 := hres2.1
           simp only [majSig]
-          xrun hk
+          xstep 4
+          rotate_left
           · rename_i hnz
             exfalso
             have h0 : s2.regs.rax.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by simpa using hrax2)
             rw [h0] at hnz
             simp at hnz
-          · xend
+          · xrun hk
+            xend
             rw [← hO]
             refine ConLecheX86.F2.Prove.F11.ibC.out_ret T none σ2 x2 φ2 rt2 ?_ (by first | rfl | exact hdf) ⟨hbx, hbp, h12, h13, h14', h15'⟩
               hkept ⟨motiveTy_none T hM1 hM2, hrax2, hrep2, ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo1 hgeo2, hka2, hext2, hφ2', ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk, hrt2, hroom2⟩ ?_
@@ -805,13 +808,15 @@ theorem mt_entry {k : Nat} (hk : XInfixAt code k) (nd nm nM : Nat) (hnm : nm + 4
         ·
           have hrax2 : s2.regs.rax.toBitVec.toNat = 0 := hres2.1
           simp only [majSig]
-          xrun hk
+          xstep 4
+          rotate_left
           · rename_i hnz
             exfalso
             have h0 : s2.regs.rax.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by simpa using hrax2)
             rw [h0] at hnz
             simp at hnz
-          · xend
+          · xrun hk
+            xend
             rw [← hO]
             refine ConLecheX86.F2.Prove.F11.ibC.out_ret T none σ2 x2 φ2 rt2 ?_ (by first | rfl | exact hdf) ⟨hbx, hbp, h12, h13, h14', h15'⟩
               hkept ⟨motiveTy_none T hM1 hM2, hrax2, hrep2, ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo1 hgeo2, hka2, hext2', hφ2', hext2'_pk,
@@ -1056,17 +1061,5 @@ theorem motiveTy_meets_code {k : Nat} (hk : XInfixAt code k) (nd nm nM : Nat) (h
   exact (cutsMT T nd x R ra t).runs_label
     (fun | .entry => mt_entry T hk nd nm nM hnm hnM htm hmj hso hpi hbd hct x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_gen_motive_ty_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_pieces k)
-    (nd nm nM : Nat) (hnm : nm + 48 ≤ nd) (hnM : nM + 48 ≤ nd) (_hnb : 32 ≤ nd)
-    (_hno : ∀ S B (x : KImg T.V), SepProp.NoRO (KCells T.V S B x))
-    (htm : (tmajAtC T nm).Meets 0 (Kraken.Labels.label! "ib_tmaj_at"))
-    (hmj : (majorIC T nM).Meets 0 (Kraken.Labels.label! "ib_gen_major"))
-    (hso : (ConLecheX86.F2.Prove.F11.G4.mkSortK T nd).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
-    (hpi : (ConLecheX86.F2.Prove.F11.G4.mkPiK T nd).Meets 0 (Kraken.Labels.label! "st_mk_pi"))
-    (hbd : (bindC T).Meets 0 (Kraken.Labels.label! "ib_gen_binders"))
-    (hct : (ConLecheX86.F2.Prove.F11.G4.closeTeleIC T nd).Meets 0 (Kraken.Labels.label! "ib_close_tele")) :
-    (motiveTyIC T nd).Meets 0 (Kraken.Labels.label! "ib_gen_motive_ty") :=
-  motiveTy_meets_code T (code_eq_text ▸ hk) nd nm nM hnm hnM htm hmj hso hpi hbd hct
 
 end ConLecheX86.F2.Prove.F11.G4.P1

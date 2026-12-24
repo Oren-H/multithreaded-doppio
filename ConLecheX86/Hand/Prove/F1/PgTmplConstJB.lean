@@ -30,10 +30,10 @@ open ConLeche.Frontend hiding Field Field.of Field.check appFields axiomFields b
 open ConLeche.Json (parseValue parseMembers parseAfterMember parseStringRest skipWs parseText parseNumber)
 open ConLecheX86.Prove.F1 (line bytesU)
 
-open ConLecheX86.Prove.F1.PgLine hiding W qw K pm FRegs FMem LInv R12 LAll PayPre OBase OVal LDone Cut cuts
+open ConLecheX86.Prove.F1.PgLine hiding W
 
 namespace ConLecheX86.F2.Prove.F1.PgLineC16BTmpl
-open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC LKeepCB.toC lineFcB lineFcB_ro lineFcB_cells lineFcB_ok lineFcB_acc lineFcB_keep)
+open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC lineFcB lineFcB_ro)
 open ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.Twin
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PgLineC16
 open ConLecheX86.Prove.F1.PsView (LineAt LinesAt nilBytes)
@@ -97,19 +97,6 @@ theorem ws_lit_tc {L : List (BitVec 8)} {a : Nat} {b : BitVec 8} (hb : L[a]? = s
   rw [line_cons_pj hb hne]
   simp [ConLeche.Json.skipWs, hws]
 
-/-- A number: `skipWs` leaves it. -/
-theorem ws_num_tc {l r : List UInt8} {v : Int} (h : parseNumber l = some (v, r)) : skipWs l = l := by
-  obtain ⟨s, hl, hs, -⟩ := ConLeche.Json.parseNumber_sound h
-  obtain ⟨c, s', rfl, hc⟩ := numberText_head_pj hs
-  subst hl
-  have hw : ConLeche.Json.isWs c = false := by
-    unfold ConLeche.Json.isWs
-    simp only [Bool.or_eq_false_iff, beq_eq_false_iff_ne]
-    rcases hc with rfl | ⟨h1, h2⟩
-    · decide
-    · refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩ <;> intro he <;> subst he <;> revert h1 <;> decide
-  simp [ConLeche.Json.skipWs, hw]
-
 theorem nolf_win_tc {L : List (BitVec 8)} {o : Nat} {c : List UInt8} (h : 0x0A#8 ∉ L.take o)
     (hw : Win (bytesU L) o c) (hc : (10 : UInt8) ∉ c) : 0x0A#8 ∉ L.take (o + c.length) := by
   rw [List.take_add]
@@ -121,14 +108,6 @@ theorem nolf_win_tc {L : List (BitVec 8)} {o : Nat} {c : List UInt8} (h : 0x0A#8
     rw [← hw]
     have : UInt8.ofBitVec 0x0A#8 ∈ bytesU ((L.drop o).take c.length) := List.mem_map_of_mem h1
     simpa [bytesU, List.map_take, List.map_drop] using this
-
-/-- A window in the line from `i`: the window in the line at `i + o`. -/
-theorem win_drop_tc {L : List (BitVec 8)} {i o : Nat} {c : List UInt8} (h : Win (bytesU (L.drop i)) o c) :
-    Win (bytesU L) (i + o) c := by
-  unfold Win bytesU at *
-  rw [List.map_drop, List.drop_drop] at h
-  rw [Nat.add_comm]
-  first | exact h | (rw [Nat.add_comm]; exact h)
 
 /-- A list of naturals as JSON numbers: `natList?` gives it back. -/
 theorem natList_numJ_tc (xs : List Nat) : (Json.arr (xs.map NatList.numJ)).natList? = some xs := by

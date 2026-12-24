@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.BlockShape
 public import ConLecheX86.M4b.Shim
 
@@ -92,7 +91,9 @@ def classReadMinor (nP : Nat) (motPos : List Nat) (d : Nat) (dom : Handle) :
                     | some a =>
                       match ← fvarHead a with
                       | none => pure none
-                      | some f => pure (if d ≤ f then some (f - d, t) else none)
+                      | some f =>
+                        if f < 2 ^ 29 then pure (if d ≤ f then some (f - d, t) else none)
+                        else fail (.native "classReadMinor: a variable of the core")
               pure (some (.minor c cn ihs))
           else pure none
 

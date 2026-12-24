@@ -66,8 +66,8 @@ theorem not_const_of {st : Store} {h : H} {v : NodeE} {E : Expr} (hv : st.viewE?
 theorem not_fvar_of {st : Store} {h : H} {v : NodeE} {E : Expr} (hv : st.viewE? h = some v)
     (hd : st.decodeE h = some E) (hn : ∀ i t, v = .fvar i t → False) : ∀ i T, E ≠ .fvar i T := by
   rintro i T rfl
-  obtain ⟨t, hv', -⟩ := decodeE_fvar_inv hd
-  rw [hv] at hv'; cases hv'; exact hn i t rfl
+  obtain ⟨n, t, -, hv', -⟩ := decodeE_fvar_inv hd
+  rw [hv] at hv'; cases hv'; exact hn n t rfl
 
 theorem not_bvar_of {st : Store} {h : H} {v : NodeE} {E : Expr} (hv : st.viewE? h = some v)
     (hd : st.decodeE h = some E) (hn : ∀ i, v = .bvar i → False) : ∀ i, E ≠ .bvar i := by
@@ -374,7 +374,7 @@ theorem view_proj {st : Store} (hwf : st.WF) {h n x : H} {i : Nat} {E : Expr}
 
 theorem view_fvar {st : Store} (hwf : st.WF) {h t : H} {i : Nat} {E : Expr}
     (hv : st.viewE? h = some (.fvar i t)) (hd : st.decodeE h = some E) :
-    ∃ T, E = .fvar i T ∧ st.decodeE t = some T := by
+    ∃ T, E = .fvar (Store.numIn st.ctx h i) T ∧ st.decodeE t = some T := by
   have h0 := decodeE_of_view hwf hv; rw [hd] at h0
   obtain ⟨T, h1, rfl⟩ := Option.map_eq_some_iff.mp h0.symm
   exact ⟨T, rfl, h1⟩

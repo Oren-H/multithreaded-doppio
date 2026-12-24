@@ -1,8 +1,6 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.MkAppNC2
 import ConLecheX86.Prove.Store.MkApp
 import ConLecheX86.Prove.Store.AccGrow
-import ConLecheX86Text.F2
 import ConLecheX86.M1.LinkIntern
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
@@ -79,8 +77,6 @@ mk_app_n__two:
   jmp st_mk_app⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
-
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.mk_app_n := by rfl
 
 /-- The cell address at the loop head: with `rbx = b + 4 j` and `rbp = i - j + n` (mod `2^64`),
 `rbx + rbp * 4 = b + 4 i + 4 n`. -/
@@ -224,12 +220,7 @@ theorem out_ret {V : Tables2} {d : Nat} (hd : d ≤ 2 ^ 64) {x : Args V} {R : Se
 /-! ## The store step -/
 
 omit [XHost] in
-theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c :=
-  ⟨h2.len.trans h1.len, fun j hj => (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj),
-    Nat.le_trans h1.top h2.top,
-    ⟨h2.tabs.1.trans h1.tabs.1, h2.tabs.2.1.trans h1.tabs.2.1, h2.tabs.2.2.1.trans h1.tabs.2.2.1,
-      h2.tabs.2.2.2.1.trans h1.tabs.2.2.2.1, h2.tabs.2.2.2.2.1.trans h1.tabs.2.2.2.2.1,
-      h2.tabs.2.2.2.2.2.trans h1.tabs.2.2.2.2.2⟩⟩
+theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 omit [XHost] in
 /-- A node's cache words lie inside its footprint. -/
@@ -894,11 +885,5 @@ theorem mkAppN_meets_code {k : Nat} (hk : XInfixAt code k) (V : Tables2) (hV : T
          | .loop st img n => r_loop hk V hV dg hdg hmk x R ra t st img n)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl, rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs,
       hacc, hstk⟩ hmem
-
-theorem mk_app_n_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.mk_app_n k) (V : Tables2)
-    (hV : TablesKeep2 V) {dg : Nat} (hdg : dg + 32 < 2 ^ 64)
-    (hmk : MkApp.mkAppC2.Meets dg (Kraken.Labels.label! "st_mk_app")) :
-    (mkAppNC V).Meets (dg + 32) (Kraken.Labels.label! "mk_app_n") :=
-  mkAppN_meets_code (code_eq_text ▸ hk) V hV hdg hmk
 
 end ConLecheX86.F2.Prove.F5.MkAppN

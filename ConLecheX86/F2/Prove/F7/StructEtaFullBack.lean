@@ -522,7 +522,7 @@ theorem r_bok {k : Nat} (hk : XInfixAt code k) (n : Nat)
   simp only [OkMem]
   rw [frameF_eq hb, ← hsp]
   simp only [FrameB, KCells, KnotWords, LimitCell, FuelCell, TowerCell]
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hfrR, hfrW⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard h104
   have e104 : t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rbp.toBitVec := by rw [hbp]
@@ -731,7 +731,7 @@ theorem r_m {k : Nat} (hk : XInfixAt code k) (n : Nat)
     hnf32, htlen, haaL, htaL, hlbL, hdT, hgeo, hext, hφ, hext_pk, hacc0⟩ := hSF'
   have hD1' := hD1
   obtain ⟨hrep1, hgeo1, hext1, hφ1, hext1_pk⟩ := hD1'
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : x.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   have hN1 := needOf_ge (g.aargs.length + g.tbl.numParams + g.tbl.numFields)
@@ -894,7 +894,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
     hnf32, htlen, haaL, htaL, hlbL, hdT, hgeo, hext, hφ, hext_pk, hacc0⟩ := hSF'
   have hDj' := hDj
   obtain ⟨hrepj, hgeoj, hextj, hφj, hextj_pk⟩ := hDj'
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : x.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   have hN1 := needOf_ge (g.aargs.length + g.tbl.numParams + g.tbl.numFields)
@@ -1048,7 +1048,7 @@ theorem r_n2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
     hnf32, htlen, haaL, htaL, hlbL, hdT, hgeo, hext, hφ, hext_pk, hacc0⟩ := hSF'
   have hD5' := hD5
   obtain ⟨hrep5, hgeo5, hext5, hφ5, hext5_pk⟩ := hD5'
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : x.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   have hN1 := needOf_ge (g.aargs.length + g.tbl.numParams + g.tbl.numFields)
@@ -1219,7 +1219,7 @@ theorem r_outb {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hN1 := needOf_ge (g.aargs.length + g.tbl.numParams + g.tbl.numFields)
   have hN2 := needOf_lt (g.aargs.length + g.tbl.numParams + g.tbl.numFields)
   have htn := t.regs.rsp.toBitVec.isLt
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hbn : s.regs.rbp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hbp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   have hrsp' : s.regs.r13.toBitVec + s.regs.rsp.toBitVec = s.regs.rbp.toBitVec := by
@@ -1249,7 +1249,7 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (n : Nat)
   obtain ⟨hS14, hB15, hal, hlim, harea, hlo, hφn, hφt, hslb, hsld, hslna, hslT, hslnp, hslnf, hna33, hnp32,
     hnf32, htlen, haaL, htaL, hlbL, hdT, hgeo, hext, hφ, hext_pk, hacc0⟩ := hSFt
   obtain ⟨hrep', hgeo', hext', hφ', hext'_pk⟩ := hD'
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have htn := t.regs.rsp.toBitVec.isLt
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hfrR, hfrW⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard h104

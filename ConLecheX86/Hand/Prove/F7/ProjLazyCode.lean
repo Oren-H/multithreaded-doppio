@@ -193,14 +193,26 @@ proj_lazy__kok:
   cmpl $1, %eax
   ja proj_lazy__none
   movl %eax, 32(%rsp)
+  movl $0, 36(%rsp)
   cmpl $0, 28(%r15,%rbp,4)
   jne proj_lazy__lv_k
   testl %eax, %eax
   jne proj_lazy__whole⸩
 
-/-- `proj_lazy__lv_f:` (4 instructions). -/
-def p7f : Program := ⸨prog|
+/-- `proj_lazy__lv_f:` (7 instructions). -/
+def p7o : Program := ⸨prog|
 proj_lazy__lv_f:
+  movl 8(%r15,%rbp,4), %edx
+  cmpl $0, 16(%r15,%rdx,4)
+  je proj_lazy__lv_two
+  cmpw $-1, 2(%r15,%r13,4)
+  je proj_lazy__lv_two
+  movl %ebp, 36(%rsp)
+  jmp proj_lazy__lv_k⸩
+
+/-- `proj_lazy__lv_two:` (4 instructions). -/
+def p7f : Program := ⸨prog|
+proj_lazy__lv_two:
   movl %ebp, %edi
   movl %r13d, %esi
   callq const_inst_at
@@ -231,13 +243,19 @@ proj_lazy__buf:
   je proj_lazy__walk
   movl 24(%rsp,%rbp), %edi⸩
 
-/-- `proj_lazy__walk:` (20 instructions). -/
+/-- `proj_lazy__walk:` (6 instructions). -/
 def p8w : Program := ⸨prog|
 proj_lazy__walk:
   leaq (%rsp,%r12,4), %rsi
   movq %r12, %rdx
-  xorl %ecx, %ecx
-  callq inst_rev_range_m
+  movl 36(%rsp,%rbp), %ecx
+  testl %ecx, %ecx
+  jne proj_lazy__one
+  callq inst_rev_range_m⸩
+
+/-- `proj_lazy__walked:` (16 instructions). -/
+def p8x : Program := ⸨prog|
+proj_lazy__walked:
   addq %rbp, %rsp
   subq $9, 64(%r14)
   jb cl_exhausted
@@ -254,6 +272,12 @@ proj_lazy__walk:
   movq 0(%rsp), %rcx
   callq reduce_proj
   jmp proj_lazy__ret⸩
+
+/-- `proj_lazy__one:` (2 instructions). -/
+def p8o : Program := ⸨prog|
+proj_lazy__one:
+  callq inst_lr
+  jmp proj_lazy__walked⸩
 
 /-- `proj_lazy__closed:` (6 instructions). -/
 def p9 : Program := ⸨prog|
@@ -316,6 +340,6 @@ proj_lazy__peel2:
   jmp proj_lazy__lv_k⸩
 
 /-- The blocks of `proj_lazy`, in the file's order. -/
-def codePL : Program := p0 ++ p0p ++ p1o ++ p1 ++ p1w ++ p1k ++ p2 ++ p3 ++ p3k ++ p3c ++ p4 ++ p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p7f ++ p7k ++ p8 ++ p8w ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l
+def codePL : Program := p0 ++ p0p ++ p1o ++ p1 ++ p1w ++ p1k ++ p2 ++ p3 ++ p3k ++ p3c ++ p4 ++ p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p7o ++ p7f ++ p7k ++ p8 ++ p8w ++ p8x ++ p8o ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l
 
 end ConLecheX86.Hand.Prove.F7.ProjLazy

@@ -10,7 +10,7 @@ open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Env
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.PinsB (LimitCell HCells cSlack resB)
-open ConLecheX86.F2.Prove.F9.PinsC.NatShape (wpS_rd)
+open ConLecheX86.F2.Prove.F9.PinsC.NatShape (wpS_rd rd_lo rd_hi)
 open ConLecheX86.F2.Prove.F11.G0.PiResult (node_facts tag_byte)
 
 namespace ConLecheX86.F2.Prove.Env.Tests
@@ -74,83 +74,57 @@ theorem r_f0 {k : Nat} (hk : XInfixAt codeF0 k)
       rw [X86WP.eq_add_of_toNat e16]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
     have ra12 : RdOK (s1.regs.rdx.toBitVec + 12#64) 4 := by
       rw [X86WP.eq_add_of_toNat e12]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
-    have i8 : (s1.regs.rax.toBitVec + 8#64 - x.x.e.eb).toNat / 8 = p + 1 := by omega
-    have i16 : (s1.regs.rax.toBitVec + 16#64 - x.x.e.eb).toNat / 8 = p + 2 := by omega
-    have i12 : (s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat / 8 = o + 1 := by omega
-    have m12 : (s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat % 8 = 4 := by omega
-    have hP := cmp_lo (n := en.numParams) (w := x.x.e.ews.getD ((s1.regs.rax.toBitVec + 8#64 - x.x.e.eb).toNat / 8) 0#64) h9
-      (by rw [i8]; exact hnp)
+    have e8' : (s1.regs.rax.toBitVec + 8#64 - x.x.e.eb).toNat = 8 * (p + 1) := by omega
+    have e16' : (s1.regs.rax.toBitVec + 16#64 - x.x.e.eb).toNat = 8 * (p + 2) := by omega
+    have e12' : (s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat = 8 * (o + 1) + 4 := by omega
+    have hP := cmp_lo (n := en.numParams) (w := x.x.e.ews.getD (p + 1) 0#64) h9 hnp
     have hL0 : ConLecheX86.Prove.Store.fld
         (x.x.e.ews.getD (ConLecheX86.Prove.Store.fld (x.x.e.ews.getD (o + 1) 0#64) 32 32) 0#64) 0 32 =
         en.levelParams.length := by simpa [u32At] using hl2
     have hL := lo_zero hL0
     have hlw : 1 ≤ listWords en.levelParams.length := by unfold listWords; omega
     have hk4 : (s1.regs.rcx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.x.e.ews.getD ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat / 8) 0#64 >>>
-          (8 * ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat % 8)))) * 8#64 - x.x.e.eb).toNat =
+        (x.x.e.ews.getD (o + 1) 0#64 >>> (8 * 4))) * 8#64 - x.x.e.eb).toNat =
         8 * ConLecheX86.Prove.Store.fld (x.x.e.ews.getD (o + 1) 0#64) 32 32 := by
-      rw [i12, m12, hcx1]
+      rw [hcx1]
       have := x.x.e.eb.isLt
       have := (x.x.e.ews.getD (o + 1) 0#64).isLt
       simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat,
         BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, ConLecheX86.Prove.Store.fld]
       omega
     have hbw : (BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.x.e.ews.getD ((s1.regs.rax.toBitVec + 16#64 - x.x.e.eb).toNat / 8) 0#64))).toNat = en.body := by
-      rw [i16, ← hbd]
+        (x.x.e.ews.getD (p + 2) 0#64))).toNat = en.body := by
+      rw [← hbd]
       show (BitVec.setWidth 64 (BitVec.setWidth 32 (x.x.e.ews.getD (p + 2) 0#64))).toNat =
         ConLecheX86.Prove.Store.fld (x.x.e.ews.getD (p + 2 + 0 / 2) 0#64) (32 * (0 % 2)) 32
       simp only [BitVec.toNat_setWidth, ConLecheX86.Prove.Store.fld, Nat.zero_div, Nat.add_zero, Nat.zero_mod,
         Nat.mul_zero, Nat.pow_zero, Nat.div_one]
       omega
     unfold Body ECells EnvCells StoreCells2
-    refine wpS_rd (ea := s1.regs.rcx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.x.e.ews.getD ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat / 8) 0#64 >>>
-          (8 * ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat % 8)))) * 8#64) (w := .W32)
-      (v := (x.x.e.ews.getD (ConLecheX86.Prove.Store.fld (x.x.e.ews.getD (o + 1) 0#64) 32 32) 0#64).setWidth 32) ?_
-      (fun hrd4 => ?_)
-    · have e8' := Nat.mul_div_cancel_left
-        (ConLecheX86.Prove.Store.fld (x.x.e.ews.getD (o + 1) 0#64) 32 32) (by decide : 0 < 8)
-      rw [← e8'] at hk4 ⊢
-      rw [e8'] at hk4
-      exact ConLecheX86.Prove.Store.MemRd.of_words64_in_low (w := .W32) (a := x.x.e.eb) (ws := x.x.e.ews)
-        (by xent) hk4 (by omega) (by rw [e8']; omega)
     have hacc4 : RdOK (s1.regs.rcx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.x.e.ews.getD ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat / 8) 0#64 >>>
-          (8 * ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat % 8)))) * 8#64) 4 := by
+        (x.x.e.ews.getD (o + 1) 0#64 >>> (8 * 4))) * 8#64) 4 := by
       rw [X86WP.eq_add_of_toNat hk4]
       exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
-    xnorm_at hrd4
+    refine wpS_rd (rd_lo (i := p + 1) (w := .W32) (by xent) e8' (by omega)) (fun rd8 => ?_)
+    refine wpS_rd (rd_hi (i := o + 1) (by xent) e12' (by omega)) (fun rd12 => ?_)
+    refine wpS_rd (rd_lo (w := .W32) (by xent) hk4 (by omega)) (fun rd4 => ?_)
+    refine wpS_rd (rd_lo (i := p + 2) (w := .W32) (by xent) e16' (by omega)) (fun rd16 => ?_)
+    xnorm_at rd8
+    xnorm_at rd12
+    xnorm_at rd4
+    xnorm_at rd16
     obtain ⟨htag, hfl, hb1, hb3, hus32⟩ := node_facts ⟨hrep.img.wf2, hrep.img.arena⟩ hvb
-    have hrB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := RdOK.of_wr hacc.1.arena
+    have hrB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hacc.1.arena
     have hbi : (BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.x.e.ews.getD ((s1.regs.rax.toBitVec + 16#64 - x.x.e.eb).toNat / 8) 0#64))).toNat + 2 < x.x.img.us.length := by
+        (x.x.e.ews.getD (p + 2) 0#64))).toNat + 2 < x.x.img.us.length := by
       rw [hbw]; exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) hb3
     have hbi0 : (BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.x.e.ews.getD ((s1.regs.rax.toBitVec + 16#64 - x.x.e.eb).toNat / 8) 0#64))).toNat < x.x.img.us.length := by omega
-    xrun hk
+        (x.x.e.ews.getD (p + 2) 0#64))).toNat < x.x.img.us.length := by omega
+    xstep 10
+    rotate_right 2
+    focus xrun hk
     all_goals (try exact absurd ‹s1.regs.rax.toBitVec = 0#64› hne0)
     all_goals simp only [beq_eq_false_iff_ne, ne_eq, hP, hL] at *
-    ·
-      xcut .no
-      · refine ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_⟩
-        rw [hF, show (en.numParams == x.a.p) = false from beq_false_of_ne ‹_›]; rfl
-      · unfold Body ECells EnvCells StoreCells2; exact hm
-    ·
-      xcut .no
-      · refine ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_⟩
-        rw [hF, isEmpty_false ‹¬ en.levelParams.length = 0›, Bool.and_false]; rfl
-      · unfold Body ECells EnvCells StoreCells2; exact hm
-    ·
-      have hk0 : ¬ x.a.k = 0 := fun h => ‹¬ BitVec.setWidth 32 s1.regs.r11.toBitVec = 0#32› (by
-        rw [← BitVec.toNat_inj, BitVec.toNat_setWidth, h11, h]; rfl)
-      have hnp0 : (en.numParams == x.a.p) = true := beq_iff_eq.2 ‹_›
-      have hlp0 : en.levelParams.isEmpty = true := List.isEmpty_iff.2 (List.length_eq_zero_iff.1 ‹_›)
-      have hF1 : fieldM x.x.st x.x.V x.a.T x.a.p x.a.b x.a.k =
-          (appOfConstM x.x.st x.a.b en.body && typeValuedM x.x.st x.x.V x.a.T) := by
-        rw [hF, hnp0, hlp0]; unfold bodyM; rw [ite_eq_right hk0]; rfl
-      refine wpS_wk (P' := Body x.x R ra s x.x.f) (by unfold Body ECells EnvCells StoreCells2; exact Entails.refl _) ?_
-      exact f0_app hk htv hx0 ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hd1, h10⟩ hF1 hvb hbw
     ·
       have hk0 : x.a.k = 0 := by
         have h := congrArg BitVec.toNat ‹BitVec.setWidth 32 s1.regs.r11.toBitVec = 0#32›
@@ -160,7 +134,7 @@ theorem r_f0 {k : Nat} (hk : XInfixAt codeF0 k)
       have hF1 : fieldM x.x.st x.x.V x.a.T x.a.p x.a.b x.a.k = (en.body == x.a.b && typeValuedM x.x.st x.x.V x.a.T) := by
         rw [hF, hnp0, hlp0]; unfold bodyM; rw [ite_eq_left hk0]; rfl
       have hne : ¬ en.body = x.a.b := fun h =>
-        ‹¬ BitVec.setWidth 32 (x.x.e.ews.getD ((s1.regs.rax.toBitVec + 16#64 - x.x.e.eb).toNat / 8) 0#64) =
+        ‹¬ BitVec.setWidth 32 (x.x.e.ews.getD (p + 2) 0#64) =
           BitVec.setWidth 32 s1.regs.r10.toBitVec› (body_reg hbw h10 h)
       xcut .no
       · refine ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_⟩
@@ -180,6 +154,26 @@ theorem r_f0 {k : Nat} (hk : XInfixAt codeF0 k)
         (by unfold Body ECells EnvCells StoreCells2; exact Entails.refl _) rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl
         ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _) (by omega) hroom hacc harea ⟨hd1, hT, hty⟩ hF1.symm ?_
       exact fun st ho => Or.inl ho
+    ·
+      have hk0 : ¬ x.a.k = 0 := fun h => ‹¬ BitVec.setWidth 32 s1.regs.r11.toBitVec = 0#32› (by
+        rw [← BitVec.toNat_inj, BitVec.toNat_setWidth, h11, h]; rfl)
+      have hnp0 : (en.numParams == x.a.p) = true := beq_iff_eq.2 ‹_›
+      have hlp0 : en.levelParams.isEmpty = true := List.isEmpty_iff.2 (List.length_eq_zero_iff.1 ‹_›)
+      have hF1 : fieldM x.x.st x.x.V x.a.T x.a.p x.a.b x.a.k =
+          (appOfConstM x.x.st x.a.b en.body && typeValuedM x.x.st x.x.V x.a.T) := by
+        rw [hF, hnp0, hlp0]; unfold bodyM; rw [ite_eq_right hk0]; rfl
+      refine wpS_wk (P' := Body x.x R ra s x.x.f) (by unfold Body ECells EnvCells StoreCells2; exact Entails.refl _) ?_
+      exact f0_app hk htv hx0 ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hd1, h10⟩ hF1 hvb hbw
+    ·
+      xcut .no
+      · refine ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_⟩
+        rw [hF, show (en.numParams == x.a.p) = false from beq_false_of_ne ‹_›]; rfl
+      · unfold Body ECells EnvCells StoreCells2; exact hm
+    ·
+      xcut .no
+      · refine ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_⟩
+        rw [hF, isEmpty_false ‹¬ en.levelParams.length = 0›, Bool.and_false]; rfl
+      · unfold Body ECells EnvCells StoreCells2; exact hm
 
 set_option maxHeartbeats 4000000 in
 theorem r_fno {k : Nat} (hk : XInfixAt codeF0 k) (x : EArgs FldA) (R : SepProp) (ra : Int64) (t : MachineData)

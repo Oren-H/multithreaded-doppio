@@ -18,6 +18,10 @@ theorem resolveAtR_extTop_knotCoreF2 {L2 : Lim2} {mkB : EnvV → Bodies} {Kc : C
     (h : Arms.resolveAtR (knotCoreF2 L2 mkB) Kc fe i σ = .ok (u, σ')) : ExtTop σ.store σ'.store :=
   ConLecheX86.Prove.F11.BelowKeep.TierLaw.resolveAtR_extTop h
 
+/-- The pass over a declaration's stretch leaves the store as it is. -/
+theorem markM_extTop {L2 : Lim2} {mkB : EnvV → Bodies} (cv : CValH) (v : Handle) (σ : DS (CWB L2 mkB)) :
+    ExtTop σ.core.store (markM (CWB L2 mkB) cv v σ).core.store := ExtTop.refl _
+
 /-- R copy of `ccvAt_extTop_knotCore` with the marking resolve step. -/
 theorem ccvAt_extTop_knotCoreR {L2 : Lim2} {mkB : EnvV → Bodies} (Kc : ConLecheX86.Model.ColdI (knotCoreF2 L2 mkB))
     (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (mkB fe) knotFuel false))
@@ -195,7 +199,6 @@ theorem thmM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
         exact (checkConstantValM_extTopR hk h1).trans
           ((hP h2).trans ((valueM_extTopR hk hW h3).trans (installH_extTop h)))
 
-/-- R copy of `armsBelow_of` with the marking resolve step. -/
 theorem armsBelow_ofR {L2 : Lim2} {mkB : EnvV → Bodies}
     (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (mkB fe) knotFuel false))
     (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),
@@ -221,9 +224,9 @@ theorem armsBelow_ofR {L2 : Lim2} {mkB : EnvV → Bodies}
       ExtTop σ.core.store σ'.core.store) :
     ArmsBelowR L2 mkB :=
   ⟨fun _ _ _ h => installH_extTop h,
-   fun _ _ _ _ _ h => defnM_extTopR hk hW hN hD hBy hOf h,
-   fun _ _ _ _ h => thmM_extTopR hk hW hP h,
-   fun _ _ _ _ h => opaqueM_extTopR hk hW hR h,
+   fun cv v _ σ _ h => (markM_extTop cv v σ).trans (defnM_extTopR hk hW hN hD hBy hOf h),
+   fun cv v σ _ h => (markM_extTop cv v σ).trans (thmM_extTopR hk hW hP h),
+   fun cv v σ _ h => (markM_extTop cv v σ).trans (opaqueM_extTopR hk hW hR h),
    fun _ _ _ h => axiomM_extTopR hk hq h,
    fun _ _ _ _ h => quotM_extTop hq h,
    fun _ _ _ _ _ _ _ h => pinC_extTop (fun _ _ _ hc => hGb hc) h⟩

@@ -234,7 +234,7 @@ def varImg2 (img : StoreImg2) (v : Node) (y : BitVec 32) : StoreImg2 :=
   { img with us := img.us.set (img.top + 1) y, top := img.top + v.units }
 
 theorem Grow2.var (img : StoreImg2) (v : Node) (y : BitVec 32) : Grow2 img (varImg2 img v y) := by
-  refine ⟨List.length_set .., ?_, ?_, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+  refine ⟨List.length_set .., ?_, ?_, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
   · intro m hm
     exact getD_set_ne2 (by omega)
   · show img.top ≤ img.top + v.units
@@ -368,10 +368,10 @@ theorem StoreImgOK2.miss_var {st : Store} {img : StoreImg2} {t : GenImg} (hok : 
     (hg : GenOKx st t) (hp : PayloadOK2 st img.us) {v : Node} (hv : genVar v = true) (hkids : st.KidsOK v)
     (hfit : v.fits = true) (hc : CandOK st img.us img.top v) (he : img.top % 2 = 0)
     (habs : ∀ h, st.node? h ≠ some v) (hroom : st.top + v.units ≤ st.cap) (y : BitVec 32)
-    {d : Nat} (hd : d < t.n) (hz : t.slot (t.walk (t.home v) d) = 0#64)
-    (hnz : ∀ e, e < d → t.slot (t.walk (t.home v) e) ≠ 0#64) (hlim : t.count < t.limit) :
+    {d : Nat} (hz : t.slot (t.way v d) = 0#64)
+    (hnz : ∀ e, e < d → t.slot (t.way v e) ≠ 0#64) (hlim : t.count < t.limit) :
     ∃ st', st.intern2 v = some (st.top, st') ∧ StoreImgOK2 st' (varImg2 img v y) ∧
-      GenOKx st' (t.put (t.walk (t.home v) d) (slotWord v st.top)) ∧ PayloadOK2 st' (varImg2 img v y).us := by
+      GenOKx st' (t.put (t.way v d) (slotWord v st.top)) ∧ PayloadOK2 st' (varImg2 img v y).us := by
   have hwf2 := hok.wf2
   have hwf := hok.wf
   have htopimg := hok.top
@@ -432,22 +432,22 @@ theorem StoreImgOK2.miss_var {st : Store} {img : StoreImg2} {t : GenImg} (hok : 
   have hbv := varBounds_of_kids hwf hkids
   have hu := Node.units_pos v
   refine ⟨_, hi, ?_, ?_, ?_⟩
-  · refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_, Nat.le_trans hok.floor (Nat.le_add_right _ _), hok.tie_made hnode' (Nat.le_of_eq htopimg)⟩
     · show ArenaOK2 _ (img.us.set (img.top + 1) y)
       rw [htopimg]
       rw [htopimg] at hc
-      exact ArenaOK2.insert_var hwf2 hok.arena hv hc.key hbv hnodes rfl hres hc.hdr (FvrW.of_genVar hv hc.natBit) y
+      exact ArenaOK2.insert_var hwf2 hok.arena hv hc.key hbv hnodes rfl hres hc.hdr (FvrW.of_genVar hv hc.natBit hc.natCls) y
     · show img.top + v.units = placeU st.top v + v.units
       rw [htopimg, hplace]
     · show img.limit = st.cap
       exact hok.limit
-    · exact hok.tapp.add_other hold (hnew _ (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none kA))
+    · exact hok.tapp.add_other hold (hnew _ kA)
     · exact hok.tlam.add_other hold (hnew keyLam kL)
     · exact hok.tpi.add_other hold (hnew keyPi kP)
     · refine BehindOK.add hwf2 hok.behind (v0 := v) (by rw [hplace]; exact hnode') rfl
         (by rw [hplace, hok.arena.len]; omega) (Grow2.var img v y).len (fun m hm => ?_) (by rw [hplace]; omega)
       exact (Grow2.var img v y).old m (by rw [htopimg]; exact hm)
-  · exact GenOKx.put_fix hg hwf hin hnode' (by omega) hd hz hnz hlim
+  · exact GenOKx.put_fix hg hwf hin hnode' (by omega) hz hnz hlim
   · show PayloadOK2 _ (img.us.set (img.top + 1) y)
     rw [htopimg]
     rw [htopimg] at hc

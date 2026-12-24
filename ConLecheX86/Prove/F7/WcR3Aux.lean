@@ -178,48 +178,9 @@ theorem const_name' {st : Store} (hwf : st.WF) {h c us : Handle} (hv : st.viewE?
     · rename_i w hn; cases hvn; exact hn
     · cases hvn
 
-/-- A level-list node's count word and place. -/
-theorem ls_word {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {us : Handle} {L : List Handle}
-    (hl : st.viewLs? us = some L) :
-    img.ws.getD (us + 1) 0 = BitVec.ofNat 64 L.length ∧ us + 2 ≤ img.ws.length ∧ us < 2 ^ 32 := by
-  have hn := ConLecheX86.Link.node?_of_viewLs hl
-  obtain ⟨ent, hent, hev⟩ := node?_eq_some hn
-  obtain ⟨-, hF⟩ := hok.arena.node us ent hent
-  have h1 := hok.wf.span us ent hent
-  have h2 := two_le_words ent.node
-  have h3 := hok.wf.top_le
-  have h4 := hok.wf.cap_le
-  have h5 := hok.arena.len
-  rw [hev] at hF
-  refine ⟨hF.1, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> omega
-
-/-- A node's place. -/
-theorem node_lt {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {c : Handle} {nd : Node}
-    (hn : st.node? c = some nd) : c + 2 ≤ img.ws.length ∧ c < 2 ^ 32 := by
-  obtain ⟨ent, hent, hev⟩ := node?_eq_some hn
-  have h1 := hok.wf.span c ent hent
-  have h2 := two_le_words ent.node
-  have h3 := hok.wf.top_le
-  have h4 := hok.wf.cap_le
-  have h5 := hok.arena.len
-  constructor <;> simp only [Handle] at h1 ⊢ <;> omega
-
 theorem r3_end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
   SepProp.Satisfies.mono (SepProp.entails_trans he (by
     rw [sepConj_comm]; exact sepConj_mono_left (entails_anyHeap _))) hm
-
-/-- A level list is short. -/
-theorem ls_len_lt {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {us : Handle} {L : List Handle}
-    (hl : st.viewLs? us = some L) : L.length < 2 ^ 34 := by
-  have hn := ConLecheX86.Link.node?_of_viewLs hl
-  obtain ⟨ent, hent, hev⟩ := node?_eq_some hn
-  have h1 := hok.wf.span us ent hent
-  have h3 := hok.wf.top_le
-  have h4 := hok.wf.cap_le
-  have h5 := hok.arena.len
-  rw [hev] at h1
-  simp only [Node.words, Handle] at h1 ⊢
-  omega
 
 theorem r3_ofNat_inj {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64)
     (h : BitVec.ofNat 64 a = BitVec.ofNat 64 b) : a = b := by
@@ -237,23 +198,6 @@ theorem r3_ult_false {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64)
 theorem r3_ult_true {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64)
     (h : (BitVec.ofNat 64 a).ult (BitVec.ofNat 64 b) = true) : a < b := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h; omega
-
-/-- **The constant `env_find` found is the one of that name.** -/
-theorem findV_name {st : Store} {fe : EnvV} {img : StoreImg} {e : EnvImg} (hr : EnvRep st fe img e) {n : Handle}
-    {c : CInfoH} (hf : fe.findV st n = some c) : c.cv.name = n := by
-  unfold EnvV.findV at hf
-  split at hf
-  · rename_i c' hc'
-    cases hf
-    have := List.find?_some hc'
-    simpa using this
-  · unfold EnvT.findH at hf
-    split at hf
-    · rename_i i hi
-      have hd : st.declOf n ≠ 0 := by rw [hi]; omega
-      obtain ⟨v, hv⟩ := hr.decl_name n hd
-      exact hr.name n v i c hv hi hf
-    · cases hf
 
 /-- The kind byte 6 is a recursor's. -/
 theorem kind_rec {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : CRecOK ws lim o c)
@@ -298,44 +242,6 @@ section Model
 
 variable {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle} {cur : Handle}
 
-theorem app_done {σ σ' : RState} {f a h : Handle} {hv : NodeE}
-    (hv1 : σ.store.viewE? cur = some (.app f a)) (ha : Red.appFnS σ.store cur = some h)
-    (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = true)
-    (hst : whnfStuckH fe e k d h cur σ = .ok (.done cur, σ')) :
-    whnfCoreLoopH fe e k d c (m + 1) P cur σ = finH fe e c P cur σ' := by
-  rw [loop_stuck hv1 ha hv2 hs]
-  simp only [bind, StateT.bind, hst, Except.bind]
-
-theorem app_cont {σ σ' : RState} {f a h r : Handle} {hv : NodeE}
-    (hv1 : σ.store.viewE? cur = some (.app f a)) (ha : Red.appFnS σ.store cur = some h)
-    (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = true)
-    (hst : whnfStuckH fe e k d h cur σ = .ok (.cont r, σ')) :
-    whnfCoreLoopH fe e k d c (m + 1) P cur σ = whnfCoreLoopH fe e k d c m P r σ' := by
-  rw [loop_stuck hv1 ha hv2 hs]
-  simp only [bind, StateT.bind, hst, Except.bind]
-
-theorem stuck_iota_none {h cn us : Handle} {cv : CValH} {mI rP : Nat} {isK : Bool} {rules : List RecRuleH}
-    {na : Nat} {args : List Handle} {σ σ' : RState} (hv1 : σ.store.viewE? h = some (.const cn us))
-    (hf : fe.findV σ.store cn = some (.recInfo cv mI rP isK rules)) (hus : σ.store.lsLen? us = some cv.lps.length)
-    (hna : Red.numArgsS σ.store cur 0 = some na) (hle : mI + 1 ≤ na)
-    (hargs : Red.appArgsAccS σ.store cur [] = some args)
-    (hi : iotaRecH fe e k d cn us cv mI rP isK rules args.toArray σ = .ok (none, σ')) :
-    whnfStuckH fe e k d h cur σ = .ok (.done cur, σ') := by
-  rw [stuck_iota hv1 hf hus hna hle hargs]
-  simp only [bind, StateT.bind, hi, Except.bind, Pure.pure, StateT.pure, Except.pure]
-
-theorem stuck_iota_some {h cn us e'' r : Handle} {cv : CValH} {mI rP : Nat} {isK : Bool}
-    {rules : List RecRuleH} {na : Nat} {args : List Handle} {σ σ2 σ3 : RState}
-    (hv1 : σ.store.viewE? h = some (.const cn us))
-    (hf : fe.findV σ.store cn = some (.recInfo cv mI rP isK rules)) (hus : σ.store.lsLen? us = some cv.lps.length)
-    (hna : Red.numArgsS σ.store cur 0 = some na) (hle : mI + 1 ≤ na)
-    (hargs : Red.appArgsAccS σ.store cur [] = some args)
-    (hi : iotaRecH fe e k d cn us cv mI rP isK rules args.toArray σ = .ok (some e'', σ2))
-    (hm : Red.mkAppRange e'' args.toArray (mI + 1) args.toArray.size σ2 = .ok (r, σ3)) :
-    whnfStuckH fe e k d h cur σ = .ok (.cont r, σ3) := by
-  rw [stuck_iota hv1 hf hus hna hle hargs]
-  simp only [bind, StateT.bind, hi, hm, Except.bind, Pure.pure, StateT.pure, Except.pure]
-
 end Model
 
 /-- The eight state words of the environment's cells. -/
@@ -344,38 +250,6 @@ def EnvW3 (S : BitVec 64) (e : EnvImg) : SepProp :=
     ((S + 1264#64) ↦₆₄ (e.eb + BitVec.ofNat 64 (8 * e.ews.length))) ∗
     ((S + 536#64) ↦₆₄ BitVec.ofNat 64 e.n) ∗ ((S + 544#64) ↦₆₄ (e.rb + BitVec.ofNat 64 (8 * e.rt))) ∗
     ((S + 1392#64) ↦₆₄ e.rb) ∗ ((S + 1400#64) ↦₆₄ e.ob) ∗ ((S + 1448#64) ↦₆₄ e.mb)
-
-theorem crec_split3 [XHost] {st : Store} {fe : EnvV} {img : StoreImg} {e : EnvImg} {c : CInfoH}
-    {rax rdx : BitVec 64} (S : BitVec 64) (hr : EnvRep st fe img e) (ha : EnvAcc e) (h : CRecAt e c rax rdx) :
-    ∃ (base : BitVec 64) (ws : List (BitVec 64)) (lim o : Nat) (ob : BitVec 64) (Rest : SepProp),
-      rax = base + ob * 8#64 ∧ ob.toNat = o ∧ rdx = base ∧ CRecOK ws lim o c ∧ lim ≤ ws.length ∧
-      base.toNat + 8 * ws.length ≤ 2 ^ 64 ∧ RdOK base (8 * ws.length) ∧ EnvCells S e = (base ↦₆₄* ws) ∗ Rest := by
-  have hob : ∀ o : Nat, o < 2 ^ 61 → (BitVec.ofNat 64 o).toNat = o ∧
-      BitVec.ofNat 64 (8 * o) = BitVec.ofNat 64 o * 8#64 := by
-    intro o ho
-    refine ⟨by simp only [BitVec.toNat_ofNat]; omega, ?_⟩
-    apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_ofNat, BitVec.toNat_mul]
-    omega
-  obtain ⟨o, ⟨h1, h2, hc⟩ | ⟨h1, h2, hc⟩⟩ := h
-  · have hl := hc.1
-    have := hr.et_le
-    have := hr.eb_geom
-    obtain ⟨ho1, ho2⟩ := hob o (by omega)
-    refine ⟨e.eb, e.ews, e.et, o, BitVec.ofNat 64 o,
-      EnvW3 S e ∗ (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws) ∗ (e.rb ↦₆₄* e.rws),
-      by rw [h1, ho2], ho1, h2, hc, hr.et_le, hr.eb_geom.2, RdOK.of_wr ha.1, ?_⟩
-    simp only [EnvCells, EnvW3, sepConj_assoc]
-    ac_rfl
-  · have hl := hc.1
-    have := hr.rt_le
-    have := hr.rb_geom
-    obtain ⟨ho1, ho2⟩ := hob o (by omega)
-    refine ⟨e.rb, e.rws, e.rt, o, BitVec.ofNat 64 o,
-      EnvW3 S e ∗ (e.eb ↦₆₄* e.ews) ∗ (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws),
-      by rw [h1, ho2], ho1, h2, hc, hr.rt_le, (Nat.le_of_lt hr.rb_geom.2), RdOK.of_wr ha.2.2.2, ?_⟩
-    simp only [EnvCells, EnvW3, sepConj_assoc]
-    ac_rfl
 
 /-! ## The state with registers given as terms -/
 
@@ -389,22 +263,6 @@ theorem wpS_ent3 [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 →
 
 theorem bv_of_toNat {v : BitVec 64} {n : Nat} (h : v.toNat = n) : v = BitVec.ofNat 64 n := by
   rw [← h]; simp
-
-/-- A live expression node: its header's tag, its fields, its place in the arena (as `Spine.live_facts`). -/
-theorem live_facts3 {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {h : Nat} {v : NodeE}
-    (hv : st.viewE? h = some v) :
-    fld (img.ws.getD h 0) 0 8 = tagOf (.e v) ∧ FieldsOK img.ws h (.e v) ∧ 1 ≤ h ∧
-      h + 2 ≤ img.ws.length ∧ h < 2 ^ 32 := by
-  have hn := ConLecheX86.Link.node?_of_viewE hv
-  obtain ⟨ent, hent, hev⟩ := node?_eq_some hn
-  obtain ⟨hH, hF⟩ := hok.arena.node h ent hent
-  have h1 := hok.wf.span h ent hent
-  have h2 := two_le_words ent.node
-  have h3 := hok.wf.top_le
-  have h4 := hok.wf.cap_le
-  have h5 := hok.arena.len
-  rw [hev] at hH hF h2 h1
-  refine ⟨hH.tag, hF, h1.1, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> omega
 
 /-- A spine's count is below its handle. -/
 theorem numArgs_le {st : Store} : ∀ (h n k : Nat), Red.numArgsS st h n = some k → k ≤ n + h := by
@@ -496,35 +354,6 @@ theorem wpS_words32 [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 
   rw [sepConj_assoc, pure_sepConj] at hold'
   exact h old hold'.1 m ⟨hh, hold'.2, hkm⟩
 
-/-- `spine_fill` into a buffer that is still a region: its cells are opened first (`wpS_callSpineFill`). -/
-theorem wpS_callSpineFillR [XHost] (V : KView) {aw : Width} {tgt : RelRegOrMem} {rest : Program}
-    {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64}
-    {β : Type}
-    (htgt : ∀ mm pr, @TargetIs _ (.mk aw) tgt { s with dmem := mm } pr f.toBitVec)
-    (hc : ConLecheX86.Prove.F5.Spine.spineFillC.Meets 0 f)
-    (y : KArgs V β) (x : KImg V) (σ : RState) (φ : Nat) (xc : SepProp)
-    (e : Handle) (buf : BitVec 64) (k : Nat)
-    (hmem : P ⊢ KAt V y x φ xc s.regs.rsp.toBitVec (memRegion buf (4 * k) ∗ F))
-    (h14 : s.regs.r14.toBitVec = y.S) (h15 : s.regs.r15.toBitVec = y.B)
-    (hrdi : s.regs.rdi.toBitVec.toNat = e) (hrsi : s.regs.rsi.toBitVec = buf) (hrdx : s.regs.rdx.toBitVec.toNat = k)
-    (he : (σ.store.viewE? e).isSome) (hk : Red.numArgsS σ.store e 0 = some k)
-    (hbuf : buf.toNat + 4 * k ≤ 2 ^ 64) (hwr : WrOK buf (4 * k))
-    (hrep : KRep V y.fe x σ)
-    (hacc : KAcc V y.S y.B x)
-    (harea : StackArea y.lo (s.regs.rsp.toBitVec - 8#64)) (hlo8 : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat)
-    (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false)
-    (hret : ∀ (s' : MachineData) (args : List Handle), Red.appArgsAccS σ.store e [] = some args →
-      wpS rest Q E (afterCall s s') (SepProp.Satisfies (KAt V y x φ xc s.regs.rsp.toBitVec
-        (Store.pointsToWords32 buf (args.map (BitVec.ofNat 32)) ∗ F)))) :
-    wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
-  refine wpS_words32 (a := buf) (k := k)
-    (Y := KCells V y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗ xc ∗
-      memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ F) hbuf
-    (SepProp.entails_trans hmem (by simp only [KAt]; xent)) ?_
-  intro old hold
-  exact wpS_callSpineFill V (fun mm _ pr => htgt mm pr) hc y x σ φ xc e buf k old (by simp only [KAt]; xent)
-    h14 h15 hrdi hrsi hrdx he hk hold hbuf hwr hrep hacc harea hlo8 hal hdf hret
-
 /-- Buffer A given back to the stack region. -/
 theorem r3_free [XHost] {lo r : BitVec 64} {B : Nat} {cs : List (BitVec 32)} (hn : lo.toNat + B ≤ r.toNat)
     (hB : 4 * cs.length ≤ B) :
@@ -552,22 +381,6 @@ theorem r3_cs_live {st : Store} {args : List Nat} (hl : ∀ a ∈ args, LiveE st
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (h a ha)]
   exact hl a ha
 
-/-- After the callees: buffer A (a callee's read-only cells) given back, the knot form's memory re-split. -/
-theorem r3_kat_free [XHost] (V : KView) {β : Type} (y : KArgs V β) (x : KImg V) (φ : Nat) {r : BitVec 64}
-    {B k : Nat} (cs : List (BitVec 32)) (hcs : cs.length = k) (hn : y.lo.toNat + B ≤ r.toNat) (hB : 4 * k ≤ B)
-    (X R : SepProp) :
-    KAt V y x φ (Store.pointsToWords32 (r - BitVec.ofNat 64 B) cs) (r - BitVec.ofNat 64 B)
-        (X ∗ memRegion (r - BitVec.ofNat 64 B + BitVec.ofNat 64 (4 * k)) (B - 4 * k) ∗ R) ⊢
-      KCells V y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗ memRegion y.lo (r.toNat - y.lo.toNat) ∗ X ∗ R := by
-  subst hcs
-  unfold KAt
-  refine SepProp.entails_trans (Q := (Store.pointsToWords32 (r - BitVec.ofNat 64 B) cs ∗
-      memRegion (r - BitVec.ofNat 64 B + BitVec.ofNat 64 (4 * cs.length)) (B - 4 * cs.length) ∗
-      memRegion y.lo ((r - BitVec.ofNat 64 B).toNat - y.lo.toNat)) ∗
-      (KCells V y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗ X ∗ R)) (by xent) ?_
-  refine SepProp.entails_trans (sepConj_mono_left (r3_free hn hB)) ?_
-  xent
-
 /-! ## The tag byte -/
 
 theorem r3_ns_tag {v : NodeE} {N : Nat} (h : tagOf (.e v) = N) (hN : N = 6 ∨ N = 11 ∨ N = 8 ∨ N = 1) :
@@ -589,21 +402,6 @@ theorem r3_const_tag {v : NodeE} (h4 : tagOf (.e v) = 4) : ∃ c us, v = .const 
 section ComRe
 
 variable [XHost] {W : KView} {K : EnvV → Nat → Bool → KnotH}
-
-theorem com_re {n f : Nat} {y : KArgs (KView.withEnv W) HFD} {t : MachineData} {σ : RState}
-    {x : KImg (KView.withEnv W)} {φ : Nat} {P : List Handle} {sp : BitVec 64} {rest : RM Handle}
-    {s : MachineData} (hc : Com W K n f y t σ x φ P sp rest s) {s' : MachineData}
-    (hsp : s'.regs.rsp.toBitVec = sp) (hbp : s'.regs.rbp.toBitVec = fb t) (h12 : s'.regs.r12 = s.regs.r12)
-    (h14 : s'.regs.r14 = s.regs.r14) (h15 : s'.regs.r15 = s.regs.r15) (hdf : s'.df = false) (hk : Kept t s')
-    {σ' : RState} {x' : KImg (KView.withEnv W)} {φ' : Nat} {rest' : RM Handle}
-    (hφ : φ' ≤ φ) (hm : (K y.fe n y.e).whnfCore y.a.f y.a.d y.a.i y.σ = rest' σ')
-    (hrep : KRep (KView.withEnv W) y.fe x' σ') (hgeo : KGeom (KView.withEnv W) x x')
-    (hext : σ.store.Ext σ'.store) (hpl : ∀ p ∈ P, LiveE σ'.store p) :
-    Com W K n f y t σ' x' φ' P sp rest' s' := by
-  obtain ⟨a1, a2, a3, a4, a5, a6, a7, -, -, b3, b4, b5, -, -, b8, b9, b10, b11, c1, c2, c3, -, -, c6, c7, c8, -,
-    c10⟩ := hc
-  exact ⟨a1, a2, a3, a4, a5, a6, a7, hsp, hbp, by rw [h12]; exact b3, by rw [h14]; exact b4, by rw [h15]; exact b5,
-    hdf, hk, b8, b9, b10, b11, c1, c2, by omega, hm, hrep, c6.trans hgeo, c7.trans hext, c8.of_geom hgeo, hpl, c10⟩
 
 end ComRe
 

@@ -48,7 +48,8 @@ eta_cert__hd_end:
     je eta_cert__false
     movq %r13, %rdi
     movl %ebx, %esi
-    callq st_mk_fvar
+    xorl %edx, %edx
+    callq ctx_open
     movq %rax, 8(%rsp)
     movl %ebp, %edi
     movl %eax, %esi

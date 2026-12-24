@@ -27,7 +27,6 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.View.RBitsIntern
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Tables2
@@ -167,7 +166,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
       obtain ⟨hu2', -, hw6, hl1⟩ := rapp_proj_units (img' := img1) hiok hg1.grow hv hsn32 he32 (r := t.regs.rdi.toBitVec.toNat) rfl
       have hlen1 : t.regs.rdi.toBitVec.toNat + 7 < img1.us.length := by omega
       have hacc1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 := by
-        rw [h14, h15]; exact hwS.of_geom hg1.grow.len hg1.grow.tabs
+        rw [h14, h15]; exact hwS.of_geom hg1.grow.len hg1.grow.tabs hg1.grow.keep
       obtain ⟨-, hwS2', -, -, -⟩ := id hacc1
       have hlo := unit_val hu2' hsn32
       have hw3 : (u64At img1.us (t.regs.rdi.toBitVec.toNat + 6)).toNat = i := by

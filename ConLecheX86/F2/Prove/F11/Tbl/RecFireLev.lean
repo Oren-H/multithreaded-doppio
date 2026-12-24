@@ -109,7 +109,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T RfA) (R :
       omega
     rw [hlv] at hQ
     have hrd : RdOK s.regs.rdx.toBitVec 4 := by
-      have h1 := (RdOK.of_wr hka.1.2.1).sub (4 * (g.us + 4) + 4 * g.j) 4 (by omega)
+      have h1 := (hka.1.2.1).sub (4 * (g.us + 4) + 4 * g.j) 4 (by omega)
       rwa [← X86WP.eq_add_of_toNat hdx] at h1
     rw [kcells_at (B' := a.B) rfl, hQ, ConLecheX86.Prove.F11.Tbl.RecFire.lev_split4 s.regs.r8.toBitVec _ (by omega) (by omega)]
     have hdxn : 4 * (g.us + 4) + 4 * g.j + 4 < 2 ^ 64 := by dsimp only [Handle]; omega
@@ -301,7 +301,7 @@ theorem r_levpad {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_))
     · rw [F7.callEntry_r14]; exact h14
     · rw [F7.callEntry_r15]; exact h15
-    · repeat (first | exact hm' | apply any_absorb)
+    · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
   case hret =>
     intro s1 v1 σ1 x1 φ1 rt1 hM1 hres1 hrep1 hgeo1 hka1 hxt1 hφ1 hxt1_pk hrt1 hroom1 hkeep
     dsimp only at hM1 hres1 hrep1 hgeo1 hka1 hxt1 hφ1 hrt1 hroom1
@@ -364,7 +364,7 @@ theorem r_levpad {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_))
       · rw [F7.callEntry_r14]; exact h14
       · rw [F7.callEntry_r15]; exact h15
-      · repeat (first | exact hm' | apply any_absorb)
+      · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
     case hret =>
       intro s2 v2 σ2 x2 φ2 hM2 hres2 hrep2 hgeo2 hxt2 hφ2 hxt2_pk
       dsimp only at hM2 hres2 hrep2 hgeo2 hxt2 hφ2

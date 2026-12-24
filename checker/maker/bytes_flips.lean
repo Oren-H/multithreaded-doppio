@@ -1,5 +1,5 @@
 /-
-bytes_flips.lean: a test of the decoder of Leap/Bytes/Decode.lean on the executable sections of the binary.
+bytes_flips.lean: a test of the decoder of Doppio/Bytes/Decode.lean on the executable sections of the binary.
 
 For every instruction it changes each bit of the instruction's bytes in turn (one bit at a time) and asks the
 decoder again. A change is ACCEPTED when the decoder still reads the same instruction with the same length, so that
@@ -19,12 +19,12 @@ usage, from the top of the repository, after checker/bytes-layer.sh:
     lake env lean checker/maker/bytes_flips.lean
 -/
 import Lean
-import Leap.Bytes.Walk
-import Leap.Bytes.Binary.Data
-import Leap.Bytes.Binary.Symbols
-import Leap.Bytes.Binary.Texts
+import Doppio.Bytes.Walk
+import Doppio.Bytes.Binary.Data
+import Doppio.Bytes.Binary.Symbols
+import Doppio.Bytes.Binary.Texts
 
-open Kraken.X64 Leap.Bytes
+open Kraken.X64 Doppio.Bytes
 
 namespace BytesFlips
 

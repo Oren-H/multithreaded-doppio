@@ -163,7 +163,24 @@ macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_internSMk)
 theorem dkx_internLsNodeMk (us : List Handle) : DKX (@Ind.internLsNodeMkF2 RState T.I us) := dkx_internMk T _
 macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_internLsNodeMk)
 theorem dkx_internBVarE (i : Nat) : DKX (@internBVarEF2 RState T.I i) := dkx_intern T _
-theorem dkx_internFVarE (idx : Nat) (ty : Handle) : DKX (@internFVarEF2 RState T.I idx ty) := dkx_intern T _
+theorem dkx_internFVarE (idx : Nat) (ty : Handle) : DKX (@internFVarEF2 RState T.I idx ty) := by
+  intro σ r σ' h
+  unfold Ind.internFVarEF2 at h
+  obtain ⟨st, σ1, h1, h2⟩ := dkA_bind_ok h
+  obtain ⟨e1, e2⟩ := dkA_getStore_ok T h1
+  subst e1; subst σ1
+  try dsimp only at h2
+  cases hfs : σ.store.mkFVar2 idx ty with
+  | none => rw [hfs] at h2; exact nomatch h2
+  | some q =>
+    rw [hfs] at h2
+    obtain ⟨a, st'⟩ := q
+    try dsimp only at h2
+    obtain ⟨u, σ2, h3, h4⟩ := dkA_bind_ok h2
+    have e2 := dkA_setStore_ok T h3
+    obtain ⟨-, e3⟩ := dkA_pure_ok h4
+    rw [e3, e2]
+    exact intern_extTop (ConLecheX86.Link.mkFVar2_ok hfs).2
 theorem dkx_internSortE (u : Handle) : DKX (@internSortEF2 RState T.I u) := dkx_intern T _
 theorem dkx_internConstE (n us : Handle) : DKX (@internConstEF2 RState T.I n us) := dkx_intern T _
 theorem dkx_internAppE (f a : Handle) : DKX (@internAppEF2 RState T.I f a) := dkx_intern T _

@@ -168,13 +168,4 @@ theorem dkx_checkBlockClasses (hT : KeepsExtTop T) (mode : CheckMode) (fe : EnvV
     (params : List Handle) : DKX (@checkBlockClasses RState T.I mode fe p params) := by
   unfold checkBlockClasses; dkY
 
-/-- **The pass's clause in the shape a caller reads it**: an accepting run of `checkBlockClasses` from a store
-whose nodes lie below `top` and whose index points at its nodes leaves such a store that keeps every node of
-the first. -/
-theorem check_block_classes_extTop (hT : KeepsExtTop T) (mode : CheckMode) (fe : EnvV)
-    (p : BlockShape) (params : List Handle) {σ σ' : RState} {v : ClassRead × List TargetMajor}
-    (h : @checkBlockClasses RState T.I mode fe p params σ = .ok (v, σ')) :
-    ExtTop σ.store σ'.store :=
-  dkx_checkBlockClasses T hT mode fe p params σ v σ' h
-
 end ConLecheX86.Prove.F11.BelowKeep.ClassWalk

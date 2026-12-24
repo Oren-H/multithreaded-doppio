@@ -4,7 +4,6 @@ import ConLecheX86.F2.Compose.Bridge.KeptDefs
 import ConLecheX86.F2.Compose.Bridge.KeptLbv
 import ConLecheX86.F2.Compose.Bridge.KeptWhole
 import ConLecheX86.F2.Compose.Bridge.KeptWholeView
-import ConLecheX86.F2.Pilot.NatAdd
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -39,7 +38,6 @@ import ConLecheX86.F2.Prove.Kept.FreshMeets
 import ConLecheX86.F2.Prove.Kept.FreshStep
 import ConLecheX86.F2.Prove.Kept.FreshUse
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.F2.Prove.Kept.PmPutWrite
 import ConLecheX86.F2.Prove.Kept.PutLemmas
@@ -49,7 +47,6 @@ import ConLecheX86.F2.Prove.Kept.TypeGet
 import ConLecheX86.F2.Prove.Kept.TypePutC
 import ConLecheX86.F2.Prove.Kept.TypePutCJ
 import ConLecheX86.F2.Prove.Kept.WcorePut
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Kept.XPut
 import ConLecheX86.F2.Prove.Kept.XPutC
 import ConLecheX86.F2.Prove.Kept.XPutFind
@@ -69,6 +66,7 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Pilot.NatAddRun
 
 open Kraken.X64
 
@@ -85,7 +83,8 @@ theorem ovlLaws_wholeM [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 
   hOK := fun _ hw h => ⟨fun k => by rw [hw]; exact h.wk k, by rw [hw]; exact h.wkOK, h.bi⟩
   keptOK := fun hb hw hl h =>
     ⟨⟨h.1.krel, h.1.t89, h.1.t11, h.1.side, h.1.leqvVals, h.1.inst, h.1.walkLen, h.1.stamps,
-      h.1.lrel, Nat.le_trans (Nat.add_le_add_left hl _) h.1.lbound, h.1.lbvLen, h.1.lbvFit, h.1.lbvOK,
+      h.1.lrel, Nat.le_trans (Nat.add_le_add_left hl _) h.1.lbound,
+      ⟨Nat.le_trans (Nat.add_le_add_left hl _) h.1.hbound.1, Nat.le_trans hl h.1.hbound.2⟩, h.1.lbvLen, h.1.lbvFit, h.1.lbvOK,
       h.1.geom⟩,
     h.2.of_view hb hw⟩
   kept := ⟨ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M L⟩

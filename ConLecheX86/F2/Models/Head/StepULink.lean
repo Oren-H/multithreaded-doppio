@@ -61,7 +61,7 @@ theorem lazyDeltaStepUH_spec (hUW : UnfoldOK P env fe eager UW) (hk : KnotSpec P
         rw [hE] at hoe
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (deltaQuickH_spec hk hse hoe hbe (strOfListExpand_WScoped hE) hwb) hr
+          lazy_run (deltaQuickH_spec hk henv hse hoe hbe (strOfListExpand_WScoped hE) hwb) hr
         exact ⟨hs', hx₀₂.trans (hxe.trans hx'), v, by
           simp only [lazyDeltaStep, hUA, hUB, hE]; exact hv, hsim⟩
     | none =>
@@ -82,7 +82,7 @@ theorem lazyDeltaStepUH_spec (hUW : UnfoldOK P env fe eager UW) (hk : KnotSpec P
     | some a₂ =>
       obtain ⟨A₂, hA₂, rfl, hwA₂⟩ := hoo
       simp only at hr
-      obtain ⟨hs', hx', v, hv, hsim⟩ := lazy_run (deltaQuickH_spec hk hs₃ hA₂ hb₃ hwA₂ hwb) hr
+      obtain ⟨hs', hx', v, hv, hsim⟩ := lazy_run (deltaQuickH_spec hk henv hs₃ hA₂ hb₃ hwA₂ hwb) hr
       exact ⟨hs', hx₀₂.trans (hx₃.trans hx'), v, by
         simp only [lazyDeltaStep, hUA, hUB, hE, ho', bind, Except.bind]; exact hv, hsim⟩
     | none =>
@@ -103,7 +103,7 @@ theorem lazyDeltaStepUH_spec (hUW : UnfoldOK P env fe eager UW) (hk : KnotSpec P
         obtain ⟨B₂, B₃, hu', hop, hB₃, hwB₃⟩ := hu
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (deltaQuickH_spec hk hs₄ (decodeE_ext hx₄ ha₃) hB₃ hwa hwB₃) hr
+          lazy_run (deltaQuickH_spec hk henv hs₄ (decodeE_ext hx₄ ha₃) hB₃ hwa hwB₃) hr
         exact ⟨hs', hx₀₂.trans (hx₃.trans (hx₄.trans hx')), v, by
           simp only [lazyDeltaStep, hUA, hUB, hE, ho', hu', hop, bind, Except.bind]; exact hv, hsim⟩
   ·
@@ -119,7 +119,7 @@ theorem lazyDeltaStepUH_spec (hUW : UnfoldOK P env fe eager UW) (hk : KnotSpec P
         rw [hE] at hoe
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (deltaQuickH_spec hk hse hae hoe hwa (strOfListExpand_WScoped hE)) hr
+          lazy_run (deltaQuickH_spec hk henv hse hae hoe hwa (strOfListExpand_WScoped hE)) hr
         exact ⟨hs', hx₀₂.trans (hxe.trans hx'), v, by
           simp only [lazyDeltaStep, hUA, hUB, hE]; exact hv, hsim⟩
     | none =>
@@ -140,7 +140,7 @@ theorem lazyDeltaStepUH_spec (hUW : UnfoldOK P env fe eager UW) (hk : KnotSpec P
     | some b₂ =>
       obtain ⟨B₂, hB₂, rfl, hwB₂⟩ := hoo
       simp only at hr
-      obtain ⟨hs', hx', v, hv, hsim⟩ := lazy_run (deltaQuickH_spec hk hs₃ ha₃ hB₂ hwa hwB₂) hr
+      obtain ⟨hs', hx', v, hv, hsim⟩ := lazy_run (deltaQuickH_spec hk henv hs₃ ha₃ hB₂ hwa hwB₂) hr
       exact ⟨hs', hx₀₂.trans (hx₃.trans hx'), v, by
         simp only [lazyDeltaStep, hUA, hUB, hE, ho', bind, Except.bind]; exact hv, hsim⟩
     | none =>
@@ -161,7 +161,7 @@ theorem lazyDeltaStepUH_spec (hUW : UnfoldOK P env fe eager UW) (hk : KnotSpec P
         obtain ⟨A₂, A₃, hu', hop, hA₃, hwA₃⟩ := hu
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (deltaQuickH_spec hk hs₄ hA₃ (decodeE_ext hx₄ hb₃) hwA₃ hwb) hr
+          lazy_run (deltaQuickH_spec hk henv hs₄ hA₃ (decodeE_ext hx₄ hb₃) hwA₃ hwb) hr
         exact ⟨hs', hx₀₂.trans (hx₃.trans (hx₄.trans hx')), v, by
           simp only [lazyDeltaStep, hUA, hUB, hE, ho', hu', hop, bind, Except.bind]; exact hv, hsim⟩
   ·
@@ -189,7 +189,7 @@ theorem lazyDeltaStepUH_spec (hUW : UnfoldOK P env fe eager UW) (hk : KnotSpec P
         obtain ⟨A₂, A₃, hu', hop, hA₃, hwA₃⟩ := hu
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (deltaQuickH_spec hk hs₅ hA₃ (decodeE_ext hx₅ hb₄) hwA₃ hwb) hr
+          lazy_run (deltaQuickH_spec hk henv hs₅ hA₃ (decodeE_ext hx₅ hb₄) hwA₃ hwb) hr
         exact ⟨hs', hx₀₄.trans (hx₅.trans hx'), v, by
           simp only [lazyDeltaStep, hUA, hUB, hlt₁, hu', ite_true, hop, bind, Except.bind]; exact hv,
           hsim⟩
@@ -211,7 +211,7 @@ theorem lazyDeltaStepUH_spec (hUW : UnfoldOK P env fe eager UW) (hk : KnotSpec P
         obtain ⟨B₂, B₃, hu', hop, hB₃, hwB₃⟩ := hu
         simp only at hr
         obtain ⟨hs', hx', v, hv, hsim⟩ :=
-          lazy_run (deltaQuickH_spec hk hs₅ (decodeE_ext hx₅ ha₄) hB₃ hwa hwB₃) hr
+          lazy_run (deltaQuickH_spec hk henv hs₅ (decodeE_ext hx₅ ha₄) hB₃ hwa hwB₃) hr
         exact ⟨hs', hx₀₄.trans (hx₅.trans hx'), v, by
           simp only [lazyDeltaStep, hUA, hUB, hlt₁, hlt₂, hu', ite_true, Bool.false_eq_true,
             ite_false, hop, bind, Except.bind]; exact hv, hsim⟩
@@ -278,7 +278,7 @@ theorem lazyDeltaStepUH_spec (hUW : UnfoldOK P env fe eager UW) (hk : KnotSpec P
           obtain ⟨B₂, B₃, hu₂', hop₂, hB₃, hwB₃⟩ := hu₂
           simp only at hr
           obtain ⟨hs', hx', v, hv, hsim⟩ :=
-            lazy_run (deltaQuickH_spec hk hs₈ (decodeE_ext hx₈ hA₃) hB₃ hwA₃ hwB₃) hr
+            lazy_run (deltaQuickH_spec hk henv hs₈ (decodeE_ext hx₈ hA₃) hB₃ hwA₃ hwB₃) hr
           exact ⟨hs', hx₀₈.trans hx', v, by
             rw [hpre, hu₁', hu₂']
             simp only [hop₁, hop₂, bind, Except.bind]

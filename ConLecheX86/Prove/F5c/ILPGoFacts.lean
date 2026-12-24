@@ -87,10 +87,6 @@ end Facts
 
 /-! ## Ghost states -/
 
-/-- The callee's ghost value at a recursive call from the ghost state `ls`. -/
-def LPArgs.at {V : Tables} (x : LPArgs V) (ls : LS V) : LPArgs V :=
-  { x with st := ls.st, img := ls.img, vi := ls.vi, ws := ls.ws }
-
 /-! ## The stack area -/
 
 /-- The stack area below `r` as a room of `r - lo` bytes (the form of `wpS_callR`'s room). -/

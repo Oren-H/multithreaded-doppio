@@ -2,8 +2,10 @@ import ConLecheX86.F2.Compose.FrPost.PostJ
 import ConLecheX86.Compose.Values.PartFrAcc
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Prove.F9.ClPartsELM
+import ConLecheX86.F2.Prove.F9.ArenaUnitsC
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Views
+import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.M4a.IfaceWholeFacts
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -51,9 +53,6 @@ import ConLecheX86.F2.Prove.Pins.View
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeM
-import ConLecheX86.Compose.FrPost.PostJ
-import ConLecheX86.Prove.F9.IfaceWholeM
-import ConLecheX86.Prove.F9.ClPartsELM
 
 open Kraken.X64
 
@@ -73,7 +72,9 @@ theorem accWJ {code ro : _root_.Kraken.X64.Program} {k0 k1 : Nat} {a : CallArgs}
     ConLecheX86.Prove.F9.IfaceWholeM.AccW (F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (Wof a)
       (F2.Prove.F9.ClCheck.ELM.B a) := by
   obtain ⟨hok, hb, -, -, -, -, -, hg, -⟩ := hc
-  refine ⟨?_, rfl⟩
+  refine ConLecheX86.Prove.F9.IfaceWholeM.AccW.of_wr ?_ ((F2.Prove.F9.ClCheck.ELM.mapOf_is hok).ok.inside _ (ConLecheX86.F2.Compose.OuterF11M.ib_mem_areas _))
+    (Nat.le_trans (by decide) (F2.Prove.F9.ClCheck.ELM.mapOf_is hok).small_le_endB)
+    (F2.Prove.F9.ClCheck.ELM.mapOf_is hok).ok.limit_le (ConLecheX86.F2.Prove.F9.ClCheckCap.arena_words_endB (F2.Prove.F9.ClCheck.ELM.mapOf_is hok)) rfl
   have hL : (F2.Prove.F9.ClCheck.ELM.mapOf a).endB ≤ Lof a :=
     (F2.Prove.F9.ClCheck.ELM.mapOf_is hok).ok.endB_le
   have h := ConLecheX86.Compose.Values.PartFrAcc.work_wr hb hg.2.2.2.1 (off := 0)

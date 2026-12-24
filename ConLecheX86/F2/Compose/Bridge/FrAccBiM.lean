@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Bridge.FrAccBiRo
 import ConLecheX86.F2.Compose.Bridge.FrPreGhostM
 import ConLecheX86.F2.Compose.Bridge.FrPreViM
@@ -28,7 +27,7 @@ open ConLecheX86.Check
 open X86WP (XHost)
 open ConLecheX86.Engine (xhostOf)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK)
-open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK mapOf mapOf_full)
+open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK mapOf)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 open ConLecheX86.F2.Model.Layout (W_END)
 open ConLecheX86.F2.Prove.F10.BiInit (ArgsAcc wholeT)
@@ -37,14 +36,11 @@ open ConLecheX86.Prove.F10.BiInit (stepsA nstepsA strlenA strsA)
 namespace ConLecheX86.F2.Compose.Bridge.FrAccBiM
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
-open ConLecheX86.Text.Version14 (rodata)
 open ConLecheX86.F2.Compose.Bridge.FrAccBiRo
 
 section Gen
 variable [XHost]
 
-/-- **`bi_init`'s access facts at the mapped entry ghost**, the four `.rodata` reads as premises. The old
-`argsAcc_xg_of` with the arena base, the layout test and the ghost over the call's own map. -/
 theorem argsAcc_xg_of {a : CallArgs} {e : MachineData}
     (h14 : e.regs.r14.toBitVec = Wof a)
     (h15 : e.regs.r15.toBitVec = F2.Prove.F9.ClCheck.ELM.B a)

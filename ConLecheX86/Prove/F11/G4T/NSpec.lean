@@ -62,10 +62,6 @@ def out [XHost] (a : Args) (v : List NestCtorNf) (s : MachineData) (rt rt' : Bit
     List.Sublist (as'.zip v) (a.tas.zip a.es)⌝ ∗
     memRegion rt (8 * (a.es.length - v.length)) ∗ (s.regs.rax.toBitVec ↦₆₄* as')
 
-/-- The model: M4b's `targetMajorNfs` at `T.I`, the class's `(pfvs, us, ds, ctors)` read off its TMAJ. -/
-def model (T : TierI) (a : Args) (fe : EnvV) : RM (List NestCtorNf) :=
-  @targetMajorNfs RState T.I a.mode fe a.p a.fts a.M.pfvs a.M.lvls a.M.ds a.M.ctors a.es
-
 variable [XHost]
 
 /-- The signature (`need` = `nd`). -/
@@ -75,8 +71,6 @@ def sig (nd : Nat) : ISig Args (List NestCtorNf) where
   xcells := cells
   out := out
   need := nd
-
-def majorNfsC (T : TierI) (nd : Nat) : Contract (IArgs T Args) := ibC T (sig nd) (model T)
 
 end MajorNfs
 
@@ -132,8 +126,6 @@ def sig (nd : Nat) : ISig Args (List ClassField) where
   xcells := cells
   out := out
   need := nd
-
-def fieldsOfC (T : TierI) (nd : Nat) : Contract (IArgs T Args) := ibC T (sig nd) (model T)
 
 end FieldsOf
 

@@ -296,7 +296,7 @@ theorem decodeE_view_lt {st : Store} {h : Handle} {w : NodeE} (hv : st.viewE? h 
     (hk : ∀ c ∈ (Node.e w).kids, c < h) :
     st.decodeE h = match (generalizing := false) w with
       | .bvar i => some (.bvar i)
-      | .fvar idx ty => (st.decodeE ty).map (.fvar idx)
+      | .fvar idx ty => (st.decodeE ty).map (.fvar (numIn st.ctx h idx))
       | .sort u => (st.decodeL u).map .sort
       | .const n us => opt2 Expr.const (st.decodeN n) (st.decodeLs us)
       | .app f a => opt2 Expr.app (st.decodeE f) (st.decodeE a)
@@ -400,7 +400,7 @@ def addNode (st : Store) (v : Node) : Store :=
     top := st.top + v.words,
     cap := st.cap,
     res := if st.resOf v then st.res.insert st.top else st.res.erase st.top,
-    decl := st.decl, natRes := st.natRes, strRes := st.strRes }
+    decl := st.decl, natRes := st.natRes, strRes := st.strRes, ctx := st.ctx }
 
 /-- The two outcomes of a successful `intern`. -/
 theorem intern_cases {st st' : Store} {v : Node} {h : Handle} (hi : st.intern v = some (h, st')) :
@@ -474,7 +474,7 @@ theorem _root_.ConLecheX86.Model.Store.WF.strLit_lt {st : Store} (hwf : st.WF) {
   split at hk <;> simp only [byteMark, Handle] at * <;> omega
 
 theorem addNode_ext {st : Store} (hwf : st.WF) (v : Node) : Ext st (addNode st v) := by
-  refine ⟨fun g ent he => ?_, Nat.le_add_right _ _, rfl⟩
+  refine ⟨fun g ent he => ?_, Nat.le_add_right _ _, rfl, rfl⟩
   have hne : st.top ≠ g := Nat.ne_of_gt (hwf.lt_top he)
   rw [addNode_nodes, ite_eq_right hne, he]
 

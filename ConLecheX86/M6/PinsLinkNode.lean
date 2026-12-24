@@ -8,7 +8,7 @@ open ConLecheX86.Model ConLecheX86.Model.Store
 store growth, no well-formedness and no closure: each of the two facts names a leaf, so each reads `node?` at
 one handle. -/
 theorem InlineOK.of_node? {st st' : Store} {a l : Handle}
-    (ha : st'.node? a = st.node? a) (hl : st'.node? l = st.node? l)
+    (ha : st'.node? a = st.node? a) (hl : st'.node? l = st.node? l) (hc : st'.ctx = st.ctx)
     (h : InlineOK st a l) : InlineOK st' a l where
   anon := decodeN_intro (v := .anonymous) (by
     have hv : st.viewN? a = some .anonymous := decodeN_inv h.anon
@@ -20,5 +20,6 @@ theorem InlineOK.of_node? {st st' : Store} {a l : Handle}
     unfold Store.viewL? at hv ⊢
     rw [hl]
     exact hv)
+  ctx := hc.trans h.ctx
 
 end ConLecheX86.Link

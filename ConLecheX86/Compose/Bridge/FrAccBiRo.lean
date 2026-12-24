@@ -1,6 +1,5 @@
 import ConLecheX86.Isa.RoImage
 import ConLecheX86.Isa.DirImageBytes
-import ConLecheX86Text.Checker5
 import ConLecheX86.Prove.F10.BiInit.Defs
 
 open Kraken.X64

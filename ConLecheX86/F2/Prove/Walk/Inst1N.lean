@@ -1,6 +1,4 @@
 import ConLecheX86.Prove.Walk.RangeM
-import ConLecheX86.Prove.Walk.LiftModel
-import ConLecheX86.M3a.Inst1
 import ConLecheX86.F2.Prove.Walk.Inst1M
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -15,7 +13,7 @@ open ConLecheX86.F2.Prove.Walk
 
 variable [XHost]
 
-/-- **The contract of the non-memo `inst1`**: `Inst1M.inst1C` with `32 ≤ dd` and `32 ≤ rsp` in place of `16 ≤ dd`
+/-- **The contract of the non-memo `inst1`**: `Inst1M.inst1C`, its room (`720 + dm`) in place of `16 ≤ dd`
 and `16 ≤ rsp` (the callee `inst_rev_range` sits 16 bytes below and asks 16 of each). -/
 def inst1NC (V : Tables2) (dm dd : Nat) : Contract (Inst1M.Args V) :=
   { Inst1M.inst1C V dm dd with
@@ -23,9 +21,9 @@ def inst1NC (V : Tables2) (dm dd : Nat) : Contract (Inst1M.Args V) :=
       t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧ x.st.decodeE t.regs.rdi.toBitVec.toNat = some x.E ∧
       t.regs.rsi.toBitVec.toNat < 2 ^ 32 ∧ (x.st.decodeE t.regs.rsi.toBitVec.toNat).isSome ∧
       x.ws.length = aWords ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧ StampsLe x.gen x.ws ∧
-      48 + dm ≤ x.lim.toNat ∧ 32 ≤ dd ∧ 32 ≤ t.regs.rsp.toBitVec.toNat ∧
+      720 + dm ≤ x.lim.toNat ∧ 32 ≤ dd ∧ 32 ≤ t.regs.rsp.toBitVec.toNat ∧
       t.regs.r14.toBitVec.toNat + 468 < 2 ^ 64 ∧
-      (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd + x.lim.toNat) }
+      (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + 720 + dm ≤ dd + x.lim.toNat) }
 
 /-- `inst1NC`'s arguments give `inst1C`'s (the clauses raised only). -/
 theorem inst1NC_args_inst1C {V : Tables2} {dm dd : Nat} {x : Inst1M.Args V} {t : MachineData}

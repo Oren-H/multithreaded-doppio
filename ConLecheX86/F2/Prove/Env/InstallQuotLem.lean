@@ -6,7 +6,6 @@ import ConLecheX86.Prove.Env.Frame
 import ConLecheX86.F2.Prove.Env.GateKeep
 import ConLecheX86.F2.Prove.Env.InstallQuotCode
 import ConLecheX86.Prove.Env.Laid
-import ConLecheX86.F2.Prove.Env.LitRes
 import ConLecheX86.F2.Prove.Env.Push
 import ConLecheX86.F2.Prove.Env.PushLemmas
 import ConLecheX86.F2.Prove.Env.Step

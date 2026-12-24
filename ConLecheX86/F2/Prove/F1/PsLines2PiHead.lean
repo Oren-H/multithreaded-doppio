@@ -9,8 +9,7 @@ open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX
 open_if_ns ConLecheX86.F2.Prove.F1.Apply
 open ConLecheX86.F2.Prove.F1.PsView
 open ConLecheX86.Prove.F1.PsView (LineAt LinesAt nilBytes)
-open ConLecheX86.Prove.F1.PsLines (off off_succ off_lt in_bytes Win win_cmp win_head win_join adr lineInv_in win_prefix win_ovl_ie
-  win_lend win_app' bytesU_take_length nlf_bytesU nat_text lamPre lamPre_length_ie piPre nat_in_line rd_at_off)
+open ConLecheX86.Prove.F1.PsLines (off off_succ off_lt in_bytes Win win_cmp win_head win_join adr lineInv_in win_prefix win_ovl_ie win_lend win_app' bytesU_take_length nlf_bytesU nat_text lamPre lamPre_length_ie nat_in_line rd_at_off)
 open ConLecheX86.Prove.F1.Canon
 open ConLeche.Frontend (ExprRec LineRec BinderInfoRec)
 open ConLecheX86.Prove.F1.Swar
@@ -31,31 +30,31 @@ inductive PHCut where
   | head
 
 /-- The cut table of the head. -/
-def phcuts (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
+def phcuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp)
     (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) : Cuts PHCut where
   lab
-    | .head => "ps_lines__pi"
+    | .head => "ps_lines__pi_old"
   pre
-    | .head => fun s => LoopRegs LG room dc x t j p q g s ∧ j < x.ls.length ∧ (D x j).take 8 = piHead
+    | .head => fun s => Ln LG room dc x t j p q g (kPi0.take 6) s tk
   mem _ := fun s => Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec)
   meas
     | .head => fun _ => 1
 
 /-- A run from `ps_lines__pi_body` with the line read up to the binder info's closing quote. -/
-def PiBodyH (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
+def PiBodyH (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp)
     (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (T : MachineState → Prop) : Prop :=
-  ∀ (P : List UInt8) (bi : BinderInfoRec) (s : MachineData), Ln LG room dc x t j p q g P s → HdPi P bi →
+  ∀ (P : List UInt8) (bi : BinderInfoRec) (s : MachineData), Ln LG room dc x t j p q g P s tk → HdPi P bi →
     s.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + P.length) →
     Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem → Runs (Kraken.Labels.label! "ps_lines__pi_body") s T
 
 set_option maxHeartbeats 4000000 in
-theorem ph_head {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
-    (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
+theorem ph_head {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
+    (dc : Nat) (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g : Rd) {T : MachineState → Prop} (hgen : GenH LG room dc x R ra t j p q T)
-    (hbody : PiBodyH LG room dc x R ra t j p q g T) (hcnt : LoopCnt x j q g) :
-    (phcuts LG room dc x R ra t j p q g).Region (fun st => Runs st.pc st.data T) .head := by
+    (hbody : PiBodyH LG room dc x tk R ra t j p q g T) :
+    (phcuts LG room dc x tk R ra t j p q g).Region (fun st => Runs st.pc st.data T) .head := by
   xenter hk
-  obtain ⟨hL, hj, hhead⟩ := hpre
+  obtain ⟨hL, hj, w0, -, -, hcnt⟩ := hpre
   have hL0 := hL
   obtain ⟨⟨hsp, hal, h14, h15, hdf, hkept, hbp, hjl, hlm, hok, hacc, hgr, hkp, hid, hLA, hrL, hrN, hstk, hdc, hst⟩, hbx, h11, hpred⟩ := hL
   clear hacc hst
@@ -84,7 +83,6 @@ theorem ph_head {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
   have ⟨r34b, k34b⟩ := mk 38 .W8 (by decide)
   have ⟨r33, k33⟩ := mk 37 .W32 (by decide)
   clear mk
-  have w0 : Win (bytesU x.L) (off x.ls j) (kPi0.take 8) := win_head hhead
   have wKof : wordOfBytes .W32 (List.take 4 (List.drop (off x.ls j + 6) x.L)) = 574975084#32 →
       wordOfBytes .W64 (List.take 8 (List.drop (off x.ls j + 10) x.L)) = 7306085894398835514#64 →
       wordOfBytes .W64 (List.take 8 (List.drop (off x.ls j + 18) x.L)) = 2466321607793985906#64 → Win (bytesU x.L) (off x.ls j) kPi0 := by
@@ -149,15 +147,15 @@ theorem ph_head {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
     exact exit_end fun m hm => hbody (kPi0 ++ (biText .strictImplicit ++ [0x22])) .strictImplicit _
       ⟨LoopRegs.same hL0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, hj, win_app' wK wB rfl, nlf_piPre _, rfl, hcnt⟩ rfl (hR .strictImplicit 41 rfl) (by simp only [LoopMem]; exact hm)
 
-/-- **From `ps_lines__pi` to the body's field.** -/
-theorem piHead_runs {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
-    (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
+/-- **From `ps_lines__pi_old` to the body's field.** -/
+theorem piHead_runs {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
+    (dc : Nat) (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g : Rd) {T : MachineState → Prop} (hgen : GenH LG room dc x R ra t j p q T)
-    (hbody : PiBodyH LG room dc x R ra t j p q g T) {s : MachineData} (hL : LoopRegs LG room dc x t j p q g s) (hj : j < x.ls.length)
-    (hh : (D x j).take 8 = piHead) (hcnt : LoopCnt x j q g) (hm : Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem) :
-    Runs (Kraken.Labels.label! "ps_lines__pi") s T := by
-  have hR : ∀ i, (phcuts LG room dc x R ra t j p q g).Region (fun st => Runs st.pc st.data T) i := fun
-    | .head => ph_head hk LG room dc x R ra t j p q g hgen hbody hcnt
-  exact runs_trans ((phcuts LG room dc x R ra t j p q g).runs_label hR .head rfl ⟨hL, hj, hh⟩ hm) fun _ h => h
+    (hbody : PiBodyH LG room dc x tk R ra t j p q g T) {s : MachineData} (hF : Ln LG room dc x t j p q g (kPi0.take 6) s tk)
+    (hm : Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem) :
+    Runs (Kraken.Labels.label! "ps_lines__pi_old") s T := by
+  have hR : ∀ i, (phcuts LG room dc x tk R ra t j p q g).Region (fun st => Runs st.pc st.data T) i := fun
+    | .head => ph_head hk LG room dc x tk R ra t j p q g hgen hbody
+  exact runs_trans ((phcuts LG room dc x tk R ra t j p q g).runs_label hR .head rfl hF hm) fun _ h => h
 
 end ConLecheX86.F2.Prove.F1.PsLines2

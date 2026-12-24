@@ -12,7 +12,6 @@ open ConLecheX86.Prove.F9 (pointsToWords32RO pointsToWords32RO_nil pointsToWords
 namespace ConLecheX86.Prove.F11.Pins
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.Code.IbTargetPins (code)
 
 variable [XHost] (T : TierI)
 

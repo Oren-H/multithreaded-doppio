@@ -1,11 +1,51 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
-import ConLecheX86.F2.Compose.Closed.FamTeleM
+import ConLecheX86.Compose.HostOf
+import ConLecheX86.F2.Compose.TierF11M
+import ConLecheX86.F2.Compose.Bridge.PartMakerLeafM
+import ConLecheX86.F2.Prove.F11.FamForm
+import ConLecheX86.F2.Prove.F11.G0.Contracts
+import ConLecheX86.F2.Prove.F7.Knot
+import ConLecheX86.Hand.F2.Compose.TierF11MR
+import ConLecheX86.F2.Prove.Lvl.LeqFn
+import ConLecheX86.F2.Prove.Lvl.LeqTop
+import ConLecheX86.F2.Prove.Lvl.LeqRest1A
+import ConLecheX86.F2.Prove.Lvl.LeqRest1B
+import ConLecheX86.F2.Prove.Lvl.LeqRest2
+import ConLecheX86.F2.Prove.Lvl.LeqImax2
+import ConLecheX86.F2.Prove.Lvl.LeqImax3
+import ConLecheX86.F2.Prove.Lvl.Split
+import ConLecheX86.F2.Prove.Lvl.FlatMeets
+import ConLecheX86.F2.Prove.Lvl.Nf.Top
+import ConLecheX86.Check.Final
+import ConLecheX86.F2.Prove.F11.G0.PiResult
+import ConLecheX86.Prove.F11.G0.Alloc
+import ConLecheX86.Prove.F11.Iota.Code
+import ConLecheX86.F2.Prove.F11.Iota.Code
+import ConLecheX86.F2.Prove.F11.Iota.Contracts
+import ConLecheX86.F2.Prove.F11.Iota.Model
+import ConLecheX86.F2.Prove.Store.MkFVarFix2
+import ConLecheX86.F2.Prove.Store.MkConstFix2
+import ConLecheX86.F2.Prove.Store.GenFixCuts2
+import ConLecheX86.F2.Prove.Store.GenMkLit2
+import ConLecheX86.F2.Prove.Store.MkLSucc2
+import ConLecheX86.F2.Prove.Store.MkLMax2
+import ConLecheX86.F2.Prove.Store.MkLIMax2
+import ConLecheX86.F2.Prove.Store.MkLParam2
+import ConLecheX86.F2.Prove.Store.MkNStr2
+import ConLecheX86.F2.Prove.Store.MkNNum2
+import ConLecheX86.F2.Compose.Bridge.SFitWholeM
+import ConLecheX86.F2.Compose.Bridge.LeafReadersB
+import ConLecheX86.F2.Compose.Supply.StepWalk
 import ConLecheX86.F2.Prove.F11.Leaf.FamTele
 import ConLecheX86.F2.Prove.F11.Leaf.WhnfTele
 import ConLecheX86.F2.Prove.F11.Leaf.CloseTele
 import ConLecheX86.F2.Compose.Bridge.LeafAbsMapM
-import ConLecheX86.Hand.F2.Compose.TierF11MR
+import ConLecheX86.F2.Prove.F11.Leaf.FamTeleText
+import ConLecheX86.F2.Compose.Closed.FamTeleMText
+import ConLecheX86.F2.Compose.Bridge.LeafAbsMapMText
+import ConLecheX86.F2.Prove.F11.Leaf.CloseTeleText
+import ConLecheX86.F2.Prove.F11.Leaf.WhnfTeleText
 
 open Kraken.X64
 
@@ -16,7 +56,7 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.F2.Compose.Closed.FamTeleMDis
 
 theorem famTele_of_makers_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
       (T : ConLecheX86.F2.Prove.F11.TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat),
       112 ≤ nd →
       (ConLecheX86.F2.Prove.F7.whnfC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
@@ -41,7 +81,7 @@ theorem famTele_of_makers_c3 {ro : Program} :
 
 theorem famTele_c3M {ro : Program} (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (V : ConLecheX86.F2.Compose.Views) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
       (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V) (nd : Nat),
       112 ≤ nd →
       (ConLecheX86.F2.Prove.F7.whnfC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V
@@ -71,7 +111,7 @@ theorem famTele_c3M_closed [XHost] {ro : Program} {M : ConLecheX86.F2.Prove.F0.L
       (T : ConLecheX86.F2.Prove.F11.TierI), T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L →
       ∀ {entry : Int64}, ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 entry → ∀ (nd : Nat),
       (ConLecheX86.F2.Prove.F11.Leaf.mkFVarIK T nd).Meets 0 entry) :
-    ∀ [HostOf ConLecheX86.Text.Version14.code ro] (T : ConLecheX86.F2.Prove.F11.TierI),
+    ∀ [HostOf ConLecheX86.Text.Version26.code ro] (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw →
       ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat), 112 ≤ nd →
       (ConLecheX86.F2.Prove.F7.whnfC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
@@ -88,7 +128,7 @@ theorem famTele_c3M_closed [XHost] {ro : Program} {M : ConLecheX86.F2.Prove.F0.L
     (fun _ T {k} hk c nd hnd hc har hpi =>
       ConLecheX86.F2.Prove.F11.Leaf.CloseTele.ib_close_tele_meets T hk c nd hnd hc har hpi)
     leafMkFVarIK_of_mkFVarCM
-    (fun _ {L2} M L T hV {k} hk nd hnd {kap kla kpi kbv kle kpr kwr} hap hla hpi hbv hle hpr hwr =>
+    (fun _ _ {L2} M L T hV {k} hk nd hnd {kap kla kpi kbv kle kpr kwr} hap hla hpi hbv hle hpr hwr =>
       ConLecheX86.F2.Compose.Bridge.LeafAbsMapM.leafAbsRangeK_f5b1M M L T hV hk nd hnd
         hap hla hpi hbv hle hpr hwr)
     T

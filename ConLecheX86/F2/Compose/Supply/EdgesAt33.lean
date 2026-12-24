@@ -54,7 +54,8 @@ import ConLecheX86.F2.Prove.Kept.FreshMeets
 import ConLecheX86.F2.Prove.Kept.FreshStep
 import ConLecheX86.F2.Prove.Kept.FreshUse
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
+import ConLecheX86.Prove.Kept.PmGet
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.F2.Prove.Kept.PmPutWrite
 import ConLecheX86.F2.Prove.Kept.PutLemmas
@@ -88,6 +89,7 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.G0.StripText
 
 open Kraken.X64
 
@@ -192,7 +194,7 @@ theorem stripLamsIC_of_stripLamsC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : N
   ·
     refine ⟨⟨?_, ?_⟩, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show IbRoomAcc t.noMem.regs.r14.toBitVec y.rt y.rl
       rw [h14]; exact hra
   ·

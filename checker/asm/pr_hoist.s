@@ -150,6 +150,8 @@ pr_hoist__n1_fp:
 pr_hoist__n1_ix:
     movabsq $11400714819323198485, %rax
     imulq %rdx, %rax
+    movq %rax, %r10
+    orq $1, %r10
     movq 56(%rsp), %rcx
     shrq %cl, %rax
 pr_hoist__n1_probe:
@@ -158,7 +160,7 @@ pr_hoist__n1_probe:
     je pr_hoist__n1_ins
     cmpl %edx, %esi
     je pr_hoist__h1_next
-    addq $1, %rax
+    addq %r10, %rax
     andq 48(%rsp), %rax
     jmp pr_hoist__n1_probe
 pr_hoist__n1_ins:
@@ -209,6 +211,8 @@ pr_hoist__h1_mem:
 pr_hoist__n2_ix:
     movabsq $11400714819323198485, %rax
     imulq %rdx, %rax
+    movq %rax, %r10
+    orq $1, %r10
     movq 56(%rsp), %rcx
     shrq %cl, %rax
 pr_hoist__n2_probe:
@@ -217,7 +221,7 @@ pr_hoist__n2_probe:
     je pr_hoist__n2_ins
     cmpl %edx, %esi
     je pr_hoist__h1_step
-    addq $1, %rax
+    addq %r10, %rax
     andq 48(%rsp), %rax
     jmp pr_hoist__n2_probe
 pr_hoist__n2_ins:
@@ -426,6 +430,8 @@ pr_hoist__wl:
     addq $1, 136(%rsp)
     movabsq $11400714819323198485, %rax
     imulq %rdx, %rax
+    movq %rax, %r10
+    orq $1, %r10
     movq 96(%rsp), %rcx
     shrq %cl, %rax
     movq 80(%rsp), %r8
@@ -438,7 +444,7 @@ pr_hoist__vprobe:
     jne pr_hoist__vins
     cmpl %edx, %esi
     je pr_hoist__wl
-    addq $1, %rax
+    addq %r10, %rax
     andq 88(%rsp), %rax
     jmp pr_hoist__vprobe
 pr_hoist__vins:
@@ -510,6 +516,8 @@ pr_hoist__v_const:
 pr_hoist__emit:
     movabsq $11400714819323198485, %rax
     imulq %rdx, %rax
+    movq %rax, %r10
+    orq $1, %r10
     movq 56(%rsp), %rcx
     shrq %cl, %rax
     movq 40(%rsp), %r8
@@ -519,7 +527,7 @@ pr_hoist__eprobe:
     je pr_hoist__emit_done
     cmpl %edx, %esi
     je pr_hoist__emit_found
-    addq $1, %rax
+    addq %r10, %rax
     andq 48(%rsp), %rax
     jmp pr_hoist__eprobe
 pr_hoist__emit_found:

@@ -44,6 +44,6 @@ theorem recHandlesW_ext {σ σ' : St L2} (hx : σ.rs.store.Ext σ'.rs.store) :
 /-- A live record stays live as the store grows. -/
 theorem recLiveW_ext {σ σ' : St L2} (hx : σ.rs.store.Ext σ'.rs.store) {r : DeclH} (h : RecLiveW σ r) :
     RecLiveW σ' r :=
-  ⟨BasisExt.decD_isSome_ext hx h.1, recHandlesW_ext hx h.2⟩
+  ⟨BasisExt.decD_isSome_ext hx h.1, recHandlesW_ext hx h.2.1, hx.ctx.trans h.2.2⟩
 
 end ConLecheX86.F2.Link.IfaceWholeFacts

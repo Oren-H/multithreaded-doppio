@@ -48,10 +48,6 @@ structure PImg (V : Tables) (W : RestView) where
 
 variable {V : Tables} {W : RestView}
 
-/-- The cells of the parse state at `B` (r15) and `S` (r14): the appliers' part first, `W`'s after it. -/
-def PCells (V : Tables) (W : RestView) (B S : BitVec 64) (q : PImg V W) : SepProp :=
-  (StoreCells B S q.img ∗ (V.cells S q.vi ∗ IdCells S q.ids)) ∗ W.cells S q.wi
-
 /-- The image stands for the parse state `p`. -/
 def POK (V : Tables) (W : RestView) (p : PState) (q : PImg V W) : Prop :=
   ImgOK p q.img q.ids ∧ V.ok p.st q.img q.vi ∧ W.ok p q.wi
@@ -78,34 +74,6 @@ def LinesAt (ls : List (List UInt8)) (L : List (BitVec 8)) : Prop :=
 
 /-! ## The line reader: `pg_line(line, first)` -/
 
-/-- The step of a line, the header's when `first`. -/
-def stepOf (room : Room) (first : Bool) : PState → List UInt8 → Except Exit PState :=
-  if first then headStep room else lineStep room
-
-/-- The ghost values of a line reader's call. -/
-structure PgArgs (V : Tables) (W : RestView) where
-  p : PState
-  q : PImg V W
-  base : BitVec 64
-  L : List (BitVec 8)
-  first : Bool
-
-/-- **The contract of `pg_line`** (`rdi` = the line's first byte, `esi` = 1 for the stream's first line, else 0;
-`r14` = S, `r15` = B): the line at `rdi` (up to its LF, `line L`) is read by con-leche's specification and applied
-(`stepOf`): the call returns with `rdx` = the next line's first byte, the result's image in memory, the store only
-grown; or it ends at a give-up. -/
-def pgLineC (V : Tables) (W : RestView) (room : Room) : Contract (PgArgs V W) where
-  pre x t := (x.base ↦ᵣ x.L) ∗ W.ro ∗ PCells V W t.regs.r15.toBitVec t.regs.r14.toBitVec x.q
-  args x t := t.regs.rdi.toBitVec = x.base ∧ t.regs.rsi.toBitVec = BitVec.ofNat 64 x.first.toNat ∧ LineAt x.L ∧
-    POK V W x.p x.q
-  post x t _ := ∃∗ p' : PState, ∃∗ q' : PImg V W,
-    ⌜stepOf room x.first x.p (line x.L) = .ok p' ∧ POK V W p' q' ∧
-      PAcc V W t.regs.r15.toBitVec t.regs.r14.toBitVec q' ∧ Grow x.q.img q'.img ∧ W.keep x.q.wi q'.wi⌝ ∗
-    ((x.base ↦ᵣ x.L) ∗ W.ro ∗ PCells V W t.regs.r15.toBitVec t.regs.r14.toBitVec q')
-  res x _ s := s.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 ((line x.L).length + 1)
-  ends _ t a s := GiveUpAt t a s
-  acc x t := RdOK x.base x.L.length ∧ PAcc V W t.regs.r15.toBitVec t.regs.r14.toBitVec x.q
-
 /-! ## The line loop: `ps_lines(p, e)` -/
 
 /-- The ghost values of `ps_lines`' call: the parse state and its image, the cursor, the lines, the bytes. -/
@@ -115,23 +83,6 @@ structure LsArgs (V : Tables) (W : RestView) where
   base : BitVec 64
   ls : List (List UInt8)
   L : List (BitVec 8)
-
-/-- **The contract of `ps_lines`** (`rdi` = p, `rsi` = e = p + the lines' byte count; `r14` = S, `r15` = B): the
-lines `ls` at `[p, e)` (none of them the stream's first) are read and applied in order (`linesM`): the call returns
-with the result's image in memory, the store only grown; or it ends at a give-up. The 16 bytes at `pf_nat__nil` are
-lent read-only (the fast paths compare them after a nil return of `pf_nat`). -/
-def psLinesC (V : Tables) (W : RestView) (room : Room) : Contract (LsArgs V W) where
-  pre x t := (x.base ↦ᵣ x.L) ∗ (PfNat.nilAddr ↦ᵣ nilBytes) ∗ W.ro ∗
-    PCells V W t.regs.r15.toBitVec t.regs.r14.toBitVec x.q
-  args x t := t.regs.rdi.toBitVec = x.base ∧
-    t.regs.rsi.toBitVec = x.base + BitVec.ofNat 64 (enc x.ls).length ∧ LinesAt x.ls x.L ∧ POK V W x.p x.q
-  post x t _ := ∃∗ p' : PState, ∃∗ q' : PImg V W,
-    ⌜linesM room x.p x.ls = .ok p' ∧ POK V W p' q' ∧
-      PAcc V W t.regs.r15.toBitVec t.regs.r14.toBitVec q' ∧ Grow x.q.img q'.img ∧ W.keep x.q.wi q'.wi⌝ ∗
-    ((x.base ↦ᵣ x.L) ∗ (PfNat.nilAddr ↦ᵣ nilBytes) ∗ W.ro ∗ PCells V W t.regs.r15.toBitVec t.regs.r14.toBitVec q')
-  ends _ t a s := GiveUpAt t a s
-  acc x t := RdOK x.base x.L.length ∧ RdOK PfNat.nilAddr 16 ∧
-    PAcc V W t.regs.r15.toBitVec t.regs.r14.toBitVec x.q
 
 /-! ## Lean-level facts -/
 

@@ -1,4 +1,3 @@
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Lvl.LvlLemmas
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Facts2
@@ -21,7 +20,6 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F11.G0.Contracts
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Prove.F9.Lp
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Link2
@@ -29,6 +27,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -238,8 +238,6 @@ lvl_combining__out:
 
 def code : Program := s0 ++ s1 ++ s2 ++ s3 ++ s4 ++ s5 ++ s6 ++ s7 ++ s8 ++ s9 ++ s10 ++ s11 ++ s12 ++ s13 ++
   s14 ++ s15 ++ s16 ++ s17 ++ s18 ++ s19 ++ s20
-
-theorem code_eq_text2 : code = ConLecheX86.Text.F2.fn.lvl_simplify := by rfl
 
 /-! ## Common pieces of the two proofs -/
 
@@ -455,7 +453,7 @@ theorem r_cloop {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : LArgs V) (R 
   simp only [CMem, LCells, StoreCells2]
   rw [← h14, ← h15]
   rw [← h14, ← h15] at hsa
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hsa.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hwf := hok.wf2
   have har := hok.arena
   obtain ⟨vl, hvl⟩ := viewL_some_of_decodeL hdl
@@ -669,7 +667,7 @@ theorem r_cwrap {k : Nat} (hk : XInfixAt code k) (V : Tables2)
     case hacc =>
       simp only [ConLecheX86.F2.Prove.Store.mkLSuccVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h14, h15]
-      exact ⟨StoreAcc2.of_geom hsa hP.grow.len hP.grow.tabs, hP.tacc, trivial⟩
+      exact ⟨StoreAcc2.of_geom hsa hP.grow.len hP.grow.tabs hP.grow.keep, hP.tacc, trivial⟩
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
       have e : s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 0 - (t.regs.rsp.toBitVec - 16#64) = 0#64 := by
@@ -733,11 +731,5 @@ theorem combC_meets_code {k : Nat} (hk : XInfixAt code k) (V : Tables2)
       | .mk => r_cmk hk V hmax x R ra t
       | .wrap σj imgj vij => r_cwrap hk V hsucc x R ra t σj imgj vij) .entry rfl
     ⟨rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-theorem lvl_combining_meets {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify k)
-    (hsucc : (ConLecheX86.F2.Prove.Store.mkLSuccVC V).Meets 0 (Kraken.Labels.label! "st_mk_lsucc"))
-    (hmax : (ConLecheX86.F2.Prove.Store.mkLMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_lmax")) :
-    (combC V).Meets 0 (Kraken.Labels.label! "lvl_combining") :=
-  combC_meets_code (code_eq_text2 ▸ hk) V hsucc hmax
 
 end ConLecheX86.F2.Prove.Lvl.Simp

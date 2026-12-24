@@ -12,7 +12,7 @@ open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open ConLecheX86.Model.Arms ConLecheX86.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclRd)
 
 namespace ConLecheX86.Prove.F9.PinsC.C16
 

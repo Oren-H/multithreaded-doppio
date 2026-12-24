@@ -181,6 +181,41 @@ elab "xgoto1 " hk:term : tactic => withMainContext do
   | .toCut _ => throwError "xgoto1: an exit to a cut"
   | .stop => throwError "xgoto1: not a goto"
 
+/-- **The frame of the entry**: the four pushes, the room's top and two arguments in their slots, the first two arguments
+in `r12` and `r13`; over a memory that is a name but for the seven words and the room's top. -/
+theorem wpS_entryFrame {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {v : BitVec 64}
+    (h : P ⊢ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 16#64) 8 ∗
+      memRegion (s.regs.rsp.toBitVec - 24#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 32#64) 8 ∗
+      memRegion (s.regs.rsp.toBitVec - 88#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 96#64) 8 ∗
+      memRegion (s.regs.rsp.toBitVec - 104#64) 8 ∗ ((s.regs.r14.toBitVec + 944#64) ↦₆₄ v) ∗ F)
+    (hr : RdOK (s.regs.rsp.toBitVec - 104#64) (104 + 8)) (hw : WrOK (s.regs.rsp.toBitVec - 104#64) (104 + 8))
+    (hr9 : RdOK (s.regs.r14.toBitVec + 944#64) 8)
+    (k : wpS rest Q E
+      { s with
+        regs := { s.regs with rsp := ⟨s.regs.rsp.toBitVec - 104#64⟩, rax := ⟨v⟩, r12 := s.regs.rdi, r13 := s.regs.rsi },
+        status := Flags.sub (s.regs.rsp.toBitVec - 32#64) 72#64 }
+      (Satisfies (((s.regs.rsp.toBitVec - 88#64) ↦₆₄ s.regs.r8.toBitVec) ∗ ((s.regs.rsp.toBitVec - 96#64) ↦₆₄ s.regs.rcx.toBitVec) ∗
+        ((s.regs.rsp.toBitVec - 104#64) ↦₆₄ v) ∗ ((s.regs.rsp.toBitVec - 32#64) ↦₆₄ s.regs.r13.toBitVec) ∗
+        ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗ ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
+        ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗ ((s.regs.r14.toBitVec + 944#64) ↦₆₄ v) ∗ F))) :
+    wpS (⸨prog|
+      pushq %rbx
+      pushq %rbp
+      pushq %r12
+      pushq %r13
+      subq $72, %rsp
+      movq 944(%r14), %rax
+      movq %rax, 0(%rsp)
+      movq %rdi, %r12
+      movq %rsi, %r13
+      movq %rcx, 8(%rsp)
+      movq %r8, 16(%rsp)⸩ ++ rest) Q E s (Satisfies P) := by
+  refine wpS_conseq (fun _ hm => Satisfies.mono h hm) ?_
+  simp only [List.cons_append, List.nil_append]
+  xstep 11
+  exact wpS_conseq (fun _ hm => Satisfies.mono (by xent) hm) k
+
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 3000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd n0 n1 : Nat) (h0 : 112 + n0 ≤ nd) (h1 : 112 + n1 ≤ nd)
@@ -232,7 +267,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd n0 n1 : Nat) (h0 : 112 + n0
   have hk24C : (s.regs.rdi.toBitVec + 24#64 - a.a.cb).toNat = 8 * (oC + 3) := by
     rw [haC1, off_of _ _ _ (by omega), Nat.add_zero]
   have hrd4 : RdOK (s.regs.rcx.toBitVec + 4#64) 4 := by rw [haR4]; exact rd_at hrdR (by omega)
-  xstep 12
+  xstep 1
+  refine wpS_entryFrame (by xent) hsr hsw hr944 ?_
   refine wpS_have_rd' (ConLecheX86.Prove.Store.MemRd.of_words64_in_at (w := .W32) (via_k (by xent) hKR) hk28
     (by omega) (by show (8 * (oR + 3) + 4) % 8 + 4 ≤ 8; omega) (by omega)) fun hm28 => ?_
   rw [rd_hi32', show ConLecheX86.Prove.Store.fld (wsR.getD (oR + 3) 0#64) 32 32 = IR.rP a.a.ci from hrPf] at hm28

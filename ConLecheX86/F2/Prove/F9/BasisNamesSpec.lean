@@ -1,6 +1,5 @@
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.Prove.F9.PinListLink
 import ConLecheX86.Prove.F0.GiveUp
@@ -32,15 +31,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9
 
 /-! ## The code -/
 
-/-- **The hand-written blocks are the first 123 directives of the reader's reading of `basis_names_ok.s`**; `basis_hit_at` and `basis_reserved` follow. -/
-theorem code_eq_text : ConLecheX86.Prove.F9.BasisNames.code = ConLecheX86.Text.F2.fn.basis_names_ok.take 123 := by rfl
-
 variable [XHost]
-
-/-- A placement of the file places `basis_names_ok`'s blocks at its start. -/
-theorem infix_of_file {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.basis_names_ok k) : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k := by
-  rw [← List.take_append_drop 123 ConLecheX86.Text.F2.fn.basis_names_ok, ← code_eq_text] at hk
-  exact hk.append_left
 
 /-! ## The contract -/
 

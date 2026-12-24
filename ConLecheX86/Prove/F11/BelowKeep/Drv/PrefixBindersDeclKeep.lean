@@ -76,23 +76,12 @@ open ConLecheX86.Prove.F11.BelowKeep.DKA
 
 variable (T : TierI)
 
-theorem dkx_viewFVarTy (h : Handle) : DKX (@viewFVarTy RState T.I h) := by
-  unfold viewFVarTy; dkY
 scoped macro_rules | `(tactic| dkY_known) => `(tactic| apply ConLecheX86.Prove.F11.BelowKeep.Shared.dkx_viewFVarTy)
 
-/-- `zeroLevel` is one level intern. -/
-theorem dkx_zeroLevel : DKX (@zeroLevel RState T.I) := by
-  unfold zeroLevel; dkY
 scoped macro_rules | `(tactic| dkY_known) => `(tactic| apply ConLecheX86.Prove.F11.BelowKeep.IotaRead.dkr_zeroLevel)
 
-/-- `fvarTypeD`: a tag read, the annotation, or the dangling failure. -/
-theorem dkx_fvarTypeD (h : Handle) : DKX (@fvarTypeD RState T.I h) := by
-  unfold fvarTypeD; dkY
 scoped macro_rules | `(tactic| dkY_known) => `(tactic| apply ConLecheX86.Prove.F11.BelowKeep.Shared.dkx_fvarTypeD)
 
-/-- `exprGetD`: the element, or one interned `.bvar 0`. -/
-theorem dkx_exprGetD (xs : List Handle) (i : Nat) : DKX (@exprGetD RState T.I xs i) := by
-  unfold exprGetD; dkY
 scoped macro_rules | `(tactic| dkY_known) => `(tactic| apply ConLecheX86.Prove.F11.BelowKeep.IotaRead.dkr_exprGetD)
 
 /-- `targetMajorDefault` is one empty level-list intern. -/
@@ -107,12 +96,6 @@ scoped macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_targetMajorAt)
 
 /-! ## The two list walks -/
 
-/-- `mkAppN` is structural on the argument list; each step is one `.app` intern. -/
-theorem dkx_mkAppN : ∀ (as : List Handle) (f : Handle), DKX (@mkAppN RState T.I f as) := by
-  intro as
-  induction as with
-  | nil => intro f; unfold mkAppN; dkY
-  | cons a as ih => intro f; unfold mkAppN; dkY
 scoped macro_rules | `(tactic| dkY_known) => `(tactic| apply ConLecheX86.Prove.F11.BelowKeep.Replace.dkx_mkAppN)
 
 /-- `targetPiDomsWith` is structural on the variable list; each step reads a binder
@@ -223,15 +206,5 @@ theorem dkx_prefixBinders
     (h_gaa : ∀ (fuel : Nat) (e : Handle), DKX (@getAppArgs RState T.I fuel e))
     (g : ClassGen) : DKX (@ClassGen.prefixBinders RState T.I g) := by
   unfold ClassGen.prefixBinders; dkY
-
-/-- The row in the form a caller reads it: an accepting run of `prefixBinders` only grows the store and keeps
-the node of every handle below the old top. -/
-theorem prefix_binders_decl
-    (h_ipw : ∀ (ds : List Handle) (ty : Handle), DKX (@instPisWith RState T.I ds ty))
-    (h_opf : ∀ (n : Nat) (e : Handle) (i : Nat), DKX (@openPisAtFvarsF RState T.I n e i))
-    (h_gaa : ∀ (fuel : Nat) (e : Handle), DKX (@getAppArgs RState T.I fuel e))
-    {g : ClassGen} {σ σ' : RState} {v : Option (List Handle)}
-    (h : @ClassGen.prefixBinders RState T.I g σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkx_prefixBinders T h_ipw h_opf h_gaa g σ v σ' h
 
 end ConLecheX86.Prove.F11.BelowKeep.Drv.DeclKeepPB

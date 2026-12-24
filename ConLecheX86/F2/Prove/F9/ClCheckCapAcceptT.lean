@@ -22,12 +22,9 @@ import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.Prove.F9.ClCheckCapAcceptT
-import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
-import ConLecheX86.F2.M4a.FrontLinks
-import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
-import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 import ConLecheX86.Hand.F2.Prove.F9.RetopLinkR
-import ConLecheX86.Hand.F2.Model2.CopyR
+import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
+import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
 open Kraken.X64
 
@@ -35,25 +32,27 @@ open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer IfaceWholeLaws IfaceWholeLawsR)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
-open ConLecheX86.Prove.F9.Decl.Cap16Fold (ViewKeep LvStep FlushKeep acceptT_of_links)
+open ConLecheX86.Prove.F9.Decl.Cap16Fold (ViewKeep LvStep FlushKeep)
 
 namespace ConLecheX86.F2.Prove.F9.ClCheckCap
 open_if_ns ConLecheX86.Prove.F9.ClCheckCap
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.ClCheckCap
 
 /-- The working model's boundary invariant at a whole-view state (`theViews`' `Inv`). -/
-abbrev InvW {L2 : Lim2} (σ : St L2) : Prop := ∃ P, BInv (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL σ P
+abbrev InvW {L2 : Lim2} (σ : St L2) : Prop := ∃ P, BInv (knotCoreF2 L2 (knotBodiesF2 L2)) (KOKB false) σ P
 
 /-- The environment a whole-view state's table decodes to (`theViews`' `envOf`). -/
 abbrev envW {L2 : Lim2} (σ : St L2) : Env := (σ.env.decode σ.core.store).getD Env.empty
 
 /-- **The semantic part of the flush relation**: from the
 boundary invariant, the state after has the boundary invariant, the same environment decode and the same pins. -/
-def FlSemW {L2 : Lim2} (σ σ' : St L2) : Prop := InvW σ → InvW σ' ∧ envW σ' = envW σ ∧ σ'.pins = σ.pins
+def FlSemW {L2 : Lim2} (σ σ' : St L2) : Prop := σ'.cur = σ.cur ∧ (InvW σ → InvW σ' ∧ envW σ' = envW σ ∧ σ'.pins = σ.pins)
 
 section
 variable [XHost] (M : LMap) {L2 : Lim2} (O : Outer L2) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat}
   {preB : ByteArray} (L : IfaceWholeLawsR L2 rd room cap preB)
+
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 /-- **THE KEEP-LAW of a flush interface `F`** at the per-map model: from the boundary invariant, a flush step
 keeps the boundary invariant, the environment decode, the pins, and the decode of every record live in the
@@ -74,9 +73,9 @@ theorem retopSt_keep (hW : M.arenaWords ≤ 2 ^ 32) {σ : St L2}
       ∀ x, ((ConLecheX86.F2.Prove.F9.ClCheckCap.retopSt M.arenaWords σ).core.store.decD x).getD dummyDecl =
         (σ.core.store.decD x).getD dummyDecl := by
   obtain ⟨P, hB⟩ := hI
-  have hwf : σ.core.store.WF := hB.kok.wf
+  have hwf : σ.core.store.WF := hB.kok.up.wf
   have ht : σ.core.store.top ≤ ConLecheX86.F2.Flush.Tiers.scrBase σ.core.store.top := Nat.le_add_right _ _
-  have hB' : BInv (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL
+  have hB' : BInv (knotCoreF2 L2 (knotBodiesF2 L2)) (KOKB false)
       (ConLecheX86.F2.Link.Kept.retopDS (ConLecheX86.F2.Flush.Tiers.scrBase σ.core.store.top) M.arenaWords σ) P :=
     ConLecheX86.F2.Link.Kept.BInv.retop hB ht hscr hW
   refine ⟨⟨P, hB'⟩, ?_, fun x => ?_⟩

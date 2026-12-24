@@ -6,9 +6,6 @@ import ConLecheX86.F2.Compose.FrPost.FrontEnvE
 import ConLecheX86.F2.Compose.FrPost.HPostD
 import ConLecheX86.F2.Compose.FrPost.GhostAt
 import ConLecheX86.F2.Compose.ValuePrelude
-import ConLecheX86.Compose.ValueFamilyM
-import ConLecheX86.Compose.FrPost.FrameJ5
-import ConLecheX86.Prove.Env.Fit
 
 open Kraken.X64
 
@@ -23,7 +20,7 @@ open ConLecheX86.Prove.F9.Top (FrontGhost)
 open ConLecheX86.F2.Compose.ValueM (mapAtOf mapAtOf_M mapAtOf_ok)
 open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
 open ConLecheX86.F2.Compose.FrPostM (OFM g0OfM)
-open ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5 (lZ liZ)
+open ConLecheX86.F2.Compose.FrPost.CellsHalfJ5 (lZ liZ)
 open ConLecheX86.F2.Compose.FrPost.GhostAt (OutJ iniAt qAt)
 open ConLecheX86.F2.Compose.FrPost.CellsTwinAt (half_right_of_eqs_atM)
 
@@ -82,7 +79,7 @@ theorem hcells_at {code ro : Program} {k0 k1 : Nat} (a : CallArgs) (hok : ElOK a
     (hcap : ConLecheX86.F2.Compose.OuterCap.CapPureM (mapOf a) (Lof a)
       (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.σTopJ5At (L2 := (mapOf a).lim2 a.b.size) (iniAt a) a g)
       (ConLecheX86.F2.Compose.FrPost.FrameJ5.capGJ (mapOf a) (Wof a) a.b.size (Lof a))) :
-    ConLecheX86.F2.Compose.FrPost.PostJ.postCellsJ ConLecheX86.F2.Compose.Value.prelude3
+    ConLecheX86.F2.Compose.FrPost.PostJ.postCellsN ConLecheX86.F2.Compose.Value.prelude3
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a) g (Wof a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗
       ConLecheX86.F2.Compose.FrPost.FrameJ5.FrFJ5 a ⊢
@@ -121,7 +118,7 @@ theorem hcells_at {code ro : Program} {k0 k1 : Nat} (a : CallArgs) (hok : ElOK a
           (ConLecheX86.F2.Compose.FrPost.HPostD.frCall_prems a hc).2.2.2
           hpa hpl hpst hpins hlit hsb hxs.1.symm hxs.2.symm
           (ConLecheX86.F2.Compose.FrPost.FrameJ5.capGJ (mapOf a) (Wof a) a.b.size (Lof a))
-          hpure hinl hpacc hcap))
+          hpure hinl hpacc hcap rfl))
 
 end ConLecheX86.F2.Compose.FrPost.HcellsAtPrem
 

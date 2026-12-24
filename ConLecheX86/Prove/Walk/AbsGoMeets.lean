@@ -4,7 +4,6 @@ import ConLecheX86.Prove.Walk.AbsGoRNotapp
 import ConLecheX86.Prove.Walk.AbsGoRApp
 import ConLecheX86.Prove.Walk.AbsGoRBin
 import ConLecheX86.Prove.Walk.AbsGoRLet
-import ConLecheX86.Prove.Walk.AbsGoEnds
 import ConLecheX86.Prove.Walk.AbsRange
 import ConLecheX86.Prove.Walk.Abs1
 import X86WP.Mech.Conseq

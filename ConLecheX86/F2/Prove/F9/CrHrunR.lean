@@ -98,11 +98,61 @@ theorem envOKV_of_base {st : Store} {fe : EnvV} {env : Env} (h : fe.ovl = [])
     (hok : EnvOKV st (EnvV.ofT fe.base fe.wk) env) : EnvOKV st fe env := by
   rw [envV_eq_ofT_of_ovl_nil h]; exact hok
 
-/-- **`RBitsOK` from the view's R-bit fact** `RBase`, stated at the table: at a boundary view the table is the view. -/
+omit [X86WP.XHost] in
+/-- The one-node test reads the nodes and the name words, not what is open. -/
+theorem crV_withCtx (st : Store) (G : List Handle) (fe : EnvV) (a : Bool) (b : Bool × Bool) (h : Handle) : crV (st.withCtx G) fe a b h = crV st fe a b h := by
+  induction h using Nat.strongRecOn with
+  | _ h ih =>
+    rw [crV, crV, show (st.withCtx G).viewE? h = st.viewE? h from rfl]
+    have hf : ∀ n, fe.findV (st.withCtx G) n = fe.findV st n := fun _ => rfl
+    cases st.viewE? h with
+    | none => rfl
+    | some v =>
+      cases v <;> simp only [hf]
+      case fvar i ty =>
+        by_cases h1 : ty < h
+        · simp only [h1, ↓reduceDIte, ih _ h1]
+        · simp only [h1, ↓reduceDIte]
+      case app f x =>
+        by_cases h1 : f < h
+        · by_cases h2 : x < h
+          · simp only [h1, h2, ↓reduceDIte, ih _ h1, ih _ h2]
+          · simp only [h1, h2, ↓reduceDIte]
+        · simp only [h1, ↓reduceDIte]
+      case lam ty x =>
+        by_cases h1 : ty < h
+        · by_cases h2 : x < h
+          · simp only [h1, h2, ↓reduceDIte, ih _ h1, ih _ h2]
+          · simp only [h1, h2, ↓reduceDIte]
+        · simp only [h1, ↓reduceDIte]
+      case forallE ty x =>
+        by_cases h1 : ty < h
+        · by_cases h2 : x < h
+          · simp only [h1, h2, ↓reduceDIte, ih _ h1, ih _ h2]
+          · simp only [h1, h2, ↓reduceDIte]
+        · simp only [h1, ↓reduceDIte]
+      case letE ty v x =>
+        by_cases h1 : ty < h
+        · by_cases h2 : v < h
+          · by_cases h3 : x < h
+            · simp only [h1, h2, h3, ↓reduceDIte, ih _ h1, ih _ h2, ih _ h3]
+            · simp only [h1, h2, h3, ↓reduceDIte]
+          · simp only [h1, h2, ↓reduceDIte]
+        · simp only [h1, ↓reduceDIte]
+      case proj sn i e =>
+        by_cases h1 : e < h
+        · simp only [h1, ↓reduceDIte, ih _ h1]
+        · simp only [h1, ↓reduceDIte]
+
+/-- **`RBitsOK` from the view's R-bit fact** `RBase`, stated at the table: at a boundary view the table is the view. The fact speaks of the store with nothing open; the test reads the nodes
+and the name words alone, so it is the same whatever is open. -/
 theorem rBitsOK_of_rbase {fe : EnvV} {st : Store} (hwf : st.WF)
     (h : ConLecheX86.Prove.View.RBase st fe) : RBitsOK fe st := by
   intro ho
   obtain ⟨env, hv, hr, -, -⟩ := h
-  exact rBitsOK_of_storeResOK hwf (envOKV_of_base ho hv) (fun _ => hr) ho
+  intro h hb
+  have h1 := rBitsOK_of_storeResOK (st := st.withCtx []) (ConLecheX86.Link.wf_withCtx hwf []) (envOKV_of_base ho hv) (fun _ => hr) ho h hb
+  rw [crV_withCtx] at h1
+  exact h1
 
 end ConLecheX86.F2.Prove.F9.CrHrun

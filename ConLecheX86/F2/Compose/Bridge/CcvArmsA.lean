@@ -52,7 +52,7 @@ open ConLecheX86.F2.Prove.F9.IfaceWhole
 open ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Store (StoreCells2 StoreImgOK2 StoreAcc2 StoreImg2 HotCells HotCellsApp2 T1MCells T2MCells HotCellsLam2 HotCellsPi2)
 open ConLecheX86.F2.Prove.F5.Read (RdArgs RdCells hasLooseBVarInC)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.View (WholeCells)
 
 namespace ConLecheX86.F2.Compose.Bridge.CcvArmsA

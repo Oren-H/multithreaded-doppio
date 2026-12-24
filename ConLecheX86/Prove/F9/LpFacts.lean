@@ -71,15 +71,6 @@ theorem stamp_hi' (g : BitVec 32) : (((4294967296#64 ||| g.setWidth 64) >>> 32).
   rw [BitVec.getLsbD_of_ge g (32 + i) (by omega)]
   simp
 
-/-- The text's `movl $1,%eax; shlq $32,%rax` is the literal `2^32`. -/
-theorem one_shl32 : (1#64 <<< 32) = 4294967296#64 := by decide
-
-theorem stamp_lo (g : BitVec 32) : ((1#64 <<< 32 ||| g.setWidth 64).setWidth 32) = g := by
-  rw [one_shl32]; exact stamp_lo' g
-
-theorem stamp_hi (g : BitVec 32) : (((1#64 <<< 32 ||| g.setWidth 64) >>> 32).setWidth 32) = 1#32 := by
-  rw [one_shl32]; exact stamp_hi' g
-
 /-! ## 3. The slot address of kind 6 -/
 
 /-- **The slot address of the text** (`((HC * key) >> 44) & -16`, plus the walk area's address `A` with kind 6's
@@ -114,31 +105,13 @@ theorem tag_eq {v : Node} {k : Nat} (h : BitVec.ofNat 8 (tagOf v) = BitVec.ofNat
     Nat.mod_eq_of_lt hk] at this
   exact this
 
-theorem tag1 {v : Node} (h : tagOf v = 1) : ∃ i, v = .e (.bvar i) := by
-  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at h ⊢
-
 theorem tag2 {v : Node} (h : tagOf v = 2) : ∃ i ty, v = .e (.fvar i ty) := by
-  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at h ⊢
-
-theorem tag3 {v : Node} (h : tagOf v = 3) : ∃ u, v = .e (.sort u) := by
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at h ⊢
 
 theorem tag4 {v : Node} (h : tagOf v = 4) : ∃ n us, v = .e (.const n us) := by
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at h ⊢
 
-theorem tag5 {v : Node} (h : tagOf v = 5) : ∃ f a, v = .e (.app f a) := by
-  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at h ⊢
-
-theorem tag6 {v : Node} (h : tagOf v = 6) : ∃ t b, v = .e (.lam t b) := by
-  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at h ⊢
-
-theorem tag7 {v : Node} (h : tagOf v = 7) : ∃ t b, v = .e (.forallE t b) := by
-  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at h ⊢
-
 theorem tag8 {v : Node} (h : tagOf v = 8) : ∃ t w b, v = .e (.letE t w b) := by
-  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at h ⊢
-
-theorem tag9 {v : Node} (h : tagOf v = 9) : ∃ n, v = .e (.natLit n) := by
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at h ⊢
 
 theorem tag10 {v : Node} (h : tagOf v = 10) : ∃ s, v = .e (.strLit s) := by
@@ -156,15 +129,5 @@ theorem tag21 {v : Node} (h : tagOf v = 21) : ∃ us, v = .ls us := by
 /-! ## 5. The element read of a level list (`leaq (%r15,%rbp,8),%rcx; movl 16(%rcx,%r13,4),%edi`) -/
 
 /-! ## 6. The field reads of a compound node -/
-
-/-- **The two halves of a field word** `pack x y`. With `hf : FieldsOK ws h v` the use is one term, no `rw`:
-for a one-word shape (`app`, `lam`, `forallE`, `sort`, `const`, `fvar`, `strLit`, `succ`, `max`, `imax`,
-`param`) `hf` itself is the word equation (`lo_hi_of_pack hf hx hy`, `.1` the low half, `.2` the high half;
-`sort`/`succ`/`param`/`strLit` with `(by decide)` for the `0`); for `letE` and `proj` word `h + 1` is `hf.1`,
-and `letE`'s word `h + 3` is `hf.2` (`(lo_hi_of_pack hf.2 hb (by decide)).1 : ... = BitVec.ofNat 32 b`). -/
-theorem lo_hi_of_pack {w : BitVec 64} {x y : Nat} (hw : w = pack x y) (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) :
-    w.setWidth 32 = BitVec.ofNat 32 x ∧ (w >>> 32).setWidth 32 = BitVec.ofNat 32 y := by
-  subst hw
-  exact ⟨F10.B3.pack_lo32 hx hy, F10.B3.pack_hi32 hx hy⟩
 
 end ConLecheX86.Prove.F9.Lp

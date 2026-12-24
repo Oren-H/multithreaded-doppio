@@ -395,9 +395,4 @@ theorem recsRead_declKept {fe : EnvV} {cs : List CInfoH} {σ σ' : RState} {v : 
   intro c _
   exact ConLecheX86.Prove.Env.declOf_eq (DeclFlags.parts (dk_recsRead T fe cs σ v σ' h)).1 _
 
-/-- The three numbers, as `StoreStep` asks them (`DeclFlags.parts`). -/
-theorem recsRead_flags {fe : EnvV} {cs : List CInfoH} {σ σ' : RState} {v : Bool}
-    (h : @recsRead RState T.I fe cs σ = .ok (v, σ')) : DeclFlags σ.store σ'.store :=
-  dk_recsRead T fe cs σ v σ' h
-
 end ConLecheX86.Prove.F11.BlockReadsDecl

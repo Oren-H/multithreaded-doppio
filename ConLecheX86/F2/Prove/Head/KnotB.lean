@@ -27,17 +27,16 @@ namespace ConLecheX86.Model
 
 /-- **The bodies of the checker's knot.** -/
 noncomputable abbrev knotBodiesF2 (L2 : Lim2) : EnvV → Bodies :=
-  fun fe => headBodiesF2 L2 ConLecheX86.F2.Prove.Head.wmF fe (ConLecheX86.F2.Prove.Head.dqF L2 fe)
+  fun fe => headBodiesF2 L2 ConLecheX86.F2.Prove.Head.wmF fe ConLecheX86.F2.Prove.Head.rawF (ConLecheX86.F2.Prove.Head.dqF L2 fe)
 
 end ConLecheX86.Model
 
 namespace ConLecheX86.F2.Prove.Head
 
-theorem bodies_infer (L2 : Lim2) (fe : EnvV) : (knotBodiesF2 L2 fe).infer = inferSWBF2 L2 fe ∧ (knotBodiesF2 L2 fe).inferIO = inferIOBF2 fe := ⟨rfl, rfl⟩
+theorem bodies_infer (L2 : Lim2) (fe : EnvV) : (knotBodiesF2 L2 fe).infer = inferB L2 fe ∧ (knotBodiesF2 L2 fe).inferIO = inferIOBF2 fe := ⟨rfl, rfl⟩
 
-/-- `defeq`'s slot: the memo around the comparison's body. -/
 theorem bodies_defeq_slot (L2 : Lim2) (fe : EnvV) (f : Nat) (e : Bool) (d : Nat) (a b : Handle) :
-    (headKnot L2 wmF (dqF L2) fe (f + 1) e).defeq d a b = memoB fe e (fun d a b => dqF L2 fe e (headKnot L2 wmF (dqF L2) fe f e) d a b) d a b := by
+    (headKnot L2 wmF (dqF L2) fe (f + 1) e).defeq d a b = memoB fe e (fun d a b => movedHF2 fe e d a b (dqF L2 fe e (headKnot L2 wmF (dqF L2) fe f e) d a b)) d a b := by
   cases e <;> rfl
 
 end ConLecheX86.F2.Prove.Head

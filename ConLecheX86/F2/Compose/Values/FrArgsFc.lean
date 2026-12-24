@@ -15,7 +15,6 @@ open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
 open ConLecheX86.F2.Prove.F10.FrMainC16 (OrdRoom BcapKeep)
 open ConLecheX86.F2.Compose.Values.FrPreDeclM (declImg0)
 open ConLecheX86.F2.Compose.Values.FrPreM (orderGhost)
-open ConLecheX86.F2.Compose.Values.OrdRoomFc (KeepsCaps)
 
 namespace ConLecheX86.F2.Compose.Values.FrArgsFc
 
@@ -34,7 +33,7 @@ theorem fr_args_c16_wiOf {T : ConLecheX86.F2.Prove.F10.BiInit.BiTabs} {M : LMap}
     (ho : x.o = orderGhost M W)
     (hbi : ConLecheX86.F2.Prove.F10.BiInit.ArgsOK x.bi)
     (hbf : ConLecheX86.F2.Prove.F10.FrMainC16.BiFlags x.bi)
-    (hids : IdsRoom x.ids)
+    (hids : ConLecheX86.F2.Prove.F1.Gap.ResetOK x.ids false)
     (hdecls : DeclsOK #[] ((lineFc M.cStrbuf).d x.wi))
     (hfok : ConLecheX86.Prove.Store.LitResOK x.bi.st ((lineFc M.cStrbuf).lit x.wi) ∧ ∀ rN p, Builtin.runStepsF2 x.bi.bs x.bi.mws x.bi.r0 = some rN →
       startMF2 rN.st = .ok p → (lineFc M.cStrbuf).ok #[] p x.wi)

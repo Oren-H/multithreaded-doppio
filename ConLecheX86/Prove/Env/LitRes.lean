@@ -68,34 +68,9 @@ theorem isLit_of_sw {r : BitVec 64} {n : Nat} {hs : List (BitVec 32)} {i : Nat} 
   rw [List.any_eq_true]
   exact ⟨i, hi, by rw [hsl_of_sw hr hn h]; exact beq_self_eq_true n⟩
 
-/-- The name word test of the code: the 32-bit compare with 0 of word `h + 2` (byte 0). -/
-theorem nw_eq_zero_iff (ws : List (BitVec 64)) (h : Nat) :
-    (BitVec.setWidth 32 (ws.getD (h + 2) 0#64 >>> 0) = 0#32) ↔ nw ws h = 0 := by
-  have e : nw ws h = (ws.getD (h + 2) 0#64).toNat / 2 ^ 0 % 2 ^ 32 := rfl
-  rw [e, BitVec.ushiftRight_zero, ← BitVec.toNat_inj, BitVec.toNat_setWidth]
-  simp
-
 /-! ## Lemmas on the name-word tests and the byte -/
 theorem sw64_toNat (b : BitVec 32) : (BitVec.setWidth 64 b).toNat = b.toNat := by
   rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (Nat.lt_trans b.isLt (by decide))
-
-theorem jfact {ws : List (BitVec 64)} {hs : List (BitVec 32)} (hS : ∀ i ∈ litSlots, hsl hs i + 3 ≤ ws.length)
-    {i : Nat} (hi : i ∈ litSlots) : (BitVec.setWidth 64 (hs.getD i 0#32)).toNat + 2 < ws.length := by
-  have := hS i hi; unfold hsl at this; rw [sw64_toNat]; omega
-
-theorem dcl_false_of {ws : List (BitVec 64)} {hs : List (BitVec 32)} {i : Nat}
-    (h : BitVec.setWidth 32 (ws.getD ((BitVec.setWidth 64 (hs.getD i 0#32)).toNat + 2) 0#64 >>> 0) = 0#32) :
-    dcl ws hs i = false := by
-  rw [sw64_toNat] at h
-  unfold dcl hsl
-  rw [(nw_eq_zero_iff ws _).1 h]; rfl
-
-theorem dcl_true_of {ws : List (BitVec 64)} {hs : List (BitVec 32)} {i : Nat}
-    (h : (BitVec.setWidth 32 (ws.getD ((BitVec.setWidth 64 (hs.getD i 0#32)).toNat + 2) 0#64 >>> 0) == 0#32) = false) :
-    dcl ws hs i = true := by
-  rw [sw64_toNat, beq_eq_false_iff_ne] at h
-  unfold dcl hsl
-  rw [bne_iff_ne]; intro h0; exact h ((nw_eq_zero_iff ws _).2 h0)
 
 theorem sw8_eq {r : BitVec 64} {b : Nat} (h : r.toNat % 2 ^ 8 = b) : BitVec.setWidth 8 r = BitVec.ofNat 8 b := by
   apply BitVec.eq_of_toNat_eq
@@ -103,31 +78,12 @@ theorem sw8_eq {r : BitVec 64} {b : Nat} (h : r.toNat % 2 ^ 8 = b) : BitVec.setW
 
 /-! ## The contract -/
 
-/-- The ghost values of a call: the arena words, the H cells, the word at `S + 704`, the name. -/
-structure Args where
-  ws : List (BitVec 64)
-  hs : List (BitVec 32)
-  lr : BitVec 64
-  n : Nat
-
 /-- The registers the code keeps besides System V's: `rax rsi rdi r8 r9 r10 r11`. -/
 def Keeps (t s : MachineData) : Prop :=
   s.regs.rax = t.regs.rax ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.r8 = t.regs.r8 ∧
     s.regs.r9 = t.regs.r9 ∧ s.regs.r10 = t.regs.r10 ∧ s.regs.r11 = t.regs.r11
 
 variable [XHost]
-
-/-- The contract of `env_lit_res` (System V leaf; `rdi` = the name handle, zero-extended; `r14` = S, `r15` = B). -/
-def litResC : Contract Args where
-  pre x t := (t.regs.r15.toBitVec ↦₆₄* x.ws) ∗ ((t.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗
-    ((t.regs.r14.toBitVec + 704#64) ↦₆₄ x.lr)
-  args x t := t.regs.rdi.toBitVec.toNat = x.n ∧ x.n < 2 ^ 32 ∧ 101 ≤ x.hs.length ∧
-    ∀ i ∈ litSlots, hsl x.hs i + 3 ≤ x.ws.length
-  post x t _ := (t.regs.r15.toBitVec ↦₆₄* x.ws) ∗ ((t.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗
-    ((t.regs.r14.toBitVec + 704#64) ↦₆₄ litWord x.lr x.ws x.hs x.n)
-  res _ t s := Keeps t s
-  acc x t := RdOK t.regs.r15.toBitVec (8 * x.ws.length) ∧ RdOK (t.regs.r14.toBitVec + 8192#64) (4 * x.hs.length) ∧
-    WrOK (t.regs.r14.toBitVec + 704#64) 8
 
 /-- A return of a leaf whose memory post is a given assertion: the contract's outcome. -/
 theorem leaf_ret {α : Type} {c : Contract α} {x : α} {R P : SepProp} {ra : Int64} {t st : MachineData}
@@ -148,13 +104,6 @@ theorem isLit_false {hs : List (BitVec 32)} {n : Nat}
   unfold isLit
   rw [List.any_eq_false]
   exact fun i hi => by simp [h i hi]
-
-theorem litResC_pre (x : Args) (u : MachineData) : litResC.pre x u = ((u.regs.r15.toBitVec ↦₆₄* x.ws) ∗
-    ((u.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗ ((u.regs.r14.toBitVec + 704#64) ↦₆₄ x.lr)) := rfl
-
-theorem litResC_post (x : Args) (u v : MachineData) : litResC.post x u v = ((u.regs.r15.toBitVec ↦₆₄* x.ws) ∗
-    ((u.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗ ((u.regs.r14.toBitVec + 704#64) ↦₆₄ litWord x.lr x.ws x.hs x.n)) :=
-  rfl
 
 inductive Cut | entry | set | store
 

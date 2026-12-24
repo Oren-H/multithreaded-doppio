@@ -34,6 +34,7 @@ meta def Map.defs : Array (Name × Name) :=
     (`ConLecheX86.Model.Store.empty, `ConLecheX86.Model.Store.empty2),
     (`ConLecheX86.Model.Store.mkBVar, `ConLecheX86.Model.Store.mkBVar2),
     (`ConLecheX86.Model.Store.mkFVar, `ConLecheX86.Model.Store.mkFVar2),
+    (`ConLecheX86.Model.Store.mkFVarN, `ConLecheX86.Model.Store.mkFVarN2),
     (`ConLecheX86.Model.Store.mkSort, `ConLecheX86.Model.Store.mkSort2),
     (`ConLecheX86.Model.Store.mkConst, `ConLecheX86.Model.Store.mkConst2),
     (`ConLecheX86.Model.Store.mkApp, `ConLecheX86.Model.Store.mkApp2),
@@ -82,6 +83,9 @@ meta def Map.thms : Array (Name × Name) :=
     (`ConLecheX86.Link.addNode_node_top, `ConLecheX86.Link.addNode2_node_place),
     (`ConLecheX86.Link.mkBVar_spec, `ConLecheX86.Link.mkBVar2_spec),
     (`ConLecheX86.Link.mkFVar_spec, `ConLecheX86.Link.mkFVar2_spec),
+    (`ConLecheX86.Link.mkFVar_eq, `ConLecheX86.Link.mkFVar2_eq),
+    (`ConLecheX86.Link.mkFVar_ok, `ConLecheX86.Link.mkFVar2_ok),
+    (`ConLecheX86.Link.internFVar_spec, `ConLecheX86.Link.internFVar2_spec),
     (`ConLecheX86.Link.mkSort_spec, `ConLecheX86.Link.mkSort2_spec),
     (`ConLecheX86.Link.mkConst_spec, `ConLecheX86.Link.mkConst2_spec),
     (`ConLecheX86.Link.mkApp_spec, `ConLecheX86.Link.mkApp2_spec),
@@ -116,6 +120,7 @@ meta def Map.memoDefs : Array (Name × Name) :=
   #[(`ConLecheX86.Model.RState.flushT, `ConLecheX86.Model.RState.flushT2),
     (`ConLecheX86.Model.RState.init, `ConLecheX86.Model.RState.init2),
     (`ConLecheX86.Model.xLogOf, `ConLecheX86.Model.xLogOfF2),
+    (`ConLecheX86.Model.pairLogOf, `ConLecheX86.Model.pairLogOfF2),
     (`ConLecheX86.Model.localLogOf, `ConLecheX86.Model.localLogOfF2)]
 
 /-- The memo pass's theorem pairs. -/
@@ -251,7 +256,7 @@ meta def Select.spine : Array Name :=
 
 /-- SELECTION only: U5's modules. -/
 meta def Select.u5 (env : Environment) : Array Name := Select.f2Mods env
-  #[`Models.Strict, `Models.StrictLink, `Models.StrictLinkStated, `Models.StrictBodies, `Models.LetNest, `Models.LamWanted, `Models.LamWantedPure, `Models.LamWantedLink, `Models.LetNestLink, `Models.LamWantedSpine, `Models.PropIrrel, `Models.PropIrrelLink, `Models.Fused, `Models.FusedLink, `Models.FusedLinkStated, `Models.DefeqG, `Models.DefeqGLink, `Models.Bodies, `Models.BodiesPI]
+  #[`Models.Strict, `Models.StrictLink, `Models.StrictLinkStated, `Models.StrictBodies, `Models.LetNest, `Models.LamWanted, `Models.LamWantedPure, `Models.LamWantedLink, `Models.LamWantedKept, `Models.LetNestLink, `Models.LamWantedSpine, `Models.PropIrrel, `Models.PropIrrelLink, `Models.Fused, `Models.FusedLink, `Models.FusedLinkStated, `Models.DefeqG, `Models.DefeqGLink, `Models.Bodies, `Models.BodiesPI]
 
 /-- The roots of the map: every source of a definition row and of the parameter map. -/
 meta def Select.roots : Array Name :=

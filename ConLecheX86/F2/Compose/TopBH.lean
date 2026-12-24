@@ -1,9 +1,10 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.TopBXH
 import ConLecheX86.F2.Compose.ValueFamilyFlushDF
 import ConLecheX86.F2.Compose.Supply.FoldTieAt
 import ConLecheX86.Hand.Own.Top
 import ConLecheX86.F2.Prove.F9.FlushIfaceR
+import ConLecheX86.Hand.F2.Prove.F9.CurLawsLAt
 
 open Kraken.X64
 
@@ -14,7 +15,7 @@ open ConLecheX86.Compose (HostOf)
 open ConLecheX86.F2.Compose.B (C R)
 open ConLecheX86.F2.Prove.F9.FlushInst (DeclFacts2)
 open ConLecheX86.F2.Compose.ValueM (mapAtOf)
-open ConLecheX86.F2.Compose.Supply.TwinApply (LAt memoAt)
+open ConLecheX86.F2.Compose.Supply.TwinApply (LAt memoAt startsAt risesAt)
 
 namespace ConLecheX86.F2.Compose.TopB
 
@@ -37,10 +38,13 @@ theorem twoStepF2_H
     ConLecheX86.Hand.Own.Top.TwoStepF2Own :=
   twoStepF2_E DF (fun h64 => fun [XHost] => ConLecheX86.F2.Compose.ValueM.dfaAt (fun a => H h64 a))
     (fun h64 => fun [XHost] [HostOf C R] a =>
-      ConLecheX86.F2.Compose.Supply.HclImcMAt.fold_twinAt (ro := ConLecheX86.Text.Version14.rodata)
+      ConLecheX86.F2.Compose.Supply.HclImcMAt.fold_twinAt (ro := ConLecheX86.Text.Version26.rodata)
         (fun a => fun [XHost] => ConLecheX86.F2.Compose.ValueM.LMc (fun a => DF h64 a) a)
         (fun a => fun [XHost] => LAt (ConLecheX86.F2.Compose.ValueM.dfaAt (fun a => H h64 a)) a)
         (fun a => fun [XHost] => memoAt (ConLecheX86.F2.Compose.ValueM.dfaAt (fun a => H h64 a)) a)
+        (fun a => fun [XHost] => ConLecheX86.F2.Prove.F9.Cur.curLaws_at (mapAtOf a).M _ _ (mapAtOf a).Lw _ (ConLecheX86.F2.Compose.ValueM.dfaAt (fun a => H h64 a) a))
+        (fun a => fun [XHost] => startsAt (ConLecheX86.F2.Compose.ValueM.dfaAt (fun a => H h64 a)) a)
+        (fun a => fun [XHost] => risesAt (ConLecheX86.F2.Compose.ValueM.dfaAt (fun a => H h64 a)) a)
         (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (hstep h64) (hflush h64) a)
     F hfr2
 

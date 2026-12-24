@@ -10,6 +10,9 @@ import ConLecheX86.F2.Prove.F11.G0.StructUsedLater
 import ConLecheX86.F2.Prove.F11.Iota.Contracts
 import ConLecheX86.F2.Prove.F11.Iota.PartsAtForms
 import ConLecheX86.F2.Compose.Bridge.DropVarsKW
+import ConLecheX86.F2.Prove.F11.G0.StructUsedLaterText
+import ConLecheX86.F2.Prove.F11.G0.StripText
+import ConLecheX86.F2.Prove.F5.HasLooseBVar2Text
 
 open Kraken.X64
 

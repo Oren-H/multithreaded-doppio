@@ -47,10 +47,4 @@ theorem agree_canon {st0 st1 st2 : Store} {h h1 h2 : Handle} {v : Node}
     rw [hy] at aB bB
     exact decodeB_inj hwf2 (decodeB_ext hx aB) bB
 
-theorem promoted_canon {src st1 st1' st2 : Store} {sb h h1 h2 : Handle} {v : Node}
-    (hwf0 : src.WF) (hn : src.node? h = some v) (hx : Store.Ext st1 st1')
-    (ha1 : ConLecheX86.Cap16.denoteAgree src st1 h h1)
-    (hp : ConLecheX86.Prove.Cap16.Promoted src st1' st2 sb h h2) : h1 = h2 :=
-  agree_canon hwf0 hn hp.wf (hx.trans hp.ext) ha1 hp.agree
-
 end ConLecheX86.Prove.Cap16.TopCanon74

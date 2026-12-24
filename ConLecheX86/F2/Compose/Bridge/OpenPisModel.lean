@@ -1,11 +1,3 @@
-import ConLecheX86.Prove.F11.Tbl.Contracts
-import ConLecheX86.Prove.F11.Tier
-import ConLecheX86.Prove.F11.G0.Contracts
-import ConLecheX86.Prove.F11.G0.Contracts2
-import ConLecheX86.Prove.F7.KFacts
-import ConLecheX86.Prove.F11.WalkArena
-import ConLecheX86.M4b.Proof.Install
-import X86WP.Mech.Conseq
 import ConLecheX86.M4b.Proof.Rerun
 import ConLecheX86.M4b.Proof.Facts.Rel
 import ConLecheX86.F2.Compose.Bridge.Wk
@@ -32,7 +24,7 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy3
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Compose.Bridge.DropVars
-import ConLecheX86.Compose.Bridge.OpenPisModel
+import ConLecheX86.F2.Prove.F11.G0.OpenModel
 
 open Kraken.X64
 
@@ -69,17 +61,25 @@ theorem op_live (T : ConLecheX86.F2.Prove.F11.TierI) {n e i : Nat} {s s' : RStat
   letI := T.I
   letI := ConLecheX86.F2.Compose.Bridge.dvLaw T
   obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp hl
-  obtain ⟨eP, heP⟩ := Option.isSome_iff_exists.mp (ConLecheX86.Link.decodeE_isSome_of_view hwf hw)
-  have hok : ConLecheX86.Link.Ind.StateOK s := ⟨by rw [T.store_eq]; exact hwf⟩
-  obtain ⟨-, hd⟩ := ConLecheX86.Link.Ind.Facts.openPisAtFvarsF_runF2 hok (by rw [T.store_eq]; exact heP) hrun
-  rw [T.store_eq] at hd
-  obtain ⟨xs, x, hop, h1, h2⟩ := ConLecheX86.Link.Ind.Facts.denoteOpen_some_inv hd
-  obtain ⟨hlen, hfv⟩ := ConLecheX86.Compose.Bridge.cl_openPisAtFvars_fvars n hop
-  obtain ⟨hlen', hmem⟩ := ConLecheX86.Compose.Bridge.mapM_option_some h1
-  refine ⟨viewE_of_decodeE (by rw [h2]; rfl), hlen'.trans hlen, fun f hf => ?_⟩
-  obtain ⟨y, hy, hdy⟩ := hmem f hf
-  obtain ⟨j, tyP, rfl⟩ := hfv y hy
-  obtain ⟨ty, hv, -, hdt⟩ := ConLecheX86.Link.decodeE_fvar_inv hdy
-  exact ⟨j, ty, hv, viewE_of_decodeE (by rw [hdt]; rfl)⟩
+  have hst : ∀ x : RState, IndCtx.store x = x.store := T.store_eq
+  have hwf' : (IndCtx.store s).WF := by rw [hst]; exact hwf
+  have hde : ((IndCtx.store s).decodeE e).isSome := by rw [hst]; exact ConLecheX86.Link.decodeE_isSome_of_view hwf hw
+  unfold openPisAtFvarsFF2 at hrun
+  obtain ⟨o, s1, h1, h2⟩ := ConLecheX86.Link.Ind.AM.bind_ok hrun
+  rcases o with _ | ⟨fvs1, acc1, r1⟩
+  · obtain ⟨he, -⟩ := ConLecheX86.Link.Ind.AM.pure_ok h2
+    cases he
+  obtain ⟨r2, s2, h3, h4⟩ := ConLecheX86.Link.Ind.AM.bind_ok h2
+  obtain ⟨he, rfl⟩ := ConLecheX86.Link.Ind.AM.pure_ok h4
+  cases he
+  obtain ⟨w1, -, hlen, hf, hac, hr⟩ := ConLecheX86.F2.Prove.F11.G0.OpenModel.raw_live n hwf' hde (by intro a ha; simp at ha) h1
+  obtain ⟨w2, x2, d2⟩ := ConLecheX86.F2.Prove.F11.G0.OpenModel.il_facts (as := acc1.toList) w1
+    (ConLecheX86.Prove.F11.G0.OpenModel.view_of_decode hr) hac (by simpa using h3)
+  rw [hst] at x2 hf d2
+  rw [hst] at x2
+  refine ⟨viewE_of_decodeE d2, hlen, fun f hm => ?_⟩
+  obtain ⟨j, ty, hv, hd⟩ := hf f hm
+  obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp hd
+  exact ⟨j, ty, x2.viewE? hv, viewE_of_decodeE (by rw [ConLecheX86.Link.decodeE_ext x2 hy]; rfl)⟩
 
 end ConLecheX86.F2.Compose.Bridge

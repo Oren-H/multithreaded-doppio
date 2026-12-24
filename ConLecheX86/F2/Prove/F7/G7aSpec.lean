@@ -86,11 +86,13 @@ structure FNZB where
   usL : List Handle
   cvT : CValH
   caps : IndCapsH
+  /-- the depth of the question, as the register holds it -/
+  D : BitVec 64
 
 def FNZB.regs (σ : RState) (x : FNZB) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = x.C ∧ t.regs.rsi.toBitVec = x.base ∧ t.regs.rdx.toBitVec = x.vs.addr t.regs.r15.toBitVec ∧
     t.regs.rcx.toBitVec.toNat = x.usL.length ∧ (∀ v ∈ x.usL, (σ.store.decodeL v).isSome) ∧
-    LiveE σ.store x.cvT.type
+    LiveE σ.store x.cvT.type ∧ t.regs.r8.toBitVec = x.D
 
 /-- The caller's cells of `vs` (a buffer's; none for a list in the image). -/
 def FNZB.xcells (x : FNZB) : SepProp := x.vs.cells
@@ -158,7 +160,7 @@ def majorIsProofC (n : Nat) : Contract (KArgs (ConLecheX86.F2.Prove.F7.KView.wit
 
 def formerNeverZeroC (n : Nat) : Contract (KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) FNZB) :=
   rmCX (ConLecheX86.F2.Prove.F7.KView.withEnv W) { regs := FNZB.regs, res := resB, xcells := FNZB.xcells, xacc := FNZB.xacc } (FNZB.xi W)
-    (fun x fe e => formerNeverZeroHF2 fe e (K fe n e) x.cvT x.caps x.usL) n
+    (fun x fe e => formerNeverZeroHF2 fe e (K fe n e) x.D.toNat x.cvT x.caps x.usL) n
 
 /-- **`prop_pw`** (off the knot cycle: no guard; stated at `fuelTop`, `rmC.meets_of_le` lowers it to any rank):
 `M3c.proofPWLH fe e` coded 0/1/2; `nd` its

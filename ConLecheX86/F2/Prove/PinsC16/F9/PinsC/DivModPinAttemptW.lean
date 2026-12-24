@@ -40,7 +40,7 @@ open ConLecheX86.Model.NatPins
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt)
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinG
 
@@ -122,7 +122,7 @@ theorem aw_zext32 {n : Nat} (h : n < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat
 
 /-! ## The pin and the value are live -/
 
-/-- The op `f`'s pin of a parsed variant is a node of the store (`PinInv`'s `decSet`, DMM's `decSet_op`). -/
+/-- The op `f`'s pin of a parsed variant is a node of the store. -/
 theorem aw_pin_live {T : Tables2} (hP : PinsCIR A T) {σ : DS A.C} (hds : PinsDSOKR A σ) {kr f : Nat}
     {q : Pins.PinSetH} {N : Name} (hq : σ.pst.parsed[kr]? = some q) (hf : natDivModNames[f]? = some N) :
     A.LiveH σ (q.pins.getD f 0) := by
@@ -328,7 +328,7 @@ theorem r_attempt (hP : PinsCIR A T) (hV : PinsVIR A T W) (hFL : FvLift A) (hGE 
     have hrdp : RdOK s.regs.rbp.toBitVec 4 := by rw [hbp]; exact hrdb
     have hk64 : 32 * x.a.k + 20 < 2 ^ 64 := by have := hshape.2.1; have := hshape.2.2; omega
     have hrdv : RdOK (s.regs.rbx.toBitVec + 20#64) 4 := by
-      refine RdOK.within_wr hdacc.2.1 ?_
+      refine RdOK.within hdacc.2.1 ?_
       have e : (s.regs.rbx.toBitVec + 20#64 - x.d.db).toNat = 32 * x.a.k + 20 := by
         rw [hbx]; bv_omega
       omega

@@ -112,7 +112,7 @@ macro_rules
   | `(tactic| xdropS $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 variable [XHost]
@@ -208,7 +208,7 @@ theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
 
 variable (T : TierI)
 
-/-- The ghost of a loop head (see the module doc). -/
+/-- The ghost of a loop head. -/
 structure G where
   k : Nat
   σ : RState

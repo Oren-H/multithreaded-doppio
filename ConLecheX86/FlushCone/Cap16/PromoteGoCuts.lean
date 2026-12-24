@@ -1,5 +1,4 @@
 import ConLecheX86.FlushCone.Cap16.PromoteArea
-import ConLecheX86Text.Checker3C16
 import X86WP.Loop.Tactic
 
 open Kraken.X64

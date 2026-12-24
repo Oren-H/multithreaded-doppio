@@ -1,4 +1,3 @@
-import ConLecheX86Text.F11Class1
 import ConLecheX86.Prove.F11.DgenSpec
 import ConLecheX86.Prove.F11.G4.P2Spec
 import ConLecheX86.Prove.F11.G4T.FSpec
@@ -26,8 +25,6 @@ variable [XHost]
 
 syntax "xdropF " term : tactic
 macro_rules
-  | `(tactic| xdropF $h) => `(tactic| first
-      | exact ConLecheX86.Prove.F7.any_frame $h
-      | (apply ConLecheX86.Prove.F7.any_absorb; xdropF $h))
+  | `(tactic| xdropF $h) => `(tactic| (have h0 := ConLecheX86.Prove.F7.any_frame $h; repeat (first | with_reducible exact h0 | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 end ConLecheX86.Prove.F11.Dgen.RFc

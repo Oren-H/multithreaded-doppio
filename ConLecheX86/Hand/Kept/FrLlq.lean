@@ -115,9 +115,10 @@ theorem OK.retop {fe : EnvV} {σ : RState} {f : Img} (t c : Nat) (hwf : σ.store
   simp only [decide_eq_true_eq]
   exact hwf.lt_top he
 
-/-- The zero side at the old state: the clause for `zero f`. -/
-theorem OK.zero {fe : EnvV} {σ : RState} {f : Img} (h : OK fe σ f) : OK fe σ (FrLlq.zero f) :=
-  ⟨by simp [FrLlq.zero, h.1], Hold.zero _ _⟩
+/-- The clause says nothing of what is open now. -/
+theorem OK.withCtx {fe : EnvV} {σ : RState} {f : Img} (h : OK fe σ f) (G : List Handle) :
+    OK fe { σ with store := σ.store.withCtx G } f :=
+  ⟨h.1, h.2.up ⟨fun _ _ he => he, fun _ _ hu => hu⟩⟩
 
 /-- The flush: the zero image holds the clause at the new state. -/
 theorem OK.flush {fe fe' : EnvV} {σ σ' : RState} {f : Img} {P Z : Nat} (h : OK fe σ f)

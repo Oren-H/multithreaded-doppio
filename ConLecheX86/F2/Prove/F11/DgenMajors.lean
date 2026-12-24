@@ -65,9 +65,6 @@ theorem classReadSlots_len (p : BlockShape) (fe : EnvV) (np : Nat) :
       obtain ⟨he, -⟩ := ExprOpsAux.pure_ok h1
       exact absurd he.symm (by simp)
 
-/-- **`genIn_size`'s first room bound without a denotation**: `classRead` starts the slot walk at
-`rc0.rP - nP`, so `nP + |rd.slots|` is bounded by the two record fields, and a caller that holds them as
-32-bit words has the bound.  (`classRead`'s own run; no `dShape`, no `IFEnvOKS`, no `mapM dRec`.) -/
 theorem classRead_slots_le {p : BlockShape} {fe : EnvV} {nP : Nat} {rc0 : RecShape} {recs : List RecShape}
     {rd : ClassRead} {s s' : σ} (hrecs : recs = rc0 :: recs.tail)
     (hrun : (classReadF2 (σ := σ) p fe nP recs) s = .ok (some rd, s')) :

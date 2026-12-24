@@ -7,13 +7,12 @@ import ConLecheX86.Isa.DirImageBytes
 import ConLecheX86.Compose.Bridge.FrPreGhost
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutSpecM
-import ConLecheX86.Compose.Bridge.FrPreIdsM
+import ConLecheX86.F2.Compose.Bridge.FrPreIdsImg
 import ConLecheX86.F2.Prove.F10.FrMainC
 import ConLecheX86.F2.Prove.F9.FrPreLCellsM
 import ConLecheX86.F2.Compose.Values.FrPreDeclM
 import ConLecheX86.F2.Compose.Values.FrPreM
 import ConLecheX86.F2.Compose.Bridge.FrPreHcellsM
-import ConLecheX86.Compose.Values.FrPreDeclM
 import ConLecheX86.Prove.F9.FrPreLCellsM
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F0.LayoutCapM
@@ -80,7 +79,7 @@ layout chose instead of the full map's constants. -/
 def xg (M : LMap) (T : BiTabs) (vi : CallArgs → T.V.Img) (a : CallArgs) :
     ConLecheX86.F2.Prove.F10.FrMain.Args T lineF hoistV where
   bi := biGM M T (vi a) a
-  ids := ConLecheX86.Compose.Bridge.FrPreIdsM.idsImg0 M.toLMap (Wof a)
+  ids := ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 M (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM M a.b.size)
   wi := ConLecheX86.F2.Prove.F9.FrPreLCellsM.wiOf M (Wof a)
     (ConLecheX86.F2.Compose.Values.FrPreDeclM.declImg0 M (Wof a))
   tb := at' (Wof a) M.tail

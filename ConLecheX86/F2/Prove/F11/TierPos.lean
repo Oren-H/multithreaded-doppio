@@ -26,6 +26,11 @@ def RbPos {α : Type} (a : IArgs T α) : Prop := 0 < a.rb.toNat
 
 def RbSize {α : Type} (a : IArgs T α) : Prop := a.rl.toNat - a.rb.toNat ≤ 2 ^ 30
 
+/-- **Nothing is open**: the store's open context is empty at the call. The block's own variables
+have numbers of their own; con-leche's value of a term (M4b's `StateOK`) is asked with nothing open. A callee keeps it
+(`Store.Ext.ctx`). -/
+def NoneOpen {α : Type} (a : IArgs T α) : Prop := a.σ.store.ctx = []
+
 variable [XHost]
 
 variable {T}
@@ -38,6 +43,10 @@ theorem RbPos.of_rb {α β : Type} {a : IArgs T α} {y : IArgs T β} (h : RbPos 
   unfold RbPos at *
   rw [e]
   exact h
+
+/-- At a call: the callee's state has grown from the caller's. -/
+theorem NoneOpen.of_ext {α β : Type} {a : IArgs T α} {y : IArgs T β} (h : NoneOpen T a) (e : a.σ.store.Ext y.σ.store) :
+    NoneOpen T y := e.ctx.trans h
 
 /-- At a call: the callee's ghost has the caller's room base and limit. -/
 theorem RbSize.of_rbl {α β : Type} {a : IArgs T α} {y : IArgs T β} (h : RbSize T a) (e1 : y.rb = a.rb)

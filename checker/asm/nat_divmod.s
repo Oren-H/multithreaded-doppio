@@ -39,95 +39,157 @@ nat_divmod__s_end:
 	movq	%rsi, %rdx
 	retq
 nat_divmod__long:
-	movq	%rcx, %r10
-	movq	%rsi, %rcx
-	subq	%r10, %rcx
-	incq	%rcx
 	xorl	%r11d, %r11d
 nat_divmod__c_loop:
 	movq	(%rdi,%r11,8), %rax
 	movq	%rax, (%r8,%r11,8)
 	incq	%r11
-	cmpq	%rcx, %r11
+	cmpq	%rsi, %r11
 	jb	nat_divmod__c_loop
-nat_divmod__qz_loop:
-	movq	$0, (%r8,%r11,8)
+	leaq	(%r8,%r11,8), %r8
+	leaq	(%rdx,%rcx,8), %rdi
+	subq	%rcx, %rsi
+	incq	%rsi
+	movq	%rcx, (%r9)
+	movq	%rsi, 8(%r9)
+	movq	%rsi, 16(%r9)
+	movq	%r9, %rsi
+	xorl	%r10d, %r10d
+nat_divmod__digit:
+	movq	-8(%rdi), %rax
+	bsrq	%rax, %rcx
+	movq	-16(%rdi), %r11
+	shrq	%r11
+	shrq	%cl, %r11
+	movq	-8(%r8), %r9
+	shrq	%r9
+	shrq	%cl, %r9
+	movq	-16(%r8), %rdx
+	shrq	%rdx
+	shrq	%cl, %rdx
+	xorl	$63, %ecx
+	shlq	%cl, %rax
+	orq	%rax, %r11
+	movq	-8(%r8), %rax
+	shlq	%cl, %rax
+	orq	%rdx, %rax
+	movq	%r10, %rdx
+	shlq	%cl, %rdx
+	orq	%r9, %rdx
+	pushq	%r10
+	movq	-16(%rdi), %r9
+	shlq	%cl, %r9
+	movq	-16(%r8), %r10
+	shlq	%cl, %r10
+	movq	$-1, %rcx
+	cmpq	%r11, %rdx
+	jae	nat_divmod__guess
+	divq	%r11
+	movq	%rax, %rcx
+	movq	%rdx, %r11
+	mulq	%r9
+	cmpq	%r11, %rdx
+	jb	nat_divmod__guess
+	jne	nat_divmod__less
+	cmpq	%r10, %rax
+	jbe	nat_divmod__guess
+nat_divmod__less:
+	decq	%rcx
+nat_divmod__guess:
+	popq	%r10
+	xorl	%r11d, %r11d
+	xorl	%r9d, %r9d
+	subq	(%rsi), %r9
+	cmpq	$-4, %r9
+	ja	nat_divmod__sub
+nat_divmod__sub4:
+	movq	(%rdi,%r9,8), %rax
+	mulq	%rcx
+	addq	%r11, %rax
+	adcq	$0, %rdx
+	subq	%rax, (%r8,%r9,8)
+	adcq	$0, %rdx
+	movq	%rdx, %r11
+	movq	8(%rdi,%r9,8), %rax
+	mulq	%rcx
+	addq	%r11, %rax
+	adcq	$0, %rdx
+	subq	%rax, 8(%r8,%r9,8)
+	adcq	$0, %rdx
+	movq	%rdx, %r11
+	movq	16(%rdi,%r9,8), %rax
+	mulq	%rcx
+	addq	%r11, %rax
+	adcq	$0, %rdx
+	subq	%rax, 16(%r8,%r9,8)
+	adcq	$0, %rdx
+	movq	%rdx, %r11
+	movq	24(%rdi,%r9,8), %rax
+	mulq	%rcx
+	addq	%r11, %rax
+	adcq	$0, %rdx
+	subq	%rax, 24(%r8,%r9,8)
+	adcq	$0, %rdx
+	movq	%rdx, %r11
+	addq	$4, %r9
+	je	nat_divmod__top
+	cmpq	$-4, %r9
+	jbe	nat_divmod__sub4
+nat_divmod__sub:
+	movq	(%rdi,%r9,8), %rax
+	mulq	%rcx
+	addq	%r11, %rax
+	adcq	$0, %rdx
+	subq	%rax, (%r8,%r9,8)
+	adcq	$0, %rdx
+	movq	%rdx, %r11
+	incq	%r9
+	jne	nat_divmod__sub
+nat_divmod__top:
+	subq	%r11, %r10
+	je	nat_divmod__right
+nat_divmod__back:
+	decq	%rcx
+	xorl	%r11d, %r11d
+	subq	(%rsi), %r9
+nat_divmod__add:
+	movq	(%rdi,%r9,8), %rax
+	negq	%r11
+	adcq	%rax, (%r8,%r9,8)
+	sbbq	%r11, %r11
+	incq	%r9
+	jne	nat_divmod__add
+	subq	%r11, %r10
+	jne	nat_divmod__back
+nat_divmod__right:
+	movq	-8(%r8), %r10
+	movq	%rcx, -8(%r8)
+	subq	$8, %r8
+	decq	8(%rsi)
+	jne	nat_divmod__digit
+	movq	%rsi, %r9
+	movq	(%r9), %rdx
+	movq	16(%r9), %rsi
+	movq	%r8, %rdi
+	leaq	-8(,%rdx,8), %rax
+	subq	%rax, %r8
+	xorl	%r11d, %r11d
+	decq	%rdx
+nat_divmod__r_loop:
+	movq	(%r8,%r11,8), %rax
+	movq	%rax, (%r9,%r11,8)
+	incq	%r11
+	cmpq	%rdx, %r11
+	jb	nat_divmod__r_loop
+	movq	%r10, (%r9,%rdx,8)
+	incq	%rdx
+	xorl	%r11d, %r11d
+nat_divmod__d_loop:
+	movq	(%rdi,%r11,8), %rax
+	movq	%rax, (%r8,%r11,8)
 	incq	%r11
 	cmpq	%rsi, %r11
-	jb	nat_divmod__qz_loop
-	leaq	(%rdi,%rcx,8), %rdi
-	xorl	%r11d, %r11d
-nat_divmod__t_loop:
-	movq	(%rdi,%r11,8), %rax
-	movq	%rax, (%r9,%r11,8)
-	incq	%r11
-	leaq	1(%r11), %rax
-	cmpq	%r10, %rax
-	jb	nat_divmod__t_loop
-	movq	$0, (%r9,%r11,8)
-	movq	$0, 8(%r9,%r11,8)
-	shlq	$6, %rcx
-nat_divmod__bit_loop:
-	testq	%rcx, %rcx
-	je	nat_divmod__bit_end
-	decq	%rcx
-	movq	%rcx, %r11
-	shrq	$6, %r11
-	movl	$1, %edi
-	shlq	%cl, %rdi
-	movq	(%r8,%r11,8), %rax
-	andq	%rdi, %rax
-	xorq	%rax, (%r8,%r11,8)
-	negq	%rax
-	sbbq	%rdi, %rdi
-	xorl	%r11d, %r11d
-nat_divmod__dbl_loop:
-	cmpq	%r10, %r11
-	ja	nat_divmod__dbl_end
-	movq	(%r9,%r11,8), %rax
-	negq	%rdi
-	adcq	%rax, %rax
-	sbbq	%rdi, %rdi
-	movq	%rax, (%r9,%r11,8)
-	incq	%r11
-	jmp	nat_divmod__dbl_loop
-nat_divmod__dbl_end:
-	cmpq	$0, (%r9,%r10,8)
-	jne	nat_divmod__ge
-	movq	%r10, %r11
-nat_divmod__cmp_loop:
-	testq	%r11, %r11
-	je	nat_divmod__ge
-	decq	%r11
-	movq	(%r9,%r11,8), %rax
-	cmpq	(%rdx,%r11,8), %rax
-	jb	nat_divmod__next
-	ja	nat_divmod__ge
-	jmp	nat_divmod__cmp_loop
-nat_divmod__ge:
-	xorl	%edi, %edi
-	xorl	%r11d, %r11d
-nat_divmod__sub_loop:
-	cmpq	%r10, %r11
-	jae	nat_divmod__sub_top
-	movq	(%rdx,%r11,8), %rax
-	negq	%rdi
-	sbbq	%rax, (%r9,%r11,8)
-	sbbq	%rdi, %rdi
-	incq	%r11
-	jmp	nat_divmod__sub_loop
-nat_divmod__sub_top:
-	negq	%rdi
-	sbbq	$0, (%r9,%r10,8)
-	movl	$1, %eax
-	shlq	%cl, %rax
-	movq	%rcx, %r11
-	shrq	$6, %r11
-	orq	%rax, (%r8,%r11,8)
-nat_divmod__next:
-	jmp	nat_divmod__bit_loop
-nat_divmod__bit_end:
-	leaq	1(%r10), %rdx
+	jb	nat_divmod__d_loop
 nat_divmod__strip_r:
 	testq	%rdx, %rdx
 	je	nat_divmod__strip_q

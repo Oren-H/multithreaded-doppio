@@ -1,13 +1,17 @@
 import ConLecheX86.Prove.F1.LpsFacts
 import ConLecheX86.Prove.F1.PaPush
 import ConLecheX86.Prove.F1.Line
+import ConLecheX86.F2.Prove.F1.OwnRec
+import ConLecheX86.M5.LinkSpec
 
 open Kraken.X64
 
 open X86WP X86WP.Heap
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Decl
 open ConLeche.Frontend
-open ConLecheX86.Prove.F1 (bytesU)
+open ConLecheX86.Prove.F1 (bytesU Bnd Look)
+open ConLecheX86.Model.Renum
+open ConLecheX86.F2.Prove.F1.Masks (MasksOK OwnW OwnAtW)
 
 namespace ConLecheX86.Prove.F1.PaDecl
 
@@ -49,23 +53,32 @@ structure Args where
   r : DeclRec
   lps : List (BitVec 64)
   sb : List (BitVec 8)
+  ren : RenMap
 
 def LRecOK (x : Args) : Prop :=
   x.lw.length = 12 ∧ (wd x.lw 2).toNat = (recCV x.r).name ∧ (wd x.lw 4).toNat = x.lps.length ∧
     x.lps.map BitVec.toNat = (recCV x.r).levelParams ∧ (wd x.lw 5).toNat = (recCV x.r).type ∧
     KindOK x.lw x.sb x.r
 
-/-- **One declaration made**: the model's record over handles, and the area holding the records with it pushed;
-the areas' places and capacities unchanged. -/
+/-- The record with the places in the ids' stead, as `renLine` has it. -/
+abbrev recG (x : Args) : DeclRec := declIds x.ren.names.word x.ren.exprs.word x.r
+
+/-- **One declaration made**: the model's record over handles, of the renumbered line, and the area holding the records with it pushed;
+the areas' places and capacities unchanged; what the names bits of all records claim is true. -/
 def DeclStep (x : Args) (d' : DeclImg) : Prop :=
-  ∃ dh, declOfH x.p x.r = .ok dh ∧ DeclsOK (x.ds.push dh) d' ∧
-    d'.db = x.d.db ∧ d'.cap = x.d.cap ∧ d'.bb = x.d.bb ∧ d'.bcap = x.d.bcap
+  ∃ dh, declOfH x.p (recG x) = .ok dh ∧ DeclsOK (x.ds.push dh) d' ∧
+    d'.db = x.d.db ∧ d'.cap = x.d.cap ∧ d'.bb = x.d.bb ∧ d'.bcap = x.d.bcap ∧ OwnW x.p.st d'
+
+structure MaskRd (x : Args) : Prop where
+  masks : MasksOK x.m.tab x.p.st x.m.ex.cells x.m.lv.cells x.m.exm x.m.lvm x.m.xl
+  dec : ConLecheX86.Link.Parse.AllDec x.p.st.decodeE x.p.exprs
+  own : OwnW x.p.st x.d
 
 /-- pa_lps's ghost value at the call. -/
 def lx (x : Args) : PaLps.Args := ⟨x.m, x.d, x.lps, x.p.names⟩
 
 def cvOf (x : Args) : CValH :=
-  ⟨x.p.names.getD (recCV x.r).name 0, PaLps.hsOf (lx x), x.p.exprs.getD (recCV x.r).type 0⟩
+  ⟨(x.m.nm.cells.getD (recCV x.r).name 0#32).toNat, PaLps.hsOf (lx x), (x.m.ex.cells.getD (recCV x.r).type 0#32).toNat⟩
 
 theorem or_shl_toNat {a b : BitVec 64} (ha : a.toNat < 2 ^ 32) (hb : b.toNat < 2 ^ 32) :
     ((a <<< 32) ||| b).toNat = 2 ^ 32 * a.toNat + b.toNat := by
@@ -100,13 +113,62 @@ theorem hint_nreg {w7 : BitVec 64} {hs : HintsRec} (hh7 : w7.toNat = hintCode (h
   | «abbrev» => rfl
   | «opaque» => rfl
 
-/-- DEF's `w0`. -/
+/-- DEF's `w0`, without the names bit. -/
 theorem hint_w0 {w7 : BitVec 64} {h : ConLeche.ReducibilityHint} (hh7 : w7.toNat = hintCode h) :
-    ((w7 <<< 8) ||| 2#64).toNat = 2 + 256 * hintCode h := by
+    FirstW ((w7 <<< 8) ||| 2#64) (2 + 256 * hintCode h) := by
+  have := hintCode_lt h
+  refine .plain ?_ (by omega)
+  rw [or_shl8_toNat (by omega) (by decide), hh7]
+  simp only [BitVec.toNat_ofNat]
+  omega
+
+theorem hint_lt {w7 : BitVec 64} {h : ConLeche.ReducibilityHint} (hh7 : w7.toNat = hintCode h) : ((w7 <<< 8) ||| 2#64).toNat < 2 ^ 62 := by
   have := hintCode_lt h
   rw [or_shl8_toNat (by omega) (by decide), hh7]
   simp only [BitVec.toNat_ofNat]
   omega
+
+/-! ## The names bit -/
+
+/-- An expression's word that is not 0 decodes. -/
+theorem MaskRd.dec_at {x : Args} (h : MaskRd x) (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap) {i : Nat} (hb : Bnd x.m.ex.cells x.m.cap i) :
+    (x.p.st.decodeE (x.m.ex.cells.getD i 0#32).toNat).isSome := by
+  obtain ⟨h1, h2⟩ := hex.at hb
+  rw [← h2]
+  have e : x.p.exprs.getD (x.ren.exprs.word i) 0 = x.p.exprs[x.ren.exprs.word i] := by simp [Array.getD, h1]
+  rw [e]
+  exact h.dec _ (Array.getElem_mem h1)
+
+/-- The kinds of a record that has a value beside its type: the names bit is theirs. -/
+def HasVal : DeclH → Prop
+  | .defnDecl .. | .thmDecl .. | .opaqueDecl .. => True
+  | _ => False
+
+/-- The word of the names bit. -/
+def bit62 : BitVec 64 := 4611686018427387904#64
+
+theorem or_bit62 {w : BitVec 64} (h : w.toNat < 2 ^ 62) : (w ||| bit62).toNat = w.toNat + 2 ^ 62 := by
+  have := Nat.two_pow_add_eq_or_of_lt h 1
+  rw [BitVec.toNat_or, show bit62.toNat = 2 ^ 62 * 1 from rfl, Nat.or_comm, ← this]
+  omega
+
+theorem ownBit_plain {w : BitVec 64} (h : w.toNat < 2 ^ 62) : ownBit w = 0 := by unfold ownBit; omega
+
+theorem firstW_bit {w : BitVec 64} {n : Nat} (h : FirstW w n) (hw : w.toNat < 2 ^ 62) : FirstW (w ||| bit62) n := by
+  unfold FirstW at h
+  rw [ownBit_plain hw] at h
+  exact (FirstW.own (by rw [or_bit62 hw, h]) (by omega)).1
+
+/-- **The names bit set** in the first word of a record with a value: the same record. -/
+theorem declAt_bit {ws : List (BitVec 64)} {top : Nat} {w0 w1 w2 w3 : BitVec 64} {r : DeclH} (h : DeclAt ws top w0 w1 w2 w3 r) (hv : HasVal r) (hw : w0.toNat < 2 ^ 62) :
+    DeclAt ws top (w0 ||| bit62) w1 w2 w3 r := by
+  cases r with
+  | defnDecl cv v hh => exact ⟨firstW_bit h.1 hw, h.2⟩
+  | thmDecl cv v => exact ⟨firstW_bit h.1 hw, h.2⟩
+  | opaqueDecl cv v => exact ⟨firstW_bit h.1 hw, h.2⟩
+  | axiomDecl => exact hv.elim
+  | quotDecl => exact hv.elim
+  | indDecl => exact hv.elim
 
 /-! ## Strings by their bytes -/
 
@@ -220,23 +282,8 @@ theorem pack_div {A B : Nat} (hB : B < 2 ^ 32) : (2 ^ 32 * A + B) / 2 ^ 32 = A :
 theorem lk_ok {a : Array Handle} {i : Nat} (h : i < a.size) : lk a i = .ok (a.getD i 0) := by
   simp [lk, h, Array.getD]
 
-/-- The handle a 32-bit map cell holds, read at the id `v` (bound: `v < n`). -/
-theorem cell_toNat {a : Array Handle} {mi : MapImg} {n cap : Nat} (h : MapOK a mi n cap) {v : BitVec 64}
-    (hv : v.toNat < n) (hv4 : (v * 4#64).toNat = 4 * v.toNat) :
-    (BitVec.setWidth 64 (mi.cells.getD ((v * 4#64).toNat / 4) 0#32)).toNat = a.getD v.toNat 0 := by
-  have hs := h.size
-  rw [hv4, show 4 * v.toNat / 4 = v.toNat by omega, BitVec.toNat_setWidth,
-    Nat.mod_eq_of_lt (by have := (mi.cells.getD v.toNat 0#32).isLt; omega), h.cell v.toNat (by omega)]
-  simp [Array.getD, show v.toNat < a.size by omega]
-
 theorem cell_lt {mi : MapImg} {j : Nat} : (BitVec.setWidth 64 (mi.cells.getD j 0#32)).toNat < 2 ^ 32 := by
   rw [BitVec.toNat_setWidth]; have := (mi.cells.getD j 0#32).isLt; omega
-
-theorem cv_ok (x : Args) (hn : (recCV x.r).name < x.p.names.size) (ht : (recCV x.r).type < x.p.exprs.size)
-    (hl : (recCV x.r).levelParams.mapM (lk x.p.names) = .ok (PaLps.hsOf (lx x))) :
-    cvH x.p (recCV x.r) = .ok (cvOf x) := by
-  simp only [cvH, lk_ok hn, lk_ok ht, hl, cvOf]
-  rfl
 
 theorem kind_thm {lw : List (BitVec 64)} {sb : List (BitVec 8)} {r : DeclRec} (h : KindOK lw sb r)
     (h0 : lw.getD 0 0#64 = 19#64) : ∃ cv v, r = .thm cv v ∧ (lw.getD 6 0#64).toNat = v ∧ sb = [] := by
@@ -296,20 +343,60 @@ theorem decl_quot {p : PState} {cvr : CVRec} {k : String} {qk : ConLeche.QuotKin
   rcases hk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [declOfH, hc] <;> rfl
 
 theorem cv_at (x : Args) {w1 : BitVec 64} {ty : Nat} (hroom : x.d.top + PaLps.wN (lx x) ≤ x.d.bw.length)
-    (hk : x.lps.length < 2 ^ 32) (h1 : w1.toNat % 2 ^ 32 = x.p.names.getD (recCV x.r).name 0)
-    (h2 : w1.toNat / 2 ^ 32 = x.d.top) (hty : ty = x.p.exprs.getD (recCV x.r).type 0) :
+    (hk : x.lps.length < 2 ^ 32) (h1 : w1.toNat % 2 ^ 32 = (x.m.nm.cells.getD (recCV x.r).name 0#32).toNat)
+    (h2 : w1.toNat / 2 ^ 32 = x.d.top) (hty : ty = (x.m.ex.cells.getD (recCV x.r).type 0#32).toNat) :
     CVAt (PaLps.lpsOut (lx x)) (x.d.top + PaLps.wN (lx x)) w1 ty (cvOf x) :=
   ⟨h1, by rw [h2]; exact PaLps.lpsOut_at (lx x) hroom hk, hty⟩
 
-theorem cv_ok' (x : Args) (hnm : MapOK x.p.names x.m.nm x.m.nn x.m.cap) (hex : MapOK x.p.exprs x.m.ex x.m.ne x.m.cap)
-    (hrec : LRecOK x) (hn : (x.lw.getD 2 0#64).toNat < x.m.nn) (ht : (x.lw.getD 5 0#64).toNat < x.m.ne)
-    (hids : ∀ i (hi : i < x.lps.length), (x.lps[i]).toNat < x.m.nn) :
-    cvH x.p (recCV x.r) = .ok (cvOf x) := by
+/-- `cvH` of the renumbered record succeeds when the name, the type and every level-parameter id are bound. -/
+theorem cv_ok (x : Args) (hnm : Look x.p.names x.ren.names.word x.m.nm.cells x.m.cap) (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap)
+    (hrec : LRecOK x) (hn : Bnd x.m.nm.cells x.m.cap (x.lw.getD 2 0#64).toNat) (ht : Bnd x.m.ex.cells x.m.cap (x.lw.getD 5 0#64).toNat)
+    (hids : ∀ i (hi : i < x.lps.length), Bnd x.m.nm.cells x.m.cap (x.lps[i]).toNat) :
+    cvH x.p (cvIds x.ren.names.word x.ren.exprs.word (recCV x.r)) = .ok (cvOf x) := by
   obtain ⟨-, hname, -, hlpsv, htype, -⟩ := hrec
-  have h1 := hnm.size
-  have h2 := hex.size
   simp only [wd] at hname htype
-  refine cv_ok x (by omega) (by omega) ?_
-  rw [← hlpsv]; exact PaLps.lps_mapM (lx x) hnm hids
+  have h1 := hnm.look _ hn.2
+  have h2 := hex.look _ ht.2
+  have h3 := hnm.mapM x.lps hids
+  rw [hname] at h1
+  rw [htype] at h2
+  rw [hlpsv] at h3
+  simp only [cvH, cvIds, h1, h2, h3, cvOf]
+  rfl
+
+/-! ## The kinds' records, renumbered -/
+
+theorem declG_thm {x : Args} {cvr : CVRec} {v : Nat} {cv : CValH} (hr : x.r = .thm cvr v) (hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok cv)
+    (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap) (hv : Bnd x.m.ex.cells x.m.cap v) :
+    declOfH x.p (recG x) = .ok (.thmDecl cv (x.m.ex.cells.getD v 0#32).toNat) := by
+  have h := hex.at hv
+  show declOfH x.p (declIds _ _ x.r) = _
+  rw [hr, ← h.2]; exact decl_thm hc h.1
+
+theorem declG_opq {x : Args} {cvr : CVRec} {v : Nat} {cv : CValH} (hr : x.r = .opaq cvr v false) (hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok cv)
+    (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap) (hv : Bnd x.m.ex.cells x.m.cap v) :
+    declOfH x.p (recG x) = .ok (.opaqueDecl cv (x.m.ex.cells.getD v 0#32).toNat) := by
+  have h := hex.at hv
+  show declOfH x.p (declIds _ _ x.r) = _
+  rw [hr, ← h.2]; exact decl_opq hc h.1
+
+theorem declG_def {x : Args} {cvr : CVRec} {v : Nat} {hs : HintsRec} {cv : CValH} (hr : x.r = .defn cvr v hs "safe")
+    (hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok cv) (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap) (hv : Bnd x.m.ex.cells x.m.cap v) :
+    declOfH x.p (recG x) = .ok (.defnDecl cv (x.m.ex.cells.getD v 0#32).toNat (hintOf hs)) := by
+  have h := hex.at hv
+  show declOfH x.p (declIds _ _ x.r) = _
+  rw [hr, ← h.2]; exact decl_def hc h.1
+
+theorem declG_ax {x : Args} {cvr : CVRec} {cv : CValH} (hr : x.r = .ax cvr false) (hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok cv) :
+    declOfH x.p (recG x) = .ok (.axiomDecl cv) := by
+  show declOfH x.p (declIds _ _ x.r) = _
+  rw [hr]; exact decl_ax hc
+
+theorem declG_quot {x : Args} {cvr : CVRec} {k : String} {qk : ConLeche.QuotKind} {cv : CValH} (hr : x.r = .quot cvr k)
+    (hc : cvH x.p (cvIds x.ren.names.word x.ren.exprs.word cvr) = .ok cv)
+    (hk : (k = "type" ∧ qk = .type) ∨ (k = "ctor" ∧ qk = .ctor) ∨ (k = "lift" ∧ qk = .lift) ∨ (k = "ind" ∧ qk = .ind)) :
+    declOfH x.p (recG x) = .ok (.quotDecl qk cv) := by
+  show declOfH x.p (declIds _ _ x.r) = _
+  rw [hr]; exact decl_quot hc hk
 
 end ConLecheX86.Prove.F1.PaDecl

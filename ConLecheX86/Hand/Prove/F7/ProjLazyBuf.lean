@@ -78,14 +78,14 @@ reaches the cut `walk` (the arguments in the buffer, `rdi` the field at the answ
 or a give-up of `spine_fill`. -/
 theorem r_buf {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (R : SepProp) (ra : Int64) (t : MachineData)
     (hSF : ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill"))
-    (g : G W) (na b f' a : Nat) :
-    (cuts W K L npl f x R ra t).Region ((plC W K L npl f).Outcome 0 x R ra t) (.buf g na b f' a) := by
+    (g : G W) (na b f' a w : Nat) :
+    (cuts W K L npl f x R ra t).Region ((plC W K L npl f).Outcome 0 x R ra t) (.buf g na b f' a w) := by
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, hbx, hal8, hlimt, hargs, hacc, hrep, hgeo, hext, hφ, hpk⟩, h12, h13, hlf, hlb,
-    hna1, ha1, hnk, hcx, hlimsp, hroom, htie⟩ := hpre
+    hna1, ha1, hnk, hcx, hlimsp, hroom, hkw, htie⟩ := hpre
   have hargsC := hargs
   have haccC := hacc
-  obtain ⟨hS, hB, ⟨hdi, hsi, hdx, hcxd, hsn, hpe⟩, hrep0, hφn, hφt, hlim, hneed⟩ := hargs
+  obtain ⟨hS, hB, ⟨hdi, hsi, hdx, hcxd, hsn, hpe, -⟩, hrep0, hφn, hφt, hlim, hneed⟩ := hargs
   obtain ⟨hacc0, -, harea⟩ := hacc
   have hwf := hrep.1.wf
   have hpe1 : LiveE g.σ1.store x.a.pe := ConLecheX86.Prove.F7.LiveE.ext hext hpe
@@ -100,7 +100,7 @@ theorem r_buf {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
   have hrl := s.regs.rsp.toBitVec.isLt
   have htl := t.regs.rsp.toBitVec.isLt
   have hcxl := s.regs.rcx.toBitVec.isLt
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hspN : s.regs.rsp.toBitVec.toNat + 72 = t.regs.rsp.toBitVec.toNat := by
     have := congrArg BitVec.toNat hsp
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this
@@ -143,7 +143,7 @@ theorem r_buf {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
     (F := memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz na) +
         BitVec.ofNat 64 (4 * na)) (ConLecheX86.Prove.F7.WhnfCore.bufSz na - 4 * na) ∗
       FrA ra t (s.regs.rsp.toBitVec - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz na) + s.regs.rcx.toBitVec)
-        (some (BitVec.ofNat 64 b)) (BitVec.ofNat 32 a) ∗ R)
+        (some (BitVec.ofNat 64 b)) (BitVec.ofNat 32 a) (BitVec.ofNat 32 w) ∗ R)
     (fun mm pr => X86WP.tgt_label (M := fun _ => True) mm trivial pr) hSF x g.x1 g.σ1 g.φ1 emp x.a.pe
     (s.regs.rsp.toBitVec - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz na)) na ?hmem ?h14 ?h15 ?hrdi rfl
     h12 hpe1 hnk (by omega) hwr hrep hacc1 hareaB
@@ -171,7 +171,7 @@ theorem r_buf {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
     have hcsl : (args.map (BitVec.ofNat 32)).length = na := by rw [List.length_map, hlen]
     have happ : Red.appArgsArr x.a.pe g.σ1 = .ok (args.toArray, g.σ1) :=
       ConLecheX86.Link.Red.appArgsArr_ok.mpr ⟨args, hargs, rfl, rfl⟩
-    have ht1 : Tie W K L f x (plWalk L x.fe x.e x.a.sn x.a.i x.a.pe na b f' a args.toArray)
+    have ht1 : Tie W K L f x (plWalkO L x.fe x.e x.a.sn x.a.i x.a.pe na b f' a w args.toArray)
         g.σ1 := Tie.bind W K L htie happ
     have hlimW : x.lim.toNat ≤ (s.regs.rsp.toBitVec - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz na)).toNat := by
       rw [hbufN]; omega
@@ -191,9 +191,9 @@ theorem r_buf {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
         rcases (by omega : a = 0 ∨ a = 1) with h | h
         · exact h
         · subst h; simp at hz
-      xcut (.walk g na b f' a args)
+      xcut (.walk g na b f' a w args)
       · refine ⟨hbaseW _ (by first | rfl | exact hdf) rfl rfl rfl, ?_, h12, h13, ?_, hlf, hlb, hna1, ha1, hnk, hargs, hlen, hlargs, hlimW,
-          by rw [hbufN]; omega, ht1⟩
+          by rw [hbufN]; omega, hkw, ht1⟩
         · show s.regs.rcx.toBitVec.toNat = _
           exact hcx
         · rw [if_pos ha0]
@@ -205,9 +205,9 @@ theorem r_buf {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
       rename_i hnz
       have ha0 : a ≠ 0 := by
         rintro rfl; simp at hnz
-      xcut (.walk g na b f' a args)
+      xcut (.walk g na b f' a w args)
       · refine ⟨hbaseW _ (by first | rfl | exact hdf) rfl rfl rfl, ?_, h12, h13, ?_, hlf, hlb, hna1, ha1, hnk, hargs, hlen, hlargs, hlimW,
-          by rw [hbufN]; omega, ht1⟩
+          by rw [hbufN]; omega, hkw, ht1⟩
         · show s.regs.rcx.toBitVec.toNat = _
           exact hcx
         · rw [if_neg ha0]

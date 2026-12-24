@@ -1,4 +1,3 @@
-import ConLecheX86.Prove.F9.ClCheckCapTierLaw
 import ConLecheX86.Prove.F9.ClCheckCapLiveRetop
 
 open Kraken.X64
@@ -8,7 +7,6 @@ open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.Prove.F9.Decl
 open ConLecheX86.Prove.F9.IfaceWhole (St RecLiveW)
-open ConLecheX86.Prove.Cap (outWords_full)
 
 namespace ConLecheX86.Prove.F9.ClCheckCap
 

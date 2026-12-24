@@ -50,7 +50,8 @@ theorem Makers.mem {V : Tables2} (h : Makers V) (src : Store) (gen : BitVec 32) 
   lam := mkVC_mem (fun _ _ _ _ hm => ⟨_, (Store.internC2_fixed rfl).trans hm⟩) h.lam
   pi := mkVC_mem (fun _ _ _ _ hm => ⟨_, (Store.internC2_fixed rfl).trans hm⟩) h.pi
   bvar := mkVC_mem (fun _ _ _ _ hm => ⟨_, (Store.internC2_fixed rfl).trans hm⟩) h.bvar
-  fvar := mkVC_mem (fun _ _ _ _ hm => ⟨_, (Store.internC2_fixed rfl).trans hm⟩) h.fvar
+  fvar := mkVC_mem (fun _ t _ _ hm => ⟨.e (.fvar t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat),
+    (Store.internC2_fixed rfl).trans (ConLecheX86.Link.mkFVar2_ok hm).2⟩) h.fvar
   sort := mkVC_mem (fun _ _ _ _ hm => ⟨_, (Store.internC2_fixed rfl).trans hm⟩) h.sort
   const := mkVC_mem (fun _ _ _ _ hm => ⟨_, (Store.internC2_fixed rfl).trans hm⟩) h.const
   letE := mkVC_mem (fun _ _ _ _ hm => ⟨_, (Store.internC2_fixed rfl).trans hm⟩) h.letE

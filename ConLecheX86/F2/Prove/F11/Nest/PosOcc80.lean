@@ -8,7 +8,6 @@ import ConLecheX86.F2.Prove.F11.MentionsGo
 import ConLecheX86.F2.Prove.F11.WalkArena
 import ConLecheX86.F2.Prove.F11.DreadRead
 import ConLecheX86.Prove.F11.Leaf.CtorResidModel
-import AsmRead
 import ConLecheX86.Prove.F11.LeafForm
 import ConLecheX86.Prove.F7.KArm
 import X86WP.Loop.Tactic
@@ -114,7 +113,7 @@ theorem wpS_ent80 {p : Program} {Q : MachineData → Prop} {E : Int64 → Machin
 omit [XHost] in
 /-- `Ext` is transitive. -/
 theorem ext_trans80 {a b c : Store} (h1 : a.Ext b) (h2 : b.Ext c) : a.Ext c :=
-  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap⟩
+  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap, h2.ctx.trans h1.ctx⟩
 
 omit [XHost] in
 /-- `IGeom` is transitive. -/
@@ -171,9 +170,9 @@ omit [XHost] in
 /-- An fvar models' maker made has an index below `2^32`. -/
 theorem mkFVar_idx80 {d dom fv : Nat} {σ σ' : RState} (hwf : σ.store.WF)
     (h : ConLecheX86.Model.M3c.mkFVarHF2 d dom σ = .ok (fv, σ')) : d < 2 ^ 32 := by
-  unfold ConLecheX86.Model.M3c.mkFVarHF2 ConLecheX86.Model.mkEF2 at h
+  unfold ConLecheX86.Model.M3c.mkFVarHF2 at h
   obtain ⟨st', hi, -⟩ := ConLecheX86.Link.liftW_ok.mp h
-  have := intern_fits80 hwf hi
+  have := intern_fits80 hwf (ConLecheX86.Link.mkFVar2_ok hi).2
   simpa [Node.fits] using this
 
 omit [XHost] in
@@ -231,8 +230,8 @@ theorem r_occ80 {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
   have hw32 : @LT.lt Nat instLTNat u.w (2 ^ 32) := hwok.w32
   have h14 : s.regs.r14.toBitVec = x.S := by rw [hregs.r14]; exact hfix.S
   have h15 : s.regs.r15.toBitVec = x.B := by rw [hregs.r15]; exact hfix.B
-  have hB : WrOK x.B (4 * u.x.img.us.length) := hwok.acc.1.2.1
-  have hrdB : RdOK s.regs.r15.toBitVec (4 * u.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hB
+  have hB : RdOK x.B (4 * u.x.img.us.length) := hwok.acc.1.2.1
+  have hrdB : RdOK s.regs.r15.toBitVec (4 * u.x.img.us.length) := by rw [h15]; exact hB
   have hr13 : s.regs.r13.toBitVec.toNat = u.w := hregs.r13
   have hj0 : s.regs.r13.toBitVec.toNat < u.x.img.us.length := by rw [hr13]; omega
   have hj1 : s.regs.r13.toBitVec.toNat + 1 < u.x.img.us.length := by rw [hr13]; omega
@@ -240,7 +239,8 @@ theorem r_occ80 {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
   simp only [PosMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
   rw [show X86WP.Heap.pointsToWords32 x.B u.x.img.us =
     X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec u.x.img.us by rw [h15]]
-  xrunH hk
+  bv_hiddenK (xstep 3)
+  all_goals bv_pruneK
   · have hne : (BitVec.setWidth 8 (u.x.img.us.getD s.regs.r13.toBitVec.toNat 0#32) == 7#8) = false := by
       assumption
     have hnp : ∀ a b : Handle, u.σ.store.viewE? u.w ≠ some (.forallE a b) := by
@@ -347,7 +347,8 @@ theorem r_occ80 {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
       have hX1 : u.σ.store.Ext σ1.store := hext1
       have hX1_pk := hext1_pk
       have hΦ1 : φ1 ≤ u.φ := hφ1
-      xrunH hk
+      bv_hiddenK (xstep 3)
+      all_goals bv_pruneK
       · xend
         exact Or.inr ⟨⟨GiveUp.reject, hregs.r14, hregs.r15, rfl, hregs.kept⟩,
           end_anyO80 hm (by simp only [ConLecheX86.F2.Prove.F7.KAt]; xent)⟩
@@ -363,7 +364,7 @@ theorem r_occ80 {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
         have hj11 : s.regs.r13.toBitVec.toNat + 1 < x1.img.us.length := by rw [hr13]; omega
         have hacc1 : ConLecheX86.F2.Prove.F7.KAcc T.V x.S x.B x1 := hwok.acc.of_geom hG1
         have hrdB1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-          rw [h15]; exact RdOK.of_wr hacc1.1.2.1
+          rw [h15]; exact hacc1.1.2.1
         refine wpS_ent80 (P' := (ConLecheX86.F2.Prove.F7.KCells T.V x.S x.B x1 ∗ KnotWords x.S x.lim φ1 false ∗
             memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
             IbRoom x.S x.rb u.rt x.rl ∗ RoomBytes x.rt (u.rt.toNat - x.rt.toNat) ∗ ProgRO x.a.P x.a.prog ∗
@@ -425,7 +426,7 @@ theorem r_occ80 {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
             (ConLecheX86.F2.Prove.F11.viewE_fields hok2.arena hvw2).2
           have hacc2 : ConLecheX86.F2.Prove.F7.KAcc T.V x.S x.B x2 := hacc1.of_geom hG2
           have hrdB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
-            rw [h15]; exact RdOK.of_wr hacc2.1.2.1
+            rw [h15]; exact hacc2.1.2.1
           have hw32' : @LE.le Nat instLENat (@HAdd.hAdd Nat Nat Nat instHAdd u.w 3) x2.img.us.length :=
             ConLecheX86.F2.Prove.F7.viewE_span hok2 hvw2
           have hj22 : s.regs.r13.toBitVec.toNat + 2 < x2.img.us.length := by rw [hr13]; omega
@@ -632,7 +633,7 @@ theorem r_occ80 {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
                 have hfa5 : x5.img.us.getD (u.w + 1) 0#32 = BitVec.ofNat 32 a :=
                   (ConLecheX86.F2.Prove.F11.viewE_fields hok5.arena hvw5).1
                 have hrdB5 : RdOK s.regs.r15.toBitVec (4 * x5.img.us.length) := by
-                  rw [h15]; exact RdOK.of_wr hacc5.1.2.1
+                  rw [h15]; exact hacc5.1.2.1
                 have hw35 : @LE.le Nat instLENat (@HAdd.hAdd Nat Nat Nat instHAdd u.w 3) x5.img.us.length :=
                   ConLecheX86.F2.Prove.F7.viewE_span hok5 hvw5
                 have hj15 : s.regs.r13.toBitVec.toNat + 1 < x5.img.us.length := by rw [hr13]; omega

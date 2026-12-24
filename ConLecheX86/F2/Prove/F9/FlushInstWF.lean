@@ -36,23 +36,25 @@ variable [X86WP.XHost] (M : LMap) {L2 : Lim2} (O : Outer L2) {rd : ConLecheX86.M
 
 def flushW (DF : DeclFacts2 L2) (C : CapView O)
     (V : ConLecheX86.Prove.F9.FlushInst.BndSplit (F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L))
-    (Fl : St L2 → DG O → St L2 → DG O → Prop) (hFl : ∀ σ g σ' g', Fl σ g σ' g' → FlStoreW C σ g σ' g') :
+    (Fl : St L2 → DG O → St L2 → DG O → Prop) (hFl : ∀ σ g σ' g', Fl σ g σ' g' → FlMoveW C σ g σ' g') :
     ConLecheX86.Prove.F9.Flush.FlushI (F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L) where
   Fl := Fl
   LiveF := LiveFW C
   liveF_live _ _ _ h := h.1
   liveF_step _ _ _ _ _ _ hl hs hg := liveFW_step M O L C hl hs hg
-  liveF_flush _ _ _ _ _ hl hF := liveFW_flush C hl (hFl _ _ _ _ hF)
+  liveF_flush _ _ _ _ _ hl hF := liveFW_move C hl (hFl _ _ _ _ hF)
+  own_flush _ _ _ _ _ hl ho hF := ownRec_move C hl ho (hFl _ _ _ _ hF)
   bnd := V.bnd
   VB := V.VB
   v_bnd := V.v_bnd
   small_step S B s g s' g' _ _ hg := V.small_grows S B s g s' g' hg
   Tiled := TiledW C
+  TiledB := TiledB C
   tiled_step _ _ _ _ _ hT hI hL hs hg := tiledW_step C hT hg
     (F2.Prove.Cap16.Inl.declStep_inlR (rd := rd) (room := room) (cap := cap) (preB := preB) hs)
     (fun hok => DF.below_stOK hok hs)
     hL.2 (DF.names hI.1.1.wf2 hs) hI.1.1.wf2
-  tiled_flush _ _ _ _ _ hF := (hFl _ _ _ _ hF).2.2.2
+  tiled_flush _ _ _ _ hT hF := tiledW_move C hT (hFl _ _ _ _ hF)
 
 end
 

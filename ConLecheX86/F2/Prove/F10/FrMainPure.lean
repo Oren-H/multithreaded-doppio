@@ -32,14 +32,6 @@ namespace ConLecheX86.F2.Prove.F10.FrMain
 open_if_ns ConLecheX86.Prove.F10.FrMain
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F10 ConLecheX86.Prove.F10.FrMain
 
-/-- **The parse link on one stream** (a premise; M5's `parseStream_link` with the specification's reader): from
-a well-formed store, a stream parsed from `startM` leaves a well-formed store that only grew, records that
-decode, and the anonymous name's entry. -/
-def StreamOK (room : Room) : Prop :=
-  ∀ (st : Store) (p p' : PState) (b : List (BitVec 8)), st.WF2 → b.length < 2 ^ 64 → startMF2 st = .ok p →
-    ConLecheX86.F2.Prove.F1.Lines.streamM room p (splitLines (bytesU b)) = .ok p' →
-    p'.st.WF2 ∧ st ≤ p'.st ∧ ConLecheX86.Prove.F10.FrMain.AllDecD p' ∧ 1 ≤ p'.names.size
-
 /-! ## Helpers -/
 
 theorem nw_name_eq : ConLecheX86.F2.Model.Layout.NW_NAME = 6 :=

@@ -110,7 +110,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt BlockReads.code k) (CV : CrecV T) (nd :
   xcut (.loop ⟨0, a.σ, a.x, a.φ⟩)
   case pre =>
     refine ⟨⟨?_, h14', h15', hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, hD, ?_, ?_,
-      hrep, igeom_refl T _, rfl, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩, Nat.zero_le _, ?_⟩
+      hrep, igeom_refl T _, rfl, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩, Nat.zero_le _, ?_⟩
     · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
     · rw [← h14']; exact h14
     · rw [← h15']; exact h15

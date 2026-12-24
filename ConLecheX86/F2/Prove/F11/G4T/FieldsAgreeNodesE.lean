@@ -136,7 +136,7 @@ theorem nrE_entry {k : Nat} (hk : XInfixAt naCode k) (nd : Nat) (hnd : 64 ≤ nd
   xrun hk
   xcut (.loop w.1 w.2 (s.regs.rcx.toBitVec ||| s.regs.r8.toBitVec <<< 32) ⟨0, a.σ, a.x, a.φ, a.rt⟩)
   · refine ⟨⟨?_, hsi, hdx, ?_, ?_, Nat.zero_le _, ?_, ?_, hdf, hkept⟩,
-      ⟨⟨ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.NDone.zero _ _ _ _ _ _ _ _ _ _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+      ⟨⟨ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.NDone.zero _ _ _ _ _ _ _ _ _ _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
         Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩, rfl⟩, ?_⟩
     · dsimp only; rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
     · dsimp only; simp
@@ -424,15 +424,5 @@ theorem naE_meets_code {k : Nat} (hk : XInfixAt naCode k) (nd nd1 nd2 : Nat) (hn
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
 end NodesE
-
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbClassFieldsAgree in
-theorem ib_class_nodes_agree_meetsE [XHost] {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_fields_agree k) (nd nd1 nd2 : Nat)
-    (hnd1 : 64 + nd1 ≤ nd) (hnd2 : 64 + nd2 ≤ nd)
-    (hpd : (ConLecheX86.F2.Prove.F11.G4T.ACallees.piDomsEC T nd1).Meets 0 (Kraken.Labels.label! "ib_target_pi_doms_with"))
-    (hk53 : (ConLecheX86.F2.Prove.F11.G4T.K53.k53EC T nd2).Meets 0 (Kraken.Labels.label! "ib_target_k53")) :
-    (nodesAgreeEC T nd).Meets 0 (Kraken.Labels.label! "ib_class_nodes_agree") :=
-  NodesE.naE_meets_code T (XInfixAt.append_right (a := faCode) (code_split ▸ code_eq_text ▸ hk)) nd nd1 nd2
-    hnd1 hnd2 hpd hk53
 
 end ConLecheX86.F2.Prove.F11.G4T.FieldsAgree

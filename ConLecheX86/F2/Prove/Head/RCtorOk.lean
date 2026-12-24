@@ -99,14 +99,14 @@ theorem fr_ok_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
   simp only [Mem, KCells_eq, HwC] at hm0
   rw [← h15, hmo] at hm0
   xgoto hk hm0
-  xrun hk stops ["wm_run__ctor_ans", "wm_run__fr_built", "wm_run__fr_big", "wm_run__fr_full"]
+  xstep 5
   case ht =>
     rename_i hz
     have := congrArg BitVec.toNat hz
     rw [ofNat64_toNat hm64] at this
     exact absurd (show g'.s.mode = 0 from this) (by omega)
   refine wpS_rdiV (v := slotAt q.regs.rbp.toBitVec j) hdi ?_
-  xrun hk stops ["wm_run__ctor_ans", "wm_run__fr_built", "wm_run__fr_big", "wm_run__fr_full"]
+  xstep 4
   case ht =>
     rename_i hz
     have h0 : g'.s.A.h j ≠ 0 := by intro e; rw [e] at hz; exact absurd hz (by decide)
@@ -128,7 +128,7 @@ theorem fr_ok_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
   have hptr2 : PtrRec q.regs.rbp.toBitVec (BitVec.ofNat 64 (g'.s.A.p j)) q.regs.rbp.toBitVec (g'.s.A.p j) := ⟨rfl⟩
   have hrwr2 := rec_wr16 hA hA2 hrecp
   refine wpS_rcx (v := BitVec.ofNat 64 (g'.s.A.p j)) (sw32 (Area.p_lt _ _)) ?_
-  xrun hk stops ["wm_run__ctor_ans", "wm_run__fr_built", "wm_run__fr_big", "wm_run__fr_full"]
+  xstep 4
   case ht =>
     rename_i hz
     have h1 : g'.s.A.rh (g'.s.A.p j) ≠ 0 := by
@@ -160,7 +160,7 @@ theorem fr_ok_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
     fr_big_runs hk hkp hf H hpost h hm g' j q' (hw.next (s' := g'.s) (w' := g'.w) rfl ⟨e1, e2, e3.trans hw.df, e4, e5⟩)
       hAw hsb hfr hmd hsl hbt h0 h1 hb hnt e6 e7 e8 hhw
   refine wpS_rdx (v := BitVec.ofNat 64 (g'.s.A.rt (g'.s.A.p j))) (sw32 (Area.r_lt _ _ _)) ?_
-  xrun hk stops ["wm_run__ctor_ans", "wm_run__fr_built", "wm_run__fr_big", "wm_run__fr_full"]
+  xstep 5
   case ht =>
     rename_i h6
     rw [hr0n] at h6
@@ -184,7 +184,7 @@ theorem fr_ok_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
   obtain ⟨-, hsp1, hr1⟩ := nodeTag hok hv1
   have hr1n := ofNat64_toNat hr1
   refine wpS_rdx (v := BitVec.ofNat 64 f) (by rw [hr0n]; exact zext hf1) ?_
-  xrun hk stops ["wm_run__ctor_ans", "wm_run__fr_built", "wm_run__fr_big", "wm_run__fr_full"]
+  xstep 3
   case ht =>
     rename_i h6
     rw [hr1n] at h6

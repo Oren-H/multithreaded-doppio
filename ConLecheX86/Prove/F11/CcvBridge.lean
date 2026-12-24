@@ -6,7 +6,7 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost MemRd)
 open ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
-open ConLecheX86.Prove.F9.Arms (CcvI HOK NFlagOK ccvNeed CcvArgs)
+open ConLecheX86.Prove.F9.Arms (CcvI HOK NFlagOK)
 
 namespace ConLecheX86.Prove.F11
 
@@ -36,48 +36,12 @@ structure CcvD where
 
 variable (T : TierI)
 
-/-- The layout ghost (moves with the call): the view, the image, the fuel word, the limit word, the room's top. -/
-structure CcvG where
-  fe : EnvV
-  x : KImg T.V
-  φ : Nat
-  lim : BitVec 64
-  rt : BitVec 64
-
-/-- What a layout says of itself alone: the H area holds the view's well-known names, it has 4096 slots, and the
-view's two name families leave room for a flag byte. -/
-def CcvG.OK {T : TierI} (g : CcvG T) : Prop :=
-  HOK g.fe.wk g.x.hs ∧ g.x.hs.length = 4096 ∧ ∀ n, ∃ w, NFlagOK g.fe.wk n w
-
-/-- The layouts with `CcvG.OK`. -/
-abbrev CcvGT := { g : CcvG T // g.OK }
-
-/-- The state has an image of `cap` arena words (at some view). -/
-def RepAt (cap : Nat) (s : RState) : Prop :=
-  ∃ (fe : EnvV) (x : KImg T.V), KRep T.V fe x s ∧ x.img.ws.length = cap
-
 section Cells
 
 variable [XHost]
 
-/-- The pure part of the cells. -/
-def CcvQ (S B : BitVec 64) (d : CcvD) (s : RState) (g : CcvG T) : Prop :=
-  KRep T.V g.fe g.x s ∧ KAcc T.V S B g.x ∧ g.φ ≤ fuelTop ∧ IbRoomOK d.rb g.rt d.rl ∧ IbRoomAcc S g.rt d.rl ∧
-    d.rt0.toNat ≤ g.rt.toNat
-
-/-- The cells: the knot's, the room at its current top, BLOCK (read only), and the room's bytes made since the call. -/
-def CcvCells (S B : BitVec 64) (d : CcvD) (g : CcvG T) : SepProp :=
-  KCells T.V S B g.x ∗ KnotWords S g.lim g.φ false ∗ IbRoom S d.rb g.rt d.rl ∗ d.b.cells ∗
-    memRegion d.rt0 (g.rt.toNat - d.rt0.toNat)
-
-/-- **The tier's `W`** at F11. -/
-def CcvW (S B : BitVec 64) (d : CcvD) (s : RState) (g : CcvG T) : SepProp :=
-  ⌜CcvQ T S B d s g⌝ ∗ CcvCells T S B d g
-
 end Cells
 
-/-- **The facts the F11 form does not carry** (each a fact of the tier's view, the cold checks and the walk `hlb`;
-see the module doc for which hold at the concrete view). -/
 structure CcvFacts (K : ColdI T.core) (hlb : Store → Handle → Bool) : Prop where
   /-- the context's constant check is M4a's at its core view (`rfl` at M4b's instance) -/
   ccv : ∀ fe cv aO aR aS, T.I.checkConstantVal fe cv aO aR aS = checkConstantValAt T.core K fe cv aO aR aS
@@ -135,41 +99,6 @@ theorem sat_pure {Q : Prop} {X R : SepProp} {m : Mem 64} (h : m ⊨ (⌜Q⌝ ∗
 theorem ent_pure_drop {Q : Prop} {X R : SepProp} : (⌜Q⌝ ∗ X) ∗ R ⊢ X ∗ R :=
   sepConj_mono_left (pure_elim fun _ => entails_refl _)
 
-/-- The cells of `W` (its pure part dropped). -/
-theorem ccvW_cells [XHost] (S B : BitVec 64) (d : CcvD) (s : RState) (g : CcvG T) :
-    CcvW T S B d s g ⊢ CcvCells T S B d g :=
-  pure_elim fun _ => entails_refl _
-
-/-- The H area out of the cells. -/
-theorem ccvCells_h (S B : BitVec 64) (d : CcvD) (g : CcvG T) :
-    CcvCells T S B d g ⊢ (ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) g.x.hs) ∗
-      (StoreCells B S g.x.img ∗ T.V.T.cells S g.x.tv ∗
-      T.V.envCells S B g.x.env ∗ T.V.keptCells S B g.x.kept ∗ KnotWords S g.lim g.φ false ∗
-      IbRoom S d.rb g.rt d.rl ∗ d.b.cells ∗ memRegion d.rt0 (g.rt.toNat - d.rt0.toNat)) := by
-  unfold CcvCells KCells
-  xent
-
-/-- The arena out of the cells. -/
-theorem ccvCells_arena (S B : BitVec 64) (d : CcvD) (g : CcvG T) :
-    CcvCells T S B d g ⊢ (B ↦₆₄* g.x.img.ws) ∗ ((((S + 72#64) ↦₆₄ BitVec.ofNat 64 g.x.img.top) ∗
-      ((S + 80#64) ↦₆₄ BitVec.ofNat 64 g.x.img.limit) ∗
-      HotCells S 128#64 136#64 144#64 152#64 160#64 g.x.img.tapp ∗
-      HotCells S 192#64 200#64 208#64 216#64 224#64 g.x.img.tlam ∗
-      HotCells S 256#64 264#64 272#64 280#64 288#64 g.x.img.tpi) ∗ T.V.T.cells S g.x.tv ∗
-      T.V.envCells S B g.x.env ∗ (ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) g.x.hs) ∗
-      T.V.keptCells S B g.x.kept ∗
-      KnotWords S g.lim g.φ false ∗ IbRoom S d.rb g.rt d.rl ∗ d.b.cells ∗
-      memRegion d.rt0 (g.rt.toNat - d.rt0.toNat)) := by
-  unfold CcvCells KCells StoreCells
-  xent
-
-/-- BLOCK out of the cells. -/
-theorem ccvCells_blk (S B : BitVec 64) (d : CcvD) (g : CcvG T) :
-    CcvCells T S B d g ⊢ (d.b.bb ↦₆₄ᵣ* d.b.bw) ∗ (KCells T.V S B g.x ∗ KnotWords S g.lim g.φ false ∗
-      IbRoom S d.rb g.rt d.rl ∗ memRegion d.rt0 (g.rt.toNat - d.rt0.toNat)) := by
-  unfold CcvCells Blk.cells
-  xent
-
 /-- The low u32 of a word, as `u32At` reads it. -/
 theorem lo32_ofNat {x : BitVec 64} {n : Nat} (h : x.toNat / 2 ^ (32 * (0 % 2)) % 2 ^ 32 = n) :
     (x >>> (8 * 0)).setWidth 32 = BitVec.ofNat 32 n := by
@@ -179,11 +108,6 @@ theorem lo32_ofNat {x : BitVec 64} {n : Nat} (h : x.toNat / 2 ^ (32 * (0 % 2)) %
   have : n < 2 ^ 32 := h ▸ Nat.mod_lt _ (by decide)
   simp only [Nat.mul_zero, Nat.pow_zero, Nat.div_one]
   omega
-
-theorem off_hdr {h c : Nat} (hh : h < c) : 8 * h + 8 ≤ 8 * c := by omega
-theorem off_nflag {n c : Nat} (hn : n + 3 ≤ c) : 8 * n + 16 + 8 ≤ 8 * c := by omega
-theorem lt_nflag {n c : Nat} (hn : n + 3 ≤ c) : n + 2 < c := by omega
-theorem addr_nflag (n : Nat) : 8 * (n + 2) = 8 * n + 16 := by omega
 
 /-- A list of BLOCK: its count word is a word of BLOCK below `top`. -/
 theorem lps_word {b : Blk} {L : BitVec 64} {lps : List Handle} (hL : b.LpsL L lps) (ht : b.top ≤ b.bw.length) :
@@ -203,91 +127,6 @@ def CcvLps (d : CcvD) (L : BitVec 64) (lps : List Handle) : Prop := d.b.LpsL L l
 section Inst
 
 variable [XHost]
-
-def TierI.toCcv (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFacts T K hlb) (cap : Nat) : CcvI where
-  C := T.core
-  K := K
-  G := CcvGT T
-  D := CcvD
-  W S B d σ g := CcvW T S B d σ.core g.1
-  Acc S B d := RdOK B (8 * cap) ∧ RdOK (S + 8192#64) (4 * 4096) ∧ d.b.acc
-  LoOK g lo := lo.toNat + cStackSlack ≤ g.1.lim.toNat
-  LiveH σ h := LiveN σ.core.store h ∧ RepAt T cap σ.core
-  Grows σ g σ' g' := σ.core.store.Ext σ'.core.store ∧ IGeom T g.1.x g'.1.x ∧ g'.1.φ ≤ g.1.φ ∧ g'.1.fe = g.1.fe ∧
-    g'.1.lim = g.1.lim ∧ (RepAt T cap σ.core → RepAt T cap σ'.core)
-  grows_refl σ g := ⟨Store.Ext.refl _, IGeom.refl T _, Nat.le_refl _, rfl, rfl, id⟩
-  grows_trans h1 h2 := ⟨h1.1.trans h2.1, IGeom.trans T h1.2.1 h2.2.1, Nat.le_trans h2.2.2.1 h1.2.2.1,
-    h2.2.2.2.1.trans h1.2.2.2.1, h2.2.2.2.2.1.trans h1.2.2.2.2.1, fun r => h2.2.2.2.2.2 (h1.2.2.2.2.2 r)⟩
-  live_grows hg hl := ⟨hl.1.ext hg.1, hg.2.2.2.2.2 hl.2⟩
-  dec_grows hg hd := ConLecheX86.Link.isSome_decodeE_ext hg.1 hd
-  lo_grows _ _ _ _ _ hg hlo := by
-    show _ ≤ _
-    rw [hg.2.2.2.2.1]; exact hlo
-  live_lt hl := by
-    obtain ⟨fe, x, hr, _⟩ := hl.2
-    exact (hf.hdr fe x _ _ hr hl.1).1
-  fv _ g := g.1.fe
-  fv_core _ _ _ _ hg := hg.2.2.2.1
-  hlb := hlb
-  harea S B d σ g _ := by
-    refine ⟨g.1.x.hs, g.2.1, fun h => by rw [g.2.2.1]; exact h.2.1, fun P R j ea hP hj hjb hea => ?_⟩
-    have h1 := entails_trans hP (sepConj_mono_left (entails_trans (ccvW_cells T S B d σ.core g.1)
-      (ccvCells_h T S B d g.1)))
-    rw [sepConj_assoc] at h1
-    have := ConLecheX86.Prove.Store.MemRd.of_words32_in (ea := ea) (off := 4 * j) h1 (by subst hea; bv_omega)
-      (by omega) (by omega)
-    rwa [show 4 * j / 4 = j by omega] at this
-  hdr S B d σ g h hle _ := by
-    classical
-    have hl := hle.1
-    obtain ⟨fe0, x0, hr0, hl0⟩ := hl.2
-    have hb := hf.hdr fe0 x0 _ _ hr0 hl.1
-    have hrd : RdOK B (8 * cap) → RdOK (B + BitVec.ofNat 64 (8 * h)) 8 := fun ha =>
-      ha.sub _ _ (off_hdr (hl0 ▸ hb.2.1))
-    by_cases hq : KRep T.V g.1.fe g.1.x σ.core
-    · have hb' := hf.hdr _ _ _ _ hq hl.1
-      refine ⟨g.1.x.img.ws.getD h 0#64, hb'.2.2, fun ha => hrd ha.1, fun P R hP => ?_⟩
-      have h1 := entails_trans hP (sepConj_mono_left (entails_trans (ccvW_cells T S B d σ.core g.1)
-        (ccvCells_arena T S B d g.1)))
-      rw [sepConj_assoc, WordList.words_cell B _ h hb'.2.1, sepConj_assoc] at h1
-      exact MemRd.of_pts64 h1
-    · refine ⟨x0.img.ws.getD h 0#64, hb.2.2, fun ha => hrd ha.1, fun P R hP m hm => ?_⟩
-      exact absurd (sat_pure (Satisfies.mono hP hm)).1 hq
-  nflag S B d σ g n hln _ := by
-    classical
-    have hl := hln.1
-    obtain ⟨fe0, x0, hr0, hl0⟩ := hl.2
-    have hb := hf.nflag fe0 x0 _ _ hr0 hln.2
-    have hrd : RdOK B (8 * cap) → RdOK (B + BitVec.ofNat 64 (8 * n + 16)) 8 := fun ha =>
-      ha.sub _ _ (off_nflag (hl0 ▸ hb.1))
-    by_cases hq : KRep T.V g.1.fe g.1.x σ.core
-    · have hb' := hf.nflag _ _ _ _ hq hln.2
-      refine ⟨g.1.x.img.ws.getD (n + 2) 0#64, hb'.2, fun ha => hrd ha.1, fun P R hP => ?_⟩
-      have h1 := entails_trans hP (sepConj_mono_left (entails_trans (ccvW_cells T S B d σ.core g.1)
-        (ccvCells_arena T S B d g.1)))
-      rw [sepConj_assoc] at h1
-      have := MemRd.of_words64_word (w := .W8) (o := 4) (j := n + 2) h1 (by decide) (lt_nflag hb'.1)
-      rw [addr_nflag] at this
-      exact this
-    · obtain ⟨w, hw⟩ := g.2.2.2 n
-      refine ⟨w, hw, fun ha => hrd ha.1, fun P R hP m hm => ?_⟩
-      exact absurd (sat_pure (Satisfies.mono hP hm)).1 hq
-  LpsL _ _ d L lps := CcvLps d L lps
-  lps_cnt S B d σ g L lps P R hL hP := by
-    obtain ⟨l, hLe, hl, hc⟩ := lps_word hL.1 hL.2
-    have h1 := entails_trans hP (sepConj_mono_left (entails_trans (ccvW_cells T S B d σ.core g.1)
-      (ccvCells_blk T S B d g.1)))
-    rw [sepConj_assoc] at h1
-    have := MemRd.of_words64RO_word (w := .W32) (o := 0) (j := l) h1 (by decide) hl
-    rw [lo32_ofNat hc, show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.add_zero, ← hLe] at this
-    exact this
-  lps_rd S B d L lps hL ha := by
-    obtain ⟨l, hLe, hl, _⟩ := lps_word hL.1 hL.2
-    rw [hLe]
-    exact ha.2.2.sub _ _ (by omega)
-  lps_len S B d L lps hL := by
-    obtain ⟨l, _, _, hc⟩ := lps_word hL.1 hL.2
-    rw [← hc]; exact Nat.mod_lt _ (by decide)
 
 end Inst
 

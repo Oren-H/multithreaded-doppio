@@ -225,8 +225,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : F7.KArgs T.V FieldA) (R : S
   have hsw' : WrOK s.regs.rsp.toBitVec 80 := by rw [hsp]; exact hsw
   have hrdF' : RdOK s.regs.rbx.toBitVec (4 * x.a.fvs.length) := by rw [← hF]; exact hrdF
   have haccj := hacc.of_geom hgeo
-  have hBw : WrOK s.regs.r15.toBitVec (4 * xj.img.us.length) := by rw [← hB]; exact haccj.1.2.1
-  have hBr : RdOK s.regs.r15.toBitVec (4 * xj.img.us.length) := X86WP.RdOK.of_wr hBw
+  have hBw : RdOK s.regs.r15.toBitVec (4 * xj.img.us.length) := by rw [← hB]; exact haccj.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * xj.img.us.length) := hBw
   simp only [FrameL, kcells_eqB]
   rw [show (X86WP.Heap.pointsToWords32 x.B xj.img.us) = (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec xj.img.us) by rw [hB],
     show XC T x = (IbList s.regs.rbx.toBitVec (u32s x.a.fvs) ∗ IbList x.a.X (u32s x.a.idx)) by simp only [XC]; rw [hF]]
@@ -258,7 +258,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : F7.KArgs T.V FieldA) (R : S
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hlive
     have htag : (xj.img.us.getD fv 0#32).toNat % 256 = Store.tagOf (.e v) := ConLecheX86.F2.Prove.F11.viewE_tag hrep.1.arena hv
     have hv' : (@IndCtx.store RState T.I σj).viewE? fv = some v := by rw [T.store_eq]; exact hv
-    xrun hk
+    xstep 4
     ·
       rename_i hne
       rw [hrdi] at hne
@@ -652,28 +652,5 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k)
 end Regions
 
 /-! ## The theorem -/
-
-/-- **`ib_field_sorts` meets `fieldSortsG T nd`** (`fieldSortsG T nd` at the plain tower) on every host that holds
-its code, at every placement `k`, when the code at its six callees meets their contracts (need `c`, `80 + c ≤ nd`). -/
-theorem ib_field_sorts_meets [XHost] (T : TierI) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_field_sorts k)
-    (c nd : Nat) (hnd : 80 + c ≤ nd)
-    (hin : (F7.inferC T.V T.K knotFuel).Meets 0 (Kraken.Labels.label! "infer"))
-    (hes : (ensureSortKC T c).Meets 0 (Kraken.Labels.label! "ensure_sort"))
-    (hlq : (lvlLeqK T c).Meets 0 (Kraken.Labels.label! "lvl_leq"))
-    (hlz : (mkLZeroK T c).Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
-    (hle : (lvlEquivK T c).Meets 0 (Kraken.Labels.label! "lvl_equiv"))
-    (hlh : (lpsHasK T c).Meets 0 (Kraken.Labels.label! "lps_has")) :
-    (fieldSortsG T nd).Meets 0 (Kraken.Labels.label! "ib_field_sorts") := by
-  rw [← ConLecheX86.F2.Prove.F11.Leaf.FieldSortsCode.code_eq_text] at hk
-  intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
-  obtain ⟨hal, hdf, _⟩ := hcall
-  simp only [BitVec.ofNat_eq_ofNat, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
-  exact (cuts2 T c nd x R ra t).runs_label (fun
-    | .entry => r_entry T c nd hk hnd x R ra t
-    | .loop σj xj φj => r_loop T c nd hk x R ra t σj xj φj
-    | .ty σj xj φj fv a w16 => r_ty T c nd hk hin hes hlq hle hlz hlh x R ra t σj xj φj fv a w16) .entry rfl
-    ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
 end ConLecheX86.F2.Prove.F11.Leaf.FieldSorts

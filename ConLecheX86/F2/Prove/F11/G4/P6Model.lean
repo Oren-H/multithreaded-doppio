@@ -5,7 +5,6 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.G4.P6Model
-
 open ConLecheX86.Model
 open_if_ns ConLecheX86.Model.Store
 open ConLecheX86.Model.Ind

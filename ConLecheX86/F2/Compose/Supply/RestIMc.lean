@@ -1,16 +1,11 @@
 import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Compose.Bridge.KnotArmsInferWM
 import ConLecheX86.F2.Compose.Values.F9PinsGeoMClosed
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.Bridge.KnotArmsDefeq
-import ConLecheX86.Compose.Bridge.MakerK
-import ConLecheX86.Compose.Bridge.KnotArmsPc
-import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.Compose.TierF11
-import ConLecheX86.Compose.Bridge.B11Gen
-import ConLecheX86.Prove.F10.ResetIds
-import ConLecheX86.Prove.F10.Mk0
+import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.Compose.LinkF8.LeqvRelB
 import ConLecheX86.Prove.Lvl.Subst
 import ConLecheX86.Compose.Values.ArmsGeo
@@ -98,8 +93,8 @@ variable [XHost]
   (defeq_bridge : ∀ (P : MapAt) (n : Nat), DefeqAt P n →
     (ConLecheX86.F2.Prove.F9.Arms.defeqCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "defeq"))
   {k_zero : Nat}
-  (h_zero : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k_zero)
-  (st_mk_lzero_closed : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k →
+  (h_zero : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero k_zero)
+  (st_mk_lzero_closed : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero k →
     ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
   (mkLZero_bridge : ∀ (P : MapAt) (n : Nat),
     ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero") →
@@ -129,7 +124,7 @@ variable [XHost]
   (hk : XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k)
   (hkG : XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG)
   (hkS : XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS)
-  (hkS0 : XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 kS0)
+  (hkS0 : XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0)
   (hkSA : XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA)
   (hkTG : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG)
   (hkDTG : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG)
@@ -140,7 +135,7 @@ variable [XHost]
     XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k →
     XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
     XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS →
-    XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 kS0 →
+    XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0 →
     XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA →
     XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
     XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG →

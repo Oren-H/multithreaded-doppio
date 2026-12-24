@@ -11,7 +11,7 @@ open ConLecheX86.Prove.F11
 
 namespace ConLecheX86.Prove.F11.NestSt.Accept
 
-open ConLecheX86.Prove.F11.Nest (KeyRO KChain NsCells NsAcc nsOut NfsChain GrpRO)
+open ConLecheX86.Prove.F11.Nest (KeyRO KChain NsCells NsAcc NfsChain GrpRO)
 
 variable (T : TierI) [XHost]
 

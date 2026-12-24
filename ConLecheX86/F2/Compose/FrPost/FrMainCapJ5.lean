@@ -18,7 +18,7 @@ namespace ConLecheX86.F2.Compose.FrPost.FrMainCapJ5
 
 /-- **The pinned table run over `runStepsF2` grows the store**: its store is well formed and `Kept.Grows` the
 entry's. -/
-theorem run_grows {st : ConLecheX86.Model.Store} {r : ConLecheX86.Model.Builtin.BiSt} (hwf : st.WF)
+theorem run_grows {st : ConLecheX86.Model.Store} {r : ConLecheX86.Model.Builtin.BiSt} (hctx : st.ctx = []) (hwf : st.WF)
     (hr : ConLecheX86.Model.Builtin.runStepsF2 ConLecheX86.Model.Builtin.biStrs ConLecheX86.Model.Builtin.biSteps
       ⟨st, ConLecheX86.Model.Builtin.emptyH, []⟩ = some r) :
     r.st.WF ∧ ConLecheX86.Link.Kept.Grows st r.st := by
@@ -26,7 +26,7 @@ theorem run_grows {st : ConLecheX86.Model.Store} {r : ConLecheX86.Model.Builtin.
   simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq] at hT
   obtain ⟨g, hg, -⟩ := hT
   have h := ConLecheX86.Link.runSteps_specF2 (r := ⟨st, ConLecheX86.Model.Builtin.emptyH, []⟩)
-    (g := ⟨ConLecheX86.Link.emptyG, []⟩) hwf
+    (g := ⟨ConLecheX86.Link.emptyG, []⟩) hctx hwf
     (ConLecheX86.Link.rel_empty st) (by simp [ConLecheX86.Link.FRel]) hr hg
   exact ⟨h.1, h.2.1⟩
 
@@ -53,7 +53,7 @@ theorem cap_of_frontG {room : ConLecheX86.Model.Parse.Room} {preB : List (BitVec
       ⟨ConLecheX86.Model.Store.empty2 (mapOf a).arenaLimit, ConLecheX86.Model.Builtin.emptyH, []⟩ = some g.rN := by
     rw [hm] at hrun
     exact hrun
-  have g1 := run_grows hwf0 hrun'
+  have g1 := run_grows rfl hwf0 hrun'
   exact (g1.2.trans (hG g1.1)).ext.cap
 
 /-- **The return store's cap at the block's ghost** is the map's arena limit. -/

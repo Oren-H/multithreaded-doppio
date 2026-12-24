@@ -53,7 +53,7 @@ theorem low_off {n : Nat} (h3 : 3 ≤ n) (h8 : n ≤ 8) :
   exact h n (by omega) h3
 
 /-- The state between two lines with another pair of images of names and no image of the last one. -/
-theorem LoopRegs.half {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LoopRegs.half {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s : MachineData}
     (h : LoopRegs LG room dc x t k p q g s) (a : BitVec 64) (o : BitVec 32) :
     LoopRegs LG room dc x t k p q (gNorm { g with nimg := a, pimg := 0#64, noff := o }) s := by
@@ -65,7 +65,7 @@ theorem LoopRegs.half {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 →
     ⟨NameSt.reset _, fun h0 => absurd rfl h0, h20.num, h20.nam, h20.lst, h20.lim, h20.bare⟩⟩, hb, hr, hP⟩
 
 set_option maxHeartbeats 4000000 in
-theorem nr_rdv {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_rdv {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g : Rd) (hcn : LoopCnt x j q g) {T : MachineState → Prop} (hgen : GenN LG room dc x R ra t j p q T) :
     (ncuts LG room dc x R ra t j p q g).Region (fun st => Runs st.pc st.data T) .rdv := by
@@ -87,7 +87,7 @@ theorem nr_rdv {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → B
     show x.base + BitVec.ofNat 64 (off x.ls j + (6 + n)) - (x.base + BitVec.ofNat 64 (off x.ls j + 6)) = _
     rw [← Nat.add_assoc, ← BitVec.ofNat_add_ofNat]
     generalize BitVec.ofNat 64 (off x.ls j + 6) = a; generalize BitVec.ofNat 64 n = b; bv_omega
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have t1 : WrOK (s.regs.r14.toBitVec + 2424848#64) 4 := rdTab_wr hwT 2424848 4 (by decide) (by decide)
   have t2 : WrOK (s.regs.r14.toBitVec + 2424832#64) 8 := rdTab_wr hwT 2424832 8 (by decide) (by decide)
   have t3 : WrOK (s.regs.r14.toBitVec + 2424840#64) 8 := rdTab_wr hwT 2424840 8 (by decide) (by decide)

@@ -7,7 +7,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt declTag quotCode)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt declTag quotCode)
 open X86WP (MemRd)
 
 namespace ConLecheX86.Prove.F9.Arms
@@ -54,7 +54,7 @@ def RecLiveOf {C : CoreI} (LiveH : DS C → Handle → Prop) (σ : DS C) : DeclH
       (LiveH σ cv.type ∧ ((C.store σ.core).decodeE cv.type).isSome)
   | .indDecl .. => True
 
-/-- **The arms' view of the machine** (see the module doc). -/
+/-- **The arms' view of the machine**. -/
 structure ArmsI [XHost] where
   C : CoreI
   K : ColdI C
@@ -103,7 +103,7 @@ structure ArmsI [XHost] where
   /-- READ: the count word of such a list (check_constant_val's `movl (%rbp), %esi`), from the cells -/
   lps_cnt : ∀ S B d σ g L lps (R : SepProp), LpsL S B d L lps →
     MemRd (Satisfies ((DeclCells S d ∗ V S B σ g) ∗ R)) L .W32 (BitVec.ofNat 32 lps.length)
-  lps_rd : ∀ S B d L lps, LpsL S B d L lps → Acc S B → DeclAcc S d → RdOK L 4
+  lps_rd : ∀ S B d L lps, LpsL S B d L lps → Acc S B → DeclRd S d → RdOK L 4
   lps_len : ∀ S B d L lps, LpsL S B d L lps → lps.length < 2 ^ 32
   /-- a BLOCK list of a DECL record is such a list (the arms compute `L = S_BLOCK_BASE + 8 l` from `w1 >> 32`) -/
   lps_at : ∀ S B d l lps, ConLecheX86.Prove.F9.Decl.DeclShape d → LpsAt d.bw d.top l lps →
@@ -162,45 +162,6 @@ def RecLive (σ : DS A.C) : DeclH → Prop
   | .quotDecl _ cv => CVLive A σ cv
   | .indDecl .. => True
 
-theorem recLive_mono {σ σ' : DS A.C} (hl : ∀ h, A.LiveH σ h → A.LiveH σ' h)
-    (hd : ∀ h, ((A.C.store σ.core).decodeE h).isSome → ((A.C.store σ'.core).decodeE h).isSome)
-    (hn : ∀ h, (∃ v, (A.C.store σ.core).node? h = some (.n v)) → ∃ v, (A.C.store σ'.core).node? h = some (.n v)) :
-    ∀ {r : DeclH}, RecLive A σ r → RecLive A σ' r
-  | .defnDecl .., ⟨⟨⟨a, a'⟩, b, b'⟩, c, e⟩ => ⟨⟨⟨hl _ a, hn _ a'⟩, hl _ b, hd _ b'⟩, hl _ c, hd _ e⟩
-  | .thmDecl .., ⟨⟨⟨a, a'⟩, b, b'⟩, c, e⟩ => ⟨⟨⟨hl _ a, hn _ a'⟩, hl _ b, hd _ b'⟩, hl _ c, hd _ e⟩
-  | .opaqueDecl .., ⟨⟨⟨a, a'⟩, b, b'⟩, c, e⟩ => ⟨⟨⟨hl _ a, hn _ a'⟩, hl _ b, hd _ b'⟩, hl _ c, hd _ e⟩
-  | .axiomDecl .., ⟨⟨a, a'⟩, b, b'⟩ => ⟨⟨hl _ a, hn _ a'⟩, hl _ b, hd _ b'⟩
-  | .quotDecl .., ⟨⟨a, a'⟩, b, b'⟩ => ⟨⟨hl _ a, hn _ a'⟩, hl _ b, hd _ b'⟩
-  | .indDecl .., _ => trivial
-
-/-- `RecLive` is `RecLiveOf` at the view's liveness (by cases). -/
-theorem recLive_iff {σ : DS A.C} : ∀ {r : DeclH}, RecLive A σ r ↔ RecLiveOf A.LiveH σ r
-  | .defnDecl .. => Iff.rfl
-  | .thmDecl .. => Iff.rfl
-  | .opaqueDecl .. => Iff.rfl
-  | .axiomDecl .. => Iff.rfl
-  | .quotDecl .. => Iff.rfl
-  | .indDecl .. => Iff.rfl
-
-theorem rl_live {σ : DS A.C} {r : DeclH} (h : A.RL σ r) : RecLive A σ r := (recLive_iff A).2 (A.rl_rec h)
-
-omit [XHost] in
-/-- A constant value decodes only if its lps names decode (`decCV` = name, `decNs lps`, type). -/
-theorem decCV_lps {st : Store} {cv : CValH} (h : (st.decCV cv).isSome) : (st.decNs cv.lps).isSome := by
-  unfold Store.decCV at h
-  cases hn : st.decNs cv.lps with
-  | none => cases st.decodeN cv.name <;> simp_all
-  | some _ => rfl
-
-omit [XHost] in
-/-- A decoding record of a constant kind: its lps names decode (the arms: `decD_lps (A.rl_dec hRL) <case>`). -/
-theorem decD_lps {st : Store} {r : DeclH} {cv : CValH} (h : (st.decD r).isSome)
-    (hr : r = .axiomDecl cv ∨ (∃ v hh, r = .defnDecl cv v hh) ∨ (∃ v, r = .thmDecl cv v) ∨
-      (∃ v, r = .opaqueDecl cv v) ∨ (∃ q, r = .quotDecl q cv)) : (st.decNs cv.lps).isSome := by
-  apply decCV_lps
-  rcases hr with rfl | ⟨v, hh, rfl⟩ | ⟨v, rfl⟩ | ⟨v, rfl⟩ | ⟨q, rfl⟩ <;>
-    cases hc : st.decCV cv <;> simp_all [Store.decD]
-
 /-- A call keeps a live name node (`live_grows`, `name_grows`). -/
 theorem LiveN.grows {σ σ' : DS A.C} {g g' : A.G} {h : Handle} (hg : A.Grows σ g σ' g') (hh : LiveN A σ h) :
     LiveN A σ' h := ⟨A.live_grows hg hh.1, A.name_grows hg hh.2⟩
@@ -229,9 +190,14 @@ def ArmsI.toIface : ConLecheX86.Prove.F9.Decl.Iface where
   tag_byte _ _ _ h := ConLecheX86.Prove.F1.Decl.DeclAt.tag h
   Acc := A.Acc
   basis_stable := A.basis_stable
-  Live := A.RL
+  Live := fun σ _ r => A.RL σ r
   live_kind := A.rl_kind
   Grows := A.Grows
+  cur := fun _ => 0
+  CurOK := fun _ _ => True
+  cur_lt _ _ _ := Nat.two_pow_pos 32
+  cur_grows _ _ _ _ _ _ _ := trivial
+  cur_gate _ _ _ _ := rfl
   LoOK := A.LoOK
   lo_grows := A.lo_grows
   Inv := A.Inv
@@ -266,7 +232,7 @@ def amC {α β : Type} (sig : ASig A α β) (m : AArgs A α → Except Exit (β 
   post x t s := ∃∗ v : β, ∃∗ p : DS A.C × A.G, ⌜m x = .ok (v, p.1) ∧ sig.res v p.1 s ∧ A.Grows x.σ x.g p.1 p.2⌝ ∗
     (ACells A x.S x.B x.d p.1 p.2 ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat))
   ends _ t a s := GiveUpAt t a s
-  acc x t := (A.Acc x.S x.B ∧ DeclAcc x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec
+  acc x t := (A.Acc x.S x.B ∧ DeclRd x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec
 
 /-! ## Return registers -/
 
@@ -278,10 +244,6 @@ def resZ {σ' : Type} (b : Bool) (_ : σ') (s : MachineData) : Prop :=
 /-- A 64-bit nonzero answer (env_find: `testq %rax, %rax`). -/
 def resNZ {σ' : Type} (b : Bool) (_ : σ') (s : MachineData) : Prop :=
   (s.regs.rax.toBitVec ≠ 0#64) ↔ b = true
-
-/-- A handle answer: `rax` is the handle (zero-extended), live in the new state. -/
-def resH (v : Handle) (σ' : DS A.C) (s : MachineData) : Prop :=
-  s.regs.rax.toBitVec.toNat = v ∧ A.LiveH σ' v
 
 /-- A level answer: `rax` is the handle (zero-extended), a live level node in the new state. -/
 def resHL (v : Handle) (σ' : DS A.C) (s : MachineData) : Prop :=
@@ -312,34 +274,9 @@ abbrev stO (σ : DS A.C) : Store := A.C.store σ.core
 /-- The environment view of a call (the layout's, `fv`). -/
 abbrev fvx {α : Type} (x : AArgs A α) : EnvV := A.fv x.σ x.g
 
-structure CvL where
-  cv : CValH
-  L : BitVec 64
-
-/-- `(rdi n, rsi L, rdx t)`: the name, the lps list at `L`, the type; all live; the lps names decode. -/
-def regsNLT (x : AArgs A CvL) (t : MachineData) : Prop :=
-  t.regs.rdi.toBitVec.toNat = x.a.cv.name ∧ t.regs.rsi.toBitVec = x.a.L ∧
-    t.regs.rdx.toBitVec.toNat = x.a.cv.type ∧ A.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ CVLive A x.σ x.a.cv ∧
-    ((A.C.store x.σ.core).decNs x.a.cv.lps).isSome
-
-/-- `(rdi q, rsi n, rdx L, rcx t)` (quot_pin_hit, quot_form_ok). -/
-def regsQNLT (x : AArgs A (QuotKind × CvL)) (t : MachineData) : Prop :=
-  t.regs.rdi.toBitVec.toNat = quotCode x.a.1 ∧ t.regs.rsi.toBitVec.toNat = x.a.2.cv.name ∧
-    t.regs.rdx.toBitVec = x.a.2.L ∧ t.regs.rcx.toBitVec.toNat = x.a.2.cv.type ∧
-    A.LpsL x.S x.B x.d x.a.2.L x.a.2.cv.lps ∧ CVLive A x.σ x.a.2.cv ∧
-    ((A.C.store x.σ.core).decNs x.a.2.cv.lps).isSome
-
-/-- One handle in `rdi`, live. -/
-def regsH (x : AArgs A Handle) (t : MachineData) : Prop :=
-  t.regs.rdi.toBitVec.toNat = x.a ∧ A.LiveH x.σ x.a
-
 /-- One NAME handle in `rdi`, live (env_find's argument). -/
 def regsHN (x : AArgs A Handle) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec.toNat = x.a ∧ LiveN A x.σ x.a
-
-/-- One EXPRESSION handle in `rdi`, live (cv_resolve's argument). -/
-def regsHE (x : AArgs A Handle) (t : MachineData) : Prop :=
-  t.regs.rdi.toBitVec.toNat = x.a ∧ LiveE A x.σ x.a
 
 /-- A record argument: DECL record `k` decodes to `r`, its handles live. -/
 structure RecK where
@@ -353,10 +290,6 @@ def RecOK (d : DeclImg) (σ : DS A.C) (x : RecK) : Prop :=
 /-- `rdi = k` (a u32 record index: nat_op_certify, div_mod_pin, reduce_pin). -/
 def regsK (x : AArgs A RecK) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = BitVec.ofNat 64 x.a.k ∧ x.a.k < 2 ^ 32 ∧ RecOK A x.d x.σ x.a
-
-/-- `rdi = D = S_DECL_BASE + 32 k`. -/
-def regsD (x : AArgs A RecK) (t : MachineData) : Prop :=
-  t.regs.rdi.toBitVec = x.d.db + BitVec.ofNat 64 (32 * x.a.k) ∧ x.a.k < 2 ^ 32 ∧ RecOK A x.d x.σ x.a
 
 /-- The stack bytes an unguarded callee of the arms may use below its `rsp` (every callee's `need` is at most this:
 a callee that needs less meets the contract with this bound too). -/
@@ -374,81 +307,12 @@ def envFindC : Contract (AArgs A Handle) :=
   amC A { regs := regsHN A, res := resNZ, need := calleeNeed }
     (fun x => .ok (((fvx A x).findV (stO A x.σ) x.a).isSome, x.σ))
 
-/-- `lit_shape_ok(rdi n, rsi L, rdx t) -> eax`: `litShapeOkH`. -/
-def litShapeC : Contract (AArgs A CvL) :=
-  amC A { regs := regsNLT A, res := resZ, need := calleeNeed }
-    (fun x => pureChk (A.K.litShapeOkH (stO A x.σ) (fvx A x).wk x.a.cv) x.σ)
-
-/-- `lps_nodup(rdi L + 4, rsi c) -> eax`: `nodupH` of the list's handles. -/
-def lpsNodupC : Contract (AArgs A CvL) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec = x.a.L + 4#64 ∧
-        t.regs.rsi.toBitVec.toNat = x.a.cv.lps.length ∧ A.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ CVLive A x.σ x.a.cv
-      res := resZ, need := calleeNeed }
-    (fun x => .ok (A.K.nodupH x.a.cv.lps, x.σ))
-
-/-- `has_loose_bvar_in(rdi 0, rsi 2^32 - 1, rdx t) -> eax`: the walk `hlb` at a saturated range. -/
-def hlbC : Contract (AArgs A Handle) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec = 0#64 ∧ t.regs.rsi.toBitVec = 4294967295#64 ∧
-        t.regs.rdx.toBitVec.toNat = x.a ∧ LiveE A x.σ x.a
-      res := resZ, need := calleeNeed }
-    (fun x => .ok (A.hlb (stO A x.σ) x.a, x.σ))
-
-/-- The arguments of `all_lparams_defined(rdi L, rsi e)`: the lps list at `L`, the term. -/
-structure LpsE where
-  lps : List Handle
-  L : BitVec 64
-  e : Handle
-
-/-- `all_lparams_defined(rdi L, rsi e) -> eax`: `allLPDefinedH`. -/
-def allLPC : Contract (AArgs A LpsE) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec = x.a.L ∧
-        t.regs.rsi.toBitVec.toNat = x.a.e ∧ A.LpsL x.S x.B x.d x.a.L x.a.lps ∧ LiveE A x.σ x.a.e
-      res := resZ, need := calleeNeed }
-    (fun x => pureChk (A.K.allLPDefinedH (stO A x.σ) x.a.lps x.a.e) x.σ)
-
-/-- `cv_resolve(rdi e)`: `resolveAt` at the view, on the core's state. -/
-def resolveC : Contract (AArgs A Handle) :=
-  amC A { regs := regsHE A, res := resU, need := calleeNeed }
-    (fun x => liftC A.C (resolveAt A.C A.K (fvx A x) x.a) x.σ)
-
-def inferC : Contract (AArgs A Handle) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a ∧ t.regs.rsi.toBitVec = 0#64 ∧
-        t.regs.rdx.toBitVec = 0#64 ∧ LiveE A x.σ x.a
-      res := resHE A, need := 0 }
-    (fun x => liftC A.C (A.C.infer (fvx A x) 0 x.a) x.σ)
-
 /-- `ensure_sort(rdi e, rsi 0) -> rax`: `C.ensureSort`. -/
 def ensureSortC : Contract (AArgs A Handle) :=
   amC A
     { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a ∧ t.regs.rsi.toBitVec = 0#64 ∧ LiveE A x.σ x.a
       res := resHL A, need := calleeNeed }
     (fun x => liftC A.C (A.C.ensureSort (fvx A x) 0 x.a) x.σ)
-
-def defeqC : Contract (AArgs A (Handle × Handle)) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.1 ∧ t.regs.rsi.toBitVec.toNat = x.a.2 ∧
-        t.regs.rdx.toBitVec = 0#64 ∧ LiveE A x.σ x.a.1 ∧ LiveE A x.σ x.a.2
-      res := resZ, need := 0 }
-    (fun x => liftC A.C (A.C.defeq (fvx A x) 0 x.a.1 x.a.2) x.σ)
-
-/-- `st_mk_lzero() -> rax`: `mkLZero` of the store. -/
-def mkLZeroC : Contract (AArgs A Unit) :=
-  amC A { regs := fun _ _ => True, res := resHL A, need := calleeNeed }
-    (fun x => match (stO A x.σ).mkLZero with
-      | none => .error .exhausted
-      | some (z, st') => .ok (z, { x.σ with core := A.C.withStore x.σ.core st' }))
-
-/-- `lvl_equiv(rdi u, rsi v) -> eax 0/1/2`: `C.isEquivL`. -/
-def lvlEquivC : Contract (AArgs A (Handle × Handle)) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.1 ∧ t.regs.rsi.toBitVec.toNat = x.a.2 ∧
-        LiveL A x.σ x.a.1 ∧ LiveL A x.σ x.a.2
-      res := res012, need := calleeNeed }
-    (fun x => liftC A.C (A.C.isEquivL x.a.1 x.a.2) x.σ)
 
 def natOpC : Contract (AArgs A RecK) :=
   amC A
@@ -457,15 +321,6 @@ def natOpC : Contract (AArgs A RecK) :=
       res := resU, need := calleeNeed }
     (fun x => match defnCI x.a.r with
       | some ci => liftC A.C (A.K.natOpArmH (fvx A x).wk (fvx A x) ci) x.σ
-      | none => .error .exhausted)
-
-def divModC : Contract (AArgs A RecK) :=
-  amC A
-    { regs := fun x t => regsK A x t ∧
-        ∃ cv v h, x.a.r = .defnDecl cv v h ∧ natDivModNamesH (fvx A x).wk cv.name = true
-      res := resU, need := calleeNeed }
-    (fun x => match defnCI x.a.r with
-      | some ci => pinC A.C (A.K.divModPinH x.σ.pins x.σ.pst x.σ.inl (fvx A x).wk (fvx A x) ci) x.σ
       | none => .error .exhausted)
 
 /-- `reduce_pin(rdi k)`: `reducePinH` on the opaque record `k` (as an axiom record, with its value), whose name
@@ -479,313 +334,17 @@ def reducePinC : Contract (AArgs A RecK) :=
       | .opaqueDecl cv v => liftC A.C (A.K.reducePinH (fvx A x).wk (fvx A x) (.axiomInfo cv) v) x.σ
       | _ => .error .exhausted)
 
-/-- The record an install pushes: `defn` as `defnInfo`, `thm` as `thmInfo`, `opaque` and `axiom` as `axiomInfo`. -/
-def installCI : DeclH → Option CInfoH
-  | .defnDecl cv v h => some (.defnInfo cv v h)
-  | .thmDecl cv _ => some (.thmInfo cv)
-  | .opaqueDecl cv _ => some (.axiomInfo cv)
-  | .axiomDecl cv => some (.axiomInfo cv)
-  | _ => none
-
-def InstallFresh (x : AArgs A RecK) : Prop :=
-  ∀ c : CInfoH, installCI x.a.r = some c → x.σ.env.declared (A.C.store x.σ.core) c.cv.name = false
-
-def installC (tag : Nat) : Contract (AArgs A RecK) :=
-  amC A { regs := fun x t => regsD A x t ∧ declTag x.a.r = tag ∧ InstallFresh A x ∧
-            ((A.C.store x.σ.core).decD x.a.r).isSome
-        , res := resU, need := calleeNeed }
-    (fun x => match installCI x.a.r with
-      | some ci => installH A.C ci x.σ
-      | none => .error .exhausted)
-
-structure QRec where
-  k : Nat
-  r : DeclH
-  q : QuotKind
-  cv : CValH
-
-/-- `env_install_quot(rdi D, esi q)`: `quotAtH` then `installBasisH`. Its pre carries the three
-facts `quot_arm` has established before the call. -/
-def installQuotC : Contract (AArgs A QRec) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec = x.d.db + BitVec.ofNat 64 (32 * x.a.k) ∧ x.a.k < 2 ^ 32 ∧
-        RecOK A x.d x.σ ⟨x.a.k, x.a.r⟩ ∧ t.regs.rsi.toBitVec.toNat = quotCode x.a.q ∧
-        (x.a.r = .quotDecl x.a.q x.a.cv ∨ (x.a.q = .sound ∧ x.a.r = .axiomDecl x.a.cv)) ∧
-        A.K.quotPinHitH (stO A x.σ) x.a.q x.a.cv = some true ∧
-        A.K.quotPredsOkH (stO A x.σ) (fvx A x).wk (fvx A x) x.a.q = some true ∧
-        A.K.quotFormOkH (stO A x.σ) (fvx A x).wk (fvx A x) x.a.q x.a.cv = some true
-      res := resU, need := calleeNeed }
-    (fun x => match A.K.quotAtH (stO A x.σ) x.a.q x.a.cv with
-      | none => .error .exhausted
-      | some (c, st1) => installBasisH A.C c { x.σ with core := A.C.withStore x.σ.core st1 })
-
-/-- `std_axiom_ok(rdi n, rsi L, rdx t) -> eax`: `stdAxiomOkH` at the view. -/
-def stdAxC : Contract (AArgs A CvL) :=
-  amC A { regs := regsNLT A, res := resZ, need := calleeNeed }
-    (fun x => pureChk (A.K.stdAxiomOkH (stO A x.σ) (fvx A x).wk (fvx A x) x.a.cv) x.σ)
-
-/-- `trust_compiler_ok(rdi n, rsi L, rdx t) -> eax`: `trustCompilerOkH` at the view. -/
-def trustC : Contract (AArgs A CvL) :=
-  amC A { regs := regsNLT A, res := resZ, need := calleeNeed }
-    (fun x => pureChk (A.K.trustCompilerOkH (stO A x.σ) (fvx A x).wk (fvx A x) x.a.cv) x.σ)
-
-/-- `of_reduce_ax_ok(rdi n, rsi L, rdx t) -> eax`: `ofReduceAxOkH` at the view. -/
-def ofRedC : Contract (AArgs A CvL) :=
-  amC A { regs := regsNLT A, res := resZ, need := calleeNeed }
-    (fun x => pureChk (A.K.ofReduceAxOkH (stO A x.σ) (fvx A x).wk (fvx A x) x.a.cv) x.σ)
-
-/-- `quot_pin_hit(rdi q, rsi n, rdx L, rcx t) -> eax`: `quotPinHitH`. -/
-def quotPinC : Contract (AArgs A (QuotKind × CvL)) :=
-  amC A { regs := regsQNLT A, res := resZ, need := calleeNeed }
-    (fun x => pureChk (A.K.quotPinHitH (stO A x.σ) x.a.1 x.a.2.cv) x.σ)
-
-/-- `quot_preds_ok(rdi q) -> eax`: `quotPredsOkH` at the view. -/
-def quotPredsC : Contract (AArgs A QuotKind) :=
-  amC A { regs := fun x t => t.regs.rdi.toBitVec.toNat = quotCode x.a, res := resZ, need := calleeNeed }
-    (fun x => pureChk (A.K.quotPredsOkH (stO A x.σ) (fvx A x).wk (fvx A x) x.a) x.σ)
-
-/-- `quot_form_ok(rdi q, rsi n, rdx L, rcx t) -> eax`: `quotFormOkH` at the view. -/
-def quotFormC : Contract (AArgs A (QuotKind × CvL)) :=
-  amC A { regs := regsQNLT A, res := resZ, need := calleeNeed }
-    (fun x => pureChk (A.K.quotFormOkH (stO A x.σ) (fvx A x).wk (fvx A x) x.a.1 x.a.2.cv) x.σ)
-
 end Callees
 
 /-! ## The arms' own helpers, in the same form -/
 
 section Own
 
-/-- The arguments of `check_constant_val`: the common data, its lps list's address, the three allow flags
-(`rcx` bits 0, 1, 2). -/
-structure CcvArgs where
-  cv : CValH
-  L : BitVec 64
-  aO : Bool
-  aR : Bool
-  aS : Bool
-
-/-- `check_constant_val`'s own unguarded stack: four pushes and a pad (40 bytes), the call's return slot. -/
-def ccvNeed : Nat := 48 + calleeNeed
-
-/-- **`check_constant_val(rdi n, rsi L, rdx t, rcx f)`** = M4a's `checkConstantValAt` at the layout's view `fv`
-(the boundary view at the declaration level, `checkConstantValM`; an overlay view at F11), on the core's state. -/
-def ccvC : Contract (AArgs A CcvArgs) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.cv.name ∧
-        t.regs.rsi.toBitVec = x.a.L ∧ t.regs.rdx.toBitVec.toNat = x.a.cv.type ∧
-        t.regs.rcx.toBitVec.toNat = x.a.aO.toNat + 2 * x.a.aR.toNat + 4 * x.a.aS.toNat ∧
-        A.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ CVLive A x.σ x.a.cv ∧ ((A.C.store x.σ.core).decNs x.a.cv.lps).isSome
-      res := resU, need := ccvNeed }
-    (fun x => liftC A.C (checkConstantValAt A.C A.K (fvx A x) x.a.cv x.a.aO x.a.aR x.a.aS) x.σ)
-
-/-- The arguments of `value_check`: the common data, its lps list's address, the value. -/
-structure VcArgs where
-  cv : CValH
-  L : BitVec 64
-  v : Handle
-
-/-- `value_check`'s own unguarded stack: three pushes (24 bytes), the call's return slot. -/
-def vcNeed : Nat := 32 + calleeNeed
-
-/-- **`value_check(rdi L, rsi t, rdx v)`** = M4a's `valueM cv v` (the declaration level: the layout's view is the
-boundary view). -/
-def vcC : Contract (AArgs A VcArgs) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec = x.a.L ∧
-        t.regs.rsi.toBitVec.toNat = x.a.cv.type ∧ t.regs.rdx.toBitVec.toNat = x.a.v ∧
-        A.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ LiveE A x.σ x.a.cv.type ∧ LiveE A x.σ x.a.v
-      res := resU, need := vcNeed }
-    (fun x => valueM A.C A.K x.a.cv x.a.v x.σ)
-
-/-- `prop_check`'s own unguarded stack: one push, the call's return slot. -/
-def pcNeed : Nat := 16 + calleeNeed
-
-/-- **`prop_check(rdi t)`** = M4a's `propM cv` (it reads only `cv.type`). -/
-def pcC : Contract (AArgs A CValH) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.type ∧ LiveE A x.σ x.a.type
-      res := resU, need := pcNeed }
-    (fun x => propM A.C x.a x.σ)
-
-/-- `quot_arm`'s own unguarded stack (the arms' frame). -/
-def qaNeed : Nat := 48 + calleeNeed
-
-/-- **`quot_arm(rdi q, rsi k)`** = M4a's `quotM q cv` on DECL record `k` (a QUOT record of kind `q`, or the axiom
-record of `Quot.sound` with `q = sound`). -/
-def qaC : Contract (AArgs A QRec) :=
-  amC A
-    { regs := fun x t => t.regs.rdi.toBitVec.toNat = quotCode x.a.q ∧
-        t.regs.rsi.toBitVec = BitVec.ofNat 64 x.a.k ∧ x.a.k < 2 ^ 32 ∧ RecOK A x.d x.σ ⟨x.a.k, x.a.r⟩ ∧
-        (x.a.r = .quotDecl x.a.q x.a.cv ∨ (x.a.q = .sound ∧ x.a.r = .axiomDecl x.a.cv)) ∧
-        ((A.C.store x.σ.core).decNs x.a.cv.lps).isSome
-      res := resU, need := qaNeed }
-    (fun x => quotM A.C A.K x.a.q x.a.cv x.σ)
-
 abbrev armC (tag : Nat) := ConLecheX86.Prove.F9.Decl.kindC A.toIface (some tag)
 
 /-- The declaration level's views: the layout's view is the boundary view. -/
 def AtDecl : Prop := ∀ σ g, A.fv σ g = view σ
 
-/-- **The arm's own steps keep the declaration words** (`Store.decl`) — a side condition on `A`, in the style
-of `AtDecl`, discharged where the core is concrete.
-
-WHAT IT IS FOR. An install's caller owes `InstallFresh` (above), and what establishes it is
-`check_constant_val`'s rejection on an already-declared name — a fact at the ENTRY state, while the install runs
-some steps later. The carry needs two things: the env table does not move, which is `liftC_wk`, and the name words do not move, which is this. With both, the view's lookup is unchanged.
-
-WHY IT IS NOT A LAW OF `Grows`. An install IS a `Grows` step and it declares a name: `GrowsW` lets `env.consts` grow and `Store.Ext` says nothing about `decl`. So "undeclared stays
-undeclared" is refuted at the level of `Grows`, and the fact has to be named per step, as here. -/
-def KeepsDecl : Prop :=
-  (∀ (V : EnvV) (cv : CValH) (aO aR aS : Bool) (σ σ' : DS A.C) (u : Unit),
-      liftC A.C (checkConstantValAt A.C A.K V cv aO aR aS) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (cv : CValH) (v : Handle) (σ σ' : DS A.C) (u : Unit),
-      valueM A.C A.K cv v σ = .ok (u, σ') → (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (cv : CValH) (σ σ' : DS A.C) (u : Unit),
-      propM A.C cv σ = .ok (u, σ') → (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (wk : Wk) (V : EnvV) (ci : CInfoH) (σ σ' : DS A.C) (u : Unit),
-      liftC A.C (A.K.natOpArmH wk V ci) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (wk : Wk) (V : EnvV) (ci : CInfoH) (v : Handle) (σ σ' : DS A.C) (u : Unit),
-      liftC A.C (A.K.reducePinH wk V ci v) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (wk : Wk) (V : EnvV) (ci : CInfoH) (σ σ' : DS A.C) (u : Unit),
-      pinC A.C (A.K.divModPinH σ.pins σ.pst σ.inl wk V ci) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (wk : Wk) (V : EnvV) (ci : CInfoH) (σ σ' : DS A.C) (u : Unit),
-      liftC A.C (A.K.byteOpArmH wk V ci) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env) ∧
-  (∀ (wk : Wk) (V : EnvV) (ci : CInfoH) (σ σ' : DS A.C) (u : Unit),
-      pinC A.C (A.K.ofListGateH σ.pins σ.pst σ.inl wk V ci) σ = .ok (u, σ') →
-      (A.C.store σ'.core).decl = (A.C.store σ.core).decl ∧ σ'.env = σ.env)
-
 end Own
-
-theorem eqns_made : True := by
-  have := @HOK.eq_1
-  have := @HOK.eq_def
-  have := @flagNum.eq_1
-  have := @flagNum.eq_def
-  have := @NFlagOK.eq_1
-  have := @NFlagOK.eq_def
-  have := @rangeOf.eq_1
-  have := @rangeOf.eq_def
-  have := @HdrOK.eq_1
-  have := @HdrOK.eq_def
-  have := @ArmsI.P.eq_1
-  have := @ArmsI.P.eq_def
-  have := @ACells.eq_1
-  have := @ACells.eq_def
-  have := @CVLive.eq_1
-  have := @CVLive.eq_def
-  have := @RecLive.eq_1
-  have := @RecLive.eq_def
-  have := @ArmsI.toIface.eq_1
-  have := @ArmsI.toIface.eq_def
-  have := @amC.eq_1
-  have := @amC.eq_def
-  have := @resZ.eq_1
-  have := @resZ.eq_def
-  have := @resNZ.eq_1
-  have := @resNZ.eq_def
-  have := @resH.eq_1
-  have := @resH.eq_def
-  have := @res012.eq_1
-  have := @res012.eq_def
-  have := @resU.eq_1
-  have := @resU.eq_def
-  have := @pureChk.eq_1
-  have := @pureChk.eq_def
-  have := @stO.eq_1
-  have := @stO.eq_def
-  have := @fvx.eq_1
-  have := @fvx.eq_def
-  have := @regsNLT.eq_1
-  have := @regsNLT.eq_def
-  have := @regsQNLT.eq_1
-  have := @regsQNLT.eq_def
-  have := @regsH.eq_1
-  have := @regsH.eq_def
-  have := @regsHN.eq_1
-  have := @regsHN.eq_def
-  have := @regsHE.eq_1
-  have := @regsHE.eq_def
-  have := @RecOK.eq_1
-  have := @RecOK.eq_def
-  have := @regsK.eq_1
-  have := @regsK.eq_def
-  have := @regsD.eq_1
-  have := @regsD.eq_def
-  have := @calleeNeed.eq_1
-  have := @calleeNeed.eq_def
-  have := @defnCI.eq_1
-  have := @defnCI.eq_def
-  have := @envFindC.eq_1
-  have := @envFindC.eq_def
-  have := @litShapeC.eq_1
-  have := @litShapeC.eq_def
-  have := @lpsNodupC.eq_1
-  have := @lpsNodupC.eq_def
-  have := @hlbC.eq_1
-  have := @hlbC.eq_def
-  have := @allLPC.eq_1
-  have := @allLPC.eq_def
-  have := @resolveC.eq_1
-  have := @resolveC.eq_def
-  have := @inferC.eq_1
-  have := @inferC.eq_def
-  have := @ensureSortC.eq_1
-  have := @ensureSortC.eq_def
-  have := @defeqC.eq_1
-  have := @defeqC.eq_def
-  have := @mkLZeroC.eq_1
-  have := @mkLZeroC.eq_def
-  have := @lvlEquivC.eq_1
-  have := @lvlEquivC.eq_def
-  have := @natOpC.eq_1
-  have := @natOpC.eq_def
-  have := @divModC.eq_1
-  have := @divModC.eq_def
-  have := @reducePinC.eq_1
-  have := @reducePinC.eq_def
-  have := @installCI.eq_1
-  have := @installCI.eq_def
-  have := @installC.eq_1
-  have := @installC.eq_def
-  have := @installQuotC.eq_1
-  have := @installQuotC.eq_def
-  have := @stdAxC.eq_1
-  have := @stdAxC.eq_def
-  have := @trustC.eq_1
-  have := @trustC.eq_def
-  have := @ofRedC.eq_1
-  have := @ofRedC.eq_def
-  have := @quotPinC.eq_1
-  have := @quotPinC.eq_def
-  have := @quotPredsC.eq_1
-  have := @quotPredsC.eq_def
-  have := @quotFormC.eq_1
-  have := @quotFormC.eq_def
-  have := @ccvNeed.eq_1
-  have := @ccvNeed.eq_def
-  have := @ccvC.eq_1
-  have := @ccvC.eq_def
-  have := @vcNeed.eq_1
-  have := @vcNeed.eq_def
-  have := @vcC.eq_1
-  have := @vcC.eq_def
-  have := @pcNeed.eq_1
-  have := @pcNeed.eq_def
-  have := @pcC.eq_1
-  have := @pcC.eq_def
-  have := @qaNeed.eq_1
-  have := @qaNeed.eq_def
-  have := @qaC.eq_1
-  have := @qaC.eq_def
-  have := @armC.eq_1
-  have := @armC.eq_def
-  have := @AtDecl.eq_1
-  have := @AtDecl.eq_def
-  trivial
 
 end ConLecheX86.Prove.F9.Arms

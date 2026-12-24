@@ -1,12 +1,7 @@
 import ConLecheX86.F2.Prove.F11.Drv.PassMonoPL
-import ConLecheX86.Prove.F11.ExtKeep.NestLiveC
-import ConLecheX86.Prove.F11.ExtKeep.PosWalk
-import ConLecheX86.Prove.F11.NestN.NctxForms
-import ConLecheX86.Prove.F11.ExtKeep.NestAnchRead
 import ConLecheX86.F2.Prove.F11.ExtKeep.NestLiveClosed
 import ConLecheX86.F2.Prove.F11.ExtKeep.NestLivePos
 import ConLecheX86.F2.Prove.F11.ExtKeep.NestAnch
-import ConLecheX86.F2.Pilot.NatAdd
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.BlockFold
 import ConLecheX86.F2.Prove.Env.BlockLit
@@ -75,11 +70,8 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
-import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.PutView
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Store.Acc2
@@ -100,6 +92,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Model2.Copy2
+import ConLecheX86.F2.Pilot.NatAddRun
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 

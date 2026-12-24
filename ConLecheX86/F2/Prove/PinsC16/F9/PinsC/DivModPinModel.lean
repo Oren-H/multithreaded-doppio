@@ -519,7 +519,6 @@ theorem guards_tp_false (d : MD) (rd : RD) (sps : List Handle) {s s₁ s₂ : C.
   rw [wm_bind_ok h₂]
   rfl
 
-/-- **Both said `true`**: the certificate guard loop from certificate 0 (DM's cut `cg` at `i = 0`). -/
 theorem guards_tp_true (d : MD) (rd : RD) (sps : List Handle) {s s₁ s₂ : C.CS}
     (h₁ : termGuardH C d.V d.fl rd.pin s = .ok (true, s₁))
     (h₂ : typePinsGuardHF2 C d.V d.fl rd.tps s₁ = .ok (true, s₂)) :
@@ -766,7 +765,6 @@ theorem att_df_false (d : MD) (rd : RD) (sps : List Handle) {s s₁ s₂ : C.CS}
   rw [wm_bind_ok h₂]
   rfl
 
-/-- **Both said `true`**: the certificate check loop from certificate 0 (DM's cut `cc` at `i = 0`). -/
 theorem att_df_true (d : MD) (rd : RD) (sps : List Handle) {s s₁ s₂ : C.CS}
     (h₁ : checkTypePinsHF2 C d.V rd.tps s = .ok (true, s₁)) (h₂ : C.defeq d.V 0 d.val rd.pin s₁ = .ok (true, s₂)) :
     contG C d rd sps true s = (checkDivModCertsHF2 C d.V d.fl (d.stS.drop 0) (sps.drop 0) >>= contA C d rd) s₂ := by
@@ -867,7 +865,6 @@ theorem whole_entry (hL : CoreLaws A.C) {T : Tables2} (hG : GuardSpec A.C T) (x 
   simp only [List.drop_zero, List.nil_append]
   exact e
 
-/-- DM's cut `stmt`'s model form at statement `s`, the core `c₀`, the statements done `done`. -/
 abbrev StmtW (x : AArgsR A RecK) (cv : CValH) (v : Handle) (N : Name) (s : Nat)
     (done : List (List Handle × Handle)) (c₀ : A.C.CS) : Except Exit (Pins.PinSt × A.C.CS) :=
   (NatPins.stmtsSubstH.goF2 A.C cv.name v ((divModCertStmts N).drop s) >>= fun tl =>

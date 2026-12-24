@@ -20,7 +20,7 @@ theorem r0_app_f {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Lab
     (n : Nat) (x : GoA) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts0 n x R ra t).Region ((goBelow n).Outcome 0 x R ra t) .app_f := by
   xenter hk
-  obtain ⟨hAt, hd0, hc0, f, a, g, b, hv0, hvt0, hgm⟩ := hpre
+  obtain ⟨hAt, hd0, hft, hc0, f, a, g, b, hv0, hvt0, hgm⟩ := hpre
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hok, hlim, ⟨hbx, hbp, htop, hde0, hdt0, hd, hcs⟩, hn, hrB, hrS, hrA, hsa,
     hstk, hmod, hp10, hp11⟩ := hAt
   obtain ⟨-, hfl0, -, hu0, -⟩ := live_facts2 hok hv0
@@ -33,6 +33,8 @@ theorem r0_app_f {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Lab
       x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0 = BitVec.ofNat 32 a := hfl0
   obtain ⟨hw1t, -⟩ : x.img.us.getD (s.regs.rsi.toBitVec.toNat + 1) 0 = BitVec.ofNat 32 g ∧
       x.img.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0 = BitVec.ofNat 32 b := hflt0
+  have h32a := lt32' hok hde0
+  have h32b := lt32' hok hdt0
   have hf32 := (kid_facts2 hok hdf').2.2
   have hg32 := (kid_facts2 hok hdg).2.2
   have hfv := unit_val hw1 hf32
@@ -54,6 +56,8 @@ theorem r0_app_f {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Lab
       (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat s.regs.rdx.toBitVec.toNat
       (BitVec.setWidth 64 (x.img.us.getD (s.regs.rsi.toBitVec.toNat + 1) 0#32)).toNat := by
     rw [hgm, hfv, hgv, hd0]
+  have hftE : Fits x (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat 0 := by
+    rw [hfv]; exact (fits_app hok.wf hde0 hv0 hft).1
   clear hw1 hw1t
   obtain ⟨v, hv⟩ := view_of_decodeE hde
   obtain ⟨vt, hvt⟩ := view_of_decodeE hdt
@@ -115,17 +119,17 @@ theorem r0_app_f {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Lab
               first | assumption | (apply beq_iff_eq.mp; assumption)
             have h5t := tag8_is (c := 5) h5te
             rw [htagt] at h5t
-            obtain ⟨f', a', rfl⟩ : ∃ f a, v = .app f a := by cases v <;> simp_all [tagOf]
-            obtain ⟨g', b', rfl⟩ : ∃ g b, vt = .app g b := by cases vt <;> simp_all [tagOf]
+            obtain ⟨f', a', rfl⟩ : ∃ f a, v = .app f a := node_app h5
+            obtain ⟨g', b', rfl⟩ : ∃ g b, vt = .app g b := node_app h5t
             first
               | (xcut .app
-                 · exact ⟨At.tail hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hnE (by rw [hmE]; rfl), hd0,
+                 · exact ⟨At.tail hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hnE (by rw [hmE]; rfl), hd0, hftE,
                      by rw [hd0]; exact hnc, f', a', g', b', hv, hvt⟩
                  · exact hmem_at hm
                  · omega)
               | (xrun hk
                  xcut .app
-                 · exact ⟨At.tail hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hnE (by rw [hmE]; rfl), hd0,
+                 · exact ⟨At.tail hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hnE (by rw [hmE]; rfl), hd0, hftE,
                      by rw [hd0]; exact hnc, f', a', g', b', hv, hvt⟩
                  · exact hmem_at hm
                  · omega))

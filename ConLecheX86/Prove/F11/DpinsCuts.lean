@@ -3,7 +3,6 @@ import ConLecheX86.Prove.F11.DpinsModel
 import ConLecheX86.Prove.F11.DpinsLemmas
 import ConLecheX86.Prove.F11.DpinsDigits
 import ConLecheX86.Prove.F11.G4Callees
-import ConLecheX86.Prove.F11.Code.IbTargetPins
 import ConLecheX86.Prove.F9.LpsEq
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
@@ -20,7 +19,6 @@ open ConLecheX86.Prove.F9 (pointsToWords32RO pointsToWords32RO_nil pointsToWords
 namespace ConLecheX86.Prove.F11.Pins
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.Code.IbTargetPins (code)
 
 /-! ## The model's pieces -/
 
@@ -129,17 +127,5 @@ def ListHolds (lv : List (BitVec 32)) (l : List Handle) (n : Nat) : Prop :=
 
 /-- The stage weight of the measure. -/
 abbrev stg (n : Nat) : Nat := n * 2 ^ 80
-
-/-- **The hypotheses of the regions**: the stack bound of the callees, the view's reserved-name slots, the callees'
-contracts. -/
-structure Hyps (nd : Nat) : Prop where
-  hnd : 16 ≤ nd
-  hres : ResSlots T.V
-  hlps : ConLecheX86.Prove.F9.LpsEq.lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq")
-  hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc")
-  hnn : nameNodupC.Meets 0 (Kraken.Labels.label! "ib_name_nodup")
-  his : (internStrK T nd).Meets 0 (Kraken.Labels.label! "st_intern_str")
-  hns : (mkNStrK T nd).Meets 0 (Kraken.Labels.label! "st_mk_nstr")
-  hna : (mkNAnonK T nd).Meets 0 (Kraken.Labels.label! "st_mk_nanon")
 
 end ConLecheX86.Prove.F11.Pins

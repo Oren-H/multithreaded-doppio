@@ -1,7 +1,8 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Closed.IpwM
 import ConLecheX86.F2.Compose.Closed.Part292d
 import ConLecheX86.F2.Compose.Bridge.Inst1MKnotM
+import ConLecheX86.F2.Compose.Supply.ZeroWordsText
 
 open Kraken.X64
 
@@ -11,7 +12,7 @@ open X86WP (XHost XInfixAt)
 namespace ConLecheX86.F2.Compose.Closed.IpwMDis
 
 variable [XHost]
-  [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+  [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
 
 theorem ib_inst_pis_with_c3M_closed (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb)
     {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)

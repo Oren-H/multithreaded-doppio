@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Compose.Outer
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.M4a.Arms
 import ConLecheX86.M4a.QuotGrows

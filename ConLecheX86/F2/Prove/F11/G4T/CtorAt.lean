@@ -319,7 +319,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ctCode k) (L : EnvLink T.V) (nI : Nat) 
       xend
       refine ConLecheX86.F2.Prove.F11.ibEC.out_ret T a.a.c.1.type a.σ a.x a.φ a.rt ?_ hdf hsaved hkept
         ⟨ct_member T hmi a.σ, ⟨type_toNat hcw, hlive⟩, hrep, ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T (ConLecheX86.F2.Prove.F7.KGeom.refl _), hka,
-          ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩ rfl ?_
+          ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩ rfl ?_
       · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
         rw [hsp]
       · rw [hdi, hsi] at hm
@@ -369,7 +369,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ctCode k) (L : EnvLink T.V) (nI : Nat) 
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := by simpa using hsr0
   rw [← hdi] at haM
   rw [← hsi] at hac
-  have hB4 : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := RdOK.of_wr (h15 ▸ hka.1.2.1)
+  have hB4 : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := (h15 ▸ hka.1.2.1)
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := id hsaved
   have hneed' : a.lo.toNat + (16 + nI) ≤ s.regs.rsp.toBitVec.toNat := hneed
   have hsub8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := by
@@ -382,7 +382,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ctCode k) (L : EnvLink T.V) (nI : Nat) 
     xend
     refine ConLecheX86.F2.Prove.F11.ibEC.out_ret T a.a.c.1.type a.σ a.x a.φ a.rt ?_ hdf hsaved hkept
       ⟨ct_member T hmi a.σ, ⟨type_toNat hcw, hlive⟩, hrep, ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T (ConLecheX86.F2.Prove.F7.KGeom.refl _), hka,
-        ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩ rfl ?_
+        ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩ rfl ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [hdi, hsi, h15] at hm
@@ -538,17 +538,5 @@ theorem ctorAt_meets_code {k : Nat} (hk : XInfixAt ctCode k) (L : EnvLink T.V) (
   exact (cuts T L nI x R ra t).runs_label
     (fun | .entry => r_entry T hk L nI x R ra t | .n tm cw vs => r_n T hk L nI hil x R ra t tm cw vs)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`ib_target_ctor_at` meets its contract (THE RESULT).** The code the reader reads from the pinned text of
-`ib_target_k53.s` at `ib_target_ctor_at`, placed anywhere in any host program, meets
-`ctorAtC T L nI` whenever the code at `inst_lparams` meets `instLPXK T L nI`: for every model state the bytes stand
-for, every TMAJ and CS entry lent read-only (the entry's `CS_LPS` list in the environment's image `E`, the image the
-knot's environment stands for through `L`), the call returns with M4b's `targetCtorAt M c` run from that state (its
-answer in `rax`, a live node; the end state's image in memory, its environment unchanged; the room unchanged), or
-ends at a give-up. -/
-theorem ib_target_ctor_at_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_k53 k)
-    (L : EnvLink T.V) (nI : Nat) (hil : (instLPXK T L nI).Meets 0 (Kraken.Labels.label! "inst_lparams")) :
-    (ctorAtC T L nI).Meets 0 (Kraken.Labels.label! "ib_target_ctor_at") :=
-  ctorAt_meets_code T (XInfixAt.append_right (a := preCode) (code_split ▸ ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetK53.code_eq_text ▸ hk)) L nI hil
 
 end ConLecheX86.F2.Prove.F11.G4T.CtorAt

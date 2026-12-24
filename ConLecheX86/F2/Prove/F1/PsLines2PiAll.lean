@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F1.PsLines2IdW
 import ConLecheX86.F2.Prove.F1.PsLines2PiRd
 import ConLecheX86.F2.Prove.F1.PsLines2PiFld
 
@@ -9,8 +10,7 @@ open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX
 open_if_ns ConLecheX86.F2.Prove.F1.Apply
 open ConLecheX86.F2.Prove.F1.PsView
 open ConLecheX86.Prove.F1.PsView (LineAt LinesAt nilBytes)
-open ConLecheX86.Prove.F1.PsLines (off off_succ off_lt in_bytes Win win_cmp win_head win_join adr lineInv_in win_prefix win_ovl_ie
-  win_lend win_app' bytesU_take_length nlf_bytesU nat_text lamPre lamPre_length_ie nat_in_line rd_at_off piPre)
+open ConLecheX86.Prove.F1.PsLines (off off_succ off_lt in_bytes Win win_cmp win_head win_join adr lineInv_in win_prefix win_ovl_ie win_lend win_app' bytesU_take_length nlf_bytesU nat_text lamPre lamPre_length_ie nat_in_line rd_at_off)
 open ConLecheX86.Prove.F1.Canon
 open ConLeche.Frontend (ExprRec LineRec BinderInfoRec)
 open ConLecheX86.Prove.F1.Swar
@@ -18,52 +18,16 @@ open ConLecheX86.Prove.F1.Swar
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
-variable {V : Tables2} {W : RestView} [XHost]
-
-omit [XHost] in
-theorem ofNat_sub8 {b : BitVec 64} {K : Nat} (h : 8 ≤ K) : b + BitVec.ofNat 64 K - 8#64 = b + BitVec.ofNat 64 (K - 8) := by
-  obtain ⟨c, rfl⟩ : ∃ c, K = c + 8 := ⟨K - 8, by omega⟩
-  rw [Nat.add_sub_cancel, ← BitVec.ofNat_add_ofNat, ← BitVec.add_assoc]; exact BitVec.add_sub_cancel _ _
-
-omit [XHost] in
-theorem off_of (n : Nat) (h3 : 3 ≤ n) (h9 : n ≤ 9) :
-    BitVec.setWidth 32 (BitVec.ofNat 64 n - 8#64) = BitVec.ofInt 32 ((n : Int) - 8) := by
-  have h : ∀ n : Nat, n < 10 → 3 ≤ n → BitVec.setWidth 32 (BitVec.ofNat 64 n - 8#64) = BitVec.ofInt 32 ((n : Int) - 8) := by decide
-  exact h n (by omega) h3
-
-omit [XHost] in
-theorem word16_two {L : List (BitVec 8)} {o : Nat} (h : o + 1 < L.length) :
-    wordOfBytes Width.W16 (List.take 2 (List.drop o L)) =
-      BitVec.ofNat 16 ((L[o]'(by omega)).toNat + 256 * (L[o + 1]'h).toNat) := by
-  have e : List.take 2 (List.drop o L) = [L[o]'(by omega), L[o + 1]'h] := by
-    rw [List.drop_eq_getElem_cons (by omega : o < L.length), List.take_succ_cons, List.drop_eq_getElem_cons h, List.take_succ_cons, List.take_zero]
-  have hu : bytesW .W16 (BitVec.ofNat 16 ((L[o]'(by omega)).toNat + 256 * (L[o + 1]'h).toNat)) = [L[o]'(by omega), L[o + 1]'h] := by
-    rw [bytesW_W16]
-    have h1 := (L[o]'(by omega)).isLt
-    have h2 := (L[o + 1]'h).isLt
-    simp only [List.cons.injEq, and_true]
-    constructor <;> apply BitVec.eq_of_toNat_eq <;>
-      rw [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat] <;> omega
-  rw [e, ← hu, wordOfBytes_bytesW]
-
-/-- New images of the ids: the frame of the loop stays. -/
-theorem LoopCore.setIds {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
-    {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s s' : MachineData}
-    (h : LoopCore LG room dc x t k p q g s) (fn ie : BitVec 64) (off : BitVec 32) (hrsp : s'.regs.rsp = s.regs.rsp)
-    (h14 : s'.regs.r14 = s.regs.r14) (h15 : s'.regs.r15 = s.regs.r15) (hdf : s'.df = s.df) (hk : Kept s s')
-    (hbp : s'.regs.rbp.toBitVec = ie) : LoopCore LG room dc x t k p q { g with fn := fn, ie := ie, off := off } s' := by
-  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20⟩ := h
-  exact ⟨by rw [hrsp]; exact a1, by rw [hrsp]; exact a2, h14.trans a3, h15.trans a4, hdf.trans a5, Kept.trans' a6 hk, hbp,
-    a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, ⟨a20.name, a20.pnam, a20.num, a20.nam, a20.lst, a20.lim, a20.bare⟩⟩
+variable {V : Tables2} {W : RestView} [XHost] [NoteOut]
 
 set_option maxHeartbeats 4000000 in
-theorem pt_ierdv {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
-    (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
+theorem pt_ierdv {k : Nat} (hk : XInfixAt code k) (LG : LGT)
+    (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g : Rd) {T : MachineState → Prop} (hgen : GenH LG room dc x R ra t j p q T)
     (g' : Rd) (P : List UInt8) (bi : BinderInfoRec) (v1 v3 : Nat) :
-    (ptcuts LG room dc x R ra t j p q g).Region (fun st => Runs st.pc st.data T) (.ierdv g' P bi v1 v3) := by
+    (ptcuts LG room dc x tk R ra t j p q g).Region (fun st => Runs st.pc st.data T) (.ierdv g' P bi v1 v3) := by
   xenter hk
-  obtain ⟨hF, hT, hv1, hv3, hsi, h8, hdi, n, v, hdx, hax, hv, hnl, hN⟩ := hpre
+  obtain ⟨hF, hT, hv1, hv3, hk1, hk3, hsi, h8, hdi, n, v, hdx, hax, hv, hnl, hN⟩ := hpre
   obtain ⟨n0, d1, d2, hn3, hn9, hoff, hie, hfn, -⟩ := hF.regs.2.2.2.sound
   obtain ⟨hsp, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, hstk, -, hstt⟩ := hF.regs.1
   have hio := hok.1
@@ -134,7 +98,7 @@ theorem pt_ierdv {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
       congr 2
   ·
     xcut (.dead g' nn bi v1 v3)
-    · exact ⟨⟨hF.regs.1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hF.cnt, hlen, hst, hv1, hv3, hsi, h8, hbx⟩, d1, d2, hie, hfn⟩
+    · exact ⟨⟨hF.regs.1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hF.cnt, hlen, hst, hv1, hv3, hk1, hk3, hsi, h8, hbx⟩, d1, d2, hie, hfn⟩
     · simp only [LoopMem, hie, ie_cells8, hfn, fn_cells16, PCells, IdCells, hids, hsz]; rw [← h14, ← h15]; exact hm
   ·
     have h39 : 3 ≤ n ∧ n ≤ 9 := by
@@ -164,19 +128,19 @@ theorem pt_ierdv {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
     simp only [LoopMem, rdCells_loc, hfn, fn_cells16]
     xrun hk
     xcut (.learnt { g' with fn := fnW c1 c2, ie := ieW c1, off := BitVec.ofInt 32 ((n : Int) - 8) } nn bi v1 v3)
-    · refine ⟨⟨hF.regs.1.setIds _ _ _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hF.cnt, hlen, hst, hv1, hv3, hsi, h8, hbx⟩, ?_⟩
+    · refine ⟨⟨hF.regs.1.setIds _ _ _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hF.cnt, hlen, hst, hv1, hv3, hk1, hk3, hsi, h8, hbx⟩, ?_⟩
       have hM : MidSt p.exprs.size (win x.L (off x.ls j + (P ++ kIe).length + n - 8)) (BitVec.ofInt 32 ((n : Int) - 8)) (ieW c1) (fnW c1 c2) :=
         MidSt.live n c1 c2 h39.1 h39.2 rfl rfl rfl hdue hfirst
       exact hM
     · simp only [LoopMem, rdCells_loc, fn_cells16]; xsep hm
 
 set_option maxHeartbeats 4000000 in
-theorem pt_dead {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
-    (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
+theorem pt_dead {k : Nat} (hk : XInfixAt code k) (LG : LGT)
+    (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g : Rd) {T : MachineState → Prop} (g' : Rd) (n : Nat) (bi : BinderInfoRec) (v1 v3 : Nat) :
-    (ptcuts LG room dc x R ra t j p q g).Region (fun st => Runs st.pc st.data T) (.dead g' n bi v1 v3) := by
+    (ptcuts LG room dc x tk R ra t j p q g).Region (fun st => Runs st.pc st.data T) (.dead g' n bi v1 v3) := by
   xenter hk
-  obtain ⟨⟨hL, hcnt, hj, hst, hv1, hv3, hsi, h8, hbx⟩, d1, d2, hie, hfn⟩ := hpre
+  obtain ⟨⟨hL, hcnt, hj, hst, hv1, hv3, hk1, hk3, hsi, h8, hbx⟩, d1, d2, hie, hfn⟩ := hpre
   obtain ⟨hsp, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hstk, -, -⟩ := id hL
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
@@ -187,53 +151,54 @@ theorem pt_dead {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
   simp only [LoopMem, rdCells_loc, hfn, fn_cells16]
   xrun hk
   xcut (.learnt { g' with fn := fnW 255#8 255#8, ie := ieW 255#8, off := 0#32 } n bi v1 v3)
-  · exact ⟨⟨hL.setIds _ _ _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hcnt, hj, hst, hv1, hv3, hsi, h8, hbx⟩, .none (by decide) rfl rfl rfl⟩
+  · exact ⟨⟨hL.setIds _ _ _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hcnt, hj, hst, hv1, hv3, hk1, hk3, hsi, h8, hbx⟩, .none (by decide) rfl rfl rfl⟩
   · simp only [LoopMem, rdCells_loc, fn_none]; xsep hm
 
 set_option maxHeartbeats 4000000 in
-theorem pt_learnt {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
-    (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
-    (q : PImg V (withTab W)) (g : Rd) {T : MachineState → Prop} (hend : PiEndH LG room dc x R ra t j p q T)
+theorem pt_learnt {k : Nat} (hk : XInfixAt code k) (LG : LGT)
+    (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
+    (q : PImg V (withTab W)) (g : Rd) {T : MachineState → Prop} (hend : PiEndH LG room dc x tk R ra t j p q T)
     (g' : Rd) (n : Nat) (bi : BinderInfoRec) (v1 v3 : Nat) :
-    (ptcuts LG room dc x R ra t j p q g).Region (fun st => Runs st.pc st.data T) (.learnt g' n bi v1 v3) := by
+    (ptcuts LG room dc x tk R ra t j p q g).Region (fun st => Runs st.pc st.data T) (.learnt g' n bi v1 v3) := by
   xenter hk
-  obtain ⟨⟨hL, hcnt, hj, hst, hv1, hv3, hsi, h8, hbx⟩, hmid⟩ := hpre
+  obtain ⟨⟨hL, hcnt, hj, hst, hv1, hv3, hk1, hk3, hsi, h8, hbx⟩, hmid⟩ := hpre
   xrun hk stops ["ps_lines__pi_mk"]
-  refine exit_end fun m hm => hend g' n bi v1 v3 _ (hL.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hmid hcnt hj hst hv1 hv3 hsi ?_ hbx hm
+  refine exit_end fun m hm => hend g' n bi v1 v3 _ (hL.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hmid hcnt hj hst hv1 hv3 hk1 hk3 hsi ?_ hbx hm
   show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r8.toBitVec) = _
   rw [h8]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
 
 /-- **From the type's field to the maker's call.** -/
-theorem piTy_runs {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
-    (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
+theorem piTy_runs {k : Nat} (hk : XInfixAt code k) (LG : LGT)
+    (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g : Rd) {T : MachineState → Prop} (hgen : GenH LG room dc x R ra t j p q T)
-    (hend : PiEndH LG room dc x R ra t j p q T) : TyH "ps_lines__pi_ty_tab" HdPi LG room dc x R ra t j p q g T := by
-  intro P bi v1 s hF hN hv1 hsi hdi hm
-  have hR : ∀ i, (ptcuts LG room dc x R ra t j p q g).Region (fun st => Runs st.pc st.data T) i := fun
-    | .tab P bi v1 => pt_tab hk LG room dc x R ra t j p q g P bi v1
-    | .miss P bi v1 o => pt_miss hk LG room dc x R ra t j p q g hgen P bi v1 o
-    | .trdv P bi v1 => pt_trdv hk LG room dc x R ra t j p q g hgen P bi v1
-    | .put g' P bi v1 v3 => pt_put hk LG room dc x R ra t j p q g g' P bi v1 v3
-    | .redo P bi v1 d => pt_redo hk LG room dc x R ra t j p q g P bi v1 d
-    | .ie b g' P bi v1 v3 => pt_ie hk LG room dc x R ra t j p q g hgen hend b g' P bi v1 v3
-    | .ieread b g' P bi v1 v3 => pt_ieread hk LG room dc x R ra t j p q g hgen b g' P bi v1 v3
-    | .ierdv g' P bi v1 v3 => pt_ierdv hk LG room dc x R ra t j p q g hgen g' P bi v1 v3
-    | .learnt g' n bi v1 v3 => pt_learnt hk LG room dc x R ra t j p q g hend g' n bi v1 v3
-    | .dead g' n bi v1 v3 => pt_dead hk LG room dc x R ra t j p q g g' n bi v1 v3
-  exact runs_trans ((ptcuts LG room dc x R ra t j p q g).runs_label hR (.tab P bi v1) rfl ⟨⟨hF, hN, hv1, hsi⟩, hdi⟩ hm) fun _ h => h
+    (hend : PiEndH LG room dc x tk R ra t j p q T) : TyH "ps_lines__pi_ty_tab" HdPi LG room dc x tk R ra t j p q g T := by
+  intro P bi v1 km s hF hN hv1 hkc hsi hdi hm
+  have hR : ∀ i, (ptcuts LG room dc x tk R ra t j p q g).Region (fun st => Runs st.pc st.data T) i := fun
+    | .tab P bi v1 km => pt_tab hk LG room dc x tk R ra t j p q g P bi v1 km
+    | .miss P bi v1 o km => pt_miss hk LG room dc x tk R ra t j p q g hgen P bi v1 o km
+    | .trdv P bi v1 km => pt_trdv hk LG room dc x tk R ra t j p q g hgen P bi v1 km
+    | .acc P bi v1 v n km ka => pt_acc hk LG room dc x tk R ra t j p q g hgen P bi v1 v n km ka
+    | .put g' P bi v1 v3 => pt_put hk LG room dc x tk R ra t j p q g g' P bi v1 v3
+    | .redo P bi v1 d km => pt_redo hk LG room dc x tk R ra t j p q g P bi v1 d km
+    | .ie b g' P bi v1 v3 => pt_ie hk LG room dc x tk R ra t j p q g hgen hend b g' P bi v1 v3
+    | .ieread b g' P bi v1 v3 => pt_ieread hk LG room dc x tk R ra t j p q g hgen b g' P bi v1 v3
+    | .ierdv g' P bi v1 v3 => pt_ierdv hk LG room dc x tk R ra t j p q g hgen g' P bi v1 v3
+    | .learnt g' n bi v1 v3 => pt_learnt hk LG room dc x tk R ra t j p q g hend g' n bi v1 v3
+    | .dead g' n bi v1 v3 => pt_dead hk LG room dc x tk R ra t j p q g g' n bi v1 v3
+  exact runs_trans ((ptcuts LG room dc x tk R ra t j p q g).runs_label hR (.tab P bi v1 km) rfl ⟨⟨hF, hN, hv1, hkc, hsi⟩, hdi⟩ hm) fun _ h => h
 
-/-- **The arrow line whole**: from `ps_lines__pi` (the cut `pi` of the loop) every run reaches the general reader (`GenH`), a give-up of the maker
+/-- **The arrow line whole**: from `ps_lines__pi_old` every run reaches the general reader (`GenH`), a give-up of the maker
 (`GiveH`) or `ps_lines__made` (`MadeH`). -/
-theorem pi_runs {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (hLG : LGKeep LG)
+theorem pi_runs {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     (room : Room) (dc : Nat) (hV : TablesKeep2 V) (hmk : ConLecheX86.F2.Prove.Store.mkPiRC.Meets dc (Kraken.Labels.label! "st_mk_pi"))
-    (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
+    (x : LsArgs V (withTab W)) (tk : Nat) (htk : tk ≤ 20) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g : Rd) {T : MachineState → Prop} (hgen : GenH LG room dc x R ra t j p q T) (hE : GiveH R t T)
-    (hmade : MadeH LG room dc x R ra t j p q T) {s : MachineData} (hL : LoopRegs LG room dc x t j p q g s) (hj : j < x.ls.length)
-    (hh : (D x j).take 8 = piHead) (hcnt : LoopCnt x j q g) (hm : Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem) :
-    Runs (Kraken.Labels.label! "ps_lines__pi") s T := by
-  refine piHead_runs hk LG room dc x R ra t j p q g hgen ?_ hL hj hh hcnt hm
+    (hmade : MadeH LG room dc x R ra t j p q T) {s : MachineData} (hF : Ln LG room dc x t j p q g (kPi0.take 6) s tk)
+    (hm : Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem) :
+    Runs (Kraken.Labels.label! "ps_lines__pi_old") s T := by
+  refine piHead_runs hk LG room dc x tk R ra t j p q g hgen ?_ hF hm
   intro P bi s' hF hP hdx hm'
-  exact piFld_runs hk HdPi LG room dc x R ra t j p q g hgen
-    (piTy_runs hk LG room dc x R ra t j p q g hgen (piEnd_runs hk LG hLG room dc hV hmk x R ra t j p q hE hmade)) hF hP hdx hm'
+  exact piFld_runs hk HdPi LG room dc x tk R ra t j p q g hgen
+    (piTy_runs hk LG room dc x tk R ra t j p q g hgen (piEnd_runs hk LG hLG room dc hV hmk x tk htk R ra t j p q hE hmade)) hF hP hdx hm'
 
 end ConLecheX86.F2.Prove.F1.PsLines2

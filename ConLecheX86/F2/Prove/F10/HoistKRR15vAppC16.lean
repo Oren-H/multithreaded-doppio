@@ -46,7 +46,7 @@ theorem x15v_appK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPr
     (cuts x R ra t).Region (hoistTC.Outcome 664 x R ra t) (.vprobe g im og w e d) := by
   have hx34 : hxOf x ≤ 2 ^ 34 := hx34_of x
   xenter hk
-  obtain ⟨hbase, hh2t, hwk, hweq, he32, hrdx, hrax, hr8, hr9, hd, hprev⟩ := hpre
+  obtain ⟨hbase, hh2t, hwk, hweq, he32, hrdx, hrax, -, hr8, hr9, hd, hprev⟩ := hpre
   obtain ⟨hcom, hfix, hgeo, hlen⟩ := id hbase
   obtain ⟨hrsp, h14, h15, hdf, hkept, hRd, hWr, ⟨hok, hds, hneeds, hmc, hcells⟩, ⟨hsa, hda, hoa, hha⟩,
     hm6, hmn, hn28, htop⟩ := id hcom
@@ -57,7 +57,7 @@ theorem x15v_appK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPr
   obtain ⟨hop, hgi, htg, hkM, hik, htgk, hds0, hdg, hstk, h21, h22, h17, hr12, hr13, hvis, h23,
     hvc, hrs, hrbx, hrbp, hcs⟩ := id hwk
   have hfwl : im.fw.length = 79 := hfix.1.1
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hHw : WrOK (hiOf x).hb (hxOf x) := by
     have h1 : WrOK x.hi.hb x.hi.area.length := hha.1
     have h2 : x.hi.area = List.replicate (hxOf x) 0 := hneeds.zero
@@ -118,10 +118,44 @@ theorem x15v_appK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPr
     have hg := hgeo.2.2.2
     simp only [sOff, R0Of, r10Of] at hg ⊢
     x15v_omK
+  have hS : im.vs.getD (BitVec.toNat (s.regs.rax.toBitVec * 8#64) / 8) 0#64 >>> 32 ≠ s.regs.r9.toBitVec := by
+    rw [hA8, hr9]; exact hSne
+  have hTt : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat s.regs.rdx.toBitVec) 0#32)) = 5#32 := by
+    rw [hrdxN]; exact hT
+  have hT4 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat s.regs.rdx.toBitVec) 0#32)) ≠ 4#32 := by
+    rw [hTt]; decide
+  have hT6 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat s.regs.rdx.toBitVec) 0#32)) ≠ 6#32 := by
+    rw [hTt]; decide
+  have hT7 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat s.regs.rdx.toBitVec) 0#32)) ≠ 7#32 := by
+    rw [hTt]; decide
+  have hT8 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat s.regs.rdx.toBitVec) 0#32)) ≠ 8#32 := by
+    rw [hTt]; decide
+  have hT11 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat s.regs.rdx.toBitVec) 0#32)) ≠ 11#32 := by
+    rw [hTt]; decide
+  have hT2 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat s.regs.rdx.toBitVec) 0#32)) ≠ 2#32 := by
+    rw [hTt]; decide
   rw [← hr8] at hVw
   simp only [fr, bodyC, areaC, StoreCells2] at hmem ⊢
   rw [← hr8] at hmem ⊢
-  xrunH hk
+  have E0 := fun (_ : Unit) => (⟨⟨hSne, hT, hx34, hweq, he32, hrdx, hrax, hr8, hr9⟩, ⟨hd, hrsp, h14, h15, hdf, hmc,
+      hm6, hmn, hn28⟩, ⟨htop, hgl10, hgl31, hneed, hv10, hv26, hgsum, hlix, hlts⟩, ⟨hlos, hlsk, hlcs, hf5, hf10, hf11,
+      hf12, hf13, hf14⟩, ⟨hf15, hf16, hf78, hf6, hf7, hf9, hgi, hkM, hik⟩, ⟨htgk, h21, h22, h17, hr12, hr13, h23, hvc,
+      hrbx⟩, ⟨hrbp, hcs, hHw, hvo, hei, htag, hgenlt, hgenpos, hvc26⟩, ⟨hR0, hroom0, e5, e7, e11, e13, e17, e21, e22⟩,
+      ⟨e23, hA8, hr9N, hor, hvs1, hfw1, hr13H, hsend⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _))
+  clear hSne hT hx34 hweq he32 hrdx hrax hr8 hr9 hd hrsp h14 h15 hdf hmc hm6 hmn hn28 htop hgl10 hgl31 hneed hv10 hv26
+    hgsum hlix hlts hlos hlsk hlcs hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf16 hf78 hf6 hf7 hf9 hgi hkM hik htgk h21 h22
+    h17 hr12 hr13 h23 hvc hrbx hrbp hcs hHw hvo hei htag hgenlt hgenpos hvc26 hR0 hroom0 e5 e7 e11 e13 e17 e21 e22 e23
+    hA8 hr9N hor hvs1 hfw1 hr13H hsend
+  xrun hk
+  all_goals obtain ⟨⟨hSne, hT, hx34, hweq, he32, hrdx, hrax, hr8, hr9⟩, ⟨hd, hrsp, h14, h15, hdf, hmc, hm6, hmn,
+              hn28⟩, ⟨htop, hgl10, hgl31, hneed, hv10, hv26, hgsum, hlix, hlts⟩, ⟨hlos, hlsk, hlcs, hf5, hf10, hf11,
+              hf12, hf13, hf14⟩, ⟨hf15, hf16, hf78, hf6, hf7, hf9, hgi, hkM, hik⟩, ⟨htgk, h21, h22, h17, hr12, hr13,
+              h23, hvc, hrbx⟩, ⟨hrbp, hcs, hHw, hvo, hei, htag, hgenlt, hgenpos, hvc26⟩, ⟨hR0, hroom0, e5, e7, e11,
+              e13, e17, e21, e22⟩, ⟨e23, hA8, hr9N, hor, hvs1, hfw1, hr13H, hsend⟩⟩ := E0 ()
   all_goals first | x15v_killK | skip
   ·
     rename_i _ _ hne hlim _ _ _ t5 hroom

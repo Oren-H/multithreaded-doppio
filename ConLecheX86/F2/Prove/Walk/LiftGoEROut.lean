@@ -41,7 +41,7 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : S
   obtain ⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept, hge, hbx⟩ := h3
   obtain ⟨hwS, hwB, hwA', hwL, hwP⟩ := id hx.acc
   rw [← h14] at hwS
-  rw [← h15] at hwB
+  rw [← h15] at hwB hwP
   have hdd := hx.room hge
   have hlim := hx.lim
   have hd64 := hx.d64

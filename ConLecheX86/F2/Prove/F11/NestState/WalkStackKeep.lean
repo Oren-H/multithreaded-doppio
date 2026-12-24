@@ -64,7 +64,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k)
       have h : s.regs.rsp.toBitVec.ult a.lim = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not] at h
       omega
-    have hslack : cStackSlack = 1048576 := rfl
+    have hslack : cStackSlack = 331776 := rfl
     have h24 : a.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by omega
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
     have hs24 : (s.regs.rsp.toBitVec - 24#64).toNat = s.regs.rsp.toBitVec.toNat - 24 := by
@@ -156,18 +156,5 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.NestSt
 open ConLecheX86.F2.Prove.F11.NestSt.WalkSt
 
 variable [XHost]
-
-/-- **`ib_nest_walk_stack` meets `walkStackKC T`** on every host that holds the file's code (`XInfixAt
-NestState.Code.code k`, every placement `k`), whenever the code at `ib_nest_ds_closed` meets `dsClosedKC T`:
-`ib_nest_walk_stack_meets` with the image's environment at the return the entry's. -/
-theorem ib_nest_walk_stack_meets_keep {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_state k) (T : TierI)
-    (hdc : (dsClosedKC T).Meets 0 (Kraken.Labels.label! "ib_nest_ds_closed")) :
-    (walkStackKC T).Meets 0 (Kraken.Labels.label! "ib_nest_walk_stack") := by
-  replace hk : XInfixAt ConLecheX86.Prove.F11.NestState.Code.code k := ConLecheX86.F2.Prove.F11.NestSt.code_eq_f2 ▸ hk
-  intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
-  obtain ⟨hal, hdf, _⟩ := hcall
-  exact (cuts T x R ra t).runs_label (fun | .entry => r_entryK T hk hdc x R ra t)
-    .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
 
 end ConLecheX86.F2.Prove.F11.NestSt

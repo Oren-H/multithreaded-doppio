@@ -374,7 +374,7 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
       exact hacc'.1.1
     · show RdOK s.regs.r15.toBitVec (4 * x'.img.us.length)
       rw [← e3]
-      exact RdOK.of_wr hacc'.1.2.1
+      exact hacc'.1.2.1
   · show X86WP.RdOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) (0 + 8) ∧
       X86WP.WrOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) (0 + 8)
     rw [BitVec.sub_zero]

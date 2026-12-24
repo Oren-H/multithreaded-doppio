@@ -16,6 +16,8 @@ namespace ConLecheX86.Hand.Flush.ZeroSideLX8.Side
 
 variable [XHost]
 
+/-! ## The memory at the cut points -/
+
 abbrev PinCellsLX8 (x : ZsArgsLX8) (S : BitVec 64) (W : SepProp) : SepProp :=
   (((S + oLpu2Tbl) ↦₆₄* List.replicate x.lpu2Ws.length 0#64) ∗ ((S + oLpud2N) ↦₆₄ 0#64)) ∗
     ((((S + oWsc) ↦₆₄* List.replicate x.wscWs.length 0#64) ∗
@@ -28,9 +30,5 @@ abbrev OutCellsLX8 (x : ZsArgsLX8) (S : BitVec 64) (W : SepProp) : SepProp :=
     ((((S + oWsc) ↦₆₄* List.replicate x.wscWs.length 0#64) ∗
       ((S + oLlq) ↦₆₄* List.replicate x.llqWs.length 0#64) ∗ ((S + oArenaLimitApp) ↦₆₄ (x.arenaEnd - 3#64))) ∗
     OutCellsLX x.toZsArgsLX S W)
-
-/-! ## The composition: `cap_zero_side` meets `zsCLX8` -/
-
-/-! ## The axiom guard -/
 
 end ConLecheX86.Hand.Flush.ZeroSideLX8.Side

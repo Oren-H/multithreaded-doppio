@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.SketchC
 import ConLecheX86.F2.Compose.ClosedF2
 import ConLecheX86.F2.Check.TwoStepLemmas
@@ -6,6 +6,7 @@ import ConLecheX86.Hand.Own.Claim
 import ConLecheX86.Hand.Own.Top
 import ConLecheX86.Hand.Own.Weak
 import ConLecheX86.Hand.Own.PinCells
+import ConLecheX86.F2.Compose.SketchBText
 
 open Kraken.X64
 
@@ -16,12 +17,12 @@ open ConLecheX86.F2.Compose.B (C R)
 
 set_option maxRecDepth 100000 in
 theorem parse_entry_mem :
-    ConLecheX86.Check.V2.PARSE_ENTRY ∈ Kraken.Program.labels ConLecheX86.Text.Version14.code := by
+    ConLecheX86.Check.V2.PARSE_ENTRY ∈ Kraken.Program.labels ConLecheX86.Text.Version26.code := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 theorem fold_entry_mem :
-    ConLecheX86.Check.V2.FOLD_ENTRY ∈ Kraken.Program.labels ConLecheX86.Text.Version14.code := by
+    ConLecheX86.Check.V2.FOLD_ENTRY ∈ Kraken.Program.labels ConLecheX86.Text.Version26.code := by
   decide +kernel
 
 theorem twoStepF2_of_links

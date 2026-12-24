@@ -21,10 +21,10 @@ def PromoEnt (src st : Store) (k : BitVec 64) (r : BitVec 32) : Prop :=
 theorem nodesAgree_internC2 {st st' : Store} {v : Node} {h : Handle} (hi : st.internC2 v = some (h, st')) :
     ConLecheX86.Model.Cap16.NodesAgree st st' st.top ∧ st.top ≤ st'.top := by
   rcases ConLecheX86.Model.Store.internC2_cases hi with ⟨-, ⟨-, rfl⟩ | ⟨-, -, -, rfl⟩⟩ | ⟨-, -, -, -, rfl⟩
-  · exact ⟨fun _ _ => rfl, Nat.le_refl _⟩
-  · exact ⟨fun _ _ => rfl, (ConLecheX86.Model.Store.hitSt_ext st v).top⟩
+  · exact ⟨⟨fun _ _ => rfl, rfl⟩, Nat.le_refl _⟩
+  · exact ⟨⟨fun _ _ => rfl, rfl⟩, (ConLecheX86.Model.Store.hitSt_ext st v).top⟩
   · have hp := ConLecheX86.Model.top_le_place st.top v
-    refine ⟨fun k hk => ?_, ?_⟩
+    refine ⟨⟨fun k hk => ?_, rfl⟩, ?_⟩
     · rw [ConLecheX86.Link.addNode2_nodes, ite_eq_right]
       intro he
       rw [he] at hp

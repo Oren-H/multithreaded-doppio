@@ -15,7 +15,6 @@ noncomputable abbrev theCheckerM3RU5R (L2 : Lim2) (rd : Parse.LineReader) (room 
     (preB : ByteArray) : Parts :=
   theModelRF2 L2 (knotBodiesF2 L2) (thePinArmsF2 (knotCoreF2 L2 (knotBodiesF2 L2))) rd room cap preB Prep.prepH
 
-/-- R copy of `theCheckerM3RAtU5` with the marking resolve step. -/
 noncomputable abbrev theCheckerM3RAtU5R (L2 : Lim2) (rd : Parse.LineReader) (room : Parse.Room) (cap : Nat)
     (preB : ByteArray) (init : Nat → Store → (knotCoreF2 L2 (knotBodiesF2 L2)).CS) : Parts :=
   theModelAtRF2 L2 (knotBodiesF2 L2) (thePinArmsF2 (knotCoreF2 L2 (knotBodiesF2 L2))) rd room cap preB Prep.prepH

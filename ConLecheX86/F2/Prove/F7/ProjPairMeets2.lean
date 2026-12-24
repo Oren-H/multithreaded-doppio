@@ -95,8 +95,6 @@ lazy_delta_proj__out:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.lazy_delta_proj := by rfl
-
 end Proj
 
 section ProjProof
@@ -121,7 +119,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
     simpa using this
   have h14' := hsaved.2.2.2.2.1
   have h15' := hsaved.2.2.2.2.2
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   delta KnotWords LimitCell at hmem ⊢
   rw [← h14] at hmem ⊢
   xrun hk
@@ -168,7 +166,7 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
     hrep, hgeom, hext, hla, hlb, hdn, hφx, hext_pk, hφm, hmdl⟩ := hpre
   have hS : s.regs.r14.toBitVec = x.S := by rw [h14']; exact h14
   have hB : s.regs.r15.toBitVec = x.B := by rw [h15']; exact h15
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsub : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by
     rw [hsp]; rw [hsl] at hlo; bv_omega
@@ -484,13 +482,6 @@ theorem lazy_delta_proj_meets_code {k : Nat} (hk : XInfixAt code k) {n : Nat} (h
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
 
 end Proj
-
-theorem lazy_delta_proj_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.lazy_delta_proj k) {n : Nat}
-    (hstep : (Loop.stepUC V K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta_step"))
-    (hrp : (rpC V K n).Meets 0 (Kraken.Labels.label! "reduce_proj"))
-    (hdefeq : (ConLecheX86.F2.Prove.F7.defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) :
-    (Loop.projUC V K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj") :=
-  Proj.lazy_delta_proj_meets_code V K UW (Proj.code_eq_text ▸ hk) ⟨hstep, hrp, hdefeq⟩
 
 end ProjProof
 

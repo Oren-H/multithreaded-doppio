@@ -1,11 +1,9 @@
 import ConLecheX86.Prove.F9.PinCrecOk
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinCrecSpec
-import ConLecheX86.F2.Prove.F9.PinCvOk
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -15,15 +13,14 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
-open ConLecheX86.Prove.Env hiding FindArgs FindPre envFindC envFindTableC envFindProjC
+open ConLecheX86.Prove.Env hiding FindArgs FindPre envFindC
 open ConLecheX86.F2.Prove.Env (FindArgs FindPre envFindC envFindTableC envFindProjC)
 open ConLecheX86.Prove.F9.Pin
-open ConLecheX86.Prove.F9.PinsB hiding PArgs PCells PRep PAcc PSig CArgs cvSig pC find_rax
+open ConLecheX86.Prove.F9.PinsB hiding PArgs PCells PRep PAcc PSig CArgs cvSig pC
 open ConLecheX86.F2.Prove.F9.PinsB (PArgs PCells PRep PAcc PSig CArgs cvSig pC find_rax)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of any_frame any_absorb wpS_open1)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F9.PinCrec hiding sig pinCrecC crec_where crec_ret jFrame reasm cuts crec_pre crec_jmp
-  r_entry pinCrec_meets_code pin_crec_ok_meets
+open ConLecheX86.Prove.F9.PinCrec hiding sig pinCrecC
 
 namespace ConLecheX86.F2.Prove.F9.PinCrec
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9

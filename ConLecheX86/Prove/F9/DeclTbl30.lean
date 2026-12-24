@@ -2,14 +2,13 @@ import X86WP.Mech.Conseq
 import ConLecheX86.Prove.F9.ArmX193
 import ConLecheX86.Prove.F9.DeclStep
 import ConLecheX86.Prove.F9.DeclKind
-import ConLecheX86.Prove.F9.DrvFold
 
 open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 
 namespace ConLecheX86.Prove.F9.Decl.Tbl30
 
@@ -84,7 +83,14 @@ def tblI (I : Iface) : Iface where
   Live := I.Live
   Grows := I.Grows
   live_kind := I.live_kind
+  Own := I.Own
+  own_grows := I.own_grows
   basis_stable := I.basis_stable
+  cur := I.cur
+  CurOK := I.CurOK
+  cur_lt := I.cur_lt
+  cur_grows := I.cur_grows
+  cur_gate := I.cur_gate
   LoOK := I.LoOK
   lo_grows := I.lo_grows
   Inv := I.Inv

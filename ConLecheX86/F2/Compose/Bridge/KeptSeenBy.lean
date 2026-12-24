@@ -48,16 +48,23 @@ theorem seenByPut_memos (s : RState) (h : Handle) (i : Nat) (e : Bool) : (seenBy
   · rfl
 
 /-- The mark keeps the PAIR's relation. -/
-theorem PairRel.seenByPut {s : RState} {p : PairImg} (hr : PairRel s p) (h : Handle) (i : Nat) : PairRel (seenByPut s h i) p := by
+theorem PairRel.seenByPut {s : RState} {p : PairImg} {q : ConLecheX86.F2.Prove.Kept.PairHome.HImg} (hr : PairRel s p q) (h : Handle) (i : Nat) : PairRel (seenByPut s h i) p q := by
   rw [seenByPut_eq]
-  exact ⟨hr.ok, hr.lg, hr.sets, hr.big, hr.vals⟩
+  exact hr.congr rfl rfl rfl
+
+/-- The mark keeps no new head form. -/
+theorem seenByPut_getW {s : RState} {h : Handle} {i : Nat} {p q : Handle} (hw : (seenByPut s h i).getW p = some q) : s.getW p = some q := by
+  unfold seenByPut at hw
+  split at hw
+  · exact getW_mark hw
+  · exact hw
 
 /-- The mark keeps every stored answer live. -/
 theorem memoLive_seenByPut {s : RState} (hl : MemoLive s) (h : Handle) (i : Nat) : MemoLive (seenByPut s h i) := by
-  intro e sl k v hg
+  refine ⟨fun e sl k v hg => ?_, hl.2.mono (fun _ _ h => seenByPut_getW h) (by rw [seenByPut_store]; exact Store.Ext.refl _)⟩
   rw [seenByPut_memos] at hg
   rw [seenByPut_store]
-  exact hl e sl k v hg
+  exact hl.1 e sl k v hg
 
 /-- `kr_x_seen_by`'s answer is at most 2. -/
 theorem seenBy_ans_le (x : ConLecheX86.Hand.Prove.Kept.XSeenBy.Args) : ConLecheX86.Hand.Prove.Kept.XSeenBy.ans x ≤ 2 := by
@@ -81,47 +88,49 @@ abbrev seenByArgs (K : KeptKRel L2 V) (x : ConLecheX86.F2.Prove.F7.KImg V) (h i 
 
 /-! ## `kr_x_seen_by` meets its knot form -/
 
-/-- **`kr_x_seen_by` meets its knot form** `seenByC`: from `XSeenBy.xsC` (reservation 0) at every kept-table view `K`
-and every need `ns`. The answer is the model's `seenByAns`; the state after is `seenByPut`, whose kept image is the view's
+/-- **`kr_x_seen_by` meets its knot form** `seenByC`: from `XSeenBy.xsC` (reservation 72) at every kept-table view `K`
+and every need `ns` of at least 72, which it takes from the top of the stack area. The answer is the model's `seenByAns`; the state after is `seenByPut`, whose kept image is the view's
 `back` with the X-map `XSeenBy.after` and every other table as it was. -/
-theorem seenByK_of_meets (K : KeptKRel L2 V) {ns : Nat}
-    (h : ConLecheX86.Hand.Prove.Kept.XSeenBy.xsC.Meets 0 (Kraken.Labels.label! "kr_x_seen_by")) :
+theorem seenByK_of_meets (K : KeptKRel L2 V) {ns : Nat} (hns : 72 ≤ ns)
+    (h : ConLecheX86.Hand.Prove.Kept.XSeenBy.xsC.Meets 72 (Kraken.Labels.label! "kr_x_seen_by")) :
     (ConLecheX86.Hand.Prove.F7.SeenBy.seenByC V ns).Meets 0 (Kraken.Labels.label! "kr_x_seen_by") := by
-  refine Contract.Meets.refine h ?_
+  refine Contract.Meets.refine (ConLecheX86.Compose.Bridge.meets_area h) ?_
   intro y t _ _ hargs hacc _
-  obtain ⟨h14, h15, ⟨⟨hdi, hlive⟩, hsi2⟩, hrep, -, -, -, -⟩ := hargs
+  obtain ⟨h14, h15, ⟨⟨hdi, hlive⟩, hsi2⟩, hrep, -, -, -, hneed⟩ := hargs
   obtain ⟨hsi, htok, henv, hhok, hkept⟩ := id hrep
-  obtain ⟨-, -, hcap, hlt, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsi hlive
-  obtain ⟨⟨⟨hS, hB, -, -, -⟩, -, -, -, hka⟩, -, -⟩ := hacc
+  obtain ⟨hne, -, hcap, hlt, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsi hlive
+  obtain ⟨⟨⟨hS, hB, -, -, -⟩, -, -, -, hka⟩, -, hstk⟩ := hacc
   obtain ⟨hm, hrb, -, -, -, -⟩ := K.acc hka
   have hkr := K.krel hkept
   have hn : ConLecheX86.F2.Prove.Kept.nres y.x.img.us y.a.1 = !y.σ.store.resBit y.a.1 :=
     ConLecheX86.F2.Prove.Kept.nres_eq_res hsi
       (ConLecheX86.Link.decodeE_isSome_of_view hsi.wf2.toWF (Option.get_mem hlive))
-  refine ⟨seenByArgs K y.x y.a.1 y.a.2,
-    seenFrame K y.S y.B y.x y.lim y.φ y.e (memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)), ?_,
-    ⟨hdi, hsi2, hlt, hcap, hkr.x.ok⟩,
-    ⟨by rw [h15]; exact RdOK.of_wr hB, by rw [h14]; exact hS, hm, hrb⟩, ?_, fun _ _ => trivial,
+  have hneed' : y.lo.toNat + ns ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
+  refine ⟨(seenByArgs K y.x y.a.1 y.a.2, y.lo),
+    seenFrame K y.S y.B y.x y.lim y.φ y.e emp, ?_,
+    ⟨⟨hdi, hsi2, hlt, hcap, hkr.x.ok⟩, show y.lo.toNat + 72 ≤ _ by omega⟩,
+    ⟨⟨by rw [h15]; exact hB, by rw [h14]; exact hS, hm, hrb⟩, hstk⟩, ?_, fun _ _ => trivial,
     fun _ _ h => False.elim h⟩
   · show (ConLecheX86.F2.Prove.F7.KCells V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗ emp ∗
         memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ⊢
-      (X86WP.Heap.pointsToWords32 t.noMem.regs.r15.toBitVec (seenByArgs K y.x y.a.1 y.a.2).us ∗
-        XCells t.noMem.regs.r14.toBitVec (seenByArgs K y.x y.a.1 y.a.2).t) ∗ _
-    rw [h14, h15, pre_seen K y.S y.B y.x y.lim y.φ y.e]
+      ((X86WP.Heap.pointsToWords32 t.noMem.regs.r15.toBitVec (seenByArgs K y.x y.a.1 y.a.2).us ∗
+        XCells t.noMem.regs.r14.toBitVec (seenByArgs K y.x y.a.1 y.a.2).t) ∗ memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ _
+    rw [h14, h15, pre_seen K y.S y.B y.x y.lim y.φ y.e, seenFrame_area, sepConj_assoc _ (memRegion _ _)]
     exact SepProp.entails_refl _
   · intro s
-    show (⌜s.regs.rax.toBitVec.toNat = ConLecheX86.Hand.Prove.Kept.XSeenBy.ans (seenByArgs K y.x y.a.1 y.a.2)⌝ ∗
+    show ((⌜s.regs.rax.toBitVec.toNat = ConLecheX86.Hand.Prove.Kept.XSeenBy.ans (seenByArgs K y.x y.a.1 y.a.2)⌝ ∗
       (X86WP.Heap.pointsToWords32 t.noMem.regs.r15.toBitVec (seenByArgs K y.x y.a.1 y.a.2).us ∗
         XCells t.noMem.regs.r14.toBitVec (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K y.x y.a.1 y.a.2)))) ∗
-      seenFrame K y.S y.B y.x y.lim y.φ y.e (memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ⊢ _
+      memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ seenFrame K y.S y.B y.x y.lim y.φ y.e emp ⊢ _
+    rw [sepConj_assoc _ (memRegion _ _), ← seenFrame_area]
     rw [h14, h15, sepConj_assoc]
     refine Entails.pure_left fun hr => ?_
     have hst := seenByPut_store y.σ y.a.1 y.a.2
     have hans := ConLecheX86.Hand.Prove.Kept.XSeenBy.ans_eq_seenByAns hkr.x y.a.2 hh32 hn
     have hkr' : KRel L2 (seenByPut y.σ y.a.1 y.a.2) y.x.img.us (K.t1m y.x.kept) (K.t2m y.x.kept)
-        (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K y.x y.a.1 y.a.2)) (K.pi y.x.kept) :=
-      ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.congr hkr.t12 (seenByPut_t1 _ _ _) (seenByPut_t2 _ _ _) hst,
-        ConLecheX86.Hand.Prove.Kept.XSeenBy.rel_seenByPut hkr.x y.a.2 hh32 hn, PairRel.seenByPut hkr.pair y.a.1 y.a.2⟩
+        (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K y.x y.a.1 y.a.2)) (K.pi y.x.kept) (K.hi y.x.kept) :=
+      ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.congr hkr.t12 (seenByPut_t1 _ _ _) (seenByPut_t2 _ _ _) hst (by rw [seenByPut_eq]),
+        ConLecheX86.Hand.Prove.Kept.XSeenBy.rel_seenByPut hkr.x y.a.2 hh32 hne hn, PairRel.seenByPut hkr.pair y.a.1 y.a.2⟩
     have hstep : PutStep y.σ (seenByPut y.σ y.a.1 y.a.2) y.x.img y.x.img := by
       refine ⟨?_, ?_⟩
       · rw [hst]; exact storePut_refl _ _
@@ -143,9 +152,9 @@ theorem seenByK_of_meets (K : KeptKRel L2 V) {ns : Nat}
       · exact ⟨rfl, rfl, rfl, rfl⟩
       · exact ConLecheX86.Compose.Bridge.Kept.putK_geom _ _ _ _
     obtain ⟨g1, g2, g3, g4⟩ := hg
-    obtain ⟨k', hk'ok, hgeom, hxi, hpi, hli, ht1, ht2, hrest⟩ :=
+    obtain ⟨k', hk'ok, hgeom, hxi, hpi, hhi, hli, ht1, ht2, hrest⟩ :=
       K.back hkept hsi hstep hkr' hlrel' (memoLive_seenByPut (K.live hkept) y.a.1 y.a.2) hllive' hrb'
-        g1 g2 g3 g4 rfl rfl rfl rfl rfl rfl rfl rfl
+        g1 g2 g3 g4 rfl rfl rfl rfl (K.hbound hkept).1 rfl rfl rfl rfl rfl rfl
     refine Entails.sepExists_right (seenByAns y.σ y.a.1 y.a.2) (Entails.sepExists_right (seenByPut y.σ y.a.1 y.a.2)
       (Entails.sepExists_right ⟨y.x.img, y.x.tv, y.x.env, k', y.x.hs⟩ (Entails.sepExists_right y.φ ?_)))
     refine Entails.pure_right ⟨xSeenByH_run y.a.1 y.a.2 y.σ, ⟨hr.trans hans, by rw [← hans]; exact seenBy_ans_le _⟩,
@@ -155,7 +164,7 @@ theorem seenByK_of_meets (K : KeptKRel L2 V) {ns : Nat}
     rw [pre_seen K y.S y.B ⟨y.x.img, y.x.tv, y.x.env, k', y.x.hs⟩ y.lim y.φ y.e]
     unfold seenFrame
     dsimp only
-    rw [hxi, hpi, hli, ht1, ht2, hrest]
+    rw [hxi, hpi, hhi, hli, ht1, ht2, hrest]
     exact SepProp.entails_refl _
 
 end ConLecheX86.F2.Compose.Bridge.Kept

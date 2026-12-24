@@ -80,7 +80,7 @@ theorem iter_of_cont {n : Nat} {x : KArgs V HHD} {t : MachineData} {y : KArgs V 
   obtain ⟨hrep', hgeo', hext', hφ', hext_pk', hφm'⟩ := ctx_later V K UW hctx hlat
   obtain ⟨rfl, hφn, hφt, hlim, hacc, -, -, -, -, -, -⟩ := hctx
   obtain ⟨hsp, hdf, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, -, -, -, -⟩ := hcom
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -199,7 +199,7 @@ theorem r_sout {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R :
       obtain ⟨hrep', hgeo', hext', hφ', hext_pk', -⟩ := ctx_later V K UW hctx hlat
       obtain ⟨rfl, -, -, -, -, -, -, -, -, -, -⟩ := hctx
       obtain ⟨hsp, hdf, hkept, h14, h15, -, -, -, -, hlo1, harea, -, -, -, -, -⟩ := hcom
-      have hsl : cStackSlack = 1048576 := rfl
+      have hsl : cStackSlack = 331776 := rfl
       have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
       have hb : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 104#64 := by rw [hsp]; bv_omega
       have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
@@ -228,7 +228,7 @@ theorem r_sout {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R :
       obtain ⟨hrep', hgeo', hext', hφ', hext_pk', -⟩ := ctx_later V K UW hctx hlat
       obtain ⟨rfl, -, -, -, -, -, -, -, -, -, -⟩ := hctx
       obtain ⟨hsp, hdf, hkept, h14, h15, -, -, -, -, hlo1, harea, -, -, -, -, -⟩ := hcom
-      have hsl : cStackSlack = 1048576 := rfl
+      have hsl : cStackSlack = 331776 := rfl
       have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
       have hb : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 104#64 := by rw [hsp]; bv_omega
       have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
@@ -272,7 +272,7 @@ theorem r_sout {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R :
     have hb32 : g.b < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep'.1.wf2 hlb2
     have hbx' : s.regs.rbx.toBitVec.toNat = g.a := hbx
     have hbp' : s.regs.rbp.toBitVec.toNat = g.b := hbp
-    have hsl : cStackSlack = 1048576 := rfl
+    have hsl : cStackSlack = 331776 := rfl
     have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
     have hb : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 104#64 := by rw [hsp]; bv_omega
     have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
@@ -298,13 +298,13 @@ theorem r_step {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R :
   obtain ⟨⟨hsp, hal, hbx, hbp, h12, h13, h14, h15, hdf, hkept, hS, hB, hφn, hφt, hlim, hge, harea, hacc, hrep, hgeo,
     hext, hφx, hext_pk, hla, hlb, hφm⟩, hfull, hslw⟩ := hpre
   have hB' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hwf := hrep.1.wf
   obtain ⟨va, hva⟩ := Option.isSome_iff_exists.mp hla
   have hspa := span_of_viewE hrep.1 hva
   have hacc0 : KAcc V x.S x.B g.xi := hacc.of_geom hgeo
   obtain ⟨⟨-, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc0
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := by rw [hB']; exact hwB
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := by rw [hB']; exact hwB
   have hst : s.regs.rsp.toBitVec.toNat + 104 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 104) % 2 ^ 64 := by
       rw [hsp, BitVec.toNat_add]; rfl

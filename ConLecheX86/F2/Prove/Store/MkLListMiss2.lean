@@ -18,6 +18,9 @@ open ConLecheX86.Prove.Store.MkLList (lpOf ult_succ rax_succ)
 
 set_option linter.unusedSectionVars false
 
+/-- A put leaves the range of the first homes. -/
+theorem put_flgL (t : GenImg) (i : Nat) (w : BitVec 64) : (t.put i w).flg = t.flg := rfl
+
 variable [XHost]
 
 namespace Miss
@@ -121,13 +124,15 @@ open Miss
 /-! ## The units of the miss path -/
 
 omit [XHost] in
-/-- The units after the miss block: the pad at `c0`, word 1 (units `p + 2`, `p + 3`) := `k`. -/
-theorem PayWs.init {us : List (BitVec 32)} {c0 p : Nat} {hs : List (BitVec 32)} {r : BitVec 64}
+/-- The units after the miss block: the pad at `c0`, the count behind it (any value: a unit of the new node, written last),
+word 1 (units `p + 2`, `p + 3`) := `k`. -/
+theorem PayWs.init {us : List (BitVec 32)} {c0 p : Nat} {v : BitVec 32} {hs : List (BitVec 32)} {r : BitVec 64}
     (hr : r.toNat = hs.length) (hp : c0 ≤ p) (hp1 : p ≤ c0 + 1) (hroom : p + 4 ≤ us.length) :
-    PayWs us c0 p hs 0 (((us.set c0 0#32).set (p + 2) (r.extractLsb' 0 32)).set (p + 2 + 1) (r.extractLsb' 32 32)) := by
+    PayWs us c0 p hs 0 ((((us.set c0 0#32).set (c0 + 1) v).set (p + 2) (r.extractLsb' 0 32)).set (p + 2 + 1)
+      (r.extractLsb' 32 32)) := by
   refine ⟨by simp only [List.length_set], fun j hj => ?_, fun hlt => ?_, ?_, fun j hj _ => absurd hj (Nat.not_lt_zero j)⟩
-  · rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega), getD_set_ne32 (by omega)]
-  · rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega), getD_set_self32 (by omega)]
+  · rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega), getD_set_ne32 (by omega), getD_set_ne32 (by omega)]
+  · rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega), getD_set_ne32 (by omega), getD_set_self32 (by omega)]
   · rw [u64At_halves (by simp only [List.length_set]; omega)]
     apply BitVec.eq_of_toNat_eq
     rw [hr, BitVec.toNat_ofNat]
@@ -190,7 +195,7 @@ theorem miss_model {x : Args} {L : List (BitVec 32)} {d : Nat} {w : BitVec 64}
     (hroom : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.limit)
     (hL : LoopWs x.img.us x.img.top (pl x) x.hs x.hs.length L)
     (hw : w.toNat = 1045 + 512 * (if lpOf x.st x.hs then 1 else 0))
-    (hd : d < x.g.n) (hz : x.g.slot (slotAt x d) = 0#64)
+    (hz : x.g.slot (slotAt x d) = 0#64)
     (hprev : ∀ e, e < d → x.g.slot (slotAt x e) ≠ 0#64 ∧ (stP x).node? (x.g.hdl (slotAt x e)) ≠ some x.v)
     (hlim : x.g.count < x.g.limit) :
     ∃ st', x.st.internLsC2 (x.hs.map (·.toNat)) = some (pl x, st') ∧
@@ -250,7 +255,7 @@ theorem miss_model {x : Args} {L : List (BitVec 32)} {d : Nat} {w : BitVec 64}
     rw [htopP, hun, hcapP]; exact hroom
   obtain ⟨st', hint, hok', hg', hp'⟩ := ConLecheX86.F2.Prove.Store.GenVar.StoreImgOK2.miss_var hokc hgc hpc rfl
     hkids hfit hcand (by show (x.img.top + x.img.top % 2) % 2 = 0; omega) habs hroom'
-    (BitVec.ofNat 32 (hash32 x.v)) hd hz (fun e he => (hprev e he).1) hlim
+    (BitVec.ofNat 32 (hash32 x.v)) hz (fun e he => (hprev e he).1) hlim
   have hidx : x.st.index[x.v]? = none := by
     cases hx : x.st.index[x.v]? with
     | none => rfl
@@ -258,7 +263,7 @@ theorem miss_model {x : Args} {L : List (BitVec 32)} {d : Nat} {w : BitVec 64}
       exfalso
       exact habs g0 ((hwfc.index x.v g0).mp (by rw [Store.padTop2_index]; exact hx))
   rw [htopP] at hint hg'
-  refine ⟨st', ?_, hok', hg', hp', ⟨?_, fun j hj => ?_, ?_, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩, fun hlt => ?_⟩
+  refine ⟨st', ?_, hok', hg', hp', ⟨?_, fun j hj => ?_, ?_, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, fun hlt => ?_⟩
   · rw [internLsC2_eq hok hn32 hroom, ← Store.internP2_miss hidx]
     exact hint
   · show (((L.set (pl x) (w.extractLsb' 0 32)).set (pl x + 1) (w.extractLsb' 32 32)).set (pl x + 1)
@@ -310,11 +315,11 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
     rw [BitVec.toNat_ofNat]; omega
   have hq : (BitVec.ofNat 64 x.img.top + 1#64 &&& 18446744073709551614#64).toNat = x.img.top + x.img.top % 2 := by
     rw [hplace, hP]
-  have hlen0 : (x.img.us.set x.img.top 0#32).length = x.img.us.length := List.length_set ..
+  have hlen0 := padL_len x d
   have hoff1 := off_w1 (B := s.regs.r15.toBitVec) (p := x.img.top + x.img.top % 2) (by omega)
   have hw18 : WrOK (s.regs.r15.toBitVec + (BitVec.ofNat 64 x.img.top + 1#64 &&& 18446744073709551614#64) * 4#64 +
       8#64) 8 := by
-    rw [hplace]; exact WrOK.within hwB (by rw [hoff1]; omega)
+    rw [hplace]; exact hwP.2.off (by have := hok.floor; rw [hoff1]; first | omega | (unfold pl; omega)) (by rw [hoff1]; omega) (by have := hok.arena.len; have := hok.wf2.cap_le; omega)
   have hoff1r : (s.regs.r15.toBitVec + (BitVec.ofNat 64 x.img.top + 1#64 &&& 18446744073709551614#64) * 4#64 +
       8#64 - s.regs.r15.toBitVec).toNat = 4 * (x.img.top + x.img.top % 2 + 2) := by
     rw [hplace]; exact hoff1
@@ -335,7 +340,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
     have hr8n : (s.regs.rsi.toBitVec >>> 1).toNat = np x := by
       rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hsi]
     have hnp0 : np x = 0 := by rw [← hr8n, hz1]; rfl
-    xcut (.modd (((x.img.us.set x.img.top 0#32).set (x.img.top + x.img.top % 2 + 2)
+    xcut (.modd (((padL x d).set (x.img.top + x.img.top % 2 + 2)
       (s.regs.rsi.toBitVec.extractLsb' 0 32)).set (x.img.top + x.img.top % 2 + 2 + 1)
         (s.regs.rsi.toBitVec.extractLsb' 32 32)))
     · refine ⟨⟨d, ⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩,
@@ -366,7 +371,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
       · have e : s.regs.rsi.toBitVec >>> 1 = 0#64 := BitVec.eq_of_toNat_eq (by rw [hr8n, h]; rfl)
         rw [e] at hnz1; exact absurd hnz1 (by decide)
       · exact h
-    xcut (.mcp 0 (((x.img.us.set x.img.top 0#32).set (x.img.top + x.img.top % 2 + 2)
+    xcut (.mcp 0 (((padL x d).set (x.img.top + x.img.top % 2 + 2)
       (s.regs.rsi.toBitVec.extractLsb' 0 32)).set (x.img.top + x.img.top % 2 + 2 + 1)
         (s.regs.rsi.toBitVec.extractLsb' 32 32)))
     · refine ⟨⟨d, ⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩,
@@ -408,7 +413,7 @@ theorem r_mcp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
   have hidx : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat / 4 =
       pl x + 4 + 2 * j := by rw [hoff]; omega
   have hw8 : WrOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) 8 :=
-    WrOK.within hwB (by rw [hoff]; omega)
+    hwP.2.off (by have := hok.floor; rw [hoff]; first | omega | (unfold pl; omega)) (by rw [hoff]; omega) (by have := hok.arena.len; have := hok.wf2.cap_le; omega)
   have hb : 2 * s.regs.rcx.toBitVec.toNat + 1 < x.hs.length := by rw [hrcx]; omega
   have hrd' : RdOK s.regs.rdi.toBitVec (4 * x.hs.length) := by rw [hdi]; exact hrd
   simp only [MMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
@@ -494,7 +499,7 @@ theorem r_modd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
       · exact h
     have hb : 2 * s.regs.rcx.toBitVec.toNat < x.hs.length := by rw [hrcx]; omega
     have hw8 : WrOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) 8 :=
-      WrOK.within hwB (by rw [hoff]; omega)
+      hwP.2.off (by have := hok.floor; rw [hoff]; first | omega | (unfold pl; omega)) (by rw [hoff]; omega) (by have := hok.arena.len; have := hok.wf2.cap_le; omega)
     rw [w32RO_at s.regs.rdi.toBitVec x.hs (2 * s.regs.rcx.toBitVec.toNat) hb, ← ix8_addr]
     xrun hk
     xcut (.mflags ((L.set (pl x + 4 + 2 * np x)
@@ -629,10 +634,10 @@ theorem r_mhdr {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
   have hoff4 : (s.regs.r11.toBitVec + 4#64 - s.regs.r15.toBitVec).toNat = 4 * (pl x + 1) := off_p4 hr11' (by omega)
   have hix0 : (s.regs.r11.toBitVec - s.regs.r15.toBitVec).toNat / 4 = pl x := by rw [hoff0]; omega
   have hix4 : (s.regs.r11.toBitVec + 4#64 - s.regs.r15.toBitVec).toNat / 4 = pl x + 1 := by rw [hoff4]; omega
-  have hw0 : WrOK s.regs.r11.toBitVec 4 := WrOK.within hwB (by rw [hoff0]; omega)
-  have hw4 : WrOK (s.regs.r11.toBitVec + 4#64) 4 := WrOK.within hwB (by rw [hoff4]; omega)
+  have hw0 : WrOK s.regs.r11.toBitVec 4 := hwP.2.off (by have := hok.floor; rw [hoff0]; first | omega | (unfold pl; omega)) (by rw [hoff0]; omega) (by have := hok.arena.len; have := hok.wf2.cap_le; omega)
+  have hw4 : WrOK (s.regs.r11.toBitVec + 4#64) 4 := hwP.2.off (by have := hok.floor; rw [hoff4]; first | omega | (unfold pl; omega)) (by rw [hoff4]; omega) (by have := hok.arena.len; have := hok.wf2.cap_le; omega)
   have hslen : x.g.slots.length = x.g.n := hg.len
-  have hwl : slotAt x d < x.g.n := x.g.walk_lt _ _
+  have hwl : slotAt x d < x.g.n := x.g.way_lt _ _
   have hn := ConLecheX86.Prove.Store.GenVar.n_le x.g hg.lg_le
   have hi : s.regs.rax.toBitVec.toNat / 8 = slotAt x d := by omega
   have hP32 : pl x < 2 ^ 32 := by omega
@@ -643,7 +648,7 @@ theorem r_mhdr {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
   have hw : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec &&& 512#32 ||| 1045#32)).toNat =
       1045 + 512 * (if lpOf x.st x.hs then 1 else 0) := by
     rw [MakerTail.or512_toNat _ (by decide) (by decide), MakerTail.bit9_setWidth, hrdx]
-  obtain ⟨st', hint, hok', hg', hp', hgrow, hpad⟩ := miss_model hok hg hp hdec hn32 hroom hL hw hd hz hprev hlim
+  obtain ⟨st', hint, hok', hg', hp', hgrow, hpad⟩ := miss_model hok hg hp hdec hn32 hroom hL hw hz hprev hlim
   have hraxm : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (pl x)))).toNat = pl x := by
     rw [ConLecheX86.Prove.Store.GenVar.rax32V (by rw [BitVec.toNat_ofNat]; omega), BitVec.toNat_ofNat,
       Nat.mod_eq_of_lt (by omega)]
@@ -659,7 +664,7 @@ theorem r_mhdr {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
     simp only [StoreCells2, HotCellsApp2, HotCells, GenCells, varImg2, hun, List.set_set, sw64_lo,
       ConLecheX86.Prove.Store.GenVar.gput_baseV, ConLecheX86.Prove.Store.GenVar.gput_lgV,
       ConLecheX86.Prove.Store.GenVar.gput_countV, ConLecheX86.Prove.Store.GenVar.gput_limitV,
-      ConLecheX86.Prove.Store.GenVar.gput_slotsV, GenImg.put_n, gcnt_n] at hm ⊢
+      put_flgL, ConLecheX86.Prove.Store.GenVar.gput_slotsV, GenImg.put_n, gcnt_n] at hm ⊢
     xsep hm
 
 end ConLecheX86.F2.Prove.Store.MkLListIn

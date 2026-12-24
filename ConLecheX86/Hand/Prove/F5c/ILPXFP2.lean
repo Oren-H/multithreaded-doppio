@@ -133,7 +133,8 @@ theorem r_fvarT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
   · intro s' st' img' vi' hmod hok' hvok' hvacc' hg' hfw'
     simp only [ConLecheX86.Prove.F5c.ILPGo.Let.ce_rsi, ConLecheX86.Prove.F5c.ILPGo.Let.ce_rdi] at hmod
     rw [hidr, ConLecheX86.Prove.F5c.ILPGo.Let.zx32 hrax] at hmod
-    have hrun := gx_fvar_run (ks := x.L.ksL) (us := x.L.vsL) hmiss hv hty hen (internX_of hmod)
+    obtain ⟨h29, hmod⟩ := ConLecheX86.Link.mkFVar2_ok hmod
+    have hrun := gx_fvar_run (ks := x.L.ksL) (us := x.L.vsL) hmiss hv hty h29 hen (internX_of hmod)
     have hls' := LS.OK.ofMk (v := .fvar idx s.regs.rax.toBitVec.toNat) hls hdr hmod hok' hvok' hvacc' hg' hfw'
     have hr2 := Let.internE_lt32 hls.img.wf hok'.wf hmod
     xrun hk

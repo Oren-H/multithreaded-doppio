@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F11.G4.P1Spec
 import ConLecheX86.F2.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.G4.P1TmajAt
-import ConLecheX86.Prove.F11.Nest.EForm
 
 open Kraken.X64
 

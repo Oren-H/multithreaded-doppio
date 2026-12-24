@@ -1,6 +1,6 @@
 import ConLecheX86.Prove.Lvl.LCall
 import ConLecheX86.Prove.F5c.Contracts
-import ConLecheX86.Prove.Lvl.LeqModel
+import ConLecheX86.M3k.Model
 import ConLecheX86.Prove.Lvl.Zeroness
 import ConLecheX86.M3a.LevelInstLink
 

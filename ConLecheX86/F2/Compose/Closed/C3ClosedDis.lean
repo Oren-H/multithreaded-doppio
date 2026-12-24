@@ -17,7 +17,7 @@ theorem callees_holds : ConLecheX86.F2.Compose.Closed.C3Closed.Callees where
     intro _ _ G _ h _ hs
     exact ConLecheX86.F2.Compose.Bridge.B11.mkLListVC_of_native G h hs
 
-theorem w108Callees_closed : ConLecheX86.F2.Compose.Closed.PartC3.Callees :=
-  ConLecheX86.F2.Compose.Closed.C3Closed.w108Callees callees_holds
+theorem part108Callees_closed : ConLecheX86.F2.Compose.Closed.PartC3.Callees :=
+  ConLecheX86.F2.Compose.Closed.C3Closed.part108Callees callees_holds
 
 end ConLecheX86.F2.Compose.Closed.C3ClosedDis

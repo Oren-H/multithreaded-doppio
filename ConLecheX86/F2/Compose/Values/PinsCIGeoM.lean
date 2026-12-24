@@ -1,3 +1,4 @@
+import ConLecheX86.Prove.View.RBaseHere
 import ConLecheX86.F2.Compose.Values.PinsCIGeo
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Prove.View.WholeM
@@ -32,7 +33,6 @@ namespace ConLecheX86.F2.Compose.Values.PinsCIGeoM
 
 variable [XHost]
 
-/-- `keptAccW_walk` over the map: the walk's memo words replaced, the access facts kept. -/
 theorem keptAccW_walkM {M : LMap} {S B : BitVec 64} {k : KeptW} {gen : BitVec 32} {ws : List (BitVec 64)}
     (h : ConLecheX86.F2.Prove.View.WholeM.keptAccW M S B k) (hl : ws.length = k.walk.length) :
     ConLecheX86.F2.Prove.View.WholeM.keptAccW M S B (keptW' k gen ws) := by
@@ -123,18 +123,15 @@ theorem qrep_of {i0 : StoreTImg} {S B : BitVec 64} {σ : St L2} {g : DG O} {env 
       wlen := hK.1.walkLen
       wfit := hK.2.wfit
       stamps := hK.1.stamps
-      lit := ConLecheX86.Prove.View.litBasis_of_wk hH hK.2.lit.1 }
+      lit := ConLecheX86.Prove.View.litBasis_of_wk hH hK.2.lit.1
+      closed := hP.closed }
 
 /-- **The R bits are sound at a state whose view over the map holds** (`KeptMore M`'s `res`). -/
 theorem res_of_pureW {S B : BitVec 64} {σ : St L2} {g : DG O}
     (hP : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ g) (env : Env)
     (hokv : EnvOKV σ.rs.store (fvW σ) env) : ConLecheX86.Link.ResOK env σ.rs.store := by
   have hK : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 (fvW σ) g.w.img g.w.kept σ.rs := hP.1.2.2.2.2
-  obtain ⟨env', hok', hres', -⟩ := hK.2.res
-  have h1 : (fvW σ).decode σ.rs.store = some env' := hok'.decode
-  have he : env' = env := Option.some.inj (h1.symm.trans hokv.decode)
-  subst he
-  exact hres'
+  exact ConLecheX86.Prove.View.RBase.here hP.1.1.wf hK.2.res hokv.decode
 
 /-- **The helpers' access facts from the view's over the map** (`WrOK S M.endB` and the H-area bound
 `8192 + 4 * |hs| ≤ M.endB`). -/
@@ -144,7 +141,7 @@ theorem qacc_of {i0 : StoreTImg} {S B : BitVec 64} {σ : St L2} {g : DG O} {env 
   have hW : ConLecheX86.F2.Prove.View.WholeM.WholeAcc M S B g.w := hP.2.1 hA
   have hK : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 (fvW σ) g.w.img g.w.kept σ.rs := hP.1.2.2.2.2
   have hka : ConLecheX86.F2.Prove.View.WholeM.keptAccW M S B g.w.kept := hW.2.2.2
-  refine ⟨hW.1, hW.2.1, hW.2.2.1, (RdOK.of_wr hA.1).sub 8192 _ hP.2.2.2.1, ?_⟩
+  refine ⟨hW.1, hW.2.1, hW.2.2.1, hA.1.1.sub 8192 _ hP.2.2.2.1, ?_⟩
   have h6 : WrOK g.w.kept.wb (8 * g.w.kept.walk.length) := hka.2.2.2.2.2.1
   rw [hK.1.walkLen] at h6
   exact h6
@@ -205,8 +202,8 @@ theorem close_make
       ConLecheX86.F2.Prove.View.law_h_step hH hx,
       ⟨{ hK'.1 with walkLen := hq.wlen, stamps := hq.stamps }, { hK'.2 with }⟩⟩, fun hA => ?_,
       Nat.le_trans hf hP.2.2.1, hP.2.2.2.1,
-      ConLecheX86.Prove.Store.TabsZeroOK2.of_geom hP.2.2.2.2 hgr.tabs (wTGeom_two hgeo hq.tab.1.2).2.1
-        (wTGeom_two hgeo hq.tab.1.2).2.2⟩
+      ConLecheX86.Prove.Store.TabsZeroOK2.of_geom hP.2.2.2.2.1 hgr.tabs (wTGeom_two hgeo hq.tab.1.2).2.1
+        (wTGeom_two hgeo hq.tab.1.2).2.2, hx.ctx.trans hP.2.2.2.2.2⟩
     have hW : ConLecheX86.F2.Prove.View.WholeM.WholeAcc M S B g.w := hP.2.1 hA
     refine ⟨StoreAcc2.of_grow hW.1 hgr, ?_, hW.2.2.1, keptAccW_walkM hW.2.2.2 hl⟩
     have ht := hacc hW.2.1
@@ -224,7 +221,7 @@ theorem close_make
     exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right hoc))
   · exact ⟨hx, List.prefix_refl _, rfl, rfl, ConLecheX86.F2.Prove.F9.Arms.Whole.envGeom_refl _, Nat.le_refl _,
       fun _ _ => rfl, List.prefix_refl _,
-      wTGeom_two hgeo hq.tab.1.2, keptGeom_walk hl, hgr.len, rfl, rfl, newAtW_refl O g, hog, hgr.tabs,
+      wTGeom_two hgeo hq.tab.1.2, keptGeom_walk hl, hgr.len, rfl, rfl, newAtW_refl O g, hog, ⟨hgr.tabs, hgr.keep⟩,
       ConLecheX86.F2.Prove.F9.IfaceWhole.fireNewW_of_off_eq O rfl,
       fun u hu _ => hgr.old u (show u < g.w.img.top from by rw [hP.1.1.top]; exact hu)⟩
 

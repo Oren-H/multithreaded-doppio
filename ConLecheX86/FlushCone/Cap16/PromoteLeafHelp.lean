@@ -14,7 +14,6 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 namespace ConLecheX86.Prove.Cap16.GoLeafArms
 
 open ConLecheX86.Prove.Cap16 ConLecheX86.Prove.Cap16.GoCuts
-open ConLecheX86.Prove.Cap16.GoLeaf (arm_bvar)
 
 /-! ## The node at the arm head -/
 

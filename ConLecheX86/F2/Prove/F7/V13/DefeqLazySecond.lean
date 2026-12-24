@@ -23,12 +23,11 @@ variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH) (PI : KnotH �
 
 set_option maxHeartbeats 16000000 in
 /-- **The region at `defeq_lazy__pz2`**: `whnf_core`'s frame-less exit of the second side, inline, the first
-side's answer `a` in `rbx`, 0 or its spine head in `rcx`. When it applies the second side is its own answer after
-two fuel steps (a give-up below two): an `a` that is not an application goes to `defeq_lazy__q2`; two different
+side's answer `a` in `rbx`, 0 or its spine head in `rcx`. When it applies the second side is its own answer: an `a` that is not an application goes to `defeq_lazy__q2`; two different
 application nodes go through `defeq_lazy__q2h` (the second side's spine head into `r8`) to `defeq_lazy__q2c` with
 `quick_defeq`'s answer `none` from its model (`qd_apps`); the same node to `defeq_lazy__q2`. Any other second side
 goes to `defeq_lazy__pz2_c`, the call. -/
-theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
+theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat) (hn1 : 1 ≤ n)
     (W : KView) (hV : V = ConLecheX86.F2.Prove.F7.KView.withEnv W) (hKC : WcSlot K)
     (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (σ : RState) (xi : KImg V) (φ : Nat)
     (a : Handle) (bw : BitVec 32) (dw : BitVec 64) :
@@ -43,8 +42,9 @@ theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep.1.wf
   have hacc' := hacc.of_geom hG
   have hok := hrep.1
-  have hB : WrOK s.regs.r15.toBitVec (4 * xi.img.us.length) := by rw [h15]; exact hacc'.1.2.1
-  have hB1 : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := RdOK.of_wr hB
+  have hcap0 : xi.img.us.length ≤ 2 ^ 32 := by rw [hok.arena.len]; exact hok.wf2.cap_le
+  have hB : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := by rw [h15]; exact hacc'.1.2.1
+  have hB1 : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := hB
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc'.1.1
   have hS1 : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hSw
   have hE1 : RdOK xi.env.eb (8 * xi.env.ews.length) := RdOK.of_wr hacc'.2.2.1.1
@@ -61,7 +61,7 @@ theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
   rw [← h15, ← h14]
   xstep 2
   refine ConLecheX86.F2.Prove.F7.DefeqLazy.walk_tail_to (at_b_pz2_l hk) (at_b_pz2_l_t hk) (end_b_pz2_l_t k) ⟨σ.store, xi.img, x.a.b⟩ _ (zx_cell hbw) hlb hok
-    (RdOK.within_wr hB (by simp)) (by xent) ?_ ?_
+    (RdOK.within hB (by simp)) (by xent) ?_ ?_
   ·
     intro s1 hK1
     have ebx : s1.regs.rbx = s.regs.rbx := hK1.2.1
@@ -83,7 +83,15 @@ theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hdx : s'.regs.rdx.toBitVec.toNat = hh := hdxh
     have hb0 : s'.regs.rdx.toBitVec.toNat < xi.img.us.length := by omega
     have hb2 : s'.regs.rdx.toBitVec.toNat + 2 < xi.img.us.length := by omega
-    xrun hk
+    have E1 := fun (_ : Unit) => (⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt,
+        hφx, ha32, hb32⟩, ⟨htop', hva, htna, hwa, hbx0, hvc, hfh, hlh, hdxh⟩, ⟨hvh, htag, hh2, hh3, hdx⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hM hbx hbw hsp hdf h14t h15t h12 h14 h15 hal hlo8 hlim hφn hφt hφx ha32 hb32 htop' hva htna hwa hbx0 hvc hfh
+      hlh hdxh hvh htag hh2 hh3 hdx
+    xstep 3
+    all_goals obtain ⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt, hφx, ha32,
+                hb32⟩, ⟨htop', hva, htna, hwa, hbx0, hvc, hfh, hlh, hdxh⟩, ⟨hvh, htag, hh2, hh3, hdx⟩⟩ := E1 ()
     all_goals try
       xcut (.pz2c σ xi φ a bw dw)
       · exact ⟨hin0, hM, hbx, hbw, hla, hlb⟩
@@ -110,7 +118,17 @@ theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hnwl := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvn
     have hb4 : (BitVec.setWidth 64 (xi.img.us.getD (s'.regs.rdx.toBitVec.toNat + 2) 0#32)).toNat + 4 <
         xi.img.us.length := by omega
-    xrun hk
+    have E2 := fun (_ : Unit) => (⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt,
+        hφx, ha32, hb32⟩, ⟨htop', hva, htna, hwa, hbx0, hvc, hfh, hlh, hdxh⟩, ⟨hh2, hh3, hh32, hdx, hb2, h4, hvh,
+        htag, h4'⟩, ⟨hfld', hvn, hL, hus2, hus32, hcn2, hcnu0, hcnu, hnwl⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hM hbx hbw hsp hdf h14t h15t h12 h14 h15 hal hlo8 hlim hφn hφt hφx ha32 hb32 htop' hva htna hwa hbx0 hvc hfh
+      hlh hdxh hh2 hh3 hh32 hdx hb2 h4 hvh htag h4' hfld' hvn hL hus2 hus32 hcn2 hcnu0 hcnu hnwl
+    xstep 4
+    all_goals obtain ⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt, hφx, ha32,
+                hb32⟩, ⟨htop', hva, htna, hwa, hbx0, hvc, hfh, hlh, hdxh⟩, ⟨hh2, hh3, hh32, hdx, hb2, h4, hvh, htag,
+                h4'⟩, ⟨hfld', hvn, hL, hus2, hus32, hcn2, hcnu0, hcnu, hnwl⟩⟩ := E2 ()
     all_goals try
       xcut (.pz2c σ xi φ a bw dw)
       · exact ⟨hin0, hM, hbx, hbw, hla, hlb⟩
@@ -133,7 +151,19 @@ theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hix : (BitVec.setWidth 64 (xi.img.us.getD (cn + 4) 0#32) * 8#64).toNat / 8 =
         ConLecheX86.F2.Prove.Env.nw xi.img.us cn := by
       rw [ConLecheX86.F2.Prove.Env.sw64_u32_mul8, BitVec.toNat_ofNat, hnwv]; omega
+    have E3 := fun (_ : Unit) => (⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt,
+        hφx, ha32, hb32⟩, ⟨htop', hva, htna, hvc, hfh, hlh, hdxh, hh2, hh3⟩, ⟨hh32, hdx, hb0, hb2, h4, hvh, htag, h4',
+        hfld'⟩, ⟨hvn, hL, hus2, hus32, hcn2, hcn32, hcnu0, hcnu, hcnv⟩, ⟨hnwl, hb4, hnz, hw0, hw, hfind⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hM hbx hbw hsp hdf h14t h15t h12 h14 h15 hal hlo8 hlim hφn hφt hφx ha32 hb32 htop' hva htna hvc hfh hlh hdxh
+      hh2 hh3 hh32 hdx hb0 hb2 h4 hvh htag h4' hfld' hvn hL hus2 hus32 hcn2 hcn32 hcnu0 hcnu hcnv hnwl hb4 hnz hw0 hw
+      hfind
     xrun hk
+    all_goals obtain ⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt, hφx, ha32,
+                hb32⟩, ⟨htop', hva, htna, hvc, hfh, hlh, hdxh, hh2, hh3⟩, ⟨hh32, hdx, hb0, hb2, h4, hvh, htag, h4',
+                hfld'⟩, ⟨hvn, hL, hus2, hus32, hcn2, hcn32, hcnu0, hcnu, hcnv⟩, ⟨hnwl, hb4, hnz, hw0, hw, hfind⟩⟩
+                := E3 ()
     all_goals try
       xcut (.pz2c σ xi φ a bw dw)
       · exact ⟨hin0, hM, hbx, hbw, hla, hlb⟩
@@ -143,11 +173,6 @@ theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
         simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [← h15, ← h14]
         xsep hm
-    all_goals try
-      xend
-      exact ConLecheX86.F2.Prove.F7.rmC.out_end _ Exit.GiveUp.exhausted h14t h15t hdf Kept.intro (by xanyL hm)
-    all_goals have hf : (BitVec.ofNat 64 φ).ult 2#64 = false := by assumption
-    all_goals have hφ2 : 2 ≤ φ := fuel_ge2 hf htop'
     all_goals have hk6 := kind6_ne (by assumption)
     all_goals rw [hix] at hk6
     all_goals
@@ -164,7 +189,7 @@ theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
       first | rw [hbx] at hta | skip
       have hne : a ≠ x.a.b := ne_of_cell hbx hbw ha32 hab
       have hqn := qd_apps (k := K x.fe n x.e) (d := x.a.d) hne hva hvc (tag_of_eq htna hta (by decide)) rfl
-      xcut (.q2c σ xi (φ - 2) a x.a.b bw dw)
+      xcut (.q2c σ xi φ a x.a.b bw dw)
       · refine ⟨?_, hM3.trans (RM.match_none hqn), hbx, hbw, hla, hlb, hz, headZ_of hfh (zx32 hdx hh32) hlh⟩
         unfold InPre
         exact ⟨hsp, by first | rfl | exact hdf, hkept, hsv, h14t, h15t, h12, h14, h15, hal, hlo8, harea, hsr, hsw, hlim,
@@ -173,10 +198,10 @@ theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
         rw [kc_split, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B xi.env =
             ConLecheX86.Prove.Env.EnvCells x.S xi.env from rfl]
         simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
-        rw [← h15, ← h14, fuel_sub2 hφ2 htop']
+        rw [← h15, ← h14]
         xsep hm)
     all_goals (
-      xcut (.q2 σ xi (φ - 2) a x.a.b bw dw)
+      xcut (.q2 σ xi φ a x.a.b bw dw)
       · refine ⟨?_, hM3, hbx, hbw, hla, hlb⟩
         unfold InPre
         exact ⟨hsp, by first | rfl | exact hdf, hkept, hsv, h14t, h15t, h12, h14, h15, hal, hlo8, harea, hsr, hsw, hlim,
@@ -185,17 +210,16 @@ theorem r_pz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
         rw [kc_split, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B xi.env =
             ConLecheX86.Prove.Env.EnvCells x.S xi.env from rfl]
         simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
-        rw [← h15, ← h14, fuel_sub2 hφ2 htop']
+        rw [← h15, ← h14]
         xsep hm)
 
 set_option maxHeartbeats 16000000 in
 /-- **The region at `defeq_lazy__s_pz2`**: `whnf_core`'s frame-less exit of the second side, inline, the first
-side's answer `a` in `rbx`, 0 or its spine head in `rcx`. When it applies the second side is its own answer after
-two fuel steps (a give-up below two): an `a` that is not an application goes to `defeq_lazy__q2`; two different
+side's answer `a` in `rbx`, 0 or its spine head in `rcx`. When it applies the second side is its own answer: an `a` that is not an application goes to `defeq_lazy__q2`; two different
 application nodes go through `defeq_lazy__q2h` (the second side's spine head into `r8`) to `defeq_lazy__q2c` with
 `quick_defeq`'s answer `none` from its model (`qd_apps`); the same node to `defeq_lazy__q2`. Any other second side
 goes to `defeq_lazy__pz2_c`, the call. -/
-theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
+theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat) (hn1 : 1 ≤ n)
     (W : KView) (hV : V = ConLecheX86.F2.Prove.F7.KView.withEnv W) (hKC : WcSlot K)
     (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (σ : RState) (xi : KImg V) (φ : Nat)
     (a : Handle) (bw : BitVec 32) (dw : BitVec 64) :
@@ -211,8 +235,9 @@ theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep.1.wf
   have hacc' := hacc.of_geom hG
   have hok := hrep.1
-  have hB : WrOK s.regs.r15.toBitVec (4 * xi.img.us.length) := by rw [h15]; exact hacc'.1.2.1
-  have hB1 : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := RdOK.of_wr hB
+  have hcap0 : xi.img.us.length ≤ 2 ^ 32 := by rw [hok.arena.len]; exact hok.wf2.cap_le
+  have hB : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := by rw [h15]; exact hacc'.1.2.1
+  have hB1 : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := hB
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc'.1.1
   have hS1 : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hSw
   have hE1 : RdOK xi.env.eb (8 * xi.env.ews.length) := RdOK.of_wr hacc'.2.2.1.1
@@ -229,7 +254,7 @@ theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
   rw [← h15, ← h14]
   xrun hk stops ["defeq_lazy__s_pz2_l"]
   refine walk_at_to (at_b_s_pz2_l hk) (at_b_s_pz2_l_t hk) (end_b_s_pz2_l_t k) ⟨σ.store, xi.img, x.a.b⟩ _ (zx_cell hbw) hib hok
-    (RdOK.within_wr hB (by simp)) (by xent) ?_
+    (RdOK.within hB (by simp)) (by xent) ?_
   ·
     intro s' f0 a0 hh hvc hfh hlh hdxh
     try dsimp only at hvc hfh hlh
@@ -238,7 +263,15 @@ theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hdx : s'.regs.rdx.toBitVec.toNat = hh := hdxh
     have hb0 : s'.regs.rdx.toBitVec.toNat < xi.img.us.length := by omega
     have hb2 : s'.regs.rdx.toBitVec.toNat + 2 < xi.img.us.length := by omega
-    xrun hk
+    have E5 := fun (_ : Unit) => (⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt,
+        hφx, ha32, hb32⟩, ⟨htop', hva, htna, hwa, hbx0, hvc, hfh, hlh, hdxh⟩, ⟨hvh, htag, hh2, hh3, hdx⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hM hbx hbw hsp hdf h14t h15t h12 h14 h15 hal hlo8 hlim hφn hφt hφx ha32 hb32 htop' hva htna hwa hbx0 hvc hfh
+      hlh hdxh hvh htag hh2 hh3 hdx
+    xstep 3
+    all_goals obtain ⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt, hφx, ha32,
+                hb32⟩, ⟨htop', hva, htna, hwa, hbx0, hvc, hfh, hlh, hdxh⟩, ⟨hvh, htag, hh2, hh3, hdx⟩⟩ := E5 ()
     all_goals try
       xcut (.pz2c σ xi φ a bw dw)
       · exact ⟨hin0, hM, hbx, hbw, hla, hlb⟩
@@ -265,7 +298,17 @@ theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hnwl := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvn
     have hb4 : (BitVec.setWidth 64 (xi.img.us.getD (s'.regs.rdx.toBitVec.toNat + 2) 0#32)).toNat + 4 <
         xi.img.us.length := by omega
-    xrun hk
+    have E6 := fun (_ : Unit) => (⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt,
+        hφx, ha32, hb32⟩, ⟨htop', hva, htna, hwa, hbx0, hvc, hfh, hlh, hdxh⟩, ⟨hh2, hh3, hh32, hdx, hb2, h4, hvh,
+        htag, h4'⟩, ⟨hfld', hvn, hL, hus2, hus32, hcn2, hcnu0, hcnu, hnwl⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hM hbx hbw hsp hdf h14t h15t h12 h14 h15 hal hlo8 hlim hφn hφt hφx ha32 hb32 htop' hva htna hwa hbx0 hvc hfh
+      hlh hdxh hh2 hh3 hh32 hdx hb2 h4 hvh htag h4' hfld' hvn hL hus2 hus32 hcn2 hcnu0 hcnu hnwl
+    xstep 4
+    all_goals obtain ⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt, hφx, ha32,
+                hb32⟩, ⟨htop', hva, htna, hwa, hbx0, hvc, hfh, hlh, hdxh⟩, ⟨hh2, hh3, hh32, hdx, hb2, h4, hvh, htag,
+                h4'⟩, ⟨hfld', hvn, hL, hus2, hus32, hcn2, hcnu0, hcnu, hnwl⟩⟩ := E6 ()
     all_goals try
       xcut (.pz2c σ xi φ a bw dw)
       · exact ⟨hin0, hM, hbx, hbw, hla, hlb⟩
@@ -288,7 +331,19 @@ theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hix : (BitVec.setWidth 64 (xi.img.us.getD (cn + 4) 0#32) * 8#64).toNat / 8 =
         ConLecheX86.F2.Prove.Env.nw xi.img.us cn := by
       rw [ConLecheX86.F2.Prove.Env.sw64_u32_mul8, BitVec.toNat_ofNat, hnwv]; omega
+    have E7 := fun (_ : Unit) => (⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt,
+        hφx, ha32, hb32⟩, ⟨htop', hva, htna, hvc, hfh, hlh, hdxh, hh2, hh3⟩, ⟨hh32, hdx, hb0, hb2, h4, hvh, htag, h4',
+        hfld'⟩, ⟨hvn, hL, hus2, hus32, hcn2, hcn32, hcnu0, hcnu, hcnv⟩, ⟨hnwl, hb4, hnz, hw0, hw, hfind⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hM hbx hbw hsp hdf h14t h15t h12 h14 h15 hal hlo8 hlim hφn hφt hφx ha32 hb32 htop' hva htna hvc hfh hlh hdxh
+      hh2 hh3 hh32 hdx hb0 hb2 h4 hvh htag h4' hfld' hvn hL hus2 hus32 hcn2 hcn32 hcnu0 hcnu hcnv hnwl hb4 hnz hw0 hw
+      hfind
     xrun hk
+    all_goals obtain ⟨⟨hM, hbx, hbw, hsp, hdf, h14t, h15t, h12, h14⟩, ⟨h15, hal, hlo8, hlim, hφn, hφt, hφx, ha32,
+                hb32⟩, ⟨htop', hva, htna, hvc, hfh, hlh, hdxh, hh2, hh3⟩, ⟨hh32, hdx, hb0, hb2, h4, hvh, htag, h4',
+                hfld'⟩, ⟨hvn, hL, hus2, hus32, hcn2, hcn32, hcnu0, hcnu, hcnv⟩, ⟨hnwl, hb4, hnz, hw0, hw, hfind⟩⟩
+                := E7 ()
     all_goals try
       xcut (.pz2c σ xi φ a bw dw)
       · exact ⟨hin0, hM, hbx, hbw, hla, hlb⟩
@@ -298,11 +353,6 @@ theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
         simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [← h15, ← h14]
         xsep hm
-    all_goals try
-      xend
-      exact ConLecheX86.F2.Prove.F7.rmC.out_end _ Exit.GiveUp.exhausted h14t h15t hdf Kept.intro (by xanyL hm)
-    all_goals have hf : (BitVec.ofNat 64 φ).ult 2#64 = false := by assumption
-    all_goals have hφ2 : 2 ≤ φ := fuel_ge2 hf htop'
     all_goals have hk6 := kind6_ne (by assumption)
     all_goals rw [hix] at hk6
     all_goals
@@ -319,7 +369,7 @@ theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
       first | rw [hbx] at hta | skip
       have hne : a ≠ x.a.b := ne_of_cell hbx hbw ha32 hab
       have hqn := qd_apps (k := K x.fe n x.e) (d := x.a.d) hne hva hvc (tag_of_eq htna hta (by decide)) rfl
-      xcut (.q2c σ xi (φ - 2) a x.a.b bw dw)
+      xcut (.q2c σ xi φ a x.a.b bw dw)
       · refine ⟨?_, hM3.trans (RM.match_none hqn), hbx, hbw, hla, hlb, hz, headZ_of hfh (zx32 hdx hh32) hlh⟩
         unfold InPre
         exact ⟨hsp, by first | rfl | exact hdf, hkept, hsv, h14t, h15t, h12, h14, h15, hal, hlo8, harea, hsr, hsw, hlim,
@@ -328,10 +378,10 @@ theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
         rw [kc_split, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B xi.env =
             ConLecheX86.Prove.Env.EnvCells x.S xi.env from rfl]
         simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
-        rw [← h15, ← h14, fuel_sub2 hφ2 htop']
+        rw [← h15, ← h14]
         xsep hm)
     all_goals (
-      xcut (.q2 σ xi (φ - 2) a x.a.b bw dw)
+      xcut (.q2 σ xi φ a x.a.b bw dw)
       · refine ⟨?_, hM3, hbx, hbw, hla, hlb⟩
         unfold InPre
         exact ⟨hsp, by first | rfl | exact hdf, hkept, hsv, h14t, h15t, h12, h14, h15, hal, hlo8, harea, hsr, hsw, hlim,
@@ -340,7 +390,7 @@ theorem r_spz2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
         rw [kc_split, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B xi.env =
             ConLecheX86.Prove.Env.EnvCells x.S xi.env from rfl]
         simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
-        rw [← h15, ← h14, fuel_sub2 hφ2 htop']
+        rw [← h15, ← h14]
         xsep hm)
 
 end ConLecheX86.F2.Prove.F7.V13.DefeqLazy

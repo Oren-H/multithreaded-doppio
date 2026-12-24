@@ -29,11 +29,4 @@ def theTier [XHost] (L : WholeLaws) : ConLecheX86.Prove.F11.TierI where
 @[simp] theorem theTier_K [XHost] (L : WholeLaws) :
     (theTier L).K = ConLecheX86.Prove.F7.theKnot ConLecheX86.Model.m3Bodies := rfl
 
-theorem theTier_V_whole [XHost] (L : WholeLaws) : (theTier L).V = wholeKView L := rfl
-
-/-- The tier of the composition's views. -/
-def tierOf [XHost] (V : ConLecheX86.Compose.Views) : ConLecheX86.Prove.F11.TierI := theTier V.WL
-
-theorem tierOf_V [XHost] (V : ConLecheX86.Compose.Views) : (tierOf V).V = V.K7 := rfl
-
 end ConLecheX86.Compose.Tier

@@ -28,8 +28,7 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G2.ConsAfterDesc
-import ConLecheX86Text.F11G2_1
+import ConLecheX86.F2.Prove.F11.G2.ConsCtorsText
 
 open Kraken.X64
 

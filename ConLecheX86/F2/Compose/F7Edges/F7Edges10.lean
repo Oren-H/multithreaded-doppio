@@ -30,7 +30,7 @@ theorem whnf_getC_of_xGetK {V : ConLecheX86.F2.Prove.F7.KView} {ng : Nat}
       (Kraken.Labels.label! "kr_x_get") :=
   ConLecheX86.F2.Prove.F7.Infer.Entry.rmC.pull V
     (fun h => (⟨h, 0⟩ : ConLecheX86.Prove.F7.Infer.Entry.HF))
-    (fun _ _ _ hh => hh) (fun b fe e => (xprobe_zero fe e b).symm) (fun _ _ _ hh => hh)
+    (fun _ _ _ hh => And.intro hh (by show 0 < 4; decide)) (fun b fe e => (xprobe_zero fe e b).symm) (fun _ _ _ hh => hh)
     (fun _ => rfl) (fun _ hh => hh) (Nat.le_refl _) h
 
 /-! ## 2. `whnf → kr_x_put` -/
@@ -43,7 +43,7 @@ theorem whnf_putC_of_xPutK {V : ConLecheX86.F2.Prove.F7.KView} {L : Lim2} {np : 
       (Kraken.Labels.label! "kr_x_put") :=
   ConLecheX86.F2.Prove.F7.Infer.Entry.rmC.pull V
     (fun p => (⟨p.h, 0, p.v⟩ : ConLecheX86.Prove.F7.Infer.Entry.HFV))
-    (fun _ _ _ hh => hh)
+    (fun _ _ _ hh => And.intro hh (by show 0 < 4; decide))
     (fun b fe e => by
       show putUMF2 L fe e .whnf b.h b.v =
         ConLecheX86.F2.Prove.F7.Infer.Entry.putKept L fe e (xSlot e 0) b.h b.v

@@ -40,12 +40,12 @@ def WholeCells (M : LMap) (S B : BitVec 64) (x : WholeImg) : SepProp :=
     keptCellsW M S B x.kept
 
 structure KeptMore (M : LMap) (fe : EnvV) (k : KeptW) (σ : RState) : Prop where
-  live : ∀ (e : Bool) (sl : Slot) (key v : Handle), ((σ.memos e).get sl).get? key = some v →
-    ConLecheX86.Prove.F7.LiveE σ.store v
+  live : (∀ (e : Bool) (sl : Slot) (key v : Handle), ((σ.memos e).get sl).get? key = some v →
+    ConLecheX86.Prove.F7.LiveE σ.store v) ∧ ConLecheX86.Prove.F7.HeadLam σ
   wfit : k.wb.toNat + 8 * Walk.aWords ≤ 2 ^ 64
   lsBack : ∀ u v, σ.lsimp.get? u = some v → ∃ lu,
     σ.store.decodeL u = some lu ∧ σ.store.decodeL v = some (Level.simplify lu)
-  liveT89 : ∀ h v, (σ.constTy.get? h = some v ∨ σ.constVal.get? h = some v) → ConLecheX86.Prove.F7.LiveE σ.store v
+  liveT89 : ∀ h v, ((σ.constTy.get? h = some v ∧ v ≠ 1) ∨ σ.constVal.get? h = some v) → ConLecheX86.Prove.F7.LiveE σ.store v
   liveRB : ∀ key v, σ.ruleBody.get? key = some v → ConLecheX86.Prove.F7.LiveE σ.store v
   maxNat : σ.maxNatSize = ConLeche.Cached.maxNatSizeDefault
   limbLen : k.lsp.length = M.cLimb / 8
@@ -65,13 +65,13 @@ def withLsp (k : KeptW) (n : Nat) : KeptW := { k with lsp := List.replicate n 0 
 omit [XHost] in
 theorem keptOKW_withLsp {fe : EnvV} {img : StoreImg} {k : KeptW} {σ : RState} (n : Nat) (h : KeptOKW fe img k σ) :
     KeptOKW fe img (withLsp k n) σ :=
-  ⟨h.krel, h.t89, h.t11, h.side, h.leqvVals, h.inst, h.walkLen, h.stamps, h.lrel, h.lbound, h.lbvLen, h.lbvFit, h.lbvOK,
+  ⟨h.krel, h.t89, h.t11, h.side, h.leqvVals, h.inst, h.walkLen, h.stamps, h.lrel, h.lbound, h.hbound, h.lbvLen, h.lbvFit, h.lbvOK,
     h.geom⟩
 
 omit [XHost] in
 theorem keptOKW_ofLsp {fe : EnvV} {img : StoreImg} {k : KeptW} {σ : RState} (n : Nat)
     (h : KeptOKW fe img (withLsp k n) σ) : KeptOKW fe img k σ :=
-  ⟨h.krel, h.t89, h.t11, h.side, h.leqvVals, h.inst, h.walkLen, h.stamps, h.lrel, h.lbound, h.lbvLen, h.lbvFit, h.lbvOK,
+  ⟨h.krel, h.t89, h.t11, h.side, h.leqvVals, h.inst, h.walkLen, h.stamps, h.lrel, h.lbound, h.hbound, h.lbvLen, h.lbvFit, h.lbvOK,
     h.geom⟩
 
 omit [XHost] in

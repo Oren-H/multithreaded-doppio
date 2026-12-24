@@ -5,8 +5,7 @@ open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Link X86WP.Heap X86WP.Mech X86WP.Loop ConLeche
 open ConLecheX86.Prove.Store (ArenaOK2 FieldsOK2 tagOf pack fld)
-open ConLecheX86.Prove.F10.B3 (rd_lp rd_tag rd_fields rd_live node_of_decodeL tag8_eq_iff pack_lo32 pack_hi32
-  decodeL_param_view)
+open ConLecheX86.Prove.F10.B3 (node_of_decodeL pack_lo32 decodeL_param_view)
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.F9.PinEq.Eql
@@ -129,15 +128,6 @@ def cuts (n : Nat) (x : PArgs Level) (R : SepProp) (ra : Int64) (t : MachineData
     | .pj => fun s => x.lp.length + 1 - s.regs.rax.toBitVec.toNat
 
 omit [XHost] in
-theorem idx8 {r : BitVec 64} {f : Nat} (hr : r.toNat = f) (hf : f < 2 ^ 32) : (r * 8#64).toNat / 8 = f := by
-  rw [BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; omega
-
-omit [XHost] in
-theorem idx8p {r : BitVec 64} {f : Nat} (c : Nat) (hr : r.toNat = f) (hf : f < 2 ^ 32) (hc : c < 2 ^ 32) :
-    (r * 8#64 + BitVec.ofNat 64 c).toNat = 8 * f + c := by
-  rw [BitVec.toNat_add, BitVec.toNat_mul, hr]; simp only [BitVec.toNat_ofNat]; omega
-
-omit [XHost] in
 theorem setz_val (b : Bool) : (0#64).replaceLow (BitVec.ofNat 8 b.toNat) = if b = true then 1#64 else 0#64 := by
   cases b <;> rfl
 
@@ -173,16 +163,6 @@ omit [XHost] in
 theorem ret_mem {a v : BitVec 64} {Q : SepProp} {m : Mem 64} (hm : m ⊨ (a ↦₆₄ v) ∗ Q) :
     m ⊨ (a ↦₆₄ v) ∗ memRegion (a - BitVec.ofNat 64 0) 0 ∗ Q := by
   rw [memRegion_zero, SepProp.emp_sepConj]; exact hm
-
-omit [XHost] in
-theorem hi32_of {w : BitVec 64} {a b : Nat} (hw : w = pack a b) (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
-    (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> (8 * 4)))).toNat = b := by
-  rw [hw, show 8 * 4 = 32 from rfl, pack_hi32 ha hb, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-
-omit [XHost] in
-theorem lo32_of {w : BitVec 64} {a b : Nat} (hw : w = pack a b) (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
-    (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = a := by
-  rw [hw, pack_lo32 ha hb, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
 
 omit [XHost] in
 theorem tag_eq_of {w : BitVec 64} {v : ConLecheX86.Model.Node} {c : Nat}

@@ -81,6 +81,33 @@ theorem run_byte {fe : EnvV} {w : Nat} {σ σ1 σ2 : RState} {r : Handle} (hw : 
 theorem zext32 (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
   rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (Nat.lt_trans v.isLt (by decide))
 
+section Unit
+
+variable [XHost]
+
+/-- The access of unit `idx + c / 4` of the arena, `c(%a,%idx,4)`, stays in the arena. -/
+theorem unit_acc {a idx : BitVec 64} {n c : Nat} (h : RdOK a (4 * n)) (hi : idx.toNat < 2 ^ 32)
+    (hb : idx.toNat + c / 4 < n) (hc : c % 4 = 0) (hc' : c < 2 ^ 32) :
+    RdOK (a + idx * 4#64 + BitVec.ofNat 64 c) 4 := by
+  refine h.within ?_
+  rw [show a + idx * 4#64 + BitVec.ofNat 64 c - a = idx * 4#64 + BitVec.ofNat 64 c by bv_omega]
+  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; omega
+
+/-- `c(%r14)` with `c = 8192 + 4 * i`: slot `i` of the H area. -/
+theorem slot_rd {P F : SepProp} {S : BitVec 64} {hs : List (BitVec 32)} (c i : Nat)
+    (h : P ⊢ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) hs ∗ F) (hi : i < hs.length) (hc : c = 8192 + 4 * i)
+    (hc2 : c < 2 ^ 32) : MemRd (Satisfies P) (S + BitVec.ofNat 64 c) .W32 (hs.getD i 0#32) := by
+  have := ConLecheX86.Prove.Store.MemRd.of_words32_in (ea := S + BitVec.ofNat 64 c) (off := 4 * i) h
+    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
+  rwa [show 4 * i / 4 = i by omega] at this
+
+/-- The access of `slot_rd` stays in the H area. -/
+theorem slot_acc {S : BitVec 64} {n : Nat} (c i : Nat) (h : RdOK (S + 8192#64) (4 * n)) (hi : i < n)
+    (hc : c = 8192 + 4 * i) : RdOK (S + BitVec.ofNat 64 c) 4 :=
+  h.within (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+
+end Unit
+
 section Region
 
 variable [XHost] (V : KView)
@@ -137,7 +164,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 16 �
     ⟨hacc, -, harea⟩⟩ := hpre
   have hok := hrep.1
   obtain ⟨-, -, hi2, hiu, hi32⟩ := live_facts2 hok hv
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hzx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = x.a.h := zx32 hdi hi32
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc.1.1
   have hneed1 : x.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed0
@@ -186,9 +213,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 16 �
     have hi1 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat + 3 < x1.img.us.length := by
       rw [hzx]; omega
     have hB1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-      rw [h15]; exact RdOK.of_wr (hacc.of_geom hG1).1.2.1
+      rw [h15]; exact (hacc.of_geom hG1).1.2.1
+    have hr32 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat < 2 ^ 32 := by rw [hzx]; exact hi32
     simp only [KCells, StoreCells2]
     rw [← h14, ← h15]
+    xstep 2
+    rotate_left 1
+    refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
+      (MemRd.of_words32_ix (a := s.regs.r15.toBitVec) (idx := BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec))
+        (vs := x1.img.us) (c := 12) rfl rfl rfl (by decide) (by xent) hi1)
+      (unit_acc hB1 hr32 hi1 (by decide) (by decide))) OpRdM.imm ?_
+    rotate_right 1
     xrun hk
     · xend
       exact rmC.out_end V ConLecheX86.Prove.Exit.GiveUp.decline hsaved.2.2.2.2.1 hsaved.2.2.2.2.2
@@ -235,6 +270,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 16 �
         have hlen := hL.len
         simp only [KCells, StoreCells2]
         rw [← h14, ← h15]
+        xstep 2
+        rotate_left 1
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+          (slot_rd (S := s.regs.r14.toBitVec) (hs := x2.hs) 8520 82 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen) (by decide) (by decide))
+          (slot_acc 8520 82 hHr (Nat.lt_of_lt_of_le (by decide) hlen) (by decide)))) WrM.reg32 ?_
+        rotate_right 1
         xrun hk
         · xend
           exact rmC.out_end V ConLecheX86.Prove.Exit.GiveUp.decline hsaved.2.2.2.2.1 hsaved.2.2.2.2.2
@@ -291,6 +332,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 16 �
         have hlen := hL.len
         simp only [KCells, StoreCells2]
         rw [← h14, ← h15]
+        xstep 2
+        rotate_left 1
+        refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+          (slot_rd (S := s.regs.r14.toBitVec) (hs := x2.hs) 8604 103 (by xent) (Nat.lt_of_lt_of_le (by decide) hlen) (by decide) (by decide))
+          (slot_acc 8604 103 hHr (Nat.lt_of_lt_of_le (by decide) hlen) (by decide)))) WrM.reg32 ?_
+        rotate_right 1
         xrun hk
         · xend
           exact rmC.out_end V ConLecheX86.Prove.Exit.GiveUp.decline hsaved.2.2.2.2.1 hsaved.2.2.2.2.2

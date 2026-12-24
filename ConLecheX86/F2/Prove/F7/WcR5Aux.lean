@@ -23,8 +23,7 @@ open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns
 namespace ConLecheX86.F2.Prove.F7.WhnfCore.R5Aux
 
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.WhnfCore
-open ConLecheX86.Prove.F7.WhnfCore.R5Aux hiding mar_spec ls_word findV_name crec_split3 nl_infix acc_infix
-  nl_acc_run nl_some_run nl_none_run com_next NT acc_tail acc_exit
+open ConLecheX86.Prove.F7.WhnfCore.R5Aux hiding NT
 
 /-! ## The store facts of interning one application at a time -/
 
@@ -188,21 +187,21 @@ theorem nl_infix [XHost] {k : Nat} (hk : XInfixAt code k) :
       List.length c5 + List.length c6 + List.length c7 + List.length c7m + List.length c7c + List.length c7h +
       List.length c7t + List.length c7p + List.length c7th + List.length c7tm + List.length c8 + List.length c9 +
       List.length c9f + List.length c10 + List.length c11 + List.length c11c + List.length c11r + List.length c11b +
-      List.length c11f + List.length c12 + List.length c13 + List.length c13l + List.length c14 + List.length c15) := by
+      List.length c11f + List.length c12 + List.length c13 + List.length c13l + List.length c14 + List.length c14p + List.length c15 + List.length c15o) := by
   have hk' : XInfixAt (c0 ++ c0a ++ c0b ++ c0d ++ c0c ++ c0n ++ c0nw ++ c0nwl ++ c0nh ++
     c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0s ++
     c1 ++ c2 ++ c2t ++ c3 ++ c3a ++ c3k ++ c3c ++ c3e ++ c4 ++ c4f ++ c5 ++ c6 ++ c7 ++ c7m ++ c7c ++ c7h ++ c7t ++
-    c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++
-    c15 ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c27 ++ c27m ++
+    c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++ c14p ++
+    c15 ++ c15o ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c26c ++ c27 ++ c27m ++
     c27c ++ c27h ++ c27t ++ c27p ++ c27th ++ c27tm ++ c28 ++ c29 ++ c29w ++ c29h ++ c29t ++ c30 ++ c31 ++ c32 ++
     c33 ++ c34 ++ c35 ++ c36 ++ c37) k := hk
-  exact infix_right_at (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
+  exact infix_right_at (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
-    (infix_append_left (infix_append_left hk'))))))))))))))))))))))))))))))))
+    (infix_append_left (infix_append_left hk')))))))))))))))))))))))))))))))))
     (by simp only [List.length_append, Nat.add_assoc])
 
 /-- The block `whnf_core__acc` inside the function. -/
@@ -215,21 +214,21 @@ theorem acc_infix [XHost] {k : Nat} (hk : XInfixAt code k) :
       List.length c5 + List.length c6 + List.length c7 + List.length c7m + List.length c7c + List.length c7h +
       List.length c7t + List.length c7p + List.length c7th + List.length c7tm + List.length c8 + List.length c9 +
       List.length c9f + List.length c10 + List.length c11 + List.length c11c + List.length c11r + List.length c11b +
-      List.length c11f + List.length c12 + List.length c13 + List.length c13l + List.length c14 + List.length c15 + List.length c16 +
+      List.length c11f + List.length c12 + List.length c13 + List.length c13l + List.length c14 + List.length c14p + List.length c15 + List.length c15o + List.length c16 +
       List.length c16e + List.length c17 + List.length c18 + List.length c19) := by
   have hk' : XInfixAt (c0 ++ c0a ++ c0b ++ c0d ++ c0c ++ c0n ++ c0nw ++ c0nwl ++ c0nh ++
     c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0s ++
     c1 ++ c2 ++ c2t ++ c3 ++ c3a ++ c3k ++ c3c ++ c3e ++ c4 ++ c4f ++ c5 ++ c6 ++ c7 ++ c7m ++ c7c ++ c7h ++ c7t ++
-    c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++
-    c15 ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c27 ++ c27m ++
+    c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++ c14p ++
+    c15 ++ c15o ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c26c ++ c27 ++ c27m ++
     c27c ++ c27h ++ c27t ++ c27p ++ c27th ++ c27tm ++ c28 ++ c29 ++ c29w ++ c29h ++ c29t ++ c30 ++ c31 ++ c32 ++
     c33 ++ c34 ++ c35 ++ c36 ++ c37) k := hk
-  exact infix_right_at (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
+  exact infix_right_at (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
-    (infix_append_left (infix_append_left hk')))))))))))))))))))))))))))
+    (infix_append_left (infix_append_left hk'))))))))))))))))))))))))))))
     (by simp only [List.length_append, Nat.add_assoc])
 
 /-! ## The model of the three ends of `whnf_core__nl` -/
@@ -266,7 +265,7 @@ theorem nl_some_run {v cn us fa e'' r : Handle} {cv : CValH} {mI rP nv : Nat} {i
     (h3 : iotaRecHF2 fe e k d cn us cv mI rP isK rules Ls.toArray σ1 = .ok (some e'', σ2))
     (h4 : Red.mkAppRangeF2 e'' args (mI - nv + 1) args.size σ2 = .ok (r, σ3)) :
     ConLecheX86.F2.Prove.F7.WhnfCore.nlRest L fe e k d c m P cur v args σ =
-      whnfCoreLoopWF2 L.lim L.C fe e k d c m (pushKey (!c) cur P) r σ3 := by
+      nextL L fe e k d c m (pushKey (!c) cur P) r σ3 := by
   unfold ConLecheX86.F2.Prove.F7.WhnfCore.nlRest
   rw [ConLecheX86.Prove.F7.WhnfCore.R5Aux.bind_congr_run hpre]
   simp only [bind_assoc]
@@ -324,7 +323,7 @@ theorem com_next {n f : Nat} {y : KArgs (KView.withEnv W) HFD} {t : MachineData}
     (hP : 16 * P'.length + 120 ≤ t.regs.rsp.toBitVec.toNat) (hφ : φ' ≤ φ) (hmod : rest σ = rest' σ')
     (hrep : KRep (KView.withEnv W) y.fe x' σ') (hgeo : KGeom (KView.withEnv W) x x') (hext : σ.store.Ext σ'.store)
     (hext_pk : ConLecheX86.F2.Prove.F7.KPadsKept σ.store σ'.store x.img x'.img)
-    (hlive : ∀ p ∈ P', LiveE σ'.store p) (hcheap : y.a.f = true → P' = []) :
+    (hlive : ∀ p ∈ P', ConLecheX86.F2.Prove.F7.KeyE σ'.store p) (hcheap : y.a.f = true → P' = []) :
     ConLecheX86.F2.Prove.F7.WhnfCore.Com W K n f y t σ' x' φ' P' sp' rest' s' := by
   obtain ⟨h14t, h15t, hal8, harea, hslack, hlimt, hφtop, -, hbp0, -, h140, h150, -, -, -, -, -, -, hn, hyn, hφy, hpk0,
     hmod0, -, hgeo0, hext0, hacc0, -, -⟩ := hC
@@ -349,7 +348,7 @@ theorem acc_tail {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : ConLecheX86.F
     (f : Nat) (s : MachineData)
     (hC : ConLecheX86.F2.Prove.F7.WhnfCore.Com W K (f + 1) f y t σ x φ P (pk t P - BitVec.ofNat 64 (bufSz ws.length))
       (ConLecheX86.F2.Prove.F7.WhnfCore.nlRest L y.fe y.e (K y.fe f y.e) y.a.d y.a.f m P cur v (hs ws)) s)
-    (hbx : s.regs.rbx.toBitVec.toNat = cur) (hlcur : LiveE σ.store cur)
+    (hbx : s.regs.rbx.toBitVec.toNat = cur) (hlcur : ConLecheX86.F2.Prove.F7.KeyE σ.store cur)
     (h13 : s.regs.r13.toBitVec = pk t P - BitVec.ofNat 64 (bufSz ws.length))
     (hlv : LiveE σ.store v) (hlws : ∀ w ∈ ws, LiveE σ.store w.toNat)
     (hmod : whnfAppHF2 y.fe y.e (K y.fe f y.e) y.a.d v (hs ws) 0 σ =
@@ -360,7 +359,7 @@ theorem acc_tail {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : ConLecheX86.F
     (h132 : s2.regs.r13 = s.regs.r13) (h142 : s2.regs.r14 = s.regs.r14) (h152 : s2.regs.r15 = s.regs.r15)
     (hbx2 : s2.regs.rbx = s.regs.rbx) (h122 : s2.regs.r12 = s.regs.r12) (hdf2 : s2.df = false)
     (hkept2 : Kept t s2) (mm : DataMem)
-    (hm : mm ⊨ Fr ra t y.a.d y.a.f l P ∗ Buf (pk t P - BitVec.ofNat 64 (bufSz ws.length)) ws (bufSz ws.length) ∗
+    (hm : mm ⊨ Fr L.r ra t y.a.d y.a.f l P ∗ Buf (pk t P - BitVec.ofNat 64 (bufSz ws.length)) ws (bufSz ws.length) ∗
       (KCells (KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ2 y.e ∗
         memRegion y.lo ((pk t P - BitVec.ofNat 64 (bufSz ws.length)).toNat - y.lo.toNat)) ∗ R) :
     Runs (Kraken.Labels.label! "whnf_core__acc") { s2 with dmem := mm } (NT W K L f y R ra t σ x φ m P cur ws v s) := by
@@ -375,7 +374,7 @@ theorem acc_tail {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : ConLecheX86.F
     (by rw [← hbp2, ← hsp2, ← h132, ← h142, ← h152, ← hbx2, ← h122]) ?_
   have h14' : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
   have h15' : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB
-  have hslk : cStackSlack = 1048576 := rfl
+  have hslk : cStackSlack = 331776 := rfl
   have hbsz : bufSz ws.length < 2 ^ 64 := h24 ▸ l.w24.isLt
   have hpkN := pk_toNat hP120
   have h4 := bufSz_ge ws.length
@@ -385,7 +384,7 @@ theorem acc_tail {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : ConLecheX86.F
       rw [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hbsz]
     have := (pk t P).isLt
     rw [hsp, key]; rw [key] at hspk; omega
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15']; exact hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15']; exact hacc.1.2.1
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14']; exact hacc.1.1
   obtain ⟨hfr, hfw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard (by omega)
   have hfw' : WrOK s.regs.rbp.toBitVec 128 := by rw [hbp]; exact hfw
@@ -460,7 +459,7 @@ theorem acc_exit {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : ConLecheX86.F
     (f : Nat) (s : MachineData)
     (hC : ConLecheX86.F2.Prove.F7.WhnfCore.Com W K (f + 1) f y t σ x φ P (pk t P - BitVec.ofNat 64 (bufSz ws.length))
       (ConLecheX86.F2.Prove.F7.WhnfCore.nlRest L y.fe y.e (K y.fe f y.e) y.a.d y.a.f m P cur v (hs ws)) s)
-    (hbx : s.regs.rbx.toBitVec.toNat = cur) (hlcur : LiveE σ.store cur)
+    (hbx : s.regs.rbx.toBitVec.toNat = cur) (hlcur : ConLecheX86.F2.Prove.F7.KeyE σ.store cur)
     (h13 : s.regs.r13.toBitVec = pk t P - BitVec.ofNat 64 (bufSz ws.length))
     (hlv : LiveE σ.store v) (hlws : ∀ w ∈ ws, LiveE σ.store w.toNat)
     (hmod : whnfAppHF2 y.fe y.e (K y.fe f y.e) y.a.d v (hs ws) 0 σ =
@@ -471,7 +470,7 @@ theorem acc_exit {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : ConLecheX86.F
     (h132 : s2.regs.r13 = s.regs.r13) (h142 : s2.regs.r14 = s.regs.r14) (h152 : s2.regs.r15 = s.regs.r15)
     (hbx2 : s2.regs.rbx = s.regs.rbx) (h122 : s2.regs.r12 = s.regs.r12) (hdf2 : s2.df = false)
     (hkept2 : Kept t s2) (M : DataMem → Prop)
-    (hM : ∀ mm, M mm → mm ⊨ Fr ra t y.a.d y.a.f l P ∗ Buf (pk t P - BitVec.ofNat 64 (bufSz ws.length)) ws (bufSz ws.length) ∗
+    (hM : ∀ mm, M mm → mm ⊨ Fr L.r ra t y.a.d y.a.f l P ∗ Buf (pk t P - BitVec.ofNat 64 (bufSz ws.length)) ws (bufSz ws.length) ∗
       (KCells (KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ2 y.e ∗
         memRegion y.lo ((pk t P - BitVec.ofNat 64 (bufSz ws.length)).toNat - y.lo.toNat)) ∗ R) :
     ExitS (fun a s' => Runs a s' (NT W K L f y R ra t σ x φ m P cur ws v s)) (Kraken.Labels.label! "whnf_core__acc") s2

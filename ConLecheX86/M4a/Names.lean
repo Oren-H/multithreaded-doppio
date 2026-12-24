@@ -53,7 +53,7 @@ def internWk (st : Store) : Option (Wk × Store) :=
   | none => none
   | some (hs, st') => some (⟨hs⟩, st')
 
-/-! ## Name tests on handles (one handle compare each: names are hash-consed, L-HC) -/
+/-! ## Name tests on handles -/
 
 /-- Is the name handle `h` the well-known name `k`. -/
 @[inline] def nameIs (wk : Wk) (h : Handle) (k : WkN) : Bool := h == wk.get k

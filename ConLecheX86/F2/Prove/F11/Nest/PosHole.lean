@@ -194,8 +194,8 @@ theorem r_hole' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
   have ha2 : x.B + BitVec.ofNat 64 (4 * (q.hd + 2)) =
       s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64 + 8#64 := by
     rw [← h15]; exact ix4_addr2 _ _ _ hrax
-  have hB : WrOK x.B (4 * u.x.img.us.length) := hwok.acc.1.2.1
-  have hrdB : RdOK s.regs.r15.toBitVec (4 * u.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hB
+  have hB : RdOK x.B (4 * u.x.img.us.length) := hwok.acc.1.2.1
+  have hrdB : RdOK s.regs.r15.toBitVec (4 * u.x.img.us.length) := by rw [h15]; exact hB
   have hrdS : RdOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact RdOK.of_wr hwok.acc.1.1
   simp only [ConLecheX86.F2.Prove.F11.Nest.Pos.PosMem, ConLecheX86.F2.Prove.F11.Nest.Pos.PosRecs, NctxFix, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
   simp only [sepExists_sepConj_left, sepExists_sepConj_right]

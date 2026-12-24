@@ -1,5 +1,8 @@
 import ConLecheX86.F2.Prove.F1.PsLines2Mem
 import ConLecheX86.F2.Prove.F1.PgView
+import ConLecheX86.F2.Model2.RepairRenum
+import ConLecheX86.F2.Model2.Copy2
+import ConLecheX86.F2.Store.InternC2Core
 
 open Kraken.X64
 
@@ -116,14 +119,35 @@ theorem MapOK.keep {a b : Array Handle} {m m' : MapImg} {n n' cap cap' : Nat} (h
   apply BitVec.eq_of_toNat_eq
   rw [h'.cell i hb, h.cell i hi, e]
 
+/-- The store of a line's end is the old one with nodes behind it. -/
+theorem lineStep_store {room : Room} {p p' : PState} {l : List UInt8} (hp : ConLecheX86.Link.Parse.Grow.Inv p) (h : lineStep room p l = .ok p') :
+    ConLecheX86.Model.Store.Ext p.st p'.st := by
+  unfold lineStep at h
+  cases hr : ConLeche.Frontend.lineRecord l with
+  | none => rw [hr] at h; cases h
+  | some r => rw [hr] at h; exact (ConLecheX86.Link.Parse.Grow.applyLineM_growsF2 hp h).2.ext
+
+/-- What the table of number texts says stays true when the store, the ids and the table of the level names grow. -/
+theorem NumMk.grow {p p' : PState} {m m' : IdImg} {t : BitVec 64} {v n k : BitVec 32} (h : NumMk p m t v n k) (hX : ConLecheX86.Model.Store.Ext p.st p'.st)
+    (hwf : p.st.WF) (hid : ConLecheX86.Prove.Twin.IdKeepW m m') {c cap : Nat} (hM : MapOK p.exprs m.ex c cap) (hD : ConLecheX86.Link.Parse.AllDec p.st.decodeE p.exprs)
+    (hsz : p.exprs.size ≤ p'.exprs.size) (hold : ∀ i, i < p.exprs.size → exAt m' i = exAt m i) : NumMk p' m' t v n k := by
+  refine ⟨h.1.mono hsz hold, ?_⟩
+  obtain ⟨d, i, l, -, -, -, -, -, hi, rfl⟩ := h.1
+  have hc := h.2
+  have he : (exAt m i).toNat = p.exprs[i] := hM.cell i hi
+  obtain ⟨w, hw, -⟩ := ConLecheX86.F2.Prove.F1.Masks.node_e (hD _ (Array.getElem_mem hi))
+  rw [he] at hc ⊢
+  exact (hc.grow hid.tab).ext hwf hX hw
+
 /-- **The reader's state behind a line of the general reader**, but for the names: the tables stay. -/
-theorem RdSt.tabs {V : Tables2} {W : RestView} [XHost] {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} (hLG : LGKeep LG) {room : Room} {p p' : PState} {l : List UInt8}
+theorem RdSt.tabs {V : Tables2} {W : RestView} [XHost] {LG : LGT} (hLG : LGKeep LG) {room : Room} {p p' : PState} {l : List UInt8}
     {q q' : PImg V (withTab W)} {g : Rd} (hs : lineStep room p l = .ok p') (hq : POK V (withTab W) p q) (hq' : POK V (withTab W) p' q')
+    (hk : ConLecheX86.Prove.Twin.IdKeepW q.ids q'.ids)
     (h : RdSt LG p q.ids g) :
-    Tab (NumGood p'.exprs.size (exAt q'.ids)) 12 g.kn g.vn ∧ Tab (NumGood p'.names.size (nmAt q'.ids)) 10 g.km g.vm ∧ Tab (LG p') 10 g.kl g.vl := by
+    MTab (NumMk p' q'.ids) 12 g.kn g.vn g.mn ∧ Tab (NumGood p'.names.size (nmAt q'.ids)) 10 g.km g.vm ∧ MTab (LG p' q'.ids.tab) 10 g.kl g.vl g.ml := by
   obtain ⟨hn, he⟩ := lineStep_ext hs
-  refine ⟨h.num.mono fun t v n hg => hg.mono he.size.1 fun i hi => ?_, h.nam.mono fun t v n hg => hg.mono hn.size.1 fun i hi => ?_,
-    h.lst.mono (hLG (POK.inv hq) hs)⟩
+  refine ⟨h.num.mono fun t v n k hg => hg.grow (lineStep_store (POK.inv hq) hs) (POK.inv hq).wf hk hq.1.ex hq.1.exDec he.size.1 fun i hi => ?_,
+    h.nam.mono fun t v n hg => hg.mono hn.size.1 fun i hi => ?_, h.lst.mono (hLG (POK.inv hq) hs hk.tab)⟩
   · exact MapOK.keep hq.1.ex hq'.1.ex he hi
   · exact MapOK.keep hq.1.nm hq'.1.nm hn hi
 

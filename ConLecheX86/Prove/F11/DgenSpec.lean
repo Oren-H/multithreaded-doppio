@@ -249,7 +249,7 @@ abbrev GenV := EnvV × List (CValH × TargetMajor × List Handle)
 
 variable [XHost]
 
-/-- **The signature of `ib_gen_rec_check`** (see the module doc). -/
+/-- **The signature of `ib_gen_rec_check`**. -/
 def genSig (nd : Nat) : ISig GenA GenV where
   regs σ x t := t.regs.rdi.toBitVec = x.pa ∧ (t.regs.rsi.toBitVec.setWidth 32).toNat = x.nested.toNat ∧
     t.regs.rdx.toBitVec = x.wP ∧ t.regs.rcx.toBitVec = x.wT ∧ t.regs.r8.toBitVec = x.wN ∧
@@ -263,17 +263,5 @@ def genSig (nd : Nat) : ISig GenA GenV where
   need := nd + 128
 
 variable (T : TierI)
-
-/-- **The model of `ib_gen_rec_check`**: M4b's `genRecCheck` at the tier's context. -/
-def genModel (x : GenA) (fe : EnvV) : RM GenV :=
-  @genRecCheck RState T.I x.mode fe x.p x.nested x.params x.tbl x.rd x.ms x.block
-
-def genRecC (L : Leaf.EnvLink T.V) (nd : Nat) : Contract (IArgs T GenA) :=
-  ibEC T (genSig nd) (genModel T) (fun a => L.img a.x.env = a.a.E) (fun _ _ _ _ => True)
-
-omit [XHost] in
-/-- The model is the caller's `checkBlockRec`, by `rfl`. -/
-theorem genRecC_model_eq (x : GenA) (fe : EnvV) :
-    genModel T x fe = @checkBlockRec RState T.I x.mode fe x.p x.nested x.params x.tbl x.rd x.ms x.block := rfl
 
 end ConLecheX86.Prove.F11.Dgen

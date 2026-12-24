@@ -413,7 +413,7 @@ theorem write2 {st st' : Store} {m : TblImg} (hm : TblOK st m) (hwf : st.WF) (hw
     rw [InstMemo.getD_set_eq, if_neg (by omega)]
     exact hoth n (by omega)
 
-/-- **A miss's table keeps `inst_lr`'s entries**: the slot written has a key of `inst_rev_range_m`, every other slot is as it was. -/
+/-- **A miss's table keeps `inst_lr`'s entries**: the slot written has a key of `inst_rev_range_c`, every other slot is as it was. -/
 theorem keep2 {m : TblImg} {e d : Nat} {vs : List Nat} {w : BitVec 64}
     (he : e < 2 ^ 32) (hd : d < satLbr) (hv : ∀ v ∈ vs, v < 2 ^ 32) (h5 : 5 ≤ vs.length) (h12 : vs.length ≤ 12)
     {Y : BitVec 64} (hY : SlotIn2 m Y) {ws : List (BitVec 64)} (hmiss : Miss2 m Y (imKey2 e d vs) 7 ws) :
@@ -439,13 +439,13 @@ theorem acc_same [XHost] {m m' : TblImg} (hs : TblSame m m') {S : BitVec 64} (h 
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   exact ⟨by rw [hb, hl]; exact h1, by rw [hb2, hl2]; exact h2, h3, h4, h5, by rw [hl]; exact h6⟩
 
-/-- The cells of the call's image at the view `imT V G`. -/
-theorem cells_vi [XHost] {V : Tables2} {G : TblImg} (S : BitVec 64) (x : Args (imT V G)) :
-    (imT V G).cells S x.vi = (V.cells S x.vi.1 ∗ tblCells S x.vi.2) := rfl
+/-- The cells of the call's image at the view `imT0 V G`. -/
+theorem cells_vi [XHost] {V : Tables2} {G : TblImg} (S : BitVec 64) (x : Args (imT0 V G)) :
+    (imT0 V G).cells S x.vi = (V.cells S x.vi.1 ∗ tblCells0 S x.vi.2) := rfl
 
 /-- **The hit's answer**: a slot of the second table whose seven key words are the call's holds the memo-free
 answer of the call in its word 4, the store unchanged. -/
-theorem hit_res [XHost] {V : Tables2} {G : TblImg} (x : Args (imT V G)) (t : MachineData) {Y : BitVec 64}
+theorem hit_res [XHost] {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData) {Y : BitVec 64}
     (htok : TblOK x.st x.vi.2) (hwf : x.st.WF) (hrdi : t.regs.rdi.toBitVec.toNat < 2 ^ 32)
     (hcx : t.regs.rcx.toBitVec.toNat < satLbr) (hk : TwoK x) (hY : SlotIn2 x.vi.2 Y)
     (hh : Hit2 x.vi.2 Y (kw2 x t) 6) (h7 : x.vi.2.ws2.getD (Y.toNat / 8 + 7) 0 = kv (kw2 x t) 6) :

@@ -14,8 +14,6 @@ import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeForms
 import ConLecheX86.F2.Prove.F11.DgenSpec
 import ConLecheX86.F2.Prove.F11.Drv.BlockFlagsSpec
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlock
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCuts
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockLoops
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockOvl

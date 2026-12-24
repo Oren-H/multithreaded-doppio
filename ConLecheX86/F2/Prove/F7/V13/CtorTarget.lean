@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Store.WordRd
 import ConLecheX86.F2.Prove.F7.DefeqCtorT
 import ConLecheX86.F2.Prove.F7.DefeqE
 import ConLecheX86.F2.Prove.F7.Infer.Darg
@@ -16,7 +17,7 @@ open ConLecheX86.F2.Prove.F7.DefeqCtor
 
 namespace ConLecheX86.F2.Prove.F7.V13.CtorT
 open_if_ns ConLecheX86.Prove
-open ConLecheX86.F2.Prove.F7.DefeqCtorT hiding Cut cuts
+open ConLecheX86.F2.Prove.F7.DefeqCtorT
 
 variable [XHost]
 
@@ -58,7 +59,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
   have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by simp only at hneed; omega
   obtain ⟨v0, hv0⟩ := Option.isSome_iff_exists.mp (show (x.σ.store.viewE? x.a).isSome = true from hle)
   obtain ⟨htag0, hfl0, hh0, hw0, hh032⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hv0
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hel : x.a < x.x.img.us.length := by simp only [handle_eq] at hw0 ⊢; omega
   simp only [KCells, StoreCells2]
   rw [← h15, frame3 (by omega : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat)]
@@ -90,6 +91,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
     have hhl : h1 < x.x.img.us.length := by omega
     have htv := tag_val8 hrep.1.arena hv1
     have hφ64 : x.φ < 2 ^ 64 := by unfold fuelTop at hφt; omega
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.FixRun.rd_tagU (a := s.regs.r15.toBitVec) (idx := s1.regs.rdx.toBitVec) (us := x.x.img.us) (by xent) (by omega)) (fun rdT => ?_)
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_u32 (a := s.regs.r15.toBitVec) (idx := s1.regs.rdx.toBitVec) (us := x.x.img.us) (c := 8)
+      (j := s1.regs.rdx.toBitVec.toNat + 2) (by xent) rfl rfl (by omega)) (fun rdC => ?_)
     xrun hk
     ·
       rename_i hb
@@ -113,7 +118,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
         intro ra' a' s' hg' hm'
         exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of _ hg' hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hkept (by xanyDC hm')))
       case ret2 =>
-      intro s2 φ2 hφ2 hfa2 _ _ _ _
+      intro s2 φ2 hφ2 hfa2 q1 q2 q3 q4
+      clear q1 q2 q3 q4
       simp only [KAt, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
       rw [← h14, ← h15]
       unfold FindAns at hfa2
@@ -123,6 +129,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
       | none =>
         simp only [hfv] at hfa2
         have hax2 : s2.regs.rax.toBitVec = 0#64 := hfa2.1
+        xstep 2
+        rotate_left
+        · exfalso
+          have h0 : (s2.regs.rax.toBitVec == 0#64) = false := by assumption
+          rw [hax2] at h0
+          exact absurd h0 (by decide)
         xrun hk
         xend
         refine ct_ret W none φ2 (w1 := s.regs.rbx.toBitVec) (w2 := s.regs.rbp.toBitVec) hsp (by omega)
@@ -136,21 +148,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
         obtain ⟨base, ws, lim, o, Oth, hraxN, hcr, hlim', hbg, hb0, hwb, hEC⟩ :=
           crec_gen (S := s.regs.r14.toBitVec) hfa2 hER hEA
         have hraxN' : s2.regs.rax.toBitVec.toNat = base.toNat + 8 * o := hraxN
+        clear hraxN
         have hrb : RdOK base (8 * ws.length) := RdOK.of_wr hwb
         have ho6 := hcr.1
         have hEnv : W.withEnv.envCells s.regs.r14.toBitVec s.regs.r15.toBitVec x.x.env = (base ↦₆₄* ws) ∗ Oth := hEC
         rw [hEnv]
-        have i0 : (s2.regs.rax.toBitVec - base).toNat / 8 = o := by
-          rw [BitVec.toNat_sub, hraxN']; omega
-        have i20 : (s2.regs.rax.toBitVec + 20#64 - base).toNat / 8 = o + 2 := by
+        have k0 : (s2.regs.rax.toBitVec - base).toNat = 8 * o := by rw [BitVec.toNat_sub, hraxN']; omega
+        have k20 : (s2.regs.rax.toBitVec + 20#64 - base).toNat = 8 * (o + 2) + 4 := by
           rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN']; simp only [BitVec.toNat_ofNat]; omega
-        have m20 : (s2.regs.rax.toBitVec + 20#64 - base).toNat % 8 = 4 := by
+        have k24 : (s2.regs.rax.toBitVec + 24#64 - base).toNat = 8 * (o + 3) := by
           rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN']; simp only [BitVec.toNat_ofNat]; omega
-        have i24 : (s2.regs.rax.toBitVec + 24#64 - base).toNat / 8 = o + 3 := by
-          rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN']; simp only [BitVec.toNat_ofNat]; omega
-        have i28 : (s2.regs.rax.toBitVec + 28#64 - base).toNat / 8 = o + 3 := by
-          rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN']; simp only [BitVec.toNat_ofNat]; omega
-        have m28 : (s2.regs.rax.toBitVec + 28#64 - base).toNat % 8 = 4 := by
+        have k28 : (s2.regs.rax.toBitVec + 28#64 - base).toNat = 8 * (o + 3) + 4 := by
           rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN']; simp only [BitVec.toNat_ofNat]; omega
         have hhs : x.x.hs.length = 4096 := (hW _ _ _ hrep.2.2.2.1).1
         have hnat : (x.x.hs.getD 3 0#32).toNat = x.fe.wk.get .natName := (hW _ _ _ hrep.2.2.2.1).2
@@ -159,27 +167,32 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
           rw [hhs] at hH
           refine RdOK.within hH ?_
           rw [show s.regs.r14.toBitVec + 8204#64 - (s.regs.r14.toBitVec + 8192#64) = 12#64 by bv_omega]; decide
+        xnorm
+        have a0 : RdOK (s2.regs.rax.toBitVec) 1 := hrb.within (by rw [k0]; omega)
+        refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_lo (w := .W8) (a := base) (ws := ws) (i := o) (by xent) k0 (by omega)) (fun rd0 => ?_)
+        have a20 : RdOK (s2.regs.rax.toBitVec + 20#64) 4 := hrb.within (by rw [k20]; omega)
+        refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hi (a := base) (ws := ws) (i := o + 2) (by xent) k20 (by omega)) (fun rd20 => ?_)
+        have a24 : RdOK (s2.regs.rax.toBitVec + 24#64) 4 := hrb.within (by rw [k24]; omega)
+        refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_lo (w := .W32) (a := base) (ws := ws) (i := o + 3) (by xent) k24 (by omega)) (fun rd24 => ?_)
+        have a28 : RdOK (s2.regs.rax.toBitVec + 28#64) 4 := hrb.within (by rw [k28]; omega)
+        refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hi (a := base) (ws := ws) (i := o + 3) (by xent) k28 (by omega)) (fun rd28 => ?_)
+        clear k0 k20 k24 k28
         xrun hk
         ·
-          have hb5 : BitVec.setWidth 8 (ws.getD ((s2.regs.rax.toBitVec - base).toNat / 8) 0#64) = 5#8 := by
+          have hb5 : BitVec.setWidth 8 (ws.getD o 0#64) = 5#8 := by
             assumption
-          have hTn : (BitVec.setWidth 32 (ws.getD ((s2.regs.rax.toBitVec + 20#64 - base).toNat / 8) 0#64 >>>
-              (8 * ((s2.regs.rax.toBitVec + 20#64 - base).toNat % 8))) == x.x.hs.getD 3 0#32) = false := by
+          have hTn : (BitVec.setWidth 32 (ws.getD (o + 2) 0#64 >>> (8 * 4)) == x.x.hs.getD 3 0#32) = false := by
             assumption
           have hkeq : s1.regs.rax.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32
-              (ws.getD ((s2.regs.rax.toBitVec + 28#64 - base).toNat / 8) 0#64 >>>
-                (8 * ((s2.regs.rax.toBitVec + 28#64 - base).toNat % 8)))) +
+              (ws.getD (o + 3) 0#64 >>> (8 * 4))) +
               BitVec.setWidth 64 (BitVec.setWidth 32
-                (ws.getD ((s2.regs.rax.toBitVec + 24#64 - base).toNat / 8) 0#64)) := by
+                (ws.getD (o + 3) 0#64)) := by
             assumption
-          rw [i0] at hb5
           obtain ⟨cv, np, nf, T, rfl, hnp, hnf, hT⟩ := ctor_of hcr hb5
           have hrdiT : (BitVec.setWidth 64 (BitVec.setWidth 32
-              (ws.getD ((s2.regs.rax.toBitVec + 20#64 - base).toNat / 8) 0#64 >>>
-                (8 * ((s2.regs.rax.toBitVec + 20#64 - base).toNat % 8))))).toNat = T := by
-            rw [i20, m20]; exact hi_val rfl hT
+              (ws.getD (o + 2) 0#64 >>> (8 * 4)))).toNat = T := by
+            exact hi_val rfl hT
           have hTne : T ≠ x.fe.wk.get .natName := by
-            rw [i20, m20] at hTn
             intro hTe
             have h1 := hi32 (w := ws.getD (o + 2) 0#64) (k := 8 * 4) rfl hT
             have h2 : BitVec.setWidth 32 (ws.getD (o + 2) 0#64 >>> (8 * 4)) = x.x.hs.getD 3 0#32 :=
@@ -187,7 +200,6 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
             rw [h2] at hTn
             simp at hTn
           have hkk : na = np + nf := by
-            rw [i28, m28, i24] at hkeq
             have h1 := sum_val (w := ws.getD (o + 3) 0#64) (k := 8 * 4) rfl hnp hnf
             rw [← hkeq, hax1'] at h1
             omega
@@ -202,7 +214,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
             intro ra' a' s' hg' hm'
             exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of _ hg' hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hkept (by xanyDC hm')))
           case ret3 =>
-          intro s3 φ3 hφ3 hfa3 _ _ _ _
+          intro s3 φ3 hφ3 hfa3 q1 q2 q3 q4
+          clear q1 q2 q3 q4
           simp only [KAt, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
           rw [← h14, ← h15]
           unfold FindAns at hfa3
@@ -210,6 +223,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
           | none =>
             simp only [hfT] at hfa3
             have hax3 : s3.regs.rax.toBitVec = 0#64 := hfa3.1
+            xstep 2
+            rotate_left
+            · exfalso
+              have h0 : (s3.regs.rax.toBitVec == 0#64) = false := by assumption
+              rw [hax3] at h0
+              exact absurd h0 (by decide)
             xrun hk
             xend
             refine ct_ret W none φ3 (w1 := s.regs.rbx.toBitVec) (w2 := s.regs.rbp.toBitVec) hsp (by omega)
@@ -223,15 +242,19 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
             obtain ⟨base2, ws2, lim2, o2, Oth2, hraxN2, hcr2, hlim2, hbg2, hb02, hwb2, hEC2⟩ :=
               crec_gen (S := s.regs.r14.toBitVec) hfa3 hER hEA
             have hraxN2' : s3.regs.rax.toBitVec.toNat = base2.toNat + 8 * o2 := hraxN2
+            clear hraxN2
             have hrb2 : RdOK base2 (8 * ws2.length) := RdOK.of_wr hwb2
             have ho62 := hcr2.1
             have hEnv2 : W.withEnv.envCells s.regs.r14.toBitVec s.regs.r15.toBitVec x.x.env =
                 (base2 ↦₆₄* ws2) ∗ Oth2 := hEC2
             rw [hEnv2]
-            have j0 : (s3.regs.rax.toBitVec - base2).toNat / 8 = o2 := by
-              rw [BitVec.toNat_sub, hraxN2']; omega
-            have jm0 : (s3.regs.rax.toBitVec - base2).toNat % 8 = 0 := by
-              rw [BitVec.toNat_sub, hraxN2']; omega
+            xnorm
+            have j0 : (s3.regs.rax.toBitVec - base2).toNat = 8 * o2 := by rw [BitVec.toNat_sub, hraxN2']; omega
+            have aT : RdOK (s3.regs.rax.toBitVec) 1 := hrb2.within (by rw [j0]; omega)
+            refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_lo (w := .W8) (a := base2) (ws := ws2) (i := o2) (by xent) j0 (by omega)) (fun rdT => ?_)
+            have aC : RdOK (s3.regs.rax.toBitVec) 4 := hrb2.within (by rw [j0]; omega)
+            refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_lo (w := .W32) (a := base2) (ws := ws2) (i := o2) (by xent) j0 (by omega)) (fun rdC => ?_)
+            clear j0
             xrun hk
             ·
               have h0 : s3.regs.rax.toBitVec = 0#64 := by assumption
@@ -240,10 +263,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
               rw [hraxN2', BitVec.toNat_ofNat] at this
               omega
             ·
-              have hb : (BitVec.setWidth 8 (ws2.getD ((s3.regs.rax.toBitVec - base2).toNat / 8) 0#64) == 4#8)
+              have hb : (BitVec.setWidth 8 (ws2.getD o2 0#64) == 4#8)
                   = false := by
                 assumption
-              rw [j0] at hb
               have hk4 : fld (ws2.getD o2 0) 0 8 ≠ 4 := by
                 intro h4
                 have e : BitVec.setWidth 8 (ws2.getD o2 0#64) = 4#8 :=
@@ -257,12 +279,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
               rw [← h14, ← h15, hEnv2]
               xsep hm
             ·
-              have hb4 : BitVec.setWidth 8 (ws2.getD ((s3.regs.rax.toBitVec - base2).toNat / 8) 0#64) = 4#8 := by
+              have hb4 : BitVec.setWidth 8 (ws2.getD o2 0#64) = 4#8 := by
                 assumption
-              have hz : BitVec.setWidth 32 (ws2.getD ((s3.regs.rax.toBitVec - base2).toNat / 8) 0#64) &&&
+              have hz : BitVec.setWidth 32 (ws2.getD o2 0#64) &&&
                   131072#32 = 0#32 := by
                 assumption
-              rw [j0] at hb4 hz
               obtain ⟨cv', caps, rfl, heta, hnz⟩ := ind_of hcr2 hb4
               have hnzf : caps.neverZero = false := by
                 have h1 := bit17 (w := ws2.getD o2 0#64) hnz
@@ -276,15 +297,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
               rw [← h14, ← h15, hEnv2]
               xsep hm
             ·
-              have hb4 : BitVec.setWidth 8 (ws2.getD ((s3.regs.rax.toBitVec - base2).toNat / 8) 0#64) = 4#8 := by
+              have hb4 : BitVec.setWidth 8 (ws2.getD o2 0#64) = 4#8 := by
                 assumption
-              have hz : (BitVec.setWidth 32 (ws2.getD ((s3.regs.rax.toBitVec - base2).toNat / 8) 0#64) &&&
+              have hz : (BitVec.setWidth 32 (ws2.getD o2 0#64) &&&
                   131072#32 == 0#32) = false := by
                 assumption
-              have he : (BitVec.setWidth 32 (ws2.getD ((s3.regs.rax.toBitVec - base2).toNat / 8) 0#64) &&&
+              have he : (BitVec.setWidth 32 (ws2.getD o2 0#64) &&&
                   65536#32 == 0#32) = false := by
                 assumption
-              rw [j0] at hb4 hz he
               obtain ⟨cv', caps, rfl, heta, hnz⟩ := ind_of hcr2 hb4
               have hetat : caps.eta = true := by
                 have h1 := bit16 (w := ws2.getD o2 0#64) heta
@@ -299,15 +319,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
               rw [← h14, ← h15, hEnv2]
               xsep hm
             ·
-              have hb4 : BitVec.setWidth 8 (ws2.getD ((s3.regs.rax.toBitVec - base2).toNat / 8) 0#64) = 4#8 := by
+              have hb4 : BitVec.setWidth 8 (ws2.getD o2 0#64) = 4#8 := by
                 assumption
-              have hz : (BitVec.setWidth 32 (ws2.getD ((s3.regs.rax.toBitVec - base2).toNat / 8) 0#64) &&&
+              have hz : (BitVec.setWidth 32 (ws2.getD o2 0#64) &&&
                   131072#32 == 0#32) = false := by
                 assumption
-              have he : BitVec.setWidth 32 (ws2.getD ((s3.regs.rax.toBitVec - base2).toNat / 8) 0#64) &&&
+              have he : BitVec.setWidth 32 (ws2.getD o2 0#64) &&&
                   65536#32 = 0#32 := by
                 assumption
-              rw [j0] at hb4 hz he
               obtain ⟨cv', caps, rfl, heta, hnz⟩ := ind_of hcr2 hb4
               have hnzt : caps.neverZero = true := by
                 have h1 := bit17 (w := ws2.getD o2 0#64) hnz
@@ -332,9 +351,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
           rw [hraxN', BitVec.toNat_ofNat] at this
           omega
         ·
-          have hb : (BitVec.setWidth 8 (ws.getD ((s2.regs.rax.toBitVec - base).toNat / 8) 0#64) == 5#8) = false := by
+          have hb : (BitVec.setWidth 8 (ws.getD o 0#64) == 5#8) = false := by
             assumption
-          rw [i0] at hb
           have hk5 : fld (ws.getD o 0) 0 8 ≠ 5 := by
             intro h5
             have e : BitVec.setWidth 8 (ws.getD o 0#64) = 5#8 :=
@@ -349,13 +367,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
           rw [← h14, ← h15, hEnv]
           xsep hm
         ·
-          have hb5 : BitVec.setWidth 8 (ws.getD ((s2.regs.rax.toBitVec - base).toNat / 8) 0#64) = 5#8 := by
+          have hb5 : BitVec.setWidth 8 (ws.getD o 0#64) = 5#8 := by
             assumption
-          have hTe : BitVec.setWidth 32 (ws.getD ((s2.regs.rax.toBitVec + 20#64 - base).toNat / 8) 0#64 >>>
-              (8 * ((s2.regs.rax.toBitVec + 20#64 - base).toNat % 8))) = x.x.hs.getD 3 0#32 := by
+          have hTe : BitVec.setWidth 32 (ws.getD (o + 2) 0#64 >>> (8 * 4)) = x.x.hs.getD 3 0#32 := by
             assumption
-          rw [i0] at hb5
-          rw [i20, m20] at hTe
           obtain ⟨cv, np, nf, T, rfl, hnp, hnf, hT⟩ := ctor_of hcr hb5
           have hTnat : T = x.fe.wk.get .natName := by
             have h1 := hi32 (w := ws.getD (o + 2) 0#64) (k := 8 * 4) rfl hT
@@ -369,18 +384,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt CtorTarget.code k) (hW : NatNameSlot (C
           rw [← h14, ← h15, hEnv]
           xsep hm
         ·
-          have hb5 : BitVec.setWidth 8 (ws.getD ((s2.regs.rax.toBitVec - base).toNat / 8) 0#64) = 5#8 := by
+          have hb5 : BitVec.setWidth 8 (ws.getD o 0#64) = 5#8 := by
             assumption
           have hkne : (s1.regs.rax.toBitVec == BitVec.setWidth 64 (BitVec.setWidth 32
-              (ws.getD ((s2.regs.rax.toBitVec + 28#64 - base).toNat / 8) 0#64 >>>
-                (8 * ((s2.regs.rax.toBitVec + 28#64 - base).toNat % 8)))) +
+              (ws.getD (o + 3) 0#64 >>> (8 * 4))) +
               BitVec.setWidth 64 (BitVec.setWidth 32
-                (ws.getD ((s2.regs.rax.toBitVec + 24#64 - base).toNat / 8) 0#64))) = false := by
+                (ws.getD (o + 3) 0#64))) = false := by
             assumption
-          rw [i0] at hb5
           obtain ⟨cv, np, nf, T, rfl, hnp, hnf, hT⟩ := ctor_of hcr hb5
           have hkk : na ≠ np + nf := by
-            rw [i28, m28, i24] at hkne
             have h1 := ne_of_beq hkne
             rw [sum_val (w := ws.getD (o + 3) 0#64) (k := 8 * 4) rfl hnp hnf, hax1'] at h1
             omega
@@ -462,7 +474,7 @@ theorem r_fv {k : Nat} (hk : XInfixAt CtorTargetFv.code k) (nd : Nat) (hnd : 40 
   have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by simp only at hneed; omega
   obtain ⟨v0, hv0⟩ := Option.isSome_iff_exists.mp (show (x.σ.store.viewE? x.a).isSome = true from hle)
   obtain ⟨htag0, hfl0, hh0, hw0, hh032⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hv0
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hel : x.a < x.x.img.us.length := by simp only [handle_eq] at hw0 ⊢; omega
   have hfvb := hasFV_bit hrep.1.arena hv0
   simp only [KCells, StoreCells2]

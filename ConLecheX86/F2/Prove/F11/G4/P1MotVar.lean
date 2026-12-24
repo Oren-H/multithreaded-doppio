@@ -30,7 +30,7 @@ namespace ConLecheX86.F2.Prove.F11.G4.P1
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P1
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code)
 open ConLecheX86.Prove.F11.G4T.MinorSlot (slotArrRO slotCellsRO SlotCellsRO slotCellsRO_eq RdRO RdCellsRO
   slotKind RdFits)
 
@@ -395,7 +395,7 @@ theorem mv_go {k : Nat} (hk : XInfixAt code k) (nm : Nat)
     refine ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_
     · rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1
     · rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2
-    · repeat (first | exact hm' | apply any_absorb')
+    · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb' h0))
   case hret =>
     intro s1 v σ1 x1 φ1 rt1 hM1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1
     delta IAt slotVarSig
@@ -427,11 +427,5 @@ theorem motVar_meets_code {k : Nat} (hk : XInfixAt code k) (nm : Nat)
     (fun | .entry => mv_entry T hk (nm + 16) x R ra t | .loop => mv_loop T hk (nm + 16) x R ra t
          | .go => mv_go T hk nm hsv x R ra t)
     .entry rfl ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, rfl⟩, rfl⟩ hmem
-
-theorem ib_gen_mot_var_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_pieces k)
-    (nm : Nat)
-    (hsv : (slotVarC T nm).Meets 0 (Kraken.Labels.label! "ib_gen_slot_var")) :
-    (motVarC T (nm + 16)).Meets 0 (Kraken.Labels.label! "ib_gen_mot_var") :=
-  motVar_meets_code T (code_eq_text ▸ hk) nm hsv
 
 end ConLecheX86.F2.Prove.F11.G4.P1

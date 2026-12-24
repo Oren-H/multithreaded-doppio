@@ -94,7 +94,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
   simp only [] at hdi32 hdec hsi1 hcut hrsp hsa hva
   have hc0 : StOK x t.regs.r14.toBitVec (St.init x) := StOK.init hargs hva
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.state
-  have hwB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
+  have hwB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
   have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
   have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hsnh, heh, nn, ee, hdn, hde⟩ := proj_kids' hok.wf hv hdec
@@ -166,7 +166,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
     obtain ⟨hc1, hen, ⟨E', hE'⟩, hx1⟩ := hc0.kid hkn hsi1 hcute hde hrun hok' hvok' (by rw [← h14]; exact hva') hgr
       hwl' hm' hsl'
     have hw8' : s.regs.rdi.toBitVec.toNat + 8 ≤ img'.us.length := by rw [hgr.len]; exact hspan
-    have hwB' : WrOK s.regs.r15.toBitVec (4 * img'.us.length) := by rw [hgr.len]; exact hwB
+    have hwB' : RdOK s.regs.r15.toBitVec (4 * img'.us.length) := by rw [hgr.len]; exact hwB
     have hr32 : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := handle_lt32 hok'.wf hE'
     have hw2 : img'.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 sn := by
       rw [stage_word hok hgr hv (j := 2) (by show 2 < 8; omega)]; exact hu2

@@ -48,7 +48,7 @@ whnf__full:
 whnf__open:
     movl %ebx, %ebp
 whnf__loop:
-    subq $1, 64(%r14)
+    subq $2, 64(%r14)
     jb cl_exhausted
     movl %ebp, %edi
     xorl %esi, %esi

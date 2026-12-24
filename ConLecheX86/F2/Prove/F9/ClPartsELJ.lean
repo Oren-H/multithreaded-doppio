@@ -19,8 +19,7 @@ open ConLecheX86.Prove.F9.ClCheckCap (FrontOutT)
 open ConLecheX86.Prove.F9.Flush (FlushI)
 open ConLecheX86.Prove.F0.Layout (nb at' cellsAt cellsAt_append cellsAt_perm)
 open ConLecheX86.Prove.F9.ClCheck.ELJ (z_setWidth z_lo z_hi)
-open ConLecheX86.F2.Prove.F0.LayoutJoinM (f2Offs offsJoinM readCells u32At b1Cell entryLayoutJoinC
-  EntryLayoutJoinMeets)
+open ConLecheX86.F2.Prove.F0.LayoutJoinM (offsJoinM readCells u32At b1Cell entryLayoutJoinC)
 open ConLecheX86.F2.Prove.F0.LayoutMap (ofL)
 open ConLecheX86.F2.Model.Layout (S_OVL_GEN S_HSAT S_LOCAL_BASE S_LOCAL_MASK S_LOCAL_SHIFT S_LBV_BASE S_SIZE
   HEIGHT_FIELD S_STACK_TOP S_ARENA_B S_WBASE S_IN_LEN S_WORK_LEN OFF_B1 W_SMALL_MIN W_END W_ARENA W_ARENA_SM)
@@ -151,7 +150,7 @@ theorem el_acc : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → BootOK
       (by rw [BitVec.add_assoc, ← BitVec.ofNat_add])
 
 theorem el_ends : ∀ a (e : MachineData) a' s,
-    entryLayoutJoinC.ends (ConLecheX86.F2.Prove.F9.ClCheck.ELM.elx a) e a' s → GiveUpAt e a' s :=
+    entryLayoutJoinC.ends (ConLecheX86.F2.Prove.F9.ClCheck.ELM.elx a) e a' s → ConLecheX86.Prove.Exit.LeaveAt e a' s :=
   fun _ _ _ _ h => h.1
 
 theorem el_post : ∀ a (e e' : MachineData), e.regs.r14.toBitVec = Wof a →

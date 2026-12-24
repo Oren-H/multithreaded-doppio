@@ -199,10 +199,7 @@ theorem internExprT_extTop : ∀ (e : Expr) {st st' : Store} {h : Handle},
   | .bvar i, st, st', h, hi => by
     simp only [internExprTF2] at hi
     exact (iX hi)
-  | .fvar i t, st, st', h, hi => by
-    simp only [internExprTF2, ConLecheX86.Link.obind_eq_some, Prod.exists] at hi
-    obtain ⟨a, st₁, h1, h2⟩ := hi
-    exact (internExprT_extTop t h1).trans ((iX h2))
+  | .fvar _ _, _, _, _, hi => nomatch hi
   | .sort u, st, st', h, hi => by
     simp only [internExprTF2, ConLecheX86.Link.obind_eq_some, Prod.exists] at hi
     obtain ⟨a, st₁, h1, h2⟩ := hi

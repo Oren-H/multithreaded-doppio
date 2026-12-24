@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.Lvl.EquivN
 import ConLecheX86.F2.Prove.Lvl.EquivRun
 import ConLecheX86.F2.Prove.Lvl.Equiv
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86Text.F2
 
 open Kraken.X64
 
@@ -82,8 +81,6 @@ lvl_equiv_list__same:
   retq⸩
 
 def code : Program := c0 ++ c1 ++ c2 ++ c3 ++ c4 ++ c5
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.lvl_equiv_list := by rfl
 
 /-! ## The u32 units of a level-list node -/
 
@@ -252,7 +249,7 @@ omit [XHost] in
 theorem LPostT.refl_l {V : Tables2} {S : BitVec 64} {σ : RState} {img : StoreImg2} {vi : V.Img} {tab : DImg}
     (hok : StoreImgOK2 σ.store img) (hv : V.ok σ.store img vi) (ha : V.acc S vi) (hl : LsRel σ img.us)
     (hd : DOK tab) (hr : LeqvRel σ tab) : LPostT V S σ σ img img vi tab tab :=
-  ⟨hok, hv, ha, hl, ⟨rfl, Nat.le_refl _, fun _ _ => Or.inl rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩,
+  ⟨hok, hv, ha, hl, ⟨rfl, Nat.le_refl _, fun _ _ => Or.inl rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl⟩⟩,
     Store.Ext.refl _, rfl, hd, hr, ⟨rfl, rfl⟩,
     fun _ _ h1 h2 => by rw [h1] at h2; exact absurd h2 (Option.some_ne_none _), rfl, rfl, rfl,
     ConLecheX86.Prove.View.StoreStepR.refl _⟩
@@ -349,7 +346,6 @@ theorem setz_byte (b : Bool) :
   cases b <;> rfl
 
 omit [XHost] in
-/-- `cmovb`: the smaller of the two lengths. -/
 theorem min64 {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
     (if (BitVec.ofNat 64 b).ult (BitVec.ofNat 64 a) = true then BitVec.ofNat 64 b
       else BitVec.ofNat 64 a).toNat = min a b := by
@@ -445,7 +441,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {V : Tables2}
   have hsil : s.regs.rsi.toBitVec.toNat + 2 + 1 < x.img.us.length := by omega
   have ⟨hr48, hw48⟩ := StackArea.guard (slack := 48) hsa (by omega)
   have hS4 : RdOK s.regs.rsp.toBitVec 0 := RdOK.zero _
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hsacc.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsacc.2.1
   have hrS : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hsacc.1
   simp only [equivListNC, lvTC, LCells, TCells, StoreCells2]
   rw [← hsaved.2.2.2.2.1, ← hsaved.2.2.2.2.2]
@@ -517,6 +513,9 @@ private theorem rsp_sub32 (r : BitVec 64) : r + 40#64 - 32#64 = r + 8#64 := by b
 
 private theorem rsp_sub40 (r : BitVec 64) : r + 40#64 - 40#64 = r := by bv_omega
 
+/-- The stack pointer at the return: past the five saved words, the pad and the return address. -/
+private theorem rsp_ret (a : BitVec 64) : a + 48#64 = a + 40#64 + 8#64 := by rw [BitVec.add_assoc]; rfl
+
 private theorem rsp_sub48 (r : BitVec 64) : r + 40#64 - 48#64 = r - 8#64 := by bv_omega
 
 private theorem rsp_ofNat48 (r : BitVec 64) : r - 8#64 = r + 40#64 - BitVec.ofNat 64 48 := by bv_omega
@@ -538,9 +537,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {V : Tables2}
   obtain ⟨hlen₁, hw₁, hw₁len, he₁⟩ := lsnode2 hok'.wf2 hok'.arena hv₁'
   obtain ⟨hlen₂, hw₂, hw₂len, he₂⟩ := lsnode2 hok'.wf2 hok'.arena hv₂'
   have hsacc' : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' :=
-    StoreAcc2.of_geom hsacc hlp.grow.len hlp.grow.tabs
+    StoreAcc2.of_geom hsacc hlp.grow.len hlp.grow.tabs hlp.grow.keep
   have hrB : RdOK s.regs.r15.toBitVec (4 * img'.us.length) := by
-    rw [h15]; exact RdOK.of_wr hsacc'.2.1
+    rw [h15]; exact hsacc'.2.1
   have hrS : RdOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact RdOK.of_wr hsacc'.1
   have ⟨hr96, hw96⟩ := StackArea.guard (slack := 96) hsa (by omega)
   have e12 : s.regs.r12.toBitVec = BitVec.ofNat 64 i := by
@@ -548,7 +547,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {V : Tables2}
     rw [h12, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
   simp only [LoopMem, LCells, TCells, StoreCells2]
   rw [← h14, ← h15]
-  xrun hk
+  xstep 3
+  focus xrun hk
+  rotate_left 1
   ·
     have hne : i ≠ min l₁.length l₂.length := by
       intro he
@@ -661,7 +662,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {V : Tables2}
           refine eqvl_out (o := o) (σ' := σ₁) (img' := img₁) (vi' := vi₁) (tab' := tab₁) ?_ ?_ ?_ hkept
             hrun' ?_ hlpc ?_
           · show _ = t.regs.rsp.toBitVec + 8#64
-            rw [hrsp]; bv_omega
+            rw [hrsp]; exact rsp_ret _
           · first | exact hdf | rfl
           · exact ⟨rfl, rfl, rfl, rfl, h14, h15⟩
           · exact hrax
@@ -794,12 +795,6 @@ theorem meets_code {k : Nat} (hk : XInfixAt code k) {V : Tables2}
          | .loop σ' img' vi' tab' l₁ l₂ i => r_loop hk heqv x R ra t σ' img' vi' tab' l₁ l₂ i)
     .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk, rfl, rfl⟩ hmem
-
-theorem lvl_equiv_list_meets {k : Nat} {V : Tables2}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.lvl_equiv_list k)
-    (heqv : (equivNC V).Meets 0 (Kraken.Labels.label! "lvl_equiv")) :
-    (equivListNC V).Meets 0 (Kraken.Labels.label! "lvl_equiv_list") :=
-  meets_code (code_eq_text ▸ hk) heqv
 
 end ConLecheX86.F2.Prove.Lvl.EqvList
 

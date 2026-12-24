@@ -9,7 +9,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7aCode
 import ConLecheX86.F2.Prove.F7.G7aSpec
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
@@ -25,6 +24,7 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.Prove.F7.FnzArms
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -38,9 +38,9 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env ConLecheX86.F2.Pr
 namespace ConLecheX86.F2.Prove.F7.FnzArms
 open_if_ns ConLecheX86.Prove
 
-open ConLecheX86.Prove.F7.FormerSortLoop (zext32 wpS_ent end_any tag_val tag_of tag_ne live_of_decode)
+open ConLecheX86.Prove.F7.FormerSortLoop (zext32 wpS_ent end_any live_of_decode)
 open_if_ns ConLecheX86.Prove.F7.FnzArms
-open ConLecheX86.Prove.F7.FormerNeverZero (Cut lo32_read hi32_read)
+open ConLecheX86.Prove.F7.FormerNeverZero (Cut lo32_read)
 open ConLecheX86.F2.Prove.F7.FormerNeverZero (cuts ResendPre WalkPre outcomeCL ret_out40)
 
 /-- A place that holds the first `n` handles holds the first `m ≤ n`. -/
@@ -131,7 +131,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
     rw [hbx']; exact (RdOK.of_wr hwrB).sub (8 * o) 32 (by omega)
   have hrbp : RdOK s.regs.rbp.toBitVec (8 * ws.length) := by rw [hbp']; exact RdOK.of_wr hwrB
   have hB1 : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB]; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB]; exact hacc.1.2.1
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [← hS]; exact hacc.1.1
   have hd12 : (s.regs.rbx.toBitVec + 12#64 - s.regs.rbp.toBitVec).toNat = 8 * o + 12 := by
     rw [hbx', hbp']; exact FnzFrame.crec_off (by omega)
@@ -190,15 +190,17 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
   have hneed0 : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
     unfold cStackSlack at hlo1; omega
   have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
-  refine wpS_ent (P' := FnzFrame.FrameS ra t s.regs.rsp.toBitVec ∗
+  refine wpS_ent (P' := FnzFrame.FrameSD ra t x.a.D s.regs.rsp.toBitVec ∗
       ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim x.φ x.e ∗ x.a.vs.cells ∗
         memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) ?_ ?_
-  · rw [FnzFrame.frame_rel40 hb, ← hsp]
+  · rw [FnzFrame.frame_rel40D hb, ← hsp]
     exact fun _ h => h
-  simp only [FnzFrame.FrameS, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
+  simp only [FnzFrame.FrameSD, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   rw [hEnv]
   simp only [hS, hB]
-  xrun hk
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.x.img.us) (by xent) hB1 (fun hU => ?_)
+  obtain ⟨ru2, au2⟩ := hU.unit s.regs.rax.toBitVec 8 2 rfl hax2
+  xstep 3
   rw [hq0v]
   xrun hk
   ·
@@ -238,8 +240,8 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
               ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).toNat
               = min x.a.cvT.lps.length x.a.usL.length
           omega)
-     · rw [FnzFrame.frame_rel40 hb, ← hsp]
-       simp only [FnzFrame.FrameS, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
+     · rw [FnzFrame.frame_rel40D hb, ← hsp]
+       simp only [FnzFrame.FrameSD, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
        rw [hEnv]
        simp only [hS, hB]
        xsep hm
@@ -432,8 +434,8 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
               ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).toNat
               = min x.a.cvT.lps.length x.a.usL.length
           omega)
-     · rw [FnzFrame.frame_rel40 hb, ← hsp]
-       simp only [FnzFrame.FrameS, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
+     · rw [FnzFrame.frame_rel40D hb, ← hsp]
+       simp only [FnzFrame.FrameSD, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
        rw [hEnv]
        simp only [hS, hB]
        xsep hm

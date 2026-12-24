@@ -2,6 +2,7 @@ import ConLecheX86.F2.Prove.F11.Nest.ContNewEntry
 import ConLecheX86.F2.Prove.F11.Nest.ContNewCell
 import ConLecheX86.F2.Prove.F11.Nest.ContNewFrameR
 import ConLecheX86.F2.Prove.F11.Nest.ContNewDone
+import ConLecheX86.F2.Prove.F11.Nest.PosFileCodeText
 
 open Kraken.X64
 

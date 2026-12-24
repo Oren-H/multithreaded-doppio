@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
@@ -25,6 +25,10 @@ import ConLecheX86.F2.Prove.F11.Iota.PartsOfForms
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.Walk.GoC
 import ConLecheX86.F2.Prove.Walk.LiftCode
+import ConLecheX86.F2.Prove.Store.MkLamText
+import ConLecheX86.F2.Prove.Store.MkProj2Text
+import ConLecheX86.F2.Prove.Store.MkBVar2Text
+import ConLecheX86.F2.Prove.Store.MkApp2Text
 
 open Kraken.X64
 
@@ -38,10 +42,11 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 
 namespace ConLecheX86.F2.Compose.Closed.LiftLooseM
 
-theorem callees_wTg {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+theorem callees_wTg {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
     (vi0 : ConLecheX86.Prove.Store.StoreTImg) :
     ConLecheX86.F2.Prove.Walk.Callees
       (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg vi0)) 0 := by
+  haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   obtain ⟨_, hap⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
   obtain ⟨_, hla⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
   obtain ⟨_, hpi⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
@@ -85,7 +90,7 @@ theorem lift_loose_c3M {ro : Program}
       (∀ vi0, ConLecheX86.F2.Prove.Walk.Callees
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg vi0)) mk) →
       (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_loose")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) (V : Views) (T : TierI),
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (M : LMap) (V : Views) (T : TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL →
       ∀ nd : Nat, 16 ≤ nd →
       (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_loose") := by

@@ -11,8 +11,8 @@ open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full small full_is)
-open ConLecheX86.Prove.F0.LayoutM (lgPairM lgSideM)
-open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgT1M lgT2M)
+open ConLecheX86.Prove.F0.LayoutM (lgSideM)
+open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgPairM lgT1M lgT2M)
 open ConLecheX86.F2.Prove.View.EntryCellsM (keptEntry)
 open ConLecheX86.Model (Store)
 open ConLecheX86.Prove.Store (StoreImg2 StoreTImg StoreCells2)
@@ -65,8 +65,8 @@ theorem lgXM_eq {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) :
 omit [XHost] in
 /-- PAIR's, as `lgXM_eq`. -/
 theorem lgPairM_eq {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) :
-    lgPairM M.toLMap inl = ConLecheX86.F2.Prove.F0.LayoutMap.pairLogAt M.pairMaxLog inl := by
-  rw [ConLecheX86.Prove.F0.LayoutM.lgPairM, ConLecheX86.F2.Prove.F0.LayoutMap.pairLogAt]
+    lgPairM M inl = ConLecheX86.F2.Prove.F0.LayoutMap.pairLogAt M.pairMaxLog inl := by
+  rw [ConLecheX86.F2.Prove.F0.LayoutM.lgPairM, ConLecheX86.F2.Prove.F0.LayoutMap.pairLogAt]
   exact ConLecheX86.Prove.View.logOf_eq_clamp (by decide) (pair_lo hM) (logs_hi hM).2.1 inl
 
 omit [XHost] in
@@ -83,7 +83,7 @@ theorem keptEntry_logs {M : LMap} {L : Nat} (hM : M.Is L) (S : BitVec 64) (st : 
     keptEntry M S (ConLecheX86.F2.Prove.F0.LayoutMap.initAt M st inl).xLog
         (ConLecheX86.F2.Prove.F0.LayoutMap.initAt M st inl).pairLog
         (ConLecheX86.F2.Prove.F0.LayoutMap.initAt M st inl).sideLog (lgT1M M inl) (lgT2M M inl) bt bf lsp l li mi =
-      keptEntry M S (lgXM M inl) (lgPairM M.toLMap inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
+      keptEntry M S (lgXM M inl) (lgPairM M inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
         bt bf lsp l li mi := by
   rw [lgXM_eq hM inl, lgPairM_eq hM inl, lgSideM_eq hM inl]
   simp only [ConLecheX86.F2.Prove.F0.LayoutMap.initAt]
@@ -103,7 +103,7 @@ theorem vw_entry {M : LMap} {L : Nat} (hM : M.Is L) (S B : BitVec 64) (σ : St L
         StoreCells2 B S img ∗ ConLecheX86.F2.Prove.View.wT.cells S vi ∗
         EnvCellsR S (envEntryM M S) ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) hs ∗
         ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B
-          (keptEntry M S (lgXM M inl) (lgPairM M.toLMap inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
+          (keptEntry M S (lgXM M inl) (lgPairM M inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
             (ConLecheX86.Prove.F10.BiInit.boolW hs 67) (ConLecheX86.Prove.F10.BiInit.boolW hs 68) lsp l li mi) ∗
         (((S + 56#64) ↦₆₄ wi.c.slim) ∗ ((S + 64#64) ↦₆₄ wi.c.fuel) ∗ ((S + 1240#64) ↦₆₄ 0#64)) ∗
         ((ConLecheX86.F2.Compose.OuterPins.C16.cells S B σ
@@ -122,7 +122,7 @@ theorem vw_entry {M : LMap} {L : Nat} (hM : M.Is L) (S B : BitVec 64) (σ : St L
     show (g0OfM (L2 := L2) M L S inl st img vi lsp hs wi pins l li mi cg).w.env = envEntryM M S from rfl,
     show (g0OfM (L2 := L2) M L S inl st img vi lsp hs wi pins l li mi cg).w.hs = hs from rfl,
     show (g0OfM (L2 := L2) M L S inl st img vi lsp hs wi pins l li mi cg).w.kept =
-        keptEntry M S (lgXM M inl) (lgPairM M.toLMap inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
+        keptEntry M S (lgXM M inl) (lgPairM M inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
           (ConLecheX86.Prove.F10.BiInit.boolW hs 67) (ConLecheX86.Prove.F10.BiInit.boolW hs 68) lsp l li mi from
       keptEntry_logs hM S st inl (ConLecheX86.Prove.F10.BiInit.boolW hs 67)
         (ConLecheX86.Prove.F10.BiInit.boolW hs 68) lsp l li mi,

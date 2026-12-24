@@ -1,3 +1,4 @@
+import ConLecheX86.Compose.OuterCap
 import ConLecheX86.F2.Compose.Bridge.FrPreGhostM
 import ConLecheX86.F2.Prove.F10.FrMainCC16
 import ConLecheX86.F2.Prove.Env.View
@@ -43,7 +44,7 @@ map chose and its u32 bound. -/
 def xgC16 (M : LMap) (hpb : M.cPbuf < 2 ^ 32) (T : BiTabs) (vi : CallArgs → T.V.Img) (a : CallArgs) :
     F2.Prove.F10.FrMainC16.Args T lineF hoistV where
   bi := ConLecheX86.F2.Compose.Bridge.FrPreGhostM.biGM M T (vi a) a
-  ids := ConLecheX86.Compose.Bridge.FrPreIdsM.idsImg0 M.toLMap (Wof a)
+  ids := ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 M (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM M a.b.size)
   wi := ConLecheX86.F2.Prove.F9.FrPreLCellsM.wiOf M (Wof a)
     (ConLecheX86.F2.Compose.Values.FrPreDeclM.declImg0 M (Wof a))
   tb := at' (Wof a) M.tail
@@ -58,6 +59,7 @@ def xgC16 (M : LMap) (hpb : M.cPbuf < 2 ^ 32) (T : BiTabs) (vi : CallArgs → T.
   pl := 0#64
   c0 := 0#64
   d0 := 0#64
+  sm := ConLecheX86.Compose.OuterCap.smallBit (ConLecheX86.Prove.F9.ClCheck.Lof a)
 
 section Fields
 variable (M : LMap) (hpb : M.cPbuf < 2 ^ 32) (T : BiTabs) (vi : CallArgs → T.V.Img) (a : CallArgs)

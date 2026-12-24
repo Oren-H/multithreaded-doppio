@@ -5,13 +5,11 @@ import ConLecheX86.Compose.FrPost.FrMainPinJ5
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -126,9 +124,6 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.Compose.FrPost.Assemble
 import ConLecheX86.Compose.FrPost.PostJ
-import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Compose.FrPost.FrameJ5
-import ConLecheX86.Prove.View.EntryLogs
 import ConLecheX86.Compose.FrPost.HalfM
 import ConLecheX86.Compose.FrPost.FrontGrows
 import ConLecheX86.F2.Prove.F1.PgViewC
@@ -164,17 +159,9 @@ abbrev XA (T : F2.Prove.F10.BiInit.BiTabs) (c : Nat) (H : F2.Prove.F10.Prep.Hois
 abbrev XO (T : F2.Prove.F10.BiInit.BiTabs) (c : Nat) (H : F2.Prove.F10.Prep.HoistSpec) : Type :=
   F2.Prove.F10.FrMainC16.Out T (ConLecheX86.F2.Prove.F1.PgView.lineFc c) H
 
-abbrev PF {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep.HoistSpec}
-    (a : CallArgs) (x : XA T c H) (g : XO T c H) : Prop :=
-  postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3 x g (Wof a) (F2.Prove.F9.ClCheck.ELM.B a)
-
-/-- **The front's records at the junction**: the records the order names (`Assemble.rsTop`'s value). -/
 def rsJ {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep.HoistSpec}
     (g : XO T c H) : List ConLecheX86.Model.DeclH :=
   (ConLecheX86.Prove.F10.Prep.ofOrder (g.p1.decls ++ g.p3.decls) g.ord).toList
-
-/-- The prelude's bytes, as the views at a call hold them. -/
-abbrev preB3 : ByteArray := ⟨⟨ConLecheX86.Prove.F1.bytesU ConLecheX86.F2.Compose.Value.prelude3⟩⟩
 
 /-- **The ghost's entry facts the eight read**, at the call's map (each is `rfl` or one lemma at
 `FrMainBlockJ5.xgJ5 a`): bi_init's run from the empty store of the map's capacity over the pinned table, the call's
@@ -194,16 +181,15 @@ structure XgJS {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep
 
 /-! ## The eight statements -/
 
-/-- **1. `front_pure` over the map** (`Pure.front_pure` with `AccW M`). -/
 def FrontPureMS : Prop :=
   ∀ (M : LMap) (O : F2.Prove.F9.IfaceWhole.Outer L2) {rd : ConLecheX86.Model.Parse.LineReader}
     {room : ConLecheX86.Model.Parse.Room} {cap : Nat} {preB : ByteArray}
     (L : F2.Prove.F9.IfaceWhole.IfaceWholeLawsR L2 rd room cap preB) (S B : BitVec 64)
-    (σ : F2.Prove.F9.IfaceWhole.St L2)
+    (σ : F2.Prove.F9.IfaceWhole.St L2) {g : F2.Prove.F9.IfaceWhole.DG O}
     {all : Array ConLecheX86.Model.DeclH} {ord : List Nat} {d : ConLecheX86.Prove.F1.Decl.DeclImg}
     {ob : BitVec 64},
-    σ.rs.store.WF →
-    ConLecheX86.Prove.F1.Decl.DeclsOK all d →
+    ConLecheX86.Model.Store.Laid σ.rs.store g.w.img.us → σ.rs.store.WF → σ.rs.store.ctx = [] →
+    ConLecheX86.Prove.F1.Decl.DeclsOK all d → ConLecheX86.F2.Prove.F1.Masks.OwnW σ.rs.store d →
     d.bb.toNat + 8 * d.bw.length < 2 ^ 64 →
     d.db.toNat + 8 * d.dw.length < 2 ^ 64 →
     (∀ r ∈ all.toList, (σ.rs.store.decD r).isSome) →
@@ -214,52 +200,16 @@ def FrontPureMS : Prop :=
     RdOK ob (4 * ord.length) →
     ConLecheX86.Prove.F9.Decl.DeclShape d ∧ (ord.map (BitVec.ofNat 32)).length < 2 ^ 32 ∧
       ConLecheX86.Prove.F9.Decl.RecsV (F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L) d
-        (ord.map (BitVec.ofNat 32)) (ConLecheX86.Prove.F10.Prep.ofOrder all ord).toList ∧
+        (ord.map (BitVec.ofNat 32)) (ConLecheX86.Prove.F10.Prep.ofOrder all ord).toList σ ∧
       (∀ r ∈ (ConLecheX86.Prove.F10.Prep.ofOrder all ord).toList,
-        (F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L).Live σ r) ∧
+        (F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L).Live σ g r) ∧
       ConLecheX86.Prove.F9.Decl.AccD (F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L) S B d ∧
       RdOK ob (4 * (ord.map (BitVec.ofNat 32)).length)
 
-/-- **2. `AccW` over the call's map from the call** (`Assemble.accW_of_call`). -/
 def AccWJS (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) : Prop :=
   ∀ a, FrCallJ code ro k0 k1 a →
     ConLecheX86.Prove.F9.IfaceWholeM.AccW (F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (Wof a)
       (F2.Prove.F9.ClCheck.ELM.B a)
-
-def LoJS (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) : Prop :=
-  ∀ {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep.HoistSpec}
-    (a : CallArgs) (x : XA T c H) (g : XO T c H),
-    FrCallJ code ro k0 k1 a → XgJS a x → PF a x g →
-    (F2.Prove.F9.ClCheck.ELM.lo a).toNat + ConLecheX86.Model.Layout.C_STACK_SLACK ≤
-      (g.wi : ConLecheX86.Prove.F1.PgView.LImg).c.slim.toNat
-
-/-- **4. ORDER's read access over the call's map** (`Assemble.ob_top`): ORDER is `4 * cDecl` bytes at the map's
-`order` inside the work region, and the order has at most DECL's capacity of entries. -/
-def ObJS (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) : Prop :=
-  ∀ {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep.HoistSpec}
-    (a : CallArgs) (x : XA T c H) (g : XO T c H),
-    FrCallJ code ro k0 k1 a → XgJS a x → PF a x g →
-    RdOK x.o.ob (4 * g.ord.length)
-
-/-- **6. DECL does not wrap at the return**. -/
-def HdbJS : Prop :=
-  ∀ {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep.HoistSpec}
-    (a : CallArgs) (x : XA T c H) (g : XO T c H),
-    PF a x g →
-    (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.db.toNat +
-      8 * (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.dw.length < 2 ^ 64
-
-/-- **7. The order's entries fit 32 bits**. -/
-def Hord32JS : Prop :=
-  ∀ {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep.HoistSpec}
-    (a : CallArgs) (x : XA T c H) (g : XO T c H),
-    PF a x g → ∀ c ∈ g.ord, c < 2 ^ 32
-
-/-- **8. The order's length fits 32 bits**. -/
-def Hlen32JS : Prop :=
-  ∀ {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep.HoistSpec}
-    (a : CallArgs) (x : XA T c H) (g : XO T c H),
-    PF a x g → g.ord.length < 2 ^ 32
 
 /-! ## The composition -/
 

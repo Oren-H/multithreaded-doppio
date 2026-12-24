@@ -151,9 +151,6 @@ theorem kDeclKeep_mkE (v : NodeE) : KDeclKeep (mkE v) := by
 theorem kDeclKeep_mkL (v : NodeL) : KDeclKeep (mkL v) := by
   unfold mkL; exact kDeclKeep_liftW (fun st a st' hi => intern_keeps (.l v) st a st' hi)
 
-theorem kDeclKeep_internH (v : Node) : KDeclKeep (internH v) := by
-  unfold internH; exact kDeclKeep_liftW (fun st a st' hi => intern_keeps v st a st' hi)
-
 theorem kDeclKeep_mkAppH (f a : H) : KDeclKeep (mkAppH f a) := by
   unfold mkAppH; exact kDeclKeep_mkE _
 
@@ -362,31 +359,6 @@ theorem kDeclKeep_reduceNatH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth :
       · exact kDeclKeep_pure _
     · exact kDeclKeep_pure _
   · exact kDeclKeep_pure _
-
-theorem kDeclKeep_whnfLoopH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
-    (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (depth : Nat) :
-    ∀ (n : Nat) (e : H), KDeclKeep (whnfLoopH K fe depth n e)
-  | 0, _ => by unfold whnfLoopH; exact kDeclKeep_throw _
-  | n + 1, e => by
-    unfold whnfLoopH
-    refine kDeclKeep_bind (hK.whnfCore false depth e) (fun e1 => ?_)
-    refine kDeclKeep_bind (kDeclKeep_reduceNatH hK fe depth e1) (fun o => ?_)
-    split
-    · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_isLitH _)) (fun b => ?_)
-      split
-      · exact kDeclKeep_pure _
-      · exact kDeclKeep_whnfLoopH hK fe hinst depth n _
-    · refine kDeclKeep_bind (kDeclKeep_unfoldDefinitionH fe hinst e1) (fun o2 => ?_)
-      split
-      · exact kDeclKeep_whnfLoopH hK fe hinst depth n _
-      · exact kDeclKeep_pure _
-
-/-- **The M3c `whnf` body declares nothing**, given the knot one level down. -/
-theorem kDeclKeep_whnfBodyH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
-    (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (eager : Bool)
-    (depth : Nat) (e : H) : KDeclKeep (whnfBodyH fe eager K depth e) := by
-  unfold whnfBodyH
-  exact kDeclKeep_whnfLoopH hK fe hinst depth _ e
 
 theorem instRevEnter_of {u : MemoPolicy} {args : Array Handle} {n k : Nat} {c : Handle}
     (hgo : ∀ (d : Nat) (s : WS) (r : Handle) (s' : WS),

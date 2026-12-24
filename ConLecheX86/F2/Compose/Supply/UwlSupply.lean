@@ -6,6 +6,7 @@ import ConLecheX86.F2.Prove.Head.WmTie
 import ConLecheX86.F2.Prove.View.StkWhole
 import ConLecheX86.F2.Prove.Store.StoreTables
 import ConLecheX86.Hand.Prove.F7.CvHit
+import ConLecheX86.F2.Prove.F7.UnfoldCode2Text
 
 open Kraken.X64
 
@@ -56,15 +57,16 @@ theorem laws_whole (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (K : EnvV → Nat �
   num := fun hr _ _ hn => coded_num hr.2.2.1.flags hn
   ask := fun _ _ _ _ => rfl
 
-/-- **`unfold_whnf_c` at the whole view**, `nu` bytes below `rsp` (4,096 at least). `nc`, `nd`, `nm`: what `wm_core`, `inst_rev_range_m`, `mk_app_n` use before
+/-- **`unfold_whnf_c` at the whole view**, `nu` bytes below `rsp` (4,096 at least). `nc`, `nd`, `nm`: what `wm_core`, `inst_rev_range_m` and `inst_rev_range_c`, `mk_app_n` use before
 they read a guard. -/
-theorem uwl_whole (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (K : EnvV → Nat → Bool → KnotH) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.unfold_def k) {n nu nc nd nm : Nat}
+theorem uwl_whole (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (K : EnvV → Nat → Bool → KnotH) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.unfold_def k) {n nu nc nd nm : Nat}
     (h1 : 4096 ≤ nu) (h2 : nu ≤ 65536) (hnc : nc + 8 ≤ 2952) (hnd : nd + 8 ≤ 2952) (hnm : nm + 8 ≤ 2952)
     (hfind : ConLecheX86.Hand.Lx.EnvFindP.envFindPC.Meets 0 (Kraken.Labels.label! "env_find"))
     (hcval : (ConLecheX86.F2.Prove.F5c.constValAtK (KView.withEnv (wholeKView M L))).Meets 0 (Kraken.Labels.label! "const_val_at"))
     (hfill : ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill"))
     (happn : (appNK (wholeKView M L) nm).Meets 0 (Kraken.Labels.label! "mk_app_n"))
     (hrange : (instRevRangeK (KView.withEnv (wholeKView M L)) nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
+    (hrangeC : (instRevRangeCK (KView.withEnv (wholeKView M L)) nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_c"))
     (hlr : (ConLecheX86.F2.Prove.F7.InstLr.instLrK (KView.withEnv (wholeKView M L))).Meets 0 (Kraken.Labels.label! "inst_lr"))
     (happ : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (hcore : (wmCoreC L2 (wholeKView M L) K wmF nc n n).Meets 0 (Kraken.Labels.label! "wm_core"))
@@ -72,7 +74,7 @@ theorem uwl_whole (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (K : EnvV → Nat �
     (Loop.uwlC (KView.withEnv (wholeKView M L)) K (UWm L2) n nu).Meets 0 (Kraken.Labels.label! "unfold_whnf_c") := by
   obtain ⟨_, hk'⟩ := ConLecheX86.F2.Prove.F7.UnfoldCode.uwc_at hk
   exact ConLecheX86.F2.Prove.UwL.uwl_meets (E := envU L2 K n nu) hk' (laws_whole M L K n nu)
-    ⟨hfind, hcval, hfill, happn, hrange, hlr, rfl, happ, storeT2_keep, hcore, hwc, hnc, hnd, hnm⟩ (wholeStk M L) h1 h2
+    ⟨hfind, hcval, hfill, happn, hrange, hrangeC, hlr, rfl, happ, storeT2_keep, hcore, hwc, hnc, hnd, hnm⟩ (wholeStk M L) h1 h2
 
 end
 

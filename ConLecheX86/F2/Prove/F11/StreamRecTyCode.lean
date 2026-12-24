@@ -1,5 +1,5 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -120,8 +120,5 @@ ib_rec_ty_check__body:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
-
-/-- The blocks are the text's `ib_rec_ty_check.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.ib_rec_ty_check := by rfl
 
 end ConLecheX86.F2.Prove.F11.StreamRecTyCode

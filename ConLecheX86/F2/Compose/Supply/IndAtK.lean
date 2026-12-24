@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Values.IndAtIpM
 import ConLecheX86.F2.Compose.Values.IndAtLeavesM
@@ -45,6 +45,8 @@ import ConLecheX86.F2.Prove.F11.Blk.IndDeclMeets160
 import ConLecheX86.F2.Compose.Values.IpEdgeCaClosed
 import ConLecheX86.F2.Compose.Supply.CbFillMClosed
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+import ConLecheX86.F2.Prove.F11.Iota.AnnIdentText
+import ConLecheX86.F2.Compose.Values.IndOutMText
 
 open Kraken.X64
 
@@ -106,7 +108,7 @@ noncomputable def calleesK :
 
 theorem ind_atK [XHost]
     :
-    ∀ [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] (P : MapAt) (n : Nat),
+    ∀ [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] (P : MapAt) (n : Nat),
       FRmAt P n → HPsAt P n → HTlAt P n →
       (ConLecheX86.Prove.F9.Decl.kindC (armsAt P n).toIface (some 6)).Meets 0
         (Kraken.Labels.label! "ib_check_ind_decl") := by
@@ -125,8 +127,8 @@ theorem ind_atK [XHost]
     @ConLecheX86.F2.Compose.Supply.OvlPopM.ovlPopToN_meets_tierOfM
   case hCG =>
     intros
-    apply ConLecheX86.F2.Compose.Closed.ib_ctor_groups_closed (code := ConLecheX86.Text.Version14.code)
-      (ro := ConLecheX86.Text.Version14.rodata) <;> assumption
+    apply ConLecheX86.F2.Compose.Closed.ib_ctor_groups_closed (code := ConLecheX86.Text.Version26.code)
+      (ro := ConLecheX86.Text.Version26.rodata) <;> assumption
   case hLK => intros; apply ConLecheX86.F2.Compose.Closed.NestKeepM.lvlEquivK_c3_tierM <;> assumption
   case hLT =>
     intro M _L2 L _ke _ks _kl _ksu _kls _klm _kli _klz _kg _kp _kgf h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 _ m
@@ -134,26 +136,26 @@ theorem ind_atK [XHost]
       (viewsAt P.M P.Lw P.is n) M L h1 h2 h3 h5 h6 h7 h8 h9 h10 h4 m
   case hPL =>
     intros
-    apply ConLecheX86.F2.Compose.Values.ParamLevelsM.paramLevels_tierOfM (ro := ConLecheX86.Text.Version14.rodata)
+    apply ConLecheX86.F2.Compose.Values.ParamLevelsM.paramLevels_tierOfM (ro := ConLecheX86.Text.Version26.rodata)
       <;> assumption
   case hIR =>
-    obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_ib_is_rec
+    obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_ib_is_rec
     obtain ⟨_, hma⟩ :=
-      HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_ib_mentions_any
-    obtain ⟨_, hlh⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_lps_has
-    obtain ⟨_, hww⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
+      HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_ib_mentions_any
+    obtain ⟨_, hlh⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_lps_has
+    obtain ⟨_, hww⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
     exact ConLecheX86.F2.Compose.Closed.F1194M.ib_is_rec_closedM_tierOfM P.M (viewsAt P.M P.Lw P.is n)
       hk hma hlh hww 32 (by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega) (Nat.le_refl _)
   case hisrec =>
     intros
     apply ConLecheX86.F2.Compose.Closed.F1194M.ib_is_rec_closedM <;> assumption
-  case hCM => apply ConLecheX86.F2.Compose.Closed.ib_crec_make_closed_c3 (ro := ConLecheX86.Text.Version14.rodata)
+  case hCM => apply ConLecheX86.F2.Compose.Closed.ib_crec_make_closed_c3 (ro := ConLecheX86.Text.Version26.rodata)
   case hfl =>
-    exact ConLecheX86.F2.Compose.Supply.CbFlMClosed.cb_flM_closed (M := P.M) (code := ConLecheX86.Text.Version14.code)
-      (ro := ConLecheX86.Text.Version14.rodata) (V := viewsAt P.M P.Lw P.is n) ConLecheX86.F2.Compose.Placed3.inf3_ib_flags_at
+    exact ConLecheX86.F2.Compose.Supply.CbFlMClosed.cb_flM_closed (M := P.M) (code := ConLecheX86.Text.Version26.code)
+      (ro := ConLecheX86.Text.Version26.rodata) (V := viewsAt P.M P.Lw P.is n) ConLecheX86.F2.Compose.Placed3.inf3_ib_flags_at
   case hspb =>
-    exact ConLecheX86.F2.Compose.Supply.CbProdMClosed.cb_spbM (M := P.M) (code := ConLecheX86.Text.Version14.code)
-      (ro := ConLecheX86.Text.Version14.rodata) (V := viewsAt P.M P.Lw P.is n)
+    exact ConLecheX86.F2.Compose.Supply.CbProdMClosed.cb_spbM (M := P.M) (code := ConLecheX86.Text.Version26.code)
+      (ro := ConLecheX86.Text.Version26.rodata) (V := viewsAt P.M P.Lw P.is n)
       ConLecheX86.F2.Compose.Placed3.inf3_ib_alloc ConLecheX86.F2.Compose.Placed3.inf3_ib_strip_pis
       ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
       ConLecheX86.F2.Compose.Placed3.inf3_inst_lift ConLecheX86.F2.Compose.Placed3.inf3_lift_loose

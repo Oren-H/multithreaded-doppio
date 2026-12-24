@@ -101,9 +101,4 @@ theorem nest_cycle_c3M :
     (ConLecheX86.F2.Prove.F11.Nest.Cont.pinQuotHitF2_holds T) hctC hnoC hhlC hfrC hit
     (fun hk' => ConLecheX86.F2.Prove.F11.Nest.ib_nest_pos_meets_fuel_closed T hk') K L
 
-/-- The check that `nest_cycle_c3M` has exactly the type of `nest_seven_c3M`'s binder: it is accepted there. -/
-example : True := by
-  have _h := @ConLecheX86.F2.Compose.Closed.NckC3M.nest_seven_c3M @nest_cycle_c3M
-  trivial
-
 end ConLecheX86.F2.Compose.Closed.NckC3MPaid

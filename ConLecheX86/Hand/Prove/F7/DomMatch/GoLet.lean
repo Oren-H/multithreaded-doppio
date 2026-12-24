@@ -1,4 +1,4 @@
-import ConLecheX86.Hand.Prove.F7.DomMatch.GoEntry
+import ConLecheX86.Hand.Prove.F7.DomMatch.GoFacts
 
 open Kraken.X64
 
@@ -13,73 +13,6 @@ open ConLecheX86.Hand.Prove.F7.DomMatch.Code
 open ConLecheX86.F2.Prove.F5.HLB (view_of_decodeE kids_of_decodeE)
 
 variable [XHost]
-
-omit [XHost] in
-theorem lt32' {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hd : (st.decodeE h).isSome) :
-    h < 2 ^ 32 := by
-  obtain ⟨v, hv⟩ := view_of_decodeE hd
-  exact (live_facts2 hok hv).2.2.2.2
-
-omit [XHost] in
-theorem b_of_z' {r : BitVec 64} {b : Bool} (h : r.toNat = b.toNat) (hz : BitVec.setWidth 32 r = 0#32) : b = false := by
-  cases b
-  · rfl
-  · exfalso
-    have := congrArg BitVec.toNat hz
-    simp only [BitVec.toNat_setWidth, h, Bool.toNat_true, BitVec.toNat_ofNat] at this
-    omega
-
-omit [XHost] in
-theorem b_of_nz' {r : BitVec 64} {b : Bool} (h : r.toNat = b.toNat) (hz : (BitVec.setWidth 32 r == 0#32) = false) :
-    b = true := by
-  cases b
-  · exfalso
-    have : BitVec.setWidth 32 r = 0#32 := BitVec.eq_of_toNat_eq (by
-      simp only [BitVec.toNat_setWidth, h, Bool.toNat_false, BitVec.toNat_ofNat])
-    rw [this] at hz; exact absurd hz (by decide)
-  · rfl
-
-omit [XHost] in
-theorem split8' {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
-    memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
-  rw [memRegion_split_below (n := 8) h]
-  have e : (r - 8#64).toNat = r.toNat - 8 := by
-    have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [e]
-
-omit [XHost] in
-theorem split32' {lo T : BitVec 64} (h : lo.toNat + 32 ≤ T.toNat) :
-    memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion (T - 16#64) 8 ∗
-      memRegion (T - 24#64) 8 ∗ memRegion (T - 32#64) 8 ∗ memRegion lo ((T - 32#64).toNat - lo.toNat) := by
-  have hT := T.isLt
-  have e8 : (T - 8#64).toNat = T.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e16 : (T - 16#64).toNat = T.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e24 : (T - 24#64).toNat = T.toNat - 24 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e1 : T - 8#64 - 8#64 = T - 16#64 := BitVec.eq_of_toNat_eq (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  have e2 : T - 16#64 - 8#64 = T - 24#64 := BitVec.eq_of_toNat_eq (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  have e3 : T - 24#64 - 8#64 = T - 32#64 := BitVec.eq_of_toNat_eq (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  rw [split8' (by omega), split8' (r := T - 8#64) (by omega), e1, split8' (r := T - 16#64) (by omega), e2,
-    split8' (r := T - 24#64) (by omega), e3]
-
-/-- `At` at the tail jump to the bodies: the same frame and pins, the new arguments decode, the cursor below the
-saturation, the handle below the bound, the same answer. -/
-theorem At.tailL {n : Nat} {x : GoA} {t s s' : MachineData} (hAt : At n x t s)
-    (h10 : s'.regs.r10 = s.regs.r10) (h11 : s'.regs.r11 = s.regs.r11)
-    (hrsp : s'.regs.rsp = s.regs.rsp) (hbx : s'.regs.rbx = s.regs.rbx) (hbp : s'.regs.rbp = s.regs.rbp)
-    (h12 : s'.regs.r12 = s.regs.r12) (h13 : s'.regs.r13 = s.regs.r13) (h14 : s'.regs.r14 = s.regs.r14)
-    (h15 : s'.regs.r15 = s.regs.r15) (hdf : s'.df = s.df)
-    (hde : (x.st.decodeE s'.regs.rdi.toBitVec.toNat).isSome) (hdt : (x.st.decodeE s'.regs.rsi.toBitVec.toNat).isSome)
-    (hd : s'.regs.rdx.toBitVec.toNat < satLbr) (hn : s'.regs.rdi.toBitVec.toNat < n)
-    (hm : goModel x s = goModel x s') : At n x t s' := by
-  obtain ⟨hsp, ⟨s_bx, s_bp, s12, s13, s14, s15⟩, hdf0, -, hal, hok, hlim, ⟨hbx0, hbp0, htop, -, -, -, hcs⟩, -, hrB,
-    hrS, hrA, hsa, hstk, hmod, hp10, hp11⟩ := hAt
-  refine ⟨by rw [hrsp]; exact hsp, ⟨hbx.trans s_bx, hbp.trans s_bp, h12.trans s12, h13.trans s13, h14.trans s14,
-    h15.trans s15⟩, by rw [hdf]; exact hdf0, Kept.intro, by rw [hrsp]; exact hal, hok, hlim,
-    ⟨by rw [h10]; exact hbx0, by rw [h11]; exact hbp0, htop, hde, hdt, hd, hcs⟩, hn, by rw [h15]; exact hrB,
-    by rw [h14]; exact hrS, hrA, by rw [hrsp]; exact hsa, by rw [hrsp]; exact hstk, hmod.trans hm, h10.trans hp10, h11.trans hp11⟩
 
 set_option maxHeartbeats 8000000 in
 theorem r_lett {k : Nat} (hk : XInfixAt codeG k) (n : Nat)

@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.GenMk2Base
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
 

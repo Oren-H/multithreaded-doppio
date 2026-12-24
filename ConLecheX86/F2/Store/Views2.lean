@@ -1,6 +1,8 @@
+import ConLecheX86.Prove.Kept.Path
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.Prove.Store.Views
-import ConLecheX86.Hand.Prove.Store.HomeRange
+import ConLecheX86.Hand.Prove.Store.HotSeq
+import ConLecheX86.Hand.Prove.Store.HotWay
 import ConLecheX86.Hand.Prove.Store.HotNear
 import X86WP.Heap.Store
 
@@ -47,7 +49,7 @@ def FieldsOK2 (us : List (BitVec 32)) (h : Nat) : Node → Prop
       ∀ j, j < (b.size + 7) / 8 →
         u64At us (h + 4 + 2 * j) = BitVec.ofNat 64 (bytesLE ((b.toList.drop (8 * j)).take 8))
 
-/-! ## Bit 11 of a header unit -/
+/-! ## Bits 11 to 15 of a header unit: F_FVR and the height class -/
 
 /-- Bit 11 (F_FVR) of the header unit of node `j`. -/
 def bit11 (us : List (BitVec 32)) (j : Nat) : Bool := decide (fld (hdrAt us j) 11 1 = 1)
@@ -56,7 +58,7 @@ def bit11 (us : List (BitVec 32)) (j : Nat) : Bool := decide (fld (hdrAt us j) 1
 compute: an application's bit is the OR of its children's, a binder's the OR of type and body, a `let`'s of the
 three, a projection's its structure's, a free variable's `8 ≤ idx`, a natural literal's `2^64 ≤ v` (the F_BIGNAT
 fact `NatBitOK`), every other expression node's 0. A node that is not an expression has no clause. -/
-def FvrW (w : BitVec 64) (us : List (BitVec 32)) : Node → Prop
+def Bit11W (w : BitVec 64) (us : List (BitVec 32)) : Node → Prop
   | .e (.app f a) => decide (fld w 11 1 = 1) = (bit11 us f || bit11 us a)
   | .e (.lam t b) => decide (fld w 11 1 = 1) = (bit11 us t || bit11 us b)
   | .e (.forallE t b) => decide (fld w 11 1 = 1) = (bit11 us t || bit11 us b)
@@ -66,6 +68,39 @@ def FvrW (w : BitVec 64) (us : List (BitVec 32)) : Node → Prop
   | .e (.natLit v) => decide (fld w 11 1 = 1) = decide (2 ^ 64 ≤ v)
   | .e _ => decide (fld w 11 1 = 1) = false
   | _ => True
+
+/-- The height class of node `j`: bits 12 to 15 of its header unit. -/
+def cls (us : List (BitVec 32)) (j : Nat) : Nat := fld (hdrAt us j) 12 4
+
+theorem cls_unit (us : List (BitVec 32)) (j : Nat) : cls us j = (us.getD j 0).toNat / 4096 % 16 := by
+  unfold cls hdrAt fld
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (us.getD j 0).isLt (by decide))]
+
+/-- The height class in a header word `w` for the node `v`, as every maker computes it from the header units `us` of the children that are
+expressions: one more than the largest of them (for a `let`: two more), at most 15; a node without such a child (a free variable too: its type is no child here)
+has class 1. A node that is not an expression has no clause. -/
+def ClsW (w : BitVec 64) (us : List (BitVec 32)) : Node → Prop
+  | .e (.app f a) => fld w 12 4 = min 15 (max (cls us f) (cls us a) + 1)
+  | .e (.lam t b) => fld w 12 4 = min 15 (max (cls us t) (cls us b) + 1)
+  | .e (.forallE t b) => fld w 12 4 = min 15 (max (cls us t) (cls us b) + 1)
+  | .e (.letE t v b) => fld w 12 4 = min 15 (max (max (cls us t) (cls us v)) (cls us b) + 2)
+  | .e (.proj _ _ e) => fld w 12 4 = min 15 (cls us e + 1)
+  | .e _ => fld w 12 4 = 1
+  | _ => True
+
+/-- **Bits 11 to 15 of a header word `w` for the node `v`**: `Bit11W` and `ClsW`. A node that is not an expression has no clause. -/
+def FvrW (w : BitVec 64) (us : List (BitVec 32)) : Node → Prop
+  | .e e => Bit11W w us (.e e) ∧ ClsW w us (.e e)
+  | _ => True
+
+theorem FvrW.bit {w : BitVec 64} {us : List (BitVec 32)} {v : Node} (h : FvrW w us v) : Bit11W w us v := by
+  cases v <;> first | exact h.1 | trivial
+
+theorem FvrW.cls {w : BitVec 64} {us : List (BitVec 32)} {v : Node} (h : FvrW w us v) : ClsW w us v := by
+  cases v <;> first | exact h.2 | trivial
+
+theorem FvrW.of {w : BitVec 64} {us : List (BitVec 32)} {v : Node} (hb : Bit11W w us v) (hc : ClsW w us v) : FvrW w us v := by
+  cases v <;> first | exact ⟨hb, hc⟩ | trivial
 
 /-! ## The arena, second form -/
 
@@ -77,13 +112,11 @@ structure ArenaOK2 (st : Store) (us : List (BitVec 32)) : Prop where
   unit1 : us.getD 1 0 = 0
   node : ∀ (h : Handle) (ent : Entry), st.nodes[h]? = some ent →
     HdrOK (hdrAt us h) ent.node ent.hdr (st.resBit h) ∧ FieldsOK2 us h ent.node
-  /-- Bit 11 of every node's header unit. -/
+  /-- Bits 11 to 15 of every node's header unit: F_FVR and the height class. -/
   fvr : ∀ (h : Handle) (ent : Entry), st.nodes[h]? = some ent → FvrW (hdrAt us h) us ent.node
 
 /-! ## The image of the whole store, second form -/
 
-/-- The machine image of the store, second form: arena units, the arena's top and limit words (in units), the hot
-tables. -/
 structure StoreImg2 where
   us : List (BitVec 32)
   top : Nat
@@ -91,18 +124,23 @@ structure StoreImg2 where
   tapp : HotImg
   tlam : HotImg
   tpi : HotImg
+  fl : Nat
+  old : Store
 
 def HotCellsApp2 (S : BitVec 64) (t : HotImg) : SepProp :=
-  HotCells S 128#64 136#64 144#64 152#64 160#64 { t with count := t.limit - t.count } ∗ ((S + 2304#64) ↦₆₄ BitVec.ofNat 64 (t.n - 1)) ∗
-    ((S + 2320#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ ((S + 2360#64) ↦₃₂ 0xF000#32)
+  (((S + 128#64) ↦₆₄ t.base) ∗ ((S + 136#64) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 4)) ∗ ((S + 144#64) ↦₆₄ BitVec.ofNat 64 t.near) ∗
+      ((S + 152#64) ↦₆₄ BitVec.ofNat 64 (t.limit - t.count)) ∗ ((S + 160#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ (ConLecheX86.Prove.Store.pointsToWords32 t.base t.slots)) ∗
+    ((S + 2304#64) ↦₆₄ BitVec.ofNat 64 (t.n - 1)) ∗ ((S + 2320#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ ((S + 2360#64) ↦₃₂ 0xF000#32)
 
 def HotCellsLam2 (S : BitVec 64) (t : HotImg) : SepProp :=
-  HotCells S 192#64 200#64 208#64 216#64 224#64 { t with count := t.limit - t.count } ∗ ((S + 2328#64) ↦₆₄ BitVec.ofNat 64 (t.n - 1)) ∗
-    ((S + 2336#64) ↦₆₄ BitVec.ofNat 64 t.n)
+  (((S + 192#64) ↦₆₄ t.base) ∗ ((S + 200#64) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 4)) ∗ ((S + 208#64) ↦₆₄ BitVec.ofNat 64 t.near) ∗
+      ((S + 216#64) ↦₆₄ BitVec.ofNat 64 (t.limit - t.count)) ∗ ((S + 224#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ (ConLecheX86.Prove.Store.pointsToWords32 t.base t.slots)) ∗
+    ((S + 2328#64) ↦₆₄ BitVec.ofNat 64 (t.n - 1)) ∗ ((S + 2336#64) ↦₆₄ BitVec.ofNat 64 t.n)
 
 def HotCellsPi2 (S : BitVec 64) (t : HotImg) : SepProp :=
-  HotCells S 256#64 264#64 272#64 280#64 288#64 { t with count := t.limit - t.count } ∗ ((S + 2344#64) ↦₆₄ BitVec.ofNat 64 (t.n - 1)) ∗
-    ((S + 2352#64) ↦₆₄ BitVec.ofNat 64 t.n)
+  (((S + 256#64) ↦₆₄ t.base) ∗ ((S + 264#64) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 4)) ∗ ((S + 272#64) ↦₆₄ BitVec.ofNat 64 t.near) ∗
+      ((S + 280#64) ↦₆₄ BitVec.ofNat 64 (t.limit - t.count)) ∗ ((S + 288#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ (ConLecheX86.Prove.Store.pointsToWords32 t.base t.slots)) ∗
+    ((S + 2344#64) ↦₆₄ BitVec.ofNat 64 (t.n - 1)) ∗ ((S + 2352#64) ↦₆₄ BitVec.ofNat 64 t.n)
 
 /-- The cells of the store, second form: arena units at `B` (`r15`), state block `S` (`r14`): `S_ARENA_TOP` 72,
 `S_ARENA_LIMIT` 80 (both in units), `S_ARENA_LIMIT_APP` 88 = the limit less `NW_APP` = 3 (in units, Nat
@@ -144,13 +182,27 @@ structure StoreImgOK2 (st : Store) (img : StoreImg2) : Prop where
   arena : ArenaOK2 st img.us
   top : img.top = st.top
   limit : img.limit = st.cap
-  tapp : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL img.tapp)
+  tapp : ConLecheX86.Hand.Prove.Store.HotSeq.HotOKs keyApp
     (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st img.tapp
-  tlam : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st
+  tlam : ConLecheX86.Hand.Prove.Store.HotWay.HotOKw .bin keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st
     img.tlam
-  tpi : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st
+  tpi : ConLecheX86.Hand.Prove.Store.HotWay.HotOKw .bin keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st
     img.tpi
   behind : BehindOK st img.us
+  floor : img.fl ≤ img.top
+  tie : ∀ (h : Handle) (v : Node), st.node? h = some v → h < img.fl → img.old.node? h = some v
+
+theorem StoreImgOK2.tie_same {st st' : Store} {img : StoreImg2} (h : StoreImgOK2 st img) (hn : ∀ g, st'.node? g = st.node? g) :
+    ∀ (g : Handle) (v : Node), st'.node? g = some v → g < img.fl → img.old.node? g = some v := fun g v hv => h.tie g v ((hn g).symm.trans hv)
+
+/-- The same when one node is made, at the top or above it. -/
+theorem StoreImgOK2.tie_made {st st' : Store} {img : StoreImg2} (h : StoreImgOK2 st img) {p : Nat} {w : Node} (hn : ∀ g, st'.node? g = if g = p then some w else st.node? g) (hp : img.top ≤ p) :
+    ∀ (g : Handle) (v : Node), st'.node? g = some v → g < img.fl → img.old.node? g = some v := by
+  intro g v hv hl
+  have hf := h.floor
+  have hne : ¬ g = p := fun e => Nat.lt_irrefl _ (Nat.lt_of_lt_of_le (e ▸ hl) (Nat.le_trans hf hp))
+  rw [hn, ite_eq_right hne] at hv
+  exact h.tie g v hv hl
 
 /-- M1's `WF` of an image's store (a `WF2` store is a `WF` store). -/
 theorem StoreImgOK2.wf {st : Store} {img : StoreImg2} (h : StoreImgOK2 st img) : st.WF := h.wf2.toWF
@@ -161,6 +213,18 @@ structure Grow2 (img img' : StoreImg2) : Prop where
   top : img.top ≤ img'.top
   tabs : img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg ∧ img'.tlam.base = img.tlam.base ∧
     img'.tlam.lg = img.tlam.lg ∧ img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg
+  keep : img'.fl = img.fl ∧ img'.old = img.old
+
+/-- One growth behind the other. -/
+theorem Grow2.comp {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c where
+  len := h2.len.trans h1.len
+  old j hj := (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj)
+  top := Nat.le_trans h1.top h2.top
+  tabs := by
+    obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h1.tabs
+    obtain ⟨b1, b2, b3, b4, b5, b6⟩ := h2.tabs
+    exact ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩
+  keep := ⟨h2.keep.1.trans h1.keep.1, h2.keep.2.trans h1.keep.2⟩
 
 /-- **A made node's cache word is 0**: a NEW node `h` that is not 12 bytes has its
 word `w` (`w = 2`: T1 | T2 of an expression node, a name's declaration word; `w = 3`: a constant's second cache word)
@@ -192,6 +256,12 @@ structure SideImg where
   count : Nat
   limit : Nat
   slots : List (BitVec 64)
+  /-- the table's kind: a key's path is a node's (T1M, T2M: `Path.node`), else it goes on from the top `lg` bits of `h * HC_BIN` (`Path.line`) -/
+  ord : Bool := false
+  /-- T1M's bits, one for two units of the arena: their base (right below the arena) and their dwords. A key in the table has its
+  bit set (`T1OK`), so a clear bit says that nothing is kept for the handle. -/
+  bbase : BitVec 64 := 0#64
+  bits : List (BitVec 32) := []
 
 namespace SideImg
 def n (t : SideImg) : Nat := 2 ^ t.lg
@@ -200,17 +270,18 @@ def slot (t : SideImg) (i : Nat) : BitVec 64 := t.slots.getD i 0
 /-- Slot `i`'s key (the low half) and value (the high half). -/
 def key (t : SideImg) (i : Nat) : Nat := (t.slot i).toNat % 2 ^ 32
 def val (t : SideImg) (i : Nat) : Nat := (t.slot i).toNat / 2 ^ 32
-/-- The home slot of a handle: the top `lg` bits of `h * HC_BIN` (`((h * HC) >> (61 - lg)) & -8` is `8 *` it). -/
-def home (t : SideImg) (h : Nat) : Nat := (HC * BitVec.ofNat 64 h).toNat / 2 ^ (64 - t.lg)
-def walk (t : SideImg) (x d : Nat) : Nat := (x + d) % t.n
+/-- The `d`-th place of the path of a handle. -/
+def place (t : SideImg) (h d : Nat) : Nat := ConLecheX86.Prove.Kept.Path.place t.ord t.lg h d
+/-- So many steps of any path meet every place. -/
+def len (t : SideImg) : Nat := 1040 + t.n
 def occ (t : SideImg) : Nat := ((List.range t.n).filter (fun i => t.slot i != 0)).length
-/-- The probe of `h` from its home: the first slot that is empty or holds key `h` (at most `n` steps). -/
+/-- The probe of `h` along its path: the first slot that is empty or holds key `h`. -/
 def findAux (t : SideImg) (h : Nat) : Nat → Nat → Option Nat
   | 0, _ => none
   | fuel + 1, d =>
-    let i := t.walk (t.home h) d
+    let i := t.place h d
     if t.slot i = 0 then none else if t.key i = h then some i else t.findAux h fuel (d + 1)
-def find (t : SideImg) (h : Nat) : Option Nat := t.findAux h t.n 0
+def find (t : SideImg) (h : Nat) : Option Nat := t.findAux h t.len 0
 /-- The machine's answer for `h`: the value of its slot, `0` when absent (a value is never 0: a handle). -/
 def get (t : SideImg) (h : Nat) : Nat := match t.find h with | some i => t.val i | none => 0
 end SideImg
@@ -222,14 +293,15 @@ def SideCells (S o0 o1 o2 o3 o4 : BitVec 64) (t : SideImg) : SepProp :=
     ((S + o2) ↦₆₄ BitVec.ofNat 64 (61 - t.lg)) ∗ ((S + o3) ↦₆₄ BitVec.ofNat 64 t.count) ∗
     ((S + o4) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ (t.base ↦₆₄* t.slots)
 
-def T1MCells (S : BitVec 64) (t : SideImg) : SepProp := SideCells S 1536#64 1544#64 1552#64 1560#64 1568#64 t
+def T1MCells (S : BitVec 64) (t : SideImg) : SepProp :=
+  SideCells S 1536#64 1544#64 1552#64 1560#64 1568#64 t ∗ X86WP.Heap.pointsToWords32 t.bbase t.bits
 def T2MCells (S : BitVec 64) (t : SideImg) : SepProp := SideCells S 1496#64 1504#64 1512#64 1520#64 1528#64 t
 
 /-- **What every function of a side table keeps**: the geometry, the count of
 occupied slots at most the limit, below the capacity (an empty slot exists: every probe ends), an occupied slot's key
 is a handle (`≠ 0`), no address wraps. -/
 structure SideOK (t : SideImg) : Prop where
-  lg_pos : 1 ≤ t.lg
+  lg_pos : 4 ≤ t.lg
   lg_le : t.lg ≤ 31
   len : t.slots.length = t.n
   count : t.count = t.occ
@@ -237,6 +309,27 @@ structure SideOK (t : SideImg) : Prop where
   limit_lt : t.limit < t.n
   key_pos : ∀ i, i < t.n → t.slot i ≠ 0 → t.key i ≠ 0
   wrap : t.base.toNat + 8 * t.slots.length < 2 ^ 64
+
+/-- The dwords of T1M's bits: one bit for two units of an arena of `2 ^ 32` units (`2 ^ 28` bytes). -/
+def bitWords : Nat := 2 ^ 26
+
+/-- The bit of a handle: dword `h / 64`, bit `h / 2 % 32`. -/
+def bitAt (bs : List (BitVec 32)) (h : Nat) : Bool := (bs.getD (h / 64) 0#32).getLsbD (h / 2 % 32)
+
+/-- The bits with a handle's set. -/
+def setBit (bs : List (BitVec 32)) (h : Nat) : List (BitVec 32) :=
+  bs.set (h / 64) (bs.getD (h / 64) 0#32 ||| 1#32 <<< (h / 2 % 32))
+
+/-- **What every function of T1M keeps**: a side table's facts, a node's path, and the bits: as many as the text reads, and
+**a key in the table has its bit**. A clear bit is a miss; nothing ever clears one. -/
+structure T1OK (t : SideImg) : Prop extends SideOK t where
+  ord : t.ord = true
+  bitLen : t.bits.length = bitWords
+  bits : ∀ i, i < t.slots.length → t.slot i ≠ 0#64 → bitAt t.bits (t.key i) = true
+
+/-- What every function of T2M keeps: a side table's facts, and a node's path. -/
+structure T2OK (t : SideImg) : Prop extends SideOK t where
+  ord : t.ord = true
 
 /-- **The view of a side table to the model's memo** `m` (handle ↦ handle; the model's T1 or T2 restricted to the
 12-byte nodes, `small`): the machine's answer is the model's, for every 12-byte node of the store, and the table

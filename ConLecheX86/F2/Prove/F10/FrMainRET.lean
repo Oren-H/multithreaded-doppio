@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F10.FrMainREC16
 import ConLecheX86.F2.Prove.F10.FrMainTwinC16
-import ConLecheX86.F2.Compose.Supply.ResetTwin
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.FrViewC16
 import ConLecheX86.F2.Prove.F1.PsView
@@ -22,7 +21,6 @@ open ConLecheX86.F2.Prove.F1.PsView ConLecheX86.F2.Prove.F1.FrViewC16 ConLecheX8
 open ConLecheX86.Prove.F1.PsView (nilBytes LineAt LinesAt)
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs biInitC BiCells NameW2)
 open ConLecheX86.Prove.F10.BiInit (HCells RoCells HRel boolW)
-open ConLecheX86.F2.Prove.F10.ResetIds (frResetC)
 open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
 open ConLecheX86.F2.Prove.F10.Prep (HoistSpec nflag KeyFlags)
 open ConLecheX86.Prove.F10.Prep (OrderImg OrderCells OrderAcc ofOrder)
@@ -36,24 +34,26 @@ open ConLecheX86.Prove.F10.FrMainC16
 open_if_ns ConLecheX86.F2.Prove.F10.FrMainC16
 open ConLecheX86.F2.Prove.F10.FrMain (b0 b1 b1f b2 b3 code)
 
+attribute [local irreducible] ConLecheX86.F2.Prove.F1.Gap.FarMem
+
 variable [XHost]
 
 theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB : List (BitVec 8)} {k : Nat}
     {HK : H.Img → H.Img → Prop}
     (hk : XInfixAt code k) (D dr dp : Nat) (hD : D + 16 < 2 ^ 64) (h48 : 48 ≤ D) (hdr : dr ≤ D) (hdp : dp ≤ D)
     (hbi : ∀ lr, (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC T lr).Meets 48 (Kraken.Labels.label! "bi_init"))
-    (hrs : (ConLecheX86.F2.Compose.Supply.ResetTwin.frResetTC (frV T)).Meets dr (Kraken.Labels.label! "fr_reset_ids"))
-    (hpa : (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.Twin.frParseCT (frV T) (F.view #[]) room)).Meets dp (Kraken.Labels.label! "fr_parse"))
-    (hstream : StreamOK room)
+    (hrs : (ConLecheX86.F2.Prove.F1.Gap.frResetG (frV T)).Meets dr (Kraken.Labels.label! "fr_reset_ids"))
+    (hpa : (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Gap.frParseF (frV T) (F.view #[]) room)).Meets dp (Kraken.Labels.label! "fr_parse"))
+    (hstream : StreamInOK room)
     (x : Args T F H) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cutsT room preB D x R ra t).Region ((frMainCT T F room H preB HK).Outcome (D + 16) x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc, hstk⟩ := hpre
   obtain ⟨hbok, hbfl, hroom, hd0, ⟨hlit, hF0⟩, hpl, hil, hoc, hneeds⟩ := hargs
-  obtain ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha, hpnl, htab, hrd⟩ := hacc
+  obtain ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha, hpnl, hrd⟩ := hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   rw [frMainC_pre]
-  simp only [body, BiCells, HCells, RoCells, Fixed, IdCells, DeclCells, OrderCells, StoreCells2, F.cells_lit]
+  simp only [body, BiCells, HCells, RoCells, Fixed, IdCells, DeclCells, OrderCells, StoreCells2, F.cells_lit, ConLecheX86.F2.Prove.F1.Gap.GapCells]
   rw [← h14, ← h15]
   rw [ConLecheX86.Prove.F10.ResetIds.grantPad _ _ (by omega), ConLecheX86.Prove.F10.FrMainC16.stk_split (s.regs.rsp.toBitVec - 16#64) h48 (by omega)]
   xrun hk
@@ -96,10 +96,10 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
       rw [e2]
       xent
     xrun hk
-    xcallHe hrs with (⟨rN.st, img1, vi1, x.ids⟩ : ResetIds.Args (frV T)) (frame := F2)
+    xcallHe hrs with (⟨rN.st, img1, vi1, x.ids, false⟩ : ConLecheX86.F2.Prove.F1.Gap.ResetArgsG (frV T)) (frame := F2)
     case hd => omega
     case hmem =>
-      simp only [ConLecheX86.F2.Compose.Supply.ResetTwin.frResetTC, frV, IdCells, StoreCells2, callEntry, afterCall, MachineData.noMem, Reg64s.get64,
+      simp only [ConLecheX86.F2.Prove.F1.Gap.frResetG, ConLecheX86.F2.Prove.F1.Gap.GCells, frV, IdCells, StoreCells2, callEntry, afterCall, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       rw [e1]
       xent
@@ -119,33 +119,33 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
         | replace hm' := any_absorb hm')
     case hret =>
       intro s2 _
-      simp only [ConLecheX86.F2.Compose.Supply.ResetTwin.frResetTC]
+      simp only [ConLecheX86.F2.Prove.F1.Gap.frResetG]
       refine ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun p => ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun img2 => ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun vi2 => ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun ids2 =>
         ConLecheX86.Prove.F10.FrMainC16.fm_openP (fun hφ => ?_)))))
-      obtain ⟨hst0, himg2, hv2, hgr2, hcap2, hsa2, hva2, hia2, hidk2⟩ := hφ
+      obtain ⟨hst0, himg2, hv2, hgr2, hsa2, hva2, hia2, hidk2, -⟩ := hφ
       have hdecl0 := startM_decls hst0
-      simp only [frV, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hsa2 hva2 hv2 ⊢
+      simp only [frV, ConLecheX86.F2.Prove.F1.Gap.GCells, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hsa2 hva2 hv2 ⊢
       refine ConLecheX86.Prove.F10.FrMainC16.stk_swap (G := ?G2) (s.regs.rsp.toBitVec - 16#64) hdr hdp (by omega) ?hent2 ?_
       case hent2 =>
         try rw [e1]
         xent
       xrun hk
-      xcallHe hpa with (⟨p, ⟨img2, vi2, ids2, x.wi⟩, ConLecheX86.Prove.F10.FrMainC16.preA, preB, x.tb, x.pb, x.hpb⟩ : FrArgs (frV T) (F.view #[])) (frame := F3)
+      xcallHe hpa with (⟨⟨p, ⟨img2, vi2, ids2, x.wi⟩, ConLecheX86.Prove.F10.FrMainC16.preA, preB, x.tb, x.pb, x.hpb⟩, .start, x.sm⟩ : ConLecheX86.F2.Prove.F1.Gap.FrArgsF (frV T) (F.view #[])) (frame := F3)
       case hd => omega
       case hmem =>
-        simp only [ConLecheX86.F2.Prove.F1.PsLines2.withRd, ConLecheX86.F2.Prove.Twin.frParseCT, PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, F.cells_lit, callEntry, afterCall,
+        simp only [ConLecheX86.F2.Prove.F1.PsLines2.withRd, ConLecheX86.F2.Prove.F1.Gap.frParseF, ConLecheX86.F2.Prove.F1.Gap.PCellsS, PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, F.cells_lit, callEntry, afterCall,
           MachineData.noMem, Reg64s.get64, Reg64s.set64]
         try rw [e1]
         xent
       case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
       case hdf => rfl
       case hargs =>
-        refine ⟨rfl, rfl, hpl, himg2, hv2, ?_, hF0 _ _ hrun hst0⟩
+        refine ⟨rfl, rfl, hpl, himg2, hv2, ⟨?_, .start himg2.st.wf2 hd0.size⟩, hF0 _ _ hrun hst0⟩
         · show DeclsOK (#[] ++ p.decls) (F.d x.wi)
           rw [hdecl0]; exact hd0
       case hacc =>
         have hS := hda.1
-        refine ⟨⟨hpra, ?_, ?_, htr, htw, hnil, hsa2, hva2, hia2, hda, hfa⟩, hrd⟩
+        refine ⟨⟨hpra, ?_, ?_, htr, htw, hnil, ⟨hsa2, hva2, hia2, hda, hfa⟩, hrd.2⟩, hrd.1⟩
         · show RdOK (s.regs.r14.toBitVec + 744#64) 8
           xacc
         · show RdOK (s.regs.r14.toBitVec + 2168#64) 8
@@ -162,17 +162,18 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
           | replace hm' := any_absorb hm')
       case hret =>
         intro s3 _
-        simp only [ConLecheX86.F2.Prove.F1.PsLines2.withRd, ConLecheX86.F2.Prove.Twin.frParseCT]
+        simp only [ConLecheX86.F2.Prove.F1.PsLines2.withRd, ConLecheX86.F2.Prove.F1.Gap.frParseF]
         refine ConLecheX86.F2.Prove.F10.FrMainC16.fm_openL ?_
-        refine ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun p1 => ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun q1 => ConLecheX86.Prove.F10.FrMainC16.fm_openP (fun hφ => ?_)))
+        refine ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun p1 => ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun m1 => ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun q1 => ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun b1 =>
+          ConLecheX86.Prove.F10.FrMainC16.fm_openP (fun hφ => ?_)))))
         obtain ⟨hst1, hpok1, hpacc1, hgr1, hkp1, hidk1⟩ := hφ
-        simp only [PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, callEntry, afterCall,
+        simp only [ConLecheX86.F2.Prove.F1.Gap.PCellsS, PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, callEntry, afterCall,
           MachineData.noMem, Reg64s.get64, Reg64s.set64] at hpacc1 ⊢
         have hS := hda.1
         have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by omega)
         have hwf0 := hok1.wf2
-        obtain ⟨-, -, hdec1, hnm1⟩ := hstream rN.st p p1 preB hwf0 hpl hst0 hst1
-        have hdk1 : DeclsOK (#[] ++ p1.decls) (F.d q1.wi) := hpok1.2.2.1
+        obtain ⟨-, -, hdec1, hnm1⟩ := hstream rN.st p p1 preB hwf0 hpl hst0 ⟨m1, hst1⟩
+        have hdk1 : DeclsOK (#[] ++ p1.decls) (F.d q1.wi) := hpok1.2.2.1.1
         xrun hk
         ·
           rename_i h5 _
@@ -183,13 +184,13 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
             omega
           have hsz5 : p1.decls.size = 5 := by
             have := hdk1.size; rw [Array.size_append] at this; simp at this; omega
-          xcut (.key ⟨rN, p, p1, q1.img, q1.vi, q1.ids, q1.wi, hs1⟩)
+          xcut (.key ⟨rN, p, p1, q1.img, q1.vi, q1.ids, q1.wi, hs1, b1⟩)
           · refine ⟨⟨?_, ?_, ⟨hbx, hbp, h12, h13, h14, h15⟩, rfl, hkept, ?_, ?_,
               ⟨hbok, hbfl, hroom, hd0, ⟨hlit, hF0⟩, hpl, hil, hoc, hneeds⟩,
-              ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha, hpnl, htab, hrd⟩, hD⟩,
-              ⟨hrun, hst0, hst1, hpok1, hpacc1, hhr, hn5, hsz5, hdec1, hnm1, hkp1,
+              ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha, hpnl, hrd⟩, hD⟩,
+              ⟨hrun, hst0, ⟨m1, hst1⟩, hpok1, hpacc1, hhr, hn5, hsz5, hdec1, hnm1, hkp1,
                 hgeo.trans ((ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr2).trans (ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr1)),
-                ConLecheX86.Prove.Twin.IdKeep.trans' hidk2 hidk1⟩, ?_, ?_, ?_, ?_⟩
+                ConLecheX86.Prove.Twin.IdKeepW.trans' hidk2.wide hidk1⟩, ?_, ?_, ?_, ?_⟩
             · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 + 8#64
               rw [← hsp]; bv_omega
             · show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
@@ -204,7 +205,7 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
             · trivial
             · first | trivial | (intro j hj; exact absurd hj (by simp))
             · first | trivial | (intro j _ hj; exact absurd hj (by simp))
-          · simp only [ConLecheX86.Prove.F10.FrMainC16.fr, body, BiCells, HCells, RoCells, StoreCells2, IdCells, DeclCells, Fixed, OrderCells]
+          · simp only [ConLecheX86.Prove.F10.FrMainC16.fr, body, BiCells, HCells, RoCells, StoreCells2, IdCells, DeclCells, Fixed, OrderCells, ConLecheX86.F2.Prove.F1.Gap.GapCells]
             rw [show s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec by bv_omega,
               show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by bv_omega,
               ConLecheX86.Prove.F10.FrMainC16.stk_split (s.regs.rsp.toBitVec - 16#64) hdp (by omega)]

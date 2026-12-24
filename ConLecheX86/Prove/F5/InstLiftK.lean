@@ -1,16 +1,4 @@
 import ConLecheX86.Prove.F5.InstLiftGoRMiss
-import ConLecheX86.Prove.F5.InstLiftGoRNotapp
-import ConLecheX86.Prove.F5.InstLiftGoROut
-import ConLecheX86.Prove.F5.InstLiftC
-import ConLecheX86.Prove.F5.InstLiftModel
-import ConLecheX86.Prove.Walk.LiftLooseCuts
-import Kraken.X64.Parser
-import X86WP.Core
-import AsmRead
-import ConLecheX86.Prove.Walk.LiftGoFacts
-import ConLecheX86.Prove.Walk.Wrap
-import X86WP.Loop.Tactic
-import X86WP.Mech.Conseq
 import ConLecheX86.Prove.F5.InstLiftGoRApp
 import ConLecheX86.Prove.F5.InstLiftGoRBin
 import ConLecheX86.Prove.F5.InstLiftGoRLet
@@ -31,9 +19,8 @@ open ConLecheX86.Prove.F7 ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F11 (TierI IbList)
 open ConLecheX86.Prove.F11.Tbl (ILA)
 open ConLecheX86.Prove.F11.Leaf (u32s)
-open ConLecheX86.Compose.Bridge (withArea meets_area FreshFrom freshT freshT_keep mkVC_fresh fresh_internE
-  storeStep_of_fresh)
-open ConLecheX86.Prove.F5.InstLift (Args instLiftC valsOf rangeAt ilKind VsOK instLiftW_policy_indep)
+open ConLecheX86.Compose.Bridge (withArea meets_area FreshFrom freshT)
+open ConLecheX86.Prove.F5.InstLift (valsOf rangeAt ilKind VsOK)
 
 namespace ConLecheX86.Prove.F5.InstLiftK
 
@@ -42,39 +29,6 @@ namespace ConLecheX86.Prove.F5.InstLiftK
 section View
 
 variable [XHost]
-
-/-- **Where `inst_lift`'s state words are in a knot view's kept tables**, and what the view says of them. -/
-structure ILView (V : KView) where
-  /-- `S_WALK_GEN` (S+532, u32) -/
-  gen : V.Kept → BitVec 32
-  /-- `S_WALK_BASE` (S+928): the T14 area's base -/
-  wb : V.Kept → BitVec 64
-  /-- the T14 area's words -/
-  walk : V.Kept → List (BitVec 64)
-  /-- `S_ILIFT_TOP` (S+472) -/
-  ilTop : V.Kept → BitVec 64
-  /-- `S_ILIFT_K` (S+480) -/
-  ilK : V.Kept → BitVec 64
-  /-- the other kept cells -/
-  rest : BitVec 64 → BitVec 64 → V.Kept → SepProp
-  cells : ∀ S B k, V.keptCells S B k =
-    (((S + 532#64) ↦₃₂ gen k) ∗ ((S + 928#64) ↦₆₄ wb k) ∗ (wb k ↦₆₄* walk k) ∗
-      ((S + 472#64) ↦₆₄ ilTop k) ∗ ((S + 480#64) ↦₆₄ ilK k)) ∗ rest S B k
-  ok : ∀ {fe img k σ}, V.keptOK fe img k σ →
-    (walk k).length = aWords ∧ StampsLe (gen k) (walk k) ∧ (wb k).toNat + 8 * aWords ≤ 2 ^ 64
-  acc : ∀ {S B k}, V.keptAcc S B k → WrOK (wb k) (8 * (walk k).length)
-  /-- the kept image with a new generation, new area words, new scratch words -/
-  upd : V.Kept → BitVec 32 → List (BitVec 64) → BitVec 64 → BitVec 64 → V.Kept
-  upd_gen : ∀ k g w a b, gen (upd k g w a b) = g
-  upd_wb : ∀ k g w a b, wb (upd k g w a b) = wb k
-  upd_walk : ∀ k g w a b, walk (upd k g w a b) = w
-  upd_top : ∀ k g w a b, ilTop (upd k g w a b) = a
-  upd_k : ∀ k g w a b, ilK (upd k g w a b) = b
-  upd_rest : ∀ S B k g w a b, rest S B (upd k g w a b) = rest S B k
-  upd_ok : ∀ {fe img k σ g w a b}, V.keptOK fe img k σ → w.length = aWords → StampsLe g w →
-    (∀ kk, kk < 16 → kk ≠ liftKind → kk ≠ ilKind → LiveFrom kk (gen k) (walk k) g w) →
-    V.keptOK fe img (upd k g w a b) σ
-  upd_geom : ∀ k g w a b, w.length = (walk k).length → V.keptGeom k (upd k g w a b)
 
 end View
 
@@ -149,17 +103,6 @@ def sigZ (nd : Nat) : KSig ILA Handle :=
     res := resH,
     xcells := fun x => IbList (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (u32s x.vs),
     xacc := fun x => RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length), need := nd }
-
-/-- What the native does not touch: the environment's cells, the H area, the other kept cells, fuel and tower. -/
-def frameOf (T : TierI) (IV : ILView T.V) (y : KArgs T.V ILA) : SepProp :=
-  T.V.envCells y.S y.B y.x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗
-    IV.rest y.S y.B y.x.kept ∗
-    FuelCell y.S y.φ ∗ TowerCell y.S y.e
-
-/-- The image after the call. -/
-def newImg (T : TierI) (IV : ILView T.V) (y : KArgs T.V ILA) (img' : StoreImg) (vi' : T.V.T.Img) (gen' : BitVec 32)
-    (ws' : List (BitVec 64)) (n1 n2 : BitVec 64) : KImg T.V :=
-  ⟨img', vi', y.x.env, IV.upd y.x.kept gen' ws' n1 n2, y.x.hs⟩
 
 end Knot
 

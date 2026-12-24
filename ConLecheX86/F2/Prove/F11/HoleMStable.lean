@@ -119,7 +119,9 @@ theorem rfv_gr_of (f : FvMap) (hfv : ∀ i s o s1, fvAt f i s = some (o, s1) →
   | natLit k => rw [rfv_natLit hv] at hrun; cases hrun; exact Gr.refl _
   | strLit x => rw [rfv_strLit hv] at hrun; cases hrun; exact Gr.refl _
   | fvar i ty =>
-    rw [rfv_fvar_b hv] at hrun
+    by_cases hi : i < 2 ^ 29
+    case neg => rw [rfv_name hv hi] at hrun; cases hrun
+    rw [rfv_fvar_b hv hi] at hrun
     exact map_gr (g := fun (o : Option Handle) => o.getD h) hrun (fun o so e => hfv i s o so e)
   | app a b =>
     obtain ⟨ha, hb⟩ := g_app hv hrun
@@ -185,7 +187,7 @@ theorem fvAt_gr : ∀ (f : FvMap) (i : Nat) (s : Store) (o : Option Handle) (s1 
     rw [fvAt_erase_b] at h
     exact bind_gr h (fun _ _ e => internL_gr e) fun z sz r s1 e =>
       bind_gr e (fun _ _ e' => internE_gr e') fun so ss r' s2 e' =>
-        map_gr (g := some) e' (fun _ _ e'' => internE_gr e'')
+        map_gr (g := some) e' (fun _ _ e'' => internE_gr (mkFVar2_ok e'').2)
   | .canon pfvs, i, s, o, s1, h => by rw [fvAt_canon] at h; cases h; exact Gr.refl _
 
 theorem rfv_gr (f : FvMap) : ∀ h s r s1, rfv f h s = some (r, s1) → Gr s s1 := rfv_gr_of f (fvAt_gr f)
@@ -213,9 +215,11 @@ theorem rfv_st_of (f : FvMap)
   | natLit k => rw [rfv_natLit hv] at hrun; cases hrun; exact rfv_natLit hv2
   | strLit x => rw [rfv_strLit hv] at hrun; cases hrun; exact rfv_strLit hv2
   | fvar i ty =>
-    rw [rfv_fvar_b hv] at hrun
+    by_cases hi : i < 2 ^ 29
+    case neg => rw [rfv_name hv hi] at hrun; cases hrun
+    rw [rfv_fvar_b hv hi] at hrun
     obtain ⟨o, e1, rfl⟩ := map_split (g := fun (o : Option Handle) => o.getD h) hrun
-    rw [rfv_fvar_b hv2, hfv i s o hw e1 s2 hx hw2]
+    rw [rfv_fvar_b hv2 hi, hfv i s o hw e1 s2 hx hw2]
     rfl
   | app a b =>
     obtain ⟨ha, hb⟩ := g_app hv hrun
@@ -323,9 +327,9 @@ theorem fvAt_st : ∀ (f : FvMap) (i : Nat) (s : Store) (o : Option Handle), s.W
     rw [fvAt_erase_b] at h
     obtain ⟨z, e1, e2⟩ := bind_split h (fun _ _ e => internL_gr e) fun z sz r s1 e =>
       bind_gr e (fun _ _ e' => internE_gr e') fun so ss r' s2 e' =>
-        map_gr (g := some) e' (fun _ _ e'' => internE_gr e'')
+        map_gr (g := some) e' (fun _ _ e'' => internE_gr (mkFVar2_ok e'').2)
     obtain ⟨so, e3, e4⟩ := bind_split e2 (fun _ _ e' => internE_gr e') fun so ss r' s2 e' =>
-        map_gr (g := some) e' (fun _ _ e'' => internE_gr e'')
+        map_gr (g := some) e' (fun _ _ e'' => internE_gr (mkFVar2_ok e'').2)
     obtain ⟨v, e5, rfl⟩ := map_split (g := some) e4
     rw [fvAt_erase_b]
     show (s2.mkLZero2.bind _) = _
@@ -333,7 +337,8 @@ theorem fvAt_st : ∀ (f : FvMap) (i : Nat) (s : Store) (o : Option Handle), s.W
     show ((s2.mkSort2 z).bind _) = _
     rw [show s2.mkSort2 z = some (so, s2) from internE_st hw e3 hx hw2, Option.bind_some]
     show (s2.mkFVar2 i so).map _ = _
-    rw [show s2.mkFVar2 i so = some (v, s2) from internE_st hw e5 hx hw2]
+    rw [show s2.mkFVar2 i so = some (v, s2) from by
+      unfold Store.mkFVar2; rw [ite_eq_left (mkFVar2_ok e5).1]; exact internE_st hw (mkFVar2_ok e5).2 hx hw2]
     rfl
   | .canon pfvs, i, s, o, _, h, s2, _, _ => by rw [fvAt_canon] at h ⊢; cases h; rfl
 

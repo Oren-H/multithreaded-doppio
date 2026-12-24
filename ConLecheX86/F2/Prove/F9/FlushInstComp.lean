@@ -44,7 +44,7 @@ def partsThe (DF : DeclFacts2 L2)
     have kz := hze _ _ _ _ h3
     have k := (((hsw _ _ _ _ h0).trans _ (hre _ _ _ _ h1)).trans _ kp.1).trans _ kz.1
     show FlTheCM M F11 Front Lw s g s' g'
-    exact flStoreW_of_keep _ k (kz.2 kp.2)
+    exact (flStoreW_of_keep _ k (kz.2 kp.2)).imp_left Or.inl
 
 end
 

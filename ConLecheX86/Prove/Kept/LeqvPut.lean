@@ -3,7 +3,6 @@ import Kraken.X64.Parser
 import X86WP.Heap.Store
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.Kept.LeqvGet
-import ConLecheX86Text.F8BMemo1
 import ConLecheX86.Prove.Kept.Ret
 
 open Kraken.X64

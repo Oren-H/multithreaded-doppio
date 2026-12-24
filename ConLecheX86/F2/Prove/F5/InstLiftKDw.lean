@@ -30,7 +30,6 @@ open ConLecheX86.F2.Prove.F7 (KView KImg KArgs KCells KRep rmC StoreStep2)
 open ConLecheX86.F2.Prove.F11 (TierI)
 open ConLecheX86.F2.Prove.F5.InstLift (Args instLiftC instLiftW_policy_indep)
 
-/-- The native's view with the names' declaration words: `ilT` with `dwT` under `freshT`. -/
 def ilTd (V : KView) (st0 : Store) (tv0 : V.T.Img) : Tables2 := freshT (dwT (geomT V tv0)) st0
 
 theorem ilTd_cells' (V : KView) (st0 : Store) (tv0 : V.T.Img) (S : BitVec 64) (vi : (ilTd V st0 tv0).Img) :
@@ -38,14 +37,12 @@ theorem ilTd_cells' (V : KView) (st0 : Store) (tv0 : V.T.Img) (S : BitVec 64) (v
 
 variable [XHost]
 
-/-- The native's ghost at a knot call (`natArgs` at `ilTd`). -/
 def natArgsD (T : TierI) (IV : ILView T.V) (st0 : Store) (tv0 : T.V.T.Img) (y : KArgs T.V ILA) :
     Args (ilTd T.V st0 tv0) :=
   ⟨y.σ.store, y.x.img, y.x.tv, IV.walk y.x.kept, IV.wb y.x.kept, IV.gen y.x.kept, y.lim, u32s y.a.vs,
     IV.ilTop y.x.kept, IV.ilK y.x.kept⟩
 
 set_option maxHeartbeats 4000000 in
-/-- **The bridge at one grant, from the native at `ilTd`** (`fixK_of` with the declaration words from `hD`). -/
 theorem fixK_of_dw (T : TierI) (IV : ILView T.V) {nd mk dd : Nat} {entry : Int64} (st0 : Store) (tv0 : T.V.T.Img)
     (hD : ∀ fe (x : KImg T.V) σ, KRep T.V fe x σ → DeclWordOK2 σ.store x.img.us)
     (hmk : 48 + mk ≤ cStackSlack) (hnd : 16 ≤ nd)
@@ -145,7 +142,7 @@ theorem fixK_of_dw (T : TierI) (IV : ILView T.V) {nd mk dd : Nat} {entry : Int64
       (Entails.sepExists_right (newImg T IV y img' vi' gen' ws' n1 n2) (Entails.sepExists_right y.φ ?_)))
     refine entails_trans ?_ (pure_intro ⟨hmodel, ⟨rfl, live_of_decode hdec⟩,
       ⟨hso', hvok', T.V.env_step henv hso hext hstep, T.V.h_step hh hext, hk2⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hgeo', rfl, rfl, IV.upd_geom _ _ _ _ _ (hlen'.trans hwl.symm)⟩,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hgeo', rfl, rfl, IV.upd_geom _ _ _ _ _ (hlen'.trans hwl.symm)⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
     refine Entails.of_eq ?_
     simp only [newImg, frameOf, sigZ, KCells, KnotWords, LimitCell, LiftCells, IV.cells, IV.upd_gen, IV.upd_wb,

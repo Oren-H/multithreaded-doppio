@@ -6,6 +6,7 @@ public import ConLecheX86.F2.Models.Head.LinkArms
 
 namespace ConLecheX86.Link.Head
 
+open ConLecheX86.Link.RoundBudget (ownRounds hitRounds)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link ConLecheX86.Link.M3c
 
 variable {w : WmP} {q : LkP} {σ : RState}
@@ -54,12 +55,13 @@ theorem Goes.run {α : Type} {c : RM α} {f : α → RM Next} {a : α} (hc : c �
 
 /-- **Where the room does not suffice**: the body under its new environment, the arguments that are left behind it. -/
 def Full (w : WmP) (q : LkP) (st : Store) (L : Handle) (s' : MS) : Prop :=
-  ∃ X, HeadAt q.env w.d st 0 L s' X ∧ Prog q.env w.eager w.d w.rank q.cc q.X0 st s'.A s'.mode s'.sb s'.paid X
+  ∃ X, HeadAt q.env w.d st 0 L s' X ∧ Prog q.env w.eager w.d w.rank q.cc q.X0 st s'.A s'.mode s'.sb s'.n s'.paid X
 
 /-- **R8, R14: a lambda with an argument.** -/
 theorem lamStep_goes {l : Lab} {L : Handle} {s : MS} {no full : MS → RM Next} (h : Lk w q l s σ) (hd : AtD w q σ.store l L s)
     (hv : ∃ t₁ b₁, σ.store.viewE? s.t = some (.lam t₁ b₁)) (ha : s.a ≠ s.sb) (hno : Goes w q σ (no s))
-    (hfull : ∀ s' : MS, s'.A.Wf → s'.sb ≤ Area.nSlots → s'.a ≤ s'.sb → Area.off s'.e < 2 ^ 32 → (s'.mode = 1 → s'.u = 0 ∧ s'.n = whnfLoopFuel) → s'.L = s.L → Full w q σ.store L s' → Goes w q σ (full s')) :
+    (hfull : ∀ s' : MS, s'.A.Wf → s'.sb ≤ Area.nSlots → s'.a ≤ s'.sb → Area.off s'.e < 2 ^ 32 → (s'.mode = 1 → s'.u = 0 ∧ s'.n = ownRounds) → s'.L = s.L →
+      (s.e0 = s'.e0 ∧ s.n = s'.n) → Full w q σ.store L s' → Goes w q σ (full s')) :
     Goes w q σ (lamStep l s no full) := by
   obtain ⟨hl, X, ⟨T, ⟨T', V, As⟩, h1, h2, h3, h4, h5, h6, h7⟩, hPr⟩ := hd
   dsimp only at h3 h4 h5 h6 h7
@@ -114,7 +116,7 @@ theorem lamStep_goes {l : Lab} {L : Handle} {s : MS} {no full : MS → RM Next} 
       ⟨B, ⟨B', as.reverse ++ V.take n, []⟩, p3, hsB, q3, hgB, r1, .nil, rfl⟩, hP1.bound (by show s.a - n ≤ s.sb; omega)⟩))
   refine Goes.ite (fun hno' => ?_) fun hok => ?_
   ·
-    refine hfull _ k1.wf hsb (by show s.a + ts.length ≤ s.sb; omega) he1 h.core rfl ⟨_, ⟨B, ⟨B', as.reverse ++ V.take n, Xs⟩, p3, hsB, q3, hgB, r1.mono (Nat.zero_le _),
+    refine hfull _ k1.wf hsb (by show s.a + ts.length ≤ s.sb; omega) he1 h.core rfl ⟨rfl, rfl⟩ ⟨_, ⟨B, ⟨B', as.reverse ++ V.take n, Xs⟩, p3, hsB, q3, hgB, r1.mono (Nat.zero_le _),
       ArgsR.of_slots _ r2.slots.1 (fun k hk => (r2.slots.2 k hk).mono (Nat.zero_le _)), rfl⟩, hP1⟩
   ·
     have hr2 : ArgsR (GdL w.d) (LvE q.env) σ.store A₁ (s.a - n) (placeLo s.mode) A₁.nx s.sb (s.a + ts.length) Xs :=
@@ -166,8 +168,8 @@ theorem lam_goes {s : MS} (h : Lk w q .disp s σ) (hv : ∃ t₁ b₁, σ.store.
     rw [h7]
     simp only [TState.term, Expr.mkAppN, Expr.instantiateList]
     exact fin_lam _ _
-  · refine lamStep_goes (h.pay hd) hd.pay hv ha (Goes.pure (hand_lk (h.pay hd))) fun s' g1 g2 g3 g4 gc _ g5 => ?_
-    exact Goes.pure (h.next h.kok (Store.Ext.refl _) g1 g2 g3 g4 g5 gc)
+  · refine lamStep_goes (h.pay hd) hd.pay hv ha (Goes.pure (hand_lk (h.pay hd))) fun s' g1 g2 g3 g4 gc _ gf g5 => ?_
+    exact Goes.pure (h.next h.kok (Store.Ext.refl _) g1 g2 g3 g4 g5 gc fun _ => (h.first rfl).of_eq gf.1.symm gf.2.symm)
 
 theorem llam_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} (h : Lk w q .ldisp s σ)
     (hv : ∃ t₁ b₁, σ.store.viewE? s.t = some (.lam t₁ b₁)) : Goes w q σ (rLlam w s) := by
@@ -175,12 +177,12 @@ theorem llam_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
   have hd := h.ldisp
   unfold rLlam
   refine Goes.ite (fun _ => lconv_goes hF rfl rfl h) fun ha => Goes.ite (fun _ => lconv_goes hF rfl rfl h) fun _ => ?_
-  refine lamStep_goes (h.pay hd) hd.pay hv ha (lconv_goes hF rfl rfl (h.pay hd)) fun s' g1 g2 g3 g4 gc gL g5 => ?_
+  refine lamStep_goes (h.pay hd) hd.pay hv ha (lconv_goes hF rfl rfl (h.pay hd)) fun s' g1 g2 g3 g4 gc gL gf g5 => ?_
   obtain ⟨X, hH, hP⟩ := g5
   obtain ⟨T, S, h1, -, h3, -⟩ := id hH
   rw [show ({ s with c := s.c - 1 } : MS).L = s.L from rfl] at gL
   refine Goes.bind (hF.lv h.kok h1 (by rw [gL]; exact h.at'.1) (by rw [gL]; exact h3)) fun v σ₁ hk hx hv => Goes.pure ?_
-  refine h.next hk hx g1 g2 g3 g4 ⟨X, hH.levels hk.wf hx (fun T₂ T' hT hL' => ?_), hP.keep (Kp.ofExt g1 hx s'.sb _) (Nat.le_refl _)⟩ gc
+  refine h.next hk hx g1 g2 g3 g4 ⟨X, hH.levels hk.wf hx (fun T₂ T' hT hL' => ?_), hP.keep (Kp.ofExt g1 hx s'.sb _) (Nat.le_refl _)⟩ gc fun _ => (h.first rfl).of_eq gf.1.symm gf.2.symm
   rw [h1] at hT; cases hT
   rw [(relOK_link q.env w.d).det hL' h3]; exact hv
 
@@ -188,7 +190,7 @@ theorem llam_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
 
 /-- **A let's step**, its value in the slot `s.a - 1` of the area `A₁`. -/
 theorem letStep_lk {l : Lab} {L b : Handle} {s : MS} {A₁ : Area} {T₁ v' B B' X : Expr} {V As : List Expr} {n : Nat} (h : Lk w q l s σ)
-    (hl : (l = .disp ∧ L = 0) ∨ (l = .ldisp ∧ L = s.L ∧ L ≠ 0)) (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.paid X)
+    (hl : (l = .disp ∧ L = 0) ∨ (l = .ldisp ∧ L = s.L ∧ L ≠ 0)) (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n s.paid X)
     (hX : X = TState.term ⟨.letE T₁ v' B', V, As⟩) (hb : σ.store.decodeE b = some B) (hLB : LvR σ.store q.env L B B')
     (hg : GdL w.d n (.letE T₁ v' B')) (hnV : n ≤ V.length)
     (hE : EnvR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx s.e V)

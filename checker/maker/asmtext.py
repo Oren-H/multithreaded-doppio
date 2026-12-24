@@ -173,6 +173,8 @@ def mem_width(mn):
         return None  # vex: from the register
     if mn in ("movd",):
         return 32
+    if mn in ("prefetcht0", "prefetcht1", "prefetcht2", "prefetchnta"):
+        return 8  # the name of the instruction carries no width; the allowed list writes the byte at the address, m8
     w = WIDTH.get(mn[-1])
     return w
 

@@ -125,7 +125,7 @@ theorem r_go_some {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
       · have hw : Way E x t ⟨σ', x', φ'⟩ (fun σ => .ok (some (r, 4096), σ)) s := hB.way.call
           ((look_yes hlook h1 h2).trans (core_some hmod)) hrep' hgeo hext hφ hpads rfl rfl hB.way.df
         refine ⟨hw.same rfl rfl rfl, hL.same rfl rfl rfl, hlv, hr', ?_⟩
-        have h7 : φ' + 32768 ≤ g.φ := hq rfl
+        have h7 : φ' + 262144 ≤ g.φ := hq rfl
         have h8 := hB.way.fuel
         show φ' + 4096 ≤ x.φ
         omega
@@ -156,7 +156,7 @@ theorem r_go_none {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
   have hbpl : s.regs.rbp.toBitVec.toNat < g.x.img.us.length := by rw [hbp]; omega
   have h15 : s.regs.r15.toBitVec = x.B := by rw [hB.way.r15]; exact G.args.1.2.1
   have hBr : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr (KAcc.of_geom G.acc.1 hB.way.geo).1.2.1
+    rw [h15]; exact (KAcc.of_geom G.acc.1 hB.way.geo).1.2.1
   simp only [MemL, TailFr, LCell, Knot, KCells, StoreCells2] at hmem ⊢
   rw [top80, ← h15]
   xrun hk stops ["unfold_whnf_c__inst"]
@@ -268,7 +268,7 @@ theorem r_go_none {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
       · have hw : Way E x t ⟨σ', x', φ'⟩ (fun σ => .ok (some (r, 4096), σ)) s := hB.way.call
           ((look_yes hlook h1 h2).trans (core_some hmod)) hrep' hgeo hext hφ hpads rfl rfl hB.way.df
         refine ⟨hw.same rfl rfl rfl, hL.same rfl rfl rfl, hlv, hr', ?_⟩
-        have h7 : φ' + 32768 ≤ g.φ := hq rfl
+        have h7 : φ' + 262144 ≤ g.φ := hq rfl
         have h8 := hB.way.fuel
         show φ' + 4096 ≤ x.φ
         omega

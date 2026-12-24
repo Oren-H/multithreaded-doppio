@@ -211,7 +211,7 @@ theorem r_go1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
   refine wpS_callUcT (ans := ucAns x.st 0) (by xtgt) (hG _) (yOf x 0 gen aws) aws
     (F := GoF x f ∗ UFrame R ra t) ?_ ?_ ?_ ?_ ?_ ?_ (by show (0 : Nat) < 2 ^ 32; decide) hok.wf2 hok.arena
     hnode (ucAns_spec hok.wf) hlen hmo hst (by show x.lo.toNat + 16 ≤ x.lim.toNat; omega) hA
-    (RdOK.of_wr hsa.2.1) hrL (RdOK.of_wr hwG) hwA ?_ ?_ ?_ hdf ?_ ?_
+    hsa.2.1 hrL (RdOK.of_wr hwG) hwA ?_ ?_ ?_ hdf ?_ ?_
   ·
     show UMem x R ra t gen aws f ⊢ _
     rw [show s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 from hsp]
@@ -296,7 +296,7 @@ theorem r_go2 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
   refine wpS_callUcT (ans := ucAns x.st (sorryHOf x)) (by xtgt) (hG _) (yOf x (sorryHOf x) gen aws) aws
     (F := GoF2 x f ∗ UFrame R ra t) ?_ ?_ ?_ ?_ ?_ ?_ ?_ hok.wf2 hok.arena
     hnode (ucAns_spec hok.wf) hlen hmo hst (by show x.lo.toNat + 16 ≤ x.lim.toNat; omega) hA
-    (RdOK.of_wr hsa.2.1) hrL (RdOK.of_wr hwG) hwA ?_ ?_ ?_ hdf ?_ ?_
+    hsa.2.1 hrL (RdOK.of_wr hwG) hwA ?_ ?_ ?_ hdf ?_ ?_
   ·
     show _ ⊢ UcCells (yOf x (sorryHOf x) gen aws) aws s.regs.rsp.toBitVec ∗ _
     rw [hS', hsp]

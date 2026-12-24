@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Carry.Tie
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
@@ -47,13 +47,16 @@ import ConLecheX86.Prove.F9.LpMark
 import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.F9.EnsureSort
 import ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSortM
-import ConLecheX86.Hand.F2.Prove.Kept.ResWalkXMeets
+import ConLecheX86.Hand.F2.Prove.Kept.ResMarkMeets
+import ConLecheX86.F2.Compose.Placed3.New
 import ConLecheX86.Hand.F2.Prove.F9.UcCodeR
 import ConLecheX86.Hand.F2.Prove.F9.UcCodeRText
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.R2.UcGoMeets
 import ConLecheX86.Hand.F2.Prove.F9.R2.UcTop
 import ConLecheX86.F2.Compose.Supply.LitFlagsAt
+import ConLecheX86.F2.Prove.F9.EnsureSortText
+import ConLecheX86.F2.Compose.ValueViewsMText
 
 open Kraken.X64
 
@@ -68,38 +71,38 @@ namespace ConLecheX86.F2.Compose.Supply.CcvEnvMapC16
 
 set_option maxRecDepth 100000 in
 /-- `consts_resolve` is a part of the composed code. -/
-theorem p_consts_resolve : ConLecheX86.Text.Version14.fn.consts_resolve <:+: ConLecheX86.Text.Version14.code := by
-  delta ConLecheX86.Text.Version14.code
+theorem p_consts_resolve : ConLecheX86.Text.Version26.fn.consts_resolve <:+: ConLecheX86.Text.Version26.code := by
+  delta ConLecheX86.Text.Version26.code
   infix_tree
 
 set_option maxRecDepth 100000 in
 /-- `ensure_sort` is a part of the composed code. -/
-theorem p_ensure_sort : ConLecheX86.Text.F2.fn.ensure_sort <:+: ConLecheX86.Text.Version14.code := by
+theorem p_ensure_sort : ConLecheX86.Text.F2.fn.ensure_sort <:+: ConLecheX86.Text.Version26.code := by
   rw [← ConLecheX86.Carry.Tie.ensure_sort]
-  delta ConLecheX86.Text.Version14.code
+  delta ConLecheX86.Text.Version26.code
   infix_tree
 
 set_option maxRecDepth 100000 in
 /-- `UcCodeR.code`, which is `unres_class.s` whole (`code_eq_text`), is a part of the composed code. -/
-theorem p_uc_code : ConLecheX86.F2.Prove.F9.UcCodeR.code <:+: ConLecheX86.Text.Version14.code := by
+theorem p_uc_code : ConLecheX86.F2.Prove.F9.UcCodeR.code <:+: ConLecheX86.Text.Version26.code := by
   rw [ConLecheX86.F2.Prove.F9.UcCodeR.code_eq_text]
-  delta ConLecheX86.Text.Version14.code
+  delta ConLecheX86.Text.Version26.code
   infix_tree
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
 
 include ro
 
 /-! ## `cv_resolve` and `ensure_sort` at every map -/
 
 /-- **`cv_resolve` at every map**, from the map's bridge `resolve_bridge`: `lit_ok`, `lit_stored`, `walk_wrap`,
-`consts_resolve`, `uc_go`, `unres_class` and `res_walk` are closed here, each at its placement in the composed code. -/
+`consts_resolve`, `uc_go`, `unres_class` and `res_mark` are closed here, each at its placement in the composed code. -/
 theorem resolve_at
     (armsAt : MapAt → Nat → ConLecheX86.F2.Prove.F9.Arms.ArmsIR)
     (resolve_bridge : ∀ (P : MapAt) (n : Nat) {k : Nat},
       XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k →
       ConLecheX86.F2.Prove.F9.Uc.CrForm.crTopXE.Meets 0 (Kraken.Labels.label! "consts_resolve") →
-      ConLecheX86.F2.Prove.Kept.Fresh.resWalkX.Meets 0 (Kraken.Labels.label! "res_walk") →
+      ConLecheX86.F2.Prove.Kept.Fresh.resMarkX.Meets 0 (Kraken.Labels.label! "res_mark") →
       ConLecheX86.F2.Prove.F9.Uc.ucTopC.Meets 0 (Kraken.Labels.label! "unres_class") →
         (ConLecheX86.F2.Prove.F9.Arms.resolveCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "cv_resolve"))
     (P : MapAt) (n : Nat) :
@@ -108,14 +111,14 @@ theorem resolve_at
   obtain ⟨_, hke⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_env_find
   obtain ⟨_, hku⟩ := HostOf.placed (ro := ro) p_uc_code
   obtain ⟨_, hkw⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
-  obtain ⟨_, hkr⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_res_walk
+  obtain ⟨_, hkr⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_res_mark
   have hW := ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_f2 hkw
   have hC := ConLecheX86.F2.Prove.F9.Cr.consts_resolve_meetsX_text hkc hke
     (fun h w => ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_stored_at (ro := ro) h w) hW
   have hU := ConLecheX86.F2.Prove.F9.Uc.R2.unres_class_meets_of hku
     (ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_ok_at (ro := ro) 2) hW
     (fun ans => ConLecheX86.F2.Prove.F9.Uc.R2.uc_go_meets_of_six hku ans)
-  exact resolve_bridge P n hku hC (ConLecheX86.F2.Prove.Kept.Fresh.X.resWalkX_meets_text hkr) hU
+  exact resolve_bridge P n hku hC (ConLecheX86.F2.Prove.Kept.Fresh.X.resMarkX_meets_text hkr) hU
 
 /-- **`ensure_sort` at every map**, from `whnf`'s knot contract at the map's knot view (`hw`) and the map's bridge
 `ensureSort_bridge`, for every knot `K` and rank `r`. -/

@@ -1,9 +1,9 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.SumInstall
 public import ConLecheX86.M4b.Proof.Install
+public import ConLecheX86.M4b.Proof.RecFree
 public import ConLecheX86.M4b.Proof.BlockShape
 public import ConLecheX86.M4b.Proof.Positivity
 public import ConLeche.Verify.Cached.BlockRunC
@@ -137,7 +137,7 @@ private theorem failDanglingE_ok_bi' {α : Type} {r : α} {s s' : σ}
 
 private theorem decE_fvar_bi' {st : Store} (hwf : st.WF) {h t : Handle} {i : Nat} {e : Expr}
     (hv : st.viewE? h = some (.fvar i t)) (hd : st.decodeE h = some e) :
-    ∃ et, e = .fvar i et ∧ st.decodeE t = some et := by
+    ∃ et, e = .fvar (Store.numIn st.ctx h i) et ∧ st.decodeE t = some et := by
   rw [decodeE_of_view hwf hv] at hd
   dsimp only at hd
   cases ht : st.decodeE t with
@@ -182,7 +182,7 @@ private theorem fvarTypeD_run_bi' {s₀ s' : σ} {h r : Handle} {hP : Expr}
     refine ⟨rfl, ?_⟩
     cases hP with
     | fvar i et =>
-      obtain ⟨_, hv', -⟩ := decodeE_fvar_inv hd
+      obtain ⟨_, _, -, hv', -⟩ := decodeE_fvar_inv hd
       rw [hv] at hv'; cases hv'; simp [tagN_bi'] at htg
     | _ => exact hd
 
@@ -267,7 +267,7 @@ private theorem intern_run_bi' {v : Node} {s s' : σ} {h : Handle} (hok : StateO
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hx, -⟩ := intern_spec hok.wf hk hi
     have hg := Link.Kept.intern_grows hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hx, fun P env V hk' => ?_⟩, by rw [hst]⟩
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hx.ctx.trans hok.ctx⟩, by rw [hst]; exact hx, fun P env V hk' => ?_⟩, by rw [hst]⟩
     exact (hI (σ := σ)).grow hk' hg hwf'
 
 private theorem zeroLevel_run_bi' {s s' : σ} {z : Handle} (hok : StateOK s)
@@ -316,7 +316,7 @@ private theorem lvlEq_crun_bi' {s s' : σ} {u v : Handle} {uP vP : Level} {r : O
     (hrun : (lvlEq? u v : AM σ (Option Bool)) s = .ok (r, s')) :
     CoreStep Pf env fe s s' ∧ r = some (Level.isEquiv uP vP) := by
   obtain ⟨hk', hx, hr⟩ := (hI (σ := σ)).isEquivL hok.kok hu hv hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩, hx⟩, hr⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩, hx⟩, hr⟩
 
 private theorem checkConstantVal_crun_bi' {μ : CheckMode} {s s' : σ} {cv : CValH} {c : ConstantVal}
     {aO aR aS : Bool} (henv : EnvWF env)
@@ -325,7 +325,7 @@ private theorem checkConstantVal_crun_bi' {μ : CheckMode} {s s' : σ} {cv : CVa
     CoreStep Pf env fe s s' ∧
       ConLeche.checkConstantVal (pureOps .verified) env c aO aR aS = .ok () ∧ resolves env c.type = true := by
   obtain ⟨hk', hx, hr⟩ := (hI (σ := σ)).ccv henv hok.kok hc hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩, hx⟩, hr⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩, hx⟩, hr⟩
 
 end CoreBI
 
@@ -339,17 +339,18 @@ private theorem internSortE_run_bi' {s s' : σ} {u : Handle} {uP : Level} {h : H
 
 private theorem internFVarE_run_bi' {s s' : σ} {k : Nat} {ty : Handle} {tyP : Expr} {h : Handle}
     (hok : StateOK s) (ht : (IndCtx.store s).decodeE ty = some tyP)
-    (hrun : (internE (.fvar k ty) : AM σ Handle) s = .ok (h, s')) :
+    (hrun : (Ind.internFVarE k ty : AM σ Handle) s = .ok (h, s')) :
     PStep s s' ∧ (IndCtx.store s').decodeE h = some (.fvar k tyP) := by
   obtain ⟨hs, hi⟩ := intern_run_bi' (v := .e (.fvar k ty)) hok
-    (by simp only [Store.KidsOK, ht, Option.isSome_some]) hrun
-  exact ⟨hs, (mkFVar_spec hok.wf ht hi).2.2⟩
+    (by simp only [Store.KidsOK, ht, Option.isSome_some]) (internFVarE_inv hrun).2
+  exact ⟨hs, (mkFVar_spec hok.ctx hok.wf ht ((mkFVar_eq (internFVarE_inv hrun).1).trans hi)).2.2⟩
 
-private theorem PStep.of_grows_bi' {s : σ} {st' : Store} (hwf' : st'.WF)
+private theorem PStep.of_grows_bi' {s : σ} {st' : Store} (hok : StateOK s) (hwf' : st'.WF)
     (hg : Kept.Grows (IndCtx.store s) st') : PStep s (IndCtx.setStore s st') := by
   have e := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
+  refine ⟨⟨?_, ?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
   · rw [e]; exact hwf'
+  · rw [e]; exact hg.ext.ctx.trans hok.ctx
   · rw [e]; exact hg.ext
 
 /-- `runStoreW` as a run. -/
@@ -432,7 +433,7 @@ private theorem instantiateListFast_run_bi' {fuel : Nat} {s s' : σ} {e r : Hand
     have := argsDec_of_denote_bi' hrev
     rwa [Array.toArray_toList] at this
   obtain ⟨hwf', hg, hr⟩ := instListW_spec hok.wf he ha hf
-  refine ⟨PStep.of_grows_bi' hwf' hg, ?_⟩
+  refine ⟨PStep.of_grows_bi' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]
   simpa using hr
 
@@ -588,7 +589,7 @@ private theorem decodeE_view_bi' {st : Store} (hwf : st.WF) {h : Handle} {v : No
     (hv : st.viewE? h = some v) (hd : st.decodeE h = some e) :
     match v with
     | .bvar i => e = .bvar i
-    | .fvar idx ty => ∃ T, st.decodeE ty = some T ∧ e = .fvar idx T
+    | .fvar idx ty => ∃ T, st.decodeE ty = some T ∧ e = .fvar (Store.numIn st.ctx h idx) T
     | .sort u => ∃ U, st.decodeL u = some U ∧ e = .sort U
     | .const n us => ∃ N Us, st.decodeN n = some N ∧ st.decodeLs us = some Us ∧ e = .const N Us
     | .app f a => ∃ F A, st.decodeE f = some F ∧ st.decodeE a = some A ∧ e = .app F A
@@ -1275,7 +1276,7 @@ theorem checkBlockDomsAt_specF {env : Env} (fe : EnvV)
     obtain ⟨c, s4, k4, hz4⟩ := AM.bind_ok hz3
     obtain ⟨hk4, hx4, hsim⟩ := (hI (σ := σ)).defeq henv hok.kok ht3 hdb (hc j aP haP)
       (ht j bP hbP) k4
-    have c4 : CoreStep Pf env fe s₀ s4 := ⟨⟨⟨(hI (σ := σ)).wf hk4⟩, hk4, hok.ext⟩, hx4⟩
+    have c4 : CoreStep Pf env fe s₀ s4 := ⟨⟨⟨(hI (σ := σ)).wf hk4, (hI (σ := σ)).ctx hk4⟩, hk4, hok.ext⟩, hx4⟩
     have fkd : FOk ((pureOps .verified).isDefEq env (off + j) aP.fvarTypeD bP) c := hsim
     obtain ⟨hcv, hz5⟩ := AM.dunless_ok AM.Never.fail_any hz4
     subst hcv
@@ -1380,12 +1381,13 @@ theorem consBlockInds_run_x {p₁ : Ind.BlockShape} {p₁P : ConLeche.BlockShape
       KOK Pf env fe s →
       dShape (IndCtx.store s) p₁ = some p₁P → cvs.mapM (Store.decCV (IndCtx.store s)) = some cvsP →
       EnvRel Pf env fe (IndCtx.store s) → (∀ cv ∈ cvsP, Pf.find? cv.name = none) →
+      (∀ cv ∈ cvsP, FamilyFree env cv.name) →
       Ind.consBlockInds p₁ isRec cvs i fe s = .ok (fe', s') →
       PStep s s' ∧ (IndCtx.store s') = (IndCtx.store s) ∧
         EnvRel Pf (ConLeche.consBlockInds p₁P isRec cvsP i env) fe' (IndCtx.store s) ∧
         (∃ ovs : List CInfoH, fe'.ovl = ovs ++ fe.ovl ∧ ovs.length = cvs.length) ∧
         KOK Pf (ConLeche.consBlockInds p₁P isRec cvsP i env) fe' s'
-  | [], cvsP, i, fe, env, s, s', fe', hok, hk, _, hcvs, h, _, hrun => by
+  | [], cvsP, i, fe, env, s, s', fe', hok, hk, _, hcvs, h, _, _, hrun => by
     simp only [List.mapM_nil, Option.pure_def, Option.some.injEq] at hcvs
     subst hcvs
     simp only [Ind.consBlockInds] at hrun
@@ -1395,7 +1397,7 @@ theorem consBlockInds_run_x {p₁ : Ind.BlockShape} {p₁P : ConLeche.BlockShape
       exact h
     · simp only [ConLeche.consBlockInds]
       exact hk
-  | cv :: rest, cvsP, i, fe, env, s, s', fe', hok, hk, hp, hcvs, h, hfr, hrun => by
+  | cv :: rest, cvsP, i, fe, env, s, s', fe', hok, hk, hp, hcvs, h, hfr, hnf, hrun => by
     obtain ⟨cvP, restP, rfl, hcv, hrest⟩ := mapM_option_cons_inv hcvs
     simp only [Ind.consBlockInds] at hrun
     obtain ⟨caps, s1, k1, z1⟩ := AM.bind_ok hrun
@@ -1414,10 +1416,10 @@ theorem consBlockInds_run_x {p₁ : Ind.BlockShape} {p₁P : ConLeche.BlockShape
       EnvRel.push_bi' hok.wf h hci hfr0
     obtain ⟨q2, e2, h2, ⟨ovs, hovs, hlen⟩, hk2⟩ := consBlockInds_run_x isRec rest restP (i + 1) _ _ qb.ok
       ((hI (σ := σ)).kept (V' := fe.push (CInfoH.indInfo cv caps)) (q1.kok Pf env fe hk) h.ext hpush.ext rfl
-        (by rw [e1]; exact hpush.ienv) (((hI (σ := σ)).recs hk).cons (fun _ _ _ _ _ e => nomatch e)))
+        (by rw [e1]; exact hpush.ienv) (((hI (σ := σ)).recs hk).consInd _ _ _ (hnf cvP List.mem_cons_self)))
       (by rw [eb, e1]; exact hp) (by rw [eb, e1]; exact hrest)
       (by rw [eb, e1]; exact hpush)
-      (fun c hc => hfr c (List.mem_cons_of_mem _ hc)) z2
+      (fun c hc => hfr c (List.mem_cons_of_mem _ hc)) (fun c hc => (hnf c (List.mem_cons_of_mem _ hc)).cons (fun _ _ _ e => nomatch e)) z2
     simp only [ConLeche.consBlockInds]
     refine ⟨q1.trans (qb.trans q2), by rw [e2, eb, e1], by rw [← e1, ← eb]; exact h2,
       ⟨ovs ++ [CInfoH.indInfo cv caps], ?_, ?_⟩, hk2⟩
@@ -1489,9 +1491,17 @@ theorem checkBlockInds_specK_x {env : Env} (fe : EnvV)
     rcases List.mem_cons.mp hm with rfl | hm
     · exact checkBlockTele_fresh_bi' fk1
     · exact checkBlockTeles_fresh_bi' fk2 m hm
+  have hnofam : ∀ cv ∈ (ms₀P :: restP).map (·.declared), FamilyFree env cv.name := by
+    intro cv hcv
+    obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hcv
+    refine ((hI (σ := σ)).recs c14.ok.kok).tele.free ?_
+    rw [hdn m hm]
+    rcases List.mem_cons.mp hm with rfl | hm
+    · exact checkBlockTele_fresh_bi' fk1
+    · exact checkBlockTeles_fresh_bi' fk2 m hm
   obtain ⟨q5, e5, hrel5, ⟨ovs, hovs, hlen⟩, hkok5⟩ :=
     consBlockInds_run_x isRec _ _ 0 fe env c14.ok.state c14.ok.kok
-      hp₁ hdecl (EnvRel.ofCheck c14.ok) hfresh k5
+      hp₁ hdecl (EnvRel.ofCheck c14.ok) hfresh hnofam k5
   refine ⟨c14.trans (q5.toCore c14.ok), (ConLeche.consBlockInds (ConLeche.BlockShape.withSort
       ⟨ms₀P :: restP, rs, p.nP, el, sP, p.large, p.isProp, p.flags⟩ s0P) isRec
       ((ms₀P :: restP).map (·.declared)) 0 env,
@@ -1868,7 +1878,7 @@ theorem blockNestCtx_spec {env : Env} (fe : EnvV) (henv : EnvWF env)
       (fun st r v => dCtx st env.find? r.1 = some v.1 ∧ denoteEList st r.2 = some v.2 ∧
         NestCtxOk v.1 ∧ (∀ x ∈ v.2, Expr.WScoped (v.1.hiAt 0) x ∧ ∃ i ty, x = .fvar i ty) ∧
         (∀ x ∈ v.1.params, Expr.WScoped (v.1.hiAt 0) x) ∧ v.1.params.length = v.1.nP ∧
-        ConLeche.nestHoles v.1 = some v.2 ∧ v.1.nP = pP.nP)
+        ConLeche.nestHoles v.1 = some v.2 ∧ v.1.nP = pP.nP ∧ v.1.hiAt 0 ≤ 2 ^ 29)
       (ConLeche.blockNestCtx (m := CheckM) pP env.find?) := by
   intro s₀ s' r hok hp hrun
   have hcvs : p.formers.mapM (Store.decCV (IndCtx.store s₀)) = some pP.formers := by
@@ -1906,13 +1916,17 @@ theorem blockNestCtx_spec {env : Env} (fe : EnvV) (henv : EnvWF env)
     ⟨dShape_ext p1.ext _ _ hp, hxs⟩ k3
   have p13 := p1.trans p3
   obtain ⟨oh, s₄, k4, z4⟩ := AM.bind_ok z3
-  obtain ⟨p4, hoh⟩ := nestHoles_spec (env := env) ctx _ s₃ s₄ oh p13.ok hctx k4
+  obtain ⟨p4, hoh, hlow⟩ := nestHoles_spec (env := env) ctx _ s₃ s₄ oh p13.ok hctx k4
   obtain ⟨holes, s₅, k5, z5⟩ := AM.bind_ok z4
   obtain ⟨rfl, hs5⟩ := unwrapOr_ok k5
   subst s₅
   obtain ⟨rfl, rfl⟩ := AM.pure_ok z5
   obtain ⟨holesP, hnh, hholes⟩ := hoh
   have hw0 : Expr.WScoped 0 cv0P.type := hT _ List.mem_cons_self
+  have hne : (pP.nestCtx xs env.find?).names ≠ [] := by
+    intro h0
+    have h1 : pP.members = [] := by simpa [ConLeche.BlockShape.nestCtx, ConLeche.BlockShape.memberNames] using h0
+    simp [ConLeche.BlockShape.formers, h1] at hfP
   have hctxOk : NestCtxOk (pP.nestCtx xs env.find?) :=
     ⟨fun n ci hf => (henv.consts ci (Env.find?_mem hf)).1, fun cv hcv => by
       have : cv ∈ pP.formers := by
@@ -1928,7 +1942,7 @@ theorem blockNestCtx_spec {env : Env} (fe : EnvV) (henv : EnvWF env)
       (hparN y hy)
   refine ⟨(p13.trans p4).toCore hok, (pP.nestCtx xs env.find?, holesP),
     ⟨dCtx_ext _ p4.ext _ _ hctx, by rw [denoteEList_eq_mapM]; exact hholes, hctxOk, ConLeche.nestHoles_ok hctxOk hparN hnh, hpar,
-      ConLeche.Verify.openPisAtFvars_length _ hpq, hnh, rfl⟩, ?_⟩
+      ConLeche.Verify.openPisAtFvars_length _ hpq, hnh, rfl, hlow rfl hne⟩, ?_⟩
   unfold ConLeche.blockNestCtx
   simp only [hfP, List.head?_cons]
   refine FOk.bind FOk.unwrapOr ?_
@@ -1967,17 +1981,17 @@ theorem checkBlockPositivity_spec {env : Env} (fe : EnvV)
     fun cs hcs c hc => ConLeche.Cached.ws0_hasFvar (hct cs hcs c hc)
   simp only [Ind.checkBlockPositivity] at hrun
   obtain ⟨t1, s₁, k1, z1⟩ := AM.bind_ok hrun
-  obtain ⟨c1, ⟨ctxP, holesP⟩, ⟨hctx, hholes, hctxOk, hhw, hpar, -, hnh, -⟩, fk1⟩ :=
+  obtain ⟨c1, ⟨ctxP, holesP⟩, ⟨hctx, hholes, hctxOk, hhw, hpar, -, hnh, -, hlow⟩, fk1⟩ :=
     blockNestCtx_spec fe henv p pP hT s₀ s₁ t1 hok hp k1
   obtain ⟨ctx, holes⟩ := t1
   dsimp only at hctx hholes hhw hpar hnh z1
   have x1 := c1.ext
   obtain ⟨u2, s₂, k2, z2⟩ := AM.bind_ok z1
-  obtain ⟨c2, u2v, -, fk2⟩ := nestUniform_spec env.find? ctx ctxP p.memberCtors pP.memberCtors
+  obtain ⟨c2, u2v, -, fk2⟩ := nestUniform_spec env.find? ctx ctxP hlow p.memberCtors pP.memberCtors
     s₁ s₂ u2 c1.ok ⟨hctx, dCtors_ext.list x1 _ _ hcas⟩ k2
   have x12 := c1.ext.trans c2.ext
   obtain ⟨t3, s₃, k3, z3⟩ := AM.bind_ok z2
-  obtain ⟨c3, ⟨outsP, nsP⟩, ⟨houts, hns, hwN⟩, fk3⟩ := nestRoot_spec henv hctxOk holes holesP
+  obtain ⟨c3, ⟨outsP, nsP⟩, ⟨houts, hns, hwN⟩, fk3⟩ := nestRoot_spec henv hctxOk hlow holes holesP
     (fun y hy => (hhw y hy).1) (by rw [ConLeche.nestHoles_length hnh]; exact Nat.le_refl _) hpar
     p.memberCtors pP.memberCtors {} {} [] [] hcl s₂ s₃ t3 c2.ok
     ⟨dCtx_ext _ c2.ext _ _ hctx, denoteEList_ext_bi' c2.ext _ _ hholes,

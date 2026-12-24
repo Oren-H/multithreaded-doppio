@@ -50,7 +50,7 @@ theorem gNorm_scratch (g : Rd) (w : BitVec 32) (c : BitVec 64) (l : BitVec 32) :
     gNorm { g with w20 := w, cnt := c, last := l } = { gNorm g with w20 := w, cnt := c, last := l } := by
   unfold gNorm; split <;> rfl
 
-theorem LoopCore.scratch {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LoopCore.scratch {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s : MachineData}
     (h : LoopCore LG room dc x t k p q (gNorm g) s) (w : BitVec 32) (c : BitVec 64) (l : BitVec 32) :
     LoopCore LG room dc x t k p q (gNorm { g with w20 := w, cnt := c, last := l }) s := by
@@ -67,7 +67,7 @@ theorem cnt_word (n : Nat) (h : n < 2 ^ 64) : BitVec.ofNat 64 n >>> 4 + 6#64 = B
   rfl
 
 set_option maxHeartbeats 4000000 in
-theorem nr_stop {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_stop {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop} (hgen : GenN LG room dc x R ra t j p q T) (hendT : EndN R t T)
     (hin : ∀ y : String, (ConLecheX86.F2.Prove.Store.internStrVRC V y).Meets dc (Kraken.Labels.label! "st_intern_str"))
@@ -95,7 +95,7 @@ theorem nr_stop {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
   have hcap := hok.1.cap
   have hS := hacc.1.state
   rw [← h14] at hS
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have t1 : WrOK (s.regs.r14.toBitVec + 2424852#64) 4 := rdTab_wr hwT 2424852 4 (by decide) (by decide)
   clear hwT
   have hstk0 := hstk

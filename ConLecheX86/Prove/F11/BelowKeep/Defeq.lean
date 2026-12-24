@@ -47,7 +47,8 @@ theorem kStateSame_hasFvarH (h : H) : KStateSame (M3c.hasFvarH h) := by
 
 /-- `mkFVarH`, `mkLamH`: one interned node each. -/
 theorem kExtKeep_mkFVarH (idx : Nat) (ty : H) : KExtKeep (mkFVarH idx ty) := by
-  unfold mkFVarH; exact kExtKeep_mkE _
+  unfold mkFVarH
+  exact kExtKeep_liftW (fun st a st' hi => intern_keeps (.e (.fvar idx ty)) st a st' (ConLecheX86.Link.mkFVar_ok hi).2)
 
 theorem kExtKeep_mkLamH (t b : H) : KExtKeep (mkLamH t b) := by
   unfold mkLamH; exact kExtKeep_mkE _
@@ -86,7 +87,7 @@ theorem kExtKeep_isEquivLsH (us vs : H) : KExtKeep (isEquivLsH us vs) := by
   refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_levelsH vs)) (fun _ => ?_)
   exact kExtKeep_isEquivListLH _ _
 
-macro "sleafB" : tactic => `(tactic| first
+macro "sleafB" : tactic => `(tactic| with_reducible (first
   | exact kStateSame_pure _
   | exact kStateSame_throw _
   | exact kStateSame_get
@@ -103,12 +104,12 @@ macro "sleafB" : tactic => `(tactic| first
   | exact kStateSame_Red_appFn _
   | exact kStateSame_Red_appArgs _
   | exact kStateSame_Red_numArgs _
-  | exact kStateSame_liftFueledH _)
+  | exact kStateSame_liftFueledH _))
 
 macro "sconeB" : tactic => `(tactic|
   (repeat' (first
+     | with_reducible refine kStateSame_bind ?_ (fun _ => ?_)
      | sleafB
-     | refine kStateSame_bind ?_ (fun _ => ?_)
      | split)))
 
 /-- `headHintH`: the head constant's reducibility hint. -/
@@ -126,6 +127,15 @@ theorem kStateSame_sameConstHeadsH (a b : H) : KStateSame (sameConstHeadsH a b) 
 /-- `etaCtorShapeH`: a saturated constructor application. -/
 theorem kStateSame_etaCtorShapeH (fe : EnvV) (e : H) : KStateSame (etaCtorShapeH fe e) := by
   unfold etaCtorShapeH; sconeB
+
+/-- `plainCtorH`: a full constructor of a plain family. -/
+theorem kStateSame_plainCtorH (fe : EnvV) (e : H) : KStateSame (plainCtorH fe e) := by
+  unfold plainCtorH; sconeB
+
+/-- `plainPairH`: both sides are. -/
+theorem kStateSame_plainPairH (fe : EnvV) (a b : H) : KStateSame (plainPairH fe a b) := by
+  unfold plainPairH
+  exact kStateSame_bind (kStateSame_plainCtorH fe a) (fun x => by cases x <;> first | exact kStateSame_plainCtorH fe b | exact kStateSame_pure _)
 
 /-- `etaCtorPartialH`: how many arguments a partial constructor application still wants. -/
 theorem kStateSame_etaCtorPartialH (fe : EnvV) (e : H) : KStateSame (etaCtorPartialH fe e) := by
@@ -255,16 +265,21 @@ macro "dleafB" : tactic => `(tactic| with_reducible (first
   | exact kExtKeep_Red_strLitH _
   | exact kExtKeep_Red_strLitToCtor _
   | exact kExtKeep_isEquivLsH _ _
+  | exact kExtKeep_closeH _ _ _ _
   | exact kExtKeep_isEquivLH _ _
   | exact kExtKeep_isEquivListLH _ _
   | exact kExtKeep_natPredH? _ _
   | exact kExtKeep_projNodesH _ _ _
   | exact kExtKeep_unfoldDefinitionH _ kExtKeep_instLevelParamsH _))
 
-/-- The cone: the leaves, then the knot's own record (given as the argument, so that no name has to be
-guessed through macro hygiene), then the two combinators and `split`. -/
+/-- The cone: the combinators first (a `bind`, an `if`, an opened binder), so that no leaf is tried at their nodes; then
+the leaves, then the knot's own record (given as the argument, so that no name has to be
+guessed through macro hygiene), then `split`. -/
 macro "dconeB" h:ident : tactic => `(tactic|
   (repeat' (first
+     | with_reducible (refine kExtKeep_bind ?_ (fun _ => ?_))
+     | with_reducible (refine kExtKeep_ite ?_ ?_)
+     | with_reducible (refine kExtKeep_withOpen (fun _ => ?_))
      | dleafB
      | with_reducible (first
         | exact KnotKeepsX.whnf $h _ _
@@ -278,8 +293,6 @@ macro "dconeB" h:ident : tactic => `(tactic|
         | exact kExtKeep_reduceNatH $h _ _ _
         | exact kExtKeep_reduceProjCoreH _ _ _ _
         | exact kExtKeep_iotaRecAtH $h _ _ _ _)
-     | with_reducible (refine kExtKeep_ite ?_ ?_)
-     | with_reducible (refine kExtKeep_bind ?_ (fun _ => ?_))
      | split)))
 
 set_option maxHeartbeats 1000000 in
@@ -328,7 +341,7 @@ theorem kExtKeep_structEtaExpandH {K : KnotH} (hK : KnotKeepsX K) (eager : Bool)
     unfold structEtaExpandH
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE t)) (fun v => ?_)
     split
-    · refine kExtKeep_bind (kExtKeep_mkFVarH _ _) (fun _ => ?_)
+    · refine kExtKeep_withOpen (fun _ => ?_)
       refine kExtKeep_bind (kExtKeep_Red_inst1 _ _ _) (fun _ => ?_)
       refine kExtKeep_bind (kExtKeep_mkAppH _ _) (fun _ => ?_)
       refine kExtKeep_bind (kExtKeep_mkAppH _ _) (fun _ => ?_)
@@ -388,12 +401,12 @@ theorem kExtKeep_recEtaTeleH {K : KnotH} (hK : KnotKeepsX K) (eager : Bool) (fe 
     refine kExtKeep_bind (hK.whnf _ _) (fun _ => ?_)
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE _)) (fun v => ?_)
     split
-    · refine kExtKeep_bind (kExtKeep_mkFVarH _ _) (fun _ => ?_)
+    · refine kExtKeep_withOpen (fun _ => ?_)
       refine kExtKeep_bind (kExtKeep_Red_inst1 _ _ _) (fun _ => ?_)
       refine kExtKeep_bind (kExtKeep_mkAppH _ _) (fun _ => ?_)
       refine kExtKeep_bind (ih _ _ _) (fun o => ?_)
       split
-      · refine kExtKeep_bind (kExtKeep_abs1H _ _) (fun _ => ?_)
+      · refine kExtKeep_bind (kExtKeep_closeH _ _ _ _) (fun _ => ?_)
         exact kExtKeep_bind (kExtKeep_mkLamH _ _) (fun _ => kExtKeep_pure _)
       · exact kExtKeep_pure _
     · exact kExtKeep_pure _
@@ -419,6 +432,8 @@ set_option maxHeartbeats 1000000 in
 theorem kExtKeep_stuckIrrelH {K : KnotH} (hK : KnotKeepsX K) (eager : Bool) (fe : EnvV)
     (depth : Nat) (a b : H) : KExtKeep (stuckIrrelH eager K fe depth a b) := by
   unfold stuckIrrelH
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_plainPairH fe a b)) (fun _ => ?_)
+  refine kExtKeep_ite (kExtKeep_pure _) ?_
   refine kExtKeep_bind (kExtKeep_recEtaCertH hK eager fe depth a b) (fun _ => ?_)
   refine kExtKeep_ite (kExtKeep_pure _) ?_
   refine kExtKeep_bind (kExtKeep_recEtaCertH hK eager fe depth b a) (fun _ => ?_)
@@ -454,7 +469,7 @@ theorem kExtKeep_defeqBindersH {K : KnotH} (hK : KnotKeepsX K) (lam : Bool) :
     refine kExtKeep_bind (kExtKeep_Red_instRev _ _ _) (fun _ => ?_)
     refine kExtKeep_bind (kExtKeep_defeqDomainH hK _ _ _ _ _) (fun _ => ?_)
     refine kExtKeep_ite ?_ (kExtKeep_pure _)
-    refine kExtKeep_bind (kExtKeep_mkFVarH _ _) (fun _ => ?_)
+    refine kExtKeep_withOpen (fun _ => ?_)
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_binderPairH? _ _ _)) (fun _ => ?_)
     refine kExtKeep_bind (kExtKeep_Red_instRev _ _ _) (fun _ => ?_)
     refine kExtKeep_bind (kExtKeep_Red_instRev _ _ _) (fun _ => ?_)
@@ -465,7 +480,7 @@ theorem kExtKeep_defeqBindersH {K : KnotH} (hK : KnotKeepsX K) (lam : Bool) :
     refine kExtKeep_bind (kExtKeep_Red_instRev _ _ _) (fun _ => ?_)
     refine kExtKeep_bind (kExtKeep_defeqDomainH hK _ _ _ _ _) (fun _ => ?_)
     refine kExtKeep_ite ?_ (kExtKeep_pure _)
-    refine kExtKeep_bind (kExtKeep_mkFVarH _ _) (fun fv => ?_)
+    refine kExtKeep_withOpen (fun fv => ?_)
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_binderPairH? _ _ _)) (fun o => ?_)
     cases o with
     | none =>

@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.StreamRecs
 import ConLecheX86.M4b.RecCheck
 import ConLecheX86.M1.LinkBase
@@ -5,8 +6,8 @@ import ConLecheX86.M3a.AbstractLink
 import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Model2.Copy1
+import ConLecheX86.F2.Prove.Walk.AbsModel
 import ConLecheX86.F2.Gen.OpenIf
-
 open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Ind
@@ -354,6 +355,19 @@ theorem live_of_decode {st : Store} {h : Handle} (hd : (st.decodeE h).isSome) : 
   | none => rw [hc] at hd; simp at hd
   | some _ => rfl
 
+/-- The abstraction of a stretch of variables keeps the store well formed, lets it grow, and its answer decodes, whatever
+variables are open (con-leche's value would ask that none is). -/
+theorem absRange_grows {p : MemoPolicy} {st st' : Store} {e r : Handle} {d k c : Nat} (hwf : st.WF) (hd : (st.decodeE e).isSome)
+    (hrun : absRangeWF2 p st e d k c = some (r, st')) : st'.WF ∧ st.Ext st' ∧ (st'.decodeE r).isSome := by
+  rw [ConLecheX86.F2.Prove.Walk.absRangeW_eq p hwf hd] at hrun
+  split at hrun
+  · cases hrun; exact ⟨hwf, Store.Ext.refl _, hd⟩
+  split at hrun
+  · cases hrun; exact ⟨hwf, Store.Ext.refl _, hd⟩
+  split at hrun
+  · exact ConLecheX86.F2.Prove.Walk.awr_grows d k e c st r st' hwf hd hrun
+  · cases hrun
+
 theorem abstractPrefix_live (hS : SetsStore σ) {k c d : Handle} {s s' : σ} {r : Handle}
     (hwf : (IndCtx.store s).WF) (hd : LiveE (IndCtx.store s) d)
     (h : (abstractPrefixF2 k c d : AM σ Handle) s = .ok (r, s')) :
@@ -368,12 +382,12 @@ theorem abstractPrefix_live (hS : SetsStore σ) {k c d : Handle} {s s' : σ} {r 
   | some p =>
     rw [hw] at h
     obtain ⟨r', st'⟩ := p
-    obtain ⟨hwf', hext, hdec⟩ := ConLecheX86.Link.absRangeW_spec_extF2 hwf hE hw
+    obtain ⟨hwf', hext, hdec⟩ := absRange_grows hwf (by rw [hE]; rfl) hw
     have h2 : ((setStore st' : AM σ Unit) >>= fun _ => (pure r' : AM σ Handle)) s = .ok (r, s') := h
     rw [am_bind_ok (show (setStore st' : AM σ Unit) s = .ok ((), IndCtx.setStore s st') from rfl)] at h2
     cases h2
     rw [hS]
-    exact ⟨hwf', hext, live_of_decode (by rw [hdec]; rfl)⟩
+    exact ⟨hwf', hext, live_of_decode hdec⟩
 
 theorem abstractPrefixList_live (hS : SetsStore σ) (rP : Nat) (ds : List Handle) {s s' : σ}
     {ps : List Handle} (hwf : (IndCtx.store s).WF) (hd : ∀ d ∈ ds, LiveE (IndCtx.store s) d)

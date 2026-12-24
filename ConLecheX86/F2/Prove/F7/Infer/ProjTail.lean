@@ -114,14 +114,14 @@ theorem r_ptail {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
   have hok := hrep4.1
   have hrsp := s.regs.rsp.toBitVec.isLt
   have htr := t.regs.rsp.toBitVec.isLt
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 88 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   obtain ⟨-, -, -, hte32⟩ := live_facts' hok hlte
   have hnk32 : nk < 2 ^ 32 := by
     have := ConLecheX86.Prove.F7.Infer.Body.Proj.numArgsS_le _ _ _ hnk
     omega
-  have hwB : WrOK s.regs.r15.toBitVec (4 * x4.img.us.length) := h15' ▸ hacc4.1.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := h15' ▸ hacc4.1.2.1
   have hwS : WrOK s.regs.r14.toBitVec 4096 := h14' ▸ hacc4.1.1
   obtain ⟨-, -, -, hb32⟩ := live_facts' hok hltb
   obtain ⟨-, -, -, hpe32⟩ := live_facts' hok hltpe
@@ -162,7 +162,7 @@ theorem r_ptail {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
     (ConLecheX86.Prove.F7.Infer.Body.Proj.pt_wpS_open_cell (a := sp + s.regs.r9.toBitVec * 4#64) fun v0 => ?_)
   refine pt_fill_call2 X86WP.tgt_label hsf (lo := y.lo) (old := old) (k := nk) (buf := sp) (st := σ4.store)
     (img := x4.img) (e := te) ?_ (by xent) ?_ (by first | rfl | exact hdf) hok hlte (zx32 hbp hte32) rfl hr9 hnk
-    hold (by omega) (RdOK.within_wr hwB (by simp)) hwbuf ?_ ?_
+    hold (by omega) (RdOK.within hwB (by simp)) hwbuf ?_ ?_
   · show y.lo.toNat + 8 ≤ sp.toNat
     omega
   · show sp.toNat % 16 = 0

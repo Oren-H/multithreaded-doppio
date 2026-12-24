@@ -1,16 +1,4 @@
 import ConLecheX86.F2.Prove.F1.PsLines2Mem
-import ConLecheX86.Prove.F1.PsLinesTwin
-import ConLecheX86.F2.Prove.F1.PsLinesCuts
-import ConLecheX86.F2.Prove.F10.PartTwinC
-import X86WP.Mech.Conseq
-import ConLecheX86.F2.Prove.F1.Apply
-import ConLecheX86.F2.Prove.F1.Lines
-import ConLecheX86.F2.Prove.F1.PsLinesBytes
-import ConLecheX86.F2.Prove.F1.PsView
-import ConLecheX86.F2.Store.HotLemmas2
-import ConLecheX86.F2.Store.Tables2
-import ConLecheX86.F2.Store.Views2
-import ConLecheX86.F2.Gen.OpenIf
 
 open Kraken.X64
 
@@ -27,7 +15,7 @@ open ConLecheX86.Prove.F1.Lines (enc)
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PsLines
 
-variable {V : Tables2} {W : RestView} [XHost] {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop}
+variable {V : Tables2} {W : RestView} [XHost] {LG : LGT}
 
 /-- Words one behind the other. -/
 theorem words_append (a : BitVec 64) : ∀ (xs ys : List (BitVec 64)),
@@ -73,7 +61,7 @@ def RdN (S : BitVec 64) (g : Rd) : SepProp :=
     (X86WP.Heap.pointsToWords32 (S + 2392064#64) g.vl) ∗
     ((S + 2424832#64) ↦₆₄ g.nimg) ∗ ((S + 2424840#64) ↦₆₄ g.pimg) ∗ ((S + 2424848#64) ↦₃₂ g.noff) ∗
     ((S + 2424852#64) ↦₃₂ g.last) ∗ ((S + 2424856#64) ↦₃₂ g.pnam) ∗ memRegion (S + 2424860#64) 28 ∗
-    ((S + 2424888#64) ↦₆₄ g.lim) ∗ memRegion (S + 2424896#64) 128
+    ((S + 2424888#64) ↦₆₄ g.lim) ∗ memRegion (S + 2424896#64) 128 ∗ MkCells S g.macc g.mn g.ml
 
 theorem rdCells_keys (S : BitVec 64) (g : Rd) : RdCells S g = (((S + 2097152#64) ↦₆₄* g.kn) ∗ ((S + 2162688#64) ↦₆₄* g.km) ∗
     ((S + 2359296#64) ↦₆₄* g.kl) ∗ RdN S g) := by

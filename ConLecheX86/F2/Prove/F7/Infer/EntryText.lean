@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version14
+import ConLecheX86.F2.Prove.Head.RawF
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F7.Infer.Text
 import ConLecheX86.F2.Prove.F7.Infer.EntryMeets2
 
@@ -21,7 +22,7 @@ variable [XHost] {L : Lim2} (V : KView) (K : EnvV → Nat → Bool → KnotH)
 /-! ## On the pinned text `infer.s` -/
 
 /-- The entry knot sits at the start of the pinned text `infer.s`. -/
-theorem code_at {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.infer k) : XInfixAt InferE.code k :=
+theorem code_at {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.infer k) : XInfixAt InferE.code k :=
   ConLecheX86.F2.Prove.F7.Infer.Text.hk_entry hk
 
 end ConLecheX86.F2.Prove.F7.Infer.Entry

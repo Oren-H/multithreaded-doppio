@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Env.InstallQuotLem
+import ConLecheX86.F2.Prove.Env.InstallQuotReads
 import ConLecheX86.F2.Prove.Env.InstallCv
 import ConLecheX86.F2.Roots.Prove.Env.InstallQuotRE
 import ConLecheX86.Prove.Env.InstallCv
@@ -520,6 +521,7 @@ theorem re_tail (hcv : InstallCv.envCvC.Meets 0 (Kraken.Labels.label! "env_insta
   have hbcap := hst.bw_cap
   have hlo : lpsOff V x ≤ x.d.bw.length := by
     have := hlps.1; unfold F1.Decl.lpsWords at this; omega
+  have hWN : WrOK (t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * x.cv.name + 16)) 4 := hacc.1.nodes hst.img x.cv.name (.n vn) hvn
   obtain ⟨⟨hSw, hBw, -, -, -⟩, hVa, ⟨hEw, -, -, -⟩, ⟨-, -, hBlw⟩, hHr⟩ := hacc
   have h100 : 100 < x.hs.length := (hst.hok .stringOfByteArrayName).1
   have hP : quotAtHF2 x.st x.q x.cv = some (c, x.st) ∧ StoreImgOK2 x.st x.img ∧ V.ok x.st x.img x.vi ∧
@@ -535,16 +537,17 @@ theorem re_tail (hcv : InstallCv.envCvC.Meets 0 (Kraken.Labels.label! "env_insta
     · rw [re_y_et, re_y_fr, List.length_drop]; have := henv.eb_geom; omega
     · rw [re_y_et, re_y_fr, List.length_drop]; omega
     · rw [re_ls_len]; omega
-  · show WrOK u.regs.r15.toBitVec _ ∧ RdOK (u.regs.r14.toBitVec + 8192#64) _ ∧ WrOK (u.regs.r14.toBitVec + 704#64) 8 ∧
+  · show RdOK u.regs.r15.toBitVec _ ∧ RdOK (u.regs.r14.toBitVec + 8192#64) _ ∧ WrOK (u.regs.r14.toBitVec + 704#64) 8 ∧
       RdOK (u.regs.r14.toBitVec + 1248#64) 8 ∧ WrOK (u.regs.r14.toBitVec + 1256#64) 8 ∧
-      RdOK (u.regs.r14.toBitVec + 1264#64) 8 ∧ WrOK (InstallCv.top (re_cvArgs V x)) _ ∧ RdOK u.regs.rsi.toBitVec _
+      RdOK (u.regs.r14.toBitVec + 1264#64) 8 ∧ WrOK (InstallCv.top (re_cvArgs V x)) _ ∧ RdOK u.regs.rsi.toBitVec _ ∧
+      WrOK (u.regs.r15.toBitVec + BitVec.ofNat 64 (4 * x.cv.name + 16)) 4
     rw [h14, h15, hsi, re_y_us, re_y_hs, re_y_top, re_y_fr, re_ls_len, List.length_drop]
     refine ⟨hBw, hHr, hSw.sub 704 8 (by omega), RdOK.of_wr (hSw.sub 1248 8 (by omega)), hSw.sub 1256 8 (by omega),
-      RdOK.of_wr (hSw.sub 1264 8 (by omega)), hEw.sub _ _ (by omega), ?_⟩
-    have hw : WrOK (lpsAddr V x) (8 * (x.d.bw.length - lpsOff V x)) :=
+      RdOK.of_wr (hSw.sub 1264 8 (by omega)), hEw.sub _ _ (by omega), ?_, hWN⟩
+    have hw : RdOK (lpsAddr V x) (8 * (x.d.bw.length - lpsOff V x)) :=
       hBlw.sub (8 * lpsOff V x) (8 * (x.d.bw.length - lpsOff V x)) (by omega)
     rw [show 4 * (2 * (x.d.bw.length - lpsOff V x)) = 8 * (x.d.bw.length - lpsOff V x) by omega]
-    exact RdOK.of_wr hw
+    exact hw
   · intro m st _ ho
     exact hT st (re_out (u := { u with dmem := m }) hsp hsaved h14 h15 hkept hsi het hcap hlps htop hccv hname hty
       hdx hcx h8 hkind hkc hP ho)
@@ -582,24 +585,41 @@ theorem r_ctor {k : Nat} (hk : XInfixAt code k) (hQ : QuotCtorFact)
   rw [← h15] at hBw ⊢
   obtain ⟨nm, hnm⟩ : ∃ n : Nat, x.cv.name = n := ⟨_, rfl⟩
   have hnw2 : nm + 5 < x.img.us.length := hnm ▸ hnw
-  have hi1 : (s.regs.rdi.toBitVec + 8#64 - x.d.db).toNat / 8 = 4 * x.j + 1 := by
+  have hi1 : (s.regs.rdi.toBitVec + 8#64 - x.d.db).toNat = 8 * (4 * x.j + 1) := by
     rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have ha1 : RdOK (s.regs.rdi.toBitVec + 8#64) 4 := RdOK.within hDw (by rw [hi1]; omega)
   have hA : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 1) 0#64))).toNat = nm := by
     simp only [BitVec.toNat_setWidth]; rw [← hnm, ← hname]; omega
-  xrun hk
-  simp only [hi1]
-  xrun hk
+  xstep 1
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by omega)) ha1)) WrM.reg32 ?_
+  xnorm
+  xstep 2
   ·
     xend
     exact Or.inr ⟨⟨GiveUp.reject, h14, h15, hdf, hkept⟩, re_any_of (by xent) hm⟩
   have h11 : 11 < x.hs.length := (hst.hok .quotName).1
-  have hi2 : (s.regs.rdi.toBitVec + 16#64 - x.d.db).toNat / 8 = 4 * x.j + 2 := by
+  have hi2 : (s.regs.rdi.toBitVec + 16#64 - x.d.db).toNat = 8 * (4 * x.j + 2) := by
     rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hi12a : (s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat / 8 = 4 * x.j + 1 := by
+  have ha2 : RdOK (s.regs.rdi.toBitVec + 16#64) 4 := RdOK.within hDw (by rw [hi2]; omega)
+  have hi12 : (s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat = 8 * (4 * x.j + 1) + 4 := by
     rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hi12b : (s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat % 8 = 4 := by
-    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  simp only [hi2]
+  have ha12 : RdOK (s.regs.rdi.toBitVec + 12#64) 4 := RdOK.within hDw (by rw [hi12]; omega)
+  xstep 1
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 16 (4 * x.j + 2) (by xent) hi2 (by omega)) ha2)) WrM.reg32 ?_
+  xnorm
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (LitRes.rd_slot (hs := x.hs) (S := s.regs.r14.toBitVec) 8236 11 (by xent) h11 rfl (by decide))
+    (LitRes.acc_slot 8236 11 hHr h11 rfl (by decide)))) WrM.reg32 ?_
+  xstep 4
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (re_rd_hi (a := x.d.db) (ws := x.d.dw) 12 (4 * x.j + 1) (by xent) hi12 (by omega)) ha12)) WrM.reg32 ?_
+  xnorm
+  xstep 1
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by omega)) ha1)) WrM.reg32 ?_
+  xnorm
   xrun hk
   have hc0 : x.img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32
       (x.d.dw.getD (4 * x.j + 1) 0#64))).toNat + 4) 0#32 = 0#32 := by assumption
@@ -617,14 +637,9 @@ theorem r_ctor {k : Nat} (hk : XInfixAt code k) (hQ : QuotCtorFact)
     (hkc := ⟨(by decide : (5 : Nat) ≠ 4), (by decide : (5 : Nat) ≠ 6), (by decide : (5 : Nat) ≠ 3)⟩)
     hsp hsaved h14 h15 hdf hkept hal hstk hst hacc0 ?_ ?_ ?_ ?_ ?_ hlps hname32 hty32 hnw0 hqa rfl ?_ ?_
     (fun st h => Or.inl h)
-  · show (BitVec.setWidth 64 (BitVec.setWidth 32
-      (x.d.dw.getD ((s.regs.rdi.toBitVec + 8#64 - x.d.db).toNat / 8) 0#64))).toNat = _
-    rw [hi1, hA, hnm]
-  · show x.d.bb + BitVec.setWidth 64 (BitVec.setWidth 32
-      (x.d.dw.getD ((s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat / 8) 0#64 >>>
-        (8 * ((s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat % 8)))) * 8#64 = _
-    rw [hi12a, hi12b]
-    show _ = x.d.bb + BitVec.ofNat 64 (8 * ((x.d.dw.getD (4 * x.j + 1) 0#64).toNat / 2 ^ 32))
+  · show (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 1) 0#64))).toNat = _
+    rw [hA, hnm]
+  · show x.d.bb + BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 1) 0#64 >>> 32)) * 8#64 = x.d.bb + BitVec.ofNat 64 (8 * ((x.d.dw.getD (4 * x.j + 1) 0#64).toNat / 2 ^ 32))
     congr 1
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
@@ -679,24 +694,38 @@ theorem r_sound {k : Nat} (hk : XInfixAt code k) (hQ : QuotSoundFact)
   rw [← h15] at hBw ⊢
   obtain ⟨nm, hnm⟩ : ∃ n : Nat, x.cv.name = n := ⟨_, rfl⟩
   have hnw2 : nm + 5 < x.img.us.length := hnm ▸ hnw
-  have hi1 : (s.regs.rdi.toBitVec + 8#64 - x.d.db).toNat / 8 = 4 * x.j + 1 := by
+  have hi1 : (s.regs.rdi.toBitVec + 8#64 - x.d.db).toNat = 8 * (4 * x.j + 1) := by
     rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have ha1 : RdOK (s.regs.rdi.toBitVec + 8#64) 4 := RdOK.within hDw (by rw [hi1]; omega)
   have hA : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 1) 0#64))).toNat = nm := by
     simp only [BitVec.toNat_setWidth]; rw [← hnm, ← hname]; omega
-  xrun hk
-  simp only [hi1]
-  xrun hk
+  xstep 1
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by omega)) ha1)) WrM.reg32 ?_
+  xnorm
+  xstep 2
   ·
     xend
     exact Or.inr ⟨⟨GiveUp.reject, h14, h15, hdf, hkept⟩, re_any_of (by xent) hm⟩
   have h11 : 11 < x.hs.length := (hst.hok .quotName).1
-  have hi2 : (s.regs.rdi.toBitVec + 16#64 - x.d.db).toNat / 8 = 4 * x.j + 2 := by
+  have hi2 : (s.regs.rdi.toBitVec + 16#64 - x.d.db).toNat = 8 * (4 * x.j + 2) := by
     rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hi12a : (s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat / 8 = 4 * x.j + 1 := by
+  have ha2 : RdOK (s.regs.rdi.toBitVec + 16#64) 4 := RdOK.within hDw (by rw [hi2]; omega)
+  have hi12 : (s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat = 8 * (4 * x.j + 1) + 4 := by
     rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hi12b : (s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat % 8 = 4 := by
-    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  simp only [hi2]
+  have ha12 : RdOK (s.regs.rdi.toBitVec + 12#64) 4 := RdOK.within hDw (by rw [hi12]; omega)
+  xstep 1
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 16 (4 * x.j + 2) (by xent) hi2 (by omega)) ha2)) WrM.reg32 ?_
+  xnorm
+  xstep 3
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (re_rd_hi (a := x.d.db) (ws := x.d.dw) 12 (4 * x.j + 1) (by xent) hi12 (by omega)) ha12)) WrM.reg32 ?_
+  xnorm
+  xstep 1
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by omega)) ha1)) WrM.reg32 ?_
+  xnorm
   xrun hk
   have hc0 : x.img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32
       (x.d.dw.getD (4 * x.j + 1) 0#64))).toNat + 4) 0#32 = 0#32 := by assumption
@@ -711,14 +740,9 @@ theorem r_sound {k : Nat} (hk : XInfixAt code k) (hQ : QuotSoundFact)
     (hkc := ⟨(by decide : (1 : Nat) ≠ 4), (by decide : (1 : Nat) ≠ 6), (by decide : (1 : Nat) ≠ 3)⟩)
     hsp hsaved h14 h15 hdf hkept hal hstk hst hacc0 ?_ ?_ ?_ ?_ ?_ hlps hname32 hty32 hnw0 hqa rfl ?_ ?_
     (fun st h => Or.inl h)
-  · show (BitVec.setWidth 64 (BitVec.setWidth 32
-      (x.d.dw.getD ((s.regs.rdi.toBitVec + 8#64 - x.d.db).toNat / 8) 0#64))).toNat = _
-    rw [hi1, hA, hnm]
-  · show x.d.bb + BitVec.setWidth 64 (BitVec.setWidth 32
-      (x.d.dw.getD ((s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat / 8) 0#64 >>>
-        (8 * ((s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat % 8)))) * 8#64 = _
-    rw [hi12a, hi12b]
-    show _ = x.d.bb + BitVec.ofNat 64 (8 * ((x.d.dw.getD (4 * x.j + 1) 0#64).toNat / 2 ^ 32))
+  · show (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 1) 0#64))).toNat = _
+    rw [hA, hnm]
+  · show x.d.bb + BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 1) 0#64 >>> 32)) * 8#64 = x.d.bb + BitVec.ofNat 64 (8 * ((x.d.dw.getD (4 * x.j + 1) 0#64).toNat / 2 ^ 32))
     congr 1
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,

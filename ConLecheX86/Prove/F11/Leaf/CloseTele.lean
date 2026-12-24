@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.LeafForm
-import ConLecheX86.Prove.F11.Leaf.CloseTeleCode
 import ConLecheX86.M4b.Positivity
 import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.Prove.F7.KArm
@@ -14,8 +13,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Pr
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 namespace ConLecheX86.Prove.F11.Leaf.CloseTele
-
-open ConLecheX86.Prove.F11.Leaf.CloseTeleCode (code)
 
 /-! ## The buffer's memory -/
 
@@ -81,13 +78,6 @@ theorem words32_region (a : BitVec 64) (ws : List (BitVec 32)) (hk : 4 * ws.leng
 theorem wpS_ent [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {P P' : SepProp} (he : P ⊢ P') (h : wpS p Q E s (SepProp.Satisfies P')) : wpS p Q E s (SepProp.Satisfies P) :=
   wpS_conseq (fun _ hm => SepProp.Satisfies.mono he hm) h
-
-theorem u32s_getD (hs : List Handle) (j : Nat) (hj : j < hs.length) :
-    (u32s hs).getD j 0#32 = BitVec.ofNat 32 hs[j] := by
-  simp [u32s, List.getD_eq_getElem?_getD, hj]
-
-theorem zx32 {h : Nat} (hh : h < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 h)).toNat = h := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
 
 /-! ## The model's runs at the tier -/
 

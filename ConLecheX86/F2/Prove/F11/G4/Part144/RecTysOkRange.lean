@@ -22,7 +22,6 @@ import ConLecheX86.F2.Prove.F11.G4.P2Spec
 import ConLecheX86.F2.Prove.F11.G4.P5Bridge
 import ConLecheX86.F2.Prove.F11.G4.P5Grt
 import ConLecheX86.F2.Prove.F11.G4.P5GrtEntry
-import ConLecheX86.F2.Prove.F11.G4.P5GrtMeets
 import ConLecheX86.F2.Prove.F11.G4.P5GrtModel
 import ConLecheX86.F2.Prove.F11.G4.P5GrtRuns
 import ConLecheX86.F2.Prove.F11.G4.P5GrtTailWIP
@@ -85,7 +84,7 @@ open ConLecheX86.Prove.F11.G4.P5 (RtoA rtoSig CvgRep RsMiRp GrtA grtSig)
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4
 open ConLecheX86.F2.Prove.F11.G4.Part144.Rto
 open ConLecheX86.F2.Prove.F11.G4.Part144.Rto.Loop (lbf_hlb live_bounds)
-open ConLecheX86.F2.Prove.F11.G4.P5.CodeRto (code code_eq_text b0 b1 b2 b3 b4 b5 b6)
+open ConLecheX86.F2.Prove.F11.G4.P5.CodeRto (code b0 b1 b2 b3 b4 b5 b6)
 open ConLecheX86.Prove.F11.G4T.MajorNfs (end_any')
 
 variable (T : TierI) [XHost]
@@ -181,7 +180,7 @@ theorem r_range {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
   have hcap := hrep1.1.wf.cap_le
   have hj : gf.gtw.toNat + 3 ≤ x1.img.us.length := by rw [htw]; exact hb2
   have hBr : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-    rw [hB15]; exact RdOK.of_wr hka1.1.2.1
+    rw [hB15]; exact hka1.1.2.1
   have hSC : StoreCells2 a.B a.S x1.img = StoreCells2 s.regs.r15.toBitVec a.S x1.img := by rw [hB15]
   simp only [ConLecheX86.F2.Prove.F7.KCells]
   rw [hSC]

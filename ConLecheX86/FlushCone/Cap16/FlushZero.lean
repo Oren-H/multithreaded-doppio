@@ -1,4 +1,5 @@
-import ConLecheX86.FlushCone.Cap16.FlushZeroLaws
+import ConLecheX86.FlushCone.Cap16.PromoteInst
+import ConLecheX86.Prove.Cap16.ZeroSide.DefsJ
 import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.Prove.F9.FlushInstComp
 
@@ -13,7 +14,7 @@ open ConLecheX86.Cap16.BvarSweep (BvarView)
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer DG)
 open ConLecheX86.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.Compose.OuterCap (theOuterCM)
-open ConLecheX86.Prove.F9.FlushInst (KeepW TiledW TiledW4 capViewCM tiles_of_node_below)
+open ConLecheX86.Prove.F9.FlushInst (KeepW TiledW capViewCM)
 open ConLecheX86.Prove.F9.ClCheckCap (FlSemW InvW envW)
 
 namespace ConLecheX86.Prove.Cap16.PartZero

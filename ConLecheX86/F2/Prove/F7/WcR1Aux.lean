@@ -48,42 +48,42 @@ def cutsS (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R
     | .peel σ x φ m P cur ws tb i => fun s => ∃ f,
         Com W K n f y t σ x φ P (pk t P - BitVec.ofNat 64 (bufSz ws.length))
           (peelRest L y.fe y.e (K y.fe f y.e) y.a.d y.a.f m P cur tb (hs ws) i) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ LiveE σ.store cur ∧ φ ≤ m ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ φ ≤ m ∧
         s.regs.rdi.toBitVec.toNat = tb ∧ s.regs.rsi.toBitVec.toNat = i ∧ s.regs.rcx.toBitVec.toNat = ws.length ∧
         s.regs.r13.toBitVec = pk t P - BitVec.ofNat 64 (bufSz ws.length) ∧ 1 ≤ i ∧ i ≤ ws.length ∧
-        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat)
+        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧ ShutL σ.store cur ws
     | .peel_l σ x φ m P cur ws tb i => fun s => ∃ f,
         Com W K n f y t σ x φ P (pk t P - BitVec.ofNat 64 (bufSz ws.length))
           (peelRest L y.fe y.e (K y.fe f y.e) y.a.d y.a.f m P cur tb (hs ws) i) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ LiveE σ.store cur ∧ φ ≤ m ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ φ ≤ m ∧
         s.regs.rdi.toBitVec.toNat = tb ∧ s.regs.rsi.toBitVec.toNat = i ∧ s.regs.rcx.toBitVec.toNat = ws.length ∧
         s.regs.r13.toBitVec = pk t P - BitVec.ofNat 64 (bufSz ws.length) ∧ 1 ≤ i ∧ i < ws.length ∧
-        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧ ∃ ty bd, σ.store.viewE? tb = some (.lam ty bd)
+        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧ ShutL σ.store cur ws ∧ ∃ ty bd, σ.store.viewE? tb = some (.lam ty bd)
     | .pend σ x φ m P cur ws tb i => fun s => ∃ f,
         Com W K n f y t σ x φ P (pk t P - BitVec.ofNat 64 (bufSz ws.length))
           (peelRest L y.fe y.e (K y.fe f y.e) y.a.d y.a.f m P cur tb (hs ws) i) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ LiveE σ.store cur ∧ φ ≤ m ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ φ ≤ m ∧
         s.regs.rdi.toBitVec.toNat = tb ∧ s.regs.rsi.toBitVec.toNat = i ∧ s.regs.rcx.toBitVec.toNat = ws.length ∧
         s.regs.r13.toBitVec = pk t P - BitVec.ofNat 64 (bufSz ws.length) ∧ 1 ≤ i ∧ i ≤ ws.length ∧
-        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧
+        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧ ShutL σ.store cur ws ∧
         (i = ws.length ∨ (i < ws.length ∧ ∃ tv, σ.store.viewE? tb = some tv ∧ (∀ ty bd, tv ≠ .lam ty bd)))
     | .nl σ x φ m P cur ws v => fun s => ∃ f,
         Com W K n f y t σ x φ P (pk t P - BitVec.ofNat 64 (bufSz ws.length))
           (nlRest L y.fe y.e (K y.fe f y.e) y.a.d y.a.f m P cur v (hs ws)) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ LiveE σ.store cur ∧ φ ≤ m ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ φ ≤ m ∧
         s.regs.rdi.toBitVec.toNat = v ∧ s.regs.r13.toBitVec = pk t P - BitVec.ofNat 64 (bufSz ws.length) ∧
         1 ≤ ws.length ∧ LiveE σ.store v ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧
         ∃ vv, σ.store.viewE? v = some vv ∧ (∀ ty bd, vv ≠ .lam ty bd)
     | .contk σ x φ m P cur r => fun s => ∃ f,
-        Com W K n f y t σ x φ P (pk t P) (ML W K L f y m (pushKey (!y.a.f) cur P) r) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.rax.toBitVec.toNat = r ∧ LiveE σ.store cur ∧ LiveE σ.store r ∧
+        Com W K n f y t σ x φ P (pk t P) (NL W K L f y m (pushKey (!y.a.f) cur P) r) s ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.rax.toBitVec.toNat = r ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ LiveE σ.store r ∧
         φ ≤ m
     | .donek σ x φ P cur r => fun s => ∃ f,
         Com W K n f y t σ x φ P (pk t P) (finH L y.fe y.e y.a.f (pushKey (!y.a.f && !(r == cur)) cur P) r) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.rax.toBitVec.toNat = r ∧ LiveE σ.store cur ∧ LiveE σ.store r
+        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.rax.toBitVec.toNat = r ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ LiveE σ.store r
     | .donep σ x φ P cur r => fun s => ∃ f,
         Com W K n f y t σ x φ P (pk t P) (finH L y.fe y.e y.a.f (cur :: P) r) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.r13.toBitVec.toNat = r ∧ LiveE σ.store cur ∧ LiveE σ.store r ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.r13.toBitVec.toNat = r ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ LiveE σ.store r ∧
         y.a.f = false
     | .proj σ x φ m P cur => fun s => ∃ f, Com W K n f y t σ x φ P (pk t P) (ML W K L f y (m + 1) P cur) s ∧
         s.regs.rbx.toBitVec.toNat = cur ∧ φ ≤ m ∧ ∃ sn i pe, σ.store.viewE? cur = some (.proj sn i pe)
@@ -99,21 +99,21 @@ def cutsS (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R
     | .peel _ x φ _ P _ ws _ _ | .peel_l _ x φ _ P _ ws _ _ | .pend _ x φ _ P _ ws _ _ =>
       fun _ => SepProp.Satisfies (∃∗ l : Loc,
         ⌜l.w16.toNat = ws.length ∧ l.w24.toNat = bufSz ws.length⌝ ∗
-        (Fr ra t y.a.d y.a.f l P ∗ Buf (pk t P - BitVec.ofNat 64 (bufSz ws.length)) ws (bufSz ws.length) ∗
+        (Fr L.r ra t y.a.d y.a.f l P ∗ Buf (pk t P - BitVec.ofNat 64 (bufSz ws.length)) ws (bufSz ws.length) ∗
           (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
             memRegion y.lo ((pk t P - BitVec.ofNat 64 (bufSz ws.length)).toNat - y.lo.toNat)) ∗ R))
     | .nl _ x φ _ P _ ws v => fun _ => SepProp.Satisfies (∃∗ l : Loc,
         ⌜l.w16.toNat = ws.length ∧ l.w24.toNat = bufSz ws.length ∧ l.w32.toNat = v⌝ ∗
-        (Fr ra t y.a.d y.a.f l P ∗ Buf (pk t P - BitVec.ofNat 64 (bufSz ws.length)) ws (bufSz ws.length) ∗
+        (Fr L.r ra t y.a.d y.a.f l P ∗ Buf (pk t P - BitVec.ofNat 64 (bufSz ws.length)) ws (bufSz ws.length) ∗
           (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
             memRegion y.lo ((pk t P - BitVec.ofNat 64 (bufSz ws.length)).toNat - y.lo.toNat)) ∗ R))
     | .ns _ x φ _ P _ k h => fun _ => SepProp.Satisfies (∃∗ l : Loc, ⌜l.w16.toNat = k ∧ l.w32.toNat = h⌝ ∗
-        (Fr ra t y.a.d y.a.f l P ∗ (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
+        (Fr L.r ra t y.a.d y.a.f l P ∗ (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
           memRegion y.lo ((pk t P).toNat - y.lo.toNat)) ∗ R))
     | .loop _ x φ _ P _ | .app _ x φ _ P _ | .contk _ x φ _ P _ _ | .donek _ x φ P _ _ | .donep _ x φ P _ _
     | .proj _ x φ _ P _ | .lett _ x φ _ P _ | .finish _ x φ P _ | .store _ x φ P _ => fun _ =>
         SepProp.Satisfies (∃∗ l : Loc,
-          Fr ra t y.a.d y.a.f l P ∗ (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
+          Fr L.r ra t y.a.d y.a.f l P ∗ (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
             memRegion y.lo ((pk t P).toNat - y.lo.toNat)) ∗ R)
   meas
     | .entry => fun _ => 2 ^ 200

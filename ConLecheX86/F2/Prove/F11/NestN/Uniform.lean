@@ -50,7 +50,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.NestN
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.Nest (NctxFix NsRO)
-open ConLecheX86.F2.Prove.F11.NestN.UniCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.NestN.UniCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 namespace Uni
@@ -294,10 +294,10 @@ syntax "udrop " term : tactic
 macro_rules
   | `(tactic| udrop $h) => `(tactic|
       (have h0 := $h
-       repeat (first | exact h0 | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
+       repeat (first | with_reducible exact h0 | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 theorem ext_trans {a b c : ConLecheX86.Model.Store} (h1 : a.Ext b) (h2 : b.Ext c) : a.Ext c :=
-  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap⟩
+  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap, h2.ctx.trans h1.ctx⟩
 
 /-- `cmpq %r8, %rdx; cmova %r8, %rdx`: the smaller of the two. -/
 theorem min_sel {x y : BitVec 64} : (if x.ult y = true then x else y).toNat = min y.toNat x.toNat := by

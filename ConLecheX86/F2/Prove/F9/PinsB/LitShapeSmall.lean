@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.PinsB.LitShapeCode
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -66,6 +65,24 @@ theorem ls_ret {x : SArgs} {R : SepProp} {ra : Int64} {t st : MachineData} {b : 
 
 /-! ## The regions -/
 
+/-- The word `c(%r14)` as the entry `i` of the handle table. -/
+theorem hs_rd {P F : SepProp} {S : BitVec 64} {hs : List (BitVec 32)} (c i : Nat)
+    (h : P ⊢ (X86WP.Heap.pointsToWords32 (S + 8192#64) hs) ∗ F) (hi : i < hs.length) (hc : c = 8192 + 4 * i)
+    (hc2 : c < 2 ^ 32) : MemRd (Satisfies P) (S + BitVec.ofNat 64 c) .W32 (hs.getD i 0#32) := by
+  have := X86WP.Heap.MemRd.of_words32_in (ea := S + BitVec.ofNat 64 c) (off := 4 * i) h
+    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
+  rwa [show 4 * i / 4 = i by omega] at this
+
+/-- The access check of `hs_rd`. -/
+theorem hs_acc {S : BitVec 64} {n : Nat} (c i : Nat) (h : RdOK (S + 8192#64) (4 * n)) (hi : i < n)
+    (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) : RdOK (S + BitVec.ofNat 64 c) 4 :=
+  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+
+/-- A load and its access, stated before a jump to the block that makes it. -/
+theorem exitS_rd {E : Int64 → MachineData → Prop} {l : Int64} {s : MachineData} {P : SepProp} {a : BitVec 64} {w : Width} {v : w.type}
+    {n : Nat} (h : MemRd (Satisfies P) a w v) (hacc : RdOK a n)
+    (k : MemRd (Satisfies P) a w v → RdOK a n → ExitS E l s (Satisfies P)) : ExitS E l s (Satisfies P) := k h hacc
+
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 8000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : SArgs) (R : SepProp) (ra : Int64) (t : MachineData) :
@@ -84,7 +101,149 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : SArgs) (R : SepProp) (ra :
     rw [hsi]; have h := hrd.sub 0 4 (by omega); simpa using h
   rw [← h14, ← h15]
   clear hsa hps hsi h14 h15
-  xrun hk
+  xstep 2
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8204 3 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8204 3 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8208 4 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8208 4 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8212 5 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8212 5 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8256 16 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8256 16 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8592 100 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8592 100 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8264 18 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8264 18 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8268 19 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8268 19 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8272 20 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8272 20 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8568 94 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8568 94 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8572 95 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8572 95 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8576 96 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8576 96 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8580 97 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8580 97 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8584 98 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8584 98 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8588 99 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8588 99 hhacc (by omega) rfl (by omega)))) ?_
+  xnorm
+  xstep 1
+  rotate_left
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8484 73 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8484 73 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8468 69 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8468 69 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8488 74 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8488 74 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8484 73 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8484 73 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 15008 1704 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 15008 1704 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8500 77 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8500 77 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8504 78 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8504 78 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8508 79 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8508 79 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8484 73 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8484 73 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 14976 1696 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 14976 1696 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8500 77 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8500 77 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 14980 1697 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 14980 1697 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 8484 73 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 8484 73 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
+  refine exitS_rd (hs_rd (hs := x.hs) (S := s.regs.r14.toBitVec) 14984 1698 (by xent) (by rw [hlen]; omega) rfl (by omega))
+    (hs_acc 14984 1698 hhacc (by omega) rfl (by omega)) (fun _ _ => ?_)
+  focus xrun hk
+  rotate_left
   all_goals
     have hb0 := hbase
     obtain ⟨hsp, hsaved, hdf, hkept, -, ⟨h14, h15, ⟨hdi, hsi, -⟩, ⟨hn32, -, -⟩, hps, -⟩, -⟩ := hb0
@@ -268,12 +427,5 @@ theorem small_meets_code {k : Nat} (hk : XInfixAt code k)
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .k0 => r_k0 hk x R ra t | .k1 => r_k1 hk hE x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`lit_shape_ok`, the pinned text**, placed anywhere: it meets `litShapeSC`, given `pin_eqe`'s read-only
-contract. -/
-theorem lit_shape_ok_meetsS {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lit_shape_ok k)
-    (hE : ConLecheX86.F2.Prove.F9.PinEq.RO.eqeC.Meets 0 (Kraken.Labels.label! "pin_eqe")) :
-    litShapeSC.Meets 0 (Kraken.Labels.label! "lit_shape_ok") :=
-  small_meets_code (code_eq_text ▸ hk) hE
 
 end ConLecheX86.F2.Prove.F9.PinsB.LitShape.Small

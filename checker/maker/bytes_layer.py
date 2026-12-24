@@ -1,24 +1,24 @@
 """bytes_layer.py: a linked binary as Lean data, for the theorem about its bytes.
 
 Reads the configuration checker/bin/LAYER.json (the binary, its sha256, the Lean names of the two texts it was linked
-from) and the binary, and writes the folder Leap/Bytes/Binary/:
+from) and the binary, and writes the folder Doppio/Bytes/Binary/:
 
   Rows<k>.lean     every byte of the file: 1024 bytes to a number (the first byte the lowest), 64 numbers to a row
-  Data.lean        `Leap.binary`, the file as one value of `Leap.File`; its four sections as views of it; the test that
+  Data.lean        `Doppio.binary`, the file as one value of `Doppio.File`; its four sections as views of it; the test that
                    every number is a number of 1024 bytes
   Texts.lean       the names that the proofs use for the two texts: `checkerCode`, `checkerRodata`, `startCode`,
                    `startTables`
   Symbols.lean     the file's symbol table: a name as a number, its address, as a search tree; and the labels it gives
   Routines.lean    where the six system-call routines begin in `.text`
-  Headers.lean     `Leap.binary_headers`: what the file says of itself, header field by header field
-  Sha.lean         `Leap.binary_sha256`: the SHA-256 of the bytes written here, computed by Lean's kernel
-  Layer.lean       `Leap.binaryLayer`: that the binary holds the start code, the routines and the checker's text, each
-                   where its program headers say (`Leap.Layer`, Leap/Headline/Layer.lean)
+  Headers.lean     `Doppio.binary_headers`: what the file says of itself, header field by header field
+  Sha.lean         `Doppio.binary_sha256`: the SHA-256 of the bytes written here, computed by Lean's kernel
+  Layer.lean       `Doppio.binaryLayer`: that the binary holds the start code, the routines and the checker's text, each
+                   where its program headers say (`Doppio.Layer`, Doppio/Headline/Layer.lean)
 
-Leap/Bytes/Binary/Parts/, on which Layer.lean stands, is written by checker/maker/bytes_parts.lean, which needs the
+Doppio/Bytes/Binary/Parts/, on which Layer.lean stands, is written by checker/maker/bytes_parts.lean, which needs the
 other files built. checker/bytes-layer.sh runs everything in order.
 
-Nothing this script writes is trusted. The bytes: the theorem `Leap.binary_sha256` has Lean's kernel compute the SHA-256
+Nothing this script writes is trusted. The bytes: the theorem `Doppio.binary_sha256` has Lean's kernel compute the SHA-256
 of the bytes written here, and a reader compares that number with what `sha256sum` prints for the file. The
 sections, the symbols and the offsets: the theorems about them are false when one of them is wrong.
 
@@ -39,12 +39,12 @@ import sha_witness  # noqa: E402
 
 TOP = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 CONFIG = "checker/bin/LAYER.json"
-OUT = "Leap/Bytes/Binary"
-CHUNK = 1024          # bytes to a number (Leap.File)
-CHUNKS = 64           # numbers to a row (Leap.File)
+OUT = "Doppio/Bytes/Binary"
+CHUNK = 1024          # bytes to a number (Doppio.File)
+CHUNKS = 64           # numbers to a row (Doppio.File)
 ROW_FILES = 6         # Lean files for the rows, about 1 MB each: a fixed number, so that no file is left over
 SHA_PART = 1536       # chunks to a theorem about the SHA-256, at most: a checker keeps every number of a theorem until it is
-                      # done, and Leap has room for a theorem that needs less than a quarter of its working memory
+                      # done, and Doppio has room for a theorem that needs less than a quarter of its working memory
 LEAVES = 63           # symbols to a definition of the search tree
 # the sections: (section, Lean name, flags of its segment)
 SECTIONS = ((".text", "startText", 5), (".rodata", "startRodata", 4),
@@ -81,17 +81,17 @@ def data_files(data, sha, secs, conf):
         mods.append(name)
         t = [head("The bytes of the binary: file %d of %d" % (f + 1, ROW_FILES),
                   "The bytes of `%s` from the offset %d on, %d to a number, the first byte the lowest."
-                  % (conf["binary"], k * CHUNKS * CHUNK, CHUNK), [], "Leap.Bytes.Binary")]
+                  % (conf["binary"], k * CHUNKS * CHUNK, CHUNK), [], "Doppio.Bytes.Binary")]
         for j, row in enumerate(rows[k:k + per]):
             t.append("def row%d : List Nat := [\n  " % (k + j) + ",\n  ".join(row) + "]\n\n")
-        t.append("end Leap.Bytes.Binary\n")
+        t.append("end Doppio.Bytes.Binary\n")
         out[name + ".lean"] = "".join(t)
     names = ["Bytes.Binary.row%d" % k for k in range(len(rows))]
     t = [head("The binary as one file, and its sections",
-              "`Leap.binary` holds the %d bytes of `%s`,\nsha256 `%s`\n"
-              "(the theorem `Leap.binary_sha256` says so). The four sections are the four loaded segments of its program headers."
+              "`Doppio.binary` holds the %d bytes of `%s`,\nsha256 `%s`\n"
+              "(the theorem `Doppio.binary_sha256` says so). The four sections are the four loaded segments of its program headers."
               % (len(data), conf["binary"], sha),
-              ["Leap.Bytes.Section"] + ["Leap.Bytes.Binary." + m for m in mods], "Leap"),
+              ["Doppio.Bytes.Section"] + ["Doppio.Bytes.Binary." + m for m in mods], "Doppio"),
          "/-- **The checker's binary**: every byte of the file. -/\n",
          "def binary : File where\n  size := %d\n  rows := [\n    " % len(data),
          ",\n    ".join(", ".join(names[i:i + 5]) for i in range(0, len(names), 5)), "]\n\n",
@@ -104,7 +104,7 @@ def data_files(data, sha, secs, conf):
                  % (sec, s.size, s.addr, s.offset, lean, flags, s.offset, s.addr, s.size, s.size, sec, lean, lean))
     t.append("/-- Every number of the file is a number of 1024 bytes. -/\n"
              "theorem binary_wf : binary.WF := File.wf_of_ok (by decide +kernel)\n\n"
-             "end Bytes.Binary\n\nend Leap\n")
+             "end Bytes.Binary\n\nend Doppio\n")
     out["Data.lean"] = "".join(t)
     return out
 
@@ -113,14 +113,14 @@ def texts_file(conf):
     c, s = conf["checker"], conf["start"]
     t = [head("The two texts that the binary was linked from",
               "The names under which the proofs about the bytes know the checker's text and the start code.",
-              ["Kraken.X64.Syntax"] + c["modules"][:1] + s["modules"][:1], "Leap.Bytes.Binary"),
+              ["Kraken.X64.Syntax"] + c["modules"][:1] + s["modules"][:1], "Doppio.Bytes.Binary"),
          "open Kraken.X64\n\n"]
     for name, what, prog in (("checkerCode", "The checker's code", c["program"] + ".code"),
                              ("checkerRodata", "The checker's tables", c["program"] + ".rodata"),
                              ("startCode", "The start code", s["program"] + ".code"),
                              ("startTables", "The tables of the start code", s["program"] + ".rodata")):
         t.append("/-- %s. -/\nnoncomputable abbrev %s : Program := %s\n\n" % (what, name, prog))
-    t.append("end Leap.Bytes.Binary\n")
+    t.append("end Doppio.Bytes.Binary\n")
     return "".join(t)
 
 
@@ -152,13 +152,13 @@ def symbols_file(elf, secs):
     whole = tree(0, len(syms), True)
     t = [head("The symbols of the binary, and the labels they give",
               "`symbols`: the %d symbols of the four sections in the file's symbol table, a search tree over the names as\n"
-              "numbers (`Leap.Bytes.nameKey`). No theorem rests on its being right: `Holds` asks of every label that its\n"
-              "address here is the address the layout reaches." % len(syms), ["Leap.Bytes.Labels"], "Leap.Bytes.Binary")]
+              "numbers (`Doppio.Bytes.nameKey`). No theorem rests on its being right: `Holds` asks of every label that its\n"
+              "address here is the address the layout reaches." % len(syms), ["Doppio.Bytes.Labels"], "Doppio.Bytes.Binary")]
     for k, p in enumerate(parts):
         t.append("def symbols%d : SymbolTree :=\n  %s\n\n" % (k, p))
     t.append("def symbols : SymbolTree :=\n  %s\n\n" % whole)
     t.append("/-- **The labels of the binary**: a label is the symbol of its name. -/\n"
-             "abbrev labels : Kraken.Labels := ⟨symbols.address⟩\n\nend Leap.Bytes.Binary\n")
+             "abbrev labels : Kraken.Labels := ⟨symbols.address⟩\n\nend Doppio.Bytes.Binary\n")
     return "".join(t), len(syms)
 
 
@@ -169,17 +169,17 @@ def routines_file(elf, secs):
         raise Refusal("the first routine is " + first[1])
     return (head("Where the six system-call routines begin",
                  "The routines of `checker/start/os.s` follow the start code in the section `.text`.",
-                 [], "Leap.Bytes.Binary") +
+                 [], "Doppio.Bytes.Binary") +
             "/-- The offset at which the start code ends and the first routine begins. -/\n"
-            "def osStart : Nat := %d\n\nend Leap.Bytes.Binary\n" % (first[0] - secs[0].addr))
+            "def osStart : Nat := %d\n\nend Doppio.Bytes.Binary\n" % (first[0] - secs[0].addr))
 
 
 def headers_file(elf, conf):
     rows = ",\n        ".join("⟨0x%x, %d, 0x%x, 0x%x, %d, %d⟩" % tuple(g[k] for k in ("type", "flags", "offset", "vaddr", "filesz", "memsz"))
                              for g in elf.segments)
     return head("What the file says of itself",
-                "The header of `%s` and its program headers, read from the bytes of `Leap.binary`." % conf["binary"],
-                ["Leap.Bytes.Binary.Data"], "Leap") + """/-- **The headers of the binary.** It is a 64-bit little-endian ELF file (the first four bytes, the class 2, the data
+                "The header of `%s` and its program headers, read from the bytes of `Doppio.binary`." % conf["binary"],
+                ["Doppio.Bytes.Binary.Data"], "Doppio") + """/-- **The headers of the binary.** It is a 64-bit little-endian ELF file (the first four bytes, the class 2, the data
 encoding 1); an executable with fixed addresses (`e_type` 2) for x86-64 (`e_machine` 62); its first instruction is at
 `0x%x`; and it has these segments: type, flags (1 execute, 2 write, 4 read), offset in the file, address, bytes in the file,
 bytes in memory. No segment has the type 3 (an interpreter), and no loaded segment may be written to. -/
@@ -189,7 +189,7 @@ theorem binary_headers :
         %s] := by
   decide +kernel
 
-end Leap
+end Doppio
 """ % (elf.e_entry, elf.e_entry, rows)
 
 
@@ -215,26 +215,26 @@ theorem binary_sha256_part%d :
             q, q + m, "\n      " if k > 1 else " ", chain, k)
     return head("The SHA-256 of the binary",
                 "The witnesses are the hash value after each 1024 bytes of `%s`, with which Lean's kernel checks all of them side\n"
-                "by side (`Leap/Bytes/Sha256Fast.lean`), in %s. The statement of `Leap.binary_sha256` rests on the\n"
-                "definition of SHA-256 (`Leap/Bytes/Sha256.lean`) alone."
+                "by side (`Doppio/Bytes/Sha256Fast.lean`), in %s. The statement of `Doppio.binary_sha256` rests on the\n"
+                "definition of SHA-256 (`Doppio/Bytes/Sha256.lean`) alone."
                 % (conf["binary"], {1: "one part", 2: "two halves"}.get(len(runs), "%d parts" % len(runs))),
-                ["Leap.Bytes.FileSha", "Leap.Bytes.Binary.Data"], "Leap") + (
-        "namespace Bytes.Binary\n\n" + lean + "end Bytes.Binary\n\nopen Leap.Bytes\n\n" + parts + """/-- **The SHA-256 of the bytes of `Leap.binary`** is the number that `sha256sum %s` prints. -/
+                ["Doppio.Bytes.FileSha", "Doppio.Bytes.Binary.Data"], "Doppio") + (
+        "namespace Bytes.Binary\n\n" + lean + "end Bytes.Binary\n\nopen Doppio.Bytes\n\n" + parts + """/-- **The SHA-256 of the bytes of `Doppio.binary`** is the number that `sha256sum %s` prints. -/
 theorem binary_sha256 : binary.sha256 = 0x%s :=
   File.sha256_of_parts
     %s
     (by decide +kernel)
 
-end Leap
+end Doppio
 """ % (conf["binary"], sha, chain))
 
 
 def layer_file(conf):
     return head("The binary holds the two texts",
-                "`Leap.binaryLayer`: what the proof of the theorem takes of the binary (`Leap/Headline/Layer.lean`). Every field is\n"
-                "checked by Lean's kernel by evaluation on the bytes of `Leap.binary`.",
-                ["Leap.Headline.Layer", "Leap.Bytes.Binary.Parts.All"], "Leap",
-                conf["checker"]["modules"] + conf["start"]["modules"]) + '''open Leap.Bytes Leap.Bytes.Binary
+                "`Doppio.binaryLayer`: what the proof of the theorem takes of the binary (`Doppio/Headline/Layer.lean`). Every field is\n"
+                "checked by Lean's kernel by evaluation on the bytes of `Doppio.binary`.",
+                ["Doppio.Headline.Layer", "Doppio.Bytes.Binary.Parts.All"], "Doppio",
+                conf["checker"]["modules"] + conf["start"]["modules"]) + '''open Doppio.Bytes Doppio.Bytes.Binary
 
 /-- The six routines of `checker/start/os.s` are in `.text` after the start code. -/
 theorem binary_routines : Holds labels startText osStart osPart startTextSegment.filesz :=
@@ -265,7 +265,7 @@ def binaryLayer : Layer binary checkerCode checkerRodata where
   code_dirs := List.all_eq_true.mpr checkerCode_laid.dirs
   ro_dirs := List.all_eq_true.mpr checkerRodata_laid.dirs
 
-end Leap
+end Doppio
 '''
 
 

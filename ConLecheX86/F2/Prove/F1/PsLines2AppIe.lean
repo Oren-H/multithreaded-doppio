@@ -22,7 +22,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 variable {V : Tables2} {W : RestView} [XHost]
 
 /-- The addresses behind the function's id: `rdx + r10 + c` is `n + c - 8` bytes behind it. -/
-theorem AHit_adr {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)} {t : MachineData}
+theorem AHit_adr {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)} {t : MachineData}
     {j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {P : List UInt8} {s : MachineData} {n : Nat} (hF : Ln LG room dc x t j p q g P s)
     (hn3 : 3 ≤ n) (hn9 : n ≤ 9) (hoff : g.off = BitVec.ofInt 32 ((n : Int) - 8))
     (hdx : s.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + P.length)) :
@@ -73,7 +73,7 @@ theorem PredSt.live_of {N : Nat} {r12 r13 : BitVec 64} {g : Rd} (h : PredSt N r1
     exact ⟨m, h3, h9, e1, e2, h1, h2, h4, hdig, fun _ => hh.2.2.2.1, h5, h6⟩
 
 /-- A hit of the two compares: the due id with its digits, and the longer prefix. -/
-theorem AIe.hit {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)} {t : MachineData}
+theorem AIe.hit {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)} {t : MachineData}
     {j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {P : List UInt8} {a f : Nat} {s : MachineData} (h : AIe LG room dc x t j p q g P a f s)
     {n : Nat} {d1 : BitVec 8} (hn3 : 3 ≤ n) (hn9 : n ≤ 9) (hoff : g.off = BitVec.ofInt 32 ((n : Int) - 8)) (hie : g.ie = ieW d1)
     (hsound : ∀ (L : List (BitVec 8)) (o : Nat) (_ : 5 ≤ o) (hL : o + 9 ≤ L.length),
@@ -135,32 +135,32 @@ theorem win_drop2 {Z : List UInt8} {o : Nat} {c1 c2 : List UInt8} (h : Win Z o (
   exact h'
 
 /-- The state at other registers, the lists' table freed of its premise. -/
-theorem LoopCore.toRoom {LG' : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LoopCore.toRoom {LG' : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s s' : MachineData} {C : Prop} {p' : PState}
-    (h : LoopCore (fun _ t v n => C → LG' p' t v n) room dc x t k p q g s) (hc : C)
+    (h : LoopCore (fun _ T t v n k => C → LG' p' T t v n k) room dc x t k p q g s) (hc : C)
     (hrsp : s'.regs.rsp = s.regs.rsp) (h14 : s'.regs.r14 = s.regs.r14) (h15 : s'.regs.r15 = s.regs.r15) (hdf : s'.df = s.df) (hk : Kept s s')
     (hbp : s'.regs.rbp = s.regs.rbp) : LoopCore (fun _ => LG' p') room dc x t k p q g s' := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20⟩ := h
   exact ⟨by rw [hrsp]; exact a1, by rw [hrsp]; exact a2, h14.trans a3, h15.trans a4, hdf.trans a5, Kept.trans' a6 hk, by rw [hbp]; exact a7,
     a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19,
-    ⟨a20.name, a20.pnam, a20.num, a20.nam, a20.lst.mono (fun _ _ _ hg => hg hc), a20.lim, a20.bare⟩⟩
+    ⟨a20.name, a20.pnam, a20.num, a20.nam, a20.lst.mono (fun _ _ _ _ hg => hg hc), a20.lim, a20.bare⟩⟩
 
 /-- The state with another counter. -/
-theorem LoopCore.setCnt {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LoopCore.setCnt {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s : MachineData}
     (h : LoopCore LG room dc x t k p q g s) (c : BitVec 64) : LoopCore LG room dc x t k p q { g with cnt := c } s := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20⟩ := h
   exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, ⟨a20.name, a20.pnam, a20.num, a20.nam, a20.lst, a20.lim, a20.bare⟩⟩
 
 set_option maxHeartbeats 4000000 in
-theorem ai_ie {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem ai_ie {k : Nat} (hk : XInfixAt code k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) {T : MachineState → Prop} (hold : OldH LG room dc x R ra t j p q T) (hrun : RunMadeH LG room dc x R ra t j p q T)
     (hV : TablesKeep2 V) (hLG : LGKeep LG) (g : Rd) (P : List UInt8) (a f : Nat) :
     (aicuts LG room dc x R ra t j p q).Region (fun st => Runs st.pc st.data T) (.ie g P a f) := by
   xenter hk
   have hI0 : AIe LG room dc x t j p q g P a f s := hpre
-  obtain ⟨hF, hT, hv1, hv3, hsi, hdi, hdx⟩ := hpre
+  obtain ⟨hF, hT, hv1, hv3, hsi, hdi, hcv, hdx⟩ := hpre
   obtain ⟨n, d1, d2, hn3, hn9, hoff, hie, hfn, hsound⟩ := hF.regs.2.2.2.sound
   have hrm := hF.inb (c := 64) (by omega)
   have r0 : X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec)) s.regs.rdx.toBitVec .W64 (win x.L (off x.ls j + P.length)) :=
@@ -180,14 +180,14 @@ theorem ai_ie {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → Bi
       AHit LG room dc x t j p q g P a f n s' := by
     intro h1 h2 s' hF' e1 e2 e3
     obtain ⟨⟨_, b1, b2, b3, b4⟩, -⟩ := hI0.hit hn3 hn9 hoff hie hsound h1 h2
-    exact ⟨⟨hF', hT, hv1, hv3, by rw [e1]; exact hsi, by rw [e2]; exact hdi, by rw [e3]; exact hdx⟩, b1, b2, b3, b4⟩
+    exact ⟨⟨hF', hT, hv1, hv3, by rw [e1]; exact hsi, by rw [e2]; exact hdi, hcv, by rw [e3]; exact hdx⟩, b1, b2, b3, b4⟩
   xstep 5
   · xcut (.ieread g P a f)
-    · exact ⟨hF.same, hT, hv1, hv3, hsi, hdi, hdx⟩
+    · exact ⟨hF.same, hT, hv1, hv3, hsi, hdi, hcv, hdx⟩
     · exact hm
   xstep 4
   · xcut (.ieread g P a f)
-    · exact ⟨hF.same, hT, hv1, hv3, hsi, hdi, hdx⟩
+    · exact ⟨hF.same, hT, hv1, hv3, hsi, hdi, hcv, hdx⟩
     · exact hm
   ·
     xcut (.fin g P a f n)
@@ -245,7 +245,7 @@ theorem ai_ie {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → Bi
       rw [hPI, hoffn, hl, show (kEnd1 ++ [(10 : UInt8)]).length = 2 from rfl]; omega
     rw [e] at h
     exact h
-  have hcn1 : CntOK x.ls (j + 1) (q.img.top + 3) q.img.limit (q.img.tapp.limit - q.img.tapp.count - 1) (q.ids.ne + 1) q.ids.cap (g.cnt - 1#64) :=
+  have hcn1 : CntOK x.ls (j + 1) (q.img.top + 3) q.img.limit (q.img.tapp.limit - q.img.tapp.count - 1) (q.ids.ne + 1) (min q.ids.cap q.ids.xl) (g.cnt - 1#64) :=
     CntOK.sub 1 hcn hL64 hF.lt (by omega) (fun _ => ⟨by omega, rfl, by omega, by omega, Nat.le_refl _⟩)
   have hsa : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec q.img := by rw [h14, h15]; exact hacc.1
   have hSt := hsa.state
@@ -257,7 +257,7 @@ theorem ai_ie {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → Bi
       RunF LG room dc x t j p q { g with cnt := g.cnt - 1#64 } a f s' := by
     intro s' hC e1 e2 e3 e4 e5
     exact { core := hC.setCnt _, mid := by rw [e1]; exact hF.regs.2.2.2.mid, live := by rw [e1]; exact hlive, r10 := by rw [e2]; exact hF.r10, lt := hF.lt, step := fun _ => hst,
-            next := hnext, win := hwn, a_lt := hv1, f_lt := hv3, rsi := by rw [e3]; exact hsi, rdi := by rw [e4]; exact hdi, rbx := e5
+            next := hnext, win := hwn, a_lt := hv1, f_lt := hv3, rsi := by rw [e3]; exact hsi, rdi := by rw [e4]; exact hdi, cov := hcv, rbx := e5
             arena := by omega, slot := by omega, id := by omega, cnt := hcn1 }
   clear hS hS7 hS15 k1 k2 k0 hsound hit'
   refine X86WP.wpS_conseq (M' := Satisfies (StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec q.img ∗
@@ -327,7 +327,9 @@ theorem ai_ie {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → Bi
       rw [← e11] at h; exact h
     xrun hk stops ["ps_lines__run_made"]
     refine exit_end fun m hm => hrun { g with cnt := g.cnt - 1#64 } (.app f a) q.img.top _ ⟨newImg2 q.img p.exprs[f] p.exprs[a] w, q.vi, q.ids, q.wi⟩ _
-      (hcore'.toRoom hroomid e3 e8 e9 e10 hkp e4) hM hroomid hnext hwn ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      (hcore'.toRoom hroomid e3 e8 e9 e10 hkp e4) hM
+      (mcov_app hio.st.wf (hio.exDec _ (Array.getElem_mem hv3)) (hio.exDec _ (Array.getElem_mem hv1)) hmk (by rw [← hio.ex.cell f hv3]; exact hcv.2)
+        (by rw [← hio.ex.cell a hv1]; exact hcv.1)) hroomid hnext hwn ?_ ?_ ?_ ?_ ?_ ?_ ?_
     · show s2.regs.rbx.toBitVec = _
       rw [e2]; exact hbx17
     · show s2.regs.rax.toBitVec.toNat = _

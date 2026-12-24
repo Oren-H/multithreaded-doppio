@@ -3,7 +3,6 @@ import ConLecheX86.Prove.F11.GenView
 import ConLecheX86.F2.Prove.F11.G4.P2Spec
 import ConLecheX86.F2.Prove.F11.TierCall
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86Text.F2
 import ConLecheX86.M4b.GenRec
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
@@ -240,8 +239,6 @@ ib_class_minor_ty__ret:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_class_minor_ty := by rfl
-
 end ConLecheX86.F2.Prove.F11.G4.P6.MinorTy
 
 namespace ConLecheX86.F2.Prove.F11.G4.P6.PrefixBinders
@@ -366,8 +363,6 @@ ib_class_prefix_binders__ret:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_class_prefix_binders := by rfl
 
 end ConLecheX86.F2.Prove.F11.G4.P6.PrefixBinders
 

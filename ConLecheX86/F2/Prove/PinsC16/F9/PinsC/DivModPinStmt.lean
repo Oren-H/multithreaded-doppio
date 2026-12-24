@@ -50,7 +50,7 @@ open ConLecheX86.Model.NatPins
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt)
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin
 open ConLecheX86.Model.Builtin (certBase)
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinModel (stmt_end stmt_step1 stmt_step2 StmtW)
@@ -68,6 +68,19 @@ theorem dg_words_cut (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hj : j �
     (a ↦₆₄* ws) = (a ↦₆₄* ws.take j) ∗ (B ↦₆₄* ws.drop j) := by
   conv => lhs; rw [← List.take_append_drop j ws]
   rw [ConLecheX86.WordArrays.pointsToWords64_append, List.length_take, Nat.min_eq_left hj, hB]
+
+/-- The three loads before a call of `subst_const0`, with their
+accesses, stated before the steps that make them. -/
+theorem dg_reads [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F1 F2 : SepProp}
+    {B rp : BitVec 64} {ws : List (BitVec 64)} {y : BitVec 32} (c : Nat) (h1 : P ⊢ (B ↦₆₄* ws) ∗ F1) (hl : 3 ≤ ws.length)
+    (hB : RdOK B 24) (h2 : P ⊢ ((rp + BitVec.ofNat 64 c) ↦₃₂ y) ∗ F2) (hr : RdOK (rp + BitVec.ofNat 64 c) 4)
+    (k : MemRd (Satisfies P) (B + 8#64) .W32 (BitVec.setWidth 32 (ws.getD 1 0#64)) →
+      MemRd (Satisfies P) (B + 20#64) .W32 (BitVec.setWidth 32 (ws.getD 2 0#64 >>> 32)) →
+      MemRd (Satisfies P) (rp + BitVec.ofNat 64 c) .W32 y → RdOK (B + 8#64) 4 → RdOK (B + 20#64) 4 →
+      RdOK (rp + BitVec.ofNat 64 c) 4 → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) :=
+  k (X86WP.Heap.MemRd.of_words64_in_low (off := 8) (w := .W32) h1 (by bv_omega) rfl (by omega))
+    (ConLecheX86.Prove.Store.MemRd.of_words64_in_at (off := 20) (w := .W32) h1 (by bv_omega) (by decide) (by decide) (by omega))
+    (MemRd.of_pts32 h2) (RdOK.within hB (by bv_omega)) (RdOK.within hB (by bv_omega)) hr
 
 theorem dg_rd_name (dw : List (BitVec 64)) (j n : Nat) (h : (dw.getD (j + 1) 0#64).toNat % 2 ^ 32 = n) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 ((dw.drop j).getD 1 0#64))).toNat = n := by
@@ -320,7 +333,7 @@ theorem r_stmt_of (hP : PinsCIR A T) (hL : CoreLaws A.C) (hGE : GrowsExt A) (hla
     have hB : s.regs.rbx.toBitVec = x.d.db + BitVec.ofNat 64 (8 * (4 * x.a.k)) := by
       rw [hbx]; congr 2; omega
     have hrdB : RdOK s.regs.rbx.toBitVec 24 := by
-      refine RdOK.within_wr hDAcc.2.1 ?_
+      refine RdOK.within hDAcc.2.1 ?_
       rw [hB, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
       obtain ⟨h1, h2, h3⟩ := hshape
       rw [Nat.mod_eq_of_lt (by omega)]; omega
@@ -336,7 +349,7 @@ theorem r_stmt_of (hP : PinsCIR A T) (hL : CoreLaws A.C) (hGE : GrowsExt A) (hla
     have hpins := hrep1.pins
     have hhl : x1.hs.length = 4096 := hpins.1
     have hQA := hacc1 hAcc
-    obtain ⟨-, -, hcs⟩ := dec_certArea hpins (cert_area hkp.fN)
+    obtain ⟨-, -, hcs⟩ := dec_certArea hpins hrep1.closed (cert_area hkp.fN)
     have hlt' : s0 < (divModCertStmts N).length := by rw [hns]; exact hlt
     obtain ⟨c, hc⟩ : ∃ c, (divModCertStmts N)[s0]? = some c := ⟨_, List.getElem?_eq_getElem hlt'⟩
     obtain ⟨hyps, E⟩ := c
@@ -393,10 +406,24 @@ theorem r_stmt_of (hP : PinsCIR A T) (hL : CoreLaws A.C) (hGE : GrowsExt A) (hla
         have hdl3 : 3 ≤ (x.d.dw.drop (4 * x.a.k)).length := by rw [List.length_drop]; omega
         have hdV1 : x1.st.decodeE v = some Ev := by rw [hst1]; exact hdV
         rw [hw0]
-        xrun hk
+        xstep 5
         rw [hrcx]
+        have E2 := fun (_ : Unit) => (⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n,
+            h14t, h15t, hneed, e14⟩, ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1,
+            hst1, hfv1, hlo1, hq⟩, ⟨hq', hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hdE, hdV1⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _))
+        clear hal hsp h14 h15 hdf hbx hpst h12 h13 hW h1904 ht hsle hr12n h14t h15t hneed e14 e15 hlo2 hfp hkn hname
+          hval hB hn32 hv32 hf8 hdN hdV hS1 hB1 hst1 hfv1 hlo1 hq hq' hrcx hult hrp e1 hrpv hc heq hw0 hd1 hdE hdV1
+        xstep 1
+        refine dg_reads (B := s.regs.rbx.toBitVec) (rp := rp) 4 (by xent) hdl3 hrdB (by xent) (RdOK.within hrdH (by bv_omega))
+          (fun _ _ _ _ _ _ => ?_)
         xrun hk
-        xcallHe hS with (⟨x1, ⟨cv.name, v, hslot x1.hs (q + 1)⟩⟩ : QArgs T SC0Args) (frame := F)
+        all_goals refine match E2 () with
+          | ⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n, h14t, h15t, hneed, e14⟩,
+            ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1, hst1, hfv1, hlo1, hq⟩, ⟨hq',
+            hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hdE, hdV1⟩⟩ => ?_
+        xcallHe hS with (⟨x1, ⟨cv.name, v, hslot x1.hs (q + 1)⟩⟩ : QArgs T SC0Args) (frame := Fa)
         case hd => decide
         case hmem =>
           simp only [substConst0C, sC, sigSC0, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
@@ -436,9 +463,27 @@ theorem r_stmt_of (hP : PinsCIR A T) (hL : CoreLaws A.C) (hGE : GrowsExt A) (hla
         have hra1 : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := dg_lt_of_exprNode hwf₁ n₁
         simp only [QCells, ConLecheX86.Prove.F9.PinsC.HCells, ConLecheX86.Prove.F9.PinsB.HCells]
         rw [hS1', hhs1, words32_win4 (x1.S + 8192#64) x1.hs q (by rw [hhl, hq']; omega) rp hrpv, hw0]
-        xrun hk
+        xstep 2
         rw [hrcx]
+        have E4 := fun (_ : Unit) => (⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n,
+            h14t, h15t, hneed, e14⟩, ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1,
+            hst1, hfv1, hlo1, hq⟩, ⟨hq', hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hdE, hdV1, hm1, hS1', hB1',
+            hV1', henv1, he1⟩, ⟨hhs1, hf1, hlim1, hwb1, hlo1', r₁, d₁, dE, hra1⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+        clear hal hsp h14 h15 hdf hbx hpst h12 h13 hW h1904 ht hsle hr12n h14t h15t hneed e14 e15 hlo2 hfp hkn hname
+          hval hB hn32 hv32 hf8 hdN hdV hS1 hB1 hst1 hfv1 hlo1 hq hq' hrcx hult hrp e1 hrpv hc heq hw0 hd1 hdE hdV1
+          hm1 hS1' hB1' hV1' henv1 he1 hhs1 hf1 hlim1 hwb1 hlo1' r₁ d₁ dE hra1
+        xstep 1
+        refine dg_reads (B := s.regs.rbx.toBitVec) (rp := rp) 12 (by xent) hdl3 hrdB (by xent) (RdOK.within hrdH (by bv_omega))
+          (fun _ _ _ _ _ _ => ?_)
         xrun hk
+        all_goals refine match E4 () with
+          | ⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n, h14t, h15t, hneed, e14⟩,
+            ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1, hst1, hfv1, hlo1, hq⟩, ⟨hq',
+            hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hdE, hdV1, hm1, hS1', hB1', hV1', henv1, he1⟩, ⟨hhs1, hf1,
+            hlim1, hwb1, hlo1', r₁, d₁, dE, hra1⟩⟩ => ?_
         obtain ⟨g1, hcl1, hgr1, hfvg1, hlog1⟩ := hmk1 x1' hmk hrep1'
         refine wpS_held_ent (W := QCells x1' ∗ F1) (Rest := ?restH2) ?entH2 hcl1 (fun hH2 => ?_)
         case entH2 =>
@@ -454,7 +499,7 @@ theorem r_stmt_of (hP : PinsCIR A T) (hL : CoreLaws A.C) (hGE : GrowsExt A) (hla
         have dV1 : x1'.st.decodeE v = some Ev := ConLecheX86.Link.decodeE_ext x₁ hdV
         have dE2 : x2.st.decodeE (hslot x1.hs (q + 3)) = some E := by rw [hst2']; exact dE1
         have dV2 : x2.st.decodeE v = some Ev := by rw [hst2']; exact dV1
-        xcallHe hS with (⟨x2, ⟨cv.name, v, hslot x1.hs (q + 3)⟩⟩ : QArgs T SC0Args) (frame := F')
+        xcallHe hS with (⟨x2, ⟨cv.name, v, hslot x1.hs (q + 3)⟩⟩ : QArgs T SC0Args) (frame := Fb)
         case hd => decide
         case hmem =>
           simp only [substConst0C, sC, sigSC0, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
@@ -496,9 +541,28 @@ theorem r_stmt_of (hP : PinsCIR A T) (hL : CoreLaws A.C) (hGE : GrowsExt A) (hla
             some (s3.regs.rax.toBitVec.toNat, x2'.st) := by rw [← hst2']; exact hm2
         obtain ⟨x₂, hwf₂, n₂, -⟩ := sc0_ext_node hwf₁ dN1 dV1 dE1 r₂
         have hra2 : s3.regs.rax.toBitVec.toNat < 2 ^ 32 := dg_lt_of_exprNode hwf₂ n₂
-        xrun hk
+        xstep 2
         rw [hrcx]
+        have E6 := fun (_ : Unit) => (⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n,
+            h14t, h15t, hneed, e14⟩, ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1,
+            hst1, hfv1, hlo1, hq⟩, ⟨hq', hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hdE, hdV1, hm1, hS1', hB1',
+            hV1', henv1, he1⟩, ⟨hhs1, hf1, hlim1, hwb1, hlo1', r₁, d₁, dE, hra1⟩, ⟨hfvg1, hS2, hB2, hst2, hfv2, hlo2',
+            hst2', dE1, dN1⟩, ⟨dV1, dE2, dV2, hm2, r₂, hra2⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _
+            ∧ _ ∧ _))
+        clear hal hsp h14 h15 hdf hbx hpst h12 h13 hW h1904 ht hsle hr12n h14t h15t hneed e14 e15 hlo2 hfp hkn hname
+          hval hB hn32 hv32 hf8 hdN hdV hS1 hB1 hst1 hfv1 hlo1 hq hq' hrcx hult hrp e1 hrpv hc heq hw0 hd1 hdE hdV1
+          hm1 hS1' hB1' hV1' henv1 he1 hhs1 hf1 hlim1 hwb1 hlo1' r₁ d₁ dE hra1 hfvg1 hS2 hB2 hst2 hfv2 hlo2' hst2' dE1
+          dN1 dV1 dE2 dV2 hm2 r₂ hra2
         xrun hk
+        all_goals refine match E6 () with
+          | ⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n, h14t, h15t, hneed, e14⟩,
+            ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1, hst1, hfv1, hlo1, hq⟩, ⟨hq',
+            hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hdE, hdV1, hm1, hS1', hB1', hV1', henv1, he1⟩, ⟨hhs1, hf1,
+            hlim1, hwb1, hlo1', r₁, d₁, dE, hra1⟩, ⟨hfvg1, hS2, hB2, hst2, hfv2, hlo2', hst2', dE1, dN1⟩, ⟨dV1, dE2,
+            dV2, hm2, r₂, hra2⟩⟩ => ?_
         obtain ⟨g2, hcl2, hgr2, hfvg2, hlog2⟩ := hmk2 x2' hmk' hrep2'
         have hstB : stOR A (withStR A (withStR A σ x1'.st) x2'.st) = x2'.st := hL.sw _ _
         xcut (.stmt N f (withStR A (withStR A σ x1'.st) x2'.st) g2 (s0 + 1)
@@ -539,9 +603,24 @@ theorem r_stmt_of (hP : PinsCIR A T) (hL : CoreLaws A.C) (hGE : GrowsExt A) (hla
         have hdl3 : 3 ≤ (x.d.dw.drop (4 * x.a.k)).length := by rw [List.length_drop]; omega
         have hdV1 : x1.st.decodeE v = some Ev := by rw [hst1]; exact hdV
         rw [hw0]
-        xrun hk
+        xstep 5
         rw [hrcx]
+        have E8 := fun (_ : Unit) => (⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n,
+            h14t, h15t, hneed, e14⟩, ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1,
+            hst1, hfv1, hlo1, hq⟩, ⟨hq', hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hd2, hdE, hdV1⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _))
+        clear hal hsp h14 h15 hdf hbx hpst h12 h13 hW h1904 ht hsle hr12n h14t h15t hneed e14 e15 hlo2 hfp hkn hname
+          hval hB hn32 hv32 hf8 hdN hdV hS1 hB1 hst1 hfv1 hlo1 hq hq' hrcx hult hrp e1 hrpv hc heq hw0 hd1 hd2 hdE
+          hdV1
+        xstep 1
+        refine dg_reads (B := s.regs.rbx.toBitVec) (rp := rp) 4 (by xent) hdl3 hrdB (by xent) (RdOK.within hrdH (by bv_omega))
+          (fun _ _ _ _ _ _ => ?_)
         xrun hk
+        all_goals refine match E8 () with
+          | ⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n, h14t, h15t, hneed, e14⟩,
+            ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1, hst1, hfv1, hlo1, hq⟩, ⟨hq',
+            hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hd2, hdE, hdV1⟩⟩ => ?_
         xcallHe hS with (⟨x1, ⟨cv.name, v, hslot x1.hs (q + 1)⟩⟩ : QArgs T SC0Args) (frame := G)
         case hd => decide
         case hmem =>
@@ -588,9 +667,27 @@ theorem r_stmt_of (hP : PinsCIR A T) (hL : CoreLaws A.C) (hGE : GrowsExt A) (hla
         have hQA1 : QAcc x1' := dg_qacc_make hmk hQA
         simp only [QCells, ConLecheX86.Prove.F9.PinsC.HCells, ConLecheX86.Prove.F9.PinsB.HCells]
         rw [hS1', hhs1, words32_win4 (x1.S + 8192#64) x1.hs q (by rw [hhl, hq']; omega) rp hrpv, hw0]
-        xrun hk
+        xstep 2
         rw [hrcx]
+        have E10 := fun (_ : Unit) => (⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n,
+            h14t, h15t, hneed, e14⟩, ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1,
+            hst1, hfv1, hlo1, hq⟩, ⟨hq', hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hd2, hdE, hdV1, hm1, hS1',
+            hB1', hhs1, hlo1'⟩, ⟨r₁, d₁, d₂, dE, hra1, dH2, dE1, dN1, dV1⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+        clear hal hsp h14 h15 hdf hbx hpst h12 h13 hW h1904 ht hsle hr12n h14t h15t hneed e14 e15 hlo2 hfp hkn hname
+          hval hB hn32 hv32 hf8 hdN hdV hS1 hB1 hst1 hfv1 hlo1 hq hq' hrcx hult hrp e1 hrpv hc heq hw0 hd1 hd2 hdE
+          hdV1 hm1 hS1' hB1' hhs1 hlo1' r₁ d₁ d₂ dE hra1 dH2 dE1 dN1 dV1
+        xstep 1
+        refine dg_reads (B := s.regs.rbx.toBitVec) (rp := rp) 8 (by xent) hdl3 hrdB (by xent) (RdOK.within hrdH (by bv_omega))
+          (fun _ _ _ _ _ _ => ?_)
         xrun hk
+        all_goals refine match E10 () with
+          | ⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n, h14t, h15t, hneed, e14⟩,
+            ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1, hst1, hfv1, hlo1, hq⟩, ⟨hq',
+            hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hd2, hdE, hdV1, hm1, hS1', hB1', hhs1, hlo1'⟩, ⟨r₁, d₁,
+            d₂, dE, hra1, dH2, dE1, dN1, dV1⟩⟩ => ?_
         xcallHe hS with (⟨x1', ⟨cv.name, v, hslot x1.hs (q + 2)⟩⟩ : QArgs T SC0Args) (frame := G')
         case hd => decide
         case hmem =>
@@ -632,9 +729,29 @@ theorem r_stmt_of (hP : PinsCIR A T) (hL : CoreLaws A.C) (hGE : GrowsExt A) (hla
         have hQA2 : QAcc x1'' := dg_qacc_make hmk2 hQA1
         simp only [QCells, ConLecheX86.Prove.F9.PinsC.HCells, ConLecheX86.Prove.F9.PinsB.HCells]
         rw [hS1'', hS1', hhs2, hhs1, words32_win4 (x1.S + 8192#64) x1.hs q (by rw [hhl, hq']; omega) rp hrpv, hw0]
-        xrun hk
+        xstep 2
         rw [hrcx]
+        have E12 := fun (_ : Unit) => (⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n,
+            h14t, h15t, hneed, e14⟩, ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1,
+            hst1, hfv1, hlo1, hq⟩, ⟨hq', hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hd2, hdE, hdV1, hm1, hS1',
+            hB1', hhs1, hlo1'⟩, ⟨r₁, d₁, d₂, dE, hra1, dH2, dE1, dN1, dV1⟩, ⟨hm2, hS1'', hB1'', hhs2, hlo1'', r₂,
+            hra2, dE2, dN2, dV2⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+        clear hal hsp h14 h15 hdf hbx hpst h12 h13 hW h1904 ht hsle hr12n h14t h15t hneed e14 e15 hlo2 hfp hkn hname
+          hval hB hn32 hv32 hf8 hdN hdV hS1 hB1 hst1 hfv1 hlo1 hq hq' hrcx hult hrp e1 hrpv hc heq hw0 hd1 hd2 hdE
+          hdV1 hm1 hS1' hB1' hhs1 hlo1' r₁ d₁ d₂ dE hra1 dH2 dE1 dN1 dV1 hm2 hS1'' hB1'' hhs2 hlo1'' r₂ hra2 dE2 dN2
+          dV2
+        xstep 1
+        refine dg_reads (B := s.regs.rbx.toBitVec) (rp := rp) 12 (by xent) hdl3 hrdB (by xent) (RdOK.within hrdH (by bv_omega))
+          (fun _ _ _ _ _ _ => ?_)
         xrun hk
+        all_goals refine match E12 () with
+          | ⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n, h14t, h15t, hneed, e14⟩,
+            ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1, hst1, hfv1, hlo1, hq⟩, ⟨hq',
+            hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hd2, hdE, hdV1, hm1, hS1', hB1', hhs1, hlo1'⟩, ⟨r₁, d₁,
+            d₂, dE, hra1, dH2, dE1, dN1, dV1⟩, ⟨hm2, hS1'', hB1'', hhs2, hlo1'', r₂, hra2, dE2, dN2, dV2⟩⟩ => ?_
         xcallHe hS with (⟨x1'', ⟨cv.name, v, hslot x1.hs (q + 3)⟩⟩ : QArgs T SC0Args) (frame := G'')
         case hd => decide
         case hmem =>
@@ -669,9 +786,28 @@ theorem r_stmt_of (hP : PinsCIR A T) (hL : CoreLaws A.C) (hGE : GrowsExt A) (hla
             some (s4.regs.rax.toBitVec.toNat, x1'''.st) := hm3
         obtain ⟨x₃, hwf₃, n₃, -⟩ := sc0_ext_node hwf₂ dN2 dV2 dE2 r₃
         have hra3 : s4.regs.rax.toBitVec.toNat < 2 ^ 32 := dg_lt_of_exprNode hwf₃ n₃
-        xrun hk
+        xstep 2
         rw [hrcx]
+        have E14 := fun (_ : Unit) => (⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n,
+            h14t, h15t, hneed, e14⟩, ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1,
+            hst1, hfv1, hlo1, hq⟩, ⟨hq', hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hd2, hdE, hdV1, hm1, hS1',
+            hB1', hhs1, hlo1'⟩, ⟨r₁, d₁, d₂, dE, hra1, dH2, dE1, dN1, dV1⟩, ⟨hm2, hS1'', hB1'', hhs2, hlo1'', r₂,
+            hra2, dE2, dN2⟩, ⟨dV2, hm3, r₃, hra3⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧
+            _))
+        clear hal hsp h14 h15 hdf hbx hpst h12 h13 hW h1904 ht hsle hr12n h14t h15t hneed e14 e15 hlo2 hfp hkn hname
+          hval hB hn32 hv32 hf8 hdN hdV hS1 hB1 hst1 hfv1 hlo1 hq hq' hrcx hult hrp e1 hrpv hc heq hw0 hd1 hd2 hdE
+          hdV1 hm1 hS1' hB1' hhs1 hlo1' r₁ d₁ d₂ dE hra1 dH2 dE1 dN1 dV1 hm2 hS1'' hB1'' hhs2 hlo1'' r₂ hra2 dE2 dN2
+          dV2 hm3 r₃ hra3
         xrun hk
+        all_goals refine match E14 () with
+          | ⟨⟨hal, hsp, h14, h15, hdf, hbx, hpst, h12, h13⟩, ⟨hW, h1904, ht, hsle, hr12n, h14t, h15t, hneed, e14⟩,
+            ⟨e15, hlo2, hfp, hkn, hname, hval, hB, hn32, hv32⟩, ⟨hf8, hdN, hdV, hS1, hB1, hst1, hfv1, hlo1, hq⟩, ⟨hq',
+            hrcx, hult, hrp, e1, hrpv, hc, heq, hw0⟩, ⟨hd1, hd2, hdE, hdV1, hm1, hS1', hB1', hhs1, hlo1'⟩, ⟨r₁, d₁,
+            d₂, dE, hra1, dH2, dE1, dN1, dV1⟩, ⟨hm2, hS1'', hB1'', hhs2, hlo1'', r₂, hra2, dE2, dN2⟩, ⟨dV2, hm3, r₃,
+            hra3⟩⟩ => ?_
         have hmkA : MakeStep x1 x1''' :=
           dg_makeStep_trans (dg_makeStep_trans hmk hrep1'.img hmk2) hrep1''.img hmk3
         obtain ⟨g1, hcl1, hgr1, hfvg1, hlog1⟩ := hmk1 x1''' hmkA hrep1'''

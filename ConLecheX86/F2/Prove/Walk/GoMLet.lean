@@ -14,6 +14,7 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -44,7 +45,7 @@ theorem r_letE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
   simp only at hdi32 hdec hsi1 hcut hrsp hsa hva
   have hc0 : StOK x t.regs.r14.toBitVec (St.init x) := StOK.init hargs hva
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
-  have hwB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.2.1
   have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
   have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have htsp : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; bv_omega
@@ -76,6 +77,10 @@ theorem r_letE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
   simp only [frame2, cellsAt, St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [← h14, ← h15, htsp]
   xnormt
+  xstep 5
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hwB (fun hU => ?_)
+  obtain ⟨rn2, an2⟩ := hU.unit s.regs.rdi.toBitVec 8 2 rfl hw2
+  obtain ⟨rkh, akh⟩ := hU.high (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)) hfw
   xrun hk
   ·
     have hj : (BitVec.setWidth 16 s.regs.rbp.toBitVec).ult ((x.img.us.getD (BitVec.setWidth 64
@@ -181,13 +186,16 @@ theorem r_letT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
       some ev := by rw [hhi]; exact hdecw
   have hsac := hsa.of_grow hc.grow
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsac.1
-  have hwB : WrOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsac.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsac.2.1
   have hrp : s.regs.rbp.toBitVec.toNat = t.regs.rbp.toBitVec.toNat := by rw [hbp]
   have hsiP : s.regs.rbp.toBitVec.toNat < satLbr := by rw [hrp]; exact hsi1
   have hr12 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = ty' := by
     simp only [BitVec.toNat_setWidth]; omega
   simp only [frame5, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [← h14, ← h15]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := c.img.us) (by xent) hwB (fun hU => ?_)
+  obtain ⟨rn3, an3⟩ := hU.unit s.regs.rbx.toBitVec 12 3 rfl hw3
+  obtain ⟨rkh, akh⟩ := hU.high (BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)) hfw
   xrun hk
   ·
     have hj : (BitVec.setWidth 16 s.regs.rbp.toBitVec).ult ((c.img.us.getD (BitVec.setWidth 64
@@ -259,7 +267,7 @@ theorem r_letT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
 /-- The frame and the tables dropped at an exhausted end: `m ⊨ A₁ ∗ (A₂ ∗ (… ∗ R))` gives `m ⊨ anyHeap ∗ R`. -/
 macro "xdropM " h:ident : tactic => `(tactic| (
   have h0 := any_frame $h
-  repeat (first | exact h0 | replace h0 := any_absorb h0)))
+  repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0)))
 
 /-- The callee's arguments on the body child, the callee's depth named `D`. -/
 theorem let_kid_argsB [XHost] {V : Tables2} {dm dd dd' : Nat} {x : GoMArgs V} {t t' : MachineData} {S : BitVec 64}
@@ -313,7 +321,7 @@ theorem r_letV {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
       some eb := by rw [hhi]; exact hdecb
   have hsac := hsa.of_grow hc.grow
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsac.1
-  have hwB : WrOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsac.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsac.2.1
   have hrp : s.regs.rbp.toBitVec.toNat = t.regs.rbp.toBitVec.toNat := by rw [hbp]
   have hrp1 : (s.regs.rbp.toBitVec + 1#64).toNat = t.regs.rbp.toBitVec.toNat + 1 := by
     have : t.regs.rbp.toBitVec.toNat < 2 ^ 64 - 1 := by unfold satLbr at hsi1; omega
@@ -322,6 +330,9 @@ theorem r_letV {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
     rw [BitVec.or_comm]; exact key_regs h12' hdi' hty'32 hv'32
   simp only [frame5, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [← h14, ← h15]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := c.img.us) (by xent) hwB (fun hU => ?_)
+  obtain ⟨rn6, an6⟩ := hU.unit s.regs.rbx.toBitVec 24 6 rfl hw6
+  obtain ⟨rkh, akh⟩ := hU.high (BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)) hfw
   xrun hk
   ·
     have hj : (BitVec.setWidth 16 (s.regs.rbp.toBitVec + 1#64)).ult ((c.img.us.getD (BitVec.setWidth 64
@@ -572,7 +583,7 @@ theorem r_letB {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
     intro ra' a' s' hends hm'
     obtain ⟨rfl, -, h14', h15', hdf', hk'⟩ := hends
     exact Runs.done (Or.inl (go_exh (h14'.trans h14) (h15'.trans h15) hdf' (Kept.trans' hkept hk')
-      (by have h0 := hm'; repeat (first | exact h0 | replace h0 := any_absorb h0))))
+      (by have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))))
   case hret =>
     intro s' _
     simp only [ConLecheX86.F2.Prove.Store.mkLetVC, mkVC2]

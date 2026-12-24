@@ -1,4 +1,3 @@
-import ConLecheX86.F2.Prove.Lvl.SplitAll
 import ConLecheX86.Hand.LvlAbove
 import ConLecheX86.Hand.Compose.LlqKnot
 import ConLecheX86.F2.Prove.Lvl.EquivC
@@ -11,7 +10,6 @@ import ConLecheX86.F2.Prove.View.Laws.KeptStep
 import ConLecheX86.Compose.LinkF8.LeqvRelB
 import ConLecheX86.F2.Prove.F7.EnvLStep
 import ConLecheX86.Compose.Bridge.Room
-import ConLecheX86.F2.Prove.Store.GenMk2
 import ConLecheX86.F2.Prove.Store.GenMkLit2
 import ConLecheX86.Compose.Bridge.RfvK
 import X86WP.Mech.Conseq
@@ -20,7 +18,6 @@ import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.WTg
 import ConLecheX86.F2.Compose.LinkF8.Ct
 import ConLecheX86.F2.Compose.LinkF8.Rule
-import ConLecheX86.F2.Pilot.NatAdd
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -49,25 +46,19 @@ import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.FreshMeets
 import ConLecheX86.F2.Prove.Kept.FreshStep
 import ConLecheX86.F2.Prove.Kept.FreshUse
-import ConLecheX86.F2.Prove.Kept.LeqvGet
-import ConLecheX86.F2.Prove.Kept.LeqvPut
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.F2.Prove.Kept.PmPutWrite
 import ConLecheX86.F2.Prove.Kept.PutLemmas
 import ConLecheX86.F2.Prove.Kept.PutView
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Prove.Kept.ResWalkLemmas
-import ConLecheX86.F2.Prove.Kept.ResWalkMeets
-import ConLecheX86.F2.Prove.Kept.RuleGet
 import ConLecheX86.F2.Prove.Kept.RulePutC
 import ConLecheX86.F2.Prove.Kept.TypeGet
 import ConLecheX86.F2.Prove.Kept.TypePutC
 import ConLecheX86.F2.Prove.Kept.TypePutCJ
 import ConLecheX86.F2.Prove.Kept.WcoreGet
 import ConLecheX86.F2.Prove.Kept.WcorePut
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Kept.XPut
 import ConLecheX86.F2.Prove.Kept.XPutC
 import ConLecheX86.F2.Prove.Kept.XPutFind
@@ -104,14 +95,25 @@ import ConLecheX86.F2.Prove.Walk.GoCode
 import ConLecheX86.F2.Prove.Walk.GoModel
 import ConLecheX86.F2.Prove.Walk.InstRevStable
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import Kraken.X64.Parser
-import X86WP.Core
 import ConLecheX86.F2.Prove.Walk.RangeM
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.StoreTables2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.Lvl.LeqFn
+import ConLecheX86.F2.Prove.Lvl.LeqTop
+import ConLecheX86.F2.Prove.Lvl.LeqRest1A
+import ConLecheX86.F2.Prove.Lvl.LeqRest1B
+import ConLecheX86.F2.Prove.Lvl.LeqRest2
+import ConLecheX86.F2.Prove.Lvl.LeqImax2
+import ConLecheX86.F2.Prove.Lvl.LeqImax3
+import ConLecheX86.F2.Prove.Lvl.Split
+import ConLecheX86.F2.Prove.Lvl.FlatMeets
+import ConLecheX86.F2.Prove.Lvl.Nf.Top
+import ConLecheX86.F2.Prove.Store.MkFVarFix2
+import ConLecheX86.F2.Prove.Store.MkConstFix2
+import ConLecheX86.F2.Pilot.NatAddRun
+import ConLecheX86.Hand.F2.Prove.Kept.ResWalkE.All
 
 open Kraken.X64
 
@@ -123,8 +125,7 @@ open_if_ns ConLecheX86.F2.Prove.Lvl.LvlC ConLecheX86.F2.Prove.Lvl.EquivN
 open ConLecheX86.F2.Prove.View (WholeLaws wholeKView wT keptOKW KeptW)
 open ConLecheX86.Hand.Prove.Lvl.LlqT (llqT LlqI LsAt)
 open ConLecheX86.Hand.Prove.Lvl.LeqLlq (llqBase)
-open ConLecheX86.Hand.Compose.LlqKnot (withLlq irTailNoLlq irTailW_split llq_entry llq_acc llqOK_of_post
-  memSame_withLlq keptOKW_withLlq)
+open ConLecheX86.Hand.Compose.LlqKnot (withLlq irTailNoLlq irTailW_split llq_entry llq_acc llqOK_of_post memSame_withLlq)
 
 namespace ConLecheX86.F2.Compose.Bridge
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
@@ -342,7 +343,7 @@ theorem lvlLeqK_of_leqC (T : F2.Prove.F11.TierI) (L : LvlLaws T) {nd d : Nat}
     have hrep' : KRep T.V y.fe (lvlLeqImgL T y.x img' vi'.1 k') σ' :=
       hk' σ' img' vi'.1 hrep0 hP.tabs.2.2.1 hP.ls
     have hgeom : KGeom T.V y.x (lvlLeqImgL T y.x img' vi'.1 k') :=
-      ⟨⟨hP.grow.len, hP.grow.top, hP.grow.tabs⟩, hP.tabs.1.2, rfl, rfl, hkg⟩
+      ⟨⟨hP.grow.len, hP.grow.top, hP.grow.tabs, hP.grow.keep⟩, hP.tabs.1.2, rfl, rfl, hkg⟩
     show _ ⊢ (rmC T.V _ _ _).post y t.noMem s
     refine entails_trans ?_ (sepExists_intro v)
     refine entails_trans ?_ (sepExists_intro σ')

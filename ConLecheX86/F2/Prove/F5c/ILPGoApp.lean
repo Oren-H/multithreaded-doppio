@@ -66,26 +66,17 @@ theorem ix_addr0 (a idx : BitVec 64) (n : Nat) (hi : idx.toNat = n) :
   omega
 
 /-- The access of a load at byte `c` of unit `n` of the arena. -/
-theorem arena_rd {B idx : BitVec 64} {len n c w : Nat} (hB : WrOK B (4 * len)) (hi : idx.toNat = n)
+theorem arena_rd {B idx : BitVec 64} {len n c w : Nat} (hB : RdOK B (4 * len)) (hi : idx.toNat = n)
     (hle : 4 * n + c + w ≤ 4 * len) : RdOK (B + idx * 4#64 + BitVec.ofNat 64 c) w := by
-  rw [ix_addr _ _ _ _ hi]; exact (RdOK.of_wr hB).sub _ _ hle
+  rw [ix_addr _ _ _ _ hi]; exact hB.sub _ _ hle
 
-theorem arena_rd0 {B idx : BitVec 64} {len n w : Nat} (hB : WrOK B (4 * len)) (hi : idx.toNat = n)
+theorem arena_rd0 {B idx : BitVec 64} {len n w : Nat} (hB : RdOK B (4 * len)) (hi : idx.toNat = n)
     (hle : 4 * n + w ≤ 4 * len) : RdOK (B + idx * 4#64) w := by
-  rw [ix_addr0 _ _ _ hi]; exact (RdOK.of_wr hB).sub _ _ hle
+  rw [ix_addr0 _ _ _ hi]; exact hB.sub _ _ hle
 
 omit [XHost] in
 theorem zx_ofNat {f : Nat} (hf : f < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 f)).toNat = f := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-
-omit [XHost] in
-/-- `Mem7` with the ghost state's cells written out (the store's cells as one). -/
-theorem mem7_eq' {V : Tables2} (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (ls : LS V)
-    (w0 w1 w2 w3 : BitVec 64) :
-    Mem7 x R ra t ls w0 w1 w2 w3 = (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Pushed x t w0 w1 w2 w3 ∗
-      StackCells x.lo (t.regs.rsp.toBitVec - 56#64) ∗
-      ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec ls.img ∗ V.cells t.regs.r14.toBitVec ls.vi ∗ x.L.cells ∗
-        LimitCell t.regs.r14.toBitVec x.lim ∗ WalkCells t.regs.r14.toBitVec x.gen x.wbase ls.ws) ∗ R) := rfl
 
 omit [XHost] in
 /-- The callee's memory at the ghost value `LPArgs.at x ls`, written out. -/
@@ -155,117 +146,6 @@ theorem frame_mv {V : Tables2} {N n : Nat} {x : LPArgs V} {t s s' : MachineData}
   obtain ⟨hsp, hbx, hbp, h12, h14, h15, -, ⟨k1, k2, k3, k4⟩, hfa, hlim⟩ := hF
   exact ⟨by rw [h1]; exact hsp, h2.trans hbx, h3.trans hbp, h4.trans h12, h5.trans h14, h6.trans h15, h7,
     ⟨h8.trans k1, h9.trans k2, h10.trans k3, h11.trans k4⟩, hfa, hlim⟩
-
-set_option maxHeartbeats 4000000 in
-/-- **The recursive call** `callq inst_lparams_go` from a state framed 56 bytes below the entry (`Frame`), with the
-ghost state `ls` (`LS.OK`) and the memory `Mem7` at it, on a child `c` past the cutoff in `rdi`: the callee is the
-walk at the bound `(rsp - 8 - lo) + 1 < N` (the induction hypothesis `H.go`) at the ghost value `LPArgs.at x ls`;
-after its return the continuation gets the child's walk from the model state `LS.ms x ls` (`Child`: the model's
-answer in `rax`, the new ghost state, the answer decodes; the growth by `instLPGoTF2_grows`), the store's growth
-`Ext` and `Mem7` at the new ghost state; a give-up of the callee is the walk's (`go_exh`). -/
-theorem go_call {V : Tables2} {dm N n : Nat} {x : LPArgs V} {R : SepProp} {ra : Int64} {t s : MachineData}
-    {ls : LS V} {w0 w1 w2 w3 : BitVec 64} {c : Nat}
-    {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop} {P : SepProp}
-    (H : Hyps V dm N)
-    (htgt : ∀ m, SepProp.Satisfies P m → ∀ pr,
-      @TargetIs _ (.mk aw) tgt { s with dmem := m } pr (Kraken.Labels.label! "inst_lparams_go").toBitVec)
-    (hF : Frame V N x t 56 s) (hls : LS.OK x t.regs.r14.toBitVec ls)
-    (hdi : s.regs.rdi.toBitVec.toNat = c) (hc32 : c < 2 ^ 32) (hd : (ls.st.decodeE c).isSome)
-    (hlp : ls.st.hasLP c = true) (hP : P ⊢ Mem7 x R ra t ls w0 w1 w2 w3)
-    (hret : ∀ (s' : MachineData) (ls' : LS V),
-        Child x t.regs.r14.toBitVec c (LS.ms x ls) (afterCall s s').regs.rax.toBitVec.toNat ls' →
-        Ext ls.st ls'.st →
-        wpS rest Q (fun e' s'' => Runs e' s'' ((cuts V N x R ra t).Tgt ((goCb V N).Outcome 0 x R ra t) n))
-          (afterCall s s') (SepProp.Satisfies (Mem7 x R ra t ls' w0 w1 w2 w3))) :
-    wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q
-      (fun e' s'' => Runs e' s'' ((cuts V N x R ra t).Tgt ((goCb V N).Outcome 0 x R ra t) n)) s
-      (SepProp.Satisfies P) := by
-  obtain ⟨hsp, hbx, hbp, h12, h14, h15, hdf, hkept, ⟨htdf, ⟨⟨hpx, hmemo, hrbx, hrbp, hr12, hdi32, hdec, hlp0,
-    hfit⟩, hN⟩, ⟨hsacc, hvacc, hlacc, hwacc, harea⟩, hal⟩, hlim⟩ := hF
-  have hslack : x.lo.toNat + cStackSlack ≤ x.lim.toNat := hfit.1
-  have hcs : cStackSlack = 1048576 := rfl
-  have htl := t.regs.rsp.toBitVec.isLt
-  have hs56 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by
-    rw [hsp, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
-  have hs8 : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 64 := by
-    rw [BitVec.toNat_sub, hs56]; simp only [BitVec.toNat_ofNat]; omega
-  have hN' : (s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat + 1 < N := by omega
-  have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
-  have hsplit : StackCells x.lo s.regs.rsp.toBitVec =
-      memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ StackCells x.lo (s.regs.rsp.toBitVec - 8#64) :=
-    stackCells_split (by omega)
-  have hlv : LvOK x.L.ksL x.L.vsL ls.st = true :=
-    ConLecheX86.Prove.F5c.lvOK_ext hls.ext (lvOK_of_OK hpx.2.2.1)
-  refine wpS_callR' htgt (H.go _ hN') (x := LPArgs.at x ls)
-    (F := (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Pushed x t w0 w1 w2 w3 ∗ R) (D := 8) (by omega) (by decide)
-    ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
-  ·
-    refine entails_trans hP ?_
-    show _ ⊢ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (LPMem (LPArgs.at x ls) s.regs.r15.toBitVec
-      s.regs.r14.toBitVec (s.regs.rsp.toBitVec - 8#64) ls.img ls.vi x.gen ls.ws ∗
-      ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Pushed x t w0 w1 w2 w3 ∗ R))
-    rw [mem7_eq', lpMem_at, ← hsp, hsplit, h15, h14]
-    xent
-  ·
-    show s.regs.rsp.toBitVec.toNat % 16 = 0
-    omega
-  ·
-    refine ⟨⟨⟨hls.img, hls.vok, ConLecheX86.F2.Prove.F5c.ILPGo.LPLists.OK.step hpx.2.2.1 hls.step.1 hls.ext,
-      hls.len, hpx.2.2.2.2.1, hls.stamps⟩, hls.tab, ?_, ?_, ?_, ?_, ?_, ?_,
-      ⟨hslack, by show x.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; omega⟩⟩, ?_⟩
-    · show s.regs.rbx.toBitVec = ULoc.addr s.regs.r15.toBitVec x.L.xb x.L.ks
-      rw [hbx, h15]; exact hrbx
-    · show s.regs.rbp.toBitVec = ULoc.addr s.regs.r15.toBitVec x.L.xb x.L.vs
-      rw [hbp, h15]; exact hrbp
-    · show s.regs.r12.toBitVec.toNat = x.n
-      rw [h12]; exact hr12
-    · show s.regs.rdi.toBitVec.toNat < 2 ^ 32
-      rw [hdi]; exact hc32
-    · show ∃ E, ls.st.decodeE s.regs.rdi.toBitVec.toNat = some E
-      rw [hdi]; exact Option.isSome_iff_exists.1 hd
-    · show ls.st.hasLP s.regs.rdi.toBitVec.toNat = true
-      rw [hdi]; exact hlp
-    · show (s.regs.rsp.toBitVec - 8#64).toNat < x.lo.toNat + ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat + 1)
-      omega
-  ·
-    intro s' _
-    refine wpS_open fun st' => wpS_open fun img' => wpS_open fun vi' => wpS_open fun ws' => wpS_pure ?_
-    rintro ⟨hrun, hok', hvok', hvacc', hstep', hlen', hsl', htab', hlv'⟩
-    have hrun' : instLPGoTF2 x.L.ksL x.L.vsL c (LS.ms x ls) =
-        some ((afterCall s s').regs.rax.toBitVec.toNat, LS.ms x ⟨st', img', vi', ws'⟩) := by
-      rw [← hdi]; exact hrun
-    obtain ⟨-, hext, hdec', -⟩ := instLPGoTF2_grows _ _ _ _ hls.img.wf2 hlv hd hls.tab hrun'
-    have hext' : Ext ls.st st' := hext
-    have hdec'' : (st'.decodeE (afterCall s s').regs.rax.toBitVec.toNat).isSome := hdec'
-    have hvacc'' : V.acc t.regs.r14.toBitVec vi' := by rw [← h14]; exact hvacc'
-    have hOK := LS.OK.ofGo (ws' := ws') hls hext' hok' hvok' hvacc'' hstep' hlen' hsl' htab' hlv'
-    have h32 := (ConLecheX86.Prove.Store.kid_facts2 hok' hdec'').2.2
-    have hch : Child x t.regs.r14.toBitVec c (LS.ms x ls) (afterCall s s').regs.rax.toBitVec.toNat
-        ⟨st', img', vi', ws'⟩ := by
-      refine ⟨?_, h32, hOK, hdec''⟩
-      show instLPEnterTF2 x.L.ksL x.L.vsL c (LS.ms x ls) = _
-      rw [enter_go (s := LS.ms x ls) hlp]; exact hrun'
-    refine wpS_ent ?_ (hret s' ⟨st', img', vi', ws'⟩ hch hext')
-    show memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (LPMem (LPArgs.at x ls) s.regs.r15.toBitVec
-      s.regs.r14.toBitVec (s.regs.rsp.toBitVec - 8#64) img' vi' x.gen ws' ∗
-      ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Pushed x t w0 w1 w2 w3 ∗ R)) ⊢ _
-    rw [mem7_eq', lpMem_at, ← hsp, hsplit, h15, h14]
-    xent
-  ·
-    rintro ra' a' s' ⟨hg, h14', h15', hdf', hkept'⟩ hm'
-    exact Runs.done (Or.inl (go_exh hg (h14'.trans h14) (h15'.trans h15) hdf' (kept_trans hkept hkept')
-      (any_absorb (any_absorb hm'))))
-  ·
-    refine ⟨?_, ?_, hlacc, hwacc, harea'⟩
-    · show StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec ls.img
-      rw [h15, h14]; exact hsacc.of_grow hls.step.1
-    · show V.acc s.regs.r14.toBitVec ls.vi
-      rw [h14]; exact hls.vacc
-  ·
-    show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea' (by have := harea'.1; omega)
 
 /-! ## The three-word frame of the app arm (`Mem3`, `rsp` 24 below the entry's) -/
 
@@ -363,7 +243,7 @@ theorem go_call3 {V : Tables2} {dm N n : Nat} {x : LPArgs V} {R : SepProp} {ra :
   obtain ⟨hsp, hbx, hbp, h12, h14, h15, hdf, hkept, ⟨htdf, ⟨⟨hpx, hmemo, hrbx, hrbp, hr12, hdi32, hdec, hlp0,
     hfit⟩, hN⟩, ⟨hsacc, hvacc, hlacc, hwacc, harea⟩, hal⟩, hlim⟩ := hF
   have hslack : x.lo.toNat + cStackSlack ≤ x.lim.toNat := hfit.1
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have htl := t.regs.rsp.toBitVec.isLt
   have hs24 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by
     rw [hsp, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
@@ -478,7 +358,7 @@ theorem swk_call3 {V : Tables2} {N n : Nat} {x : LPArgs V} {R : SepProp} {ra : I
   have hd2 : (ls.st.decodeE c2).isSome := hargs.2.2.1
   have hkids : ls.st.KidsOK (.e (.app c1 c2)) := ⟨hd1, hd2⟩
   have hslack : x.lo.toNat + cStackSlack ≤ x.lim.toNat := hfit.1
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have htl := t.regs.rsp.toBitVec.isLt
   have hs24 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by
     rw [hsp, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
@@ -563,7 +443,7 @@ theorem r_app {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F
   obtain ⟨hsp, -, -, -, h14, h15, hdf, -, ⟨-, ⟨⟨hpx, hmemo, -, -, -, -, -, -, -⟩, -⟩, ⟨hsacc, hvacc, -, -, -⟩, -⟩,
     -⟩ := hF
   refine wpS_ent (mem3_memA3 hsp (congrArg UInt64.toBitVec h15) (congrArg UInt64.toBitVec h14)) ?_
-  have hB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ hsacc.arena
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ hsacc.arena
   obtain ⟨-, hfld, hspan, hh32⟩ := ConLecheX86.F2.Prove.Walk.LiftGo.node_words hpx.1 hv
   have hspan' : hOf t + 3 ≤ x.img.us.length := hspan
   have hfld' : x.img.us.getD (hOf t + 1) 0#32 = BitVec.ofNat 32 f ∧
@@ -630,7 +510,7 @@ theorem r_appF {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   obtain ⟨hsp, -, -, -, h14, h15, hdf, -, ⟨-, ⟨⟨hpx, -, -, -, -, -, -, -, -⟩, -⟩, ⟨hsacc, -, -, -, -⟩, -⟩,
     -⟩ := hF
   refine wpS_ent (mem3_memA3 hsp (congrArg UInt64.toBitVec h15) (congrArg UInt64.toBitVec h14)) ?_
-  have hB : WrOK s.regs.r15.toBitVec (4 * ls.img.us.length) := by
+  have hB : RdOK s.regs.r15.toBitVec (4 * ls.img.us.length) := by
     rw [h15]; exact (hsacc.of_grow hls.step.1).arena
   have hv' := hls.ext.viewE? hv
   obtain ⟨-, hfld, hspan, hh32⟩ := ConLecheX86.F2.Prove.Walk.LiftGo.node_words hls.img hv'

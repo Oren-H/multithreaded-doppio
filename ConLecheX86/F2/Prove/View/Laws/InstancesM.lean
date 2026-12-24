@@ -50,7 +50,8 @@ def krestWM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : Co
     ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK) ∗
     ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) k.lsp ∗
     ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗
-    k.lbvI.cells S ∗ ConLecheX86.F2.Prove.View.irTailW S k
+    k.lbvI.cells S ∗ ((S + 3840#64) ↦₆₄ k.irK48) ∗
+    ConLecheX86.F2.Prove.Kept.MemoTable.tblNoHome S k.mem
 
 /-- **What `kr_fresh` reads besides the store**, at the whole view over the map. No hypothesis. -/
 noncomputable def wholeFreshEnvM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}

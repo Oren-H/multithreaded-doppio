@@ -1,6 +1,9 @@
 import ConLecheX86.Prove.F10.FrMainC
 import ConLecheX86.Compose.Bridge.FrPreHcells
-import ConLecheX86.Compose.Bridge.FrPreIds
+import ConLecheX86.Prove.F10.ResetIds
+import ConLecheX86.Prove.F0.LayoutCells
+import ConLecheX86.Prove.F9.ClCheck
+import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86.Prove.F9.FrPreLCells
 import ConLecheX86.Compose.Values.FrPreDecl
 import ConLecheX86.Prove.F10.PartOrder

@@ -172,12 +172,12 @@ theorem ScanInv2.step_let {st : Store} {sb i : Nat} {ent : Entry} {img0 img : St
   have hkp : keyPi ent.node = none := by rw [hv]; rfl
   refine ScanInv2.step_tabled hs hwf hA hP hsz rfl rfl rfl rfl
     (hs.tables.tapp.grow hagree hnone
-      (fun v h => Or.inl (by rw [hsame v h]; exact ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none hka)))
+      (fun v h => Or.inl (by rw [hsame v h]; exact hka)))
     (hs.tables.tlam.grow hagree hnone (fun v h => Or.inl (by rw [hsame v h]; exact hkl)))
     (hs.tables.tpi.grow hagree hnone (fun v h => Or.inl (by rw [hsame v h]; exact hkp)))
     (GenOKx.grow hs.tables.tgen hagree hnone (fun v h => Or.inr (by rw [hsame v h]; exact hcut)))
     ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ (fun _ => ⟨hw1, fun _ => hw3⟩)
-    (fun h => by rw [hv] at h; cases h) (fun n h _ => by rw [hv] at h; cases h) (by rw [hv]; trivial) ?_
+    (fun h => by rw [hv] at h; cases h) (fun n h _ => by rw [hv] at h; cases h) (by rw [hv]; trivial) ⟨rfl, rfl⟩ ?_
   exact
     { count_app := by rw [hs.room.count_app, enterCount_other hwf hP hsz hka]
       count_lam := by rw [hs.room.count_lam, enterCount_other hwf hP hsz hkl]
@@ -201,8 +201,8 @@ theorem r_let {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le

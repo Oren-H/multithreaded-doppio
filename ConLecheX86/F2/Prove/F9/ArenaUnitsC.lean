@@ -41,7 +41,7 @@ theorem storeStep2_of_us {st : ConLecheX86.Model.Store} {img : StoreImg2} (hok :
     (hag : ∀ j, j < st.top → us1.getD j 0 = img.us.getD j 0) :
     ConLecheX86.F2.Prove.F7.StoreStep2 st st img { img with us := us1 } := by
   refine ConLecheX86.F2.Prove.F7.StoreStep2.mk' ⟨hlen, fun j hj => hag j (by rw [← hok.top]; exact hj), Nat.le_refl _,
-    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩ ?_ rfl rfl rfl (ConLecheX86.Prove.View.StoreStepR.refl st)
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl⟩⟩ ?_ rfl rfl rfl (ConLecheX86.Prove.View.StoreStepR.refl st)
   intro h ent h1 h2
   rw [h1] at h2; cases h2
 
@@ -87,13 +87,13 @@ theorem pureW_setUs {M : LMap} {S B : BitVec 64} {σ : St L2} {g : DG (theOuterC
     (hlen : us1.length = g.w.img.us.length)
     (hag : ∀ j, j < σ.rs.store.top → us1.getD j 0 = g.w.img.us.getD j 0) :
     F2.Prove.F9.IfaceWholeM.PureW (theOuterCM F11 Front Mc Ln) M S B σ (setUs g us1) := by
-  obtain ⟨⟨hso, ⟨hb, hg, hp⟩, henv, hh, hk⟩, hacc, hphi, hhs, hz⟩ := hW
+  obtain ⟨⟨hso, ⟨hb, hg, hp⟩, henv, hh, hk⟩, hacc, hphi, hhs, hz, hc⟩ := hW
   have hst := storeStep2_of_us hso us1 hlen hag
   have hk' := F2.Prove.View.WholeM.kept_stepM M (F2.Prove.View.wholeLaws L2) hk hso (ConLecheX86.Model.Store.Ext.refl _) hst
   refine ⟨⟨StoreImgOK2_of_us hso us1 hlen hag,
     ⟨hb, hg, ConLecheX86.F2.Prove.Store.GenChunkMk.PayloadOK2.of_agree hso.wf2 hp hag⟩,
     (F2.Prove.View.wholeLaws L2).env_step henv hso (ConLecheX86.Model.Store.Ext.refl _) hst, hh, hk'⟩, fun hA => ?_, hphi, hhs,
-    ConLecheX86.Prove.Store.TabsZeroOK2.of_tabs hz rfl rfl rfl⟩
+    ConLecheX86.Prove.Store.TabsZeroOK2.of_tabs hz rfl rfl rfl, hc⟩
   obtain ⟨h1, h2, h3, h4⟩ := hacc hA
   exact ⟨h1.of_geom hlen ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, h2, h3, h4⟩
 

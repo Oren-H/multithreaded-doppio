@@ -127,13 +127,12 @@ omit [XHost] in
 /-- **The word written at `wscoped_go__out1` keeps the table true**: its low half is `cur` (a live handle), its
 high half `c`, and the cut carries `wscopedBW x.st c cur = some true` (`WscOK.set`). -/
 theorem out1_facts {x : WsArgs} {ws1 : List (BitVec 64)} {c cur : Nat} (hws : WsOK x ws1)
-    (hwf : x.st.WF) (hdc : (x.st.decodeE cur).isSome) (hcur32 : cur < 2 ^ 32) (hc32 : c < 2 ^ 32)
+    (hdc : (x.st.decodeE cur).isSome) (hcur32 : cur < 2 ^ 32) (hc32 : c < 2 ^ 32)
     (hans : wscopedBW x.st c cur = some true) (r : BitVec 64) (hr : r.toNat = c) (i : Nat) :
     WsOK x (ws1.set i (r <<< 32 ||| BitVec.ofNat 64 cur)) := by
   obtain ⟨hlo, hhi⟩ := word_halves hc32 hcur32 r hr
-  obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp hdc
-  refine ⟨by rw [List.length_set]; exact hws.len, ConLecheX86.Hand.WscTab.WscOK.set hwf hws.ok i
-    (E := E) (by rw [hlo]; exact hE) (by rw [hlo, hhi]; exact hans)⟩
+  exact ⟨by rw [List.length_set]; exact hws.len, ConLecheX86.Hand.WscTab.WscOK.set hws.ok i
+    (by rw [hlo]; exact hdc) (by rw [hlo, hhi]; exact hans)⟩
 
 set_option maxHeartbeats 4000000 in
 theorem r_out1 {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepProp) (ra : Int64)
@@ -178,7 +177,7 @@ theorem r_out1 {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
       simp only [Nat.shiftRight_eq_div_pow] at h0
       have := s.regs.rbp.toBitVec.isLt
       omega
-    have hf := out1_facts hws hok.wf hdc hcur32 hc32 hans s.regs.rbp.toBitVec hbp j
+    have hf := out1_facts hws hdc hcur32 hc32 hans s.regs.rbp.toBitVec hbp j
     xend
     rw [ho0, show 8 * j / 8 = j by omega] at hm
     refine arm_ret s.regs.rsp.toBitVec (ws1.set j (s.regs.rbp.toBitVec <<< 32 ||| BitVec.ofNat 64 cur)) true

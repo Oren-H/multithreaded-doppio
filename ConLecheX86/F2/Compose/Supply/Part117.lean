@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Bridge.B17
 import ConLecheX86.F2.Prove.F11.G0.FvarRange
 import ConLecheX86.F2.Prove.F11.G0.OpenPis
 import ConLecheX86.F2.Prove.F11.G0.Strip
+import ConLecheX86.F2.Prove.F11.G0.OpenPisText
+import ConLecheX86.F2.Prove.F11.G0.StripText
 
 open Kraken.X64
 

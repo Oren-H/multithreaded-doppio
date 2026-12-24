@@ -316,7 +316,7 @@ theorem pinEqLs_iff {st : Store} (us : List Level) {h : Handle} {xs : List Level
 theorem decodeE_view {st : Store} {h : Handle} {x : Expr} (hd : st.decodeE h = some x) :
     ∃ v, st.viewE? h = some v ∧ match x, v with
       | .bvar i, .bvar j => i = j
-      | .fvar i t, .fvar j a => i = j ∧ st.decodeE a = some t
+      | .fvar i t, .fvar j a => i = numIn st.ctx h j ∧ st.decodeE a = some t
       | .sort u, .sort a => st.decodeL a = some u
       | .const n us, .const a b => st.decodeN a = some n ∧ st.decodeLs b = some us
       | .app f y, .app a b => st.decodeE a = some f ∧ st.decodeE b = some y
@@ -1049,11 +1049,8 @@ theorem internExprT_spec : ∀ (e : Expr) {st st' : Store} {h : Handle}, st.WF �
     simp only [internExprT] at hi
     exact mkBVar_spec hw hi
   | .fvar i t, st, st', h, hw, hi => by
-    simp only [internExprT, obind_eq_some, Prod.exists] at hi
-    obtain ⟨a, st₁, h1, h2⟩ := hi
-    obtain ⟨w1, x1, d1⟩ := internExprT_spec t hw h1
-    obtain ⟨w2, x2, d2⟩ := mkFVar_spec w1 d1 h2
-    exact ⟨w2, Ext.trans x1 x2, d2⟩
+    simp only [internExprT] at hi
+    cases hi
   | .sort u, st, st', h, hw, hi => by
     simp only [internExprT, obind_eq_some, Prod.exists] at hi
     obtain ⟨a, st₁, h1, h2⟩ := hi

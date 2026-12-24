@@ -20,6 +20,7 @@ open ConLecheX86.F2.Prove.F9.IfaceWhole (St DG)
 open ConLecheX86.F2.Compose.OuterCap (theOuterCM)
 open ConLecheX86.F2.Prove.F9.FlushInst (TiledW capViewCM)
 open ConLecheX86.F2.Prove.F9.ClCheckCap (retopSt GtRSmAt TierI TierLaw topRoom)
+open ConLecheX86.F2.Flush.Tiers (SecondRun zoneU zoneU_le)
 open ConLecheX86.Prove.F9.ClCheckCap (frontPure)
 open ConLecheX86.F2.Compose.ValueM (mapAtOf viewsAt)
 open ConLecheX86.F2.Prove.F9.IfaceWholeAt (initOf)
@@ -27,7 +28,7 @@ open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
 open ConLecheX86.F2.Compose.FrPost.FrontEnvE (E E_apply FrontEnvAt)
 
 section
-variable [X86WP.XHost]
+variable [X86WP.XHost] [SecondRun]
 
 def TiledFrontAt (a : CallArgs) : Prop :=
   ∀ {S B : BitVec 64} {σ : St ((mapAtOf a).M.lim2 a.b.size)}
@@ -41,7 +42,7 @@ def TiledFrontAt (a : CallArgs) : Prop :=
       (ConLecheX86.F2.Compose.OuterF11M.outer (mapAtOf a).M) ConLecheX86.F2.Compose.OuterFront.outer
       (mapAtOf a).Lw S B σ g g' →
     FrontEnvAt (mapAtOf a).M (mapAtOf a).Lw a.b.size g →
-    (mapAtOf a).M.arenaLimit + 2 ^ 26 + 2 ≤ (mapAtOf a).M.arenaWords →
+    (mapAtOf a).M.arenaLimit + zoneU + 2 ≤ (mapAtOf a).M.arenaWords →
     TiledW (capViewCM (ConLecheX86.F2.Compose.OuterF11M.outer (mapAtOf a).M)
         ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).M (mapAtOf a).Lw)
       (retopSt (mapAtOf a).M.arenaWords σ) g'
@@ -56,7 +57,7 @@ theorem tiledFrontAt_holds (a : CallArgs) : TiledFrontAt a := fun hG hF hzr =>
       (ConLecheX86.Model.knotBodiesF2 ((mapAtOf a).M.lim2 a.b.size)) (mapAtOf a).M)
     (ConLecheX86.F2.Link.initAt_initOKL ((mapAtOf a).M.lim2 a.b.size)
       (ConLecheX86.Model.knotBodiesF2 ((mapAtOf a).M.lim2 a.b.size)) (mapAtOf a).M)
-    hG hF hzr
+    (fun _ _ => rfl) hG hF hzr
 
 theorem tiled_frontAt (a : CallArgs)
     (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw)
@@ -75,7 +76,7 @@ theorem tiled_frontAt (a : CallArgs)
         ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).M (mapAtOf a).Lw)
       (retopSt (mapAtOf a).M.arenaWords σ) g' :=
   tiledFrontAt_holds a hG (E_apply hE (Nat.lt_of_not_le h))
-    (ConLecheX86.F2.Prove.F0.ZoneRoom.zone_room (mapAtOf a).is (Nat.lt_of_not_le h))
+    (ConLecheX86.F2.Prove.F0.ZoneRoom.zone_room zoneU_le (mapAtOf a).is (Nat.lt_of_not_le h))
 
 /-- **`hT`'s entailment at one SMALL call of the twin**, for a flush interface `Fl` of the twin whose `Tiled`
 contains `TiledW` at the cap view, at a free frame `R`: the right disjunct, by `tiled_frontAt`. -/

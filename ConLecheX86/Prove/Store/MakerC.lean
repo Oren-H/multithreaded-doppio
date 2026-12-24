@@ -24,8 +24,6 @@ def binC (mk : Store → Handle → Handle → Option (Handle × Store)) : Contr
     s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s
   acc x t := StoreAcc t.regs.r15.toBitVec t.regs.r14.toBitVec x.img
 
-theorem mkAppC_eq_binC : MkApp.mkAppC = binC Store.mkApp := rfl
-
 /-- The contract of `st_mk_lam`. -/
 abbrev mkLamC : Contract Args := binC Store.mkLam
 /-- The contract of `st_mk_pi`. -/

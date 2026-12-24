@@ -3,7 +3,8 @@
 import ConLecheX86.F2.Prove.PinsC16.ReadSpec
 import ConLecheX86.F2.Prove.F10.Mk0
 import ConLecheX86.Prove.Store.AccGrow
-import ConLecheX86.Prove.Pins.IdnameLemmas
+import ConLecheX86.Prove.Pins.ReadSpec
+import ConLecheX86.Prove.F10.Mk0
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.View
@@ -23,7 +24,6 @@ import ConLecheX86.F2.Roots.Prove.PinsC16.IdnameLemmas
 import ConLecheX86.F2.Roots.Prove.PinsC16.DumpLemmas
 import ConLecheX86.F2.Roots.Prove.PinsC16.MkWhole
 import ConLecheX86.F2.Prove.PinsC16.InternC2Facts
-
 open Kraken.X64
 
 open ConLecheX86.Model
@@ -33,7 +33,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 
 namespace ConLecheX86.F2.Prove.PinsC16.Idname
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16
-open ConLecheX86.Prove.Pins ConLecheX86.Prove.Pins.Idname
+open ConLecheX86.Prove.Pins
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 /-! ## Characters of ASCII bytes -/

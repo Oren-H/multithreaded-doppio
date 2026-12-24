@@ -1,7 +1,6 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -25,7 +24,7 @@ abs_range:
   je abs_range__ret
   movq %rsi, %r8
   orq %rdx, %r8
-  shrq $32, %r8
+  shrq $28, %r8
   jne cl_exhausted
   cmpq $2147483647, %rcx
   jae cl_exhausted
@@ -596,8 +595,5 @@ abs_goh__proj:
   jmp abs_goh__out5⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ bHi ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ bAppMk ++ b9 ++ bOut2 ++ bSame ++ bOut5 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ bBinMk ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ bLetMk ++ b21 ++ hb5 ++ hb6 ++ hb7 ++ hb8 ++ hbAppMk ++ hb9 ++ hbOut2 ++ hbSame ++ hbOut5 ++ hb10 ++ hb11 ++ hb12 ++ hb13 ++ hb14 ++ hb15 ++ hbBinMk ++ hb16 ++ hb17 ++ hb18 ++ hb19 ++ hb20 ++ hbLetMk ++ hb21
-
-/-- The blocks are the reader's reading of `abs_range.s` in the text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.abs_range := by rfl
 
 end ConLecheX86.F2.Prove.Walk.AbsCode

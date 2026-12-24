@@ -1,9 +1,10 @@
 import ConLecheX86.F2.Prove.F10.FrMainCode
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
 import ConLecheX86.F2.Prove.F10.BiInit.LitT
-import ConLecheX86.F2.Prove.F1.Rn.ParseC
+import ConLecheX86.F2.Prove.F1.Gap.ResetG
+import ConLecheX86.F2.Prove.F1.Gap.FarMem
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.RdLend
-import ConLecheX86.F2.Prove.F10.ResetIds
 import ConLecheX86.F2.Prove.F10.PrepC
 import ConLecheX86.F2.Prove.F10.PrepCC16
 import ConLecheX86.F2.Prove.F1.FrViewC16
@@ -33,7 +34,6 @@ open ConLecheX86.F2.Prove.F1.PsView ConLecheX86.F2.Prove.F1.FrViewC16 ConLecheX8
 open ConLecheX86.Prove.F1.PsView (nilBytes LineAt LinesAt)
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs biInitC BiCells NameW2)
 open ConLecheX86.Prove.F10.BiInit (HCells RoCells HRel boolW)
-open ConLecheX86.F2.Prove.F10.ResetIds (frResetC)
 open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
 open ConLecheX86.F2.Prove.F10.Prep (HoistSpec)
 open ConLecheX86.Prove.F10.Prep (OrderImg OrderCells OrderAcc ofOrder)
@@ -45,10 +45,10 @@ open_if_ns ConLecheX86.Prove.F10.FrMainC16
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F10 ConLecheX86.Prove.F10.FrMainC16
 open ConLecheX86.F2.Prove.F10.FrMain (b0 b1 b1f b2 b3 code)
 
-/-! ## The parse of the input -/
+/-! ## The parse of a stream -/
 
-/-- **The input's parse**: the lines applied with the renumbering of the ids beside the parse state, from the start of
-the renumbering (`rn_front`; a stream without gaps in its numbers is read alike without it). -/
+/-- **A stream's parse**: the lines applied with the renumbering of the ids beside the parse state, from the start of
+the renumbering. -/
 def InputM (room : Room) (p : PState) (ls : List (List UInt8)) (p' : PState) : Prop :=
   ∃ m', ConLecheX86.Prove.F1.RenumLines.streamR (applyLineMF2 room) (p, .start) ls = .ok (p', m')
 
@@ -68,9 +68,9 @@ def frV (T : BiTabs) : Tables2 where
 
 theorem declNone_of_bi {T : BiTabs} {x : ConLecheX86.F2.Prove.F10.BiInit.Args T} (hok : ConLecheX86.F2.Prove.F10.BiInit.ArgsOK x) {rN : ConLecheX86.Model.Builtin.BiSt}
     (hrun : ConLecheX86.Model.Builtin.runStepsF2 x.bs x.mws x.r0 = some rN) : ∀ h, rN.st.declOf h = 0 := by
-  obtain ⟨hso, -, -, hR, hF, -, -, -, hd0, -, hg, -, -⟩ := hok
+  obtain ⟨hso, -, -, hR, hF, -, -, -, hd0, -, hg, -, -, -, hctx, -⟩ := hok
   obtain ⟨g', hg'⟩ := Option.isSome_iff_exists.mp hg
-  have hG := (ConLecheX86.Link.runSteps_specF2 (r := x.r0) (g := x.g0) hso.wf hR hF hrun hg').2.1
+  have hG := (ConLecheX86.Link.runSteps_specF2 (r := x.r0) (g := x.g0) hctx hso.wf hR hF hrun hg').2.1
   intro h
   have h0 := hd0 h
   unfold Store.declOf at h0 ⊢
@@ -113,6 +113,8 @@ structure Args (T : BiTabs) (F : RestFam) (H : HoistSpec) where
   pl : BitVec 64
   c0 : BitVec 64
   d0 : BitVec 64
+  /-- The state word `S_SMALL`, which says where the list of far numbers lies. -/
+  sm : BitVec 64
 
 variable [XHost]
 
@@ -146,7 +148,7 @@ structure Out (T : BiTabs) (F : RestFam) (H : HoistSpec) where
   hs : List (BitVec 32)
   ord : List Nat
   hi : H.Img
-  tabs : ConLecheX86.Prove.F1.Rn.TabImg
+  gp : Bool
 
 /-- **The contract of `fr_main`** over bi_init's tables `T`, the reader's rest `F`, the room test `room`, the
 hoist view `H` and the prelude's bytes `preB` (reservation: the pad, a return slot, the callees'). The post's
@@ -162,10 +164,11 @@ def frMainC (T : BiTabs) (F : RestFam) (room : Room) (H : HoistSpec) (preB : Lis
     (OrderCells t.regs.r14.toBitVec x.o ∗ H.cells t.regs.r14.toBitVec x.hi) ∗
     (((t.regs.r14.toBitVec + 1416#64) ↦₆₄ x.pa) ∗ ((t.regs.r14.toBitVec + 1424#64) ↦₆₄ x.pl) ∗
       ((t.regs.r14.toBitVec + 848#64) ↦₆₄ x.c0) ∗ ((t.regs.r14.toBitVec + 856#64) ↦₆₄ x.d0)) ∗
-    ConLecheX86.Prove.F1.Rn.TabCells t.regs.r14.toBitVec ConLecheX86.F2.Prove.F1.Rn.zeroTabs ∗
-    ConLecheX86.F2.Prove.F1.PsLines2.RdMem t.regs.r14.toBitVec
+    ConLecheX86.F2.Prove.F1.Gap.GapCells t.regs.r14.toBitVec false ∗
+    ConLecheX86.F2.Prove.F1.PsLines2.RdMem t.regs.r14.toBitVec ∗
+    ConLecheX86.F2.Prove.F1.Gap.FarMem t.regs.r14.toBitVec x.sm false
   args x _ :=
-    ConLecheX86.F2.Prove.F10.BiInit.ArgsOK x.bi ∧ BiFlags x.bi ∧ IdsRoom x.ids ∧ DeclsOK #[] (F.d x.wi) ∧
+    ConLecheX86.F2.Prove.F10.BiInit.ArgsOK x.bi ∧ BiFlags x.bi ∧ ConLecheX86.F2.Prove.F1.Gap.ResetOK x.ids false ∧ DeclsOK #[] (F.d x.wi) ∧
     (LitResOK x.bi.st (F.lit x.wi) ∧
       ∀ rN p, runStepsF2 x.bi.bs x.bi.mws x.bi.r0 = some rN → startMF2 rN.st = .ok p → F.ok #[] p x.wi) ∧
     preB.length < 2 ^ 64 ∧ x.inB.length < 2 ^ 64 ∧
@@ -176,15 +179,15 @@ def frMainC (T : BiTabs) (F : RestFam) (room : Room) (H : HoistSpec) (preB : Lis
     ConLecheX86.F2.Prove.F10.BiInit.ArgsAcc x.bi t ∧ IdAcc x.ids ∧ DeclAcc t.regs.r14.toBitVec (F.d x.wi) ∧ F.acc t.regs.r14.toBitVec x.wi ∧
     RdOK x.tb x.pb ∧ WrOK x.tb x.pb ∧ RdOK ConLecheX86.Prove.F1.PfNat.nilAddr 16 ∧ RdOK ConLecheX86.Prove.F10.FrMainC16.preA preB.length ∧ RdOK ConLecheX86.Prove.F10.FrMainC16.preLenA 8 ∧
     RdOK x.inA x.inB.length ∧ OrderAcc x.o ∧ H.acc t.regs.r14.toBitVec x.hi ∧
-    RdOK ConLecheX86.Hand.Own.PinConst.pnLenA 8 ∧ ConLecheX86.Prove.F1.Rn.TabAcc t.regs.r14.toBitVec ∧
-    ConLecheX86.F2.Prove.F1.PsLines2.RdMemAcc t.regs.r14.toBitVec
+    RdOK ConLecheX86.Hand.Own.PinConst.pnLenA 8 ∧
+    ConLecheX86.F2.Prove.F1.PsLines2.RdMemAcc t.regs.r14.toBitVec ∧ ConLecheX86.F2.Prove.F1.Gap.FarMemAcc t.regs.r14.toBitVec x.sm
   post x t _ := ∃∗ g : Out T F H,
     ⌜runStepsF2 x.bi.bs x.bi.mws x.bi.r0 = some g.rN ∧
-      startMF2 g.rN.st = .ok g.p0 ∧ ConLecheX86.F2.Prove.F1.Lines.streamM room g.p0 (splitLines (bytesU preB)) = .ok g.p1 ∧
+      startMF2 g.rN.st = .ok g.p0 ∧ InputM room g.p0 (splitLines (bytesU preB)) g.p1 ∧
       startMF2 g.p1.st = .ok g.p2 ∧ InputM room g.p2 (splitLines (bytesU x.inB)) g.p3 ∧
       prepH g.p3.st g.p1.decls g.p3.decls = .ok (ofOrder (g.p1.decls ++ g.p3.decls) g.ord) ∧
       (∀ c ∈ g.ord, c < (g.p1.decls ++ g.p3.decls).size) ∧
-      ImgOK g.p3 g.img g.ids ∧ (frV T).ok g.p3.st g.img g.vi ∧ (F.view g.p1.decls).ok g.p3 g.wi ∧
+      ConLecheX86.F2.Prove.F1.Gap.GapAt g.p3 g.img g.ids g.gp ∧ (frV T).ok g.p3.st g.img g.vi ∧ (F.view g.p1.decls).ok g.p3 g.wi ∧
       StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec g.img ∧ T.V.acc t.regs.r14.toBitVec g.vi ∧
       IdAcc g.ids ∧ (F.view g.p1.decls).acc t.regs.r14.toBitVec g.wi ∧ HRel g.rN.H g.hs ∧
       H.acc t.regs.r14.toBitVec g.hi ∧ F.keep x.wi g.wi ∧
@@ -197,7 +200,8 @@ def frMainC (T : BiTabs) (F : RestFam) (room : Room) (H : HoistSpec) (preB : Lis
       (((t.regs.r14.toBitVec + 1416#64) ↦₆₄ ConLecheX86.Hand.Own.Weak.pnA) ∗
         ((t.regs.r14.toBitVec + 1424#64) ↦₆₄ BitVec.ofNat 64 ConLecheX86.Hand.Own.PinConst.pnLen) ∗
         ((t.regs.r14.toBitVec + 848#64) ↦₆₄ 0#64) ∗ ((t.regs.r14.toBitVec + 856#64) ↦₆₄ 0#64)) ∗
-      ConLecheX86.Prove.F1.Rn.TabCells t.regs.r14.toBitVec g.tabs ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem t.regs.r14.toBitVec)
+      ConLecheX86.F2.Prove.F1.Gap.GapCells t.regs.r14.toBitVec g.gp ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem t.regs.r14.toBitVec ∗
+      ConLecheX86.F2.Prove.F1.Gap.FarMem t.regs.r14.toBitVec x.sm g.gp)
   ends _ t a s := GiveUpAt t a s
 
 end ConLecheX86.F2.Prove.F10.FrMainC16

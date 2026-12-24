@@ -1,8 +1,7 @@
--- Follows con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc) in part.
+-- Follows con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE) in part.
 import ConLecheX86.M1.Store
 import X86WP.Heap.Extra
 import ConLecheX86.Prove.Store.WordsAt
-
 open Kraken.X64
 
 open ConLecheX86.Model X86WP.Heap SepProp ConLecheX86.Prove.Store
@@ -91,6 +90,8 @@ structure HotImg where
   count : Nat
   limit : Nat
   slots : List (BitVec 32)
+  /-- How many places the near homes of a key may lie in: the first home in T_LAM and T_PI, the homes 1 to 3 in T_APP. -/
+  near : Nat := 2 ^ lg
 
 namespace HotImg
 def n (t : HotImg) : Nat := 2 ^ t.lg

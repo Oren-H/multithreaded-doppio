@@ -1,10 +1,8 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.DefeqCtor
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
-import ConLecheX86.F2.Prove.F7.DefeqTie
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7eCode
 import ConLecheX86.F2.Prove.F7.KArm
@@ -293,22 +291,6 @@ theorem ct_ret {nd : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) H
       (sepConj_mono_left (pointsTo64_memRegion _ _)))))))) hm
   simp only [KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, emp_sepConj]
   xsep hm'
-
-inductive Cut | entry
-
-def cuts (nd : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) Handle) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
-  lab | .entry => "defeq_ctor_target"
-  pre
-    | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (ctorTargetK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).args x s ∧
-        (ctorTargetK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).acc x s
-  mem
-    | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗ ((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 x.φ) ∗
-          ((x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗ memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗
-          R))
-  meas
-    | .entry => fun _ => 0
 
 /-- `ctorTargetK` with its fields in sight (`ctorTargetK_eq`). -/
 abbrev ctorTargetKR (V : KView) (nd : Nat) : Contract (KArgs V Handle) :=

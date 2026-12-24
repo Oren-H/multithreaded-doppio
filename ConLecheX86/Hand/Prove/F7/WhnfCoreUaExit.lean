@@ -22,32 +22,6 @@ open_if_ns ConLecheX86.Prove.F7.WhnfCore.R1Aux
 
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : ConLecheX86.F2.Prove.F7.WhnfCore.WcL)
 
-/-- **`whnf_core`'s cut fixpoint at every cut**, for every entry state `t` and arguments `y`: the 15 regions of
-`whnf_core_meets_code`, at `t`. -/
-theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.cut_runs {k : Nat} (hk : XInfixAt code k) {N : ConLecheX86.Prove.F7.WhnfCore.Needs}
-    (H : Hyp W K L N) (n : Nat) (hbelow : KnotBelow (KView.withEnv W) K n)
-    (y : KArgs (KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (hd : y.a.d < 2 ^ 64)
-    (i : Cut (KView.withEnv W)) (s : MachineData) (hp : (cuts W K L n y R ra t).P i s) :
-    Runs ((cuts W K L n y R ra t).addr i) s ((whnfCoreC (KView.withEnv W) K n).Outcome 0 y R ra t) :=
-  (cuts W K L n y R ra t).runs
-    (fun
-      | .entry => r_entry W K L hk H n hbelow y R ra t hd
-      | .loop σ x φ m P cur => r_loop W K L hk H n hbelow y R ra t σ x φ m P cur hd
-      | .app σ x φ m P cur => r_app W K L hk H n hbelow y R ra t σ x φ m P cur hd
-      | .ns σ x φ m P cur k h => r_ns W K L hk H n hbelow y R ra t σ x φ m P cur k h hd
-      | .peel σ x φ m P cur ws tb i => r_peel W K L hk H n hbelow y R ra t σ x φ m P cur ws tb i hd
-      | .peel_l σ x φ m P cur ws tb i => r_peel_l W K L hk H n hbelow y R ra t σ x φ m P cur ws tb i hd
-      | .pend σ x φ m P cur ws tb i => r_pend W K L hk H n hbelow y R ra t σ x φ m P cur ws tb i hd
-      | .nl σ x φ m P cur ws v => r_nl W K L hk H n hbelow y R ra t σ x φ m P cur ws v hd
-      | .contk σ x φ m P cur r => r_contk W K L hk H n hbelow y R ra t σ x φ m P cur r hd
-      | .donek σ x φ P cur r => r_donek W K L hk H n hbelow y R ra t σ x φ P cur r hd
-      | .donep σ x φ P cur r => r_donep W K L hk H n hbelow y R ra t σ x φ P cur r hd
-      | .proj σ x φ m P cur => r_proj W K L hk H n hbelow y R ra t σ x φ m P cur hd
-      | .lett σ x φ m P cur => r_lett W K L hk H n hbelow y R ra t σ x φ m P cur hd
-      | .finish σ x φ P r => r_finish W K L hk H n hbelow y R ra t σ x φ P r hd
-      | .store σ x φ P r => r_store W K L hk H n hbelow y R ra t σ x φ P r hd)
-    i s hp
-
 /-! ## The regions of `whnf_core_ua`'s exit cuts (the cut table `WhnfCoreUaCuts.cuts`) -/
 
 omit [XHost] in
@@ -66,18 +40,18 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.uaH_none {k : KnotH} {fe
   rfl
 
 /-- **`whnf_core`'s Outcome on the made term is `whnf_core_ua`'s**: `whnf_core` entered at `t2` (the stack
-pointer and the saved registers of `t`) with the ghost `yv y σ2 x2 (φ2 - 1) A` on the term `unfold_def` made
-(`Made`); its answer is `uaH`'s (`uaH_some`), its fuel `φ' ≤ φ2 - 1` gives the conjunct `φ' + 1 ≤ y.φ`. -/
+pointer and the saved registers of `t`) with the ghost `yv y σ2 x2 φ3 A` on the term `unfold_def` made
+(`Made`), `φ3` at least 2 below `φ2`; its answer is `uaH`'s (`uaH_some`), its fuel `φ' ≤ φ3` gives the conjunct `φ' + 2 ≤ y.φ`. -/
 theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.ua_out (nua n : Nat) {y : KArgs (KView.withEnv W) HD} {σ2 : RState}
-    {x2 : KImg (KView.withEnv W)} {φ2 A : Nat} {R : SepProp} {ra : Int64} {t t2 : MachineData}
-    {st : MachineState} (hmade : ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Made y σ2 x2 φ2 A) (hφ : 1 ≤ φ2)
+    {x2 : KImg (KView.withEnv W)} {φ2 φ3 A : Nat} {R : SepProp} {ra : Int64} {t t2 : MachineData}
+    {st : MachineState} (hmade : ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Made y σ2 x2 φ2 A) (hφ : φ3 + 2 ≤ φ2)
     (hsp : t2.regs.rsp.toBitVec = t.regs.rsp.toBitVec) (hsv : Kraken.X64.SysV.SavedRegs t t2)
-    (h : (whnfCoreC (KView.withEnv W) K n).Outcome 0 (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.yv y σ2 x2 (φ2 - 1) A) R ra t2 st) :
+    (h : (whnfCoreC (KView.withEnv W) K n).Outcome 0 (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.yv y σ2 x2 φ3 A) R ra t2 st) :
     (ConLecheX86.Hand.Prove.F7.WhnfCoreUaC.uaC (KView.withEnv W) K nua n).Outcome 0 y R ra t st := by
   obtain ⟨hud, hrep2, hgeo2, hext2, hpk2, hφ2⟩ := hmade
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsv
   have hent : ∀ mm : DataMem,
-      Satisfies ((whnfCoreC (KView.withEnv W) K n).post (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.yv y σ2 x2 (φ2 - 1) A) t2.noMem st.data.noMem ∗ R) mm →
+      Satisfies ((whnfCoreC (KView.withEnv W) K n).post (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.yv y σ2 x2 φ3 A) t2.noMem st.data.noMem ∗ R) mm →
       Satisfies ((ConLecheX86.Hand.Prove.F7.WhnfCoreUaC.uaC (KView.withEnv W) K nua n).post y t.noMem st.data.noMem ∗ R) mm := by
     intro mm hmm
     obtain ⟨hh, hh1, hh2⟩ := hmm
@@ -139,7 +113,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.ua_ret (nua n : Nat) {a 
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : ConLecheX86.Hand.Prove.F7.WhnfCoreUaC.uaH (K a.fe n a.e) a.fe a.a.d a.a.i a.σ = .ok (v, σ') ∧ ConLecheX86.Prove.F7.resOH v σ' st.noMem ∧
       KRep (KView.withEnv W) a.fe x' σ' ∧ KGeom (KView.withEnv W) a.x x' ∧ a.σ.store.Ext σ'.store ∧ φ' ≤ a.φ ∧
-      (v = none ∨ φ' + 1 ≤ a.φ) ∧ KPadsKept a.σ.store σ'.store a.x.img x'.img)
+      (v = none ∨ φ' + 2 ≤ a.φ) ∧ KPadsKept a.σ.store σ'.store a.x.img x'.img)
     (hm : st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
       ((KCells (KView.withEnv W) a.S a.B x' ∗ KnotWords a.S a.lim φ' a.e ∗ (ConLecheX86.Hand.Prove.F7.WhnfCoreUaC.uaSig nua).xcells a.a ∗
         memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)) ∗ F)) :
@@ -167,7 +141,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.r_none {kg : Nat} (hkg :
   have hlofb : y.lo.toNat ≤ (fb t).toNat := by omega
   simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Mem0]
   refine wpS_sepExists (fun l => ?_)
-  simp only [Fr, saved_rel, pk_nil, PendAt] at *
+  simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, saved_rel, pk_nil, PendAt] at *
   obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard hlo
   change RdOK (fb t) (120 + 8) at hsr
   change WrOK (fb t) (120 + 8) at hsw
@@ -215,9 +189,9 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.r_none0 {kg : Nat} (hkg 
     xent
 
 set_option maxHeartbeats 16000000 in
-/-- **The region of `.tail`**: `d` back from the frame, the frame popped, `S_FUEL` less one (a give-up when empty),
+/-- **The region of `.tail`**: `d` back from the frame, the frame popped, `S_FUEL` less two (one round; a give-up below 2),
 `rsi = 0`, the tail jump to `whnf_core` on `a` (its contract `whnf_core_meets_code` at rank `n`, ghost
-`yv y σ x (φ - 1) a`); its outcome is `uaC`'s (`ua_out`). -/
+`yv y σ x (φ - 2) a`); its outcome is `uaC`'s (`ua_out`). -/
 theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.r_tail {kg k0 : Nat} (hkg : XInfixAt ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode.uaExits kg) (hk : XInfixAt code k0)
     {N : ConLecheX86.Prove.F7.WhnfCore.Needs} (H : Hyp W K L N) (nua n : Nat)
     (hbelow : KnotBelow (KView.withEnv W) K n)
@@ -254,7 +228,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.r_tail {kg k0 : Nat} (hk
   have hlos : y.lo.toNat ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; omega
   simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Mem0]
   refine wpS_sepExists (fun l => ?_)
-  simp only [Fr, saved_rel, pk_nil, PendAt, LocCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell,
+  simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, saved_rel, pk_nil, PendAt, LocCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell,
     TowerCell]
   rw [← hbp]
   simp only [hS', hB']
@@ -267,18 +241,18 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.r_tail {kg k0 : Nat} (hk
       end_any hm (by xent)⟩
   ·
     rename_i hf _
-    have hφ1 : 1 ≤ φ := Whnf.fuel_pos hf hφ64
-    rw [Whnf.fuel_sub1 hφ1 hφ64]
+    have hφ1 : 2 ≤ φ := ConLecheX86.Hand.Prove.F7.WhnfCoreUaC.fuel_two hf hφ64
+    rw [ConLecheX86.Hand.Prove.F7.WhnfCoreUaC.fuel_sub2 hφ1 hφ64]
     refine ConLecheX86.Prove.F7.IotaB.ISpine.exitS_tail (whnf_core_meets_code W K L hk H n hbelow)
-      (x := ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.yv y σ x (φ - 1) a) (R := R) (ra := ra) (by decide) ?_ ?_ (by first | rfl | exact hdf) ?_ ?_ ?_ ?_
+      (x := ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.yv y σ x (φ - 2) a) (R := R) (ra := ra) (by decide) ?_ ?_ (by first | rfl | exact hdf) ?_ ?_ ?_ ?_
     · simp only [whnfCoreC, rmC, ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.yv, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell,
         MachineData.noMem, hS', hB']
       rw [memRegion_zero, area_frame hlos hs120]
       xent
     · show (s.regs.rsp.toBitVec + 120#64).toNat % 16 = 8
       rw [← ht]; exact hal
-    · refine ⟨?_, ?_, ⟨?_, ?_, ?_, hla⟩, hrep1, by show φ - 1 ≤ n; omega,
-        by show φ - 1 ≤ ConLecheX86.Prove.F7.fuelTop; omega, hslk, ?_⟩
+    · refine ⟨?_, ?_, ⟨?_, ?_, ?_, hla⟩, hrep1, by show φ - 2 ≤ n; omega,
+        by show φ - 2 ≤ ConLecheX86.Prove.F7.fuelTop; omega, hslk, ?_⟩
       · show s.regs.r14.toBitVec = y.S
         exact hS'.symm
       · show s.regs.r15.toBitVec = y.B
@@ -296,7 +270,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.r_tail {kg k0 : Nat} (hk
     · show StackAt 0 (s.regs.rsp.toBitVec + 120#64)
       rw [← ht]; exact harea.guard (by omega)
     · intro m st _ ho
-      refine Or.inl (ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.ua_out W K nua n hMade hφ1 ?_ ?_ ho)
+      refine Or.inl (ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.ua_out W K nua n hMade (by omega) ?_ ?_ ho)
       · show s.regs.rsp.toBitVec + 120#64 = t.regs.rsp.toBitVec
         rw [ht]
       · exact ⟨rfl, rfl, rfl, rfl, h14, h15⟩

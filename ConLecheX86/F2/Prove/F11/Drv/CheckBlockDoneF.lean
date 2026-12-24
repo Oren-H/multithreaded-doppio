@@ -14,7 +14,6 @@ import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeForms
 import ConLecheX86.F2.Prove.F11.DgenSpec
 import ConLecheX86.F2.Prove.F11.Drv.BlockFlagsSpec
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCuts
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockLoops
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockOvl
@@ -71,7 +70,6 @@ open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Model.Ind ConLecheX86.F2.Prove.F7
 namespace ConLecheX86.F2.Prove.F11.Drv.CheckBlock
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Drv ConLecheX86.Prove.F11.Drv.CheckBlock
 
-open ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 open ConLecheX86.Prove.F11.Drv.CheckBlockCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F11.G0 (nameNodupC NArgs StackMem)
@@ -282,7 +280,8 @@ theorem r_doneF {k : Nat} (hk : XInfixAt code k) (nr np nt nl no : Nat)
               simp only [BitVec.toNat_setWidth]
               omega
             exact e
-        case hw => exact ⟨ConLecheX86.F2.Prove.F11.RbPos.of_rb hwargs.1 rfl, ConLecheX86.F2.Prove.F11.RbSize.of_rbl hwargs.2 rfl rfl⟩
+        case hw => exact ⟨ConLecheX86.F2.Prove.F11.RbPos.of_rb hwargs.1 rfl, ConLecheX86.F2.Prove.F11.RbSize.of_rbl hwargs.2.1 rfl rfl,
+          ConLecheX86.F2.Prove.F11.NoneOpen.of_ext hwargs.2.2 hext12⟩
         case hrep => exact hrep2
         case htop => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 (Nat.le_trans hφg hφ))
         case hlo => exact hlim

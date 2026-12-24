@@ -221,7 +221,7 @@ theorem instRevGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array Ha
       have hjl : ¬ i - d < (vsOf As n k).length := by rw [vsOf_length hkn hnA]; exact hj
       rw [iL_bvar_hi hdi hjl, vsOf_length hkn hnA]; exact hb
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [hv] at hrun
     cases hrun
     exact rev_leaf hi hd (by simp only [Expr.instantiateList])

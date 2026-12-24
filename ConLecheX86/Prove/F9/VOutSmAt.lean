@@ -1,7 +1,14 @@
-import ConLecheX86.Prove.F9.ClCheckCapTierLawSm
+import ConLecheX86.Prove.F9.ClCheckCapSmall
+import ConLecheX86.Compose.OuterCap
+import ConLecheX86.M4a.FrontPacked
 import ConLecheX86.M4a.ModelAt
 import ConLecheX86.Prove.F9.ClCheckCapLiveRetop
-import ConLecheX86.Compose.Supply.PartOuterRetopAt
+import ConLecheX86.Prove.F9.ClCheckCapOuterRetop
+import ConLecheX86.Prove.F9.IfaceWholeM
+import ConLecheX86.Prove.F0.LayoutMapInit
+import ConLecheX86.Compose.Supply.InitAtEntry
+import ConLecheX86.Compose.ValueFamilyM
+import ConLecheX86.Prove.F9.FlushInstTheM
 
 open Kraken.X64
 
@@ -10,8 +17,7 @@ open X86WP (XHost)
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer DG IfaceWholeLaws topW EnvCellsR RecLiveW fvW)
 open ConLecheX86.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.Prove.F0.Layout (cellsAt nb)
-open ConLecheX86.Prove.Cap (Args reads inWords outWords scrBase scrMark)
-open ConLecheX86.Compose.Supply.PartOuterRetopAt (OuterRetopAt)
+open ConLecheX86.Prove.Cap (Args reads inWords)
 open ConLecheX86.Compose.OuterCap (CapG CapPureM CapTie capCells capOuterM theOuterCM theOuterCM_cells smallBit_small)
 
 namespace ConLecheX86.Prove.F9.ClCheckCap

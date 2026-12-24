@@ -50,44 +50,6 @@ scoped macro "dkX_walkT" : tactic => `(tactic| (
   all_goals (try cases hr)
   all_goals (first | assumption | solve_by_elim (maxDepth := 24) only [*, wIT, sI, sLs, sLm, sLi, sLl])))
 
-/-- `instLPGoT` / `instLPEnterT` extend the store (twin of `instLP_extD`). -/
-theorem instLPT_extD (ks us : List Handle) : ∀ (h : Handle),
-    (∀ (s : ILPS) (r : Handle) (s' : ILPS) (D : Store),
-      instLPGoT ks us h s = some (r, s') → ExtTop D s.st → ExtTop D s'.st) ∧
-    (∀ (s : ILPS) (r : Handle) (s' : ILPS) (D : Store),
-      instLPEnterT ks us h s = some (r, s') → ExtTop D s.st → ExtTop D s'.st) := by
-  intro h
-  induction h using Nat.strongRecOn with
-  | ind h ih =>
-  have ih' : ∀ {m s r s' D}, instLPEnterT ks us m s = some (r, s') → m < h → ExtTop D s.st →
-      ExtTop D s'.st :=
-    fun hr hm hD => (ih _ hm).2 _ _ _ _ hr hD
-  have hl : ∀ {h st r st' D}, substLW st ks us h = some (r, st') → ExtTop D st → ExtTop D st' :=
-    fun hr hD => substLW_extD ks us _ _ _ _ _ hr hD
-  have hn : ∀ {ush st r st' D}, substLsNodeWMk st ks us ush = some (r, st') → ExtTop D st →
-      ExtTop D st' :=
-    fun hr hD => substLsNodeW_extD hr hD
-  have hgo : ∀ (s : ILPS) (r : Handle) (s' : ILPS) (D : Store),
-      instLPGoT ks us h s = some (r, s') → ExtTop D s.st → ExtTop D s'.st := by
-    intro s r s' D hr hD
-    rw [instLPGoT] at hr
-    dkX_walkT
-  refine ⟨hgo, ?_⟩
-  intro s r s' D hr hD
-  rw [instLPEnterT] at hr
-  split at hr
-  · cases hr; exact hD
-  · exact hgo _ _ _ _ hr hD
-
-/-- `instLPWT` extends the store (twin of `instLPW_ext`). -/
-theorem instLPWT_ext {p : MemoPolicy} {st st' : Store} {ks us : List Handle} {e r : Handle}
-    (hr : instLPWT p st ks us e = some (r, st')) : ExtTop st st' := by
-  unfold instLPWT at hr
-  repeat' (first | (cases hr; done) | (split at hr))
-  all_goals (try cases hr)
-  all_goals (first | exact ExtTop.refl _ |
-    exact (instLPT_extD ks us e).1 _ _ _ _ (by assumption) (ExtTop.refl _))
-
 end ConLecheX86.Prove.F11.ExtKeep.Levels
 
 end ExtKeep

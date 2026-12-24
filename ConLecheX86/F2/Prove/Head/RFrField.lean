@@ -58,7 +58,7 @@ theorem fr_go_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
     {l : Lab} {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M l g q₀) {n₀ : Nat}
     (hm : wmMeas g.σ.store g.φ l g.s ≤ n₀ + 1) (g' : G W) (p : Nat) (q : MachineData)
     (hw : FWay L K C n y t b l g (pure (if g'.s.A.rl p = 0 then .disp else .ldisp, frS g'.s p)) g' q)
-    (hlv : LiveE g'.σ.store (g'.s.A.rt p)) (hfm : g'.s.A.fMode g'.s.mode ≠ 1)
+    (hlv : LiveE g'.σ.store (g'.s.A.rt p)) (hmd1 : 1 < g'.s.mode) (hfm : g'.s.A.fMode g'.s.mode ≠ 1)
     (hnt : NoteOK wm g'.s.sb g'.w.nt (frS g'.s p).A g'.σ.store g'.x.kept)
     (hbx : q.regs.rbx.toBitVec = BitVec.ofNat 64 (g'.s.A.rt p)) (h13 : q.regs.r13.toBitVec = slotAt b (frS g'.s p).a) (h12 : q.regs.r12.toBitVec = slotAt b (frS g'.s p).e)
     (hhw : HwOK (runP K C n y) b .pk g'.s g'.w) :
@@ -74,7 +74,7 @@ theorem fr_go_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
     sn := hhw.sn
     i := hhw.i
     mode := sw32 (Area.r_lt _ _ _)
-    rk := fun e => absurd e hfm
+    rk := ⟨fun e => absurd e hfm, fun _ => hhw.rk.2 (Nat.ne_of_gt hmd1)⟩
     sb := fun _ => hhw.sb (by simp)
     nx := fun _ => (hhw.nx (by simp)).trans (by simp only [frS, Area.copyDown_nx])
     c := fun _ => (hhw.c (by simp)).elim .inl (fun e => absurd e.1 (by simp [Lab.looseC]))
@@ -202,7 +202,7 @@ theorem fr_big_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
       omega
     have hA0 : (frS g'.s (g'.s.A.p j)).A = g'.s.A := by simp only [frS, hfA, hfSB, h00, Nat.sub_self, Area.copyDown]
     refine ExitS_mono (fun m hm' => ?_) (fr_go_runs hk hkp hf h hm g' (g'.s.A.p j) _ (hw.next (s' := g'.s) (w' := g'.w)
-      (field_go h0 h1 hbig (by rw [hfA, hfSB]; exact hr)) ⟨rfl, rfl, hw.df, rfl, rfl⟩) hlv hfm1 (by rw [hA0]; exact hnt) (sw32 (Area.r_lt _ _ _)) ?_ ?_ hhw)
+      (field_go h0 h1 hbig (by rw [hfA, hfSB]; exact hr)) ⟨rfl, rfl, hw.df, rfl, rfl⟩) hlv hmd hfm1 (by rw [hA0]; exact hnt) (sw32 (Area.r_lt _ _ _)) ?_ ?_ hhw)
     · simp only [Mem, HwC, frGW, hA0]; xsep hm'
     · show g'.w.sb = _
       rw [hwsb]; simp only [frS, hfA, hfSB, h00, Nat.sub_self, Nat.sub_zero]
@@ -222,7 +222,7 @@ theorem fr_big_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
     · intro q' hs' h13'
       have hA1 : (frS g'.s (g'.s.A.p j)).A = g'.s.A.copyDown g'.s.sb sbf (sbf - af) := by simp only [frS, hfA, hfSB]
       refine ExitS_mono (fun m hm' => ?_) (fr_go_runs hk hkp hf h hm g' (g'.s.A.p j) _ (hw.next (s' := g'.s) (w' := g'.w)
-        (field_go h0 h1 hbig (by rw [hfA, hfSB]; exact hr)) ⟨hs'.rbp, hs'.rsp, hs'.df.trans hw.df, hs'.r14, hs'.r15⟩) hlv hfm1 ?_ ?_ ?_ ?_ hhw)
+        (field_go h0 h1 hbig (by rw [hfA, hfSB]; exact hr)) ⟨hs'.rbp, hs'.rsp, hs'.df.trans hw.df, hs'.r14, hs'.r15⟩) hlv hmd hfm1 ?_ ?_ ?_ ?_ hhw)
       · simp only [Mem, hA1]; xsep hm'
       · rw [hA1]
         exact hnt.slots (fun i h2 h3 => Area.h_copyDown_wf hAw (by omega) (by simp only [Area.nSlots]; omega) h2 h3)

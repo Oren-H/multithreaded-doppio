@@ -30,8 +30,6 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Compose.CutTieC3
-import ConLecheX86.F2.Tie
 
 open Kraken.X64
 
@@ -790,7 +788,7 @@ theorem r_agreed {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Drv.BlockFlagsCh
       exact ⟨by rw [h14s, h14], by rw [h15s, h15], hrs, himg.wf2, himg.arena, hdl, hlim⟩
     case hacc =>
       simp only [zC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      exact ⟨RdOK.of_wr hsA.2.1, hlimA, harea8⟩
+      exact ⟨hsA.2.1, hlimA, harea8⟩
     case hstk => exact hstk8
     case hend =>
       intro ra' a' s' hends hm'
@@ -1239,20 +1237,5 @@ theorem bf_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Drv.BlockFl
     | .next j tw cw => r_next hk x rdw R ra t j tw cw
     | .ret => r_ret hk x rdw R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hstk, ⟨hargs, hacc, hal, hrdw⟩, hargs⟩ hmem
-
-open ConLecheX86.F2.Prove.Lvl.Zeroness (zC) in
-open ConLecheX86.Prove.F11.Drv.MemberFlagsCheck (mfC) in
-/-- **`ib_block_flags_check` meets `bfC` at every placement of the pinned text**. -/
-theorem ib_block_flags_check_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_block_flags_check k)
-    (hz : zC.Meets 0 (Kraken.Labels.label! "lvl_zeroness"))
-    (hm : mfC.Meets 0 (Kraken.Labels.label! "ib_member_flags_check"))
-    (he : ConLecheX86.F2.Prove.Env.envFindTableC.Meets 0 (Kraken.Labels.label! "env_find_table")) :
-    (bfC (σ := σ)).Meets 0 (Kraken.Labels.label! "ib_block_flags_check") :=
-  bf_meets_code (by
-    rw [ConLecheX86.Prove.F11.Drv.BlockFlagsCheckCode.code_eq_text,
-      ← ConLecheX86.Compose.CutTieC3.F11Drv1_ib_block_flags_check_c3,
-      ← ConLecheX86.F2.Tie.Checker5_ib_block_flags_check_f2]
-    exact hk) hz hm he
 
 end ConLecheX86.F2.Prove.F11.Drv.BlockFlagsCheck

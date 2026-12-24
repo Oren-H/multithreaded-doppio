@@ -12,12 +12,9 @@ namespace ConLecheX86.F2.Compose.Values.ArmsGeoDivModM
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store
-open ConLecheX86.F2.Prove.F9.PinsC (divModXC divModXCR defeqDC defeqDCR inferDC inferDCR)
+open ConLecheX86.F2.Prove.F9.PinsC (divModXCR defeqDC defeqDCR inferDCR)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (Outer IfaceWholeLaws IfaceWholeLawsR)
-open ConLecheX86.F2.Compose.Values.ArmsGeo (divMod_restrict divMod_restrictR)
-
-export ConLecheX86.F2.Compose.Values.ArmsGeoM
-  (GeoAtM geoAt_growsM armsGeoM armsGeoM_lo geo_allM)
+open ConLecheX86.F2.Compose.Values.ArmsGeo (divMod_restrictR)
 
 variable [XHost]
 

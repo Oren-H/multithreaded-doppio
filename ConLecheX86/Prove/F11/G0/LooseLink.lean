@@ -2,7 +2,6 @@
 import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.M4b.Proof.Facts.ExprOps
 import ConLecheX86.M3b.ProjGuardLink
-
 open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLeche
@@ -221,8 +220,9 @@ theorem hlbGo_run {s : σ} (hwf : (IndCtx.store s).WF) : ∀ (fuel : Nat)
       | fvar k ty =>
         obtain ⟨t, -, ht⟩ := Option.map_eq_some_iff.1 h0.symm
         subst ht
-        exact ⟨memo, hm, by rw [show Expr.hasLooseBVarB i (.fvar k t) = false by
-          rw [Expr.hasLooseBVarB]; split <;> rfl]; rfl⟩
+        have hf : ∀ m, Expr.hasLooseBVarB i (.fvar m t) = false := fun m => by
+          rw [Expr.hasLooseBVarB]; split <;> rfl
+        exact ⟨memo, hm, by rw [hf]; rfl⟩
       | sort u =>
         obtain ⟨l, -, hl⟩ := Option.map_eq_some_iff.1 h0.symm
         subst hl

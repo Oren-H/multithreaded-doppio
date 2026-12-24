@@ -21,7 +21,6 @@ open ConLecheX86.Prove.F11.G2
 namespace ConLecheX86.Prove.F11.Tbl.CheckTables151
 
 open ConLecheX86.Prove.F11.Tbl
-open ConLecheX86.Prove.F11.Tbl.CheckTablesCode (code code_eq_text)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.Env.Halves (halves words_halves)
 open ConLecheX86.Prove.F11.Tbl.CheckTablesAux

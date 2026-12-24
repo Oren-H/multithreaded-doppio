@@ -32,7 +32,7 @@ theorem acceptTAtIdAt_theFlushCMAt (DF : DeclFacts2 L2) (DFA : DeclFacts2At M L2
     (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 ≤ cap) (h2 : cap ≤ 2 ^ 32)
     (hinitS : ∀ n st, (knotCoreF2 L2 (knotBodiesF2 L2)).store
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M n st) = st)
-    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M)) :
+    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) (KOKB false) (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M)) :
     ConLecheX86.Hand.Own.OwnF2.AcceptTAtIdAtOwn M (theOuterCM F11 Front M Lw) L
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M)
       (ConLecheX86.F2.Prove.F9.FlushInst.theFlushCMAt M F11 Front Lw L DFA) :=
@@ -55,7 +55,6 @@ noncomputable abbrev ifaceAt (a : CallArgs) : ConLecheX86.Prove.F9.Decl.Iface :=
   ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeMapAtR (mapAtOf a).M (outerAt a)
     (viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size).LR
 
-/-- Row 16's twin flush at a call, given the twin's two declaration-step facts at every call's map and limits. -/
 noncomputable abbrev flushAt
     (DFA : ∀ a : CallArgs, DeclFacts2At (mapAtOf a).M ((mapAtOf a).M.lim2 a.b.size)) (a : CallArgs) :
     ConLecheX86.Prove.F9.Flush.FlushI (ifaceAt a) :=

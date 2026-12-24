@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.RecCheck
 public import ConLeche.Kernel.Inductives.StreamRecs
 public import ConLeche.Verify.Cached.BridgeCS3
@@ -212,11 +211,12 @@ theorem findTable?_run_sr' {fe : EnvV} {s s' : σ} {n : Handle} {r : Option Proj
   have he := Except.ok.inj hrun
   exact ⟨(congrArg Prod.snd he).symm, (congrArg Prod.fst he).symm⟩
 
-theorem PStep.of_grows_sr' {s : σ} {st' : Store} (hwf' : st'.WF)
+theorem PStep.of_grows_sr' {s : σ} {st' : Store} (hok : StateOK s) (hwf' : st'.WF)
     (hg : Kept.Grows (IndCtx.store s) st') : PStep s (IndCtx.setStore s st') := by
   have e := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
+  refine ⟨⟨?_, ?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
   · rw [e]; exact hwf'
+  · rw [e]; exact hg.ext.ctx.trans hok.ctx
   · rw [e]; exact hg.ext
 
 theorem runStoreW_run_sr' {α : Type} {f : Store → Option (α × Store)} {s s' : σ} {a : α}
@@ -258,7 +258,7 @@ theorem intern_grow_sr' {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
   have hwf' := (intern_spec hok.wf hk hi).1
   have hg := Kept.intern_grows hok.wf hk hi
   have e := (hI (σ := σ)).store_set s st'
-  exact ⟨PStep.of_grows_sr' hwf' hg, by rw [e]; exact hg, by rw [e]; exact hi⟩
+  exact ⟨PStep.of_grows_sr' hok hwf' hg, by rw [e]; exact hg, by rw [e]; exact hi⟩
 
 /-! ### Decodes: transport, inversion, comparison -/
 
@@ -629,8 +629,8 @@ theorem fvarTypeD_run_sr' {s₀ s' : σ} {h r : Handle} {hP : Expr}
     simp only [exprTag, beq_self_eq_true, ↓reduceIte] at z1
     obtain ⟨o, s2, k2, z2⟩ := AM.bind_ok z1
     obtain ⟨rfl, ho⟩ := viewFVarTy_run_sr' k2
-    obtain ⟨ty, hv, -, hty⟩ := decodeE_fvar_inv hd
-    rw [ho i ty hv] at z2
+    obtain ⟨_, ty, -, hv, -, hty⟩ := decodeE_fvar_inv hd
+    rw [ho _ ty hv] at z2
     obtain ⟨rfl, rfl⟩ := AM.pure_ok z2
     exact ⟨rfl, hty⟩
   all_goals
@@ -649,11 +649,10 @@ theorem internBVarE_run_sr' {s s' : σ} {i : Nat} {h : Handle} (hok : StateOK s)
 
 theorem internFVarE_run_sr' {s s' : σ} {i : Nat} {ty h : Handle} {tyP : Expr} (hok : StateOK s)
     (hty : (IndCtx.store s).decodeE ty = some tyP)
-    (hrun : (internE (.fvar i ty) : AM σ Handle) s = .ok (h, s')) :
+    (hrun : (Ind.internFVarE i ty : AM σ Handle) s = .ok (h, s')) :
     PStep s s' ∧ (IndCtx.store s').decodeE h = some (.fvar i tyP) := by
-  unfold internE at hrun
-  obtain ⟨q, hg, hi⟩ := intern_grow_sr' hok (by simp [Store.KidsOK, hty]) hrun
-  exact ⟨q, (mkFVar_spec hok.wf hty hi).2.2⟩
+  obtain ⟨q, hg, hi⟩ := intern_grow_sr' hok (by simp [Store.KidsOK, hty]) (internFVarE_inv hrun).2
+  exact ⟨q, (mkFVar_spec hok.ctx hok.wf hty ((mkFVar_eq (internFVarE_inv hrun).1).trans hi)).2.2⟩
 
 theorem liftLooseBVarsFast_run_sr' {fuel n c : Nat} {s s' : σ} {e r : Handle} {E : Expr}
     (hok : StateOK s) (he : (IndCtx.store s).decodeE e = some E)
@@ -662,7 +661,7 @@ theorem liftLooseBVarsFast_run_sr' {fuel n c : Nat} {s s' : σ} {e r : Handle} {
   unfold liftLooseBVarsFast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_sr' hrun
   obtain ⟨hwf', hg, hr⟩ := liftLBW_spec hok.wf he hf
-  refine ⟨PStep.of_grows_sr' hwf' hg, ?_⟩
+  refine ⟨PStep.of_grows_sr' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 theorem instantiate1Fast_run_sr' {fuel : Nat} {s s' : σ} {e v r : Handle} {E V : Expr} {d : Nat}
@@ -673,7 +672,7 @@ theorem instantiate1Fast_run_sr' {fuel : Nat} {s s' : σ} {e v r : Handle} {E V 
   unfold instantiate1Fast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_sr' hrun
   obtain ⟨hwf', hg, hr⟩ := inst1W_spec hok.wf he hv hf
-  refine ⟨PStep.of_grows_sr' hwf' hg, ?_⟩
+  refine ⟨PStep.of_grows_sr' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 theorem openPisAtFvars_run_sr' : ∀ (n : Nat) {i : Nat} {h : Handle} {hP : Expr}
@@ -736,7 +735,7 @@ theorem infer_crun_sr' {env : Env} {fe : EnvV} (henv : EnvWF env)
     CoreStep Pf env fe s s' ∧ ∃ w, (IndCtx.store s').decodeE r = some w ∧ Expr.WScoped d w ∧
       FOk ((pureOps .verified).inferType env d eP) w := by
   obtain ⟨hk, hx, w, hw', hsw, hF⟩ := (hI (σ := σ)).infer henv hok.kok he hw hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk⟩, hk, hok.ext⟩, hx⟩, w, hw', hsw, hF⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk, (hI (σ := σ)).ctx hk⟩, hk, hok.ext⟩, hx⟩, w, hw', hsw, hF⟩
 
 theorem ensureSort_crun_sr' {env : Env} {fe : EnvV} (henv : EnvWF env)
     {s s' : σ} {d : Nat} {e r : Handle} {eP : Expr}
@@ -746,7 +745,7 @@ theorem ensureSort_crun_sr' {env : Env} {fe : EnvV} (henv : EnvWF env)
     CoreStep Pf env fe s s' ∧ ∃ u, (IndCtx.store s').decodeL r = some u ∧
       FOk ((pureOps .verified).ensureSort env d eP) u := by
   obtain ⟨hk, hx, u, hu, hF⟩ := (hI (σ := σ)).ensureSort henv hok.kok he hw hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk⟩, hk, hok.ext⟩, hx⟩, u, hu, hF⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk, (hI (σ := σ)).ctx hk⟩, hk, hok.ext⟩, hx⟩, u, hu, hF⟩
 
 theorem defeq_crun_sr' {env : Env} {fe : EnvV} (henv : EnvWF env) {s₀ s' : σ} {d : Nat}
     {a b : Handle} {aP bP : Expr} {r : Bool} (hok : CheckOK Pf env fe s₀)
@@ -755,7 +754,7 @@ theorem defeq_crun_sr' {env : Env} {fe : EnvV} (henv : EnvWF env) {s₀ s' : σ}
     (hrun : Ind.isDefEqCore .verified fe Ind.checkFuel d a b s₀ = .ok (r, s')) :
     CoreStep Pf env fe s₀ s' ∧ FOk ((pureOps .verified).isDefEq env d aP bP) r := by
   obtain ⟨hk, hx, hF⟩ := (hI (σ := σ)).defeq henv hok.kok ha hb hwa hwb hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk⟩, hk, hok.ext⟩, hx⟩, hF⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk, (hI (σ := σ)).ctx hk⟩, hk, hok.ext⟩, hx⟩, hF⟩
 
 /-! ### The environment lookups, both ways -/
 

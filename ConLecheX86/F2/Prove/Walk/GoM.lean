@@ -2,7 +2,12 @@ import ConLecheX86.F2.Prove.Walk.GoMAsm
 import ConLecheX86.F2.Prove.Walk.GoMEntry
 import ConLecheX86.F2.Prove.Walk.GoMBvar
 import ConLecheX86.F2.Prove.Walk.GoMMiss
-import ConLecheX86.F2.Prove.Walk.GoMApp
+import ConLecheX86.F2.Prove.Walk.GoMAppLem
+import ConLecheX86.F2.Prove.Walk.GoMAppFc
+import ConLecheX86.F2.Prove.Walk.GoMAppFv
+import ConLecheX86.F2.Prove.Walk.GoMAppFw
+import ConLecheX86.F2.Prove.Walk.GoMAppAv
+import ConLecheX86.F2.Prove.Walk.GoMAppA
 import ConLecheX86.F2.Prove.Walk.GoMAppT
 import ConLecheX86.F2.Prove.Walk.GoMBin
 import ConLecheX86.F2.Prove.Walk.GoMLet

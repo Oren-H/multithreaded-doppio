@@ -38,7 +38,7 @@ abbrev lazyDelta2C (n : Nat) : Contract (KArgs V HHD) :=
 /-- **Every region of `defeq_lazy`'s cut table** for two different sides, given the contracts of the calls: `PI` is
 `prop_irrel`'s model `PropIrrel.propIrrelP pw` (its steps are in `defeq_lazy`'s own frame), `prop_pw` meets
 `propPwF V pw nd`. -/
-theorem lazy_regions {k : Nat} (hk : XInfixAt code k) (n : Nat)
+theorem lazy_regions {k : Nat} (hk : XInfixAt code k) (n : Nat) (hn1 : 1 ≤ n)
     (hK : KnotMeets V K n)
     (W : KView) (hV : V = ConLecheX86.F2.Prove.F7.KView.withEnv W) (hKC : WcSlot K)
     (hqne : (quickNeC V K n).Meets 0 (Kraken.Labels.label! "quick_defeq_ne"))
@@ -46,6 +46,7 @@ theorem lazy_regions {k : Nat} (hk : XInfixAt code k) (n : Nat)
       (fun x fe e => quickDefEqHF2 (K fe n e) x.d x.a x.b) n).Meets 0 (Kraken.Labels.label! "quick_defeq"))
     (pw : EnvV → Handle → RM (Option PropWhen))
     (hPI : ∀ e k fe, PI k fe = PropIrrel.propIrrelP pw e k fe)
+    (hhd : ∀ fe (σ : RState) a h, Red.appFnS σ.store a = some h → pw fe a σ = pw fe h σ)
     {nd : Nat} (hpw : (PropIrrel.propPwF V pw nd).Meets 0 (Kraken.Labels.label! "prop_pw"))
     (hnd : nd + 48 ≤ cStackSlack)
     (hpiA : (armC V K ProofIrrel.proofIrrelA n).Meets 0 (Kraken.Labels.label! "proof_irrel"))
@@ -57,14 +58,15 @@ theorem lazy_regions {k : Nat} (hk : XInfixAt code k) (n : Nat)
     ∀ i, (cuts V K PI LDS LR n x R ra t).Region ((lazyNeC V K PI LDS LR n).Outcome 0 x R ra t) i
   | .entry => r_entry V K PI LDS LR hk n hqne x R ra t
   | .q1n σ xi φ bw dw => r_q1n V K PI LDS LR hk n pw hPI hpw hnd hpiA x R ra t σ xi φ bw dw
-  | .sq1n σ xi φ bw dw => r_sq1n V K PI LDS LR hk n pw hPI hpw hnd hpiA x R ra t σ xi φ bw dw
-  | .pi0 σ xi φ bw dw => r_pi0 V K PI LDS LR hk n W hV hKC x R ra t σ xi φ bw dw
-  | .spi0 σ xi φ bw dw => r_spi0 V K PI LDS LR hk n W hV hKC x R ra t σ xi φ bw dw
+  | .sq1n σ xi φ bw dw => r_sq1n V K PI LDS LR hk n x R ra t σ xi φ bw dw
+  | .sha σ xi φ c bw dw => r_sha V K PI LDS LR hk n pw hPI hhd hpw hnd hpiA x R ra t σ xi φ c bw dw
+  | .pi0 σ xi φ bw dw => r_pi0 V K PI LDS LR hk n hn1 W hV hKC x R ra t σ xi φ bw dw
+  | .spi0 σ xi φ hw bw dw => r_spi0 V K PI LDS LR hk n hn1 W hV hKC x R ra t σ xi φ hw bw dw
   | .pz1c σ xi φ bw dw => r_pz1c V K PI LDS LR hk n hK x R ra t σ xi φ bw dw
   | .spz1c σ xi φ bw dw => r_spz1c V K PI LDS LR hk n hK x R ra t σ xi φ bw dw
-  | .pz2 σ xi φ a bw dw => r_pz2 V K PI LDS LR hk n W hV hKC x R ra t σ xi φ a bw dw
-  | .spz2 σ xi φ a bw dw => r_spz2 V K PI LDS LR hk n W hV hKC x R ra t σ xi φ a bw dw
-  | .pz2i σ xi φ bw dw => r_pz2i V K PI LDS LR hk n W hV hKC x hab R ra t σ xi φ bw dw
+  | .pz2 σ xi φ a bw dw => r_pz2 V K PI LDS LR hk n hn1 W hV hKC x R ra t σ xi φ a bw dw
+  | .spz2 σ xi φ a bw dw => r_spz2 V K PI LDS LR hk n hn1 W hV hKC x R ra t σ xi φ a bw dw
+  | .pz2i σ xi φ bw dw => r_pz2i V K PI LDS LR hk n hn1 W hV hKC x hab R ra t σ xi φ bw dw
   | .pz2c σ xi φ a bw dw => r_pz2c V K PI LDS LR hk n hK x R ra t σ xi φ a bw dw
   | .q2 σ xi φ a b bw dw => r_q2 V K PI LDS LR hk n hq x R ra t σ xi φ a b bw dw
   | .q2n σ xi φ a b bw dw => r_q2n V K PI LDS LR hk n x R ra t σ xi φ a b bw dw
@@ -76,7 +78,7 @@ theorem lazy_regions {k : Nat} (hk : XInfixAt code k) (n : Nat)
 
 /-- **`defeq_lazy`'s blocks meet the knot form at rank `n` for two different sides**, given the contracts of the calls (as
 `lazy_regions`). -/
-theorem defeqLazy_meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat)
+theorem defeqLazy_meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat) (hn1 : 1 ≤ n)
     (hK : KnotMeets V K n)
     (W : KView) (hV : V = ConLecheX86.F2.Prove.F7.KView.withEnv W) (hKC : WcSlot K)
     (hqne : (quickNeC V K n).Meets 0 (Kraken.Labels.label! "quick_defeq_ne"))
@@ -84,6 +86,7 @@ theorem defeqLazy_meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat)
       (fun x fe e => quickDefEqHF2 (K fe n e) x.d x.a x.b) n).Meets 0 (Kraken.Labels.label! "quick_defeq"))
     (pw : EnvV → Handle → RM (Option PropWhen))
     (hPI : ∀ e k fe, PI k fe = PropIrrel.propIrrelP pw e k fe)
+    (hhd : ∀ fe (σ : RState) a h, Red.appFnS σ.store a = some h → pw fe a σ = pw fe h σ)
     {nd : Nat} (hpw : (PropIrrel.propPwF V pw nd).Meets 0 (Kraken.Labels.label! "prop_pw"))
     (hnd : nd + 48 ≤ cStackSlack)
     (hpiA : (armC V K ProofIrrel.proofIrrelA n).Meets 0 (Kraken.Labels.label! "proof_irrel"))
@@ -97,11 +100,11 @@ theorem defeqLazy_meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat)
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [lazyNeC, armNeC, rmC, KnotWords, LimitCell, FuelCell, TowerCell, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   exact (cuts V K PI LDS LR n x R ra t).runs_label
-    (lazy_regions V K PI LDS LR hk n hK W hV hKC hqne hq pw hPI hpw hnd hpiA hld hpp hst x hargs.2.2.1.2
+    (lazy_regions V K PI LDS LR hk n hn1 hK W hV hKC hqne hq pw hPI hhd hpw hnd hpiA hld hpp hst x hargs.2.2.1.2
       (Nat.lt_of_le_of_lt (Nat.le_trans hargs.2.2.2.2.1 (Nat.min_le_right _ _)) (by decide)) R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-theorem defeq_lazy_meets {k : Nat} (hk : XInfixAt code k) (n : Nat)
+theorem defeq_lazy_meets {k : Nat} (hk : XInfixAt code k) (n : Nat) (hn1 : 1 ≤ n)
     (hK : KnotMeets V K n)
     (W : KView) (hV : V = ConLecheX86.F2.Prove.F7.KView.withEnv W) (hKC : WcSlot K)
     (hqne : (quickNeC V K n).Meets 0 (Kraken.Labels.label! "quick_defeq_ne"))
@@ -116,7 +119,7 @@ theorem defeq_lazy_meets {k : Nat} (hk : XInfixAt code k) (n : Nat)
       (Kraken.Labels.label! "defeq_proj_pair"))
     (hst : (armC V K M3c.defeqStuckHF2 n).Meets 0 (Kraken.Labels.label! "defeq_stuck")) :
     (lazyNeC V K (fun k fe => M3c.propIrrelSHF2 k fe) LDS LR n).Meets 0 (Kraken.Labels.label! "defeq_lazy") :=
-  defeqLazy_meets_code V K (fun k fe => M3c.propIrrelSHF2 k fe) LDS LR hk n hK W hV hKC hqne hq
-    (fun fe a => M3c.proofPWLHF2 fe a) ConLecheX86.F2.Prove.F7.DefeqLazy.propIrrelSH_at hpw hnd hpiA hld hpp hst
+  defeqLazy_meets_code V K (fun k fe => M3c.propIrrelSHF2 k fe) LDS LR hk n hn1 hK W hV hKC hqne hq
+    (fun fe a => M3c.proofPWLHF2 fe a) ConLecheX86.F2.Prove.F7.DefeqLazy.propIrrelSH_at (fun _ _ _ _ h => ConLecheX86.F2.Prove.F7.proofPW_head h) hpw hnd hpiA hld hpp hst
 
 end ConLecheX86.F2.Prove.F7.V13.DefeqLazy

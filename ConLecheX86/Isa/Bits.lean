@@ -15,7 +15,7 @@ namespace X86WP
 variable [XHost] {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
   {s : MachineData} {M : DataMem → Prop}
 
-/-- `lzcnt src, dst` (Kraken's text): `dst` gets the number of leading zero bits of the source (`w.bits` for
+/-- `lzcnt src, dst`: `dst` gets the number of leading zero bits of the source (`w.bits` for
 zero); `cf` is whether the source is zero, `zf` whether the result is zero; every other flag undefined. -/
 @[xrule] theorem wpS_lzcnt {asz w : Width} {dst : Reg w} {src : RegOrMem w} {a : w.type}
     {s' : MachineData} {M' : DataMem → Prop}
@@ -31,7 +31,7 @@ zero); `cf` is whether the source is zero, `zf` whether the result is zero; ever
   exact WrM.setReg hw hm { st with cf := (a == 0), zf := (a.clz == 0) }
     (fun y => .done ⟨y, Host.addrOf (k+1)⟩) _ (fun m' hm' => Or.inl ⟨rfl, h st m' hm'⟩)
 
-/-- `tzcnt src, dst` (Kraken's text): `dst` gets the number of trailing zero bits of the source (`w.bits` for
+/-- `tzcnt src, dst`: `dst` gets the number of trailing zero bits of the source (`w.bits` for
 zero); `cf` is whether the source is zero, `zf` whether the result is zero; every other flag undefined. -/
 @[xrule] theorem wpS_tzcnt {asz w : Width} {dst : Reg w} {src : RegOrMem w} {a : w.type}
     {s' : MachineData} {M' : DataMem → Prop}
@@ -47,7 +47,7 @@ zero); `cf` is whether the source is zero, `zf` whether the result is zero; ever
   exact WrM.setReg hw hm { st with cf := (a == 0), zf := (a.ctz == 0) }
     (fun y => .done ⟨y, Host.addrOf (k+1)⟩) _ (fun m' hm' => Or.inl ⟨rfl, h st m' hm'⟩)
 
-/-- `popcnt src, dst` (Kraken's text): `dst` gets the number of set bits of the source; `zf` is whether the
+/-- `popcnt src, dst`: `dst` gets the number of set bits of the source; `zf` is whether the
 source is zero; `cf pf af sf of` are cleared. -/
 @[xrule] theorem wpS_popcnt {asz w : Width} {dst : Reg w} {src : RegOrMem w} {a : w.type}
     {s' : MachineData} {M' : DataMem → Prop}

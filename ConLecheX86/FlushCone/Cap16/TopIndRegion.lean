@@ -15,7 +15,7 @@ set_option linter.unusedSectionVars false
 namespace ConLecheX86.Prove.Cap16.TopInd
 
 open ConLecheX86.Prove.Cap16 ConLecheX86.Prove.Cap16.Top ConLecheX86.Prove.Cap16.EnvFrame
-open ConLecheX86.Prove.Cap16.TopValue (Spat rsp40 rsp48 sat_close_body wpS_body wpS_open4)
+open ConLecheX86.Prove.Cap16.TopValue (Spat rsp40 rsp48 wpS_open4)
 
 variable [XHost]
 

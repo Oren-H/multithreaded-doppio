@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.Pins.Spec
-import ConLecheX86Text.Pins1b
 import X86WP.Heap.LendContract
 import X86WP.Heap.FieldBytes
 import ConLecheX86.Pilot.WordArrays

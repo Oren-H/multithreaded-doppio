@@ -2,7 +2,7 @@ import ConLecheX86.F2.Prove.F7.Lazy
 import ConLecheX86.F2.Prove.F7.LoopLim
 import ConLecheX86.F2.Prove.F7.StepRec
 import ConLecheX86.F2.Prove.F7.NatTest
-import ConLecheX86.F2.Prove.F7.ReduceNatBinEntry
+import ConLecheX86.F2.Prove.F7.ReduceNatBinBase
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Hand.Prove.F7.LazyArms441
 import ConLecheX86.Hand.Prove.F7.OffPlain
@@ -43,7 +43,7 @@ theorem s_limA (W : KView) {k : Nat} (hk : XInfixAt code k) {n : Nat} (hSl : Con
   xenter hk
   obtain ⟨hctx, h13, hslh, ⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, hr10, hr64,
     hM, ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hu⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -65,7 +65,7 @@ theorem s_limA (W : KView) {k : Nat} (hk : XInfixAt code k) {n : Nat} (hSl : Con
   have hspo := span_of_viewE hok hvo
   have hsph := span_of_viewE hok hvh
   obtain ⟨⟨hSw, hBw, -, -, -⟩, -, -, hrH0, -⟩ := id hacc
-  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact RdOK.of_wr hBw
+  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact hBw
   have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * xc.hs.length) := by rw [h14s]; exact hrH0
   obtain ⟨hhl, -, hs71⟩ := hSl y.fe σc.store xc.img xc.hs hrep.1 hrep.2.2.2.1
   have hioL : s.regs.rbp.toBitVec.toNat < xc.img.us.length := by rw [hbp]; omega
@@ -172,7 +172,7 @@ theorem s_limB (W : KView) {k : Nat} (hk : XInfixAt code k) {n : Nat} (hSl : Con
   xenter hk
   obtain ⟨hctx, h13, hslh, ⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, hr10, hr64,
     hM, ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hu⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -194,7 +194,7 @@ theorem s_limB (W : KView) {k : Nat} (hk : XInfixAt code k) {n : Nat} (hSl : Con
   have hspo := span_of_viewE hok hvo
   have hsph := span_of_viewE hok hvh
   obtain ⟨⟨hSw, hBw, -, -, -⟩, -, -, hrH0, -⟩ := id hacc
-  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact RdOK.of_wr hBw
+  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact hBw
   have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * xc.hs.length) := by rw [h14s]; exact hrH0
   obtain ⟨hhl, -, hs71⟩ := hSl y.fe σc.store xc.img xc.hs hrep.1 hrep.2.2.2.1
   have hioL : s.regs.rbx.toBitVec.toNat < xc.img.us.length := by rw [hbx]; omega
@@ -304,7 +304,7 @@ theorem s_rkA (W : KView) {k : Nat} (hk : XInfixAt code k) {n : Nat}
   have e6 := e6 rfl
   rw [show 3 + 3 * 1 = 6 from rfl] at e6
   rw [show 4 + 3 * 1 = 7 from rfl] at e7
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -324,7 +324,7 @@ theorem s_rkA (W : KView) {k : Nat} (hk : XInfixAt code k) {n : Nat}
   rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S y.B y.x.env = Env.EnvCells y.S y.x.env from rfl] at hmem ⊢
   simp only [Env.EnvCells] at hmem ⊢
   rw [← hsp, ← h15s, ← h14s] at hmem ⊢
-  xrun hk
+  xstep 7
   ·
     have h2 : (BitVec.setWidth 8 (sl.getD 6 0#64 >>> 8) == 2#8) = false := by assumption
     have hrk : hintRank hintB = 1 := by
@@ -397,7 +397,7 @@ theorem s_rkB (W : KView) {k : Nat} (hk : XInfixAt code k) {n : Nat}
   have e6 := e6 rfl
   rw [show 3 + 3 * 0 = 3 from rfl] at e6
   rw [show 4 + 3 * 0 = 4 from rfl] at e7
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -417,7 +417,7 @@ theorem s_rkB (W : KView) {k : Nat} (hk : XInfixAt code k) {n : Nat}
   rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S y.B y.x.env = Env.EnvCells y.S y.x.env from rfl] at hmem ⊢
   simp only [Env.EnvCells] at hmem ⊢
   rw [← hsp, ← h15s, ← h14s] at hmem ⊢
-  xrun hk
+  xstep 7
   ·
     have h2 : (BitVec.setWidth 8 (sl.getD 3 0#64 >>> 8) == 2#8) = false := by assumption
     have hrk : hintRank hintA = 1 := by

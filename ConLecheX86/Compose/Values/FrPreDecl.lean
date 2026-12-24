@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.F1.DeclView
 import ConLecheX86.Prove.F0.LayoutCells
-import ConLecheX86.Prove.F9.ClPartsEL
+import ConLecheX86.Prove.F9.ClCheck
+import ConLecheX86.Prove.F0.EntryLayoutSlices
 
 open Kraken.X64
 

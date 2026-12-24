@@ -1,6 +1,5 @@
-import ConLecheX86Text.Version14
-import ConLecheX86Text.F2
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -40,9 +39,6 @@ ib_drop_vars__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-/-- The blocks are the reader's reading of `ib_drop_vars.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.ib_drop_vars := by rfl
 
 end ConLecheX86.F2.Prove.F11.G0.DropVarsCode
 
@@ -99,7 +95,5 @@ ib_rec_target__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_rec_target := by rfl
 
 end ConLecheX86.F2.Prove.F11.G0.RecTargetCode

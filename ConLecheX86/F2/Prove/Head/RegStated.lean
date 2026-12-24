@@ -4,6 +4,7 @@ import ConLecheX86.F2.Prove.Head.WmCode
 import ConLecheX86.F2.Prove.Head.WmIotaC
 import ConLecheX86.F2.Models.Head.Num
 import ConLecheX86.F2.Prove.F7.LoopC
+import ConLecheX86.F2.Prove.Head.AskGet
 
 open Kraken.X64
 
@@ -20,12 +21,6 @@ open ConLecheX86.Prove.F7 (FireLive)
 namespace ConLecheX86.F2.Prove.Head
 
 variable [XHost]
-
-/-- The machine's answer of the iota step. -/
-def ansOf : WmI → IotaAns
-  | .no => .no
-  | .ask => .ask
-  | .fire b major nf => .fire b major nf
 
 def NumOK (W : KView) (fe : EnvV) (num : Handle → Nat) : Prop :=
   ∀ {x : KImg (KView.withEnv W)} {σ : RState} {h : Handle} {v : NodeN}, KRep (KView.withEnv W) fe x σ → σ.store.node? h = some (.n v) →
@@ -56,16 +51,12 @@ structure Callees (W : KView) (K : EnvV → Nat → Bool → KnotH) (C : EnvV �
   /-- the numbers 9 to 22 are the operations on two numbers -/
   numOp : ∀ c, 8 < (runP K C n y).C.num c → (runP K C n y).C.num c ≤ 22 → (M3c.natBinOpOfH? y.fe c).isSome = true
   iota : (wmIotaC W K n).Meets 0 (Kraken.Labels.label! "wm_iota")
-  iotaF : ∀ (d : Nat) (c us : Handle) (cv : CValH) (mI rP : Nat) (isK : Bool) (rules : List RecRuleH) (m : Handle),
-    (runP K C n y).C.iota d c us (.recInfo cv mI rP isK rules) m =
-      (ConLecheX86.F2.Prove.F7.WmIota.wmIotaHF2 y.fe y.e (K y.fe n y.e) d c us cv mI isK rules m >>= fun v => pure (ansOf v))
-  /-- a rule that fires finds its constructor applied to the fields at least -/
-  iotaFire : ∀ {d : Nat} {c us : Handle} {ci : CInfoH} {m : Handle} {σ σ' : RState} {body major : Handle} {nf : Nat},
-    (runP K C n y).C.iota d c us ci m σ = .ok (.fire body major nf, σ') → σ.store.WF → σ'.store.WF → LiveE σ'.store major →
-      ∃ (H : ConLeche.Expr) (fs : List ConLeche.Expr), σ'.store.decodeE major = some (ConLeche.Expr.mkAppN H fs) ∧ nf ≤ fs.length
+  iotaF : ∀ (d : Nat) (c r : Handle) (cv : CValH) (mI rP : Nat) (isK : Bool) (rules : List RecRuleH) (m : Handle),
+    (runP K C n y).C.iota d c r (.recInfo cv mI rP isK rules) m = ConLecheX86.F2.Prove.F7.WmIota.wmIotaHF2 y.fe y.e (K y.fe n y.e) d c r cv mI isK rules m
   iotaRec : (iotaRecC W K n).Meets 0 (Kraken.Labels.label! "iota_rec")
   iotaRecF : ∀ (d : Nat) (c us : Handle) (cv : CValH) (mI rP : Nat) (isK : Bool) (rules : List RecRuleH) (args : List Handle),
     (runP K C n y).C.iotaRec d c us (.recInfo cv mI rP isK rules) args = iotaRecHF2 y.fe y.e (K y.fe n y.e) d c us cv mI rP isK rules args.toArray
+  get : (getQC (KView.withEnv W) (fun fe e => probeU fe e .whnf) 72).Meets 0 (Kraken.Labels.label! "kr_x_get")
   num : NumOK W y.fe (runP K C n y).C.num
   kept : KeptValOK W
   recs : RecLiveOK W
@@ -73,6 +64,9 @@ structure Callees (W : KView) (K : EnvV → Nat → Bool → KnotH) (C : EnvV �
 variable (L : Lim2) {W : KView} (hs : W.Stk) (K : EnvV → Nat → Bool → KnotH) (C : EnvV → Bool → KnotH → WmFns)
   (lr : EnvV → Handle → Handle → Array Handle → RM Handle) (wm : WMem (KView.withEnv W)) (n : Nat) (y : KArgs (KView.withEnv W) RunA) (R : SepProp) (ra : Int64) (t : MachineData)
   (b : BitVec 64) (M : Except Stop ((Handle × Bool) × RState))
+
+/-- **The table of the states met before is none of the numbered walk's**: other words in it change neither the running number nor the walk's table. -/
+def AskFree : Prop := ∀ (k : (KView.withEnv W).Kept) (us : List (BitVec 32)), wm.gen (hs.setAsk k us) = wm.gen k ∧ wm.walk (hs.setAsk k us) = wm.walk k
 
 /-- **R7**: the region of a recursor at the head. -/
 def RecrRegion : Prop :=

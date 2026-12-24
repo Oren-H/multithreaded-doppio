@@ -13,10 +13,10 @@ open ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11 (TierI IbList)
 open ConLecheX86.Prove.F11.Leaf (u32s)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvRep EnvAcc)
-open ConLecheX86.Compose.Bridge (withArea meets_area FreshFrom freshT storeStep_of_fresh dwT)
+open ConLecheX86.Compose.Bridge (withArea meets_area FreshFrom freshT dwT)
 open ConLecheX86.Compose.Bridge.MakerLListX (envCells_u32s envAcc_rdOK)
-open ConLecheX86.Prove.F5.InstLift (Args instLiftC valsOf rangeAt ilKind VsOK instLiftW_policy_indep)
-open ConLecheX86.Prove.F5.InstLiftK (ILView ilTd ilTd_cells' natArgsD frameOf newImg)
+open ConLecheX86.Prove.F5.InstLift (valsOf rangeAt ilKind VsOK)
+open ConLecheX86.Prove.F5.InstLiftK (ilTd ilTd_cells')
 
 namespace ConLecheX86.Compose.Bridge.LiftX
 

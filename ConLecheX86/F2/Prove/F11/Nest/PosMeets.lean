@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F11.Nest.PosStated
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86Text.F2
 
 open Kraken.X64
 

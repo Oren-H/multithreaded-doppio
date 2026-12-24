@@ -1,6 +1,6 @@
 import ConLecheX86.Prove.F1.PaIndBuildFacts
-import ConLecheX86.Prove.F1.PaIndBuildFactsSum
 import ConLecheX86.Prove.F1.PaIndBuildFactsL
+import ConLecheX86.Prove.F1.GivenStep
 
 open Kraken.X64
 
@@ -8,7 +8,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.Exit
-open ConLecheX86.Prove.F1 (end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
+open ConLecheX86.Prove.F1 (Bnd Look lpCv lpTy lpCt lpRc end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
   OptBoolAt flagsMask)
 
 namespace ConLecheX86.Prove.F1.PaIndBuild
@@ -20,35 +20,35 @@ variable [XHost]
 /-! ## The block's members: kinds, the header, the first TYPE -/
 
 omit [XHost] in
-theorem dp_ty_ok {p : PState} {t : IndTypeRec} {m : CInfoH} (h : tyInfo p t = .ok m) :
-    ∃ cv, cvH p t.cv = .ok cv ∧ m = CInfoH.indInfo cv { flags := t.flags } := by
+theorem dp_ty_ok {p : PState} {w : Nat → Nat} {t : IndTypeRec} {m : CInfoH} (h : tyInfo p w t = .ok m) :
+    ∃ cv, cvH p (lpCv w t.cv) = .ok cv ∧ m = CInfoH.indInfo cv { flags := t.flags } := by
   unfold tyInfo at h
-  cases hc : cvH p t.cv with
+  cases hc : cvH p (lpCv w t.cv) with
   | error e => rw [hc] at h; cases h
   | ok cv => rw [hc] at h; cases h; exact ⟨cv, rfl, rfl⟩
 
 omit [XHost] in
-theorem dp_ct_kind {p : PState} {c : IndCtorRec × Handle} {m : CInfoH} (h : ctInfo p c = .ok m) :
+theorem dp_ct_kind {p : PState} {w : Nat → Nat} {c : IndCtorRec × Handle} {m : CInfoH} (h : ctInfo p w c = .ok m) :
     ciKind m = 2 := by
   obtain ⟨c, T⟩ := c
   unfold ctInfo at h
-  cases hc : cvH p c.cv with
+  cases hc : cvH p (lpCv w c.cv) with
   | error e => simp only [hc] at h; cases h
   | ok cv => simp only [hc] at h; cases h; rfl
 
 omit [XHost] in
-theorem dp_rc_kind {p : PState} {r : IndRecRec} {m : CInfoH} (h : rcInfo p r = .ok m) : ciKind m = 3 := by
+theorem dp_rc_kind {p : PState} {w : Nat → Nat} {r : IndRecRec} {m : CInfoH} (h : rcInfo p w r = .ok m) : ciKind m = 3 := by
   unfold rcInfo at h
   cases hr : r.rules.mapM (ruInfo p) with
   | error e => simp only [hr] at h; cases h
   | ok rules =>
     simp only [hr] at h
-    cases hc : cvH p r.cv with
+    cases hc : cvH p (lpCv w r.cv) with
     | error e => simp only [hc] at h; cases h
     | ok cv => simp only [hc] at h; cases h; rfl
 
 omit [XHost] in
-theorem dp_ty_kind {p : PState} {t : IndTypeRec} {m : CInfoH} (h : tyInfo p t = .ok m) : ciKind m = 1 := by
+theorem dp_ty_kind {p : PState} {w : Nat → Nat} {t : IndTypeRec} {m : CInfoH} (h : tyInfo p w t = .ok m) : ciKind m = 1 := by
   obtain ⟨cv, -, rfl⟩ := dp_ty_ok h; rfl
 
 omit [XHost] in
@@ -67,8 +67,8 @@ omit [XHost] in
 /-- **The block of the three member lists** at the old BLOCK top, read from the member loops' BLOCK. -/
 theorem dp_blockAt {x : Args} {ws : List (BitVec 64)} {tp : Nat} {types ctors recs : List CInfoH}
     (a1 : x.tys.length < 2 ^ 16) (a2 : x.cts.length < 2 ^ 16) (a3 : x.rcs.length < 2 ^ 16)
-    (hty : x.tys.mapM (tyInfo x.p) = .ok types) (hct : x.ord.mapM (ctInfo x.p) = .ok ctors)
-    (hrc : x.rcs.mapM (rcInfo x.p) = .ok recs) (hord : x.ord.length = x.cts.length)
+    (hty : x.tys.mapM (tyInfo x.p x.w) = .ok types) (hct : x.ord.mapM (ctInfo x.p x.w) = .ok ctors)
+    (hrc : x.rcs.mapM (rcInfo x.p x.w) = .ok recs) (hord : x.ord.length = x.cts.length)
     (hmw : membersWords (types ++ ctors ++ recs) + 1 = nW x) (hblk : Blk x ws tp (types ++ ctors ++ recs)) :
     BlockAt ws tp x.d.top (types ++ ctors ++ recs) := by
   have l1 := dp_mapM_length hty
@@ -108,9 +108,9 @@ theorem dp_firstType_none {b : List CInfoH} (h : ∀ i (hi : i < b.length), ciKi
 omit [XHost] in
 /-- The model's block, from the three `mapM`s. -/
 theorem dp_indBlock {x : Args} {types ctors recs : List CInfoH}
-    (hty : x.tys.mapM (tyInfo x.p) = .ok types) (hct : x.ord.mapM (ctInfo x.p) = .ok ctors)
-    (hrc : x.rcs.mapM (rcInfo x.p) = .ok recs) :
-    indBlockH x.p x.tys x.ord x.rcs (nPdOf x.tys) = .ok (.indDecl (types ++ ctors ++ recs) (nPdOf x.tys)) := by
+    (hty : x.tys.mapM (tyInfo x.p x.w) = .ok types) (hct : x.ord.mapM (ctInfo x.p x.w) = .ok ctors)
+    (hrc : x.rcs.mapM (rcInfo x.p x.w) = .ok recs) :
+    indBlockH x.p (x.tys.map (lpTy x.w)) (x.ord.map fun q => (lpCt x.w q.1, q.2)) (x.rcs.map (lpRc x.w)) (nPdOf x.tys) = .ok (.indDecl (types ++ ctors ++ recs) (nPdOf x.tys)) := by
   rw [indBlockH_eq, hty, hct, hrc]; rfl
 
 omit [XHost] in
@@ -149,8 +149,8 @@ theorem dp_nPd {tys : List IndTypeRec} (h : 0 < tys.length) : nPdOf tys = tys[0]
 omit [XHost] in
 /-- No TYPE: the block starts with a CTOR or a REC, or is empty, so it has no first type. -/
 theorem dp_noType {x : Args} {types ctors recs : List CInfoH} (hT : x.tys.length = 0)
-    (hty : x.tys.mapM (tyInfo x.p) = .ok types) (hct : x.ord.mapM (ctInfo x.p) = .ok ctors)
-    (hrc : x.rcs.mapM (rcInfo x.p) = .ok recs) : firstType (types ++ ctors ++ recs) = none := by
+    (hty : x.tys.mapM (tyInfo x.p x.w) = .ok types) (hct : x.ord.mapM (ctInfo x.p x.w) = .ok ctors)
+    (hrc : x.rcs.mapM (rcInfo x.p x.w) = .ok recs) : firstType (types ++ ctors ++ recs) = none := by
   have h0 : types = [] := List.eq_nil_of_length_eq_zero (by rw [dp_mapM_length hty]; exact hT)
   subst h0
   have k2 := dp_mapM_kind (fun _ _ h => dp_ct_kind h) hct
@@ -177,7 +177,7 @@ theorem r_decl {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
   have hc0 := hc
   obtain ⟨hsp, h13, h14, h15, hdf, hkept, hal, hstk, hin, hacc, a1, a2, a3⟩ := hc
   have hacc0 := hacc
-  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW⟩ := hacc
+  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW, hNA⟩ := hacc
   have hSW : WrOK (t.regs.rsp.toBitVec - 48#64) 56 := hstk.2
   have hSW' : WrOK s.regs.rsp.toBitVec 8 := hSW.within (by rw [hsp]; bv_omega)
   have hlrl := hin.lrl
@@ -194,7 +194,12 @@ theorem r_decl {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
   have hbb := hin.bb64
   have hnWe : nW x = 1 + 4 * (x.tys.length + x.cts.length + x.rcs.length) + 2 * rulesBefore x x.rcs.length := rfl
   have htop32 : x.d.top < 2 ^ 32 := by omega
-  xrun hk
+  xnorm
+  refine Given.wpS_frame (A := s.regs.r13.toBitVec ↦₆₄* x.LR) (by xent) (fun F0 hF0 => ?_)
+  xstep 4
+  focus xrun hk
+  rotate_left 1
+  all_goals subst hF0
   ·
     rename_i hb
     have hT : 0 < x.tys.length := by
@@ -210,7 +215,10 @@ theorem r_decl {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
     have hts : x.d.top + 2 < ws.length := by omega
     have hBR : RdOK x.d.bb (8 * ws.length) := by
       rw [hbl, ← hin.decls.blen]; exact RdOK.of_wr hDA.2.2
+    xnorm
+    refine Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄ _) ∗ ((s.regs.r14.toBitVec + 1112#64) ↦₆₄ x.d.bb) ∗ (x.ib ↦₆₄* x.IW) ∗ (x.d.bb ↦₆₄* ws)) (by xent) (fun F0 hF0 => ?_)
     xrun hk
+    subst hF0
     have hi2 : (BitVec.ofNat 64 x.d.top * 8#64 + 16#64).toNat / 8 = x.d.top + 2 := by
       simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
     have hi13 : (x.LR.getD 2 0#64 + 104#64 - x.ib).toNat / 8 = x.o + 13 := by
@@ -261,11 +269,11 @@ theorem r_decl {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
     case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; bv_omega
     case hdf => exact hdf
     case hargs =>
-      refine ⟨?_, hin.names, hbl, htpc, hb32, hin.cap32⟩
+      refine ⟨?_, hin.names.len, hbl, htpc, hb32, hin.cap32, hin.tab⟩
       simp only [callEntry, Reg64s.get64, Reg64s.set64]
       rfl
     case hacc =>
-      refine ⟨⟨hS, hDA.2.1, ?_⟩, hNM, RdOK.zero _⟩
+      refine ⟨⟨hS, hDA.2.1, ?_⟩, hNM, RdOK.zero _, by rw [← h14] at hNA; exact hNA⟩
       show WrOK x.d.bb (8 * ws.length); rw [hbl, ← hin.decls.blen]; exact hDA.2.2
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 8)
@@ -279,12 +287,13 @@ theorem r_decl {k : Nat} (hk : XInfixAt code k) (hlps : PaLps.lpsC.Meets 0 (Krak
     case hret =>
       intro s' _
       simp only [PaLps.lpsC]
-      refine ib_wpS_pure (fun hφ => ?_)
-      obtain ⟨hrax, hk32, hroom, -⟩ := hφ
+      refine ib_wpS_lps (fun own hφ => ?_)
+      obtain ⟨-, hrax, hk32, hroom, -⟩ := hφ
       simp only [afterCall, dImg] at hrax hroom
       have hcap0 : 0 < x.m.nm.cells.length := by
-        have := hin.names.len; have := hin.names.le; have := hin.names.size; have := hin.nn0; omega
-      have hNM4 : RdOK x.m.nm.base (4 * x.m.nm.cells.length) := by rw [hin.names.len]; exact hNM
+        have := hin.names.len; have := hin.cap0; omega
+      have hNM4 : RdOK x.m.nm.base (4 * x.m.cap) := hNM
+      have hcapA := hin.cap0
       simp only [IdCells]
       xrun hk
       have hwN1 : PaLps.wN ⟨x.m, dImg x ws tp, [], x.p.names⟩ = 1 := by simp [PaLps.wN, lpsWords]
@@ -367,7 +376,7 @@ theorem r_push {k : Nat} (hk : XInfixAt code k) (hpush : PaPush.pushC.Meets 0 (K
   xenter hk
   obtain ⟨hc, hcx, hdi, hnp, hwl, hkeep, htp1, htp2, dh, hdh, hdat⟩ := hpre
   obtain ⟨hsp, h13, h14, h15, hdf, hkept, hal, hstk, hin, hacc, a1, a2, a3⟩ := hc
-  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW⟩ := hacc
+  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW, -⟩ := hacc
   have hDS := hin.decls
   have hstk' := hstk
   obtain ⟨hsr, hsw⟩ := hstk'
@@ -411,7 +420,9 @@ theorem r_push {k : Nat} (hk : XInfixAt code k) (hpush : PaPush.pushC.Meets 0 (K
     rw [← hw0, ← hcx] at hdat
     refine dp_ret (d' := PaPush.pushed (dImg x ws tp) (s.regs.rdi.toBitVec <<< 32 ||| 6#64) s.regs.rsi.toBitVec
       (0#64) s.regs.rcx.toBitVec) rfl (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
-      ⟨dh, hdh, DeclsOK.push hDS hn hkeep htp1 htp2 hdat, rfl, rfl, rfl, rfl⟩ ?_
+      ⟨dh, hdh, DeclsOK.push hDS hn hkeep htp1 htp2 hdat, rfl, rfl, rfl, rfl,
+        fun st h => ConLecheX86.F2.Prove.F1.Masks.OwnW.push h (by have h1 : x.d.dw.length = 4 * x.d.cap := hDS.dlen; have h2 : x.d.n < x.d.cap := hn; omega) hkeep htp1
+          (.ind (by rw [hw0, BitVec.toNat_ofNat]; omega))⟩ ?_
     rw [h14] at hm
     refine SepProp.Satisfies.mono (SepProp.entails_trans ?_ (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left
       (dp_frame48 t.regs.rsp.toBitVec t.regs.r13.toBitVec t.regs.r12.toBitVec t.regs.rbp.toBitVec

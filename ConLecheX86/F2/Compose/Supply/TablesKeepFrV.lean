@@ -33,7 +33,7 @@ theorem flagsOK_intern2_nonName {st st' : Store} {img img' : StoreImg2} {v : Nod
     (hso : StoreImgOK2 st img) (hgr : Grow2 img img') (hfl : FlagsOK st img.us) : FlagsOK st' img'.us := by
   have hext : Ext st st' := by
     rcases intern2_cases hi with ⟨-, rfl⟩ | ⟨-, -, -, -, rfl⟩
-    · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
+    · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
     · exact addNode2_ext hso.wf v
   have hold : ∀ h1 n, st.decodeN h1 = some n →
       img'.us.getD (h1 + 4) 0 = 0 ∧

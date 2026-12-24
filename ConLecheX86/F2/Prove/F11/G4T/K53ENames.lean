@@ -37,7 +37,7 @@ theorem r_namesE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.
   xenter hk
   obtain ⟨⟨hsp, hbx, hbp, h14, h15, hdf, hkept⟩, hfix, hok, hrcx, hrdi, hrax, hrsi, henv⟩ := hpre
   simp only [MemC, JApp, Lst]
-  xrun hk
+  xstep 3
   case h.hf =>
     rename_i hne
     have hle := hok.hle
@@ -191,7 +191,7 @@ theorem r_namesE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.
       have himg1 : ImgOK T x σ1 x1 φ1 := ⟨hrep1, ConLecheX86.F2.Prove.F11.IGeom.trans T hok.himg.geo (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo1'),
         hok.himg.acc.of_geom hgeo1', hok.himg.ext.trans hext1', Nat.le_trans hφ1' hok.himg.φle, (ConLecheX86.F2.Prove.F7.KPadsKept.trans (hok.himg.ext) hext1' hok.himg.ext_pk hext1'_pk)⟩
       simp only [ConLecheX86.F2.Prove.F7.KAt, NestOccRArgs.cells]
-      xrun hk
+      xstep 6
       ·
         rename_i hz
         have hv1 : v1 = false := by
@@ -232,8 +232,8 @@ theorem r_namesE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.
           rw [hok.hlh]; exact unit_hi32 hw1 (by omega) (by omega)
         have hu4 := const_units4 I' us'
         have hidx1 : w.f56.toNat + 3 < x1.img.us.length := by rw [hok.hlh]; omega
-        have hBw : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [h15']; exact himg1.acc.1.2.1
-        have hBr : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := X86WP.RdOK.of_wr hBw
+        have hBw : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [h15']; exact himg1.acc.1.2.1
+        have hBr : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hBw
         clear hBw
         simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
         rw [show X86WP.Heap.pointsToWords32 x.B x1.img.us = X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x1.img.us by

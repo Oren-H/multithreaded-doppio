@@ -38,16 +38,16 @@ namespace ConLecheX86.F2.Prove.F11.Tbl.CheckTablesTail81
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Tbl
 
 open_if_ns ConLecheX86.F2.Prove.F11.Tbl
-open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.Env.Halves (halves words_halves)
 open ConLecheX86.Prove.F11.Tbl.CheckTablesAux (allM_cons_true allM_nil hlb_run halves_getD tq_split lo_putW and_ne)
 open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesAux
-open ConLecheX86.Prove.F11.Tbl.CheckTablesHdr (live_ent hdrD_of_ent bit8_toNat fld8_lt hi16_toNat fld16_lt hi16_eq_iff hi16_shr liveNm_ext)
+open ConLecheX86.Prove.F11.Tbl.CheckTablesHdr (live_ent hdrD_of_ent bit8_toNat hi16_toNat hi16_eq_iff hi16_shr liveNm_ext)
 open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesHdr
 open ConLecheX86.Prove.F11.Tbl.CheckTables151 (TQes tqes_of Frame W frame7 wpS_ent ro_rd frame_weak any_frame any_absorb)
 open ConLecheX86.F2.Prove.F11.Tbl.CheckTables151
-open ConLecheX86.Prove.F11.Tbl.CheckTablesTail81 (exitS_ent81 flag0_81 flag1_81 flag2_81 lo32_put81 u_eq81 sat81w_ge sat81w_inc sat81w_lt)
+open ConLecheX86.Prove.F11.Tbl.CheckTablesTail81 (exitS_ent81 flag2_81 lo32_put81 u_eq81 sat81w_ge sat81w_inc sat81w_lt)
 
 variable [XHost] (T : TierI)
 

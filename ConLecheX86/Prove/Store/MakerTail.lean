@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
 import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.Bits
 import ConLecheX86.M1.LinkInternAux
@@ -108,16 +107,6 @@ theorem kid_lt {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {h : Nat}
   have h3 := hok.wf.cap_le
   have h4 := hok.arena.len
   omega
-
-omit [XHost] in
-/-- Bit 9 of a live node's header word is the `lp` of its derived header. -/
-theorem kidHdr {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {h : Nat}
-    (hn : (st.nodes[h]?).isSome = true) : (img.ws.getD h 0#64).toNat.testBit 9 = (st.hdrD h).lp := by
-  obtain ⟨ent, hent⟩ := Option.isSome_iff_exists.mp hn
-  have HH := (hok.arena.node h ent hent).1
-  have hd : st.hdrD h = ent.hdr := by unfold Store.hdrD Store.hdr?; rw [hent]; rfl
-  rw [hd]
-  exact bool_eq_of (by rw [← fld1_iff]; exact HH.lp)
 
 omit [XHost] in
 /-- A zero-extended 32-bit value as a packed key with a zero high half. -/

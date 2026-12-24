@@ -1,10 +1,8 @@
 import ConLecheX86.Compose.Bridge.RefineRes
 import ConLecheX86.F2.Prove.Walk.LiftLooseCuts
 import ConLecheX86.F2.Prove.Walk.LiftGoFacts
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.HotLemmas2
-import ConLecheX86.Prove.Walk.LiftLooseCuts
 
 open Kraken.X64
 

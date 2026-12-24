@@ -1,6 +1,7 @@
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.F11.G0.PiResult
+import ConLecheX86.F2.Prove.F11.G0.PiResultText
 
 open Kraken.X64
 

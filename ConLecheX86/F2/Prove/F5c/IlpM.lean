@@ -44,8 +44,8 @@ theorem lift_core (a : F7.KArgs (VW M L) ILA) (hrep : F7.KRep (VW M L) a.fe a.x 
   refine ⟨instLPH_ok hrun, live_of_dec hdr,
     ⟨hok', htok', F7.EnvOKW.of_step henv' hok hext hss, L.h_step hh hext, ?_⟩, ?_, hext⟩
   · exact ⟨{ hk1.1 with walkLen := hwl, stamps := hst }, { hk1.2 with }⟩
-  · obtain ⟨gl, -, gt, gtabs⟩ := hss.1
-    exact ⟨⟨gl, gt, gtabs⟩, hG, rfl, rfl,
+  · obtain ⟨gl, -, gt, gtabs, gkeep⟩ := hss.1
+    exact ⟨⟨gl, gt, gtabs, gkeep⟩, hG, rfl, rfl,
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hwl.trans hk'.walkLen.symm, rfl, rfl, rfl, rfl, rfl,
         rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
 

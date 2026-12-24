@@ -2,11 +2,9 @@ import ConLecheX86.Compose.Bridge.CcvArmsB.EnsureSort
 import ConLecheX86.Prove.F9.ArmsWholeStated
 import ConLecheX86.Prove.F9.EnsureSort
 import ConLecheX86.Compose.Bridge.B13
-import ConLecheX86.Compose.OuterKeep
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.M4a.IfaceWholeFacts
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Step
@@ -42,7 +40,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Model.Layout (W_END)
 
 namespace ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSort

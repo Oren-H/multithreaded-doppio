@@ -2,6 +2,7 @@ import ConLecheX86.Hand.Kept.FreeRange
 import ConLecheX86.Hand.Memo.MemoTable
 import ConLecheX86.Hand.Memo.LongKind
 import ConLecheX86.Hand.Kept.LrTab
+import ConLecheX86.Hand.Kept.NumTab
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Link2
 
@@ -28,6 +29,8 @@ structure TblImg where
   ws3 : List (BitVec 64)
   /-- the free range's tenants -/
   fr : FrImg
+  /-- the numbered walk's counter and table -/
+  num : ConLecheX86.F2.Prove.Walk.Wn.NumK
 
 @[irreducible] def LONG_WORDS : Nat := 18432
 
@@ -45,20 +48,37 @@ def tbl2Cells (S : BitVec 64) (m : TblImg) : SepProp :=
 def tbl3Cells (S : BitVec 64) (m : TblImg) : SepProp := (S + 2490368#64) ↦₆₄* m.ws3
 
 def tagCells (S : BitVec 64) (m : TblImg) : SepProp :=
-  ((S + 3616#64) ↦₆₄ (m.mask >>> 5)) ∗ ((S + 3624#64) ↦₆₄ (m.mask2 >>> 6)) ∗ memRegion (S + 278921216#64) 524288 ∗
-    memRegion (S + 279445504#64) 262144
+  ((S + 3616#64) ↦₆₄ (m.mask >>> 5)) ∗ ((S + 3624#64) ↦₆₄ (m.mask2 >>> 6)) ∗ memRegion (S + 276828160#64) 524288 ∗
+    memRegion (S + 277352448#64) 262144
 
-/-- **The memo code's cells**: the three tables' and the tag bytes. -/
+/-- **The memo code's cells**: the three tables', the tag bytes and the numbered walk's. -/
 def tblCells (S : BitVec 64) (m : TblImg) : SepProp :=
+  tbl1Cells S m ∗ tbl2Cells S m ∗ tbl3Cells S m ∗ tagCells S m ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S m.num.1
+
+/-- The memo code's cells without the numbered walk's. -/
+def tblCells0 (S : BitVec 64) (m : TblImg) : SepProp :=
   tbl1Cells S m ∗ tbl2Cells S m ∗ tbl3Cells S m ∗ tagCells S m
 
-theorem tblCells_noro (S : BitVec 64) (m : TblImg) : (tblCells S m).NoRO :=
+/-- **The number's cells apart.** -/
+theorem tblCells_split (S : BitVec 64) (m : TblImg) :
+    tblCells S m = tblCells0 S m ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S m.num.1 := by
+  unfold tblCells tblCells0
+  ac_rfl
+
+/-- The cells without the number's do not name it. -/
+theorem tblCells0_num (S : BitVec 64) (m : TblImg) (c : ConLecheX86.F2.Prove.Walk.Wn.NumK) : tblCells0 S { m with num := c } = tblCells0 S m := rfl
+
+theorem tblCells0_noro (S : BitVec 64) (m : TblImg) : (tblCells0 S m).NoRO :=
   NoRO.sepConj
     (NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.sepConj (NoRO.pointsTo64 _ _)
       (NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.pointsToWords64 _ _))))
     (NoRO.sepConj (NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.pointsToWords64 _ _)))
       (NoRO.sepConj (NoRO.pointsToWords64 _ _) (NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.sepConj (NoRO.pointsTo64 _ _)
         (NoRO.sepConj (NoRO.memRegion _ _) (NoRO.memRegion _ _))))))
+
+theorem tblCells_noro (S : BitVec 64) (m : TblImg) : (tblCells S m).NoRO := by
+  rw [tblCells_split]
+  exact NoRO.sepConj (tblCells0_noro S m) (ConLecheX86.F2.Prove.Walk.Wn.numCells_noro S _)
 
 /-- The cells besides the memo code's: the zero side's mask word (`S + 640`) and the free range's tenants. -/
 def tblRest (S : BitVec 64) (m : TblImg) : SepProp :=
@@ -162,13 +182,16 @@ variable [XHost]
 def LongAcc (S : BitVec 64) : Prop :=
   WrOK (S + 2490368#64) 147456 ∧ S.toNat + 2490368 + 147456 ≤ 2 ^ 64 ∧ S.toNat % 8 = 0
 
-/-- The tag bytes' access facts: the two arrays are writable, and there is a byte for each slot (at most `2^21` words a table). -/
+/-- The access facts of the tag bytes and of the numbered walk's table: the two arrays are writable, there is a byte for each slot (at most
+`2^21` words a table), and the walk's table is writable and in its place. -/
 def TagAcc (S : BitVec 64) (m : TblImg) : Prop :=
-  WrOK (S + 278921216#64) 524288 ∧ WrOK (S + 279445504#64) 262144 ∧ m.ws.length ≤ 2097152
+  WrOK (S + 276828160#64) 524288 ∧ WrOK (S + 277352448#64) 262144 ∧ m.ws.length ≤ 2097152 ∧ ConLecheX86.F2.Prove.Walk.Wn.NumAcc S
 
 /-- The kept memo tables' access facts at the state block `S`: their words writable. -/
 def TblAcc (S : BitVec 64) (m : TblImg) : Prop :=
   WrOK m.base (8 * m.ws.length) ∧ WrOK m.base2 (8 * m.ws2.length) ∧ LongAcc S ∧ TagAcc S m
+
+theorem TblAcc.num {S : BitVec 64} {m : TblImg} (h : TblAcc S m) : ConLecheX86.F2.Prove.Walk.Wn.NumAcc S := h.2.2.2.2.2.2
 
 omit [XHost] in
 /-- **What a call of a memo top level keeps of the image `g` it is given**: the place, and `inst_lr`'s entries of the second table. -/
@@ -194,8 +217,13 @@ def imT (V : Tables2) (g : TblImg) : Tables2 where
   acc S x := V.acc S x.1 ∧ TblAcc S x.2
   noro S x := NoRO.sepConj (V.noro S x.1) (tblCells_noro S x.2)
 
-theorem imT_cells (V : Tables2) (g : TblImg) (S : BitVec 64) (x : V.Img × TblImg) :
-    (imT V g).cells S x = (V.cells S x.1 ∗ tblCells S x.2) := rfl
+/-- **The same view without the number's cells**: for a caller that hands them beside (they need not hold `NumOK` there). -/
+def imT0 (V : Tables2) (g : TblImg) : Tables2 where
+  Img := V.Img × TblImg
+  cells S x := V.cells S x.1 ∗ tblCells0 S x.2
+  ok st img x := V.ok st img x.1 ∧ TblOK st x.2 ∧ TblKeep g x.2
+  acc S x := V.acc S x.1 ∧ TblAcc S x.2
+  noro S x := NoRO.sepConj (V.noro S x.1) (tblCells0_noro S x.2)
 
 /-- **The field's access and place facts** at the state block `S`: the two tables' and the tenants'. -/
 def MemAcc (S : BitVec 64) (m : TblImg) : Prop := TblAcc S m ∧ FrAcc S m.fr
@@ -214,7 +242,41 @@ theorem MemSame.trans {a b c : TblImg} (h1 : MemSame a b) (h2 : MemSame b c) : M
 theorem TblAcc.same {S : BitVec 64} {a b : TblImg} (hs : TblSame a b) (h : TblAcc S a) : TblAcc S b := by
   obtain ⟨hb, -, -, -, hb2, hl, hl2⟩ := hs
   exact ⟨by rw [hb, hl]; exact h.1, by rw [hb2, hl2]; exact h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1,
-    by rw [hl]; exact h.2.2.2.2.2⟩
+    by rw [hl]; exact h.2.2.2.2.2.1, h.num⟩
+
+/-- The field with another second home of the pairs' table. -/
+def TblImg.setHome (m : TblImg) (h : ConLecheX86.Hand.Kept.FrHome.Img) : TblImg := { m with fr := { m.fr with home := h } }
+
+/-- All the field's cells but the second home's. -/
+def tblNoHome (S : BitVec 64) (m : TblImg) : SepProp :=
+  tblCells S m ∗ ((S + 640#64) ↦₆₄ m.zmask) ∗ ConLecheX86.Hand.Kept.FrLpu.cells S m.fr.lpu ∗ ConLecheX86.Hand.Kept.FrLx.cells S m.fr.lx ∗
+    ConLecheX86.Hand.Kept.FrWsc.cells S m.fr.wsc ∗ ConLecheX86.Hand.Kept.FrLlq.cells S m.fr.llq ∗ ConLecheX86.Hand.Kept.FrPwm.cells S m.fr.pwm ∗
+    ConLecheX86.Hand.Kept.FrXs.cells S m.fr.xs ∗ ConLecheX86.Hand.Kept.FrCtx.cells S m.fr.ctx ∗ ConLecheX86.Hand.Kept.FrAsk.cells S m.fr.ask ∗ ConLecheX86.Hand.Kept.FrLater.cells S m.fr.later
+
+omit [XHost] in
+/-- **The second home's cells apart.** -/
+theorem tblAll_home (S : BitVec 64) (m : TblImg) : tblAll S m = ConLecheX86.F2.Prove.Kept.PairHome.HCells S m.fr.home ∗ tblNoHome S m := by
+  show tblCells S m ∗ ((S + 640#64) ↦₆₄ m.zmask) ∗ ConLecheX86.Hand.Kept.FrLpu.cells S m.fr.lpu ∗ ConLecheX86.Hand.Kept.FrLx.cells S m.fr.lx ∗
+    ConLecheX86.Hand.Kept.FrWsc.cells S m.fr.wsc ∗ ConLecheX86.Hand.Kept.FrLlq.cells S m.fr.llq ∗ ConLecheX86.Hand.Kept.FrPwm.cells S m.fr.pwm ∗
+    ConLecheX86.Hand.Kept.FrXs.cells S m.fr.xs ∗ ConLecheX86.Hand.Kept.FrCtx.cells S m.fr.ctx ∗ ConLecheX86.Hand.Kept.FrAsk.cells S m.fr.ask ∗
+    ConLecheX86.F2.Prove.Kept.PairHome.HCells S m.fr.home ∗ ConLecheX86.Hand.Kept.FrLater.cells S m.fr.later = _
+  unfold tblNoHome
+  ac_rfl
+
+omit [XHost] in
+/-- Another second home in the same place is the same place. -/
+theorem MemSame.setHome (m : TblImg) {h : ConLecheX86.Hand.Kept.FrHome.Img} (hb : h.base = m.fr.home.base) (hl : h.ws.length = m.fr.home.ws.length) : MemSame m (m.setHome h) :=
+  ⟨TblSame.refl m, (FrSame.refl m.fr).1, (FrSame.refl m.fr).2.1, (FrSame.refl m.fr).2.2.1, (FrSame.refl m.fr).2.2.2.1, (FrSame.refl m.fr).2.2.2.2.1,
+    (FrSame.refl m.fr).2.2.2.2.2.1, (FrSame.refl m.fr).2.2.2.2.2.2.1, (FrSame.refl m.fr).2.2.2.2.2.2.2.1, ⟨hb, hl⟩, rfl⟩
+
+/-- The field with another list of the questions asked later. -/
+def TblImg.setLater (m : TblImg) (l : ConLecheX86.Hand.Kept.FrLater.Img) : TblImg := { m with fr := { m.fr with later := l } }
+
+omit [XHost] in
+/-- Another list in the same room is the same place. -/
+theorem MemSame.setLater (m : TblImg) {l : ConLecheX86.Hand.Kept.FrLater.Img} (hl : l.ws.length = m.fr.later.ws.length) : MemSame m (m.setLater l) :=
+  ⟨TblSame.refl m, (FrSame.refl m.fr).1, (FrSame.refl m.fr).2.1, (FrSame.refl m.fr).2.2.1, (FrSame.refl m.fr).2.2.2.1, (FrSame.refl m.fr).2.2.2.2.1,
+    (FrSame.refl m.fr).2.2.2.2.2.1, (FrSame.refl m.fr).2.2.2.2.2.2.1, (FrSame.refl m.fr).2.2.2.2.2.2.2.1, (FrSame.refl m.fr).2.2.2.2.2.2.2.2.1, hl⟩
 
 /-- A knot call keeps the access facts. -/
 theorem MemAcc.same {S : BitVec 64} {a b : TblImg} (hs : MemSame a b) (h : MemAcc S a) : MemAcc S b :=
@@ -224,6 +286,10 @@ theorem MemAcc.same {S : BitVec 64} {a b : TblImg} (hs : MemSame a b) (h : MemAc
 the second table, and the tenants'. -/
 def KeptTblOK (fe : EnvV) (σ : RState) (m : TblImg) : Prop :=
   (TblOK σ.store m ∧ LrInv (ConLecheX86.Hand.Kept.LrTab.Means fe σ.store) m.ws2) ∧ FrOK fe σ m.fr
+
+omit [XHost] in
+/-- The clause says nothing of the second home. -/
+theorem KeptTblOK.setHome {fe : EnvV} {σ : RState} {m : TblImg} (h : KeptTblOK fe σ m) (x : ConLecheX86.Hand.Kept.FrHome.Img) : KeptTblOK fe σ (m.setHome x) := h
 
 omit [XHost] in
 theorem KeptTblOK.tbl {fe : EnvV} {σ : RState} {m : TblImg} (h : KeptTblOK fe σ m) : TblOK σ.store m := h.1.1
@@ -289,16 +355,12 @@ def zeroImg (m : TblImg) : TblImg :=
     fr := frZero m.fr }
 
 omit [XHost] in
-/-- At the flush: the clause at the old state, the flush's facts and the head machine's words unchanged give the clause
+/-- At the flush: the clause at the old state, the flush's facts and the head machine's words with the masks emptied give the clause
 at the new state for the zeroed field. -/
 theorem KeptTblOK.flush {fe fe' : EnvV} {σ σ' : RState} {m : TblImg} {P Z : Nat} (h : KeptTblOK fe σ m)
-    (hk : FlushKeep σ.store σ'.store P Z) (hhm : σ'.hm = σ.hm) : KeptTblOK fe' σ' (zeroImg m) :=
-  ⟨⟨TblOK.zero σ'.store h.1.1.geom, LrInv.zero _ _⟩, FrOK.flush h.2 hk hhm⟩
-
-omit [XHost] in
-/-- The zero side at the old state: the zeroed field holds the clause at the same state. -/
-theorem KeptTblOK.zero {fe : EnvV} {σ : RState} {m : TblImg} (h : KeptTblOK fe σ m) : KeptTblOK fe σ (zeroImg m) :=
-  ⟨⟨TblOK.zero σ.store h.1.1.geom, LrInv.zero _ _⟩, FrOK.zero h.2⟩
+    (hk : FlushKeep σ.store σ'.store P Z) (hhm : σ'.hm = σ.hm.flush) (hs : σ'.strict = σ.strict)
+    (ho : σ'.opened = []) (hw : σ'.lows = []) : KeptTblOK fe' σ' (zeroImg m) :=
+  ⟨⟨TblOK.zero σ'.store h.1.1.geom, LrInv.zero _ _⟩, FrOK.flush h.2 hk hhm hs ho hw⟩
 
 omit [XHost] in
 theorem MemSame.zero (m : TblImg) : MemSame m (zeroImg m) :=

@@ -135,14 +135,6 @@ private theorem land16_t {m : Nat} (hm : m < 2 ^ 64) : m &&& 1844674407370955160
       simp [this]
   · simp [h4]
 
-/-- The room test not taken: `rsp - S_STACK_LIMIT` does not borrow and is at least the buffer. -/
-private theorem room_t {r0 lim : BitVec 64} {c : Nat} (hc : c < 2 ^ 64) (h1 : r0.ult lim = false)
-    (h2 : (r0 - lim).ult (BitVec.ofNat 64 c) = false) : lim.toNat + c ≤ r0.toNat := by
-  simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h1 h2
-  rw [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hc] at h2
-  have := r0.isLt; have := lim.isLt
-  omega
-
 private theorem mr_cons_t (a b : BitVec 64) (i n : Nat) (hab : b.toNat = a.toNat + i) (hn : i ≤ n)
     (htop : a.toNat + n ≤ 2 ^ 64) : memRegion a n = memRegion a i ∗ memRegion b (n - i) := by
   have := memRegion_split a i (n - i) (by omega)
@@ -397,7 +389,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.U79.Unfold.tail79 {k : Nat}
       omega
     simp only [negc_add]
     have hr40 := sub40_nat s.regs.rsp.toBitVec (by omega)
-    have hlo' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hlo
+    have hlo' : x.lo.toNat + 331776 ≤ x.lim.toNat := hlo
     have hsp0 : x.lo.toNat + cN ≤ (s.regs.rsp.toBitVec - 40#64).toNat := by omega
     have hspN := sub_toNat (s.regs.rsp.toBitVec - 40#64) cN (by omega)
     have hsp4 := sub_toNat (s.regs.rsp.toBitVec - 40#64) (4 * kk) (by omega)

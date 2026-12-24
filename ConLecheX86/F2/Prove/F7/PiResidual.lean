@@ -9,7 +9,6 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Prove.F7.PiResidual
 import ConLecheX86.Prove.F7.Whnf
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Gen.OpenIf
@@ -103,8 +102,6 @@ pi_residual__out:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.pi_residual := by rfl
 
 /-! ## The model run of the callee (models' copies) -/
 
@@ -250,7 +247,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {ndr : Nat} (hpol : Mdl.InstRevP
   obtain ⟨ev, hv⟩ := Option.isSome_iff_exists.1 hcur
   have hS : y.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, hB15]
-  have hrB : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := RdOK.of_wr (hB ▸ hacc.1.2.1)
+  have hrB : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hB ▸ hacc.1.2.1
   have hj0 : s.regs.rax.toBitVec.toNat < xc.img.us.length := by omega
   have hj2 : s.regs.rax.toBitVec.toNat + 2 < xc.img.us.length := by omega
   obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := harea.guard (by omega)
@@ -467,11 +464,5 @@ theorem pi_residual_meets_code {k : Nat} (hk : XInfixAt code k) {ndr : Nat} (hpo
       | .loop σc xc φc i j cur => r_loop V hk hpol hir y R ra t σc xc φc i j cur)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc,
       hstk.ret (by omega)⟩ hmem
-
-theorem pi_residual_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pi_residual k) {ndr : Nat}
-    (hpol : Mdl.InstRevPolicyF2)
-    (hir : (instRevRangeK V ndr).Meets 0 (Kraken.Labels.label! "inst_rev_range_m")) :
-    (piResidualK V (ndr + 48)).Meets 0 (Kraken.Labels.label! "pi_residual") :=
-  pi_residual_meets_code V (code_eq_text ▸ hk) hpol hir
 
 end ConLecheX86.F2.Prove.F7.IotaB.PiRes

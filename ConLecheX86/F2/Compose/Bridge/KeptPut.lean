@@ -3,11 +3,6 @@ import ConLecheX86.Prove.View.RBits
 import ConLecheX86.F2.Compose.Bridge.KeptGet
 import ConLecheX86.F2.Compose.Bridge.KeptPutFacts
 import ConLecheX86.Compose.Bridge.Room
-import ConLecheX86.Prove.Kept.XPutFind
-import ConLecheX86.Prove.Kept.XPutC
-import ConLecheX86.Prove.Kept.Tail
-import ConLecheX86.Prove.Kept.PutLemmas
-import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.Kept.ModelLink
 import ConLecheX86.Prove.Kept.LocTie
 import ConLecheX86.Prove.Kept.PutOK
@@ -111,16 +106,18 @@ theorem memoLive_put {L : Lim2} {σ s1 : RState} {fe : EnvV} {a : Handle} (hl : 
 
 /-! ## The knot's memory at a put -/
 
-theorem putU_store (L : Lim2) (s : RState) (fe : EnvV) (e : Bool) (sl : Slot) (k v : Handle) :
-    (s.putUF2 L fe e sl k v).store = s.store := by
-  rw [ConLecheX86.F2.Prove.Kept.M.putU_def]
-  split
-  · cases e <;> cases sl <;> first
-      | rfl
-      | (simp only [RState.putURaw2, RState.putURaw, RState.xPut]; split <;> (try split) <;> rfl)
-  · split
-    · rfl
-    · rfl
+/-- The area `[lo, R)`: the put's 72 bytes and what `kr_fresh`'s cells name. -/
+theorem area72 {lo R : BitVec 64} (h : lo.toNat + 72 ≤ R.toNat) :
+    memRegion lo (R.toNat - lo.toNat) =
+      (memRegion (R - 72#64) (R.toNat - (R - 72#64).toNat) ∗
+        memRegion lo ((R - 56#64 - 16#64).toNat - lo.toNat)) := by
+  have hR := R.isLt
+  have e1 : (R - 72#64).toNat = R.toNat - 72 := by
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have e2 : (R - 56#64 - 16#64).toNat = R.toNat - 72 := by
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  rw [e1, e2, show R.toNat - (R.toNat - 72) = 72 by omega]
+  exact ConLecheX86.Compose.Bridge.area_split (d := 72) h
 
 theorem putURaw_loc (L : Lim2) (s : RState) (e : Bool) (sl : Slot) (k v : Handle) :
     (s.putURaw2 L e sl k v).loc = s.loc ∧ (s.putURaw2 L e sl k v).lgen = s.lgen ∧
@@ -132,7 +129,7 @@ theorem geom_of_put {st st' : Store} {img img' : StoreImg2} (h : StorePut st st'
     ConLecheX86.F2.Prove.F7.Geom img img' := by
   obtain ⟨-, hi, hw⟩ := h
   rw [hi]
-  exact ⟨hw.1, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  exact ⟨hw.1, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
 theorem storePut_pads {st st' : Store} {img img' : StoreImg2} (h : StorePut st st' img img') :
     ConLecheX86.F2.Prove.F7.KPadsKept st st' img img' := by
@@ -209,21 +206,21 @@ theorem xPost_store {x : ConLecheX86.F2.Prove.Kept.XPut.Args} {st' : Store} {img
 def putFrameX (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (S B : BitVec 64) (x : ConLecheX86.F2.Prove.F7.KImg V)
     (φ : Nat) (R : SepProp) : SepProp :=
   F.rest S B x.tv x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗
-    PairCells S (K.pi x.kept) ∗ T1MCells S (K.t1m x.kept) ∗ T2MCells S (K.t2m x.kept) ∗ R ∗ FuelCell S φ
+    PairCells S (K.pi x.kept) ∗ ConLecheX86.F2.Prove.Kept.PairHome.HCells S (K.hi x.kept) ∗ T1MCells S (K.t1m x.kept) ∗ T2MCells S (K.t2m x.kept) ∗ R ∗ FuelCell S φ
 
 /-- **The knot's memory at `kr_x_put`**: `kr_fresh`'s cells, the X-map and the tower, the area's
 top, the rest. -/
 theorem pre_putX (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (S B : BitVec 64) (x : ConLecheX86.F2.Prove.F7.KImg V)
     (lim : BitVec 64) (φ : Nat) (e : Bool) (fx : FArgs) (hov : fx.ovl = F.ovl x.tv x.env) (R : SepProp)
     (hR : K.rest S B x.kept = (((S + 704#64) ↦₆₄ fx.lit) ∗ R)) (hlim : fx.lim = lim)
-    (Rsp : BitVec 64) (hR48 : fx.lo.toNat + 48 ≤ Rsp.toNat) :
+    (Rsp : BitVec 64) (hR72 : fx.lo.toNat + 72 ≤ Rsp.toNat) :
     (ConLecheX86.F2.Prove.F7.KCells V S B x ∗ KnotWords S lim φ e ∗ emp ∗
         memRegion fx.lo (Rsp.toNat - fx.lo.toNat)) =
-      (((fCells B S fx x.img (Rsp - 32#64) ∗ (XCells S (K.xi x.kept) ∗ ConLecheX86.Prove.Kept.TowerCell S e ∗
+      (((fCells B S fx x.img (Rsp - 56#64) ∗ (XCells S (K.xi x.kept) ∗ ConLecheX86.Prove.Kept.TowerCell S e ∗
           (LCells S (K.li x.kept) ∗ ((S + 528#64) ↦₃₂ BitVec.ofNat 32 (K.li x.kept).gen)))) ∗
-        memRegion (Rsp - 48#64) (Rsp.toNat - (Rsp - 48#64).toNat)) ∗ putFrameX K F S B x φ R) := by
+        memRegion (Rsp - 72#64) (Rsp.toNat - (Rsp - 72#64).toNat)) ∗ putFrameX K F S B x φ R) := by
   unfold ConLecheX86.F2.Prove.F7.KCells KnotWords LimitCell fCells putFrameX
-  rw [← sepConj_assoc (V.T.cells S x.tv), F.cells, K.cells, hR, emp_sepConj, area48 hR48, hov, hlim]
+  rw [← sepConj_assoc (V.T.cells S x.tv), F.cells, K.cells, hR, emp_sepConj, area72 hR72, hov, hlim]
   simp only [LGCells]
   show _ = ((((_ ∗ _ ∗ _ ∗ _ ∗ _) ∗ (_ ∗ ConLecheX86.Prove.F7.TowerCell S e ∗ (_ ∗ _))) ∗ _) ∗ _)
   ac_rfl
@@ -240,24 +237,24 @@ theorem putUMF2_runK (L : Lim2) (fe : EnvV) (e : Bool) (sl : Slot) (k v : Handle
   rw [ConLecheX86.Link.freshH_run]
   cases s₀.freshFor fe k <;> rfl
 
-theorem xPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V) {np : Nat} (hn : 48 ≤ np)
-    (h : ConLecheX86.F2.Prove.Kept.XPut.xPutC.Meets 48 (Kraken.Labels.label! "kr_x_put")) :
+theorem xPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V) {np : Nat} (hn : 72 ≤ np)
+    (h : ConLecheX86.F2.Prove.Kept.XPut.xPutC.Meets 72 (Kraken.Labels.label! "kr_x_put")) :
     (ConLecheX86.F2.Prove.F7.Infer.Entry.xPutK V
       (fun fe e f h v => ConLecheX86.F2.Prove.F7.Infer.Entry.putKept L2 fe e
         (ConLecheX86.Compose.Bridge.Kept.xSlot e f) h v) np).Meets 0 (Kraken.Labels.label! "kr_x_put") := by
   refine Contract.Meets.refine (ConLecheX86.Compose.Bridge.meets_area h) ?_
   intro y t _ _ hargs hacc _
-  obtain ⟨h14, h15, ⟨hdi, hsi', hdx, hla, hlv⟩, hrep, -, -, hslack, hneed⟩ := hargs
+  obtain ⟨h14, h15, ⟨⟨hdi, hsi', hdx, hla, hlv⟩, hf4⟩, hrep, -, -, hslack, hneed⟩ := hargs
   obtain ⟨hsok, htok, henv, hhok, hkept⟩ := id hrep
   obtain ⟨hfo, hname⟩ := F.ok hsok htok henv
   obtain ⟨hfl0, hfl1⟩ := F.litOK hsok hkept
   obtain ⟨hne0, -, hcap, hl1, ha32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hla
   obtain ⟨hvne0, -, -, -, hv32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hlv
   obtain ⟨⟨hSA, -, -, -, hka⟩, -, hstk⟩ := hacc
-  obtain ⟨hwm, hwr, -, hwl, -, -⟩ := K.acc hka
+  obtain ⟨hwm, hwr, -, -, hwl, -, -⟩ := K.acc hka
   have hkr := K.krel hkept
   have hneed' : y.lo.toNat + np ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hR48 : y.lo.toNat + 48 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
+  have hR72 : y.lo.toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
   let fx : FArgs := ⟨y.σ.store, y.x.img, y.fe, F.ovl y.x.tv y.x.env, F.lit y.x.kept, y.lim, y.lo, y.a.h⟩
   have hfok : ConLecheX86.F2.Prove.Kept.TypePut.FreshOK fx :=
     ⟨hsok, ConLecheX86.Link.decodeE_isSome_of_view hsok.wf2.toWF (Option.get_mem hla), hfo, hfl0, hfl1,
@@ -266,37 +263,37 @@ theorem xPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V)
     ⟨fx, K.xi y.x.kept, y.e, y.a.h, y.a.f % 2 ^ 32, y.a.v, K.li y.x.kept, t.noMem.regs.rdx.toBitVec⟩
   have hargsC : ConLecheX86.F2.Prove.Kept.XPut.xPutC.args xa t.noMem :=
     ⟨hdi, rfl, hl1, hcap, by rw [hsi'], by rw [hdx]; exact Nat.mod_eq_of_lt hv32, hfok, hkr.x.ok,
-      (K.lrel hkept).ok, rfl⟩
-  refine ⟨(xa, t.noMem.regs.rsp.toBitVec - 48#64), putFrameX K F y.S y.B y.x y.φ (F.krest y.S y.B y.x.kept), ?_,
+      (K.lrel hkept).ok, rfl, hR72, fun h => by have h2 : y.a.f % 2 ^ 32 = 4 := h.2; omega⟩
+  refine ⟨(xa, t.noMem.regs.rsp.toBitVec - 72#64), putFrameX K F y.S y.B y.x y.φ (F.krest y.S y.B y.x.kept), ?_,
     ⟨hargsC, ?_⟩,
-    ⟨⟨by rw [h15, h14]; exact hSA, StackArea.below hstk hR48, hwm, hwr, hwl⟩, stackArea_top hstk hR48⟩, ?_,
+    ⟨⟨by rw [h15, h14]; exact hSA, StackArea.below hstk hR72, hwm, hwr, hwl⟩, stackArea_top hstk hR72⟩, ?_,
     fun _ _ => trivial, fun _ _ h => h⟩
   · show (ConLecheX86.F2.Prove.F7.KCells V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗ emp ∗
         memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ⊢
-      ((fCells t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec fx fx.img (t.noMem.regs.rsp.toBitVec - 32#64) ∗
+      ((fCells t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec fx fx.img (t.noMem.regs.rsp.toBitVec - 56#64) ∗
         (XCells t.noMem.regs.r14.toBitVec (K.xi y.x.kept) ∗
           ConLecheX86.Prove.Kept.TowerCell t.noMem.regs.r14.toBitVec y.e ∗
             (LCells t.noMem.regs.r14.toBitVec (K.li y.x.kept) ∗
               ((t.noMem.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (K.li y.x.kept).gen)))) ∗
-        memRegion (t.noMem.regs.rsp.toBitVec - 48#64)
-          (t.noMem.regs.rsp.toBitVec.toNat - (t.noMem.regs.rsp.toBitVec - 48#64).toNat)) ∗
+        memRegion (t.noMem.regs.rsp.toBitVec - 72#64)
+          (t.noMem.regs.rsp.toBitVec.toNat - (t.noMem.regs.rsp.toBitVec - 72#64).toNat)) ∗
         putFrameX K F y.S y.B y.x y.φ (F.krest y.S y.B y.x.kept)
-    rw [h14, h15, pre_putX K F y.S y.B y.x y.lim y.φ y.e fx rfl _ (F.litCells y.S y.B y.x.kept) rfl _ hR48]
+    rw [h14, h15, pre_putX K F y.S y.B y.x y.lim y.φ y.e fx rfl _ (F.litCells y.S y.B y.x.kept) rfl _ hR72]
     exact SepProp.entails_refl _
-  · show (t.noMem.regs.rsp.toBitVec - 48#64).toNat + 48 ≤ t.noMem.regs.rsp.toBitVec.toNat
-    generalize t.noMem.regs.rsp.toBitVec = R at hR48 ⊢
+  · show (t.noMem.regs.rsp.toBitVec - 72#64).toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat
+    generalize t.noMem.regs.rsp.toBitVec = R at hR72 ⊢
     have hr := R.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     omega
   · intro s
     show ((∃∗ st' : Store, ∃∗ img' : StoreImg2, ⌜ConLecheX86.F2.Prove.Kept.XPut.Post xa st' img'⌝ ∗
-        (fCells t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec fx img' (t.noMem.regs.rsp.toBitVec - 32#64) ∗
+        (fCells t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec fx img' (t.noMem.regs.rsp.toBitVec - 56#64) ∗
           (XCells t.noMem.regs.r14.toBitVec (ConLecheX86.F2.Prove.Kept.XPut.xAfter xa img') ∗
             ConLecheX86.Prove.Kept.TowerCell t.noMem.regs.r14.toBitVec y.e ∗
               (LCells t.noMem.regs.r14.toBitVec (ConLecheX86.F2.Prove.Kept.XPut.lAfter xa img') ∗
                 ((t.noMem.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (K.li y.x.kept).gen))))) ∗
-        memRegion (t.noMem.regs.rsp.toBitVec - 48#64)
-          (t.noMem.regs.rsp.toBitVec.toNat - (t.noMem.regs.rsp.toBitVec - 48#64).toNat)) ∗
+        memRegion (t.noMem.regs.rsp.toBitVec - 72#64)
+          (t.noMem.regs.rsp.toBitVec.toNat - (t.noMem.regs.rsp.toBitVec - 72#64).toNat)) ∗
         putFrameX K F y.S y.B y.x y.φ (F.krest y.S y.B y.x.kept) ⊢ _
     rw [h14, h15]
     simp only [sepExists_sepConj_left]
@@ -325,7 +322,7 @@ theorem xPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V)
         rw [hs]
         cases y.e <;> rfl
       · rw [hxa, hlaf,
-          pre_putX K F y.S y.B y.x y.lim y.φ y.e fx rfl _ (F.litCells y.S y.B y.x.kept) rfl _ hR48,
+          pre_putX K F y.S y.B y.x y.lim y.φ y.e fx rfl _ (F.litCells y.S y.B y.x.kept) rfl _ hR72,
           ← sepConj_assoc]
         exact SepProp.entails_refl _
     | some kk =>
@@ -381,11 +378,11 @@ theorem xPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V)
             exact hllS1
           · rw [if_pos (by simp [hn]), if_pos hz]
             exact LocLive.putL hllS1 (LiveE.ext hext hlv)
-      obtain ⟨k', hk'ok, hgeom, hxi, hpi, hli, ht1, ht2, hrest⟩ :=
+      obtain ⟨k', hk'ok, hgeom, hxi, hpi, hhi, hli, ht1, ht2, hrest⟩ :=
         K.back hkept hsok ⟨hsp', hshape⟩ hkr' hlrel' hlive' hllive'
           (by rw [putU_store]; exact ConLecheX86.Prove.View.RBase.freshFor hsok.wf2.toWF (K.rbase hkept) rfl rfl
                 hfok.2.1 hf1)
-          g1 g2 g3 g4 rfl rfl gl1 gl2 rfl rfl rfl rfl
+          g1 g2 g3 g4 rfl rfl rfl rfl (K.hbound hkept).1 gl1 gl2 rfl rfl rfl rfl
       have hsok'' : StoreImgOK2 (s1.putUF2 L2 y.fe y.e (slotOfF (y.a.f % 2 ^ 32)) y.a.h y.a.v).store img' := by
         rw [hst']; exact hsok'
       have hext' : y.σ.store.Ext (s1.putUF2 L2 y.fe y.e (slotOfF (y.a.f % 2 ^ 32)) y.a.h y.a.v).store := by
@@ -404,10 +401,10 @@ theorem xPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V)
         have : y.σ.freshFor y.fe y.a.h = some s1 := hf1
         rw [this]
       · rw [pre_putX K F y.S y.B ⟨img', y.x.tv, y.x.env, k', y.x.hs⟩ y.lim y.φ y.e fx rfl _
-          ((hrest y.S y.B).trans (F.litCells y.S y.B y.x.kept)) rfl _ hR48, ← sepConj_assoc]
+          ((hrest y.S y.B).trans (F.litCells y.S y.B y.x.kept)) rfl _ hR72, ← sepConj_assoc]
         unfold putFrameX
         dsimp only
-        rw [hxi, hpi, hli, ht1, ht2, gl3]
+        rw [hxi, hpi, hhi, hli, ht1, ht2, gl3]
         exact SepProp.entails_refl _
 
 /-! ## `kr_type_put`, at the joined contract -/
@@ -494,7 +491,8 @@ theorem lAfterJ_geom (x : ConLecheX86.F2.Prove.Kept.TypePut.ArgsJ) (img' : Store
 
 omit [XHost] in
 theorem mAfterJ_geom (x : ConLecheX86.F2.Prove.Kept.TypePut.ArgsJ) (img' : StoreImg2) :
-    (ConLecheX86.F2.Prove.Kept.TypePut.mAfterJ x img').base = x.m.base ∧
+    ((ConLecheX86.F2.Prove.Kept.TypePut.mAfterJ x img').base, (ConLecheX86.F2.Prove.Kept.TypePut.mAfterJ x img').bbase) =
+        (x.m.base, x.m.bbase) ∧
       (ConLecheX86.F2.Prove.Kept.TypePut.mAfterJ x img').lg = x.m.lg := by
   unfold ConLecheX86.F2.Prove.Kept.TypePut.mAfterJ
   split
@@ -550,29 +548,29 @@ theorem lAfterJ_eager {x : ConLecheX86.F2.Prove.Kept.TypePut.ArgsJ} {img' : Stor
 def putFrameJ (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (S B : BitVec 64) (x : ConLecheX86.F2.Prove.F7.KImg V)
     (φ : Nat) (R : SepProp) : SepProp :=
   F.rest S B x.tv x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗
-    PairCells S (K.pi x.kept) ∗ T2MCells S (K.t2m x.kept) ∗ R ∗ FuelCell S φ
+    PairCells S (K.pi x.kept) ∗ ConLecheX86.F2.Prove.Kept.PairHome.HCells S (K.hi x.kept) ∗ T2MCells S (K.t2m x.kept) ∗ R ∗ FuelCell S φ
 
 /-- **The knot's memory at `kr_type_put`**: `kr_type_put`'s cells (`cellsJ`: `kr_fresh`'s, the X-map, the
 tower, T15 with its generation word, T1M), the area's top, the rest. -/
 theorem pre_putJ (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (S B : BitVec 64) (x : ConLecheX86.F2.Prove.F7.KImg V)
     (lim : BitVec 64) (φ : Nat) (xa : ConLecheX86.F2.Prove.Kept.TypePut.ArgsJ) (hov : xa.fx.ovl = F.ovl x.tv x.env)
     (R : SepProp) (hR : K.rest S B x.kept = (((S + 704#64) ↦₆₄ xa.fx.lit) ∗ R)) (hlim : xa.fx.lim = lim)
-    (Rsp : BitVec 64) (hR48 : xa.fx.lo.toNat + 48 ≤ Rsp.toNat) :
+    (Rsp : BitVec 64) (hR72 : xa.fx.lo.toNat + 72 ≤ Rsp.toNat) :
     (ConLecheX86.F2.Prove.F7.KCells V S B x ∗ KnotWords S lim φ xa.e ∗ emp ∗
         memRegion xa.fx.lo (Rsp.toNat - xa.fx.lo.toNat)) =
       ((ConLecheX86.F2.Prove.Kept.TypePut.cellsJ B S xa (K.xi x.kept) x.img (K.li x.kept) (K.t1m x.kept) Rsp ∗
-        memRegion (Rsp - 48#64) (Rsp.toNat - (Rsp - 48#64).toNat)) ∗ putFrameJ K F S B x φ R) := by
+        memRegion (Rsp - 72#64) (Rsp.toNat - (Rsp - 72#64).toNat)) ∗ putFrameJ K F S B x φ R) := by
   unfold ConLecheX86.F2.Prove.F7.KCells KnotWords LimitCell ConLecheX86.F2.Prove.Kept.TypePut.cellsJ fCells
     putFrameJ
-  rw [← sepConj_assoc (V.T.cells S x.tv), F.cells, K.cells, hR, emp_sepConj, area48 hR48, hov, hlim]
+  rw [← sepConj_assoc (V.T.cells S x.tv), F.cells, K.cells, hR, emp_sepConj, area72 hR72, hov, hlim]
   simp only [LGCells]
   show _ = (((((_ ∗ _ ∗ _ ∗ _ ∗ _) ∗ (_ ∗ ConLecheX86.Prove.F7.TowerCell S xa.e ∗ (_ ∗ _))) ∗ _) ∗ _) ∗ _)
   ac_rfl
 
 /-! ## The model's put -/
 
-theorem typePutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V) {np : Nat} (hn : 48 ≤ np)
-    (h : ConLecheX86.F2.Prove.Kept.TypePut.typePutCJ.Meets 48 (Kraken.Labels.label! "kr_type_put")) :
+theorem typePutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V) {np : Nat} (hn : 72 ≤ np)
+    (h : ConLecheX86.F2.Prove.Kept.TypePut.typePutCJ.Meets 72 (Kraken.Labels.label! "kr_type_put")) :
     (ConLecheX86.F2.Prove.F7.Infer.Entry.typePutK V
       (fun fe e => ConLecheX86.F2.Prove.F7.Infer.Entry.putKept L2 fe e .infer) np).Meets 0
       (Kraken.Labels.label! "kr_type_put") := by
@@ -585,10 +583,10 @@ theorem typePutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
   obtain ⟨hne0, hlen3, hcap, -, ha32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hla
   obtain ⟨hbne0, -, -, -, hb32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hlb
   obtain ⟨⟨hSA, -, -, -, hka⟩, -, hstk⟩ := hacc
-  obtain ⟨hwm, hwr, -, hwl, hsa1, -⟩ := K.acc hka
+  obtain ⟨hwm, hwr, -, -, hwl, hsa1, -⟩ := K.acc hka
   have hkr := K.krel hkept
   have hneed' : y.lo.toNat + np ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hR48 : y.lo.toNat + 48 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
+  have hR72 : y.lo.toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
   let fx : FArgs := ⟨y.σ.store, y.x.img, y.fe, F.ovl y.x.tv y.x.env, F.lit y.x.kept, y.lim, y.lo, y.a.a⟩
   have hfok : ConLecheX86.F2.Prove.Kept.TypePut.FreshOK fx :=
     ⟨hsok, ConLecheX86.Link.decodeE_isSome_of_view hsok.wf2.toWF (Option.get_mem hla), hfo, hfl0, hfl1,
@@ -598,24 +596,24 @@ theorem typePutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
     ⟨fx, K.xi y.x.kept, y.e, y.a.a, y.a.b, K.li y.x.kept, K.t1m y.x.kept⟩
   have hargsC : ConLecheX86.F2.Prove.Kept.TypePut.typePutCJ.args xa t.noMem :=
     ⟨hdi, rfl, hl2, hcap, by rw [hsi']; exact Nat.mod_eq_of_lt hb32, hfok, hkr.x.ok, (K.lrel hkept).ok,
-      hkr.t12.side1.ok⟩
-  have hsacc : WrOK (K.t1m y.x.kept).base (8 * (K.t1m y.x.kept).slots.length) := by
-    rw [hkr.t12.side1.ok.len]; exact hsa1
-  refine ⟨(xa, t.noMem.regs.rsp.toBitVec - 48#64), putFrameJ K F y.S y.B y.x y.φ (F.krest y.S y.B y.x.kept), ?_,
+      hkr.t12.t1ok, hR72⟩
+  have hsacc : T1Wr t.noMem.regs.r15.toBitVec (K.t1m y.x.kept) := by
+    rw [h15]; exact hsa1.wr hkr.t12.side1.ok
+  refine ⟨(xa, t.noMem.regs.rsp.toBitVec - 72#64), putFrameJ K F y.S y.B y.x y.φ (F.krest y.S y.B y.x.kept), ?_,
     ⟨hargsC, ?_⟩,
-    ⟨⟨by rw [h15, h14]; exact hSA, StackArea.below hstk hR48, hwm, hwr, hwl, hsacc⟩, stackArea_top hstk hR48⟩, ?_,
+    ⟨⟨by rw [h15, h14]; exact hSA, StackArea.below hstk hR72, hwm, hwr, hwl, hsacc⟩, stackArea_top hstk hR72⟩, ?_,
     fun _ _ => trivial, fun _ _ h => h⟩
   · show (ConLecheX86.F2.Prove.F7.KCells V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗ emp ∗
         memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ⊢
       (ConLecheX86.F2.Prove.Kept.TypePut.cellsJ t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec xa
           (K.xi y.x.kept) y.x.img (K.li y.x.kept) (K.t1m y.x.kept) t.noMem.regs.rsp.toBitVec ∗
-        memRegion (t.noMem.regs.rsp.toBitVec - 48#64)
-          (t.noMem.regs.rsp.toBitVec.toNat - (t.noMem.regs.rsp.toBitVec - 48#64).toNat)) ∗
+        memRegion (t.noMem.regs.rsp.toBitVec - 72#64)
+          (t.noMem.regs.rsp.toBitVec.toNat - (t.noMem.regs.rsp.toBitVec - 72#64).toNat)) ∗
         putFrameJ K F y.S y.B y.x y.φ (F.krest y.S y.B y.x.kept)
-    rw [h14, h15, pre_putJ K F y.S y.B y.x y.lim y.φ xa rfl _ (F.litCells y.S y.B y.x.kept) rfl _ hR48]
+    rw [h14, h15, pre_putJ K F y.S y.B y.x y.lim y.φ xa rfl _ (F.litCells y.S y.B y.x.kept) rfl _ hR72]
     exact SepProp.entails_refl _
-  · show (t.noMem.regs.rsp.toBitVec - 48#64).toNat + 48 ≤ t.noMem.regs.rsp.toBitVec.toNat
-    generalize t.noMem.regs.rsp.toBitVec = R at hR48 ⊢
+  · show (t.noMem.regs.rsp.toBitVec - 72#64).toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat
+    generalize t.noMem.regs.rsp.toBitVec = R at hR72 ⊢
     have hr := R.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     omega
@@ -625,8 +623,8 @@ theorem typePutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
           (ConLecheX86.F2.Prove.Kept.TypePut.xAfterJ xa img') img'
           (ConLecheX86.F2.Prove.Kept.TypePut.lAfterJ xa img') (ConLecheX86.F2.Prove.Kept.TypePut.mAfterJ xa img')
           t.noMem.regs.rsp.toBitVec) ∗
-        memRegion (t.noMem.regs.rsp.toBitVec - 48#64)
-          (t.noMem.regs.rsp.toBitVec.toNat - (t.noMem.regs.rsp.toBitVec - 48#64).toNat)) ∗
+        memRegion (t.noMem.regs.rsp.toBitVec - 72#64)
+          (t.noMem.regs.rsp.toBitVec.toNat - (t.noMem.regs.rsp.toBitVec - 72#64).toNat)) ∗
         putFrameJ K F y.S y.B y.x y.φ (F.krest y.S y.B y.x.kept) ⊢ _
     rw [h14, h15]
     simp only [sepExists_sepConj_left]
@@ -711,12 +709,12 @@ theorem typePutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
           exact hllS1
         · rw [if_pos (by simp [hn]), if_pos hz]
           exact LocLive.putL hllS1 (LiveE.ext hext hlb)
-    obtain ⟨k', hk'ok, hgeom, hxi, hpi, hli, ht1, ht2, hrest⟩ :=
+    obtain ⟨k', hk'ok, hgeom, hxi, hpi, hhi, hli, ht1, ht2, hrest⟩ :=
       K.back hkept hsok ⟨hsp', hshape⟩ hkr' hlrel' hlive' hllive'
         (by
           rw [putU_store]
           exact ConLecheX86.Prove.View.RBase.freshFor hsok.wf2.toWF (K.rbase hkept) rfl rfl hfok.2.1 hf1)
-        g1 g2 g3 g4 rfl rfl gl1 gl2 gm1 gm2 rfl rfl
+        g1 g2 g3 g4 rfl rfl rfl rfl (K.hbound hkept).1 gl1 gl2 gm1 gm2 rfl rfl
     have hsok'' : StoreImgOK2 (s1.putUF2 L2 y.fe y.e .infer y.a.a y.a.b).store img' := by
       rw [hst']; exact hsok'
     have hext' : y.σ.store.Ext (s1.putUF2 L2 y.fe y.e .infer y.a.a y.a.b).store := by
@@ -732,10 +730,10 @@ theorem typePutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
       have : y.σ.freshFor y.fe y.a.a = some s1 := hf1
       rw [this]
     · rw [pre_putJ K F y.S y.B ⟨img', y.x.tv, y.x.env, k', y.x.hs⟩ y.lim y.φ xa rfl _
-        ((hrest y.S y.B).trans (F.litCells y.S y.B y.x.kept)) rfl _ hR48, ← sepConj_assoc]
+        ((hrest y.S y.B).trans (F.litCells y.S y.B y.x.kept)) rfl _ hR72, ← sepConj_assoc]
       unfold putFrameJ
       dsimp only
-      rw [hxi, hpi, hli, ht1, ht2]
+      rw [hxi, hpi, hhi, hli, ht1, ht2]
       exact SepProp.entails_refl _
 
 end ConLecheX86.F2.Compose.Bridge.Kept

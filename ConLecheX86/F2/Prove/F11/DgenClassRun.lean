@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Prove.F11.DgenMajors
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.DgenMajors
 
 open Kraken.X64
 

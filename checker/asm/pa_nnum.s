@@ -4,23 +4,26 @@
         .globl  pa_nnum
         .type   pa_nnum, @function
 pa_nnum:
-        movq    1048(%r14), %rax
+        movq    1072(%r14), %rax
         cmpq    %rax, %rdi
-        jne     cl_decline
-        cmpq    1072(%r14), %rdi
         jae     cl_decline
+        pushq   %rdi
+        movq    1024(%r14), %r10
         cmpq    %rax, %rsi
         jae     cl_reject
-        movq    1024(%r14), %rax
-        movl    (%rax,%rsi,4), %edi
+        movl    (%r10,%rsi,4), %edi
+        testl   %edi, %edi
+        je      cl_reject
+        movq    (%rsp), %rcx
+        cmpl    $0, (%r10,%rcx,4)
+        jne     cl_reject
         movq    %rdx, %rsi
-        subq    $8, %rsp
         callq   st_mk_nnum
-        addq    $8, %rsp
-        movq    1048(%r14), %rcx
+        popq    %rcx
         movq    1024(%r14), %rdx
         movl    %eax, (%rdx,%rcx,4)
-        addq    $1, %rcx
-        movq    %rcx, 1048(%r14)
+        cmpq    1048(%r14), %rcx
+        jne     pa_gap
+        addq    $1, 1048(%r14)
         retq
         .size   pa_nnum, .-pa_nnum

@@ -4,7 +4,7 @@ import ConLecheX86.Prove.Store.MkApp
 import ConLecheX86.Compose.Bridge.FreshT
 import ConLecheX86.Compose.Bridge.WTg
 import ConLecheX86.Compose.Bridge.DeclT
-import ConLecheX86.Compose.Bridge.MakerKnot
+import ConLecheX86.Compose.Bridge.MakerKFacts
 import X86WP.Mech.Conseq
 import X86WP.Heap.Extra
 import X86WP.Tactic

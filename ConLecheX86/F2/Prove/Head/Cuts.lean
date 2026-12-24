@@ -8,6 +8,7 @@ import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Prove.F7.StkView
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.Head.AreaC
+import ConLecheX86.F2.Prove.Head.AreaBytes
 import ConLecheX86.F2.Prove.Head.Note
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -76,7 +77,7 @@ structure HwOK (P : WmP) (b : BitVec 64) (l : Lab) (s : MS) (w : HW) : Prop wher
   sn : P.want = true → w.sn = BitVec.ofNat 64 P.sn ∧ P.sn < 2 ^ 32
   i : P.want = true → w.i = BitVec.ofNat 64 P.i ∧ P.i < 2 ^ 64
   mode : w.mode = BitVec.ofNat 64 s.mode
-  rk : s.mode = 1 → w.rk = BitVec.ofNat 64 P.rank ∧ P.rank < 2 ^ 64
+  rk : (s.mode = 1 → w.rk = BitVec.ofNat 64 P.rank ∧ P.rank < 2 ^ 64) ∧ (s.mode ≠ 1 → w.rk.setWidth 32 = BitVec.ofNat 32 s.e0)
   sb : l ≠ .round → w.sb = slotAt b s.sb
   nx : l ≠ .round → w.nx = BitVec.ofNat 64 s.A.nx
   c : l ≠ .round → cntOK l.looseC s.c w.c
@@ -93,6 +94,10 @@ theorem RecAt.crec {en : ConLecheX86.Prove.Env.EnvImg} {c : CInfoH} {r9 r8 : Bit
   obtain ⟨o, h1, h2, h3⟩ := h
   exact ⟨o, .inl ⟨h1, h2, h3⟩⟩
 
+theorem RecAt.base {en : ConLecheX86.Prove.Env.EnvImg} {c : CInfoH} {r9 r8 : BitVec 64} (h : RecAt en c r9 r8) : r8 = en.eb := by
+  obtain ⟨o, h1, h2, h3⟩ := h
+  exact h2
+
 /-- **The registers that hold the state** at a label. -/
 def HeadRegs (b : BitVec 64) (st : Store) (en : ConLecheX86.Prove.Env.EnvImg) (P : WmP) (l : Lab) (s : MS) (q : MachineData) : Prop :=
   match l with
@@ -105,7 +110,7 @@ def HeadRegs (b : BitVec 64) (st : Store) (en : ConLecheX86.Prove.Env.EnvImg) (P
       match l with
       | .clink => ∃ n us, st.viewE? s.t = some (.const n us) ∧ q.regs.rdx.toBitVec = BitVec.ofNat 64 n
       | .recr => ∃ n us cv mI rP isK rules, st.viewE? s.t = some (.const n us) ∧ P.fe.base.findH st n = some (.recInfo cv mI rP isK rules) ∧
-          ConLecheX86.Prove.Env.CRecAt en (.recInfo cv mI rP isK rules) q.regs.r9.toBitVec q.regs.r8.toBitVec
+          RecAt en (.recInfo cv mI rP isK rules) q.regs.r9.toBitVec q.regs.r8.toBitVec
       | .ctor => ∃ n us cv nP nF T, st.viewE? s.t = some (.const n us) ∧ P.fe.base.findH st n = some (.ctorInfo cv nP nF T) ∧
           RecAt en (.ctorInfo cv nP nF T) q.regs.r9.toBitVec q.regs.r8.toBitVec ∧
           q.regs.rdx.toBitVec = BitVec.ofNat 64 n ∧ q.regs.rcx.toBitVec = BitVec.ofNat 64 (4 * (s.sb - s.a)) ∧ (1 < s.mode ∨ P.want = true)
@@ -223,8 +228,8 @@ structure Facts (n : Nat) (y : KArgs (KView.withEnv W) RunA) (t : MachineData) (
   /-- the round's units are paid behind its label -/
   rank : g.φ ≤ if l = .round then y.a.m + 1 else y.a.m
   mn : y.a.m ≤ n
-  /-- the units that the model counts are no fewer -/
-  units : g.φ ≤ g.s.n
+  /-- twice the rounds that the model counts are no fewer: a round pays 262,144 units where the model counts 65,537 rounds, an old round 2 where it counts 1 -/
+  units : g.φ ≤ 2 * g.s.n
   pads : KPadsKept y.σ.store g.σ.store y.x.img g.x.img
   acc : KAcc (KView.withEnv W) y.S y.B g.x
   safe : Safe (runP K C n y) g.σ.store l g.s
@@ -242,6 +247,16 @@ frame and the caller's. -/
 def Mem (y : KArgs (KView.withEnv W) RunA) (R : SepProp) (ra : Int64) (t : MachineData) (b : BitVec 64) (g : G W) : SepProp :=
   KCells (KView.withEnv W) y.S y.B g.x ∗ KnotWords y.S y.lim g.φ y.e ∗ memRegion y.lo ((t.regs.rsp.toBitVec - 40#64).toNat - y.lo.toNat) ∗
     (HwC b g.w ∗ AreaC b g.s.A) ∗ (WFrame ra t ∗ R)
+
+/-- **The memory before a round**: the area's bytes behind the header are of any content. -/
+def MemA (y : KArgs (KView.withEnv W) RunA) (R : SepProp) (ra : Int64) (t : MachineData) (b : BitVec 64) (g : G W) : SepProp :=
+  KCells (KView.withEnv W) y.S y.B g.x ∗ KnotWords y.S y.lim g.φ y.e ∗ memRegion y.lo ((t.regs.rsp.toBitVec - 40#64).toNat - y.lo.toNat) ∗
+    (HwC b g.w ∗ AreaB b) ∗ (WFrame ra t ∗ R)
+
+def MemD (y : KArgs (KView.withEnv W) RunA) (R : SepProp) (ra : Int64) (t : MachineData) (b : BitVec 64) (g : G W) : SepProp :=
+  ∃∗ T : BitVec 64, (hs.kRest y.S y.B g.x ∗ ((y.S + 680#64) ↦₆₄ T) ∗ ((y.S + 688#64) ↦₆₄ (hs.stk g.x).lim) ∗
+      memRegion (hs.stk g.x).top ((hs.stk g.x).lim.toNat - (hs.stk g.x).top.toNat)) ∗ KnotWords y.S y.lim g.φ y.e ∗
+    memRegion y.lo ((t.regs.rsp.toBitVec - 40#64).toNat - y.lo.toNat) ∗ (HwC b g.w ∗ AreaB b) ∗ (WFrame ra t ∗ R)
 
 /-- **The cut table.** -/
 def cuts (n : Nat) (y : KArgs (KView.withEnv W) RunA) (R : SepProp) (ra : Int64) (t : MachineData) (b : BitVec 64)
@@ -280,6 +295,10 @@ def cuts (n : Nat) (y : KArgs (KView.withEnv W) RunA) (R : SepProp) (ra : Int64)
     | .lab l g => Facts L hs K C wm n y t b M l g
     | .arm lv v g => fun q => Facts L hs K C wm n y t b M (armL lv) g q ∧ g.σ.store.viewE? g.s.t = some v ∧ armed lv v = true
   mem
+    | .lab .round g => fun _ => SepProp.Satisfies (MemA y R ra t b g)
+    | .lab .old g => fun _ => SepProp.Satisfies (MemD hs y R ra t b g)
+    | .lab .again g => fun _ => SepProp.Satisfies (MemD hs y R ra t b g)
+    | .lab (.ret _) g => fun _ => SepProp.Satisfies (MemD hs y R ra t b g)
     | .lab _ g => fun _ => SepProp.Satisfies (Mem y R ra t b g)
     | .arm _ _ g => fun _ => SepProp.Satisfies (Mem y R ra t b g)
   meas
@@ -294,6 +313,29 @@ theorem cuts_arm {n : Nat} {y : KArgs (KView.withEnv W) RunA} {R : SepProp} {ra 
     {M : Except Stop ((Handle × Bool) × RState)} (lv : Bool) (v : NodeE) (g : G W) :
     (cuts L hs K C wm n y R ra t b M).lab (.arm lv v g) = armS lv v := by
   cases lv <;> cases v <;> rfl
+
+/-- The memory of a cut, with the area given up. -/
+theorem mem_memA {y : KArgs (KView.withEnv W) RunA} {R : SepProp} {ra : Int64} {t : MachineData} {b : BitVec 64} {g : G W} (h1 : g.s.A.hp.length = 2048)
+    (h2 : g.s.A.rc.length = 4140) : Mem y R ra t b g ⊢ MemA y R ra t b g :=
+  sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right (area_bytes h1 h2)))))
+
+/-- The same with the explicit stack's top forgotten. -/
+theorem memA_memD {y : KArgs (KView.withEnv W) RunA} {R : SepProp} {ra : Int64} {t : MachineData} {b : BitVec 64} {g : G W} : MemA y R ra t b g ⊢ MemD hs y R ra t b g := by
+  refine Entails.sepExists_right (hs.stk g.x).top ?_
+  unfold MemA
+  rw [hs.kcells_eq, XStk.cells]
+  exact entails_refl _
+
+/-- **What an exit with the whole memory gives at any label.** -/
+theorem mem_lab {n : Nat} {y : KArgs (KView.withEnv W) RunA} {R : SepProp} {ra : Int64} {t : MachineData} {b : BitVec 64}
+    {M : Except Stop ((Handle × Bool) × RState)} (l : Lab) {g : G W} (h1 : g.s.A.hp.length = 2048) (h2 : g.s.A.rc.length = 4140) {q : MachineData}
+    {m : DataMem} (h : SepProp.Satisfies (Mem y R ra t b g) m) : (cuts L hs K C wm n y R ra t b M).mem (.lab l g) q m := by
+  cases l
+  case round => exact SepProp.Satisfies.mono (mem_memA h1 h2) h
+  case old => exact SepProp.Satisfies.mono (entails_trans (mem_memA h1 h2) (memA_memD hs)) h
+  case again => exact SepProp.Satisfies.mono (entails_trans (mem_memA h1 h2) (memA_memD hs)) h
+  case ret => exact SepProp.Satisfies.mono (entails_trans (mem_memA h1 h2) (memA_memD hs)) h
+  all_goals exact h
 
 /-! ## What a region owes, and what follows from it -/
 
@@ -327,8 +369,8 @@ structure Did (n : Nat) (y : KArgs (KView.withEnv W) RunA) (t : MachineData) (b 
   step : wmStepF2 L (runP K C n y) l g.s g.σ = .ok ((l', g'.s), g'.σ)
   /-- the new head is a node -/
   live : LiveE g'.σ.store g'.s.t
-  paid : l = .round ∨ l = .old → g'.φ < g.φ
-  round : l = .round → g'.φ ≤ y.a.m ∧ g'.φ + 32768 ≤ g.φ
+  paid : l = .round ∨ l = .old → g'.φ + 2 ≤ g.φ
+  round : l = .round → g'.φ ≤ y.a.m ∧ g'.φ + 262144 ≤ g.φ
   rbp : q.regs.rbp.toBitVec = b
   rsp : q.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64
   df : q.df = false
@@ -426,7 +468,7 @@ theorem any_absorb {A R : SepProp} {m : DataMem} (hm : m ⊨ anyHeap ∗ (A ∗ 
 theorem Facts.stk {l : Lab} {g : G W} {q : MachineData} (h : Facts L hs K C wm n y t b M l g q) {r : BitVec 64} (hr : r = t.regs.rsp.toBitVec - 40#64)
     {u : Nat} (hu : u + 48 ≤ cStackSlack) :
     r.toNat % 16 = 0 ∧ y.lo.toNat + u + 8 ≤ r.toNat ∧ StackArea y.lo (r - 8#64) := by
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have h1 := h.run.slack; have h2 := h.run.lim; have h3 := h.run.al; have h4 := h.run.area
   have h5 := t.regs.rsp.toBitVec.isLt
   have hN : r.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
@@ -487,7 +529,19 @@ theorem exit_lab (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C n
     ExitS (fun a s' => Runs a s' ((cuts L hs K C wm n y R ra t b M).Tgt post n₀)) (Kraken.Labels.label! lb) q A := by
   intro m hmm
   obtain ⟨g', h1, h2⟩ := hd m hmm
-  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel h1.paid
+  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; omega)
+  have h4 := h1.facts hk h
+  exact Runs.done (Or.inr ⟨.lab l' g', by simp only [Cuts.addr, cuts_lab, hl], ⟨h4, mem_lab L hs K C wm l' h4.safe.wf.hp h4.safe.wf.rc h2⟩, by show wmMeas _ _ _ _ < n₀; omega⟩)
+
+/-- **An exit to a label whose memory is less than the whole one**: the memory as the cut table says it. -/
+theorem exit_labD (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C n y)) {post : MachineState → Prop} {n₀ : Nat} {l : Lab} {g : G W}
+    {q₀ : MachineData} (h : Facts L hs K C wm n y t b M l g q₀) (hm : wmMeas g.σ.store g.φ l g.s ≤ n₀ + 1) (l' : Lab) {lb : String} (hl : labS l' = lb)
+    {q : MachineData} {A : DataMem → Prop}
+    (hd : ∀ m, A m → ∃ g', Did L K C wm n y t b l g l' g' { q with dmem := m } ∧ (cuts L hs K C wm n y R ra t b M).mem (.lab l' g') { q with dmem := m } m) :
+    ExitS (fun a s' => Runs a s' ((cuts L hs K C wm n y R ra t b M).Tgt post n₀)) (Kraken.Labels.label! lb) q A := by
+  intro m hmm
+  obtain ⟨g', h1, h2⟩ := hd m hmm
+  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; omega)
   exact Runs.done (Or.inr ⟨.lab l' g', by simp only [Cuts.addr, cuts_lab, hl], ⟨h1.facts hk h, h2⟩, by show wmMeas _ _ _ _ < n₀; omega⟩)
 
 /-- **An exit to an arm** whose head's node is `v`: the step ends at `armL lv`. -/
@@ -499,7 +553,7 @@ theorem exit_arm (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C n
     ExitS (fun a s' => Runs a s' ((cuts L hs K C wm n y R ra t b M).Tgt post n₀)) (Kraken.Labels.label! lb) q A := by
   intro m hmm
   obtain ⟨g', h1, hv', h2⟩ := hd m hmm
-  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel h1.paid
+  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; omega)
   exact Runs.done (Or.inr ⟨.arm lv v g', by simp only [Cuts.addr, cuts_arm, hl], ⟨⟨h1.facts hk h, hv', hv⟩, h2⟩,
     by show wmMeas _ _ _ _ - 1 < n₀; omega⟩)
 

@@ -1,4 +1,4 @@
-import ConLecheX86.Hand.Prove.F7.DomMatch.GoEntry
+import ConLecheX86.Hand.Prove.F7.DomMatch.GoFacts
 import ConLecheX86.M3a.InstRevLink
 
 open Kraken.X64
@@ -14,53 +14,6 @@ open ConLecheX86.Hand.Prove.F7.DomMatch.Code
 open ConLecheX86.F2.Prove.F5.HLB (view_of_decodeE kids_of_decodeE)
 
 variable [XHost]
-
-omit [XHost] in
-/-- The cursor's address `top - 4 (j + 1)` (`movl -4(%r10,%rcx,4)` with `rcx = -j`) is entry `n - 1 - j` of the
-range at `top - 4 n`. -/
-theorem off_neg (top J : BitVec 64) {n j : Nat} (hJ : J.toNat = j) (hj : j < n) (ht : 4 * n ≤ top.toNat) :
-    (top + -J * 4#64 - 4#64 - (top - BitVec.ofNat 64 (4 * n))).toNat / 4 = n - 1 - j := by
-  have hn := top.isLt
-  have hA : (J * 4#64).toNat = 4 * j := by
-    rw [BitVec.toNat_mul, hJ, BitVec.toNat_ofNat]; omega
-  have e : top + -J * 4#64 - 4#64 - (top - BitVec.ofNat 64 (4 * n)) = BitVec.ofNat 64 (4 * (n - 1 - j)) := by
-    rw [BitVec.neg_mul]
-    apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_neg, hA, BitVec.toNat_ofNat]
-    omega
-  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  omega
-
-omit [XHost] in
-/-- A bound variable fits the 16-bit range field. -/
-theorem bvar_fits {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h j : Nat}
-    (hv : st.viewE? h = some (.bvar j)) : j < 2 ^ 16 := by
-  have hn := ConLecheX86.Prove.F5.Spine.node_of_viewE hv
-  obtain ⟨ent, hent, hev⟩ := node?_eq_some hn
-  have := hok.wf.fits h ent hent
-  rw [hev] at this
-  simpa [Node.fits] using this
-
-omit [XHost] in
-/-- The range entry `P` as the model's argument. -/
-theorem args_getElem {x : GoA} {P : Nat} (hP : P < x.cs.length) (hP' : P < x.args.size) :
-    x.args[P]'hP' = (x.cs.getD P 0#32).toNat := by
-  simp only [GoA.args, List.getElem_toArray, List.getElem_map, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hP, Option.getD_some]
-
-omit [XHost] in
-theorem args_size (x : GoA) : x.args.size = x.cs.length := by
-  simp only [GoA.args, List.size_toArray, List.length_map]
-
-omit [XHost] in
-/-- `cmpl %esi, %eax; movl $0, %eax; sete %al` with a 32-bit entry in `eax`. -/
-theorem sete_eq32 {a : BitVec 32} {b : BitVec 64} (hb : b.toNat < 2 ^ 32) :
-    ((0#64).replaceLow (BitVec.ofNat 8 (a == BitVec.setWidth 32 b).toNat)).toNat = (a.toNat == b.toNat).toNat := by
-  have ha : (BitVec.setWidth 64 a).toNat < 2 ^ 32 := by
-    rw [BitVec.toNat_setWidth]; have := a.isLt; omega
-  have e := sete_eq ha hb
-  rw [show BitVec.setWidth 32 (BitVec.setWidth 64 a) = a from
-    BitVec.eq_of_toNat_eq (by simp only [BitVec.toNat_setWidth]; have := a.isLt; omega)] at e
-  rw [e, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := a.isLt; omega)]
 
 set_option maxHeartbeats 4000000 in
 theorem r_bvar {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp) (ra : Int64)

@@ -147,7 +147,7 @@ theorem r_let {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) 
       case hacc =>
         simp only [goC, RAcc, RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         rw [h14, h15]
-        exact ⟨StoreAcc2.of_geom hE.sacc hG1.grow.len hG1.grow.tabs, hG1.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
+        exact ⟨StoreAcc2.of_geom hE.sacc hG1.grow.len hG1.grow.tabs hG1.grow.keep, hG1.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
       case hstk =>
         show StackAt (dd - 48) (s.regs.rsp.toBitVec - 8)
         exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [ht]; bv_omega)
@@ -200,7 +200,7 @@ theorem r_let {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) 
         case hacc =>
           simp only [goC, RAcc, RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           rw [h14, h15]
-          exact ⟨StoreAcc2.of_geom hE.sacc hG2.grow.len hG2.grow.tabs, hG2.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
+          exact ⟨StoreAcc2.of_geom hE.sacc hG2.grow.len hG2.grow.tabs hG2.grow.keep, hG2.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
         case hstk =>
           show StackAt (dd - 48) (s.regs.rsp.toBitVec - 8)
           exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [ht]; bv_omega)
@@ -253,7 +253,7 @@ theorem r_let {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) 
             simp only [ConLecheX86.F2.Prove.Store.mkLetVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64,
               Reg64s.set64]
             rw [h14, h15]
-            exact ⟨StoreAcc2.of_geom hE.sacc hG3.grow.len hG3.grow.tabs, hG3.vacc, trivial⟩
+            exact ⟨StoreAcc2.of_geom hE.sacc hG3.grow.len hG3.grow.tabs hG3.grow.keep, hG3.vacc, trivial⟩
           case hstk =>
             show StackAt (dd - 48) (s.regs.rsp.toBitVec - 8)
             exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [ht]; bv_omega)

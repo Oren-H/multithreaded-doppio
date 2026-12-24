@@ -73,7 +73,7 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
     hsi, hdx, hcx⟩ := hpre
   have hsaved' := hsaved
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  have hcs : cSlack = 1048576 := rfl
+  have hcs : cSlack = 331776 := rfl
   have hrS : RdOK (s.regs.r14.toBitVec + 56#64) 8 := (RdOK.of_wr hacc.1).sub 56 8 (by omega)
   have hq := HasLlq.len hv
   have hqrd := HasLlq.rd hvacc
@@ -244,7 +244,7 @@ theorem r_top {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : Nat
   obtain ⟨hpost, hacc⟩ := hst
   obtain ⟨hf, hfn, ⟨hl32, hld⟩, ⟨hr32, hrdd⟩, hbig⟩ := hlp
   have hok := hpost.imgOK
-  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [h15]; exact hacc.2.1
   obtain ⟨ll, hll⟩ := Option.isSome_iff_exists.1 hld
   obtain ⟨vl, hvl'⟩ := isL_of_decodeL hll
   obtain ⟨lr, hlr⟩ := Option.isSome_iff_exists.1 hrdd

@@ -53,7 +53,7 @@ namespace ConLecheX86.F2.Prove.F11.NestN
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.NestN
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.NestN.UniCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.NestN.UniCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 namespace PD
@@ -172,7 +172,7 @@ theorem regs0 {a : IArgs T PdA} {t s s' : MachineData}
   refine ⟨?_, by rw [h2]; exact hdi, by rw [h3]; exact hsi, by rw [h4]; exact hdx, by rw [h5]; exact hcx,
     Nat.zero_le _, by rw [← hr8]; exact BitVec.isLt _, h6.trans h14, h7.trans h15, hdf, hkept, ?_, ?_,
     ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, by rw [← hsp]; exact hslack, Done.zero _ _ _ _ _ _, hlive,
-    hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, rfl⟩
+    hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, rfl⟩
   · rw [← hsp, h1]; exact (BitVec.sub_add_cancel _ _).symm
   · rw [← h14]; exact hS
   · rw [← h15]; exact hB
@@ -270,7 +270,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : nd + 128 ≤ c
   obtain ⟨w, hv⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨he1, he3, hlen⟩ := live_span hok hv
   have hB15 : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
-  have hB8 : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := hB15 ▸ RdOK.of_wr hka.1.2.1
+  have hB8 : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := hB15 ▸ hka.1.2.1
   have hev : (BitVec.ofNat 64 g.e).toNat = g.e := by rw [BitVec.toNat_ofNat]; omega
   have hmj : (BitVec.ofNat 64 (a.a.m - g.j)).toNat = a.a.m - g.j := by rw [BitVec.toNat_ofNat]; omega
   simp only [LoopMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
@@ -437,13 +437,6 @@ theorem pdK_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.NestN.U
   exact (PD.cuts T x R ra t).runs_label
     (fun | .entry => PD.r_entry T hk x R ra t | .loop g => PD.r_loop T hk nd hnd hocc x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
-
-/-- **`ib_pi_doms_occ` meets `pdKC T`** (the text form of `pdK_meets_code`): `pd_meets` whose post also gives
-`x'.env = a.x.env`. -/
-theorem pdK_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_uniform k) (nd : Nat)
-    (hnd : nd + 128 ≤ cStackSlack) (hocc : (nestOccKR T nd).Meets 0 (Kraken.Labels.label! "ib_nest_occ")) :
-    (pdKC T).Meets 0 (Kraken.Labels.label! "ib_pi_doms_occ") :=
-  pdK_meets_code T (ConLecheX86.F2.Prove.F11.NestN.UniCode.code_eq_text ▸ hk) nd hnd hocc
 
 end Result
 

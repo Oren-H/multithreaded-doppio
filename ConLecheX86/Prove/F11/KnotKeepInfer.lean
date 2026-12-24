@@ -47,7 +47,7 @@ theorem absRangeW_decl {u : MemoPolicy} {st st' : Store} {e r : Handle} {d k c :
     by_cases h2 : absCut st d e
     · rw [ite_eq_left_of_eq_true _ _ (eq_true h2)] at hg; wclose hg
     · rw [ite_eq_right_of_eq_false _ _ (eq_false h2)] at hg
-      by_cases h3 : c < absLim
+      by_cases h3 : c < absLim ∧ d < 2 ^ 28 ∧ k < 2 ^ 28
       · rw [ite_eq_left_of_eq_true _ _ (eq_true h3)] at hg
         cases hgo : absRangeGo u d k e c { st := st } with
         | none => rw [hgo] at hg; exact nomatch hg
@@ -65,10 +65,6 @@ theorem kDeclKeep_instListRevH (e : Handle) (vs : Array Handle) (d : Nat) :
     KDeclKeep (instListRevH e vs d) := by
   unfold instListRevH; exact kDeclKeep_Red_instRev _ _ _
 
-theorem kDeclKeep_instRevRangeH (e : Handle) (vs : Array Handle) (s n d : Nat) :
-    KDeclKeep (instRevRangeH e vs s n d) := by
-  unfold instRevRangeH; exact kDeclKeep_Red_instRevRange _ _ _ _ _
-
 theorem kDeclKeep_instListH (e : Handle) (vs : List Handle) (d : Nat) :
     KDeclKeep (instListH e vs d) := by
   unfold instListH
@@ -76,13 +72,6 @@ theorem kDeclKeep_instListH (e : Handle) (vs : List Handle) (d : Nat) :
   split
   · exact kDeclKeep_pure _
   · exact kDeclKeep_runW (fun _ _ _ hg => instListW_decl hg)
-
-theorem kDeclKeep_abstract1H (e : Handle) (d k : Nat) : KDeclKeep (abstract1H e d k) := by
-  unfold abstract1H; exact kDeclKeep_runW (fun _ _ _ hg => abs1W_decl hg)
-
-theorem kDeclKeep_abstractRangeH (e : Handle) (d k c : Nat) :
-    KDeclKeep (abstractRangeH e d k c) := by
-  unfold abstractRangeH; exact kDeclKeep_runW (fun _ _ _ hg => absRangeW_decl hg)
 
 theorem kStateSame_levelOf (h : H) : KStateSame (levelOf h) := by
   intro s s' a hr
@@ -257,14 +246,14 @@ theorem kDeclKeep_inferSpineIOH {K : KnotH} (hK : KnotKeeps K) (depth : Nat) :
 
 /-! ## The binder telescopes (`inferLamsH`, `inferPisH`) -/
 
-theorem kDeclKeep_inferLamsOutH (d : Nat) :
-    ∀ (stk : List H) (j : Nat) (cur : H), KDeclKeep (inferLamsOutH d stk j cur)
+theorem kDeclKeep_inferLamsOutH (d : Nat) (vs : List H) :
+    ∀ (stk : List H) (j : Nat) (cur : H), KDeclKeep (inferLamsOutH d vs stk j cur)
   | [], _, _ => by unfold inferLamsOutH; exact kDeclKeep_pure _
   | _ :: rest, j, _ => by
     unfold inferLamsOutH
-    refine kDeclKeep_bind (kDeclKeep_abstractRangeH _ _ _ _) (fun tyAbs => ?_)
+    refine kDeclKeep_bind (kDeclKeep_closeH _ _ _ _) (fun tyAbs => ?_)
     refine kDeclKeep_bind (kDeclKeep_mkE _) (fun node => ?_)
-    exact kDeclKeep_inferLamsOutH d rest (j - 1) node
+    exact kDeclKeep_inferLamsOutH d vs rest (j - 1) node
 
 theorem kDeclKeep_inferPisOutH :
     ∀ (us : List H) (v : H), KDeclKeep (inferPisOutH us v)
@@ -279,8 +268,8 @@ theorem kDeclKeep_inferLamsLeafH {K : KnotH} (hK : KnotKeeps K) (d : Nat) (t : H
   unfold inferLamsLeafH
   refine kDeclKeep_bind (kDeclKeep_instListRevH _ _ _) (fun ob => ?_)
   refine kDeclKeep_bind (hK.infer (d + n) ob) (fun bt => ?_)
-  refine kDeclKeep_bind (kDeclKeep_abstractRangeH _ _ _ _) (fun cur => ?_)
-  exact kDeclKeep_inferLamsOutH d stk (n - 1) cur
+  refine kDeclKeep_bind (kDeclKeep_closeH _ _ _ _) (fun cur => ?_)
+  exact kDeclKeep_inferLamsOutH d _ stk (n - 1) cur
 
 theorem kDeclKeep_inferLamsH {K : KnotH} (hK : KnotKeeps K) (d : Nat) :
     ∀ (fuel : Nat) (t : H) (n : Nat) (fvs : Array H) (stk : List H),
@@ -296,7 +285,7 @@ theorem kDeclKeep_inferLamsH {K : KnotH} (hK : KnotKeeps K) (d : Nat) :
       refine kDeclKeep_bind (hK.whnf (d + n) tty) (fun wtty => ?_)
       refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
       split
-      · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+      · refine kDeclKeep_withOpen (fun fv => ?_)
         exact kDeclKeep_inferLamsH hK d fuel _ _ _ _
       · exact kDeclKeep_failE _
     · exact kDeclKeep_inferLamsLeafH hK d t n fvs stk
@@ -327,7 +316,7 @@ theorem kDeclKeep_inferPisH {K : KnotH} (hK : KnotKeeps K) (d : Nat) :
       refine kDeclKeep_bind (hK.whnf (d + n) tty) (fun wtty => ?_)
       refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
       split
-      · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+      · refine kDeclKeep_withOpen (fun fv => ?_)
         exact kDeclKeep_inferPisH hK d fuel _ _ _ _
       · exact kDeclKeep_failE _
     · exact kDeclKeep_inferPisLeafH hK d t n fvs stk
@@ -352,20 +341,19 @@ theorem kStateSame_hasLooseBVarInH (d w : Nat) (e : H) : KStateSame (hasLooseBVa
   · exact kStateSame_pure _
   · exact kStateSame_readS _
 
-theorem kDeclKeep_openPisRawGoH :
-    ∀ (acc : List H) (n : Nat) (e : H) (i : Nat), KDeclKeep (openPisRawGoH acc n e i)
-  | _, 0, _, _ => by unfold openPisRawGoH; exact kDeclKeep_pure _
+theorem kDeclKeep_guardFewH {α : Type} : KDeclKeep (guardFewH : RM α) := by unfold guardFewH; exact kDeclKeep_failE _
+
+/-- The parameters opened, then `cont` under them. -/
+theorem kDeclKeep_openPisH {cont : List H → H → RM Unit} (hc : ∀ acc r, KDeclKeep (cont acc r)) :
+    ∀ (acc : List H) (n : Nat) (e : H) (i : Nat), KDeclKeep (openPisH cont acc n e i)
+  | _, 0, _, _ => by unfold openPisH; exact hc _ _
   | acc, n + 1, e, i => by
-    unfold openPisRawGoH
+    unfold openPisH
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE e)) (fun v => ?_)
     split
     · refine kDeclKeep_bind (kDeclKeep_instListH _ _ _) (fun t => ?_)
-      refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
-      refine kDeclKeep_bind (kDeclKeep_openPisRawGoH (fv :: acc) n _ (i + 1)) (fun o => ?_)
-      split
-      · exact kDeclKeep_pure _
-      · exact kDeclKeep_pure _
-    · exact kDeclKeep_pure _
+      exact kDeclKeep_withOpen (fun fv => kDeclKeep_openPisH hc (fv :: acc) n _ (i + 1))
+    · exact kDeclKeep_guardFewH
 
 theorem kDeclKeep_projGuardFastH : ∀ (k j : Nat) (e : H), KDeclKeep (projGuardFastH k j e)
   | 0, j, e => by
@@ -387,40 +375,25 @@ theorem kDeclKeep_projGuardFastH : ∀ (k j : Nat) (e : H), KDeclKeep (projGuard
       · exact kDeclKeep_projGuardFastH k (j + 1) _
     · exact kDeclKeep_pure _
 
-theorem kDeclKeep_projGuardRowsGoH :
-    ∀ (k d : Nat) (e : H), KDeclKeep (projGuardRowsGoH k d e)
-  | 0, _, e => by
-    unfold projGuardRowsGoH
+/-- The fields up to the projected one, then `cont` on the rows. -/
+theorem kDeclKeep_guardRowsH {cont : List H → RM Unit} (hc : ∀ rows, KDeclKeep (cont rows)) :
+    ∀ (rows : List H) (k d : Nat) (e : H), KDeclKeep (guardRowsH cont rows k d e)
+  | _, 0, _, e => by
+    unfold guardRowsH
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE e)) (fun v => ?_)
     split
-    · exact kDeclKeep_pure _
-    · exact kDeclKeep_pure _
-  | k + 1, d, e => by
-    unfold projGuardRowsGoH
+    · exact hc _
+    · exact kDeclKeep_guardFewH
+  | rows, k + 1, d, e => by
+    unfold guardRowsH
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE e)) (fun v => ?_)
     split
     · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_hasLooseBVarBH 0 _)) (fun b => ?_)
       split
-      · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
-        refine kDeclKeep_bind (kDeclKeep_inst1H _ _ _) (fun b' => ?_)
-        refine kDeclKeep_bind (kDeclKeep_projGuardRowsGoH k (d + 1) b') (fun o => ?_)
-        split
-        · exact kDeclKeep_pure _
-        · exact kDeclKeep_pure _
-      · exact kDeclKeep_projGuardRowsGoH k (d + 1) _
-    · exact kDeclKeep_pure _
-
-theorem kDeclKeep_projGuardRowsH (nP idx : Nat) (cty : H) :
-    KDeclKeep (projGuardRowsH nP idx cty) := by
-  unfold projGuardRowsH
-  refine kDeclKeep_bind (kDeclKeep_openPisRawGoH [] nP cty 0) (fun o => ?_)
-  split
-  · refine kDeclKeep_bind (kDeclKeep_projGuardFastH idx 0 _) (fun o2 => ?_)
-    split
-    · exact kDeclKeep_bind (kDeclKeep_instListH _ _ _) (fun _ => kDeclKeep_pure _)
-    · refine kDeclKeep_bind (kDeclKeep_instListH _ _ _) (fun r' => ?_)
-      exact kDeclKeep_projGuardRowsGoH idx nP r'
-  · exact kDeclKeep_pure _
+      · refine kDeclKeep_withOpen (fun fv => ?_)
+        exact kDeclKeep_bind (kDeclKeep_inst1H _ _ _) (fun b' => kDeclKeep_guardRowsH hc _ k (d + 1) b')
+      · exact kDeclKeep_guardRowsH hc rows k (d + 1) _
+    · exact kDeclKeep_guardFewH
 
 theorem kStateSame_formerResSortH (ty : Handle) : KStateSame (formerResSortH ty) := by
   unfold formerResSortH
@@ -444,32 +417,31 @@ theorem kDeclKeep_formerSortLoopH {K : KnotH} (hK : KnotKeeps K) :
     refine kDeclKeep_bind (hK.whnf d e) (fun w => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_view w)) (fun v => ?_)
     split
-    · refine kDeclKeep_bind (kDeclKeep_Red_mkE _) (fun fv => ?_)
+    · refine kDeclKeep_withOpen (fun fv => ?_)
       refine kDeclKeep_bind (kDeclKeep_Red_inst1 _ _ _) (fun b' => ?_)
       exact kDeclKeep_formerSortLoopH hK (d + 1) n b'
     · exact kDeclKeep_pure _
 
 theorem kDeclKeep_projGuardSortH {K : KnotH} (hK : KnotKeeps K)
-    (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (cvT : CValH) (caps : IndCapsH)
-    (us : H) : KDeclKeep (projGuardSortH K cvT caps us) := by
+    (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (D : Nat) (cvT : CValH) (caps : IndCapsH)
+    (us : H) : KDeclKeep (projGuardSortH K D cvT caps us) := by
   unfold projGuardSortH
   refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_formerResSortH _)) (fun o => ?_)
   split
   · exact kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_levelOf _)) (fun _ => kDeclKeep_pure _)
   · refine kDeclKeep_bind (hinst _ _ _) (fun ty => ?_)
-    refine kDeclKeep_bind (kDeclKeep_formerSortLoopH hK 0 _ ty) (fun o2 => ?_)
+    refine kDeclKeep_bind (kDeclKeep_formerSortLoopH hK D _ ty) (fun o2 => ?_)
     split
     · exact kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_levelOf _))
         (fun _ => kDeclKeep_pure _)
     · exact kDeclKeep_failE _
 
-theorem kDeclKeep_checkGuardRowsH {K : KnotH} (hK : KnotKeeps K) (guardSort : ConLeche.Level) :
-    ∀ (rows : List (Nat × H)), KDeclKeep (checkGuardRowsH K guardSort rows) := by
+theorem kDeclKeep_checkGuardRowsH {K : KnotH} (hK : KnotKeeps K) (guardSort : ConLeche.Level) (d : Nat) :
+    ∀ (rows : List H), KDeclKeep (checkGuardRowsH K guardSort d rows) := by
   intro rows
   induction rows with
   | nil => rw [checkGuardRowsH]; exact kDeclKeep_pure _
-  | cons p rest ih =>
-    obtain ⟨d, dom⟩ := p
+  | cons dom rest ih =>
     rw [checkGuardRowsH]
     refine kDeclKeep_bind (hK.inferIO d dom) (fun t => ?_)
     refine kDeclKeep_bind (hK.whnf d t) (fun w => ?_)
@@ -483,29 +455,36 @@ theorem kDeclKeep_checkGuardRowsH {K : KnotH} (hK : KnotKeeps K) (guardSort : Co
         exact kDeclKeep_bind (kDeclKeep_failE _) (fun _ => ih)
     · exact kDeclKeep_failE _
 
+/-- The guard of a projection: the parameters and the fields opened, all rows asked under them. -/
+theorem kDeclKeep_projGuardH {K : KnotH} (hK : KnotKeeps K) (guardSort : ConLeche.Level) (D nP idx : Nat) (cty : H) :
+    KDeclKeep (projGuardH K guardSort D nP idx cty) := by
+  unfold projGuardH
+  refine kDeclKeep_openPisH (fun acc r => ?_) _ _ _ _
+  refine kDeclKeep_bind (kDeclKeep_projGuardFastH idx 0 r) (fun o => ?_)
+  split
+  · exact kDeclKeep_bind (kDeclKeep_instListH _ _ _) (fun _ => kDeclKeep_checkGuardRowsH hK guardSort _ _)
+  · exact kDeclKeep_bind (kDeclKeep_instListH _ _ _) (fun _ => kDeclKeep_guardRowsH (fun rows => kDeclKeep_checkGuardRowsH hK guardSort _ rows) _ _ _ _)
+
 theorem kDeclKeep_checkProjRowsH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
-    (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (entry : ProjEntryH) (us : H)
-    (guardSort : ConLeche.Level) : KDeclKeep (checkProjRowsH K fe entry us guardSort) := by
+    (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (D : Nat) (entry : ProjEntryH) (us : H)
+    (guardSort : ConLeche.Level) : KDeclKeep (checkProjRowsH K fe D entry us guardSort) := by
   unfold checkProjRowsH
   refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_findC fe entry.ctor)) (fun o => ?_)
   split
   · refine kDeclKeep_bind (kDeclKeep_constTyOfH fe hinst _ _) (fun cty => ?_)
-    refine kDeclKeep_bind (kDeclKeep_projGuardRowsH _ _ cty) (fun o2 => ?_)
-    split
-    · exact kDeclKeep_checkGuardRowsH hK guardSort _
-    · exact kDeclKeep_failE _
+    exact kDeclKeep_projGuardH hK guardSort D _ _ cty
   · exact kDeclKeep_failE _
 
 theorem kDeclKeep_checkProjGuardH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
-    (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (entry : ProjEntryH) (us : H) :
-    KDeclKeep (checkProjGuardH K fe entry us) := by
+    (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (D : Nat) (entry : ProjEntryH) (us : H) :
+    KDeclKeep (checkProjGuardH K fe D entry us) := by
   unfold checkProjGuardH
   refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_findC fe entry.structName)) (fun o => ?_)
   split
-  · refine kDeclKeep_bind (kDeclKeep_projGuardSortH hK hinst _ _ us) (fun b => ?_)
+  · refine kDeclKeep_bind (kDeclKeep_projGuardSortH hK hinst D _ _ us) (fun b => ?_)
     split
     · exact kDeclKeep_pure _
-    · exact kDeclKeep_checkProjRowsH hK fe hinst entry us _
+    · exact kDeclKeep_checkProjRowsH hK fe hinst D entry us _
   · exact kDeclKeep_failE _
 
 theorem kStateSame_projMissErrorH (fe : EnvV) (hasTable : Bool) (T sn : H) (i nArgs : Nat) :
@@ -552,7 +531,7 @@ theorem kDeclKeep_inferProjH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
       refine kDeclKeep_guard (fun _ => ?_)
       refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_lsLen _)) (fun usl => ?_)
       split
-      · refine kDeclKeep_bind (kDeclKeep_checkProjGuardH hK fe hinst _ _) (fun _ => ?_)
+      · refine kDeclKeep_bind (kDeclKeep_checkProjGuardH hK fe hinst _ _ _) (fun _ => ?_)
         exact kDeclKeep_projTypeAtH hinst _ _ _ _
       · exact kDeclKeep_failE _
     · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_getAppArgsH te)) (fun targs => ?_)
@@ -616,14 +595,14 @@ theorem kDeclKeep_inferBodyH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
     refine kDeclKeep_bind (hK.whnf depth tty) (fun wtty => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
     split
-    · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+    · refine kDeclKeep_withOpen (fun fv => ?_)
       exact kDeclKeep_inferPisH hK depth _ _ _ _ _
     · exact kDeclKeep_failE _
   · refine kDeclKeep_bind (hK.infer depth _) (fun tty => ?_)
     refine kDeclKeep_bind (hK.whnf depth tty) (fun wtty => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
     split
-    · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+    · refine kDeclKeep_withOpen (fun fv => ?_)
       exact kDeclKeep_inferLamsH hK depth _ _ _ _ _
     · exact kDeclKeep_failE _
   · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_getAppFnH e)) (fun hd => ?_)
@@ -663,28 +642,18 @@ theorem kDeclKeep_inferBodyIOH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
     refine kDeclKeep_bind (hK.whnf depth tty) (fun wtty => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
     split
-    · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+    · refine kDeclKeep_bind (kDeclKeep_withOpen (fun fv => ?_)) (fun v3 => kDeclKeep_bind (kDeclKeep_mkL _) (fun _ => kDeclKeep_mkE _))
       refine kDeclKeep_bind (kDeclKeep_inst1H _ _ _) (fun ob => ?_)
-      refine kDeclKeep_bind (hK.inferIO (depth + 1) ob) (fun bt => ?_)
-      refine kDeclKeep_bind (kDeclKeep_ensureSortH hK (depth + 1) bt) (fun v3 => ?_)
-      exact kDeclKeep_bind (kDeclKeep_mkL _) (fun _ => kDeclKeep_mkE _)
+      exact kDeclKeep_bind (hK.inferIO (depth + 1) ob) (fun bt => kDeclKeep_ensureSortH hK (depth + 1) bt)
     · exact kDeclKeep_failE _
-  · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+  · refine kDeclKeep_bind (kDeclKeep_withOpen (fun fv => ?_)) (fun bAbs => kDeclKeep_mkE _)
     refine kDeclKeep_bind (kDeclKeep_inst1H _ _ _) (fun ob => ?_)
-    refine kDeclKeep_bind (hK.inferIO (depth + 1) ob) (fun bt => ?_)
-    refine kDeclKeep_bind (kDeclKeep_abstract1H _ _ _) (fun bAbs => ?_)
-    exact kDeclKeep_mkE _
+    exact kDeclKeep_bind (hK.inferIO (depth + 1) ob) (fun bt => kDeclKeep_closeH _ _ _ _)
   · refine kDeclKeep_bind (kDeclKeep_inst1H _ _ _) (fun ob => ?_)
     exact hK.inferIO depth ob
   · exact kDeclKeep_inferBodyH (knotKeeps_ioView hK) fe hinst depth e
 
 /-! ## The two `BodiesKeep` fields -/
-
-/-- `Bodies.infer` of M3b (`inferB`). -/
-theorem kDeclKeep_inferB (fe : EnvV)
-    (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (eager : Bool) {K : KnotH}
-    (hK : KnotKeeps K) (d : Nat) (e : H) : KDeclKeep (inferB fe eager K d e) := by
-  unfold inferB; exact kDeclKeep_inferBodyH hK fe hinst d e
 
 /-- `Bodies.inferIO` of M3b (`inferIOB`). -/
 theorem kDeclKeep_inferIOB (fe : EnvV)

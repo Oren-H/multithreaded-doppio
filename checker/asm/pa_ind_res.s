@@ -25,16 +25,20 @@ pa_ind_res__ty:
         movq    32(%rbx), %rsi
         callq   pa_rlist
         movq    80(%rbx), %rax
-        cmpq    1048(%r14), %rax
+        cmpq    1072(%r14), %rax
         jae     cl_reject
         movq    1024(%r14), %rcx
         movl    (%rcx,%rax,4), %eax
+        testl   %eax, %eax
+        je      cl_reject
         movq    %rax, 80(%rbx)
         movq    112(%rbx), %rax
-        cmpq    1064(%r14), %rax
+        cmpq    1072(%r14), %rax
         jae     cl_reject
         movq    1040(%r14), %rcx
         movl    (%rcx,%rax,4), %eax
+        testl   %eax, %eax
+        je      cl_reject
         movq    %rax, 112(%rbx)
         addq    $160, %rbx
         subq    $1, %rbp
@@ -42,9 +46,9 @@ pa_ind_res__ty:
 pa_ind_res__ct0:
         movq    32(%r12), %rbx
         movq    40(%r12), %rbp
-        movq    1048(%r14), %rdx
+        movq    1072(%r14), %rdx
         movq    1024(%r14), %rsi
-        movq    1064(%r14), %r8
+        movq    1072(%r14), %r8
         movq    1040(%r14), %r9
 pa_ind_res__ct:
         testq   %rbp, %rbp
@@ -63,17 +67,23 @@ pa_ind_res__ctb:
         cmpq    %rdx, %rax
         jae     cl_reject
         movl    (%rsi,%rax,4), %eax
+        testl   %eax, %eax
+        je      cl_reject
         movq    %rax, 16(%rbx)
 pa_ind_res__ctn:
         movq    48(%rbx), %rax
         cmpq    %rdx, %rax
         jae     cl_reject
         movl    (%rsi,%rax,4), %eax
+        testl   %eax, %eax
+        je      cl_reject
         movq    %rax, 48(%rbx)
         movq    72(%rbx), %rax
         cmpq    %r8, %rax
         jae     cl_reject
         movl    (%r9,%rax,4), %eax
+        testl   %eax, %eax
+        je      cl_reject
         movq    %rax, 72(%rbx)
         addq    $80, %rbx
         subq    $1, %rbp
@@ -93,19 +103,23 @@ pa_ind_res__rc:
         movq    8(%rbx), %rdi
         movq    16(%rbx), %rsi
         callq   pa_rlist
-        movq    1048(%r14), %r10
+        movq    1072(%r14), %r10
         movq    1024(%r14), %r11
-        movq    1064(%r14), %r8
+        movq    1072(%r14), %r8
         movq    1040(%r14), %r9
         movq    56(%rbx), %rax
         cmpq    %r10, %rax
         jae     cl_reject
         movl    (%r11,%rax,4), %eax
+        testl   %eax, %eax
+        je      cl_reject
         movq    %rax, 56(%rbx)
         movq    112(%rbx), %rax
         cmpq    %r8, %rax
         jae     cl_reject
         movl    (%r9,%rax,4), %eax
+        testl   %eax, %eax
+        je      cl_reject
         movq    %rax, 112(%rbx)
         movq    96(%rbx), %rdx
         movq    104(%rbx), %rsi
@@ -119,11 +133,15 @@ pa_ind_res__ru:
         cmpq    %r10, %rax
         jae     cl_reject
         movl    (%r11,%rax,4), %eax
+        testl   %eax, %eax
+        je      cl_reject
         movq    %rax, 8(%rdx)
         movq    24(%rdx), %rax
         cmpq    %r8, %rax
         jae     cl_reject
         movl    (%r9,%rax,4), %eax
+        testl   %eax, %eax
+        je      cl_reject
         movq    %rax, 24(%rdx)
         addq    $32, %rdx
         subq    $1, %rsi

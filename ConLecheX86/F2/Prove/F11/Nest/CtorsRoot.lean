@@ -87,7 +87,7 @@ theorem r_entry (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (roo
   · simp only [ncsC, ibKWC, ibWC, KnotWords, LimitCell]
     rw [hsp, h14]
     xent
-  xrun hk
+  xstep 3
   ·
     xend
     rw [out_eq]
@@ -97,7 +97,7 @@ theorem r_entry (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (roo
       have h : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not] at h
       omega
-    have hslack : cStackSlack = 1048576 := rfl
+    have hslack : cStackSlack = 331776 := rfl
     have h104 : x.lo.toNat + 104 ≤ s.regs.rsp.toBitVec.toNat := by omega
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 104) h104
     rw [Frame.frame104 h104, slots3]
@@ -127,6 +127,12 @@ theorem r_entry (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (roo
       refine img_span0 x.rt ?_
       xsep hm
     · simp only [meas, Nat.sub_zero]; omega
+
+omit [XHost] in
+/-- The return slot of a call from the frame of 104 bytes, counted from the frame's base or from the stack pointer at
+the entry. -/
+theorem ret_slot {r t : BitVec 64} (h : r = t - 104#64) : r - 8#64 = t - BitVec.ofNat 64 112 := by
+  subst h; bv_omega
 
 omit [XHost] in
 theorem satPureL {m : Mem 64} {φ : Prop} {P : SepProp} (h : m ⊨ ⌜φ⌝ ∗ P) : φ ∧ m ⊨ P := by
@@ -245,7 +251,7 @@ theorem r_loop (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (root
   xenter hk
   obtain ⟨⟨hregs, hcom, hre, hr12, hile, hr13, houts, hlen, hs0, hs1⟩, hfr, hrun⟩ := hpre
   have hb : t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 := by rw [hregs.rbp]; bv_omega
-  have hslack : cStackSlack = 1048576 := rfl
+  have hslack : cStackSlack = 331776 := rfl
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hcom.guard; have := hcom.slack; omega
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := hcom.area.guard h104
@@ -253,7 +259,8 @@ theorem r_loop (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (root
   have hwb : WrOK s.regs.rbp.toBitVec (104 + 8) := by rw [hregs.rbp]; exact hsw
   rw [FrameL_rel hb]
   simp only [FrameLb]
-  xrun hk
+  xstep 3
+  rotate_left 1
   ·
     have hi : i < x.a.cs.length := by
       have h : s.regs.r12.toBitVec.ult (BitVec.ofNat 64 x.a.cs.length) = true := by assumption
@@ -277,7 +284,7 @@ theorem r_loop (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (root
       rw [BitVec.toNat_sub]; have := s.regs.rsp.toBitVec.isLt
       show (2 ^ 64 - 8 % 2 ^ 64 + s.regs.rsp.toBitVec.toNat) % 2 ^ 64 = _
       omega
-    have e112 : t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8 := by rw [hsp]; bv_omega
+    have e112 : t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8 := (ret_slot hsp).symm
     have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8) := by
       rw [← e112]; exact hcom.area.below (by omega)
     have hus32 := hcom.us32
@@ -286,7 +293,7 @@ theorem r_loop (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (root
     obtain ⟨hlv2, hw1, hvl⟩ := EnvLps.ls_facts2 hre.rep.1 hvsu
     have hB : x.B = s.regs.r15.toBitVec := by rw [hregs.r15]; exact hcom.r15.symm
     have hB4 : RdOK s.regs.r15.toBitVec (4 * g.xc.img.us.length) := by
-      rw [← hB]; exact RdOK.of_wr hre.acc.1.2.1
+      rw [← hB]; exact hre.acc.1.2.1
     intro m hm
     simp only [Img, ncsSig, FrameCells, sepExists_sepConj_left, sepExists_sepConj_right] at hm
     obtain ⟨fw, hm⟩ := sat_ex hm
@@ -557,6 +564,7 @@ theorem r_loop (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (root
              
           · simp only [meas]; omega)
   ·
+    xrun hk
     have hge : ¬ (s.regs.r12.toBitVec.toNat < x.a.cs.length) := by
       have h : s.regs.r12.toBitVec.ult (BitVec.ofNat 64 x.a.cs.length) = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h
@@ -595,7 +603,6 @@ theorem wpS_satp {φ : Prop} {p : Program} {Q : MachineData → Prop} {E : Int64
   exact h hp.1 m ⟨hh, hp.2, hk⟩
 
 omit [XHost] in
-/-- `pure_out` with the cells beside the CS words (`CsLk`'s `.blk` BLOCK cells; `emp` for `.env`). -/
 theorem pure_out2 {m : Mem 64} {A K L I F N P W Y X R : SepProp} {φ : Prop}
     (h : m ⊨ A ∗ ((K ∗ L ∗ I ∗ ((F ∗ N ∗ P ∗ ((⌜φ⌝ ∗ W) ∗ Y)) ∗ X)) ∗ R)) :
     φ ∧ m ⊨ A ∗ ((K ∗ L ∗ I ∗ ((F ∗ N ∗ P ∗ (W ∗ Y)) ∗ X)) ∗ R) := by
@@ -637,7 +644,7 @@ theorem r_fuel (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (ro
   obtain ⟨⟨hregs, hcom, hre, hr12, hile, hr13, houts, hlen, hs0, hs1⟩, hfr, hent, hrax, hfr0, hs2, hcr32,
     hlive, hrun⟩ := hpre
   have hb : t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 := by rw [hregs.rbp]; bv_omega
-  have hslack : cStackSlack = 1048576 := rfl
+  have hslack : cStackSlack = 331776 := rfl
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hcom.guard; have := hcom.slack; omega
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := hcom.area.guard h104
@@ -699,7 +706,7 @@ theorem r_fuel (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (ro
     have h1 := (hcom.area.below (n := 112) (by omega)).guard (slack := 0)
       (by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
     simp only [Reg64s.get64]
-    rwa [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 112 by rw [hsp]; bv_omega]
+    rwa [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 112 from ret_slot hsp]
   case hend =>
     intro ra' a' s' hg' hm'
     refine Runs.done (Or.inl ?_)
@@ -755,7 +762,7 @@ theorem r_fuel (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (ro
       have h1 := (hcom.area.below (n := 112) (by omega)).guard (slack := 0)
         (by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
       simp only [Reg64s.get64]
-      rwa [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 112 by rw [hsp]; bv_omega]
+      rwa [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 112 from ret_slot hsp]
     case hend =>
       intro ra' a' s' hg' hm'
       refine Runs.done (Or.inl ?_)
@@ -845,7 +852,7 @@ theorem r_fuel (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (ro
       case harea3 =>
         show StackArea x.lo (s.regs.rsp.toBitVec - 8#64)
         have := hcom.area.below (n := 112) (by omega)
-        rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega]
+        rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 from (ret_slot hsp).symm]
           at this
       case hal3 => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
       case hdf3 => rfl
@@ -912,7 +919,7 @@ theorem r_fuel (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (ro
         case harea4 =>
           show StackArea x.lo (s.regs.rsp.toBitVec - 8#64)
           have := hcom.area.below (n := 112) (by omega)
-          rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega]
+          rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 from (ret_slot hsp).symm]
             at this
         case hal4 => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
         case hdf4 => rfl

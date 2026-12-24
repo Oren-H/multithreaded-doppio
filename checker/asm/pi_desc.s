@@ -40,7 +40,7 @@ pi_desc__tab_type:
         .byte   3
         .byte   1
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x63746f7273
         .quad   0x500000000000000
@@ -48,7 +48,7 @@ pi_desc__tab_type:
         .byte   3
         .byte   3
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x6973526563
         .quad   0x500000000000000
@@ -80,7 +80,7 @@ pi_desc__tab_type:
         .byte   3
         .byte   8
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x6e616d65
         .quad   0x400000000000000
@@ -88,7 +88,7 @@ pi_desc__tab_type:
         .byte   1
         .byte   10
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x6d496e6469636573
         .quad   0xa00000000006e75
@@ -120,7 +120,7 @@ pi_desc__tab_type:
         .byte   1
         .byte   14
         .byte   0
-        .byte   0
+        .byte   3
         .quad   0
         .quad   0x6469636174697665
         .quad   0xf6973496d707265
@@ -184,7 +184,7 @@ pi_desc__tab_ctor:
         .byte   1
         .byte   2
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x6973556e73616665
         .quad   0x800000000000000
@@ -200,7 +200,7 @@ pi_desc__tab_ctor:
         .byte   3
         .byte   4
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x6e616d65
         .quad   0x400000000000000
@@ -208,7 +208,7 @@ pi_desc__tab_ctor:
         .byte   1
         .byte   6
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x756d4669656c6473
         .quad   0x90000000000006e
@@ -232,7 +232,7 @@ pi_desc__tab_ctor:
         .byte   1
         .byte   9
         .byte   0
-        .byte   0
+        .byte   3
         .quad   0
         .size   pi_desc__tab_ctor, .-pi_desc__tab_ctor
         .p2align 3
@@ -248,7 +248,7 @@ pi_desc__tab_rec:
         .byte   3
         .byte   1
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x6973556e73616665
         .quad   0x800000000000000
@@ -272,7 +272,7 @@ pi_desc__tab_rec:
         .byte   3
         .byte   5
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x6e616d65
         .quad   0x400000000000000
@@ -280,7 +280,7 @@ pi_desc__tab_rec:
         .byte   1
         .byte   7
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x6d496e6469636573
         .quad   0xa00000000006e75
@@ -328,7 +328,7 @@ pi_desc__tab_rec:
         .byte   1
         .byte   14
         .byte   0
-        .byte   0
+        .byte   3
         .quad   0
         .size   pi_desc__tab_rec, .-pi_desc__tab_rec
         .p2align 3
@@ -344,7 +344,7 @@ pi_desc__tab_rule:
         .byte   1
         .byte   1
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x6e6669656c6473
         .quad   0x700000000000000
@@ -360,7 +360,7 @@ pi_desc__tab_rule:
         .byte   1
         .byte   3
         .byte   0
-        .byte   0
+        .byte   3
         .quad   0
         .size   pi_desc__tab_rule, .-pi_desc__tab_rule
         .p2align 3
@@ -376,7 +376,7 @@ pi_desc__tab_ind:
         .byte   3
         .byte   1
         .byte   0
-        .byte   0
+        .byte   1
         .quad   0
         .quad   0x63746f7273
         .quad   0x500000000000000

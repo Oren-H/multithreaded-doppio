@@ -197,7 +197,7 @@ theorem liftLooseCK_of_liftLooseC'M
         hkw hkept hl' hs'⟩
     have hgeom : ConLecheX86.F2.Prove.F7.KGeom (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.x
         (imgOfM M L y img' vi' gen' ws') :=
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hg', rfl, rfl,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hg', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl'.trans hwl.symm, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
     have hlv := ConLecheX86.Compose.Bridge.RfvK.live_of_decode (st := st') (h := s.regs.rax.toBitVec.toNat)
       (by rw [hdec]; rfl)

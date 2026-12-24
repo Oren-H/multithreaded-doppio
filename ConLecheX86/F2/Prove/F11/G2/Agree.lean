@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F11.LeafCall
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.F11.G4Callees
@@ -110,8 +109,6 @@ ib_check_agree__done:
     retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_check_agree := by rfl
 
 /-! ## The model -/
 
@@ -519,7 +516,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T AgreeA)
         BitVec.setWidth 64 (BitVec.ofNat 32 (s0 a.a))⟩ := by
     intro s' e1 e2 e3 e4 e5 e6 e7 e8
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, e7, e8, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, hIn, hH, hw0,
-      hw1, Done.zero _ _ _ _ _ _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+      hw1, Done.zero _ _ _ _ _ _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
       Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩
     · rw [e1, ← hsp]; exact (BitVec.sub_add_cancel _ _).symm
     · rw [e2]; rfl
@@ -1039,16 +1036,5 @@ theorem ag_meets_code {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     (fun | .entry => r_entry T hk nd x R ra t | .loop g => r_loop T hk nd hop hsd hle x R ra t g
          | .done g => r_done T hk nd x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`ib_check_agree` meets its contract (THE RESULT).** The code of the pinned text of `ib_check_agree`, placed anywhere in any host program, meets `agreeC T nd` whenever the code at `ib_open_pis`,
-`ib_check_struct_doms` and `lvl_equiv` meets `openPisIC T nd`, `structDomsG T nd` and `lvlEquivK T nd`: the call
-returns with M4b's `checkBlockAgree` run from the model state (members 1 .. k-1 against member 0), or ends at a
-give-up. -/
-theorem ib_check_agree_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_check_agree k) (nd : Nat)
-    (hop : (openPisIC T nd).Meets 0 (Kraken.Labels.label! "ib_open_pis"))
-    (hsd : (structDomsG T nd).Meets 0 (Kraken.Labels.label! "ib_check_struct_doms"))
-    (hle : (lvlEquivK T nd).Meets 0 (Kraken.Labels.label! "lvl_equiv")) :
-    (agreeC T nd).Meets 0 (Kraken.Labels.label! "ib_check_agree") :=
-  ag_meets_code T (code_eq_text ▸ hk) nd hop hsd hle
 
 end ConLecheX86.F2.Prove.F11.G2.Agree

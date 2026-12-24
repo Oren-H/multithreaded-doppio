@@ -6,6 +6,7 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.HotLemmas2
 import X86WP.Mech.Conseq
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -56,7 +57,7 @@ theorem r_binB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
   obtain ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hdd, hlim, hr13, hd32, hk32, hh32, hc0, hhd, hcut, hacc, hwA,
     hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, hview, hc1, hty, h12, hb, hrdi32, hext, hdty, hls⟩ := hpre
   have hacc' : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec ls.img := by
-    rw [h14, h15]; exact hacc.of_geom hls.grow.len hls.grow.tabs
+    rw [h14, h15]; exact hacc.of_geom hls.grow.len hls.grow.tabs hls.grow.keep
   obtain ⟨hwS, hwB, -, -, -⟩ := id hacc'
   have hwf := hiok.wf
   have h48 : 48 ≤ dd := by omega
@@ -92,11 +93,16 @@ theorem r_binB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
       apply BitVec.eq_of_toNat_eq
       rw [rbin_tag8, hhdr.tag]; rfl
     as_aux_lemma =>
+      xnorm
+      refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := ls.img.us) (by xent) hwB (fun hU => ?_)
+      obtain ⟨rd0, ra0⟩ := hU.tag s.regs.rbx.toBitVec hj0
+      obtain ⟨rd1, ra1⟩ := hU.unit s.regs.rbx.toBitVec 4 1 rfl hj1
+      obtain ⟨rd2, ra2⟩ := hU.unit s.regs.rbx.toBitVec 8 2 rfl hj
       xrun hk
       ·
         xcallHe (hc.lam.mono_room (d' := dd - 48) hmk (by omega)) with
-          (⟨ls.st, ls.img, ty', s.regs.rdi.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := F)
-        case F =>
+          (⟨ls.st, ls.img, ty', s.regs.rdi.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := Fr0)
+        case Fr0 =>
           exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
             ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗ ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
             ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗
@@ -162,8 +168,8 @@ theorem r_binB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
           xsep hm
       ·
         xcallHe (hc.lam.mono_room (d' := dd - 48) hmk (by omega)) with
-          (⟨ls.st, ls.img, ty', s.regs.rdi.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := F)
-        case F =>
+          (⟨ls.st, ls.img, ty', s.regs.rdi.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := Fr0)
+        case Fr0 =>
           exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
             ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗ ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
             ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗
@@ -231,11 +237,16 @@ theorem r_binB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     have hX6 : (BitVec.setWidth 8 (ls.img.us.getD s.regs.rbx.toBitVec.toNat 0#32) == 6#8) = false := by
       rw [hX]; decide
     as_aux_lemma =>
+      xnorm
+      refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := ls.img.us) (by xent) hwB (fun hU => ?_)
+      obtain ⟨rd0, ra0⟩ := hU.tag s.regs.rbx.toBitVec hj0
+      obtain ⟨rd1, ra1⟩ := hU.unit s.regs.rbx.toBitVec 4 1 rfl hj1
+      obtain ⟨rd2, ra2⟩ := hU.unit s.regs.rbx.toBitVec 8 2 rfl hj
       xrun hk
       ·
         xcallHe (hc.pi.mono_room (d' := dd - 48) hmk (by omega)) with
-          (⟨ls.st, ls.img, ty', s.regs.rdi.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := F)
-        case F =>
+          (⟨ls.st, ls.img, ty', s.regs.rdi.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := Fr0)
+        case Fr0 =>
           exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
             ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗ ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
             ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗
@@ -301,8 +312,8 @@ theorem r_binB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
           xsep hm
       ·
         xcallHe (hc.pi.mono_room (d' := dd - 48) hmk (by omega)) with
-          (⟨ls.st, ls.img, ty', s.regs.rdi.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := F)
-        case F =>
+          (⟨ls.st, ls.img, ty', s.regs.rdi.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := Fr0)
+        case Fr0 =>
           exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
             ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗ ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
             ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗
@@ -354,7 +365,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
   obtain ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hdd, hlim, hr13, hd32, hk32, hh32, hc0, hhd, hcut, hacc, hwA,
     hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, hview, hty, hrdi32, hls⟩ := hpre
   have hacc' : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec ls.img := by
-    rw [h14, h15]; exact hacc.of_geom hls.grow.len hls.grow.tabs
+    rw [h14, h15]; exact hacc.of_geom hls.grow.len hls.grow.tabs hls.grow.keep
   obtain ⟨hwS, hwB, -, -, -⟩ := id hacc'
   have hwf := hiok.wf
   have h48 : 48 ≤ dd := by omega
@@ -386,7 +397,10 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
       have h0 : cOf t < 2147483647 := hc0
       rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; omega
     as_aux_lemma =>
-      xrun hk
+      xnorm
+      refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := ls.img.us) (by xent) hwB (fun hU => ?_)
+      obtain ⟨rd2, ra2⟩ := hU.unit s.regs.rbx.toBitVec 8 2 rfl hj
+      xstep 6
       ·
         xend
         exact go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by xaf)
@@ -394,6 +408,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
         generalize hg : BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = rb
         have hrb : rb.toNat = b := by rw [← hg]; exact unit_val (by rw [hbx]; exact hfo.2) hb32
         rw [← hrb] at hjb
+        obtain ⟨rd0, ra0⟩ := hU.unit0 rb hjb
         xrun hk
         ·
           have hcT : absTCut ls.st x.d b = true := by
@@ -415,8 +430,8 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
             have h := ‹(ls.img.us.getD _ 0#32 &&& _ == 0#32) = false›
             rw [hrb, ← tmask_hi (absHCut_8 hcut)] at h
             exact tcut_false hls.img hvb kb' x.d h
-          xcallHe (hc.go h48) with (AbsArgs.sub x ls) (frame := F)
-          case F =>
+          xcallHe (hc.go h48) with (AbsArgs.sub x ls) (frame := Fr0)
+          case Fr0 =>
             exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
               ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗
               ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
@@ -493,7 +508,10 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
       have h0 : cOf t < 2147483647 := hc0
       rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; omega
     as_aux_lemma =>
-      xrun hk
+      xnorm
+      refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := ls.img.us) (by xent) hwB (fun hU => ?_)
+      obtain ⟨rd2, ra2⟩ := hU.unit s.regs.rbx.toBitVec 8 2 rfl hj
+      xstep 6
       ·
         xend
         exact go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by xaf)
@@ -501,6 +519,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
         generalize hg : BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = rb
         have hrb : rb.toNat = b := by rw [← hg]; exact unit_val (by rw [hbx]; exact hfo.2) hb32
         rw [← hrb] at hjb
+        obtain ⟨rd0, ra0⟩ := hU.unit0 rb hjb
         xrun hk
         ·
           have hcT : absTCut ls.st x.d b = true := by
@@ -522,8 +541,8 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
             have h := ‹(ls.img.us.getD _ 0#32 &&& _ == 0#32) = false›
             rw [hrb, ← tmask_hi (absHCut_8 hcut)] at h
             exact tcut_false hls.img hvb kb' x.d h
-          xcallHe (hc.go h48) with (AbsArgs.sub x ls) (frame := F)
-          case F =>
+          xcallHe (hc.go h48) with (AbsArgs.sub x ls) (frame := Fr0)
+          case Fr0 =>
             exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
               ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗
               ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
@@ -617,10 +636,14 @@ theorem r_bin {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc :
     have hsiN : s.regs.rsi.toBitVec.toNat = cOf t := by rw [hsi]
     have hsp40 : s.regs.rsp.toBitVec - 24#64 = t.regs.rsp.toBitVec - 40#64 := by rw [hsp]; bv_omega
     as_aux_lemma =>
-      xrun hk
+      xstep 6
+      refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hwB (fun hU => ?_)
+      obtain ⟨rd1, ra1⟩ := hU.unit s.regs.rdi.toBitVec 4 1 rfl hj
+      xstep 1
       generalize hg : BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32) = rt
       have hrt : rt.toNat = ty := by rw [← hg]; exact unit_val (by rw [hdiN]; exact hfo.1) hty32
       rw [← hrt] at hjt
+      obtain ⟨rd0, ra0⟩ := hU.unit0 rt hjt
       xrun hk
       ·
         have hcT : absTCut x.st x.d ty = true := by
@@ -641,8 +664,8 @@ theorem r_bin {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc :
           have h := ‹(x.img.us.getD _ 0#32 &&& _ == 0#32) = false›
           rw [hrt, ← tmask_hi (absHCut_8 hcut)] at h
           exact tcut_false hiok hvt kt x.d h
-        xcallHe (hc.go h48) with (AbsArgs.sub x (LS.ofArgs x)) (frame := F)
-        case F =>
+        xcallHe (hc.go h48) with (AbsArgs.sub x (LS.ofArgs x)) (frame := Fr0)
+        case Fr0 =>
           exact ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗
             ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
             ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗ ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗
@@ -713,10 +736,14 @@ theorem r_bin {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc :
     have hsiN : s.regs.rsi.toBitVec.toNat = cOf t := by rw [hsi]
     have hsp40 : s.regs.rsp.toBitVec - 24#64 = t.regs.rsp.toBitVec - 40#64 := by rw [hsp]; bv_omega
     as_aux_lemma =>
-      xrun hk
+      xstep 6
+      refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hwB (fun hU => ?_)
+      obtain ⟨rd1, ra1⟩ := hU.unit s.regs.rdi.toBitVec 4 1 rfl hj
+      xstep 1
       generalize hg : BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32) = rt
       have hrt : rt.toNat = ty := by rw [← hg]; exact unit_val (by rw [hdiN]; exact hfo.1) hty32
       rw [← hrt] at hjt
+      obtain ⟨rd0, ra0⟩ := hU.unit0 rt hjt
       xrun hk
       ·
         have hcT : absTCut x.st x.d ty = true := by
@@ -737,8 +764,8 @@ theorem r_bin {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc :
           have h := ‹(x.img.us.getD _ 0#32 &&& _ == 0#32) = false›
           rw [hrt, ← tmask_hi (absHCut_8 hcut)] at h
           exact tcut_false hiok hvt kt x.d h
-        xcallHe (hc.go h48) with (AbsArgs.sub x (LS.ofArgs x)) (frame := F)
-        case F =>
+        xcallHe (hc.go h48) with (AbsArgs.sub x (LS.ofArgs x)) (frame := Fr0)
+        case Fr0 =>
           exact ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗
             ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
             ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗ ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗

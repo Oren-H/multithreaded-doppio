@@ -1,6 +1,3 @@
-import ConLecheX86.Compose.Bridge.B11Gen
-import ConLecheX86.Prove.Store.MakersVC
-import ConLecheX86.Prove.Store.MkBVar
 import ConLecheX86.F2.Compose.Bridge.B11Gen
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.Store.FixMakersLN2

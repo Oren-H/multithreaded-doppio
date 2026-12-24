@@ -44,7 +44,7 @@ theorem byc_noRO_w32H (a : BitVec 64) (vs : List (BitVec 32)) :
 
 omit [XHost] in
 theorem byc_noRO_store (B S : BitVec 64) (img : StoreImg2) : SepProp.NoRO (StoreCells2 B S img) := by
-  unfold StoreCells2 HotCellsApp2 HotCells
+  unfold StoreCells2 HotCellsLam2 HotCellsPi2 HotCellsApp2
   repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact SepProp.NoRO.pointsToWords64 _ _ |
     exact byc_noRO_w32S _ _ | exact byc_noRO_w32H _ _ | exact SepProp.NoRO.pointsTo32 _ _ | refine SepProp.NoRO.sepConj ?_ ?_)
 
@@ -411,9 +411,9 @@ theorem r_byc {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs : Ca
   obtain ⟨P, hpN, hpq, hqd⟩ := byc_param hvq hdq
   obtain ⟨hlenq, -, hfoq, -⟩ := lnodeI hok hvq
   replace hfoq : u64At img.us (s.regs.rdx.toBitVec.toNat + 2) = pack p 0 := hfoq
-  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := RdOK.of_wr hacc.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := hacc.2.1
   have hjq : s.regs.rdx.toBitVec.toNat + 2 < img.us.length := by omega
-  have hcs : cSlack = 1048576 := rfl
+  have hcs : cSlack = 331776 := rfl
   have hp32 : @LT.lt Nat instLTNat p (2 ^ 32) := by
     have : @LT.lt Nat instLTNat p s.regs.rdx.toBitVec.toNat := hpq
     omega

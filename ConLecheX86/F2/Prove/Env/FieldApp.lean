@@ -229,7 +229,7 @@ theorem f0_const {k : Nat} (hk : XInfixAt codeF0 k) (htv : typeValuedC.Meets 0 (
   obtain ⟨hal, hdf, ⟨hdi, hT, hsi, hdx, hcx, hty, hbo⟩, hrep, hroom, hacc, harea⟩ := hx
   have hroom16 : x.x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := hroom
   obtain ⟨htagf, -, -, hf3, -⟩ := node_facts ⟨hrep.img.wf2, hrep.img.arena⟩ hvf
-  have hrB : RdOK st.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [hS.r15]; exact RdOK.of_wr hacc.1.arena
+  have hrB : RdOK st.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [hS.r15]; exact hacc.1.arena
   have hrf0 : st.regs.rax.toBitVec.toNat < x.x.img.us.length := by
     rw [hrf]; exact Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (by decide)) hf3
   have hrf2 : st.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by
@@ -308,7 +308,7 @@ theorem f0_app {k : Nat} (hk : XInfixAt codeF0 k) (htv : typeValuedC.Meets 0 (Kr
       (Satisfies (Body x.x R ra s x.x.f)) := by
   have hrep := hx.rep
   obtain ⟨htag, hfl, -, hb3, hus32⟩ := node_facts ⟨hrep.img.wf2, hrep.img.arena⟩ hvb
-  have hrB : RdOK st.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [hS.r15]; exact RdOK.of_wr hx.acc.1.arena
+  have hrB : RdOK st.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [hS.r15]; exact hx.acc.1.arena
   have hrb0 : st.regs.rax.toBitVec.toNat < x.x.img.us.length := by
     rw [hrb]; exact Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (by decide)) hb3
   have hrb1 : st.regs.rax.toBitVec.toNat + 1 < x.x.img.us.length := by

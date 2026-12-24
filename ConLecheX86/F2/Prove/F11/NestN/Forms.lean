@@ -48,7 +48,7 @@ namespace ConLecheX86.F2.Prove.F11.NestN
 open_if_ns ConLecheX86.Prove.F11.NestN
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.NestN
 
-open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc nsOut nsOutR KeyRO KeyPRO ProgRO OutsCells nkCode)
+open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc nsOutR KeyRO KeyPRO ProgRO OutsCells nkCode)
 
 /-! ## The callees in the knot form -/
 

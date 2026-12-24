@@ -128,7 +128,7 @@ theorem dE_bvar {i : Nat} (hv : st.viewE? h = some (.bvar i)) (hd : st.decodeE h
   rw [Store.decodeE, hv] at hd; simp at hd; exact hd.symm
 
 theorem dE_fvar {i : Nat} {ty : Handle} (hv : st.viewE? h = some (.fvar i ty))
-    (hd : st.decodeE h = some e) : ty < h ∧ ∃ t, st.decodeE ty = some t ∧ e = .fvar i t := by
+    (hd : st.decodeE h = some e) : ty < h ∧ ∃ t, st.decodeE ty = some t ∧ e = .fvar (Store.numIn st.ctx h i) t := by
   rw [Store.decodeE, hv] at hd
   by_cases hc : ty < h
   · simp only [hc, dite_true, Option.map_eq_some_iff] at hd
@@ -1123,7 +1123,7 @@ theorem WF_res (hwf : st.WF) : ({ st with res := r } : Store).WF := by
     fun h ent he => (hD h ent.node).mpr (hwf.decodes h ent he), hwf.fits, hwf.hdr, hwf.index⟩
 
 /-- The store only grows (nothing changes but the R bits). -/
-theorem Ext_res : Ext st ({ st with res := r } : Store) := ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+theorem Ext_res : Ext st ({ st with res := r } : Store) := ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
 
 theorem decodeE_res' : Store.decodeE ({ st with res := r } : Store) = st.decodeE :=
   funext (decodeE_res st r)

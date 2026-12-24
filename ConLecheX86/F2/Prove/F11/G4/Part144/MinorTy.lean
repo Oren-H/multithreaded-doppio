@@ -45,18 +45,7 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4.Part144.MtREntry
-import ConLecheX86.Prove.F11.G4.Part144.MtRLoop
-import ConLecheX86.Prove.F11.G4.Part144.MtCuts
-import ConLecheX86.Prove.F11.G4.Part144.MtRO
-import ConLecheX86.Prove.F11.G4.Part144.MtModel
-import ConLecheX86.Prove.F11.G4.Part144.MtGiveBack238
-import ConLecheX86.Prove.F11.G4.Part144.MtRConclB
-import ConLecheX86.Prove.F11.G4.Part144.MtRLoopB
-import ConLecheX86.Prove.F11.G4.Part144.MtIhsStep153
-import ConLecheX86.Prove.F11.G4.Part144.MtRConcl
-import ConLecheX86.Prove.F11.G4.Part144.MtRCp1
-import ConLecheX86.Prove.F11.G4.Part144.MtRCp2
+import ConLecheX86.F2.Prove.F11.G4.Part144.MtCutsText
 
 open Kraken.X64
 
@@ -64,14 +53,14 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
-open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC inferC defeqC
+open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 
 namespace ConLecheX86.F2.Prove.F11.G4.Part144.MinorTy
 open_if_ns ConLecheX86.Prove.F11.G4.Part144.MinorTy
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.Part144 ConLecheX86.Prove.F11.G4.Part144.MinorTy
 
-open ConLecheX86.Prove.F11.G4.P6 hiding mtC pbC
+open ConLecheX86.Prove.F11.G4.P6
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4 ConLecheX86.F2.Prove.F11.G4.P6
 open ConLecheX86.F2.Prove.F11.G4.Part144.Mt
 
@@ -99,7 +88,7 @@ theorem ib_class_minor_ty_meets_code {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : 
   obtain ⟨hal', hdf, _⟩ := hcall
   exact (cuts2 T nd x R ra t).runs_label
     (fun | .entry => r_entry T hk nd hal htm hop hpd hih han hmv hap hbd hct hsl hsf hmc x R ra t
-         | .loop g => r_loop_w238 T hk nd hal htm hop hpd hih han hmv hap hbd hct hsl hsf hmc x R ra t g
+         | .loop g => r_loop_part238 T hk nd hal htm hop hpd hih han hmv hap hbd hct hsl hsf hmc x R ra t g
          | .concl g => r_concl T hk nd hal htm hop hpd hih han hmv hap hbd hct hsl hsf hmc x R ra t g
          | .cp1 g j => r_cp1 T hk nd hal htm hop hpd hih han hmv hap hbd hct hsl hsf hmc x R ra t g j
          | .cp2 g j => r_cp2 T hk nd hal htm hop hpd hih han hmv hap hbd hct hsl hsf hmc x R ra t g j

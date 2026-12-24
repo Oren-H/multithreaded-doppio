@@ -1,4 +1,3 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
 
 @[expose] public section
@@ -91,8 +90,8 @@ def W_OVL : Nat := 4194304
 def W_OVLMAP : Nat := 20971520
 def W_OVLREC : Nat := 67108864
 def W_STACK_LO : Nat := 1073741824
-def W_STACK_HI : Nat := 5368709120
-def W_XSTK : Nat := 5368709120
+def W_STACK_HI : Nat := 6174015488
+def W_XSTK : Nat := 197568495616
 def W_LIMB : Nat := 7516192768
 def W_RULET : Nat := 9663676416
 def W_LEQV : Nat := 9932111872
@@ -123,7 +122,7 @@ def W_TLAM : Nat := 188978561024
 def W_TPI : Nat := 206158430208
 def W_TGEN : Nat := 223338299392
 def W_END : Nat := 283467841536
-def C_STACK_SLACK : Nat := 1048576
+def C_STACK_SLACK : Nat := 331776
 def C_OVL : Nat := 1048576
 def C_OVLREC : Nat := 201326592
 def C_OVLMAP_LOG : Nat := 21
@@ -151,7 +150,7 @@ def C_XMAP_DIVLOG : Nat := 8
 def C_XMAP_MINLOG : Nat := 24
 def C_XMAP_MAXLOG : Nat := 31
 def C_PAIR_DIVLOG : Nat := 8
-def C_PAIR_MINLOG : Nat := 12
+def C_PAIR_MINLOG : Nat := 16
 def C_PAIR_MAXLOG : Nat := 26
 def C_SIDE_DIVLOG : Nat := 10
 def C_SIDE_MINLOG : Nat := 10
@@ -283,8 +282,8 @@ def C_ENV_SM : Nat := 134217728
 def W_IB_SM : Nat := 1056964608
 /-- small map: IB bytes -/
 def C_IB_SM : Nat := 16777216
-/-- small map: the call stack's top (W_PWM_SM; W_STACK_LO stays 1 GiB) -/
-def W_STACK_HI_SM : Nat := 2701131776
+/-- small map: the call stack's top (W_PAIR_SM; W_STACK_LO stays 1 GiB) -/
+def W_STACK_HI_SM : Nat := 2751463424
 /-- small map: limb space (6 GiB, behind T_APP) -/
 def W_LIMB_SM : Nat := 6442450944
 def C_LIMB_SM : Nat := 536871424
@@ -380,6 +379,12 @@ def S_TAPP_SHIFTI : Nat := 2312
 def S_TAPP_CAP : Nat := 2320
 /-- the constant HEIGHT_FIELD (a dword) for st_mk_app's saturating height. ENTRY (entry_layout): HEIGHT_FIELD -/
 def S_HSAT : Nat := 2360
+def W_WSC : Nat := 37748736
+/-- WSC's bytes (2^21 slots of 8 bytes) -/
+def C_WSC_BYTES : Nat := 16777216
+def W_LLQ : Nat := 520093696
+/-- LLQ's bytes (2^19 slots of 32 bytes) -/
+def C_LLQ_BYTES : Nat := 16777216
 def S_IM_MASK : Nat := 3592
 def S_IM_MASK2 : Nat := 3600
 /-- The number of the first table's places less 1 (S_IM_MASK >> 5). -/

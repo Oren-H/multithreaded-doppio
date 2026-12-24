@@ -16,33 +16,72 @@ nat_shr:
 	movl	%edx, %ecx
 	andl	$63, %ecx
 	je	nat_shr__k0
-	movl	%ecx, %r8d
-	movl	$64, %r11d
-	subl	%ecx, %r11d
+	negl	%ecx
+	movl	$1, %r11d
+	shlq	%cl, %r11
+	movq	(%rdi), %rax
+	mulq	%r11
+	movq	%rdx, %r8
 	xorl	%r9d, %r9d
 	decq	%rsi
+	movq	%rsi, %rcx
+	subq	$3, %rcx
+	jbe	nat_shr__loop
+nat_shr__four:
+	movq	8(%rdi,%r9,8), %rax
+	mulq	%r11
+	orq	%r8, %rax
+	movq	%rax, (%r10,%r9,8)
+	movq	%rdx, %r8
+	movq	16(%rdi,%r9,8), %rax
+	mulq	%r11
+	orq	%r8, %rax
+	movq	%rax, 8(%r10,%r9,8)
+	movq	%rdx, %r8
+	movq	24(%rdi,%r9,8), %rax
+	mulq	%r11
+	orq	%r8, %rax
+	movq	%rax, 16(%r10,%r9,8)
+	movq	%rdx, %r8
+	movq	32(%rdi,%r9,8), %rax
+	mulq	%r11
+	orq	%r8, %rax
+	movq	%rax, 24(%r10,%r9,8)
+	movq	%rdx, %r8
+	addq	$4, %r9
+	cmpq	%rcx, %r9
+	jb	nat_shr__four
 nat_shr__loop:
 	cmpq	%rsi, %r9
 	jae	nat_shr__top
-	movq	(%rdi,%r9,8), %rax
-	movl	%r8d, %ecx
-	shrq	%cl, %rax
-	movq	8(%rdi,%r9,8), %rdx
-	movl	%r11d, %ecx
-	shlq	%cl, %rdx
-	orq	%rdx, %rax
+	movq	8(%rdi,%r9,8), %rax
+	mulq	%r11
+	orq	%r8, %rax
 	movq	%rax, (%r10,%r9,8)
+	movq	%rdx, %r8
 	incq	%r9
 	jmp	nat_shr__loop
 nat_shr__top:
-	movq	(%rdi,%rsi,8), %rax
-	movl	%r8d, %ecx
-	shrq	%cl, %rax
-	movq	%rax, (%r10,%rsi,8)
+	movq	%r8, (%r10,%rsi,8)
 	incq	%rsi
 	jmp	nat_shr__strip
 nat_shr__k0:
 	xorl	%r9d, %r9d
+	movq	%rsi, %rcx
+	subq	$3, %rcx
+	jbe	nat_shr__k0_loop
+nat_shr__k0_four:
+	movq	(%rdi,%r9,8), %rax
+	movq	%rax, (%r10,%r9,8)
+	movq	8(%rdi,%r9,8), %rax
+	movq	%rax, 8(%r10,%r9,8)
+	movq	16(%rdi,%r9,8), %rax
+	movq	%rax, 16(%r10,%r9,8)
+	movq	24(%rdi,%r9,8), %rax
+	movq	%rax, 24(%r10,%r9,8)
+	addq	$4, %r9
+	cmpq	%rcx, %r9
+	jb	nat_shr__k0_four
 nat_shr__k0_loop:
 	cmpq	%rsi, %r9
 	jae	nat_shr__strip

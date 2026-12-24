@@ -1,4 +1,4 @@
-import ConLecheX86.Prove.F9.ClCheckCapTierLaw
+import ConLecheX86.Prove.F9.ClCheckCapTiers
 import ConLecheX86.Prove.F9.IfaceWholeM
 import ConLecheX86.M1.LinkRestrict
 import ConLecheX86.Prove.F9.TopModelM3
@@ -15,11 +15,6 @@ open ConLecheX86.Prove.F9.IfaceWhole (St Outer IfaceWholeLaws)
 open ConLecheX86.Prove.F0.LayoutMap (LMap)
 
 namespace ConLecheX86.Prove.F9.ClCheckCap
-
-def retopSt (A : Nat) (σ : St) : St :=
-  let st := σ.core.store
-  let st' := st.restrict (fun h => decide (h < st.top)) (ConLecheX86.Prove.Cap.scrBase st.top) A
-  { σ with core := { σ.core with store := st' } }
 
 section
 variable [XHost] (M : LMap) (O : Outer) {rd : ConLecheX86.Model.Parse.LineReader}

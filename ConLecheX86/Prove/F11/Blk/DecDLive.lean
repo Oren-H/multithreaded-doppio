@@ -1,3 +1,4 @@
+-- Follows con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE) in part.
 import ConLecheX86.Prove.F11.G2.Forms
 
 open Kraken.X64

@@ -206,7 +206,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt IbClassFormerTy.code k) (mode : ConLech
     xend
     refine ConLecheX86.F2.Prove.F11.ibC.out_ret T (a.a.p.members[i]'hik').cvT.type a.σ a.x a.φ a.rt ?_ hdf hsaved hkept
       ⟨fy_member T hmi (formers_get hik') a.σ, ⟨?_, hlive i hik'⟩, hrep, ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T (ConLecheX86.F2.Prove.F7.KGeom.refl _), hka,
-        ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩ ?_
+        ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 (a.a.mw.getD
@@ -317,15 +317,5 @@ theorem formerTy_meets_of_out (hout : OutArm T) {k : Nat} (hk : XInfixAt IbClass
     (fun | .entry => r_entry T hk mode nB nF nI hmb x R ra t
          | .out tm => hout hk mode nB nF nI L hfl hef hft hil x R ra t tm)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_class_former_ty_meets_of_out (hout : OutArm T) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_former_ty k)
-    (mode : ConLeche.CheckMode) (nB nF nI : Nat) (L : EnvLink T.V) (hfl : FoundLive T.V)
-    (hmb : (mkBVarK T nB).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-    (hef : envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hft : (famTeleXK T mode L nF).Meets 0 (Kraken.Labels.label! "ib_family_telescope"))
-    (hil : (instLPXK T L nI).Meets 0 (Kraken.Labels.label! "inst_lparams")) :
-    (formerTyC T mode nB nF nI).Meets 0 (Kraken.Labels.label! "ib_class_former_ty") :=
-  formerTy_meets_of_out T hout (IbClassFormerTy.code_eq_text ▸ hk) mode nB nF nI L hfl hmb hef hft hil
 
 end ConLecheX86.F2.Prove.F11.G4T.FormerTy

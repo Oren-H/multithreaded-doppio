@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.Apply
 import ConLecheX86.Prove.Store.MkApp
 import ConLecheX86.Prove.Store.Tables
@@ -13,39 +12,11 @@ open ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Pro
 
 namespace ConLecheX86.Prove.F1.PaApp
 
-def b0 : Program := ⸨prog|
-pa_app:
-  movq 1064(%r14), %rax
-  cmpq %rax, %rdi
-  jne cl_decline
-  cmpq 1072(%r14), %rdi
-  jae cl_decline
-  cmpq %rax, %rsi
-  jae cl_reject
-  cmpq %rax, %rdx
-  jae cl_reject
-  movq 1040(%r14), %rcx
-  movl (%rcx,%rsi,4), %edi
-  movl (%rcx,%rdx,4), %esi
-  subq $8, %rsp
-  callq st_mk_app
-  addq $8, %rsp
-  movq 1064(%r14), %rcx
-  movq 1040(%r14), %rdx
-  movl %eax, (%rdx,%rcx,4)
-  addq $1, %rcx
-  movq %rcx, 1064(%r14)
-  retq⸩
-
-def code : Program := b0
-
 def regs : ExprRec → MachineData → Prop
   | .app f a, t => t.regs.rsi.toBitVec.toNat = f ∧ t.regs.rdx.toBitVec.toNat = a
   | _, _ => False
 
 variable [XHost]
-
-inductive Cut | entry
 
 /-- The applier's grant of `dg + 16` bytes below its entry `rsp` `r`: the pad word, the call's return slot, the
 callee's grant. -/

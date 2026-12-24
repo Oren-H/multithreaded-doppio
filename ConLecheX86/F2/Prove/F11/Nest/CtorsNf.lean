@@ -1,8 +1,6 @@
 import ConLecheX86.F2.Prove.F11.Nest.CtorsCuts
 import ConLecheX86.F2.Prove.F11.Nest.CtorsCs
 import ConLecheX86.F2.Prove.F11.Nest.CtorsNfLemmas
-import ConLecheX86.Prove.F11.NestState.CtorNfC
-import ConLecheX86.Prove.F11.TierKeepW
 import X86WP.Rules.AddrArith
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.Env.Base
@@ -175,7 +173,7 @@ theorem r_nf (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (root
   obtain ⟨hkw, hksl, hnll, hnF32⟩ := id hak
   subst hkw
   have hcs32 := hcom.cs32
-  have hslack : cStackSlack = 1048576 := rfl
+  have hslack : cStackSlack = 331776 := rfl
   have hb : t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 := by rw [hregs.rbp]; bv_omega
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hcom.guard; have := hcom.slack; omega

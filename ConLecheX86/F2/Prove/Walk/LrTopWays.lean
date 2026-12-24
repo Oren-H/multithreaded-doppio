@@ -16,13 +16,13 @@ open ConLecheX86.Prove.Exit (GiveUpAt)
 open ConLecheX86.Prove.F7 (LimitCell cStackSlack)
 open ConLecheX86.Prove.F5c (LvOK StackCells StackFit)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc CRecOK)
-open ConLecheX86.Hand.Lx (LxOK LxCells LxAcc lxWordsN)
+open ConLecheX86.Hand.Lx (NaOK LxOK LxCells LxAcc lxWordsN)
 open ConLecheX86.F2.Prove.Walk.WmLv (exitS_tail wmLvC)
 
 namespace ConLecheX86.F2.Prove.Walk.LrTopWays
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 open_if_ns ConLecheX86.F2.Prove.Walk
-open ConLecheX86.F2.Prove.Walk.Lr (TopArgs TopPre TopMem topC topF revTop twoTop idle)
+open ConLecheX86.F2.Prove.Walk.Lr (TopArgs TopPre TopMem topC topF revTop twoTop idle topRd topFl)
 
 /-! ## The model -/
 
@@ -55,7 +55,7 @@ def restMem (x : TopArgs V) (S top tp kk c48 : BitVec 64) : SepProp :=
 
 /-- What `wm_lv` is given: the lowest byte of the stack is `lo`. -/
 def lvArgs (x : TopArgs V) (lo : BitVec 64) : WmLv.Args V :=
-  ⟨x.st, x.img, x.vi, x.L, x.cn, x.usn, x.e, x.o, x.c, x.us, x.ws, x.wbase, x.gen, x.lim, lo, x.lxb, x.lxws⟩
+  ⟨x.st, x.img, x.vi, x.L, x.cn, x.usn, x.e, x.o, x.c, x.us, x.ws, x.wbase, x.gen, x.lim, lo, x.lxb, x.lxws, x.nmOf⟩
 
 theorem mem_lv (x : TopArgs V) (lo B S r top tp kk c48 : BitVec 64) (img : StoreImg2) (vi : V.Img) (gen : BitVec 32)
     (ws lxws : List (BitVec 64)) :
@@ -71,20 +71,43 @@ variable [XHost]
 
 /-- What the regions are given of the entry. -/
 structure TopG (V : Tables2) (dm dd : Nat) (x : TopArgs V) (t : MachineData) : Prop where
-  args : (topC V 232 dm dd).args x t.noMem
-  acc : (topC V 232 dm dd).acc x t.noMem
+  args : (topC V topFl dm dd).args x t.noMem
+  acc : (topC V topFl dm dd).acc x t.noMem
   stk : StackOK dd t
   dd64 : dd < 2 ^ 64
   al : t.regs.rsp.toBitVec.toNat % 16 = 8
   slack : cStackSlack ≤ 48 + dm
 
+/-- **Closed values, at depth 0**: what `inst_rev_range_c` asks. -/
+theorem shutTop {V : Tables2} (x : Range.Args V) (e : Nat) (h : ∀ (j : Nat) (w : Handle), x.args[j]? = some w → lbrCut x.st w 0 = true) (d : BitVec 64)
+    (hd : d = 0#64 := by rfl) : Wn.ShutAt x e d.toNat := ⟨fun _ _ w hw => h _ w hw, fun _ _ => Or.inl (by rw [hd]; rfl)⟩
+
+/-- Closed values in a larger store. -/
+theorem closed_ext {As : Array Expr} {args : Array Handle} {st st' : Store} (ha : ArgsDec st args As) (hx : Ext st st')
+    (h : ∀ (j : Nat) (w : Handle), args[j]? = some w → lbrCut st w 0 = true) (j : Nat) (w : Handle) (hw : args[j]? = some w) : lbrCut st' w 0 = true := by
+  have hj : j < args.size := by
+    rcases Nat.lt_or_ge j args.size with h | h
+    · exact h
+    · rw [Array.getElem?_eq_none h] at hw; cases hw
+  have e := hw
+  rw [Array.getElem?_eq_getElem hj] at e
+  have e' := Option.some.inj e
+  rw [lbrCut_ext hx (e' ▸ ha.2 _ hj (ha.1 ▸ hj))]
+  exact h j w hw
+
 /-- The routines called. -/
 structure TopCal (V : Tables2) (dm : Nat) : Prop where
-  range : ∀ dd, (Range.rangeC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_range_m")
+  range : ∀ dd, (Wn.rangeShC V topRd dd).Meets dd (Kraken.Labels.label! "inst_rev_range_c")
   lv : (wmLvC V).Meets 0 (Kraken.Labels.label! "wm_lv")
 
 section
 variable {dm dd : Nat} {x : TopArgs V} {t : MachineData}
+
+/-- The room of a call of `inst_rev_range_c`. -/
+theorem TopG.room (G : TopG V dm dd x t) : 4784 ≤ dm ∧ topRd = 16 := by
+  have hs := G.slack
+  unfold cStackSlack at hs
+  exact ⟨by omega, rfl⟩
 
 /-- The numbers of the stack. -/
 theorem TopG.nums (G : TopG V dm dd x t) : 232 ≤ dd ∧ dd ≤ t.regs.rsp.toBitVec.toNat ∧ t.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd + x.lim.toNat ∧
@@ -113,7 +136,7 @@ theorem TopG.cells (G : TopG V dm dd x t) : memRegion (t.regs.rsp.toBitVec - Bit
 /-- What `wm_lv` asks of the ghost values. -/
 theorem lv_pre (G : TopG V dm dd x t) (lo : BitVec 64) : WmLv.Pre (lvArgs x lo) := by
   have h := G.args.1
-  exact ⟨h.ok, h.vok, h.view, h.link, h.rec_, h.et, h.eb.2, h.lvls, Nat.le_of_eq h.len.symm, h.wlen, h.wbase, h.stamps, h.lx, h.lxb⟩
+  exact ⟨h.ok, h.vok, h.view, h.link, h.rec_, h.et, h.eb.2, h.lvls, Nat.le_of_eq h.len.symm, h.wlen, h.wbase, h.stamps, h.lx, h.lxb, h.na, h.en, h.name⟩
 
 end
 
@@ -154,9 +177,9 @@ theorem pu_elim {φ : Prop} {C F Q : SepProp} (h : φ → (C ∗ F ⊢ Q)) : (�
 theorem top_post {dm dd : Nat} {x : TopArgs V} {t u : MachineData} {F : SepProp} (st' : Store) (img' : StoreImg2) (vi' : V.Img)
     (tp kk : BitVec 64) (gen' : BitVec 32) (ws' : List (BitVec 64)) (c' : BitVec 64) (lxws' : List (BitVec 64))
     (h : topF x.ph x.ks x.us x.args t.regs.rdi.toBitVec.toNat x.st = some (u.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧
-      V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧ Ext x.st st' ∧ ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws')
+      V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧ Ext x.st st' ∧ ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ NaOK x.nmOf x.lxb lxws')
     (hm : F ⊢ TopMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsi.toBitVec img' vi' tp kk gen' ws' c' lxws') :
-    F ⊢ (topC V 232 dm dd).post x t.noMem u :=
+    F ⊢ (topC V topFl dm dd).post x t.noMem u :=
   entails_trans hm (Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi' (Entails.sepExists_right tp
     (Entails.sepExists_right kk (Entails.sepExists_right gen' (Entails.sepExists_right ws' (Entails.sepExists_right c'
       (Entails.sepExists_right lxws' (SepProp.pure_intro h))))))))))
@@ -184,14 +207,15 @@ def jcuts (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData
   meas _ _ := 0
 
 set_option maxHeartbeats 4000000 in
-/-- **The jump to `inst_rev_range_m`.** -/
+/-- **The jump to `inst_rev_range_c`.** -/
 theorem r_rev {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (cal : TopCal V dm) (x : TopArgs V) (R : SepProp) (ra : Int64)
-    (t : MachineData) (G : TopG V dm dd x t) : (jcuts dd x R ra t).Region ((topC V 232 dm dd).Outcome dd x R ra t) .rev := by
+    (t : MachineData) (G : TopG V dm dd x t) : (jcuts dd x R ra t).Region ((topC V topFl dm dd).Outcome dd x R ra t) .rev := by
   xenter hk
   obtain ⟨⟨hdi, hsi, hdx, hsp, hsaved, hdf⟩, hF⟩ := hpre
   obtain ⟨-, -, -, -, h14, h15⟩ := id hsaved
   obtain ⟨hP, -, hrdx, htop, hrdi, hE, -⟩ := id G.args
   obtain ⟨n1, n2, n3, n4⟩ := G.nums
+  obtain ⟨r2, r3⟩ := G.room
   obtain ⟨hsa, hva, hwa, hra, hlx, hea⟩ := id G.acc
   simp only [jmpMem]
   xrun hk
@@ -205,7 +229,7 @@ theorem r_rev {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (
     exact Entails.of_eq (by unfold TopMem; ac_rfl)
   · show s.regs.rsp.toBitVec.toNat % 16 = 8
     rw [hsp]; exact G.al
-  · refine ⟨hP.ok, hP.vok, hP.args, ?_, ?_, ?_, hrs, hP.wlen, hP.wbase, hP.stamps, by omega, by omega, ?_, fun _ => ?_⟩
+  · refine ⟨⟨hP.ok, hP.vok, hP.args, ?_, ?_, ?_, hrs, hP.wlen, hP.wbase, hP.stamps, by omega, by omega, ?_, fun _ => ?_⟩, shutTop _ _ hP.closed _⟩
     · show s.regs.rdx.toBitVec.toNat = _
       rw [hdx]; exact hrdx
     · show _ ≤ s.regs.rsi.toBitVec.toNat
@@ -214,8 +238,8 @@ theorem r_rev {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (
       rw [hdi]; exact hrdi
     · show 32 ≤ s.regs.rsp.toBitVec.toNat
       rw [hsp]; omega
-    · show s.regs.rsp.toBitVec.toNat + 48 + dm ≤ _
-      rw [hsp]; exact n3
+    · show s.regs.rsp.toBitVec.toNat + 4816 + topRd ≤ _
+      rw [hsp]; omega
   · refine ⟨?_, ?_, hwa, ?_⟩
     · show StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec _
       rw [h14, h15]; exact hsa
@@ -234,7 +258,7 @@ theorem r_rev {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (
         rw [← hdi]; unfold revTop; rw [Range.Args.size_args]; exact q1
       have hx := revTop_grows hP.ok.wf hP.args hE hrun
       refine top_post st' img' vi' tp kk gen' ws' c' x.lxws ⟨hF.trans hrun, q2, q3, by rw [← h14]; exact q4, q5, hx, q6, q7,
-        hP.lx.grow ⟨hP.ok.wf2, q2.wf2, hx⟩⟩ ?_
+        hP.lx.grow ⟨hP.ok.wf2, q2.wf2, hx⟩, hP.na⟩ ?_
       show (StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec img' ∗ V.cells s.regs.r14.toBitVec vi' ∗
         Range.Cells s.regs.r14.toBitVec s.regs.rsi.toBitVec x.toArgs tp kk gen' ws' c') ∗ _ ⊢ _
       rw [h14, h15, hsi]
@@ -245,7 +269,7 @@ theorem r_rev {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (
 set_option maxHeartbeats 4000000 in
 /-- **The jump to `wm_lv`.** -/
 theorem r_lv {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (cal : TopCal V dm) (x : TopArgs V) (R : SepProp) (ra : Int64)
-    (t : MachineData) (G : TopG V dm dd x t) : (jcuts dd x R ra t).Region ((topC V 232 dm dd).Outcome dd x R ra t) .lv := by
+    (t : MachineData) (G : TopG V dm dd x t) : (jcuts dd x R ra t).Region ((topC V topFl dm dd).Outcome dd x R ra t) .lv := by
   xenter hk
   obtain ⟨⟨hdi, hsi, hdx, hsp, hsaved, hdf⟩, hcx, hF⟩ := hpre
   obtain ⟨-, -, -, -, h14, h15⟩ := id hsaved
@@ -289,13 +313,13 @@ theorem r_lv {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (c
     refine Or.inl (tail_out (t := t) ho (by decide) (by have := G.dd64; omega) hsp hsaved (fun u => ?_) (fun _ => trivial) ?_)
     · rw [memRegion_zero, emp_sepConj, G.cells]
       refine ex_elim fun st' => ex_elim fun img' => ex_elim fun vi' => ex_elim fun gen' => ex_elim fun ws' => ex_elim fun lxws' =>
-        pu_elim fun ⟨q1, q2, q3, q4, q5, q6, q7, q8, _⟩ => ?_
+        pu_elim fun ⟨q1, q2, q3, q4, q5, q6, q7, q8, q9, _⟩ => ?_
       have hrun : instLPWTF2 memoAlways x.st x.ks x.us t.regs.rdi.toBitVec.toNat = some (u.regs.rax.toBitVec.toNat, st') := by
         rw [← hdi]; exact q1
       have hx := (ConLecheX86.F2.Prove.F5c.instLPWTF2_grows hP.ok.wf2 hP.lv (by rw [show x.st.decodeE _ = _ from hE]; rfl) hrun).2.1
       show WmLv.Mem _ s.regs.r15.toBitVec s.regs.r14.toBitVec s.regs.rsp.toBitVec img' vi' gen' ws' lxws' ∗ _ ⊢ _
       rw [h14, h15, hsp, ← mem_lv]
-      exact sepConj_mono_right (top_post st' img' vi' x.top0 x.k0 gen' ws' x.c0 lxws' ⟨hF.trans hrun, q2, q3, by rw [← h14]; exact q4, q5.1, hx, q6, q7, q8⟩
+      exact sepConj_mono_right (top_post st' img' vi' x.top0 x.k0 gen' ws' x.c0 lxws' ⟨hF.trans hrun, q2, q3, by rw [← h14]; exact q4, q5.1, hx, q6, q7, q8, q9⟩
         (entails_refl _))
     · rintro a u ⟨h0, h1, h2, h3, h4⟩
       exact ⟨h0, h1.trans h14, h2.trans h15, h3, Kept.intro⟩
@@ -304,14 +328,14 @@ theorem r_lv {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (c
 theorem rev_runs {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (cal : TopCal V dm) (x : TopArgs V) (R : SepProp) (ra : Int64)
     (t : MachineData) (G : TopG V dm dd x t) {s : MachineData} (hs : Same t s)
     (hF : topF x.ph x.ks x.us x.args t.regs.rdi.toBitVec.toNat x.st = revTop x.args t.regs.rdi.toBitVec.toNat x.st)
-    (hm : s.dmem ⊨ jmpMem dd x R ra t) : Runs (Kraken.Labels.label! "inst_lr__rev") s ((topC V 232 dm dd).Outcome dd x R ra t) :=
+    (hm : s.dmem ⊨ jmpMem dd x R ra t) : Runs (Kraken.Labels.label! "inst_lr__rev") s ((topC V topFl dm dd).Outcome dd x R ra t) :=
   (jcuts dd x R ra t).runs_label (fun i => match i with | .rev => r_rev hk cal x R ra t G | .lv => r_lv hk cal x R ra t G) .rev rfl ⟨hs, hF⟩ hm
 
 /-- **Every run from `inst_lr__lv` ends in an outcome of `topC`**, when the level walk is what `inst_lr` gives here. -/
 theorem lv_runs {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (cal : TopCal V dm) (x : TopArgs V) (R : SepProp) (ra : Int64)
     (t : MachineData) (G : TopG V dm dd x t) {s : MachineData} (hs : Same t s) (hcx : s.regs.rcx = t.regs.rcx)
     (hF : topF x.ph x.ks x.us x.args t.regs.rdi.toBitVec.toNat x.st = instLPWTF2 memoAlways x.st x.ks x.us t.regs.rdi.toBitVec.toNat)
-    (hm : s.dmem ⊨ jmpMem dd x R ra t) : Runs (Kraken.Labels.label! "inst_lr__lv") s ((topC V 232 dm dd).Outcome dd x R ra t) :=
+    (hm : s.dmem ⊨ jmpMem dd x R ra t) : Runs (Kraken.Labels.label! "inst_lr__lv") s ((topC V topFl dm dd).Outcome dd x R ra t) :=
   (jcuts dd x R ra t).runs_label (fun i => match i with | .rev => r_rev hk cal x R ra t G | .lv => r_lv hk cal x R ra t G) .lv rfl ⟨hs, hcx, hF⟩ hm
 
 /-! ## The frame -/
@@ -376,7 +400,7 @@ inductive FCut (V : Tables2)
 /-- What `inst_lr` leaves in the store. -/
 def Done (x : TopArgs V) (t : MachineData) (r : Nat) (st' : Store) (img' : StoreImg2) (vi' : V.Img) (gen' : BitVec 32) (ws' lxws' : List (BitVec 64)) : Prop :=
   topF x.ph x.ks x.us x.args t.regs.rdi.toBitVec.toNat x.st = some (r, st') ∧ StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧
-    V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧ Ext x.st st' ∧ ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws'
+    V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧ Ext x.st st' ∧ ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ NaOK x.nmOf x.lxb lxws'
 
 def fcuts (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (FCut V) where
   lab | .two => "inst_lr__two" | .out .. => "inst_lr__out"
@@ -394,7 +418,7 @@ set_option maxHeartbeats 4000000 in
 theorem r_out {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (x : TopArgs V) (R : SepProp) (ra : Int64)
     (t : MachineData) (G : TopG V dm dd x t) (st' : Store) (img' : StoreImg2) (vi' : V.Img) (tp kk : BitVec 64) (gen' : BitVec 32)
     (ws' : List (BitVec 64)) (c' : BitVec 64) (lxws' : List (BitVec 64)) :
-    (fcuts dd x R ra t).Region ((topC V 232 dm dd).Outcome dd x R ra t) (.out st' img' vi' tp kk gen' ws' c' lxws') := by
+    (fcuts dd x R ra t).Region ((topC V topFl dm dd).Outcome dd x R ra t) (.out st' img' vi' tp kk gen' ws' c' lxws') := by
   xenter hk
   obtain ⟨⟨hsp, h14, h15, hdf⟩, hD⟩ := hpre
   obtain ⟨n1, n2, n3, n4⟩ := G.nums
@@ -462,11 +486,12 @@ theorem room_lv (x : TopArgs V) (t : MachineData) {dd : Nat} (h : 232 ≤ dd) (h
 set_option maxHeartbeats 8000000 in
 /-- **The levels, then the values.** -/
 theorem r_two {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (cal : TopCal V dm) (x : TopArgs V) (R : SepProp) (ra : Int64)
-    (t : MachineData) (G : TopG V dm dd x t) : (fcuts dd x R ra t).Region ((topC V 232 dm dd).Outcome dd x R ra t) .two := by
+    (t : MachineData) (G : TopG V dm dd x t) : (fcuts dd x R ra t).Region ((topC V topFl dm dd).Outcome dd x R ra t) .two := by
   xenter hk
   obtain ⟨⟨hsp, h14, h15, hdf⟩, hF⟩ := hpre
   obtain ⟨hP, hrcx, hrdx, htop, hrdi, hE, -⟩ := id G.args
   obtain ⟨n1, n2, n3, n4⟩ := G.nums
+  obtain ⟨r2, r3⟩ := G.room
   obtain ⟨hsa, hva, hwa, hra, hlx, hea⟩ := id G.acc
   have hdd := G.dd64
   have hal := G.al
@@ -506,7 +531,7 @@ theorem r_two {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (
       rw [esn]; omega
   · intro s1 _
     refine wpS_ex fun st1 => wpS_ex fun img1 => wpS_ex fun vi1 => wpS_ex fun gen1 => wpS_ex fun ws1 => wpS_ex fun lxws1 => wpS_pu fun hφ => ?_
-    obtain ⟨q1, q2, q3, q4, q5, q6, q7, q8, -⟩ := hφ
+    obtain ⟨q1, q2, q3, q4, q5, q6, q7, q8, q9, -⟩ := hφ
     have hrun1 : instLPWTF2 memoAlways x.st x.ks x.us t.regs.rdi.toBitVec.toNat = some (s1.regs.rax.toBitVec.toNat, st1) := q1
     obtain ⟨-, hx1, hd1⟩ := ConLecheX86.F2.Prove.F5c.instLPWTF2_grows hP.ok.wf2 hP.lv (by rw [show x.st.decodeE _ = _ from hE]; rfl) hrun1
     obtain ⟨E1, hE1⟩ := Option.isSome_iff_exists.mp hd1
@@ -530,15 +555,16 @@ theorem r_two {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (
         rw [hsp]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
       rw [esd, h14, h15, hA]
       exact Entails.of_eq (by unfold TopMem; ac_rfl)
-    · refine ⟨q2, q3, hP.args.ext hx1, hrdx, htop, ?_, ?_, q6, hP.wbase, q7, ?_, ?_, ?_, fun _ => ?_⟩
+    · refine ⟨⟨q2, q3, hP.args.ext hx1, hrdx, htop, ?_, ?_, q6, hP.wbase, q7, ?_, ?_, ?_, fun _ => ?_⟩, 
+        shutTop ({ x.toArgs with st := st1, img := img1, vi := vi1, gen := gen1, ws := ws1, E := E1 } : Range.Args V) _ (closed_ext hP.args hx1 hP.closed) _⟩
       · exact Nat.lt_of_le_of_lt (Nat.le_of_eq hr1') hr1
       · exact (congrArg st1.decodeE hr1').trans hE1
-      · show 48 + dm ≤ x.lim.toNat
+      · show 4816 + topRd ≤ x.lim.toNat
         omega
       · omega
       · show 32 ≤ (s.regs.rsp.toBitVec - 8).toNat
         rw [esn]; omega
-      · show (s.regs.rsp.toBitVec - 8).toNat + 48 + dm ≤ dd - 176 + x.lim.toNat
+      · show (s.regs.rsp.toBitVec - 8).toNat + 4816 + topRd ≤ dd - 176 + x.lim.toNat
         rw [esn]; omega
     · intro s2 _
       refine wpS_ex fun st2 => wpS_ex fun img2 => wpS_ex fun vi2 => wpS_ex fun tp => wpS_ex fun kk => wpS_ex fun gen2 => wpS_ex fun ws2 =>
@@ -549,7 +575,7 @@ theorem r_two {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (
       have hx2 := revTop_grows q2.wf (hP.args.ext hx1) hE1 hrun2
       have hD : Done x t s2.regs.rax.toBitVec.toNat st2 img2 vi2 gen2 ws2 lxws1 := by
         refine ⟨?_, p2, p3, by rw [← h14]; exact p4, ConLecheX86.F2.Prove.Walk.GoM.grow_trans q5.1 p5, Ext.trans hx1 hx2, p6, p7,
-          q8.grow ⟨q2.wf2, p2.wf2, hx2⟩⟩
+          q8.grow ⟨q2.wf2, p2.wf2, hx2⟩, q9⟩
         rw [hF]; unfold twoTop; rw [hrun1]; exact hrun2
       xrun hk
       xcut (.out st2 img2 vi2 tp kk gen2 ws2 c2 lxws1)
@@ -592,7 +618,7 @@ theorem r_two {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (
   · exact hst0.mono (by omega) (by omega)
 
 theorem r_frame {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (cal : TopCal V dm) (x : TopArgs V) (R : SepProp) (ra : Int64)
-    (t : MachineData) (G : TopG V dm dd x t) (i : FCut V) : (fcuts dd x R ra t).Region ((topC V 232 dm dd).Outcome dd x R ra t) i :=
+    (t : MachineData) (G : TopG V dm dd x t) (i : FCut V) : (fcuts dd x R ra t).Region ((topC V topFl dm dd).Outcome dd x R ra t) i :=
   match i with
   | .two => r_two hk cal x R ra t G
   | .out st' img' vi' tp kk gen' ws' c' lxws' => r_out hk x R ra t G st' img' vi' tp kk gen' ws' c' lxws'
@@ -601,7 +627,7 @@ theorem r_frame {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat}
 theorem two_runs {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat} (cal : TopCal V dm) (x : TopArgs V) (R : SepProp) (ra : Int64)
     (t : MachineData) (G : TopG V dm dd x t) {s : MachineData} (hs : InF t s)
     (hF : topF x.ph x.ks x.us x.args t.regs.rdi.toBitVec.toNat x.st = twoTop x.ks x.us x.args t.regs.rdi.toBitVec.toNat x.st)
-    (hm : s.dmem ⊨ twoMem dd x R ra t) : Runs (Kraken.Labels.label! "inst_lr__two") s ((topC V 232 dm dd).Outcome dd x R ra t) :=
+    (hm : s.dmem ⊨ twoMem dd x R ra t) : Runs (Kraken.Labels.label! "inst_lr__two") s ((topC V topFl dm dd).Outcome dd x R ra t) :=
   (fcuts dd x R ra t).runs_label (r_frame hk cal x R ra t G) .two rfl ⟨hs, hF⟩ hm
 
 /-- **Every run from `inst_lr__out` ends in an outcome of `topC`**, when the answer in `rax` and the store are what `inst_lr` gives. -/
@@ -610,7 +636,7 @@ theorem out_runs {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) {dm dd : Nat
     {gen' : BitVec 32} {ws' : List (BitVec 64)} {c' : BitVec 64} {lxws' : List (BitVec 64)}
     (hD : Done x t s.regs.rax.toBitVec.toNat st' img' vi' gen' ws' lxws')
     (hm : s.dmem ⊨ outMem dd x R ra t img' vi' tp kk gen' ws' c' lxws') :
-    Runs (Kraken.Labels.label! "inst_lr__out") s ((topC V 232 dm dd).Outcome dd x R ra t) :=
+    Runs (Kraken.Labels.label! "inst_lr__out") s ((topC V topFl dm dd).Outcome dd x R ra t) :=
   (fcuts dd x R ra t).runs_label (r_frame hk cal x R ra t G) (.out st' img' vi' tp kk gen' ws' c' lxws') rfl ⟨hs, hD⟩ hm
 
 end ConLecheX86.F2.Prove.Walk.LrTopWays

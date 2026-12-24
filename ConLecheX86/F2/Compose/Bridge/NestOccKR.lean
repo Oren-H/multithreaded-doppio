@@ -53,7 +53,7 @@ open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.NestN (NOA)
 open ConLecheX86.F2.Prove.F11.NestN (nestOccKR)
 open ConLecheX86.F2.Prove.F11.StreamClosedK (meets_refine_res storeRest)
-open ConLecheX86.F2.Compose.Bridge.RfvK (keptOf kept_split walkW keptOK_walk kept_walkLen kept_stamps)
+open ConLecheX86.F2.Compose.Bridge.RfvK (keptOf walkW)
 
 namespace ConLecheX86.F2.Compose.Bridge.NestOccKR
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge

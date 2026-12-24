@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.Store.MkLamCode
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Store.AppRoomBin
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Prove.Store.Behind
@@ -20,9 +19,11 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Store.MkLam
 
-open ConLecheX86.F2.Prove.Store (binC mkLamC bin_exh bin_ret bin_slot_facts)
-open ConLecheX86.F2.Prove.Store.MkApp (Args NotApp kid_facts2 slot_ne_of_beq zext_toNat
-  sw32_of_toNat sw32_ofNat put_base put_lg put_count put_limit put_slots wrap1_toNat)
+open ConLecheX86.F2.Prove.Store (binC mkLamC bin_slot_facts)
+open ConLecheX86.F2.Prove.Store.MkApp (Args NotApp kid_facts2 slot_ne_of_beq zext_toNat sw32_ofNat put_base put_lg put_count put_limit put_slots)
+
+open ConLecheX86.Hand.Prove.Store.HotSeq (seqLen left runKey)
+open ConLecheX86.Hand.Prove.Store.HotWay (Way)
 
 /-! ## The 64-bit compare of a probe -/
 
@@ -277,32 +278,15 @@ theorem hdrL3_fold (tg : Nat) (htg : tg < 8) (x y : BitVec 32) :
         BitVec.ofNat 64 tg))) = ConLecheX86.Hand.F2.HdrBin5.hdrBin5 (BitVec.ofNat 32 tg) x y :=
   hdrL3_gen tg htg x y _ (rangeL_toNat x y)
 
-theorem home_rdx_n (t : HotImg) (k : BitVec 64) (hlg : t.lg ≤ 56) :
-    (BitVec.ofInt 64 ((BitVec.unsigned (11400714819323198485#64 * k) * (BitVec.ofNat 64 t.n).unsigned) >>> 64)).toNat
-      = t.home k := by
-  rw [X86WP.mul_hi_eq]
-  have hn : t.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hlg
-  have hl : t.n < 2 ^ 64 := by omega
-  have hk := (11400714819323198485#64 * k).isLt
-  have hm : (11400714819323198485#64 * k).toNat * t.n < 2 ^ 64 * 2 ^ 64 :=
-    Nat.mul_lt_mul_of_lt_of_le hk (by omega) (by decide)
-  have hd : (11400714819323198485#64 * k).toNat * t.n / 2 ^ 64 < 2 ^ 64 :=
-    (Nat.div_lt_iff_lt_mul (by decide)).2 hm
-  have key : ∀ a : Nat, a * 2 ^ t.lg / 2 ^ 64 = a / 2 ^ (64 - t.lg) := fun a => by
-    rw [show (2 : Nat) ^ 64 = 2 ^ (64 - t.lg) * 2 ^ t.lg by rw [← Nat.pow_add]; congr 1; omega]
-    exact Nat.mul_div_mul_right _ _ (Nat.two_pow_pos _)
-  simp only [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hl, Nat.mod_eq_of_lt hd]
-  exact key _
-
 variable [XHost]
 
 theorem mkLamC_pre (x : Args) (t : MachineData) :
     mkLamC.pre x t = StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img := rfl
 
 /-- The slot the probe is at after `d` steps. -/
-abbrev slotAt (x : Args) (d : Nat) : Nat := x.img.tlam.walk (x.img.tlam.home x.k) d
+abbrev slotAt (x : Args) (d : Nat) : Nat := Way.bin.seq x.img.tlam x.k d
 
-inductive Cut | entry | tab | probe (d : Nat) | pn (d : Nat) | miss (d : Nat) | beh | new
+inductive Cut | entry | tab | probe (d : Nat) | pn (d : Nat) | look (d : Nat) | miss (d : Nat) | beh | new
 
 /-- What holds at a probe of slot `d`: every earlier probe met an occupied slot whose node is not `lam t b` as the
 compare reads it (units h+1, h+2: `NotApp`). -/
@@ -310,8 +294,12 @@ def ProbeRegs (x : Args) (t : MachineData) (d : Nat) (s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
   s.regs.rdi.toBitVec.toNat = x.f ∧ s.regs.rsi.toBitVec.toNat = x.a * 2 ^ 32 ∧
   s.regs.r9.toBitVec = x.k ∧ s.regs.r8.toBitVec = x.img.tlam.base ∧
-  s.regs.rdx.toBitVec.toNat = slotAt x d ∧ d < x.img.tlam.n ∧
+  s.regs.rdx.toBitVec.toNat = slotAt x d ∧ d < seqLen x.img.tlam ∧
   ∀ e, e < d → x.img.tlam.slot (slotAt x e) ≠ 0 ∧ NotApp x.img.us (x.img.tlam.slot (slotAt x e)) x.f x.a
+
+/-- The walk's registers after `d` steps: the running product of the further places, the count. -/
+def WalkRegs (x : Args) (d : Nat) (s : MachineData) : Prop :=
+  s.regs.r11.toBitVec = runKey (Way.bin.base x.k) d ∧ BitVec.setWidth 32 s.regs.rcx.toBitVec = left d
 
 /-- The access facts at a cut of the table: the store's bytes at the registers `r15`/`r14`, the return cell; and what the
 entry's tests left: the node does not stand behind its younger child. -/
@@ -326,7 +314,7 @@ def KeyRegs (x : Args) (t : MachineData) (s : MachineData) : Prop :=
 
 def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab | .entry => "st_mk_lam" | .probe _ => "st_mk_lam__probe" | .pn _ => "st_mk_lam__pn"
-      | .miss _ => "st_mk_lam__miss" | .tab => "st_mk_lam__tab" | .beh => "st_mk_lam__beh"
+      | .look _ => "st_mk_lam__look" | .miss _ => "st_mk_lam__miss" | .tab => "st_mk_lam__tab" | .beh => "st_mk_lam__beh"
       | .new => "st_mk_lam__new"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
@@ -337,8 +325,9 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
         StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∧ RdOK s.regs.rsp.toBitVec 8
     | .new => fun s => KeyRegs x t s ∧ max x.f x.a + 3 = x.img.top ∧
         StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∧ RdOK s.regs.rsp.toBitVec 8
-    | .probe d => fun s => ProbeRegs x t d s ∧ CutAcc x s
-    | .pn d => fun s => ProbeRegs x t d s ∧ d + 1 < x.img.tlam.n ∧
+    | .probe d => fun s => (ProbeRegs x t d s ∧ d = 0) ∧ CutAcc x s
+    | .look d => fun s => (ProbeRegs x t d s ∧ WalkRegs x d s) ∧ CutAcc x s
+    | .pn d => fun s => (ProbeRegs x t d s ∧ WalkRegs x d s) ∧ d + 1 < seqLen x.img.tlam ∧
         (x.img.tlam.slot (slotAt x d) ≠ 0 ∧ NotApp x.img.us (x.img.tlam.slot (slotAt x d)) x.f x.a) ∧ CutAcc x s
     | .miss d => fun s => ProbeRegs x t d s ∧ x.img.tlam.slot (slotAt x d) = 0 ∧ CutAcc x s
   mem
@@ -352,8 +341,9 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
     | .tab => fun _ => 2 ^ 64
     | .beh => fun _ => 2 ^ 64 + 3
     | .new => fun _ => 0
-    | .probe d => fun _ => x.img.tlam.n - d
-    | .pn d => fun _ => x.img.tlam.n - (d + 1)
+    | .probe d => fun _ => 2 * (seqLen x.img.tlam - d) + 1
+    | .look d => fun _ => 2 * (seqLen x.img.tlam - d)
+    | .pn d => fun _ => 2 * (seqLen x.img.tlam - (d + 1)) + 1
     | .miss _ => fun _ => 0
 
 omit [XHost] in
@@ -378,20 +368,21 @@ theorem shr32_toNat {y : BitVec 64} {a : Nat} (hy : y.toNat = a * 2 ^ 32) : (y >
   omega
 
 omit [XHost] in
-/-- The probe count after an occupied slot that is not the node: the chain has an empty slot further on. -/
+/-- The probe count after an occupied slot that is not the node: the path has an empty slot further on. -/
 theorem next_lt' {x : Args} (hok : StoreImgOK2 x.st x.img) {d : Nat}
     (hprev : ∀ e, e < d → x.img.tlam.slot (slotAt x e) ≠ 0) (hnz : x.img.tlam.slot (slotAt x d) ≠ 0) :
-    d + 1 < x.img.tlam.n := by
-  refine Nat.lt_of_not_le fun hc => ?_
-  obtain ⟨de, hde, hz⟩ := hok.tlam.exists_empty (x.img.tlam.home x.k)
-  rcases Nat.lt_or_ge de d with h | h
-  · exact hprev de h hz
-  · have : de = d := by omega
-    subst this; exact hnz hz
+    d + 1 < seqLen x.img.tlam := by
+  refine hok.tlam.next_lt (k := x.k) fun e he => ?_
+  rcases Nat.lt_succ_iff_lt_or_eq.mp he with h | rfl
+  · exact hprev e h
+  · exact hnz
+
+omit [XHost] in
+theorem put_nearB (t : HotImg) (i h : Nat) : (t.put i h).near = t.near := rfl
 
 omit [XHost] in
 /-- `HotImg.n` of a record written out field by field: `2 ^ lg`. -/
-theorem n_mk {b : BitVec 64} {l c m : Nat} {sl : List (BitVec 32)} : (HotImg.mk b l c m sl).n = 2 ^ l := rfl
+theorem n_mk {b : BitVec 64} {l c m f : Nat} {sl : List (BitVec 32)} : (HotImg.mk b l c m sl f).n = 2 ^ l := rfl
 
 omit [XHost] in
 /-- The miss block's `subq $1` on T_LAM's room word `limit - count`, when room is left: the room after the put. -/

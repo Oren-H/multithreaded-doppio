@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.StreamRecsCheckCode
-import ConLecheX86.F2.Prove.F11.StreamRulesShape
 import ConLecheX86.Prove.F11.StreamRO
 import ConLecheX86.F2.Prove.F11.G4Callees
 import X86WP.Loop.Tactic
@@ -17,8 +16,8 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.Prove.F11.StreamRulesShape
 
 open Kraken.X64
 
@@ -33,7 +32,7 @@ namespace ConLecheX86.F2.Prove.F11.StreamRecsCheck
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.Prove.F11.StreamRecsCheckCode (code code_eq_text)
+open ConLecheX86.Prove.F11.StreamRecsCheckCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 /-- A generated recursor (`OUT`'s entries). -/
@@ -289,7 +288,7 @@ theorem regs0 {nd : Nat} {shw : List (BitVec 64)} {a : IArgs T RecsArgs} {t s s'
   obtain ⟨hS, hB, ⟨-, hsi, -, -, -, -⟩, hrep, -, -, -, hroom⟩ := id hargs
   obtain ⟨hka, -, -, -⟩ := id hacc
   refine ⟨?_, ?_, ?_, ?_, Nat.zero_le _, h5.trans h14, h6.trans h15, hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩,
-    hsp ▸ hal, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩
+    hsp ▸ hal, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩
   · rw [← hsp, h1]; exact (BitVec.sub_add_cancel _ _).symm
   · rw [h2]; simp
   · rw [h3, ← hsi]; simp
@@ -589,10 +588,5 @@ theorem r_rules {k : Nat} (hk : XInfixAt code k) (nd nr : Nat) (hnd : 64 + nr �
       all_goals omega
 
 /-! ## The theorems -/
-
-omit [XHost] in
-set_option maxRecDepth 1000000 in
-theorem code_f2 :
-    ConLecheX86.Text.F2.fn.ib_stream_recs_check = ConLecheX86.Text.F11Stream1.fn.ib_stream_recs_check := rfl
 
 end ConLecheX86.F2.Prove.F11.StreamRecsCheck

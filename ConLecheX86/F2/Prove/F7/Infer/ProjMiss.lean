@@ -115,6 +115,24 @@ theorem fe_call {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineDa
   · show StoreAcc2 (callEntry s 0).noMem.regs.r15.toBitVec (callEntry s 0).noMem.regs.r14.toBitVec x.img ∧ _
     rw [callEntry_r15, callEntry_r14]; exact hacc
 
+/-- `movl c(%rax), r` with `rax` at word `o` of a word list: the load. -/
+theorem rec_rd32 {P F : SepProp} {b : BitVec 64} {ws : List (BitVec 64)} {o c : Nat}
+    (ho : (BitVec.ofNat 64 (8 * o)).toNat = 8 * o) (h : P ⊢ (b ↦₆₄* ws) ∗ F) (hb : o + c / 8 < ws.length)
+    (hc : c % 8 + 4 ≤ 8) (h64 : 8 * o + c < 2 ^ 64) :
+    MemRd (Satisfies P) (b + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 c) .W32
+      ((ws.getD (((BitVec.ofNat 64 (8 * o)).toNat + c) / 8) 0#64 >>>
+        (8 * (((BitVec.ofNat 64 (8 * o)).toNat + c) % 8))).setWidth 32) :=
+  MemRd.of_words64_ix1_at (w := .W32) rfl rfl (by omega) rfl rfl h
+    (by show ((BitVec.ofNat 64 (8 * o)).toNat + c) % 8 + 4 ≤ 8; omega) (by omega)
+
+/-- The access of `rec_rd32` stays in the word list. -/
+theorem rec_acc32 {b : BitVec 64} {n o c : Nat} (ho : (BitVec.ofNat 64 (8 * o)).toNat = 8 * o) (h : WrOK b (8 * n))
+    (hb : o + c / 8 < n) (hc : c % 8 + 4 ≤ 8) :
+    RdOK (b + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 c) 4 := by
+  refine (RdOK.of_wr h).within ?_
+  rw [show b + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 c - b = BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 c by bv_omega]
+  rw [BitVec.toNat_add, ho, BitVec.toNat_ofNat]; omega
+
 end PmissCalls
 
 section Pmiss
@@ -141,9 +159,15 @@ theorem r_pmiss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
   have hEA : EnvAcc y.x.env := henv2 ▸ hacc2.2.2.1
   have hacc2' : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x2.img ∧ EnvAcc y.x.env :=
     ⟨by rw [hB', hS']; exact hacc2.1, hEA⟩
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hB' ▸ hacc2.1.2.1
-  obtain ⟨-, hi8, -⟩ := view_spanW hrep2.1 hv2 8 rfl
-  have hcs : cStackSlack = 1048576 := rfl
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hB' ▸ hacc2.1.2.1
+  obtain ⟨-, hi8, hcap⟩ := view_spanW hrep2.1 hv2 8 rfl
+  have hu6 : s.regs.rbx.toBitVec.toNat + 24 / 4 + 1 < x2.img.us.length := by rw [hbx]; omega
+  have hac6 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64 + BitVec.ofNat 64 24) 8 := by
+    refine hBw.within ?_
+    rw [show s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64 + BitVec.ofNat 64 24 - s.regs.r15.toBitVec =
+      s.regs.rbx.toBitVec * 4#64 + BitVec.ofNat 64 24 by bv_omega]
+    simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; omega
+  have hcs : cStackSlack = 331776 := rfl
   obtain ⟨hsr, hsw⟩ : StackAt 88 t.regs.rsp.toBitVec := harea.guard (by omega)
   have hb88' : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - BitVec.ofNat 64 88 := hsp
   rw [← hb88'] at hsr hsw
@@ -204,9 +228,14 @@ theorem r_pmiss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
   · have ho6 := hcrec.1
     have ho8 : (BitVec.ofNat 64 (8 * o)).toNat = 8 * o := by rw [BitVec.toNat_ofNat]; omega
     rw [ConLecheX86.Prove.F7.Infer.Body.Proj.state_rax_rdx hax hdx]
-    xrunH hk
+    bv_hiddenK (xstep 4)
+    all_goals bv_pruneK
     all_goals (try (exact absurd ‹y.x.env.eb + BitVec.ofNat 64 (8 * o) = 0#64› (ConLecheX86.Prove.F7.Infer.Body.Proj.base_off_ne0 hebg.1 (by omega))))
     all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.reject; done))
+    refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+      (rec_rd32 (b := y.x.env.eb) (ws := y.x.env.ews) (o := o) (c := 36) ho8 (by xent) (by omega) (by decide) (by omega))
+      (rec_acc32 (o := o) (c := 36) ho8 hEw (by omega) (by decide)))) WrM.reg32 ?_
+    bv_hiddenK (xstep 1)
     have hk4 : BitVec.setWidth 8 (y.x.env.ews.getD ((BitVec.ofNat 64 (8 * o)).toNat / 8) 0#64) = 4#8 := by
       assumption
     have hk4' : ConLecheX86.Prove.Store.fld (y.x.env.ews.getD o 0#64) 0 8 = 4 := by
@@ -290,23 +319,46 @@ theorem r_pmiss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
     · have ho26 := hcrec2.1
       have ho28 : (BitVec.ofNat 64 (8 * o2)).toNat = 8 * o2 := by rw [BitVec.toNat_ofNat]; omega
       rw [ConLecheX86.Prove.F7.Infer.Body.Proj.state_rax_rdx hax2 hdx2]
-      xrunH hk
+      bv_hiddenK (xstep 4)
+      all_goals bv_pruneK
       all_goals (try (exact absurd ‹y.x.env.eb + BitVec.ofNat 64 (8 * o2) = 0#64› (ConLecheX86.Prove.F7.Infer.Body.Proj.base_off_ne0 hebg.1 (by omega))))
+      all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.reject; done))
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+        (rec_rd32 (b := y.x.env.eb) (ws := y.x.env.ews) (o := o2) (c := 28) ho28 (by xent) (by omega) (by decide) (by omega))
+        (rec_acc32 (o := o2) (c := 28) ho28 hEw (by omega) (by decide)))) WrM.reg32 ?_
+      refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
+        (MemRd.of_words32_ix_u64U (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := x2.img.us) (c := 24)
+          rfl rfl rfl (by decide) (by xent) hu6) hac6) (OpRdM.of_rm RdM.reg64) ?_
+      xrunH hk
       all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.reject; done))
       all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.decline; done))
     · have ho26 := hcrec2.1
       have ho28 : (BitVec.ofNat 64 (8 * o2)).toNat = 8 * o2 := by rw [BitVec.toNat_ofNat]; omega
       rw [ConLecheX86.Prove.F7.Infer.Body.Proj.state_rax_rdx hax2 hdx2]
-      xrunH hk
+      bv_hiddenK (xstep 4)
+      all_goals bv_pruneK
       all_goals (try (exact absurd ‹y.x.env.rb + BitVec.ofNat 64 (8 * o2) = 0#64› (ConLecheX86.Prove.F7.Infer.Body.Proj.base_off_ne0 hrbg.1 (by omega))))
+      all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.reject; done))
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+        (rec_rd32 (b := y.x.env.rb) (ws := y.x.env.rws) (o := o2) (c := 28) ho28 (by xent) (by omega) (by decide) (by omega))
+        (rec_acc32 (o := o2) (c := 28) ho28 hRw (by omega) (by decide)))) WrM.reg32 ?_
+      refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
+        (MemRd.of_words32_ix_u64U (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := x2.img.us) (c := 24)
+          rfl rfl rfl (by decide) (by xent) hu6) hac6) (OpRdM.of_rm RdM.reg64) ?_
+      xrunH hk
       all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.reject; done))
       all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.decline; done))
   · have ho6 := hcrec.1
     have ho8 : (BitVec.ofNat 64 (8 * o)).toNat = 8 * o := by rw [BitVec.toNat_ofNat]; omega
     rw [ConLecheX86.Prove.F7.Infer.Body.Proj.state_rax_rdx hax hdx]
-    xrunH hk
+    bv_hiddenK (xstep 4)
+    all_goals bv_pruneK
     all_goals (try (exact absurd ‹y.x.env.rb + BitVec.ofNat 64 (8 * o) = 0#64› (ConLecheX86.Prove.F7.Infer.Body.Proj.base_off_ne0 hrbg.1 (by omega))))
     all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.reject; done))
+    refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+      (rec_rd32 (b := y.x.env.rb) (ws := y.x.env.rws) (o := o) (c := 36) ho8 (by xent) (by omega) (by decide) (by omega))
+      (rec_acc32 (o := o) (c := 36) ho8 hRw (by omega) (by decide)))) WrM.reg32 ?_
+    bv_hiddenK (xstep 1)
     have hk4 : BitVec.setWidth 8 (y.x.env.rws.getD ((BitVec.ofNat 64 (8 * o)).toNat / 8) 0#64) = 4#8 := by
       assumption
     have hk4' : ConLecheX86.Prove.Store.fld (y.x.env.rws.getD o 0#64) 0 8 = 4 := by
@@ -390,15 +442,33 @@ theorem r_pmiss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
     · have ho26 := hcrec2.1
       have ho28 : (BitVec.ofNat 64 (8 * o2)).toNat = 8 * o2 := by rw [BitVec.toNat_ofNat]; omega
       rw [ConLecheX86.Prove.F7.Infer.Body.Proj.state_rax_rdx hax2 hdx2]
-      xrunH hk
+      bv_hiddenK (xstep 4)
+      all_goals bv_pruneK
       all_goals (try (exact absurd ‹y.x.env.eb + BitVec.ofNat 64 (8 * o2) = 0#64› (ConLecheX86.Prove.F7.Infer.Body.Proj.base_off_ne0 hebg.1 (by omega))))
+      all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.reject; done))
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+        (rec_rd32 (b := y.x.env.eb) (ws := y.x.env.ews) (o := o2) (c := 28) ho28 (by xent) (by omega) (by decide) (by omega))
+        (rec_acc32 (o := o2) (c := 28) ho28 hEw (by omega) (by decide)))) WrM.reg32 ?_
+      refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
+        (MemRd.of_words32_ix_u64U (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := x2.img.us) (c := 24)
+          rfl rfl rfl (by decide) (by xent) hu6) hac6) (OpRdM.of_rm RdM.reg64) ?_
+      xrunH hk
       all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.reject; done))
       all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.decline; done))
     · have ho26 := hcrec2.1
       have ho28 : (BitVec.ofNat 64 (8 * o2)).toNat = 8 * o2 := by rw [BitVec.toNat_ofNat]; omega
       rw [ConLecheX86.Prove.F7.Infer.Body.Proj.state_rax_rdx hax2 hdx2]
-      xrunH hk
+      bv_hiddenK (xstep 4)
+      all_goals bv_pruneK
       all_goals (try (exact absurd ‹y.x.env.rb + BitVec.ofNat 64 (8 * o2) = 0#64› (ConLecheX86.Prove.F7.Infer.Body.Proj.base_off_ne0 hrbg.1 (by omega))))
+      all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.reject; done))
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+        (rec_rd32 (b := y.x.env.rb) (ws := y.x.env.rws) (o := o2) (c := 28) ho28 (by xent) (by omega) (by decide) (by omega))
+        (rec_acc32 (o := o2) (c := 28) ho28 hRw (by omega) (by decide)))) WrM.reg32 ?_
+      refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
+        (MemRd.of_words32_ix_u64U (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := x2.img.us) (c := 24)
+          rfl rfl rfl (by decide) (by xent) hu6) hac6) (OpRdM.of_rm RdM.reg64) ?_
+      xrunH hk
       all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.reject; done))
       all_goals (try (xgive ConLecheX86.Prove.Exit.GiveUp.decline; done))
 

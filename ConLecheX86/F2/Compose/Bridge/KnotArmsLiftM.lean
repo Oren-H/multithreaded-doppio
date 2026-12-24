@@ -18,7 +18,7 @@ open_if_ns ConLecheX86.F2.Model
 open ConLecheX86.F2.Prove.F9.IfaceWhole (CW St St.rs fvW Outer DG GrowsW IfaceWholeLaws IfaceWholeLawsR)
 open ConLecheX86.Prove.F9.IfaceWhole (sat_pure_ofW)
 open ConLecheX86.F2.Prove.View (WholeImg WholeLaws)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 
 namespace ConLecheX86.F2.Compose.Bridge.KnotArmsM
@@ -38,8 +38,9 @@ theorem knotViewM (M : LMap) : KnotView O M where
   acc h := h.2.1
   fuel h := h.2.2.1
   hb h := h.2.2.2.1
-  zero h := h.2.2.2.2
-  mkP h1 h2 h3 h4 h5 := ⟨h1, h2, h3, h4, h5⟩
+  zero h := h.2.2.2.2.1
+  closed h := h.2.2.2.2.2
+  mkP h1 h2 h3 h4 h5 h6 := ⟨h1, h2, h3, h4, h5, h6⟩
 
 /-! ## 2. The arms' cells at the map, split -/
 
@@ -77,6 +78,7 @@ def ghostM {α : Type} (M : LMap) (WL : WholeLaws L2) (S B : BitVec 64) (σ : St
 
 /-! ## 5. The obligations of the refinement, at the map -/
 
+set_option maxRecDepth 8192 in
 theorem lift_preM {α β α' : Type} (M : LMap) (WL : WholeLaws L2) (hV : KnotView O M)
     (hO : ConLecheX86.F2.Compose.Bridge.KnotArms.OuterKeepCore O)
     (R : RState → α → MachineData → Prop) (Q : β → RState → MachineData → Prop) (nk : Nat)
@@ -147,7 +149,7 @@ theorem lift_preM {α β α' : Type} (M : LMap) (WL : WholeLaws L2) (hV : KnotVi
     exact ⟨h14, h15, hregs S B d σ g lo a t.noMem hrg, hV.rep hP, hV.fuel hP, hV.fuel hP, hsl, hn⟩
   ·
     obtain ⟨hsa, hta, hea, hka⟩ := hV.acc hP hA'
-    exact ⟨⟨hsa, hta, hea, (RdOK.of_wr hA'.1).sub 8192 _ (hV.hb hP), hka⟩, trivial, hSA⟩
+    exact ⟨⟨hsa, hta, hea, hA'.1.1.sub 8192 _ (hV.hb hP), hka⟩, trivial, hSA⟩
   ·
     intro s
     show (∃∗ v : β, ∃∗ σ1 : RState, ∃∗ x' : F2.Prove.F7.KImg (KV M WL), ∃∗ φ' : Nat,

@@ -115,15 +115,15 @@ theorem lgT2M_le (M : LMap) (inl : Nat) : ConLecheX86.F2.Prove.F0.LayoutM.lgT2M 
   simp only [ConLecheX86.F2.Prove.F0.LayoutM.lgT2M, ConLecheX86.Prove.F0.Layout.logOf]
   exact Nat.min_le_right _ _
 
-/-- **`WholeAcc M` at the entry ghost with the arena base free**: `WholeAcc M S B` reads `B` only in `StoreAcc2 B S x.img`. -/
+/-- **`WholeAcc M` at the entry ghost, at the map's arena base**: `WholeAcc M S B` reads `B` in `StoreAcc2 B S x.img` and at T1M's bits, right below the arena. -/
 theorem wholeAcc_entry_at {M : LMap} {W S B : BitVec 64} {L : Nat} {st : Store} {inl : Nat} {img : StoreImg2}
     {tv} {hs : List (BitVec 32)} {bt bf : BitVec 64} {lsp : List (BitVec 64)}
     {l : ConLecheX86.Prove.Kept.LImg} {li : ConLecheX86.Prove.F5.Read.LbvImg} {mi : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg}
     (hS : S = W) (hW : WrOK W L) (hM : M.Is L) (hwrap : W.toNat + M.endB ≤ 2 ^ 64)
     (hl : WrOK l.base (8 * l.ws.length)) (hli : li.acc S) (hmi : ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc S mi)
-    (hsa : StoreAcc2 B S img) (hta : ConLecheX86.F2.Prove.View.wT.acc S tv) :
+    (hB : B = at' W M.arena) (hsa : StoreAcc2 B S img) (hta : ConLecheX86.F2.Prove.View.wT.acc S tv) :
     ConLecheX86.F2.Prove.View.WholeM.WholeAcc M S B (wEntryM M W img tv hs st inl bt bf lsp l li mi) :=
-  ⟨hsa, hta, envAcc_envEntry hW hM,
+  ⟨hsa, hta, envAcc_envEntry hW hM, hB ▸
     ConLecheX86.F2.Prove.View.EntryCellsM.keptAccW_keptEntry M hW hM hwrap hS
       (initAt_xLog_le (logsOK_of_is hM) st inl) (initAt_pairLog_le (logsOK_of_is hM) st inl)
       (initAt_sideLog_le (logsOK_of_is hM) st inl) (lgT1M_le M inl) (lgT2M_le M inl)
@@ -162,13 +162,14 @@ theorem wholeRep_entry {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.ViewM.Kep
     (hrw : (at' W M.rulet).toNat + 8 * (2 * 2 ^ (initAt M st inl).sideLog) < 2 ^ 64)
     (hqw : (at' W M.leqv).toNat + 8 * (2 * 2 ^ (initAt M st inl).sideLog) < 2 ^ 64)
     (hal : W.toNat % 8 = 0) (hall : l.base.toNat % 8 = 0) (halbv : li.base.toNat % 8 = 0)
-    (hlg1 : 3 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ≤ 31)
-    (hlg2 : 3 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ≤ 31)
+    (hlg1 : 4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ≤ 31)
+    (hlg2 : 4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ≤ 31)
     (hlim1 : ConLecheX86.F2.Prove.F0.LayoutM.limOf (ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl) = L2.t1)
     (hlim2 : ConLecheX86.F2.Prove.F0.LayoutM.limOf (ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl) = L2.t2)
     (hal1 : (at' W M.t1m).toNat % 8 = 0) (hal2 : (at' W M.t2m).toNat % 8 = 0)
     (hw1 : (at' W M.t1m).toNat + 8 * 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl < 2 ^ 64)
     (hw2' : (at' W M.t2m).toNat + 8 * 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl < 2 ^ 64)
+    (hhr : ConLecheX86.F2.Prove.Kept.PairHome.HRel mi.fr.home ∅) (hhn : mi.fr.home.num = 1)
     (hMore : ConLecheX86.F2.Prove.View.WholeM.KeptMore M (EnvV.ofT EnvT.empty wk)
       (wEntryM M W img tv hs st inl bt bf lsp l li mi).kept (initAt M st inl)) :
     ConLecheX86.F2.Prove.View.WholeM.WholeRep M L2 (ConLecheX86.F2.Prove.F9.IfaceWhole.fvW σ)
@@ -219,7 +220,7 @@ theorem wholeRep_entry {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.ViewM.Kep
       (ConLecheX86.F2.Prove.View.EntryCellsM.keptEntryW_keptEntry M W (initAt M st inl) bt bf lsp hlsp hwfit
         hxm hxr hpw hllg hlle hlLen hlwrap hlgen hlws hbl hbf hb0
         halxm halxr halp halr halq halw hall halbv hlgx hlgp hlgs hlgl hxre hrw hqw
-        hlg1 hlg2 hlim1 hlim2 hal1 hal2 hw1 hw2'), hMore⟩
+        hlg1 hlg2 hlim1 hlim2 hal1 hal2 hw1 hw2' hhr hhn), hMore⟩
 
 theorem pureW_entry {L2 : ConLecheX86.Model.Lim2} (O : ConLecheX86.F2.Prove.F9.IfaceWhole.Outer L2) {M : LMap}
     {W S B : BitVec 64} {st : Store} {inl : Nat} {img : StoreImg2} {tv}
@@ -233,10 +234,10 @@ theorem pureW_entry {L2 : ConLecheX86.Model.Lim2} (O : ConLecheX86.F2.Prove.F9.I
       ConLecheX86.F2.Prove.View.WholeM.WholeAcc M S B (wEntryM M W img tv hs st inl bt bf lsp l li mi))
     (hphi : phi ≤ ConLecheX86.Prove.F7.fuelTop)
     (hhs : 8192 + 4 * hs.length ≤ M.endB)
-    (hz : ConLecheX86.Prove.Store.TabsZeroOK2 img tv.gen) :
+    (hz : ConLecheX86.Prove.Store.TabsZeroOK2 img tv.gen) (hc : σ.rs.store.ctx = []) :
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ
       ⟨wEntryM M W img tv hs st inl bt bf lsp l li mi, lim, phi, o⟩ :=
-  ⟨hrep, hacc, hphi, hhs, hz⟩
+  ⟨hrep, hacc, hphi, hhs, hz, hc⟩
 
 omit [XHost] in
 theorem initAt_memos {M : LMap} {st : Store} {inl : Nat} (e : Bool) (sl : Slot) (key : Handle) :
@@ -273,7 +274,7 @@ theorem initAt_maxNatSize {M : LMap} {st : Store} {inl : Nat} :
 
 omit [XHost] in
 theorem keptMore_initAt {M : LMap} {fe : EnvV} {k : ConLecheX86.F2.Prove.View.KeptW} {st : Store} {inl : Nat}
-    {env : Env} {pb xb xl : BitVec 64}
+    {env : Env} {pb xb xl ab hb : BitVec 64}
     (hwb : k.wb.toNat + 8 * ConLecheX86.Prove.Walk.aWords ≤ 2 ^ 64)
     (hlsp : k.lsp.length = ConLecheX86.Model.Layout.C_LIMB / 8)
     (hbools : ∃ nil : Handle, st.node? nil = some (.ls []) ∧
@@ -282,22 +283,24 @@ theorem keptMore_initAt {M : LMap} {fe : EnvV} {k : ConLecheX86.F2.Prove.View.Ke
     (hdecl : ∀ h, st.declOf h = 0)
     (hnat : st.natRes = false) (hstr : st.strRes = (false, false))
     (hlr : k.lr.toNat % 2 ^ 8 = 0)
-    (hok : EnvOK st fe.base env) (hwk : WkOK st fe.wk)
+    (hctx : st.ctx = []) (hok : EnvOK st fe.base env) (hwk : WkOK st fe.wk)
     (hres : ConLecheX86.Model.Store.ResOK env st)
     (hmz : k.mem.ws = List.replicate k.mem.ws.length 0) (hmz2 : k.mem.ws2 = List.replicate k.mem.ws2.length 0)
     (hmz3 : k.mem.ws3 = List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0)
-    (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom k.mem) (hmf : k.mem.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl)
-    (hpb : pb.toNat + 8 * ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS < 2 ^ 64) (hxr : xl.toNat - xb.toNat = M.cXstk) :
+    (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom k.mem) (hmf : k.mem.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl ab hb)
+    (hpb : pb.toNat + 8 * ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS < 2 ^ 64) (hab : ab.toNat + 33554432 < 2 ^ 64) (hxr : xl.toNat - xb.toNat = M.cXstk) :
     ConLecheX86.F2.Prove.View.KeptMore fe k (initAt M st inl) :=
-  ConLecheX86.F2.Prove.View.keptMore_entry (env := env) (fun e sl key => initAt_memos e sl key)
+  ConLecheX86.F2.Prove.View.keptMore_entry (env := env) (fun e sl key => initAt_memos e sl key) (fun p => by simp only [RState.getW, initAt, ConLecheX86.Prove.View.empty_xrec]; rfl)
     (fun u => initAt_lsimp u) (fun h => initAt_constTy h) (fun h => initAt_constVal h)
-    (fun key => initAt_ruleBody key) hwb hlsp initAt_maxNatSize hbools hdecl hnat hstr hlr hok hwk hres
+    (fun key => initAt_ruleBody key) hwb hlsp initAt_maxNatSize hbools hdecl hnat hstr hlr hctx hok hwk hres
     ⟨⟨ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.replicate hmz hmz2 hmz3 hmg, by
       rw [hmz2]
       exact ConLecheX86.F2.Prove.Kept.MemoTable.LrInv.zero _ _⟩, by
       rw [hmf]
-      exact ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.entry hpb _ _
-        (by rw [hxr]; exact ConLecheX86.F2.Prove.F0.LayoutMap.initAt_hm M st inl)⟩
+      exact ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.entry hpb hab _ _
+        (by rw [hxr]; exact ConLecheX86.F2.Prove.F0.LayoutMap.initAt_hm M st inl)
+        (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_strict M st inl) (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_opened M st inl)
+        (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_lows M st inl)⟩
 
 /-- **`WholeRep M L2` at the entry ghost with `KeptMore M` discharged**. -/
 theorem wholeRep_entry_of_store {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.ViewM.KeptOKWEntryM M)
@@ -305,7 +308,7 @@ theorem wholeRep_entry_of_store {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.
     {σ : ConLecheX86.F2.Prove.F9.IfaceWhole.St L2} {wk : Wk} {img : StoreImg2} {tv}
     {hs : List (BitVec 32)} {bt bf : BitVec 64} {lsp : List (BitVec 64)}
     {l : ConLecheX86.Prove.Kept.LImg} {li : ConLecheX86.Prove.F5.Read.LbvImg} {mi : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg} {env : Env}
-    {pb xb xl : BitVec 64}
+    {pb xb xl ab hb : BitVec 64}
     (hrs : σ.rs = initAt M st inl)
     (hfv : ConLecheX86.F2.Prove.F9.IfaceWhole.fvW σ = EnvV.ofT EnvT.empty wk)
     (hso : StoreImgOK2 st img) (htv : ConLecheX86.F2.Prove.View.wT.ok st img tv)
@@ -333,8 +336,8 @@ theorem wholeRep_entry_of_store {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.
     (hrw : (at' W M.rulet).toNat + 8 * (2 * 2 ^ (initAt M st inl).sideLog) < 2 ^ 64)
     (hqw : (at' W M.leqv).toNat + 8 * (2 * 2 ^ (initAt M st inl).sideLog) < 2 ^ 64)
     (hal : W.toNat % 8 = 0) (hall : l.base.toNat % 8 = 0) (halbv : li.base.toNat % 8 = 0)
-    (hlg1 : 3 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ≤ 31)
-    (hlg2 : 3 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ≤ 31)
+    (hlg1 : 4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ≤ 31)
+    (hlg2 : 4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ∧ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ≤ 31)
     (hlim1 : ConLecheX86.F2.Prove.F0.LayoutM.limOf (ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl) = L2.t1)
     (hlim2 : ConLecheX86.F2.Prove.F0.LayoutM.limOf (ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl) = L2.t2)
     (hal1 : (at' W M.t1m).toNat % 8 = 0) (hal2 : (at' W M.t2m).toNat % 8 = 0)
@@ -344,19 +347,20 @@ theorem wholeRep_entry_of_store {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.
       st.node? bt.toNat = some (.e (.const ((EnvV.ofT EnvT.empty wk).wk.get .boolTrueName) nil)) ∧
       st.node? bf.toNat = some (.e (.const ((EnvV.ofT EnvT.empty wk).wk.get .boolFalseName) nil)))
     (hnat : st.natRes = false) (hstr : st.strRes = (false, false))
-    (hok : EnvOK st (EnvV.ofT EnvT.empty wk).base env)
+    (hctx : st.ctx = []) (hok : EnvOK st (EnvV.ofT EnvT.empty wk).base env)
     (hres : ConLecheX86.Model.Store.ResOK env st)
     (hmz : mi.ws = List.replicate mi.ws.length 0) (hmz2 : mi.ws2 = List.replicate mi.ws2.length 0)
     (hmz3 : mi.ws3 = List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0)
-    (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom mi) (hmf : mi.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl)
-    (hpb : pb.toNat + 8 * ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS < 2 ^ 64) (hxsz : xl.toNat - xb.toNat = M.cXstk) :
+    (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom mi) (hmf : mi.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl ab hb)
+    (hpb : pb.toNat + 8 * ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS < 2 ^ 64) (hab : ab.toNat + 33554432 < 2 ^ 64) (hxsz : xl.toNat - xb.toNat = M.cXstk)
+    (hhb : hb.toNat + 8 * ConLecheX86.Hand.Kept.FrHome.HOME_WORDS < 2 ^ 64) :
     ConLecheX86.F2.Prove.View.WholeM.WholeRep M L2 (ConLecheX86.F2.Prove.F9.IfaceWhole.fvW σ)
       (wEntryM M W img tv hs st inl bt bf lsp l li mi) σ.rs :=
   wholeRep_entry hR hrs hfv hso htv hh hwk hdecl hflags hw2 hw3 hlsp hMis hwrap hwfit hxm hxr hpw
     hllg hlle hlLen hlwrap hlgen hlws hbl hbf hb0 hrw hqw hal hall halbv
-    hlg1 hlg2 hlim1 hlim2 hal1 hal2 hw1 hw2'
+    hlg1 hlg2 hlim1 hlim2 hal1 hal2 hw1 hw2' (by rw [hmf]; exact ConLecheX86.Hand.Kept.FrHome.entry_rel hhb) (by rw [hmf]; rfl)
     (ConLecheX86.F2.Prove.View.WholeM.keptMore_ofOld (ConLecheX86.Model.Layout.C_LIMB / 8)
-      (keptMore_initAt (env := env) hwfit List.length_replicate hbools hdecl hnat hstr rfl hok hwk hres hmz hmz2 hmz3 hmg hmf hpb hxsz)
+      (keptMore_initAt (env := env) hwfit List.length_replicate hbools hdecl hnat hstr rfl hctx hok hwk hres hmz hmz2 hmz3 hmg hmf hpb hab hxsz)
       hlsp)
 
 end ConLecheX86.F2.Compose.FrPostM

@@ -74,10 +74,7 @@ theorem internExprT_extTop : ∀ (e : Expr) {st st' : Store} {h : Handle},
   | .bvar i, st, st', h, hi => by
     simp only [internExprT] at hi
     exact intern_extTop hi
-  | .fvar i t, st, st', h, hi => by
-    simp only [internExprT, ConLecheX86.Link.obind_eq_some, Prod.exists] at hi
-    obtain ⟨a, st₁, h1, h2⟩ := hi
-    exact (internExprT_extTop t h1).trans (intern_extTop h2)
+  | .fvar i t, st, st', h, hi => by simp only [internExprT, reduceCtorEq] at hi
   | .sort u, st, st', h, hi => by
     simp only [internExprT, ConLecheX86.Link.obind_eq_some, Prod.exists] at hi
     obtain ⟨a, st₁, h1, h2⟩ := hi
@@ -118,20 +115,5 @@ theorem internExprT_extTop : ∀ (e : Expr) {st st' : Store} {h : Handle},
     simp only [internExprT, ConLecheX86.Link.obind_eq_some, Prod.exists] at hi
     obtain ⟨a, st₁, h1, b, st₂, h2, h3⟩ := hi
     exact ((internNameT_extTop n h1).trans (internExprT_extTop e h2)).trans (intern_extTop h3)
-
-/-- **A list of names** (the form `internCVT` and `internCapsT` call). -/
-theorem internNamesT_extTop {ns : List Name} {st st' : Store} {hs : List Handle}
-    (hi : internListT internNameT st ns = some (hs, st')) : ExtTop st st' :=
-  internListT_extTop (fun hi => internNameT_extTop _ hi) ns hi
-
-/-- **A list of levels.** -/
-theorem internLevelsT_extTop {us : List Level} {st st' : Store} {hs : List Handle}
-    (hi : internListT internLevelT st us = some (hs, st')) : ExtTop st st' :=
-  internListT_extTop (fun hi => internLevelT_extTop _ hi) us hi
-
-/-- **A list of terms.** -/
-theorem internExprsT_extTop {es : List Expr} {st st' : Store} {hs : List Handle}
-    (hi : internListT internExprT st es = some (hs, st')) : ExtTop st st' :=
-  internListT_extTop (fun hi => internExprT_extTop _ hi) es hi
 
 end ConLecheX86.Prove.F11.BelowKeep.PinnedX

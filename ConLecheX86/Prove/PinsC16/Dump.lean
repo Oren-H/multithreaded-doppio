@@ -2,17 +2,12 @@ import ConLecheX86.Prove.PinsC16.DumpLemmas
 import ConLecheX86.Prove.Pins.Lit
 import ConLecheX86.Prove.Store.GenMakers
 import ConLecheX86.Prove.Store.WordsAt
-import ConLecheX86Text.Pins1b
-import ConLecheX86Text.Checker3C16
 import X86WP.Rules.Window
 import Kraken.X64.Parser
 import ConLecheX86.Prove.Pins.Spec
-import ConLecheX86.Prove.Pins.OpSpec
 import ConLecheX86.Prove.Pins.Lines
 import ConLecheX86.Prove.Pins.StrSpec
 import ConLecheX86.Prove.Pins.Str
-import ConLecheX86.Prove.F1.Line
-import ConLecheX86.Prove.F1.ValBase
 import ConLecheX86.Prove.Store.BvarView
 import ConLecheX86.Prove.Store.AccGrow
 

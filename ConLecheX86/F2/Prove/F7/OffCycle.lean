@@ -45,8 +45,4 @@ def mkProjK (nd : Nat) : Contract (KArgs V ConLecheX86.Prove.F7.HNH) :=
 def inst1K (nd : Nat) : Contract (KArgs V ConLecheX86.Prove.F7.HHN) :=
   rmC V { regs := ConLecheX86.Prove.F7.HHN.regs, res := resH, need := nd } (fun x _ _ => Red.inst1F2 x.e x.v x.d) fuelTop
 
-/-- `abs1(rdi e, rsi d, rdx 0)`: `abs1H e d` (con-leche `abstract1`). -/
-def abs1K (nd : Nat) : Contract (KArgs V HD) :=
-  rmC V { regs := ConLecheX86.Prove.F7.HD.regs0, res := resH, need := nd } (fun x _ _ => abs1HF2 x.i x.d) fuelTop
-
 end ConLecheX86.F2.Prove.F7

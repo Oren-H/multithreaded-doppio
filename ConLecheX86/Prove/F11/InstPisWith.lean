@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F9.Words32RO
 import ConLecheX86.Prove.Store.StoreLemmas
-import AsmRead
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 

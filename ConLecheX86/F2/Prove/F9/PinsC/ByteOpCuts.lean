@@ -38,10 +38,10 @@ structure ByteFacts : Prop where
   wk : ∀ o, o < 3 → (WkN.byteOpNames.getD o default).name = byteOpNames.getD o .anonymous
 
 /-- The equations' area of the `o`-th operation in a store that the table's slots stand for. -/
-theorem ByteFacts.area (hB : ByteFacts) {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) {o : Nat}
+theorem ByteFacts.area (hB : ByteFacts) {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) (hc0 : st.ctx = []) {o : Nat}
     (ho : o < 3) : (byteOpEquations 0 (byteOpNames.getD o .anonymous)).length ≤ 7 ∧
       EqnAreaS st hs (eqnBase (7 + o)) (byteOpEquations 0 (byteOpNames.getD o .anonymous)) := by
-  obtain ⟨h7, hc, hd⟩ := dec_eqnArea h (hB.eqn o ho)
+  obtain ⟨h7, hc, hd⟩ := dec_eqnArea h hc0 (hB.eqn o ho)
   refine ⟨h7, hc, fun e he => ?_⟩
   generalize byteOpEquations 0 (byteOpNames.getD o .anonymous) = L at hc hd he ⊢
   have hq : L[e]? = some (L.getD e (default, default)) := by

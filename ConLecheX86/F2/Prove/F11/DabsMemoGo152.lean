@@ -1,4 +1,4 @@
-import ConLecheX86.F2.Prove.F11.DabsGo152
+import ConLecheX86.F2.Prove.F11.DabsGo152Cuts
 import ConLecheX86.Prove.F11.DabsTac
 import ConLecheX86.F2.Prove.F11.Code.IbTargetAbs
 import ConLecheX86.F2.Prove.F11.DabsSpec

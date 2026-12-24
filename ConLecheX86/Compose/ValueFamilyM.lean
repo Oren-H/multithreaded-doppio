@@ -1,4 +1,12 @@
-import ConLecheX86.Compose.ValueViewsM
+import ConLecheX86.Compose.Views
+import ConLecheX86.Compose.OuterCap
+import ConLecheX86.Compose.OuterF11
+import ConLecheX86.Prove.F0.LayoutMap
+import ConLecheX86.Compose.ValuePrelude
+import ConLecheX86.Prove.View.WholeLaws
+import ConLecheX86.Prove.F1.Lines
+import ConLecheX86.Prove.F9.ClPartsELM
+import ConLecheX86.Prove.F9.IfaceWholeM
 import ConLecheX86.Prove.F9.TopModelM3
 
 open Kraken.X64
@@ -29,26 +37,8 @@ layout returns from). -/
 def mapAtOf (a : CallArgs) : MapAt :=
   if h : ElOK a then ⟨mapOf a, Lof a, mapOf_is h⟩ else mapAtFull
 
-theorem mapAtOf_ok {a : CallArgs} (h : ElOK a) : mapAtOf a = ⟨mapOf a, Lof a, mapOf_is h⟩ := dif_pos h
-
-/-- At a call the capped layout returns from, its map is the call's map. -/
-theorem mapAtOf_M {a : CallArgs} (h : ElOK a) : (mapAtOf a).M = mapOf a := by rw [mapAtOf_ok h]
-
 /-! ## The interface family -/
 
-/-- **The interface at a call**: `imAt` at the map the call is read at. -/
-noncomputable def IM [XHost] (a : CallArgs) : ConLecheX86.Prove.F9.Decl.Iface :=
-  imAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is
-
 /-! ## The model family -/
-
-/-- The parse's room at a call: the arena limit of the map it is read at; a store capacity at every call. -/
-theorem capAt_range (a : CallArgs) : 1 ≤ (mapAtOf a).M.arenaLimit ∧ (mapAtOf a).M.arenaLimit ≤ 2 ^ 32 :=
-  (mapAtOf a).is.limit_range
-
-/-- **The model at a call** (`PartsC.M`'s shape): `topModelM3` at `IM a`. -/
-noncomputable def MM [XHost] (a : CallArgs) : ConLecheX86.Prove.F9.Top.TopModel :=
-  ConLecheX86.Prove.F9.Top.topModelM3 (IM a) rfl ConLecheX86.Prove.F1.Lines.rdSpec_sound (capAt_range a).1
-    (capAt_range a).2
 
 end ConLecheX86.Compose.ValueM

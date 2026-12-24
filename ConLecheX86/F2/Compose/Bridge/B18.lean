@@ -2,8 +2,6 @@ import ConLecheX86.Compose.Bridge.B18
 import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.F2.Prove.F11.TierCall
 import ConLecheX86.Prove.F11.RuleBinds
-import ConLecheX86.Compose.CutTieC3
-import ConLecheX86.F2.Tie
 import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Prove.F11.Tier
@@ -165,19 +163,5 @@ theorem rb_meets_codeI {k : Nat} (hk : XInfixAt RuleBinds.code k) (nd ns : Nat) 
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T nd x R ra t).runs_label (fun | .entry => r_entry T hk nd ns hnd hsl x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`ib_rule_binds` meets `ruleBindsIC T nd` (THE RESULT).** The code the reader reads from the pinned text of
-`ib_rule_binds`, placed anywhere in any host program, meets `ruleBindsIC T nd` for every
-tier view `T` and every stack need `nd` with `16 + ns ≤ nd`, whenever the code at `ib_strip_lams_body` meets
-`stripLamsBodyIC T ns`: M4b's `ruleBinds rP r` returns `()` on the state the callee left (its image, fuel word and
-room top), or the call ends at a give-up (`cl_reject` for the model's failure, or the callee's). -/
-theorem ib_rule_binds_meetsI {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_rule_binds k)
-    (nd ns : Nat) (hnd : 16 + ns ≤ nd)
-    (hsl : (stripLamsBodyIC T ns).Meets 0 (Kraken.Labels.label! "ib_strip_lams_body")) :
-    (ruleBindsIC T nd).Meets 0 (Kraken.Labels.label! "ib_rule_binds") :=
-  rb_meets_codeI T (k := k) (by
-    rw [RuleBinds.code_eq_text, ← ConLecheX86.Compose.CutTieC3.F11G4_1_ib_rule_binds_c3,
-      ← ConLecheX86.F2.Tie.Checker5_ib_rule_binds_f2]
-    exact hk) nd ns hnd hsl
 
 end ConLecheX86.F2.Compose.Bridge.B18

@@ -51,6 +51,7 @@ theorem kDeclKeep_coreLook (fe : EnvV) (lim : Option Nat) (t : H) : KDeclKeep (c
     · refine kDeclKeep_bind (kDeclKeep_linkC fe _) (fun o => ?_)
       split <;> exact kDeclKeep_pure _
     · exact kDeclKeep_pure _
+    · exact kDeclKeep_pure _
   · exact kDeclKeep_pure _
 
 theorem kDeclKeep_rawBodyH (fe : EnvV) (n e : H) (args : List H) : KDeclKeep (rawBodyH fe n e args) := by

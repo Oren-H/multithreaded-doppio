@@ -33,11 +33,6 @@ theorem StoreAcc.of_geom {B S : BitVec 64} {img img' : StoreImg} (h : StoreAcc B
   · simp only [HotImg.n, b1, b2]; exact h4
   · simp only [HotImg.n, c1, c2]; exact h5
 
-/-- The facts of the image with other arena words (same length, same tables). -/
-theorem StoreAcc.of_ws {B S : BitVec 64} {img : StoreImg} (h : StoreAcc B S img) (ws : List (BitVec 64))
-    (top : Nat) (hlen : ws.length = img.ws.length) : StoreAcc B S { img with ws := ws, top := top } :=
-  h.of_geom hlen ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-
 theorem BvarAcc.put {bv : BvarImg} (h : BvarAcc bv) (i x : Nat) : BvarAcc (bv.put i x) := h
 
 /-- The pieces of `StoreAcc`, in the form the stepper looks for (a fact of the context per region). -/

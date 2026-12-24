@@ -18,21 +18,9 @@ theorem kExtKeep_of_dkx {α : Type} {c : RM α}
     (h : Levels.DKX RState.store c) : KExtKeep c :=
   fun s s' a hr => h s a s' hr
 
-/-- M3k's level simplification (`simplifyLH`). -/
-theorem kExtKeep_simplifyLH (u : Handle) : KExtKeep (simplifyLH u) :=
-  kExtKeep_of_dkx (Levels.simplifyLH_dkX u)
-
-/-- M3k's level comparison (`leqCoreLH`). -/
-theorem kExtKeep_leqCoreLH (n : Nat) (l r : Handle) (d : Int) : KExtKeep (leqCoreLH n l r d) :=
-  kExtKeep_of_dkx (Levels.leq_dkX n l r d)
-
 /-- M3k's level equivalence (`isEquivLH`). -/
 theorem kExtKeep_isEquivLH (u v : Handle) : KExtKeep (isEquivLH u v) :=
   kExtKeep_of_dkx (Levels.isEquivLH_dkX u v)
-
-/-- M3k's level substitution (`substSimpLH`). -/
-theorem kExtKeep_substSimpLH (p z u : Handle) : KExtKeep (substSimpLH p z u) :=
-  kExtKeep_of_dkx (Levels.substSimpLH_dkX p z u)
 
 theorem kExtKeep_foldrM {α β : Type} {f : α → β → RM β} (hf : ∀ a b, KExtKeep (f a b)) :
     ∀ (l : List α) (b : β), KExtKeep (l.foldrM f b) := by
@@ -101,11 +89,6 @@ theorem kExtKeep_Red_byteLitH (fe : EnvV) : KExtKeep (Red.byteLitH fe) :=
 theorem kStateSame_Red_appArgsArr (h : Handle) : KStateSame (Red.appArgsArr h) := by
   unfold Red.appArgsArr
   exact kStateSame_bind (kStateSame_Red_appArgs h) (fun _ => kStateSame_pure _)
-
-/-- `Red.isStuckHead`: a read and a test on the node. -/
-theorem kStateSame_Red_isStuckHead (h : Handle) : KStateSame (Red.isStuckHead h) := by
-  unfold Red.isStuckHead
-  exact kStateSame_bind (kStateSame_Red_view h) (fun _ => kStateSame_pure _)
 
 /-- `Red.strOf`: a read. -/
 theorem kStateSame_Red_strOf (sh : Handle) : KStateSame (Red.strOf sh) :=

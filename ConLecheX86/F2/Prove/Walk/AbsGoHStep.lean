@@ -19,11 +19,7 @@ theorem AbsP.mono {d k : Nat} {st st' : Store} (hwf : st.WF) (hx : Ext st st') (
   fun e c he hc hk => StableW.mono (awr_facts d k) (h e c he hc hk) hwf hx hwf'
 
 /-- `Grow2` composes. -/
-theorem grow_tr {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := by
-  obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h1.tabs
-  obtain ⟨b1, b2, b3, b4, b5, b6⟩ := h2.tabs
-  exact ⟨h2.len.trans h1.len, fun j hj => (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj),
-    Nat.le_trans h1.top h2.top, ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩⟩
+theorem grow_tr {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 /-- The ghost values of a recursive visit made from the ghost state `ls`. -/
 def AbsArgs.sub {V : Tables2} (x : AbsArgs V) (ls : LS V) : AbsArgs V :=

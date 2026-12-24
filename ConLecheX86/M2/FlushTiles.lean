@@ -23,7 +23,6 @@ theorem TiledTo.of_grows {st st' : Store} {PT : Nat} (hg : Grows st st') (hT : s
     st'.TiledTo PT :=
   TiledTo.of_ext hg.ext hT
 
-/-- At H2: a packed store is tiled up to its top. -/
 theorem TiledTo.of_packed {st : Store} (hp : st.Packed) : st.TiledTo st.top := hp
 
 /-- Under `WF`, no node below `PT` crosses `PT`. -/

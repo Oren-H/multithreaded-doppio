@@ -3,6 +3,7 @@ import ConLecheX86.F2.Prove.F5.HasLooseBVar2
 import ConLecheX86.F2.Prove.F5.HasLooseBVarK
 import ConLecheX86.F2.Prove.F5.HasLooseBVarKF11
 import ConLecheX86.F2.Prove.F11.KCallees
+import ConLecheX86.F2.Prove.F5.HasLooseBVar2Text
 
 open Kraken.X64
 

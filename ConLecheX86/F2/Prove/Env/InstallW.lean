@@ -1,4 +1,3 @@
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.InstallCv
 import ConLecheX86.Prove.Env.InstallW
 
@@ -19,11 +18,6 @@ open ConLecheX86.Prove.Exit (GiveUp GiveUpAt)
 open ConLecheX86.Prove.Store (pack)
 
 namespace ConLecheX86.F2.Prove.Env.InstallW
-
-theorem codeAx_eq_text : codeAx = ConLecheX86.Text.F2.fn.env_install_axiom := by rfl
-theorem codeThm_eq_text : codeThm = ConLecheX86.Text.F2.fn.env_install_thm := by rfl
-theorem codeOp_eq_text : codeOp = ConLecheX86.Text.F2.fn.env_install_opaque := by rfl
-theorem codeDefn_eq_text : codeDefn = ConLecheX86.Text.F2.fn.env_install_defn := by rfl
 
 /-! ## The ghost values and the contract -/
 
@@ -74,12 +68,13 @@ def wC (K : Kind) : Contract Args where
   post x t _ := postW K x t
   res x _ s := s.regs.rax.toBitVec = top x.cv ∧ size x.cv ≤ x.cv.fr.length
   ends _ t a s := GiveUpAt t a s
-  acc x t := WrOK t.regs.r15.toBitVec (4 * x.cv.us.length) ∧
+  acc x t := RdOK t.regs.r15.toBitVec (4 * x.cv.us.length) ∧
     RdOK (t.regs.r14.toBitVec + 8192#64) (4 * x.cv.hs.length) ∧
     WrOK (t.regs.r14.toBitVec + 704#64) 8 ∧ RdOK (t.regs.r14.toBitVec + 1248#64) 8 ∧
     WrOK (t.regs.r14.toBitVec + 1256#64) 8 ∧ RdOK (t.regs.r14.toBitVec + 1264#64) 8 ∧
     WrOK (top x.cv) (8 * x.cv.fr.length) ∧ RdOK (t.regs.r14.toBitVec + 1112#64) 8 ∧
-    RdOK x.bb (8 * x.bw.length) ∧ RdOK t.regs.rdi.toBitVec (8 * x.rw.length)
+    RdOK x.bb (8 * x.bw.length) ∧ RdOK t.regs.rdi.toBitVec (8 * x.rw.length) ∧
+    WrOK (t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * x.cv.n + 16)) 4
 
 theorem wC_pre (K : Kind) (x : Args) (u : MachineData) : (wC K).pre x u = preW x u := rfl
 
@@ -97,11 +92,11 @@ def cuts (K : Kind) (l : String) (x : Args) (R : SepProp) (ra : Int64) (t : Mach
 theorem acc_of_base {K : Kind} {x : Args} {t s : MachineData} (hb : Base t s) (h : (wC K).acc x s) :
     (wC K).acc x t := by
   obtain ⟨_, ⟨_, _, _, _, h14, h15⟩, _, _, _, _, hdi⟩ := hb
-  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10⟩ := h
-  rw [h15] at a1
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11⟩ := h
+  rw [h15] at a1 a11
   rw [h14] at a2 a3 a4 a5 a6 a8
   rw [hdi] at a10
-  exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10⟩
+  exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11⟩
 
 omit [XHost] in
 /-- BLOCK's words split at the lps list: the words before it, and the list as u32 cells. -/
@@ -127,7 +122,7 @@ theorem exit_cv (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) {
     (hT : ∀ st, (wC K).Outcome 0 x R ra t st → T st) :
     X86WP.ExitS (fun a s' => X86WP.Runs a s' T) (Kraken.Labels.label! "env_install_cv") u M := by
   obtain ⟨hl4, hn, hls, hoff, hbb, hnw, hhs, hS, hcl, hgeo, het⟩ := hargs
-  obtain ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrBB, hrBW, hrR⟩ := hacc
+  obtain ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrBB, hrBW, hrR, hwN⟩ := hacc
   have hsv := hsaved
   obtain ⟨a1, a2, a3, a4, a5, a6⟩ := hsv
   have hlsl : x.cv.ls.length = 2 * (x.bw.length - off x) := by rw [hls, length_halves, List.length_drop]
@@ -140,7 +135,7 @@ theorem exit_cv (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) {
       (t.regs.rdi.toBitVec ↦₆₄* x.rw) ∗ R) (by decide) ?_ hal hdf
     ⟨hdi, hn32, hnw, hhs, hS, hcl, hgeo, het, by omega⟩
     ⟨by rw [a6]; exact hwB, by rw [a5]; exact hrH, by rw [a5]; exact hwL, by rw [a5]; exact hrEB,
-      by rw [a5]; exact hwET, by rw [a5]; exact hrEL, hwF, hrL⟩ hstk ?_
+      by rw [a5]; exact hwET, by rw [a5]; exact hrEL, hwF, hrL, by rw [a6]; exact hwN⟩ hstk ?_
   · intro m hm
     have h := hmem m hm
     unfold preW at h
@@ -186,7 +181,7 @@ theorem r_ax {k : Nat} (hk : XInfixAt codeAx k) (hcv : envCvC.Meets 0 (Kraken.La
   have hacc' := acc_of_base hb hacc
   have hargs' := hargs
   obtain ⟨hl4, hn, hls, hoff, hbb, hnw, hhs, hS, hcl, hgeo, het⟩ := hargs'
-  obtain ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrBB, hrBW, hrR⟩ := hacc
+  obtain ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrBB, hrBW, hrR, hwN⟩ := hacc
   have hb' := hb
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hstk, hdi'⟩ := hb'
   have h14 := hsaved.2.2.2.2.1
@@ -208,7 +203,7 @@ theorem r_thm {k : Nat} (hk : XInfixAt codeThm k) (hcv : envCvC.Meets 0 (Kraken.
   have hacc' := acc_of_base hb hacc
   have hargs' := hargs
   obtain ⟨hl4, hn, hls, hoff, hbb, hnw, hhs, hS, hcl, hgeo, het⟩ := hargs'
-  obtain ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrBB, hrBW, hrR⟩ := hacc
+  obtain ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrBB, hrBW, hrR, hwN⟩ := hacc
   have hb' := hb
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hstk, hdi'⟩ := hb'
   have h14 := hsaved.2.2.2.2.1
@@ -230,7 +225,7 @@ theorem r_op {k : Nat} (hk : XInfixAt codeOp k) (hcv : envCvC.Meets 0 (Kraken.La
   have hacc' := acc_of_base hb hacc
   have hargs' := hargs
   obtain ⟨hl4, hn, hls, hoff, hbb, hnw, hhs, hS, hcl, hgeo, het⟩ := hargs'
-  obtain ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrBB, hrBW, hrR⟩ := hacc
+  obtain ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrBB, hrBW, hrR, hwN⟩ := hacc
   have hb' := hb
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hstk, hdi'⟩ := hb'
   have h14 := hsaved.2.2.2.2.1
@@ -252,7 +247,7 @@ theorem r_defn {k : Nat} (hk : XInfixAt codeDefn k) (hcv : envCvC.Meets 0 (Krake
   have hacc' := acc_of_base hb hacc
   have hargs' := hargs
   obtain ⟨hl4, hn, hls, hoff, hbb, hnw, hhs, hS, hcl, hgeo, het⟩ := hargs'
-  obtain ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrBB, hrBW, hrR⟩ := hacc
+  obtain ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrBB, hrBW, hrR, hwN⟩ := hacc
   have hb' := hb
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hstk, hdi'⟩ := hb'
   have h14 := hsaved.2.2.2.2.1
@@ -302,25 +297,5 @@ theorem env_install_defn_meets_code {k : Nat} (hk : XInfixAt codeDefn k)
   exact (cuts kDefn "env_install_defn" x R ra t).runs_label (fun | .entry => r_defn hk hcv x R ra t) .entry rfl
     ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hstk, rfl⟩, hargs, hacc,
       hstk.ret (by decide)⟩ hmem
-
-theorem env_install_axiom_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_axiom k)
-    (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
-    (wC kAx).Meets 0 (Kraken.Labels.label! "env_install_axiom") :=
-  env_install_axiom_meets_code (codeAx_eq_text ▸ hk) hcv
-
-theorem env_install_thm_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_thm k)
-    (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
-    (wC kThm).Meets 0 (Kraken.Labels.label! "env_install_thm") :=
-  env_install_thm_meets_code (codeThm_eq_text ▸ hk) hcv
-
-theorem env_install_opaque_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_opaque k)
-    (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
-    (wC kAx).Meets 0 (Kraken.Labels.label! "env_install_opaque") :=
-  env_install_opaque_meets_code (codeOp_eq_text ▸ hk) hcv
-
-theorem env_install_defn_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_defn k)
-    (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
-    (wC kDefn).Meets 0 (Kraken.Labels.label! "env_install_defn") :=
-  env_install_defn_meets_code (codeDefn_eq_text ▸ hk) hcv
 
 end ConLecheX86.F2.Prove.Env.InstallW

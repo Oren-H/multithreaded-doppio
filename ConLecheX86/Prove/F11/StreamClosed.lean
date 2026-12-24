@@ -1,4 +1,3 @@
-import ConLecheX86Text.F11Stream1
 import ConLecheX86.Prove.F5.ReadC
 import ConLecheX86.M4b.StreamRecs
 import ConLecheX86.Prove.F11.WalkPure
@@ -261,7 +260,7 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
     rw [looseBVarInS]
     split
     · simp [Expr.bvarBound]
-    · obtain ⟨ty, hv, -, -⟩ := ConLecheX86.Link.decodeE_fvar_inv hd
+    · obtain ⟨_, ty, -, hv, -, -⟩ := ConLecheX86.Link.decodeE_fvar_inv hd
       rw [hv]; simp [Expr.bvarBound]
   | sort u =>
     intro h d hd

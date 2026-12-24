@@ -14,9 +14,7 @@ open ConLecheX86.F2.Prove.F7.DefeqC
 
 namespace ConLecheX86.F2.Prove.F7.V13.BodyM
 open_if_ns ConLecheX86.Prove
-open ConLecheX86.F2.Prove.F7.DefeqBody (t1T t2T hitA hitB secT body_t1 body_sec t1_none t1_some t2_none t2_some sec_t2 sec_lazy
-  hitA_true hitA_false hitA_none hitB_true hitB_false hitB_none fv_true2 fv_false2 tower_ne tower_eq on_none on_some ob_none
-  eq32 ne32 sub40_add sub40_lits add40_lits MidPre MidMem mid_ret)
+open ConLecheX86.F2.Prove.F7.DefeqBody (t1T t2T hitA hitB secT body_t1 body_sec t1_none t1_some t2_none t2_some sec_t2 sec_lazy hitA_true hitA_false hitA_none hitB_true hitB_false hitB_none fv_true2 fv_false2 tower_ne tower_eq on_none on_some ob_none eq32 ne32 sub40_add add40_lits MidPre MidMem mid_ret)
 
 section Model
 variable {e : Bool} {k : KnotH} {fe : EnvV} {PI : Nat → H → H → RM Bool} {LDS : Nat → H → H → RM DeltaStepH} {LR : Nat → H → H → RM LazyResH}
@@ -126,8 +124,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat)
   obtain ⟨h14, h15, ⟨⟨hdi, hsi, hdx, hla, hlb⟩, hab⟩, hrep, hφn, hφt, hlim, hneed⟩ := hargs
   obtain ⟨hacc, -, harea⟩ := hacc0
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc.1.1
-  have hB : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
-  have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := RdOK.of_wr hB
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hB
   obtain ⟨nva, hnva⟩ := Option.isSome_iff_exists.mp hla
   obtain ⟨nvb, hnvb⟩ := Option.isSome_iff_exists.mp hlb
   have hwa := viewE_span hrep.1 hnva

@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F7.FindStable
 import ConLecheX86.Hand.Prove.F7.ProjLazyBase
 import ConLecheX86.F2.Prove.F7.KSpine
 import ConLecheX86.F2.Prove.F7.SpineWalk
@@ -205,7 +206,7 @@ theorem kh_walk_at {k : Nat} (hk : XInfixAt codePL k) :
     ∃ k', XInfixAt (headK "proj_lazy__kh_l" "proj_lazy__khead" .rdi) k' := by
   have e : codePL = (p0 ++ p0p ++ p1o ++ p1 ++ p1w ++ p1k ++ p2 ++ p3 ++ p3k ++ p3c ++ p4 ++ p4l ++ p5) ++
       (headCode "proj_lazy__kh_l" .rdi ++ (endCode "proj_lazy__khead" ++ p6.tail)) ++
-      (p7 ++ p7f ++ p7k ++ p8 ++ p8w ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l) := by
+      (p7 ++ p7o ++ p7f ++ p7k ++ p8 ++ p8w ++ p8x ++ p8o ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l) := by
     simp only [codePL, List.append_assoc]; rfl
   rw [e] at hk
   exact ⟨_, headK_of hk.append_left.append_right⟩
@@ -260,12 +261,17 @@ theorem pb_ofNat {r : BitVec 64} {a : Nat} (hr : r.toNat = a) : r = BitVec.ofNat
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ofNat, ← hr, Nat.mod_eq_of_lt r.isLt]
 
-omit [XHost] in
-/-- The head constant in `rbp` is one of the grown store. -/
-theorem HdK.ext {σ σ' : RState} {hh : Nat} {s s' : MachineData} (h : HdK σ hh s) (hext : σ.store.Ext σ'.store)
-    (hbp : s'.regs.rbp = s.regs.rbp) : HdK σ' hh s' := by
-  obtain ⟨h1, c, us, h2⟩ := h
-  exact ⟨by rw [hbp]; exact h1, c, us, ConLecheX86.Prove.F7.WhnfCore.R5Aux.viewE_ext hext h2⟩
+/-- The head constant in `rbp` is one of the grown store, and still a definition with that many levels. -/
+theorem HdK.ext {fe : EnvV} {y y' : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)} {σ σ' : RState} {hh : Nat} {s s' : MachineData} (h : HdK fe σ hh s)
+    (hrep : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) fe y σ) (hrep' : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) fe y' σ')
+    (hext : σ.store.Ext σ'.store) (hbp : s'.regs.rbp = s.regs.rbp) : HdK fe σ' hh s' := by
+  obtain ⟨h1, c, us, h2, cv, v, r, h3, h4⟩ := h
+  refine ⟨by rw [hbp]; exact h1, c, us, ConLecheX86.Prove.F7.WhnfCore.R5Aux.viewE_ext hext h2, cv, v, r, ?_, ?_⟩
+  · rw [ConLecheX86.F2.Prove.Env.findV_stable hrep.2.2.1.rep hrep'.2.2.1.rep c]; exact h3
+  · unfold Store.lsLen? at h4 ⊢
+    cases hv : σ.store.viewLs? us with
+    | none => rw [hv] at h4; cases h4
+    | some vs => rw [hv] at h4; rw [hext.viewLs? hv]; exact h4
 
 /-- `Base` after a call that keeps `rsp`, the callee-saved registers and clears DF: the new image, state and fuel
 the call left. -/
@@ -340,7 +346,7 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
   have hok := hrep.1
   have hacc1 := hacc.1.of_geom hgeo
   have hRd : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hacc1.1.2.1
+    rw [h15]; exact hacc1.1.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨htag, hfl, h2t, hend, h32⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hv
   have hup := Node.units_pos (Node.e v)
@@ -445,7 +451,7 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
   obtain ⟨hsp, hdf, hkept, hr14, hr15, hbx, hal, hlim, hargs, hacc, hrep, hgeo, hext, hφ1, hpk⟩ := hB
   have hargs0 := hargs
   obtain ⟨h14t, h15t, hregs, hrep0, hφf, hφt, hlolim, hneed⟩ := hargs
-  obtain ⟨hpe, hsn, hi, hd, hsnd, hpel⟩ := hregs
+  obtain ⟨hpe, hsn, hi, hd, hsnd, hpel, -⟩ := hregs
   have hacc0 := hacc
   obtain ⟨haccK, -, harea⟩ := hacc
   replace harea : StackArea x.lo t.regs.rsp.toBitVec := harea
@@ -455,12 +461,12 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
   have hok := hrep.1
   have hacc1 := haccK.of_geom hgeo
   have hRd : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hacc1.1.2.1
+    rw [h15]; exact hacc1.1.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨htag, hfl, h2b, hend, hb32⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hv
   have hup := Node.units_pos (Node.e v)
   have hdi' : s.regs.rdi.toBitVec.toNat < g.x1.img.us.length := by omega
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsr := s.regs.rsp.toBitVec.isLt
   have hspN : s.regs.rsp.toBitVec.toNat + 72 = t.regs.rsp.toBitVec.toNat := by
@@ -516,7 +522,7 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
       have hacc2 := hacc1.of_geom hgeom'
       have hlen' : x'.img.us.length = g.x1.img.us.length := hgeom'.1.1
       have hRd' : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := by
-        rw [h15]; exact RdOK.of_wr hacc2.1.2.1
+        rw [h15]; exact hacc2.1.2.1
       have hdi2 : s.regs.rdi.toBitVec.toNat < x'.img.us.length := by omega
       have hlive' : LiveE σ'.store b := ConLecheX86.Prove.F7.LiveE.ext hext' hlive
       have hv' : σ'.store.viewE? b = some v := ConLecheX86.Prove.F7.WhnfCore.R5Aux.viewE_ext hext' hv
@@ -568,7 +574,7 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
         have hh0 : h0 = b := by rw [hfnb] at hfn0; exact (Option.some.inj hfn0).symm
         subst hh0
         xcut (.khead ⟨x', σ', φ'⟩ hh na h0 f' h0)
-        · exact ⟨pb_base_step W K L hB0 x' σ' φ' rfl rfl rfl rfl rfl hrep' hgeom' hext' hφ' hpk', hHd.ext hext' rfl, h12, hr13, hdi,
+        · exact ⟨pb_base_step W K L hB0 x' σ' φ' rfl rfl rfl rfl rfl hrep' hgeom' hext' hφ' hpk', hHd.ext W hrep hrep' hext' rfl, h12, hr13, hdi,
             pb_appFnS_self hv' hna, ⟨kk, us, ConLecheX86.Prove.F7.WhnfCore.R5Aux.viewE_ext hext' hc0⟩, hlf,
             ConLecheX86.Prove.F7.LiveE.ext hext' hlive, hnum',
             fun r σ'' h2 => htie r σ'' ((pb_plBody_some hv hns hres).trans h2)⟩
@@ -606,7 +612,7 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
           have hh' : h' = h0 := by rw [hfn0'] at hfn'; exact (Option.some.inj hfn').symm
           subst hh'
           xcut (.khead ⟨x', σ', φ'⟩ hh na b f' h')
-          · exact ⟨pb_base_step W K L hB0 x' σ' φ' rfl rfl rfl rfl rfl hrep' hgeom' hext' hφ' hpk', hHd.ext hext' rfl, h12, hr13,
+          · exact ⟨pb_base_step W K L hB0 x' σ' φ' rfl rfl rfl rfl rfl hrep' hgeom' hext' hφ' hpk', hHd.ext W hrep hrep' hext' rfl, h12, hr13,
               hvhN, hfn', ⟨kk, us, hc0'⟩, hlf, ConLecheX86.Prove.F7.LiveE.ext hext' hlive, hnum',
               fun r σ'' h2 => htie r σ'' ((pb_plBody_some hv hns hres).trans h2)⟩
           · simp only [Mem, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]

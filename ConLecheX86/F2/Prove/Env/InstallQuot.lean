@@ -10,7 +10,6 @@ import ConLecheX86.Prove.Env.Laid
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.Prove.F1.DeclView
 import ConLecheX86.Prove.F0.GiveUp
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.GateKeep
 import ConLecheX86.F2.Prove.Env.PushLemmas
@@ -36,8 +35,6 @@ open_if_ns ConLecheX86.Prove.Env.InstallQuot
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Env ConLecheX86.Prove.Env.InstallQuot
 
 open ConLecheX86.Prove.Env.QuotAt
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.env_install_quot := by rfl
 
 /-! ## The ghost values and the cells -/
 
@@ -125,7 +122,7 @@ variable [XHost]
 
 /-- The access facts: the store's (arena, state block, hot tables), the other tables', ENV's, DECL's, the H area. -/
 def AccOK (V : Tables2) (x : Args V) (B S : BitVec 64) : Prop :=
-  StoreAcc2 B S x.img ∧ V.acc S x.vi ∧ EnvAcc x.e ∧ F1.Decl.DeclAcc S x.d ∧ RdOK (S + 8192#64) (4 * x.hs.length)
+  StoreAcc2 B S x.img ∧ V.acc S x.vi ∧ EnvAcc x.e ∧ F1.Decl.DeclRd S x.d ∧ RdOK (S + 8192#64) (4 * x.hs.length)
 
 /-- **The contract of `env_install_quot`** (System V; it calls the makers `st_mk_lparam`, `st_mk_bvar`, `st_mk_app`,
 `st_mk_lam` and tail-jumps to `env_install_cv` or `env_lit_res`). -/

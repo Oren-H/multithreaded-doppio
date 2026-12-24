@@ -28,9 +28,9 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .arena q) (hvsl : x.L.vs = .arena q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -38,7 +38,7 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -69,7 +69,7 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -115,7 +115,7 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -153,7 +153,7 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -171,7 +171,7 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -192,9 +192,9 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .arena q) (hvsl : x.L.vs = .ext q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -202,7 +202,7 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -233,7 +233,7 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -279,7 +279,7 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -317,7 +317,7 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -335,7 +335,7 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -357,9 +357,9 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .arena q) (hvsl : x.L.vs = .ro va vws q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -367,7 +367,7 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -398,7 +398,7 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -444,7 +444,7 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -482,7 +482,7 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -500,7 +500,7 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -522,9 +522,9 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .arena q) (hvsl : x.L.vs = .buf va vcs) :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -532,7 +532,7 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -563,7 +563,7 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -609,7 +609,7 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -647,7 +647,7 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -665,7 +665,7 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -686,9 +686,9 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .ext q) (hvsl : x.L.vs = .arena q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -696,7 +696,7 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -727,7 +727,7 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -773,7 +773,7 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -811,7 +811,7 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -829,7 +829,7 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -850,9 +850,9 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .ext q) (hvsl : x.L.vs = .ext q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -860,7 +860,7 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -891,7 +891,7 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -937,7 +937,7 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -975,7 +975,7 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -993,7 +993,7 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -1015,9 +1015,9 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .ext q) (hvsl : x.L.vs = .ro va vws q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -1025,7 +1025,7 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -1056,7 +1056,7 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -1102,7 +1102,7 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -1140,7 +1140,7 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -1158,7 +1158,7 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -1180,9 +1180,9 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .ext q) (hvsl : x.L.vs = .buf va vcs) :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -1190,7 +1190,7 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -1221,7 +1221,7 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -1267,7 +1267,7 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -1305,7 +1305,7 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -1323,7 +1323,7 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -1345,9 +1345,9 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .ro ka kws q) (hvsl : x.L.vs = .arena q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -1355,7 +1355,7 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -1386,7 +1386,7 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -1432,7 +1432,7 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -1470,7 +1470,7 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -1488,7 +1488,7 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -1510,9 +1510,9 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .ro ka kws q) (hvsl : x.L.vs = .ext q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -1520,7 +1520,7 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -1551,7 +1551,7 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -1597,7 +1597,7 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -1635,7 +1635,7 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -1653,7 +1653,7 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -1675,9 +1675,9 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .ro ka kws q) (hvsl : x.L.vs = .ro va vws q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -1685,7 +1685,7 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -1716,7 +1716,7 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -1762,7 +1762,7 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -1800,7 +1800,7 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -1818,7 +1818,7 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -1840,9 +1840,9 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .ro ka kws q) (hvsl : x.L.vs = .buf va vcs) :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -1850,7 +1850,7 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -1881,7 +1881,7 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -1927,7 +1927,7 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -1965,7 +1965,7 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -1983,7 +1983,7 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -2005,9 +2005,9 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .buf ka kcs) (hvsl : x.L.vs = .arena q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -2015,7 +2015,7 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -2046,7 +2046,7 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -2092,7 +2092,7 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -2130,7 +2130,7 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -2148,7 +2148,7 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -2170,9 +2170,9 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .buf ka kcs) (hvsl : x.L.vs = .ext q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -2180,7 +2180,7 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -2211,7 +2211,7 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -2257,7 +2257,7 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -2295,7 +2295,7 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -2313,7 +2313,7 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -2335,9 +2335,9 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .buf ka kcs) (hvsl : x.L.vs = .ro va vws q') :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -2345,7 +2345,7 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -2376,7 +2376,7 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -2422,7 +2422,7 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -2460,7 +2460,7 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -2478,7 +2478,7 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj
@@ -2500,9 +2500,9 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     (hksl : x.L.ks = .buf ka kcs) (hvsl : x.L.vs = .buf va vcs) :
     (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
-    hov⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
+    hov, hna⟩, ⟨⟨hacc, hVA, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨hnm, hks, hvs, hdec, hxb⟩ := id hLok
@@ -2510,7 +2510,7 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have htop := hok.wf2.top_le
   have hcap := hok.wf2.cap_le
   have htop' := hok.top
-  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.2.1
+  have hrb : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   have hrx : RdOK x.L.xb (8 * x.L.xws.length) := hLacc.1
   have hkacc := hLacc.2.1
   have hvacc := hLacc.2.2
@@ -2541,7 +2541,7 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
         fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -2587,7 +2587,7 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
     ·
       rename_i hb
       xcut .walk
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
         unfold IdPair at hp
         rw [hview] at hp
         cases hp
@@ -2625,7 +2625,7 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rename_i hc
         have hne : nm ≠ x.L.ksL.getD i 0 := fun h => by rw [h] at hc; simp at hc
         xcut .walk
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, i, hilt, fun hp => ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, i, hilt, fun hp => ?_⟩
           unfold IdPair at hp
           rw [hview] at hp
           cases hp
@@ -2643,7 +2643,7 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         have hn64 := s.regs.rdx.toBitVec.isLt
         xrun hk
         xcut (.idl (i + 1))
-        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, ?_, hilt, ?_⟩
+        · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
             rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
           · intro j hj

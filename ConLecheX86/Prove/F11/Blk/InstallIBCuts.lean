@@ -57,10 +57,6 @@ theorem dlTbs_filterMap (es : List (Option ProjTableH)) (n : Nat) (h : es.length
   have : es.take n = es := List.take_of_length_le h
   simp [dlTbs, this, List.filterMap_append, List.filterMap_replicate]
 
-theorem dlTbs_of_le (es : List (Option ProjTableH)) (n : Nat) (h : n ≤ es.length) :
-    dlTbs es n = es.take n := by
-  simp [dlTbs, Nat.sub_eq_zero_of_le h]
-
 @[simp] theorem WRLay_nil (base : BitVec 64) (ws : List (BitVec 64)) :
     WRLay base [] ws ↔ ws = [] := Iff.rfl
 
@@ -149,42 +145,6 @@ theorem MidOK.dl_out {a : IArgs T InA} {CR : T.V.Env → BitVec 64 → CInfoH �
   · intro j hj hj'; exact hdesc j hj (by simpa using hj)
 
 /-! ## The outcomes of `installIC` (form (A): its post is `ibXC`'s with `∃∗ fvs` and `FireLive`) -/
-
-/-- **The return** of `ib_install` (`ibXC.out_ret` with the fires: their list `fvs`, live in the store left). -/
-theorem installIC.out_ret {CR : T.V.Env → BitVec 64 → CInfoH → Prop} {FA : RO → BitVec 64 → BlockShape → Prop}
-    {nd : Nat} {a : IArgs T InA} {F : SepProp} {ra : Int64} {t st : MachineData}
-    (v : List CInfoH) (σ' : RState) (x' : KImg T.V) (φ' : Nat) (rt' : BitVec 64) (fvs : List RecRuleFireH)
-    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : ((do
-            let cs ← @blockConstants RState T.I a.a.p
-            @bumpLGenN RState T.I cs.length
-            pure cs) : AM RState (List CInfoH)) a.σ = .ok (v, σ') ∧ (inSig FA nd).res v σ' st.noMem ∧
-      KRep T.V ((inSig FA nd).view a.a a.fe v) x' σ' ∧
-      IGeom T a.x x' ∧ KAcc T.V a.S a.B x' ∧ a.σ.store.Ext σ'.store ∧ φ' ≤ a.φ ∧ a.rt.toNat ≤ rt'.toNat ∧
-      IbRoomOK a.rb rt' a.rl)
-    (hx : ∃ recs : List (BitVec 64), recs.length = v.length ∧
-      ∀ j (h1 : j < recs.length) (h2 : j < v.length), CR x'.env recs[j] v[j])
-    (hfl : ∀ fv ∈ fvs, ConLecheX86.Prove.F7.FireLive σ'.store fv)
-    (hm : st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
-      ((KCells T.V a.S a.B x' ∗ KnotWords a.S a.lim φ' false ∗ IbRoom a.S a.rb rt' a.rl ∗ (inSig FA nd).xcells a.a ∗
-        inOutF a.a v fvs st.noMem a.rt rt' ∗ memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)) ∗ F)) :
-    (installIC T CR FA nd).Outcome 0 a F ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by decide)
-  rw [memRegion_zero, emp_sepConj]
-  refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left ?_)) hm
-  exact Entails.sepExists_right v (Entails.sepExists_right σ' (Entails.sepExists_right x'
-    (Entails.sepExists_right φ' (Entails.sepExists_right rt' (Entails.sepExists_right fvs
-      (SepProp.pure_intro ⟨hres, hx, hfl⟩))))))
-
-/-- The give-ups of `installIC` are `ibC`'s (the same `ends`; `ibXC.out_end_of` at the new post). -/
-theorem installIC.out_end_of {CR : T.V.Env → BitVec 64 → CInfoH → Prop} {FA : RO → BitVec 64 → BlockShape → Prop}
-    {nd : Nat} {a : IArgs T InA} {F : SepProp} {ra : Int64} {t t' st : MachineData} {pc : Int64}
-    (h : ConLecheX86.Prove.Exit.GiveUpAt t' pc st) (h14 : t'.regs.r14 = t.regs.r14)
-    (h15 : t'.regs.r15 = t.regs.r15) (hk : Kept t t') (hm : st.dmem ⊨ anyHeap ∗ F) :
-    (installIC T CR FA nd).Outcome 0 a F ra t ⟨st, pc⟩ :=
-  Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans h h14 h15 hk, hm⟩
 
 /-! ## The frame -/
 

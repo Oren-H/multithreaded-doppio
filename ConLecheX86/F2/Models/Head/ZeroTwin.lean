@@ -208,16 +208,9 @@ theorem stay_defnX (hask : ∀ {c : Handle} {v : Bool} {τ τ' : RState}, P.C.as
     (fun _ => .pure ⟨rfl, hA, ha, hsb, he, hm, fun _ => .inr (by rw [hask h3]; exact h0.2), (nomatch ·)⟩)
     (fun _ => .same fun v σ₄ h4 => stay_defnV hA ha hsb he hm ht)) (fun _ => .same fun v σ₄ h4 => stay_defnV hA ha hsb he hm ht)
 
-theorem stay_cval {n : Handle} : RR (Stay s A₂) (rCval P s n) (rCval P { s with A := A₂ } n) σ := by
-  unfold rCval
-  refine .same fun o σ₁ h1 => ?_
-  cases o with
-  | none => exact .pure (.same (by decide))
-  | some v =>
-    refine .same fun o' σ₂ h2 => .ite (fun _ => .pure (.same (by decide))) (fun _ => .same fun n σ₃ h3 => ?_)
-    obtain ⟨rfl, rfl⟩ := lbrM_inv h3
-    refine .ite (fun _ => .pure (.same (by decide))) (fun h0 => .ite (fun _ => .pure (.same (by decide)))
-      (fun _ => .pure ⟨rfl, rfl, rfl, rfl, rfl, rfl, fun _ => .inr (Decidable.not_not.mp h0), (nomatch ·)⟩))
+theorem stay_kept {v : Handle} (h0 : σ.store.lbr v = 0) : RR (Stay s A₂) (rKept s v) (rKept { s with A := A₂ } v) σ := by
+  unfold rKept
+  exact .ite (fun _ => .pure (.same (by decide))) (fun _ => .pure ⟨rfl, rfl, rfl, rfl, rfl, rfl, fun _ => .inr h0, (nomatch ·)⟩)
 
 theorem stay_pkAns {v : Handle} : RR (Stay s A₂) (rPkAns s v) (rPkAns { s with A := A₂ } v) σ := by
   unfold rPkAns

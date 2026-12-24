@@ -21,14 +21,14 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 variable {V : Tables2} {W : RestView} [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem ai_ieread {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem ai_ieread {k : Nat} (hk : XInfixAt code k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) {T : MachineState → Prop} (hgen : GenH LG room dc x R ra t j p q T)
     (g' : Rd) (P : List UInt8) (a f : Nat) :
     (aicuts LG room dc x R ra t j p q).Region (fun st => Runs st.pc st.data T) (.ieread g' P a f) := by
   obtain ⟨k', hk'⟩ := app_ierd_at hk
   xenter hk
-  obtain ⟨hF, hT, hv1, hv3, hsi, hdi, hdx⟩ := hpre
+  obtain ⟨hF, hT, hv1, hv3, hsi, hdi, hcv, hdx⟩ := hpre
   have hrm := hF.inb (c := 64) (by omega)
   have r0 := hF.rd (R := R) (ra := ra) (g' := g') s.regs.rsp.toBitVec 0 .W32 (by decide) hdx
   have k0 := hF.rdok 0 4 (by decide) hdx
@@ -54,7 +54,7 @@ theorem ai_ieread {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
         exact ⟨a1.fr hf, by rw [f4]; exact a2, by rw [f6]; exact a3, by rw [f5]; exact a4⟩
       rd := fun r i w addr hi ha => rd_fld r i w hi ha
       ret := fun s h hN hm => runs_cut (C := aicuts LG room dc x R ra t j p q) (.ierdv g' P a f) rfl
-        ⟨h.1, hT, hv1, hv3, h.2.1, h.2.2.1, h.2.2.2, hN⟩ hm hμ
+        ⟨h.1, hT, hv1, hv3, h.2.1, h.2.2.1, hcv, h.2.2.2, hN⟩ hm hμ
       gen := fun s h hm => Runs.done (Or.inl (hgen g' s h.1.regs hm)) }
   have hC := read_runs (.of "app_ierd") [] hk' _ _ _ H (rr_eight _ hk' _ _ _ H)
   have hdi' : s.regs.rdx.toBitVec + 7#64 = (fldA x j (P ++ kIe).length).p := by
@@ -67,7 +67,7 @@ theorem ai_ieread {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
   intro s' hf hB hN
   xrun hk stops ["ps_lines__gen"]
   xcut (.ierdv g' P a f)
-  · exact ⟨hB.1.same, hT, hv1, hv3, hB.2.1, hB.2.2.1, hB.2.2.2, hN⟩
+  · exact ⟨hB.1.same, hT, hv1, hv3, hB.2.1, hB.2.2.1, hcv, hB.2.2.2, hN⟩
   · show SepProp.Satisfies (LoopMem dc x R ra t q g' s'.regs.rsp.toBitVec) m
     rw [hf.2.1]; exact hm
 

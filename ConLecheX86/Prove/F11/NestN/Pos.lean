@@ -23,8 +23,8 @@ open ConLecheX86.Prove.F11
 namespace ConLecheX86.Prove.F11.NestN.Nctx
 
 open ConLecheX86.Prove.F11.Nest (NctxFix NsRO NsCells NsAcc OutsCells nkCode)
-open ConLecheX86.Prove.F11.G2 (ShapeIn ShapeLive AlA allocIC shCtors ShapeHdr AbsA absC)
-open ConLecheX86.Prove.F11.Leaf (LiveL LiveNm LiveLs PLvA paramLevelsG)
+open ConLecheX86.Prove.F11.G2 (ShapeIn ShapeLive AlA shCtors ShapeHdr AbsA)
+open ConLecheX86.Prove.F11.Leaf (LiveL LiveNm LiveLs PLvA)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F11.NestN.PosCode (code)
 

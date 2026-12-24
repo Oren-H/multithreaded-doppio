@@ -383,10 +383,4 @@ theorem dkr_recsRead (fe : EnvV) : ∀ (l : List CInfoH), DKX (@recsRead RState 
   | nil => rw [@recsRead.eq_def RState T.I]; dkY
   | cons ci rest ih => rw [@recsRead.eq_def RState T.I]; dkY
 
-/-- **An accepting run of `recsRead` extends the store and keeps every node below the old top**, at every
-tier (no hypothesis on the tier). -/
-theorem recsRead_extTop {fe : EnvV} {cs : List CInfoH} {σ σ' : RState} {v : Bool}
-    (h : @recsRead RState T.I fe cs σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkr_recsRead T fe cs σ v σ' h
-
 end ConLecheX86.Prove.F11.BelowKeep.IotaRead

@@ -14,8 +14,7 @@ open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.PinsB (LimitCell HCells cSlack resB)
 open ConLecheX86.Prove.F9.Decl (stack_split frame32)
 open ConLecheX86.Prove.F9.PinsC (NSArgs)
-open ConLecheX86.F2.Prove.F9.PinsC.NatShape (code code_eq_text rd_off iff_zero iff_kind iff_type iff_count off3 off_count
-  crec_fields wpS_rd nb_ty nb_kd nb_lp nb_true)
+open ConLecheX86.F2.Prove.F9.PinsC.NatShape (code rd_off iff_zero iff_kind iff_type iff_count off3 off_count crec_fields wpS_rd rd_lo rd_hi nb_ty nb_kd nb_lp nb_true)
 
 namespace ConLecheX86.F2.Prove.Env.Tests
 
@@ -143,42 +142,38 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
         have := congrArg BitVec.toNat (hax.symm.trans h0)
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this; omega
       obtain ⟨e0, e2, e1⟩ := off3 hax hgeo (Nat.le_trans ho6 hlim)
-      have i0 : (s1.regs.rax.toBitVec - a).toNat / 8 = o := by omega
-      have i2 : (s1.regs.rax.toBitVec + 16#64 - a).toNat / 8 = o + 2 := by omega
-      have i1 : (s1.regs.rax.toBitVec + 12#64 - a).toNat / 8 = o + 1 := by omega
-      have m1 : (s1.regs.rax.toBitVec + 12#64 - a).toNat % 8 = 4 := by omega
       obtain ⟨fk, ft, fc, fl⟩ := crec_fields hc
-      have hK0 := iff_zero hsi hkd
-      have hLP := iff_zero hcx (by omega : x.a.lp < 2 ^ 32)
-      have hKD := iff_kind (w := ws.getD ((s1.regs.rax.toBitVec - a).toNat / 8) 0#64) (n := ckOf c)
-        hsi hkd (by rw [i0]; exact fk)
-      have hTY := iff_type (w := ws.getD ((s1.regs.rax.toBitVec + 16#64 - a).toNat / 8) 0#64)
-        (n := c.cv.type) hdx ht32 (by rw [i2]; exact ft)
-      have hCT := iff_count fc
       have hk4 := off_count (w := ws.getD (o + 1) 0#64) hdx1
       have hlw : 1 ≤ listWords c.cv.lps.length := by unfold listWords; omega
+      have e2' : (s1.regs.rax.toBitVec + 16#64 - a).toNat = 8 * (o + 2) := by omega
+      have e1' : (s1.regs.rax.toBitVec + 12#64 - a).toNat = 8 * (o + 1) + 4 := by omega
       have ra0 : RdOK s1.regs.rax.toBitVec 1 := by
         rw [X86WP.eq_add_of_toNat e0]; exact X86WP.RdOK.of_wr (hwE.sub _ 1 (by omega))
       have ra16 : RdOK (s1.regs.rax.toBitVec + 16#64) 4 := by
         rw [X86WP.eq_add_of_toNat e2]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
       have ra12 : RdOK (s1.regs.rax.toBitVec + 12#64) 4 := by
         rw [X86WP.eq_add_of_toNat e1]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
-      refine wpS_rd (ea := s1.regs.rdx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
-          (ws.getD ((s1.regs.rax.toBitVec + 12#64 - a).toNat / 8) 0#64 >>>
-            (8 * ((s1.regs.rax.toBitVec + 12#64 - a).toNat % 8)))) <<< 3) (w := .W32)
-        (v := (ws.getD (fld (ws.getD (o + 1) 0#64) 32 32) 0#64).setWidth 32) ?_ (fun hrd4 => ?_)
-      · rw [i1, m1]
-        have e8 := Nat.mul_div_cancel_left (fld (ws.getD (o + 1) 0#64) 32 32) (by decide : 0 < 8)
-        rw [← e8]
-        exact ConLecheX86.Prove.Store.MemRd.of_words64_in_low (w := .W32) (a := a) (ws := ws)
-          (by xent) hk4 (by omega) (by rw [e8]; omega)
-      have hacc4 : RdOK (s1.regs.rdx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
-          (ws.getD ((s1.regs.rax.toBitVec + 12#64 - a).toNat / 8) 0#64 >>>
-            (8 * ((s1.regs.rax.toBitVec + 12#64 - a).toNat % 8)))) <<< 3) 4 := by
-        rw [i1, m1, X86WP.eq_add_of_toNat hk4]
-        exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
-      xnorm_at hrd4
+      have ra4 : RdOK (s1.regs.rdx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
+          (ws.getD (o + 1) 0#64 >>> (8 * 4))) <<< 3) 4 := by
+        rw [X86WP.eq_add_of_toNat hk4]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
+      refine wpS_rd (rd_lo (i := o) (w := .W8) (by xent) e0 (by omega)) (fun rd0 => ?_)
+      refine wpS_rd (rd_lo (i := o + 2) (w := .W32) (by xent) e2' (by omega)) (fun rd16 => ?_)
+      refine wpS_rd (rd_hi (i := o + 1) (by xent) e1' (by omega)) (fun rd12 => ?_)
+      refine wpS_rd (rd_lo (w := .W32) (by xent) hk4 (by omega)) (fun rd4 => ?_)
+      have hK0 := iff_zero hsi hkd
+      have hLP := iff_zero hcx (by omega : x.a.lp < 2 ^ 32)
+      have hKD := iff_kind hsi hkd fk
+      have hTY := iff_type hdx ht32 ft
+      have hCT := iff_count fc
+      xnorm_at rd0
+      xnorm_at rd16
+      xnorm_at rd12
+      xnorm_at rd4
+      have E := fun (_ : Unit) => (⟨hK0, hLP, hKD, hTY, hCT⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _)
+      clear hK0 hLP hKD hTY hCT fk ft fc fl hk4 e0 e1 e2 e1' e2' hwE hlw hc hgeo hlim ho6 hax hdx1
+      generalize ws.getD (o + 1) 0#64 >>> (8 * 4) = v12 at *
       xrun hk
+      all_goals obtain ⟨hK0, hLP, hKD, hTY, hCT⟩ := E ()
       all_goals (try exact absurd ‹s1.regs.rax.toBitVec = 0#64› hne0)
       all_goals xcut .out
       all_goals first

@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F11.G2.EnvForms
 import ConLecheX86.Prove.F7.EnvKView
 import ConLecheX86.Prove.Env.Frame
-import ConLecheX86Text.F11Crec1
 
 open Kraken.X64
 
@@ -205,7 +204,7 @@ section Area1
 
 variable [XHost]
 
-/-- **`ib_crec_make(edi a ≠ 0, rsi D) → rax` at area 1**, System V leaf, stack 0 (see the module doc). -/
+/-- **`ib_crec_make(edi a ≠ 0, rsi D) → rax` at area 1**, System V leaf, stack 0. -/
 def crecMakeEnvC : Contract CmE where
   pre x _ := EnvCells x.S x.e ∗ x.src
   args x t := t.regs.r14.toBitVec = x.S ∧ (t.regs.rdi.toBitVec.setWidth 32).toNat ≠ 0 ∧

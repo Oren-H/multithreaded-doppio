@@ -130,6 +130,7 @@ theorem step_cm (hD5 : D5Env) (W : BvarView (ICM M F11 Front Lw L))
     (by rw [hwimg S B s g img2 vi2 e2 st2]; exact ConLecheX86.F2.Store.PackedEdge.topEdgeZ2_of_tiled hsok.wf2 hpk)
     (by rw [hwimg S B s g img2 vi2 e2 st2]; exact ConLecheX86.Model.Store.PadsBelow.of_tiled hsok.wf2 hpk (Nat.le_refl _))
     (hsok.behind.room.mono (by rw [hsok.arena.len, hcp]; exact hzone))
+    (by rw [hwimg S B s g img2 vi2 e2 st2]; exact Nat.le_trans hsok.floor (Nat.le_of_eq hsok.top))
 
 end
 

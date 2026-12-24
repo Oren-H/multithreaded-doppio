@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F9.ClCheckCapRetopGaps
 import ConLecheX86.F2.Compose.Outer
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterFront
 import ConLecheX86.F2.Compose.OuterF11M
@@ -86,6 +85,8 @@ namespace ConLecheX86.F2.Prove.F9.ClCheckCap
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.ClCheckCap
 
 /-! ## The fields of the declaration state outside the store -/
+
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 theorem retopSt_pst {L2 : Lim2} (A : Nat) (σ : St L2) : (retopSt A σ).pst = σ.pst := by simp only [retopSt]
 theorem retopSt_pins {L2 : Lim2} (A : Nat) (σ : St L2) : (retopSt A σ).pins = σ.pins := by simp only [retopSt]

@@ -1,3 +1,5 @@
+import ConLecheX86.F2.Prove.F1.PsLines2Masks
+import ConLecheX86.F2.Prove.F1.PsLines2MaskMem
 import ConLecheX86.F2.Prove.F1.PsLines2Lam
 import ConLecheX86.F2.Prove.F1.PsLines2TabMem
 
@@ -43,81 +45,88 @@ theorem NumAt.le {L : List (BitVec 8)} {n v : Nat} (h : NumAt L n v) : n ≤ L.l
   rw [digitsN_length, bytesU_length, List.length_take] at h; omega
 
 /-- A number's text put into its table. -/
-theorem RdSt.putNum {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {p : PState} {m : IdImg} {g : Rd} (h : RdSt LG p m g)
-    {w : BitVec 64} {v n : BitVec 32} (h0 : w ≠ 0#64) (hg : NumGood p.exprs.size (exAt m) w v n) (hl : g.lim ≠ 0#64) :
-    RdSt LG p m { g with kn := g.kn.set (slot 12 w) w, vn := (g.vn.set (2 * slot 12 w) v).set (2 * slot 12 w + 1) n } :=
+theorem RdSt.putNum {LG : LGT} {p : PState} {m : IdImg} {g : Rd} (h : RdSt LG p m g)
+    {w : BitVec 64} {v n k : BitVec 32} (h0 : w ≠ 0#64) (hg : NumMk p m w v n k) (hl : g.lim ≠ 0#64) :
+    RdSt LG p m { g with kn := g.kn.set (slot 12 w) w, vn := (g.vn.set (2 * slot 12 w) v).set (2 * slot 12 w + 1) n, mn := g.mn.set (slot 12 w) k } :=
   ⟨h.name, h.pnam, h.num.put (by decide) h0 hg, h.nam, h.lst, h.lim, fun e => absurd e hl⟩
 
 variable {V : Tables2} {W : RestView} [XHost]
 
 /-- The state inside line `j` (between the calls) when its first bytes are `P`. -/
-structure Ln (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W))
-    (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (P : List UInt8) (s : MachineData) : Prop where
+structure Ln (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W))
+    (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (P : List UInt8) (s : MachineData) (tk : Nat := 0) : Prop where
   regs : LoopRegs LG room dc x t j p q g s
   lt : j < x.ls.length
   win : Win (bytesU x.L) (off x.ls j) P
   nlf : (10 : UInt8) ∉ P
   r10 : s.regs.r10.toBitVec = g.off.signExtend 64
-  cnt : LoopCnt x j q g
+  cnt : LoopCnt x j q g tk
 
 section
-variable {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
-  {t : MachineData} {j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {P : List UInt8} {s : MachineData}
+variable {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+  {t : MachineData} {j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {P : List UInt8} {s : MachineData} {tk : Nat}
 
-theorem Ln.same (h : Ln LG room dc x t j p q g P s) {s' : MachineData} (hrsp : s'.regs.rsp = s.regs.rsp := by rfl)
+theorem Ln.same (h : Ln LG room dc x t j p q g P s tk) {s' : MachineData} (hrsp : s'.regs.rsp = s.regs.rsp := by rfl)
     (h14 : s'.regs.r14 = s.regs.r14 := by rfl) (h15 : s'.regs.r15 = s.regs.r15 := by rfl) (hdf : s'.df = s.df := by rfl)
     (hk : Kept s s' := by exact ⟨rfl, rfl, rfl, rfl⟩) (hbp : s'.regs.rbp = s.regs.rbp := by rfl) (hbx : s'.regs.rbx = s.regs.rbx := by rfl)
     (h11 : s'.regs.r11 = s.regs.r11 := by rfl) (h12 : s'.regs.r12 = s.regs.r12 := by rfl) (h13 : s'.regs.r13 = s.regs.r13 := by rfl)
-    (h10 : s'.regs.r10 = s.regs.r10 := by rfl) : Ln LG room dc x t j p q g P s' :=
+    (h10 : s'.regs.r10 = s.regs.r10 := by rfl) : Ln LG room dc x t j p q g P s' tk :=
   ⟨h.regs.same hrsp h14 h15 hdf hk hbp hbx h11 h12 h13, h.lt, h.win, h.nlf, by rw [h10]; exact h.r10, h.cnt⟩
 
-theorem Ln.fr (h : Ln LG room dc x t j p q g P s) {s' : MachineData} (hf : ConLecheX86.Hand.Prove.F1.PsLinesCopy.Fr s s') :
-    Ln LG room dc x t j p q g P s' :=
+theorem Ln.fr (h : Ln LG room dc x t j p q g P s tk) {s' : MachineData} (hf : ConLecheX86.Hand.Prove.F1.PsLinesCopy.Fr s s') :
+    Ln LG room dc x t j p q g P s' tk :=
   ⟨h.regs.fr hf, h.lt, h.win, h.nlf, by obtain ⟨-, -, -, -, -, -, -, f8, -⟩ := hf; rw [f8]; exact h.r10, h.cnt⟩
 
-theorem Ln.app (h : Ln LG room dc x t j p q g P s) {c : List UInt8} (hw : Win (bytesU x.L) (off x.ls j + P.length) c)
-    (hc : (10 : UInt8) ∉ c) : Ln LG room dc x t j p q g (P ++ c) s :=
+theorem Ln.app (h : Ln LG room dc x t j p q g P s tk) {c : List UInt8} (hw : Win (bytesU x.L) (off x.ls j + P.length) c)
+    (hc : (10 : UInt8) ∉ c) : Ln LG room dc x t j p q g (P ++ c) s tk :=
   ⟨h.regs, h.lt, win_app' h.win hw rfl, by simp only [List.mem_append, not_or]; exact ⟨h.nlf, hc⟩, h.r10, h.cnt⟩
 
-theorem Ln.lines (h : Ln LG room dc x t j p q g P s) : LinesAt x.ls x.L := h.regs.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-theorem Ln.rdL (h : Ln LG room dc x t j p q g P s) : X86WP.RdOK x.base x.L.length := h.regs.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem Ln.lines (h : Ln LG room dc x t j p q g P s tk) : LinesAt x.ls x.L := h.regs.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+theorem Ln.rdL (h : Ln LG room dc x t j p q g P s tk) : X86WP.RdOK x.base x.L.length := h.regs.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem Ln.le (h : Ln LG room dc x t j p q g P s) : P.length ≤ (x.ls[j]'h.lt).length := win_prefix h.lines h.lt h.nlf h.win
+theorem Ln.le (h : Ln LG room dc x t j p q g P s tk) : P.length ≤ (x.ls[j]'h.lt).length := win_prefix h.lines h.lt h.nlf h.win
 
-theorem Ln.inb (h : Ln LG room dc x t j p q g P s) {c : Nat} (hc : c ≤ 64) : off x.ls j + P.length + c ≤ x.L.length :=
+theorem Ln.inb (h : Ln LG room dc x t j p q g P s tk) {c : Nat} (hc : c ≤ 64) : off x.ls j + P.length + c ≤ x.L.length :=
   in_bytes h.lines h.lt h.le hc
 
 /-- The bytes behind `P` in the loop's memory. -/
-theorem Ln.rd (h : Ln LG room dc x t j p q g P s) {R : SepProp} {ra : Int64} {g' : Rd} (r : BitVec 64) (i : Nat) (w : Width)
+theorem Ln.rd (h : Ln LG room dc x t j p q g P s tk) {R : SepProp} {ra : Int64} {g' : Rd} (r : BitVec 64) (i : Nat) (w : Width)
     (hi : i + w.bytes ≤ 64) {addr : BitVec 64} (ha : addr = x.base + BitVec.ofNat 64 (off x.ls j + P.length + i)) :
     X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g' r)) addr w
       (wordOfBytes w ((x.L.drop (off x.ls j + P.length + i)).take w.bytes)) :=
   rd_at (off x.ls j + P.length + i) w (by simp only [LoopMem]; xent) (by have := h.inb hi; omega) ha
 
-theorem Ln.rdok (h : Ln LG room dc x t j p q g P s) (i n : Nat) (hi : i + n ≤ 64) {addr : BitVec 64}
+theorem Ln.rdok (h : Ln LG room dc x t j p q g P s tk) (i n : Nat) (hi : i + n ≤ 64) {addr : BitVec 64}
     (ha : addr = x.base + BitVec.ofNat 64 (off x.ls j + P.length + i)) : X86WP.RdOK addr n :=
   rd_at_off h.rdL (o := off x.ls j + P.length + i) (by have := h.inb hi; omega) h.lines.2.2.2 ha
 
 /-- A number read behind `P`: the longer prefix, the number's text. -/
-theorem Ln.num (h : Ln LG room dc x t j p q g P s) {n v : Nat} (hN : NumAt (x.L.drop (off x.ls j + P.length)) n v) (h19 : n ≤ 19) :
-    ∃ sX : List UInt8, sX.length = n ∧ NumTx sX v ∧ Ln LG room dc x t j p q g (P ++ sX) s :=
+theorem Ln.num (h : Ln LG room dc x t j p q g P s tk) {n v : Nat} (hN : NumAt (x.L.drop (off x.ls j + P.length)) n v) (h19 : n ≤ 19) :
+    ∃ sX : List UInt8, sX.length = n ∧ NumTx sX v ∧ Ln LG room dc x t j p q g (P ++ sX) s tk :=
   ⟨_, bytesU_take_length hN.le, hN.text hN.le h19, h.app (win_lend hN.le) (hN.text hN.le h19).1⟩
 
 /-- The reader's own memory may change where the ids' images stay. -/
-theorem Ln.setRd (h : Ln LG room dc x t j p q g P s) {g' : Rd} (hst : RdSt LG p q.ids g') (hie : g'.ie = g.ie) (hfn : g'.fn = g.fn)
-    (hoff : g'.off = g.off) (hc : g'.cnt = g.cnt) : Ln LG room dc x t j p q g' P s := by
+theorem Ln.setRd (h : Ln LG room dc x t j p q g P s tk) {g' : Rd} (hst : RdSt LG p q.ids g') (hie : g'.ie = g.ie) (hfn : g'.fn = g.fn)
+    (hoff : g'.off = g.off) (hc : g'.cnt = g.cnt) : Ln LG room dc x t j p q g' P s tk := by
   obtain ⟨⟨⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, -⟩, hb, hr, hP⟩, k2, k3, k4, k5, k6⟩ := h
   exact ⟨⟨⟨h1, h2, h3, h4, h5, h6, h7.trans hie.symm, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, hst⟩, hb, hr,
-    by rw [hie, hfn, hoff]; exact hP⟩, k2, k3, k4, by rw [hoff]; exact k5, by show CntOK _ _ _ _ _ _ _ g'.cnt; rw [hc]; exact k6⟩
+    by rw [hie, hfn, hoff]; exact hP⟩, k2, k3, k4, by rw [hoff]; exact k5, by show CntOK _ _ _ _ _ _ _ g'.cnt tk; rw [hc]; exact k6⟩
+
+/-- The line's word of the level names' masks holds anything for all that is said of the line. -/
+theorem Ln.setAcc (h : Ln LG room dc x t j p q g P s tk) (a : BitVec 32) : Ln LG room dc x t j p q { g with macc := a } P s tk :=
+  ⟨h.regs.setAcc a, h.lt, h.win, h.nlf, h.r10, h.cnt⟩
 
 /-- The field at `P`'s end, as the number reader takes it. -/
-theorem Ln.fld (h : Ln LG room dc x t j p q g P s) :
+theorem Ln.fld (h : Ln LG room dc x t j p q g P s tk) :
     LineInv (fldA x j P.length).L ∧ X86WP.RdOK (fldA x j P.length).p (fldA x j P.length).L.length :=
   ⟨lineInv_in h.lines h.lt h.le, ConLecheX86.Prove.F1.PsLines.rd_sub h.rdL (by have := h.inb (c := 0) (by omega); omega) h.lines.2.2.2⟩
 
 end
 
 /-! ## The fields of a binder line -/
+
+/-- The head of a lambda line whose own id is the next one. -/
+def HdLam (p : PState) (P : List UInt8) (bi : BinderInfoRec) : Prop := ∃ sI, P = lamPre sI bi ∧ NumTx sI p.exprs.size
 
 /-- `P` is the line up to the end of the body's id `v1`. -/
 def BodyOK (Hd : List UInt8 → BinderInfoRec → Prop) (P : List UInt8) (bi : BinderInfoRec) (v1 : Nat) : Prop :=
@@ -131,13 +140,24 @@ def NameOK (Hd : List UInt8 → BinderInfoRec → Prop) (P : List UInt8) (bi : B
 def TypeOK (Hd : List UInt8 → BinderInfoRec → Prop) (P : List UInt8) (bi : BinderInfoRec) (v1 v3 : Nat) : Prop :=
   ∃ P2 sT, NameOK Hd P2 bi v1 ∧ P = P2 ++ sT ∧ NumTx sT v3
 
-/-- A run from the type's field with what is known there. -/
-def TyH (l : String) (Hd : List UInt8 → BinderInfoRec → Prop) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat)
-    (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd)
+def TyH (l : String) (Hd : List UInt8 → BinderInfoRec → Prop) (LG : LGT) (room : Room) (dc : Nat)
+    (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd)
     (T : MachineState → Prop) : Prop :=
-  ∀ (P : List UInt8) (bi : BinderInfoRec) (v1 : Nat) (s : MachineData), Ln LG room dc x t j p q g P s → NameOK Hd P bi v1 →
-    v1 < p.exprs.size → s.regs.rsi.toBitVec = (exAt q.ids v1).setWidth 64 →
+  ∀ (P : List UInt8) (bi : BinderInfoRec) (v1 : Nat) (km : BitVec 32) (s : MachineData), Ln LG room dc x t j p q { g with macc := km } P s tk → NameOK Hd P bi v1 →
+    v1 < p.exprs.size → MCov q.ids p.st km (exAt q.ids v1).toNat → s.regs.rsi.toBitVec = (exAt q.ids v1).setWidth 64 →
     s.regs.rdi.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + P.length) →
-    Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem → Runs (Kraken.Labels.label! l) s T
+    Satisfies (LoopMem dc x R ra t q { g with macc := km } s.regs.rsp.toBitVec) s.dmem → Runs (Kraken.Labels.label! l) s T
+
+/-- `}}` and the line's end. -/
+abbrev kEndL : List UInt8 := kEnd2 ++ [0x0A]
+
+def LamEndH (Hd : List UInt8 → BinderInfoRec → Prop) (LG : LGT) (room : Room) (dc : Nat)
+    (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W))
+    (T : MachineState → Prop) : Prop :=
+  ∀ (g : Rd) (P : List UInt8) (bi : BinderInfoRec) (v1 v3 : Nat) (s : MachineData), Ln LG room dc x t j p q g P s tk → TypeOK Hd P bi v1 v3 →
+    v1 < p.exprs.size → v3 < p.exprs.size → MCov q.ids p.st g.macc (exAt q.ids v1).toNat → MCov q.ids p.st g.macc (exAt q.ids v3).toNat → s.regs.rsi.toBitVec = (exAt q.ids v1).setWidth 64 →
+    s.regs.rdi.toBitVec = (exAt q.ids v3).setWidth 64 → s.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + P.length) →
+    Win (bytesU x.L) (off x.ls j + P.length) kEndL →
+    Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem → Runs (Kraken.Labels.label! "ps_lines__lam_end") s T
 
 end ConLecheX86.F2.Prove.F1.PsLines2

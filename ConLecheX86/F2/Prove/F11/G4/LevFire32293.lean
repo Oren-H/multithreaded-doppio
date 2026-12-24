@@ -182,7 +182,7 @@ theorem r_lev32 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (h48 : 48 ≤ nd) (y
     have hw4 : WrOK s.regs.r8.toBitVec 4 := by
       rw [hr8]; exact hracc.2.2.2.sub _ _ (by omega)
     have hrd4 : RdOK s.regs.rdx.toBitVec 4 := by
-      rw [hrdx]; exact (RdOK.of_wr hkacc.1.2.1).sub _ _ (by omega)
+      rw [hrdx]; exact hkacc.1.2.1.sub _ _ (by omega)
     simp only [Cells32, ConLecheX86.F2.Prove.F7.KCells, StoreCells2, Rec, drop32_rt, csLev_length T (drop32 T y) j hjle]
     rw [show (4 : Nat) * (2 + j) = 8 + 4 * j from by omega,
       show nbOf T (drop32 T y) - (8 + 4 * j)

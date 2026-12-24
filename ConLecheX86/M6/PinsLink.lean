@@ -1,6 +1,6 @@
 -- Follows con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE) in part.
+-- Holds text of con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE), changed.
 module
-
 public import ConLecheX86.M6.Pins
 public import ConLecheX86.M1.Link
 
@@ -92,11 +92,13 @@ theorem pnVariant_buf {anonH lzH k : Nat} {st st' : Store} {ps ps' : PinSt} {r :
 structure InlineOK (st : Store) (anonH lzH : Handle) : Prop where
   anon : st.decodeN anonH = some .anonymous
   lzero : st.decodeL lzH = some .zero
+  /-- no variable of the core is open -/
+  ctx : st.ctx = []
 
 /-- `InlineOK` is kept when the store grows. -/
 theorem InlineOK.ext {st st' : Store} (hx : Ext st st') {a l : Handle} (h : InlineOK st a l) :
     InlineOK st' a l :=
-  ⟨decodeN_ext hx h.anon, decodeL_ext hx h.lzero⟩
+  ⟨decodeN_ext hx h.anon, decodeL_ext hx h.lzero, hx.ctx.trans h.ctx⟩
 
 /-! ### The build monad `SB` (a state over the store, with a give-up) -/
 
@@ -312,7 +314,7 @@ theorem entH_spec {anonH lzH : Handle} {st st' : Store} {tH : Array HVal} {tE : 
     simp only [entH, sb_bind_eq_some, sb_pure_eq_some, need_eq_some, lift_apply] at h
     obtain ⟨ht, _, ⟨hgt, rfl⟩, hn, st3, h3, rfl, rfl⟩ := h
     obtain ⟨x, hx, dt⟩ := getEH_rel hT hgt
-    obtain ⟨w3, x3, d3⟩ := mkFVar_spec hwf dt h3
+    obtain ⟨w3, x3, d3⟩ := mkFVar_spec hin.ctx hwf dt h3
     exact ⟨w3, x3, .e (.fvar i x), by simp only [entE, hx, Option.map_some], d3⟩
   | s u =>
     simp only [entH, sb_bind_eq_some, sb_pure_eq_some, need_eq_some, lift_apply] at h

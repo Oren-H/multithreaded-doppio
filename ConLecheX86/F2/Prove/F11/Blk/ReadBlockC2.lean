@@ -1,4 +1,3 @@
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F11.Drv.Shape

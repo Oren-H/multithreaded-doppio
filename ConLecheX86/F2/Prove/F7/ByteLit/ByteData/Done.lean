@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F7.ByteLit.ByteData.Core
+import ConLecheX86.F2.Prove.Store.WordRd
 
 open Kraken.X64
 
@@ -14,6 +15,10 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 section Region
 
 variable [XHost] (V : KView)
+
+theorem done_at {k : Nat} (hk : XInfixAt code k) : XInfixAt b2 (k + b0.length + b1.length) := by
+  have h := X86WP.infix_append_right (show XInfixAt ((b0 ++ b1) ++ b2) k from hk)
+  simpa only [List.length_append, Nat.add_assoc] using h
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
@@ -39,7 +44,7 @@ theorem r_done {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 ≤
   have hhs : x'.hs = x.x.hs := inv.geo.2.2.2.1
   have hus : x'.img.us.length ≤ 2 ^ 32 := by rw [hok'.arena.len]; exact hok'.wf2.cap_le
   have hB : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := by
-    rw [hBx]; exact RdOK.of_wr (hacc.of_geom inv.geo).1.2.1
+    rw [hBx]; exact (hacc.of_geom inv.geo).1.2.1
   have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x'.hs.length) := by
     rw [hS]; exact (hacc.of_geom inv.geo).2.2.2.1
   have hneed1 : x.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hneed0
@@ -52,9 +57,6 @@ theorem r_done {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 ≤
     rwa [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by bv_omega] at this
   have hj32 : j < 2 ^ 32 := Nat.lt_of_le_of_lt inv.le hn32
   have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by omega
-  obtain ⟨v, hv, hrd⟩ := byte_rd (P := LMem V x R ra t x' φ' s) (B := x.B)
-    (by simp only [LMem, KCells, StoreCells2]; xent) hspan inv.le hbyte hbx h12
-  have hrok := byte_rdok (by rw [← hBx]; exact hB) hus hspan inv.le hbx h12
   have hlen' : 108 ≤ x'.hs.length := by rw [hhs]; exact hlen
   have hw0 : RdOK s.regs.rsp.toBitVec 8 := rd_stack harea (by omega) (by omega)
   have hw1 : RdOK (s.regs.rsp.toBitVec + 8#64) 8 := rd_stack harea
@@ -63,12 +65,23 @@ theorem r_done {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 ≤
     (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
   have hw3 : RdOK (s.regs.rsp.toBitVec + 24#64) 8 := rd_stack harea
     (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
-  simp only [LMem, KCells, StoreCells2] at hrd ⊢
-  rw [← hS, ← hBx] at hrd ⊢
-  xrun hk
+  simp only [LMem, KCells, StoreCells2]
+  rw [← hS, ← hBx]
+  xstep 3
+  rotate_left
   · rename_i hz
     rw [h12, h0] at hz; exact absurd hz (by decide)
   · rename_i hz
+    refine X86WP.Loop.exit_goto_at (done_at hk) (X86WP.Loop.label_head (done_at hk) rfl) rfl ?_
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslot (S := s.regs.r14.toBitVec) (hs := x'.hs)
+      107 8620 (by xent) (by omega) rfl (by decide)) fun hR => ?_
+    have hRa : RdOK (s.regs.r14.toBitVec + 8620#64) 4 := by
+      refine RdOK.within hHr ?_
+      rw [show s.regs.r14.toBitVec + 8620#64 - (s.regs.r14.toBitVec + 8192#64) = 428#64 by bv_omega]
+      show 428 + 4 ≤ _
+      omega
+    xstep 3
+    clear hR hRa
     xcallK2 happ with
       (⟨x.S, x.B, x.fe, x', σ', φ', x.e, x.lo, x.lim, ⟨(x.x.hs.getD 107 0#32).toNat, e⟩⟩ : KArgs V ConLecheX86.Prove.F7.HH) (frame := F0)
     case hmem =>

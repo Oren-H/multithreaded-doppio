@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Compose.Bridge.StackMasks
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ
@@ -19,7 +20,6 @@ import ConLecheX86.F2.Prove.F10.FrMainCC16
 import ConLecheX86.F2.Prove.F10.HoistSpecC16
 import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.F2.Model.Layout
-import ConLecheX86Text.F2
 import ConLecheX86.Compose.FrPost.FrMainBlockJ5M
 
 open Kraken.X64
@@ -57,7 +57,7 @@ tables `frontT mp.M`. Only `bi`'s type moves with `mp`; every other field is the
 def xgM (mp : MapAt) (a : CallArgs) :
     Args (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT mp.M) (lineFc mp.M.cStrbuf) hoistV where
   bi := biJ (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT mp.M) (viOfLM mp.M (Wof a) a.b.size) a
-  ids := ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a)
+  ids := ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (mapOf a) a.b.size)
   wi := ConLecheX86.Prove.F9.FrPreLCellsM.wiOf (mapOf a).toLMap (Wof a)
     (ConLecheX86.F2.Compose.Values.FrPreDeclM.declImg0 (mapOf a) (Wof a))
   tb := at' (Wof a) (mapOf a).tail
@@ -72,6 +72,7 @@ def xgM (mp : MapAt) (a : CallArgs) :
   pl := 0#64
   c0 := 0#64
   d0 := 0#64
+  sm := ConLecheX86.Compose.OuterCap.smallBit (Lof a)
 
 /-- The ghost type of the block: a map the layout chooses, and the capped contract's ghost at its tables. -/
 abbrev FAM : Type :=
@@ -83,11 +84,11 @@ abbrev CM (room : ConLecheX86.Model.Parse.Room) (preB : List (BitVec 8)) (D : Na
   withArea (frMainC (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT mp.M) (lineFc mp.M.cStrbuf) room hoistV preB) (D + 16)
 
 /-- The call's ghost value: the map it is read at, the ghost there, the stack's low end. -/
-def frxM (a : CallArgs) : FAM := ⟨mapAtOf a, (xgM (mapAtOf a) a, ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a)⟩
+def frxM (a : CallArgs) : FAM := ⟨mapAtOf a, (xgM (mapAtOf a) a, ConLecheX86.F2.Compose.Bridge.StackMasks.loR a)⟩
 
 /-- **At a call the capped layout returns from, the call's ghost value is at its own map and IS `xgJ5 a`.** -/
 theorem frxM_ok {a : CallArgs} (hok : ElOK a) :
-    frxM a = ⟨⟨mapOf a, Lof a, mapOf_is hok⟩, (xgJ5 a, ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a)⟩ := by
+    frxM a = ⟨⟨mapOf a, Lof a, mapOf_is hok⟩, (xgJ5 a, ConLecheX86.F2.Compose.Bridge.StackMasks.loR a)⟩ := by
   unfold frxM
   rw [mapAtOf_ok hok]
   rfl
@@ -101,7 +102,7 @@ def FrPreJ5Stmt : Prop :=
     BootOK a → ElOK a → SliceOk a.work a.wlen →
     e.regs.r14.toBitVec = Wof a → e.regs.r15.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a →
     e.regs.rsp.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 8#64 →
-    x.ids = ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a) →
+    x.ids = ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (mapOf a) a.b.size) →
     x.wi = ConLecheX86.Prove.F9.FrPreLCellsM.wiOf (mapOf a).toLMap (Wof a)
       (ConLecheX86.F2.Compose.Values.FrPreDeclM.declImg0 (mapOf a) (Wof a)) →
     x.o = ConLecheX86.F2.Compose.Bridge.FrPreJ.orderGhostJ (mapOf a) (Wof a) →
@@ -114,6 +115,7 @@ def FrPreJ5Stmt : Prop :=
     x.bi.vi = viOfLM (mapOf a) (Wof a) a.b.size →
     x.tb = at' (Wof a) (mapOf a).tail → x.pb = (mapOf a).cPbuf →
     x.inA = a.inp → x.inB = bytesOf a.b →
+    x.sm = ConLecheX86.Compose.OuterCap.smallBit (ConLecheX86.Prove.F9.ClCheck.Lof a) →
     (textImage code ro k0 k1 ⊢ RoFix preB ∗ textImage code ro k0 k1) →
     (RO3 code ro k0 k1 a ⊢ RoCells x.bi.ws x.bi.bs ∗ RO3 code ro k0 k1 a) →
     (RO3 code ro k0 k1 a ⊢ (depsA ↦ᵣ depsBytes) ∗ RO3 code ro k0 k1 a) →
@@ -123,7 +125,7 @@ def FrPreJ5Stmt : Prop :=
         ConLecheX86.F2.Prove.F9.ClCheck.ELJ.ElOut a ∗ zbytes (Wof a + 4096#64) 2093048 ∗
         ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole a ∗ RO3 code ro k0 k1 a ⊢
       (withArea (frMainC (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (mapOf a)) (lineFc (mapOf a).cStrbuf) room
-          hoistV preB) D).pre (x, ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) e ∗ FrFJ5 a
+          hoistV preB) D).pre (x, ConLecheX86.F2.Compose.Bridge.StackMasks.loR a) e ∗ FrFJ5 a
 
 /-! ## The block -/
 

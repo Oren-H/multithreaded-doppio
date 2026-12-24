@@ -51,14 +51,6 @@ def GhLive (st : Store) (p : Pre4) (ihs : List Handle) : Prop :=
 /-- The u32 cells of a handle list. -/
 abbrev u32s (hs : List Handle) : List (BitVec 32) := hs.map (BitVec.ofNat 32)
 
-/-- The thirteen slots of the frame at a cut inside the loop: the first seven hold the steps' results, the six
-above them are scratch. -/
-def LoopSlots (a : IArgs T MtA) (p : Pre4) (sp : BitVec 64) : SepProp :=
-  (sp ↦₆₄ BitVec.ofNat 64 a.a.c) ∗ ((sp + 8#64) ↦₆₄ BitVec.ofNat 64 a.a.d) ∗
-    ((sp + 16#64) ↦₆₄ p.ciA) ∗ ((sp + 24#64) ↦₆₄ p.fvsA) ∗
-    ((sp + 32#64) ↦₆₄ BitVec.ofNat 64 p.res) ∗ ((sp + 40#64) ↦₆₄ p.wsA) ∗
-    ((sp + 48#64) ↦₆₄ p.ihsA) ∗ cellsDown (sp + 56#64) 6
-
 /-- The four saved registers and the return address above the slots. -/
 def SavedSlots (sp : BitVec 64) (ra : Int64) (t : MachineData) : SepProp :=
   ((sp + 104#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((sp + 112#64) ↦₆₄ t.regs.r12.toBitVec) ∗

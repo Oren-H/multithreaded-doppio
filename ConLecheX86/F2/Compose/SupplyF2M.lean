@@ -2,6 +2,7 @@ import ConLecheX86.F2.Compose.HostT2
 import ConLecheX86.F2.Walk.Parse
 import ConLecheX86.F2.Walk.Fold
 import ConLecheX86.F2.Prove.F9.ClCheckCapSmall
+import ConLecheX86.F2.Compose.HostT2Text
 
 open Kraken.X64
 

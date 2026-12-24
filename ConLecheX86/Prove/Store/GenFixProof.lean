@@ -1,12 +1,9 @@
 import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
 import X86WP.Loop.Tactic
-import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86.Prove.Store.GenLemmas
 import ConLecheX86.Prove.Store.GenProbe
 import ConLecheX86.Prove.Store.Bits
-import AsmRead
 import ConLecheX86.Prove.Store.WordsAt
 
 open Kraken.X64
@@ -25,41 +22,12 @@ theorem tag8 {w : BitVec 64} {n : Nat} (h : fld w 0 8 = n) :
   simp only [fld, Nat.pow_zero, Nat.div_one] at h
   omega
 
-theorem n_pos (g : GenImg) : 0 < g.n := Nat.two_pow_pos _
-
-theorem n_le (g : GenImg) (h : g.lg ≤ 56) : g.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) h
-
 /-- The hash word the entry block computes, for the registers of `FixRegs`. -/
 theorem h64_ok {v : Node} {rdi rsi rdx : BitVec 64} (hvar : genVar v = false) (htag : fld rdi 0 8 = tagOf v)
     (hrsi : rsi = genW1 v) (hrdx : rdx = genW3 v) :
     (rdx * 11400714819323198485#64 ^^^ rsi ^^^ BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8 rdi))) *
       11400714819323198485#64 = genH64 v := by
   rw [hrsi, hrdx, tag8 htag, ← genH64_fix hvar]
-
-/-- `rax` at the first probe: the byte offset of the home slot. -/
-theorem rax_ok {v : Node} {g : GenImg} (h1 : 1 ≤ g.lg) (h2 : g.lg ≤ 56) :
-    genH64 v >>>
-      ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8
-        (BitVec.ofNat 64 (61 - g.lg)))))).toNat &&& 63) &&& 18446744073709551608#64 =
-      BitVec.ofNat 64 (8 * g.walk (g.home v) 0) := by
-  rw [shamt8 h1 h2]
-  apply BitVec.eq_of_toNat_eq
-  rw [home8 g v h1 h2, BitVec.toNat_ofNat]
-  have hh := g.home_lt v h1 h2
-  have hn := n_le g h2
-  show 8 * g.home v = 8 * ((g.home v + 0) % g.n) % 2 ^ 64
-  rw [Nat.add_zero, Nat.mod_eq_of_lt hh]
-  omega
-
-theorem rax_ok' {v : Node} {g : GenImg} (h1 : 1 ≤ g.lg) (h2 : g.lg ≤ 56) :
-    (genH64 v >>>
-      ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8
-        (BitVec.ofNat 64 (61 - g.lg)))))).toNat &&& 63) &&& 18446744073709551608#64).toNat =
-      8 * g.walk (g.home v) 0 := by
-  rw [rax_ok h1 h2, BitVec.toNat_ofNat]
-  have hh := g.walk_lt (g.home v) 0
-  have hn := n_le g h2
-  omega
 
 /-! ## Pure helpers of the probe region -/
 
@@ -92,10 +60,6 @@ theorem words4_of_tag {v v' : Node} (hk : genKey3 v = true) (ht : tagOf v' = tag
     simp only [genKey3, Bool.false_eq_true] at hk <;>
     rcases v' with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;>
     simp_all [tagOf, Node.words]
-
-omit [XHost] in
-theorem genW3_of_not_key {v : Node} (h : genKey3 v = false) : genW3 v = 0#64 := by
-  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp_all [genKey3, genW3]
 
 omit [XHost] in
 theorem key3_of_r9 {v : Node} {r : BitVec 64} (hr : r = (if genKey3 v then BitVec.allOnes 64 else 0#64))

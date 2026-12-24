@@ -50,9 +50,9 @@ theorem nameEntry_view {p p' : PState} {i : Nat} {r : NameRec} (h : nameEntryMkF
 
 /-- **A name line keeps the reader's view** over a string buffer of `cap` bytes. -/
 theorem nameKeep_lineFc (cap : Nat) (pre : Array DeclH) : NameKeep ((lineFc cap).view pre) := by
-  intro p p' i r wi ⟨hd, hk⟩ he
+  intro p p' i r wi ⟨⟨hd, hw⟩, hk⟩ he
   obtain ⟨h1, h2, h3⟩ := nameEntry_view he
-  exact ⟨h1 ▸ hd, ⟨litResOK_of_flags hk.lit h2.1 h2.2, hk.lr, hk.areas, hk.sbuf, hk.cap28, hk.xle, hk.ord, hk.lw32, h3, hk.ib0, hk.bb64,
+  exact ⟨⟨h1 ▸ hd, hw.name he⟩, ⟨litResOK_of_flags hk.lit h2.1 h2.2, hk.lr, hk.areas, hk.sbuf, hk.cap28, hk.xle, hk.ord, hk.lw32, h3, hk.ib0, hk.bb64,
     hk.db64, hk.dcap32⟩⟩
 
 end ConLecheX86.F2.Prove.F1.PsLines2

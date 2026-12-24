@@ -207,9 +207,6 @@ section Cuts
 variable [XHost] (T : TierI) (nd : Nat)
 
 structure Ps0 (a : IArgs T RbA) (t s : MachineData) (g : G T) : Prop extends TFx T nd a t s g where
-  /-- the state is the entry's: the strip is a pure reader. NOT the image: at a cut after the five allocs
-  RB's `ClPre` carries `Fx … w.x w.φ` for the cut's OWN image, which is
-  what the allocs handed back, tied to `a.x` only by `TFx.geoG`. `g.x = a.x` would be unsatisfiable. -/
   same : g.σ = a.σ ∧ g.rt = rt5 a
   /-- `ib_ctor_groups` has not run: `SH_NC` is still `0` -/
   nc0 : g.nc = 0

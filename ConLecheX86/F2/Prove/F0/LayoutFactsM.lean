@@ -8,7 +8,7 @@ open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.F2.Model.Layout
-open ConLecheX86.Prove.F0.Layout (at' at'_toNat sub8_toNat)
+open ConLecheX86.Prove.F0.Layout (at' at'_toNat)
 open ConLecheX86.F2.Prove.F0.LayoutMap
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F0.LayoutM (lgAppM lgLamM lgPiM lgGenM)
@@ -54,26 +54,19 @@ theorem lgXM_range (M : LMap) (hM : C_XMAP_MINLOG ≤ M.xmapMaxLog) (inl : Nat) 
     C_XMAP_MINLOG ≤ lgXM M inl ∧ lgXM M inl ≤ M.xmapMaxLog :=
   ConLecheX86.Prove.F0.Layout.logOf_range _ _ _ (by decide) hM
 
+/-- PAIR's log over the map lies in `[C_PAIR_MINLOG, M.pairMaxLog]`. -/
+theorem lgPairM_range (M : LMap) (hM : C_PAIR_MINLOG ≤ M.pairMaxLog) (inl : Nat) :
+    C_PAIR_MINLOG ≤ lgPairM M inl ∧ lgPairM M inl ≤ M.pairMaxLog :=
+  ConLecheX86.Prove.F0.Layout.logOf_range _ _ _ (by decide) hM
+
 /-! The regions' ends, one lemma each (from `LMap.OK.inside`). -/
 
 section
 variable {M : LMap} {L : Nat} (h : M.OK L)
 include h
 
-theorem _root_.ConLecheX86.F2.Prove.F0.LayoutMap.LMap.OK.arena_le :
-    M.arena + 2 ^ EL_UNIT_SHIFT * M.arenaLimit ≤ M.endB :=
-  h.inside (M.arena, 2 ^ EL_UNIT_SHIFT * M.arenaLimit)
-    (by simp only [areas, topAreas, List.mem_append, List.mem_cons, true_or, or_true])
-theorem _root_.ConLecheX86.F2.Prove.F0.LayoutMap.LMap.OK.tapp_le : M.tapp + 4 * 2 ^ M.tappMaxLog ≤ M.endB :=
-  h.inside (M.tapp, 4 * 2 ^ M.tappMaxLog) (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true])
-theorem _root_.ConLecheX86.F2.Prove.F0.LayoutMap.LMap.OK.tlam_le : M.tlam + 4 * 2 ^ M.tlamMaxLog ≤ M.endB :=
-  h.inside (M.tlam, 4 * 2 ^ M.tlamMaxLog) (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true])
-theorem _root_.ConLecheX86.F2.Prove.F0.LayoutMap.LMap.OK.tpi_le : M.tpi + 4 * 2 ^ M.tpiMaxLog ≤ M.endB :=
-  h.inside (M.tpi, 4 * 2 ^ M.tpiMaxLog) (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true])
 theorem _root_.ConLecheX86.F2.Prove.F0.LayoutMap.LMap.OK.tgen_le : M.tgen + 8 * 2 ^ M.tgenMaxLog ≤ M.endB :=
   h.inside (M.tgen, 8 * 2 ^ M.tgenMaxLog) (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true])
-theorem _root_.ConLecheX86.F2.Prove.F0.LayoutMap.LMap.OK.stack_le : W_STACK_LO + (M.stackHi - W_STACK_LO) ≤ M.endB :=
-  h.inside (W_STACK_LO, M.stackHi - W_STACK_LO) (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true])
 
 end
 
@@ -87,21 +80,21 @@ theorem _root_.ConLecheX86.F2.Prove.F0.LayoutMap.LMap.Is.tgen_geom {M : LMap} {L
       show W_TGEN_SM + 8 * 2 ^ C_TGEN_MAXLOG_SM ≤ W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * smArenaWords L by omega⟩
 
 /-- The empty T_APP image has no handle in any slot. -/
-theorem tapp0_slot (base : BitVec 64) (lg i : Nat) :
-    (ConLecheX86.F2.Prove.F0.TappLimit.tapp0 base lg).slot i = 0 := by
+theorem tapp0_slot (base : BitVec 64) (lg i : Nat) {near : Nat} :
+    (ConLecheX86.F2.Prove.F0.TappLimit.tapp0 base lg near).slot i = 0 := by
   simp only [HotImg.slot, ConLecheX86.F2.Prove.F0.TappLimit.tapp0, ConLecheX86.Prove.F0.Layout.getD_replicate']
   split <;> rfl
 
 /-- The empty T_APP image has no occupied slot. -/
-theorem tapp0_occ (base : BitVec 64) (lg : Nat) : (ConLecheX86.F2.Prove.F0.TappLimit.tapp0 base lg).occ = 0 := by
+theorem tapp0_occ (base : BitVec 64) (lg : Nat) {near : Nat} : (ConLecheX86.F2.Prove.F0.TappLimit.tapp0 base lg near).occ = 0 := by
   unfold HotImg.occ
   rw [List.filter_eq_nil_iff.mpr (fun i _ => by rw [tapp0_slot]; decide)]
   rfl
 
 /-- An empty T_APP image (limit `tappLimit lg`) stands for the empty store (second form). -/
-theorem tapp0_ok (keyOf : Node → Option (BitVec 64)) (cap : Nat) (base : BitVec 64) (lg : Nat)
+theorem tapp0_ok (keyOf : Node → Option (BitVec 64)) (cap : Nat) (base : BitVec 64) (lg : Nat) {near : Nat}
     (h3 : 3 ≤ lg) (h56 : lg ≤ 56) :
-    HotOK keyOf (Store.empty2 cap) (ConLecheX86.F2.Prove.F0.TappLimit.tapp0 base lg) where
+    HotOK keyOf (Store.empty2 cap) (ConLecheX86.F2.Prove.F0.TappLimit.tapp0 base lg near) where
   lg_pos := show 1 ≤ lg by omega
   lg_le := h56
   len := by simp only [ConLecheX86.F2.Prove.F0.TappLimit.tapp0, HotImg.n, List.length_replicate]
@@ -130,7 +123,7 @@ theorem empty_okM (M : LMap) (hT : M.toLMap.TabLogs) (hc : 2 ≤ M.arenaLimit �
   have c2 : 2 ≤ ConLecheX86.Model.Layout.C_TLAM_MINLOG := by decide
   have c3 : 2 ≤ ConLecheX86.Model.Layout.C_TPI_MINLOG := by decide
   have c4 : 2 ≤ ConLecheX86.Model.Layout.C_TGEN_MINLOG := by decide
-  have c5 : ConLecheX86.Model.Layout.C_TINT_MAXLOG ≤ 56 := by decide
+  have c5 : ConLecheX86.Model.Layout.C_TINT_MAXLOG ≤ 31 := by decide
   have c6 : 3 ≤ ConLecheX86.Model.Layout.C_TGEN_MINLOG := by decide
   have c7 : 3 ≤ ConLecheX86.Model.Layout.C_TAPP_MINLOG := by decide
   have hgp : 2 ^ lgGenM M.toLMap inl ≤ 2 ^ M.tgenMaxLog := Nat.pow_le_pow_right (by decide) hG.2
@@ -141,7 +134,7 @@ theorem empty_okM (M : LMap) (hT : M.toLMap.TabLogs) (hc : 2 ≤ M.arenaLimit �
   refine ⟨⟨ConLecheX86.Link.empty2_WF2 hc.1 hc.2, ⟨?_, ?_, ?_, ?_,
     fun h ent he => by rw [ConLecheX86.F2.Prove.F0.Layout.nodes_empty] at he; cases he⟩, rfl, rfl, ?_, ?_, ?_,
     ⟨fun _ _ hv _ _ => absurd hv (by rw [ConLecheX86.F2.Prove.F0.Layout.node?_empty]; exact nofun),
-      fun _ _ hv _ _ => absurd hv (by rw [ConLecheX86.F2.Prove.F0.Layout.node?_empty]; exact nofun)⟩⟩, ?_, ?_, ?_⟩
+      fun _ _ hv _ _ => absurd hv (by rw [ConLecheX86.F2.Prove.F0.Layout.node?_empty]; exact nofun)⟩, Nat.zero_le _, fun _ _ h _ => h⟩, ?_, ?_, ?_⟩
   · show (List.replicate M.arenaLimit (0 : BitVec 32)).length = M.arenaLimit
     exact List.length_replicate
   · show (List.replicate M.arenaLimit (0 : BitVec 32)).getD 0 0 = 0
@@ -153,13 +146,13 @@ theorem empty_okM (M : LMap) (hT : M.toLMap.TabLogs) (hc : 2 ≤ M.arenaLimit �
   · intro h ent he
     rw [ConLecheX86.F2.Prove.F0.Layout.nodes_empty] at he
     cases he
-  · exact ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK
-      (tapp0_ok _ _ _ _ (by omega) (by omega))
-  · exact ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK
-      (ConLecheX86.F2.Prove.F0.Layout.hot0_ok keyLam _ _ _ (by omega) (by omega))
-  · exact ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK
-      (ConLecheX86.F2.Prove.F0.Layout.hot0_ok keyPi _ _ _ (by omega) (by omega))
-  · exact ConLecheX86.F2.Prove.F0.Layout.genE_ok _ _ _ (by omega) (by omega) (by omega) hgal hgw
+  · exact .of_empty (Ex' := ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (.of_hotOK (tapp0_ok keyApp _ _ _ (by omega) (by omega)))
+      (show lgAppM M.toLMap inl ≤ 31 by omega) (ConLecheX86.Hand.Prove.F0.FirstHomes.nearApp_le M inl) (fun i _ => tapp0_slot _ _ i) (ConLecheX86.F2.Prove.F0.Layout.node?_empty _)
+  · exact .of_empty (Ex' := ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (.of_hotOK (ConLecheX86.F2.Prove.F0.Layout.hot0_ok keyLam _ _ _ (by omega) (by omega)))
+      (show lgLamM M.toLMap inl ≤ 31 by omega) (ConLecheX86.Hand.Prove.F0.FirstHomes.fstLam_le M inl) (fun i _ => ConLecheX86.Prove.F0.Layout.hot0_slot _ _ i) (ConLecheX86.F2.Prove.F0.Layout.node?_empty _)
+  · exact .of_empty (Ex' := ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (.of_hotOK (ConLecheX86.F2.Prove.F0.Layout.hot0_ok keyPi _ _ _ (by omega) (by omega)))
+      (show lgPiM M.toLMap inl ≤ 31 by omega) (ConLecheX86.Hand.Prove.F0.FirstHomes.fstPi_le M inl) (fun i _ => ConLecheX86.Prove.F0.Layout.hot0_slot _ _ i) (ConLecheX86.F2.Prove.F0.Layout.node?_empty _)
+  · exact ConLecheX86.F2.Prove.F0.Layout.genE_ok _ _ _ (by omega) (by omega) (by omega) hgal hgw _ (ConLecheX86.Hand.Prove.F0.FirstHomes.flgGen_ge (by omega)) (ConLecheX86.Hand.Prove.F0.FirstHomes.flgGen_le M inl)
   · refine ⟨fun h v hv _ => ?_, fun h v hv _ => ?_, fun h n hv _ => ?_, fun h v hv => ?_⟩ <;>
       (rw [ConLecheX86.F2.Prove.F0.Layout.node?_empty] at hv; cases hv)
   · refine ⟨?_, fun i _ hs => absurd (ConLecheX86.Prove.F0.Layout.bv0_slot W i) hs, fun h i hv => ?_⟩
@@ -180,34 +173,6 @@ theorem wr_tabM {M : LMap} {W : BitVec 64} {L : Nat} (hW : WrOK W L) (hM : M.Is 
   have hp : 2 ^ lg ≤ 2 ^ mx := Nat.pow_le_pow_right (by decide) hlg
   have hk : k * 2 ^ lg ≤ k * 2 ^ mx := Nat.mul_le_mul_left k hp
   exact wr_areaM hW hM o _ (by omega)
-
-set_option linter.unusedVariables false in
-/-- **The access facts of the empty store**, over the map (`empty_acc`; second form `StoreAcc2`: the arena
-`4 * M.arenaLimit` bytes = `2 ^ EL_UNIT_SHIFT * M.arenaLimit`, `LMap.OK.arena_le`). -/
-theorem empty_accM (M : LMap) (W : BitVec 64) (inl L : Nat) (hW : WrOK W L) (hM : M.Is L)
-    (hwrap : W.toNat + L ≤ 2 ^ 64) :
-    StoreAcc2 (at' W M.arena) (at' W W_S) (img0M M W inl) ∧ WrOK (gen0M M W inl).base (8 * (gen0M M W inl).n) ∧
-      BvarAcc (ConLecheX86.Prove.F0.Layout.bv0 W) := by
-  have hok := hM.ok
-  have hT := hM.tabLogs
-  have hlo := hM.small_le_endB
-  have hlen : (img0M M W inl).us.length = M.arenaLimit := List.length_replicate
-  have eA := hok.arena_le
-  have eU : 2 ^ EL_UNIT_SHIFT = 4 := by decide
-  rw [eU] at eA
-  have eTA := hok.tapp_le
-  have eTL := hok.tlam_le
-  have eTP := hok.tpi_le
-  have eTG := hok.tgen_le
-  have c0 : W_S + 4096 ≤ W_SMALL_MIN := by decide
-  have c1 : W_BVAR + 4 * 65536 ≤ W_SMALL_MIN := by decide
-  refine ⟨⟨wr_areaM hW hM W_S 4096 (Nat.le_trans c0 hlo), ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
-  · rw [hlen]; exact wr_areaM hW hM _ _ eA
-  · exact wr_tabM hW hM M.tapp 4 _ _ (ConLecheX86.Prove.F0.LayoutM.lgAppM_range M.toLMap hT.app.1 inl).2 eTA
-  · exact wr_tabM hW hM M.tlam 4 _ _ (ConLecheX86.Prove.F0.LayoutM.lgLamM_range M.toLMap hT.lam.1 inl).2 eTL
-  · exact wr_tabM hW hM M.tpi 4 _ _ (ConLecheX86.Prove.F0.LayoutM.lgPiM_range M.toLMap hT.pi.1 inl).2 eTP
-  · exact wr_tabM hW hM M.tgen 8 _ _ (ConLecheX86.Prove.F0.LayoutM.lgGenM_range M.toLMap hT.gen.1 inl).2 eTG
-  · exact wr_areaM hW hM W_BVAR (4 * 65536) (Nat.le_trans c1 hlo)
 
 /-- The stack's top over the map, in both maps: 16-aligned, above the slack, below the map's end. -/
 structure _root_.ConLecheX86.F2.Prove.F0.LayoutMap.LMap.StackOK (M : LMap) : Prop where

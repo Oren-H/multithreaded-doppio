@@ -133,7 +133,7 @@ theorem canonSubS_rstep {st st' : Store} {c v : Handle} {o : Option Handle} (hwf
             exact RStep.trans (x1.trans x2)
               (RStep.trans x1 (rstep_intern2 (v := .l .zero) hwf trivial hz)
                 (rstep_intern2 (v := .e (.sort z)) w1 (by simp only [KidsOK, d1, Option.isSome_some]) hs))
-              (rstep_intern2 (v := .e (.fvar (n + m) s)) w2 (by simp only [KidsOK, d2, Option.isSome_some]) hf)
+              (rstep_intern2 (v := .e (.fvar (n + m) s)) w2 (by simp only [KidsOK, d2, Option.isSome_some]) (mkFVar2_ok hf).2)
   · cases hrun; exact RStep.refl _
 
 /-- `appHoleS` keeps the store facts. -/

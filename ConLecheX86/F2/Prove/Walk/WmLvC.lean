@@ -23,8 +23,8 @@ namespace ConLecheX86.F2.Prove.Walk.WmLv
 /-- `wm_lv` (11 instructions of `wm_run.s`). -/
 def code : Program := ⸨prog|
 wm_lv:
-  movl 8(%r15,%rsi,4), %eax
-  movl 16(%r15,%rax,4), %eax
+  movl 8(%r15,%rsi,4), %r11d
+  movl 16(%r15,%r11,4), %eax
   movq 1248(%r14), %r8
   leaq (%r8,%rax,8), %r9
   movl 12(%r9), %eax
@@ -53,6 +53,8 @@ structure Args (V : Tables2) where
   lo : BitVec 64
   lxb : BitVec 64
   lxws : List (BitVec 64)
+  /-- the installed constants' level names, by the name's handle -/
+  nmOf : Handle → Option (List Handle)
 
 /-- The memory of a call. -/
 def Mem {V : Tables2} (x : Args V) (B S r : BitVec 64) (img : StoreImg2) (vi : V.Img) (gen : BitVec 32) (ws lxws : List (BitVec 64)) : SepProp :=
@@ -74,6 +76,9 @@ structure Pre {V : Tables2} (x : Args V) : Prop where
   stamps : StampsLe x.gen x.ws
   lx : LxOK x.st x.lxb x.lxws
   lxb : x.lxb.toNat + 8 * lxWordsN ≤ 2 ^ 64
+  na : NaOK x.nmOf x.lxb x.lxws
+  en : x.e.n < 2 ^ 64
+  name : x.e.n = 0 → x.nmOf x.cn = some x.c.cv.lps
 
 variable [XHost]
 
@@ -85,7 +90,7 @@ def wmLvC (V : Tables2) : Contract (Args V) where
   post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ gen' : BitVec 32, ∃∗ ws' : List (BitVec 64), ∃∗ lxws' : List (BitVec 64),
     ⌜instLPWTF2 memoAlways x.st x.c.cv.lps x.us t.regs.rdi.toBitVec.toNat = some (s.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ LiveFrom 0 x.gen x.ws gen' ws'⌝ ∗
+      ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ NaOK x.nmOf x.lxb lxws' ∧ LiveFrom 0 x.gen x.ws gen' ws'⌝ ∗
     Mem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' gen' ws' lxws'
   ends _ t a s := GiveUpAt t a s
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ V.acc t.regs.r14.toBitVec x.vi ∧ EnvAcc x.e ∧
@@ -101,7 +106,7 @@ def ilpXKQ' {V : Tables2} (x : LXArgs V) (t s : MachineData) : SepProp :=
     ∃∗ lxws' : List (BitVec 64),
     ⌜instLPWTF2 memoAlways x.st x.L.ksL x.L.vsL t.regs.rcx.toBitVec.toNat = some (s.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ LiveFrom 0 x.gen x.ws gen' ws'⌝ ∗
+      ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ NaOK x.nmOf x.lxb lxws' ∧ LiveFrom 0 x.gen x.ws gen' ws'⌝ ∗
     (LxCells t.regs.r14.toBitVec x.lxb lxws' ∗
       (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ (V.cells t.regs.r14.toBitVec vi' ∗
         (LimitCell t.regs.r14.toBitVec x.lim ∗ (WalkCells t.regs.r14.toBitVec gen' x.wbase ws' ∗

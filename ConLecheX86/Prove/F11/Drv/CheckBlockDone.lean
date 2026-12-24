@@ -19,7 +19,7 @@ namespace ConLecheX86.Prove.F11.Drv.CheckBlock
 open ConLecheX86.Prove.F11.Drv.CheckBlockCode
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F11.G0 (nameNodupC NArgs StackMem)
-open ConLecheX86.Prove.F11.Drv.ReduceMembers (RMA RMOut rmIC rmSig)
+open ConLecheX86.Prove.F11.Drv.ReduceMembers (RMA RMOut rmSig)
 
 section Done
 

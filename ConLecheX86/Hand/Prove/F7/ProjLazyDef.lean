@@ -141,13 +141,13 @@ theorem r_dfn {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
   try dsimp only at hrep hgeo1 hext1 hφ1 hpk1
   have hargsT := hargs
   have haccT := hacc0
-  obtain ⟨hS, hB, ⟨hdi, hsi, hdx, hcx, hdn, hlive⟩, -, hφf, hφt, hlo, hnpl⟩ := hargs
+  obtain ⟨hS, hB, ⟨hdi, hsi, hdx, hcx, hdn, hlive, -⟩, -, hφf, hφt, hlo, hnpl⟩ := hargs
   obtain ⟨hacc00, -, harea⟩ := hacc0
   have hacc := ConLecheX86.F2.Prove.F7.KAcc.of_geom hacc00 hgeo1
   have hok := hrep.1
   have h14' : s.regs.r14.toBitVec = x.S := by rw [h14]; exact hS
   have h15' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hft : fuelTop = 4611686018427387904 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsr := s.regs.rsp.toBitVec.isLt
@@ -176,7 +176,7 @@ theorem r_dfn {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
     rw [hbp, hnmv, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn32,
       Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hn32 (by decide))]
   have hB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-    rw [h15']; exact RdOK.of_wr hacc.1.2.1
+    rw [h15']; exact hacc.1.2.1
   have hbpl : s.regs.rbp.toBitVec.toNat + 3 < x1.img.us.length := by omega
   obtain ⟨vN, hvN⟩ := hnd
   have hnw5 := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvN
@@ -271,13 +271,13 @@ theorem r_dfk {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
   have hφ2 : φ2 ≤ x.φ := hφ2'
   have hargsT := hargs
   have haccT := hacc0
-  obtain ⟨hS, hB, ⟨hdi, hsi, hdx, hcx, hdn, hlive⟩, -, hφf, hφt, hlo, hnpl⟩ := hargs
+  obtain ⟨hS, hB, ⟨hdi, hsi, hdx, hcx, hdn, hlive, -⟩, -, hφf, hφt, hlo, hnpl⟩ := hargs
   obtain ⟨hacc00, -, harea⟩ := hacc0
   have hacc := ConLecheX86.F2.Prove.F7.KAcc.of_geom hacc00 hgeo1
   have hok := hrep.1
   have h14' : s.regs.r14.toBitVec = x.S := by rw [h14]; exact hS
   have h15' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hft : fuelTop = 4611686018427387904 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsr := s.regs.rsp.toBitVec.isLt
@@ -306,7 +306,7 @@ theorem r_dfk {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
     rw [hbp, hnmv, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn32,
       Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hn32 (by decide))]
   have hB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-    rw [h15']; exact RdOK.of_wr hacc.1.2.1
+    rw [h15']; exact hacc.1.2.1
   have hbpl : s.regs.rbp.toBitVec.toNat + 3 < x1.img.us.length := by omega
   have henv := @id (ConLecheX86.F2.Prove.Env.EnvRep x.σ.store x.fe x1.img x1.env) hrep.2.2.1.rep
   obtain ⟨base, ws, lim, o, ob, Rest, hraxv, hob, hrdxv, hcr, hlim, hb64, hrd, hcells⟩ :=
@@ -321,7 +321,7 @@ theorem r_dfk {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
   rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x1.env =
     ConLecheX86.Prove.Env.EnvCells x.S x1.env from rfl, hcells]
   rw [← h15']
-  xrun hk
+  xstep 5
   ·
     have hkne : (BitVec.setWidth 8 (ws.getD ((ob * 8#64).toNat / 8) 0#64) == 2#8) = false := by
       assumption
@@ -367,7 +367,7 @@ theorem r_dfk {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
         = BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (ob.toNat + 1) 0#64 >>> 32)) * 8#64 by bv_omega]
       rw [BitVec.toNat_mul, BitVec.toNat_ofNat] at hidxp ⊢
       omega
-    xrun hk
+    xstep 1
     have hcxu : (BitVec.setWidth 64 (x1.img.us.getD (s.regs.rbp.toBitVec.toNat + 3) 0#32)).toNat = us := by
       rw [hbp]
       exact ConLecheX86.Hand.Prove.F7.ProjLazy.UW.zext_unit
@@ -423,7 +423,7 @@ theorem r_dfk {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
       have hav : (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (ob.toNat + 2) 0#64 >>> 32))).toNat = av := by
         rw [hob]; exact (ConLecheX86.Prove.F7.UnfoldDef.hi32_fld _).trans hvw
       have hbase' : Base W K L npl f x t ⟨x1, x.σ, φ2⟩ s := hb0
-      have hHd : HdK x.σ h s := ⟨hbp, c, us, hvh⟩
+      have hHd : HdK x.fe x.σ h s := ⟨hbp, c, us, hvh, cv, _, _, hfv, hl⟩
       have hrsi0 : s.regs.r12.toBitVec.toNat = na - 0 := by rw [Nat.sub_zero]; exact h12
       xrun hk
       ·

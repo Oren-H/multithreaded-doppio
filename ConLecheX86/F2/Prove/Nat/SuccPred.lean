@@ -124,7 +124,7 @@ theorem rs_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 
   have hnb : (fld (hdrAt x.img.us x.h) 11 1 = 1) = (2 ^ 64 ≤ x.n) := hpay.natBit2 _ _ hnode
   have hhw : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := by omega
   have hws : x.img.us.length ≤ 2 ^ 32 := by omega
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hwB
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hwB
   have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
   simp only [Node.succC, Node.EntryCells, LimbCells, StoreCells2, HotCells, HotCellsApp2, MachineData.noMem]
   rw [← h14, ← h15, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
@@ -229,7 +229,7 @@ theorem rs_big {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
     refine wpS_pure fun hres => ?_
     obtain ⟨i, hrax, hik, hval, hcan⟩ := hres
     replace hrax : s1.regs.rax.toBitVec = s.regs.r15.toBitVec + BitVec.ofNat 64 (4 * i) := hrax
-    replace hik : i + 2 * s1.regs.rdx.toBitVec.toNat ≤ x.img.us.length := hik
+    replace hik : i + 2 * s1.regs.rdx.toBitVec.toNat ≤ x.img.us.length := hik.1
     replace hval : natOfWords (limbsAt x.img.us i s1.regs.rdx.toBitVec.toNat) = x.n := hval
     replace hcan : Canonical (limbsAt x.img.us i s1.regs.rdx.toBitVec.toNat) := hcan
     have hsl : (limbsAt x.img.us i s1.regs.rdx.toBitVec.toNat).length = s1.regs.rdx.toBitVec.toNat :=
@@ -376,7 +376,7 @@ theorem rp_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 
   have hnb : (fld (hdrAt x.img.us x.h) 11 1 = 1) = (2 ^ 64 ≤ x.n) := hpay.natBit2 _ _ hnode
   have hhw : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := by omega
   have hws : x.img.us.length ≤ 2 ^ 32 := by omega
-  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hwB
+  have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hwB
   have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
   simp only [Node.predC, Node.EntryCells, LimbCells, StoreCells2, HotCells, HotCellsApp2, MachineData.noMem]
   rw [← h14, ← h15, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
@@ -470,7 +470,7 @@ theorem rp_big {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
     refine wpS_pure fun hres => ?_
     obtain ⟨i, hrax, hik, hval, hcan⟩ := hres
     replace hrax : s1.regs.rax.toBitVec = s.regs.r15.toBitVec + BitVec.ofNat 64 (4 * i) := hrax
-    replace hik : i + 2 * s1.regs.rdx.toBitVec.toNat ≤ x.img.us.length := hik
+    replace hik : i + 2 * s1.regs.rdx.toBitVec.toNat ≤ x.img.us.length := hik.1
     replace hval : natOfWords (limbsAt x.img.us i s1.regs.rdx.toBitVec.toNat) = x.n := hval
     replace hcan : Canonical (limbsAt x.img.us i s1.regs.rdx.toBitVec.toNat) := hcan
     have hsl : (limbsAt x.img.us i s1.regs.rdx.toBitVec.toNat).length = s1.regs.rdx.toBitVec.toNat :=
@@ -593,30 +593,5 @@ theorem pred_meets_code {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 
          | .big => rp_big hk dg hdg hview (natSubOwn_meets hsub) (ConLecheX86.F2.Prove.Nat.Big.makeOwn_meets hmake)
             x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk.2⟩ hmem
-
-/-- **`nat_succ` meets `succC`**: for the handle `h` of a live natural
-literal `n` of a store whose images are in memory, and a limb space `L` of fewer than `2^53` words, the call returns
-with the System V registers kept and `rax` the handle of `mkNatLitC2 (n + 1)` (the image of M1's `mkNatLit`; the
-store grown, the pad at `litPad`, the limb space's words any, its length kept), with `natSizeBytes (n + 1) ≤
-maxNatSize`; or it gives up in the one give-up form (`cl_exhausted`, `cl_reject`), the caller's frame kept. -/
-theorem nat_succ_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.nat_succ k) (dg : Nat)
-    (hdg : dg + 16 < 2 ^ 64)
-    (hview : ConLecheX86.F2.Prove.Nat.View.viewC.Meets dg (Kraken.Labels.label! "nat_view"))
-    (hadd : natAddC.Meets dg (Kraken.Labels.label! "pilot_nat_add"))
-    (hmake : ConLecheX86.F2.Prove.Nat.Make.makeC.Meets dg (Kraken.Labels.label! "nat_make"))
-    (hnl : ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets dg (Kraken.Labels.label! "st_mk_natlit")) :
-    Node.succC.Meets (dg + 16) (Kraken.Labels.label! "nat_succ") :=
-  succ_meets_code (code_eq_text ▸ hk) dg hdg hview hadd hmake hnl
-
-/-- **`nat_pred` meets `predC`**: for a live natural literal `n ≥ 1`,
-`rax` is the handle of `mkNatLitC2 (n - 1)`; or the one give-up form (`cl_exhausted`), the caller's frame kept. -/
-theorem nat_pred_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.nat_succ k) (dg : Nat)
-    (hdg : dg + 16 < 2 ^ 64)
-    (hview : ConLecheX86.F2.Prove.Nat.View.viewC.Meets dg (Kraken.Labels.label! "nat_view"))
-    (hsub : ConLecheX86.Prove.Nat.Sub.natSubC.Meets dg (Kraken.Labels.label! "nat_sub"))
-    (hmake : ConLecheX86.F2.Prove.Nat.Make.makeC.Meets dg (Kraken.Labels.label! "nat_make"))
-    (hnl : ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets dg (Kraken.Labels.label! "st_mk_natlit")) :
-    Node.predC.Meets (dg + 16) (Kraken.Labels.label! "nat_pred") :=
-  pred_meets_code (code_eq_text ▸ hk) dg hdg hview hsub hmake hnl
 
 end ConLecheX86.F2.Prove.Nat.SuccPred

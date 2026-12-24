@@ -20,12 +20,12 @@ theorem findAux_SX (t : SideImg) (h : Nat) : ∀ f d, t.findAux h f d = (SX t).f
   | 0, _ => rfl
   | f + 1, d => by
     have ih := findAux_SX t h f (d + 1)
-    have hk : t.key (t.walk (t.home h) d) = lo32 ((SX t).slot ((SX t).walk ((SX t).home h) d)) :=
+    have hk : t.key (t.place h d) = lo32 ((SX t).slot ((SX t).place h d)) :=
       key_lo t _
-    show (if t.slot (t.walk (t.home h) d) = 0 then none
-        else if t.key (t.walk (t.home h) d) = h then some (t.walk (t.home h) d) else t.findAux h f (d + 1)) =
-      (if (SX t).slot ((SX t).walk ((SX t).home h) d) = 0#64 then none
-        else if lo32 ((SX t).slot ((SX t).walk ((SX t).home h) d)) = h then some ((SX t).walk ((SX t).home h) d)
+    show (if t.slot (t.place h d) = 0 then none
+        else if t.key (t.place h d) = h then some (t.place h d) else t.findAux h f (d + 1)) =
+      (if (SX t).slot ((SX t).place h d) = 0#64 then none
+        else if lo32 ((SX t).slot ((SX t).place h d)) = h then some ((SX t).place h d)
         else (SX t).findAux h f (d + 1))
     rw [hk, ih]; rfl
 
@@ -37,19 +37,12 @@ theorem get_SX (t : SideImg) (h : Nat) :
   unfold SideImg.get; rw [find_SX]; cases (SX t).find h <;> rfl
 
 /-- The probe's stop in a side table (an empty slot always exists, `SideOK`). -/
-theorem stop_path {t : SideImg} (hok : SideOK t) (h : Nat) : ∃ ds, ds < (SX t).n ∧
-    (SX t).stop h = (SX t).walk ((SX t).home h) ds ∧
+theorem stop_path {t : SideImg} (hok : SideOK t) (h : Nat) : ∃ ds, ds < (SX t).len ∧
+    (SX t).stop h = (SX t).place h ds ∧
     ((SX t).slot ((SX t).stop h) = 0#64 ∨ lo32 ((SX t).slot ((SX t).stop h)) = h) ∧
-    ∀ d', d' < ds → (SX t).slot ((SX t).walk ((SX t).home h) d') ≠ 0#64 ∧
-      lo32 ((SX t).slot ((SX t).walk ((SX t).home h) d')) ≠ h := by
-  obtain ⟨ds, -, h2, h3, h4, h5⟩ := XImg.stopAux_path (SX t) h (SX t).n 0
-  obtain ⟨de, hde, hze⟩ := SP.exists_empty hok ((SX t).home h)
-  have hds : ds ≤ de := by
-    apply Nat.le_of_not_lt; intro hlt
-    exact (h5 de (Nat.zero_le _) hlt).1 hze
-  have hst : (SX t).stop h = (SX t).walk ((SX t).home h) ds := h3
-  refine ⟨ds, by omega, hst, ?_, fun d' hd' => h5 d' (Nat.zero_le _) hd'⟩
-  rw [hst]; exact h4 (by omega)
+    ∀ d', d' < ds → (SX t).slot ((SX t).place h d') ≠ 0#64 ∧
+      lo32 ((SX t).slot ((SX t).place h d')) ≠ h :=
+  XImg.stop_path (SP.free hok) h
 
 /-! ## Counting: every occupied slot holds a key of the model's memo -/
 
@@ -145,31 +138,31 @@ theorem occ_found {st : Store} {tm : Memo Handle Handle} {t : SideImg}
 /-- **The probes after a write at `h`'s stop slot** `j` (empty, or holding `h`) of a word `w ≠ 0` of key `h`:
 the probe of `h` finds `j`; every other key's probe answers as before (a found key's chain does not pass an empty
 slot, and a key that is not found is in no slot: `hD`). -/
-theorem fill_find {X X' : XImg} (hlg : X'.lg = X.lg) {h j : Nat} {w : BitVec 64}
+theorem fill_find {X X' : XImg} (hlg : X'.lg = X.lg) (hsh : X'.ord = X.ord) {h j : Nat} {w : BitVec 64}
     (hsl : ∀ i, X'.slot i = if i = j then w else X.slot i)
     (hstop : X.stop h = j) (hor : X.slot j = 0#64 ∨ lo32 (X.slot j) = h)
-    (hpath : ∀ k, ∃ ds, ds < X.n ∧ X.stop k = X.walk (X.home k) ds ∧
-      ∀ d', d' < ds → X.slot (X.walk (X.home k) d') ≠ 0#64 ∧ lo32 (X.slot (X.walk (X.home k) d')) ≠ k)
+    (hpath : ∀ k, ∃ ds, ds < X.len ∧ X.stop k = X.place k ds ∧
+      ∀ d', d' < ds → X.slot (X.place k d') ≠ 0#64 ∧ lo32 (X.slot (X.place k d')) ≠ k)
     (hw0 : w ≠ 0#64) (hwl : lo32 w = h)
     (hD : ∀ i, i < X.n → X.slot i ≠ 0#64 → X.find (lo32 (X.slot i)) = some i) :
     X'.find h = some j ∧ ∀ k, k ≠ h → X'.find k = X.find k := by
   have hn : X'.n = X.n := XImg.n_congr hlg
-  have hhome : ∀ x, X'.home x = X.home x := XImg.home_congr hlg
-  have hwalk : ∀ x d, X'.walk x d = X.walk x d := XImg.walk_congr hlg
-  have hreach : ∀ k ds, ds < X.n → X'.slot (X.walk (X.home k) ds) ≠ 0#64 →
-      lo32 (X'.slot (X.walk (X.home k) ds)) = k →
-      (∀ d', d' < ds → X'.slot (X.walk (X.home k) d') ≠ 0#64 ∧ lo32 (X'.slot (X.walk (X.home k) d')) ≠ k) →
-      X'.find k = some (X.walk (X.home k) ds) := by
+  have hln : X'.len = X.len := XImg.len_congr hlg
+  have hplace : ∀ x d, X'.place x d = X.place x d := XImg.place_congr hlg hsh
+  have hreach : ∀ k ds, ds < X.len → X'.slot (X.place k ds) ≠ 0#64 →
+      lo32 (X'.slot (X.place k ds)) = k →
+      (∀ d', d' < ds → X'.slot (X.place k d') ≠ 0#64 ∧ lo32 (X'.slot (X.place k d')) ≠ k) →
+      X'.find k = some (X.place k ds) := by
     intro k ds hds hz hl hpre
-    have hz' : X'.slot (X'.walk (X'.home k) ds) ≠ 0#64 := by rw [hwalk, hhome]; exact hz
-    have hl' : lo32 (X'.slot (X'.walk (X'.home k) ds)) = k := by rw [hwalk, hhome]; exact hl
-    have hpre' : ∀ d', d' < ds → X'.slot (X'.walk (X'.home k) d') ≠ 0#64 ∧
-        lo32 (X'.slot (X'.walk (X'.home k) d')) ≠ k := by
-      intro d' hd'; rw [hwalk, hhome]; exact hpre d' hd'
+    have hz' : X'.slot (X'.place k ds) ≠ 0#64 := by rw [hplace]; exact hz
+    have hl' : lo32 (X'.slot (X'.place k ds)) = k := by rw [hplace]; exact hl
+    have hpre' : ∀ d', d' < ds → X'.slot (X'.place k d') ≠ 0#64 ∧
+        lo32 (X'.slot (X'.place k d')) ≠ k := by
+      intro d' hd'; rw [hplace]; exact hpre d' hd'
     unfold XImg.find
-    have := XImg.findAux_reach X' hz' hl' hpre' ds (X'.n - ds - 1) 0 (by omega)
-    rw [show X'.n - ds - 1 + ds + 1 = X'.n by omega] at this
-    rw [this, hwalk, hhome]
+    have := XImg.findAux_reach X' hz' hl' hpre' ds (X'.len - ds - 1) 0 (by omega)
+    rw [show X'.len - ds - 1 + ds + 1 = X'.len by omega] at this
+    rw [this, hplace]
   obtain ⟨ds, hds, hsw, hpre⟩ := hpath h
   rw [hstop] at hsw
   constructor
@@ -179,10 +172,12 @@ theorem fill_find {X X' : XImg} (hlg : X'.lg = X.lg) {h j : Nat} {w : BitVec 64}
     · rw [← hsw, hsl, if_pos rfl]; exact hw0
     · rw [← hsw, hsl, if_pos rfl]; exact hwl
     · intro d' hd'
-      have hne : X.walk (X.home h) d' ≠ j := by
-        intro he; rw [hsw] at he
-        have := XImg.walk_inj X (by omega) hds he
-        omega
+      have hne : X.place h d' ≠ j := fun he => by
+        have h1 := hpre d' hd'
+        rw [he] at h1
+        rcases hor with hz | hl
+        · exact h1.1 hz
+        · exact h1.2 hl
       rw [hsl, if_neg hne]; exact hpre d' hd'
   · intro k hk
     cases hf : X.find k with
@@ -196,8 +191,8 @@ theorem fill_find {X X' : XImg} (hlg : X'.lg = X.lg) {h j : Nat} {w : BitVec 64}
         rcases hor with hz | hl
         · rw [← he] at hz; exact his hz
         · rw [← he, hil] at hl; exact hk hl
-      have hpre2 : ∀ d', d' < dk → X'.slot (X.walk (X.home k) d') ≠ 0#64 ∧
-          lo32 (X'.slot (X.walk (X.home k) d')) ≠ k := by
+      have hpre2 : ∀ d', d' < dk → X'.slot (X.place k d') ≠ 0#64 ∧
+          lo32 (X'.slot (X.place k d')) ≠ k := by
         intro d' hd'
         rw [hsl]
         split
@@ -246,40 +241,40 @@ theorem word_val {h v : Nat} (hh : h < 2 ^ 32) (hv32 : v < 2 ^ 32) : (sideWord h
 
 /-! ## The side table after a write at the stop slot -/
 
-theorem slot_set (t : SideImg) (j : Nat) (w : BitVec 64) (c : Nat) (i : Nat) (hj : j < t.slots.length) :
-    ({ t with slots := t.slots.set j w, count := c } : SideImg).slot i = if i = j then w else t.slot i := by
+theorem slot_set {bs : List (BitVec 32)} (t : SideImg) (j : Nat) (w : BitVec 64) (c : Nat) (i : Nat) (hj : j < t.slots.length) :
+    ({ t with slots := t.slots.set j w, count := c, bits := bs } : SideImg).slot i = if i = j then w else t.slot i := by
   simp only [SideImg.slot]
   by_cases h : i = j
   · subst h; simp [List.getD_eq_getElem?_getD, List.getElem?_set_self hj]
   · simp [h, List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm h)]
 
 /-- Filling an empty slot adds one occupied slot. -/
-theorem occ_fill_new (t : SideImg) {j : Nat} {w : BitVec 64} (c : Nat) (hj : j < t.n) (hjl : j < t.slots.length)
+theorem occ_fill_new (t : SideImg) {j : Nat} {w : BitVec 64} (c : Nat) (bs : List (BitVec 32)) (hj : j < t.n) (hjl : j < t.slots.length)
     (hz : t.slot j = 0#64) (hw0 : w ≠ 0#64) :
-    ({ t with slots := t.slots.set j w, count := c } : SideImg).occ = t.occ + 1 := by
-  show ((List.range t.n).filter (fun i => ({ t with slots := t.slots.set j w, count := c } : SideImg).slot i != 0)).length =
+    ({ t with slots := t.slots.set j w, count := c, bits := bs } : SideImg).occ = t.occ + 1 := by
+  show ((List.range t.n).filter (fun i => ({ t with slots := t.slots.set j w, count := c, bits := bs } : SideImg).slot i != 0)).length =
     ((List.range t.n).filter (fun i => t.slot i != 0)).length + 1
   rw [← List.countP_eq_length_filter, ← List.countP_eq_length_filter]
   refine countP_range_bump (fun i => t.slot i != 0)
-    (fun i => ({ t with slots := t.slots.set j w, count := c } : SideImg).slot i != 0) (j := j) _ hj ?_ ?_ ?_
+    (fun i => ({ t with slots := t.slots.set j w, count := c, bits := bs } : SideImg).slot i != 0) (j := j) _ hj ?_ ?_ ?_
   · show (t.slot j != 0#64) = false
     rw [hz]; rfl
-  · show (({ t with slots := t.slots.set j w, count := c } : SideImg).slot j != 0#64) = true
+  · show (({ t with slots := t.slots.set j w, count := c, bits := bs } : SideImg).slot j != 0#64) = true
     rw [slot_set t j w c j hjl, if_pos rfl]; simpa using hw0
   · intro i hi
-    show (({ t with slots := t.slots.set j w, count := c } : SideImg).slot i != 0#64) = (t.slot i != 0#64)
+    show (({ t with slots := t.slots.set j w, count := c, bits := bs } : SideImg).slot i != 0#64) = (t.slot i != 0#64)
     rw [slot_set t j w c i hjl, if_neg hi]
 
 /-- Overwriting an occupied slot with a word `≠ 0` keeps the occupied slots. -/
-theorem occ_fill_hit (t : SideImg) {j : Nat} {w : BitVec 64} (c : Nat) (hjl : j < t.slots.length)
+theorem occ_fill_hit (t : SideImg) {j : Nat} {w : BitVec 64} (c : Nat) (bs : List (BitVec 32)) (hjl : j < t.slots.length)
     (hz : t.slot j ≠ 0#64) (hw0 : w ≠ 0#64) :
-    ({ t with slots := t.slots.set j w, count := c } : SideImg).occ = t.occ := by
-  show ((List.range t.n).filter (fun i => ({ t with slots := t.slots.set j w, count := c } : SideImg).slot i != 0)).length =
+    ({ t with slots := t.slots.set j w, count := c, bits := bs } : SideImg).occ = t.occ := by
+  show ((List.range t.n).filter (fun i => ({ t with slots := t.slots.set j w, count := c, bits := bs } : SideImg).slot i != 0)).length =
     ((List.range t.n).filter (fun i => t.slot i != 0)).length
   congr 1
   apply List.filter_congr
   intro i _
-  show (({ t with slots := t.slots.set j w, count := c } : SideImg).slot i != 0#64) = (t.slot i != 0#64)
+  show (({ t with slots := t.slots.set j w, count := c, bits := bs } : SideImg).slot i != 0#64) = (t.slot i != 0#64)
   rw [slot_set t j w c i hjl]
   by_cases hij : i = j
   · rw [if_pos hij, hij]
@@ -293,22 +288,22 @@ image after: the model's memo after its put `tm.put h v`. -/
 theorem view_fill {st : Store} {tm : Memo Handle Handle} {t : SideImg}
     (hv : SideView st (fun k => tm.get? k) t) (hc : t.count = tm.smallCount st)
     {h v : Nat} (hs : st.smallAt h = true) (h0 : h ≠ 0) (hh : h < 2 ^ 32) (hv0 : v ≠ 0) (hv32 : v < 2 ^ 32)
-    (c : Nat) (hcocc : c = ({ t with slots := t.slots.set ((SX t).stop h) (sideWord h v), count := c } : SideImg).occ)
+    (c : Nat) {bs : List (BitVec 32)} (hcocc : c = ({ t with slots := t.slots.set ((SX t).stop h) (sideWord h v), count := c, bits := bs } : SideImg).occ)
     (hcl : c ≤ t.limit)
     (hor : t.slot ((SX t).stop h) = 0#64 ∨ lo32 ((SX t).slot ((SX t).stop h)) = h) :
     SideView st (fun k => (tm.put h v).get? k)
-      ({ t with slots := t.slots.set ((SX t).stop h) (sideWord h v), count := c } : SideImg) := by
+      ({ t with slots := t.slots.set ((SX t).stop h) (sideWord h v), count := c, bits := bs } : SideImg) := by
   have hok := hv.ok
   obtain ⟨vh, hnh, hsmh⟩ := smallAt_node hs
   have hjn : (SX t).stop h < t.n := XImg.stop_lt (SX t) h
   generalize hj : (SX t).stop h = j at hor hcocc hjn ⊢
   have hjl : j < t.slots.length := by rw [hok.len]; exact hjn
-  have hsl : ∀ i, ({ t with slots := t.slots.set j (sideWord h v), count := c } : SideImg).slot i =
+  have hsl : ∀ i, ({ t with slots := t.slots.set j (sideWord h v), count := c, bits := bs } : SideImg).slot i =
       if i = j then sideWord h v else t.slot i := fun i => slot_set t j _ c i hjl
-  have hkey : ∀ i, ({ t with slots := t.slots.set j (sideWord h v), count := c } : SideImg).key i =
+  have hkey : ∀ i, ({ t with slots := t.slots.set j (sideWord h v), count := c, bits := bs } : SideImg).key i =
       if i = j then h else t.key i := by
     intro i
-    show (({ t with slots := t.slots.set j (sideWord h v), count := c } : SideImg).slot i).toNat % 2 ^ 32 = _
+    show (({ t with slots := t.slots.set j (sideWord h v), count := c, bits := bs } : SideImg).slot i).toNat % 2 ^ 32 = _
     rw [hsl]
     split
     · exact word_key hh hv32
@@ -317,14 +312,14 @@ theorem view_fill {st : Store} {tm : Memo Handle Handle} {t : SideImg}
     intro i hi hsi
     have := (occ_found hv hc hi hsi).2.2
     rw [key_lo] at this; exact this
-  have hpath : ∀ k, ∃ ds, ds < (SX t).n ∧ (SX t).stop k = (SX t).walk ((SX t).home k) ds ∧
-      ∀ d', d' < ds → (SX t).slot ((SX t).walk ((SX t).home k) d') ≠ 0#64 ∧
-        lo32 ((SX t).slot ((SX t).walk ((SX t).home k) d')) ≠ k := by
+  have hpath : ∀ k, ∃ ds, ds < (SX t).len ∧ (SX t).stop k = (SX t).place k ds ∧
+      ∀ d', d' < ds → (SX t).slot ((SX t).place k d') ≠ 0#64 ∧
+        lo32 ((SX t).slot ((SX t).place k d')) ≠ k := by
     intro k
     obtain ⟨ds, h1, h2, -, h4⟩ := stop_path hok k
     exact ⟨ds, h1, h2, h4⟩
   obtain ⟨hfh, hfk⟩ := fill_find (X := SX t)
-    (X' := SX ({ t with slots := t.slots.set j (sideWord h v), count := c } : SideImg)) rfl (fun i => hsl i) hj hor
+    (X' := SX ({ t with slots := t.slots.set j (sideWord h v), count := c, bits := bs } : SideImg)) rfl rfl (fun i => hsl i) hj hor
     hpath (word_ne h0 hh hv32) (word_lo hh hv32) hD
   refine ⟨?_, ?_, ?_, ?_⟩
   · refine ⟨hok.lg_pos, hok.lg_le, ?_, hcocc, hcl, hok.limit_lt, ?_, ?_⟩
@@ -352,11 +347,11 @@ theorem view_fill {st : Store} {tm : Memo Handle Handle} {t : SideImg}
       right
       refine ⟨v, ?_, hv0, ?_⟩
       · rw [get_SX, hfh]
-        show (({ t with slots := t.slots.set j (sideWord k v), count := c } : SideImg).slot j).toNat / 2 ^ 32 = v
+        show (({ t with slots := t.slots.set j (sideWord k v), count := c, bits := bs } : SideImg).slot j).toNat / 2 ^ 32 = v
         rw [hsl, if_pos rfl]; exact word_val hh hv32
       · show (tm.map.insert k v)[k]? = some v
         simp
-    · have hg : ({ t with slots := t.slots.set j (sideWord h v), count := c } : SideImg).get k = t.get k := by
+    · have hg : ({ t with slots := t.slots.set j (sideWord h v), count := c, bits := bs } : SideImg).get k = t.get k := by
         rw [get_SX, get_SX, hfk k hkh]
         cases hf : (SX t).find k with
         | none => rfl
@@ -367,7 +362,7 @@ theorem view_fill {st : Store} {tm : Memo Handle Handle} {t : SideImg}
             rcases hor with hz | hl
             · rw [← he] at hz; exact his hz
             · rw [← he, hil] at hl; exact hkh hl
-          show (({ t with slots := t.slots.set j (sideWord h v), count := c } : SideImg).slot i).toNat / 2 ^ 32 =
+          show (({ t with slots := t.slots.set j (sideWord h v), count := c, bits := bs } : SideImg).slot i).toNat / 2 ^ 32 =
             (t.slot i).toNat / 2 ^ 32
           rw [hsl, if_neg hij]
       have hm : (tm.put h v).get? k = tm.get? k := by
@@ -440,7 +435,7 @@ theorem sideView_put {st : Store} {tm : Memo Handle Handle} {lim : Nat} {t : Sid
         rintro ⟨-, -, hle⟩
         omega
       rw [SP.sidePut_new t hz hcl, hput2]
-      have hocc := occ_fill_new t (t.count + 1) hjn hjl hz (word_ne h0 hh hv32)
+      have hocc := occ_fill_new t (t.count + 1) (setBit t.bits h) hjn hjl hz (word_ne h0 hh hv32)
       refine ⟨view_fill hv hc hs h0 hh hv0 hv32 (t.count + 1) (by rw [hocc, hok.count]) (by omega) (Or.inl hz),
         ?_, hl⟩
       show t.count + 1 = _
@@ -459,7 +454,7 @@ theorem sideView_put {st : Store} {tm : Memo Handle Handle} {lim : Nat} {t : Sid
       rintro ⟨-, hnone, -⟩
       rw [hnone] at hsome; cases hsome
     rw [SP.sidePut_hit t hz, hput2]
-    have hocc := occ_fill_hit t t.count hjl hz (word_ne h0 hh hv32)
+    have hocc := occ_fill_hit t t.count (setBit t.bits h) hjl hz (word_ne h0 hh hv32)
     refine ⟨view_fill hv hc hs h0 hh hv0 hv32 t.count (by rw [hocc, hok.count]) hok.limit (Or.inr hlh), ?_, hl⟩
     show t.count = _
     rw [Memo.smallCount_put_old (by rw [Option.ne_none_iff_isSome]; exact hsome), hc]

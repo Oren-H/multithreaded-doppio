@@ -1,9 +1,7 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.Store.GenMk
 import ConLecheX86.F2.Prove.Store.GenMakers2
 import ConLecheX86.F2.Prove.Store.GenFix2
 import ConLecheX86.F2.Prove.Store.GenMkTail2
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.Store.GenFix0
@@ -38,6 +36,7 @@ st_mk_natlit__res:
   movl $6, %r8d
   jmp st_gen_fix0⸩
 
+/-- `st_mk_natlit:` (7 instructions) in its two blocks, the reader's reading of the version's text (`natlit_eq_text`). -/
 def natlitCode : Program := natlit0 ++ natlit1
 
 omit [XHost] in
@@ -91,7 +90,7 @@ theorem r_natlit {k : Nat} (hk : XInfixAt natlitCode k)
     · exact hal
     · simp only [GenFix0.genFix0C, StoreCells2, HotCellsApp2, HotCells, LitCell, MachineData.noMem]; exact sat_lit hm
     · refine ⟨hok, hg, hp, trivial, hfix, hfits, (by show (4105#64).toNat < 2 ^ 32; decide), ?_,
-      hnb 4105 (by decide) (by decide), FvrW.of_natBit (hnb 4105 (by decide) (by decide)), hw1, rfl, hwd, rfl⟩
+      hnb 4105 (by decide) (by decide), FvrW.of_natBit (hnb 4105 (by decide) (by decide)) (by show fld (4105#64) 12 4 = 1; decide), hw1, rfl, hwd, rfl⟩
       exact hdr_lit (b10 := 0) (by decide) rfl (by show 9 < 256; decide) rfl
         (flag_set (c := 1) (by rw [lit_and1, Nat.one_mul]) (by decide) ‹_› hlr.1)
     · exact hacc
@@ -111,7 +110,7 @@ theorem r_natlit {k : Nat} (hk : XInfixAt natlitCode k)
     · exact hal
     · simp only [GenFix0.genFix0C, StoreCells2, HotCellsApp2, HotCells, LitCell, MachineData.noMem]; exact sat_lit hm
     · refine ⟨hok, hg, hp, trivial, hfix, hfits, (by show (5129#64).toNat < 2 ^ 32; decide), ?_,
-      hnb 5129 (by decide) (by decide), FvrW.of_natBit (hnb 5129 (by decide) (by decide)), hw1, rfl, hwd, rfl⟩
+      hnb 5129 (by decide) (by decide), FvrW.of_natBit (hnb 5129 (by decide) (by decide)) (by show fld (5129#64) 12 4 = 1; decide), hw1, rfl, hwd, rfl⟩
       exact hdr_lit (b10 := 1) (by decide) rfl (by show 9 < 256; decide) rfl
         (flag_clear (c := 1) (by rw [lit_and1, Nat.one_mul]) (by decide) ‹_› hlr.1)
     · exact hacc
@@ -130,9 +129,6 @@ theorem natlit_meets_code {k : Nat} (hk : XInfixAt natlitCode k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (GenMk.cuts "st_mk_natlit" mkNatLitC x R ra t).runs_label (fun | .entry => r_natlit hk hgf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-omit [XHost] in
-theorem natlit_eq_text : natlitCode = ConLecheX86.Text.Version14.fn.st_mk_natlit := by rfl
 
 /-! ## `st_mk_strlit` -/
 
@@ -185,7 +181,7 @@ theorem r_strlit {k : Nat} (hk : XInfixAt strlitCode k)
     · exact hal
     · simp only [GenFix.genFixC, StoreCells2, HotCellsApp2, HotCells, LitCell, MachineData.noMem]; exact sat_lit hm
     · refine ⟨hok, hg, hp, hks, rfl, rfl, (by show (4106#64).toNat < 2 ^ 32; decide), ?_, trivial,
-        (by show decide (fld (4106#64) 11 1 = 1) = false; decide),
+        (by show decide (fld (4106#64) 11 1 = 1) = false ∧ fld (4106#64) 12 4 = 1; decide),
         pack0_of hdi hs32, rfl, units_strLit x.s, rfl⟩
       rw [hres]
       exact hdr_lit (b10 := 0) (by decide) rfl (by show 10 < 256; decide) rfl
@@ -206,7 +202,7 @@ theorem r_strlit {k : Nat} (hk : XInfixAt strlitCode k)
     · exact hal
     · simp only [GenFix.genFixC, StoreCells2, HotCellsApp2, HotCells, LitCell, MachineData.noMem]; exact sat_lit hm
     · refine ⟨hok, hg, hp, hks, rfl, rfl, (by show (5130#64).toNat < 2 ^ 32; decide), ?_, trivial,
-        (by show decide (fld (5130#64) 11 1 = 1) = false; decide),
+        (by show decide (fld (5130#64) 11 1 = 1) = false ∧ fld (5130#64) 12 4 = 1; decide),
         pack0_of hdi hs32, rfl, units_strLit x.s, rfl⟩
       rw [hres]
       exact hdr_lit (b10 := 1) (by decide) rfl (by show 10 < 256; decide) rfl
@@ -226,18 +222,5 @@ theorem strlit_meets_code {k : Nat} (hk : XInfixAt strlitCode k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (GenMk.cuts "st_mk_strlit" mkStrLitC x R ra t).runs_label (fun | .entry => r_strlit hk hgf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-omit [XHost] in
-theorem strlit_eq_text : strlitCode = ConLecheX86.Text.F2.fn.st_mk_strlit := by rfl
-
-theorem st_mk_natlit_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_natlit k)
-    (hgf : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
-    ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets 0 (Kraken.Labels.label! "st_mk_natlit") :=
-  natlit_meets_code (natlit_eq_text ▸ hk) hgf
-
-theorem st_mk_strlit_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.st_mk_strlit k)
-    (hgf : GenFix.genFixC.Meets 0 (Kraken.Labels.label! "st_gen_fix")) :
-    ConLecheX86.F2.Prove.Store.MkStrLit.mkStrLitC.Meets 0 (Kraken.Labels.label! "st_mk_strlit") :=
-  strlit_meets_code (strlit_eq_text ▸ hk) hgf
 
 end ConLecheX86.F2.Prove.Store.GenMkLit

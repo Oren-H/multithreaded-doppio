@@ -1,10 +1,10 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.FrPost.FrontTopJ5At
 import ConLecheX86.F2.Compose.FrPost.GhostAt
 import ConLecheX86.F2.Compose.FrPost.PostJ
 import ConLecheX86.F2.Compose.FrPost.FrameJ5
 import ConLecheX86.F2.Compose.FrPost.HalfM
-import ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5
+import ConLecheX86.F2.Compose.FrPost.CellsHalfJ5
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.ValueFamilyM
@@ -18,6 +18,7 @@ import ConLecheX86.F2.Compose.FrPost.PaccHt
 import ConLecheX86.F2.Compose.FrPost.PureTopJ5Call
 import ConLecheX86.F2.Compose.FrPost.HalfB
 import ConLecheX86.F2.Compose.FrPost.InstAccJ5
+import ConLecheX86.F2.Compose.FrPost.PaccHtText
 
 open Kraken.X64
 
@@ -86,8 +87,8 @@ theorem hpure_pin {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
       (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.σTopJ5At (L2 := (mapOf a).lim2 a.b.size)
         (ConLecheX86.F2.Compose.FrPost.GhostAt.iniAt a) a g)
       (ConLecheX86.F2.Compose.FrPostM.g0OfM (mapOf a) (Lof a) (Wof a) a.b.size g.p3.st g.img g.vi.1 g.vi.2
-        g.hs g.wi a.pins (ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5.lZ (mapOf a) a)
-        (ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5.liZ (mapOf a) a)
+        g.hs g.wi a.pins (ConLecheX86.F2.Compose.FrPost.CellsHalfJ5.lZ (mapOf a) a)
+        (ConLecheX86.F2.Compose.FrPost.CellsHalfJ5.liZ (mapOf a) a)
         (ConLecheX86.Hand.KeptTblEntry.tblEntry (mapOf a) (Wof a) a.b.size)
         (ConLecheX86.F2.Compose.FrPost.FrameJ5.capGJ (mapOf a) (Wof a) a.b.size (Lof a))) :=
   ConLecheX86.F2.Compose.FrPost.PureTopJ5Call.pureW_topJ5_call hc
@@ -104,7 +105,7 @@ theorem hpure_pin {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
       (ConLecheX86.Prove.F9.FrPreLCells.wal_of_call a hc.2.2.2.2.1 hc.2.1))
 
 theorem hpacc_pin_ht {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
-    [ConLecheX86.Compose.HostOf code ConLecheX86.Text.Version14.rodata] (hok : ElOK a)
+    [ConLecheX86.Compose.HostOf code ConLecheX86.Text.Version26.rodata] (hok : ElOK a)
     (g : ConLecheX86.F2.Compose.FrPost.GhostAt.OutJ a)
     (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ code ro k0 k1 a)
     (hg : ConLecheX86.F2.Compose.FrPost.PostJ.postFactsJ (fun _ _ => true)

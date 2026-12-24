@@ -20,6 +20,7 @@ def _root_.ConLecheX86.Model.Store.restrict (st : Store) (K : Handle → Bool) (
   decl := st.decl.filter (fun h _ => K h)
   natRes := st.natRes
   strRes := st.strRes
+  ctx := st.ctx
 
 /-- Every child of a node at a handle of `K` is in `K`. -/
 def _root_.ConLecheX86.Model.Store.ChildClosed (st : Store) (K : Handle → Bool) : Prop :=
@@ -198,7 +199,7 @@ theorem decodeLs_congr (hwf : st.WF) (hcl : st.ChildClosed K)
     exact decodeLList_congr hwf hcl hn us hkK
 
 theorem decodeE_congr (hwf : st.WF) (hcl : st.ChildClosed K)
-    (hn : ∀ h, K h = true → st'.node? h = st.node? h) :
+    (hn : ∀ h, K h = true → st'.node? h = st.node? h) (hctx : st'.ctx = st.ctx) :
     ∀ h, K h = true → st'.decodeE h = st.decodeE h := by
   intro h
   induction h using Nat.strongRecOn with
@@ -235,7 +236,7 @@ theorem decodeE_congr (hwf : st.WF) (hcl : st.ChildClosed K)
       all_goals
         simp only [Node.kids, List.forall_mem_cons, List.not_mem_nil, false_implies,
           implies_true, and_true] at hE hL hLs hN hS <;>
-        simp only [hE, hL, hLs, hN, hS]
+        simp only [hE, hL, hLs, hN, hS, hctx]
 
 end Congr
 
@@ -251,7 +252,7 @@ theorem restrict_node?_on {h : Handle} (hK : K h = true) :
 
 theorem restrict_decodeE (hwf : st.WF) (hcl : st.ChildClosed K) {h : Handle} (hK : K h = true) :
     (st.restrict K t c).decodeE h = st.decodeE h :=
-  decodeE_congr hwf hcl (fun _ hg => restrict_node?_on hg) h hK
+  decodeE_congr hwf hcl (fun _ hg => restrict_node?_on hg) rfl h hK
 
 theorem restrict_decodeL (hwf : st.WF) (hcl : st.ChildClosed K) {h : Handle} (hK : K h = true) :
     (st.restrict K t c).decodeL h = st.decodeL h :=
@@ -413,7 +414,7 @@ theorem retop_node? {st : Store} (hwf : st.WF) (t c : Nat) (h : Handle) :
 theorem retop_decodeE {st : Store} (hwf : st.WF) (t c : Nat) (h : Handle) :
     (st.restrict (fun h => decide (h < st.top)) t c).decodeE h = st.decodeE h :=
   decodeE_congr (K := fun _ => true) hwf (fun _ _ _ _ _ _ => rfl)
-    (fun g _ => retop_node? hwf t c g) h rfl
+    (fun g _ => retop_node? hwf t c g) rfl h rfl
 
 theorem retop_decodeL {st : Store} (hwf : st.WF) (t c : Nat) (h : Handle) :
     (st.restrict (fun h => decide (h < st.top)) t c).decodeL h = st.decodeL h :=
@@ -461,7 +462,7 @@ theorem intern_after_restrict {st : Store} (hwf : st.WF) {K : Handle → Bool}
     · have hne : (st.restrict K t c).top ≠ g := by
         rw [restrict_top]; intro hgt; subst hgt; rw [htK] at hg; cases hg
       rw [addNode_node?, ite_eq_right hne, restrict_node?_on hg]
-  refine ⟨hwf', hX, hN, ?_, fun g hg => decodeE_congr hwf hcl hon g hg,
+  refine ⟨hwf', hX, hN, ?_, fun g hg => decodeE_congr hwf hcl hon hX.ctx g hg,
     fun g hg => decodeL_congr hwf hcl hon g hg, fun g hg => decodeLs_congr hwf hcl hon hg,
     fun g hg => decodeN_congr hwf hcl hon g hg, fun g hg => decodeS_congr hon hg⟩
   rcases hcase with hf | ⟨ht, -⟩

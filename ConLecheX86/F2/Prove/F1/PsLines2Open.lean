@@ -69,7 +69,7 @@ theorem fn_none : (r : BitVec 64) → (r ↦₆₄ fnW 255#8 255#8) =
 
 /-- The reader's own memory does not say what the frame's locals hold. -/
 theorem rdCells_loc (S : BitVec 64) (g : Rd) (fn ie : BitVec 64) (off w20 : BitVec 32) (cnt : BitVec 64) :
-    RdCells S ⟨fn, ie, off, w20, cnt, g.kn, g.vn, g.km, g.vm, g.kl, g.vl, g.nimg, g.pimg, g.noff, g.last, g.pnam, g.lim⟩ =
+    RdCells S ⟨fn, ie, off, w20, cnt, g.kn, g.vn, g.km, g.vm, g.kl, g.vl, g.nimg, g.pimg, g.noff, g.last, g.pnam, g.lim, g.macc, g.mn, g.ml⟩ =
       RdCells S g := rfl
 
 variable [XHost]
@@ -129,7 +129,7 @@ theorem runs_cut {ι : Type} {C : Cuts ι} {post : MachineState → Prop} {n : N
   Runs.done (Or.inr ⟨i, by simp only [Cuts.addr, hl], ⟨hpre, hmem⟩, hμ⟩)
 
 /-- What `Fr` keeps is enough for the state between two lines. -/
-theorem LoopRegs.fr {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LoopRegs.fr {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s s' : MachineData}
     (h : LoopRegs LG room dc x t k p q g s) (hf : ConLecheX86.Hand.Prove.F1.PsLinesCopy.Fr s s') :
     LoopRegs LG room dc x t k p q g s' := by
@@ -153,12 +153,12 @@ theorem rd_fld {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64} 
     (by rw [ha, BitVec.add_assoc, BitVec.ofNat_add_ofNat])
 
 /-- A run from `ps_lines__gen` with the line's own state reaches `T`. -/
-def GenH (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
+def GenH (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
     (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (T : MachineState → Prop) : Prop :=
   ∀ (g : Rd) (s : MachineData), LoopRegs LG room dc x t j p q g s →
     Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem → Runs (Kraken.Labels.label! "ps_lines__gen") s T
 
-theorem LoopCore.same {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LoopCore.same {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s s' : MachineData}
     (h : LoopCore LG room dc x t k p q g s) (hrsp : s'.regs.rsp = s.regs.rsp) (h14 : s'.regs.r14 = s.regs.r14)
     (h15 : s'.regs.r15 = s.regs.r15) (hdf : s'.df = s.df) (hk : Kept s s') (hbp : s'.regs.rbp = s.regs.rbp) :
@@ -168,7 +168,7 @@ theorem LoopCore.same {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 →
     by rw [hbp]; exact a7, a8⟩
 
 /-- The state between two lines at a state whose `rax`, `rcx`, `rdx`, `rsi`, `rdi`, `r8` to `r10` and flags changed. -/
-theorem LoopRegs.same {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LoopRegs.same {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s s' : MachineData}
     (h : LoopRegs LG room dc x t k p q g s) (hrsp : s'.regs.rsp = s.regs.rsp) (h14 : s'.regs.r14 = s.regs.r14)
     (h15 : s'.regs.r15 = s.regs.r15) (hdf : s'.df = s.df) (hk : Kept s s') (hbp : s'.regs.rbp = s.regs.rbp)

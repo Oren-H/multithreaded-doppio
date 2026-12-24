@@ -58,8 +58,8 @@ theorem r_natlit2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
   have hnat : NatBitOK (hdrAt x.img.us h) v := hok.2.2.natBit2 h v hv
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
@@ -105,11 +105,11 @@ theorem r_natlit2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
         (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 32#64) .W64 (u64At img.us (h + 8)) :=
       MemRd.of_words32_u64_ix (c := 32) (cutCells2_arena x ra R img g s) (by rw [hrdi]) rfl (by omega)
     xrun hk
-    xcut (Cut2.var img g h v.units (h + 6) (h + v.units) v)
+    xcut (Cut2.vlen img g h v.units (h + 6) (h + v.units) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
         hinv, ⟨hv, letBehindB_tag (by omega)⟩, rfl, hlt,
         { rdx := ?_, rsi := ?_, isVar := hvar, ends := rfl, off := by rw [hoff], hiq := by omega,
-          small := by omega }⟩
+          small := by omega }, fun us hu => by rw [hu] at h9; exact absurd (show (21 : Nat) = 9 from h9) (by decide)⟩
       · have hq : (s.regs.rdi.toBitVec + 6#64).toNat = h + 6 := by
           simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hrdi]
           omega

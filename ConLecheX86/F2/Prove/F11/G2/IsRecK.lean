@@ -1,7 +1,10 @@
-import ConLecheX86.F2.Prove.F11.G2.IsRec
 import ConLecheX86.F2.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.F11.G2.IsRecR0
+import ConLecheX86.F2.Prove.F11.G2.IsRecR1
+import ConLecheX86.F2.Prove.F11.G2.IsRecR2
+import ConLecheX86.F2.Prove.F11.G2.IsRecR3
 
 open Kraken.X64
 
@@ -249,7 +252,7 @@ theorem r_entry_pfK {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepP
       · unfold MemR
         refine ⟨com_entryK T a t s _ _ rfl rfl hsp hfit hk32 hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
           (by rw [← hsaved.2.2.2.2.1]; exact h14) (by rw [← hsaved.2.2.2.2.2]; exact h15) ⟨s, hsp, hargs, hacc⟩
-          (by rw [← hsp]; exact hal) hin hH hrep (ConLecheX86.F2.Prove.F7.KGeom.refl _) ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+          (by rw [← hsp]; exact hal) hin hH hrep (ConLecheX86.F2.Prove.F7.KGeom.refl _) ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
           (Nat.le_refl _) (fun _ _ _ => rfl), Nat.zero_le _, ?_, rfl⟩
         show hdr.getD 6 0#64 = ConLecheX86.Prove.F11.G2.shMembers hdr + BitVec.ofNat 64 (40 * 0)
         simp
@@ -276,7 +279,7 @@ theorem r_entry_pfK {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepP
       · unfold FillR
         refine ⟨com_entryK T a t s _ _ rfl rfl hsp hfit hk32 hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
           (by rw [← hsaved.2.2.2.2.1]; exact h14) (by rw [← hsaved.2.2.2.2.2]; exact h15) ⟨s, hsp, hargs, hacc⟩
-          (by rw [← hsp]; exact hal) hin hH hrep (ConLecheX86.F2.Prove.F7.KGeom.refl _) ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+          (by rw [← hsp]; exact hal) hin hH hrep (ConLecheX86.F2.Prove.F7.KGeom.refl _) ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
           (Nat.le_refl _) (fun _ _ _ => rfl), rfl, rfl, rfl, hkpos, rfl, ?_, ?_, ?_⟩
         · show (BitVec.ofNat 64 (kk T a)).toNat = _
           rw [BitVec.toNat_ofNat]; omega
@@ -500,7 +503,7 @@ theorem r_mem_pfK {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepPro
   obtain ⟨-, -, -, -, -, hlim, -, hroom⟩ := id hargs
   obtain ⟨hka, -, hRacc, harea⟩ := id hacc
   rw [hs0] at harea
-  have hlim' : a.lo.toNat + 1048576 ≤ a.lim.toNat := hlim
+  have hlim' : a.lo.toNat + 331776 ≤ a.lim.toNat := hlim
   have hfr8 := frF_mod (kk T a)
   have hfe := frF_eq (kk T a)
   have htlt := t.regs.rsp.toBitVec.isLt
@@ -715,7 +718,7 @@ theorem r_pi_pfK {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : nd + 8 ≤ c
   obtain ⟨-, -, -, -, hφt, hlim, -, hroom⟩ := id hargs
   obtain ⟨hka0, -, hRacc, harea⟩ := id hacc
   rw [hs0] at harea
-  have hlim' : a.lo.toNat + 1048576 ≤ a.lim.toNat := hlim
+  have hlim' : a.lo.toNat + 331776 ≤ a.lim.toNat := hlim
   have hfr8 := frF_mod (kk T a)
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 32 + frF (kk T a)) (by omega)
   have hts : t.regs.rsp.toBitVec - BitVec.ofNat 64 (32 + frF (kk T a)) = s.regs.rsp.toBitVec := by
@@ -740,7 +743,7 @@ theorem r_pi_pfK {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : nd + 8 ≤ c
   have hka := ConLecheX86.F2.Prove.F7.KAcc.of_geom hka0 hgeo
   obtain ⟨hn3, hlen⟩ := r_pi_span hok hv
   obtain ⟨htag, hfld⟩ := r_pi_viewE_hdr hok.arena hv
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15, hB]; exact hka.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15, hB]; exact hka.1.2.1
   have ha0 : a.B + BitVec.ofNat 64 (4 * n) = s.regs.r15.toBitVec + s.regs.r13.toBitVec * 4#64 := by
     rw [h15, hB]; congr 1; apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hr13]; omega
@@ -919,12 +922,6 @@ theorem isRec_meets_codeK {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : nd 
       | .ctor g i j e => r_ctor_pfK T hk x R ra t g i j e
       | .pi g i j f n e => r_pi_pfK T hk nd hnd hma x R ra t g i j f n e)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
-
-theorem ib_is_rec_meetsK {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_is_rec k) (nd : Nat)
-    (hnd : nd + 8 ≤ cStackSlack)
-    (hma : (mentionsAnyG T nd).Meets 0 (Kraken.Labels.label! "ib_mentions_any")) :
-    (ConLecheX86.F2.Prove.F11.G2.isRecKC T).Meets 0 (Kraken.Labels.label! "ib_is_rec") :=
-  isRec_meets_codeK T (code_eq_text ▸ hk) nd hnd hma
 
 end JoinK
 

@@ -112,6 +112,9 @@ theorem instLPGoTF2_grows : ∀ (h : Handle) (s : ILPS) (r : Handle) (s' : ILPS)
           obtain ⟨ty', s1⟩ := p1
           rw [h1] at ho
           simp only at ho
+          split at ho
+          case isFalse => cases ho
+          rename_i hix
           obtain ⟨w1, x1, d1, t1⟩ := henter ty hty s ty' s1 hwf hl kt ht h1
           exact lp_fin x1 w1 t1 ho d1
       · cases hrun

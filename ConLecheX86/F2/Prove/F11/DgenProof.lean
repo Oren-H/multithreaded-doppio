@@ -1,9 +1,6 @@
 import ConLecheX86.F2.Prove.F11.DgenInst
 import ConLecheX86.F2.Prove.F11.DgenMade
 import ConLecheX86.F2.Prove.F11.DgenREntry
-import ConLecheX86.Prove.F11.StreamRecs
-import ConLecheX86.Prove.F11.Nest.EForm
-import ConLecheX86.Prove.F11.DpinsCuts
 import ConLecheX86.F2.Prove.F11.DgenRAgf
 import ConLecheX86.F2.Prove.F11.DgenRMcCc
 import ConLecheX86.F2.Prove.F11.DgenRFc
@@ -64,7 +61,6 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView
@@ -94,34 +90,6 @@ open_if_ns ConLecheX86.F2.Prove.F11
 
 variable [XHost] (T : TierI)
 
-/-- **The assembly**: if every region holds, the code at `ib_gen_rec_check` meets the contract. -/
-theorem grc_meets_of_regions (P : Ph T)
-    (hE : ∀ a R ra t, (cuts T P a R ra t).Region ((C T P).Outcome 0 a R ra t) .entry)
-    (hA : ∀ a R ra t g, (cuts T P a R ra t).Region ((C T P).Outcome 0 a R ra t) (.any g))
-    (hG : ∀ a R ra t g, (cuts T P a R ra t).Region ((C T P).Outcome 0 a R ra t) (.guard g))
-    (hF : ∀ a R ra t g, (cuts T P a R ra t).Region ((C T P).Outcome 0 a R ra t) (.formers g))
-    (hT : ∀ a R ra t g, (cuts T P a R ra t).Region ((C T P).Outcome 0 a R ra t) (.ft g))
-    (hM : ∀ a R ra t g, (cuts T P a R ra t).Region ((C T P).Outcome 0 a R ra t) (.mc g))
-    (hC : ∀ a R ra t g, (cuts T P a R ra t).Region ((C T P).Outcome 0 a R ra t) (.cc g))
-    (hK : ∀ a R ra t g, (cuts T P a R ra t).Region ((C T P).Outcome 0 a R ra t) (.fc g))
-    (hD : ∀ a R ra t g, (cuts T P a R ra t).Region ((C T P).Outcome 0 a R ra t) (.ed g)) :
-    (C T P).Meets 0 (Kraken.Labels.label! "ib_gen_rec_check") := by
-  intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
-  obtain ⟨hal, hdf, _⟩ := hcall
-  exact (cuts T P x R ra t).runs_label
-    (fun
-      | .entry => hE x R ra t
-      | .any g => hA x R ra t g
-      | .guard g => hG x R ra t g
-      | .formers g => hF x R ra t g
-      | .ft g => hT x R ra t g
-      | .mc g => hM x R ra t g
-      | .cc g => hC x R ra t g
-      | .fc g => hK x R ra t g
-      | .ed g => hD x R ra t g)
-    .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
 /-- **`ib_gen_rec_check` meets v8's `genRecC T L nd` if every region holds** at `P0 T nd made` (any `made`), at the
 arguments the entry has (`EntOK`) with v8's entry fact `L.img a.x.env = a.a.E` (`genRecC`'s `xargs` at the ghost
 `a` of the cuts: `a.x` and `a.a.E` are the entry's). -/
@@ -148,7 +116,6 @@ theorem ib_gen_rec_check_meets_of_regionsE (L : ConLecheX86.F2.Prove.F11.Leaf.En
 def sigAt {α β : Type} (s : ISig α β) (x0 : α) : ISig α β :=
   { s with regs := fun σ x t => s.regs σ x t ∧ x = x0 }
 
-/-- **An `ibEC` callee's contract at one ghost** (`ibC_meets_at` for `ibEC` with no entry fact). -/
 theorem ibEC_meets_at {α β : Type} {s : ISig α β} {m : α → EnvV → RM β} {L : Int64}
     {xpost : IArgs T α → β → MachineData → KImg T.V → Prop} (x0 : α)
     (h : (ibEC T s m (fun _ => True) xpost).Meets 0 L) :
@@ -163,9 +130,6 @@ theorem ibEC_meets_at {α β : Type} {s : ISig α β} {m : α → EnvV → RM β
 
 open ConLecheX86.F2.Prove.F11.Code.IbGenRecCheck (code)
 
-/-- **The region of every cut at `P0C T nd`** at one argument `a`, from the BUILT regions (as in
-`ib_gen_rec_check_meets_of_laws`), the callees' contracts, the regions' laws at `a`, and the regions `ft`, `ed` at
-`a`. -/
 theorem regions_P0C (nd : Nat) {k : Nat} (hk : XInfixAt code k)
     (ndP nc : Nat)
     (hpins : (ConLecheX86.F2.Prove.F11.Pins.EC.pinsEC T ndP).Meets 0 (Kraken.Labels.label! "ib_target_pins"))

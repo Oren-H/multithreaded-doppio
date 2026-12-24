@@ -2,7 +2,6 @@ import ConLecheX86.Prove.F11.G2.IdxSorts
 import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.Nest.EnvKeep
 import ConLecheX86.Prove.F11.FamForm
-import ConLecheX86.Prove.F11.StreamForm
 
 open Kraken.X64
 
@@ -23,7 +22,7 @@ macro_rules
   | `(tactic| xdropI $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-- `xcallKX`. -/

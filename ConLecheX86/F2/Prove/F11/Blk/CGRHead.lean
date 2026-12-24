@@ -9,7 +9,6 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86.Prove.F11.Blk.CGFacts
 
 open Kraken.X64
 

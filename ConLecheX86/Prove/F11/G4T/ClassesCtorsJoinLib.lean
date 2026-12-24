@@ -47,11 +47,6 @@ theorem ja_ro_TmajRO (a : BitVec 64) (M : TargetMajor) (Loc : BitVec 64 → List
     ROPlain (TmajRO a M Loc) :=
   ROPlain.sepExists fun _ => ja_ro_TmajROw _ _ _ _
 
-theorem ja_ro_msRO (Loc : BitVec 64 → List Handle → Prop) :
-    ∀ (a : BitVec 64) (ms : List TargetMajor), ROPlain (msRO a ms Loc)
-  | _, [] => by simp only [msRO]; exact ROPlain.emp
-  | a, M :: ms => by simp only [msRO]; exact (ja_ro_TmajRO a M Loc).sepConj (ja_ro_msRO Loc _ ms)
-
 /-- `msROc` (each class's LPS lists placed by `LocOf E M`) may be held twice. -/
 theorem ja_ro_msROc (E : ConLecheX86.Prove.Env.EnvImg) :
     ∀ (a : BitVec 64) (ms : List TargetMajor), ROPlain (msROc E a ms)

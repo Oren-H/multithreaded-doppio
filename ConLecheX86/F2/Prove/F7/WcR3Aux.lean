@@ -3,7 +3,7 @@ import ConLecheX86.F2.Prove.F7.KSpine
 import ConLecheX86.F2.Prove.F7.KEnv
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.KFacts
-import ConLecheX86.F2.Prove.F7.WhnfMeets2
+import ConLecheX86.F2.Prove.F7.WhnfBase2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Store.Facts2
@@ -94,7 +94,7 @@ theorem app_done {σ σ' : RState} {f a h : Handle} {hv : NodeE}
     (hv1 : σ.store.viewE? cur = some (.app f a)) (ha : Red.appFnS σ.store cur = some h)
     (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = true)
     (hst : whnfStuckHF2 fe e k d h cur σ = .ok (.done cur, σ')) :
-    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ = finH L fe e c P cur σ' := by
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) L.r P cur σ = finH L fe e c P cur σ' := by
   rw [loop_stuck hv1 ha hv2 hs]
   simp only [bind, StateT.bind, hst, Except.bind]
 
@@ -102,7 +102,7 @@ theorem app_cont {σ σ' : RState} {f a h r : Handle} {hv : NodeE}
     (hv1 : σ.store.viewE? cur = some (.app f a)) (ha : Red.appFnS σ.store cur = some h)
     (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = true)
     (hst : whnfStuckHF2 fe e k d h cur σ = .ok (.cont r, σ')) :
-    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ = whnfCoreLoopWF2 L.lim L.C fe e k d c m P r σ' := by
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) L.r P cur σ = whnfCoreLoopWF2 L.lim L.C fe e k d c m L.r P r σ' := by
   rw [loop_stuck hv1 ha hv2 hs]
   simp only [bind, StateT.bind, hst, Except.bind]
 
@@ -252,7 +252,7 @@ theorem com_re {n f : Nat} {y : KArgs (KView.withEnv W) HFD} {t : MachineData} {
     (hφ : φ' ≤ φ) (hm : (K y.fe n y.e).whnfCore y.a.f y.a.d y.a.i y.σ = rest' σ')
     (hrep : KRep (KView.withEnv W) y.fe x' σ') (hgeo : KGeom (KView.withEnv W) x x')
     (hext : σ.store.Ext σ'.store) (hext_pk : ConLecheX86.F2.Prove.F7.KPadsKept σ.store σ'.store x.img x'.img)
-    (hpl : ∀ p ∈ P, LiveE σ'.store p) :
+    (hpl : ∀ p ∈ P, ConLecheX86.F2.Prove.F7.KeyE σ'.store p) :
     Com W K n f y t σ' x' φ' P sp rest' s' := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, -, -, b3, b4, b5, -, -, b8, b9, b10, b11, c1, c2, c3, cpk, -, -, c6, c7, c8, -,
     c10⟩ := hc

@@ -1,7 +1,4 @@
 import ConLecheX86.Prove.F5c.CtFacts
-import Kraken.X64.Parser
-import X86WP.Core
-import AsmRead
 
 open Kraken.X64
 
@@ -12,7 +9,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store 
 open ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F7 (StoreStep cStackSlack LimitCell)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvRep EnvAcc FuelCell envFindC CRecAt CRecOK)
-open ConLecheX86.Prove.Kept (ctyRead cvalRead halfGetC)
+open ConLecheX86.Prove.Kept (ctyRead cvalRead)
 
 namespace ConLecheX86.Prove.F5c.CtAt.Cty
 

@@ -66,7 +66,6 @@ variable [XHost]
 /-- The tier the inductive arm runs at. -/
 abbrev T0 : ConLecheX86.Prove.F11.TierI := ConLecheX86.Compose.Tier.theTier ConLecheX86.Prove.View.wholeLaws
 
-/-- **Item 11: the inductive arm** extends the core's store, given the block check (`hCB`). -/
 theorem indArmH_below (hA : ArmsBelow)
     (hCB : ∀ (mode : ConLeche.CheckMode) (fe : EnvV) (block : List CInfoH) (p : Ind.BlockShape),
       DKX (@Ind.checkBlockDelta RState (T0).I mode fe block p))

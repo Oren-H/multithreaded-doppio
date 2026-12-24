@@ -1,4 +1,6 @@
-import ConLecheX86.Compose.Bridge.MakerKnot
+import ConLecheX86.Prove.F7.Infer.Sig
+import ConLecheX86.Compose.Bridge.MakerKFacts
+import ConLecheX86.M3b.Runs
 import ConLecheX86.Compose.Bridge.MakerK
 import ConLecheX86.Prove.F11.KCallees
 import ConLecheX86.Prove.Store.FixMakers
@@ -11,9 +13,8 @@ open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.View
-open ConLecheX86.Compose.Bridge.MakerKnot (storeStep_of_intern ext_of_intern)
 open ConLecheX86.Compose.Bridge.MakerK (runW_of)
-open ConLecheX86.Prove.F11 (TierI mkNStrK resName internStrK resStr strBytes)
+open ConLecheX86.Prove.F11 (TierI resName resStr strBytes)
 
 namespace ConLecheX86.Compose.Bridge.MakerStr
 

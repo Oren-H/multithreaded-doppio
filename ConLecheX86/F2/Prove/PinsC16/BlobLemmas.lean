@@ -2,8 +2,6 @@ import ConLecheX86.F2.Prove.PinsC16.ReadSpec
 import ConLecheX86.F2.Prove.Pins.Lines
 import ConLecheX86.Prove.Pins.NatLemmas
 import ConLecheX86.Prove.Pins.Ref
-import ConLecheX86.Prove.Pins.ReadSpec
-import ConLecheX86.Prove.Pins.Lines
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Pins.Fresh
@@ -20,7 +18,7 @@ open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.PinsC16.Blob
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes StoreEnvOK StoreOK TabDec WGeo blobF_reads entriesF_L entriesF_append entriesF_close entriesF_comma entriesF_last entriesF_pre entriesF_reads entriesL entriesL_of_pre entriesL_of_pre_last entriesL_pre entriesPre entriesPre_nil entriesPre_snoc fresh_after fresh_grow fresh_growW fresh_of_intern fresh_of_intern0 fresh_of_intern1 fresh_of_intern2 fresh_of_internW fresh_refl fresh_trans fresh_transW pnBlobC pnEntryC pnIdnameC
+open ConLecheX86.Prove.Pins hiding DeclLive EntArgs Env EnvCells StoreEnvOK StoreOK TabDec WGeo
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 open ConLecheX86.Prove.F1

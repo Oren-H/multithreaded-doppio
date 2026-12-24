@@ -417,7 +417,7 @@ theorem exitS_fillK {L : String} {rest : Program} {k e : Nat}
   ·
     show RdOK s.regs.r15.toBitVec (4 * x.img.us.length)
     rw [h15]
-    exact RdOK.of_wr hacc.1.2.1
+    exact hacc.1.2.1
   ·
     intro m hm
     refine SepProp.Satisfies.mono (SepProp.entails_trans hmem ?_) hm
@@ -470,7 +470,7 @@ theorem exitS_fillK {L : String} {rest : Program} {k e : Nat}
   ·
     show RdOK s.regs.r15.toBitVec (4 * x.img.us.length)
     rw [h15]
-    exact RdOK.of_wr hacc.1.2.1
+    exact hacc.1.2.1
   ·
     intro m hm
     refine SepProp.Satisfies.mono (SepProp.entails_trans hmem ?_) hm

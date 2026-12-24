@@ -1,6 +1,4 @@
 import ConLecheX86.Prove.F11.DpinsSpec
-import ConLecheX86.Prove.F11.Tier
-import ConLecheX86.M3a.RedBase
 import ConLecheX86.Prove.Store.GenLemmas
 import ConLecheX86.M1.LinkHC
 import ConLecheX86.Prove.F7.KFacts

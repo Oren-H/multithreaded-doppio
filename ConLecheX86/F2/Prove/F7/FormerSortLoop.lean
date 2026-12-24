@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F7.G7aSpec
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.GenView2
@@ -24,6 +23,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.F7.CtxCall1
+import ConLecheX86.Hand.Lx.UlsCode
 
 open Kraken.X64
 
@@ -61,26 +62,14 @@ theorem m_succ_other {m d e w : Nat} {v : NodeE} {σ σ1 : RState} (h1 : k.whnf 
   | forallE a b => exact absurd rfl (hne a b)
   | _ => rm_simp [h1, Red.view, Red.readS, hv]
 
+/-- A round of the loop: the binder's variable opened, the rest of the loop with it open, then what was open before. -/
 theorem m_succ_step {m d e w dom b fv b' : Nat} {σ σ1 σ2 σ3 : RState} (h1 : k.whnf d e σ = .ok (w, σ1))
-    (hv : σ1.store.viewE? w = some (.forallE dom b)) (h2 : mkFVarHF2 d dom σ1 = .ok (fv, σ2))
+    (hv : σ1.store.viewE? w = some (.forallE dom b)) (h2 : ∀ {α : Type} (body : Handle → RM α), withOpenF2 d dom body true σ1 = under σ1.store.ctx (body fv) σ2)
     (h3 : Red.inst1F2 b fv 0 σ2 = .ok (b', σ3)) :
-    formerSortLoopHF2 k d (m + 1) e σ = formerSortLoopHF2 k (d + 1) m b' σ3 := by
-  have h2' : Red.mkEF2 (.fvar d dom) σ1 = .ok (fv, σ2) := h2
+    formerSortLoopHF2 k d (m + 1) e σ = under σ1.store.ctx (formerSortLoopHF2 k (d + 1) m b') σ3 := by
   rw [formerSortLoopHF2]
-  rm_simp [h1, Red.view, Red.readS, hv, h2', h3]
-
-theorem mkFVar_idx2 {d dom fv : Nat} {σ σ' : RState} (hwf : σ.store.WF) (h : mkFVarHF2 d dom σ = .ok (fv, σ')) :
-    d < 2 ^ 32 := by
-  unfold mkFVarHF2 ConLecheX86.Model.mkEF2 at h
-  obtain ⟨st', hi, -⟩ := ConLecheX86.Link.liftW_ok.mp h
-  have hf : (Node.e (.fvar d dom)).fits = true := by
-    rcases ConLecheX86.Link.intern2_cases (v := Node.e (.fvar d dom)) hi with ⟨hidx, -⟩ | ⟨-, hf, -⟩
-    · have hn := (hwf.index _ fv).mp hidx
-      simp only [Store.node?, Option.map_eq_some_iff] at hn
-      obtain ⟨ent, he, hen⟩ := hn
-      rw [← hen]; exact hwf.fits fv ent he
-    · exact hf
-  simpa [Node.fits] using hf
+  rm_simp [h1, Red.view, Red.readS, hv]
+  exact (h2 _).trans (under_bind h3)
 
 end Model
 
@@ -144,8 +133,9 @@ def LoopPre (n : Nat) (x : KArgs V HND) (t : MachineData) (dc m : Nat) (σc : RS
   t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
   x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat ∧ StackArea x.lo t.regs.rsp.toBitVec ∧
   x.lo.toNat + cStackSlack ≤ x.lim.toNat ∧ x.φ ≤ n ∧ x.φ ≤ fuelTop ∧
-  formerSortLoopHF2 (K x.fe n x.e) x.a.d x.a.k x.a.e x.σ = formerSortLoopHF2 (K x.fe n x.e) dc m cur σc ∧
-  KRep V x.fe xc σc ∧ KGeom V x.x xc ∧ x.σ.store.Ext σc.store ∧ φc ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σc.store x.x.img xc.img ∧ LiveE σc.store cur ∧
+  Back x.σ.store.ctx (formerSortLoopHF2 (K x.fe n x.e) x.a.d x.a.k x.a.e x.σ) σc.store.ctx (formerSortLoopHF2 (K x.fe n x.e) dc m cur σc) ∧
+  KRep V x.fe xc σc ∧ KGeom V x.x xc ∧ x.σ.store.Ext (σc.store.withCtx x.σ.store.ctx) ∧ φc ≤ x.φ ∧
+  ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store (σc.store.withCtx x.σ.store.ctx) x.x.img xc.img ∧ LiveE σc.store cur ∧
   KAcc V x.S x.B xc
 
 def cuts (n : Nat) (x : KArgs V HND) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (Cut V) where
@@ -193,7 +183,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.
     xcut (.loop x.a.d x.a.k x.σ x.x x.φ x.a.e)
     · refine ⟨by rw [hsp], hdf, hkept, hsaved.2.2.2.1, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, zext32 hdi he32, hsi,
         hdx, by rw [← hsaved.2.2.2.2.1]; exact h14, by rw [← hsaved.2.2.2.2.2]; exact h15, by rw [← hsp]; exact hal,
-        by rw [← hsp]; omega, by rw [← hsp]; exact harea, hlo, hφn, hφt, rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _,
+        by rw [← hsp]; omega, by rw [← hsp]; exact harea, hlo, hφn, hφt, Back.refl _ _, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _,
         Nat.le_refl _, fun _ _ _ => rfl, hle, hacc⟩
     · simp only [FrameCells, KnotWords, LimitCell, FuelCell, TowerCell]
       rw [← hsp, sub24_toNat (by omega), ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← h14]
@@ -310,7 +300,7 @@ theorem ret_out {n : Nat} {x : KArgs V HND} {R : SepProp} {ra : Int64} {t st : M
 set_option maxHeartbeats 8000000 in
 theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.code k) (n : Nat) (hK : KnotMeets V K n) (nd : Nat)
     (hnd : nd ≤ 65536)
-    (hfv : (mkFVarK V nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hfree : CtxFree V) (hfv : (ctxOpenC V nd).Meets 0 (Kraken.Labels.label! "ctx_open"))
     (hin : (inst1K V nd).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (x : KArgs V HND) (R : SepProp) (ra : Int64) (t : MachineData)
     (dc j : Nat) (σc : RState) (xc : KImg V) (φc : Nat) (cur : Handle) :
@@ -364,12 +354,12 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.c
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hres1.2
     obtain ⟨htag1, hfl1, hw1, hw2, hw32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep1.1 hv
     have hG1 : KGeom V x.x x1 := hgeo.trans hgeo1
-    have hX1 : x.σ.store.Ext σ1.store := hext.trans hext1
-    have hX1_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk)
+    have hX1 : x.σ.store.Ext (σ1.store.withCtx x.σ.store.ctx) := ext_put hext hext1
+    have hX1_pk := pads_put hext hext1 hext_pk hext1_pk
     have hΦ1 : φ1 ≤ x.φ := Nat.le_trans hφ1 hφc
     have hacc1 : KAcc V x.S x.B x1 := hacc.of_geom hgeo1
     have hB1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-      rw [← hB]; exact RdOK.of_wr hacc1.1.2.1
+      rw [← hB]; exact hacc1.1.2.1
     have hax1' : s1.regs.rax.toBitVec.toNat < x1.img.us.length := by omega
     have hax1'1 : s1.regs.rax.toBitVec.toNat + 1 < x1.img.us.length := by omega
     have hax1'2 : s1.regs.rax.toBitVec.toNat + 2 < x1.img.us.length := by omega
@@ -377,7 +367,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.c
     simp only [hS, hB]
     xrun hk
     ·
-      rename_i hj0 h7
+      rename_i hj0 h7 _
       rw [hax1] at h7
       have hte := tag_of hrep1.1.arena hv (by decide) h7
       obtain ⟨dom, body, rfl⟩ : ∃ a b, v = .forallE a b := by
@@ -393,21 +383,20 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.c
           have e : s.regs.rbp.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [hbp, h0]; rfl)
           rw [e] at hj0; exact absurd hj0 (by decide)
         omega⟩
-      xcallK hfv with (ConLecheX86.F2.Prove.F7.KArgs.next V x x1 σ1 φ1 (⟨dc, dom⟩ : NH)) (frame := F2)
+      refine wpS_ctxOpen V hfree (F := ?F2) (by xtgt) hfv (ConLecheX86.F2.Prove.F7.KArgs.next V x x1 σ1 φ1 (⟨dc, dom, true⟩ : OA))
+        (NestAt.nil σ1 dc) rfl ⟨fun _ => rfl, fun _ => rfl⟩ ?hmem ?h14 ?h15 ?hregs ?hrep ?htop ?hlo ?hneed ?hacc ?harea ?hal ?hdf ?hret ?hend
       case hmem =>
         simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
         simp only [hS, hB]
         xent
       case h14 => exact hS.symm
       case h15 => exact hB.symm
-      case hregs => exact ⟨h12, ld_lo hax1 hpk.1 hd32, hld⟩
+      case hregs => exact ⟨h12, ld_lo hax1 hpk.1 hd32, ⟨fun _ => rfl, fun _ => rfl⟩, hld⟩
       case hrep => exact hrep1
-      case hn => exact Nat.le_trans hΦ1 hφt
       case htop => exact Nat.le_trans hΦ1 hφt
       case hlo => exact hlo
       case hneed => exact hneedM
       case hacc => exact hacc1
-      case hxacc => trivial
       case harea => exact harea8
       case hal => exact hal0
       case hdf => rfl
@@ -415,14 +404,12 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.c
         intro ra' a' s' hg' hm'
         exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of V hg' h14 h15 hkept (end_any hm' (by xent))))
       case hret =>
-        intro s2 fv σ2 x2 φ2 hm2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
-        have hfv2 : s2.regs.rax.toBitVec.toNat = fv := hres2.1
-        have hlfv : LiveE σ2.store fv := hres2.2
-        have hdc32 : dc < 2 ^ 32 := mkFVar_idx2 hrep1.1.wf hm2
+        intro s2 fv _ σ2 x2 φ2 _ hopen h29 hfv2 hlfv _ _ _ hrep2 hgeo2 hext2 hφ2 hext2_pk
+        have hdc : dc < 2 ^ 29 := h29
         have hfv32 : fv < 2 ^ 32 := hlfv.lt32 hrep2.1.wf
         have hG2 : KGeom V x.x x2 := hG1.trans hgeo2
-        have hX2 : x.σ.store.Ext σ2.store := hX1.trans hext2
-        have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hext2 hX1_pk hext2_pk)
+        have hX2 : x.σ.store.Ext (σ2.store.withCtx x.σ.store.ctx) := ext_in hX1 hext2
+        have hX2_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store (σ2.store.withCtx x.σ.store.ctx) x.x.img x2.img := pads_in hX1 hext2 hX1_pk hext2_pk
         have hΦ2 : φ2 ≤ x.φ := Nat.le_trans hφ2 hΦ1
         simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
         simp only [hS, hB]
@@ -434,7 +421,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.c
           xent
         case h14 => exact hS.symm
         case h15 => exact hB.symm
-        case hregs => exact ⟨ld_hi hax1 hpk.2 hb32, zext32 hfv2 hfv32, rfl, hlb.ext hext2, hlfv⟩
+        case hregs => exact ⟨ld_hi hax1 hpk.2 hb32, zext32 hfv2 hfv32, rfl, live_in hlb hext2, hlfv⟩
         case hrep => exact hrep2
         case hn => exact Nat.le_trans hΦ2 hφt
         case htop => exact Nat.le_trans hΦ2 hφt
@@ -458,8 +445,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.c
           xrun hk
           xcut (.loop (dc + 1) j' σ3 x3 φ3 b')
           · refine ⟨hsp, rfl, hkept, h13, h14, h15, zext32 hb3 hb'32, ?_, ?_, hS14, hB15, hal, hlo1, harea, hlo, hφn,
-              hφt, hmod.trans (m_succ_step hm1 hv hm2 hm3), hrep3, hG2.trans hgeo3, hX2.trans hext3,
-              Nat.le_trans hφ3 hΦ2, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX2 hext3 hX2_pk hext3_pk), hlb3, hacc.of_geom ((hgeo1.trans hgeo2).trans hgeo3)⟩
+              hφt, hmod.under (by rw [← hext1.ctx]; exact m_succ_step hm1 hv hopen hm3) _, hrep3, hG2.trans hgeo3, ext_put hX2 hext3,
+              Nat.le_trans hφ3 hΦ2, pads_put hX2 hext3 hX2_pk hext3_pk, hlb3, hacc.of_geom ((hgeo1.trans hgeo2).trans hgeo3)⟩
             · have := s.regs.rbp.toBitVec.isLt
               simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
             · simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
@@ -480,8 +467,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.c
           rw [e] at hj0; exact absurd hj0 (by decide)
         omega⟩
       xend
-      refine ret_out V K none σ1 x1 φ1 hb hlo1 ?_ rfl ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept
-        ⟨hmod.trans (m_succ_other hm1 hv (fun a b he => hne (by rw [he]; rfl))), rfl, hrep1, hG1, hX1, hΦ1, hX1_pk⟩ hm ?_
+      refine ret_out V K none (putCtx σ1 x.σ.store.ctx) x1 φ1 hb hlo1 ?_ rfl ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept
+        ⟨hmod.done (m_succ_other hm1 hv (fun a b he => hne (by rw [he]; rfl))) hext1.ctx, rfl, hfree.rep _ hrep1, hG1, hX1, hΦ1, hX1_pk⟩ hm ?_
       · rfl
       · simp only [KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         simp only [hS, hB]
@@ -493,8 +480,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.c
       have hj : j = 0 := by rw [← hbp, hj0]; rfl
       subst hj
       xend
-      refine ret_out V K none σ1 x1 φ1 hb hlo1 ?_ rfl ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept
-        ⟨hmod.trans (m_zero_other hm1 hv (fun u he => hne (by rw [he]; rfl))), rfl, hrep1, hG1, hX1, hΦ1, hX1_pk⟩ hm ?_
+      refine ret_out V K none (putCtx σ1 x.σ.store.ctx) x1 φ1 hb hlo1 ?_ rfl ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept
+        ⟨hmod.done (m_zero_other hm1 hv (fun u he => hne (by rw [he]; rfl))) hext1.ctx, rfl, hfree.rep _ hrep1, hG1, hX1, hΦ1, hX1_pk⟩ hm ?_
       · rfl
       · simp only [KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         simp only [hS, hB]
@@ -509,8 +496,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.c
       have hj : j = 0 := by rw [← hbp, hj0]; rfl
       subst hj
       xend
-      refine ret_out V K (some u) σ1 x1 φ1 hb hlo1 ?_ rfl ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept
-        ⟨hmod.trans (m_zero_sort hm1 hv), ⟨?_, hdl⟩, hrep1, hG1, hX1, hΦ1, hX1_pk⟩ hm ?_
+      refine ret_out V K (some u) (putCtx σ1 x.σ.store.ctx) x1 φ1 hb hlo1 ?_ rfl ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept
+        ⟨hmod.done (m_zero_sort hm1 hv) hext1.ctx, ⟨?_, by show ((σ1.store.withCtx x.σ.store.ctx).decodeL u).isSome = true; rw [ConLecheX86.Link.decodeL_withCtx]; exact hdl⟩, hfree.rep _ hrep1, hG1, hX1, hΦ1, hX1_pk⟩ hm ?_
       · rfl
       · show (BitVec.setWidth 64 (x1.img.us.getD (s1.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = u
         have h1 : (u64At x1.img.us (w + 2)).toNat % 2 ^ 32 = (x1.img.us.getD (w + 2) 0#32).toNat :=
@@ -528,7 +515,7 @@ rank `n`, whenever the knot's entries meet theirs at rank `n` and `st_mk_fvar`, 
 `fuelTop` with a stack need `nd` of at most 64 KiB. -/
 theorem former_sort_loop_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerSortLoop.code k) (n nd : Nat)
     (hnd : nd ≤ 65536) (hK : KnotMeets V K n)
-    (hfv : (mkFVarK V nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hfree : CtxFree V) (hfv : (ctxOpenC V nd).Meets 0 (Kraken.Labels.label! "ctx_open"))
     (hin : (inst1K V nd).Meets 0 (Kraken.Labels.label! "inst1_m")) :
     (formerSortLoopC V K n).Meets 0 (Kraken.Labels.label! "former_sort_loop") := by
   intro x R ra t hcall hargs hacc _
@@ -537,19 +524,7 @@ theorem former_sort_loop_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prov
   exact (cuts V K n x R ra t).runs_label
     (fun
       | .entry => r_entry V K hk n x R ra t
-      | .loop dc j σc xc φc cur => r_loop V K hk n hK nd hnd hfv hin x R ra t dc j σc xc φc cur)
+      | .loop dc j σc xc φc cur => r_loop V K hk n hK nd hnd hfree hfv hin x R ra t dc j σc xc φc cur)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`former_sort_loop` meets its contract.** The code the reader reads from the pinned text of `former_sort_loop`, placed anywhere in any host program, meets `formerSortLoopC V K n` whenever the knot's entries meet theirs at rank `n`
-(`KnotMeets`) and `st_mk_fvar`, `inst1_m` meet their knot forms at `fuelTop` with a stack need of at most 64 KiB:
-for every model state the bytes stand for (`KRep`), a live handle `e` in `rdi`, a count `n` in `rsi` and a depth `d`
-in `rdx`, the call returns `rax` = 0 where `formerSortLoopH (K fe n eager) d n e` answers `none`, else its level
-handle (a level node that decodes), with the new state's image in memory, or ends at a give-up. -/
-theorem former_sort_loop_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.former_sort_loop k) (n nd : Nat)
-    (hnd : nd ≤ 65536) (hK : KnotMeets V K n)
-    (hfv : (mkFVarK V nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
-    (hin : (inst1K V nd).Meets 0 (Kraken.Labels.label! "inst1_m")) :
-    (formerSortLoopC V K n).Meets 0 (Kraken.Labels.label! "former_sort_loop") :=
-  former_sort_loop_meets_code V K (ConLecheX86.F2.Prove.F7.FormerSortLoop.code_eq_text ▸ hk) n nd hnd hK hfv hin
 
 end ConLecheX86.F2.Prove.F7.FormerSortLoop

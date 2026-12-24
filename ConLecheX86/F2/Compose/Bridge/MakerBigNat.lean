@@ -10,7 +10,6 @@ import ConLecheX86.F2.Prove.Store.GenMakers2
 import ConLecheX86.F2.Prove.View.RBitsIntern
 import ConLecheX86.F2.Prove.PinsC16.InternC2Facts
 import ConLecheX86.F2.Model2.RepairC2Back
-import ConLecheX86.Compose.Bridge.MakerKnot
 import ConLecheX86.Prove.F7.MajorC
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 

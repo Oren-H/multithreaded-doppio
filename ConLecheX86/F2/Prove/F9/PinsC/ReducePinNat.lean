@@ -25,7 +25,7 @@ open ConLecheX86.Prove.F9.Pin
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.ReducePin
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.ReducePin
@@ -92,7 +92,7 @@ theorem lpsAt_of_list {ws : List (BitVec 64)} {lim p : Nat} {l : List Nat} (h : 
 
 /-- The check-step ghost with the fuel word lowered. -/
 theorem qrep_fuel {T : Tables2} {x : QX T} {f' : Nat} (h : QRep x) (hf : f' ≤ x.f) : QRep { x with f := f' } :=
-  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit⟩
+  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed⟩
 
 theorem checkStep_fuel {T : Tables2} {x0 x : QX T} {f' : Nat} (h : CheckStep x0 x) (hf : f' ≤ x.f) :
     CheckStep x0 { x with f := f' } := by

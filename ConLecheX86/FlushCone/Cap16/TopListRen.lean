@@ -11,7 +11,7 @@ open ConLecheX86.Cap16 (denoteAgree)
 namespace ConLecheX86.Prove.Cap16.TopCrec
 
 open ConLecheX86.Prove.Cap16 ConLecheX86.Prove.Cap16.Top
-open ConLecheX86.Prove.Cap16.TopValue (rhoAfter rho_keep renOK_step)
+open ConLecheX86.Prove.Cap16.TopValue (rhoAfter)
 
 variable [X86WP.XHost]
 

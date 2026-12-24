@@ -1,4 +1,7 @@
-import ConLecheX86.Prove.F7.Infer.GuardSig
+import ConLecheX86.Prove.F7.Infer.Sig
+import ConLecheX86.Prove.F7.G7aSpec
+import ConLecheX86.M3a.Shared
+import ConLecheX86.Prove.F5.ReadC
 
 open Kraken.X64
 

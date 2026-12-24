@@ -15,7 +15,7 @@ import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.View
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Compose.OuterF11M
+import ConLecheX86.Compose.OuterF11
 
 open Kraken.X64
 
@@ -34,14 +34,9 @@ def IbPure (M : LMap) (o : IbG) : Prop :=
   IbRoomOK o.rb o.rt o.rl ∧ 0 < o.rb.toNat ∧ IbRoomOK o.rb o.rb o.rl ∧
     o.rl.toNat - o.rb.toNat = M.cIb
 
-theorem IbPure_full (o : IbG) : IbPure full o = ConLecheX86.Compose.OuterF11.IbPure o := rfl
-
 /-- The room's place over the map: `entry_layout`'s `S_IB_BASE := W' + M.ib`. -/
 def IbAt (M : LMap) (S : BitVec 64) (o : IbG) : Prop :=
   o.rb = S + BitVec.ofNat 64 M.ib
-
-theorem IbAt_full (S : BitVec 64) (o : IbG) :
-    IbAt full S o = ConLecheX86.Compose.OuterF11.IbAt S o := rfl
 
 /-- The room's area is one of the map's regions, so `LMap.OK` bounds it by `M.endB`. -/
 theorem ib_mem_areas (M : LMap) : (M.ib, M.cIb) ∈ ConLecheX86.F2.Prove.F0.LayoutMap.areas M := by
@@ -67,23 +62,11 @@ def outer (M : LMap) : F2.Prove.F9.IfaceWhole.Outer L2 where
   grows_refl := ConLecheX86.F2.Compose.OuterF11.grows_refl
   grows_trans h1 h2 := ConLecheX86.F2.Compose.OuterF11.grows_trans h1 h2
 
-theorem ibRoomAcc_of_wr {M : LMap} {L : Nat} (hM : M.Is L) {S : BitVec 64} {o : IbG}
-    (h : WrOK S M.endB) (ha : IbAt M S o) (hp : IbPure M o) : IbRoomAcc S o.rb o.rl := by
-  have hE : 960 ≤ M.endB := by
-    have := hM.small_le_endB
-    unfold ConLecheX86.F2.Model.Layout.W_SMALL_MIN at this
-    omega
-  have hW : M.ib + M.cIb ≤ M.endB := hM.ok.inside _ (ib_mem_areas M)
+theorem ibRoomAcc_of_wr {M : LMap} {S : BitVec 64} {o : IbG}
+    (h : WrOK S 4096) (hR : WrOK (S + BitVec.ofNat 64 M.ib) M.cIb) (ha : IbAt M S o) (hp : IbPure M o) : IbRoomAcc S o.rb o.rl := by
   refine ⟨RdOK.of_wr (h.sub 936 8 (by omega)), h.sub 944 8 (by omega),
     RdOK.of_wr (h.sub 952 8 (by omega)), ?_⟩
   rw [hp.2.2.2, ha]
-  exact h.sub _ _ hW
-
-theorem ibRoomAcc_of_wr_full {S : BitVec 64} {o : IbG}
-    (h : WrOK S ConLecheX86.F2.Model.Layout.W_END)
-    (ha : ConLecheX86.Compose.OuterF11.IbAt S o)
-    (hp : ConLecheX86.Compose.OuterF11.IbPure o) : IbRoomAcc S o.rb o.rl :=
-  ibRoomAcc_of_wr (L := ConLecheX86.F2.Model.Layout.W_END) (Or.inl ⟨rfl, Nat.le_refl _⟩) h
-    ((IbAt_full S o).symm ▸ ha) ((IbPure_full o).symm ▸ hp)
+  exact hR
 
 end ConLecheX86.F2.Compose.OuterF11M

@@ -32,7 +32,7 @@ variable [XHost] (M : LMap) {L2 : Lim2} (F11 Front : Outer L2) (Lw : Nat) {rd : 
 def RVImg : Prop :=
   ∀ (S B : BitVec 64) (s : St L2) (g : DG (theOuterCM F11 Front M Lw)),
     (RV.img S B s g).tapp = g.w.img.tapp ∧ (RV.img S B s g).tlam = g.w.img.tlam ∧
-      (RV.img S B s g).tpi = g.w.img.tpi
+      (RV.img S B s g).tpi = g.w.img.tpi ∧ (RV.img S B s g).fl = g.w.img.fl ∧ (RV.img S B s g).old = g.w.img.old
 
 def WStore : Prop := ∀ s : St L2, W.store s = s.core.store
 
@@ -70,11 +70,11 @@ def ZavHot : Prop :=
   ∀ (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOuterCM F11 Front M Lw))
     (w : M3W (ICM M F11 Front Lw L)) (gw : BitVec 32) (aw : List (BitVec 64)),
     ZavPre M F11 Front Lw L W DF (RV := RV) (promote := promote) scan S B d s' g' w gw aw →
-    ConLecheX86.Hand.Prove.Store.HotNear.HotOKx (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tapp)
+    ConLecheX86.Hand.Prove.Store.HotSeq.HotOKs keyApp
         (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tapp ∧
-      ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp)
+      ConLecheX86.Hand.Prove.Store.HotWay.HotOKw .bin keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp)
         (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tlam ∧
-      ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp)
+      ConLecheX86.Hand.Prove.Store.HotWay.HotOKw .bin keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp)
         (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tpi ∧
       BehindOK (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.us
 
@@ -107,6 +107,20 @@ def ZavTabs : Prop :=
     ZavPre M F11 Front Lw L W DF (RV := RV) (promote := promote) scan S B d s' g' w gw aw →
     TabsZeroOK2 (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.tv.gen
 
+/-- **Nothing is open after the zero step**: the promotion and the zero step leave what is open, and nothing is open before them. -/
+theorem opened_after {S B : BitVec 64} {d : DeclImg} {s' : St L2} {g' : DG (theOuterCM F11 Front M Lw)}
+    {w : M3W (ICM M F11 Front Lw L)} {gw : BitVec 32} {aw : List (BitVec 64)}
+    (hpre : ZavPre M F11 Front Lw L W DF (RV := RV) (promote := promote) scan S B d s' g' w gw aw) :
+    (szOf M F11 Front Lw L S B d s' g' w).rs.store.ctx = [] := by
+  have hVQ : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (theOuterCM F11 Front M Lw) M S B w.s w.g ∧
+      ConLecheX86.F2.Compose.OuterCap.CapPureM M Lw w.s w.g.o.2 := hpre.2.2.1.2.2.2.2.2.2
+  have hs : s' = ConLecheX86.F2.Prove.Cap16.PartStep.afterSt w.s w.g.o.2.promoTop.toNat w.st2 w.rho :=
+    congrArg Prod.fst hpre.2.2.1.2.1
+  have hag : w.st2.ctx = (W.store w.s).ctx := hpre.2.2.1.2.2.2.2.2.1.2.1.low.2
+  rw [hpre.2.1 w.s] at hag
+  subst hs
+  exact hag.trans hVQ.1.2.2.2.2.2
+
 /-! ## Conjuncts 5 and 6 of `AfterFacts`, and the statement of conjunct 4 -/
 
 /-- **Conjunct 5**: the parser part after the step is the before state's, with the pin queue emptied.
@@ -120,7 +134,6 @@ theorem pst_after (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOute
   subst hs
   rfl
 
-/-- **Conjunct 6**: the pins after the step are the before state's (`afterSt_pins`; `zeroSt` keeps them). -/
 theorem pins_after (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOuterCM F11 Front M Lw))
     (w : M3W (ICM M F11 Front Lw L))
     (hp : M3Pure (theFlushCM M F11 Front Lw L DF) W RV (dataCM M F11 Front Lw L scan) promote S B s' g' w) :

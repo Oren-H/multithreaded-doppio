@@ -36,7 +36,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt)
 open ConLecheX86.Prove.F9 (pointsToWords32RO pointsToWords32RO_cons pointsToWords32RO_nil words32RO_append)
 open ConLecheX86.Prove.F9.Pin (PinsOK)
 
@@ -64,7 +64,7 @@ theorem checkStep_qf {T : Tables2} (y : QX T) {f : Nat} (h : f ≤ y.f) : CheckS
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, h, rfl, rfl, rfl, rfl⟩
 
 theorem qrep_qf {T : Tables2} {y : QX T} {f : Nat} (h : QRep y) (hf : f ≤ y.f) : QRep (qf y f) :=
-  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit⟩
+  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed⟩
 
 /-! ## Small facts -/
 

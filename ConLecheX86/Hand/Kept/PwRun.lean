@@ -9,7 +9,6 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 
 namespace ConLecheX86.Hand.Kept.PwRun
 
-/-- **One step of the knot between a put and a later read**, in the forms the free range's laws take. -/
 inductive OneStep : EnvV → RState → EnvV → RState → Prop
   | ext {fe : EnvV} {σ : RState} {st' : Store} : σ.store.WF → Ext σ.store st' → st'.decl = σ.store.decl →
       OneStep fe σ fe { σ with store := st' }
@@ -25,6 +24,7 @@ inductive OneStep : EnvV → RState → EnvV → RState → Prop
   | bumpLgen {fe : EnvV} {σ : RState} : OneStep fe σ fe { σ with lgen := σ.lgen + 1 }
   | retop {fe : EnvV} {σ : RState} (t c : Nat) : σ.store.WF →
       OneStep fe σ fe { σ with store := σ.store.restrict (fun g => decide (g < σ.store.top)) t c }
+  | ctx {fe : EnvV} {σ : RState} (G : List Handle) : OneStep fe σ fe { σ with store := σ.store.withCtx G }
 
 /-- The views and states reached from `(fe, σ)` by steps. -/
 inductive Later : EnvV → RState → EnvV → RState → Prop
@@ -85,6 +85,10 @@ theorem PwRun.bumpLgen {fe : EnvV} {σ : RState} {h c : Nat} (hr : PwRun fe σ h
 theorem PwRun.retop {fe : EnvV} {σ : RState} {h c : Nat} (t cap : Nat) (hwf : σ.store.WF) (hr : PwRun fe σ h c) :
     PwRun fe { σ with store := σ.store.restrict (fun g => decide (g < σ.store.top)) t cap } h c :=
   hr.of_step (.retop t cap hwf)
+
+theorem PwRun.withCtx {fe : EnvV} {σ : RState} {h c : Nat} (hr : PwRun fe σ h c) (G : List Handle) :
+    PwRun fe { σ with store := σ.store.withCtx G } h c :=
+  hr.of_step (.ctx G)
 
 /-! ## The guard `prop_pw__out` tests, in the model's terms -/
 

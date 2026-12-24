@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Install
 public import ConLecheX86.M4b.Proof.Frame
 public import ConLecheX86.M4b.Proof.Records
@@ -143,7 +142,7 @@ theorem inst1Go_replay {V : Expr} {v : Handle} :
     · rw [if_neg hdi] at hrun ⊢
       cases hrun; rfl
   | fvar idx T' =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     rw [hxs.viewE? hv]
     simp only [hv] at hrun ⊢
     cases hrun; rfl
@@ -488,7 +487,7 @@ theorem instListGo_replay {useMemo : MemoPolicy} (hU : MemoStable useMemo) {As :
       rw [WS.intern_memo hrun]
       exact WS.intern_replay s.memo hi.wf hrun hxT hT
   | fvar idx T' =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     rw [hxs.viewE? hv]
     simp only [hv] at hrun ⊢
     cases hrun; rfl
@@ -1186,9 +1185,16 @@ theorem blockRecs_RR (p : Ind.BlockShape) : ∀ rcs : List Ind.RecShape,
 theorem internFVarE_RR (i : Nat) (ty : Handle) :
     RR (fun st => (st.decodeE ty).isSome = true) (internFVarE (σ := σ) i ty)
       (fun st r => (st.decodeE r).isSome = true) := by
-  refine (intern_RR hset (.e (.fvar i ty))).mono (fun _ _ hu => ?_)
-    (fun _ _ hwf hn => hwf.decodes_of_node hn)
-  simp only [Store.KidsOK, hu]
+  by_cases hk : i < 2 ^ 29
+  · rw [_root_.ConLecheX86.Link.Ind.internFVarE_eq hk]
+    refine (intern_RR hset (.e (.fvar i ty))).mono (fun _ _ hu => ?_)
+      (fun _ _ hwf hn => hwf.decodes_of_node hn)
+    simp only [Store.KidsOK, hu]
+  · intro s s' h _ _ hrun
+    unfold Ind.internFVarE at hrun
+    have : (IndCtx.store s).mkFVar i ty = none := by unfold Store.mkFVar; rw [if_neg hk]
+    rw [getStore_bind, this] at hrun
+    exact absurd hrun (fun hc => fail_ok' hc)
 
 /-- M3a's list walk on the state (`instantiateListFastSh`, memo policy `memoNever`). -/
 theorem instantiateListFastSh_RR (fuel : Nat) (e : Handle) (vs : Array Handle) (d : Nat) :
@@ -1696,6 +1702,13 @@ theorem intern_SO (v : Node) : SO (Ind.intern (σ := σ) v) := by
   · exact SO.setStore L _ (SO.pure L _)
   · exact SO.fail L _
 
+theorem internFVarE_SO (i : Nat) (ty : Handle) : SO (Ind.internFVarE (σ := σ) i ty) := by
+  unfold Ind.internFVarE
+  refine SO.getStore L (fun st => ?_)
+  split
+  · exact SO.setStore L _ (SO.pure L _)
+  · exact SO.fail L _
+
 theorem runStoreW_SO {α : Type} (f : Store → Option (α × Store)) : SO (runStoreW (σ := σ) f) := by
   unfold runStoreW
   refine SO.getStore L (fun st => ?_)
@@ -1820,7 +1833,7 @@ theorem openPisRawGoSh_SO : ∀ (n : Nat) (acc : Array Handle) (h : Handle) (i :
       cases w with
       | forallE dom body =>
         refine SO.bind L (runStoreW_SO L _) (fun dd => ?_)
-        refine SO.bind L (intern_SO L _) (fun fv => ?_)
+        refine SO.bind L (internFVarE_SO L _ _) (fun fv => ?_)
         refine SO.bind L (ih _ _ _) (fun o => ?_)
         rcases o with _ | ⟨fvs, acc', e⟩
         · exact SO.pure L _
@@ -1877,7 +1890,7 @@ theorem nestHoles_go_SO (ctx : Ind.NestCtx) : ∀ (ns : List Handle) (mm : Nat) 
     · refine SO.bind L (instPisWith_SO L _ _) (fun o => ?_)
       rcases o with _ | t
       · exact SO.pure L _
-      · exact SO.bind L (intern_SO L _) (fun v => ih _ _)
+      · exact SO.bind L (internFVarE_SO L _ _) (fun v => ih _ _)
     · exact SO.pure L _
 
 theorem blockNestCtx_SO (p : Ind.BlockShape) : SO (Ind.blockNestCtx (σ := σ) p) := by

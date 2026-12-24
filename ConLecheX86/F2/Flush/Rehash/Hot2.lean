@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Flush.Rehash.PadBin
-import ConLecheX86.FlushCone.Prove.Cap16.RehashHot
+import ConLecheX86.F2.Flush.Rehash.Rd64
+import ConLecheX86.FlushCone.Prove.Cap16.RehashW3Key
 
 open Kraken.X64
 
@@ -109,6 +110,15 @@ theorem keyPi_of_fields2 {us : List (BitVec 32)} {h : Nat} {v : Node} (ht : tagO
   simp only [keyPi]
   rw [hf.1, hf.2, append_ofNat_pack (hb f (by simp [Node.kids])) (hb a (by simp [Node.kids]))]
 
+/-- The walk along the places of T_APP fits in an arm's room. -/
+theorem seq_room4 {t : HotImg} (h : t.n ≤ 2 ^ 31) : ConLecheX86.Hand.Prove.Store.HotSeq.seqLen4 t - 0 < MF + 2 := by
+  unfold ConLecheX86.Hand.Prove.Store.HotSeq.seqLen4 MF MH
+  omega
+
+theorem seq_room {t : HotImg} (h : t.n ≤ 2 ^ 31) : ConLecheX86.Hand.Prove.Store.HotSeq.seqLen t - 0 < MF + 2 := by
+  unfold ConLecheX86.Hand.Prove.Store.HotSeq.seqLen MF MH
+  omega
+
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
@@ -122,8 +132,8 @@ theorem r_app {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, -⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have hspan := hok.1.wf2.span h entv hentv
@@ -148,21 +158,23 @@ theorem r_app {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   xrun hk
   xcut (Cut2.aprobe img g h 3 0 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, hv, hu3, hlt,
-      { rax := ?_, r11 := ?_, rsi := hrsi, lt := Nat.two_pow_pos _, key := ?_, apart := hnb,
+      { rax := ?_, r11 := ?_, rsi := hrsi, rcx := ?_, r10 := ?_, key := ?_, apart := hnb,
         miss := fun e he => absurd he (Nat.not_lt_zero e) }⟩
-    · have hlim : img.tapp.limit ≤ img.tapp.n := Nat.le_of_lt hinv.tables.tapp.limit_lt
+    · have hfst := hinv.tables.tapp.bytes_step (hinv.tables.tapp.first_step (hotKey2 img h))
       first
-        | rw [hotKey2_eq, key_eq_append, hrdi,
-            ConLecheX86.Hand.Prove.Store.HomeRange.home_rdx4_limit _ _ hlim hlgl, walk_zero _ _ hlgp hlgl]
+        | (rw [← hfst, hotKey2_eq, key_eq_append, hrdi]; rfl)
         | (simp only [BitVec.zero_add, BitVec.add_zero]
-           rw [hotKey2_eq, key_eq_append, hrdi,
-            ConLecheX86.Hand.Prove.Store.HomeRange.home_rdx4_limit _ _ hlim hlgl, walk_zero _ _ hlgp hlgl])
-      all_goals rfl
+           rw [← hfst, hotKey2_eq, key_eq_append, hrdi]
+           rfl)
     · rfl
+    · show BitVec.setWidth 32 260#64 = ConLecheX86.Hand.Prove.Store.HotSeq.left4 0
+      decide
+    · show u64At img.us _ = u64At img.us _
+      rw [hrdi]
     · rw [hotKey2_eq]; exact keyApp_of_fields2 ht hfields hkids
   · simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
     xsep hm
-  · exact room_lt (hot_room hlgl)
+  · exact room_lt (seq_room4 hinv.tables.tapp.n_le)
 
 set_option maxHeartbeats 4000000 in
 /-- **The lambda arm**: the key from units `h + 1`, `h + 2` goes to tlam's home slot. -/
@@ -175,8 +187,8 @@ theorem r_lam {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, -⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have hspan := hok.1.wf2.span h entv hentv
@@ -201,15 +213,20 @@ theorem r_lam {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   xrun hk
   xcut (Cut2.lprobe img g h 3 0 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, hv, hu3, hlt,
-      { rax := ?_, r11 := ?_, rsi := hrsi, lt := Nat.two_pow_pos _, key := ?_, apart := hnb,
+      { rax := ?_, r11 := ?_, rsi := hrsi, rcx := ?_, r10 := ?_, key := ?_, apart := hnb,
         miss := fun e he => absurd he (Nat.not_lt_zero e) }⟩
-    · rw [hotKey2_eq, shamt hlgp hlgl, key_eq_append, hrdi, home_rax _ _ hlgp hlgl, walk_zero _ _ hlgp hlgl]
-      all_goals rfl
+    · have hfst := hinv.tables.tlam.bytes_step (hinv.tables.tlam.first_bin (hotKey2 img h))
+      rw [← hfst, hotKey2_eq, key_eq_append, hrdi]
+      rfl
     · rfl
+    · show BitVec.setWidth 32 520#64 = ConLecheX86.Hand.Prove.Store.HotSeq.left 0
+      decide
+    · rw [hotKey2_eq, key_eq_append, hrdi]
+      first | rfl | exact BitVec.mul_comm _ _
     · rw [hotKey2_eq]; exact keyLam_of_fields2 ht hfields hkids
   · simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
     xsep hm
-  · exact room_lt (hot_room hlgl)
+  · exact room_lt (seq_room hinv.tables.tlam.n_le)
 
 set_option maxHeartbeats 4000000 in
 /-- **The pi arm**: the key from units `h + 1`, `h + 2` goes to tpi's home slot. -/
@@ -222,8 +239,8 @@ theorem r_pi {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : I
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, -⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have hspan := hok.1.wf2.span h entv hentv
@@ -248,14 +265,19 @@ theorem r_pi {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : I
   xrun hk
   xcut (Cut2.pprobe img g h 3 0 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, hv, hu3, hlt,
-      { rax := ?_, r11 := ?_, rsi := hrsi, lt := Nat.two_pow_pos _, key := ?_, apart := hnb,
+      { rax := ?_, r11 := ?_, rsi := hrsi, rcx := ?_, r10 := ?_, key := ?_, apart := hnb,
         miss := fun e he => absurd he (Nat.not_lt_zero e) }⟩
-    · rw [hotKey2_eq, shamt hlgp hlgl, key_eq_append, hrdi, home_rax _ _ hlgp hlgl, walk_zero _ _ hlgp hlgl]
-      all_goals rfl
+    · have hfst := hinv.tables.tpi.bytes_step (hinv.tables.tpi.first_bin (hotKey2 img h))
+      rw [← hfst, hotKey2_eq, key_eq_append, hrdi]
+      rfl
     · rfl
+    · show BitVec.setWidth 32 520#64 = ConLecheX86.Hand.Prove.Store.HotSeq.left 0
+      decide
+    · rw [hotKey2_eq, key_eq_append, hrdi]
+      first | rfl | exact BitVec.mul_comm _ _
     · rw [hotKey2_eq]; exact keyPi_of_fields2 ht hfields hkids
   · simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
     xsep hm
-  · exact room_lt (hot_room hlgl)
+  · exact room_lt (seq_room hinv.tables.tpi.n_le)
 
 end ConLecheX86.F2.Flush.Rehash

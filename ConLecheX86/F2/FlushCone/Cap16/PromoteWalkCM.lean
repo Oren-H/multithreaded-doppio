@@ -35,7 +35,7 @@ theorem keptOK_bump {fe : EnvV} {img : StoreImg2} {k : KeptW} {σ : RState} {gen
     {aws' : List (BitVec 64)} (hl : aws'.length = aWords) (hs : StampsLe gen' aws')
     (h : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img k σ) :
     ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img (bumpK k gen' aws') σ :=
-  ⟨⟨h.1.krel, h.1.t89, h.1.t11, h.1.side, h.1.leqvVals, h.1.inst, hl, hs, h.1.lrel, h.1.lbound, h.1.lbvLen,
+  ⟨⟨h.1.krel, h.1.t89, h.1.t11, h.1.side, h.1.leqvVals, h.1.inst, hl, hs, h.1.lrel, h.1.lbound, h.1.hbound, h.1.lbvLen,
     h.1.lbvFit, h.1.lbvOK, h.1.geom⟩, { h.2 with }⟩
 
 /-- The layout with another generation and other words in the area. -/

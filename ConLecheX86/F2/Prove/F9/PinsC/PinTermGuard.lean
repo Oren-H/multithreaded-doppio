@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.Prove.Store.Bits
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.Env.Base
@@ -44,8 +43,6 @@ pin_term_guard:
   jmp consts_resolve⸩
 
 def code : Program := b0 ++ ConLecheX86.Prove.F9.PinsC.PinTermGuard.b1
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.pin_term_guard := by rfl
 
 /-! ## The header word: the three masks of the text -/
 
@@ -238,10 +235,5 @@ theorem pinTermGuard_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T c R ra t).runs_label (fun | .entry => r_entry hk T hcr c R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-theorem pin_term_guard_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard k) (T : Tables2)
-    (hcr : (crC T).Meets 0 (Kraken.Labels.label! "consts_resolve")) :
-    (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_guard") :=
-  pinTermGuard_meets_code (code_eq_text ▸ hk) T hcr
 
 end ConLecheX86.F2.Prove.F9.PinsC.PinTermGuard

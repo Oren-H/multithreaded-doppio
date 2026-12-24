@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Lvl.Zww
@@ -27,6 +27,8 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.Store.StoreTables
 import ConLecheX86.F2.Prove.Store.TabsZero
 import ConLecheX86.F2.Prove.View.Whole
+import ConLecheX86.F2.Prove.Lvl.ZwwMeetsText
+import ConLecheX86.F2.Prove.Lvl.ZeronessMeetsText
 
 open Kraken.X64
 
@@ -39,10 +41,10 @@ open_if_ns ConLecheX86.F2.Prove.Lvl
 
 /-- **F4's fields**: each function's contract at its pinned text. -/
 structure AllF4 (code ro : Program) (V : Views) : Prop where
-  lvl_zeroness : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.lvl_zeroness k →
+  lvl_zeroness : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.lvl_zeroness k →
     ConLecheX86.F2.Prove.Lvl.Zeroness.zC.Meets 0 (Kraken.Labels.label! "lvl_zeroness")
   lvl_zero_where_zero : ∀ [XHost] [HostOf code ro] {k : Nat},
-    XInfixAt ConLecheX86.Text.Version14.fn.lvl_zero_where_zero k →
+    XInfixAt ConLecheX86.Text.Version26.fn.lvl_zero_where_zero k →
     ConLecheX86.F2.Prove.Lvl.Zeroness.zC.Meets 0 (Kraken.Labels.label! "lvl_zeroness") →
     ConLecheX86.F2.Prove.Lvl.Zww.zwwC.Meets 0 (Kraken.Labels.label! "lvl_zero_where_zero")
 

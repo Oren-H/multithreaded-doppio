@@ -41,7 +41,7 @@ namespace ConLecheX86.F2.Prove.Cap16.TopInd
 open_if_ns ConLecheX86.Prove.Cap16.TopInd
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Cap16 ConLecheX86.Prove.Cap16.TopInd
 
-open ConLecheX86.Prove.Cap16.Top (code Cut curAll hsAll curCtors curAll_ind_arm mapH_ind mapCv TabRow IsMapH isMapH_mapH not_isMapH_mapCv not_isMapH_id c5Of_setHalves_out frame Saved)
+open ConLecheX86.Prove.Cap16.Top (code Cut curAll hsAll curCtors mapCv TabRow IsMapH isMapH_mapH not_isMapH_mapCv not_isMapH_id c5Of_setHalves_out frame Saved)
 open ConLecheX86.Prove.Cap16.EnvFrame
 open ConLecheX86.F2.Prove.Cap16.Top
 open ConLecheX86.F2.Flush.Promote

@@ -1,5 +1,5 @@
-import ConLecheX86Text.F2
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -290,9 +290,6 @@ ib_minors_from__done:
 def code : Program := b0 ++ b1 ++ b2 ++ b3
 
 end ConLecheX86.F2.Prove.F11.Iota.MinorsFrom
-
-theorem ConLecheX86.F2.Prove.F11.Iota.MinorsFrom.code_eq_text :
-    ConLecheX86.F2.Prove.F11.Iota.MinorsFrom.code = ConLecheX86.Text.F2.fn.ib_minors_from := by rfl
 
 namespace ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
 

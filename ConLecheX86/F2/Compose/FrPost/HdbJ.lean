@@ -53,13 +53,11 @@ import ConLecheX86.Prove.F1.PgViewC
 import ConLecheX86.Compose.FrPost.Assemble
 import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.Compose.FrPost.FrMainPinJ5
-import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Compose.FrPost.FrameJ5
-import ConLecheX86.Prove.View.EntryLogs
 import ConLecheX86.Compose.FrPost.HalfM
 import ConLecheX86.Compose.FrPost.FrontGrows
 import ConLecheX86.F2.Compose.FrPost.HqJ5Stmt
 import ConLecheX86.F2.Prove.F1.PgViewC
+import ConLecheX86.F2.Compose.FrPost.HqJ5StmtText
 
 open Kraken.X64
 
@@ -87,7 +85,7 @@ theorem hdb_j {T : F2.Prove.F10.BiInit.BiTabs} {H : F2.Prove.F10.Prep.HoistSpec}
     (g : F2.Prove.F10.FrMainC16.Out T (lineFc c) H)
     (hg : postFactsJ room preB x g (Wof a) (F2.Prove.F9.ClCheck.ELM.B a)) :
     ((lineFc c).d g.wi).db.toNat + 8 * ((lineFc c).d g.wi).dw.length < 2 ^ 64 :=
-  ConLecheX86.Compose.FrPost.HdbJ.db_no_wrap (hg.2.2.2.2.2.2.2.2.2.1).1 (hg.2.2.2.2.2.2.2.2.2.1).2
+  ConLecheX86.Compose.FrPost.HdbJ.db_no_wrap (hg.2.2.2.2.2.2.2.2.2.1).1.1 (hg.2.2.2.2.2.2.2.2.2.1).2
 
 theorem hdb_JS : ConLecheX86.F2.Compose.FrPost.HqJ5.HdbJS :=
   fun a x g hg => hdb_j a x g hg

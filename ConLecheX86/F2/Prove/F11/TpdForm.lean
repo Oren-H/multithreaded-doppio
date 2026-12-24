@@ -5,7 +5,6 @@ import ConLecheX86.F2.Prove.F11.TierLend
 import ConLecheX86.F2.Prove.F7.Knot
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.DabsSpec
 import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Prove.F11.Tier
@@ -37,7 +36,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.PartTpd
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.TargetParamsDefeq
 open ConLecheX86.Prove.F11.TargetParamsDefeq (Args cells regs acc sig)
-open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code code_eq_text)
+open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code)
 
 /-! ## The model, pair by pair -/
 

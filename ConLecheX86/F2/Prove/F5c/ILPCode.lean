@@ -1,7 +1,6 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -130,7 +129,7 @@ inst_lparams_go__app_a:
 /-- `inst_lparams_go__ntab:` (8 instructions). -/
 def bTab : Program := ⸨prog|
 inst_lparams_go__ntab:
-  movabsq $11400714819323198485, %rax
+  movabsq $21474836484, %rax
   imulq %r9, %rax
   mulq 2320(%r14)
   movq 128(%r14), %r8

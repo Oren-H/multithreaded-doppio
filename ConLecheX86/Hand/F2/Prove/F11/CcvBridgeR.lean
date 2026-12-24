@@ -134,7 +134,6 @@ section Bridge
 
 variable [XHost]
 
-/-- R copy of `ccvIC_of_W` with the marking resolve step. -/
 theorem ccvIC_of_WR (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb) {nc d : Nat}
     {l : Int64} (hnc : ccvNeed ≤ nc) (h : ∀ cap, (CcvI.ccvWR (T.toCcvR K hlb hf cap)).Meets d l) :
     (ccvIC T nc).Meets d l := by
@@ -179,7 +178,7 @@ theorem ccvIC_of_WR (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : C
       omega
     ·
       refine ⟨⟨?_, ?_, hxa⟩, hsa⟩
-      · have := RdOK.of_wr hka.1.2.1
+      · have := hka.1.2.1
         rwa [hlen] at this
       · have := hka.2.2.2.1
         rwa [hok.1] at this

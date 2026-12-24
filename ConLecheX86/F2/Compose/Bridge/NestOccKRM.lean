@@ -103,7 +103,7 @@ theorem nestOccK_liftM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
   have hwl : y.x.kept.walk.length = aWords := kept_walkLenM hrep.2.2.2.2
   have hst : StampsLe y.x.kept.gen y.x.kept.walk := kept_stampsM hrep.2.2.2.2
   have hneed' : y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hslack' : y.lo.toNat + 1048576 ≤ y.lim.toNat := hslack
+  have hslack' : y.lo.toNat + 331776 ≤ y.lim.toNat := hslack
   have h8e : (t.noMem.regs.r8.toBitVec.setWidth 32).toNat = y.a.e := by
     rw [BitVec.toNat_setWidth, h8, Nat.mod_eq_of_lt h32]
   obtain ⟨Rk, hRk⟩ := kept_splitM M y.S y.B y.x.kept
@@ -131,7 +131,7 @@ theorem nestOccK_liftM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
   ·
     refine ⟨?_, ?_, ?_, ?_, ?_, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
@@ -161,7 +161,7 @@ theorem nestOccK_liftM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
       ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1, keptOK_walkM hrep.2.2.2.2 hl' hs'⟩
     have hgeom : ConLecheX86.F2.Prove.F7.KGeom (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.x
         (imgOfM M L y.x gm.1 gm.2) :=
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl'.trans hwl.symm, rfl, rfl, rfl, rfl, rfl, rfl,
           rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
     refine Entails.sepExists_right (noccP y.σ.store y.a.hs y.a.lo y.a.hi y.a.e)

@@ -62,9 +62,10 @@ theorem r_klobs : r_klobs_stmt := by
   obtain ⟨hY144, hYl⟩ := id hY
   rw [← h14] at hr9
   have hwB : WrOK (s.regs.r14.toBitVec + 2490368#64) 147456 := hla.1
-  simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  obtain ⟨B, hB⟩ : ∃ B, s.regs.r14.toBitVec + 2490368#64 = B := ⟨_, rfl⟩
+  rw [hB] at hr9 hwB ⊢
   refine wpS_r9 hr9 ?_
-  generalize hB : s.regs.r14.toBitVec + 2490368#64 = B at hwB ⊢
   have hBt : B + Y = t.regs.r14.toBitVec + 2490368#64 + Y := by rw [← h14, hB]
   have hw0 : WrOK (B + Y) 8 := slot_wr0 hwB (by omega)
   have hw16 : WrOK (B + Y + 16#64) 8 := slot_wr hwB 16 (by omega)
@@ -93,7 +94,7 @@ theorem r_klobs : r_klobs_stmt := by
     rw [e16, i16, hr10, hrax] at hm
     simp only [putW_W64] at hm
     show m ⊨ MemF dd x R ra t _ { x.vi.2 with ws3 := W }
-    simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     rw [hB, hW]
     xsep hm
   case meas => show 40 + n < 70; omega
@@ -120,7 +121,7 @@ theorem r_klput : r_klput_stmt := by
   rw [← h14] at hr9
   have hwB : WrOK (s.regs.r14.toBitVec + 2490368#64) 147456 := hla.1
   have hm' := miss3_set hmiss hi1 hin h32 (by omega)
-  simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
   rw [← hsiv]
   refine wpS_r9r11 hr9 hr11 ?_
   generalize hB : s.regs.r14.toBitVec + 2490368#64 = B at hwB ⊢
@@ -156,7 +157,7 @@ theorem r_klput : r_klput_stmt := by
     · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], ?_, by omega,
         by omega, hm'⟩
       rw [← hr]; exact negN_succ hi1 (by omega)
-    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB]
       xsep hm
     · omega
@@ -166,7 +167,7 @@ theorem r_klput : r_klput_stmt := by
     subst hi0
     xcut (.imrun (.t3 (t.regs.r14.toBitVec + 2490368#64) Y (ws.set (Y.toNat / 8 + 17) (u64At x.vs (x.vs.length - 2)))))
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, h32, by rw [← h14, hB]; rfl, rfl, hY, by simpa using hm', h13, h32, hrc0⟩
-    · simp only [MemF, Pend.img, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+    · simp only [MemF, Pend.img, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB]
       simp only [Nat.mul_one, show Y.toNat / 8 + 18 - 1 = Y.toNat / 8 + 17 by omega] at hm
       xsep hm

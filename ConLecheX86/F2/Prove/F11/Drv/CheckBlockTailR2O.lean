@@ -42,7 +42,6 @@ import ConLecheX86.F2.Prove.F11.LeafForm
 import ConLecheX86.F2.Prove.F11.Nest.Contracts
 import ConLecheX86.F2.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F11.StreamForm
-import ConLecheX86.F2.Prove.F11.StreamRulesShape
 import ConLecheX86.F2.Prove.F11.Tbl.Contracts
 import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Prove.F11.TierCall

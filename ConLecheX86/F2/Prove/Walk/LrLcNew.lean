@@ -20,24 +20,27 @@ open_if_ns ConLecheX86.F2.Prove.Walk
 /-- A stage behind `wm_lv`: the store, the memo at another generation, other words of LX, the names not in the pool. -/
 theorem LOK.wm [XHost] {V : Tables2} {p : PinP} {x : LrArgs V (lvSide p)} {B S : BitVec 64} {c : LSt V (lvSide p)} (h : LOK x B S c) (hp : p.pooled = false)
     {st' : Store} {img' : StoreImg2} {vi' : V.Img} {gen' : BitVec 32} {ws' lxws' : List (BitVec 64)} (hok : StoreImgOK2 st' img') (hvok : V.ok st' img' vi')
-    (hva : V.acc S vi') (hg : Grow2 c.img img') (hx : Ext c.st st') (hwl : ws'.length = aWords) (hsl : StampsLe gen' ws') (hlx : LxOK st' p.lxb lxws')
-    (hlive : LiveFrom 0 c.gen c.ws gen' ws') : LOK x B S ⟨st', img', vi', gen', ws', lxws'⟩ := by
+    (hva : V.acc S vi') (hg : Grow2 c.img img') (hx : Ext c.st st') (hwl : ws'.length = aWords) (hsl : StampsLe gen' ws') (hlx : LxOK st' p.lxb lxws') (hna : NaOK p.nmOf p.lxb lxws') :
+    LOK x B S ⟨st', img', vi', ⟨gen', ws', c.ws.c48, { c.ws.nst with old := 0 }⟩, lxws'⟩ := by
   have h1 := h.step hok hvok hva hg hx
   have hs : SideOK p st' img' c.lxw := h1.lok
-  refine ⟨hok, hvok, hva, h1.grow, hwl, MemoOK.liveFrom h1.memo hlive fun _ _ hP => hP, hsl, h1.ext, h1.args, ?_, h.lacc⟩
-  exact (⟨hs.fix, hs.lv, hs.view, hs.link, hs.lvls, hlx, fun h0 => absurd (hp.symm.trans h0) (by decide), hs.nid⟩ : SideOK p st' img' lxws')
+  obtain ⟨n1, n2, n3, n4, -⟩ := h1.memo
+  refine ⟨hok, hvok, hva, h1.grow, hwl, ⟨⟨n1.num, Nat.zero_le _, n1.len, n1.fresh⟩, n2, n3, n4, fun e => ?_⟩, hsl, h1.ext, h1.args, ?_, h.lacc⟩
+  · have e' : 0 = c.ws.nst.num := e
+    rw [n2] at e'; omega
+  exact (⟨hs.fix, hs.lv, hs.view, hs.link, hs.lvls, hlx, fun h0 => absurd (hp.symm.trans h0) (by decide), hs.nid, hna⟩ : SideOK p st' img' lxws')
 
 variable [XHost] {V : Tables2} {p : PinP}
 
 /-- What `wm_lv` is given. -/
 def wmA (x : LrArgs V (lvSide p)) (dm : Nat) : WmLv.Args V :=
-  ⟨x.st, x.img, x.vi, p.L, p.cn, p.usn, p.e, p.o, p.c, p.us, x.ws, x.wbase, x.gen, x.lim, lowB dm x, p.lxb, x.li⟩
+  ⟨x.st, x.img, x.vi, p.L, p.cn, p.usn, p.e, p.o, p.c, p.us, x.ws.ws, x.wbase, x.ws.gen, x.lim, lowB dm x, p.lxb, x.li, p.nmOf⟩
 
 theorem wmA_pre {dm dd : Nat} {x : LrArgs V (lvSide p)} {t : MachineData} (G : LcG dm dd x t) : WmLv.Pre (wmA x dm) := by
   have hs := G.side
   have hP := G.args.1
   exact ⟨hP.ok, hP.vok, hs.view, hs.link, hs.fix.rec_, hs.fix.et, hs.fix.eb.2, hs.lvls, Nat.le_of_eq hs.fix.len.symm, hP.wlen, hP.wbase, hP.stamps, hs.lx,
-    hs.fix.lxb⟩
+    hs.fix.lxb, hs.na, by show p.e.n < 2 ^ 64; rw [hs.fix.ovl]; decide, fun _ => hs.fix.name⟩
 
 set_option maxHeartbeats 4000000 in
 theorem r_lc_new {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) (hlv : (wmLvC V).Meets 0 (Kraken.Labels.label! "wm_lv"))
@@ -49,7 +52,7 @@ theorem r_lc_new {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) (hlv :
   obtain ⟨⟨hrsp, hrdi, hrbx, hrbp, hr12, hr13, hr14, hr15, hdf⟩, hp⟩ := hpre
   have hside := G.side
   obtain ⟨hP, hh32, hE, hlp, -, -, -⟩ := id G.args
-  obtain ⟨hsa, hva, hwa, -, hlxa, hpin, henv⟩ := id G.acc
+  obtain ⟨hsa, hva, hwa, -, -, hlxa, hpin, henv⟩ := id G.acc
   obtain ⟨-, hlo1, hlo2, -⟩ := G.low
   have harea := G.area
   have hal := G.al
@@ -75,7 +78,7 @@ theorem r_lc_new {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) (hlv :
     exact memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (underB dm dd x t ∗
         (((s.regs.r12.toBitVec ↦₆₄ p.w0) ∗ (((s.regs.r12.toBitVec + 8#64) ↦₆₄ (s.regs.r15.toBitVec + BitVec.ofNat 64 (4 * (p.usn + 4)))) ∗
           (((s.regs.r12.toBitVec + 16#64) ↦₆₄ keyW p.usn p.ks.length) ∗ ((s.regs.r12.toBitVec + 24#64) ↦₆₄ BitVec.ofNat 64 p.L)))) ∗
-          (restMem x s.regs.r14.toBitVec x.c48 ∗ R))))
+          (restMem x s.regs.r14.toBitVec x.ws ∗ R))))
   case hroom => omega
   case hD => decide
   case hdf => exact hdf
@@ -121,25 +124,25 @@ theorem r_lc_new {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) (hlv :
     refine ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun st' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun img' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun vi' =>
       ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun gen' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun ws' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun lxws' =>
       ConLecheX86.Prove.F5c.ILPTop.wpS_pure1 fun hφ => ?_
-    obtain ⟨hgo, hok', hvok', hvacc', hstep, hwl, hsl, hlx', hlive⟩ := hφ
+    obtain ⟨hgo, hok', hvok', hvacc', hstep, hwl, hsl, hlx', hna', -⟩ := hφ
     have hvacc : V.acc t.regs.r14.toBitVec vi' := by rw [← hr14]; exact hvacc'
     have hgo1 : instLPWTF2 memoAlways x.st p.ks p.us t.regs.rdi.toBitVec.toNat = some (s'.regs.rax.toBitVec.toNat, st') := by rw [← hrdi]; exact hgo
     have hrun := lp_of_wt hlp hside.nid hgo1
     obtain ⟨-, hx, hdr⟩ := ConLecheX86.F2.Prove.F5c.instLPWTF2_grows hP.ok.wf2 hside.lv hd hgo1
     have hfix := lpGo_fix hP.ok.wf2 hside.lv hx hrun
-    have hok2 := (G.init).wm hp hok' hvok' hvacc hstep.1 hx hwl hsl hlx' hlive
+    have hok2 := (G.init).wm hp hok' hvok' hvacc hstep.1 hx hwl hsl hlx' hna'
     have hll' : lxws'.length = 4194304 := hlx'.1
     have hjoin' : (p.lxb ↦₆₄* lxws') = (p.lxb ↦₆₄* tblWs lxws') ∗ (pb ↦₆₄* poolWs lxws') := by
       rw [← hpb]; exact lxCells_split p.lxb hll'
     have hq0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by bv_omega)
     simp only [WmLv.Mem, wmA, LxCells, LimitCell, ConLecheX86.Prove.F5c.WalkCells, oLxBase, callEntry, Reg64s.get64, Reg64s.set64, e16, e16', hjoin']
+    simp only [restMem, Wn.NumCells]
     xrun hk
     xend
-    refine lc_ret G ⟨st', img', vi', gen', ws', lxws'⟩ hpb rfl rfl ?_ (by first | rfl | exact hdf) ⟨hrbx, hrbp, hr12, hr14, hr15⟩ hrun hfix hdr hok2 ?_ ?_
+    refine lc_ret G ⟨st', img', vi', ⟨gen', ws', x.ws.c48, { x.ws.nst with old := 0 }⟩, lxws'⟩ hpb rfl rfl ?_ (by first | rfl | exact hdf) ⟨hrbx, hrbp, hr12, hr13, hr14, hr15⟩ hrun hfix hdr hok2 ?_
     · show s.regs.rsp.toBitVec + 8#64 = _
       rw [hrsp]
-    · rfl
-    · simp only [lcAt, lcMem]
+    · simp only [lcAt, lcMem, restMem, Wn.NumCells, Wn.numW_zero]
       rw [ConLecheX86.Hand.Prove.F5c.ILPXTop2.stack2 h16, ← hr14, ← hr15, ← h12, ← hrsp]
       xsep hm
 

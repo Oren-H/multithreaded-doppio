@@ -3,7 +3,6 @@ import ConLecheX86.F2.Prove.Pins.RefSpec
 import ConLecheX86.F2.Prove.PinsC16.MkWhole
 import ConLecheX86.Prove.Pins.ReadSpec
 import Kraken.X64.Parser
-import ConLecheX86Text.Pins1b
 import ConLecheX86.Prove.Pins.RefSpec
 import ConLecheX86.Prove.Pins.MkWhole
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
@@ -40,7 +39,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 
 namespace ConLecheX86.F2.Prove.PinsC16.Entry.ArmLvl
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16 ConLecheX86.Prove.PinsC16.Entry
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes StoreEnvOK TabDec WholeNext decodeN_old decodeN_top_name intern_decl intern_ext name_word_lt node_of_viewN node_span pnBlobC pnEntryC pnIdnameC viewN_of_decodeN whole_of_bvar whole_of_gen whole_of_hot whole_of_llist whole_of_mkApp whole_of_mkLam whole_of_mkPi
+open ConLecheX86.Prove.Pins hiding DeclLive EntArgs Env EnvCells StoreEnvOK TabDec WholeNext intern_decl intern_ext name_word_lt node_of_viewN node_span viewN_of_decodeN
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 open ConLecheX86.Prove.F1
@@ -500,7 +499,7 @@ end ConLecheX86.F2.Prove.PinsC16.Entry.ArmLvl
 
 namespace ConLecheX86.F2.Prove.PinsC16.Entry
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16 ConLecheX86.Prove.PinsC16.Entry
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes StoreEnvOK TabDec WholeNext decodeN_old decodeN_top_name intern_decl intern_ext name_word_lt node_of_viewN node_span pnBlobC pnEntryC pnIdnameC viewN_of_decodeN whole_of_bvar whole_of_gen whole_of_hot whole_of_llist whole_of_mkApp whole_of_mkLam whole_of_mkPi
+open ConLecheX86.Prove.Pins hiding DeclLive EntArgs Env EnvCells StoreEnvOK TabDec WholeNext intern_decl intern_ext name_word_lt node_of_viewN node_span viewN_of_decodeN
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 open ConLecheX86.Prove.F1 ConLecheX86.F2.Prove.PinsC16.Entry.ArmLvl

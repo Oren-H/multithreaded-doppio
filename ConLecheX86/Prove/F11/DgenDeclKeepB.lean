@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.M4b.GenRec
 import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.Prove.F11.DgenDeclKeepA
@@ -337,6 +338,22 @@ theorem intern_dk (hs : SetLaw σ) (v : Node) : DKI (intern v : AM σ Handle) :=
     cases h
     exact (hs s st').trans (sintern_decl hi)
 
+/-- The block's maker of a variable declares nothing. -/
+theorem internFVarE_dk (hs : SetLaw σ) (i : Nat) (ty : Handle) : DKI (internFVarE i ty : AM σ Handle) := by
+  intro s r s' h
+  unfold internFVarE at h
+  cases hi : (IndCtx.store s).mkFVar i ty with
+  | none =>
+    simp only [bind, StateT.bind, getStore, get, getThe, MonadStateOf.get, StateT.get, hi, fail, throw,
+      throwThe, MonadExceptOf.throw, Except.bind, pure, StateT.pure, Except.pure] at h
+    cases h
+  | some q =>
+    obtain ⟨a, st'⟩ := q
+    simp only [bind, StateT.bind, getStore, get, getThe, MonadStateOf.get, StateT.get, hi, setStore, modify,
+      modifyGet, MonadStateOf.modifyGet, StateT.modifyGet, pure, StateT.pure, Except.pure, Except.bind] at h
+    cases h
+    exact (hs s st').trans (sintern_decl (ConLecheX86.Link.mkFVar_ok hi).2)
+
 theorem view_dk (h : Handle) : DKI (view h : AM σ NodeE) := by
   unfold view
   dkb [getStore_dk, fail_dk _]
@@ -402,7 +419,7 @@ theorem replaceFVarsGo_canon_dk (pfvs : List Handle) : ∀ (fuel : Nat) (memo : 
   | succ n ih =>
     intro memo h
     rw [replaceFVarsGo.eq_def]
-    dkb [ih _ _, view_dk _, fvMapAt_canon_dk _ _, intern_dk L.set _]
+    dkb [ih _ _, view_dk _, fvMapAt_canon_dk _ _, intern_dk L.set _, fail_dk _]
 
 theorem targetCanonParams_dk (pfvs : List Handle) (e : Handle) :
     DKI (targetCanonParams pfvs e : AM σ Handle) := by
@@ -439,7 +456,7 @@ theorem targetHoles_dk : ∀ (tys : List Handle) (base : Nat), DKI (targetHoles 
   | cons ty tys ih =>
     intro base
     rw [targetHoles.eq_def]
-    dkb [ih _, intern_dk L.set _]
+    dkb [ih _, internFVarE_dk L.set _ _]
 
 theorem paramLevels_go_dk : ∀ (lps : List Handle), DKI (paramLevels.go lps : AM σ (List Handle)) := by
   intro lps
@@ -549,35 +566,5 @@ theorem law_T (hT : KeepsFlags T) : @Law RState T.I := by
     exact dk_T T (isEquivLH_dk u v)
 
 end Tier
-
-/-- **`st_mk_lparam` declares nothing**: `Leaf.mkLParamK`'s model `internLNode (.param n)` at `T.I` keeps `decl`. -/
-theorem mk_lparam_decl {T : TierI} {n : Handle} {σ σ' : RState} {v : Handle}
-    (h : @internLNode RState T.I (.param n) σ = .ok (v, σ')) : DeclFlags σ.store σ'.store :=
-  dk_of_T T (@intern_dk RState T.I (setLaw_T T) _) h
-
-/-- **`st_mk_lzero` declares nothing**: `Leaf.mkLZeroK`'s model `zeroLevel` at `T.I` keeps `decl`. -/
-theorem mk_lzero_decl {T : TierI} {σ σ' : RState} {v : Handle}
-    (h : @zeroLevel RState T.I σ = .ok (v, σ')) : DeclFlags σ.store σ'.store :=
-  dk_of_T T (@intern_dk RState T.I (setLaw_T T) _) h
-
-/-- **`ib_alloc` declares nothing**: it has no model state (`pure ()`). -/
-theorem alloc_decl {σ σ' : RState} {v : Unit} (h : (pure () : RM Unit) σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  DKP_pure (st := RState.store) () σ v σ' h
-
-/-- **`classesNfs` declares nothing, given the tier's law** (`hT`; its knot conjuncts for `infer` and `defeq` are
-the ones used). -/
-theorem classesNfs_decl {T : TierI} (hT : KeepsFlags T) {mode : ConLeche.CheckMode} {fe : EnvV} {p : BlockShape}
-    {formerTys : List Handle} {tbl : List NestCtorNf} {ms : List TargetMajor} {σ σ' : RState}
-    {v : List TargetMajor} (h : @classesNfs RState T.I mode fe p formerTys tbl ms σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  dk_of_T T (@classesNfs_dk RState T.I (law_T T hT) mode fe p formerTys tbl ms) h
-
-/-- **`ib_classes_nfs` declares nothing, given the tier's law**: its contract's model `P3.ClassesNfs.model T a fe`
-(`nfsC T nd = ibC T (sig nd) (model T)`) keeps `decl`. -/
-theorem ib_classes_nfs_decl {T : TierI} (hT : KeepsFlags T) {a : G4.P3.ClassesNfs.Args} {fe : EnvV}
-    {σ σ' : RState} {v : List TargetMajor} (h : G4.P3.ClassesNfs.model T a fe σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  classesNfs_decl hT h
 
 end ConLecheX86.Prove.F11.DgenDeclKeepB

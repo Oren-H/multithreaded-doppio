@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
@@ -9,11 +9,46 @@ import ConLecheX86.F2.Compose.Placed3.Part4
 import ConLecheX86.F2.Prove.F11.G0.Alloc
 import ConLecheX86.F2.Prove.F11.G4T.ACallees
 import ConLecheX86.F2.Prove.F11.PiDomsProof
-import ConLecheX86.F2.Compose.F5Walk
+import ConLecheX86.F2.Compose.Supply.ZeroWords
+import ConLecheX86.F2.Compose.Views
+import ConLecheX86.F2.Prove.Store.MkLam
+import ConLecheX86.F2.Prove.Store.MkProj2
+import ConLecheX86.F2.Prove.Walk.GoMeets
+import ConLecheX86.F2.Prove.Walk.LiftGoMeets
+import ConLecheX86.F2.Prove.Walk.AbsGoMeets
+import ConLecheX86.F2.Prove.F5.InstLiftC
+import ConLecheX86.F2.Prove.Kept.PutClosed
+import ConLecheX86.F2.Prove.Kept.TypeGet
+import ConLecheX86.F2.Prove.Kept.CtGet
+import ConLecheX86.F2.Prove.Kept.CtTyPut
+import ConLecheX86.F2.Prove.Kept.CtValPut
+import ConLecheX86.Prove.Kept.LeqvPut
+import ConLecheX86.F2.Prove.Kept.RulePutC
+import ConLecheX86.F2.Pilot.NatAddRun
+import ConLecheX86.F2.Prove.F5.ReadC2
+import ConLecheX86.F2.Prove.Kept.WcoreGet
+import ConLecheX86.F2.Prove.Nat.NatNode
+import ConLecheX86.F2.Prove.Store.TabsZero
+import ConLecheX86.Prove.F5.InstList
+import ConLecheX86.F2.Prove.F5.InstListModel
+import ConLecheX86.F2.Prove.Store.MkPiBehind
+import ConLecheX86.F2.Prove.Store.MkPiTags
+import ConLecheX86.F2.Prove.Store.MkPiNew
+import ConLecheX86.F2.Prove.Store.MkPiTable
+import ConLecheX86.F2.Prove.Store.MkLetBehind2
+import ConLecheX86.F2.Prove.Store.MkLetTable2
+import ConLecheX86.F2.Prove.Store.MkLetNode2
+import ConLecheX86.Hand.Memo.Inst1Meets
+import ConLecheX86.F2.Prove.F5.InstLiftGoE
+import ConLecheX86.Prove.F5.InstLiftGoRBin
+import ConLecheX86.Prove.F5.InstLiftGoRLet
+import ConLecheX86.F2.Prove.F5.InstLiftGoRMiss
+import ConLecheX86.F2.Prove.F5.InstLiftTop
+import ConLecheX86.F2.Prove.F5.InstLiftGoRBin
+import ConLecheX86.F2.Prove.F5.InstLiftGoRLet
 import ConLecheX86.F2.Compose.Bridge.Inst1Knot
 import ConLecheX86.F2.Compose.Bridge.SFitWhole
 import ConLecheX86.F2.Compose.Bridge.LeafReadersB
-import ConLecheX86.Compose.Bridge.MakerKnot
 import ConLecheX86.Prove.F11.FamForm
 import ConLecheX86.F2.Compose.Bridge.MakerLeaf
 import ConLecheX86.F2.Compose.Bridge.MkProjK
@@ -28,6 +63,10 @@ import ConLecheX86.F2.Prove.F9.PinEqe2
 import ConLecheX86.F2.Prove.F9.PinEqlX2
 import ConLecheX86.F2.Prove.F9.PinEqll2
 import ConLecheX86.F2.Compose.Bridge.WalkWk
+import ConLecheX86.F2.Prove.F11.NestOccGoText
+import ConLecheX86.F2.Prove.F9.PinsB.QuotHitText
+import ConLecheX86.F2.Prove.F9.PinEqll2Text
+import ConLecheX86.F2.Prove.F9.PinEqlX2Text
 
 open Kraken.X64
 
@@ -65,7 +104,7 @@ open_if_ns ConLecheX86.F2.Prove.F11.G2
 namespace ConLecheX86.F2.Compose.Closed
 
 theorem ib_crec_make_closed_c3 {ro : Program} : ∀ [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
     (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
     (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
     (hN : ∀ S B x, SepProp.NoRO (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x)) (nd : Nat),

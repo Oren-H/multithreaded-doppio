@@ -30,13 +30,13 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.View
 
 variable [XHost]
 
-def keptAccW (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S _B : BitVec 64) (k : KeptW) : Prop :=
+def keptAccW (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64) (k : KeptW) : Prop :=
   WrOK k.x.mbase (8 * k.x.slots.length) ∧ WrOK k.x.rbase (8 * k.x.recs.length) ∧
     WrOK k.p.base (8 * k.p.ws.length) ∧ WrOK k.rule.base (8 * k.rule.ws.length) ∧
     WrOK k.leqv.base (8 * k.leqv.ws.length) ∧ WrOK k.wb (8 * k.walk.length) ∧
     k.wb.toNat + 8 * k.walk.length ≤ 2 ^ 64 ∧
     WrOK (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) M.cLimb ∧ S.toNat + M.endB ≤ 2 ^ 64 ∧
-    WrOK k.l.base (8 * k.l.ws.length) ∧ k.lbvI.acc S ∧ SideAcc k.t1m ∧ SideAcc k.t2m ∧ ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc S k.mem
+    WrOK k.l.base (8 * k.l.ws.length) ∧ k.lbvI.acc S ∧ T1Acc B k.t1m ∧ SideAcc k.t2m ∧ ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc S k.mem
 
 def keptCellsW (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S _B : BitVec 64) (k : KeptW) : SepProp :=
   XCells S k.x ∗ PairCells S k.p ∗ LGCells S k.l ∗ LitCell S k.lr ∗ DCells S oRuleB oRuleM oRuleS k.rule ∗
@@ -75,12 +75,12 @@ def WholeCells (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64) (x
     keptCellsW M S B x.kept
 
 structure KeptMore (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (fe : EnvV) (k : KeptW) (σ : RState) : Prop where
-  live : ∀ (e : Bool) (sl : Slot) (key v : Handle), ((σ.memos e).get sl).get? key = some v →
-    ConLecheX86.Prove.F7.LiveE σ.store v
+  live : (∀ (e : Bool) (sl : Slot) (key v : Handle), ((σ.memos e).get sl).get? key = some v →
+    ConLecheX86.Prove.F7.LiveE σ.store v) ∧ ConLecheX86.Prove.F7.HeadLam σ
   wfit : k.wb.toNat + 8 * Walk.aWords ≤ 2 ^ 64
   lsBack : ∀ u v, σ.lsimp.get? u = some v → ∃ lu,
     σ.store.decodeL u = some lu ∧ σ.store.decodeL v = some (Level.simplify lu)
-  liveT89 : ∀ h v, (σ.constTy.get? h = some v ∨ σ.constVal.get? h = some v) → ConLecheX86.Prove.F7.LiveE σ.store v
+  liveT89 : ∀ h v, ((σ.constTy.get? h = some v ∧ v ≠ 1) ∨ σ.constVal.get? h = some v) → ConLecheX86.Prove.F7.LiveE σ.store v
   liveRB : ∀ key v, σ.ruleBody.get? key = some v → ConLecheX86.Prove.F7.LiveE σ.store v
   maxNat : σ.maxNatSize = ConLeche.Cached.maxNatSizeDefault
   limbLen : k.lsp.length = M.cLimb / 8
@@ -115,13 +115,13 @@ def withLsp (k : KeptW) (n : Nat) : KeptW := { k with lsp := List.replicate n 0 
 omit [XHost] in
 theorem keptOKW_withLsp {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {k : KeptW} {σ : RState} (n : Nat)
     (h : KeptOKW L2 fe img k σ) : KeptOKW L2 fe img (withLsp k n) σ :=
-  ⟨h.krel, h.t89, h.t11, h.side, h.leqvVals, h.inst, h.walkLen, h.stamps, h.lrel, h.lbound, h.lbvLen, h.lbvFit, h.lbvOK,
+  ⟨h.krel, h.t89, h.t11, h.side, h.leqvVals, h.inst, h.walkLen, h.stamps, h.lrel, h.lbound, h.hbound, h.lbvLen, h.lbvFit, h.lbvOK,
     h.geom⟩
 
 omit [XHost] in
 theorem keptOKW_ofLsp {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {k : KeptW} {σ : RState} (n : Nat)
     (h : KeptOKW L2 fe img (withLsp k n) σ) : KeptOKW L2 fe img k σ :=
-  ⟨h.krel, h.t89, h.t11, h.side, h.leqvVals, h.inst, h.walkLen, h.stamps, h.lrel, h.lbound, h.lbvLen, h.lbvFit, h.lbvOK,
+  ⟨h.krel, h.t89, h.t11, h.side, h.leqvVals, h.inst, h.walkLen, h.stamps, h.lrel, h.lbound, h.hbound, h.lbvLen, h.lbvFit, h.lbvOK,
     h.geom⟩
 
 omit [XHost] in
@@ -150,8 +150,9 @@ theorem keptGeom_accM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {S B : BitVec
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, hm⟩ := hg
   have hmem : ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc S b.mem := ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc.same hm ha.2.2.2.2.2.2.2.2.2.2.2.2.2
   simp only [keptAccW, ConLecheX86.F2.Prove.View.KeptW.lbvI, ConLecheX86.Prove.F5.Read.LbvImg.acc,
-    ConLecheX86.Prove.Store.SideAcc, ConLecheX86.Prove.Store.SideImg.n] at ha ⊢
-  rw [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19]
+    ConLecheX86.Prove.Store.SideAcc, ConLecheX86.Prove.Store.T1Acc, ConLecheX86.Prove.Store.SideImg.n] at ha ⊢
+  obtain ⟨h16, h16'⟩ := Prod.mk.inj h16
+  rw [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h16', h17, h18, h19]
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, -⟩ := ha
   exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, hmem⟩
 

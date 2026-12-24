@@ -132,7 +132,44 @@ theorem wpS_rdu_or {P F1 F2 : SepProp} {b1 b2 ea : BitVec 64} {ws1 ws2 : List (B
   · exact rd_u32' h1 a1 a2 a3
   · exact rd_u32' h2 a1 a2 a3
 
+/-- A read's fact, put before the next step: the step takes it, where the search would try every cell of the memory. -/
+theorem wpS_rd {P : SepProp} {ea : BitVec 64} {w : Width} {v : w.type} (h : X86WP.MemRd (SepProp.Satisfies P) ea w v)
+    (kk : X86WP.MemRd (SepProp.Satisfies P) ea w v → X86WP.wpS p Q E s (SepProp.Satisfies P)) :
+    X86WP.wpS p Q E s (SepProp.Satisfies P) := kk h
+
 end Staging
+
+theorem none_ret {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf.code k) {G : MachineState → Prop}
+    {P F : SepProp} {sp rt w : BitVec 64} {ra : Int64} {bx bp x12 x13 : UInt64}
+    {a0 a1 a2 a3 a4 a5 a7 a8 a9 a10 a11 a12 a13 r14 r15 : UInt64} {z : RegZmms} {st : StatusFlags} {df : Bool} {dm : DataMem}
+    (hsr : RdOK (sp - 72#64) 80) (hw : WrOK (r14.toBitVec + 944#64) 8)
+    (hP : P ⊢ (((r14.toBitVec + 944#64) ↦₆₄ w) ∗ ((sp - 72#64) ↦₆₄ rt) ∗ ((sp - 32#64) ↦₆₄ x13.toBitVec) ∗
+      ((sp - 24#64) ↦₆₄ x12.toBitVec) ∗ ((sp - 16#64) ↦₆₄ bp.toBitVec) ∗ ((sp - 8#64) ↦₆₄ bx.toBitVec) ∗ (sp ↦₆₄ ra.toBitVec)) ∗ F)
+    (h : ∀ st' : StatusFlags, ExitS (fun a s' => Runs a s' G) ra
+      { regs := { rax := ⟨0#64⟩, rbx := bx, rcx := a2, rdx := a3, rsi := a4, rdi := a5, rsp := ⟨sp + 8#64⟩, rbp := bp,
+                  r8 := a8, r9 := a9, r10 := a10, r11 := a11, r12 := x12, r13 := x13, r14 := r14, r15 := r15 },
+        zmms := z, status := st', df := df, dmem := dm }
+      (SepProp.Satisfies ((((r14.toBitVec + 944#64) ↦₆₄ rt) ∗ ((sp - 72#64) ↦₆₄ rt) ∗ ((sp - 32#64) ↦₆₄ x13.toBitVec) ∗
+        ((sp - 24#64) ↦₆₄ x12.toBitVec) ∗ ((sp - 16#64) ↦₆₄ bp.toBitVec) ∗ ((sp - 8#64) ↦₆₄ bx.toBitVec) ∗ (sp ↦₆₄ ra.toBitVec)) ∗ F))) :
+    ExitS (fun a s' => Runs a s' G) (Kraken.Labels.label! "ib_iota_rec_of__none")
+      { regs := { rax := a0, rbx := a1, rcx := a2, rdx := a3, rsi := a4, rdi := a5, rsp := ⟨sp - 72#64⟩, rbp := a7,
+                  r8 := a8, r9 := a9, r10 := a10, r11 := a11, r12 := a12, r13 := a13, r14 := r14, r15 := r15 },
+        zmms := z, status := st, df := df, dmem := dm }
+      (SepProp.Satisfies P) := by
+  suffices h2 : ExitS (fun a s' => Runs a s' G) (Kraken.Labels.label! "ib_iota_rec_of__none")
+      { regs := { rax := a0, rbx := a1, rcx := a2, rdx := a3, rsi := a4, rdi := a5, rsp := ⟨sp - 72#64⟩, rbp := a7,
+                  r8 := a8, r9 := a9, r10 := a10, r11 := a11, r12 := a12, r13 := a13, r14 := r14, r15 := r15 },
+        zmms := z, status := st, df := df, dmem := dm }
+      (SepProp.Satisfies ((((r14.toBitVec + 944#64) ↦₆₄ w) ∗ ((sp - 72#64) ↦₆₄ rt) ∗ ((sp - 32#64) ↦₆₄ x13.toBitVec) ∗
+        ((sp - 24#64) ↦₆₄ x12.toBitVec) ∗ ((sp - 16#64) ↦₆₄ bp.toBitVec) ∗ ((sp - 8#64) ↦₆₄ bx.toBitVec) ∗ (sp ↦₆₄ ra.toBitVec)) ∗ F)) from
+    fun m hm => h2 m (SepProp.Satisfies.mono hP hm)
+  xrun hk
+  exact fun m hm => h _ m (by xsep hm)
+
+open ConLecheX86.F2.Prove.F11.Iota.IotaRecOf in
+theorem nidx_at {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf.code k) : XInfixAt b1 (k + b0.length) :=
+  X86WP.infix_append_left (X86WP.infix_append_right
+    (show XInfixAt (b0 ++ (b1 ++ (b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7))) k from hk))
 
 omit [XHost] in
 /-- A 32-bit field of a word as the load leaves it (`fld w lo 32` for `lo` the shift). -/
@@ -145,6 +182,10 @@ theorem u32_of_fld {w : BitVec 64} {lo x : Nat} (h : fld w lo 32 = x) :
   omega
 
 omit [XHost] in
+/-- Two sides of a split that leave one and the same goal: `G` is read off the first side and proved once. It stands behind `Unit`, so that no search among the hypotheses takes it for the
+goal of that moment. -/
+theorem join_goal {X G : Prop} (f : (Unit → G) → X) (g : G) : X := f fun _ => g
+
 /-- **A u32 field of the CREC at word `o`**, in the form `wpS_rdu_or` asks for: the address's offset from the
 word list's base, its alignment, that the word is inside the list, and the loaded half as the model's number. -/
 theorem crec_cell {ws : List (BitVec 64)} {lim o : Nat} {ci : CInfoH} {base c : BitVec 64} {d x : Nat}
@@ -294,6 +335,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
       have h := hp1.1
       rw [show (56#64 : BitVec 64).toNat = 56 from by decide] at h
       exact h
+    have e56a : (a.rt + 56#64).toNat = a.rt.toNat + 56 := by
+      have := a.rl.isLt
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
     have hwr8 : WrOK (a.rt + 8#64) 8 := by
       refine hra.2.2.2.within ?_
       have e : (a.rt + 8#64 - a.rt).toNat = 8 := by bv_omega
@@ -307,30 +351,40 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
            by have h2 : (CInfoH.recInfo cvF2 mI rP isK rulesF2).cv.type < 2 ^ 32 := by
                 rw [← ht]; exact Nat.mod_lt _ (by decide)
               exact h2⟩)
-    xrun hk
-    all_goals
-      first
-        | (have hult : (BitVec.setWidth 64 (BitVec.ofNat 32 mI)).ult
-              (BitVec.setWidth 64 (BitVec.ofNat 32 rP)) = false := by assumption
-           rw [show BitVec.setWidth 64 (BitVec.ofNat 32 mI) - BitVec.setWidth 64 (BitVec.ofNat 32 rP)
-                 = BitVec.ofNat 64 (mI - rP) from by
-             simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_setWidth,
-               BitVec.toNat_ofNat] at hult
-             apply BitVec.eq_of_toNat_eq
-             simp only [BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-             have := h32.1; have := h32.2.1
-             omega])
-        | (have hult : (BitVec.setWidth 64 (BitVec.ofNat 32 mI)).ult
-              (BitVec.setWidth 64 (BitVec.ofNat 32 rP)) = true := by assumption
-           rw [show (0#64 : BitVec 64) = BitVec.ofNat 64 (mI - rP) from by
-             simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hult
-             apply BitVec.eq_of_toNat_eq
-             simp only [BitVec.toNat_ofNat]
-             have := h32.1; have := h32.2.1
-             omega])
+    apply join_goal
+    · intro key
+      xrun hk stops ["ib_iota_rec_of__nidx"]
+      all_goals
+        first
+          | (have hult : (BitVec.setWidth 64 (BitVec.ofNat 32 mI)).ult
+                (BitVec.setWidth 64 (BitVec.ofNat 32 rP)) = false := by with_reducible assumption
+             rw [show BitVec.setWidth 64 (BitVec.ofNat 32 mI) - BitVec.setWidth 64 (BitVec.ofNat 32 rP)
+                   = BitVec.ofNat 64 (mI - rP) from by
+               simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_setWidth,
+                 BitVec.toNat_ofNat] at hult
+               apply BitVec.eq_of_toNat_eq
+               simp only [BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
+               have := h32.1; have := h32.2.1
+               omega])
+          | (have hult : (BitVec.setWidth 64 (BitVec.ofNat 32 mI)).ult
+                (BitVec.setWidth 64 (BitVec.ofNat 32 rP)) = true := by with_reducible assumption
+             rw [show (0#64 : BitVec 64) = BitVec.ofNat 64 (mI - rP) from by
+               simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hult
+               apply BitVec.eq_of_toNat_eq
+               simp only [BitVec.toNat_ofNat]
+               have := h32.1; have := h32.2.1
+               omega])
+      · generalize Flags.sub _ _ = st
+        revert st
+        exact key ()
+      · generalize Flags.logic _ _ = st
+        revert st
+        exact key ()
+    intro st
     all_goals
       (rw [hraxI]
-       xrun hk
+       refine X86WP.Loop.exit_goto_at (nidx_at hk) (X86WP.Loop.label_head (nidx_at hk) rfl) rfl ?_
+       xstep 3
        refine wpS_rdu_or (ea := a.a.c + 16#64) (v := BitVec.ofNat 32 cvF2.type)
          (off1 := 8 * o + 16) (off2 := 8 * o + 16)
          (b1 := (L.img a.x.env).eb) (ws1 := (L.img a.x.env).ews)
@@ -376,13 +430,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
        case hroom =>
          have hle1 := hroom.le1; have hle2 := hroom.le2; have hat := hroom.al_top
          have hrl := a.rl.isLt
-         have e : (a.rt + 56#64).toNat = a.rt.toNat + 56 := by bv_omega
+         have e : (a.rt + 56#64).toNat = a.rt.toNat + 56 := e56a
          exact ⟨by bv_omega, by bv_omega, by bv_omega, hroom.al_lim⟩
        case hacc => exact hka
        case hracc =>
          have hle2 := hroom.le2
          have hrl := a.rl.isLt
-         have e : (a.rt + 56#64).toNat = a.rt.toNat + 56 := by bv_omega
+         have e : (a.rt + 56#64).toNat = a.rt.toNat + 56 := e56a
          exact room_acc_mono hra (by bv_omega) (by bv_omega)
        case hxacc => trivial
        case harea =>
@@ -411,13 +465,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
              rw [hci]; exact iro_none1 (I := T.I) hI hM2
            have hs2 : s2.regs.rax.toBitVec = 0#64 :=
              BitVec.eq_of_toNat_eq (by first | exact hrax0 | simpa using hrax0)
-           xrun hk
+           xstep 2
            all_goals (first | (rename_i hz; rw [hs2] at hz; simp at hz; done) | skip)
            all_goals
              (set_option maxRecDepth 8000 in
               simp only [IAt, IbRoom, emp_sepConj]
               rw [← h14]
-              xrun hk
+              refine none_ret hk (sp := s.regs.rsp.toBitVec) (rt := a.rt) (w := rt2) (ra := ra) (bx := s.regs.rbx)
+                (bp := s.regs.rbp) (x12 := s.regs.r12) (x13 := s.regs.r13) hsr hw944 (by xent) (fun st' => ?_)
               xend
               rw [h14] at hm
               simp only [sepConj_pure_left_comm] at hm
@@ -478,7 +533,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
            simp only [IAt, IbRoom, emp_sepConj]
            rw [← h14]
            refine wpS_pure' RecBytes.float4 (fun hp1 => ?_)
-           xrun hk
+           xstep 2
+           rotate_left
            ·
              have hwr0 : WrOK a.rt 8 := by
                refine hra.2.2.2.within ?_
@@ -544,7 +600,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
              case hracc2 =>
                have hle2 := hroom2.le2
                have hrl := a.rl.isLt
-               have e : (a.rt + 56#64).toNat = a.rt.toNat + 56 := by bv_omega
+               have e : (a.rt + 56#64).toNat = a.rt.toNat + 56 := e56a
                have h1 := hrt2
                exact room_acc_mono hra (by bv_omega) (by bv_omega)
              case hxacc2 => trivial
@@ -574,8 +630,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                  have hge3 : a.rt.toNat ≤ rt3.toNat := by
                    have e1 : (a.rt + 56#64).toNat ≤ rt2.toNat := hrt2
                    have e2 : rt2.toNat ≤ rt3.toNat := hrt3
-                   have e3 : (a.rt + 56#64).toNat = a.rt.toNat + 56 := by
-                     have := hroom.le2; have := a.rl.isLt; bv_omega
+                   have e3 : (a.rt + 56#64).toNat = a.rt.toNat + 56 := e56a
                    omega
                  have hle3 : rt3.toNat ≤ a.rl.toNat := hroom3.le2
                  have hI : ILaw T.I := ⟨T.store_eq, T.isEquivL_eq⟩
@@ -583,13 +638,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                      AM RState (Option IotaRec)) a.σ = .ok (none, σ3) := by
                    rw [hci]
                    exact iro_none2 (I := T.I) hI hM2 hw64 hM3
-                 xrun hk
+                 xstep 2
                  all_goals (first | (rename_i hz; rw [hs3] at hz; simp at hz; done) | skip)
                  all_goals
                    (set_option maxRecDepth 8000 in
                     simp only [IAt, IbRoom, emp_sepConj]
                     rw [← h14]
-                    xrun hk
+                    refine none_ret hk (sp := s.regs.rsp.toBitVec) (rt := a.rt) (w := rt3) (ra := ra) (bx := s.regs.rbx)
+                      (bp := s.regs.rbp) (x12 := s.regs.r12) (x13 := s.regs.r13) hsr hw944 (by xent) (fun st' => ?_)
                     xend
                     rw [h14] at hm
                     simp only [sepConj_pure_left_comm] at hm
@@ -644,8 +700,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                     ·
                       have hu : (Leaf.u32s tys).length = tys.length := by simp [Leaf.u32s]
                       have hlen : rt3.toNat - a.rt.toNat = 56 + round8 (4 * tys.length) := by
-                        have e3 : (a.rt + 56#64).toNat = a.rt.toNat + 56 := by
-                          have := a.rl.isLt; bv_omega
+                        have e3 : (a.rt + 56#64).toNat = a.rt.toNat + 56 := e56a
                         rw [hpa, hp1.2.2, e3]; omega
                       rw [hlen, ← ConLecheX86.Prove.F11.G2.AbsSorts.memRegion_join a.rt 56
                         (round8 (4 * tys.length)) (a.rt + 56#64) (by bv_omega) (by omega), rec56]
@@ -659,7 +714,6 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                       refine SepProp.entails_trans RecBytes.drop2 ?_
                       xent
                     · show m ⊨ _
-                      trace_state
                       xsep hm)
                ·
                  have hraxb3 : s3.regs.rax.toBitVec.toNat = b3 := hres3.1
@@ -685,10 +739,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                    (first
                      | (exfalso
                         first
-                          | (have hz : (s3.regs.rax.toBitVec == 0#64) = true := by assumption
+                          | (have hz : (s3.regs.rax.toBitVec == 0#64) = true := by with_reducible assumption
                              rw [beq_iff_eq] at hz
                              exact hne3 hz)
-                          | (have hz : s3.regs.rax.toBitVec = 0#64 := by assumption
+                          | (have hz : s3.regs.rax.toBitVec = 0#64 := by with_reducible assumption
                              exact hne3 hz))
                      | skip)
                  refine F2.Prove.F7.wpS_callSpineLen (V := T.V) (by xtgt) hsl
@@ -774,17 +828,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                      rw [hrdx4']; exact htag
                    have hrB : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := by
                      first
-                       | (rw [h15]; exact RdOK.of_wr hka3.1.2.1)
-                       | (rw [← h15]; exact RdOK.of_wr hka3.1.2.1)
-                       | exact RdOK.of_wr hka3.1.2.1
+                       | (rw [h15]; exact hka3.1.2.1)
+                       | (rw [← h15]; exact hka3.1.2.1)
+                       | exact hka3.1.2.1
                    unfold F2.Prove.F7.KAt
                    dsimp only
                    rw [F2.Prove.F11.Dread.SlotsProof.KCells_arena]
                    simp only [emp_sepConj, sepConj_emp]
                    first | rw [← h15] | skip
-                   xrun hk stops ["ib_iota_rec_of__mot"]
+                   refine wpS_rd (ea := s.regs.r15.toBitVec + s4.regs.rdx.toBitVec * 4#64) (w := .W8)
+                     (v := BitVec.setWidth 8 (x3.img.us.getD s4.regs.rdx.toBitVec.toNat 0#32))
+                     (by rw [WordList.ix4_addr0]; exact MemRd.of_words32_unit_lowU (by xent) (by decide) hdlt')
+                     (fun hrdt => ?_)
+                   xstep 2
+                   rotate_left
                    focus
-                     obtain ⟨kb0, hkb0⟩ := RecBytes.bvar_of_byte_one htag' (by assumption)
+                     obtain ⟨kb0, hkb0⟩ := RecBytes.bvar_of_byte_one htag' (by with_reducible assumption)
                      have hd4u : s4.regs.rdx.toBitVec.toNat + 3 < x3.img.us.length := by
                        have hsp := F2.Prove.F11.viewE_span hrep3.1.wf2 hrep3.1.arena hv4
                        rw [hkb0] at hsp
@@ -795,6 +854,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                        rw [hrdx4']
                        try dsimp only [Handle] at h2 hu ⊢
                        omega
+                     refine wpS_rd (ea := s.regs.r15.toBitVec + s4.regs.rdx.toBitVec * 4#64 + 8#64) (w := .W64)
+                       (v := ConLecheX86.Prove.Store.u64At x3.img.us (s4.regs.rdx.toBitVec.toNat + 2))
+                       (by rw [WordList.ix4_addr _ _ 8 (by decide)]; exact MemRd.of_words32_pairU (by xent) (by omega))
+                       (fun hrdp => ?_)
                      xrun hk stops ["ib_iota_rec_of__mot"]
                    rotate_left 2
                    ·
@@ -802,14 +865,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                      have hge3 : a.rt.toNat ≤ rt3.toNat := by
                        have e1 : (a.rt + 56#64).toNat ≤ rt2.toNat := hrt2
                        have e2 : rt2.toNat ≤ rt3.toNat := hrt3
-                       have e3 : (a.rt + 56#64).toNat = a.rt.toNat + 56 := by
-                         have := hroom.le2; have := a.rl.isLt; bv_omega
+                       have e3 : (a.rt + 56#64).toNat = a.rt.toNat + 56 := e56a
                        omega
                      have hle3 : rt3.toNat ≤ a.rl.toNat := hroom3.le2
                      have hmod : (@iotaRecOfF2 RState T.I a.a.ci.cv (IR.mI a.a.ci) (IR.rP a.a.ci) :
                          AM RState (Option IotaRec)) a.σ = .ok (none, σ3) := by
                        rw [hci]
-                       exact RecBytes.iro_none3_of_byte (I := T.I) hI hM2 hw hM3 hgaf hv4 htag' (by assumption)
+                       exact RecBytes.iro_none3_of_byte (I := T.I) hI hM2 hw hM3 hgaf hv4 htag' (by with_reducible assumption)
+                     refine none_ret hk (sp := s.regs.rsp.toBitVec) (rt := a.rt) (w := rt3) (ra := ra) (bx := s.regs.rbx)
+                       (bp := s.regs.rbp) (x12 := s.regs.r12) (x13 := s.regs.r13) hsr hw944 (by xent) (fun st' => ?_)
                      xend
                      rw [h14, h15] at hm
                      have hrl := a.rl.isLt
@@ -873,8 +937,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                        have q3 : rt3.toNat = rt2.toNat + round8 (4 * tys3.length) := hp3.2.2
                        have hrt2l := rt2.isLt
                        have hrt3l := rt3.isLt
-                       have e56 : (a.rt + 56#64).toNat = a.rt.toNat + 56 := by
-                         have := a.rl.isLt; bv_omega
+                       have e56 : (a.rt + 56#64).toNat = a.rt.toNat + 56 := e56a
                        have hs := RecBytes.region_split_two_toNat (rt := a.rt) (rt2 := rt2) (rt' := rt3)
                          (vs := Leaf.u32s tys) (ws := Leaf.u32s tys3) e56
                          (by rw [hu]; exact q2) (by rw [hu3]; exact q3) hrt3l
@@ -900,7 +963,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                        rw [F2.Prove.F11.Dread.SlotsProof.KCells_arena]
                        xsep hm
                    all_goals (
-                     obtain ⟨kb, hkb⟩ := RecBytes.bvar_of_byte_one htag' (by assumption)
+                     obtain ⟨kb, hkb⟩ := RecBytes.bvar_of_byte_one htag' (by with_reducible assumption)
                      have hbv : σ3.store.viewE? hd4 = some (.bvar kb) := by rw [hv4, hkb]
                      refine ConLecheX86.F2.Prove.F11.Iota.RecOfMot.r_mot T L nd hk hal hsl hsf hmf h64 a R ra t
                        (n := 2 ^ 130) (Nat.pow_le_pow_right (by omega) (by omega))
@@ -916,7 +979,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                          (⟨σ2, σ3, x3, φ3, rt2, rt3, tys, b, tys3, b3, hd4, kb⟩ :
                            ConLecheX86.F2.Prove.F11.Iota.RecOfMot.MG T)
                          (by rw [hci]; rfl) (by rw [hci]; rfl)
-                         (by rw [← hrsp]; bv_omega)
+                         (by rw [← hrsp]; exact (BitVec.sub_add_cancel _ _).symm)
                          hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 ?_
                          hkept
                          (by rw [← hsaved.2.2.2.2.1]; exact h14) (by rw [← hsaved.2.2.2.2.2]; exact h15)
@@ -946,9 +1009,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                          have hnI32 : mI - rP < 2 ^ 32 := by have := h32.1; omega
                          first
                            | exact RecBytes.mot_rax_zero (rP := rP) (nI := mI - rP) h32.2.1 hnI32 hkb16 hkbw
-                               (by assumption)
+                               (by with_reducible assumption)
                            | exact RecBytes.mot_rax_sub (rP := rP) (nI := mI - rP) h32.2.1 hnI32 hkb16 hkbw
-                               (by assumption)
+                               (by with_reducible assumption)
                        ·
                          exact hp3.1
                        ·
@@ -984,10 +1047,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                rw [h0'] at h1
                exact absurd h1 (by decide)
              first
-               | (have hz : (s2.regs.rax.toBitVec == 0#64) = true := by assumption
+               | (have hz : (s2.regs.rax.toBitVec == 0#64) = true := by with_reducible assumption
                   rw [beq_iff_eq] at hz
                   exact hne hz)
-               | (have hz : s2.regs.rax.toBitVec = 0#64 := by assumption
+               | (have hz : s2.regs.rax.toBitVec = 0#64 := by with_reducible assumption
                   exact hne hz))
 
 end Region

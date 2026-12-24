@@ -3,7 +3,7 @@
 # A routine sets the number of its call in eax, executes `syscall` and returns. The caller has put the arguments
 # in the kernel's own registers (rdi, rsi, rdx, r10, r8, r9); the kernel leaves its answer in rax and changes rcx
 # and r11 besides. `syscall` is not in Kraken's syntax, so these are the only instructions of the binary that no
-# Lean file reads; Leap/Start/Os.lean says what each call is taken to do.
+# Lean file reads; Doppio/Start/Os.lean says what each call is taken to do.
 
 .text
 .globl os_openat

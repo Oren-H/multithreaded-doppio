@@ -53,6 +53,7 @@ import ConLecheX86.F2.Prove.F11.InstPisWith
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -66,7 +67,7 @@ namespace ConLecheX86.F2.Prove.F11.Nest.Ctn
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Nest
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Nest
-open ConLecheX86.F2.Prove.F11.Nest.Code.IbNestContainer (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Nest.Code.IbNestContainer (code)
 
 variable [XHost] (T : TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V)
 
@@ -170,6 +171,12 @@ theorem hi64_of {w : BitVec 64} {k v : Nat} (hk : k = 32) (h : ConLecheX86.Prove
   have := fld_lt w 32 32
   omega
 
+/-- The memory of a run split into the cells it touches and the rest, the rest behind one name. -/
+theorem wpS_rest {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
+    {P A X : SepProp} (h : P ⊢ A ∗ X) (k : ∀ F, F = X → wpS p Q E s (SepProp.Satisfies (A ∗ F))) :
+    wpS p Q E s (SepProp.Satisfies P) :=
+  wpS_conseq (fun _ hm => Satisfies.mono h hm) (k X rfl)
+
 set_option maxHeartbeats 16000000 in
 theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 80 ≤ nd)
     (hty : TierTypes T) (hnm : TierNames T)
@@ -199,7 +206,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 80 ≤ nd)
   have hrw : WrOK a.rt (a.rl.toNat - a.rt.toNat) := hra.2.2.2
   have hcl : (g.w0 :: g.cw).length = 3 * d.caps.ctors.length + 1 := by simp [hcwl]
   delta loopMem
-  xrun hk stops ["ib_nest_container__done", "ib_nest_container__next", "ib_nest_container__count"]
+  xstep 3
   case ht =>
     rename_i hge
     have hiN' : g.i = d.caps.ctors.length := by
@@ -360,8 +367,53 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 80 ≤ nd)
         rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN]; simp only [BitVec.toNat_ofNat]; omega
       have i28m : (s2.regs.rax.toBitVec + 28#64 - aB (L.img a.x.env) pre).toNat % 8 = 4 := by
         rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN]; simp only [BitVec.toNat_ofNat]; omega
+      have hoA : ∀ c : Nat, c < 48 → (s2.regs.rax.toBitVec + BitVec.ofNat 64 c - aB (L.img a.x.env) pre).toNat = 8 * o + c :=
+        fun c hc => by rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN]; simp only [BitVec.toNat_ofNat]; omega
+      have hoL : ∀ c : Nat, c < 48 → (8 * o + c) / 8 < (aW (L.img a.x.env) pre).length := fun c hc => by omega
+      have hbA : ∀ c : Nat, c + 4 ≤ 48 → RdOK (s2.regs.rax.toBitVec + BitVec.ofNat 64 c) 4 := fun c hc =>
+        (RdOK.of_wr hwb).within (by rw [hoA c (by omega)]; omega)
+      have b8 : RdOK (s2.regs.rax.toBitVec + 8#64) 4 := hbA 8 (by decide)
+      have b12 : RdOK (s2.regs.rax.toBitVec + 12#64) 4 := hbA 12 (by decide)
+      have b16 : RdOK (s2.regs.rax.toBitVec + 16#64) 4 := hbA 16 (by decide)
+      have b24 : RdOK (s2.regs.rax.toBitVec + 24#64) 4 := hbA 24 (by decide)
+      have b28 : RdOK (s2.regs.rax.toBitVec + 28#64) 4 := hbA 28 (by decide)
+      have rLo : ∀ (c : Nat), c < 48 → c % 8 = 0 → ∀ {P F : SepProp}, (P ⊢ (aB (L.img a.x.env) pre ↦₆₄* aW (L.img a.x.env) pre) ∗ F) →
+          MemRd (Satisfies P) (s2.regs.rax.toBitVec + BitVec.ofNat 64 c) .W32 (BitVec.setWidth 32 ((aW (L.img a.x.env) pre).getD
+            ((s2.regs.rax.toBitVec + BitVec.ofNat 64 c - aB (L.img a.x.env) pre).toNat / 8) 0#64)) :=
+        fun c hc h8 _ _ h => X86WP.Heap.MemRd.of_words64_in_low (w := .W32) h rfl (by rw [hoA c hc]; omega) (by rw [hoA c hc]; exact hoL c hc)
+      have rHi : ∀ (c : Nat), c < 48 → c % 8 = 4 → ∀ {P F : SepProp}, (P ⊢ (aB (L.img a.x.env) pre ↦₆₄* aW (L.img a.x.env) pre) ∗ F) →
+          MemRd (Satisfies P) (s2.regs.rax.toBitVec + BitVec.ofNat 64 c) .W32 (BitVec.setWidth 32 ((aW (L.img a.x.env) pre).getD
+            ((s2.regs.rax.toBitVec + BitVec.ofNat 64 c - aB (L.img a.x.env) pre).toNat / 8) 0#64 >>>
+              (8 * ((s2.regs.rax.toBitVec + BitVec.ofNat 64 c - aB (L.img a.x.env) pre).toNat % 8)))) :=
+        fun c hc h8 _ _ h => X86WP.Heap.MemRd.of_words64_in_at (w := .W32) h rfl (by rw [hoA c hc]; show _ + 4 ≤ 8; omega)
+          (by rw [hoA c hc]; exact hoL c hc)
       simp only [IAt, ConLecheX86.F2.Prove.F7.KCells, L.cells, hEC2]
+      have hid := fun (_ : Unit) => (⟨hnd, hty, hsb, hsl, hmem, hLR, htsp, hr12, h14, h15, hdf, hS, hB, hargs, hacc,
+        hal, hmodel, hents, hφ, htopl, hE, hCname, hrep, hlim, hka, hra, harea, hneed', hs72, hi62, hφ2, hdrop, hfv,
+        hdx, hcr, hb0, hEC2, i0d, i16d, i24d, i28d, i28m⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _)
+      clear hnd hty hnm hef hsb hsl hmem hLR htsp hrbx hrbp hr12 h14 h15 hdf hkept hS hB hs0 hargs hacc hal hfind
+        hcrec hmodel hents hφ htopl hroomok hE h14a h15a hrdi0 hCname hrep hφt hlim hneed hroom0 hka hra harea
+        hneed' hs72 hts hlt hEr hlw hpdef hrbx' hls hq hEC hsp hvl hlwn hgeo hwL hi62 hnmv hnmN hφ64 harea8 hφ2 hdi2
+        hdrop hfv hfa2 hax hdx hcr hb0 hEC2 hax' i0d i0m i16d i16m i24d i24m i28d i28m
+      xstep 2
+      focus xrun hk
+      rotate_left 1
+      xstep 2
+      focus xrun hk
+      rotate_left 1
+      xstep 2
+      refine ConLecheX86.F2.Store.Given.wpS_rd (rLo 24 (by decide) (by decide) (by xent)) (fun _ => ?_)
+      xstep 1
+      refine ConLecheX86.F2.Store.Given.wpS_rd (rHi 28 (by decide) (by decide) (by xent)) (fun _ => ?_)
+      xstep 2
+      refine ConLecheX86.F2.Store.Given.wpS_rd (rLo 16 (by decide) (by decide) (by xent)) (fun _ => ?_)
       xrun hk
+      all_goals (refine match hid () with
+        | ⟨hnd, hty, hsb, hsl, hmem, hLR, htsp, hr12, h14, h15, hdf, hS, hB, hargs, hacc, hal, hmodel, hents, hφ,
+          htopl, hE, hCname, hrep, hlim, hka, hra, harea, hneed', hs72, hi62, hφ2, hdrop, hfv, hdx, hcr, hb0, hEC2,
+          i0d, i16d, i24d, i28d, i28m⟩ => ?_; clear hid)
       ·
         have hb5 : BitVec.setWidth 8 ((aW (L.img a.x.env) pre).getD
             ((s2.regs.rax.toBitVec - aB (L.img a.x.env) pre).toNat / 8) 0#64) = 5#8 := by assumption
@@ -396,7 +448,6 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 80 ≤ nd)
         rw [i24d, i28d, i28m, i16d, hrcx, hr24, hrsi]
         have hlo' : s.regs.rsp.toBitVec - BitVec.ofNat 64 (s.regs.rsp.toBitVec.toNat - a.lo.toNat) = a.lo := by
           apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-        have htl0 : (hty a.fe a.x a.σ hrep) _ _ hfv = (hty a.fe a.x a.σ hrep) _ _ hfv := rfl
         xcallRe hsb with (⟨a.σ, a.x.img, topC T a d⟩ : ConLecheX86.F2.Prove.F11.G0.BArgs RState)
         case room => exact s.regs.rsp.toBitVec.toNat - a.lo.toNat
         case hroom => omega
@@ -418,7 +469,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 80 ≤ nd)
           simp only [ConLecheX86.F2.Prove.F11.G0.stripPisBodyC, ConLecheX86.F2.Prove.F11.G0.stripBodyC, ConLecheX86.F2.Prove.F11.G0.ArenaAcc, callEntry, MachineData.noMem, Reg64s.get64,
             Reg64s.set64]
           rw [h14, h15, hS, hB]
-          exact ⟨RdOK.of_wr hka.1.2.1, RdOK.of_wr hra.2.1⟩
+          exact ⟨hka.1.2.1, RdOK.of_wr hra.2.1⟩
         case hstk =>
           have := (harea.below (n := 80) (by omega)).guard (slack := 0) (by
             rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
@@ -472,7 +523,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 80 ≤ nd)
               simp only [ConLecheX86.F2.Prove.F5.Spine.spineLenC2, callEntry, MachineData.noMem, Reg64s.get64,
                 Reg64s.set64]
               rw [h15, hB]
-              exact RdOK.of_wr hka.1.2.1
+              exact hka.1.2.1
             case hstk =>
               have := (harea.below (n := 80) (by omega)).guard (slack := 0) (by
                 rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
@@ -490,13 +541,58 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 80 ≤ nd)
               obtain ⟨hh0, hh3, -, hhl, hh32⟩ := live_facts' hrep.1 hlh'
               obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hlh'
               have hB' : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
-              have hB15 : WrOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hB']; exact hka.1.2.1
+              have hB15 : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hB']; exact hka.1.2.1
               have hChb := handle_bounds hrep.1.wf hCname.choose_spec
               have hC32 : @LT.lt Nat instLTNat a.a.C (2 ^ 32) := hChb.2
               simp only [ConLecheX86.F2.Prove.F5.Spine.spineLenC2, callEntry, MachineData.noMem, Reg64s.get64,
                 Reg64s.set64, afterCall]
               rw [hlo']
+              have hid := fun (_ : Unit) => (⟨hLR, hr12, h14, h15, hS, hB, hmodel, hents, hφ, hE, hrep, hneed',
+                hs72, hφ2, hdrop, hdx, hEC2, i0d, i16d, i24d, i28d, i28m, hk5, hfv, hcr, hname, hlpsL, hnfw, htyw,
+                hty32, hr24, hnf32, hlive, hlo', hrax, hrun', hq32, happ, hv, hB', hC32⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+                _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+                _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+              have hhu : s4.regs.rdx.toBitVec.toNat < a.x.img.us.length := by rw [hrdx]; omega
+              have hhn : s4.regs.rdx.toBitVec.toNat + 2 < a.x.img.us.length := by rw [hrdx]; omega
+              clear hnd hty hsb hsl hmem hLR htsp hr12 h14 h15 hdf hS hB hargs hacc hal hmodel hents hφ htopl hE
+                hCname hrep hlim hka hra harea hneed' hs72 hi62 hφ2 hdrop hdx hb0 hEC2 i0d i16d i24d i28d i28m hb5
+                hk5 hfv hcr hname hlpsL htyw0 hnpw hnfw htyw hty32 hrcx hr24 hrsi hnp32 hnf32 hlive hlo' hnz hrun
+                hrax hrun' hlq hq0 hq3 hwl32 hql hq32 hrax3 hrdi hnum happ hraxk hlh hlh' hv hB' hChb hC32
+              refine wpS_rest (A := X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec a.x.img.us ∗
+                ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ s2.regs.rdx.toBitVec) ∗
+                ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ s2.regs.rax.toBitVec) ∗
+                (aB (L.img a.x.env) pre ↦₆₄* aW (L.img a.x.env) pre) ∗
+                ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ BitVec.ofNat 64 (nPcOf d g.ents)) ∗
+                ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ a.rt) ∗ (s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 a.a.C) ∗
+                (a.rt ↦₆₄* (g.w0 :: g.cw))) (X := ?XX) (by xent) ?_
+              intro F hF
+              refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_tag (by xent) hhu) (fun _ => ?_)
+              xstep 2
+              focus xrun hk
+              rotate_left 1
+              refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.F2.Store.Given.rd_unit 8 2 (by xent) rfl hhn) (fun _ => ?_)
+              xstep 3
+              focus xrun hk
+              rotate_left 1
+              xstep 4
+              refine ConLecheX86.F2.Store.Given.wpS_rd (rLo 8 (by decide) (by decide) (by xent)) (fun _ => ?_)
+              xstep 2
+              refine ConLecheX86.F2.Store.Given.wpS_rd (rLo 16 (by decide) (by decide) (by xent)) (fun _ => ?_)
+              xstep 2
+              refine ConLecheX86.F2.Store.Given.wpS_rd (rHi 28 (by decide) (by decide) (by xent)) (fun _ => ?_)
+              xstep 3
+              refine ConLecheX86.F2.Store.Given.wpS_rd (rHi 12 (by decide) (by decide) (by xent)) (fun _ => ?_)
+              xstep 6
+              focus xrun hk
+              rotate_left 1
+              refine ConLecheX86.F2.Store.Given.wpS_rd (rLo 24 (by decide) (by decide) (by xent)) (fun _ => ?_)
               xrun hk
+              rotate_left 1
+              all_goals subst hF
+              all_goals (refine match hid () with
+                | ⟨hLR, hr12, h14, h15, hS, hB, hmodel, hents, hφ, hE, hrep, hneed', hs72, hφ2, hdrop, hdx, hEC2,
+                  i0d, i16d, i24d, i28d, i28m, hk5, hfv, hcr, hname, hlpsL, hnfw, htyw, hty32, hr24, hnf32, hlive,
+                  hlo', hrax, hrun', hq32, happ, hv, hB', hC32⟩ => ?_; clear hid)
               ·
                 have hne4 : (BitVec.setWidth 8 (a.x.img.us.getD s4.regs.rdx.toBitVec.toNat 0#32) == 4#8) = false := by
                   assumption

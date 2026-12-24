@@ -17,7 +17,7 @@ theorem addNode2_extTop (st : Store) (v : Node) (hv : st.index[v]? = none) : Ext
   intro ht
   have hwp := Node.units_pos v
   have hpl := top_le_place st.top v
-  refine ⟨⟨fun g ent he => ?_, fun w g hg => ?_, ⟨fun w g hg => ?_, fun g ent he => ?_⟩⟩, ⟨fun g ent he => ?_, ?_, rfl⟩, fun g hg => ?_⟩
+  refine ⟨⟨fun g ent he => ?_, fun w g hg => ?_, ⟨fun w g hg => ?_, fun g ent he => ?_⟩⟩, ⟨fun g ent he => ?_, ?_, rfl, rfl⟩, fun g hg => ?_⟩
   · rw [ConLecheX86.Link.addNode2_nodes] at he
     show g < placeU st.top v + v.units
     split at he

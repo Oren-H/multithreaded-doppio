@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F1.PvTele
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86Text.F2
 
 open Kraken.X64
 
@@ -39,8 +38,6 @@ pv_tele__end:
   ret⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.pv_tele := by rfl
 
 /-- The ghost values of a call: the arena (base `B`, 32-bit units `us`), the store it stands for, the handle. -/
 structure Args where
@@ -248,9 +245,5 @@ theorem pvTele_meets_code {k : Nat} (hk : XInfixAt code k) :
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-theorem pv_tele_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pv_tele k) :
-    pvTeleC.Meets 0 (Kraken.Labels.label! "pv_tele") :=
-  pvTele_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.F1.PvTele

@@ -109,16 +109,14 @@ def IlWF2 (σ : Type) [IndCtx σ] : Prop :=
     (∀ a ∈ as, ((IndCtx.store s).decodeE a).isSome) →
     (instantiateListFastShF2 coreWalkFuel x as.toArray 0 : AM σ Handle) s = .ok (r, s') → (IndCtx.store s').WF2
 
-/-- `st_mk_fvar`'s model step keeps `Store.WF2`: an fvar node is of a fixed kind (`internC2_fixed`), and its intern
-keeps `WF2` (`mkFVar2_spec_WF2`). -/
 theorem fv_wf2 {σ : Type} [IndCtx σ] [Link.Ind.IndLaw σ] {s s' : σ} {k ty h : Nat}
     (hwf : (IndCtx.store s).WF2) (hty : ((IndCtx.store s).viewE? ty).isSome)
     (hrun : (internFVarEF2 k ty : AM σ Handle) s = .ok (h, s')) : (IndCtx.store s').WF2 := by
-  obtain ⟨st', hi, rfl⟩ := ConLecheX86.Link.Ind.Facts.ExprOpsAux.intern_okF2 (v := .e (.fvar k ty)) hrun
+  obtain ⟨st', hi, rfl⟩ := ConLecheX86.Link.Ind.Facts.ExprOpsAux.intern_okF2 (v := .e (.fvar k ty)) (ConLecheX86.Link.Ind.internFVarE_invF2 hrun).2
   rw [(ConLecheX86.Link.Ind.hI (σ := σ)).store_set]
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hty
   obtain ⟨T, hT⟩ := Option.isSome_iff_exists.1 (Link.decodeE_isSome_of_view hwf.toWF hv)
-  exact (ConLecheX86.Link.mkFVar2_spec_WF2 hwf hT hi).1
+  exact (ConLecheX86.Link.internFVar2_spec_WF2 hwf hT hi).1
 
 /-! ## The loop region -/
 
@@ -301,7 +299,7 @@ theorem r_loop (σ : Type) [IndCtx σ] [Link.Ind.IndLaw σ] (W : SView) (hIL : I
         obtain ⟨hrun2, hok2, hWa2, hlok2⟩ := hφ2
         have hrdi2 : (s.regs.r13.toBitVec + t.regs.rdx.toBitVec).toNat = t.regs.rdx.toBitVec.toNat + as.length := by
           rw [BitVec.toNat_add, h13]; omega
-        have hrun2' : (internEF2 (.fvar (t.regs.rdx.toBitVec.toNat + as.length) q1.regs.rax.toBitVec.toNat) :
+        have hrun2' : (internFVarEF2 (t.regs.rdx.toBitVec.toNat + as.length) q1.regs.rax.toBitVec.toNat :
             AM σ Handle) m1 = .ok (q2.regs.rax.toBitVec.toNat, m2) := by
           have hrun2 : (internFVarEF2 (s.regs.r13.toBitVec + t.regs.rdx.toBitVec).toNat
               (BitVec.setWidth 64 (BitVec.setWidth 32 q1.regs.rax.toBitVec)).toNat : AM σ Handle) m1 =

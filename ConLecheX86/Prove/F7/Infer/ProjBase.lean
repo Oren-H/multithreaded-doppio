@@ -4,7 +4,10 @@ import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Loop.Tactic
 import X86WP.Heap.Narrow
 import ConLecheX86.M1.LinkBase
-import ConLecheX86.Prove.F7.Infer.GuardSig
+import ConLecheX86.Prove.F7.Infer.Sig
+import ConLecheX86.Prove.F7.G7aSpec
+import ConLecheX86.M3a.Shared
+import ConLecheX86.Prove.F5.ReadC
 import ConLecheX86.Prove.F7.LitK
 import ConLecheX86.Prove.F5c.ConstAtC
 
@@ -34,15 +37,6 @@ def RdAt [XHost] (a : BitVec 64) (ws : List (BitVec 64)) (ea : BitVec 64) (w : W
 theorem wpS_ent' [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {P P' : SepProp} (he : P ⊢ P') (h : wpS p Q E s (SepProp.Satisfies P')) : wpS p Q E s (SepProp.Satisfies P) :=
   wpS_conseq (fun _ hm => SepProp.Satisfies.mono he hm) h
-
-/-- The fields of a live expression node's words. -/
-theorem fields_of_view {st : Store} {ws : List (BitVec 64)} (har : ArenaOK st ws) {h : Nat} {v : NodeE}
-    (hv : st.viewE? h = some v) : FieldsOK ws h (.e v) := by
-  have hn := ConLecheX86.Link.node?_of_viewE hv
-  simp only [Store.node?, Option.map_eq_some_iff] at hn
-  obtain ⟨ent, hn, he⟩ := hn
-  have := (har.node h ent hn).2
-  rw [he] at this; exact this
 
 /-- A live expression node's machine-fit fact. -/
 theorem fits_of_view {st : Store} (hwf : st.WF) {h : Nat} {v : NodeE} (hv : st.viewE? h = some v) :
@@ -96,7 +90,7 @@ theorem stack_facts [XHost] {t s : MachineData} {lo lim : BitVec 64}
     s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 88 ∧
       lo.toNat + cStackSlack ≤ s.regs.rsp.toBitVec.toNat + 88 ∧
       StackArea lo (s.regs.rsp.toBitVec - 8#64) ∧ s.regs.rsp.toBitVec.toNat % 16 = 0 := by
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 88 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   refine ⟨hsn, by omega, ?_, by omega⟩

@@ -1,3 +1,4 @@
+-- Follows con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE) in part.
 module
 
 public import ConLecheX86.M3k.Levels
@@ -13,12 +14,12 @@ variable {P env : Env} {fe : EnvV}
 /-- **A run that leaves the phase tables alone**: every successful run keeps `loc`, `lgen` and the pair table. Irreducible, so that the
 walk below (`kl_tac`) never opens it as a function type. -/
 @[irreducible] def KeepsL {α : Type} (c : RM α) : Prop :=
-  ∀ s r s', c s = .ok (r, s') → s'.loc = s.loc ∧ s'.lgen = s.lgen ∧ s'.pair = s.pair
+  ∀ s r s', c s = .ok (r, s') → s'.loc = s.loc ∧ s'.lgen = s.lgen ∧ s'.pairTab = s.pairTab
 
 namespace KeepsL
 
 theorem run {α : Type} {c : RM α} (hc : KeepsL c) {s s' : RState} {r : α} (h : c s = .ok (r, s')) :
-    s'.loc = s.loc ∧ s'.lgen = s.lgen ∧ s'.pair = s.pair := by
+    s'.loc = s.loc ∧ s'.lgen = s.lgen ∧ s'.pairTab = s.pairTab := by
   unfold KeepsL at hc
   exact hc s r s' h
 
@@ -60,7 +61,7 @@ theorem bind' {α β : Type} {x : RM α} {f : α → RM β} (hx : KeepsL x) (hf 
     obtain ⟨l2, g2, p2⟩ := (hf a).run h
     exact ⟨l2.trans l1, g2.trans g1, p2.trans p1⟩
 
-theorem modify' {f : RState → RState} (hf : ∀ s, (f s).loc = s.loc ∧ (f s).lgen = s.lgen ∧ (f s).pair = s.pair) :
+theorem modify' {f : RState → RState} (hf : ∀ s, (f s).loc = s.loc ∧ (f s).lgen = s.lgen ∧ (f s).pairTab = s.pairTab) :
     KeepsL (modify f : RM PUnit) := by
   unfold KeepsL
   intro s r s' h

@@ -87,9 +87,6 @@ def TmMember (M : TargetMajor) (tm : List (BitVec 64)) : Prop :=
 /-- `TMAJ_NCTORS` (word 7, low half): the number of constructors. -/
 def TmNCtors (M : TargetMajor) (tm : List (BitVec 64)) : Prop := (lo32 tm 7).toNat = M.ctors.length
 
-/-- A CS entry's word count (`CS_BYTES` = 24). -/
-def csWords : Nat := 3
-
 /-- `CS_NF` (word 1, low half, of each entry): the constructors' field counts; `cs` the words of the
 `|M.ctors|` entries at `tmCtors`. -/
 def CsNF (M : TargetMajor) (cs : List (BitVec 64)) : Prop :=
@@ -97,9 +94,6 @@ def CsNF (M : TargetMajor) (cs : List (BitVec 64)) : Prop :=
     ∀ j (hj : j < M.ctors.length), (lo32 cs (3 * j + 1)).toNat = M.ctors[j].2
 
 /-! ## OUT (u64 count, then 4-word entries, `OE_*`) -/
-
-/-- An OUT entry's word count (`OE_BYTES` = 32). -/
-def oeWords : Nat := 4
 
 /-- `OUT_N` (word 0): the count. -/
 def OutN {α : Type} (out : List α) (ws : List (BitVec 64)) : Prop := (ws.getD 0 0#64).toNat = out.length

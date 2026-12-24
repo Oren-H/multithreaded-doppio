@@ -5,7 +5,6 @@ import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
 import ConLecheX86.F2.Prove.Env.Base
@@ -78,8 +77,8 @@ open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full small full_is)
-open ConLecheX86.Prove.F0.LayoutM (lgPairM lgSideM)
-open ConLecheX86.F2.Prove.F0.LayoutM (lgXM)
+open ConLecheX86.Prove.F0.LayoutM (lgSideM)
+open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgPairM)
 open ConLecheX86.Compose.Bridge.FrPreSplitM (Cells3)
 open ConLecheX86.F2.Prove.View.EntryCellsM (keptWords keptAreas keptEntry keptCells_entry)
 open ConLecheX86.Model (Store)
@@ -97,12 +96,37 @@ open_if_ns ConLecheX86.Compose ConLecheX86.Compose.FrPostM
 variable {L2 : ConLecheX86.Model.Lim2}
 variable [XHost]
 
-/-- **What `cells_halfT` keeps of the post**: the id maps' three u32 arrays at their image's bases (`IdCells`'
-last three factors, written with `pointsToWords32` as `IdCells` is) and the hoist view's cells at `S`. -/
-def XT (H : F2.Prove.F10.Prep.HoistSpec) (S : BitVec 64) (ids : ConLecheX86.Prove.F1.Apply.IdImg)
+/-- The id maps' three u32 arrays at their image's bases and the hoist view's cells: the kept group where the levels' map is whole (`whole`). -/
+def XTo (H : F2.Prove.F10.Prep.HoistSpec) (S : BitVec 64) (ids : ConLecheX86.Prove.F1.Apply.IdImg)
     (hi : H.Img) : SepProp :=
   ConLecheX86.Prove.Store.pointsToWords32 ids.nm.base ids.nm.cells ∗
     ConLecheX86.Prove.Store.pointsToWords32 ids.lv.base ids.lv.cells ∗
     ConLecheX86.Prove.Store.pointsToWords32 ids.ex.base ids.ex.cells ∗ H.cells S hi
+
+/-- **What `cells_halfT` keeps of the post**: the id maps' three u32 arrays at their image's bases, the masks of the expressions, which stand in front of the expressions' map, on the
+place that the levels' map has given away (written with `pointsToWords32` as `IdCells` is), and the hoist view's cells at `S`. -/
+def XT (H : F2.Prove.F10.Prep.HoistSpec) (S : BitVec 64) (ids : ConLecheX86.Prove.F1.Apply.IdImg)
+    (hi : H.Img) : SepProp :=
+  ConLecheX86.Prove.Store.pointsToWords32 ids.nm.base ids.nm.cells ∗
+    ConLecheX86.Prove.Store.pointsToWords32 ids.lv.base ids.lv.cells ∗
+    ConLecheX86.Prove.Store.pointsToWords32 ids.ex.base ids.ex.cells ∗
+    ConLecheX86.Prove.Store.pointsToWords32 (ConLecheX86.Prove.F1.Apply.xmB ids.ex.base) ids.exm ∗ H.cells S hi
+
+/-- The image with the levels' map whole: the masks' words are its tail. -/
+def whole (ids : ConLecheX86.Prove.F1.Apply.IdImg) : ConLecheX86.Prove.F1.Apply.IdImg := { ids with lv := { ids.lv with cells := ids.lv.cells ++ ids.exm } }
+
+omit [XHost] in
+/-- **The way back**: behind the reading the masks of the expressions are the tail of the levels' map again. -/
+theorem xt_whole {H : F2.Prove.F10.Prep.HoistSpec} {S : BitVec 64} {ids : ConLecheX86.Prove.F1.Apply.IdImg} {hi : H.Img} (hl : ids.lv.cells.length = ids.cap)
+    (hx : ids.exm.length = ids.xl) (hat : ids.xl ≠ 0 → ConLecheX86.Prove.F1.Apply.xmB ids.ex.base = ids.lv.base + BitVec.ofNat 64 (4 * ids.cap)) :
+    XT H S ids hi = XTo H S (whole ids) hi := by
+  have h : ConLecheX86.Prove.Store.pointsToWords32 ids.lv.base (ids.lv.cells ++ ids.exm) =
+      (ConLecheX86.Prove.Store.pointsToWords32 ids.lv.base ids.lv.cells ∗ ConLecheX86.Prove.Store.pointsToWords32 (ConLecheX86.Prove.F1.Apply.xmB ids.ex.base) ids.exm) := by
+    rw [ConLecheX86.Prove.Store.pointsToWords32_append, hl]
+    by_cases h0 : ids.xl = 0
+    · rw [List.eq_nil_of_length_eq_zero (hx.trans h0)]; rfl
+    · rw [hat h0]
+  show _ = (_ ∗ ConLecheX86.Prove.Store.pointsToWords32 ids.lv.base (ids.lv.cells ++ ids.exm) ∗ _ ∗ _)
+  rw [h]; unfold XT; ac_rfl
 
 end ConLecheX86.F2.Compose.FrPostM.HalfMT

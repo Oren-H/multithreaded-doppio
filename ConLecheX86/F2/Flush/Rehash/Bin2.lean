@@ -70,7 +70,7 @@ theorem ScanInv2.step_behind {st : Store} {sb i : Nat} {ent : Entry} {img0 img :
     (hs.tables.tpi.grow hagree hnone (fun v hv => Or.inr (hpl v hv)))
     (GenOKx.grow hs.tables.tgen hagree hnone (fun v hv => Or.inl (by rw [hsame v hv]; exact hkg)))
     ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ (fun h => by rw [hfx] at h; cases h) (fun h => by rw [hvr] at h; cases h)
-    (fun n h _ => absurd h (hnl n)) ?_ ?_
+    (fun n h _ => absurd h (hnl n)) ?_ ⟨rfl, rfl⟩ ?_
   · cases hn : ent.node with
     | e e => rw [hn] at hsm; cases e <;> first | trivial | (simp [Node.small] at hsm)
     | l l => rw [hn] at hsm; simp [Node.small] at hsm
@@ -116,8 +116,8 @@ theorem r_bin {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hh32 : h < 2 ^ 32 := by ((try simp only [Handle] at *); omega)
   have hj2 : s.regs.rdi.toBitVec.toNat + 2 < img.us.length := by rw [hrdi]; ((try simp only [Handle] at *); omega)
   have hj1 : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by rw [hrdi]; ((try simp only [Handle] at *); omega)
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   have hfields : FieldsOK2 img.us h v := by
     have hfv := (hinv.arena_at entv hentv).2
     rwa [hnodev] at hfv

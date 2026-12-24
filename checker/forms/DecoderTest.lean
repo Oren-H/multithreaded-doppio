@@ -1,14 +1,14 @@
 /-
-DecoderTest.lean: the decoder of Leap/Bytes/Decode.lean against GNU as and Kraken's parser.
+DecoderTest.lean: the decoder of Doppio/Bytes/Decode.lean against GNU as and Kraken's parser.
 
 FORMS_LINES names a folder with lines.S (one instruction to a line) and lines.bin (the bytes GNU as made of them). For each
 line: what `decode` reads at its place has to be what Kraken's parser reads in the line (`resolve`: constants as numbers), and
 the instruction has to end where the next one begins (lines.off). An instruction that the decoder refuses is listed apart: its
 table has the rows that occur in the binary, and a refusal makes a theorem unprovable, never false. A test: nothing rests on it.
 -/
-import Leap.Bytes.Walk
+import Doppio.Bytes.Walk
 import Kraken.X64.Parser
-open Leap.Bytes
+open Doppio.Bytes
 
 @[instance_reducible] def noLabels' : Kraken.Labels := ⟨fun _ => none⟩
 

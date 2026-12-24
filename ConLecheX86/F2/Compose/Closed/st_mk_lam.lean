@@ -1,6 +1,7 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.Store.MkLam
 import ConLecheX86Text.F2
+import ConLecheX86.F2.Prove.Store.MkLamText
 
 open Kraken.X64
 
@@ -11,7 +12,7 @@ namespace ConLecheX86.F2.Compose.Closed
 
 variable [XHost]
 
-theorem st_mk_lam_closed {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k) :
+theorem st_mk_lam_closed {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k) :
     ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam") :=
   ConLecheX86.F2.Prove.Store.MkLam.st_mk_lam_meets hk
 

@@ -46,9 +46,9 @@ theorem kind_inlR {r : DeclH} {σ σ' : DS C}
   split at h <;> (simp only [kindPartsHRF2] at h; split at h) <;>
     first
       | (cases h; done)
-      | exact ConLecheX86.Prove.Cap16.Inl.defnM_inlR h
-      | exact thmM_inlR h
-      | exact ConLecheX86.Prove.Cap16.Inl.opaqueM_inlR h
+      | exact ConLecheX86.Prove.Cap16.Inl.defnM_inlR (C := C) (K := K) (σ := markM C _ _ σ) h
+      | exact thmM_inlR (C := C) (K := K) (σ := markM C _ _ σ) h
+      | exact ConLecheX86.Prove.Cap16.Inl.opaqueM_inlR (C := C) (K := K) (σ := markM C _ _ σ) h
       | exact ConLecheX86.Prove.Cap16.Inl.axiomM_inlR h
       | exact ConLecheX86.Prove.Cap16.Inl.quotM_inl h
       | exact indArmH_inlR h

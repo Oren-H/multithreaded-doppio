@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.Store.MakerTailAny
 import ConLecheX86.F2.Prove.Store.MkNStr2
 import ConLecheX86.F2.Prove.Store.MkNNum2
@@ -6,6 +7,9 @@ import ConLecheX86.F2.Prove.Store.GenMk2
 import ConLecheX86.F2.Prove.Store.GenFixProof2
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
 import ConLecheX86.F2.Prove.Store.GenChunkMkFull2
+import ConLecheX86.F2.Prove.Store.MkNNum2Text
+import ConLecheX86.F2.Prove.Store.MkNStr2Text
+import ConLecheX86.F2.Prove.Store.GenFix0Proof2Text
 
 open Kraken.X64
 
@@ -54,8 +58,8 @@ theorem r_entry_room {k : Nat} (hk : XInfixAt code k)
     exact entails_refl _
 
 /-- **`st_mk_nstr` meets `mkNStrRC`**: its contract with T_APP's limit and count kept. -/
-theorem st_mk_nstr_room {k kf : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_nstr k)
-    (hkf : XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix kf) :
+theorem st_mk_nstr_room {k kf : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_nstr k)
+    (hkf : XInfixAt ConLecheX86.Text.Version26.fn.st_gen_fix kf) :
     mkNStrRC.Meets 0 (Kraken.Labels.label! "st_mk_nstr") :=
   meets_of_region (fun x R ra t => r_entry_room (code_eq_text ▸ hk) (ConLecheX86.F2.Prove.Store.GenFix0.st_gen_fix0_room_f2 hkf) x R ra t)
 
@@ -106,7 +110,7 @@ theorem r_entry_room {k : Nat} (hk : XInfixAt code k)
 
 /-- **`st_mk_nnum` meets `mkNNumRC`**: its contract with T_APP's limit and count kept. -/
 theorem st_mk_nnum_room {k kf : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.st_mk_nnum k)
-    (hkf : XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix kf) :
+    (hkf : XInfixAt ConLecheX86.Text.Version26.fn.st_gen_fix kf) :
     mkNNumRC.Meets 0 (Kraken.Labels.label! "st_mk_nnum") :=
   meets_of_region (fun x R ra t => r_entry_room (code_eq_text ▸ hk) (ConLecheX86.F2.Prove.Store.GenFix.st_gen_fix_room_f2 hkf) x R ra t)
 
@@ -117,13 +121,13 @@ namespace ConLecheX86.F2.Prove.Store
 variable [XHost]
 
 /-- **`st_mk_const` meets `mkConstRC`**: its contract with T_APP's limit and count kept. -/
-theorem st_mk_const_room {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_const k) :
+theorem st_mk_const_room {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_const k) :
     mkConstRC.Meets 0 (Kraken.Labels.label! "st_mk_const") :=
   GenMk.cs_room_code (GenMk.csCode_eq_text ▸ hk)
 
 /-- **`st_intern_str` meets `internStrRC`**: its contract with T_APP's limit and count kept. -/
-theorem st_intern_str_room {k kv : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.st_intern_str k)
-    (hkv : XInfixAt ConLecheX86.Text.Version14.fn.st_gen_var kv) :
+theorem st_intern_str_room {k kv : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_intern_str k)
+    (hkv : XInfixAt ConLecheX86.Text.Version26.fn.st_gen_var kv) :
     internStrRC.Meets 0 (Kraken.Labels.label! "st_intern_str") :=
   GenChunkMk.st_intern_str_room_full_f2 hk hkv
 

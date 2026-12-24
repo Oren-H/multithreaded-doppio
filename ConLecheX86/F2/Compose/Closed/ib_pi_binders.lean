@@ -1,5 +1,6 @@
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.G0.PiBinders
+import ConLecheX86.F2.Prove.F11.G0.PiBindersText
 
 open Kraken.X64
 

@@ -1,7 +1,4 @@
 import ConLecheX86.Prove.Nat.NatEntries
-import Kraken.X64.Parser
-import X86WP.Core
-import AsmRead
 import ConLecheX86.Prove.Nat.View
 import ConLecheX86.Prove.Nat.Make
 import ConLecheX86.Prove.Nat.Sub

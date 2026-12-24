@@ -74,7 +74,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.r_cv {k0 : Nat}
     rwa [show BitVec.ofInt 64 (-16) = 18446744073709551600#64 by decide] at this
   simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Mem0]
   refine wpS_sepExists (fun l => ?_)
-  simp only [Fr, LocCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
+  simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
   rw [← hbp]
   simp only [hS', hB']
   xrun hk stops ["whnf_core_ua__wm"]
@@ -97,7 +97,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.r_cv {k0 : Nat}
           (ConLecheX86.F2.Prove.F7.UnfoldWhnf.fusedTermHF2_nil v σ1), hStp⟩, hacc, hax, hlv⟩
     · simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Mem0]
       refine sat_sepExists.2 ⟨l, ?_⟩
-      simp only [Fr, LocCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
+      simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
       rw [← hbp]
       simp only [hS', hB']
       xsep hm
@@ -133,7 +133,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.r_cv {k0 : Nat}
       rw [ConLecheX86.Hand.Prove.F7.WcFill.alloc_split (lo := y.lo)
         (r := pk t []) (B := bufSz kk) (k := kk) (by omega) h4] at hm
       simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb]
-      simp only [Fr, LocCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
+      simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
       rw [← hbp]
       simp only [hS', hB']
       xsep hm

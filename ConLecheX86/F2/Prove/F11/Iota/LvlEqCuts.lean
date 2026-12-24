@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.F11.Iota.LvlEqC
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.F11.Iota.Code
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.F2.Prove.Env.Base

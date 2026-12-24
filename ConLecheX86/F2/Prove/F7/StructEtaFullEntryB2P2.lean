@@ -22,6 +22,7 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.FindStable
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -83,7 +84,7 @@ theorem r_entry_p2 (w121_hole2x1 : r_entry_X2_1) (w121_hcut : r_entry_G3) : r_en
   rw [← h14, ← h15, henv4, hEnv]
   have hacc4 : KAcc (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x4 := hacc.of_geom (hgeo3.trans hgeo4)
   have hsA4 := hacc4.1
-  have hB4 : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := by rw [h15]; exact RdOK.of_wr hsA4.2.1
+  have hB4 : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := by rw [h15]; exact hsA4.2.1
   have hEA4 : EnvAcc x4.env := hacc4.2.2.1
   have hre4 : RdOK x4.env.eb (8 * x4.env.ews.length) := RdOK.of_wr hEA4.1
   have hgeo34 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.x x4 := hgeo3.trans hgeo4
@@ -122,7 +123,11 @@ theorem r_entry_p2 (w121_hole2x1 : r_entry_X2_1) (w121_hcut : r_entry_G3) : r_en
   have hdx5' : s5.regs.rdx.toBitVec.toNat = hw5 := hrdx5
   have hhlw : hw5 < x4.img.us.length := by omega
   have htvw := tag_valS hrep4.1.arena hvw
-  xrun hk
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x4.img.us) (by xent) hB4 (fun hU => ?_)
+  obtain ⟨rd0, ra0⟩ := hU.tag s5.regs.rdx.toBitVec (by rw [hdx5']; exact hhlw)
+  xstep 4
+  all_goals clear rd0 ra0 hU
   ·
     rename_i hbw
     rw [hdx5', htvw] at hbw
@@ -143,7 +148,14 @@ theorem r_entry_p2 (w121_hole2x1 : r_entry_X2_1) (w121_hcut : r_entry_G3) : r_en
   obtain ⟨vT, hvT⟩ := const_name hrep4.1.wf hvw
   have hT32 := (handle_bounds hrep4.1.wf hvT).2
   have hw4w : hw5 + 4 ≤ x4.img.us.length := const_units hrep4.1 hvw
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x4.img.us) (by xent) hB4 (fun hU1 => ?_)
+  obtain ⟨rd1, ra1⟩ := hU1.unit s5.regs.rdx.toBitVec 12 3 rfl (by rw [hdx5']; omega)
+  xstep 2
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x4.img.us) (by xent) hB4 (fun hU2 => ?_)
+  obtain ⟨rd2, ra2⟩ := hU2.unit s5.regs.rdx.toBitVec 8 2 rfl (by rw [hdx5']; omega)
   xrun hk
+  clear rd1 ra1 hU1 rd2 ra2 hU2
   clear hw4w
   have hpkw : u64At x4.img.us (hw5 + 2) = pack T us' := hflw
   have hrT : (BitVec.setWidth 64 (x4.img.us.getD (s5.regs.rdx.toBitVec.toNat + 2) 0#32)).toNat = T := by
@@ -168,7 +180,12 @@ theorem r_entry_p2 (w121_hole2x1 : r_entry_X2_1) (w121_hcut : r_entry_G3) : r_en
   | none =>
     simp only [hft] at hta6
     have hax6 : s6.regs.rax.toBitVec = 0#64 := hta6.1
-    xrun hk
+    xstep 2
+    rotate_left 1
+    ·
+      rename_i hz
+      rw [hax6] at hz
+      exact absurd hz (by decide)
     xcut (.fls σ4 x4 φ4)
     case pre =>
       refine ⟨?_, rfl, hkept, h14r, h15r, h14t, h15t, hget, hareat, hlim,

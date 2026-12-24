@@ -158,7 +158,7 @@ theorem domMatchGo_sound {st : Store} (hwf : st.WF) {args : Array Handle} {As : 
       · cases hm
     · rw [dite_cond_eq_false (eq_false hj)] at hm; cases hm
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [hv] at hm
     have he := beq_iff_eq.mp hm; subst he
     simp only [Expr.instantiateList]; exact hd

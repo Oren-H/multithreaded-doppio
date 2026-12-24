@@ -132,7 +132,7 @@ structure EntF : Prop where
   live : LiveE x.σ.store x.a.i
   rep : KRep (KView.withEnv W) x.fe x.x x.σ
   φt : x.φ ≤ fuelTop
-  slack : x.lo.toNat + 1048576 ≤ x.lim.toNat
+  slack : x.lo.toNat + 331776 ≤ x.lim.toNat
   need : x.lo.toNat + E.nu ≤ t.regs.rsp.toBitVec.toNat
   nu : 4096 ≤ E.nu
   acc : KAcc (KView.withEnv W) x.S x.B x.x
@@ -143,7 +143,7 @@ theorem Ent.facts (h : Ent E x t) : EntF E x t := by
   obtain ⟨⟨⟨h14, h15, ⟨hdi, -, h10, hlive⟩, hrep, -, hφt, hlo, hneed⟩, -⟩, ⟨hacc, -, harea⟩, -, -, hnu, -⟩ := h
   exact ⟨h14, h15, hdi, h10, hlive, hrep, hφt, hlo, hneed, hnu, hacc, harea, LiveE.lt32 hrep.1.wf2 hlive⟩
 
-theorem EntF.rdB (h : EntF E x t) : RdOK x.B (4 * x.x.img.us.length) := RdOK.of_wr h.acc.1.2.1
+theorem EntF.rdB (h : EntF E x t) : RdOK x.B (4 * x.x.img.us.length) := h.acc.1.2.1
 
 theorem EntF.wrS (h : EntF E x t) : WrOK x.S 4096 := h.acc.1.1
 

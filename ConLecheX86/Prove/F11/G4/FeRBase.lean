@@ -1,6 +1,5 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.F11.G4.P3SpecSF
-import ConLecheX86Text.F11Gen1
 import X86WP.Loop.Tactic
 import X86WP.Heap.Words
 import Kraken.X64.Parser

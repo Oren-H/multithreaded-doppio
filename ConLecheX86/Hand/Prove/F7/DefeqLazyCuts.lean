@@ -2,11 +2,12 @@ import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.Hand.F2.Model2.CopyR
 import ConLecheX86.F2.Prove.F7.KSpine
 import ConLecheX86.F2.Prove.F7.DefeqC
-import ConLecheX86.F2.Prove.F7.DefeqTie
 import ConLecheX86.F2.Prove.F7.G7eCode
-import ConLecheX86.Prove.F5.SpineC
+import ConLecheX86.Prove.Store.Acc
+import ConLecheX86.M3a.RedBase
+import X86WP.Heap.Store
+import X86WP.Mech.Contract
 import ConLecheX86.M3c.Defeq
-import ConLecheX86Text.F2
 import ConLecheX86.M3b.Runs
 import ConLecheX86.M3a.RedLink
 import X86WP.Loop.Tactic
@@ -30,6 +31,7 @@ import ConLecheX86.F2.Model2.U5
 import ConLecheX86.F2.Prove.F5.SpineC2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.F7.V13.Code
 
 open Kraken.X64
 

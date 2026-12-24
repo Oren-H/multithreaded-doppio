@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.CalleesMapC16
 import ConLecheX86.F2.Compose.Supply.ArmsMapC16
@@ -9,6 +9,8 @@ import ConLecheX86.F2.Compose.Supply.InstallsMapC16
 import ConLecheX86.F2.Compose.Supply.InstLinkM
 import ConLecheX86.F2.Compose.Supply.Edges
 import ConLecheX86.F2.Compose.Supply.CcvEnvMapC16
+import ConLecheX86.F2.Compose.Supply.NamesConstsAt
+import ConLecheX86.F2.Compose.Supply.NamesPassAt
 import ConLecheX86.F2.Compose.Bridge.CcvArmsB.WrapM
 import ConLecheX86.F2.Compose.Values.F9PinsGeoMClosed
 import ConLecheX86.F2.Compose.Closed.env_find
@@ -18,6 +20,8 @@ import ConLecheX86.F2.Compose.Supply.QaPinFormC16
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+import ConLecheX86.F2.Compose.Supply.NamesFirstAt
+import ConLecheX86.Hand.Compose.NamesFirstClosed
 
 open Kraken.X64
 
@@ -31,7 +35,7 @@ open ConLecheX86.F2.Compose.Supply.CalleesMapC16 (Supplied WhnfAt)
 
 namespace ConLecheX86.F2.Compose.Supply.SuppliedC16
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
 
 include ro
 
@@ -89,6 +93,9 @@ theorem supplied_c16
     lit := ConLecheX86.F2.Compose.Supply.ArmsMapC16.litShape_at (ro := ro) (mapAtOf a) a.b.size
     nodup := nodup_at (ro := ro) (mapAtOf a) a.b.size
     hlb := ConLecheX86.F2.Compose.Supply.HlbMapC16.hlb_at (ro := ro) (mapAtOf a) a.b.size
+    first := ConLecheX86.F2.Compose.Supply.NamesFirstAt.first_at (ConLecheX86.Hand.Compose.NamesFirstClosed.names_first_at (ro := ro)) (mapAtOf a) a.b.size
+    names := ConLecheX86.F2.Compose.Supply.NamesConstsAt.names_at (ro := ro) (mapAtOf a) a.b.size
+    pass := ConLecheX86.F2.Compose.Supply.NamesPassAt.pass_at (ro := ro) (mapAtOf a) a.b.size
     allLP := ConLecheX86.F2.Compose.Supply.ArmsMapC16.allLP_at (ro := ro) (mapAtOf a) a.b.size
     resolve := resolve_at (ro := ro) (mapAtOf a) a.b.size
     ensureSort := ensureSort_at (ro := ro) (mapAtOf a) a.b.size

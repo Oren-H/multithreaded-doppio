@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Store.Acc2
+import ConLecheX86.Hand.Prove.Store.HotSeq
 import X86WP.Loop.Tactic
 
 open Kraken.X64
@@ -17,9 +18,8 @@ structure Args where
 
 /-- The key of the call: the two children packed, `f` in the low half (the probe's `r9`, `HotOK keyApp`'s key). -/
 abbrev Args.k (x : Args) : BitVec 64 := pack x.f x.a
-/-- The slot the probe is at after `d` steps from the home of the key's range key (T_APP's homes start in its
-first `limit` slots). -/
-abbrev Args.slotAt (x : Args) (d : Nat) : Nat := x.img.tapp.walk (x.img.tapp.home (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey x.img.tapp x.k)) d
+/-- The slot the probe is at after `d` steps on the key's path: 4 slots from each of its 66 places, then slot after slot. -/
+abbrev Args.slotAt (x : Args) (d : Nat) : Nat := ConLecheX86.Hand.Prove.Store.HotSeq.slotSeq x.img.tapp x.k d
 
 /-- The node at unit `h` is not `app f a` as the probe's compares read it: its units `h+1`, `h+2` are not
 `(f, a)` (`FieldsOK2`'s two units of an application). -/
@@ -74,12 +74,12 @@ theorem mkAppRC_outcome {d : Nat} {x : Args} {R : SepProp} {ra : Int64} {t : Mac
 structure SwkArgs extends Args where
   d : Nat
 
-/-- What holds of the registers at the entry of `st_mk_app_swk`: the probe invariant of `st_mk_app` after `d`
-probes, at the slot `rdx` whose handle is in `rax`; the children are the halves of the key in `r9`. -/
+/-- What holds of the registers at the entry of `st_mk_app_swk`: the probe invariant of `st_mk_app` behind its
+first look (`d = 0`: the walker's count starts here), at the slot `rdx` whose handle is in `rax`; the children are the halves of the key in `r9`. -/
 def SwkRegs (x : SwkArgs) (t : MachineData) : Prop :=
   StoreImgOK2 x.st x.img ∧ (x.st.decodeE x.f).isSome ∧ (x.st.decodeE x.a).isSome ∧
     t.regs.r9.toBitVec = x.k ∧ t.regs.r8.toBitVec = x.img.tapp.base ∧
-    t.regs.rdx.toBitVec.toNat = x.slotAt x.d ∧ x.d < x.img.tapp.n ∧
+    t.regs.rdx.toBitVec.toNat = x.slotAt x.d ∧ x.d = 0 ∧
     t.regs.rax.toBitVec.toNat = x.img.tapp.slot (x.slotAt x.d) ∧
     (x.img.tapp.slot (x.slotAt x.d) ≠ 0 → NotApp x.img.us (x.img.tapp.slot (x.slotAt x.d)) x.f x.a) ∧
     (∀ e, e < x.d → x.img.tapp.slot (x.slotAt e) ≠ 0 ∧ NotApp x.img.us (x.img.tapp.slot (x.slotAt e)) x.f x.a) ∧

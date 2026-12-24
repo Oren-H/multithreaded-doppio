@@ -71,7 +71,7 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
     hpr⟩ := hpre
   have hB : a.B = s.regs.r15.toBitVec := by rw [h15, hfix.B]
   have hS : a.S = s.regs.r14.toBitVec := by rw [h14, hfix.S]
-  have hBw : WrOK s.regs.r15.toBitVec (4 * i.x.img.us.length) := hB ▸ hok.acc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * i.x.img.us.length) := hB ▸ hok.acc.1.2.1
   obtain ⟨hh0, hh3, hwl, hhl, hh32⟩ := sl_live hok.rep.1 hlh
   obtain ⟨hdl, hbl, hd3, hb3⟩ := echild2 hok.rep.1.wf hve (Or.inr (Or.inr rfl))
   obtain ⟨hd0, -, -, hdw, hd32⟩ := sl_live hok.rep.1 hdl
@@ -271,7 +271,7 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
       have hrep1' : KRep T.V a.fe x1 σ1 := hrep1
       have hext' : a.σ.store.Ext σ1.store :=
         ⟨fun h e he => hext1.nodes h e (hok.ext.nodes h e he), Nat.le_trans hok.ext.top hext1.top,
-          hext1.cap.trans hok.ext.cap⟩
+          hext1.cap.trans hok.ext.cap, hext1.ctx.trans hok.ext.ctx⟩
       have hpk' : ConLecheX86.F2.Prove.F7.KPadsKept a.σ.store σ1.store a.x.img x1.img :=
         ConLecheX86.F2.Prove.F7.KPadsKept.trans hok.ext hext1 hok.ext_pk hext1_pk
       have hrt1' : i.top.toNat ≤ rt1.toNat := hrt1

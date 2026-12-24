@@ -55,7 +55,7 @@ open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.G4T.FSpec
 open ConLecheX86.Prove.F11.G4T.FSpec (OiA resNS oiSig)
 open ConLecheX86.F2.Prove.F11.G4T.CtorAt (viewLs_ok ls_facts KRest kcells_eq addr_ls4)
-open ConLecheX86.Prove.F11.G4T.CtorAt (zx32_toNat cnt_toNat len_toNat min_ult_false min_ult_true)
+open ConLecheX86.Prove.F11.G4T.CtorAt (zx32_toNat cnt_toNat min_ult_false min_ult_true)
 open ConLecheX86.F2.Prove.F11.Leaf (EnvLink instLPXK ilpSig famTeleXK ftXA)
 open ConLecheX86.Prove.F11.Leaf (ILA KsLoc ftSig FTA IbFrom IbFromAcc EnvListAt)
 open ConLecheX86.F2.Prove.Env (envFindC FindArgs)
@@ -509,7 +509,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt IbTargetOutsideInst.code k) (mode : Con
     | some c =>
       rw [hfv] at hfind
       dsimp only at hfind
-      xrun hk
+      xstep 2
       · xend
         refine oe_out_end T ConLecheX86.Prove.Exit.GiveUp.reject h14' h15' rfl hkept ?_
         oe_xanyR2 hm
@@ -525,7 +525,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt IbTargetOutsideInst.code k) (mode : Con
         have hraxU : s1.regs.rax = ⟨s1.regs.rdx.toBitVec + BitVec.ofNat 64 (8 * o)⟩ := by
           apply UInt64.toBitVec_inj.mp; exact hraxo
         rw [hraxU]
-        xrun hk
+        have E3 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, h14, h15, hdxA, hbx, hbp, h12⟩, ⟨h13, h14', h15', hcarve,
+            hrdi1, hfv, hraxo, hK, hraxU⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+        clear hsp hdf hal h14 h15 hdxA hbx hbp h12 h13 h14' h15' hcarve hrdi1 hfv hraxo hK hraxU
+        xstep 7
+        all_goals obtain ⟨⟨hsp, hdf, hal, h14, h15, hdxA, hbx, hbp, h12⟩, ⟨h13, h14', h15', hcarve, hrdi1, hfv, hraxo,
+                    hK, hraxU⟩⟩ := E3 ()
         case ht =>
           xend
           refine oe_out_end T ConLecheX86.Prove.Exit.GiveUp.reject h14' h15' rfl hkept ?_
@@ -616,7 +622,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt IbTargetOutsideInst.code k) (mode : Con
           have husx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat = a.a.us := by
             rw [zx32_toNat, BitVec.toNat_setWidth, hsi]; omega
           have hka1 : KAcc T.V a.S a.B x1 := ConLecheX86.F2.Prove.F7.KAcc.of_geom hka hgeom1
-          have hB8 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := RdOK.of_wr (h15 ▸ hka1.1.2.1)
+          have hB8 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := (h15 ▸ hka1.1.2.1)
           have hidx1 : ((BitVec.ofNat 64 (8 * o)).toNat + 12) / 8 = o + 1 := by
             simp only [BitVec.toNat_ofNat]; omega
           have hsh1 : 8 * (((BitVec.ofNat 64 (8 * o)).toNat + 12) % 8) = 32 := by
@@ -631,9 +637,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt IbTargetOutsideInst.code k) (mode : Con
               (ws.getD (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 1) 0#64 >>> 32))).toNat
                 0#64))).toNat = cv.lps.length := by
             rw [hpidx, zx32_toNat]; exact oe_list_count hlist
-          xrun hk
+          have E4 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, h14, h15, hdxA, hbx, hbp, h12⟩, ⟨h13, h14', h15', hcarve,
+              hrdi1, hraxo, hK, hraxU, hk4⟩, ⟨hoN, hfv, hcarve2, hftm, henv1, hK1, hvs0, hvs, hidx1⟩⟩ :
+              (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+              _ ∧ _))
+          clear hsp hdf hal h14 h15 hdxA hbx hbp h12 h13 h14' h15' hcarve hrdi1 hraxo hK hraxU hk4 hoN hfv hcarve2
+            hftm henv1 hK1 hvs0 hvs hidx1
+          xstep 3
+          all_goals obtain ⟨⟨hsp, hdf, hal, h14, h15, hdxA, hbx, hbp, h12⟩, ⟨h13, h14', h15', hcarve, hrdi1, hraxo,
+                      hK, hraxU, hk4⟩, ⟨hoN, hfv, hcarve2, hftm, henv1, hK1, hvs0, hvs, hidx1⟩⟩ := E4 ()
           rw [hidx1, hsh1, ← h15]
+          have E5 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, h14, h15, hdxA, hbx, hbp, h12⟩, ⟨h13, h14', h15', hcarve,
+              hrdi1, hraxo, hK, hraxU, hk4⟩, ⟨hoN, hfv, hcarve2, hftm, henv1, hK1, hvs0, hvs, hidx1⟩⟩ :
+              (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+              _ ∧ _))
+          clear hsp hdf hal h14 h15 hdxA hbx hbp h12 h13 h14' h15' hcarve hrdi1 hraxo hK hraxU hk4 hoN hfv hcarve2
+            hftm henv1 hK1 hvs0 hvs hidx1
           xrun hk
+          all_goals obtain ⟨⟨hsp, hdf, hal, h14, h15, hdxA, hbx, hbp, h12⟩, ⟨h13, h14', h15', hcarve, hrdi1, hraxo,
+                      hK, hraxU, hk4⟩, ⟨hoN, hfv, hcarve2, hftm, henv1, hK1, hvs0, hvs, hidx1⟩⟩ := E5 ()
           case ht =>
             xcut (.n top1 cv caps vs tyI σ1 x1 φ2
               (s1.regs.rdx.toBitVec +
@@ -824,7 +846,7 @@ theorem r_n {k : Nat} (hk : XInfixAt IbTargetOutsideInst.code k) (mode : ConLech
       have hcap3 := hwf3.cap_le
       have hlen3 := har3.len
       have hB3 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) :=
-        RdOK.of_wr (by rw [e15]; exact hka3.1.2.1)
+        by rw [e15]; exact hka3.1.2.1
       have hwr944 : WrOK (s.regs.r14.toBitVec + 944#64) 8 := by rw [e14]; exact hra.2.1
       have hrt13 : a.rt.toNat ≤ rt3.toNat := Nat.le_trans hrt1 hrt3
       have hsub8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
@@ -833,7 +855,7 @@ theorem r_n {k : Nat} (hk : XInfixAt IbTargetOutsideInst.code k) (mode : ConLech
       cases ov with
       | none =>
         have hax : s2.regs.rax.toBitVec.toNat = 0 := hresp
-        xrun hk
+        xstep 4
         ·
           xend
           refine oi_out_end T ConLecheX86.Prove.Exit.GiveUp.reject hs14 hs15
@@ -852,7 +874,7 @@ theorem r_n {k : Nat} (hk : XInfixAt IbTargetOutsideInst.code k) (mode : ConLech
         have hty1 : 1 ≤ ty := (handle_bounds hwf3 hvty).1
         have hwf3T : (T.I.store σ3).WF := by rw [T.store_eq]; exact hwf3
         have hviewty : ((T.I.store σ3).viewE? ty).isSome := by rw [T.store_eq]; exact htyl3
-        xrun hk
+        xstep 4
         ·
           exfalso
           have h0 : s2.regs.rax.toBitVec = 0#64 := by assumption
@@ -939,7 +961,17 @@ theorem r_n {k : Nat} (hk : XInfixAt IbTargetOutsideInst.code k) (mode : ConLech
               first | exact heq.1 | exact heq.1.1
             rw [hbs] at hok' ⊢
             simp only [IbRoom]
-            xrun hk
+            have E10 := fun (_ : Unit) => (⟨⟨htsp, hdf, hs14, hs15, h14, h15, h13, hrdi, hrsi⟩, ⟨hfind, hftm, hvs,
+                hs0, hal, henv1, hdx0, hs56, hMi⟩, ⟨henvp, e14, e15, hMp, hvty, hviewty, hpbrun, hrdx3, hpbrun'⟩,
+                ⟨hlivr, hvr, htag, hrun', hbs⟩⟩ :
+                (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+                ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+            clear htsp hdf hs14 hs15 h14 h15 h13 hrdi hrsi hfind hftm hvs hs0 hal henv1 hdx0 hs56 hMi henvp e14 e15
+              hMp hvty hviewty hpbrun hrdx3 hpbrun' hlivr hvr htag hrun' hbs
+            xstep 13
+            all_goals obtain ⟨⟨htsp, hdf, hs14, hs15, h14, h15, h13, hrdi, hrsi⟩, ⟨hfind, hftm, hvs, hs0, hal, henv1,
+                        hdx0, hs56, hMi⟩, ⟨henvp, e14, e15, hMp, hvty, hviewty, hpbrun, hrdx3, hpbrun'⟩, ⟨hlivr, hvr,
+                        htag, hrun', hbs⟩⟩ := E10 ()
             ·
               xend
               refine oi_out_end T ConLecheX86.Prove.Exit.GiveUp.reject hs14 hs15
@@ -1065,19 +1097,5 @@ theorem outsideInst_meets_code {k : Nat} (hk : XInfixAt IbTargetOutsideInst.code
          | .n top1 cv caps vs tyI σ1 x1 φ1 A nd =>
             r_n T hk mode nF nI nP L hil hip hpb x R ra t top1 cv caps vs tyI σ1 x1 φ1 A nd)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`ib_target_outside_inst` meets its contract (THE RESULT).** -/
-theorem ib_target_outside_inst_meets_text {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_outside_inst k)
-    (mode : ConLeche.CheckMode) (nF nI nP : Nat) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V)
-    (hfl : FoundLive T.V)
-    (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hft : (ConLecheX86.F2.Prove.F11.Leaf.famTeleXK T mode L nF).Meets 0 (Kraken.Labels.label! "ib_family_telescope"))
-    (hil : (ConLecheX86.F2.Prove.F11.Leaf.instLPXK T L nI).Meets 0 (Kraken.Labels.label! "inst_lparams"))
-    (hip : (InstPis.ipwEC T nP).Meets 0 (Kraken.Labels.label! "ib_inst_pis_with"))
-    (hpb : (@ConLecheX86.F2.Prove.F11.G0.piBindersC _ RState T.I).Meets 0 (Kraken.Labels.label! "ib_pi_binders"))
-    :
-    (outsideInstC T mode nF nI nP).Meets 0 (Kraken.Labels.label! "ib_target_outside_inst") :=
-  outsideInst_meets_code T (IbTargetOutsideInst.code_eq_text ▸ hk) mode nF nI nP L hfl hef hft hil hip hpb
 
 end ConLecheX86.F2.Prove.F11.G4T.OutsideInst

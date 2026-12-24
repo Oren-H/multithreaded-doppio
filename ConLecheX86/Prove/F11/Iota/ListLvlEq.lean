@@ -73,8 +73,4 @@ theorem ult_false {r q : BitVec 64} {i : Nat} (hr : r.toNat = i) (h : r.ult q = 
 
 variable [XHost] (T : TierI)
 
-omit [XHost] in
-theorem code_eq_text : IotaPartsRel.code ++ ListLvlEq.code ++ ListAnnEq.code =
-    ConLecheX86.Text.F11IotaRead1.fn.ib_iota_parts_rel := by rfl
-
 end ConLecheX86.Prove.F11.Iota.ListLvlEq

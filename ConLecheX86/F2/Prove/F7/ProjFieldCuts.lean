@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F7.ProjFieldModel
 import ConLecheX86.F2.Prove.F7.ProjFieldOf
+import ConLecheX86.F2.Prove.F7.Mask.MaskC
 
 open Kraken.X64
 
@@ -12,8 +13,6 @@ open ConLecheX86.F2.Prove.F7.DefeqC
 
 namespace ConLecheX86.F2.Prove.F7.ProjField
 open_if_ns ConLecheX86.Prove
-
-open ConLecheX86.F2.Prove.F7.ProjFieldOf (fieldOfC)
 
 /-! ## The pairs -/
 
@@ -83,6 +82,9 @@ inductive Cut (V : KView) where
   | argeq (q : Pf) (g : St V) (r a b p1 q1 u w : Nat)
   | fld (q : Pf) (g : St V) (f g0 : Nat)
   | one (q : Pf) (g : St V) (f : Nat) (wf : Option Handle)
+  | mask (q : Pf) (g : St V) (w : Nat)
+  | bit (q : Pf) (g : St V) (w : Nat) (r : List Nat)
+  | maskno (q : Pf) (g : St V) (w : Nat)
   | two (q : Pf) (g : St V) (w w' : Nat)
   | make (q : Pf) (g : St V) (i p1 q1 : Nat)
   | stuck (q : Pf) (g : St V)
@@ -95,7 +97,7 @@ inductive Cut (V : KView) where
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-- The model of the call. -/
-noncomputable abbrev Mdl (n : Nat) (x : KArgs V PA) : RM (Option Bool) := projFieldHF2 (K x.fe n x.e) x.fe x.a.d x.a.a x.a.b x.a.v
+noncomputable abbrev Mdl (n : Nat) (x : KArgs V PA) : RM (Option Bool) := projFieldHF2 (K x.fe n x.e) x.fe x.e x.a.d x.a.a x.a.b x.a.v
 
 /-- What stands before the frame. -/
 def Pre0 (n : Nat) (x : KArgs V PA) (t s : MachineData) : Prop :=
@@ -126,6 +128,9 @@ def Side (x : KArgs V PA) (top : Nat) (as : List Handle) (j c : Nat) : Prop :=
 def Cond (q : Pf) (ha hb : Nat) (as bs : List Handle) : Prop :=
   ha = hb ∧ as.length = bs.length ∧ q.m < as.length ∧ as.length ≤ q.m + 16
 
+/-- The two applications are closed. -/
+def Closed2 (x : KArgs V PA) : Prop := x.σ.store.lbr x.a.a = 0 ∧ x.σ.store.lbr x.a.b = 0
+
 /-- What stands in the frame. -/
 def PreF (n : Nat) (x : KArgs V PA) (t : MachineData) (q : Pf) (g : St V) (s : MachineData) : Prop :=
   s.regs.rsp.toBitVec.toNat + 216 = t.regs.rsp.toBitVec.toNat ∧ s.df = false ∧ Kept t s ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧
@@ -153,6 +158,8 @@ def optN : Option Handle → Nat
 /-- The pairs behind the first `r` that differ are counted in `c`. -/
 def Counted (as bs : List Handle) (m r c : Nat) : Prop := c + r ≤ as.length - m ∧ (c = 0 ↔ (as.drop m).drop r = (bs.drop m).drop r)
 
+def RowIn (y M : Nat) (r : List Nat) : Prop := y < 2 ^ 32 ∧ (∀ i, i < r.length → r.getD i 0 = y / 16 ^ i % 16) ∧ ∀ j ∈ r, j < M
+
 /-- The cut table of `proj_field`. -/
 noncomputable def cuts (n : Nat) (x : KArgs V PA) (ha hb : Nat) (as bs : List Handle) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (Cut V) where
   lab
@@ -166,6 +173,9 @@ noncomputable def cuts (n : Nat) (x : KArgs V PA) (ha hb : Nat) (as bs : List Ha
     | .argeq .. => "proj_field__arg_eq"
     | .fld .. => "proj_field__f"
     | .one .. => "proj_field__one"
+    | .mask .. => "proj_field__mask"
+    | .bit .. => "proj_field__bit"
+    | .maskno .. => "proj_field__mask_no"
     | .two .. => "proj_field__two"
     | .make .. => "proj_field__make"
     | .stuck .. => "proj_field__stuck"
@@ -187,11 +197,11 @@ noncomputable def cuts (n : Nat) (x : KArgs V PA) (ha hb : Nat) (as bs : List Ha
         s.regs.rax.toBitVec.toNat = a ∧ s.regs.r9.toBitVec.toNat = b ∧ s.regs.r10.toBitVec.toNat = j ∧
         Side V x x.a.a as j a ∧ Side V x x.a.b bs j b ∧ ∀ f1 a1, x.σ.store.viewE? a ≠ some (.app f1 a1)
     | .other => fun s => Pre0 V n x t s ∧ Mdl V K n x x.σ = .ok (none, x.σ)
-    | .args q g r a b => fun s => PreF V n x t q g s ∧ g.σ = x.σ ∧ Found V x q ∧ Cond q ha hb as bs ∧ 1 ≤ r ∧ q.m + r ≤ as.length ∧
+    | .args q g r a b => fun s => PreF V n x t q g s ∧ g.σ = x.σ ∧ Found V x q ∧ (Cond q ha hb as bs ∧ Closed2 V x) ∧ 1 ≤ r ∧ q.m + r ≤ as.length ∧
         s.regs.rbx.toBitVec.toNat = a ∧ s.regs.rbp.toBitVec.toNat = b ∧ s.regs.r10.toBitVec.toNat = r ∧
         Red.appArgsAccS x.σ.store a [] = some (as.take (q.m + r)) ∧ Red.appArgsAccS x.σ.store b [] = some (bs.take (q.m + r)) ∧
         Counted as bs q.m r s.regs.r13.toBitVec.toNat ∧ Pairs g.ps (as.drop q.m) (bs.drop q.m) r
-    | .argeq q g r a b p1 q1 u w => fun s => PreF V n x t q g s ∧ g.σ = x.σ ∧ Found V x q ∧ Cond q ha hb as bs ∧ q.m + r < as.length ∧
+    | .argeq q g r a b p1 q1 u w => fun s => PreF V n x t q g s ∧ g.σ = x.σ ∧ Found V x q ∧ (Cond q ha hb as bs ∧ Closed2 V x) ∧ q.m + r < as.length ∧
         s.regs.rbx.toBitVec.toNat = a ∧ s.regs.rbp.toBitVec.toNat = b ∧ s.regs.r10.toBitVec.toNat = r + 1 ∧
         s.regs.rax.toBitVec.toNat = u ∧ s.regs.rdx.toBitVec.toNat = w ∧ u < 2 ^ 32 ∧ w < 2 ^ 32 ∧
         x.σ.store.viewE? a = some (.app p1 u) ∧ x.σ.store.viewE? b = some (.app q1 w) ∧
@@ -200,11 +210,20 @@ noncomputable def cuts (n : Nat) (x : KArgs V PA) (ha hb : Nat) (as bs : List Ha
         Counted as bs q.m r s.regs.r13.toBitVec.toNat ∧ Pairs g.ps (as.drop q.m) (bs.drop q.m) (r + 1)
     | .fld q g f g0 => fun s => PreF V n x t q g s ∧ g.σ = x.σ ∧ Found V x q ∧ Cond q ha hb as bs ∧ Pairs g.ps (as.drop q.m) (bs.drop q.m) 0 ∧
         (g.cw = 0#64 ↔ as.drop q.m = bs.drop q.m) ∧ s.regs.rbx.toBitVec.toNat = f ∧ s.regs.rbp.toBitVec.toNat = g0 ∧ LiveE g.σ.store f ∧ LiveE g.σ.store g0 ∧
-        Mdl V K n x x.σ = headed (K x.fe n x.e) x.fe x.a.d f g0 q.sn q.i (as.drop q.m) (bs.drop q.m) x.σ
+        Mdl V K n x x.σ = headed (K x.fe n x.e) x.fe x.a.d x.e f g0 q.sn q.i (as.drop q.m) (bs.drop q.m) x.σ
     | .one q g f wf => fun s => PreF V n x t q g s ∧ Cond q ha hb as bs ∧ Pairs g.ps (as.drop q.m) (bs.drop q.m) 0 ∧
         (g.cw = 0#64 ↔ as.drop q.m = bs.drop q.m) ∧ s.regs.r13.toBitVec.toNat = optN wf ∧ (∀ w, wf = some w → LiveE g.σ.store w) ∧
-        Mdl V K n x x.σ = tail (K x.fe n x.e) x.fe x.a.d f f q.sn q.i (as.drop q.m) (bs.drop q.m) x.σ ∧
+        Mdl V K n x x.σ = tail (K x.fe n x.e) x.fe x.a.d x.e f f q.sn q.i (as.drop q.m) (bs.drop q.m) x.σ ∧
         projFieldOfHF2 (K x.fe n x.e) x.fe x.a.d f q.sn q.i x.σ = .ok (some wf, g.σ)
+    | .mask q g w => fun s => PreF V n x t q g s ∧ Cond q ha hb as bs ∧ Pairs g.ps (as.drop q.m) (bs.drop q.m) 0 ∧
+        s.regs.r13.toBitVec.toNat = w ∧ s.regs.rbx.toBitVec.toNat = w ∧ LiveE g.σ.store w ∧
+        Mdl V K n x x.σ = maskM (K x.fe n x.e) x.fe x.a.d x.e w ((as.drop q.m).zip (bs.drop q.m)) g.σ
+    | .bit q g w r => fun s => PreF V n x t q g s ∧ Cond q ha hb as bs ∧ Pairs g.ps (as.drop q.m) (bs.drop q.m) 0 ∧
+        s.regs.rbx.toBitVec.toNat = w ∧ LiveE g.σ.store w ∧ s.regs.rbp.toBitVec.toNat = r.length ∧ r.length ≤ 6 ∧ RowIn s.regs.r13.toBitVec.toNat (as.length - q.m) r ∧
+        Mdl V K n x x.σ = bitM (K x.fe n x.e) x.a.d w ((as.drop q.m).zip (bs.drop q.m)) r g.σ
+    | .maskno q g w => fun s => PreF V n x t q g s ∧ Cond q ha hb as bs ∧ Pairs g.ps (as.drop q.m) (bs.drop q.m) 0 ∧
+        s.regs.rbx.toBitVec.toNat = w ∧ LiveE g.σ.store w ∧
+        Mdl V K n x x.σ = twoM (K x.fe n x.e) x.a.d w w ((as.drop q.m).zip (bs.drop q.m)) g.σ
     | .two q g w w' => fun s => PreF V n x t q g s ∧ Cond q ha hb as bs ∧ Pairs g.ps (as.drop q.m) (bs.drop q.m) 0 ∧
         s.regs.r13.toBitVec.toNat = w ∧ s.regs.rbx.toBitVec.toNat = w' ∧ LiveE g.σ.store w ∧ LiveE g.σ.store w' ∧
         Mdl V K n x x.σ = twoM (K x.fe n x.e) x.a.d w w' ((as.drop q.m).zip (bs.drop q.m)) g.σ
@@ -225,7 +244,7 @@ noncomputable def cuts (n : Nat) (x : KArgs V PA) (ha hb : Nat) (as bs : List Ha
     | .ret q g v => fun s => PreF V n x t q g s ∧ g.ps.length = 16 ∧ Mdl V K n x x.σ = .ok (v, g.σ) ∧ s.regs.rax.toBitVec.toNat = obCode v
   mem
     | .entry | .peel .. | .value .. | .count .. | .heads .. | .other => fun s => Satisfies (Mem0 V x R ra s.regs.rsp.toBitVec)
-    | .args q g .. | .argeq q g .. | .fld q g .. | .one q g .. | .two q g .. | .make q g .. | .stuck q g | .ask q g _ | .askn q g _ | .yes q g | .old q g
+    | .args q g .. | .argeq q g .. | .fld q g .. | .one q g .. | .mask q g .. | .bit q g .. | .maskno q g .. | .two q g .. | .make q g .. | .stuck q g | .ask q g _ | .askn q g _ | .yes q g | .old q g
     | .ret q g _ => fun s => Satisfies (MemF V x R ra t g (as.length - q.m) s.regs.rsp.toBitVec)
   meas
     | .entry => fun _ => 2 ^ 36 + x.a.v + 1
@@ -235,8 +254,11 @@ noncomputable def cuts (n : Nat) (x : KArgs V PA) (ha hb : Nat) (as bs : List Ha
     | .heads .. => fun _ => 2 ^ 34
     | .args _ _ r _ _ => fun _ => 2 ^ 20 + 2 * r + 1
     | .argeq _ _ r .. => fun _ => 2 ^ 20 + 2 * r + 2
-    | .fld .. => fun _ => 2 ^ 19 + 2
-    | .one .. => fun _ => 2 ^ 19 + 1
+    | .fld .. => fun _ => 2 ^ 19 + 20
+    | .one .. => fun _ => 2 ^ 19 + 19
+    | .mask .. => fun _ => 2 ^ 19 + 18
+    | .bit _ _ _ r => fun _ => 2 ^ 19 + 2 + r.length
+    | .maskno .. => fun _ => 2 ^ 19 + 1
     | .two .. => fun _ => 2 ^ 19
     | .make q _ i _ _ => fun _ => 2 ^ 18 + (as.length - q.m - i)
     | .stuck .. => fun _ => 2 ^ 18
@@ -263,18 +285,6 @@ theorem below {lo r : BitVec 64} (k n : Nat) {c d : BitVec 64} (hc : c = r - Bit
   rw [memRegion_split_below (n := n) (by rw [e1]; omega), e3, e1, e2, show r.toNat - k - n = r.toNat - (k + n) by omega]
 
 omit [XHost] in
-/-- The frame's parts cut from the stack area below `r`. -/
-theorem frame216 {lo r : BitVec 64} (h : lo.toNat + 216 ≤ r.toNat) :
-    memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ (memRegion (r - 24#64) 8 ∗ (memRegion (r - 32#64) 8 ∗
-      (memRegion (r - 64#64) 32 ∗ (memRegion (r - 72#64) 8 ∗ (memRegion (r - 80#64) 8 ∗ (memRegion (r - 88#64) 8 ∗ (memRegion (r - 216#64) 128 ∗
-        memRegion lo ((r - 216#64).toNat - lo.toNat))))))))) := by
-  rw [below (lo := lo) (r := r) (c := r) 0 8 (d := r - 8#64) (by simp) rfl (by omega), below (lo := lo) (r := r) (c := r - 8#64) 8 8 (d := r - 16#64) rfl rfl (by omega),
-    below (lo := lo) (r := r) (c := r - 16#64) 16 8 (d := r - 24#64) rfl rfl (by omega), below (lo := lo) (r := r) (c := r - 24#64) 24 8 (d := r - 32#64) rfl rfl (by omega),
-    below (lo := lo) (r := r) (c := r - 32#64) 32 32 (d := r - 64#64) rfl rfl (by omega), below (lo := lo) (r := r) (c := r - 64#64) 64 8 (d := r - 72#64) rfl rfl (by omega),
-    below (lo := lo) (r := r) (c := r - 72#64) 72 8 (d := r - 80#64) rfl rfl (by omega), below (lo := lo) (r := r) (c := r - 80#64) 80 8 (d := r - 88#64) rfl rfl (by omega),
-    below (lo := lo) (r := r) (c := r - 88#64) 88 128 (d := r - 216#64) rfl rfl (by omega)]
-
-omit [XHost] in
 /-- An area of whole words is words of some contents. -/
 theorem region_words : ∀ (k : Nat) (a : BitVec 64), 8 * k ≤ 2 ^ 64 → memRegion a (8 * k) ⊢ ∃∗ ws : List (BitVec 64), ⌜ws.length = k⌝ ∗ (a ↦₆₄* ws)
   | 0, a, _ => by
@@ -297,25 +307,5 @@ omit [XHost] in
 theorem words_region (a : BitVec 64) (ws : List (BitVec 64)) : (a ↦₆₄* ws) ⊢ memRegion a (8 * ws.length) := by
   rw [pointsToWords64_eq_pointsToBytes, ← unpackL_length]
   exact pointsToBytes_memRegion a (unpackL ws)
-
-omit [XHost] in
-/-- The stack area below `b + 216` from the frame at `b`. -/
-theorem frame_back {x : KArgs V PA} {R : SepProp} {ra : Int64} {t : MachineData} {g : St V} {M : Nat} {b : BitVec 64} {mm : DataMem}
-    (hlo : x.lo.toNat ≤ b.toNat) (hb : b.toNat + 216 < 2 ^ 64) (hp : g.ps.length = 16) (hm : mm ⊨ MemF V x R ra t g M b) :
-    mm ⊨ memRegion (b + 216#64) 8 ∗ ((KCells V x.S x.B g.xi ∗ KnotWords x.S x.lim g.φ x.e ∗ emp ∗
-      memRegion x.lo ((b + 216#64).toNat - x.lo.toNat)) ∗ R) := by
-  have e : (b + 216#64).toNat = b.toNat + 216 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [frame216 (lo := x.lo) (r := b + 216#64) (by omega), show b + 216#64 - 8#64 = b + 208#64 by bv_omega,
-    show b + 216#64 - 16#64 = b + 200#64 by bv_omega, show b + 216#64 - 24#64 = b + 192#64 by bv_omega, show b + 216#64 - 32#64 = b + 184#64 by bv_omega,
-    show b + 216#64 - 64#64 = b + 152#64 by bv_omega, show b + 216#64 - 72#64 = b + 144#64 by bv_omega, show b + 216#64 - 80#64 = b + 136#64 by bv_omega,
-    show b + 216#64 - 88#64 = b + 128#64 by bv_omega, show b + 216#64 - 216#64 = b by bv_omega]
-  have hw := words_region b g.ps
-  rw [hp] at hw
-  refine Satisfies.mono ?_ hm
-  refine SepProp.entails_trans (sepConj_mono_left (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
-    (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
-      (sepConj_mono_right (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
-        (sepConj_mono (pointsTo64_memRegion _ _) hw)))))))))) ?_
-  xent
 
 end ConLecheX86.F2.Prove.F7.ProjField

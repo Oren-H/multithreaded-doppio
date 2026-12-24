@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5M
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5
@@ -14,7 +13,6 @@ import ConLecheX86.F2.Prove.F10.FrMainCC16
 import ConLecheX86.F2.Prove.F10.HoistSpecC16
 import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.F2.Model.Layout
-import ConLecheX86Text.F2
 import ConLecheX86.Compose.FrPost.FrMainBlockJ5M
 
 open Kraken.X64
@@ -57,12 +55,10 @@ theorem CMT_pre (room : ConLecheX86.Model.Parse.Room) (preB : List (BitVec 8)) (
     (HK : hoistV.Img → hoistV.Img → Prop) (mp : MapAt) :
     (CMT room preB D HK mp).pre = (CM room preB D mp).pre := rfl
 
-/-- **`fr_main`'s block at stage 5, indexed by `MapAt`**: `frMainBlockJ5`'s fields at the ghost `frxM a`, which is
-`xgJ5 a` at its own map (`frxM_ok`); `fm` at every map the layout chooses. -/
 def frMainBlockJ5MT {code ro : Program} (M : CallArgs → TopModel) (k0 k1 : Nat)
     {room : ConLecheX86.Model.Parse.Room} {preB : List (BitVec 8)} {D : Nat}
     (HK : hoistV.Img → hoistV.Img → Prop) (hpre : FrPreJ5Stmt)
-    (h2 : ∀ a, ElOK a → D + 16 ≤ (mapOf a).stackHi - 8 - W_STACK_LO)
+    (h2 : ∀ a, ElOK a → D + 16 ≤ (mapOf a).stackHi - 8 - W_STACK_LO - ConLecheX86.Hand.Prove.F0.MasksLayout.RD_LOW)
     (fm : ∀ mp : MapAt, (frMainCT (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT mp.M) (lineFc mp.M.cStrbuf) room
       hoistV preB HK).Meets (D + 16) (Kraken.Labels.label! "fr_main"))
     (hdup : textImage code ro k0 k1 ⊢ RoFix preB ∗ textImage code ro k0 k1)
@@ -88,9 +84,9 @@ def frMainBlockJ5MT {code ro : Program} (M : CallArgs → TopModel) (k0 k1 : Nat
       a.pb.size < 2 ^ 64 → SliceOk a.work a.wlen → a.b.size < 2 ^ 64 → a.pb.size < 2 ^ 64 →
       GrantAcc code ro k0 k1 a →
       (withArea (frMainCT (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (mapOf a)) (lineFc (mapOf a).cStrbuf) room
-        hoistV preB HK) (D + 16)).res (xgJ5 a, ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) e e' → ConLecheX86.Hand.Own.PinCells.PinsAt a →
+        hoistV preB HK) (D + 16)).res (xgJ5 a, ConLecheX86.F2.Compose.Bridge.StackMasks.loR a) e e' → ConLecheX86.Hand.Own.PinCells.PinsAt a →
       (withArea (frMainCT (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (mapOf a)) (lineFc (mapOf a).cStrbuf) room
-        hoistV preB HK) (D + 16)).post (xgJ5 a, ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) e e' ∗ FrFJ5 a ⊢
+        hoistV preB HK) (D + 16)).post (xgJ5 a, ConLecheX86.F2.Compose.Bridge.StackMasks.loR a) e e' ∗ FrFJ5 a ⊢
         FrontOut (M a).I a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
           (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) e ∗ anyHeap) :
     ConLecheX86.F2.Prove.F9.ClCheckJoin.FrSideJ code ro M k0 k1 where
@@ -104,18 +100,18 @@ def frMainBlockJ5MT {code ro : Program} (M : CallArgs → TopModel) (k0 k1 : Nat
     exact hpre (D + 16) a e (xgJ5 a) hb hok hw h14 h15 hsp
       (xgJ5_ok a).ids (xgJ5_ok a).wi (xgJ5_ok a).o (xgJ5_ok a).hi (xgJ5_ok a).i0 (xgJ5_ok a).pa (xgJ5_ok a).pl
       (xgJ5_ok a).c0 (xgJ5_ok a).d0 (xgJ5_ok a).bimg (xgJ5_ok a).bhs (xgJ5_ok a).bbt (xgJ5_ok a).bbf
-      (xgJ5_vi a) (xgJ5_ok a).tb (xgJ5_ok a).pb (xgJ5_ok a).inA (xgJ5_ok a).inB
+      (xgJ5_vi a) (xgJ5_ok a).tb (xgJ5_ok a).pb (xgJ5_ok a).inA (xgJ5_ok a).inB (xgJ5_ok a).sm
       hdup (hrc a) (hdeps a) (hfrro a)
   fr_args := by
     intro a e h14 h15 hsp hok hb hi hp hw hbs _
     rw [frxM_ok hok]
     exact ⟨hargs a e h14 h15 hsp hok hb hi hp hw hbs, by
-      rw [hsp]; exact ConLecheX86.F2.Compose.ValuesM.w287_fr_room a hb hok hw (h2 a hok)⟩
+      rw [hsp]; exact ConLecheX86.F2.Compose.ValuesM.part287_fr_room a hb hok hw (h2 a hok)⟩
   fr_acc := by
     intro a e h14 h15 hsp hok hb hw hg _
     rw [frxM_ok hok]
     exact ⟨hacc a e h14 h15 hsp hok hb hw hg, by
-      rw [hsp]; exact (ConLecheX86.F2.Prove.F9.ClCheck.ELM.stk a hb hok hw hg.2.2.2.1).1⟩
+      rw [hsp]; exact ConLecheX86.F2.Compose.Bridge.StackMasks.stackArea_loR hb hok hw rfl (ConLecheX86.F2.Prove.F9.ClCheck.ELM.stk a hb hok hw hg.2.2.2.1).1⟩
   fr_ends := fun _ _ _ _ h => h
   fr_post := by
     intro a e e' h14 h15 hsp hok hb hi hp hw hbs hpbs hg hres hPA

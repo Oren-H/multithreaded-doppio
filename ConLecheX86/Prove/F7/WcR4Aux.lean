@@ -97,20 +97,6 @@ theorem lam_kids_live {st : Store} (hwf : st.WF) {h ty b : Nat} (hv : st.viewE? 
   obtain ⟨et, eb, ht, hb, -⟩ := ConLecheX86.Link.opt2_eq_some.1 hE
   exact ⟨live_of_decode (by rw [ht]; rfl), live_of_decode (by rw [hb]; rfl)⟩
 
-/-- The byte test `cmpb $c` taken: the tag is `c`. -/
-theorem tag8_eq {w : BitVec 64} {v : NodeE} (ht : fld w 0 8 = tagOf (.e v)) {c : Nat} (hc : c < 256)
-    (h : BitVec.setWidth 8 w = BitVec.ofNat 8 c) : tagOf (.e v) = c := by
-  rw [← ht, ← ConLecheX86.Prove.F5.Spine.tag_byte, h, BitVec.toNat_ofNat]; omega
-
-/-- The byte test `cmpb $c` not taken: the tag is not `c`. -/
-theorem tag8_ne {w : BitVec 64} {v : NodeE} (ht : fld w 0 8 = tagOf (.e v)) {c : Nat} (hc : c < 256)
-    (h : (BitVec.setWidth 8 w == BitVec.ofNat 8 c) = false) : tagOf (.e v) ≠ c := by
-  intro he
-  have : BitVec.setWidth 8 w = BitVec.ofNat 8 c := by
-    apply BitVec.eq_of_toNat_eq
-    rw [ConLecheX86.Prove.F5.Spine.tag_byte, ht, he, BitVec.toNat_ofNat]; omega
-  rw [this] at h; simp at h
-
 theorem lam_of_tag {v : NodeE} (h : tagOf (.e v) = 6) : ∃ ty b, v = .lam ty b := by
   cases v <;> simp [tagOf] at h ⊢
 

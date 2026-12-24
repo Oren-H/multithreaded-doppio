@@ -19,7 +19,6 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Gen.OpenIf
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -44,69 +43,6 @@ theorem setWidth32_shr_eq_extract (w : BitVec 64) :
     BitVec.setWidth 32 (w >>> 32) = w.extractLsb' 32 32 := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.extractLsb'_toNat, BitVec.toNat_ushiftRight]
-
-/-- **A 64-bit read-only cell is its two 32-bit halves** — the read-only twin of the rule library's
-`X86WP.Heap.pointsTo64_halves`; the same proof, with
-`pointsTo32RO_eq` / `pointsToBytesRO_append` in place of the writable ones. -/
-theorem pointsTo64RO_halves (a v : BitVec 64) :
-    (a ↦₆₄ᵣ v) = ((a ↦₃₂ᵣ v.extractLsb' 0 32) ∗ ((a + 4#64) ↦₃₂ᵣ v.extractLsb' 32 32)) := by
-  rw [pointsTo64RO_eq, pointsTo32RO_eq, pointsTo32RO_eq]
-  have e := pointsToBytesRO_append a
-    [(v.extractLsb' 0 32).extractLsb' 0 8, (v.extractLsb' 0 32).extractLsb' 8 8,
-      (v.extractLsb' 0 32).extractLsb' 16 8, (v.extractLsb' 0 32).extractLsb' 24 8]
-    [(v.extractLsb' 32 32).extractLsb' 0 8, (v.extractLsb' 32 32).extractLsb' 8 8,
-      (v.extractLsb' 32 32).extractLsb' 16 8, (v.extractLsb' 32 32).extractLsb' 24 8]
-  simp only [List.length_cons, List.length_nil, List.cons_append, List.nil_append] at e
-  rw [show a + BitVec.ofNat 64 (0 + 1 + 1 + 1 + 1) = a + 4#64 by rfl] at e
-  rw [← e]
-  congr 1
-  simp only [List.cons.injEq, and_true]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-  · apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-    omega
-
-theorem wordsRO_cell (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hj : j < ws.length) :
-    (X86WP.Heap.pointsToWords64RO a ws) =
-      ((X86WP.Heap.pointsToWords64RO a (ws.take j)) ∗
-        ((a + BitVec.ofNat 64 (8 * j)) ↦₆₄ᵣ (ws.getD j 0#64)) ∗
-        (X86WP.Heap.pointsToWords64RO (a + BitVec.ofNat 64 (8 * (j + 1))) (ws.drop (j + 1)))) := by
-  have e8 : 8 * j + 8 = 8 * (j + 1) := by omega
-  have e : a + BitVec.ofNat 64 (8 * j) + 8#64 = a + BitVec.ofNat 64 (8 * (j + 1)) := by
-    rw [show (8#64 : BitVec 64) = BitVec.ofNat 64 8 from rfl, AuxFire151.addr_norm, e8]
-  rw [ConLecheX86.WordArrays.wordsRO_split a ws j hj, ConLecheX86.WordArrays.ofNat_mul8, e]
-
-/-- Four parts, the second brought to the front. -/
-private theorem perm4_lo (A B C D : SepProp) : (A ∗ ((B ∗ C) ∗ D)) = (B ∗ (A ∗ (C ∗ D))) := by
-  rw [sepConj_assoc, sepConj_left_comm A B (C ∗ D)]
-
-/-- Four parts, the third brought to the front. -/
-private theorem perm4_hi (A B C D : SepProp) : (A ∗ ((B ∗ C) ∗ D)) = (C ∗ (A ∗ (B ∗ D))) := by
-  rw [sepConj_assoc, sepConj_left_comm B C D, sepConj_left_comm A C (B ∗ D)]
-
-/-- **One u32 of a read-only word list, as an equation**: the 32-bit cell at `a + 4 i`, whose value is the
-list's `u32At ws i`, beside a remainder. The remainder is existential: both users of this lemma
-(`ro_u32_take`, `ro_u32_give`) only need that one exists. -/
-theorem wordsRO_u32_split (a : BitVec 64) (ws : List (BitVec 64)) (i : Nat) (hi : i / 2 < ws.length) :
-    ∃ Rest : SepProp, (X86WP.Heap.pointsToWords64RO a ws) =
-      ((a + BitVec.ofNat 64 (4 * i)) ↦₃₂ᵣ u32At ws i) ∗ Rest := by
-  have hw := wordsRO_cell a ws (i / 2) hi
-  rw [pointsTo64RO_halves] at hw
-  rcases Nat.mod_two_eq_zero_or_one i with h2 | h2
-  ·
-    have en : 8 * (i / 2) = 4 * i := by omega
-    have ev : (ws.getD (i / 2) 0#64).extractLsb' 0 32 = u32At ws i := by
-      rw [← setWidth32_eq_extract]; simp only [u32At, h2, ↓reduceIte]
-    rw [perm4_lo, en, ev] at hw
-    exact ⟨_, hw⟩
-  ·
-    have en : 8 * (i / 2) + 4 = 4 * i := by omega
-    have ea : a + BitVec.ofNat 64 (8 * (i / 2)) + 4#64 = a + BitVec.ofNat 64 (4 * i) := by
-      rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, AuxFire151.addr_norm, en]
-    have ev : (ws.getD (i / 2) 0#64).extractLsb' 32 32 = u32At ws i := by
-      rw [← setWidth32_shr_eq_extract]; simp only [u32At, h2, Nat.one_ne_zero, ↓reduceIte]
-    rw [perm4_hi, ea, ev] at hw
-    exact ⟨_, hw⟩
 
 section Monad
 

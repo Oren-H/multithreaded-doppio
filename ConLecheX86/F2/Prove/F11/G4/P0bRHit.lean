@@ -39,6 +39,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.Store.WordRd
+import ConLecheX86.F2.Prove.Store.RoRd
 
 open Kraken.X64
 
@@ -52,13 +54,13 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 namespace ConLecheX86.F2.Prove.F11.G4.P0bRHit
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4
 
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
+open ConLecheX86.Prove.F11.G4.P0b
+open ConLecheX86.Prove.F11.G4.P0b
 open ConLecheX86.F2.Prove.F11.G4.P0b ConLecheX86.F2.Prove.F11.G4.P0bCuts
-open ConLecheX86.Prove.F11.G4.P0bCuts hiding CCut CDone CFrame CG CallsRegs Cp1Regs Cp2Regs DomRegs GCut GDone GFrame GG GHit GState HitRegs LamsRegs PvRegs RofRegs callsMeas callsRm ccuts clCode clCode_of clM clMem clR closeLamsGo_eq cpRm domRest domRest_done domRest_step domRest_step' domRest_zero domsGo domsGo_length gMem gSlots gcuts grFromCalls grFromPV grM grTail lamsFold lamsFold_snoc lamsFold_take_succ nF pvF pvRm rP rofRm
-open ConLecheX86.Prove.F11.G4.P0bCuts hiding CCut CDone CFrame CG CallsRegs Cp1Regs Cp2Regs DomRegs GCut GDone GFrame GG GHit GState HitRegs LamsRegs PvRegs RofRegs callsMeas callsRm ccuts clCode clCode_of clM clMem clR closeLamsGo_eq cpRm domRest domRest_done domRest_step domRest_step' domRest_zero domsGo domsGo_length gMem gSlots gcuts grFromCalls grFromPV grM grTail lamsFold lamsFold_snoc lamsFold_take_succ nF pvF pvRm rP rofRm
+open ConLecheX86.Prove.F11.G4.P0bCuts hiding clCode clM clR gSlots grM nF rP
+open ConLecheX86.Prove.F11.G4.P0bCuts hiding clCode clM clR gSlots grM nF rP
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4
-open ConLecheX86.F2.Prove.F11.G4.P0bCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P0bCode (code)
 open ConLecheX86.Prove.F11.G4T.MinorSlot (slotArrRO slotCellsRO slotCellsRO_eq SlotCellsRO slotKind slotM slotA
   slotB SlotFits RdFits)
 
@@ -604,6 +606,22 @@ local macro "hitn_tail" : tactic => `(tactic| (
       (xc_fold_split T nd a cw j hbx hbp hr9 hjr ⟨hgok, hrdG, hslots, hfits, hrdRD, hrdSA⟩ ⟨hcct, hrdx, hrdk⟩)))))
   · omega))
 
+/-- `movl c(%a), r` inside a read-only word list: half of word `j`. -/
+theorem ro_rd32 {P F : SepProp} {a : BitVec 64} {ws : List (BitVec 64)} (c : Nat) {j sh : Nat}
+    (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F) (hj : c / 8 = j) (hs : 8 * (c % 8) = sh) (hc : c % 8 + 4 ≤ 8) (hb : j < ws.length)
+    (hc2 : c < 2 ^ 64) : MemRd (Satisfies P) (a + BitVec.ofNat 64 c) .W32 ((ws.getD j 0#64 >>> sh).setWidth 32) := by
+  subst hj hs
+  exact MemRd.of_words64RO_in_at (w := .W32) h
+    (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hc2) hc hb
+
+open ConLecheX86.F2.Prove.F11.G4.P0bCode in
+theorem hitd_at {k : Nat} (hk : XInfixAt codeF k) :
+    XInfixAt g3 (k + c0.length + c1.length + c2.length + c3.length + c4.length + g0.length + g1.length + g2.length) := by
+  have h : XInfixAt g3 (k + (c0 ++ c1 ++ c2 ++ c3 ++ c4).length + g0.length + g1.length + g2.length) :=
+    X86WP.infix_append_left (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right
+      (X86WP.infix_append_right (show XInfixAt codeF k from hk)))))
+  simpa only [List.length_append, Nat.add_assoc] using h
+
 /-- The words of the 15 locals at `pv` read back (`lw.set` at other indices skipped). -/
 local macro "gdsimp" : tactic => `(tactic| simp (disch := first | decide | omega |
   (simp only [List.length_set]; omega)) only [gd_ne, gd_eq])
@@ -651,11 +669,13 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   have hrdx' : RdOK s.regs.rbp.toBitVec 24 := hbp ▸ hrdx
   by_cases hj : j = (gSlots T a).length
   ·
-    xrun hk
+    xstep 3
+    rotate_left 1
     · rename_i hne
       exfalso
       exact (beq_eq_false_iff_ne.1 hne) (BitVec.eq_of_toNat_eq (by omega))
-    · xend
+    · xrun hk
+      xend
       refine ret_none T nd a R ra t s _ lw t.regs.rbx.toBitVec t.regs.rbp.toBitVec t.regs.r12.toBitVec
         t.regs.r13.toBitVec a.σ a.x a.φ a.rt htsp (hlo152 T nd a t s0 hs0 hargs) hlwl ?_ hdf
         ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept rfl ⟨cgr_none T a (fun j' hj' => hnohit j' (by omega)) a.σ, hrep,
@@ -680,12 +700,19 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       show a.a.g.slots.length < 2 ^ 32; rw [← hslots]; exact hfits.2.1
     have hgwl : a.a.q.gw.length = 8 := hgok.len
     have hcwl : cw.length = 3 := hcct.len
-    xrun hk stops ["ib_class_gen_rule__none"]
+    refine FixRun.wpS_rdU (MemRd.of_pts32RO (a := s.regs.r9.toBitVec) (by xent)) fun hR0 => ?_
+    refine FixRun.wpS_rdU (MemRd.of_pts32RO (a := s.regs.r9.toBitVec + 12#64) (by xent)) fun hR12 => ?_
+    refine FixRun.wpS_rdU (MemRd.of_pts32RO (a := s.regs.r9.toBitVec + 8#64) (by xent)) fun hR8 => ?_
+    have hA12 : RdOK (s.regs.r9.toBitVec + 12#64) 4 := hr9r.sub 12 4 (by decide)
+    have hA8 : RdOK (s.regs.r9.toBitVec + 8#64) 4 := hr9r.sub 8 4 (by decide)
+    xrun hk stops ["ib_class_gen_rule__none", "ib_class_gen_rule__hitd"]
+    all_goals clear hR0 hR12 hR8 hA12 hA8
     ·
       rename_i heq
       exfalso; apply hj
       have := congrArg BitVec.toNat heq
       omega
+    rotate_left
     ·
       rename_i hk1
       have hno := hitn_kind (c := a.a.c) (C := a.a.x.cv.name) hk1
@@ -696,6 +723,7 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       have hno := hitn_b (C := a.a.x.cv.name) hfit hr8 hb
       rw [← hgd] at hno
       hitn_tail
+    rotate_left
     ·
       rename_i hne hk1 hb ha
       have hhit : hitP a.a.c a.a.x.cv.name ((gSlots T a).getD j default) = true := by
@@ -716,6 +744,21 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       have hS' : s.regs.r14.toBitVec = a.S := by rw [h14]; exact hS
       have hB' : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
       have hcl : P2.CctLive a.σ.store a.a.x := hgr.2.2.2.2.2.2.2.2.2.2.1
+      refine X86WP.Loop.exit_goto_at (hitd_at hk) (X86WP.Loop.label_head (hitd_at hk) rfl) rfl ?_
+      xstep 1
+      refine wpS_mov (OpRdM.of_rm RdM.reg64) (WrM.mem AddrEq.base_disp
+        (RoRd.wr_64 (a := s.regs.rsp.toBitVec) (ws := lw) (i := 1) (c := 8) (by xent) rfl (by omega))
+        (hsw.sub 8 8 (by decide))) ?_
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+        (ro_rd32 (a := s.regs.rbp.toBitVec) (ws := cw) 4 (j := 0) (sh := 32) (by xent) rfl rfl (by decide)
+          (by rw [hcwl]; decide) (by decide)) (hrdx'.sub 4 4 (by decide)))) WrM.reg32 ?_
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+        (ro_rd32 (a := s.regs.rbp.toBitVec) (ws := cw) 8 (j := 1) (sh := 0) (by xent) rfl rfl (by decide)
+          (by rw [hcwl]; decide) (by decide)) (hrdx'.sub 8 4 (by decide)))) WrM.reg32 ?_
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+        (ro_rd32 (a := s.regs.rbx.toBitVec) (ws := a.a.q.gw) 52 (j := 6) (sh := 32) (by xent) rfl rfl (by decide)
+          (by rw [hgwl]; decide) (by decide)) (hrdG'.sub 52 4 (by decide)))) WrM.reg32 ?_
+      xnorm
       xcallI hop with (⟨a.S, a.B, a.fe, a.x, a.σ, a.φ, a.lo, a.lim, a.rb, a.rt, a.rl,
           ⟨nF T a, a.a.x.tyD, rP T a⟩⟩ : IArgs T OpA) (frame := F1)
       case hmem => delta IAt; dsimp only; xent
@@ -753,12 +796,14 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           delta IAt; dsimp only
           have hM1p := And.intro hM1 True.intro
           clear hM1
-          xrun hk
+          xstep 2
+          rotate_left 1
           · rename_i hnz
             exfalso
             have h0 : s1.regs.rax.toBitVec.toNat = 0 := hres1
             exact (beq_eq_false_iff_ne.1 hnz) (BitVec.eq_of_toNat_eq (by rw [h0]; rfl))
-          · xend
+          · xrun hk
+            xend
             refine ret_none_o T nd a R ra t s _ (lw.set 1 s.regs.rcx.toBitVec) t.regs.rbx.toBitVec
               t.regs.rbp.toBitVec t.regs.r12.toBitVec t.regs.r13.toBitVec σ1 x1 φ1 rt1 _
               (xc_fold_split T nd a cw j hbx hbp hr9 hjr ⟨hgok, hrdG, hslots, hfits, hrdRD, hrdSA⟩ ⟨hcct, hrdx, hrdk⟩)
@@ -805,8 +850,20 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
             cases v with
             | none => exact SepProp.NoRO.pure _
             | some ds => exact (SepProp.NoRO.pure _).sepConj ((words32_noRO _ _).sepConj (SepProp.NoRO.memRegion _ _))
-          xrun hk
+          xstep 2
+          rotate_left 1
           ·
+            refine wpS_mov (OpRdM.of_rm RdM.reg64) (WrM.mem AddrEq.base_disp
+              (RoRd.wr_64 (a := s.regs.rsp.toBitVec) (i := 2) (c := 16) (by xent) rfl
+                (by rw [List.length_set]; omega)) (hsw.sub 16 8 (by decide))) ?_
+            xstep 1
+            refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+              (ro_rd32 (a := s.regs.rbp.toBitVec) (ws := cw) 4 (j := 0) (sh := 32) (by xent) rfl rfl (by decide)
+                (by rw [hcwl]; decide) (by decide)) (hrdx'.sub 4 4 (by decide)))) WrM.reg32 ?_
+            refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+              (ro_rd32 (a := s.regs.rbp.toBitVec) (ws := cw) 12 (j := 1) (sh := 32) (by xent) rfl rfl (by decide)
+                (by rw [hcwl]; decide) (by decide)) (hrdx'.sub 12 4 (by decide)))) WrM.reg32 ?_
+            xnorm
             xcallIL hout hpd with (⟨a.S, a.B, a.fe, x1, σ1, φ1, a.lo, a.lim, a.rb, rt1, a.rl,
                 ⟨s1.regs.rdx.toBitVec, fvs, a.a.x.tyN⟩⟩ : IArgs T G4T.ACallees.PdArgs)
               (IbList s1.regs.rdx.toBitVec (fvs.map (BitVec.ofNat 32)))
@@ -869,7 +926,8 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
                 rw [pure_sepConj_of_true he, he]
                 have hM2p := And.intro hM2' True.intro
                 clear hM2'
-                xrun hk
+                xstep 2
+                rotate_left 1
                 · exfalso
                   have h0 : s2.regs.rax.toBitVec = 0#64 := hr2.1
                   first
@@ -878,7 +936,8 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
                     | exact hit_z_ne h0 (by assumption)
                     | (rename_i hz hz'; first | (simp [h0] at hz; done) | (simp [h0] at hz'; done))
                     | (trace_state; fail "hit none: the fall-through condition was not found")
-                · xend
+                · xrun hk
+                  xend
                   refine ret_none_o T nd a R ra t s _ ((lw.set 1 s.regs.rcx.toBitVec).set 2 s1.regs.rdx.toBitVec)
                     t.regs.rbx.toBitVec t.regs.rbp.toBitVec t.regs.r12.toBitVec t.regs.r13.toBitVec σ2 x2 φ2 rt1 _
                     (xc_fold_split T nd a cw j hbx hbp hr9 hjr ⟨hgok, hrdG, hslots, hfits, hrdRD, hrdSA⟩
@@ -934,8 +993,16 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
                   refine RdOK.within_wr hra.2.2.2 ?_
                   rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; omega)]
                   omega
-                xrun hk
+                xstep 2
+                rotate_left 1
                 ·
+                  refine wpS_mov (OpRdM.of_rm RdM.reg64) (WrM.mem AddrEq.base_disp
+                    (RoRd.wr_64 (a := s.regs.rsp.toBitVec) (i := 3) (c := 24) (by xent) rfl
+                      (by simp only [List.length_set]; omega)) (hsw.sub 24 8 (by decide))) ?_
+                  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+                    (ro_rd32 (a := s.regs.rbx.toBitVec) (ws := a.a.q.gw) 52 (j := 6) (sh := 32) (by xent) rfl rfl (by decide)
+                      (by rw [hgwl]; decide) (by decide)) (hrdG'.sub 52 4 (by decide)))) WrM.reg32 ?_
+                  xrun hk
                   xcallRe hal with (⟨a.rb, rt2, a.rl⟩ : AllocArgs)
                   case room => exact s.regs.rsp.toBitVec.toNat - a.lo.toNat
                   case hroom => omega
@@ -976,6 +1043,13 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
                     simp only [sepExists_sepConj_left, sepExists_sepConj_right]
                     refine wpS_sat_ex (entails_refl _) fun ⟨w32, hw32l⟩ => ?_
                     dsimp only
+                    refine wpS_mov (OpRdM.of_rm RdM.reg64) (WrM.mem AddrEq.base_disp
+                      (RoRd.wr_64 (a := s.regs.rsp.toBitVec) (i := 4) (c := 32) (by xent) rfl
+                        (by simp only [List.length_set]; omega)) (hsw.sub 32 8 (by decide))) ?_
+                    refine wpS_mov OpRdM.imm (WrM.mem AddrEq.base_disp
+                      (RoRd.wr_64 (a := s.regs.rsp.toBitVec) (i := 7) (c := 56) (by xent) rfl
+                        (by simp only [List.length_set]; omega)) (hsw.sub 56 8 (by decide))) ?_
+                    xnorm
                     xrun hk
                     have hrl8 := hroom2'.al_lim
                     have hrt8 := hroom2'.al_top
@@ -1018,13 +1092,13 @@ theorem gr_hit {k : Nat} (hk : XInfixAt code k) (nd : Nat)
                     · show 2 ^ 100 + rP T a - 0 < 2 ^ 101 + (gSlots T a).length - j
                       omega
                 ·
-                  rename_i hz _
+                  rename_i hz
                   exfalso
                   first
                     | (rw [hrax2] at hz; exact absurd hz (by decide))
                     | simp [hrax2] at hz
           ·
-            rename_i hz _
+            rename_i hz
             exfalso
             obtain ⟨v, hv⟩ := hrl.node
             have h1 := (handle_bounds hwf1 hv).1

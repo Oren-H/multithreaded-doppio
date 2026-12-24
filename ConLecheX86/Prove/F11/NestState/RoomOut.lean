@@ -23,10 +23,6 @@ behind the frame's span: the chain of callees' spans, with no own block between 
 theorem nsOutR_def (C : BitVec 64) (ns' : NestState) (rt rt' : BitVec 64) :
     nsOutR C ns' rt rt' = (NsCells C ns' ∗ RoomBytes rt (rt'.toNat - rt.toNat)) := rfl
 
-theorem nsOutR_nsOut (C : BitVec 64) (ns' : NestState) (rt rt' : BitVec 64) :
-    nsOutR C ns' rt rt' ⊢ nsOut C ns' :=
-  sepConj_mono_right (entails_anyHeap _)
-
 omit [XHost] in
 /-- The end of the span `[a, b)` as an address. -/
 theorem span_end {a b : BitVec 64} (h : a.toNat ≤ b.toNat) : a + BitVec.ofNat 64 (b.toNat - a.toNat) = b := by
@@ -62,19 +58,5 @@ theorem nsOutR_join_left {C : BitVec 64} {ns : NestState} {rt r1 r2 : BitVec 64}
   unfold nsOutR
   rw [sepConj_left_comm]
   exact sepConj_mono_right (roomSpan_join h1 h2)
-
-/-- A callee's out at `[r1, r2)` before the function's own bytes `[r2, r3)`. -/
-theorem nsOutR_join_right {C : BitVec 64} {ns : NestState} {r1 r2 r3 : BitVec 64} (h1 : r1.toNat ≤ r2.toNat)
-    (h2 : r2.toNat ≤ r3.toNat) :
-    nsOutR C ns r1 r2 ∗ RoomBytes r2 (r3.toNat - r2.toNat) ⊢ nsOutR C ns r1 r3 := by
-  unfold nsOutR
-  rw [sepConj_assoc]
-  exact sepConj_mono_right (roomSpan_join h1 h2)
-
-/-- A call that adds nothing to the room. -/
-theorem nsOutR_empty (C : BitVec 64) (ns : NestState) (rt : BitVec 64) : NsCells C ns ⊢ nsOutR C ns rt rt := by
-  unfold nsOutR
-  rw [Nat.sub_self, roomBytes_zero, sepConj_emp]
-  exact entails_refl _
 
 end ConLecheX86.Prove.F11.Nest

@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F1.PsLines3Wrap
 import ConLecheX86.F2.Prove.F1.PsLines3Short
+import ConLecheX86.F2.Prove.F1.PsLines3ExitZ
 
 open Kraken.X64
 
@@ -46,6 +47,19 @@ theorem lp_open {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64}
   rw [sepConj_assoc, pure_sepConj] at h2
   exact ⟨w, v, h2.1, by rw [e]; exact ⟨m1, h2.2, h1⟩⟩
 
+omit [XHost] in
+/-- The compare with the arena's top: the line before is its last node. -/
+theorem top_of_cmp {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {r : BitVec 64} {e : BitVec 32} (h : r = e.setWidth 64) (hc : r + 3#64 = BitVec.ofNat 64 img.top) :
+    r.toNat + 3 = img.top := by
+  have h1 := hok.top
+  have h2 := hok.wf2.top_le
+  have h3 := hok.wf2.cap_le
+  have h4 := e.isLt
+  have h5 := congrArg BitVec.toNat hc
+  rw [h] at h5 ⊢
+  simp only [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h5 ⊢
+  omega
+
 theorem lpAt_zero {x : LsArgs V (withTab W)} {j : Nat} {b : BitVec 64} (h : b = x.base + BitVec.ofNat 64 (off x.ls j)) : b = lpAt x j 0 := h
 
 inductive RICut where
@@ -58,7 +72,7 @@ inductive RICut where
   | zgo (g : Rd) (w : BitVec 32) (v : BitVec 64)
 
 /-- The cuts of the way in. -/
-def ricuts (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
+def ricuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
     (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) : Cuts RICut where
   lab
     | .re .. => "ps_lines__app_re"
@@ -78,14 +92,15 @@ def ricuts (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (roo
     | .go .. | .zgo .. => fun _ => 1
 
 section
-variable {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat)
+variable {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (room : Room) (dc : Nat)
   (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) {T : MachineState → Prop}
 include hk
 
 set_option maxHeartbeats 4000000 in
-/-- The rest of the line's head, room for ten lines, the map and its count. -/
+/-- The rest of the line's head, the arena's top behind the line before, room for ten lines, the map and its count. -/
 theorem ri_go (g : Rd) (n : Nat) (hgen : GenH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T)
-    (hx : 6 ≤ n → n ≤ 8 → ∀ g c0 s, (xcuts LG room dc x R ra t n).P (.on j p q g c0) s → Runs (Kraken.Labels.label! "ps_lines__x_on") s T)
+    (hon : OnH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T)
+    (hx : 6 ≤ n → n ≤ 8 → ∀ g c0 t0 s, (xcuts LG room dc x R ra t n).P (.on j p q g c0 t0) s → Runs (Kraken.Labels.label! "ps_lines__x_on") s T)
     (hn : 6 ≤ n → n ≤ 8 → ∀ g s, (xcuts LG room dc x R ra t n).P (.noroom j p q g) s → Runs (Kraken.Labels.label! "ps_lines__x_noroom") s T) :
     (ricuts LG room dc x R ra t j p q).Region (fun st => Runs st.pc st.data T) (.go g n) := by
   xenter hk
@@ -110,33 +125,39 @@ theorem ri_go (g : Rd) (n : Nat) (hgen : GenH LG room dc x (LpInv t.regs.r14.toB
     win_cmp (w := .W64) (n := 8) (by omega) rfl rfl h (by decide)
   have hF0 : Win (bytesU x.L) (off x.ls j + kApp6.length) (kApp0.drop 6) → Ln LG room dc x t j p q g kApp0 s := fun h =>
     hF.app h (by decide)
+  have htop := top_of_cmp hok.1.st hr11.2
   clear hacc
-  simp only [LoopMem, PCells, IdCells, toW] at r0 ⊢
+  simp only [LoopMem, PCells, IdCells, toW, StoreCells2] at r0 ⊢
   rw [← h14, ← h15] at r0 ⊢
-  xrun hk stops ["ps_lines__gen", "ps_lines__x_on", "ps_lines__x_noroom"]
+  xrun hk stops ["ps_lines__gen", "ps_lines__app_on", "ps_lines__x_on", "ps_lines__x_noroom"]
   · refine exit_end fun m hm => hgen g _ (hF.same).regs (lp_mem h6 h8 ?_)
-    simp only [LoopMem, PCells, IdCells, toW]
+    simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
     rw [← h14, ← h15]; exact hm
   ·
-    rename_i hc _
-    refine exit_end fun m hm => hn h6 h8 { g with cnt := g.cnt - 10#64 } _ ⟨⟨⟨hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, hF.regs.2.2.1,
+    refine exit_end fun m hm => hon g _ hF.same (lp_mem h6 h8 ?_)
+    simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
+    rw [← h14, ← h15]; exact hm
+  ·
+    rename_i hc _ _
+    refine exit_end fun m hm => hn h6 h8 { g with cnt := g.cnt - 20#64 } _ ⟨⟨⟨hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, hF.regs.2.2.1,
       hF.regs.2.2.2⟩, hF.lt, (hF0 (wB hc)).win, hF.r10⟩, ?_⟩
-    simp only [xcuts, LoopMem, PCells, IdCells, toW, rdCells_loc]
+    simp only [xcuts, LoopMem, PCells, IdCells, toW, StoreCells2, rdCells_loc]
     rw [← h14, ← h15]; xsep hm
-  · rename_i hc c2
-    have h10 : 10 ≤ g.cnt.toInt := by
-      have h : ¬ g.cnt.toInt < (10#64 : BitVec 64).toInt := by
+  · rename_i hc c1 c2
+    have h20 : 20 ≤ g.cnt.toInt := by
+      have h : ¬ g.cnt.toInt < (20#64 : BitVec 64).toInt := by
         intro hc; rw [BitVec.slt_iff_toInt_lt.2 hc] at c2; exact Bool.noConfusion c2
-      rw [show (10#64 : BitVec 64).toInt = 10 from rfl] at h; omega
-    refine exit_end fun m hm => hx h6 h8 { g with cnt := g.cnt - 10#64 } q.ids.ne _ ⟨LpSt.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hF.lt
-      (hF0 (wB hc)).win (lpAt_zero hbx) rfl (congrArg (BitVec.ofNat 64) hsz) hF.r10 ⟨hpos, hr11.2⟩ hlive hdue hdue9 hF.cnt h10, ?_⟩
-    simp only [xcuts, LoopMem, PCells, IdCells, toW, rdCells_loc]
+      rw [show (20#64 : BitVec 64).toInt = 20 from rfl] at h; omega
+    refine exit_end fun m hm => hx h6 h8 { g with cnt := g.cnt - 20#64 } q.ids.ne q.img.top _ ⟨LpStW.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hF.lt
+      (hF0 (wB hc)).win (lpAt_zero hbx) rfl (congrArg (BitVec.ofNat 64) hsz) hF.r10 ⟨hpos, hr11.2⟩ (htop c1) hlive hdue hdue9 hF.cnt h20, ?_⟩
+    simp only [xcuts, LoopMem, PCells, IdCells, toW, StoreCells2, rdCells_loc]
     rw [← h14, ← h15]; xsep hm
 
 set_option maxHeartbeats 4000000 in
 /-- The same at nine digits. -/
 theorem ri_zgo (g : Rd) (w : BitVec 32) (v : BitVec 64) (hgen : GenH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T)
-    (hx : LpSet w v → ∀ g c0 s, (zcuts LG room dc x R ra t w v).P (.on j p q g c0) s → Runs (Kraken.Labels.label! "ps_lines__z_on") s T)
+    (hon : OnH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T)
+    (hx : LpSet w v → ∀ g c0 t0 s, (zcuts LG room dc x R ra t w v).P (.on j p q g c0 t0) s → Runs (Kraken.Labels.label! "ps_lines__z_on") s T)
     (hn : LpSet w v → ∀ g s, (zcuts LG room dc x R ra t w v).P (.noroom j p q g) s → Runs (Kraken.Labels.label! "ps_lines__z_noroom") s T) :
     (ricuts LG room dc x R ra t j p q).Region (fun st => Runs st.pc st.data T) (.zgo g w v) := by
   xenter hk
@@ -161,27 +182,32 @@ theorem ri_zgo (g : Rd) (w : BitVec 32) (v : BitVec 64) (hgen : GenH LG room dc 
     win_cmp (w := .W64) (n := 8) (by omega) rfl rfl h (by decide)
   have hF0 : Win (bytesU x.L) (off x.ls j + kApp6.length) (kApp0.drop 6) → Ln LG room dc x t j p q g kApp0 s := fun h =>
     hF.app h (by decide)
+  have htop := top_of_cmp hok.1.st hr11.2
   clear hacc
-  simp only [LoopMem, PCells, IdCells, toW] at r0 ⊢
+  simp only [LoopMem, PCells, IdCells, toW, StoreCells2] at r0 ⊢
   rw [← h14, ← h15] at r0 ⊢
-  xrun hk stops ["ps_lines__gen", "ps_lines__z_on", "ps_lines__z_noroom"]
+  xrun hk stops ["ps_lines__gen", "ps_lines__app_on", "ps_lines__z_on", "ps_lines__z_noroom"]
   · refine exit_end fun m hm => hgen g _ (hF.same).regs (lp_memw hwv ?_)
-    simp only [LoopMem, PCells, IdCells, toW]
+    simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
     rw [← h14, ← h15]; exact hm
   ·
-    rename_i hc _
-    refine exit_end fun m hm => hn hwv { g with cnt := g.cnt - 10#64 } _ ⟨⟨⟨hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, hF.regs.2.2.1,
+    refine exit_end fun m hm => hon g _ hF.same (lp_memw hwv ?_)
+    simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
+    rw [← h14, ← h15]; exact hm
+  ·
+    rename_i hc _ _
+    refine exit_end fun m hm => hn hwv { g with cnt := g.cnt - 20#64 } _ ⟨⟨⟨hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, hF.regs.2.2.1,
       hF.regs.2.2.2⟩, hF.lt, (hF0 (wB hc)).win, hF.r10⟩, ?_⟩
-    simp only [zcuts, LoopMem, PCells, IdCells, toW, rdCells_loc]
+    simp only [zcuts, LoopMem, PCells, IdCells, toW, StoreCells2, rdCells_loc]
     rw [← h14, ← h15]; xsep hm
-  · rename_i hc c2
-    have h10 : 10 ≤ g.cnt.toInt := by
-      have h : ¬ g.cnt.toInt < (10#64 : BitVec 64).toInt := by
+  · rename_i hc c1 c2
+    have h20 : 20 ≤ g.cnt.toInt := by
+      have h : ¬ g.cnt.toInt < (20#64 : BitVec 64).toInt := by
         intro hc; rw [BitVec.slt_iff_toInt_lt.2 hc] at c2; exact Bool.noConfusion c2
-      rw [show (10#64 : BitVec 64).toInt = 10 from rfl] at h; omega
-    refine exit_end fun m hm => hx hwv { g with cnt := g.cnt - 10#64 } q.ids.ne _ ⟨LpSt.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hF.lt
-      (hF0 (wB hc)).win (lpAt_zero hbx) rfl (congrArg (BitVec.ofNat 64) hsz) hF.r10 ⟨hpos, hr11.2⟩ hlive hdue hdue9 hF.cnt h10, ?_⟩
-    simp only [zcuts, LoopMem, PCells, IdCells, toW, rdCells_loc]
+      rw [show (20#64 : BitVec 64).toInt = 20 from rfl] at h; omega
+    refine exit_end fun m hm => hx hwv { g with cnt := g.cnt - 20#64 } q.ids.ne q.img.top _ ⟨LpStW.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hF.lt
+      (hF0 (wB hc)).win (lpAt_zero hbx) rfl (congrArg (BitVec.ofNat 64) hsz) hF.r10 ⟨hpos, hr11.2⟩ (htop c1) hlive hdue hdue9 hF.cnt h20, ?_⟩
+    simp only [zcuts, LoopMem, PCells, IdCells, toW, StoreCells2, rdCells_loc]
     rw [← h14, ← h15]; xsep hm
 
 set_option maxHeartbeats 4000000 in
@@ -305,9 +331,9 @@ theorem ri_set (g : Rd) (w : BitVec 32) (v : BitVec 64) (hLP : WrOK (t.regs.r14.
 /-- **The way in.** -/
 theorem re_runs (hLP : WrOK (t.regs.r14.toBitVec + 2425088#64) 152) (hgen : GenH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T)
     (hon : OnH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T)
-    (hx : ∀ n, 6 ≤ n → n ≤ 8 → ∀ g c0 s, (xcuts LG room dc x R ra t n).P (.on j p q g c0) s → Runs (Kraken.Labels.label! "ps_lines__x_on") s T)
+    (hx : ∀ n, 6 ≤ n → n ≤ 8 → ∀ g c0 t0 s, (xcuts LG room dc x R ra t n).P (.on j p q g c0 t0) s → Runs (Kraken.Labels.label! "ps_lines__x_on") s T)
     (hxn : ∀ n, 6 ≤ n → n ≤ 8 → ∀ g s, (xcuts LG room dc x R ra t n).P (.noroom j p q g) s → Runs (Kraken.Labels.label! "ps_lines__x_noroom") s T)
-    (hz : ∀ w v, LpSet w v → ∀ g c0 s, (zcuts LG room dc x R ra t w v).P (.on j p q g c0) s → Runs (Kraken.Labels.label! "ps_lines__z_on") s T)
+    (hz : ∀ w v, LpSet w v → ∀ g c0 t0 s, (zcuts LG room dc x R ra t w v).P (.on j p q g c0 t0) s → Runs (Kraken.Labels.label! "ps_lines__z_on") s T)
     (hzn : ∀ w v, LpSet w v → ∀ g s, (zcuts LG room dc x R ra t w v).P (.noroom j p q g) s → Runs (Kraken.Labels.label! "ps_lines__z_noroom") s T) :
     ReH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T := by
   intro g s hF hlive hm
@@ -315,8 +341,8 @@ theorem re_runs (hLP : WrOK (t.regs.r14.toBitVec + 2425088#64) 152) (hgen : GenH
   have hR : ∀ i, (ricuts LG room dc x R ra t j p q).Region (fun st => Runs st.pc st.data T) i := fun
     | .re g w v => ri_re hk LG room dc x R ra t j p q g w v hLP
     | .set g w v => ri_set hk LG room dc x R ra t j p q g w v hLP hon
-    | .go g n => ri_go hk LG room dc x R ra t j p q g n hgen (hx n) (hxn n)
-    | .zgo g w v => ri_zgo hk LG room dc x R ra t j p q g w v hgen (hz w v) (hzn w v)
+    | .go g n => ri_go hk LG room dc x R ra t j p q g n hgen hon (hx n) (hxn n)
+    | .zgo g w v => ri_zgo hk LG room dc x R ra t j p q g w v hgen hon (hz w v) (hzn w v)
   exact runs_trans ((ricuts LG room dc x R ra t j p q).runs_label hR (.re g w v) rfl ⟨hF, hwv, hlive⟩ hm) fun _ h => h
 
 end

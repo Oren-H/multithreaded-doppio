@@ -6,7 +6,6 @@ import ConLecheX86.M4a.ModelAt
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -69,8 +68,8 @@ variable [XHost] (M : LMap) (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineReader
   (room : ConLecheX86.Model.Parse.Room)
   (cap : Nat) (preB : ByteArray) (ini : Nat → ConLecheX86.Model.Store → ConLecheX86.Model.RState)
 
-/-- **What every group may use, at the twin front**: `RetopHyp` with its
-`front` field at `theCheckerM3RAt rd room cap preB ini` and the other seven fields as they stand. -/
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
+
 structure RetopHypAt (σ : St L2) (x : F2.Prove.View.WholeImg) (wt : List (BitVec 32)) : Prop where
   front : ∃ b pb rs, (ConLecheX86.F2.Link.theCheckerM3RAtU5R L2 rd room cap preB ini).front b pb = .ok (σ, rs)
   rep : F2.Prove.View.WholeM.WholeRep M L2 (fvW σ) x σ.rs
@@ -86,7 +85,6 @@ structure RetopHypAt (σ : St L2) (x : F2.Prove.View.WholeImg) (wt : List (BitVe
   /-- The unit behind it is 0 too. -/
   zunit1 : (x.img.us ++ wt).getD (x.img.top + 1) 0 = 0
 
-/-- **Group (a) at the twin front**: `RetopA`'s conclusion under `RetopHypAt`. -/
 def RetopAAt : Prop :=
   ∀ (S B : BitVec 64) (σ : St L2) (x : F2.Prove.View.WholeImg) (wt : List (BitVec 32)),
     RetopHypAt M L2 rd room cap preB ini σ x wt →
@@ -101,7 +99,6 @@ def RetopAAt : Prop :=
       (ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B →
         F2.Prove.View.WholeM.WholeAcc M S B (ConLecheX86.F2.Prove.F9.ClCheckCap.movedImg M x wt))
 
-/-- **Group (b) at the twin front**: `RetopB`'s conclusion under `RetopHypAt`. -/
 def RetopBAt : Prop :=
   ∀ (σ : St L2) (x : F2.Prove.View.WholeImg) (wt : List (BitVec 32)),
     RetopHypAt M L2 rd room cap preB ini σ x wt →
@@ -110,7 +107,6 @@ def RetopBAt : Prop :=
       (ConLecheX86.F2.Prove.F9.ClCheckCap.movedImg M x wt).img
       (ConLecheX86.F2.Prove.F9.ClCheckCap.movedImg M x wt).env
 
-/-- **Group (c) at the twin front**: `RetopC`'s conclusion under `RetopHypAt`. -/
 def RetopCAt : Prop :=
   ∀ (σ : St L2) (x : F2.Prove.View.WholeImg) (wt : List (BitVec 32)),
     RetopHypAt M L2 rd room cap preB ini σ x wt →
@@ -122,7 +118,6 @@ def RetopCAt : Prop :=
         (ConLecheX86.F2.Prove.F9.ClCheckCap.movedImg M x wt).kept
         (ConLecheX86.F2.Prove.F9.ClCheckCap.retopSt M.arenaWords σ).rs
 
-/-- **Group (d) at the twin front**: `RetopD`'s conclusion under `RetopHypAt`. -/
 def RetopDAt : Prop :=
   ∀ (σ : St L2) (x : F2.Prove.View.WholeImg) (wt : List (BitVec 32)),
     RetopHypAt M L2 rd room cap preB ini σ x wt →
@@ -130,8 +125,6 @@ def RetopDAt : Prop :=
       (ConLecheX86.F2.Prove.F9.ClCheckCap.movedImg M x wt).kept
       (ConLecheX86.F2.Prove.F9.ClCheckCap.retopSt M.arenaWords σ).rs
 
-/-- **The view's pure part at the retopped state, at the twin front**, in the same four groups as
-`PureRetop`. This is the binder `smallLawAt` asks for. -/
 def PureRetopAt : Prop :=
   RetopAAt M L2 rd room cap preB ini ∧ RetopBAt M L2 rd room cap preB ini ∧
     RetopCAt M L2 rd room cap preB ini ∧ RetopDAt M L2 rd room cap preB ini

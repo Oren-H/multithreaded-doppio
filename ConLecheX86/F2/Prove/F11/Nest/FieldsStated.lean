@@ -5,6 +5,7 @@ import ConLecheX86.F2.Prove.F11.Nest.PosFileCode
 import ConLecheX86.F2.Prove.F11.Nest.Fields
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.Prove.F0.Exits
+import ConLecheX86.F2.Prove.F11.Nest.PosFileCodeText
 
 open Kraken.X64
 

@@ -5,9 +5,6 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.Walk.LiftLoose
-import ConLecheX86.Prove.Walk.LiftGoEnds
-import ConLecheX86.Prove.Walk.LiftGoModel
-import ConLecheX86.Prove.Store.WordsSub
 
 open Kraken.X64
 

@@ -3,7 +3,6 @@ import ConLecheX86.Prove.Walk.Memo
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.Store.MakersVC
 import ConLecheX86.Prove.Store.AccGrow
-import ConLecheX86.Prove.Store.StoreLemmas
 import X86WP.Loop.Tactic
 import X86WP.Mech.CallRoom
 
@@ -204,6 +203,6 @@ theorem frame_fold' {r : BitVec 64} {dd : Nat} (h24 : 24 ≤ dd) (hdd : dd < 2 ^
 /-- `xdrop h`: from `h : m ⊨ A₁ ∗ (A₂ ∗ (… ∗ R))` close `m ⊨ anyHeap ∗ R` (every part but the last dropped). -/
 macro "xdrop " h:ident : tactic => `(tactic| (
   have h0 := any_frame $h
-  repeat (first | exact h0 | replace h0 := any_absorb h0)))
+  repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0)))
 
 end ConLecheX86.Prove.Walk.GoP

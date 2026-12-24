@@ -6,7 +6,6 @@ import ConLecheX86.Compose.Values.StepKeepsDecl
 import ConLecheX86.F2.Models.Strict
 import ConLecheX86.F2.Models.Bodies
 import ConLecheX86.Hand.Prove.F11.KnotKeepWhnfCoreP
-import ConLecheX86.Hand.Compose.Values.PartKeepsDeclR
 import ConLecheX86.Hand.Model.ResolveMark
 
 open Kraken.X64
@@ -35,7 +34,7 @@ theorem kDeclKeep_lamDomSH (d : Nat) (fvs : Array H) (a : H) (j : Nat) : KDeclKe
   · split
     · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE _)) (fun v => ?_)
       split
-      · exact kDeclKeep_abstractRangeH _ _ _ _
+      · exact kDeclKeep_closeH _ _ _ _
       · exact kDeclKeep_throw _
     · exact kDeclKeep_throw _
 
@@ -53,7 +52,7 @@ theorem kDeclKeep_inferLamsLeafSH {K : KnotH} (hK : KnotKeeps K) (d : Nat) (t : 
   unfold inferLamsLeafSH
   refine kDeclKeep_bind (kDeclKeep_instListRevH _ _ _) (fun ob => ?_)
   refine kDeclKeep_bind (hK.infer (d + n) ob) (fun bt => ?_)
-  refine kDeclKeep_bind (kDeclKeep_abstractRangeH _ _ _ _) (fun cur => ?_)
+  refine kDeclKeep_bind (kDeclKeep_closeH _ _ _ _) (fun cur => ?_)
   exact kDeclKeep_inferLamsOutSH d fvs stk (n - 1) cur
 
 theorem kDeclKeep_inferLamsSH {K : KnotH} (hK : KnotKeeps K) (d : Nat) :
@@ -70,7 +69,7 @@ theorem kDeclKeep_inferLamsSH {K : KnotH} (hK : KnotKeeps K) (d : Nat) :
       refine kDeclKeep_bind (hK.whnf (d + n) tty) (fun wtty => ?_)
       refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
       split
-      · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+      · refine kDeclKeep_withOpen (fun fv => ?_)
         exact kDeclKeep_inferLamsSH hK d fuel _ _ _ _
       · exact kDeclKeep_failE _
     · exact kDeclKeep_inferLamsLeafSH hK d t n fvs stk
@@ -115,9 +114,13 @@ theorem kDeclKeep_inferSpineDH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth
           exact kDeclKeep_bind (kDeclKeep_failE _) (fun _ => ih _ _)
       · exact kDeclKeep_failE _
 
-theorem kDeclKeep_inferBodySH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
+/-- The count of a nest's binders only reads. -/
+theorem kStateSame_nestLenH {pk : H → RM (Option H)} (hpk : ∀ a, KStateSame (pk a)) {pi : Bool} (fuel : Nat) (t : H) (n : Nat) : KStateSame (nestLenH pk pi fuel t n) :=
+  fun _ _ _ h => ConLecheX86.Link.nestLenH_read (fun a s o s' h => hpk a s s' o h) fuel h
+
+theorem kDeclKeep_inferBodySH {pk : H → RM (Option H)} (hpk : ∀ a, KStateSame (pk a)) {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
     (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (depth : Nat) (e : H) :
-    KDeclKeep (inferBodySH K fe depth e) := by
+    KDeclKeep (inferBodySH pk K fe depth e) := by
   unfold inferBodySH
   refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE e)) (fun v => ?_)
   split
@@ -147,14 +150,16 @@ theorem kDeclKeep_inferBodySH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
     refine kDeclKeep_bind (hK.whnf depth tty) (fun wtty => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
     split
-    · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+    · refine kDeclKeep_withOpen (fun fv => ?_)
+      refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_nestLenH hpk _ _ _)) (fun n => ?_)
       exact kDeclKeep_inferPisH hK depth _ _ _ _ _
     · exact kDeclKeep_failE _
   · refine kDeclKeep_bind (hK.infer depth _) (fun tty => ?_)
     refine kDeclKeep_bind (hK.whnf depth tty) (fun wtty => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
     split
-    · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+    · refine kDeclKeep_withOpen (fun fv => ?_)
+      refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_nestLenH hpk _ _ _)) (fun n => ?_)
       exact kDeclKeep_inferLamsSH hK depth _ _ _ _ _
     · exact kDeclKeep_failE _
   · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_getAppFnH e)) (fun hd => ?_)
@@ -170,12 +175,6 @@ theorem kDeclKeep_inferBodySH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV)
     refine kDeclKeep_bind (kDeclKeep_inst1H _ _ _) (fun ob => ?_)
     exact hK.infer depth ob
   · exact kDeclKeep_failE _
-
-/-- `Bodies.infer` of U5 (`inferSB`). -/
-theorem kDeclKeep_inferSB (fe : EnvV)
-    (hinst : ∀ ks us v, KDeclKeep (instLevelParamsH ks us v)) (eager : Bool) {K : KnotH}
-    (hK : KnotKeeps K) (d : Nat) (e : H) : KDeclKeep (inferSB fe eager K d e) := by
-  unfold inferSB; exact kDeclKeep_inferBodySH hK fe hinst d e
 
 /-! ## The lambda with a wanted type, and the spine with its case -/
 
@@ -194,7 +193,7 @@ theorem kDeclKeep_lamWalkH (L : List H) : ∀ p : H, KDeclKeep (lamWalkH p L) :=
 
 theorem kDeclKeep_lamCloseWH (d : Nat) (n : Nat) (fvs : Array H) (stk : List H) (bt : H) : KDeclKeep (lamCloseWH d n fvs stk bt) := by
   unfold lamCloseWH
-  refine kDeclKeep_bind (kDeclKeep_abstractRangeH _ _ _ _) (fun cur => ?_)
+  refine kDeclKeep_bind (kDeclKeep_closeH _ _ _ _) (fun cur => ?_)
   exact kDeclKeep_bind (kDeclKeep_inferLamsOutSH d fvs stk (n - 1) cur) (fun _ => kDeclKeep_pure _)
 
 theorem kDeclKeep_lamWantH {K : KnotH} (hK : KnotKeeps K) (d : Nat) (P : H) (n : Nat) (fvs : Array H) (stk : List H) (bt p : H) :
@@ -240,13 +239,38 @@ theorem kDeclKeep_inferLamsWH {K : KnotH} (hK : KnotKeeps K) (d : Nat) (P : H) :
       refine kDeclKeep_bind (hK.whnf (d + n) tty) (fun wtty => ?_)
       refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
       split
-      · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+      · refine kDeclKeep_withOpen (fun fv => ?_)
         exact kDeclKeep_inferLamsWH hK d P fuel _ _ _ _
       · exact kDeclKeep_failE _
     · exact kDeclKeep_inferLamsLeafWH hK d P t n fvs stk
 
+/-- The kept type that a term was accepted at: its put. -/
+theorem kDeclKeep_wantPutH (eager : Bool) (fe : EnvV) (a W : H) : KDeclKeep (wantPutH eager fe a W) := by
+  unfold wantPutH wantPut1H
+  refine kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun s => ?_)
+  split
+  · split
+    · exact kDeclKeep_pure _
+    · refine kDeclKeep_bind (kDeclKeep_freshH fe a) (fun _ => kDeclKeep_modify (fun s => ?_))
+      split
+      · rw [show (RState.putWRaw s a W).store = s.store from ConLecheX86.Prove.F11.EnvKeepRead.Knot.store_xPut _ _ _]
+      · rfl
+  · exact kDeclKeep_pure _
+
+theorem kDeclKeep_inferLamKH {eager : Bool} {fe : EnvV} {bodyW : Nat → H → H → RM (H × Bool)} (hb : ∀ d W a, KDeclKeep (bodyW d W a)) (d : Nat) (W a : H) :
+    KDeclKeep (inferLamKH eager fe bodyW d W a) := by
+  unfold inferLamKH
+  refine kDeclKeep_bind (kDeclKeep_of_stateSame (by unfold wantGetH; exact kStateSame_get_pure _)) (fun o => ?_)
+  split
+  · exact kDeclKeep_pure _
+  · refine kDeclKeep_bind (hb d W a) (fun r => ?_)
+    split
+    · exact kDeclKeep_bind (kDeclKeep_wantPutH _ _ _ _) (fun _ => kDeclKeep_pure _)
+    · exact kDeclKeep_pure _
+
 /-- `Bodies.inferW`: the lambda with a wanted type. -/
-theorem kDeclKeep_inferLamWH {K : KnotH} (hK : KnotKeeps K) (d : Nat) (P e : H) : KDeclKeep (inferLamWH K d P e) := by
+theorem kDeclKeep_inferLamWH {pk : H → RM (Option H)} (hpk : ∀ a, KStateSame (pk a)) {K : KnotH} (hK : KnotKeeps K) (d : Nat) (P e : H) :
+    KDeclKeep (inferLamWH pk K d P e) := by
   unfold inferLamWH
   refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE e)) (fun v => ?_)
   split
@@ -254,7 +278,8 @@ theorem kDeclKeep_inferLamWH {K : KnotH} (hK : KnotKeeps K) (d : Nat) (P e : H) 
     refine kDeclKeep_bind (hK.whnf d tty) (fun wtty => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
     split
-    · refine kDeclKeep_bind (kDeclKeep_mkE _) (fun fv => ?_)
+    · refine kDeclKeep_withOpen (fun fv => ?_)
+      refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_nestLenH hpk _ _ _)) (fun n => ?_)
       exact kDeclKeep_inferLamsWH hK d P _ _ _ _ _
     · exact kDeclKeep_failE _
   · exact kDeclKeep_failE _
@@ -269,6 +294,34 @@ theorem kDeclKeep_lamArgH {probe : H → RM (Option H)} (hp : ∀ a, KDeclKeep (
     · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE dom)) (fun w => ?_)
       split <;> exact kDeclKeep_pure _
   · exact kDeclKeep_pure _
+
+/-- The spine walk without the short ways. -/
+theorem kDeclKeep_inferSpineEH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth : Nat) (as : List H) :
+    ∀ (ty : H) (acc : Array H), KDeclKeep (inferSpineEH K fe depth ty acc as) := by
+  induction as with
+  | nil => intro ty acc; rw [inferSpineEH]; exact kDeclKeep_instListRevH _ _ _
+  | cons a rest ih =>
+    intro ty acc
+    rw [inferSpineEH]
+    refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE ty)) (fun v => ?_)
+    split
+    · refine kDeclKeep_bind (hK.infer depth a) (fun ta => ?_)
+      refine kDeclKeep_bind (kDeclKeep_instListRevH _ _ _) (fun dom' => ?_)
+      refine kDeclKeep_bind (kDeclKeep_defeqArgH hK fe depth a ta dom') (fun b => ?_)
+      split
+      · exact ih _ _
+      · exact kDeclKeep_bind (kDeclKeep_failE _) (fun _ => ih _ _)
+    · refine kDeclKeep_bind (kDeclKeep_instListRevH _ _ _) (fun ty' => ?_)
+      refine kDeclKeep_bind (hK.whnf depth ty') (fun w => ?_)
+      refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE w)) (fun v2 => ?_)
+      split
+      · refine kDeclKeep_bind (hK.infer depth a) (fun ta => ?_)
+        refine kDeclKeep_bind (kDeclKeep_instListRevH _ _ _) (fun dom' => ?_)
+        refine kDeclKeep_bind (kDeclKeep_defeqArgH hK fe depth a ta dom') (fun b => ?_)
+        split
+        · exact ih _ _
+        · exact kDeclKeep_bind (kDeclKeep_failE _) (fun _ => ih _ _)
+      · exact kDeclKeep_failE _
 
 /-- **The spine walk with the lambda's case**, given the knot one level down, the probe, the put and the body. -/
 theorem kDeclKeep_inferSpineWH {on : Bool} {probe : H → RM (Option H)} {put : H → H → RM Unit} {bodyW : Nat → H → H → RM (H × Bool)}
@@ -308,12 +361,26 @@ theorem kDeclKeep_inferSpineWH {on : Bool} {probe : H → RM (Option H)} {put : 
       refine kDeclKeep_bind (hK.whnf depth ty') (fun w => ?_)
       refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE w)) (fun v2 => ?_)
       split
-      · refine kDeclKeep_bind (hK.infer depth a) (fun ta => ?_)
+      · refine kDeclKeep_bind (kDeclKeep_of_stateSame (by unfold noVarH; exact kStateSame_get_pure _)) (fun c => ?_)
+        split
+        case isFalse => exact kDeclKeep_inferSpineEH hK fe depth (a :: rest) _ _
+        refine kDeclKeep_bind (hK.infer depth a) (fun ta => ?_)
         refine kDeclKeep_bind (kDeclKeep_defeqArgH hK fe depth a ta _) (fun b => ?_)
         split
         · exact ih _ _
         · exact kDeclKeep_bind (kDeclKeep_failE _) (fun _ => ih _ _)
       · exact kDeclKeep_failE _
+
+/-- The arguments behind the head's type, by either walk. -/
+theorem kDeclKeep_inferSpineAH {on : Bool} {probe : H → RM (Option H)} {put : H → H → RM Unit} {bodyW : Nat → H → H → RM (H × Bool)}
+    (hp : ∀ a, KDeclKeep (probe a)) (hq : ∀ a t, KDeclKeep (put a t)) (hb : ∀ d W a, KDeclKeep (bodyW d W a))
+    {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth : Nat) (e tf : H) (as : List H) :
+    KDeclKeep (inferSpineAH on probe put bodyW K fe depth e tf as) := by
+  unfold inferSpineAH
+  refine kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun s => ?_)
+  split
+  · exact kDeclKeep_inferSpineWH hp hq hb hK fe depth as tf _
+  · exact kDeclKeep_inferSpineEH hK fe depth as tf _
 
 /-- The nest of lets (`inferLetsH`). -/
 theorem kDeclKeep_inferLetsH {K : KnotH} (hK : KnotKeeps K) (d : Nat) :
@@ -365,10 +432,10 @@ theorem kDeclKeep_inferSWB (fe : EnvV)
   · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_getAppFnH e)) (fun hd => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_getAppArgsH e)) (fun args => ?_)
     refine kDeclKeep_bind (hK.infer d hd) (fun tf => ?_)
-    exact kDeclKeep_inferSpineWH (fun a => kDeclKeep_of_stateSame (by unfold keptTypeH; exact kStateSame_get_pure _))
-      (fun a t => kDeclKeep_putUM fe eager .infer a t) (fun d W a => kDeclKeep_inferLamWH hK d W a) hK fe d _ _ _
+    exact kDeclKeep_inferSpineAH (fun a => kDeclKeep_of_stateSame (by unfold keptTypeH; exact kStateSame_get_pure _))
+      (fun a t => kDeclKeep_putUM fe eager .infer a t) (fun d W a => kDeclKeep_inferLamKH (fun d W a => kDeclKeep_inferLamWH (kStateSame_probeU _ _ _) hK d W a) d W a) hK fe d _ _ _
   · exact kDeclKeep_inferLetH hK d _ _ _
-  · exact kDeclKeep_inferBodySH hK fe hinst d e
+  · exact kDeclKeep_inferBodySH (kStateSame_probeU _ _ _) hK fe hinst d e
 
 /-! ## The generic chain, for any proof-irrelevance test and lazy-delta step that declare nothing -/
 
@@ -561,7 +628,6 @@ theorem kDeclKeep_unfoldFusedH (fe : EnvV) (e : H) :
     · exact kDeclKeep_pure _
   · exact kDeclKeep_pure _
 
-/-- `whnfLoopFH` (the loop of `whnf` with the fused unfolding): the proof of `kDeclKeep_whnfLoopH`. -/
 theorem kDeclKeep_whnfLoopFH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth : Nat) :
     ∀ (n : Nat) (e : H), KDeclKeep (whnfLoopFH K fe depth n e)
   | 0, _ => by unfold whnfLoopFH; exact kDeclKeep_throw _
@@ -620,32 +686,6 @@ theorem bodiesKeep_m3BodiesU5 (fe : EnvV) : BodiesKeep (m3BodiesU5 fe) where
   infer := fun e _ hK d i => kDeclKeep_inferSWB fe kDeclKeep_instLevelParamsH e hK d i
   inferIO := fun e _ hK d i => kDeclKeep_inferIOB fe kDeclKeep_instLevelParamsH e hK d i
   defeq := kDeclKeep_defeqU5 fe
-  inferW := fun _ _ hK d i P => kDeclKeep_inferLamWH hK d P i
-
-theorem knotKeeps_m3U5 (fe : EnvV) (f : Nat) (e : Bool) :
-    KnotKeeps (knotH fe (m3BodiesU5 fe) f e) :=
-  knotH_keeps fe (bodiesKeep_m3BodiesU5 fe) f e
-
-theorem knotKeeps_CWU5 (fe : EnvV) : Knot.KnotKeeps (knotH fe (m3BodiesU5 fe) knotFuel false) :=
-  knotKeeps_m3U5 fe knotFuel false
-
-open ConLecheX86.Model.Ind ConLecheX86.Compose.Values.StepKeepsDecl in
-theorem ccv_declU5 (Kc : ColdI (knotCore m3BodiesU5)) (fe : EnvV) (cv : CValH) (a b c : Bool) (σ σ' : RState)
-    (v : Unit) (h : Arms.checkConstantValAtR (knotCore m3BodiesU5) Kc fe cv a b c σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  ccv_declR Kc knotKeeps_CWU5 fe cv a b c σ σ' v h
-
-open ConLecheX86.Model.Ind ConLecheX86.Compose.Values.StepKeepsDecl in
-theorem valueM_declU5 (Kc : ColdI (knotCore m3BodiesU5)) (cv : CValH) (value : Handle)
-    (σ σ' : DS (knotCore m3BodiesU5)) (u : Unit) (h : Arms.valueMR (knotCore m3BodiesU5) Kc cv value σ = .ok (u, σ')) :
-    DeclFlags ((knotCore m3BodiesU5).store σ.core) ((knotCore m3BodiesU5).store σ'.core) ∧ σ'.env = σ.env :=
-  valueM_declR Kc knotKeeps_CWU5
-    (fun fe d i p => (bodiesKeep_m3BodiesU5 fe).inferW false _ (knotKeeps_CWU5 fe) d i p) cv value σ σ' u h
-
-open ConLecheX86.Model.Ind ConLecheX86.Compose.Values.StepKeepsDecl in
-theorem propM_declU5 (cv : CValH) (σ σ' : DS (knotCore m3BodiesU5)) (u : Unit)
-    (h : Arms.propM (knotCore m3BodiesU5) cv σ = .ok (u, σ')) :
-    DeclFlags ((knotCore m3BodiesU5).store σ.core) ((knotCore m3BodiesU5).store σ'.core) ∧ σ'.env = σ.env :=
-  propM_decl knotKeeps_CWU5 cv σ σ' u h
+  inferW := fun _ _ hK d i P => kDeclKeep_inferLamWH (kStateSame_probeU _ _ _) hK d P i
 
 end ConLecheX86.F2.Compose.Values.KeepsU5

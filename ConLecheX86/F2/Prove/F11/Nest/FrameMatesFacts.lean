@@ -109,8 +109,6 @@ theorem mates_isName (hT : T.V = ConLecheX86.F2.Prove.F7.KView.withEnv W) (hrep 
   subst hσ; subst hv
   exact fun h hh => ConLecheX86.Prove.F11.Nest.Proof.FrameMatesFacts.blkOf_forall (fun _ _ hf => (hn.find hf).2) h (ConLecheX86.Prove.F11.Nest.Proof.FrameMatesFacts.go_nil_mem hh)
 
-/-- **The mates are fewer than `2 ^ 32`**: the bound the environment's image gives (the block's u32 count
-word).  `< 2 ^ 29` does NOT follow from it -- see the module note and `length_lt_of_room`. -/
 theorem mates_length_lt (hT : T.V = ConLecheX86.F2.Prove.F7.KView.withEnv W) (hrep : KRep T.V fe x σ)
     (hrun : @nestFrameMates RState T.I fe C σ = .ok (v, σ')) : v.length < 2 ^ 32 := by
   obtain ⟨e, hr⟩ := envRep_of_rep hT fe x σ hrep

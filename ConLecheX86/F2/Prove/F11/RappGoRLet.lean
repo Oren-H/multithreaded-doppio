@@ -27,7 +27,6 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.View.RBitsIntern
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Tables2
@@ -169,7 +168,7 @@ theorem r_let {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k
       obtain ⟨-, hu3', -, hl1⟩ := rapp_let_units (img' := img1) hiok hg1.grow hv hty32 hv32 hb32 (r := t.regs.rdi.toBitVec.toNat) rfl
       have hlen1 : t.regs.rdi.toBitVec.toNat + 3 < img1.us.length := by omega
       have hacc1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 := by
-        rw [h14, h15]; exact hwS.of_geom hg1.grow.len hg1.grow.tabs
+        rw [h14, h15]; exact hwS.of_geom hg1.grow.len hg1.grow.tabs hg1.grow.keep
       obtain ⟨-, hwS2', -, -, -⟩ := id hacc1
       have hhi := unit_val hu3' hv32
       have hdv1 : (st1.decodeE v).isSome := isSome_ext hg1.ext hdv
@@ -214,7 +213,7 @@ theorem r_let {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k
         obtain ⟨-, -, hu6', hl2⟩ := rapp_let_units (img' := img2) hiok hg2.grow hv hty32 hv32 hb32 (r := t.regs.rdi.toBitVec.toNat) rfl
         have hlen2 : t.regs.rdi.toBitVec.toNat + 6 < img2.us.length := by omega
         have hacc2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img2 := by
-          rw [h14, h15]; exact hwS.of_geom hg2.grow.len hg2.grow.tabs
+          rw [h14, h15]; exact hwS.of_geom hg2.grow.len hg2.grow.tabs hg2.grow.keep
         obtain ⟨-, hwS2'', -, -, -⟩ := id hacc2
         have hlo3 := unit_val hu6' hb32
         have hdb2 : (st2.decodeE b).isSome := isSome_ext hg2.ext hdb
@@ -261,7 +260,7 @@ theorem r_let {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k
           rw [h14] at hp3
           obtain ⟨hg3, hdr3, hx3⟩ := ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.OK.after_go hg2 hdb2 hrun3 hp3
           have hacc3 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img3 := by
-            rw [h14, h15]; exact hwS.of_geom hg3.grow.len hg3.grow.tabs
+            rw [h14, h15]; exact hwS.of_geom hg3.grow.len hg3.grow.tabs hg3.grow.keep
           have hr3 := (MkApp.kid_facts2 hg3.img hdr3).2.2
           have hdr1' : (st3.decodeE s2.regs.rax.toBitVec.toNat).isSome := isSome_ext hx3 (isSome_ext hx2 hdr1)
           have hdr2' : (st3.decodeE s3.regs.rax.toBitVec.toNat).isSome := isSome_ext hx3 hdr2

@@ -1,4 +1,3 @@
-import ConLecheX86.Prove.F9.ClCheckCapTierLawSm
 import ConLecheX86.Prove.F9.FlushInstW
 import ConLecheX86.M2.ResOK
 import ConLecheX86.M1.LinkRestrict
@@ -82,26 +81,26 @@ decodes**, and an image with the same word 2 (units `n + 4`, `n + 5`) at every n
 theorem envOKW_congr {fe : EnvV} {img img' : ConLecheX86.Prove.Store.StoreImg2} {e : ConLecheX86.Prove.Env.EnvImg}
     (h : ConLecheX86.F2.Prove.F7.EnvOKW fe st img e) (hn : ∀ h, st'.node? h = st.node? h)
     (hd : ∀ n, st'.declOf n = st.declOf n)
-    (hE : ∀ h, st'.decodeE h = st.decodeE h) (hN : ∀ h, st'.decodeN h = st.decodeN h)
+    (hC : st'.ctx = st.ctx) (hE : ∀ G h, (st'.withCtx G).decodeE h = (st.withCtx G).decodeE h) (hN : ∀ h, st'.decodeN h = st.decodeN h)
     (hL : ∀ h, st'.decodeL h = st.decodeL h) (hLs : ∀ h, st'.decodeLs h = st.decodeLs h)
     (hws : ∀ (n : Handle) (v : NodeN), st.node? n = some (.n v) →
       ConLecheX86.Prove.Store.u64At img'.us (n + 4) = ConLecheX86.Prove.Store.u64At img.us (n + 4)) :
     ConLecheX86.F2.Prove.F7.EnvOKW fe st' img' e where
   rep := envRep_congr h.rep hn hd (fun n v hv => by unfold ConLecheX86.F2.Prove.Env.nw; rw [hws n v hv])
   names := fun n c hf => cNames_congr hn (h.names n c (by rwa [findV_congr hd] at hf))
-  types := fun n c hf => by rw [hE]; exact h.types n c (by rwa [findV_congr hd] at hf)
+  types := fun n c hf => by rw [decodeE_here hC hE]; exact h.types n c (by rwa [findV_congr hd] at hf)
   tctors := fun T tb hf => isNameN_congr hn (h.tctors T tb (by rwa [findTableV_congr hd] at hf))
-  lives := fun n c hf => constLive_congr hn hE hL (h.lives n c (by rwa [findV_congr hd] at hf))
+  lives := fun n c hf => constLive_congr hn (decodeE_here hC hE) hL (h.lives n c (by rwa [findV_congr hd] at hf))
   tbodies := fun T tb hf b hb => by
-    rw [hE]
+    rw [decodeE_here hC hE]
     exact h.tbodies T tb (by rwa [findTableV_congr hd] at hf) b hb
-  decs := fun n c hf => constDecs_congr hE hN (h.decs n c (by rwa [findV_congr hd] at hf))
+  decs := fun n c hf => constDecs_congr (decodeE_here hC hE) hN (h.decs n c (by rwa [findV_congr hd] at hf))
   flags := fun n v hv => by
     rw [hn] at hv
     rw [hws n v hv]
     exact h.flags n v hv
   wkN := fun k => isNameN_congr hn (h.wkN k)
-  envDec := envDec_congr (decKept_congr hE hN hL hLs _) h.envDec
+  envDec := envDec_congr (decKept_congr hC hE hN hL hLs _) h.envDec
   decls := fun g hg => by
     rw [hN] at hg
     obtain ⟨v, hv⟩ := isNameN_of_decodeN' hg
@@ -111,28 +110,13 @@ theorem envOKW_congr {fe : EnvV} {img img' : ConLecheX86.Prove.Store.StoreImg2} 
     rw [hn] at hv
     rw [hws c v hv]
     exact h.flagsX c v hv op
-  ovlDec := ovlDec_congr (decKept_congr hE hN hL hLs _) h.ovlDec
+  ovlDec := ovlDec_congr (decKept_congr hC hE hN hL hLs _) h.ovlDec
 
 end Congr
 
 /-! ## 3-5. The retop's store facts -/
 
 /-! ## 6. The environment part at the retopped store -/
-
-/-- **`EnvRep` at the retopped store and an image whose units agree below the old top.** -/
-theorem envRep_retop {st : Store} {V : EnvV} {img img' : ConLecheX86.Prove.Store.StoreImg2}
-    {e : ConLecheX86.Prove.Env.EnvImg}
-    (hr : ConLecheX86.F2.Prove.Env.EnvRep st V img e) (hwf : st.WF2) (t c : Nat)
-    (hag : ∀ (j : Nat) (d : BitVec 32), j < st.top → img'.us.getD j d = img.us.getD j d) :
-    ConLecheX86.F2.Prove.Env.EnvRep (st.restrict (fun h => decide (h < st.top)) t c) V img' e := by
-  have hdl : ∀ n, st.declOf n ≠ 0 → n < st.top := fun n hn' => by
-    obtain ⟨v, hv⟩ := hr.decl_name n hn'
-    exact Nat.lt_of_le_of_lt (Nat.le_add_right n 5) (ConLecheX86.F2.Prove.Env.name_word_lt_top2 hwf hv)
-  exact envRep_congr hr (ConLecheX86.Link.retop_node? hwf.toWF t c) (retop_declOf hdl t c)
-    (fun h v hv => by
-      have h5 := ConLecheX86.F2.Prove.Env.name_word_lt_top2 hwf hv
-      unfold ConLecheX86.F2.Prove.Env.nw
-      rw [u64At_agree (hag _ _ (Nat.lt_of_succ_lt h5)) (hag _ _ h5)])
 
 /-- **The environment part (`EnvOKW`) at the retopped store and an image whose units agree below the old top.** -/
 theorem envOKW_retop {fe : EnvV} {st : Store} {img img' : ConLecheX86.Prove.Store.StoreImg2}
@@ -144,7 +128,7 @@ theorem envOKW_retop {fe : EnvV} {st : Store} {img img' : ConLecheX86.Prove.Stor
     obtain ⟨v, hv⟩ := h.rep.decl_name n hn'
     exact Nat.lt_of_le_of_lt (Nat.le_add_right n 5) (ConLecheX86.F2.Prove.Env.name_word_lt_top2 hwf hv)
   exact envOKW_congr h (ConLecheX86.Link.retop_node? hwf.toWF t c) (retop_declOf hdl t c)
-    (ConLecheX86.Link.retop_decodeE hwf.toWF t c) (ConLecheX86.Link.retop_decodeN hwf.toWF t c)
+    rfl (fun G => ConLecheX86.Link.retop_decodeE (ConLecheX86.Link.wf_withCtx hwf.toWF G) t c) (ConLecheX86.Link.retop_decodeN hwf.toWF t c)
     (ConLecheX86.Link.retop_decodeL hwf.toWF t c) (ConLecheX86.Link.retop_decodeLs hwf.toWF t c)
     (fun n v hv => u64At_agree (hag _ _ (Nat.lt_of_succ_lt (ConLecheX86.F2.Prove.Env.name_word_lt_top2 hwf hv)))
       (hag _ _ (ConLecheX86.F2.Prove.Env.name_word_lt_top2 hwf hv)))

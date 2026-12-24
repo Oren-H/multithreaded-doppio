@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F11.G2.Forms
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Loop.Tactic
@@ -35,8 +34,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.G2 ConLecheX86.Prove.F11.G2.C
 
 open_if_ns ConLecheX86.Prove.F11.Leaf
 open_if_ns ConLecheX86.F2.Prove.F11.G2 ConLecheX86.F2.Prove.F11.Leaf
-
-theorem code_eq_text : ConLecheX86.Prove.F11.G2.Caps.code = ConLecheX86.Text.F2.fn.ib_caps_at := by rfl
 
 /-! ## The model -/
 

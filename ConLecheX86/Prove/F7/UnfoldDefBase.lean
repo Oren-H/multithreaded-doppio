@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F7.KEnv
 import ConLecheX86.Prove.F5.Spine
 import ConLecheX86.Prove.Env.Base
 import X86WP.Loop.Tactic
-import ConLecheX86Text.G7c1
 
 open Kraken.X64
 
@@ -60,6 +59,13 @@ theorem frame_split40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     rw [show r - BitVec.ofNat 64 0 = r by apply BitVec.eq_of_toNat_eq; simp]
   rw [e0, step8 (k := 0) (by omega), step8 (k := 8) (by omega), step8 (k := 16) (by omega),
     step8 (k := 24) (by omega), step8 (k := 32) (by omega)]
+
+/-- Any assertion beside the frame weakens to `anyHeap`. -/
+theorem to_any {A F : SepProp} {m : Mem 64} (h : m ⊨ A ∗ F) : m ⊨ anyHeap ∗ F :=
+  Satisfies.mono (sepConj_mono_left (entails_anyHeap _)) h
+
+theorem to_any2 {A B F : SepProp} {m : Mem 64} (h : m ⊨ A ∗ (B ∗ F)) : m ⊨ anyHeap ∗ F := by
+  rw [← sepConj_assoc] at h; exact to_any h
 
 /-- A callee's give-up: the caller's frame is dropped into `anyHeap`, `R` stays. -/
 theorem any_drop {F R X : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ F) (h : F ⊢ R ∗ X) : m ⊨ anyHeap ∗ R := by

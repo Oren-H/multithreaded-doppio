@@ -10,46 +10,10 @@ namespace ConLecheX86.Prove.Store
 
 variable [XHost]
 
-/-- `st_mk_sort(u)`. -/
-def mkSortVC (V : Tables) : Contract (MkArgs V) :=
-  mkVC V (fun st _ t => (st.decodeL t.regs.rdi.toBitVec.toNat).isSome)
-    (fun st t => st.mkSort t.regs.rdi.toBitVec.toNat) [2]
-
 /-- `st_mk_const(n, us)`: the names' declaration words (`DeclWordOK`). -/
 def mkConstVC (V : Tables) : Contract (MkArgs V) :=
   mkVC V (fun st img t => DeclWordOK st img.ws ∧ (st.decodeN t.regs.rdi.toBitVec.toNat).isSome ∧
       (st.decodeLs t.regs.rsi.toBitVec.toNat).isSome)
     (fun st t => st.mkConst t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat) [2, 3]
-
-/-- `st_mk_fvar(idx, ty)`: any 64-bit `idx` (`idx ≥ 2^32` gives up). -/
-def mkFVarVC (V : Tables) : Contract (MkArgs V) :=
-  mkVC V (fun st _ t => (st.decodeE t.regs.rsi.toBitVec.toNat).isSome)
-    (fun st t => st.mkFVar t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat) [2]
-
-/-- `st_mk_natlit(v)` with the literal-resolution word `lr` at `S_LIT_RES`. -/
-def mkNatLitVC (V : Tables) (lr : BitVec 64) : Contract (MkArgs V) :=
-  mkVC V (fun st _ _ => LitResOK st lr) (fun st t => st.mkNatLit t.regs.rdi.toBitVec.toNat) [2]
-    (fun t => LitCell t.regs.r14.toBitVec lr)
-
-/-- `st_mk_strlit(s)` with the literal-resolution word `lr` at `S_LIT_RES`. -/
-def mkStrLitVC (V : Tables) (lr : BitVec 64) : Contract (MkArgs V) :=
-  mkVC V (fun st _ t => LitResOK st lr ∧ (st.decodeS t.regs.rdi.toBitVec.toNat).isSome)
-    (fun st t => st.mkStrLit t.regs.rdi.toBitVec.toNat) [2]
-    (fun t => LitCell t.regs.r14.toBitVec lr)
-
-/-- `st_mk_bignat(limbs, k)` with the literal-resolution word `lr` and the limbs `ls` at `rdi` (read-only),
-`rsi = |ls|`. -/
-def mkBigNatVC (V : Tables) (lr : BitVec 64) (ls : List (BitVec 64)) : Contract (MkArgs V) :=
-  mkVC V (fun st _ t => LitResOK st lr ∧ t.regs.rsi.toBitVec.toNat = ls.length)
-    (fun st _ => st.mkNatLit (limbVal ls)) [2]
-    (fun t => LitCell t.regs.r14.toBitVec lr ∗ (t.regs.rdi.toBitVec ↦₆₄ᵣ* ls))
-    (fun t => RdOK t.regs.rdi.toBitVec (8 * ls.length))
-
-/-- `st_intern_str(bytes, len)` for the string `x` whose UTF-8 bytes are at `rdi` (read-only), `rsi = len`. -/
-def internStrVC (V : Tables) (x : String) : Contract (MkArgs V) :=
-  mkVC V (fun _ _ t => t.regs.rsi.toBitVec.toNat = ((utf8Bytes x).map UInt8.toBitVec).length)
-    (fun st _ => st.internS x) []
-    (fun t => t.regs.rdi.toBitVec ↦ᵣ ((utf8Bytes x).map UInt8.toBitVec))
-    (fun t => RdOK t.regs.rdi.toBitVec ((utf8Bytes x).map UInt8.toBitVec).length)
 
 end ConLecheX86.Prove.Store

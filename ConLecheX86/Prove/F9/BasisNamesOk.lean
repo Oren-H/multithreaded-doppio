@@ -20,7 +20,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link
 open ConLecheX86.Prove.Store (StoreCells StoreImg StoreImgOK)
 open ConLecheX86.Prove.F9.Pin ConLecheX86.Prove.F9.PinsB
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt DeclAt BlockAt declTag u32At)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt DeclAt BlockAt declTag u32At)
 open ConLecheX86.Prove.F9.Exh (exh meets_of_exh)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of any_frame any_absorb wpS_open1 end_mem exit_tail outcome_tail ends_tail)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)

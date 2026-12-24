@@ -3,9 +3,9 @@ import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
 import X86WP.Heap.Store
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F9.PinView
 import ConLecheX86.M1.LinkHC
+import AsmRead
 
 open Kraken.X64
 
@@ -60,17 +60,6 @@ basis_reserved__yes:
   retq⸩
 
 def code : Program := b0 ++ b1
-
-/-- The directives of `basis_names_ok.s` before `basis_reserved` (the functions `basis_names_ok`, `basis_hit_at`). -/
-def pre : Program := ConLecheX86.Text.F9A2.fn.basis_names_ok.take 160
-
-/-- `basis_reserved` is the last function of the file: its blocks are the file's reading from directive 160 on. -/
-theorem code_eq_drop : code = ConLecheX86.Text.F9A2.fn.basis_names_ok.drop 160 := by rfl
-
-theorem file_eq : ConLecheX86.Text.F9A2.fn.basis_names_ok = pre ++ code := by
-  rw [code_eq_drop, pre, List.take_append_drop]
-
-theorem pre_length : pre.length = 160 := by rfl
 
 /-! ## The contract -/
 
@@ -157,6 +146,23 @@ theorem br_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)
 
+theorem br_yes {k : Nat} (hk : XInfixAt code k) {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
+    {T : MachineState → Prop} (hT : ∀ q, basisReservedC.Outcome 0 x R ra t q → T q)
+    (hsp : st.regs.rsp = t.regs.rsp) (hdf : st.df = false) (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
+    (hun : Untouched t st) (h14 : st.regs.r14.toBitVec = x.S) (h16 : 16 ≤ x.hs.length)
+    (hrS : X86WP.RdOK st.regs.rsp.toBitVec 8)
+    (hhit : ∃ i, BitVec.setWidth 32 st.regs.rdi.toBitVec = x.hs.getD i 0#32 ∧ i < 16) :
+    X86WP.ExitS (fun a s' => X86WP.Runs a s' T) (Kraken.Labels.label! "basis_reserved__yes") st
+      (SepProp.Satisfies ((st.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (((st.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗ R))) := by
+  have hc := take16_yes h16 hhit
+  xrun hk
+  refine exit_runs fun m hm => X86WP.Runs.done (hT _ ?_)
+  rw [h14, hsp] at hm
+  refine br_ret (by show st.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept hun ?_ hm
+  show (1#64 : BitVec 64) = _
+  rw [← show st.regs.rdi = t.regs.rdi from hun.2.2.2.1]
+  simp only [hc, ↓reduceIte]
+
 set_option maxRecDepth 2048 in
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) :
@@ -164,40 +170,82 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hun, h14, h16, hrH, hrS⟩ := hpre
   have hdi : s.regs.rdi = t.regs.rdi := hun.2.2.2.1
-  have a0 : X86WP.RdOK (s.regs.r14.toBitVec + 8192#64) 4 := acc_slot hrH 0 (by omega)
-  have a1 : X86WP.RdOK (s.regs.r14.toBitVec + 8196#64) 4 := acc_slot hrH 1 (by omega)
-  have a2 : X86WP.RdOK (s.regs.r14.toBitVec + 8200#64) 4 := acc_slot hrH 2 (by omega)
-  have a3 : X86WP.RdOK (s.regs.r14.toBitVec + 8204#64) 4 := acc_slot hrH 3 (by omega)
-  have a4 : X86WP.RdOK (s.regs.r14.toBitVec + 8208#64) 4 := acc_slot hrH 4 (by omega)
-  have a5 : X86WP.RdOK (s.regs.r14.toBitVec + 8212#64) 4 := acc_slot hrH 5 (by omega)
-  have a6 : X86WP.RdOK (s.regs.r14.toBitVec + 8216#64) 4 := acc_slot hrH 6 (by omega)
-  have a7 : X86WP.RdOK (s.regs.r14.toBitVec + 8220#64) 4 := acc_slot hrH 7 (by omega)
-  have a8 : X86WP.RdOK (s.regs.r14.toBitVec + 8224#64) 4 := acc_slot hrH 8 (by omega)
-  have a9 : X86WP.RdOK (s.regs.r14.toBitVec + 8228#64) 4 := acc_slot hrH 9 (by omega)
-  have a10 : X86WP.RdOK (s.regs.r14.toBitVec + 8232#64) 4 := acc_slot hrH 10 (by omega)
-  have a11 : X86WP.RdOK (s.regs.r14.toBitVec + 8236#64) 4 := acc_slot hrH 11 (by omega)
-  have a12 : X86WP.RdOK (s.regs.r14.toBitVec + 8240#64) 4 := acc_slot hrH 12 (by omega)
-  have a13 : X86WP.RdOK (s.regs.r14.toBitVec + 8244#64) 4 := acc_slot hrH 13 (by omega)
-  have a14 : X86WP.RdOK (s.regs.r14.toBitVec + 8248#64) 4 := acc_slot hrH 14 (by omega)
-  have a15 : X86WP.RdOK (s.regs.r14.toBitVec + 8252#64) 4 := acc_slot hrH 15 (by omega)
+  have rd : ∀ i c, i < 16 → c = 8192 + 4 * i → X86WP.MemRd (SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+      (((s.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗ R))) (s.regs.r14.toBitVec + BitVec.ofNat 64 c) .W32 (x.hs.getD i 0#32) := by
+    rintro i c hi rfl
+    have h := X86WP.Heap.MemRd.of_words32_in (P := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+      (((s.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗ R)) (a := s.regs.r14.toBitVec + 8192#64) (vs := x.hs)
+      (ea := s.regs.r14.toBitVec + BitVec.ofNat 64 (8192 + 4 * i)) (off := 4 * i) (by xent)
+      (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
+    rwa [show 4 * i / 4 = i by omega] at h
+  have ac : ∀ i c, i < 16 → c = 8192 + 4 * i → X86WP.RdOK (s.regs.r14.toBitVec + BitVec.ofNat 64 c) 4 := by
+    rintro i c hi rfl
+    exact acc_slot hrH i (by omega)
+  have yes := fun st hsp' hdf' hsaved' hkept' hun' h14' hrS' hhit => br_yes hk (x := x) (R := R) (ra := ra) (t := t) (st := st)
+    (T := (cuts x R ra t).Tgt (basisReservedC.Outcome 0 x R ra t) ((cuts x R ra t).meas .entry s)) (fun _ h => Or.inl h)
+    hsp' hdf' hsaved' hkept' hun' h14' h16 hrS' hhit
+  clear hrH
+  xstep 1
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 0 8192 (by decide) rfl) (ac 0 8192 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨0, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 1 8196 (by decide) rfl) (ac 1 8196 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨1, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 2 8200 (by decide) rfl) (ac 2 8200 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨2, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 3 8204 (by decide) rfl) (ac 3 8204 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨3, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 4 8208 (by decide) rfl) (ac 4 8208 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨4, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 5 8212 (by decide) rfl) (ac 5 8212 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨5, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 6 8216 (by decide) rfl) (ac 6 8216 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨6, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 7 8220 (by decide) rfl) (ac 7 8220 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨7, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 8 8224 (by decide) rfl) (ac 8 8224 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨8, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 9 8228 (by decide) rfl) (ac 9 8228 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨9, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 10 8232 (by decide) rfl) (ac 10 8232 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨10, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 11 8236 (by decide) rfl) (ac 11 8236 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨11, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 12 8240 (by decide) rfl) (ac 12 8240 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨12, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 13 8244 (by decide) rfl) (ac 13 8244 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨13, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 14 8248 (by decide) rfl) (ac 14 8248 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨14, by assumption, by decide⟩
+  refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_disp (rd 15 8252 (by decide) rfl) (ac 15 8252 (by decide) rfl))) ?_
+  xstep 1
+  · exact yes _ hsp hdf hsaved hkept hun h14 hrS ⟨15, by assumption, by decide⟩
   xrun hk
-  all_goals
-    xend
-    rw [h14, hsp] at hm
-    refine br_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept hun ?_ hm
-    rw [← hdi]
-  all_goals try (
-    show (1#64 : BitVec 64) = _
-    have hc := take16_yes h16 ⟨_, by assumption, by decide⟩
-    simp only [hc, ↓reduceIte])
-  all_goals (
-    show (0#64 : BitVec 64) = _
-    have hc := take16_no h16 fun k hk => by
-      have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨
-        k = 11 ∨ k = 12 ∨ k = 13 ∨ k = 14 ∨ k = 15 := by omega
-      rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        assumption
-    simp only [hc, Bool.false_eq_true, ↓reduceIte])
+  xend
+  rw [h14, hsp] at hm
+  refine br_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept hun ?_ hm
+  rw [← hdi]
+  show (0#64 : BitVec 64) = _
+  have hc := take16_no h16 fun k hk => by
+    have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨
+      k = 11 ∨ k = 12 ∨ k = 13 ∨ k = 14 ∨ k = 15 := by omega
+    rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      assumption
+  simp only [hc, Bool.false_eq_true, ↓reduceIte]
 
 /-- **`basis_reserved` meets its contract** on every host that holds its code, at every placement `k`. -/
 theorem basisReserved_meets_code {k : Nat} (hk : XInfixAt code k) :
@@ -212,19 +260,6 @@ theorem basisReserved_meets_code {k : Nat} (hk : XInfixAt code k) :
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h14', h16, by rw [h14']; exact hacc, hstk.ret (by decide)⟩
     (by show t.dmem ⊨ _ ∗ _ ∗ (((t.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗ R)
         rw [h14']; exact hmem)
-
-/-- `basis_reserved`'s blocks sit in the reader's reading of the pinned file `basis_names_ok.s` at directive 160: a placement of the file places them. -/
-theorem infix_of_file {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.basis_names_ok k) :
-    XInfixAt code (k + 160) := by
-  rw [file_eq] at hk
-  have := hk.append_right
-  rwa [pre_length] at this
-
-/-- **`basis_reserved` meets `basisReservedC`**: the code the reader reads from the pinned text, placed anywhere in any host program, for every input, every caller's frame
-and return address. -/
-theorem basis_reserved_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.basis_names_ok k) :
-    basisReservedC.Meets 0 (Kraken.Labels.label! "basis_reserved") :=
-  basisReserved_meets_code (infix_of_file hk)
 
 /-! ## The meaning: the 16 compares are con-leche's `reservedBasisNames.contains` -/
 

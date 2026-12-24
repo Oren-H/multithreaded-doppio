@@ -50,9 +50,6 @@ def obCode : Option Bool → Nat
 
 def resOB (v : Option Bool) (_ : RState) (s : MachineData) : Prop := s.regs.rax.toBitVec.toNat = obCode v
 
-def lvlEquivC (n : Nat) : Contract (KArgs V UV) :=
-  rmC V { regs := UV.regs, res := resOB, need := 48 } (fun x _ _ => isEquivLH x.u x.v) n
-
 def LZeroSlot (V : KView) : Prop :=
   ∀ fe st img hs, StoreImgOK st img → V.hOK fe st hs →
     hs.length = 4096 ∧ st.index[Node.l .zero]? = some (hs.getD 66 0#32).toNat

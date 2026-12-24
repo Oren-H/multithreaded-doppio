@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M3a.WhnfCore
 public import ConLecheX86.M3a.IotaSpec
 public import ConLecheX86.M3a.IotaLinkRec
@@ -931,9 +930,9 @@ theorem storeChainFH_runs (henv : EnvWF env) {cheap : Bool} {d : Nat} {s₀ : RS
     subst hr
     exact ⟨hs, Store.Ext.refl _, trivial⟩
   | false =>
-    have := KOKL.storeChainF hs hv (fun k' hk => by
+    have := KOKL.storeChainF hs henv hv (fun k' hk => by
       obtain ⟨K, hK, hwK, hKV⟩ := hp k' hk
-      refine ⟨K, hK, fun d' hd' => ?_⟩
+      refine ⟨K, hK, ⟨d, hwK⟩, fun d' hd' => ?_⟩
       have := Slot.depth_inv (env := env) henv .whnfCore (eager := eager) hd' hwK.to_wscopedB
       show Slot.op eager env .whnfCore d' K = .ok V
       rw [this]; exact hKV V hE) hr
@@ -1018,7 +1017,7 @@ theorem whnfCoreLoopH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k)
         subst hcf
         obtain ⟨a, b, ha, hb, hop⟩ : UEntryOKV env ((Slot.whnfCore).op eager env) s₀.store e r := by
           rcases hl with hl | hT
-          · obtain ⟨a, b, ha, hb, -, hop⟩ := (hs.memos eager).slot .whnfCore e r hl
+          · obtain ⟨a, b, ha, hb, -, hop⟩ := (hs.memos eager).slotAt .whnfCore e r hl
             exact ⟨a, b, ha, hb, hop⟩
           · exact hs.lok.getL rfl hT
         rw [he] at ha; cases ha

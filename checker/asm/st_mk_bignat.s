@@ -31,6 +31,9 @@ st_mk_bignat__res:
     movq $0, 16(%r8)
     movq $29, 24(%r8)
     movq %rsi, 32(%r8)
+    leaq 40(%r8), %r10
+    cmpq %r10, %rdi
+    je st_mk_bignat__placed
     xorl %eax, %eax
 st_mk_bignat__limbs:
     movq (%rdi,%rax,8), %r10
@@ -38,6 +41,7 @@ st_mk_bignat__limbs:
     addq $1, %rax
     cmpq %rsi, %rax
     jb st_mk_bignat__limbs
+st_mk_bignat__placed:
     leaq 2(%rsi), %rdi
     movl $3, %esi
     jmp st_gen_var

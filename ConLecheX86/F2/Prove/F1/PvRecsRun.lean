@@ -792,9 +792,4 @@ theorem pvRecs_meets_code {k : Nat} (hk : XInfixAt code k)
          | .tynext r i T => r_tynext hk x R ra t r i T)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
 
-theorem pv_recs_meets {k k' : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pv_recs k)
-    (hk' : XInfixAt ConLecheX86.Text.F2.fn.pv_tele k') :
-    pvRecsC.Meets D (Kraken.Labels.label! "pv_recs") :=
-  pvRecs_meets_code (code_eq_text ▸ hk) (ConLecheX86.F2.Prove.F1.PvTele.pv_tele_meets hk')
-
 end ConLecheX86.F2.Prove.F1.PvRecs

@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.StreamRulesCheckCode
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.StreamRO
 import ConLecheX86.F2.Prove.F11.G4Callees
 import ConLecheX86.Prove.F0.GiveUp
@@ -32,7 +31,7 @@ namespace ConLecheX86.F2.Prove.F11.StreamRulesCheck
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.Prove.F11.StreamRulesCheckCode (code code_eq_text)
+open ConLecheX86.Prove.F11.StreamRulesCheckCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 /-! ## The model, one pair at a time -/
@@ -339,7 +338,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 64 ≤ nd) (a
     xcut (.min ⟨0, a.σ, a.x, a.φ, a.rt⟩)
     · unfold LoopRegs; dsimp only
       refine ⟨?_, rfl, ?_, ?_, ?_, Nat.zero_le _, h14', h15', hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩,
-        by rw [← hsp]; exact hal, hw, Done.zero _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+        by rw [← hsp]; exact hal, hw, Done.zero _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
         Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩
       · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
       · simp
@@ -362,7 +361,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 64 ≤ nd) (a
     xcut (.min ⟨0, a.σ, a.x, a.φ, a.rt⟩)
     · unfold LoopRegs; dsimp only
       refine ⟨?_, rfl, ?_, ?_, ?_, Nat.zero_le _, h14', h15', hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩,
-        by rw [← hsp]; exact hal, hw, Done.zero _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+        by rw [← hsp]; exact hal, hw, Done.zero _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
         Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩
       · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
       · simp
@@ -769,18 +768,5 @@ theorem rules_check_meets_code {k : Nat} (hk : XInfixAt code k) (nb na nd : Nat)
       | .loop g => r_loop T hk nb na nd hnd.1 hnd.2 hB hA x w R ra t g
       | .len g => r_len T hk nd h64 x w R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-omit [XHost] in
-set_option maxRecDepth 1000000 in
-theorem code_f2 :
-    ConLecheX86.Text.F2.fn.ib_stream_rules_check = ConLecheX86.Text.F11Stream1.fn.ib_stream_rules_check := rfl
-
-theorem ib_stream_rules_check_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_stream_rules_check k) (nb na nd : Nat)
-    (hB : (ruleBindsIC T nb).Meets 0 (Kraken.Labels.label! "ib_rule_binds"))
-    (hA : (ruleAgreeIC T na).Meets 0 (Kraken.Labels.label! "ib_rule_agree"))
-    (hnd : nb + 64 ≤ nd ∧ na + 64 ≤ nd) :
-    (rulesCheckIC T nd).Meets 0 (Kraken.Labels.label! "ib_stream_rules_check") :=
-  rules_check_meets_code T (code_eq_text ▸ code_f2 ▸ hk) nb na nd hB hA hnd
 
 end ConLecheX86.F2.Prove.F11.StreamRulesCheck

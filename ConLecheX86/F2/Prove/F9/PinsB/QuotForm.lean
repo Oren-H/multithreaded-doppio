@@ -2,13 +2,11 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F9.PinsB.QuotPin
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F10.B3Read
-import ConLecheX86.F2.Prove.F9.LpsNodup
 import ConLecheX86.F2.Prove.F9.PinCrecSpec
 import ConLecheX86.F2.Prove.F9.PinEqCode2
 import ConLecheX86.F2.Prove.F9.PinEqSpec2
@@ -25,6 +23,7 @@ import ConLecheX86.F2.Prove.F9.CrSpec
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.Prove.F9.LpsNodupRO
 
 open Kraken.X64
 
@@ -109,8 +108,6 @@ quot_form_ok__b:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.quot_form_ok := by rfl
 
 /-! ## The count: the pin's type at the first `min` names of each list (pure Lean) -/
 
@@ -719,7 +716,24 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : ConLecheX86.F2.Prove.Env.
       rw [QuotHit.w32_split (s.regs.r14.toBitVec + 8192#64) x.x.hs 640 (by omega), hP640,
         QuotHit.drop4 _ _ _ (by omega)]
       clear hdi1 h91 h101 h111 hres hres' hrH hrO
+      have hid := fun (_ : Unit) => (⟨hF, hE, hmem, hsp, hsaved, hdf, hkept, hal, h14, h15, hdi, hsi, hdx, hcx, hok,
+        hrep, hneed, hsacc, heacc, hhacc, hlacc, hsa, hk4, hsa0, h14', h15', hrd64, hwr64, hw8, hw16, hw24, hw32,
+        hw40, hw48, hw56, hw64, hlen, hpacc, hrQ, hr642, hr643, himg, henv, hokv, hpins, hfuel, hdQ, hja, hq, hsnd,
+        hf1, hfv, hax, hdx1, hlim, hcells, hwrb, hgeo, hci, hstf, ho6, hnm, hlps, hty, hnm', hty', hc12, hc16, hr12,
+        hr16, hP640⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      clear hF hE hmem hsp hsaved hdf hkept hal h14 h15 hdi hsi hdx hcx hok hrep hneed hsacc heacc hhacc hlacc hsa
+        hk4 hsa0 h14' h15' hrd64 hwr64 hw8 hw16 hw24 hw32 hw40 hw48 hw56 hw64 hlen hpacc hrQ hr642 hr643 himg henv
+        hokv hpins hfuel hdQ hja hq hsnd hf1 hfv hax hdx1 hlim hcells hwrb hgeo hci hstf ho6 hnm hlps hty hnm' hty'
+        hc12 hc16 hr12 hr16 hP640
       xrun hk
+      all_goals (refine match hid () with
+        | ⟨hF, hE, hmem, hsp, hsaved, hdf, hkept, hal, h14, h15, hdi, hsi, hdx, hcx, hok, hrep, hneed, hsacc, heacc,
+          hhacc, hlacc, hsa, hk4, hsa0, h14', h15', hrd64, hwr64, hw8, hw16, hw24, hw32, hw40, hw48, hw56, hw64,
+          hlen, hpacc, hrQ, hr642, hr643, himg, henv, hokv, hpins, hfuel, hdQ, hja, hq, hsnd, hf1, hfv, hax, hdx1,
+          hlim, hcells, hwrb, hgeo, hci, hstf, ho6, hnm, hlps, hty, hnm', hty', hc12, hc16, hr12, hr16,
+          hP640⟩ => ?_; clear hid)
       have e1 : s.regs.r14.toBitVec + 10756#64 = s.regs.r14.toBitVec + 10752#64 + 4#64 := by bv_omega
       have e2 : s.regs.r14.toBitVec + 10760#64 = s.regs.r14.toBitVec + 10752#64 + 8#64 := by bv_omega
       have e3 : s.regs.r14.toBitVec + 10764#64 = s.regs.r14.toBitVec + 10752#64 + 12#64 := by bv_omega
@@ -734,7 +748,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : ConLecheX86.F2.Prove.Env.
       have hwf : x.x.st.WF2 := hrep.img.wf2
       have hbit := stored_bit hokv hwf hdQ hfv hci hpin
       have hn32 : c.cv.name < 2 ^ 32 := by rw [← hnm']; exact fld_lt _ _ _
+      have hid := fun (_ : Unit) => (⟨hF, hE, hmem, hsp, hsaved, hdf, hkept, hal, h14, h15, hdi, hsi, hdx, hcx, hok,
+        hrep, hneed, hsacc, heacc, hhacc, hlacc, hsa, hk4, hsa0, h14', h15', hrd64, hwr64, hw8, hw16, hw24, hw32,
+        hw40, hw48, hw56, hw64, hlen, hpacc, hrQ, himg, henv, hokv, hpins, hfuel, hdQ, hja, hq, hsnd, hf1, hfv, hnz,
+        hax, hdx1, hlim, hcells, hwrb, hgeo, hci, hstf, ho6, hnm, hlps, hty, hnm', hty', hc16, hr16, hP640, hPv,
+        hr642, hr643, hpin, hwf, hbit, hn32⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _)
+      clear hF hE hmem hsp hsaved hdf hkept hal h14 h15 hdi hsi hdx hcx hok hrep hneed hsacc heacc hhacc hlacc hsa
+        hk4 hsa0 h14' h15' hrd64 hwr64 hw8 hw16 hw24 hw32 hw40 hw48 hw56 hw64 hlen hpacc hrQ himg henv hokv hpins
+        hfuel hdQ hja hq hsnd hf1 hfv hnz hax hdx1 hlim hcells hwrb hgeo hci hstf ho6 hnm hlps hty hnm' hty' hc16
+        hr16 hP640 hPv hr642 hr643 hpin hwf hbit hn32
       xstep 4
+      all_goals (refine match hid () with
+        | ⟨hF, hE, hmem, hsp, hsaved, hdf, hkept, hal, h14, h15, hdi, hsi, hdx, hcx, hok, hrep, hneed, hsacc, heacc,
+          hhacc, hlacc, hsa, hk4, hsa0, h14', h15', hrd64, hwr64, hw8, hw16, hw24, hw32, hw40, hw48, hw56, hw64,
+          hlen, hpacc, hrQ, himg, henv, hokv, hpins, hfuel, hdQ, hja, hq, hsnd, hf1, hfv, hnz, hax, hdx1, hlim,
+          hcells, hwrb, hgeo, hci, hstf, ho6, hnm, hlps, hty, hnm', hty', hc16, hr16, hP640, hPv, hr642, hr643,
+          hpin, hwf, hbit, hn32⟩ => ?_; clear hid)
       ·
         rename_i hne
         have hne' : (c.cv.name == (x.x.hs.getD 641 0#32).toNat) = false := by
@@ -780,7 +812,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : ConLecheX86.F2.Prove.Env.
           rw [← hcnt0]
           rfl
         have hrC : RdOK Qv 4 := by rw [hQeq]; exact RdOK.of_wr (hwrb.sub _ 4 (by omega))
+        have hid := fun (_ : Unit) => (⟨hF, hE, hmem, hsp, hsaved, hdf, hkept, hal, h14, h15, hdi, hsi, hdx, hcx,
+          hok, hrep, hneed, hsacc, heacc, hhacc, hlacc, hsa, hk4, hsa0, h14', h15', hrd64, hwr64, hw8, hw16, hw24,
+          hw32, hw64, hlen, hpacc, hrQ, himg, henv, hokv, hpins, hfuel, hdQ, hja, hq, hsnd, hf1, hfv, hnz, hax,
+          hdx1, hlim, hcells, hwrb, hgeo, hci, hstf, ho6, hnm, hlps, hty, hnm', hty', hc8, hr8, hP640, hPv, hr641,
+          hpin, hwf, hbit, hn32, heq, hheq, hbeq, hpdef, hp32, hpL, hcnt0, hlv, hLW, hQeq, hQv⟩ : _ ∧ _ ∧ _ ∧ _ ∧
+          _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+        clear hF hE hmem hsp hsaved hdf hkept hal h14 h15 hdi hsi hdx hcx hok hrep hneed hsacc heacc hhacc hlacc hsa
+          hk4 hsa0 h14' h15' hrd64 hwr64 hw8 hw16 hw24 hw32 hw64 hlen hpacc hrQ himg henv hokv hpins hfuel hdQ hja
+          hq hsnd hf1 hfv hnz hax hdx1 hlim hcells hwrb hgeo hci hstf ho6 hnm hlps hty hnm' hty' hc8 hr8 hP640 hPv
+          hr641 hpin hwf hbit hn32 heq hheq hbeq hpdef hp32 hpL hcnt0 hlv hLW hQeq hQv
         xrun hk
+        all_goals (refine match hid () with
+          | ⟨hF, hE, hmem, hsp, hsaved, hdf, hkept, hal, h14, h15, hdi, hsi, hdx, hcx, hok, hrep, hneed, hsacc,
+            heacc, hhacc, hlacc, hsa, hk4, hsa0, h14', h15', hrd64, hwr64, hw8, hw16, hw24, hw32, hw64, hlen, hpacc,
+            hrQ, himg, henv, hokv, hpins, hfuel, hdQ, hja, hq, hsnd, hf1, hfv, hnz, hax, hdx1, hlim, hcells, hwrb,
+            hgeo, hci, hstf, ho6, hnm, hlps, hty, hnm', hty', hc8, hr8, hP640, hPv, hr641, hpin, hwf, hbit, hn32,
+            heq, hheq, hbeq, hpdef, hp32, hpL, hcnt0, hlv, hLW, hQeq, hQv⟩ => ?_; clear hid)
         have hdv := decCV_iff.mp (decCI_cv hci)
         have hnl : ci.toConstantVal.levelParams.length = c.cv.lps.length := mapM_some_length hdv.2.1
         have hml : (x.x.hs.getD 643 0#32).toNat = (quotAOf true).toConstantVal.levelParams.length :=
@@ -851,7 +901,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : ConLecheX86.F2.Prove.Env.
         case hacc =>
           simp only [ConLecheX86.F2.Prove.F9.PinEq.eqeC, ConLecheX86.F2.Prove.F9.PinEq.pinC, callEntry, MachineData.noMem]
           refine ⟨?_, by rw [hlen]; exact hhacc, ?_, ?_, ?_, ?_⟩
-          · rw [h15]; exact RdOK.of_wr hsacc.2.1
+          · rw [h15]; exact hsacc.2.1
           · rw [hQeq]
             exact RdOK.of_wr (hwrb.sub _ _ (by rw [List.length_take, List.length_drop]; simp only [listWords]; omega))
           · rw [h14]; exact (RdOK.of_wr hsacc.1).sub 56 8 (by omega)
@@ -920,14 +970,5 @@ namespace ConLecheX86.F2.Prove.F9.PinsB.QuotPin
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsB ConLecheX86.Prove.F9.PinsB.QuotPin
 
 variable [XHost]
-
-/-- **`quot_form_ok` meets `formC`** (`rax` = M4a's `quotFormOkH st V k cv`): the code read from the pinned text, placed anywhere, for every input, every caller's frame and return address.
-Relative to `env_find`'s contract (`envFindC`), `pin_eqe`'s and `quot_lifted`'s (`liftedC`). -/
-theorem quot_form_ok_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.quot_form_ok k)
-    (hF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hE : ConLecheX86.F2.Prove.F9.PinEq.eqeC.Meets 0 (Kraken.Labels.label! "pin_eqe"))
-    (hL : liftedC.Meets 0 (Kraken.Labels.label! "quot_lifted")) :
-    formC.Meets 0 (Kraken.Labels.label! "quot_form_ok") :=
-  ConLecheX86.F2.Prove.F9.PinsB.QuotForm.form_meets_code (ConLecheX86.F2.Prove.F9.PinsB.QuotForm.code_eq_text ▸ hk) hF hE hL
 
 end ConLecheX86.F2.Prove.F9.PinsB.QuotPin

@@ -106,13 +106,13 @@ theorem r_run {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ns nr npu
       have hl1 := hl.ext hext1
       obtain ⟨vp, hvp⟩ := Option.isSome_iff_exists.mp hl
       xrun hk
-      wcallK2 hrun with (⟨y.S, y.B, y.fe, x1, σ1, φ1, y.e, y.lo, y.lim, ⟨⟨y.a.d, true, y.a.sn, y.a.i, y.a.rank, mb⟩, y.a.pe⟩⟩ :
+      wcallK2 (wmRunC.wished hrun) with (⟨y.S, y.B, y.fe, x1, σ1, φ1, y.e, y.lo, y.lim, ⟨⟨y.a.d, true, y.a.sn, y.a.i, y.a.rank, mb⟩, y.a.pe⟩⟩ :
         KArgs (KView.withEnv W) RunT) (frame := F2)
       case hmem => simp only [KAt]; xent
       case h14 => exact h14
       case h15 => exact h15
       case hregs =>
-        refine ⟨Spine.zext32 hF.rbx h32, hF.r13, rfl, hl1, ?_, fun _ => ⟨hF.rbp, hF.r12, ?_⟩⟩
+        refine ⟨⟨Spine.zext32 hF.rbx h32, hF.r13, rfl, hl1, ?_, fun _ => ⟨hF.rbp, hF.r12, ?_⟩⟩, rfl⟩
         · obtain ⟨X, hX⟩ := Option.isSome_iff_exists.1 (live_dec hS.rep.1.wf hl)
           show σ1.store.lbr y.a.pe = 0
           rw [lbr_ext hext1 hX]; exact h0

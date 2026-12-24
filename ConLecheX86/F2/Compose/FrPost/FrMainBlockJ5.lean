@@ -1,13 +1,10 @@
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
-import ConLecheX86.Compose.Bridge.FrPreJ5
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
@@ -109,7 +106,6 @@ import ConLecheX86.F2.Prove.PinsC16.ReadSpec
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeM
-import ConLecheX86.Compose.FrPost.FrMainBlockJ5
 import ConLecheX86.F2.Compose.Bridge.FrPreSplit12J
 import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Compose.FrPost.FrameJ5
@@ -131,10 +127,8 @@ open ConLecheX86.Prove.F10.Hoist (depsA depsBytes)
 open ConLecheX86.F2.Prove.F10.HoistRoom (hoistV)
 open ConLecheX86.F2.Prove.F1.PgView (lineFc)
 open ConLecheX86.F2.Prove.F10.FrMainC16 (Args frMainC)
-open ConLecheX86.Prove.F9.ClCheck.Fix (RoFix)
 open ConLecheX86.Compose.Bridge (withArea meets_area)
-open ConLecheX86.Compose.FrPost.FrameJ (FrFJ)
-open ConLecheX86.Compose.FrPost.FrMainBlockJ (sigC sigC_meets XgJ xgJ_ok)
+open ConLecheX86.Compose.FrPost.FrMainBlockJ (sigC sigC_meets)
 open ConLecheX86.F2.Compose.FrPost.FrMainBlockJ (xgJ)
 open ConLecheX86.F2.Compose.FrPost.FrameJ5 (FrFJ5)
 open ConLecheX86.F2.Compose.Bridge.FrPreSplit12J (viOfLM)

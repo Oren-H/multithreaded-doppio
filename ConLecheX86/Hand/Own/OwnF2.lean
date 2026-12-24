@@ -37,7 +37,7 @@ theorem ownFrontM3RAt (L2 : Lim2) {rd : ConLecheX86.Model.Parse.LineReader}
 
 section
 
-variable [XHost] {L2 : Lim2} {rd : ConLecheX86.Model.Parse.LineReader} {room : ConLecheX86.Model.Parse.Room}
+variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {L2 : Lim2} {rd : ConLecheX86.Model.Parse.LineReader} {room : ConLecheX86.Model.Parse.Room}
   {cap : Nat} {preB : ByteArray}
 
 /-- **The accept step of the small map at an init, with the own claim**: the front returns `(σ, rs)`, the scratch
@@ -85,7 +85,7 @@ variable {M : LMap} {O : Outer L2} {L : IfaceWholeLawsR L2 rd room cap preB}
 theorem acceptTAtAt_own_of (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 ≤ cap) (h2 : cap ≤ 2 ^ 32)
     (hW : M.arenaWords ≤ 2 ^ 32)
     (hinitS : ∀ n st, (knotCoreF2 L2 (knotBodiesF2 L2)).store (init n st) = st)
-    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL init)
+    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) (KOKB false) init)
     (F : ConLecheX86.Prove.F9.Flush.FlushI
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeAtR M O L init))
     (hK : FlushKeepFAt M O L init F) :
@@ -102,11 +102,12 @@ theorem acceptTAtAt_own_of (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1
   obtain ⟨hIt, henv, hdec⟩ := ConLecheX86.F2.Prove.F9.ClCheckCap.retopSt_keep hW hscr hI
   exact ⟨hIt, henv, fun x hx => ⟨hlive x hx, (F.liveF_live _ g0 x (hlive x hx)).1, hdec x⟩⟩
 
+omit [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 /-- **THE ACCEPT STEP AT THE IDENTITY TIER, AT AN INIT, WITH THE OWN CLAIM.** -/
 theorem acceptTAtIdAt_own_of (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 ≤ cap)
     (h2 : cap ≤ 2 ^ 32)
     (hinitS : ∀ n st, (knotCoreF2 L2 (knotBodiesF2 L2)).store (init n st) = st)
-    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL init)
+    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) (KOKB false) init)
     (F : ConLecheX86.Prove.F9.Flush.FlushI
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeAtR M O L init))
     (hK : FlushKeepFAt M O L init F) :

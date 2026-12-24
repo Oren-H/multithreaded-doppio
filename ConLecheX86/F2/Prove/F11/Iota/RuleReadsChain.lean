@@ -423,7 +423,25 @@ theorem r_nidx {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc : Nat) (hnd : 
     rw [take_drop_one _ _ (by omega), word_halves, hadr] at hG1
     simp only [IAt, IbRoom, sigPO]
     rw [hG1, ← h14x]
-    xrun hk
+    xstep 5
+    rotate_right 1
+    all_goals try
+      (show X86WP.ExitS _ _ _ _
+       have Ex := fun (_ : Unit) => (⟨⟨hnd, hw0, hbal, hsp, hdf, h14s, h15s, hbx, hbp⟩, ⟨h12, h13, hdi, hsi, hdx, hcx,
+           hal, hrr, h14⟩, ⟨h15, hRne, hus, hφ, hlim, hneed, h14x, h15x, hrsp⟩, ⟨hal0, hr, hci, hrl, hrl', hrli, hrla,
+           hro, hro2⟩, ⟨hctor, hnf, hnf32, hG, hadr, e0, e8, e16, e24⟩, ⟨e32, e40, e48, e56, e64, e72, hrsp8, hmod1,
+           hφ1⟩, ⟨hrt1, henv1, hφ1x, hrt1x, hφ64, h72', hG1⟩⟩ :
+           (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+           ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+           _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+       clear hnd hw0 hbal hsp hdf h14s h15s hbx hbp h12 h13 hdi hsi hdx hcx hal hrr h14 h15 hRne hus hφ hlim hneed
+         h14x h15x hrsp hal0 hr hci hrl hrl' hrli hrla hro hro2 hctor hnf hnf32 hG hadr e0 e8 e16 e24 e32 e40 e48 e56
+         e64 e72 hrsp8 hmod1 hφ1 hrt1 henv1 hφ1x hrt1x hφ64 h72' hG1
+       xrun hk
+       obtain ⟨⟨hnd, hw0, hbal, hsp, hdf, h14s, h15s, hbx, hbp⟩, ⟨h12, h13, hdi, hsi, hdx, hcx, hal, hrr, h14⟩, ⟨h15,
+           hRne, hus, hφ, hlim, hneed, h14x, h15x, hrsp⟩, ⟨hal0, hr, hci, hrl, hrl', hrli, hrla, hro, hro2⟩, ⟨hctor,
+           hnf, hnf32, hG, hadr, e0, e8, e16, e24⟩, ⟨e32, e40, e48, e56, e64, e72, hrsp8, hmod1, hφ1⟩, ⟨hrt1, henv1,
+           hφ1x, hrt1x, hφ64, h72', hG1⟩⟩ := Ex ())
     ·
       have hbf : (s1.regs.rax.toBitVec == 0#64) = false := by assumption
       have hne1 : ¬ (s1.regs.rax.toBitVec = 0#64) := by simpa using hbf
@@ -460,7 +478,25 @@ theorem r_nidx {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc : Nat) (hnd : 
         intro s2 φ2 hφ2 hans hdi2
         simp only [FindAnsL] at hans
         rw [← h14x]
-        xrun hk
+        xstep 2
+        rotate_right 1
+        all_goals try
+          (show X86WP.ExitS _ _ _ _
+           have Ex := fun (_ : Unit) => (⟨⟨hnd, hw0, hbal, hsp, hdf, h14s, h15s, hbx, hbp⟩, ⟨h12, h13, hdi, hsi, hdx,
+               hcx, hal, hrr, h14⟩, ⟨h15, hRne, hus, hφ, hlim, hneed, h14x, h15x, hrsp⟩, ⟨hal0, hr, hci, hrl, hrl',
+               hrli, hrla, hro, hro2⟩, ⟨hctor, hnf, hnf32, hG, hadr, e0, e8, e16, e24⟩, ⟨e32, e40, e48, e56, e64, e72,
+               hrsp8, hφ1, hrt1⟩, ⟨henv1, hφ1x, hrt1x, hφ64, h72', hG1, hbf, hne1, hmod1⟩, ⟨hφ2, hdi2⟩⟩ :
+               (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+               ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧
+               _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _))
+           clear hnd hw0 hbal hsp hdf h14s h15s hbx hbp h12 h13 hdi hsi hdx hcx hal hrr h14 h15 hRne hus hφ hlim hneed
+             h14x h15x hrsp hal0 hr hci hrl hrl' hrli hrla hro hro2 hctor hnf hnf32 hG hadr e0 e8 e16 e24 e32 e40 e48
+             e56 e64 e72 hrsp8 hφ1 hrt1 henv1 hφ1x hrt1x hφ64 h72' hG1 hbf hne1 hmod1 hφ2 hdi2
+           xrun hk
+           obtain ⟨⟨hnd, hw0, hbal, hsp, hdf, h14s, h15s, hbx, hbp⟩, ⟨h12, h13, hdi, hsi, hdx, hcx, hal, hrr, h14⟩,
+               ⟨h15, hRne, hus, hφ, hlim, hneed, h14x, h15x, hrsp⟩, ⟨hal0, hr, hci, hrl, hrl', hrli, hrla, hro, hro2⟩,
+               ⟨hctor, hnf, hnf32, hG, hadr, e0, e8, e16, e24⟩, ⟨e32, e40, e48, e56, e64, e72, hrsp8, hφ1, hrt1⟩,
+               ⟨henv1, hφ1x, hrt1x, hφ64, h72', hG1, hbf, hne1, hmod1⟩, ⟨hφ2, hdi2⟩⟩ := Ex ())
         ·
           have hbf2 : (s2.regs.rax.toBitVec == 0#64) = false := by assumption
           have hne2 : ¬ (s2.regs.rax.toBitVec = 0#64) := by simpa using hbf2
@@ -488,7 +524,28 @@ theorem r_nidx {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc : Nat) (hnd : 
           refine wpS_rdl' (a := s2.regs.rdx.toBitVec + BitVec.ofNat 64 (8 * o2))
             (ws := [cws2.getD o2 0#64]) (by xent) 0 (by simp) .W8
             (addr := s2.regs.rax.toBitVec) (by rw [hrax2]; bv_omega) (fun hrd => ?_)
-          xrun hk
+          xstep 9
+          rotate_right 1
+          all_goals try
+            (show X86WP.ExitS _ _ _ _
+             have Ex := fun (_ : Unit) => (⟨⟨hnd, hw0, hbal, hsp, hdf, h14s, h15s, hbx, hbp⟩, ⟨h12, h13, hdi, hsi,
+                 hdx, hcx, hal, hrr, h14⟩, ⟨h15, hRne, hus, hφ, hlim, hneed, h14x, h15x, hrsp⟩, ⟨hal0, hr, hci, hrl,
+                 hrl', hrli, hrla, hro, hro2⟩, ⟨hctor, hnf, hnf32, hG, hadr, e0, e8, e16, e24⟩, ⟨e32, e40, e48, e56,
+                 e64, e72, hrsp8, hφ1, hrt1⟩, ⟨henv1, hφ1x, hrt1x, hφ64, h72', hG1, hbf, hne1, hmod1⟩, ⟨hφ2, hdi2,
+                 hbf2, hne2, hfind, hrax2, hG2⟩⟩ :
+                 (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+                 _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧
+                 _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+             clear hnd hw0 hbal hsp hdf h14s h15s hbx hbp h12 h13 hdi hsi hdx hcx hal hrr h14 h15 hRne hus hφ hlim
+               hneed h14x h15x hrsp hal0 hr hci hrl hrl' hrli hrla hro hro2 hctor hnf hnf32 hG hadr e0 e8 e16 e24 e32
+               e40 e48 e56 e64 e72 hrsp8 hφ1 hrt1 henv1 hφ1x hrt1x hφ64 h72' hG1 hbf hne1 hmod1 hφ2 hdi2 hbf2 hne2
+               hfind hrax2 hG2
+             xrun hk
+             obtain ⟨⟨hnd, hw0, hbal, hsp, hdf, h14s, h15s, hbx, hbp⟩, ⟨h12, h13, hdi, hsi, hdx, hcx, hal, hrr, h14⟩,
+                 ⟨h15, hRne, hus, hφ, hlim, hneed, h14x, h15x, hrsp⟩, ⟨hal0, hr, hci, hrl, hrl', hrli, hrla, hro,
+                 hro2⟩, ⟨hctor, hnf, hnf32, hG, hadr, e0, e8, e16, e24⟩, ⟨e32, e40, e48, e56, e64, e72, hrsp8, hφ1,
+                 hrt1⟩, ⟨henv1, hφ1x, hrt1x, hφ64, h72', hG1, hbf, hne1, hmod1⟩, ⟨hφ2, hdi2, hbf2, hne2, hfind, hrax2,
+                 hG2⟩⟩ := Ex ())
           ·
             have h5 : fld (cws2.getD o2 0) 0 8 = 5 := by
               have hb : BitVec.setWidth 8 ([cws2.getD o2 0#64].getD 0 0#64) = 5#8 := by
@@ -569,7 +626,31 @@ theorem r_nidx {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc : Nat) (hnd : 
               simp only [IAt, IbRoom, sigPA]
               rw [← h14x]
               try dsimp only
-              xrun hk
+              xstep 7
+              rotate_right 1
+              all_goals try
+                (show X86WP.ExitS _ _ _ _
+                 have Ex := fun (_ : Unit) => (⟨⟨hnd, hw0, hbal, hsp, hdf, h14s, h15s, hbx, hbp⟩, ⟨h12, h13, hdi, hsi,
+                     hdx, hcx, hal, hrr, h14⟩, ⟨h15, hRne, hus, hφ, hlim, hneed, h14x, h15x, hrsp⟩, ⟨hal0, hr, hci,
+                     hrl, hrl', hrli, hrla, hro, hro2⟩, ⟨hctor, hnf, hnf32, hG, hadr, e0, e8, e16, e24⟩, ⟨e32, e40,
+                     e48, e56, e64, e72, hrsp8, hφ1, hrt1⟩, ⟨henv1, hφ1x, hrt1x, hφ64, h72', hG1, hbf, hne1, hmod1⟩,
+                     ⟨hφ2, hdi2, hbf2, hne2, hfind, hrax2, hG2, h5, hcjeq⟩, ⟨hmod3, hφ3, hrt3, henv3, hrt3x, hrl3x,
+                     hφ3y, hφ3x, henv13, hfind'⟩⟩ :
+                     (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+                     _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧
+                     _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+                     ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+                 clear hnd hw0 hbal hsp hdf h14s h15s hbx hbp h12 h13 hdi hsi hdx hcx hal hrr h14 h15 hRne hus hφ hlim
+                   hneed h14x h15x hrsp hal0 hr hci hrl hrl' hrli hrla hro hro2 hctor hnf hnf32 hG hadr e0 e8 e16 e24
+                   e32 e40 e48 e56 e64 e72 hrsp8 hφ1 hrt1 henv1 hφ1x hrt1x hφ64 h72' hG1 hbf hne1 hmod1 hφ2 hdi2 hbf2
+                   hne2 hfind hrax2 hG2 h5 hcjeq hmod3 hφ3 hrt3 henv3 hrt3x hrl3x hφ3y hφ3x henv13 hfind'
+                 xrun hk
+                 obtain ⟨⟨hnd, hw0, hbal, hsp, hdf, h14s, h15s, hbx, hbp⟩, ⟨h12, h13, hdi, hsi, hdx, hcx, hal, hrr,
+                     h14⟩, ⟨h15, hRne, hus, hφ, hlim, hneed, h14x, h15x, hrsp⟩, ⟨hal0, hr, hci, hrl, hrl', hrli, hrla,
+                     hro, hro2⟩, ⟨hctor, hnf, hnf32, hG, hadr, e0, e8, e16, e24⟩, ⟨e32, e40, e48, e56, e64, e72,
+                     hrsp8, hφ1, hrt1⟩, ⟨henv1, hφ1x, hrt1x, hφ64, h72', hG1, hbf, hne1, hmod1⟩, ⟨hφ2, hdi2, hbf2,
+                     hne2, hfind, hrax2, hG2, h5, hcjeq⟩, ⟨hmod3, hφ3, hrt3, henv3, hrt3x, hrl3x, hφ3y, hφ3x, henv13,
+                     hfind'⟩⟩ := Ex ())
               ·
                 have hbf3 : (s3.regs.rax.toBitVec == 0#64) = false := by assumption
                 have hne3 : ¬ (s3.regs.rax.toBitVec = 0#64) := by simpa using hbf3
@@ -608,7 +689,7 @@ theorem r_nidx {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc : Nat) (hnd : 
                 refine wpS_rdl' (a := s2.regs.rdx.toBitVec + BitVec.ofNat 64 (8 * (o2 + 3)))
                   (ws := [cws2.getD (o2 + 3) 0#64]) (by xent) 0 (by simp) .W32
                   (addr := s2.regs.rax.toBitVec + 24#64) (by rw [ecj]; bv_omega) (fun hrd => ?_)
-                xrun hk
+                xstep 2
                 have hrt1w : x.rt + BitVec.ofNat 64 (8 * ws1.length) = rt1 := by
                   apply BitVec.eq_of_toNat_eq
                   rw [BitVec.toNat_add, BitVec.toNat_ofNat]
@@ -690,7 +771,24 @@ theorem r_nidx {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc : Nat) (hnd : 
                   simp only [IAt, IbRoom, sigPR]
                   rw [← h14x]
                   try dsimp only
+                  have E6 := fun (_ : Unit) => (⟨⟨hbal, hsp, hdf, h14s, h15s, hbx, hbp, h13, hal⟩, ⟨hrr, h14, h15,
+                      hRne, h14x, h15x, hal0, hr, hci⟩, ⟨hrl, hrl', hrli, hrla, hro, hctor, hnf, hG, hadr⟩, ⟨e0, e8,
+                      e16, e24, e32, e40, e48, e56, e64⟩, ⟨e72, hrsp8, henv1, hG1, hbf, hne1, hmod1, hdi2, hbf2⟩,
+                      ⟨hne2, hfind, hrax2, hG2, h5, hcjeq, henv3, henv13, hfind'⟩, ⟨hbf3, hne3, hmod3, hnp, ecj, hG3,
+                      hmod4, henv4, henv14⟩⟩ :
+                      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+                      _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_
+                      ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+                  clear hbal hsp hdf h14s h15s hbx hbp h13 hal hrr h14 h15 hRne h14x h15x hal0 hr hci hrl hrl' hrli
+                    hrla hro hctor hnf hG hadr e0 e8 e16 e24 e32 e40 e48 e56 e64 e72 hrsp8 henv1 hG1 hbf hne1 hmod1
+                    hdi2 hbf2 hne2 hfind hrax2 hG2 h5 hcjeq henv3 henv13 hfind' hbf3 hne3 hmod3 hnp ecj hG3 hmod4
+                    henv4 henv14
                   xrun hk
+                  all_goals obtain ⟨⟨hbal, hsp, hdf, h14s, h15s, hbx, hbp, h13, hal⟩, ⟨hrr, h14, h15, hRne, h14x,
+                              h15x, hal0, hr, hci⟩, ⟨hrl, hrl', hrli, hrla, hro, hctor, hnf, hG, hadr⟩, ⟨e0, e8, e16,
+                              e24, e32, e40, e48, e56, e64⟩, ⟨e72, hrsp8, henv1, hG1, hbf, hne1, hmod1, hdi2, hbf2⟩,
+                              ⟨hne2, hfind, hrax2, hG2, h5, hcjeq, henv3, henv13, hfind'⟩, ⟨hbf3, hne3, hmod3, hnp,
+                              ecj, hG3, hmod4, henv4, henv14⟩⟩ := E6 ()
                   xend
                   refine ConLecheX86.F2.Prove.F11.ibKW.out_ret T v4 σ4 x4 φ4 x.rt ?_ (by first | rfl | exact hdf | assumption)
                     ⟨rfl, rfl, rfl, rfl, h14s, h15s⟩ ?_
@@ -718,7 +816,21 @@ theorem r_nidx {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc : Nat) (hnd : 
                 have hnone3 : v3 = none := hres3.1.mp (by assumption)
                 subst hnone3
                 try dsimp only
+                have E7 := fun (_ : Unit) => (⟨⟨hbal, hsp, hdf, h14s, h15s, hbx, hbp, h13, hal⟩, ⟨hrr, h14, h15, hRne,
+                    h14x, h15x, hal0, hr, hci⟩, ⟨hrl, hrl', hrli, hrla, hro, hctor, hnf, hG, hadr⟩, ⟨e0, e8, e16, e24,
+                    e32, e40, e48, e56, e64⟩, ⟨e72, hrsp8, henv1, hG1, hbf, hne1, hmod1, hdi2, hbf2⟩, ⟨hne2, hfind,
+                    hrax2, hG2, h5, hcjeq, henv3, henv13, hfind', hmod3⟩⟩ :
+                    (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+                    ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _
+                    ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+                clear hbal hsp hdf h14s h15s hbx hbp h13 hal hrr h14 h15 hRne h14x h15x hal0 hr hci hrl hrl' hrli hrla
+                  hro hctor hnf hG hadr e0 e8 e16 e24 e32 e40 e48 e56 e64 e72 hrsp8 henv1 hG1 hbf hne1 hmod1 hdi2 hbf2
+                  hne2 hfind hrax2 hG2 h5 hcjeq henv3 henv13 hfind' hmod3
                 xrun hk
+                all_goals obtain ⟨⟨hbal, hsp, hdf, h14s, h15s, hbx, hbp, h13, hal⟩, ⟨hrr, h14, h15, hRne, h14x, h15x,
+                            hal0, hr, hci⟩, ⟨hrl, hrl', hrli, hrla, hro, hctor, hnf, hG, hadr⟩, ⟨e0, e8, e16, e24,
+                            e32, e40, e48, e56, e64⟩, ⟨e72, hrsp8, henv1, hG1, hbf, hne1, hmod1, hdi2, hbf2⟩, ⟨hne2,
+                            hfind, hrax2, hG2, h5, hcjeq, henv3, henv13, hfind', hmod3⟩⟩ := E7 ()
                 xend
                 refine ConLecheX86.F2.Prove.F11.ibKW.out_ret T false σ3 x3 φ3 x.rt ?_ (by first | rfl | exact hdf | assumption)
                   ⟨rfl, rfl, rfl, rfl, h14s, h15s⟩ ?_
@@ -749,7 +861,21 @@ theorem r_nidx {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc : Nat) (hnd : 
               apply BitVec.eq_of_toNat_eq
               rw [zx8]
               exact hki.1
+            have E8 := fun (_ : Unit) => (⟨⟨hbal, hsp, hdf, h14s, h15s, hbx, hbp, h13, hal⟩, ⟨hrr, h14, h15, hRne,
+                h14x, h15x, hal0, hr, hci⟩, ⟨hrl, hrl', hrli, hrla, hro, hctor, hnf, hG, hadr⟩, ⟨e0, e8, e16, e24,
+                e32, e40, e48, e56, e64⟩, ⟨e72, hrsp8, henv1, hG1, hbf, hne1, hmod1, hdi2, hbf2⟩, ⟨hne2, hfind, hrax2,
+                hG2, hb5, hne5⟩⟩ :
+                (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+                ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _
+                ∧ _ ∧ _))
+            clear hbal hsp hdf h14s h15s hbx hbp h13 hal hrr h14 h15 hRne h14x h15x hal0 hr hci hrl hrl' hrli hrla hro
+              hctor hnf hG hadr e0 e8 e16 e24 e32 e40 e48 e56 e64 e72 hrsp8 henv1 hG1 hbf hne1 hmod1 hdi2 hbf2 hne2
+              hfind hrax2 hG2 hb5 hne5
             xrun hk
+            all_goals obtain ⟨⟨hbal, hsp, hdf, h14s, h15s, hbx, hbp, h13, hal⟩, ⟨hrr, h14, h15, hRne, h14x, h15x,
+                        hal0, hr, hci⟩, ⟨hrl, hrl', hrli, hrla, hro, hctor, hnf, hG, hadr⟩, ⟨e0, e8, e16, e24, e32,
+                        e40, e48, e56, e64⟩, ⟨e72, hrsp8, henv1, hG1, hbf, hne1, hmod1, hdi2, hbf2⟩, ⟨hne2, hfind,
+                        hrax2, hG2, hb5, hne5⟩⟩ := E8 ()
             xend
             refine ConLecheX86.F2.Prove.F11.ibKW.out_ret T false σ1 x1 φ2 x.rt ?_ (by first | rfl | exact hdf | assumption)
               ⟨rfl, rfl, rfl, rfl, h14s, h15s⟩ ?_
@@ -777,7 +903,17 @@ theorem r_nidx {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc : Nat) (hnd : 
               exfalso
               rw [hf] at hans
               exact absurd hz (ConLecheX86.F2.Prove.Env.CRecAt.rax_ne_zero (L.rep hrep1.2.2.1) hans)
+          have E9 := fun (_ : Unit) => (⟨⟨hbal, hsp, hdf, h14s, h15s, hbx, hbp, h13, hal⟩, ⟨hrr, h14, h15, hRne, h14x,
+              h15x, hal0, hr, hci⟩, ⟨hrl, hrl', hrli, hrla, hro, hctor, hnf, hG, hadr⟩, ⟨e0, e8, e16, e24, e32, e40,
+              e48, e56, e64⟩, ⟨e72, hrsp8, henv1, hG1, hbf, hne1, hmod1, hdi2, hz, hfind⟩⟩ :
+              (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+              _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+          clear hbal hsp hdf h14s h15s hbx hbp h13 hal hrr h14 h15 hRne h14x h15x hal0 hr hci hrl hrl' hrli hrla hro
+            hctor hnf hG hadr e0 e8 e16 e24 e32 e40 e48 e56 e64 e72 hrsp8 henv1 hG1 hbf hne1 hmod1 hdi2 hz hfind
           xrun hk
+          all_goals obtain ⟨⟨hbal, hsp, hdf, h14s, h15s, hbx, hbp, h13, hal⟩, ⟨hrr, h14, h15, hRne, h14x, h15x, hal0,
+                      hr, hci⟩, ⟨hrl, hrl', hrli, hrla, hro, hctor, hnf, hG, hadr⟩, ⟨e0, e8, e16, e24, e32, e40, e48,
+                      e56, e64⟩, ⟨e72, hrsp8, henv1, hG1, hbf, hne1, hmod1, hdi2, hz, hfind⟩⟩ := E9 ()
           xend
           refine ConLecheX86.F2.Prove.F11.ibKW.out_ret T false σ1 x1 φ2 x.rt ?_ (by first | rfl | exact hdf | assumption)
             ⟨rfl, rfl, rfl, rfl, h14s, h15s⟩ ?_
@@ -799,7 +935,17 @@ theorem r_nidx {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc : Nat) (hnd : 
     ·
       have hnone : v1 = none := hres1.1.mp (by assumption)
       subst hnone
+      have E10 := fun (_ : Unit) => (⟨⟨hbal, hsp, hdf, h14s, h15s, hbx, hbp, h13, hal⟩, ⟨hrr, h14, h15, hRne, h14x,
+          h15x, hal0, hr, hci⟩, ⟨hrl, hrl', hrli, hrla, hro, hctor, hnf, hG, hadr⟩, ⟨e0, e8, e16, e24, e32, e40, e48,
+          e56, e64⟩, ⟨e72, hrsp8, henv1, hG1, hmod1⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+      clear hbal hsp hdf h14s h15s hbx hbp h13 hal hrr h14 h15 hRne h14x h15x hal0 hr hci hrl hrl' hrli hrla hro hctor
+        hnf hG hadr e0 e8 e16 e24 e32 e40 e48 e56 e64 e72 hrsp8 henv1 hG1 hmod1
       xrun hk
+      all_goals obtain ⟨⟨hbal, hsp, hdf, h14s, h15s, hbx, hbp, h13, hal⟩, ⟨hrr, h14, h15, hRne, h14x, h15x, hal0, hr,
+                  hci⟩, ⟨hrl, hrl', hrli, hrla, hro, hctor, hnf, hG, hadr⟩, ⟨e0, e8, e16, e24, e32, e40, e48, e56,
+                  e64⟩, ⟨e72, hrsp8, henv1, hG1, hmod1⟩⟩ := E10 ()
       xend
       refine ConLecheX86.F2.Prove.F11.ibKW.out_ret T false σ1 x1 φ1 x.rt ?_ (by first | rfl | exact hdf | assumption)
         ⟨rfl, rfl, rfl, rfl, h14s, h15s⟩ ?_

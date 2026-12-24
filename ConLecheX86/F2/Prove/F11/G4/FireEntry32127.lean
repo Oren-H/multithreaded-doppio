@@ -114,9 +114,9 @@ theorem r_entry32 {k : Nat} (hk : XInfixAt code k) (nd dR : Nat) (hnd : 48 + dR 
     have h := roRd hroacc hInTm
     rw [html] at h
     rw [hdi]; exact h
-  have hwrB : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by
+  have hwrB : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by
     rw [h15]; exact hkacc.1.2.1
-  have hrdB : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := RdOK.of_wr hwrB
+  have hrdB : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hwrB
   simp only [auxFireIC32, ibC, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
   rw [← hsp, ← h15, ro_dup hInTm, ← hdi,
     frame5 (lo := y.lo) (r := s.regs.rsp.toBitVec) (by omega),

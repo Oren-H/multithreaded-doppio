@@ -1,5 +1,6 @@
 import ConLecheX86.Prove.Store.Views
 import X86WP.Heap.Field
+import ConLecheX86.Prove.Kept.Path
 import X86WP.Policy
 
 open Kraken.X64
@@ -26,14 +27,6 @@ def TowerCell (S : BitVec 64) (e : Bool) : SepProp :=
 
 /-! ## T1 / T2: the halves of an expression node's cache word (word 2) -/
 
-/-- T1's get (`kr_type_get`): the low half of word 2 of node `h` in the plain tower; `0` in the eager tower
-(eager infer is not kept). -/
-def typeRead (ws : List (BitVec 64)) (e : Bool) (h : Nat) : Nat :=
-  if e then 0 else lo32 (ws.getD (h + 2) 0#64)
-
-/-- T2's get in the plain tower (`kr_wcore_get`, plain path): the high half of word 2 of node `h`. -/
-def wcoreRead (ws : List (BitVec 64)) (h : Nat) : Nat := hi32 (ws.getD (h + 2) 0#64)
-
 /-- The image of the X-map and the X-records. -/
 structure XImg where
   mbase : BitVec 64
@@ -47,28 +40,35 @@ structure XImg where
   /-- `S_XREC_LIMIT` (state word `S + 2152`): the number of X-records of the area (cap16: `C_XREC` in the
   full map, `C_XREC_SM` in the small map); a new record needs `top < rlim` -/
   rlim : Nat
+  /-- the table's kind: a key's path is a node's (`Path.node`), else it goes on from the top `lg` bits of `h * HC` (`Path.line`) -/
+  ord : Bool := false
 
 namespace XImg
 
 def n (t : XImg) : Nat := 2 ^ t.lg
 def slot (t : XImg) (i : Nat) : BitVec 64 := t.slots.getD i 0#64
-/-- The home slot of a key. -/
-def home (t : XImg) (h : Nat) : Nat := (HC * BitVec.ofNat 64 h).toNat / 2 ^ (64 - t.lg)
-def walk (t : XImg) (x d : Nat) : Nat := (x + d) % t.n
+/-- The `d`-th place of the path of a key. -/
+def place (t : XImg) (h d : Nat) : Nat := Path.place t.ord t.lg h d
+/-- So many steps of any path meet every place. -/
+def len (t : XImg) : Nat := 1040 + t.n
+theorem place_lt (t : XImg) (h d : Nat) : t.place h d < t.n := Path.place_lt _ _ _ _
+/-- In a table without order the path goes round the table. -/
+theorem place_succ (t : XImg) (hord : t.ord = false) (h d : Nat) : t.place h (d + 1) = (t.place h d + 1) % t.n := by
+  unfold place; rw [hord]; exact Path.line_succ _ _ _
 /-- The number of occupied slots. -/
 def occ (t : XImg) : Nat := ((List.range t.n).filter (fun i => t.slot i != 0#64)).length
 
-/-- The probe from distance `d` with `f` steps left: the first slot on the chain that is empty (`none`) or
+/-- The probe from the `d`-th place with `f` steps left: the first slot on the path that is empty (`none`) or
 holds `h` in its low half (`some i`). -/
 def findAux (t : XImg) (h : Nat) : Nat → Nat → Option Nat
   | 0, _ => none
   | f + 1, d =>
-    if t.slot (t.walk (t.home h) d) = 0#64 then none
-    else if lo32 (t.slot (t.walk (t.home h) d)) = h then some (t.walk (t.home h) d)
+    if t.slot (t.place h d) = 0#64 then none
+    else if lo32 (t.slot (t.place h d)) = h then some (t.place h d)
     else t.findAux h f (d + 1)
 
 /-- The machine's probe of key `h`: the slot that holds it, if the chain reaches it before an empty slot. -/
-def find (t : XImg) (h : Nat) : Option Nat := t.findAux h t.n 0
+def find (t : XImg) (h : Nat) : Option Nat := t.findAux h t.len 0
 
 def recAt (t : XImg) (x k : Nat) : Nat := X86WP.Heap.fld (t.recs.getD (4 * x + k / 2) 0#64).toNat (32 * (k % 2)) 32
 
@@ -100,7 +100,7 @@ def XCells (S : BitVec 64) (t : XImg) : SepProp :=
 def cXrec : Nat := 2 ^ 29
 
 structure XOK (t : XImg) : Prop where
-  lg_pos : 1 ≤ t.lg
+  lg_pos : 4 ≤ t.lg
   lg_le : t.lg ≤ 31
   len : t.slots.length = t.n
   count : t.count = t.occ
@@ -113,13 +113,13 @@ structure XOK (t : XImg) : Prop where
   rlen : t.recs.length = 4 * t.rlim
   mwrap : t.mbase.toNat + 8 * t.slots.length < 2 ^ 64
   rwrap : t.rbase.toNat + 8 * t.recs.length < 2 ^ 64
+  /-- a key of the X-map has the path of a node -/
+  ord : t.ord = true
+  /-- an occupied slot's key is a node's name -/
+  key : ∀ i, i < t.n → t.slot i ≠ 0#64 → lo32 (t.slot i) ≠ 0
 
 /-- The record top is at most `C_XREC` (cap16: through `S_XREC_LIMIT ≤ C_XREC`). -/
 theorem XOK.top_le_c {t : XImg} (h : XOK t) : t.top ≤ cXrec := Nat.le_trans h.top_le h.rlim_le
-
-/-- The record area has at most `4 * C_XREC` words. -/
-theorem XOK.rlen_le {t : XImg} (h : XOK t) : t.recs.length ≤ 4 * cXrec := by
-  rw [h.rlen]; exact Nat.mul_le_mul_left 4 h.rlim_le
 
 structure PairImg where
   base : BitVec 64
@@ -131,8 +131,8 @@ namespace PairImg
 def n (p : PairImg) : Nat := 2 ^ p.lg
 /-- The key qword of an ordered pair of handles. -/
 def key (a b : Nat) : BitVec 64 := BitVec.ofNat 64 (a + 2 ^ 32 * b)
-/-- The set of a key (the machine's byte offset is `32 *` it). -/
-def set (p : PairImg) (a b : Nat) : Nat := (HC * key a b).toNat / 2 ^ (64 - p.lg)
+/-- The set of a key (the machine's byte offset is `32 *` it): bits 32 and up of the key times the sign-extended 32-bit multiplier. -/
+def set (p : PairImg) (a b : Nat) : Nat := (18446744072069020081#64 * key a b).toNat / 2 ^ 32 % 2 ^ p.lg
 def word (p : PairImg) (j : Nat) : BitVec 64 := p.ws.getD j 0#64
 
 /-- One way's answer: its value byte plus 1 if its key is `key a b` and its tower byte is `e`. -/

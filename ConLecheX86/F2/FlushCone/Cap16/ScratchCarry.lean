@@ -113,7 +113,7 @@ theorem foot_join {st : Store} {us us' sus : List (BitVec 32)} {t : Nat}
 theorem scratch_carry {src st : Store} {img img' : StoreImg2} {sus : List (BitVec 32)} {sb : Nat}
     (hS : src.WF2 ∧ ArenaOK2 src (img.us ++ sus) ∧ PayloadOK2 src (img.us ++ sus))
     (hok : StoreImgOK2 st img)
-    (hag : ∀ (h : Handle) (ent : Entry), h < sb → src.nodes[h]? = some ent → st.nodes[h]? = some ent)
+    (hag : (∀ (h : Handle) (ent : Entry), h < sb → src.nodes[h]? = some ent → st.nodes[h]? = some ent) ∧ st.ctx = src.ctx)
     (hlim : img.limit ≤ sb) (hg : Grow2 img img') :
     src.WF2 ∧ ArenaOK2 src (img'.us ++ sus) ∧ PayloadOK2 src (img'.us ++ sus) := by
   obtain ⟨hw, ha, hp⟩ := hS
@@ -123,7 +123,7 @@ theorem scratch_carry {src st : Store} {img img' : StoreImg2} {sus : List (BitVe
   have hlow : ∀ (h : Handle) (ent : Entry), src.nodes[h]? = some ent → h < img.us.length →
       h + ent.node.units ≤ img.top := by
     intro h ent hent hh
-    have hs := (hok.wf2.span h ent (hag h ent (by hom) hent)).2
+    have hs := (hok.wf2.span h ent (hag.1 h ent (by hom) hent)).2
     rw [hok.top]
     exact hs
   have hf := foot_join (sus := sus) hg.len hg.old hlow

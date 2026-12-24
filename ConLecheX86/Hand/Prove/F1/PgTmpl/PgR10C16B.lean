@@ -27,33 +27,17 @@ open ConLeche.Frontend hiding Field Field.of Field.check appFields axiomFields b
 open ConLeche.Json (parseValue parseMembers parseAfterMember parseStringRest skipWs parseText)
 open ConLecheX86.Prove.F1 (line bytesU)
 
-open ConLecheX86.Prove.F1.PgLine hiding W qw K pm FRegs FMem LInv R12 LAll PayPre OBase OVal LDone Cut cuts
+open ConLecheX86.Prove.F1.PgLine hiding W
 
 namespace ConLecheX86.F2.Prove.F1.PgLineC16BTmpl
-open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC LKeepCB.toC lineFcB lineFcB_ro lineFcB_cells lineFcB_ok lineFcB_acc lineFcB_keep)  
+open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC lineFcB lineFcB_ro)
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PgLineC16
-open ConLecheX86.Prove.F1.PgView (LAcc LAcc.toC LAccC LAccC.rd_strbytes LCells LCellsC LCellsC_def LCellsC_noRO LCells_def LCells_noRO LImg LImg.xcap LKeep LKeep.refl LKeep.trans LKeepC LKeepC.refl LKeepC.trans LOK LOK.toC LOKc LOKc.toLOK LRo LRo_def LRo_plain append_push declCells_noRO litResOK_of_flags)
+open ConLecheX86.Prove.F1.PgView (LAcc LAcc.toC LAccC LAccC.rd_strbytes LCells LCellsC LCellsC_def LCellsC_noRO LCells_def LCells_noRO LImg LImg.xcap LKeep LKeep.refl LKeep.trans LKeepC LKeepC.refl LKeepC.trans LOK LOK.toC LOKc LRo LRo_def LRo_plain append_push declCells_noRO litResOK_of_flags)
 open ConLecheX86.Prove.F1.PsView (LineAt LinesAt nilBytes)
 
 open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc DeclsOK)
 
 /-! ## The model's side -/
-
-/-- LREC's payload of code 22 is an inductive record. -/
-theorem pl_ind_r10 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {lr : List (BitVec 64)}
-    {pl : LinePayload} (h : PlAt base L wi lr pl) (h22 : PgLine.wn lr 0 = 22) :
-    ∃ ts cs rs, pl = .decl (.ind ts cs rs) ∧ IndAt wi lr ts cs rs := by
-  have hc := plAt_code_pj h
-  rw [h22] at hc
-  cases pl <;> (try rename_i r; cases r) <;> first | exact ⟨_, _, _, rfl, h.2⟩ | (simp [plCode] at hc)
-
-theorem step_ind_r10 {room : Room} {p : PState} {l : List UInt8} {ts : List IndTypeRec} {cs : List IndCtorRec}
-    {rs : List IndRecRec} {dh : DeclH} (hr : lineRecord l = some (.decl (.ind ts cs rs)))
-    (hd : declOfH p (.ind ts cs rs) = .ok dh) (hroom : room p.decls dh = true) :
-    stepOf room false p l = .ok { p with decls := p.decls.push dh } := by
-  show ConLecheX86.F2.Prove.F1.Lines.lineStep room p l = _
-  simp [ConLecheX86.F2.Prove.F1.Lines.lineStep, hr, applyLineMF2, LineRec.placed, hd, hroom, bind, Except.bind]
-  rfl
 
 /-- A name's decode is a name node's. -/
 theorem viewN_of_dec_r10 {st : Store} {h : Handle} (hd : (st.decodeN h).isSome = true) :
@@ -69,17 +53,6 @@ theorem viewE_of_dec_r10 {st : Store} {h : Handle} (hd : (st.decodeE h).isSome =
   | some _ => rfl
   | none => rw [Store.decodeE, hv] at hd; simp at hd
 
-/-- Every handle of the maps is below `2 ^ 32` and decodes (pi_validate's `HandlesOK`) from `ImgOK`. -/
-theorem handles_r10 {p : PState} {img : StoreImg2} {ids : IdImg} (h : ImgOK p img ids) :
-    PiValidate.HandlesOK p := by
-  refine ⟨fun i hh e => ?_, fun i hh e => ?_⟩
-  · obtain ⟨hi, he⟩ := Array.getElem?_eq_some_iff.mp e
-    refine ⟨he ▸ h.nm.getD_lt hi, viewN_of_dec_r10 (h.nmDec _ ?_)⟩
-    rw [← he]; exact Array.getElem_mem hi
-  · obtain ⟨hi, he⟩ := Array.getElem?_eq_some_iff.mp e
-    refine ⟨he ▸ h.ex.getD_lt hi, viewE_of_dec_r10 (h.exDec _ ?_)⟩
-    rw [← he]; exact Array.getElem_mem hi
-
 /-! ## The facts `pa_ind`'s arguments need from the cut -/
 
 /-- The blocks and lists of LREC's inductive record lie apart, for the block offsets the LREC words give (the
@@ -89,16 +62,6 @@ def ApartAt_r10 (wi : LImg) (ts : List IndTypeRec) (cs : List IndCtorRec) (rs : 
     Obj.ListIn wi.c.IA.b wi.c.IA.n 10 (wi.lr.getD 4 0#64) (wi.lr.getD 5 0#64) oc →
     Obj.ListIn wi.c.IA.b wi.c.IA.n 15 (wi.lr.getD 6 0#64) (wi.lr.getD 7 0#64) oR →
     IndApart wi.c.IA.W wi.c.LA.b wi.c.RA.b ot oc oR ts.length cs.length rs.length
-
-/-- **What `pa_ind`'s arguments need at the cut `aind` besides `POK`**: LREC and the areas standing for the
-inductive record with its blocks apart (`PgSpec.IndAt`), a name in the map, INDBUF not at 0, BLOCK not wrapping
-(`LOK`'s `nn0`, `ib0`, `bb64`). -/
-structure IndFacts_r10 (p : PState) (g : LS) : Prop where
-  lrec : ∀ ts cs rs, g.pl = .decl (.ind ts cs rs) →
-    Obj.IndLRec ((g.wi.lr.set 1 0#64).take 8) g.wi.c (.ind ts cs rs) ∧ ApartAt_r10 g.wi ts cs rs
-  nn0 : 0 < p.names.size
-  ib0 : 0 < g.wi.c.IA.b.toNat
-  bb64 : g.wi.d.bb.toNat + 8 * g.wi.d.bcap < 2 ^ 64
 
 /-- Word `j ≠ 1` of LREC with word 1 read as 0 is LREC's word `j`. -/
 theorem sg_r10 {L : List (BitVec 64)} {j : Nat} (h : 1 ≠ j) : (L.set 1 0#64).getD j 0#64 = L.getD j 0#64 := by
@@ -123,52 +86,7 @@ theorem apartAt_of_take_r10 {wi : LImg} {ts : List IndTypeRec} {cs : List IndCto
     sg_r10 (j := 7) (by decide)] at h
   exact h
 
-/-- `pa_ind_res`'s arguments read LREC's length and words 2..7 only: they hold for any LREC that agrees there. -/
-theorem argsOK_lr_r10 {x : PaIndRes.Args} {LR : List (BitVec 64)} (h : PaIndRes.ArgsOK x) (hl : LR.length = 12)
-    (h2 : LR.getD 2 0#64 = x.LR.getD 2 0#64) (h3 : LR.getD 3 0#64 = x.LR.getD 3 0#64)
-    (h4 : LR.getD 4 0#64 = x.LR.getD 4 0#64) (h5 : LR.getD 5 0#64 = x.LR.getD 5 0#64)
-    (h6 : LR.getD 6 0#64 = x.LR.getD 6 0#64) (h7 : LR.getD 7 0#64 = x.LR.getD 7 0#64) :
-    PaIndRes.ArgsOK { x with LR := LR } := by
-  obtain ⟨-, a2, a3, a4, a5, a6, a7, hT, hC, hR, hU, hLay, rest⟩ := h
-  exact ⟨hl, h2.trans a2, h3.trans a3, h4.trans a4, h5.trans a5, h6.trans a6, h7.trans a7, hT, hC, hR, hU,
-    ⟨hLay.tc, hLay.tr, hLay.cr, hLay.lists, hLay.rules⟩, rest⟩
-
 variable {V : Tables2} {cap : Nat} {pre : Array DeclH} [XHost]
-
-/-- `pa_ind`'s ghost record at the cut `aind`: the call's parse state, maps, declaration area (with the records
-before the stream), LREC, INDBUF (TYPE, CTOR, REC blocks at `o`, `oc`, `oR`), LISTBUF, RULEBUF, ORD, the arena. -/
-def indX_r10 (x : RArgs V cap pre) (g : LS) (B : BitVec 64) (ts : List IndTypeRec) (cs : List IndCtorRec)
-    (rs : List IndRecRec) (o oc oR : Nat) : PaInd.Args :=
-  { p := x.p, m := x.q.ids, d := g.wi.d, ds := pre ++ x.p.decls, LR := g.wi.lr, ib := g.wi.c.IA.b,
-    IW := g.wi.c.IA.W, o := o, oc := oc, or := oR, lb := g.wi.c.LA.b, LW := g.wi.c.LA.W, rb := g.wi.c.RA.b,
-    RW := g.wi.c.RA.W, ob := g.wi.ob, OW := g.wi.ow, B := B, us := x.q.img.us, tys := ts, cts := cs, rcs := rs }
-
-/-- **`pa_ind`'s arguments** at the cut: from `POK` and the facts of `IndFacts_r10`. -/
-theorem argsOK_r10 {x : RArgs V cap pre} {g : LS} {ts : List IndTypeRec} {cs : List IndCtorRec}
-    {rs : List IndRecRec} (hok : POK V (W cap pre) x.p (qw V cap pre x g.wi))
-    (hL : Obj.IndLRec ((g.wi.lr.set 1 0#64).take 8) g.wi.c (.ind ts cs rs)) (hA : ApartAt_r10 g.wi ts cs rs)
-    (hnn0 : 0 < x.p.names.size) (hib0 : 0 < g.wi.c.IA.b.toNat)
-    (hbb : g.wi.d.bb.toNat + 8 * g.wi.d.bcap < 2 ^ 64) (B : BitVec 64) :
-    ∃ o oc oR, PaInd.ArgsOK (indX_r10 x g B ts cs rs o oc oR) := by
-  have hio : ImgOK x.p x.q.img x.q.ids := hok.1
-  have hds : DeclsOK (pre ++ x.p.decls) g.wi.d := hok.2.2.1
-  have hlok : LOKc cap x.p g.wi := hok.2.2.2
-  have hareas := hlok.areas
-  have hl1 : (g.wi.lr.set 1 0#64).length = 12 := by rw [List.length_set]; exact hlok.lr
-  have hA1 : ∀ ot oc oR,
-      Obj.ListIn g.wi.c.IA.b g.wi.c.IA.n 20 ((g.wi.lr.set 1 0#64).getD 2 0#64) ((g.wi.lr.set 1 0#64).getD 3 0#64) ot →
-      Obj.ListIn g.wi.c.IA.b g.wi.c.IA.n 10 ((g.wi.lr.set 1 0#64).getD 4 0#64) ((g.wi.lr.set 1 0#64).getD 5 0#64) oc →
-      Obj.ListIn g.wi.c.IA.b g.wi.c.IA.n 15 ((g.wi.lr.set 1 0#64).getD 6 0#64) ((g.wi.lr.set 1 0#64).getD 7 0#64) oR →
-      IndApart g.wi.c.IA.W g.wi.c.LA.b g.wi.c.RA.b ot oc oR ts.length cs.length rs.length := by
-    simp only [sg_r10 (j := 2) (by decide), sg_r10 (j := 3) (by decide), sg_r10 (j := 4) (by decide),
-      sg_r10 (j := 5) (by decide), sg_r10 (j := 6) (by decide), sg_r10 (j := 7) (by decide)]
-    exact hA
-  obtain ⟨o, oc, oR, h1⟩ := PaIndArgs.args_of_lrec (p := x.p) (m := x.q.ids) hl1 hL hA1 hareas.2.1 hareas.1
-    hareas.2.2 hlok.lw32 hio.nm hio.ex hio.cap
-  have h := argsOK_lr_r10 (LR := g.wi.lr) h1 hlok.lr (sg_r10 (by decide)).symm (sg_r10 (by decide)).symm
-    (sg_r10 (by decide)).symm (sg_r10 (by decide)).symm (sg_r10 (by decide)).symm (sg_r10 (by decide)).symm
-  exact ⟨o, oc, oR, h, hib0, hareas.2.1.2, hareas.1.2, hareas.2.2.2, hlok.ord, hio.st.wf2, hio.st.arena,
-    PvRecs.strOK_of_arena hio.st.arena, handles_r10 hio, hnn0, hds, hbb⟩
 
 omit [XHost] in
 /-- The memory after a call whose post opens five ghost values under a pure fact. -/

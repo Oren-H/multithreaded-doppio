@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.TableLemmas
-import ConLecheX86Text.F2
 import X86WP.Heap.FldSimp
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.Env.View
@@ -48,8 +47,6 @@ env_find_proj__none:
   retq⸩
 
 def code : Program := b0 ++ b1
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.env_find_proj := by rfl
 
 inductive Cut | entry
 
@@ -225,9 +222,5 @@ theorem findProj_meets_code {k : Nat} (hk : XInfixAt code k) :
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-theorem env_find_proj_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_find_proj k) :
-    envFindProjC.Meets 0 (Kraken.Labels.label! "env_find_proj") :=
-  findProj_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Env.FindProj

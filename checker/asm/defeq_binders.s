@@ -61,7 +61,8 @@ defeq_binders__mkfv:
     movq 0(%rbp), %rdi
     addq %r13, %rdi
     movq 32(%rbp), %rsi
-    callq st_mk_fvar
+    xorl %edx, %edx
+    callq ctx_open
     movl %eax, (%rbx,%r13,4)
     subq $1, 64(%r14)
     jb cl_exhausted
@@ -81,7 +82,7 @@ defeq_binders__inst_dom2:
     leaq (%rbx,%r13,4), %rsi
     movq %r13, %rdx
     xorl %ecx, %ecx
-    callq inst_rev_range_m
+    callq inst_rev_range_c
     movq %rax, 32(%rbp)
     movq 16(%rbp), %rcx
     movl 4(%r15,%rcx,4), %edi
@@ -91,7 +92,7 @@ defeq_binders__inst_dom2:
     leaq (%rbx,%r13,4), %rsi
     movq %r13, %rdx
     xorl %ecx, %ecx
-    callq inst_rev_range_m
+    callq inst_rev_range_c
     movq %rax, %rdi
     jmp defeq_binders__dom_cmp
 defeq_binders__inner:
@@ -101,14 +102,14 @@ defeq_binders__inner:
     leaq (%rbx,%r13,4), %rsi
     movq %r13, %rdx
     xorl %ecx, %ecx
-    callq inst_rev_range_m
+    callq inst_rev_range_c
     movq %rax, 32(%rbp)
     movq 24(%rbp), %rax
     movl 8(%r15,%rax,4), %edi
     leaq (%rbx,%r13,4), %rsi
     movq %r13, %rdx
     xorl %ecx, %ecx
-    callq inst_rev_range_m
+    callq inst_rev_range_c
     movq %rax, 40(%rbp)
     movq %rax, %rsi
     movq 32(%rbp), %rdi

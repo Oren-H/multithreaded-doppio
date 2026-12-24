@@ -1,6 +1,4 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.SkipWs
-import ConLecheX86Text.F2
 
 open Kraken.X64
 
@@ -10,7 +8,7 @@ open X86WP.Heap X86WP.Mech X86WP.Loop
 namespace ConLecheX86.Hand.Prove.F1.SkipWs
 
 open ConLecheX86.Prove.F1
-open ConLecheX86.Prove.F1.SkipWs hiding b1 code r_loop r_entry skipWs_meets_code code_eq_text ps_skip_ws_meets
+open ConLecheX86.Prove.F1.SkipWs
 
 def b1 : Program := ⸨prog|
 ps_skip_ws__test:
@@ -121,16 +119,5 @@ theorem skipWs_meets_code {k : Nat} (hk : XInfixAt code k) :
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.ps_skip_ws := by rfl
-
-/-- **`ps_skip_ws`, the pinned text.** The code the reader reads from the pinned text of `ps_skip_ws`, placed anywhere in any host program, meets `skipWsC`: for every cursor `p` and bytes `L` with
-the line invariant, every caller's frame and return address, the call returns with the System V registers kept,
-memory unchanged, `rdx = p + k`, `rax = L[k]`, no LF among the `k` bytes, and the line from `k` on equal to
-con-leche's `Json.skipWs` of the line. -/
-theorem ps_skip_ws_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ps_skip_ws k) :
-    skipWsC.Meets 0 (Kraken.Labels.label! "ps_skip_ws") :=
-  skipWs_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Hand.Prove.F1.SkipWs

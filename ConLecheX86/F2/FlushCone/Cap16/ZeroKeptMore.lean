@@ -105,7 +105,7 @@ private theorem fl_store : (flushZeroSt K st' σ).store = st' := rfl
 private theorem fl_lsimp :
     (flushZeroSt K st' σ).lsimp = σ.lsimp.keep (fun a b => K a && K b) := rfl
 private theorem fl_constTy :
-    (flushZeroSt K st' σ).constTy = σ.constTy.keep (fun a b => K a && K b) := rfl
+    (flushZeroSt K st' σ).constTy = σ.constTy.keep (fun a b => K a && (b == 1 || K b)) := rfl
 private theorem fl_constVal :
     (flushZeroSt K st' σ).constVal = σ.constVal.keep (fun a b => K a && K b) := rfl
 private theorem fl_ruleC : (flushZeroSt K st' σ).ruleC = ∅ := rfl
@@ -135,13 +135,13 @@ private theorem fl_live {M : LMap} {fe : EnvV} {k : KeptW} {σ : RState} {st' : 
     · obtain ⟨h0, hp⟩ :=
         Memo.get?_keep (show (σ.t2.keep fun a b => K a && K b && !σ.store.smallAt a).get? key = some v from hv)
       simp only [Bool.and_eq_true] at hp
-      exact liveE_of_node (hnode v hp.1.2) (h.live false .whnfCore key v h0)
+      exact liveE_of_node (hnode v hp.1.2) (h.live.1 false .whnfCore key v h0)
     · exact absurd (show (none : Option Handle) = some v from hv) (by simp)
     · exact absurd (show (∅ : Std.HashMap Handle XRec)[key]?.bind (·.whnfP) = some v from hv) (by simp)
     · obtain ⟨h0, hp⟩ :=
         Memo.get?_keep (show (σ.t1.keep fun a b => K a && K b && !σ.store.smallAt a).get? key = some v from hv)
       simp only [Bool.and_eq_true] at hp
-      exact liveE_of_node (hnode v hp.1.2) (h.live false .infer key v h0)
+      exact liveE_of_node (hnode v hp.1.2) (h.live.1 false .infer key v h0)
     · exact absurd (show (∅ : Std.HashMap Handle XRec)[key]?.bind (·.inferIOP) = some v from hv) (by simp)
   · cases sl
     · exact absurd (show (∅ : Std.HashMap Handle XRec)[key]?.bind (·.whnfCoreE) = some v from hv) (by simp)
@@ -153,19 +153,19 @@ private theorem fl_live {M : LMap} {fe : EnvV} {k : KeptW} {σ : RState} {st' : 
 /-! ## 3. The twin: `KeptMore` across the flush, AT THE RENAMED VIEW -/
 
 theorem keptMore_flushRen {M : LMap} {fe : EnvV} {k : KeptW} {σ : RState} {st' : Store}
-    {K : Handle → Bool} {P : ConLeche.Env} {ρ : Handle → Handle}
+    {K : Handle → Bool} {P : ConLeche.Env} {ρ : Handle → Handle} {m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg}
     (h : KeptMore M fe k σ)
     (hk : ConLecheX86.Link.Kept.DecKept σ.store st' K)
     (hnode : ∀ g, K g = true → st'.node? g = σ.store.node? g)
     (hb : EnvOK st' (fe.base.mapH ρ) P) (hwk : WkOK st' fe.wk)
-    (hres : st'.ResOK P)
+    (hres : st'.ResOK P) (hctx : st'.ctx = [])
     (hdecl : ∀ n : Handle, K n = true → st'.declOf n = σ.store.declOf n)
     (hwkb : ∀ kk : ConLecheX86.Model.WkN, K (fe.wk.get kk) = true) (hlit2 : LitResOK st' k.lr)
     (hbt : K k.bt.toNat = true) (hbf : K k.bf.toNat = true)
     (hnil : ∀ nil : Handle, σ.store.node? nil = some (.ls []) → K nil = true)
-    (hmem : ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK { fe with base := fe.base.mapH ρ } (flushZeroSt K st' σ) k.mem) :
-    KeptMore M { fe with base := fe.base.mapH ρ } k (flushZeroSt K st' σ) where
-  live := fl_live h hnode
+    (hmem : ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK { fe with base := fe.base.mapH ρ } (flushZeroSt K st' σ) m) :
+    KeptMore M { fe with base := fe.base.mapH ρ } { k with mem := m } (flushZeroSt K st' σ) where
+  live := ⟨fl_live h hnode, .none fun p => by simp [RState.getW, flushZeroSt, RState.flushT2]⟩
   wfit := h.wfit
   lsBack u v hv := by
     rw [fl_lsimp] at hv
@@ -175,10 +175,10 @@ theorem keptMore_flushRen {M : LMap} {fe : EnvV} {k : KeptW} {σ : RState} {st' 
     exact ⟨lu, hk.l u lu hp.1 h1, hk.l v (Level.simplify lu) hp.2 h2⟩
   liveT89 g v hv := by
     rw [fl_constTy, fl_constVal] at hv
-    rcases hv with hv | hv
+    rcases hv with ⟨hv, h1⟩ | hv
     · obtain ⟨h0, hp⟩ := ConLecheX86.Model.Memo.get?_keep hv
-      simp only [Bool.and_eq_true] at hp
-      exact liveE_of_node (hnode v hp.2) (h.liveT89 g v (Or.inl h0))
+      simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq] at hp
+      exact liveE_of_node (hnode v (hp.2.resolve_left h1)) (h.liveT89 g v (Or.inl ⟨h0, h1⟩))
     · obtain ⟨h0, hp⟩ := ConLecheX86.Model.Memo.get?_keep hv
       simp only [Bool.and_eq_true] at hp
       exact liveE_of_node (hnode v hp.2) (h.liveT89 g v (Or.inr h0))
@@ -197,7 +197,7 @@ theorem keptMore_flushRen {M : LMap} {fe : EnvV} {k : KeptW} {σ : RState} {st' 
     exact ⟨litBasisWk_ren hdecl hwkb h.lit.1, hlit2⟩
   res := by
     rw [fl_store]
-    exact ConLecheX86.Prove.View.RBase.of_envOK hb hwk hres
+    exact ConLecheX86.Prove.View.RBase.of_envOK hctx hb hwk hres
   lrHi := h.lrHi
   llive := ConLecheX86.Prove.Kept.LocLive.of_empty (fl_loc K st' σ)
   mem := hmem
@@ -246,7 +246,7 @@ theorem zavKeptMore_at (hpt : ∀ S B s g, RV.pt S B s g = g.o.2.promoTop.toNat)
         EnvOK w.st2 ((fvW w.s).base.mapH w.rho) env := hpost.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   rw [hWst w.s, hpt S B w.s w.g] at hag hnodes
   rw [hWst w.s] at hA3
-  obtain ⟨env, hv, hr, hdr, hlr⟩ := hKM.res
+  obtain ⟨env, hv, hr, hdr, hlr⟩ := hKM.res.closed hp.2.2.1.inl.ctx
   have hbase : EnvOK w.s.core.store (fvW w.s).base env := envOK_of_rbase hv hdr hlr
   obtain ⟨hres2, hb2⟩ := hA3 env hr hbase
   have hk : ConLecheX86.Link.Kept.DecKept w.s.core.store w.st2
@@ -272,14 +272,11 @@ theorem zavKeptMore_at (hpt : ∀ S B s g, RV.pt S B s g = g.o.2.promoTop.toNat)
       tiled := ConLecheX86.F2.Prove.Cap16.PartStep.tilesS2_of_tiles2
         hpost.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
       le := Nat.le_refl _ }
-  have hK0 := keptMore_congr_kept (k0 := w.g.w.kept)
-    (k := { w.g.w.kept with mem := ConLecheX86.F2.Prove.Kept.MemoTable.zeroImg w.g.w.kept.mem }) rfl rfl rfl rfl rfl
-    hKM.mem.zero hKM
-  have hfin := keptMore_flushRen (P := env) (ρ := w.rho) hK0 hk
-    (fun g hg => hnodes g (by simpa using hg)) hb2 hwk2 hres2
+  have hfin := keptMore_flushRen (P := env) (ρ := w.rho) hKM hk
+    (fun g hg => hnodes g (by simpa using hg)) hb2 hwk2 hres2 (hag.2.trans hT.inl.ctx)
     (fun n hn => hdcl n (by simpa using hn)) (fun kk => decide_eq_true (hwkb kk)) hlit2
     (by simpa using hbt) (by simpa using hbf) (fun nil hn => by simpa using hnil nil hn)
-    (ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK.flush hKM.mem hFK rfl)
+    (ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK.flush hKM.mem hFK rfl rfl rfl rfl)
   refine keptMore_congr_kept
     (k0 := { w.g.w.kept with mem := ConLecheX86.F2.Prove.Kept.MemoTable.zeroImg w.g.w.kept.mem }) rfl rfl rfl rfl rfl
     ?_ (ConLecheX86.F2.Prove.F9.ClCheckCap.keptMore_retop _ _ (by rw [fl_store]; exact hspec.wf) hfin)

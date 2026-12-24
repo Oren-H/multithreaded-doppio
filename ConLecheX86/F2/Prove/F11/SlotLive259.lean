@@ -1,8 +1,8 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Prove.F11.G4.Part144.CbcEntryModel
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.SlotLive259
-
 open Kraken.X64
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link ConLecheX86.Link.Ind
@@ -23,7 +23,7 @@ variable {σ : Type} [IndCtx σ] [IndLaw σ]
 /-- **One prefix binder read**: if it read a MINOR, that minor's constructor name decodes at the state the read
 ended in. (The store facts of the same read are `classReadSlot_ok_w90`'s; only the minor claim is new.) -/
 theorem classReadSlot_minor (p : Ind.BlockShape) (fe : EnvV) (np : Nat) (motPos : List Nat) (d : Nat)
-    (dom : Handle) (domP : Expr) {s₀ s' : σ} {r : Option Ind.ClassSlot} (hok : StateOK s₀)
+    (dom : Handle) (domP : Expr) (hm : ∀ m ∈ motPos, np + m < 2 ^ 29) {s₀ s' : σ} {r : Option Ind.ClassSlot} (hok : StateOK s₀)
     (hd : Store.decodeE (IndCtx.store s₀) dom = some domP)
     (hrun : Ind.classReadSlotF2 p fe np motPos d dom s₀ = .ok (r, s')) :
     ∀ c cn ihs, r = some (.minor c cn ihs) → (Store.decodeN (IndCtx.store s') cn).isSome := by
@@ -71,7 +71,7 @@ theorem classReadSlot_minor (p : Ind.BlockShape) (fe : EnvV) (np : Nat) (motPos 
       intro c cn ihs hk; exact nomatch hk
   ·
     rw [ite_eq_right htg] at h4
-    obtain ⟨-, hro⟩ := classReadMinor_aux_cr'F2 np motPos d dom domP hok hd h4
+    obtain ⟨-, hro⟩ := classReadMinor_aux_cr'F2 np motPos d dom domP hm hok hd h4
     intro c cn ihs hk
     subst hk
     obtain ⟨b, -, hb⟩ := hro
@@ -83,13 +83,13 @@ theorem classReadSlot_minor (p : Ind.BlockShape) (fe : EnvV) (np : Nat) (motPos 
 read ended in. -/
 theorem classReadSlots_minor (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
     ∀ (n : Nat) (motPos : List Nat) (d : Nat) (e : Handle) (eP : Expr) (s₀ s' : σ)
-      (r : Option (List Ind.ClassSlot)), StateOK s₀ → Store.decodeE (IndCtx.store s₀) e = some eP →
+      (r : Option (List Ind.ClassSlot)), (∀ m ∈ motPos, np + m < 2 ^ 29) → np ≤ d → StateOK s₀ → Store.decodeE (IndCtx.store s₀) e = some eP →
       Ind.classReadSlotsF2 p fe np n motPos d e s₀ = .ok (r, s') →
       ∀ slots, r = some slots → MinorsOK (IndCtx.store s') slots := by
   intro n
   induction n with
   | zero =>
-    intro motPos d e eP s₀ s' r hok _ hrun
+    intro motPos d e eP s₀ s' r _ _ hok _ hrun
     simp only [Ind.classReadSlotsF2] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
     intro slots hs
@@ -97,7 +97,7 @@ theorem classReadSlots_minor (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
     subst hs
     intro c cn ihs hm; exact absurd hm (List.not_mem_nil)
   | succ n ih =>
-    intro motPos d e eP s₀ s' r hok hd hrun
+    intro motPos d e eP s₀ s' r hmp hnd hok hd hrun
     simp only [Ind.classReadSlotsF2] at hrun
     obtain ⟨t, s₁, h0, h1⟩ := AM.bind_ok hrun
     obtain ⟨rfl, v, hv, rfl⟩ := tagOf_run_cr' h0
@@ -111,8 +111,8 @@ theorem classReadSlots_minor (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
       dsimp only at h3
       obtain ⟨os, s₃, h4, h5⟩ := AM.bind_ok h3
       obtain ⟨p4, -⟩ :=
-        ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.classReadSlot_ok_w90 p fe np motPos d dom domP hok hdd h4
-      have hos := ConLecheX86.F2.Prove.F11.SlotLive259.classReadSlot_minor p fe np motPos d dom domP hok hdd h4
+        ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.classReadSlot_ok_w90 p fe np motPos d dom domP hmp hok hdd h4
+      have hos := ConLecheX86.F2.Prove.F11.SlotLive259.classReadSlot_minor p fe np motPos d dom domP hmp hok hdd h4
       cases os with
       | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok h5
@@ -120,15 +120,22 @@ theorem classReadSlots_minor (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
       | some slot =>
       dsimp only at h5
       obtain ⟨fv, s₄, h6, h7⟩ := AM.bind_ok h5
+      have hd29 := (internFVarE_invF2 h6).1
       obtain ⟨p6, hfv⟩ := internFVarE_run_cr'F2 p4.p.ok (decodeE_ext p4.p.ext hdd) h6
       obtain ⟨b2, s₅, h8, h9⟩ := AM.bind_ok h7
       have hb3 : Store.decodeE (IndCtx.store s₄) body = some bodyP :=
         decodeE_ext (p4.p.ext.trans p6.p.ext) hbd
       obtain ⟨p8, hb2⟩ := instantiate1Fast_run_cr'F2 p6.p.ok hb3 hfv h8
       obtain ⟨o2, s₆, h10, h11⟩ := AM.bind_ok h9
-      have ho2 := ih _ (d + 1) b2 _ _ _ _ p8.p.ok hb2 h10
+      have ho2 := ih _ (d + 1) b2 _ _ _ _ (by
+        cases slot with
+        | motive k => exact ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.motPos_low_w90 hmp hnd hd29
+        | minor c n ihs => exact hmp) (by omega) p8.p.ok hb2 h10
       obtain ⟨p10, -⟩ := ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.classReadSlots_ok_w90 p fe np n _ (d + 1) b2
-        _ _ _ _ p8.p.ok hb2 h10
+        _ _ _ _ (by
+        cases slot with
+        | motive k => exact ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.motPos_low_w90 hmp hnd hd29
+        | minor c n ihs => exact hmp) (by omega) p8.p.ok hb2 h10
       cases o2 with
       | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok h11
@@ -173,9 +180,9 @@ theorem classRead_minor (p : Ind.BlockShape) (fe : EnvV) (nP : Nat) (recs : List
   dsimp only at h2
   obtain ⟨os, s₂, h3, h4⟩ := AM.bind_ok h2
   obtain ⟨p3, -⟩ := ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.classReadSlots_ok_w90 p fe nP (rc0.rP - nP) [] nP
-    body bodyP _ _ _ p1.p.ok hbody h3
+    body bodyP _ _ _ (fun _ h => nomatch h) (Nat.le_refl _) p1.p.ok hbody h3
   have hos := ConLecheX86.F2.Prove.F11.SlotLive259.classReadSlots_minor p fe nP (rc0.rP - nP) [] nP body bodyP
-    _ _ _ p1.p.ok hbody h3
+    _ _ _ (fun _ h => nomatch h) (Nat.le_refl _) p1.p.ok hbody h3
   cases os with
   | none =>
     obtain ⟨h, -⟩ := AM.pure_ok h4
@@ -206,14 +213,14 @@ end Generic
 /-- **Every slot the pre-pass reads is `SlotLive` at the state it ends in**: the motives' arm is `classRead_keyLive_w90`, the minors' arm is `classRead_minor` above.
 The two hypotheses are the ones the pass has at its exit: the store is well formed, and every recursor's type is a
 live node (the first conjunct of `RcLive`, which `Drv.TailStore` carries). -/
-theorem classRead_slotLive_w259 (T : TierI) {p : Ind.BlockShape} {fe : EnvV} {nP : Nat}
+theorem classRead_slotLive_part259 (T : TierI) {p : Ind.BlockShape} {fe : EnvV} {nP : Nat}
     {recs : List Ind.RecShape} {σ σa : RState} {rd : Ind.ClassRead}
-    (hwf : σ.store.WF) (hty : ∀ rc ∈ recs, LiveE σ.store rc.cvR.type)
+    (hwf : σ.store.WF) (hctx : σ.store.ctx = []) (hty : ∀ rc ∈ recs, LiveE σ.store rc.cvR.type)
     (hrun : @Ind.classReadF2 RState T.I p fe nP recs σ = .ok (some rd, σa)) :
     ∀ sl ∈ rd.slots, Dgen.SlotLive σa.store sl := by
   letI : IndCtx RState := T.I
   letI : IndLaw RState := ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.emptyLaw_w90 T
-  have hok : StateOK σ := ⟨by rw [T.store_eq]; exact hwf⟩
+  have hok : StateOK σ := ⟨by rw [T.store_eq]; exact hwf, by rw [T.store_eq]; exact hctx⟩
   have hty' : ∀ rc ∈ recs, (Store.decodeE (IndCtx.store σ) rc.cvR.type).isSome := by
     intro rc hrc
     rw [T.store_eq]
@@ -222,7 +229,7 @@ theorem classRead_slotLive_w259 (T : TierI) {p : Ind.BlockShape} {fe : EnvV} {nP
     exact ConLecheX86.Link.decodeE_isSome_of_view hwf hw
   have hmin := ConLecheX86.F2.Prove.F11.SlotLive259.classRead_minor p fe nP recs hok hty' hrun
   rw [T.store_eq] at hmin
-  have hkey := ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.classRead_keyLive_w90 T hwf hty hrun
+  have hkey := ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.classRead_keyLive_w90 T hwf hctx hty hrun
   intro sl hsl
   cases sl with
   | motive k =>

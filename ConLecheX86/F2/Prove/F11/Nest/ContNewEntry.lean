@@ -374,7 +374,7 @@ theorem r_entry_of {k : Nat} (hk : XInfixAt newCode k) (nd ndW ndM ndG : Nat) (m
   have hlt : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlt
   have hrl := s.regs.rsp.toBitVec.isLt
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have h104 : x.lo.toNat + 104 ≤ s.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hsr, hsw⟩ : StackAt 104 s.regs.rsp.toBitVec := harea.guard h104
   have hb : (s.regs.rsp.toBitVec - 104#64).toNat = s.regs.rsp.toBitVec.toNat - 104 := by

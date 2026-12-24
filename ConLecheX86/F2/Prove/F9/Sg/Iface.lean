@@ -14,7 +14,7 @@ open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells)
 open ConLecheX86.Prove.F9.Pin (gH)
 open ConLecheX86.Link (gN gE gR)
 open ConLecheX86.Model.StrGate

@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Head.RPkAns
+import ConLecheX86.F2.Prove.F7.KeyNoVar
 import ConLecheX86.F2.Prove.Head.RPkOld
 import ConLecheX86.F2.Prove.Head.ArmCuts
 import ConLecheX86.F2.Models.Head.Keeps
@@ -52,8 +53,9 @@ theorem rec_wr16 {b : BitVec 64} (ha : WrOK b 24880) (hb : b.toNat + 24880 < 2 ^
   simp only [BitVec.toNat_sub, h1]
   omega
 
+/-- `kr_wcore_put` in the knot form (`WhnfCoreBase`'s `wputC`, word for word: that module stands over the text of the version). -/
 def cputC (L : Lim2) (W : KView) (np : Nat) : Contract (KArgs (KView.withEnv W) ConLecheX86.Prove.F7.WhnfCore.HV) :=
-  rmC (KView.withEnv W) { regs := ConLecheX86.Prove.F7.WhnfCore.putRegs, res := fun _ _ _ => True, need := np }
+  rmC (KView.withEnv W) { regs := ConLecheX86.F2.Prove.F7.putRegsN, res := fun _ _ _ => True, need := np }
     (fun p fe e => putUMF2 L fe e .whnfCore p.h p.v) fuelTop
 
 /-- The header behind `wm_run__fr_built`: the waiting state's. -/
@@ -79,7 +81,7 @@ theorem fr_built_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : M
   refine exit_runs (fun m0 hm0 => ?_)
   obtain ⟨h14, h15, hB, hS, hA, hA2⟩ := hw.regs h
   obtain ⟨S, i, x, af, sbf, hmade, hclo, hvK, hr2, hr3, hb1, hb2, hb3, hfm1, hfm2⟩ := fr_facts hfr hmd
-  have hK : LiveE g'.σ.store (g'.s.A.fK g'.s.mode) := by rw [LiveE, hvK]; rfl
+  have hK : ConLecheX86.F2.Prove.F7.KeyE g'.σ.store (g'.s.A.fK g'.s.mode) := .of_view hvK (fun _ _ => nofun)
   obtain ⟨-, -, -, -, hv32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hw.rep.1 hv
   have hrec : RecIn g'.s.mode := .of_made hAw hmade
   have hacc := KAcc.of_geom h.acc hw.geom
@@ -138,7 +140,7 @@ theorem fr_built_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : M
     case h14 => exact h14
     case h15 => exact h15
     case hregs =>
-      refine ⟨?_, hsw, hK1, hlv1⟩
+      refine ⟨⟨?_, hsw, hK1.live, hlv1⟩, hK1.nv⟩
       show (BitVec.setWidth 64 (BitVec.ofNat 32 (g'.s.A.r g'.s.mode 1))).toNat = g'.s.A.r g'.s.mode 1
       rw [sw32 (Area.r_lt _ _ _), ofNat64_toNat (Area.r_lt _ _ _)]
     case hrep => exact h3
@@ -178,7 +180,7 @@ theorem fr_built_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : M
           sn := hhw.sn
           i := hhw.i
           mode := sw32 (Area.r_lt _ _ _)
-          rk := fun e => absurd e hfm1
+          rk := ⟨fun e => absurd e hfm1, fun _ => hhw.rk.2 (by omega)⟩
           sb := fun _ => by
             show q.regs.rbp.toBitVec + BitVec.setWidth 64 (BitVec.ofNat 32 (g'.s.A.r g'.s.mode 3)) = slotAt _ (Area.ix (g'.s.A.r g'.s.mode 3))
             rw [sw32 (Area.r_lt _ _ _), hr3, Area.ix_off]; rfl

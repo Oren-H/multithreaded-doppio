@@ -33,7 +33,7 @@ open ConLecheX86.Prove.F11.ExtKeep.NestWalk (dkx_allM)
 open ConLecheX86.Prove.F11.ExtKeep.NestWalk
 open ConLecheX86.Prove.F11.ExtKeep.NestAnchRead (liveE_ext)
 open ConLecheX86.F2.Prove.F11.ExtKeep.NestAnchRead (internX_node)
-open ConLecheX86.F2.Prove.F11.ExtKeep.ClassWalk (dkx_classRead dkx_classKeyCanon dkx_classKeyOf dkx_classMajors dkx_checkBlockClasses dkx_targetMajorOf dkx_targetMajorPins)
+open ConLecheX86.F2.Prove.F11.ExtKeep.ClassWalk (dkx_classRead dkx_classKeyCanon dkx_classKeyOf dkx_classMajors dkx_targetMajorOf dkx_targetMajorPins)
 open ConLeche (CheckMode)
 
 open ConLecheX86.Prove.F11.ClassLive259 (SpineRev)
@@ -81,7 +81,7 @@ theorem classMajors_tmLiveG (hT : KeepsExtTop T) (mode : CheckMode) (fe : EnvV) 
     have hsp' : SpineRev (@IndCtx.store RState T.I σ2) hd key.ds.reverse mty := by
       rw [T.store_eq]; exact hsp
     have hlive : Dgen.TmLiveG σ2.store m :=
-      ConLecheX86.F2.Prove.F11.ClassLive259.targetMajorOf_tmLiveG_shallow_w259 (st := σ2.store) hv' hsp'
+      ConLecheX86.F2.Prove.F11.ClassLive259.targetMajorOf_tmLiveG_shallow_part259 (st := σ2.store) hv' hsp'
         (Dgen.gm_ShapeLive_ext hext12 hsh) (hov.of_ext hext12) (hbd.of_step hext12)
         (fun h hh => liveE_ext hext12 (hpf h hh)) (fun h hh => liveE_ext hext12 (hpf h hh))
         (fun d hd => liveE_ext hext12 (hkey.2.2 d hd))
@@ -100,10 +100,10 @@ theorem classMajors_tmLiveG (hT : KeepsExtTop T) (mode : CheckMode) (fe : EnvV) 
 
 /-! ## 4. The pass -/
 
-theorem checkBlockClasses_tmLiveG_w259 (hT : KeepsExtTop T) {mode : CheckMode} {fe : EnvV}
+theorem checkBlockClasses_tmLiveG_part259 (hT : KeepsExtTop T) {mode : CheckMode} {fe : EnvV}
     {p : BlockShape} {params : List Handle} {σ σ' : RState} {rd : ClassRead}
     {ms : List TargetMajor}
-    (hwf : σ.store.WF) (hov : OvlDec σ.store fe) (hbd : EnvDec σ.store fe)
+    (hwf : σ.store.WF) (hctx : σ.store.ctx = []) (hov : OvlDec σ.store fe) (hbd : EnvDec σ.store fe)
     (hsh : G2.ShapeLive σ.store p) (hpa : ∀ h ∈ params, LiveE σ.store h)
     (hty : ∀ rc ∈ p.recs, LiveE σ.store rc.cvR.type)
     (hrun : (@checkBlockClassesF2 RState T.I mode fe p params) σ = .ok ((rd, ms), σ')) :
@@ -125,7 +125,7 @@ theorem checkBlockClasses_tmLiveG_w259 (hT : KeepsExtTop T) {mode : CheckMode} {
       | skip
     obtain ⟨keys, σb, hks, hr2⟩ := dkA_bind_ok hr1
     obtain ⟨ms0, σc, hmj, hr3⟩ := dkA_bind_ok hr2
-    have hslots := ConLecheX86.F2.Prove.F11.SlotLive259.classRead_slotLive_w259 T hwf hty hcr
+    have hslots := ConLecheX86.F2.Prove.F11.SlotLive259.classRead_slotLive_part259 T hwf hctx hty hcr
     have hkeys0 : ∀ k ∈ ClassRead.classes rd0.slots,
         Leaf.LiveNm σa.store k.ind ∧ (σa.store.decodeLs k.lvls).isSome := by
       intro k hk
@@ -155,10 +155,10 @@ theorem checkBlockClasses_tmLiveG_w259 (hT : KeepsExtTop T) {mode : CheckMode} {
     · intro hr3
       exact nomatch hr3
 
-theorem checkBlockClasses_slotLive_w259 (hT : KeepsExtTop T) {mode : CheckMode} {fe : EnvV}
+theorem checkBlockClasses_slotLive_part259 (hT : KeepsExtTop T) {mode : CheckMode} {fe : EnvV}
     {p : BlockShape} {params : List Handle} {σ σ' : RState} {rd : ClassRead}
     {ms : List TargetMajor}
-    (hwf : σ.store.WF) (hty : ∀ rc ∈ p.recs, LiveE σ.store rc.cvR.type)
+    (hwf : σ.store.WF) (hctx : σ.store.ctx = []) (hty : ∀ rc ∈ p.recs, LiveE σ.store rc.cvR.type)
     (hrun : (@checkBlockClassesF2 RState T.I mode fe p params) σ = .ok ((rd, ms), σ')) :
     ∀ sl ∈ rd.slots, Dgen.SlotLive σ'.store sl := by
   have hok : StOK σ.store := StOK.of_WF hwf
@@ -176,7 +176,7 @@ theorem checkBlockClasses_slotLive_w259 (hT : KeepsExtTop T) {mode : CheckMode} 
     first
       | (dsimp only at hr1)
       | skip
-    have hslots := ConLecheX86.F2.Prove.F11.SlotLive259.classRead_slotLive_w259 T hwf hty hcr
+    have hslots := ConLecheX86.F2.Prove.F11.SlotLive259.classRead_slotLive_part259 T hwf hctx hty hcr
     obtain ⟨keys, σb, hks, hr2⟩ := dkA_bind_ok hr1
     obtain ⟨ms0, σc, hmj, hr3⟩ := dkA_bind_ok hr2
     have hxb := dkx_mapM (fun x => dkx_classKeyOf T p.nP params x) _ _ _ _ hks

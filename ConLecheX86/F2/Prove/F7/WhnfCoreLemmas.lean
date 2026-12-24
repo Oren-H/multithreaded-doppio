@@ -1,11 +1,14 @@
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
+import ConLecheX86.F2.Prove.F7.RangeCK
 import ConLecheX86.F2.Prove.F7.KSpine
 import ConLecheX86.F2.Prove.F5.SpineC2
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.WhnfCoreLemmas
 import ConLecheX86.F2.Prove.Head.ProjC
+import ConLecheX86.F2.Prove.Head.CoreC
 import ConLecheX86.Hand.Prove.F7.WcT2
+import ConLecheX86.F2.Prove.Kept.KrFarX
 
 open Kraken.X64
 
@@ -32,6 +35,7 @@ structure Hyp [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL
   ir : ∀ f, KnotBelow (KView.withEnv W) K (f + 1) →
     (irC W K N.ni f).Meets 0 (Kraken.Labels.label! "iota_rec")
   irr : (instRevRangeK (KView.withEnv W) N.nrr).Meets 0 (Kraken.Labels.label! "inst_rev_range_m")
+  irc : (instRevRangeCK (KView.withEnv W) N.nrr).Meets 0 (Kraken.Labels.label! "inst_rev_range_c")
   i1 : (inst1K (KView.withEnv W) N.n1).Meets 0 (Kraken.Labels.label! "inst1_m")
   sl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len")
   sf : ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill")
@@ -44,10 +48,16 @@ structure Hyp [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL
   hnrr : N.nrr + 128 ≤ cStackSlack
   hn1 : N.n1 + 128 ≤ cStackSlack
   hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-    whnfCoreLoopWF2 L.lim L.C fe e (K fe f e) d c whnfCoreLoopFuel [] i
+    startL L fe e (K fe f e) d c i
   pl : ∀ f, KnotBelow (KView.withEnv W) K (f + 1) →
     (ConLecheX86.F2.Prove.Head.wmProjC L.lim W K L.C 0 f f).Meets 0 (Kraken.Labels.label! "wm_proj")
+  /-- the head machine at the rank below, for the rest of a cheap question: it answers for one closed word of the state (`wmCore1C`); a run's area is taken where there is room -/
+  again : ∃ hs : W.Stk, (∀ {fe : EnvV} {e : Bool} {k : KnotH} {x : KImg (KView.withEnv W)} {σ : RState}, KRep (KView.withEnv W) fe x σ →
+      (hs.stk x).lim.toNat < (hs.stk x).top.toNat + 24880 → (hs.stk x).top.toNat ≤ (hs.stk x).lim.toNat → (L.C fe e k).enter σ = .ok (false, σ)) ∧
+    ∀ f, KnotBelow (KView.withEnv W) K (f + 1) →
+    (ConLecheX86.F2.Prove.Head.wmCore1C L.lim W K L.C hs 0 f f).Meets 0 (Kraken.Labels.label! "wm_core")
   t2 : ConLecheX86.Hand.Prove.F7.WcT2.WcT2 (KView.withEnv W) (fun fe e => ConLecheX86.Model.probeU fe e .whnfCore)
+  far : (ConLecheX86.F2.Prove.Kept.KrFarX.farC 1496#64 1504#64).Meets 56 (Kraken.Labels.label! "kr_far_t2m")
 
 section
 

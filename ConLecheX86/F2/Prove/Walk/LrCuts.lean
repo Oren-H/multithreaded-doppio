@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.Walk.LrC
 import ConLecheX86.F2.Prove.Walk.LrCode
+import ConLecheX86.F2.Prove.Walk.Shut0
+import ConLecheX86.F2.Prove.F5.HasLooseBVarModel2
 
 open Kraken.X64
 
@@ -7,6 +9,8 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.F2.Prove.Walk.GoM (frame3 frame5 binNode mkB)
+
+open ConLecheX86.F2.Prove.Walk.Wn (keyN slotN)
 
 namespace ConLecheX86.F2.Prove.Walk.Lr
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
@@ -61,6 +65,38 @@ def Done (x : LrArgs V Λ) (t : MachineData) (st : Store) (κ : Kd) : Site → P
       Asked x v (dOf t) st1 st st v'
   | .x => ∃ sn i, x.st.viewE? (hOf t) = some (.proj sn i κ.c) ∧ κ.rb = t.regs.rdi.toBitVec ∧ κ.d = dOf t ∧ st = x.st
 
+open ConLecheX86.F2.Prove.F5.HLB (kids_of_decodeE) in
+/-- **The child at a place names no variable beyond the values**, for its parent does not. -/
+theorem kid_fits {x : LrArgs V Λ} {t : MachineData} {n : Nat} (hE : x.st.decodeE (hOf t) = some x.E) (hb : x.E.looseBVarsBounded (dOf t + n) = true)
+    {st : Store} {κ : Kd} {σ : Site} (hD : Done x t st κ σ) {st' : Store} (hx : Ext x.st st') (hdec : st'.decodeE κ.c = some κ.E) :
+    κ.E.looseBVarsBounded (κ.d + n) = true := by
+  have same : ∀ {v : NodeE}, x.st.viewE? (hOf t) = some v → GoN.KidS v κ.c → (x.st.decodeE κ.c).isSome → κ.d = dOf t → κ.E.looseBVarsBounded (κ.d + n) = true := by
+    intro v hv hk hs hd
+    obtain ⟨Ec, hEc⟩ := Option.isSome_iff_exists.mp hs
+    have h1 := decodeE_ext hx hEc
+    rw [hdec] at h1; cases h1
+    rw [hd]; exact GoN.kid_boundS hE hv hk hEc hb
+  have next : ∀ {v : NodeE}, x.st.viewE? (hOf t) = some v → GoM.Kid v κ.c → (x.st.decodeE κ.c).isSome → κ.d = dOf t + 1 → κ.E.looseBVarsBounded (κ.d + n) = true := by
+    intro v hv hk hs hd
+    obtain ⟨Ec, hEc⟩ := Option.isSome_iff_exists.mp hs
+    have h1 := decodeE_ext hx hEc
+    rw [hdec] at h1; cases h1
+    rw [hd, show dOf t + 1 + n = dOf t + n + 1 by omega]; exact GoN.kid_bound hE hv hk hEc hb
+  have hs : (x.st.decodeE (hOf t)).isSome := by rw [hE]; rfl
+  cases σ with
+  | f => obtain ⟨a, hv, -, hd, -⟩ := hD; exact same hv (Or.inl rfl) (kids_of_decodeE hs hv).2.2.1 hd
+  | a => obtain ⟨f, f', hv, -, hd, -⟩ := hD; exact same hv (Or.inr rfl) (kids_of_decodeE hs hv).2.2.2 hd
+  | t =>
+    obtain ⟨lam, b, hv, -, hd, -⟩ := hD
+    cases lam <;> exact same hv (Or.inl rfl) (kids_of_decodeE hs hv).2.2.1 hd
+  | b =>
+    obtain ⟨lam, ty, ty', hv, -, hd, -⟩ := hD
+    cases lam <;> exact next hv (Or.inr rfl) (kids_of_decodeE hs hv).2.2.2 hd
+  | u => obtain ⟨v, b, hv, -, hd, -⟩ := hD; exact same hv (Or.inl rfl) (kids_of_decodeE hs hv).2.2.2.1 hd
+  | v => obtain ⟨u, b, u', hv, -, hd, -⟩ := hD; exact same hv (Or.inr (Or.inl rfl)) (kids_of_decodeE hs hv).2.2.2.2.1 hd
+  | w => obtain ⟨u, v, u', v', st1, hv, -, hd, -⟩ := hD; exact next hv (Or.inr (Or.inr rfl)) (kids_of_decodeE hs hv).2.2.2.2.2 hd
+  | x => obtain ⟨sn, i, hv, -, hd, -⟩ := hD; exact same hv rfl (kids_of_decodeE hs hv).2.2 hd
+
 /-- **What a child's answer is** at a join: from the stage's store `st` before it to the stage `c`. -/
 structure Ans (x : LrArgs V Λ) (B S : BitVec 64) (κ : Kd) (st : Store) (c : LSt V Λ) (r : Handle) : Prop where
   wf : st.WF2
@@ -70,23 +106,20 @@ structure Ans (x : LrArgs V Λ) (B S : BitVec 64) (κ : Kd) (st : Store) (c : LS
   ext : Ext st c.st
   ok : LOK x B S c
 
-/-- The memo key of the visit and its slot's address. -/
-abbrev keyL (x : LrArgs V Λ) (t : MachineData) : BitVec 64 := mkKey (hOf t) (dOf t) x.k
-abbrev slotL (x : LrArgs V Λ) (t : MachineData) : BitVec 64 := x.wbase + BitVec.ofNat 64 (16 * slotOf (keyL x t))
+/-- The memo key of the visit and its place in the table, an offset. -/
+abbrev keyL (x : LrArgs V Λ) (t : MachineData) : BitVec 64 := keyN (hOf t) (dOf t) x.gen.toNat
+abbrev slotL (x : LrArgs V Λ) (t : MachineData) : BitVec 64 := BitVec.ofNat 64 (16 * slotN (keyL x t))
 
 /-- The registers inside an arm, `j` bytes below the return cell. -/
-def InL (x : LrArgs V Λ) (t s : MachineData) (j : Nat) (gen : BitVec 32) (bx : BitVec 64) (d : Nat) : Prop :=
+def InL (x : LrArgs V Λ) (t s : MachineData) (j : Nat) (bx : BitVec 64) (d : Nat) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - BitVec.ofNat 64 j ∧ s.regs.rbx.toBitVec = bx ∧
-    s.regs.rbp.toBitVec.toNat = d ∧ s.regs.r12 = t.regs.r12 ∧ s.regs.r13.toBitVec = BitVec.setWidth 64 gen ∧
+    s.regs.rbp.toBitVec.toNat = d ∧ s.regs.r12 = t.regs.r12 ∧ s.regs.r13.toBitVec = keyN 0 d x.gen.toNat ∧
     s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat
 
 /-- The frame at a place. -/
 def frameL (x : LrArgs V Λ) (t : MachineData) (ra : Int64) (dd : Nat) (κ : Kd) (j : Nat) : SepProp :=
   if j = 24 then frame3 t.regs.rsp.toBitVec ra.toBitVec (keyL x t) (slotL x t) t.regs.rbx.toBitVec dd
   else frame5 t.regs.rsp.toBitVec ra.toBitVec (keyL x t) (slotL x t) t.regs.rbx.toBitVec κ.w1 κ.w0 dd
-
-/-- The cell 3840 at a depth. -/
-abbrev cw (x : LrArgs V Λ) (d : Nat) : BitVec 64 := kd48 x.k d
 
 inductive Cut (V : Tables2) (Λ : LvSide)
   | entry
@@ -119,41 +152,41 @@ noncomputable def cuts (V : Tables2) (Λ : LvSide) (dd : Nat) (x : LrArgs V Λ) 
         s.regs.rdi = t.regs.rdi
     | .miss => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧
         s.regs.rdi = t.regs.rdi ∧ s.regs.rdx.toBitVec = keyL x t ∧ s.regs.rcx.toBitVec = slotL x t
-    | .kn σ κ c => fun s => InL x t s σ.depth c.gen κ.rb κ.d ∧ s.regs.rdi.toBitVec.toNat = κ.c ∧ Done x t c.st κ σ ∧
+    | .kn σ κ c => fun s => InL x t s σ.depth κ.rb κ.d ∧ s.regs.rdi.toBitVec.toNat = κ.c ∧ Done x t c.st κ σ ∧
         LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∧ c.st.decodeE κ.c = some κ.E ∧ c.st.hasLP κ.c = false
-    | .kl σ κ c => fun s => InL x t s σ.depth c.gen κ.rb κ.d ∧ s.regs.rdi.toBitVec.toNat = κ.c ∧ Done x t c.st κ σ ∧
+    | .kl σ κ c => fun s => InL x t s σ.depth κ.rb κ.d ∧ s.regs.rdi.toBitVec.toNat = κ.c ∧ Done x t c.st κ σ ∧
         LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∧ c.st.decodeE κ.c = some κ.E ∧ c.st.hasLP κ.c = true ∧
         lbrCut c.st κ.c κ.d = true
-    | .kw σ κ st c r => fun s => InL x t s σ.depth c.gen κ.rb κ.d ∧ s.regs.rax.toBitVec.toNat = r ∧ Done x t st κ σ ∧
+    | .kw σ κ st c r => fun s => InL x t s σ.depth κ.rb κ.d ∧ s.regs.rax.toBitVec.toNat = r ∧ Done x t st κ σ ∧
         Ans x t.regs.r15.toBitVec t.regs.r14.toBitVec κ st c r
-    | .notapp => fun s => InL x t s 24 x.gen t.regs.rdi.toBitVec (dOf t) ∧
+    | .notapp => fun s => InL x t s 24 t.regs.rdi.toBitVec (dOf t) ∧
         ∀ f a, x.st.viewE? (hOf t) ≠ some (.app f a)
-    | .proj sn i e _ _ => fun s => InL x t s 40 x.gen t.regs.rdi.toBitVec (dOf t) ∧
+    | .proj sn i e _ _ => fun s => InL x t s 40 t.regs.rdi.toBitVec (dOf t) ∧
         x.st.viewE? (hOf t) = some (.proj sn i e)
-    | .letE u v b _ _ => fun s => InL x t s 40 x.gen t.regs.rdi.toBitVec (dOf t) ∧ dOf t + 1 < satLbr ∧
+    | .letE u v b _ _ => fun s => InL x t s 40 t.regs.rdi.toBitVec (dOf t) ∧ dOf t + 1 < satLbr ∧
         x.st.viewE? (hOf t) = some (.letE u v b)
-    | .ntab c f' a' => fun s => InL x t s 24 c.gen (BitVec.ofNat 64 f') (dOf t) ∧ s.regs.r9.toBitVec = pack f' a' ∧
+    | .ntab c f' a' => fun s => InL x t s 24 (BitVec.ofNat 64 f') (dOf t) ∧ s.regs.r9.toBitVec = pack f' a' ∧
         c.st.node? (max f' a' + 3) ≠ some (.e (.app f' a')) ∧
         (∀ r st3, c.st.mkApp2 f' a' = some (r, st3) → st3.WF2 → Ext c.st st3 →
           go Λ.ks Λ.us x.args x.vs.length x.k (hOf t) (dOf t) x.st = some (r, st3) ∧
             Fix (go Λ.ks Λ.us x.args x.vs.length x.k (hOf t) (dOf t)) st3 r) ∧
         (c.st.decodeE f').isSome ∧ (c.st.decodeE a').isSome ∧ LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec c
-    | .out c r => fun s => InL x t s 24 c.gen s.regs.rbx.toBitVec (dOf t) ∧ s.regs.rax.toBitVec.toNat = r ∧
+    | .out c r => fun s => InL x t s 24 s.regs.rbx.toBitVec (dOf t) ∧ s.regs.rax.toBitVec.toNat = r ∧
         go Λ.ks Λ.us x.args x.vs.length x.k (hOf t) (dOf t) x.st = some (r, c.st) ∧
         Fix (go Λ.ks Λ.us x.args x.vs.length x.k (hOf t) (dOf t)) c.st r ∧ (c.st.decodeE r).isSome ∧
         LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec c
   mem
     | .entry | .miss => fun _ => Satisfies ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
-        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec (LSt.init x) x.c48 ∗ R))
+        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec (LSt.init x) ∗ R))
     | .kn σ κ c | .kl σ κ c | .kw σ κ _ c _ => fun _ => Satisfies (frameL x t ra dd κ σ.depth ∗
-        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c (cw x κ.d) ∗ R))
+        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∗ R))
     | .notapp => fun _ => Satisfies (frameL x t ra dd ⟨0, 0, .bvar 0, 0, 0, 0⟩ 24 ∗
-        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec (LSt.init x) (cw x (dOf t)) ∗ R))
+        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec (LSt.init x) ∗ R))
     | .proj _ _ _ w0 w1 | .letE _ _ _ w0 w1 => fun _ => Satisfies (frameL x t ra dd ⟨0, 0, .bvar 0, 0, w0, w1⟩ 40 ∗
-        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec (LSt.init x) (cw x (dOf t)) ∗ R))
+        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec (LSt.init x) ∗ R))
     | .ntab c _ _ | .out c _ => fun _ => Satisfies (frameL x t ra dd ⟨0, 0, .bvar 0, 0, 0, 0⟩ 24 ∗
-        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c (cw x (dOf t)) ∗ R))
+        (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∗ R))
   meas
     | .entry => fun _ => 60 | .miss => fun _ => 59 | .notapp => fun _ => 58 | .proj .. => fun _ => 57
     | .letE .. => fun _ => 56
@@ -169,6 +202,6 @@ noncomputable def cuts (V : Tables2) (Λ : LvSide) (dd : Nat) (x : LrArgs V Λ) 
 /-- The contract's outcome. -/
 abbrev PostL (V : Tables2) (Λ : LvSide) (dm dd : Nat) (x : LrArgs V Λ) (R : SepProp) (ra : Int64) (t : MachineData) :
     MachineState → Prop :=
-  Pin.OutcomePin (lrGoC V Λ dm dd) dd x R ra t
+  (lrGoC V Λ dm dd).Outcome dd x R ra t
 
 end ConLecheX86.F2.Prove.Walk.Lr

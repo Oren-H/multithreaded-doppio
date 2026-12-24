@@ -45,6 +45,7 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -60,7 +61,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.StreamN
 open_if_ns ConLecheX86.F2.Prove.F11
 open_if_ns ConLecheX86.Prove.F11.StreamNested
 open_if_ns ConLecheX86.F2.Prove.F11.StreamNested
-open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code)
 
 set_option linter.unusedSectionVars false
 
@@ -346,7 +347,8 @@ theorem r_entry32 {k : Nat} (hk : XInfixAt code k) (nd na ns nl : Nat)
           cases r2 with
           | some p => simp at hrm
           | none => exact hM.trans (@nested_strip_none RState T.I _ _ _ lvls pins _ _ hr2)
-        xrunH hk
+        bv_hiddenK (xstep 2)
+        all_goals bv_pruneK
         · refine ent_fls _ (gB T e tw σ2 x2 φ2 rt2 s2.regs.rax.toBitVec fw lvls pins) ?_ ?_ (by omega)
           · unfold PFls
             refine ⟨ent_bs (by first | rfl | exact hdf) hkept h14s h15s hEF hrep2 hgeo12 hka2 hext12 hφ12 hext12_pk hf1
@@ -366,7 +368,7 @@ theorem r_entry32 {k : Nat} (hk : XInfixAt code k) (nd na ns nl : Nat)
       have hok2 := hrep2.1
       obtain ⟨hh1, hhw⟩ := viewE_span hok2.wf2 hok2.arena hv2
       have hh32 := hl2.lt32 hok2.wf
-      have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact RdOK.of_wr hka2.1.2.1
+      have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact hka2.1.2.1
       have hax : s3.regs.rax.toBitVec.toNat = h := hax2
       have hw3 : (h : Nat) + 3 ≤ x2.img.us.length := Nat.le_trans (Nat.add_le_add_left (units_e_ge w2) h) hhw
       dsimp only [Handle] at hw3 hh1 hh32
@@ -465,7 +467,7 @@ theorem r_entry32 {k : Nat} (hk : XInfixAt code k) (nd na ns nl : Nat)
         have hdw3 : (hd : Nat) + 3 ≤ x3.img.us.length := Nat.le_trans (Nat.add_le_add_left (units_e_ge w3) hd) hdw
         dsimp only [Handle] at hd1 hd32 hdw3
         have hB3 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := by
-          rw [h15]; exact RdOK.of_wr (hka2.of_geom hgeo3).1.2.1
+          rw [h15]; exact (hka2.of_geom hgeo3).1.2.1
         have hidx3 : s4.regs.rdx.toBitVec.toNat < x3.img.us.length := by rw [hdx3']; omega
         have hidx31 : s4.regs.rdx.toBitVec.toNat + 1 < x3.img.us.length := by rw [hdx3']; omega
         have htag3 := viewE_tag hok3.arena hv3
@@ -476,7 +478,8 @@ theorem r_entry32 {k : Nat} (hk : XInfixAt code k) (nd na ns nl : Nat)
         have hext13_pk := ConLecheX86.F2.Prove.F7.KPadsKept.trans hext12 hext3 hext12_pk hext3_pk
         have hws32 : x3.img.us.length ≤ 2 ^ 32 := hok3.arena.len ▸ hok3.wf2.cap_le
         rw [kcells_at h15]
-        xrunH hk
+        bv_hiddenK (xstep 3)
+        all_goals bv_pruneK
         ·
           rename_i h4
           rw [hdx3'] at h4
@@ -511,6 +514,8 @@ theorem r_entry32 {k : Nat} (hk : XInfixAt code k) (nd na ns nl : Nat)
           apply BitVec.eq_of_toNat_eq
           rw [hdx3', hpk3, BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
           omega
+        refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x3.img.us) (by xent) hB3 (fun hU => ?_)
+        obtain ⟨rc3, ac3⟩ := hU.unit s4.regs.rdx.toBitVec 12 3 rfl hidx33
         xstep 1
         rw [hrax]
         have hfw1 : 1 ≤ fw.length := by rw [hfw]; omega
@@ -548,6 +553,7 @@ theorem r_entry32 {k : Nat} (hk : XInfixAt code k) (nd na ns nl : Nat)
             s'.regs.r15 = t.regs.r15 → Bs T nd a t s' ⟨e, tw, σ3, x3, φ3, rt2, s2.regs.rax.toBitVec, fw, lvls, pins,
             σ3, dom, args, us, l, 0, [], σ3, [], 0, false⟩ := fun _ q1 q2 q3 q4 =>
           ent_bs q1 q2 q3 q4 hEF hrep3 hgeo13 hka3 hext12 hφ13 hext13_pk hf1 hfire2' hroom2 hfa
+        obtain ⟨rl2, al2⟩ := hU.pair (BitVec.ofNat 64 us) 8 2 rfl (by rw [hu64]; exact hus8)
         xstep 2
         rw [hW]
         xrunH hk

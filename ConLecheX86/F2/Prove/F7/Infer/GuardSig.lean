@@ -52,25 +52,25 @@ section Corrected
 
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
-def GuardC1 (g : GA) (x : KImg (KView.withEnv W)) (fe : EnvV) (st : Store) : Prop :=
+def GuardC1 (g : GArg) (x : KImg (KView.withEnv W)) (fe : EnvV) (st : Store) : Prop :=
   ∃ (o : Nat) (c : CInfoH), g.C = (envOf x).eb + BitVec.ofNat 64 (8 * o) ∧
     CRecOK (envOf x).ews (envOf x).et o c ∧ fe.findV st g.tb.structName = some c
 
 def GuardTypes (fe : EnvV) (st : Store) : Prop :=
   ∀ n c, fe.findV st n = some c → LiveE st c.cv.type
 
-def GuardC3 (st : Store) (g : GA) : Prop := ∃ v, st.node? g.tb.ctor = some (.n v)
+def GuardC3 (st : Store) (g : GArg) : Prop := ∃ v, st.node? g.tb.ctor = some (.n v)
 
-def guardC2 (n : Nat) : Contract (KArgs (KView.withEnv W) GA) :=
+def guardC2 (n : Nat) : Contract (KArgs (KView.withEnv W) GArg) :=
   { guardC W K n with
     args := fun a t => (guardC W K n).args a t ∧ GuardC1 W a.a a.x a.fe a.σ.store ∧ GuardTypes a.fe a.σ.store ∧
       GuardC3 a.σ.store a.a }
 
-theorem guardC2_outcome {n d : Nat} {a : KArgs (KView.withEnv W) GA} {F : SepProp} {ra : Int64} {t : MachineData}
+theorem guardC2_outcome {n d : Nat} {a : KArgs (KView.withEnv W) GArg} {F : SepProp} {ra : Int64} {t : MachineData}
     {st : MachineState} :
     (guardC2 W K n).Outcome d a F ra t st =
-      (rmC (KView.withEnv W) { regs := GA.regs, res := resU }
-        (fun g fe e => checkProjGuardHF2 (K fe n e) fe (g.tb.entryH g.i) g.us) n).Outcome d a F ra t st := rfl
+      (rmC (KView.withEnv W) { regs := GArg.regs, res := resU }
+        (fun g fe e => checkProjGuardHF2 (K fe n e) fe g.D (g.tb.entryH g.i) g.us) n).Outcome d a F ra t st := rfl
 
 end Corrected
 

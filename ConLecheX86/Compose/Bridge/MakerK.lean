@@ -12,7 +12,7 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.View
 open ConLecheX86.Prove.F10 (Mk0.mk0C Mk0.mkNAnonC Mk0.mkLZeroC)
-open ConLecheX86.Prove.F11 (TierI mkNAnonK resName)
+open ConLecheX86.Prove.F11 (TierI resName)
 
 namespace ConLecheX86.Compose.Bridge.MakerK
 

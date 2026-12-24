@@ -14,7 +14,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclCells DeclRd)
 open ConLecheX86.F2.Gen.HideBV
 open ConLecheX86.F2.Prove.F9.PinsC.NatOpCertify (FvLiftQ)
 
@@ -71,7 +71,7 @@ theorem r_subst (σ : DS A.C) (g : A.G) (ps : List (Handle × Handle))
   obtain ⟨x1, F1, hV1, hS1, hB1, hst1, hfv1, hlo1, hrep1, hacc1, hchk1, hmk1⟩ :=
     hP.split x.S x.B σ g x.lo hkp.lo hH
   have hpins := hrep1.pins
-  have hea := hB.area hpins hkp.o3
+  have hea := hB.area hpins hrep1.closed hkp.o3
   rw [← hkp.nN, ← hLd] at hea
   obtain ⟨hn7, hcount, hdecs⟩ := hea
   have hhl : x1.hs.length = 4096 := hpins.1
@@ -83,7 +83,7 @@ theorem r_subst (σ : DS A.C) (g : A.G) (ps : List (Handle × Handle))
   have hwinH := words32_window (x1.S + 8192#64) x1.hs (eqnBase (7 + x.a.2)) 8 (by simp only [eqnBase]; omega)
     s.regs.r12.toBitVec hr12
   have hrb : X86WP.RdOK s.regs.rbx.toBitVec 32 := by
-    rw [hbx]; exact X86WP.RdOK.of_wr (hdacc.2.1.sub (32 * x.a.1.k) 32 (by omega))
+    rw [hbx]; exact (hdacc.2.1.sub (32 * x.a.1.k) 32 (by omega))
   have hQA := hacc1 hA
   have hrH : X86WP.RdOK s.regs.r12.toBitVec 64 := by
     rw [← hr12]; exact hQA.2.2.2.1.sub (4 * eqnBase (7 + x.a.2)) 64 (by rw [hhl]; simp only [eqnBase]; omega)

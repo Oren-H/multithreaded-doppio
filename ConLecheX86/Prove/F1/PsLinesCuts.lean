@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F1.PaLam
 import ConLecheX86.Prove.F1.PaPi
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import AsmRead
 
 open Kraken.X64
 
@@ -24,9 +23,6 @@ variable {V : Tables} {W : RestView}
 
 /-- What the `lam` path has read when it reaches `lbody`: `{"ie":I,"lam":{"binderInfo":"BI"`. -/
 def lamPre (sI : List UInt8) (bi : BinderInfoRec) : List UInt8 := kLam0 ++ sI ++ kLam1 ++ biText bi ++ [0x22]
-
-/-- What the `forallE` path has read when it reaches `pbody`: `{"forallE":{"binderInfo":"BI"`. -/
-def piPre (bi : BinderInfoRec) : List UInt8 := kPi0 ++ biText bi ++ [0x22]
 
 /-! ## The cut table -/
 

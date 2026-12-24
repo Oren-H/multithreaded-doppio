@@ -20,7 +20,7 @@ other five tenants. -/
 def irTailP (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 3840#64) ↦₆₄ k.irK48) ∗ tblCells S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗
     FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗
-    FrXs.cells S k.mem.fr.xs
+    FrXs.cells S k.mem.fr.xs ∗ FrCtx.cells S k.mem.fr.ctx ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later
 
 /-- **The last atom of the kept cells is PWM's cells and the rest.** -/
 theorem irTailW_split (S : BitVec 64) (k : KeptW) :
@@ -76,7 +76,7 @@ theorem keptOK_withPwm {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} 
 theorem memSame_withPwm {k : KeptW} {t : FrPwm.Img} (hs : FrPwm.Same k.mem.fr.pwm t) :
     MemSame k.mem (withPwm k t).mem :=
   ⟨TblSame.refl k.mem, FrLpu.Same.refl _, FrLx.Same.refl _, FrWsc.Same.refl _, FrLlq.Same.refl _, hs,
-    FrXs.Same.refl _⟩
+    FrXs.Same.refl _, FrCtx.Same.refl _, FrAsk.Same.refl _, FrHome.Same.refl _, FrLater.Same.refl _⟩
 
 /-- PWM's clause out of the kept clause over the map. -/
 theorem ok_pwm {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe : EnvV}

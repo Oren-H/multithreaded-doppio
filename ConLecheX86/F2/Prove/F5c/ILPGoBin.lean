@@ -101,7 +101,7 @@ theorem mk_call {V : Tables2} {N n : Nat} {x : LPArgs V} {R : SepProp} {ra : Int
   obtain ⟨hsp, -, -, -, h14, h15, hdf, hkept, ⟨-, ⟨⟨hpx, -, -, -, -, -, -, -, hfit⟩, -⟩,
     ⟨hsacc, -, -, -, harea⟩, hal⟩, hlim⟩ := hF
   have hslack : x.lo.toNat + cStackSlack ≤ x.lim.toNat := hfit.1
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have htl := t.regs.rsp.toBitVec.isLt
   have hs56 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by
     rw [hsp, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
@@ -250,7 +250,7 @@ theorem r_binT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   obtain ⟨hen, hr32, hls, hdr⟩ := id hch
   have hr : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 56#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hrs, hws⟩ := StackArea.guard harea (slack := 56) hlo56
@@ -324,7 +324,7 @@ theorem r_binB {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   obtain ⟨h2, hr32, hls, hdr⟩ := id hch
   have hr : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 56#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hrs, hws⟩ := StackArea.guard harea (slack := 56) hlo56

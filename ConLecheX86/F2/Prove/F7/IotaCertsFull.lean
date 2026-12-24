@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F7.IotaBCallees
 import ConLecheX86.F2.Prove.F7.Whnf
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
@@ -120,8 +119,6 @@ iota_certs_full__out:
     retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.iota_certs_full := by rfl
 
 /-! ## The model's steps (`iotaCertsFullHAux`, one equation per loop step) -/
 
@@ -586,7 +583,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (hkm : KnotMeets V K n
   have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
   obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := harea.guard (by unfold cStackSlack at hlo1; omega)
   rw [hb] at hsr hsw
-  have hBw : WrOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hB ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hB ▸ hacc.1.2.1
   have hbr : RdOK s.regs.rbx.toBitVec (4 * y.a.vs.length) := hbx ▸ hbacc
   obtain ⟨ev, hv⟩ := Option.isSome_iff_exists.1 hcur
   have htag := Whnf.tag_val hrep.1.arena hv
@@ -961,12 +958,6 @@ theorem iotaCertsFull_meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat) (hkm
       | .loop σc xc φc i j cur => r_loop V K hk n hkm hndl hil y R ra t σc xc φc i j cur)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc,
       hstk.ret (by omega)⟩ hmem
-
-theorem iota_certs_full_meets (n : Nat) {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.iota_certs_full k)
-    (hkm : KnotMeets V K n) {ndl : Nat} (hndl : ndl + 80 ≤ cStackSlack)
-    (hil : (instListK V ndl).Meets 0 (Kraken.Labels.label! "inst_list")) :
-    (iotaCertsFullK V K n).Meets 0 (Kraken.Labels.label! "iota_certs_full") :=
-  iotaCertsFull_meets_code V K (code_eq_text ▸ hk) n hkm hndl hil
 
 end Cuts
 

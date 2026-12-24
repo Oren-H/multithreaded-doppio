@@ -28,6 +28,9 @@ section Whole
 open_if_ns ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 
+/-- **The tail's model, step by step** (at `RState`): the flags' check, the bound, the index sorts, the generated
+recursors at the constructors' view (`fe₂b`, `out`), the K check, the stream's recursors (against `ruleOutAll out` at
+a block without rules), the tables at `fe₂b`; the answer `fe₂b`. -/
 theorem tail_ok (I : IndCtx RState) (mode : ConLeche.CheckMode) (block : List CInfoH) (q : BlockPass)
     (Q : List ProjTableH) {σ0 σ1 σ2 σ3 σ4 σ5 σ6 σ7 : RState} {fe2b : EnvV}
     {out : List (CValH × TargetMajor × List Handle)} {u : Unit}

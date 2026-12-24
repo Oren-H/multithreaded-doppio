@@ -1,6 +1,7 @@
 import ConLecheX86.F2.Prove.Kept.WcoreGet
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
 import ConLecheX86.Prove.F7.WcR4Aux
+import ConLecheX86.F2.Prove.Kept.SideWalk
 
 open Kraken.X64
 
@@ -19,76 +20,96 @@ variable [XHost]
 
 set_option maxHeartbeats 4000000 in
 /-- **The probe loop at `whnf_core__ns_kw_probe`** (the site's copy of `kr_wcore_get__probe`, without the callee's
-pushes): from the `d`-th slot of `h`'s chain, every run reaches the miss head with `rax = 0` and the plain read `0`,
+pushes): from a place `p` where the walk stands (`XImg.At`), every run reaches the miss head with `rax = 0` and the plain read `0`,
 or the hit head with `rax` the plain read, nonzero. -/
 theorem probe_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k)
     (x : Args) (Q : SepProp) (s0 : MachineData)
-    (hdi : s0.regs.rdi.toBitVec.toNat = x.h) (hh : x.h < 2 ^ 32) (hsok : SideOK x.t2)
+    (hdi : s0.regs.rdi.toBitVec.toNat = x.h) (hh : x.h < 2 ^ 32) (hsok : T2OK x.t2)
     (hS : RdOK s0.regs.r14.toBitVec 4096) (hT : RdOK x.t2.base (8 * x.t2.slots.length))
-    (hs : smallU x.us x.h = true)
-    (hmiss : ∀ (va vc vd : UInt64) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = 0 → plain x = 0 →
+    (hs : smallU x.us x.h = true) (hdf : s0.df = false) (hal : s0.regs.rsp.toBitVec.toNat % 16 = 0) (hstk : StackAt 56 (s0.regs.rsp.toBitVec - 8#64))
+    (hfar : (KrFarX.farC 1496#64 1504#64).Meets 56 (Kraken.Labels.label! "kr_far_t2m"))
+    (hmiss : ∀ (va vc vd : UInt64) (z : RegZmms) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = 0 → plain x = 0 →
       ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__ns_kw_miss")
-        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, status := fl, dmem := dm }
-        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q)))
-    (hhit : ∀ (va vc vd : UInt64) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = plain x → plain x ≠ 0 →
+        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, zmms := z, status := fl, dmem := dm }
+        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q))))
+    (hhit : ∀ (va vc vd : UInt64) (z : RegZmms) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = plain x → plain x ≠ 0 →
       ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__ns_kw_hit")
-        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, status := fl, dmem := dm }
-        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q))) :
-    ∀ (j d : Nat), (SX x.t2).n - d = j → ∀ (va vc vd : UInt64) (fl : StatusFlags) (dm : DataMem),
-      vc.toBitVec = x.t2.base →
-      va.toBitVec.toNat = 8 * (SX x.t2).walk ((SX x.t2).home x.h) d → d < (SX x.t2).n →
-      (SX x.t2).findAux x.h ((SX x.t2).n - d) d = (SX x.t2).find x.h →
-      (∀ e, e < d → (SX x.t2).slot ((SX x.t2).walk ((SX x.t2).home x.h) e) ≠ 0#64) →
+        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, zmms := z, status := fl, dmem := dm }
+        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q)))) :
+    ∀ (j p : Nat), XImg.left (SX x.t2) x.h p = j → ∀ (va vc vd : UInt64) (z : RegZmms) (fl : StatusFlags) (dm : DataMem),
+      vc.toBitVec = x.t2.base → va.toBitVec.toNat = 8 * p → XImg.At (SX x.t2) x.h p →
       ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__ns_kw_probe")
-        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, status := fl, dmem := dm }
-        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q)) := by
+        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, zmms := z, status := fl, dmem := dm }
+        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q))) := by
   intro j
   induction j using Nat.strongRecOn with
   | _ j ih =>
-  intro d hj va vc vd fl dm hrcx hrax hd hfind hprev
+  intro p hj va vc vd z fl dm hrcx hrax hat
   refine exit_runs (fun m0 hm0 => ?_)
   simp only [Cells, TowerCell, T2MCells, SideCells] at hm0
   rw [← hrcx] at hm0
   have hT' : RdOK vc.toBitVec (8 * x.t2.slots.length) := by rw [hrcx]; exact hT
+  have hfree : XImg.Free (SX x.t2) := SP.free hsok.toSideOK
   xgoto hk hm0
-  have hwl' : (SX x.t2).walk ((SX x.t2).home x.h) d < (SX x.t2).n := XGet.XL.walk_lt _ _ _
-  have hwl : (SX x.t2).walk ((SX x.t2).home x.h) d < x.t2.slots.length := by rw [hsok.len]; exact hwl'
-  have hi : va.toBitVec.toNat / 8 = (SX x.t2).walk ((SX x.t2).home x.h) d := by omega
-  have hnd : (SX x.t2).n - d = ((SX x.t2).n - (d + 1)) + 1 := by omega
-  have hsl : x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 =
-      (SX x.t2).slot ((SX x.t2).walk ((SX x.t2).home x.h) d) := by
-    rw [hi]; rfl
+  have hwl' : p < (SX x.t2).n := hat.lt
+  have hwl : p < x.t2.slots.length := by rw [hsok.len]; exact hwl'
+  have hi : va.toBitVec.toNat / 8 = p := by omega
+  have hsl : x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 = (SX x.t2).slot p := by rw [hi]; rfl
   have hpow : (SX x.t2).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hsok.lg_le
   xrun hk stops ["whnf_core__ns_kw_probe", "whnf_core__ns_kw_miss", "whnf_core__ns_kw_hit"]
   ·
     have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64) (by assumption)
     have hne := XGet.XB.lo32_of_ne hdi hh (by assumption)
     rw [hsl] at hnz hne
-    have hd1 : d + 1 < (SX x.t2).n := by
-      refine Nat.lt_of_not_le fun hc => ?_
-      obtain ⟨de, hde, hz⟩ := SP.exists_empty hsok ((SX x.t2).home x.h)
-      rcases Nat.lt_or_ge de d with h | h
-      · exact hprev de h hz
-      · have : de = d := by omega
-        subst this; exact hnz hz
-    refine exitS_mono (fun m hm => ?_)
-      (ih ((SX x.t2).n - (d + 1)) (by omega) (d + 1) rfl _ _ _ _ _ hrcx ?_ hd1 ?_ ?_)
-    · simp only [Cells, TowerCell, T2MCells, SideCells]
-      rw [← hrcx]
-      exact hm
-    · show ((va.toBitVec + 8#64) &&& BitVec.ofNat 64 (((SX x.t2).n - 1) * 8)).toNat =
-        8 * (SX x.t2).walk ((SX x.t2).home x.h) (d + 1)
-      rw [XGet.XB.wrap8 (SX x.t2) hrax hwl' hsok.lg_le, XGet.XL.walk_succ]
-    · rw [← hfind, hnd, XGet.XL.findAux_next (SX x.t2) hnz hne]
-    · intro e he
-      rcases Nat.lt_or_ge e d with h | h
-      · exact hprev e h
-      · have : e = d := by omega
-        subst this; exact hnz
+    have ho : XImg.Other (SX x.t2) x.h p := ⟨hnz, hne⟩
+    have hra := XImg.next_bytes hrax (Nat.lt_of_lt_of_le hwl' hpow)
+    have hg := grp_ne hra (by assumption)
+    refine exitS_mono (fun m hm => ?_) (ih _ (hj ▸ XImg.left_next hfree ho hg) (p + 1) rfl _ _ _ _ _ _ hrcx hra (XImg.at_next hfree hsok.ord hsok.lg_pos hat ho hg))
+    simp only [Cells, TowerCell, T2MCells, SideCells]
+    rw [← hrcx]
+    exact hm
   ·
-    have hz : (SX x.t2).slot ((SX x.t2).walk ((SX x.t2).home x.h) d) = 0#64 := by rw [← hsl]; assumption
-    have hnone : (SX x.t2).find x.h = none := by rw [← hfind, hnd, XGet.XL.findAux_miss (SX x.t2) hz]
-    refine exitS_mono (fun m hm => ?_) (hmiss _ _ _ _ _ ?_ ?_)
+    have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64) (by assumption)
+    have hne := XGet.XB.lo32_of_ne hdi hh (by assumption)
+    rw [hsl] at hnz hne
+    have ho : XImg.Other (SX x.t2) x.h p := ⟨hnz, hne⟩
+    have hra := XImg.next_bytes hrax (Nat.lt_of_lt_of_le hwl' hpow)
+    have hg := grp_eq hra (by assumption)
+    refine wpS_conseq (M' := Satisfies (((memRegion (s0.regs.rsp.toBitVec - 8#64) 8) ∗ memRegion (s0.regs.rsp.toBitVec - 8#64 - 56#64) 56) ∗ KrFarX.FarCells 1496#64 1504#64 s0.regs.r14.toBitVec (SX x.t2) ∗
+      (((s0.regs.r14.toBitVec + 1512#64) ↦₆₄ BitVec.ofNat 64 (61 - x.t2.lg)) ∗ ((s0.regs.r14.toBitVec + 1520#64) ↦₆₄ BitVec.ofNat 64 x.t2.count) ∗
+        ((s0.regs.r14.toBitVec + 1528#64) ↦₆₄ BitVec.ofNat 64 x.t2.limit) ∗ X86WP.Heap.pointsToWords32 s0.regs.r15.toBitVec x.us ∗ (XCells s0.regs.r14.toBitVec x.xt ∗ TowerCell s0.regs.r14.toBitVec x.e) ∗ ((s0.regs.r14.toBitVec + 536#64) ↦₆₄ BitVec.ofNat 64 x.n) ∗
+        (LCells s0.regs.r14.toBitVec x.l ∗ ((s0.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen)) ∗ Q))) (fun m hm => ?_) ?_
+    · rw [← room64]
+      show m ⊨ _ ∗ (((s0.regs.r14.toBitVec + 1504#64) ↦₆₄ BitVec.ofNat 64 ((x.t2.n - 1) * 8)) ∗ ((s0.regs.r14.toBitVec + 1496#64) ↦₆₄ x.t2.base) ∗ (x.t2.base ↦₆₄* x.t2.slots)) ∗ _
+      simp only [TowerCell]
+      rw [← hrcx]
+      xsep hm
+    xcallHe hfar with (⟨SX x.t2, x.h⟩ : KrFarX.FarArgs) (frame := F)
+    case hd => decide
+    case hmem =>
+      simp only [KrFarX.farC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      xent
+    case hal => exact hal
+    case hdf => exact hdf
+    case hacc => exact ⟨hS, hT⟩
+    case hstk => exact hstk
+    case hargs => exact ⟨hdi, hh, hsok.far, XImg.at_end hfree hsok.ord hsok.lg_pos hat ho hg⟩
+    case hend => intro _ _ _ hends _; exact hends.elim
+    case hret =>
+      intro s1 hres
+      refine far_back hdf (fun hax => ?_)
+      simp only [farAfter]
+      xrun hk stops ["whnf_core__ns_kw_probe"]
+      refine exitS_mono (fun m hm => ?_) (ih _ (hj ▸ XImg.left_far hfree ho) _ rfl _ _ _ _ _ _ hrcx hax (XImg.at_far _ _))
+      simp only [Cells, TowerCell, T2MCells, SideCells]
+      rw [room64, show s0.regs.rsp.toBitVec - 8#64 - 56#64 = s0.regs.rsp.toBitVec - 64#64 by bv_omega]
+      change m ⊨ _ ∗ _ ∗ (((s0.regs.r14.toBitVec + 1504#64) ↦₆₄ BitVec.ofNat 64 ((x.t2.n - 1) * 8)) ∗ ((s0.regs.r14.toBitVec + 1496#64) ↦₆₄ x.t2.base) ∗ (x.t2.base ↦₆₄* x.t2.slots)) ∗ _ at hm
+      simp only [TowerCell] at hm
+      xsep hm
+  ·
+    have hz : (SX x.t2).slot p = 0#64 := by rw [← hsl]; assumption
+    have hnone := XImg.find_empty hfree hat hz
+    refine exitS_mono (fun m hm => ?_) (hmiss _ _ _ _ _ _ ?_ ?_)
     · simp only [Cells, TowerCell, T2MCells, SideCells]
       rw [← hrcx]
       exact hm
@@ -98,13 +119,9 @@ theorem probe_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX8
     have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64) (by assumption)
     have hl := XGet.XB.lo32_of_eq hdi hh (by assumption)
     rw [hsl] at hnz hl
-    have hsome : (SX x.t2).find x.h = some ((SX x.t2).walk ((SX x.t2).home x.h) d) := by
-      rw [← hfind, hnd, XGet.XL.findAux_hit (SX x.t2) hnz hl]
-    have hv := SideGet.get_some hsome
-    have hnz0 : (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32) == 0#32) =
-      false := by assumption
-    have hval : (BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = plain x := by
+    have hv := SideGet.get_some (XImg.find_here hfree hat hnz hl)
+    have hnz0 : (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32) == 0#32) = false := by assumption
+    have hval : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = plain x := by
       rw [plain_small hs, hv, ← SideGet.hi32_val, ← hsl, hi_val]
     have hne : plain x ≠ 0 := by
       rw [← hval]; intro h0
@@ -115,7 +132,7 @@ theorem probe_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX8
         have := (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32)).isLt
         omega
       rw [this] at hnz0; exact absurd hnz0 (by decide)
-    refine exitS_mono (fun m hm => ?_) (hhit _ _ _ _ _ ?_ hne)
+    refine exitS_mono (fun m hm => ?_) (hhit _ _ _ _ _ _ ?_ hne)
     · simp only [Cells, TowerCell, T2MCells, SideCells]
       rw [← hrcx]
       exact hm
@@ -124,50 +141,43 @@ theorem probe_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX8
     have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64) (by assumption)
     have hl := XGet.XB.lo32_of_eq hdi hh (by assumption)
     rw [hsl] at hnz hl
-    have hsome : (SX x.t2).find x.h = some ((SX x.t2).walk ((SX x.t2).home x.h) d) := by
-      rw [← hfind, hnd, XGet.XL.findAux_hit (SX x.t2) hnz hl]
-    have hv := SideGet.get_some hsome
-    have hz0 : BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32) = 0#32 := by
-      assumption
-    have hval : (BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = plain x := by
+    have hv := SideGet.get_some (XImg.find_here hfree hat hnz hl)
+    have hz0 : BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32) = 0#32 := by assumption
+    have hval : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = plain x := by
       rw [plain_small hs, hv, ← SideGet.hi32_val, ← hsl, hi_val]
-    refine exitS_mono (fun m hm => ?_) (hmiss _ _ _ _ _ ?_ ?_)
+    refine exitS_mono (fun m hm => ?_) (hmiss _ _ _ _ _ _ ?_ ?_)
     · simp only [Cells, TowerCell, T2MCells, SideCells]
       rw [← hrcx]
       exact hm
-    · show (BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = 0
+    · show (BitVec.setWidth 64 (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = 0
       rw [hz0]; rfl
     · rw [← hval, hz0]; rfl
 
 set_option maxHeartbeats 2000000 in
-/-- **The T2M arm at `whnf_core__ns_kw_t2m`**: the home slot of `h` (`rax`) and T2M's base (`rcx`), then the
+/-- **The T2M arm at `whnf_core__ns_kw_t2m`**: the first place of `h`'s path (`rax`) and T2M's base (`rcx`), then the
 probe loop (`probe_ns`). -/
 theorem t2m_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k)
     (x : Args) (Q : SepProp) (s0 : MachineData)
-    (hdi : s0.regs.rdi.toBitVec.toNat = x.h) (hh : x.h < 2 ^ 32) (hsok : SideOK x.t2)
+    (hdi : s0.regs.rdi.toBitVec.toNat = x.h) (hh : x.h < 2 ^ 32) (hsok : T2OK x.t2)
     (hS : RdOK s0.regs.r14.toBitVec 4096) (hT : RdOK x.t2.base (8 * x.t2.slots.length))
-    (hs : smallU x.us x.h = true)
-    (hmiss : ∀ (va vc vd : UInt64) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = 0 → plain x = 0 →
+    (hs : smallU x.us x.h = true) (hdf : s0.df = false) (hal : s0.regs.rsp.toBitVec.toNat % 16 = 0) (hstk : StackAt 56 (s0.regs.rsp.toBitVec - 8#64))
+    (hfar : (KrFarX.farC 1496#64 1504#64).Meets 56 (Kraken.Labels.label! "kr_far_t2m"))
+    (hmiss : ∀ (va vc vd : UInt64) (z : RegZmms) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = 0 → plain x = 0 →
       ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__ns_kw_miss")
-        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, status := fl, dmem := dm }
-        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q)))
-    (hhit : ∀ (va vc vd : UInt64) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = plain x → plain x ≠ 0 →
+        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, zmms := z, status := fl, dmem := dm }
+        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q))))
+    (hhit : ∀ (va vc vd : UInt64) (z : RegZmms) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = plain x → plain x ≠ 0 →
       ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__ns_kw_hit")
-        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, status := fl, dmem := dm }
-        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q))) :
+        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, zmms := z, status := fl, dmem := dm }
+        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q)))) :
     ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__ns_kw_t2m") s0
-      (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q)) := by
+      (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q))) := by
   refine exit_runs (fun m0 hm0 => ?_)
   simp only [Cells, TowerCell, T2MCells, SideCells] at hm0
   xgoto hk hm0
-  have hr0 := XGet.XB.rax0 (SX x.t2) hdi hsok.lg_pos hsok.lg_le
-  have hf0 : (SX x.t2).findAux x.h ((SX x.t2).n - 0) 0 = (SX x.t2).find x.h := by rw [Nat.sub_zero]; rfl
+  have hr0 := side_rax0 x.t2 hsok.ord hdi hh hsok.lg_pos hsok.lg_le
   xrun hk stops ["whnf_core__ns_kw_probe"]
-  refine exitS_mono (fun m hm => ?_)
-    (probe_ns hk x Q s0 hdi hh hsok hS hT hs hmiss hhit _ 0 rfl _ _ _ _ _ rfl hr0 (Nat.two_pow_pos _) hf0
-      (fun e he => absurd he (Nat.not_lt_zero e)))
+  refine exitS_mono (fun m hm => ?_) (probe_ns hk x Q s0 hdi hh hsok hS hT hs hdf hal hstk hfar hmiss hhit _ _ rfl _ _ _ _ _ _ rfl hr0 (XImg.at_home _ _))
   simp only [Cells, TowerCell, T2MCells, SideCells]
   exact hm
 
@@ -200,76 +210,96 @@ theorem miss_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX86
 
 set_option maxHeartbeats 4000000 in
 /-- **The probe loop at `whnf_core__proj_kw_probe`** (the site's copy of `kr_wcore_get__probe`, without the callee's
-pushes): from the `d`-th slot of `h`'s chain, every run reaches the miss head with `rax = 0` and the plain read `0`,
+pushes): from a place `p` where the walk stands (`XImg.At`), every run reaches the miss head with `rax = 0` and the plain read `0`,
 or the hit head with `rax` the plain read, nonzero. -/
 theorem probe_proj {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k)
     (x : Args) (Q : SepProp) (s0 : MachineData)
-    (hdi : s0.regs.rdi.toBitVec.toNat = x.h) (hh : x.h < 2 ^ 32) (hsok : SideOK x.t2)
+    (hdi : s0.regs.rdi.toBitVec.toNat = x.h) (hh : x.h < 2 ^ 32) (hsok : T2OK x.t2)
     (hS : RdOK s0.regs.r14.toBitVec 4096) (hT : RdOK x.t2.base (8 * x.t2.slots.length))
-    (hs : smallU x.us x.h = true)
-    (hmiss : ∀ (va vc vd : UInt64) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = 0 → plain x = 0 →
+    (hs : smallU x.us x.h = true) (hdf : s0.df = false) (hal : s0.regs.rsp.toBitVec.toNat % 16 = 0) (hstk : StackAt 56 (s0.regs.rsp.toBitVec - 8#64))
+    (hfar : (KrFarX.farC 1496#64 1504#64).Meets 56 (Kraken.Labels.label! "kr_far_t2m"))
+    (hmiss : ∀ (va vc vd : UInt64) (z : RegZmms) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = 0 → plain x = 0 →
       ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__proj_kw_miss")
-        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, status := fl, dmem := dm }
-        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q)))
-    (hhit : ∀ (va vc vd : UInt64) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = plain x → plain x ≠ 0 →
+        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, zmms := z, status := fl, dmem := dm }
+        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q))))
+    (hhit : ∀ (va vc vd : UInt64) (z : RegZmms) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = plain x → plain x ≠ 0 →
       ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__proj_kw_hit")
-        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, status := fl, dmem := dm }
-        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q))) :
-    ∀ (j d : Nat), (SX x.t2).n - d = j → ∀ (va vc vd : UInt64) (fl : StatusFlags) (dm : DataMem),
-      vc.toBitVec = x.t2.base →
-      va.toBitVec.toNat = 8 * (SX x.t2).walk ((SX x.t2).home x.h) d → d < (SX x.t2).n →
-      (SX x.t2).findAux x.h ((SX x.t2).n - d) d = (SX x.t2).find x.h →
-      (∀ e, e < d → (SX x.t2).slot ((SX x.t2).walk ((SX x.t2).home x.h) e) ≠ 0#64) →
+        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, zmms := z, status := fl, dmem := dm }
+        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q)))) :
+    ∀ (j p : Nat), XImg.left (SX x.t2) x.h p = j → ∀ (va vc vd : UInt64) (z : RegZmms) (fl : StatusFlags) (dm : DataMem),
+      vc.toBitVec = x.t2.base → va.toBitVec.toNat = 8 * p → XImg.At (SX x.t2) x.h p →
       ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__proj_kw_probe")
-        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, status := fl, dmem := dm }
-        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q)) := by
+        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, zmms := z, status := fl, dmem := dm }
+        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q))) := by
   intro j
   induction j using Nat.strongRecOn with
   | _ j ih =>
-  intro d hj va vc vd fl dm hrcx hrax hd hfind hprev
+  intro p hj va vc vd z fl dm hrcx hrax hat
   refine exit_runs (fun m0 hm0 => ?_)
   simp only [Cells, TowerCell, T2MCells, SideCells] at hm0
   rw [← hrcx] at hm0
   have hT' : RdOK vc.toBitVec (8 * x.t2.slots.length) := by rw [hrcx]; exact hT
+  have hfree : XImg.Free (SX x.t2) := SP.free hsok.toSideOK
   xgoto hk hm0
-  have hwl' : (SX x.t2).walk ((SX x.t2).home x.h) d < (SX x.t2).n := XGet.XL.walk_lt _ _ _
-  have hwl : (SX x.t2).walk ((SX x.t2).home x.h) d < x.t2.slots.length := by rw [hsok.len]; exact hwl'
-  have hi : va.toBitVec.toNat / 8 = (SX x.t2).walk ((SX x.t2).home x.h) d := by omega
-  have hnd : (SX x.t2).n - d = ((SX x.t2).n - (d + 1)) + 1 := by omega
-  have hsl : x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 =
-      (SX x.t2).slot ((SX x.t2).walk ((SX x.t2).home x.h) d) := by
-    rw [hi]; rfl
+  have hwl' : p < (SX x.t2).n := hat.lt
+  have hwl : p < x.t2.slots.length := by rw [hsok.len]; exact hwl'
+  have hi : va.toBitVec.toNat / 8 = p := by omega
+  have hsl : x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 = (SX x.t2).slot p := by rw [hi]; rfl
   have hpow : (SX x.t2).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hsok.lg_le
   xrun hk stops ["whnf_core__proj_kw_probe", "whnf_core__proj_kw_miss", "whnf_core__proj_kw_hit"]
   ·
     have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64) (by assumption)
     have hne := XGet.XB.lo32_of_ne hdi hh (by assumption)
     rw [hsl] at hnz hne
-    have hd1 : d + 1 < (SX x.t2).n := by
-      refine Nat.lt_of_not_le fun hc => ?_
-      obtain ⟨de, hde, hz⟩ := SP.exists_empty hsok ((SX x.t2).home x.h)
-      rcases Nat.lt_or_ge de d with h | h
-      · exact hprev de h hz
-      · have : de = d := by omega
-        subst this; exact hnz hz
-    refine exitS_mono (fun m hm => ?_)
-      (ih ((SX x.t2).n - (d + 1)) (by omega) (d + 1) rfl _ _ _ _ _ hrcx ?_ hd1 ?_ ?_)
-    · simp only [Cells, TowerCell, T2MCells, SideCells]
-      rw [← hrcx]
-      exact hm
-    · show ((va.toBitVec + 8#64) &&& BitVec.ofNat 64 (((SX x.t2).n - 1) * 8)).toNat =
-        8 * (SX x.t2).walk ((SX x.t2).home x.h) (d + 1)
-      rw [XGet.XB.wrap8 (SX x.t2) hrax hwl' hsok.lg_le, XGet.XL.walk_succ]
-    · rw [← hfind, hnd, XGet.XL.findAux_next (SX x.t2) hnz hne]
-    · intro e he
-      rcases Nat.lt_or_ge e d with h | h
-      · exact hprev e h
-      · have : e = d := by omega
-        subst this; exact hnz
+    have ho : XImg.Other (SX x.t2) x.h p := ⟨hnz, hne⟩
+    have hra := XImg.next_bytes hrax (Nat.lt_of_lt_of_le hwl' hpow)
+    have hg := grp_ne hra (by assumption)
+    refine exitS_mono (fun m hm => ?_) (ih _ (hj ▸ XImg.left_next hfree ho hg) (p + 1) rfl _ _ _ _ _ _ hrcx hra (XImg.at_next hfree hsok.ord hsok.lg_pos hat ho hg))
+    simp only [Cells, TowerCell, T2MCells, SideCells]
+    rw [← hrcx]
+    exact hm
   ·
-    have hz : (SX x.t2).slot ((SX x.t2).walk ((SX x.t2).home x.h) d) = 0#64 := by rw [← hsl]; assumption
-    have hnone : (SX x.t2).find x.h = none := by rw [← hfind, hnd, XGet.XL.findAux_miss (SX x.t2) hz]
-    refine exitS_mono (fun m hm => ?_) (hmiss _ _ _ _ _ ?_ ?_)
+    have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64) (by assumption)
+    have hne := XGet.XB.lo32_of_ne hdi hh (by assumption)
+    rw [hsl] at hnz hne
+    have ho : XImg.Other (SX x.t2) x.h p := ⟨hnz, hne⟩
+    have hra := XImg.next_bytes hrax (Nat.lt_of_lt_of_le hwl' hpow)
+    have hg := grp_eq hra (by assumption)
+    refine wpS_conseq (M' := Satisfies (((memRegion (s0.regs.rsp.toBitVec - 8#64) 8) ∗ memRegion (s0.regs.rsp.toBitVec - 8#64 - 56#64) 56) ∗ KrFarX.FarCells 1496#64 1504#64 s0.regs.r14.toBitVec (SX x.t2) ∗
+      (((s0.regs.r14.toBitVec + 1512#64) ↦₆₄ BitVec.ofNat 64 (61 - x.t2.lg)) ∗ ((s0.regs.r14.toBitVec + 1520#64) ↦₆₄ BitVec.ofNat 64 x.t2.count) ∗
+        ((s0.regs.r14.toBitVec + 1528#64) ↦₆₄ BitVec.ofNat 64 x.t2.limit) ∗ X86WP.Heap.pointsToWords32 s0.regs.r15.toBitVec x.us ∗ (XCells s0.regs.r14.toBitVec x.xt ∗ TowerCell s0.regs.r14.toBitVec x.e) ∗ ((s0.regs.r14.toBitVec + 536#64) ↦₆₄ BitVec.ofNat 64 x.n) ∗
+        (LCells s0.regs.r14.toBitVec x.l ∗ ((s0.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen)) ∗ Q))) (fun m hm => ?_) ?_
+    · rw [← room64]
+      show m ⊨ _ ∗ (((s0.regs.r14.toBitVec + 1504#64) ↦₆₄ BitVec.ofNat 64 ((x.t2.n - 1) * 8)) ∗ ((s0.regs.r14.toBitVec + 1496#64) ↦₆₄ x.t2.base) ∗ (x.t2.base ↦₆₄* x.t2.slots)) ∗ _
+      simp only [TowerCell]
+      rw [← hrcx]
+      xsep hm
+    xcallHe hfar with (⟨SX x.t2, x.h⟩ : KrFarX.FarArgs) (frame := F)
+    case hd => decide
+    case hmem =>
+      simp only [KrFarX.farC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      xent
+    case hal => exact hal
+    case hdf => exact hdf
+    case hacc => exact ⟨hS, hT⟩
+    case hstk => exact hstk
+    case hargs => exact ⟨hdi, hh, hsok.far, XImg.at_end hfree hsok.ord hsok.lg_pos hat ho hg⟩
+    case hend => intro _ _ _ hends _; exact hends.elim
+    case hret =>
+      intro s1 hres
+      refine far_back hdf (fun hax => ?_)
+      simp only [farAfter]
+      xrun hk stops ["whnf_core__proj_kw_probe"]
+      refine exitS_mono (fun m hm => ?_) (ih _ (hj ▸ XImg.left_far hfree ho) _ rfl _ _ _ _ _ _ hrcx hax (XImg.at_far _ _))
+      simp only [Cells, TowerCell, T2MCells, SideCells]
+      rw [room64, show s0.regs.rsp.toBitVec - 8#64 - 56#64 = s0.regs.rsp.toBitVec - 64#64 by bv_omega]
+      change m ⊨ _ ∗ _ ∗ (((s0.regs.r14.toBitVec + 1504#64) ↦₆₄ BitVec.ofNat 64 ((x.t2.n - 1) * 8)) ∗ ((s0.regs.r14.toBitVec + 1496#64) ↦₆₄ x.t2.base) ∗ (x.t2.base ↦₆₄* x.t2.slots)) ∗ _ at hm
+      simp only [TowerCell] at hm
+      xsep hm
+  ·
+    have hz : (SX x.t2).slot p = 0#64 := by rw [← hsl]; assumption
+    have hnone := XImg.find_empty hfree hat hz
+    refine exitS_mono (fun m hm => ?_) (hmiss _ _ _ _ _ _ ?_ ?_)
     · simp only [Cells, TowerCell, T2MCells, SideCells]
       rw [← hrcx]
       exact hm
@@ -279,13 +309,9 @@ theorem probe_proj {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLeche
     have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64) (by assumption)
     have hl := XGet.XB.lo32_of_eq hdi hh (by assumption)
     rw [hsl] at hnz hl
-    have hsome : (SX x.t2).find x.h = some ((SX x.t2).walk ((SX x.t2).home x.h) d) := by
-      rw [← hfind, hnd, XGet.XL.findAux_hit (SX x.t2) hnz hl]
-    have hv := SideGet.get_some hsome
-    have hnz0 : (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32) == 0#32) =
-      false := by assumption
-    have hval : (BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = plain x := by
+    have hv := SideGet.get_some (XImg.find_here hfree hat hnz hl)
+    have hnz0 : (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32) == 0#32) = false := by assumption
+    have hval : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = plain x := by
       rw [plain_small hs, hv, ← SideGet.hi32_val, ← hsl, hi_val]
     have hne : plain x ≠ 0 := by
       rw [← hval]; intro h0
@@ -296,7 +322,7 @@ theorem probe_proj {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLeche
         have := (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32)).isLt
         omega
       rw [this] at hnz0; exact absurd hnz0 (by decide)
-    refine exitS_mono (fun m hm => ?_) (hhit _ _ _ _ _ ?_ hne)
+    refine exitS_mono (fun m hm => ?_) (hhit _ _ _ _ _ _ ?_ hne)
     · simp only [Cells, TowerCell, T2MCells, SideCells]
       rw [← hrcx]
       exact hm
@@ -305,50 +331,43 @@ theorem probe_proj {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLeche
     have hnz := XGet.XB.ne_of_beq0 (v := x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64) (by assumption)
     have hl := XGet.XB.lo32_of_eq hdi hh (by assumption)
     rw [hsl] at hnz hl
-    have hsome : (SX x.t2).find x.h = some ((SX x.t2).walk ((SX x.t2).home x.h) d) := by
-      rw [← hfind, hnd, XGet.XL.findAux_hit (SX x.t2) hnz hl]
-    have hv := SideGet.get_some hsome
-    have hz0 : BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32) = 0#32 := by
-      assumption
-    have hval : (BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = plain x := by
+    have hv := SideGet.get_some (XImg.find_here hfree hat hnz hl)
+    have hz0 : BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32) = 0#32 := by assumption
+    have hval : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = plain x := by
       rw [plain_small hs, hv, ← SideGet.hi32_val, ← hsl, hi_val]
-    refine exitS_mono (fun m hm => ?_) (hmiss _ _ _ _ _ ?_ ?_)
+    refine exitS_mono (fun m hm => ?_) (hmiss _ _ _ _ _ _ ?_ ?_)
     · simp only [Cells, TowerCell, T2MCells, SideCells]
       rw [← hrcx]
       exact hm
-    · show (BitVec.setWidth 64 (BitVec.setWidth 32
-        (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = 0
+    · show (BitVec.setWidth 64 (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = 0
       rw [hz0]; rfl
     · rw [← hval, hz0]; rfl
 
 set_option maxHeartbeats 2000000 in
-/-- **The T2M arm at `whnf_core__proj_kw_t2m`**: the home slot of `h` (`rax`) and T2M's base (`rcx`), then the
+/-- **The T2M arm at `whnf_core__proj_kw_t2m`**: the first place of `h`'s path (`rax`) and T2M's base (`rcx`), then the
 probe loop (`probe_proj`). -/
 theorem t2m_proj {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k)
     (x : Args) (Q : SepProp) (s0 : MachineData)
-    (hdi : s0.regs.rdi.toBitVec.toNat = x.h) (hh : x.h < 2 ^ 32) (hsok : SideOK x.t2)
+    (hdi : s0.regs.rdi.toBitVec.toNat = x.h) (hh : x.h < 2 ^ 32) (hsok : T2OK x.t2)
     (hS : RdOK s0.regs.r14.toBitVec 4096) (hT : RdOK x.t2.base (8 * x.t2.slots.length))
-    (hs : smallU x.us x.h = true)
-    (hmiss : ∀ (va vc vd : UInt64) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = 0 → plain x = 0 →
+    (hs : smallU x.us x.h = true) (hdf : s0.df = false) (hal : s0.regs.rsp.toBitVec.toNat % 16 = 0) (hstk : StackAt 56 (s0.regs.rsp.toBitVec - 8#64))
+    (hfar : (KrFarX.farC 1496#64 1504#64).Meets 56 (Kraken.Labels.label! "kr_far_t2m"))
+    (hmiss : ∀ (va vc vd : UInt64) (z : RegZmms) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = 0 → plain x = 0 →
       ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__proj_kw_miss")
-        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, status := fl, dmem := dm }
-        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q)))
-    (hhit : ∀ (va vc vd : UInt64) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = plain x → plain x ≠ 0 →
+        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, zmms := z, status := fl, dmem := dm }
+        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q))))
+    (hhit : ∀ (va vc vd : UInt64) (z : RegZmms) (fl : StatusFlags) (dm : DataMem), va.toBitVec.toNat = plain x → plain x ≠ 0 →
       ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__proj_kw_hit")
-        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, status := fl, dmem := dm }
-        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q))) :
+        { s0 with regs := { s0.regs with rax := va, rcx := vc, rdx := vd }, zmms := z, status := fl, dmem := dm }
+        (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q)))) :
     ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "whnf_core__proj_kw_t2m") s0
-      (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ Q)) := by
+      (SepProp.Satisfies (Cells s0.regs.r14.toBitVec s0.regs.r15.toBitVec x ∗ (memRegion (s0.regs.rsp.toBitVec - 64#64) 64 ∗ Q))) := by
   refine exit_runs (fun m0 hm0 => ?_)
   simp only [Cells, TowerCell, T2MCells, SideCells] at hm0
   xgoto hk hm0
-  have hr0 := XGet.XB.rax0 (SX x.t2) hdi hsok.lg_pos hsok.lg_le
-  have hf0 : (SX x.t2).findAux x.h ((SX x.t2).n - 0) 0 = (SX x.t2).find x.h := by rw [Nat.sub_zero]; rfl
+  have hr0 := side_rax0 x.t2 hsok.ord hdi hh hsok.lg_pos hsok.lg_le
   xrun hk stops ["whnf_core__proj_kw_probe"]
-  refine exitS_mono (fun m hm => ?_)
-    (probe_proj hk x Q s0 hdi hh hsok hS hT hs hmiss hhit _ 0 rfl _ _ _ _ _ rfl hr0 (Nat.two_pow_pos _) hf0
-      (fun e he => absurd he (Nat.not_lt_zero e)))
+  refine exitS_mono (fun m hm => ?_) (probe_proj hk x Q s0 hdi hh hsok hS hT hs hdf hal hstk hfar hmiss hhit _ _ rfl _ _ _ _ _ _ rfl hr0 (XImg.at_home _ _))
   simp only [Cells, TowerCell, T2MCells, SideCells]
   exact hm
 

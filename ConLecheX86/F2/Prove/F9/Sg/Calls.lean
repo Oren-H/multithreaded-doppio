@@ -9,7 +9,7 @@ open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells DeclImg)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells DeclImg)
 open ConLecheX86.Model.StrGate
 
 namespace ConLecheX86.F2.Prove.F9.Sg
@@ -42,7 +42,7 @@ theorem wpS_callA {α β : Type} {sig : ASigR A α β} {m : AArgsR A α → Exce
     (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false)
     (h14 : s.regs.r14.toBitVec = x.S) (h15 : s.regs.r15.toBitVec = x.B) (hregs : sig.regs x (callEntry s 0).noMem)
     (hlo : A.LoOK x.g x.lo) (hneed : x.lo.toNat + (sig.need + 8) ≤ s.regs.rsp.toBitVec.toNat)
-    (hacc : A.Acc x.S x.B ∧ DeclAcc x.S x.d) (hsa : StackArea x.lo s.regs.rsp.toBitVec)
+    (hacc : A.Acc x.S x.B ∧ DeclRd x.S x.d) (hsa : StackArea x.lo s.regs.rsp.toBitVec)
     (hend : ∀ (ra a' : Int64) (s' : MachineData), GiveUpAt (callEntry s ra).noMem a' s'.noMem →
       (s'.dmem ⊨ anyHeap ∗ Fr) → E a' s')
     (hret : ∀ (s' : MachineData) (v : β) (σ' : DS A.C) (g' : A.G), m x = .ok (v, σ') →
@@ -106,7 +106,7 @@ theorem wpS_callX {α β : Type} {sig : ASigR A α β} {X : α → SepProp} {XAc
     (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false)
     (h14 : s.regs.r14.toBitVec = x.S) (h15 : s.regs.r15.toBitVec = x.B) (hregs : sig.regs x (callEntry s 0).noMem)
     (hlo : A.LoOK x.g x.lo) (hneed : x.lo.toNat + (sig.need + 8) ≤ s.regs.rsp.toBitVec.toNat)
-    (hacc : A.Acc x.S x.B ∧ DeclAcc x.S x.d) (hx : XAcc x.a) (hsa : StackArea x.lo s.regs.rsp.toBitVec)
+    (hacc : A.Acc x.S x.B ∧ DeclRd x.S x.d) (hx : XAcc x.a) (hsa : StackArea x.lo s.regs.rsp.toBitVec)
     (hend : ∀ (ra a' : Int64) (s' : MachineData), GiveUpAt (callEntry s ra).noMem a' s'.noMem →
       (s'.dmem ⊨ anyHeap ∗ Fr) → E a' s')
     (hret : ∀ (s' : MachineData) (v : β) (σ' : DS A.C) (g' : A.G), m x = .ok (v, σ') →

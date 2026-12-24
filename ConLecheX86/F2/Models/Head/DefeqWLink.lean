@@ -12,7 +12,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link ConLecheX
 
 variable {P env : Env} {fe : EnvV} {C : EnvV → Bool → KnotH → WmFns} {lr : EnvV → Handle → Handle → Array Handle → RM Handle}
 
-theorem defeqBodyW_spec (henv : EnvWF env) (hpt : ConLecheX86.Link.Head.TabCtor env) (hC : ∀ eager k, KnotSpec P env fe eager k → CoreOK P env fe eager k C) (hlr : LrRuns P env fe (lr fe))
+theorem defeqBodyW_spec (henv : EnvWF env) (hpt : ConLecheX86.Link.M3c.FieldOK P env fe) (hC : ∀ eager k, KnotSpec P env fe eager k → CoreOK P env fe eager k C) (hlr : LrRuns P env fe (lr fe))
     (hask : ∀ eager k, KnotSpec P env fe eager k → AskOK P env fe (C fe eager k).askRaw)
     (hlink : ∀ {σ : RState} {n : Handle} {c : CInfoH}, KOKL P env fe σ → fe.base.findH σ.store n = some c → fe.findV σ.store n = some c) :
     ∀ eager k, KnotSpec P env fe eager k → BodySpecV P env fe (defeqBodyW C lr fe eager k) (isDefEqCore .verified eager env) :=

@@ -42,16 +42,15 @@ namespace ConLecheX86.Link
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 
-/-- The knot's first state meets `InitOK`. -/
-theorem knotInit_ok (mkB : EnvV → Bodies) : InitOK (knotCore mkB) KOK knotInit :=
-  fun {_} {_} {_} hwf hok hV hres => KOK.initLen hwf hok hV hres HeadEnv.empty HeadEnv.empty.view
+/-- **The knot's first state meets `InitOK`** at `KOKB` (nothing open, `KOK` and `LOK` with the openings' question on),
+at the flag the entry state has itself, at every length. -/
+theorem knotInit_okL (mkB : EnvV → Bodies) :
+    InitOK (knotCore mkB) (KOKB (RState.init (Store.empty 0) 0).strict) knotInit :=
+  fun {_} {_} {_} hctx hwf hok hV hres => KOKB.initLen hctx hwf hok hV hres HeadEnv.empty HeadEnv.empty.view (Kept.envExt_refl Kept.Facts.empty.storedT)
 
-theorem knotInit_okL (mkB : EnvV → Bodies) : InitOK (knotCore mkB) KOKL knotInit :=
-  fun {_} {_} {_} hwf hok hV hres => KOKL.initLen hwf hok hV hres HeadEnv.empty HeadEnv.empty.view
-
-/-- **THE TOP THEOREM of M4a, every part chosen.** The pin arms' spec is at `KOKL`, the invariant `knotCore_spec` gives the core. -/
+/-- **THE TOP THEOREM of M4a, every part chosen.** The pin arms' spec is at `KOKB`, the invariant `knotCore_spec` gives the core. -/
 theorem theModel_pureAccepts {mkB : EnvV → Bodies} (hA : ArmsOK mkB) {pa : PinArms (knotCore mkB)}
-    (hpa : PinArmsSpec (knotCore mkB) KOKL pa) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat}
+    (hpa : PinArmsSpec (knotCore mkB) (KOKB true) pa) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat}
     {preB : ByteArray} {prep : Store → Array DeclH → Array DeclH → Except Exit (Array DeclH)}
     (hcap1 : 1 ≤ cap) (hcap2 : cap ≤ 2 ^ 32) (hrd : Parse.ReaderSound rd)
     (hPG : ∀ {st st' : Store} {b : ByteArray} {ds : Array DeclH}, st.WF →
@@ -62,8 +61,8 @@ theorem theModel_pureAccepts {mkB : EnvV → Bodies} (hA : ArmsOK mkB) {pa : Pin
       frontH (knotCore mkB) rd room cap preB prep knotInit b pb = .ok (σ₀, rs) →
         PinsNoStr σ₀.pins) :
     ConLecheX86.Check.PureAccepts b := by
-  have hC := knotCore_spec hA
-  have hK := theCold_spec' (knotCore mkB) KOKL pa hpa
+  have hC := knotCore_spec (b := true) hA nofun
+  have hK := theCold_spec' (knotCore mkB) (KOKB true) pa hpa
   exact theParts_pureAccepts (knotCore mkB) (theCold (knotCore mkB) pa)
     (indArmH (knotCore mkB) (theCold (knotCore mkB) pa))
     (frontH (knotCore mkB) rd room cap preB prep knotInit) hC hK (Ind.indArmH_ok hC hK)
@@ -72,7 +71,7 @@ theorem theModel_pureAccepts {mkB : EnvV → Bodies} (hA : ArmsOK mkB) {pa : Pin
 /-- **THE TOP THEOREM of M4a on M5's reader and preparation**: the reader's soundness (`rdScan_sound`), the
 parse's growth (`parseStream_grows`) and L-PREP (`prepH_link`) discharged. -/
 theorem theCheck_pureAccepts {mkB : EnvV → Bodies} (hA : ArmsOK mkB) {pa : PinArms (knotCore mkB)}
-    (hpa : PinArmsSpec (knotCore mkB) KOKL pa) {room : Parse.Room} {cap : Nat} {preB : ByteArray}
+    (hpa : PinArmsSpec (knotCore mkB) (KOKB true) pa) {room : Parse.Room} {cap : Nat} {preB : ByteArray}
     (hcap1 : 1 ≤ cap) (hcap2 : cap ≤ 2 ^ 32) {b pb : ByteArray}
     (h : checkWith (theCheck mkB pa room cap preB) b pb = .accept)
     (hpins : ∀ {σ₀ : DS (knotCore mkB)} {rs : List DeclH},
@@ -93,6 +92,6 @@ theorem theChecker_pureAccepts {mkB : EnvV → Bodies} (hA : ArmsOK mkB) {room :
       frontH (knotCore mkB) Parse.rdScan room cap preB Prep.prepH knotInit b pb = .ok (σ₀, rs) →
         PinsNoStr σ₀.pins) :
     ConLecheX86.Check.PureAccepts b :=
-  theCheck_pureAccepts hA (thePinArms_spec (knotCore_spec hA)) hcap1 hcap2 h hpins
+  theCheck_pureAccepts hA (thePinArms_spec (knotCore_spec hA nofun)) hcap1 hcap2 h hpins
 
 end ConLecheX86.Link

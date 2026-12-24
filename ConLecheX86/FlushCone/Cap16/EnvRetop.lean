@@ -14,22 +14,6 @@ namespace ConLecheX86.Prove.Cap16.EnvRetop207
 
 variable [XHost]
 
-/-- **The store after the zero step is the retop of the store before it**, at the top `Z` and the capacity
-`A`: `zeroSt` restricts the store to the handles below its own top and sets the two numbers, and changes
-nothing else of the store. -/
-theorem store_zeroSt (Z A : Nat) (σ : St) :
-    (zeroSt Z A σ).core.store
-      = σ.core.store.restrict (fun h => decide (h < σ.core.store.top)) Z A := rfl
-
-theorem fvW_zeroSt (Z A : Nat) (σ : St) : fvW (zeroSt Z A σ) = fvW σ := rfl
-
-theorem envOKW_zeroSt {σ : St} {img img' : ConLecheX86.Prove.Store.StoreImg} {e : EnvImg}
-    (h : EnvOKW (fvW σ) σ.core.store img e) (hwf : σ.core.store.WF) (Z A : Nat)
-    (hag : ∀ (j : Nat) (d : BitVec 64), j < σ.core.store.top → img'.ws.getD j d = img.ws.getD j d) :
-    EnvOKW (fvW (zeroSt Z A σ)) (zeroSt Z A σ).core.store img' e := by
-  rw [fvW_zeroSt, store_zeroSt]
-  exact ConLecheX86.Prove.F9.ClCheckCap.envOKW_retop h hwf Z A hag
-
 /-- **The well-known names still decode after the retop.** -/
 theorem wkOK_retop {st : Store} {wk : Wk} (h : WkOK st wk) (hwf : st.WF) (t c : Nat) :
     WkOK (st.restrict (fun h => decide (h < st.top)) t c) wk :=
@@ -49,17 +33,19 @@ theorem dec_retop {st : Store} (hwf : st.WF) (t c : Nat) {h : Handle} {v : ConLe
   | e x => exact (ConLecheX86.Link.retop_decodeE hwf t c h).trans hd
   | r x => exact hd
 
+/-- The same for a pinned slot, whose variables are read where nothing is open. -/
+theorem decAt_retop {st : Store} (hwf : st.WF) (t c : Nat) {h : Handle} {v : ConLecheX86.Link.BV}
+    (hd : ConLecheX86.Prove.F9.Pin.DecAt st h v) :
+    ConLecheX86.Prove.F9.Pin.DecAt (st.restrict (fun h => decide (h < st.top)) t c) h v := by
+  unfold ConLecheX86.Prove.F9.Pin.DecAt at hd ⊢
+  split at hd
+  · exact dec_retop hwf t c hd
+  · exact dec_retop (st := st.withCtx []) (ConLecheX86.Link.wf_withCtx hwf []) t c hd
+
 /-- **The pinned slots still stand for their values after the retop.** -/
 theorem pinsOK_retop {st : Store} {hs : List (BitVec 32)}
     (h : ConLecheX86.Prove.F9.Pin.PinsOK st hs) (hwf : st.WF) (t c : Nat) :
     ConLecheX86.Prove.F9.Pin.PinsOK (st.restrict (fun h => decide (h < st.top)) t c) hs :=
-  ⟨h.1, fun i v hv => dec_retop hwf t c (h.2 i v hv)⟩
-
-/-- **The H area at the state after the zero step.** -/
-theorem hOKW_zeroSt {σ : St} {hs : List (BitVec 32)}
-    (h : ConLecheX86.Prove.View.hOKW (fvW σ) σ.core.store hs) (hwf : σ.core.store.WF) (Z A : Nat) :
-    ConLecheX86.Prove.View.hOKW (fvW (zeroSt Z A σ)) (zeroSt Z A σ).core.store hs := by
-  rw [fvW_zeroSt, store_zeroSt]
-  exact ⟨h.wk, wkOK_retop h.wkOK hwf Z A, pinsOK_retop h.bi hwf Z A⟩
+  ⟨h.1, fun i v hv => decAt_retop hwf t c (h.2 i v hv)⟩
 
 end ConLecheX86.Prove.Cap16.EnvRetop207

@@ -224,7 +224,7 @@ theorem r_low {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K 
       rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans this (by decide))
     let x : RecMoves.Mv := { P := s.regs.rbp.toBitVec + 128#64, B := s.regs.r15.toBitVec, img := g'.x.img, σ := g'.σ, a := g'.s.a, b := bb, a' := bb - rest,
                              e' := bb + (p + nf), p := p, nf := nf, major := major, A1 := g'.s.A.copyDown bb g'.s.sb rest, A2 := A2, A3 := A3 }
-    have hrB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [hr15]; exact RdOK.of_wr (KAcc.of_geom h.acc hF.st.way.geom).1.2.1
+    have hrB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [hr15]; exact (KAcc.of_geom h.acc hF.st.way.geom).1.2.1
     have hPw : WrOK (s.regs.rbp.toBitVec + 128#64) 8192 := hacb.within (by rw [X86WP.bv_add_sub_cancel_left]; decide)
     have ok : ∀ q : MachineData, q.regs.r15 = s.regs.r15 → q.regs.r12.toBitVec = s.regs.rdi.toBitVec + s.regs.rbx.toBitVec → RecMoves.Ok x q := fun q e15 e12' =>
       { acc := hPw, lt := by show (s.regs.rbp.toBitVec + 128#64).toNat + 8192 ≤ _; omega
@@ -321,7 +321,7 @@ theorem r_p {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C 
   have hb64 : s.regs.rbp.toBitVec.toNat + 24880 < 2 ^ 64 := h.run.acc.2
   have hlow : 266240 ≤ s.regs.rbp.toBitVec.toNat := h.run.low
   have hr15 : s.regs.r15.toBitVec = y.B := by rw [hF.st.way.r15]; exact h.run.h15
-  have hrB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [hr15]; exact RdOK.of_wr (KAcc.of_geom h.acc hF.st.way.geom).1.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [hr15]; exact (KAcc.of_geom h.acc hF.st.way.geom).1.2.1
   have hsb : g.s.sb ≤ 1024 := h.safe.sb
   have hab := h.safe.a
   have hma := hx.args
@@ -409,7 +409,10 @@ theorem r_p {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C 
     have h0 := of_decide_eq_false h0
     have e1 : (4096#64).toNat = 4096 := rfl
     omega
+  have U := fun (_ : Unit) => (⟨h, hm0, hx, h1, @hk, @hf, hF, hsi, h10, hb64, hlow, hsb, hab, hma, hsS, hfl, hmj, hmj2, hnf32, hvb, hbend, hb32, hbN, hlb, esb, ea, hwsb, hpm, hfull, hS, hwh, hnt0, hp, ebx, ebn, ert, e13, h10', hFull, hLow, hlb16, hlbw, hq1, hmo, hr15⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear h hm0 hx h1 hk hf hF hsi h10 hb64 hlow hsb hab hma hsS hfl hmj hmj2 hnf32 hvb hbend hb32 hbN hlb esb ea hwsb hpm hfull hS hwh hnt0 hp ebx ebn ert e13 h10' hFull hLow hlb16 hlbw hq1 hmo hr15
   xrun hc stops ["wm_run__rec_full", "wm_run__rec_low"]
+  all_goals refine match U () with | ⟨h, hm0, hx, h1, hk, hf, hF, hsi, h10, hb64, hlow, hsb, hab, hma, hsS, hfl, hmj, hmj2, hnf32, hvb, hbend, hb32, hbN, hlb, esb, ea, hwsb, hpm, hfull, hS, hwh, hnt0, hp, ebx, ebn, ert, e13, h10', hFull, hLow, hlb16, hlbw, hq1, hmo, hr15⟩ => ?_
   ·
     rename_i h4
     rw [ebx, BitVec.ult, ebn] at h4

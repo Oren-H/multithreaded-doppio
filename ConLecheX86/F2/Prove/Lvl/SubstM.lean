@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Lvl.SubstMGo
+import ConLecheX86.F2.Prove.Lvl.SubstWrap
 import ConLecheX86.Prove.Env.InstallQuotLem
+import ConLecheX86.F2.Store.GivenUnits
+import ConLecheX86.Prove.F7.WcR4Aux
 
 open Kraken.X64
 
@@ -95,7 +97,7 @@ structure ZPre (V : Tables2) (y : SubstArgs V) (t s : MachineData) : Prop where
   rdx : s.regs.rdx.toBitVec = 0#64
   df : s.df = false
   kept : Kept t s
-  room : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat
+  room : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat
   lt : s.regs.r8.toBitVec.toNat < 256
 
 /-- The memory at the loop head. -/
@@ -145,7 +147,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt codeW k) (V : Tables2)
   replace hdc : (st.decodeL s.regs.rcx.toBitVec.toNat).isSome = true := hdc
   replace hfit : lo.toNat + cStackSlack ≤ lim.toNat ∧ lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := hfit
   replace hsa : StackArea lo s.regs.rsp.toBitVec := hsa
-  replace hBw : WrOK s.regs.r15.toBitVec (4 * img.us.length) := hBw
+  replace hBw : RdOK s.regs.r15.toBitVec (4 * img.us.length) := hBw
   replace hS4 : WrOK s.regs.r14.toBitVec 4096 := hS4
   replace hrx : RdOK xb (8 * xws.length) := hrx
   have hn1' : s.regs.rdx.toBitVec.toNat = 1 := hn1
@@ -177,11 +179,27 @@ theorem r_entryE {k : Nat} (hk : XInfixAt codeW k) (V : Tables2)
     exact e
   simp only [lvlSubstMC, ConLecheX86.F2.Prove.F5c.lvlSubstC, StoreCells2, HotCells, LPLists.cells, ULoc.cells, LimitCell,
     StackCells, MachineData.noMem, emp_sepConj, sepConj_emp]
+  xnormt
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := img.us) (by xent) hBw (fun hUn => ?_)
+  obtain ⟨rh0, ah0⟩ := hUn.tag (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)) hail
+  obtain ⟨rh4, ah4⟩ := hUn.unit0 (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)) hail
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ea := s.regs.rdi.toBitVec) (w := .W32) (X86WP.Heap.MemRd.of_words64RO_in_at (w := .W32) (a := xb) (ws := xws)
+    (by xent) rfl (by rw [hok0]; decide) (by rw [hok0, hl1]; decide)) (fun rnm => ?_)
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ea := s.regs.rsi.toBitVec) (w := .W32) (X86WP.Heap.MemRd.of_words64RO_in_at (w := .W32) (a := xb) (ws := xws)
+    (by xent) rfl (by rw [hok1]; decide) (by rw [hok1, hl1]; decide)) (fun rvl => ?_)
   cases hlp : st.hasLP s.regs.rcx.toBitVec.toNat
   ·
     have hz : img.us.getD (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat 0#32 &&& 512#32 = 0#32 := by
       rw [and512, hbit, hlp]; rfl
     have m20 := noLP_ne20 hok hax hdc hlp
+    xstep 4
+    rotate_left
+    · exact absurd (by assumption) m20
+    intro m0 hm0
+    xgoto hk hm0
+    xstep 3
+    rotate_left
+    · rename_i h; rw [hz] at h; exact absurd h (by decide)
     xrun hk
     xend
     refine Subst.ret_wrap (V := V) rfl hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩ ?_ hok hV hVA ?_
@@ -215,6 +233,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt codeW k) (V : Tables2)
       have hX : (img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat + 2) 0#32).toNat = nh := by
         have h := hr9
         rwa [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (BitVec.isLt _) (by decide))] at h
+      obtain ⟨rh2, ah2⟩ := hUn.unit (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)) 8 2 rfl (by omega)
       xrun hk
       ·
         rename_i hb
@@ -267,7 +286,7 @@ theorem r_entryE {k : Nat} (hk : XInfixAt codeW k) (V : Tables2)
       · have hg : lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
           simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hcmp
           exact hcmp
-        have hroom : lo.toNat + 1048576 ≤ s.regs.rsp.toBitVec.toNat := by
+        have hroom : lo.toNat + 331776 ≤ s.regs.rsp.toBitVec.toNat := by
           have := hfit.1; unfold cStackSlack at this; omega
         obtain ⟨hrdF, hwrF⟩ := StackArea.guard (slack := 2080) hsa (by omega)
         have hw8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by
@@ -283,6 +302,16 @@ theorem r_entryE {k : Nat} (hk : XInfixAt codeW k) (V : Tables2)
           rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 2080 + BitVec.ofNat 64 2056 = s.regs.rsp.toBitVec - 24#64 by
             bv_omega] at this
         rw [splitM (lo := lo) (r := s.regs.rsp.toBitVec) (by omega)]
+        refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := img.us) (by xent) hBw (fun hUm => ?_)
+        obtain ⟨rg0, ag0⟩ := hUm.tag (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)) hail
+        obtain ⟨rg4, ag4⟩ := hUm.unit0 (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)) hail
+        xstep 4
+        rotate_left
+        · exact absurd (by assumption) m20
+        intro m0 hm0
+        xgoto hk hm0
+        xstep 3
+        · exact absurd (by assumption) hz'
         xrun hk
         all_goals (try exact absurd (hcmp.symm.trans ‹s.regs.rsp.toBitVec.ult lim = true›) Bool.false_ne_true)
         xcut .zero
@@ -304,7 +333,14 @@ theorem r_entryE {k : Nat} (hk : XInfixAt codeW k) (V : Tables2)
           refine ⟨ws, hl, fun j hj => absurd hj (Nat.not_lt_zero j), ?_⟩
           simp only [ZMem, LPLists.cells, ULoc.cells, emp_sepConj, sepConj_emp]
           xsep hm3
-      · xrun hk
+      · xstep 4
+        rotate_left
+        · exact absurd (by assumption) m20
+        intro m0 hm0
+        xgoto hk hm0
+        xstep 3
+        · exact absurd (by assumption) hz'
+        xrun hk
         all_goals (try exact absurd (hcmp.symm.trans ‹s.regs.rsp.toBitVec.ult lim = false›) (by decide))
         xend
         exact Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUp.exhausted, rfl, rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩⟩, any_of (by xent) hm⟩
@@ -482,13 +518,5 @@ theorem lvl_subst_m_meets_code {k : Nat} (hk : XInfixAt codeW k) (V : Tables2)
   exact (ecuts V y R ra t).runs_label (fun i => match i with
     | .entry => r_entryE hk V y R ra t hp
     | .zero => r_zero hk V hgo y R ra t hp) .entry rfl rfl hmem
-
-theorem lvl_subst_m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst_m k) (V : Tables2)
-    (hmks : (mkLSuccVC V).Meets 0 (Kraken.Labels.label! "st_mk_lsucc"))
-    (hmkm : (mkLMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_lmax"))
-    (hmki : (mkLIMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_limax")) :
-    (lvlSubstMC V).Meets 0 (Kraken.Labels.label! "lvl_subst_m") := by
-  rw [← code_eq_text] at hk
-  exact lvl_subst_m_meets_code hk.append_left V (goMC_meets_code hk.append_right V hmks hmkm hmki)
 
 end ConLecheX86.F2.Prove.Lvl.SubstM

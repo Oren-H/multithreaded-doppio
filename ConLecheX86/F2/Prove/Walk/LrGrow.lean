@@ -369,6 +369,8 @@ theorem instLPGoTF2_gr : ∀ (h : Handle) (s : ILPS) (r : Handle) (s' : ILPS), i
       split at hd
       · cases hd
       rename_i h1
+      split at hd
+      case isFalse => cases hd
       exact (ilpIntern_gr hd).trans (henter ty ht h1)
     · cases hrun
   | app f a =>

@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F11.FamForm
-import AsmRead
-import ConLecheX86.Prove.F11.Leaf.FamKeyModel
+import ConLecheX86.M4b.Positivity
 import ConLecheX86.Prove.F11.LeafCall
 import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.Prove.F11.G4Callees
@@ -19,7 +18,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 
 namespace ConLecheX86.Prove.F11.Leaf.FamKey
 
-open ConLecheX86.Prove.F11.Leaf.FamKeyModel
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvRep EnvAcc CRecAt CRecOK ListAt KindAt u32At)
 
@@ -40,7 +38,7 @@ macro_rules
   | `(tactic| xdropF $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-! ## The model, at the tier -/

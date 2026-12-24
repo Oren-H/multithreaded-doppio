@@ -21,19 +21,17 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Model2.CopyR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
-import ConLecheX86.F2.Prove.Head.KnotB
-import ConLecheX86.F2.M4a.FrontLinks
 import ConLecheX86.F2.Prove.F9.RetopLink
+import ConLecheX86.Hand.F2.Prove.F9.RetopLinkR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
-import ConLecheX86.Hand.F2.Prove.F9.RetopLinkR
 
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost MemRd)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt)
 open ConLecheX86.F2.Prove.F9.IfaceWhole
 open ConLecheX86.Prove.F9.IfaceWhole (AccW)
 
@@ -81,11 +79,14 @@ noncomputable def armsWhole {L2 : Lim2} (O : Outer L2) {rd : Parse.LineReader} {
   lps_rd S B d L' lps h := lps_rd_W S B d L' lps (lpsLW_of h)
   lps_len S B d L' lps h := lps_len_L S B d L' lps h.1
   lps_at := fun _ _ _ l _ hsh h => ⟨⟨l, rfl, h⟩, hsh.2.2.2.1, hsh.2.2.2.2.1, hsh.2.2.2.2.2.1⟩
-  RL := RecLiveW
+  CurOK := ConLecheX86.F2.Prove.F9.IfaceWhole.CurW O
+  cur_lt h := h.1
+  cur_grows h hg he := ConLecheX86.F2.Prove.F9.IfaceWhole.CurW.grows O h hg he
+  RL := ConLecheX86.F2.Prove.F9.IfaceWhole.LiveGW O
   rl_dec h := h.1
-  rl_rec h := recLiveOf_whole h.2
-  rl_kind σ _ σ' _ r hl hg := L.live_kind σ σ' r hl hg.1
-  basis_stable σ _ σ' _ r hl hg hk hb := L.basis_stable σ σ' r hl hg.1 hk hb
+  rl_rec h := recLiveOf_whole h.2.1
+  rl_kind σ _ σ' _ r hl hg := (L.live_kind σ σ' r (ConLecheX86.F2.Prove.F9.IfaceWhole.LiveGW.rec O hl) hg.1).withStretch O (ConLecheX86.F2.Prove.F9.IfaceWhole.StretchW.grows O hg hl.2.2.2)
+  basis_stable σ _ σ' _ r hl hg hk hb := L.basis_stable σ σ' r (ConLecheX86.F2.Prove.F9.IfaceWhole.LiveGW.rec O hl) hg.1 hk hb
   Inv := InvW O
   inv_of := inv_ofW O
   dec_grows hg hd := decW_grows O hg hd
@@ -95,5 +96,8 @@ noncomputable def armsWhole {L2 : Lim2} (O : Outer L2) {rd : Parse.LineReader} {
     obtain ⟨d, hd⟩ := Option.isSome_iff_exists.mp hd
     exact Option.isSome_iff_exists.mpr ⟨d, ConLecheX86.Link.Kept.decD_ext hg.1 hd⟩
   ns_grows hg hd := nsW_grows O hg hd
+  lp_grows hI hI' hg hn hd hy := ConLecheX86.F2.Prove.F9.Arms.Whole.lpW_grows hg.1 hI.1.1.wf hI'.1.1.wf hn hd hy
+  own_grows _ _ _ _ _ hl ho hg := ho.grows hl.1 hg.1
+  own_lp hI hl ho hv := ConLecheX86.F2.Prove.F9.Arms.Whole.ownW_lp hI.1.1.wf hl.1 ho hv
 
 end ConLecheX86.F2.Prove.F9.Arms.Whole

@@ -37,7 +37,7 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HHD) (R : 
   have hfix' := hfix
   obtain ⟨hrbp, h14, h15, hdf, hkept, hS, hB, hal, hφn, hφt, hlim, hge, harea, hacc, hrep0, hva, hvb, hd64⟩ := hfix'
   obtain ⟨htr, hlosl, hlim', h16, hfr⟩ := fix_facts V hfix
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hrb := s.regs.rbp.toBitVec.isLt
   have hts := t.regs.rsp.toBitVec.isLt
   have hlob := x.lo.isLt
@@ -78,7 +78,7 @@ theorem epi_mem {n : Nat} {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t : Mach
   obtain ⟨htr, hlosl, hlim', h16, hfr⟩ := fix_facts V hfix
   have hrbp := hfix.1
   have hlim := hfix.2.2.2.2.2.2.2.2.2.2.1
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hrb := s.regs.rbp.toBitVec.isLt
   have hts := t.regs.rsp.toBitVec.isLt
   have hlob := x.lo.isLt
@@ -113,8 +113,8 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
   have hB' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
   have hacc1 : KAcc V x.S x.B lg.y := hacc.of_geom hgeo
   obtain ⟨⟨-, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc1
-  have hwB' : X86WP.WrOK s.regs.r15.toBitVec (4 * lg.y.img.us.length) := hB' ▸ hwB
-  have hsl : cStackSlack = 1048576 := rfl
+  have hwB' : X86WP.RdOK s.regs.r15.toBitVec (4 * lg.y.img.us.length) := hB' ▸ hwB
+  have hsl : cStackSlack = 331776 := rfl
   obtain ⟨htr, -, hlr2, h16, hfr⟩ := fix_facts V hfix
   obtain ⟨hwz, hz16, harea', hneed, hslb⟩ := loop_facts V hlr
   have hrd : X86WP.RdOK s.regs.rbp.toBitVec 96 := X86WP.RdOK.of_wr hfr
@@ -145,7 +145,7 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
   rw [← hS', ← hB']
   xrun hk
   simp only [e1, sw64 hB1]
-  xcallK2 (instRevC_meets_of_rangeK V hc.ir) with
+  xcallK2 (instRevC_meets_of_rangeCK V hc.ir) with
     ({ S := x.S, B := x.B, fe := x.fe, x := lg.y, σ := lg.σ, φ := lg.φ, e := x.e, lo := x.lo,
        lim := x.lim, a := (⟨B1, s.regs.rbx.toBitVec, lg.cs⟩ : IRA) } : KArgs V IRA) (frame := F1)
   case hmem =>
@@ -178,7 +178,7 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
     obtain ⟨hrw1, hlw1⟩ := hres1
     have hacc2 : KAcc V x.S x.B y1 := hacc1.of_geom hgeo1
     obtain ⟨⟨-, hwC, -, -, -⟩, -, -, -, -⟩ := id hacc2
-    have hwC' : X86WP.WrOK s.regs.r15.toBitVec (4 * y1.img.us.length) := hB' ▸ hwC
+    have hwC' : X86WP.RdOK s.regs.r15.toBitVec (4 * y1.img.us.length) := hB' ▸ hwC
     have hv1' := hext1.viewE? hv1
     have hv2' := hext1.viewE? hv2
     have hc1' := span_of_viewE hrep1.1 hv1'
@@ -188,13 +188,13 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
     have e2' : y1.img.us.getD ((BitVec.ofNat 64 lg.c2).toNat + 2) 0#32 = BitVec.ofNat 32 B2 := by
       rw [hn2]; exact (bv_word hrep1.1.arena hv2').2
     have hrw1' : s1.regs.rax.toBitVec.toNat = w1 := hrw1
-    have hlive1 : ∀ c ∈ lg.cs, LiveE σ1.store c.toNat := fun c hc => (hlive c hc).ext hext1
+    have hlive1 : ∀ c ∈ lg.cs, ShutE σ1.store c.toNat := fun c hc => (hlive c hc).ext hext1
     have hrax1' : BitVec.ofNat 64 w1 = s1.regs.rax.toBitVec := bvn hrw1
     simp only [kat_unf, kc_split, kw_split]
     rw [← hS', ← hB']
     xrun hk
     simp only [e2', sw64 hB2]
-    xcallK2 (instRevC_meets_of_rangeK V hc.ir) with
+    xcallK2 (instRevC_meets_of_rangeCK V hc.ir) with
       ({ S := x.S, B := x.B, fe := x.fe, x := y1, σ := σ1, φ := φ1, e := x.e, lo := x.lo,
          lim := x.lim, a := (⟨B2, s.regs.rbx.toBitVec, lg.cs⟩ : IRA) } : KArgs V IRA) (frame := F2)
     case hmem =>
@@ -227,13 +227,13 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
       obtain ⟨hrw2, hlw2⟩ := hres2
       have hacc3 : KAcc V x.S x.B y2 := hacc.of_geom (hgeo.trans (hgeo1.trans hgeo2))
       obtain ⟨⟨-, hwD, -, -, -⟩, -, -, -, -⟩ := id hacc3
-      have hwD' : X86WP.WrOK s.regs.r15.toBitVec (4 * y2.img.us.length) := hB' ▸ hwD
+      have hwD' : X86WP.RdOK s.regs.r15.toBitVec (4 * y2.img.us.length) := hB' ▸ hwD
       have hdxL : (s.regs.rax.toBitVec + BitVec.ofNat 64 x.a.d).toNat = x.a.d + lg.L := by
         rw [BitVec.toNat_add, hraxL]; simp only [BitVec.toNat_ofNat]; omega
       have hdep : x.a.d + (lg.L - 1) + 1 = x.a.d + lg.L := by omega
-      have hfull2 : full V K n x =
-          defeqBindersInnerH (K x.fe n x.e) g.lam (x.a.d + (lg.L - 1)) w1 w2 σ2 := by
-        rw [hfull]
+      have hfull2 : RunsTo x.σ.store.ctx (full V K n x)
+          (defeqBindersInnerH (K x.fe n x.e) g.lam (x.a.d + (lg.L - 1)) w1 w2) σ2 := by
+        refine hfull.go ?_ (hext1.trans hext2)
         show (Red.instRevF2 B1 (fvsOf lg.cs) >>= _) lg.σ = _
         rw [RM.bind_ok hq1]
         show (Red.instRevF2 B2 (fvsOf lg.cs) >>= _) σ1 = _
@@ -277,8 +277,8 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
           rw [hdep]; exact hq3
         have hrv : s3.regs.rax.toBitVec = BitVec.ofNat 64 v3.toNat := (bvn hres3).symm
         have hG3 : KGeom V x.x y3 := hgeo.trans (hgeo1.trans (hgeo2.trans hgeo3))
-        have hX3 : x.σ.store.Ext σ3.store := hext.trans (hext1.trans (hext2.trans hext3))
-        have hX3_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext (hext1.trans (hext2.trans hext3)) hext_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 (hext2.trans hext3) hext1_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext2 hext3 hext2_pk hext3_pk)))
+        have hX3 : ExtC x.σ.store σ3.store := hext.snoc (hext1.trans (hext2.trans hext3))
+        have hX3_pk := (KPadsKept.transC hext (.of_ext (hext1.trans (hext2.trans hext3))) hext_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 (hext2.trans hext3) hext1_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext2 hext3 hext2_pk hext3_pk)))
         simp only [kat_unf, kc_split, kw_split]
         rw [← hS', ← hB']
         xrun hk
@@ -327,11 +327,11 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
             have hi1 : (K x.fe n x.e).infer (x.a.d + (lg.L - 1) + 1) w1 σ3 = .ok (u1, σ4) := by
               rw [hdep]; simpa using hq4
             have hG4 : KGeom V x.x y4 := hG3.trans hgeo4
-            have hX4 : x.σ.store.Ext σ4.store := hX3.trans hext4
-            have hX4_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX3 hext4 hX3_pk hext4_pk)
+            have hX4 : ExtC x.σ.store σ4.store := hX3.snoc hext4
+            have hX4_pk := (KPadsKept.transC hX3 (.of_ext hext4) hX3_pk hext4_pk)
             have hacc4 : KAcc V x.S x.B y4 := hacc.of_geom hG4
             obtain ⟨⟨-, hwE, -, -, -⟩, -, -, -, -⟩ := id hacc4
-            have hwE' : X86WP.WrOK s.regs.r15.toBitVec (4 * y4.img.us.length) := hB' ▸ hwE
+            have hwE' : X86WP.RdOK s.regs.r15.toBitVec (4 * y4.img.us.length) := hB' ▸ hwE
             simp only [kat_unf, kc_split, kw_split]
             rw [← hS', ← hB']
             xrun hk
@@ -366,11 +366,11 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
               have hi2 : (K x.fe n x.e).infer (x.a.d + (lg.L - 1) + 1) w2 σ4 = .ok (u2, σ5) := by
                 rw [hdep]; simpa using hq5
               have hG5 : KGeom V x.x y5 := hG4.trans hgeo5
-              have hX5 : x.σ.store.Ext σ5.store := hX4.trans hext5
-              have hX5_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX4 hext5 hX4_pk hext5_pk)
+              have hX5 : ExtC x.σ.store σ5.store := hX4.snoc hext5
+              have hX5_pk := (KPadsKept.transC hX4 (.of_ext hext5) hX4_pk hext5_pk)
               have hacc5 : KAcc V x.S x.B y5 := hacc.of_geom hG5
               obtain ⟨⟨-, hwF, -, -, -⟩, -, -, -, -⟩ := id hacc5
-              have hwF' : X86WP.WrOK s.regs.r15.toBitVec (4 * y5.img.us.length) := hB' ▸ hwF
+              have hwF' : X86WP.RdOK s.regs.r15.toBitVec (4 * y5.img.us.length) := hB' ▸ hwF
               simp only [kat_unf, kc_split, kw_split]
               rw [← hS', ← hB']
               xrun hk
@@ -408,13 +408,13 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
                 rw [← hS', ← hB']
                 xrun hk
                 xend
-                refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v6 σ6 y6 φ6 ?_ (by first | rfl | exact hdf)
-                  ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ⟨?_, hres6, hrep6, hG5.trans hgeo6, hX5.trans hext6, by omega,
-                    (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX5 hext6 hX5_pk hext6_pk)⟩ (epi_mem V (ra := ra) hfix ?_)
+                refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v6 (putCtx σ6 x.σ.store.ctx) y6 φ6 ?_ (by first | rfl | exact hdf)
+                  ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ⟨?_, hres6, hc.free.rep _ hrep6, hG5.trans hgeo6, (hX5.snoc hext6).back, by omega,
+                    (show KPadsKept x.σ.store σ6.store x.x.img y6.img from KPadsKept.transC hX5 (.of_ext hext6) hX5_pk hext6_pk)⟩ (epi_mem V (ra := ra) hfix ?_)
                 · show _ = t.regs.rsp.toBitVec + 8#64
                   rw [hrbp]; bv_omega
                 · rw [hgl] at hfull2
-                  exact hfull2.trans (inner_lam hq3' hi1 hi2 hq6')
+                  exact hfull2.done (inner_lam hq3' hi1 hi2 hq6') (hext3.trans (hext4.trans (hext5.trans hext6)))
                 · show m ⊨ OutMem V x R ra t y6 φ6 _
                   refine inner_out V (g := g) (lg := ⟨lg.L, lg.i, lg.c1, lg.c2, σ6, y6, φ6, lg.cs⟩)
                     (w := (s.regs.rbp.toBitVec + 32#64) ↦₆₄ s4.regs.rax.toBitVec)
@@ -435,8 +435,8 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
               | simp [hrv] at hz0
               | (rw [hrv] at hz0; exact absurd hz0 (by decide))
           subst hv3
-          xcut (.out false σ3 y3 φ3)
-          · exact ⟨hfix1 _ rfl rfl rfl rfl hkept, rfl, hfull2.trans (inner_false hq3'), hrep3, hG3, hX3,
+          xcut (.out false (putCtx σ3 x.σ.store.ctx) y3 φ3)
+          · exact ⟨hfix1 _ rfl rfl rfl rfl hkept, rfl, hfull2.done (inner_false hq3') hext3, hc.free.rep _ hrep3, hG3, hX3.back,
               by omega, hX3_pk⟩
           · show m ⊨ OutMem V x R ra t y3 φ3 _
             refine inner_out V (g := g) (lg := ⟨lg.L, lg.i, lg.c1, lg.c2, σ3, y3, φ3, lg.cs⟩)
@@ -463,13 +463,13 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
             · rfl
           subst hv3
           xend
-          refine ConLecheX86.F2.Prove.F7.rmC.out_ret V true σ3 y3 φ3 ?_ (by first | rfl | exact hdf)
-            ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ⟨?_, by first | rfl | decide, hrep3, hG3, hX3, by omega, hX3_pk⟩
+          refine ConLecheX86.F2.Prove.F7.rmC.out_ret V true (putCtx σ3 x.σ.store.ctx) y3 φ3 ?_ (by first | rfl | exact hdf)
+            ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ⟨?_, by first | rfl | decide, hc.free.rep _ hrep3, hG3, hX3.back, by omega, hX3_pk⟩
             (epi_mem V (ra := ra) hfix ?_)
           · show _ = t.regs.rsp.toBitVec + 8#64
             rw [hrbp]; bv_omega
           · rw [hgl] at hfull2
-            exact hfull2.trans (inner_pi hq3')
+            exact hfull2.done (inner_pi hq3') hext3
           · show m ⊨ OutMem V x R ra t y3 φ3 _
             refine inner_out V (g := g) (lg := ⟨lg.L, lg.i, lg.c1, lg.c2, σ3, y3, φ3, lg.cs⟩)
               (w := (s.regs.rbp.toBitVec + 32#64) ↦₆₄ s1.regs.rax.toBitVec)

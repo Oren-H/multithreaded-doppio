@@ -48,7 +48,6 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.HideBV
-import ConLecheX86.Prove.F11.Blk.InstallIBIndAsm
 import ConLecheX86.F2.Prove.F11.Blk.InstallIBEntry
 import ConLecheX86.F2.Prove.F11.Blk.IndAsmPieces
 import ConLecheX86.F2.Compose.Bridge.DropVars

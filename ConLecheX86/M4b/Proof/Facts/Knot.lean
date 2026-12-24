@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.Frame
 public import ConLecheX86.M4b.Shim
 public import ConLecheX86.M3k.EnvGrow
@@ -96,7 +95,7 @@ structure CoreSpec (f : Nat) : Prop where
 /-- A core step's frame from the law's post: `KOK` at the same view, the store grew, the prefix unchanged. -/
 theorem KnotAux.check_of {P env : Env} {fe : EnvV} {s s' : σ} (hok : CheckOK P env fe s)
     (hk' : KOK P env fe s') : CheckOK P env fe s' :=
-  ⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩
+  ⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩
 
 theorem Core.KnotSpec.of_law {eager : Bool} {env : Env} {fe : EnvV} {f : Nat} (henv : EnvWF env) :
     Core.KnotSpec (σ := σ) eager env fe f where

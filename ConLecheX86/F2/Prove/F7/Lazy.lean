@@ -4,7 +4,6 @@ import ConLecheX86.F2.Prove.F7.QuickDefeq
 import X86WP.Heap.Store
 import Kraken.X64.Parser
 import ConLecheX86.M1.LinkHC
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.DefeqIface
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KFacts
@@ -165,7 +164,7 @@ theorem defeqLoopFuel_eq : defeqLoopFuel = fuelTop := by
 /-! ## Facts of the machine side (rfl unfoldings of this file, no equation lemma of another module) -/
 
 theorem fuelTop_val : fuelTop = 4611686018427387904 := rfl
-theorem slack_val : cStackSlack = 1048576 := rfl
+theorem slack_val : cStackSlack = 331776 := rfl
 
 theorem obCode_none : ConLecheX86.Prove.F7.Arm.obCode none = 2 := rfl
 theorem obCode_some (b : Bool) : ConLecheX86.Prove.F7.Arm.obCode (some b) = b.toNat := rfl
@@ -283,9 +282,6 @@ structure StepCallees (nu n : Nat) : Prop where
   sox : ∃ nx, nx + 112 ≤ cStackSlack ∧
     (ConLecheX86.F2.Prove.F7.strExpK V nx).Meets 0 (Kraken.Labels.label! "str_of_list_expand")
 
-/-- The callees: `defeq` (the one knot entry the text calls), `defeq_offset` (DefeqArms), `reduce_nat` (here), all at
-rank `n`, and the callees of the step's body (`Step.Callees`, `unfold_whnf_c` (`uwhC`) with `nu` bytes of
-stack). -/
 structure Callees (nu n : Nat) : Prop where
   knot : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")
   offset : (offsetC V K n).Meets 0 (Kraken.Labels.label! "defeq_offset")
@@ -646,7 +642,7 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
         SlHeads y.σ y.a.a y.a.b sl ∧ ConLecheX86.F2.Prove.F7.Step.Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧
           s.regs.rbp.toBitVec.toNat = y.a.b ∧ 
         (∃ hint, ValOf V y.fe σc y.x.env (sl.getD 4 0#64) hint (sl.getD 0 0#64).toNat) ∧
-        Mdl V K UW n y = contS (K y.fe n y.e) y.fe (UW y.e (K y.fe n y.e) y.fe) y.a.d y.a.a y.a.b σc ∧ ConLecheX86.F2.Prove.F7.Step.Later V y σc xc φc ∧
+        Mdl V K UW n y = contS y.e (K y.fe n y.e) y.fe (UW y.e (K y.fe n y.e) y.fe) y.a.d y.a.a y.a.b σc ∧ ConLecheX86.F2.Prove.F7.Step.Later V y σc xc φc ∧
         unfoldableHeadH y.fe y.a.a σc = .ok (true, σc) ∧ unfoldableHeadH y.fe y.a.b σc = .ok (true, σc)
     | .s y g _ _ (.sameU sl σc xc φc) => fun s => Ctx V K UW n x t y g ∧ s.regs.r13 = t.regs.r13 ∧
         SlHeads y.σ y.a.a y.a.b sl ∧ ConLecheX86.F2.Prove.F7.Step.Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧

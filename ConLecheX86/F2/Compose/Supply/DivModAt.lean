@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Values.DivModCapM
@@ -15,6 +15,7 @@ import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
+import ConLecheX86.F2.Compose.Supply.ArmsAtMapText
 
 open Kraken.X64
 
@@ -33,37 +34,37 @@ open ConLecheX86.F2.Compose.Supply.ArmsAtMap (armsAt)
 /-- **`divMod_at`**, relative to `hSCA`, `hKeep`, `hPC`, `hPVI`, `hVal`: `divMod_capM` at `armsAt P n` with
 its routine premises paid at the host. -/
 theorem divMod_at_of {ro : Program}
-    (hSCA : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    (hSCA : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
       ConLecheX86.F2.Compose.Bridge.ScaHypsDw.C16.SubstConstAllMeetsF2)
-    (hKeep : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (P : MapAt) (n : Nat) (i0 : StoreTImg) σ g σ' g',
+    (hKeep : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (P : MapAt) (n : Nat) (i0 : StoreTImg) σ g σ' g',
       (ConLecheX86.F2.Compose.Values.ArmsGeoM.armsGeoM P.M (outerAt (P.M.lim2 n) P.M P.Lw)
         (viewsAt P.M P.Lw P.is n).LR i0).Grows σ g σ' g' →
       ConLecheX86.F2.Compose.Values.F9PinsCapM.areaCap (P.M.lim2 n) P.M P.Lw
           (show DG (outerAt (P.M.lim2 n) P.M P.Lw) from g) =
         ConLecheX86.F2.Compose.Values.F9PinsCapM.areaCap (P.M.lim2 n) P.M P.Lw
           (show DG (outerAt (P.M.lim2 n) P.M P.Lw) from g'))
-    (hPC : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (P : MapAt) (n : Nat) (i0 : StoreTImg) (W : BitVec 64),
+    (hPC : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (P : MapAt) (n : Nat) (i0 : StoreTImg) (W : BitVec 64),
       ConLecheX86.F2.Prove.F9.PinsC.PinsCIR (ConLecheX86.F2.Compose.Values.F9PinsCompM.C16.AAM P.M
         (outerAt (P.M.lim2 n) P.M P.Lw) (viewsAt P.M P.Lw P.is n).LR
         (ConLecheX86.F2.Compose.Values.F9PinsCapM.areaCap (P.M.lim2 n) P.M P.Lw) i0 W (hKeep P n i0))
         (ConLecheX86.F2.Compose.Values.F9PinsComp.C16.TC i0))
-    (hPVI : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (P : MapAt) (n : Nat) {Lw' : Nat}, P.M.Is Lw' →
+    (hPVI : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (P : MapAt) (n : Nat) {Lw' : Nat}, P.M.Is Lw' →
       ∀ (i0 : StoreTImg) (W : BitVec 64),
       ConLecheX86.F2.Prove.F9.PinsC.C16.PinsVIR (ConLecheX86.F2.Compose.Values.F9PinsCompM.C16.AAM P.M
         (outerAt (P.M.lim2 n) P.M P.Lw) (viewsAt P.M P.Lw P.is n).LR
         (ConLecheX86.F2.Compose.Values.F9PinsCapM.areaCap (P.M.lim2 n) P.M P.Lw) i0 W (hKeep P n i0))
         (ConLecheX86.F2.Compose.Values.F9PinsComp.C16.TC i0) W)
-    (hVal : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (P : MapAt) (n : Nat)
+    (hVal : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (P : MapAt) (n : Nat)
       (x : ConLecheX86.F2.Prove.F9.Arms.AArgsR (armsAt P n) ConLecheX86.F2.Prove.F9.Arms.RecK),
       ConLecheX86.F2.Prove.F9.Arms.RecOKR (armsAt P n) x.d x.σ x.a →
       ∀ cv v hh, x.a.r = .defnDecl cv v hh →
       ((ConLecheX86.F2.Prove.F9.Arms.stOR (armsAt P n) x.σ).decodeE v).isSome) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
       ∀ {k kG kS kS0 kSA kTG kDTG kDCG kDTC kDCC : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k →
       XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
       XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS →
-      XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 kS0 →
+      XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0 →
       XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA →
       XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
       XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG →

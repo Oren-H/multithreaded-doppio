@@ -6,7 +6,6 @@ import ConLecheX86.Prove.F9.ArmsWholeRead
 import ConLecheX86.Prove.F9.ArmsWholeStated
 import ConLecheX86.Compose.Bridge.BasisNames
 import ConLecheX86.Compose.ValueFamilyM
-import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.Check.Statement2
 
 open Kraken.X64

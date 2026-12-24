@@ -1,4 +1,3 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
 
 @[expose] public section
@@ -222,7 +221,7 @@ def W_TLAM : Nat := 188978561024
 def W_TPI : Nat := 206158430208
 def W_TGEN : Nat := 223338299392
 def W_END : Nat := 283467841536
-def C_STACK_SLACK : Nat := 1048576
+def C_STACK_SLACK : Nat := 331776
 def C_NOPS : Nat := 65536
 def C_OVL : Nat := 1048576
 def C_OVLREC : Nat := 201326592

@@ -23,7 +23,7 @@ open ConLecheX86.Prove.F9.Pin
 
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.ReducePin
 
@@ -45,7 +45,7 @@ variable [XHost] (A : ArmsIR)
 def KCallR {T : Tables2} (x : AArgsR A RecK) (t : MachineData) (q : KG T) : Prop :=
   t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ x.a.k < 2 ^ 32 ∧ RecOKR A x.d x.σ x.a ∧
     x.a.r = .opaqueDecl q.cv q.v ∧ reduceOpNamesH (fvxR A x).wk q.cv.name = true ∧ A.LoOK x.g x.lo ∧
-    x.lo.toNat + calleeNeed ≤ t.regs.rsp.toBitVec.toNat ∧ (A.Acc x.S x.B ∧ DeclAcc x.S x.d) ∧
+    x.lo.toNat + calleeNeed ≤ t.regs.rsp.toBitVec.toNat ∧ (A.Acc x.S x.B ∧ DeclRd x.S x.d) ∧
     StackArea x.lo t.regs.rsp.toBitVec ∧ t.regs.rsp.toBitVec.toNat % 16 = 8
 
 def KRegsR {T : Tables2} (x : AArgsR A RecK) (t s : MachineData) (q : KG T) : Prop :=

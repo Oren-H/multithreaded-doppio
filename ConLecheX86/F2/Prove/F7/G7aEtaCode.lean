@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -33,7 +33,7 @@ eta_cert__hd:
   movl 4(%r15,%rdx,4), %edx
   jmp eta_cert__hd⸩
 
-/-- `eta_cert__hd_end:` (56 instructions). -/
+/-- `eta_cert__hd_end:` (57 instructions). -/
 def b2 : Program := ⸨prog|
 eta_cert__hd_end:
   cmpl $6, %ecx
@@ -62,7 +62,8 @@ eta_cert__hd_end:
   je eta_cert__false
   movq %r13, %rdi
   movl %ebx, %esi
-  callq st_mk_fvar
+  xorl %edx, %edx
+  callq ctx_open
   movq %rax, 8(%rsp)
   movl %ebp, %edi
   movl %eax, %esi
@@ -341,7 +342,7 @@ struct_eta_expand:
   movq %rcx, %r13
   movq %r8, 0(%rsp)⸩
 
-/-- `struct_eta_expand__loop:` (25 instructions). -/
+/-- `struct_eta_expand__loop:` (26 instructions). -/
 def b1 : Program := ⸨prog|
 struct_eta_expand__loop:
   testq %r13, %r13
@@ -351,7 +352,8 @@ struct_eta_expand__loop:
   jne struct_eta_expand__false
   movq 0(%rsp), %rdi
   movl 4(%r15,%r12,4), %esi
-  callq st_mk_fvar
+  xorl %edx, %edx
+  callq ctx_open
   movq %rax, 8(%rsp)
   movl 8(%r15,%r12,4), %edi
   movl %eax, %esi

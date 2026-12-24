@@ -1,12 +1,12 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Node1
 import ConLecheX86.Prove.Store.GenView
 import ConLecheX86.Prove.Store.Acc
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.Pilot.Words
 import X86WP.Loop.Tactic
+import AsmRead
 
 open Kraken.X64
 

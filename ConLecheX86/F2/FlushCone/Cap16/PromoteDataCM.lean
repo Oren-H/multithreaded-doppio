@@ -86,7 +86,7 @@ theorem dataCM_fe (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F
   fun _ _ _ _ => rfl
 
 /-- **`PromoLaws.lim_ok` at this data**: the interface's floor fact is `lo + C_STACK_SLACK ≤ g.lim` (`LoOKW`), and
-`C_STACK_SLACK` = `cStackSlack` = 1048576. -/
+`C_STACK_SLACK` = `cStackSlack` = 331776. -/
 theorem dataCM_lim_ok (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat) :
     ∀ S B s g lo, (ICM M F11 Front Lw L).LoOK g lo →
       lo.toNat + ConLecheX86.Prove.F7.cStackSlack ≤ ((dataCM M F11 Front Lw L scan).lim S B s g).toNat :=
@@ -116,7 +116,7 @@ theorem acc_core {F : ConLecheX86.Prove.F9.Flush.FlushI (ICM M F11 Front Lw L)}
   have hE : EnvAcc g.w.env := hacc.2.2.1
   obtain ⟨hT, hA, -⟩ := h4
   refine ⟨StoreAcc2.of_geom hS hA.len ⟨hT.base_app.1, hT.base_app.2, hT.base_lam.1, hT.base_lam.2, hT.base_pi.1,
-    hT.base_pi.2⟩, hB, ?_, hE⟩
+    hT.base_pi.2⟩ hT.keep, hB, ?_, hE⟩
   show GenAcc g'
   unfold GenAcc GenImg.n at hG ⊢
   rw [hT.base_gen.1, hT.base_gen.2]

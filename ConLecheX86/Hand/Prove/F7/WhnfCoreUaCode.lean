@@ -1,7 +1,7 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import X86WP.Policy
+import AsmRead
 
 open Kraken.X64
 
@@ -255,14 +255,21 @@ whnf_core_ua__peel_l:
   cmpb $6, (%r15,%rdi,4)
   je whnf_core_ua__peel_l⸩
 
-/-- `whnf_core_ua__peel_end:` (12 instructions). -/
+/-- `whnf_core_ua__peel_end:` (7 instructions): the stored range of the application asked, the two ways to the
+substitution. -/
 def u_peel_end : Program := ⸨prog|
 whnf_core_ua__peel_end:
-  movq %rsi, %rbx
   movq %rsi, %rdx
   leaq (%r13,%rsi,4), %rsi
   xorl %ecx, %ecx
-  callq inst_rev_range_m
+  cmpw $0, 2(%r15,%rbx,4)
+  movq %rdx, %rbx
+  jne whnf_core_ua__beta_open
+  callq inst_rev_range_c⸩
+
+/-- `whnf_core_ua__beta_put:` (7 instructions): the arguments left. -/
+def u_beta_put : Program := ⸨prog|
+whnf_core_ua__beta_put:
   cmpq %r12, %rbx
   je whnf_core_ua__peel_done
   movl %eax, %edi
@@ -278,6 +285,12 @@ whnf_core_ua__peel_done:
   movl %eax, %ebx
   xorl %r12d, %r12d
   jmp whnf_core__loop⸩
+
+/-- `whnf_core_ua__beta_open:` (2 instructions): the values not known to be closed. -/
+def u_beta_open : Program := ⸨prog|
+whnf_core_ua__beta_open:
+  callq inst_rev_range_m
+  jmp whnf_core_ua__beta_put⸩
 
 /-- `whnf_core_ua__k0:` (2 instructions). -/
 def u_k0 : Program := ⸨prog|
@@ -304,7 +317,7 @@ whnf_core_ua__tail:
   popq %r12
   popq %rbp
   popq %rbx
-  subq $1, 64(%r14)
+  subq $2, 64(%r14)
   jb cl_exhausted
   xorl %esi, %esi
   jmp whnf_core⸩
@@ -363,7 +376,7 @@ whnf_core_ua__ef0:
 def uaPre : Program := u_entry ++ u_sl_loop ++ u_sl_done ++ u_fr_k ++ u_cv_k ++ u_buf ++ u_wm ++ u_peel_l
 
 /-- The peel's end: the substitution, the arguments left, the way on into `whnf_core`'s loop. -/
-def uaPeel : Program := u_peel_end ++ u_peel_done
+def uaPeel : Program := u_peel_end ++ u_beta_put ++ u_peel_done ++ u_beta_open
 
 def uaExits : Program := u_k0 ++ u_nl ++ u_tail ++ u_none ++ u_none0
 

@@ -49,10 +49,11 @@ st_mk_let__tab:
     movq %rax, %r10
     shrq $32, %r10
     andl $2147483647, %r10d
-    movzbl 336(%r14), %ecx
+    movzbl 3704(%r14), %ecx
     shrq %cl, %rax
     andq $-8, %rax
     movq 320(%r14), %r9
+    xorl %r11d, %r11d
 st_mk_let__probe:
     movq (%r9,%rax), %rcx
     testq %rcx, %rcx
@@ -69,6 +70,9 @@ st_mk_let__probe:
     movl %ecx, %eax
     retq
 st_mk_let__next:
+    addl $536870912, %r11d
+    jb st_mk_let__far
+st_mk_let__on:
     addq $8, %rax
     andq 328(%r14), %rax
     jmp st_mk_let__probe
@@ -125,7 +129,7 @@ st_mk_let__node:
     cmpl %ecx, %eax
     cmovbl %ecx, %eax
     orl %eax, %r11d
-    addl $4096, %edi
+    addl $8192, %edi
     movl $61440, %eax
     cmpl %eax, %edi
     cmoval %eax, %edi
@@ -160,4 +164,27 @@ st_mk_let__new:
     andq $-2, %r9
     movq %r11, 72(%r14)
     jmp st_mk_let__node
+st_mk_let__far:
+    cmpl $1040, %r11d
+    jae st_mk_let__on
+    addl $16, %r11d
+    movl %r11d, %eax
+    shrl $4, %eax
+    addq %rdx, %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r9
+    shrq $32, %r9
+    xorq %r9, %rax
+    addq %r8, %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r9
+    shrq $32, %r9
+    xorq %r9, %rax
+    movabsq $11400714819323198485, %r9
+    imulq %r9, %rax
+    movzbl 336(%r14), %ecx
+    shrq %cl, %rax
+    andq $-8, %rax
+    movq 320(%r14), %r9
+    jmp st_mk_let__probe
 .size st_mk_let, .-st_mk_let

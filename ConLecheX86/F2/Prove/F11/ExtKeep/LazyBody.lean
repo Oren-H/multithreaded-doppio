@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F11.ExtKeep.BodiesU5
 import ConLecheX86.Hand.F2.Model2.CopyR
+import ConLecheX86.F2.Prove.F11.ExtKeep.Mask
 
 open Kraken.X64
 
@@ -19,24 +20,12 @@ open ConLecheX86.Prove.F11.ExtKeep.M3aShared
 open ConLecheX86.Prove.F11.ExtKeep.PropPW
 open ConLecheX86.Prove.F11.ExtKeep.Iota
 open scoped ConLecheX86.F2.Prove.F11.ExtKeep.Iota
-open ConLecheX86.Prove.F11.ExtKeep.WhnfCore
 
 namespace ConLecheX86.F2.Prove.F11.ExtKeep.Defeq
 open_if_ns ConLecheX86.Prove.F11.ExtKeep.Defeq
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11
 
 /-! ## The field of a projection function -/
-
-theorem kExtKeep_projFnGo : ∀ (fuel n : Nat) (v : H), KExtKeep (projFnGo fuel n v)
-  | 0, _, _ => by unfold projFnGo; exact kExtKeep_throw _
-  | fuel + 1, n, v => by
-    unfold projFnGo
-    refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE v)) (fun w => ?_)
-    split
-    · exact kExtKeep_projFnGo fuel _ _
-    · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE _)) (fun w' => ?_)
-      split <;> exact kExtKeep_pure _
-    · exact kExtKeep_pure _
 
 theorem kExtKeep_projFieldDefH (fe : EnvV) (f : H) : KExtKeep (projFieldDefH fe f) := by
   unfold projFieldDefH
@@ -88,8 +77,28 @@ theorem kExtKeep_askPairsH {K : KnotH} (hK : KnotKeepsX K) (depth : Nat) : ∀ x
     refine kExtKeep_ite (kExtKeep_askPairsH hK depth r) ?_
     exact kExtKeep_bind (hK.defeq _ _ _) (fun _ => kExtKeep_ite (kExtKeep_askPairsH hK depth r) (kExtKeep_pure _))
 
+theorem kExtKeep_askRowH {K : KnotH} (hK : KnotKeepsX K) (depth : Nat) (xy : List (H × H)) : ∀ r : List Nat, KExtKeep (askRowH K depth xy r)
+  | [] => by unfold askRowH; exact kExtKeep_pure _
+  | j :: r => by
+    unfold askRowH
+    split
+    · exact kExtKeep_throw _
+    · refine kExtKeep_ite (kExtKeep_askRowH hK depth xy r) ?_
+      exact kExtKeep_bind (hK.defeq _ _ _) (fun _ => kExtKeep_ite (kExtKeep_askRowH hK depth xy r) (kExtKeep_pure _))
+
+/-- One field on both sides before the arguments: the mask, the row's questions, the two applications. -/
+theorem kExtKeep_projFieldMaskH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool) (depth : Nat) (w : H) (xy : List (H × H)) :
+    KExtKeep (projFieldMaskHF2 K fe eager depth w xy) := by
+  unfold projFieldMaskHF2
+  split
+  · exact kExtKeep_projFieldTwoH hK _ _ _ _
+  · refine kExtKeep_bind (kExtKeep_projMaskH fe w _) (fun x => ?_)
+    split
+    · exact kExtKeep_projFieldTwoH hK _ _ _ _
+    · exact kExtKeep_bind (kExtKeep_askRowH hK _ _ _) (fun _ => kExtKeep_ite (kExtKeep_pure _) (kExtKeep_projFieldTwoH hK _ _ _ _))
+
 /-- **`projFieldH`.** -/
-theorem kExtKeep_projFieldH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (depth : Nat) (a b v : H) : KExtKeep (projFieldHF2 K fe depth a b v) := by
+theorem kExtKeep_projFieldH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool) (depth : Nat) (a b v : H) : KExtKeep (projFieldHF2 K fe eager depth a b v) := by
   unfold projFieldHF2 projFnH
   refine kExtKeep_bind (kExtKeep_projFnGo _ _ _) (fun o => ?_)
   split
@@ -99,6 +108,8 @@ theorem kExtKeep_projFieldH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (depth :
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_appArgs _)) (fun as => ?_)
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_appArgs _)) (fun bs => ?_)
     refine kExtKeep_ite ?_ (kExtKeep_pure _)
+    refine kExtKeep_bind (kExtKeep_maskLbr _) (fun _ => kExtKeep_ite (kExtKeep_pure _) ?_)
+    refine kExtKeep_bind (kExtKeep_maskLbr _) (fun _ => kExtKeep_ite (kExtKeep_pure _) ?_)
     split
     · refine kExtKeep_ite (kExtKeep_pure _) ?_
       refine kExtKeep_bind (kExtKeep_projFieldDefH fe _) (fun _ => ?_)
@@ -108,13 +119,13 @@ theorem kExtKeep_projFieldH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (depth :
       · exact kExtKeep_pure _
       · refine kExtKeep_ite (kExtKeep_ite (kExtKeep_pure _) ?_) ?_
         · split
-          · exact kExtKeep_bind (kExtKeep_projFieldTwoH hK _ _ _ _) (fun _ => kExtKeep_pure _)
+          · exact kExtKeep_bind (kExtKeep_projFieldMaskH hK fe eager _ _ _) (fun _ => kExtKeep_pure _)
           · exact kExtKeep_bind (kExtKeep_askPairsH hK _ _) (fun _ => kExtKeep_ite (kExtKeep_pure _) (kExtKeep_pure _))
         · split
           · exact kExtKeep_pure _
           · refine kExtKeep_bind (kExtKeep_projFieldOfH hK fe _ _ _ _) (fun wg => ?_)
             split
-            · exact kExtKeep_bind (kExtKeep_projFieldTwoH hK _ _ _ _) (fun _ => kExtKeep_pure _)
+            · exact kExtKeep_bind (kExtKeep_ite (kExtKeep_projFieldMaskH hK fe eager _ _ _) (kExtKeep_projFieldTwoH hK _ _ _ _)) (fun _ => kExtKeep_pure _)
             · exact kExtKeep_pure _
     · exact kExtKeep_pure _
 
@@ -215,7 +226,7 @@ theorem kExtKeep_lazyStepH (hUW : ∀ d lim e, KExtKeep (UW d lim e)) (depth : N
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_appFn _)) (fun gb => ?_)
     refine kExtKeep_bind (kExtKeep_ite (kExtKeep_headLamValueH fe _) (kExtKeep_pure _)) (fun o => ?_)
     split
-    · refine kExtKeep_bind (kExtKeep_projFieldH hK fe _ _ _ _) (fun r => ?_)
+    · refine kExtKeep_bind (kExtKeep_projFieldH hK fe eager _ _ _ _) (fun r => ?_)
       split
       · exact kExtKeep_pure _
       · exact kExtKeep_lazyBoth hK hUW _ _ _

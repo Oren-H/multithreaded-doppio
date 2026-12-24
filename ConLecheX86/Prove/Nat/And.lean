@@ -5,7 +5,7 @@ import Kraken.X64.Parser
 import ConLecheX86.Pilot.Words
 import ConLecheX86.Pilot.WordArrays
 import ConLecheX86.Prove.Nat.Limbs
-import ConLecheX86Text.Nat6
+import AsmRead
 
 open Kraken.X64
 
@@ -17,52 +17,6 @@ namespace ConLecheX86.Prove.Nat.And
 open ConLecheX86 ConLecheX86.Limbs
 
 /-! ## The code (the pinned text, as Kraken's parser reads it) -/
-
-def b0 : Program := ⸨prog|
-nat_and:
-  cmpq %rcx, %rsi
-  jbe nat_and__min
-  movq %rcx, %rsi⸩
-
-def b1 : Program := ⸨prog|
-nat_and__min:
-  cmpq %rsi, %r9
-  jb nat_and__nofit
-  xorl %r10d, %r10d⸩
-
-def b2 : Program := ⸨prog|
-nat_and__loop:
-  cmpq %rsi, %r10
-  jae nat_and__end
-  movq (%rdi,%r10,8), %rax
-  andq (%rdx,%r10,8), %rax
-  movq %rax, (%r8,%r10,8)
-  incq %r10
-  jmp nat_and__loop⸩
-
-def b3 : Program := ⸨prog|
-nat_and__end:
-  movq %rsi, %rax⸩
-
-def b4 : Program := ⸨prog|
-nat_and__strip:
-  testq %rax, %rax
-  je nat_and__done
-  cmpq $0, -8(%r8,%rax,8)
-  jne nat_and__done
-  decq %rax
-  jmp nat_and__strip⸩
-
-def b5 : Program := ⸨prog|
-nat_and__done:
-  retq⸩
-
-def b6 : Program := ⸨prog|
-nat_and__nofit:
-  movq $-1, %rax
-  retq⸩
-
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
 
 /-! ## The contract -/
 /-- `NOFIT = 2^64 - 1`: the result does not fit in the caller's buffer. -/
@@ -131,14 +85,6 @@ theorem strip_result (op : BitVec 64 → BitVec 64 → BitVec 64) (f : Bool → 
 
 /-! ## Machine words -/
 
-theorem ult_ofNat (j : BitVec 64) {n : Nat} (hn : n < 2 ^ 64) :
-    j.ult (BitVec.ofNat 64 n) = decide (j.toNat < n) := by
-  simp only [BitVec.ult, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn]
-
-theorem ult_ofNat_ofNat {m n : Nat} (hm : m < 2 ^ 64) (hn : n < 2 ^ 64) :
-    (BitVec.ofNat 64 m).ult (BitVec.ofNat 64 n) = decide (m < n) := by
-  simp only [BitVec.ult, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hm, Nat.mod_eq_of_lt hn]
-
 /-! ## The out buffer, word by word -/
 
 theorem out_take (W o : List (BitVec 64)) {i : Nat} (hW : W.length = i) : (W ++ o.drop i).take i = W :=
@@ -205,44 +151,12 @@ theorem result_strip (x : Args) (r : BitVec 64) (hrn : r.toNat ≤ x.n) (hno : x
 
 /-! ## The cut table -/
 
-inductive Cut | entry | loop | strip
-
 variable [XHost]
 
 /-- The access facts at the loop head, at the registers that hold the buffers. -/
 def Acc (x : Args) (s : MachineData) : Prop :=
   X86WP.RdOK s.regs.rdi.toBitVec (8 * x.a.length) ∧ X86WP.RdOK s.regs.rdx.toBitVec (8 * x.b.length) ∧
   X86WP.WrOK s.regs.r8.toBitVec (8 * x.o.length) ∧ X86WP.RdOK s.regs.rsp.toBitVec 8
-
-def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
-  lab | .entry => "nat_and" | .loop => "nat_and__loop" | .strip => "nat_and__strip"
-  pre
-    | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        natAndC.args x s ∧ natAndC.acc x s ∧ X86WP.RdOK s.regs.rsp.toBitVec 8
-    | .loop => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        s.regs.rdi.toBitVec = x.pa ∧ s.regs.rdx.toBitVec = x.pb ∧ s.regs.r8.toBitVec = x.po ∧
-        s.regs.rsi.toBitVec = BitVec.ofNat 64 x.n ∧ x.n ≤ x.o.length ∧ x.o.length < 2 ^ 53 ∧
-        s.regs.r10.toBitVec.toNat ≤ x.n ∧ Acc x s
-    | .strip => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        s.regs.r8.toBitVec = x.po ∧ x.n ≤ x.o.length ∧ x.o.length < 2 ^ 53 ∧
-        s.regs.rax.toBitVec.toNat ≤ x.n ∧
-        X86WP.WrOK s.regs.r8.toBitVec (8 * x.o.length) ∧ X86WP.RdOK s.regs.rsp.toBitVec 8 ∧
-        ∀ j, s.regs.rax.toBitVec.toNat ≤ j → j < x.n → x.W.getD j 0#64 = 0#64
-  mem
-    | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (natAndC.pre x t.noMem ∗ R))
-    | .loop => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
-        (((s.regs.rdi.toBitVec ↦₆₄ᵣ* x.a) ∗ (s.regs.rdx.toBitVec ↦₆₄ᵣ* x.b) ∗
-          (s.regs.r8.toBitVec ↦₆₄* (opLoop andW x.a x.b s.regs.r10.toBitVec.toNat ++
-            x.o.drop s.regs.r10.toBitVec.toNat))) ∗ R))
-    | .strip => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
-        (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b) ∗ (s.regs.r8.toBitVec ↦₆₄* x.W)) ∗ R))
-  meas
-    | .entry => fun _ => 2 ^ 64
-    | .loop => fun s => (x.n - s.regs.r10.toBitVec.toNat) + x.n + 1
-    | .strip => fun s => s.regs.rax.toBitVec.toNat
 
 /-- A return of `nat_and`: what the contract's outcome asks, from the result relation and the memory. -/
 theorem and_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (o' : List (BitVec 64))
@@ -259,170 +173,5 @@ theorem and_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (o' :
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono (SepProp.entails_refl _) ?_)
   refine SepProp.sepConj_mono_left ?_
   exact X86WP.Heap.Entails.sepExists_right o' (SepProp.pure_intro hres)
-
-theorem r_strip {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
-    (t : MachineData) :
-    (cuts x R ra t).Region (natAndC.Outcome 0 x R ra t) .strip := by
-  xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, hr8, hno, ho, hrn, hwO, hrS, hz⟩ := hpre
-  have hWl : x.W.length = x.o.length := by
-    rw [Args.W, List.length_append, List.length_drop, opLoop_length]; omega
-  xrun hk
-  ·
-    rename_i hne
-    have h0 : 0 < s.regs.rax.toBitVec.toNat := by
-      have h1 : s.regs.rax.toBitVec ≠ 0#64 := by simpa using hne
-      have h2 : s.regs.rax.toBitVec.toNat ≠ 0 := fun h => h1 (BitVec.eq_of_toNat_eq (by rw [h]; rfl))
-      omega
-    rw [words_splitTop _ s.regs.rax.toBitVec x.W h0 (by omega)]
-    xrun hk
-    ·
-      rename_i h00
-      have hdec : (s.regs.rax.toBitVec - 1#64).toNat = s.regs.rax.toBitVec.toNat - 1 := by
-        rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-      xcut .strip
-      · refine ⟨hsp, hsaved, hdf, hkept, hr8, hno, ho, by rw [hdec]; omega, hwO, hrS, ?_⟩
-        rw [hdec]
-        exact strip_step x.W h0 hz h00
-      · rw [words_splitTop _ s.regs.rax.toBitVec x.W h0 (by omega)]
-        exact hm
-      · rw [hdec]; omega
-    ·
-      rename_i hnz
-      have hnz' : x.W.getD (s.regs.rax.toBitVec.toNat - 1) 0#64 ≠ 0#64 := by simpa using hnz
-      xend
-      rw [← words_splitTop _ s.regs.rax.toBitVec x.W h0 (by omega), hr8, hsp] at hm
-      refine and_ret _ (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept ?_ hm
-      exact result_strip x _ hrn hno hz (Or.inr hnz')
-  ·
-    rename_i hz0
-    have h0 : s.regs.rax.toBitVec.toNat = 0 := by rw [hz0]; rfl
-    xend
-    rw [hr8, hsp] at hm
-    refine and_ret _ (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept ?_ hm
-    exact result_strip x _ hrn hno hz (Or.inl h0)
-
-theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
-    (t : MachineData) :
-    (cuts x R ra t).Region (natAndC.Outcome 0 x R ra t) .loop := by
-  xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, hdi, hdx, hr8, hsi, hno, ho, hi, hacc⟩ := hpre
-  obtain ⟨hrA, hrB, hwO, hrS⟩ := hacc
-  have hna : x.n ≤ x.a.length := Nat.min_le_left _ _
-  have hnb : x.n ≤ x.b.length := Nat.min_le_right _ _
-  have hsn : s.regs.rsi.toBitVec.toNat = x.n := by
-    rw [hsi, BitVec.toNat_ofNat]; omega
-  xrun hk
-  ·
-    rename_i hlt
-    rw [hsi, ult_ofNat _ (by omega)] at hlt
-    simp only [decide_eq_true_eq] at hlt
-    have hlenO : s.regs.r10.toBitVec.toNat <
-        (opLoop andW x.a x.b s.regs.r10.toBitVec.toNat ++ x.o.drop s.regs.r10.toBitVec.toNat).length := by
-      simp only [List.length_append, List.length_drop, opLoop_length]; omega
-    rw [ConLecheX86.WordArrays.wordsRO_splitB _ s.regs.r10.toBitVec x.a (by omega),
-      ConLecheX86.WordArrays.wordsRO_splitB _ s.regs.r10.toBitVec x.b (by omega),
-      ConLecheX86.WordArrays.words_splitB _ s.regs.r10.toBitVec _ hlenO,
-      out_take _ _ (opLoop_length _ _ _ _), out_drop _ _ (opLoop_length _ _ _ _)]
-    have hi1 : (s.regs.r10.toBitVec + 1#64).toNat = s.regs.r10.toBitVec.toNat + 1 := by
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    xrun hk
-    xcut .loop
-    · exact ⟨hsp, hsaved, hdf, hkept, hdi, hdx, hr8, hsi, hno, ho, by rw [hi1]; omega, hrA, hrB, hwO, hrS⟩
-    · rw [hi1, ConLecheX86.WordArrays.wordsRO_splitB _ s.regs.r10.toBitVec x.a (by omega),
-        ConLecheX86.WordArrays.wordsRO_splitB _ s.regs.r10.toBitVec x.b (by omega)]
-      have hlen' : s.regs.r10.toBitVec.toNat <
-          (opLoop andW x.a x.b (s.regs.r10.toBitVec.toNat + 1) ++
-            x.o.drop (s.regs.r10.toBitVec.toNat + 1)).length := by
-        simp only [List.length_append, List.length_drop, opLoop_length]; omega
-      rw [ConLecheX86.WordArrays.words_splitB _ s.regs.r10.toBitVec _ hlen', opLoop_succ,
-        new_take _ _ _ (opLoop_length _ _ _ _), new_getD _ _ _ (opLoop_length _ _ _ _),
-        new_drop _ _ _ (opLoop_length _ _ _ _)]
-      have e : x.a.getD s.regs.r10.toBitVec.toNat 0#64 &&& x.b.getD s.regs.r10.toBitVec.toNat 0#64 =
-          andW (x.a.getD s.regs.r10.toBitVec.toNat 0#64) (x.b.getD s.regs.r10.toBitVec.toNat 0#64) := rfl
-      rw [e] at hm
-      xsep hm
-    · rw [hi1]; omega
-  ·
-    rename_i hge
-    rw [hsi, ult_ofNat _ (by omega)] at hge
-    simp only [decide_eq_false_iff_not] at hge
-    have hn : s.regs.r10.toBitVec.toNat = x.n := by omega
-    xcut .strip
-    · exact ⟨hsp, hsaved, hdf, hkept, hr8, hno, ho, by rw [hsn]; exact Nat.le_refl _, hwO, hrS,
-        fun j h1 h2 => absurd h2 (by rw [hsn] at h1; omega)⟩
-    · rw [hdi, hdx, hn] at hm
-      exact hm
-    · rw [hsn]; omega
-
-theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
-    (t : MachineData) :
-    (cuts x R ra t).Region (natAndC.Outcome 0 x R ra t) .entry := by
-  xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, ⟨hdi, hsi, hdx, hcx, hr8, hr9, ha53, hb53, ho53⟩, ⟨hra, hrb, hwo⟩, hrS⟩ :=
-    hpre
-  have hrA : X86WP.RdOK s.regs.rdi.toBitVec (8 * x.a.length) := hdi ▸ hra
-  have hrB : X86WP.RdOK s.regs.rdx.toBitVec (8 * x.b.length) := hdx ▸ hrb
-  have hwO : X86WP.WrOK s.regs.r8.toBitVec (8 * x.o.length) := hr8 ▸ hwo
-  simp only [natAndC] at hmem
-  xrun hk
-  ·
-    rename_i hle hfit _
-    rw [hsi, hcx, ult_ofNat_ofNat (by omega) (by omega)] at hle
-    rw [hsi, hr9, ult_ofNat_ofNat (by omega) (by omega)] at hfit
-    simp only [decide_eq_false_iff_not] at hle hfit
-    have hN : x.n = x.a.length := Nat.min_eq_left (by omega)
-    xcut .loop
-    · exact ⟨hsp, hsaved, hdf, hkept, hdi, hdx, hr8, by rw [hsi, hN], by omega, ho53,
-        show (0#64).toNat ≤ x.n from Nat.zero_le _, hrA, hrB, hwO, hrS⟩
-    · simp only [opLoop, List.drop_zero, List.nil_append]
-      simp only [natAndC] at hm
-      rw [hdi, hdx, hr8]
-      xsep hm
-    · show x.n - 0 + x.n + 1 < 2 ^ 64; omega
-  ·
-    rename_i hle hfit
-    rw [hsi, hcx, ult_ofNat_ofNat (by omega) (by omega)] at hle
-    rw [hsi, hr9, ult_ofNat_ofNat (by omega) (by omega)] at hfit
-    simp only [decide_eq_false_iff_not, decide_eq_true_eq] at hle hfit
-    xend
-    rw [hsp] at hm
-    refine and_ret x.o (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
-      (result_nofit x (by omega)) hm
-  ·
-    rename_i hlt hfit _
-    rw [hsi, hcx, ult_ofNat_ofNat (by omega) (by omega)] at hlt
-    rw [hcx, hr9, ult_ofNat_ofNat (by omega) (by omega)] at hfit
-    simp only [decide_eq_true_eq, decide_eq_false_iff_not] at hlt hfit
-    have hN : x.n = x.b.length := Nat.min_eq_right (by omega)
-    xcut .loop
-    · exact ⟨hsp, hsaved, hdf, hkept, hdi, hdx, hr8, by rw [hcx, hN], by omega, ho53,
-        show (0#64).toNat ≤ x.n from Nat.zero_le _, hrA, hrB, hwO, hrS⟩
-    · simp only [opLoop, List.drop_zero, List.nil_append]
-      simp only [natAndC] at hm
-      rw [hdi, hdx, hr8]
-      xsep hm
-    · show x.n - 0 + x.n + 1 < 2 ^ 64; omega
-  ·
-    rename_i hlt hfit
-    rw [hsi, hcx, ult_ofNat_ofNat (by omega) (by omega)] at hlt
-    rw [hcx, hr9, ult_ofNat_ofNat (by omega) (by omega)] at hfit
-    simp only [decide_eq_true_eq] at hlt hfit
-    xend
-    rw [hsp] at hm
-    refine and_ret x.o (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
-      (result_nofit x (by omega)) hm
-
-/-- **`nat_and` meets its contract** on every host that holds its code, at every placement `k`: the
-composition of the three regions. -/
-theorem nat_and_meets_code {k : Nat} (hk : XInfixAt code k) :
-    natAndC.Meets 0 (Kraken.Labels.label! "nat_and") := by
-  intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
-  obtain ⟨_, hdf, _⟩ := hcall
-  exact (cuts x R ra t).runs_label
-    (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t | .strip => r_strip hk x R ra t)
-    .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
-    hmem
 
 end ConLecheX86.Prove.Nat.And

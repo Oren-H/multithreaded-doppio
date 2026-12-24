@@ -30,6 +30,7 @@ theorem entryArgs_of {V : Tables2} (x : PromoArgs2 V) (henv : EnvAtBoundary2 x) 
   rep := hcut.rep
   packed := hcut.packed
   nodes_below := hbefore.cut.nodes_below
+  ctx := hbefore.cut.ctx
   top := hbefore.cut.top
 
 theorem inv_at_zone_ghost {V : Tables2}

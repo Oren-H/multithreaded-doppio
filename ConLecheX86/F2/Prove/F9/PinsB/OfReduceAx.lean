@@ -1,10 +1,8 @@
 import ConLecheX86.Prove.F9.PinsB.OfReduceAx
-import ConLecheX86Text.F2
-import ConLecheX86.Compose.CutTieC3
-import ConLecheX86.F2.Tie
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinsB.Forms
+import ConLecheX86.F2.Prove.F9.PinsB.SlotRun
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -14,10 +12,10 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
-open ConLecheX86.Prove.Env hiding FindArgs FindPre envFindC envFindTableC envFindProjC
+open ConLecheX86.Prove.Env hiding FindArgs FindPre envFindC
 open ConLecheX86.F2.Prove.Env (FindArgs FindPre envFindC envFindTableC envFindProjC)
 open ConLecheX86.Prove.F9.Pin ConLecheX86.Prove.F9.PinCrec
-open ConLecheX86.Prove.F9.PinsB hiding PArgs PCells PRep PAcc PSig CArgs cvSig pC find_rax
+open ConLecheX86.Prove.F9.PinsB hiding PArgs PCells PRep PAcc PSig CArgs cvSig pC
 open ConLecheX86.F2.Prove.F9.PinsB (PArgs PCells PRep PAcc PSig CArgs cvSig pC find_rax)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of any_frame any_absorb wpS_open1 exit_tail)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
@@ -25,10 +23,9 @@ open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 namespace ConLecheX86.F2.Prove.F9.PinsB.OfReduceAx
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9
 
-open ConLecheX86.Prove.F9.PinsB.CrecV hiding sigV pinCrecVC meets_pinCrecC
+open ConLecheX86.Prove.F9.PinsB.CrecV
 open ConLecheX86.F2.Prove.F9.PinsB.CrecV (sigV pinCrecVC meets_pinCrecC)
-open ConLecheX86.Prove.F9.PinsB.OfReduceAx (pins_reduce pin_nat b0 b1 b2 b3 code code_eq_text model_nat model_bool
-  isNat_iff setw32_iff region48 frame_close48 Cut hslot)
+open ConLecheX86.Prove.F9.PinsB.OfReduceAx (pins_reduce pin_nat b0 b1 b2 b3 code model_nat model_bool isNat_iff setw32_iff region48 frame_close48 Cut hslot)
 
 variable [XHost]
 
@@ -109,6 +106,55 @@ theorem or_ret {x : CArgs CvA} {R : SepProp} {ra : Int64} {t st : MachineData} {
   refine entails_trans ?_ (sepExists_intro f')
   exact pure_intro hf
 
+set_option maxRecDepth 4000 in
+theorem or_no {k : Nat} (hk : XInfixAt code k) {x : CArgs CvA} {R : SepProp} {ra : Int64} {t s st : MachineData}
+    {T : MachineState → Prop} (hT : ∀ q, ofReduceAxC.Outcome 0 x R ra t q → T q) {P : SepProp} {f' : Nat}
+    (hP : P ⊢ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((((t.regs.rsp.toBitVec - 32#64) ↦₆₄ s.regs.r13.toBitVec) ∗
+      ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
+      ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗
+      memRegion (t.regs.rsp.toBitVec - 48#64) 8 ∗ memRegion (t.regs.rsp.toBitVec - 40#64) 8 ∗
+      memRegion x.x.lo ((t.regs.rsp.toBitVec - 48#64).toNat - x.x.lo.toNat)) ∗
+        (PCells x.x f' ∗ (x.a.L.lb ↦₆₄* x.a.L.lw)) ∗ R))
+    (hf : f' ≤ x.x.f) (hlo : x.x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat)
+    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64) (hrd : RdOK (t.regs.rsp.toBitVec - 32#64) 40)
+    (hdf : st.df = false) (hsaved : Kraken.X64.SysV.SavedRegs t s) (h14 : st.regs.r14 = t.regs.r14)
+    (h15 : st.regs.r15 = t.regs.r15) (hkept : Kept t st) (hres : ofReduceAxOkH x.x.st x.x.V x.a.cv = false) :
+    X86WP.ExitS (fun a s' => X86WP.Runs a s' T) (Kraken.Labels.label! "of_reduce_ax_ok__no") st (SepProp.Satisfies P) := by
+  obtain ⟨C, hC⟩ : ∃ C, (memRegion (t.regs.rsp.toBitVec - 48#64) 8 ∗ memRegion (t.regs.rsp.toBitVec - 40#64) 8 ∗
+      memRegion x.x.lo ((t.regs.rsp.toBitVec - 48#64).toNat - x.x.lo.toNat)) = C := ⟨_, rfl⟩
+  obtain ⟨D, hD⟩ : ∃ D, (PCells x.x f' ∗ (x.a.L.lb ↦₆₄* x.a.L.lw)) = D := ⟨_, rfl⟩
+  have b1 : t.regs.rsp.toBitVec - 32#64 = st.regs.rsp.toBitVec + 8#64 := by rw [hrsp]; bv_omega
+  have b2 : t.regs.rsp.toBitVec - 24#64 = st.regs.rsp.toBitVec + 16#64 := by rw [hrsp]; bv_omega
+  have b3 : t.regs.rsp.toBitVec - 16#64 = st.regs.rsp.toBitVec + 24#64 := by rw [hrsp]; bv_omega
+  have b4 : t.regs.rsp.toBitVec - 8#64 = st.regs.rsp.toBitVec + 32#64 := by rw [hrsp]; bv_omega
+  have b5 : t.regs.rsp.toBitVec = st.regs.rsp.toBitVec + 40#64 := by rw [hrsp]; bv_omega
+  have r1 : RdOK (st.regs.rsp.toBitVec + 8#64) 8 := by rw [← b1]; exact hrd.within (by bv_omega)
+  have r2 : RdOK (st.regs.rsp.toBitVec + 16#64) 8 := by rw [← b2]; exact hrd.within (by bv_omega)
+  have r3 : RdOK (st.regs.rsp.toBitVec + 24#64) 8 := by rw [← b3]; exact hrd.within (by bv_omega)
+  have r4 : RdOK (st.regs.rsp.toBitVec + 32#64) 8 := by rw [← b4]; exact hrd.within (by bv_omega)
+  have r5 : RdOK (st.regs.rsp.toBitVec + 40#64) 8 := by rw [← b5]; exact hrd.within (by bv_omega)
+  rw [hC, hD, b1, b2, b3, b4, b5] at hP
+  refine fun m hm => ?_
+  revert m
+  suffices h : X86WP.ExitS (fun a s' => X86WP.Runs a s' T) (Kraken.Labels.label! "of_reduce_ax_ok__no") st (SepProp.Satisfies _)
+    from fun m hm => h m (Satisfies.mono hP hm)
+  clear hP hrd
+  xrun hk
+  refine exit_runs fun m hm => X86WP.Runs.done (hT _ ?_)
+  refine or_ret (f' := f') (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec) (v3 := s.regs.r12.toBitVec)
+    (v4 := s.regs.r13.toBitVec) hf hlo ?_ hdf
+    ⟨hsaved.1, hsaved.2.1, hsaved.2.2.1, hsaved.2.2.2.1, h14, h15⟩ hkept ?_ ?_
+  · show st.regs.rsp.toBitVec + 48#64 = _
+    rw [b5, BitVec.add_assoc]; rfl
+  · show (0#64 : BitVec 64) = _
+    rw [hres]; rfl
+  · rw [hD, b1, b2, b3, b4]
+    rw [show ∀ A B C' D' : SepProp, (A ∗ B ∗ C' ∗ D' ∗ memRegion (t.regs.rsp.toBitVec - 48#64) 8 ∗
+        memRegion (t.regs.rsp.toBitVec - 40#64) 8 ∗ memRegion x.x.lo ((t.regs.rsp.toBitVec - 48#64).toNat - x.x.lo.toNat)) =
+        (A ∗ B ∗ C' ∗ D' ∗ C) from fun _ _ _ _ => by rw [hC]]
+    rw [b5]
+    exact Satisfies.mono (by xent) hm
+
 omit [XHost] in
 /-- **The memory at the tail jump to `pin_cv_ok`** (four pushes popped, the pad given back). -/
 theorem tail_mem48 {m : DataMem} {x : CArgs CvA} {r : BitVec 64} {ra : Int64} {f' : Nat} {R : SepProp}
@@ -186,6 +232,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
   have hdRN := pins_wk hpins .reduceNatName
   simp only [WkN.idx, WkN.name] at hdE hdO hdB hdRB hdN hdRN
   rw [← h14, ← h15]
+  xstep 9
+  refine SlotRun.wpS_slot (S := s.regs.r14.toBitVec) (hs := x.x.hs) 0 8192 (by xent) (by omega) rfl (by decide) (fun rd0 => ?_)
   xrun hk
   xcallHe hF with (⟨x.x.st, x.x.V, x.x.img, x.x.e, (x.x.hs.getD 0 0#32).toNat, 0, x.x.f⟩ : FindArgs) (frame := F1)
   case hd => decide
@@ -222,9 +270,23 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
     obtain ⟨⟨hL, hLb, hLw⟩, hn32, ht32, v, hv⟩ := hok
     have hdi32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by rw [hdi]; exact hn32
     have hO := isNat_iff himg.wf hv hdO
-    xrun hk
+    xstep 2
     ·
-      rename_i hne0 hneN _
+      have h0 : s1.regs.rax.toBitVec = 0#64 := by assumption
+      have hEf := hbE.mp h0
+      refine or_no hk (fun _ h => Or.inl h) (f' := f1) (s := s) (by simp only [hsp, h14, h15, PCells, HCells, sigV]; xent)
+        (by omega) (by rw [← hsp]; omega) (by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp])
+        (by rw [← hsp]; exact hrd48.within (by bv_omega)) (by first | rfl | exact hdf) hsaved h14' h15' hkept ?_
+      simp only [ofReduceAxOkH, hEf, Bool.false_and]
+    have hne0 : (s1.regs.rax.toBitVec == 0#64) = false := by assumption
+    refine SlotRun.wpS_slot (S := s.regs.r14.toBitVec) (hs := x.x.hs) 59 8428 (by xent) (by omega) rfl (by decide) (fun rd59 => ?_)
+    xstep 2
+    rotate_left
+    ·
+      have hneN : (BitVec.setWidth 32 s.regs.rdi.toBitVec == x.x.hs.getD 59 0#32) = false := by assumption
+      clear rd59
+      refine SlotRun.wpS_slot (S := s.regs.r14.toBitVec) (hs := x.x.hs) 42 8360 (by xent) (by omega) rfl (by decide) (fun rd42 => ?_)
+      xrun hk
       have hE : (findN x.x.st x.x.V eqName).isSome = true := by
         cases h : (findN x.x.st x.x.V eqName).isSome
         · exfalso; have := hbE.mpr h; simp [this] at hne0
@@ -250,7 +312,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
       case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; bv_omega
       case hdf => rfl
       case hargs =>
-        refine ⟨h14, h15, ⟨?_, hdB, ?_, pins_reduce.1, rfl, rfl, (by show 0 < 2 ^ 32; decide),
+        refine ⟨h14, h15, ⟨?_, hdB, ?_, ⟨pins_reduce.1, rfl⟩, rfl, rfl, (by show 0 < 2 ^ 32; decide),
           (by show 0 < 2 ^ 32; decide)⟩, ⟨himg, henv, hokv, hpins, (by show f1 < 2 ^ 64; omega), hrep.slack⟩, ?_⟩
         · show (BitVec.setWidth 64 (x.x.hs.getD 42 0#32)).toNat = _
           rw [BitVec.toNat_setWidth]
@@ -282,23 +344,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
         have hr2' : s2.regs.rax.toBitVec = if b2 then 1#64 else 0#64 := hr2
         simp only [PCells, HCells, sigV]
         rw [← h14, ← h15]
-        xrun hk
+        xstep 2
         ·
-          xend
-          rw [hsp, h14, h15] at hm
-          rename_i heq _
+          have heq : BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 := by assumption
           have hf : b2 = false := by
             cases b2
             · rfl
             · rw [hr2'] at heq; simp at heq
-          refine or_ret (f' := f2) (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec)
-            (v3 := s.regs.r12.toBitVec) (v4 := s.regs.r13.toBitVec) (by omega) (by rw [← hsp]; omega)
-            (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept ?_ ?_
-          · show (0#64 : BitVec 64) = _
-            rw [hmodel, ← hb2', hf]; simp
-          · simp only [PCells, HCells] at hm ⊢
-            xsep hm
-        rename_i hne2 _
+          refine or_no hk (fun _ h => Or.inl h) (f' := f2) (s := s) (by simp only [hsp, h14, h15, PCells, HCells, sigV]; xent)
+            (by omega) (by rw [← hsp]; omega) (by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp])
+            (by rw [← hsp]; exact hrd48.within (by bv_omega)) (by first | rfl | exact hdf) hsaved h14' h15' hkept ?_
+          rw [hmodel, ← hb2', hf]; simp
+        have hne2 : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
+        refine SlotRun.wpS_slot (S := s.regs.r14.toBitVec) (hs := x.x.hs) 58 8424 (by xent) (by omega) rfl (by decide) (fun rd58 => ?_)
+        xrun hk
         have hb2t : b2 = true := by
           cases b2
           · rw [hr2'] at hne2; simp at hne2
@@ -315,7 +374,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
         case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; bv_omega
         case hdf => rfl
         case hargs =>
-          refine ⟨h14, h15, ⟨?_, hdRB, ?_, pins_reduce.2.2.1, rfl, rfl, (by show 0 < 2 ^ 32; decide),
+          refine ⟨h14, h15, ⟨?_, hdRB, ?_, ⟨pins_reduce.2.2.1, rfl⟩, rfl, rfl, (by show 0 < 2 ^ 32; decide),
             (by show 0 < 2 ^ 32; decide)⟩, ⟨himg, henv, hokv, hpins, (by show f2 < 2 ^ 64; omega), hrep.slack⟩, ?_⟩
           · show (BitVec.setWidth 64 (x.x.hs.getD 58 0#32)).toNat = _
             rw [BitVec.toNat_setWidth]
@@ -346,24 +405,19 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
           have hb3' : b3 = axPinH x.x.st (findN x.x.st x.x.V reduceBoolName) (reduceOpCvA reduceBoolName) :=
             (Option.some.inj hb3).symm
           have hr3' : s3.regs.rax.toBitVec = if b3 then 1#64 else 0#64 := hr3
-          xrun hk
-          rotate_left
+          xstep 2
           ·
-            xend
-            rw [hsp] at hm
-            rename_i heq _
+            have heq : BitVec.setWidth 32 s3.regs.rax.toBitVec = 0#32 := by assumption
             have hf : b3 = false := by
               cases b3
               · rfl
               · rw [hr3'] at heq; simp at heq
-            refine or_ret (f' := f3) (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec)
-              (v3 := s.regs.r12.toBitVec) (v4 := s.regs.r13.toBitVec) (by omega) (by rw [← hsp]; omega)
-              (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept ?_ ?_
-            · show (0#64 : BitVec 64) = _
-              rw [hmodel, ← hb2', ← hb3', hb2t, hf]; simp
-            · simp only [PCells, HCells, sigV] at hm ⊢
-              xsep hm
-          rename_i hne3
+            refine or_no hk (fun _ h => Or.inl h) (f' := f3) (s := s) (by simp only [hsp, h14, h15, PCells, HCells, sigV]; xent)
+              (by omega) (by rw [← hsp]; omega) (by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp])
+              (by rw [← hsp]; exact hrd48.within (by bv_omega)) (by first | rfl | exact hdf) hsaved h14' h15' hkept ?_
+            rw [hmodel, ← hb2', ← hb3', hb2t, hf]; simp
+          have hne3 : (BitVec.setWidth 32 s3.regs.rax.toBitVec == 0#32) = false := by assumption
+          xrun hk
           have hb3t : b3 = true := by
             cases b3
             · rw [hr3'] at hne3; simp at hne3
@@ -411,19 +465,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
             · rw [hans]
               exact PinCv.pinCv_model himg.wf hv hrec hk4 hdi' hn32 hdx' ht32 hc0 hl0 hlen'
     ·
-      xend
-      rw [hsp, h14, h15] at hm
-      rename_i h0 _
-      have hEf := hbE.mp h0
-      refine or_ret (f' := f1) (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec)
-        (v3 := s.regs.r12.toBitVec) (v4 := s.regs.r13.toBitVec) hf1 (by rw [← hsp]; omega)
-        (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept ?_ ?_
-      · show (0#64 : BitVec 64) = _
-        simp only [ofReduceAxOkH, hEf, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
-      · simp only [PCells, HCells] at hm ⊢
-        xsep hm
-    ·
-      rename_i hne0 hisN0 _
+      have hisN0 : BitVec.setWidth 32 s.regs.rdi.toBitVec = x.x.hs.getD 59 0#32 := by assumption
+      clear rd59
+      refine SlotRun.exS_slot (S := s.regs.r14.toBitVec) (hs := x.x.hs) 3 8204 (by xent) (by omega) rfl (by decide) (fun rd3 => ?_)
+      xrun hk
       have hE : (findN x.x.st x.x.V eqName).isSome = true := by
         cases h : (findN x.x.st x.x.V eqName).isSome
         · exfalso; have := hbE.mpr h; simp [this] at hne0
@@ -444,7 +489,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
       case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; bv_omega
       case hdf => rfl
       case hargs =>
-        refine ⟨h14, h15, ⟨?_, hdN, ?_, pin_nat, rfl, rfl, (by show 0 < 2 ^ 32; decide),
+        refine ⟨h14, h15, ⟨?_, hdN, ?_, ⟨pin_nat, rfl⟩, rfl, rfl, (by show 0 < 2 ^ 32; decide),
           (by show 0 < 2 ^ 32; decide)⟩, ⟨himg, henv, hokv, hpins, (by show f1 < 2 ^ 64; omega), hrep.slack⟩, ?_⟩
         · show (BitVec.setWidth 64 (x.x.hs.getD 3 0#32)).toNat = _
           rw [BitVec.toNat_setWidth]
@@ -476,23 +521,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
         have hr2' : s2.regs.rax.toBitVec = if b2 then 1#64 else 0#64 := hr2
         simp only [PCells, HCells, sigV]
         rw [← h14, ← h15]
-        xrun hk
+        xstep 2
         ·
-          xend
-          rw [hsp, h14, h15] at hm
-          rename_i heq _
+          have heq : BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 := by assumption
           have hf : b2 = false := by
             cases b2
             · rfl
             · rw [hr2'] at heq; simp at heq
-          refine or_ret (f' := f2) (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec)
-            (v3 := s.regs.r12.toBitVec) (v4 := s.regs.r13.toBitVec) (by omega) (by rw [← hsp]; omega)
-            (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept ?_ ?_
-          · show (0#64 : BitVec 64) = _
-            rw [hmodel, ← hb2', hf]; simp
-          · simp only [PCells, HCells] at hm ⊢
-            xsep hm
-        rename_i hne2 _
+          refine or_no hk (fun _ h => Or.inl h) (f' := f2) (s := s) (by simp only [hsp, h14, h15, PCells, HCells, sigV]; xent)
+            (by omega) (by rw [← hsp]; omega) (by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp])
+            (by rw [← hsp]; exact hrd48.within (by bv_omega)) (by first | rfl | exact hdf) hsaved h14' h15' hkept ?_
+          rw [hmodel, ← hb2', hf]; simp
+        have hne2 : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
+        refine SlotRun.wpS_slot (S := s.regs.r14.toBitVec) (hs := x.x.hs) 57 8420 (by xent) (by omega) rfl (by decide) (fun rd57 => ?_)
+        xrun hk
         have hb2t : b2 = true := by
           cases b2
           · rw [hr2'] at hne2; simp at hne2
@@ -509,7 +551,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
         case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; bv_omega
         case hdf => rfl
         case hargs =>
-          refine ⟨h14, h15, ⟨?_, hdRN, ?_, pins_reduce.2.1, rfl, rfl, (by show 0 < 2 ^ 32; decide),
+          refine ⟨h14, h15, ⟨?_, hdRN, ?_, ⟨pins_reduce.2.1, rfl⟩, rfl, rfl, (by show 0 < 2 ^ 32; decide),
             (by show 0 < 2 ^ 32; decide)⟩, ⟨himg, henv, hokv, hpins, (by show f2 < 2 ^ 64; omega), hrep.slack⟩, ?_⟩
           · show (BitVec.setWidth 64 (x.x.hs.getD 57 0#32)).toNat = _
             rw [BitVec.toNat_setWidth]
@@ -540,24 +582,19 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : envFindC.Meets 0 (Kraken.
           have hb3' : b3 = axPinH x.x.st (findN x.x.st x.x.V reduceNatName) (reduceOpCvA reduceNatName) :=
             (Option.some.inj hb3).symm
           have hr3' : s3.regs.rax.toBitVec = if b3 then 1#64 else 0#64 := hr3
-          xrun hk
-          rotate_left
+          xstep 2
           ·
-            xend
-            rw [hsp] at hm
-            rename_i heq _
+            have heq : BitVec.setWidth 32 s3.regs.rax.toBitVec = 0#32 := by assumption
             have hf : b3 = false := by
               cases b3
               · rfl
               · rw [hr3'] at heq; simp at heq
-            refine or_ret (f' := f3) (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec)
-              (v3 := s.regs.r12.toBitVec) (v4 := s.regs.r13.toBitVec) (by omega) (by rw [← hsp]; omega)
-              (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept ?_ ?_
-            · show (0#64 : BitVec 64) = _
-              rw [hmodel, ← hb2', ← hb3', hb2t, hf]; simp
-            · simp only [PCells, HCells, sigV] at hm ⊢
-              xsep hm
-          rename_i hne3
+            refine or_no hk (fun _ h => Or.inl h) (f' := f3) (s := s) (by simp only [hsp, h14, h15, PCells, HCells, sigV]; xent)
+              (by omega) (by rw [← hsp]; omega) (by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp])
+              (by rw [← hsp]; exact hrd48.within (by bv_omega)) (by first | rfl | exact hdf) hsaved h14' h15' hkept ?_
+            rw [hmodel, ← hb2', ← hb3', hb2t, hf]; simp
+          have hne3 : (BitVec.setWidth 32 s3.regs.rax.toBitVec == 0#32) = false := by assumption
+          xrun hk
           have hb3t : b3 = true := by
             cases b3
             · rw [hr3'] at hne3; simp at hne3
@@ -618,17 +655,4 @@ theorem of_reduce_ax_ok_meets_code {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hF hC hV x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-theorem text_eq : ConLecheX86.Text.F2.fn.of_reduce_ax_ok = ConLecheX86.Text.F9A2.fn.of_reduce_ax_ok :=
-  ConLecheX86.F2.Tie.Checker5_of_reduce_ax_ok_f2.trans ConLecheX86.Compose.CutTieC3.F9A2_of_reduce_ax_ok_c3
-
-/-- **`of_reduce_ax_ok` meets `ofReduceAxC`**: the code the reader reads from the pinned text, placed anywhere in any host program, for every input, every caller's frame and return address;
-relative to `env_find`'s contract, `pin_crec_ok`'s over pin records of any kind and `pin_cv_ok`'s
-(`PinCv.pinCvC`). -/
-theorem of_reduce_ax_ok_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.of_reduce_ax_ok k)
-    (hF : envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hC : pinCrecVC.Meets 0 (Kraken.Labels.label! "pin_crec_ok"))
-    (hV : PinCv.pinCvC.Meets 0 (Kraken.Labels.label! "pin_cv_ok")) :
-    ofReduceAxC.Meets 0 (Kraken.Labels.label! "of_reduce_ax_ok") :=
-  of_reduce_ax_ok_meets_code ((code_eq_text.trans text_eq.symm) ▸ hk) hF hC hV
-
 end ConLecheX86.F2.Prove.F9.PinsB.OfReduceAx

@@ -11,14 +11,12 @@ open Kraken.X64
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLeche ConLecheX86.Model.Store ConLecheX86.Link
-open ConLecheX86.Prove.Lvl.Zeroness (split8 split24 any_of tagNe zo_zero zo_succ zo_param zo_max zo_imax inter_nv
-  inter_iz_nv inter_iz_iz)
+open ConLecheX86.Prove.Lvl.Zeroness (split8 split24 any_of tagNe zo_param zo_max inter_nv inter_iz_nv inter_iz_iz)
 open ConLecheX86.F2.Prove.Lvl.Zeroness (lnode kids_units)
 
 namespace ConLecheX86.F2.Prove.Lvl.Zww
 
-open ConLecheX86.Prove.Lvl.Zww (hasZ allZ nn_max nn_succ hasZ_zero hasZ_imax hasZ_param hasZ_max allZ_zero allZ_succ
-  allZ_imax allZ_param allZ_max hasW allW zeroWhereZero_eq view_of_decodeL)
+open ConLecheX86.Prove.Lvl.Zww (hasZ allZ nn_max nn_succ hasZ_param hasZ_max allZ_zero allZ_succ allZ_param allZ_max hasW allW zeroWhereZero_eq view_of_decodeL)
 
 variable [XHost]
 

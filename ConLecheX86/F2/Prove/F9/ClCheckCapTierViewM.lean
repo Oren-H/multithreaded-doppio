@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F9.ClCheckCapSmall
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -137,18 +136,17 @@ theorem v_tierCM (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG (theOuterCM F
   show _ = (eightCM F11 Front Mc Ln S σ g ∗ _)
   ac_rfl
 
-/-- **`t_args`**: the view gives `capTiersC`'s args. -/
 theorem t_argsCM (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG (theOuterCM F11 Front Mc Ln)) :
     F2.Prove.F9.IfaceWholeM.VW (theOuterCM F11 Front Mc Ln) M S B σ g ⊢
       ⌜(twCM F11 Front Mc Ln σ g).small < 2 ^ 64 ∧ (twCM F11 Front Mc Ln σ g).P ≤ (twCM F11 Front Mc Ln σ g).A ∧
-        (twCM F11 Front Mc Ln σ g).A ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS⌝ ∗
+        (twCM F11 Front Mc Ln σ g).A ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS ∧ (twCM F11 Front Mc Ln σ g).P = (St.rs σ).store.top⌝ ∗
       F2.Prove.F9.IfaceWholeM.VW (theOuterCM F11 Front Mc Ln) M S B σ g := by
   rw [v_allCM]
   refine pure_elim (fun hW => pure_elim (fun hC => ?_))
   have hso := hW.1.1
   have hP : g.w.img.top ≤ g.o.2.arenaEnd.toNat := by
     rw [hso.top]; exact Nat.le_trans hso.wf.top_le hC.1.1
-  exact Entails.pure_right ⟨g.o.2.small.isLt, hP, hC.1.2⟩
+  exact Entails.pure_right ⟨g.o.2.small.isLt, hP, hC.1.2, hso.top⟩
     (Entails.pure_right hW (Entails.pure_right hC (Entails.refl _)))
 
 end

@@ -19,15 +19,14 @@ open ConLecheX86.Hand.Prove.Lpu.Code
 
 /-- The code of the three entries, block by block (`codeL` unfolded to its blocks). -/
 private abbrev codeLB : Program :=
-  k0 ++ k1 ++ k2 ++ k3 ++ k4 ++ k5 ++ k6 ++ k7 ++ k8 ++ k9 ++ k10 ++ k11 ++ k12 ++ k13 ++ k14 ++ k15 ++ k16 ++
-    k22 ++ k23 ++ k9a ++ k9b ++ k17 ++ k18 ++ k19 ++ k20 ++ k21 ++ k21a
+  k0 ++ k1 ++ k2 ++ k3 ++ k4 ++ k5 ++ k6 ++ k7 ++ k8 ++ k9 ++ k9c ++ k10 ++ k11 ++ k12 ++ k13 ++ k14 ++ k15 ++ k16 ++
+    k22 ++ k23 ++ k9a ++ k9b ++ k17 ++ k18 ++ k19 ++ k20 ++ k21a ++ k21
 
-/-- Tags 5, 6, 7 (`app`, `lam`, `forallE`): the arm of `lpu_go_m__c3`. -/
 theorem armC3_of_tag {v : Node} {k : Nat} (h : tagOf v = k) (hk : k = 5 ∨ k = 6 ∨ k = 7) : ArmC3 v := by
   subst h
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at hk <;> exact ⟨trivial, rfl⟩
 
-/-- Tags 4, 2, 11 (`const`, `fvar`, `proj`): the arm of `lpu_go__w1h`. -/
+/-- Tags 4, 2, 11 (`const`, `fvar`, `proj`): the arms of `lpu_go__w1h` and `lpu_go__down`. -/
 theorem armW1H_of_tag {v : Node} {k : Nat} (h : tagOf v = k) (hk : k = 4 ∨ k = 2 ∨ k = 11) : ArmW1H v := by
   subst h
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp [tagOf] at hk <;>
@@ -112,10 +111,9 @@ theorem r_miss {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
   all_goals try (
     xcut (.c3 v) <;>
     first
-    | exact ⟨hfr3 _ rfl rfl rfl rfl rfl hdf, hent, hv, hlp,
-        armC3_of_tag (htk _ ‹_› (by decide)) (by decide), hrcx⟩
-    | (simp only [Mem3, UCells, RCells]
-       rw [← hsp, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1, ← h14s, ← h15s, ← hbxs]
+    | exact ⟨⟨hsp, hsaved, hdf, hkept, hdiT⟩, hent, hv, hlp, armC3_of_tag (htk _ ‹_› (by decide)) (by decide)⟩
+    | (simp only [Mem0, UCells, RCells]
+       rw [← h14s, ← h15s, ← hbxs, ← hsp, memRegion_zero, hsplit]
        xsep hm))
   all_goals try (
     xcut (.w1h v) <;>
@@ -142,11 +140,18 @@ theorem r_miss {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
        rw [← hsp, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1, ← h14s, ← h15s, ← hbxs]
        xsep hm))
   all_goals try (
+    xcut (.down v) <;>
+    first
+    | exact ⟨⟨hsp, hsaved, hdf, hkept, hdiT⟩, hent, hv, hlp, armW1H_of_tag (htk _ ‹_› (by decide)) (by decide)⟩
+    | (simp only [Mem0, UCells, RCells]
+       rw [← h14s, ← h15s, ← hbxs, ← hsp, memRegion_zero, hsplit]
+       xsep hm))
+  all_goals try (
     xcut (.lett v) <;>
     first
-    | exact ⟨hfr3 _ rfl rfl rfl rfl rfl hdf, hent, hv, hlp, armLet_of_tag (htk _ ‹_› (by decide)), hrcx, by trivial⟩
-    | (simp only [Mem3, UCells, RCells]
-       rw [← hsp, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1, ← h14s, ← h15s, ← hbxs]
+    | exact ⟨⟨hsp, hsaved, hdf, hkept, hdiT⟩, hent, hv, hlp, armLet_of_tag (htk _ ‹_› (by decide))⟩
+    | (simp only [Mem0, UCells, RCells]
+       rw [← h14s, ← h15s, ← hbxs, ← hsp, memRegion_zero, hsplit]
        xsep hm))
   all_goals try (
     xcut (.mark v x.D x.dw x.ws) <;>

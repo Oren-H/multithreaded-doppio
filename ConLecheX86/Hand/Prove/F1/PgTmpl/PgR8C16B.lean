@@ -26,12 +26,12 @@ open ConLeche.Frontend hiding Field Field.of Field.check appFields axiomFields b
 open ConLeche.Json (parseValue parseMembers parseAfterMember parseStringRest skipWs parseText)
 open ConLecheX86.Prove.F1 (line bytesU)
 
-open ConLecheX86.Prove.F1.PgLine hiding W qw K pm FRegs FMem LInv R12 LAll PayPre OBase OVal LDone Cut cuts
+open ConLecheX86.Prove.F1.PgLine hiding W
 
 namespace ConLecheX86.F2.Prove.F1.PgLineC16BTmpl
-open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC LKeepCB.toC lineFcB lineFcB_ro lineFcB_cells lineFcB_ok lineFcB_acc lineFcB_keep)  
+open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC lineFcB lineFcB_ro)
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PgLineC16
-open ConLecheX86.Prove.F1.PgView (LAcc LAcc.toC LAccC LAccC.rd_strbytes LCells LCellsC LCellsC_def LCellsC_noRO LCells_def LCells_noRO LImg LImg.xcap LKeep LKeep.refl LKeep.trans LKeepC LKeepC.refl LKeepC.trans LOK LOK.toC LOKc LOKc.toLOK LRo LRo_def LRo_plain append_push declCells_noRO litResOK_of_flags)
+open ConLecheX86.Prove.F1.PgView (LAcc LAcc.toC LAccC LAccC.rd_strbytes LCells LCellsC LCellsC_def LCellsC_noRO LCells_def LCells_noRO LImg LImg.xcap LKeep LKeep.refl LKeep.trans LKeepC LKeepC.refl LKeepC.trans LOK LOK.toC LOKc LRo LRo_def LRo_plain append_push declCells_noRO litResOK_of_flags)
 open ConLecheX86.Prove.F1.PsView (LineAt LinesAt nilBytes)
 
 variable {V : Tables2} {cap : Nat} {pre : Array DeclH} [XHost]
@@ -59,48 +59,6 @@ omit [XHost] in
 theorem idxCode_lt_r8 (idx : Option (IdxKey × Nat)) : idxCode idx < 4 := by
   rcases idx with _ | ⟨_ | _ | _, _⟩ <;> simp [idxCode]
 
-/-- r12d's bit 8 set: the line is the stream's first. -/
-theorem first_of_r12_r8 {V : Tables2} {cap : Nat} {pre : Array DeclH} {x : RArgs V cap pre} {r : BitVec 64} {c : Nat}
-    (hc : c < 4) (h : r = BitVec.ofNat 64 (c + 256 * x.fl)) (hne : (BitVec.setWidth 32 r &&& 256#32 == 0#32) = false) :
-    x.first = true := by
-  subst h
-  unfold RArgs.fl at hne
-  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by omega
-  revert hne
-  rcases hc' with rfl | rfl | rfl | rfl <;> cases x.first <;> cases x.ro <;> decide
-
-/-- r12d's bit 8 clear: the line is not the stream's first. -/
-theorem nfirst_of_r12_r8 {V : Tables2} {cap : Nat} {pre : Array DeclH} {x : RArgs V cap pre} {r : BitVec 64} {c : Nat}
-    (hc : c < 4) (h : r = BitVec.ofNat 64 (c + 256 * x.fl)) (he : BitVec.setWidth 32 r &&& 256#32 = 0#32) :
-    x.first = false := by
-  subst h
-  unfold RArgs.fl at he
-  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by omega
-  revert he
-  rcases hc' with rfl | rfl | rfl | rfl <;> cases x.first <;> cases x.ro <;> decide
-
-/-- r12d's bits 8 and 9 clear: neither flag is set. -/
-theorem fl0_of_r12_r8 {V : Tables2} {cap : Nat} {pre : Array DeclH} {x : RArgs V cap pre} {r : BitVec 64} {c : Nat}
-    (hc : c < 4) (h : r = BitVec.ofNat 64 (c + 256 * x.fl)) (he : BitVec.setWidth 32 r &&& 768#32 = 0#32) :
-    x.fl = 0 := by
-  subst h
-  have hf := x.fl_lt
-  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by omega
-  have hf' : x.fl = 0 ∨ x.fl = 1 ∨ x.fl = 2 ∨ x.fl = 3 := by omega
-  revert he
-  rcases hc' with rfl | rfl | rfl | rfl <;> rcases hf' with h | h | h | h <;> rw [h] <;> decide
-
-/-- r12d's bit 8 or 9 set: a flag is set. -/
-theorem fl_of_r12_r8 {V : Tables2} {cap : Nat} {pre : Array DeclH} {x : RArgs V cap pre} {r : BitVec 64} {c : Nat}
-    (hc : c < 4) (h : r = BitVec.ofNat 64 (c + 256 * x.fl)) (hne : (BitVec.setWidth 32 r &&& 768#32 == 0#32) = false) :
-    x.fl ≠ 0 := by
-  intro h0
-  subst h
-  rw [h0] at hne
-  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by omega
-  revert hne
-  rcases hc' with rfl | rfl | rfl | rfl <;> decide
-
 omit [XHost] in
 /-- Word 0 = 23: the header. -/
 theorem pl_header_r8 {pl : LinePayload} (h : plCode pl = 23) : pl = .header := by
@@ -119,12 +77,6 @@ theorem byte_at_r8 {L : List (BitVec 8)} {o : Nat} (h : o < L.length) :
     wordOfBytes .W8 ((L.drop o).take 1) = L[o] := by
   rw [take1_of_lt h]
   exact BitVec.eq_of_toNat_eq (wob8_toNat _)
-
-/-- The parse state's cells with the reader's image `wi`, written out. -/
-theorem pcells_qw_r8 (x : RArgs V cap pre) (B S : BitVec 64) (wi : LImg) :
-    PCells V (W cap pre) B S (qw V cap pre x wi) =
-      ((StoreCells2 B S x.q.img ∗ (V.cells S x.q.vi ∗ IdCells S x.q.ids)) ∗
-        (ConLecheX86.Prove.F1.Decl.DeclCells S wi.d ∗ LCellsC cap S wi)) := rfl
 
 omit [XHost] in
 /-- The line's `}` after its last member: con-leche reads the line's object up to it. -/
@@ -235,17 +187,6 @@ omit [XHost] in
 theorem clsOf_lt_r8 (w : Nat) : clsOf w < 4 := by
   unfold clsOf; repeat' split
   all_goals omega
-
-omit [XHost] in
-/-- r12d's low two bits against ecx: the index key's code is the class. -/
-theorem idx_cls_r8 {f c d : Nat} (hc : c < 4) (hd : d < 4) (hf : f < 4)
-    (h : BitVec.setWidth 32 (BitVec.ofNat 64 (c + 256 * f)) &&& 3#32 = BitVec.setWidth 32 (BitVec.ofNat 64 d)) :
-    c = d := by
-  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by omega
-  have hd' : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by omega
-  revert h
-  rcases hc' with rfl | rfl | rfl | rfl <;> rcases hd' with rfl | rfl | rfl | rfl <;>
-    rcases (by omega : f = 0 ∨ f = 1 ∨ f = 2 ∨ f = 3) with rfl | rfl | rfl | rfl <;> decide
 
 omit [XHost] in
 theorem byte_drop_r8 {L : List (BitVec 8)} {e kk : Nat} (h : e + kk < L.length) :
@@ -448,12 +389,12 @@ theorem fixC_meets_r8 {α : Type} {c : Contract α} {d : Nat} {e : Int64} (h : c
 
 /-- `pa_decl`'s cells but the string. -/
 def declQ_r8 (x : PaDecl.Args) (t : MachineData) : SepProp :=
-  IdCells t.regs.r14.toBitVec x.m ∗ Decl.DeclCells t.regs.r14.toBitVec x.d ∗
+  IdCells t.regs.r14.toBitVec x.m ∗ MaskScr t.regs.r14.toBitVec ∗ Decl.DeclCells t.regs.r14.toBitVec x.d ∗
     (t.regs.rdi.toBitVec ↦₆₄* x.lw) ∗ (PaDecl.wd x.lw 3 ↦₆₄* x.lps)
 
 /-- `pa_decl`'s post but the string. -/
 def declQ'_r8 (x : PaDecl.Args) (t : MachineData) : SepProp :=
-  ∃∗ d' : Decl.DeclImg, ⌜PaDecl.DeclStep x d'⌝ ∗ (IdCells t.regs.r14.toBitVec x.m ∗
+  ∃∗ d' : Decl.DeclImg, ⌜PaDecl.DeclStep x d'⌝ ∗ (IdCells t.regs.r14.toBitVec x.m ∗ MaskScr t.regs.r14.toBitVec ∗
     Decl.DeclCells t.regs.r14.toBitVec d' ∗ (t.regs.rdi.toBitVec ↦₆₄* x.lw) ∗ (PaDecl.wd x.lw 3 ↦₆₄* x.lps))
 
 /-- `pa_decl` at the ghost value `x0`, `Own` lent, `X` passed besides. -/
@@ -473,25 +414,25 @@ omit [XHost] in
 theorem noro_declQ'_r8 (x : PaDecl.Args) (t : MachineData) : SepProp.NoRO (declQ'_r8 x t) := by
   unfold declQ'_r8
   refine SepProp.NoRO.sepExists fun d' => SepProp.NoRO.sepConj (SepProp.NoRO.pure _) ?_
-  refine .sepConj ?_ (.sepConj (declCells_noRO _ _) (.sepConj (.pointsToWords64 _ _) (.pointsToWords64 _ _)))
-  simp only [IdCells]
-  repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact noro_w32_r8 _ _ | apply SepProp.NoRO.sepConj)
+  refine .sepConj ?_ (.sepConj (.sepConj (.memRegion _ _) (.memRegion _ _)) (.sepConj (declCells_noRO _ _) (.sepConj (.pointsToWords64 _ _) (.pointsToWords64 _ _))))
+  simp only [IdCells, MaskCells]
+  repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact SepProp.NoRO.pointsTo32 _ _ | exact SepProp.NoRO.pointsToWords64 _ _ | exact noro_w32_r8 _ _ | exact ConLecheX86.Prove.F1.Apply.xmRest_noRO _ _ | apply SepProp.NoRO.sepConj)
 
 omit [XHost] in
-theorem post_last_r8 {φ : Prop} {A B C D S : SepProp} :
-    ⌜φ⌝ ∗ (A ∗ B ∗ C ∗ D ∗ S) ⊢ (⌜φ⌝ ∗ (A ∗ B ∗ C ∗ D)) ∗ anyHeap := by
+theorem post_last_r8 {φ : Prop} {A B C D E S : SepProp} :
+    ⌜φ⌝ ∗ (A ∗ B ∗ C ∗ D ∗ E ∗ S) ⊢ (⌜φ⌝ ∗ (A ∗ B ∗ C ∗ D ∗ E)) ∗ anyHeap := by
   refine pure_elim (fun hφ => ?_)
-  have h1 : A ∗ B ∗ C ∗ D ∗ S ⊢ (A ∗ B ∗ C ∗ D) ∗ anyHeap := by
+  have h1 : A ∗ B ∗ C ∗ D ∗ E ∗ S ⊢ (A ∗ B ∗ C ∗ D ∗ E) ∗ anyHeap := by
     simp only [sepConj_assoc]
-    exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (entails_anyHeap _))))
+    exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (entails_anyHeap _)))))
   exact entails_trans h1 (sepConj_mono_left (pure_intro hφ))
 
 omit [XHost] in
-theorem pre_str_r8 {Lent X S A B C D : SepProp} (hS : Lent ∗ X ⊢ S) :
-    Lent ∗ (X ∗ (A ∗ B ∗ C ∗ D)) ⊢ A ∗ B ∗ C ∗ D ∗ S := by
+theorem pre_str_r8 {Lent X S A B C D E : SepProp} (hS : Lent ∗ X ⊢ S) :
+    Lent ∗ (X ∗ (A ∗ B ∗ C ∗ D ∗ E)) ⊢ A ∗ B ∗ C ∗ D ∗ E ∗ S := by
   rw [← sepConj_assoc]
   refine entails_trans (sepConj_mono_left hS) ?_
-  rw [sepConj_comm S (A ∗ B ∗ C ∗ D)]
+  rw [sepConj_comm S (A ∗ B ∗ C ∗ D ∗ E)]
   simp only [sepConj_assoc]
   all_goals exact entails_refl _
 

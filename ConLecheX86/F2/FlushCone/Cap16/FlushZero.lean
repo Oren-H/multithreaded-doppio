@@ -26,11 +26,13 @@ noncomputable abbrev zeroSt {L2 : Lim2} (Z A : Nat) (σ : St L2) : St L2 :=
 
 theorem binv_emptyLoc {L2 : Lim2} {mkB : ConLecheX86.Model.EnvV → ConLecheX86.Model.Bodies}
     {σ : ConLecheX86.Model.DS (ConLecheX86.Model.knotCoreF2 L2 mkB)} {P}
-    (h : ConLecheX86.Link.BInv (ConLecheX86.Model.knotCoreF2 L2 mkB) ConLecheX86.Link.KOKL σ P) :
-    ConLecheX86.Link.BInv (ConLecheX86.Model.knotCoreF2 L2 mkB) ConLecheX86.Link.KOKL
+    (h : ConLecheX86.Link.BInv (ConLecheX86.Model.knotCoreF2 L2 mkB) (ConLecheX86.Link.KOKB false) σ P) :
+    ConLecheX86.Link.BInv (ConLecheX86.Model.knotCoreF2 L2 mkB) (ConLecheX86.Link.KOKB false)
       { σ with core := { σ.core with loc := {} } } P :=
-  ⟨{ toKOK := { h.kok.toKOK with }, lok := ConLecheX86.Link.LOK.of_stale h.kok.toKOK.view (fun i w hget => by simp at hget)
-      (h.kok.lok.pairs_stale rfl) },
+  have hl : ConLecheX86.Link.LOK P P (ConLecheX86.Model.Arms.view σ) ({ σ.core with loc := {} } : ConLecheX86.Model.RState).up :=
+    ConLecheX86.Link.LOK.of_stale h.kok.up.view (fun i w hget => by simp [ConLecheX86.Model.RState.up] at hget)
+      (h.kok.up.lok.pairs_stale rfl) h.kok.up.lok.at2 (h.kok.up.lok.pairs2_none rfl)
+  ⟨⟨h.kok.flag, h.kok.closed, ⟨{ h.kok.up.toKOK with }, hl⟩⟩,
     h.dec, h.facts, h.envWF, h.inl⟩
 
 section
@@ -44,14 +46,14 @@ def ZeroStepCM (σ : St L2) (g : DG (theOuterCM F11 Front M Lw)) (σ' : St L2)
     g'.o.2.arenaEnd = g.o.2.arenaEnd ∧ g'.w.env = g.w.env ∧
     σ.rs.store.WF2 ∧ σ.rs.store.top ≤ g.o.2.scrBase.toNat ∧
     g.o.2.scrBase.toNat ≤ g.o.2.arenaEnd.toNat ∧ g.o.2.arenaEnd.toNat ≤ 2 ^ 32 ∧ g'.w.hs = g.w.hs ∧
-    ∀ u, u < g.o.2.promoTop.toNat → g'.w.img.us.getD u 0 = g.w.img.us.getD u 0
+    (∀ u, u < g.o.2.promoTop.toNat → g'.w.img.us.getD u 0 = g.w.img.us.getD u 0) ∧ g'.w.img.fl = g.w.img.fl
 
 /-- **THE ZERO STEP AT `theFlushCM`**: a keep step that takes
 `TiledW4` to `TiledW`. -/
 theorem zero_step_cm {σ σ' : St L2} {g g' : DG (theOuterCM F11 Front M Lw)} (h : ZeroStepCM σ g σ' g') :
     KeepW (capViewCM F11 Front M Lw) σ g σ' g' ∧
       (TiledW4 (capViewCM F11 Front M Lw) σ g → TiledW (capViewCM F11 Front M Lw) σ' g') := by
-  obtain ⟨rfl, hpt, hsb, hpl, hes, hae, henv, hwf2, htop, hsbA, hA, hhs, hu⟩ := h
+  obtain ⟨rfl, hpt, hsb, hpl, hes, hae, henv, hwf2, htop, hsbA, hA, hhs, hu, hfl⟩ := h
   have hwf : σ.rs.store.WF := hwf2.toWF
   have hpt' : (capViewCM F11 Front M Lw).pt g'.o = (capViewCM F11 Front M Lw).pt g.o := by
     show g'.o.2.promoTop.toNat = g.o.2.promoTop.toNat
@@ -69,12 +71,13 @@ theorem zero_step_cm {σ σ' : St L2} {g g' : DG (theOuterCM F11 Front M Lw)} (h
       σ.rs.store.node? h :=
     fun h => ConLecheX86.Link.retop_node? hwf g.o.2.scrBase.toNat g.o.2.arenaEnd.toNat h
   refine ⟨⟨Nat.le_of_eq hpt'.symm,
-      ⟨fun h x _ hd => (ConLecheX86.Link.retop_decodeE hwf g.o.2.scrBase.toNat g.o.2.arenaEnd.toNat h).trans hd,
+      ⟨rfl, fun G h x _ hd =>
+          (ConLecheX86.Link.retop_decodeE (ConLecheX86.Link.wf_withCtx hwf G) g.o.2.scrBase.toNat g.o.2.arenaEnd.toNat h).trans hd,
         fun h x _ hd => (ConLecheX86.Link.retop_decodeN hwf g.o.2.scrBase.toNat g.o.2.arenaEnd.toNat h).trans hd,
         fun h x _ hd => (ConLecheX86.Link.retop_decodeL hwf g.o.2.scrBase.toNat g.o.2.arenaEnd.toNat h).trans hd,
         fun h x _ hd =>
           (ConLecheX86.Link.retop_decodeLs hwf g.o.2.scrBase.toNat g.o.2.arenaEnd.toNat h).trans hd⟩,
-      fun h _ => hnode h, ?_⟩, fun hT => ?_⟩
+      fun h _ => hnode h, rfl, ?_⟩, fun hT => ?_⟩
   · intro hI
     obtain ⟨P, hB⟩ := hI
     have hB' := (binv_emptyLoc (ConLecheX86.F2.Link.Kept.BInv.retop hB htop hsbA hA)).withPst
@@ -85,11 +88,11 @@ theorem zero_step_cm {σ σ' : St L2} {g g' : DG (theOuterCM F11 Front M Lw)} (h
     have e2 : σ.env.decode σ.core.store = some P := hB.dec
     unfold envW
     rw [e1, e2]
-  · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20⟩ := hT
+  · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h22, h21⟩ := hT
     have hss : ConLecheX86.F2.Prove.F9.FlushInst.scanW (capViewCM F11 Front M Lw) g' =
         ConLecheX86.F2.Prove.F9.FlushInst.scanW (capViewCM F11 Front M Lw) g := by
       unfold ConLecheX86.F2.Prove.F9.FlushInst.scanW; rw [hes', henv]
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
     · rw [hpt']; exact tiles_of_node_below (fun h _ => hnode h) h1
     · rw [hpt']; exact h2
     · rw [hpt', hsb']; exact h3
@@ -130,7 +133,7 @@ theorem zero_step_cm {σ σ' : St L2} {g g' : DG (theOuterCM F11 Front M Lw)} (h
         (Nat.le_of_eq hpt'.symm) h14
     ·
       exact ⟨(ConLecheX86.Link.retop_decodeN hwf g.o.2.scrBase.toNat g.o.2.arenaEnd.toNat _).trans h15.anon,
-        (ConLecheX86.Link.retop_decodeL hwf g.o.2.scrBase.toNat g.o.2.arenaEnd.toNat _).trans h15.lzero⟩
+        (ConLecheX86.Link.retop_decodeL hwf g.o.2.scrBase.toNat g.o.2.arenaEnd.toNat _).trans h15.lzero, h15.ctx⟩
     ·
       rw [hpt', hhs]; exact h16
     ·
@@ -148,6 +151,11 @@ theorem zero_step_cm {σ σ' : St L2} {g g' : DG (theOuterCM F11 Front M Lw)} (h
       show g.o.2.scrBase.toNat + 2 ≤ g'.o.2.arenaEnd.toNat
       rw [hae]
       exact h20
+    ·
+      rw [hpt', hfl]
+      exact h22
+    ·
+      exact h21
 
 end
 
@@ -217,7 +225,12 @@ theorem callees_zero (L : ZeroLaws F W RV D promote zero)
                 (L.zx y.S y.B y.d y.s y.g w).pwmP) ∗
               ((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗
               (L.zx y.S y.B y.d y.s y.g w).pwm.zeroed ∗
-              ((L.zx y.S y.B y.d y.s y.g w).tbl3 t.noMem.regs.r14.toBitVec).zeroed) ∗
+              ((L.zx y.S y.B y.d y.s y.g w).tbl3 t.noMem.regs.r14.toBitVec).zeroed ∗
+              ((L.zx y.S y.B y.d y.s y.g w).mask t.noMem.regs.r14.toBitVec).zeroed ∗
+              ((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSidePW.oCtxTop) ↦₆₄ 0#64) ∗
+              ((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSidePW.oAskBase) ↦₆₄ (L.zx y.S y.B y.d y.s y.g w).askP) ∗ (L.zx y.S y.B y.d y.s y.g w).ask.zeroed ∗
+              ((L.zx y.S y.B y.d y.s y.g w).rk t.noMem.regs.r14.toBitVec).zeroed ∗
+              ((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSidePW.oNq) ↦₆₄ 0#64) ∗ ((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSidePW.oNqA) ↦₆₄ 0#64)) ∗
             ((((L.zx y.S y.B y.d y.s y.g w).lpu2 t.noMem.regs.r14.toBitVec).zeroed ∗
               ((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSideLX8.oLpud2N) ↦₆₄ 0#64)) ∗
             ((((L.zx y.S y.B y.d y.s y.g w).wsc t.noMem.regs.r14.toBitVec).zeroed ∗

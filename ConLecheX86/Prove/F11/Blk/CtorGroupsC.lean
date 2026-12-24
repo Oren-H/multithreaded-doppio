@@ -1,3 +1,4 @@
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.F11.Records
 import ConLecheX86.Prove.F11.View
@@ -118,27 +119,6 @@ end CGArgs
 
 variable {σ : Type} [IndCtx σ]
 
-/-- **The groups** the model answers: group `m` is the constructors whose member code is `m`, in block order. -/
-def cgGroups (x : CGArgs σ) : List (List (CValH × Nat)) :=
-  (List.range x.k).map fun m =>
-    x.ctors.filter fun c => cgCode (IndCtx.store x.s) x.names x.lvls x.nP x.k c == m
-
-def cgEntry (x : CGArgs σ) (j m : Nat) : List (BitVec 64) :=
-  [BitVec.ofNat 64 ((lo32 x.bw (x.recW j + 1)).toNat + 2 ^ 32 * (lo32 x.bw (x.recW j + 2)).toNat),
-   BitVec.ofNat 64 ((hi32 x.bw (x.recW j + 3)).toNat + 2 ^ 32 * m),
-   x.bb + BitVec.ofNat 64 (8 * (hi32 x.bw (x.recW j + 1)).toNat)]
-
-/-- **The CS words written**: the entries of group 0, then group 1, ..., each group in block order. -/
-def cgCsWords (x : CGArgs σ) : List (BitVec 64) :=
-  (List.range x.k).flatMap fun m => (x.idx m).flatMap fun j => cgEntry x j m
-
-/-- **The MS words after the call**: word 2 of entry `m` (MS_CTOR0 | MS_NCTORS) := `ctor0 m | cnt m`. -/
-def cgMs (x : CGArgs σ) : List (BitVec 64) :=
-  x.ms.mapIdx fun i w => if i % 5 = 2 then BitVec.ofNat 64 (x.ctor0 (i / 5) + 2 ^ 32 * x.cnt (i / 5)) else w
-
-/-- **The SHAPE header after the call**: SH_NC (the high half of word 0) := the entries in groups. -/
-def cgHdr (x : CGArgs σ) : List (BitVec 64) := x.hdr.set 0 (cgSetHi32 (x.hdr.getD 0 0) x.total)
-
 /-- What the call asks of its ghosts. -/
 structure CGOK (x : CGArgs σ) : Prop where
   arena : ArenaR (IndCtx.store x.s) x.img
@@ -157,33 +137,6 @@ structure CGOK (x : CGArgs σ) : Prop where
   types : ∀ c ∈ cgCtors x.block, ((IndCtx.store x.s).viewE? c.1.type).isSome
   room : IbRoomOK x.base x.top x.lim
 
-/-- The memory the call reads and hands back (with the SHAPE header `hdr` and MS words `ms`): the arena, the
-SHAPE header, the MS array, the names, `S_BLOCK_BASE`, BLOCK. -/
-def CGMem (x : CGArgs σ) (B S : BitVec 64) (hdr ms : List (BitVec 64)) : SepProp :=
-  (B ↦₆₄* x.img.ws) ∗ (x.p ↦₆₄* hdr) ∗ (x.msA ↦₆₄* ms) ∗ IbList x.nmA x.nms ∗ ((S + 1112#64) ↦₆₄ᵣ x.bb) ∗
-    (x.bb ↦₆₄ᵣ* x.bw)
-
-/-- The CS array after the call: the words of the entries in groups, then the rest of the room (contents any). -/
-def CSOut (x : CGArgs σ) : SepProp :=
-  (x.csA ↦₆₄* cgCsWords x) ∗ memRegion (x.csA + BitVec.ofNat 64 (24 * x.total)) (24 * (x.nC - x.total))
-
 variable [XHost]
-
-def ctorGroupsC (σ : Type) [IndCtx σ] : Contract (CGArgs σ) where
-  pre x t := CGMem x t.regs.r15.toBitVec t.regs.r14.toBitVec x.hdr x.ms ∗ memRegion x.csA (24 * x.nC) ∗
-    IbRoom t.regs.r14.toBitVec x.base x.top x.lim ∗ StackMem x.lo t
-  args x t := t.regs.rdi.toBitVec = x.p ∧ t.regs.rsi.toBitVec = x.nmA ∧ CGOK x ∧
-    x.lo.toNat + 64 ≤ t.regs.rsp.toBitVec.toNat
-  post x t _ := CGMem x t.regs.r15.toBitVec t.regs.r14.toBitVec (cgHdr x) (cgMs x) ∗ CSOut x ∗
-    (IbRoom t.regs.r14.toBitVec x.base (x.top + BitVec.ofNat 64 (round8 (4 * x.nC))) x.lim ∗
-      memRegion x.top (round8 (4 * x.nC))) ∗ StackMem x.lo t
-  res x _ _ := blockGroups x.names x.lvls x.nP x.k x.ctors x.s = .ok (cgGroups x, x.s) ∧
-    IbRoomOK x.base (x.top + BitVec.ofNat 64 (round8 (4 * x.nC))) x.lim ∧
-    4 * x.nC ≤ x.lim.toNat - x.top.toNat
-  ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s
-  acc x t := ArenaAcc t.regs.r15.toBitVec x.img ∧ RdOK x.p 72 ∧ WrOK x.p 8 ∧
-    RdOK x.msA (8 * x.ms.length) ∧ WrOK x.msA (8 * x.ms.length) ∧ WrOK x.csA (24 * x.nC) ∧
-    RdOK x.nmA (4 * x.nms.length) ∧ RdOK (t.regs.r14.toBitVec + 1112#64) 8 ∧ RdOK x.bb (8 * x.bw.length) ∧
-    IbRoomAcc t.regs.r14.toBitVec x.top x.lim ∧ StackArea x.lo t.regs.rsp.toBitVec
 
 end ConLecheX86.Prove.F11.Blk

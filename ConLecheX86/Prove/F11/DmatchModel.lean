@@ -1,6 +1,4 @@
 import ConLecheX86.Prove.F11.DmatchSpec
-import ConLecheX86.Prove.F11.Tier
-import ConLecheX86.M3a.RedBase
 import ConLecheX86.Prove.F11.WalkPure
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.M3b.ProjGuardLink

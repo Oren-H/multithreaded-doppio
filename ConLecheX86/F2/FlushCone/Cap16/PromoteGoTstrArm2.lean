@@ -385,7 +385,7 @@ theorem r_tstr {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
   obtain ⟨str, rfl⟩ := str_of_tag hwfS.toWF hnd htag
   obtain ⟨hw1, hwlen, hws32, hh1, hhtop, hws⟩ := str_words hwfS hsok.2.1 hnd
   have hT := t.regs.rsp.toBitVec.isLt
-  have hslk : x.lo.toNat + 1048576 ≤ x.lim.toNat := by
+  have hslk : x.lo.toNat + 331776 ≤ x.lim.toNat := by
     have := hfit.1; simp only [ConLecheX86.Prove.F7.cStackSlack] at this; omega
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega

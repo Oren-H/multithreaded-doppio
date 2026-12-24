@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86.F2.Prove.F7.KeyNoVar
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
 import ConLecheX86.F2.Prove.F7.KEnv
@@ -19,6 +19,7 @@ import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Model2.Copy1
+import ConLecheX86.Hand.Prove.Walk.LbrApp
 import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.WhnfCoreBase
@@ -53,12 +54,12 @@ variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
 
 /-- `kr_wcore_get` in the knot form at `fuelTop`: the whnfCore slot's probe (`whnfCoreLookupH e false`). -/
 def wgetC (ng : Nat) : Contract (KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) Handle) :=
-  rmC (ConLecheX86.F2.Prove.F7.KView.withEnv W) { regs := ConLecheX86.Prove.F7.WhnfCore.keyRegs, res := ConLecheX86.Prove.F7.resOH, need := ng }
+  rmC (ConLecheX86.F2.Prove.F7.KView.withEnv W) { regs := ConLecheX86.F2.Prove.F7.keyRegsN, res := ConLecheX86.Prove.F7.resOH, need := ng }
     (fun h fe e => probeU fe e .whnfCore h) fuelTop
 
 /-- `kr_wcore_put` in the knot form at `fuelTop`: the whnfCore slot's put (`putUM`: `kr_fresh` and the policy). -/
 def wputC (np : Nat) : Contract (KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) ConLecheX86.Prove.F7.WhnfCore.HV) :=
-  rmC (ConLecheX86.F2.Prove.F7.KView.withEnv W) { regs := ConLecheX86.Prove.F7.WhnfCore.putRegs, res := fun _ _ _ => True, need := np }
+  rmC (ConLecheX86.F2.Prove.F7.KView.withEnv W) { regs := ConLecheX86.F2.Prove.F7.putRegsN, res := fun _ _ _ => True, need := np }
     (fun p fe e => putUMF2 L fe e .whnfCore p.h p.v) fuelTop
 
 /-- `mk_app_n` in the knot form at `fuelTop`: `Red.mkAppRange f args i j`. -/
@@ -81,6 +82,31 @@ end Forms
 
 /-! ## The frame -/
 
+/-- **The word of the count** at `fb + 80`: in the cheap mode the counted steps made since the head machine was asked, `4 - r` where `r` of them are left; the full mode does not
+use it. -/
+def CntC (r : Nat) (c : Bool) (b : BitVec 64) : SepProp :=
+  if c = true then ⌜1 ≤ r ∧ r ≤ 4⌝ ∗ ((b + 80#64) ↦₆₄ BitVec.ofNat 64 (4 - r)) else memRegion (b + 80#64) 8
+
+theorem cnt_region (r : Nat) (c : Bool) (b : BitVec 64) : CntC r c b ⊢ memRegion (b + 80#64) 8 := by
+  unfold CntC
+  cases c
+  · exact Entails.refl _
+  · exact pure_elim fun _ => pointsTo64_memRegion _ _
+
+/-- The count at the start. -/
+theorem cnt_start (c : Bool) (b : BitVec 64) : ((b + 80#64) ↦₆₄ 0#64) ⊢ CntC 4 c b := by
+  unfold CntC
+  cases c
+  · exact pointsTo64_memRegion _ _
+  · exact Entails.pure_right ⟨by decide, by decide⟩ (Entails.refl _)
+
+/-- The word in the cheap mode. -/
+theorem cnt_cheap (r : Nat) (b : BitVec 64) : CntC r true b = (⌜1 ≤ r ∧ r ≤ 4⌝ ∗ ((b + 80#64) ↦₆₄ BitVec.ofNat 64 (4 - r))) := rfl
+
+def Fr (r : Nat) (ra : Int64) (t : MachineData) (d : Nat) (c : Bool) (l : ConLecheX86.Prove.F7.WhnfCore.Loc) (P : List Handle) : SepProp :=
+  ConLecheX86.Prove.F7.WhnfCore.Saved ra t ∗ (ConLecheX86.Prove.F7.WhnfCore.fb t ↦₆₄ BitVec.ofNat 64 d) ∗
+    ((ConLecheX86.Prove.F7.WhnfCore.fb t + 8#64) ↦₆₄ BitVec.ofNat 64 c.toNat) ∗ ConLecheX86.Prove.F7.WhnfCore.LocCells (ConLecheX86.Prove.F7.WhnfCore.fb t) l ∗
+    CntC r c (ConLecheX86.Prove.F7.WhnfCore.fb t) ∗ ConLecheX86.Prove.F7.WhnfCore.PendAt (ConLecheX86.Prove.F7.WhnfCore.pk t P) P
 /-! ## The model after each cut -/
 
 section Model
@@ -98,6 +124,40 @@ noncomputable def nlRest (m : Nat) (P : List Handle) (cur v : Handle) (args : Ar
   contK L fe e k d c m P cur true st
 
 end Model
+
+/-! ## The values of a closed application -/
+
+/-- The arguments `ws` of a closed term `cur` are closed. -/
+def ShutL (st : Store) (cur : Handle) (ws : List (BitVec 32)) : Prop := st.lbr cur = 0 → ∀ v ∈ ws, st.lbr v.toNat = 0
+
+theorem args_shut {st : Store} (hwf : st.WF) : ∀ (cur : Handle) (acc args : List Handle), Red.appArgsAccS st cur acc = some args → st.lbr cur = 0 →
+    (∀ v ∈ acc, st.lbr v = 0) → ∀ v ∈ args, st.lbr v = 0 := by
+  intro cur
+  induction cur using Nat.strongRecOn with
+  | _ cur ih =>
+    intro acc args h h0 ha
+    rw [Red.appArgsAccS] at h
+    split at h
+    · rename_i f a hv
+      have hm := ConLecheX86.Hand.Prove.Walk.LbrApp.lbr_app hwf hv
+      rw [h0] at hm
+      split at h
+      · rename_i hlt
+        exact ih f hlt (a :: acc) args h (by omega) (fun v hv' => by
+          rcases List.mem_cons.mp hv' with rfl | hv'
+          · omega
+          · exact ha v hv')
+      · cases h
+    · cases h; exact ha
+    · cases h
+
+/-- **The arguments as the buffer holds them.** -/
+theorem shut_args {st : Store} (hwf : st.WF) {cur : Handle} {args : List Handle} (h : Red.appArgsAccS st cur [] = some args) (h32 : ∀ v ∈ args, v < 2 ^ 32) :
+    ShutL st cur (args.map (BitVec.ofNat 32)) := by
+  intro h0 v hv
+  obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hv
+  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (h32 a ha)]
+  exact args_shut hwf cur [] args h h0 (fun _ h => absurd h (List.not_mem_nil)) a ha
 
 /-! ## The cuts -/
 
@@ -173,10 +233,14 @@ def Com (n f : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t
   ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σ.store y.x.img x.img ∧
   (K y.fe n y.e).whnfCore y.a.f y.a.d y.a.i y.σ = rest σ ∧
   KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x σ ∧ KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x ∧ y.σ.store.Ext σ.store ∧
-  KAcc (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∧ (∀ p ∈ P, LiveE σ.store p) ∧ (y.a.f = true → P = [])
+  KAcc (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∧ (∀ p ∈ P, ConLecheX86.F2.Prove.F7.KeyE σ.store p) ∧ (y.a.f = true → P = [])
 
-noncomputable abbrev ML (f : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) : Nat → List Handle → Handle → RM Handle :=
-  whnfCoreLoopWF2 L.lim L.C y.fe y.e (K y.fe f y.e) y.a.d y.a.f
+noncomputable abbrev ML (f : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (m : Nat) : List Handle → Handle → RM Handle :=
+  whnfCoreLoopWF2 L.lim L.C y.fe y.e (K y.fe f y.e) y.a.d y.a.f m L.r
+
+/-- How it goes on behind a counted step. -/
+noncomputable abbrev NL (f : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) : Nat → List Handle → Handle → RM Handle :=
+  nextL L y.fe y.e (K y.fe f y.e) y.a.d y.a.f
 
 /-- The cut table. -/
 def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) :
@@ -203,42 +267,42 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .peel σ x φ m P cur ws tb i => fun s => ∃ f,
         Com W K n f y t σ x φ P (ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length))
           (peelRest L y.fe y.e (K y.fe f y.e) y.a.d y.a.f m P cur tb (ConLecheX86.Prove.F7.WhnfCore.hs ws) i) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ LiveE σ.store cur ∧ φ ≤ m ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ φ ≤ m ∧
         s.regs.rdi.toBitVec.toNat = tb ∧ s.regs.rsi.toBitVec.toNat = i ∧ s.regs.rcx.toBitVec.toNat = ws.length ∧
         s.regs.r13.toBitVec = ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length) ∧ 1 ≤ i ∧ i ≤ ws.length ∧
-        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat)
+        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧ ShutL σ.store cur ws
     | .peel_l σ x φ m P cur ws tb i => fun s => ∃ f,
         Com W K n f y t σ x φ P (ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length))
           (peelRest L y.fe y.e (K y.fe f y.e) y.a.d y.a.f m P cur tb (ConLecheX86.Prove.F7.WhnfCore.hs ws) i) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ LiveE σ.store cur ∧ φ ≤ m ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ φ ≤ m ∧
         s.regs.rdi.toBitVec.toNat = tb ∧ s.regs.rsi.toBitVec.toNat = i ∧ s.regs.rcx.toBitVec.toNat = ws.length ∧
         s.regs.r13.toBitVec = ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length) ∧ 1 ≤ i ∧ i < ws.length ∧
-        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧ ∃ ty bd, σ.store.viewE? tb = some (.lam ty bd)
+        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧ ShutL σ.store cur ws ∧ ∃ ty bd, σ.store.viewE? tb = some (.lam ty bd)
     | .pend σ x φ m P cur ws tb i => fun s => ∃ f,
         Com W K n f y t σ x φ P (ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length))
           (peelRest L y.fe y.e (K y.fe f y.e) y.a.d y.a.f m P cur tb (ConLecheX86.Prove.F7.WhnfCore.hs ws) i) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ LiveE σ.store cur ∧ φ ≤ m ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ φ ≤ m ∧
         s.regs.rdi.toBitVec.toNat = tb ∧ s.regs.rsi.toBitVec.toNat = i ∧ s.regs.rcx.toBitVec.toNat = ws.length ∧
         s.regs.r13.toBitVec = ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length) ∧ 1 ≤ i ∧ i ≤ ws.length ∧
-        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧
+        LiveE σ.store tb ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧ ShutL σ.store cur ws ∧
         (i = ws.length ∨ (i < ws.length ∧ ∃ tv, σ.store.viewE? tb = some tv ∧ (∀ ty bd, tv ≠ .lam ty bd)))
     | .nl σ x φ m P cur ws v => fun s => ∃ f,
         Com W K n f y t σ x φ P (ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length))
           (nlRest L y.fe y.e (K y.fe f y.e) y.a.d y.a.f m P cur v (ConLecheX86.Prove.F7.WhnfCore.hs ws)) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ LiveE σ.store cur ∧ φ ≤ m ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ φ ≤ m ∧
         s.regs.rdi.toBitVec.toNat = v ∧ s.regs.r13.toBitVec = ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length) ∧
         1 ≤ ws.length ∧ LiveE σ.store v ∧ (∀ v ∈ ws, LiveE σ.store v.toNat) ∧
         ∃ vv, σ.store.viewE? v = some vv ∧ (∀ ty bd, vv ≠ .lam ty bd)
     | .contk σ x φ m P cur r => fun s => ∃ f,
-        Com W K n f y t σ x φ P (ConLecheX86.Prove.F7.WhnfCore.pk t P) (ML W K L f y m (pushKey (!y.a.f) cur P) r) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.rax.toBitVec.toNat = r ∧ LiveE σ.store cur ∧ LiveE σ.store r ∧
+        Com W K n f y t σ x φ P (ConLecheX86.Prove.F7.WhnfCore.pk t P) (NL W K L f y m (pushKey (!y.a.f) cur P) r) s ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.rax.toBitVec.toNat = r ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ LiveE σ.store r ∧
         φ ≤ m
     | .donek σ x φ P cur r => fun s => ∃ f,
         Com W K n f y t σ x φ P (ConLecheX86.Prove.F7.WhnfCore.pk t P) (finH L y.fe y.e y.a.f (pushKey (!y.a.f && !(r == cur)) cur P) r) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.rax.toBitVec.toNat = r ∧ LiveE σ.store cur ∧ LiveE σ.store r
+        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.rax.toBitVec.toNat = r ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ LiveE σ.store r
     | .donep σ x φ P cur r => fun s => ∃ f,
         Com W K n f y t σ x φ P (ConLecheX86.Prove.F7.WhnfCore.pk t P) (finH L y.fe y.e y.a.f (cur :: P) r) s ∧
-        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.r13.toBitVec.toNat = r ∧ LiveE σ.store cur ∧ LiveE σ.store r ∧
+        s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.r13.toBitVec.toNat = r ∧ ConLecheX86.F2.Prove.F7.KeyE σ.store cur ∧ LiveE σ.store r ∧
         y.a.f = false
     | .proj σ x φ m P cur => fun s => ∃ f, Com W K n f y t σ x φ P (ConLecheX86.Prove.F7.WhnfCore.pk t P) (ML W K L f y (m + 1) P cur) s ∧
         s.regs.rbx.toBitVec.toNat = cur ∧ φ ≤ m ∧ ∃ sn i pe, σ.store.viewE? cur = some (.proj sn i pe)
@@ -254,20 +318,20 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .peel _ x φ _ P _ ws _ _ | .peel_l _ x φ _ P _ ws _ _ | .pend _ x φ _ P _ ws _ _ =>
       fun _ m => ∃ l : ConLecheX86.Prove.F7.WhnfCore.Loc,
         l.w16.toNat = ws.length ∧ l.w24.toNat = ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length ∧
-        m ⊨ ConLecheX86.Prove.F7.WhnfCore.Fr ra t y.a.d y.a.f l P ∗ ConLecheX86.Prove.F7.WhnfCore.Buf (ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length)) ws (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length) ∗
+        m ⊨ Fr L.r ra t y.a.d y.a.f l P ∗ ConLecheX86.Prove.F7.WhnfCore.Buf (ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length)) ws (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length) ∗
           (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
             memRegion y.lo ((ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length)).toNat - y.lo.toNat)) ∗ R
     | .nl _ x φ _ P _ ws v => fun _ m => ∃ l : ConLecheX86.Prove.F7.WhnfCore.Loc,
         l.w16.toNat = ws.length ∧ l.w24.toNat = ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length ∧ l.w32.toNat = v ∧
-        m ⊨ ConLecheX86.Prove.F7.WhnfCore.Fr ra t y.a.d y.a.f l P ∗ ConLecheX86.Prove.F7.WhnfCore.Buf (ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length)) ws (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length) ∗
+        m ⊨ Fr L.r ra t y.a.d y.a.f l P ∗ ConLecheX86.Prove.F7.WhnfCore.Buf (ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length)) ws (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length) ∗
           (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
             memRegion y.lo ((ConLecheX86.Prove.F7.WhnfCore.pk t P - BitVec.ofNat 64 (ConLecheX86.Prove.F7.WhnfCore.bufSz ws.length)).toNat - y.lo.toNat)) ∗ R
     | .ns _ x φ _ P _ k h => fun _ m => ∃ l : ConLecheX86.Prove.F7.WhnfCore.Loc, l.w16.toNat = k ∧ l.w32.toNat = h ∧
-        m ⊨ ConLecheX86.Prove.F7.WhnfCore.Fr ra t y.a.d y.a.f l P ∗ (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
+        m ⊨ Fr L.r ra t y.a.d y.a.f l P ∗ (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
           memRegion y.lo ((ConLecheX86.Prove.F7.WhnfCore.pk t P).toNat - y.lo.toNat)) ∗ R
     | .loop _ x φ _ P _ | .app _ x φ _ P _ | .contk _ x φ _ P _ _ | .donek _ x φ P _ _ | .donep _ x φ P _ _
     | .proj _ x φ _ P _ | .lett _ x φ _ P _ | .finish _ x φ P _ | .store _ x φ P _ => fun _ m => ∃ l : ConLecheX86.Prove.F7.WhnfCore.Loc,
-        m ⊨ ConLecheX86.Prove.F7.WhnfCore.Fr ra t y.a.d y.a.f l P ∗ (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
+        m ⊨ Fr L.r ra t y.a.d y.a.f l P ∗ (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∗ KnotWords y.S y.lim φ y.e ∗
           memRegion y.lo ((ConLecheX86.Prove.F7.WhnfCore.pk t P).toNat - y.lo.toNat)) ∗ R
   meas
     | .entry => fun _ => 2 ^ 200

@@ -11,8 +11,8 @@ namespace ConLecheX86.Prove.F11.Iota.PA243
 
 open ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.Iota.PA
-open ConLecheX86.Prove.F11.Leaf (EnvLink LiveL LiveLs LiveNm u32s mkLParamK)
-open ConLecheX86.Prove.F11.Leaf.ParamLevels (restRun restRun_step restRun_nil paramLevels_ok)
+open ConLecheX86.Prove.F11.Leaf (EnvLink LiveL LiveLs LiveNm u32s)
+open ConLecheX86.Prove.F11.Leaf.ParamLevels (restRun)
 
 variable [XHost] (T : TierI) (L : EnvLink T.V)
 

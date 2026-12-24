@@ -15,6 +15,7 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F5.InstLiftGoStep
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -180,12 +181,12 @@ theorem r_letB {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
     exact letR_stk hstk (by omega) hd64
   have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hsacc : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec ls.img :=
-    StoreAcc2.of_grow ⟨hwS, hwB, hwA', hwL, hwP⟩ hls.grow
+  have hsacc : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec ls.img := by
+    rw [h14, h15]; exact StoreAcc2.of_grow hacc hls.grow
   as_aux_lemma =>
     xrun hk
-    xcallHe hmk with (⟨ls.st, ls.img, ls.vi⟩ : MkArgs2 V) (frame := F)
-    case F =>
+    xcallHe hmk with (⟨ls.st, ls.img, ls.vi⟩ : MkArgs2 V) (frame := Fc)
+    case Fc =>
       exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗
         ((((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗ ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗
           ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
@@ -291,6 +292,9 @@ theorem r_letV {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
   xnormt
   rw [letR_room _ h48 hd64]
   as_aux_lemma =>
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := ls.img.us) (by xent) hwB (fun hU => ?_)
+    obtain ⟨rk, ak⟩ := hU.unit s.regs.rbx.toBitVec 24 6 rfl hj6
+    obtain ⟨rkh, akh⟩ := hU.high (BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)) hjb
     xrun hk
     ·
       have hc1 : cOf t + 1 < satLbr := by
@@ -328,8 +332,8 @@ theorem r_letV {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
         exact h
       have hcF : lbrCut ls.st b (cOf t + 1) = false := by
         rw [LiftGo.cut_iff hc1]; exact decide_eq_false (Nat.not_le.mpr hlt)
-      xcallHe (cal.go h48) with (GoArgs.sub x ls) (frame := F)
-      case F =>
+      xcallHe (cal.go h48) with (GoArgs.sub x ls) (frame := Fc)
+      case Fc =>
         exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
           ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗
           ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
@@ -421,8 +425,8 @@ theorem r_letV {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
         unfold satLbr at *
         omega
       have hcF : lbrCut ls.st b satLbr = false := edge_go (edge_eq hlbrv ‹_›)
-      xcallHe (cal.edge h48) with (GoArgs.sub x ls) (frame := F)
-      case F =>
+      xcallHe (cal.edge h48) with (GoArgs.sub x ls) (frame := Fc)
+      case Fc =>
         exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
           ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗
           ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
@@ -531,6 +535,9 @@ theorem r_letT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
   xnormt
   rw [letR_room _ h48 hd64]
   as_aux_lemma =>
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := ls.img.us) (by xent) hwB (fun hU => ?_)
+    obtain ⟨rk, ak⟩ := hU.unit s.regs.rbx.toBitVec 12 3 rfl hj3
+    obtain ⟨rkh, akh⟩ := hU.high (BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)) hjv
     xrun hk
     ·
       have hle : ls.st.lbr v ≤ cOf t := by
@@ -558,8 +565,8 @@ theorem r_letT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
         exact h
       have hcF : lbrCut ls.st v (cOf t) = false := by
         rw [LiftGo.cut_iff hcc]; exact decide_eq_false (Nat.not_le.mpr hlt)
-      xcallHe (cal.go h48) with (GoArgs.sub x ls) (frame := F)
-      case F =>
+      xcallHe (cal.go h48) with (GoArgs.sub x ls) (frame := Fc)
+      case Fc =>
         exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
           ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗
           ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
@@ -666,6 +673,10 @@ theorem r_lett {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
   rw [ht, letR_split _ h48 hd64, ← h14, ← h15]
   xnormt
   as_aux_lemma =>
+    xstep 6
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hwB (fun hU => ?_)
+    obtain ⟨rk, ak⟩ := hU.unit s.regs.rdi.toBitVec 8 2 rfl (by omega)
+    obtain ⟨rkh, akh⟩ := hU.high (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)) htl
     xrun hk
     ·
       have hle : x.st.lbr ty ≤ cOf t := by
@@ -693,8 +704,8 @@ theorem r_lett {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
       have hcF : lbrCut x.st ty (cOf t) = false := by
         rw [LiftGo.cut_iff hcc]; exact decide_eq_false (Nat.not_le.mpr hlt)
       rw [letR_join _ h48 hd64]
-      xcallHe (cal.go h48) with (GoArgs.sub x (LS.ofArgs x)) (frame := F)
-      case F =>
+      xcallHe (cal.go h48) with (GoArgs.sub x (LS.ofArgs x)) (frame := Fc)
+      case Fc =>
         exact ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗
           ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
           ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗

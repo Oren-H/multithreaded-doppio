@@ -73,7 +73,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
   have hi64 : i < 2 ^ 64 := by simpa [Node.fits] using hfit
   have he32 : x.a.e < 2 ^ 32 := lt32_of_ent hwf hent
   have hex3 : s.regs.r12.toBitVec.toNat + 7 < x.x.img.us.length := by omega
-  have hsl : x.x.lo.toNat + 1048576 ≤ x.x.lim.toNat := hq.slack
+  have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
   have hT56 : 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsp' : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by
     rw [hsp]; exact toNat_subk (a := 56) hT56
@@ -172,7 +172,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
       rw [hif] at hmod
       simp only [Bool.false_eq_true, ite_false] at hmod
       have hdm := hH.dm_le
-      have hcs : cSlack = 1048576 := rfl
+      have hcs : cSlack = 331776 := rfl
       have hlodm : x.x.lo.toNat + dm ≤ (s.regs.rsp.toBitVec - 8#64).toNat := by
         have := hA8.1; rw [toNat_subk (a := 8) (by omega)]; omega
       have hd1' : (x1.st.decodeE (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat).isSome := by

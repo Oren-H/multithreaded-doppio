@@ -141,7 +141,7 @@ def r_entry_G2 : Prop :=
   ∀ (hb32 :
       x.a.b < 2 ^ 32),
   ∀ (hcs :
-      cStackSlack = 1048576),
+      cStackSlack = 331776),
   ∀ (hSw :
       WrOK s.regs.r14.toBitVec 4096),
   ∀ (hg :
@@ -873,7 +873,7 @@ def r_entry_G3 : Prop :=
   ∀ (hb32 :
       x.a.b < 2 ^ 32),
   ∀ (hcs :
-      cStackSlack = 1048576),
+      cStackSlack = 331776),
   ∀ (hSw :
       WrOK s.regs.r14.toBitVec 4096),
   ∀ (hg :
@@ -2580,7 +2580,7 @@ def r_entry_G4 : Prop :=
   ∀ (hb32 :
       x.a.b < 2 ^ 32),
   ∀ (hcs :
-      cStackSlack = 1048576),
+      cStackSlack = 331776),
   ∀ (hSw :
       WrOK s.regs.r14.toBitVec 4096),
   ∀ (hg :

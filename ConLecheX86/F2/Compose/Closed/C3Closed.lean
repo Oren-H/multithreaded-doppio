@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Closed.PartC3
 import ConLecheX86.F2.Compose.Supply.PartIlp
 import ConLecheX86.F2.Prove.F5c.ILPGoMeets
@@ -13,7 +13,7 @@ open X86WP (XHost XInfixAt)
 namespace ConLecheX86.F2.Compose.Closed.C3Closed
 
 structure Callees : Prop where
-  lvlSubstC_dw_wTg : ∀ [XHost] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst k →
+  lvlSubstC_dw_wTg : ∀ [XHost] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.lvl_subst k →
       ConLecheX86.F2.Prove.Store.MkLSucc.mkLSuccC.Meets 0 (Kraken.Labels.label! "st_mk_lsucc") →
       ConLecheX86.F2.Prove.Store.MkLMax.mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax") →
       ConLecheX86.F2.Prove.Store.MkLIMax.mkLIMaxC.Meets 0 (Kraken.Labels.label! "st_mk_limax") →
@@ -26,7 +26,7 @@ structure Callees : Prop where
       ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 e → ∀ {d : Nat} (hs : List (BitVec 32)),
       (ConLecheX86.F2.Prove.Store.mkLListVC V hs).Meets d e
 
-theorem w108Callees (H : Callees) : ConLecheX86.F2.Compose.Closed.PartC3.Callees where
+theorem part108Callees (H : Callees) : ConLecheX86.F2.Compose.Closed.PartC3.Callees where
   calleesDwT_of_texts :=
     ConLecheX86.F2.Compose.Supply.PartIlp.calleesDwT_of_texts H.lvlSubstC_dw_wTg H.mkLListVC_of_native
   inst_lparams_meets := fun hk cal => ConLecheX86.F2.Prove.F5c.ILPGo.inst_lparams_meets hk cal

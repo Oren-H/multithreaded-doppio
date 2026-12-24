@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F7.StepRec
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Store.GivenUnits
+import ConLecheX86.F2.Store.GivenWords
 
 open Kraken.X64
 
@@ -33,7 +35,7 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤ 
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, -, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, -, -⟩, hlen, hM, hres,
     hrep, hgeo, hext, hφ, hext_pk, hacc⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -56,7 +58,7 @@ theorem r_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hlp, hlq, hM, hrep, hgeo, hext, hφ, hext_pk, hacc⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -69,11 +71,15 @@ theorem r_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
   have hspp := span_of_viewE hrep.1 hvp
   have hspq := span_of_viewE hrep.1 hvq
   obtain ⟨⟨-, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc
-  have hwB' : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact RdOK.of_wr hwB
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact hwB
   have hiPL : s.regs.rbx.toBitVec.toNat < xc.img.us.length := by rw [hbx]; omega
   have hiQL : s.regs.rbp.toBitVec.toNat < xc.img.us.length := by rw [hbp]; omega
   simp only [CutMem, FrameS, KCells, StoreCells2] at hmem ⊢
   rw [← hsp, ← h15s] at hmem ⊢
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := xc.img.us) (by xent) hwB' (fun hU => ?_)
+  obtain ⟨rd1, ra1⟩ := hU.tag s.regs.rbp.toBitVec hiQL
+  obtain ⟨rd0, ra0⟩ := hU.tag s.regs.rbx.toBitVec hiPL
   xrun hk
   all_goals first
   |
@@ -177,7 +183,7 @@ theorem r_disp_one {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hHA, hSA, hHB, hSB, hφ, hrep, hacc⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -239,13 +245,16 @@ theorem r_disp_one {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112
         have happ1 := ConLecheX86.F2.Prove.F7.Arm.appFnS_extH hext1 _ happA
         have hlX1 := hla.ext hext1
         obtain ⟨⟨-, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc1
-        have hwB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [h15s]; exact RdOK.of_wr hwB
+        have hwB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [h15s]; exact hwB
         have hi0 : (sl.getD 0 0#64).toNat = hA := by
           rw [e0]; simp only [BitVec.toNat_ofNat]; omega
         have hiL : (sl.getD 0 0#64).toNat < x1.img.us.length := by rw [hi0]; omega
         have ht1 := tag8 hrep1.1.arena hva1
         simp only [KAt, KCells, StoreCells2]
         rw [← h15s]
+        xnorm
+        refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x1.img.us) (by xent) hwB' (fun hU => ?_)
+        obtain ⟨rd0, ra0⟩ := hU.tag (sl.getD 0 0#64) hiL
         xrun hk
         ·
           obtain ⟨r', ho, hr1, hrl⟩ := resOHs_ne32 hres1 (by assumption)
@@ -366,13 +375,16 @@ theorem r_disp_one {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112
         have happ1 := ConLecheX86.F2.Prove.F7.Arm.appFnS_extH hext1 _ happB
         have hlX1 := hlb.ext hext1
         obtain ⟨⟨-, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc1
-        have hwB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [h15s]; exact RdOK.of_wr hwB
+        have hwB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [h15s]; exact hwB
         have hi0 : (sl.getD 1 0#64).toNat = hB := by
           rw [e1]; simp only [BitVec.toNat_ofNat]; omega
         have hiL : (sl.getD 1 0#64).toNat < x1.img.us.length := by rw [hi0]; omega
         have ht1 := tag8 hrep1.1.arena hvb1
         simp only [KAt, KCells, StoreCells2]
         rw [← h15s]
+        xnorm
+        refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x1.img.us) (by xent) hwB' (fun hU => ?_)
+        obtain ⟨rd0, ra0⟩ := hU.tag (sl.getD 1 0#64) hiL
         xrun hk
         ·
           obtain ⟨r', ho, hr1, hrl⟩ := resOHs_ne32 hres1 (by assumption)
@@ -455,6 +467,19 @@ theorem r_disp_one {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112
       exfalso; rename_i h2 _; rw [e2] at h2; exact absurd h2 (by decide)
   · exact absurd ⟨rfl, rfl⟩ hnt
 
+/-- The block `lazy_delta_step__a_unf` stands in the routine's code. -/
+theorem code_aUnf {k : Nat} (hk : XInfixAt code k) : ∃ j, XInfixAt b8 j := by
+  unfold code at hk
+  iterate 15 replace hk := X86WP.infix_append_left hk
+  exact ⟨_, X86WP.infix_append_right hk⟩
+
+theorem code_both {k : Nat} (hk : XInfixAt code k) :
+    XInfixAt b10 (k + b0.length + b1.length + b2.length + b3.length + b4.length + b5.length + b6.length + b7.length +
+      b8.length + b9.length) := by
+  unfold code at hk
+  iterate 13 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by simp only [List.length_append, Nat.add_assoc])
+
 set_option maxHeartbeats 8000000 in
 /-- The dispatch with both sides unfoldable: the two hint bytes, for two regular hints the heights in the two records. -/
 theorem r_disp_tt (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤ cStackSlack)
@@ -464,7 +489,7 @@ theorem r_disp_tt (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hHA, hSA, hHB, hSB, hφ, hrep, hacc⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -501,7 +526,7 @@ theorem r_disp_tt (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu
   obtain ⟨hfa, hc1, hea⟩ := const_name_unit hrep.1 hva
   obtain ⟨hfb, hc2, heb⟩ := const_name_unit hrep.1 hvb
   obtain ⟨⟨hwS, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc
-  have hwB' : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15s]; exact RdOK.of_wr hwB
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15s]; exact hwB
   have hwS' : WrOK s.regs.r14.toBitVec 4096 := by rw [h14, hS]; exact hwS
   have hia0 : (sl.getD 0 0#64).toNat = hA := by
     rw [e0]; simp only [BitVec.toNat_ofNat]; omega
@@ -531,9 +556,43 @@ theorem r_disp_tt (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu
   simp only [Env.EnvCells]
   have h14s : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
   rw [← h14s]
-  xrun hk
-  all_goals try (exfalso; have h := ‹sl.getD 2 0#64 = 0#64›; rw [e2] at h; exact absurd h (by decide))
-  all_goals try (exfalso; have h := ‹sl.getD 5 0#64 = 0#64›; rw [e5] at h; exact absurd h (by decide))
+  xstep 3
+  rotate_left
+  · exfalso; have h := ‹sl.getD 2 0#64 = 0#64›; rw [e2] at h; exact absurd h (by decide)
+  obtain ⟨jA, hbA⟩ := code_aUnf hk
+  refine X86WP.Loop.exit_goto_at hbA (X86WP.Loop.label_head hbA rfl) rfl ?_
+  xstep 3
+  rotate_left
+  · exfalso; have h := ‹sl.getD 5 0#64 = 0#64›; rw [e5] at h; exact absurd h (by decide)
+  have hbB := code_both hk
+  refine X86WP.Loop.exit_goto_at hbB (X86WP.Loop.label_head hbB rfl) rfl ?_
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_rd (w := .W8) (ea := s.regs.rsp.toBitVec + 25#64) (v := BitVec.setWidth 8 (sl.getD 3 0#64 >>> 8))
+    (X86WP.Heap.MemRd.of_words64_in_at (off := 25) (a := s.regs.rsp.toBitVec) (ws := sl) (w := .W8) (by xent)
+      (by rw [X86WP.bv_add_sub_cancel_left]; rfl) (by decide) (by rw [hlen]; decide)) (fun rd25 => ?_)
+  have ra25 : RdOK (s.regs.rsp.toBitVec + 25#64) 1 := ConLecheX86.F2.Store.Given.wd_acc (c := 25) hsr (by rw [X86WP.bv_add_sub_cancel_left]; rfl) (by decide)
+  refine ConLecheX86.F2.Store.Given.wpS_rd (w := .W8) (ea := s.regs.rsp.toBitVec + 49#64) (v := BitVec.setWidth 8 (sl.getD 6 0#64 >>> 8))
+    (X86WP.Heap.MemRd.of_words64_in_at (off := 49) (a := s.regs.rsp.toBitVec) (ws := sl) (w := .W8) (by xent)
+      (by rw [X86WP.bv_add_sub_cancel_left]; rfl) (by decide) (by rw [hlen]; decide)) (fun rd49 => ?_)
+  have ra49 : RdOK (s.regs.rsp.toBitVec + 49#64) 1 := ConLecheX86.F2.Store.Given.wd_acc (c := 49) hsr (by rw [X86WP.bv_add_sub_cancel_left]; rfl) (by decide)
+  have hid := fun (_ : Unit) => (⟨hnu, hc, @hfv, hmem, hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea,
+    hlo, hφn, hφt, hla, hlb, hbx, hbp, hφ, hrep, hacc, hsl, ht104, hsn, h15s, e4, e7, huA, hhA, hhtA, huB, hhB,
+    hhtB, e3, e6, hspa, hspb, hspa', hspb', hn₁, hn₂, hfa, hc1, hfb, hc2, hwB', hia0, hib0, htWa, htWb, ha32, hb32,
+    harea', hcA, hcB, hrkA, hrkB, hb8A, hb8B, hiAL, hiBL, hiN0, hiN1, hs, hWE, hWR, h14s⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear hnu hc hfv hmem hsp hdf hkept h14 h15 h12 hS hB15 hal hlo1 harea hlo hφn hφt hla hlb hbx hbp hφ hrep hacc
+    hsl ht104 hsn h15s e0 e2 e4 e1 e5 e7 happA hlhA huA hhA hhtA happB hlhB huB hhB hhtB e3 e6 hwf hva hvb hwa hwb
+    hspa hspb hspa' hspb' hn₁ hn₂ hfa hc1 hea hfb hc2 heb hwS hwB hwB' hia0 hib0 htWa htWb ha32 hb32 harea' hcA hcB
+    hrkA hrkB hb8A hb8B hiAL hiBL hiN0 hiN1 hs hWE hWR h14s hbA hbB
+  xstep 9
+  all_goals (refine match hid () with
+    | ⟨hnu, hc, hfv, hmem, hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb, hbx,
+      hbp, hφ, hrep, hacc, hsl, ht104, hsn, h15s, e4, e7, huA, hhA, hhtA, huB, hhB, hhtB, e3, e6, hspa, hspb, hspa',
+      hspb', hn₁, hn₂, hfa, hc1, hfb, hc2, hwB', hia0, hib0, htWa, htWb, ha32, hb32, harea', hcA, hcB, hrkA, hrkB,
+      hb8A, hb8B, hiAL, hiBL, hiN0, hiN1, hs, hWE, hWR, h14s⟩ => ?_; clear hid)
+  rotate_left
   ·
     rename_i h0 h1
     have hcc : hcode hintB = hcode hintA := (kh_iff hcB hcA).mp (e6.symm.trans (h0.trans e3))
@@ -561,7 +620,28 @@ theorem r_disp_tt (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu
     refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp (ht_read hpB (by xent)) (ht_acc hpB hWE hWR))) WrM.reg64 ?_
     xstep 1
     refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp (ht_read hpA (by xent)) (ht_acc hpA hWE hWR))) WrM.reg64 ?_
-    xrun hk
+    have hid := fun (_ : Unit) => (⟨hnu, hc, @hfv, hmem, hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea,
+      hlo, hφn, hφt, hla, hlb, hbx, hbp, hφ, hrep, hacc, hsl, ht104, hsn, h15s, huA, hhA, hhtA, huB, hhB, hhtB, e3,
+      e6, hspa, hspb, hspa', hspb', hn₁, hn₂, hfa, hc1, hfb, hc2, hia0, hib0, htWa, htWb, ha32, hb32, harea', hcA,
+      hcB, hrkA, hrkB, hb8A, hb8B, hs, h14s, h0, h1, hB2, hA2, hrA, hrB⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _)
+    clear hnu hc hfv hmem hsp hdf hkept h14 h15 h12 hS hB15 hal hlo1 harea hlo hφn hφt hla hlb hbx hbp hφ hrep hacc
+      hsl ht104 hsn h15s e4 e7 huA hhA hhtA huB hhB hhtB e3 e6 hspa hspb hspa' hspb' hn₁ hn₂ hfa hc1 hfb hc2 hia0
+      hib0 htWa htWb ha32 hb32 harea' hcA hcB hrkA hrkB hb8A hb8B hs hWE hWR h14s h0 h1 hcc hB2 hA2 hrA hrB hpB hpA
+    xnorm
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := y.x.img.us) (by xent) hwB' (fun hU => ?_)
+    obtain ⟨rd4, ra4⟩ := hU.unit (sl.getD 1 0#64) 8 2 rfl hiN1
+    obtain ⟨rd3, ra3⟩ := hU.unit (sl.getD 0 0#64) 8 2 rfl hiN0
+    obtain ⟨rd2, ra2⟩ := hU.tag s.regs.rbp.toBitVec hiBL
+    obtain ⟨rd1, ra1⟩ := hU.tag s.regs.rbx.toBitVec hiAL
+    xstep 15
+    all_goals (refine match hid () with
+      | ⟨hnu, hc, hfv, hmem, hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb,
+        hbx, hbp, hφ, hrep, hacc, hsl, ht104, hsn, h15s, huA, hhA, hhtA, huB, hhB, hhtB, e3, e6, hspa, hspb, hspa',
+        hspb', hn₁, hn₂, hfa, hc1, hfb, hc2, hia0, hib0, htWa, htWb, ha32, hb32, harea', hcA, hcB, hrkA, hrkB, hb8A,
+        hb8B, hs, h14s, h0, h1, hB2, hA2, hrA, hrB⟩ => ?_; clear hid)
     ·
       rename_i h4
       simp only [ult_ofNat hhtB hhtA, decide_eq_true_eq] at h4
@@ -688,6 +768,20 @@ theorem r_disp_tt (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu
           · xcut (.out sl σ2 x2 φ2 .eq) <;> try (show (_ : Nat) < _; omega)
             · exact ⟨⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hM, rfl, hrep2, hgeo2, hext2, Nat.le_trans hφ2 hφ, hext2_pk, hacc.of_geom hgeo2⟩
             · simp only [CutMem, FrameS]; rw [← hsp]; xsep hm
+  have hid := fun (_ : Unit) => (⟨hnu, hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt,
+    hla, hlb, hbx, hbp, hφ, hrep, hacc, hsl, ht104, hsn, h15s, huA, hhA, hhtA, huB, hhB, hhtB, e3, e6, hspa, hspb,
+    hspa', hspb', hn₁, hn₂, hc1, hc2, hwB', ha32, hb32, hcA, hcB, hrkA, hrkB, hb8A, hb8B, hiAL, hiBL, hiN0, hiN1,
+    h14s⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _)
+  clear hnu hc hfv hmem hsp hdf hkept h14 h15 h12 hS hB15 hal hlo1 harea hlo hφn hφt hla hlb hbx hbp hφ hrep hacc
+    hsl ht104 hsn h15s e4 e7 huA hhA hhtA huB hhB hhtB e3 e6 hspa hspb hspa' hspb' hn₁ hn₂ hfa hc1 hfb hc2 hwB' hia0
+    hib0 htWa htWb ha32 hb32 harea' hcA hcB hrkA hrkB hb8A hb8B hiAL hiBL hiN0 hiN1 hs hWE hWR h14s
+  all_goals xrun hk
+  all_goals (refine match hid () with
+    | ⟨hnu, hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb, hbx, hbp, hφ, hrep,
+      hacc, hsl, ht104, hsn, h15s, huA, hhA, hhtA, huB, hhB, hhtB, e3, e6, hspa, hspb, hspa', hspb', hn₁, hn₂, hc1,
+      hc2, hwB', ha32, hb32, hcA, hcB, hrkA, hrkB, hb8A, hb8B, hiAL, hiBL, hiN0, hiN1, h14s⟩ => ?_; clear hid)
   ·
     rename_i h0 h1
     have hne : hcode hintB ≠ hcode hintA := fun h => by rw [e6, e3, h] at h0; simp at h0

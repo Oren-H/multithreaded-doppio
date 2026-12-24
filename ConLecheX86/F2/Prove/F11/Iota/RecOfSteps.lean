@@ -32,7 +32,6 @@ import ConLecheX86.F2.Prove.Store.MkProjC2
 import ConLecheX86.F2.Prove.Store.MkLListC2
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.Store.MkApp2
 import ConLecheX86.F2.Prove.Store.MkApp2Code
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2

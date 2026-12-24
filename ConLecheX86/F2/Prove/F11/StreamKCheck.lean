@@ -1,5 +1,6 @@
 import ConLecheX86.Prove.F11.StreamKCheck
 import ConLecheX86Text.F2
+import ConLecheX86.Prove.F11.StreamKCheckText
 
 open Kraken.X64
 

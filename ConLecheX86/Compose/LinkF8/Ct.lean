@@ -8,7 +8,7 @@ open Kraken.X64
 
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Kept
-open ConLecheX86.Prove.Kept.Fresh (freshStore FreshWords FreshW)
+open ConLecheX86.Prove.Kept.Fresh (freshStore FreshW)
 
 namespace ConLecheX86.Compose.LinkF8
 

@@ -1,4 +1,3 @@
-import ConLecheX86.Prove.F11.Leaf.StructDomsCode
 import ConLecheX86.Prove.F11.Leaf.StructDomsModel
 import ConLecheX86.Prove.F7.Whnf
 import ConLecheX86.Prove.F7.KArm
@@ -14,9 +13,7 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.Leaf.StructDoms
 
 open ConLecheX86.Prove.F11.Leaf
-open ConLecheX86.Prove.F11.Leaf.StructDomsCode (code)
-open ConLecheX86.Prove.F7.Whnf (FrameCells FrameS frame_rel t_of_s sub40_toNat area_split40 KRest KCells_eq
-  live_facts ret_mem_b)
+open ConLecheX86.Prove.F7.Whnf (FrameCells FrameS frame_rel t_of_s sub40_toNat area_split40 ret_mem_b)
 
 /-! ## Reading a node: the tag byte and the fvar's type (pure) -/
 

@@ -95,10 +95,6 @@ theorem appArgs_length {st : Store} :
         simp only [Option.some.injEq] at hr hm
         subst hr hm; omega
 
-theorem findV_decl {st st' : Store} (hd : st'.decl = st.decl) (fe : EnvV) (n : Handle) :
-    fe.findV st' n = fe.findV st n := by
-  simp only [EnvV.findV, EnvT.findH, Store.declOf, hd]
-
 /-! ## The parts of the certificate -/
 
 variable {e : Bool} {k : KnotH} {fe : EnvV}
@@ -160,26 +156,6 @@ theorem s_ne {d a b h c us na np nf T : Nat} {cv : CValH} {σ : RState} (hfn : R
     structEtaFullHF2 e k fe d a b σ = .ok (false, σ) := by
   unfold structEtaFullHF2 etaCtorShapeH headViewH Red.appFn Red.numArgs Red.readS
   rm_simp [hfn, viewE, hv, findC, hf, hn, hne]
-
-/-- **The shape holds**: after the two knot calls (`σ → σ1 → σ2`, the store grown, the declarations kept) the
-certificate's re-reads of `a` give the first reading's values; what is left is `W` at `σ2`. -/
-theorem s_go {d a b h c us na np nf T0 tb wtb : Nat} {cvc : CValH} {aargs : List Handle} {σ σ1 σ2 : RState}
-    (hfn : Red.appFnS σ.store a = some h)
-    (hv : σ.store.viewE? h = some (.const c us)) (hf : fe.findV σ.store c = some (.ctorInfo cvc np nf T0))
-    (hn : Red.numArgsS σ.store a 0 = some na) (heq : na = np + nf)
-    (h1 : k.inferIO d b σ = .ok (tb, σ1)) (h2 : k.whnf d tb σ1 = .ok (wtb, σ2))
-    (hx : σ.store.Ext σ2.store) (hd : σ2.store.decl = σ.store.decl)
-    (ha : Red.appArgsAccS σ.store a [] = some aargs) :
-    structEtaFullHF2 e k fe d a b σ = W e k fe d b c cvc us aargs wtb σ2 := by
-  have hlen : aargs.length = np + nf := by
-    have := appArgs_length ha hn; simp at this; omega
-  have hfn2 := appFnS_ext hx hfn
-  have hv2 := hx.viewE? hv
-  have hf2 : fe.findV σ2.store c = some (.ctorInfo cvc np nf T0) := by rw [findV_decl hd]; exact hf
-  have ha2 := appArgsAccS_ext hx ha
-  unfold W back structEtaFullHF2 etaCtorShapeH structEtaCertWithHF2 headViewH Red.appFn Red.numArgs Red.appArgs Red.readS
-  rm_simp [hfn, viewE, hv, findC, hf, hn, heq, h1, h2, hfn2, hv2, hf2, ha2, hlen]
-  rfl
 
 theorem s_go_f {d a b h c us na np nf T0 tb wtb : Nat} {cvc : CValH} {aargs : List Handle} {σ σ1 σ2 : RState}
     (hfn : Red.appFnS σ.store a = some h)

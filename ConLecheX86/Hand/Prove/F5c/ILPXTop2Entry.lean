@@ -32,11 +32,11 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Ha
   xenter hk
   obtain ⟨hst, hF⟩ := hpre
   subst hst
-  obtain ⟨hdf, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcx, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb, hov⟩,
+  obtain ⟨hdf, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcx, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb, hov, hna⟩,
     ⟨⟨hacc, hvacc, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
   have hd : (x.st.decodeE s.regs.rcx.toBitVec.toNat).isSome := by rw [hE]; rfl
   obtain ⟨-, hcw, -⟩ := kid_facts2 hok hd
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hacc.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hacc.2.1
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 48) hfit
   have hlp := ConLecheX86.F2.Prove.F5c.ILPTop.lp_bit hok hd
   have hovr : RdOK (s.regs.r14.toBitVec + 536#64) 8 := hovacc
@@ -95,7 +95,7 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Ha
       xend
       refine top_retX st' img' vi' gen' ws' x.lxws ?_ (by first | rfl | exact hdf)
         ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩
-        ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl', hlx.grow hgr, hlv'⟩ ?_
+        ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl', hlx.grow hgr, hna, hlv'⟩ ?_
       · bv_omega
       · rw [lpMem_eq, stack2 h16]
         simp only [lpMem_eq, StoreCells2] at hm
@@ -109,7 +109,7 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Ha
       have hl : x.st.hasLP s.regs.rcx.toBitVec.toNat = true := by
         rw [hlp] at h1; simpa using h1
       xcut (.idl 0)
-      · exact ⟨⟨rfl, rfl, rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hF, rfl, hl, hov0⟩,
+      · exact ⟨⟨rfl, rfl, rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hF, rfl, hl, hov0, rfl⟩,
           by first | rfl | trivial, Nat.zero_le _, fun j hj => absurd hj (Nat.not_lt_zero _)⟩
       · rw [ilpXC_pre, lpMem_eq]
         simp only [StoreCells2, oOvlN]
@@ -121,7 +121,7 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Ha
         have h2 := hlp; rw [h1] at h2; simpa using h2
       xend
       refine top_retX x.st x.img x.vi x.gen x.ws x.lxws rfl hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩
-        ⟨?_, hok, hvok, hvacc, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        ⟨?_, hok, hvok, hvacc, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx, hna,
           fun _ => LiveFrom.refl _ _ _⟩ ?_
       · rw [ConLecheX86.F2.Prove.F5c.ILPTop.wt_cut hl]
         show some (s.regs.rcx.toBitVec.toNat, x.st) =

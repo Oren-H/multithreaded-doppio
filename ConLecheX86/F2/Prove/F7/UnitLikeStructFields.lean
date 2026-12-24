@@ -19,7 +19,7 @@ section Cuts
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 set_option maxHeartbeats 8000000 in
-theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat)
+theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat) (hV : CtxFree (ConLecheX86.F2.Prove.F7.KView.withEnv W))
     (hip : (isPropC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "is_prop_type"))
     (hul : (unitLikeLoopC W K n f).Meets 0 (Kraken.Labels.label! "unit_like_loop"))
     (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -39,7 +39,7 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat)
   obtain ⟨htag1, hfl1, hw1, hw2, hw32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hv
   have hbxr : s.regs.rbx.toBitVec.toNat + 2 < xc.img.us.length := by rw [hbx]; omega
   have hB1 : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by
-    rw [← hB]; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB]; exact hacc.1.2.1
   have hφn' : x.φ ≤ n := Nat.le_trans hφn (Nat.min_le_left _ _)
   have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
   have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
@@ -91,8 +91,8 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat)
     case hret =>
       intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
       have hG1 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.x x1 := hgeo.trans hgeo1
-      have hX1 : x.σ.store.Ext σ1.store := hext.trans hext1
-      have hX1_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk)
+      have hX1 : ExtC x.σ.store σ1.store := hext.snoc hext1
+      have hX1_pk := KPadsKept.transC hext (.of_ext hext1) hext_pk hext1_pk
       have hΦ1 : φ1 ≤ x.φ := Nat.le_trans hφ1 hφc
       have hacc1 : KAcc (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x1 := hacc.of_geom hgeo1
       simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
@@ -105,8 +105,7 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat)
         xcut (.opn (j' + 1) dc cur dom body σ1 x1 φ1)
         · refine ⟨⟨hsp, rfl, hkept, h14, h15, hS14, hB15, hal, hlim, harea, hlo, hφn, hφt⟩, hbx, hbp, h12,
             (by first | exact hdom | exact FormerSortLoop.zext32 hdom hd32), Nat.succ_pos _, hext1.viewE? hv, ?_, hrep1, hG1, hX1, hΦ1, hX1_pk, hld.ext hext1, hacc1⟩
-          intro fv b' σ3 σ4 h3 h4
-          exact hmod.trans (fields_prop hv hm1 h3 h4)
+          exact hmod.go (fields_prop hv hm1) hext1
         · rw [← hsp]
           simp only [FrameS, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
           simp only [hS, hB]
@@ -143,8 +142,8 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat)
         case hret =>
           intro s2 v2 σ2 x2 φ2 hm2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
           have hG2 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.x x2 := hG1.trans hgeo2
-          have hX2 : x.σ.store.Ext σ2.store := hX1.trans hext2
-          have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hext2 hX1_pk hext2_pk)
+          have hX2 : ExtC x.σ.store σ2.store := hX1.snoc hext2
+          have hX2_pk := KPadsKept.transC hX1 (.of_ext hext2) hX1_pk hext2_pk
           have hΦ2 : φ2 ≤ x.φ := Nat.le_trans hφ2 hΦ1
           simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
           simp only [hS, hB]
@@ -157,8 +156,7 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat)
             · refine ⟨⟨hsp, rfl, hkept, h14, h15, hS14, hB15, hal, hlim, harea, hlo, hφn, hφt⟩, hbx, hbp, h12,
                 (by first | exact hdom | exact FormerSortLoop.zext32 hdom hd32), Nat.succ_pos _, (hext1.trans hext2).viewE? hv, ?_, hrep2, hG2, hX2, hΦ2, hX2_pk,
                 (hld.ext hext1).ext hext2, hacc.of_geom (hgeo1.trans hgeo2)⟩
-              intro fv b' σ3 σ4 h3 h4
-              exact hmod.trans (fields_ul hv hm1 hm2 h3 h4)
+              exact hmod.go (fields_ul hv hm1 hm2) (hext1.trans hext2)
             · rw [← hsp]
               simp only [FrameS, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
               simp only [hS, hB]
@@ -170,8 +168,8 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat)
             have hv2 := resB_false hres2 hb2
             subst hv2
             xend
-            refine ret_out W K (SepProp.entails_refl _) false σ2 x2 φ2 hb hlim hlo ?_ rfl
-              ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ⟨hmod.trans (fields_no hv hm1 hm2), rfl, hrep2, hG2, hX2, hΦ2, hX2_pk⟩ hm ?_
+            refine ret_out W K (SepProp.entails_refl _) false (putCtx σ2 x.σ.store.ctx) x2 φ2 hb hlim hlo ?_ rfl
+              ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ⟨hmod.done (fields_no hv hm1 hm2) (hext1.trans hext2), rfl, hV.rep _ hrep2, hG2, hX2.back, hΦ2, hX2_pk⟩ hm ?_
             · rfl
             · simp only [KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
               simp only [hS, hB]
@@ -181,8 +179,8 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat)
     have hj : j = 0 := by rw [← h12, hz]; rfl
     subst hj
     xend
-    refine ret_out W K (SepProp.entails_refl _) true σc xc φc hb hlim hlo ?_ hdf
-      ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ⟨hmod.trans fields_zero, rfl, hrep, hgeo, hext, hφc, hext_pk⟩ hm ?_
+    refine ret_out W K (SepProp.entails_refl _) true (putCtx σc x.σ.store.ctx) xc φc hb hlim hlo ?_ hdf
+      ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ⟨hmod.done fields_zero (Store.Ext.refl _), rfl, hV.rep _ hrep, hgeo, hext.back, hφc, hext_pk⟩ hm ?_
     · rfl
     · simp only [KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
       simp only [hS, hB]
@@ -193,9 +191,9 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat)
     have hne := ConLecheX86.F2.Prove.F7.FormerSortLoop.tag_ne hrep.1.arena hv h7
     obtain ⟨j', rfl⟩ := pos_of_ne h12 hj0
     xend
-    refine ret_out W K (SepProp.entails_refl _) false σc xc φc hb hlim hlo ?_ hdf
+    refine ret_out W K (SepProp.entails_refl _) false (putCtx σc x.σ.store.ctx) xc φc hb hlim hlo ?_ hdf
       ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
-      ⟨hmod.trans (fields_notpi hv (fun a b he => hne (by rw [he]; rfl))), rfl, hrep, hgeo, hext, hφc, hext_pk⟩ hm ?_
+      ⟨hmod.done (fields_notpi hv (fun a b he => hne (by rw [he]; rfl))) (Store.Ext.refl _), rfl, hV.rep _ hrep, hgeo, hext.back, hφc, hext_pk⟩ hm ?_
     · rfl
     · simp only [KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
       simp only [hS, hB]

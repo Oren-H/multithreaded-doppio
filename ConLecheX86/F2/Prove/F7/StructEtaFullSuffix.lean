@@ -262,9 +262,6 @@ def blocksAssertOne (s : MachineData) (eb bA sa slot : BitVec 64) (ews : List (B
     (F : SepProp) : SepProp :=
   (eb ↦₆₄* ews) ∗ ((sa ↦₆₄ slot) ∗ ((X86WP.Heap.pointsToWords32 bA usA) ∗ F))
 
-/-- **The one-block call form**, same interface as `counts_suffix_at`: the caller's own assertion `M`
-and slot address `sa`, one equation as the only obligation.  `hne` is the one thing the two-block form
-does not need: with `pT = pC` the statement would ask for the same memory twice. -/
 theorem counts_suffix_one_at {code : Program} {k : Nat} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {F M : SepProp}
     {ews : List (BitVec 64)} {usA : List (BitVec 32)} {limT limC pT pC u : Nat} {hsT hsC : List Nat}

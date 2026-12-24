@@ -39,7 +39,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open ConLecheX86.F2.Prove.F11.Dread.ReadModel
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassRead (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassRead (code)
 
 variable (T : TierI) [XHost]
 
@@ -114,7 +114,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {no nd : Nat} (hno : no + 112 â
   simp only [IbRoom, XC]
   rw [â† hdi]
   xnormt
-  xrun hk
+  xstep 15
   case ht =>
     rename_i _ hz
     have hnil : x.a.p.recs = [] := by

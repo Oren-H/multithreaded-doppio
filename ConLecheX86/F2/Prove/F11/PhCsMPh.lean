@@ -79,16 +79,16 @@ theorem rd_unit {P F : SepProp} {a r : BitVec 64} {us : List (BitVec 32)} {j q c
   have hm := X86WP.Heap.MemRd.of_words32_in h hk (by omega) (by omega)
   rwa [show 4 * (j + q) / 4 = j + q by omega] at hm
 
-theorem rdok_unit [XHost] {a r : BitVec 64} {N j c n : Nat} (hw : WrOK a N) (hr : r = a + BitVec.ofNat 64 (4 * j))
+theorem rdok_unit [XHost] {a r : BitVec 64} {N j c n : Nat} (hw : RdOK a N) (hr : r = a + BitVec.ofNat 64 (4 * j))
     (hb : 4 * j + c + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK (r + BitVec.ofNat 64 c) n := by
-  refine RdOK.within_wr hw ?_
+  refine RdOK.within hw ?_
   have e : r + BitVec.ofNat 64 c - a = BitVec.ofNat 64 (4 * j + c) := by
     rw [hr, BitVec.ofNat_add]; bv_omega
   rw [e, BitVec.toNat_ofNat]
   have := Nat.mod_le (4 * j + c) (2 ^ 64)
   omega
 
-theorem rdok_unit0 [XHost] {a r : BitVec 64} {N j n : Nat} (hw : WrOK a N) (hr : r = a + BitVec.ofNat 64 (4 * j))
+theorem rdok_unit0 [XHost] {a r : BitVec 64} {N j n : Nat} (hw : RdOK a N) (hr : r = a + BitVec.ofNat 64 (4 * j))
     (hb : 4 * j + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK r n := by
   have := rdok_unit (c := 0) hw hr (by omega) hN
   simpa using this
@@ -168,7 +168,7 @@ theorem ph_r_loop {k : Nat} (hk : XInfixAt code k) (x : PhA) (R : SepProp) (ra :
   obtain ⟨-, hfld, -, hs2, he32⟩ := live_facts2 hok hv
   have htag := ConLecheX86.F2.Prove.F11.viewE_tag har hv
   have h15 := hsaved.2.2.2.2.2
-  have hwB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.2.1
   rw [phC_pre]
   simp only [StoreCells2, HotCellsApp2, HotCells]
   rw [← h15]

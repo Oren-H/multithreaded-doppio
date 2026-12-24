@@ -104,11 +104,11 @@ section Model
 
 variable (T : TierI)
 
-/-- The model's test of one index argument (`nestCont` :1169). -/
+/-- The model's test of one index argument. -/
 def occStep (names : List Handle) (nP hp : Nat) (y : Handle) : RM Bool :=
   @nestOcc RState T.I names nP hp y
 
-/-- The model's test of one parameter (`nestCont` :1175-1180): no loose bound variable, and the free-variable
+/-- The model's test of one parameter: no loose bound variable, and the free-variable
 range at most `hp`. -/
 def pcStep (hp : Nat) (y : Handle) : RM Bool := do
   let bb ← @bvarB RState T.I coreWalkFuel y
@@ -185,7 +185,7 @@ inductive Cut
 
 /-! ## The frame, the slots and the records -/
 
-/-- The holes' bound of this call (`nestCont` :1165: `ctx.hiAt prog.length`), which the text computes from the
+/-- The holes' bound of this call, which the text computes from the
 NCTX's first two words and the PROG's count. -/
 def hpOf (x : IArgs T NCA) : Nat := x.a.ctx.hiAt x.a.prog.length
 

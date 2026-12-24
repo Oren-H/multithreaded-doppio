@@ -44,6 +44,79 @@ lit_major_to_ctor__out:
 lit_major_to_ctor__big:
     movl 8(%r15,%rbx,4), %r12d
     movq 8(%r15,%r12,4), %rdx
+    movq %rsp, %rbp
+    movq 72(%r14), %rsi
+    addq $11, %rsi
+    andq $-2, %rsi
+    leaq (%rsi,%rdx,2), %rcx
+    cmpq 80(%r14), %rcx
+    ja lit_major_to_ctor__stack
+    leaq (%r15,%rsi,4), %rsi
+lit_major_to_ctor__less:
+    leaq 16(%r15,%r12,4), %rdi
+    xorl %ecx, %ecx
+lit_major_to_ctor__borrow:
+    movq (%rdi,%rcx,8), %rax
+    subq $1, %rax
+    movq %rax, (%rsi,%rcx,8)
+    leaq 1(%rcx), %rcx
+    jb lit_major_to_ctor__borrow
+    leaq 4(%rcx), %r8
+    cmpq %rdx, %r8
+    ja lit_major_to_ctor__rest
+lit_major_to_ctor__four:
+    movq (%rdi,%rcx,8), %rax
+    movq %rax, (%rsi,%rcx,8)
+    movq 8(%rdi,%rcx,8), %r9
+    movq %r9, 8(%rsi,%rcx,8)
+    movq 16(%rdi,%rcx,8), %r10
+    movq %r10, 16(%rsi,%rcx,8)
+    movq 24(%rdi,%rcx,8), %r11
+    movq %r11, 24(%rsi,%rcx,8)
+    movq %r8, %rcx
+    addq $4, %r8
+    cmpq %rdx, %r8
+    jbe lit_major_to_ctor__four
+lit_major_to_ctor__rest:
+    cmpq %rdx, %rcx
+    je lit_major_to_ctor__limbs_done
+    movq (%rdi,%rcx,8), %rax
+    movq %rax, (%rsi,%rcx,8)
+    addq $1, %rcx
+    jmp lit_major_to_ctor__rest
+lit_major_to_ctor__limbs_done:
+    cmpq $0, -8(%rsi,%rdx,8)
+    jne lit_major_to_ctor__kset
+    subq $1, %rdx
+lit_major_to_ctor__kset:
+    cmpq $1, %rdx
+    je lit_major_to_ctor__small
+    movq %rsi, %rdi
+    movq %rdx, %rsi
+    callq st_mk_bignat
+    movq %rbp, %rsp
+    jmp lit_major_to_ctor__succ_kept
+lit_major_to_ctor__small:
+    movq (%rsi), %rdi
+    callq st_mk_natlit
+    movq %rbp, %rsp
+    jmp lit_major_to_ctor__succ_kept
+lit_major_to_ctor__succ_kept:
+    movl 8476(%r14), %edi
+    movl %eax, %esi
+    callq st_mk_app
+    movq 8(%r15,%r12,4), %rcx
+    shlq $3, %rcx
+    cmpq $134217728, %rcx
+    ja lit_major_to_ctor__out
+    movl %eax, %r12d
+    movl %eax, %edi
+    movl $0, %esi
+    movl %ebx, %edx
+    callq kr_x_put
+    movl %r12d, %eax
+    jmp lit_major_to_ctor__out
+lit_major_to_ctor__stack:
     leaq 15(,%rdx,8), %rcx
     andq $-16, %rcx
     movq %rsp, %rax
@@ -51,37 +124,7 @@ lit_major_to_ctor__big:
     jb cl_exhausted
     cmpq %rcx, %rax
     jb cl_exhausted
-    movq %rsp, %rbp
     subq %rcx, %rsp
-    leaq 16(%r15,%r12,4), %rdi
-    xorl %esi, %esi
-    movl $1, %r8d
-lit_major_to_ctor__limb:
-    cmpq %rdx, %rsi
-    je lit_major_to_ctor__limbs_done
-    movq (%rdi,%rsi,8), %rax
-    xorl %r9d, %r9d
-    subq %r8, %rax
-    adcq $0, %r9
-    movq %rax, (%rsp,%rsi,8)
-    movq %r9, %r8
-    addq $1, %rsi
-    jmp lit_major_to_ctor__limb
-lit_major_to_ctor__limbs_done:
-    cmpq $0, -8(%rsp,%rdx,8)
-    jne lit_major_to_ctor__kset
-    subq $1, %rdx
-lit_major_to_ctor__kset:
-    cmpq $1, %rdx
-    je lit_major_to_ctor__small
-    movq %rsp, %rdi
-    movq %rdx, %rsi
-    callq st_mk_bignat
-    movq %rbp, %rsp
-    jmp lit_major_to_ctor__succ
-lit_major_to_ctor__small:
-    movq (%rsp), %rdi
-    callq st_mk_natlit
-    movq %rbp, %rsp
-    jmp lit_major_to_ctor__succ
+    movq %rsp, %rsi
+    jmp lit_major_to_ctor__less
 .size lit_major_to_ctor, .-lit_major_to_ctor

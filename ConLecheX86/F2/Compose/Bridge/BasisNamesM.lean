@@ -38,7 +38,7 @@ open_if_ns ConLecheX86.F2.Model
 open ConLecheX86.Prove.Store (StoreCells2 StoreImg2 StoreImgOK2 StoreAcc2)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (CW St St.rs fvW Outer DG topW RecLiveW IfaceWholeLaws IfaceWholeLawsR)
 open ConLecheX86.Prove.F9.IfaceWhole (EnvCellsR)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Prove.F9.Pin (PinsOK)
 
 namespace ConLecheX86.F2.Compose.Bridge.BasisM
@@ -114,7 +114,7 @@ theorem basisC_of_basisNamesC_M [XHost] {L2 : Lim2} (O : Outer L2) (M : ConLeche
   intro y t m R hargs hacc hm
   obtain ⟨h14, h15, hrdi, hkn, _hk32, hshape, hat, hlive, hlo, hroom⟩ := hargs
   obtain ⟨⟨hAcc, hdacc⟩, hstk⟩ := hacc
-  obtain ⟨D, hD⟩ := Option.isSome_iff_exists.mp (hdecD (y.σ : St L2) (y.r : DeclH) hlive)
+  obtain ⟨D, hD⟩ := Option.isSome_iff_exists.mp (hdecD (y.σ : St L2) (y.r : DeclH) (ConLecheX86.F2.Prove.F9.IfaceWhole.LiveGW.rec O hlive))
   have hpw : F2.Prove.F9.IfaceWholeM.PureW O M y.S y.B (y.σ : St L2) (y.g : DG O) :=
     pure_of_satM O M L y D t.noMem hm
   obtain ⟨hrep, hwacc, -, hhs, -⟩ := hpw
@@ -122,7 +122,7 @@ theorem basisC_of_basisNamesC_M [XHost] {L2 : Lim2} (O : Outer L2) (M : ConLeche
   have hrep' : F2.Prove.View.WholeM.WholeRep M L2 (fvW y.σ) (y.g : DG O).w (St.rs y.σ) := hrep
   obtain ⟨himg, _htv, _henv, _hhok, _hkept⟩ := hrep'
   have hp : PinsOK (St.rs y.σ).store (y.g : DG O).w.hs := hpins y.σ (y.g : DG O) hrep
-  have hlo' : (y.lo).toNat + 1048576 ≤ (y.g : DG O).lim.toNat := hlo
+  have hlo' : (y.lo).toNat + 331776 ≤ (y.g : DG O).lim.toNat := hlo
   have hroom' : (y.lo).toNat + 4096 ≤ t.noMem.regs.rsp.toBitVec.toNat := hroom
   have hbw : y.d.bw.length ≤ 2 ^ 32 := hshape.2.2.2.1
   have hhs' : 8192 + 4 * (y.g : DG O).w.hs.length ≤ M.endB := hhs
@@ -141,9 +141,9 @@ theorem basisC_of_basisNamesC_M [XHost] {L2 : Lim2} (O : Outer L2) (M : ConLeche
     · show (y.lo).toNat + 128 ≤ t.noMem.regs.rsp.toBitVec.toNat
       omega
   ·
-    exact ⟨RdOK.of_wr hsa'.2.1, (RdOK.of_wr hsa'.1).sub 1080 8 (by omega),
-      (RdOK.of_wr hsa'.1).sub 1112 8 (by omega), RdOK.of_wr hdacc.2.1, RdOK.of_wr hdacc.2.2,
-      (RdOK.of_wr hAcc'.1).sub 8192 _ hhs', (RdOK.of_wr hsa'.1).sub 56 8 (by omega), hstk⟩
+    exact ⟨hsa'.2.1, (RdOK.of_wr hsa'.1).sub 1080 8 (by omega),
+      (RdOK.of_wr hsa'.1).sub 1112 8 (by omega), hdacc.2.1, hdacc.2.2,
+      hAcc'.1.1.sub 8192 _ hhs', (RdOK.of_wr hsa'.1).sub 56 8 (by omega), hstk⟩
   ·
     intro s
     show ConLecheX86.F2.Prove.F9.BasisNames.basisNamesC.post (ghostM O M L y D) t.noMem s ∗ frameM O M L y
@@ -159,18 +159,5 @@ theorem basisC_of_basisNamesC_M [XHost] {L2 : Lim2} (O : Outer L2) (M : ConLeche
   ·
     intro a s he
     exact he
-
-theorem basisC_at_textM [XHost] {L2 : Lim2} (O : Outer L2) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
-    {rd : Parse.LineReader} {room : Parse.Room}
-    {cap : Nat} {preB : ByteArray} (L : IfaceWholeLawsR L2 rd room cap preB) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.basis_names_ok k)
-    (hP : (ConLecheX86.Prove.F9.Exh.exh ConLecheX86.F2.Prove.F9.PinList.pinListC).Meets 0
-      (Kraken.Labels.label! "pin_list_ok"))
-    (hpins : ∀ (σ : St L2) (g : DG O),
-      F2.Prove.View.WholeM.WholeRep M L2 (fvW σ) g.w σ.rs → PinsOK σ.rs.store g.w.hs)
-    (hdecD : ∀ (σ : St L2) (r : DeclH), RecLiveW σ r → (σ.rs.store.decD r).isSome) :
-    (basisC (F2.Prove.F9.IfaceWholeM.ifaceWholeR M O L)).Meets 0
-      (Kraken.Labels.label! "basis_names_ok") :=
-  basisC_of_basisNamesC_M O M L (ConLecheX86.F2.Prove.F9.BasisNames.basis_names_ok_meets hk hP) hpins hdecD
 
 end ConLecheX86.F2.Compose.Bridge.BasisM

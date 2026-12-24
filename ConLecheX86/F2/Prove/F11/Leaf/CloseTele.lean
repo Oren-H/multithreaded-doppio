@@ -27,9 +27,8 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC inferC defeqC
-open ConLecheX86.Prove.F11.Leaf hiding mkLZeroK mkLParamK mkLListK mkPiK mkFVarIK inst1IK abs1IK absRangeK lvlLeqK
-  lpsHasK paramLevelsG ctorResidG structDomsG fieldSortsG closeTeleG whnfTeleK
+open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC
+open ConLecheX86.Prove.F11.Leaf
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Leaf
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.Store (StoreImg2 StoreImgOK2)
@@ -180,20 +179,6 @@ theorem area_split40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
   congr 2
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
   omega
-
-theorem live_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hl : LiveE st h) :
-    h ≠ 0 ∧ h + 3 ≤ img.us.length ∧ img.us.length ≤ 2 ^ 32 ∧ h < img.us.length ∧ h < 2 ^ 32 := by
-  obtain ⟨e, hv⟩ := Option.isSome_iff_exists.1 hl
-  obtain ⟨-, -, h2, h3, h4⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hv
-  have hu : 3 ≤ (Node.e e).units := by
-    unfold Node.units; split
-    · omega
-    · have : 3 ≤ (Node.e e).words := by
-        cases e <;> simp only [Node.words] <;> (try split) <;> omega
-      omega
-  have := hok.wf2.cap_le
-  have := hok.arena.len
-  refine ⟨by omega, by omega, by omega, by omega, h4⟩
 
 theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 40#64) 8 ∗ (memRegion (r - 32#64) 8 ∗
@@ -792,27 +777,5 @@ theorem r_pis {k : Nat} (hk : XInfixAt code k) (nd : Nat) {np : Nat} (hnp : np +
       all_goals omega
 
 end Regions
-
-/-- **`ib_close_tele` meets its contract.** The code the reader reads from the pinned text of `ib_close_tele`, placed anywhere in any host program, meets `closeTeleG T nd` for every own need `nd ≥ 40`, whenever the code at
-`abs_range` and `st_mk_pi` meets theirs at a need `c` with `c + 64 ≤ cStackSlack`: the call returns `rax` = the
-value of `closeTelescope ds i body` with the new state's image in memory, or ends at a give-up (a callee's, or
-`cl_exhausted` when the buffer of `n + 1` u32 below the frame would go below the limit word). -/
-theorem ib_close_tele_meets [XHost] (T : TierI) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_close_tele k)
-    (c nd : Nat) (hnd : 40 ≤ nd) (hc : c + 64 ≤ cStackSlack)
-    (har : (absRangeK T c).Meets 0 (Kraken.Labels.label! "abs_range"))
-    (hpi : (mkPiK T c).Meets 0 (Kraken.Labels.label! "st_mk_pi")) :
-    (closeTeleG T nd).Meets 0 (Kraken.Labels.label! "ib_close_tele") := by
-  rw [← ConLecheX86.F2.Prove.F11.Leaf.CloseTeleCode.code_eq_text] at hk
-  intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
-  obtain ⟨hal, hdf, _⟩ := hcall
-  exact (cuts T nd x R ra t).runs_label (fun
-      | .entry => r_entry T hk nd hnd x R ra t
-      | .room => r_room T hk nd x R ra t
-      | .dom j σc xc φc pre ws => r_dom T hk nd (by omega) har x R ra t j σc xc φc pre ws
-      | .pis j σc xc φc ds' inner ws => r_pis T hk nd (by omega) hpi x R ra t j σc xc φc ds' inner ws) .entry rfl
-    ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, StackOK.ret hstk (by decide)⟩
-    hmem
 
 end ConLecheX86.F2.Prove.F11.Leaf.CloseTele

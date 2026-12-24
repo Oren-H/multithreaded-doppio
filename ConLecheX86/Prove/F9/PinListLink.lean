@@ -1,9 +1,10 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.F9.PinView
+import ConLecheX86.Prove.F9.PinClosed
 import ConLecheX86.Prove.F1.DeclView
 import ConLecheX86.M4a.PinnedLink
 import ConLecheX86.M4a.WalksLink
-
 open Kraken.X64
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link
@@ -304,7 +305,7 @@ structure PinAt (st : Store) (hs : List (BitVec 32)) (b : Nat) (c : ConstantInfo
   fields : PinFields st hs b c
 
 theorem ruleAt_of {st : Store} {hs : List (BitVec 32)} (hP : PinsOK st hs) {q : Nat} {rl : RecRule}
-    (h : ruleG gH q = some rl) : RuleAt st hs q rl := by
+    (h : ruleG gH q = some rl) (hcl : rl.rhs.hasFvar = false) : RuleAt st hs q rl := by
   delta ruleG at h
   simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.bind_none, Option.ite_none_right_eq_some,
     Option.bind_some] at h
@@ -312,10 +313,10 @@ theorem ruleAt_of {st : Store} {hs : List (BitVec 32)} (hP : PinsOK st hs) {q : 
   have hfc' : sl hs (q + 2) = fc := hP.raw hfc
   split at h
   · rename_i h0
-    cases h; exact ⟨hP.name hc, hP.raw hnf, Or.inl ⟨by rw [hfc', h0], rfl⟩, hP.expr hrhs⟩
+    cases h; exact ⟨hP.name hc, hP.raw hnf, Or.inl ⟨by rw [hfc', h0], rfl⟩, hP.expr hrhs hcl⟩
   · split at h
     · rename_i h2
-      cases h; exact ⟨hP.name hc, hP.raw hnf, Or.inr ⟨by rw [hfc', h2], lv, rfl⟩, hP.expr hrhs⟩
+      cases h; exact ⟨hP.name hc, hP.raw hnf, Or.inr ⟨by rw [hfc', h2], lv, rfl⟩, hP.expr hrhs hcl⟩
     · cases h
 
 /-- The pinned lps names: the `p` name slots from `b + 4` decode to them. -/
@@ -327,27 +328,30 @@ theorem pinLps_of {st : Store} {hs : List (BitVec 32)} (hP : PinsOK st hs) {b p 
   rw [hp, mapM_map']
   exact mapM_mono (fun j x hj => hP.name hj) h
 
-theorem pinAt_of {st : Store} {hs : List (BitVec 32)} (hP : PinsOK st hs) {b : Nat} {c : ConstantInfo}
-    (h : recG gH b = some c) : PinAt st hs b c := by
+theorem pinAt_of {st : Store} {hs : List (BitVec 32)} (hP : PinsOK st hs) {r : Nat} {c : ConstantInfo}
+    (h : recG gH (recBase r) = some c) : PinAt st hs (recBase r) c := by
+  have hcl := recG_closed h
+  obtain ⟨b, hb⟩ : ∃ b, b = recBase r := ⟨_, rfl⟩
+  rw [← hb] at h ⊢
   delta recG at h
   simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.bind_none, Option.ite_none_right_eq_some] at h
   obtain ⟨kind, hk, nm, hnm, ty, hty, p, hp, -, lps, hlps, h⟩ := h
   have hk' : sl hs b = kind := hP.raw hk
   have hp' : sl hs (b + 3) = p := hP.raw hp
   have hn' := hP.name hnm
-  have ht' := hP.expr hty
+  have ht' := fun hx => hP.expr hty hx
   have hl := pinLps_of hP hp' hlps
   have hlen : lps.length = p := by simpa using mapM_some_length hlps
   split at h
   · rename_i h1
     simp only [Option.bind_eq_some_iff, Option.ite_none_right_eq_some, Option.some.injEq] at h
     obtain ⟨np, -, ni, -, eta, -, nz, -, fl, -, na, -, -, all, -, nc, -, -, ctors, -, -, rfl⟩ := h
-    exact ⟨by rw [hk', h1]; rfl, hn', ht', by rw [hp', ← hlen]; rfl, hl, trivial⟩
+    exact ⟨by rw [hk', h1]; rfl, hn', ht' (type_closed hcl), by rw [hp', ← hlen]; rfl, hl, trivial⟩
   split at h
   · rename_i h2
     simp only [Option.bind_eq_some_iff, Option.some.injEq] at h
     obtain ⟨np, hnp, nf, hnf, ind, hind, rfl⟩ := h
-    exact ⟨by rw [hk', h2]; rfl, hn', ht', by rw [hp', ← hlen]; rfl, hl,
+    exact ⟨by rw [hk', h2]; rfl, hn', ht' (type_closed hcl), by rw [hp', ← hlen]; rfl, hl,
       hP.raw hnp, hP.raw hnf, hP.name hind⟩
   split at h
   · rename_i h3
@@ -356,18 +360,18 @@ theorem pinAt_of {st : Store} {hs : List (BitVec 32)} (hP : PinsOK st hs) {b : N
     have hrl : rules.length = nr := by simpa using mapM_some_length hrules
     have h9 : sl hs (b + 9) = nr := hP.raw hnr
     have h8 : sl hs (b + 8) = k := hP.raw hkk
-    refine ⟨by rw [hk', h3]; rfl, hn', ht', by rw [hp', ← hlen]; rfl, hl,
+    refine ⟨by rw [hk', h3]; rfl, hn', ht' (type_closed hcl), by rw [hp', ← hlen]; rfl, hl,
       hP.raw hmi, hP.raw hrp, ?_, by rw [h9, hrl], fun j hj => ?_⟩
     · show sl hs (b + 8) = (k == 1).toNat
       rw [h8]; rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl <;> rfl
     · have hjr : j < (List.range nr).length := by simp; omega
       obtain ⟨hjr2, hg⟩ := mapM_get hrules hjr
       simp only [List.getElem_range] at hg
-      exact ruleAt_of hP hg
+      exact ruleAt_of hP hg (rule_closed hcl (List.getElem_mem hj))
   split at h
   · rename_i h4
     cases h
-    exact ⟨by rw [hk', h4]; rfl, hn', ht', by rw [hp', ← hlen]; rfl, hl, trivial⟩
+    exact ⟨by rw [hk', h4]; rfl, hn', ht' (type_closed hcl), by rw [hp', ← hlen]; rfl, hl, trivial⟩
   · cases h
 
 /-! ## The block side -/

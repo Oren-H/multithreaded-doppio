@@ -49,8 +49,6 @@ pv_alls__ret:
 
 def code : Program := b0 ++ b1 ++ b2
 
-theorem code_eq_text : code = ConLecheX86.Text.F1Ind.fn.pv_alls := by rfl
-
 /-- The ghost values of a call: LREC (address, its 12 words), INDBUF (base, words), the word offset `ob` of the
 first block of the group, their number `m` and stride `zw` in words (20 TYPE, 15 REC), LISTBUF (base, words), the
 word offsets `ols` of the blocks' `all` lists in LISTBUF, and the TYPE blocks (offset `o`, number `n`) whose names
@@ -375,11 +373,5 @@ theorem pvAlls_meets_code {k : Nat} (hk : XInfixAt code k)
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t hne)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-/-- **`pv_alls`, the pinned text**, with `pv_names_eq`'s pinned text, placed anywhere. -/
-theorem pv_alls_meets {k k' : Nat} (hk : XInfixAt ConLecheX86.Text.F1Ind.fn.pv_alls k)
-    (hk' : XInfixAt ConLecheX86.Text.F1Ind.fn.pv_names_eq k') :
-    pvAllsC.Meets D (Kraken.Labels.label! "pv_alls") :=
-  pvAlls_meets_code (code_eq_text ▸ hk) (PvNamesEq.pv_names_eq_meets hk')
 
 end ConLecheX86.Prove.F1.PvAlls

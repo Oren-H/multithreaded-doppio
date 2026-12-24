@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.PinsC16.F9.PinsC.PinsV
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.Store.GenMakers
 import ConLecheX86.Prove.Store.MkApp
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.Prove.F9.PinsC.DivModPinCuts
@@ -26,13 +25,14 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -258,10 +258,6 @@ div_mod_pin__wrap:
   jmp div_mod_pin__walk⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13
-
-set_option maxRecDepth 8192 in
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.div_mod_pin := by rfl
 
 /-- **The core's store laws** (the concrete core: `rfl`; NatOpCertify's `CoreLaws` with the third law). -/
 structure CoreLaws (C : CoreI) : Prop where

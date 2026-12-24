@@ -52,7 +52,7 @@ theorem ans_eq_seenByAns {s : RState} {t : XImg} (hr : XRel s t) {us : List (Bit
 
 /-- **The image after `kr_x_seen_by` stands for the model's state after `xSeenByH`.** -/
 theorem rel_seenByPut {s : RState} {t : XImg} (hr : XRel s t) {us : List (BitVec 32)} {h : Nat} (i : Nat)
-    (hh : h < 2 ^ 32) (hn : ConLecheX86.F2.Prove.Kept.nres us h = !s.store.resBit h) :
+    (hh : h < 2 ^ 32) (hne : h ≠ 0) (hn : ConLecheX86.F2.Prove.Kept.nres us h = !s.store.resBit h) :
     XRel (seenByPut s h i) (after ⟨us, t, h, i⟩) := by
   cases hb : s.store.resBit h with
   | false =>
@@ -66,7 +66,7 @@ theorem rel_seenByPut {s : RState} {t : XImg} (hr : XRel s t) {us : List (BitVec
     · have hs : markStays s h = false := by simp only [markStays, xrec_none hr hh hz]
       rw [after_empty (x := ⟨us, t, h, i⟩) hn0 hz]
       simp only [seenByPut, hb, hs, and_self, ↓reduceIte]
-      exact hr.putMark hh (markOf_lt i)
+      exact hr.putMark hh hne (markOf_lt i)
     · have hs : markStays s h = (decide (t.recAt (hi32 (t.slot (t.stop h))) 0 ≠ 0) ||
           t.recAt (hi32 (t.slot (t.stop h))) 7 != 0) := by
         simp only [markStays, xrec_hit hr hh hz, whnfP_recOf]
@@ -76,7 +76,7 @@ theorem rel_seenByPut {s : RState} {t : XImg} (hr : XRel s t) {us : List (BitVec
         · have hs' : markStays s h = false := by rw [hs, h0, h7]; rfl
           rw [after_first (x := ⟨us, t, h, i⟩) hn0 h0 h7]
           simp only [seenByPut, hb, hs', and_self, ↓reduceIte]
-          exact hr.putMark hh (markOf_lt i)
+          exact hr.putMark hh hne (markOf_lt i)
         · have hs' : markStays s h = true := by
             rw [hs, bne_iff_ne.mpr h7, Bool.or_true]
           rw [after_kept (x := ⟨us, t, h, i⟩) hz (Or.inr h7)]

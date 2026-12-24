@@ -220,7 +220,7 @@ theorem entHMk_spec {anonH lzH : Handle} {st st' : Store} {tH : Array HVal} {tE 
     simp only [entHMk, sb_bind_eq_some, sb_pure_eq_some, need_eq_some, lift_apply] at h
     obtain ⟨ht, _, ⟨hgt, rfl⟩, hn, st3, h3, rfl, rfl⟩ := h
     obtain ⟨x, hx, dt⟩ := getEH_rel hT hgt
-    obtain ⟨w3, x3, d3⟩ := mkFVar_spec hwf dt h3
+    obtain ⟨w3, x3, d3⟩ := mkFVar_spec hin.ctx hwf dt h3
     exact ⟨w3, x3, .e (.fvar i x), by simp only [entE, hx, Option.map_some], d3⟩
   | s u =>
     simp only [entHMk, sb_bind_eq_some, sb_pure_eq_some, need_eq_some, lift_apply] at h
@@ -467,7 +467,7 @@ theorem entHMk_grows {anonH lzH : Handle} {st st' : Store} {tH : Array HVal} {tE
     simp only [entHMk, sb_bind_eq_some, sb_pure_eq_some, need_eq_some, lift_apply] at h
     obtain ⟨ht, _, ⟨hgt, rfl⟩, hn, st3, h3, rfl, rfl⟩ := h
     obtain ⟨x, hx, dt⟩ := getEH_rel hT hgt
-    exact (grows_mkFVar hwf dt h3).2.1
+    exact Kept.intern_grows (v := .e (.fvar i ht)) hwf (by simp only [KidsOK, dt, Option.isSome_some]) (mkFVar_ok h3).2
   | s u =>
     simp only [entHMk, sb_bind_eq_some, sb_pure_eq_some, need_eq_some, lift_apply] at h
     obtain ⟨hu, _, ⟨hgu, rfl⟩, hn, st3, h3, rfl, rfl⟩ := h
@@ -597,7 +597,7 @@ open ConLecheX86.Model.Store ConLecheX86.Model.Builtin
 
 /-- **One step**: the model step and the ghost step, both successful, keep the agreement; the store grows. -/
 theorem stepHMk_spec {strs : List UInt8} {r r' : BiSt} {g g' : BG} {s : BiStep}
-    (hwf : r.st.WF) (hR : Rel r.st r.H g.H) (hF : FRel r.st r.flags g.flags)
+    (hC : r.st.ctx = []) (hwf : r.st.WF) (hR : Rel r.st r.H g.H) (hF : FRel r.st r.flags g.flags)
     (hm : stepHMk strs r s = some r') (hg : stepG strs g s = some g') :
     r'.st.WF ∧ Kept.Grows r.st r'.st ∧ Rel r'.st r'.H g'.H ∧ FRel r'.st r'.flags g'.flags := by
   obtain ⟨op, dst, a, b⟩ := s
@@ -725,9 +725,9 @@ theorem stepHMk_spec {strs : List UInt8} {r r' : BiSt} {g g' : BG} {s : BiStep}
     obtain ⟨th, hth, hdt⟩ := rel_gE hR ht
     simp only [hth, Option.bind_eq_bind, Option.bind_some, Option.map_eq_some_iff] at hm
     obtain ⟨⟨h, st'⟩, hmk, rfl⟩ := hm
-    obtain ⟨hwf', -, hd⟩ := mkFVar_spec hwf hdt hmk
+    obtain ⟨hwf', -, hd⟩ := mkFVar_spec hC hwf hdt hmk
     exact put_ok hR hF hwf' (Kept.intern_grows (v := .e (.fvar a th)) hwf
-      (by simp only [KidsOK, hdt, Option.isSome_some]) hmk) hd
+      (by simp only [KidsOK, hdt, Option.isSome_some]) (mkFVar_ok hmk).2) hd
   ·
     simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at hg
     obtain ⟨f, hf, x, hx, hg⟩ := hg

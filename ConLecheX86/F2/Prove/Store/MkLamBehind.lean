@@ -8,8 +8,10 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 namespace ConLecheX86.F2.Prove.Store.MkLam
 
 open ConLecheX86.F2.Prove.Store (binC mkLamC mkLamRC AppKeep AppKeep.refl bin_exhR bin_retR bin_slot_facts)
-open ConLecheX86.F2.Prove.Store.MkApp (Args NotApp kid_facts2 slot_ne_of_beq zext_toNat
-  sw32_of_toNat sw32_ofNat put_base put_lg put_count put_limit put_slots wrap1_toNat)
+open ConLecheX86.F2.Prove.Store.MkApp (Args NotApp kid_facts2 slot_ne_of_beq zext_toNat sw32_ofNat put_base put_lg put_count put_limit put_slots)
+
+open ConLecheX86.Hand.Prove.Store.HotSeq (seqLen left runKey)
+open ConLecheX86.Hand.Prove.Store.HotWay (Way)
 
 variable [XHost]
 
@@ -91,16 +93,18 @@ theorem r_tab {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
   have hpow : x.img.tlam.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hok.tlam.lg_le
   xrun hk
   xcut (.probe 0)
-  · refine ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hkey, rfl, ?_, Nat.two_pow_pos _,
-      fun e he => absurd he (Nat.not_lt_zero e)⟩, ⟨hwS, hwB, hwA, hwL, hwP⟩, hrS, hnb⟩
-    show (BitVec.ofInt 64 ((BitVec.unsigned (11400714819323198485#64 * s.regs.r9.toBitVec) *
-        (BitVec.ofNat 64 x.img.tlam.n).unsigned) >>> 64)).toNat = x.img.tlam.walk (x.img.tlam.home x.k) 0
-    rw [hkey, home_rdx_n _ _ hok.tlam.lg_le]
-    unfold HotImg.walk
-    rw [Nat.add_zero, Nat.mod_eq_of_lt (HotImg.home_lt _ _ hok.tlam.lg_pos hok.tlam.lg_le)]
+  · refine ⟨⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hkey, rfl, ?_, ?_,
+      fun e he => absurd he (Nat.not_lt_zero e)⟩, by first | trivial | rfl⟩, ⟨hwS, hwB, hwA, hwL, hwP⟩, hrS, hnb⟩
+    · show (BitVec.ofInt 64 ((BitVec.unsigned (11400714819323198485#64 * s.regs.r9.toBitVec) *
+          (BitVec.ofNat 64 x.img.tlam.near).unsigned) >>> 64)).toNat = Way.bin.seq x.img.tlam x.k 0
+      rw [hkey]
+      exact hok.tlam.first_bin x.k
+    · show 0 < seqLen x.img.tlam
+      unfold seqLen; omega
   · simp only [StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
     xsep hm
-  · show x.img.tlam.n - 0 < 2 ^ 64
+  · show 2 * (seqLen x.img.tlam - 0) + 1 < 2 ^ 64
+    have := hok.tlam.seqLen_lt
     omega
 
 end ConLecheX86.F2.Prove.Store.MkLam

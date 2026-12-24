@@ -1,4 +1,3 @@
-import ConLecheX86Text.F11Class1
 import ConLecheX86.M4b.GenRec
 import ConLecheX86.Prove.F11.DgenSpec
 import ConLecheX86.Prove.F11.G4.P2Spec
@@ -28,9 +27,7 @@ variable [XHost]
 
 syntax "xdropD " term : tactic
 macro_rules
-  | `(tactic| xdropD $h) => `(tactic| first
-      | exact ConLecheX86.Prove.F7.any_frame $h
-      | (apply ConLecheX86.Prove.F7.any_absorb; xdropD $h))
+  | `(tactic| xdropD $h) => `(tactic| (have h0 := ConLecheX86.Prove.F7.any_frame $h; repeat (first | with_reducible exact h0 | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 syntax "xcallIED " term:max " with " term:max " (" &"frame" " := " ident ")" : tactic
 macro_rules

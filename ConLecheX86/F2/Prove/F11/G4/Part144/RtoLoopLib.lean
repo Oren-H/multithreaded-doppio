@@ -26,7 +26,6 @@ import ConLecheX86.F2.Prove.F11.G4.P2Spec
 import ConLecheX86.F2.Prove.F11.G4.P5Bridge
 import ConLecheX86.F2.Prove.F11.G4.P5Grt
 import ConLecheX86.F2.Prove.F11.G4.P5GrtEntry
-import ConLecheX86.F2.Prove.F11.G4.P5GrtMeets
 import ConLecheX86.F2.Prove.F11.G4.P5GrtModel
 import ConLecheX86.F2.Prove.F11.G4.P5GrtRuns
 import ConLecheX86.F2.Prove.F11.G4.P5GrtTailWIP
@@ -112,7 +111,7 @@ theorem live_bounds {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
   obtain ⟨-, -, h2, -, h4⟩ := live_facts2 hok hv
   exact ⟨Nat.le_of_succ_le h2, ConLecheX86.F2.Prove.F7.viewE_span hok hv, h4⟩
 
-/-- `testl $0xFFFF0000` / `andl $0xFFFF0000` of a header word: the range field, in place (P7's `lbr_mask`). -/
+/-- `testl $0xFFFF0000` / `andl $0xFFFF0000` of a header word: the range field, in place. -/
 theorem lbr_mask (w : BitVec 64) :
     (BitVec.setWidth 32 w &&& 4294901760#32).toNat = ConLecheX86.Prove.Store.fld w 16 16 * 2 ^ 16 := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat,

@@ -10,6 +10,34 @@ fr_parse:
         subq    $8, %rsp
         testq   %rsi, %rsi
         je      fr_parse__done
+        movq    %rsi, %rax
+        shrq    $4, %rax
+        orq     $1023, %rax
+        bsrq    %rax, %rcx
+        movl    $2, %eax
+        shlq    %cl, %rax
+        movabsq $8053063680, %rcx
+        movl    $33554432, %edx
+        cmpq    $0, 2184(%r14)
+        jne     fr_parse__far
+        movabsq $180388626432, %rcx
+        movl    $268435456, %edx
+fr_parse__far:
+        addq    %r14, %rcx
+        movq    %rcx, 3736(%r14)
+        cmpq    %rdx, %rax
+        jbe     fr_parse__fits
+        movq    %rdx, %rax
+        shlq    $4, %rdx
+        cmpq    %rdx, %rsi
+        jbe     fr_parse__fits
+        movl    $1, %eax
+fr_parse__fits:
+        leaq    -1(%rax), %rcx
+        movq    %rcx, 3720(%r14)
+        shrq    $3, %rcx
+        subq    %rcx, %rax
+        movq    %rax, 3728(%r14)
         movq    %rdi, %rbx
         leaq    (%rdi,%rsi), %rbp
         movq    %rdi, %r12
@@ -59,10 +87,10 @@ fr_parse__lf:
         callq   pg_line
         movq    %rdx, %rdi
         movq    %r12, %rsi
-        callq   ps_lines
+        callq   ps_pick
         movq    744(%r14), %rdi
         movq    %r13, %rsi
-        callq   ps_lines
+        callq   ps_pick
         jmp     fr_parse__done
 fr_parse__htail:
         movq    744(%r14), %rdi
@@ -70,7 +98,7 @@ fr_parse__htail:
         callq   pg_line
         movq    %rdx, %rdi
         movq    %r13, %rsi
-        callq   ps_lines
+        callq   ps_pick
 fr_parse__done:
         addq    $8, %rsp
         popq    %r13

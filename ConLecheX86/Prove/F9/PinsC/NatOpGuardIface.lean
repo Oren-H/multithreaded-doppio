@@ -1,14 +1,13 @@
 import ConLecheX86.Prove.F9.PinsC.Iface
 import ConLecheX86.Prove.F9.DeclIface
 import ConLecheX86.Prove.F9.Words32RO
-import ConLecheX86Text.F9PinsC1
 
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.Env
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt)
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
 
 namespace ConLecheX86.Prove.F9.PinsC
@@ -51,12 +50,6 @@ def OpEntry.nums (e : OpEntry) : List Nat :=
 /-- The table's 180 u32 words, in memory order. -/
 def natOpWords : List (BitVec 32) := (natOpTbl.flatMap OpEntry.nums).map (BitVec.ofNat 32)
 
-theorem rodata_eq : ConLecheX86.Text.F9PinsC1.rodata.take 181 =
-    Kraken.Directive.label "nat_op_tbl" ::
-      (natOpTbl.flatMap OpEntry.nums).map
-        (fun n => Kraken.Directive.word 4 (ConstExpr.int64 (Int64.ofNat n))) := by
-  decide +kernel
-
 theorem natOpTbl_length : natOpTbl.length = 15 := rfl
 theorem natOpWords_length : natOpWords.length = 180 := by decide +kernel
 
@@ -89,7 +82,7 @@ def sigNOG [XHost] (T : Tables) : QSig T NOGArgs where
     (∃ ent, x.st.nodes[a.cv.name]? = some ent) ∧ (∃ ent, x.st.nodes[a.cv.type]? = some ent) ∧
     a.d.top ≤ a.d.bw.length
   xcells a := DeclCells a.S a.d ∗ NatOpTblCells
-  xacc a := DeclAcc a.S a.d ∧ RdOK tblAddr (4 * natOpWords.length)
+  xacc a := DeclRd a.S a.d ∧ RdOK tblAddr (4 * natOpWords.length)
   need := nogNeed
 
 /-! ## The model -/

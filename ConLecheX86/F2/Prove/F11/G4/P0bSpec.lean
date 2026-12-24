@@ -17,7 +17,6 @@ import ConLecheX86.F2.Prove.F11.G4.Calls
 import ConLecheX86.F2.Prove.F11.G4.P2Spec
 import ConLecheX86.F2.Prove.F11.G4.P1Spec
 import ConLecheX86.F2.Prove.F11.G4T.ACallees
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.G4.P0bSpec
 

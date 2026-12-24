@@ -1,4 +1,10 @@
-import ConLecheX86.Compose.Bridge.MakerKnot
+import X86WP.Mech.Conseq
+import ConLecheX86.Prove.View.Whole
+import ConLecheX86.Prove.F7.Infer.Sig
+import ConLecheX86.Prove.Store.AccGrow
+import ConLecheX86.Compose.Bridge.MakerKFacts
+import ConLecheX86.M3b.Runs
+import ConLecheX86.Prove.View.RBitsIntern
 import ConLecheX86.Prove.F11.LeafForm
 import ConLecheX86.Prove.Store.StoreLemmas
 
@@ -11,15 +17,6 @@ open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Model.Ind ConLecheX86.P
 namespace ConLecheX86.Compose.Bridge.LeafMakersA
 
 /-! ## The facts the two lifts need besides the machine part -/
-
-theorem intern_at {I : IndCtx RState} (hst : ∀ s, I.store s = s.store)
-    (hset : ∀ s st, I.setStore s st = { s with store := st }) {σ : RState} {v : Node} {h : Handle} {st' : Store}
-    (hm : σ.store.intern v = some (h, st')) :
-    (@intern RState I v) σ = .ok (h, { σ with store := st' }) := by
-  simp only [intern, getStore, setStore, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get,
-    modify, modifyGet, MonadStateOf.modifyGet, hst, hset, Pure.pure, StateT.pure, Except.pure, Except.bind]
-  rw [hm]
-  rfl
 
 /-- A live level handle lies below `2 ^ 32` (the machine moves it with `movl`). -/
 theorem liveL_lt32 {st : Store} {u : Handle} (hwf : st.WF) (hl : Leaf.LiveL st u) : u < 2 ^ 32 := by
@@ -66,12 +63,6 @@ theorem liveE_decodes {st : Store} {u : Handle} (hwf : st.WF) (hl : LiveE st u) 
     (st.decodeE u).isSome := by
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hl
   exact ConLecheX86.Link.decodeE_isSome_of_view hwf hv
-
-theorem liveLs_of_intern {st st' : Store} {us : List Handle} {h : Handle} (hwf : st.WF) (hwf' : st'.WF)
-    (hi : st.intern (.ls us) = some (h, st')) : Leaf.LiveLs st' h := by
-  have hview : st'.viewLs? h = some us := by
-    simp only [Store.viewLs?, node?_of_intern hwf hi]
-  exact ConLecheX86.Link.decodeLs_isSome_of_view hwf' hview
 
 variable [XHost]
 

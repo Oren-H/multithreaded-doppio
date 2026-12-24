@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.F2.Prove.F7.MajorC
 import ConLecheX86.F2.Prove.F7.M2c.Code
 import ConLecheX86.F2.Prove.F7.KCallX
@@ -20,7 +21,6 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -372,7 +372,7 @@ def cuts (n : Nat) (y : KArgs VW MTA) (R : SepProp) (ra : Int64) (t : MachineDat
         G1.ok W y g ∧ ModeOK W y g mode tb? ∧ G2.ok σ g mode tb? g2 ∧
         s.regs.rsp.toBitVec = fb t - BitVec.ofNat 64 (bsz (g2.margs.length + g2.extra)) ∧
         y.lim.toNat ≤ s.regs.rsp.toBitVec.toNat ∧ ps.length = g2.extra ∧
-        LiveE σ.store fab ∧
+        LiveE σ.store fab ∧ y.a.d ≤ 2 ^ 29 ∧
         wscopedBW σ.store y.a.d fab = some true ∧
         (∃ F, σ.store.decodeE fab = some F ∧ F.looseBVarsBounded 0 = true) ∧
         y.lim.toNat + bsz (g2.margs.length + g2.extra) ≤ (fb t).toNat

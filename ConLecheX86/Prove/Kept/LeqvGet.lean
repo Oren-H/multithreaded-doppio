@@ -3,8 +3,8 @@ import Kraken.X64.Parser
 import X86WP.Heap.Store
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.Kept.Direct
-import ConLecheX86Text.F8BMemo1
 import ConLecheX86.Prove.Kept.Ret
+import AsmRead
 
 open Kraken.X64
 

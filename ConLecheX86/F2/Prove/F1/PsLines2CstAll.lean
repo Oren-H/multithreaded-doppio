@@ -26,18 +26,19 @@ theorem cst_runs {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     (hll : ∀ hs, (ConLecheX86.F2.Prove.Store.mkLListVC V hs).Meets dc (Kraken.Labels.label! "st_mk_llist"))
     (hmc : (ConLecheX86.F2.Prove.Store.mkConstVRC V).Meets dc (Kraken.Labels.label! "st_mk_const"))
     (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W))
-    {T : MachineState → Prop} (hgen : GenH lgList room dc x R ra t j p q T) (hE : EndC R t T) (hmade : MadeC room dc x R ra t j p q T)
-    {g : Rd} {s : MachineData} (hL : LoopRegs lgList room dc x t j p q g s) (hj : j < x.ls.length) (hh : (D x j).take 8 = cstHead)
+    {T : MachineState → Prop} (hgen : GenH lgMask room dc x R ra t j p q T) (hE : EndC R t T) (hmade : MadeC room dc x R ra t j p q T)
+    {g : Rd} {s : MachineData} (hL : LoopRegs lgMask room dc x t j p q g s) (hj : j < x.ls.length) (hh : (D x j).take 8 = cstHead)
     (hcnt : LoopCnt x j q g) (hm : Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem) :
     Runs (Kraken.Labels.label! "ps_lines__cst") s T := by
   have hR : ∀ i, (ccuts room dc x R ra t j p q g).Region (fun st => Runs st.pc st.data T) i := fun
     | .cst => cr_cst hk room dc x R ra t j p q g hgen
     | .nval => cr_nval hk room dc x R ra t j p q g hgen
-    | .hit J sN sU n us l => cr_hit hk room dc x R ra t j p q g hgen J sN sU n us l
+    | .hit J sN sU n us l km => cr_hit hk room dc x R ra t j p q g hgen J sN sU n us l km
     | .miss J sN n => cr_miss hk room dc x R ra t j p q g J sN n
-    | .next J sN sU n us ws => cr_next hk room dc x R ra t j p q g hgen J sN sU n us ws
-    | .lval J sN sU n us ws => cr_lval hk room dc x R ra t j p q g hgen J sN sU n us ws
-    | .lend J sN sU n us ws => cr_lend hk room dc x R ra t j p q g hll hgen hE J sN sU n us ws
+    | .next J sN sU n us ws km => cr_next hk room dc x R ra t j p q g hgen J sN sU n us ws km
+    | .lval J sN sU n us ws km => cr_lval hk room dc x R ra t j p q g hgen J sN sU n us ws km
+    | .lacc J sN sU n us ws km J' sV v kv => cr_lacc hk room dc x R ra t j p q g hgen J sN sU n us ws km J' sV v kv
+    | .lend J sN sU n us ws km => cr_lend hk room dc x R ra t j p q g hll hgen hE J sN sU n us ws km
     | .mk g1 n us l st1 img1 vi1 => cr_mk hk room dc x R ra t j p q g hD hmc hmade hE g1 n us l st1 img1 vi1
   exact runs_trans ((ccuts room dc x R ra t j p q g).runs_label hR .cst rfl ⟨hL, hj, hh, hcnt⟩ hm) fun _ h => h
 

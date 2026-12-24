@@ -108,7 +108,7 @@ theorem filtd_region {k : Nat} (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (
     (infix_b5a hk) (label_head (infix_b5a hk) rfl) fall_join hmem ?_
   simp only [FiltMem, ConLecheX86.Prove.F11.G4T.ClassesCtors.FrameC, Slots0, CcKnot, ConLecheX86.Prove.F11.G4T.ClassesCtors.CcCellsOpen, CtorRoom, ConLecheX86.Prove.F11.G4T.ClassesCtors.EsList, ConLecheX86.F2.Prove.F7.KCells, StoreCells2,
     slots_split]
-  xrun hk
+  xstep 4
   ·
     xend
     exact Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUp.exhausted, h14, h15, hdf, hkept⟩,
@@ -368,12 +368,12 @@ theorem filtd_region {k : Nat} (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (
           have hroomb := by
             first
               | exact sat_pure (SepProp.Satisfies.mono
+                  (pure_tail (pure_tail (pure_tail (pure_left (pure_tail pure_last))))) hmJ)
+              | exact sat_pure (SepProp.Satisfies.mono
                   (pure_tail (pure_tail (pure_tail (pure_left (pure_tail (pure_tail pure_last)))))) hmJ)
               | exact sat_pure (SepProp.Satisfies.mono
                   (pure_tail (pure_tail (pure_tail (pure_left (pure_tail (pure_tail (pure_tail
                     pure_last))))))) hmJ)
-              | exact sat_pure (SepProp.Satisfies.mono
-                  (pure_tail (pure_tail (pure_tail (pure_left (pure_tail pure_last))))) hmJ)
           refine hjoin ⟨σ2, x2, φ2, rt2⟩
             ⟨e0, esr, sl, ihs, a.a.Ps.getD sl 0#64, fvs, rr, s2.regs.rdx.toBitVec⟩ _ ?hpre ?hmemJ
           case hmemJ =>

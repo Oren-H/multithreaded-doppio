@@ -43,6 +43,25 @@ def BaseArgs (ans : Handle → Option Bool) (x : LArgs) (t : MachineData) : Prop
   x.aws.length = aWords ∧ MemoOK (LpP ans) lpKind x.gen x.aws ∧ StampsLe x.gen x.aws ∧
   x.lo.toNat + 32 ≤ x.lim.toNat ∧ x.A.toNat + 8 * aWords ≤ 2 ^ 64
 
+/-- **What the walk answers**: the node's answer; or nothing is said: the count in `r10` was used up or the stack's limit was reached, and both `r10` and `rax` are 0. -/
+def LpAns (ans : Handle → Option Bool) (h : Handle) (r : Reg64s) : Prop :=
+  (∃ b, ans h = some b ∧ r.rax.toBitVec = if b then 1#64 else 0#64) ∨ (r.r10.toBitVec = 0#64 ∧ r.rax.toBitVec = 0#64)
+
+/-- The answer 0: the node's answer is no, or nothing is said. -/
+def LpNo (ans : Handle → Option Bool) (h : Handle) (r : Reg64s) : Prop :=
+  ans h = some false ∨ r.r10.toBitVec = 0#64
+
+theorem LpAns.split {ans : Handle → Option Bool} {h : Handle} {r : Reg64s} (H : LpAns ans h r) :
+    (r.rax.toBitVec = 0#64 ∧ LpNo ans h r) ∨ (r.rax.toBitVec = 1#64 ∧ ans h = some true) := by
+  rcases H with ⟨b, hb, hr⟩ | ⟨h0, hr⟩
+  · cases b
+    · exact .inl ⟨hr, .inl hb⟩
+    · exact .inr ⟨hr, hb⟩
+  · exact .inl ⟨hr, .inr h0⟩
+
+theorem LpNo.ans {ans : Handle → Option Bool} {h : Handle} {r : Reg64s} (H : LpNo ans h r) (hr : r.rax.toBitVec = 0#64) : LpAns ans h r :=
+  H.elim (fun h => .inl ⟨false, h, hr⟩) fun h => .inr ⟨h, hr⟩
+
 variable [XHost]
 
 def lpGoQ (ans : Handle → Option Bool) (Rq : LArgs → MachineData → Prop) : Contract LArgs where
@@ -51,7 +70,7 @@ def lpGoQ (ans : Handle → Option Bool) (Rq : LArgs → MachineData → Prop) :
   post x t _ := ∃∗ aws' : List (BitVec 64),
     ⌜aws'.length = aWords ∧ MemoOK (LpP ans) lpKind x.gen aws' ∧ StampsLe x.gen aws' ∧
       ∀ k, k < 16 → k ≠ lpKind → LiveFrom k x.gen x.aws x.gen aws'⌝ ∗ LpCells x aws' t.regs.rsp.toBitVec
-  res x _ s := ∃ b, ans x.h = some b ∧ s.regs.rax.toBitVec = if b then 1#64 else 0#64
+  res x _ s := LpAns ans x.h s.regs
   ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s ∧ a = Kraken.Labels.label! "cl_exhausted"
   acc x t := X86WP.RdOK x.B (4 * x.us.length) ∧ X86WP.RdOK x.ps (4 * x.pv.length) ∧
     X86WP.RdOK (x.S + 56#64) 8 ∧ X86WP.WrOK (x.S + 532#64) 4 ∧ X86WP.WrOK x.A (8 * aWords) ∧

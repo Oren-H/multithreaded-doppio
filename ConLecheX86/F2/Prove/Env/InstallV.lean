@@ -37,7 +37,9 @@ theorem storeImgOK_setLitRes {st : Store} {img : StoreImg2} (h : StoreImgOK2 st 
     tapp := h.tapp.congr (fun _ => rfl)
     tlam := h.tlam.congr (fun _ => rfl)
     tpi := h.tpi.congr (fun _ => rfl)
-    behind := h.behind.congr (fun _ => rfl) rfl rfl (fun _ _ => rfl) }
+    behind := h.behind.congr (fun _ => rfl) rfl rfl (fun _ _ => rfl)
+    floor := h.floor
+    tie := h.tie }
 
 theorem envRep_setLitRes {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg}
     (hR : ConLecheX86.F2.Prove.Env.EnvRep st V img e) (a : Bool) (b : Bool × Bool) :
@@ -126,15 +128,6 @@ def restCv (S : BitVec 64) (img : StoreImg2) (e : EnvImg) : SepProp :=
 variable [XHost]
 
 /-! ## The cells -/
-
-theorem crec_length (t : MachineData) (x : InstallCv.Args) (hcl : InstallCv.cnt x + 1 ≤ x.ls.length) :
-    (InstallCv.crec t x).length = InstallCv.size x := by
-  have hev := InstallCv.cells_even x hcl
-  have hlc := InstallCv.cells_len x hcl
-  unfold InstallCv.crec InstallCv.hdr
-  rw [List.length_append, length_join32 _ hev, hlc]
-  simp only [List.length_cons, List.length_nil]
-  unfold InstallCv.size; omega
 
 theorem crecW_length (k ty x : Nat) (w3 : BitVec 64) (m : InstallCv.Args)
     (hcl : InstallCv.cnt m + 1 ≤ m.ls.length) : (crecW k ty x w3 m).length = InstallCv.size m := by

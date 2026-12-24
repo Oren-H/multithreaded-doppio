@@ -24,9 +24,6 @@ variable [XHost] (M : LMap) (F11 Front : Outer) (Lw : Nat) {rd : ConLecheX86.Mod
   {room : ConLecheX86.Model.Parse.Room} {cap : Nat} {preB : ByteArray}
   (L : IfaceWholeLaws rd room cap preB)
 
-/-- **The cap words other than `S_SCR_BASE`, with the INST area's cells**, in `capCells`' own order. `capCells` is right-nested with
-the scratch-base word first, so `capCells S g = ((S + S_SCR_BASE) ↦₆₄ g.scrBase) ∗ capRest S g` by `rfl`
-(`capCells_split` below). -/
 def capRest (S : BitVec 64) (g : ConLecheX86.Compose.OuterCap.CapG) : SepProp :=
   ((S + BitVec.ofNat 64 S_SCR_MARK) ↦₆₄ g.scrMark) ∗
     ((S + BitVec.ofNat 64 S_TAPP_MARK) ↦₆₄ g.tappMark) ∗

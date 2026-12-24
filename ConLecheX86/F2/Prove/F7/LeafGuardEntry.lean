@@ -64,6 +64,12 @@ theorem blk_split (a : BitVec 64) :
   rw [show (4128 : Nat) = 4 * 1024 + 32 from rfl, memRegion_split a (4 * 1024) 32 (by decide),
     ConLecheX86.Prove.F7.WhnfCore.memRegion_words32 a 1024 (by decide)]
 
+omit [XHost] in
+/-- The 32 bytes above the block's list: the count, 16 bytes that nothing uses, the padding. -/
+theorem top_split (a : BitVec 64) : memRegion (a - 56#64) 32 = memRegion (a - 56#64) 8 ∗ memRegion (a - 48#64) 16 ∗ memRegion (a - 32#64) 8 := by
+  rw [show (32 : Nat) = 8 + 24 from rfl, memRegion_split (a - 56#64) 8 24 (by decide), show a - 56#64 + BitVec.ofNat 64 8 = a - 48#64 by bv_omega,
+    show (24 : Nat) = 16 + 8 from rfl, memRegion_split (a - 48#64) 16 8 (by decide), show a - 48#64 + BitVec.ofNat 64 16 = a - 32#64 by bv_omega]
+
 /-- Opening the block's cells: one list `F` of length 1024. -/
 theorem wpS_openF {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {φ : List (BitVec 32) → Prop} {C : List (BitVec 32) → SepProp} {Fr : SepProp}
@@ -194,23 +200,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.IotaB.Leaf.code
     (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
     ((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us) ∗ (((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗
       ((s.regs.r14.toBitVec + 532#64) ↦₃₂ x.gen) ∗ ((s.regs.r14.toBitVec + 928#64) ↦₆₄ x.wbase) ∗
-      (x.wbase ↦₆₄* x.mws)) ∗ (memRegion (s.regs.rsp.toBitVec - 56#64) 32 ∗
+      (x.wbase ↦₆₄* x.mws)) ∗ (memRegion (s.regs.rsp.toBitVec - 56#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 48#64) 16 ∗ memRegion (s.regs.rsp.toBitVec - 32#64) 8 ∗
         memRegion x.lo ((s.regs.rsp.toBitVec - 4152#64).toNat - x.lo.toNat))) ∗ R)) ?_ ?_
-  · rw [area_split (r := s.regs.rsp.toBitVec - 24#64) 4128 (by omega), esb, blk_split, hA.2.2.2.2.2.1]
+  · rw [area_split (r := s.regs.rsp.toBitVec - 24#64) 4128 (by omega), esb, blk_split, hA.2.2.2.2.2.1, top_split]
     xent
   refine wpS_openF (fun F hF => ?_)
-  have hcom : ∀ (gen : BitVec 32) (ws : List (BitVec 64)) (s' : MachineData),
-      s'.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 4152#64 → s'.df = false → Kept t s' →
-      s'.regs.r13 = t.regs.r13 → s'.regs.r14 = t.regs.r14 → s'.regs.r15 = t.regs.r15 →
-      s'.regs.rbp.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) →
-      s'.regs.rbx.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) →
-      ws.length = aWords → AllDead gen ws → (∀ k, k < 16 → k ≠ leafKind → LiveFrom k x.gen x.mws gen ws) →
-      Common x t false gen ws ⟨F, 0, 0⟩ s' := by
-    intro gen ws s' e1 e2 e3 e13 e4 e5 e6 e7 e8 e9 e10
-    refine ⟨(by rw [e1, hsp]), e2, e3, e13, e4, e5, ?_, ?_, (by rw [← hsp]; exact hal), (by rw [← hsp]; omega),
-      (by rw [← hsp]; exact hSA), ?_, ?_, ⟨hF, Nat.zero_le _, Nat.le_refl _, (by simp [Blk.cs]), fun _ => rfl⟩, e8,
-      e9, e10⟩
-    · intro _; rw [e6, ← hdiT]; simp only [BitVec.toNat_setWidth]; omega
+  have hcom : ∀ (gen : BitVec 32) (ws : List (BitVec 64)) (s' : MachineData), s'.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 4152#64 → s'.df = false → Kept t s' →
+      s'.regs.r13 = t.regs.r13 → s'.regs.r14 = t.regs.r14 → s'.regs.r15 = t.regs.r15 → s'.regs.rbp.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) →
+      s'.regs.rbx.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) → ws.length = aWords → AllDead gen ws →
+      Com x t s' ∧ s'.regs.rbp.toBitVec.toNat = t.regs.rdi.toBitVec.toNat ∧ F.length = 1024 ∧ ws.length = aWords ∧ AllDead gen ws := by
+    intro gen ws s' e1 e2 e3 e13 e4 e5 e6 e7 e8 e9
+    refine ⟨⟨(by rw [e1, hsp]), e2, e3, e13, e4, e5, ?_, (by rw [← hsp]; exact hal), (by rw [← hsp]; omega), (by rw [← hsp]; exact hSA), ?_, ?_⟩, ?_, hF, e8, e9⟩
     · rw [e7, ← hsiT]; simp only [BitVec.toNat_setWidth]; omega
     · show StoreImgOK2 x.st x.img ∧ (x.st.viewE? t.regs.rdi.toBitVec.toNat).isSome = true ∧
         (x.st.viewE? t.regs.rsi.toBitVec.toNat).isSome = true ∧ x.mws.length = aWords ∧ StampsLe x.gen x.mws ∧
@@ -220,13 +220,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.IotaB.Leaf.code
         WrOK (t.regs.r14.toBitVec + 532#64) 4 ∧ RdOK (t.regs.r14.toBitVec + 928#64) 8 ∧
         WrOK x.wbase (8 * aWords) ∧ StackArea x.lo t.regs.rsp.toBitVec
       rw [← h14, ← h15, ← hsp]; exact hacc
+    · rw [e6, ← hdiT]; simp only [BitVec.toNat_setWidth]; omega
   xrun hk
   ·
     rename_i hc
     have hnc : x.gen.toNat + 1 < 2 ^ 32 := by simp only [decide_eq_false_iff_not] at hc; omega
     have e : (x.gen + 1#32).toNat = x.gen.toNat + 1 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    xcut (.run1 (x.gen + 1#32) x.mws ⟨F, 0, 0⟩)
-    · refine ⟨hcom _ _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hml ?_ ?_, trivial, trivial⟩
+    xcut (.run1 (x.gen + 1#32) x.mws F)
+    · refine hcom _ _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hml ?_
       · rfl
       · xn hdf
       · exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩
@@ -236,10 +237,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.IotaB.Leaf.code
       · rfl
       · rfl
       · exact fun j hj => by rw [e]; have := hst j hj; omega
-      · exact fun k hk _ => LiveFrom.bump hk hst hnc
-    · simp only [FrameG, WalkCells, BlkCells, Bool.toNat_false]
-      rw [← h14, ← h15, ← hbx, ← hbp, ← h12, hA.1, hA.2.1, hA.2.2.1, hA.2.2.2.1, hA.2.2.2.2.1, hA.2.2.2.2.2.1,
-        hA.2.2.2.2.2.2.1, hA.2.2.2.2.2.2.2]
+    · simp only [GMem, FrameG, WalkCells, BlkCells]
+      rw [← h14, ← h15, ← hbx, ← hbp, ← h12, hA.1, hA.2.1, hA.2.2.1, hA.2.2.2.1, hA.2.2.2.2.1, hA.2.2.2.2.2.1, hA.2.2.2.2.2.2.1]
       xsep hm
   ·
     have h4152 : (s.regs.rsp.toBitVec - 4152#64).toNat = s.regs.rsp.toBitVec.toNat - 4152 := by
@@ -252,8 +251,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.IotaB.Leaf.code
     rw [hsp8o]
     xcallHe hw with (⟨x.mws, x.wbase, x.gen + 1#32⟩ : WrapArgs) (frame := Fw)
     case Fw =>
-      exact ((s.regs.rsp.toBitVec - 40#64) ↦₆₄ 0#64) ∗ memRegion (s.regs.rsp.toBitVec - 32#64) 8 ∗
-        ((s.regs.rsp.toBitVec - 48#64) ↦₆₄ 0#64) ∗ ((s.regs.rsp.toBitVec - 56#64) ↦₆₄ 0#64) ∗
+      exact memRegion (s.regs.rsp.toBitVec - 48#64) 16 ∗ memRegion (s.regs.rsp.toBitVec - 32#64) 8 ∗ ((s.regs.rsp.toBitVec - 56#64) ↦₆₄ 0#64) ∗
         ConLecheX86.Prove.Store.pointsToWords32 (s.regs.rsp.toBitVec - 4152#64) F ∗
         ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗
         ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
@@ -281,8 +279,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.IotaB.Leaf.code
       simp only [wrapC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
       xrun hk
-      xcut (.run1 1#32 (clearStamps x.mws) ⟨F, 0, 0⟩)
-      · refine ⟨hcom _ _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ((length_clearStamps _).trans hml) ?_ ?_, trivial, trivial⟩
+      xcut (.run1 1#32 (clearStamps x.mws) F)
+      · refine hcom _ _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ((length_clearStamps _).trans hml) ?_
         · rfl
         · first | rfl | xn hdf
         · exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩
@@ -294,10 +292,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.IotaB.Leaf.code
         · intro j hj
           rw [wGen_clearStamps x.mws (by rw [hml]; simp only [aSlots, aWords, kSlots, kWords] at *; omega)]
           decide
-        · exact fun k hk _ => LiveFrom.wrap hk hml
-      · simp only [FrameG, WalkCells, BlkCells, Bool.toNat_false]
+      · simp only [GMem, FrameG, WalkCells, BlkCells]
         rw [← h14, ← h15, ← hbx, ← hbp, ← h12, hA.1, hA.2.1, hA.2.2.1, hA.2.2.2.1, hA.2.2.2.2.1, hA.2.2.2.2.2.1,
-          hA.2.2.2.2.2.2.1, hA.2.2.2.2.2.2.2, area_split (r := s.regs.rsp.toBitVec - 4152#64) 8 (by rw [h4152]; omega),
+          hA.2.2.2.2.2.2.1, area_split (r := s.regs.rsp.toBitVec - 4152#64) 8 (by rw [h4152]; omega),
           hsp8o]
         xsep hm
 

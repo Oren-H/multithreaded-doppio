@@ -32,7 +32,7 @@ theorem defnM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK C
       (decodeE_ext hx1 he) hT h2
   obtain ⟨c2, rfl⟩ : ∃ c2, σ2 = { σ with core := c2 } := ⟨_, hσ2⟩
   have hx12 := hx1.trans hx2
-  exact defnTail_link C K hC hK hB hpn hcv he hk2 hx12 hccv hrty hval h hf
+  exact defnTail_link C K hC hK hB hpn hcv he hk2 hx12 hccv hrty hval h hf hbd
 
 theorem thmM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK C KOK) {cv : CValH} {v : Handle} :
     ArmOK C KOK (thmMR C K cv v) (.thmDecl cv v) := by
@@ -68,7 +68,7 @@ theorem thmM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK C 
     rfl
   exact installH_finish C hC hB hk3 hx13 hci (pureCCV_fresh hccv) hpure
     (fun _ => constResT_plain (push1_mono (pureCCV_fresh hccv)) hrty (fun _ _ _ he => nomatch he)
-      (fun _ _ _ _ _ he => nomatch he)) h hf
+      (fun _ _ _ _ _ he => nomatch he)) h hf hbd
 
 theorem opaqueM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK C KOK) {cv : CValH} {v : Handle} :
     ArmOK C KOK (opaqueMR C K cv v) (.opaqueDecl cv v) := by
@@ -108,7 +108,7 @@ theorem opaqueM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK
   · simp only [hrr, Bool.false_eq_true, ↓reduceIte] at h
     refine installH_finish C hC hB hk2 hx12 hci2 (pureCCV_fresh hccv) (hpureOf fun hc => ?_)
       (fun _ => constResT_plain (push1_mono (pureCCV_fresh hccv)) hrty (fun _ _ _ he => nomatch he)
-      (fun _ _ _ _ _ he => nomatch he)) h hf
+      (fun _ _ _ _ _ he => nomatch he)) h hf hbd
     rw [reduceOpNamesH_iff hwf2 hwk2 hN2] at hrr
     rw [hrr] at hc; cases hc
   · simp only [hrr, ↓reduceIte] at h
@@ -121,7 +121,45 @@ theorem opaqueM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK
     exact installH_finish C hC hB hk3 (hx12.trans hx3) (decCI_ext hx3 hci2) (pureCCV_fresh hccv)
       (hpureOf fun _ => hpin)
       (fun _ => constResT_plain (push1_mono (pureCCV_fresh hccv)) hrty (fun _ _ _ he => nomatch he)
-      (fun _ _ _ _ _ he => nomatch he)) h hf
+      (fun _ _ _ _ _ he => nomatch he)) h hf hbd
+
+/-- The two children of an application, a lambda, an arrow that decodes decode. -/
+theorem kids_dec {st : Store} {i f a : Handle} (hv : st.viewE? i = some (.app f a) ∨ st.viewE? i = some (.lam f a) ∨ st.viewE? i = some (.forallE f a))
+    (hd : (st.decodeE i).isSome = true) : (st.decodeE f).isSome = true ∧ (st.decodeE a).isSome = true := by
+  rcases hv with hv | hv | hv <;>
+  · rw [Store.decodeE, hv] at hd
+    dsimp only at hd
+    split at hd
+    · split at hd
+      · revert hd
+        cases st.decodeE f <;> cases st.decodeE a <;> simp [opt2]
+      · cases hd
+    · cases hd
+
+/-- **The pass over a declaration's stretch keeps the boundary invariant**: only the cursor moves. -/
+theorem markM_link {σ : DS C} {P : Env} (hB : BInv C KOK σ P) (cv : CValH) (v : Handle) :
+    BInv C KOK (markM C cv v σ) P ∧ (C.store σ.core).Ext (C.store (markM C cv v σ).core) :=
+  ⟨⟨hB.kok, hB.dec, hB.facts, hB.envWF, hB.inl⟩, fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
+
+/-- An arm's link behind the pass over the stretch. -/
+theorem ArmOK.marked {arm : AM C Unit} {x : DeclH} (cv : CValH) (v : Handle)
+    (h : ArmOK C KOK arm x) : ArmOK C KOK (fun σ => arm (markM C cv v σ)) x := by
+  intro σ σ' P d hB hpn hd hr hbd hf
+  obtain ⟨hB1, hx1⟩ := markM_link C hB cv v
+  obtain ⟨P', h1, h2, h3, h4, h5⟩ := h hB1 hpn (Kept.decD_ext hx1 hd) hr hbd hf
+  exact ⟨P', h1, h2, h3, hx1.trans h4, h5⟩
+
+theorem defnM_linkS (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK C KOK) {cv : CValH} {v : Handle}
+    {hint : ReducibilityHint} : ArmOK C KOK (defnMS C K cv v hint) (.defnDecl cv v hint) :=
+  ArmOK.marked C cv v (defnM_linkR C K hC hK hM)
+
+theorem thmM_linkS (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK C KOK) {cv : CValH} {v : Handle} :
+    ArmOK C KOK (thmMS C K cv v) (.thmDecl cv v) :=
+  ArmOK.marked C cv v (thmM_linkR C K hC hK hM)
+
+theorem opaqueM_linkS (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK C KOK) {cv : CValH} {v : Handle} :
+    ArmOK C KOK (opaqueMS C K cv v) (.opaqueDecl cv v) :=
+  ArmOK.marked C cv v (opaqueM_linkR C K hC hK hM)
 
 theorem axiomM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK C KOK) {cv : CValH} :
     ArmOK C KOK (axiomMR C K cv) (.axiomDecl cv) := by
@@ -134,7 +172,7 @@ theorem axiomM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK 
   split at h
   next hq =>
     have hname : vv.name = quotSoundName := (nameIs_eq hwf hwk hN _).mp hq
-    exact quotM_gen C K hC hK hB hcv (by simp [checkDeclKind, hname]) h hf
+    exact quotM_gen C K hC hK hB hcv (by simp [checkDeclKind, hname]) h hf hbd
   next hq =>
   have hname : ¬ vv.name = quotSoundName := fun e => hq ((nameIs_eq hwf hwk hN _).mpr e)
   split at h
@@ -156,7 +194,7 @@ theorem axiomM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK 
       .ok (push1 P (.axiomInfo vv))) (h : installH C (.axiomInfo cv) { σ with core := c1 } = .ok ((), σ')) =>
     installH_finish C hC hB hk1 hx1 hci1 hfresh hpure
       (fun _ => constResT_plain (push1_mono hfresh) hrty (fun _ _ _ he => nomatch he)
-      (fun _ _ _ _ _ he => nomatch he)) h hf
+      (fun _ _ _ _ _ he => nomatch he)) h hf hbd
   split at h
   · exact nomatch h
   next hs =>

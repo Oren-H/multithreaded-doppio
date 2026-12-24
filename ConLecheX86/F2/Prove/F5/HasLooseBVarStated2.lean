@@ -1,6 +1,7 @@
 import ConLecheX86.F2.Prove.F5.ReadC2
 import ConLecheX86.F2.Prove.F5.HasLooseBVar2
 import ConLecheX86Text.F2
+import ConLecheX86.F2.Prove.F5.HasLooseBVar2Text
 
 open Kraken.X64
 

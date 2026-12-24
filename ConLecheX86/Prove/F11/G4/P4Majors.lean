@@ -1,15 +1,11 @@
-import ConLecheX86.Prove.F11.G4.P4MajorsCode
 import ConLecheX86.Prove.F11.G4.P4MajorsModel
 import ConLecheX86.Prove.F11.G4.P4MajorsRes
 import ConLecheX86.Prove.F11.G4.P4MajorsSegs
 import ConLecheX86.Prove.F11.G4.P4Expect
-import ConLecheX86.Prove.F11.G4.P4Spec
 import ConLecheX86.Prove.F11.Nest.WEForm
 import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.FamForm
 import ConLecheX86.Prove.F11.KCallees
-import ConLecheX86.Prove.F11.Tier
-import ConLecheX86.M3a.RedBase
 import ConLecheX86.Prove.F11.G4Callees
 import ConLecheX86.Prove.F7.OffCycle
 import X86WP.Loop.Tactic
@@ -25,7 +21,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.G4.P4
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.G4.P4.MajorsCode (code code_eq_text)
 
 /-! ## The frame: 4 pushes and 56 bytes -/
 

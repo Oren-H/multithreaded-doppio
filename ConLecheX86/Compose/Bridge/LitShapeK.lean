@@ -1,9 +1,6 @@
 import ConLecheX86.Compose.Bridge.RefineRes
 import ConLecheX86.Compose.Bridge.WalkFuelK
-import ConLecheX86.Prove.View.Whole
-import ConLecheX86.Prove.F9.PinsB.Iface
 import ConLecheX86.Prove.F9.Words32Bridge
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.F10.B3Read
 import ConLecheX86.Prove.F10.B3Words
@@ -12,6 +9,7 @@ import X86WP.Heap.Store
 import ConLecheX86.M4a.PinnedLink
 import X86WP.Loop.Tactic
 import ConLecheX86.Prove.F9.Exh
+import ConLecheX86.Prove.F9.PinsB.Iface
 import ConLecheX86.Prove.F11.G4.Calls
 import ConLecheX86.Prove.F11.G4.LsDecNs
 import ConLecheX86.Prove.F1.ApplyLN

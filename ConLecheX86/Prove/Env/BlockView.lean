@@ -51,12 +51,6 @@ def envAfter (wk : Wk) (st : Store) (E : EnvT) (L : List CInfoH) (Q : List ProjT
 def nwFold (ews : List (BitVec 64)) (ws : List (BitVec 64)) (offs : List Nat) : List (BitVec 64) :=
   offs.foldl (fun ws o => setNW ws (nameAt ews o) o) ws
 
-theorem foldM_fst (ews : List (BitVec 64)) (hs : List (BitVec 32)) (ws : List (BitVec 64)) (lr : BitVec 64)
-    (offs : List Nat) : (foldM ews hs ws lr offs).1 = nwFold ews ws offs := by
-  induction offs generalizing ws lr with
-  | nil => rfl
-  | cons o offs ih => exact ih _ _
-
 /-- The H area (`S + 8192 ↦₃₂* hs`, `bi_init`'s post): slot `k.idx` holds `wk.get k`. -/
 def WkSlots (hs : List (BitVec 32)) (wk : Wk) : Prop :=
   ∀ k : WkN, (hs.getD k.idx 0#32).toNat = wk.get k

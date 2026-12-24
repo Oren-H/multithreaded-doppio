@@ -146,7 +146,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc.1.1
   simp only [KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell]
   rw [← h14, ← hsp]
-  xrunH hk
+  bv_hiddenK (xstep 3)
+  all_goals bv_pruneK
   case ht =>
     xend
     exact mtc_out_end W K ConLecheX86.Prove.Exit.GiveUp.exhausted hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
@@ -211,7 +212,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
       subst hσ1
       simp only [KAt, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell]
       simp only [hS']
-      xrunH hk
+      bv_hiddenK (xstep 3)
+      all_goals bv_pruneK
       case ht =>
         rename_i hrdx
         have hv : v.isCtor = true := by
@@ -255,7 +257,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
       have hK := hcR.2.2.2.2
       have hlen : Store.fld (wsR.getD (oR + 4) 0#64) 0 32 = y.a.rules.length := hK.2.2.2.2.1
       have hbp : s.regs.rsp.toBitVec - 168#64 = t.regs.rsp.toBitVec - 168#64 := by rw [hsp]
-      xrunH hk
+      bv_hiddenK (xstep 2)
+      all_goals bv_pruneK
       case ht =>
         rename_i hne
         have hne1 : y.a.rules.length ≠ 1 := by
@@ -332,7 +335,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
         | none =>
           simp only [hf2] at hans2
           have hrax2 : s2.regs.rax.toBitVec = 0#64 := hans2.1
-          xrunH hk
+          bv_hiddenK (xstep 2)
+          all_goals bv_pruneK
           all_goals try (have hz : (s2.regs.rax.toBitVec == 0#64) = false := by assumption
                          rw [hrax2] at hz
                          exact absurd hz (by decide))
@@ -353,7 +357,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
           simp only [hf2] at hans2
           have hans2' : CRecAt x1.env c s2.regs.rax.toBitVec s2.regs.rdx.toBitVec := hans2
           have hne2 := ConLecheX86.F2.Prove.Env.CRecAt.rax_ne_zero hrep1.2.2.1.1 hans2'
-          xrunH hk
+          bv_hiddenK (xstep 2)
+          all_goals bv_pruneK
           all_goals try (have hz : s2.regs.rax.toBitVec = 0#64 := by assumption
                          exact absurd hz hne2)
           obtain ⟨wsC, limC, oC, hRC, hcC, hlimC, hwC, hgC0, hgC, hEC, hLC⟩ :=
@@ -363,7 +368,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
             (by xent) (hEC _)) hRC (by omega) (by decide)) (fun hr4 => ?_)
           have ha4 : RdOK s2.regs.rax.toBitVec 1 := rdok_fld0 hwC hRC (by omega) (by omega)
           have hφ2' : φ2 ≤ y.φ := by simp only [nx] at hφ1; omega
-          xrunH hk
+          bv_hiddenK (xstep 4)
+          all_goals bv_pruneK
           case ht =>
             rename_i hk5
             have hne5 : kindOf wsC oC ≠ 5 := by
@@ -393,7 +399,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
           have hnp : Store.fld (wsC.getD (oC + 3) 0#64) 0 32 = cnP := hKC.2.2.1
           simp only [Width.bits, Nat.mul_zero] at hr5
           rw [hnp] at hr5
-          xrunH hk
+          bv_hiddenK (xstep 2)
+          all_goals bv_pruneK
           refine wpS_rd (rd_fld (j := 2) (b := 4) (c := 20) (w := .W32) (kcells_env W (x := x1)
             (S := s.regs.r14.toBitVec) (B := y.B) (by xent) (hEC _)) hRC rfl (by decide) (by omega))
             (fun hr6 => ?_)
@@ -432,7 +439,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
             | none =>
               simp only [hf3] at hans3
               have hrax3 : s3.regs.rax.toBitVec = 0#64 := hans3.1
-              xrunH hk
+              bv_hiddenK (xstep 2)
+              all_goals bv_pruneK
               all_goals try (have hz : (s3.regs.rax.toBitVec == 0#64) = false := by assumption
                              rw [hrax3] at hz
                              exact absurd hz (by decide))
@@ -454,7 +462,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
               simp only [hf3] at hans3
               have hans3' : CRecAt x1.env c' s3.regs.rax.toBitVec s3.regs.rdx.toBitVec := hans3
               have hne3 := ConLecheX86.F2.Prove.Env.CRecAt.rax_ne_zero hrep1.2.2.1.1 hans3'
-              xrunH hk
+              bv_hiddenK (xstep 2)
+              all_goals bv_pruneK
               all_goals try (have hz : s3.regs.rax.toBitVec = 0#64 := by assumption
                              exact absurd hz hne3)
               obtain ⟨wsT, limT, oT, hRT, hcT, hlimT, hwT, hgT0, hgT, hET, hLT⟩ :=
@@ -463,7 +472,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
               refine wpS_rd (rd_fld0 (w := .W8) (kcells_env W (x := x1) (S := s.regs.r14.toBitVec) (B := y.B)
                 (by xent) (hET _)) hRT (by omega) (by decide)) (fun hr7 => ?_)
               have ha7 : RdOK s3.regs.rax.toBitVec 1 := rdok_fld0 hwT hRT (by omega) (by omega)
-              xrunH hk
+              bv_hiddenK (xstep 7)
+              all_goals bv_pruneK
               case ht =>
                 rename_i hk4
                 have hne4 : kindOf wsT oT ≠ 4 := by
@@ -543,7 +553,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
                 | none =>
                   simp only [hft4] at hans4
                   have hrax4 : s4.regs.rax.toBitVec = 0#64 := hans4.1
-                  xrunH hk
+                  bv_hiddenK (xstep 4)
+                  all_goals bv_pruneK
                   all_goals try (have hz : (s4.regs.rax.toBitVec == 0#64) = false := by assumption
                                  rw [hrax4] at hz
                                  exact absurd hz (by decide))
@@ -553,13 +564,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
                   have hTA : TableAt x1.env tbl s4.regs.rax.toBitVec s4.regs.rdx.toBitVec
                       s4.regs.rcx.toBitVec := hans4.1
                   have hne4 := ConLecheX86.F2.Prove.Env.TableAt.rax_ne_zero hrep1.2.2.1.1 hTA
-                  xrunH hk
+                  bv_hiddenK (xstep 4)
+                  all_goals bv_pruneK
                   all_goals try (have hz : s4.regs.rax.toBitVec = 0#64 := by assumption
                                  exact absurd hz hne4)
                   refine wpS_rd (rd_fld0 (w := .W32) (kcells_env W (x := x1) (S := s.regs.r14.toBitVec)
                     (B := y.B) (by xent) (hET _)) hRT (by omega) (by decide)) (fun hr11 => ?_)
                   have ha11 : RdOK s3.regs.rax.toBitVec 4 := rdok_fld0 hwT hRT (by omega) (by omega)
-                  xrunH hk
+                  bv_hiddenK (xstep 2)
+                  all_goals bv_pruneK
                   case ht =>
                     rename_i hb16
                     have heta : caps.eta = false :=
@@ -574,7 +587,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
                   refine wpS_rd (rd_fld0 (w := .W32) (kcells_env W (x := x1) (S := s.regs.r14.toBitVec)
                     (B := y.B) (by xent) (hEE _)) hraxI (by omega) (by decide)) (fun hr12 => ?_)
                   have ha12 : RdOK s4.regs.rax.toBitVec 4 := rdok_fld0 hwE hraxI (by omega) (by omega)
-                  xrunH hk
+                  bv_hiddenK (xstep 4)
+                  all_goals bv_pruneK
                   case ht =>
                     rename_i hcq
                     have hcne : tbl.ctor ≠ rl.ctor := by
@@ -590,13 +604,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_m
                     (fun hr14 => ?_)
                   have ha14 : RdOK (s2.regs.rax.toBitVec + BitVec.ofNat 64 12) 4 :=
                     rdok_fld hwC hRC (by omega) (by omega)
-                  xrunH hk
+                  bv_hiddenK (xstep 4)
+                  all_goals bv_pruneK
                   refine wpS_rd (rd_fld (j := 1) (b := 4) (c := 12) (w := .W32) (kcells_env W (x := x1)
                     (S := s.regs.r14.toBitVec) (B := y.B) (by xent) (hET _)) hRT rfl (by decide) (by omega))
                     (fun hr15 => ?_)
                   have ha15 : RdOK (s3.regs.rax.toBitVec + BitVec.ofNat 64 12) 4 :=
                     rdok_fld hwT hRT (by omega) (by omega)
-                  xrunH hk
+                  bv_hiddenK (xstep 3)
+                  all_goals bv_pruneK
                   have hoj32 : Store.fld (wsC.getD (oC + 1) 0#64) 32 32 < 2 ^ 32 := ConLecheX86.F2.Prove.F7.M2c.RdA.fld_lt _ _ _
                   have hoT32 : Store.fld (wsT.getD (oT + 1) 0#64) 32 32 < 2 ^ 32 := ConLecheX86.F2.Prove.F7.M2c.RdA.fld_lt _ _ _
                   have hLwC : Store.fld (wsC.getD (oC + 1) 0#64) 32 32 + listWords cvj.lps.length ≤ limC :=

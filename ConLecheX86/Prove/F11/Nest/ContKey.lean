@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Nest.ROForms
-import ConLecheX86.Prove.F11.Nest.PosFileCode
+import Kraken.X64.Parser
+import X86WP.Core
+import AsmRead
 import ConLecheX86.Prove.F11.TierCall
 import ConLecheX86.Prove.F7.KCall
 import ConLecheX86.Prove.F7.KArm
@@ -16,9 +18,8 @@ open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 namespace ConLecheX86.Prove.F11.Nest.ContKey
 
-open ConLecheX86.Prove.F11.Nest.PosFileCode
 open ConLecheX86.Prove.F11.Nest
-open ConLecheX86.Prove.F11.NestSt (keyInC KIArgs dsClosedC dsClosedKC dsClosedSig DCArgs closedM resB01)
+open ConLecheX86.Prove.F11.NestSt (keyInC KIArgs dsClosedSig DCArgs resB01)
 
 /-! ## The code: the three blocks of `ib_nest_cont_key` inside the file -/
 

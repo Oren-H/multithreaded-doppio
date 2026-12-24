@@ -162,7 +162,7 @@ theorem viewLs_ext' {st st' : Store} (hx : st.Ext st') {h : Nat} {vs : List Hand
 
 omit [XHost] in
 theorem ext_trans {a b c : Store} (h1 : a.Ext b) (h2 : b.Ext c) : a.Ext c :=
-  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap⟩
+  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap, h2.ctx.trans h1.ctx⟩
 
 omit [XHost] in
 theorem igeom_trans {a b c : KImg T.V} (h1 : IGeom T a b) (h2 : IGeom T b c) : IGeom T a c :=
@@ -259,7 +259,7 @@ theorem r_min_core (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat)
     ⟨vs, hvs, hrdx⟩, hrun⟩ := hpre
   have htie := hre.tie
   have hb : t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 := by rw [hregs.rbp]; bv_omega
-  have hslack : cStackSlack = 1048576 := rfl
+  have hslack : cStackSlack = 331776 := rfl
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
     have := hcom.guard; have := hcom.slack; omega
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := hcom.area.guard h104

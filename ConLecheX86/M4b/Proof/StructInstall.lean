@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.StructParts
 public import ConLecheX86.M4b.Proof.Rel
 public import ConLecheX86.M4b.Proof.Frame
@@ -75,7 +74,7 @@ theorem fvarTypeD_run_si' {s₀ s' : σ} {h r : Handle} {hP : Expr}
       rw [hd]
       cases hP with
       | fvar idx T =>
-        obtain ⟨ty', hv', -⟩ := ConLecheX86.Link.decodeE_fvar_inv hd
+        obtain ⟨_, ty', -, hv', -⟩ := ConLecheX86.Link.decodeE_fvar_inv hd
         rw [hw] at hv'; exact nomatch hv'
       | _ => rfl
 
@@ -155,7 +154,7 @@ theorem intern_found_si' {s s' : σ} {v : Node} {h r : Handle}
   subst hs2 hs1
   have hst : IndCtx.store (IndCtx.setStore s (IndCtx.store s)) = IndCtx.store s :=
     (hI (σ := σ)).store_set _ _
-  refine ⟨rfl, ⟨⟨by rw [hst]; exact hok.wf⟩, by rw [hst]; exact Store.Ext.refl _,
+  refine ⟨rfl, ⟨⟨by rw [hst]; exact hok.wf, by rw [hst]; exact hok.ctx⟩, by rw [hst]; exact Store.Ext.refl _,
     fun P env V hk => ?_⟩, hst⟩
   exact (hI (σ := σ)).grow hk (Kept.Grows.refl _) hok.wf
 
@@ -235,7 +234,7 @@ theorem checkStructDomsAt_spec {env : Env} (fe : EnvV)
     obtain ⟨c, s4, k4, hz4⟩ := AM.bind_ok hz3
     obtain ⟨hws1, hws2⟩ := hws j (Nat.lt_succ_self j) aP bP haP hbP
     obtain ⟨hk4, hx4, hF1⟩ := (hI (σ := σ)).defeq henv hok.kok ht hdb hws1 hws2 k4
-    have hok4 : CheckOK Pf env fe s4 := ⟨⟨(hI (σ := σ)).wf hk4⟩, hk4, hok.ext⟩
+    have hok4 : CheckOK Pf env fe s4 := ⟨⟨(hI (σ := σ)).wf hk4, (hI (σ := σ)).ctx hk4⟩, hk4, hok.ext⟩
     obtain ⟨hc, hz5⟩ := AM.dunless_ok AM.Never.fail_any hz4
     subst hc
     obtain ⟨hstep, hF2⟩ := ih (fun i hi => hws i (Nat.lt_succ_of_lt hi)) s4 s' r
@@ -267,7 +266,7 @@ theorem decodeE_view_si' {st : Store} (hwf : st.WF) {h : Handle} {v : NodeE} {e 
     (hv : st.viewE? h = some v) (hd : st.decodeE h = some e) :
     match v with
     | .bvar i => e = .bvar i
-    | .fvar idx ty => ∃ T, st.decodeE ty = some T ∧ e = .fvar idx T
+    | .fvar idx ty => ∃ T, st.decodeE ty = some T ∧ e = .fvar (Store.numIn st.ctx h idx) T
     | .sort u => ∃ U, st.decodeL u = some U ∧ e = .sort U
     | .const n us => ∃ N Us, st.decodeN n = some N ∧ st.decodeLs us = some Us ∧ e = .const N Us
     | .app f a => ∃ F A, st.decodeE f = some F ∧ st.decodeE a = some A ∧ e = .app F A
@@ -838,10 +837,10 @@ theorem findTable_run_si' {s s' : σ} {fe : EnvV} {T : Handle} {x : Option ProjT
 /-- A well-known name interned: it is already in the store (`EnvOKV.wk`), so the intern answers its
 handle and the store stays. -/
 theorem internWk_si' {st : Store} {s s' : σ} {fe : EnvV} {env : Env} (k : WkN) {r : Handle}
-    (hwf : st.WF) (hV : EnvOKV st fe env) (hs : IndCtx.store s = st)
+    (hwf : st.WF) (hctx : st.ctx = []) (hV : EnvOKV st fe env) (hs : IndCtx.store s = st)
     (hrun : Ind.internName k.name s = .ok (r, s')) :
     PStep s s' ∧ IndCtx.store s' = st ∧ st.decodeN r = some k.name := by
-  have hok : StateOK s := ⟨hs ▸ hwf⟩
+  have hok : StateOK s := ⟨hs ▸ hwf, hs ▸ hctx⟩
   have hk : (IndCtx.store s).decodeN (fe.wk.get k) = some k.name := hs ▸ hV.wk k
   obtain ⟨rfl, p, e⟩ := internName_found_si' k.name hok hk hrun
   exact ⟨p, e.trans hs, hV.wk k⟩
@@ -877,7 +876,7 @@ theorem resolves_bytesLit {env : Env} {x : Handle} {l : Literal} (h : IsBytesLit
       Bool.and_assoc]
 
 /-- Well-known names interned in turn: the store stays, and the handles decode to the names. -/
-theorem internNames_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.WF) (hV : EnvOKV st fe env) :
+theorem internNames_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.WF) (hctx : st.ctx = []) (hV : EnvOKV st fe env) :
     ∀ (ns : List Name) {s s' : σ} {hs : List Handle}, (∀ n ∈ ns, ∃ k : WkN, k.name = n) →
       IndCtx.store s = st → (ns.mapM Ind.internName : AM σ (List Handle)) s = .ok (hs, s') →
       PStep s s' ∧ IndCtx.store s' = st ∧ hs.mapM st.decodeN = some ns
@@ -885,15 +884,15 @@ theorem internNames_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.WF) (
     rw [List.mapM_nil] at hrun
     obtain ⟨rfl, hs'⟩ := AM.pure_ok hrun
     subst hs'
-    exact ⟨PStep.refl ⟨he ▸ hwf⟩, he, rfl⟩
+    exact ⟨PStep.refl ⟨he ▸ hwf, he ▸ hctx⟩, he, rfl⟩
   | n :: ns, s, s', hs, hk, he, hrun => by
     rw [List.mapM_cons] at hrun
     obtain ⟨h, s1, g1, y1⟩ := AM.bind_ok hrun
     obtain ⟨k, rfl⟩ := hk n (List.mem_cons_self ..)
-    obtain ⟨p1, e1, d1⟩ := internWk_si' k hwf hV he g1
+    obtain ⟨p1, e1, d1⟩ := internWk_si' k hwf hctx hV he g1
     obtain ⟨hs1, s2, g2, y2⟩ := AM.bind_ok y1
     obtain ⟨p2, e2, d2⟩ :=
-      internNames_run_si' hwf hV ns (fun m hm => hk m (List.mem_cons_of_mem _ hm)) e1 g2
+      internNames_run_si' hwf hctx hV ns (fun m hm => hk m (List.mem_cons_of_mem _ hm)) e1 g2
     obtain ⟨rfl, hs'⟩ := AM.pure_ok y2
     subst hs'
     exact ⟨p1.trans p2, e2, by rw [List.mapM_cons, d1, d2]; rfl⟩
@@ -923,7 +922,7 @@ theorem finds_run_si' {st : Store} {fe : EnvV} {env : Env} (hV : EnvOKV st fe en
 
 /-- con-ron `constsResolve` (`constsResolveSh`, the pure walk), in run form at a view that denotes
 `env`: the text's resolution `resolves`; it interns only well-known names, so the store stays. -/
-theorem constsResolveSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.WF)
+theorem constsResolveSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.WF) (hctx : st.ctx = [])
     (hV : EnvOKV st fe env) :
     ∀ (fuel : Nat) (h : Handle) (e : Expr) (s s' : σ) (b : Bool),
       IndCtx.store s = st → st.decodeE h = some e →
@@ -932,7 +931,7 @@ theorem constsResolveSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.W
   | 0, h, e, s, s', b, _, _, hrun => by
     simp only [Ind.constsResolveSh] at hrun; exact absurd hrun (fun h => AM.fail_ok h)
   | fuel + 1, h, e, s, s', b, hs, hd, hrun => by
-    have hok : StateOK s := ⟨hs ▸ hwf⟩
+    have hok : StateOK s := ⟨hs ▸ hwf, hs ▸ hctx⟩
     rw [Ind.constsResolveSh] at hrun
     obtain ⟨v, s0, kv, zv⟩ := AM.bind_ok hrun
     obtain ⟨hs0, hv⟩ := view_run_si' kv
@@ -949,11 +948,11 @@ theorem constsResolveSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.W
     case natLit n =>
       subst hsh
       obtain ⟨nt, t1, g1, y1⟩ := AM.bind_ok zv
-      obtain ⟨p1, e1, d1⟩ := internWk_si' (k := .natName) hwf hV hs g1
+      obtain ⟨p1, e1, d1⟩ := internWk_si' (k := .natName) hwf hctx hV hs g1
       obtain ⟨nz, t2, g2, y2⟩ := AM.bind_ok y1
-      obtain ⟨p2, e2, d2⟩ := internWk_si' (k := .natZeroName) hwf hV e1 g2
+      obtain ⟨p2, e2, d2⟩ := internWk_si' (k := .natZeroName) hwf hctx hV e1 g2
       obtain ⟨ns, t3, g3, y3⟩ := AM.bind_ok y2
-      obtain ⟨p3, e3, d3⟩ := internWk_si' (k := .natSuccName) hwf hV e2 g3
+      obtain ⟨p3, e3, d3⟩ := internWk_si' (k := .natSuccName) hwf hctx hV e2 g3
       obtain ⟨x1, t4, g4, y4⟩ := AM.bind_ok y3
       obtain ⟨q4, f1⟩ := find_run_si' hV e3 d1 g4
       rw [q4] at y4
@@ -970,7 +969,7 @@ theorem constsResolveSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.W
     case strLit x =>
       obtain ⟨l, hl, rfl⟩ := hsh
       obtain ⟨ns, t1, g1, y1⟩ := AM.bind_ok zv
-      obtain ⟨p1, e1, d1⟩ := internNames_run_si' hwf hV _ (bytesLitNames_wk x) hs g1
+      obtain ⟨p1, e1, d1⟩ := internNames_run_si' hwf hctx hV _ (bytesLitNames_wk x) hs g1
       obtain ⟨cs, t2, g2, y2⟩ := AM.bind_ok y1
       obtain ⟨q2, f2⟩ := finds_run_si' hV e1 _ _ d1 g2
       rw [q2] at y2
@@ -986,7 +985,7 @@ theorem constsResolveSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.W
       exact ⟨PStep.refl hok, hs, by rw [hb, f1]; rfl⟩
     case fvar idx ty =>
       obtain ⟨T, hT, rfl⟩ := hsh
-      obtain ⟨p1, e1, hb⟩ := constsResolveSh_run_si' hwf hV fuel ty T s s' b hs hT zv
+      obtain ⟨p1, e1, hb⟩ := constsResolveSh_run_si' hwf hctx hV fuel ty T s s' b hs hT zv
       exact ⟨p1, e1, by rw [hb]; rfl⟩
     case proj sn i x =>
       obtain ⟨N, X, hN, hX, rfl⟩ := hsh
@@ -998,63 +997,63 @@ theorem constsResolveSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.W
         obtain ⟨rfl, rfl⟩ := AM.pure_ok z1
         exact ⟨PStep.refl hok, hs, by simp only [resolves, ← f1, hc, Bool.false_and]⟩
       · rw [hc, ite_eq_left (by decide)] at z1
-        obtain ⟨p1, e1, hb⟩ := constsResolveSh_run_si' hwf hV fuel x X s s' b hs hX z1
+        obtain ⟨p1, e1, hb⟩ := constsResolveSh_run_si' hwf hctx hV fuel x X s s' b hs hX z1
         exact ⟨p1, e1, by simp only [resolves, ← f1, hc, Bool.true_and, hb]⟩
     case app f a =>
       obtain ⟨F, A, hF, hA, rfl⟩ := hsh
       obtain ⟨x1, t1, g1, y1⟩ := AM.bind_ok zv
-      obtain ⟨p1, e1, hb1⟩ := constsResolveSh_run_si' hwf hV fuel f F s t1 x1 hs hF g1
+      obtain ⟨p1, e1, hb1⟩ := constsResolveSh_run_si' hwf hctx hV fuel f F s t1 x1 hs hF g1
       cases x1
       · rw [ite_eq_right (by decide)] at y1
         obtain ⟨rfl, rfl⟩ := AM.pure_ok y1
         exact ⟨p1, e1, by simp only [resolves, ← hb1, Bool.false_and]⟩
       · rw [ite_eq_left (by decide)] at y1
-        obtain ⟨p2, e2, hb2⟩ := constsResolveSh_run_si' hwf hV fuel a A t1 s' b e1 hA y1
+        obtain ⟨p2, e2, hb2⟩ := constsResolveSh_run_si' hwf hctx hV fuel a A t1 s' b e1 hA y1
         exact ⟨p1.trans p2, e2, by simp only [resolves, ← hb1, hb2, Bool.true_and]⟩
     case lam ty bd =>
       obtain ⟨F, A, hF, hA, rfl⟩ := hsh
       obtain ⟨x1, t1, g1, y1⟩ := AM.bind_ok zv
-      obtain ⟨p1, e1, hb1⟩ := constsResolveSh_run_si' hwf hV fuel ty F s t1 x1 hs hF g1
+      obtain ⟨p1, e1, hb1⟩ := constsResolveSh_run_si' hwf hctx hV fuel ty F s t1 x1 hs hF g1
       cases x1
       · rw [ite_eq_right (by decide)] at y1
         obtain ⟨rfl, rfl⟩ := AM.pure_ok y1
         exact ⟨p1, e1, by simp only [resolves, ← hb1, Bool.false_and]⟩
       · rw [ite_eq_left (by decide)] at y1
-        obtain ⟨p2, e2, hb2⟩ := constsResolveSh_run_si' hwf hV fuel bd A t1 s' b e1 hA y1
+        obtain ⟨p2, e2, hb2⟩ := constsResolveSh_run_si' hwf hctx hV fuel bd A t1 s' b e1 hA y1
         exact ⟨p1.trans p2, e2, by simp only [resolves, ← hb1, hb2, Bool.true_and]⟩
     case forallE ty bd =>
       obtain ⟨F, A, hF, hA, rfl⟩ := hsh
       obtain ⟨x1, t1, g1, y1⟩ := AM.bind_ok zv
-      obtain ⟨p1, e1, hb1⟩ := constsResolveSh_run_si' hwf hV fuel ty F s t1 x1 hs hF g1
+      obtain ⟨p1, e1, hb1⟩ := constsResolveSh_run_si' hwf hctx hV fuel ty F s t1 x1 hs hF g1
       cases x1
       · rw [ite_eq_right (by decide)] at y1
         obtain ⟨rfl, rfl⟩ := AM.pure_ok y1
         exact ⟨p1, e1, by simp only [resolves, ← hb1, Bool.false_and]⟩
       · rw [ite_eq_left (by decide)] at y1
-        obtain ⟨p2, e2, hb2⟩ := constsResolveSh_run_si' hwf hV fuel bd A t1 s' b e1 hA y1
+        obtain ⟨p2, e2, hb2⟩ := constsResolveSh_run_si' hwf hctx hV fuel bd A t1 s' b e1 hA y1
         exact ⟨p1.trans p2, e2, by simp only [resolves, ← hb1, hb2, Bool.true_and]⟩
     case letE ty w bd =>
       obtain ⟨T, W, B, hT, hW, hB, rfl⟩ := hsh
       obtain ⟨x1, t1, g1, y1⟩ := AM.bind_ok zv
-      obtain ⟨p1, e1, hb1⟩ := constsResolveSh_run_si' hwf hV fuel ty T s t1 x1 hs hT g1
+      obtain ⟨p1, e1, hb1⟩ := constsResolveSh_run_si' hwf hctx hV fuel ty T s t1 x1 hs hT g1
       cases x1
       · rw [ite_eq_left (by decide)] at y1
         obtain ⟨rfl, rfl⟩ := AM.pure_ok y1
         exact ⟨p1, e1, by simp only [resolves, ← hb1, Bool.false_and]⟩
       · rw [ite_eq_right (by decide)] at y1
         obtain ⟨x2, t2, g2, y2⟩ := AM.bind_ok y1
-        obtain ⟨p2, e2, hb2⟩ := constsResolveSh_run_si' hwf hV fuel w W t1 t2 x2 e1 hW g2
+        obtain ⟨p2, e2, hb2⟩ := constsResolveSh_run_si' hwf hctx hV fuel w W t1 t2 x2 e1 hW g2
         cases x2
         · rw [ite_eq_right (by decide)] at y2
           obtain ⟨rfl, rfl⟩ := AM.pure_ok y2
           exact ⟨p1.trans p2, e2, by
             simp only [resolves, ← hb1, ← hb2, Bool.false_and, Bool.true_and]⟩
         · rw [ite_eq_left (by decide)] at y2
-          obtain ⟨p3, e3, hb3⟩ := constsResolveSh_run_si' hwf hV fuel bd B t2 s' b e2 hB y2
+          obtain ⟨p3, e3, hb3⟩ := constsResolveSh_run_si' hwf hctx hV fuel bd B t2 s' b e2 hB y2
           exact ⟨p1.trans (p2.trans p3), e3, by
             simp only [resolves, ← hb1, ← hb2, hb3, Bool.true_and]⟩
 
-theorem constsResolveFGoSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.WF)
+theorem constsResolveFGoSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : st.WF) (hctx : st.ctx = [])
     (hV : EnvOKV st fe env) :
     ∀ (fuel : Nat) (memo : Std.HashMap Handle Bool) (h : Handle) (e : Expr) (s s' : σ) (b : Bool)
       (memo' : Std.HashMap Handle Bool),
@@ -1065,7 +1064,7 @@ theorem constsResolveFGoSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : s
   | 0, memo, h, e, s, s', b, memo', _, _, _, hrun => by
     simp only [Ind.constsResolveFGoSh] at hrun; exact absurd hrun (fun h => AM.fail_ok h)
   | fuel + 1, memo, h, e, s, s', b, memo', hs, hm, hd, hrun => by
-    have hok : StateOK s := ⟨hs ▸ hwf⟩
+    have hok : StateOK s := ⟨hs ▸ hwf, hs ▸ hctx⟩
     rw [Ind.constsResolveFGoSh] at hrun
     obtain ⟨v, s0, kv, zv⟩ := AM.bind_ok hrun
     obtain ⟨hs0, hv⟩ := view_run_si' kv
@@ -1078,7 +1077,7 @@ theorem constsResolveFGoSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : s
           MemoOK_si' (resolves env) st memo' := by
       intro z
       obtain ⟨x, t1, g1, y1⟩ := AM.bind_ok z
-      obtain ⟨p1, e1, hx⟩ := constsResolveSh_run_si' hwf hV _ h e s t1 x hs hd g1
+      obtain ⟨p1, e1, hx⟩ := constsResolveSh_run_si' hwf hctx hV _ h e s t1 x hs hd g1
       obtain ⟨hr, hs1⟩ := AM.pure_ok y1
       simp only [Prod.mk.injEq] at hr
       obtain ⟨rfl, rfl⟩ := hr
@@ -1123,7 +1122,7 @@ theorem constsResolveFGoSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : s
         rw [hmh] at zv; dsimp only at zv
         refine fin s _ (PStep.refl hok) hs (fun p t1 k => ?_) zv
         obtain ⟨p1, e1, hb, hm1⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel memo ty T s t1 p.1 p.2 hs hm hT k
+          constsResolveFGoSh_run_si' hwf hctx hV fuel memo ty T s t1 p.1 p.2 hs hm hT k
         exact ⟨p1, e1, by rw [hb]; rfl, hm1⟩
     case app f a =>
       obtain ⟨F, A, hF, hA, rfl⟩ := hsh
@@ -1133,13 +1132,13 @@ theorem constsResolveFGoSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : s
         rw [hmh] at zv; dsimp only at zv
         obtain ⟨⟨b1, m1⟩, t1, g1, y1⟩ := AM.bind_ok zv
         obtain ⟨p1, e1, hb1, hm1⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel memo f F s t1 b1 m1 hs hm hF g1
+          constsResolveFGoSh_run_si' hwf hctx hV fuel memo f F s t1 b1 m1 hs hm hF g1
         obtain ⟨⟨b2, m2⟩, t2, g2, y2⟩ := AM.bind_ok y1
         obtain ⟨p2, e2, hb2, hm2⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel m1 a A t1 t2 b2 m2 e1 hm1 hA g2
+          constsResolveFGoSh_run_si' hwf hctx hV fuel m1 a A t1 t2 b2 m2 e1 hm1 hA g2
         refine fin t2 _ (p1.trans p2) e2 (fun p t3 k => ?_) y2
         obtain ⟨rfl, rfl⟩ := AM.pure_ok k
-        exact ⟨PStep.refl ⟨e2 ▸ hwf⟩, e2, by simp only [resolves, hb1, hb2], hm2⟩
+        exact ⟨PStep.refl ⟨e2 ▸ hwf, e2 ▸ hctx⟩, e2, by simp only [resolves, hb1, hb2], hm2⟩
     case lam ty bd =>
       obtain ⟨F, A, hF, hA, rfl⟩ := hsh
       cases hmh : memo[h]? with
@@ -1148,13 +1147,13 @@ theorem constsResolveFGoSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : s
         rw [hmh] at zv; dsimp only at zv
         obtain ⟨⟨b1, m1⟩, t1, g1, y1⟩ := AM.bind_ok zv
         obtain ⟨p1, e1, hb1, hm1⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel memo ty F s t1 b1 m1 hs hm hF g1
+          constsResolveFGoSh_run_si' hwf hctx hV fuel memo ty F s t1 b1 m1 hs hm hF g1
         obtain ⟨⟨b2, m2⟩, t2, g2, y2⟩ := AM.bind_ok y1
         obtain ⟨p2, e2, hb2, hm2⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel m1 bd A t1 t2 b2 m2 e1 hm1 hA g2
+          constsResolveFGoSh_run_si' hwf hctx hV fuel m1 bd A t1 t2 b2 m2 e1 hm1 hA g2
         refine fin t2 _ (p1.trans p2) e2 (fun p t3 k => ?_) y2
         obtain ⟨rfl, rfl⟩ := AM.pure_ok k
-        exact ⟨PStep.refl ⟨e2 ▸ hwf⟩, e2, by simp only [resolves, hb1, hb2], hm2⟩
+        exact ⟨PStep.refl ⟨e2 ▸ hwf, e2 ▸ hctx⟩, e2, by simp only [resolves, hb1, hb2], hm2⟩
     case forallE ty bd =>
       obtain ⟨F, A, hF, hA, rfl⟩ := hsh
       cases hmh : memo[h]? with
@@ -1163,13 +1162,13 @@ theorem constsResolveFGoSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : s
         rw [hmh] at zv; dsimp only at zv
         obtain ⟨⟨b1, m1⟩, t1, g1, y1⟩ := AM.bind_ok zv
         obtain ⟨p1, e1, hb1, hm1⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel memo ty F s t1 b1 m1 hs hm hF g1
+          constsResolveFGoSh_run_si' hwf hctx hV fuel memo ty F s t1 b1 m1 hs hm hF g1
         obtain ⟨⟨b2, m2⟩, t2, g2, y2⟩ := AM.bind_ok y1
         obtain ⟨p2, e2, hb2, hm2⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel m1 bd A t1 t2 b2 m2 e1 hm1 hA g2
+          constsResolveFGoSh_run_si' hwf hctx hV fuel m1 bd A t1 t2 b2 m2 e1 hm1 hA g2
         refine fin t2 _ (p1.trans p2) e2 (fun p t3 k => ?_) y2
         obtain ⟨rfl, rfl⟩ := AM.pure_ok k
-        exact ⟨PStep.refl ⟨e2 ▸ hwf⟩, e2, by simp only [resolves, hb1, hb2], hm2⟩
+        exact ⟨PStep.refl ⟨e2 ▸ hwf, e2 ▸ hctx⟩, e2, by simp only [resolves, hb1, hb2], hm2⟩
     case letE ty w bd =>
       obtain ⟨T, W, B, hT, hW, hB, rfl⟩ := hsh
       cases hmh : memo[h]? with
@@ -1178,16 +1177,16 @@ theorem constsResolveFGoSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : s
         rw [hmh] at zv; dsimp only at zv
         obtain ⟨⟨b1, m1⟩, t1, g1, y1⟩ := AM.bind_ok zv
         obtain ⟨p1, e1, hb1, hm1⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel memo ty T s t1 b1 m1 hs hm hT g1
+          constsResolveFGoSh_run_si' hwf hctx hV fuel memo ty T s t1 b1 m1 hs hm hT g1
         obtain ⟨⟨b2, m2⟩, t2, g2, y2⟩ := AM.bind_ok y1
         obtain ⟨p2, e2, hb2, hm2⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel m1 w W t1 t2 b2 m2 e1 hm1 hW g2
+          constsResolveFGoSh_run_si' hwf hctx hV fuel m1 w W t1 t2 b2 m2 e1 hm1 hW g2
         obtain ⟨⟨b3, m3⟩, t3, g3, y3⟩ := AM.bind_ok y2
         obtain ⟨p3, e3, hb3, hm3⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel m2 bd B t2 t3 b3 m3 e2 hm2 hB g3
+          constsResolveFGoSh_run_si' hwf hctx hV fuel m2 bd B t2 t3 b3 m3 e2 hm2 hB g3
         refine fin t3 _ (p1.trans (p2.trans p3)) e3 (fun p t4 k => ?_) y3
         obtain ⟨rfl, rfl⟩ := AM.pure_ok k
-        exact ⟨PStep.refl ⟨e3 ▸ hwf⟩, e3, by simp only [resolves, hb1, hb2, hb3], hm3⟩
+        exact ⟨PStep.refl ⟨e3 ▸ hwf, e3 ▸ hctx⟩, e3, by simp only [resolves, hb1, hb2, hb3], hm3⟩
     case proj sn i x =>
       obtain ⟨N, X, hN, hX, rfl⟩ := hsh
       cases hmh : memo[h]? with
@@ -1196,13 +1195,13 @@ theorem constsResolveFGoSh_run_si' {st : Store} {fe : EnvV} {env : Env} (hwf : s
         rw [hmh] at zv; dsimp only at zv
         obtain ⟨⟨b1, m1⟩, t1, g1, y1⟩ := AM.bind_ok zv
         obtain ⟨p1, e1, hb1, hm1⟩ :=
-          constsResolveFGoSh_run_si' hwf hV fuel memo x X s t1 b1 m1 hs hm hX g1
+          constsResolveFGoSh_run_si' hwf hctx hV fuel memo x X s t1 b1 m1 hs hm hX g1
         obtain ⟨o, t2, g2, y2⟩ := AM.bind_ok y1
         obtain ⟨q2, f2⟩ := find_run_si' hV e1 hN g2
         rw [q2] at y2
         refine fin t1 _ p1 e1 (fun p t3 k => ?_) y2
         obtain ⟨rfl, rfl⟩ := AM.pure_ok k
-        exact ⟨PStep.refl ⟨e1 ▸ hwf⟩, e1, by simp only [resolves, f2, hb1], hm1⟩
+        exact ⟨PStep.refl ⟨e1 ▸ hwf, e1 ▸ hctx⟩, e1, by simp only [resolves, f2, hb1], hm1⟩
 
 theorem constsResolveFFast_run_si' {fe : EnvV} {env : Env} {s s' : σ} {e : Handle} {eP : Expr}
     {b : Bool} (hok : StateOK s) (hV : EnvOKV (IndCtx.store s) fe env)
@@ -1211,7 +1210,7 @@ theorem constsResolveFFast_run_si' {fe : EnvV} {env : Env} {s s' : σ} {e : Hand
     PStep s s' ∧ IndCtx.store s' = IndCtx.store s ∧ b = resolves env eP := by
   unfold Ind.constsResolveFFast at hrun
   obtain ⟨⟨r0, m⟩, s1, k1, z1⟩ := AM.bind_ok hrun
-  obtain ⟨p1, e1, hr0, -⟩ := constsResolveFGoSh_run_si' hok.wf hV _ ∅ e eP s s1 r0 m rfl
+  obtain ⟨p1, e1, hr0, -⟩ := constsResolveFGoSh_run_si' hok.wf hok.ctx hV _ ∅ e eP s s1 r0 m rfl
     (MemoOK_si'.empty _ _) hd k1
   obtain ⟨hb, hs⟩ := AM.pure_ok z1
   subst hs
@@ -1219,7 +1218,7 @@ theorem constsResolveFFast_run_si' {fe : EnvV} {env : Env} {s s' : σ} {e : Hand
 
 /-- con-ron `allM_E_ckQ`, on our model: a body that keeps the
 store, run over a list that denotes. -/
-theorem allM_E_si' {st : Store} (hwf : st.WF) {f : Handle → AM σ Bool} {F : Expr → Bool}
+theorem allM_E_si' {st : Store} (hwf : st.WF) (hctx : st.ctx = []) {f : Handle → AM σ Bool} {F : Expr → Bool}
     (hf : ∀ (e : Handle) (eP : Expr) (s₀ s' : σ) (x : Bool), IndCtx.store s₀ = st →
       st.decodeE e = some eP → f e s₀ = .ok (x, s') →
       PStep s₀ s' ∧ IndCtx.store s' = st ∧ x = F eP) :
@@ -1232,7 +1231,7 @@ theorem allM_E_si' {st : Store} (hwf : st.WF) {f : Handle → AM σ Bool} {F : E
     rw [List.allM_nil] at hrun
     obtain ⟨rfl, hs'⟩ := AM.pure_ok hrun
     subst hs'
-    exact ⟨PStep.refl ⟨hs ▸ hwf⟩, hs, rfl⟩
+    exact ⟨PStep.refl ⟨hs ▸ hwf, hs ▸ hctx⟩, hs, rfl⟩
   | e :: es, esP, s₀, s', x, hs, h, hrun => by
     simp only [denoteEList] at h
     cases he : Store.decodeE st e with
@@ -1254,7 +1253,7 @@ theorem allM_E_si' {st : Store} (hwf : st.WF) {f : Handle → AM σ Bool} {F : E
       exact ⟨p1, e1, by simp only [List.all_cons, ← hc, Bool.false_and]⟩
     | true =>
       rw [ite_eq_left (by decide)] at z1
-      obtain ⟨p2, e2, hx⟩ := allM_E_si' hwf hf es rest s1 s' x e1 hr z1
+      obtain ⟨p2, e2, hx⟩ := allM_E_si' hwf hctx hf es rest s1 s' x e1 hr z1
       exact ⟨p1.trans p2, e2, by simp only [List.all_cons, ← hc, Bool.true_and, hx]⟩
 
 theorem checkStructProjTable_run_store {fe : EnvV} {env : Env}
@@ -1277,11 +1276,11 @@ theorem checkStructProjTable_run_store {fe : EnvV} {env : Env}
       simpa using hxs
     · exact nomatch h'
   obtain ⟨sc, s₃, k3, z3⟩ := AM.bind_ok hrun
-  obtain ⟨p3, e3, hsc⟩ := allM_E_si' (st := IndCtx.store s₀) hok.wf
+  obtain ⟨p3, e3, hsc⟩ := allM_E_si' (st := IndCtx.store s₀) hok.wf hok.ctx
     (F := fun b => !b.hasFvar && b.allLevelParamsDefined lpsP && resolves env b &&
       b.looseBVarsBounded (t.numParams + 1))
     (fun e eP u0 u x hu he hrun => by
-      have hok0 : StateOK u0 := ⟨hu ▸ hok.wf⟩
+      have hok0 : StateOK u0 := ⟨hu ▸ hok.wf, hu ▸ hok.ctx⟩
       have he0 : (IndCtx.store u0).decodeE e = some eP := hu ▸ he
       obtain ⟨b1, t1, g1, y1⟩ := AM.bind_ok hrun
       obtain ⟨h11, hb1⟩ := hasFvarFast_run_si' hok0 he0 g1

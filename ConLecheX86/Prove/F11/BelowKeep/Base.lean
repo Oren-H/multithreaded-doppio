@@ -31,8 +31,6 @@ def StOK (st : Store) : Prop := TopOK st ∧ IdxOK st ∧ ExtKeep.FullOK st
 def KeepBelow (st st' : Store) : Prop :=
   ∀ g : Handle, g < st.top → st'.nodes[g]? = st.nodes[g]?
 
-theorem StOK.iff {st : Store} : StOK st ↔ ExtKeep.StOK st := Iff.rfl
-
 theorem KeepBelow.refl (st : Store) : KeepBelow st st := fun _ _ => rfl
 
 def ExtTop (st st' : Store) : Prop :=
@@ -63,7 +61,11 @@ theorem extTop_of_eq {st st' : Store} (h : st' = st) : ExtTop st st' := h ▸ Ex
 
 /-- A store with the same nodes, index, `top` and `cap` (a write of another field: `res`, `decl`, the flags). -/
 theorem ExtTop.of_same {st st' : Store} (hn : st'.nodes = st.nodes) (hx : st'.index = st.index)
-    (ht : st'.top = st.top) (hc : st'.cap = st.cap) : ExtTop st st' := extTop_iff.2 (ExtKeep.ExtTop.of_same hn hx ht hc)
+    (ht : st'.top = st.top) (hc : st'.cap = st.cap) (hG : st'.ctx = st.ctx) : ExtTop st st' := extTop_iff.2 (ExtKeep.ExtTop.of_same hn hx ht hc hG)
+
+/-- **A step under another open context, the first one put back.** -/
+theorem ExtTop.ctx {a b c : Store} {G : List Handle} (h1 : ExtTop a b) (h2 : ExtTop (b.withCtx G) c) : ExtTop a (c.withCtx a.ctx) :=
+  extTop_iff.2 ((extTop_iff.1 h1).ctx (extTop_iff.1 h2))
 
 theorem TopOK.of_WF {st : Store} (h : st.WF) : TopOK st := fun _ _ he => h.lt_top he
 
@@ -93,16 +95,6 @@ theorem intern_extTop {st st' : Store} {v : Node} {h : Handle} (hi : st.intern v
   rcases ConLecheX86.Link.intern_cases hi with ⟨_, rfl⟩ | ⟨hn, _, _, _, rfl⟩
   · exact ExtTop.refl _
   · exact addNode_extTop st _ hn
-
-/-- **A successful intern's handle holds the node** at the store it answers, when the index points at its
-nodes: a found node by `IdxOK`, a new one at `top`. -/
-theorem intern_node {st st' : Store} {v : Node} {h : Handle} (hok : StOK st)
-    (hi : st.intern v = some (h, st')) : st'.node? h = some v := by
-  rcases ConLecheX86.Link.intern_cases hi with ⟨hx, rfl⟩ | ⟨_, _, _, rfl, rfl⟩
-  · exact hok.2.1 v h hx
-  · unfold Store.node?
-    rw [ConLecheX86.Link.addNode_nodes]
-    simp
 
 open Lean Meta Elab Tactic in
 /-- **`belowchain`**: close `ExtTop a b` by `ExtTop.refl` or by a chain of hypotheses `ExtTop x y`. -/
@@ -250,6 +242,18 @@ theorem kExtKeep_bind {α β : Type} {c : RM α} {f : α → RM β} (hc : KExtKe
 
 theorem kExtKeep_throw {α : Type} (e : Stop) : KExtKeep (throw e : RM α) := keeps_throw e
 
+/-- **An opened binder**: behind the body the open context is put back, so what the body keeps is kept. -/
+theorem kExtKeep_withOpen {α : Type} {d : Nat} {T : Handle} {body : Handle → RM α} {first : Bool} (hb : ∀ v, KExtKeep (body v)) :
+    KExtKeep (withOpen d T body first) := fun s s' r h => by
+  obtain ⟨-, -, v, st, s₁, hi, -, hr, rfl⟩ := OpenRun.withOpen_run h
+  have h1 := hi (fun a b => ExtTop a b) (fun _ => ExtTop.refl _) (fun _ _ _ h1 h2 => h1.trans h2) (fun _ _ _ _ h => intern_extTop h)
+  exact h1.ctx (hb v _ s₁ r hr)
+
+/-- A nest closed: nodes are interned, nothing else. -/
+theorem kExtKeep_closeH (d : Nat) (vs : List Handle) (e : Handle) (c : Nat) : KExtKeep (closeH d vs e c) := fun s s' r h => by
+  obtain ⟨st, h1, rfl⟩ := OpenRun.runW_ok h
+  exact OpenRun.closeW_interned h1 (fun a b => ExtTop a b) (fun _ => ExtTop.refl _) (fun _ _ _ h1 h2 => h1.trans h2) (fun _ _ _ _ h => intern_extTop h)
+
 /-- **A cache write**: `modify f` keeps whatever `f` keeps. -/
 theorem kExtKeep_modify {f : RState → RState} (hf : ∀ s, ExtTop s.store (f s).store) :
     KExtKeep (modify f : RM Unit) := by
@@ -266,9 +270,9 @@ theorem resMarkH_extTop {st : Store} {V : EnvV} {ln : Bool} {ls : Bool × Bool} 
   unfold resMarkH at h
   split at h
   · obtain ⟨q, -, rfl⟩ := Option.map_eq_some_iff.1 h
-    exact ExtTop.of_same rfl rfl rfl rfl
+    exact ExtTop.of_same rfl rfl rfl rfl rfl
   · obtain ⟨b, -, rfl⟩ := Option.map_eq_some_iff.1 h
-    exact ExtTop.of_same rfl rfl rfl rfl
+    exact ExtTop.of_same rfl rfl rfl rfl rfl
 
 /-- **The refresh at a put site extends the store.** -/
 theorem fresh_extTop {fe : EnvV} {s s' : RState} {k : Handle} (h : RState.freshFor fe s k = some s') :
@@ -319,28 +323,6 @@ theorem kExtKeep_putRuleBody (fe : EnvV) (k : Handle × Handle × Handle) (v : H
   unfold putRuleBody
   exact kExtKeep_modify (fun s => by
     split <;> first | exact extTop_of_eq (store_putRule _ _ _) | exact ExtTop.refl _)
-
-theorem kExtKeep_putInst (k : Handle × List Handle × Nat) (v : Handle) : KExtKeep (putInst k v) := by
-  unfold putInst
-  exact kExtKeep_modify (fun s => ExtTop.refl _)
-
-/-- **Interning a level node extends the store.** -/
-theorem kExtKeep_internLH (v : NodeL) : KExtKeep (internLH v) := by
-  intro s s' a h
-  unfold internLH at h
-  obtain ⟨s₀, s₁, h1, h2⟩ := gen_bind_ok h
-  obtain ⟨ha, hs⟩ := kGet_ok h1
-  rw [ha, hs] at h2
-  cases hi : s.store.intern (.l v) with
-  | none => simp only [hi] at h2; exact (gen_throw_ok h2).elim
-  | some p =>
-    obtain ⟨hh, st'⟩ := p
-    simp only [hi] at h2
-    obtain ⟨u, s₂, h3, h4⟩ := gen_bind_ok h2
-    have he : (((), { s with store := st' }) : Unit × RState) = (u, s₂) := Except.ok.inj h3
-    have h2' : { s with store := st' } = s₂ := congrArg Prod.snd he
-    rw [(gen_pure_ok h4).2, ← h2']
-    exact intern_extTop hi
 
 /-! ## The wrappers -/
 
@@ -396,13 +378,16 @@ theorem kExtKeep_memoB (fe : EnvV) (e : Bool) {body : Nat → Handle → Handle 
   · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_probeB fe e a b)) (fun o => ?_)
     split
     · exact kExtKeep_pure _
-    · refine kExtKeep_bind (hb d a b) (fun r => ?_)
-      exact kExtKeep_bind (kExtKeep_putBM fe e a b r) (fun _ => kExtKeep_pure _)
+    · refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => ?_)
+      refine kExtKeep_bind (hb d a b) (fun r => ?_)
+      split
+      · exact kExtKeep_bind (kExtKeep_modify (fun s => extTop_of_eq (store_putBRaw _ _ _ _))) (fun _ => kExtKeep_pure _)
+      · exact kExtKeep_bind (kExtKeep_putBM fe e a b r) (fun _ => kExtKeep_pure _)
 
 theorem kExtKeep_constTyAtFH (fe : EnvV) {compute : Handle → RM Handle}
     (hc : ∀ k, KExtKeep (compute k)) (k : Handle) : KExtKeep (constTyAtFH fe compute k) := by
   unfold constTyAtFH
-  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_probeConstTy k)) (fun o => ?_)
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_probeConstTyAt k)) (fun o => ?_)
   split
   · exact kExtKeep_pure _
   · refine kExtKeep_bind (hc k) (fun i => ?_)

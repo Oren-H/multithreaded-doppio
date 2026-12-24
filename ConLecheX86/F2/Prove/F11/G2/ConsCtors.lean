@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F11.G2.EnvForms
 import ConLecheX86.F2.Prove.F11.G2.ConsEnvKeep
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import X86WP.Heap.Words
 import Kraken.X64.Parser
@@ -54,9 +53,6 @@ open_if_ns ConLecheX86.Prove.F11.Leaf
 open_if_ns ConLecheX86.F2.Prove.F11.Leaf
 
 variable [XHost]
-
-omit [XHost] in
-theorem code_eq_text : ConLecheX86.Prove.F11.G2.ConsCtors.code = ConLecheX86.Text.F2.fn.ib_cons_ctors := by rfl
 
 /-! ## Small facts -/
 
@@ -278,7 +274,7 @@ theorem r_mem {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.G2.ConsCtors.code k
     have hst : g.σ.store = a.σ.store := by rw [hσ]; exact store_repeat T _ _
     refine ConLecheX86.F2.Prove.F11.ibEC.out_ret T () g.σ g.x g.φ g.rt ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
       ⟨by rw [hσ] <;> rfl, trivial, (by show KRep T.V (final T a) g.x g.σ; rw [← hfe]; exact hrep), hgeo, hka,
-        (by rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩), hφ, hφ_pk, hrt, hroom⟩ hkeep ?_
+        (by rw [hst]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩), hφ, hφ_pk, hrt, hroom⟩ hkeep ?_
     · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64
       rw [htsp]; bv_omega
     · rw [ConLecheX86.Prove.F11.G2.ConsCtors.frame5 (lo := a.lo) (r := t.regs.rsp.toBitVec) (by omega), htsp]

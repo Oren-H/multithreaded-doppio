@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F11.G4T.NSpec
 import ConLecheX86.Prove.F11.KCallees
 import ConLecheX86.Prove.F11.G0.Contracts
-import ConLecheX86.Prove.F11.G4T.Code.IbClassFieldsOf
 import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.M4b.Proof.Facts.ExprOps
 import ConLecheX86.Prove.F7.KCall
@@ -25,7 +24,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.G4T.FieldsOf
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.G4T.Code.IbClassFieldsOf (code code_eq_text)
 open ConLecheX86.Link.Ind.Facts (ExprOpsAux.tagOf_apply ExprOpsAux.viewFVarTy_apply ExprOpsAux.tagV)
 
 /-! ## The model, one field at a time -/

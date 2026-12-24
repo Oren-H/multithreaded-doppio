@@ -14,9 +14,7 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 open ConLecheX86.F2.Model.Layout
-open ConLecheX86.Prove.F0.Layout (at' nb lgPair lgSide cellsAt cellsAt_filter cellsAt_append cellsAt_perm
-  getD_replicate' at'_toNat zeroAreas logOf_range hotLimit_lt)
-open ConLecheX86.F2.Prove.F0.Layout (lgX wr_area wr_tab)
+open ConLecheX86.Prove.F0.Layout (at' nb cellsAt cellsAt_filter cellsAt_append cellsAt_perm getD_replicate' at'_toNat zeroAreas logOf_range hotLimit_lt)
 open ConLecheX86.F2.Prove.F0.LayoutM (lgT1M lgT2M limOf limOf_eq_hotLimit)
 
 namespace ConLecheX86.F2.Prove.View
@@ -25,7 +23,11 @@ open_if_ns ConLecheX86.Prove.View
 /-- **A side table as the entry leaves it**: at `base`, log `lg`, count 0, limit `limOf lg` (`cap - cap / 4`, the
 text's `S_T*M_LIMIT`), `2 ^ lg` zero slots. -/
 def sideEntry (base : BitVec 64) (lg : Nat) : SideImg :=
-  { base := base, lg := lg, count := 0, limit := limOf lg, slots := List.replicate (2 ^ lg) 0 }
+  { base := base, lg := lg, count := 0, limit := limOf lg, slots := List.replicate (2 ^ lg) 0, ord := true }
+
+/-- **T1M as the entry leaves it**: `sideEntry` with the zero bits at `bb`. -/
+def t1Entry (base bb : BitVec 64) (lg : Nat) : SideImg :=
+  { sideEntry base lg with bbase := bb, bits := List.replicate bitWords 0#32 }
 
 def keptEntry (W : BitVec 64) (lgx lgp lgs lg1 lg2 : Nat) (bt bf : BitVec 64)
     (lsp : List (BitVec 64)) (l : LImg) (li : ConLecheX86.Prove.F5.Read.LbvImg) (mi : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) : KeptW where
@@ -38,7 +40,8 @@ def keptEntry (W : BitVec 64) (lgx lgp lgs lg1 lg2 : Nat) (bt bf : BitVec 64)
       rbase := at' W W_XREC
       top := 1
       recs := List.replicate (4 * cXrec) 0
-      rlim := cXrec }
+      rlim := cXrec
+      ord := true }
   p := { base := at' W W_PAIR, lg := lgp, ws := List.replicate (4 * 2 ^ lgp) 0 }
   rule := { base := at' W W_RULET, lg := lgs, ws := List.replicate (2 * 2 ^ lgs) 0 }
   leqv := { base := at' W W_LEQV, lg := lgs, ws := List.replicate (2 * 2 ^ lgs) 0 }
@@ -57,7 +60,7 @@ def keptEntry (W : BitVec 64) (lgx lgp lgs lg1 lg2 : Nat) (bt bf : BitVec 64)
   l := l
   lbvB := li.base
   lbv := li.ws
-  t1m := sideEntry (at' W W_T1M) lg1
+  t1m := t1Entry (at' W W_T1M) (at' W (W_ARENA - ConLecheX86.F2.Prove.F0.LayoutMap.T1B_BYTES)) lg1
   t2m := sideEntry (at' W W_T2M) lg2
   irK48 := 0
   mem := mi
@@ -87,5 +90,14 @@ theorem sideCells_entry (S W : BitVec 64) (o0 o1 o2 o3 o4 : BitVec 64) (o lg : N
       (((S + o0) ↦₆₄ at' W o) ∗ ((S + o1) ↦₆₄ BitVec.ofNat 64 ((2 ^ lg - 1) * 8)) ∗
         ((S + o2) ↦₆₄ BitVec.ofNat 64 (61 - lg)) ∗ ((S + o3) ↦₆₄ BitVec.ofNat 64 0) ∗
         ((S + o4) ↦₆₄ BitVec.ofNat 64 (limOf lg)) ∗ (at' W o ↦₆₄* List.replicate (2 ^ lg) 0)) := rfl
+
+omit [XHost] in
+/-- T1M's entry cells: the side table's, and its zero bits. -/
+theorem t1Cells_entry (S W bb : BitVec 64) (o lg : Nat) :
+    T1MCells S (t1Entry (at' W o) bb lg) =
+      (((S + 1536#64) ↦₆₄ at' W o) ∗ ((S + 1544#64) ↦₆₄ BitVec.ofNat 64 ((2 ^ lg - 1) * 8)) ∗
+        ((S + 1552#64) ↦₆₄ BitVec.ofNat 64 (61 - lg)) ∗ ((S + 1560#64) ↦₆₄ BitVec.ofNat 64 0) ∗
+        ((S + 1568#64) ↦₆₄ BitVec.ofNat 64 (limOf lg)) ∗ (at' W o ↦₆₄* List.replicate (2 ^ lg) 0)) ∗
+      X86WP.Heap.pointsToWords32 bb (List.replicate bitWords 0#32) := rfl
 
 end ConLecheX86.F2.Prove.View

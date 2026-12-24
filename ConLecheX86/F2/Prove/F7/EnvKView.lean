@@ -25,61 +25,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 
 /-! ## NAMES -/
 
-/-- The view's lookup reads the store only through the declaration numbers. -/
-theorem findV_of_decl {st st' : Store} (hd : st'.decl = st.decl) (fe : EnvV) (n : Handle) :
-    fe.findV st' n = fe.findV st n := by
-  have h := ConLecheX86.Prove.Env.declOf_eq hd n
-  show (match fe.ovl.find? (fun c => c.cv.name == n) with
-      | some c => some c
-      | none => (match st'.declOf n with | i + 1 => fe.base.consts[i]? | 0 => none)) =
-    (match fe.ovl.find? (fun c => c.cv.name == n) with
-      | some c => some c
-      | none => (match st.declOf n with | i + 1 => fe.base.consts[i]? | 0 => none))
-  rw [h]
-
-theorem NamesOK.of_step {st st' : Store} {fe : EnvV} (h : ConLecheX86.Prove.F7.NamesOK st fe) (hx : st.Ext st')
-    (hd : st'.decl = st.decl) : ConLecheX86.Prove.F7.NamesOK st' fe := by
-  intro n c hf
-  rw [findV_of_decl hd] at hf
-  exact ConLecheX86.Prove.F7.CNames.ext hx (h n c hf)
-
 /-! ## TYPES, TABLE CTORS, LIVES -/
-
-/-- The table lookup reads the store only through the declaration numbers. -/
-theorem findTableV_of_decl {st st' : Store} (hd : st'.decl = st.decl) (fe : EnvV) (T : Handle) :
-    fe.findTableV st' T = fe.findTableV st T := by
-  unfold EnvV.findTableV
-  rw [findV_of_decl hd]
-
-theorem FoundTypes.of_step {st st' : Store} {fe : EnvV} (h : ConLecheX86.Prove.F7.FoundTypes st fe) (hx : st.Ext st')
-    (hd : st'.decl = st.decl) : ConLecheX86.Prove.F7.FoundTypes st' fe := by
-  intro n c hf
-  rw [findV_of_decl hd] at hf
-  exact ConLecheX86.Prove.F7.isSome_decodeE_of_ext hx (h n c hf)
-
-theorem TableCtors.of_step {st st' : Store} {fe : EnvV} (h : ConLecheX86.Prove.F7.TableCtors st fe) (hx : st.Ext st')
-    (hd : st'.decl = st.decl) : ConLecheX86.Prove.F7.TableCtors st' fe := by
-  intro T tb hf
-  rw [findTableV_of_decl hd] at hf
-  exact ConLecheX86.Prove.F7.IsNameN.ext hx (h T tb hf)
-
-theorem TableBodies.of_step {st st' : Store} {fe : EnvV} (h : ConLecheX86.Prove.F7.TableBodies st fe) (hx : st.Ext st')
-    (hd : st'.decl = st.decl) : ConLecheX86.Prove.F7.TableBodies st' fe := by
-  intro T tb hf b hb
-  rw [findTableV_of_decl hd] at hf
-  exact ConLecheX86.Prove.F7.isSome_decodeE_of_ext hx (h T tb hf b hb)
-
-theorem FoundLives.of_step {st st' : Store} {fe : EnvV} (h : ConLecheX86.Prove.F7.FoundLives st fe) (hx : st.Ext st')
-    (hd : st'.decl = st.decl) : ConLecheX86.Prove.F7.FoundLives st' fe := by
-  intro n c hf
-  rw [findV_of_decl hd] at hf
-  exact ConLecheX86.Prove.F7.ConstLive.ext hx (h n c hf)
-
-theorem FoundDecs.of_step {st st' : Store} {fe : EnvV} (h : ConLecheX86.Prove.F7.FoundDecs st fe) (hx : st.Ext st')
-    (hd : st'.decl = st.decl) : ConLecheX86.Prove.F7.FoundDecs st' fe := by
-  intro n c hf
-  rw [findV_of_decl hd] at hf
-  exact ConLecheX86.Prove.F7.ConstDecs.ext hx (h n c hf)
 
 /-! ## Name flags -/
 
@@ -304,13 +250,8 @@ def KView.withEnv [XHost] (W : KView) : KView :=
 section
 variable [XHost] (W : KView)
 
-theorem KView.withEnv_Env : (KView.withEnv W).Env = ConLecheX86.Prove.Env.EnvImg := rfl
 theorem KView.withEnv_envCells (S B : BitVec 64) (e : ConLecheX86.Prove.Env.EnvImg) :
     (KView.withEnv W).envCells S B e = ConLecheX86.Prove.Env.EnvCells S e := rfl
-theorem KView.withEnv_envOK (fe : EnvV) (st : Store) (img : StoreImg2) (e : ConLecheX86.Prove.Env.EnvImg) :
-    (KView.withEnv W).envOK fe st img e = EnvOKW fe st img e := rfl
-theorem KView.withEnv_envAcc (S B : BitVec 64) (e : ConLecheX86.Prove.Env.EnvImg) :
-    (KView.withEnv W).envAcc S B e = ConLecheX86.Prove.Env.EnvAcc e := rfl
 
 end
 

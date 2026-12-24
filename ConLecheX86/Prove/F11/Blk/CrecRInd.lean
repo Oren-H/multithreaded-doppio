@@ -1,5 +1,5 @@
 import ConLecheX86.Prove.F11.Blk.CrecCuts
-import ConLecheX86.Prove.F11.Blk.CrecRRec
+import ConLecheX86.Prove.F11.Blk.CrecRRecFacts
 
 open Kraken.X64
 
@@ -18,6 +18,31 @@ open ConLecheX86.Prove.F11.Blk ConLecheX86.Prove.F11.Blk.CrecMakeCode
 namespace ConLecheX86.Prove.F11.Blk.CrecAny
 
 variable [XHost]
+
+/-! ## The places of three blocks, and a load from the source stated before its run -/
+
+theorem ctorse_at {k : Nat} (hk : XInfixAt code k) :
+    XInfixAt b11 (k + b0.length + b1.length + b2.length + b3.length + b4.length + b5.length + b6.length + b7.length +
+      b8.length + b9.length + b10.length) :=
+  X86WP.infix_append_left (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right
+      (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right
+      (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right (show
+      XInfixAt (b0 ++ (b1 ++ (b2 ++ (b3 ++ (b4 ++ (b5 ++ (b6 ++ (b7 ++ (b8 ++ (b9 ++ (b10 ++ (b11 ++ (b12 ++ b13 ++ b14 ++
+      b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23))))))))))))) k from hk))))))))))))
+
+theorem pte_at {k : Nat} (hk : XInfixAt code k) :
+    XInfixAt b13 (k + b0.length + b1.length + b2.length + b3.length + b4.length + b5.length + b6.length + b7.length +
+      b8.length + b9.length + b10.length + b11.length + b12.length) :=
+  X86WP.infix_append_left (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right
+      (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right
+      (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right (X86WP.infix_append_right
+      (X86WP.infix_append_right (X86WP.infix_append_right (show XInfixAt (b0 ++ (b1 ++ (b2 ++ (b3 ++ (b4 ++ (b5 ++ (b6 ++
+      (b7 ++ (b8 ++ (b9 ++ (b10 ++ (b11 ++ (b12 ++ (b13 ++ (b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++
+      b23))))))))))))))) k from hk))))))))))))))
+
+private theorem wpS_srcI {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P S F : SepProp}
+    {ea : BitVec 64} {w : Width} {v : w.type} (hr : RdFrom S ea w v) (h : P ⊢ S ∗ F)
+    (k : X86WP.MemRd (Satisfies P) ea w v → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := k (MemRd.of_rdFrom h hr)
 
 omit [XHost] in
 theorem listOut_length (ws : List (BitVec 64)) (h : cntW ws + 1 ≤ 2 * ws.length) :
@@ -343,8 +368,43 @@ theorem ctorse_tab {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : C
     rw [hdrW5_tab x ar g hT, hr10, c5_val x ar _ _ (by rw [hX4, hax]) hbnd, offT_eq g _ hlE haE hcE]
     congr 1; omega
   have h4 := restA_tab4 x ar g hkd hT (by omega) hoF
+  have nz1 : BitVec.setWidth 32 s.regs.rdi.toBitVec ≠ 0#32 := by rw [hdi]; exact area_ne harea (tab_of x ar hT).1
+  have nz2 : dwW x 6 ≠ 0#64 := (tab_of x ar hT).2
+  have hL4 : 4 ≤ (restA x ar g (nLA g + (listOut g.cw).length) 0).length := by rw [hlenT]; omega
+  have F := fun (_ : Unit) => And.intro hb <| And.intro hfx <| And.intro hfit <| And.intro h14 <| And.intro hX4 <|
+    And.intro hax <| And.intro hnf <| And.intro hc5 <| And.intro h4 <| And.intro hoS <| And.intro hr9' <|
+    And.intro hfit1 <| And.intro hdf <| And.intro hsaved <| And.intro hkept <| And.intro hsi <| And.intro hsp <|
+    And.intro hoF <| And.intro hlenT <| And.intro hn0 <| And.intro hkd hcL
+  have G := And.intro hHl hL4
+  clear hb hfx hfit h14 hX4 hax hnf hc5 h4 hoS hr9' hfit1 hdf hsaved hkept hsi hsp hoF hlenT hn0 hkd hcL hdi hr9 hX
+    hacc hgok hS harea hD hdesc hroom htop hsD hdl hsL hbL hind hrec hsA hbA hsC hbC htab hal hstk hr10 hwT hoL hfL
+    hHl hlE haE hcE hsT hbT hw0 hbnd hL4
+  refine X86WP.Loop.exit_goto_at (ctorse_at hk) (X86WP.Loop.label_head (ctorse_at hk) rfl) rfl ?_
+  xstep 4
+  · exact absurd (by assumption) nz1
+  refine wpS_srcI hr2 (by xent) fun hR2 => ?_
+  xstep 3
+  · exact absurd (by assumption) nz2
+  clear hR2
+  xstep 3
+  refine wpS_mov (OpRdM.of_rm RdM.reg64) (WrM.mem AddrEq.base_disp
+    (X86WP.Heap.MemWr.of_words64_word64 (a := s.regs.rax.toBitVec) (ws := hCt x ar g) (j := 5) (by xent) (by rw [G.1]; decide))
+    (hwH.sub 40 8 (by decide))) ?_
+  refine wpS_srcI hr3 (by xent) fun hR3 => ?_
+  xstep 1
+  clear hR3
+  xstep 1
+  refine wpS_srcI hr4 (by xent) fun hR4 => ?_
+  xstep 1
+  clear hR4
+  xstep 1
+  refine wpS_srcI hr5 (by xent) fun hR5 => ?_
+  xstep 1
+  clear hR5
   xrun hk
   ·
+    obtain ⟨hb, hfx, hfit, h14, hX4, hax, hnf, hc5, h4, hoS, hr9', hfit1, hdf, hsaved, hkept, hsi, hsp, hoF, hlenT,
+      hn0, hkd, hcL⟩ := F ()
     have hn : (BitVec.setWidth 64 (BitVec.setWidth 32 (g.tw.getD 0 0#64 >>> 32)) == 0#64) = false := by
       assumption
     have hn' : 0 < nFld g := by
@@ -359,15 +419,8 @@ theorem ctorse_tab {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : C
       xsep hm
     · simp only [mu, rank, nLAC, BitVec.toNat_ofNat, Nat.zero_mod, Nat.add_zero]; omega
   ·
-    exfalso
-    have h0 : BitVec.setWidth 32 s.regs.rdi.toBitVec = 0#32 := by assumption
-    rw [hdi] at h0
-    exact area_ne harea (tab_of x ar hT).1 h0
-  ·
-    exfalso
-    have h0 : dwW x 6 = 0#64 := by assumption
-    exact (tab_of x ar hT).2 h0
-  ·
+    obtain ⟨hb, hfx, hfit, h14, hX4, hax, hnf, hc5, h4, hoS, hr9', hfit1, hdf, hsaved, hkept, hsi, hsp, hoF, hlenT,
+      hn0, hkd, hcL⟩ := F ()
     have hz : BitVec.setWidth 64 (BitVec.setWidth 32 (g.tw.getD 0 0#64 >>> 32)) = 0#64 := by assumption
     have hz' : nFld g = 0 := by rw [hnf, hz]; rfl
     have hb4 : nLA g + (listOut g.cw).length + 4 = (outA x ar g).length := by
@@ -435,15 +488,29 @@ theorem ctorse_notab {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g :
   rw [if_neg hT] at hoS
   have hbnd : 8 * oA x ar + 48 + 4 * (nLA g + (listOut g.cw).length) < 2 ^ 64 := by
     have := room_bounds x ar hroom; omega
-  xrun hk
+  have F := fun (_ : Unit) => And.intro hfx <| And.intro hX4 <| And.intro hax <| And.intro hoS <| And.intro hr9' <|
+    And.intro hfit1 <| And.intro hdf <| And.intro hsaved <| And.intro hkept <| And.intro hsi <| And.intro hsp <|
+    And.intro hdi <| And.intro harea <| And.intro hT <| And.intro hkd hcL
+  clear hfx hX4 hax hoS hr9' hfit1 hdf hsaved hkept hsi hsp hdi harea hT hkd hcL hb hfit h14 hn0 hr9 hX hacc hgok hS
+    hD hdesc hroom htop hsD hdl hsL hbL hind hrec hsA hbA hsC hbC htab hal hstk hr10 hwT hoL hfL hoF hlenT hwR2 hlE
+    haE hcE hbnd
+  refine X86WP.Loop.exit_goto_at (ctorse_at hk) (X86WP.Loop.label_head (ctorse_at hk) rfl) rfl ?_
+  xstep 4
+  rotate_left
+  refine wpS_srcI hr2 (by xent) fun hR2 => ?_
+  xstep 3
+  rotate_left
   ·
     exfalso
+    obtain ⟨hfx, hX4, hax, hoS, hr9', hfit1, hdf, hsaved, hkept, hsi, hsp, hdi, harea, hT, hkd, hcL⟩ := F ()
     have h1 : (BitVec.setWidth 32 s.regs.rdi.toBitVec == 0#32) = false := by assumption
     have h2 : (dwW x 6 == 0#64) = false := by assumption
     rw [beq_eq_false_iff_ne, hdi] at h1
     rw [beq_eq_false_iff_ne] at h2
     exact hT (tab_intro x ar hkd (area_true harea h1) h2)
+  xrun hk
   all_goals
+    obtain ⟨hfx, hX4, hax, hoS, hr9', hfit1, hdf, hsaved, hkept, hsi, hsp, hdi, harea, hT, hkd, hcL⟩ := F ()
     xend
     refine ret_out (b := nLA g + (listOut g.cw).length) (j := 0) hfx hfit1 (by omega) ?_ hdf hsaved hkept hax ?_
       hsi ?_
@@ -515,7 +582,9 @@ theorem r_ctors {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG)
       ((halves g.cw).getD s.regs.rdx.toBitVec.toNat 0#32) = restA x ar g (nLA g) (s.regs.rdx.toBitVec.toNat + 1) :=
     restA_set _ _ _ _ _ (by omega) hoF _ (by
       rw [outA_getD_ctors x ar g hkd _ (by omega), listOut_getD _ _ hdx hbC])
-  xrun hk stops ["ib_crec_make__ctorse"]
+  refine wpS_srcI hr1 (by xent) fun hR1 => ?_
+  xstep 8
+  all_goals clear hR1
   all_goals try rw [hset]
   ·
     obtain ⟨hd1, hd2⟩ := ConLecheX86.Prove.Env.InstallCv.rdx_next (a := s.regs.rdx.toBitVec)
@@ -658,7 +727,8 @@ theorem r_pt {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG) (R
     rwa [hax, ← hr9] at this
   have hr8' : s.regs.r8.toBitVec.toNat = (nFld g - 1) + 1 := by omega
   have hdx' : s.regs.rdx.toBitVec.toNat < (nFld g - 1) + 1 := by omega
-  xrun hk
+  refine wpS_srcI h1 (by xent) fun hR1 => ?_
+  xstep 6
   ·
     have ⟨hd1, hd2⟩ := rdx_next (by assumption) hr8' hdx'
     xcut .pt
@@ -669,6 +739,10 @@ theorem r_pt {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG) (R
         show 4 + (s.regs.rdx.toBitVec.toNat + 1) = 4 + s.regs.rdx.toBitVec.toNat + 1 by omega]
       xsep hm
     · simp only [mu, rank]; rw [hd1]; omega
+  clear hR1
+  refine X86WP.Loop.nil_goto_at (pte_at hk) rfl ?_
+  xstep 3
+  rotate_left
   ·
     rename_i hl _ hodd
     have hl1 := rdx_last hl hr8' hdx'
@@ -680,8 +754,18 @@ theorem r_pt {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG) (R
     have hv2 : (outA x ar g).getD (nLAC g + (4 + nFld g)) 0#32 = 0#32 := by
       rw [RPt.outA_nLAC _ _ _ hT, RPt.tab_pad g hof htw.2]
     have hset2 := RRec.restA_set x ar g (nLAC g) (4 + nFld g) _ (by omega) hOF hv2
+    have hrS : RdOK s.regs.rsp.toBitVec 8 := hb.2.2.2.2.2.2.2
+    have hd64 : (s.regs.rdx.toBitVec + 1#64).toNat < 2 ^ 32 := by
+      rw [hp1]; exact ((halves g.tw).getD 1 0#32).isLt
+    have hd1 : (s.regs.rdx.toBitVec + 1#64).toNat = s.regs.rdx.toBitVec.toNat + 1 := by omega
+    have F := fun (_ : Unit) => And.intro hb <| And.intro hfx <| And.intro hfit <| And.intro hax <| And.intro hr9 <|
+      And.intro hset <| And.intro hp1 <| And.intro hbj <| And.intro hset2 hl1
+    have G := And.intro hlen <| And.intro hlt <| And.intro hd1 hd64
+    clear hb hfx hfit hax hr9 hset hp1 hbj hset2 hl1 hwH hwT h10 h14 hcx hr8 hdx hk4 hsrc hi htw hO hOF hOt hTl hv
+      hO1 hlen hr8' hdx' hl hodd ho hof hlt hv2 hd1 hd64 h1 h1'
     xrun hk
-    · xend
+    · obtain ⟨hb, hfx, hfit, hax, hr9, hset, hp1, hbj, hset2, hl1⟩ := F ()
+      xend
       refine ret_out (b := nLAC g) (j := 4 + nFld g + 1) hfx hfit hbj
         (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hb.1]) hb.2.2.1 hb.2.1 hb.2.2.2.1 hax hr9 hb.2.2.2.2.2.2.1 ?_
       rw [show s.regs.rdx.toBitVec.toNat + 4 = 4 + s.regs.rdx.toBitVec.toNat by omega, hset, hp1,
@@ -690,8 +774,10 @@ theorem r_pt {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG) (R
       rw [hb.1] at hm
       simp only [areaM]
       xsep hm
-    · exact hb.2.2.2.2.2.2.2
   ·
+    xrun hk
+    rotate_left
+    · exact hb.2.2.2.2.2.2.2
     rename_i hl _ hevb
     have hl1 := rdx_last hl hr8' hdx'
     have he := bit_even hevb
@@ -706,6 +792,5 @@ theorem r_pt {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG) (R
     rw [hb.1] at hm
     simp only [areaM]
     xsep hm
-  · exact hb.2.2.2.2.2.2.2
 
 end ConLecheX86.Prove.F11.Blk.CrecAny

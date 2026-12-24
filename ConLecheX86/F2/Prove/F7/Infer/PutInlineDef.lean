@@ -58,7 +58,8 @@ def T1PutInline (putT : EnvV → Bool → Handle → Handle → RM Unit) : Prop 
     ∃ (us : List (BitVec 32)) (m : SideImg) (Fr : SepProp),
       (KCells V S B x ∗ KnotWords S lim φ false ∗ M) = (PutCells S B us m ∗ Fr) ∧
       h + 2 < us.length ∧ (ConLecheX86.F2.Prove.Kept.smallU us h = false → h + 5 < us.length) ∧
-      us.length ≤ 2 ^ 32 ∧ SideOK m ∧ WrOK B (4 * us.length) ∧ WrOK m.base (8 * m.slots.length) ∧
+      us.length ≤ 2 ^ 32 ∧ T1OK m ∧ RdOK B (4 * us.length) ∧
+      (ConLecheX86.F2.Prove.Kept.smallU us h = false → ∀ i : BitVec 64, i.toNat = h → WrOK (B + i * 4#64 + 16#64) 4) ∧ T1Wr B m ∧
       (ConLecheX86.F2.Prove.Kept.nres us h = false →
         ∃ (σ' : RState) (x' : KImg V),
           putT fe false h v σ = .ok ((), σ') ∧ KRep V fe x' σ' ∧ KGeom V x x' ∧ σ.store.Ext σ'.store ∧

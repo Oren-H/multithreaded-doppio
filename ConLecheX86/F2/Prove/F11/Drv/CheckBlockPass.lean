@@ -65,7 +65,6 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Store.BvarView
@@ -78,6 +77,7 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 
@@ -341,7 +341,7 @@ def NctxOK (σ2 σ3 : RState) (p1 : BlockShape) (C : BitVec 64) (ctx : NestCtx) 
   @blockNestCtxMkF2 RState T.I p1 σ2 = .ok ((ctx, holes), σ3) ∧ rt.toNat ≤ C.toNat ∧ C.toNat + 128 ≤ rt'.toNat ∧
     Nest.NsAcc C ∧ WrOK (C + 120#64) 8 ∧ (∀ h ∈ holes, LiveE σ3.store h) ∧ (∀ f ∈ ctx.params, LiveE σ3.store f) ∧
     Leaf.LiveLs σ3.store ctx.lvls ∧ ctx.nP + ctx.names.length < 2 ^ 32 ∧
-    σ3.store.WF
+    σ3.store.WF ∧ σ3.store.ctx = []
 
 /-- **Region 4** (from the return of `ib_block_nest_ctx`, the suffix after element 15). -/
 def Reg4 (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (FA : FlagsView) (nd : Nat) (k : Nat) (a : IArgs T PassA) (R : SepProp) (ra : Int64) (t : MachineData) :
@@ -908,7 +908,7 @@ theorem r3 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd nn : Nat) (hnn 
     case io => exact hio
     case c2 => exact h2
     case nc =>
-      exact ⟨hM3, hC1, hC2, hnsa, hwr, hres3.1, hres3.2.1, hres3.2.2.1, hres3.2.2.2, hrep3.1.wf⟩
+      exact ⟨hM3, hC1, hC2, hnsa, hwr, hres3.1, hres3.2.1, hres3.2.2.1, hres3.2.2.2, hrep3.1.wf, hext3.ctx.trans (hext.ctx.trans hrbP.2.2)⟩
     case rt => exact hrt
     case lv => exact G2.Ctors.ShapeLive.ext hext3 hlive
     case mem =>

@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F9.LpsEq
 import ConLecheX86.Prove.F9.PinsC.Iface
-import ConLecheX86Text.F9PinsC1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
@@ -33,9 +32,6 @@ pin_matches__no:
   retq⸩
 
 def code : Program := b0 ++ b1
-
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F9PinsC1.fn.pin_matches := by rfl
 
 /-! ## The cut table: one cut at the entry -/
 
@@ -192,10 +188,5 @@ theorem pinMatches_meets_code {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hlps x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-theorem pin_matches_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9PinsC1.fn.pin_matches k)
-    (hlps : lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq")) :
-    pinMatchesC.Meets 0 (Kraken.Labels.label! "pin_matches") :=
-  pinMatches_meets_code (code_eq_text ▸ hk) hlps
 
 end ConLecheX86.Prove.F9.PinsC.PinMatches

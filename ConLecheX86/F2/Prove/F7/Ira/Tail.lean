@@ -275,7 +275,7 @@ theorem ira_room {k0 : Nat} (hk : XInfixAt code_iota_rec_at k0) {n : Nat}
         rw [← h15]
         have h13 : s.regs.r13.toBitVec.toNat = hi := hr13
         bv_omega
-      have hBrd : RdOK y.B (4 * xg.img.us.length) := RdOK.of_wr hacc.1.2.1
+      have hBrd : RdOK y.B (4 * xg.img.us.length) := hacc.1.2.1
       have hoff : (s.regs.r15.toBitVec + s.regs.r13.toBitVec * 4#64 + 12#64 - y.B).toNat = 4 * hi + 12 := by
         rw [hadr]
         simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]

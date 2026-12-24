@@ -48,17 +48,6 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Iota.PartsOfEntry
-import ConLecheX86.Prove.F11.Iota.PartsOfNone
-import ConLecheX86.Prove.F11.Iota.Contracts
-import ConLecheX86.Prove.F11.Iota.PartsOfForms
-import ConLecheX86.Prove.F11.G0.Contracts
-import ConLecheX86.Prove.F11.View
-import ConLecheX86.Prove.F11.KCallees
-import ConLecheX86.Prove.F11.LeafForm
-import ConLecheX86.Prove.F11.G2.Forms
-import ConLecheX86.Prove.F5.SpineC
-import ConLecheX86Text.F11IotaRead1
 
 open Kraken.X64
 

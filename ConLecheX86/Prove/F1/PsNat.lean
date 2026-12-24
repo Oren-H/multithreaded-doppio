@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Prove.F1.ValBase
-import ConLecheX86Text.F1Leaf2
 
 open Kraken.X64
 

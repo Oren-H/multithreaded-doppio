@@ -193,9 +193,13 @@ def make_case(mn: str, kinds: str, rng: random.Random) -> str:
         if ks[0] != "r64" or rng.random() < 0.8:      # the operand may be rax or rdx, an address register may not
             c.free = [r for r in c.free if r not in ("rax", "rdx")]
         body = [f"mulq {operand(c, mn, ks[0])}"]
-    elif mn == "bsrq":
-        src = c.fresh_reg(64, value=val64(rng) or 1)
-        body = [f"bsrq {src}, {c.fresh_reg(64)}"]
+    elif mn in ("bsrq", "bsrl"):                  # not of zero; above the 32 bits of a bsrl there may be anything
+        n = width_of(mn)
+        v = val64(rng)
+        src = c.fresh_reg(n, value=v if v % (1 << n) else v | 1)
+        body = [f"{mn} {src}, {c.fresh_reg(n)}"]
+    elif mn.startswith("prefetch"):               # half of the addresses are random numbers: a prefetch raises no fault
+        body = [f"{mn} {c.mem(lea=rng.random() < 0.5)}"]
     elif ks and ks[0] == "cl":
         c.free = [r for r in c.free if r != "rcx"]
         c.load("rcx", rng.randint(0, 63) if rng.random() < 0.6 else val64(rng))
@@ -208,6 +212,8 @@ def make_case(mn: str, kinds: str, rng: random.Random) -> str:
         r = c.fresh_reg(int(ks[0][1:]))       # the same register twice
         body = [f"{mn} {r}, {r}"]
     else:
+        if len(ks) == 2 and ks[0] == "imm" and ks[1][0] == "r" and "rax" in c.free and rng.random() < 0.25:
+            c.free.insert(0, c.free.pop(c.free.index("rax")))    # al, ax, eax, rax: opcodes of their own
         ops = [operand(c, mn, k) for k in ks]
         body = [f"{mn} {', '.join(ops)}" if ops else mn]
     c.load("r13", val64(rng))                  # a witness the instruction does not touch

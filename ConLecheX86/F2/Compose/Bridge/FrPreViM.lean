@@ -26,13 +26,13 @@ open ConLecheX86.F2.Model.Layout (W_S W_END W_BVAR W_SMALL_MIN)
 open ConLecheX86.Prove.F0.Layout (at' bv0)
 open_if_ns ConLecheX86.F2.Prove.F0.LayoutMap
 open ConLecheX86.Prove.F0.LayoutM (lgGenM lgGenM_range)
-open ConLecheX86.F2.Prove.F0.LayoutM (img0M gen0M empty_okM empty_accM)
+open ConLecheX86.F2.Prove.F0.LayoutM (img0M gen0M empty_okM)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK)
-open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK mapOf mapOf_is mapOf_full)
+open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK mapOf mapOf_is)
 open ConLecheX86.Compose.Values.PartFrAcc (work_wr)
 open ConLecheX86.F2.Prove.F10.BiInit (wholeT)
-open ConLecheX86.F2.Compose.Bridge.FrPreVi (wholeT_cells wholeT_acc)
+open ConLecheX86.F2.Compose.Bridge.FrPreVi (wholeT_acc)
 
 namespace ConLecheX86.F2.Compose.Bridge.FrPreViM
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge

@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Compose.Supply.PartCarve
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
-import ConLecheX86.F2.Compose.Bridge.FrPreIdsM
+import ConLecheX86.F2.Compose.Bridge.FrPreIdsImg
 import ConLecheX86.F2.Compose.Bridge.FrPreHcellsC16
 import ConLecheX86.F2.Prove.F10.PartPrepTwinC16
 import ConLecheX86.F2.Prove.F10.PartTwinC
@@ -11,7 +11,6 @@ import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
 import ConLecheX86.F2.Prove.Env.Base
@@ -74,11 +73,6 @@ import ConLecheX86.F2.Prove.PinsC16.ReadSpec
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeM
-import ConLecheX86.Compose.Supply.PartCarve
-import ConLecheX86.Compose.Bridge.FrPreIdsM
-import ConLecheX86.Compose.Bridge.FrPreHcellsC16
-import ConLecheX86.Prove.F10.PartPrepTwinC16
-import ConLecheX86.Prove.F10.PartTwinC
 import ConLecheX86.F2.Compose.FrPost.HalfMT
 
 open Kraken.X64
@@ -90,7 +84,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap small smArenaWords smArenaLimit smI
 open ConLecheX86.Prove.F1.Apply (IdImg)
 open ConLecheX86.Prove.F10.HoistC16 (HImg)
 open ConLecheX86.F2.Prove.F10.HoistRoom (hoistV)
-open ConLecheX86.F2.Compose.FrPostM.HalfMT (XT)
+open ConLecheX86.F2.Compose.FrPostM.HalfMT (XT XTo whole xt_whole)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof)
 open ConLecheX86.F2.Prove.F9.ClCheck.ELM (mapOf)
@@ -104,20 +98,25 @@ variable [XHost]
 set_option maxRecDepth 100000 in
 theorem kept_small (a : CallArgs) (L : Nat) (hM : mapOf a = small L) (hL : W_SMALL_MIN ≤ L)
     (ids : IdImg) (hi : HImg)
-    (hk : ConLecheX86.Prove.Twin.IdKeep
-      (ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a)) ids)
+    (hk : ConLecheX86.Prove.Twin.IdKeepW
+      (ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (mapOf a) a.b.size)) ids)
     (hh : F2.Prove.F10.PrepTwinC16.hiKeep16
       (ConLecheX86.F2.Compose.Bridge.FrPreHcellsC16.hiOf a) hi)
-    (ln : ids.nm.cells.length = ids.cap) (ll : ids.lv.cells.length = ids.cap)
-    (le : ids.ex.cells.length = ids.cap) :
+    (ln : ids.nm.cells.length = ids.cap + ids.xl) (ll : ids.lv.cells.length = ids.cap)
+    (le : ids.ex.cells.length = ids.cap + ids.xl) (lx : ids.exm.length = ids.xl)
+    (h0 : (ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (mapOf a) a.b.size)).cap +
+      (ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsImg0 (mapOf a) (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (mapOf a) a.b.size)).xl = (mapOf a).cIdmap)
+    (ho : ConLecheX86.Prove.F1.Apply.OffAcc ids) :
     XT hoistV (Wof a) ids hi ⊢
       F2.Prove.F9.ClCheckCap.topRoom (mapOf a) (Wof a)
         (F2.Prove.F9.ClCheck.ELM.B a) ∗ anyHeap := by
   have hend := (smHoist_end hL).1
-  have hcap : ids.cap = smIdmap L := by
-    rw [hk.cap]; show (mapOf a).cIdmap = _; rw [hM]; rfl
+  have hcap : ids.cap + ids.xl = smIdmap L := by
+    rw [hk.places, h0, hM]; rfl
   have hn : ids.nm.cells.length = smIdmap L := by rw [ln, hcap]
-  have hl : ids.lv.cells.length = smIdmap L := by rw [ll, hcap]
+  have hl : (whole ids).lv.cells.length = smIdmap L := by
+    show (ids.lv.cells ++ ids.exm).length = _
+    rw [List.length_append, ll, lx, hcap]
   have he : ids.ex.cells.length = smIdmap L := by rw [le, hcap]
   have bnm : ids.nm.base = at' (Wof a) (W_ARENA_SM + 4 * smArenaLimit L) := by
     rw [hk.nm]; show at' (Wof a) (mapOf a).nmap = _; rw [hM]; rfl
@@ -133,21 +132,27 @@ theorem kept_small (a : CallArgs) (L : Nat) (hM : mapOf a = small L) (hL : W_SMA
     rw [List.length_replicate, hM]; rfl
   have h4 : smHoistRoom L = 4 * (smHoistRoom L / 4) := by omega
   have hdiff : (mapOf a).arenaWords - (mapOf a).arenaLimit = smArenaWords L - smArenaLimit L := by rw [hM]; rfl
-  refine PartCarve.carve_of_kept (mapOf a) (Wof a) (F2.Prove.F9.ClCheck.ELM.B a) ids hi
+  rw [show XT hoistV (Wof a) ids hi = XTo hoistV (Wof a) (whole ids) hi from xt_whole ll lx fun h => (ho h).1]
+  refine PartCarve.carve_of_kept (mapOf a) (Wof a) (F2.Prove.F9.ClCheck.ELM.B a) (whole ids) hi
     ?_ ?_ ?_ ?_ (smHoistRoom L / 4) ?_ ?_
   ·
+    show ids.nm.base = _
     rw [bnm]
     show _ = (Wof a + BitVec.ofNat 64 (mapOf a).arena) + BitVec.ofNat 64 (4 * (mapOf a).arenaLimit)
     rw [hM]
     show _ = (Wof a + BitVec.ofNat 64 W_ARENA_SM) + BitVec.ofNat 64 (4 * smArenaLimit L)
     rw [ConLecheX86.Prove.F0.Layout.at'_add]
-  · rw [blv, bnm, hn, ConLecheX86.Prove.F0.Layout.at'_add]
-  · rw [bex, bnm, hn, hl, ConLecheX86.Prove.F0.Layout.at'_add,
+  · show ids.lv.base = ids.nm.base + BitVec.ofNat 64 (4 * ids.nm.cells.length)
+    rw [blv, bnm, hn, ConLecheX86.Prove.F0.Layout.at'_add]
+  · show ids.ex.base = ids.nm.base + BitVec.ofNat 64 (4 * ids.nm.cells.length + 4 * (whole ids).lv.cells.length)
+    rw [bex, bnm, hn, hl, ConLecheX86.Prove.F0.Layout.at'_add,
       show 4 * smIdmap L + 4 * smIdmap L = 8 * smIdmap L by omega]
-  · rw [bhb, bnm, hn, hl, he, ConLecheX86.Prove.F0.Layout.at'_add,
+  · show hi.hb = ids.nm.base + BitVec.ofNat 64 (4 * ids.nm.cells.length + 4 * (whole ids).lv.cells.length + 4 * ids.ex.cells.length)
+    rw [bhb, bnm, hn, hl, he, ConLecheX86.Prove.F0.Layout.at'_add,
       show 4 * smIdmap L + 4 * smIdmap L + 4 * smIdmap L = 12 * smIdmap L by omega]
   · rw [barea]; exact h4
-  · rw [hn, hl, he, hdiff]; omega
+  · show ids.nm.cells.length + ((whole ids).lv.cells.length + (ids.ex.cells.length + smHoistRoom L / 4)) = _
+    rw [hn, hl, he, hdiff]; omega
 
 theorem kept_full (M : LMap) (S B : BitVec 64) (ids : IdImg) (hi : HImg)
     (h : M.arenaWords = M.arenaLimit) :

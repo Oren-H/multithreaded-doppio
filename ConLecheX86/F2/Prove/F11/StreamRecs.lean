@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F11.G4Callees
 import ConLecheX86.F2.Prove.F11.G2.Forms
-import ConLecheX86Text.F2
 import ConLecheX86.M4b.GenRec
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
@@ -51,8 +50,6 @@ ib_class_stream_recs__loop:
   jmp ib_class_stream_recs__loop⸩
 
 def code : Program := ConLecheX86.Prove.F11.StreamRecs.b0 ++ b12 ++ ConLecheX86.Prove.F11.StreamRecs.b2
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_class_stream_recs := by rfl
 
 /-! ## The RS entries' common data -/
 

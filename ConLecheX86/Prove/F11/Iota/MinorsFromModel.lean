@@ -1,11 +1,11 @@
 import ConLecheX86.Prove.F11.Iota.Contracts
 import ConLecheX86.Prove.F11.Iota.Model
 import ConLecheX86.Prove.F11.Iota.Code
-import ConLecheX86Text.F11IotaRead1
-import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.WordsSub
-import ConLecheX86.Prove.F7.KFacts
-import ConLecheX86.Prove.F5.SpineC
+import ConLecheX86.Prove.Store.Acc
+import ConLecheX86.M3a.RedBase
+import X86WP.Heap.Store
+import X86WP.Mech.Contract
 
 open Kraken.X64
 

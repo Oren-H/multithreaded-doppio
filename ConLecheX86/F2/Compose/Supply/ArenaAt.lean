@@ -3,6 +3,7 @@ import ConLecheX86.F2.Compose.Supply.HclImcMAt
 import ConLecheX86.F2.Prove.F9.ClCheckCapRetopAt
 import ConLecheX86.F2.Compose.FrPost.FrontEnvE
 import ConLecheX86.F2.Compose.PinsF2M
+import ConLecheX86.F2.Compose.Supply.S5LawsAtText
 
 open Kraken.X64
 
@@ -20,7 +21,7 @@ open ConLecheX86.F2.Prove.F9.IfaceWhole (DG St)
 
 namespace ConLecheX86.F2.Compose.Supply.ArenaAt
 
-variable [XHost]
+variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 /-- The states and the layouts of the call's interface. -/
 abbrev StAt (a : CallArgs) := St ((mapAtOf a).M.lim2 a.b.size)
@@ -31,6 +32,7 @@ def SameAt (a : CallArgs) (σ : StAt a) (g g1 : DGAt a) : Prop :=
   ∃ us1 : List (BitVec 32), g1 = setUs g us1 ∧ us1.length = g.w.img.us.length ∧
     ∀ j, j < σ.rs.store.top → us1.getD j 0 = g.w.img.us.getD j 0
 
+omit [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 /-- The front's store has the parse's room as its capacity. -/
 theorem cap_at (a : CallArgs) {σ : StAt a} (h : ∃ b pb rs, (MMi a).I.P.front b pb = .ok (σ, rs)) :
     σ.core.store.cap = (mapAtOf a).M.arenaLimit := by
@@ -53,6 +55,9 @@ noncomputable def arenaOf (a : CallArgs) (TI : TierI (MMi a).I)
   n := (mapAtOf a).M.arenaWords
   Xr := fun S B (σ : StAt a) (g : DGAt a) wt => xrC (f11At a) ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).M S B σ g wt
   Same := SameAt a
+  same_live := fun {σ : StAt a} {g g1 : DGAt a} {r} h hl => by
+    obtain ⟨us1, rfl, -, hag⟩ := h
+    exact ⟨hl.1, hl.2.1, hl.2.2.1, ConLecheX86.F2.Prove.F9.IfaceWhole.StretchW.units _ (fun u hu => hag u hu) hl.2.2.2⟩
   v_in := fun S B (σ : StAt a) (g : DGAt a) hfr => by
     rw [hVT S B σ g]
     refine entails_trans (v_inC (f11At a) ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).M
@@ -63,7 +68,8 @@ noncomputable def arenaOf (a : CallArgs) (TI : TierI (MMi a).I)
     have hend : g.o.2.arenaEnd.toNat = (mapAtOf a).M.arenaWords := h.2.2.arenaEnd_toNat (mapAtOf a).is.ok.words_le
     rw [hP S B σ g, hA S B σ g, hend] at hfit
     rw [hP S B σ g]
-    simp only [scrBase, ConLecheX86.F2.Flush.Tiers.R0CAP16.C_PROMO_Z] at hfit
+    have hz := ConLecheX86.F2.Flush.Tiers.zoneU_ge
+    simp only [scrBase, ConLecheX86.F2.Flush.Tiers.R0CAP16.C_PROMO_Z] at hfit hz
     omega
   v_back := fun S B (σ : StAt a) (g : DGAt a) wt hfr hn hres => by
     refine entails_trans (v_backC (f11At a) ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).M
@@ -72,7 +78,8 @@ noncomputable def arenaOf (a : CallArgs) (TI : TierI (MMi a).I)
       rcases hres with h0 | hfit
       · exact absurd ((hsm S B σ g hC.2).1 h0) hs
       · rw [hP S B σ g, hA S B σ g, hend] at hfit
-        simp only [scrBase, ConLecheX86.F2.Flush.Tiers.R0CAP16.C_PROMO_Z] at hfit
+        have hz := ConLecheX86.F2.Flush.Tiers.zoneU_ge
+        simp only [scrBase, ConLecheX86.F2.Flush.Tiers.R0CAP16.C_PROMO_Z] at hfit hz
         omega
     · have e := hsm S B σ g hC.2
       unfold outUnits argsZ
@@ -142,6 +149,7 @@ theorem armArenaAt_Same (a : CallArgs) : (armArenaAt a).Same = SameAt a := by
   · rw [castArena_Same]; rfl
   · rw [castArena_Same]; rfl
 
+omit [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 /-- **The front's exit fact at the layout with other units from the top on.** -/
 theorem eRec2_same {a : CallArgs} {σ : StAt a} {g g1 : DGAt a} {rs : List ConLecheX86.Model.DeclH}
     (hf : (MMi a).I.P.front a.b a.pb = .ok (σ, rs)) (h : SameAt a σ g g1)
@@ -155,6 +163,7 @@ theorem eRec2_same {a : CallArgs} {σ : StAt a} {g g1 : DGAt a} {rs : List ConLe
   subst e
   exact ConLecheX86.Model.Store.FrontPads2.frame ((h1 hL).2 _ rs' hf') rfl hag
 
+omit [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 /-- **The arena's units are writable when the work region is.** -/
 theorem arena_wr {a : CallArgs} (h : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a) (hW : WrOK (Wof a) (Lof a)) :
     WrOK (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) (4 * (mapAtOf a).M.arenaWords) := by

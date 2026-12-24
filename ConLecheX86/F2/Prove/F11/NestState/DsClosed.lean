@@ -16,9 +16,9 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F11.Leaf.FamKey2
-import ConLecheX86.F2.Prove.F11.NestState.KeyIn
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.Prove.F11.NestState.KeyIn
 
 open Kraken.X64
 

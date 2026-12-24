@@ -1,6 +1,7 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
+public import ConLecheX86.M3a.CloseLink
+public import ConLecheX86.M3c.Link.PlainPair
 public import ConLecheX86.M3c.Link.PropRead
 public import ConLecheX86.M3c.Link.IotaAt
 public import ConLecheX86.M3a.Inst1Link
@@ -143,15 +144,6 @@ theorem certs_kokl_intern {s : RState} {v : Node} {h : Handle} {st' : Store}
     KOKL P env fe { s with store := st' } :=
   hs.grow (intern_spec hs.wf hk hi).1 (Kept.intern_grows hs.wf hk hi)
 
-theorem certs_mkFVar {s₀ : RState} {idx : Nat} {ty : H} {Ty : Expr} (hs : KOKL P env fe s₀)
-    (ht : s₀.store.decodeE ty = some Ty) :
-    Step P env fe s₀ (mkFVarH idx ty) (fun r st => st.decodeE r = some (.fvar idx Ty)) := by
-  refine step_iff_run.mpr fun r s' hr => ?_
-  unfold mkFVarH mkE at hr
-  obtain ⟨st', hi, rfl⟩ := liftW_ok.mp hr
-  obtain ⟨-, hx, hd⟩ := mkFVar_spec hs.wf ht hi
-  exact ⟨certs_kokl_intern hs (by simp [Store.KidsOK, ht]) hi, hx, hd⟩
-
 theorem certs_mkApp {s₀ : RState} {f a : H} {F A : Expr} (hs : KOKL P env fe s₀)
     (hf : s₀.store.decodeE f = some F) (ha : s₀.store.decodeE a = some A) :
     Step P env fe s₀ (mkAppH f a) (fun r st => st.decodeE r = some (.app F A)) := by
@@ -198,14 +190,13 @@ theorem certs_inst1 {s₀ : RState} {e v : H} {E V : Expr} (hs : KOKL P env fe s
   obtain ⟨hwf, hg, hd⟩ := inst1W_spec hs.wf he hv hi
   exact ⟨hs.grow hwf hg, hg.ext, hd⟩
 
-theorem certs_abs1 {s₀ : RState} {e : H} {E : Expr} (d : Nat) (hs : KOKL P env fe s₀)
+/-- One binder closed (`closeH`). -/
+theorem certs_close1 {s₀ : RState} {e v : H} {E : Expr} {d : Nat} (hs : KOKL P env fe s₀) (hN : Nest s₀.store [v] d)
     (he : s₀.store.decodeE e = some E) :
-    Step P env fe s₀ (abs1H e d) (fun r st => st.decodeE r = some (E.abstract1 d)) := by
-  refine step_iff_run.mpr fun r s' hr => ?_
-  unfold abs1H at hr
-  obtain ⟨st', hi, rfl⟩ := certs_runW_ok.mp hr
-  obtain ⟨hwf, hg, hd⟩ := abs1W_spec hs.wf he hi
-  exact ⟨hs.grow hwf hg, hg.ext, hd⟩
+    Step P env fe s₀ (closeH d [v] e) (fun r st => st.decodeE r = some (E.abstract1 d)) :=
+  step_of_runs fun r s' hr => by
+    obtain ⟨h1, h2, h3⟩ := closeH_runs hs hN he r s' hr
+    exact ⟨h1, h2, by rw [← abstractRange_one]; exact h3⟩
 
 /-! ## The level comparison through the memo -/
 
@@ -603,7 +594,7 @@ theorem certs_decPT {st : Store} {t : ProjTableH} {p : ProjTable} (h : st.decPT 
         | none => simp [h1, h2, h3, h4] at h
         | some n4 => simp [h1, h2, h3, h4] at h; rw [← h]; exact ⟨rfl, rfl, rfl⟩
 
-/-- Name-list handles are equal exactly when their decodes are (L-HC). -/
+/-- Name-list handles are equal exactly when their decodes are. -/
 theorem certs_decNs_inj {st : Store} (hwf : st.WF) :
     ∀ {l₁ l₂ : List H} {ns₁ ns₂ : List Name}, st.decNs l₁ = some ns₁ → st.decNs l₂ = some ns₂ →
       (l₁ = l₂ ↔ ns₁ = ns₂)
@@ -981,7 +972,7 @@ theorem structEtaFullH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {a b : H}
     simp only [structEtaFull, ← hsh, ite_true, hTB, hWTB, certs_ok_bind]
     exact hx
 
-theorem structEtaExpandH_spec (hk : KnotSpec P env fe eager k) (n : Nat) {d : Nat} {a b t : H}
+theorem structEtaExpandH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (n : Nat) {d : Nat} {a b t : H}
     {A B T : Expr} (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A)
     (hb : s₀.store.decodeE b = some B) (ht : s₀.store.decodeE t = some T)
     (hwa : Expr.WScoped d A) (hwb : Expr.WScoped d B) (hwt : Expr.WScoped d T) :
@@ -1001,12 +992,14 @@ theorem structEtaExpandH_spec (hk : KnotSpec P env fe eager k) (n : Nat) {d : Na
     · rename_i dom body
       obtain ⟨DOM, BODY, rfl, hdom, hbody⟩ := certs_forallE_view hs.wf hv ht
       obtain ⟨hwdom, hwbody⟩ := certs_ws_forallE hwt
-      refine certs_bind (certs_mkFVar hs hdom) fun fv s₁ hs₁ hx₁ hfv => ?_
-      refine certs_bind (certs_inst1 hs₁ (decodeE_ext hx₁ hbody) hfv)
+      refine step_open henv hs hdom hwdom fun fv s₁ hO => ?_
+      have hs₁ := hO.ok
+      have hfv := hO.var
+      refine certs_bind (certs_inst1 hs₁ (hO.keep hs.wf hbody hwbody) hfv)
         fun body' s₂ hs₂ hx₂ hbody' => ?_
-      refine certs_bind (certs_mkApp hs₂ (decodeE_ext (hx₁.trans hx₂) ha) (decodeE_ext hx₂ hfv))
+      refine certs_bind (certs_mkApp hs₂ (decodeE_ext hx₂ (hO.keep hs.wf ha hwa)) (decodeE_ext hx₂ hfv))
         fun a' s₃ hs₃ hx₃ ha' => ?_
-      refine certs_bind (certs_mkApp hs₃ (decodeE_ext (hx₁.trans (hx₂.trans hx₃)) hb)
+      refine certs_bind (certs_mkApp hs₃ (decodeE_ext (hx₂.trans hx₃) (hO.keep hs.wf hb hwb))
         (decodeE_ext (hx₂.trans hx₃) hfv)) fun b' s₄ hs₄ hx₄ hb' => ?_
       have hwfv := certs_ws_fvar hwdom
       refine certs_mono (ih hs₄ (decodeE_ext hx₄ ha') hb' (decodeE_ext (hx₃.trans hx₄) hbody')
@@ -1021,7 +1014,7 @@ theorem structEtaExpandH_spec (hk : KnotSpec P env fe eager k) (n : Nat) {d : Na
       refine certs_pure hs ?_
       cases T <;> first | exact absurd rfl (hnf _ _) | rfl
 
-theorem structEtaCertH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {a b : H} {A B : Expr}
+theorem structEtaCertH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {a b : H} {A B : Expr}
     (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A) (hb : s₀.store.decodeE b = some B)
     (hwa : Expr.WScoped d A) (hwb : Expr.WScoped d B) :
     Step P env fe s₀ (structEtaCertH eager k fe d a b)
@@ -1052,7 +1045,7 @@ theorem structEtaCertH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {a b : H}
             simp only [structEtaCert, ← hsh, ← hop, ← hnb, hTA, hTB, hq, certs_ok_bind]; rfl)
         · simp only [ite_true]
           have hx₄₆ := hx₄.trans (hx₅.trans hx₆)
-          refine certs_mono (structEtaExpandH_spec hk n hs₆ (decodeE_ext hx₄₆ (decodeE_ext hx₁₃ ha))
+          refine certs_mono (structEtaExpandH_spec hk henv n hs₆ (decodeE_ext hx₄₆ (decodeE_ext hx₁₃ ha))
             (decodeE_ext (hx₅.trans hx₆) (decodeE_ext hx₄ (decodeE_ext hx₃ hb₂)))
             (decodeE_ext (hx₅.trans hx₆) hta) hwa hwb hwta) ?_
           intro x st _ hx
@@ -1108,7 +1101,7 @@ theorem structUnitCertH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env)
           ← hfb, ← hnb, hg', Bool.false_eq_true, ite_false, ite_true]
         exact hx
 
-theorem etaCertH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {t y b : H} {T Y B : Expr}
+theorem etaCertH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {t y b : H} {T Y B : Expr}
     (hs : KOKL P env fe s₀) (ht : s₀.store.decodeE t = some T) (hy : s₀.store.decodeE y = some Y)
     (hb : s₀.store.decodeE b = some B)
     (hwt : Expr.WScoped d T) (hwy : Expr.WScoped d Y) (hwb : Expr.WScoped d B) :
@@ -1136,10 +1129,12 @@ theorem etaCertH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {t y b : H} {T 
             Bool.false_eq_true, ite_false]; rfl)
       · simp only [ite_true]
         have hx₀₄ := hx₀₃.trans hx₄
-        refine certs_bind (certs_mkFVar hs₄ (decodeE_ext hx₀₄ ht)) fun fv s₅ hs₅ hx₅ hfv => ?_
-        refine certs_bind (certs_inst1 hs₅ (decodeE_ext (hx₀₄.trans hx₅) hy) hfv)
+        refine step_open henv hs₄ (decodeE_ext hx₀₄ ht) hwt fun fv s₅ hO => ?_
+        have hs₅ := hO.ok
+        have hfv := hO.var
+        refine certs_bind (certs_inst1 hs₅ (hO.keep hs₄.wf (decodeE_ext hx₀₄ hy) hwy) hfv)
           fun b₁ s₆ hs₆ hx₆ hb₁ => ?_
-        refine certs_bind (certs_mkApp hs₆ (decodeE_ext (hx₀₄.trans (hx₅.trans hx₆)) hb)
+        refine certs_bind (certs_mkApp hs₆ (decodeE_ext hx₆ (hO.keep hs₄.wf (decodeE_ext hx₀₄ hb) hwb))
           (decodeE_ext hx₆ hfv)) fun ba s₇ hs₇ hx₇ hba => ?_
         have hwfv := certs_ws_fvar (d := d) hwt
         have hwb₁ : Expr.WScoped (d + 1) (Y.instantiate1 (.fvar d T)) :=
@@ -1154,8 +1149,8 @@ theorem etaCertH_spec (hk : KnotSpec P env fe eager k) {d : Nat} {t y b : H} {T 
         · simp only [ite_true]
           refine certs_bind (certs_infer hk hs₈ (decodeE_ext (hx₇.trans hx₈) hb₁) hwb₁)
             fun t₁ s₉ hs₉ hx₉ ⟨T1, ht1, hwt1, hT1⟩ => ?_
-          have hx₄₉ := hx₄.trans (hx₅.trans (hx₆.trans (hx₇.trans (hx₈.trans hx₉))))
-          refine certs_bind (certs_inst1 hs₉ (decodeE_ext hx₄₉ hcod2)
+          have hx₅₉ := hx₆.trans (hx₇.trans (hx₈.trans hx₉))
+          refine certs_bind (certs_inst1 hs₉ (decodeE_ext hx₅₉ (hO.keep hs₄.wf (decodeE_ext hx₄ hcod2) hwcod2))
             (decodeE_ext (hx₆.trans (hx₇.trans (hx₈.trans hx₉))) hfv)) fun t₂ s₁₀ hs₁₀ hx₁₀ ht2 => ?_
           have hwt2 : Expr.WScoped (d + 1) (COD2.instantiate1 (.fvar d T)) :=
             Expr.WScoped.instantiate1 hwt 0 hwcod2
@@ -1206,10 +1201,19 @@ theorem recEtaTeleH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (n 
     · rename_i dom body
       obtain ⟨DOM, BODY, rfl, hdom, hbody⟩ := certs_forallE_view hs₁.wf hv hw
       obtain ⟨hwdom, hwbody⟩ := certs_ws_forallE hww
-      refine certs_bind (certs_mkFVar hs₁ hdom) fun fv s₂ hs₂ hx₂ hfv => ?_
-      refine certs_bind (certs_inst1 hs₂ (decodeE_ext hx₂ hbody) hfv)
+      refine step_openQ henv hs₁ hdom hwdom (Q' := fun o st =>
+        ∃ o', recEtaTele .verified (R eager env) env (n + 1) d G T = .ok o' ∧ OptSim d st o o') (fun fv s₂ hO => ?inside) (fun st o hq hkeep => ?outside)
+      case outside =>
+        obtain ⟨o', h1, h2⟩ := hq
+        refine ⟨o', h1, ?_⟩
+        cases o with
+        | none => exact h2
+        | some r => obtain ⟨E, h3, h4, h5⟩ := h2; exact ⟨E, hkeep r E h3 h5, h4, h5⟩
+      have hs₂ := hO.ok
+      have hfv := hO.var
+      refine certs_bind (certs_inst1 hs₂ (hO.keep hs₁.wf hbody hwbody) hfv)
         fun body' s₃ hs₃ hx₃ hbody' => ?_
-      refine certs_bind (certs_mkApp hs₃ (decodeE_ext (hx₁.trans (hx₂.trans hx₃)) hg)
+      refine certs_bind (certs_mkApp hs₃ (decodeE_ext hx₃ (hO.keep hs₁.wf (decodeE_ext hx₁ hg) hwg))
         (decodeE_ext hx₃ hfv)) fun f' s₄ hs₄ hx₄ hf' => ?_
       have hwfv := certs_ws_fvar hwdom
       refine certs_bind (ih hs₄ hf' (decodeE_ext hx₄ hbody')
@@ -1223,9 +1227,9 @@ theorem recEtaTeleH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (n 
       | some e =>
         obtain ⟨E, he, rfl, hwe⟩ := hsim
         simp only
-        refine certs_bind (certs_abs1 d hs₅ he) fun ea s₆ hs₆ hx₆ hea => ?_
-        have hx₂₆ := hx₂.trans (hx₃.trans (hx₄.trans (hx₅.trans hx₆)))
-        refine certs_bind (certs_mkLam hs₆ (decodeE_ext hx₂₆ hdom) hea) fun r s₇ hs₇ hx₇ hr => ?_
+        refine certs_bind (certs_close1 hs₅ (hO.nest.ext (hx₃.trans (hx₄.trans hx₅))) he) fun ea s₆ hs₆ hx₆ hea => ?_
+        have hx₂₆ := hx₃.trans (hx₄.trans (hx₅.trans hx₆))
+        refine certs_bind (certs_mkLam hs₆ (decodeE_ext hx₂₆ (hO.keep hs₁.wf hdom hwdom)) hea) fun r s₇ hs₇ hx₇ hr => ?_
         exact certs_pure hs₇ ⟨some (.lam DOM (E.abstract1 d)), by
           simp only [recEtaTele, hW, hoe', certs_ok_bind]; rfl, _, hr, rfl,
           certs_ws_lam hwdom (ConLeche.WScoped.abstract1 0 hwe)⟩
@@ -1269,13 +1273,113 @@ theorem recEtaCertH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d 
           Bool.false_eq_true, ite_false]
         exact hx
 
+/-! ## Two full constructors of plain families -/
+
+/-- **A record of the table found by its name's link** decodes to the constant that the environment has under the name. -/
+theorem certs_baseFind {s₀ : RState} {n : H} {N : Name} {c : CInfoH} (hs : KOKL P env fe s₀) (hN : s₀.store.decodeN n = some N)
+    (hc : fe.base.findH s₀.store n = some c) : ∃ ci, s₀.store.decCI c = some ci ∧ env.find? N = some ci := by
+  have h := hs.base.find n N hN
+  rw [hc] at h
+  have hd := hs.base.decode
+  simp only [EnvT.decode, Option.bind_eq_bind, Option.pure_def, Option.bind_eq_some_iff] at hd
+  obtain ⟨cs, hcs, -⟩ := hd
+  have hm : c ∈ fe.base.consts.toList := by
+    unfold EnvT.findH at hc
+    split at hc
+    · exact Array.mem_toList_iff.mpr (Array.mem_of_getElem? hc)
+    · exact nomatch hc
+  have hi : ∀ {l : List CInfoH} {ds : List ConstantInfo}, l.mapM s₀.store.decCI = some ds → c ∈ l → ∃ ci, s₀.store.decCI c = some ci := by
+    intro l
+    induction l with
+    | nil => intro _ _ h; exact nomatch h
+    | cons x xs ih =>
+      intro ds h hx
+      simp only [List.mapM_cons, bind, Option.bind_eq_some_iff] at h
+      obtain ⟨y, hy, zs, hz, -⟩ := h
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact ⟨y, hy⟩
+      · exact ih hz hx
+  obtain ⟨ci, hci⟩ := hi hcs hm
+  exact ⟨ci, hci, hs.tabC.keep N ci (by rw [← h]; exact hci)⟩
+
+theorem certs_lps_length {st : Store} {v : CValH} {cv : ConstantVal} (h : st.decCV v = some cv) : v.lps.length = cv.levelParams.length := by
+  simp only [Store.decCV, bind, pure, Option.bind_eq_some_iff, Option.some.injEq] at h
+  obtain ⟨_, -, ks, hks, _, -, rfl⟩ := h
+  exact certs_mapM_length hks
+
+/-- The state is read. -/
+theorem certs_bind_get {β : Type} {s₀ : RState} {f : RState → RM β} {Q : Store → β → Prop} (h : Runs P env fe s₀ (f s₀) Q) :
+    Runs P env fe s₀ (get >>= f) Q :=
+  Runs.bind_read (c := (get : RM RState)) (fun a s₁ h => by cases h; rfl) fun st hst => by
+    obtain rfl : st = s₀ := by cases hst; rfl
+    exact h
+
+/-- **The machine's question of one side**: its yes says `PlainCtor` of the decoded term; the state stays. -/
+theorem plainCtorH_spec {s₀ : RState} {e : H} {E : Expr} (hs : KOKL P env fe s₀) (he : s₀.store.decodeE e = some E) :
+    Runs P env fe s₀ (plainCtorH fe e) (fun _ x => x = true → PlainCtor env E) := by
+  unfold plainCtorH
+  refine rd_bind_headView he fun f X hf hX => ?_
+  have sG := rd_shape hX hf
+  cases X with
+  | const c us =>
+    obtain ⟨C, US, hC, hUS, hG⟩ := sG
+    refine certs_bind_get ?_
+    cases hb : fe.base.findH s₀.store c with
+    | none => exact Runs.pure' hs (fun h => nomatch h)
+    | some r =>
+      obtain ⟨ci, hci, hfind⟩ := certs_baseFind hs hC hb
+      have hd := rd_decCI hci
+      cases r with
+      | ctorInfo v nP nF T =>
+        obtain ⟨cv, TN, hcv, hT, rfl⟩ := hd
+        refine rd_bind_numArgs he ?_
+        refine runs_of_step (certs_bind_lsLen hUS (step_of_runs ?_))
+        split
+        · next hc =>
+          refine certs_bind_get ?_
+          cases hb' : fe.base.findH s₀.store T with
+          | none => exact Runs.pure' hs (fun h => nomatch h)
+          | some r' =>
+            obtain ⟨cj, hcj, hfind'⟩ := certs_baseFind hs hT hb'
+            have hd' := rd_decCI hcj
+            cases r' with
+            | indInfo v' caps =>
+              obtain ⟨cv', cs, -, hcs, rfl⟩ := hd'
+              obtain ⟨he1, he2⟩ := rd_decCaps hcs
+              refine Runs.pure' hs (fun h => ?_)
+              rw [← he1, ← he2] at h
+              simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
+              exact ⟨C, US, cv, nP, nF, TN, cv', cs, hG, hfind, hc.1, hc.2.trans (certs_lps_length hcv), hfind', h.1, h.2⟩
+            | _ => exact Runs.pure' hs (fun h => nomatch h)
+        · exact Runs.pure' hs (fun h => nomatch h)
+      | _ => exact Runs.pure' hs (fun h => nomatch h)
+  | _ => exact Runs.pure' hs (fun h => nomatch h)
+
+/-- The machine's question of the two sides. -/
+theorem plainPairH_spec {s₀ : RState} {a b : H} {A B : Expr} (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A)
+    (hb : s₀.store.decodeE b = some B) :
+    Step P env fe s₀ (plainPairH fe a b) (fun x _ => x = true → PlainCtor env A ∧ PlainCtor env B) := by
+  unfold plainPairH
+  refine certs_bind (step_of_runs (plainCtorH_spec hs ha)) fun x s₁ hs₁ hx₁ h1 => ?_
+  cases x with
+  | false => exact certs_pure hs₁ (fun h => nomatch h)
+  | true =>
+    simp only [ite_true]
+    exact certs_mono (step_of_runs (plainCtorH_spec hs₁ (decodeE_ext hx₁ hb))) (fun r st _ h hr => ⟨h1 rfl, h hr⟩)
+
 theorem stuckIrrelH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {a b : H}
     {A B : Expr} (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A)
     (hb : s₀.store.decodeE b = some B) (hwa : Expr.WScoped d A) (hwb : Expr.WScoped d B) :
     Step P env fe s₀ (stuckIrrelH eager k fe d a b)
       (fun x _ => stuckIrrel .verified (R eager env) env d A B = .ok x) := by
   unfold stuckIrrelH
-  refine certs_bind (recEtaCertH_spec hk henv hs ha hb hwa hwb) fun x₁ s₁ hs₁ hx₁ hq₁ => ?_
+  refine certs_bind (plainPairH_spec hs ha hb) fun x₀ s₁₀ hs₁₀ hx₁₀ hq₀ => ?_
+  cases x₀
+  case true => exact certs_pure hs₁₀ (stuckIrrel_plain henv hs.tabC.tele (hq₀ rfl).1 (hq₀ rfl).2 eager d)
+  simp only [Bool.false_eq_true, ite_false]
+  replace ha := decodeE_ext hx₁₀ ha
+  replace hb := decodeE_ext hx₁₀ hb
+  refine certs_bind (recEtaCertH_spec hk henv hs₁₀ ha hb hwa hwb) fun x₁ s₁ hs₁ hx₁ hq₁ => ?_
   cases x₁
   · simp only [Bool.false_eq_true, ite_false]
     have ha₁ := decodeE_ext hx₁ ha; have hb₁ := decodeE_ext hx₁ hb
@@ -1283,11 +1387,11 @@ theorem stuckIrrelH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d 
     cases x₂
     · simp only [Bool.false_eq_true, ite_false]
       have ha₂ := decodeE_ext hx₂ ha₁; have hb₂ := decodeE_ext hx₂ hb₁
-      refine certs_bind (structEtaCertH_spec hk hs₂ ha₂ hb₂ hwa hwb) fun x₃ s₃ hs₃ hx₃ hq₃ => ?_
+      refine certs_bind (structEtaCertH_spec hk henv hs₂ ha₂ hb₂ hwa hwb) fun x₃ s₃ hs₃ hx₃ hq₃ => ?_
       cases x₃
       · simp only [Bool.false_eq_true, ite_false]
         have ha₃ := decodeE_ext hx₃ ha₂; have hb₃ := decodeE_ext hx₃ hb₂
-        refine certs_bind (structEtaCertH_spec hk hs₃ hb₃ ha₃ hwb hwa) fun x₄ s₄ hs₄ hx₄ hq₄ => ?_
+        refine certs_bind (structEtaCertH_spec hk henv hs₃ hb₃ ha₃ hwb hwa) fun x₄ s₄ hs₄ hx₄ hq₄ => ?_
         cases x₄
         · simp only [Bool.false_eq_true, ite_false]
           have ha₄ := decodeE_ext hx₄ ha₃; have hb₄ := decodeE_ext hx₄ hb₃

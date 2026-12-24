@@ -54,37 +54,6 @@ theorem natOfWords_mul_ge (a b : List (BitVec 64)) (ha : Canonical a) (hb : Cano
   rw [e, Nat.pow_add]
   exact Nat.mul_le_mul h1 h2
 
-/-- The out word of a column: `k + b[j] * a[i] + w` (mod `2^64`). -/
-theorem col_lo (bj ai k w : BitVec 64) :
-    k + bj * ai + w = BitVec.ofNat 64 (bj.toNat * ai.toNat + k.toNat + w.toNat) := by
-  apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
-
-/-- The carry word of a column: the high word of the product and the two carries. -/
-theorem col_hi (bj ai k w : BitVec 64) :
-    BitVec.ofInt 64 ((bj.unsigned * ai.unsigned) >>> 64) +
-        BitVec.ofNat 64 (decide (18446744073709551616 ≤ k.toNat + (bj * ai).toNat)).toNat +
-      BitVec.ofNat 64 (decide (18446744073709551616 ≤ (k + bj * ai).toNat + w.toNat)).toNat =
-    BitVec.ofNat 64 ((bj.toNat * ai.toNat + k.toNat + w.toNat) / 2 ^ 64) := by
-  rw [X86WP.mul_hi_eq]
-  have hx := bj.isLt; have hy := ai.isLt; have hk := k.isLt; have hw := w.isLt
-  have hP : bj.toNat * ai.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by omega) (by omega)
-  have h2 : (2 ^ 64 - 1) * (2 ^ 64 - 1) = 2 ^ 128 - 2 ^ 65 + 1 := by decide
-  rw [h2] at hP
-  have hm : (bj * ai).toNat = bj.toNat * ai.toNat % 2 ^ 64 := BitVec.toNat_mul bj ai
-  have hka : (k + bj * ai).toNat = (k.toNat + bj.toNat * ai.toNat % 2 ^ 64) % 2 ^ 64 := by
-    rw [BitVec.toNat_add, hm]
-  rw [hm, hka]
-  generalize bj.toNat * ai.toNat = P at *
-  apply BitVec.eq_of_toNat_eq
-  have hdm := Nat.div_add_mod P (2 ^ 64)
-  by_cases c1 : 18446744073709551616 ≤ k.toNat + P % 2 ^ 64 <;>
-  by_cases c2 : 18446744073709551616 ≤ (k.toNat + P % 2 ^ 64) % 2 ^ 64 + w.toNat <;>
-  simp only [c1, c2, decide_true, decide_false, Bool.toNat_true, Bool.toNat_false, BitVec.toNat_add,
-    BitVec.toNat_ofNat] <;>
-  omega
-
 /-! ## The loops in Lean: what the code computes, word by word -/
 
 def colStep (ai : BitVec 64) (b : List (BitVec 64)) (i : Nat) (W : List (BitVec 64)) (k : BitVec 64)
@@ -332,15 +301,6 @@ def ColAcc (x : MulArgs) (i : Nat) (s : MachineData) : Prop :=
   X86WP.WrOK s.regs.r8.toBitVec (8 * (x.o.length - i)) ∧ X86WP.RdOK s.regs.rsp.toBitVec 16
 
 /-! ## The results -/
-
-omit [XHost] in
-theorem rowLoop_top (a b : List (BitVec 64)) (i : Nat) (hi : i < a.length) :
-    (rowLoop a b (i + 1)).getD (i + b.length) 0#64 =
-      (colLoop (a.getD i 0#64) b i (rowLoop a b i) b.length).2 := by
-  have hl : i + b.length < (colLoop (a.getD i 0#64) b i (rowLoop a b i) b.length).1.length := by
-    rw [colLoop_length, rowLoop_length]; omega
-  simp only [rowLoop]
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self hl, Option.getD_some]
 
 omit [XHost] in
 theorem result_top (x : MulArgs) (hfit : x.a.length + x.b.length ≤ x.o.length)

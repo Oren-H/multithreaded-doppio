@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Compose.LinkF8.LeqvRelB
 import ConLecheX86Text.F2
@@ -38,6 +38,7 @@ import ConLecheX86.F2.Compose.Closed.FieldSortsC3
 import ConLecheX86.F2.Compose.Closed.lvl_leq
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
 import ConLecheX86.F2.Compose.Placed3.New
+import ConLecheX86.F2.Compose.Bridge.LeafReadersBText
 
 open Kraken.X64
 
@@ -144,7 +145,7 @@ theorem lvlLaws_whole_closedM (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (T : Tie
 
 /-! ## 2. The two level callees at the cut, at the map's view -/
 
-theorem leq_tgT_c3M {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem leq_tgT_c3M {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (T : TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) :
     ∀ vi0 : T.V.T.Img,
@@ -157,7 +158,7 @@ theorem leq_tgT_c3M {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
   exact ConLecheX86.F2.Compose.Closed.FieldSortsC3.leq_wTg_c3 (ro := ro)
     (@ConLecheX86.F2.Compose.Closed.lvl_leq_closed _) vi0
 
-theorem equivK_c3M {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem equivK_c3M {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (_V : Views) {L2 : Lim2} (L : WholeLaws L2) (T : TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) :
     (ConLecheX86.F2.Prove.Lvl.Equiv.equivK T.V ConLecheX86.Prove.F7.fuelTop).Meets 0
@@ -190,13 +191,13 @@ theorem equivK_c3M {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     ConLecheX86.F2.Compose.Bridge.LvlM.lkeep_wTg ConLecheX86.F2.Prove.View.lkeep_storeT vi0
   have hsimp := ConLecheX86.F2.Prove.Lvl.Simp.lvl_simplify_meets h_simp hsucc hmax himax hkeep
   have hcore := ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq.split_llq h_leq hsimp hsubst hzero hsucc hmax himax
-  exact ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq.equiv_llq h_eqv
+  exact ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq.equiv_llq h_leq h_eqv
     (ConLecheX86.F2.Prove.Kept.LeqvGet.leqv_get_meets_f2 h_get)
     (ConLecheX86.F2.Prove.Kept.LeqvPut.leqv_put_meets_f2 h_put) hsimp hcore
 
 /-! ## 3. `ib_field_sorts` at the map's view -/
 
-theorem fieldSortsG_c3M {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem fieldSortsG_c3M {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : Views) {L2 : Lim2}
     (L : WholeLaws L2) (T : TierI) (hTV : T.V = ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
     (c nd : Nat) (hnd : 80 + c ≤ nd) (h48 : 48 ≤ c)
@@ -221,7 +222,7 @@ theorem fieldSortsG_c3M {ro : Program} [HostOf ConLecheX86.Text.Version14.code r
     (ConLecheX86.F2.Compose.Bridge.LeafReadersB.leafLpsHasK_of_text h_lh T c)
 
 /-- The views form of `fieldSortsG_c3M`, the one-line instance at `L := V.WL`. -/
-theorem fieldSortsG_c3M_at_views {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem fieldSortsG_c3M_at_views {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : LMap) (V : Views)
     (T : TierI) (hTV : T.V = ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
     (c nd : Nat) (hnd : 80 + c ≤ nd) (h48 : 48 ≤ c)

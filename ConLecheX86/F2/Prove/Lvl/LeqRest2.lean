@@ -6,6 +6,7 @@ import ConLecheX86.F2.Prove.Lvl.ZeronessMeets
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Prove.Lvl.LeqRest2
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -45,7 +46,7 @@ theorem r_rest_ml {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
   have hls := hP.ls
   rw [← h14, ← h15] at hacc
   rw [← h14] at hva
-  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := RdOK.of_wr hacc.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := hacc.2.1
   obtain ⟨hlenl, htagl, hfol, hl32⟩ := lnodeI hok hvl
   obtain ⟨hlenr, htagr, -, hr32⟩ := lnodeI hok hvr
   replace htagl : fld (hdrAt img.us s.regs.rbx.toBitVec.toNat) 0 8 = 18 := htagl
@@ -60,8 +61,8 @@ theorem r_rest_ml {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
     cases vr with
     | succ c => exact absurd rfl (hvr1 c)
     | _ => exact ⟨by simp [tagOf], by simp [tagOf], by decide⟩)
-  have hcs : cSlack = 1048576 := rfl
-  have hlo' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hcs ▸ hlim
+  have hcs : cSlack = 331776 := rfl
+  have hlo' : x.lo.toNat + 331776 ≤ x.lim.toNat := hcs ▸ hlim
   have hsN : s.regs.rsp.toBitVec.toNat + 88 = t.regs.rsp.toBitVec.toNat := by
     have h8 := hsa.2.1
     have hl2 := hlimt
@@ -78,6 +79,10 @@ theorem r_rest_ml {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
     rw [rest2_zx]; omega
   simp only [CM, LCells, StoreCells2]
   rw [← h14, ← h15]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := img.us) (by xent) hrB (fun hU => ?_)
+  obtain ⟨rl0, al0⟩ := hU.tag s.regs.rbx.toBitVec (by omega)
+  obtain ⟨rr0, ar0⟩ := hU.tag s.regs.rbp.toBitVec (by omega)
+  obtain ⟨rl2, al2⟩ := hU.unit s.regs.rbx.toBitVec 8 2 rfl (by omega)
   xrun hk
   refine wpS_callL (F := ?F) X86WP.tgt_label hrec ⟨σ, img, vi, x.lo, x.lim⟩ ?hmem hok hvok hls hlim ?hneed
     ?hargs ?hacc ?hvacc ?harea ?hal ?hdf ?hret ?hend
@@ -108,7 +113,7 @@ theorem r_rest_ml {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
     have hst1 : St x t σ1 img1 vi1 := ⟨hPt, by rw [← h14, ← h15]; exact hacc1⟩
     have hM1 := hM
     rw [rest_ml _ _ _ _ a b vr hvr1, rm_bind_ok hrun] at hM1
-    have hrB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := RdOK.of_wr hacc1.2.1
+    have hrB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := hacc1.2.1
     obtain ⟨hlen1, -, hfo1, -⟩ := lnodeI hP1.imgOK (hP1.ext.viewL? hvl)
     replace hfo1 : u64At img1.us (s.regs.rbx.toBitVec.toNat + 2) = pack a b := hfo1
     have hj1 : s.regs.rbx.toBitVec.toNat < img1.us.length := by omega
@@ -167,7 +172,7 @@ theorem r_rest_rm {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
   have hls := hP.ls
   rw [← h14, ← h15] at hacc
   rw [← h14] at hva
-  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := RdOK.of_wr hacc.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := hacc.2.1
   obtain ⟨hlenr, htagr, hfor, hr32⟩ := lnodeI hok hvr
   replace htagr : fld (hdrAt img.us s.regs.rbp.toBitVec.toNat) 0 8 = 18 := htagr
   replace hfor : u64At img.us (s.regs.rbp.toBitVec.toNat + 2) = pack x1 y1 := hfor
@@ -176,8 +181,8 @@ theorem r_rest_rm {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
   have hXr := tagXu (us := img.us) (j := s.regs.rbp.toBitVec.toNat) htagr
   have m16 := ConLecheX86.Prove.Lvl.Zeroness.tagNe hXr 16; have m17 := ConLecheX86.Prove.Lvl.Zeroness.tagNe hXr 17; have m19 := ConLecheX86.Prove.Lvl.Zeroness.tagNe hXr 19
   have m20 := ConLecheX86.Prove.Lvl.Zeroness.tagNe hXr 20
-  have hcs : cSlack = 1048576 := rfl
-  have hlo' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hcs ▸ hlim
+  have hcs : cSlack = 331776 := rfl
+  have hlo' : x.lo.toNat + 331776 ≤ x.lim.toNat := hcs ▸ hlim
   have hsN : s.regs.rsp.toBitVec.toNat + 88 = t.regs.rsp.toBitVec.toNat := by
     have h8 := hsa.2.1
     have hl2 := hlimt
@@ -203,6 +208,10 @@ theorem r_rest_rm {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
     rw [rest_zm _ _ _ _ x1 y1] at hM
     simp only [CM, LCells, StoreCells2]
     rw [← h14, ← h15]
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := img.us) (by xent) hrB (fun hU => ?_)
+    obtain ⟨rl0, al0⟩ := hU.tag s.regs.rbx.toBitVec (by omega)
+    obtain ⟨rr0, ar0⟩ := hU.tag s.regs.rbp.toBitVec (by omega)
+    obtain ⟨rr2, ar2⟩ := hU.unit s.regs.rbp.toBitVec 8 2 rfl (by omega)
     xrun hk
   rotate_left
   focus
@@ -215,6 +224,10 @@ theorem r_rest_rm {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
     rw [rest_pm _ _ _ _ p x1 y1] at hM
     simp only [CM, LCells, StoreCells2]
     rw [← h14, ← h15]
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := img.us) (by xent) hrB (fun hU => ?_)
+    obtain ⟨rl0, al0⟩ := hU.tag s.regs.rbx.toBitVec (by omega)
+    obtain ⟨rr0, ar0⟩ := hU.tag s.regs.rbp.toBitVec (by omega)
+    obtain ⟨rr2, ar2⟩ := hU.unit s.regs.rbp.toBitVec 8 2 rfl (by omega)
     xrun hk
   all_goals
     refine wpS_callL (F := ?F) X86WP.tgt_label hrec ⟨σ, img, vi, x.lo, x.lim⟩ ?hmem hok hvok hls hlim ?hneed
@@ -246,7 +259,7 @@ theorem r_rest_rm {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
       have hst1 : St x t σ1 img1 vi1 := ⟨hPt, by rw [← h14, ← h15]; exact hacc1⟩
       have hM1 := hM
       rw [rm_bind_ok hrun] at hM1
-      have hrB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := RdOK.of_wr hacc1.2.1
+      have hrB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := hacc1.2.1
       obtain ⟨hlen1, -, hfo1, -⟩ := lnodeI hP1.imgOK (hP1.ext.viewL? hvr)
       replace hfo1 : u64At img1.us (s.regs.rbp.toBitVec.toNat + 2) = pack x1 y1 := hfo1
       have hj1 : s.regs.rbp.toBitVec.toNat < img1.us.length := by omega

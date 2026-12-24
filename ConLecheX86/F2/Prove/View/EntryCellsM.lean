@@ -15,8 +15,8 @@ open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env Co
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (at' nb cellsAt zeroAreas getD_replicate' at'_toNat hotLimit_lt)
 open ConLecheX86.F2.Prove.F0.LayoutMap
-open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgT1M lgT2M limOf limOf_eq_hotLimit wr_tabM wr_areaM)
-open ConLecheX86.Prove.F0.LayoutM (lgPairM lgSideM)
+open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgPairM lgT1M lgT2M limOf limOf_eq_hotLimit wr_tabM wr_areaM)
+open ConLecheX86.Prove.F0.LayoutM (lgSideM)
 open ConLecheX86.F2.Prove.View (sideEntry keptZeroOffs sideCells_entry)
 
 namespace ConLecheX86.F2.Prove.View.EntryCellsM
@@ -35,7 +35,8 @@ def keptEntry (M : LMap) (W : BitVec 64) (lgx lgp lgs lg1 lg2 : Nat) (bt bf : Bi
       rbase := at' W M.xrec
       top := 1
       recs := List.replicate (4 * M.cXrec) 0
-      rlim := M.cXrec }
+      rlim := M.cXrec
+      ord := true }
   p := { base := at' W M.pair, lg := lgp, ws := List.replicate (4 * 2 ^ lgp) 0 }
   rule := { base := at' W M.rulet, lg := lgs, ws := List.replicate (2 * 2 ^ lgs) 0 }
   leqv := { base := at' W M.leqv, lg := lgs, ws := List.replicate (2 * 2 ^ lgs) 0 }
@@ -54,7 +55,7 @@ def keptEntry (M : LMap) (W : BitVec 64) (lgx lgp lgs lg1 lg2 : Nat) (bt bf : Bi
   l := l
   lbvB := li.base
   lbv := li.ws
-  t1m := sideEntry (at' W M.t1m) lg1
+  t1m := t1Entry (at' W M.t1m) (at' W (M.arena - T1B_BYTES)) lg1
   t2m := sideEntry (at' W M.t2m) lg2
   irK48 := 0
   mem := mi
@@ -72,8 +73,8 @@ omit [XHost] in
 def keptWords (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) :=
   [(S_XMAP_BASE, at' W M.xmap), (S_XMAP_MASK, nb ((2 ^ lgXM M inl - 1) * 2 ^ EL_LG_GEN)),
    (S_XMAP_SHIFT, nb (EL_SH_GEN - lgXM M inl)), (S_XMAP_LIMIT, nb (2 ^ lgXM M inl / 2)),
-   (S_PAIR_BASE, at' W M.pair), (S_PAIR_MASK, nb ((2 ^ lgPairM M.toLMap inl - 1) * 2 ^ EL_LG_PAIR)),
-   (S_PAIR_SHIFT, nb (EL_SH_PAIR - lgPairM M.toLMap inl)),
+   (S_PAIR_BASE, at' W M.pair), (S_PAIR_MASK, nb ((2 ^ lgPairM M inl - 1) * 2 ^ EL_LG_PAIR)),
+   (S_PAIR_SHIFT, nb (EL_SH_PAIR - lgPairM M inl)),
    (S_RULET_MASK, nb ((2 ^ lgSideM M.toLMap inl - 1) * 2 ^ EL_LG_SIDE)),
    (S_RULET_SHIFT, nb (EL_SH_SIDE - lgSideM M.toLMap inl)),
    (S_LEQV_MASK, nb ((2 ^ lgSideM M.toLMap inl - 1) * 2 ^ EL_LG_SIDE)),
@@ -94,7 +95,7 @@ def entryJunk (M : LMap) (S : BitVec 64) (inl : Nat) : SepProp :=
   ConLecheX86.Prove.View.areaTail S M.rulet (16 * 2 ^ M.sideMaxLog) (2 * 2 ^ lgSideM M.toLMap inl) ∗
     ConLecheX86.Prove.View.areaTail S M.leqv (16 * 2 ^ M.sideMaxLog) (2 * 2 ^ lgSideM M.toLMap inl) ∗
     ConLecheX86.Prove.View.areaTail S M.walk (C_WALK_KINDS * C_WALK_BYTES) ConLecheX86.Prove.Walk.aWords ∗
-    ConLecheX86.Prove.View.areaTail S M.pair (32 * 2 ^ M.pairMaxLog) (4 * 2 ^ lgPairM M.toLMap inl) ∗
+    ConLecheX86.Prove.View.areaTail S M.pair (32 * 2 ^ M.pairMaxLog) (4 * 2 ^ lgPairM M inl) ∗
     ConLecheX86.Prove.View.areaTail S M.xrec (2 ^ XR_SHIFT * M.cXrec) (4 * M.cXrec) ∗
     ConLecheX86.Prove.View.areaTail S M.xmap (8 * 2 ^ M.xmapMaxLog) (2 ^ lgXM M inl) ∗
     ((S + BitVec.ofNat 64 S_IR_ONE + 4#64) ↦₃₂ (0#32 : BitVec 32))
@@ -108,7 +109,7 @@ theorem keptAccW_keptEntry (M : LMap) {W : BitVec 64} {L : Nat} (hW : WrOK W L) 
     (bt bf : BitVec 64) (lsp : List (BitVec 64)) (l : LImg) (hl : WrOK l.base (8 * l.ws.length))
     (li : ConLecheX86.Prove.F5.Read.LbvImg) (hli : li.acc S) (mi : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg)
     (hmi : ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc S mi) :
-    ConLecheX86.F2.Prove.View.WholeM.keptAccW M S W (keptEntry M W lgx lgp lgs lg1 lg2 bt bf lsp l li mi) := by
+    ConLecheX86.F2.Prove.View.WholeM.keptAccW M S (at' W M.arena) (keptEntry M W lgx lgp lgs lg1 lg2 bt bf lsp l li mi) := by
   have hin := hM.ok.inside
   have h32 : (2 : Nat) ^ XR_SHIFT = 32 := rfl
   have hxm : M.xmap + 8 * 2 ^ M.xmapMaxLog ≤ M.endB := hin (M.xmap, 8 * 2 ^ M.xmapMaxLog) (by simp [areas, fixedAreas])
@@ -154,8 +155,20 @@ theorem keptAccW_keptEntry (M : LMap) {W : BitVec 64} {L : Nat} (hW : WrOK W L) 
   · rw [hS, ConLecheX86.Prove.View.WholeM.limbW]
     exact wr_areaM hW hM M.limb M.cLimb (by omega)
   · rw [hS]; omega
-  · show WrOK (at' W M.t1m) (8 * 2 ^ lg1)
-    exact wr_tabM hW hM M.t1m 8 lg1 M.t1mMaxLog h1 (by omega)
+  · have hbA : M.arena - T1B_BYTES + T1B_BYTES ≤ M.endB := hin (M.arena - T1B_BYTES, T1B_BYTES) (by simp [areas, fixedAreas])
+    have ha : T1B_BYTES ≤ M.arena := by
+      rcases hM with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
+      · decide
+      · show T1B_BYTES ≤ W_ARENA_SM
+        decide
+    refine ⟨?_, ?_, ?_⟩
+    · show WrOK (at' W M.t1m) (8 * 2 ^ lg1)
+      exact wr_tabM hW hM M.t1m 8 lg1 M.t1mMaxLog h1 (by omega)
+    · show W + BitVec.ofNat 64 (M.arena - T1B_BYTES) = W + BitVec.ofNat 64 M.arena - 268435456#64
+      obtain ⟨n, hn⟩ : ∃ n, M.arena = n + T1B_BYTES := ⟨M.arena - T1B_BYTES, by omega⟩
+      rw [hn, Nat.add_sub_cancel, BitVec.ofNat_add, ← BitVec.add_assoc]
+      exact (BitVec.add_sub_cancel _ _).symm
+    · exact wr_areaM hW hM (M.arena - T1B_BYTES) (4 * bitWords) hbA
   · show WrOK (at' W M.t2m) (8 * 2 ^ lg2)
     exact wr_tabM hW hM M.t2m 8 lg2 M.t2mMaxLog h2 (by omega)
 
@@ -181,10 +194,11 @@ theorem keptEntryW_keptEntry (M : LMap) (W : BitVec 64) (σ : RState) (bt bf : B
     (hxre : ∃ m, M.cXrec = 2 * m)
     (hrwrap : (at' W M.rulet).toNat + 8 * (2 * 2 ^ σ.sideLog) < 2 ^ 64)
     (hqwrap : (at' W M.leqv).toNat + 8 * (2 * 2 ^ σ.sideLog) < 2 ^ 64)
-    {L2 : Lim2} {lg1 lg2 : Nat} (hlg1 : 3 ≤ lg1 ∧ lg1 ≤ 31) (hlg2 : 3 ≤ lg2 ∧ lg2 ≤ 31)
+    {L2 : Lim2} {lg1 lg2 : Nat} (hlg1 : 4 ≤ lg1 ∧ lg1 ≤ 31) (hlg2 : 4 ≤ lg2 ∧ lg2 ≤ 31)
     (hlim1 : limOf lg1 = L2.t1) (hlim2 : limOf lg2 = L2.t2)
     (hal1 : (at' W M.t1m).toNat % 8 = 0) (hal2 : (at' W M.t2m).toNat % 8 = 0)
-    (hw1 : (at' W M.t1m).toNat + 8 * 2 ^ lg1 < 2 ^ 64) (hw2 : (at' W M.t2m).toNat + 8 * 2 ^ lg2 < 2 ^ 64) :
+    (hw1 : (at' W M.t1m).toNat + 8 * 2 ^ lg1 < 2 ^ 64) (hw2 : (at' W M.t2m).toNat + 8 * 2 ^ lg2 < 2 ^ 64)
+    (hhr : ConLecheX86.F2.Prove.Kept.PairHome.HRel mi.fr.home ∅) (hhn : mi.fr.home.num = 1) :
     ConLecheX86.F2.Prove.ViewM.KeptEntryW M L2 σ
       (keptEntry M W σ.xLog σ.pairLog σ.sideLog lg1 lg2 bt bf lsp l li mi) where
   xlg := rfl
@@ -210,6 +224,7 @@ theorem keptEntryW_keptEntry (M : LMap) (W : BitVec 64) (σ : RState) (bt bf : B
   xrecLim := rfl
   xmwrap := by simpa only [keptEntry, List.length_replicate] using hxm
   xrwrap := by simpa only [keptEntry, List.length_replicate] using hxr
+  xsh := rfl
   pLen := by simp only [keptEntry, PairImg.n, List.length_replicate]
   pwrap := by simpa only [keptEntry, List.length_replicate] using hp
   rLen := by simp only [keptEntry, List.length_replicate]
@@ -224,13 +239,13 @@ theorem keptEntryW_keptEntry (M : LMap) (W : BitVec 64) (σ : RState) (bt bf : B
   lbvFit := hbf
   lbv0 := hb0
   t1count := rfl
-  t1slots := fun i => by simp only [keptEntry, sideEntry, getD_replicate']; split <;> rfl
-  t1len := by simp only [keptEntry, sideEntry, SideImg.n, List.length_replicate]
+  t1slots := fun i => by simp only [keptEntry, t1Entry, sideEntry, getD_replicate']; split <;> rfl
+  t1len := by simp only [keptEntry, t1Entry, sideEntry, SideImg.n, List.length_replicate]
   t1lg := hlg1
   t1limLt := by
     show limOf lg1 < 2 ^ lg1
     rw [limOf_eq_hotLimit]; exact hotLimit_lt _ (by omega)
-  t1wrap := by simpa only [keptEntry, sideEntry, List.length_replicate] using hw1
+  t1wrap := by simpa only [keptEntry, t1Entry, sideEntry, List.length_replicate] using hw1
   t1lim := hlim1
   t2count := rfl
   t2slots := fun i => by simp only [keptEntry, sideEntry, getD_replicate']; split <;> rfl
@@ -241,6 +256,11 @@ theorem keptEntryW_keptEntry (M : LMap) (W : BitVec 64) (σ : RState) (bt bf : B
     rw [limOf_eq_hotLimit]; exact hotLimit_lt _ (by omega)
   t2wrap := by simpa only [keptEntry, sideEntry, List.length_replicate] using hw2
   t2lim := hlim2
+  t1sh := rfl
+  t1bits := List.length_replicate
+  t2sh := rfl
+  homeRel := hhr
+  homeNum := hhn
   geom :=
     { align_xm := halxm
       align_xr := halxr
@@ -260,8 +280,8 @@ theorem keptEntryW_keptEntry (M : LMap) (W : BitVec 64) (σ : RState) (bt bf : B
       wrap_leqv := by simpa only [keptEntry, List.length_replicate] using hqwrap
       align_t1m := hal1
       align_t2m := hal2
-      lg_t1m := hlg1.1
-      lg_t2m := hlg2.1 }
+      lg_t1m := Nat.le_trans (by decide) hlg1.1
+      lg_t2m := Nat.le_trans (by decide) hlg2.1 }
 
 /-! ## From the pieces to `keptCellsW M` -/
 
@@ -269,7 +289,7 @@ omit [XHost] in
 set_option maxRecDepth 100000 in
 theorem keptCells_entry (M : LMap) {W S : BitVec 64} (hS : S = W) (inl : Nat) (bt bf B : BitVec 64)
     (lsp : List (BitVec 64)) (l : LImg) (hg : l.gen = 1) (li : ConLecheX86.Prove.F5.Read.LbvImg) (mi : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg)
-    (hx : lgXM M inl ≤ M.xmapMaxLog) (hp : lgPairM M.toLMap inl ≤ M.pairMaxLog)
+    (hx : lgXM M inl ≤ M.xmapMaxLog) (hp : lgPairM M inl ≤ M.pairMaxLog)
     (hs : lgSideM M.toLMap inl ≤ M.sideMaxLog) :
     (cellsAt S (keptWords M W inl) ∗ cellsAt S (keptZeroOffs.map (·, 0#64)) ∗
         zeroAreas W (keptAreas M) ∗ ConLecheX86.Prove.Nat.Node.BoolCells S bt bf ∗
@@ -278,21 +298,22 @@ theorem keptCells_entry (M : LMap) {W S : BitVec 64} (hS : S = W) (inl : Nat) (b
         ((S + 2152#64) ↦₆₄ BitVec.ofNat 64 M.cXrec) ∗ li.cells S ∗
         (at' W M.t2m ↦₆₄* List.replicate (2 ^ lgT2M M inl) 0) ∗
         (at' W M.t1m ↦₆₄* List.replicate (2 ^ lgT1M M inl) 0) ∗
+        X86WP.Heap.pointsToWords32 (at' W (M.arena - T1B_BYTES)) (List.replicate bitWords 0#32) ∗
         ConLecheX86.F2.Prove.Kept.MemoTable.tblAll S mi) ⊢
       ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B
-          (keptEntry M W (lgXM M inl) (lgPairM M.toLMap inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
+          (keptEntry M W (lgXM M inl) (lgPairM M inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
             bt bf lsp l li mi) ∗ anyHeap := by
   subst hS
   have h32 : (2 : Nat) ^ XR_SHIFT = 32 := rfl
   have hxp : 2 ^ lgXM M inl ≤ 2 ^ M.xmapMaxLog := Nat.pow_le_pow_right (by omega) hx
-  have hpp : 2 ^ lgPairM M.toLMap inl ≤ 2 ^ M.pairMaxLog := Nat.pow_le_pow_right (by omega) hp
+  have hpp : 2 ^ lgPairM M inl ≤ 2 ^ M.pairMaxLog := Nat.pow_le_pow_right (by omega) hp
   have hsp : 2 ^ lgSideM M.toLMap inl ≤ 2 ^ M.sideMaxLog := Nat.pow_le_pow_right (by omega) hs
   refine Entails.trans ?_ (sepConj_mono_right (entails_anyHeap (entryJunk M S inl)))
   simp only [keptAreas, zeroAreas, keptWords, keptZeroOffs, cellsAt, List.map_cons, List.map_nil,
     List.cons_append, List.nil_append, ConLecheX86.F2.Prove.F0.LayoutJoinM.sideWords,
     sepConj_emp, entryJunk, ConLecheX86.F2.Prove.View.WholeM.keptCellsW, ConLecheX86.F2.Prove.View.irTailW, XCells, PairCells, LitCell,
     DCells, keptEntry, LGCells, hg, ConLecheX86.F2.Prove.View.KeptW.lbvI, ConLecheX86.Prove.F5.Read.LbvImg.cells,
-    T1MCells, T2MCells, sideCells_entry,
+    t1Cells_entry, T2MCells, sideCells_entry,
     ConLecheX86.Prove.Nat.Node.LimbCells, ConLecheX86.Prove.Nat.Node.BoolCells, XImg.n]
   rw [ConLecheX86.Prove.View.area_split S M.rulet (16 * 2 ^ M.sideMaxLog) (2 * 2 ^ lgSideM M.toLMap inl)
       (by omega),
@@ -300,7 +321,7 @@ theorem keptCells_entry (M : LMap) {W S : BitVec 64} (hS : S = W) (inl : Nat) (b
       (by omega),
     ConLecheX86.Prove.View.area_split S M.walk (C_WALK_KINDS * C_WALK_BYTES) ConLecheX86.Prove.Walk.aWords
       (by simp only [C_WALK_KINDS, C_WALK_BYTES, ConLecheX86.Prove.Walk.aWords, ConLecheX86.Prove.Walk.kWords]; omega),
-    ConLecheX86.Prove.View.area_split S M.pair (32 * 2 ^ M.pairMaxLog) (4 * 2 ^ lgPairM M.toLMap inl) (by omega),
+    ConLecheX86.Prove.View.area_split S M.pair (32 * 2 ^ M.pairMaxLog) (4 * 2 ^ lgPairM M inl) (by omega),
     ConLecheX86.Prove.View.area_split S M.xrec (2 ^ XR_SHIFT * M.cXrec) (4 * M.cXrec) (by rw [h32]; omega),
     ConLecheX86.Prove.View.area_split S M.xmap (8 * 2 ^ M.xmapMaxLog) (2 ^ lgXM M inl) (by omega),
     ConLecheX86.Prove.View.zero64_split32 (S + BitVec.ofNat 64 S_IR_ONE)]
@@ -315,6 +336,7 @@ theorem keptCells_entry (M : LMap) {W S : BitVec 64} (hS : S = W) (inl : Nat) (b
     S_T2M_BASE, S_T2M_MASK, S_T2M_SHIFT, S_T2M_COUNT, S_T2M_LIMIT,
     S_T1M_BASE, S_T1M_MASK, S_T1M_SHIFT, S_T1M_COUNT, S_T1M_LIMIT,
     EL_LG_GEN, EL_SH_GEN, EL_SH_PAIR, EL_LG_SIDE, EL_SH_SIDE]
+  generalize X86WP.Heap.pointsToWords32 (S + BitVec.ofNat 64 (M.arena - T1B_BYTES)) (List.replicate bitWords 0#32) = Tb
   exact Entails.of_eq (by ac_rfl)
 
 end ConLecheX86.F2.Prove.View.EntryCellsM

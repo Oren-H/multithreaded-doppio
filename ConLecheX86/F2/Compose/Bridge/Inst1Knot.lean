@@ -6,9 +6,6 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.Walk.Inst1M
 import ConLecheX86.F2.Prove.Walk.Inst1N
 import ConLecheX86.F2.Prove.Walk.GoNBase
-import ConLecheX86.Prove.Walk.RangeM
-import ConLecheX86.Prove.Walk.LiftModel
-import ConLecheX86.M3a.Inst1
 import ConLecheX86.F2.Prove.F11.DreadCallees
 import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
@@ -101,9 +98,6 @@ abbrev irW (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) : SepProp :=
 
 /-! ## For the memo twin: `inst1_m`'s native contract gives `inst1NC`'s -/
 
-/-- **`Inst1M.inst1C` met gives `Inst1N.inst1NC` met** at the same reservation and label (`inst1NC` asks more of
-its arguments, `Inst1N.inst1NC_args_inst1C`, and is otherwise the same contract), so `inst1I_of_native` serves the
-memo `inst1_m` too. -/
 theorem inst1NC_meets_of_inst1C {V : Tables2} {dm dd d : Nat} {e : Int64}
     (h : (ConLecheX86.F2.Prove.Walk.Inst1M.inst1C V dm dd).Meets d e) :
     (ConLecheX86.F2.Prove.Walk.Inst1N.inst1NC V dm dd).Meets d e := by

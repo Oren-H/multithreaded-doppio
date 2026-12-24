@@ -1,4 +1,4 @@
-import ConLecheX86Text.Checker3C16
+import AsmRead
 
 open Kraken.X64
 

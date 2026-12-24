@@ -10,7 +10,6 @@ import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -135,6 +134,7 @@ import ConLecheX86.F2.Compose.FrPost.HalfMT
 import ConLecheX86.F2.Compose.ValuePrelude
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Prove.F1.PgViewC
+import ConLecheX86.F2.Compose.ValuePreludeText
 
 open Kraken.X64
 
@@ -173,13 +173,13 @@ theorem room_of_facts {room : ConLecheX86.Model.Parse.Room} (a : CallArgs) (hok 
           XT hoistV (Wof a) g.ids g.hi) ⊢ TIimc a ∗ anyHeap := by
   refine sepExists_elim fun g => pure_elim fun hg => ?_
   obtain ⟨hk, hh⟩ := PostFactsT.facts_keeps hg
-  have himg := PostFactsT.facts_imgOK hg
+  obtain ⟨_, himg⟩ := PostFactsT.facts_gap hg
   show _ ⊢ F2.Prove.F9.ClCheckCap.topRoom (mapAtOf a).M (Wof a)
     (F2.Prove.F9.ClCheck.ELM.B a) ∗ anyHeap
   rw [mapAtOf_M hok]
   rcases mapOf_is hok with ⟨hf, -⟩ | ⟨hs, hL, -⟩
   · exact KeptSmall.kept_full_of a hf g.ids g.hi
   · exact KeptSmall.kept_small a (Lof a) hs hL g.ids g.hi hk hh
-      himg.nm.len himg.lv.len himg.ex.len
+      himg.room.nm himg.room.lv himg.room.ex himg.masks.len.1 (ConLecheX86.F2.Compose.Bridge.FrPreIdsM.places0 (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM_ok _ _) (Wof a)) (PostFactsT.facts_idAcc hg).off
 
 end ConLecheX86.F2.Compose.Supply.PartHpostT

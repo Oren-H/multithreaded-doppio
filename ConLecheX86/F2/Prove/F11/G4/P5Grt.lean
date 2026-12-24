@@ -85,7 +85,7 @@ def CpRegs (nd : Nat) (a : IArgs T GrtA) (t s : MachineData) (g : CG T) : Prop :
     t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
     (∃ σ1 σ2 : RState, (@targetMajorAtF2 RState T.I a.a.g.cls a.a.c) a.σ = .ok (g.M, σ1) ∧
       (@ConLecheX86.F2.Prove.F11.G4.P2.majorAfter RState T.I a.a.g g.M a.a.c a.a.g.pre.length) σ1 = .ok (some (g.ifs, g.maj), σ2) ∧
-      (@internEF2 RState T.I (.fvar (a.a.g.pre.length + g.ifs.length) g.maj)) σ2 = .ok (g.tf, g.σ)) ∧
+      (@internFVarEF2 RState T.I (a.a.g.pre.length + g.ifs.length) g.maj) σ2 = .ok (g.tf, g.σ)) ∧
     a.a.g.cls[a.a.c]? = some g.M ∧ TmOK g.M g.tm ∧ g.ifs.length = g.M.nIdx ∧
     ((X86WP.Heap.pointsToWords32 g.L (P1.u32l g.ifs) ∗ g.J) ⊢ memRegion a.rt (g.bs.toNat - a.rt.toNat)) ∧
     GOK a.a.g a.a.q.gw ∧ RdOK a.a.G 64 ∧ RdOK (gPre a.a.q.gw) (4 * a.a.g.pre.length) ∧
@@ -336,7 +336,7 @@ theorem r_cp2 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T GrtA) (R 
     exact htm.nidx
   simp only [cpMem]
   rw [hwl, ← hrbp, ← h13]
-  xrun hk
+  xstep 4
   case ht =>
     rename_i heq
     have hjn : g.j = g.ifs.length := by rw [← hrcx, heq, hni]
@@ -368,7 +368,7 @@ theorem r_cp2 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T GrtA) (R 
     have hidxA : (BitVec.setWidth 64 ((P1.u32l g.ifs).getD s.regs.rcx.toBitVec.toNat 0#32)).toNat = hh := by
       rw [hvj, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hl32, Nat.mod_eq_of_lt (by omega)]
     have hrB : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
-    have hrA : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [hrB]; exact RdOK.of_wr hka.1.2.1
+    have hrA : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [hrB]; exact hka.1.2.1
     have hb := g.bs.isLt
     have hea : s.regs.r8.toBitVec + s.regs.rcx.toBitVec * 4#64 =
         g.bs + BitVec.ofNat 64 (4 * (a.a.g.pre.length + g.j)) := by

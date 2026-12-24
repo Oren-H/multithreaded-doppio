@@ -1,4 +1,6 @@
-import ConLecheX86.Hand.Prove.F7.WcFast
+import ConLecheX86.Hand.Prove.F7.WcFaMem
+import ConLecheX86.Hand.Prove.F7.WcFaNp
+import ConLecheX86.F2.Prove.F7.WcR3Aux
 import ConLecheX86.F2.Prove.F7.WcLoopAux
 
 open Kraken.X64
@@ -28,8 +30,8 @@ set_option maxHeartbeats 4000000 in
 /-- **From `whnf_core__slow_proj`**: `i` (in `rdi`) a projection; below the limit word a give-up; else the frame,
 with `d` from `rdx`, and the cut at the projection arm `whnf_core__proj`. -/
 theorem slow_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k) {N : Needs}
-    (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp W K L N) (f : Nat)
-    (hbelow : KnotBelow (KView.withEnv W) K (f + 1)) (y : KArgs (KView.withEnv W) HFD) (R : SepProp) (ra : Int64)
+    (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp W K L N) (hr4 : L.r = 4) {y : KArgs (KView.withEnv W) HFD} (hfull : y.a.f = false) (f : Nat)
+    (hbelow : KnotBelow (KView.withEnv W) K (f + 1)) (R : SepProp) (ra : Int64)
     (t : MachineData) (hd : y.a.d < 2 ^ 64)
     (hS14 : t.regs.r14.toBitVec = y.S) (hB15 : t.regs.r15.toBitVec = y.B)
     (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (harea : StackArea y.lo t.regs.rsp.toBitVec)
@@ -93,15 +95,18 @@ theorem slow_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code
     · rw [ConLecheX86.Prove.F7.WhnfCore.pk_nil, hfbN]; omega
     · rw [ConLecheX86.Prove.F7.WhnfCore.pk_nil, hfbN]; omega
     · show (K y.fe (f + 1) y.e).whnfCore y.a.f y.a.d y.a.i y.σ = _
-      rw [H.hKC, ConLecheX86.Prove.F7.WhnfCore.fuel_succ]
+      rw [H.hKC, start_at hr4 hvc (.inl hfull), ConLecheX86.Prove.F7.WhnfCore.fuel_succ]
   · show ∃ _, _
     have e104 : t.regs.rsp.toBitVec - 104#64 = (t.regs.rsp.toBitVec - 120#64) + 16#64 := by bv_omega
     have e112 : t.regs.rsp.toBitVec - 112#64 = (t.regs.rsp.toBitVec - 120#64) + 8#64 := by bv_omega
-    rw [e104, e112, ConLecheX86.Prove.F7.WhnfCore.EntryAux.locs_eq] at hm
+    have e40 : t.regs.rsp.toBitVec - 40#64 = (t.regs.rsp.toBitVec - 120#64) + 80#64 := by bv_omega
+    rw [e104, e112, e40, ConLecheX86.Hand.Prove.F7.WcFaNp.locs64] at hm
     simp only [sepExists_sepConj_left, sepExists_sepConj_right] at hm
     obtain ⟨l, hl⟩ := ConLecheX86.Prove.F7.WhnfCore.R1Aux.sat_sepExists.1 hm
     refine ⟨l, SepProp.Satisfies.mono ?_ hl⟩
-    simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, ConLecheX86.Prove.F7.WhnfCore.Saved,
+    rw [hr4]
+    refine Entails.trans ?_ (SepProp.sepConj_mono_left (ConLecheX86.Hand.Prove.F7.WcFaNp.fr_start _ _ _ _ _))
+    simp only [ConLecheX86.F2.Prove.F7.WhnfCore.Fr, ConLecheX86.Prove.F7.WhnfCore.Saved,
       ConLecheX86.Prove.F7.WhnfCore.PendAt, ConLecheX86.Prove.F7.WhnfCore.pk_nil, ConLecheX86.Prove.F7.KnotWords,
       ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, SepProp.emp_sepConj, SepProp.sepConj_emp]
     rw [ConLecheX86.F2.Prove.F7.Whnf.KCells_eq_at _ _ hB15, hfbt, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1,
@@ -116,7 +121,7 @@ set_option maxHeartbeats 4000000 in
 word a give-up; else the frame, with `d` from `rdx`, and the loop head's dispatch at `whnf_core__loop_t`: the cut
 at the let arm `whnf_core__let`, or a give-up at `cl_decline`. -/
 theorem slow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k) {N : Needs}
-    (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp W K L N) (f : Nat)
+    (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp W K L N) (hr4 : L.r = 4) (f : Nat)
     (hbelow : KnotBelow (KView.withEnv W) K (f + 1)) (y : KArgs (KView.withEnv W) HFD) (R : SepProp) (ra : Int64)
     (t : MachineData) (hd : y.a.d < 2 ^ 64)
     (hS14 : t.regs.r14.toBitVec = y.S) (hB15 : t.regs.r15.toBitVec = y.B)
@@ -157,7 +162,7 @@ theorem slow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k) {
   have h56 : y.S + 56#64 = t.regs.r14.toBitVec + 56#64 := by rw [hS14]
   have h64 : y.S + 64#64 = t.regs.r14.toBitVec + 64#64 := by rw [hS14]
   have hSw : WrOK t.regs.r14.toBitVec 4096 := by rw [hS14]; exact hacc.1.1
-  have hBw : WrOK t.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [hB15]; exact hacc.1.2.1
+  have hBw : RdOK t.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [hB15]; exact hacc.1.2.1
   refine ConLecheX86.Prove.F7.WhnfCore.R3Aux.wpS_subst
     { s with regs := { s.regs with rsp := t.regs.rsp, r14 := t.regs.r14, r15 := t.regs.r15 } }
     (by rw [← hsp, ← hsaved.2.2.2.2.1, ← hsaved.2.2.2.2.2]) ?_
@@ -200,15 +205,18 @@ theorem slow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k) {
       · rw [ConLecheX86.Prove.F7.WhnfCore.pk_nil, hfbN]; omega
       · rw [ConLecheX86.Prove.F7.WhnfCore.pk_nil, hfbN]; omega
       · show (K y.fe (f + 1) y.e).whnfCore y.a.f y.a.d y.a.i y.σ = _
-        rw [H.hKC, ConLecheX86.Prove.F7.WhnfCore.fuel_succ]
+        rw [H.hKC, start_at hr4 hv (.inr rfl), ConLecheX86.Prove.F7.WhnfCore.fuel_succ]
     · show ∃ _, _
       have e104 : t.regs.rsp.toBitVec - 104#64 = (t.regs.rsp.toBitVec - 120#64) + 16#64 := by bv_omega
       have e112 : t.regs.rsp.toBitVec - 112#64 = (t.regs.rsp.toBitVec - 120#64) + 8#64 := by bv_omega
-      rw [e104, e112, ConLecheX86.Prove.F7.WhnfCore.EntryAux.locs_eq] at hm
+      have e40 : t.regs.rsp.toBitVec - 40#64 = (t.regs.rsp.toBitVec - 120#64) + 80#64 := by bv_omega
+      rw [e104, e112, e40, ConLecheX86.Hand.Prove.F7.WcFaNp.locs64] at hm
       simp only [sepExists_sepConj_left, sepExists_sepConj_right] at hm
       obtain ⟨l, hl⟩ := ConLecheX86.Prove.F7.WhnfCore.R1Aux.sat_sepExists.1 hm
       refine ⟨l, SepProp.Satisfies.mono ?_ hl⟩
-      simp only [ConLecheX86.F2.Prove.F7.KAt, ConLecheX86.Prove.F7.WhnfCore.Fr,
+      rw [hr4]
+      refine Entails.trans ?_ (SepProp.sepConj_mono_left (ConLecheX86.Hand.Prove.F7.WcFaNp.fr_start _ _ _ _ _))
+      simp only [ConLecheX86.F2.Prove.F7.KAt, ConLecheX86.F2.Prove.F7.WhnfCore.Fr,
         ConLecheX86.Prove.F7.WhnfCore.Saved, ConLecheX86.Prove.F7.WhnfCore.PendAt,
         ConLecheX86.Prove.F7.WhnfCore.pk_nil, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell,
         ConLecheX86.Prove.F7.FuelCell, SepProp.emp_sepConj, SepProp.sepConj_emp]

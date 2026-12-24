@@ -18,6 +18,8 @@ def isBVEq (t : Expr) : MetaM Bool := do
   let n ← instantiateMVars (α.getArg! 0)
   return n.nat? == some 64 || n.rawNatLit? == some 64
 
+/-- The narrow rule of `xrunHN`: an equation of 64-bit vectors whose right side is a sum or a difference and whose
+left side is not a list read at a numeral. -/
 def isBVEqN (t : Expr) : MetaM Bool := do
   unless ← isBVEq t do return false
   let t := (← instantiateMVars t).consumeMData
@@ -69,10 +71,15 @@ them hidden, xrun's prune cannot see `h0 : rax = 0` against a `jnz` test and lea
 elab "bv_pruneK" : tactic => do
   let g ← getMainGoal
   let saved ← saveState
+  let made := (← getThe Core.State).nextMacroScope
+  let namesBack : TacticM Unit := modifyThe Core.State fun s => { s with nextMacroScope := made }
   let closed ← tryCatchRuntimeEx
     (withTheReader Core.Context (fun c => { c with maxHeartbeats := pruneBudgetK * 1000 })
-      (Core.withCurrHeartbeats (X86WP.Loop.Tac.prune g)))
-    (fun _ => do saved.restore; pure false)
+      (Core.withCurrHeartbeats do
+        match ← X86WP.Loop.Tac.pruneOld g with
+        | some r => return r
+        | none => namesBack; X86WP.Loop.Tac.pruneStruct g))
+    (fun _ => do saved.restore; namesBack; pure false)
   if closed then
     setGoals []
 

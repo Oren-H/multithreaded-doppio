@@ -13,24 +13,29 @@ pm_put__store:
     movq %rsi, %r8
     shlq $32, %r8
     orq %rdi, %r8
-    movabsq $11400714819323198485, %rax
-    imulq %r8, %rax
-    movzbl 600(%r14), %ecx
-    shrq %cl, %rax
-    andq $-32, %rax
+    imulq $-1640531535, %r8, %rax
+    shrq $27, %rax
+    andq 592(%r14), %rax
     addq 896(%r14), %rax
     movzbl 1240(%r14), %ecx
     andl $1, %edx
     shll $8, %ecx
     orl %ecx, %edx
-    orq %r11, %rdx
+    orl %r11d, %edx
+    movl 3860(%r14), %ecx
+    cmpl %ecx, 28(%rax)
+    je pm_put__over
     movq 0(%rax), %r9
     movq 8(%rax), %r10
     movq %r9, 16(%rax)
     movq %r10, 24(%rax)
     movq %r8, 0(%rax)
-    movq %rdx, 8(%rax)
+    movl %edx, 8(%rax)
+    movl %ecx, 12(%rax)
     retq
+pm_put__over:
+    movq %rax, %r10
+    jmp pm_over
 pm_put__fresh:
     pushq %rdi
     pushq %rsi
@@ -60,10 +65,8 @@ pm_put__skip:
     popq %rdi
     cmpq $0, 536(%r14)
     je pm_put__ret
-    movl 528(%r14), %r11d
-    shlq $24, %r11
-    orq $2, %r11
-    shlq $8, %r11
+    movl $2, %r11d
+    shll $8, %r11d
     jmp pm_put__store
 pm_put__ret:
     retq

@@ -1,6 +1,7 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Supply.KnotC3
 import ConLecheX86.F2.Compose.Supply.KnotC3Maps
+import ConLecheX86.F2.Compose.Supply.HeadWhole
 import ConLecheX86.F2.Compose.Bridge.KeptTblB
 import ConLecheX86.F2.Compose.Bridge.KeptWcore
 import ConLecheX86.F2.Compose.Bridge.KeptWholeViewM
@@ -33,6 +34,7 @@ import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Hand.Compose.Bridge.WcT2
 import ConLecheX86.F2.Compose.Placed3.Part1
 import ConLecheX86.F2.Prove.F7.RnViewM
+import ConLecheX86.F2.Prove.F5.MkAppNKText
 
 open Kraken.X64
 
@@ -45,15 +47,15 @@ namespace ConLecheX86.F2.Compose.Supply.KnotC3Wc
 open ConLecheX86.Compose (HostOf)
 open ConLecheX86.Model
 
-abbrev RO : Program := ConLecheX86.Text.Version14.rodata
+abbrev RO : Program := ConLecheX86.Text.Version26.rodata
 
 /-- The room every callee of the five this file chooses gets. -/
 theorem room_ok : 65536 + 128 ≤ ConLecheX86.Prove.F7.cStackSlack := by
   unfold ConLecheX86.Prove.F7.cStackSlack; omega
 
 /-- **`whnf_core`'s callee bundle `WhnfCore.Hyp` at every map and views, at the knot that runs the head machine** (`headKnot`, its callees `C` and
-the comparison's body `dq` parameters), relative to `reduce_proj` (`hrp`), `iota_rec` (`hir`) and `wm_proj` (`hpl`) at the rank below. -/
-theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+the comparison's body `dq` parameters), relative to `reduce_proj` (`hrp`), `iota_rec` (`hir`), `wm_proj` (`hpl`) and `wm_core` at its second start (`hag`) at the rank below, and the room's laws (`hroom`). -/
+theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
     (C : EnvV → Bool → KnotH → ConLecheX86.Link.Head.WmFns) (dq : EnvV → Bool → KnotH → Nat → Handle → Handle → RM Bool)
     (hrp : ∃ nr : Nat, nr + 128 ≤ ConLecheX86.Prove.F7.cStackSlack ∧
@@ -69,10 +71,15 @@ theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Versio
     (hpl : ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
           (ConLecheX86.F2.Prove.Head.headKnot V.L2 C dq) (f + 1) →
         (ConLecheX86.F2.Prove.Head.wmProjC V.L2 (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
-          (ConLecheX86.F2.Prove.Head.headKnot V.L2 C dq) C 0 f f).Meets 0 (Kraken.Labels.label! "wm_proj")) :
+          (ConLecheX86.F2.Prove.Head.headKnot V.L2 C dq) C 0 f f).Meets 0 (Kraken.Labels.label! "wm_proj"))
+    (hroom : ConLecheX86.F2.Prove.Head.RoomOK (ConLecheX86.F2.Prove.View.WholeM.wholeStk M V.WL) C)
+    (hag : ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
+          (ConLecheX86.F2.Prove.Head.headKnot V.L2 C dq) (f + 1) →
+        (ConLecheX86.F2.Prove.Head.wmCore1C V.L2 (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
+          (ConLecheX86.F2.Prove.Head.headKnot V.L2 C dq) C (ConLecheX86.F2.Prove.View.WholeM.wholeStk M V.WL) 0 f f).Meets 0 (Kraken.Labels.label! "wm_core")) :
     ∃ N : ConLecheX86.Prove.F7.WhnfCore.Needs,
       ConLecheX86.F2.Prove.F7.WhnfCore.Hyp (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
-        (ConLecheX86.F2.Prove.Head.headKnot V.L2 C dq) ⟨V.L2, C⟩ N := by
+        (ConLecheX86.F2.Prove.Head.headKnot V.L2 C dq) ⟨V.L2, C, 4⟩ N := by
   obtain ⟨nr, hnr, hrpM⟩ := hrp
   obtain ⟨ni, hni, hirM⟩ := hir
   obtain ⟨_, p_wg⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_kr_wcore_get
@@ -95,7 +102,14 @@ theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Versio
     RangeMap.instRevRangeK_of_rangeCM M V.WL
       (fun st0 i0 dd => ConLecheX86.F2.Compose.Supply.StepWalk.rangeM_wk p_ir p_app p_lam p_pi p_bv p_let p_prj
         p_ww i0 st0 dd)
-      65536 (by omega) ConLecheX86.F2.Compose.Supply.StepWalk.dm0_slack
+      65536 (by omega) ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack
+  have h_irc : (ConLecheX86.F2.Prove.F7.instRevRangeCK
+      (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) 65536).Meets 0
+      (Kraken.Labels.label! "inst_rev_range_c") :=
+    ConLecheX86.F2.Compose.Bridge.RangeKnotWM.instRevRangeCK_of_rangeShCM M V.WL
+      (fun st0 i0 g dd => ConLecheX86.F2.Compose.Supply.StepWalk.rangeShM_wk p_ir p_app p_lam p_pi p_bv p_let p_prj
+        p_ww i0 st0 g dd)
+      65536 (by omega) ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack
   refine ⟨{ ng := 65536, np := 65536, nm := 65536, nr := nr, ni := ni, nrr := 65536, n1 := 65536 }, ?_⟩
   exact
     { get := ConLecheX86.F2.Compose.Bridge.Kept.wgetK_of_meets
@@ -103,7 +117,7 @@ theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Versio
         (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL)
         (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL) (ng := 65536) (by omega)
         (ConLecheX86.F2.Compose.F8.f8_kr_wcore_get (ro := RO) ConLecheX86.F2.Compose.F8.kr_x_get_in3
-          ConLecheX86.F2.Compose.F8.lm_get_in3 p_wg)
+          ConLecheX86.F2.Compose.F8.lm_get_in3 ConLecheX86.F2.Compose.F8.kr_far_in3 p_wg)
       put := ConLecheX86.F2.Compose.Bridge.Kept.wputK_of_meets
         (W := ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
         (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL)
@@ -111,7 +125,7 @@ theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Versio
         (ConLecheX86.F2.Compose.Bridge.PutLawsWM.putLawsWithEnvM M V.WL) (np := 65536) (by omega)
         (ConLecheX86.F2.Compose.F8.f8_kr_wcore_put (ro := RO) ConLecheX86.F2.Compose.F8.res_walk_in3
           ConLecheX86.F2.Compose.F8.kr_fresh_in3 ConLecheX86.F2.Compose.F8.kr_x_put_in3
-          ConLecheX86.F2.Compose.F8.lm_put_in3 p_wp)
+          ConLecheX86.F2.Compose.F8.lm_put_in3 ConLecheX86.F2.Compose.F8.kr_far_in3 p_wp)
       mkn := ConLecheX86.F2.Prove.F5.MkAppNK.mkAppNK_of_native p_ma
         (W := ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) (nm := 65536) (dg := 0)
         ConLecheX86.Prove.Store.storeT2_keep (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 p_app)
@@ -119,8 +133,9 @@ theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Versio
       rp := hrpM
       ir := hirM
       irr := h_irr
+      irc := h_irc
       i1 := Inst1Map.inst1K_of_native_plainM hM V.WL (Inst1Map.declWords_wholeM M V.WL) (nd := 65536) (by omega)
-        ConLecheX86.F2.Compose.Supply.StepWalk.dm0_slack
+        ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack1
         (fun st0 vi0 dd => ConLecheX86.F2.Compose.Supply.StepWalk.inst1M_wk p_ir p_app p_lam p_pi p_bv p_let p_prj
           p_ww vi0 st0 dd)
       sl := ConLecheX86.F2.Prove.F5.Spine.spine_len_meets p_sl
@@ -135,12 +150,14 @@ theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Versio
       hn1 := room_ok
       hKC := fun fe f e c d i => ConLecheX86.F2.Prove.Head.head_wc_slot V.L2 C dq fe f e c d i
       pl := hpl
+      again := ⟨ConLecheX86.F2.Prove.View.WholeM.wholeStk M V.WL, hroom.no, hag⟩
       t2 := ConLecheX86.F2.Compose.Bridge.Kept.wcT2_of (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL)
-        (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL) }
+        (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL)
+      far := ConLecheX86.F2.Compose.F8.f8_far_t2m (ro := RO) ConLecheX86.F2.Compose.F8.kr_far_in3 }
 
 /-- **`whnf_core`'s callee bundle at every map and views, at the checker's knot**, relative to `reduce_proj`, `iota_rec` and `wm_proj` at the
 rank below. -/
-theorem whnfCoreHyp_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+theorem whnfCoreHyp_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (hrp : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, KnotC3.ReduceProjAt M V)
     (hir : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
@@ -150,5 +167,6 @@ theorem whnfCoreHyp_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Vers
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views) :
     KnotC3.WhnfCoreHypAt M V :=
   whnfCoreHypH M hM V ConLecheX86.F2.Prove.Head.wmF (ConLecheX86.F2.Prove.Head.dqF V.L2) (hrp M hM V) (hir M hM V) (hwp M hM V)
+    (ConLecheX86.F2.Prove.Head.roomOK _) (fun f hb => (HeadWhole.head_whole M hM V hb).2.2.2 f 0 (Nat.le_refl f))
 
 end ConLecheX86.F2.Compose.Supply.KnotC3Wc

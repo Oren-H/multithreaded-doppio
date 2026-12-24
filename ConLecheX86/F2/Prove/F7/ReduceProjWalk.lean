@@ -122,7 +122,7 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLecheX8
   have he'N : @LT.lt Nat _ e' (2 ^ 32) := he'32
   have hacc1 := hacc.of_geom hgeo
   have hRd : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hacc1.1.2.1
+    rw [h15]; exact hacc1.1.2.1
   obtain ⟨-, hfl, -, hspan, -⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv
   have hdx' : s.regs.r9.toBitVec.toNat + 3 ≤ x1.img.us.length := by omega
   have hpk : x1.img.us.getD (cur + 1) 0 = BitVec.ofNat 32 f ∧ x1.img.us.getD (cur + 2) 0 = BitVec.ofNat 32 a := hfl
@@ -209,7 +209,7 @@ theorem r_hit {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLecheX86
   have he'N : @LT.lt Nat _ g.e' (2 ^ 32) := he'32
   have hacc1 := hacc.of_geom hgeo
   have hRd : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hacc1.1.2.1
+    rw [h15]; exact hacc1.1.2.1
   have henv : EnvRep g.σ1.store x.fe g.x1.img g.x1.env := hrep.2.2.1.1
   have heacc : EnvAcc g.x1.env := hacc1.2.2.1
   have hp2' : g.p + 2 ≤ g.x1.env.ews.length := hp2
@@ -220,7 +220,7 @@ theorem r_hit {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLecheX86
       (s.regs.rdi.toBitVec ↦₃₂ (g.x1.env.ews.getD g.p 0).extractLsb' 0 32) ∗
         (((s.regs.rdi.toBitVec + 4#64) ↦₃₂ (g.x1.env.ews.getD g.p 0).extractLsb' 32 32) ∗
           (((s.regs.rdi.toBitVec + 8#64) ↦₆₄ g.x1.env.ews.getD (g.p + 1) 0) ∗ Rest)) := fun _ => hR
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsr := s.regs.rsp.toBitVec.isLt
   obtain ⟨htag, hfl, hone, hspan, h32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv

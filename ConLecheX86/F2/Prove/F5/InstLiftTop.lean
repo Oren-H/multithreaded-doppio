@@ -1,8 +1,6 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.InstLiftGoC
 import ConLecheX86.F2.Prove.F5.InstLiftCode
 import ConLecheX86.F2.Prove.Walk.LiftGoFacts
-import ConLecheX86.F2.Prove.Walk.Wrap
 import X86WP.Loop.Tactic
 import X86WP.Mech.Conseq
 import ConLecheX86.F2.Prove.F5.InstLiftC
@@ -516,11 +514,5 @@ theorem instLift_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.Ins
       | .begun g ws => r_begun hgo hk x R ra t g ws) .entry rfl
       ⟨rfl, hdf, hargs, hacc, hstk, hrS, hal, hdd⟩ hmem
   · exact Contract.Meets.of_large hdd _
-
-theorem instLift_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.inst_lift k) {V : Tables2} {m dd : Nat}
-    (hgo : (instLiftGoC V m dd).Meets dd (Kraken.Labels.label! "inst_lift_go"))
-    (hwrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
-    (instLiftC V m dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift") :=
-  instLift_meets_code (ConLecheX86.F2.Prove.F5.InstLiftCode.top_infix hk) hgo hwrap
 
 end ConLecheX86.F2.Prove.F5.InstLift

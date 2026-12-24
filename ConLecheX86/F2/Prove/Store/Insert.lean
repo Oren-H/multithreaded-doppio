@@ -74,7 +74,8 @@ theorem StoreImgOK2.addNode_other {img img' : StoreImg2} (hok : StoreImgOK2 st i
     (happ : keyApp v = none) (hlam : keyLam v = none) (hpi : keyPi v = none)
     (htapp : img'.tapp = img.tapp) (htlam : img'.tlam = img.tlam) (htpi : img'.tpi = img.tpi)
     (hlen : img'.us.length = img.us.length) (hag : ∀ j, j < st.top → img'.us.getD j 0 = img.us.getD j 0)
-    (hpad : st.top < placeU st.top v → img'.us.getD st.top 0 = 0) :
+    (hpad : st.top < placeU st.top v → img'.us.getD st.top 0 = 0)
+    (hkeep : img'.fl = img.fl ∧ img'.old = img.old := by exact ⟨rfl, rfl⟩) :
     StoreImgOK2 (ConLecheX86.Link.addNode2 st v) img' := by
   have hwf := hok.wf
   have hX := ConLecheX86.Link.addNode2_ext hwf v
@@ -88,10 +89,10 @@ theorem StoreImgOK2.addNode_other {img img' : StoreImg2} (hok : StoreImgOK2 st i
     · obtain rfl := Option.some.inj hw
       exact Or.inr hkf
     · exact Or.inl hw
-  refine ⟨ConLecheX86.Link.addNode2_WF2 hok.wf2 hk hidx hfits hroom, harena, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨ConLecheX86.Link.addNode2_WF2 hok.wf2 hk hidx hfits hroom, harena, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [htop]; rfl
   · rw [hlim]; exact hok.limit
-  · rw [htapp]; exact hok.tapp.add_other hold (hnew _ (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none happ))
+  · rw [htapp]; exact hok.tapp.add_other hold (hnew _ happ)
   · rw [htlam]; exact hok.tlam.add_other hold (hnew keyLam hlam)
   · rw [htpi]; exact hok.tpi.add_other hold (hnew keyPi hpi)
   · exact BehindOK.add hok.wf2 hok.behind (fun g => by
@@ -100,13 +101,20 @@ theorem StoreImgOK2.addNode_other {img img' : StoreImg2} (hok : StoreImgOK2 st i
       · rw [ite_eq_left h, ite_eq_left h.symm]
       · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]) rfl
       (by rw [hok.arena.len]; exact hroom) hlen hag hpad
+  · rw [hkeep.1, htop, ← hok.top]; exact Nat.le_trans hok.floor (Nat.le_trans (top_le_place _ _) (Nat.le_add_right _ _))
+  · rw [hkeep.1, hkeep.2]
+    exact hok.tie_made (p := placeU st.top v) (w := v) (fun g => by
+      rw [ConLecheX86.Link.addNode2_node?]
+      by_cases h : placeU st.top v = g
+      · rw [ite_eq_left h, ite_eq_left h.symm]
+      · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]) (by rw [hok.top]; exact top_le_place _ _)
 
 /-- `Grow2` for a miss that writes units at `top` and above only. -/
 theorem Grow2.of_above {img img' : StoreImg2} (hlen : img'.us.length = img.us.length)
     (hold : ∀ j, j < img.top → img'.us.getD j 0 = img.us.getD j 0) (htop : img.top ≤ img'.top)
     (htabs : img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg ∧ img'.tlam.base = img.tlam.base ∧
       img'.tlam.lg = img.tlam.lg ∧ img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg :=
-      by exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩) :
-    Grow2 img img' := ⟨hlen, hold, htop, htabs⟩
+      by exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩) (hkeep : img'.fl = img.fl ∧ img'.old = img.old := by exact ⟨rfl, rfl⟩) :
+    Grow2 img img' := ⟨hlen, hold, htop, htabs, hkeep⟩
 
 end ConLecheX86.Prove.Store

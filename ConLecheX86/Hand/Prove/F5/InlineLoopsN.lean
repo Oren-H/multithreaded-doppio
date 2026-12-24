@@ -70,8 +70,6 @@ variable [XHost]
 
 /-! ## The variant with the base in `r13` -/
 
-/-- The cut table: `InlineLoops.mkCuts` with the buffer at `A`, the base `r13 = A + 4 * (i0 + |cs|)` and the
-index `rbx = 0 - (|cs| - n)`. -/
 def mkCuts13 (L : String) (V : Tables2) (dg : Nat) (x : Args V) (f0 i0 : Nat) (A : BitVec 64)
     (ws : List (BitVec 32)) (F : SepProp) (t0 : MachineData) : Cuts MkCut where
   lab _ := L
@@ -114,7 +112,6 @@ def mkPost13 (L : String) (k : Nat) (V : Tables2) (dg : Nat) (x : Args V) (f0 : 
   (GiveUpAt t0 st.pc st.data ∧ SepProp.Satisfies (anyHeap ∗ F) st.data.dmem)
 
 set_option maxHeartbeats 4000000 in
-/-- **The region of the loop's cut** (`InlineLoops.mk_loop` for the index counting up to zero). -/
 theorem mk_loop13 {L : String} {k : Nat} (hk : XInfixAt (mkBlkN13 L) k) (V : Tables2) (hV : TablesKeep2 V)
     (dg : Nat) (hdg : dg + 8 < 2 ^ 64)
     (hmk : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets dg (Kraken.Labels.label! "st_mk_app"))

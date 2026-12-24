@@ -48,7 +48,7 @@ theorem absRangeW_decl {u : MemoPolicy} {st st' : Store} {e r : Handle} {d k c :
     by_cases h2 : absCut st d e
     · rw [ite_eq_left_of_eq_true _ _ (eq_true h2)] at hg; wcloseX hg
     · rw [ite_eq_right_of_eq_false _ _ (eq_false h2)] at hg
-      by_cases h3 : c < absLim
+      by_cases h3 : c < absLim ∧ d < 2 ^ 28 ∧ k < 2 ^ 28
       · rw [ite_eq_left_of_eq_true _ _ (eq_true h3)] at hg
         cases hgo : absRangeGo u d k e c { st := st } with
         | none => rw [hgo] at hg; exact nomatch hg
@@ -206,6 +206,8 @@ theorem kStateSame_hasLooseBVarInH (d w : Nat) (e : H) : KStateSame (hasLooseBVa
   · exact kStateSame_pure _
   · exact kStateSame_readS _
 
+theorem kExtKeep_guardFewH {α : Type} : KExtKeep (guardFewH : RM α) := by unfold guardFewH; exact kExtKeep_failE _
+
 theorem kExtKeep_projGuardFastH : ∀ (k j : Nat) (e : H), KExtKeep (projGuardFastH k j e)
   | 0, j, e => by
     unfold projGuardFastH
@@ -248,18 +250,17 @@ theorem kExtKeep_formerSortLoopH {K : KnotH} (hK : KnotKeepsX K) :
     refine kExtKeep_bind (hK.whnf d e) (fun w => ?_)
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_view w)) (fun v => ?_)
     split
-    · refine kExtKeep_bind (kExtKeep_Red_mkE _) (fun fv => ?_)
+    · refine kExtKeep_withOpen (fun fv => ?_)
       refine kExtKeep_bind (kExtKeep_Red_inst1 _ _ _) (fun b' => ?_)
       exact kExtKeep_formerSortLoopH hK (d + 1) n b'
     · exact kExtKeep_pure _
 
-theorem kExtKeep_checkGuardRowsH {K : KnotH} (hK : KnotKeepsX K) (guardSort : ConLeche.Level) :
-    ∀ (rows : List (Nat × H)), KExtKeep (checkGuardRowsH K guardSort rows) := by
+theorem kExtKeep_checkGuardRowsH {K : KnotH} (hK : KnotKeepsX K) (guardSort : ConLeche.Level) (d : Nat) :
+    ∀ (rows : List H), KExtKeep (checkGuardRowsH K guardSort d rows) := by
   intro rows
   induction rows with
   | nil => rw [checkGuardRowsH]; exact kExtKeep_pure _
-  | cons p rest ih =>
-    obtain ⟨d, dom⟩ := p
+  | cons dom rest ih =>
     rw [checkGuardRowsH]
     refine kExtKeep_bind (hK.inferIO d dom) (fun t => ?_)
     refine kExtKeep_bind (hK.whnf d t) (fun w => ?_)

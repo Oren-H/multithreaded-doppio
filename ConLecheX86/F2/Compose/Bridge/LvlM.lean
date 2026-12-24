@@ -229,7 +229,7 @@ theorem lvl_postOf (M : LMapF2) {L2 : Lim2} (L : WholeLaws L2) (K : LvlViewLink 
         hP.tgeom.1 hP.tgeom.2 (ConLecheX86.Hand.LlqReplay.isEquiv_above (ConLecheX86.Hand.LlqReplay.LvInv.of_lsRel hstore.wf
           (lsRel_of_keptOKW M y.fe y.x.img y.x.kept y.σ hkept)) hrun).2.ls
   ·
-    exact ⟨⟨hP.grow.len, hP.grow.top, hP.grow.tabs⟩,
+    exact ⟨⟨hP.grow.len, hP.grow.top, hP.grow.tabs, hP.grow.keep⟩,
       hP.tabs.1.2, rfl, rfl,
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hP.tgeom.1, hlen, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
         memSame_withLlq y.x.kept tab' ⟨vi'.2⟩ hlq⟩⟩
@@ -333,7 +333,7 @@ theorem lvlLs_postOf (M : LMapF2) {L2 : Lim2} (L : WholeLaws L2) (K : LvlViewLin
         hP.tgeom.1 hP.tgeom.2 (ConLecheX86.Hand.LvlAbove.isEquivLsHF2_above (ConLecheX86.Hand.LlqReplay.LvInv.of_lsRel hstore.wf
           (lsRel_of_keptOKW M y.fe y.x.img y.x.kept y.σ hkept)) hrun).2.ls
   ·
-    exact ⟨⟨hP.grow.len, hP.grow.top, hP.grow.tabs⟩,
+    exact ⟨⟨hP.grow.len, hP.grow.top, hP.grow.tabs, hP.grow.keep⟩,
       hP.tabs.1.2, rfl, rfl,
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hP.tgeom.1, hlen, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
         memSame_withLlq y.x.kept tab' ⟨vi'.2⟩ hlq⟩⟩

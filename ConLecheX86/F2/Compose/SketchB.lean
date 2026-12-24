@@ -1,7 +1,7 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.F2.Compose.SketchA
 import ConLecheX86.F2.Entries.InvariantH
 import X86WP.Mech.Conseq
+import ConLecheX86.Compose.Views
+import ConLecheX86.Prove.F11.G4Callees
 
 open Kraken.X64
 
@@ -13,14 +13,6 @@ open ConLecheX86.Prove.F9.ClCheck (Wof)
 open ConLecheX86.F2.Prove.F9.ClCheckCap (PartsCE)
 
 namespace ConLecheX86.F2.Compose.B
-
-abbrev C : Program := ConLecheX86.Text.Version14.code
-abbrev R : Program := ConLecheX86.Text.Version14.rodata
-
-/-- **The file of the two entries (`cl_parse`, `cl_fold`) is placed at every host of a checked call.** -/
-theorem tail_placed [XHost] [HostOf C R] : ∃ k, XInfixAt ConLecheX86.F2.Entries.tail k := by
-  obtain ⟨k, hk⟩ := ConLecheX86.Compose.HostOf.placed (code := C) (ro := R) ConLecheX86.F2.Compose.f2_cl_entry_infix
-  exact ⟨_, infix_tail_of_f2 hk⟩
 
 /-- **The parse's contract is monotone in the junction**. -/
 theorem goalParse_mono [XHost] {code ro : Program} {k0 k1 : Nat} {J J' : CallArgs → SepProp}

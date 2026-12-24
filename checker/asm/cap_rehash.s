@@ -7,19 +7,19 @@ cap_rehash:
     movq 128(%r14), %rdi
     movq 136(%r14), %rsi
     addq $4, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 192(%r14), %rdi
     movq 200(%r14), %rsi
     addq $4, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 256(%r14), %rdi
     movq 264(%r14), %rsi
     addq $4, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 320(%r14), %rdi
     movq 328(%r14), %rsi
     addq $8, %rsi
-    callq cap_zero_words
+    callq cap_zero_seen
     movq 160(%r14), %rax
     movq %rax, 152(%r14)
     movq 224(%r14), %rax
@@ -73,7 +73,7 @@ cap_rehash__natlit:
     movq 32(%r15,%rdi,4), %rsi
     leaq 10(%rsi,%rsi), %rsi
     leaq 6(%rdi), %rdx
-    jmp cap_rehash__var
+    jmp cap_rehash__vlen
 cap_rehash__const:
     movl 24(%r15,%rdi,4), %edx
     cmpq %r9, %rdx
@@ -157,7 +157,44 @@ cap_rehash__tstr:
     shrq $3, %rsi
     leaq 4(%rsi,%rsi), %rsi
     movq %rdi, %rdx
-    jmp cap_rehash__var
+cap_rehash__vlen:
+    cmpq $32, %rsi
+    jb cap_rehash__var
+cap_rehash__vlong:
+    leaq -8(%rdi,%rsi), %r11
+    movabsq $11400714819323198485, %r10
+    movzbl 0(%r15,%rdx,4), %eax
+    imulq %r10, %rax
+    xorq 8(%r15,%rdx,4), %rax
+    imulq %r10, %rax
+    addq $4, %rdx
+    movq %r10, %rcx
+    movq %r10, %r8
+    movq %r10, %r9
+cap_rehash__vhash4:
+    xorq (%r15,%rdx,4), %rax
+    imulq %r10, %rax
+    xorq 8(%r15,%rdx,4), %rcx
+    imulq %r10, %rcx
+    xorq 16(%r15,%rdx,4), %r8
+    imulq %r10, %r8
+    xorq 24(%r15,%rdx,4), %r9
+    imulq %r10, %r9
+    addq $8, %rdx
+    cmpq %r11, %rdx
+    jbe cap_rehash__vhash4
+    addq $8, %r11
+    xorq %rcx, %rax
+    imulq %r10, %rax
+    xorq %r8, %rax
+    imulq %r10, %rax
+    xorq %r9, %rax
+    imulq %r10, %rax
+    movq 2104(%r14), %r8
+    movq 2048(%r14), %r9
+    cmpq %r11, %rdx
+    jb cap_rehash__vhash
+    jmp cap_rehash__vhashed
 cap_rehash__fix:
     movabsq $11400714819323198485, %r10
     movq %rdx, %rax
@@ -181,20 +218,80 @@ cap_rehash__vhash:
     addq $2, %rdx
     cmpq %r11, %rdx
     jne cap_rehash__vhash
+cap_rehash__vhashed:
     movq %rax, %rdx
     shrq $32, %rdx
     orl $-2147483648, %edx
 cap_rehash__gen:
-    movzbl 336(%r14), %ecx
+    movzbl 3704(%r14), %ecx
     shrq %cl, %rax
     andq $-8, %rax
     movq 320(%r14), %r11
+    movl $520, %ecx
 cap_rehash__gprobe:
     movq (%r11,%rax), %r10
     testq %r10, %r10
     je cap_rehash__gput
+    subl $1, %ecx
+    testb $7, %cl
+    je cap_rehash__gfar
+cap_rehash__gon:
     addq $8, %rax
     andq 328(%r14), %rax
+    jmp cap_rehash__gprobe
+cap_rehash__gfar:
+    cmpl $512, %ecx
+    ja cap_rehash__gon
+    movl $520, %eax
+    subl %ecx, %eax
+    shrl $3, %eax
+    testl %edx, %edx
+    jns cap_rehash__gfix
+    movq %rdi, %r10
+    cmpb $9, 0(%r15,%rdi,4)
+    jne cap_rehash__gtwo
+    addq $6, %r10
+cap_rehash__gtwo:
+    addq $2, %r10
+    addq (%r15,%r10,4), %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+    leaq 2(%r10), %r11
+    subq %rdi, %r11
+    cmpq %rsi, %r11
+    jb cap_rehash__gtwo
+    jmp cap_rehash__gplace
+cap_rehash__gfix:
+    movzbl 0(%r15,%rdi,4), %r10d
+    cmpl $8, %r10d
+    je cap_rehash__gfw3
+    cmpl $11, %r10d
+    je cap_rehash__gfw3
+    cmpl $26, %r10d
+    jne cap_rehash__gfw1
+cap_rehash__gfw3:
+    addq 24(%r15,%rdi,4), %rax
+cap_rehash__gfw1:
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+    addq 8(%r15,%rdi,4), %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+cap_rehash__gplace:
+    movabsq $11400714819323198485, %r11
+    imulq %r11, %rax
+    movl %ecx, %r11d
+    movzbl 336(%r14), %ecx
+    shrq %cl, %rax
+    andq $-8, %rax
+    movl %r11d, %ecx
+    movq 320(%r14), %r11
     jmp cap_rehash__gprobe
 cap_rehash__gput:
     movq %rdi, %r10
@@ -222,17 +319,38 @@ cap_rehash__app:
     shlq $32, %rdx
     movl 4(%r15,%rdi,4), %eax
     orq %rax, %rdx
-    movabsq $11400714819323198485, %rax
+    movabsq $21474836484, %rax
     imulq %rdx, %rax
     mulq 2320(%r14)
     leaq 0(,%rdx,4), %rax
     movq 128(%r14), %r11
+    movq 4(%r15,%rdi,4), %r10
+    movl $260, %ecx
 cap_rehash__aprobe:
     movl (%r11,%rax), %edx
     testl %edx, %edx
     je cap_rehash__aput
+    subl $1, %ecx
+    testb $3, %cl
+    je cap_rehash__afar
+cap_rehash__aon:
     addq $4, %rax
     andq 136(%r14), %rax
+    jmp cap_rehash__aprobe
+cap_rehash__afar:
+    cmpl $256, %ecx
+    ja cap_rehash__aon
+    movabsq $11400714819323198485, %rax
+    imulq %rax, %r10
+    movq %r10, %rax
+    cmpl $248, %ecx
+    jb cap_rehash__afarw
+    mulq 144(%r14)
+    leaq 0(,%rdx,4), %rax
+    jmp cap_rehash__aprobe
+cap_rehash__afarw:
+    mulq 2320(%r14)
+    leaq 0(,%rdx,4), %rax
     jmp cap_rehash__aprobe
 cap_rehash__aput:
     movl %edi, (%r11,%rax)
@@ -245,16 +363,30 @@ cap_rehash__lam:
     orq %rax, %rdx
     movabsq $11400714819323198485, %rax
     imulq %rdx, %rax
-    movzbl 208(%r14), %ecx
-    shrq %cl, %rax
-    andq $-4, %rax
+    movq %rax, %r10
+    mulq 208(%r14)
+    leaq 0(,%rdx,4), %rax
     movq 192(%r14), %r11
+    movl $520, %ecx
 cap_rehash__lprobe:
     movl (%r11,%rax), %edx
     testl %edx, %edx
     je cap_rehash__lput
+    subl $1, %ecx
+    testb $7, %cl
+    je cap_rehash__lfar
+cap_rehash__lon:
     addq $4, %rax
     andq 200(%r14), %rax
+    jmp cap_rehash__lprobe
+cap_rehash__lfar:
+    cmpl $512, %ecx
+    ja cap_rehash__lon
+    movabsq $11400714819323198485, %rax
+    imulq %rax, %r10
+    movq %r10, %rax
+    mulq 2336(%r14)
+    leaq 0(,%rdx,4), %rax
     jmp cap_rehash__lprobe
 cap_rehash__lput:
     movl %edi, (%r11,%rax)
@@ -267,16 +399,30 @@ cap_rehash__pi:
     orq %rax, %rdx
     movabsq $11400714819323198485, %rax
     imulq %rdx, %rax
-    movzbl 272(%r14), %ecx
-    shrq %cl, %rax
-    andq $-4, %rax
+    movq %rax, %r10
+    mulq 272(%r14)
+    leaq 0(,%rdx,4), %rax
     movq 256(%r14), %r11
+    movl $520, %ecx
 cap_rehash__pprobe:
     movl (%r11,%rax), %edx
     testl %edx, %edx
     je cap_rehash__pput
+    subl $1, %ecx
+    testb $7, %cl
+    je cap_rehash__pfar
+cap_rehash__pon:
     addq $4, %rax
     andq 264(%r14), %rax
+    jmp cap_rehash__pprobe
+cap_rehash__pfar:
+    cmpl $512, %ecx
+    ja cap_rehash__pon
+    movabsq $11400714819323198485, %rax
+    imulq %rax, %r10
+    movq %r10, %rax
+    mulq 2352(%r14)
+    leaq 0(,%rdx,4), %rax
     jmp cap_rehash__pprobe
 cap_rehash__pput:
     movl %edi, (%r11,%rax)

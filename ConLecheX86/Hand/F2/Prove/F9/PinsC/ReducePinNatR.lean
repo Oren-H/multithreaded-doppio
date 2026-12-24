@@ -14,7 +14,7 @@ open ConLecheX86.Prove.F9.Pin
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt)
 namespace ConLecheX86.F2.Prove.F9.PinsC.ReducePin
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.ReducePin
 private abbrev DataP2 {T : Tables2} (S B : BitVec 64) (d : DeclImg) (ea : BitVec 64) (k : Nat) (x0 : QX T)
@@ -77,7 +77,7 @@ theorem krn_storedR : ∀ q : KG T, q.b = true → (kcutsR A x R ra t).Region (K
   have hr8204 : RdOK (s.regs.r14.toBitVec + 8204#64) 4 := by
     have := hrH 3 (by decide); rwa [BitVec.add_assoc] at this
   have hrD : ∀ o, o + 4 ≤ 24 → RdOK (s.regs.rbx.toBitVec + BitVec.ofNat 64 o) 4 := by
-    intro o ho; rw [← hea]; exact rd_at hwD _ o 4 (by omega)
+    intro o ho; rw [← hea]; rw [BitVec.add_assoc, ← BitVec.ofNat_add]; exact hwD.sub _ 4 (by omega)
   have hr12 := hrD 12 (by decide)
   have hr16 := hrD 16 (by decide)
   have hst : StackAt 32 t.regs.rsp.toBitVec := hsa.guard (by omega)
@@ -129,7 +129,7 @@ theorem krn_storedR : ∀ q : KG T, q.b = true → (kcutsR A x R ra t).Region (K
     · rw [lps_cells_len hlps hTop', hL1]
       obtain ⟨hb', -, -⟩ := hlps
       simp only [ConLecheX86.Prove.F1.Decl.lpsWords] at hb'
-      exact RdOK.of_wr (hwB.sub _ _ (by omega))
+      exact hwB.sub _ _ (by omega)
     · have hq : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * q.x0.hs.length) := by
         rw [h14', h14, ← hS0]; exact hqh
       have := hq.sub 5636 12 (by omega)

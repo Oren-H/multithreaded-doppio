@@ -139,7 +139,7 @@ theorem r_miss_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.cod
       case hacc =>
         simp only [goC, RAcc, RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         rw [h14, h15]
-        exact ⟨StoreAcc2.of_geom hE.sacc hG1.grow.len hG1.grow.tabs, hG1.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
+        exact ⟨StoreAcc2.of_geom hE.sacc hG1.grow.len hG1.grow.tabs hG1.grow.keep, hG1.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
       case hstk =>
         show StackAt (dd - 48) (s.regs.rsp.toBitVec - 40#64 - 8)
         exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [hsp]; bv_omega)

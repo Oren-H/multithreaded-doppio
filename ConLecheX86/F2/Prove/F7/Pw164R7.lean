@@ -115,69 +115,6 @@ variable [XHost] (W : KView)
 
 set_option maxHeartbeats 4000000
 
-theorem r_res_pw7 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd : Nat)
-    (x : KArgs (KView.withEnv W) HE) (R : SepProp) (ra : Int64) (t : MachineData)
-    (ee : Handle) (inn : Option (List Handle × Handle)) (md : Mode) (φc : Nat) :
-    (cuts W nd x t R ra).Region ((propPwC W nd).Outcome 0 x R ra t) (.res ee inn md φc) := by
-  xenter hk
-  obtain ⟨hhot, hsi, hlive, hout, hin, hinv⟩ := hpre
-  obtain ⟨hsp, hdf, hkept, hsaved, h14, h15, hal, hneed, harea, hlim, hφt, hrep, hacc, hφc⟩ := hhot
-  have hhot : Hot W nd x t φc s :=
-    ⟨hsp, hdf, hkept, hsaved, h14, h15, hal, hneed, harea, hlim, hφt, hrep, hacc, hφc⟩
-  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
-  have hh32 : ee < 2 ^ 32 := hlive.lt32 hrep.1.wf
-  have hspan : ee + 3 ≤ x.x.img.us.length := viewE_span hrep.1 hv
-  have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
-  have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
-  have hlt : ee < x.x.img.us.length := by simp only [handle_eq] at hspan ⊢; omega
-  have hdlt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by
-    simp only [handle_eq] at hsi hlt ⊢; omega
-  have htag8 : (BitVec.setWidth 8 (x.x.img.us.getD ee 0#32)).toNat = tagOf (.e v) := viewE_tag8 hrep.1 hv
-  have hassoc : Goal (KView.withEnv W) x
-      = (residualLH (some ee) >>= fun o => ikM inn o >>= HK md) x.σ :=
-    hinv.trans (bind_assoc_run _ _ _)
-  simp only [handle_eq] at hsi hh32 hlt
-  simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
-  simp only [hS', hB']
-  xrun hk
-  ·
-    have hne : (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32)
-        == 3#8) = false := by assumption
-    rw [hsi] at hne
-    have hns : ∀ w, v ≠ .sort w := by
-      rintro w rfl
-      have h3 : BitVec.setWidth 8 (x.x.img.us.getD ee 0#32) = 3#8 :=
-        BitVec.eq_of_toNat_eq (by rw [htag8]; rfl)
-      rw [h3] at hne
-      simp at hne
-    have hnone : Goal (KView.withEnv W) x = .ok (none, x.σ) := by
-      rw [hassoc, bind_run (res_other hv hns), bind_run (ikM_none inn)]
-      exact HK_none md
-    xcut (.r0 φc)
-    · refine ⟨?_, OutOK.key hout⟩
-      exact ⟨hhot, hnone⟩
-    · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
-      simp only [hS', hB']
-      xsep hm
-    · simp only [ph]; omega
-  ·
-    have heq : BitVec.setWidth 8 (x.x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) = 3#8 := by
-      assumption
-    rw [hsi] at heq
-    rw [heq] at htag8
-    obtain ⟨uu, rfl⟩ : ∃ uu, v = .sort uu := by
-      cases v <;> simp [tagOf] at htag8 ⊢
-    xcut (.resSort ee uu inn md φc)
-    · refine ⟨hhot, hsi, hv, hout, hin, ?_⟩
-      rw [hassoc]
-      exact bind_run (res_sort_run hv)
-    · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
-      simp only [hS', hB']
-      xsep hm
-    · simp only [ph]; omega
-
 /-- **`prop_pw__c1`**: a datum whose class is `ifAllZero []`; `shrq $32, %r8` tests the proj mode, which
 answers `none` (code 0), and every other mode answers the datum (code 2, `pw.isProp = true`). The base's
 own table: `Pw164Base` now gives `prop_pw__c1` the measure `1`, above the `0` of `prop_pw__ret0`. -/

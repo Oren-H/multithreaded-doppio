@@ -64,7 +64,6 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.View.RBitsIntern
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Store2
@@ -86,7 +85,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Iota Co
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Iota
 open ConLecheX86.Prove.F11.G0 (cells32 IbOut StripOut LArgs bodyOr0)
-open ConLecheX86.Prove.F11.G0.Strip (bv_eq_add split4 low32_toNat)
 open ConLecheX86.F2.Prove.F11.G0.Strip (cells32_length iblist_snoc)
 
 namespace Fd2
@@ -508,7 +506,7 @@ theorem r_fd2 {k : Nat} (hk : XInfixAt PartsOfT.code k) (nd : Nat) (hnd : nd + 6
             simp only [ConLecheX86.F2.Prove.F5.Spine.spineFillC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
             try dsimp only
             refine ⟨?_, ?_⟩
-            · rw [hB']; exact RdOK.of_wr hka3.1.2.1
+            · rw [hB']; exact hka3.1.2.1
             · refine hracc'.2.2.2.within ?_
               rw [show rtF a - rtF a = 0#64 by bv_omega]
               simp only [BitVec.toNat_ofNat]

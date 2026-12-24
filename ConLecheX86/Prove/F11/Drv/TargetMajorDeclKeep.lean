@@ -167,18 +167,6 @@ theorem dk_targetMajorPins (hT : KeepsFlags T) (mode : CheckMode) (fe : EnvV) (r
   unfold targetMajorPins
   dkA
 
-theorem target_major_of_decl (hT : KeepsFlags T) (mode : CheckMode) (fe : EnvV) (p : BlockShape)
-    (pfvs fvs : List Handle) (mty : Handle) {σ σ' : RState} {v : TargetMajor}
-    (h : @targetMajorOf RState T.I mode fe p pfvs fvs mty σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  dk_targetMajorOf T hT mode fe p pfvs fvs mty σ v σ' h
-
-theorem target_major_pins_decl (hT : KeepsFlags T) (mode : CheckMode) (fe : EnvV) (rP : Nat)
-    (M : TargetMajor) {σ σ' : RState} {v : Unit}
-    (h : @targetMajorPins RState T.I mode fe rP M σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  dk_targetMajorPins T hT mode fe rP M σ v σ' h
-
 theorem dk_checkBlockClasses_closed (hT : KeepsFlags T) :
     ∀ (mode : CheckMode) (fe : EnvV) (p : BlockShape) (ps : List Handle),
       DK (@checkBlockClasses RState T.I mode fe p ps) := by
@@ -186,11 +174,5 @@ theorem dk_checkBlockClasses_closed (hT : KeepsFlags T) :
   exact ConLecheX86.Prove.F11.Drv.ClassesPassDeclKeep.dk_checkBlockClasses T mode fe p ps
     (fun pfvs fvs mty => dk_targetMajorOf T hT mode fe p pfvs fvs mty)
     (fun rP M => dk_targetMajorPins T hT mode fe rP M)
-
-theorem check_block_classes_decl_closed (hT : KeepsFlags T) (mode : CheckMode) (fe : EnvV)
-    (p : BlockShape) (ps : List Handle) {σ σ' : RState} {v : ClassRead × List TargetMajor}
-    (h : @checkBlockClasses RState T.I mode fe p ps σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  dk_checkBlockClasses_closed T hT mode fe p ps σ v σ' h
 
 end ConLecheX86.Prove.F11.Drv.TargetMajorDeclKeep

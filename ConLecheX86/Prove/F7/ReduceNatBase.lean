@@ -5,7 +5,6 @@ import ConLecheX86.Prove.F5.Spine
 import ConLecheX86.Prove.F7.KArm
 import ConLecheX86.Prove.F7.RecEtaTele
 import ConLecheX86.M1.LinkIntern
-import ConLecheX86Text.G7c1
 
 open Kraken.X64
 
@@ -177,7 +176,7 @@ theorem slot_ne {hs : List (BitVec 32)} {j : Nat} {r : BitVec 64} {w : Nat} (hr 
 
 variable (V : KView) [XHost] (K : EnvV → Nat → Bool → KnotH)
 
-open ConLecheX86.Prove.F7.RecEtaTele (to_any to_any2 any_drop ld_lo ld_hi tag_byte_eq)
+open ConLecheX86.Prove.F7.RecEtaTele (to_any to_any2 any_drop)
 
 /-- The saved registers below the return cell (`t` the entry). -/
 def FrameC (ra : Int64) (t : MachineData) : SepProp :=

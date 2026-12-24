@@ -70,7 +70,7 @@ theorem entHMk_skeeps (anonH lzH : Handle) (tab : Array Pins.HVal) (en : Pins.PE
       skeeps_bind (hL _) (fun _ => skeeps_pure _)))
   | lp _ => exact skeeps_bind (skeeps_need _) (fun _ => skeeps_bind (hL _) (fun _ => skeeps_pure _))
   | b _ => exact skeeps_bind (hE _) (fun _ => skeeps_pure _)
-  | f _ _ => exact skeeps_bind (skeeps_need _) (fun _ => skeeps_bind (hE _) (fun _ => skeeps_pure _))
+  | f _ _ => exact skeeps_bind (skeeps_need _) (fun _ => skeeps_bind (skeeps_lift mkFVar_flags) (fun _ => skeeps_pure _))
   | s _ => exact skeeps_bind (skeeps_need _) (fun _ => skeeps_bind (hE _) (fun _ => skeeps_pure _))
   | c _ _ =>
     exact skeeps_bind (skeeps_need _) (fun _ => skeeps_bind (skeeps_need _) (fun _ =>

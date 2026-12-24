@@ -2,7 +2,6 @@ import ConLecheX86.Compose.Bridge.B22
 import ConLecheX86.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F11.CrestForms
 import ConLecheX86.Prove.F5.Spine
-import AsmRead
 
 open Kraken.X64
 
@@ -13,9 +12,8 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Compose.Bridge.B24
 
 open ConLecheX86.Prove.F11.Dread ConLecheX86.Prove.F11.WalkPureAux
-open ConLecheX86.Prove.F11.StreamClosedK (storeRest kRest kgeom_refl)
-open ConLecheX86.Compose.Bridge.B22 (numArgsS_eq pre_split post_join)
-open ConLecheX86.Prove.F11.G2 (spineFillG SfA)
+open ConLecheX86.Compose.Bridge.B22 (numArgsS_eq)
+open ConLecheX86.Prove.F11.G2 (SfA)
 open ConLecheX86.Prove.F11.Leaf (u32s)
 
 /-! ## The model: M3a's argument list is the pure reading -/

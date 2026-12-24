@@ -1,5 +1,11 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.Prove.F5.MkAppNKUnfold
+import ConLecheX86.Prove.F5.MkAppNC
+import ConLecheX86.Prove.Store.AccGrow
+import ConLecheX86.Prove.View.RBitsIntern
+import ConLecheX86.Prove.F7.WhnfCoreBase
+import ConLecheX86.Compose.Bridge.Room
+import X86WP.Heap.LendContract
+import ConLecheX86.M3a.RedLink
+import ConLecheX86.Prove.F7.UnfoldDefC
 import ConLecheX86.Prove.F11.G4.Calls
 import ConLecheX86.Prove.F11.RfvPolicy
 import ConLecheX86.Compose.Bridge.MentAnyI
@@ -44,7 +50,6 @@ import ConLecheX86.F2.Prove.F7.WhnfModel
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.PinsC16.ReadSpec
@@ -61,6 +66,7 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 
@@ -189,7 +195,7 @@ theorem mkAppNK_g4_of_meets {T : TierI} {nd dg : Nat} (hroom : dg + 32 ≤ nd)
           | exact T.V.kept_step hrep.2.2.2.2 hrep.1 hext hstep
           | exact T.V.kept_step hrep.2.2.2.2 hext hstep)⟩
     have hgeom : KGeom T.V y.x (imgOf T.V y.x img') :=
-      ⟨⟨hstep.1.len, hstep.1.top, hstep.1.tabs⟩, T.V.tGeom_refl _, rfl, rfl, T.V.keptGeom_refl _⟩
+      ⟨⟨hstep.1.len, hstep.1.top, hstep.1.tabs, hstep.1.keep⟩, T.V.tGeom_refl _, rfl, rfl, T.V.keptGeom_refl _⟩
     refine Entails.sepExists_right s.regs.rax.toBitVec.toNat (Entails.sepExists_right { y.σ with store := st' }
       (Entails.sepExists_right (imgOf T.V y.x img') (Entails.sepExists_right y.φ ?_)))
     have hm2 := postG_eq T y t.noMem img' h14 h15 hsi hdx

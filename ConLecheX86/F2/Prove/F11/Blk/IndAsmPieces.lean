@@ -46,9 +46,6 @@ import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86.Prove.F11.Blk.IndAsmIface
-import ConLecheX86.Prove.F11.Blk.InstallIBCallCM202
-import ConLecheX86.Prove.F11.Blk.InstallIBOvlB1
 
 open Kraken.X64
 

@@ -1,9 +1,12 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Hand.Prove.F7.DomMatch.Knot
-import ConLecheX86.Hand.Prove.F7.DomMatch.GoArms
+import ConLecheX86.Hand.Prove.F7.DomMatch.GoArmAppF
+import ConLecheX86.Hand.Prove.F7.DomMatch.GoArmBinB
+import ConLecheX86.Hand.Prove.F7.DomMatch.GoArmProj
 import ConLecheX86.Hand.Prove.F7.DomMatch.GoLet
 import ConLecheX86.Hand.Prove.F7.DomMatch.GoApp
 import ConLecheX86.Hand.Prove.F7.DomMatch.GoBin
+import ConLecheX86.Hand.Prove.F7.DomMatch.CodeText
 
 open Kraken.X64
 

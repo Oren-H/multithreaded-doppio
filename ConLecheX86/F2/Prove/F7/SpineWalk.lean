@@ -343,7 +343,7 @@ theorem walk_knot {L L1 K : String} {c : Reg64} {k k1 : Nat}
         (SepProp.Satisfies (KAt V y x φ xc s.regs.rsp.toBitVec F))) :
     ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! L) s (SepProp.Satisfies P) := by
   intro m hm
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hm' : m ⊨ (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us ∗
       KAtRest V y x φ xc s.regs.rsp.toBitVec F) := by
     rw [h15]; exact SepProp.Satisfies.mono (SepProp.entails_trans hmem (kat_split V y x φ xc _ F)) hm
@@ -369,7 +369,7 @@ theorem head_knot {L K : String} {h : Reg64} {k : Nat} (hk : XInfixAt (headK L K
         (SepProp.Satisfies (KAt V y x φ xc s.regs.rsp.toBitVec F))) :
     ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! L) s (SepProp.Satisfies P) := by
   intro m hm
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hm' : m ⊨ (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us ∗
       KAtRest V y x φ xc s.regs.rsp.toBitVec F) := by
     rw [h15]; exact SepProp.Satisfies.mono (SepProp.entails_trans hmem (kat_split V y x φ xc _ F)) hm

@@ -3,11 +3,9 @@ import ConLecheX86.Prove.F11.Blk.InstallView
 import ConLecheX86.Prove.Env.Contracts
 import ConLecheX86.Prove.F7.EnvKView
 import ConLecheX86.Prove.View.Whole
-import ConLecheX86.Compose.Bridge.KeptDefs
 import ConLecheX86.Compose.LinkF8.Ct
 import ConLecheX86.Compose.LinkF8.CtCross
 import ConLecheX86.Compose.LinkF8.Cross11
-import ConLecheX86.Prove.Kept.ModelT12
 import ConLecheX86.Compose.Bridge.KeptLbv
 import ConLecheX86.Prove.View.LitView
 import ConLecheX86.Tactic.XentU2

@@ -680,13 +680,4 @@ theorem rt_meets_code (σ : Type) [IndCtx σ] {k : Nat} (hk : XInfixAt code k)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, hal, hargs, hacc, hstk⟩
     hmem
 
-/-- **`ib_rec_target` meets `recTargetC`**: the code the reader reads from the pinned text, placed
-anywhere in any host program, for every input, every caller's frame and return address, relative to the contract
-of `ib_strip_pis_body` (`stripPisBodyC`). -/
-theorem ib_rec_target_meets {σ : Type} [IndCtx σ] {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_rec_target k)
-    (hsp : (stripPisBodyC σ).Meets 0 (Kraken.Labels.label! "ib_strip_pis_body")) :
-    (recTargetC σ).Meets 0 (Kraken.Labels.label! "ib_rec_target") :=
-  rt_meets_code σ (ConLecheX86.F2.Prove.F11.G0.RecTargetCode.code_eq_text ▸ hk) hsp
-
 end ConLecheX86.F2.Prove.F11.G0.RecTarget

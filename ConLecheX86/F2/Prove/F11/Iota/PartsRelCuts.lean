@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F11.Iota.PartsRelForms
 import ConLecheX86.F2.Prove.F11.Iota.PartsRelRec
 import ConLecheX86.Prove.F11.Iota.ListLvlEqCuts
 import ConLecheX86.Prove.F11.Iota.Code
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step

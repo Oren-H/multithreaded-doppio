@@ -42,14 +42,7 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4.Part144.MtCuts
-import ConLecheX86.Prove.F11.G4.Part144.MtRO
 import ConLecheX86.Prove.F11.G4.Part144.MtRLoop
-import ConLecheX86.Prove.F11.G4.Part144.MtModel
-import ConLecheX86.Prove.F11.G4.Part144.MtGiveBack238
-import ConLecheX86.Prove.F11.G4.Part144.MtRConclB
-import ConLecheX86.Prove.F11.G4.Part144.MtRLoopB
-import ConLecheX86.Prove.F11.G4.Part144.MtIhsStep153
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64
@@ -58,14 +51,14 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
-open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC inferC defeqC
+open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 
 namespace ConLecheX86.F2.Prove.F11.G4.Part144.MinorTy
 open_if_ns ConLecheX86.Prove.F11.G4.Part144.MinorTy
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.Part144 ConLecheX86.Prove.F11.G4.Part144.MinorTy
 
-open ConLecheX86.Prove.F11.G4.P6 hiding mtC pbC
+open ConLecheX86.Prove.F11.G4.P6
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4 ConLecheX86.F2.Prove.F11.G4.P6
 open ConLecheX86.F2.Prove.F11.G4.Part144.Mt
 
@@ -73,7 +66,7 @@ variable [XHost] (T : TierI)
 set_option maxHeartbeats 4000000 in
 /-- **The field loop's body**: one field, with the seven calls of a recursive one, back to the loop head at
 `i + 1`, or out at `concl` when every field is done, or to `ret` on `ib_gen_ih_parts`'s `none`. -/
-theorem r_loop_w238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
+theorem r_loop_part238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
     (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (htm : (ConLecheX86.F2.Prove.F11.G4.P1.tmajAtC T nd).Meets 0 (Kraken.Labels.label! "ib_tmaj_at"))
     (hop : (openPisIC T nd).Meets 0 (Kraken.Labels.label! "ib_open_pis"))
@@ -363,7 +356,7 @@ theorem r_loop_w238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
               refine Satisfies.mono ?_ hm
               delta P2.ihSig ConLecheX86.Prove.F11.G4.Part144.MinorTy.SavedSlots
               dsimp only
-              refine w238_none_mem ?_
+              refine part238_none_mem ?_
               have hlnF : 4 * g.l ≤ 4 * a.a.x.nF := by
                 have h1 : (ConLecheX86.Prove.F11.G4.Part144.Mt.recsUpto a.a.x g.i).length ≤ g.i := by
                   first
@@ -387,18 +380,18 @@ theorem r_loop_w238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
             obtain ⟨hxsLive, hidxLive⟩ := id hres2
             delta P2.ihSig
             dsimp only
-            refine w238_wpS_sat_pure (by
+            refine part238_wpS_sat_pure (by
               conv => lhs; simp only [sepConj_assoc, sepConj_pure_left_comm]
               exact Entails.refl _) (fun hxsn => ?_)
             simp only [P2.IhpOwn, sepExists_sepConj, sepConj_sepExists]
             refine ConLecheX86.Prove.F11.G4.Part144.wpS_sepExists fun iw => ?_
-            refine w238_wpS_sat_pure (by
+            refine part238_wpS_sat_pure (by
               conv => lhs; simp only [sepConj_assoc, sepConj_pure_left_comm]
               exact Entails.refl _) (fun hihp => ?_)
             obtain ⟨hok, hrdihp, hinr, hinxs, hinidx⟩ := id hihp
             simp only [P2.RoomHas, sepExists_sepConj, sepConj_sepExists]
             refine ConLecheX86.Prove.F11.G4.Part144.wpS_sepExists fun J => ?_
-            refine w238_wpS_sat_pure (by
+            refine part238_wpS_sat_pure (by
               conv => lhs; simp only [sepConj_assoc, sepConj_pure_left_comm]
               exact Entails.refl _) (fun hJ => ?_)
             match iw, hok.len with
@@ -450,7 +443,7 @@ theorem r_loop_w238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
                 (⟨a.S, a.B, a.fe, x2, σ2, φ2, false, a.lo, a.lim,
                     ⟨g.fvs.getD g.i 0, ihpXs [i0, i1, i2], 0, xs⟩⟩ : KArgs T.V AnA)
                 (P1.HsOut (ihpXs [i0, i1, i2]) xs) _ SepProp.emp
-                (w238_lends_hsOut (ihpXs [i0, i1, i2]) xs)
+                (part238_lends_hsOut (ihpXs [i0, i1, i2]) xs)
                 ?hx2 ?hdup2 ?hmem2 ?h14b ?h15b ?hregs2 ?hrepb ?hn2 ?htop2 ?hlo2 ?hneed2 ?hacc2 ?hxacc2
                 ?harea2 ?hal2 ?hdf2 ?hret2 ?hend2
               case hx2 =>
@@ -523,7 +516,11 @@ theorem r_loop_w238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
                 simp only [sepExists_sepConj, sepConj_sepExists]
                 refine ConLecheX86.Prove.F11.G4.Part144.wpS_sepExists fun w72 => ?_
                 refine ConLecheX86.Prove.F11.G4.Part144.wpS_sepExists fun w80 => ?_
-                xstep 3
+                refine wpS_mov (OpRdM.of_rm RdM.reg32) (WrM.mem AddrEq.base_disp
+                  (MemWr.of_pts64_in (a := s.regs.rsp.toBitVec + 72#64) (off := 0) (w := .W32) (by xent)
+                    (congrArg BitVec.toNat (BitVec.sub_self (s.regs.rsp.toBitVec + 72#64))) (by decide))
+                  (hsw.sub 72 4 (by decide))) ?_
+                xstep 2
                 have hrt2a : a.rt.toNat ≤ rt2.toNat := Nat.le_trans hrtle hrt2
                 xcallI hmv with (⟨a.S, a.B, a.fe, x3, σ3, φ3, a.lo, a.lim, a.rb, rt2, a.rl,
                     ⟨a.a.G, a.a.g, a.a.q, tt⟩⟩ : IArgs T P1.GA) (frame := F3)
@@ -585,7 +582,7 @@ theorem r_loop_w238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
                     (⟨a.S, a.B, a.fe, x4, σ4, φ4, false, a.lo, a.lim,
                         ⟨v4, ihpIdx [i0, i1, i2], 0, idx⟩⟩ : KArgs T.V AnA)
                     (P1.HsOut (ihpIdx [i0, i1, i2]) idx) _ SepProp.emp
-                    (w238_lends_hsOut (ihpIdx [i0, i1, i2]) idx)
+                    (part238_lends_hsOut (ihpIdx [i0, i1, i2]) idx)
                     ?hx4 ?hdup4 ?hmem4 ?h14d ?h15d ?hregs4 ?hrepd ?hn4 ?htop4 ?hlo4 ?hneed4 ?hacc4
                     ?hxacc4 ?harea4 ?hal4 ?hdf4 ?hret4 ?hend4
                   case hx4 =>
@@ -717,12 +714,16 @@ theorem r_loop_w238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
                       obtain ⟨hraxb, hlb⟩ := hres6
                       delta KAt
                       dsimp only
-                      xstep 4
+                      refine wpS_mov (OpRdM.of_rm RdM.reg32) (WrM.mem AddrEq.base_disp
+                        (MemWr.of_pts64_in (a := s.regs.rsp.toBitVec + 80#64) (off := 0) (w := .W32) (by xent)
+                          (congrArg BitVec.toNat (BitVec.sub_self (s.regs.rsp.toBitVec + 80#64))) (by decide))
+                        (hsw.sub 80 4 (by decide))) ?_
+                      xstep 3
                       refine wpS_callI_lend T (F := ?F6) LoopB.lb_bindSig_out_noRO (by xtgt) hbd
                         (⟨a.S, a.B, a.fe, x6, σ6, φ6, a.lo, a.lim, a.rb, rt4, a.rl,
                             ⟨ihpXs [i0, i1, i2], xs⟩⟩ : IArgs T P1.BindA)
                         (P1.HsOut (ihpXs [i0, i1, i2]) xs) _ SepProp.emp
-                        (w238_lends_hsOut (ihpXs [i0, i1, i2]) xs)
+                        (part238_lends_hsOut (ihpXs [i0, i1, i2]) xs)
                         ?hx6 ?hdup6 ?hmem6 ?h14f ?h15f ?hregs6 ?hrep6 ?htop6 ?hlo6 ?hneed6 ?hroom6 ?hacc6
                         ?hracc6 ?hxacc6 ?harea6 ?hal6 ?hdf6 ?hret6 ?hend6
                       case hx6 =>
@@ -785,8 +786,8 @@ theorem r_loop_w238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
                         dsimp only at hM7 hres7 hrep7 hgeo7 hka7 hext7 hφ7 hext7_pk hrt7 hroom7
                         delta IAt P1.bindSig
                         dsimp only
-                        have hbsl : bs.length = xs.length := w238_mapM_length _ xs σ6 σ7 bs hM7
-                        refine w238_wpS_sat_pure (by
+                        have hbsl : bs.length = xs.length := part238_mapM_length _ xs σ6 σ7 bs hM7
+                        refine part238_wpS_sat_pure (by
                           conv => lhs; simp only [sepConj_assoc, sepConj_pure_left_comm]
                           exact Entails.refl _) (fun hout7 => ?_)
                         obtain ⟨hrax7, hrt7eq⟩ := hout7
@@ -805,7 +806,7 @@ theorem r_loop_w238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
                         refine wpS_callI_lend T (F := ?FG) LoopB.lb_memRegion_out_noRO (by xtgt) hct
                           (⟨a.S, a.B, a.fe, x7, σ7, φ7, a.lo, a.lim, a.rb, rt7, a.rl,
                               ⟨rt4, bs, a.a.d + a.a.x.nF + g.l, body⟩⟩ : IArgs T CtA)
-                          (P1.HsOut rt4 bs) _ SepProp.emp (w238_lends_hsOut rt4 bs)
+                          (P1.HsOut rt4 bs) _ SepProp.emp (part238_lends_hsOut rt4 bs)
                           ?hxG ?hdupG ?hmemG ?h14G ?h15G ?hregsG ?hrepG ?htopG ?hloG ?hneedG ?hroomG ?haccG
                           ?hraccG ?hxaccG ?hareaG ?halG ?hdfG ?hretG ?hendG
                         case hxG =>
@@ -1033,8 +1034,8 @@ theorem r_loop_w238 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
                             have hbaseN : (g.ihsA + BitVec.ofNat 64 (4 * a.a.x.nF)).toNat
                                 = g.ihsA.toNat + 4 * a.a.x.nF :=
                               ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by have := g.rt.isLt; omega)
-                            exact w238_loop_mem hfvE hwsE
-                              (w238_junk_join hJ hbaseN hbsl hrt7eq (by omega) hrt2 hrt4 hrt8)
+                            exact part238_loop_mem hfvE hwsE
+                              (part238_junk_join hJ hbaseN hbsl hrt7eq (by omega) hrt2 hrt4 hrt8)
                           · omega
       case _ =>
         rename_i _af hz

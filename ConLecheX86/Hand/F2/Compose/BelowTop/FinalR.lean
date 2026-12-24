@@ -3,6 +3,8 @@ import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 import ConLecheX86.Hand.F2.Compose.BelowTop.HCBR
 import ConLecheX86.Hand.F2.Flush.Below.ArmsJoin2aR
 import ConLecheX86.F2.Flush.Below.HkU5
+import ConLecheX86.Prove.F11.BelowKeep.One
+import ConLecheX86.F2.Prove.F11.ExtKeep.BodiesU5
 
 open Kraken.X64
 
@@ -56,7 +58,7 @@ theorem declStep_below_stOKR (C : Leaves (T0R L2))
     StOK s'.rs.store ∧ (∀ g : Handle, g < s.rs.store.top → s'.rs.store.nodes[g]? = s.rs.store.nodes[g]?) ∧
       s.rs.store.top ≤ s'.rs.store.top :=
   declStep_below_stOK_hyps5R hk
-    (fun fe d i p => ConLecheX86.F2.Prove.F11.KeepU5.kExtKeep_inferLamWHF2 (hk fe) d p i) hN hD hBy hOf hGb hR hq hIR (hCBR C) hok h
+    (fun fe d i p => kExtKeep_iff.2 (ConLecheX86.F2.Prove.F11.ExtKeep.Infer.kExtKeep_inferLamWH (ConLecheX86.Prove.F11.EnvKeepRead.Knot.kStateSame_probeU _ _ _) (knotKeepsX_iff.1 (hk fe)) d p i)) hN hD hBy hOf hGb hR hq hIR (hCBR C) hok h
 
 end
 

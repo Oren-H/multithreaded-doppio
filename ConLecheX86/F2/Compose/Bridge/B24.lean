@@ -2,8 +2,6 @@ import ConLecheX86.Compose.Bridge.B24
 import ConLecheX86.F2.Compose.Bridge.B22
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F11.CrestForms
-import ConLecheX86.Prove.F5.Spine
-import AsmRead
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
 import ConLecheX86.F2.Compose.Bridge.KeptLbv
 import ConLecheX86.F2.Prove.Env.Base
@@ -140,7 +138,7 @@ theorem spineFillGF_of_spineFillC {T : ConLecheX86.F2.Prove.F11.TierI} {nd d : N
   ·
     refine ⟨?_, hwr⟩
     show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-    rw [h15]; exact RdOK.of_wr hka.1.2.1
+    rw [h15]; exact hka.1.2.1
   ·
     intro s _
     dsimp only [ConLecheX86.F2.Prove.F5.Spine.spineFillC2]

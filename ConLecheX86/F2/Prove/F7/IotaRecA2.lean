@@ -222,6 +222,12 @@ theorem cutsA2_P (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (i : Nat) (
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, hm⟩ := h
   exact ⟨⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩, hm⟩
 
+/-- The block `iota_rec__fire0` stands in the routine's code. -/
+theorem code_fire0 {k : Nat} (hk : XInfixAt code k) : ∃ j, XInfixAt b5 j := by
+  unfold code at hk
+  iterate 30 replace hk := X86WP.infix_append_left hk
+  exact ⟨_, X86WP.infix_append_right hk⟩
+
 set_option maxHeartbeats 40000000 in
 /-- **The region A2**: from the rule loop's head to `iota_rec__nocert` (the rule found, its arguments in the
 buffer, `r12` the level count) or `iota_rec__none`, the two stack guards aside. -/
@@ -594,7 +600,7 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
       rw [henv]
       dsimp only [ConLecheX86.F2.Prove.F7.KView.withEnv]
       rw [hEA, ← hS]
-      xrun hk stops ["iota_rec__nocert"]
+      xstep 1
       have h12 : (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
           (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).getD 12 0#64
           = s.regs.rsi.toBitVec := by
@@ -652,7 +658,9 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
           have h := ctor_lps_count hcrecC
           simpa [u32At] using h
         rw [← hEA, hEB]
-        xrun hk stops ["iota_rec__nocert"]
+        obtain ⟨jF, hbF⟩ := code_fire0 hk
+        refine X86WP.Loop.exit_goto_at hbF (X86WP.Loop.label_head hbF rfl) rfl ?_
+        xstep 4
         have hCjf : v = g.Cj := by
           rw [← hv]
           show slot _ 9 = _
@@ -670,7 +678,7 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
               (cws.getD (nn / 8) 0#64 >>> (8 * (nn % 8))))).toNat
               = fld (cws.getD (oc + 1) 0) 32 32 :=
           fun nn hn => ConLecheX86.Prove.F7.IotaRec.Aux.hi32_read cws (oc + 1) (by omega)
-        xrun hk stops ["iota_rec__nocert"]
+        xstep 2
         have hbJf : v = g.baseJ := by
           rw [← hv]
           show slot _ 10 = _

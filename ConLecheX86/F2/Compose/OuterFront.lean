@@ -1,4 +1,4 @@
-import ConLecheX86.Compose.OuterKeep
+import ConLecheX86.Compose.Outer
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Prove.Env.Base
@@ -20,7 +20,6 @@ open Kraken.X64
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer CW)
-open ConLecheX86.F2.Compose.OuterAll (Laws)
 
 namespace ConLecheX86.F2.Compose.OuterFront
 open_if_ns ConLecheX86.Compose
@@ -48,10 +47,6 @@ def outer : Outer L2 where
   grows := grows
   grows_refl := grows_refl
   grows_trans h1 h2 := grows_trans h1 h2
-
-/-- `grows` is reflexive and transitive. -/
-theorem laws : Laws (outer (L2 := L2)) :=
-  ⟨grows_refl, @fun a b c _ _ _ h1 h2 => grows_trans (a := a) (b := b) (c := c) h1 h2⟩
 
 /-- The part's cells, unfolded: the slot's assertion. -/
 theorem cells_eq (S B : BitVec 64) (σ : St L2) (P : outer.O) : outer.cells S B σ P = P :=

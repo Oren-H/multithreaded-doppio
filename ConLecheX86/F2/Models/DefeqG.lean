@@ -1,6 +1,6 @@
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M3c.Defeq
 
 @[expose] public section
@@ -112,48 +112,5 @@ end Bodies
 def defeqBodyBG (PI : Bool → KnotH → Nat → H → H → RM Bool) (LDS : Bool → KnotH → Nat → H → H → RM DeltaStepH)
     (fe : EnvV) : Bool → KnotH → Nat → H → H → RM Bool :=
   fun eager k => defeqBodyGH eager k fe (PI eager k) (LDS eager k)
-
-theorem lazyDeltaReductionGH_record (eager : Bool) (k : KnotH) (fe : EnvV) (depth : Nat) :
-    ∀ n a b, lazyDeltaReductionGH eager k fe (lazyDeltaStepH eager k fe) depth n a b
-      = lazyDeltaReductionH eager k fe depth n a b
-  | 0, a, b => by rw [lazyDeltaReductionGH, lazyDeltaReductionH]
-  | n + 1, a, b => by
-    rw [lazyDeltaReductionGH, lazyDeltaReductionH]
-    simp only [lazyDeltaReductionGH_record eager k fe depth n]
-    rfl
-
-theorem lazyDeltaProjReductionGH_record (eager : Bool) (k : KnotH) (fe : EnvV) (depth : Nat) (sn : H)
-    (i : Nat) : ∀ n a b, lazyDeltaProjReductionGH k fe (lazyDeltaStepH eager k fe) depth sn i n a b
-      = lazyDeltaProjReductionH eager k fe depth sn i n a b
-  | 0, a, b => by rw [lazyDeltaProjReductionGH, lazyDeltaProjReductionH]
-  | n + 1, a, b => by
-    rw [lazyDeltaProjReductionGH, lazyDeltaProjReductionH]
-    simp only [lazyDeltaProjReductionGH_record eager k fe depth sn i n]
-    rfl
-
-theorem defeqProjPairGH_record (eager : Bool) (k : KnotH) (fe : EnvV) (depth : Nat) (a b : H) :
-    defeqProjPairGH k fe (lazyDeltaStepH eager k fe) depth a b = defeqProjPairH eager k fe depth a b := by
-  rw [defeqProjPairGH, defeqProjPairH]
-  simp only [lazyDeltaProjReductionGH_record]
-  rfl
-
-theorem defeqLazyGH_record (eager : Bool) (k : KnotH) (fe : EnvV) (depth : Nat) (a b : H) :
-    defeqLazyGH eager k fe (propIrrelH k fe) (lazyDeltaStepH eager k fe) depth a b
-      = defeqLazyH eager k fe depth a b := by
-  rw [defeqLazyGH, defeqLazyH]
-  simp only [lazyDeltaReductionGH_record, defeqProjPairGH_record]
-  rfl
-
-theorem defeqBodyGH_record (eager : Bool) (k : KnotH) (fe : EnvV) (depth : Nat) (a b : H) :
-    defeqBodyGH eager k fe (propIrrelH k fe) (lazyDeltaStepH eager k fe) depth a b
-      = defeqBodyH eager k fe depth a b := by
-  rw [defeqBodyGH, defeqBodyH]
-  simp only [defeqLazyGH_record]
-  rfl
-
-theorem defeqBodyBG_record (fe : EnvV) :
-    defeqBodyBG (fun _ k => propIrrelH k fe) (fun eager k => lazyDeltaStepH eager k fe) fe = defeqBodyB fe := by
-  funext eager k depth a b
-  exact defeqBodyGH_record eager k fe depth a b
 
 end ConLecheX86.Model.M3c

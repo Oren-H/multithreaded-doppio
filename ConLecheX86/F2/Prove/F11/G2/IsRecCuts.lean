@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F11.G2.Forms
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.F11.G4Callees
@@ -134,8 +133,6 @@ ib_is_rec__out:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_is_rec := by rfl
 
 /-! ## The model, one member, constructor and binder at a time -/
 

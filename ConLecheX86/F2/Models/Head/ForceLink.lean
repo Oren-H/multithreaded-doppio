@@ -1,6 +1,7 @@
 module
 
 public import ConLecheX86.F2.Models.Head.Force
+public import ConLecheX86.M3k.HeadForm
 public import ConLecheX86.M3a.InstRevLink
 import all ConLecheX86.F2.Models.Head.Force
 import ConLeche.Verify.Cached.Erase
@@ -10,18 +11,6 @@ import ConLeche.Verify.Cached.Erase
 namespace ConLecheX86.Link.Head
 
 open ConLeche ConLecheX86.Model ConLecheX86.Link
-
-/-- The bound of the variables, as a number and as a test. -/
-theorem bounded_iff : ∀ {e : Expr} {n : Nat}, e.looseBVarsBounded n = true ↔ e.bvarBound ≤ n := by
-  intro e
-  induction e with
-  | bvar i => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, decide_eq_true_eq]; omega
-  | app f a ih1 ih2 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2]; omega
-  | lam t b ih1 ih2 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2]; omega
-  | forallE t b ih1 ih2 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2]; omega
-  | letE t v b ih1 ih2 ih3 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2, ih3]; omega
-  | proj sn i s ih => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, ih]
-  | _ => intro n; simp [Expr.looseBVarsBounded, Expr.bvarBound]
 
 /-- The handle of a term is a number of 32 bits, not 0. -/
 theorem dec_bounds {st : Store} (hwf : st.WF) {h : Handle} {X : Expr} (hd : st.decodeE h = some X) : h ≠ 0 ∧ h < 2 ^ 32 := by

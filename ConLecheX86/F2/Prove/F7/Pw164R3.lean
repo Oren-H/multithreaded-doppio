@@ -11,7 +11,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7aCode
 import ConLecheX86.F2.Prove.F7.G7aSpec
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
@@ -30,6 +29,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.Env.FindLemmas
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenUnits
+import ConLecheX86.F2.Store.GivenWords
 
 open Kraken.X64
 
@@ -180,6 +181,26 @@ theorem head_to_tsp {fe : EnvV} {σ : RState} (T : Handle) (md : Mode) :
 
 section Region
 
+section
+variable [XHost]
+/-- The block that calls `env_find`. -/
+theorem pwm_slow_at {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) : XInfixAt b9 (
+    k + b0.length + b1.length + b2.length + b3.length + b4.length + b5.length + b6.length + b7.length
+    + b8.length) := by
+  unfold ConLecheX86.F2.Prove.F7.PropPw.code at hk
+  iterate 50 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by simp only [List.length_append, Nat.add_assoc])
+
+/-- The block that reads the constant's record. -/
+theorem pwm_found_at {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) : XInfixAt b15 (
+    k + b0.length + b1.length + b2.length + b3.length + b4.length + b5.length + b6.length + b7.length
+    + b8.length + b9.length + b10.length + b11.length + b12.length + b13.length + b14.length) := by
+  unfold ConLecheX86.F2.Prove.F7.PropPw.code at hk
+  iterate 44 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by simp only [List.length_append, Nat.add_assoc])
+
+end
+
 variable [XHost] (W : KView)
 
 set_option maxHeartbeats 4000000 in
@@ -203,12 +224,12 @@ theorem r_pwmMiss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
   obtain ⟨husw, huspk, hus32'⟩ := ls_word hrep.1 hlus
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
-  have hBw : WrOK x.B (4 * x.x.img.us.length) := hacc.1.2.1
+  have hBw : RdOK x.B (4 * x.x.img.us.length) := hacc.1.2.1
   have hSw : WrOK x.S 4096 := hacc.1.1
   have hhot : Hot W nd x t φc s :=
     ⟨hsp, hdf, hkept, hsaved, h14, h15, hal, hneed, harea, hlim, hφt, hrep, hacc, hφc⟩
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hBw
+    rw [← hB']; exact hBw
   have hSw' : WrOK s.regs.r14.toBitVec 4096 := by rw [← hS']; exact hSw
   have hS8 : RdOK (s.regs.r14.toBitVec + 1248#64) 8 :=
     rdok_fld0 (o := 156) (n := 8) hSw' rfl (by omega) (by omega)
@@ -227,10 +248,16 @@ theorem r_pwmMiss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
   rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl]
   simp only [EnvCells]
   simp only [hS', hB']
-  xrun hk
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.x.img.us) (by xent) hB (fun hU => ?_)
+  obtain ⟨rd2, ra2⟩ := hU.unit s.regs.rdi.toBitVec 8 2 rfl hdlt2
+  obtain ⟨rd4, ra4⟩ := hU.unit (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)) 16 4 rfl (by rw [hcxv]; omega)
+  xstep 5
   all_goals (try rw [bv_of_toNat (ld_nw hcxv)])
   all_goals (try rw [bv_of_toNat hcxv])
   ·
+    refine X86WP.Loop.exit_goto_at (pwm_slow_at hk) (X86WP.Loop.label_head (pwm_slow_at hk) rfl) rfl ?_
+    xstep 1
     exact r_constSlow W hk nd hnd hfd x R ra t h c us φc _ (by exact hhot) (by exact hdi) hh32' hv hinv
       (by rfl)
       (fun m hm => SepProp.Satisfies.mono (by
@@ -286,11 +313,32 @@ theorem r_pwmMiss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
       simp only [ConLecheX86.F2.Prove.Env.nw]; exact fldW_lt _ _ _
     have hnw64 : (BitVec.ofNat 64 (nw x.x.img.us c)).toNat = nw x.x.img.us c :=
       toNat_ofNat_of_lt (by omega)
-    xrun hk
-    try rw [hnw64, sw_fld, bv_of_toNat (zx_ofNat32 (fldW_lt _ _ _))]
-    xrun hk
-    try rw [bv_of_toNat hsi]
-    try rw [ConLecheX86.Prove.F5.Spine.idx0 hpo64 (fldW_lt _ _ _), bv_of_toNat (lo32_64 _)]
+    xstep 2
+    refine X86WP.Loop.nil_goto_at (pwm_found_at hk) rfl ?_
+    have e1 : (x.x.env.eb + BitVec.ofNat 64 (nw x.x.img.us c) * 8#64 + 12#64 - x.x.env.eb).toNat = 8 * (nw x.x.img.us c + 1) + 4 := by
+      rw [BitVec.add_assoc, X86WP.bv_add_sub_cancel_left, BitVec.toNat_add, BitVec.toNat_mul, hnw64, BitVec.toNat_ofNat,
+        BitVec.toNat_ofNat]; omega
+    have e2 : (x.x.env.eb + BitVec.ofNat 64 (Store.fld (x.x.env.ews.getD (nw x.x.img.us c + 1) 0#64) 32 32) * 8#64 - x.x.env.eb).toNat
+        = 8 * Store.fld (x.x.env.ews.getD (nw x.x.img.us c + 1) 0#64) 32 32 := by
+      rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, hpo64, BitVec.toNat_ofNat]; omega
+    have e3 : (x.x.env.eb + BitVec.ofNat 64 (nw x.x.img.us c) * 8#64 + 16#64 - x.x.env.eb).toNat = 8 * (nw x.x.img.us c + 2) := by
+      rw [BitVec.add_assoc, X86WP.bv_add_sub_cancel_left, BitVec.toNat_add, BitVec.toNat_mul, hnw64, BitVec.toNat_ofNat,
+        BitVec.toNat_ofNat]; omega
+    refine ConLecheX86.F2.Store.Given.wpS_rd (w := .W32) (ea := x.x.env.eb + BitVec.ofNat 64 (nw x.x.img.us c) * 8#64 + 12#64)
+      (v := BitVec.ofNat 32 (Store.fld (x.x.env.ews.getD (nw x.x.img.us c + 1) 0#64) 32 32))
+      (by rw [← sw_fld]; exact ConLecheX86.F2.Store.Given.wd_hi (a := x.x.env.eb) (ws := x.x.env.ews) (by xent) e1 (by omega)) (fun rd1 => ?_)
+    xstep 2
+    rw [bv_of_toNat (zx_ofNat32 (fldW_lt _ _ _))]
+    refine ConLecheX86.F2.Store.Given.wpS_rd (w := .W32) (ea := x.x.env.eb + BitVec.ofNat 64 (Store.fld (x.x.env.ews.getD (nw x.x.img.us c + 1) 0#64) 32 32) * 8#64)
+      (v := BitVec.setWidth 32 (x.x.env.ews.getD
+        (BitVec.toNat (BitVec.ofNat 64 (Store.fld (x.x.env.ews.getD (nw x.x.img.us c + 1) 0#64) 32 32) * 8#64) / 8) 0#64))
+      (by rw [ConLecheX86.Prove.F5.Spine.idx0 hpo64 (fldW_lt _ _ _)]
+          exact ConLecheX86.F2.Store.Given.wd_lo (a := x.x.env.eb) (ws := x.x.env.ews) (by xent) e2 hpo) (fun rd2 => ?_)
+    refine ConLecheX86.F2.Store.Given.wpS_rd (w := .W32) (ea := x.x.env.eb + BitVec.ofNat 64 (nw x.x.img.us c) * 8#64 + 16#64)
+      (v := BitVec.setWidth 32 (x.x.env.ews.getD ((BitVec.ofNat 64 (nw x.x.img.us c) * 8#64 + 16#64).toNat / 8) 0#64))
+      (by rw [idx2 hnw64 hnwlt]; exact ConLecheX86.F2.Store.Given.wd_lo (a := x.x.env.eb) (ws := x.x.env.ews) (by xent) e3 (by omega)) (fun rd3 => ?_)
+    obtain ⟨rd5, ra5⟩ := hU.unit s.regs.rdi.toBitVec 12 3 rfl hdlt3
+    obtain ⟨rd6, ra6⟩ := hU.pair (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)) 8 2 rfl (by rw [hsi]; omega)
     have hr8 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = h := by
       simp only [BitVec.toNat_setWidth, hdi]; omega
     have hrunk : M3c.proofPWLHF2 x.fe h x.σ = M3c.proofPWLHF2 x.fe x.a.e x.σ := (run_const hv).trans hinv.symm

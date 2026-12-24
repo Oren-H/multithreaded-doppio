@@ -73,7 +73,7 @@ theorem r_lb {k : Nat} (hk : XInfixAt F2.Prove.F11.Code.IbClassReadSlots.code k)
   have hS : a.S = s.regs.r14.toBitVec := by rw [h14]; exact hfix.S.symm
   have hrep := hok.rep
   have hwf : i.σ.store.WF := hrep.1.wf
-  have hBw : WrOK s.regs.r15.toBitVec (4 * i.x.img.us.length) := hB ▸ hok.acc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * i.x.img.us.length) := hB ▸ hok.acc.1.2.1
   have hlh : LiveE i.σ.store h := by rw [LiveE, hvh]; rfl
   obtain ⟨hh0, hh3, hwl, -, hh32⟩ := sl_live hrep.1 hlh
   obtain ⟨hthl, hbhl, hth3, hbh3⟩ := echild2 hwf hvh (Or.inr (Or.inr rfl))
@@ -93,7 +93,15 @@ theorem r_lb {k : Nat} (hk : XInfixAt F2.Prove.F11.Code.IbClassReadSlots.code k)
   simp only [MemI, Fr, ConLecheX86.Prove.F11.Dread.SlotsProof.Vars, Core]
   rw [KCells_arena, hB, ← hsp]
   xnormt
+  have E0 := fun (_ : Unit) => (⟨⟨hnd, hsp, hdf, h14, h15, hbx, h12, h13, hjn⟩, ⟨hve, hg48, hg56, hsort, hlast, hvh,
+      hB, hS, hh0⟩, ⟨hthl, hbhl, hth3, hbh3, hft, hfb, hth32, hbh32, hneed⟩, ⟨htl, e8, hal, hspN⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      ∧ (_ ∧ _ ∧ _ ∧ _))
+  clear hnd hsp hdf h14 h15 hbx h12 h13 hjn hve hg48 hg56 hsort hlast hvh hB hS hh0 hthl hbhl hth3 hbh3 hft hfb hth32
+    hbh32 hneed htl e8 hal hspN
   xrun hk
+  all_goals obtain ⟨⟨hnd, hsp, hdf, h14, h15, hbx, h12, h13, hjn⟩, ⟨hve, hg48, hg56, hsort, hlast, hvh, hB, hS, hh0⟩,
+              ⟨hthl, hbhl, hth3, hbh3, hft, hfb, hth32, hbh32, hneed⟩, ⟨htl, e8, hal, hspN⟩⟩ := E0 ()
   rw [hcx, sl_unit64 hft hth32, sl_unit64 hfb hbh32]
   have hbhN := ConLecheX86.Prove.F11.Dread.SlotsProof.ms_toNat32 hbh32
   have hthN := ConLecheX86.Prove.F11.Dread.SlotsProof.ms_toNat32 hth32
@@ -132,7 +140,17 @@ theorem r_lb {k : Nat} (hk : XInfixAt F2.Prove.F11.Code.IbClassReadSlots.code k)
       simp [ConLecheX86.Prove.Store.tagOf] at ht7
     have hlast' : (piTysP i.σ.store dom).getLast? = some th := by
       rw [hlast, hpih, piTysP_not hnpi]; rfl
+    have E2 := fun (_ : Unit) => (⟨⟨hnd, hsp, hdf, h14, h15, hbx, h12, h13, hjn⟩, ⟨hve, hg48, hg56, hcx, hsort, hlast,
+        hvh, hB, hS⟩, ⟨hh0, hh3, hwl, hh32, hthl, hbhl, hth3, hbh3, hft⟩, ⟨hfb, hbh32, hneed, htl, e8, hal, hspN,
+        hbh3', hvb⟩, ⟨hbhN, hvb3, hvb32, hbhh, hthh, hpih, ht7, hlast'⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hnd hsp hdf h14 h15 hbx h12 h13 hjn hve hg48 hg56 hcx hsort hlast hvh hB hS hh0 hh3 hwl hh32 hthl hbhl hth3
+      hbh3 hft hfb hbh32 hneed htl e8 hal hspN hbh3' hvb hbhN hvb3 hvb32 hbhh hthh hpih ht7 hlast'
     xrun hk
+    all_goals obtain ⟨⟨hnd, hsp, hdf, h14, h15, hbx, h12, h13, hjn⟩, ⟨hve, hg48, hg56, hcx, hsort, hlast, hvh, hB,
+                hS⟩, ⟨hh0, hh3, hwl, hh32, hthl, hbhl, hth3, hbh3, hft⟩, ⟨hfb, hbh32, hneed, htl, e8, hal, hspN,
+                hbh3', hvb⟩, ⟨hbhN, hvb3, hvb32, hbhh, hthh, hpih, ht7, hlast'⟩⟩ := E2 ()
     refine wpS_callSpineLen (V := T.V) (by xtgt) hsl
       (⟨a.S, a.B, a.fe, i.x, i.σ, i.φ, false, a.lo, a.lim, ()⟩ : KArgs T.V Unit) i.x i.σ i.φ emp th (F := ?F1)
       ?hmem (by exact hS.symm) (by exact hB.symm) (ConLecheX86.Prove.F11.Dread.SlotsProof.sl_zext32 hthN hth32) hthl hrep hok.acc ?harea
@@ -169,7 +187,21 @@ theorem r_lb {k : Nat} (hk : XInfixAt F2.Prove.F11.Code.IbClassReadSlots.code k)
       obtain ⟨evh, hvh'⟩ := Option.isSome_iff_exists.1 hhl
       obtain ⟨hdl, -, -, -⟩ := echild2 hwf hve (Or.inr (Or.inr rfl))
       obtain ⟨-, -, -, -, hdom32⟩ := sl_live hrep.1 hdl
+      have E3 := fun (_ : Unit) => (⟨⟨hnd, hsp, hdf, h14, h15, hbx, h12, h13, hjn⟩, ⟨hve, hg48, hg56, hcx, hsort,
+          hlast, hvh, hB, hS⟩, ⟨hh0, hh3, hh32, hthl, hbhl, hth3, hbh3, hft, hfb⟩, ⟨hth32, hbh32, hneed, htl, e8, hal,
+          hspN, hthN, hbh3'⟩, ⟨hvb, hbhN, hvb3, hvb32, hbhh, hthh, hpih, ht7, hlast'⟩, ⟨hnk, hrax1, hfn, hhl, hd0,
+          hlt, hraxv, hvh', hdl, hdom32⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+          ∧ _ ∧ _ ∧ _))
+      clear hnd hsp hdf h14 h15 hbx h12 h13 hjn hve hg48 hg56 hcx hsort hlast hvh hB hS hh0 hh3 hh32 hthl hbhl hth3
+        hbh3 hft hfb hth32 hbh32 hneed htl e8 hal hspN hthN hbh3' hvb hbhN hvb3 hvb32 hbhh hthh hpih ht7 hlast' hnk
+        hrax1 hfn hhl hd0 hlt hraxv hvh' hdl hdom32
       xrun hk
+      all_goals obtain ⟨⟨hnd, hsp, hdf, h14, h15, hbx, h12, h13, hjn⟩, ⟨hve, hg48, hg56, hcx, hsort, hlast, hvh, hB,
+                  hS⟩, ⟨hh0, hh3, hh32, hthl, hbhl, hth3, hbh3, hft, hfb⟩, ⟨hth32, hbh32, hneed, htl, e8, hal, hspN,
+                  hthN, hbh3'⟩, ⟨hvb, hbhN, hvb3, hvb32, hbhh, hthh, hpih, ht7, hlast'⟩, ⟨hnk, hrax1, hfn, hhl, hd0,
+                  hlt, hraxv, hvh', hdl, hdom32⟩⟩ := E3 ()
       ·
         have hn4 : (BitVec.setWidth 32 (BitVec.setWidth 8 (i.x.img.us.getD s1.regs.rdx.toBitVec.toNat 0#32)) ==
             4#32) = false := by assumption
@@ -262,7 +294,7 @@ theorem r_ms {k : Nat} (hk : XInfixAt F2.Prove.F11.Code.IbClassReadSlots.code k)
   have hS : a.S = s.regs.r14.toBitVec := by rw [h14]; exact hfix.S.symm
   have hrep := hok.rep
   have hwf : i.σ.store.WF := hrep.1.wf
-  have hBw : WrOK s.regs.r15.toBitVec (4 * i.x.img.us.length) := hB ▸ hok.acc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * i.x.img.us.length) := hB ▸ hok.acc.1.2.1
   have hneed := hfix.need
   have htl := t.regs.rsp.toBitVec.isLt
   obtain ⟨hsr0, hsw0⟩ := hfix.area.guard (slack := 144) (by omega)
@@ -299,7 +331,15 @@ theorem r_ms {k : Nat} (hk : XInfixAt F2.Prove.F11.Code.IbClassReadSlots.code k)
       | none => rw [ConLecheX86.Model.Store.decodeN.eq_1, hvn] at h1; simp at h1
       | some v => exact ⟨v, ConLecheX86.Link.node?_of_viewN hvn⟩
     xnormt
+    have E5 := fun (_ : Unit) => (⟨⟨hsp, hdf, h14, h15, hbx, h12, h13, hve, hg48⟩, ⟨hg56, hsort, hlastm, hhd, hg64,
+        hg72, hg80, hdi, hB⟩, ⟨hS, e8, hal, hspN, hmsl, hkl, hcx, hr8, hoff8, hcontF⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+        ∧ _))
+    clear hsp hdf h14 h15 hbx h12 h13 hve hg48 hg56 hsort hlastm hhd hg64 hg72 hg80 hdi hB hS e8 hal hspN hmsl hkl hcx
+      hr8 hoff8 hcontF
     xrun hk
+    all_goals obtain ⟨⟨hsp, hdf, h14, h15, hbx, h12, h13, hve, hg48⟩, ⟨hg56, hsort, hlastm, hhd, hg64, hg72, hg80,
+                hdi, hB⟩, ⟨hS, e8, hal, hspN, hmsl, hkl, hcx, hr8, hoff8, hcontF⟩⟩ := E5 ()
     ·
       rename_i hz
       have h0 : s.regs.rcx.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [hcx]; rfl)
@@ -419,7 +459,17 @@ theorem r_ms {k : Nat} (hk : XInfixAt F2.Prove.F11.Code.IbClassReadSlots.code k)
             have hrdR24 : RdOK (s1.regs.rax.toBitVec + 24#64) 8 := RdOK.of_wr (hEw.within (by rw [hoR24]; omega))
             rw [KCells_arena, hB]
             simp only [KRestW, L.cells, ConLecheX86.Prove.Env.EnvCells]
+            have E8 := fun (_ : Unit) => (⟨⟨hnd, hsp, hdf, h14, h15, hbx, h12, h13, hjn⟩, ⟨hve, hg48, hg56, hsort,
+                hlastm, hhd, hg64, hg72, hg80⟩, ⟨hdi, hB, hS, hneed, htl, e8, hal, hspN, hk32⟩, ⟨hf32, hnm, hnm32,
+                hkl, hcx, hqk, hr8, hoff8, hcontF⟩, ⟨hφ', hφa, hnpc, hf, hra⟩⟩ :
+                (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+                ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+            clear hnd hsp hdf h14 h15 hbx h12 h13 hjn hve hg48 hg56 hsort hlastm hhd hg64 hg72 hg80 hdi hB hS hneed
+              htl e8 hal hspN hk32 hf32 hnm hnm32 hkl hcx hqk hr8 hoff8 hcontF hφ' hφa hnpc hf hra
             xrun hk
+            all_goals obtain ⟨⟨hnd, hsp, hdf, h14, h15, hbx, h12, h13, hjn⟩, ⟨hve, hg48, hg56, hsort, hlastm, hhd,
+                        hg64, hg72, hg80⟩, ⟨hdi, hB, hS, hneed, htl, e8, hal, hspN, hk32⟩, ⟨hf32, hnm, hnm32, hkl,
+                        hcx, hqk, hr8, hoff8, hcontF⟩, ⟨hφ', hφa, hnpc, hf, hra⟩⟩ := E8 ()
             ·
               rename_i hk4
               rw [hoR, show 8 * o / 8 = o by omega] at hk4

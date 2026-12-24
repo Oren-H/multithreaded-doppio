@@ -25,7 +25,7 @@ st_intern_str:
     shrq $3, %r9
     xorl %eax, %eax
     testq %r9, %r9
-    je st_intern_str__tail
+    je st_intern_str__short
 st_intern_str__words:
     movq (%rdi,%rax,8), %r10
     movq %r10, 16(%r8,%rax,8)
@@ -33,15 +33,36 @@ st_intern_str__words:
     cmpq %r9, %rax
     jb st_intern_str__words
 st_intern_str__tail:
-    shlq $3, %rax
-    cmpq %rsi, %rax
-    jae st_intern_str__done
-st_intern_str__bytes:
-    movzbl (%rdi,%rax), %r10d
-    movb %r10b, 16(%r8,%rax)
-    addq $1, %rax
-    cmpq %rsi, %rax
-    jb st_intern_str__bytes
+    movl %esi, %ecx
+    andl $7, %ecx
+    je st_intern_str__done
+    movq -8(%rdi,%rsi), %r10
+    negl %ecx
+    shll $3, %ecx
+    shrq %cl, %r10
+    movq %r10, 16(%r8,%rax,8)
+    jmp st_intern_str__done
+st_intern_str__short:
+    cmpl $4, %esi
+    jb st_intern_str__two
+    movl (%rdi), %r10d
+    movl -4(%rdi,%rsi), %ecx
+    movl %r10d, 16(%r8)
+    movl %ecx, 12(%r8,%rsi)
+    jmp st_intern_str__done
+st_intern_str__two:
+    cmpl $2, %esi
+    jb st_intern_str__one
+    movzwl (%rdi), %r10d
+    movzbl -1(%rdi,%rsi), %ecx
+    movw %r10w, 16(%r8)
+    movb %cl, 15(%r8,%rsi)
+    jmp st_intern_str__done
+st_intern_str__one:
+    testl %esi, %esi
+    je st_intern_str__done
+    movzbl (%rdi), %r10d
+    movb %r10b, 16(%r8)
 st_intern_str__done:
     movq %rdx, %rdi
     xorl %esi, %esi

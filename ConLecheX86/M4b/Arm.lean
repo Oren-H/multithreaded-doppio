@@ -1,6 +1,5 @@
 -- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
-
 public import ConLecheX86.M4b.IndLink
 public import ConLecheX86.M4a.ModelLink
 public import ConLecheX86.M4a.InstallsLink
@@ -62,7 +61,7 @@ theorem IndHyp.ofSpec {C : CoreI} {K : ColdI C} {KOK : Env → Env → EnvV → 
 theorem indArmH_ok {C : CoreI} {K : ColdI C} {KOK : Env → Env → EnvV → C.CS → Prop}
     (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) :
     IndOK C (indArmH C K) KOK := by
-  intro block nP σ σ' P d hB _ hx harm _ hf
+  intro block nP σ σ' P d hB _ hx harm hbd hf
   have H := IndHyp.ofSpec hC hK
   simp only [Store.decD, bind, Option.bind] at hx
   cases hb : block.mapM (C.store σ.core).decCI with
@@ -84,6 +83,6 @@ theorem indArmH_ok {C : CoreI} {K : ColdI C} {KOK : Env → Env → EnvV → C.C
     simp only [Except.ok.injEq, Prod.mk.injEq, true_and] at harm
     obtain ⟨hx4, hk4, Ld, Qd, hL, hQ, hpure, hfresh, hnd, hRL, hRQ⟩ :=
       checkIndDelta_link H σ.pins hB.kok hB.envWF hB.facts.storedT rfl hb hr
-    exact installHs_finish C hC hB hk4 hx4 hL hQ hfresh hnd hpure hRL hRQ hfold harm.symm hf
+    exact installHs_finish C hC hB hk4 hx4 hL hQ hfresh hnd hpure hRL hRQ hfold harm.symm hf hbd
 
 end ConLecheX86.Link.Ind

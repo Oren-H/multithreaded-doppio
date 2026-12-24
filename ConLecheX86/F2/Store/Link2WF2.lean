@@ -55,14 +55,14 @@ theorem mkBVar2_spec_WF2 {st st' : Store} {i h : Nat} (hwf : st.WF2)
   refine ⟨hwf', hX, ?_⟩
   rw [decodeE_view_lt (viewE_of_node hN) (hwf'.toWF.kids_lt hN)]
 
-theorem mkFVar2_spec_WF2 {st st' : Store} {idx : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF2)
-    (ht : st.decodeE ty = some et) (hi : st.mkFVar2 idx ty = some (h, st')) :
-    st'.WF2 ∧ Ext st st' ∧ st'.decodeE h = some (.fvar idx et) := by
+theorem internFVar2_spec_WF2 {st st' : Store} {idx : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF2)
+    (ht : st.decodeE ty = some et) (hi : st.internE2 (.fvar idx ty) = some (h, st')) :
+    st'.WF2 ∧ Ext st st' ∧ st'.decodeE h = some (.fvar (Store.numIn st.ctx h idx) et) := by
   obtain ⟨hwf', hX, hN, -⟩ := intern2_spec_WF2 (v := .e (.fvar idx ty)) hwf
     (by simp only [KidsOK, ht, Option.isSome_some]) hi
   refine ⟨hwf', hX, ?_⟩
   rw [decodeE_view_lt (viewE_of_node hN) (hwf'.toWF.kids_lt hN)]
-  simp only [decodeE_ext hX ht, Option.map_some]
+  simp only [decodeE_ext hX ht, Option.map_some, hX.ctx]
 
 theorem mkSort2_spec_WF2 {st st' : Store} {u h : Handle} {lu : Level} (hwf : st.WF2)
     (hu : st.decodeL u = some lu) (hi : st.mkSort2 u = some (h, st')) :

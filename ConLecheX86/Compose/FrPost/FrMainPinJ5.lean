@@ -1,4 +1,5 @@
-import ConLecheX86.Compose.FrPost.FrMainBlockJ5
+import ConLecheX86.Compose.FrPost.FrMainBlockJ
+import ConLecheX86.Compose.Bridge.FrPreSplit12J
 import ConLecheX86.Compose.ValueFamilyM
 
 open Kraken.X64
@@ -17,8 +18,8 @@ variable [XHost]
 /-- **`FrontOut`'s pure block** at an interface and a ghost (the conjunction `FrontOut` and `Absorb.absorb`
 spell out). -/
 def FrontPure (I : Iface) (b pb : ByteArray) (S B lo : BitVec 64) (q : FrontGhost I) : Prop :=
-  I.P.front b pb = .ok (q.σ0, q.rs) ∧ DeclShape q.d ∧ q.os.length < 2 ^ 32 ∧ RecsV I q.d q.os q.rs ∧
-    (∀ r ∈ q.rs, I.Live q.σ0 r) ∧ I.LoOK q.g0 lo ∧ AccD I S B q.d ∧ RdOK q.ob (4 * q.os.length)
+  I.P.front b pb = .ok (q.σ0, q.rs) ∧ DeclShape q.d ∧ q.os.length < 2 ^ 32 ∧ RecsV I q.d q.os q.rs q.σ0 ∧
+    (∀ r ∈ q.rs, I.Live q.σ0 q.g0 r) ∧ I.LoOK q.g0 lo ∧ AccD I S B q.d ∧ RdOK q.ob (4 * q.os.length)
 
 end ConLecheX86.Compose.FrPost.FrMainPinJ5
 

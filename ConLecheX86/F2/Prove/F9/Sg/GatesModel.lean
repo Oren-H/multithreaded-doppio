@@ -1,3 +1,4 @@
+-- Follows con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE) in part.
 import ConLecheX86.F2.Prove.F9.Sg.GatesIface
 import ConLecheX86.F2.Prove.F9.Sg.Reads
 import ConLecheX86.M4a.NatPinsLink

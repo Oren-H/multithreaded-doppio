@@ -33,7 +33,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.NestSt
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.Nest (NsCells NsAcc NfsChain)
-open ConLecheX86.Prove.F11.NestState.Code (code code_eq_text)
+open ConLecheX86.Prove.F11.NestState.Code (code)
 
 variable [XHost]
 

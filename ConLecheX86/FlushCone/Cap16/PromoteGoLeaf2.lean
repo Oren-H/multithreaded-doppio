@@ -10,7 +10,7 @@ namespace ConLecheX86.Prove.Cap16.GoLeaf2
 
 open ConLecheX86.Prove.Cap16 ConLecheX86.Prove.Cap16.GoCuts
 open ConLecheX86.Prove.Cap16.GoLeafArms
-open ConLecheX86.Prove.Cap16.GoLeaf (arm_fvar arm_const arm_nstr opt2_some some_of_isSome)
+open ConLecheX86.Prove.Cap16.GoLeaf (opt2_some some_of_isSome)
 
 variable [XHost]
 
@@ -54,7 +54,7 @@ theorem fvar_idx_lt32 {st : Store} (hwf : st.WF) {h : Handle} {i ty : Nat}
 omit [XHost] in
 theorem kid_fvar {st : Store} (hwf : st.WF) {h ty : Handle} {i : Nat}
     (hn : st.node? h = some (.e (.fvar i ty))) : (st.decodeE ty).isSome = true := by
-  have hold : st.decodeE h = (st.decodeE ty).map (ConLeche.Expr.fvar i) :=
+  have hold : st.decodeE h = (st.decodeE ty).map (ConLeche.Expr.fvar (Store.numIn st.ctx h i)) :=
     ConLecheX86.Link.decodeE_view_lt (ConLecheX86.Link.viewE_of_node hn) (hwf.kids_lt hn)
   have hd : (st.decodeE h).isSome = true := hwf.decodes_of_node hn
   rwa [hold, Option.isSome_map] at hd
@@ -86,10 +86,6 @@ theorem sub8_8' (r : BitVec 64) : r - 8#64 - 8#64 = r - 16#64 := by bv_omega
 
 omit [XHost] in
 theorem sub16_8'' (r : BitVec 64) : r - 16#64 - 8#64 = r - 24#64 := by bv_omega
-
-omit [XHost] in
-/-- The three subtractions as the arm writes them, in one step: `rw [sub8_8']` would rewrite the LAST two. -/
-theorem sub24 (r : BitVec 64) : r - 8#64 - 8#64 - 8#64 = r - 24#64 := by bv_omega
 
 omit [XHost] in
 /-- A points-to cell of eight bytes, given back as a region (the pushed word, when the frame is handed on). -/

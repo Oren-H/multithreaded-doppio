@@ -191,6 +191,22 @@ theorem name_f {r : BitVec 64} {sn N : Handle} {v : BitVec 32} (hr : r.toNat = s
   rw [BitVec.toNat_setWidth, hr, e, hv]
   exact Nat.mod_eq_of_lt (by rw [← hv]; exact v.isLt)
 
+/-! ## A unit of the arena -/
+
+section Unit
+
+variable [XHost]
+
+/-- The access of unit `idx + c / 4` of the arena, `c(%a,%idx,4)`, stays in the arena. -/
+theorem unit_acc {a idx : BitVec 64} {n c : Nat} (h : RdOK a (4 * n)) (hi : idx.toNat < 2 ^ 32)
+    (hb : idx.toNat + c / 4 < n) (hc : c % 4 = 0) (hc' : c < 2 ^ 32) :
+    RdOK (a + idx * 4#64 + BitVec.ofNat 64 c) 4 := by
+  refine h.within ?_
+  rw [show a + idx * 4#64 + BitVec.ofNat 64 c - a = idx * 4#64 + BitVec.ofNat 64 c by bv_omega]
+  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; omega
+
+end Unit
+
 /-! ## The cut table -/
 
 section Region

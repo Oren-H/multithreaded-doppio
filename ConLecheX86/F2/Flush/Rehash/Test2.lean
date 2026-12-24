@@ -1,6 +1,4 @@
 import ConLecheX86.F2.Flush.Rehash.Probe2
-import ConLecheX86.FlushCone.Prove.Cap16.RehashEntry
-import ConLecheX86.FlushCone.Prove.Cap16.RehashWord
 
 open Kraken.X64
 
@@ -15,7 +13,7 @@ theorem cutAt_cutTo2 {st : Store} {P : Nat} (hwf : st.WF2)
     (hb : ∀ (q : Handle) (e : Entry), st.nodes[q]? = some e → q < P → q + e.node.units ≤ P)
     (hPt : P ≤ st.top) (hP1 : 1 ≤ P) : CutAt st P (cutTo st P) := by
   have hwf' := cutTo_wf2 hwf hb (Nat.le_trans hPt hwf.top_le) hP1
-  refine ⟨hwf', ?_, ?_, ?_, ?_, rfl, rfl, rfl, rfl, ?_, ?_⟩
+  refine ⟨hwf', ?_, ?_, ?_, ?_, rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩
   · intro h hlt
     unfold cutTo
     rw [ConLecheX86.Link.restrict_nodes]
@@ -123,7 +121,7 @@ theorem r_test {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
   xrun hk
   · rename_i hlt
     have hlt' : h < x.P := by

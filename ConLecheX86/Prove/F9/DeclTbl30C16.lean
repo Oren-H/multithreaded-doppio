@@ -5,14 +5,14 @@ open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 
 namespace ConLecheX86.Prove.F9.Decl.Tbl30C16
 
 open ConLecheX86.Prove.F9.Decl
 open ConLecheX86.Prove.F9.Decl.Tbl30
 open ConLecheX86.Prove.F9.PinsC (NatOpTblCells)
-open ConLecheX86.Prove.F9.Flush (FlushI LArgs flushC)
+open ConLecheX86.Prove.F9.Flush (FlushI LArgs)
 
 variable [XHost] (I : Iface) (L : FlushI I)
 
@@ -27,6 +27,7 @@ def tblL : FlushI (tblI I) where
   liveF_live := L.liveF_live
   liveF_step := L.liveF_step
   liveF_flush := L.liveF_flush
+  own_flush := L.own_flush
   bnd := L.bnd
   VB S B s g := L.VB S B s g ∗ NatOpTblCells
   v_bnd := by
@@ -37,6 +38,7 @@ def tblL : FlushI (tblI I) where
       = ConLecheX86.Prove.F9.Flush.BndCells S (L.bnd S B s g) ∗ (L.VB S B s g ∗ NatOpTblCells)
     rw [h, sepConj_assoc]
   Tiled := L.Tiled
+  TiledB := L.TiledB
   tiled_step := L.tiled_step
   tiled_flush := L.tiled_flush
   small_step := L.small_step
@@ -62,7 +64,7 @@ theorem foldF_of_tbl {Fl : I.P.St → I.G → I.P.St → I.G → Prop} {σ0 σ :
       Cap16Fold.FoldF I Fl σ0 g0 rs s g)
     .nil ?_ ?_ h
   · exact fun r _ h2 h3 ih => Cap16Fold.FoldF.step (I := I) r ih h2 h3
-  · exact fun _ hne hf ih => Cap16Fold.FoldF.flush (I := I) ih hne hf
+  · exact fun _ hf ih => Cap16Fold.FoldF.flush (I := I) ih hf
 
 theorem post_in_imp {A : Type} (φ φ' : A → Prop) (C C' : A → SepProp) (Q T : SepProp)
     (hφ : ∀ a, φ' a → φ a) (hC : ∀ a, C' a = C a ∗ T) :

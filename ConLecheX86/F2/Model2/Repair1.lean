@@ -2,6 +2,7 @@ module
 
 public import ConLecheX86.F2.Model2.Copy1
 public import ConLecheX86.M3k.Levels
+public import ConLecheX86.M3k.OpenLink
 public import ConLecheX86.M3a.SharedLink
 public import ConLecheX86.M3b.Hyp
 public import ConLecheX86.M3a.IotaPartsLink
@@ -55,6 +56,16 @@ theorem internLH_specF2 {v : NodeL} {s s' : RState} {h : Handle} (hk : KOK P env
   obtain ⟨st', hi, rfl⟩ := internLH_okF2 hr
   obtain ⟨hwf', -, hN, -⟩ := intern2_spec hk.wf hkid hi
   exact ⟨hk.grow hwf' (Kept.intern_growsF2 hk.wf hkid hi), Kept.intern_growsF2 hk.wf hkid hi, hN⟩
+
+/-- `mkE_fvar_ok` (M3k `OpenLink`) at the second form. -/
+theorem mkE_fvar_okF2 {s₀ s₁ : RState} {i : Nat} {T v : Handle} {DOM : Expr} (hs : KOKL P env fe s₀) (hT : s₀.store.decodeE T = some DOM)
+    (hr : Red.mkEF2 (.fvar i T) s₀ = .ok (v, s₁)) :
+    KOKL P env fe s₁ ∧ s₀.store.Ext s₁.store ∧ s₁.store.viewE? v = some (.fvar i T) ∧ s₁.opened = s₀.opened := by
+  unfold Red.mkEF2 at hr
+  obtain ⟨st', h1, rfl⟩ := Red.runW_ok.mp hr
+  have hk : s₀.store.KidsOK (.e (.fvar i T)) := by simp only [Store.KidsOK, hT, Option.isSome_some]
+  obtain ⟨hwf', hX, hN, -⟩ := intern2_spec hs.wf hk h1
+  exact ⟨hs.grow hwf' (Kept.intern_growsF2 hs.wf hk h1), hX, viewE_of_node hN, rfl⟩
 
 end
 
@@ -117,12 +128,6 @@ theorem rd_kok_internF2 {s : RState} {v : Node} {h : Handle} {st' : Store} (hs :
     KOKL P env fe { s with store := st' } :=
   hs.grow (intern2_spec hs.wf hk hi).1 (Kept.intern_growsF2 hs.wf hk hi)
 
-/-- `M3c.lazy_kok_intern` (`Link/Lazy`) at the second form. -/
-theorem lazy_kok_internF2 {s : RState} {v : Node} {h : Handle} {st' : Store} (hs : KOKL P env fe s)
-    (hk : s.store.KidsOK v) (hi : s.store.intern2 v = some (h, st')) :
-    KOKL P env fe { s with store := st' } :=
-  KOKL.grow hs (intern2_spec hs.wf hk hi).1 (Kept.intern_growsF2 hs.wf hk hi)
-
 /-- `M3c.certs_kokl_intern` (`Link/Certs`) at the second form. -/
 theorem certs_kokl_internF2 {s : RState} {v : Node} {h : Handle} {st' : Store}
     (hs : KOKL P env fe s) (hk : s.store.KidsOK v) (hi : s.store.intern2 v = some (h, st')) :
@@ -181,7 +186,7 @@ theorem intern_run'_spF2 {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     subst e2
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', -, -, -⟩ := intern2_spec hok.wf hk hi
-    exact ⟨by rw [hst], PStep.ofGrows' (Kept.intern_growsF2 hok.wf hk hi) hwf'⟩
+    exact ⟨by rw [hst], PStep.ofGrows' hok (Kept.intern_growsF2 hok.wf hk hi) hwf'⟩
 
 /-- `Ind.intern_run_sum'` (`SumInstall`) at the second form. -/
 theorem intern_run_sum'F2 {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
@@ -202,7 +207,7 @@ theorem intern_run_sum'F2 {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hx, -⟩ := intern2_spec hok.wf hk hi
     have hg := Link.Kept.intern_growsF2 hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hx, fun P env V hk' => ?_⟩, by rw [hst]⟩
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hx.ctx.trans hok.ctx⟩, by rw [hst]; exact hx, fun P env V hk' => ?_⟩, by rw [hst]⟩
     exact (hI (σ := σ)).grow hk' hg hwf'
 
 /-- `Ind.intern_run'_pw` (`PosWalks`) at the second form. -/
@@ -224,7 +229,7 @@ theorem intern_run'_pwF2 {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hp
     have hst := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hX, -, -⟩ := intern2_spec hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hX, fun P env V hK =>
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hX.ctx.trans hok.ctx⟩, by rw [hst]; exact hX, fun P env V hK =>
       (hI (σ := σ)).grow hK (Kept.intern_growsF2 hok.wf hk hi) hwf'⟩, by rw [hst]⟩
 
 /-- `Ind.intern_pstep_bs'` (`BlockShape`) at the second form. -/
@@ -234,7 +239,7 @@ theorem intern_pstep_bs'F2 {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
   obtain ⟨st', hi, rfl⟩ := intern_run_bs'F2 hrun
   have hg := Kept.intern_growsF2 hok.wf hk hi
   obtain ⟨hwf', -, -, -⟩ := intern2_spec hok.wf hk hi
-  refine ⟨PStep.of_grows_bs' hwf' hg, ?_⟩
+  refine ⟨PStep.of_grows_bs' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hi
 
 /-- `Ind.intern_run_in'` (`Install`) at the second form. -/
@@ -257,7 +262,7 @@ theorem intern_run_in'F2 {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     subst e2
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', -, -, -⟩ := intern2_spec hok.wf hk hi
-    exact ⟨by rw [hst], PStep.ofGrows_in' (Kept.intern_growsF2 hok.wf hk hi) hwf'⟩
+    exact ⟨by rw [hst], PStep.ofGrows_in' hok (Kept.intern_growsF2 hok.wf hk hi) hwf'⟩
 
 /-- `Ind.intern_run_pos'` (`Positivity`) at the second form. -/
 theorem intern_run_pos'F2 {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
@@ -278,7 +283,7 @@ theorem intern_run_pos'F2 {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hp
     have hst := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hX, -, -⟩ := intern2_spec hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hX, fun P env V hK =>
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hX.ctx.trans hok.ctx⟩, by rw [hst]; exact hX, fun P env V hK =>
       (hI (σ := σ)).grow hK (Kept.intern_growsF2 hok.wf hk hi) hwf'⟩, by rw [hst]⟩
 
 /-- `Ind.intern_run_bi'` (`BlockInstall`, private there) at the second form, stated public. -/
@@ -300,7 +305,7 @@ theorem intern_run_bi'F2 {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hx, -⟩ := intern2_spec hok.wf hk hi
     have hg := Link.Kept.intern_growsF2 hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hx, fun P env V hk' => ?_⟩, by rw [hst]⟩
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hx.ctx.trans hok.ctx⟩, by rw [hst]; exact hx, fun P env V hk' => ?_⟩, by rw [hst]⟩
     exact (hI (σ := σ)).grow hk' hg hwf'
 
 /-- `Ind.intern_run_rc'` (`RecCheck`) at the second form. -/
@@ -322,7 +327,7 @@ theorem intern_run_rc'F2 {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hp
     have hst := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hX, -, -⟩ := intern2_spec hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hX, fun P env V hK =>
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hX.ctx.trans hok.ctx⟩, by rw [hst]; exact hX, fun P env V hK =>
       (hI (σ := σ)).grow hK (Kept.intern_growsF2 hok.wf hk hi) hwf'⟩, by rw [hst]⟩
 
 /-- `Ind.intern_run_gr'` (`GenRec`) at the second form. -/
@@ -344,7 +349,7 @@ theorem intern_run_gr'F2 {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hx, -⟩ := intern2_spec hok.wf hk hi
     have hg := Link.Kept.intern_growsF2 hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hx, fun P env V hk' => ?_⟩, by rw [hst]⟩
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hx.ctx.trans hok.ctx⟩, by rw [hst]; exact hx, fun P env V hk' => ?_⟩, by rw [hst]⟩
     exact (hI (σ := σ)).grow hk' hg hwf'
 
 /-- `Ind.intern_run_grB'` (`GenRec`) at the second form. -/
@@ -366,7 +371,7 @@ theorem intern_run_grB'F2 {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hp
     have hst := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hX, -, -⟩ := intern2_spec hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hX, fun P env V hK =>
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hX.ctx.trans hok.ctx⟩, by rw [hst]; exact hX, fun P env V hK =>
       (hI (σ := σ)).grow hK (Kept.intern_growsF2 hok.wf hk hi) hwf'⟩, by rw [hst]⟩
 
 /-- `Ind.intern_pstep_bt'` (`BlockTail`, private there) at the second form, stated public. -/
@@ -376,7 +381,7 @@ theorem intern_pstep_bt'F2 {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
   obtain ⟨st', hi, rfl⟩ := intern_run_bt'F2 hrun
   have hg := Kept.intern_growsF2 hok.wf hk hi
   obtain ⟨hwf', -, -, -⟩ := intern2_spec hok.wf hk hi
-  refine ⟨PStep.of_grows_bt' hwf' hg, ?_⟩
+  refine ⟨PStep.of_grows_bt' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hi
 
 /-- `Ind.intern_run_ir'` (`IotaRead`, private there) at the second form: its statement names `IotaRead`'s private
@@ -396,7 +401,7 @@ private theorem intern_run_ir'F2_hand {s s' : σ} {v : Node} {h : Handle} (hok :
     subst hs₂
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hp
     have hst := (hI (σ := σ)).store_set s st'
-    refine ⟨GS_ir'.of_grows (intern2_spec hok.wf hk hi).1 (Kept.intern_growsF2 hok.wf hk hi), ?_⟩
+    refine ⟨GS_ir'.of_grows hok (intern2_spec hok.wf hk hi).1 (Kept.intern_growsF2 hok.wf hk hi), ?_⟩
     rw [hst]
 
 namespace SRBgrB
@@ -417,7 +422,7 @@ theorem intern_grow_sr'F2 {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
   have hwf' := (intern2_spec hok.wf hk hi).1
   have hg := Kept.intern_growsF2 hok.wf hk hi
   have e := (hI (σ := σ)).store_set s st'
-  exact ⟨PStep.of_grows_sr' hwf' hg, by rw [e]; exact hg, by rw [e]; exact hi⟩
+  exact ⟨PStep.of_grows_sr' hok hwf' hg, by rw [e]; exact hg, by rw [e]; exact hi⟩
 
 end SRB
 
@@ -451,37 +456,6 @@ open ConLeche ConLeche.Verify ConLecheX86.Model ConLecheX86.Model.Ind
 
 section
 variable {σ : Type} [IndCtx σ] [IndLaw σ]
-
-/-- `Ind.Facts.RunAux.intern_step` (`Facts/Run`) at the second form. -/
-theorem RunAux.intern_stepF2 {s s' : σ} {v : Node} {h : Handle}
-    (hok : StateOK s) (hk : (IndCtx.store s).KidsOK v)
-    (hrun : (Ind.internF2 v : AM σ Handle) s = .ok (h, s')) :
-    PStep s s' ∧ (IndCtx.store s').node? h = some v := by
-  simp only [Ind.internF2, getStore, setStore, fail, bind, StateT.bind, get, getThe, MonadStateOf.get,
-    StateT.get, pure, StateT.pure, Except.bind, Except.pure, modify, modifyGet,
-    MonadStateOf.modifyGet] at hrun
-  cases hi : (IndCtx.store s).intern2 v with
-  | none => simp only [hi] at hrun; exact nomatch hrun
-  | some p =>
-    obtain ⟨h', st'⟩ := p
-    simp only [hi] at hrun
-    cases hrun
-    have hs := (hI (σ := σ)).store_set s st'
-    obtain ⟨hwf', hx, hn, -⟩ := Link.intern2_spec hok.wf hk hi
-    have hg := Link.Kept.intern_growsF2 hok.wf hk hi
-    exact ⟨⟨⟨by rw [hs]; exact hwf'⟩, by rw [hs]; exact hx,
-      fun P env V hk0 => (hI (σ := σ)).grow hk0 hg hwf'⟩, by rw [hs]; exact hn⟩
-
-/-- `Ind.Facts.RelAux.intern_step` (`Facts/Rel`) at the second form. -/
-theorem RelAux.intern_stepF2 {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
-    (hk : (IndCtx.store s).KidsOK v) (hr : (Ind.internF2 v : AM σ Handle) s = .ok (h, s')) :
-    PStep s s' ∧ (IndCtx.store s).intern2 v = some (h, IndCtx.store s') := by
-  obtain ⟨st', hi, rfl⟩ := ExprOpsAux.intern_okF2 hr
-  have hg := Link.Kept.intern_growsF2 hok.wf hk hi
-  obtain ⟨hwf', -, -, -⟩ := Link.intern2_spec hok.wf hk hi
-  obtain ⟨a, b, c⟩ := ExprOpsAux.grow_frame hok hg hwf'
-  rw [(hI (σ := σ)).store_set]
-  exact ⟨⟨a, b, c⟩, hi⟩
 
 end
 

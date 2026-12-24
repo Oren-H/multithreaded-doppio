@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.Env.TestText
 import ConLecheX86.F2.Prove.F7.WcallK2
@@ -425,7 +424,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {no ns nd : Nat} (hno : no + 16
   obtain ⟨-, -, -, hbu, hb32⟩ := live_facts2 hok hvb
   have hau3 := ConLecheX86.F2.Prove.F5.Spine.three_le_units (Node.e va)
   have hbu3 := ConLecheX86.F2.Prove.F5.Spine.three_le_units (Node.e vb)
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x.x.hs.length) := by rw [h14]; exact hacc.2.2.2.1
   obtain ⟨hhlen, hh17⟩ := hwk x.fe x.σ.store x.x.hs hrep.2.2.2.1
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 8) (by omega)
@@ -434,7 +433,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {no ns nd : Nat} (hno : no + 16
   have htA := ConLecheX86.F2.Prove.F7.QuickDefeq.tag32 hok.arena hva
   simp only [Mem, KCells, StoreCells2] at hmem ⊢
   rw [← h14, ← h15] at hmem ⊢
-  xrunH hk
+  bv_hiddenK (xstep 5)
+  all_goals bv_pruneK
   ·
     rename_i h
     rw [hdi] at h
@@ -467,7 +467,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {no ns nd : Nat} (hno : no + 16
   have hfi : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rsi.toBitVec.toNat + 1) 0#32)).toNat <
       x.x.img.us.length := by
     rw [hrax]; omega
-  xrunH hk
+  bv_hiddenK (xstep 8)
+  all_goals bv_pruneK
   ·
     rename_i h
     rw [hdi, hhi] at h
@@ -644,22 +645,6 @@ theorem str_of_list_expand_meets_code {k : Nat} (hk : XInfixAt code k) {no ns nd
       | .entry => r_entry V hk hno hns hol hstr hwk x R ra t
       | .no σ xi φ => r_no V hk nd x R ra t σ xi φ) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- The blocks are the text's: the first function of `str_of_list.s`. -/
-theorem code_eq_text : ConLecheX86.Text.Version14.fn.str_of_list =
-    ConLecheX86.Text.Version14.fn.str_of_list.take 0 ++ (code ++ ConLecheX86.Text.Version14.fn.str_of_list.drop 29) := by
-  rfl
-
-/-- **`str_of_list_expand`, the pinned text, meets its contract**: at every placement of `str_of_list.s`, given the
-contracts of `of_list_on` and `str_lit_to_ctor` and the view's law of slot 17. -/
-theorem str_of_list_expand_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.str_of_list k) {no ns nd : Nat}
-    (hno : no + 16 ≤ nd) (hns : ns ≤ nd)
-    (hol : (ofListOnK V no).Meets 0 (Kraken.Labels.label! "of_list_on"))
-    (hstr : (strLitK V ns).Meets 0 (Kraken.Labels.label! "str_lit_to_ctor"))
-    (hwk : ∀ (fe : EnvV) (st : Store) (hs : List (BitVec 32)), V.hOK fe st hs →
-      hs.length = 4096 ∧ (hs.getD 17 0#32).toNat = fe.wk.get .stringOfListName) :
-    (strExpK V nd).Meets 0 (Kraken.Labels.label! "str_of_list_expand") :=
-  str_of_list_expand_meets_code V (ConLecheX86.F2.Prove.Env.Tests.placed_mid code_eq_text hk) hno hns hol hstr hwk
 
 end Region
 

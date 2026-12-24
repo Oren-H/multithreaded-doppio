@@ -61,7 +61,7 @@ theorem r_pt {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0)
   have hdl : s.regs.rdx.toBitVec.toNat < g'.x.img.us.length := by rw [hdn]; exact hty
   have hwc : g'.w.c = BitVec.ofNat 64 g'.s.c := (ho.hw.c (by simp)).elim id (fun e => absurd e.1 (by simp [Lab.looseC]))
   obtain ⟨hc1, hc2, hc3⟩ := cnt_sub hwc ho.c
-  have hlv : LiveE g'.σ.store g'.s.t := by rw [LiveE, ho.view]; rfl
+  have hlv : LiveE g'.σ.store g'.s.t := by obtain ⟨_, hv⟩ := ho.view; rw [LiveE, hv]; rfl
   obtain rfl := ho.fway.rbp
   by_cases hpi : ∃ d a, vt = .forallE d a
   · obtain ⟨d, a, rfl⟩ := hpi

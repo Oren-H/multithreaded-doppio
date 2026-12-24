@@ -24,10 +24,15 @@ def mkConstVC (V : Tables2) : Contract (MkArgs2 V) :=
       (st.decodeLs t.regs.rsi.toBitVec.toNat).isSome)
     (fun st t => st.mkConst2 t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat) [2, 3]
 
-/-- `st_mk_fvar(idx, ty)`: any 64-bit `idx` (`idx ≥ 2^32` gives up). -/
+/-- `st_mk_fvar(idx, ty)`: any 64-bit `idx` (`idx ≥ 2^29`, a name's number, gives up). -/
 def mkFVarVC (V : Tables2) : Contract (MkArgs2 V) :=
   mkVC2 V (fun st _ t => (st.decodeE t.regs.rsi.toBitVec.toNat).isSome)
     (fun st t => st.mkFVar2 t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat) [2]
+
+/-- `st_mk_fvar_n(idx, ty)`: any `idx` that fits its field, a name's included. -/
+def mkFVarNVC (V : Tables2) : Contract (MkArgs2 V) :=
+  mkVC2 V (fun st _ t => t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧ (st.decodeE t.regs.rsi.toBitVec.toNat).isSome)
+    (fun st t => st.mkFVarN2 t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat) [2]
 
 /-- `st_mk_natlit(v)` with the literal-resolution word `lr` at `S_LIT_RES`. -/
 def mkNatLitVC (V : Tables2) (lr : BitVec 64) : Contract (MkArgs2 V) :=

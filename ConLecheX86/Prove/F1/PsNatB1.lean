@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Prove.F1.ValBase
 import ConLecheX86.Prove.F1.PsNat
@@ -106,9 +105,5 @@ ps_nat__test:
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
 
 variable [XHost]
-
-omit [XHost] in
-/-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.ps_nat := by rfl
 
 end ConLecheX86.Prove.F1.PsNatB1

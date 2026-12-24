@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.InstLiftC
 import ConLecheX86.F2.Prove.F5.InstLiftModel
 import ConLecheX86.F2.Prove.Walk.LiftGoC
@@ -8,8 +7,12 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.Prove.F5.InstLiftK
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.F2.Prove.F5.InstLiftGoMeets
 import ConLecheX86.Prove.View.RBitsIntern
+import ConLecheX86.F2.Prove.F5.InstLiftGoE
+import ConLecheX86.F2.Prove.F5.InstLiftGoRMiss
+import ConLecheX86.F2.Prove.F5.InstLiftTop
+import ConLecheX86.F2.Prove.F5.InstLiftGoRBin
+import ConLecheX86.F2.Prove.F5.InstLiftGoRLet
 
 open Kraken.X64
 
@@ -122,8 +125,6 @@ def newImg (T : TierI) (IV : ILView T.V) (y : KArgs T.V ILA) (img' : StoreImg2) 
   ⟨img', vi', y.x.env, IV.upd y.x.kept gen' ws' n1 n2, y.x.hs⟩
 
 end Knot
-
-/-! ## The bridge from the native at `ilT` -/
 
 section Knot2
 

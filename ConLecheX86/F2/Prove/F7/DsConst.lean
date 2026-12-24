@@ -35,13 +35,13 @@ section Place
 variable [XHost]
 
 theorem b5_at {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code k) :
-    XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.b5 (k + b0.length + b1.length + b4.length) := by
-  have h : XInfixAt (b0 ++ b1 ++ b4 ++ b5 ++ (b6o ++ b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m) ++ (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j) ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) k := hk
+    XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.b5 (k + b0.length + b1.length + b4.length + b4a.length) := by
+  have h : XInfixAt (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ (b6o ++ b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m) ++ (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j) ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) k := hk
   exact X86WP.Loop.infix_right_at
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left
       (infix_append_left (infix_append_left (infix_append_left h)))))))
-    (X86WP.Loop.len_app_at (X86WP.Loop.len_app_at (X86WP.Loop.fall_key b0 k) (X86WP.Loop.fall_key b1 _))
-      (X86WP.Loop.fall_key b4 _))
+    (X86WP.Loop.len_app_at (X86WP.Loop.len_app_at (X86WP.Loop.len_app_at (X86WP.Loop.fall_key b0 k) (X86WP.Loop.fall_key b1 _))
+      (X86WP.Loop.fall_key b4 _)) (X86WP.Loop.fall_key b4a _))
 
 end Place
 
@@ -237,8 +237,8 @@ theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep0.1.wf
   have hwa : x.a.a + 3 ≤ x.x.img.us.length := viewE_span hrep0.1 hva
   have hwb : x.a.b + 3 ≤ x.x.img.us.length := viewE_span hrep0.1 hvb
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15s]; exact hacc0.1.2.1
-  have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := RdOK.of_wr hBw
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15s]; exact hacc0.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hBw
   have hwa8 : x.a.a + 8 ≤ x.x.img.us.length := span_const hrep0.1 hva
   simp only [handle_eq] at ha32 hb32 hwa hwb hbx hbp hwa8
   have hbxl2 : s.regs.rbx.toBitVec.toNat + 2 < x.x.img.us.length := by omega

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F7.DefeqStated
 import ConLecheX86.F2.Prove.F7.DefeqBody
 import ConLecheX86.F2.Compose.Bridge.KnotArmsM
@@ -16,6 +16,8 @@ import ConLecheX86.F2.Compose.Closed.env_find
 import ConLecheX86.F2.Compose.Placed3.Part2
 import ConLecheX86.F2.Compose.Placed3.Part3
 import ConLecheX86.Compose.HostOf
+import ConLecheX86.F2.Prove.F7.CtxK
+import ConLecheX86.F2.Prove.F7.ProofIrrelText
 
 open Kraken.X64
 
@@ -26,25 +28,25 @@ open ConLecheX86.Model
 namespace ConLecheX86.F2.Compose.Closed.HdbodyC3M
 
 theorem hdbody_c3M [XHost] (K : EnvV → Nat → Bool → KnotH) (UW : ConLecheX86.F2.Prove.F7.Loop.UnfoldM)
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hW : ConLecheX86.F2.Prove.F7.DefeqC.NatNameSlot (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL))
     (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
     (hsl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
-    (x_lz : ∀ g : Nat, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
+    (x_lz : ∀ g : Nat, 1 ≤ g → ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
         K (g + 1) →
       (ConLecheX86.F2.Prove.F7.V13.armNeC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
         K
         (ConLecheX86.F2.Prove.F7.DefeqStated.lazyU UW) g).Meets 0
         (Kraken.Labels.label! "defeq_lazy")) :
-    ∀ f : Nat, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
+    ∀ f : Nat, 1 ≤ f → ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
         K (f + 1) →
       (ConLecheX86.F2.Prove.F7.V13.armNeC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
         K
         (ConLecheX86.F2.Prove.F7.DefeqStated.bodyU UW) f).Meets 0
         (Kraken.Labels.label! "defeq_body") := by
-  intro f hb
-  obtain ⟨kd, hd⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
+  intro f hf1 hb
+  obtain ⟨kd, hd⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_defeq
   exact ConLecheX86.F2.Prove.F7.DefeqStated.defeq_body_meets _ K UW hd f (hb f (Nat.lt_succ_self f))
     (nt := 40) (nf := 40) (na := 24)
@@ -57,7 +59,7 @@ theorem hdbody_c3M [XHost] (K : EnvV → Nat → Bool → KnotH) (UW : ConLecheX
       (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) hW hef hsl 40 (Nat.le_refl 40))
     (ConLecheX86.F2.Prove.F7.DefeqStated.defeq_ctor_against_meets hd
       (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) hef hsl 24 (Nat.le_refl 24))
-    (x_lz f hb)
+    (x_lz f hf1 hb)
 
 theorem lzero_KV [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) :
@@ -65,7 +67,7 @@ theorem lzero_KV [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2
   fun _ _ _ _ hok hh => ConLecheX86.F2.Prove.View.lzero_of_hOKW hok hh
 
 theorem proofIrrel_c3V [XHost] (K : EnvV → Nat → Bool → KnotH)
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hlv : ∀ m : Nat, (ConLecheX86.F2.Prove.F7.lvlEquivC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) m).Meets 0
       (Kraken.Labels.label! "lvl_equiv")) :
@@ -75,13 +77,13 @@ theorem proofIrrel_c3V [XHost] (K : EnvV → Nat → Bool → KnotH)
         K ConLecheX86.F2.Prove.F7.ProofIrrel.proofIrrelA n).Meets 0
         (Kraken.Labels.label! "proof_irrel") := by
   intro n hb
-  obtain ⟨_, hp⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
+  obtain ⟨_, hp⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_proof_irrel
   exact ConLecheX86.F2.Prove.F7.ProofIrrel.proof_irrel_meets _ _ hp n (hb n (Nat.lt_succ_self n)) (hlv n)
     (lzero_KV M V.WL)
 
 theorem hdbody_c3M_of [XHost] (K : EnvV → Nat → Bool → KnotH) (UW : ConLecheX86.F2.Prove.F7.Loop.UnfoldM)
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hW : ConLecheX86.F2.Prove.F7.DefeqC.NatNameSlot (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL))
     (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
@@ -93,17 +95,17 @@ theorem hdbody_c3M_of [XHost] (K : EnvV → Nat → Bool → KnotH) (UW : ConLec
     (oA : ∀ g : Nat, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
         K (g + 1) → ConLecheX86.F2.Compose.DefeqArmsAt K UW M V.WL g)
     (hKC : ConLecheX86.F2.Prove.F7.DefeqLazy.WcSlot K) :
-    ∀ f : Nat, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
+    ∀ f : Nat, 1 ≤ f → ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
         K (f + 1) →
       (ConLecheX86.F2.Prove.F7.V13.armNeC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
         K
         (ConLecheX86.F2.Prove.F7.DefeqStated.bodyU UW) f).Meets 0
         (Kraken.Labels.label! "defeq_body") := by
   refine hdbody_c3M K UW M V hW hef hsl ?_
-  intro g hbg
-  obtain ⟨_, hd⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
+  intro g hg1 hbg
+  obtain ⟨_, hd⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_defeq
-  exact ConLecheX86.F2.Compose.defeqLazy_ofM K UW M V.WL hd g hKC hbg (oA g hbg) hpw
+  exact ConLecheX86.F2.Compose.defeqLazy_ofM K UW M V.WL hd g hg1 hKC hbg (oA g hbg) hpw
     (by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega) (proofIrrel_c3V K M V hlv g hbg)
 
 end ConLecheX86.F2.Compose.Closed.HdbodyC3M

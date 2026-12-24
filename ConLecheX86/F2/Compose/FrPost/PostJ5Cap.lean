@@ -1,7 +1,7 @@
 import ConLecheX86.Hand.Prove.F0.CellsLayout
 import ConLecheX86.F2.Compose.FrPost.FrameJ5
 import ConLecheX86.F2.Compose.FrPost.HalfMKept
-import ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5
+import ConLecheX86.F2.Compose.FrPost.CellsHalfJ5
 import ConLecheX86.Prove.View.EntryCells
 import ConLecheX86.Hand.Kept.TblHead
 import ConLecheX86.Hand.Kept.FreeRange
@@ -16,7 +16,7 @@ open ConLecheX86.Prove.F0.LayoutJoinM (genCell)
 open ConLecheX86.F2.Prove.F0.LayoutJoinM (lgLocal)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof)
-open ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5 (lZ liZ)
+open ConLecheX86.F2.Compose.FrPost.CellsHalfJ5 (lZ liZ)
 
 namespace ConLecheX86.F2.Compose.FrPost.PostJ5Cap
 
@@ -31,12 +31,14 @@ def keptFrWords (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64)
    (S_LOCAL_SHIFT, nb (59 - lgLocal inl)), (S_LBV_BASE, at' W M.lbv)]
 
 omit [XHost] in
-set_option maxHeartbeats 1000000 in
-set_option maxRecDepth 100000 in
+#kernel_rfl frWordsJ5_app_fn (fun (M : LMap) (W : BitVec 64) (inl L : Nat) => ConLecheX86.F2.Compose.FrPost.FrameJ5.frWordsJ5 M W inl L)
+  (fun (M : LMap) (W : BitVec 64) (inl _ : Nat) => ConLecheX86.F2.Compose.FrPostM.frWords5 M W inl ++ keptFrWords M W inl)
+
+omit [XHost] in
 theorem frWordsJ5_app (M : LMap) (W : BitVec 64) (inl L : Nat) :
     ConLecheX86.F2.Compose.FrPost.FrameJ5.frWordsJ5 M W inl L =
-      ConLecheX86.F2.Compose.FrPostM.frWords5 M W inl ++ keptFrWords M W inl := by
-  rfl
+      ConLecheX86.F2.Compose.FrPostM.frWords5 M W inl ++ keptFrWords M W inl :=
+  congrFun (congrFun (congrFun (congrFun frWordsJ5_app_fn M) W) inl) L
 
 omit [XHost] in
 /-- **The five kept cells out of the stage-5 frame's cells.** -/
@@ -138,25 +140,26 @@ theorem perm_drop_frx (Cw Th Ex Cn Fc K F Sur Z R : SepProp) (hz : Cn ∗ (Z ∗
     (sepConj_mono_right (entails_anyHeap _)))))
 
 omit [XHost] in
-/-- **The counts' table's share, the free ranges' zero areas, the level memo's base word and PWM's part give the tenants'
-cells at the entry image at PWM's base `pb`, without the explicit stack's** (`MemoTable.fr_entry_cells`), and the kept
-memo's low part (`TblHead.tblLow`: the third table, zero, and the tags' bytes). -/
-theorem fr_zero_entry (S pb xb xl : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg)
-    (hz3 : m.ws3 = List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0) :
+theorem fr_zero_entry (S pb xb xl ab hb : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg)
+    (hz3 : m.ws3 = List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0)
+    (hzn : m.num = ConLecheX86.F2.Prove.Walk.Wn.numEntry) :
     ConLecheX86.F2.Compose.FrPost.FrameJ5.CntLay S ∗ (zeroAreas S [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 147456)] ∗
         (ConLecheX86.Hand.Kept.FrLx.entryExtra S ∗
           ((pb ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS 0#64) ∗
-            ConLecheX86.Hand.Kept.FrPwm.entryExtra S pb))) ⊢
+            ConLecheX86.Hand.Kept.FrPwm.entryExtra S pb) ∗
+          (ConLecheX86.Hand.Kept.FrCtx.entryExtra S ∗ ConLecheX86.Hand.Kept.FrXs.entryExtra S) ∗
+          (((ab ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrAsk.ASK_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrAsk.entryExtra S ab) ∗
+            ((hb ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrHome.HOME_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrHome.entryExtra S hb) ∗ ConLecheX86.Hand.Kept.FrLater.entryZ S))) ⊢
       (ConLecheX86.Hand.Kept.TblHead.tblLow S m ∗
-        ConLecheX86.F2.Prove.Kept.MemoTable.frCellsNS S (ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl)) ∗ anyHeap := by
-  refine entails_trans (sepConj_mono_right (Entails.of_eq (sepConj_assoc _ _ _).symm)) ?_
-  refine entails_trans (ConLecheX86.F2.Prove.Kept.MemoTable.fr_entry_cells S pb xb xl) ?_
+        ConLecheX86.F2.Prove.Kept.MemoTable.frCellsNS S (ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl ab hb)) ∗ anyHeap := by
+  refine entails_trans (sepConj_mono_right (Entails.of_eq ((fun Z X P C D => by ac_rfl : ∀ Z X P C D : SepProp, Z ∗ (X ∗ P ∗ C ∗ D) = ((Z ∗ X) ∗ P) ∗ C ∗ D) _ _ _ _ _))) ?_
+  refine entails_trans (ConLecheX86.F2.Prove.Kept.MemoTable.fr_entry_cells S pb xb xl ab hb) ?_
   unfold ConLecheX86.F2.Prove.Kept.MemoTable.longWords
   refine entails_trans (Entails.of_eq (by ac_rfl : _ =
     ((((S + 2490368#64) ↦₆₄* List.replicate 18432 0#64) ∗ ConLecheX86.Hand.Kept.FrLpu.tagWords S) ∗
-      ConLecheX86.F2.Prove.Kept.MemoTable.frCellsNS S (ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl)) ∗
+      ConLecheX86.F2.Prove.Kept.MemoTable.frCellsNS S (ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl ab hb)) ∗
       anyHeap)) ?_
-  exact sepConj_mono_left (sepConj_mono_left (ConLecheX86.Hand.Kept.TblHead.tblLow_entry S m hz3))
+  exact sepConj_mono_left (sepConj_mono_left (ConLecheX86.Hand.Kept.TblHead.tblLow_entry S m hz3 hzn))
 
 /-! ## Obligation (1) at the widened frame -/
 
@@ -169,14 +172,14 @@ theorem frFJ5_entails_keeM {M : LMap} (a : CallArgs)
       ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (Wof a) (lZ M a) (liZ M a) ∗
         ConLecheX86.Hand.Kept.TblHead.tblNS (Wof a)
           (ConLecheX86.Hand.KeptTblEntry.tblEntry M (Wof a) a.b.size) ∗
-        ConLecheX86.F2.Compose.OuterCap.capWords (Wof a) cg ∗
+        ConLecheX86.F2.Compose.OuterCap.capWordsNS (Wof a) cg ∗
           ConLecheX86.F2.Compose.FrPostM.FrF5K M a := by
   unfold ConLecheX86.F2.Compose.FrPost.FrameJ5.FrFJ5 ConLecheX86.F2.Compose.FrPost.FrameJ5.FrFJ5o
     ConLecheX86.F2.Compose.FrPost.FrameJ5.CapLay ConLecheX86.F2.Compose.FrPostM.FrF5K
   rw [hM, hcg, ConLecheX86.Hand.Kept.TblHead.tblNS,
     show (ConLecheX86.Hand.KeptTblEntry.tblEntry M (Wof a) a.b.size).fr =
       ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' (Wof a) M.pwm) (at' (Wof a) M.xstk)
-        (at' (Wof a) (M.xstk + M.cXstk)) from rfl]
+        (at' (Wof a) (M.xstk + M.cXstk)) (at' (Wof a) M.ask) (at' (Wof a) M.pair2) from rfl]
   have e : ConLecheX86.F2.Compose.FrPost.FrameJ5.FrLayoutJ5 M (Wof a) a.b.size (Lof a) ∗
         ConLecheX86.F2.Compose.FrPost.SideLay M (Wof a) a.b.size ∗
           ConLecheX86.Compose.FrPost.FrRO a ∗ anyHeap =
@@ -187,7 +190,7 @@ theorem frFJ5_entails_keeM {M : LMap} (a : CallArgs)
     rw [← frLayoutJ5_eq_kee M a (Lof a)]
     ac_rfl
   rw [e]
-  exact perm_drop_frx _ _ _ _ _ _ _ _ _ _ (fr_zero_entry (Wof a) (at' (Wof a) M.pwm) _ _ _ rfl)
+  exact perm_drop_frx _ _ _ _ _ _ _ _ _ _ (fr_zero_entry (Wof a) (at' (Wof a) M.pwm) _ _ (at' (Wof a) M.ask) (at' (Wof a) M.pair2) _ rfl rfl)
 
 end ConLecheX86.F2.Compose.FrPost.PostJ5Cap
 

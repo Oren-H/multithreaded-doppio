@@ -94,7 +94,7 @@ theorem mkProjK_of_mkProjCM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.Vie
     refine entails_trans ?_ (pure_intro ⟨?_, ⟨rfl, ConLecheX86.F2.Compose.Bridge.L10.liveE_of_internE hso.wf hm⟩,
       ⟨hso', ⟨bvarOK_of_mkProj2 hso.wf hbv hm, hgo', hpo'⟩, L.env_step henv hso hext hstep, L.h_step hh hext,
         ConLecheX86.F2.Prove.View.WholeM.kept_stepM M L hkept hso hext hstep⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, ⟨rfl, hgb, hgl⟩, rfl, rfl,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, ⟨rfl, hgb, hgl⟩, rfl, rfl,
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).keptGeom_refl _⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
     · show (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ _ ⊢ _

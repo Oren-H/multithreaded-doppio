@@ -31,6 +31,7 @@ theorem armEnv_of_coreSpec (hC : CoreSpec C KOK) (P : Env) : NatPins.ArmEnv C (N
     obtain ⟨k', x, r⟩ := hC.infer hk.2 hk.1 hh hs hr
     exact ⟨⟨k', hk.2⟩, x, r⟩
   wf := fun hk => hC.wf hk.1
+  ctx := fun hk => hC.ctx hk.1
   envOK := fun hk => hC.view hk.1
   store_with := hC.store_with
   grow := fun hk g hwf' => ⟨hC.grow hk.1 (natPinsGrows_kept g (hC.wf hk.1)) hwf', hk.2⟩

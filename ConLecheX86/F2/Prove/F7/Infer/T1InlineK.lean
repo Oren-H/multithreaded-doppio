@@ -32,7 +32,7 @@ def T1InlineK (probeT : EnvV → Bool → Handle → RM (Option Handle)) : Prop 
       ((KCells V S B x ∗ KnotWords S lim φ false ∗ M) = (ConLecheX86.F2.Prove.Kept.TypeGet.Cells S B a ∗ Fr) ∧
       a.h = h ∧ a.e = false ∧ h + 2 < a.us.length ∧
       (ConLecheX86.F2.Prove.Kept.smallU a.us h = false → h + 5 < a.us.length) ∧ a.us.length ≤ 2 ^ 32 ∧
-      SideOK a.t1 ∧ a.n < 2 ^ 64 ∧ RdOK B (4 * a.us.length) ∧ RdOK a.t1.base (8 * a.t1.slots.length) ∧
+      T1OK a.t1 ∧ a.n < 2 ^ 64 ∧ RdOK B (4 * a.us.length) ∧ T1Rd B a.t1 ∧
       (ConLecheX86.F2.Prove.Kept.TypeGet.plain a ≠ 0 →
         probeT fe false h σ = .ok (some (ConLecheX86.F2.Prove.Kept.TypeGet.plain a), σ) ∧
         LiveE σ.store (ConLecheX86.F2.Prove.Kept.TypeGet.plain a)) ∧

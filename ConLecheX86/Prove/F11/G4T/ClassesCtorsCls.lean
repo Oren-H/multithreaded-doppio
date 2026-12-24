@@ -16,7 +16,7 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.G4T.ClassesCtors
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.G4T.Code.IbClassesCtors (code code_eq_text)
+open ConLecheX86.Prove.F11.G4T.Code.IbClassesCtors (code)
 open ConLecheX86.Prove.F11.G4T.MinorSlot (RdRO)
 
 variable [XHost] (T : TierI)

@@ -5,7 +5,6 @@ import ConLecheX86.Prove.F11.TierLend
 import ConLecheX86.Prove.F7.Knot
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F11Class1
 
 open Kraken.X64
 
@@ -18,7 +17,7 @@ namespace ConLecheX86.Prove.F11.PartTpd
 
 open ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.TargetParamsDefeq
-open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code code_eq_text)
+open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code)
 
 /-! ## The model, pair by pair -/
 

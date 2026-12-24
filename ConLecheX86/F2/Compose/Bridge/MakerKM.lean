@@ -84,7 +84,7 @@ theorem mk0K_of_mk0CM (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (V : KView) (hV 
     refine entails_trans ?_ (pure_intro ⟨hm y.a y.fe y.e y.σ _ _ hm', hres y.σ _ _ s hso.wf hm' rfl,
       ⟨hso', ⟨hbv0.of_intern2 hso.wf hbv hm', hgo', hpo'⟩, L.env_step henv hso hext hstep,
         L.h_step hh hext, ConLecheX86.F2.Prove.View.WholeM.kept_stepM M L hkept hso hext hstep⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, ⟨rfl, hgb, hgl⟩, rfl, rfl, (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).keptGeom_refl _⟩,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, ⟨rfl, hgb, hgl⟩, rfl, rfl, (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).keptGeom_refl _⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
     show (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ _ ⊢ _
     rw [h14, h15]

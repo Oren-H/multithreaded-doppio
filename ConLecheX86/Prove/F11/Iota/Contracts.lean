@@ -48,20 +48,12 @@ def PartsInG (base : BitVec 64) (ws : List (BitVec 64)) (pbase : BitVec 64) (pws
     segW base ws (P + 48) = p.params.length ∧ SegList pbase pws (segW base ws (P + 40)) p.params ∧
     segW base ws (P + 64) = pd.length ∧ SegList base ws (segW base ws (P + 56)) pd
 
-/-- **The parts record at `P`** (ib_iota_parts_of.s, 9 words): FD, NFD, IDX, NIDX, US, PAR, NPAR, PD, NPD.
-Every list in the one segment `base` / `ws`. The body is written out rather than `PartsInG base ws base ws`, so
-that `unfold PartsIn` in a proof still shows the conjuncts: the two are the same term and `PartsIn_eq` is `rfl`,
-and the ten places that read this form are untouched. -/
 def PartsIn (base : BitVec 64) (ws : List (BitVec 64)) (P : Nat) (p : IIotaParts) (pd : List Handle) : Prop :=
   SegRec base ws P 9 ∧ segW base ws (P + 8) = p.fieldDoms.length ∧
     SegList base ws (segW base ws P) p.fieldDoms ∧ segW base ws (P + 24) = p.idx.length ∧
     SegList base ws (segW base ws (P + 16)) p.idx ∧ segW base ws (P + 32) = p.us ∧
     segW base ws (P + 48) = p.params.length ∧ SegList base ws (segW base ws (P + 40)) p.params ∧
     segW base ws (P + 64) = pd.length ∧ SegList base ws (segW base ws (P + 56)) pd
-
-/-- `PartsIn` is `PartsInG` at one segment, by definition (for a proof that reads the conjuncts of either). -/
-theorem PartsIn_eq (base : BitVec 64) (ws : List (BitVec 64)) (P : Nat) (p : IIotaParts) (pd : List Handle) :
-    PartsIn base ws P p pd = PartsInG base ws base ws P p pd := rfl
 
 def PartsOfIn (base : BitVec 64) (ws : List (BitVec 64)) (R : Nat) (rt : BitVec 64) (ws' : List (BitVec 64))
     (P : Nat) (p : IIotaParts) : Prop :=
@@ -123,26 +115,6 @@ def isRec : CInfoH → Prop
   | .recInfo .. => True
   | _ => False
 
-/-- **The read data stands for the overlay entries `j0 .. j0 + |cs| - 1`** at the image `en` of the state block
-`S`: the cells, their access, the bounds, and per entry the CREC at `rb + 8 off`, its kind byte, rule count, rules. -/
-def ODOK [XHost] (CV : CrecV T) (S B : BitVec 64) (en : T.V.Env) (j0 : Nat) (cs : List CInfoH) (D : OD) : Prop :=
-  T.V.envCells S B en = ((((S + 1392#64) ↦₆₄ D.rb) ∗ ((S + 1400#64) ↦₆₄ D.ob)) ∗
-    ((D.ob ↦₆₄* D.ows) ∗ (D.rb ↦₆₄* D.rws))) ∗ D.Q ∧
-  RdOK D.ob (8 * D.ows.length) ∧ RdOK D.rb (8 * D.rws.length) ∧
-  D.ob.toNat + 8 * D.ows.length ≤ 2 ^ 64 ∧ D.rb.toNat + 8 * D.rws.length ≤ 2 ^ 64 ∧
-  (0 < cs.length → 2 * (j0 + cs.length) ≤ D.ows.length) ∧
-  ∀ j (hj : j < cs.length), D.off (j0 + j) + 5 ≤ D.rws.length ∧
-    CV.crec en (D.rb + BitVec.ofNat 64 (8 * D.off (j0 + j))) cs[j] ∧
-    ((D.rws.getD (D.off (j0 + j)) 0#64).toNat % 256 = 6 ↔ isRec cs[j]) ∧
-    ∀ cv mI rP k rules, cs[j] = .recInfo cv mI rP k rules →
-      (D.rws.getD (D.off (j0 + j) + 4) 0#64).toNat % 2 ^ 32 = rules.length ∧
-      ∀ i (hi : i < rules.length),
-        CV.rule en (D.rb + BitVec.ofNat 64 (8 * D.off (j0 + j))) D.rb (.recInfo cv mI rP k rules) i rules[i]
-
-def OvlRead [XHost] (CV : CrecV T) : Prop :=
-  ∀ S B en j0 cs, (∃ fe st im, T.V.envOK fe st im en) → CV.ovl en j0 cs → T.V.envAcc S B en →
-    ∃ D : OD, ODOK T CV S B en j0 cs D
-
 /-- The CREC area with list base `cb`: ENV (`eb`, `ews`, `et`) or the overlay record area (`rb`, `rws`, `rt`). -/
 def Area (e : EnvImg) (cb : BitVec 64) (ws : List (BitVec 64)) (lim : Nat) : Prop :=
   (cb = e.eb ∧ ws = e.ews ∧ lim = e.et) ∨ (cb = e.rb ∧ ws = e.rws ∧ lim = e.rt)
@@ -160,14 +132,6 @@ def RuleSlot (e : EnvImg) (r rb : BitVec 64) (ci : CInfoH) (i : Nat) (rl : RecRu
     rla = rb + BitVec.ofNat 64 (8 * (fld (ws.getD (o + 4) 0) 32 32 + 2 * i))
 
 variable [XHost]
-
-/-- **`CrecV` at the image** (`OvlRead T (crecV T L)` follows from `EnvRep`'s `ovl` and `EnvCells`): a CREC as
-`env_find` leaves it; a rule by `RuleSlot`; the overlay entries `j0 ..` by their records. -/
-def crecV (L : EnvLink T.V) : CrecV T where
-  crec en c ci := ∃ rb, CRecAt (L.img en) ci c rb
-  rule en r rb ci i rl := ∃ rla, RuleSlot (L.img en) r rb ci i rl rla
-  ovl en j0 cs := j0 + cs.length ≤ (L.img en).n ∧
-    ∀ j (hj : j < cs.length), CRecOK (L.img en).rws (L.img en).rt (entOff (L.img en) (j0 + j)) cs[j]
 
 /-- `ib_lvl_eq(rdi a, rsi b)` and the model's fuel `F`. -/
 structure LE where
@@ -207,29 +171,11 @@ variable (V : KView) [I : IndCtx RState]
 /-- The signature of `ib_lvl_eq`. -/
 abbrev sigLE : KSig LE Bool := { regs := LE.regs, res := resB }
 
-def lvlEqC (n : Nat) : Contract (KArgs V LE) :=
-  rmC V sigLE (fun x _ _ => (lvlEq x.F x.a x.b : AM RState Bool)) n
-
-def HNames : Prop :=
-  ∀ fe st hs, V.hOK fe st hs → st.WF → hs.length = 4096 ∧ ∀ σ : RState, IndCtx.store σ = st →
-    (topName "optParam" : AM RState Handle) σ = .ok ((hs.getD 61 0#32).toNat, σ) ∧
-    (topName "autoParam" : AM RState Handle) σ = .ok ((hs.getD 62 0#32).toNat, σ) ∧
-    (topName "outParam" : AM RState Handle) σ = .ok ((hs.getD 63 0#32).toNat, σ) ∧
-    (topName "semiOutParam" : AM RState Handle) σ = .ok ((hs.getD 64 0#32).toNat, σ)
-
 /-- The signature of `ib_ann_ident`. -/
 abbrev sigAI (nd : Nat) : KSig AI Bool := { regs := AI.regs, res := resB, need := nd }
 
-/-- **`ib_ann_ident`** at rank `n`: M4b's `annIdent fe n arity` at the instance `I`. -/
-def annIdentC (nd n : Nat) : Contract (KArgs V AI) :=
-  rmC V (sigAI nd) (fun x fe _ => (annIdent fe x.n x.ar : AM RState Bool)) n
-
 /-- The signature of `ib_ann_eq`. -/
 abbrev sigAE (nd : Nat) : KSig AE Bool := { regs := AE.regs, res := resB, need := 32 + nd }
-
-/-- **`ib_ann_eq`** at rank `n`: M4b's `annEq fe F s c` at the instance `I`, `c < 3F`. -/
-def annEqC (nd n : Nat) : Contract (KArgs V AE) :=
-  rmC V (sigAE nd) (fun x fe _ => (annEq fe x.F x.s x.c : AM RState Bool)) n
 
 end Knot
 
@@ -250,23 +196,6 @@ def LL.regs (live : Store → Handle → Prop) (σ : RState) (x : LL) (t : Machi
     t.regs.rdx.toBitVec.toNat = x.pb ∧ t.regs.rcx.toBitVec.toNat = x.bs.length ∧
     SegList x.base x.ws x.pa x.as ∧ SegList x.base x.ws x.pb x.bs ∧
     (∀ h ∈ x.as, live σ.store h) ∧ ∀ h ∈ x.bs, live σ.store h
-
-def sigLL (live : Store → Handle → Prop) (nd : Nat) : ISig LL Bool where
-  regs := LL.regs live
-  res := resB
-  xcells x := x.base ↦₆₄* x.ws
-  xacc x := RdOK x.base (8 * x.ws.length)
-  out _ _ _ rt rt' := ⌜rt' = rt⌝
-  need := 48 + nd
-
-/-- **`ib_list_lvl_eq`**: M4b `listLvlEq as bs`; the room given back. -/
-def listLvlEqC (nd : Nat) : Contract (IArgs T LL) :=
-  ibKW T (sigLL (fun st h => (st.decodeL h).isSome) nd) (fun x _ => @listLvlEq RState T.I x.as x.bs)
-    (fun _ => True)
-
-/-- **`ib_list_ann_eq`**: M4b `listAnnEq fe as bs`; the room given back. -/
-def listAnnEqC (nd : Nat) : Contract (IArgs T LL) :=
-  ibKW T (sigLL LiveE nd) (fun x fe => @listAnnEq RState T.I fe x.as x.bs) (fun _ => True)
 
 /-! ## `ib_iota_parts_rel` -/
 
@@ -303,12 +232,6 @@ def sigPR (nd : Nat) : ISig PR Bool where
   out _ _ _ rt rt' := memRegion rt (rt'.toNat - rt.toNat)
   need := 48 + nd
 
-/-- **`ib_iota_parts_rel`**: M4b `iotaPartsRel fe cnP cv rl p' p pd`, `cv` the REC CREC's
-constant value; `ib_strip_pis`' list left in the room (dead). -/
-def iotaPartsRelC (L : EnvLink T.V) (nd : Nat) : Contract (IArgs T PR) :=
-  ibKW T (sigPR nd) (fun x fe => @iotaPartsRel RState T.I fe x.cnP x.ci.cv x.rl x.p' x.p x.pd)
-    (fun a => ∃ rb i, RuleSlot (L.img a.x.env) a.a.r rb a.a.ci i a.a.rl a.a.rla)
-
 /-! ## `ib_minors_from`, `ib_pi_tele` -/
 
 /-- `(rdi P, rsi n, rdx mot)`: the prefix domains (a u32 list) and the motive's position. -/
@@ -341,11 +264,6 @@ def sigMF (nd : Nat) : ISig MF (List Nat) :=
     regs := fun σ x t => (sigMF0 nd).regs σ x t ∧ MFExtra x
     need := 64 + nd }
 
-/-- **`ib_minors_from`**: M4b `minorsFrom pre mot 0`: the positions at `rax` (= the old top),
-`rdx` of them; the room grown by `round8 (4 n)`. -/
-def minorsFromC (nd : Nat) : Contract (IArgs T MF) :=
-  ibKW T (sigMF nd) (fun x _ => @minorsFrom RState T.I x.pre x.mot 0) (fun _ => True)
-
 /-- `ib_pi_tele(rdi e) → rax t, rdx body`. -/
 structure PT where
   e : Handle
@@ -354,10 +272,6 @@ def sigPT : ISig PT (Nat × Handle) where
   regs σ x t := t.regs.rdi.toBitVec.toNat = x.e ∧ LiveE σ.store x.e
   res v σ' s := s.regs.rax.toBitVec.toNat = v.1 ∧ s.regs.rdx.toBitVec.toNat = v.2 ∧ LiveE σ'.store v.2
   out _ _ _ rt rt' := ⌜rt' = rt⌝
-
-/-- **`ib_pi_tele`**: M4b `piTele coreWalkFuel e`; a leaf, nothing written. -/
-def piTeleC : Contract (IArgs T PT) :=
-  ibKW T sigPT (fun x _ => @piTele RState T.I coreWalkFuel x.e) (fun _ => True)
 
 /-! ## `ib_iota_rec_of` -/
 
@@ -382,11 +296,6 @@ def sigIR (nd : Nat) : ISig IR (Option IotaRec) where
     | none => ⌜rt' = rt⌝
     | some rr => ∃∗ ws : List (BitVec 64), ⌜IotaRecIn rt ws s.regs.rax.toBitVec.toNat rr⌝ ∗ RoomWords rt rt' ws
   need := 80 + nd
-
-def iotaRecOfC (L : EnvLink T.V) (nd : Nat) : Contract (IArgs T IR) :=
-  ibKW T (sigIR nd) (fun x _ => @iotaRecOf RState T.I x.ci.cv (IR.mI x.ci) (IR.rP x.ci))
-    (fun a => (∃ rb, CRecAt (L.img a.x.env) a.a.ci a.a.c rb) ∧ (∃ cv mI rP k rs, a.a.ci = .recInfo cv mI rP k rs) ∧
-      0 < a.rt.toNat ∧ LiveE a.σ.store a.a.ci.cv.type)
 
 /-! ## `ib_iota_parts_of`, `ib_iota_parts_at` -/
 
@@ -416,10 +325,6 @@ def sigPO (nd : Nat) : ISig PO (Option IIotaParts) where
     | some p => ∃∗ ws' : List (BitVec 64),
         ⌜PartsOfIn x.base x.ws x.R rt ws' s.regs.rax.toBitVec.toNat p⌝ ∗ RoomWords rt rt' ws'
   need := 80 + nd
-
-/-- **`ib_iota_parts_of`**: M4b `iotaPartsOfAt rr rP nIdx i rl`; the room's top is not 0. -/
-def iotaPartsOfC (nd : Nat) : Contract (IArgs T PO) :=
-  ibKW T (sigPO nd) (fun x _ => @iotaPartsOfAt RState T.I x.rr x.rP x.nIdx x.i x.rl) (fun a => 0 < a.rt.toNat)
 
 /-- `ib_iota_parts_at(rdi cj, rsi cb, rdx r, rcx rl, r8 rb)`: the CTOR CREC, the REC CREC, the rule. -/
 structure PA where
@@ -485,19 +390,6 @@ def sigRR (nd : Nat) : ISig RR Bool where
   xacc x := RdOK x.base (8 * x.ws.length)
   out _ _ _ rt rt' := ⌜rt' = rt⌝
   need := nd
-
-def ruleReadsC (L : EnvLink T.V) (nd : Nat) : Contract (IArgs T RR) :=
-  ibKW T (sigRR nd)
-    (fun x fe => @ruleReads RState T.I fe x.ci.cv x.rr (IR.mI x.ci) (IR.rP x.ci) x.i x.rl)
-    (fun a => (∃ rla, RuleSlot (L.img a.x.env) a.a.r a.a.rb a.a.ci a.a.i a.a.rl rla) ∧ 0 < a.rt.toNat ∧
-      (∀ r0, a.a.rr = some r0 → (∀ q ∈ r0.minors, q < r0.pre.length ∧ q ≤ IR.rP a.a.ci) ∧
-        ∀ d ∈ r0.pre, LiveE a.σ.store d) ∧
-      a.a.base.toNat % 8 = 0 ∧ a.a.base.toNat + 8 * a.a.ws.length ≤ 2 ^ 64 ∧
-      RbSize T a ∧
-      a.a.ws.length ≤ 2 ^ 32 ∧
-      (∀ cij c b, a.fe.findV a.σ.store a.a.rl.ctor = some cij →
-        CRecAt (L.img a.x.env) cij c b → PALive a.σ.store cij a.a.rl) ∧
-      LiveE a.σ.store a.a.ci.cv.type)
 
 /-- `ib_block_reads(rdi j0, rsi n)`: the overlay entries `j0 .. j0 + n - 1`. -/
 structure BR where

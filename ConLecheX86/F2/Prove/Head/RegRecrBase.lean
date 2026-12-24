@@ -37,11 +37,36 @@ variable {P : WmP} {s : MS} {σ : RState} {r : RcA}
 
 /-- What is left behind the building of the major `x`. -/
 def rcIota (P : WmP) (s : MS) (r : RcA) (x : Handle) : RM Next := do
-  match ← P.C.iota P.d r.c r.us r.ci x with
+  match ← P.C.iota P.d r.c s.t r.ci x with
   | .no => pure (.stop, s)
   | .ask => rRecOld P s r.c r.us r.ci (r.mI + 1)
   | .fire body major nf => do
     if (← lbrM major) ≠ 0 then rRecOld P s r.c r.us r.ci (r.mI + 1) else rFire s (r.mI + 1) (min r.rP (r.mI + 1)) body major nf
+
+/-- What is left where no kept head form is used: the major is built first. -/
+def rcBack (P : WmP) (s : MS) (r : RcA) : RM Next := rRecY P s r.c r.us r.cv r.mI r.rP r.isK r.rules
+
+def rcHit (P : WmP) (s : MS) (r : RcA) (p : Handle) : RM Next := do
+  match ← rHotHit P s (r.mI + 1) p with
+  | some x => pure x
+  | none => rcBack P s r
+
+/-- The kept form `Q` is the next head, a step, and the chain goes on from it. -/
+def rcTake (P : WmP) (s : MS) (r : RcA) (Q : Handle) : RM Next := rChain P s.c { s with t := Q, a := s.a + (r.mI + 1) }
+
+/-- What is left where the kept form `Q` has more than one lambda in front: it is taken if as many arguments wait. -/
+def rcLams (P : WmP) (s : MS) (r : RcA) (Q : Handle) : RM Next := do
+  if lamsLe (← get).store (s.sb - (s.a + (r.mI + 1))) Q = true then rcTake P s r Q else rcBack P s r
+
+def rcMake (P : WmP) (s : MS) (r : RcA) (i : Nat) : RM Next := do
+  rHotMake P s (r.mI + 1) i
+  rcBack P s r
+
+/-- What is left behind the two counts: a kept head form is looked for. -/
+def rcHot (P : WmP) (s : MS) (r : RcA) : RM Next := do
+  match ← rHot P s r.mI with
+  | some x => pure x
+  | none => rcBack P s r
 
 /-- What is left behind the building of all the arguments, `args`. -/
 def rcRec (P : WmP) (s : MS) (r : RcA) (args : List Handle) : RM Next := do
@@ -74,11 +99,24 @@ theorem rc_few (hl : σ.store.lsLen? r.us = some r.cv.lps.length) (h : s.sb - s.
   unfold rRec
   rw [runBind (rc_lsLen hl), ite_eq_right (by simp), ite_eq_left h]; rfl
 
-theorem rc_major {σ1 : RState} {x : Handle} {A1 : Area} (hl : σ.store.lsLen? r.us = some r.cv.lps.length) (h : r.mI + 1 ≤ s.sb - s.a)
-    (hf : P.C.force s.A (s.a + r.mI) σ = .ok ((x, A1), σ1)) :
-    rRec P s r.c r.us r.cv r.mI r.rP r.isK r.rules σ = rcIota P { s with A := A1 } r x σ1 := by
+theorem rc_hot (hl : σ.store.lsLen? r.us = some r.cv.lps.length) (h : r.mI + 1 ≤ s.sb - s.a) :
+    rRec P s r.c r.us r.cv r.mI r.rP r.isK r.rules σ = rcHot P s r σ := by
   unfold rRec
   rw [runBind (rc_lsLen hl), ite_eq_right (by simp), ite_eq_right (by omega)]
+  rfl
+
+theorem rcHot_none {σ1 : RState} (h : rHot P s r.mI σ = .ok (none, σ1)) : rcHot P s r σ = rcBack P s r σ1 := by
+  unfold rcHot
+  rw [runBind h]
+
+theorem rHot_few {m : Nat} (h : s.sb - s.a ≤ m + 1) : rHot P s m σ = .ok (none, σ) := by
+  unfold rHot
+  rw [ite_eq_left (.inl h)]
+  rfl
+
+theorem rcBack_force {σ1 : RState} {x : Handle} {A1 : Area} (hf : P.C.force s.A (s.a + r.mI) σ = .ok ((x, A1), σ1)) :
+    rcBack P s r σ = rcIota P { s with A := A1 } r x σ1 := by
+  unfold rcBack rRecY
   dsimp only
   rw [runBind hf]
   rfl
@@ -137,7 +175,7 @@ structure RcFix (y : KArgs (KView.withEnv W) RunA) (g : G W) (r : RcA) : Prop wh
   find : y.fe.base.findH g.σ.store r.c = some r.ci
   len : g.σ.store.lsLen? r.us = some r.cv.lps.length
   args : r.mI + 1 ≤ g.s.sb - g.s.a
-  crec : ConLecheX86.Prove.Env.CRecAt g.x.env r.ci r.Rr r.Rb
+  crec : RecAt g.x.env r.ci r.Rr r.Rb
 
 variable (K C) in
 /-- **What holds at every place inside.** -/
@@ -159,6 +197,19 @@ structure RcS (wm : WMem (KView.withEnv W)) (n : Nat) (y : KArgs (KView.withEnv 
 
 /-- The places inside. -/
 inductive RcCut (W : KView)
+  /-- `wm_run__rec_x`: arguments wait behind the major -/
+  | x (g' : G W)
+  /-- `wm_run__rec_xg`: the place names the node `N`; what is left of its spine, `p`, against the first `i` arguments -/
+  | xg (g' : G W) (N p : Handle) (i : Nat)
+  /-- `wm_run__rec_xt`: the kept form `Q` is taken -/
+  | xt (g' : G W) (Q : Handle)
+  /-- `wm_run__rec_xl`: the kept form `Q` has two lambdas in front: do so many arguments wait? -/
+  | xl (g' : G W) (Q : Handle)
+  | xi (g' : G W) (Q q : Handle) (m : Nat)
+  /-- `wm_run__rec_xm`: the sixteenth meeting, `i` the place -/
+  | xm (g' : G W) (i : Nat)
+  /-- `wm_run__rec_y`: no kept head form is used -/
+  | y (g' : G W)
   | m (g' : G W) (x : Handle)
   | old (g' : G W)
   | l (g' : G W) (i : Nat) (vs : List Handle)
@@ -170,12 +221,42 @@ variable (L K C) in
 def rcuts (wm : WMem (KView.withEnv W)) (n : Nat) (y : KArgs (KView.withEnv W) RunA) (R : SepProp) (ra : Int64) (t : MachineData) (b : BitVec 64) (g : G W)
     (r : RcA) : Cuts (RcCut W) where
   lab
+    | .x .. => "wm_run__rec_x"
+    | .xg .. => "wm_run__rec_xg"
+    | .xt .. => "wm_run__rec_xt"
+    | .xl .. => "wm_run__rec_xl"
+    | .xi .. => "wm_run__rec_xi"
+    | .xm .. => "wm_run__rec_xm"
+    | .y .. => "wm_run__rec_y"
     | .m .. => "wm_run__rec_m"
     | .old .. => "wm_run__rec_old"
     | .l .. => "wm_run__rec_l"
     | .n .. => "wm_run__rec_n"
     | .full .. => "wm_run__rec_full"
   pre
+    | .x g' => fun q => RcS K C wm n y t b g r g' q ∧ q.regs.r12.toBitVec = slotAt b g.s.e ∧ q.regs.rax.toBitVec = BitVec.ofNat 64 (4 * (r.mI + 1)) ∧
+        q.regs.rbx.toBitVec = BitVec.ofNat 64 g.s.t ∧ r.mI + 1 < g.s.sb - g.s.a ∧ wmStepF2 L (runP K C n y) .recr g.s g.σ = rcHot (runP K C n y) g'.s r g'.σ
+    | .xg g' N p i => fun q => RcS K C wm n y t b g r g' q ∧ q.regs.r12.toBitVec = slotAt b g.s.e ∧ q.regs.rax.toBitVec = BitVec.ofNat 64 (4 * (r.mI + 1)) ∧
+        q.regs.rbx.toBitVec = BitVec.ofNat 64 g.s.t ∧ r.mI + 1 < g.s.sb - g.s.a ∧ g.s.mode ≠ 1 ∧ q.regs.rdi.toBitVec = BitVec.ofNat 64 N ∧
+        q.regs.rdx.toBitVec = BitVec.ofNat 64 p ∧ q.regs.rsi.toBitVec = BitVec.ofNat 64 (4 * i) ∧ 1 ≤ i ∧ i ≤ r.mI + 1 ∧ LiveE g'.σ.store N ∧ LiveE g'.σ.store p ∧
+        spineIs g'.σ.store g'.s.A g.s.t g.s.a (r.mI + 1) N = spineIs g'.σ.store g'.s.A g.s.t g.s.a i p ∧
+        wmStepF2 L (runP K C n y) .recr g.s g.σ = rcHit (runP K C n y) g'.s r N g'.σ
+    | .xt g' Q => fun q => RcS K C wm n y t b g r g' q ∧ q.regs.r12.toBitVec = slotAt b g.s.e ∧ q.regs.rax.toBitVec = BitVec.ofNat 64 Q ∧
+        r.mI + 1 < g.s.sb - g.s.a ∧ g.s.mode ≠ 1 ∧ (∃ ty bd, g'.σ.store.viewE? Q = some (.lam ty bd)) ∧ g'.σ.store.lbr Q = 0 ∧
+        wmStepF2 L (runP K C n y) .recr g.s g.σ = rcTake (runP K C n y) g'.s r Q g'.σ
+    | .xl g' Q => fun q => RcS K C wm n y t b g r g' q ∧ q.regs.r12.toBitVec = slotAt b g.s.e ∧ q.regs.rax.toBitVec = BitVec.ofNat 64 Q ∧
+        r.mI + 1 < g.s.sb - g.s.a ∧ g.s.mode ≠ 1 ∧ (∃ ty bd, g'.σ.store.viewE? Q = some (.lam ty bd)) ∧ g'.σ.store.lbr Q = 0 ∧
+        wmStepF2 L (runP K C n y) .recr g.s g.σ = rcLams (runP K C n y) g'.s r Q g'.σ
+    | .xi g' Q p m => fun q => RcS K C wm n y t b g r g' q ∧ q.regs.r12.toBitVec = slotAt b g.s.e ∧ q.regs.rax.toBitVec = BitVec.ofNat 64 Q ∧
+        r.mI + 1 < g.s.sb - g.s.a ∧ g.s.mode ≠ 1 ∧ (∃ ty bd, g'.σ.store.viewE? Q = some (.lam ty bd)) ∧ g'.σ.store.lbr Q = 0 ∧
+        q.regs.rcx.toBitVec = BitVec.ofNat 64 p ∧ LiveE g'.σ.store p ∧ q.regs.rdx.toBitVec = BitVec.ofNat 64 (4 * m) ∧ m ≤ 1024 ∧
+        lamsLe g'.σ.store (g'.s.sb - (g'.s.a + (r.mI + 1))) Q = lamsLe g'.σ.store m p ∧
+        wmStepF2 L (runP K C n y) .recr g.s g.σ = rcLams (runP K C n y) g'.s r Q g'.σ
+    | .xm g' i => fun q => RcS K C wm n y t b g r g' q ∧ q.regs.r12.toBitVec = slotAt b g.s.e ∧ q.regs.rax.toBitVec = BitVec.ofNat 64 (4 * (r.mI + 1)) ∧
+        q.regs.rbx.toBitVec = BitVec.ofNat 64 g.s.t ∧ q.regs.rcx.toBitVec = y.S + BitVec.ofNat 64 (8 * i) ∧ i < 4096 ∧ r.mI + 1 < g.s.sb - g.s.a ∧
+        wmStepF2 L (runP K C n y) .recr g.s g.σ = rcMake (runP K C n y) g'.s r i g'.σ
+    | .y g' => fun q => RcS K C wm n y t b g r g' q ∧ q.regs.r12.toBitVec = slotAt b g.s.e ∧ q.regs.rax.toBitVec = BitVec.ofNat 64 (4 * (r.mI + 1)) ∧
+        wmStepF2 L (runP K C n y) .recr g.s g.σ = rcBack (runP K C n y) g'.s r g'.σ
     | .m g' x => fun q => RcS K C wm n y t b g r g' q ∧ q.regs.r12.toBitVec = slotAt b g.s.e ∧ q.regs.rcx.toBitVec = BitVec.ofNat 64 x ∧ LiveE g'.σ.store x ∧
         wmStepF2 L (runP K C n y) .recr g.s g.σ = rcIota (runP K C n y) g'.s r x g'.σ
     | .old g' => fun q => RcS K C wm n y t b g r g' q ∧
@@ -193,6 +274,13 @@ def rcuts (wm : WMem (KView.withEnv W)) (n : Nat) (y : KArgs (KView.withEnv W) R
     | .full g' => fun q => RcS K C wm n y t b g r g' q ∧ q.regs.r12.toBitVec = slotAt b g.s.e ∧
         wmStepF2 L (runP K C n y) .recr g.s g.σ = .ok ((.hand, g'.s), g'.σ)
   mem
+    | .x g' => fun _ => SepProp.Satisfies (Mem y R ra t b g')
+    | .xg g' _ _ _ => fun _ => SepProp.Satisfies (Mem y R ra t b g')
+    | .xt g' _ => fun _ => SepProp.Satisfies (Mem y R ra t b g')
+    | .xl g' _ => fun _ => SepProp.Satisfies (Mem y R ra t b g')
+    | .xi g' _ _ _ => fun _ => SepProp.Satisfies (Mem y R ra t b g')
+    | .xm g' _ => fun _ => SepProp.Satisfies (Mem y R ra t b g')
+    | .y g' => fun _ => SepProp.Satisfies (Mem y R ra t b g')
     | .m g' _ => fun _ => SepProp.Satisfies (Mem y R ra t b g')
     | .old g' => fun _ => SepProp.Satisfies (Mem y R ra t b g')
     | .l g' .. => fun _ => SepProp.Satisfies (Mem y R ra t b g')
@@ -200,6 +288,13 @@ def rcuts (wm : WMem (KView.withEnv W)) (n : Nat) (y : KArgs (KView.withEnv W) R
     | .full g' => fun q m => ∃ w' : HW, w'.w96 = BitVec.ofNat 64 g.s.t ∧ HwOK (runP K C n y) b .hand g'.s w' ∧ NoteOK wm g.s.sb w'.nt g'.s.A g'.σ.store g'.x.kept ∧
         m ⊨ Mem y R ra t b { g' with w := w' }
   meas
+    | .x .. => fun _ => 14000
+    | .xg _ _ _ i => fun _ => 12000 + i
+    | .xt .. => fun _ => 9700
+    | .xl .. => fun _ => 11800
+    | .xi _ _ _ m => fun _ => 9800 + m
+    | .xm .. => fun _ => 9600
+    | .y .. => fun _ => 9500
     | .m .. => fun _ => 9000
     | .old .. => fun _ => 8000
     | .l _ i _ => fun _ => 2 * (r.mI + 1 - i) + 2

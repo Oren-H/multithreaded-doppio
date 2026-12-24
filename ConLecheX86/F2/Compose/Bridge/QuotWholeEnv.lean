@@ -182,9 +182,14 @@ theorem ge_st2_cap : (Block.instStep wk (st, E) c).1.cap = st.cap := by
   dsimp only
   split <;> rfl
 
+theorem ge_st2_ctx : (Block.instStep wk (st, E) c).1.ctx = st.ctx := by
+  unfold Block.instStep
+  dsimp only
+  split <;> rfl
+
 theorem ge_st2_ext : st.Ext (Block.instStep wk (st, E) c).1 :=
   ⟨fun h ent he => by rw [ge_st2_nodes]; exact he, Nat.le_of_eq (ge_st2_top wk st E c).symm,
-    ge_st2_cap wk st E c⟩
+    ge_st2_cap wk st E c, ge_st2_ctx wk st E c⟩
 
 theorem ge_st2_node? (g : Handle) : (Block.instStep wk (st, E) c).1.node? g = st.node? g := by
   show ((Block.instStep wk (st, E) c).1.nodes[g]?).map Entry.node = (st.nodes[g]?).map Entry.node

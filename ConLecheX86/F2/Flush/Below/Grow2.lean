@@ -93,7 +93,7 @@ theorem sideFindAux_some {t : SideImg} {h : Nat} :
       split at hf
       · rename_i hk
         cases hf
-        exact ⟨Nat.mod_lt _ (Nat.two_pow_pos _), hs, hk⟩
+        exact ⟨ConLecheX86.Prove.Kept.Path.place_lt _ _ _ _, hs, hk⟩
       · exact ih hf
 
 theorem SideView.grow {st st' : Store} {m : Handle → Option Handle} {t : SideImg} (hv : SideView st m t)
@@ -133,7 +133,8 @@ theorem T12Rel.grow {L2 : Lim2} {s s' : RState} {us us' : List (BitVec 32)}
     (hold : ∀ h, ConLecheX86.Prove.Kept.IsE s.store h → s.store.smallAt h = false →
       us'.getD (h + 4) 0#32 = us.getD (h + 4) 0#32 ∧ us'.getD (h + 5) 0#32 = us.getD (h + 5) 0#32)
     (hnew : ∀ h, ConLecheX86.Prove.Kept.IsE s'.store h → ¬ ConLecheX86.Prove.Kept.IsE s.store h →
-      s'.store.smallAt h = false → us'.getD (h + 4) 0#32 = 0#32 ∧ us'.getD (h + 5) 0#32 = 0#32) :
+      s'.store.smallAt h = false → us'.getD (h + 4) 0#32 = 0#32 ∧ us'.getD (h + 5) 0#32 = 0#32)
+    (ho : s'.opened = s.opened := by first | rfl | assumption) :
     ConLecheX86.F2.Prove.Kept.T12Rel L2 s' us' t1m t2m := by
   have hsm : ∀ h, ConLecheX86.Prove.Kept.IsE s.store h → s'.store.smallAt h = s.store.smallAt h := by
     intro h hE
@@ -144,7 +145,7 @@ theorem T12Rel.grow {L2 : Lim2} {s s' : RState} {us us' : List (BitVec 32)}
     intro m hm h hs
     obtain ⟨n, hn⟩ := (ConLecheX86.Prove.Kept.IsE_def s.store h).mp (hm h hs)
     rw [hn]; rfl
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hr.lim1, hr.lim2, ?_, ?_⟩
+  refine ⟨?_, ?_, ConLecheX86.F2.Prove.Kept.pl_congr hr.pl ho fun v hv => ?_, ?_, ?_, ?_, ?_, hr.lim1, hr.lim2, ?_, ?_, hr.t1ok, hr.sh2⟩
   · intro h hE' hs'
     rw [h1]
     by_cases hE : ConLecheX86.Prove.Kept.IsE s.store h
@@ -158,11 +159,17 @@ theorem T12Rel.grow {L2 : Lim2} {s s' : RState} {us us' : List (BitVec 32)}
     rw [h2]
     by_cases hE : ConLecheX86.Prove.Kept.IsE s.store h
     · have hs : s.store.smallAt h = false := by rw [← hsm h hE]; exact hs'
-      rw [(hold h hE hs).2]; exact hr.t2 h hE hs
-    · rw [(hnew h hE' hE hs').2]
+      have hnh : s'.store.node? h = s.store.node? h := by
+        obtain ⟨n, hn⟩ := (ConLecheX86.Prove.Kept.IsE_def s.store h).mp hE
+        rw [hn]; exact hext.node? hn
+      rw [ConLecheX86.F2.Prove.Kept.w2hi_congr hnh (fun _ => (hold h hE hs).2)]; exact hr.t2 h hE hs
+    · rw [ConLecheX86.F2.Prove.Kept.w2hi_zero (hnew h hE' hE hs').2]
       cases hg : s.t2.get? h with
       | none => rfl
       | some _ => exact absurd (hr.t2dom h (by rw [hg]; rfl)) hE
+  · obtain ⟨hE, hs⟩ := ConLecheX86.F2.Prove.Kept.isE_of_isFv hv
+    obtain ⟨n, hn⟩ := (ConLecheX86.Prove.Kept.IsE_def s.store v).mp hE
+    exact ⟨(ConLecheX86.F2.Prove.Kept.isFv_congr (by rw [hn]; exact hext.node? hn)).trans hv, (hold v hE hs).2⟩
   · rw [h1]; exact SideView.grow hr.side1 hext (hdom s.t1 hr.t1dom)
   · rw [h2]; exact SideView.grow hr.side2 hext (hdom s.t2 hr.t2dom)
   · rw [hc1]; exact hr.cnt1
@@ -171,18 +178,19 @@ theorem T12Rel.grow {L2 : Lim2} {s s' : RState} {us us' : List (BitVec 32)}
   · intro h hs; rw [h2] at hs; exact ConLecheX86.Prove.Kept.IsE.ext hext (hr.t2dom h hs)
 
 theorem KRel.grow {L2 : Lim2} {s s' : RState} {us us' : List (BitVec 32)}
-    {t1m t2m : SideImg} {t : ConLecheX86.Prove.Kept.XImg} {p : ConLecheX86.Prove.Kept.PairImg}
-    (hr : ConLecheX86.F2.Prove.Kept.KRel L2 s us t1m t2m t p)
+    {t1m t2m : SideImg} {t : ConLecheX86.Prove.Kept.XImg} {p : ConLecheX86.Prove.Kept.PairImg} {hh : ConLecheX86.F2.Prove.Kept.PairHome.HImg}
+    (hr : ConLecheX86.F2.Prove.Kept.KRel L2 s us t1m t2m t p hh)
     (h1 : s'.t1 = s.t1) (h2 : s'.t2 = s.t2) (hc1 : s'.cnt1 = s.cnt1) (hc2 : s'.cnt2 = s.cnt2)
-    (hx : s'.xrec = s.xrec) (hxl : s'.xLog = s.xLog) (hp : s'.pair = s.pair) (hpl : s'.pairLog = s.pairLog)
+    (hx : s'.xrec = s.xrec) (hxl : s'.xLog = s.xLog) (hp : s'.pairTab = s.pairTab) (hpl : s'.pairLog = s.pairLog)
     (hext : s.store ≤ s'.store)
     (hold : ∀ h, ConLecheX86.Prove.Kept.IsE s.store h → s.store.smallAt h = false →
       us'.getD (h + 4) 0#32 = us.getD (h + 4) 0#32 ∧ us'.getD (h + 5) 0#32 = us.getD (h + 5) 0#32)
     (hnew : ∀ h, ConLecheX86.Prove.Kept.IsE s'.store h → ¬ ConLecheX86.Prove.Kept.IsE s.store h →
       s'.store.smallAt h = false → us'.getD (h + 4) 0#32 = 0#32 ∧ us'.getD (h + 5) 0#32 = 0#32)
-    (hxr : s'.xRecLim = s.xRecLim := by first | rfl | assumption) :
-    ConLecheX86.F2.Prove.Kept.KRel L2 s' us' t1m t2m t p :=
-  ⟨T12Rel.grow hr.t12 h1 h2 hc1 hc2 hext hold hnew, ConLecheX86.Prove.Kept.XRel.congr hr.x hx hxl hxr,
-    ConLecheX86.Prove.Kept.PairRel.congr hr.pair hp hpl⟩
+    (hxr : s'.xRecLim = s.xRecLim := by first | rfl | assumption)
+    (ho : s'.opened = s.opened := by first | rfl | assumption) (hg : s'.lgen = s.lgen := by first | rfl | assumption) :
+    ConLecheX86.F2.Prove.Kept.KRel L2 s' us' t1m t2m t p hh :=
+  ⟨T12Rel.grow hr.t12 h1 h2 hc1 hc2 hext hold hnew ho, ConLecheX86.Prove.Kept.XRel.congr hr.x hx hxl hxr,
+    ConLecheX86.Prove.Kept.PairRel.congr hr.pair hp hg hpl⟩
 
 end ConLecheX86.F2.Prove.Kept

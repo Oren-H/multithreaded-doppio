@@ -13,7 +13,7 @@ open ConLecheX86.Prove.Walk (lo_putW0 hi_putW0 lo_putW4 hi_putW4)
 
 namespace ConLecheX86.Prove.F11.NestSt.Accept
 
-open ConLecheX86.Prove.F11.Nest (KeyRO KChain NsCells NsAcc nsOut NfsChain GrpRO)
+open ConLecheX86.Prove.F11.Nest (KeyRO KChain NsCells NsAcc NfsChain GrpRO)
 
 /-! ## Owned bytes as owned words -/
 
@@ -125,8 +125,6 @@ theorem cell_chain {A nx dsp : BitVec 64} {kw : List (BitVec 64)} {k : NestKey} 
   rw [← sepConj_assoc]
   exact sepConj_mono_left (keyRO_intro h1 h2 h3 h4 hrd8 h6)
 
-/-- `sat_cell_chain` with the room's growth: the frozen cell is held twice (`Lend.dup`, it
-is read-only), once closing the chain and once as the 32 room bytes `[A, A + 32)` the one `ib_alloc` gave. -/
 theorem sat_cell_chainR {m : Mem 64} {A nx dsp : BitVec 64} {kw : List (BitVec 64)} {k : NestKey}
     {ks : List NestKey} {Big Rest : SepProp} [XHost] (hA : A ≠ 0#64) (hrd : RdOK A 32)
     (h1 : kw.length = 3) (h2 : (lo32 kw 0).toNat = k.cname) (h3 : (hi32 kw 0).toNat = k.lvls)
@@ -160,6 +158,6 @@ theorem any_absorb' {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ 
   rw [← sepConj_assoc] at hm; exact any_frame' hm
 
 macro "fkdrop " h:ident : tactic =>
-  `(tactic| ((try simp only [sepConj_assoc] at $h:ident); repeat (first | exact $h:ident | replace $h:ident := any_absorb' $h:ident)))
+  `(tactic| ((try simp only [sepConj_assoc] at $h:ident); repeat (first | with_reducible exact $h:ident | replace $h:ident := any_absorb' $h:ident)))
 
 end ConLecheX86.Prove.F11.NestSt.Accept

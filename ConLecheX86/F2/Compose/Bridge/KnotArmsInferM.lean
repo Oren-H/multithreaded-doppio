@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.Compose.Bridge.MakerK
 import ConLecheX86.Compose.Bridge.KnotArmsPc
-import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.F2.Compose.Bridge.KnotArms
 import ConLecheX86.F2.Compose.Bridge.KnotArmsM
 import ConLecheX86.F2.Compose.Bridge.KnotArmsLiftM
@@ -112,7 +111,7 @@ depth 0.
 
 The four steps are theorems of their own, and `infer_hmodel` applies them, so that each change of form is checked
 against the stated type of the step before it. Written as one tactic proof with a `have` per step, each `have` is a
-`let`; a checker that infers a `let` by substituting its value (con-leche, and the Leap text, which follows it)
+`let`; a checker that infers a `let` by substituting its value
 then compares the arms' form of step 3 with the type of step 1's value, the knot's form, directly: different heads,
 and the lazy unfolding runs down the knot's tower without end. The `coreInfer` constant makes steps 2 and 3 argument-by-argument comparisons only when each is checked
 against the stated type before it. -/

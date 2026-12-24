@@ -287,7 +287,7 @@ theorem instLPGoT_spec {ks us : List Handle} {Ks : List Name}
     intro h s r s' hi hd hrun
     cases hh : s.hit h
     case some r₀ => exact lp_hitT hi hd hh hrun
-    obtain ⟨ty, hv, hlt, hty⟩ := decodeE_fvar_inv hd
+    obtain ⟨i, ty, rfl, hv, hlt, hty⟩ := decodeE_fvar_inv hd
     rw [instLPGoT] at hrun
     simp only [hh, hv, dif_pos hlt] at hrun
     refine lp_outT hi hd ?_ hrun
@@ -296,8 +296,14 @@ theorem instLPGoT_spec {ks us : List Handle} {Ks : List Name}
     · cases hdesc
     · rename_i ty' s₁ hr₁
       obtain ⟨hi₁, hx₁, hty'⟩ := lp_enterT (fun r₉ s₉ => ih ty s r₉ s₉ hi hty) hi hty hr₁
+      split at hdesc
+      case isFalse => cases hdesc
+      rename_i hlow
       exact lp_internT hi₁ hx₁
-        (fun st' hin => by simpa [Expr.instantiateLevelParams] using grows_mkFVar hi₁.wf hty' hin)
+        (fun st' hin => by
+          have h1 := grows_mkFVar hi₁.wf hty' hin
+          rw [hx₁.ext.ctx, numIn_plain (h' := h) hlow] at h1
+          simpa [Expr.instantiateLevelParams] using h1)
         hdesc
   | app F A ihf iha =>
     intro h s r s' hi hd hrun

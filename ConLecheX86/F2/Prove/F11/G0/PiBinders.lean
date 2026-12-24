@@ -9,7 +9,6 @@ import ConLecheX86.Prove.Store.Bits
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86Text.F2
 
 open Kraken.X64
 
@@ -281,9 +280,5 @@ theorem ib_pi_binders_meets_code {k : Nat} (hk : XInfixAt code k) :
     (fun | .entry => r_entry hk x R ra t | .loop cur pre => r_loop hk x R ra t cur pre)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, hargs, hacc,
       hstk.ret (by decide)⟩ hmem
-
-theorem ib_pi_binders_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_pi_binders k) :
-    (ConLecheX86.F2.Prove.F11.G0.piBindersC σ).Meets 0 (Kraken.Labels.label! "ib_pi_binders") :=
-  ib_pi_binders_meets_code (ConLecheX86.F2.Prove.F11.G0.PiBindersCode.code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.F11.G0.PiBinders

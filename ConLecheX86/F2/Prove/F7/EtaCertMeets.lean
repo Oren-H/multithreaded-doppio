@@ -1,6 +1,6 @@
+import ConLecheX86.F2.Prove.F7.CtxCall1
 import ConLecheX86.F2.Prove.F7.G7aEtaSpec
 import ConLecheX86.F2.Prove.F7.G7aEtaCode
-import ConLecheX86.F2.Prove.F7.G7aEtaText
 import ConLecheX86.F2.Prove.F7.EtaCert
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KOut
@@ -84,23 +84,27 @@ theorem m_d1 {d ty body b tb w ty2 cod2 : Nat} {σ σ1 σ2 σ3 : RState}
 theorem m_d2 {d ty body b tb w ty2 cod2 fv b1 ba : Nat} {σ σ1 σ2 σ3 σ4 σ5 σ6 σ7 : RState}
     (h0 : ioNeutralH b σ = .ok (true, σ)) (h1 : k.inferIO d b σ = .ok (tb, σ1)) (h2 : k.whnf d tb σ1 = .ok (w, σ2))
     (hv : σ2.store.viewE? w = some (.forallE ty2 cod2)) (h3 : k.defeq d ty2 ty σ2 = .ok (true, σ3))
-    (h4 : mkFVarHF2 d ty σ3 = .ok (fv, σ4)) (h5 : Red.inst1F2 body fv 0 σ4 = .ok (b1, σ5))
+    (h4 : ∀ {α : Type} (g : Handle → RM α), withOpenF2 d ty g true σ3 = under σ3.store.ctx (g fv) σ4) (h5 : Red.inst1F2 body fv 0 σ4 = .ok (b1, σ5))
     (h6 : mkAppHF2 b fv σ5 = .ok (ba, σ6)) (h7 : k.defeq (d + 1) b1 ba σ6 = .ok (false, σ7)) :
-    etaCertHF2 k d ty body b σ = .ok (false, σ7) := by
+    etaCertHF2 k d ty body b σ = .ok (false, putCtx σ7 σ3.store.ctx) := by
   rw [etaCertHF2]
-  rm_simp [h0, h1, h2, viewE, hv, h3, h4, h5, h6, h7]
+  rm_simp [h0, h1, h2, viewE, hv, h3]
+  refine (h4 _).trans (under_ok ?_)
+  rm_simp [h5, h6, h7]
 
 theorem m_last {d ty body b tb w ty2 cod2 fv b1 ba t1 t2 : Nat} {r : Bool}
     {σ σ1 σ2 σ3 σ4 σ5 σ6 σ7 σ8 σ9 σ10 : RState}
     (h0 : ioNeutralH b σ = .ok (true, σ)) (h1 : k.inferIO d b σ = .ok (tb, σ1)) (h2 : k.whnf d tb σ1 = .ok (w, σ2))
     (hv : σ2.store.viewE? w = some (.forallE ty2 cod2)) (h3 : k.defeq d ty2 ty σ2 = .ok (true, σ3))
-    (h4 : mkFVarHF2 d ty σ3 = .ok (fv, σ4)) (h5 : Red.inst1F2 body fv 0 σ4 = .ok (b1, σ5))
+    (h4 : ∀ {α : Type} (g : Handle → RM α), withOpenF2 d ty g true σ3 = under σ3.store.ctx (g fv) σ4) (h5 : Red.inst1F2 body fv 0 σ4 = .ok (b1, σ5))
     (h6 : mkAppHF2 b fv σ5 = .ok (ba, σ6)) (h7 : k.defeq (d + 1) b1 ba σ6 = .ok (true, σ7))
     (h8 : k.infer (d + 1) b1 σ7 = .ok (t1, σ8)) (h9 : Red.inst1F2 cod2 fv 0 σ8 = .ok (t2, σ9))
     (h10 : k.defeq (d + 1) t1 t2 σ9 = .ok (r, σ10)) :
-    etaCertHF2 k d ty body b σ = .ok (r, σ10) := by
+    etaCertHF2 k d ty body b σ = .ok (r, putCtx σ10 σ3.store.ctx) := by
   rw [etaCertHF2]
-  cases r <;> rm_simp [h0, h1, h2, viewE, hv, h3, h4, h5, h6, h7, h8, h9, h10]
+  rm_simp [h0, h1, h2, viewE, hv, h3]
+  refine (h4 _).trans (under_ok ?_)
+  cases r <;> rm_simp [h5, h6, h7, h8, h9, h10]
 
 end ModelRuns
 
@@ -294,7 +298,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V EtaArgs)
     have hlim : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact hguard
     have h56 : x.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by
-      have : cStackSlack = 1048576 := rfl; omega
+      have : cStackSlack = 331776 := rfl; omega
     have hfr : StackAt 56 s.regs.rsp.toBitVec := harea.guard h56
     obtain ⟨hfrR, hfrW⟩ := hfr
     rw [frame_split h56]
@@ -328,7 +332,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V EtaArgs) 
   have hok := hrep.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨htag, hfl, h1, h2, h32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv
-  have hRd : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hRd : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hdx' : s.regs.rdx.toBitVec.toNat < x.x.img.us.length := by omega
   have hdx'1 : s.regs.rdx.toBitVec.toNat + 1 < x.x.img.us.length := by omega
   simp only [BodyMem, KCells, StoreCells2]
@@ -383,7 +387,7 @@ theorem ret_outB {n : Nat} {x : KArgs V EtaArgs} {R : SepProp} {ra : Int64} {t s
 set_option maxHeartbeats 16000000 in
 theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.Prove.F7.KnotMeets V K n) (nd : Nat)
     (hnd : nd ≤ 65536)
-    (hF : (ConLecheX86.F2.Prove.F7.mkFVarK V nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hfree : CtxFree V) (hF : (ctxOpenC V nd).Meets 0 (Kraken.Labels.label! "ctx_open"))
     (hIn : (ConLecheX86.F2.Prove.F7.inst1K V nd).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (hA : (ConLecheX86.F2.Prove.F7.mkAppK V nd).Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (x : KArgs V EtaArgs) (R : SepProp) (ra : Int64) (t : MachineData) (h : Nat) (v : NodeE) :
@@ -398,7 +402,7 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
   have hT32 := hlT.lt32 hwf
   have hB32 := hlB.lt32 hwf
   have hb32 := hlb.lt32 hwf
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsr := s.regs.rsp.toBitVec.isLt
   have hspN : s.regs.rsp.toBitVec.toNat + 56 = t.regs.rsp.toBitVec.toNat := by
@@ -487,8 +491,8 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
         have hX2 : x.σ.store.Ext σ2.store := hext1.trans hext2
         have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)
         have hΦ2 : φ2 ≤ x.φ := Nat.le_trans hφ2 hφ1
-        have hsA2 : StoreAcc2 x.B x.S x2.img := hacc.1.of_geom hG2.1.1 hG2.1.2.2
-        have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact RdOK.of_wr hsA2.2.1
+        have hsA2 : StoreAcc2 x.B x.S x2.img := hacc.1.of_geom hG2.1.1 hG2.1.2.2.1 hG2.1.2.2.2
+        have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact hsA2.2.1
         have hax2' : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by omega
         have hax2'1 : s2.regs.rax.toBitVec.toNat + 1 < x2.img.us.length := by omega
         have hax2'2 : s2.regs.rax.toBitVec.toNat + 2 < x2.img.us.length := by omega
@@ -538,21 +542,20 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
               have hz := ‹(BitVec.setWidth 32 s3.regs.rax.toBitVec == 0#32) = false›
               have hr1 := resB_true hres3 hz
               subst hr1
-              wcallK2 hF with (re V x x3 σ3 φ3 (⟨x.a.d, x.a.ty⟩ : NH)) (frame := F4)
+              refine wpS_ctxOpen V hfree (F := ?F4) (by xtgt) hF (re V x x3 σ3 φ3 (⟨x.a.d, x.a.ty, true⟩ : OA)) (NestAt.nil σ3 x.a.d) rfl
+                ⟨fun _ => rfl, fun _ => rfl⟩ ?hmem ?h14 ?h15 ?hregs ?hrep ?htop ?hlo ?hneed ?hacc ?harea ?hal ?hdf ?hret ?hend
               case hmem =>
                 simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
                 rw [← h14, ← h15]
                 xent
               case h14 => exact h14
               case h15 => exact h15
-              case hregs => exact ⟨h13, zx32 hbx hT32, hlT.ext hX3⟩
+              case hregs => exact ⟨h13, zx32 hbx hT32, ⟨fun _ => rfl, fun _ => rfl⟩, hlT.ext hX3⟩
               case hrep => exact hrep3
-              case hn => exact Nat.le_trans hΦ3 hφt
               case htop => exact Nat.le_trans hΦ3 hφt
               case hlo => exact hlo
               case hneed => exact hneedM
               case hacc => exact hacc.of_geom hG3
-              case hxacc => trivial
               case harea => exact hareaC
               case hal => exact halC
               case hdf => rfl
@@ -560,16 +563,14 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                 intro ra' a' s'' hg hm'
                 exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of V hg h14' h15' hkept (any_drop hm' (by xent))))
               case hret =>
-                intro s4 fv σ4 x4 φ4 hm4 hres4 hrep4 hgeom4 hext4 hφ4 hext4_pk
-                simp only [re] at hm4 hrep4 hgeom4 hext4 hφ4 hext4_pk
-                have hfv : s4.regs.rax.toBitVec.toNat = fv := hres4.1
-                have hlfv : LiveE σ4.store fv := hres4.2
+                intro s4 fv _ σ4 x4 φ4 _ hm4 h29 hfv hlfv _ _ _ hrep4 hgeom4 hext4 hφ4 hext4_pk
+                simp only [re] at hm4 h29 hrep4 hgeom4 hext4 hφ4 hext4_pk
                 have hfv32 : fv < 2 ^ 32 := hlfv.lt32 hrep4.1.wf
-                have hd32 : x.a.d < 2 ^ 32 := ConLecheX86.F2.Prove.F7.RecEtaTele.mkFVar_idx hrep3.1.wf hm4
+                have hd32 : x.a.d < 2 ^ 32 := Nat.lt_trans h29 (by decide)
                 have hd1 : (s.regs.r13.toBitVec + 1#64).toNat = x.a.d + 1 := add1_toNat h13 hd32
                 have hG4 : KGeom V x.x x4 := hG3.trans hgeom4
-                have hX4 : x.σ.store.Ext σ4.store := hX3.trans hext4
-                have hX4_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX3 hext4 hX3_pk hext4_pk)
+                have hX4 : x.σ.store.Ext (σ4.store.withCtx x.σ.store.ctx) := ext_in (ext_self hX3) hext4
+                have hX4_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store (σ4.store.withCtx x.σ.store.ctx) x.x.img x4.img := pads_in (ext_self hX3) hext4 (pads_self hX3_pk) hext4_pk
                 have hΦ4 : φ4 ≤ x.φ := Nat.le_trans hφ4 hΦ3
                 simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
                 rw [← h14, ← h15]
@@ -581,7 +582,7 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                   xent
                 case h14 => exact h14
                 case h15 => exact h15
-                case hregs => exact ⟨zx32 hbp hB32, zx32 hfv hfv32, rfl, hlB.ext hX4, hlfv⟩
+                case hregs => exact ⟨zx32 hbp hB32, zx32 hfv hfv32, rfl, (live_in hlB hX4), hlfv⟩
                 case hrep => exact hrep4
                 case hn => exact Nat.le_trans hΦ4 hφt
                 case htop => exact Nat.le_trans hΦ4 hφt
@@ -602,8 +603,8 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                   have hlb1 : LiveE σ5.store bd1 := hres5.2
                   have hb132 : bd1 < 2 ^ 32 := hlb1.lt32 hrep5.1.wf
                   have hG5 : KGeom V x.x x5 := hG4.trans hgeom5
-                  have hX5 : x.σ.store.Ext σ5.store := hX4.trans hext5
-                  have hX5_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX4 hext5 hX4_pk hext5_pk)
+                  have hX5 : x.σ.store.Ext (σ5.store.withCtx x.σ.store.ctx) := ext_put hX4 hext5
+                  have hX5_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store (σ5.store.withCtx x.σ.store.ctx) x.x.img x5.img := pads_put hX4 hext5 hX4_pk hext5_pk
                   have hΦ5 : φ5 ≤ x.φ := Nat.le_trans hφ5 hΦ4
                   simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
                   rw [← h14, ← h15]
@@ -615,7 +616,7 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                     xent
                   case h14 => exact h14
                   case h15 => exact h15
-                  case hregs => exact ⟨zx32 h12 hb32, hfv, hlb.ext hX5, hlfv.ext hext5⟩
+                  case hregs => exact ⟨zx32 h12 hb32, hfv, (live_in hlb hX5), hlfv.ext hext5⟩
                   case hrep => exact hrep5
                   case hn => exact Nat.le_trans hΦ5 hφt
                   case htop => exact Nat.le_trans hΦ5 hφt
@@ -636,8 +637,8 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                     have hlba : LiveE σ6.store ba := hres6.2
                     have hba32 : ba < 2 ^ 32 := hlba.lt32 hrep6.1.wf
                     have hG6 : KGeom V x.x x6 := hG5.trans hgeom6
-                    have hX6 : x.σ.store.Ext σ6.store := hX5.trans hext6
-                    have hX6_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX5 hext6 hX5_pk hext6_pk)
+                    have hX6 : x.σ.store.Ext (σ6.store.withCtx x.σ.store.ctx) := ext_put hX5 hext6
+                    have hX6_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store (σ6.store.withCtx x.σ.store.ctx) x.x.img x6.img := pads_put hX5 hext6 hX5_pk hext6_pk
                     have hΦ6 : φ6 ≤ x.φ := Nat.le_trans hφ6 hΦ5
                     simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
                     rw [← h14, ← h15]
@@ -667,8 +668,8 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                       intro s7 r2 σ7 x7 φ7 hm7 hres7 hrep7 hgeom7 hext7 hφ7 hext7_pk
                       simp only [re] at hm7 hrep7 hgeom7 hext7 hφ7 hext7_pk
                       have hG7 : KGeom V x.x x7 := hG6.trans hgeom7
-                      have hX7 : x.σ.store.Ext σ7.store := hX6.trans hext7
-                      have hX7_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX6 hext7 hX6_pk hext7_pk)
+                      have hX7 : x.σ.store.Ext (σ7.store.withCtx x.σ.store.ctx) := ext_put hX6 hext7
+                      have hX7_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store (σ7.store.withCtx x.σ.store.ctx) x.x.img x7.img := pads_put hX6 hext7 hX6_pk hext7_pk
                       have hΦ7 : φ7 ≤ x.φ := Nat.le_trans hφ7 hΦ6
                       simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
                       rw [← h14, ← h15]
@@ -705,14 +706,11 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                           have hlt1 : LiveE σ8.store t1 := hres8.2
                           have ht132 : t1 < 2 ^ 32 := hlt1.lt32 hrep8.1.wf
                           have hG8 : KGeom V x.x x8 := hG7.trans hgeom8
-                          have hX8 : x.σ.store.Ext σ8.store := hX7.trans hext8
-                          have hX8_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX7 hext8 hX7_pk hext8_pk)
+                          have hX8 : x.σ.store.Ext (σ8.store.withCtx x.σ.store.ctx) := ext_put hX7 hext8
+                          have hX8_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store (σ8.store.withCtx x.σ.store.ctx) x.x.img x8.img := pads_put hX7 hext8 hX7_pk hext8_pk
                           have hΦ8 : φ8 ≤ x.φ := Nat.le_trans hφ8 hΦ7
-                          have hX28 : σ2.store.Ext σ8.store :=
-                            hext3.trans (hext4.trans (hext5.trans (hext6.trans (hext7.trans hext8))))
-                          have hX28_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext3 (hext4.trans (hext5.trans (hext6.trans (hext7.trans hext8)))) hext3_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext4 (hext5.trans (hext6.trans (hext7.trans hext8))) hext4_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext5 (hext6.trans (hext7.trans hext8)) hext5_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext6 (hext7.trans hext8) hext6_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext7 hext8 hext7_pk hext8_pk)))))
                           have hX48 : σ4.store.Ext σ8.store := hext5.trans (hext6.trans (hext7.trans hext8))
-                          have hX48_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext5 (hext6.trans (hext7.trans hext8)) hext5_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext6 (hext7.trans hext8) hext6_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext7 hext8 hext7_pk hext8_pk)))
+                          have hX28 : σ2.store.Ext (σ8.store.withCtx σ2.store.ctx) := ext_put (ext_in (ext_self hext3) hext4) hX48
                           simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
                           rw [← h14, ← h15]
                           xrun hk
@@ -724,7 +722,7 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                           case h14 => exact h14
                           case h15 => exact h15
                           case hregs =>
-                            exact ⟨ld_hi hax2 hpk.2 hcod32, hfv, rfl, hlcod.ext hX28, hlfv.ext hX48⟩
+                            exact ⟨ld_hi hax2 hpk.2 hcod32, hfv, rfl, (live_in hlcod hX28), hlfv.ext hX48⟩
                           case hrep => exact hrep8
                           case hn => exact Nat.le_trans hΦ8 hφt
                           case htop => exact Nat.le_trans hΦ8 hφt
@@ -745,8 +743,8 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                             have hlt2 : LiveE σ9.store t2 := hres9.2
                             have ht232 : t2 < 2 ^ 32 := hlt2.lt32 hrep9.1.wf
                             have hG9 : KGeom V x.x x9 := hG8.trans hgeom9
-                            have hX9 : x.σ.store.Ext σ9.store := hX8.trans hext9
-                            have hX9_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX8 hext9 hX8_pk hext9_pk)
+                            have hX9 : x.σ.store.Ext (σ9.store.withCtx x.σ.store.ctx) := ext_put hX8 hext9
+                            have hX9_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store (σ9.store.withCtx x.σ.store.ctx) x.x.img x9.img := pads_put hX8 hext9 hX8_pk hext9_pk
                             have hΦ9 : φ9 ≤ x.φ := Nat.le_trans hφ9 hΦ8
                             simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
                             rw [← h14, ← h15]
@@ -777,16 +775,16 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                               intro s10 r3 σ10 x10 φ10 hm10 hres10 hrep10 hgeom10 hext10 hφ10 hext10_pk
                               simp only [re] at hm10 hrep10 hgeom10 hext10 hφ10 hext10_pk
                               have hG10 : KGeom V x.x x10 := hG9.trans hgeom10
-                              have hX10 : x.σ.store.Ext σ10.store := hX9.trans hext10
-                              have hX10_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX9 hext10 hX9_pk hext10_pk)
+                              have hX10 : x.σ.store.Ext (σ10.store.withCtx x.σ.store.ctx) := ext_put hX9 hext10
+                              have hX10_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store (σ10.store.withCtx x.σ.store.ctx) x.x.img x10.img := pads_put hX9 hext10 hX9_pk hext10_pk
                               have hΦ10 : φ10 ≤ x.φ := Nat.le_trans hφ10 hΦ9
                               simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
                               rw [← h14, ← h15]
                               xrun hk
                               xend
-                              refine ret_outB V K r3 σ10 x10 φ10 hsp hloB hb64 rfl rfl
+                              refine ret_outB V K r3 (putCtx σ10 x.σ.store.ctx) x10 φ10 hsp hloB hb64 rfl rfl
                                 ⟨rfl, rfl, rfl, rfl, h14', h15'⟩ hkept
-                                ⟨m_last hio1 hm1 hm2 hv2 hm3 hm4 hm5 hm6 hm7 hm8 hm9 hm10, hres10, hrep10, hG10,
+                                ⟨by rw [← hX3.ctx]; exact m_last hio1 hm1 hm2 hv2 hm3 hm4 hm5 hm6 hm7 hm8 hm9 hm10, hres10, hfree.rep _ hrep10, hG10,
                                   hX10, hΦ10, hX10_pk⟩ hm ?_
                               simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                               rw [← h14, ← h15]
@@ -796,8 +794,8 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
                         have hr2 := resB_false hres7 hz
                         subst hr2
                         xend
-                        refine ret_outB V K false σ7 x7 φ7 hsp hloB hb64 rfl rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩ hkept
-                          ⟨m_d2 hio1 hm1 hm2 hv2 hm3 hm4 hm5 hm6 hm7, rfl, hrep7, hG7, hX7, hΦ7, hX7_pk⟩ hm ?_
+                        refine ret_outB V K false (putCtx σ7 x.σ.store.ctx) x7 φ7 hsp hloB hb64 rfl rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩ hkept
+                          ⟨by rw [← hX3.ctx]; exact m_d2 hio1 hm1 hm2 hv2 hm3 hm4 hm5 hm6 hm7, rfl, hfree.rep _ hrep7, hG7, hX7, hΦ7, hX7_pk⟩ hm ?_
                         simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
                         rw [← h14, ← h15]
                         xent
@@ -854,7 +852,7 @@ theorem r_hdEnd {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : ConLecheX86.F2.
 theorem eta_cert_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.EtaCert.code k) (n : Nat)
     (hK : ConLecheX86.F2.Prove.F7.KnotMeets V K n) (nd : Nat)
     (hnd : nd ≤ 65536)
-    (hF : (ConLecheX86.F2.Prove.F7.mkFVarK V nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hfree : CtxFree V) (hF : (ctxOpenC V nd).Meets 0 (Kraken.Labels.label! "ctx_open"))
     (hIn : (ConLecheX86.F2.Prove.F7.inst1K V nd).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (hA : (ConLecheX86.F2.Prove.F7.mkAppK V nd).Meets 0 (Kraken.Labels.label! "st_mk_app")) :
     (ConLecheX86.F2.Prove.F7.etaCertC V K n).Meets 0 (Kraken.Labels.label! "eta_cert") := by
@@ -864,15 +862,7 @@ theorem eta_cert_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Eta
   exact (cuts V K n x R ra t).runs_label
     (fun | .entry => r_entry V K hk n x R ra t
          | .loop cur => r_loop V K hk n x R ra t cur
-         | .hdEnd h v => r_hdEnd V K hk n hK nd hnd hF hIn hA x R ra t h v) .entry rfl
+         | .hdEnd h v => r_hdEnd V K hk n hK nd hnd hfree hF hIn hA x R ra t h v) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem eta_cert_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.eta_cert k) (n : Nat)
-    (hK : ConLecheX86.F2.Prove.F7.KnotMeets V K n) (nd : Nat) (hnd : nd ≤ 65536)
-    (hF : (ConLecheX86.F2.Prove.F7.mkFVarK V nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
-    (hIn : (ConLecheX86.F2.Prove.F7.inst1K V nd).Meets 0 (Kraken.Labels.label! "inst1_m"))
-    (hA : (ConLecheX86.F2.Prove.F7.mkAppK V nd).Meets 0 (Kraken.Labels.label! "st_mk_app")) :
-    (ConLecheX86.F2.Prove.F7.etaCertC V K n).Meets 0 (Kraken.Labels.label! "eta_cert") :=
-  eta_cert_meets_code V K (ConLecheX86.F2.Prove.F7.EtaCert.code_eq_text ▸ hk) n hK nd hnd hF hIn hA
 
 end ConLecheX86.F2.Prove.F7.EtaCert

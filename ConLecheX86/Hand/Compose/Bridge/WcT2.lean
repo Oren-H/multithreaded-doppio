@@ -20,21 +20,21 @@ variable [XHost] {L2 : ConLecheX86.Model.Lim2}
 and a fresh-env relation (the pieces of `wgetK_of_meets`). -/
 theorem wcT2_of (K : KeptKRel L2 V) (F : FreshEnv L2 V K) :
     ConLecheX86.Hand.Prove.F7.WcT2.WcT2 V (fun fe e => probeU fe e .whnfCore) := by
-  intro S B lim φ fe x σ h M hrep hlive hacc
+  intro S B lim φ fe x σ h M hrep hlive hfv hacc
   have hn := ovl_n_iff K F hrep
   obtain ⟨hsi, -, -, -, hkept⟩ := id hrep
   obtain ⟨-, hlen3, hcap, -, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsi hlive
   obtain ⟨⟨-, hB, -, -, -⟩, -, -, -, hka⟩ := hacc
-  obtain ⟨-, -, -, -, -, hs2⟩ := K.acc hka
+  obtain ⟨-, -, -, -, -, -, hs2⟩ := K.acc hka
   have hE := live_isE hlive
   have hkr := K.krel hkept
   have hlr := K.lrel hkept
-  have hside := hkr.t12.side2.ok
+  have hside : T2OK (K.t2m x.kept) := ⟨hkr.t12.side2.ok, hkr.t12.sh2⟩
   have hsm := ConLecheX86.F2.Prove.Kept.smallU_eq hsi hE
   have hl := ConLecheX86.Prove.Kept.get_eq hlr hh32 (sid_lt false .whnfCore)
   have h6 : σ.getL (Slot.whnfCore.sid false) h ≠ some 0 := fun h0 =>
     (ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsi (llive_get K hkept _ _ _ h0)).1 rfl
-  have hval := ConLecheX86.F2.Prove.Kept.link_wcore_get (x := wgArgs K F x false h) hkr.t12 hkr.x hE hsm hh32
+  have hval := ConLecheX86.F2.Prove.Kept.link_wcore_get (x := wgArgs K F x false h) hkr.t12 hkr.x hE hfv hsm hh32
     hn hl h6
   have hrun : probeU fe false .whnfCore h σ = .ok ((σ.getU false .whnfCore h).or
       (if !fe.ovl.isEmpty then σ.getL (Slot.whnfCore.sid false) h else none), σ) := by
@@ -43,7 +43,7 @@ theorem wcT2_of (K : KeptKRel L2 V) (F : FreshEnv L2 V K) :
     rw [hq]
     cases σ.getU false .whnfCore h <;> rfl
   refine ⟨wgArgs K F x false h, M ∗ wgFrame K F S B x lim φ, ?_, rfl, rfl, rfl, by dsimp only [wgArgs]; omega,
-    fun hs => h5_lt_of_E hsi hE hs, by dsimp only [wgArgs]; omega, hside, (F.ovl _ _).isLt, RdOK.of_wr hB,
+    fun hs => h5_lt_of_E hsi hE hs, by dsimp only [wgArgs]; omega, hside, (F.ovl _ _).isLt, hB,
     ?_, ?_, ?_⟩
   · have e := pre_wget K F S B x lim φ false h M
     rw [emp_sepConj] at e

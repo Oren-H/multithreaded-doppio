@@ -1,8 +1,5 @@
 import ConLecheX86.Prove.Walk.AbsModel
 import ConLecheX86.Prove.Walk.AbsC
-import Kraken.X64.Parser
-import X86WP.Core
-import AsmRead
 import ConLecheX86.Prove.Walk.LiftGoEnds
 import X86WP.Mech.Conseq
 import X86WP.Loop.Tactic

@@ -78,7 +78,7 @@ theorem frontHF2_own {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {pr
   next ds' hpr =>
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Except.ok.inj h)
   have hwf0 := empty2_WF hcap2' hcap2
-  obtain ⟨hwf1, -, -, -⟩ := biInitT_specF2 hwf0 hb
+  obtain ⟨hwf1, -, -, -⟩ := biInitT_specF2 rfl hwf0 hb
   obtain ⟨hwf2, -, r1, hr1, hpre2⟩ := Renum.parseStream_link_recsF2 hrd hwf1 hp1
   obtain ⟨hwf3, hx3, r, hr, hds3⟩ := Renum.parseStream_link_recsF2 hrd hwf2 hp2
   have hpre3 : pre.toList.mapM st3.decD = some r1.decls.toList :=

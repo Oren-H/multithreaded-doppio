@@ -48,7 +48,7 @@ def PrepOK (prep : Store → Array DeclH → Array DeclH → Except Exit (Array 
     ds'.toList.mapM st.decD = some (Frontend.preparePrelude ⟨P.toArray⟩ D.toArray).toList
 
 def InitOK (C : CoreI) (KOK : Env → Env → EnvV → C.CS → Prop) (init : Nat → Store → C.CS) : Prop :=
-  ∀ {n : Nat} {st : Store} {wk : Wk}, st.WF → EnvOK st EnvT.empty Env.empty →
+  ∀ {n : Nat} {st : Store} {wk : Wk}, st.ctx = [] → st.WF → EnvOK st EnvT.empty Env.empty →
     EnvOKV st (EnvV.ofT EnvT.empty wk) Env.empty → st.ResOK Env.empty →
     KOK Env.empty Env.empty (EnvV.ofT EnvT.empty wk) (init n st)
 
@@ -104,7 +104,7 @@ theorem frontH_ok (K : ColdI C) (indArm : List CInfoH → Nat → AM C Unit) {rd
   next ds' hpr =>
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Except.ok.inj h)
   have hwf0 := empty_WF hcap1 hcap2
-  obtain ⟨hwf1, g1, hW1, -⟩ := biInitT_spec hwf0 hb
+  obtain ⟨hwf1, g1, hW1, -⟩ := biInitT_spec rfl hwf0 hb
   obtain ⟨hwf2, hx2, r1, -, hpre2⟩ := Parse.parseStream_link hrd hwf1 hp1
   have g2 := hPG hwf1 hp1
   obtain ⟨hwf3, hx3, r, hr, hds3⟩ := Parse.parseStream_link hrd hwf2 hp2
@@ -124,7 +124,7 @@ theorem frontH_ok (K : ColdI C) (indArm : List CInfoH → Nat → AM C Unit) {rd
   have hok0 : EnvOK (Store.empty cap) EnvT.empty Env.empty := envOK_empty rfl rfl rfl
   have hres : st3.ResOK Env.empty :=
     g.res Env.empty (Kept.ResOK.empty Env.empty cap) (Kept.EnvOK.declRes hok0) (Kept.EnvOK.litRes hok0)
-  have hk := hInit (n := b.size) hwf3 hok hV hres
+  have hk := hInit (n := b.size) g.ext.ctx hwf3 hok hV hres
   have hinl : InlineOK (C.store (init b.size st3)) o.wk.nAnon o.wk.lZero := by
     rw [hInitS]; exact hW3.inline
   refine ⟨⟨Env.empty, ⟨hk, rfl, Kept.Facts.empty, envWF_empty, hinl⟩⟩, rfl, ?_, ?_⟩

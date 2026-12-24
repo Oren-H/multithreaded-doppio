@@ -18,7 +18,7 @@ theorem intern_lt32_pf {st st' : Store} {v : Node} {h : Handle} (hi : st.intern2
   · exact (ConLecheX86.Prove.Store.handle_bounds hwf' ((hwf'.index v h).mp hidx)).2
   · exact (ConLecheX86.Prove.Store.handle_bounds hwf' (addNode2_node_place st v)).2
 
-/-- `BiInit.intern_lt32_pf` at `internC2` (the image at the present base; `padTop2` keeps the index). -/
+/-- `BiInit.intern_lt32_pf` at `internC2`. -/
 theorem intern_lt32_pfC2 {st st' : Store} {v : Node} {h : Handle} (hi : st.internC2 v = some (h, st'))
     (hwf' : st'.WF) : h < 2 ^ 32 := by
   rcases internC2_cases hi with ⟨hidx, ⟨-, rfl⟩ | ⟨-, -, -, rfl⟩⟩ | ⟨-, -, -, rfl, rfl⟩

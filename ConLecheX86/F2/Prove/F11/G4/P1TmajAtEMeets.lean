@@ -16,7 +16,7 @@ namespace ConLecheX86.F2.Prove.F11.G4.P1
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P1
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code)
 
 variable [XHost] (T : TierI)
 
@@ -61,7 +61,7 @@ theorem tmajE_entry {k : Nat} (hk : XInfixAt code k) (nm : Nat)
       rw [hdi]; apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hdx]; omega
     refine ConLecheX86.F2.Prove.F11.ibEC.out_ret T a.a.ms[a.a.c] a.σ a.x a.φ a.rt ?_ hdf hsaved hkept
-      ⟨?_, hlive _ (List.getElem_mem hiN), hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+      ⟨?_, hlive _ (List.getElem_mem hiN), hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
         Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩ rfl ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
@@ -126,7 +126,7 @@ theorem tmajE_entry {k : Nat} (hk : XInfixAt code k) (nm : Nat)
       refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
       · rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1
       · rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2
-      · repeat (first | exact hm' | apply any_absorb')
+      · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb' h0))
     case hret =>
       intro s1 an σ1 x1 φ1 hM1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
       delta ConLecheX86.F2.Prove.F7.KAt
@@ -158,7 +158,7 @@ theorem tmajE_entry {k : Nat} (hk : XInfixAt code k) (nm : Nat)
         refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg' ?_ ?_ hkept ?_
         · rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1
         · rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2
-        · repeat (first | exact hm' | apply any_absorb')
+        · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb' h0))
       case hret =>
         intro s2 ls σ2 x2 φ2 hM2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
         delta ConLecheX86.F2.Prove.F7.KAt
@@ -195,7 +195,7 @@ theorem tmajE_entry {k : Nat} (hk : XInfixAt code k) (nm : Nat)
           refine ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg ?_ ?_ hkept ?_
           · rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1
           · rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2
-          · repeat (first | exact hm' | apply any_absorb')
+          · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb' h0))
         case hret =>
           intro s3 hres3
           have hrax3 : s3.regs.rax.toBitVec = a.rt := hres3.1
@@ -289,23 +289,4 @@ theorem tmajAtE_meets_code {k : Nat} (hk : XInfixAt code k) (nm : Nat)
   exact (cutsTE T nm x R ra t).runs_label (fun | .entry => tmajE_entry T hk nm hna hll hal0 x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-/-- **`ib_tmaj_at` meets `tmajAtEC T nm` (THE RESULT, the env-keeping form).** `ib_tmaj_at_meets`'s statement with
-the exit fact that the return's image has the entry image's environment (`x'.env = a.x.env`): in range the image
-is the entry's (`x' = a.x`); out of range it is the image after `st_mk_nanon` and `st_mk_llist`, two knot calls,
-whose `KGeom` keeps the environment's image. The same callees' contracts as `ib_tmaj_at_meets`. -/
-theorem ib_tmaj_at_meetsE {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_pieces k) (nm : Nat)
-    (hna : (G4.mkNAnonK T nm).Meets 0 (Kraken.Labels.label! "st_mk_nanon"))
-    (hll : (G4.mkLListK T nm).Meets 0 (Kraken.Labels.label! "st_mk_llist"))
-    (hal0 : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc")) :
-    (tmajAtEC T nm).Meets 0 (Kraken.Labels.label! "ib_tmaj_at") :=
-  tmajAtE_meets_code T (code_eq_text ▸ hk) nm hna hll hal0
-
 end ConLecheX86.F2.Prove.F11.G4.P1
-
-example [X86WP.XHost] : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
-      X86WP.XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_pieces k → ∀ (nm : Nat),
-      (ConLecheX86.F2.Prove.F11.G4.mkNAnonK T nm).Meets 0 (Kraken.Labels.label! "st_mk_nanon") →
-      (ConLecheX86.F2.Prove.F11.G4.mkLListK T nm).Meets 0 (Kraken.Labels.label! "st_mk_llist") →
-      ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc") →
-      (ConLecheX86.F2.Prove.F11.G4.P1.tmajAtEC T nm).Meets 0 (Kraken.Labels.label! "ib_tmaj_at") :=
-  fun T _ hk nm hna hll hal0 => ConLecheX86.F2.Prove.F11.G4.P1.ib_tmaj_at_meetsE T hk nm hna hll hal0

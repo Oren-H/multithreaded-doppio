@@ -56,17 +56,17 @@ decl_stores_string__step:
         .type   decl_gate, @function
 decl_gate:
         pushq   %rbx
-        movl    %edi, %ebx
+        movq    %rdi, %rbx
         movl    %edi, %edi
         callq   decl_stores_string
         testl   %eax, %eax
         jne     decl_gate__str
-        movl    %ebx, %edi
+        movq    %rbx, %rdi
         popq    %rbx
         jmp     decl_kind
 decl_gate__str:
         callq   str_cert_pin
-        movl    %ebx, %edi
+        movq    %rbx, %rdi
         callq   decl_kind
         callq   str_table_ok
         testl   %eax, %eax

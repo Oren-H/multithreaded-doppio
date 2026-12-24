@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F9.PinEqText
 import ConLecheX86.F2.Prove.F9.PinEqeEntry2
 import ConLecheX86.F2.Prove.F9.PinEqeTwo2
 import ConLecheX86.F2.Gen.OpenIf
@@ -39,7 +40,7 @@ theorem pin_eqe_meets_exh_code {k : Nat} (hk : XInfixAt code k)
   fun x R ra t hcall hargs hacc hstk =>
     eqe_below hk hl hll (x.p + 1) x R ra t hcall ⟨hargs, Nat.lt_succ_self _⟩ hacc hstk
 
-theorem pin_eqe_meets_exh {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pin_eq k)
+theorem pin_eqe_meets_exh {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pin_eq k)
     (hl : (exh eqlC).Meets 0 (Kraken.Labels.label! "pin_eql"))
     (hll : (exh eqllC).Meets 0 (Kraken.Labels.label! "pin_eqll")) :
     (exh eqeC).Meets 0 (Kraken.Labels.label! "pin_eqe") :=
@@ -47,7 +48,7 @@ theorem pin_eqe_meets_exh {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pin_eq
 
 /-- **The C form**, for a caller that destructures the plain give-up: `PinEqStated.pin_eqe_meets`'s conclusion,
 from the X form in one line (`meets_of_exh`). -/
-theorem pin_eqe_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pin_eq k)
+theorem pin_eqe_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pin_eq k)
     (hl : (exh eqlC).Meets 0 (Kraken.Labels.label! "pin_eql"))
     (hll : (exh eqllC).Meets 0 (Kraken.Labels.label! "pin_eqll")) :
     eqeC.Meets 0 (Kraken.Labels.label! "pin_eqe") :=

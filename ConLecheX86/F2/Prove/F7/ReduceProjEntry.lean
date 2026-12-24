@@ -60,7 +60,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) {nd : Nat} (hnd : nd 
   obtain ⟨ev, hev⟩ := Option.isSome_iff_exists.1 hlive
   obtain ⟨-, -, -, hcu, -⟩ := live_facts2 hok hev
   have hu3 := ConLecheX86.F2.Prove.F5.Spine.three_le_units (Node.e ev)
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hdxl : s.regs.rdx.toBitVec.toNat + 3 ≤ x.x.img.us.length := by omega
   simp only [KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
   rw [← h14, ← h15, ← hsp]
@@ -122,7 +122,7 @@ theorem r_join {k : Nat} (hk : XInfixAt code k) (n : Nat)
   obtain ⟨-, -, -, hcu, -⟩ := live_facts2 hok1 hev
   have hu3 := ConLecheX86.F2.Prove.F5.Spine.three_le_units (Node.e ev)
   have hRd : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hacc1.1.2.1
+    rw [h15]; exact hacc1.1.2.1
   have hzx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat = e' := by
     rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h13, Nat.mod_eq_of_lt hv32,
       Nat.mod_eq_of_lt (Nat.lt_trans hv32 (by decide))]

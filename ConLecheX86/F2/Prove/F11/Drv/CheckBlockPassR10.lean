@@ -59,7 +59,6 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Store.BvarView
@@ -224,7 +223,7 @@ theorem pass_freeze (FA : FlagsView) (hFA : FACopy FA) (nd : Nat) (a : IArgs T P
       m ⊨ anyHeap ∗ (PassRecG FA Ex g.σ.store a.a.R a.a.b a.a.block pp (passQ fe1 p1 outs ctx rd ms ns') a.rt g.rt ∗ F) := by
   intro m F hm
   obtain ⟨htsp, h14, h15, hdf, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal⟩ := id hrc
-  obtain ⟨⟨-, -, ⟨-, hPS⟩, -, -, -, -, hroom0⟩, -, hrbS⟩ := id hargs
+  obtain ⟨⟨-, -, ⟨-, hPS⟩, -, -, -, -, hroom0⟩, -, hrbS, -⟩ := id hargs
   have hsize : a.rl.toNat - a.rb.toNat ≤ 2 ^ 30 := hrbS
   obtain ⟨-, hra, -, -⟩ := id hacc
   have hwr : WrOK a.rt (a.rl.toNat - a.rt.toNat) := hra.2.2.2

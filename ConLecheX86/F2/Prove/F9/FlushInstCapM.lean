@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Flush.TiledS2Flush
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.BlockFold

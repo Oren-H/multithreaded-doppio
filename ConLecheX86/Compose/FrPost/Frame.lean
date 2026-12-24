@@ -1,5 +1,6 @@
 import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Prove.F9.ClPartsEL
+import ConLecheX86.Prove.F9.ClCheck
+import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86.Prove.Env.View
 import ConLecheX86.Prove.Pins.Spec
 import ConLecheX86.Prove.F1.PsStr
@@ -9,9 +10,8 @@ open Kraken.X64
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs bytesOf)
 open ConLecheX86.Model.Layout
-open ConLecheX86.Prove.F0.Layout (cellsAt writes zeroOffs otherAreas zeroAreas at')
+open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')
 open ConLecheX86.Prove.F9.ClCheck (Wof)
-open ConLecheX86.Prove.F9.ClCheck.EL (writesNoTop)
 open ConLecheX86.Prove.Env (EnvImg)
 
 namespace ConLecheX86.Compose.FrPost
@@ -41,7 +41,6 @@ def keptZeroOffs' : List Nat :=
 knot's tower word. -/
 def frZeroOffs : List Nat := [S_OVL_N] ++ keptZeroOffs' ++ [S_PN_SLOT, S_PN_SLOT + 8, S_EAGER]
 
-/-- The bases of the frame's areas (each with `otherAreas`' own size). -/
 def frAreaBases : List Nat :=
   [W_ENV, W_OVL, W_OVLMAP, W_OVLREC, W_LIMB, W_RULET, W_LEQV, W_WALK, W_PAIR, W_XREC, W_XMAP, W_IB, W_PN, 276824064, 2490368, ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ]
 

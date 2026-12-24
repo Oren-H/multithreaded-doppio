@@ -37,7 +37,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
     omega
   have hc0 : StOK x t.regs.r14.toBitVec (ConLecheX86.F2.Prove.Walk.GoM.St.init x) := StOK.initE hargs hva
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
-  have hwB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.2.1
   have hwW' : WrOK x.wbase 16777216 := hwW
   have hwl' : x.ws.length = 2097152 := hwl
   obtain ⟨v, hv, htg, hfl, hspan⟩ := node_at hok hdec

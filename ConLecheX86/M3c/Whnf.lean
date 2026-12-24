@@ -1,8 +1,8 @@
 -- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M3c.Iface
+public import ConLecheX86.M3k.OwnRounds
 
 @[expose] public section
 
@@ -208,6 +208,6 @@ def whnfLoopH (k : KnotH) (fe : EnvV) (depth : Nat) : Nat → H → RM H
       | none => pure e₁
 
 def whnfBodyH (fe : EnvV) (_eager : Bool) (k : KnotH) : Nat → H → RM H :=
-  fun depth e => whnfLoopH k fe depth whnfLoopFuel e
+  fun depth e => whnfLoopH k fe depth ConLecheX86.Link.RoundBudget.ownRounds e
 
 end ConLecheX86.Model.M3c

@@ -11,11 +11,11 @@ open ConLecheX86.Model.Builtin hiding namesH
 open ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.F1.Lines
 open ConLecheX86.Prove.F10.BiInit (NameW2)
 open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
-open ConLecheX86.Prove.F10.Prep (nflag KeyFlags)
+open ConLecheX86.Prove.F10.Prep (nflag)
 open ConLecheX86.Prove.F1 (bytesU)
 
 namespace ConLecheX86.Prove.F10.FrMainC16
-open ConLecheX86.Prove.F10.FrMain (b0 b1 b1f b2 b3 code code_eq_text)
+open ConLecheX86.Prove.F10.FrMain (b0 b1 b1f b2 b3 code)
 
 /-- The name handle DECL record `k`'s `w1` names (its low half). -/
 def w1name (d : DeclImg) (k : Nat) : Nat := (d.dw.getD (4 * k + 1) 0#64).toNat % 2 ^ 32

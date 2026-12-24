@@ -21,7 +21,6 @@ open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace
 open ConLecheX86.Compose.Bridge (withArea meets_area)
 open ConLecheX86.F2.Compose.Bridge (freshT wTg dwT FreshFrom storeStep_of_fresh)
 open ConLecheX86.F2.Compose.Bridge.RfvK
-open ConLecheX86.F2.Compose.Bridge.MentAnyI (keptAcc_keptOf)
 open ConLecheX86.Compose.Bridge.RfvIC (roPlain_FvmRO fvmRO_fvRO IxI perm_preI perm_postI)
 
 namespace ConLecheX86.F2.Compose.Bridge.RfvIC

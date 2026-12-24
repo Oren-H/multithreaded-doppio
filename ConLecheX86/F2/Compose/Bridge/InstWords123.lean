@@ -142,7 +142,8 @@ theorem keptOKW_of_install {L2 : ConLecheX86.Model.Lim2} {fe fe' : EnvV} {img : 
   refine ⟨?_, ?_, ?_, ⟨h.side.rlg, h.side.qlg, h.side.rshape, h.side.qshape, h.side.rule, h.side.leqv⟩,
     h.leqvVals, h.inst, h.walkLen, h.stamps,
     ⟨h.lrel.ok, h.lrel.lg, h.lrel.gen, h.lrel.gen_lt, h.lrel.gen_pos, h.lrel.sets, h.lrel.big⟩,
-    Nat.le_trans (Nat.add_le_add_left hov _) h.lbound, h.lbvLen, h.lbvFit,
+    Nat.le_trans (Nat.add_le_add_left hov _) h.lbound,
+    ⟨Nat.le_trans (Nat.add_le_add_left hov _) h.hbound.1, Nat.le_trans hov h.hbound.2⟩, h.lbvLen, h.lbvFit,
     lbvOK_of_rev hwf hx hxr h.lbvOK, h.geom⟩
   · have hsa : ∀ g, st'.smallAt g = σ.store.smallAt g := fun g => by unfold Store.smallAt; rw [hn]
     refine ConLecheX86.F2.Prove.Kept.KRel.grow h.krel rfl rfl

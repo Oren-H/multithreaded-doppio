@@ -48,7 +48,7 @@ elab "xatomF " e:term " as " x:ident " with " h:ident : tactic => withMainContex
 namespace ConLecheX86.F2.Prove.F9.Cr
 open_if_ns ConLecheX86.Prove.F9.Cr ConLecheX86.Prove.F9 ConLecheX86.Prove
 
-open ConLecheX86.Prove.F9.Lp (put2_eq stamp_lo stamp_hi)
+open ConLecheX86.Prove.F9.Lp (put2_eq)
 
 /-! ## The slot of kind 5 as a named function -/
 

@@ -2,7 +2,7 @@ import ConLecheX86.Prove.F11.G4T.KSpec
 import ConLecheX86.Prove.F11.KCallees
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F11G4T1
+import AsmRead
 import ConLecheX86.Prove.F11.TierCall
 import ConLecheX86.Prove.F7.KCall
 import ConLecheX86.Prove.F7.KFacts

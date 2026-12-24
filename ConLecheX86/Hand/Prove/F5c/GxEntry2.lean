@@ -2,6 +2,7 @@ import ConLecheX86.Hand.Prove.F5c.ILPXCuts2
 import ConLecheX86.Hand.Lx.Image
 import ConLecheX86.F2.Prove.F5c.ILPGoEntry
 import ConLecheX86.F2.Prove.F5c.ILPTopIdl
+import ConLecheX86.Prove.Kept.Tail
 
 open Kraken.X64
 
@@ -26,7 +27,7 @@ variable [XHost]
 /-! ## Loads of a 16-byte slot -/
 
 omit [XHost] in
-/-- The 8-byte load of TAG (`0(%rcx)`) of slot `j` of the table. -/
+/-- The 8-byte load of TAG of slot `j` of the table. -/
 theorem rdTag {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hea : (ea - a).toNat = 16 * j) (hj : 2 * j + 1 < ws.length) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W64 (lxTag ws j) := by
@@ -35,7 +36,7 @@ theorem rdTag {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Na
   exact hr
 
 omit [XHost] in
-/-- The 4-byte load of KS (`8(%rcx)`) of slot `j` of the table. -/
+/-- The 4-byte load of KS of slot `j` of the table. -/
 theorem rdKS {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hea : (ea - a).toNat = 16 * j + 8) (hj : 2 * j + 1 < ws.length) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W32 (lxKS ws j) := by
@@ -45,7 +46,7 @@ theorem rdKS {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat
   exact hr
 
 omit [XHost] in
-/-- The 4-byte load of R (`12(%rcx)`) of slot `j` of the table. -/
+/-- The 4-byte load of R of slot `j` of the table. -/
 theorem rdR {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hea : (ea - a).toNat = 16 * j + 12) (hj : 2 * j + 1 < ws.length) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W32 (lxR ws j) := by
@@ -74,55 +75,14 @@ theorem slot_key {V : Tables2} (x : GXArgs V) (t : MachineData) (h12 : t.regs.r1
   rw [keyOf_eq x t h12]; rfl
 
 omit [XHost] in
-theorem lxAddr_eq {V : Tables2} (x : GXArgs V) (key : BitVec 64) :
-    lxAddr x key = x.lxb + BitVec.ofNat 64 (16 * slotX key) := rfl
-
-omit [XHost] in
-theorem lscells_ofArgsX {V : Tables2} (x : GXArgs V) (t : MachineData) :
-    LSCells x t (LS.ofArgs x) = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
-      V.cells t.regs.r14.toBitVec x.vi ∗ x.L.cells ∗ LimitCell t.regs.r14.toBitVec x.lim ∗
-      WalkCells t.regs.r14.toBitVec x.gen x.wbase x.ws ∗ LxTCells t.regs.r14.toBitVec x.lxb x.tws) := rfl
+theorem lxOff_eq {V : Tables2} (x : GXArgs V) (key : BitVec 64) :
+    lxOff x key = BitVec.ofNat 64 (16 * slotX key) := rfl
 
 omit [XHost] in
 theorem lpMem_eqX {V : Tables2} (x : LPArgs V) (B S r : BitVec 64) (img : StoreImg2) (vi : V.Img)
     (gen : BitVec 32) (ws : List (BitVec 64)) :
     LPMem x B S r img vi gen ws = (StoreCells2 B S img ∗ V.cells S vi ∗ x.L.cells ∗ LimitCell S x.lim ∗
       WalkCells S gen x.wbase ws ∗ StackCells x.lo r) := rfl
-
-omit [XHost] in
-/-- **The memory of the cut `miss`** from the entry's memory (the table's cells beside the walk's): the 56 bytes
-below the return cell opened as seven words. -/
-theorem open_frame7X {V : Tables2} {x : GXArgs V} {R : SepProp} {ra : Int64} {t : MachineData} {m : Mem 64}
-    (h56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat)
-    (hm : m ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-      ((LxTCells t.regs.r14.toBitVec x.lxb x.tws ∗
-        LPMem x.toLPArgs t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec x.img x.vi x.gen x.ws) ∗ R)) :
-    ∃ a1 a2 a3 w3 w2 w1 w0, m ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Frame7 t a1 a2 a3 w3 w2 w1 w0 ∗
-      StackCells x.lo (t.regs.rsp.toBitVec - 56#64) ∗ (LSCells x t (LS.ofArgs x) ∗ R) := by
-  have e1 : t.regs.rsp.toBitVec - 56#64 + 8#64 = t.regs.rsp.toBitVec - 48#64 := by bv_omega
-  have e2 : t.regs.rsp.toBitVec - 48#64 + 8#64 = t.regs.rsp.toBitVec - 40#64 := by bv_omega
-  have e3 : t.regs.rsp.toBitVec - 40#64 + 8#64 = t.regs.rsp.toBitVec - 32#64 := by bv_omega
-  have e4 : t.regs.rsp.toBitVec - 32#64 + 8#64 = t.regs.rsp.toBitVec - 24#64 := by bv_omega
-  have e5 : t.regs.rsp.toBitVec - 24#64 + 8#64 = t.regs.rsp.toBitVec - 16#64 := by bv_omega
-  have e6 : t.regs.rsp.toBitVec - 16#64 + 8#64 = t.regs.rsp.toBitVec - 8#64 := by bv_omega
-  rw [lpMem_eqX, ConLecheX86.Prove.F5c.ILPGo.stackCells_below (n := 56) h56,
-    ConLecheX86.F2.Prove.F5c.ILPGo.Entry.split8 e1 (k := 48) rfl (by decide),
-    ConLecheX86.F2.Prove.F5c.ILPGo.Entry.split8 e2 (k := 40) rfl (by decide),
-    ConLecheX86.F2.Prove.F5c.ILPGo.Entry.split8 e3 (k := 32) rfl (by decide),
-    ConLecheX86.F2.Prove.F5c.ILPGo.Entry.split8 e4 (k := 24) rfl (by decide),
-    ConLecheX86.F2.Prove.F5c.ILPGo.Entry.split8 e5 (k := 16) rfl (by decide),
-    ConLecheX86.F2.Prove.F5c.ILPGo.Entry.split8 e6 (k := 8) rfl (by decide)] at hm
-  simp only [memRegion_eight, sepConj_sepExists, sepExists_sepConj] at hm
-  obtain ⟨a1, hm⟩ := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.sat_ex hm
-  obtain ⟨a2, hm⟩ := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.sat_ex hm
-  obtain ⟨a3, hm⟩ := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.sat_ex hm
-  obtain ⟨w3, hm⟩ := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.sat_ex hm
-  obtain ⟨w2, hm⟩ := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.sat_ex hm
-  obtain ⟨w1, hm⟩ := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.sat_ex hm
-  obtain ⟨w0, hm⟩ := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.sat_ex hm
-  refine ⟨a1, a2, a3, w3, w2, w1, w0, ?_⟩
-  rw [ConLecheX86.F2.Prove.F5c.ILPGo.Entry.frame7_eq, lscells_ofArgsX]
-  xsep hm
 
 omit [XHost] in
 /-- A probe hit is the walk's answer, the state unchanged. -/
@@ -139,12 +99,48 @@ open ConLecheX86.Hand.Prove.F5c.ILPX.Probe
 
 variable [XHost]
 
+/-- The one cut of `inst_lparams_ask`. -/
+def askCuts (V : Tables2) (N : Nat) (x : GXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Unit where
+  lab _ := "inst_lparams_ask"
+  pre _ := fun s => s = t ∧ Facts V N x t
+  mem _ := fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ ((askCbX V N).pre x t.noMem ∗ R))
+  meas _ := fun _ => 0
+
+/-- An outcome of the walk from the state at the tail jump is an outcome of the question. (Over the two words as variables: so the two states are never compared by their values.) -/
+theorem out_ask {V : Tables2} {N : Nat} {x : GXArgs V} {R : SepProp} {ra : Int64} {s : MachineData} {C D : BitVec 64} {f : StatusFlags} {dm : DataMem} {st : MachineState} (h : (goCbX V N).Outcome 0 x R ra { regs := { s.regs with rcx := ⟨C⟩, rdx := ⟨D⟩ }, zmms := s.zmms, status := f, df := s.df, dmem := dm } st) : (askCbX V N).Outcome 0 x R ra s st := h
+
+theorem acc_gx {V : Tables2} {N : Nat} {x : GXArgs V} {s : MachineData} {C D : BitVec 64} {f : StatusFlags} {dm : DataMem} (h : (askCbX V N).acc x s) : (goCbX V N).acc x ({ regs := { s.regs with rcx := ⟨C⟩, rdx := ⟨D⟩ }, zmms := s.zmms, status := f, df := s.df, dmem := dm } : MachineData).noMem := h
+
+theorem args_gx {V : Tables2} {N : Nat} {x : GXArgs V} {s : MachineData} {C D : BitVec 64} {f : StatusFlags} {dm : DataMem} (h : (ilpAskC V).args x s ∧ s.regs.rsp.toBitVec.toNat < x.lo.toNat + N) (hD : D = keyW x.us x.n ^^^ s.regs.rdi.toBitVec)
+    (hC : C = BitVec.ofNat 64 (16 * slOf x.key s.regs.rdi.toBitVec.toNat)) (hmiss : hitX x s = none) :
+    (goCbX V N).args x ({ regs := { s.regs with rcx := ⟨C⟩, rdx := ⟨D⟩ }, zmms := s.zmms, status := f, df := s.df, dmem := dm } : MachineData).noMem := ⟨⟨h.1, hD, hC, hmiss⟩, h.2⟩
+
+theorem call_gx {V : Tables2} {N : Nat} {x : GXArgs V} {R : SepProp} {ra : Int64} {s : MachineData} {C D : BitVec 64} {f : StatusFlags} {dm : DataMem} (hal : Kraken.X64.Stack.EntryAligned s) (hdf : s.df = false)
+    (hm : dm ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((LxTCells s.regs.r14.toBitVec x.lxb x.tws ∗
+      LPMem x.toLPArgs s.regs.r15.toBitVec s.regs.r14.toBitVec s.regs.rsp.toBitVec x.img x.vi x.gen x.ws) ∗ R)) :
+    Kraken.X64.SysV.Call 0 (SepProp.Satisfies ((goCbX V N).pre x ({ regs := { s.regs with rcx := ⟨C⟩, rdx := ⟨D⟩ }, zmms := s.zmms, status := f, df := s.df, dmem := dm } : MachineData).noMem ∗ R)) ra { regs := { s.regs with rcx := ⟨C⟩, rdx := ⟨D⟩ }, zmms := s.zmms, status := f, df := s.df, dmem := dm } := by
+  refine ConLecheX86.Prove.Kept.Tail.call_of_heap hal hdf (by decide) ?_
+  simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj]
+  exact hm
+
+/-- **Behind a miss: the walk.** The state at the tail jump has `rdx` = the key word and `rcx` = the slot's offset, and else what the entry had. -/
+theorem ask_tail {V : Tables2} {N : Nat} {x : GXArgs V} {R : SepProp} {ra : Int64} {s : MachineData} {C D : BitVec 64} {f : StatusFlags} {dm : DataMem} {T : MachineState → Prop} (hgo : (goCbX V N).Meets 0 (Kraken.Labels.label! "inst_lparams_gx"))
+    (hF : Facts V N x s) (hD : D = keyOf s) (hC : C = lxOff x (keyOf s)) (hmiss : hitX x s = none)
+    (hm : dm ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((LxTCells s.regs.r14.toBitVec x.lxb x.tws ∗
+      LPMem x.toLPArgs s.regs.r15.toBitVec s.regs.r14.toBitVec s.regs.rsp.toBitVec x.img x.vi x.gen x.ws) ∗ R)) :
+    Runs (Kraken.Labels.label! "inst_lparams_gx") { regs := { s.regs with rcx := ⟨C⟩, rdx := ⟨D⟩ }, zmms := s.zmms, status := f, df := s.df, dmem := dm } (fun st => (askCbX V N).Outcome 0 x R ra s st ∨ T st) := by
+  obtain ⟨hdf0, hargs, hacc, hal⟩ := hF
+  have hr12 : s.regs.r12.toBitVec = keyW x.us x.n := hargs.1.2.2.2.2.2.2.2.1
+  have hstk0 : StackOK 0 s := StackArea.guard hacc.1.2.2.2.2 (slack := 0) (by have := hacc.1.2.2.2.2.1; omega)
+  exact hgo.use (call_gx (C := C) (D := D) (f := f) hal hdf0 hm) (args_gx (C := C) (D := D) (f := f) (dm := dm) hargs (by rw [hD, keyOf, hr12]) (by rw [hC, lxOff_eq, slot_key x s hr12]) hmiss) (acc_gx (C := C) (D := D) (f := f) (dm := dm) hacc) hstk0
+    (fun st hst => Eventually.done _ (Or.inl (out_ask hst)))
+
 set_option maxHeartbeats 4000000 in
-/-- **The region of the entry**: the guard, the probe's slot, its two tests; each outcome is the model's
-(`lxHit`). -/
-theorem r_entry {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
-    (_H : Hyps V dm N) (x : GXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V N x R ra t).Region ((goCbX V N).Outcome 0 x R ra t) .entry := by
+/-- **The question**: the probe's slot, its two tests; each outcome is the model's (`lxHit`); behind a miss the walk
+answers, at the same stack pointer. -/
+theorem r_ask {V : Tables2} {N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+    (hgo : (goCbX V N).Meets 0 (Kraken.Labels.label! "inst_lparams_gx")) (x : GXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
+    (askCuts V N x R ra t).Region ((askCbX V N).Outcome 0 x R ra t) () := by
   xenter hk
   obtain ⟨hst, hF⟩ := hpre
   subst hst
@@ -153,81 +149,59 @@ theorem r_entry {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
   obtain ⟨hok, hvok, hLok, hlen, hwb, hsl⟩ := id hpre
   obtain ⟨hxb, hksq, hvsq, hvl, hpok, hpa1, hrec, hrecN, hus0, hus, hn1, hn32⟩ := id hpairs
   have hS : WrOK s.regs.r14.toBitVec 4096 := hacc.1
+  have hstk0 : StackOK 0 s := StackArea.guard harea (slack := 0) (by have := harea.1; omega)
   have hret : RdOK s.regs.rsp.toBitVec 8 := by
     have := (StackArea.guard harea (slack := 0) (by have := harea.1; omega)).1
     rwa [BitVec.sub_zero] at this
-  rw [goCbX_pre, lpMem_eqX]
+  rw [askCbX_pre, lpMem_eqX]
   simp only [LxTCells, TblCells, LPLists.cells, hksq, hvsq, ConLecheX86.Prove.F5c.ULoc.cells, sepConj_emp,
     LimitCell, oLxBase]
-  xrun hk
+  have hlxb' : x.lxb.toNat + 8 * 4194304 ≤ 2 ^ 64 := hlxb
+  have hlxl : x.tws.length = 2097152 := hsh.1
+  have hrbxA : s.regs.rbx.toBitVec = poolBase x.lxb + BitVec.ofNat 64 (4 * x.pa) := by
+    rw [hrbx, hksq, hxb]; rfl
+  have hpa32 : 4 * x.pa < 2 ^ 32 := by
+    obtain ⟨h0, -, hb, -⟩ := hrec
+    rcases hpok.2.1 with hz | ⟨-, hle, -⟩
+    · rw [hz] at hb; simp only [poolRec0] at h0; omega
+    · simp only [poolLimit] at hle; omega
+  have hh32 : hOf s < 2 ^ 32 := hrdi
+  have hoff : BitVec.setWidth 64 (BitVec.setWidth 32 (((s.regs.r12.toBitVec ^^^ s.regs.rdi.toBitVec) * LHK) >>> 20) &&&
+      16777200#32) = BitVec.ofNat 64 (16 * slotX (keyOf s)) := lx_off _
+  have hj20 : slotX (keyOf s) < 2 ^ 20 := lxSlot_lt _
+  have hslot : slotX (keyOf s) = slOf x.key (hOf s) := slot_key x s hr12
+  have hkey : keyOf s = keyW x.us x.n ^^^ BitVec.ofNat 64 (hOf s) := keyOf_eq x s hr12
+  have hAx : BitVec.ofNat 64 (16 * slotX (keyOf s)) = lxOff x (keyOf s) := rfl
+  xstep 6
+  rw [hoff]
+  obtain ⟨j, hj⟩ : ∃ j, slotX (keyOf s) = j := ⟨_, rfl⟩
+  rw [hj] at hAx hj20 hslot ⊢
+  have hea0 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989888#64 - x.lxb).toNat = 16 * j := lx_ea0 hlxacc.2.2 hj20
+  have hea8 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989896#64 - x.lxb).toNat = 16 * j + 8 := lx_ea8 hlxacc.2.2 hj20
+  have hea12 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989900#64 - x.lxb).toNat = 16 * j + 12 := lx_ea12 hlxacc.2.2 hj20
+  obtain ⟨o, ho⟩ : ∃ o, BitVec.ofNat 64 (16 * j) = o := ⟨_, rfl⟩
+  rw [ho] at hAx hea0 hea8 hea12 ⊢
+  have hok0 : RdOK (s.regs.r14.toBitVec + o + 301989888#64) 8 := RdOK.within_wr hlxacc.1 (by rw [hea0]; simp only [lxWordsN]; omega)
+  refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989888#64) (w := .W64) (v := lxTag x.tws j)
+    (rdTag (F := ?_) (by xent) hea0 (by omega)) (fun hrdT => ?_)
+  xstep 2
+  all_goals clear hrdT hok0 hea0
   ·
-    xend
-    rw [← sepConj_assoc] at hm
-    exact go_exh GiveUp.exhausted rfl rfl hdf0 Kept.intro (any_frame hm)
-  · have hg := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.ult_eq (by assumption : s.regs.rsp.toBitVec.ult x.lim = false)
-    simp only [decide_eq_false_iff_not, Nat.not_lt] at hg
-    have h56 : x.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by
-      have := hfit.1; rw [ConLecheX86.F2.Prove.F5c.ILPGo.Entry.cStackSlack_def] at this; omega
-    have hlxb' : x.lxb.toNat + 8 * 4194304 ≤ 2 ^ 64 := hlxb
-    have hlxl : x.tws.length = 2097152 := hsh.1
-    have hA : x.lxb + ((11400714819323198485#64 * (s.regs.r12.toBitVec ^^^ s.regs.rdi.toBitVec)) >>> 32 &&&
-        16777200#64) = x.lxb + BitVec.ofNat 64 (16 * slotX (keyOf s)) := by
-      rw [BitVec.add_comm]; exact lx_addr x.lxb _
-    have hj20 : slotX (keyOf s) < 2 ^ 20 := lxSlot_lt _
-    have hslot : slotX (keyOf s) = slOf x.key (hOf s) := slot_key x s hr12
-    have hkey : keyOf s = keyW x.us x.n ^^^ BitVec.ofNat 64 (hOf s) := keyOf_eq x s hr12
-    generalize hAg : x.lxb + ((11400714819323198485#64 * (s.regs.r12.toBitVec ^^^ s.regs.rdi.toBitVec)) >>> 32 &&&
-        16777200#64) = Ag at hA ⊢
-    have hAx : Ag = lxAddr x (keyOf s) := by rw [lxAddr_eq]; exact hA
-    generalize hj : slotX (keyOf s) = j at hA hj20 hslot
-    have hea0 : (Ag - x.lxb).toNat = 16 * j := by
-      rw [hA]; have := x.lxb.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have hok0 : RdOK Ag 8 := RdOK.within_wr hlxacc.1 (by rw [hea0]; simp only [lxWordsN]; omega)
-    have hea8 : (Ag + 8#64 - x.lxb).toNat = 16 * j + 8 := by
-      rw [hA]; have := x.lxb.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have hok8 : RdOK (Ag + 8#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea8]; simp only [lxWordsN]; omega)
-    have hea12 : (Ag + 12#64 - x.lxb).toNat = 16 * j + 12 := by
-      rw [hA]; have := x.lxb.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have hok12 : RdOK (Ag + 12#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea12]; simp only [lxWordsN]; omega)
-    refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := Ag) (w := .W64) (v := lxTag x.tws j)
-      (rdTag (F := ?_) (by xent) hea0 (by omega)) (fun hrdT => ?_)
-    refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := Ag + 8#64) (w := .W32) (v := lxKS x.tws j)
+    have hb := ‹(lxTag x.tws j == s.regs.r12.toBitVec ^^^ s.regs.rdi.toBitVec) = false›
+    have hne : lxTag x.tws j ≠ keyW x.us x.n ^^^ BitVec.ofNat 64 (hOf s) := by
+      rw [← hkey]; exact beq_eq_false_iff_ne.mp hb
+    have hmiss : hitX x s = none :=
+      lxHit_none_of_ne (k := x.key) hslot.symm hh32 hus hn32 hsh hj20 (Or.inl hne)
+    refine exit_runs (fun m hm2 => ask_tail hgo hF rfl (hAx ▸ rfl) hmiss ?_)
+    rw [lpMem_eqX]
+    simp only [LxTCells, TblCells, LPLists.cells, hksq, hvsq, ConLecheX86.Prove.F5c.ULoc.cells, sepConj_emp,
+      LimitCell, oLxBase]
+    xsep hm2
+  · have hok8 : RdOK (s.regs.r14.toBitVec + o + 301989896#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea8]; simp only [lxWordsN]; omega)
+    refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989896#64) (w := .W32) (v := lxKS x.tws j)
       (rdKS (F := ?_) (by xent) hea8 (by omega)) (fun hrdK => ?_)
-    refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := Ag + 12#64) (w := .W32) (v := lxR x.tws j)
-      (rdR (F := ?_) (by xent) hea12 (by omega)) (fun hrdR => ?_)
-    have hrbxA : s.regs.rbx.toBitVec = poolBase x.lxb + BitVec.ofNat 64 (4 * x.pa) := by
-      rw [hrbx, hksq, hxb]; rfl
-    have hpa32 : 4 * x.pa < 2 ^ 32 := by
-      obtain ⟨h0, -, hb, -⟩ := hrec
-      rcases hpok.2.1 with hz | ⟨-, hle, -⟩
-      · rw [hz] at hb; simp only [poolRec0] at h0; omega
-      · simp only [poolBytes] at hle; omega
-    have hh32 : hOf s < 2 ^ 32 := hrdi
-    xrun hk
-    ·
-      have hb := ‹(lxTag x.tws j == s.regs.r12.toBitVec ^^^ s.regs.rdi.toBitVec) = false›
-      have hne : lxTag x.tws j ≠ keyW x.us x.n ^^^ BitVec.ofNat 64 (hOf s) := by
-        rw [← hkey]; exact beq_eq_false_iff_ne.mp hb
-      have hmiss : hitX x s = none :=
-        lxHit_none_of_ne (k := x.key) hslot.symm hh32 hus hn32 hsh hj20 (Or.inl hne)
-      refine ConLecheX86.F2.Prove.F5c.ILPGo.Entry.exitS_pick (fun m1 hm1' => ?_)
-      have hm2 : m1 ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((LxTCells s.regs.r14.toBitVec x.lxb x.tws ∗
-          LPMem x.toLPArgs s.regs.r15.toBitVec s.regs.r14.toBitVec s.regs.rsp.toBitVec x.img x.vi x.gen x.ws) ∗
-          R) := by
-        rw [lpMem_eqX]
-        simp only [LxTCells, TblCells, LPLists.cells, hksq, hvsq, ConLecheX86.Prove.F5c.ULoc.cells, sepConj_emp,
-          LimitCell, oLxBase]
-        xsep hm1'
-      obtain ⟨a1, a2, a3, w3, w2, w1, w0, hm3⟩ := open_frame7X (ra := ra) (R := R) h56 hm2
-      xcutK (.miss a1 a2 a3 w3 w2 w1 w0)
-      · refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, Kept.intro, hF, hg⟩, ?_, ?_, ?_, ?_, hmiss⟩
-        all_goals (try xnormt)
-        all_goals first | exact hAx | exact hdf0 | exact (BitVec.sub_zero _).symm | rfl
-      · subst hm; exact hm3
-      · decide
+    xstep 2
+    all_goals clear hrdK hok8 hea8
     ·
       have hT : lxTag x.tws j = s.regs.r12.toBitVec ^^^ s.regs.rdi.toBitVec := by assumption
       have hb := ‹(lxKS x.tws j == BitVec.setWidth 32 s.regs.rbx.toBitVec) = false›
@@ -235,22 +209,17 @@ theorem r_entry {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
         rw [← hrbxA]; exact beq_eq_false_iff_ne.mp hb
       have hmiss : hitX x s = none :=
         lxHit_none_of_ne (k := x.key) hslot.symm hh32 hus hn32 hsh hj20 (Or.inr (by rw [hxb]; exact hne))
-      refine ConLecheX86.F2.Prove.F5c.ILPGo.Entry.exitS_pick (fun m1 hm1' => ?_)
-      have hm2 : m1 ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((LxTCells s.regs.r14.toBitVec x.lxb x.tws ∗
-          LPMem x.toLPArgs s.regs.r15.toBitVec s.regs.r14.toBitVec s.regs.rsp.toBitVec x.img x.vi x.gen x.ws) ∗
-          R) := by
-        rw [lpMem_eqX]
-        simp only [LxTCells, TblCells, LPLists.cells, hksq, hvsq, ConLecheX86.Prove.F5c.ULoc.cells, sepConj_emp,
-          LimitCell, oLxBase]
-        xsep hm1'
-      obtain ⟨a1, a2, a3, w3, w2, w1, w0, hm3⟩ := open_frame7X (ra := ra) (R := R) h56 hm2
-      xcutK (.miss a1 a2 a3 w3 w2 w1 w0)
-      · refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, Kept.intro, hF, hg⟩, ?_, ?_, ?_, ?_, hmiss⟩
-        all_goals (try xnormt)
-        all_goals first | exact hAx | exact hdf0 | exact (BitVec.sub_zero _).symm | rfl
-      · subst hm; exact hm3
-      · decide
-    ·
+      refine exit_runs (fun m hm2 => ask_tail hgo hF rfl (hAx ▸ rfl) hmiss ?_)
+      rw [lpMem_eqX]
+      simp only [LxTCells, TblCells, LPLists.cells, hksq, hvsq, ConLecheX86.Prove.F5c.ULoc.cells, sepConj_emp,
+        LimitCell, oLxBase]
+      xsep hm2
+    · have hok12 : RdOK (s.regs.r14.toBitVec + o + 301989900#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea12]; simp only [lxWordsN]; omega)
+      refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989900#64) (w := .W32) (v := lxR x.tws j)
+        (rdR (F := ?_) (by xent) hea12 (by omega)) (fun hrdR => ?_)
+      xstep 1
+      clear hrdR hok12 hea12
+      xrun hk
       have hT : lxTag x.tws j = s.regs.r12.toBitVec ^^^ s.regs.rdi.toBitVec := by assumption
       have hKS : lxKS x.tws j = BitVec.setWidth 32 s.regs.rbx.toBitVec := by assumption
       have hT' : lxTag x.tws j = keyW x.us x.n ^^^ BitVec.ofNat 64 (hOf s) := hT.trans hkey
@@ -267,12 +236,28 @@ theorem r_entry {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
       have hh : lxHit (slOf x.key) x.key (lxImg x.L.xb x.tws x.L.xws) (hOf s) = some (lxR x.tws j).toNat :=
         lxHit_of_match (k := x.key) hslot.symm hh32 hus hn32 hpa32 rfl hrec1 hT' (by rw [hxb]; exact hKS') hnz
       xend
-      refine go_ret x.st x.img x.vi x.tws rfl hdf0 ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ Kept.intro
+      refine go_ret (N := N) x.st x.img x.vi x.tws rfl hdf0 ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ Kept.intro
         ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hsh, hdec⟩ ?_
       · rw [ConLecheX86.F2.Prove.F5c.ILPGo.Entry.toNat_setWidth32]; exact gxGo_hit hh
       · rw [lpMem_eqX]
         simp only [LxTCells, TblCells, LPLists.cells, hksq, hvsq, ConLecheX86.Prove.F5c.ULoc.cells, sepConj_emp,
           LimitCell, oLxBase]
         xsep hm
+
+/-- **The question at every bound**, when the walk meets its contract at that bound. -/
+theorem askCbX_meets {V : Tables2} {N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+    (hgo : (goCbX V N).Meets 0 (Kraken.Labels.label! "inst_lparams_gx")) : (askCbX V N).Meets 0 (Kraken.Labels.label! "inst_lparams_ask") := by
+  intro x R ra t hcall hargs hacc _
+  have hmem := sysv_call_heap (by omega) hcall
+  obtain ⟨hal, hdf, _⟩ := hcall
+  exact (askCuts V N x R ra t).runs_label (post := (askCbX V N).Outcome 0 x R ra t) (fun _ => r_ask hk hgo x R ra t) () rfl ⟨rfl, hdf, hargs, hacc, hal⟩ hmem
+
+/-- What the walk's entry knows, from its contract's arguments. -/
+theorem entry_facts {V : Tables2} {N : Nat} {x : GXArgs V} {t : MachineData} (hdf : t.df = false) (hargs : (goCbX V N).args x t) (hacc : (goCbX V N).acc x t)
+    (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) :
+    Facts V N x t ∧ t.regs.rdx.toBitVec = keyOf t ∧ t.regs.rcx.toBitVec = lxOff x (keyOf t) ∧ hitX x t = none := by
+  obtain ⟨⟨ha, hdx, hcx, hh⟩, hb⟩ := hargs
+  have hr12 : t.regs.r12.toBitVec = keyW x.us x.n := ha.2.2.2.2.2.2.2.1
+  exact ⟨⟨hdf, ⟨ha, hb⟩, hacc, hal⟩, by rw [hdx, keyOf, hr12], by rw [hcx, lxOff_eq, slot_key x t hr12], hh⟩
 
 end ConLecheX86.Hand.Prove.F5c.ILPX

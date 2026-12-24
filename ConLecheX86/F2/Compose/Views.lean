@@ -37,10 +37,6 @@ structure Views where
 
 variable [XHost] (V : Views)
 
-/-- **The knot's view** at the whole view. -/
-def Views.K7 : ConLecheX86.F2.Prove.F7.KView :=
-  ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.wholeKView V.WL)
-
 /-- **The knot of the model**: `KnotWc.Km V.L2`, the knot that `knotCoreF2 V.L2 (knotBodiesF2 V.L2)` runs. -/
 noncomputable def Views.Knot : ConLecheX86.Model.EnvV → Nat → Bool → ConLecheX86.Model.KnotH :=
   ConLecheX86.F2.Prove.Head.headKnot V.L2 ConLecheX86.F2.Prove.Head.wmF (ConLecheX86.F2.Prove.Head.dqF V.L2)

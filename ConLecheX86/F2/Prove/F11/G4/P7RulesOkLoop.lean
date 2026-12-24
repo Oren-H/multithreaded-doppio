@@ -52,30 +52,6 @@ open_if_ns ConLecheX86.Prove
 
 variable [XHost] (T : TierI)
 
-/-- **The OUT record and the rooms behind it are `rulesOkSig.out` of the answer.** -/
-theorem out_pack {nd : Nat} {a : IArgs T ConLecheX86.Prove.F11.G4.P7.RkA} {rt' : BitVec 64} {st : MachineData}
-    {v : List (CValH × TargetMajor × List Handle)} {ras : List (BitVec 64)}
-    (hrax : st.regs.rax.toBitVec = a.rt)
-    (hlen : v.length = ras.length) (hn : v.length < 2 ^ 64)
-    (hrhl : ∀ e ∈ v, e.2.2.length = e.2.1.ctors.length)
-    (hle : a.rt.toNat + (8 + 32 * v.length) ≤ rt'.toNat) (hrd : RdOK a.rt (8 + 32 * v.length)) :
-    ((a.rt ↦₆₄ BitVec.ofNat 64 v.length) ∗ ((a.rt + 8#64) ↦₆₄* entsW a.a 0 ras) ∗
-        segsP ras (v.map (·.2.2)) (a.rt + BitVec.ofNat 64 (8 + 32 * v.length)) rt')
-      ⊢ (ConLecheX86.Prove.F11.G4.P7.rulesOkSig nd).out a.a v st.noMem a.rt rt' := by
-  have hok := outOK_of a.a v ras hlen hn
-  have hall : ∀ j (hj : j < v.length), (v[j]).2.2.length = (v[j]).2.1.ctors.length :=
-    fun j hj => hrhl v[j] (List.getElem_mem hj)
-  refine entails_trans (sepConj_mono_right (sepConj_mono_right
-    (segsP_rhs (BitVec.ofNat 64 v.length :: entsW a.a 0 ras) v ras 0 _ rt' hlen.symm
-      (fun kk hkk => out_rhs a.a v.length ras kk (by omega))))) ?_
-  simp only [ConLecheX86.Prove.F11.G4.P7.rulesOkSig]
-  refine entails_trans (SepProp.pure_intro (show st.noMem.regs.rax.toBitVec = a.rt from hrax)) ?_
-  refine sepConj_mono_right ?_
-  refine Entails.sepExists_right (BitVec.ofNat 64 v.length :: entsW a.a 0 ras) ?_
-  refine entails_trans (SepProp.pure_intro ⟨hok, hall, hle, hrd⟩) (sepConj_mono_right ?_)
-  rw [pointsToWords64_cons]
-  xent
-
 theorem frame9s {lo r : BitVec 64} (h : lo.toNat + 72 ≤ (r + 72#64).toNat) :
     memRegion lo ((r + 72#64).toNat - lo.toNat) = memRegion r 8 ∗ (memRegion (r + 8#64) 8 ∗
       (memRegion (r + 16#64) 8 ∗ (memRegion (r + 24#64) 8 ∗ (memRegion (r + 32#64) 8 ∗
@@ -343,7 +319,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd 
       intro s1 rhs σ1 x1 φ1 rt1 hm1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1
       simp only [IAt, ConLecheX86.Prove.F11.G4.P7.rulesOfSig]
       dsimp only at hm1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1
-      xrun hk
+      xstep 2
       have hgwl : 2 < a.a.q.gw.length := by rw [hGf.1.len]; decide
       have hms0 : GRO a.a.G a.a.g a.a.q ⊢ ((a.a.G + 16#64) ↦₆₄ᵣ gMS a.a.q.gw) ∗
           ((a.a.G ↦₆₄ᵣ* a.a.q.gw.take 2) ∗ ((a.a.G + 16#64 + 8#64) ↦₆₄ᵣ* a.a.q.gw.drop 3) ∗
@@ -357,7 +333,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd 
       have hrdG : RdOK (a.a.G + 16#64) 8 := RdOK.within hGf.2.1 (by
         rw [X86WP.bv_add_sub_cancel_left]; decide)
       refine wpS_sat_conv (dup_from (X := GRO a.a.G a.a.g a.a.q) (ROPlain.pointsTo64RO _ _) (by xent) hms) ?_
-      xrun hk
+      xstep 5
       have hcvw2 : 2 * g.i + 2 ≤ a.a.cvw.length := by rw [hcvg.1]; omega
       have hi32 : g.i < 2 ^ 32 := Nat.lt_trans hlt hn32
       have hAcv : a.a.cA + s.regs.rbx.toBitVec * 16#64 = a.a.cA + BitVec.ofNat 64 (16 * g.i) := by
@@ -382,7 +358,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd 
         (ROPlain.sepConj (ROPlain.pointsTo32RO _ _)
           (ROPlain.sepConj (ROPlain.pointsTo32RO _ _) (ROPlain.pointsTo64RO _ _)))
         (by xent) (cvg_cells_at (A := a.a.cA + s.regs.rbx.toBitVec * 16#64) hcvw2 hAcv)) ?_
-      xrun hk
+      xstep 3
       have hwr : ∀ (k n : Nat), 8 + 32 * g.i + k + n ≤ 8 + 32 * nR T a →
           WrOK (s.regs.rbp.toBitVec + BitVec.ofNat 64 k) n := by
         intro k n hkn

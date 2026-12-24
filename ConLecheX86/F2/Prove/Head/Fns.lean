@@ -22,20 +22,14 @@ def enterM : RM Bool := do
 /-- The area is given back. -/
 def leaveM : RM Unit := modify fun s => { s with hm := { s.hm with room := s.hm.room + 24880 } }
 
-/-- The iota step's answer. -/
-def iotaAns : WmIota.WmI → IotaAns
-  | .no => .no
-  | .ask => .ask
-  | .fire b m nf => .fire b m nf
-
 /-- **The routines.** -/
 noncomputable def wmC (lr : EnvV → Handle → Handle → Array Handle → RM Handle) (ask : Handle → RM Bool) (fe : EnvV) (e : Bool) (k : KnotH) : WmFns where
   force := fun A i => wmForceHF2 (lr fe) A i
   inst := fun A t p => wmInstHF2 (lr fe) A t p
   lv := fun t L => wmLvHF2 fe t L
-  iota := fun d c us ci m =>
+  iota := fun d c r ci m =>
     match ci with
-    | .recInfo cv mI _ isK rules => do pure (iotaAns (← WmIota.wmIotaHF2 fe e k d c us cv mI isK rules m))
+    | .recInfo cv mI _ isK rules => WmIota.wmIotaHF2 fe e k d c r cv mI isK rules m
     | _ => throw .exhausted
   iotaRec := fun d c us ci args =>
     match ci with
@@ -45,7 +39,11 @@ noncomputable def wmC (lr : EnvV → Handle → Handle → Array Handle → RM H
   askRaw := ask
   enter := enterM
   leave := leaveM
+  lr := lr fe
   num := numH fe
+  head := fun p d n => wmHeadHF2 fe (numH fe) k p d n
+  apps := fun f xs => Red.mkAppNF2 f xs
+  keepHead := fun p q => wantPut1H e fe p q
 
 variable {lr : EnvV → Handle → Handle → Array Handle → RM Handle} {ask : Handle → RM Bool}
 

@@ -65,8 +65,4 @@ theorem dkx_blockNestCtxMk (p : BlockShape) : DKX (@blockNestCtxMk RState T.I p)
 
 local macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_blockNestCtxMk)
 
-theorem block_nest_ctx_declMk {p : BlockShape} {σ σ' : RState} {v : NestCtx × List Handle}
-    (h : @blockNestCtxMk RState T.I p σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkx_blockNestCtxMk T p σ v σ' h
-
 end ConLecheX86.Prove.F11.BelowKeep.Drv.DeclKeepNCMk

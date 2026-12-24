@@ -21,68 +21,39 @@ theorem filter_range_all {p : Nat → Bool} {n : Nat} (h : ∀ i, i < n → p i 
     rw [List.mem_range] at ha
     exact h a ha
 
-theorem home_lt (t : XImg) (h : Nat) (h2 : t.lg ≤ 31) : t.home h < t.n := by
-  unfold XImg.home XImg.n
-  rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _), ← Nat.pow_add]
-  have e : t.lg + (64 - t.lg) = 64 := by omega
-  rw [e]
-  exact BitVec.isLt _
+/-- An empty slot: the table is never full (`count = occ ≤ limit < n`). -/
+theorem free {t : XImg} (hok : XOK t) : ∃ i, i < t.n ∧ t.slot i = 0#64 := by
+  apply Classical.byContradiction
+  intro hno
+  have hall : ∀ i, i < t.n → (t.slot i != 0#64) = true := by
+    intro i hi
+    have : t.slot i ≠ 0#64 := fun h0 => hno ⟨i, hi, h0⟩
+    simpa using this
+  have hocc : t.occ = t.n := filter_range_all hall
+  have h1 := hok.count
+  have h2 := hok.limit
+  have h3 := hok.limit_lt
+  omega
 
-theorem walk_zero (t : XImg) (h : Nat) (h2 : t.lg ≤ 31) : t.walk (t.home h) 0 = t.home h := by
-  unfold XImg.walk
-  rw [Nat.add_zero, Nat.mod_eq_of_lt (home_lt t h h2)]
+/-- **Every path meets an empty slot.** -/
+theorem exists_empty {t : XImg} (hf : ∃ i, i < t.n ∧ t.slot i = 0#64) (h : Nat) : ∃ de, de < t.len ∧ t.slot (t.place h de) = 0#64 := by
+  obtain ⟨i, hi, hz⟩ := hf
+  obtain ⟨d, hd, he⟩ := Path.place_surj t.ord t.lg h hi
+  exact ⟨d, hd, by rw [show t.place h d = i from he]; exact hz⟩
 
-theorem walk_lt (t : XImg) (y d : Nat) : t.walk y d < t.n := by
-  unfold XImg.walk XImg.n
-  exact Nat.mod_lt _ (Nat.two_pow_pos _)
-
-theorem walk_succ (t : XImg) (y d : Nat) : t.walk y (d + 1) = (t.walk y d + 1) % t.n := by
-  unfold XImg.walk
-  rw [Nat.mod_add_mod, Nat.add_assoc]
-
-/-- An empty slot is reachable from every slot: the table is never full (`count = occ ≤ limit < n`). -/
-theorem exists_empty {t : XImg} (hok : XOK t) (y : Nat) :
-    ∃ de, de < t.n ∧ t.slot (t.walk y de) = 0#64 := by
-  have hn : 0 < t.n := Nat.two_pow_pos _
-  obtain ⟨i, hi, hz⟩ : ∃ i, i < t.n ∧ t.slot i = 0#64 := by
-    apply Classical.byContradiction
-    intro hno
-    have hall : ∀ i, i < t.n → (t.slot i != 0#64) = true := by
-      intro i hi
-      have : t.slot i ≠ 0#64 := fun h0 => hno ⟨i, hi, h0⟩
-      simpa using this
-    have hocc : t.occ = t.n := filter_range_all hall
-    have h1 := hok.count
-    have h2 := hok.limit
-    have h3 := hok.limit_lt
-    omega
-  refine ⟨(i + t.n - y % t.n) % t.n, Nat.mod_lt _ hn, ?_⟩
-  unfold XImg.walk
-  rw [Nat.add_mod_mod]
-  have e : y + (i + t.n - y % t.n) = i + t.n * (y / t.n + 1) := by
-    rw [Nat.mul_add, Nat.mul_one]
-    have := Nat.div_add_mod y t.n
-    have := Nat.mod_lt y hn
-    omega
-  rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi]
-  exact hz
-
-theorem findAux_miss (t : XImg) {h f d : Nat} (hz : t.slot (t.walk (t.home h) d) = 0#64) :
+theorem findAux_miss (t : XImg) {h f d : Nat} (hz : t.slot (t.place h d) = 0#64) :
     t.findAux h (f + 1) d = none := by
   simp only [XImg.findAux, hz, ↓reduceIte]
 
-theorem findAux_hit (t : XImg) {h f d : Nat} (hz : t.slot (t.walk (t.home h) d) ≠ 0#64)
-    (hl : lo32 (t.slot (t.walk (t.home h) d)) = h) :
-    t.findAux h (f + 1) d = some (t.walk (t.home h) d) := by
+theorem findAux_hit (t : XImg) {h f d : Nat} (hz : t.slot (t.place h d) ≠ 0#64)
+    (hl : lo32 (t.slot (t.place h d)) = h) :
+    t.findAux h (f + 1) d = some (t.place h d) := by
   simp only [XImg.findAux, hz, hl, ↓reduceIte]
 
-theorem findAux_next (t : XImg) {h f d : Nat} (hz : t.slot (t.walk (t.home h) d) ≠ 0#64)
-    (hl : lo32 (t.slot (t.walk (t.home h) d)) ≠ h) :
+theorem findAux_next (t : XImg) {h f d : Nat} (hz : t.slot (t.place h d) ≠ 0#64)
+    (hl : lo32 (t.slot (t.place h d)) ≠ h) :
     t.findAux h (f + 1) d = t.findAux h f (d + 1) := by
   simp only [XImg.findAux, hz, hl, ↓reduceIte]
-
-theorem get_none (t : XImg) {e : Bool} {f h : Nat} (hx : XImg.xslot e f = none) : t.get e f h = 0 := by
-  unfold XImg.get; rw [hx]
 
 theorem get_miss (t : XImg) {e : Bool} {f h k : Nat} (hx : XImg.xslot e f = some k) (hf : t.find h = none) :
     t.get e f h = 0 := by
@@ -96,6 +67,29 @@ theorem xslot_lt {e : Bool} {f k : Nat} (hx : XImg.xslot e f = some k) : k < 6 :
   unfold XImg.xslot at hx
   iterate 5 (all_goals try split at hx)
   all_goals first | (cases hx; decide) | simp at hx
+
+theorem slotN_lt {e : Bool} {f n k : Nat} (hx : slotN e f n = some k) : k < 8 := by
+  unfold slotN at hx
+  split at hx
+  · split at hx
+    · cases hx; decide
+    · cases hx
+  · exact Nat.lt_of_lt_of_le (xslot_lt hx) (by decide)
+
+theorem getS_miss (t : XImg) {h k : Nat} (hf : t.find h = none) : getS t k h = 0 := by unfold getS; rw [hf]
+
+theorem getS_hit (t : XImg) {h k i : Nat} (hf : t.find h = some i) : getS t k h = t.recAt (hi32 (t.slot i)) k := by unfold getS; rw [hf]
+
+theorem ansN_none {x : Args} (hx : x.sl = none) : ansN x = 0 := by unfold ansN; rw [hx]
+
+theorem ansN_hit {x : Args} {k : Nat} (hx : x.sl = some k) (hnz : getS x.t k x.h ≠ 0) : ansN x = getS x.t k x.h := by
+  unfold ansN; rw [hx]; simp only [hnz, ↓reduceIte, ne_eq, not_false_eq_true]
+
+theorem ansN_phase {x : Args} {k : Nat} (hx : x.sl = some k) (hz : getS x.t k x.h = 0) (hn : x.n ≠ 0) : ansN x = x.l.get k x.h := by
+  unfold ansN; rw [hx]; simp [hz, hn]
+
+theorem ansN_out {x : Args} {k : Nat} (hx : x.sl = some k) (hz : getS x.t k x.h = 0) (hn : x.n = 0) : ansN x = 0 := by
+  unfold ansN; rw [hx]; simp only [hz, hn, ↓reduceIte, ne_eq, not_true_eq_false]
 
 theorem ans_none {x : Args} (hx : XImg.xslot x.e x.f = none) : ans x = 0 := by
   unfold ans; rw [hx]
@@ -175,16 +169,17 @@ theorem and_m8_toNat (y : BitVec 64) : (y &&& 18446744073709551608#64).toNat = 8
   have := y.isLt
   omega
 
-/-- The home slot's byte offset, as the find block computes it. -/
-theorem rax0 (t : XImg) {r : BitVec 64} {h : Nat} (hr : r.toNat = h) (h1 : 1 ≤ t.lg) (h2 : t.lg ≤ 31) :
+/-- The first place's byte offset in a table without order, as the find block computes it. -/
+theorem rax0 (t : XImg) {r : BitVec 64} {h : Nat} (hsh : t.ord = false) (hr : r.toNat = h) (h1 : 1 ≤ t.lg) (h2 : t.lg ≤ 31) :
     (((11400714819323198485#64 * r) >>> ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32
       (BitVec.setWidth 8 (BitVec.ofNat 64 (61 - t.lg)))))).toNat &&& 63)) &&& 18446744073709551608#64).toNat =
-      8 * t.walk (t.home h) 0 := by
-  rw [shamt61 h2, XL.walk_zero t h h2]
+      8 * t.place h 0 := by
+  rw [shamt61 h2]
   have hrv : r = BitVec.ofNat 64 h := by
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat, hr]; have := r.isLt; omega
   subst hrv
-  unfold XImg.home
+  unfold XImg.place
+  rw [hsh, Path.line_zero h2]
   rw [and_m8_toNat, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul]
   have e : 2 ^ (61 - t.lg) * 8 = 2 ^ (64 - t.lg) := by
     rw [show (8 : Nat) = 2 ^ 3 from rfl, ← Nat.pow_add]
@@ -192,6 +187,13 @@ theorem rax0 (t : XImg) {r : BitVec 64} {h : Nat} (hr : r.toNat = h) (h1 : 1 ≤
     omega
   rw [e]
   rfl
+
+/-- **The first place's byte offset on the path of a node**: `leaq (,%r,4), %rax; andq MASK, %rax`. -/
+theorem raxN (t : XImg) {r : BitVec 64} {h : Nat} (hord : t.ord = true) (hr : r.toNat = h) (h32 : h < 2 ^ 32) (h1 : 4 ≤ t.lg) (h2 : t.lg ≤ 31) :
+    ((r * 4#64) &&& BitVec.ofNat 64 ((t.n - 1) * 8)).toNat = 8 * t.place h 0 := by
+  unfold XImg.place
+  rw [hord]
+  exact Path.own_bytes hr h32 h2 h1
 
 /-- The probe's step: `addq $8, %rax; andq 560(%r14), %rax` (the mask cell `(n-1)*8`). -/
 theorem wrap8 (t : XImg) {r : BitVec 64} {i : Nat} (hr : r.toNat = 8 * i) (hi : i < t.n) (hlg : t.lg ≤ 31) :
@@ -233,31 +235,6 @@ theorem lo32_of_ne {v r : BitVec 64} {h : Nat} (hr : r.toNat = h) (hh : h < 2 ^ 
 theorem hi32_eq (v : BitVec 64) : hi32 v = v.toNat / 2 ^ 32 := by
   simp only [hi32, X86WP.Heap.fld]
   have := v.isLt
-  omega
-
-theorem rec_addr {b v : BitVec 64} (hX : v.toNat / 2 ^ 32 < 2 ^ 30)
-    (hb : b.toNat + 16 * (v.toNat / 2 ^ 32) < 2 ^ 64) :
-    (b + v >>> 32 <<< 4).toNat = b.toNat + 16 * (v.toNat / 2 ^ 32) := by
-  rw [BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, Nat.shiftLeft_eq,
-    Nat.shiftRight_eq_div_pow]
-  generalize v.toNat / 2 ^ 32 = X at hX hb ⊢
-  omega
-
-theorem rec_off {A b r : BitVec 64} {X kk : Nat} (hA : A.toNat = b.toNat + 16 * X) (hr : r.toNat = kk)
-    (hk : kk < 4) (hb : b.toNat + 16 * X + 16 ≤ 2 ^ 64) :
-    (A + r * 4#64 - b).toNat = 16 * X + 4 * kk := by
-  rw [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, hA, hr, BitVec.toNat_ofNat]
-  omega
-
-/-- The `u32` the load returns is field `[32 (k % 2), +32)` of word `2X + k/2`. -/
-theorem rec_val (ws : List (BitVec 64)) (X kk : Nat) :
-    (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD ((16 * X + 4 * kk) / 8) 0#64 >>>
-      (8 * ((16 * X + 4 * kk) % 8))))).toNat =
-      X86WP.Heap.fld (ws.getD (2 * X + kk / 2) 0#64).toNat (32 * (kk % 2)) 32 := by
-  have e1 : (16 * X + 4 * kk) / 8 = 2 * X + kk / 2 := by omega
-  have e2 : 8 * ((16 * X + 4 * kk) % 8) = 32 * (kk % 2) := by omega
-  rw [e1, e2]
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, X86WP.Heap.fld, Nat.shiftRight_eq_div_pow]
   omega
 
 theorem rec_addr32 {b v : BitVec 64} (hX : v.toNat / 2 ^ 32 < 2 ^ 30)

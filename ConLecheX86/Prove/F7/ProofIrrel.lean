@@ -1,6 +1,6 @@
 import ConLecheX86.Prove.F7.KArm
-import ConLecheX86.Prove.F7.G7eCode
-import AsmRead
+import Kraken.X64.Parser
+import X86WP.Core
 import ConLecheX86.M3a.Shared
 import X86WP.Loop.Tactic
 

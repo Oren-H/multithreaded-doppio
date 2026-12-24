@@ -112,7 +112,7 @@ theorem pre_post (V : ConLecheX86.F2.Prove.F7.KView) (nd : Nat) (a : ConLecheX86
     (hlbInKV V nd).pre { a with x := { a.x with kept := k' } } t ⊢ (hlbInKV V nd).post a t s := by
   intro h hp
   have hgeom : ConLecheX86.F2.Prove.F7.KGeom V a.x { a.x with kept := k' } :=
-    ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, hgk⟩
+    ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, hgk⟩
   have hrep' : ConLecheX86.F2.Prove.F7.KRep V a.fe { a.x with kept := k' } a.σ :=
     ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1, hk'⟩
   exact ⟨b, a.σ, { a.x with kept := k' }, a.φ,
@@ -137,7 +137,7 @@ theorem hlbInKV_of_readC {V : ConLecheX86.F2.Prove.F7.KView} {nd : Nat} (L : Lbv
   have hacc' : ConLecheX86.F2.Prove.F5.Read.hasLooseBVarInC.acc (lbvOf V L a) t.noMem := by
     refine ⟨?_, ?_, harea, ?_⟩
     · show RdOK t.regs.r15.toBitVec (4 * a.x.img.us.length)
-      rw [show t.regs.r15.toBitVec = a.B from h15]; exact RdOK.of_wr hka.1.2.1
+      rw [show t.regs.r15.toBitVec = a.B from h15]; exact hka.1.2.1
     · show RdOK (t.regs.r14.toBitVec + 56#64) 8
       rw [show t.regs.r14.toBitVec = a.S from h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
     · show (L.lbvI a.x.kept).acc t.regs.r14.toBitVec

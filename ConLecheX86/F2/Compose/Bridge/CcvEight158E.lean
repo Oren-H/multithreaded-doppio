@@ -2,11 +2,6 @@ import ConLecheX86.F2.Prove.F11.CcvBridgeE
 import ConLecheX86.F2.Prove.F11.CcvEight158
 import ConLecheX86.F2.Compose.Bridge.CcvEight158b
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.StreamRecs
-import ConLecheX86.Prove.F11.Nest.EForm
-import AsmRead
-import Kraken.X64.Parser
-import X86WP.Policy
 import ConLecheX86.Hand.F2.Prove.F11.CcvBridgeR
 
 open Kraken.X64
@@ -113,8 +108,6 @@ theorem inferWE_of_inferC (K : ColdI T.core) (hlb : Store → Handle → Bool) (
 
 /-! ## `env_find` -/
 
-/-- **`env_find` at the environment-keeping tier instance**: the sibling of `F11.envFindW_of_envFindK`. The model is a lookup that does not move the state, but the ghost
-still carries the knot's image `x'`, so the environment conjunct is `hgeo.2.2.1`, not `rfl`. -/
 theorem envFindWE_of_envFindK (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb)
     (cap : Nat) {nd : Nat} {d : Nat} {l : Int64} (hnd : nd ≤ calleeNeed)
     (h : (ConLecheX86.F2.Prove.F11.G4.envFindK T nd).Meets d l) :

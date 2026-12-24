@@ -33,6 +33,7 @@ import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.F11.G0.StripText
 
 open Kraken.X64
 
@@ -110,7 +111,7 @@ theorem stripBodyEC_of_stripBodyC {T : TierI} {d nd : Nat} (hnd : d ≤ nd) {e :
   ·
     refine ⟨⟨?_, ?_⟩, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 944#64) 8
       rw [h14]; exact RdOK.of_wr hra.2.1
   ·

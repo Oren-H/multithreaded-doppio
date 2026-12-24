@@ -2,7 +2,6 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.F9.PinsB.QuotHit
 import ConLecheX86.Prove.F9.PinsB.Forms
 import ConLecheX86.Prove.F9.PinsB.QuotPin
@@ -133,7 +132,7 @@ theorem rl_entry {k : Nat} (hk : XInfixAt codeL k)
       rw [show s.regs.rsp.toBitVec - BitVec.ofNat 64 0 = s.regs.rsp.toBitVec by simp, memRegion_zero, emp_sepConj]
       show m' ⊨ _ ∗ ((PCells x.x x.x.f ∗ x.a.L.cells ∗ memRegion x.x.lo (s.regs.rsp.toBitVec.toNat - x.x.lo.toNat)) ∗ R)
       rw [hsp] at hm'; rw [hsp]; exact hm'
-    · refine ⟨h14, h15, ⟨?_, hsi, hdx, hcx, hok, rec_lifted_type⟩, hrep, hneed⟩
+    · refine ⟨h14, h15, ⟨?_, hsi, hdx, hcx, hok, ⟨rec_lifted_type, rfl⟩⟩, hrep, hneed⟩
       show s.regs.r14.toBitVec + 10752#64 = x.x.S + BitVec.ofNat 64 (8192 + 4 * recBase 16)
       rw [h14, show (8192 + 4 * recBase 16 : Nat) = 10752 from rfl]
     · intro m' st hm' ho
@@ -148,7 +147,7 @@ theorem rl_entry {k : Nat} (hk : XInfixAt codeL k)
       rw [show s.regs.rsp.toBitVec - BitVec.ofNat 64 0 = s.regs.rsp.toBitVec by simp, memRegion_zero, emp_sepConj]
       show m' ⊨ _ ∗ ((PCells x.x x.x.f ∗ x.a.L.cells ∗ memRegion x.x.lo (s.regs.rsp.toBitVec.toNat - x.x.lo.toNat)) ∗ R)
       rw [hsp] at hm'; rw [hsp]; exact hm'
-    · refine ⟨h14, h15, ⟨?_, hsi, hdx, hcx, hok, rec_lifted_sound⟩, hrep, hneed⟩
+    · refine ⟨h14, h15, ⟨?_, hsi, hdx, hcx, hok, ⟨rec_lifted_sound, rfl⟩⟩, hrep, hneed⟩
       show s.regs.r14.toBitVec + 10880#64 = x.x.S + BitVec.ofNat 64 (8192 + 4 * recBase 17)
       rw [h14, show (8192 + 4 * recBase 17 : Nat) = 10880 from rfl]
     · intro m' st hm' ho
@@ -162,15 +161,5 @@ theorem lifted_meets_code {k : Nat} (hk : XInfixAt codeL k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsL x R ra t).runs_label (fun | .entry => rl_entry hk hH x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`quot_lifted` meets `liftedC`** (`rax` = M4a's `quotLiftedH st k cv`): the code read from the pinned text, placed anywhere, for every input, every caller's frame and return address.
-Relative to `quot_hit_at`'s callees. -/
-theorem quot_lifted_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.quot_pin_hit k)
-    (hN : LpsNodup.lpsNodupC.Meets 0 (Kraken.Labels.label! "lps_nodup"))
-    (hE : ConLecheX86.F2.Prove.F9.PinEq.eqeC.Meets 0 (Kraken.Labels.label! "pin_eqe")) :
-    liftedC.Meets 0 (Kraken.Labels.label! "quot_lifted") :=
-  let ⟨_, hL⟩ := codeL_infix ((ConLecheX86.Prove.F9.PinsB.QuotHit.code_eq_text.trans
-    ConLecheX86.F2.Prove.F9.PinsB.QuotHit.text_eq.symm) ▸ hk)
-  lifted_meets_code hL (ConLecheX86.F2.Prove.F9.PinsB.QuotHit.quot_hit_at_meets hk hN hE)
 
 end ConLecheX86.F2.Prove.F9.PinsB.QuotPin

@@ -60,12 +60,6 @@ theorem keep_last2 (φ : Prop) (A C : SepProp) : ⌜φ⌝ ∗ (A ∗ C) ⊢ (⌜
 /-! ## `nat_make` on a slice of the limb space (as SuccPred's `makeOwnC`) -/
 
 omit [XHost] in
-theorem noRO_words32 (a : BitVec 64) (vs : List (BitVec 32)) : SepProp.NoRO (a ↦₃₂* vs) := by
-  induction vs generalizing a with
-  | nil => rw [pointsToWords32_nil]; exact SepProp.NoRO.emp
-  | cons v vs ih => rw [pointsToWords32_cons]; exact SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo32 _ _) (ih _)
-
-omit [XHost] in
 theorem noRO_gen (S : BitVec 64) (g : GenImg) : SepProp.NoRO (GenCells S g) := by
   unfold GenCells
   repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact SepProp.NoRO.pointsToWords64 _ _ |

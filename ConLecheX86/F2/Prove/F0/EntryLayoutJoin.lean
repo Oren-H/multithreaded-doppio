@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F0.EntryLayoutJoinRunS
 import ConLecheX86.F2.Prove.F0.EntryLayoutJoinRunT
 import ConLecheX86.F2.Prove.F0.EntryLayoutJoinArena
@@ -9,9 +8,9 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (at' nb xOf logOf cellsAt hotLimit Args clamp_eq cellsAt_perm cellsAt_append)
-open ConLecheX86.Prove.F0.LayoutM (lgAppM lgLamM lgPiM lgGenM lgPairM lgSideM)
+open ConLecheX86.Prove.F0.LayoutM (lgAppM lgLamM lgPiM lgGenM lgSideM)
 open ConLecheX86.F2.Prove.F0.LayoutMap
-open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgT2M lgT1M limOf)
+open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgPairM lgT2M lgT1M limOf)
 open ConLecheX86.F2.Prove.F0.LayoutCapM
 open ConLecheX86.F2.Prove.F0.LayoutJoinM
 
@@ -56,25 +55,25 @@ theorem ofL_full {L : Nat} (h : W_END ≤ L) : ofL L = full := if_pos h
 
 theorem ofL_small {L : Nat} (h : L < W_END) : ofL L = small L := if_neg (by omega)
 
-theorem writesJoinM_F {W : BitVec 64} {inl L : Nat} (h : W_END ≤ L) :
-    writesJoinM (ofL L) W inl L = lF W inl := by
-  simp only [writesJoinM, writesCapM, ofL_full h, if_pos h]
+theorem writesJoinB_F {W : BitVec 64} {inl L : Nat} (h : W_END ≤ L) :
+    writesJoinB (ofL L) W inl L = lF W inl := by
+  simp only [writesJoinB, writesCapM, ofL_full h, if_pos h]
   rfl
 
-theorem writesJoinM_S {W : BitVec 64} {inl L : Nat} (h : L < W_END) :
-    writesJoinM (ofL L) W inl L = lS W inl L := by
+theorem writesJoinB_S {W : BitVec 64} {inl L : Nat} (h : L < W_END) :
+    writesJoinB (ofL L) W inl L = lS W inl L := by
   have h' : ¬ W_END ≤ L := by omega
-  simp only [writesJoinM, writesCapM, ofL_small h, if_neg h']
+  simp only [writesJoinB, writesCapM, ofL_small h, if_neg h']
   rfl
 
 theorem cellsF (S W : BitVec 64) (inl L : Nat) (h : W_END ≤ L) :
-    cellsAt S (writesJoinM (ofL L) W inl L) = cellsAt S (wsT offsF (lF W inl)) := by
-  rw [writesJoinM_F h]
+    cellsAt S (writesJoinB (ofL L) W inl L) = cellsAt S (wsT offsF (lF W inl)) := by
+  rw [writesJoinB_F h]
   exact cellsAt_reorder S _ _ (by rw [lF_offs]; exact offsJ_permF) (by rw [lF_offs]; exact offsJ_nodup)
 
 theorem cellsS (S W : BitVec 64) (inl L : Nat) (h : L < W_END) :
-    cellsAt S (writesJoinM (ofL L) W inl L) = cellsAt S (wsT offsSm (lS W inl L)) := by
-  rw [writesJoinM_S h]
+    cellsAt S (writesJoinB (ofL L) W inl L) = cellsAt S (wsT offsSm (lS W inl L)) := by
+  rw [writesJoinB_S h]
   exact cellsAt_reorder S _ _ (by rw [lS_offs]; exact offsJ_permS) (by rw [lS_offs]; exact offsJ_nodup)
 
 /-- The arena cell of the contract on the full path. -/
@@ -131,8 +130,48 @@ theorem lmemL_all (S : BitVec 64) (ws : List (Nat × BitVec 64)) (os : List Nat)
   rw [List.take_of_length_le (Nat.le_of_eq hw), List.drop_of_length_le (Nat.le_of_eq ho), List.map_nil,
     cellsAt_nilJ, emp_sepConj]
 
+/-- **The small path before its last chunk**: the word 4048 is still old, the id maps' word is the maps' size; the rest of the table beside them. -/
+theorem lmemL_last (S W : BitVec 64) (inl L : Nat) (old : Nat → BitVec 64) (G : SepProp) :
+    lmemL S (wsT offsSm (lSv (nb (smIdmap L)) W inl L)) offsSm old 131 G =
+      cellsAt S (olS 131 1 old) ∗ (((S + 1072#64) ↦₆₄ nb (smIdmap L)) ∗ (cellsAt S (slRest (lSv 0#64 W inl L)) ∗ G)) := by
+  have e1 := congrFun (congrFun (congrFun (congrFun slRest_fn (nb (smIdmap L))) W) inl) L
+  have e2 := congrFun (congrFun (congrFun (congrFun slSv_cap_fn (nb (smIdmap L))) W) inl) L
+  rw [← e1]
+  unfold lmemL slRest
+  generalize wsT offsSm (lSv (nb (smIdmap L)) W inl L) = ws at e2 ⊢
+  rw [show (131 : Nat) = 2 + (1 + 128) from rfl, List.take_add, List.take_add, List.drop_drop, e2, cellsAt_append, cellsAt_append, cellsAt_append]
+  have e3 : ((offsSm.drop (2 + (1 + 128))).map fun o => (o, old o)) = olS 131 1 old := by rw [olS_sW]; rfl
+  rw [e3]
+  show (_ ∗ ((((S + 1072#64) ↦₆₄ nb (smIdmap L)) ∗ emp) ∗ _)) ∗ _ = _
+  rw [sepConj_emp]
+  ac_rfl
+
+/-- **The table behind the last chunk is the contract's.** -/
+theorem table_last (S W : BitVec 64) (inl L : Nat) (D G : SepProp) :
+    cellsAt S [(ConLecheX86.Hand.Prove.F0.XlimWord.S_XMLIM, nb (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (small L) inl))] ∗
+      (((S + 1072#64) ↦₆₄ nb (ConLecheX86.Hand.Prove.F0.XlimWord.capM (small L) inl)) ∗ (D ∗ (cellsAt S (slRest (lSv 0#64 W inl L)) ∗ G))) =
+      cellsAt S (wsT offsSm (lS W inl L)) ∗ (D ∗ G) := by
+  have e0 := congrFun (congrFun (congrFun lS_lSv_fn W) inl) L
+  have e1 := congrFun (congrFun (congrFun (congrFun slRest_fn (nb (ConLecheX86.Hand.Prove.F0.XlimWord.capM (small L) inl))) W) inl) L
+  have e2 := congrFun (congrFun (congrFun (congrFun slSv_cap_fn (nb (ConLecheX86.Hand.Prove.F0.XlimWord.capM (small L) inl))) W) inl) L
+  have e4 := congrFun (congrFun (congrFun (congrFun slSv_last_fn (nb (ConLecheX86.Hand.Prove.F0.XlimWord.capM (small L) inl))) W) inl) L
+  rw [← e1, e0]
+  have hl : (wsT offsSm (lSv (nb (ConLecheX86.Hand.Prove.F0.XlimWord.capM (small L) inl)) W inl L)).length = 132 := by rw [wsT, List.length_map, offsSm_length]
+  unfold slRest
+  generalize wsT offsSm (lSv (nb (ConLecheX86.Hand.Prove.F0.XlimWord.capM (small L) inl)) W inl L) = ws at e2 e4 hl ⊢
+  conv => rhs; rw [← List.take_of_length_le (Nat.le_of_eq hl), show (132 : Nat) = 2 + (1 + (128 + 1)) from rfl, List.take_add, List.take_add, List.take_add, List.drop_drop, List.drop_drop, e2, e4,
+    cellsAt_append, cellsAt_append, cellsAt_append]
+  rw [cellsAt_append]
+  show _ = (_ ∗ ((((S + 1072#64) ↦₆₄ nb (ConLecheX86.Hand.Prove.F0.XlimWord.capM (small L) inl)) ∗ emp) ∗ _)) ∗ _
+  rw [sepConj_emp]
+  ac_rfl
+
 theorem wsT_length (os : List Nat) (l : List (Nat × BitVec 64)) : (wsT os l).length = os.length := by
   simp [wsT]
+
+/-- The file's length out of the words that the text reads, in front of the rest (variables only). -/
+theorem pull_len (A B C p q r d a b c R : SepProp) :
+    A ∗ (B ∗ (C ∗ (p ∗ (q ∗ (r ∗ (d ∗ ((a ∗ (b ∗ c)) ∗ R))))))) = A ∗ (B ∗ (b ∗ (C ∗ (p ∗ (q ∗ (r ∗ (d ∗ ((a ∗ c) ∗ R)))))))) := by ac_rfl
 
 /-! ## 3. What the end gives back, the invariant, the junctions -/
 
@@ -263,19 +302,31 @@ omit [XHost] in
 theorem readCells_num (S : BitVec 64) (x : Args) :
     readCells S x = (((S + 512#64) ↦₆₄ x.W) ∗ ((S + 520#64) ↦₆₄ nb x.inl) ∗ ((S + 1208#64) ↦₆₄ nb x.L)) := rfl
 
+set_option maxHeartbeats 1600000 in
 theorem entryLayoutJoinC_pre (x : Args2) (t : MachineData) :
     entryLayoutJoinC.pre x t = (readCells t.regs.r14.toBitVec x.toArgs ∗
-      cellsAt t.regs.r14.toBitVec (offsJoinM.map fun o => (o, x.old o)) ∗
+      cellsAt t.regs.r14.toBitVec (offsJoinB.map fun o => (o, x.old o)) ∗
       u32At t.regs.r14.toBitVec S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32) ∗
-      u32At t.regs.r14.toBitVec S_HSAT ((x.old S_HSAT).setWidth 32) ∗
-      b1Cell x x.oldB1) := rfl
+      satC t.regs.r14.toBitVec ((x.old S_HSAT).setWidth 32) (x.old S_WN_D1) ∗
+      b1Cell x x.oldB1) := by
+  show (_ ∗ cellsAt _ (((writesJoinB _ _ _ _ ++ stepWords).map Prod.fst).map _) ∗ _ ∗ _ ∗ _) = _
+  rw [List.map_append, List.map_append, cellsAt_append]
+  show (_ ∗ (cellsAt _ (offsJoinB.map _) ∗ cellsAt _ [(S_WN_D1, x.old S_WN_D1)]) ∗ _ ∗ _ ∗ _) = _
+  unfold satC
+  ac_rfl
 
+set_option maxHeartbeats 1600000 in
 theorem entryLayoutJoinC_post (x : Args2) (t s : MachineData) :
     entryLayoutJoinC.post x t s = (readCells t.regs.r14.toBitVec x.toArgs ∗
-      cellsAt t.regs.r14.toBitVec (writesJoinM (ofL x.L) x.W x.inl x.L) ∗
+      cellsAt t.regs.r14.toBitVec (writesJoinB (ofL x.L) x.W x.inl x.L) ∗
       u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
-      u32At t.regs.r14.toBitVec S_HSAT (BitVec.ofNat 32 HEIGHT_FIELD) ∗
-      b1Cell x 0#32) := rfl
+      satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64 ∗
+      b1Cell x 0#32) := by
+  show (_ ∗ cellsAt _ (writesJoinB _ _ _ _ ++ stepWords) ∗ _ ∗ _ ∗ _) = _
+  rw [cellsAt_append]
+  unfold satC stepWords
+  generalize cellsAt t.regs.r14.toBitVec (writesJoinB (ofL x.L) x.W x.inl x.L) = A
+  ac_rfl
 
 def cuts (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab | .entry => "entry_layout" | .small => "entry_layout__small"
@@ -314,12 +365,12 @@ theorem ult_ge {L c : Nat} (hL : L < 2 ^ 64) (hc : c < 2 ^ 64) (h : (nb L).ult (
   rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hL, Nat.mod_eq_of_lt hc] at h'
   exact Nat.le_of_not_lt h'
 
-/-- The give-up at `cl_exhausted`: the one give-up form, `rsp` as at the call. -/
+/-- The way out at `cl_leave`, `rsp` as at the call. -/
 theorem mk_exh {x : Args2} {R : SepProp} {ra : Int64} {t st : MachineData} {A C : SepProp}
     (hsp : st.regs.rsp = t.regs.rsp) (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15)
     (hdf : st.df = false) (hkept : Kept t st) (hL : x.L < W_SMALL_MIN) (hm : st.dmem ⊨ A ∗ (C ∗ R)) :
-    entryLayoutJoinC.Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ := by
-  refine Or.inr ⟨⟨⟨ConLecheX86.Prove.Exit.GiveUp.exhausted, h14, h15, hdf, hkept⟩, rfl, hL, hsp⟩, ?_⟩
+    entryLayoutJoinC.Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_leave"⟩ := by
+  refine Or.inr ⟨⟨⟨rfl, h14, h15, hdf, hkept⟩, hL, hsp⟩, ?_⟩
   rw [← SepProp.sepConj_assoc] at hm
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono_left (SepProp.entails_anyHeap _)) hm
 
@@ -327,18 +378,18 @@ theorem mk_exh {x : Args2} {R : SepProp} {ra : Int64} {t st : MachineData} {A C 
 theorem mk_ret {x : Args2} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hres : W_SMALL_MIN ≤ x.L)
-    (hm : st.dmem ⊨ cellsAt t.regs.r14.toBitVec (writesJoinM (ofL x.L) x.W x.inl x.L) ∗
+    (hm : st.dmem ⊨ cellsAt t.regs.r14.toBitVec (writesJoinB (ofL x.L) x.W x.inl x.L) ∗
       (u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
-        (u32At t.regs.r14.toBitVec S_HSAT (BitVec.ofNat 32 HEIGHT_FIELD) ∗ (b1Cell x 0#32 ∗
+        (satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64 ∗ (b1Cell x 0#32 ∗
           ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (readCells t.regs.r14.toBitVec x.toArgs ∗ R)))))) :
     entryLayoutJoinC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
   apply sysv_ret_mem (by omega)
   rw [entryLayoutJoinC_post, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   show st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
-    (readCells t.regs.r14.toBitVec x.toArgs ∗ (cellsAt t.regs.r14.toBitVec (writesJoinM (ofL x.L) x.W x.inl x.L) ∗
+    (readCells t.regs.r14.toBitVec x.toArgs ∗ (cellsAt t.regs.r14.toBitVec (writesJoinB (ofL x.L) x.W x.inl x.L) ∗
       (u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
-        (u32At t.regs.r14.toBitVec S_HSAT (BitVec.ofNat 32 HEIGHT_FIELD) ∗ b1Cell x 0#32)))) ∗ R
+        (satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64 ∗ b1Cell x 0#32)))) ∗ R
   exact SepProp.Satisfies.mono (Entails.trans (Entails.of_eq (by ac_rfl))
     (SepProp.sepConj_mono (pointsTo64_memRegion t.regs.rsp.toBitVec ra.toBitVec) (SepProp.entails_refl _))) hm
 
@@ -356,10 +407,10 @@ theorem start {T : Program} {Q : MachineData → Prop} {E : Int64 → MachineDat
                   rsp := s.regs.rsp, rbp := s.regs.rbp, r8 := r8, r9 := r9, r10 := r10, r11 := r11,
                   r12 := s.regs.r12, r13 := s.regs.r13, r14 := s.regs.r14, r15 := s.regs.r15 },
         zmms := zm, status := st, df := s.df, dmem := dm }
-      (A ∗ ((readCells s.regs.r14.toBitVec x ∗ cellsAt s.regs.r14.toBitVec (offsJoinM.map fun o => (o, x.old o)) ∗
+      (A ∗ ((readCells s.regs.r14.toBitVec x ∗ cellsAt s.regs.r14.toBitVec (offsJoinB.map fun o => (o, x.old o)) ∗
         B) ∗ R)).Satisfies :=
   wpS_conseq (fun m hm => by
-      rw [lmemL_0, ← oldAt_reorder _ _ hos, ← offsJoinM_lit]
+      rw [lmemL_0, ← oldAt_reorder _ _ hos, ← offsJoinB_lit]
       exact SepProp.Satisfies.mono (Entails.of_eq (by ac_rfl)) hm)
     (h _ ⟨rfl, hS, h10, h11, keeps_refl _⟩ (base_pro s) rfl)
 
@@ -372,7 +423,7 @@ set_option maxRecDepth 100000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts x R ra t).Region (entryLayoutJoinC.Outcome 0 x R ra t) .entry := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, ⟨hinl, hL⟩, hacc, hrs⟩ := hpre
+  obtain ⟨hsp, hsaved, hdf, hkept, ⟨hinl, hL, h0⟩, hacc, hrs⟩ := hpre
   obtain ⟨hS, hB⟩ := hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   rw [entryLayoutJoinC_pre, readCells_num]
@@ -390,7 +441,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
   ·
     have hult : (nb x.L).ult 283467841536#64 = true := by assumption
     xcut .small
-    · exact ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, ⟨hinl, hL⟩, ⟨hS, hB⟩, hrs, rfl, rfl, rfl,
+    · exact ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, ⟨hinl, hL, h0⟩, ⟨hS, hB⟩, hrs, rfl, rfl, rfl,
         ult_lt hL (by decide) hult⟩
     · rw [entryLayoutJoinC_pre, readCells_num, ← h14]
       xsep hm
@@ -401,39 +452,39 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
       rw [ofL_full hLe] at this
       exact this
     subst hT
-    rw [← readCells_num]
+    rw [← readCells_num, h0]
     rw [b1Cell_full hLe, SepProp.sepConj_left_comm (u32At _ S_OVL_GEN _)]
     refine start (ws := wsT offsF (lF x.W x.inl)) offsJ_permF s hS rfl (clamp_eq hinl) (fun s0 hi0 hb0 _ => ?_)
-    rw [SepProp.sepConj_assoc (u32At _ S_HSAT _)]
+    rw [SepProp.sepConj_assoc (satC _ _ _)]
     refine jstepL (a := 0) (n := 7) (fun F s h1 h2 h3 h => run_c0 x.toArgs F h1 h2 h3 h) hi0 (fun s1 hi1 => ?_)
-    refine jstepC (a := 7) (n := 9) (C0 := fun S => u32At S S_HSAT ((x.old S_HSAT).setWidth 32))
-      (C1 := fun S => u32At S S_HSAT (BitVec.ofNat 32 HEIGHT_FIELD))
+    refine jstepC (a := 7) (n := 9) (C0 := fun S => satC S ((x.old S_HSAT).setWidth 32) 0#64)
+      (C1 := fun S => satC S (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64)
       (fun F s h1 h2 h3 h => run_cA x.toArgs F _ h1 h2 h3 h) hi1 (fun s2 hi2 => ?_)
     refine jstepL (a := 16) (n := 8) (fun F s h1 h2 h3 h => run_cL x.toArgs F h1 h2 h3 h) hi2 (fun s3 hi3 => ?_)
     refine jstepL (a := 24) (n := 8) (fun F s h1 h2 h3 h => run_cI x.toArgs F h1 h2 h3 h) hi3 (fun s4 hi4 => ?_)
-    refine jstepL (a := 32) (n := 5) (fun F s h1 h2 h3 h => run_cG x.toArgs F h1 h2 h3 h) hi4 (fun s5 hi5 => ?_)
-    refine jstepL (a := 37) (n := 4) (fun F s h1 h2 h3 h => run_cX x.toArgs F h1 h2 h3 h) hi5 (fun s6 hi6 => ?_)
-    refine jstepL (a := 41) (n := 4) (fun F s h1 h2 h3 h => run_cT2 x.toArgs F h1 h2 h3 h) hi6 (fun s7 hi7 => ?_)
-    refine jstepL (a := 45) (n := 5) (fun F s h1 h2 h3 h => run_cT1 x.toArgs F h1 h2 h3 h) hi7 (fun s8 hi8 => ?_)
-    refine jstepL (a := 50) (n := 3) (fun F s h1 h2 h3 h => run_cR x.toArgs F h1 h2 h3 h) hi8 (fun s9 hi9 => ?_)
-    rw [SepProp.sepConj_assoc (u32At _ S_OVL_GEN _), SepProp.sepConj_left_comm (u32At _ S_HSAT _)]
-    refine jstepC (a := 53) (n := 4) (C0 := fun S => u32At S S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32))
+    refine jstepL (a := 32) (n := 6) (fun F s h1 h2 h3 h => run_cG x.toArgs F h1 h2 h3 h) hi4 (fun s5 hi5 => ?_)
+    refine jstepL (a := 38) (n := 4) (fun F s h1 h2 h3 h => run_cX x.toArgs F h1 h2 h3 h) hi5 (fun s6 hi6 => ?_)
+    refine jstepL (a := 42) (n := 4) (fun F s h1 h2 h3 h => run_cT2 x.toArgs F h1 h2 h3 h) hi6 (fun s7 hi7 => ?_)
+    refine jstepL (a := 46) (n := 6) (fun F s h1 h2 h3 h => run_cT1 x.toArgs F h1 h2 h3 h) hi7 (fun s8 hi8 => ?_)
+    refine jstepL (a := 52) (n := 5) (fun F s h1 h2 h3 h => run_cR x.toArgs F h1 h2 h3 h) hi8 (fun s9 hi9 => ?_)
+    rw [SepProp.sepConj_assoc (u32At _ S_OVL_GEN _), SepProp.sepConj_left_comm (satC _ _ _)]
+    refine jstepC (a := 57) (n := 4) (C0 := fun S => u32At S S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32))
       (C1 := fun S => u32At S S_OVL_GEN (BitVec.ofNat 32 1))
       (fun F s h1 h2 h3 h => run_cM x.toArgs F _ h1 h2 h3 h) hi9 (fun s10 hi10 => ?_)
-    refine jstepL (a := 57) (n := 15) (fun F s h1 h2 h3 h => run_cS x.toArgs F ?hgo h1 h2 h3 h) hi10
+    refine jstepL (a := 61) (n := 15) (fun F s h1 h2 h3 h => run_cS x.toArgs F ?hgo h1 h2 h3 h) hi10
       (fun s11 hi11 => ?_)
     case hgo =>
       intro s' M' hw
       exact exit_goto_at hbF hlF (by rw [Nat.add_assoc, ← List.length_append, ← bF_im]) hw
-    refine jstepL (a := 72) (n := 13) (fun F s h1 h2 h3 h => run_cZ1 x.toArgs F h1 h2 h3 h) hi11 (fun s12 hi12 => ?_)
-    refine jstepL (a := 85) (n := 15) (fun F s h1 h2 h3 h => run_cZ2 x.toArgs F h1 h2 h3 h) hi12 (fun s13 hi13 => ?_)
-    refine jstepL (a := 100) (n := 20) (fun F s h1 h2 h3 h => run_cZ3 x.toArgs F h1 h2 h3 h) hi13 (fun s14 hi14 => ?_)
-    rw [SepProp.sepConj_left_comm (u32At _ S_HSAT _), SepProp.sepConj_left_comm (u32At _ S_OVL_GEN _)]
-    refine jstepC (a := 120) (n := 7) (C0 := fun _ => u32At (at' x.W W_ARENA) OFF_B1 x.oldB1)
+    refine jstepL (a := 76) (n := 13) (fun F s h1 h2 h3 h => run_cZ1 x.toArgs F h1 h2 h3 h) hi11 (fun s12 hi12 => ?_)
+    refine jstepL (a := 89) (n := 15) (fun F s h1 h2 h3 h => run_cZ2 x.toArgs F h1 h2 h3 h) hi12 (fun s13 hi13 => ?_)
+    refine jstepL (a := 104) (n := 20) (fun F s h1 h2 h3 h => run_cZ3 x.toArgs F h1 h2 h3 h) hi13 (fun s14 hi14 => ?_)
+    rw [SepProp.sepConj_left_comm (satC _ _ _), SepProp.sepConj_left_comm (u32At _ S_OVL_GEN _)]
+    refine jstepC (a := 124) (n := 8) (C0 := fun _ => u32At (at' x.W W_ARENA) OFF_B1 x.oldB1)
       (C1 := fun _ => u32At (at' x.W W_ARENA) OFF_B1 0#32)
       (fun F s h1 h2 h3 h => run_cN x.toArgs F _ h1 h2 h3 hBF h) hi14 (fun s' hi' => ?_)
-    rw [show (120 + 7 : Nat) = 127 from rfl,
-      lmemL_all _ _ _ _ 127 (by rw [wsT_length, offsF_length]) offsF_length]
+    rw [show (124 + 8 : Nat) = 132 from rfl,
+      lmemL_all _ _ _ _ 132 (by rw [wsT_length, offsF_length]) offsF_length]
     obtain ⟨-, -, -, -, hk'⟩ := hi'
     obtain ⟨ebx, ebp, e12, e13, e14, e15, esp, edf, ek⟩ := hb0.trans (Base.of_keeps hk')
     rw [← esp]
@@ -454,7 +505,7 @@ set_option maxRecDepth 100000 in
 theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts x R ra t).Region (entryLayoutJoinC.Outcome 0 x R ra t) .small := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, ⟨hinl, hL⟩, hacc, hrs, h10, h11, hax, hLt⟩ := hpre
+  obtain ⟨hsp, hsaved, hdf, hkept, ⟨hinl, hL, h0⟩, hacc, hrs, h10, h11, hax, hLt⟩ := hpre
   obtain ⟨hS, hB⟩ := hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   rw [entryLayoutJoinC_pre, readCells_num]
@@ -465,9 +516,9 @@ theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
   have hlS : Kraken.Labels.label! "entry_layout__im1" = Host.addrOf (k + bF.length + preS.length) :=
     label_head hbS rfl
   change wpS ((⸨prog| entry_layout__small:⸩) ++ (sP ++ (sB ++ (s0 ++ (sA ++ (sL ++ (sI ++ (sG ++ (sX ++ (sT2 ++
-    (sT1 ++ (sR ++ (sM ++ (sSJ ++ (sZ1 ++ (sZ2 ++ (sZ3 ++ cRet))))))))))))))))) _ _ _ _
+    (sT1 ++ (sR ++ (sM ++ (sSJ ++ (sZ1 ++ (sZ2 ++ (sZ3 ++ (sW ++ cRet)))))))))))))))))) _ _ _ _
   generalize hT : sB ++ (s0 ++ (sA ++ (sL ++ (sI ++ (sG ++ (sX ++ (sT2 ++ (sT1 ++ (sR ++ (sM ++ (sSJ ++ (sZ1 ++
-    (sZ2 ++ (sZ3 ++ cRet)))))))))))))) = T
+    (sZ2 ++ (sZ3 ++ (sW ++ cRet))))))))))))))) = T
   simp only [sP, List.cons_append, List.nil_append]
   xstep
   ·
@@ -481,10 +532,10 @@ theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
       rw [ofL_small hLt] at this
       exact this
     subst hT
-    rw [← readCells_num]
-    rw [b1Cell_small hGe hLt, SepProp.sepConj_comm (u32At _ S_HSAT _),
+    rw [← readCells_num, h0]
+    rw [b1Cell_small hGe hLt, SepProp.sepConj_comm (satC _ _ _),
       SepProp.sepConj_left_comm (u32At _ S_OVL_GEN _)]
-    refine start (ws := wsT offsSm (lS x.W x.inl x.L)) offsJ_permS s hS h10 (clamp_eq' h11 hinl)
+    refine start (ws := wsT offsSm (lSv (nb (smIdmap x.L)) x.W x.inl x.L)) offsJ_permS s hS h10 (clamp_eq' h11 hinl)
       (fun s0 hi0 hb0 hax0 => ?_)
     rw [SepProp.sepConj_assoc (u32At (at' _ _) OFF_B1 _)]
     refine jstepAC (a := 0) (n := 10) (C0 := fun _ => u32At (at' x.W W_ARENA_SM) OFF_B1 x.oldB1)
@@ -494,30 +545,37 @@ theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
     refine jstepL (a := 10) (n := 6) (fun F s h1 h2 h3 h => run_s0 x.toArgs F h1 h2 h3 h) hi1 (fun s2 hi2 => ?_)
     rw [SepProp.sepConj_assoc (u32At _ S_OVL_GEN _), SepProp.sepConj_left_comm (u32At _ S_OVL_GEN _),
       SepProp.sepConj_left_comm (u32At (at' _ _) OFF_B1 _)]
-    refine jstepC (a := 16) (n := 9) (C0 := fun S => u32At S S_HSAT ((x.old S_HSAT).setWidth 32))
-      (C1 := fun S => u32At S S_HSAT (BitVec.ofNat 32 HEIGHT_FIELD))
+    refine jstepC (a := 16) (n := 9) (C0 := fun S => satC S ((x.old S_HSAT).setWidth 32) 0#64)
+      (C1 := fun S => satC S (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64)
       (fun F s h1 h2 h3 h => run_sA x.toArgs F _ h1 h2 h3 h) hi2 (fun s3 hi3 => ?_)
     refine jstepL (a := 25) (n := 8) (fun F s h1 h2 h3 h => run_sL x.toArgs F h1 h2 h3 h) hi3 (fun s4 hi4 => ?_)
     refine jstepL (a := 33) (n := 8) (fun F s h1 h2 h3 h => run_sI x.toArgs F h1 h2 h3 h) hi4 (fun s5 hi5 => ?_)
-    refine jstepL (a := 41) (n := 5) (fun F s h1 h2 h3 h => run_sG x.toArgs F h1 h2 h3 h) hi5 (fun s6 hi6 => ?_)
-    refine jstepL (a := 46) (n := 4) (fun F s h1 h2 h3 h => run_sX x.toArgs F h1 h2 h3 h) hi6 (fun s7 hi7 => ?_)
-    refine jstepL (a := 50) (n := 4) (fun F s h1 h2 h3 h => run_sT2 x.toArgs F h1 h2 h3 h) hi7 (fun s8 hi8 => ?_)
-    refine jstepL (a := 54) (n := 5) (fun F s h1 h2 h3 h => run_sT1 x.toArgs F h1 h2 h3 h) hi8 (fun s9 hi9 => ?_)
-    refine jstepL (a := 59) (n := 3) (fun F s h1 h2 h3 h => run_sR x.toArgs F h1 h2 h3 h) hi9 (fun s10 hi10 => ?_)
-    rw [SepProp.sepConj_left_comm (u32At (at' _ _) OFF_B1 _), SepProp.sepConj_left_comm (u32At _ S_HSAT _)]
-    refine jstepC (a := 62) (n := 4) (C0 := fun S => u32At S S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32))
+    refine jstepL (a := 41) (n := 6) (fun F s h1 h2 h3 h => run_sG x.toArgs F h1 h2 h3 h) hi5 (fun s6 hi6 => ?_)
+    refine jstepL (a := 47) (n := 4) (fun F s h1 h2 h3 h => run_sX x.toArgs F h1 h2 h3 h) hi6 (fun s7 hi7 => ?_)
+    refine jstepL (a := 51) (n := 4) (fun F s h1 h2 h3 h => run_sT2 x.toArgs F h1 h2 h3 h) hi7 (fun s8 hi8 => ?_)
+    refine jstepL (a := 55) (n := 6) (fun F s h1 h2 h3 h => run_sT1 x.toArgs F h1 h2 h3 h) hi8 (fun s9 hi9 => ?_)
+    refine jstepL (a := 61) (n := 5) (fun F s h1 h2 h3 h => run_sR x.toArgs F h1 h2 h3 h) hi9 (fun s10 hi10 => ?_)
+    rw [SepProp.sepConj_left_comm (u32At (at' _ _) OFF_B1 _), SepProp.sepConj_left_comm (satC _ _ _)]
+    refine jstepC (a := 66) (n := 4) (C0 := fun S => u32At S S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32))
       (C1 := fun S => u32At S S_OVL_GEN (BitVec.ofNat 32 1))
       (fun F s h1 h2 h3 h => run_sM x.toArgs F _ h1 h2 h3 h) hi10 (fun s11 hi11 => ?_)
-    refine jstepL (a := 66) (n := 15) (fun F s h1 h2 h3 h => run_sS x.toArgs F ?hgo h1 h2 h3 h) hi11
+    refine jstepL (a := 70) (n := 15) (fun F s h1 h2 h3 h => run_sS x.toArgs F ?hgo h1 h2 h3 h) hi11
       (fun s12 hi12 => ?_)
     case hgo =>
       intro s' M' hw
       exact exit_goto_at hbS hlS (by rw [Nat.add_assoc (k + bF.length), ← List.length_append, ← bS_im]) hw
-    refine jstepL (a := 81) (n := 14) (fun F s h1 h2 h3 h => run_sZ1 x.toArgs F h1 h2 h3 h) hi12 (fun s13 hi13 => ?_)
-    refine jstepL (a := 95) (n := 17) (fun F s h1 h2 h3 h => run_sZ2 x.toArgs F h1 h2 h3 h) hi13 (fun s14 hi14 => ?_)
-    refine jstepL (a := 112) (n := 15) (fun F s h1 h2 h3 h => run_sZ3 x.toArgs F h1 h2 h3 h) hi14 (fun s' hi' => ?_)
-    rw [show (112 + 15 : Nat) = 127 from rfl,
-      lmemL_all _ _ _ _ 127 (by rw [wsT_length, offsSm_length]) offsSm_length]
+    refine jstepL (a := 85) (n := 14) (fun F s h1 h2 h3 h => run_sZ1 x.toArgs F h1 h2 h3 h) hi12 (fun s13 hi13 => ?_)
+    refine jstepL (a := 99) (n := 17) (fun F s h1 h2 h3 h => run_sZ2 x.toArgs F h1 h2 h3 h) hi13 (fun s14 hi14 => ?_)
+    refine jstepL (a := 116) (n := 15) (fun F s h1 h2 h3 h => run_sZ3 x.toArgs F h1 h2 h3 h) hi14 (fun s15 hi15 => ?_)
+    rw [readCells_num]
+    rw [lmemL_last]
+    rw [pull_len]
+    obtain ⟨h14', hS', h10', h11', hk15⟩ := hi15
+    rw [← h14'] at hS ⊢
+    refine run_sW x.toArgs _ hS' hinl (fun s' hks => ?_)
+    have hi' := Inv.keeps (x := x.toArgs) (S := s.regs.r14.toBitVec) (s0 := s0) ⟨h14', hS', h10', h11', hk15⟩ hks
+    rw [h14']
+    rw [table_last]
     obtain ⟨-, -, -, -, hk'⟩ := hi'
     obtain ⟨ebx, ebp, e12, e13, e14, e15, esp, edf, ek⟩ := hb0.trans (Base.of_keeps hk')
     rw [← esp]
@@ -528,7 +586,7 @@ theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
         ⟨ebx.trans hbx, ebp.trans hbp, e12.trans h12, e13.trans h13, e14.trans h14, e15.trans h15⟩
         (kept_tr hkept ek) hGe ?_
       rw [esp, hsp, h14] at hm
-      rw [cellsS _ _ _ _ hLt, b1Cell_small hGe hLt]
+      rw [cellsS _ _ _ _ hLt, b1Cell_small hGe hLt, readCells_num]
       xsep hm
     · show RdOK s'.regs.rsp.toBitVec 8
       rw [esp]; exact hrs
@@ -542,8 +600,5 @@ theorem entryLayoutJoin_meets_code {k : Nat} (hk : XInfixAt code k) :
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t | .small => r_small hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩ hmem
-
-theorem entry_layout_join_meets : EntryLayoutJoinMeets := fun hk =>
-  entryLayoutJoin_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.F0.LayoutJoin

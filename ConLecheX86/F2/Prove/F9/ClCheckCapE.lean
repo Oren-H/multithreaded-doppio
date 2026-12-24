@@ -1,12 +1,12 @@
-import ConLecheX86Text.Version14
+import ConLecheX86.F2.Flush.Tiers2
 import ConLecheX86.F2.Prove.F9.ClCheckCap
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.Prove.F0.LeaveAt
 import ConLecheX86.Prove.F9.ClCheckCapE
 import ConLecheX86.F2.Prove.F9.ClCheck
 import ConLecheX86.Hand.Own.Claim
 import ConLecheX86.Isa.Statement2Bridge
 import ConLecheX86.Hand.Own.PinCells
-import ConLecheX86.F2.Entries.ClCheckPrefix
 
 open Kraken.X64
 
@@ -16,9 +16,7 @@ open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.F9.ClCheckCap
 
-open ConLecheX86.Prove.F9.ClCheck (zbytes padOf zb_region pre_frame pre_frame2 keep_tail ret_tail drop_two wr_at
-  addr_boot addr_zero ArgCells saved0 exitCells_def exit_cells_open carve boot_of_ult wr_from callPre_def
-  BootOK Wof Lof RO3 GrantAcc Cut ExitsAt wbase_aligned)
+open ConLecheX86.Prove.F9.ClCheck (zbytes padOf zb_region pre_frame pre_frame2 keep_tail ret_tail drop_two wr_at addr_boot addr_zero ArgCells saved0 exitCells_def exit_cells_open carve boot_of_ult wr_from callPre_def BootOK Wof Lof RO3 GrantAcc Cut wbase_aligned)
 open ConLecheX86.F2.Prove.F9.ClCheck (Gaps block0 ArgCellsOfW)
 open ConLecheX86.Prove.F9.ClCheckCap (FrontOutT any2 frontOutE_eq)
 open ConLecheX86.Hand.Own.PinCells (PinsAt)
@@ -31,6 +29,8 @@ variable [XHost]
 open ConLecheX86.Prove.Exit (GiveUpAt Saved ExitCells)
 open ConLecheX86.Prove.F9.Decl (room StackCells)
 open ConLecheX86.Prove.F9.Flush (FlushI)
+
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 structure PartsCE (code ro : Program) (k0 k1 : Nat) where
   /-- The model at the call: one interface per map, the instance takes
@@ -56,7 +56,7 @@ structure PartsCE (code ro : Program) (k0 k1 : Nat) where
     a.b.size < 2 ^ 64 → a.wlen < 2 ^ 64 → elC.args (elx a) e
   el_acc : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → BootOK a → WrOK (Wof a) (Lof a) →
     elC.acc (elx a) e
-  el_ends : ∀ a (e : MachineData) a' s, elC.ends (elx a) e a' s → GiveUpAt e a' s
+  el_ends : ∀ a (e : MachineData) a' s, elC.ends (elx a) e a' s → ConLecheX86.Prove.Exit.LeaveAt e a' s
   ElOK : CallArgs → Prop
   top : CallArgs → BitVec 64
   /-- The arena's base, as the layout chose it (S_ARENA_B): `W' + W_ARENA` in the full map,
@@ -100,7 +100,7 @@ structure PartsCE (code ro : Program) (k0 k1 : Nat) where
     ConLecheX86.Prove.F9.Decl.Cap16Fold.FoldF (M a).I (L a).Fl (tier a σ) g0 rs σn gn → ConLecheX86.Hand.Own.Claim.AccPins a.b a.pb
   CA : Type
   ctC : Contract CA
-  ct : ctC.Meets 0 (Kraken.Labels.label! "cap_tiers")
+  ct : ctC.Meets 0 (Kraken.Labels.label! ConLecheX86.F2.Flush.Tiers.tiersLab)
   ctx : CallArgs → CA
   CtF : CallArgs → SepProp
   ct_pre : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → e.regs.r15.toBitVec = B a →
@@ -116,7 +116,7 @@ structure PartsCE (code ro : Program) (k0 k1 : Nat) where
     e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.work a.wlen →
     GrantAcc code ro k0 k1 a → ctC.res (ctx a) e e' →
     ctC.post (ctx a) e e' ∗ CtF a ⊢ FrontOutT (M a).I (tier a) (TierOk a) (L a).LiveF
-      (fun σ g => ((L a).bnd (Wof a) (B a) σ g).small = 0 ∨ (L a).Tiled σ g)
+      (fun σ g => ConLecheX86.Prove.F9.Decl.Cap16Fold.FoldStart (M a).I (L a) (Wof a) (B a) σ g)
       a.b a.pb (Wof a) (B a) (lo a) e ∗ anyHeap
   stk : ∀ a, BootOK a → ElOK a → SliceOk a.work a.wlen → WrOK a.work a.wlen →
     StackArea (lo a) (top a - 8#64) ∧ (lo a).toNat + (room + 80) ≤ (top a - 8#64).toNat ∧

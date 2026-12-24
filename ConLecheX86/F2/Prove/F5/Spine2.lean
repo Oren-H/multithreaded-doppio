@@ -195,13 +195,6 @@ theorem appArgsAccS_other {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? 
 
 /-! ## Word indices and values in the forms the stepper leaves -/
 
-theorem idx0 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < 2 ^ 32) : (r * 8#64).toNat / 8 = c := by
-  rw [BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; omega
-
-theorem idx1 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < 2 ^ 32) :
-    (r * 8#64 + 8#64).toNat / 8 = c + 1 := by
-  rw [BitVec.toNat_add, BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; omega
-
 theorem tag_byte (us : List (BitVec 32)) (j : Nat) :
     (BitVec.setWidth 8 (us.getD j 0#32)).toNat = ConLecheX86.Prove.Store.fld (hdrAt us j) 0 8 := by
   show _ = (BitVec.setWidth 64 (us.getD j 0#32)).toNat / 2 ^ 0 % 2 ^ 8

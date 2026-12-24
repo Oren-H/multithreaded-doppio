@@ -3,7 +3,6 @@ import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.Prove.F11.Tmaj
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.Env.Contracts
-import ConLecheX86Text.F2
 import ConLecheX86.M4b.Shim
 import ConLecheX86.M4a.Names
 import ConLecheX86.M4a.Walks

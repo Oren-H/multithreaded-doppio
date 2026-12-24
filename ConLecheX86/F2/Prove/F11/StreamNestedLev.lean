@@ -16,6 +16,7 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F11.StreamRecsCheck
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -30,7 +31,7 @@ namespace ConLecheX86.F2.Prove.F11.StreamNested
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.StreamNested
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.StreamNestedOkCode (code)
 
 set_option linter.unusedSectionVars false
 
@@ -84,7 +85,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
   have hfwl : g.fw.length = (qF g.lvls + 1 + g.pins.length + 1) / 2 := hfw
   have hfrt' := hroom.le2
   have hrdF : RdOK g.fire (8 * g.fw.length) := lev_fire_rd T hEF.hracc hrtf hfrt hfrt'
-  have hB : RdOK a.B (4 * g.x.img.us.length) := RdOK.of_wr hka.1.2.1
+  have hB : RdOK a.B (4 * g.x.img.us.length) := hka.1.2.1
   have hoA : (s.regs.rsi.toBitVec - a.B).toNat = 4 * g.us + 16 + 4 * g.i := lev_off hrsi (by omega)
   have hoF : (s.regs.rdi.toBitVec - g.fire).toNat = 8 + 4 * g.i := lev_off hrdi (by omega)
   have hrdA : RdOK s.regs.rsi.toBitVec 4 := by rw [hrsi]; exact hB.sub _ _ (by omega)
@@ -107,6 +108,12 @@ theorem r_lev {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
   have hBs : ∀ s' : MachineData, s'.df = false → Kept t s' → s'.regs.r14 = t.regs.r14 → s'.regs.r15 = t.regs.r15 →
       Bs T nd a t s' g := fun _ q1 q2 q3 q4 =>
     ⟨q1, q2, q3, q4, hEF, hrep, hgeo, hka, hext, hφ, hext_pk, hrtf, hfrt, hroom, ⟨hf0, hfl, hflv, hfq, hfpins, hfw⟩⟩
+  xnormt
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ea := s.regs.rsi.toBitVec) (w := .W32) (X86WP.Heap.MemRd.of_words32_in (a := a.B) (vs := g.x.img.us)
+    (by xent) rfl (by rw [hoA, eA']) (by rw [hoA, eA]; omega)) (fun ra0 => ?_)
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ea := s.regs.rdi.toBitVec) (w := .W32) (X86WP.Heap.MemRd.of_words64_in_at (w := .W32) (a := g.fire)
+    (ws := g.fw) (by xent) rfl (by rw [hoF, eF']; show 4 * ((2 + g.i) % 2) + 4 ≤ 8; omega)
+    (by rw [hoF, eF]; unfold qF at hfwl; omega)) (fun rf0 => ?_)
   xrun hk
   ·
     have hne : (g.x.img.us.getD ((s.regs.rsi.toBitVec - a.B).toNat / 4) 0#32 ==
@@ -292,7 +299,7 @@ theorem r_levok {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 40 ≤ nd) (a
     ⟨q1, q2, q3, q4, hEF, hrep, hgeo, hka, hext, hφ, hext_pk, hrtf, hfrt, hroom, hfa⟩
   unfold MF FrM KnotWords LimitCell
   rw [← hr12, ← hrbx, ← h14]
-  xrun hk
+  xstep 9
   have hbx : (BitVec.setWidth 64 (BitVec.setWidth 32 (g.e.getD 1 0#64 >>> 0)) -
       BitVec.setWidth 64 (BitVec.setWidth 32 (g.e.getD 1 0#64 >>> 32))).toNat = nB a.a := by
     have hu : (BitVec.setWidth 64 (BitVec.setWidth 32 (g.e.getD 1 0#64 >>> 0))).ult

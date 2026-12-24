@@ -1,5 +1,4 @@
-import ConLecheX86.F2.Prove.Walk.LrTopCode
-import ConLecheX86.Hand.Lx.PoolIntern
+import ConLecheX86.F2.Prove.Walk.LrTopPoolNames
 
 open Kraken.X64
 
@@ -8,113 +7,42 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model
 open ConLecheX86.Prove.F5c (u32Of)
-open ConLecheX86.Hand.Lx (poolBase PoolOK PoolGot RecOK bumpOf idxCell recN poolRec0 poolBytes poolIdxN)
+open ConLecheX86.Hand.Lx (poolBase PoolOK PoolGot PoolExt RecOK bumpOf idxCell recN namesAt poolRec0 poolBytes poolLimit poolIdxN NaP NaEnt naKey naVal naOff poolExt_na)
 open ConLecheX86.Hand.Lx.PoolIntern (pm MW ult_t ult_f and_mask off_eq rdBase rdPool npc_ea npc_eq32 got_found ap_add_toNat ap_lit_toNat)
 
 namespace ConLecheX86.F2.Prove.Walk.LrTopPool
 
-/-- The ghosts of the loops: the state at `inst_lr__nh`, LX's base word, the pool's words, the count and the names, the frame. -/
-structure PA where
-  t : MachineData
-  lxb : BitVec 64
-  pws : List (BitVec 64)
-  n : Nat
-  ks : List Handle
-  F : SepProp
-
-/-- The registers the loops leave as they were (`rax rbx rcx rdx r8` and the status flags are free). -/
-def Kept (t s : MachineData) : Prop :=
-  s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.r9 = t.regs.r9 ∧ s.regs.r10 = t.regs.r10 ∧
-    s.regs.r11 = t.regs.r11 ∧ s.regs.rsp = t.regs.rsp ∧ s.regs.rbp = t.regs.rbp ∧ s.regs.r12 = t.regs.r12 ∧
-    s.regs.r13 = t.regs.r13 ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.zmms = t.zmms ∧ s.df = t.df
-
-theorem Kept.r9 {t s : MachineData} (h : Kept t s) : s.regs.r9 = t.regs.r9 := h.2.2.1
-theorem Kept.r10 {t s : MachineData} (h : Kept t s) : s.regs.r10 = t.regs.r10 := h.2.2.2.1
-theorem Kept.r14 {t s : MachineData} (h : Kept t s) : s.regs.r14 = t.regs.r14 := h.2.2.2.2.2.2.2.2.2.1
-theorem Kept.refl (t : MachineData) : Kept t t := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-
-theorem Kept.trans' {t s S : MachineData} (h2 : Kept t s) (h1 : Kept s S) : Kept t S := by
-  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13⟩ := h1
-  obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13⟩ := h2
-  exact ⟨a1.trans b1, a2.trans b2, a3.trans b3, a4.trans b4, a5.trans b5, a6.trans b6, a7.trans b7, a8.trans b8,
-    a9.trans b9, a10.trans b10, a11.trans b11, a12.trans b12, a13.trans b13⟩
-
 variable [XHost]
-
-/-- The names' reads: `ks[i]` at `r9 + 4i`. -/
-def KsRd (a : PA) : Prop :=
-  ∀ (Q : SepProp) (i : Nat) (w : BitVec 64), i < a.n → w.toNat = i →
-    RdOK (a.t.regs.r9.toBitVec + w * 4#64) 4 ∧
-      MemRd (Satisfies (Q ∗ a.F)) (a.t.regs.r9.toBitVec + w * 4#64) .W32 (BitVec.ofNat 32 (a.ks.getD i 0))
-
-/-- The facts of the ghosts. -/
-def Facts (a : PA) : Prop :=
-  1 ≤ a.n ∧ a.n < 2 ^ 32 ∧ a.ks.length = a.n ∧ (∀ i, i < a.n → a.ks.getD i 0 < 2 ^ 32) ∧
-    PoolOK (poolBase a.lxb) a.pws ∧ RdOK (a.t.regs.r14.toBitVec + 3632#64) 8 ∧
-    RdOK (poolBase a.lxb) poolBytes ∧ KsRd a ∧ a.t.regs.r10.toBitVec.toNat = a.n
-
-/-- The loops' end, at `inst_lr__pin`. -/
-def post (a : PA) (st : MachineState) : Prop :=
-  st.pc = Kraken.Labels.label! "inst_lr__pin" ∧ Kept a.t st.data ∧
-    Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) st.data.dmem ∧
-    (st.data.regs.rbx.toBitVec = 0#64 ∨
-      ∃ pa, PoolGot (poolBase a.lxb) a.pws a.pws a.n a.ks pa ∧
-        st.data.regs.rbx.toBitVec = poolBase a.lxb + BitVec.ofNat 64 (4 * pa))
-
-inductive Cut
-  | nh (i : Nat)
-  | npc (off i : Nat)
-  | nopool
-
-def cuts (a : PA) : Cuts Cut where
-  lab
-    | .nh _ => "inst_lr__nh"
-    | .npc _ _ => "inst_lr__npc"
-    | .nopool => "inst_lr__nopool"
-  pre
-    | .nh i => fun s => Kept a.t s ∧ s.regs.rcx.toBitVec.toNat = i ∧ i < a.n
-    | .npc off i => fun s => Kept a.t s ∧ RecOK (poolBase a.lxb) a.pws (bumpOf a.pws) off ∧ recN a.pws off = a.n ∧
-        s.regs.rbx.toBitVec = poolBase a.lxb + BitVec.ofNat 64 (off + 4) ∧ s.regs.rcx.toBitVec.toNat = i ∧
-        i < a.n ∧ ∀ i', i' < i → u32Of a.pws (off / 4 + 1 + i') = a.ks.getD i' 0
-    | .nopool => fun s => Kept a.t s
-  mem _ := fun s => Satisfies (pm s.regs.r14.toBitVec a.lxb a.pws a.F)
-  meas
-    | .nh i => fun _ => 2 * MW + (a.n - i)
-    | .npc _ i => fun _ => MW + (a.n - i)
-    | .nopool => fun _ => 0
-
-/-- The name `ks[i]`, from every pool. -/
-theorem rdKs {a : PA} (hks : KsRd a) (S : BitVec 64) {i : Nat} {w : BitVec 64} (hi : i < a.n) (hw : w.toNat = i) :
-    MemRd (Satisfies (pm S a.lxb a.pws a.F)) (a.t.regs.r9.toBitVec + w * 4#64) .W32 (BitVec.ofNat 32 (a.ks.getD i 0)) :=
-  (hks (((S + 3632#64) ↦₆₄ a.lxb) ∗ (poolBase a.lxb ↦₆₄* a.pws)) i w hi hw).2
 
 section regions
 
-variable {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) (a : PA) (hf : Facts a)
+variable {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) (a : PA) (hf : Facts a) (hn0 : NFacts a)
 include hk hf
 
-omit hf in
+include hn0 in
 theorem r_nopool : (cuts a).Region (post a) .nopool := by
   xenter hk
   xrun hk stops ["inst_lr__pin"]
   xend
-  refine ⟨rfl, hpre.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_, Or.inl rfl⟩
+  refine ⟨rfl, hpre.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, a.pws, hn0.now hf.2.2.2.2.1, ?_, Or.inl rfl⟩
   show Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) m
   rw [← hpre.r14]; exact hm
 
+include hn0 in
 theorem r_npc (off i : Nat) : (cuts a).Region (post a) (.npc off i) := by
   xenter hk
   obtain ⟨hK, hrec, hn, hrbx, hcx, hi, hpre⟩ := hpre
+  have hN := hn0
   obtain ⟨hn1, hn32, hkl, hk32, hpok, hrdS, hrdP, hks, h10⟩ := hf
   have hlen : a.pws.length = 2097152 := hpok.1
   have hrec' := hrec
   obtain ⟨hr0, ho4, hob, hlow⟩ := hrec'
   rw [hn] at hob
-  have hbump : bumpOf a.pws ≤ 16777216 := by
+  have hbump : bumpOf a.pws ≤ 16711680 := by
     rcases hpok.2.1 with h0 | ⟨_, h1, _⟩
     · simp only [poolRec0] at hr0; omega
-    · simpa only [poolBytes] using h1
-  have hoff : off + 4 + 4 * a.n ≤ 16777216 := by omega
+    · simpa only [poolLimit] using h1
+  have hoff : off + 4 + 4 * a.n ≤ 16711680 := by omega
   have heaP : (s.regs.rbx.toBitVec + s.regs.rcx.toBitVec * 4#64 - poolBase a.lxb).toNat = 4 * (off / 4 + 1 + i) := by
     rw [hrbx, npc_ea _ _ _ _ hcx (by omega)]; omega
   have hokP : RdOK (s.regs.rbx.toBitVec + s.regs.rcx.toBitVec * 4#64) 4 :=
@@ -164,13 +92,35 @@ theorem r_npc (off i : Nat) : (cuts a).Region (post a) (.npc off i) := by
       · exact hpre i' h
       · have : i' = i := by omega
         rw [this]; exact heq
-    xend
-    refine ⟨rfl, hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_,
-      Or.inr ⟨off / 4 + 1, got_found hpok hrec hn hnm hkl, ?_⟩⟩
-    · show Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) m
-      rw [← hK.r14]; exact hm
-    · show s.regs.rbx.toBitVec = poolBase a.lxb + BitVec.ofNat 64 (4 * (off / 4 + 1))
+    have hbv : s.regs.rbx.toBitVec = poolBase a.lxb + BitVec.ofNat 64 (4 * (off / 4 + 1)) := by
       rw [hrbx, show 4 * (off / 4 + 1) = off + 4 by omega]
+    obtain ⟨hnow, hgot⟩ := na_note hN hpok hkl hn1 (got_found hpok hrec hn hnm hkl)
+    rw [← hbv] at hnow hgot
+    clear hrdP' hrdK hokP hokK
+    obtain ⟨⟨r1, m1⟩, r2, m2⟩ := hN.rd (((s.regs.r14.toBitVec + 3632#64) ↦₆₄ a.lxb) ∗ (poolBase a.lxb ↦₆₄* a.pws))
+    rw [← hK.rsp] at r1 m1
+    rw [← hK.r15] at r2 m2
+    replace m1 : MemRd (Satisfies (pm s.regs.r14.toBitVec a.lxb a.pws a.F)) (s.regs.rsp.toBitVec + 56#64) .W64 a.Lw := m1
+    replace m2 : MemRd (Satisfies (pm s.regs.r14.toBitVec a.lxb a.pws a.F)) (s.regs.r15.toBitVec + a.Lw * 4#64 + 8#64) .W32 a.nm := m2
+    have hbs : a.lxb = s.regs.r14.toBitVec + 301989888#64 := by rw [hK.r14]; exact hN.base
+    xstep 4
+    clear r1 m1 r2 m2
+    rw [show BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 64 a.nm + BitVec.setWidth 64 a.nm) &&& 65520#32) = BitVec.ofNat 64 (16 * a.ix) from ix_off a]
+    have hix := ix_lt a
+    obtain ⟨e0, e8, -, -⟩ := na_cells hbs hlen
+    have hwr := hN.wr
+    have w0 : WrOK (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * a.ix) + 335478784#64) 8 := WrOK.within hwr (by rw [e0]; simp only [poolBytes, naOff]; omega)
+    have w8 : WrOK (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * a.ix) + 335478792#64) 8 := WrOK.within hwr (by rw [e8]; simp only [poolBytes, naOff]; omega)
+    have s0 := wrWord (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws) (v := BitVec.setWidth 64 a.nm) e0 (by simp only [naOff]; omega)
+    xstep 1
+    clear w0 s0
+    have s8 := wrWord (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws.set (naOff + 2 * a.ix) (BitVec.setWidth 64 a.nm)) (v := s.regs.rbx.toBitVec) e8
+      (by rw [List.length_set]; simp only [naOff]; omega)
+    xrun hk stops ["inst_lr__pin"]
+    xend
+    refine ⟨rfl, hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, a.noted s.regs.rbx.toBitVec, hnow, ?_, Or.inr ⟨off / 4 + 1, hgot, hbv⟩⟩
+    show Satisfies (pm a.t.regs.r14.toBitVec a.lxb (a.noted s.regs.rbx.toBitVec) a.F) m
+    rw [← hK.r14]; exact hm
 
 theorem r_nh (i : Nat) : (cuts a).Region (post a) (.nh i) := by
   xenter hk
@@ -221,7 +171,7 @@ theorem r_nh (i : Nat) : (cuts a).Region (post a) (.nh i) := by
       rcases hcell with h0 | ⟨_, h2, h3, _⟩
       · omega
       · have hb := hpok.2.1
-        simp only [poolRec0, poolBytes] at hb
+        simp only [poolRec0, poolLimit] at hb
         omega
     have hsw : (BitVec.setWidth 64 (BitVec.ofNat 32 off)).toNat = off := by
       rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
@@ -270,24 +220,31 @@ theorem r_nh (i : Nat) : (cuts a).Region (post a) (.nh i) := by
 
 end regions
 
-/-- **Are the names in the pool.** From `inst_lr__nh` with `rcx = 0`: every run reaches `inst_lr__pin`, memory and the registers of
-`Kept` as they were, with `rbx = 0` or the names' address of a record of the pool that holds them. -/
-theorem pool_look_runs {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) (a : PA) (hf : Facts a)
-    (hcx : a.t.regs.rcx.toBitVec = 0#64) (hmem : Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) a.t.dmem)
-    {Q : MachineState → Prop}
-    (h : ∀ s : MachineData, Kept a.t s → Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) s.dmem →
-      (s.regs.rbx.toBitVec = 0#64 ∨ ∃ pa, PoolGot (poolBase a.lxb) a.pws a.pws a.n a.ks pa ∧
+/-- **Are the names in the pool.** From `inst_lr__names`: every run reaches `inst_lr__pin`, the registers of `Kept` as they were, the pool as it was or with the name's place noted, and
+`rbx = 0` or the names' address of a record of the pool that holds them. The stack pointer is not below the limit. -/
+theorem pool_look_runs {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) (a : PA) (hf : Facts a) (hn : NFacts a) {lim : BitVec 64} (hr : LimRd a lim)
+    (hle : lim.toNat ≤ a.t.regs.rsp.toBitVec.toNat)
+    (hmem : Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) a.t.dmem) {Q : MachineState → Prop}
+    (h : ∀ (s : MachineData) (pws : List (BitVec 64)), Kept a.t s → PoolNow a pws → Satisfies (pm a.t.regs.r14.toBitVec a.lxb pws a.F) s.dmem →
+      (s.regs.rbx.toBitVec = 0#64 ∨ ∃ pa, PoolGot (poolBase a.lxb) pws pws a.n a.ks pa ∧
         s.regs.rbx.toBitVec = poolBase a.lxb + BitVec.ofNat 64 (4 * pa)) →
       Runs (Kraken.Labels.label! "inst_lr__pin") s Q) :
-    Runs (Kraken.Labels.label! "inst_lr__nh") a.t Q := by
+    Runs (Kraken.Labels.label! "inst_lr__names") a.t Q := by
   have hreg : ∀ i, (cuts a).Region (post a) i := fun
+    | .names => r_names hk a hf hn hr hle
     | .nh i => r_nh hk a hf i
-    | .npc off i => r_npc hk a hf off i
-    | .nopool => r_nopool hk a
-  refine runs_trans ((cuts a).runs_label hreg (.nh 0) rfl ⟨Kept.refl _, by rw [hcx]; rfl, hf.1⟩ hmem) ?_
-  rintro ⟨d, pc⟩ ⟨hpc, hkd, hm, hb⟩
+    | .npc off i => r_npc hk a hf hn off i
+    | .nopool => r_nopool hk a hf hn
+  refine runs_trans ((cuts a).runs_label hreg .names rfl (Kept.refl _) hmem) ?_
+  rintro ⟨d, pc⟩ ⟨hpc, hkd, pws, hnow, hm, hb⟩
   simp only at hpc hkd hb hm ⊢
   rw [hpc]
-  exact h d hkd hm hb
+  exact h d pws hkd hnow hm hb
+
+/-- **Below the stack limit** the routine ends at once, nothing changed. -/
+theorem pool_exh_runs {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) (a : PA) {lim : BitVec 64} (hr : LimRd a lim)
+    (hlt : a.t.regs.rsp.toBitVec.toNat < lim.toNat) (hmem : Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) a.t.dmem) :
+    Runs (Kraken.Labels.label! "inst_lr__names") a.t (exh a) :=
+  (exhCuts a).runs_label (r_exh hk a hr hlt) () rfl (Kept.refl _) hmem
 
 end ConLecheX86.F2.Prove.Walk.LrTopPool

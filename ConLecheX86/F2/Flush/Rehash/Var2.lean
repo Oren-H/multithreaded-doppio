@@ -52,13 +52,13 @@ theorem r_var {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
     (img : StoreImg2) (g : GenImg) (h sz q e : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.var img g h sz q e v) := by
   xenter hk
-  obtain ⟨hregs, hinv, ⟨hv, hnl⟩, hunits, hlt, ⟨hrdx, hrsi, hvar, hends, hoff, hiq, hsmall⟩⟩ := hpre
+  obtain ⟨hregs, hinv, ⟨hv, hnl⟩, hunits, hlt, ⟨hrdx, hrsi, hvar, hends, hoff, hiq, hsmall⟩, hshort⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have htopi : x.img.top = x.st.top := hok.1.top
@@ -106,7 +106,7 @@ theorem r_var {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hunits, hlt,
       { rax := ?_, rdx := ?_, r11 := ?_, r10 := ?_, rsi := hrsi, ends := hends, isVar := hvar,
         off := hoff, lo := Nat.le_refl _, even := ?_, hi := by omega, small := hsmall }⟩
-    · rw [Nat.sub_self]
+    · rw [Nat.sub_self]; exact KeyRest.of_hpart hvar hshort 0
     · have hq1 : (s.regs.rdx.toBitVec + 2#64).toNat = q + 2 := by
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hrdx]
         omega

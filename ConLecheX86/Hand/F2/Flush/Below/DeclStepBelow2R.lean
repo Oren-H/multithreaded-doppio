@@ -11,7 +11,6 @@ open ConLecheX86.Prove.F11.BelowKeep ConLecheX86.Prove.F11.BelowKeep.DKA
 
 namespace ConLecheX86.F2.Compose.BelowTop.DeclStep
 
-/-- R copy of `chkB` with the marking resolve step. -/
 noncomputable abbrev chkBR (L2 : Lim2) (mkB : EnvV → Bodies) (rd : ConLecheX86.Model.Parse.LineReader)
     (room : ConLecheX86.Model.Parse.Room) (cap : Nat) (preB : ByteArray) : Parts :=
   theModelRF2 L2 mkB (thePinArmsF2 (knotCoreF2 L2 mkB)) rd room cap preB Prep.prepH
@@ -21,11 +20,11 @@ structure ArmsBelowR (L2 : Lim2) (mkB : EnvV → Bodies) : Prop where
   install : ∀ (c : CInfoH) (σ σ' : DS (CWB L2 mkB)), installH (CWB L2 mkB) c σ = .ok ((), σ') →
     ExtTop σ.core.store σ'.core.store
   defn : ∀ (cv : CValH) (v : Handle) (hint : ConLeche.ReducibilityHint) (σ σ' : DS (CWB L2 mkB)),
-    defnMR (CWB L2 mkB) (KWB L2 mkB) cv v hint σ = .ok ((), σ') → ExtTop σ.core.store σ'.core.store
+    defnMS (CWB L2 mkB) (KWB L2 mkB) cv v hint σ = .ok ((), σ') → ExtTop σ.core.store σ'.core.store
   thm : ∀ (cv : CValH) (v : Handle) (σ σ' : DS (CWB L2 mkB)),
-    thmMRF2 (CWB L2 mkB) (KWB L2 mkB) cv v σ = .ok ((), σ') → ExtTop σ.core.store σ'.core.store
+    thmMSF2 (CWB L2 mkB) (KWB L2 mkB) cv v σ = .ok ((), σ') → ExtTop σ.core.store σ'.core.store
   opq : ∀ (cv : CValH) (v : Handle) (σ σ' : DS (CWB L2 mkB)),
-    opaqueMR (CWB L2 mkB) (KWB L2 mkB) cv v σ = .ok ((), σ') → ExtTop σ.core.store σ'.core.store
+    opaqueMS (CWB L2 mkB) (KWB L2 mkB) cv v σ = .ok ((), σ') → ExtTop σ.core.store σ'.core.store
   ax : ∀ (cv : CValH) (σ σ' : DS (CWB L2 mkB)),
     axiomMR (CWB L2 mkB) (KWB L2 mkB) cv σ = .ok ((), σ') → ExtTop σ.core.store σ'.core.store
   quot : ∀ (k : ConLeche.QuotKind) (cv : CValH) (σ σ' : DS (CWB L2 mkB)),

@@ -3,7 +3,6 @@ import ConLecheX86.F2.Prove.F11.ExtKeep.ClassLiveRunPass
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPass
 import ConLecheX86.F2.Prove.F11.Drv.PassNestLive
 import ConLecheX86.Prove.F11.ExtKeep.ClassLiveRun
-import ConLecheX86.F2.Pilot.NatAdd
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.BlockFold
 import ConLecheX86.F2.Prove.Env.BlockLit
@@ -84,11 +83,8 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
-import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.PutView
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Store.Acc2
@@ -307,7 +303,7 @@ theorem r4 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd nk : Nat) (hnk 
       refine hcb _ rfl rfl ?_
       show (BitVec.setWidth 64 (hi32 cw 0)).toNat = _
       rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by decide)), hnp, hpl]
-    case hxargs => exact ⟨rfl, ConLecheX86.F2.Prove.F11.RbPos.of_rb hrbP.1 rfl⟩
+    case hxargs => exact ⟨rfl, ConLecheX86.F2.Prove.F11.RbPos.of_rb hrbP.1 rfl, ConLecheX86.F2.Prove.F11.NoneOpen.of_ext hrbP.2.2 hext⟩
     case hrep => exact hrep
     case htop => exact Nat.le_trans hφ hφt
     case hlo => exact hlim
@@ -357,8 +353,8 @@ theorem r4 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd nk : Nat) (hnk 
         have hty : ∀ rc ∈ p1.recs, LiveE g.σ.store rc.cvR.type := fun rc hrc =>
           LiveE.ext hext (hPS.1.1.2 rc (by rw [hp1] at hrc; exact hrc)).1
         exact And.intro
-          (ConLecheX86.F2.Prove.F11.ExtKeep.ClassLiveRun.checkBlockClasses_tmLiveG_w259 T hL.1 hrep.1.wf hE.1 hE.2 hlive hpar hty hM4)
-          (ConLecheX86.F2.Prove.F11.ExtKeep.ClassLiveRun.checkBlockClasses_slotLive_w259 T hL.1 hrep.1.wf hty hM4)
+          (ConLecheX86.F2.Prove.F11.ExtKeep.ClassLiveRun.checkBlockClasses_tmLiveG_part259 T hL.1 hrep.1.wf (hext.ctx.trans hrbP.2.2) hE.1 hE.2 hlive hpar hty hM4)
+          (ConLecheX86.F2.Prove.F11.ExtKeep.ClassLiveRun.checkBlockClasses_slotLive_part259 T hL.1 hrep.1.wf (hext.ctx.trans hrbP.2.2) hty hM4)
       case mem =>
         delta CutMem Fr ConLecheX86.F2.Prove.F11.Drv.Pass.KS.cells
         simp only [ROCells, sepConj_emp, emp_sepConj]

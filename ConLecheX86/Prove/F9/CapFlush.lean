@@ -5,7 +5,6 @@ import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
 import ConLecheX86.Prove.F9.FlushIface
-import ConLecheX86Text.Checker3C16
 
 open Kraken.X64
 
@@ -13,7 +12,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Prove.F9.Decl (Iface Cells StackCells AccD DeclShape room stack_split grant_pad_call
   giveUpAt_of wpS_open1 cells_post)
 

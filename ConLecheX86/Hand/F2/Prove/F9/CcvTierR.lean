@@ -14,7 +14,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 
 open ConLecheX86.Prove.Exit (GiveUpAt)
 
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 
 namespace ConLecheX86.F2.Prove.F9.Arms
 
@@ -24,7 +24,6 @@ namespace CcvI
 
 variable [XHost] (T : CcvI)
 
-/-- R copy of `resolveW` with the marking resolve step. -/
 def resolveWR : Contract (WArgs T Handle) :=
   T.amW { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a ∧ T.LiveEW x.σ x.a, res := resU, need := calleeNeed }
     (fun x => liftC T.C (resolveAtR T.C T.K (T.fvw x) x.a) x.σ)
@@ -50,7 +49,6 @@ def FvLiftR : Prop :=
   ∀ (σ : DS A.C) (g : A.G) (c : A.C.CS) (g' : A.G), A.Grows σ g { σ with core := c } g' →
     A.fv { σ with core := c } g' = A.fv σ g
 
-/-- R copy of `fvLift_of_atDecl` with the marking resolve step. -/
 theorem fvLift_of_atDeclR (h : AtDeclR A) : FvLiftR A := by
   intro σ g c g' _
   rw [h, h]
@@ -79,7 +77,7 @@ def ArmsIR.toCcv (hFL : FvLiftR A) : CcvI where
   G := A.G
   D := DeclImg
   W := ACellsR A
-  Acc S B d := A.Acc S B ∧ DeclAcc S d
+  Acc S B d := A.Acc S B ∧ DeclRd S d
   LoOK := A.LoOK
   LiveH := A.LiveH
   Grows := A.Grows
@@ -121,35 +119,27 @@ def ofWR {α : Type} (hFL : FvLiftR A) (x : CcvI.WArgs (A.toCcv hFL) α) : AArgs
 theorem ccvC_of_WR (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (CcvI.ccvWR (A.toCcv hFL)).Meets d l) :
     (ccvCR A).Meets d l := fun x R ra t => h (toWR A hFL x) R ra t
 
-/-- R copy of `envFindW_of` with the marking resolve step. -/
 theorem envFindW_ofR (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (envFindCR A).Meets d l) :
     (CcvI.envFindW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofWR A hFL x) R ra t
 
-/-- R copy of `litShapeW_of` with the marking resolve step. -/
 theorem litShapeW_ofR (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (litShapeCR A).Meets d l) :
     (CcvI.litShapeW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofWR A hFL x) R ra t
 
-/-- R copy of `lpsNodupW_of` with the marking resolve step. -/
 theorem lpsNodupW_ofR (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (lpsNodupCR A).Meets d l) :
     (CcvI.lpsNodupW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofWR A hFL x) R ra t
 
-/-- R copy of `hlbW_of` with the marking resolve step. -/
 theorem hlbW_ofR (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (hlbCR A).Meets d l) :
     (CcvI.hlbW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofWR A hFL x) R ra t
 
-/-- R copy of `allLPW_of` with the marking resolve step. -/
 theorem allLPW_ofR (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (allLPCR A).Meets d l) :
     (CcvI.allLPW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofWR A hFL x) R ra t
 
-/-- R copy of `resolveW_of` with the marking resolve step. -/
 theorem resolveW_ofR (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (resolveCR A).Meets d l) :
     (CcvI.resolveWR (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofWR A hFL x) R ra t
 
-/-- R copy of `inferW_of` with the marking resolve step. -/
 theorem inferW_ofR (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (inferCR A).Meets d l) :
     (CcvI.inferW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofWR A hFL x) R ra t
 
-/-- R copy of `ensureSortW_of` with the marking resolve step. -/
 theorem ensureSortW_ofR (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (ensureSortCR A).Meets d l) :
     (CcvI.ensureSortW (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofWR A hFL x) R ra t
 

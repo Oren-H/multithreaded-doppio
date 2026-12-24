@@ -1,6 +1,4 @@
-import Kraken.X64.Parser
 import X86WP.Core
-import AsmRead
 import ConLecheX86.Prove.F9.Words32RO
 import ConLecheX86.Prove.F10.B3Read
 import ConLecheX86.Prove.Walk.Memo
@@ -83,37 +81,6 @@ structure LArgs where
   lim : BitVec 64
   h : Handle
 
-/-- The memory of a call: the arena and the parameter list (read only), the limit and generation words, the walk
-area, the stack area from `lo` up to the entry's `rsp`. -/
-def LpCells (x : LArgs) (aws : List (BitVec 64)) (rsp : BitVec 64) : SepProp :=
-  (x.B ↦₆₄* x.ws) ∗ ConLecheX86.Prove.F9.pointsToWords32RO x.ps x.pv ∗ ((x.S + 56#64) ↦₆₄ x.lim) ∗ ((x.S + 532#64) ↦₃₂ x.gen) ∗
-    (x.A ↦₆₄* aws) ∗ memRegion x.lo (rsp.toNat - x.lo.toNat)
-
 variable [XHost]
-
-/-- **The contract of `lp_go`** for the answer `ans`, System V, reservation 0. -/
-def lpGoC (ans : Handle → Option Bool) : Contract LArgs where
-  pre x t := LpCells x x.aws t.regs.rsp.toBitVec
-  args x t :=
-    t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧
-    t.regs.rbx.toBitVec = x.A + 6291456#64 ∧ t.regs.r12.toBitVec = x.ps ∧
-    t.regs.rdi.toBitVec.toNat = x.h ∧
-    x.st.WF ∧ ArenaOK x.st x.ws ∧ (∃ v, x.st.node? x.h = some v ∧ LpKind v) ∧
-    PsOK x.pv ∧ LpSpec x.st (names x.pv) ans ∧
-    x.aws.length = aWords ∧ MemoOK (LpP ans) lpKind x.gen x.aws ∧ StampsLe x.gen x.aws ∧
-    x.lo.toNat + 32 ≤ x.lim.toNat ∧ x.A.toNat + 8 * aWords ≤ 2 ^ 64
-  post x t _ := ∃∗ aws' : List (BitVec 64),
-    ⌜aws'.length = aWords ∧ MemoOK (LpP ans) lpKind x.gen aws' ∧ StampsLe x.gen aws' ∧
-      ∀ k, k < 16 → k ≠ lpKind → LiveFrom k x.gen x.aws x.gen aws'⌝ ∗ LpCells x aws' t.regs.rsp.toBitVec
-  res x _ s := ∃ b, ans x.h = some b ∧ s.regs.rax.toBitVec = if b then 1#64 else 0#64
-  ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s ∧ a = Kraken.Labels.label! "cl_exhausted"
-  acc x t := X86WP.RdOK x.B (8 * x.ws.length) ∧ X86WP.RdOK x.ps (4 * x.pv.length) ∧
-    X86WP.RdOK (x.S + 56#64) 8 ∧ X86WP.WrOK (x.S + 532#64) 4 ∧ X86WP.WrOK x.A (8 * aWords) ∧
-    StackArea x.lo t.regs.rsp.toBitVec
-
-/-- The contract for handles below `n` (the induction on the term: every call is on a child, a smaller handle,
-`Store.WF`'s decode order). -/
-def lpGoBelow (ans : Handle → Option Bool) (n : Nat) : Contract LArgs :=
-  { lpGoC ans with args := fun x t => (lpGoC ans).args x t ∧ x.h < n }
 
 end ConLecheX86.Prove.F9.Lp

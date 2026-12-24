@@ -157,34 +157,78 @@ theorem knotCore_grow {P env : Env} {V : EnvV} {s : RState} {st' : Store} (hk : 
 
 theorem knotCore_boundary {pins : List NatOpPinSet} {ds : List Declaration} {P P' : Env} {V V' : EnvV}
     {s : RState} (hk : KOK P P V s) (hS : Kept.StoredFactsT P) (hrun : PureRun pins ds P P')
-    (hb : EnvOK s.store V'.base P') (hv : EnvOKV s.store V' P') (hT : HeadEnv P') : KOK P' P' V' s :=
-  Kept.KOK.boundary hk hS hrun hb hv hT
+    (hb : EnvOK s.store V'.base P') (hv : EnvOKV s.store V' P') (hT : HeadEnv P') (hS' : Kept.StoredFactsT P') : KOK P' P' V' s :=
+  Kept.KOK.boundary hk hS hrun hb hv hT hS'
 
-theorem knotCore_spec (hA : ArmsOK mkB) : CoreSpec (knotCore mkB) KOKL where
-  infer := fun henv hk hd hw hr => knotCore_infer hA henv hk hd hw hr
-  inferW := fun henv hk hd hdp hw hwp hr => knotCore_inferW hA henv hk hd hdp hw hwp hr
-  ensureSort := fun henv hk hd hw hr => knotCore_ensureSort hA henv hk hd hw hr
-  defeq := fun henv hk ha hb hwa hwb hr => knotCore_defeq hA henv hk ha hb hwa hwb hr
-  whnf := fun henv hk hd hw hr => knotCore_whnf hA henv hk hd hw hr
-  isEquivL := fun hk hu hv hr => knotCore_isEquivL hk hu hv hr
-  leqL := fun hk hu hv hr => knotCore_leqL hk hu hv hr
+theorem up_of_strict {s : RState} (h : s.strict = true) : s.up = s := by
+  cases s; cases h; rfl
+
+/-- **What the core's seven questions owe the flag**: each is the same run with the openings' question on. -/
+def KnotLaw (mkB : EnvV → Bodies) : Prop :=
+  (∀ V d h, SameUp false ((knotCore mkB).infer V d h)) ∧ (∀ V d h p, SameUp false ((knotCore mkB).inferW V d h p)) ∧
+  (∀ V d h, SameUp false ((knotCore mkB).ensureSort V d h)) ∧ (∀ V d x y, SameUp false ((knotCore mkB).defeq V d x y)) ∧
+  (∀ V d h, SameUp false ((knotCore mkB).whnf V d h)) ∧ (∀ u v, SameUp false ((knotCore mkB).isEquivL u v)) ∧
+  (∀ u v, SameUp false ((knotCore mkB).leqL u v))
+
+/-- A question's answer, seen between two questions. -/
+theorem kokB_of {b : Bool} {P env : Env} {V : EnvV} {s s' : RState} {α : Type} {c : RM α} {a : α} {A : Store → Prop} (hL : b = false → SameUp false c)
+    (hk : KOKB b P env V s) (hr : c s = .ok (a, s'))
+    (h : ∀ {t : RState}, c s.up = .ok (a, t) → KOKL P env V t ∧ s.up.store.Ext t.store ∧ A t.store) :
+    KOKB b P env V s' ∧ s.store.Ext s'.store ∧ A s'.store := by
+  have key : s'.strict = b ∧ c s.up = .ok (a, s'.up) := by
+    cases b with
+    | false => exact hL rfl s s' a hk.flag hk.closed hr
+    | true =>
+      have h1 : c s.up = .ok (a, s') := by rw [up_of_strict hk.flag]; exact hr
+      have h2 := (h h1).1.strict
+      exact ⟨h2, by rw [up_of_strict h2]; exact h1⟩
+  obtain ⟨h3, h4, h5⟩ := h key.2
+  exact ⟨⟨key.1, h4.ctx.trans hk.closed, h3⟩, h4, h5⟩
+
+theorem knotCore_spec {b : Bool} (hA : ArmsOK mkB) (hL : b = false → KnotLaw mkB) : CoreSpec (knotCore mkB) (KOKB b) where
+  infer := fun {_ env _ _ V d h r e} henv hk hd hw hr =>
+    kokB_of (A := fun st => ∃ v, st.decodeE r = some v ∧ Expr.WScoped d v ∧ (pureOps .verified).inferType env d e = .ok v)
+      (fun h0 => (hL h0).1 V d h) hk hr (knotCore_infer hA henv hk.up hd hw)
+  inferW := fun {_ env _ _ V d h p r b' e ep} henv hk hd hdp hw hwp hr =>
+    kokB_of (A := fun st => ∃ T, Expr.WScoped d T ∧ (pureOps .verified).inferType env d e = .ok T ∧ (b' = false → st.decodeE r = some T) ∧
+        (b' = true → r = p ∧ (pureOps .verified).isDefEq env d T ep = .ok true))
+      (fun h0 => (hL h0).2.1 V d h p) hk hr (knotCore_inferW hA henv hk.up hd hdp hw hwp)
+  ensureSort := fun {_ env _ _ V d h r e} henv hk hd hw hr =>
+    kokB_of (A := fun st => ∃ u, st.decodeL r = some u ∧ (pureOps .verified).ensureSort env d e = .ok u)
+      (fun h0 => (hL h0).2.2.1 V d h) hk hr (knotCore_ensureSort hA henv hk.up hd hw)
+  defeq := fun {_ env _ _ V d x y ea eb z} henv hk ha hb hwa hwb hr =>
+    kokB_of (A := fun _ => (pureOps .verified).isDefEq env d ea eb = .ok z) (fun h0 => (hL h0).2.2.2.1 V d x y) hk hr
+      (knotCore_defeq hA henv hk.up ha hb hwa hwb)
+  whnf := fun {_ env _ _ V d h r e} henv hk hd hw hr =>
+    kokB_of (A := fun st => ∃ v, st.decodeE r = some v ∧ Expr.WScoped d v ∧ (pureOps .verified).whnf env d e = .ok v)
+      (fun h0 => (hL h0).2.2.2.2.1 V d h) hk hr (knotCore_whnf hA henv hk.up hd hw)
+  isEquivL := fun {_ _ _ _ _ u v lu lv r} hk hu hv hr =>
+    kokB_of (A := fun _ => r = some (Level.isEquiv lu lv)) (fun h0 => (hL h0).2.2.2.2.2.1 u v) hk hr (knotCore_isEquivL (mkB := mkB) hk.up hu hv)
+  leqL := fun {_ _ _ _ _ u v lu lv r} hk hu hv hr =>
+    kokB_of (A := fun _ => r = some (Level.leq lu lv)) (fun h0 => (hL h0).2.2.2.2.2.2 u v) hk hr (knotCore_leqL (mkB := mkB) hk.up hu hv)
   phase := fun hk h₁ h₂ hb hv hr =>
-    { toKOK := { (Kept.KOK.phase hk.toKOK h₁ h₂ hb hv hr) with }, lok := hk.lok.bump hv }
+    { flag := hk.flag
+      closed := hk.closed
+      up := { toKOK := { (Kept.KOK.phase hk.up.toKOK h₁ h₂ hb hv hr) with }, lok := hk.up.lok.bump hv } }
   store_with := fun _ _ => rfl
   with_with := fun _ _ _ => rfl
   store_bump := fun _ => rfl
-  bump := fun hk => { toKOK := { hk.toKOK with }, lok := hk.lok.bump hk.view }
-  wf := fun hk => hk.wf
-  base := fun hk => hk.base
-  view := fun hk => hk.view
-  res := fun hk => hk.res
-  recs := fun hk => hk.tabC.recs
-  grow := fun hk hg hwf => knotCore_grow hk hg hwf
-  install := fun hk hov he hm hR hb hv hT =>
-    { toKOK := Kept.KOK.installMeta hk.toKOK he hm hR hb hv hT
-      lok := LOK.of_stale hv (fun i w hget =>
-        ⟨fun l hl => Nat.lt_of_le_of_ne ((hk.lok.stamps i w hget).1 l hl) ((hk.lok.boundary hov i w hget).1 l hl),
-         fun l hl => Nat.lt_of_le_of_ne ((hk.lok.stamps i w hget).2 l hl) ((hk.lok.boundary hov i w hget).2 l hl)⟩)
-        (hk.lok.pairs_stale hov) }
+  bump := fun hk => ⟨hk.flag, hk.closed, { toKOK := { hk.up.toKOK with }, lok := hk.up.lok.bump hk.up.view }⟩
+  wf := fun hk => hk.up.wf
+  ctx := fun hk => hk.closed
+  base := fun hk => hk.up.base
+  view := fun hk => hk.up.view
+  res := fun hk => hk.up.res
+  recs := fun hk => ⟨hk.up.tabC.recs, hk.up.tabC.tele⟩
+  grow := fun hk hg hwf => ⟨hk.flag, hg.ext.ctx.trans hk.closed, knotCore_grow hk.up hg hwf⟩
+  install := fun hk hov he hm hR hb hv hT hS' =>
+    { flag := hk.flag
+      closed := (Kept.meta_ext hm).1.ctx.trans hk.closed
+      up :=
+        { toKOK := Kept.KOK.installMeta hk.up.toKOK he hm hR hb hv hT hS'
+          lok := LOK.of_stale hv (fun i w hget =>
+            ⟨fun l hl => Nat.lt_of_le_of_ne ((hk.up.lok.stamps i w hget).1 l hl) ((hk.up.lok.boundary hov i w hget).1 l hl),
+             fun l hl => Nat.lt_of_le_of_ne ((hk.up.lok.stamps i w hget).2 l hl) ((hk.up.lok.boundary hov i w hget).2 l hl)⟩)
+            (hk.up.lok.pairs_stale hov) hk.up.lok.at2 (hk.up.lok.pairs2_none hov) } }
 
 end ConLecheX86.Link

@@ -5,7 +5,6 @@ import ConLecheX86.Prove.F9.ClCheckCapLiveRetop
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Flush.TiledS2Flush
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.BlockFold
@@ -88,6 +87,8 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.ClCheckCa
 section Live
 variable {L2 : Lim2} {σ : St L2}
 
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
+
 theorem liveW_retop (A : Nat) (hwf : σ.core.store.WF) {h : Handle} (H : LiveW σ h) : LiveW (retopSt A σ) h := by
   unfold LiveW at H ⊢
   dsimp only [retopSt, St.rs]
@@ -123,8 +124,8 @@ theorem recHandlesW_retop (A : Nat) (hwf : σ.core.store.WF) :
 theorem recLiveW_retop (A : Nat) (hwf : σ.core.store.WF) {r : DeclH} (h : RecLiveW σ r) :
     RecLiveW (retopSt A σ) r := by
   unfold RecLiveW at h ⊢
-  obtain ⟨hd, hh⟩ := h
-  refine ⟨?_, recHandlesW_retop A hwf hh⟩
+  obtain ⟨hd, hh, hc⟩ := h
+  refine ⟨?_, recHandlesW_retop A hwf hh, hc⟩
   obtain ⟨D, hD⟩ := Option.isSome_iff_exists.mp hd
   dsimp only [retopSt, St.rs]
   rw [ConLecheX86.Prove.F9.FlushInst.decD_kept (decKept_retop hwf _ _ (fun _ => true))
@@ -132,8 +133,6 @@ theorem recLiveW_retop (A : Nat) (hwf : σ.core.store.WF) {r : DeclH} (h : RecLi
   rfl
 
 end Live
-
-/-! ## 3. The cap words' view at the tied outer part, and `LiveRetop` -/
 
 section
 variable [XHost]

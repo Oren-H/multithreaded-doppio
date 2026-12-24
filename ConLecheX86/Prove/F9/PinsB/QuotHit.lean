@@ -2,7 +2,6 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F9.PinsB.QuotLink
 import ConLecheX86.Prove.F9.LpsNodup
 
@@ -133,8 +132,6 @@ quot_pin_hit__yes:
 
 def code : Program := h0 ++ h1 ++ h2 ++ h3 ++ l0 ++ l1 ++ l2 ++ p0 ++ p1
 
-theorem code_eq_text : code = ConLecheX86.Text.F9A2.fn.quot_pin_hit := by rfl
-
 variable [XHost]
 
 /-! ## Lists split at a cell -/
@@ -151,14 +148,6 @@ theorem w64_split (a : BitVec 64) (ws : List (BitVec 64)) (o : Nat) (ho : o ≤ 
     (a ↦₆₄* ws) = (a ↦₆₄* ws.take o) ∗ ((a + BitVec.ofNat 64 (8 * o)) ↦₆₄* ws.drop o) := by
   conv => lhs; rw [← List.take_append_drop o ws]
   rw [WordList.words_append, List.length_take, Nat.min_eq_left ho]
-
-omit [XHost] in
-theorem getD_drop32 (hs : List (BitVec 32)) (b j : Nat) : (hs.drop b).getD j 0#32 = hs.getD (b + j) 0#32 := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
-
-omit [XHost] in
-theorem getD_drop64 (ws : List (BitVec 64)) (o j : Nat) : (ws.drop o).getD j 0#64 = ws.getD (o + j) 0#64 := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
 
 omit [XHost] in
 /-- The four first cells of a list of 32-bit cells, one by one. -/
@@ -237,21 +226,6 @@ structure QA where
   cv : CValH
   b : Nat
   pin : ConstantInfo
-
-/-- The signature: `rdi` = the pinned record (`S + 8192 + 4 b`), `rsi` = the name, `rdx` = the list, `rcx` = the
-type; 64 bytes of stack (four pushes, the 24-byte map block, a return cell). -/
-def hitSig : PSig QA where
-  regs x a t := t.regs.rdi.toBitVec = x.S + BitVec.ofNat 64 (8192 + 4 * a.b) ∧
-    t.regs.rsi.toBitVec.toNat = a.cv.name ∧ t.regs.rdx.toBitVec = a.L.addr ∧
-    t.regs.rcx.toBitVec.toNat = a.cv.type ∧ CvA.ok x.st ⟨a.L, a.cv⟩ ∧ recG gH a.b = some a.pin
-  xcells a := a.L.cells
-  xacc a := a.L.acc
-  need := 64
-
-/-- **The contract of `quot_hit_at`**: `rax` = `quotPinHitAtH st pin cv` (1 or 0). -/
-def hitC : Contract (CArgs QA) := pC hitSig (fun x a => quotPinHitAtH x.st a.pin a.cv)
-
-inductive Cut | entry
 
 omit [XHost] in
 /-- The frame of four pushes and a 24-byte block (cells or bytes), given back to the stack area. -/

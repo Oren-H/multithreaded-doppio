@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.G4T.NSpec
-import ConLecheX86.Prove.F11.G4T.Code.IbTargetMajorNfs
 import ConLecheX86.Prove.F11.G4Callees
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Pilot.WordArrays
@@ -19,7 +18,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.G4T.MajorNfs
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.G4T.Code.IbTargetMajorNfs (code code_eq_text)
 open ConLecheX86.WordArrays (wordsRO_splitB)
 
 /-! ## The model, one cell at a time -/
@@ -82,9 +80,6 @@ theorem callEntry_rdi' (s : MachineData) (ra : Int64) : (callEntry s ra).regs.rd
 
 theorem callEntry_rdi (s : MachineData) (ra : Int64) : (callEntry s ra).noMem.regs.rdi = s.regs.rdi := by
   simp [callEntry, Reg64s.get64, Reg64s.set64, MachineData.noMem]
-
-theorem callEntry_r15' (s : MachineData) (ra : Int64) : (callEntry s ra).regs.r15 = s.regs.r15 := by
-  simp [callEntry, Reg64s.get64, Reg64s.set64]
 
 /-- The room after an allocation of `n` bytes (`n ≤ lim - top`, a multiple of 8). -/
 theorem roomOK_alloc {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn : n ≤ l.toNat - t.toNat)

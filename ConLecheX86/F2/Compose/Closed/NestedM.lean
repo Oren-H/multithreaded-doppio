@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.G4.RecsIC32283
@@ -35,6 +35,11 @@ import ConLecheX86.F2.Compose.Bridge.B11Makers
 import ConLecheX86.F2.Prove.F11.StreamNestedOk32110
 import ConLecheX86.F2.Prove.F11.G4.AuxFire32Top151
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+import ConLecheX86.F2.Compose.Bridge.B21Text
+import ConLecheX86.F2.Prove.F11.G0.StripText
+import ConLecheX86.F2.Prove.Store.MkLamText
+import ConLecheX86.F2.Prove.Store.MkProj2Text
+import ConLecheX86.F2.Prove.Store.MkApp2Text
 
 open Kraken.X64
 
@@ -49,7 +54,7 @@ namespace ConLecheX86.F2.Compose.Closed.NestedM
 
 open ConLecheX86.Compose (HostOf)
 
-theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hNest : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) [XHost] {k : Nat}
       (_hk : XInfixAt ConLecheX86.Text.F2.fn.ib_stream_nested_ok k) (nd nf ns nl nm nb : Nat)
@@ -58,7 +63,7 @@ theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Tex
       (_hL : (ConLecheX86.F2.Prove.F11.spineLenK T nl).Meets 0 (Kraken.Labels.label! "spine_len"))
       (_hLL : (ConLecheX86.F2.Prove.F11.liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_loose"))
       (_hB : (ConLecheX86.F2.Prove.F11.mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-      (_hnm : nm + 8 ≤ 1048576) (_hnb : nb + 8 ≤ 1048576)
+      (_hnm : nm + 8 ≤ 331776) (_hnb : nb + 8 ≤ 331776)
       (_hnd : 64 + nf ≤ nd ∧ 64 + ns ≤ nd ∧ 64 + nl ≤ nd ∧ 64 + nm ≤ nd ∧ 64 + nb ≤ nd),
       (ConLecheX86.F2.Prove.F11.nestedOkIC32 T fireFR32 nd).Meets 0 (Kraken.Labels.label! "ib_stream_nested_ok"))
     (hAux : ∀ [XHost] {k : Nat} (_hk : XInfixAt ConLecheX86.Text.F2.fn.ib_aux_rule_fire k)
@@ -71,6 +76,7 @@ theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Tex
     (nd : Nat) (hnd : 128 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.nestedOkIC32 (ConLecheX86.F2.Compose.TierM.tierOfMR M V) fireFR32 nd).Meets 0
       (Kraken.Labels.label! "ib_stream_nested_ok") := by
+  haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro)
     ConLecheX86.F2.Compose.Placed3.inf3t_F11Stream1_ib_stream_nested_ok
   obtain ⟨_, hkf⟩ := HostOf.placed (ro := ro)

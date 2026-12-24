@@ -1,4 +1,3 @@
-import ConLecheX86.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterKeep
 import ConLecheX86.F2.Gen.OpenIf
@@ -9,7 +8,7 @@ open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer CW)
 open ConLecheX86.Prove.F11 (IbRoom IbRoomOK)
-open ConLecheX86.F2.Compose.OuterAll (KeepAcross PinsSame theOuter)
+open ConLecheX86.F2.Compose.OuterAll (KeepAcross PinsSame)
 open ConLecheX86.Compose.OuterF11 (IbPure IbAt IbMem)
 
 namespace ConLecheX86.F2.Compose.OuterF11

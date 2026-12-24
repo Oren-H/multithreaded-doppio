@@ -144,7 +144,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat)
   have hm32 : x.a.m < 2 ^ 32 := hlm.lt32 hrep.1.wf
   simp only [KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
   rw [← h14, ← hsp]
-  xrun hk
+  xstep 3
   case ht =>
     xend
     exact ConLecheX86.F2.Prove.F7.rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.exhausted hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
@@ -156,7 +156,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat)
     have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
     rw [memRegion_split_below (n := 24) h24]
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) (by omega)
-    xrun hk
+    xstep 5
     obtain ⟨wsR, limR, oR, hRo, hcR, hlimR, hwR, ⟨hgR0, hgR⟩, hER⟩ := crec_split hxi hrep.2.2.1.1 hacc.2.2.1
     obtain ⟨hR6, -, -, -, hkR⟩ := hcR
     obtain ⟨-, -, -, -, hlenR, hruleR⟩ := hkR
@@ -170,7 +170,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat)
       (kcells_env W (x := x.x) (S := s.regs.r14.toBitVec) (B := x.B) (by xent) (hER _)) hrsi rfl (by decide)
       (by omega)) (fun hr1 => ?_)
     have hlenR' : fld (wsR.getD (oR + 4) 0#64) 0 32 = x.a.rules.length := hlenR
-    xrun hk
+    xstep 3
     case ht =>
       have hz : BitVec.ofNat 32 (fld (wsR.getD (oR + 4) 0#64) 0 32) = 0#32 := by assumption
       have hz' := ofNat_eq_lit hz (fld_lt _ _ _) (by decide)
@@ -191,7 +191,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat)
     refine wpS_rd (rd_fld (j := 4) (b := 4) (c := 36) (w := .W32)
       (kcells_env W (x := x.x) (S := s.regs.r14.toBitVec) (B := x.B) (by xent) (hER _)) hrsi rfl (by decide)
       (by omega)) (fun hr2 => ?_)
-    xrun hk
+    xstep 2
     have hru : RuleAt wsR limR (fld (wsR.getD (oR + 4) 0#64) 32 32) rl := by
       have h0 := hruleR 0 (by rw [hrl]; exact Nat.succ_pos _)
       rw [List.getElem_of_eq hrl] at h0
@@ -244,7 +244,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat)
       cases hf1 : x.fe.findV x.σ.store rl.ctor with
       | none =>
         simp only [hf1] at hans1
-        xrun hk
+        xstep 2
         case ht =>
           xcut (.fast φ1)
           · exact fast_pre W hrsp24 rfl hkept hsaved.2.2.1 hsaved.2.2.2.1 hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hbx0 hcx
@@ -258,7 +258,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat)
       | some c12 =>
         simp only [hf1] at hans1
         have hne1 := ConLecheX86.F2.Prove.Env.CRecAt.rax_ne_zero hrep.2.2.1.1 hans1
-        xrun hk
+        xstep 2
         all_goals try (have hz : s1.regs.rax.toBitVec = 0#64 := by assumption
                        exact absurd hz hne1)
         obtain ⟨ws1, lim1, o1, hR1, hc1, hlim1, hw1, ⟨hg10, hg1⟩, hE1⟩ := crec_split hans1 hrep.2.2.1.1 hacc.2.2.1
@@ -271,7 +271,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat)
           (by omega) (by decide)) (fun hr4 => ?_)
         have hNam : NamesOK x.σ.store x.fe := hrep.2.2.1.2
         have hkb1 : fld (ws1.getD o1 0#64) 0 8 = kindNum c12 := kind_byte hc1
-        xrun hk
+        xstep 2
         case ht =>
           have hne5 : (BitVec.ofNat 8 (fld (ws1.getD o1 0#64) 0 8) == 5#8) = false := by assumption
           have hk5 : kindNum c12 ≠ 5 := by
@@ -314,7 +314,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat)
           cases hf2 : x.fe.findV x.σ.store T with
           | none =>
             simp only [hf2] at hans2
-            xrun hk
+            xstep 2
             case ht =>
               xcut (.fast φ2)
               · exact fast_pre W hrsp24 rfl hkept hsaved.2.2.1 hsaved.2.2.2.1 hsaved.2.2.2.2.1 hsaved.2.2.2.2.2
@@ -328,7 +328,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat)
           | some c22 =>
             simp only [hf2] at hans2
             have hne2 := ConLecheX86.F2.Prove.Env.CRecAt.rax_ne_zero hrep.2.2.1.1 hans2
-            xrun hk
+            xstep 2
             all_goals try (have hz : s2.regs.rax.toBitVec = 0#64 := by assumption
                            exact absurd hz hne2)
             obtain ⟨ws2, lim2, o2, hR2, hc2, hlim2, hw2, ⟨hg20, hg2⟩, hE2⟩ := crec_split hans2 hrep.2.2.1.1 hacc.2.2.1
@@ -340,7 +340,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat)
             have ha6 : RdOK s2.regs.rax.toBitVec 1 := rdok_fld0 hw2' hR2' (by omega) (by omega)
             refine wpS_rd (rd_fld0 (w := .W8) (kcells_env W (x := x.x) (S := x.S) (B := x.B) (by xent) (hE2 _))
               hR2' (by omega) (by decide)) (fun hr6 => ?_)
-            xrun hk
+            xstep 2
             case ht =>
               have hne4 : (BitVec.ofNat 8 (fld (ws2.getD o2 0#64) 0 8) == 4#8) = false := by assumption
               have hk4 : kindNum c22 ≠ 4 := by

@@ -34,14 +34,6 @@ def MeetsPin [XHost] (c : Contract α) (d : Nat) (entry : Int64) : Prop :=
     c.acc x t.noMem → StackOK d t →
     Eventually (step1C Host.exe) (OutcomePin c d x R ra t) ⟨t, entry⟩
 
-/-- A function that keeps every saved register keeps all but `r13`. -/
-theorem Meets.pin [XHost] {c : Contract α} {d : Nat} {e : Int64} (h : c.Meets d e) : MeetsPin c d e := by
-  intro x R ra t h1 h2 h3 h4
-  refine eventually_trans _ _ _ _ (h x R ra t h1 h2 h3 h4) fun st ho => Eventually.done _ ?_
-  rcases ho with ⟨hpc, ⟨a, b, ⟨s1, s2, s3, -, s5, s6⟩, m⟩, -, -⟩ | he
-  · exact Or.inl ⟨hpc, a, b, ⟨s1, s2, s3, s5, s6⟩, m⟩
-  · exact Or.inr he
-
 /-- The return's memory from one heap assertion. -/
 theorem sysv_pin_mem {d : Nat} {Q : SepProp} {r : BitVec 64} {m : Mem 64} (hd : d ≤ 2 ^ 64)
     (h : m ⊨ memRegion r 8 ∗ memRegion (r - BitVec.ofNat 64 d) d ∗ Q) :

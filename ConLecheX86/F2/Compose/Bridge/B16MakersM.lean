@@ -1,11 +1,8 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.Hand.Prove.Store.GenVarLsProof
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.Bridge.MakerLListX
 import ConLecheX86.Prove.Store.MkLListLemmas
 import AsmRead
 import ConLecheX86.Compose.Bridge.MentAnyI
-import ConLecheX86.Compose.Bridge.RfvK
-import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.Compose.Bridge.MakerK
 import ConLecheX86.Compose.Bridge.KnotArmsPc
 import ConLecheX86.F2.Prove.F11.MentionsC
@@ -170,7 +167,7 @@ theorem mkLListK_g4_of_mkLListCRM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (
       ⟨hso', ⟨ConLecheX86.F2.Compose.Bridge.MakerKnot.bvarOK_of_internC2 hso.wf hbv (fun _ e => by cases e) hm',
           hgo', hpo'⟩,
         L.env_step henv hso hext hstep, L.h_step hh hext, ConLecheX86.F2.Prove.View.WholeM.kept_stepM M L hkept hso hext hstep⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, ⟨rfl, hgb, hgl⟩, rfl, rfl,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, ⟨rfl, hgb, hgl⟩, rfl, rfl,
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).keptGeom_refl _⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
     · refine entails_trans ?_ (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
@@ -187,12 +184,11 @@ theorem mkLListK_g4_of_mkLListCRM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (
       xentU
     · exact ConLecheX86.F2.Compose.Bridge.LeafMakersA.intern_atC2 hst hset hm'
 
-theorem mkLListK_g4_of_textM {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist k)
-    (hvar : ConLecheX86.Hand.Prove.Store.GenVarLs.genVarLsC.Meets 0 (Kraken.Labels.label! "st_gen_var_ls"))
+theorem mkLListK_g4_of_textM {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_llist k)
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (nd : Nat) :
     (ConLecheX86.F2.Prove.F11.G4.mkLListK T nd).Meets 0 (Kraken.Labels.label! "st_mk_llist") :=
-  ConLecheX86.F2.Compose.Bridge.B16MakersM.mkLListK_g4_of_mkLListCRM M L T hV (ConLecheX86.F2.Prove.Store.MkLListRO.st_mk_llist_meets_ro_f2 hk hvar) nd
+  ConLecheX86.F2.Compose.Bridge.B16MakersM.mkLListK_g4_of_mkLListCRM M L T hV (ConLecheX86.F2.Prove.Store.MkLListRO.st_mk_llist_meets_ro_f2 hk) nd
 
 end MkLListpart
 

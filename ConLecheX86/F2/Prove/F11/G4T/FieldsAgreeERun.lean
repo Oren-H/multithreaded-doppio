@@ -170,7 +170,7 @@ theorem fr_entryE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAg
   xrun hk
   xcut (.loop vs ⟨0, a.σ, a.x, a.φ, a.rt⟩)
   · refine ⟨⟨?_, hdi, ?_, ?_, ?_, hdf, hkept⟩,
-      ⟨ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.FDone.zero _ _ _ _ _ _ _ _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩,
+      ⟨ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.FDone.zero _ _ _ _ _ _ _ _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩,
         Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom, Nat.zero_le _⟩, ?_, rfl⟩
     · dsimp only; rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
     · dsimp only; simp

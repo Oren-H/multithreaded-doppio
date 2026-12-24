@@ -50,7 +50,7 @@ theorem kslot14 (i : Nat) : kslot kILP i = 917504 + i := by
   show 14 * 65536 + i = 917504 + i; rfl
 theorem aWords_def : aWords = 2097152 := rfl
 theorem kSlots_def : kSlots = 65536 := rfl
-theorem cStackSlack_def : cStackSlack = 1048576 := rfl
+theorem cStackSlack_def : cStackSlack = 331776 := rfl
 
 /-! ## The slot of kind 14 at the text's address, as three cells -/
 
@@ -393,7 +393,7 @@ theorem view_kids {st : Store} {h : Handle} {E : ConLeche.Expr} (hd : st.decodeE
   cases E with
   | bvar i => exact ⟨_, ConLecheX86.Link.decodeE_bvar_inv hd, trivial⟩
   | fvar idx ety =>
-    obtain ⟨ty, hv, hl, -⟩ := ConLecheX86.Link.decodeE_fvar_inv hd; exact ⟨_, hv, hl⟩
+    obtain ⟨_, ty, -, hv, hl, -⟩ := ConLecheX86.Link.decodeE_fvar_inv hd; exact ⟨_, hv, hl⟩
   | sort u => obtain ⟨uh, hv, -⟩ := ConLecheX86.Link.decodeE_sort_inv hd; exact ⟨_, hv, trivial⟩
   | const n us => obtain ⟨nh, ush, hv, -⟩ := ConLecheX86.Link.decodeE_const_inv hd; exact ⟨_, hv, trivial⟩
   | app ef ea =>
@@ -650,7 +650,7 @@ theorem r_miss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
     (by rw [ix_addr0 _ _ _ (idx_rdi hrdi hrdi32)]) (v := (x.img.us.getD (hOf t) 0#32).setWidth 8) rfl
   have a0 : RdOK (s.regs.r15.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) * 4#64) 1 := by
     rw [ix_addr0 _ _ _ (idx_rdi hrdi hrdi32), h15]
-    exact (RdOK.of_wr hacc.2.1).sub (4 * hOf t) 1 (by omega)
+    exact hacc.2.1.sub (4 * hOf t) 1 (by omega)
   have hL : RdOK (s.regs.r14.toBitVec + 56#64) 8 := by
     rw [hS14]; exact (RdOK.of_wr hacc.1).sub 56 8 (by omega)
   rw [frame7_eq, lscells_ofArgs, ← hS14, ← hsp]

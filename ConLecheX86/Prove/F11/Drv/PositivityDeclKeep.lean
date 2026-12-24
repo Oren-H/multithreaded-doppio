@@ -114,23 +114,4 @@ theorem dk_checkAbsCtorSortsAll (hT : KeepsFlags T) (mode : ConLeche.CheckMode) 
     | cons os oss => unfold checkAbsCtorSortsAll; dkA
 scoped macro_rules | `(tactic| dkA_known) => `(tactic| apply dk_checkAbsCtorSortsAll)
 
-theorem dk_checkBlockPositivity (hT : KeepsFlags T)
-    (h_canon : ∀ names us n cty, DK (@nestCanonCrest RState T.I names us n cty))
-    (h_ctors : ∀ mode fe ctx root fuel prog hi us ds names holes cs ns outs,
-      DK (@nestCtors RState T.I mode fe ctx root fuel prog hi us ds names holes cs ns outs))
-    (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) :
-    DK (@checkBlockPositivity RState T.I mode fe p) := by
-  have hu := dk_nestUniform T h_canon
-  have hr := dk_nestRoot T h_ctors mode fe
-  have hn := DeclKeepNC.dk_blockNestCtx T
-  unfold checkBlockPositivity; dkA
-
-theorem dk_checkBlockPositivity_closed (hT : KeepsFlags T)
-    (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) :
-    DK (@checkBlockPositivity RState T.I mode fe p) :=
-  dk_checkBlockPositivity T hT (NestWalkDK.dk_nestCanonCrest T)
-    (fun mode fe ctx root fuel prog hi us ds names holes cs ns outs =>
-      NestWalkDK.dk_nestCtors T hT mode fe ctx root fuel cs prog hi us ds names holes ns outs)
-    mode fe p
-
 end ConLecheX86.Prove.F11.Drv.DeclKeepPos

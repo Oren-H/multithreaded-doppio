@@ -7,7 +7,7 @@ open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 
 namespace ConLecheX86.Prove.F9.Decl.Kind
 
@@ -64,8 +64,8 @@ theorem r_entryX {k : Nat} (hk : XInfixAt code k) {d : Nat} (hd : d ≤ 2 ^ 64) 
   have hr1080 : X86WP.RdOK (s.regs.r14.toBitVec + 1080#64) 8 := by
     rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 1080 8 (by omega))
   have hrb : X86WP.RdOK (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) <<< 5 + x.d.db) 1 := by
-    rw [← hea]; exact X86WP.RdOK.of_wr (hwD.sub _ 1 (by omega))
-  have htag := I.tag_byte x.d x.k x.r hat
+    rw [← hea]; exact hwD.sub _ 1 (by omega)
+  have htag := I.tag_byte x.d x.k x.r hat.1
   have hsplit := cells_split I x.S x.B x.d x.σ x.g (4 * x.k) hw _ hea
   rw [hsplit, ← h14]
   have h14' := hsaved.2.2.2.2.1
@@ -98,9 +98,5 @@ theorem declKindX_meets_code {k : Nat} (hk : XInfixAt code k) {d : Nat} (hd : d 
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsX I d x R ra t).runs_label (fun | .entry => r_entryX I hk hd ha x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal, hstk⟩ hmem
-
-theorem declKindX_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9Decl2.fn.decl_kind k) {d : Nat}
-    (hd : d ≤ 2 ^ 64) (ha : ArmsX I d) : (kindXC I none).Meets d (Kraken.Labels.label! "decl_kind") :=
-  declKindX_meets_code I (code_eq_text ▸ hk) hd ha
 
 end ConLecheX86.Prove.F9.Decl.Kind

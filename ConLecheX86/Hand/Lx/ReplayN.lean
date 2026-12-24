@@ -133,6 +133,9 @@ theorem walk_growN : ∀ (h : Handle) (s : ILPS) (r : Handle) (s1 : ILPS),
         obtain ⟨ty', sA⟩ := p1
         rw [h1] at ho
         simp only at ho
+        split at ho
+        case isFalse => cases ho
+        rename_i hix
         obtain ⟨w1, x1, d1, t1⟩ := instLPEnterTF2_grows hwf hl kt ht h1
         obtain ⟨-, x3, -, -⟩ := lp_fin (Ext.refl _) w1 t1 ho d1
         obtain ⟨hi', htab⟩ := internF2_inv ho
@@ -140,7 +143,7 @@ theorem walk_growN : ∀ (h : Handle) (s : ILPS) (r : Handle) (s1 : ILPS),
         have ei : ({ st := st2, tab := sA.tab } : ILPS).internF2 (.fvar idx ty') =
             some (r, { st := st2, tab := sA.tab }) :=
           internF2_of (internE2_replayN w1 hi' hw1 hw2 hk)
-        rw [go_fvar_run (s := { st := st2, tab := s.tab }) hm hv2 hty e1 ei, put_eq h r htab]
+        rw [go_fvar_run (s := { st := st2, tab := s.tab }) hm hv2 hty hix e1 ei, put_eq h r htab]
     · cases hrun
   | app f a =>
     obtain ⟨kf, ka⟩ := kids_app hwf.toWF hv
@@ -319,16 +322,17 @@ theorem replays_growN {st st2 : Store} {h r : Handle} (hl : LvOK ks us st = true
 
 /-! ## Decodes in a store that keeps the nodes -/
 
-/-- The store `b` with `a`'s capacity and a top at least `a`'s: the same nodes. -/
-def widenN (a b : Store) : Store := { b with top := max a.top b.top, cap := a.cap }
+/-- The store `b` with `a`'s capacity, `a`'s open variables and a top at least `a`'s: the same nodes. -/
+def widenN (a b : Store) : Store := { b with top := max a.top b.top, cap := a.cap, ctx := a.ctx }
 
-theorem keptN_lift {a b : Store} (hk : NodesKept a b) : Ext a (widenN a b) := ⟨hk, Nat.le_max_left _ _, rfl⟩
+theorem keptN_lift {a b : Store} (hk : NodesKept a b) : Ext a (widenN a b) := ⟨hk, Nat.le_max_left _ _, rfl, rfl⟩
 
+/-- With the same variables open. -/
 theorem decodeE_keptN {a b : Store} (hwb : b.WF) (hk : NodesKept a b) {h : Handle} {E : Expr}
-    (hd : a.decodeE h = some E) : b.decodeE h = some E := by
+    (hd : a.decodeE h = some E) : (b.withCtx a.ctx).decodeE h = some E := by
   have h1 := decodeE_ext (keptN_lift hk) hd
-  rwa [decodeE_congr (st := b) (st' := widenN a b) (K := fun _ => true) hwb (fun _ _ _ _ _ _ => rfl)
-    (fun _ _ => rfl) h rfl] at h1
+  rwa [decodeE_congr (st := b.withCtx a.ctx) (st' := widenN a b) (K := fun _ => true) (ConLecheX86.Link.wf_withCtx hwb a.ctx) (fun _ _ _ _ _ _ => rfl)
+    (fun _ _ => rfl) rfl h rfl] at h1
 
 theorem decodeL_keptN {a b : Store} (hwb : b.WF) (hk : NodesKept a b) {h : Handle} {L : Level}
     (hd : a.decodeL h = some L) : b.decodeL h = some L := by
@@ -345,7 +349,8 @@ theorem decodeLs_keptN {a b : Store} (hwb : b.WF) (hk : NodesKept a b) {h : Hand
 theorem isSomeE_keptN {a b : Store} (hwb : b.WF) (hk : NodesKept a b) {h : Handle}
     (hd : (a.decodeE h).isSome) : (b.decodeE h).isSome := by
   obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp hd
-  rw [decodeE_keptN hwb hk hE]; rfl
+  obtain ⟨E', hE'⟩ := ConLecheX86.Link.decodeE_some (G := a.ctx) hwb (decodeE_keptN hwb hk hE) b.ctx
+  exact Option.isSome_iff_exists.mpr ⟨E', hE'⟩
 
 theorem isSomeL_keptN {a b : Store} (hwb : b.WF) (hk : NodesKept a b) {h : Handle}
     (hd : (a.decodeL h).isSome) : (b.decodeL h).isSome := by

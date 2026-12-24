@@ -1,8 +1,7 @@
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Prove.F9.FlushInstTheM
 import ConLecheX86.Hand.F2.Compose.ViewsR
-import ConLecheX86.F2.Prove.F9.ClCheckCapSmall
-import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
+import ConLecheX86.F2.Compose.ValueFamilyMText
 
 open Kraken.X64
 

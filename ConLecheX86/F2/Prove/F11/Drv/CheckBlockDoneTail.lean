@@ -13,7 +13,6 @@ import ConLecheX86.F2.Prove.Env.InstallBlock
 import ConLecheX86.F2.Prove.Env.LitRes
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeForms
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCuts
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockLoops
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockSpec
@@ -57,7 +56,6 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11
 namespace ConLecheX86.F2.Prove.F11.Drv.CheckBlock
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Drv ConLecheX86.Prove.F11.Drv.CheckBlock
 
-open ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 open ConLecheX86.Prove.F11.Drv.CheckBlockCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 

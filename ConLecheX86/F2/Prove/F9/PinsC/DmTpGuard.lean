@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F9.PinsC.DmGuardsBase
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.M4a.NatPinsLink
-import ConLecheX86Text.F2
 import ConLecheX86.Pilot.WordArrays
 import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
@@ -96,8 +95,6 @@ dm_tp_guard__out:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.dm_tp_guard := by rfl
 
 /-! ## The model -/
 
@@ -223,7 +220,7 @@ variable [XHost]
 
 omit [XHost] in
 theorem qrep_f {T : Tables2} {x : QX T} {f' : Nat} (h : QRep x) (hf : f' ≤ x.f) : QRep { x with f := f' } :=
-  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit⟩
+  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed⟩
 
 omit [XHost] in
 theorem step_f {T : Tables2} {x : QX T} {f' : Nat} (hf : f' ≤ x.f) : CheckStep x { x with f := f' } :=
@@ -349,7 +346,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   have hV : y.V = c.x.V := hstep.2.2.2.2.2.1
   simp only [DTCells, QCells, StoreCells2]
   rw [← hbx, hyS, hyB]
-  xrun hk
+  xstep 3
+  rotate_left
   ·
     have hlt : s.regs.r12.toBitVec.ult (BitVec.ofNat 64 c.a.m) = true := by assumption
     rw [ult64 hm64] at hlt
@@ -395,6 +393,12 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (T : Tables2)
       | none =>
         rw [hfv] at hres
         obtain ⟨hax, hdx1⟩ := hres
+        xstep 2
+        rotate_left
+        · exfalso
+          have h0 : (s1.regs.rax.toBitVec == 0#64) = false := by assumption
+          rw [hax] at h0
+          exact absurd h0 (by decide)
         xrun hk
         xend
         have hno : dmTpGuardM c.x c.a = some false := by
@@ -424,8 +428,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (T : Tables2)
         have hlenI := hrepy.img.arena.len
         have htyl : @LT.lt Nat _ ci.cv.type y.img.us.length := by omega
         have hty32 : @LT.lt Nat _ ci.cv.type (2 ^ 32) := by omega
-        have hBw : WrOK s.regs.r15.toBitVec (4 * y.img.us.length) := by rw [← hyB]; exact hqaccy.1.2.1
-        have hBr : RdOK s.regs.r15.toBitVec (4 * y.img.us.length) := RdOK.of_wr hBw
+        have hBw : RdOK s.regs.r15.toBitVec (4 * y.img.us.length) := by rw [← hyB]; exact hqaccy.1.2.1
+        have hBr : RdOK s.regs.r15.toBitVec (4 * y.img.us.length) := hBw
         have hrcx : @Eq Nat (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 2) 0#64))).toNat ci.cv.type := by
           simp only [BitVec.toNat_setWidth]; omega
         have hra16 : RdOK (s1.regs.rax.toBitVec + 16#64) 4 := by
@@ -444,7 +448,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (T : Tables2)
           rw [← Nat.shiftRight_eq_div_pow]; exact hwl'
         have hidxW : (c.a.ps.getD s.regs.r12.toBitVec.toNat 0#64 >>> 32).toNat =
             pinT (c.a.ps.getD s.regs.r12.toBitVec.toNat 0#64) := rfl
-        xrun hk
+        xstep 3
+        · exact absurd (by assumption) hne0
         rw [i2]
         obtain ⟨HlT, HfT, -⟩ := hdr_fields hrepy.img hentT
         obtain ⟨HlW, HfW, -⟩ := hdr_fields hrepy.img hentW
@@ -588,6 +593,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     have hjm : s.regs.r12.toBitVec.toNat = c.a.m := by omega
     have hyes : dmTpGuardM c.x c.a = some true := by
       rw [dt_top hm4, hgo, hjm, ← hlen, ← dtPins_length, List.drop_length]; rfl
+    xrun hk
     xend
     refine qc_ret24 (sig := sigDT T) (m := dmTpGuardM) (y := y) (v1 := t.regs.rbx.toBitVec)
       (v2 := t.regs.r12.toBitVec) (v3 := t.regs.r13.toBitVec) hsp hroomT ?_ hdf ⟨rfl, hbp, rfl, rfl, h14', h15'⟩
@@ -610,11 +616,5 @@ theorem dmTpGuard_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     (fun | .entry => r_entry hk T c R ra t hargs hacc
          | .loop y => r_loop hk T hef hcr c R ra t hargs hacc hal y)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl⟩ hmem
-
-theorem dm_tp_guard_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard k) (T : Tables2)
-    (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hcr : (crC T).Meets 0 (Kraken.Labels.label! "consts_resolve")) :
-    (dmTpGuardC T).Meets 0 (Kraken.Labels.label! "dm_tp_guard") :=
-  dmTpGuard_meets_code (code_eq_text ▸ hk) T hef hcr
 
 end ConLecheX86.F2.Prove.F9.PinsC.DmTpGuard

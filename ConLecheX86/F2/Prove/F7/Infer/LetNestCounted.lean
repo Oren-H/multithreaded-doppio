@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F7.Infer.LetNestCount
+import ConLecheX86.F2.Prove.F7.Infer.AppMem
 
 open Kraken.X64
 
@@ -85,11 +86,11 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
   case he2 => xent
   refine bwpS_nbuf (F := ?fr3) (r := s.regs.rsp.toBitVec - BitVec.ofNat 64 (nOf nm)) hc1 hc48 (by omega) ?he3 ?_
   case he3 => xent
-  intro v0 v1 v2 f0 gf hgf
+  intro v0 v1 v2 v3 f0 gf hgf
   simp only [NBuf, sepConj_assoc]
   have hviewc := hX.viewE? hview
   obtain ⟨⟨hi8, hlen⟩, ⟨hty, hvv, hbl⟩, ⟨hty32, hv32, hb32⟩, -, hwv, hwb⟩ := let_facts hrep.1 hviewc
-  have hBw : WrOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBs ▸ (hacc.of_geom hG).1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBs ▸ (hacc.of_geom hG).1.2.1
   have hi8' : s.regs.rbx.toBitVec.toNat + 8 ≤ xc.img.us.length := by rw [hbx]; exact hi8
   have hrspLt := s.regs.rsp.toBitVec.isLt
   generalize hq : s.regs.rsp.toBitVec - BitVec.ofNat 64 (nOf nm) = bb at hbbN hbr hbw ⊢
@@ -97,10 +98,10 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
   have hrax := ofNat_of_toNat hax
   have ha36 : bb + 32#64 + BitVec.ofNat 64 (4 * 1) = bb + 36#64 := by
     rw [BitVec.add_assoc]; rfl
-  xcut (.loop σc xc φc nm 1 b [v] gf v2)
+  xcut (.loop σc xc φc nm 1 b [v] gf v2 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16 (xc.img.us.getD s.regs.rbx.toBitVec.toNat 0#32 >>> 16)))))
   · refine ⟨⟨?_, rfl, ?_⟩, ⟨by first | rfl | exact hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlim, harea, hslack,
       hφn, hφt, hd64, hi32⟩, hf, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, ?_, rfl, ?_, rfl, hgf, ?_,
-      ⟨tc, hwalk, hstop⟩, Nat.le_refl 1, hc1, hcF⟩
+      ⟨tc, hwalk, hstop⟩, Nat.le_refl 1, hc1, hcF, ?_⟩
     · show bb.toNat + nOf nm + 88 = t.regs.rsp.toBitVec.toNat
       omega
     · show y.lim.toNat ≤ bb.toNat
@@ -112,6 +113,16 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
     · intro a ha
       rw [List.mem_singleton] at ha
       rw [ha]; exact hvl
+    · intro h0
+      have hz : σc.store.lbr y.a.i = 0 := by
+        have h1 := congrArg BitVec.toNat h0
+        rw [← App.rng_lbr hrep.1 hviewc, ← hbx]
+        simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1 ⊢
+        omega
+      obtain ⟨-, ⟨h2, -⟩, h3, h4⟩ := Bind.lbr_let hrep.1.wf hviewc (p := 0) (Nat.le_of_eq hz) (by rw [hz]; decide)
+      refine ⟨fun a ha => ?_, h3, h4⟩
+      rw [List.mem_singleton] at ha
+      rw [ha]; exact Nat.le_zero.1 h2
   · have hf0 : xc.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32 = BitVec.ofNat 32 v := by rw [hbx]; exact hwv
     simp only [NLMem, KnotWords, LimitCell, List.map_cons, List.map_nil, words32_single, ha36]
     rw [← hBs, ← hSs]

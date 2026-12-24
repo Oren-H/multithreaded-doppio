@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Values.F9PinsCompM
 import ConLecheX86.F2.Compose.Values.F9PinsCapM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -6,6 +6,7 @@ import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
+import ConLecheX86.F2.Compose.Values.F9PinsCompMText
 
 open Kraken.X64
 
@@ -14,7 +15,7 @@ namespace ConLecheX86.F2.Compose.Values.DivModCapM
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store
-open ConLecheX86.F2.Prove.F9.PinsC (divModXC divModXCR defeqDC defeqDCR inferDC inferDCR)
+open ConLecheX86.F2.Prove.F9.PinsC (divModXCR defeqDC defeqDCR inferDCR)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (Outer IfaceWholeLaws IfaceWholeLawsR DG)
 open ConLecheX86.F2.Compose.Values.ArmsGeoM (armsGeoM)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
@@ -47,7 +48,7 @@ theorem divMod_capM (hSCA : ConLecheX86.F2.Compose.Bridge.ScaHypsDw.C16.SubstCon
     (hk : XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k)
     (hkG : XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG)
     (hkS : XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS)
-    (hkS0 : XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 kS0)
+    (hkS0 : XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0)
     (hkSA : XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA)
     (hkTG : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG)
     (hkDTG : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG)

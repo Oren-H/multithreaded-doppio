@@ -32,8 +32,4 @@ def ipSig (nd : Nat) : ISig IPA (Option Handle) where
 
 variable (T : TierI)
 
-/-- **The contract of `ib_inst_pis_with`**: M4b's `instPisWith as e` at the tier's context. -/
-def ipwC (nd : Nat) : Contract (IArgs T IPA) :=
-  ibC T (ipSig nd) (fun x _ => @instPisWith RState T.I x.as x.e)
-
 end ConLecheX86.Prove.F11.InstPis

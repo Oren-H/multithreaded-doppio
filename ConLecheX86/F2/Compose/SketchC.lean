@@ -1,7 +1,12 @@
 import ConLecheX86.F2.Prove.F9.ClCheckCapE
-import ConLecheX86.F2.Compose.TblF2
-import ConLecheX86.F2.Compose.SketchA
-import ConLecheX86.F2.Compose.ClosedF2
+import ConLecheX86.F2.Compose.SketchB2
+import ConLecheX86.F2.Compose.AgainCells
+import ConLecheX86.F2.Compose.FrPost.AreasZero
+import ConLecheX86.F2.Entries.FrontAt
+import ConLecheX86.F2.Entries.InvariantH
+import ConLecheX86.F2.Tables.NatOpTbl
+import ConLecheX86.Prove.F9.ClFixed
+import ConLecheX86.Check.ClosedTail
 
 open Kraken.X64
 
@@ -13,7 +18,7 @@ open ConLecheX86.F2.Entries
 open ConLecheX86.F2.Entries.BridgeProof
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK GrantAcc)
 open ConLecheX86.Prove.F9.Top
-open ConLecheX86.F2.Compose.B (C R RO2 tail_placed goalParse_mono htbl_f2 htrd_f2 htbl2_of_htbl)
+open ConLecheX86.F2.Compose.B (RO2 goalParse_mono htbl2_of_htbl)
 
 namespace ConLecheX86.F2.Compose.C
 
@@ -27,7 +32,6 @@ def HostTransferS [Host] (code ro : Program) (k0 k1 : Nat) (J : ∀ [XHost], Cal
     FoldHostOK X2 code ro k0 k1 a → @HostOf code ro X2 →
     (SupportedIn (RegionCell code ro k0 k1 a) (@J X1 a) ⊢ @J X2 a)
 
-/-- **The bridge with the supported transfer**: `BridgeH` with `HostTransferS` for `HostTransferH`. -/
 def BridgeS [Host] (code ro : Program) (k0 k1 : Nat) (J : ∀ [XHost], CallArgs → SepProp) : Prop :=
   ∀ (a : CallArgs) (X1 : XHost) (m : Mem 64) (w : List (BitVec 8)),
     FoldHostOK X1 code ro k0 k1 a → @HostOf code ro X1 →
@@ -101,18 +105,28 @@ def KeepCells (a : CallArgs) (top B : BitVec 64) : SepProp :=
   ((Wof a + 1216#64) ↦₆₄ top) ∗ ((Wof a + 2144#64) ↦₆₄ B) ∗
     (∃∗ v : BitVec 64, (Wof a + 4088#64) ↦₆₄ v) ∗ ((Wof a + 512#64) ↦₆₄ Wof a) ∗
     ((Wof a + 1208#64) ↦₆₄ BitVec.ofNat 64 (Lof a)) ∗ ((Wof a + 1408#64) ↦₆₄ a.inp) ∗
-    ((Wof a + 520#64) ↦₆₄ BitVec.ofNat 64 a.b.size)
+    ((Wof a + 520#64) ↦₆₄ BitVec.ofNat 64 a.b.size) ∗ ConLecheX86.F2.Compose.Again0 (Wof a)
+
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 structure PartsF2 [XHost] (code ro : Program) (k0 k1 : Nat) extends
     ConLecheX86.F2.Prove.F9.ClCheckCap.PartsCE code ro k0 k1 where
+  /-- What the junction says of `fr_main`'s whole ghost: `E` of its layout, and where DECL, BLOCK and ORDER lie. -/
+  Q : ∀ a, FrontGhost (M a).I → Prop
+  Q_E : ∀ a q, Q a q → E a q.g0
   fr_post2 : ∀ a (e e' : MachineData), e.regs.r14.toBitVec = Wof a → e.regs.r15.toBitVec = B a →
     e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.inp a.b.size →
     a.pb.size < 2 ^ 64 → SliceOk a.work a.wlen → a.b.size < 2 ^ 64 → a.pb.size < 2 ^ 64 →
     GrantAcc code ro k0 k1 a → frC.res (frx a) e e' → ConLecheX86.Hand.Own.PinCells.PinsAt a →
     frC.post (frx a) e e' ∗ FrF a ⊢
       SupportedIn (RegionCell code ro k0 k1 a)
-          (FrontOutE (M a).I (E a) a.b a.pb (Wof a) (B a) (lo a) e ∗ TierIn a) ∗
+          (ConLecheX86.F2.Compose.FrPost.AreasZero.meet ((ConLecheX86.F2.Entries.FrontOutQ (M a).I (Q a) a.b a.pb (Wof a) (B a) (lo a) e ∗ TierIn a) ∗ anyHeap)
+            (ConLecheX86.F2.Compose.FrPost.AreasZero.AreasZ a ∗ anyHeap)) ∗
         KeepCells a (top a) (B a) ∗ anyHeap
+  /-- The frame around `fr_main` holds the word 0 that an exit for want of room looks at. -/
+  fr_off : ∀ a, FrF a ⊢ ((Wof a + 57741312#64) ↦₆₄ 0#64) ∗ anyHeap
+  /-- This word lies in the work region. -/
+  again_in : ∀ a, ElOK a → 57741320 ≤ Lof a
   /-- The return cell `[top - 8, top)` lies in the work region. -/
   ret_in : ∀ a, BootOK a → ElOK a → SliceOk a.work a.wlen → ∀ j, j < 8 →
     InBlock a.work a.wlen (((top a - 8#64).toNat + j) % 2 ^ 64)
@@ -125,28 +139,9 @@ structure PartsF2 [XHost] (code ro : Program) (k0 k1 : Nat) extends
     e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.work a.wlen →
     ctC.res (ctx a) e e' →
     ctC.post (ctx a) e e' ∗ CtF a ⊢ ConLecheX86.Prove.F9.ClCheckCap.FrontOutT (M a).I (tier a) (TierOk a) (L a).LiveF
-      (fun σ g => ((L a).bnd (Wof a) (B a) σ g).small = 0 ∨ (L a).Tiled σ g)
+      (fun σ g => ConLecheX86.Prove.F9.Decl.Cap16Fold.FoldStart (M a).I (L a) (Wof a) (B a) σ g)
       a.b a.pb (Wof a) (B a) (lo a) e ∗ anyHeap
 
 /-! ## 4. The two walks over `PartsF2`, and the sketch -/
-
-def ParseWalkF2 : Prop :=
-  ∀ [XHost] [HostOf C R] {k : Nat}, XInfixAt ConLecheX86.F2.Entries.tail k → ∀ (k0 k1 : Nat),
-    Code C k0 → Code R k1 → ∀ P : PartsF2 C R k0 k1, ConLecheX86.Prove.F9.ClCheck.ExitsAt →
-    GoalParse C R k0 k1 (fun a => SupportedIn (RegionCell C R k0 k1 a) (JP P.toPartsCE a))
-
-def FoldWalkF2 : Prop :=
-  ∀ [XHost] [HostOf C R] {k : Nat}, XInfixAt ConLecheX86.F2.Entries.tail k → ∀ (k0 k1 : Nat),
-    Code C k0 → Code R k1 → ∀ (P : PartsF2 C R k0 k1) (J : ∀ [XHost], CallArgs → SepProp),
-    (∀ a, J a ⊢ JP P.toPartsCE a) →
-    (∀ a, RO2 C R k0 k1 a ⊢ ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ RO2 C R k0 k1 a) →
-    RdOK ConLecheX86.Prove.F9.PinsC.tblAddr (4 * ConLecheX86.Prove.F9.PinsC.natOpWords.length) →
-    ConLecheX86.Prove.F9.ClCheck.ExitsAt →
-    GoalFold C R k0 k1 (InvOfH C R k0 k1 J)
-
-/-- The junction of Sketch C: `JOfPartsC` of the supplier's parts. -/
-def JC (S : ∀ (k0 k1 : Nat) [XHost] [HostOf C R], Code C k0 → Code R k1 → PartsF2 C R k0 k1) (k0 k1 : Nat) :
-    ∀ [XHost], CallArgs → SepProp :=
-  JOfPartsC (fun hc hr => (S k0 k1 hc hr).toPartsCE)
 
 end ConLecheX86.F2.Compose.C

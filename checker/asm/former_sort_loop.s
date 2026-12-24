@@ -28,7 +28,8 @@ former_sort_loop__pi:
     movl 8(%r15,%rax,4), %ebx
     movl 4(%r15,%rax,4), %esi
     movq %r12, %rdi
-    callq st_mk_fvar
+    xorl %edx, %edx
+    callq ctx_open
     movl %ebx, %edi
     movl %eax, %esi
     xorl %edx, %edx

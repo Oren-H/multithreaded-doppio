@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.Arm
 import ConLecheX86.M4b.Proof.Rerun
 import ConLecheX86.M4b.Proof.Install
@@ -5,7 +6,6 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Gen.OpenIf
-
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Model.Arms
 
 namespace ConLecheX86.F2.Prove.F11.Blk

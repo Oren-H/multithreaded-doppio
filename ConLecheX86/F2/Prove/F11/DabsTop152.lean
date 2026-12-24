@@ -17,6 +17,8 @@ import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.DabsTa152Text
+import ConLecheX86.F2.Prove.F11.DabsGo152Text
 
 open Kraken.X64
 

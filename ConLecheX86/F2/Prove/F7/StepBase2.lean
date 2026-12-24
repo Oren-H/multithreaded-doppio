@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F7.LoopC
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.Hand.Prove.Env.FindInline
 import ConLecheX86.F2.Prove.F7.QuickDefeq
@@ -22,17 +21,14 @@ import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F7.G7eCode
 import ConLecheX86.F2.Prove.F7.Infer.Code
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Model2.U5
-import ConLecheX86.Prove.F7.OffCycle
-import ConLecheX86.F2.Models.Fused
-import ConLecheX86.F2.Prove.F7.WhnfCoreModel
-import ConLecheX86Text.F2
 import ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC
 import ConLecheX86.F2.Prove.F7.FindStable
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -395,10 +391,6 @@ lazy_delta_step__hdiff:
 def code : Program :=
   b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b16c ++
   b16n ++ b17 ++ b18 ++ b19 ++ b20 ++ b21
-
-set_option maxRecDepth 100000 in
-/-- The blocks are the text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lazy_delta_step := by rfl
 
 section Model
 

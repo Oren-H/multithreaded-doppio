@@ -12,7 +12,7 @@ st_gen_fix:
     movq %rax, %r10
     shrq $32, %r10
     andl $2147483647, %r10d
-    movzbl 336(%r14), %ecx
+    movzbl 3704(%r14), %ecx
     shrq %cl, %rax
     andq $-8, %rax
     movq 320(%r14), %rcx
@@ -23,8 +23,13 @@ st_gen_fix__probe:
 st_gen_fix__chk:
     testq %r11, %r11
     je st_gen_fix__miss
+st_gen_fix__next:
+    addl $536870912, %r8d
+    jb st_gen_fix__far
+st_gen_fix__on:
     addq $8, %rax
     andq 328(%r14), %rax
+st_gen_fix__look:
     movq (%rcx,%rax), %r11
     cmpl %r10d, %r11d
     jne st_gen_fix__chk
@@ -42,6 +47,7 @@ st_gen_fix__hit:
     movl %r11d, %eax
     retq
 st_gen_fix__miss:
+    andl $15, %r8d
     movq 344(%r14), %r11
     cmpq 352(%r14), %r11
     jae cl_exhausted
@@ -70,6 +76,29 @@ st_gen_fix__miss:
 st_gen_fix__done:
     movl %r9d, %eax
     retq
+st_gen_fix__far:
+    cmpl $1040, %r8d
+    jae st_gen_fix__on
+    addl $16, %r8d
+    movl %r8d, %eax
+    shrl $4, %eax
+    addq %rdx, %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+    addq %rsi, %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+    movabsq $11400714819323198485, %r11
+    imulq %r11, %rax
+    movzbl 336(%r14), %ecx
+    shrq %cl, %rax
+    andq $-8, %rax
+    movq 320(%r14), %rcx
+    jmp st_gen_fix__look
 .size st_gen_fix, .-st_gen_fix
 .globl st_gen_fix0
 .type st_gen_fix0, @function
@@ -81,7 +110,7 @@ st_gen_fix0:
     movq %rax, %r10
     shrq $32, %r10
     andl $2147483647, %r10d
-    movzbl 336(%r14), %ecx
+    movzbl 3704(%r14), %ecx
     shrq %cl, %rax
     andq $-8, %rax
     movq 320(%r14), %rcx
@@ -92,8 +121,13 @@ st_gen_fix0__probe:
 st_gen_fix0__chk:
     testq %r11, %r11
     je st_gen_fix0__miss
+st_gen_fix0__next:
+    addl $536870912, %r8d
+    jb st_gen_fix0__far
+st_gen_fix0__on:
     addq $8, %rax
     andq 328(%r14), %rax
+st_gen_fix0__look:
     movq (%rcx,%rax), %r11
     cmpl %r10d, %r11d
     jne st_gen_fix0__chk
@@ -107,6 +141,7 @@ st_gen_fix0__hit:
     movl %r11d, %eax
     retq
 st_gen_fix0__miss:
+    andl $15, %r8d
     movq 344(%r14), %r11
     cmpq 352(%r14), %r11
     jae cl_exhausted
@@ -135,4 +170,26 @@ st_gen_fix0__miss:
 st_gen_fix0__done:
     movl %r9d, %eax
     retq
+st_gen_fix0__far:
+    cmpl $1040, %r8d
+    jae st_gen_fix0__on
+    addl $16, %r8d
+    movl %r8d, %eax
+    shrl $4, %eax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+    addq %rsi, %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+    movabsq $11400714819323198485, %r11
+    imulq %r11, %rax
+    movzbl 336(%r14), %ecx
+    shrq %cl, %rax
+    andq $-8, %rax
+    movq 320(%r14), %rcx
+    jmp st_gen_fix0__look
 .size st_gen_fix0, .-st_gen_fix0

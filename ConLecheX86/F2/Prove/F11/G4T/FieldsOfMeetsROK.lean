@@ -21,10 +21,7 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4T.FieldsOfHits
-import ConLecheX86.Prove.F11.G4T.FieldsOfJudge
-import ConLecheX86.Prove.F11.G4T.FieldsOf
-import ConLecheX86.Prove.F11.Nest.EForm
+import ConLecheX86.F2.Prove.F11.G4T.Code.IbClassFieldsOfText
 
 open Kraken.X64
 
@@ -41,27 +38,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T Con
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.G4T.Code.IbClassFieldsOf (code code_eq_text)
-
-/-- **`ib_class_fields_of` meets `fieldsOfC T nd`** on every host that holds its code, at every placement `k`. -/
-theorem ib_class_fields_of_meets_code_rok [XHost] (T : TierI) {k : Nat} (hk : XInfixAt code k) (nd ndN : Nat)
-    (hnd : 96 + ndN ≤ nd)
-    (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hno : (nestOccROK T ndN).Meets 0 (Kraken.Labels.label! "ib_nest_occ"))
-    (hpb : (@ConLecheX86.F2.Prove.F11.G0.piBindersC _ RState T.I).Meets 0 (Kraken.Labels.label! "ib_pi_binders")) :
-    (fieldsOfC T nd).Meets 0 (Kraken.Labels.label! "ib_class_fields_of") := by
-  intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
-  obtain ⟨hal', hdf, _⟩ := hcall
-  exact (cuts T nd x R ra t).runs_label
-    (fun
-      | .entry => r_entry T hk nd (by omega) hal x R ra t
-      | .names j => r_names T hk nd (by omega) x R ra t j
-      | .loop g => r_loop T hk nd (by omega) x R ra t g
-      | .w g w => r_w T hk nd ndN hnd hno x R ra t g w
-      | .hits g h j => r_hits T hk nd (by omega) x R ra t g h j
-      | .judge g h => Judge.r_judge T hk nd (by omega) x R ra t g h
-      | .occ g h => r_occ T hk nd (by omega) hpb x R ra t g h)
-    .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal', hargs, hacc⟩ hmem
 
 /-- **`ib_class_fields_of` meets the `ibEC` form of `fieldsOfC T nd`** (the environment of the image unchanged at the
 return) on every host that holds its code, at every placement `k`. -/

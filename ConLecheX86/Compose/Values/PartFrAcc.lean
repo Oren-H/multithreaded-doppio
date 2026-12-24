@@ -1,4 +1,5 @@
-import ConLecheX86.Prove.F9.ClPartsEL
+import ConLecheX86.Prove.F9.ClCheck
+import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86.Prove.F10.FrMainC
 import ConLecheX86.Compose.Bridge.Room
 
@@ -9,7 +10,6 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs SliceOk)
 open ConLecheX86.Prove.F9.ClCheck (Wof Bof Lof BootOK GrantAcc wr_at wr_from)
-open ConLecheX86.Prove.F9.ClCheck.EL (ElOK lo top)
 open ConLecheX86.Prove.F10.BiInit (BiTabs)
 open ConLecheX86.Prove.F10.Prep (HoistSpec OrderAcc)
 open ConLecheX86.Prove.F1.Apply (IdAcc)

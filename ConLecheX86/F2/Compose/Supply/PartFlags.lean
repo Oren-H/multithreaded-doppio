@@ -16,10 +16,10 @@ namespace ConLecheX86.F2.Compose.Supply.PartFlags
 `biInitT_specF2`'s last conjunct and the liveness from `live_of_flagOf`. -/
 theorem biFlags_of_biInitT {T : ConLecheX86.F2.Prove.F10.BiInit.BiTabs}
     (x : ConLecheX86.F2.Prove.F10.BiInit.Args T) {o : BiOut} {st' : Store}
-    (hwf : x.st.WF) (hbs : x.bs = biStrs) (hws : x.ws.map BitVec.toNat = biSteps)
+    (hctx : x.st.ctx = []) (hwf : x.st.WF) (hbs : x.bs = biStrs) (hws : x.ws.map BitVec.toNat = biSteps)
     (hH : x.H0 = emptyH) (hfl : x.fl0 = [])
     (ho : biInitTF2 x.st = some (o, st')) : ConLecheX86.F2.Prove.F10.FrMain.BiFlags x := by
-  have hspec := ConLecheX86.Link.biInitT_specF2 hwf ho
+  have hspec := ConLecheX86.Link.biInitT_specF2 hctx hwf ho
   intro rN hrun
   have hrun' : runStepsF2 biStrs biSteps ⟨x.st, emptyH, []⟩ = some rN := by
     rw [← hbs, ← hws, ← hH, ← hfl] at *
@@ -75,11 +75,11 @@ theorem argsOK_of_entry {T : ConLecheX86.F2.Prove.F10.BiInit.BiTabs}
     (hst : x.st = Store.empty2 cap) (hH : x.H0 = emptyH) (hfl : x.fl0 = [])
     (hg0 : x.g0 = ⟨ConLecheX86.Link.emptyG, []⟩)
     (hbs : x.bs = biStrs) (hws : x.ws.map BitVec.toNat = biSteps)
-    (himg : StoreImgOK2 x.st x.img) (hvok : T.V.ok x.st x.img x.vi)
+    (himg : StoreImgOK2 x.st x.img) (hflo : x.img.fl = 0) (hvok : T.V.ok x.st x.img x.vi)
     (hhrel : ConLecheX86.Prove.F10.BiInit.HRel x.H0 x.hs)
     (hwsl : x.ws.length < 2 ^ 60) (hbsl : x.bs.length < 2 ^ 60) :
     ConLecheX86.F2.Prove.F10.BiInit.ArgsOK x := by
-  refine ⟨himg, hvok, hhrel, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hwsl, hbsl, ?_⟩
+  refine ⟨himg, hvok, hhrel, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hwsl, hbsl, ?_, by rw [hst]; rfl, hflo⟩
   · rw [hH, hg0]; exact ConLecheX86.Link.rel_empty x.st
   · rw [hfl, hg0]; simp [ConLecheX86.Link.FRel]
   · rw [hst]; exact nameW2_empty

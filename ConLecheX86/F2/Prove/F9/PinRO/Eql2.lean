@@ -5,8 +5,7 @@ open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Link X86WP.Heap X86WP.Mech X86WP.Loop ConLeche
 open ConLecheX86.Prove.Store (ArenaOK2 FieldsOK2 tagOf pack fld)
-open ConLecheX86.Prove.F10.B3 (rd_lp rd_tag rd_fields rd_live node_of_decodeL tag8_eq_iff pack_lo32 pack_hi32
-  decodeL_param_view)
+open ConLecheX86.Prove.F10.B3 (node_of_decodeL pack_lo32 decodeL_param_view)
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.F9.PinEq.RO.Eql
@@ -526,9 +525,5 @@ theorem pin_eql_meets_exh_code {k : Nat} (hk : XInfixAt code k) :
     (exh eqlC).Meets 0 (Kraken.Labels.label! "pin_eql") :=
   fun x R ra t hcall hargs hacc hstk =>
     eqlx_below hk (x.p + 1) x R ra t hcall ⟨hargs, Nat.lt_succ_self _⟩ hacc hstk
-
-theorem pin_eql_meets_exh {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pin_eq k) :
-    (exh eqlC).Meets 0 (Kraken.Labels.label! "pin_eql") :=
-  pin_eql_meets_exh_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.F9.PinEq.RO.Eql

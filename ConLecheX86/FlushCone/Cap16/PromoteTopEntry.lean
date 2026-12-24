@@ -17,7 +17,7 @@ namespace ConLecheX86.Prove.Cap16.Top.Entry
 
 open ConLecheX86.Prove.Cap16
 open ConLecheX86.Prove.Cap16.Top
-open ConLecheX86.Prove.Cap16.TopValue (sat_close_body Spat)
+open ConLecheX86.Prove.Cap16.TopValue (Spat)
 
 variable [XHost]
 

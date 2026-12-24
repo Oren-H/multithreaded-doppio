@@ -80,20 +80,20 @@ theorem kDeclKeep_projLazyAtH (fe : EnvV) (eager : Bool)
   unfold projLazyAtH
   try simp only []
   repeat' (first
-    | kleaf
-    | exact kDeclKeep_of_stateSame (kStateSame_levelsNilQH _)
-    | exact kDeclKeep_of_stateSame (kStateSame_probeU _ _ _ _)
-    | exact kDeclKeep_constValH _ (fun _ _ _ => kDeclKeep_instLevelParamsH _ _ _) _
-    | exact kDeclKeep_of_stateSame (kStateSame_probeConstVal _)
-    | exact kDeclKeep_atLevelsH _ _ _
-    | exact kDeclKeep_partsAtH _ _ _ _ _ _
-    | exact kDeclKeep_peelLamsH _ _
-    | exact kDeclKeep_reduceProjCoreH _ _ _ _
-    | exact kDeclKeep_Red_instRevRange _ _ _ _ _
-    | exact kDeclKeep_xSeenH _
-    | exact kDeclKeep_putUM _ _ _ _ _
-    | refine kDeclKeep_ite ?_ ?_
-    | refine kDeclKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kDeclKeep_ite ?_ ?_
+    | with_reducible kleaf
+    | with_reducible exact kDeclKeep_of_stateSame (kStateSame_levelsNilQH _)
+    | with_reducible exact kDeclKeep_of_stateSame (kStateSame_probeU _ _ _ _)
+    | with_reducible exact kDeclKeep_constValH _ (fun _ _ _ => kDeclKeep_instLevelParamsH _ _ _) _
+    | with_reducible exact kDeclKeep_of_stateSame (kStateSame_probeConstVal _)
+    | with_reducible exact kDeclKeep_atLevelsH _ _ _
+    | with_reducible exact kDeclKeep_partsAtH _ _ _ _ _ _
+    | with_reducible exact kDeclKeep_peelLamsH _ _
+    | with_reducible exact kDeclKeep_reduceProjCoreH _ _ _ _
+    | with_reducible exact kDeclKeep_Red_instRevRange _ _ _ _ _
+    | with_reducible exact kDeclKeep_xSeenH _
+    | with_reducible exact kDeclKeep_putUM _ _ _ _ _
     | split)
 
 /-- `projLazyH`: the model of `proj_lazy` declares nothing. -/
@@ -121,15 +121,16 @@ theorem kDeclKeep_whnfCoreStepP {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eage
   unfold whnfCoreStepP
   try simp only []
   repeat' (first
-    | kleaf
-    | exact hK.whnf _ _
-    | exact hK.whnfCore _ _ _
-    | exact kDeclKeep_projLazyH _ _ _ _ _
-    | exact kDeclKeep_whnfStuckH hK _ _ _ _ _
-    | exact kDeclKeep_whnfAppH hK _ _ _ _ _ _
-    | exact kDeclKeep_reduceProjCoreH _ _ _ _
-    | refine kDeclKeep_ite ?_ ?_
-    | refine kDeclKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kDeclKeep_ite ?_ ?_
+    | with_reducible kleaf
+    | with_reducible exact hK.whnf _ _
+    | with_reducible exact kDeclKeep_of_stateSame (kStateSame_Red_isStuckHead _)
+    | with_reducible exact hK.whnfCore _ _ _
+    | with_reducible exact kDeclKeep_projLazyH _ _ _ _ _
+    | with_reducible exact kDeclKeep_whnfStuckH hK _ _ _ _ _
+    | with_reducible exact kDeclKeep_whnfAppH hK _ _ _ _ _ _
+    | with_reducible exact kDeclKeep_reduceProjCoreH _ _ _ _
     | split)
 
 set_option maxHeartbeats 1000000 in
@@ -145,13 +146,13 @@ theorem kDeclKeep_whnfCoreLoopP {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eage
     unfold whnfCoreLoopP
     try simp only []
     repeat' (first
-      | kleaf
-      | exact kDeclKeep_storeChainFH _ _ _ _ _ _
-      | exact kDeclKeep_of_stateSame (kStateSame_whnfCoreLookupH _ _ _ _)
-      | exact kDeclKeep_whnfCoreStepP hK _ _ _ _ _ _
-      | exact ih _ _
-      | refine kDeclKeep_ite ?_ ?_
-      | refine kDeclKeep_bind ?_ (fun _ => ?_)
+      | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
+      | with_reducible refine kDeclKeep_ite ?_ ?_
+      | with_reducible kleaf
+      | with_reducible exact kDeclKeep_storeChainFH _ _ _ _ _ _
+      | with_reducible exact kDeclKeep_of_stateSame (kStateSame_whnfCoreLookupH _ _ _ _)
+      | with_reducible exact kDeclKeep_whnfCoreStepP hK _ _ _ _ _ _
+      | with_reducible exact ih _ _
       | split)
 
 /-- **The `whnfCore` body with the lazy projection declares nothing**, given the knot one level down. -/

@@ -28,6 +28,7 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Tag2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenSlots
 
 open Kraken.X64
 
@@ -152,7 +153,7 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k) (nd na nc nw ns np nq : Nat)
         rw [hrax1]; exact Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right h1) h2
       have hBr : a.B = s.regs.r15.toBitVec := by rw [h15, hB]
       have hka1 := hka.of_geom hgeo1
-      have hBw : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [← hBr]; exact hka1.1.2.1
+      have hBw : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [← hBr]; exact hka1.1.2.1
       have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x1.hs.length) := by
         rw [h14, hS]; exact hka1.2.2.2.1
       have hH100 : 100 < x1.hs.length :=
@@ -161,7 +162,45 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k) (nd na nc nw ns np nq : Nat)
       rw [show (X86WP.Heap.pointsToWords32 a.B x1.img.us) =
           (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x1.img.us) by rw [hBr],
         show a.S + 8192#64 = s.regs.r14.toBitVec + 8192#64 by rw [h14, hS]]
+      xnormt
+      refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x1.img.us) (by xent) hBw (fun hU => ?_)
+      obtain ⟨rt0, at0⟩ := hU.tag s1.regs.rax.toBitVec hix
+      refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r14.toBitVec + 8192#64) (us := x1.hs) 
+        (by rw [ConLecheX86.F2.Store.Given.words32_store (s.regs.r14.toBitVec + 8192#64) x1.hs]; xent) hHr (fun hH => ?_)
+      xstep 2
+      rotate_left
+      clear rt0 at0
+      xstep 1
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8592#64) 100 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      xstep 2
+      rotate_left
+      clear rh ah
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8268#64) 19 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      xstep 2
+      rotate_left
+      clear rh ah
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8272#64) 20 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      xstep 2
+      rotate_left
+      clear rh ah
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8360#64) 42 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      xstep 2
+      rotate_left
+      clear rh ah
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8572#64) 95 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      xstep 2
+      rotate_left
+      clear rh ah
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8580#64) 97 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      xstep 2
+      rotate_left
+      clear rh ah
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8588#64) 99 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      xstep 2
+      rotate_left
+      clear rh ah
       xrun hk
+      rotate_left 2
       · exact mem_decline T nd a R ra t g s s1 x1 φ1 100 h14 h15 hdf hkept
       · exact mem_decline T nd a R ra t g s s1 x1 φ1 19 h14 h15 hdf hkept
       · exact mem_decline T nd a R ra t g s s1 x1 φ1 20 h14 h15 hdf hkept
@@ -174,7 +213,8 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k) (nd na nc nw ns np nq : Nat)
           hdq a R ra t g s ⟨⟨htsp, hrbx, h14, h15, hdf, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal16, hMsW⟩,
             hrbp, hr13, hr12, hik, hdone, hlv, hdnl, hdn1, hdn2, hrep, hgeo, hka, hext, hφ, hext_pk, hrtk, hroom⟩ hlt
           s1 v1 x1 φ1 w hM1 hrep1 hgeo1 hφ1 hext1_pk hka1 hw hrax1 hix htag h100 h19 h20 h42 h95 h97 h99 af
-      · rename_i htag
+      · xrun hk
+        rename_i htag
         exact mem_sortexit T nd a R ra t g s ⟨⟨htsp, hrbx, h14, h15, hdf, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩,
             hal16, hMsW⟩, hrbp, hr13, hr12, hik, hdone, hlv, hdnl, hdn1, hdn2, hrep, hgeo, hka, hext, hφ, hext_pk, hrtk,
             hroom⟩ hlt s1 v1 x1 φ1 w hM1 hrep1 hgeo1 hφ1 hext1_pk hka1 hw hrax1 hix htag

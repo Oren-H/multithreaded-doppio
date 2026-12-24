@@ -26,10 +26,13 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
+import ConLecheX86.F2.Store.GivenUnits
+import ConLecheX86.Prove.F7.WcR4Aux
 
 open Kraken.X64
 
@@ -136,7 +139,7 @@ noncomputable def proofRest (vE : MajorViewH) : RM MajorViewH := do
   if ← majorIsProofHF2 fe eg k d rules vE.expr then pure vE
   else do
     let major₀ ← k.whnf d vE.expr
-    let major₁ ← litToCtorIfNatHF2 fe major₀
+    let major₁ ← litToCtorIfNatHF2 fe eg major₀
     majorToCtorHF2 fe eg k d c isK rules major₁
 
 /-- The join point after `Nat.succ`'s test. -/
@@ -200,11 +203,11 @@ theorem pr_true {σ σ₁ : RState} {vE : MajorViewH}
 /-- Not a proof: whnf, the literal, the rescue. -/
 theorem pr_false {σ σ₁ σ₂ σ₃ : RState} {vE : MajorViewH} {m₀ m₁ : Handle}
     (h : majorIsProofHF2 fe eg k d rules vE.expr σ = .ok (false, σ₁)) (hw : k.whnf d vE.expr σ₁ = .ok (m₀, σ₂))
-    (hl : litToCtorIfNatHF2 fe m₀ σ₂ = .ok (m₁, σ₃)) :
+    (hl : litToCtorIfNatHF2 fe eg m₀ σ₂ = .ok (m₁, σ₃)) :
     proofRest fe eg k d c isK rules vE σ = majorToCtorHF2 fe eg k d c isK rules m₁ σ₃ := by
   unfold proofRest
   rw [RM.bind_ok h]
-  show (k.whnf d vE.expr >>= fun major₀ => litToCtorIfNatHF2 fe major₀ >>= fun major₁ =>
+  show (k.whnf d vE.expr >>= fun major₀ => litToCtorIfNatHF2 fe eg major₀ >>= fun major₁ =>
     majorToCtorHF2 fe eg k d c isK rules major₁) σ₁ = _
   rw [RM.bind_ok hw, RM.bind_ok hl]
 
@@ -999,7 +1002,7 @@ theorem r_proof {k : Nat} (hk : XInfixAt code k) (n : Nat)
           exact ConLecheX86.F2.Prove.F7.rmC.out_end_of _ hg' h14 h15 hkept (end_any hm' (by xent))))
       case hret =>
         intro s3 m1 σ3 x3 φ3 hm3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
-        have hl : litToCtorIfNatHF2 x.fe m0 σ2 = .ok (m1, σ3) := hm3
+        have hl : litToCtorIfNatHF2 x.fe x.e m0 σ2 = .ok (m1, σ3) := hm3
         have hm1' : m1 < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep3.1.wf2 hres3.2
         simp only [KAt, re, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
         xrun hk
@@ -1140,14 +1143,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hns : NatSuccSlot (C
           obtain ⟨ve, hve⟩ := Option.isSome_iff_exists.1 hlv1
           have he3 : (e : Nat) + 3 ≤ x1.img.us.length := viewE_span hok1 hve
           have hacc1 := hacc.of_geom hgeo1
-          have hBr1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := h15 ▸ RdOK.of_wr hacc1.1.2.1
+          have hBr1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := h15 ▸ hacc1.1.2.1
           have hel0 : s1.regs.rax.toBitVec.toNat < x1.img.us.length := by
             rw [he1]; exact Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (by decide)) he3
           have hel1 : s1.regs.rax.toBitVec.toNat + 1 < x1.img.us.length := by
             rw [he1]; exact Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by decide) _) he3
           rw [← h14, ← h15]
           simp only [KCells, StoreCells2]
-          xrun hk
+          refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x1.img.us) (by xent) hBr1 (fun hU => ?_)
+          obtain ⟨re0, ae0⟩ := hU.tag s1.regs.rax.toBitVec hel0
+          obtain ⟨re1, ae1⟩ := hU.unit s1.regs.rax.toBitVec 4 1 rfl hel1
+          xstep 3
           ·
             rename_i htag5
             rw [he1] at htag5
@@ -1172,7 +1178,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hns : NatSuccSlot (C
           have hfl : (BitVec.setWidth 64 (x1.img.us.getD (s1.regs.rax.toBitVec.toNat + 1) 0#32)).toNat <
               x1.img.us.length := by
             rw [hRC]; exact Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (by decide)) hf3
-          xrun hk
+          clear re0 ae0 re1 ae1
+          obtain ⟨rf0, af0⟩ := hU.tag (BitVec.setWidth 64 (x1.img.us.getD (s1.regs.rax.toBitVec.toNat + 1) 0#32)) hfl
+          xstep 2
           ·
             rename_i htag4
             rw [hRC] at htag4
@@ -1213,6 +1221,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hns : NatSuccSlot (C
           have hNU : x1.img.us.getD ((BitVec.setWidth 64 (x1.img.us.getD (s1.regs.rax.toBitVec.toNat + 1) 0#32)).toNat + 2) 0#32 = BitVec.ofNat 32 cn := by
             rw [hRC]; exact hcnu
           have hcases : l.length ≠ 0 ∨ l.length = 0 := by omega
+          clear rf0 af0
+          obtain ⟨rf3, af3⟩ := hU.unit (BitVec.setWidth 64 (x1.img.us.getD (s1.regs.rax.toBitVec.toNat + 1) 0#32)) 12 3 rfl hf3'
+          obtain ⟨rf2, af2⟩ := hU.unit (BitVec.setWidth 64 (x1.img.us.getD (s1.regs.rax.toBitVec.toNat + 1) 0#32)) 8 2 rfl hf2'
+          obtain ⟨rl2, al2⟩ := hU.unit
+            (BitVec.setWidth 64 (x1.img.us.getD ((BitVec.setWidth 64 (x1.img.us.getD (s1.regs.rax.toBitVec.toNat + 1) 0#32)).toNat + 3) 0#32)) 8 2 rfl hus2'
           xrun hk
           all_goals first
             |

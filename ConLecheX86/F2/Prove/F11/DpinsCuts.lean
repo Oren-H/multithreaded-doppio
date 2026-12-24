@@ -46,7 +46,6 @@ open_if_ns ConLecheX86.Prove.F11.Pins
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Pins
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.Prove.F11.Code.IbTargetPins (code)
 
 /-! ## The model's pieces -/
 

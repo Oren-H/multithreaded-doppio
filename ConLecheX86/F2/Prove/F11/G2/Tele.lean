@@ -2,7 +2,6 @@
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F11.G2.EnvForms
 import ConLecheX86.F2.Prove.F11.Nest.PiChainRun
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.Store.Views
 import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.Prove.Store.GenLemmas
@@ -27,7 +26,6 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
-
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.F11.WalkArena
@@ -78,8 +76,6 @@ ib_check_tele:
     popq %rbp
     popq %rbx
     retq⸩
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_check_tele := by rfl
 
 /-! ## The model's runs -/
 
@@ -289,7 +285,7 @@ macro_rules
   | `(tactic| xdropT $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 theorem wpS_ent' [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -526,7 +522,7 @@ theorem p_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       obtain ⟨hb3, hlen⟩ := live_span hok hvb
       simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
       rw [← h15]
-      have hBw : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := h15 ▸ hka2.1.2.1
+      have hBw : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := h15 ▸ hka2.1.2.1
       xrun hk
       case ht =>
         xend
@@ -599,18 +595,6 @@ theorem tele_meets_code {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   exact (cuts T nd x R ra t).runs_label
     (fun | .entry => p_entry T hk nd hcv hsp x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`ib_check_tele` meets its contract (THE RESULT).** The code the reader reads from the pinned text
-`ib_check_tele.s`, placed anywhere in any host program, meets `teleC T nd` whenever the code at
-`check_constant_val` and `ib_strip_pis_body` meets theirs: for every model state the bytes stand for (`KRep`),
-every SHAPE record at `rdi` and member `i` (its MS entry at `rsi`), the call returns with M4b's
-`checkBlockTele mode fe nP ms` run from that state (`rax` the level of the former's sort, a level that decodes),
-or ends at a give-up. -/
-theorem ib_check_tele_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_check_tele k) (nd : Nat)
-    (hcv : (ccvIC T nd).Meets 0 (Kraken.Labels.label! "check_constant_val"))
-    (hsp : (stripPisBodyIC T nd).Meets 0 (Kraken.Labels.label! "ib_strip_pis_body")) :
-    (teleC T nd).Meets 0 (Kraken.Labels.label! "ib_check_tele") :=
-  tele_meets_code T (code_eq_text ▸ hk) nd hcv hsp
 
 end Proof
 

@@ -38,6 +38,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.Store.WordRd
+import ConLecheX86.F2.Prove.Store.RoRd
 
 open Kraken.X64
 
@@ -51,13 +53,13 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 namespace ConLecheX86.F2.Prove.F11.G4.P0bRRof
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4
 
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
+open ConLecheX86.Prove.F11.G4.P0b
+open ConLecheX86.Prove.F11.G4.P0b
 open ConLecheX86.F2.Prove.F11.G4.P0b ConLecheX86.F2.Prove.F11.G4.P0bCuts
-open ConLecheX86.Prove.F11.G4.P0bCuts hiding CCut CDone CFrame CG CallsRegs Cp1Regs Cp2Regs DomRegs GCut GDone GFrame GG GHit GState HitRegs LamsRegs PvRegs RofRegs callsMeas callsRm ccuts clCode clCode_of clM clMem clR closeLamsGo_eq cpRm domRest domRest_done domRest_step domRest_step' domRest_zero domsGo domsGo_length gMem gSlots gcuts grFromCalls grFromPV grM grTail lamsFold lamsFold_snoc lamsFold_take_succ nF pvF pvRm rP rofRm
-open ConLecheX86.Prove.F11.G4.P0bCuts hiding CCut CDone CFrame CG CallsRegs Cp1Regs Cp2Regs DomRegs GCut GDone GFrame GG GHit GState HitRegs LamsRegs PvRegs RofRegs callsMeas callsRm ccuts clCode clCode_of clM clMem clR closeLamsGo_eq cpRm domRest domRest_done domRest_step domRest_step' domRest_zero domsGo domsGo_length gMem gSlots gcuts grFromCalls grFromPV grM grTail lamsFold lamsFold_snoc lamsFold_take_succ nF pvF pvRm rP rofRm
+open ConLecheX86.Prove.F11.G4.P0bCuts hiding clCode clM clR gSlots grM nF rP
+open ConLecheX86.Prove.F11.G4.P0bCuts hiding clCode clM clR gSlots grM nF rP
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4
-open ConLecheX86.F2.Prove.F11.G4.P0bCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P0bCode (code)
 
 private theorem anLen_of {L r d : Nat} (hd : d = 0) (h : r = L) : L = r - d := by omega
 
@@ -136,7 +138,7 @@ theorem gr_rof {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       ConLecheX86.Prove.F9.pointsToWords32RO s.regs.r12.toBitVec vsN by rw [hr12]]
   have hrdR' : RdOK s.regs.rdx.toBitVec (4 * vsR.length) := hrdx ▸ hrdR
   have hrdN' : RdOK s.regs.r12.toBitVec (4 * vsN.length) := hr12 ▸ hrdN
-  xrun hk
+  xstep 3
   case h.hf =>
     rename_i hne
     have hne' : s.regs.rcx.toBitVec ≠ s.regs.r13.toBitVec := by simpa using hne
@@ -145,12 +147,15 @@ theorem gr_rof {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       · exact h
       · exfalso; apply hne'; apply BitVec.eq_of_toNat_eq; omega
     have hbR : s.regs.rcx.toBitVec.toNat < vsR.length := by omega
-    have hr4 : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = r := by
-      rw [BitVec.toNat_mul, hrcx]; simp only [BitVec.toNat_ofNat]; omega
-    xrun hk
-    case h.hf.h =>
+    refine FixRun.wpS_rdU (RoRd.ro_u32_0 (a := s.regs.rdx.toBitVec) (idx := s.regs.rcx.toBitVec) (vs := vsR) (by xent) hbR)
+      fun hRd => ?_
+    have hRa : RdOK (s.regs.rdx.toBitVec + s.regs.rcx.toBitVec * 4#64) 4 := WordRd.acc_unitR0 hrdR' (by omega)
+    xstep 2
+    clear hRd hRa
+    rotate_left
+    · xrun hk
       rename_i hne2
-      rw [hr4] at hne2
+      rw [hrcx] at hne2
       have hneq : a.a.q.rd.recCls.getD r 0 ≠ g.t := by
         intro hc
         apply (beq_eq_false_iff_ne.1 hne2)
@@ -178,9 +183,9 @@ theorem gr_rof {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         dsimp only
         xsep hm
       case meas => omega
-    case ht.h.h.h =>
+    ·
       rename_i heq
-      rw [hr4] at heq
+      rw [hrcx] at heq
       have hrecr : a.a.q.rd.recCls.getD r 0 = g.t := by
         rw [← getD_toNat hvR r (by omega), heq]; exact hrax
       have hvFl : vsF.length = nF T a := by rw [← hfl, ← hvF, List.length_map]
@@ -281,9 +286,13 @@ theorem gr_rof {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         have hφa1 : φ1 ≤ a.φ := Nat.le_trans hφ1 hφ
         have hM := And.intro hm1 True.intro
         clear hm1
-        xrun hk
+        xstep 2
         rw [if_pos (show 10 < g.lw.length by omega)]
+        refine FixRun.wpS_rdU (RoRd.ro_u32_0 (a := s.regs.r12.toBitVec) (idx := s.regs.rcx.toBitVec) (vs := vsN) (by xent) hbN)
+          fun hNd => ?_
+        have hNa : RdOK (s.regs.r12.toBitVec + s.regs.rcx.toBitVec * 4#64) 4 := WordRd.acc_unitR0 hrdN' (by omega)
         xrun hk
+        clear hNd hNa
         xcallK hct with (@ConLecheX86.F2.Prove.F7.KArgs.mk T.V NuArgs a.S a.B a.fe x1 σ1 φ1 false a.lo a.lim
             ⟨(a.a.cvGs.getD r default).name, a.a.rlvls⟩) (frame := F2)
         case hmem => simp only [ConLecheX86.F2.Prove.F7.KAt]; xent
@@ -291,7 +300,7 @@ theorem gr_rof {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         case h15 => exact (congrArg (·.toBitVec) h15).trans hB
         case hregs =>
           refine ⟨?_, ?_, P2.isSome_decodeN_ext hxa1 (hnames _ hcvm), P2.isSome_decodeLs_ext hxa1 hlvls⟩
-          · exact hnm _ hr4
+          · exact hnm _ hrcx
           · have e : (BitVec.setWidth 64 (BitVec.setWidth 32 (g.lw.getD 0 0#64))).toNat = a.a.rlvls := by
               rw [rtn64_32, BitVec.toNat_setWidth, hlw0]; exact Nat.mod_eq_of_lt hrl32
             exact e
@@ -321,7 +330,13 @@ theorem gr_rof {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           have hM := And.intro hm2 hM
           clear hm2
           first | rw [← hrbx] | skip
+          xstep 3
+          refine FixRun.wpS_rdU (RoRd.ro_hi (a := s.regs.rbx.toBitVec) (ea := s.regs.rbx.toBitVec + 52#64) (ws := a.a.q.gw) (i := 6)
+            (by xent) (RoRd.off_eq _ rfl (by decide)) (by omega)) fun hGd => ?_
+          have hGa : RdOK (s.regs.rbx.toBitVec + 52#64) 4 :=
+            RdOK.within hrdG (by rw [RoRd.off_eq (n := 52) _ rfl (by decide)]; decide)
           xrun hk
+          clear hGd hGa
           xcallKL2 T.cells_noRO han with
             (@ConLecheX86.F2.Prove.F7.KArgs.mk T.V AnA a.S a.B a.fe x2 σ2 φ2 false a.lo a.lim ⟨v2, g.lw.getD 4 0#64, 0, g.pv⟩)
             (X86WP.Heap.pointsToWords32 (g.lw.getD 4 0#64) vsP)
@@ -444,6 +459,7 @@ theorem gr_rof {k : Nat} (hk : XInfixAt code k) (nd : Nat)
                 dsimp only
                 xsep hm
   next =>
+    xrun hk
     have hrn' : r = a.a.cvGs.length := by
       have h1 : s.regs.rcx.toBitVec = s.regs.r13.toBitVec := by
         first

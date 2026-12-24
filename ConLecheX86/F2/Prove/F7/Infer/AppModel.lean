@@ -100,10 +100,6 @@ theorem accOf_push {args : List Handle} {s i : Nat} (hs : s ≤ i) (hi : i < arg
     (accOf args s i).toArray.push args[i] = (accOf args s (i + 1)).toArray := by
   rw [accOf_succ hs hi]; simp
 
-theorem accOf_one {args : List Handle} {i : Nat} (hi : i < args.length) :
-    (accOf args i (i + 1)).toArray = #[args[i]] := by
-  rw [accOf_succ (Nat.le_refl i) hi, accOf_self]; rfl
-
 theorem accOf_length {args : List Handle} {s i : Nat} (hs : s ≤ i) (hi : i ≤ args.length) :
     (accOf args s i).length = i - s := by
   simp [accOf]; omega
@@ -117,10 +113,6 @@ theorem getD_eq {args : List Handle} {i : Nat} (hi : i < args.length) : args.get
 theorem accOf_pushD {args : List Handle} {s i : Nat} (hs : s ≤ i) (hi : i < args.length) :
     (accOf args s i).toArray.push (args.getD i 0) = (accOf args s (i + 1)).toArray := by
   rw [getD_eq hi]; exact accOf_push hs hi
-
-theorem accOf_oneD {args : List Handle} {i : Nat} (hi : i < args.length) :
-    (accOf args i (i + 1)).toArray = #[args.getD i 0] := by
-  rw [getD_eq hi]; exact accOf_one hi
 
 theorem drop_consD {args : List Handle} {i : Nat} (hi : i < args.length) :
     args.drop i = args.getD i 0 :: args.drop (i + 1) := by

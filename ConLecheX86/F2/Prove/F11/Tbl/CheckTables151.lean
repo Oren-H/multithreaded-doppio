@@ -42,15 +42,15 @@ namespace ConLecheX86.F2.Prove.F11.Tbl.CheckTables151
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Tbl
 
 open_if_ns ConLecheX86.F2.Prove.F11.Tbl
-open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.Env.Halves (halves words_halves)
 open ConLecheX86.Prove.F11.Tbl.CheckTablesAux (allM_cons_true allM_nil hlb_run halves_getD tq_split lo_putW and_ne)
 open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesAux
-open ConLecheX86.Prove.F11.Tbl.CheckTablesHdr (live_ent hdrD_of_ent bit8_toNat fld8_lt hi16_toNat fld16_lt hi16_eq_iff hi16_shr liveNm_ext)
+open ConLecheX86.Prove.F11.Tbl.CheckTablesHdr (live_ent hdrD_of_ent bit8_toNat hi16_toNat hi16_eq_iff hi16_shr liveNm_ext)
 open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesHdr
 open ConLecheX86.Prove.F11.Tbl.CheckTables151 (TQes tqes_of Frame W frame7 wpS_ent ro_rd frame_weak any_frame any_absorb flag0 lo32_putW)
-open ConLecheX86.Prove.F11.Tbl.CheckTablesTail81 (exitS_ent81 flag0_81 flag1_81 flag2_81 lo32_put81 u_eq81 sat81w_ge sat81w_inc sat81w_lt)
+open ConLecheX86.Prove.F11.Tbl.CheckTablesTail81 (exitS_ent81 flag2_81 lo32_put81 u_eq81 sat81w_ge sat81w_inc sat81w_lt)
 open ConLecheX86.F2.Prove.F11.Tbl.CheckTablesTail81
 
 variable [XHost] (T : TierI)
@@ -110,7 +110,7 @@ theorem r_body {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     exact hrQ.sub (8 * g.o) _ (by omega)
   have hB' : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
   have hRa : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
-    rw [hB']; exact RdOK.of_wr hka.1.2.1
+    rw [hB']; exact hka.1.2.1
   have hhl : (halves ((a.a.ws.drop g.o).take (tabWords g.t.numFields))).length =
       4 + 2 * ((g.t.numFields + 1) / 2) := by
     rw [ConLecheX86.Prove.Env.Halves.length_halves, htwl]; omega
@@ -307,7 +307,7 @@ theorem r_body {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     have hbv' : (BitVec.setWidth 64 ((halves ((a.a.ws.drop g.o).take (tabWords g.t.numFields))).getD
         ((BitVec.ofNat 64 g.j).toNat + 4) 0#32)).toNat = g.t.bodies[g.j] := by
       rw [BitVec.toNat_setWidth, hj64, hbv]; omega
-    xrun hk
+    xstep 2
     generalize hbw : BitVec.setWidth 64 ((halves ((a.a.ws.drop g.o).take (tabWords g.t.numFields))).getD
         ((BitVec.ofNat 64 g.j).toNat + 4) 0#32) = bw
     have hbwn : bw.toNat = g.t.bodies[g.j] := by rw [← hbw]; exact hbv'
@@ -423,16 +423,5 @@ theorem ct_meets_code {k : Nat} (hk : XInfixAt code k) (nd : Nat)
          | .tab g => r_tab T hk nd es hdr x R ra t hargs hacc hes hhdr hsh g
          | .body g => r_body T hk nd hlp hcr hhlb hef het es hdr x R ra t hargs hacc hal hes hhdr hsh g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_check_tables_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_check_tables k) (nd : Nat)
-    (hlp : (allLPK T nd).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
-    (hcr : (constsResolveK T nd).Meets 0 (Kraken.Labels.label! "consts_resolve"))
-    (hhl : (F2.Prove.F5.HasLooseBVar.hlbInKV T.V nd).Meets 0
-      (Kraken.Labels.label! "has_loose_bvar_in"))
-    (hef : (envFindK T nd).Meets 0 (Kraken.Labels.label! "env_find"))
-    (het : (envFindTableK T nd).Meets 0 (Kraken.Labels.label! "env_find_table")) :
-    (checkTablesC T nd).Meets 0 (Kraken.Labels.label! "ib_check_tables") :=
-  ct_meets_code T (code_eq_text ▸ hk) nd hlp hcr hhl hef het
 
 end ConLecheX86.F2.Prove.F11.Tbl.CheckTables151

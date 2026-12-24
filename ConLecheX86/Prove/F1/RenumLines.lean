@@ -46,6 +46,19 @@ theorem streamR_cons (app : Applier) (x : PState × RenMap) (l : List UInt8) (ls
         | .ok x' => linesR app x' ls
         | .error e => .error e) := rfl
 
+theorem linesR_append (app : Applier) (x : PState × RenMap) (ls₁ ls₂ : List (List UInt8)) :
+    linesR app x (ls₁ ++ ls₂) =
+      (match linesR app x ls₁ with
+        | .ok x' => linesR app x' ls₂
+        | .error e => .error e) := by
+  induction ls₁ generalizing x with
+  | nil => rfl
+  | cons l ls ih =>
+    rw [List.cons_append, linesR_cons, linesR_cons]
+    cases lineStepR app x l with
+    | ok x' => exact ih x'
+    | error e => rfl
+
 /-! ## A stream without gaps -/
 
 /-! ## The folds are the reader's parse -/

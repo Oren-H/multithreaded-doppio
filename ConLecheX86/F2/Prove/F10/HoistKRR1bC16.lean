@@ -356,7 +356,7 @@ theorem r_h1MemK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
   have hlg10 : 10 ≤ g.lg := hgeo.1.1
   have hlg31 : g.lg ≤ 31 := hgeo.1.2.1
   have hpow31 : 2 ^ g.lg ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hlg31
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hDw : WrOK x.d.db (8 * x.d.dw.length) := hda.2.1
   have hKw : WrOK x.d.bb (8 * x.d.bw.length) := hda.2.2
   have hnc := hds.nle
@@ -365,12 +365,27 @@ theorem r_h1MemK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
   have hb32 := hds.bcap32
   have hdl := hds.dlen
   have hbl := hds.blen
+  have hcap : x.img.us.length ≤ 2 ^ 32 := by rw [hok.arena.len]; exact hok.wf2.cap_le
   simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
   have a0 := r1b_addr0K _ _ q hrbp (by omega)
   have a8 := r1b_addrK _ _ q 8 hrbp (by omega)
   have a20 := r1b_addrK _ _ q 20 hrbp (by omega)
   have hRb : WrOK s.regs.rbp.toBitVec (8 * x.d.bw.length - 8 * q) := hKw.within (by rw [a0]; omega)
-  xrunH hk
+  have E0 := fun (_ : Unit) => (⟨⟨hsp, h14, h15, hdf, hmc, hm6, hmn, hn28, ht30⟩, ⟨hp, h12, hxs, hnm, hnml, hb18, h13,
+      hrbp, hqt⟩, ⟨hr8, hfl, hf0, hf1, hf2, hf3, hf4, hf32, hf6⟩, ⟨hf7, hf9, hf5, hf10, hf11, hf12, hf13, hf14, hf15⟩,
+      ⟨hf16, hf78, hf7', hlg10, hlg31, hpow31, hBw, hDw, hKw⟩, ⟨hnc, hc58, htb, hb32, hdl, hbl, a0, a8, a20⟩, ⟨hRb,
+      hcap⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _) ∧ (_ ∧ _))
+  clear hsp h14 h15 hdf hmc hm6 hmn hn28 ht30 hp h12 hxs hnm hnml hb18 h13 hrbp hqt hr8 hfl hf0 hf1 hf2 hf3 hf4 hf32
+    hf6 hf7 hf9 hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf16 hf78 hf7' hlg10 hlg31 hpow31 hBw hDw hKw hnc hc58 htb hb32 hdl
+    hbl a0 a8 a20 hRb hcap
+  xrun hk
+  all_goals obtain ⟨⟨hsp, h14, h15, hdf, hmc, hm6, hmn, hn28, ht30⟩, ⟨hp, h12, hxs, hnm, hnml, hb18, h13, hrbp, hqt⟩,
+              ⟨hr8, hfl, hf0, hf1, hf2, hf3, hf4, hf32, hf6⟩, ⟨hf7, hf9, hf5, hf10, hf11, hf12, hf13, hf14, hf15⟩,
+              ⟨hf16, hf78, hf7', hlg10, hlg31, hpow31, hBw, hDw, hKw⟩, ⟨hnc, hc58, htb, hb32, hdl, hbl, a0, a8, a20⟩,
+              ⟨hRb, hcap⟩⟩ := E0 ()
   · xend; exact hoist_endK (Or.inr (Or.inr rfl)) h14 h15 hdf hkept (by hgive_mem hm)
   · rename_i hz h4
     have h4' : 4 ≤ s.regs.r8.toBitVec.toNat := by
@@ -387,7 +402,21 @@ theorem r_h1MemK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
     rw [hxs] at hxm
     obtain ⟨hn3, hfl⟩ := hneeds.flags _ hxm blk[nm.length].cv.name
       (show _ ∈ blk.map (·.cv.name) from List.mem_map.mpr ⟨_, List.getElem_mem hlt, rfl⟩)
-    xrunH hk
+    have E1 := fun (_ : Unit) => (⟨⟨hsp, h14, h15, hdf, hmc, hm6, hmn, hn28, ht30⟩, ⟨hp, h12, hxs, hnm, hnml, hb18,
+        h13, hrbp, hf0⟩, ⟨hf1, hf2, hf3, hf4, hf32, hf6, hf7, hf9, hf5⟩, ⟨hf10, hf11, hf12, hf13, hf14, hf15, hf16,
+        hf78, hf7'⟩, ⟨hlg10, hlg31, hpow31, hBw, hDw, hKw, hnc, hc58, hdl⟩, ⟨a20, hz, h4, hr13, hz2, hW, hname, j8,
+        hn3⟩, ⟨hfl, hcap⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _) ∧ (_ ∧ _))
+    clear hsp h14 h15 hdf hmc hm6 hmn hn28 ht30 hp h12 hxs hnm hnml hb18 h13 hrbp hf0 hf1 hf2 hf3 hf4 hf32 hf6 hf7 hf9
+      hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf16 hf78 hf7' hlg10 hlg31 hpow31 hBw hDw hKw hnc hc58 hdl a20 hz h4 hr13 hz2
+      hW hname j8 hn3 hfl hcap
+    xstep 1
+    all_goals obtain ⟨⟨hsp, h14, h15, hdf, hmc, hm6, hmn, hn28, ht30⟩, ⟨hp, h12, hxs, hnm, hnml, hb18, h13, hrbp,
+                hf0⟩, ⟨hf1, hf2, hf3, hf4, hf32, hf6, hf7, hf9, hf5⟩, ⟨hf10, hf11, hf12, hf13, hf14, hf15, hf16, hf78,
+                hf7'⟩, ⟨hlg10, hlg31, hpow31, hBw, hDw, hKw, hnc, hc58, hdl⟩, ⟨a20, hz, h4, hr13, hz2, hW, hname, j8,
+                hn3⟩, ⟨hfl, hcap⟩⟩ := E1 ()
     simp only [a8, j8]
     have hrdx : BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.bw.getD (q + 1) 0#64)) =
         BitVec.ofNat 64 blk[nm.length].cv.name := by
@@ -413,7 +442,23 @@ theorem r_h1MemK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
     have hfg' : ∀ j < 15, (nflag x.img.us n = 8 + j ↔ findN? x.st (opName j) = some n) := hfl
     clear hn3 hfl
     have hp32 : s.regs.rbx.toBitVec.toNat + 1 < 2 ^ 32 := by omega
-    xrunH hk
+    have E2 := fun (_ : Unit) => (⟨⟨hsp, h14, h15, hdf, hmc, hm6, hmn, hn28, ht30⟩, ⟨hp, h12, hxs, hnm, hnml, hb18,
+        h13, hrbp, hqt⟩, ⟨hr8, hfl, hf0, hf1, hf2, hf3, hf4, hf32, hf6⟩, ⟨hf7, hf9, hf5, hf10, hf11, hf12, hf13, hf14,
+        hf15⟩, ⟨hf16, hf78, hf7', hlg10, hlg31, hpow31, hDw, hKw, hnc⟩, ⟨hc58, htb, hb32, hdl, hbl, a0, a8, a20, hRb⟩,
+        ⟨hz, h4, h4', hr13, hz2, hW, j8, hrdx, hnmD⟩, ⟨hname, hnm', hN, i2, i2', hF32, j1, j2, hp32⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hsp h14 h15 hdf hmc hm6 hmn hn28 ht30 hp h12 hxs hnm hnml hb18 h13 hrbp hqt hr8 hfl hf0 hf1 hf2 hf3 hf4 hf32
+      hf6 hf7 hf9 hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf16 hf78 hf7' hlg10 hlg31 hpow31 hDw hKw hnc hc58 htb hb32 hdl
+      hbl a0 a8 a20 hRb hz h4 h4' hr13 hz2 hW j8 hrdx hnmD hname hnm' hN i2 i2' hF32 j1 j2 hp32
+    xstep 5
+    all_goals obtain ⟨⟨hsp, h14, h15, hdf, hmc, hm6, hmn, hn28, ht30⟩, ⟨hp, h12, hxs, hnm, hnml, hb18, h13, hrbp,
+                hqt⟩, ⟨hr8, hfl, hf0, hf1, hf2, hf3, hf4, hf32, hf6⟩, ⟨hf7, hf9, hf5, hf10, hf11, hf12, hf13, hf14,
+                hf15⟩, ⟨hf16, hf78, hf7', hlg10, hlg31, hpow31, hDw, hKw, hnc⟩, ⟨hc58, htb, hb32, hdl, hbl, a0, a8,
+                a20, hRb⟩, ⟨hz, h4, h4', hr13, hz2, hW, j8, hrdx, hnmD⟩, ⟨hname, hnm', hN, i2, i2', hF32, j1, j2,
+                hp32⟩⟩ := E2 ()
+    rotate_left
     ·
       rename_i hja
       simp only [i2, i2', hnmT, j1, j2, Nat.reduceMul, Nat.reduceDiv, r1b_flag0K, r1b_flagK] at hja ⊢
@@ -430,7 +475,7 @@ theorem r_h1MemK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
         rw [hfp _ (by omega), r1b_fp_cellK hfgF]
       xrunH hk
       ·
-        rename_i hzz _ _ _ _ _ _
+        rename_i hzz _ _ _ _ _ _ _
         simp only [hi8, hi8', j264] at hzz
         have hz0 : im.fw.getD (33 + (nflag x.img.us n - 8)) 0#64 ≠ 0#64 := by simpa using hzz
         have hsome := r1b_enc_neK (fun h => hz0 (hcell.trans h))
@@ -439,13 +484,13 @@ theorem r_h1MemK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
         · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hrd, hwr, ⟨hok, hds, hneeds, hmc, hcells⟩, ⟨hsa, hda, hoa, hha⟩,
             hm6, hmn, hn28, ht30⟩, hfixC, hgeo, hlen⟩, hz1, hp, h12, ⟨nP, hxs⟩, hnm, hlt, hb18, hnmD.symm,
             hnm32, h13, h4', ⟨q, hrbp, hqt, hr8, hmems0⟩, hix, r1b_fpAt_snoc_keepK hfp (fun j _ => Or.inl hsome), hops,
-            rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
+            rfl, rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
         · simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
           xnormt
           xsep hm
         · omega
       ·
-        rename_i hzz _ _ _ _ _ _
+        rename_i hzz _ _ _ _ _ _ _
         simp only [hi8, hi8', j264] at hzz ⊢
         have hnone := r1b_enc_zeroK (r1b_ixF_ltK (by omega)) (hcell.symm.trans hzz)
         rw [r1b_getD_set_ne'K (by omega : 33 + (nflag x.img.us n - 8) ≠ 7), hf7', r1b_shamtK _ hlg10 hlg31,
@@ -460,21 +505,22 @@ theorem r_h1MemK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
             hp, h12, ⟨nP, hxs⟩, hnm, hlt, hb18, hnmD.symm, hnm32, h13, h4', ⟨q, hrbp, hqt, hr8, hmems0⟩,
             r1b_ixAt_fwK hix (r1b_getD_set_neK (by omega)) rfl,
             r1b_fpAt_snoc_setK hfp hfw79 (by omega) hfgF hnone huniq (r1b_incK _ (by omega)),
-            r1b_opsAt_fwK hops (fun i hi => r1b_getD_set_neK (by omega)), rfl, rfl, Nat.two_pow_pos _,
+            r1b_opsAt_fwK hops (fun i hi => r1b_getD_set_neK (by omega)), rfl, rfl, rfl, Nat.two_pow_pos _,
             fun e he => absurd he (Nat.not_lt_zero _)⟩
         · simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
           xnormt
           xsep hm
         · omega
     ·
-      rename_i hja _ _ _ _ _ _
+      xrunH hk
+      rename_i hja _ _ _ _ _ _ _
       simp only [i2, i2', hnmT, j1, j2, Nat.reduceMul, Nat.reduceDiv, r1b_flag0K, r1b_flagK] at hja
       have hout := r1b_ja_tK _ hF32 hja
       rw [hf7', r1b_shamtK _ hlg10 hlg31, r1b_homeK _ _ (by omega)]
       xcut (.n2Probe g im blk nm n 0)
       · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hrd, hwr, ⟨hok, hds, hneeds, hmc, hcells⟩, ⟨hsa, hda, hoa, hha⟩,
           hm6, hmn, hn28, ht30⟩, hfixC, hgeo, hlen⟩, hz1, hp, h12, ⟨nP, hxs⟩, hnm, hlt, hb18, hnmD.symm, hnm32,
-          h13, h4', ⟨q, hrbp, hqt, hr8, hmems0⟩, hix, ?_, hops, rfl, rfl, Nat.two_pow_pos _,
+          h13, h4', ⟨q, hrbp, hqt, hr8, hmems0⟩, hix, ?_, hops, rfl, rfl, rfl, Nat.two_pow_pos _,
           fun e he => absurd he (Nat.not_lt_zero _)⟩
         exact r1b_fpAt_snoc_keepK hfp (fun j hj => Or.inr (fun h => hout (by have := (hfg' j hj).2 h; omega)))
       · simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]

@@ -177,7 +177,9 @@ theorem instLPGoTF2_lits {ks us : List Handle} : ∀ (h : Handle) (s : ILPS) (r 
       split at hdesc
       · cases hdesc
       · rename_i ty' s₁ h1
-        exact (henter ty ht s ty' s₁ h1).trans (internF2_lits2 hdesc)
+        split at hdesc
+        · exact (henter ty ht s ty' s₁ h1).trans (internF2_lits2 hdesc)
+        · cases hdesc
     · cases hrun
   | app f a =>
     simp only [hh, hv] at hrun

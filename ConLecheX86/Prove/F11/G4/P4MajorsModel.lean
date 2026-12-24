@@ -1,3 +1,4 @@
+-- Follows con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE) in part.
 import ConLecheX86.Prove.F11.G4T.MajorOfModel
 import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.Prove.F11.G4.P4Spec

@@ -131,7 +131,7 @@ theorem installQuotWholeGapM_holds (L2 : Lim2) (M : LMap) : InstallQuotWholeGapM
       rw [← hib]
       rfl
   subst hσ'
-  obtain ⟨⟨hok0, hT0, hE0, hH0, hK0⟩, hacc0, hphi, hhs, hz0⟩ := hP
+  obtain ⟨⟨hok0, hT0, hE0, hH0, hK0⟩, hacc0, hphi, hhs, hz0, hc0⟩ := hP
   obtain ⟨hw1, hG, ciF2, hci⟩ : st1.WF ∧ ConLecheX86.Link.Kept.Grows σ.rs.store st1 ∧ ∃ ci, st1.decCI c = some ci := by
     have hq' := hq
     simp only [quotAtHF2, ConLecheX86.Link.obind_eq_some] at hq'
@@ -184,12 +184,13 @@ theorem installQuotWholeGapM_holds (L2 : Lim2) (M : LMap) : InstallQuotWholeGapM
   have hlen2 : img2.us.length = g.w.img.us.length := by
     rw [himg2]; exact (F2.Prove.Env.setNW_length _ _ _).trans hgr.len
   refine ⟨⟨⟨hok2, hT2, hE2, hH2, hK2⟩, ?_, hphi, hhs,
-    ConLecheX86.Prove.Store.TabsZeroOK2.of_geom hz0 (by rw [himg2]; exact hgr.tabs) hgeo.2.1 hgeo.2.2⟩, ?_⟩
+    ConLecheX86.Prove.Store.TabsZeroOK2.of_geom hz0 (by rw [himg2]; exact hgr.tabs) hgeo.2.1 hgeo.2.2,
+    ((hG.ext.trans (iq_ext_instStep st1 σ.env σ.wk c)).ctx).trans hc0⟩, ?_⟩
   ·
     intro hAcc
     obtain ⟨hsa, _hta, hea, hka⟩ := hacc0 hAcc
     refine ⟨?_, hTa, ?_, hka⟩
-    · exact StoreAcc2.of_geom hsa hlen2 (by rw [himg2]; exact hgr.tabs)
+    · exact StoreAcc2.of_geom hsa hlen2 (by rw [himg2]; exact hgr.tabs) (by rw [himg2]; exact hgr.keep)
     · exact EnvAcc.of_geom hea ⟨heb, hlen, hob, congrArg List.length hows, hmb, congrArg List.length hmws, hrb,
         congrArg List.length hrws⟩
   ·
@@ -198,7 +199,7 @@ theorem installQuotWholeGapM_holds (L2 : Lim2) (M : LMap) : InstallQuotWholeGapM
       ?_, ?_, List.prefix_append _ _, hgeo,
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩, hlen2, rfl, rfl, ?_,
       hog,
-      by rw [himg2]; exact hgr.tabs, ?_, ?_⟩
+      by rw [himg2]; exact ⟨hgr.tabs, hgr.keep⟩, ?_, ?_⟩
     · show σ.env.consts.toList <+: (σ.env.consts.push c).toList
       rw [Array.toList_push]
       exact List.prefix_append _ _

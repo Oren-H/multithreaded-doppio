@@ -581,7 +581,7 @@ theorem r_app80 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Nest.PosFileCo
       have hi2 : @LT.lt Nat _ (v1.2 + 2) x2.img.us.length := by omega
       have hha : x.B + BitVec.ofNat 64 (4 * v1.2) = s.regs.r15.toBitVec + fw'.getD 6 0#64 * 4#64 := by
         rw [← h15]; exact ix4_addr80 _ _ _ hb6
-      have hBr : RdOK x.B (4 * x2.img.us.length) := RdOK.of_wr hacc2.1.2.1
+      have hBr : RdOK x.B (4 * x2.img.us.length) := hacc2.1.2.1
       have hrdB : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact hBr
       have hrd0 : RdOK (s.regs.r15.toBitVec + fw'.getD 6 0#64 * 4#64) 4 := by
         rw [← hha]; exact hBr.sub _ _ (by omega)

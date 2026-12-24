@@ -90,7 +90,7 @@ theorem encodeLs_spec {st st' : Store} {us : List Level} {h : Handle} (hwf : st.
   obtain ⟨w2, x2, d2⟩ := internLs_spec w1 d1 h2
   exact ⟨w2, x1.trans x2, d2⟩
 
-theorem encodeE_spec {st st' : Store} {e : Expr} {h : Handle} (hwf : st.WF)
+theorem encodeE_spec {st st' : Store} {e : Expr} {h : Handle} (hctx : st.ctx = []) (hwf : st.WF)
     (he : st.encodeE e = some (h, st')) :
     st'.WF ∧ Ext st st' ∧ st'.decodeE h = some e := by
   induction e generalizing st st' h with
@@ -98,8 +98,8 @@ theorem encodeE_spec {st st' : Store} {e : Expr} {h : Handle} (hwf : st.WF)
   | fvar idx ty ih =>
     rw [encodeE] at he; simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at he
     obtain ⟨⟨ht, st1⟩, h1, h2⟩ := he
-    obtain ⟨w1, x1, d1⟩ := ih hwf h1
-    obtain ⟨w2, x2, d2⟩ := mkFVar_spec w1 d1 h2
+    obtain ⟨w1, x1, d1⟩ := ih hctx hwf h1
+    obtain ⟨w2, x2, d2⟩ := mkFVar_spec (x1.ctx.trans hctx) w1 d1 h2
     exact ⟨w2, x1.trans x2, d2⟩
   | sort u =>
     rw [encodeE] at he; simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at he
@@ -117,30 +117,30 @@ theorem encodeE_spec {st st' : Store} {e : Expr} {h : Handle} (hwf : st.WF)
   | app f a ihf iha =>
     rw [encodeE] at he; simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at he
     obtain ⟨⟨hf, st1⟩, h1, ⟨ha, st2⟩, h2, h3⟩ := he
-    obtain ⟨w1, x1, d1⟩ := ihf hwf h1
-    obtain ⟨w2, x2, d2⟩ := iha w1 h2
+    obtain ⟨w1, x1, d1⟩ := ihf hctx hwf h1
+    obtain ⟨w2, x2, d2⟩ := iha (x1.ctx.trans hctx) w1 h2
     obtain ⟨w3, x3, d3⟩ := mkApp_spec w2 (decodeE_ext x2 d1) d2 h3
     exact ⟨w3, (x1.trans x2).trans x3, d3⟩
   | lam t b iht ihb =>
     rw [encodeE] at he; simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at he
     obtain ⟨⟨ht, st1⟩, h1, ⟨hb, st2⟩, h2, h3⟩ := he
-    obtain ⟨w1, x1, d1⟩ := iht hwf h1
-    obtain ⟨w2, x2, d2⟩ := ihb w1 h2
+    obtain ⟨w1, x1, d1⟩ := iht hctx hwf h1
+    obtain ⟨w2, x2, d2⟩ := ihb (x1.ctx.trans hctx) w1 h2
     obtain ⟨w3, x3, d3⟩ := mkLam_spec w2 (decodeE_ext x2 d1) d2 h3
     exact ⟨w3, (x1.trans x2).trans x3, d3⟩
   | forallE t b iht ihb =>
     rw [encodeE] at he; simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at he
     obtain ⟨⟨ht, st1⟩, h1, ⟨hb, st2⟩, h2, h3⟩ := he
-    obtain ⟨w1, x1, d1⟩ := iht hwf h1
-    obtain ⟨w2, x2, d2⟩ := ihb w1 h2
+    obtain ⟨w1, x1, d1⟩ := iht hctx hwf h1
+    obtain ⟨w2, x2, d2⟩ := ihb (x1.ctx.trans hctx) w1 h2
     obtain ⟨w3, x3, d3⟩ := mkForallE_spec w2 (decodeE_ext x2 d1) d2 h3
     exact ⟨w3, (x1.trans x2).trans x3, d3⟩
   | letE t v b iht ihv ihb =>
     rw [encodeE] at he; simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at he
     obtain ⟨⟨ht, st1⟩, h1, ⟨hv, st2⟩, h2, ⟨hb, st3⟩, h3, h4⟩ := he
-    obtain ⟨w1, x1, d1⟩ := iht hwf h1
-    obtain ⟨w2, x2, d2⟩ := ihv w1 h2
-    obtain ⟨w3, x3, d3⟩ := ihb w2 h3
+    obtain ⟨w1, x1, d1⟩ := iht hctx hwf h1
+    obtain ⟨w2, x2, d2⟩ := ihv (x1.ctx.trans hctx) w1 h2
+    obtain ⟨w3, x3, d3⟩ := ihb (x2.ctx.trans (x1.ctx.trans hctx)) w2 h3
     obtain ⟨w4, x4, d4⟩ :=
       mkLetE_spec w3 (decodeE_ext x3 (decodeE_ext x2 d1)) (decodeE_ext x3 d2) d3 h4
     exact ⟨w4, ((x1.trans x2).trans x3).trans x4, d4⟩
@@ -163,7 +163,7 @@ theorem encodeE_spec {st st' : Store} {e : Expr} {h : Handle} (hwf : st.WF)
     rw [encodeE] at he; simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at he
     obtain ⟨⟨hs, st1⟩, h1, ⟨he', st2⟩, h2, h3⟩ := he
     obtain ⟨w1, x1, d1⟩ := encodeN_spec hwf h1
-    obtain ⟨w2, x2, d2⟩ := ih w1 h2
+    obtain ⟨w2, x2, d2⟩ := ih (x1.ctx.trans hctx) w1 h2
     obtain ⟨w3, x3, d3⟩ := mkProj_spec w2 (decodeN_ext x2 d1) d2 h3
     exact ⟨w3, (x1.trans x2).trans x3, d3⟩
 

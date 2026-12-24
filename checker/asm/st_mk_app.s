@@ -14,7 +14,7 @@ st_mk_app:
     cmpq %r9, 4(%r15,%rcx,4)
     je st_mk_app__nbeh
 st_mk_app__ntab:
-    movabsq $11400714819323198485, %rax
+    movabsq $21474836484, %rax
     imulq %r9, %rax
     mulq 2320(%r14)
     movq 128(%r14), %r8
@@ -24,15 +24,28 @@ st_mk_app__probe:
     je st_mk_app__miss
     cmpq %r9, 4(%r15,%rax,4)
     je st_mk_app__hit
-st_mk_app__step:
     addq $1, %rdx
     andq 2304(%r14), %rdx
     movl (%r8,%rdx,4), %eax
-st_mk_app__pe:
     testl %eax, %eax
     je st_mk_app__miss
     cmpq %r9, 4(%r15,%rax,4)
-    jne st_mk_app__step
+    je st_mk_app__hit
+    addq $1, %rdx
+    andq 2304(%r14), %rdx
+    movl (%r8,%rdx,4), %eax
+    testl %eax, %eax
+    je st_mk_app__miss
+    cmpq %r9, 4(%r15,%rax,4)
+    je st_mk_app__hit
+    addq $1, %rdx
+    andq 2304(%r14), %rdx
+    movl (%r8,%rdx,4), %eax
+    testl %eax, %eax
+    je st_mk_app__miss
+    cmpq %r9, 4(%r15,%rax,4)
+    je st_mk_app__hit
+    jmp st_app_far
 st_mk_app__hit:
     retq
 st_mk_app__miss:
@@ -76,21 +89,38 @@ st_mk_app__nbeho:
     cmpl $1, %eax
     ja st_mk_app__ntab
     jmp st_mk_app__nbehk
+    movabsq $0, %rax
+    movabsq $0, %rax
+    xorl %eax, %eax
+    xorl %eax, %eax
 .size st_mk_app, .-st_mk_app
 .globl st_mk_app_swk
 .type st_mk_app_swk, @function
 st_mk_app_swk:
     testl %eax, %eax
     je st_mk_app_swk__miss
-st_mk_app_swk__step:
     addq $1, %rdx
     andq 2304(%r14), %rdx
     movl (%r8,%rdx,4), %eax
     cmpq %r9, 4(%r15,%rax,4)
     je st_mk_app_swk__hit
-st_mk_app_swk__pe:
     testl %eax, %eax
-    jne st_mk_app_swk__step
+    je st_mk_app_swk__miss
+    addq $1, %rdx
+    andq 2304(%r14), %rdx
+    movl (%r8,%rdx,4), %eax
+    cmpq %r9, 4(%r15,%rax,4)
+    je st_mk_app_swk__hit
+    testl %eax, %eax
+    je st_mk_app_swk__miss
+    addq $1, %rdx
+    andq 2304(%r14), %rdx
+    movl (%r8,%rdx,4), %eax
+    cmpq %r9, 4(%r15,%rax,4)
+    je st_mk_app_swk__hit
+    testl %eax, %eax
+    je st_mk_app_swk__miss
+    jmp st_app_far
 st_mk_app_swk__miss:
     movl %r9d, %esi
     movq %r9, %rdi
@@ -121,6 +151,8 @@ st_mk_app_swk__miss:
     movq %r9, 4(%r15,%rax,4)
 st_mk_app_swk__hit:
     retq
+    movabsq $0, %rax
+    xorl %eax, %eax
 .size st_mk_app_swk, .-st_mk_app_swk
 .globl st_mk_app_new
 .type st_mk_app_new, @function

@@ -3,11 +3,8 @@ import ConLecheX86.Prove.F11.G2.EnvForms
 import ConLecheX86.Prove.F11.LeafCall
 import ConLecheX86.Prove.F11.StreamRecs
 import ConLecheX86.Prove.F11.Nest.EForm
-import ConLecheX86.Prove.F11.StreamForm
 import ConLecheX86.Compose.Bridge.B17
-import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.Prove.F11.G0.Strip
-import ConLecheX86Text.F11G2_1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
@@ -194,14 +191,7 @@ theorem am_pure_inv {α : Type} {a v : α} {s s' : σ} (h : (Pure.pure a : AM σ
   cases h'; exact ⟨rfl, rfl⟩
 
 omit I in
-theorem am_pure_eq {α : Type} (a : α) (s : σ) : (Pure.pure a : AM σ α) s = .ok (a, s) := rfl
-
-omit I in
 theorem am_unwrap {α : Type} (a : α) (e : CheckError) (s : σ) : (unwrapOr (some a) e : AM σ α) s = .ok (a, s) := rfl
-
-omit I in
-theorem am_fail_ne {α : Type} {e : CheckError} {s s' : σ} {v : α} : ¬ ((fail e : AM σ α) s = .ok (v, s')) := by
-  intro h; cases h
 
 theorem viewApp_eq {s : σ} {e f a : Handle} (hv : (I.store s).viewE? e = some (.app f a)) :
     viewApp e s = .ok (some (f, a), s) := by
@@ -354,7 +344,7 @@ macro_rules
   | `(tactic| xdropS $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 theorem zx (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = (BitVec.setWidth 32 w).toNat := by

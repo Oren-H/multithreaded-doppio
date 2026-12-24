@@ -205,7 +205,7 @@ theorem small_args {x : PArgs} {A : BitVec 64} {cv : CValH} {t : MachineData} (h
 
 theorem small_acc {x : PArgs} {A : BitVec 64} {cv : CValH} {t : MachineData} (h : PAcc x)
     (hsa : StackArea x.lo t.regs.rsp.toBitVec) : litShapeSC.acc (smallOf x A cv) t :=
-  ⟨RdOK.of_wr h.1.2.1, (RdOK.of_wr h.1.1).sub 56 8 (by omega), h.2.2, hsa⟩
+  ⟨h.1.2.1, (RdOK.of_wr h.1.1).sub 56 8 (by omega), h.2.2, hsa⟩
 
 /-- **`litShapeRC` from the contract on the cells the code reads.** -/
 theorem litShapeRC_of_small (htie : SlotsTie) {e : Int64} (h : litShapeSC.Meets 0 e) :

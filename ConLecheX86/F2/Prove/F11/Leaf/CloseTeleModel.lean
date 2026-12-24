@@ -33,10 +33,6 @@ theorem piAll_snoc (pre : List Handle) (d b : Handle) :
     rw [List.cons_append, piAll_cons, ih, bind_assoc]
     rfl
 
-/-- `closeTelescopeGo` on the empty list (by `rfl`). -/
-theorem go_nil (i k : Nat) (body : Handle) :
-    (closeTelescopeGoF2 i k [] body : AM σ Handle) = abstractRangeFastF2 coreWalkFuel body i k 0 := rfl
-
 /-- `closeTelescopeGo` on a domain and the rest (by `rfl`). -/
 theorem go_cons (i k : Nat) (d : Handle) (bs : List Handle) (body : Handle) :
     (closeTelescopeGoF2 i k (d :: bs) body : AM σ Handle) = (do

@@ -6,16 +6,13 @@ import ConLecheX86.F2.Prove.Pins.Ref
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.F1.ValBase
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
-import ConLecheX86.Prove.Pins.OpSpec
+import ConLecheX86.Prove.Pins.Spec
 import ConLecheX86.Prove.Pins.Lines
 import ConLecheX86.Prove.Pins.StrSpec
 import ConLecheX86.Prove.Pins.Ref
-import ConLecheX86Text.Pins1b
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Prove.F10.Mk0
-import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.RefSpec
 import ConLecheX86.F2.Prove.Pins.View
@@ -26,8 +23,6 @@ import ConLecheX86.F2.Prove.Store.GenMakers2
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
-import ConLecheX86.F2.Prove.F7.MajorIsProof
-import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Whole2
@@ -45,11 +40,8 @@ open ConLecheX86.Prove.F1 (GiveUpAt GiveUp bytesU line LineInv rd_at)
 namespace ConLecheX86.F2.Prove.PinsC16.Op
 open_if_ns ConLecheX86.Prove.PinsC16.Op
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive DumpAcc DumpArgs DumpCells DumpCellsV DumpG DumpKeep DumpOK EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes OpArgs OpRes PinTabs PinTabsAcc ReadsOp StoreEnvOK TabDec VarArgs VarRes dumpCells_env envOK_of_dump envOf opBlock pnBlobC pnDumpC pnEntryC pnIdnameC pnOpC pnVariantC pnVariantEC pnVariantEC_meets_pnVariantC
+open ConLecheX86.Prove.Pins hiding DeclLive DumpArgs DumpG DumpKeep DumpOK EntArgs Env EnvCells PinTabs PinTabsAcc StoreEnvOK TabDec VarArgs
 open_if_ns ConLecheX86.F2.Prove.Pins
-
-set_option maxRecDepth 8192 in
-theorem code_eq_text2 : code = ConLecheX86.Text.F2.fn.pn_op := by rfl
 
 /-- The type pin's step of M6's `opH` (the function `opH` maps over `typePins`). -/
 noncomputable def tpH (anonH lzH : Handle) : String × PBlob → SB (Handle × Handle)
@@ -384,7 +376,7 @@ theorem wpS_blob {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineD
     (hwa : WholeAcc2 B S w) (hea : EnvAcc S e) (hrb : RdOK ConLecheX86.Prove.PinsC16.Op.blA 27)
     (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false)
     (hdi : s.regs.rdi.toBitVec = p + BitVec.ofNat 64 c) (hsi : s.regs.rsi.toBitVec = p + BitVec.ofNat 64 m)
-    (hrL : RdOK (p + BitVec.ofNat 64 c) (m - c + 16))
+    (hrL : RdOK (p + BitVec.ofNat 64 c) (m - c + 16)) (hnw : (p + BitVec.ofNat 64 c).toNat + (m - c) + 16 ≤ 2 ^ 64)
     (hsr : RdOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 Rm) Rm)
     (hsw : WrOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 Rm) Rm)
     (hend : ∀ (ra a' : Int64) (s' : MachineData), GiveUpAt (callEntry s ra).noMem a' s'.noMem →
@@ -406,7 +398,7 @@ theorem wpS_blob {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineD
     rw [ConLecheX86.Prove.PinsC16.Op.room_call _ hd hRm, ConLecheX86.Prove.PinsC16.Op.ro_mid p L hck]
     simp only [pnBlobC, Reg64s.get64, callEntry, Reg64s.set64, MachineData.noMem, hB, hS]
     xent
-  · refine ⟨hdi, ?_, hEI, hst, hse, he⟩
+  · refine ⟨hdi, ?_, hEI, hst, hse, he, hnw⟩
     show s.regs.rsi.toBitVec = p + BitVec.ofNat 64 c + BitVec.ofNat 64 (m - c)
     rw [ConLecheX86.Prove.PinsC16.Op.add_ofNat_sub p hcm, hsi]
   · intro s' _
@@ -591,7 +583,7 @@ theorem cw_blob {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineDa
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s
       (SepProp.Satisfies (CutMemS G x R ra t s.regs.rsp.toBitVec w e rws Sl)) := by
   obtain ⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, hG56, -, -, hargs, hacc⟩ := hfr
-  obtain ⟨-, -, -, -, -, hEI, -, -, -, -, -⟩ := hargs
+  obtain ⟨-, -, -, -, -, hEI, -, -, -, -, -, hnw⟩ := hargs
   obtain ⟨hrL, -, -, hea0, ⟨-, -, -, -, -, hpt6, -⟩⟩ := hacc
   have hm16 := hEI.1
   obtain ⟨hst, hse, hgr, hwa, he, hkb, hxt, hfr, hwg, hpads⟩ := hok
@@ -606,6 +598,7 @@ theorem cw_blob {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineDa
       ((Kraken.Labels.label! "pn_idname__cls").toBitVec ↦ᵣ Tabs.idnameCls)) ∗ R)
     htgt hc (by omega) (by omega) ?_ (by omega) hcm (ConLecheX86.Prove.PinsC16.Op.endInv_slice hEI hcm) (by rw [h15]) (by rw [h14])
     hst hse he hwa (ConLecheX86.Prove.PinsC16.Op.envAcc_keepB hea0 hkb) hpt6 hal hdf hdi hsi (hrL.sub c _ (by omega))
+    (by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
     (hsr.within (by simp)) (hsw.within (by simp)) ?_ ?_
   · simp only [CutMemS, PinTabs]; xent
   · intro ra' a' s' hg hm
@@ -798,7 +791,7 @@ theorem r_entry {k G dL dS dB dI : Nat} (hk : XInfixAt code k)
     (cuts2 G x R ra t).Region (pnOpC.Outcome (G + 48) x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc, ⟨hsr, hsw⟩, hargsT, haccT⟩ := hpre
-  obtain ⟨hdi, hsi, hdx, hcx, hj8, hend, hstore, hsenv, henv, hrws, hrp⟩ := hargs
+  obtain ⟨hdi, hsi, hdx, hcx, hj8, hend, hstore, hsenv, henv, hrws, hrp, -⟩ := hargs
   obtain ⟨hrL, hwR, hwacc, henvacc, ⟨hpt1, hpt2, hpt3, hpt4, hpt5, hpt6, hpt7⟩⟩ := hacc
   obtain ⟨sbx, sbp, s12, s13, s14, s15⟩ := hsaved
   xrun hk
@@ -941,7 +934,7 @@ theorem r_prf {k G dL dS dB dI : Nat} (hk : XInfixAt code k)
   have hGb : dB ≤ G := by rw [hG]; omega
   have hfr0 := hfr
   obtain ⟨-, -, -, -, hdf, -, -, -, -, hbp, hr12, hargsT, haccT⟩ := hfr
-  obtain ⟨-, -, -, -, hj8, hend, -, -, -, hrws, hrp⟩ := hargsT
+  obtain ⟨-, -, -, -, hj8, hend, -, -, -, hrws, hrp, -⟩ := hargsT
   obtain ⟨hrL, hwR, -, -, -⟩ := haccT
   xrun hk
   · xend
@@ -1015,7 +1008,7 @@ theorem r_prfend {k G dL dS dB dI : Nat} (hk : XInfixAt code k)
   have hGl : dL ≤ G := by rw [hG]; omega
   have hfr0 := hfr
   obtain ⟨-, -, -, -, hdf, -, -, -, -, hbp, hr12, hargsT, haccT⟩ := hfr
-  obtain ⟨-, -, -, -, hj8, hend, -, -, -, hrws, hrp⟩ := hargsT
+  obtain ⟨-, -, -, -, hj8, hend, -, -, -, hrws, hrp, -⟩ := hargsT
   obtain ⟨hrL, hwR, -, -, -⟩ := haccT
   have hl256 := hpw.1.1
   have hob := ob_le hj8
@@ -1076,7 +1069,7 @@ theorem r_tp {k G dL dS dB dI : Nat} (hk : XInfixAt code k)
   have hGi : dI ≤ G := by rw [hG]; omega
   have hfr0 := hfr
   obtain ⟨-, -, -, -, hdf, -, hsrd, hswr, -, hbp, hr12, hargsT, haccT⟩ := hfr
-  obtain ⟨-, -, -, -, hj8, hend, -, -, -, hrws, hrp⟩ := hargsT
+  obtain ⟨-, -, -, -, hj8, hend, -, -, -, hrws, hrp, -⟩ := hargsT
   obtain ⟨hrL, hwR, -, -, -⟩ := haccT
   have hl256 := htw.1.1.1
   have hob := ob_le hj8
@@ -1195,7 +1188,7 @@ theorem r_tpend {k G dL dS dB dI : Nat} (hk : XInfixAt code k)
   have hGl : dL ≤ G := by rw [hG]; omega
   have hfr0 := hfr
   obtain ⟨hsp, -, h14, h15, hdf, hkept, hsrd, -, -, hbp, hr12, hargsT, haccT⟩ := hfr
-  obtain ⟨-, -, -, -, hj8, hend, -, -, -, hrws, hrp⟩ := hargsT
+  obtain ⟨-, -, -, -, hj8, hend, -, -, -, hrws, hrp, -⟩ := hargsT
   obtain ⟨hrL, hwR, -, -, -⟩ := haccT
   have hl256 := htw.1.1.1
   have hob := ob_le hj8
@@ -1262,15 +1255,5 @@ theorem pn_op_meets_code {k dL dS dB dI : Nat} (hk : XInfixAt code k)
       | .tpend c i w e rws => r_tpend hk hlit rfl hD x R ra t c i w e rws)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk, hargs, hacc⟩
     hmem
-
-/-- **`pn_op`, the pinned text.** -/
-theorem pn_op_meets {k dL dS dB dI : Nat}
-    (hlit : Lit.litC.Meets dL (Kraken.Labels.label! "pn_lit"))
-    (hstr : ConLecheX86.Prove.PinsC16.Str.pnStrC.Meets dS (Kraken.Labels.label! "pn_str"))
-    (hblob : pnBlobC.Meets dB (Kraken.Labels.label! "pn_blob"))
-    (hid : pnIdnameC.Meets dI (Kraken.Labels.label! "pn_idname"))
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.pn_op k) :
-    pnOpC.Meets (48 + max dL (max dS (max dB dI))) (Kraken.Labels.label! "pn_op") :=
-  pn_op_meets_code (code_eq_text2 ▸ hk) hlit hstr hblob hid
 
 end ConLecheX86.F2.Prove.PinsC16.Op

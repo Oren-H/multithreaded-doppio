@@ -19,7 +19,7 @@ theorem keptTblOK_instStep {E : EnvT} {wk : Wk} {σ : RState} {m : TblImg} {c : 
     (h : KeptTblOK (EnvV.ofT E wk) σ m) (hwf : σ.store.WF) (hun : σ.store.declOf c.cv.name = 0) :
     KeptTblOK (EnvV.ofT (Block.instStep wk (σ.store, E) c).2 wk)
       { σ with store := (Block.instStep wk (σ.store, E) c).1 } m := by
-  have hx1 : σ.store.Ext (E.pushConst σ.store c).1 := ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
+  have hx1 : σ.store.Ext (E.pushConst σ.store c).1 := ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
   have hwf1 : (E.pushConst σ.store c).1.WF := ConLecheX86.Link.setDecl_WF hwf c.cv.name (E.consts.size + 1)
   have h1 : KeptTblOK (EnvV.ofT (E.pushConst σ.store c).2 wk) { σ with store := (E.pushConst σ.store c).1 } m :=
     ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK.install (c := c) h hun
@@ -28,7 +28,7 @@ theorem keptTblOK_instStep {E : EnvT} {wk : Wk} {σ : RState} {m : TblImg} {c : 
   split
   · refine ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK.ext (σ := { σ with store := (E.pushConst σ.store c).1 })
       h1 hwf1 ?_ ?_
-    · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
+    · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
     · rfl
   · exact h1
 
@@ -48,8 +48,8 @@ theorem fresh_instStep {wk : Wk} {st : Store} {E : EnvT} {c : CInfoH} {L : List 
   have hx : st.Ext (Block.instStep wk (st, E) c).1 := by
     unfold Block.instStep
     split
-    · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
-    · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
+    · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
+    · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
   have hdl : (Block.instStep wk (st, E) c).1.decl = (st.setDecl c.cv.name (E.consts.size + 1)).decl := by
     unfold Block.instStep
     split <;> rfl

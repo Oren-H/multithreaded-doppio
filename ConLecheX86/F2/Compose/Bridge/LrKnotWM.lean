@@ -28,7 +28,7 @@ namespace ConLecheX86.F2.Compose.Bridge.LrKnot
 
 /-- The field's rest without LX. -/
 def frRest (S : BitVec 64) (m : TblImg) : SepProp :=
-  ((S + 640#64) ↦₆₄ m.zmask) ∗ (FrLpu.cells S m.fr.lpu ∗ (FrWsc.cells S m.fr.wsc ∗ (FrLlq.cells S m.fr.llq ∗ (FrPwm.cells S m.fr.pwm ∗ FrXs.cells S m.fr.xs))))
+  ((S + 640#64) ↦₆₄ m.zmask) ∗ (FrLpu.cells S m.fr.lpu ∗ (FrWsc.cells S m.fr.wsc ∗ (FrLlq.cells S m.fr.llq ∗ (FrPwm.cells S m.fr.pwm ∗ FrXs.cells S m.fr.xs ∗ FrCtx.cells S m.fr.ctx ∗ FrAsk.cells S m.fr.ask ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later))))
 
 theorem memRest_lx {S : BitVec 64} {m : TblImg} (h : FrLx.Tie S m.fr.lx) :
     KeptTblB.memRest S m = (LxCells S (FrLx.lxBase S) m.fr.lx.lxws ∗ frRest S m) := by
@@ -120,6 +120,12 @@ theorem link_findV {st : Store} {fe : EnvV} {img : StoreImg2} {e : ConLecheX86.P
   rw [hovl]
   exact hf
 
+/-- The level names of the constant that a name's link gives. -/
+theorem nmOf_find {E : EnvT} {st : Store} {n : Handle} {w : NodeN} {c : CInfoH} (hn : st.node? n = some (.n w)) (hf : E.findH st n = some c) :
+    FrLx.nmOf E st n = some c.cv.lps := by
+  unfold FrLx.nmOf
+  rw [ite_eq_left (by rw [hn]; rfl), hf]; rfl
+
 variable [XHost]
 
 /-! ## The form with the reservation, the store and the tables fixed -/
@@ -189,7 +195,7 @@ theorem fixLr_of (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm dd : Nat} {entry 
   have hneed' : y.lo.toNat + 232 ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
   let X : TopArgs (imL (VT st0 vi0) g0 y.fe) := ⟨⟨y.σ.store, y.x.img, (y.x.tv, y.x.kept.mem), (y.a.cs.map BitVec.toNat).toArray.map fun h => (y.σ.store.decodeE h).getD E,
       y.a.cs, E, KeptW.walk y.x.kept, KeptW.wb y.x.kept, KeptW.gen y.x.kept, y.lim, KeptW.irTop y.x.kept, KeptW.irK y.x.kept, KeptW.irK48 y.x.kept⟩,
-      y.a.L, n, us, y.x.env, ConLecheX86.F2.Prove.Env.nw y.x.img.us n, c, usL', FrLx.lxBase y.S, y.x.kept.mem.fr.lx.lxws⟩
+      y.a.L, n, us, y.x.env, ConLecheX86.F2.Prove.Env.nw y.x.img.us n, c, usL', FrLx.lxBase y.S, y.x.kept.mem.fr.lx.lxws, FrLx.nmOf y.fe.base y.σ.store⟩
   have hph : X.ph = decide (y.fe.ovl.length ≠ 0) := by
     show decide (y.x.env.n ≠ 0) = _
     rw [henvR.ovl_len]
@@ -209,7 +215,8 @@ theorem fixLr_of (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm dd : Nat} {entry 
     refine ⟨⟨⟨{ ok := hso, vok := ⟨⟨⟨⟨hwt, ?_⟩, ConLecheX86.F2.Prove.F7.EnvOKW.decls henv⟩, ?_⟩, ⟨KeptTblB.ok_of hkept.2.mem, ⟨hts0, hkI⟩⟩⟩,
                   args := hAD, closed := ?_, view := hv, link := rfl, o0 := hnw, us0 := ?_, rec_ := hrec, et := henvR.et_le, eb := henvR.eb_geom, en := ?_,
                   lvls := hvl, lv := ?_, len := hlen, wlen := hk.walkLen, wbase := hxi, stamps := hk.stamps, lx := hlxOK,
-                  lxb := ConLecheX86.F2.Prove.F5c.Lift.Ilp.LX2.lxb_fit hxA.2 }, hcx, hdx, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, fun _ => hfd, ?_⟩, ?_⟩
+                  lxb := ConLecheX86.F2.Prove.F5c.Lift.Ilp.LX2.lxb_fit hxA.2, na := FrLx.OK.na hfx htie,
+                  name := fun _ => nmOf_find hw hfd }, hcx, hdx, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, fun _ => hfd, ?_⟩, ?_⟩
     · show wTGeom vi0 y.x.tv
       rw [hvi0]; exact ⟨rfl, rfl, rfl⟩
     · show ConLecheX86.F2.Compose.Bridge.FreshFrom st0 y.σ.store y.x.img
@@ -237,7 +244,8 @@ theorem fixLr_of (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm dd : Nat} {entry 
     · rw [hdi]; exact (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hso hde).2.2
     · rw [hdi]; exact hE
     · rw [hdi]; exact hopen
-    · omega
+    · show 232 ≤ dd
+      omega
     · omega
     · show t.noMem.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd + y.lim.toNat
       omega
@@ -263,7 +271,7 @@ theorem fixLr_of (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm dd : Nat} {entry 
       Entails.sepExists_elim fun tp' => Entails.sepExists_elim fun kk' => Entails.sepExists_elim fun gen' =>
       Entails.sepExists_elim fun ws' => Entails.sepExists_elim fun c' => Entails.sepExists_elim fun lxws' => ?_
     simp only [sepConj_assoc]
-    refine Entails.pure_left fun ⟨hrun, hso', ⟨⟨⟨⟨hvok', hgeo⟩, _⟩, hnew⟩, htok', hts', hinv⟩, _, hgr, _, hlen', hsl', hlx'⟩ => ?_
+    refine Entails.pure_left fun ⟨hrun, hso', ⟨⟨⟨⟨hvok', hgeo⟩, _⟩, hnew⟩, htok', hts', hinv⟩, _, hgr, _, hlen', hsl', hlx', hna'⟩ => ?_
     have hnew' : ConLecheX86.F2.Compose.Bridge.FreshFrom y.σ.store st' img' := by rw [← hst0] at hnew; exact hnew
     have hgeo' : wTGeom y.x.tv vi'.1 := by rw [← hvi0] at hgeo; exact hgeo
     have hrun' : ConLecheX86.F2.Prove.Walk.Lr.topF (decide (y.fe.ovl.length ≠ 0)) c.cv.lps usL' y.a.args y.a.t y.σ.store =
@@ -289,10 +297,11 @@ theorem fixLr_of (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm dd : Nat} {entry 
         KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (Entails.sepExists_right y.φ ?_)))
     refine entails_trans ?_ (pure_intro ⟨lrH_ok hv hvl hfd (link_named henvR hw hfd) hrun', ⟨rfl, hlive⟩,
       ⟨hso', hvok', L.env_step henv hso hext hstep, L.h_step hh hext,
-        ⟨⟨hk1.krel, hk1.t89, hk1.t11, hk1.side, hk1.leqvVals, hk1.inst, hlen', hsl', hk1.lrel, hk1.lbound,
+        ⟨⟨hk1.krel, hk1.t89, hk1.t11, hk1.side, hk1.leqvVals, hk1.inst, hlen', hsl', hk1.lrel, hk1.lbound, hk1.hbound,
           hk1.lbvLen, hk1.lbvFit, hk1.lbvOK, hk1.geom⟩,
-          { hkk.2 with mem := ⟨⟨htok', hinv⟩, hkk.2.mem.2.1, FrLx.OK.of_lx hlx' hso'.wf2, hkk.2.mem.2.2.2⟩ }⟩⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hgeo', rfl, rfl,
+          { hkk.2 with mem := ⟨⟨htok', hinv⟩, hkk.2.mem.2.1, FrLx.OK.of_lx hlx' hso'.wf2
+            (hna'.mono (FrLx.nmOf_ext hext.nodes fun n _ => congrArg (fun d => d.getD n 0) hgrows.decl)), hkk.2.mem.2.2.2⟩ }⟩⟩,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hgeo', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hlen'.trans hk.walkLen.symm, rfl, rfl, rfl, rfl, rfl,
           rfl, rfl, ⟨hms.1, hms.2.1, trivial, hms.2.2.2⟩⟩⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)

@@ -10,9 +10,6 @@ namespace ConLecheX86.Prove.View
 
 /-! ## The three clamped sizes -/
 
-theorem pairLogOf_bounds (n : Nat) : 12 ≤ pairLogOf n ∧ pairLogOf n ≤ 26 := by
-  unfold pairLogOf; omega
-
 theorem sideLogOf_bounds (n : Nat) : 10 ≤ sideLogOf n ∧ sideLogOf n ≤ 24 := by
   unfold sideLogOf; omega
 
@@ -26,28 +23,6 @@ theorem occ_of_zero {t : XImg} (hz : ∀ i, t.slots.getD i 0#64 = 0#64) : t.occ 
     simp only [XImg.slot, hz a, bne_self_eq_false, Bool.false_eq_true, not_false_eq_true]
   simp only [XImg.occ, hnil, List.length_nil]
 
-theorem XOK.of_zero {t : XImg} (hlgp : 1 ≤ t.lg) (hlgl : t.lg ≤ 31) (hcount : t.count = 0)
-    (htop : t.top = t.count + 1) (hlimit : t.limit = 2 ^ t.lg / 2)
-    (hz : ∀ i, t.slots.getD i 0#64 = 0#64) (hslen : t.slots.length = t.n)
-    (hrlim1 : 1 ≤ t.rlim) (hrlimle : t.rlim ≤ cXrec) (hrlen : t.recs.length = 4 * t.rlim)
-    (hmwrap : t.mbase.toNat + 8 * t.slots.length < 2 ^ 64)
-    (hrwrap : t.rbase.toNat + 8 * t.recs.length < 2 ^ 64) : XOK t where
-  lg_pos := hlgp
-  lg_le := hlgl
-  len := hslen
-  count := by rw [hcount, occ_of_zero hz]
-  limit := by omega
-  limit_lt := by
-    rw [hlimit, show t.n = 2 ^ t.lg from rfl]
-    exact Nat.div_lt_self (Nat.two_pow_pos _) (by omega)
-  idx i _ hne := absurd (show t.slot i = 0#64 from hz i) hne
-  top_pos := by omega
-  top_le := by omega
-  rlim_le := hrlimle
-  rlen := hrlen
-  mwrap := hmwrap
-  rwrap := hrwrap
-
 /-- **The X-map's view invariant at a zeroed map**: all three clauses speak only of occupied slots, so
 emptiness alone carries it and there is nothing to restate for the flush's zero step -- this lemma already
 takes no entry fact. -/
@@ -55,17 +30,6 @@ theorem XInv.init {t : XImg} (hz : ∀ i, t.slots.getD i 0#64 = 0#64) : XInv t w
   nodup i _ _ _ hne := absurd (show t.slot i = 0#64 from hz i) hne
   path i _ hne := absurd (show t.slot i = 0#64 from hz i) hne
   rdist i _ _ _ hne := absurd (show t.slot i = 0#64 from hz i) hne
-
-theorem PairOK.of_zero {p : PairImg} (hlgl : p.lg ≤ 26)
-    (hlen : p.ws.length = 4 * p.n) (hwrap : p.base.toNat + 8 * p.ws.length < 2 ^ 64) : PairOK p where
-  lg_le := hlgl
-  len := hlen
-  wrap := hwrap
-
-/-- **The PAIR's shape at the entry**: `PairOK.of_zero` with the entry's `pairLogOf inl`. -/
-theorem PairOK.init {p : PairImg} {inl : Nat} (hlg : p.lg = pairLogOf inl)
-    (hlen : p.ws.length = 4 * p.n) (hwrap : p.base.toNat + 8 * p.ws.length < 2 ^ 64) : PairOK p :=
-  PairOK.of_zero (by have := pairLogOf_bounds inl; omega) hlen hwrap
 
 /-- **A direct-mapped table's shape at the entry.** -/
 theorem DOK.init {t : DImg} {inl : Nat} (hlg : t.lg = sideLogOf inl)
@@ -103,10 +67,6 @@ theorem SideRel.of_empty {σ : RState} {r q : DImg} (hrc : σ.ruleC = {}) (hqc :
 /-- **T12's words at the entry**: no cell is full, so there is nothing to say about one. -/
 theorem LeqvVals.init {q : DImg} (hz : ∀ i, q.ws.getD i 0#64 = 0#64) : LeqvVals q :=
   fun i _ hne => absurd (hz (2 * i)) hne
-
-/-- The same, for the rule table's words. -/
-theorem word_zero {t : DImg} (hz : ∀ i, t.ws.getD i 0#64 = 0#64) (i : Nat) :
-    t.w0 i = 0#64 := hz (2 * i)
 
 /-- **The walk memos' stamps at the entry**: a zeroed area carries the stamp `0`, which is the generation. -/
 theorem stampsLe_init {gen : BitVec 32} {walk : List (BitVec 64)} (hgen : gen = 0)

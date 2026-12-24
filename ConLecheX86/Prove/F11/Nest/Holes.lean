@@ -21,7 +21,7 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.Nest.Proof
 
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Nest
-open ConLecheX86.Prove.F11.Nest.Code.IbNestHoles (code_ib_nest_holes code code_eq_text)
+open ConLecheX86.Prove.F11.Nest.Code.IbNestHoles (code_ib_nest_holes code)
 
 /-! ## The model, one member at a time -/
 

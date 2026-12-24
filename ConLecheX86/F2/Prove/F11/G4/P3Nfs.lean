@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F11.G4.P3Spec
 import ConLecheX86.F2.Prove.F11.G4Callees
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import X86WP.Heap.Words
 import ConLecheX86.Prove.Store.WordsSub
@@ -37,8 +36,6 @@ open ConLecheX86.Prove.F11.G4T
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4T ConLecheX86.F2.Prove.F11.G4.P3
 open ConLecheX86.F2.Prove.F11.G4.P3.ClassesNfs
 open ConLecheX86.Prove.F11.G4.P3.ClassesNfs (Args cells acc regs out sig)
-
-theorem code_eq_text : ConLecheX86.Prove.F11.G4.P3.ClassesNfsProof.code = ConLecheX86.Text.F2.fn.ib_classes_nfs := by rfl
 
 /-! ## The model, one class at a time -/
 

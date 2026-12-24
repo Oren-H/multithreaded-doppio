@@ -1,5 +1,4 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.Hand.Compose.Placed3.GenVarLs
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Closed.GenRecMClose
 import ConLecheX86.F2.Compose.Supply.G2LeafishM
 import ConLecheX86.F2.Compose.Supply.PinsSrM
@@ -41,6 +40,8 @@ import ConLecheX86.F2.Compose.Closed.st_mk_lsucc
 import ConLecheX86.F2.Compose.Closed.st_mk_lmax
 import ConLecheX86.F2.Compose.Closed.st_mk_limax
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+import ConLecheX86.F2.Prove.F11.G4.P7RuleCheckMeetsText
+import ConLecheX86.F2.Prove.F11.DabsKnot152MText
 
 open Kraken.X64
 
@@ -55,7 +56,7 @@ namespace ConLecheX86.F2.Compose.Supply.HtlAtKGen
 
 theorem genRec_K
     (h_fieldsAgree : fieldsAgree_S) :
-    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
       (_F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL),
       ∀ nG : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG →
@@ -127,7 +128,7 @@ theorem genRec_K
     intro _ M L2 L T hV entry h nd
     exact ConLecheX86.F2.Compose.Bridge.MakerKnot.PartRM.leafMkFVarIK_of_mkFVarCM M L T hV h nd
   have h_targetAbs : targetAbs_S := by
-    intro _ M L2 L T hV k hk kap kla kpi kbv kle kpr kwr hap hla hpi hbv hle hpr hwr
+    intro _ _ M L2 L T hV k hk kap kla kpi kbv kle kpr kwr hap hla hpi hbv hle hpr hwr
     exact ConLecheX86.F2.Prove.F11.TargetAbs.Knot152M.targetAbsK_of_codeM M L T hV hk hap hla hpi hbv hle hpr hwr
   have h_rfv : rfv_S := by
     intro _ ro _ dm h32 hlt i0 st0 dd
@@ -163,10 +164,11 @@ theorem genRec_K
     obtain ⟨_, p_proj⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
     obtain ⟨_, p_wrap⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
     obtain ⟨_, p_irm⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_inst_rev_m
+    haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
+    haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
     have C : ConLecheX86.F2.Compose.Closed.RulesOfM.Callees M V :=
       { mkLParam := ConLecheX86.F2.Compose.supply_st_mk_lparam_c3 (ro := ro)
-        mkLList := ConLecheX86.F2.Compose.Closed.st_mk_llist_closed (ro := ro)
-          ConLecheX86.Hand.Compose.Placed3.inf3_st_gen_var_ls p_llist
+        mkLList := ConLecheX86.F2.Compose.Closed.st_mk_llist_closed p_llist
         mkConst := ConLecheX86.F2.Compose.Closed.G3M.st_mk_const_c3R (ro := ro)
         openPis := fun T hV nd h96 =>
           ConLecheX86.F2.Compose.Closed.G3M.openPisIC_c3M (ro := ro) M V.WL T hV (by omega)

@@ -1,6 +1,5 @@
-import ConLecheX86Text.F2
-import ConLecheX86.Prove.F9.PinsC.SubstAllCode
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -230,7 +229,5 @@ subst_const_all__out:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b4q ++ b4d ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.subst_const_all := by rfl
 
 end ConLecheX86.F2.Prove.F9.PinsC.SCA

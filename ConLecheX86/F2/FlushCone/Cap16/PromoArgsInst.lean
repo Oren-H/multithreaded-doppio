@@ -26,7 +26,7 @@ open ConLecheX86.Cap16.BvarSweep (BvarView BvarOKBelow sweepScr)
 open ConLecheX86.F2.Prove.Cap16.Part119 (PromoData M2Pure ghost PV)
 open ConLecheX86.F2.Prove.Cap16.PartStep (ICM)
 open ConLecheX86.F2.Prove.Cap16.BvarCM (bvarViewCM)
-open ConLecheX86.F2.Prove.Cap16.RehashLawsCM (rvCM rvCM_ok)
+open ConLecheX86.F2.Prove.Cap16.RehashLawsCM (rvCM_ok)
 open ConLecheX86.Prove.Cap16 (PromoTopCell cutTo FireLive)
 open ConLecheX86.F2.Flush.Promote
 
@@ -176,6 +176,12 @@ theorem args_pv (D : PromoData (ICM M F11 Front Lw L)) (W : BvarView (ICM M F11 
   have hroom : ConLecheX86.Prove.Store.RoomAt (W.store s) (RV.pt S B s g) (D.pl S B s g) := by
     rw [hst s, hpt, hpl, hplsb]; exact hT'.pt_room
   have hPsb : RV.pt S B s g ≤ (W.scr S B s g).toNat := by rw [hpt, hsb]; exact hps
+  have hflP : img'.fl ≤ RV.pt S B s g := by rw [htab.keep.1, hRV, hpt]; exact hT'.fl_pt
+  have htieP : ∀ h v, (cutTo (W.store s) (RV.pt S B s g)).node? h = some v → h < img'.fl → img'.old.node? h = some v := fun h v hv hl => by
+    obtain ⟨ent, he, rfl⟩ := Option.map_eq_some_iff.mp hv
+    rw [htab.keep.1] at hl
+    rw [htab.keep.2]
+    exact hok.1.tie h _ (Option.map_eq_some_iff.mpr ⟨ent, (ConLecheX86.F2.Prove.Cap16.PartPromoArgs.cut_nodes_some he).2, rfl⟩) hl
   have hsb32 : (W.scr S B s g).toNat ≤ 2 ^ 32 := by rw [hsb]; exact hsb2
   have hsbcap : (W.scr S B s g).toNat ≤ (W.store s).cap := by rw [hsb, hst s]; exact hcap
   have hplcap : D.pl S B s g ≤ (W.store s).cap := Nat.le_trans z_below hsbcap
@@ -267,7 +273,7 @@ theorem args_pv (D : PromoData (ICM M F11 Front Lw L)) (W : BvarView (ICM M F11 
   · exact ⟨hrep, hn0, hsp.1, hspt.1, hsp.2, hspt.2, E.gate.thm_word, E.gate.name_low, henvfits,
       E.gate.env_word0, hscan_at, E.gate.tails_in, E.gate.fire_at, hfire, hbelow, hbelow_tab⟩
   · refine ⟨ConLecheX86.F2.Prove.Cap16.PartPromoArgs.zone_imgok hwf htl hP2 z_zone hplcap htab har
-      (hok.1.top ▸ hle) hok.1.behind hcut.low hroom, hlit,
+      (hok.1.top ▸ hle) hok.1.behind hcut.low hroom hflP htieP, hlit,
       packed_cut htl hcut.low, ?_, ?_⟩
     · exact ⟨⟨⟨ConLecheX86.Prove.Cap16.PartPromoArgs.zone_bvarOK hbv hPsb E.z_empty,
         GenOKx.congr htab.tgen (fun _ => rfl),

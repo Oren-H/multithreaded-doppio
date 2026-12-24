@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.Leaf.FieldSortsModel
-import ConLecheX86.Prove.F11.Leaf.FieldSortsCode
 import ConLecheX86.Prove.F7.Whnf
 import ConLecheX86.Prove.F7.KArm
 import ConLecheX86.Prove.F7.KOut
@@ -14,9 +13,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 open ConLecheX86.Prove.F11.Leaf
 
 namespace ConLecheX86.Prove.F11.Leaf.FieldSorts
-
-open ConLecheX86.Prove.F11.Leaf.FieldSortsCode (code)
-open ConLecheX86.Prove.F7.Whnf (KCells_eq KRest)
 
 /-! ## Small lemmas -/
 

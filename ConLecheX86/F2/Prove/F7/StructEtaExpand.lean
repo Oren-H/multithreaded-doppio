@@ -1,9 +1,8 @@
 import ConLecheX86.F2.Prove.F7.G7aEtaSpec
+import ConLecheX86.F2.Prove.F7.CtxK
+import ConLecheX86.F2.Prove.F7.CtxU
 import ConLecheX86.F2.Prove.F7.G7aEtaCode
-import ConLecheX86.Prove.F7.RecEtaTeleM
 import ConLecheX86.Prove.F5.Spine
-import ConLecheX86.F2.Prove.F7.G7aEtaText
-import ConLecheX86.F2.Prove.F7.RecEtaTeleM
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F7.WcallK2
@@ -47,13 +46,30 @@ theorem m_succ_other {n d a b t : Nat} {v : NodeE} {σ : RState} (hv : σ.store.
   | forallE x y => exact absurd rfl (hne x y)
   | _ => rm_simp [viewE, hv]
 
-theorem m_succ_step {n d a b t dom body fv t' a' b' : Nat} {σ σ2 σ3 σ4 σ5 : RState}
-    (hv : σ.store.viewE? t = some (.forallE dom body)) (h2 : mkFVarHF2 d dom σ = .ok (fv, σ2))
+/-- One binder's work behind its opening. -/
+noncomputable def step (e : Bool) (kn : KnotH) (fe : EnvV) (n d a b body fv : Nat) : RM Bool := do
+  let body' ← Red.inst1F2 body fv
+  let a' ← mkAppHF2 a fv
+  let b' ← mkAppHF2 b fv
+  M3c.structEtaExpandHF2 e kn fe n (d + 1) a' b' body'
+
+theorem m_succ_open {n d a b t dom body : Nat} {σ : RState} (hv : σ.store.viewE? t = some (.forallE dom body)) :
+    M3c.structEtaExpandHF2 e kn fe (n + 1) d a b t σ = withOpenG opF2 d dom (step e kn fe n d a b body) true σ := by
+  rw [M3c.structEtaExpandHF2]
+  show (viewE t >>= _) σ = _
+  rw [ConLecheX86.Prove.F11.OpenRun.bind_run (ConLecheX86.Link.viewE_ok.mpr ⟨hv, rfl⟩)]
+  rfl
+
+theorem m_step {n d a b body fv t' a' b' : Nat} {σ2 σ3 σ4 σ5 : RState}
     (h3 : Red.inst1F2 body fv 0 σ2 = .ok (t', σ3)) (h4 : mkAppHF2 a fv σ3 = .ok (a', σ4))
     (h5 : mkAppHF2 b fv σ4 = .ok (b', σ5)) :
-    M3c.structEtaExpandHF2 e kn fe (n + 1) d a b t σ = M3c.structEtaExpandHF2 e kn fe n (d + 1) a' b' t' σ5 := by
-  rw [M3c.structEtaExpandHF2]
-  rm_simp [viewE, hv, h2, h3, h4, h5]
+    step e kn fe n d a b body fv σ2 = M3c.structEtaExpandHF2 e kn fe n (d + 1) a' b' t' σ5 := by
+  show (Red.inst1F2 body fv 0 >>= _) σ2 = _
+  rw [ConLecheX86.Prove.F11.OpenRun.bind_run h3]
+  show (mkAppHF2 a fv >>= _) σ3 = _
+  rw [ConLecheX86.Prove.F11.OpenRun.bind_run h4]
+  show (mkAppHF2 b fv >>= _) σ4 = _
+  rw [ConLecheX86.Prove.F11.OpenRun.bind_run h5]
 
 end Model
 
@@ -180,9 +196,9 @@ def LoopPre (n : Nat) (x : KArgs V ExpArgs) (t : MachineData) (σc : RState) (xc
   t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
   x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧ StackArea x.lo t.regs.rsp.toBitVec ∧
   x.lo.toNat + cStackSlack ≤ x.lim.toNat ∧ x.φ ≤ n ∧ x.φ ≤ fuelTop ∧
-  M3c.structEtaExpandHF2 x.e (K x.fe n x.e) x.fe x.a.k x.a.d x.a.a x.a.b x.a.t x.σ =
-    M3c.structEtaExpandHF2 x.e (K x.fe n x.e) x.fe kk dv.toNat a b tt σc ∧
-  KRep V x.fe xc σc ∧ KGeom V x.x xc ∧ x.σ.store.Ext σc.store ∧ φc ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σc.store x.x.img xc.img ∧
+  RunsTo x.σ.store.ctx (M3c.structEtaExpandHF2 x.e (K x.fe n x.e) x.fe x.a.k x.a.d x.a.a x.a.b x.a.t x.σ)
+    (M3c.structEtaExpandHF2 x.e (K x.fe n x.e) x.fe kk dv.toNat a b tt) σc ∧
+  KRep V x.fe xc σc ∧ KGeom V x.x xc ∧ ExtC x.σ.store σc.store ∧ φc ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σc.store x.x.img xc.img ∧
   LiveE σc.store a ∧ LiveE σc.store b ∧ LiveE σc.store tt ∧ KAcc V x.S x.B x.x
 
 /-- The frame at the loop head in the loop's `rsp` `b` (the entry's `rsp` is `b + 56`). -/
@@ -268,7 +284,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V ExpArgs)
     have hlim : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact hguard
     have h56 : x.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by
-      have : cStackSlack = 1048576 := rfl; omega
+      have : cStackSlack = 331776 := rfl; omega
     have hfr : StackAt 56 s.regs.rsp.toBitVec := harea.guard h56
     obtain ⟨hfrR, hfrW⟩ := hfr
     rw [frame_split h56]
@@ -279,7 +295,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V ExpArgs)
     xcut (.loop x.σ x.x x.φ x.a.a x.a.b x.a.t x.a.k s.regs.r8.toBitVec)
     · refine ⟨by rw [hsp], hdf, hkept, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, zx32 hdi ha32, zx32 hsi hb32,
         zx32 hdx ht32, hcx, ?_, ?_, by rw [← hsp]; exact hal, by rw [← hsp]; exact hlim, hsp ▸ harea, hlo, hφn,
-        hφt, by rw [hr8], hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl, hla, hlb, hlt,
+        hφt, by rw [hr8]; exact .here _ _, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, ExtC.refl _, Nat.le_refl _, fun _ _ _ => rfl, hla, hlb, hlt,
         ⟨hsA, htA, heA, hhA, hkA⟩⟩
       · rw [← hsaved.2.2.2.2.1]; exact h14
       · rw [← hsaved.2.2.2.2.2]; exact h15
@@ -290,8 +306,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V ExpArgs)
       rw [← hcx]; exact BitVec.isLt _
 
 set_option maxHeartbeats 8000000 in
-theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd ≤ 65536)
-    (hF : (mkFVarK V nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd ≤ 65536) (hV : CtxFree V)
+    (hF : (ctxOpenC V nd).Meets 0 (Kraken.Labels.label! "ctx_open"))
     (hIn : (inst1K V nd).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (hA : (mkAppK V nd).Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (hfull : (structEtaFullC V K n).Meets 0 (Kraken.Labels.label! "struct_eta_full"))
@@ -301,7 +317,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, hbp, h12, h13, hS14, hB15, hal, hlim, harea, hlo, hφn, hφt, hmod, hrep,
     hgeo, hext, hφ, hext_pk, hla, hlb, hlt, hacc0⟩ := hpre
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hb : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 56#64 := by rw [hsp]; bv_omega
   have ht56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by rw [hsp]; exact sub56_nat _ (by omega)
@@ -310,7 +326,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : x.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   have haccc : KAcc V x.S x.B xc := hacc0.of_geom hgeo
-  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [← hB]; exact RdOK.of_wr haccc.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [← hB]; exact haccc.1.2.1
   have ha32 : a < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : b < 2 ^ 32 := hlb.lt32 hrep.1.wf
   have ht32 : tt < 2 ^ 32 := hlt.lt32 hrep.1.wf
@@ -353,9 +369,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
       simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
       xrun hk
       xend
-      refine ret_out V K v1 σ1 x1 φ1 hb ht56 rfl (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
-        ⟨hmod.trans (by rw [hk0, m_zero]; exact hm1), hres1, hrep1, hgeo.trans hgeom1, hext.trans hext1,
-          Nat.le_trans hφ1 hφ, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk)⟩ hm ?_
+      refine ret_out V K v1 (putCtx σ1 x.σ.store.ctx) x1 φ1 hb ht56 rfl (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
+        ⟨hmod.done (by rw [hk0, m_zero]; exact hm1) hext1, hres1, hV.rep _ hrep1, hgeo.trans hgeom1, (hext.snoc hext1).back,
+          Nat.le_trans hφ1 hφ, (show KPadsKept x.σ.store σ1.store x.x.img x1.img from KPadsKept.transC hext (.of_ext hext1) hext_pk hext1_pk)⟩ hm ?_
       simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
       xent
   case h.hf =>
@@ -380,13 +396,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
       rw [h12] at h7
       have hne := tag_ne7_32u htag h7
       xend
-      refine ret_out V K false σc xc φc hb ht56 rfl (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
-        ⟨hmod.trans (by rw [hk']; exact m_succ_other hvt hne), rfl, hrep, hgeo, hext, hφ, hext_pk⟩ hm ?_
+      refine ret_out V K false (putCtx σc x.σ.store.ctx) xc φc hb ht56 rfl (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
+        ⟨hmod.done (by rw [hk']; exact m_succ_other hvt hne) (Store.Ext.refl _), rfl, hV.rep _ hrep, hgeo, hext.back, hφ, hext_pk⟩ hm ?_
       simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
       rw [hS, hB]
       xent
     case h.h.hf.h =>
-      rename_i h7
+      rename_i h7 _
       rw [h12] at h7
       obtain ⟨dom, body, rfl⟩ := tag_eq7_32u htag h7
       have hpk : xc.img.us.getD (tt + 1) 0 = BitVec.ofNat 32 dom ∧ xc.img.us.getD (tt + 2) 0 = BitVec.ofNat 32 body :=
@@ -394,14 +410,16 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
       have hu3 : (Node.e (NodeE.forallE dom body)).units = 3 := rfl
       obtain ⟨hdw, hbw, hld, hlbd⟩ := forall_kids2 hrep.1.wf hvt
       have hneedM : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
-      xcallK2 hF with (re V x xc σc φc (⟨dv.toNat, dom⟩ : NH)) (frame := F1)
+      xcallKF2 (show (ctxOpenK V opF2 nd).Meets 0 (Kraken.Labels.label! "ctx_open") from hF) with (re V x xc σc φc (⟨dv.toNat, dom, true⟩ : OA)) (frame := F1)
       case hmem =>
         simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
         rw [hS, hB]
         xent
       case h14 => exact hS.symm
       case h15 => exact hB.symm
-      case hregs => exact ⟨rfl, by rw [h12]; exact unit_val hpk.1 (Nat.lt_trans hdw hw32), hld⟩
+      case hregs => exact ⟨rfl, by rw [h12]; exact unit_val hpk.1 (Nat.lt_trans hdw hw32), ⟨fun _ => rfl, fun _ => rfl⟩, hld⟩
+      case hxi => trivial
+      case hxf => exact AfterOne.first _ _
       case hrep => exact hrep
       case hn => exact Nat.le_trans hφ hφt
       case htop => exact Nat.le_trans hφ hφt
@@ -421,21 +439,27 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
         have hfv2 : s2.regs.rax.toBitVec.toNat = fv := hres2.1
         have hlfv : LiveE σ2.store fv := hres2.2
         have hfv32 : fv < 2 ^ 32 := hlfv.lt32 hrep2.1.wf
-        have hd32 : dv.toNat < 2 ^ 32 := ConLecheX86.F2.Prove.F7.RecEtaTele.mkFVar_idx hrep.1.wf hm2
+        have hd29 : dv.toNat < 2 ^ 29 := (openOK_opF2.openC hrep.1.wf2 hld hm2).1
+        have hrun := RunsTo.opened openOK_opF2 (hmod.go (by rw [hk']; exact m_succ_open hvt) (Store.Ext.refl _))
+          (hV.strict hrep) hrep.1.wf2 hld hm2
+        have hrepo := hV.rep (ctxAt dv.toNat fv σc.store.ctx) hrep2
         have hv2 : σ2.store.viewE? tt = some (.forallE dom body) := hext2.viewE? hvt
         obtain ⟨-, hfl2, -, hw2', -⟩ := live_facts2 hrep2.1 hv2
         have hpk2 : x2.img.us.getD (tt + 2) 0 = BitVec.ofNat 32 body := hfl2.2
         have hG2 : KGeom V x.x x2 := hgeo.trans hgeom2
-        have hX2 : x.σ.store.Ext σ2.store := hext.trans hext2
-        have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext2 hext_pk hext2_pk)
+        have hX2 : ExtC x.σ.store (putCtx σ2 (ctxAt dv.toNat fv σc.store.ctx)).store := (hext.snoc hext2).withCtx _
+        have hX2_pk : KPadsKept x.σ.store (putCtx σ2 (ctxAt dv.toNat fv σc.store.ctx)).store x.x.img x2.img :=
+          (show KPadsKept x.σ.store σ2.store x.x.img x2.img from KPadsKept.transC hext (.of_ext hext2) hext_pk hext2_pk)
+        have hc2 : ExtC σc.store (putCtx σ2 (ctxAt dv.toNat fv σc.store.ctx)).store := (ExtC.of_ext hext2).withCtx _
+        have hlfo : LiveE (putCtx σ2 (ctxAt dv.toNat fv σc.store.ctx)).store fv := hlfv
         have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
-          rw [← hB]; exact RdOK.of_wr (hacc0.of_geom hG2).1.2.1
+          rw [← hB]; exact (hacc0.of_geom hG2).1.2.1
         have h12b : s.regs.r12.toBitVec.toNat < x2.img.us.length := by omega
         have h12c : s.regs.r12.toBitVec.toNat + 2 < x2.img.us.length := by omega
         simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
         rw [hS, hB]
         xrun hk
-        xcallK2 hIn with (re V x x2 σ2 φ2 (⟨body, fv, 0⟩ : HHN)) (frame := F2)
+        xcallK2 hIn with (re V x x2 (putCtx σ2 (ctxAt dv.toNat fv σc.store.ctx)) φ2 (⟨body, fv, 0⟩ : HHN)) (frame := F2)
         case hmem =>
           simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
           rw [hS, hB]
@@ -444,8 +468,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
         case h15 => exact hB.symm
         case hregs =>
           exact ⟨by rw [h12]; exact unit_val hpk2 (Nat.lt_trans hbw hw32), zx32 hfv2 hfv32, rfl,
-            hlbd.ext hext2, hlfv⟩
-        case hrep => exact hrep2
+            ConLecheX86.F2.Prove.F7.LiveE.extC hlbd hc2, hlfo⟩
+        case hrep => exact hrepo
         case hn => exact Nat.le_trans (Nat.le_trans hφ2 hφ) hφt
         case htop => exact Nat.le_trans (Nat.le_trans hφ2 hφ) hφt
         case hlo => exact hlo
@@ -465,10 +489,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
           have hlt3 : LiveE σ3.store t' := hres3.2
           have ht'32 : t' < 2 ^ 32 := hlt3.lt32 hrep3.1.wf
           have hG3 : KGeom V x.x x3 := hG2.trans hgeom3
-          have hX3 : x.σ.store.Ext σ3.store := hX2.trans hext3
-          have hX3_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX2 hext3 hX2_pk hext3_pk)
-          have hc3 : σc.store.Ext σ3.store := hext2.trans hext3
-          have hc3_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext2 hext3 hext2_pk hext3_pk)
+          have hX3 : ExtC x.σ.store σ3.store := hX2.snoc hext3
+          have hX3_pk := KPadsKept.transC hX2 (.of_ext hext3) hX2_pk hext3_pk
+          have hc3 : ExtC σc.store σ3.store := hc2.snoc hext3
           simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
           rw [hS, hB]
           xrun hk
@@ -479,7 +502,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
             xent
           case h14 => exact hS.symm
           case h15 => exact hB.symm
-          case hregs => exact ⟨zx32 hbx ha32, hfv2, hla.ext hc3, hlfv.ext hext3⟩
+          case hregs => exact ⟨zx32 hbx ha32, hfv2, ConLecheX86.F2.Prove.F7.LiveE.extC hla hc3, hlfo.ext hext3⟩
           case hrep => exact hrep3
           case hn => exact Nat.le_trans (Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ)) hφt
           case htop => exact Nat.le_trans (Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ)) hφt
@@ -500,10 +523,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
             have hla4 : LiveE σ4.store a' := hres4.2
             have ha'32 : a' < 2 ^ 32 := hla4.lt32 hrep4.1.wf
             have hG4 : KGeom V x.x x4 := hG3.trans hgeom4
-            have hX4 : x.σ.store.Ext σ4.store := hX3.trans hext4
-            have hX4_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX3 hext4 hX3_pk hext4_pk)
-            have hc4 : σc.store.Ext σ4.store := hc3.trans hext4
-            have hc4_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hc3 hext4 hc3_pk hext4_pk)
+            have hX4 : ExtC x.σ.store σ4.store := hX3.snoc hext4
+            have hX4_pk := KPadsKept.transC hX3 (.of_ext hext4) hX3_pk hext4_pk
+            have hc4 : ExtC σc.store σ4.store := hc3.snoc hext4
             simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
             rw [hS, hB]
             xrun hk
@@ -514,7 +536,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
               xent
             case h14 => exact hS.symm
             case h15 => exact hB.symm
-            case hregs => exact ⟨zx32 hbp hb32, hfv2, hlb.ext hc4, hlfv.ext (hext3.trans hext4)⟩
+            case hregs => exact ⟨zx32 hbp hb32, hfv2, ConLecheX86.F2.Prove.F7.LiveE.extC hlb hc4, hlfo.ext (hext3.trans hext4)⟩
             case hrep => exact hrep4
             case hn => exact Nat.le_trans (Nat.le_trans hφ4 (Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ))) hφt
             case htop => exact Nat.le_trans (Nat.le_trans hφ4 (Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ))) hφt
@@ -535,8 +557,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
               have hlb5 : LiveE σ5.store b' := hres5.2
               have hb'32 : b' < 2 ^ 32 := hlb5.lt32 hrep5.1.wf
               have hG5 : KGeom V x.x x5 := hG4.trans hgeom5
-              have hX5 : x.σ.store.Ext σ5.store := hX4.trans hext5
-              have hX5_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX4 hext5 hX4_pk hext5_pk)
+              have hX5 : ExtC x.σ.store σ5.store := hX4.snoc hext5
+              have hX5_pk := KPadsKept.transC hX4 (.of_ext hext5) hX4_pk hext5_pk
               have hΦ5 : φ5 ≤ x.φ := Nat.le_trans hφ5 (Nat.le_trans hφ4 (Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ)))
               have hdv1 : (dv + 1#64).toNat = dv.toNat + 1 := by
                 simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
@@ -549,7 +571,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
               xcut (.loop σ5 x5 φ5 a' b' t' k' (dv + 1#64))
               · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, zx32 ha4 ha'32, zx32 hb5 hb'32,
                   zx32 ht3 ht'32, hr13, hS14, hB15, hal, hlim, harea, hlo, hφn, hφt,
-                  hmod.trans (by rw [hk', m_succ_step hvt hm2 hm3 hm4 hm5, hdv1]), hrep5, hG5, hX5, hΦ5, hX5_pk,
+                  hrun.go (by rw [hdv1]; exact m_step hm3 hm4 hm5) (hext3.trans (hext4.trans hext5)), hrep5, hG5, hX5, hΦ5, hX5_pk,
                   hla4.ext hext5, hlb5, hlt3.ext (hext4.trans hext5), hacc0⟩
               · rw [frame_rel hb, ← hsp]
                 simp only [FrameS, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
@@ -559,11 +581,11 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat) (hnd : nd �
                 omega
 
 /-- **`struct_eta_expand` meets its contract** at rank `n`, at every placement `k` of its code, whenever
-`struct_eta_full` meets its arm contract at the same rank and the makers `st_mk_fvar`, `st_mk_app` and the walk
+`struct_eta_full` meets its arm contract at the same rank and `ctx_open`, the maker `st_mk_app` and the walk
 `inst1_m` meet their knot forms at `fuelTop` with a stack need of at most 64 KiB. -/
 theorem struct_eta_expand_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.StructEtaExpand.code k) (n : Nat) (nd : Nat)
     (hnd : nd ≤ 65536)
-    (hF : (mkFVarK V nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hV : CtxFree V) (hF : (ctxOpenC V nd).Meets 0 (Kraken.Labels.label! "ctx_open"))
     (hIn : (inst1K V nd).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (hA : (mkAppK V nd).Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (hfull : (structEtaFullC V K n).Meets 0 (Kraken.Labels.label! "struct_eta_full")) :
@@ -574,7 +596,7 @@ theorem struct_eta_expand_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Pro
   exact (cuts V K n x R ra t).runs_label
     (fun
       | .entry => r_entry V K hk n x R ra t
-      | .loop σc xc φc a b tt kk dv => r_loop V K hk n nd hnd hF hIn hA hfull x R ra t σc xc φc a b tt kk dv)
+      | .loop σc xc φc a b tt kk dv => r_loop V K hk n nd hnd hV hF hIn hA hfull x R ra t σc xc φc a b tt kk dv)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
 end ConLecheX86.F2.Prove.F7.StructEtaExpand

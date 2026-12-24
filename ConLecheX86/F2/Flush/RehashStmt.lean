@@ -15,7 +15,7 @@ open ConLecheX86.Cap16.BvarSweep (BvarView BvarOKBelow sweepScr M1)
 
 namespace ConLecheX86.F2.Flush.Rehash
 
-/-! ## What `cap_zero_words` asks of the four tables -/
+/-! ## What `cap_zero_seen` asks of the four tables -/
 
 structure ZeroOK2 (img : StoreImg2) (g : GenImg) : Prop where
   lg_app : 4 ≤ img.tapp.lg
@@ -83,15 +83,128 @@ structure ArenaCut2 (st : Store) (P sb : Nat) (us us' : List (BitVec 32)) : Prop
 /-! ## What the four tables hold afterwards -/
 
 structure TablesCut2 (st' : Store) (img img' : StoreImg2) (g g' : GenImg) : Prop where
-  tapp : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL img'.tapp)
+  tapp : ConLecheX86.Hand.Prove.Store.HotSeq.HotOKs keyApp
     (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st' img'.tapp
-  tlam : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st' img'.tlam
-  tpi : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st' img'.tpi
+  tlam : ConLecheX86.Hand.Prove.Store.HotWay.HotOKw .bin keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st' img'.tlam
+  tpi : ConLecheX86.Hand.Prove.Store.HotWay.HotOKw .bin keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st' img'.tpi
   tgen : GenOKx st' g'
   base_app : img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg
   base_lam : img'.tlam.base = img.tlam.base ∧ img'.tlam.lg = img.tlam.lg
   base_pi : img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg
+  keep : img'.fl = img.fl ∧ img'.old = img.old
   base_gen : g'.base = g.base ∧ g'.lg = g.lg
+  kept : (img'.tapp.limit = img.tapp.limit ∧ img'.tapp.near = img.tapp.near) ∧ (img'.tlam.limit = img.tlam.limit ∧ img'.tlam.near = img.tlam.near) ∧
+    (img'.tpi.limit = img.tpi.limit ∧ img'.tpi.near = img.tpi.near) ∧ (g'.limit = g.limit ∧ g'.flg = g.flg)
+
+/-! ## What the text needs of the store: the nodes, and the tables' geometry -/
+
+/-- **The geometry of a hot table**: its size, its limit, how many places the near homes lie in, and as many slots as
+the size says. Nothing about what the slots or the count word hold. -/
+structure HotGeo (t : HotImg) : Prop where
+  lg_pos : 1 ≤ t.lg
+  lg_le31 : t.lg ≤ 31
+  len : t.slots.length = t.n
+  limit_lt : t.limit < t.n
+  near_le : t.near ≤ t.n
+
+/-- **The geometry of T_GEN**, likewise. -/
+structure GenGeo (t : GenImg) : Prop where
+  lg_le31 : t.lg ≤ 31
+  len : t.slots.length = t.n
+  limit_lt : t.limit < t.n
+  lg_ge3 : 3 ≤ t.lg
+  al8 : t.base.toNat % 8 = 0
+  nowrap : t.base.toNat + 8 * t.n ≤ 2 ^ 64
+  flg_ge3 : 3 ≤ t.flg
+  flg_le : t.flg ≤ t.lg
+
+/-- The geometry of the four tables. T_APP's near places lie below the limit, as its path asks. -/
+structure TablesGeo2 (img : StoreImg2) (g : GenImg) : Prop where
+  tapp : HotGeo img.tapp
+  tlam : HotGeo img.tlam
+  tpi : HotGeo img.tpi
+  tgen : GenGeo g
+  near_app : img.tapp.near ≤ img.tapp.limit
+
+/-- **The nodes of the image stand for the store**: `StoreImgOK2` without its three tables and without `behind`, which
+the scan does not read. -/
+structure NodesImgOK2 (st : Store) (img : StoreImg2) : Prop where
+  wf2 : st.WF2
+  arena : ArenaOK2 st img.us
+  top : img.top = st.top
+  limit : img.limit = st.cap
+  floor : img.fl ≤ img.top
+  tie : ∀ (h : Handle) (v : Node), st.node? h = some v → h < img.fl → img.old.node? h = some v
+
+theorem NodesImgOK2.wf {st : Store} {img : StoreImg2} (h : NodesImgOK2 st img) : st.WF := h.wf2.toWF
+
+/-- **The kept bytes of the nodes may be written**, by the nodes alone (as `StoreAcc2.nodes`, which asks the whole image). -/
+theorem NodesImgOK2.kept [XHost] {B S : BitVec 64} {st : Store} {img : StoreImg2} (hok : NodesImgOK2 st img) (h : StoreAcc2 B S img) : KeptWr B st := by
+  intro (g : Nat) v hn
+  rcases Nat.lt_or_ge g img.fl with hl | hl
+  · exact h.wr.2 g v (hok.tie g v hn hl)
+  obtain ⟨ent, he, rfl⟩ := node?_eq_some hn
+  have hs : g + ent.node.units ≤ st.top := (hok.wf2.span g ent he).2
+  have hl' := hok.arena.len
+  have ht := hok.wf2.top_le
+  have hc := hok.wf2.cap_le
+  have hu := units_long ent.node
+  have w : ∀ o n, o + n ≤ 4 * ent.node.units → WrOK (B + BitVec.ofNat 64 (4 * g + o)) n := fun o n ho => h.at (by omega) (by omega) (by omega)
+  generalize ent.node = v at hu w
+  cases v with
+  | e x => cases x <;> first | exact w 1 1 (by simp only at hu; omega) | exact ⟨w 1 1 (by simp only at hu; omega), w 16 _ (by simp only at hu; omega)⟩
+  | l x => exact w 16 4 (by simp only at hu; omega)
+  | n x => exact w 16 4 (by simp only at hu; omega)
+  | _ => trivial
+
+/-- **What `cap_rehash` needs of the store and its tables**: the nodes are right (the arena and the units that T_GEN
+compares), and the four tables have their geometry. What the tables HOLD is not asked: the text empties them before it
+reads one. The three parts stand in the order of `GenImgsOK2`. -/
+def NodesOK2 (st : Store) (img : StoreImg2) (g : GenImg) : Prop :=
+  NodesImgOK2 st img ∧ TablesGeo2 img g ∧ PayloadOK2 st img.us
+
+/-- Tables that are right have their geometry: a caller with the whole image has what the contract asks. -/
+theorem NodesOK2.of_imgs {st : Store} {img : StoreImg2} {g : GenImg} (h : GenImgsOK2 st img g) : NodesOK2 st img g :=
+  ⟨⟨h.1.wf2, h.1.arena, h.1.top, h.1.limit, h.1.floor, h.1.tie⟩,
+    { tapp := ⟨h.1.tapp.lg_pos, h.1.tapp.lg_le31, h.1.tapp.len, h.1.tapp.limit_lt,
+        Nat.le_trans h.1.tapp.near_le (Nat.le_of_lt h.1.tapp.limit_lt)⟩
+      tlam := ⟨h.1.tlam.lg_pos, h.1.tlam.lg_le31, h.1.tlam.len, h.1.tlam.limit_lt, h.1.tlam.near_le⟩
+      tpi := ⟨h.1.tpi.lg_pos, h.1.tpi.lg_le31, h.1.tpi.len, h.1.tpi.limit_lt, h.1.tpi.near_le⟩
+      tgen := ⟨h.2.1.lg_le31, h.2.1.len, h.2.1.limit_lt, h.2.1.lg_ge3, h.2.1.al8, h.2.1.nowrap, h.2.1.flg_ge3,
+        h.2.1.flg_le⟩
+      near_app := h.1.tapp.near_le },
+    h.2.2⟩
+
+/-! ## The store's cells with any count words -/
+
+/-- **The cells of the store with any words in the three hot tables' count words** (`ra` for T_APP at 152, `rl` for T_LAM
+at 216, `rp` for T_PI at 280): `StoreCells2` otherwise. A right table's count word is `limit - count`; a maker that gave
+up on a full table has left the word below 0, which is no `limit - count`. The text writes the three words before it
+reads one. (T_GEN's count word is `GenImg.count` itself, so `GenCells` holds any word there.) -/
+def StoreCellsAt2 (B S : BitVec 64) (img : StoreImg2) (ra rl rp : BitVec 64) : SepProp :=
+  (X86WP.Heap.pointsToWords32 B img.us) ∗ ((S + 72#64) ↦₆₄ BitVec.ofNat 64 img.top) ∗
+    ((S + 80#64) ↦₆₄ BitVec.ofNat 64 img.limit) ∗ ((S + 88#64) ↦₆₄ BitVec.ofNat 64 (img.limit - 3)) ∗
+    ((((S + 128#64) ↦₆₄ img.tapp.base) ∗ ((S + 136#64) ↦₆₄ BitVec.ofNat 64 ((img.tapp.n - 1) * 4)) ∗
+        ((S + 144#64) ↦₆₄ BitVec.ofNat 64 img.tapp.near) ∗ ((S + 152#64) ↦₆₄ ra) ∗
+        ((S + 160#64) ↦₆₄ BitVec.ofNat 64 img.tapp.limit) ∗
+        (ConLecheX86.Prove.Store.pointsToWords32 img.tapp.base img.tapp.slots)) ∗
+      ((S + 2304#64) ↦₆₄ BitVec.ofNat 64 (img.tapp.n - 1)) ∗ ((S + 2320#64) ↦₆₄ BitVec.ofNat 64 img.tapp.limit) ∗
+      ((S + 2360#64) ↦₃₂ 0xF000#32)) ∗
+    ((((S + 192#64) ↦₆₄ img.tlam.base) ∗ ((S + 200#64) ↦₆₄ BitVec.ofNat 64 ((img.tlam.n - 1) * 4)) ∗
+        ((S + 208#64) ↦₆₄ BitVec.ofNat 64 img.tlam.near) ∗ ((S + 216#64) ↦₆₄ rl) ∗
+        ((S + 224#64) ↦₆₄ BitVec.ofNat 64 img.tlam.limit) ∗
+        (ConLecheX86.Prove.Store.pointsToWords32 img.tlam.base img.tlam.slots)) ∗
+      ((S + 2328#64) ↦₆₄ BitVec.ofNat 64 (img.tlam.n - 1)) ∗ ((S + 2336#64) ↦₆₄ BitVec.ofNat 64 img.tlam.n)) ∗
+    ((((S + 256#64) ↦₆₄ img.tpi.base) ∗ ((S + 264#64) ↦₆₄ BitVec.ofNat 64 ((img.tpi.n - 1) * 4)) ∗
+        ((S + 272#64) ↦₆₄ BitVec.ofNat 64 img.tpi.near) ∗ ((S + 280#64) ↦₆₄ rp) ∗
+        ((S + 288#64) ↦₆₄ BitVec.ofNat 64 img.tpi.limit) ∗
+        (ConLecheX86.Prove.Store.pointsToWords32 img.tpi.base img.tpi.slots)) ∗
+      ((S + 2344#64) ↦₆₄ BitVec.ofNat 64 (img.tpi.n - 1)) ∗ ((S + 2352#64) ↦₆₄ BitVec.ofNat 64 img.tpi.n))
+
+/-- `StoreCells2` is the case of the right count words. -/
+theorem storeCells2_at (B S : BitVec 64) (img : StoreImg2) :
+    StoreCells2 B S img = StoreCellsAt2 B S img (BitVec.ofNat 64 (img.tapp.limit - img.tapp.count))
+      (BitVec.ofNat 64 (img.tlam.limit - img.tlam.count)) (BitVec.ofNat 64 (img.tpi.limit - img.tpi.count)) := rfl
 
 /-! ## The machine contract -/
 
@@ -106,15 +219,21 @@ structure Args2 where
   P : Nat
   /-- `S_SCR_BASE`, in units. -/
   sb : Nat
+  /-- T_APP's count word. -/
+  ra : BitVec 64 := BitVec.ofNat 64 (img.tapp.limit - img.tapp.count)
+  /-- T_LAM's count word. -/
+  rl : BitVec 64 := BitVec.ofNat 64 (img.tlam.limit - img.tlam.count)
+  /-- T_PI's count word. -/
+  rp : BitVec 64 := BitVec.ofNat 64 (img.tpi.limit - img.tpi.count)
 
 section Contract
 
 variable [XHost]
 
 def capRehashC2 : Contract Args2 where
-  pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
+  pre x t := StoreCellsAt2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img x.ra x.rl x.rp ∗
     GenCells t.regs.r14.toBitVec x.g ∗ TierCells t.regs.r14.toBitVec x.P x.sb
-  args x _ := GenImgsOK2 x.st x.img x.g ∧ CutAt x.st x.P x.st' ∧ TiledTo2 x.st x.img.us x.P ∧
+  args x _ := NodesOK2 x.st x.img x.g ∧ CutAt x.st x.P x.st' ∧ TiledTo2 x.st x.img.us x.P ∧
     ZeroOK2 x.img x.g ∧ x.P ≤ x.sb ∧ x.P ≤ x.img.top ∧ x.sb < 2 ^ 64 ∧ 2 ≤ x.P ∧
     enterCount x.st x.P keyApp ≤ x.img.tapp.limit ∧ enterCount x.st x.P keyLam ≤ x.img.tlam.limit ∧
     enterCount x.st x.P keyPi ≤ x.img.tpi.limit ∧ genEnterCount x.st x.P ≤ x.g.limit
@@ -125,13 +244,12 @@ def capRehashC2 : Contract Args2 where
       img'.top = x.img.top ∧ img'.limit = x.img.limit⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g' ∗
       TierCells t.regs.r14.toBitVec x.P x.sb)
-  ends _ t a s := ConLecheX86.Prove.F1.GiveUpAt t a s
 
 abbrev CapRehashMeets2 : Prop := capRehashC2.Meets 16 (Kraken.Labels.label! "cap_rehash")
 
 /-- The contract's `pre`, as a rewrite. -/
 theorem capRehashC2_pre (x : Args2) (t : MachineData) :
-    capRehashC2.pre x t = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
+    capRehashC2.pre x t = (StoreCellsAt2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img x.ra x.rl x.rp ∗
       GenCells t.regs.r14.toBitVec x.g ∗ TierCells t.regs.r14.toBitVec x.P x.sb) := rfl
 
 /-- The contract's `acc`, as a rewrite. -/

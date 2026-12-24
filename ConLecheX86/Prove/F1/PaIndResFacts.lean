@@ -1,9 +1,11 @@
 import ConLecheX86.Prove.F1.PaRlist
 import ConLecheX86.Prove.F1.Blocks
+import ConLecheX86.Prove.F1.Look
+import ConLecheX86.Prove.F1.Mixed
 
 open Kraken.X64
 
-open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse
+open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Renum
 open ConLecheX86.Prove.F1.Apply
 
 namespace ConLecheX86.Prove.F1.PaIndRes
@@ -47,6 +49,13 @@ structure Args where
   tys : List IndTypeRec
   cts : List IndCtorRec
   rcs : List IndRecRec
+  /-- the stream's renumbering before the line -/
+  ren : RenMap
+
+/-- The mixed records of the line. -/
+def mT (x : Args) : List IndTypeRec := x.tys.map (mixTy x.ren.names.word x.ren.exprs.word)
+def mC (x : Args) : List IndCtorRec := x.cts.map (mixCt x.ren.names.word x.ren.exprs.word)
+def mR (x : Args) : List IndRecRec := x.rcs.map (mixRc x.ren.names.word x.ren.exprs.word)
 
 namespace Args
 
@@ -620,11 +629,11 @@ theorem RWs_zero (x : Args) : RWs x 0 0 = x.RW :=
 /-- **The facts of the resolved blocks**: every resolved id was bound (below the map's count) and every count
 word of a resolved block is below `2 ^ 32`. -/
 structure Done (x : Args) (kt kc kh kr ku : Nat) : Prop where
-  lb : ∀ j, lmask x kt kh j → (x.LW.getD j 0#64).toNat < x.m.nn
-  nb : ∀ j, nmask x kt kc kh j → (x.iw j).toNat < x.m.nn
-  eb : ∀ j, emask x kt kc kh j → (x.iw j).toNat < x.m.ne
-  rnb : ∀ j, rnmask x kr ku j → (x.RW.getD j 0#64).toNat < x.m.nn
-  reb : ∀ j, remask x kr ku j → (x.RW.getD j 0#64).toNat < x.m.ne
+  lb : ∀ j, lmask x kt kh j → Bnd x.m.nm.cells x.m.cap (x.LW.getD j 0#64).toNat
+  nb : ∀ j, nmask x kt kc kh j → Bnd x.m.nm.cells x.m.cap (x.iw j).toNat
+  eb : ∀ j, emask x kt kc kh j → Bnd x.m.ex.cells x.m.cap (x.iw j).toNat
+  rnb : ∀ j, rnmask x kr ku j → Bnd x.m.nm.cells x.m.cap (x.RW.getD j 0#64).toNat
+  reb : ∀ j, remask x kr ku j → Bnd x.m.ex.cells x.m.cap (x.RW.getD j 0#64).toNat
   ct : ∀ i, i < kt → (x.iw (x.o + 20 * i + 13)).toNat < 2 ^ 32 ∧ (x.iw (x.o + 20 * i + 11)).toNat < 2 ^ 32 ∧
     (x.iw (x.o + 20 * i + 12)).toNat < 2 ^ 32
   cc : ∀ c, c < kc → (x.iw (x.oc + 10 * c + 8)).toNat < 2 ^ 32 ∧ (x.iw (x.oc + 10 * c + 7)).toNat < 2 ^ 32 ∧
@@ -651,9 +660,9 @@ theorem Done.zero : Done x 0 0 0 0 0 where
 
 /-- One TYPE block resolved. -/
 theorem Done.sty {i : Nat} (hD : Done x i 0 0 0 0)
-    (hA : ∀ j, LS.W x (.tA i) j → (x.LW.getD j 0#64).toNat < x.m.nn)
-    (hC : ∀ j, LS.W x (.tC i) j → (x.LW.getD j 0#64).toNat < x.m.nn)
-    (hn : (x.iw (x.o + 20 * i + 10)).toNat < x.m.nn) (he : (x.iw (x.o + 20 * i + 14)).toNat < x.m.ne)
+    (hA : ∀ j, LS.W x (.tA i) j → Bnd x.m.nm.cells x.m.cap (x.LW.getD j 0#64).toNat)
+    (hC : ∀ j, LS.W x (.tC i) j → Bnd x.m.nm.cells x.m.cap (x.LW.getD j 0#64).toNat)
+    (hn : Bnd x.m.nm.cells x.m.cap (x.iw (x.o + 20 * i + 10)).toNat) (he : Bnd x.m.ex.cells x.m.cap (x.iw (x.o + 20 * i + 14)).toNat)
     (hc : (x.iw (x.o + 20 * i + 13)).toNat < 2 ^ 32 ∧ (x.iw (x.o + 20 * i + 11)).toNat < 2 ^ 32 ∧
       (x.iw (x.o + 20 * i + 12)).toNat < 2 ^ 32) :
     Done x (i + 1) 0 0 0 0 where
@@ -682,8 +691,8 @@ theorem Done.sty {i : Nat} (hD : Done x i 0 0 0 0)
 
 /-- One CTOR block resolved. -/
 theorem Done.sct {c : Nat} (hD : Done x x.tys.length c 0 0 0)
-    (hi : (x.iw (x.oc + 10 * c)).toNat.testBit 1 = true → (x.iw (x.oc + 10 * c + 2)).toNat < x.m.nn)
-    (hn : (x.iw (x.oc + 10 * c + 6)).toNat < x.m.nn) (he : (x.iw (x.oc + 10 * c + 9)).toNat < x.m.ne)
+    (hi : (x.iw (x.oc + 10 * c)).toNat.testBit 1 = true → Bnd x.m.nm.cells x.m.cap (x.iw (x.oc + 10 * c + 2)).toNat)
+    (hn : Bnd x.m.nm.cells x.m.cap (x.iw (x.oc + 10 * c + 6)).toNat) (he : Bnd x.m.ex.cells x.m.cap (x.iw (x.oc + 10 * c + 9)).toNat)
     (hc : (x.iw (x.oc + 10 * c + 8)).toNat < 2 ^ 32 ∧ (x.iw (x.oc + 10 * c + 7)).toNat < 2 ^ 32 ∧
       ((x.iw (x.oc + 10 * c)).toNat.testBit 0 = true → (x.iw (x.oc + 10 * c + 1)).toNat < 2 ^ 32)) :
     Done x x.tys.length (c + 1) 0 0 0 where
@@ -713,8 +722,8 @@ theorem Done.sct {c : Nat} (hD : Done x x.tys.length c 0 0 0)
 
 /-- One REC block's head resolved (its `all` list, name, type, the four counts). -/
 theorem Done.srh {r : Nat} (hD : Done x x.tys.length x.cts.length r r 0)
-    (hA : ∀ j, LS.W x (.rA r) j → (x.LW.getD j 0#64).toNat < x.m.nn)
-    (hn : (x.iw (x.or + 15 * r + 7)).toNat < x.m.nn) (he : (x.iw (x.or + 15 * r + 14)).toNat < x.m.ne)
+    (hA : ∀ j, LS.W x (.rA r) j → Bnd x.m.nm.cells x.m.cap (x.LW.getD j 0#64).toNat)
+    (hn : Bnd x.m.nm.cells x.m.cap (x.iw (x.or + 15 * r + 7)).toNat) (he : Bnd x.m.ex.cells x.m.cap (x.iw (x.or + 15 * r + 14)).toNat)
     (hc : (x.iw (x.or + 15 * r + 11)).toNat < 2 ^ 32 ∧ (x.iw (x.or + 15 * r + 10)).toNat < 2 ^ 32 ∧
       (x.iw (x.or + 15 * r + 9)).toNat < 2 ^ 32 ∧ (x.iw (x.or + 15 * r + 8)).toNat < 2 ^ 32) :
     Done x x.tys.length x.cts.length (r + 1) r 0 where
@@ -743,8 +752,8 @@ theorem Done.srh {r : Nat} (hD : Done x x.tys.length x.cts.length r r 0)
 /-- One rule resolved. -/
 theorem Done.sru {kh r u : Nat} (hD : Done x x.tys.length x.cts.length kh r u) (hr : r < x.rcs.length)
     (hu : u < rcnt x r)
-    (hn : (x.RW.getD (rbase x r + 4 * u + 1) 0#64).toNat < x.m.nn)
-    (he : (x.RW.getD (rbase x r + 4 * u + 3) 0#64).toNat < x.m.ne)
+    (hn : Bnd x.m.nm.cells x.m.cap (x.RW.getD (rbase x r + 4 * u + 1) 0#64).toNat)
+    (he : Bnd x.m.ex.cells x.m.cap (x.RW.getD (rbase x r + 4 * u + 3) 0#64).toNat)
     (hc : (x.RW.getD (rbase x r + 4 * u + 2) 0#64).toNat < 2 ^ 32) :
     Done x x.tys.length x.cts.length kh r (u + 1) where
   lb := hD.lb
@@ -809,21 +818,19 @@ theorem LS.W_of {s : LS} {off n : Nat} (hp : x.iw (s.q x) = x.lb + BitVec.ofNat 
   rw [hp, hn, offL_eq h h8]
   exact ⟨by omega, by omega⟩
 
-theorem namesR_rsN (hm : MapOK x.p.names x.m.nm x.m.nn x.m.cap) {w : BitVec 64} (hw : w.toNat < x.m.nn) :
-    namesR x.p w.toNat = some (rsN x w).toNat := by
-  have hs := hm.size
-  have hc := hm.cell w.toNat (by omega)
+theorem namesR_rsN (hm : Look x.p.names x.ren.names.word x.m.nm.cells x.m.cap) {w : BitVec 64} (hw : Bnd x.m.nm.cells x.m.cap w.toNat) :
+    namesR x.p (x.ren.names.word w.toNat) = some (rsN x w).toNat := by
+  obtain ⟨h1, h2⟩ := hm.at hw
   unfold namesR rsN
-  rw [Array.getElem?_eq_getElem (by omega), BitVec.toNat_setWidth,
-    Nat.mod_eq_of_lt (by have := (x.m.nm.cells.getD w.toNat 0#32).isLt; omega), hc]
+  rw [Array.getElem?_eq_getElem h1, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.m.nm.cells.getD w.toNat 0#32).isLt; omega), ← h2]
+  simp [Array.getD, h1]
 
-theorem exprsR_rsE (hm : MapOK x.p.exprs x.m.ex x.m.ne x.m.cap) {w : BitVec 64} (hw : w.toNat < x.m.ne) :
-    exprsR x.p w.toNat = some (rsE x w).toNat := by
-  have hs := hm.size
-  have hc := hm.cell w.toNat (by omega)
+theorem exprsR_rsE (hm : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap) {w : BitVec 64} (hw : Bnd x.m.ex.cells x.m.cap w.toNat) :
+    exprsR x.p (x.ren.exprs.word w.toNat) = some (rsE x w).toNat := by
+  obtain ⟨h1, h2⟩ := hm.at hw
   unfold exprsR rsE
-  rw [Array.getElem?_eq_getElem (by omega), BitVec.toNat_setWidth,
-    Nat.mod_eq_of_lt (by have := (x.m.ex.cells.getD w.toNat 0#32).isLt; omega), hc]
+  rw [Array.getElem?_eq_getElem h1, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.m.ex.cells.getD w.toNat 0#32).isLt; omega), ← h2]
+  simp [Array.getD, h1]
 
 /-- A list whose words no resolved position meets is the same list after. -/
 theorem listAt_keep {nm : Rsv} {f g : BitVec 64 → BitVec 64} {M N : Nat → Prop} {lb : BitVec 64}
@@ -836,18 +843,18 @@ theorem listAt_keep {nm : Rsv} {f g : BitVec 64 → BitVec 64} {M N : Nat → Pr
   obtain ⟨h1, h2⟩ := hfree off hp hl j hj
   rw [hx j hj]; unfold wn; rw [sel_getD_none h1 h2]
 
-/-- A raw list whose words are all resolved by `f`. -/
-theorem listAt_res {nm : Rsv} {f g : BitVec 64 → BitVec 64} {M N : Nat → Prop} {lb : BitVec 64}
+theorem listAt_res {nm : Rsv} {g0 : Nat → Nat} {f g : BitVec 64 → BitVec 64} {M N : Nat → Prop} {lb : BitVec 64}
     {L : List (BitVec 64)} {ptr cnt : BitVec 64} {xs : List Nat} (h : ListAt rawR lb L ptr cnt xs)
     (hres : ∀ off, ptr = lb + BitVec.ofNat 64 (8 * off) → off + xs.length ≤ L.length →
-      ∀ j, j < xs.length → M (off + j) ∧ nm (L.getD (off + j) 0#64).toNat = some (f (L.getD (off + j) 0#64)).toNat) :
-    ListAt nm lb (sel f g M N L) ptr cnt xs := by
+      ∀ j, j < xs.length → M (off + j) ∧ nm (g0 (L.getD (off + j) 0#64).toNat) = some (f (L.getD (off + j) 0#64)).toNat) :
+    ListAt nm lb (sel f g M N L) ptr cnt (xs.map g0) := by
   obtain ⟨hc, off, hp, hl, hx⟩ := h
-  refine ⟨hc, off, hp, by rw [sel_length]; exact hl, fun j hj => ?_⟩
+  refine ⟨by rw [List.length_map]; exact hc, off, hp, by rw [sel_length, List.length_map]; exact hl, fun j hj => ?_⟩
+  rw [List.length_map] at hj
   obtain ⟨h1, h2⟩ := hres off hp hl j hj
   have e : xs[j] = (L.getD (off + j) 0#64).toNat := by
     have := hx j hj; unfold rawR wn at this; exact Option.some.inj this
-  rw [e, h2]; unfold wn; rw [sel_getD_M (by omega) h1]
+  rw [List.getElem_map, e, h2]; unfold wn; rw [sel_getD_M (by omega) h1]
 
 end Views
 
@@ -876,10 +883,10 @@ theorem iws_rc (L : Layout x) {r f : Nat} (hr : r < x.rcs.length) (hf : f < 15) 
 
 /-- A raw list field of a block, resolved: every word of it is resolved and its id bound. -/
 theorem list_res (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.length 0)
-    (hnm : MapOK x.p.names x.m.nm x.m.nn x.m.cap) (hl8 : 8 * x.LW.length < 2 ^ 64) {s : LS} (hs : s.ok x)
+    (hnm : Look x.p.names x.ren.names.word x.m.nm.cells x.m.cap) (hl8 : 8 * x.LW.length < 2 ^ 64) {s : LS} (hs : s.ok x)
     (hd : s.done x.tys.length x.rcs.length) {xs : List Nat}
     (h : ListAt rawR x.lb x.LW (x.iw (s.q x)) (x.iw (s.q x + 1)) xs) :
-    ListAt (namesR x.p) x.lb (LWs x x.tys.length x.rcs.length) (x.iw (s.q x)) (x.iw (s.q x + 1)) xs := by
+    ListAt (namesR x.p) x.lb (LWs x x.tys.length x.rcs.length) (x.iw (s.q x)) (x.iw (s.q x + 1)) (xs.map x.ren.names.word) := by
   have hc := h.1
   refine listAt_res h (fun off hp hl j hj => ?_)
   have hW := LS.W_of hp hc hl hl8 hj
@@ -897,11 +904,11 @@ theorem list_keep (L : Layout x) (hl8 : 8 * x.LW.length < 2 ^ 64) {s : LS} (hs :
 
 theorem ty_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.length 0)
     (hlen : x.o + 20 * x.tys.length ≤ x.IW.length)
-    (hnm : MapOK x.p.names x.m.nm x.m.nn x.m.cap) (hex : MapOK x.p.exprs x.m.ex x.m.ne x.m.cap)
+    (hnm : Look x.p.names x.ren.names.word x.m.nm.cells x.m.cap) (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap)
     (hl8 : 8 * x.LW.length < 2 ^ 64) {i : Nat} (hi : i < x.tys.length)
     (ht : TyAt rawR rawR x.lb x.LW x.IW (x.o + 20 * i) x.tys[i]) :
     TyAt (namesR x.p) (exprsR x.p) x.lb (LWs x x.tys.length x.rcs.length)
-      (IWs x x.tys.length x.cts.length x.rcs.length) (x.o + 20 * i) x.tys[i] := by
+      (IWs x x.tys.length x.cts.length x.rcs.length) (x.o + 20 * i) (mixTy x.ren.names.word x.ren.exprs.word x.tys[i]) := by
   have hw : ∀ f, f < 20 → f ≠ 10 → f ≠ 14 →
       wn (IWs x x.tys.length x.cts.length x.rcs.length) (x.o + 20 * i + f) = wn x.IW (x.o + 20 * i + f) :=
     fun f hf h1 h2 => by unfold wn; rw [iws_ty L hi hf h1 h2]
@@ -936,6 +943,7 @@ theorem ty_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
     name := by
       have e : x.tys[i].cv.name = (x.IW.getD (x.o + 20 * i + 10) 0#64).toNat := by
         have := ht.name; unfold rawR wn at this; exact Option.some.inj this
+      show namesR x.p (x.ren.names.word x.tys[i].cv.name) = _
       unfold wn; rw [h10, e]; exact namesR_rsN hnm (hD.nb _ hnM)
     numIndices := by rw [hw 11 (by omega) (by omega) (by omega)]; exact ht.numIndices
     numNested := by rw [hw 12 (by omega) (by omega) (by omega)]; exact ht.numNested
@@ -943,6 +951,7 @@ theorem ty_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
     type := by
       have e : x.tys[i].cv.type = (x.IW.getD (x.o + 20 * i + 14) 0#64).toNat := by
         have := ht.type; unfold rawR wn at this; exact Option.some.inj this
+      show exprsR x.p (x.ren.exprs.word x.tys[i].cv.type) = _
       unfold wn; rw [h14, e]; exact exprsR_rsE hex (hD.eb _ heM)
     isImpredicative := by rw [hw 15 (by omega) (by omega) (by omega)]; exact ht.isImpredicative
     isK := by rw [hw 16 (by omega) (by omega) (by omega)]; exact ht.isK
@@ -952,11 +961,11 @@ theorem ty_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
 
 theorem ct_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.length 0)
     (hlen : x.oc + 10 * x.cts.length ≤ x.IW.length)
-    (hnm : MapOK x.p.names x.m.nm x.m.nn x.m.cap) (hex : MapOK x.p.exprs x.m.ex x.m.ne x.m.cap)
+    (hnm : Look x.p.names x.ren.names.word x.m.nm.cells x.m.cap) (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap)
     (hl8 : 8 * x.LW.length < 2 ^ 64) {c : Nat} (hc : c < x.cts.length)
     (ht : CtAt rawR rawR x.lb x.LW x.IW (x.oc + 10 * c) x.cts[c]) :
     CtAt (namesR x.p) (exprsR x.p) x.lb (LWs x x.tys.length x.rcs.length)
-      (IWs x x.tys.length x.cts.length x.rcs.length) (x.oc + 10 * c) x.cts[c] := by
+      (IWs x x.tys.length x.cts.length x.rcs.length) (x.oc + 10 * c) (mixCt x.ren.names.word x.ren.exprs.word x.cts[c]) := by
   have hw : ∀ f, f < 10 → f ≠ 6 → f ≠ 9 → f ≠ 2 →
       wn (IWs x x.tys.length x.cts.length x.rcs.length) (x.oc + 10 * c + f) = wn x.IW (x.oc + 10 * c + f) :=
     fun f hf h1 h2 h3 => by unfold wn; rw [iws_ct L hc hf h1 h2 h3]
@@ -977,11 +986,12 @@ theorem ct_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
   simp only [Nat.add_zero] at h0
   exact {
     hasCidx := by rw [h0]; exact ht.hasCidx
-    hasInduct := by rw [h0]; exact ht.hasInduct
+    hasInduct := by rw [h0]; exact ht.hasInduct.trans (by show _ = (x.cts[c].induct.map _).isSome; rw [Option.isSome_map])
     cidx := by rw [hw 1 (by omega) (by omega) (by omega) (by omega)]; exact ht.cidx
     induct := by
       have hi := ht.induct
       have hb := ht.hasInduct
+      show OptIdAt _ _ (x.cts[c].induct.map x.ren.names.word)
       revert hi hb
       cases x.cts[c].induct with
       | none => intro _ _; trivial
@@ -993,7 +1003,7 @@ theorem ct_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
           unfold wn at hb; simp only [Option.isSome_some] at hb; exact hb
         have hM := (nmask_ct L hc (f := 2) (by omega) (Nat.le_refl _) (Nat.le_refl _)
           (kc := x.cts.length) (kh := x.rcs.length)).2 ⟨hc, Or.inr ⟨rfl, hbit⟩⟩
-        show namesR x.p v = some (wn _ _)
+        show namesR x.p (x.ren.names.word v) = some (wn _ _)
         unfold wn; rw [IWs, sel_getD_M (by omega) hM, e]; exact namesR_rsN hnm (hD.nb _ hM)
     isUnsafe := by rw [hw 3 (by omega) (by omega) (by omega) (by omega)]; exact ht.isUnsafe
     lps := by
@@ -1002,21 +1012,23 @@ theorem ct_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
     name := by
       have e : x.cts[c].cv.name = (x.IW.getD (x.oc + 10 * c + 6) 0#64).toNat := by
         have := ht.name; unfold rawR wn at this; exact Option.some.inj this
+      show namesR x.p (x.ren.names.word x.cts[c].cv.name) = _
       unfold wn; rw [h6, e]; exact namesR_rsN hnm (hD.nb _ hnM)
     numFields := by rw [hw 7 (by omega) (by omega) (by omega) (by omega)]; exact ht.numFields
     numParams := by rw [hw 8 (by omega) (by omega) (by omega) (by omega)]; exact ht.numParams
     type := by
       have e : x.cts[c].cv.type = (x.IW.getD (x.oc + 10 * c + 9) 0#64).toNat := by
         have := ht.type; unfold rawR wn at this; exact Option.some.inj this
+      show exprsR x.p (x.ren.exprs.word x.cts[c].cv.type) = _
       unfold wn; rw [h9, e]; exact exprsR_rsE hex (hD.eb _ heM) }
 
 theorem rc_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.length 0)
     (hlen : x.or + 15 * x.rcs.length ≤ x.IW.length)
-    (hnm : MapOK x.p.names x.m.nm x.m.nn x.m.cap) (hex : MapOK x.p.exprs x.m.ex x.m.ne x.m.cap)
+    (hnm : Look x.p.names x.ren.names.word x.m.nm.cells x.m.cap) (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap)
     (hl8 : 8 * x.LW.length < 2 ^ 64) {r : Nat} (hr : r < x.rcs.length)
     (ht : RcAt rawR rawR x.lb x.LW x.IW (x.or + 15 * r) x.rcs[r]) :
     RcAt (namesR x.p) (exprsR x.p) x.lb (LWs x x.tys.length x.rcs.length)
-      (IWs x x.tys.length x.cts.length x.rcs.length) (x.or + 15 * r) x.rcs[r] := by
+      (IWs x x.tys.length x.cts.length x.rcs.length) (x.or + 15 * r) (mixRc x.ren.names.word x.ren.exprs.word x.rcs[r]) := by
   have hw : ∀ f, f < 15 → f ≠ 7 → f ≠ 14 →
       wn (IWs x x.tys.length x.cts.length x.rcs.length) (x.or + 15 * r + f) = wn x.IW (x.or + 15 * r + f) :=
     fun f hf h1 h2 => by unfold wn; rw [iws_rc L hr hf h1 h2]
@@ -1045,6 +1057,7 @@ theorem rc_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
     name := by
       have e : x.rcs[r].cv.name = (x.IW.getD (x.or + 15 * r + 7) 0#64).toNat := by
         have := ht.name; unfold rawR wn at this; exact Option.some.inj this
+      show namesR x.p (x.ren.names.word x.rcs[r].cv.name) = _
       unfold wn; rw [h7, e]; exact namesR_rsN hnm (hD.nb _ hnM)
     numIndices := by rw [hw 8 (by omega) (by omega) (by omega)]; exact ht.numIndices
     numMinors := by rw [hw 9 (by omega) (by omega) (by omega)]; exact ht.numMinors
@@ -1053,6 +1066,7 @@ theorem rc_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
     type := by
       have e : x.rcs[r].cv.type = (x.IW.getD (x.or + 15 * r + 14) 0#64).toNat := by
         have := ht.type; unfold rawR wn at this; exact Option.some.inj this
+      show exprsR x.p (x.ren.exprs.word x.rcs[r].cv.type) = _
       unfold wn; rw [h14, e]; exact exprsR_rsE hex (hD.eb _ heM) }
 
 /-- The raw rules of recursor `r`: their RULEBUF offset is `rbase`, their count `rcnt`. -/
@@ -1066,13 +1080,13 @@ theorem rules_base (hr8 : 8 * x.RW.length < 2 ^ 64) {r : Nat} {rules : List Rule
 
 theorem rules_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.length 0)
     (hlen : x.or + 15 * x.rcs.length ≤ x.IW.length)
-    (hnm : MapOK x.p.names x.m.nm x.m.nn x.m.cap) (hex : MapOK x.p.exprs x.m.ex x.m.ne x.m.cap)
+    (hnm : Look x.p.names x.ren.names.word x.m.nm.cells x.m.cap) (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap)
     (hr8 : 8 * x.RW.length < 2 ^ 64) {r : Nat} (hr : r < x.rcs.length)
     (hu : RulesAt rawR rawR x.rb x.RW (x.IW.getD (x.or + 15 * r + 12) 0) (x.IW.getD (x.or + 15 * r + 13) 0)
       x.rcs[r].rules) :
     RulesAt (namesR x.p) (exprsR x.p) x.rb (RWs x x.rcs.length 0)
       ((IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 12) 0)
-      ((IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 13) 0) x.rcs[r].rules := by
+      ((IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 13) 0) (x.rcs[r].rules.map (ruleIds x.ren.names.word x.ren.exprs.word)) := by
   have h12 : (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 12) 0 =
       x.IW.getD (x.or + 15 * r + 12) 0 := iws_rc L hr (f := 12) (by omega) (by omega) (by omega)
   have h13 : (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 13) 0 =
@@ -1081,8 +1095,10 @@ theorem rules_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.l
   obtain ⟨hc, off, hp, hl, hx⟩ := hu
   have hb : rbase x r = off := by unfold rbase; rw [show x.iw (x.or + 15 * r + 12) = _ from hp]; exact offR_eq hl hr8
   have hcn : rcnt x r = x.rcs[r].rules.length := hc
-  refine ⟨hc, off, hp, by rw [RWs, sel_length]; exact hl, fun u hu => ?_⟩
+  refine ⟨by rw [List.length_map]; exact hc, off, hp, by rw [RWs, sel_length, List.length_map]; exact hl, fun u hu => ?_⟩
+  rw [List.length_map] at hu
   obtain ⟨h1, h2, h3⟩ := hx u hu
+  rw [List.getElem_map]
   have hu' : u < rcnt x r := by omega
   have hd : rdone x.rcs.length 0 r u := Or.inl hr
   have m1 := (rnmask_at L hr hu' (f := 1) (by omega) (kr := x.rcs.length) (ku := 0)).2 ⟨hd, rfl⟩
@@ -1097,11 +1113,13 @@ theorem rules_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.l
   refine ⟨?_, ?_, ?_⟩
   · have e : x.rcs[r].rules[u].ctor = (x.RW.getD (off + 4 * u + 1) 0#64).toNat := by
       unfold rawR wn at h1; exact Option.some.inj h1
+    show namesR x.p (x.ren.names.word x.rcs[r].rules[u].ctor) = _
     unfold wn; rw [RWs, sel_getD_M (by omega) m1, e]
     exact namesR_rsN hnm (hD.rnb _ (by rw [← hb] at m1 ⊢; exact m1))
   · unfold wn; rw [RWs, sel_getD_none n2 e2]; exact h2
   · have e : x.rcs[r].rules[u].rhs = (x.RW.getD (off + 4 * u + 3) 0#64).toNat := by
       unfold rawR wn at h3; exact Option.some.inj h3
+    show exprsR x.p (x.ren.exprs.word x.rcs[r].rules[u].rhs) = _
     unfold wn; rw [RWs, sel_getD_N (by omega) n3 m3, e]
     exact exprsR_rsE hex (hD.reb _ (by rw [← hb] at m3 ⊢; exact m3))
 
@@ -1140,22 +1158,25 @@ theorem counts_ok (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.leng
 theorem res_views (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.length 0)
     (hT : TysAt rawR rawR x.lb x.LW x.IW x.o x.tys) (hC : CtsAt rawR rawR x.lb x.LW x.IW x.oc x.cts)
     (hR : RcsAt rawR rawR x.lb x.LW x.IW x.or x.rcs) (hU : RcsRules rawR rawR x.rb x.RW x.IW x.or x.rcs)
-    (hnm : MapOK x.p.names x.m.nm x.m.nn x.m.cap) (hex : MapOK x.p.exprs x.m.ex x.m.ne x.m.cap)
+    (hnm : Look x.p.names x.ren.names.word x.m.nm.cells x.m.cap) (hex : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap)
     (hl8 : 8 * x.LW.length < 2 ^ 64) (hr8 : 8 * x.RW.length < 2 ^ 64) :
     TysAt (namesR x.p) (exprsR x.p) x.lb (LWs x x.tys.length x.rcs.length)
-        (IWs x x.tys.length x.cts.length x.rcs.length) x.o x.tys ∧
+        (IWs x x.tys.length x.cts.length x.rcs.length) x.o (mT x) ∧
       CtsAt (namesR x.p) (exprsR x.p) x.lb (LWs x x.tys.length x.rcs.length)
-        (IWs x x.tys.length x.cts.length x.rcs.length) x.oc x.cts ∧
+        (IWs x x.tys.length x.cts.length x.rcs.length) x.oc (mC x) ∧
       RcsAt (namesR x.p) (exprsR x.p) x.lb (LWs x x.tys.length x.rcs.length)
-        (IWs x x.tys.length x.cts.length x.rcs.length) x.or x.rcs ∧
+        (IWs x x.tys.length x.cts.length x.rcs.length) x.or (mR x) ∧
       RcsRules (namesR x.p) (exprsR x.p) x.rb (RWs x x.rcs.length 0)
-        (IWs x x.tys.length x.cts.length x.rcs.length) x.or x.rcs ∧
-      CountsOK x.tys x.cts x.rcs := by
+        (IWs x x.tys.length x.cts.length x.rcs.length) x.or (mR x) ∧
+      CountsOK (mT x) (mC x) (mR x) := by
   have hIl : (IWs x x.tys.length x.cts.length x.rcs.length).length = x.IW.length := sel_length
-  refine ⟨⟨by rw [hIl]; exact hT.1, fun i hi => ty_view L hD hT.1 hnm hex hl8 hi (hT.2 i hi)⟩,
-    ⟨by rw [hIl]; exact hC.1, fun c hc => ct_view L hD hC.1 hnm hex hl8 hc (hC.2 c hc)⟩,
-    ⟨by rw [hIl]; exact hR.1, fun r hr => rc_view L hD hR.1 hnm hex hl8 hr (hR.2 r hr)⟩,
-    fun r hr => rules_view L hD hR.1 hnm hex hr8 hr (hU r hr), counts_ok hD hT hC hR hU hr8⟩
+  unfold mT mC mR
+  refine ⟨⟨by rw [hIl, List.length_map]; exact hT.1, fun i hi => ?_⟩, ⟨by rw [hIl, List.length_map]; exact hC.1, fun c hc => ?_⟩,
+    ⟨by rw [hIl, List.length_map]; exact hR.1, fun r hr => ?_⟩, fun r hr => ?_, (counts_ok hD hT hC hR hU hr8).mix _ _⟩
+  · rw [List.length_map] at hi; rw [List.getElem_map]; exact ty_view L hD hT.1 hnm hex hl8 hi (hT.2 i hi)
+  · rw [List.length_map] at hc; rw [List.getElem_map]; exact ct_view L hD hC.1 hnm hex hl8 hc (hC.2 c hc)
+  · rw [List.length_map] at hr; rw [List.getElem_map]; exact rc_view L hD hR.1 hnm hex hl8 hr (hR.2 r hr)
+  · rw [List.length_map] at hr; rw [List.getElem_map]; exact rules_view L hD hR.1 hnm hex hr8 hr (hU r hr)
 
 end Final
 

@@ -35,7 +35,6 @@ import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Iota.AnnEqCuts
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64
@@ -98,7 +97,7 @@ theorem r_one [I : IndCtx RState] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   case hend =>
     intro ra' a' s' hg' hm'
     refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of V hg' h14 h15 hkept ?_))
-    repeat (first | exact hm' | replace hm' := any_absorb hm')
+    repeat (first | with_reducible exact hm' | replace hm' := any_absorb hm')
   case hret =>
     intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
     simp only [ConLecheX86.F2.Prove.F7.KAt, KnotWords, LimitCell, FuelCell, TowerCell]
@@ -113,8 +112,8 @@ theorem r_one [I : IndCtx RState] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
     have hwf1 := hrep1.1.wf
     have hvc1 := hext1'.viewE? hvc
     have hacc1 : KAcc V x.S x.B x1 := hacc'.of_geom hgeo1
-    have hBw : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact hacc1.1.2.1
-    have hBr : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := RdOK.of_wr hBw
+    have hBw : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact hacc1.1.2.1
+    have hBr : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hBw
     have hlen1 := har1.len
     have hcap := hwf1.cap_le
     have hwf1' := hrep1.1.wf2
@@ -197,7 +196,7 @@ theorem r_two [I : IndCtx RState] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   case hend =>
     intro ra' a' s' hg' hm'
     refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of V hg' h14 h15 hkept ?_))
-    repeat (first | exact hm' | replace hm' := any_absorb hm')
+    repeat (first | with_reducible exact hm' | replace hm' := any_absorb hm')
   case hret =>
     intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
     simp only [ConLecheX86.F2.Prove.F7.KAt, KnotWords, LimitCell, FuelCell, TowerCell]
@@ -213,8 +212,8 @@ theorem r_two [I : IndCtx RState] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
     have hvc1 := hext1'.viewE? hvc
     have hvf1 := hext1'.viewE? hvf
     have hacc1 : KAcc V x.S x.B x1 := hacc'.of_geom hgeo1
-    have hBw : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact hacc1.1.2.1
-    have hBr : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := RdOK.of_wr hBw
+    have hBw : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact hacc1.1.2.1
+    have hBr : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hBw
     have hlen1 := har1.len
     have hcap := hwf1.cap_le
     have hwf1' := hrep1.1.wf2

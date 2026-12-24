@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Head.KnotB
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Prove.Env.EnvFind
 import ConLecheX86.Prove.Env.TableLemmas
@@ -7,25 +7,23 @@ import ConLecheX86.Prove.Env.InstallCv
 import ConLecheX86.Prove.Env.InstallW
 import ConLecheX86.Prove.Env.FactsOk
 import ConLecheX86.Prove.F9.Exh
-import ConLecheX86.Compose.Bridge.B11Gen
-import ConLecheX86.Prove.Store.MakersVC
-import ConLecheX86.Prove.Store.MkBVar
 import ConLecheX86Text.Checker2
 import ConLecheX86.Prove.F11.Drv.CheckBlockOvl
-import ConLecheX86.Prove.F9.DrvFold
 import ConLecheX86.Prove.F9.DeclStep
 import ConLecheX86.Prove.F9.LpsHas
-import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PmPutWrite
-import ConLecheX86.Prove.Kept.TypePutC
+import ConLecheX86.Prove.Kept.XPutFind
+import ConLecheX86.Prove.Kept.PutView
+import ConLecheX86.Prove.Kept.PutLemmas
+import ConLecheX86.Prove.Kept.Fresh
+import ConLecheX86.Prove.Kept.LmPutC
 import ConLecheX86.Prove.Kept.Tail
+import ConLecheX86.Prove.Kept.CtPut
+import ConLecheX86.Prove.Kept.T12View
 import ConLecheX86.Prove.Kept.FreshMeets
 import ConLecheX86.Prove.Kept.FreshStep
 import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86.Prove.Kept.RuleGet
-import X86WP.Loop.Tactic
-import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Prove.Store.GenFixProof
 import ConLecheX86.Prove.Store.GenVarProof
 import ConLecheX86.Prove.Store.GenMk
@@ -40,7 +38,9 @@ import ConLecheX86.Prove.Nat.Sub
 import ConLecheX86.Prove.Nat.Cmp
 import ConLecheX86.Prove.Nat.Mul
 import ConLecheX86.Prove.Nat.Mul1Add
-import ConLecheX86.Prove.Nat.Divmod
+import ConLecheX86.Prove.Nat.DivmodCuts
+import ConLecheX86.Prove.Nat.DivmodSub
+import ConLecheX86.Prove.Nat.DivmodStrip
 import ConLecheX86.Prove.Nat.Shl
 import ConLecheX86.Prove.Nat.Shr
 import ConLecheX86.Prove.Nat.FromDec
@@ -48,36 +48,36 @@ import ConLecheX86.Prove.Nat.SuccPred
 import ConLecheX86.Prove.Nat.GcdLimbs
 import ConLecheX86.Prove.Nat.PowLimbs
 import ConLecheX86.Prove.F9.LpsNodup
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.F10.B3Read
 import ConLecheX86.Prove.F10.B3Words
 import ConLecheX86.Prove.F1.DeclView
 import X86WP.Heap.Store
 import ConLecheX86.M4a.PinnedLink
+import X86WP.Loop.Tactic
 import ConLecheX86.Prove.F9.PinCvOk
 import ConLecheX86.Prove.F9.PinsB.QuotHit
 import ConLecheX86.Compose.Bridge.KeptDefs
 import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.Prove.F7.Whnf
 import ConLecheX86.Prove.F7.Infer.Entry
-import ConLecheX86.Prove.F7.G7eCode
+import Kraken.X64.Parser
+import X86WP.Core
 import ConLecheX86.Prove.F7.ProofIrrel
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.M4a.Real
-import ConLecheX86.Prove.F7.Infer.GuardSig
-import ConLecheX86.Prove.F5.Spine
-import AsmRead
+import ConLecheX86.Prove.F7.Infer.Sig
+import ConLecheX86.Prove.F7.G7aSpec
+import ConLecheX86.M3a.Shared
+import ConLecheX86.Prove.F5.ReadC
 import ConLecheX86.Prove.Lvl.EquivC
 import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.Prove.F7.KCall
 import ConLecheX86.Prove.F7.KOut
 import ConLecheX86.M3c.Defeq
-import Kraken.X64.Parser
-import ConLecheX86.Prove.F7.G7aEtaSpec
+import ConLecheX86.Prove.F7.KArm
 import ConLecheX86.Prove.F7.PropPwLsubSpec
 import ConLecheX86.Prove.F1.PsNatRun
-import ConLecheX86.Prove.F1.PfNatRun
 import ConLecheX86.Prove.F1.SkipWs
 import ConLecheX86.Prove.F1.PiKey
 import ConLecheX86.Prove.F1.PiDesc
@@ -109,7 +109,6 @@ import ConLecheX86.Prove.F1.PaIndRes
 import ConLecheX86.Prove.F1.PaIndC
 import ConLecheX86.Prove.F1.PaIndBuildFacts
 import ConLecheX86.Prove.F1.PaDecl
-import ConLecheX86.Prove.F1.PsLinesNext
 import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 import ConLecheX86.Prove.F1.PsLinesIe
@@ -123,29 +122,19 @@ import ConLecheX86.Prove.F10.HoistSpec
 import ConLecheX86.Prove.Pins.Init
 import ConLecheX86.Prove.Pins.Lit
 import ConLecheX86.Prove.Pins.Str
-import ConLecheX86.Prove.Pins.StrSpec
-import ConLecheX86.Prove.F1.Line
-import ConLecheX86.Prove.F1.ValBase
-import ConLecheX86Text.Pins1b
 import ConLecheX86.Prove.Pins.Ref
-import ConLecheX86.Prove.Pins.IdnameLemmas
 import ConLecheX86.Prove.Pins.ReadSpec
-import ConLecheX86.Prove.Pins.Fresh
+import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.Prove.Pins.RefSpec
 import ConLecheX86.Prove.Pins.MkWhole
-import ConLecheX86.Prove.Store.MakerC
-import X86WP.Mech.CallRoom
-import ConLecheX86.Prove.Pins.Entry.ArmStr
-import ConLecheX86.Prove.Store.WordsAt
-import ConLecheX86.Prove.Store.GenMakers
-import ConLecheX86.Prove.F1.PsNat
-import ConLecheX86.Prove.Store.AccGrow
-import ConLecheX86.Prove.Pins.NatLemmas
-import ConLecheX86.Prove.Pins.Lines
-import ConLecheX86.Prove.Pins.OpSpec
-import ConLecheX86.Prove.Pins.Variant
 import ConLecheX86.Prove.Pins.Spec
+import ConLecheX86.Prove.Pins.Lines
+import ConLecheX86.Prove.Pins.StrSpec
+import ConLecheX86.Prove.Store.WordsAt
+import ConLecheX86.Prove.F1.ValBase
+import ConLecheX86.Prove.Pins.Variant
 import ConLecheX86.Prove.Store.BvarView
+import ConLecheX86.Prove.Store.GenMakers
 import X86WP.Rules.Window
 import ConLecheX86.Compose.TierF11
 import ConLecheX86.Prove.F11.Iota.FlagsAtForms
@@ -156,11 +145,9 @@ import ConLecheX86.Prove.F11.NestN.NctxForms
 import ConLecheX86.Prove.F11.MentionsC
 import ConLecheX86.Prove.F11.NestOccForms
 import ConLecheX86.Prove.F11.RfvC
-import X86WP.Core
 import ConLecheX86.Prove.Walk.Wrap
 import X86WP.Mech.Conseq
 import ConLecheX86.Prove.F11.RfvGoCuts
-import ConLecheX86.Prove.Walk.LiftModel
 import ConLecheX86.Prove.F11.RfvGoArm
 import ConLecheX86.Prove.F11.RfvGoArm2
 import ConLecheX86.Prove.F11.HoleM
@@ -175,12 +162,7 @@ import ConLecheX86.Prove.F11.G4.P4BlockSpec
 import ConLecheX86.Prove.F11.Drv.CheckBlockPassR10
 import ConLecheX86.Prove.F11.Nest.Keeps158
 import ConLecheX86.Compose.Bridge.RfvK
-import ConLecheX86.Prove.F11.Iota.Contracts
-import ConLecheX86.Prove.F11.Iota.Model
 import ConLecheX86.Prove.F11.Iota.Code
-import ConLecheX86Text.F11IotaRead1
-import ConLecheX86.Prove.Store.WordsSub
-import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F11.Iota.ListEqForms
 import ConLecheX86.Prove.F11.Iota.AnnIdentK
 import ConLecheX86.Prove.F11.Drv.ReduceMembersSpec
@@ -189,7 +171,6 @@ import ConLecheX86.Prove.F11.Drv.TailLocal
 import ConLecheX86.Prove.F11.DpinsSpec
 import ConLecheX86.Prove.F11.G4.P5Spec
 import ConLecheX86.Prove.F11.G4.P7Spec
-import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.Prove.F11.DgenPopLaw
 import ConLecheX86.Prove.F11.StreamRulesShape
 import ConLecheX86.Prove.F11.StreamKCheckC
@@ -223,10 +204,8 @@ import ConLecheX86.Prove.F7.ReduceNatC
 import ConLecheX86.Prove.F7.UnfoldDefC
 import ConLecheX86.Prove.Lvl.Zww
 import ConLecheX86.Prove.F5c.CtAtC
-import ConLecheX86.Prove.F5c.CalleesC
 import ConLecheX86.Prove.Lvl.EquivModel
 import ConLecheX86.Prove.Lvl.LeqFacts
-import ConLecheX86Text.Lvl1
 import ConLecheX86.Prove.Lvl.LeqSplit
 import ConLecheX86.Prove.Lvl.LeqTop
 import ConLecheX86.Prove.Lvl.LeqRest1
@@ -237,36 +216,26 @@ import ConLecheX86.Prove.Lvl.LeqImax3
 import ConLecheX86.Prove.F5.InstList
 import ConLecheX86.Prove.Walk.LiftGoMeets
 import ConLecheX86.Prove.Walk.AbsGoMeets
-import ConLecheX86.Prove.Walk.RangeM
-import ConLecheX86.M3a.Inst1
 import ConLecheX86.Prove.Walk.GoPBase
 import ConLecheX86.Prove.F5.InstLiftGoRMiss
-import ConLecheX86.Prove.F5.InstLiftGoRNotapp
-import ConLecheX86.Prove.F5.InstLiftGoROut
-import ConLecheX86.Prove.F5.InstLiftC
-import ConLecheX86.Prove.F5.InstLiftModel
-import ConLecheX86.Prove.Walk.LiftLooseCuts
-import ConLecheX86.Prove.Walk.LiftGoFacts
 import ConLecheX86.Prove.F5.InstLiftGoRApp
 import ConLecheX86.Prove.F5.InstLiftGoRBin
 import ConLecheX86.Prove.F5.InstLiftGoRLet
 import ConLecheX86.Prove.F5.InstLiftGoRProj
 import ConLecheX86.Prove.F7.IotaRecD
 import ConLecheX86.Prove.F7.IotaRecB
-import ConLecheX86.Prove.F7.IotaRecC
 import ConLecheX86.Prove.F7.IotaRecA
-import ConLecheX86.Prove.F7.IotaRecA2
+import ConLecheX86.Prove.F7.IotaRecA2Model
+import ConLecheX86.Prove.F7.IotaRecA2Aux
+import ConLecheX86.Prove.F7.KSpine
+import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F7.IotaRecCDeq
 import ConLecheX86.Prove.F7.ReduceProj
-import ConLecheX86.Prove.F7.KCallX
-import ConLecheX86.Prove.F7.SlcLink
-import X86WP.Heap.Field
 import ConLecheX86.Prove.F7.SlcBytes
 import ConLecheX86.Prove.F7.SlcPaths
 import ConLecheX86.Prove.Cap.TiersSpec
 import ConLecheX86.Cap16.DrvFoldF
-import ConLecheX86.Prove.F1.PsStrC16Run
-import ConLecheX86Text.Checker3C16
+import ConLecheX86.Prove.F1.PsStrC16
 import ConLecheX86.Prove.F1.FrLinesC16
 import ConLecheX86.Prove.F1.PgCuts
 import ConLecheX86.Prove.F1.PgViewC
@@ -307,6 +276,7 @@ import ConLecheX86.Prove.Kept.LmPut
 import ConLecheX86.Prove.Kit.Atoms
 import ConLecheX86.M4a.Walks
 import ConLecheX86.Prove.F9.LpModel
+import AsmRead
 import ConLecheX86.M4a.Names
 import ConLecheX86.M4a.ResWalk
 import ConLecheX86.Prove.F9.LpSpec
@@ -319,6 +289,7 @@ import ConLecheX86.Prove.F9.UcModel
 import ConLecheX86.Prove.F9.UcTopSpec
 import ConLecheX86.Prove.Env.LitRes
 import ConLecheX86.Prove.F11.Tac
+import X86WP.Mech.CallRoom
 import X86WP.Heap.Extra
 import ConLecheX86.Prove.F9.UcFacts
 import ConLecheX86.Prove.F9.UcShape
@@ -328,6 +299,7 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
+import ConLecheX86.F2.Compose.Supply.ArmsAtMapText
 
 open Kraken.X64
 
@@ -337,7 +309,7 @@ open ConLecheX86.Compose (HostOf)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.F2.Compose.ValueM (MapAt mapAtOf IM viewsAt)
 open ConLecheX86.F2.Compose.Supply.ArmsAtMap (armsAt Callees)
-open ConLecheX86.F2.Prove.F9.Arms (KeepsDecl KeepsDeclR)
+open ConLecheX86.F2.Prove.F9.Arms (KeepsDeclR)
 open ConLecheX86.F2.Prove.F9.Arms.Link (QaOut)
 
 namespace ConLecheX86.F2.Compose.Supply.CalleesMapC16
@@ -371,6 +343,12 @@ structure Supplied [XHost] (P : MapAt) (n : Nat) : Prop where
   lit : (ConLecheX86.F2.Prove.F9.Arms.litShapeCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "lit_shape_ok")
   nodup : (ConLecheX86.F2.Prove.F9.Arms.lpsNodupCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "lps_nodup")
   hlb : (ConLecheX86.F2.Prove.F9.Arms.hlbCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "has_loose_bvar_in")
+  /-- `NamesFirstAt.first_at`: the level names of a term, asked before the names of earlier records are. -/
+  first : (ConLecheX86.F2.Prove.F9.Arms.namesFirstCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "names_first")
+  /-- `NamesConstsAt.names_at`: the two questions on the level names and the constants in one walk. -/
+  names : (ConLecheX86.F2.Prove.F9.Arms.namesConstsCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "names_consts")
+  /-- `NamesPassAt.pass_at`: a declaration's new nodes in one loop. -/
+  pass : (ConLecheX86.F2.Prove.F9.Arms.namesPassCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "names_pass")
   allLP : (ConLecheX86.F2.Prove.F9.Arms.allLPCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "all_lparams_defined")
   resolve : (ConLecheX86.F2.Prove.F9.Arms.resolveCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "cv_resolve")
   ensureSort : WhnfAt P n →
@@ -391,17 +369,22 @@ structure Supplied [XHost] (P : MapAt) (n : Nat) : Prop where
 variable [XHost]
 
 theorem callees_at (P : MapAt) (n : Nat) (s : Supplied P n) (h : Rest P n) : Callees (armsAt P n) where
+  pass := s.pass
   ccv :=
     { find := s.find
       lit := s.lit
       nodup := s.nodup
       hlb := s.hlb
+      first := s.first
+      names := s.names
       allLP := s.allLP
       resolve := s.resolve
       infer := h.infer
       ensureSort := s.ensureSort h.whnf }
   vc :=
-    { allLP := s.allLP
+    { first := s.first
+      names := s.names
+      allLP := s.allLP
       resolve := s.resolve
       infer := h.infer
       inferW := h.inferW
@@ -427,7 +410,7 @@ theorem callees_at (P : MapAt) (n : Nat) (s : Supplied P n) (h : Rest P n) : Cal
   ofRed := s.ofRed
   ind := h.ind
 
-theorem armsX_IM_rest {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem armsX_IM_rest {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (keepsDecl_AW_closed : ∀ V : ConLecheX86.F2.Compose.Views,
       KeepsDeclR (ConLecheX86.F2.Prove.F9.Arms.Whole.armsWhole V.O V.LR))
     (s : ∀ a : CallArgs, Supplied (mapAtOf a) a.b.size)

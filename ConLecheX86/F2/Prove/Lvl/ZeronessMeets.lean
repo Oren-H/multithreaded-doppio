@@ -1,9 +1,10 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Loop.Tactic
+import ConLecheX86.F2.Gen.HideBV
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -13,6 +14,7 @@ open ConLecheX86.Model ConLecheX86.Prove.Store ConLeche ConLecheX86.Model.Store 
 
 namespace ConLecheX86.F2.Prove.Lvl.Zeroness
 
+open ConLecheX86.F2.Store.Given (wpS_rd rd_tag rd_unit acc_unit acc_unit0)
 open ConLecheX86.Prove.Lvl.Zeroness (zclass comb comb_one comb_zero comb_max zclass_le zclass_zero zclass_succ
   zclass_param zclass_imax zclass_max split8 split24 any_of tagNe)
 
@@ -51,10 +53,6 @@ lvl_zeroness__full:
   movl $1, %ebp⸩
 
 def codeL : Program := c0 ++ c1 ++ c2 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
-
-set_option maxRecDepth 1000000 in
-/-- The code is the text's `lvl_zeroness`. -/
-theorem codeL_eq_text : codeL = ConLecheX86.Text.Version14.fn.lvl_zeroness := by rfl
 
 /-- The tag of a level's node. -/
 def ltag : Level → Nat
@@ -216,18 +214,26 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeL k) (n : Nat) (x : Args) (R : SepP
       rw [hu]; omega
     have hrB15 : RdOK s.regs.r15.toBitVec (4 * x.us.length) := by rw [h15]; exact hrB
     have hrR : RdOK s.regs.rsp.toBitVec 8 := by have := hstk.1; simpa using this
+    have hul : x.us.length ≤ 2 ^ 32 := by omega
+    xnorm
+    have a1 := acc_unit0 (i := (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec))) 1 hrB15 (by omega) (by omega)
+    refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec))) (us := x.us) (by xent) hix) (fun g1 => ?_)
+    xstep 2
     rcases hl : x.l with _ | l1 | ⟨l1, l2⟩ | ⟨l1, l2⟩ | p
     ·
       rw [hl] at htag
       have hX := tagXu (c := 16) htag
       have n17 := tagNe hX 17; have n18 := tagNe hX 18
-      xrun hk
+      xstep 5
+      all_goals bv_pruneK
       xcut .full
       · exact ⟨hsp, hsaved, hdf, hkept, hal, ⟨⟨h14, h15, hdi', hst0⟩, hun⟩, ⟨hrB, h14 ▸ hrS, hsa⟩, hstk, hg⟩
       · simp only [zBelow, zC, Cells, MachineData.noMem]; rw [← h14, ← h15]; xsep hm
     ·
       rw [hl] at htag
       have hX := tagXu (c := 17) htag
+      xstep 5
+      all_goals bv_pruneK
       xrun hk
       xend
       refine z_ret0 (by rw [hsp]) hdf hsaved hkept ?_ ?_
@@ -252,6 +258,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeL k) (n : Nat) (x : Args) (R : SepP
       replace htaga : fld (hdrAt x.us (BitVec.setWidth 64 (x.us.getD
           ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat + 2) 0#32)).toNat) 0 8 = ltag l1 :=
         han ▸ htaga
+      have hix2 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat + 2 < x.us.length := by rw [hu]; omega
+      have a2 := acc_unit (i := (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec))) 8 4 hrB15 (by omega) (by omega)
+      have a3 := acc_unit0 (i := (BitVec.setWidth 64 (x.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat + 2) 0#32))) 1 hrB15 (by omega) (by omega)
+      refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := (BitVec.setWidth 64 (x.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat + 2) 0#32))) (us := x.us) (by xent) hixa) (fun g3 => ?_)
+      refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec))) (us := x.us) 8 2 (by xent) rfl hix2) (fun g2 => ?_)
       rcases hl1 : l1 with _ | l11 | ⟨l11, l12⟩ | ⟨l11, l12⟩ | p1
       · rw [hl1] at htaga
         have hXa := tagXu (c := 16) htaga
@@ -296,7 +307,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeL k) (n : Nat) (x : Args) (R : SepP
       rw [hl] at htag
       have hX := tagXu (c := 19) htag
       have n17 := tagNe hX 17; have n18 := tagNe hX 18
-      xrun hk
+      xstep 5
+      all_goals bv_pruneK
       xcut .full
       · exact ⟨hsp, hsaved, hdf, hkept, hal, ⟨⟨h14, h15, hdi', hst0⟩, hun⟩, ⟨hrB, h14 ▸ hrS, hsa⟩, hstk, hg⟩
       · simp only [zBelow, zC, Cells, MachineData.noMem]; rw [← h14, ← h15]; xsep hm
@@ -304,7 +316,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeL k) (n : Nat) (x : Args) (R : SepP
       rw [hl] at htag
       have hX := tagXu (c := 20) htag
       have n17 := tagNe hX 17; have n18 := tagNe hX 18
-      xrun hk
+      xstep 5
+      all_goals bv_pruneK
       xcut .full
       · exact ⟨hsp, hsaved, hdf, hkept, hal, ⟨⟨h14, h15, hdi', hst0⟩, hun⟩, ⟨hrB, h14 ▸ hrS, hsa⟩, hstk, hg⟩
       · simp only [zBelow, zC, Cells, MachineData.noMem]; rw [← h14, ← h15]; xsep hm
@@ -362,6 +375,10 @@ theorem r_loop {k : Nat} (hk : XInfixAt codeL k) (n : Nat)
   rw [← hB] at hrB
   have hcap := hwf.cap_le
   have hlenc := har.len
+  have hj0 : s.regs.rbx.toBitVec.toNat < x.us.length := by have := (ltag_of hwf har hdh).1; rw [hbx]; omega
+  xnorm
+  have a1 := acc_unit0 (i := s.regs.rbx.toBitVec) 1 hrB (by omega) (by omega)
+  refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s.regs.rbx.toBitVec) (us := x.us) (by xent) hj0) (fun g1 => ?_)
   rcases lh with _ | l1 | ⟨l1, l2⟩ | ⟨l1, l2⟩ | p
   ·
     have hv := decodeL_inv hdh
@@ -408,8 +425,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt codeL k) (n : Nat)
       have := hsa.2.1; rw [hsp] at hlo32 this ⊢
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hlo32 this ⊢; omega
     rw [split8 (r := s.regs.rsp.toBitVec) (by omega)]
+    xnorm
+    have hj2 : s.regs.rbx.toBitVec.toNat + 2 < x.us.length := by rw [hbx]; omega
+    have a2 := acc_unit (i := s.regs.rbx.toBitVec) 8 4 hrB (by omega) (by omega)
+    refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := s.regs.rbx.toBitVec) (us := x.us) 8 2 (by xent) rfl hj2) (fun g2 => ?_)
+    refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s.regs.rbx.toBitVec) (us := x.us) (by xent) hj0) (fun g3 => ?_)
     xrun hk
-    xcallHe hrec with (⟨x.S, x.B, x.st, x.us, x.lo, x.lim, a, l1⟩ : Args) (frame := F)
+    xcallHe hrec with (⟨x.S, x.B, x.st, x.us, x.lo, x.lim, a, l1⟩ : Args) (frame := F1)
     case hd => decide
     case hmem =>
       simp only [zBelow, zC, Cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -541,15 +563,5 @@ theorem meets_below {k : Nat} (hk : XInfixAt codeL k) :
 theorem zC_meets_code {k : Nat} (hk : XInfixAt codeL k) : zC.Meets 0 (Kraken.Labels.label! "lvl_zeroness") := by
   intro x R ra t hcall hargs hacc hstk
   exact meets_below hk (x.u + 1) x R ra t hcall ⟨hargs, Nat.lt_succ_self _⟩ hacc hstk
-
-/-- **`lvl_zeroness` meets its contract at the text.** The code the reader reads from the text of `lvl_zeroness`,
-placed anywhere in any host program, meets `zC` with no stack reservation: for every store `st` with `WF2` whose arena
-units `us` are in memory at `r15` (`ArenaOK2`) and every handle `u` in `edi` that decodes to a level `l`, with the
-stack area `[lo, rsp)` handed over and `lo + 32 ≤ lim`, the call returns with the System V registers kept and
-`rax = zclass l`, the arena, the limit word and the stack area as they were (any contents in the area); or it ends at
-`cl_exhausted` (`GiveUpAt`). -/
-theorem lvl_zeroness_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_zeroness k) :
-    zC.Meets 0 (Kraken.Labels.label! "lvl_zeroness") :=
-  zC_meets_code (codeL_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Lvl.Zeroness

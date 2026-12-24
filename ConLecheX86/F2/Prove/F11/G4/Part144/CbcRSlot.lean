@@ -67,8 +67,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConL
 open_if_ns ConLecheX86.F2.Prove.F11
 open_if_ns ConLecheX86.Prove.F11.G4.P4
 open_if_ns ConLecheX86.F2.Prove.F11.G4.P4
-open ConLecheX86.Prove.F11.G4T.MajorNfs (roomOK_alloc end_any' callEntry_r14' callEntry_r15'
-  callEntry_rdi callEntry_rdi')
+open ConLecheX86.Prove.F11.G4T.MajorNfs (roomOK_alloc end_any' callEntry_r14' callEntry_rdi callEntry_rdi')
 
 variable (T : TierI) [XHost]
 

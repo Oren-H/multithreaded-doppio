@@ -134,25 +134,4 @@ theorem dkx_classGenRule (g : ClassGen) (recCls : List Nat) (cvGs : List CValH) 
 
 /-! ## The row's fact, with `classGenRule` discharged -/
 
-theorem class_recs_rules_decl_of_walks (hT : KeepsExtTop T)
-    (hALPD : ∀ (ps : List Handle) (e : Handle), DKX (@allLevelParamsDefined RState T.I ps e))
-    (hCRF : ∀ (fe : EnvV) (e : Handle), DKX (@constsResolveFFast RState T.I fe e))
-    {mode : ConLeche.CheckMode} {feR : EnvV} {pushed : List Handle} {g : ClassGen} {recCls : List Nat}
-    {cvGs cvs : List CValH} {cs : List Nat} {σ σ' : RState}
-    {v : List (CValH × TargetMajor × List Handle)}
-    (h : @classRecsRulesOk RState T.I mode feR pushed g recCls cvGs cvs cs σ = .ok (v, σ')) :
-    ExtTop σ.store σ'.store :=
-  ClassRecsRulesDeclKeep.class_recs_rules_decl T hT hALPD hCRF
-    (fun g recCls cvGs rlvls c x => dkx_classGenRule T g recCls cvGs rlvls c x) h
-
-theorem class_recs_rules_decl_final (hT : KeepsExtTop T)
-    {mode : ConLeche.CheckMode} {feR : EnvV} {pushed : List Handle} {g : ClassGen} {recCls : List Nat}
-    {cvGs cvs : List CValH} {cs : List Nat} {σ σ' : RState}
-    {v : List (CValH × TargetMajor × List Handle)}
-    (h : @classRecsRulesOk RState T.I mode feR pushed g recCls cvGs cvs cs σ = .ok (v, σ')) :
-    ExtTop σ.store σ'.store :=
-  class_recs_rules_decl_of_walks T hT
-    (ConLecheX86.Prove.F11.BelowKeep.Shared.dkx_allLevelParamsDefined T)
-    (ConLecheX86.Prove.F11.BelowKeep.Shared.dkx_constsResolveFFast T) h
-
 end ConLecheX86.Prove.F11.BelowKeep.Drv.ClassGenRuleDeclKeep

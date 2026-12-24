@@ -16,7 +16,7 @@ dom_match_go0:
   cmpb $5, 0(%r15,%rsi,4)
   jne dom_match_go0__no⸩
 
-/-- `dom_match_go0__app:` (12 instructions). -/
+/-- `dom_match_go0__app:` (9 instructions). -/
 def z1 : Program := ⸨prog|
 dom_match_go0__app:
   movl 8(%r15,%rdi,4), %ecx
@@ -24,17 +24,8 @@ dom_match_go0__app:
   cmpb $1, 0(%r15,%rcx,4)
   jne dom_match_go0__app_nb
   movq 8(%r15,%rcx,4), %rax
-  cmpq %r11, %rax
-  jae dom_match_go0__no
   negq %rax
   movl -4(%r10,%rax,4), %r9d
-  je dom_match_go0__app_w
-  cmpw $0, 2(%r15,%r9,4)
-  jne dom_match_go0__no⸩
-
-/-- `dom_match_go0__app_w:` (2 instructions). -/
-def z2 : Program := ⸨prog|
-dom_match_go0__app_w:
   cmpl %r8d, %r9d
   jne dom_match_go0__no⸩
 
@@ -97,6 +88,6 @@ dom_match_go0__app_call:
   retq⸩
 
 /-- `dom_match_go0` (9 blocks). -/
-def code0 : Program := z0 ++ z1 ++ z2 ++ z3 ++ z4 ++ z5 ++ z6 ++ z7 ++ z8
+def code0 : Program := z0 ++ z1 ++ z3 ++ z4 ++ z5 ++ z6 ++ z7 ++ z8
 
 end ConLecheX86.Hand.Prove.F7.DomMatch.Code0

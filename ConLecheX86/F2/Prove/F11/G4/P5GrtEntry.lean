@@ -461,8 +461,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd nc : Nat) (hnc : nc + 64 �
               have hro := P2.roomOK_alloc hroom2' hnb8 h8
               have hwb : WrOK rt2 (round8 (4 * (a.a.g.pre.length + ifs.length + 1))) :=
                 (hra.mono hrt2' hroom2'.le2).2.2.2.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
-              have hM3' : (@internEF2 RState T.I (.fvar (a.a.g.pre.length + ifs.length) maj)) σ2 = .ok (tf, σ3) := by
-                rw [tier_internE]; exact hM3
+              have hM3' : (@internFVarEF2 RState T.I (a.a.g.pre.length + ifs.length) maj) σ2 = .ok (tf, σ3) := by
+                rw [tier_mkFVar]; exact hM3
               have hφ3' : φ3 ≤ φ2 := hφ3
               xrun hk
               xcut (.cp1 (⟨σ3, x3, φ3, rt2 + BitVec.ofNat 64 (round8 (4 * (a.a.g.pre.length + ifs.length + 1))),

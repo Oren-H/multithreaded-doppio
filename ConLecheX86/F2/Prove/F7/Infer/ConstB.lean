@@ -26,6 +26,7 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.Infer.ConstB
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -201,9 +202,9 @@ theorem cb_constTyCompute_eq {fe : EnvV} {k n us : Handle} {σ : RState} {ci : C
 theorem cb_constTyAtFH_compute_eq {fe : EnvV} {k n us : Handle} {σ : RState} {ci : CInfoH}
     (hv : σ.store.viewE? k = some (.const n us)) (hf : fe.findV σ.store n = some ci) :
     constTyAtFH fe (constTyComputeF2 fe) k σ = constTyAtFH fe (fun _ => constTyOfHF2 fe n us) k σ := by
-  simp only [constTyAtFH, probeConstTy, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure,
+  simp only [constTyAtFH, probeConstTyAt, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure,
     StateT.pure, Except.bind, Except.pure]
-  rcases σ.constTy.get? k with _ | i
+  rcases (σ.constTy.get? k).filter _ with _ | i
   · show StateT.bind _ _ σ = StateT.bind _ _ σ
     unfold StateT.bind
     rw [cb_constTyCompute_eq hv hf]
@@ -225,11 +226,11 @@ theorem ib_const (k : KnotH) {fe : EnvV} {d i : Nat} {σ σ2 : RState} {c us r :
   rw [ite_cond_eq_true _ _ (eq_true rfl)]
   exact htail
 
-theorem ib_constS (k : KnotH) {fe : EnvV} {d i : Nat} {σ σ2 : RState} {c us r : Nat} {ci : CInfoH}
+theorem ib_constS {pk : Handle → RM (Option Handle)} (k : KnotH) {fe : EnvV} {d i : Nat} {σ σ2 : RState} {c us r : Nat} {ci : CInfoH}
     (hv : σ.store.viewE? i = some (.const c us)) (hf : fe.findV σ.store c = some ci)
     (hl : σ.store.lsLen? us = some ci.cv.lps.length)
     (htail : constTyAtFH fe (fun _ => constTyOfHF2 fe c us) i σ = .ok (r, σ2)) :
-    inferBodySHF2 k fe d i σ = .ok (r, σ2) := by
+    inferBodySHF2 pk k fe d i σ = .ok (r, σ2) := by
   show (viewE i >>= _) σ = _
   rw [RM.bind_ok (sim_viewE hv)]
   show (findC fe c >>= _) σ = _
@@ -262,7 +263,7 @@ theorem const_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.
   obtain ⟨hci, husi, hnc, usL, hls, hus2, hw1, hul⟩ := cb_kids hrep.1 hview
   have hc32 : c < 2 ^ 32 := by omega
   have hus32 : us < 2 ^ 32 := by omega
-  have hBw : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hB ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hB ▸ hacc.1.2.1
   have hl83 : 83 ≤ y.x.hs.length := hL _ _ _ hrep
   refine bret_wpS_ent (amem_of W hb hsp hS hB) ?_
   simp only [AMem, KCells, StoreCells2]
@@ -337,10 +338,15 @@ theorem const_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.
           rw [← hv2, ConLecheX86.Prove.F7.Infer.Body.ConstB.cb_sw_low]
           exact hla.2.1
         clear hv2 hidx hidx2
+        xnormt
+        refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := y.x.img.us) (by xent) hBw (fun hUb => ?_)
+        obtain ⟨rc3, ac3⟩ := hUb.unit s.regs.rbx.toBitVec 12 3 rfl (by rw [hbx]; omega)
         xstep 1
+        clear rc3 ac3
         generalize hv3 : BitVec.setWidth 64 (y.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32) = v3
         have hv3N : v3.toNat = us := by rw [← hv3, hbx]; exact sim_unit_val (sim_u64_pack hfo hc32 hus32).2 hus32
         clear hv3
+        obtain ⟨rl2, al2⟩ := hUb.pair v3 8 2 rfl (by rw [hv3N]; omega)
         xstep 2
         ·
           xend
@@ -389,7 +395,7 @@ theorem const_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.
             have htail : constTyAtFH y.fe (fun _ => constTyOfHF2 y.fe c us) y.a.i y.σ = .ok (v2', σ2) :=
               (cb_constTyAtFH_compute_eq hview hf).symm.trans hm2'
             have hmod : bodyM L K n y.a y.fe y.e y.σ = .ok (v2', σ2) :=
-              bm_simple L K hview (by simp [tagOf]) (fun _ => io_const hview) (fun k => ib_constS k hview hf hll htail)
+              bm_simple L K hview (by simp [tagOf]) (fun _ => io_const hview) (fun _ k => ib_constS k hview hf hll htail)
                 (fun k => ib_const k hview hf hll htail)
             clear hm2 hm2'
             xrun hk stops ["infer_body__ret"]

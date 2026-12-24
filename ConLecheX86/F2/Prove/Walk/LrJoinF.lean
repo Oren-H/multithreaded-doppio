@@ -22,14 +22,15 @@ theorem r_kwf {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   xenter hk
   obtain ⟨hin, hax, hdone, hA⟩ := hpre
   obtain ⟨hP, hdi32, hdecT, -, hdl, hcutT, -, hlim, hrsp⟩ := id G.args
-  obtain ⟨hsa, hva, hwW, hrA, hla⟩ := id G.acc
+  obtain ⟨hsa, hva, hwW, hrA, hwT, hla⟩ := id G.acc
   simp only [MachineData.noMem] at hdi32 hdecT hdl hcutT hrsp hsa hva hla
   obtain ⟨W, hW⟩ : ∃ W : SepProp, frameL x t ra dd κ (Site.f).depth = W := ⟨_, rfl⟩
   obtain ⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hg⟩ := id hin
   obtain ⟨a, hv, hrb, hd, rfl⟩ := hdone
   have hc := hA.ok
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.state
-  have hwB : WrOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact (hsa.of_grow hc.grow).arena
+  have hwB : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact (hsa.of_grow hc.grow).arena
+  have hcap : c.img.us.length ≤ 2 ^ 32 := by rw [hc.ok.arena.len]; exact hc.ok.wf2.cap_le
   have hvc : c.st.viewE? (hOf t) = some (.app κ.c a) := hc.ext.viewE? hv
   have hdecC := decodeE_ext hc.ext hdecT
   obtain ⟨v, hv1, htg, hfl, hspan⟩ := node_at hc.ok hdecC
@@ -37,7 +38,7 @@ theorem r_kwf {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   obtain ⟨hfh, hah, ⟨ef, hef⟩, ⟨ea, hea⟩⟩ := ConLecheX86.F2.Prove.Walk.GoM.kids_app hdecC hvc
   have hbxN : s.regs.rbx.toBitVec.toNat = hOf t := by rw [hbx, hrb]
   rw [hW]
-  simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+  simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
   rw [← h14, ← h15]
   have hw3 : s.regs.rbx.toBitVec.toNat + 3 ≤ c.img.us.length := by
     rw [hbxN]; have := three_le_unitsM (.app κ.c a); show t.regs.rdi.toBitVec.toNat + 3 ≤ _; omega
@@ -68,7 +69,7 @@ theorem r_kwf {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
     xcut (.kn .a ⟨a, κ.d, ea, BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec), κ.w0, κ.w1⟩ c)
     · exact ⟨⟨hsp, rfl, hbp, h12, h13, h14, h15, hdf, hg⟩, hA', hD, hc, hea, hlp⟩
     · rw [hW']
-      simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+      simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
       rw [← h14, ← h15]
       exact hm
   ·
@@ -80,7 +81,7 @@ theorem r_kwf {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
     xcut (.kl .a ⟨a, κ.d, ea, BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec), κ.w0, κ.w1⟩ c)
     · exact ⟨⟨hsp, rfl, hbp, h12, h13, h14, h15, hdf, hg⟩, hA', hD, hc, hea, hlp, hcut⟩
     · rw [hW']
-      simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+      simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
       rw [← h14, ← h15]
       exact hm
   ·
@@ -89,9 +90,9 @@ theorem r_kwf {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
     have hnc := nocut_of_jbe hc.ok heaA hbpl rfl hlt
     rw [hA'] at hlp hnc
     rw [hbpA] at hnc
-    refine go_at (R := R) (ra := ra) ih G .a (κ := ⟨a, κ.d, ea, BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec), κ.w0, κ.w1⟩) (c := c) (by xtgt) ⟨hsp, rfl, hbp, h12, h13, h14, h15, hdf, hg⟩ hA' hc hea hlp hnc (by show κ.d < _; rw [hd]; exact hdl) ?_ ?_ ?_
+    refine go_at (R := R) (ra := ra) ih G .a (κ := ⟨a, κ.d, ea, BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec), κ.w0, κ.w1⟩) (c := c) (by xtgt) ⟨hsp, rfl, hbp, h12, h13, h14, h15, hdf, hg⟩ hA' hc hea hlp hnc hD (by show κ.d < _; rw [hd]; exact hdl) ?_ ?_ ?_
     · rw [hW']
-      simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+      simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
       rw [← h14, ← h15]
       exact entails_refl _
     · intro st h

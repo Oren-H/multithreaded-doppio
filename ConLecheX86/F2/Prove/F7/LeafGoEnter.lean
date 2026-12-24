@@ -20,7 +20,7 @@ set_option linter.unusedVariables false
 namespace ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.IotaB
 
-open ConLecheX86.Prove.F7.IotaB.Leaf hiding GoArgs GoMem GoPost GuardArgs GuardMem GuardPost code code_eq_text g0 g1 g2 g3 g4 g5 g6 l0 l1 l10 l11 l12 l13 l2 l3 l4 l5 l6 l7 l8 l9 leafGoC leafGuardNC
+open ConLecheX86.Prove.F7.IotaB.Leaf
 open ConLecheX86.F2.Prove.F7.IotaB.Leaf
 
 variable [XHost]
@@ -144,7 +144,7 @@ theorem r_enter {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
   xenter hk
   obtain ⟨hsp, hsaved, hsit, hdf, hkept, hstatic0, hdi, hrax, hrcx, h10, h11⟩ := hpre
   obtain ⟨hargs, hacc, hal, hfvT⟩ := id hstatic0
-  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11⟩ := id hargs
+  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11, hmd⟩ := id hargs
   obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   dsimp only [MachineData.noMem] at hdit hB h56 h532 h928 hWs hSA hr10 hr11

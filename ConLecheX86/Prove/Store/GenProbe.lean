@@ -23,34 +23,6 @@ theorem and_m8_toNat (y : BitVec 64) : (y &&& 18446744073709551608#64).toNat = 8
   have := y.isLt
   omega
 
-/-- The home slot's byte offset: `8 *` T_GEN's `home`. -/
-theorem home8 (t : GenImg) (v : Node) (h1 : 1 ≤ t.lg) (h2 : t.lg ≤ 56) :
-    (genH64 v >>> (61 - t.lg) &&& 18446744073709551608#64).toNat = 8 * t.home v := by
-  unfold GenImg.home
-  rw [and_m8_toNat, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul]
-  have e : 2 ^ (61 - t.lg) * 8 = 2 ^ (64 - t.lg) := by
-    rw [show (8 : Nat) = 2 ^ 3 from rfl, ← Nat.pow_add]
-    congr 1
-    omega
-  rw [e]
-
-/-- The probe's step: `addq $8, %rax; andq 328(%r14), %rax` (the mask cell `(n-1)*8`). -/
-theorem wrap8 (t : GenImg) {r : BitVec 64} {i : Nat} (hr : r.toNat = 8 * i) (hi : i < t.n)
-    (hlg : t.lg ≤ 56) :
-    ((r + 8#64) &&& BitVec.ofNat 64 ((t.n - 1) * 8)).toNat = 8 * ((i + 1) % t.n) := by
-  have hn : t.n = 2 ^ t.lg := rfl
-  have hpow : 2 ^ t.lg ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hlg
-  have hpos : 1 ≤ 2 ^ t.lg := Nat.one_le_two_pow
-  rw [hn] at hi ⊢
-  rw [BitVec.toNat_and, BitVec.toNat_add, hr, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  have e1 : (8 * i + 8 % 2 ^ 64) % 2 ^ 64 = 8 * (i + 1) := by omega
-  have e2 : (2 ^ t.lg - 1) * 8 % 2 ^ 64 = (2 ^ t.lg - 1) <<< 3 := by
-    rw [Nat.shiftLeft_eq]
-    omega
-  rw [e1, e2, and_mask]
-  have e3 : 8 * (i + 1) / 2 ^ 3 = i + 1 := by omega
-  rw [e3, Nat.mul_comm]
-
 /-- The hash of a fixed node as the makers compute it: `((w3 * C) xor w1 xor tag) * C`. -/
 theorem genH64_fix {v : Node} (hf : genVar v = false) :
     genH64 v = (genW3 v * 11400714819323198485#64 ^^^ genW1 v ^^^ BitVec.ofNat 64 (tagOf v)) *

@@ -68,7 +68,7 @@ theorem hlbWE_of_readC (L : HasLooseBVar.LbvView T.V)
   · refine ⟨?_, ?_, harea, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * a.g.1.x.img.us.length)
       rw [show t.noMem.regs.r15.toBitVec = a.B from h15]
-      exact RdOK.of_wr hq.2.1.1.2.1
+      exact hq.2.1.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [show t.noMem.regs.r14.toBitVec = a.S from h14]
       exact RdOK.of_wr (hq.2.1.1.1.sub 56 8 (by omega))

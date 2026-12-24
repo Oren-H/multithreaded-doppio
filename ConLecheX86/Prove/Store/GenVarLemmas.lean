@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
 import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.GenLemmas
 import ConLecheX86.Prove.Store.GenProbe
@@ -123,10 +122,91 @@ theorem hpart_succ (v : Node) {j : Nat} (hj : j < (genKeyWords v).length) :
     List.foldl_cons, List.foldl_nil, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some,
     BitVec.mul_comm]
 
-theorem hpart_full {v : Node} (hv : genVar v = true) : hpart v (genKeyWords v).length = genH64 v := by
+/-- One chain: the hash after the last key word is the node's. -/
+theorem hpart_full {v : Node} (hv : genVar v = true) (hl : keyLong v = false) : hpart v (genKeyWords v).length = genH64 v := by
   unfold hpart genH64
-  rw [hv, if_pos rfl, List.take_length]
+  rw [hv, if_pos rfl, hl, if_neg (by decide), List.take_length]
   rfl
+
+/-- The words `ws` that are left, folded into the hash `a` of those before them. -/
+def restKey (ws : List (BitVec 64)) (a : BitVec 64) : BitVec 64 := ws.foldl (fun a w => 11400714819323198485#64 * (a ^^^ w)) a
+
+/-- One word more: a step of the loop of one word. -/
+theorem restKey_step {ws : List (BitVec 64)} {j : Nat} (hj : j < ws.length) (a : BitVec 64) :
+    restKey (ws.drop j) a = restKey (ws.drop (j + 1)) ((a ^^^ ws.getD j 0#64) * 11400714819323198485#64) := by
+  rw [List.drop_eq_getElem_cons hj, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some, BitVec.mul_comm (_ ^^^ _)]
+  rfl
+
+theorem restKey_end {ws : List (BitVec 64)} {j : Nat} (hj : ws.length ≤ j) (a : BitVec 64) : restKey (ws.drop j) a = a := by
+  rw [List.drop_eq_nil_of_le hj]; rfl
+
+/-- In a chunk of one chain the words from the `j`-th on, folded into the hash of the first `j`, give the hash. -/
+theorem restKey_hpart {v : Node} (hv : genVar v = true) (hl : keyLong v = false) (j : Nat) : restKey ((genKeyWords v).drop j) (hpart v j) = genH64 v := by
+  unfold restKey hpart genH64
+  rw [hv, if_pos rfl, hl, if_neg (by decide), ← List.foldl_append, List.take_append_drop]
+  rfl
+
+/-- A long chunk begins its four chains behind the first key word. -/
+theorem keyFour_start {v : Node} (hv : genVar v = true) (hl : keyLong v = true) :
+    keyFour ((genKeyWords v).drop 1) (hpart v 1) 11400714819323198485#64 11400714819323198485#64 11400714819323198485#64 = genH64 v := by
+  unfold genH64
+  rw [hv, if_pos rfl, hl, if_pos rfl]
+  rfl
+
+/-- A round of the four chains. -/
+theorem keyFour_step {ws : List (BitVec 64)} {j : Nat} (hj : j + 4 ≤ ws.length) (a b c d : BitVec 64) :
+    keyFour (ws.drop j) a b c d = keyFour (ws.drop (j + 4)) ((a ^^^ ws.getD j 0#64) * 11400714819323198485#64) ((b ^^^ ws.getD (j + 1) 0#64) * 11400714819323198485#64)
+      ((c ^^^ ws.getD (j + 2) 0#64) * 11400714819323198485#64) ((d ^^^ ws.getD (j + 3) 0#64) * 11400714819323198485#64) := by
+  have h : ∀ i, i < ws.length → ws.getD i 0#64 = ws[i]! := fun i hi => by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some, getElem!_pos ws i hi]
+  rw [List.drop_eq_getElem_cons (by omega : j < ws.length), List.drop_eq_getElem_cons (by omega : j + 1 < ws.length),
+    List.drop_eq_getElem_cons (by omega : j + 1 + 1 < ws.length), List.drop_eq_getElem_cons (by omega : j + 1 + 1 + 1 < ws.length)]
+  rw [h j (by omega), h (j + 1) (by omega), h (j + 2) (by omega), h (j + 3) (by omega), getElem!_pos ws j (by omega), getElem!_pos ws (j + 1) (by omega),
+    getElem!_pos ws (j + 2) (by omega), getElem!_pos ws (j + 3) (by omega)]
+  rw [BitVec.mul_comm (a ^^^ _), BitVec.mul_comm (b ^^^ _), BitVec.mul_comm (c ^^^ _), BitVec.mul_comm (d ^^^ _)]
+  rfl
+
+/-- Behind the last round: the four chains folded into one, the words that are left folded into it. -/
+theorem keyFour_end {ws : List (BitVec 64)} {j : Nat} (hj : ws.length < j + 4) (a b c d : BitVec 64) :
+    keyFour (ws.drop j) a b c d = restKey (ws.drop j) ((((a ^^^ b) * 11400714819323198485#64 ^^^ c) * 11400714819323198485#64 ^^^ d) * 11400714819323198485#64) := by
+  have hl : (ws.drop j).length < 4 := by rw [List.length_drop]; omega
+  rw [BitVec.mul_comm (a ^^^ b), BitVec.mul_comm (_ ^^^ c), BitVec.mul_comm (_ ^^^ d)]
+  generalize ws.drop j = l at hl ⊢
+  match l, hl with
+  | [], _ => rfl
+  | [_], _ => rfl
+  | [_, _], _ => rfl
+  | [_, _, _], _ => rfl
+  | _ :: _ :: _ :: _ :: _, h => simp only [List.length_cons] at h; omega
+
+def KeyRest (v : Node) (j : Nat) (a : BitVec 64) : Prop := restKey ((genKeyWords v).drop j) a = genH64 v
+
+def KeyRest4 (v : Node) (j : Nat) (a b c d : BitVec 64) : Prop := keyFour ((genKeyWords v).drop j) a b c d = genH64 v
+
+theorem KeyRest.of_hpart {v : Node} (hv : genVar v = true) (hl : keyLong v = false) (j : Nat) : KeyRest v j (hpart v j) := restKey_hpart hv hl j
+
+theorem KeyRest.step {v : Node} {j : Nat} {a : BitVec 64} (h : KeyRest v j a) (hj : j < (genKeyWords v).length) :
+    KeyRest v (j + 1) ((a ^^^ (genKeyWords v).getD j 0#64) * 11400714819323198485#64) := (restKey_step hj a).symm.trans h
+
+theorem KeyRest.done {v : Node} {j : Nat} {a : BitVec 64} (h : KeyRest v j a) (hj : (genKeyWords v).length ≤ j) : a = genH64 v := (restKey_end hj a).symm.trans h
+
+theorem KeyRest4.start {v : Node} (hv : genVar v = true) (hl : keyLong v = true) :
+    KeyRest4 v 1 (hpart v 1) 11400714819323198485#64 11400714819323198485#64 11400714819323198485#64 := keyFour_start hv hl
+
+theorem KeyRest4.step {v : Node} {j : Nat} {a b c d : BitVec 64} (h : KeyRest4 v j a b c d) (hj : j + 4 ≤ (genKeyWords v).length) :
+    KeyRest4 v (j + 4) ((a ^^^ (genKeyWords v).getD j 0#64) * 11400714819323198485#64) ((b ^^^ (genKeyWords v).getD (j + 1) 0#64) * 11400714819323198485#64)
+      ((c ^^^ (genKeyWords v).getD (j + 2) 0#64) * 11400714819323198485#64) ((d ^^^ (genKeyWords v).getD (j + 3) 0#64) * 11400714819323198485#64) :=
+  (keyFour_step hj a b c d).symm.trans h
+
+theorem KeyRest4.fold {v : Node} {j : Nat} {a b c d : BitVec 64} (h : KeyRest4 v j a b c d) (hj : (genKeyWords v).length < j + 4) :
+    KeyRest v j ((((a ^^^ b) * 11400714819323198485#64 ^^^ c) * 11400714819323198485#64 ^^^ d) * 11400714819323198485#64) := (keyFour_end hj a b c d).symm.trans h
+
+/-- A chunk of one chain that is no level list has fewer than 16 words, a chunk of four has 16 or more. -/
+theorem keyLong_iff {v : Node} (hv : ∀ us, v ≠ .ls us) : keyLong v = true ↔ 16 ≤ v.words := by
+  unfold keyLong
+  split
+  · exact absurd rfl (hv _)
+  · exact decide_eq_true_iff
 
 /-- (helper) `y ||| 2^31` for a 32-bit `y`. -/
 theorem or_two31 {y : Nat} (hy : y < 2 ^ 32) : y ||| 2 ^ 31 = y % 2 ^ 31 + 2 ^ 31 := by

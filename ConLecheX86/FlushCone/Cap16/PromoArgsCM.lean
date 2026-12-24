@@ -1,9 +1,6 @@
 import ConLecheX86.FlushCone.Cap16.PromoteInst
 import ConLecheX86.FlushCone.Cap16.PartBvarSweep
 import ConLecheX86.Prove.Store.GenMk
-import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
-import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.GenVarLemmas
 import ConLecheX86.Prove.Env.Push
 import ConLecheX86.Prove.Pins.ReadSpec

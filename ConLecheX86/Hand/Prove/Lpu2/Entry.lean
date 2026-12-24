@@ -1,4 +1,5 @@
 import ConLecheX86.Hand.Prove.Lpu2.Out
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -11,6 +12,7 @@ open ConLecheX86.Hand.Prove.Lpu (tOff tOff8 tWords uidx uoff RCells)
 namespace ConLecheX86.Hand.Prove.Lpu2
 
 open ConLecheX86.Hand.Prove.Lpu2.Code
+open ConLecheX86.F2.Store.Given (wpS_rd)
 
 /-- The code of `lpu2_go`, block by block (`codeGo` unfolded to its blocks). -/
 private abbrev codeGoB : Program :=
@@ -67,6 +69,12 @@ private theorem s_hit_claim {st : Store} {U : Handle → Option (List Handle)} {
   exact hc
 
 variable [XHost]
+
+/-- The side slot's block (`lpu2_go__side`) in the code. -/
+theorem at_j1 {k : Nat} (hk : XInfixAt codeGo k) : XInfixAt j1 (k + List.length j0) := by
+  unfold codeGo at hk
+  iterate 26 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk rfl
 
 set_option maxHeartbeats 4000000 in
 /-- The region of `lpu2_go:`. -/
@@ -135,12 +143,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (x : U2Args) (R : SepProp) (r
   generalize hC : x.R + uoff s.regs.rdi.toBitVec = C at hslot hKr hMr ⊢
   generalize hC2 : x.R + sidx2 s.regs.rdi.toBitVec * 8#64 = C2 at hslot2 hK2r hM1r hM2r ⊢
   obtain ⟨hsb, hsbp, hs12, hs13, hs14, hs15⟩ := id hsaved
-  xrun hk
+  xstep 6
   · xend
     exact u2_exh hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept hm
   rw [idx_eq]
   rw [← hslot] at hKr hMr ⊢
-  xrun hk
+  xrun hk stops ["lpu2_go__side"]
+  rotate_left 2
   · have hkey : x.ws.getD (16 * uslot s.regs.rdi.toBitVec / 8) 0#64 = s.regs.rdi.toBitVec := by assumption
     have hmsb0 : (x.ws.getD (16 * uslot s.regs.rdi.toBitVec / 8 + 1) 0#64).msb = false := by assumption
     have hmsb : (x.ws.getD (16 * uslot s.regs.rdi.toBitVec / 8 + 1) 0#64).getMsbD 0 = false := hmsb0
@@ -157,9 +166,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (x : U2Args) (R : SepProp) (r
         ConLecheX86.F2.Prove.F9.Lp.slot_split2 (x.R + tOff) x.ws hJ16 hJl, ← uslot_mask, ← uslot_key, hC,
         ← hslot, slot_split3 (x.R + sOff) x.ws2 hJ32 hJs, ← sslot_m2, ← sslot_m1, ← sslot_key, hC2]
       xent
-  · rw [sidx2_eq]
+  · refine X86WP.Loop.exit_goto_at (at_j1 hk) (X86WP.Loop.label_head (at_j1 hk) rfl) rfl ?_
+    xstep 4
+    rw [sidx2_eq]
     rw [← hslot2] at hK2r hM1r hM2r ⊢
+    xnorm
+    have b1 : RdOK (s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971520#64) 8 := hK2r
+    refine wpS_rd (X86WP.Heap.MemRd.of_pts64 (a := s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971520#64)
+      (v := x.ws2.getD (32 * sslot s.regs.rdi.toBitVec / 8) 0#64) (by xent)) (fun g1 => ?_)
+    xstep 2
+    rotate_left 1
+    have b2 : RdOK (s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971528#64) 8 := hM1r
+    refine wpS_rd (X86WP.Heap.MemRd.of_pts64 (a := s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971528#64)
+      (v := x.ws2.getD (32 * sslot s.regs.rdi.toBitVec / 8 + 1) 0#64) (by xent)) (fun g2 => ?_)
+    xstep 1
+    have b3 : RdOK (s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971536#64) 8 := hM2r
+    refine wpS_rd (X86WP.Heap.MemRd.of_pts64 (a := s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971536#64)
+      (v := x.ws2.getD (32 * sslot s.regs.rdi.toBitVec / 8 + 2) 0#64) (by xent)) (fun g3 => ?_)
     xrun hk
+    rotate_right 1
     · xcut (.miss v)
       · refine ⟨⟨?_, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, hkept, ?_⟩, ⟨hargsT, haccT, hal16, hgf ‹_›, hretT⟩, hv, ?_, ?_⟩
         · xnormt; exact hsp
@@ -197,9 +222,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (x : U2Args) (R : SepProp) (r
           ConLecheX86.F2.Prove.F9.Lp.slot_split2 (x.R + tOff) x.ws hJ16 hJl, ← uslot_mask, ← uslot_key, hC,
           ← hslot, slot_split3 (x.R + sOff) x.ws2 hJ32 hJs, ← sslot_m2, ← sslot_m1, ← sslot_key, hC2, ← hslot2]
         xent
-  · rw [sidx2_eq]
+  · refine X86WP.Loop.exit_goto_at (at_j1 hk) (X86WP.Loop.label_head (at_j1 hk) rfl) rfl ?_
+    xstep 4
+    rw [sidx2_eq]
     rw [← hslot2] at hK2r hM1r hM2r ⊢
+    xnorm
+    have b1 : RdOK (s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971520#64) 8 := hK2r
+    refine wpS_rd (X86WP.Heap.MemRd.of_pts64 (a := s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971520#64)
+      (v := x.ws2.getD (32 * sslot s.regs.rdi.toBitVec / 8) 0#64) (by xent)) (fun g1 => ?_)
+    xstep 2
+    rotate_left 1
+    have b2 : RdOK (s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971528#64) 8 := hM1r
+    refine wpS_rd (X86WP.Heap.MemRd.of_pts64 (a := s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971528#64)
+      (v := x.ws2.getD (32 * sslot s.regs.rdi.toBitVec / 8 + 1) 0#64) (by xent)) (fun g2 => ?_)
+    xstep 1
+    have b3 : RdOK (s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971536#64) 8 := hM2r
+    refine wpS_rd (X86WP.Heap.MemRd.of_pts64 (a := s.regs.rbx.toBitVec + sidx2 s.regs.rdi.toBitVec * 8#64 + 20971536#64)
+      (v := x.ws2.getD (32 * sslot s.regs.rdi.toBitVec / 8 + 2) 0#64) (by xent)) (fun g3 => ?_)
     xrun hk
+    rotate_right 1
     · xcut (.miss v)
       · refine ⟨⟨?_, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, hkept, ?_⟩, ⟨hargsT, haccT, hal16, hgf ‹_›, hretT⟩, hv, ?_, ?_⟩
         · xnormt; exact hsp

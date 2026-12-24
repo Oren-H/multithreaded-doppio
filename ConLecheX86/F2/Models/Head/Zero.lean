@@ -371,39 +371,199 @@ theorem force_both (hF : FnsOK P) (hZ : FnsZero P) (hwf : σ.store.WF) {A : Area
     RR (fun q q' σ₁ => q'.1 = q.1 ∧ Sim st E O q.2 q'.2 ∧ Built GdS (LvS P.fe) bt A σ q.2 σ₁ ∧ Clo σ₁.store q.1) (P.C.force A i) (P.C.force A₂ i) σ :=
   (hZ.force hst hwf hw hsl hs hE).mono fun _ _ _ hr hq => ⟨hq.1, hq.2, force_slot hF hr hwf hw hsl⟩
 
-theorem z_nat (hF : FnsOK P) (hZ : FnsZero P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) {q : Nat} (tw : Tw σ.store E O .disp s A₂) :
+theorem z_nat (hF : FnsOK P) (hZ : FnsZero P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (ht0 : σ.store.lbr s.t = 0) {q : Nat} (tw : Tw σ.store E O .disp s A₂) :
     RR (NR σ.store) (rNat P s q) (rNat P { s with A := A₂ } q) σ := by
   have out : ∀ {l' : Lab}, l' ≠ .round → RR (NR σ.store) (pure (l', s) : RM Next) (pure (l', { s with A := A₂ })) σ := fun hl =>
     .pure (NR.tw id tw.sim tw.args tw.fr (fun _ => tw.hd rfl) hl)
   unfold rNat
-  refine .ite (fun _ => out (nomatch ·)) (fun _ => .ite (fun _ => out (nomatch ·)) (fun h2 => .ite (fun _ => out (nomatch ·)) (fun _ => .ite (fun _ => out (nomatch ·)) (fun _ => ?_))))
+  refine .ite (fun _ => out (nomatch ·)) (fun hk2 => .ite (fun _ => out (nomatch ·)) (fun h2 => .ite (fun _ => out (nomatch ·)) (fun _ => .ite (fun _ => out (nomatch ·)) (fun hm0 => ?_))))
+  have hk2 : ¬ 2 < s.sb - s.a := hk2
+  have hm0 : s.mode = 0 := Decidable.not_not.mp hm0
+  have hle := h.base.a
   have h2 : ¬ s.sb - s.a < 2 := h2
   refine .bind (force_both hF hZ hwf h.base.wf (h.as.sl s.a (Nat.le_refl _) (by omega)) (Store.Ext.refl _) tw.sim (tw.args _ (Nat.le_refl _) (by omega))) fun q q' σ₁ h1 hq => ?_
   obtain ⟨x, A1⟩ := q
   obtain ⟨x', A1'⟩ := q'
-  obtain ⟨e1, s1, B1, -⟩ := hq
-  dsimp only at e1 s1 B1 ⊢
+  obtain ⟨e1, s1, B1, hc1⟩ := hq
+  dsimp only at e1 s1 B1 hc1 ⊢
   subst e1
   have x1 := (B1.keep 0).ext
   refine .bind (force_both hF hZ B1.wf B1.awf ((h.as.sl (s.a + 1) (by omega) (by omega)).moves (Moves.built B1) (Nat.zero_le _) (Nat.zero_le _)) x1 s1
     (tw.args _ (by omega) (by omega))) fun q q' σ₂ h2 hq => ?_
   obtain ⟨y, A2⟩ := q
   obtain ⟨y', A2'⟩ := q'
-  obtain ⟨e2, s2, B2, -⟩ := hq
-  dsimp only at e2 s2 B2 ⊢
+  obtain ⟨e2, s2, B2, hc2⟩ := hq
+  dsimp only at e2 s2 B2 hc2 ⊢
   subst e2
   have fr2 : FrE A2 E s.mode := tw.fr.keep h.base.fr (fun o k g1 g2 g3 g4 => (B2.low o k g1 g2 g3 g4).trans (B1.low o k g1 g2 g3 g4)) (Nat.le_refl _) fun _ hi => hi
-  refine .same fun o σ₃ h3 => ?_
+  refine .same fun _ _ _ => .same fun o σ₃ h3 => .same fun _ _ _ => ?_
   cases o with
-  | none => exact .pure (NR.tw id s2 tw.args fr2 (fun _ => tw.hd rfl) (nomatch ·))
+  | none =>
+    obtain ⟨X, hX, -⟩ := hc1.dec
+    obtain ⟨Y, hY, -⟩ := hc2.dec
+    have hsb := h.base.sb
+    have hs0 := ((Sim.start (st := σ.store) s2.wf₁.hp s2.wf₁.rc s2.wf₂.hp s2.wf₂.rc).setH (k := s.a) (by omega) (dec_bounds B1.wf hX).1 (dec_bounds B1.wf hX).2).setH
+      (k := s.a + 1) (by omega) (dec_bounds B2.wf hY).1 (dec_bounds B2.wf hY).2
+    refine .pure (NR.tw (s' := { s with A := s.twoArgs A2 x' y' }) id hs0 (fun i g1 g2 => ?_) (.none (show s.mode ≤ 1 by omega))
+      (fun _ => ⟨(tw.hd rfl).1, .closed ht0⟩) (nomatch ·))
+    have g1' : s.a ≤ i := g1
+    have g2' : i < s.sb := g2
+    rcases (show i = s.a ∨ i = s.a + 1 by omega) with e | e
+    · exact .inl (.inr e)
+    · exact .inr e
   | some v =>
     exact .same fun b σ₄ h4 => .ite (fun _ => .pure (NR.tw id s2 tw.args fr2 (nomatch ·) (nomatch ·))) (fun _ => .pure (NR.tw id s2 tw.args fr2 (nomatch ·) (nomatch ·)))
 
-theorem z_const (hF : FnsOK P) (hZ : FnsZero P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n : Handle} (tw : Tw σ.store E O .disp s A₂) :
+/-! ### The states met before -/
+
+theorem Sim.nodeOf {st : Store} {A₁ A₂ : Area} {i : Nat} (h : Sim st E O A₁ A₂) (hi : E i) : A₂.nodeOf i = A₁.nodeOf i := by
+  obtain ⟨-, g1, g2⟩ := h.slot hi
+  unfold Area.nodeOf
+  rw [g1]
+  by_cases hz : A₁.h i = 0
+  · rw [ite_eq_left hz, ite_eq_left hz, (g2 hz).1]
+    exact h.made (h.place (g2 hz).2).1 (by omega)
+  · rw [ite_eq_right hz, ite_eq_right hz]
+
+theorem Sim.fillNode {st : Store} {A₁ A₂ : Area} {i : Nat} (h : Sim st E O A₁ A₂) (hi : E i) (h0 : A₁.nodeOf i ≠ 0) : Sim st E O (A₁.fillNode i) (A₂.fillNode i) := by
+  obtain ⟨g0, g1, g2⟩ := h.slot hi
+  unfold Area.fillNode
+  rw [g1]
+  by_cases hz : A₁.h i = 0
+  · have e : A₂.rh (A₂.p i) = A₁.rh (A₁.p i) := by rw [(g2 hz).1]; exact h.made (h.place (g2 hz).2).1 (by omega)
+    unfold Area.nodeOf at h0
+    rw [ite_eq_left hz] at h0
+    rw [ite_eq_left hz, ite_eq_left hz, e]
+    have h' := h.setH g0 h0 (BitVec.isLt _)
+    have eE : (fun j => E j ∨ j = i) = E := funext fun j => propext ⟨fun hj => hj.elim id fun hj => hj ▸ hi, .inl⟩
+    rw [eE] at h'; exact h'
+  · rw [ite_eq_right hz, ite_eq_right hz]; exact h
+
+theorem fillNode_rc (A : Area) (i : Nat) : (A.fillNode i).rc = A.rc := by unfold Area.fillNode; split <;> rfl
+
+theorem askHash_rc {st : Store} {a : Nat} : ∀ (k : Nat) {A : Area} {x : BitVec 64}, (askHash st A a k x).1.rc = A.rc
+  | 0, _, _ => rfl
+  | k + 1, A, x => by
+    unfold askHash
+    split
+    · rfl
+    · split
+      · rw [askHash_rc k, fillNode_rc]
+      · exact fillNode_rc A _
+
+theorem askHash_nx {st : Store} {a : Nat} : ∀ (k : Nat) {A : Area} {x : BitVec 64}, (askHash st A a k x).1.nx = A.nx
+  | 0, _, _ => rfl
+  | k + 1, A, x => by
+    have e : ∀ i, (A.fillNode i).nx = A.nx := fun i => by unfold Area.fillNode; split <;> rfl
+    unfold askHash
+    split
+    · rfl
+    · split
+      · rw [askHash_nx k, e]
+      · exact e _
+
+/-- Over areas that cannot be told apart the hash is one. -/
+theorem askHash_sim {st : Store} {a : Nat} : ∀ (k : Nat) {A₁ A₂ : Area} {x : BitVec 64}, Sim st E O A₁ A₂ → (∀ i, a ≤ i → i < a + k → E i) →
+    (askHash st A₂ a k x).2 = (askHash st A₁ a k x).2 ∧ Sim st E O (askHash st A₁ a k x).1 (askHash st A₂ a k x).1
+  | 0, _, _, _, h, _ => ⟨rfl, h⟩
+  | k + 1, A₁, A₂, x, h, hE => by
+    have hi := hE (a + k) (Nat.le_add_right _ _) (by omega)
+    unfold askHash
+    rw [h.nodeOf hi]
+    by_cases h0 : A₁.nodeOf (a + k) = 0
+    · rw [ite_eq_left h0, ite_eq_left h0]; exact ⟨rfl, h⟩
+    · rw [ite_eq_right h0, ite_eq_right h0]
+      by_cases h1 : st.resBit (A₁.nodeOf (a + k)) = true
+      · rw [ite_eq_left h1, ite_eq_left h1]
+        exact askHash_sim k (h.fillNode hi h0) fun i g1 g2 => hE i g1 (by omega)
+      · rw [ite_eq_right h1, ite_eq_right h1]; exact ⟨rfl, h.fillNode hi h0⟩
+
+theorem nodesUp_sim {st : Store} {A₁ A₂ : Area} {a n : Nat} (h : Sim st E O A₁ A₂) (hE : ∀ i, a ≤ i → i < a + n → E i) : A₂.nodesUp a n = A₁.nodesUp a n := by
+  unfold Area.nodesUp
+  refine List.map_congr_left fun k hk => (h.slot (hE (a + k) (Nat.le_add_right _ _) ?_)).2.1
+  have := List.mem_range.mp hk; omega
+
+theorem z_ask (h : StR P σ.store 0 s) {v : Handle} (h0 : σ.store.lbr v = 0) (hm : s.mode ≠ 1) (tw : Tw σ.store E O .disp s A₂) :
+    RR (NR σ.store) (rAsk P s v) (rAsk P { s with A := A₂ } v) σ := by
+  have ha := h.base.a
+  unfold rAsk
+  refine .same fun σ₀ σ₁ h1 => ?_
+  obtain ⟨rfl, rfl⟩ : σ₀ = σ ∧ σ₁ = σ := by cases h1; exact ⟨rfl, rfl⟩
+  obtain ⟨e, hs⟩ := askHash_sim (s.sb - s.a) (x := BitVec.ofNat 64 s.t) tw.sim fun i g1 g2 => tw.args i g1 (by omega)
+  have hrc := askHash_rc (st := σ₁.store) (a := s.a) (s.sb - s.a) (A := s.A) (x := BitVec.ofNat 64 s.t)
+  have hnx := askHash_nx (st := σ₁.store) (a := s.a) (s.sb - s.a) (A := s.A) (x := BitVec.ofNat 64 s.t)
+  dsimp only
+  generalize hq1 : askHash σ₁.store s.A s.a (s.sb - s.a) (BitVec.ofNat 64 s.t) = q1 at e hs hrc hnx ⊢
+  generalize hq2 : askHash σ₁.store A₂ s.a (s.sb - s.a) (BitVec.ofNat 64 s.t) = q2 at e hs ⊢
+  obtain ⟨A1, o⟩ := q1
+  obtain ⟨A2, o2⟩ := q2
+  dsimp only at e hs hrc hnx
+  subst e
+  have tw1 : Tw σ₁.store E O .disp { s with A := A1 } A2 := ⟨hs, tw.args, fr_same (s := s) h.base tw.fr hrc fun _ => id, tw.hd⟩
+  have kept : ∀ {σ₂ : RState}, σ₂.store = σ₁.store → RR (NR σ₁.store) (rKept { s with A := A1 } v) (rKept { s with A := A2 } v) σ₂ := fun e =>
+    (stay_kept (s := { s with A := A1 }) (A₂ := A2) (by rw [e]; exact h0)).mono fun _ _ _ _ g => g.nr tw1
+  cases o2 with
+  | none => exact kept rfl
+  | some x =>
+    dsimp only
+    refine .ite (fun _ => kept rfl) (fun _ => ?_)
+    have hK : askTerm { s with A := A2 } = askTerm { s with A := A1 } := by
+      unfold askTerm
+      by_cases h0 : s.mode = 0
+      · rw [ite_eq_left (show ({ s with A := A2 } : MS).mode = 0 from h0), ite_eq_left (show ({ s with A := A1 } : MS).mode = 0 from h0)]
+      · rw [ite_eq_right (show ¬ ({ s with A := A2 } : MS).mode = 0 from h0), ite_eq_right (show ¬ ({ s with A := A1 } : MS).mode = 0 from h0)]
+        have hmade := (h.base.fr.last (show 1 < s.mode by omega)).1
+        have e : A2.fK s.mode = A1.fK s.mode := hs.made ⟨hmade.lo, by rw [hnx]; exact hmade.hi, hmade.al⟩ (by omega)
+        have e' : frameK { s with A := A2 } = frameK { s with A := A1 } := by unfold frameK; dsimp only; rw [e]
+        rw [e']
+    rw [hK]
+    refine .same fun t σ₂ h2 => ?_
+    obtain rfl := askTerm_state h2
+    refine .ite (fun _ => kept rfl) (fun _ => .ite (fun _ => kept rfl) (fun _ => ?_))
+    unfold rAskAt
+    dsimp only
+    rw [nodesUp_sim hs fun i g1 g2 => tw.args i g1 (by omega)]
+    have new : ∀ q : AskSlot, RR (NR σ₂.store) (putAsk (askPlace x) q >>= fun _ => rKept { s with A := A1 } v)
+        (putAsk (askPlace x) q >>= fun _ => rKept { s with A := A2 } v) σ₂ := fun q => .same fun _ σ₃ h3 => kept (by cases h3; rfl)
+    refine .same fun σ₃ σ₄ h3 => ?_
+    obtain ⟨rfl, rfl⟩ : σ₃ = σ₂ ∧ σ₄ = σ₂ := by cases h3; exact ⟨rfl, rfl⟩
+    generalize σ₄.hm.ask.get? (askPlace x) = o
+    cases o with
+    | none => exact new _
+    | some q =>
+      dsimp only
+      refine .ite (fun _ => .ite (fun _ => kept rfl) (fun _ => .same fun w σ₅ h5 => ?_)) (fun _ => new _)
+      obtain rfl : σ₅ = σ₄ := by rw [probeU_run] at h5; cases h5; rfl
+      cases w with
+      | none => exact new _
+      | some w => exact .pure (NR.tw (s' := { s with A := A1, t := w, a := s.sb }) id hs (fun i g1 g2 => absurd g1 (by show ¬ s.sb ≤ i; have : i < s.sb := g2; omega)) tw1.fr (nomatch ·) (nomatch ·))
+
+theorem z_cval (h : StR P σ.store 0 s) {n : Handle} (tw : Tw σ.store E O .disp s A₂) :
+    RR (NR σ.store) (rCval P s n) (rCval P { s with A := A₂ } n) σ := by
+  have out : ∀ {l' : Lab}, l' ≠ .round → RR (NR σ.store) (pure (l', s) : RM Next) (pure (l', { s with A := A₂ })) σ := fun hl =>
+    .pure (NR.tw id tw.sim tw.args tw.fr (fun _ => tw.hd rfl) hl)
+  unfold rCval
+  refine .same fun o σ₁ h1 => ?_
+  obtain rfl : σ₁ = σ := by cases h1; rfl
+  cases o with
+  | none => exact out (nomatch ·)
+  | some v =>
+    refine .same fun o' σ₂ h2 => ?_
+    obtain rfl := (linkC_inv h2).2
+    refine .ite (fun _ => out (nomatch ·)) (fun _ => .same fun n σ₃ h3 => ?_)
+    obtain ⟨rfl, rfl⟩ := lbrM_inv h3
+    refine .ite (fun _ => out (nomatch ·)) (fun h0 => ?_)
+    have h0' := Decidable.not_not.mp h0
+    refine .ite' (Iff.rfl : askOn P s = true ↔ askOn P { s with A := A₂ } = true) (fun hon => z_ask h h0' ?_ tw) (fun _ => (stay_kept h0').mono fun _ _ _ _ g => g.nr tw)
+    unfold askOn at hon
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hon
+    exact hon.2.2.2.2
+
+theorem z_const (hF : FnsOK P) (hZ : FnsZero P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (ht0 : σ.store.lbr s.t = 0) {n : Handle} (tw : Tw σ.store E O .disp s A₂) :
     RR (NR σ.store) (rConst P s n) (rConst P { s with A := A₂ } n) σ := by
   unfold rConst
-  exact .ite (fun _ => stay_cval.mono fun _ _ _ _ h => h.nr tw)
-    (fun _ => .ite (fun _ => .pure (NR.tw id tw.sim tw.args tw.fr (fun _ => tw.hd rfl) (nomatch ·))) (fun _ => z_nat hF hZ h hwf tw))
+  exact .ite (fun _ => z_cval h tw)
+    (fun _ => .ite (fun _ => .pure (NR.tw id tw.sim tw.args tw.fr (fun _ => tw.hd rfl) (nomatch ·))) (fun _ => z_nat hF hZ h hwf ht0 tw))
 
 /-! ## A recursor -/
 
@@ -523,6 +683,134 @@ theorem z_fire {st₀ : Store} (h : StR P σ.store 0 s) (hwf : σ.store.WF) {m p
   · exact .inl (hE2' _ k1.1 e)
   · exact .inr (by omega)
 
+/-- The slots of the arguments hold the same nodes. -/
+theorem nodesUp_same {A : Area} {a n : Nat} (h : ∀ k, a ≤ k → k < a + n → A₂.h k = A.h k) : A₂.nodesUp a n = A.nodesUp a n := by
+  unfold Area.nodesUp
+  refine List.map_congr_left fun k hk => h _ (Nat.le_add_right _ _) (Nat.add_lt_add_left (List.mem_range.mp hk) _)
+
+theorem spineIs_same {st : Store} {A : Area} {c : Handle} {a : Nat} : ∀ (n : Nat) (p : Handle), (∀ k, a ≤ k → k < a + n → A₂.h k = A.h k) →
+    spineIs st A₂ c a n p = spineIs st A c a n p
+  | 0, _, _ => rfl
+  | n + 1, p, h => by
+    have ih : ∀ f, spineIs st A₂ c a n f = spineIs st A c a n f := fun f => spineIs_same n f fun k h1 h2 => h k h1 (by omega)
+    unfold spineIs
+    simp only [ih, h (a + n) (Nat.le_add_right _ _) (by omega)]
+
+/-- **The chain over two areas** that cannot be told apart: one end, one store. -/
+theorem z_chain (hwf : σ.store.WF) : ∀ (c : Nat) {s : MS} {A₂ : Area} {E O : Nat → Prop}, Base P σ.store s →
+    As P.fe σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a → σ.store.lbr s.t = 0 → Sim σ.store E O s.A A₂ → (∀ i, s.a ≤ i → i < s.sb → E i) → FrE s.A E s.mode →
+    RR (NR σ.store) (rChain P c s) (rChain P c { s with A := A₂ }) σ := by
+  intro c
+  induction c with
+  | zero =>
+    intro s A₂ E O _ _ h0 hs ha hf
+    rw [rChain, rChain]
+    exact .pure (NR.tw2 (s' := { s with c := 0 }) id hs ha hf (fun _ _ => .inl h0) (nomatch ·))
+  | succ c ih =>
+    intro s A₂ E O hb hA h0 hs ha hf
+    have stay : ∀ {τ : RState}, τ = σ → RR (NR σ.store) (pure (.disp, { s with c := c }) : RM Next) (pure (.disp, { s with A := A₂, c := c })) τ := fun e => by
+      subst e
+      exact .pure (NR.tw2 (s' := { s with c := c }) id hs ha hf (fun _ _ => .inl h0) (nomatch ·))
+    rw [rChain, rChain]
+    refine .ite' (by rw [show ({ s with A := A₂ } : MS).A.room = s.A.room from hs.room]) (fun _ => stay rfl) fun hc => ?_
+    simp only [not_or, Decidable.not_not, Nat.not_le, Bool.not_eq_false] at hc
+    obtain ⟨c1, c2, c3⟩ := hc
+    have g3 := hb.sb
+    have hin : s.a - 1 < Area.nSlots := by omega
+    refine .same fun o σ₁ h1 => ?_
+    have e1 := (chainNext_read h1).1
+    cases o with
+    | none => exact stay e1
+    | some gx =>
+      obtain ⟨g, x⟩ := gx
+      rw [e1] at h1 ⊢
+      obtain ⟨-, i2, i3, i4⟩ := chainNext_live hwf h0 h1
+      have hxd := decodeE_isSome hwf i3
+      obtain ⟨X, hX⟩ := Option.isSome_iff_exists.mp hxd
+      obtain ⟨x3, x4⟩ := dec_bounds hwf hX
+      have hcov : Cov σ.store E x (s.a + 1) := fun j hj => by
+        obtain rfl : j = 0 := by omega
+        exact ha s.a (Nat.le_refl _) (by omega)
+      have hE' : ∀ i, s.a - 1 ≤ i → i < s.a → E i ∨ i = s.a - 1 := fun i h1 h2 => .inr (by omega)
+      have push : RR (fun s₁ s₁' τ => τ = σ ∧ Base P σ.store s₁ ∧ As P.fe σ.store s₁.A s₁.sb (placeLo s₁.mode) s₁.A.nx s₁.sb s₁.a ∧ σ.store.lbr s₁.t = 0 ∧
+          ∃ A₂' E' O', s₁' = { s₁ with A := A₂' } ∧ Sim σ.store E' O' s₁.A A₂' ∧ (∀ i, s₁.a ≤ i → i < s₁.sb → E' i) ∧ FrE s₁.A E' s₁.mode)
+          (chainPush s g x) (chainPush { s with A := A₂ } g x) σ := by
+        have keep : ∀ {s₁ : MS} {τ : RState}, chainPush s g x σ = .ok (s₁, τ) → Base P σ.store s₁ ∧ As P.fe σ.store s₁.A s₁.sb (placeLo s₁.mode) s₁.A.nx s₁.sb s₁.a :=
+          fun h => keep_link hwf hb hA c1 c2 c3 i3 i4 h
+        suffices H : RR (fun s₁ s₁' τ => τ = σ ∧ s₁.t = g ∧ ∃ A₂' E' O', s₁' = { s₁ with A := A₂' } ∧ Sim σ.store E' O' s₁.A A₂' ∧ (∀ i, s₁.a ≤ i → i < s₁.sb → E' i) ∧
+            FrE s₁.A E' s₁.mode) (chainPush s g x) (chainPush { s with A := A₂ } g x) σ from
+          H.mono fun s₁ s₁' τ hr ⟨k1, k2, k3⟩ => ⟨k1, (keep hr).1, (keep hr).2, by rw [k2]; exact i2, k3⟩
+        unfold chainPush
+        dsimp only
+        refine .same fun n σ₂ h2 => ?_
+        obtain ⟨rfl, rfl⟩ := lbrM_inv h2
+        refine .ite (fun _ => .pure ⟨rfl, rfl, _, _, _, rfl, hs.setH hin x3 x4, hE', fr_same (s := s) hb hf rfl fun _ => .inl⟩) fun _ => ?_
+        refine .same fun v σ₃ h3 => ?_
+        obtain ⟨-, rfl⟩ := Red.readS_ok.mp h3
+        split
+        · exact .pure ⟨rfl, rfl, _, _, _, rfl, hs.copy hin (ha s.a (Nat.le_refl _) (by omega)), hE', fr_same (s := s) hb hf rfl fun _ => .inl⟩
+        · refine .pure ⟨rfl, rfl, _, _, _, rfl, hs.push c3 hin hxd x4 (by unfold Area.off; unfold Area.nSlots at g3; omega) hcov, hE',
+            fr_keep (s := s) hb hf (fun o k ho hk => Area.rec4_old hs.wf₁ ho hk) fun _ => .inl⟩
+      refine .bind push fun s₁ s₁' τ _ h4 => ?_
+      obtain ⟨rfl, k1, k2, k3, A₂', E', O', rfl, k4, k5, k6⟩ := h4
+      exact ih k1 k2 k3 k4 k5 k6
+
+/-- The question for an application met before, over two areas: one answer, one store. -/
+theorem z_hot (h : StR P σ.store 0 s) (hwf : σ.store.WF) (tw : Tw σ.store E O .disp s A₂) (mI : Nat) :
+    RR (fun o o' σ' => (o = none ∧ o' = none) ∨ ∃ r r', o = some r ∧ o' = some r' ∧ σ' = σ ∧ NR σ.store r r' σ) (rHot P s mI) (rHot P { s with A := A₂ } mI) σ := by
+  obtain ⟨g1, g2, g3⟩ := h.le
+  have hh : ∀ k, s.a ≤ k → k < s.sb → A₂.h k = s.A.h k := fun k h1 h2 => tw.sim.hEq (tw.args k h1 h2)
+  by_cases h1 : s.sb - s.a ≤ mI + 1
+  · unfold rHot
+    exact .ite (fun _ => .pure (.inl ⟨rfl, rfl⟩)) fun h => absurd (.inl h1) h
+  have none' : ∀ {τ : RState}, RR (fun o o' σ' => (o = none ∧ o' = none) ∨ ∃ r r', o = some r ∧ o' = some r' ∧ σ' = σ ∧ NR σ.store r r' σ)
+      (pure none : RM (Option Next)) (pure none) τ := .pure (.inl ⟨rfl, rfl⟩)
+  have hm : rHotMake P { s with A := A₂ } (mI + 1) = rHotMake P s (mI + 1) := by
+    funext i
+    unfold rHotMake
+    rw [show ({ s with A := A₂ } : MS).A.nodesUp s.a (mI + 1) = s.A.nodesUp s.a (mI + 1) from nodesUp_same fun k h2 h3 => hh k h2 (by omega)]
+  have hit : ∀ p, RR (fun o o' σ' => (o = none ∧ o' = none) ∨ ∃ r r', o = some r ∧ o' = some r' ∧ σ' = σ ∧ NR σ.store r r' σ) (rHotHit P s (mI + 1) p)
+      (rHotHit P { s with A := A₂ } (mI + 1) p) σ := by
+    intro p
+    have hs : ∀ st, spineIs st A₂ s.t s.a (mI + 1) p = spineIs st s.A s.t s.a (mI + 1) p := fun st => spineIs_same _ _ fun k h3 h4 => hh k h3 (by omega)
+    unfold rHotHit
+    dsimp only
+    refine .ite (fun _ => none') fun _ => .same fun τ σ₂ h3 => ?_
+    cases h3
+    rw [hs]
+    refine .ite (fun _ => none') fun _ => .same fun w σ₃ h4 => ?_
+    cases h4
+    cases (if P.eager || !P.fe.ovl.isEmpty then none else σ.getW p) with
+    | none => exact none'
+    | some q =>
+      refine .same fun τ σ₂ h3 => ?_
+      cases h3
+      refine .ite (fun hq => ?_) fun _ => none'
+      have hb : Base P σ.store { s with t := q, a := s.a + (mI + 1) } :=
+        h.base.step (.grow (b := s.sb) h.base.wf (Store.Ext.refl _)) (Nat.le_refl _) rfl (show s.a + (mI + 1) ≤ s.sb by omega) (Nat.le_refl _) g3 h.base.c h.base.u
+      have ha : As P.fe σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb (s.a + (mI + 1)) :=
+        ⟨by omega, fun i h1 h2 => h.as.sl i (Nat.le_trans (Nat.le_add_right _ _) h1) h2⟩
+      refine .bind (z_chain (s := { s with t := q, a := s.a + (mI + 1) }) hwf s.c hb ha hq.1 tw.sim (fun i i1 i2 => tw.args i (Nat.le_trans (Nat.le_add_right _ _) i1) i2) tw.fr)
+        fun r r' σ₄ h5 h6 => ?_
+      obtain rfl := rChain_read h5
+      exact .pure (.inr ⟨r, r', rfl, rfl, rfl, h6⟩)
+  unfold rHot
+  dsimp only
+  rw [hh (s.a + mI) (Nat.le_add_right _ _) (by omega)]
+  refine .ite (fun _ => none') fun _ => .ite (fun _ => none') fun _ => ?_
+  refine .same fun v σ₁ h2 => ?_
+  rw [(Red.readS_ok.mp h2).2]
+  cases v with
+  | natLit _ =>
+    refine .ite (fun _ => none') fun h0 => ?_
+    rw [hh (s.a + mI - 1) (by omega) (by omega)]
+    refine .same fun τ σ₂ h3 => ?_
+    cases h3
+    refine .ite (fun _ => .same fun _ _ _ => none') fun _ => .ite (fun _ => .same fun _ _ _ => none') fun _ => ?_
+    rw [hm]
+    exact .ite (fun _ => .same fun _ _ _ => none') fun _ => hit _
+  | _ => exact none'
+
 theorem z_recr (hF : FnsOK P) (hZ : FnsZero P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (tw : Tw σ.store E O .disp s A₂) :
     RR (NR σ.store) (rRecr P s) (rRecr P { s with A := A₂ }) σ := by
   unfold rRecr
@@ -541,6 +829,16 @@ theorem z_recr (hF : FnsOK P) (hZ : FnsZero P) (h : StR P σ.store 0 s) (hwf : �
       rename_i cv mI rP isK rules
       refine .ite (fun _ => out) (fun _ => .ite (fun _ => out) (fun hle => ?_))
       have hle : ¬ s.sb - s.a < mI + 1 := hle
+      refine .bind (z_hot h hwf tw mI) fun o o' σ₇ h7 ho => ?_
+      rcases ho with ⟨rfl, rfl⟩ | ⟨r, r', rfl, rfl, rfl, ho⟩
+      case inr => exact .pure ho
+      obtain ⟨x7, w7⟩ := rHot_ok hF h7 hwf
+      have hwf := w7
+      have h := h.grow x7
+      have tw := tw.ext x7
+      have hvt := viewE_grow x7 hvt
+      show RR _ (rRecY P s n us cv mI rP isK rules) (rRecY P { s with A := A₂ } n us cv mI rP isK rules) σ₇
+      unfold rRecY
       dsimp only
       refine .bind (force_both hF hZ hwf h.base.wf (h.as.sl (s.a + mI) (by omega) (by omega)) (Store.Ext.refl _) tw.sim (tw.args _ (by omega) (by omega))) fun q q' σ₄ h4 hq => ?_
       obtain ⟨x, A1⟩ := q
@@ -571,18 +869,18 @@ theorem z_recr (hF : FnsOK P) (hZ : FnsZero P) (h : StR P σ.store 0 s) (hwf : �
 /-! ## An open projection -/
 
 /-- The structure followed through the slots. -/
-def QF (E O : Nat → Prop) (v v' : Area × Handle × Nat) (σ' : RState) : Prop := v'.2 = v.2 ∧ Sim σ'.store E O v.1 v'.1 ∧ Cov σ'.store E v.2.1 v.2.2
+def QF (E O : Nat → Prop) (v v' : Area × Handle × Nat × Bool) (σ' : RState) : Prop := v'.2 = v.2 ∧ Sim σ'.store E O v.1 v'.1 ∧ Cov σ'.store E v.2.1 v.2.2.1
 
 theorem z_follow (hF : FnsOK P) (s₀ : Handle) (e₀ : Nat) {A A₂ : Area} {x : Handle} {e : Nat} {σ : RState} {lo bt hi : Nat} (hwf : σ.store.WF) (hw : A.Wf)
     (hT : TabOK P.fe σ.store) (h0 : Hd P.fe σ.store A lo bt hi 0 s₀ e₀) (hx : Hd P.fe σ.store A lo bt hi 0 x e) (hs : Sim σ.store E O A A₂)
     (c0 : Cov σ.store E s₀ e₀) (cx : Cov σ.store E x e) : RR (QF E O) (followVar P A s₀ e₀ x e) (followVar P A₂ s₀ e₀ x e) σ := by
-  suffices H : ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat) (σ' : RState),
+  suffices H : ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat × Bool) (σ' : RState),
       followVar P A s₀ e₀ x e σ = .ok (v, σ') → ∀ (A₂ : Area) (lo bt hi : Nat), σ.store.WF → A.Wf → TabOK P.fe σ.store → Hd P.fe σ.store A lo bt hi 0 s₀ e₀ →
         Hd P.fe σ.store A lo bt hi 0 x e → Sim σ.store E O A A₂ → Cov σ.store E s₀ e₀ → Cov σ.store E x e →
         ∃ v', followVar P A₂ s₀ e₀ x e σ = .ok (v', σ') ∧ QF E O v v' σ' from
     fun v σ' hr => H A x e σ v σ' hr A₂ lo bt hi hwf hw hT h0 hx hs c0 cx
   clear hwf hw hT h0 hx hs c0 cx
-  refine followVar.fixpoint_induct P s₀ e₀ (fun f => ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat) (σ' : RState),
+  refine followVar.fixpoint_induct P s₀ e₀ (fun f => ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat × Bool) (σ' : RState),
     f A x e σ = .ok (v, σ') → ∀ (A₂ : Area) (lo bt hi : Nat), σ.store.WF → A.Wf → TabOK P.fe σ.store → Hd P.fe σ.store A lo bt hi 0 s₀ e₀ →
       Hd P.fe σ.store A lo bt hi 0 x e → Sim σ.store E O A A₂ → Cov σ.store E s₀ e₀ → Cov σ.store E x e →
       ∃ v', followVar P A₂ s₀ e₀ x e σ = .ok (v', σ') ∧ QF E O v v' σ') (RM.admissible_runs3 _) ?_
@@ -630,35 +928,21 @@ theorem z_follow (hF : FnsOK P) (s₀ : Handle) (e₀ : Nat) {A A₂ : Area} {x 
         exact fun v σ' hr => ih _ _ _ _ _ _ hr _ lo bt hi hwf hw hT h0 hh hs c0 (hs.place ho).2.2
   · exact .pure ⟨rfl, hs, cx⟩
 
-theorem z_projOpen (hF : FnsOK P) (hZ : FnsZero P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (hT : TabOK P.fe σ.store) {S x : Handle} {i : Nat}
-    (hv : σ.store.viewE? s.t = some (.proj S i x)) (tw : Tw σ.store E O .disp s A₂) : RR (NR σ.store) (rProjOpen P s S i x) (rProjOpen P { s with A := A₂ } S i x) σ := by
-  obtain ⟨T, T', h1, -⟩ := h.hd.dec
-  obtain ⟨-, N, X, -, hX, -⟩ := dE_proj hv h1
-  have hle := Nat.le_of_eq (lbr_proj hwf hv).symm
-  have hxh := h.hd.part hX hle
-  have hcx := (tw.hd rfl).2.le hle
-  unfold rProjOpen
-  refine .bind (z_follow hF x s.e hwf h.base.wf hT hxh hxh tw.sim hcx hcx) fun q q' σ₁ f1 hq => ?_
-  obtain ⟨w1, m, hnx, hy, he⟩ := followVar_ok hF _ _ _ _ _ _ _ _ f1 _ _ _ hwf h.base.wf hT hxh h.base.e hxh h.base.e
-  obtain ⟨A1, y, e⟩ := q
-  obtain ⟨A1', y', e'⟩ := q'
-  obtain ⟨e1, s1, cy⟩ := hq
-  dsimp only at e1 s1 cy m hnx hy he ⊢
-  obtain ⟨rfl, rfl⟩ : y' = y ∧ e' = e := ⟨congrArg Prod.fst e1, congrArg Prod.snd e1⟩
-  have h' := h.built m
-  have x1 := m.ext
-  have fr1 : FrE A1 E s.mode := tw.fr.keep h.base.fr m.low (Nat.le_refl _) fun _ hi => hi
-  have hd1 : (σ₁.store.decodeE s.t).isSome ∧ Cov σ₁.store E s.t s.e := ⟨isSome_ext x1 (tw.hd rfl).1, (tw.hd rfl).2.ext x1 (tw.hd rfl).1⟩
-  have build : RR (NR σ.store) (P.C.inst A1 s.t s.e >>= fun q => (pure (.pk, { s with A := q.2, t := q.1 }) : RM Next))
-      (P.C.inst A1' s.t s.e >>= fun q => (pure (.pk, { s with A := q.2, t := q.1 }) : RM Next)) σ₁ := by
-    refine .bind (hZ.inst (Store.Ext.refl _) w1 h'.base.wf h'.hd s1 hd1.1 hd1.2) fun q q' σ₂ f2 hq => ?_
-    obtain ⟨hB, hcl⟩ := inst_head hF f2 w1 h'.base.wf h'.hd
+theorem z_openRest (hF : FnsOK P) (hZ : FnsZero P) {st₀ : Store} (h : StR P σ.store 0 s) (hwf : σ.store.WF) {S y : Handle} {i e : Nat}
+    (hy : Hd P.fe σ.store s.A s.sb (placeLo s.mode) s.A.nx 0 y e) (tw : Tw σ.store E O .disp s A₂) (cy : Cov σ.store E y e) :
+    RR (NR st₀) (rOpenRest P s S i y e) (rOpenRest P { s with A := A₂ } S i y e) σ := by
+  have build : RR (NR st₀) (P.C.inst s.A s.t s.e >>= fun q => (pure (.pk, { s with A := q.2, t := q.1 }) : RM Next))
+      (P.C.inst A₂ s.t s.e >>= fun q => (pure (.pk, { s with A := q.2, t := q.1 }) : RM Next)) σ := by
+    refine .bind (hZ.inst (Store.Ext.refl _) hwf h.base.wf h.hd tw.sim (tw.hd rfl).1 (tw.hd rfl).2) fun q q' σ₂ f2 hq => ?_
+    obtain ⟨hB, hcl⟩ := inst_head hF f2 hwf h.base.wf h.hd
     obtain ⟨v, A2⟩ := q
     obtain ⟨v', A2'⟩ := q'
     obtain ⟨e2, s2⟩ := hq
     dsimp only at e2 s2 hB hcl ⊢
     subst e2
-    exact .pure (NR.tw2 (fun _ => (hB.keep 0).ext) s2 tw.args (fr1.keep h'.base.fr hB.low (Nat.le_refl _) fun _ hi => hi) (fun _ _ => .inl hcl.lbr) (nomatch ·))
+    exact .pure (NR.tw2 (fun _ => (hB.keep 0).ext) s2 tw.args (tw.fr.keep h.base.fr hB.low (Nat.le_refl _) fun _ hi => hi) (fun _ _ => .inl hcl.lbr) (nomatch ·))
+  unfold rOpenRest
+  dsimp only
   refine .same fun g σ₂ f2 => ?_
   rw [(Red.readS_ok.mp f2).2]
   refine .same fun w σ₃ f3 => ?_
@@ -673,15 +957,52 @@ theorem z_projOpen (hF : FnsOK P) (hZ : FnsZero P) (h : StR P σ.store 0 s) (hwf
     | none => exact build
     | some j =>
       dsimp only
-      refine .ite (fun _ => .pure (NR.tw2 (fun _ => Store.Ext.refl _) s1 tw.args fr1 (fun _ _ => .inr hd1) (nomatch ·))) (fun _ => ?_)
+      refine .ite (fun _ => .pure (NR.tw2 (fun _ => Store.Ext.refl _) tw.sim tw.args tw.fr (fun _ _ => .inr (tw.hd rfl)) (nomatch ·))) (fun _ => ?_)
       generalize hf : args[j]? = q
       cases q with
       | none => exact .throw
       | some f =>
-        rcases spine_part w1 ha hy.some f (List.mem_of_getElem? hf) with h2 | ⟨h2, h3⟩
+        rcases spine_part hwf ha hy.some f (List.mem_of_getElem? hf) with h2 | ⟨h2, h3⟩
         · cases h2
-        · exact .pure (NR.tw2 (fun _ => Store.Ext.refl _) s1 tw.args fr1 (fun _ _ => .inr ⟨h2, cy.le h3⟩) (nomatch ·))
+        · exact .pure (NR.tw2 (fun _ => Store.Ext.refl _) tw.sim tw.args tw.fr (fun _ _ => .inr ⟨h2, cy.le h3⟩) (nomatch ·))
   · exact build
+
+theorem z_projOpen (hF : FnsOK P) (hZ : FnsZero P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (hT : TabOK P.fe σ.store) {S x : Handle} {i : Nat}
+    (hv : σ.store.viewE? s.t = some (.proj S i x)) (tw : Tw σ.store E O .disp s A₂) : RR (NR σ.store) (rProjOpen P s S i x) (rProjOpen P { s with A := A₂ } S i x) σ := by
+  obtain ⟨T, T', h1, -⟩ := h.hd.dec
+  obtain ⟨-, N, X, hN, hX, -⟩ := dE_proj hv h1
+  have hle := Nat.le_of_eq (lbr_proj hwf hv).symm
+  have hxh := h.hd.part hX hle
+  have hcx := (tw.hd rfl).2.le hle
+  unfold rProjOpen
+  refine .bind (z_follow hF x s.e hwf h.base.wf hT hxh hxh tw.sim hcx hcx) fun q q' σ₁ f1 hq => ?_
+  obtain ⟨w1, m, hnx, hy, he, hc⟩ := followVar_ok hF _ _ _ _ _ _ _ _ f1 _ _ _ hwf h.base.wf hT hxh h.base.e hxh h.base.e
+  obtain ⟨A1, y, e, b⟩ := q
+  obtain ⟨A1', y', e', b'⟩ := q'
+  obtain ⟨e1, s1, cy⟩ := hq
+  dsimp only at e1 s1 cy m hnx hy he hc ⊢
+  obtain ⟨rfl, rfl, rfl⟩ : y' = y ∧ e' = e ∧ b' = b := ⟨congrArg Prod.fst e1, congrArg (fun p => p.2.1) e1, congrArg (fun p => p.2.2) e1⟩
+  have h' := h.built m
+  have x1 := m.ext
+  have fr1 : FrE A1 E s.mode := tw.fr.keep h.base.fr m.low (Nat.le_refl _) fun _ hi => hi
+  have tw1 : Tw σ₁.store E O .disp { s with A := A1 } A1' := ⟨s1, tw.args, fr1, fun _ => ⟨isSome_ext x1 (tw.hd rfl).1, (tw.hd rfl).2.ext x1 (tw.hd rfl).1⟩⟩
+  cases b' with
+  | false => exact z_openRest hF hZ h' w1 (by dsimp only; rw [hnx]; exact hy) tw1 cy
+  | true =>
+    refine .same fun t σ₂ f2 => ?_
+    obtain ⟨w2, x2, -, hct⟩ := mkProj_ok w1 (by rw [decodeN_ext m.ext hN]; rfl) (hc rfl) f2
+    have hs2 : StR P σ₂.store 0 { s with A := A1, t := t } := (h'.built (.grow h'.base.wf x2)).headed (t := t) (M := s.L) h.base.e hct.hd h.base.c h.base.u (n := s.n)
+    have tw2 : Tw σ₂.store E O .disp { s with A := A1, t := t } A1' :=
+      ⟨s1.ext x2, tw.args, fr1, fun _ => ⟨by obtain ⟨T, hT, -⟩ := hct.dec; show (σ₂.store.decodeE t).isSome; rw [hT]; rfl, .closed hct.lbr⟩⟩
+    refine .same fun o σ₃ f3 => ?_
+    obtain rfl := lookup_ok f3
+    cases o with
+    | none => exact z_openRest hF hZ hs2 w2 ((hc rfl).grow x2).hd tw2 (.closed ((hc rfl).grow x2).lbr)
+    | some v =>
+      intro n σ' hr
+      obtain ⟨n', g1, g2⟩ := (stay_pkAns (s := { s with A := A1, t := t }) (A₂ := A1') (v := v) (σ := σ₂)) n σ' hr
+      obtain rfl := pkAns_store (s := { s with A := A1, t := t }) hr
+      exact ⟨n', g1, fun _ => g2.nr tw2 (Store.Ext.refl _)⟩
 
 /-! ## Frames -/
 
@@ -907,7 +1228,7 @@ theorem z_step (hF : FnsOK P) (hP : PutExt P) (hZ : FnsZero P) (hs : Safe P σ.s
     rw [e1]
     cases v with
     | app f x => exact z_app hF hZ h hwf hv tw
-    | const n us => exact z_const hF hZ h hwf tw
+    | const n us => exact z_const hF hZ h hwf (lbr_const hwf hv) tw
     | lam a b => exact z_lam h hwf tw
     | letE a v b => exact z_let h hwf hv tw
     | bvar j => exact z_bvar h hwf hv rfl tw
@@ -945,7 +1266,7 @@ theorem z_step (hF : FnsOK P) (hP : PutExt P) (hZ : FnsZero P) (hs : Safe P σ.s
     obtain ⟨-, X, hX⟩ := hs.at'
     refine .bind (z_give hF hZ hwf hb (.of_argsR hX) tw.sim tw.args tw.fr) fun o o' σ₁ _ hq => ?_
     rcases hq with ⟨rfl, rfl⟩ | ⟨A, A', t, rfl, rfl, s1, f1⟩
-    · refine .ite (fun _ => .same fun r σ₂ h2 => .pure (NR.tw id tw.sim tw.args tw.fr (nomatch ·) (nomatch ·))) (fun _ => ?_)
+    · refine .ite (fun _ => .same fun _ σ₂ h1 => .same fun r σ₃ h2 => .same fun _ σ₄ h3 => .pure (NR.tw id tw.sim tw.args tw.fr (nomatch ·) (nomatch ·))) (fun _ => ?_)
       exact .ite (fun _ => .pure (NR.tw id tw.sim tw.args tw.fr (nomatch ·) (nomatch ·))) (fun _ => .pure (NR.tw id tw.sim tw.args tw.fr (nomatch ·) (nomatch ·)))
     · exact .pure (NR.tw id s1 (fun i (i1 : s.a + 1 ≤ i) i2 => tw.args i (by omega) i2) f1 (nomatch ·) (nomatch ·))
   | old =>
@@ -953,14 +1274,14 @@ theorem z_step (hF : FnsOK P) (hP : PutExt P) (hZ : FnsZero P) (hs : Safe P σ.s
         RR (NR σ.store) (pure (l', { s with t := v, n := n }) : RM Next) (pure (l', { s with A := A₂, t := v, n := n })) τ := fun h1 h2 =>
       .pure (NR.tw id tw.sim tw.args tw.fr (fun h => by rw [h1] at h; cases h) h2)
     unfold wmStep rOld
-    refine .ite (fun _ => .throw) (fun _ => .same fun e σ₁ h1 => .same fun o σ₂ h2 => ?_)
+    refine .ite (fun _ => .throw) (fun _ => .same fun _ _ _ => .same fun e σ₁ h1 => .same fun o σ₂ h2 => ?_)
     cases o with
-    | some v => exact .same fun b σ₃ h3 => .ite (fun _ => out rfl (nomatch ·)) (fun _ => out rfl (nomatch ·))
+    | some v => exact .same fun _ _ _ => .same fun b σ₃ h3 => .ite (fun _ => out rfl (nomatch ·)) (fun _ => out rfl (nomatch ·))
     | none =>
       refine .same fun o σ₃ h3 => ?_
       cases o with
-      | some v => exact out rfl (nomatch ·)
-      | none => exact out rfl (nomatch ·)
+      | some v => exact .same fun _ _ _ => out rfl (nomatch ·)
+      | none => exact .same fun _ _ _ => out rfl (nomatch ·)
   | again =>
     refine .same fun n σ₁ h1 => .ite (fun _ => .pure fun hx _ => ?_) (fun _ => .pure (NR.tw id tw.sim tw.args tw.fr (nomatch ·) (nomatch ·)))
     refine ⟨A₂, rfl, ?_⟩
@@ -1012,8 +1333,8 @@ theorem Safe.live {P : WmP} {st : Store} {l : Lab} {s : MS} (h : Safe P st l s) 
   have h' := h.at'
   cases l with
   | ldisp | clink | recr | ctor | lim | pk => exact HeadR.live h'.1
-  | stopT | round | frStop => exact h'.1.live
-  | handT | old | again | frHand => exact h'.1
+  | round => exact h'.1.live
+  | stopT | frStop | handT | old | again | frHand => exact h'.1
   | ret f => exact h'
   | _ => exact HeadR.live h'
 

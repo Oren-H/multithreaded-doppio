@@ -170,7 +170,7 @@ theorem loop_regionE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.Field
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (show (g.σ.store.viewE? a.a.fvs[g.i]).isSome = true from hlfv)
     obtain ⟨htag, hfl, h1f, h2f, h32f⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hv
     have hB' : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hfix.B
-    have aB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [hB']; exact RdOK.of_wr hka.1.2.1
+    have aB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [hB']; exact hka.1.2.1
     have hix : (BitVec.setWidth 64 (vs.getD s.regs.r12.toBitVec.toNat 0#32)).toNat = a.a.fvs[g.i] := by
       rw [BitVec.toNat_setWidth, hfvi]; omega
     have hb0 : (BitVec.setWidth 64 (vs.getD s.regs.r12.toBitVec.toNat 0#32)).toNat < g.x.img.us.length := by

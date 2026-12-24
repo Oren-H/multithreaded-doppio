@@ -390,9 +390,11 @@ def replaceFVarsGo (f : FvMap) (memo : Std.HashMap Handle Handle) (fuel : Nat) (
     | .natLit _ | .strLit _ => pure (h, memo)
     | .const _ _ => pure (h, memo)
     | .fvar i _ =>
-      match ← fvMapAt f i with
-      | some r => pure (r, memo)
-      | none => pure (h, memo)
+      if i < 2 ^ 29 then do
+        match ← fvMapAt f i with
+        | some r => pure (r, memo)
+        | none => pure (h, memo)
+      else fail (.native "replaceFVars: a variable of the core")
     | v =>
       match memo[h]? with
       | some r => pure (r, memo)

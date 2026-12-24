@@ -186,9 +186,9 @@ theorem crec_xacc [XHost] {T : TierI} {a : IArgs T InA} {dl : BitVec 64} {g : Mi
       = (8 * g.dws.length + 8 * g.rws.length + 8 * aw.length) % 2 ^ 64 := by
     show (a.rt + BitVec.ofNat 64 (8 * g.dws.length + 8 * g.rws.length)
       + BitVec.ofNat 64 (8 * aw.length) - a.rt).toNat = _
-    rw [ConLecheX86.Prove.F11.Blk.Part202.ofs_add_w202, bv_add_sub_cancel_left, BitVec.toNat_ofNat]
+    rw [ConLecheX86.Prove.F11.Blk.Part202.ofs_add_part202, bv_add_sub_cancel_left, BitVec.toNat_ofNat]
   refine ConLecheX86.Prove.F11.Blk.Part202.wrAcc_append _ _ (ConLecheX86.Prove.F11.Blk.Part202.wrAcc_append _ _ ?_ ?_) ?_
-  · exact ConLecheX86.Prove.F11.Blk.Part202.wrLay_acc_w202 g.wrs _ g.rws hwrl (RdOK.within_wr hroomW (by rw [hoff0]; omega))
+  · exact ConLecheX86.Prove.F11.Blk.Part202.wrLay_acc_part202 g.wrs _ g.rws hwrl (RdOK.within_wr hroomW (by rw [hoff0]; omega))
   ·
     refine ⟨RdOK.within_wr hroomW ?_, trivial⟩
     show (midRt T a.rt g - a.rt).toNat + 8 * aw.length ≤ a.rl.toNat - a.rt.toNat

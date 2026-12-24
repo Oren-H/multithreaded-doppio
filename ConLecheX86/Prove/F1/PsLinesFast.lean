@@ -1,4 +1,4 @@
-import ConLecheX86.Prove.F1.PsLinesNext
+import ConLecheX86.Prove.F1.PsLinesCuts
 
 open Kraken.X64
 
@@ -125,24 +125,6 @@ theorem rd_at_off {base : BitVec 64} {N : Nat} (hr : X86WP.RdOK base N) {o n : N
   exact hr.sub o n ho
 
 /-! ## Opening an applier's post -/
-
-omit [XHost] in
-theorem sat_open4 {α β γ δ : Type} {A B F : SepProp} {φ : α → β → γ → δ → Prop}
-    {C : α → β → γ → δ → SepProp} {m : Mem 64}
-    (hm : m ⊨ A ∗ B ∗ ((∃∗ a, ∃∗ b, ∃∗ c, ∃∗ d, ⌜φ a b c d⌝ ∗ C a b c d) ∗ F)) :
-    ∃ a b c d, φ a b c d ∧ m ⊨ A ∗ B ∗ (C a b c d ∗ F) := by
-  obtain ⟨h, hh, hk⟩ := hm
-  simp only [sepExists_sepConj, sepConj_sepExists] at hh
-  obtain ⟨a, b, c, d, hh⟩ := hh
-  simp only [] at hh
-  rw [sepConj_assoc (⌜φ a b c d⌝), sepConj_pure_left_comm, sepConj_pure_left_comm, pure_sepConj] at hh
-  exact ⟨a, b, c, d, hh.1, h, hh.2, hk⟩
-
-theorem wpS_open4 {α β γ δ : Type} {pr : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
-    {s : MachineData} {A B F : SepProp} {φ : α → β → γ → δ → Prop} {C : α → β → γ → δ → SepProp}
-    (h : ∀ a b c d, φ a b c d → wpS pr Q E s (Satisfies (A ∗ B ∗ (C a b c d ∗ F)))) :
-    wpS pr Q E s (Satisfies (A ∗ B ∗ ((∃∗ a, ∃∗ b, ∃∗ c, ∃∗ d, ⌜φ a b c d⌝ ∗ C a b c d) ∗ F))) :=
-  fun m hm => let ⟨a, b, c, d, hφ, hm'⟩ := sat_open4 hm; h a b c d hφ m hm'
 
 /-! ## The loop's facts after a call -/
 

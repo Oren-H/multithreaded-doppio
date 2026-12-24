@@ -55,7 +55,7 @@ open_if_ns ConLecheX86.Prove
 open ConLecheX86.Prove.F11.NestN (RtA)
 
 open_if_ns ConLecheX86.F2.Prove.F11.NestN
-open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc nsOut nsOutR ProgRO OutsCells NFrame FrameCells ncsSig NCsA)
+open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc nsOutR ProgRO OutsCells NFrame FrameCells ncsSig NCsA)
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
 open X86WP.Loop
 
@@ -377,7 +377,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.NestN.RootCode
   rw [← h14, ← hdi]
   rw [← hdi] at hrdX
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hka.1.1
-  xrun hk
+  xstep 4
   case ht =>
     xend
     rw [rootC]
@@ -501,12 +501,6 @@ theorem root_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.NestN.
   obtain ⟨cw, hok, hmem'⟩ := pre_open T x R ra t hmem
   exact (cuts T x cw R ra t).runs_label (fun | .entry => r_entry T hk nd hnd hcs x cw R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hok⟩ hmem'
-
-/-- **`ib_nest_root` meets its contract (THE RESULT).** -/
-theorem root_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_root k) (nd : Nat)
-    (hnd : nd + 144 ≤ cStackSlack) {EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V} (hcs : (ConLecheX86.F2.Prove.F11.Nest.ncsCroot T EL nd).Meets 0 (Kraken.Labels.label! "ib_nest_ctors")) :
-    (rootC T).Meets 0 (Kraken.Labels.label! "ib_nest_root") :=
-  root_meets_code T (ConLecheX86.F2.Prove.F11.NestN.RootCode.code_eq_text ▸ hk) nd hnd hcs
 
 end Proof
 

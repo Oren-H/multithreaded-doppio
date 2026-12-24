@@ -19,7 +19,7 @@ variable [XHost] (L : Lim2) {W : KView} (hs : W.Stk) (K : EnvV → Nat → Bool 
 def Goes (n : Nat) (y : KArgs (KView.withEnv W) RunA) (M : Except Stop ((Handle × Bool) × RState)) (g : G W) (n₀ : Nat)
     (stp : Except Stop (Next × RState)) : Prop :=
   ∀ {l' : Lab} {s' : MS} {σ' : RState} {φ' : Nat}, stp = .ok ((l', s'), σ') → g.σ.store.Ext σ'.store → σ'.store.WF → LiveE σ'.store s'.t → φ' ≤ g.φ →
-    RunIs L (runP K C n y) M l' s' σ' ∧ Safe (runP K C n y) σ'.store l' s' ∧ φ' ≤ s'.n ∧ g.φ ≤ y.a.m ∧ wmMeas σ'.store φ' l' s' < n₀
+    RunIs L (runP K C n y) M l' s' σ' ∧ Safe (runP K C n y) σ'.store l' s' ∧ φ' ≤ 2 * s'.n ∧ g.φ ≤ y.a.m ∧ wmMeas σ'.store φ' l' s' < n₀
 
 /-- `Way` for any step. -/
 structure WayG (y : KArgs (KView.withEnv W) RunA) (t : MachineData) (b : BitVec 64) (stp : Except Stop (Next × RState)) (g : G W)
@@ -77,7 +77,7 @@ theorem FWay.g {l : Lab} {g g' : G W} {run : RM Next} {q : MachineData} (h : FWa
 
 theorem WayG.regs {l : Lab} {g g' : G W} {q₀ q : MachineData} {run : RM Next} {stp : Except Stop (Next × RState)} (h : Facts L hs K C wm n y t b M l g q₀)
     (hw : WayG y t b stp g run g' q) :
-    q.regs.r14.toBitVec = y.S ∧ q.regs.r15.toBitVec = y.B ∧ WrOK q.regs.r15.toBitVec (4 * g'.x.img.us.length) ∧ WrOK q.regs.r14.toBitVec 4096 ∧
+    q.regs.r14.toBitVec = y.S ∧ q.regs.r15.toBitVec = y.B ∧ RdOK q.regs.r15.toBitVec (4 * g'.x.img.us.length) ∧ WrOK q.regs.r14.toBitVec 4096 ∧
       WrOK q.regs.rbp.toBitVec 24880 ∧ q.regs.rbp.toBitVec.toNat + 24880 < 2 ^ 64 := by
   have h14 : q.regs.r14.toBitVec = y.S := by rw [hw.r14]; exact h.run.h14
   have h15 : q.regs.r15.toBitVec = y.B := by rw [hw.r15]; exact h.run.h15
@@ -120,12 +120,12 @@ theorem exit_go {post : MachineState → Prop} {n₀ : Nat} {l : Lab} {g : G W} 
   intro m hmm
   obtain ⟨g', h1, h2⟩ := hd m hmm
   obtain ⟨e1, e2, e3, e4, e5⟩ := hgo h1.step h1.ext h1.rep.1.wf h1.live h1.fuel
-  refine Runs.done (Or.inr ⟨.lab l' g', by simp only [Cuts.addr, cuts_lab, hl], ⟨?_, h2⟩, e5⟩)
-  exact
+  have hF : Facts L hs K C wm n y t b M l' g' { q with dmem := m } :=
     { run := h.run, rbp := h1.rbp, rsp := h1.rsp, df := h1.df, kept := Kept.intro, r14 := h1.r14, r15 := h1.r15, head := h1.head, hw := h1.hw, rep := h1.rep
       geom := KGeom.trans h.geom h1.geom, ext := h.ext.trans h1.ext, fuel := Nat.le_trans h1.fuel h.fuel
       rank := by have := Nat.le_trans h1.fuel e4; split <;> omega
       mn := h.mn, units := e3, pads := KPadsKept.trans h.ext h1.ext h.pads h1.pads, acc := KAcc.of_geom h.acc h1.geom, safe := e2, note := h1.note, eq := e1 }
+  exact Runs.done (Or.inr ⟨.lab l' g', by simp only [Cuts.addr, cuts_lab, hl], ⟨hF, mem_lab L hs K C wm l' e2.wf.hp e2.wf.rc h2⟩, e5⟩)
 
 set_option maxHeartbeats 3200000 in
 /-- **`wm_run__enter`**, for any step. -/

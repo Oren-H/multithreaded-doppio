@@ -6,7 +6,6 @@ import ConLecheX86.F2.Prove.F11.StreamClosed
 import ConLecheX86.Prove.F11.G4.Part144.CbcModel
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F11.View
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.Env.Base
@@ -40,8 +39,9 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Prove.F11.Tbl.SpbCuts
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -242,8 +242,6 @@ ib_check_block_classes__ok:
 
 /-- The whole function, label by label in the file's order. -/
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12
-
-theorem code_eq_text2 : code = ConLecheX86.Text.F2.fn.ib_check_block_classes := by rfl
 
 /-- **The KEY array** of `nCls` records at `K`: the `|kw| / 3` records made (words `kw`), the rest any bytes. -/
 def keyArr (K : BitVec 64) (kw : List (BitVec 64)) (nCls : Nat) : SepProp :=

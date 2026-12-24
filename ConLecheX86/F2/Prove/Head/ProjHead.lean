@@ -70,6 +70,7 @@ set_option maxHeartbeats 1600000 in
 theorem r_lvh {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb npl : Nat) (hnpl : npl + 48 ≤ cStackSlack) (hKv : KvLaw W)
     (y : KArgs (KView.withEnv W) PjA) (R : SepProp) (ra : Int64) (t : MachineData)
     (hpl : (ConLecheX86.Hand.Prove.F7.ProjLazy.plC W K L npl mb).Meets 0 (Kraken.Labels.label! "proj_lazy"))
+    (hlr : ∀ fe e k, (C fe e k).lr = ConLecheX86.F2.Prove.F7.InstLr.lrH fe)
     (σ : RState) (x : KImg (KView.withEnv W)) (φ : Nat) (h : Handle) :
     (pcuts L W K C np n mb y R ra t).Region ((wmProjC L W K C np n mb).Outcome 0 y R ra t) (.lvh σ x φ h) := by
   xenter hk
@@ -81,7 +82,7 @@ theorem r_lvh {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb npl : Nat
   have hok := hS.rep.1
   obtain ⟨-, -, -, hend, h32⟩ := F5.HLB.live_facts2 hok hv
   have hu := Spine.units3 (.e v)
-  have hrd : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ RdOK.of_wr hS.acc.1.2.1
+  have hrd : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ hS.acc.1.2.1
   have hix : s.regs.rdx.toBitVec.toNat < x.img.us.length := by rw [hdx]; omega
   have htag := Spine.tag8F2 hok hv
   have hl := hF.live.ext hS.ext
@@ -127,7 +128,7 @@ theorem r_lvh {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb npl : Nat
   case h14 => exact h14
   case h15 => exact h15
   case hregs =>
-    refine ⟨Spine.zext32 hF.rbx hpe32, hF.rbp, hF.r12, hF.r13, ?_, hl⟩
+    refine ⟨Spine.zext32 hF.rbx hpe32, hF.rbp, hF.r12, hF.r13, ?_, hl, h0⟩
     obtain ⟨nm, hnm⟩ := Option.isSome_iff_exists.1 hF.sn
     rw [ConLecheX86.Link.decodeN_ext hS.ext hnm]; rfl
   case hrep => exact hS.rep
@@ -146,7 +147,7 @@ theorem r_lvh {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb npl : Nat
   case hret =>
     intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hpad1
     dsimp only at hm1 hrep1 hgeo1 hext1 hφ1 hpad1
-    have hS1 := hS.next (lv_lazy (P := pP W K C n y) hcv hm1) hrep1 hgeo1 hext1 hφ1 hpad1
+    have hS1 := hS.next (lv_lazy (P := pP W K C n y) hcv (by show ConLecheX86.Hand.Model.ProjLazy.projLazyOHF2 L (C y.fe y.e (K y.fe n y.e)).lr y.fe y.e y.a.sn y.a.i y.a.pe σ = _; rw [hlr]; exact hm1)) hrep1 hgeo1 hext1 hφ1 hpad1
     simp only [KAt]
     xrun hk
     · rename_i hz

@@ -6,7 +6,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7aCode
 import ConLecheX86.F2.Prove.F7.G7aSpec
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
@@ -50,13 +49,14 @@ theorem ret_out40 {n : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W)
     {P : SepProp} (hm : st.dmem ⊨ P)
     (hP : P ⊢ ((b + 40#64) ↦₆₄ ra.toBitVec) ∗ ((b + 32#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
       ((b + 24#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((b + 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
-      ((b + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion b 8 ∗ memRegion x.lo (b.toNat - x.lo.toNat) ∗
+      ((b + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗ (b ↦₆₄ x.a.D) ∗ memRegion x.lo (b.toNat - x.lo.toNat) ∗
       KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x' ∗ KnotWords x.S x.lim φ' x.e ∗ x.a.vs.cells ∗ R) :
     (formerNeverZeroC W K n).Outcome 0 x R ra t ⟨st, ra⟩ := by
   rw [outcomeCL]
   refine ConLecheX86.F2.Prove.F7.rmC.out_ret (ConLecheX86.F2.Prove.F7.KView.withEnv W) v σ' x' φ' (by rw [hrsp, hb]; bv_omega) hdf hsaved hkept hres ?_
   rw [hb]
-  exact ret_mem40 (by rw [← hb]; unfold cStackSlack at hlo1; omega) (SepProp.Satisfies.mono hP hm)
+  exact ret_mem40 (by rw [← hb]; unfold cStackSlack at hlo1; omega) (SepProp.Satisfies.mono (SepProp.entails_trans hP
+    (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (pointsTo64_memRegion _ _)))))))) hm)
 
 end Ret
 

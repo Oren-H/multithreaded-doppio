@@ -1,6 +1,5 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M3b.Hyp
 public import ConLecheX86.M1.LinkHC
 public import ConLeche.Verify.EnvWF
@@ -251,8 +250,7 @@ theorem findV_isSome {st : Store} {V : EnvV} {env : Env} (hV : EnvOKV st V env) 
   obtain ⟨C, -, hC⟩ := findV_spec hV hn hc
   rw [hC]; rfl
 
-/-- **`findTableV` is `Env.findTable?` on the decoded name** (the scan's name compare is the handle
-compare by L-HC). -/
+/-- **`findTableV` is `Env.findTable?` on the decoded name**. -/
 theorem findTableV_spec {st : Store} (hwf : st.WF) {V : EnvV} {env : Env} (hV : EnvOKV st V env)
     {T : H} {TN : Name} (hT : st.decodeN T = some TN) {t : ProjTableH}
     (h : V.findTableV st T = some t) :

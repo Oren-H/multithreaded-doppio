@@ -5,17 +5,14 @@ open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Link X86WP.Heap X86WP.Mech X86WP.Loop ConLeche
 open ConLecheX86.Prove.Store (ArenaOK2 FieldsOK2 tagOf pack fld)
-open ConLecheX86.Prove.F10.B3 (rd_lp rd_tag rd_fields rd_live node_of_decodeE tag8_eq_iff pack_lo32 pack_hi32
-  decodeE_fvar_view decodeE_sort_view decodeE_const_view decodeE_two_view exitS_tail)
+open ConLecheX86.Prove.F10.B3 (node_of_decodeE pack_lo32 decodeE_fvar_view decodeE_sort_view decodeE_const_view decodeE_two_view exitS_tail)
 open ConLecheX86.Prove.F9.Exh (exh)
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.F9.PinEq.RO.Eqe
 open_if_ns ConLecheX86.Prove.F9.PinEq.RO.Eqe ConLecheX86.Prove.F9.PinEq.RO ConLecheX86.Prove.F9.PinEq ConLecheX86.Prove.F9 ConLecheX86.Prove
 
-open ConLecheX86.F2.Prove.F9.PinEq.Eql (idx8 idx8p lo32_of hi32_of setz_val beq_bv beq_bv32 beq_n any2 any_absorb
-  ret_mem tag_eq_of tag32_eq_iff frame_split sub_24_8 toNat_subk join3 ce_rsp ac_eq not_ult below8
-  rd_tag2 rd_lp2 rd_fields2)
+open ConLecheX86.F2.Prove.F9.PinEq.Eql (setz_val beq_bv beq_bv32 beq_n any2 any_absorb ret_mem tag_eq_of tag32_eq_iff frame_split sub_24_8 toNat_subk join3 ce_rsp ac_eq not_ult below8 rd_tag2 rd_lp2 rd_fields2)
 
 /-! ## Small facts of this region (the tag numbers of a term node, the field units) -/
 
@@ -66,6 +63,14 @@ private theorem units_eq_iff {us : List (BitVec 32)} {I J i j a b : Nat} (hI : I
     omega
   · rintro rfl; rfl
 
+/-- A field unit below `2 ^ 29` by the machine's compare: its field is. -/
+private theorem unit_low {us : List (BitVec 32)} {I i a : Nat} (hI : I = i) (hi : us.getD i 0 = BitVec.ofNat 32 a) (ha : a < 2 ^ 32)
+    (h : (us.getD I 0#32).ult 536870912#32 = true) : a < 2 ^ 29 := by
+  subst hI
+  rw [show (0#32 : BitVec 32) = 0 from rfl, hi] at h
+  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h
+  omega
+
 /-- A `cmpl` of two field units that fell to `jne`: the fields differ. -/
 private theorem units_ne_of {us : List (BitVec 32)} {I J i j a b : Nat} (hI : I = i) (hJ : J = j)
     (hi : us.getD i 0 = BitVec.ofNat 32 a) (hj : us.getD j 0 = BitVec.ofNat 32 b) (ha : a < 2 ^ 32)
@@ -88,7 +93,49 @@ private theorem live_big {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (ha
   simp only [Handle] at *
   omega
 
+/-- `c(%r15,%r,4)` with `c = 4 i`, a 32-bit read: unit `r + i` of the arena. -/
+private theorem rd_u32 {P F : SepProp} {B r : BitVec 64} {us : List (BitVec 32)} (c i : Nat)
+    (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hi : r.toNat + i < us.length) (hc : c = 4 * i) :
+    X86WP.MemRd (SepProp.Satisfies P) (B + r * 4#64 + BitVec.ofNat 64 c) .W32 (us.getD (r.toNat + i) 0#32) :=
+  MemRd.of_words32_ix (c := c) rfl (IxForm.intro B r 4 c) (by omega) (by omega) h hi
+
+/-- `(%r15,%r,4)`, an 8-bit read: the tag byte of unit `r`. -/
+private theorem rd_u8 {P F : SepProp} {B r : BitVec 64} {us : List (BitVec 32)}
+    (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hi : r.toNat < us.length) :
+    X86WP.MemRd (SepProp.Satisfies P) (B + r * 4#64 + 0#64) .W8 (BitVec.setWidth 8 (us.getD r.toNat 0#32)) :=
+  ConLecheX86.Prove.Store.MemRd.of_words32_ix_lowU (c := 0) (w := .W8) rfl (IxForm.intro B r 4 0) rfl rfl h (by decide) hi
+
 variable [XHost]
+
+/-- The access check of a read of `n` bytes at `c(%r15,%r,4)`, inside the arena up to unit `r + i`. -/
+private theorem acc_u {B r : BitVec 64} {N : Nat} (c i n : Nat) (h : X86WP.RdOK B (4 * N)) (hi : r.toNat + i < N)
+    (hc : c + n ≤ 4 * i + 4) : X86WP.RdOK (B + r * 4#64 + BitVec.ofNat 64 c) n :=
+  X86WP.RdOK.within h (by
+    have := B.isLt
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega)
+
+/-! The blocks this region enters by hand, in the function. -/
+
+/-- The block `pin_eqe__lp`. -/
+private theorem code_b1 {k : Nat} (hk : XInfixAt code k) : ∃ k', XInfixAt b1 k' := by
+  have h := hk
+  iterate 22 replace h := X86WP.infix_append_left h
+  exact ⟨_, X86WP.infix_append_right h⟩
+/-- The block `pin_eqe__const`. -/
+private theorem code_b4 {k : Nat} (hk : XInfixAt code k) : ∃ k', XInfixAt b4 k' := by
+  have h := hk
+  iterate 19 replace h := X86WP.infix_append_left h
+  exact ⟨_, X86WP.infix_append_right h⟩
+/-- The block `pin_eqe__sort`. -/
+private theorem code_b5 {k : Nat} (hk : XInfixAt code k) : ∃ k', XInfixAt b5 k' := by
+  have h := hk
+  iterate 18 replace h := X86WP.infix_append_left h
+  exact ⟨_, X86WP.infix_append_right h⟩
+/-- The block `pin_eqe__fvar`. -/
+private theorem code_b6 {k : Nat} (hk : XInfixAt code k) : ∃ k', XInfixAt b6 k' := by
+  have h := hk
+  iterate 17 replace h := X86WP.infix_append_left h
+  exact ⟨_, X86WP.infix_append_right h⟩
 
 /-! ## The region -/
 
@@ -118,11 +165,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
   rw [← hS] at haH haLim
   rw [← hB] at haW
   rw [← hM] at haM
-  xrun hk stops ["pin_eql", "pin_eqll", "pin_eqe__const", "pin_eqe__fvar"]
+  xstep 3
   ·
     xend
     exact p_exhX (dec := Store.decodeE) hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept (any2 hm)
+  refine X86WP.wpS_mov (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 0 0 (by xent) hpw rfl)
+    (acc_u 0 0 4 haW hpw (by decide)))) X86WP.WrM.reg32 ?_
+  xnorm
+  xstep 2
+  rotate_left
   ·
+    xrun hk
     rename_i _ _ hnlp _
     rw [hsi] at hnlp
     have hplp := (rd_lpu har hnp).1 hnlp
@@ -132,6 +185,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     · rw [setz_val, beq_bv hdi hsi, ite_pinEqE hdr]
       simp only [subE_def, se_cut hwf.toWF _ _ hdr hdp hplp, decide_eq_true_eq]
     · rw [hsp] at hm; simp only [pcells_def]; rw [← hS, ← hB, ← hM]; exact hm
+  obtain ⟨k1, hb1⟩ := code_b1 hk
+  refine exit_goto_at hb1 (label_head hb1 rfl) rfl ?_
+  xstep 1
+  refine X86WP.wpS_movzx (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u8 (B := s.regs.r15.toBitVec) (us := x.us) (by xent) hrw)
+    (acc_u 0 0 1 haW hrw (by decide))) X86WP.WrM.reg32 ?_
+  xnorm
+  xrun hk stops ["pin_eql", "pin_eqll", "pin_eqe__const", "pin_eqe__sort", "pin_eqe__fvar"]
   ·
     rename_i hult _ _ heqt h5
     have hge : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by have := not_ult hult; omega
@@ -204,8 +264,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hfp : ConLecheX86.Prove.Store.u64At x.us (x.p + 2) = pack c2 l2 := rd_fields2 har hnp
     obtain ⟨hur1, hur2⟩ := ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfr (by homega) (by homega)
     obtain ⟨hup1, hup2⟩ := ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfp (by homega) (by homega)
-    xrun hk stops ["pin_eql", "pin_eqll"]
+    obtain ⟨k4, hb4⟩ := code_b4 hk
+    refine exit_goto_at hb4 (label_head hb4 rfl) rfl ?_
+    xstep 1
+    refine X86WP.wpS_mov (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 8 2 (by xent) hrw1 rfl)
+      (acc_u 8 2 4 haW hrw1 (by decide)))) X86WP.WrM.reg32 ?_
+    xnorm
+    refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 8 2 (by xent) hpw1 rfl)
+      (acc_u 8 2 4 haW hpw1 (by decide)))) ?_
+    xnorm
+    xstep 1
+    rotate_left
     ·
+      refine X86WP.wpS_mov (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 12 3 (by xent) hrw3 rfl)
+        (acc_u 12 3 4 haW hrw3 (by decide)))) X86WP.WrM.reg32 ?_
+      xnorm
+      refine X86WP.wpS_mov (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 12 3 (by xent) hpw3 rfl)
+        (acc_u 12 3 4 haW hpw3 (by decide)))) X86WP.WrM.reg32 ?_
+      xnorm
+      xrun hk stops ["pin_eql", "pin_eqll"]
       rename_i hnm
       have hnm' : c1 = c2 :=
         (units_eq_iff (by homega) (by homega) hur1 hup1 (by homega) (by homega)).1 hnm
@@ -219,6 +296,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
         rw [Bool.eq_iff_iff, pinEqLs_iff _ hvs, pinEqE_iff _ hdr]
         exact ⟨fun h => hiff.2 ⟨hnm', h⟩, fun h => (hiff.1 h).2⟩
     ·
+      xrun hk
       rename_i hnm _
       have hne : ¬ x.er = subE x.np x.nr x.ep := fun h =>
         units_ne_of (by homega) (by homega) hur1 hup1 (by homega) (by homega) hnm (hiff.1 h).1
@@ -227,6 +305,40 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
         rfl ?_ (ret_mem ?_)
       · rw [ite_pinEqE hdr]; simp only [subE_def] at hne ⊢; simp only [hne, ite_false]
       · rw [hsp] at hm; simp only [pcells_def]; rw [← hS, ← hB, ← hM]; exact hm
+  ·
+    rename_i _ _ _ heqt _ _ _ _ h3
+    rw [hsi] at h3
+    rw [hsi, hdi, rd_tag2 har hnr, rd_tag2 har hnp, tag32_eq_iff] at heqt
+    have tp : tagOf (.e vp) = 3 := tag_eq_ofu (rd_tag2 har hnp) h3 (by decide)
+    have tr : tagOf (.e vr) = 3 := heqt.trans tp
+    obtain ⟨u1, rfl⟩ : ∃ u, vr = .sort u := by
+      rw [tagOf_e] at tr; cases vr <;> simp [tev] at tr ⊢
+    obtain ⟨u2, rfl⟩ : ∃ u, vp = .sort u := by
+      rw [tagOf_e] at tp; cases vp <;> simp [tev] at tp ⊢
+    obtain ⟨_, -, hu1, -⟩ := decodeE_sort_view hvr hdr
+    obtain ⟨_, -, hu2, -⟩ := decodeE_sort_view hvp hdp
+    obtain ⟨g1, g2, hg1, hg2, -, hiff⟩ := se_sort x.np (x.nr.map .param) hdr hdp hvr hvp
+    have hfr : ConLecheX86.Prove.Store.u64At x.us (x.r + 2) = pack u1 0 := rd_fields2 har hnr
+    have hfp : ConLecheX86.Prove.Store.u64At x.us (x.p + 2) = pack u2 0 := rd_fields2 har hnp
+    obtain ⟨k5, hb5⟩ := code_b5 hk
+    refine exit_goto_at hb5 (label_head hb5 rfl) rfl ?_
+    xstep 1
+    refine X86WP.wpS_mov (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 8 2 (by xent) hrw1 rfl)
+      (acc_u 8 2 4 haW hrw1 (by decide)))) X86WP.WrM.reg32 ?_
+    xnorm
+    refine X86WP.wpS_mov (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 8 2 (by xent) hpw1 rfl)
+      (acc_u 8 2 4 haW hpw1 (by decide)))) X86WP.WrM.reg32 ?_
+    xnorm
+    xrun hk stops ["pin_eql", "pin_eqll"]
+    refine p_tailX (meets_belowX hl (u2 + 1)) (x' := x.re u1 u2 g1 g2) ?_ (pcells_re x u1 u2 g1 g2) hsp hal hdf
+      hsaved hkept hun ⟨⟨hS, hB, hM, ?_, ?_, hwf, har, hmap, hg1, hg2, hlim⟩, Nat.lt_succ_self _⟩
+      ⟨hB ▸ haW, hS ▸ haH, haL, hS ▸ haLim, hM ▸ haM, harea⟩ ?_
+    · rw [pcells_re]; simp only [pcells_def]; rw [hsp, ← hS, ← hB, ← hM]; exact SepProp.entails_refl _
+    · exact unit_at (a := u1) (by homega) (ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfr (by homega) (by decide)).1 (by homega)
+    · exact unit_at (a := u2) (by homega) (ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfp (by homega) (by decide)).1 (by homega)
+    · show x.st.pinEqL u1 (subL x.np x.nr g2) = x.st.pinEqE x.r (subE x.np x.nr x.ep)
+      rw [Bool.eq_iff_iff, pinEqL_iff _ hg1, pinEqE_iff _ hdr]
+      exact hiff.symm
   ·
     rename_i _ _ _ heqt _ _ _ _ _ h2
     rw [hsi] at h2
@@ -243,16 +355,38 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hpw3 : s.regs.rsi.toBitVec.toNat + 3 < x.us.length := by homega
     obtain ⟨_, -, hy1, -⟩ := decodeE_fvar_view hvr hdr
     obtain ⟨_, -, hy2, -⟩ := decodeE_fvar_view hvp hdp
-    obtain ⟨e1, e2, he1, he2, hb2, hiff⟩ := se_fvar x.np (x.nr.map .param) hdr hdp hvr hvp
+    obtain ⟨e1, e2, he1, he2, hb2, hfw, hbw⟩ := se_fvar hwf.toWF x.np (x.nr.map .param) hdr hdp hvr hvp
     have hfr : ConLecheX86.Prove.Store.u64At x.us (x.r + 2) = pack i1 y1 := rd_fields2 har hnr
     have hfp : ConLecheX86.Prove.Store.u64At x.us (x.p + 2) = pack i2 y2 := rd_fields2 har hnp
     have hi1 := fvar_fits hwf.toWF hnr
     have hi2 := fvar_fits hwf.toWF hnp
     obtain ⟨hur1, hur2⟩ := ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfr hi1 (by homega)
     obtain ⟨hup1, hup2⟩ := ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfp hi2 (by homega)
-    xrun hk stops ["pin_eql", "pin_eqll"]
+    obtain ⟨k6, hb6⟩ := code_b6 hk
+    refine exit_goto_at hb6 (label_head hb6 rfl) rfl ?_
+    xstep 1
+    refine X86WP.wpS_mov (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 8 2 (by xent) hrw1 rfl)
+      (acc_u 8 2 4 haW hrw1 (by decide)))) X86WP.WrM.reg32 ?_
+    xnorm
+    refine X86WP.wpS_cmp X86WP.RdM.reg32 (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 8 2 (by xent) hpw1 rfl)
+      (acc_u 8 2 4 haW hpw1 (by decide)))) ?_
+    xnorm
+    xstep 1
+    rotate_left
+    xstep 2
     ·
-      rename_i hix
+      xend
+      exact p_exhX (dec := Store.decodeE) hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept (any2 hm)
+    ·
+      refine X86WP.wpS_mov (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 12 3 (by xent) hrw3 rfl)
+        (acc_u 12 3 4 haW hrw3 (by decide)))) X86WP.WrM.reg32 ?_
+      xnorm
+      refine X86WP.wpS_mov (X86WP.OpRdM.of_rm (X86WP.RdM.mem X86WP.AddrEq.base_idx_disp (rd_u32 (B := s.regs.r15.toBitVec) (us := x.us) 12 3 (by xent) hpw3 rfl)
+        (acc_u 12 3 4 haW hpw3 (by decide)))) X86WP.WrM.reg32 ?_
+      xnorm
+      xrun hk stops ["pin_eql", "pin_eqll"]
+      rename_i hix hlow
+      have hlow' : i1 < 2 ^ 29 := unit_low (by homega) hur1 hi1 hlow
       have hix' : i1 = i2 := (units_eq_iff (by homega) (by homega) hur1 hup1 hi1 hi2).1 hix
       refine p_tailX (ih x.p hpn) (x' := { x with r := y1, p := y2, er := e1, ep := e2 }) ?_ rfl hsp hal hdf
         hsaved hkept hun ⟨⟨hS, hB, hM, ?_, ?_, hwf, har, hmap, he1, he2, hlim⟩, hb2⟩
@@ -262,11 +396,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
       · exact unit_at (a := y2) (by homega) hup2 (by homega)
       · show x.st.pinEqE y1 (subE x.np x.nr e2) = x.st.pinEqE x.r (subE x.np x.nr x.ep)
         rw [Bool.eq_iff_iff, pinEqE_iff _ he1, pinEqE_iff _ hdr]
-        exact ⟨fun h => hiff.2 ⟨hix', h⟩, fun h => (hiff.1 h).2⟩
+        exact ⟨fun h => hbw hlow' hix' h, fun h => (hfw h).2⟩
     ·
+      xrun hk
       rename_i hix _
       have hne : ¬ x.er = subE x.np x.nr x.ep := fun h =>
-        units_ne_of (by homega) (by homega) hur1 hup1 hi1 hi2 hix (hiff.1 h).1
+        units_ne_of (by homega) (by homega) hur1 hup1 hi1 hi2 hix (hfw h).1
       xend
       refine p_retX (dec := Store.decodeE) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept hun
         rfl ?_ (ret_mem ?_)
@@ -286,29 +421,5 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
       rfl ?_ (ret_mem ?_)
     · rw [ite_pinEqE hdr]; simp only [subE_def, hne, ite_false]
     · rw [hsp] at hm; simp only [pcells_def]; rw [← hS, ← hB, ← hM]; exact hm
-  ·
-    rename_i _ _ _ heqt _ _ _ _ h3
-    rw [hsi] at h3
-    rw [hsi, hdi, rd_tag2 har hnr, rd_tag2 har hnp, tag32_eq_iff] at heqt
-    have tp : tagOf (.e vp) = 3 := tag_eq_ofu (rd_tag2 har hnp) h3 (by decide)
-    have tr : tagOf (.e vr) = 3 := heqt.trans tp
-    obtain ⟨u1, rfl⟩ : ∃ u, vr = .sort u := by
-      rw [tagOf_e] at tr; cases vr <;> simp [tev] at tr ⊢
-    obtain ⟨u2, rfl⟩ : ∃ u, vp = .sort u := by
-      rw [tagOf_e] at tp; cases vp <;> simp [tev] at tp ⊢
-    obtain ⟨_, -, hu1, -⟩ := decodeE_sort_view hvr hdr
-    obtain ⟨_, -, hu2, -⟩ := decodeE_sort_view hvp hdp
-    obtain ⟨g1, g2, hg1, hg2, -, hiff⟩ := se_sort x.np (x.nr.map .param) hdr hdp hvr hvp
-    have hfr : ConLecheX86.Prove.Store.u64At x.us (x.r + 2) = pack u1 0 := rd_fields2 har hnr
-    have hfp : ConLecheX86.Prove.Store.u64At x.us (x.p + 2) = pack u2 0 := rd_fields2 har hnp
-    refine p_tailX (meets_belowX hl (u2 + 1)) (x' := x.re u1 u2 g1 g2) ?_ (pcells_re x u1 u2 g1 g2) hsp hal hdf
-      hsaved hkept hun ⟨⟨hS, hB, hM, ?_, ?_, hwf, har, hmap, hg1, hg2, hlim⟩, Nat.lt_succ_self _⟩
-      ⟨hB ▸ haW, hS ▸ haH, haL, hS ▸ haLim, hM ▸ haM, harea⟩ ?_
-    · rw [pcells_re]; simp only [pcells_def]; rw [hsp, ← hS, ← hB, ← hM]; exact SepProp.entails_refl _
-    · exact unit_at (a := u1) (by homega) (ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfr (by homega) (by decide)).1 (by homega)
-    · exact unit_at (a := u2) (by homega) (ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfp (by homega) (by decide)).1 (by homega)
-    · show x.st.pinEqL u1 (subL x.np x.nr g2) = x.st.pinEqE x.r (subE x.np x.nr x.ep)
-      rw [Bool.eq_iff_iff, pinEqL_iff _ hg1, pinEqE_iff _ hdr]
-      exact hiff.symm
 
 end ConLecheX86.F2.Prove.F9.PinEq.RO.Eqe

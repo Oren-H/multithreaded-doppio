@@ -123,8 +123,6 @@ theorem gl_sum_lt : ∀ (l : List Nat), l.length < 2 ^ 32 → (∀ a ∈ l, a < 
     omega
   omega
 
-/-- **Cut-table point 2**: the constructor sum the text compares at [87] (64 bits) is below `2^64`, so the
-64-bit compare is the model's (`gm_ctors_sum`: the sum is this one, of the argument classes). -/
 theorem gl_ctors_sum_lt (h : GenIn x) : (x.ms.map (·.ctors.length)).sum < 2 ^ 64 :=
   gl_sum_lt _ (by simpa using gl_ncls_lt h) (by
     intro a ha
@@ -1400,47 +1398,6 @@ theorem gl_lends_nfsMade {q T : BitVec 64} {n : Nat} {es : List NestCtorNf}
   rw [emp_sepConj]
   exact pure_intro ⟨h2, by rw [h2]; exact hT h1⟩
 
-/-- **A TMAJ made lends its `TmajRO` view.** -/
-theorem gl_lends_tmaj {A q : BitVec 64} {n : Nat} {M : TargetMajor} {tm0 : List (BitVec 64)} (hA : RdOK A 64)
-    (hq : ∀ T : BitVec 64, T.toNat = q.toNat + 8 * (n - M.nfs.length) → RdOK T (8 * M.nfs.length)) :
-    Lends (TmajMadeR A M tm0 q n tas tbl) (TmajRO A M) := by
-  unfold TmajMadeR TmajRO
-  refine Lends.sepExists fun tm => ?_
-  unfold TmajROw
-  refine Lends.mono (Lends.sepConj (Lends.pure _) (Lends.sepConj (Lends.pointsToWords64 A tm)
-    (Lends.sepConj (gl_lends_self (gl_roPlain_hs _ _)) (Lends.sepConj (gl_lends_self (gl_roPlain_hs _ _))
-      (Lends.sepConj (gl_lends_self (gl_roPlain_cs _ _)) (gl_lends_nfsMade (hq _))))))) ?_
-  exact pure_elim fun h => pure_intro ⟨h.1, hA⟩
-
-/-- **MS' lent**: an MS made by `ib_classes_nfs` (TMAJ at `A`, NFS blocks of `8 n` bytes from `q`) lends its
-`msRO` view, given read access to both runs and every class's NFS list at most `n` long. -/
-theorem gl_lends_ms : ∀ (A q : BitVec 64) (n : Nat) (ms : List TargetMajor) (msw : List (List (BitVec 64))),
-    RdOK A (64 * ms.length) → RdOK q (8 * n * ms.length) → (∀ M ∈ ms, M.nfs.length ≤ n) →
-      Lends (msMadeR tas tbl A q n ms msw) (msRO A ms)
-  | _, _, _, [], _, _, _, _ => by unfold msMadeR msRO; exact Lends.emp
-  | _, _, _, _ :: _, [], _, _, _ => by unfold msMadeR; exact fun h hh => by obtain ⟨-, hf⟩ := hh; exact hf.elim
-  | A, q, n, M :: ms, tm0 :: msw, hA, hq, hn => by
-    unfold msMadeR msRO
-    have hA' : RdOK A (64 + 64 * ms.length) := by
-      have e : 64 * (M :: ms).length = 64 + 64 * ms.length := by simp; omega
-      rwa [e] at hA
-    have hq' : RdOK q (8 * n + 8 * n * ms.length) := by
-      have e : 8 * n * (M :: ms).length = 8 * n + 8 * n * ms.length := by
-        simp only [List.length_cons, Nat.mul_add, Nat.mul_one]; omega
-      rwa [e] at hq
-    refine Lends.sepConj (gl_lends_tmaj (gl_rdOK_le hA' (by omega)) fun T hT =>
-      gl_rdOK_at (gl_rdOK_le hq' (by omega)) (hn M (by simp)) hT) ?_
-    exact gl_lends_ms _ _ n ms msw (gl_rdOK_shift hA') (gl_rdOK_shift hq') fun M' hM => hn M' (by simp [hM])
-
-/-- **MS' lent, from write access** to its room `[A, A + 64 k + 8 n k)` (`madeC`'s `msPart` form: the TMAJ, then
-the NFS blocks at `A + 64 k`). -/
-theorem gl_lends_msW {A : BitVec 64} {n k : Nat} {ms : List TargetMajor} (msw : List (List (BitVec 64)))
-    (hlen : ms.length = k) (hw : WrOK A (64 * k + 8 * n * k)) (hn : ∀ M ∈ ms, M.nfs.length ≤ n) :
-    Lends (msMadeR tas tbl A (A + BitVec.ofNat 64 (64 * k)) n ms msw) (msRO A ms) := by
-  have hr := RdOK.of_wr hw
-  subst hlen
-  exact gl_lends_ms A _ n ms msw (gl_rdOK_le hr (by omega)) (gl_rdOK_shift hr) hn
-
 theorem gl_roPlain_csL (C : BitVec 64) (cs : List (CValH × Nat)) (Loc : BitVec 64 → List Handle → Prop) :
     ROPlain (CsRO C cs Loc) :=
   ROPlain.sepExists fun _ => (ROPlain.pure _).sepConj (ROPlain.pointsToWords64RO _ _)
@@ -1539,7 +1496,6 @@ theorem gl_lends_msLc (E : ConLecheX86.Prove.Env.EnvImg) :
       gl_rdOK_at (gl_rdOK_le hq' (by omega)) (hn M (by simp)) hT) ?_
     exact gl_lends_msLc E _ _ n ms msw (gl_rdOK_shift hA') (gl_rdOK_shift hq') fun M' hM => hn M' (by simp [hM])
 
-/-- **MS' placed by `LocOf E` lent, from write access** to its room (`gl_lends_msW` at the place `LocOf E`). -/
 theorem gl_lends_msWLc (E : ConLecheX86.Prove.Env.EnvImg) {A : BitVec 64} {n k : Nat} {ms : List TargetMajor}
     (msw : List (List (BitVec 64))) (hlen : ms.length = k) (hw : WrOK A (64 * k + 8 * n * k))
     (hn : ∀ M ∈ ms, M.nfs.length ≤ n) :

@@ -61,7 +61,7 @@ theorem lbr_spec {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} (hd : st.dec
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrSucc, Expr.bvarBound]
     omega
   | fvar idx ety _ =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, Expr.bvarBound, Nat.zero_le,
       implies_true, and_self]
   | sort u =>
@@ -179,7 +179,7 @@ theorem hasFV_spec {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} (hd : st.d
     have hv := decodeE_bvar_inv hd
     simp only [Store.hasFV, hdrD_of_viewE hwf hv, hdrOf, Expr.hasFvar]
   | fvar idx ety _ =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [Store.hasFV, hdrD_of_viewE hwf hv, hdrOf, Expr.hasFvar]
   | sort u =>
     obtain ⟨uh, hv, -, -⟩ := decodeE_sort_inv hd
@@ -302,7 +302,7 @@ theorem hasLP_spec {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} (hd : st.d
     have hv := decodeE_bvar_inv hd
     simp only [Store.hasLP, hdrD_of_viewE hwf hv, hdrOf, Expr.hasLevelParam]
   | fvar idx ety ih =>
-    obtain ⟨ty, hv, -, ht⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, ht⟩ := decodeE_fvar_inv hd
     have h1 := ih ht
     simp only [Store.hasLP] at h1
     simp only [Store.hasLP, hdrD_of_viewE hwf hv, hdrOf, Expr.hasLevelParam, h1]

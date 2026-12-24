@@ -1,4 +1,3 @@
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.Blk.MemberCounts
 import ConLecheX86.F2.Prove.F11.Blk.MemberCountsC
 import ConLecheX86.F2.Prove.F11.WalkArena
@@ -110,9 +109,6 @@ ib_member_counts__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9
-
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_member_counts := by rfl
 
 end ConLecheX86.F2.Prove.F11.Blk.MC
 
@@ -631,10 +627,5 @@ end ConLecheX86.F2.Prove.F11.Blk.MC
 namespace ConLecheX86.F2.Prove.F11.Blk
 
 variable {σ : Type} [ConLecheX86.Model.Ind.IndCtx σ] [X86WP.XHost]
-
-theorem ib_member_counts_meets {k : Nat}
-    (hk : X86WP.XInfixAt ConLecheX86.Text.F2.fn.ib_member_counts k) :
-    (ConLecheX86.F2.Prove.F11.Blk.memberCountsC σ).Meets 0 (Kraken.Labels.label! "ib_member_counts") :=
-  MC.meets_code (MC.code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.F11.Blk

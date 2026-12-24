@@ -12,7 +12,6 @@ import ConLecheX86.F2.Prove.Env.InstallBlock
 import ConLecheX86.F2.Prove.Env.LitRes
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeForms
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCuts
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.F2.Prove.F11.FamForm
@@ -55,7 +54,6 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11
 namespace ConLecheX86.F2.Prove.F11.Drv.CheckBlock
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Drv ConLecheX86.Prove.F11.Drv.CheckBlock
 
-open ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 /-- The frame of seven words at the loop's `rsp` `r` (the entry's `r + 56`), from `CheckBlockCuts.frame7`.
@@ -227,7 +225,7 @@ theorem r_pop_ret {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Drv.CheckBlockC
     · first | (rw [F7.callEntry_r14]; exact h14) | exact h14
     · first | (rw [F7.callEntry_r15]; exact h15) | exact h15
     · have h0 := ConLecheX86.Prove.F7.any_frame hm'
-      repeat (first | exact h0 | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)
+      repeat (first | with_reducible exact h0 | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)
   case hret =>
     intro s6 v6 σ6 x6 φ6 rt6 hM6 hres6 hrep6 hgeo6 hka6 hext6 hφ6 hext6_pk hrr6 hroom6
     obtain ⟨σ6', hb6, hQ6⟩ := hQrun

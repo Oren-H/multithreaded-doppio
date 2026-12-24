@@ -19,6 +19,9 @@ abbrev poolWordsN : Nat := 2097152
 /-- The pool's byte size, and its offset from LX's base. -/
 abbrev poolBytes : Nat := 16777216
 
+/-- The records end below this byte offset: the window's last 64 KiB are the table of the names' places (`NaOK`). -/
+abbrev poolLimit : Nat := 16711680
+
 /-- The byte offset of the first record. -/
 abbrev poolRec0 : Nat := 262152
 
@@ -54,10 +57,10 @@ def RecOK (pb : BitVec 64) (pws : List (BitVec 64)) (b off : Nat) : Prop :=
     (pb + BitVec.ofNat 64 (off + 4)).setWidth 32 ≠ 0#32
 
 /-- **The pool invariant** at the pool base `pb`: `2^21` words; the bump is 0 or a 4-aligned offset in
-`[262152, 2^24]`; every index cell is 0 or a record under the bump. -/
+`[262152, poolLimit]`; every index cell is 0 or a record under the bump. -/
 def PoolOK (pb : BitVec 64) (pws : List (BitVec 64)) : Prop :=
   pws.length = poolWordsN ∧
-    (bumpOf pws = 0 ∨ (poolRec0 ≤ bumpOf pws ∧ bumpOf pws ≤ poolBytes ∧ bumpOf pws % 4 = 0)) ∧
+    (bumpOf pws = 0 ∨ (poolRec0 ≤ bumpOf pws ∧ bumpOf pws ≤ poolLimit ∧ bumpOf pws % 4 = 0)) ∧
     ∀ i, i < poolIdxN → idxCell pws i = 0 ∨ RecOK pb pws (bumpOf pws) (idxCell pws i)
 
 /-- The pool grows from `pws` to `pws'`: the length stays, the bump does not go down, every u32 cell of a record

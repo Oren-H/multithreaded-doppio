@@ -28,7 +28,7 @@ theorem step_disp {v : NodeE} (hv : σ.store.viewE? s.t = some v) : wmStepF2 L P
     | .app f x => rApp P s f x
     | .const n _ => rConstF2 P s n
     | .lam .. => rLam s
-    | .proj S i x => if s.mode = 1 then pure (.hand, s) else do if (← lbrM s.t) = 0 then pure (.pk, s) else rProjOpen P s S i x
+    | .proj S i x => if s.mode = 1 then pure (.hand, s) else do if (← lbrM s.t) = 0 then pure (.pk, s) else rProjOpenF2 P s S i x
     | .bvar j => rBvar s j
     | .letE _ v b => rLet s v b
     | _ => pure (.stop, s) : RM Next) σ := by

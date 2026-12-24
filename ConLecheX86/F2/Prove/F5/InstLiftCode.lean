@@ -1,7 +1,6 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -506,27 +505,6 @@ def code_go : Program := b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b23 ++ b12 
 /-- `inst_lift_go_e`, the walk at the depth 65,535. -/
 def code_go_e : Program := e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5 ++ e6 ++ e7 ++ e8 ++ e9 ++ e10 ++ e11 ++ e12 ++ e13 ++ e14
 
-/-- The blocks are `inst_lift.s` of the pinned text. -/
-theorem code_eq_text : code_top ++ (code_go ++ code_go_e) = ConLecheX86.Text.Version14.fn.inst_lift := by rfl
-
 variable [X86WP.XHost]
-
-/-- Where the top level sits in a placement of the pinned `inst_lift.s`. -/
-theorem top_infix {k : Nat} (hk : X86WP.XInfixAt ConLecheX86.Text.Version14.fn.inst_lift k) :
-    X86WP.XInfixAt code_top k := by
-  rw [← code_eq_text] at hk
-  exact X86WP.XInfixAt.append_left hk
-
-/-- Where the walk sits in a placement of the pinned `inst_lift.s`. -/
-theorem go_infix {k : Nat} (hk : X86WP.XInfixAt ConLecheX86.Text.Version14.fn.inst_lift k) :
-    X86WP.XInfixAt code_go (k + code_top.length) := by
-  rw [← code_eq_text] at hk
-  exact X86WP.XInfixAt.append_left (X86WP.XInfixAt.append_right hk)
-
-/-- Where the walk at the depth 65,535 sits in a placement of the pinned `inst_lift.s`. -/
-theorem go_e_infix {k : Nat} (hk : X86WP.XInfixAt ConLecheX86.Text.Version14.fn.inst_lift k) :
-    X86WP.XInfixAt code_go_e (k + code_top.length + code_go.length) := by
-  rw [← code_eq_text] at hk
-  exact X86WP.XInfixAt.append_right (X86WP.XInfixAt.append_right hk)
 
 end ConLecheX86.F2.Prove.F5.InstLiftCode

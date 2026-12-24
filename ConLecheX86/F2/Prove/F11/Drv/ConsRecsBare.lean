@@ -54,7 +54,7 @@ namespace ConLecheX86.F2.Prove.F11.Drv.ConsRecsBare
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Drv
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Drv
-open ConLecheX86.F2.Prove.F11.Drv.ConsRecsBareCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Drv.ConsRecsBareCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 /-- A generated recursor (`OUT`'s entries). -/
@@ -627,7 +627,7 @@ theorem r_done {k : Nat} (hk : XInfixAt code k) (nd : Nat) (shw ow : List (BitVe
   · show KRep T.V (consBlockRecsBareTemp a.a.p 0 a.a.gs a.fe []).1 g.x
       (Nat.repeat T.I.bumpGen a.a.gs.length a.σ)
     rw [Done.last hd', ← hieq]; exact hrep
-  · rw [bumpN_store]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+  · rw [bumpN_store]; exact ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
   · have h40' : (s.regs.rsp.toBitVec + 40#64).toNat = t.regs.rsp.toBitVec.toNat := by rw [htsp]
     rw [htsp, frame5s (lo := a.lo) (p := s.regs.rsp.toBitVec) (by rw [h40']; omega)]
     have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono (pointsTo64_memRegion _ _)
@@ -767,7 +767,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd na : Nat) (hna : na ≤ nd)
         xsep hm
       · omega
     · have hr130 : s.regs.r13.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [hr13]; simp; omega)
-      xrun hk
+      xstep 3
       case ht =>
         xcut (.c3 ⟨g.i, g.fe, x1, φ1, rt1⟩)
         · refine ⟨regs_mv T hregs rfl hrbx hr12 hr13 hile rfl rfl rfl hkept hdone hrep1 hgeo1 hka1 hφ1
@@ -1016,13 +1016,5 @@ theorem crb_meets_code {k : Nat} (hk : XInfixAt code k) (nd na nm np : Nat) (hle
       | .step g => r_step T hk nd shw ow x R ra t g
       | .done g => r_done T hk nd shw ow x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal', hargs, hacc⟩ hmem
-
-theorem ib_cons_recs_bare_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_cons_recs_bare k)
-    (nd na nm np : Nat) (hle : na ≤ nd ∧ nm ≤ nd ∧ np ≤ nd) (CR : T.V.Env → BitVec 64 → CInfoH → Prop)
-    (hal : (ConLecheX86.F2.Prove.F11.G2.allocIC T na).Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hcm : (ConLecheX86.F2.Prove.F11.G2.crecMakeIC T CR nm).Meets 0 (Kraken.Labels.label! "ib_crec_make"))
-    (hop : (ConLecheX86.F2.Prove.F11.G2.ovlPushICN T CR np).Meets 0 (Kraken.Labels.label! "ovl_push")) :
-    (crbIC T nd).Meets 0 (Kraken.Labels.label! "ib_cons_recs_bare") :=
-  crb_meets_code T (code_eq_text ▸ hk) nd na nm np hle CR hal hcm hop
 
 end ConLecheX86.F2.Prove.F11.Drv.ConsRecsBare

@@ -1,5 +1,5 @@
 // trace.c: runs the binary under ptrace and compares every system call with the contract that the theorem of the
-// start code assumes (Leap/Start/Os.lean), and with the call sequence of checker/start/_start.s.
+// start code assumes (Doppio/Start/Os.lean), and with the call sequence of checker/start/_start.s.
 //
 // usage: trace [options] -- PROGRAM [ARGS...]
 //   --capture FILE        write there the bytes that `read` gave, in order

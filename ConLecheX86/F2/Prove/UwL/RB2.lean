@@ -32,7 +32,7 @@ theorem r_cvk {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (hC
   obtain ⟨w, hvw⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨htagv, hflv, h2hv, hendv, hw32v⟩ := live_facts2 hw.rep.1 hvw
   have hupv := Node.units_pos (Node.e w)
-  have hB1 : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact RdOK.of_wr (hw.accB F).1.2.1
+  have hB1 : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact (hw.accB F).1.2.1
   have hbpv : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = v := ConLecheX86.Prove.F7.UnfoldDef.zext32 hrax hv32
   have hbi : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat < g.x.img.us.length := by omega
   simp only [MemA, Knot, KCells, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, StoreCells2]

@@ -1,5 +1,3 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.F2.Prove.F11.DabsKnot152Text
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Compose.Bridge.DeclHDM
 import ConLecheX86.F2.Compose.Bridge.MakerKM
@@ -9,7 +7,6 @@ import ConLecheX86.F2.Compose.Bridge.WTg
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -53,6 +50,21 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.F11.DabsKnot152
+import ConLecheX86.F2.Prove.F11.DabsMemoGo152
+import ConLecheX86.F2.Prove.F11.DabsMissGo152
+import ConLecheX86.F2.Prove.F11.DabsTa152
+import ConLecheX86.F2.Compose.Bridge.WalkWk
+import ConLecheX86.F2.Prove.Store.MkApp2
+import ConLecheX86.F2.Prove.Store.MkLam
+import ConLecheX86.F2.Prove.Store.MkPiBehind
+import ConLecheX86.F2.Prove.Store.MkPiTags
+import ConLecheX86.F2.Prove.Store.MkPiNew
+import ConLecheX86.F2.Prove.Store.MkPiTable
+import ConLecheX86.F2.Prove.Store.MkLetBehind2
+import ConLecheX86.F2.Prove.Store.MkLetTable2
+import ConLecheX86.F2.Prove.Store.MkLetNode2
+import ConLecheX86.F2.Prove.Store.MkProj2
 
 open Kraken.X64
 
@@ -182,8 +194,8 @@ theorem fixTa_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : 
       (Entails.sepExists_right y.φ ?_)))
     refine entails_trans ?_ (pure_intro ⟨?_, ⟨rfl, live_of_decodes hdec'⟩,
       ⟨hso', hvok', L.env_step henv hso hext hstep, L.h_step hh hext,
-        ⟨⟨hk1.krel, hk1.t89, hk1.t11, hk1.side, hk1.leqvVals, hk1.inst, hlen', hsl', hk1.lrel, hk1.lbound, hk1.lbvLen, hk1.lbvFit, hk1.lbvOK, hk1.geom⟩, { hkk.2 with }⟩⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hgeo', rfl, rfl,
+        ⟨⟨hk1.krel, hk1.t89, hk1.t11, hk1.side, hk1.leqvVals, hk1.inst, hlen', hsl', hk1.lrel, hk1.lbound, hk1.hbound, hk1.lbvLen, hk1.lbvFit, hk1.lbvOK, hk1.geom⟩, { hkk.2 with }⟩⟩,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hgeo', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hlen'.trans hk.walkLen.symm, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
     · simp only [taSig, TaK.cells, taV, freshT, dwT, wTg, ConLecheX86.F2.Prove.F7.KCells,
@@ -208,27 +220,5 @@ theorem targetAbsK_of_nativeM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 :
   intro a R ra t hcall hargs hacc hstk
   exact fixTa_ofM M L T hV hD (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M L) h hdm
     a.σ.store a.x.tv a R ra t hcall ⟨hargs, rfl, rfl⟩ hacc hstk
-
-/-- **`ib_target_abs` in the knot form, from the text**: on every host that holds `ib_target_abs` at `k` and the
-seven callees of its walk at their own places, at every tier `T` whose view is the whole view,
-`ib_target_abs` meets `TargetAbs.targetAbsK T` at the reservation 0 — the form
-`ib_target_params_defeq` and the PART match ask for. -/
-theorem targetAbsK_of_codeM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : WholeLaws L2) (T : TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_abs k)
-    {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi)
-    (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr)
-    (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
-    (targetAbsK T).Meets 0 (Kraken.Labels.label! "ib_target_abs") :=
-  targetAbsK_of_nativeM M L T hV
-    (fun st0 vi0 =>
-      have cal := callees vi0 st0 hap hla hpi hbv hle hpr hwr
-      Top152.ib_target_abs_meets hk (taV vi0 st0) 0 cal.keep cal.decl cal.app cal.lam cal.pi
-        cal.letE cal.proj cal.wrap)
-    (by simp only [cStackSlack]; omega)
 
 end ConLecheX86.F2.Prove.F11.TargetAbs.Knot152M

@@ -15,8 +15,8 @@ open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
-open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgT1M lgT2M)
-open ConLecheX86.Prove.F0.LayoutM (lgPairM lgSideM)
+open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgPairM lgT1M lgT2M)
+open ConLecheX86.Prove.F0.LayoutM (lgSideM)
 open ConLecheX86.Compose.Bridge.FrPreSplitM (Cells3)
 open ConLecheX86.F2.Prove.View.EntryCellsM (keptWords keptAreas keptEntry keptCells_entry)
 open ConLecheX86.F2.Compose.FrPost (SideLay sideWordsT sideZerosT sideAreasT sideAreasT_words)
@@ -73,13 +73,13 @@ theorem frLayout5_split (M : LMap) (W : BitVec 64) (inl : Nat) :
 
 omit [XHost] in
 theorem kept_clamps {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) :
-    lgXM M inl ≤ M.xmapMaxLog ∧ lgPairM M.toLMap inl ≤ M.pairMaxLog ∧ lgSideM M.toLMap inl ≤ M.sideMaxLog :=
+    lgXM M inl ≤ M.xmapMaxLog ∧ lgPairM M inl ≤ M.pairMaxLog ∧ lgSideM M.toLMap inl ≤ M.sideMaxLog :=
   have h : M.LogsOK := by
     rcases hM with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
     · exact ConLecheX86.F2.Prove.F0.LayoutMap.full_logsOK
     · exact ConLecheX86.F2.Prove.F0.LayoutMap.small_logsOK L
   ⟨(ConLecheX86.F2.Prove.F0.LayoutM.lgXM_range M h.xmap inl).2,
-    (ConLecheX86.Prove.F0.LayoutM.lgPairM_range M.toLMap h.pair inl).2,
+    (ConLecheX86.F2.Prove.F0.LayoutM.lgPairM_range M h.pair inl).2,
     (ConLecheX86.Prove.F0.LayoutM.lgSideM_range M.toLMap h.side inl).2⟩
 
 omit [XHost] in
@@ -92,7 +92,7 @@ theorem kept_entry_cells {M : LMap} {L : Nat} (hM : M.Is L) (S B : BitVec 64) (i
       ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) lsp ∗
       ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap S l li ∗ ConLecheX86.F2.Prove.Kept.MemoTable.tblAll S mi ⊢
       ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B
-        (keptEntry M S (lgXM M inl) (lgPairM M.toLMap inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
+        (keptEntry M S (lgXM M inl) (lgPairM M inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
           bt bf lsp l li mi) ∗ anyHeap := by
   obtain ⟨hx, hp, hs⟩ := kept_clamps hM inl
   have h := keptCells_entry M (W := S) (S := S) rfl inl bt bf B lsp l hgen li mi hx hp hs

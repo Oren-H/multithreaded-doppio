@@ -8,12 +8,13 @@ const_ty_at:
     subq $8, %rsp
     movl %edi, %ebx
     callq kr_ctty_get
-    testl %eax, %eax
-    jne const_ty_at__done
+    cmpl $1, %eax
+    ja const_ty_at__done
     movl 8(%r15,%rbx,4), %edi
     callq env_find
     testq %rax, %rax
     je cl_exhausted
+    movl %edi, %r11d
     movl 12(%rax), %ecx
     leaq (%rdx,%rcx,8), %rdi
     movl (%rdi), %r8d

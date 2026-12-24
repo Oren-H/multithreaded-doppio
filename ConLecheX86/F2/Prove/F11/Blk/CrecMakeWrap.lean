@@ -241,7 +241,7 @@ theorem cm0_of_AC (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool
         y.σ :=
       ⟨hrep.1, hrep.2.1, { henv with rep := envRep_recGrow henv.rep hl hsz hag }, hrep.2.2.2.1, hrep.2.2.2.2⟩
     have hgeom : IGeom (envTier W K I hI hN) y.x { y.x with env := { y.x.env with rws := ws', rt := y.x.env.rt + sz } } :=
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, (envTier W K I hI hN).V.tGeom_refl _, rfl,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, (envTier W K I hI hN).V.tGeom_refl _, rfl,
         (envTier W K I hI hN).V.keptGeom_refl _,
         ConLecheX86.Prove.Env.EnvGrow.of_keep ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by first | exact hl | exact hl.symm⟩
           rfl rfl rfl⟩

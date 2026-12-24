@@ -2,12 +2,6 @@ import ConLecheX86.F2.Prove.F11.Drv.PassCtorClassSupply
 import ConLecheX86.F2.Prove.F11.Drv.PassSlotsQSupply
 import ConLecheX86.F2.Prove.F11.DgenClassRun
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR10
-import ConLecheX86.Prove.F11.DgenMajors
-import ConLecheX86.Prove.F11.DgenSize
-import ConLecheX86.Prove.F11.Drv.PassCtorClassBound
-import ConLecheX86.Prove.F11.Drv.ClassReadRoom
-import ConLecheX86.Prove.F11.G4.Part144.CbcEntryModel
 
 open Kraken.X64
 
@@ -48,8 +42,8 @@ theorem passSlotsQ_closed (FA : FlagsView) (nd : Nat) (a : IArgs T PassA) (t : M
     · obtain ⟨-, -, -, -, -, -, -, -, -, hcbc, -⟩ := id hcls
       exact ConLecheX86.F2.Prove.F11.Dgen.classRead_run_of_classes (σ := RState) hcbc
     · obtain ⟨-, -, hnctx, -⟩ := id hf4
-      obtain ⟨-, -, -, -, -, -, -, -, -, hwf⟩ := id hnctx
-      exact hwf
+      obtain ⟨-, -, -, -, -, -, -, -, -, hwf, hctx⟩ := id hnctx
+      exact ⟨hwf, hctx⟩
 
 /-- **The classes' guard, read off `ClsOK`'s last per-class conjunct.** -/
 theorem clsGuard_of_clsOK (FA : FlagsView) (nd : Nat) (a : IArgs T PassA) (t : MachineData) :

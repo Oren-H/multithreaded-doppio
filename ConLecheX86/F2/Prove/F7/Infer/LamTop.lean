@@ -49,7 +49,7 @@ theorem dispW_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨h14, h15, ⟨hdi, hsi, hdx, hf, hlive, hP, ty, b, hvv⟩, hrep, hφn, hφt, hlo, -⟩,
     ⟨hacc, -, harea⟩⟩ := hpre
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc.1.1
-  have hBw : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   simp only [KCells, StoreCells2, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell,
     ConLecheX86.Prove.F7.TowerCell]
   rw [← h14, ← h15]
@@ -105,11 +105,13 @@ include L in
 /-- **`infer_body` called at a lambda with the wanted type `P` meets `lamWC W K P n`.** -/
 theorem infer_body_w_meets {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k)
     {nfv : Nat} (hnfv : nfv + 512 ≤ cStackSlack)
-    (hfv : (mkFVarK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nfv).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
+    (hfv : (ctxOpenC (ConLecheX86.F2.Prove.F7.KView.withEnv W) nfv).Meets 0 (Kraken.Labels.label! "ctx_open"))
     {nir : Nat} (hnir : nir + 512 ≤ cStackSlack)
     (hir : (instRevRangeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nir).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
+    {nrc : Nat} (hnrc : nrc + 512 ≤ cStackSlack)
+    (hrc : (ConLecheX86.F2.Prove.F7.instRevRangeCK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nrc).Meets 0 (Kraken.Labels.label! "inst_rev_range_c"))
     {nab : Nat} (hnab : nab + 512 ≤ cStackSlack)
-    (hab : (absRangeI (ConLecheX86.F2.Prove.F7.KView.withEnv W) nab).Meets 0 (Kraken.Labels.label! "abs_range"))
+    (hab : (ctxCloseC (ConLecheX86.F2.Prove.F7.KView.withEnv W) nab).Meets 0 (Kraken.Labels.label! "ctx_close"))
     {npi : Nat} (hnpi : npi + 512 ≤ cStackSlack)
     (hpi : (mkPiK (ConLecheX86.F2.Prove.F7.KView.withEnv W) npi).Meets 0 (Kraken.Labels.label! "st_mk_pi"))
     {nlm : Nat} (hnlm : nlm + 512 ≤ cStackSlack)
@@ -117,12 +119,17 @@ theorem infer_body_w_meets {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Infe
     {nso : Nat} (hnso : nso + 512 ≤ cStackSlack)
     (hso : (mkSortK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nso).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     {ndm : Nat} (hndm : ndm + 512 ≤ cStackSlack)
-    (hdm : (domMatchGoK (ConLecheX86.F2.Prove.F7.KView.withEnv W) ndm).Meets 0 (Kraken.Labels.label! "dom_match_go0"))
-    (n : Nat) (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) (P : Handle) :
+    (hdm : (ConLecheX86.Hand.Prove.F7.DomMatch.domMatchGo0FK (ConLecheX86.F2.Prove.F7.KView.withEnv W) ndm).Meets 0 (Kraken.Labels.label! "dom_match_go0"))
+    {probeT : EnvV → Bool → Handle → RM (Option Handle)} (hpU : ∀ fe e h σ, probeT fe e h σ = probeU fe e .infer h σ)
+    {ngt : Nat} (hngt : ngt + 512 ≤ cStackSlack)
+    (htg : (ConLecheX86.F2.Prove.F7.Infer.Entry.typeGetK (ConLecheX86.F2.Prove.F7.KView.withEnv W) probeT ngt).Meets 0 (Kraken.Labels.label! "kr_type_get"))
+    (n : Nat) (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
+    (hcf : CtxFree (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (hSt : ∀ fe e, KnotSt (K fe n e))
+    (P : Handle) :
     (lamWC W K P n).Meets 0 (Kraken.Labels.label! "infer_body") :=
   infer_body_w_meets_of L W K hk P n fun y R ra t ty b hf hP =>
     lam0_goal L W K hk n P y R ra t ty b hf fun pw hpw =>
-      Bind.binders_arm L W K hk hnfv hfv hnir hir hnab hab hnpi hpi hnlm hlm hnso hso hndm hdm n hKM P pw y R ra t
+      Bind.binders_arm L W K hk hnfv hfv hnir hir hnrc hrc hnab hab hnpi hpi hnlm hlm hnso hso hndm hdm hpU hngt htg n hKM hcf hSt P pw y R ra t
         false ty b hf (fun _ => hpw) hP
 
 end

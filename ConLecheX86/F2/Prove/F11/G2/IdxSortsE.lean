@@ -32,7 +32,6 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F11.InstPisWith
 import ConLecheX86.F2.Prove.F11.InstPisWithModel
 import ConLecheX86.F2.Prove.F11.StreamRecs
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
@@ -58,7 +57,7 @@ macro_rules
   | `(tactic| xdropI $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-- `xcallKX`. -/
@@ -448,16 +447,6 @@ theorem idx_meets_codeK {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     (fun | .entry => r_entryK T hk nd x R ra t | .loop g => r_loopK T hk nd hop hfs x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-/-- **`ib_check_idx_sorts` meets `idxKC`.** The code the reader reads from the pinned text of `ib_check_idx_sorts`, placed anywhere in any host program, meets `idxKC T nd` (`idxC T nd` with the exit fact
-`x'.env = a.x.env`) whenever the code at `ib_open_pis` meets `openPisEC T nd` and the code at `ib_field_sorts` meets
-`fieldSortsG T nd`. -/
-theorem ib_check_idx_sorts_meetsKC {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_check_idx_sorts k)
-    (nd : Nat)
-    (hop : (openPisEC T nd).Meets 0 (Kraken.Labels.label! "ib_open_pis"))
-    (hfs : (fieldSortsG T nd).Meets 0 (Kraken.Labels.label! "ib_field_sorts")) :
-    (idxKC T nd).Meets 0 (Kraken.Labels.label! "ib_check_idx_sorts") :=
-  idx_meets_codeK T (code_eq_text ▸ hk) nd hop hfs
-
 theorem idx_meetsE_of_KC {entry : Int64} (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat)
     (h : (idxKC T nd).Meets 0 entry) : (idxEC T L nd).Meets 0 entry := by
   refine Contract.Meets.refine h ?_
@@ -473,17 +462,6 @@ theorem idx_meetsE_of_KC {entry : Int64} (L : ConLecheX86.F2.Prove.F11.Leaf.EnvL
       (Entails.sepExists_right φ' (Entails.sepExists_right rt' ?_))))
     exact SepProp.entails_trans (entails_refl _)
       (pure_intro ⟨h9, Nest.EnvPfxKeep.of_eq (congrArg L.img hkp)⟩)
-
-/-- **`ib_check_idx_sorts` meets `idxEC`.** The code the reader reads from the pinned text of
-`ib_check_idx_sorts`, placed anywhere in any host program, meets `idxEC T L nd` (`idxC T nd` with the
-exit fact `EnvPfxKeep (L.img a.x.env) (L.img x'.env)`) whenever the code at `ib_open_pis` meets `openPisEC T nd` and
-the code at `ib_field_sorts` meets `fieldSortsG T nd`. -/
-theorem ib_check_idx_sorts_meetsE {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_check_idx_sorts k)
-    (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat)
-    (hop : (openPisEC T nd).Meets 0 (Kraken.Labels.label! "ib_open_pis"))
-    (hfs : (fieldSortsG T nd).Meets 0 (Kraken.Labels.label! "ib_field_sorts")) :
-    (idxEC T L nd).Meets 0 (Kraken.Labels.label! "ib_check_idx_sorts") :=
-  idx_meetsE_of_KC T L nd (ib_check_idx_sorts_meetsKC T hk nd hop hfs)
 
 end ProofE
 

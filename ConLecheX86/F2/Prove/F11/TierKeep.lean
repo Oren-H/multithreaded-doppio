@@ -35,10 +35,6 @@ def ibKW {α β : Type} (sig : ISig α β) (m : α → EnvV → RM β) (wargs : 
       (KCells T.V a.S a.B x' ∗ KnotWords a.S a.lim φ' false ∗ IbRoom a.S a.rb rt' a.rl ∗ sig.xcells a.a ∗
         sig.out a.a v s a.rt rt' ∗ memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)) }
 
-/-- `ibKW` meets what `ibWC` meets with no written cells: its post is stronger. -/
-theorem ibKW_pre {α β : Type} (sig : ISig α β) (m : α → EnvV → RM β) (wargs : IArgs T α → Prop) :
-    (ibKW T sig m wargs).pre = (ibWC T sig (fun _ => emp) m wargs).pre := rfl
-
 theorem wpS_callKW {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64}
     {β γ : Type} {sig : ISig β γ} {m : β → EnvV → RM γ} {wargs : IArgs T β → Prop}
@@ -152,25 +148,6 @@ theorem ibKW.toWC {α β : Type} {sig : ISig α β} {m : α → EnvV → RM β} 
   intro y t _ R hargs hacc _
   refine ⟨y, emp, ?_, hargs, hacc, ?_, fun _ h => h, fun _ _ h => h⟩
   · rw [sepConj_emp]; exact fun _ h => h
-  · intro s
-    rw [sepConj_emp]
-    refine sepExists_elim fun v => Entails.sepExists_right v ?_
-    refine sepExists_elim fun σ' => Entails.sepExists_right σ' ?_
-    refine sepExists_elim fun x' => Entails.sepExists_right x' ?_
-    refine sepExists_elim fun φ' => Entails.sepExists_right φ' ?_
-    refine sepExists_elim fun rt' => Entails.sepExists_right rt' ?_
-    intro mm hmm
-    rw [pure_sepConj] at hmm ⊢
-    exact ⟨hmm.1.1, hmm.2⟩
-
-theorem ibKW.toC {α β : Type} {sig : ISig α β} {m : α → EnvV → RM β} {d : Nat}
-    {f : Int64} (h : (ibKW T sig m (fun _ => True)).Meets d f) : (ibC T sig m).Meets d f := by
-  refine Contract.Meets.refine h ?_
-  intro y t _ R hargs hacc _
-  refine ⟨y, emp, ?_, ⟨hargs, trivial⟩, hacc, ?_, fun _ h => h, fun _ _ h => h⟩
-  · show (ibC T sig m).pre y t.noMem ⊢ (ibWC T sig (fun _ => emp) m (fun _ => True)).pre y t.noMem ∗ emp
-    simp only [ibC, ibWC, sepConj_emp]
-    exact fun _ h => h
   · intro s
     rw [sepConj_emp]
     refine sepExists_elim fun v => Entails.sepExists_right v ?_

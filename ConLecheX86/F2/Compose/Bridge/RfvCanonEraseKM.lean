@@ -163,7 +163,7 @@ theorem replaceCanonK_of_rfvTopCM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.Layou
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).h_step hrep.2.2.2.1 hext,
         ConLecheX86.F2.Compose.Bridge.RfvKM.keptOK_walkM hkept hl' hs'⟩
     have hgeom : KGeom (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.x (imgOfCM M L y img' vi' gen' ws') :=
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hg', rfl, rfl,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hg', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl'.trans hwl.symm, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
     refine Entails.sepExists_right s.regs.rax.toBitVec.toNat (Entails.sepExists_right { y.σ with store := st' }
       (Entails.sepExists_right (imgOfCM M L y img' vi' gen' ws') (Entails.sepExists_right y.φ ?_)))
@@ -309,7 +309,7 @@ theorem replaceEraseK_of_rfvTopCM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.Layou
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).h_step hrep.2.2.2.1 hext,
         ConLecheX86.F2.Compose.Bridge.RfvKM.keptOK_walkM hkept hl' hs'⟩
     have hgeom : KGeom (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.x (imgOfEM M L y img' vi' gen' ws') :=
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hg', rfl, rfl,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hg', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl'.trans hwl.symm, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
     refine Entails.sepExists_right s.regs.rax.toBitVec.toNat (Entails.sepExists_right { y.σ with store := st' }
       (Entails.sepExists_right (imgOfEM M L y img' vi' gen' ws') (Entails.sepExists_right y.φ ?_)))

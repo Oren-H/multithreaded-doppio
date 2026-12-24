@@ -23,7 +23,7 @@ theorem Prove.F11.ExtKeep.addNode_extTop : ∀ (st : ConLecheX86.Model.Store) (v
   have hup := Node.units_pos v
   have hwu := Node.words_le_units v
   have hpl := top_le_place st.top v
-  refine ⟨⟨fun g ent he => ?_, fun w g hg => ?_, ⟨fun w g hg => ?_, fun g ent he => ?_⟩⟩, ⟨⟨fun g ent he => ?_, ?_, rfl⟩, fun g hg => ?_⟩⟩
+  refine ⟨⟨fun g ent he => ?_, fun w g hg => ?_, ⟨fun w g hg => ?_, fun g ent he => ?_⟩⟩, ⟨⟨fun g ent he => ?_, ?_, rfl, rfl⟩, fun g hg => ?_⟩⟩
   · rw [ConLecheX86.Link.addNode2_nodes] at he
     show g < placeU st.top v + v.units
     split at he
@@ -65,7 +65,7 @@ theorem Prove.F11.ExtKeep.addNode_extTop : ∀ (st : ConLecheX86.Model.Store) (v
     rw [ConLecheX86.Link.addNode2_nodes, ite_eq_right hne]
 end ExtKeepR02
 
-/-- Image of `ExtKeep.intern_node` over `intern2` (way B). -/
+/-- Image of `ExtKeep.intern_node` over `intern2`. -/
 theorem Prove.F11.ExtKeep.intern_node {st st' : ConLecheX86.Model.Store} {v : ConLecheX86.Model.Node}
     {h : ConLecheX86.Model.Handle} :
     ConLecheX86.Prove.F11.ExtKeep.StOK st → st.intern2 v = some (h, st') → st'.node? h = some v := by

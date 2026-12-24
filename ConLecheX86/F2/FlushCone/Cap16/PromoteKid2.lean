@@ -16,7 +16,7 @@ namespace ConLecheX86.F2.Prove.Cap16.PartKid
 open_if_ns ConLecheX86.Prove.Cap16.PartKid ConLecheX86.Prove.Cap16 ConLecheX86.Prove
 
 open ConLecheX86.Prove.Cap16 ConLecheX86.Prove.Cap16.GoCuts ConLecheX86.F2.Prove.Cap16.GoTable
-open ConLecheX86.F2.Prove.Cap16.Kid (code_eq infix_b0 infix_b1)
+open ConLecheX86.F2.Prove.Cap16.Kid (infix_b0 infix_b1)
 
 variable [XHost]
 

@@ -1,4 +1,3 @@
-import AsmRead
 import ConLecheX86.Prove.F11.Blk.MemberCountsC
 import ConLecheX86.Prove.F11.Records
 import ConLecheX86.Prove.Store.Views
@@ -425,9 +424,6 @@ def InvM (x : MCArgs σ) (m : Nat) (ns : List Nat) : Prop :=
     blockMemberCounts x.nPd x.k x.nC x.names x.rsM 0 x.cvTs x.s = .ok (.ok (ns ++ ns'), x.s)
 
 variable [XHost]
-
-inductive Cut | entry | loop (m : Nat) (ns : List Nat) | pis (m : Nat) (ns : List Nat) (cur n : Nat)
-  | find (m : Nat) (ns : List Nat) (j : Nat)
 
 omit [XHost] in
 /-- Moving the MS split one entry on, after the store into word 1 of entry `i`. -/

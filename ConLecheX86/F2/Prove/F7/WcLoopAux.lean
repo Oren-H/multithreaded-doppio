@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F7.WhnfCoreLemmas
-import ConLecheX86.F2.Prove.F7.WhnfMeets2
+import ConLecheX86.F2.Prove.F7.WhnfBase2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.WcLoopAux
 
@@ -45,7 +45,7 @@ theorem com_next {n f : Nat} {y : KArgs (KView.withEnv W) HFD} {t : MachineData}
     (hP : 16 * P'.length + 120 ≤ t.regs.rsp.toBitVec.toNat) (hφ : φ' ≤ φ) (hmod : rest σ = rest' σ')
     (hrep : KRep (KView.withEnv W) y.fe x' σ') (hgeo : KGeom (KView.withEnv W) x x') (hext : σ.store.Ext σ'.store)
     (hext_pk : ConLecheX86.F2.Prove.F7.KPadsKept σ.store σ'.store x.img x'.img)
-    (hlive : ∀ p ∈ P', LiveE σ'.store p) (hcheap : y.a.f = true → P' = []) :
+    (hlive : ∀ p ∈ P', ConLecheX86.F2.Prove.F7.KeyE σ'.store p) (hcheap : y.a.f = true → P' = []) :
     Com W K n f y t σ' x' φ' P' sp' rest' s' := by
   obtain ⟨h14t, h15t, hal8, harea, hslack, hlimt, hφtop, -, hbp0, -, h140, h150, -, -, -, -, -, -, hn, hyn, hφy, hpk0,
     hmod0, -, hgeo0, hext0, hacc0, -, -⟩ := hC

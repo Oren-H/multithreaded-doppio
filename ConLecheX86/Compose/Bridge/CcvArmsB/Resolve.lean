@@ -12,7 +12,7 @@ open ConLecheX86.Prove.F9.IfaceWhole
 open ConLecheX86.Prove.View
 open ConLecheX86.Prove.Store (StoreCells StoreAcc StoreImg StoreImgOK)
 open ConLecheX86.Prove.Env (EnvImg EnvRep EnvCells EnvAcc)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Model.Layout (W_END W_ARENA C_STACK_SLACK)
 open ConLecheX86.Prove.F9
 

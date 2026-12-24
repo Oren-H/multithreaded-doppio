@@ -15,6 +15,23 @@ namespace ConLecheX86.Prove.F9.ColdKeep
 theorem internE_flags {st st' : Store} {v : NodeE} {h : Handle} (hi : st.internE v = some (h, st')) :
     DeclFlags st st' := intern_flags hi
 
+/-- The maker of a variable with a number keeps them. -/
+theorem mkFVar_flags {st st' : Store} {i : Nat} {ty h : Handle} (hi : st.mkFVar i ty = some (h, st')) : DeclFlags st st' :=
+  internE_flags (ConLecheX86.Link.mkFVar_ok hi).2
+
+/-- The pins' variable: one of them, or a node that stands. -/
+theorem mkVarAs_flags {st st' : Store} {i : Nat} {ty h : Handle} (hi : NatPins.mkVarAs st i ty = some (h, st')) : DeclFlags st st' := by
+  unfold NatPins.mkVarAs at hi
+  split at hi
+  · exact mkFVar_flags hi
+  split at hi
+  · cases hi; rfl
+  split at hi
+  · cases hi; rfl
+  split at hi
+  · exact mkFVar_flags hi
+  · exact nomatch hi
+
 /-- A level node's intern keeps them. -/
 theorem internL_flags {st st' : Store} {v : NodeL} {h : Handle} (hi : st.internL v = some (h, st')) :
     DeclFlags st st' := intern_flags hi
@@ -53,24 +70,6 @@ theorem internNameT_flags : ∀ (N : Name) {st st' : Store} {h : Handle},
     simp only [NatPins.internNameT] at hi
     split at hi
     · next hi₁ => exact (internNameT_flags p hi₁).trans' (internN_flags hi)
-    · exact nomatch hi
-
-/-- **A list of names.** -/
-theorem internNamesT_flags : ∀ (Ns : List Name) {st st' : Store} {hs : List Handle},
-    NatPins.internNamesT Ns st = some (hs, st') → DeclFlags st st'
-  | [], _, _, _, hi => by
-    simp only [NatPins.internNamesT, Option.some.injEq, Prod.mk.injEq] at hi
-    rw [hi.2]
-  | N :: Ns, _, _, _, hi => by
-    simp only [NatPins.internNamesT] at hi
-    split at hi
-    · next hi₁ =>
-      split at hi
-      · next hi₂ =>
-        simp only [Option.some.injEq, Prod.mk.injEq] at hi
-        rw [← hi.2]
-        exact (internNameT_flags N hi₁).trans' (internNamesT_flags Ns hi₂)
-      · exact nomatch hi
     · exact nomatch hi
 
 /-- **`internLevelT` keeps them.** -/
@@ -154,7 +153,7 @@ theorem internExprGo_flags : ∀ (e : Expr) {st st' : Store} {m m' : NatPins.EMe
       · next hi₂ =>
         simp only [Option.some.injEq, Prod.mk.injEq] at hi
         rw [← hi.2.1]
-        exact (internExprGo_flags ty hi₁).trans' (internE_flags hi₂)
+        exact (internExprGo_flags ty hi₁).trans' (mkVarAs_flags hi₂)
       · exact nomatch hi
     · exact nomatch hi
   | .sort u, _, _, _, _, _, hi => by
@@ -421,11 +420,11 @@ theorem substConst0ListH_flags {n r : Handle} : ∀ (es : List Handle) {st st' :
       · exact nomatch hi
     · exact nomatch hi
 
-/-- The three numbers, as a value. -/
-abbrev Flags := Std.HashMap Handle Nat × Bool × Bool × Bool
+/-- The three numbers and what is open, as a value. -/
+abbrev Flags := Std.HashMap Handle Nat × Bool × (Bool × Bool) × List Handle
 
-/-- The three numbers of a store. -/
-abbrev flags (st : Store) : Flags := (st.decl, st.natRes, st.strRes)
+/-- The three numbers of a store and what is open. -/
+abbrev flags (st : Store) : Flags := (st.decl, st.natRes, st.strRes, st.ctx)
 
 theorem fE {st st' : Store} {v : NodeE} {h : Handle} {D : Flags}
     (hi : st.internE v = some (h, st')) (hD : flags st = D) : flags st' = D :=
@@ -466,17 +465,6 @@ theorem substConstAllGo_fl {n r : Handle} : ∀ (e : Handle) {st st' : Store} {m
 theorem substConstAllGo_flags {n r : Handle} (e : Handle) {st st' : Store} {m m' : NatPins.HMemo}
     {e' : Handle} (hi : NatPins.substConstAllGo n r st m e = some (e', st', m')) :
     DeclFlags st st' := substConstAllGo_fl e hi rfl
-
-/-- **The walk under binders** (a fresh memo). -/
-theorem substConstAllH_flags {n r e : Handle} {st st' : Store} {e' : Handle}
-    (hi : NatPins.substConstAllH n r e st = some (e', st')) : DeclFlags st st' := by
-  simp only [NatPins.substConstAllH] at hi
-  split at hi
-  · next hi₁ =>
-    simp only [Option.some.injEq, Prod.mk.injEq] at hi
-    rw [← hi.2]
-    exact substConstAllGo_flags e hi₁
-  · exact nomatch hi
 
 /-- **A list, by the walk under binders, one memo threaded through.** -/
 theorem substConstAllListGo_flags {n r : Handle} : ∀ (es : List Handle) {st st' : Store}
@@ -601,7 +589,7 @@ theorem entH_skeeps (anonH lzH : Handle) (tab : Array Pins.HVal) (en : Pins.PEnt
       skeeps_bind (hL _) (fun _ => skeeps_pure _)))
   | lp _ => exact skeeps_bind (skeeps_need _) (fun _ => skeeps_bind (hL _) (fun _ => skeeps_pure _))
   | b _ => exact skeeps_bind (hE _) (fun _ => skeeps_pure _)
-  | f _ _ => exact skeeps_bind (skeeps_need _) (fun _ => skeeps_bind (hE _) (fun _ => skeeps_pure _))
+  | f _ _ => exact skeeps_bind (skeeps_need _) (fun _ => skeeps_bind (skeeps_lift mkFVar_flags) (fun _ => skeeps_pure _))
   | s _ => exact skeeps_bind (skeeps_need _) (fun _ => skeeps_bind (hE _) (fun _ => skeeps_pure _))
   | c _ _ =>
     exact skeeps_bind (skeeps_need _) (fun _ => skeeps_bind (skeeps_need _) (fun _ =>
@@ -685,14 +673,6 @@ variable {C}
 theorem ckeep_of_csame {α : Type} {c : WM C.CS α} (h : CSame C c) : CKeep C c :=
   keeps_mono (fun _ _ he => by rw [he]) h
 
-/-- **The declaration map alone**, out of the three numbers. `CKeep` keeps the TRIPLE
-(`decl, natRes, strRes`) because that is what the walks of `NatPins` hand back in one equation; a caller
-that asks only for the declaration map crosses to it here, and not by
-`kdC_of_kDeclKeep`, which is stated over `RM`. -/
-theorem ckeepDecl_of_ckeep {α : Type} {c : WM C.CS α} (h : CKeep C c) :
-    Keeps (fun s s' : C.CS => (C.store s').decl = (C.store s).decl) c :=
-  keeps_mono (fun _ _ hd => (DeclFlags.parts hd).1) h
-
 theorem csame_pure {α : Type} (a : α) : CSame C (pure a) :=
   keeps_pure (fun s s' : C.CS => s' = s) (fun _ => rfl) a
 
@@ -709,10 +689,6 @@ theorem ckeep_bind {α β : Type} {c : WM C.CS α} {f : α → WM C.CS β} (hc :
 
 /-- A give-up never answers, so it keeps everything. -/
 theorem ckeep_exitW {α : Type} (x : Exit) : CKeep C (NatPins.exitW (σ := C.CS) (α := α) x) := by
-  intro s s' a h
-  exact nomatch h
-
-theorem csame_exitW {α : Type} (x : Exit) : CSame C (NatPins.exitW (σ := C.CS) (α := α) x) := by
   intro s s' a h
   exact nomatch h
 

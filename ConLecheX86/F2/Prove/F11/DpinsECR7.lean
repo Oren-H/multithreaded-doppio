@@ -17,7 +17,6 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsEq
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView
@@ -29,9 +28,6 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.DpinsR7
-import ConLecheX86.Prove.F11.DpinsCuts
-import ConLecheX86.Prove.F11.Nest.EForm
 
 open Kraken.X64
 
@@ -103,7 +99,14 @@ theorem r_ndE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a : I
     have hb : s.regs.r8.toBitVec.toNat < g.lv.length := by omega
     simp only [mem, MemC, W.cells, FrameM, Slot32, Slot24, SlotB, Lists, IbRoom]
     rw [WordList.wordsRO_cell (shRecs a.a.hdr) w.rw (6 * q) h6q, ea, R7.w32_eq, ← hrax]
+    have E0 := fun (_ : Unit) => (⟨⟨henv, htsp, hrbx, h14, h15, hdf, hS, hB, hs0⟩, ⟨hal, hφ, hrt, hn0, hrax, hrsi,
+        hr8, hφt, hlim⟩, ⟨hneed, hneed', hs72, hts, e1, ea⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear henv htsp hrbx h14 h15 hdf hS hB hs0 hal hφ hrt hn0 hrax hrsi hr8 hφt hlim hneed hneed' hs72 hts e1 ea
     xrun hk
+    all_goals refine match E0 () with
+      | ⟨⟨henv, htsp, hrbx, h14, h15, hdf, hS, hB, hs0⟩, ⟨hal, hφ, hrt, hn0, hrax, hrsi, hr8, hφt, hlim⟩, ⟨hneed,
+        hneed', hs72, hts, e1, ea⟩⟩ => ?_
     case ht.h.h =>
       exfalso
       rename_i hge
@@ -156,12 +159,22 @@ theorem r_ndE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a : I
         (fun _ _ _ => X86WP.Heap.SepProp.NoRO.memRegion _ _)
     simp only [mem, MemC, W.cells, FrameM, Slot32, Slot24, SlotB, Lists, IbRoom]
     rw [WordList.wordsRO_cell w.bb w.bw w.bo hbo, eb, ← hrbx, memRegion_split_below (n := 8) hlo8]
-    xrun hk
-    case neg.h.hf =>
-      exfalso
+    have E1 := fun (_ : Unit) => (⟨⟨henv, htsp, hrbx, h14, h15, hdf, hS, hB, hs0⟩, ⟨hal, hφ, hrt, hn0, hrax, hφt,
+        hlim, hneed, hneed'⟩, ⟨hs72, hts, hqlt, hlo8, hshb, hnT, hnC, hnR, hwd⟩, ⟨hmw, eb⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _))
+    clear henv htsp hrbx h14 h15 hdf hS hB hs0 hal hφ hrt hn0 hrax hφt hlim hneed hneed' hs72 hts hqlt hlo8 hshb hnT
+      hnC hnR hwd hmw eb
+    xstep 3
+    rotate_left
+    · exfalso
       rename_i hlt
       simp only [BitVec.ult, decide_eq_true_eq, e1, e2] at hlt
       omega
+    xrun hk
+    all_goals refine match E1 () with
+      | ⟨⟨henv, htsp, hrbx, h14, h15, hdf, hS, hB, hs0⟩, ⟨hal, hφ, hrt, hn0, hrax, hφt, hlim, hneed, hneed'⟩, ⟨hs72,
+        hts, hqlt, hlo8, hshb, hnT, hnC, hnR, hwd⟩, ⟨hmw, eb⟩⟩ => ?_
     have hal16 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
     have e8 : (s.regs.rsp.toBitVec - 8).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
       rw [BitVec.toNat_sub]; have := s.regs.rsp.toBitVec.isLt
@@ -208,7 +221,18 @@ theorem r_ndE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a : I
         simp only [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hj1,
           List.getElem?_eq_getElem hj2, Option.map_some, Option.getD_some] at this
         simpa using this
-      xrun hk
+      have E2 := fun (_ : Unit) => (⟨⟨henv, htsp, hrbx, h14, h15, hdf, hS, hB, hs0⟩, ⟨hal, hφ, hrt, hn0, hrax, hφt,
+          hlim, hneed, hneed'⟩, ⟨hs72, hts, hqlt, hlo8, hshb, hnT, hnC, hnR, hwd⟩, ⟨hmw, eb, hal16, e8, e80, hrx,
+          hmap⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+      clear henv htsp hrbx h14 h15 hdf hS hB hs0 hal hφ hrt hn0 hrax hφt hlim hneed hneed' hs72 hts hqlt hlo8 hshb hnT
+        hnC hnR hwd hmw eb hal16 e8 e80 hrx hmap
+      xstep 22
+      all_goals try (show X86WP.wpS _ _ _ _ _; xrun hk)
+      all_goals refine match E2 () with
+        | ⟨⟨henv, htsp, hrbx, h14, h15, hdf, hS, hB, hs0⟩, ⟨hal, hφ, hrt, hn0, hrax, hφt, hlim, hneed, hneed'⟩, ⟨hs72,
+          hts, hqlt, hlo8, hshb, hnT, hnC, hnR, hwd⟩, ⟨hmw, eb, hal16, e8, e80, hrx, hmap⟩⟩ => ?_
       all_goals first
         | (xend
            refine outE_end T ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 rfl hkept ?_
@@ -321,7 +345,18 @@ theorem r_ctorE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a :
       rw [← ea2]; exact hrdb.sub _ 8 (by omega)
     simp only [mem, MemC, W.cells, FrameM, Slot32, Slot24, SlotB, Lists, IbRoom]
     rw [WordList.wordsRO_cell (shCtors a.a.hdr) w.cw (3 * j) h3j, WordList.wordsRO_cell w.bb w.bw _ hbj, ea1, ea2]
+    have E3 := fun (_ : Unit) => (⟨⟨henv, htsp, hrbx, h14, h15, hdf, hS, hB, hs0⟩, ⟨hal, hφ, hrt, hn0, hnd, hw0, hw1,
+        hrdi, hrsi⟩, ⟨hr10, hrcx, hr9, hj, hφt, hlim, hneed, hneed', hs72⟩, ⟨hts, h14', e944, hnc32, e1, e2, hjlt,
+        hshb, hnT⟩, ⟨hnC, hnR, hwd, hmw, hw0', hw1', eT, eC, ea1, ea2⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear henv htsp hrbx h14 h15 hdf hS hB hs0 hal hφ hrt hn0 hnd hw0 hw1 hrdi hrsi hr10 hrcx hr9 hj hφt hlim hneed
+      hneed' hs72 hts h14' e944 hnc32 e1 e2 hjlt hshb hnT hnC hnR hwd hmw hw0' hw1' eT eC ea1 ea2
     xrun hk
+    all_goals refine match E3 () with
+      | ⟨⟨henv, htsp, hrbx, h14, h15, hdf, hS, hB, hs0⟩, ⟨hal, hφ, hrt, hn0, hnd, hw0, hw1, hrdi, hrsi⟩, ⟨hr10, hrcx,
+        hr9, hj, hφt, hlim, hneed, hneed', hs72⟩, ⟨hts, h14', e944, hnc32, e1, e2, hjlt, hshb, hnT⟩, ⟨hnC, hnR, hwd,
+        hmw, hw0', hw1', eT, eC, ea1, ea2⟩⟩ => ?_
     case ht =>
       xend
       refine outE_end T ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 hdf hkept ?_
@@ -366,7 +401,16 @@ theorem r_ctorE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a :
       omega
   · simp only [mem, MemC, W.cells, FrameM, Slot32, Slot24, SlotB, Lists, IbRoom]
     rw [e944]
+    have E4 := fun (_ : Unit) => (⟨⟨henv, htsp, hrbx, h14, h15, hdf, hS, hB, hs0⟩, ⟨hal, hφ, hrt, hn0, hnd, hw0, hw1,
+        hrdi, hrsi⟩, ⟨hr10, hrcx, hr9, hj, hφt, hlim, hneed, hneed', hs72⟩, ⟨hts, h14', e944, hnc32, e1, e2, hjlt⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear henv htsp hrbx h14 h15 hdf hS hB hs0 hal hφ hrt hn0 hnd hw0 hw1 hrdi hrsi hr10 hrcx hr9 hj hφt hlim hneed
+      hneed' hs72 hts h14' e944 hnc32 e1 e2 hjlt
     xrun hk
+    all_goals refine match E4 () with
+      | ⟨⟨henv, htsp, hrbx, h14, h15, hdf, hS, hB, hs0⟩, ⟨hal, hφ, hrt, hn0, hnd, hw0, hw1, hrdi, hrsi⟩, ⟨hr10, hrcx,
+        hr9, hj, hφt, hlim, hneed, hneed', hs72⟩, ⟨hts, h14', e944, hnc32, e1, e2, hjlt⟩⟩ => ?_
     case h.hf =>
       exfalso
       rename_i hlt

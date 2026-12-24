@@ -18,8 +18,6 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.F2.Tie
-import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.Prove.F9.BasisNamesOk
 
 open Kraken.X64
@@ -34,7 +32,7 @@ open ConLecheX86.Prove.Store (StoreCells2 StoreImg2 StoreImgOK2)
 open ConLecheX86.Prove.F9.Pin
 open_if_ns ConLecheX86.Prove.F9.PinsB
 open_if_ns ConLecheX86.F2.Prove.F9.PinsB
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt DeclAt BlockAt declTag u32At)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt DeclAt BlockAt declTag u32At)
 open ConLecheX86.Prove.F9.Exh (exh meets_of_exh)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of any_frame any_absorb wpS_open1 end_mem exit_tail outcome_tail ends_tail)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
@@ -45,24 +43,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9
 
 variable [XHost]
 
-theorem basis_names_ok_text_eq :
-    ConLecheX86.Text.F2.fn.basis_names_ok = ConLecheX86.Text.F9A2.fn.basis_names_ok :=
-  ConLecheX86.F2.Tie.Checker5_basis_names_ok_f2.trans ConLecheX86.Compose.CutTieC3.F9A2_basis_names_ok_c3
-
 /-! ## `basis_hit_at` with the member bounds asked only when the counts agree -/
-
-section HitW
-
-open ConLecheX86.Prove.F9.BasisHitAt
-open ConLecheX86.Prove.F9.BlkMember (memW nTC rd_word ult_ofNat ne_ofNat eq_ofNat hdr_fields)
-
-/-- **`basis_hit_at` meets `hitW`**: the code the reader reads from the pinned text, placed anywhere in any host program. -/
-theorem hitW_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.basis_names_ok k) :
-    hitW.Meets 0 (Kraken.Labels.label! "basis_hit_at") := by
-  rw [basis_names_ok_text_eq, BasisHitAt.code_in_text] at hk
-  exact ConLecheX86.Prove.F9.BasisNames.hitW_meets_code hk.append_right.append_left
-
-end HitW
 
 /-! ## The frame -/
 
@@ -212,6 +193,81 @@ theorem bn_retL {x : BArgs} {R : SepProp} {ra : Int64} {t st s : MachineData}
     (v3 := t.regs.r12.toBitVec) (v4 := t.regs.r13.toBitVec) (pointsTo64_memRegion _ _) (entails_refl _) hF hlo
     (by rw [hrsp, hfr]; bv_omega) hdf hsaved hkept hres (Satisfies.mono (entails_trans hP (by xent)) hm)
 
+/-- A read of the memory at the current point of a WP judgement, stated for the steps after it. -/
+theorem wpS_read {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
+    {P : SepProp} {ea : BitVec 64} {w : Width} {v : BitVec w.bits} (h : X86WP.MemRd (SepProp.Satisfies P) ea w v)
+    (k : X86WP.MemRd (SepProp.Satisfies P) ea w v → X86WP.wpS p Q E s (SepProp.Satisfies P)) :
+    X86WP.wpS p Q E s (SepProp.Satisfies P) := k h
+
+set_option maxRecDepth 4000 in
+theorem bn_out {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k) {x : BArgs} {R : SepProp} {ra : Int64}
+    {t s st : MachineData} {T : MachineState → Prop} (hT : ∀ q, (exh basisNamesC).Outcome 0 x R ra t q → T q)
+    {P C5 C6 : SepProp} (hP : P ⊢ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+      ((((t.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
+        ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗ ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ s.regs.r13.toBitVec) ∗
+        C5 ∗ C6 ∗ memRegion x.lo ((t.regs.rsp.toBitVec - 48#64).toNat - x.lo.toNat)) ∗ Core x ∗ R))
+    (h5 : C5 ⊢ memRegion (t.regs.rsp.toBitVec - 40#64) 8) (h6 : C6 ⊢ memRegion (t.regs.rsp.toBitVec - 48#64) 8)
+    (hF : Facts x) (hlo : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat)
+    (hrsp : t.regs.rsp.toBitVec = st.regs.rsp.toBitVec + 40#64) (hrd : RdOK (st.regs.rsp.toBitVec + 8#64) 40)
+    (hdf : st.df = false) (hsaved : Kraken.X64.SysV.SavedRegs t s) (h14 : st.regs.r14 = t.regs.r14)
+    (h15 : st.regs.r15 = t.regs.r15) (hkept : Kept t st)
+    (hres : st.regs.rax.toBitVec =
+      if PinList.basisNamesM x.st x.d.bw x.hs (w0 x) (w1 x) (w3 x) then 1#64 else 0#64) :
+    X86WP.ExitS (fun a s' => X86WP.Runs a s' T) (Kraken.Labels.label! "basis_names_ok__out") st (SepProp.Satisfies P) := by
+  obtain ⟨a1, a2, a3, a4, a5, a6, -⟩ := ConLecheX86.Prove.F9.BasisNames.loop_addrs hrsp
+  rw [← a2, ← a3, ← a4, ← a5, ← a1] at hP
+  have r1 : RdOK (st.regs.rsp.toBitVec + 8#64) 8 := hrd.within (by bv_omega)
+  have r2 : RdOK (st.regs.rsp.toBitVec + 16#64) 8 := hrd.within (by bv_omega)
+  have r3 : RdOK (st.regs.rsp.toBitVec + 24#64) 8 := hrd.within (by bv_omega)
+  have r4 : RdOK (st.regs.rsp.toBitVec + 32#64) 8 := hrd.within (by bv_omega)
+  have r5 : RdOK (st.regs.rsp.toBitVec + 40#64) 8 := hrd.within (by bv_omega)
+  refine fun m hm => ?_
+  revert m
+  suffices h : X86WP.ExitS (fun a s' => X86WP.Runs a s' T) (Kraken.Labels.label! "basis_names_ok__out") st (SepProp.Satisfies _)
+    from fun m hm => h m (Satisfies.mono hP hm)
+  clear hP
+  xrun hk
+  refine exit_runs fun m hm => ?_
+  rw [a1, a2, a3, a4, a5, a6] at hm
+  refine X86WP.Runs.done (hT _ ?_)
+  refine bn_ret h5 h6 hF hlo ?_ hdf ⟨hsaved.1, hsaved.2.1, hsaved.2.2.1, hsaved.2.2.2.1, h14, h15⟩ hkept hres hm
+  show st.regs.rsp.toBitVec + 48#64 = _
+  rw [hrsp, BitVec.add_assoc]; rfl
+
+set_option maxRecDepth 4000 in
+theorem bn_yes {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k) {x : BArgs} {R : SepProp} {ra : Int64}
+    {t s st : MachineData} {T : MachineState → Prop} (hT : ∀ q, (exh basisNamesC).Outcome 0 x R ra t q → T q)
+    {P C5 C6 : SepProp} (hP : P ⊢ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+      ((((t.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
+        ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗ ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ s.regs.r13.toBitVec) ∗
+        C5 ∗ C6 ∗ memRegion x.lo ((t.regs.rsp.toBitVec - 48#64).toNat - x.lo.toNat)) ∗ Core x ∗ R))
+    (h5 : C5 ⊢ memRegion (t.regs.rsp.toBitVec - 40#64) 8) (h6 : C6 ⊢ memRegion (t.regs.rsp.toBitVec - 48#64) 8)
+    (hF : Facts x) (hlo : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat)
+    (hrsp : t.regs.rsp.toBitVec = st.regs.rsp.toBitVec + 40#64) (hrd : RdOK (st.regs.rsp.toBitVec + 8#64) 40)
+    (hdf : st.df = false) (hsaved : Kraken.X64.SysV.SavedRegs t s) (h14 : st.regs.r14 = t.regs.r14)
+    (h15 : st.regs.r15 = t.regs.r15) (hkept : Kept t st)
+    (hres : PinList.basisNamesM x.st x.d.bw x.hs (w0 x) (w1 x) (w3 x) = true) :
+    X86WP.ExitS (fun a s' => X86WP.Runs a s' T) (Kraken.Labels.label! "basis_names_ok__yes") st (SepProp.Satisfies P) := by
+  obtain ⟨a1, a2, a3, a4, a5, a6, -⟩ := ConLecheX86.Prove.F9.BasisNames.loop_addrs hrsp
+  rw [← a2, ← a3, ← a4, ← a5, ← a1] at hP
+  have r1 : RdOK (st.regs.rsp.toBitVec + 8#64) 8 := hrd.within (by bv_omega)
+  have r2 : RdOK (st.regs.rsp.toBitVec + 16#64) 8 := hrd.within (by bv_omega)
+  have r3 : RdOK (st.regs.rsp.toBitVec + 24#64) 8 := hrd.within (by bv_omega)
+  have r4 : RdOK (st.regs.rsp.toBitVec + 32#64) 8 := hrd.within (by bv_omega)
+  have r5 : RdOK (st.regs.rsp.toBitVec + 40#64) 8 := hrd.within (by bv_omega)
+  refine fun m hm => ?_
+  revert m
+  suffices h : X86WP.ExitS (fun a s' => X86WP.Runs a s' T) (Kraken.Labels.label! "basis_names_ok__yes") st (SepProp.Satisfies _)
+    from fun m hm => h m (Satisfies.mono hP hm)
+  clear hP
+  xrun hk
+  refine exit_runs fun m hm => ?_
+  rw [a1, a2, a3, a4, a5, a6] at hm
+  refine X86WP.Runs.done (hT _ ?_)
+  refine bn_ret h5 h6 hF hlo ?_ hdf ⟨hsaved.1, hsaved.2.1, hsaved.2.2.1, hsaved.2.2.2.1, h14, h15⟩ hkept (by rw [hres]; rfl) hm
+  show st.regs.rsp.toBitVec + 48#64 = _
+  rw [hrsp, BitVec.add_assoc]; rfl
+
 /-! ## The model, branch by branch -/
 
 omit [XHost] in
@@ -299,27 +355,32 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
   xstep 9
   refine ConLecheX86.Prove.F9.BasisNames.wpS_rec3 (a := x.d.db) (ws := x.d.dw) (j := 4 * x.k) (by xent) (by omega) hra (fun hb0 hb1 hb3 => ?_)
   rw [byte_tag hF] at hb0
+  generalize hv : BitVec.ofNat 8 (declTag x.r) = v8 at hb0
+  xstep 2
+  clear hb0 hb1
   have ht := hF.recAt.tag
   have hspb : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
   cases hr : x.r with
   | quotDecl qk cvF2 =>
-    rw [hr] at hb0 ht
-    simp only [declTag] at hb0 ht
-    xrun hk
-    xend
-    clear hb0 hb1 hb3
-    rw [hspb, h14] at hm
-    refine bn_ret (C5 := memRegion (t.regs.rsp.toBitVec - 40#64) 8) (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8)
-      (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec) (v3 := s.regs.r12.toBitVec)
-      (v4 := s.regs.r13.toBitVec) (entails_refl _) (entails_refl _) hF (by rw [← hspb]; omega)
-      (by show _ + 8#64 = _; rw [hspb]) hdf hsaved hkept ?_ (Satisfies.mono (by simp only [Core]; xent) hm)
-    show (1#64 : BitVec 64) = _
-    rw [ConLecheX86.Prove.F9.BasisNames.bnM_quot ht]; rfl
+    rw [hr] at hv ht
+    simp only [declTag] at hv ht
+    subst hv
+    xstep 4
+    clear hb3
+    refine bn_yes hk (fun _ h => Or.inl h) (C5 := memRegion (t.regs.rsp.toBitVec - 40#64) 8)
+      (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8) (s := s) (by rw [hspb, h14]; simp only [Core]; xent)
+      (entails_refl _) (entails_refl _) hF (by rw [← hspb]; omega)
+      (by show _ = s.regs.rsp.toBitVec - 40#64 + 40#64; rw [hspb]; bv_omega)
+      (by show RdOK (s.regs.rsp.toBitVec - 40#64 + 8#64) 40; exact hrd48.within (by bv_omega)) hdf hsaved h14' h15' hkept ?_
+    exact ConLecheX86.Prove.F9.BasisNames.bnM_quot ht
   | axiomDecl cvF2 =>
-    rw [hr] at hb0 ht
-    simp only [declTag] at hb0 ht
+    rw [hr] at hv ht
+    simp only [declTag] at hv ht
+    subst hv
+    refine wpS_read (BasisHitAt.rd_slot (a := s.regs.r14.toBitVec + 8192#64) (vs := x.hs) (j := 15)
+      (ea := s.regs.r14.toBitVec + 8252#64) (by xent) (by rw [BitVec.add_assoc]; rfl) (by omega)) (fun rd15 => ?_)
     xrun hk
-    all_goals clear hb0 hb1 hb3
+    all_goals clear hb3
     · rename_i heq
       xend
       rw [hspb, h14] at hm
@@ -355,23 +416,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
         obtain ⟨hres1, -⟩ := hres
         simp only [BasisReserved.basisReservedC, X86WP.get64_rsp]
         rw [ConLecheX86.Prove.F9.BasisNames.sub_40_8, memRegion_zero]
-        xrun hk
-        xend
-        rw [hspb, h14] at hm
-        refine bn_ret (C5 := memRegion (t.regs.rsp.toBitVec - 40#64) 8)
-          (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8)
-          (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec) (v3 := s.regs.r12.toBitVec)
-          (v4 := s.regs.r13.toBitVec) (entails_refl _) (entails_refl _) hF (by rw [← hspb]; omega)
-          (by show _ + 8#64 = _; rw [hspb]) rfl hsaved hkept ?_ (Satisfies.mono (by simp only [Core]; xent) hm)
+        xstep 2
+        refine bn_out hk (fun _ h => Or.inl h) (C5 := memRegion (t.regs.rsp.toBitVec - 40#64) 8)
+          (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8) (s := s) (by rw [hspb, h14]; simp only [Core]; xent)
+          (entails_refl _) (entails_refl _) hF (by rw [← hspb]; omega)
+          (by show _ = s.regs.rsp.toBitVec - 40#64 + 40#64; rw [hspb]; bv_omega)
+          (by show RdOK (s.regs.rsp.toBitVec - 40#64 + 8#64) 40; exact hrd48.within (by bv_omega)) rfl hsaved h14' h15' hkept ?_
         show BitVec.setWidth 64 (BitVec.setWidth 32 s''.regs.rax.toBitVec ^^^ 1#32) = _
         simp only [ConLecheX86.Prove.F9.BasisNames.ce_rdi, ConLecheX86.Prove.F9.BasisNames.ac_rax, ConLecheX86.Prove.F9.BasisNames.nm_eq] at hres1
         rw [hres1, ConLecheX86.Prove.F9.BasisNames.bnM_ax ht, ← ConLecheX86.Prove.F9.BasisNames.name15, hne, Bool.false_or]
         exact ConLecheX86.Prove.F9.BasisNames.xor_res _
   | defnDecl cvF2 v hh =>
-    rw [hr] at hb0 ht
-    simp only [declTag] at hb0 ht
+    rw [hr] at hv ht
+    simp only [declTag] at hv ht
+    subst hv
     xrun hk
-    clear hb0 hb1 hb3
+    clear hb3
     xcallHe hR with ({ S := x.S, hs := x.hs } : BasisReserved.Args) (frame := F)
     case hd => omega
     case hmem =>
@@ -394,23 +454,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
       obtain ⟨hres1, -⟩ := hres
       simp only [BasisReserved.basisReservedC, X86WP.get64_rsp]
       rw [ConLecheX86.Prove.F9.BasisNames.sub_40_8, memRegion_zero]
-      xrun hk
-      xend
-      rw [hspb, h14] at hm
-      refine bn_ret (C5 := memRegion (t.regs.rsp.toBitVec - 40#64) 8)
-        (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8)
-        (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec) (v3 := s.regs.r12.toBitVec)
-        (v4 := s.regs.r13.toBitVec) (entails_refl _) (entails_refl _) hF (by rw [← hspb]; omega)
-        (by show _ + 8#64 = _; rw [hspb]) rfl hsaved hkept ?_ (Satisfies.mono (by simp only [Core]; xent) hm)
+      xstep 2
+      refine bn_out hk (fun _ h => Or.inl h) (C5 := memRegion (t.regs.rsp.toBitVec - 40#64) 8)
+        (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8) (s := s) (by rw [hspb, h14]; simp only [Core]; xent)
+        (entails_refl _) (entails_refl _) hF (by rw [← hspb]; omega)
+        (by show _ = s.regs.rsp.toBitVec - 40#64 + 40#64; rw [hspb]; bv_omega)
+        (by show RdOK (s.regs.rsp.toBitVec - 40#64 + 8#64) 40; exact hrd48.within (by bv_omega)) rfl hsaved h14' h15' hkept ?_
       show BitVec.setWidth 64 (BitVec.setWidth 32 s''.regs.rax.toBitVec ^^^ 1#32) = _
       simp only [ConLecheX86.Prove.F9.BasisNames.ce_rdi, ConLecheX86.Prove.F9.BasisNames.ac_rax, ConLecheX86.Prove.F9.BasisNames.nm_eq] at hres1
       rw [hres1, ConLecheX86.Prove.F9.BasisNames.bnM_plain (Or.inl ht)]
       exact ConLecheX86.Prove.F9.BasisNames.xor_res _
   | thmDecl cvF2 v =>
-    rw [hr] at hb0 ht
-    simp only [declTag] at hb0 ht
+    rw [hr] at hv ht
+    simp only [declTag] at hv ht
+    subst hv
     xrun hk
-    clear hb0 hb1 hb3
+    clear hb3
     xcallHe hR with ({ S := x.S, hs := x.hs } : BasisReserved.Args) (frame := F)
     case hd => omega
     case hmem =>
@@ -433,23 +492,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
       obtain ⟨hres1, -⟩ := hres
       simp only [BasisReserved.basisReservedC, X86WP.get64_rsp]
       rw [ConLecheX86.Prove.F9.BasisNames.sub_40_8, memRegion_zero]
-      xrun hk
-      xend
-      rw [hspb, h14] at hm
-      refine bn_ret (C5 := memRegion (t.regs.rsp.toBitVec - 40#64) 8)
-        (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8)
-        (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec) (v3 := s.regs.r12.toBitVec)
-        (v4 := s.regs.r13.toBitVec) (entails_refl _) (entails_refl _) hF (by rw [← hspb]; omega)
-        (by show _ + 8#64 = _; rw [hspb]) rfl hsaved hkept ?_ (Satisfies.mono (by simp only [Core]; xent) hm)
+      xstep 2
+      refine bn_out hk (fun _ h => Or.inl h) (C5 := memRegion (t.regs.rsp.toBitVec - 40#64) 8)
+        (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8) (s := s) (by rw [hspb, h14]; simp only [Core]; xent)
+        (entails_refl _) (entails_refl _) hF (by rw [← hspb]; omega)
+        (by show _ = s.regs.rsp.toBitVec - 40#64 + 40#64; rw [hspb]; bv_omega)
+        (by show RdOK (s.regs.rsp.toBitVec - 40#64 + 8#64) 40; exact hrd48.within (by bv_omega)) rfl hsaved h14' h15' hkept ?_
       show BitVec.setWidth 64 (BitVec.setWidth 32 s''.regs.rax.toBitVec ^^^ 1#32) = _
       simp only [ConLecheX86.Prove.F9.BasisNames.ce_rdi, ConLecheX86.Prove.F9.BasisNames.ac_rax, ConLecheX86.Prove.F9.BasisNames.nm_eq] at hres1
       rw [hres1, ConLecheX86.Prove.F9.BasisNames.bnM_plain (Or.inr (Or.inl ht))]
       exact ConLecheX86.Prove.F9.BasisNames.xor_res _
   | opaqueDecl cvF2 v =>
-    rw [hr] at hb0 ht
-    simp only [declTag] at hb0 ht
+    rw [hr] at hv ht
+    simp only [declTag] at hv ht
+    subst hv
     xrun hk
-    clear hb0 hb1 hb3
+    clear hb3
     xcallHe hR with ({ S := x.S, hs := x.hs } : BasisReserved.Args) (frame := F)
     case hd => omega
     case hmem =>
@@ -472,21 +530,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
       obtain ⟨hres1, -⟩ := hres
       simp only [BasisReserved.basisReservedC, X86WP.get64_rsp]
       rw [ConLecheX86.Prove.F9.BasisNames.sub_40_8, memRegion_zero]
-      xrun hk
-      xend
-      rw [hspb, h14] at hm
-      refine bn_ret (C5 := memRegion (t.regs.rsp.toBitVec - 40#64) 8)
-        (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8)
-        (v1 := s.regs.rbx.toBitVec) (v2 := s.regs.rbp.toBitVec) (v3 := s.regs.r12.toBitVec)
-        (v4 := s.regs.r13.toBitVec) (entails_refl _) (entails_refl _) hF (by rw [← hspb]; omega)
-        (by show _ + 8#64 = _; rw [hspb]) rfl hsaved hkept ?_ (Satisfies.mono (by simp only [Core]; xent) hm)
+      xstep 2
+      refine bn_out hk (fun _ h => Or.inl h) (C5 := memRegion (t.regs.rsp.toBitVec - 40#64) 8)
+        (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8) (s := s) (by rw [hspb, h14]; simp only [Core]; xent)
+        (entails_refl _) (entails_refl _) hF (by rw [← hspb]; omega)
+        (by show _ = s.regs.rsp.toBitVec - 40#64 + 40#64; rw [hspb]; bv_omega)
+        (by show RdOK (s.regs.rsp.toBitVec - 40#64 + 8#64) 40; exact hrd48.within (by bv_omega)) rfl hsaved h14' h15' hkept ?_
       show BitVec.setWidth 64 (BitVec.setWidth 32 s''.regs.rax.toBitVec ^^^ 1#32) = _
       simp only [ConLecheX86.Prove.F9.BasisNames.ce_rdi, ConLecheX86.Prove.F9.BasisNames.ac_rax, ConLecheX86.Prove.F9.BasisNames.nm_eq] at hres1
       rw [hres1, ConLecheX86.Prove.F9.BasisNames.bnM_plain (Or.inr (Or.inr ht))]
       exact ConLecheX86.Prove.F9.BasisNames.xor_res _
   | indDecl block nP =>
-    rw [hr] at hb0 ht
-    simp only [declTag] at hb0 ht
+    rw [hr] at hv ht
+    simp only [declTag] at hv ht
+    subst hv
     have hB : BlockAt x.d.bw x.d.top (oB x) block := by
       have h := hF.recAt; rw [hr] at h; exact h.2.2.1
     obtain ⟨blk, hblk⟩ : ∃ blk, block.mapM x.st.decCI = some blk := by
@@ -500,7 +557,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
       congr 1; apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, oB, w3]; omega
     xrun hk
-    clear hb0 hb1 hb3
+    clear hb3
     xcallHe hH with ({ bb := x.d.bb, bw := x.d.bw, o := oB x, S := x.S, hs := x.hs, b := 128, c := 3 } :
       BasisHitAt.Args) (frame := F)
     case hd => omega
@@ -652,7 +709,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
                   simp only [ConLecheX86.Prove.F9.BasisNames.ac_rax] at hres1
                   simp only [ConLecheX86.Prove.F9.BasisNames.hitW, BasisHitAt.hitC, X86WP.get64_rsp]
                   rw [ConLecheX86.Prove.F9.BasisNames.sub_40_8, memRegion_zero]
-                  xrun hk
+                  xstep 2
+                  rotate_left
                   ·
                     rename_i hz
                     have hn4 : BasisHitAt.hitM x.d.bw (oB x) x.hs 416 2 = false := ConLecheX86.Prove.F9.BasisNames.nohit_of_z hres1 hz
@@ -702,6 +760,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
                       have := nTot_lt x.d.bw (oB x); omega
                   ·
                     rename_i hz
+                    xrun hk
                     have hh : BasisHitAt.hitM x.d.bw (oB x) x.hs 416 2 = true := ConLecheX86.Prove.F9.BasisNames.hit_of_nz hres1 hz
                     refine bn_tail hP (fun _ h => Or.inl h) hF hB hblk gH_basis.2.2.2.1 (by decide) ?_
                       (by rw [← hspb]; exact hneed) hspb (by rw [← hspb]; exact hal) rfl hsaved hkept h14 h15 h14' h15' hbb
@@ -757,7 +816,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
   have hlen : x.hs.length = 4096 := hF.pins.1
   have hn18 := nTot_lt x.d.bw (oB x)
   simp only [LoopMem, Core]
-  xrun hk
+  xstep 3
+  rotate_left
   ·
     rename_i hne
     simp only [beq_eq_false_iff_ne, ne_eq] at hne
@@ -789,7 +849,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
       simp only [ConLecheX86.Prove.F9.BasisNames.ce_rdi, ConLecheX86.Prove.F9.BasisNames.ac_rax, ConLecheX86.Prove.F9.BasisNames.sw3] at hres1
       simp only [BasisReserved.basisReservedC, X86WP.get64_rsp]
       rw [ConLecheX86.Prove.F9.BasisNames.sub8, memRegion_zero]
-      xrun hk
+      xstep 4
+      rotate_left 2
       ·
         rename_i hz hge
         have hnr : NotRes x s.regs.r13.toBitVec.toNat = true := by
@@ -832,8 +893,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
             nTot x.d.bw (oB x) - s.regs.r13.toBitVec.toNat
           rw [hi1]; omega
       ·
-        rename_i hz _
+        rename_i hz
         have hc := ConLecheX86.Prove.F9.BasisNames.hit_of_nz hres1 hz
+        xrun hk
         xend
         refine bn_retL hfr hF (by omega) rfl rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩ hkept ?_ ?_ hm
         · show (0#64 : BitVec 64) = _
@@ -847,6 +909,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
         · simp only [Core]; xent
       ·
         rename_i hz hlt2
+        xrun hk
         have hnr : NotRes x s.regs.r13.toBitVec.toNat = true := by
           have := ConLecheX86.Prove.F9.BasisNames.nohit_of_z hres1 hz; simp only [NotRes, this, Bool.not_false]
         rw [hbp, ult_ofNat _ (by have := ConLecheX86.Prove.F9.BlkMember.nTC_lt x.d.bw (oB x); omega)] at hlt2
@@ -881,13 +944,17 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.BasisNames.code k)
   ·
     rename_i heq
     have he := eq_ofNat (by omega) heq
-    xend
-    refine bn_retL hfr hF (by omega) rfl hdf ⟨rfl, rfl, rfl, rfl, h14', h15'⟩ hkept ?_ (entails_refl _) hm
-    show (1#64 : BitVec 64) = _
+    refine bn_yes hk (fun _ h => Or.inl h) (s := t)
+      (C5 := (t.regs.rsp.toBitVec - 40#64) ↦₆₄ BitVec.ofNat 64 (nTot x.d.bw (oB x)))
+      (C6 := memRegion (t.regs.rsp.toBitVec - 48#64) 8)
+      (by obtain ⟨a1, a2, a3, a4, a5, a6, a7⟩ := ConLecheX86.Prove.F9.BasisNames.loop_addrs hfr
+          rw [a1, a2, a3, a4, a5, a6, a7]; simp only [Core]; xent)
+      (pointsTo64_memRegion _ _) (entails_refl _) hF (by omega) hfr
+      (by show RdOK (s.regs.rsp.toBitVec + 8#64) 40; exact hrS.within (by bv_omega)) hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ h14' h15' hkept ?_
     rw [hans]
     have hall : (List.range (nTot x.d.bw (oB x))).all (NotRes x) = true := by
       rw [List.all_eq_true]; intro j hj; exact hpro j (by rw [List.mem_range] at hj; omega)
-    rw [hall]; rfl
+    exact hall
 
 /-! ## The theorems -/
 
@@ -905,16 +972,5 @@ theorem basisNames_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.Basi
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
 end Main
-
-theorem basis_names_ok_meets_x {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.basis_names_ok k)
-    (hP : (exh ConLecheX86.F2.Prove.F9.PinList.pinListC).Meets 0 (Kraken.Labels.label! "pin_list_ok")) :
-    (exh basisNamesC).Meets 0 (Kraken.Labels.label! "basis_names_ok") :=
-  basisNames_meets_code (infix_of_file hk) (hitW_meets hk) (BasisReserved.basis_reserved_meets (basis_names_ok_text_eq ▸ hk)) hP
-
-/-- **The C form**, from the X form by `meets_of_exh`. -/
-theorem basis_names_ok_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.basis_names_ok k)
-    (hP : (exh ConLecheX86.F2.Prove.F9.PinList.pinListC).Meets 0 (Kraken.Labels.label! "pin_list_ok")) :
-    basisNamesC.Meets 0 (Kraken.Labels.label! "basis_names_ok") :=
-  meets_of_exh (basis_names_ok_meets_x hk hP)
 
 end ConLecheX86.F2.Prove.F9.BasisNames

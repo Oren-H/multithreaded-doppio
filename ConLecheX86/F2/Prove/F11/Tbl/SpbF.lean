@@ -85,7 +85,7 @@ theorem r_f {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Tbl.StructProjBodi
     rw [BitVec.toNat_sub]; omega)
   have hwd' : WrOK a.a.dst (4 * a.a.nF) := hwd
   have hB' : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [hB']; exact hka.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [hB']; exact hka.1.2.1
   have hwf : g.σ.store.WF2 := hrep.1.wf2
   have hao := hrep.1.arena
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlh
@@ -312,7 +312,7 @@ theorem r_f {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Tbl.StructProjBodi
         have hsp3 := ConLecheX86.F2.Prove.F11.viewE_span hrep3.1.wf2 hao3 hv3
         have hu33 := Node.words_le_units (Node.e (.forallE fdom body))
         have hka3 := hka2.of_geom hgeo3
-        have hBw3 : WrOK s.regs.r15.toBitVec (4 * x3.img.us.length) := by rw [hB']; exact hka3.1.2.1
+        have hBw3 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := by rw [hB']; exact hka3.1.2.1
         have hidxV : (BitVec.ofNat 64 g.k + BitVec.ofNat 64 a.a.nP).toNat < (u32s g.vs ++ g.cv).length := by
           rw [hkn, hlenV]; omega
         have hidxV' : (BitVec.ofNat 64 a.a.nP + BitVec.ofNat 64 g.k).toNat < (u32s g.vs ++ g.cv).length := by

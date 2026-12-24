@@ -41,11 +41,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G2
 
 open_if_ns ConLecheX86.Prove.F11.Leaf
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G2 ConLecheX86.F2.Prove.F11.Leaf
-open ConLecheX86.Prove.F11.G2.SumCtor (b0 b1 b2 b4 b5 b6 sms sc St zx wpS_ent' roAcc_rd ro_agree free8 am_get_bind
-  am_bind_ok am_bind_inv am_pure_inv am_pure_eq am_unwrap am_fail_ne viewApp_eq viewFVarTy_eq etag tagOf_eq
-  tagOf_none getAppFn_ro getAppArgs_ro fvarTypeD_fvar structDomsB_ok viewBind_fa stripPis_ro stripBody_run cell_top
-  cell_next frame88 wpS_take' Hid Hid.mk Hid.get wpS_front cells3 cells5 fr88 fr80 fr72 fr64 fr56 fr48 fr40 fr32 fr24
-  fr16 fr8 seg1_wpS_pure2 seg1_out_pull)
+open ConLecheX86.Prove.F11.G2.SumCtor (b0 b1 b2 b4 b5 b6 sms sc St zx wpS_ent' roAcc_rd ro_agree free8 am_get_bind am_bind_ok am_bind_inv am_pure_inv am_unwrap viewApp_eq viewFVarTy_eq etag tagOf_eq tagOf_none getAppFn_ro getAppArgs_ro fvarTypeD_fvar structDomsB_ok viewBind_fa stripPis_ro stripBody_run cell_top cell_next frame88 Hid Hid.mk Hid.get cells3 cells5 fr88 fr80 fr72 fr64 fr56 fr48 fr40 fr32 fr24 fr16 fr8 seg1_wpS_pure2 seg1_out_pull)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 local syntax "xcallIEk " term:max " with " term:max " (" &"frame" " := " ident ")" : tactic

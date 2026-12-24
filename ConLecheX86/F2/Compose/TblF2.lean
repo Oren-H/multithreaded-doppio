@@ -2,6 +2,7 @@ import ConLecheX86.F2.Compose.SketchB2
 import ConLecheX86.F2.Tables.NatOpCarve
 import ConLecheX86.F2.Tables.TblRd
 import ConLecheX86Text.Checker5
+import ConLecheX86.F2.Compose.SketchBText
 
 open Kraken.X64
 
@@ -20,7 +21,7 @@ theorem htbl_f2 [XHost] [HostOf C R] (k0 k1 : Nat) (_hc : Code C k0) (hr : Code 
 
 theorem htrd_f2 [X : XHost] [hH : HostOf C R] :
     RdOK ConLecheX86.Prove.F9.PinsC.tblAddr (4 * ConLecheX86.Prove.F9.PinsC.natOpWords.length) := by
-  obtain ⟨h, j0, j1, b, t, _, hro, e⟩ := hH.out
+  obtain ⟨h, j0, j1, b, t, _, hro, _, e⟩ := hH.out
   subst e
   exact @ConLecheX86.F2.Tables.TblRd.tbl_rdOK h C j0 j1 b t hro
 

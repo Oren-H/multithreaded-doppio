@@ -30,7 +30,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 â‰
   have hL := hview _ _ _ hrep
   have hlen := hL.len
   have hus : x.x.img.us.length â‰¤ 2 ^ 32 := by rw [hok.arena.len]; exact hok.wf2.cap_le
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hzx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = x.a.v :=
     zx32 hdi (by omega)
   have hi3 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat + 8 / 4 + 1 < x.x.img.us.length := by

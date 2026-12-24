@@ -19,12 +19,6 @@ variable [XHost]
 /-- The low 32 bits of the entry's `rdi`: the expression handle `e`. -/
 abbrev eOf (t : MachineData) : Nat := t.regs.rdi.toBitVec.toNat % 2 ^ 32
 
-theorem wpS_open1f {α : Type} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
-    {s : MachineData} {A B F : SepProp} {φ : α → Prop} {C : α → SepProp}
-    (h : ∀ a, φ a → wpS p Q E s (Satisfies (A ∗ B ∗ (C a ∗ F)))) :
-    wpS p Q E s (Satisfies (A ∗ B ∗ ((∃∗ a, ⌜φ a⌝ ∗ C a) ∗ F))) :=
-  fun m hm => let ⟨a, hφ, hm'⟩ := open1 hm; h a hφ m hm'
-
 omit [XHost] in
 /-- The stack area below `r` as its two top words and the rest. -/
 theorem area_top2 (lo r : BitVec 64) (h : lo.toNat + 16 ≤ r.toNat) :

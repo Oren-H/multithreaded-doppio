@@ -68,24 +68,6 @@ theorem memRegion_four (a : BitVec 64) : memRegion a 4 = (∃∗ v : BitVec 32, 
     rw [e] at hv
     exact ⟨bytesW_length .W32 v, hv⟩
 
-/-- `4 n` bytes are `n` u32 cells of some values. -/
-theorem region_words32 : ∀ (k : Nat) (a : BitVec 64), 4 * k ≤ 2 ^ 64 →
-    memRegion a (4 * k) ⊢ ∃∗ vs : List (BitVec 32), ⌜vs.length = k⌝ ∗ X86WP.Heap.pointsToWords32 a vs
-  | 0, a, _ => by
-    rw [Nat.mul_zero, memRegion_zero]
-    exact Entails.sepExists_right [] (Entails.pure_right rfl (Entails.refl _))
-  | k + 1, a, hk => by
-    rw [show 4 * (k + 1) = 4 + 4 * k by omega, memRegion_split a 4 (4 * k) (by omega), memRegion_four,
-      sepExists_sepConj_left]
-    refine Entails.sepExists_elim fun v => ?_
-    refine entails_trans (sepConj_mono_right (region_words32 k _ (by omega))) ?_
-    rw [sepExists_sepConj_right]
-    refine Entails.sepExists_elim fun vs => ?_
-    refine Entails.sepExists_right (v :: vs) ?_
-    rw [sepConj_left_comm]
-    refine Entails.pure_left fun hl => Entails.pure_right (by simp [hl]) ?_
-    exact Entails.refl _
-
 /-- `n` u32 cells are `4 n` bytes. -/
 theorem words32_region : ∀ (vs : List (BitVec 32)) (a : BitVec 64), 4 * vs.length ≤ 2 ^ 64 →
     X86WP.Heap.pointsToWords32 a vs ⊢ memRegion a (4 * vs.length)
@@ -176,6 +158,10 @@ theorem tag_val {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h :
 theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
   SepProp.Satisfies.mono (SepProp.entails_trans he (by
     rw [sepConj_comm]; exact sepConj_mono_left (entails_anyHeap _))) hm
+
+theorem wpS_ent [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
+    {P P' : SepProp} (he : P ⊢ P') (h : wpS p Q E s (SepProp.Satisfies P')) : wpS p Q E s (SepProp.Satisfies P) :=
+  wpS_conseq (fun _ hm => SepProp.Satisfies.mono he hm) h
 
 /-! ## The node reads -/
 
@@ -310,6 +296,9 @@ theorem dec_of_live32 {st : Store} (hwf : st.WF) {vs : List Handle} (hl : ∀ a 
 theorem ofNat_toNat64 (x : BitVec 64) : BitVec.ofNat 64 x.toNat = x :=
   BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt x.isLt)
 
+theorem ofNat64_toNat {a : Nat} (h : a < 2 ^ 32) : (BitVec.ofNat 64 a).toNat = a := by
+  rw [BitVec.toNat_ofNat]; omega
+
 theorem sub_toNat {a : BitVec 64} {w : Nat} (h : w ≤ a.toNat) : (a - BitVec.ofNat 64 w).toNat = a.toNat - w := by
   have := a.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -435,10 +424,6 @@ theorem pend_entry {args : List Handle} {w i c : Nat} (hw : w ≤ i) (hi : i ≤
   rw [List.getElem?_take, if_pos (by omega), List.getElem?_drop, show w + (i - w - 1 - c) = i - 1 - c by omega,
     List.getElem?_eq_getElem (by omega), getD_eq (by omega)]
 
-theorem domSl_empty {st : Store} {e t : Handle} {vs : Array Handle} (h : vs.size = 0) :
-    domMatchSl st e vs t = (e == t) := by
-  unfold domMatchSl; rw [if_pos h]
-
 theorem domSl_closed {st : Store} {e t : Handle} {vs : Array Handle} (h : st.lbr e = 0) :
     domMatchSl st e vs t = (e == t) := by
   unfold domMatchSl
@@ -455,15 +440,6 @@ theorem domSl_bvar {st : Store} {e t : Handle} {vs : Array Handle} {c x : Nat} (
   rw [if_neg h0, if_neg hl]
   simp only [hv]
   rw [dif_pos hc, hx']
-
-/-- A bound variable `c` outside the range: no match. -/
-theorem domSl_bvar_out {st : Store} {e t : Handle} {vs : Array Handle} {c : Nat} (h0 : vs.size ≠ 0)
-    (hl : st.lbr e ≠ 0) (hv : st.viewE? e = some (.bvar c)) (hc : ¬ c < vs.size) :
-    domMatchSl st e vs t = false := by
-  unfold domMatchSl
-  rw [if_neg h0, if_neg hl]
-  simp only [hv]
-  rw [dif_neg hc]
 
 /-- A domain that is not a bound variable, with a range and not closed: `dom_match`'s value. -/
 theorem domSl_call {st : Store} {e t : Handle} {vs : Array Handle} (h0 : vs.size ≠ 0) (hl : st.lbr e ≠ 0)
@@ -520,17 +496,6 @@ theorem argw32 {args : List Handle} {i : Nat} (hi : i < args.length) :
 section Calls
 
 variable [XHost]
-
-omit [XHost] in
-/-- The memory after a call whose post opens one ghost value under a pure fact. -/
-theorem sat_open1 {α : Type} {A F : SepProp} {φ : α → Prop} {C : α → SepProp} {m : Mem 64}
-    (hm : m ⊨ A ∗ ((∃∗ a, ⌜φ a⌝ ∗ C a) ∗ F)) : ∃ a, φ a ∧ m ⊨ A ∗ (C a ∗ F) := by
-  obtain ⟨h, hh, hk⟩ := hm
-  simp only [sepExists_sepConj, sepConj_sepExists] at hh
-  obtain ⟨a, hh⟩ := hh
-  simp only [] at hh
-  rw [sepConj_assoc (⌜φ a⌝), sepConj_pure_left_comm, pure_sepConj] at hh
-  exact ⟨a, hh.1, h, hh.2, hk⟩
 
 end Calls
 

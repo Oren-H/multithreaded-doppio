@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.F11.Iota.Contracts
 import ConLecheX86.F2.Prove.F11.Iota.Model
 import ConLecheX86.F2.Prove.F11.Iota.Code
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.Prove.Env.PushLemmas
@@ -63,21 +62,6 @@ theorem span_e {st : Store} (hwf : st.WF2) {h : Handle} {v : NodeE} (hv : st.vie
   have h3 := hwf.top_le
   rw [hn'] at h1
   simp only [Handle] at h1 ⊢
-  omega
-
-/-- The tag byte as `cmpb $c, (%r15,%rdx,4)` sees it. -/
-theorem tag8 {us : List (BitVec 32)} {r : BitVec 64} {h c : Nat} (hr : r.toNat = h) (hh : h < 2 ^ 32)
-    (ht : fld (hdrAt us h) 0 8 = c) :
-    BitVec.setWidth 8 (us.getD ((r * 4#64).toNat / 4) 0#32) = BitVec.ofNat 8 c := by
-  have e : (r * 4#64).toNat / 4 = h := by
-    rw [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
-  rw [e]
-  apply BitVec.eq_of_toNat_eq
-  unfold ConLecheX86.Prove.Store.fld hdrAt at ht
-  have : c < 256 := by rw [← ht]; exact Nat.mod_lt _ (by decide)
-  rw [show (0#32 : BitVec 32) = 0 from rfl]
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.pow_zero, Nat.div_one] at ht ⊢
-  have := (us.getD h 0).isLt
   omega
 
 theorem tag8n {us : List (BitVec 32)} {r : BitVec 64} {h c : Nat} (hr : r.toNat = h)

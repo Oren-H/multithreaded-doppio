@@ -109,53 +109,12 @@ section Callees
 
 variable [XHost] (T : TierI)
 
-/-- **`ib_stream_closed(rdi s, rsi g)`**: M4b's `streamClosed`. -/
-def closedK (nd : Nat) : Contract (KArgs T.V HH) :=
-  rmC T.V { regs := HH.regs, res := resB, need := nd } (fun x _ _ => @streamClosed RState T.I x.a x.b) fuelTop
-
 /-! ### F11 functions, in `ibC` -/
-
-/-- **`ib_mentions_const(rdi n, rsi e)`**: M4b's `mentionsConstGoSh n ∅ coreWalkFuel e`'s
-answer. Called only on a path that then gives up (the sorryAx class of `unresolvedConstsError`). `n < 2^32`: the
-code compares only the low 32 bits of `n` (`movl %edi, (%rsp)`), the model the whole `Nat`. -/
-def mentionsConstIC (nd : Nat) : Contract (IArgs T NE) :=
-  ibC T { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.n ∧ t.regs.rsi.toBitVec.toNat = x.e ∧
-            LiveE σ.store x.e ∧ x.n < 2 ^ 32,
-          res := resB, need := nd }
-    (fun x _ => do
-      let p ← @mentionsConstGoSh RState T.I x.n ∅ coreWalkFuel x.e
-      pure p.1)
-
-def stripPisBodyIC (nd : Nat) : Contract (IArgs T NE) :=
-  ibC T { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.n ∧ t.regs.rsi.toBitVec.toNat = x.e ∧
-            LiveE σ.store x.e,
-          res := resOH, need := nd }
-    (fun x _ => do
-      let r ← @stripPis RState T.I x.n x.e
-      pure (r.map (·.2)))
-
-/-- **`ib_strip_lams_body(rdi k, rsi e)`**: the body of M4b's `stripLams k e`, `0` for
-none. -/
-def stripLamsBodyIC (nd : Nat) : Contract (IArgs T NE) :=
-  ibC T { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.n ∧ t.regs.rsi.toBitVec.toNat = x.e ∧
-            LiveE σ.store x.e,
-          res := resOH, need := nd }
-    (fun x _ => do
-      let r ← @stripLams RState T.I x.n x.e
-      pure (r.map (·.2)))
 
 /-- The arguments of `ib_rule_binds(rdi rP, rsi nfields, rdx rhs)`: the rule prefix and the stored rule. -/
 structure RB where
   rP : Nat
   r : RecRuleH
-
-/-- **`ib_rule_binds(rdi rP, rsi nfields, rdx rhs)`**: M4b's `ruleBinds rP r`.
-`rP, nfields < 2^32`: the code adds them mod 2^64 (`addq %rsi, %rdi`), the model in `Nat`. -/
-def ruleBindsIC (nd : Nat) : Contract (IArgs T RB) :=
-  ibC T { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.rP ∧ t.regs.rsi.toBitVec.toNat = x.r.nfields ∧
-            t.regs.rdx.toBitVec.toNat = x.r.rhs ∧ LiveE σ.store x.r.rhs ∧ x.rP < 2 ^ 32 ∧ x.r.nfields < 2 ^ 32,
-          res := resU, need := nd }
-    (fun x _ => @ruleBinds RState T.I x.rP x.r)
 
 def resOpen (v : Option (List Handle × Handle)) (σ' : RState) (s : MachineData) : Prop :=
   match v with
@@ -173,16 +132,6 @@ structure OpA where
   n : Nat
   e : Handle
   i : Nat
-
-def openPisIC (nd : Nat) : Contract (IArgs T OpA) :=
-  ibC T { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.n ∧ t.regs.rsi.toBitVec.toNat = x.e ∧
-            t.regs.rdx.toBitVec.toNat = x.i ∧ LiveE σ.store x.e,
-          res := resOpen, need := nd,
-          out := fun x v s rt rt' => match v with
-            | none => memRegion rt (rt'.toNat - rt.toNat)
-            | some (fvs, _) => ⌜fvs.length = x.n⌝ ∗ RoomWith rt rt' s.regs.rdx.toBitVec (4 * fvs.length)
-                (IbList s.regs.rdx.toBitVec (fvs.map (BitVec.ofNat 32))) }
-    (fun x _ => @openPisAtFvarsF RState T.I x.n x.e x.i)
 
 /-- **The FIRE record** of `.nested lvls pins` in the words `fw`: word 0 =
 `CREC_FIRE_NESTED | nlev << 32`, the `nlev` level handles as u32 from byte 8, then at byte `8 + 4 round2(nlev)` the
@@ -209,17 +158,6 @@ def fireBytes : RecRuleFireH → Nat
   | .nested lvls pins => 8 * ((2 + 2 * ((lvls.length + 1) / 2) + 1 + pins.length + 1) / 2)
   | _ => 0
 
-/-- **`ib_aux_rule_fire(rdi M, rsi rP)`**: M4b's `auxRuleFire M rP`; `rax` the FIRE
-record, made in the room. `FR st R m M rP`: what it reads of its class. -/
-def auxFireIC (FR : Store → RO → BitVec 64 → TargetMajor → Nat → Prop) (nd : Nat) : Contract (IArgs T FireArgs) :=
-  ibC T { regs := fun σ x t => t.regs.rdi.toBitVec = x.m ∧ t.regs.rsi.toBitVec.toNat = x.rP ∧
-            FR σ.store x.R x.m x.M x.rP,
-          res := fun _ _ _ => True, need := nd,
-          xcells := fun x => ROCells x.R, xacc := fun x => ROAcc x.R,
-          out := fun _ v s rt rt' => RoomWith rt rt' s.regs.rax.toBitVec (fireBytes v)
-            (∃∗ fw : List (BitVec 64), ⌜FireAt v fw⌝ ∗ (s.regs.rax.toBitVec ↦₆₄* fw)) }
-    (fun x _ => @auxRuleFire RState T.I x.M x.rP)
-
 end Callees
 
 /-! ## The model of `ib_stream_pre` -/
@@ -227,17 +165,6 @@ end Callees
 section PreModel
 
 variable {σ : Type} [IndCtx σ]
-
-/-- **The test `recTyCheck` and `ruleAgree` both open with**: closed, at the level
-parameters `lps`, resolving. `w` is the place the unresolved-constant message names (the messages differ, the
-exits do not: `fail` keeps only the class). -/
-def streamPre (w : String) (fe : EnvV) (lps : List Handle) (s g : Handle) : AM σ Unit := do
-  unless ← streamClosed s g do
-    fail (.invalid "")
-  unless ← allLevelParamsDefined lps s do
-    fail (.invalid "")
-  unless ← constsResolveFFast fe s do
-    fail (← unresolvedConstsError w s)
 
 end PreModel
 
@@ -265,18 +192,6 @@ def PreArgs.regs (σ : RState) (x : PreArgs) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = x.L ∧ t.regs.rsi.toBitVec.toNat = x.s ∧ t.regs.rdx.toBitVec.toNat = x.g ∧
     LiveE σ.store x.s ∧ LiveE σ.store x.g ∧ LpsIn x.R x.L x.lps ∧ (σ.store.decNs x.lps).isSome
 
-/-- **`ib_stream_pre(rdi L, rsi s, rdx g)`**: `streamPre`. -/
-def streamPreIC (nd : Nat) : Contract (IArgs T PreArgs) :=
-  ibC T { regs := PreArgs.regs, res := resU, xcells := fun x => ROCells x.R, xacc := fun x => ROAcc x.R,
-          need := nd }
-    (fun x fe => @streamPre RState T.I x.w fe x.lps x.s x.g)
-
-/-- **`ib_rule_agree(rdi L, rsi s, rdx g)`**: M4b's `ruleAgree`. -/
-def ruleAgreeIC (nd : Nat) : Contract (IArgs T PreArgs) :=
-  ibC T { regs := PreArgs.regs, res := resU, xcells := fun x => ROCells x.R, xacc := fun x => ROAcc x.R,
-          need := nd }
-    (fun x fe => @ruleAgree RState T.I x.mode fe x.lps x.s x.g)
-
 /-- The ghost of `ib_rec_ty_check(rdi L, rsi n, rdx s, rcx g)`. -/
 structure RecTyArgs where
   R : RO
@@ -294,12 +209,6 @@ def RecTyArgs.regs (σ : RState) (x : RecTyArgs) (t : MachineData) : Prop :=
     t.regs.rcx.toBitVec.toNat = x.g ∧ LiveE σ.store x.s ∧ LiveE σ.store x.g ∧ LpsIn x.R x.L x.lps ∧
     (σ.store.decNs x.lps).isSome
 
-/-- **`ib_rec_ty_check(rdi L, rsi n, rdx s, rcx g)`**: M4b's `recTyCheck`. -/
-def recTyIC (nd : Nat) : Contract (IArgs T RecTyArgs) :=
-  ibC T { regs := RecTyArgs.regs, res := resU, xcells := fun x => ROCells x.R, xacc := fun x => ROAcc x.R,
-          need := nd }
-    (fun x fe => @recTyCheck RState T.I x.mode fe x.lps x.n x.s x.g)
-
 /-- The ghost of `ib_stream_rules_check(rdi OE, rsi RS)`. -/
 structure RulesArgs where
   R : RO
@@ -315,11 +224,6 @@ def RulesArgs.regs (σ : RState) (x : RulesArgs) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = x.oe ∧ t.regs.rsi.toBitVec = x.rs ∧ OeIn x.R x.oe x.g ∧ RsIn x.R x.rs x.rc ∧
     RcLive σ.store x.rc ∧ GLive σ.store x.g ∧ (σ.store.decNs x.g.1.levelParams).isSome
 
-def rulesCheckIC (nd : Nat) : Contract (IArgs T RulesArgs) :=
-  ibC T { regs := RulesArgs.regs, res := resU, xcells := fun x => ROCells x.R, xacc := fun x => ROAcc x.R,
-          need := nd }
-    (fun x fe => @streamRulesCheck RState T.I x.mode fe x.g.1.levelParams x.rc.rP x.rc.rules x.g.2.2)
-
 /-- The ghost of `ib_stream_nested_ok(rdi RS, rsi TMAJ)`. -/
 structure NestedArgs where
   R : RO
@@ -333,14 +237,6 @@ variable (FR : Store → RO → BitVec 64 → TargetMajor → Nat → Prop)
 def NestedArgs.regs (σ : RState) (x : NestedArgs) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = x.rs ∧ t.regs.rsi.toBitVec = x.m ∧ RsIn x.R x.rs x.rc ∧ TmIn x.R x.m x.M ∧
     FR σ.store x.R x.m x.M x.rc.rP ∧ RcLive σ.store x.rc
-
-/-- **`ib_stream_nested_ok(rdi RS, rsi TMAJ)`**: M4b's `generatedFire` then `streamNestedOk`. -/
-def nestedOkIC (nd : Nat) : Contract (IArgs T NestedArgs) :=
-  ibC T { regs := NestedArgs.regs FR, res := resB, xcells := fun x => ROCells x.R, xacc := fun x => ROAcc x.R,
-          need := nd }
-    (fun x _ => (do
-      let f ← @generatedFire RState T.I x.M x.rc.rP
-      @streamNestedOk RState T.I x.rc.cvR.type x.rc.mI x.rc.rP f : RM Bool))
 
 /-- The ghost of `ib_stream_recs_check(rdi SHAPE, rsi OUT)`. -/
 structure RecsArgs where
@@ -358,12 +254,6 @@ def RecsArgs.regs (σ : RState) (x : RecsArgs) (t : MachineData) : Prop :=
     ∀ j (hj : j < x.rcs.length) (hg : j < x.gs.length) (e : List (BitVec 64)),
       InRO x.R (x.o + BitVec.ofNat 64 (8 + 32 * j)) e → e.length = oeWordsS →
       FR σ.store x.R (oeTmaj e) x.gs[j].2.1 x.rcs[j].rP
-
-/-- **`ib_stream_recs_check(rdi SHAPE, rsi OUT)`**: M4b's `streamRecsCheck`. -/
-def recsCheckIC (nd : Nat) : Contract (IArgs T RecsArgs) :=
-  ibC T { regs := RecsArgs.regs FR, res := resU, xcells := fun x => ROCells x.R, xacc := fun x => ROAcc x.R,
-          need := nd }
-    (fun x fe => @streamRecsCheck RState T.I x.mode fe x.rcs x.gs)
 
 end Own
 

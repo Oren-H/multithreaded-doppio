@@ -7,6 +7,7 @@ import ConLecheX86.F2.Prove.F11.Nest.PosHole
 import ConLecheX86.F2.Prove.F11.Nest.PosHocc80
 import ConLecheX86.F2.Prove.F11.Nest.PosHlen
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.Nest.PosFileCodeText
 
 open Kraken.X64
 

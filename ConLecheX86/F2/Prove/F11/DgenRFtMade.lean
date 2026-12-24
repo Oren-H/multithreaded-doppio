@@ -74,13 +74,6 @@ open ConLecheX86.Prove.F9 (pointsToWords32RO)
 theorem SatImp.trans {A B C : SepProp} (h1 : SatImp A B) (h2 : SatImp B C) : SatImp A C :=
   fun m F hm => h2 m F (h1 m F hm)
 
-theorem SatImp.frame {A B : SepProp} (C : SepProp) (h : SatImp A B) : SatImp (A ∗ C) (B ∗ C) := by
-  intro m F hm
-  have h1 : m ⊨ A ∗ (C ∗ F) := by rw [← sepConj_assoc]; exact hm
-  have h2 := h m (C ∗ F) h1
-  rw [sepConj_assoc]
-  exact h2
-
 variable [XHost] (T : TierI)
 
 /-! ## formerTys's hole (`ft_hole`) -/
@@ -88,9 +81,6 @@ variable [XHost] (T : TierI)
 /-! ## The call [57]: formerTys lent -/
 
 /-! ## `MN` and `outN` -/
-
-/-- The ghost after [57]: slot 5 = MS' at `A`, the classes `v`. -/
-def gN (g : G T) (A : BitVec 64) (v : List TargetMajor) : G T := { g with w := g.w.set 5 A, ms2 := v }
 
 /-! ## The laws at `P0C T nd` -/
 

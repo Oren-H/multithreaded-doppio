@@ -1,11 +1,9 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.DefeqEntry
 import X86WP.Loop.Tactic
 import X86WP.Heap.Store
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
-import ConLecheX86.F2.Prove.F7.DefeqTie
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7eCode
 import ConLecheX86.F2.Prove.F7.KArm
@@ -115,10 +113,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqE.code k)
     have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
     have htop' : x.φ < 2 ^ 64 := by unfold fuelTop at hφt; omega
-    have hφ1 := Defeq.fuel_pos hf htop'
+    have hφ1 := Defeq.fuel_two hf htop'
     have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; omega
     have h16 : x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; omega
-    rw [memRegion_split_below (n := 8) h8, Defeq.fuel_sub1 hφ1 htop']
+    rw [memRegion_split_below (n := 8) h8, Defeq.fuel_sub1 (Nat.le_of_succ_le hφ1) htop']
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 8) (by omega)
     have hr8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -178,12 +176,5 @@ theorem defeq_e_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defe
   exact (cuts V K n x R ra t).runs_label
     (fun | .entry => r_entry V K hk hKE n hd x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem defeq_e_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.defeq k)
-    (hKE : ∀ fe n e d a b, (K fe n e).defeqE d a b = (K fe n true).defeq d a b)
-    (n : Nat) (hd : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) :
-    (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e") := by
-  obtain ⟨k', hk'⟩ := ConLecheX86.F2.Prove.F7.DefeqTie.at_defeqE hk
-  exact defeq_e_meets_code V K hk' hKE n hd
 
 end ConLecheX86.F2.Prove.F7.DefeqE

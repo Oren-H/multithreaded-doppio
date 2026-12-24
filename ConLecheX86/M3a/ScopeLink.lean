@@ -41,7 +41,7 @@ theorem looseBVarsBoundedS_spec {st : Store} (hwf : st.WF) :
     rw [looseBVarsBoundedS]
     split
     · rename_i hc; rw [lbb_cut hwf hd hc]
-    · obtain ⟨ty, hv, _, _⟩ := decodeE_fvar_inv hd
+    · obtain ⟨_, ty, -, hv, _, _⟩ := decodeE_fvar_inv hd
       simp only [hv, Expr.looseBVarsBounded]
   | sort u =>
     intro k h hd
@@ -121,101 +121,107 @@ theorem wscoped_cut {st : Store} (hwf : st.WF) {h : Handle} {E : Expr} {d : Nat}
   have : E.hasFvar = false := by rw [← hasFV_spec hwf hd]; simpa using hc
   exact (wscopedB_of_hasFvar_false E d this).symm
 
-/-- **`wscopedBW` is `Expr.wscopedB`** (and never gives up on a well-formed store). -/
-theorem wscopedBW_spec {st : Store} (hwf : st.WF) :
-    ∀ (E : Expr) (d : Nat) (h : Handle), st.decodeE h = some E →
-    wscopedBW st d h = some (E.wscopedB d) := by
+/-- **On a term that is well scoped at the depth the walk answers yes**, as con-leche's test does (and it never gives up on a well-formed store). At a depth of
+at most `2 ^ 29` such a term has open variables alone: a number below `2 ^ 29` is the variable's own, and a name is one that is open. -/
+theorem wscopedBW_true {st : Store} (hwf : st.WF) :
+    ∀ (E : Expr) (d : Nat) (h : Handle), d ≤ 2 ^ 29 → st.decodeE h = some E → Expr.WScoped d E →
+    wscopedBW st d h = some true := by
   intro E
   induction E with
   | bvar i =>
-    intro d h hd
+    intro d h hd29 hd hw
     rw [wscopedBW]
     split
-    · rename_i hc; rw [wscoped_cut hwf hd hc]
-    · simp only [decodeE_bvar_inv hd]; rw [Expr.wscopedB]
+    · rfl
+    · simp only [decodeE_bvar_inv hd]
   | fvar idx T iht =>
-    intro d h hd
+    intro d h hd29 hd hw
     rw [wscopedBW]
     split
-    · rename_i hc; rw [wscoped_cut hwf hd hc]
-    · obtain ⟨ty, hv, hlt, hty⟩ := decodeE_fvar_inv hd
+    · rfl
+    · obtain ⟨i, ty, hcode, hv, hlt, hty⟩ := decodeE_fvar_inv hd
       simp only [hv, dif_pos hlt]
-      rw [Expr.wscopedB]
-      by_cases hi : idx < d
-      · simp only [hi, if_true, iht idx ty hty, decide_true, Bool.true_and]
-      · simp only [hi, if_false, decide_false, Bool.false_and]
+      rw [Expr.WScoped] at hw
+      by_cases hn : 2 ^ 29 ≤ i
+      · rw [if_pos hn]
+      · have hi : i < 2 ^ 29 := Nat.lt_of_not_le hn
+        have he : idx = i := by
+          have h1 := hw.1
+          rw [hcode] at h1 ⊢
+          simp only [numIn, hi, if_true] at h1 ⊢
+          split at h1
+          · rename_i h0; rw [if_pos h0]
+          · omega
+        subst he
+        rw [if_neg hn, if_pos hw.1]
+        exact iht idx ty (Nat.le_of_lt hi) hty hw.2
   | sort u =>
-    intro d h hd
+    intro d h hd29 hd hw
     rw [wscopedBW]
     split
-    · rename_i hc; rw [wscoped_cut hwf hd hc]
+    · rfl
     · obtain ⟨uh, hv, _, _⟩ := decodeE_sort_inv hd
-      simp only [hv]; rw [Expr.wscopedB]
+      simp only [hv]
   | const n us =>
-    intro d h hd
+    intro d h hd29 hd hw
     rw [wscopedBW]
     split
-    · rename_i hc; rw [wscoped_cut hwf hd hc]
+    · rfl
     · obtain ⟨nh, ush, hv, _⟩ := decodeE_const_inv hd
-      simp only [hv]; rw [Expr.wscopedB]
+      simp only [hv]
   | lit l =>
-    intro d h hd
+    intro d h hd29 hd hw
     rw [wscopedBW]
     split
-    · rename_i hc; rw [wscoped_cut hwf hd hc]
+    · rfl
     · cases l with
-      | natVal v => simp only [decodeE_natLit_inv hd]; rw [Expr.wscopedB]
+      | natVal v => simp only [decodeE_natLit_inv hd]
       | strVal x =>
         obtain ⟨sh, hv, _, _⟩ := decodeE_strLit_inv hd
-        simp only [hv]; rw [Expr.wscopedB]
+        simp only [hv]
       | byteArrayVal x =>
         obtain ⟨sh, hv, -, -, -⟩ := decodeE_byteLit_inv hd
-        simp only [hv]; rw [Expr.wscopedB]
+        simp only [hv]
   | app F A ihf iha =>
-    intro d h hd
+    intro d h hd29 hd hw
     rw [wscopedBW]
     split
-    · rename_i hc; rw [wscoped_cut hwf hd hc]
+    · rfl
     · obtain ⟨f, a, hv, hlf, hla, hf, ha⟩ := decodeE_app_inv hd
-      simp only [hv, dif_pos hlf, dif_pos hla, ihf d f hf, iha d a ha, andO_some]
-      simp only [Expr.wscopedB, Bool.and_assoc]
+      rw [Expr.WScoped] at hw
+      simp only [hv, dif_pos hlf, dif_pos hla, ihf d f hd29 hf hw.1, iha d a hd29 ha hw.2, andO_some, Bool.and_self]
   | lam T B iht ihb =>
-    intro d h hd
+    intro d h hd29 hd hw
     rw [wscopedBW]
     split
-    · rename_i hc; rw [wscoped_cut hwf hd hc]
+    · rfl
     · obtain ⟨ty, b, hv, hlt, hlb, hty, hb⟩ := decodeE_lam_inv hd
-      simp only [hv, dif_pos hlt, dif_pos hlb, iht d ty hty, ihb d b hb, andO_some]
-      simp only [Expr.wscopedB, Bool.and_assoc]
+      rw [Expr.WScoped] at hw
+      simp only [hv, dif_pos hlt, dif_pos hlb, iht d ty hd29 hty hw.1, ihb d b hd29 hb hw.2, andO_some, Bool.and_self]
   | forallE T B iht ihb =>
-    intro d h hd
+    intro d h hd29 hd hw
     rw [wscopedBW]
     split
-    · rename_i hc; rw [wscoped_cut hwf hd hc]
+    · rfl
     · obtain ⟨ty, b, hv, hlt, hlb, hty, hb⟩ := decodeE_forallE_inv hd
-      simp only [hv, dif_pos hlt, dif_pos hlb, iht d ty hty, ihb d b hb, andO_some]
-      simp only [Expr.wscopedB, Bool.and_assoc]
+      rw [Expr.WScoped] at hw
+      simp only [hv, dif_pos hlt, dif_pos hlb, iht d ty hd29 hty hw.1, ihb d b hd29 hb hw.2, andO_some, Bool.and_self]
   | letE T V B iht ihv ihb =>
-    intro d h hd
+    intro d h hd29 hd hw
     rw [wscopedBW]
     split
-    · rename_i hc; rw [wscoped_cut hwf hd hc]
+    · rfl
     · obtain ⟨ty, x, b, hv, hlt, hlx, hlb, hty, hx, hb⟩ := decodeE_letE_inv hd
-      simp only [hv, dif_pos hlt, dif_pos hlx, dif_pos hlb, iht d ty hty, ihv d x hx,
-        ihb d b hb, andO_some]
-      simp only [Expr.wscopedB, Bool.and_assoc]
+      rw [Expr.WScoped] at hw
+      simp only [hv, dif_pos hlt, dif_pos hlx, dif_pos hlb, iht d ty hd29 hty hw.1, ihv d x hd29 hx hw.2.1,
+        ihb d b hd29 hb hw.2.2, andO_some, Bool.and_self]
   | proj sn i e ih =>
-    intro d h hd
+    intro d h hd29 hd hw
     rw [wscopedBW]
     split
-    · rename_i hc; rw [wscoped_cut hwf hd hc]
+    · rfl
     · obtain ⟨nh, eh, hv, _, hle, _, he⟩ := decodeE_proj_inv hd
-      simp only [hv, dif_pos hle, ih d eh he]
-      simp only [Expr.wscopedB, Bool.and_assoc]
-
-/-- **`wscopedBW` is con-leche's cached `Expr.wscopedBC`.** -/
-theorem wscopedBW_specC {st : Store} (hwf : st.WF) {d : Nat} {h : Handle} {E : Expr}
-    (hd : st.decodeE h = some E) : wscopedBW st d h = some (Expr.wscopedBC d E) := by
-  rw [Expr.wscopedBC_spec]; exact wscopedBW_spec hwf E d h hd
+      rw [Expr.WScoped] at hw
+      simp only [hv, dif_pos hle, ih d eh hd29 he hw]
 
 end ConLecheX86.Link

@@ -3,8 +3,6 @@ import ConLecheX86.F2.Prove.Env.Push
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.Prove.Env.InstallQuotLem
-import ConLecheX86.Prove.Env.InstallCv
-import ConLecheX86.Prove.Env.Push
 import ConLecheX86.Prove.Env.Lit
 
 open Kraken.X64

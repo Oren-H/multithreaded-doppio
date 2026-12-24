@@ -72,33 +72,6 @@ theorem stepXC_meets_withFront (l : Int64)
     (fun y t s => Entails.of_eq (by rw [sepConj_emp]; exact stepXC_post_eq I f y t s))
     (fun _ _ _ hr => hr) (fun _ _ _ _ he => he) h
 
-theorem flushC_pre_eq (F1 : ConLecheX86.Prove.F9.Flush.FlushI I)
-    (F2 : ConLecheX86.Prove.F9.Flush.FlushI (withFront I f))
-    (x : ConLecheX86.Prove.F9.Flush.LArgs (withFront I f)) (t : MachineData) :
-    (ConLecheX86.Prove.F9.Flush.flushC (withFront I f) F2).pre x t
-      = (ConLecheX86.Prove.F9.Flush.flushC I F1).pre (largsDown I f x) t := by
-  rfl
-
-/-- **C2 AT THE ABSTRACT INTERFACE**, in premise form: the two flush records are binders, and the three fields
-a flush contract reads agree. -/
-theorem flushC_meets_withFront (l : Int64)
-    (F1 : ConLecheX86.Prove.F9.Flush.FlushI I)
-    (F2 : ConLecheX86.Prove.F9.Flush.FlushI (withFront I f))
-    (hFl : F2.Fl = F1.Fl) (hbnd : F2.bnd = F1.bnd) (hTiled : F2.Tiled = F1.Tiled)
-    (h : (ConLecheX86.Prove.F9.Flush.flushC I F1).Meets 0 l) :
-    (ConLecheX86.Prove.F9.Flush.flushC (withFront I f) F2).Meets 0 l :=
-  ConLecheX86.Prove.F9.Decl.Tbl30.meets_map (largsDown I f) (fun _ _ => emp)
-    (fun y t => Entails.of_eq (by rw [sepConj_emp]; exact flushC_pre_eq I f F1 F2 y t))
-    (fun _ _ hy => by
-      simp only [ConLecheX86.Prove.F9.Flush.flushC, hTiled] at hy
-      exact hy)
-    (fun _ _ ha => ha)
-    (fun _ _ _ => Entails.of_eq (by
-      rw [sepConj_emp]
-      simp only [ConLecheX86.Prove.F9.Flush.flushC, hFl, hbnd, hTiled]
-      rfl))
-    (fun _ _ _ hr => hr) (fun _ _ _ _ he => he) h
-
 end Abstract
 
 section Tie

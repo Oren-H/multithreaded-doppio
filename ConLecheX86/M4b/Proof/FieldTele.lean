@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.Run
 public import ConLeche.Cached.ExprOpsC
 public import ConLeche.Verify.Cached.IndWalksC
@@ -80,11 +79,12 @@ theorem denoteEList_ext'_ft {st st' : Store} (hx : Store.Ext st st') :
         rw [decodeE_ext hx hb, denoteEList_ext'_ft hx hr]
         exact h
 
-theorem PStep.of_grows' {s : σ} {st' : Store} (hwf' : st'.WF)
+theorem PStep.of_grows' {s : σ} {st' : Store} (hok : StateOK s) (hwf' : st'.WF)
     (hg : Kept.Grows (IndCtx.store s) st') : PStep s (IndCtx.setStore s st') := by
   have e := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
+  refine ⟨⟨?_, ?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
   · rw [e]; exact hwf'
+  · rw [e]; exact hg.ext.ctx.trans hok.ctx
   · rw [e]; exact hg.ext
 
 theorem runStoreW_run' {α : Type} {f : Store → Option (α × Store)} {s s' : σ} {a : α}
@@ -125,8 +125,8 @@ theorem abstractRangeFast_run' {fuel : Nat} {s s' : σ} {e r : Handle} {E : Expr
     PStep s s' ∧ Store.decodeE (IndCtx.store s') r = some (E.abstractRange d k c) := by
   unfold abstractRangeFast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run' hrun
-  obtain ⟨hwf', hg, hr⟩ := absRangeW_spec hok.wf he hf
-  refine ⟨PStep.of_grows' hwf' hg, ?_⟩
+  obtain ⟨hwf', hg, hr⟩ := absRangeW_spec hok.ctx hok.wf he hf
+  refine ⟨PStep.of_grows' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 theorem instantiate1Fast_run' {fuel : Nat} {s s' : σ} {e v r : Handle} {E V : Expr} {d : Nat}
@@ -137,7 +137,7 @@ theorem instantiate1Fast_run' {fuel : Nat} {s s' : σ} {e v r : Handle} {E V : E
   unfold instantiate1Fast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run' hrun
   obtain ⟨hwf', hg, hr⟩ := inst1W_spec hok.wf he hv hf
-  refine ⟨PStep.of_grows' hwf' hg, ?_⟩
+  refine ⟨PStep.of_grows' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 theorem internForallEE_run' {s s' : σ} {ty b : Handle} {tyP bP : Expr} {h : Handle}
@@ -149,7 +149,7 @@ theorem internForallEE_run' {s s' : σ} {ty b : Handle} {tyP bP : Expr} {h : Han
   unfold internForallEE internE at hrun
   obtain ⟨st', hi, rfl⟩ := intern_run' hrun
   obtain ⟨hwf', hg, hd⟩ := grows_mkForallE hok.wf hty hb hi
-  refine ⟨PStep.of_grows' hwf' hg, ?_⟩
+  refine ⟨PStep.of_grows' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hd
 
 /-! ## The telescope readers -/

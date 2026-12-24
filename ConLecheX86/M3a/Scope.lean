@@ -43,7 +43,7 @@ def looseBVarsBoundedS (st : Store) (k : Nat) (h : Handle) : Option Bool :=
 termination_by h
 
 /-- **con-leche's `Expr.wscopedBC d` on a handle** (the scope test: every `fvar idx` met at cursor `d`
-has `idx < d`, and its annotation is scoped at `idx`). -/
+has `idx < d`, and its annotation is scoped at `idx`). A named variable (a number from `2 ^ 29` on) is taken as open: that it is, is known where the test is asked. -/
 def wscopedBW (st : Store) (d : Nat) (h : Handle) : Option Bool :=
   if !st.hasFV h then some true else
   match st.viewE? h with
@@ -52,7 +52,8 @@ def wscopedBW (st : Store) (d : Nat) (h : Handle) : Option Bool :=
     some true
   | some (.fvar idx ty) =>
     if ht : ty < h then
-      if idx < d then wscopedBW st idx ty else some false
+      if 2 ^ 29 ≤ idx then some true
+      else if idx < d then wscopedBW st idx ty else some false
     else none
   | some (.app f a) =>
     if hf : f < h then if ha : a < h then

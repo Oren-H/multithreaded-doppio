@@ -5,7 +5,6 @@ import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.M6.BiRunLink
 import ConLecheX86.M6.BiRunSplit
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Model2.Flush2
@@ -47,22 +46,23 @@ structure Geom (img img' : StoreImg2) : Prop where
   top : img.top ≤ img'.top
   tabs : img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg ∧ img'.tlam.base = img.tlam.base ∧
     img'.tlam.lg = img.tlam.lg ∧ img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg
+  keep : img'.fl = img.fl ∧ img'.old = img.old
 
-theorem Geom.refl (img : StoreImg2) : Geom img img := ⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩
+theorem Geom.refl (img : StoreImg2) : Geom img img := ⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
 theorem Geom.trans {a b c : StoreImg2} (h1 : Geom a b) (h2 : Geom b c) : Geom a c := by
-  obtain ⟨l1, t1, a1, a2, a3, a4, a5, a6⟩ := h1
-  obtain ⟨l2, t2, b1, b2, b3, b4, b5, b6⟩ := h2
-  exact ⟨l2.trans l1, Nat.le_trans t1 t2, b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5,
-    b6.trans a6⟩
+  obtain ⟨l1, t1, ⟨a1, a2, a3, a4, a5, a6⟩, k1, k2⟩ := h1
+  obtain ⟨l2, t2, ⟨b1, b2, b3, b4, b5, b6⟩, m1, m2⟩ := h2
+  exact ⟨l2.trans l1, Nat.le_trans t1 t2, ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5,
+    b6.trans a6⟩, m1.trans k1, m2.trans k2⟩
 
-theorem Geom.of_grow {img img' : StoreImg2} (h : Grow2 img img') : Geom img img' := ⟨h.len, h.top, h.tabs⟩
+theorem Geom.of_grow {img img' : StoreImg2} (h : Grow2 img img') : Geom img img' := ⟨h.len, h.top, h.tabs, h.keep⟩
 
 theorem Geom.set (img : StoreImg2) (i : Nat) (w : BitVec 32) : Geom img { img with us := img.us.set i w } :=
-  ⟨List.length_set .., Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨List.length_set .., Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
 theorem StoreAcc2.of_geom' [XHost] {B S : BitVec 64} {img img' : StoreImg2} (h : StoreAcc2 B S img) (hg : Geom img img') :
-    StoreAcc2 B S img' := h.of_geom hg.len hg.tabs
+    StoreAcc2 B S img' := h.of_geom hg.len hg.tabs hg.keep
 
 /-! ## The other tables and the makers -/
 
@@ -150,7 +150,7 @@ def ArgsOK {T : BiTabs} (x : Args T) : Prop :=
     FRel x.st x.fl0 x.g0.flags ∧ NameW2 x.st x.img.us (flagT x.fl0) ∧ ElW2 x.st x.img.us ∧ ConstW3 x.st x.img.us ∧
     (∀ h, x.st.declOf h = 0) ∧ (∀ p ∈ x.fl0, p.2 < 256) ∧
     (runG x.bs x.mws x.g0).isSome ∧ x.ws.length < 2 ^ 60 ∧ x.bs.length < 2 ^ 60 ∧
-    ConLecheX86.Model.Store.FrontPads2 x.st x.img.us
+    ConLecheX86.Model.Store.FrontPads2 x.st x.img.us ∧ x.st.ctx = [] ∧ x.img.fl = 0
 
 /-- The access facts of a call. -/
 def ArgsAcc {T : BiTabs} (x : Args T) (t : MachineData) : Prop :=

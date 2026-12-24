@@ -9,7 +9,7 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost MemRd)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt)
 open ConLecheX86.Prove.F9.IfaceWhole
 
 namespace ConLecheX86.Prove.F9.Arms.Whole
@@ -70,27 +70,5 @@ def armsWhole (O : Outer) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat
     obtain ⟨d, hd⟩ := Option.isSome_iff_exists.mp hd
     exact Option.isSome_iff_exists.mpr ⟨d, ConLecheX86.Link.Kept.decD_ext hg.1 hd⟩
   ns_grows hg hd := nsW_grows O hg hd
-
-/-- Its model IS the checker `theCheckerM3R` (by `rfl`). -/
-theorem armsWhole_P (O : Outer) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
-    (L : IfaceWholeLaws rd room cap preB) : (armsWhole O L).P = theCheckerM3R rd room cap preB := rfl
-
-/-- Its view is the boundary view (by `rfl`). -/
-theorem armsWhole_atDecl (O : Outer) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
-    (L : IfaceWholeLaws rd room cap preB) : AtDecl (armsWhole O L) := fun _ _ => rfl
-
-/-- **THE READ-ONLY TIER at the whole view**: the declaration level's tier of `armsWhole`
-(`W := DeclCells S d ∗ V`, `Acc := Acc ∧ DeclAcc`). -/
-def ccvWhole (O : Outer) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
-    (L : IfaceWholeLaws rd room cap preB) : CcvI :=
-  (armsWhole O L).toCcv (fvLift_of_atDecl _ (armsWhole_atDecl O L))
-
-theorem toIface_data (O : Outer) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
-    (L : IfaceWholeLaws rd room cap preB) :
-    (armsWhole O L).toIface.P = (ifaceWhole O L).P ∧ (armsWhole O L).toIface.G = (ifaceWhole O L).G :=
-  ⟨rfl, rfl⟩
-
-theorem armsWhole_toIface (O : Outer) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
-    (L : IfaceWholeLaws rd room cap preB) : (armsWhole O L).toIface = ifaceWhole O L := rfl
 
 end ConLecheX86.Prove.F9.Arms.Whole

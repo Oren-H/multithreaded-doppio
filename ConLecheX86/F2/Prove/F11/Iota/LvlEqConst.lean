@@ -72,17 +72,17 @@ theorem r_const [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLe
   obtain ⟨⟨hsp, hal, h12, h13, h14, h15, hdf, hkept, hS, hB, hlim, hge, hφn, hφt, hacc, harea, hN, hbx, hbp,
     hrep, hgeo, hext, hφ, hext_pk⟩, hab, hva, hvb, hF, hFx, hM⟩ := hpre
   have hacc' : KAcc V x.S x.B xc := hacc.of_geom hgeo
-  have hBw : WrOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hB]; exact hacc'.1.2.1
-  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := RdOK.of_wr hBw
-  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 1048576 := rfl; omega
+  have hBw : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hB]; exact hacc'.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBw
+  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 331776 := rfl; omega
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
   rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by bv_omega] at hsr hsw
   have hsN : s.regs.rsp.toBitVec.toNat + 24 = t.regs.rsp.toBitVec.toNat := by
     have := s.regs.rsp.toBitVec.isLt
-    have e : cStackSlack = 1048576 := rfl
+    have e : cStackSlack = 331776 := rfl
     rw [hsp] at hge ⊢; simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hge ⊢; omega
   have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h32 := StackArea.below (n := 32) harea (by have e : cStackSlack = 1048576 := rfl; omega)
+    have h32 := StackArea.below (n := 32) harea (by have e : cStackSlack = 331776 := rfl; omega)
     rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by bv_omega] at h32
     exact h32
   have hwf := hrep.1.wf
@@ -139,14 +139,14 @@ theorem r_const [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLe
     case hend =>
       intro ra' a' s' hg' hm'
       refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of V hg' h14 h15 hkept ?_))
-      repeat (first | exact hm' | replace hm' := any_absorb hm')
+      repeat (first | with_reducible exact hm' | replace hm' := any_absorb hm')
     case hregs =>
       simp only [ConLecheX86.Prove.Lvl.Equiv.sigEqL, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       exact ⟨hrdi, hrsi, show us < 2 ^ 32 by omega, show vs < 2 ^ 32 by omega, hdu, hdv⟩
     case hneed =>
       show _ ≤ _
       simp only [ConLecheX86.Prove.Lvl.Equiv.sigEqL]
-      have e : cStackSlack = 1048576 := rfl; omega
+      have e : cStackSlack = 331776 := rfl; omega
     case hret =>
       intro s1 r σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
       simp only [ConLecheX86.F2.Prove.F7.KAt, KnotWords, LimitCell, FuelCell, TowerCell, ConLecheX86.Prove.Lvl.Equiv.sigEqL, emp_sepConj]

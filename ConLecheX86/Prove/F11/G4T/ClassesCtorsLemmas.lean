@@ -33,26 +33,6 @@ theorem cc_toNat_add {a : BitVec 64} {n : Nat} (h : a.toNat + n < 2 ^ 64) :
 
 /-! ## The MS split at a class, `Cc.cells` opened -/
 
-/-- **An MS split at class `c`**: the TMAJs before it, `c`'s, the ones after (at any place predicate `Loc` of the CS
-entries' LPS words). -/
-theorem msRO_split {Loc : BitVec 64 → List Handle → Prop} :
-    ∀ (ms : List TargetMajor) (a : BitVec 64) (c : Nat) (M : TargetMajor), ms[c]? = some M →
-    msRO a ms Loc = msRO a (ms.take c) Loc ∗ (TmajRO (a + BitVec.ofNat 64 (64 * c)) M Loc ∗
-      msRO (a + BitVec.ofNat 64 (64 * (c + 1))) (ms.drop (c + 1)) Loc)
-  | [], _, _, _, h => by simp at h
-  | N :: ms, a, 0, M, h => by
-      simp only [List.getElem?_cons_zero, Option.some.injEq] at h
-      subst h
-      have e0 : a + BitVec.ofNat 64 (64 * 0) = a := by simp
-      have e1 : a + BitVec.ofNat 64 (64 * (0 + 1)) = a + 64#64 := by simp
-      rw [e0, e1]
-      simp only [List.take_zero, List.drop_succ_cons, List.drop_zero, msRO, emp_sepConj]
-  | N :: ms, a, c + 1, M, h => by
-      simp only [List.getElem?_cons_succ] at h
-      rw [List.take_succ_cons, List.drop_succ_cons]
-      simp only [msRO]
-      rw [msRO_split ms (a + 64#64) c M h, cc_addr64, cc_addr64, sepConj_assoc]
-
 /-- **An MS split at class `c`**, each class's LPS lists placed by `LocOf E` (`msROc`). -/
 theorem msROc_split {E : ConLecheX86.Prove.Env.EnvImg} :
     ∀ (ms : List TargetMajor) (a : BitVec 64) (c : Nat) (M : TargetMajor), ms[c]? = some M →

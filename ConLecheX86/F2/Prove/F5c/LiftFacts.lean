@@ -2,11 +2,6 @@ import ConLecheX86.Compose.LinkF8.Ct
 import ConLecheX86.F2.Prove.F5c.CtAtC
 import ConLecheX86.F2.Prove.F5c.ConstAtC
 import ConLecheX86.F2.Prove.Env.Push
-import ConLecheX86.Prove.Store.GenMk
-import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
-import X86WP.Loop.Tactic
-import ConLecheX86.Prove.Store.GenVarLemmas
 import ConLecheX86.M3a.LevelInstLink
 import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.Env.Base
@@ -25,9 +20,7 @@ import ConLecheX86.F2.Prove.Kept.CtGet
 import ConLecheX86.F2.Prove.Kept.CtPut
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenLemmas
@@ -43,6 +36,7 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Prove.F5c.LiftFacts
 import ConLecheX86.F2.Store.BehindKeep
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 
@@ -56,9 +50,7 @@ open ConLecheX86.F2.Prove.Kept.Fresh (FreshWords FreshW NameOK)
 
 namespace ConLecheX86.F2.Prove.F5c.Lift.Facts
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F5c ConLecheX86.Prove.F5c.Lift
-open ConLecheX86.Prove.F5c.Lift.Facts (entry_of_node words_e words_l words_n words_const BvarOK.res
-  NamesOK.res XRel.congr PairRel.congr SideRel.congr ext_res freshFor_shape ctPutS_shape cvPutS_shape ctPutS_live
-  cvPutS_live constTyAtFH_hit constValAtFH_hit levels_decode viewE_of_decodeE node?_res nodes_res declOf_res)
+open ConLecheX86.Prove.F5c.Lift.Facts (entry_of_node words_e words_n BvarOK.res NamesOK.res XRel.congr PairRel.congr SideRel.congr ext_res freshFor_shape ctPutS_live cvPutS_live constTyAtFH_hit constValAtFH_hit levels_decode viewE_of_decodeE)
 
 /-! ## Spans -/
 
@@ -217,7 +209,7 @@ theorem StoreImgOK2.put3 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
   refine ⟨hwf, ⟨?_, ?_, ?_, fun (h : Nat) ent hent => ?_,
     fun g eg hg => fvr_frame hwf.toWF hoff hg (hok.arena.fvr g eg hg)⟩, hok.top, hok.limit, hok.tapp, hok.tlam,
     hok.tpi, hok.behind.write_in hwf (by rw [ConLecheX86.F2.Prove.Kept.CtPut.put3_def, List.length_set])
-      ⟨k, ek, hek, by simp only [Handle] at *; omega, by simp only [Handle] at *; omega⟩ hother⟩
+      ⟨k, ek, hek, by simp only [Handle] at *; omega, by simp only [Handle] at *; omega⟩ hother, hok.floor, hok.tie⟩
   · rw [ConLecheX86.F2.Prove.Kept.CtPut.put3_def, List.length_set]; exact hok.arena.len
   · rw [hother 0 (by omega)]; exact hok.arena.unit0
   · rw [hother 1 (by omega)]; exact hok.arena.unit1
@@ -247,8 +239,8 @@ theorem StoreImgOK2.put3 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
 /-! ## The other tables of the store -/
 
 theorem GenOKx.res {st : Store} {g : GenImg} (hg : GenOKx st g) (r : HSet) : GenOKx { st with res := r } g :=
-  ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt, hg.sound, hg.complete, hg.lg_ge3, hg.al8,
-    hg.nowrap⟩
+  ⟨hg.lg_pos, hg.lg_le31, hg.len, hg.count, hg.limit, hg.limit_lt, hg.sound, hg.complete, hg.lg_ge3, hg.al8,
+    hg.nowrap, hg.flg_ge3, hg.flg_le⟩
 
 /-- **The payload units after a step** (the R set changed; header bits 10 cleared; units 6, 7 of the const node
 `k`). -/
@@ -347,7 +339,8 @@ theorem sideView_congr {st st' : Store} {m m' : Handle → Option Handle} {t : S
 theorem T12Rel.step {L2 : Lim2} {s s' : RState} {us us' : List (BitVec 32)} {t1m t2m : SideImg} {k : Nat}
     (hr : ConLecheX86.F2.Prove.Kept.T12Rel L2 s us t1m t2m) (hs : WStep s.store k us us') (h1 : s'.t1 = s.t1)
     (h2 : s'.t2 = s.t2) (hc1 : s'.cnt1 = s.cnt1) (hc2 : s'.cnt2 = s.cnt2)
-    (hn : ∀ h, s'.store.node? h = s.store.node? h) : ConLecheX86.F2.Prove.Kept.T12Rel L2 s' us' t1m t2m := by
+    (hn : ∀ h, s'.store.node? h = s.store.node? h) (ho : s'.opened = s.opened := by first | rfl | assumption) :
+    ConLecheX86.F2.Prove.Kept.T12Rel L2 s' us' t1m t2m := by
   have hE : ∀ h, IsE s'.store h ↔ IsE s.store h := fun h => by simp only [IsE_def, hn]
   have hsm : ∀ h, s'.store.smallAt h = s.store.smallAt h := fun h => by simp only [Store.smallAt, hn]
   have hw : ∀ h i, IsE s.store h → s.store.smallAt h = false → (i = 4 ∨ i = 5) →
@@ -358,15 +351,17 @@ theorem T12Rel.step {L2 : Lim2} {s s' : RState} {us us' : List (BitVec 32)} {t1m
       have := hsf; simp only [Store.smallAt, hv] at this; exact this
     have := units_e hsv
     exact hs.u32 hv (by omega) (by omega) (Or.inr (by omega))
-  refine ⟨fun h he hs1 => ?_, fun h he hs1 => ?_, sideView_congr hr.side1 hn (fun h => by rw [h1]),
+  refine ⟨fun h he hs1 => ?_, fun h he hs1 => ?_,
+    ConLecheX86.F2.Prove.Kept.pl_congr hr.pl ho fun v hv => ⟨(ConLecheX86.F2.Prove.Kept.isFv_congr (hn v)).trans hv,
+      hw v 5 (ConLecheX86.F2.Prove.Kept.isE_of_isFv hv).1 (ConLecheX86.F2.Prove.Kept.isE_of_isFv hv).2 (Or.inr rfl)⟩, sideView_congr hr.side1 hn (fun h => by rw [h1]),
     sideView_congr hr.side2 hn (fun h => by rw [h2]), by rw [hc1]; exact hr.cnt1, by rw [hc2]; exact hr.cnt2,
-    hr.lim1, hr.lim2, fun h hh => ?_, fun h hh => ?_⟩
+    hr.lim1, hr.lim2, fun h hh => ?_, fun h hh => ?_, hr.t1ok, hr.sh2⟩
   · have he' := (hE h).mp he
     rw [hsm] at hs1
     rw [h1, hw h 4 he' hs1 (Or.inl rfl)]; exact hr.t1 h he' hs1
   · have he' := (hE h).mp he
     rw [hsm] at hs1
-    rw [h2, hw h 5 he' hs1 (Or.inr rfl)]; exact hr.t2 h he' hs1
+    rw [h2, ConLecheX86.F2.Prove.Kept.w2hi_congr (hn h) (fun _ => hw h 5 he' hs1 (Or.inr rfl))]; exact hr.t2 h he' hs1
   · rw [h1] at hh; exact (hE h).mpr (hr.t1dom h hh)
   · rw [h2] at hh; exact (hE h).mpr (hr.t2dom h hh)
 
@@ -398,24 +393,26 @@ theorem keptOKW_put {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {kp kp' : Con
     (hl : kp'.l = kp.l := by first | rfl | assumption) (hlbB : kp'.lbvB = kp.lbvB := by first | rfl | assumption)
     (hlbv : kp'.lbv = kp.lbv := by first | rfl | assumption)
     (hwb : kp'.wb = kp.wb := by first | rfl | assumption)
-    (ht1 : kp'.t1m = kp.t1m := by first | rfl | assumption) (ht2 : kp'.t2m = kp.t2m := by first | rfl | assumption) :
+    (ht1 : kp'.t1m = kp.t1m := by first | rfl | assumption) (ht2 : kp'.t2m = kp.t2m := by first | rfl | assumption)
+    (hhm : kp'.mem.fr.home = kp.mem.fr.home := by first | rfl | assumption) :
     ConLecheX86.F2.Prove.View.KeptOKW L2 fe img' kp' { σ with store := { σ.store with res := r }, constTy := m } := by
-  refine ⟨⟨?_, ?_, ?_⟩, h89, ?_, ?_, ?_, hk.inst, hwl, hst, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨⟨?_, ?_, ?_⟩, h89, ?_, ?_, ?_, hk.inst, hwl, hst, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [ht1, ht2]; exact T12Rel.step hk.krel.t12 hs rfl rfl rfl rfl (fun _ => rfl)
   · rw [hx]; exact XRel.congr hk.krel.x rfl rfl
-  · rw [hp]; exact PairRel.congr hk.krel.pair rfl rfl
+  · rw [hp, hhm]; exact ConLecheX86.Prove.Kept.PairRel.congr hk.krel.pair rfl rfl rfl
   · exact T11Rel.step hk.t11 hs rfl rfl (fun _ => rfl)
   · rw [hr, hq]; exact SideRel.congr hk.side rfl rfl rfl
   · rw [hq]; exact hk.leqvVals
   · rw [hl]; exact LocRel.of_eq hk.lrel rfl rfl rfl
   · rw [hl]; exact hk.lbound
+  · rw [hhm]; exact hk.hbound
   · rw [hlbv]; exact hk.lbvLen
   · rw [hlbB]; exact hk.lbvFit
   · show (ConLecheX86.F2.Prove.View.KeptW.lbvI kp').OK { σ.store with res := r }
     rw [show ConLecheX86.F2.Prove.View.KeptW.lbvI kp' = ConLecheX86.F2.Prove.View.KeptW.lbvI kp by
       simp only [ConLecheX86.F2.Prove.View.KeptW.lbvI, hlbB, hlbv]]
     exact ConLecheX86.F2.Prove.View.lbvOK_ext hk.lbvOK hwf
-      (⟨fun _ _ h => h, Nat.le_refl _, rfl⟩ : σ.store.Ext { σ.store with res := r })
+      (⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩ : σ.store.Ext { σ.store with res := r })
   · rw [hx, hp, hr, hq, hl, hlbB, hwb, ht1, ht2]; exact hk.geom
 
 /-- **The kept part's other invariants after a step** (`View.KeptMore`, the second half of `keptOKW`): the memos
@@ -426,15 +423,19 @@ theorem keptMore_step {fe : EnvV} {kp kp' : ConLecheX86.F2.Prove.View.KeptW} {σ
     (hm : ∀ e, σ'.memos e = σ.memos e) (hx : σ.store.Ext σ'.store) (hwb : kp'.wb = kp.wb)
     (hlimb : kp'.lsp = kp.lsp ∧ kp'.bt = kp.bt ∧ kp'.bf = kp.bf)
     (hls : σ'.lsimp = σ.lsimp) (hrb : σ'.ruleBody = σ.ruleBody) (hmx : σ'.maxNatSize = σ.maxNatSize)
-    (h89 : ∀ h v, (σ'.constTy.get? h = some v ∨ σ'.constVal.get? h = some v) →
-      (σ.constTy.get? h = some v ∨ σ.constVal.get? h = some v) ∨ ConLecheX86.Prove.F7.LiveE σ'.store v)
+    (h89 : ∀ h v, ((σ'.constTy.get? h = some v ∧ v ≠ 1) ∨ σ'.constVal.get? h = some v) →
+      ((σ.constTy.get? h = some v ∧ v ≠ 1) ∨ σ.constVal.get? h = some v) ∨ ConLecheX86.Prove.F7.LiveE σ'.store v)
     (hlr : kp'.lr = kp.lr)
     (hfl : σ'.store.decl = σ.store.decl ∧ σ'.store.natRes = σ.store.natRes ∧ σ'.store.strRes = σ.store.strRes)
     (hR : ConLecheX86.Prove.View.RBase σ'.store fe) (hwf : σ.store.WF)
     (hmm : kp'.mem = kp.mem := by first | rfl | assumption)
-    (hloc : σ'.loc = σ.loc := by first | rfl | assumption) (hhm : σ'.hm = σ.hm := by first | rfl | assumption) :
+    (hloc : σ'.loc = σ.loc := by first | rfl | assumption) (hhm : σ'.hm = σ.hm := by first | rfl | assumption)
+    (hcx : ConLecheX86.F2.Prove.Kept.MemoTable.CtxSame σ σ' := by first | exact ⟨rfl, rfl, rfl⟩ | assumption) :
     ConLecheX86.F2.Prove.View.KeptMore fe kp' σ' where
-  live e sl key v h := ConLecheX86.Prove.F7.LiveE.ext hx (hk.live e sl key v (by rw [← hm e]; exact h))
+  live := ⟨fun e sl key v h => ConLecheX86.Prove.F7.LiveE.ext hx (hk.live.1 e sl key v (by rw [← hm e]; exact h)),
+    hk.live.2.mono (fun p q h => by
+      have e : (σ'.memos false).want.get? p = (σ.memos false).want.get? p := by rw [hm false]
+      exact e.symm.trans h) hx⟩
   wfit := by rw [hwb]; exact hk.wfit
   lsBack u v h := by
     rw [hls] at h
@@ -459,12 +460,12 @@ theorem keptMore_step {fe : EnvV} {kp kp' : ConLecheX86.F2.Prove.View.KeptW} {σ
   mem := by
     rw [hmm]
     have hm := hk.mem.ext hwf hx hfl.1
-    exact ⟨hm.1, ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.lsUp hm.2 (fun u v h => by rw [hls]; exact h) hhm⟩
+    exact ⟨hm.1, ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.lsUp hm.2 (fun u v h => by rw [hls]; exact h) hhm hcx⟩
 
 /-! ## The model's runs -/
 
 theorem constTyAtFH_miss {fe : EnvV} {k n us : Handle} {σ : RState} {c : CInfoH} {usL : List Handle} {r : Handle}
-    {st1 : Store} {s1 : RState} (h0 : σ.constTy.get? k = none) (hv : σ.store.viewE? k = some (.const n us))
+    {st1 : Store} {s1 : RState} (h0 : ∀ v, σ.constTy.get? k = some v → v ≤ 1) (hv : σ.store.viewE? k = some (.const n us))
     (hf : fe.findV σ.store n = some c) (hl : σ.store.viewLs? us = some usL)
     (hrun : instLPWTF2 memoAlways σ.store c.cv.lps usL c.cv.type = some (r, st1))
     (hfr : ({ σ with store := st1 } : RState).freshFor fe k = some s1) :
@@ -475,8 +476,8 @@ theorem constTyAtFH_miss {fe : EnvV} {k n us : Handle} {σ : RState} {c : CInfoH
       set, StateT.set, MonadStateOf.set]
   have hp := ConLecheX86.Compose.LinkF8.putConstTyF_run fe k r { σ with store := st1 }
   rw [hfr] at hp
-  simp only [constTyAtFH, probeConstTy, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, pure,
-    StateT.pure, Except.bind, Except.pure, h0]
+  simp only [constTyAtFH, probeConstTyAt, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, pure,
+    StateT.pure, Except.bind, Except.pure, ConLecheX86.Prove.F5c.Lift.Facts.constTy_filter_none h0]
   rw [hc]
   simp only []
   rw [hp]

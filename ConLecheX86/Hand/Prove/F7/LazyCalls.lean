@@ -30,7 +30,7 @@ theorem r_raCall {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
     hext, hφx, hext_pk, hla, hlb, hφm⟩, hfull, hslw⟩ := hpre
   have hS' : s.regs.r14.toBitVec = x.S := by rw [h14]; exact hS
   have hB' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hA2 := harea.2.1
   have hst : s.regs.rsp.toBitVec.toNat + 104 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 104) % 2 ^ 64 := by
@@ -69,7 +69,7 @@ theorem r_raCall {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
   case hend =>
     intro ra' a' s' hg' hm'
     refine Runs.done (Or.inl (lazyLC.out_end_of V K UW hg' h14 h15 hkept ?_))
-    repeat (first | exact hm' | replace hm' := any_absorb hm')
+    repeat (first | with_reducible exact hm' | replace hm' := any_absorb hm')
   case hret =>
     intro s2 o2 σ2 x2 φ2 hq2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
     dsimp only at hq2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
@@ -106,7 +106,7 @@ theorem r_raCall {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
       case hend =>
         intro ra' a' s' hg' hm'
         refine Runs.done (Or.inl (lazyLC.out_end_of V K UW hg' h14 h15 hkept ?_))
-        repeat (first | exact hm' | replace hm' := any_absorb hm')
+        repeat (first | with_reducible exact hm' | replace hm' := any_absorb hm')
       case hret =>
         intro s3 v3 σ3 x3 φ3 hq3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
         dsimp only at hq3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
@@ -145,7 +145,7 @@ theorem r_rbCall {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
     hext, hφx, hext_pk, hla, hlb, hφm⟩, hfull, hslw⟩ := hpre
   have hS' : s.regs.r14.toBitVec = x.S := by rw [h14]; exact hS
   have hB' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hA2 := harea.2.1
   have hst : s.regs.rsp.toBitVec.toNat + 104 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 104) % 2 ^ 64 := by
@@ -184,7 +184,7 @@ theorem r_rbCall {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
   case hend =>
     intro ra' a' s' hg' hm'
     refine Runs.done (Or.inl (lazyLC.out_end_of V K UW hg' h14 h15 hkept ?_))
-    repeat (first | exact hm' | replace hm' := any_absorb hm')
+    repeat (first | with_reducible exact hm' | replace hm' := any_absorb hm')
   case hret =>
     intro s2 o2 σ2 x2 φ2 hq2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
     dsimp only at hq2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
@@ -221,7 +221,7 @@ theorem r_rbCall {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
       case hend =>
         intro ra' a' s' hg' hm'
         refine Runs.done (Or.inl (lazyLC.out_end_of V K UW hg' h14 h15 hkept ?_))
-        repeat (first | exact hm' | replace hm' := any_absorb hm')
+        repeat (first | with_reducible exact hm' | replace hm' := any_absorb hm')
       case hret =>
         intro s3 v3 σ3 x3 φ3 hq3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
         dsimp only at hq3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk

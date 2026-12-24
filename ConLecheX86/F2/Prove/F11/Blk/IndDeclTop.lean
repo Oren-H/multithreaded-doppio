@@ -47,7 +47,6 @@ import ConLecheX86.F2.Prove.F11.Blk.ReadBlockC2
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockCode2
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockCuts2
 import ConLecheX86.F2.Prove.F11.DgenSpec
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockModel
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.F2.Prove.F11.Drv.ConsRecsBareCode
@@ -99,8 +98,6 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F9.ArmsBase2
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.F2.Prove.F9.ArmsRead
-import ConLecheX86.F2.Prove.F9.LpsEq
-import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView

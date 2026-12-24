@@ -3,13 +3,11 @@ import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -140,7 +138,6 @@ open ConLecheX86.Compose.Bridge (withArea)
 open ConLecheX86.F2.Compose.FrPost.FrameJ5 (FrFJ5)
 open ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5 (xgJ5)
 open ConLecheX86.F2.Compose.ValueM (MapAt mapAtOf)
-open ConLecheX86.F2.Compose.Value (prelude3)
 
 namespace ConLecheX86.F2.Compose.FrPost.FrSideTJ5MImc
 open_if_ns ConLecheX86.Compose.FrPost.FrSideTJ5MImc

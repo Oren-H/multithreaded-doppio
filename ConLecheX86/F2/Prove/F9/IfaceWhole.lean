@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Store.StretchW2
 import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.M3RU5
 import X86WP.Heap.Extra
@@ -77,7 +78,7 @@ def topW (_S _B : BitVec 64) (g : DG O) : BitVec 64 := g.w.env.eb + BitVec.ofNat
 
 def PureW (S B : BitVec 64) (σ : St L2) (g : DG O) : Prop :=
   WholeRep L2 (fvW σ) g.w σ.rs ∧ (ConLecheX86.Prove.F9.IfaceWhole.AccW S B → WholeAcc S B g.w) ∧ g.phi ≤ ConLecheX86.Prove.F7.fuelTop ∧
-    8192 + 4 * g.w.hs.length ≤ W_END ∧ ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen
+    8192 + 4 * g.w.hs.length ≤ W_END ∧ ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen ∧ σ.rs.store.ctx = []
 
 def RestW (S B : BitVec 64) (σ : St L2) (g : DG O) : SepProp :=
   ConLecheX86.Prove.F7.KnotWords S g.lim g.phi false ∗ O.cells S B σ g.o ∗ ⌜PureW O S B σ g⌝
@@ -117,7 +118,7 @@ def RecHandlesW (σ : St L2) : DeclH → Prop
   | .indDecl .. => True
 
 /-- **A record is live** (the front's `RecOk`): it decodes on the state's store, and its handles are live by kind. -/
-def RecLiveW (σ : St L2) (r : DeclH) : Prop := (σ.rs.store.decD r).isSome ∧ RecHandlesW σ r
+def RecLiveW (σ : St L2) (r : DeclH) : Prop := (σ.rs.store.decD r).isSome ∧ RecHandlesW σ r ∧ σ.rs.store.ctx = []
 
 def NewAtW (g g' : DG O) : Prop :=
   (g'.w.env.off[g.w.env.off.length]?).getD g'.w.env.et = g.w.env.et
@@ -132,15 +133,15 @@ def FireNewW (g : DG O) (σ' : St L2) (g' : DG O) : Prop :=
 resize in a run, and `cap_zero_words`' premises on them (`ZeroOK`: the size floor, the alignment, no
 wrap) read only these, since a hot table's slot count is `2 ^ lg`. -/
 def HotGeomW (img img' : StoreImg2) : Prop :=
-  img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg ∧ img'.tlam.base = img.tlam.base ∧
-    img'.tlam.lg = img.tlam.lg ∧ img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg
+  (img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg ∧ img'.tlam.base = img.tlam.base ∧
+    img'.tlam.lg = img.tlam.lg ∧ img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg) ∧ img'.fl = img.fl ∧ img'.old = img.old
 
-theorem hotGeomW_refl (img : StoreImg2) : HotGeomW img img := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+theorem hotGeomW_refl (img : StoreImg2) : HotGeomW img img := ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
 theorem hotGeomW_trans {a b c : StoreImg2} (h1 : HotGeomW a b) (h2 : HotGeomW b c) : HotGeomW a c := by
-  obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h1
-  obtain ⟨b1, b2, b3, b4, b5, b6⟩ := h2
-  exact ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩
+  obtain ⟨⟨a1, a2, a3, a4, a5, a6⟩, a7, a8⟩ := h1
+  obtain ⟨⟨b1, b2, b3, b4, b5, b6⟩, b7, b8⟩ := h2
+  exact ⟨⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩, b7.trans a7, b8.trans a8⟩
 
 def GrowsW (σ : St L2) (g : DG O) (σ' : St L2) (g' : DG O) : Prop :=
   σ.rs.store.Ext σ'.rs.store ∧ σ.env.consts.toList <+: σ'.env.consts.toList ∧ σ'.wk = σ.wk ∧
@@ -151,13 +152,79 @@ def GrowsW (σ : St L2) (g : DG O) (σ' : St L2) (g' : DG O) : Prop :=
     O.grows σ g.o σ' g'.o ∧ HotGeomW g.w.img g'.w.img ∧ FireNewW O g σ' g' ∧
     ConLecheX86.F2.Prove.F7.KPadsKept σ.rs.store σ'.rs.store g.w.img g'.w.img
 
+/-- **The arena is laid out up to a declaration's later root**: from its first node to the later of the type and the value of a definition, a
+theorem or an opaque constant the nodes lie end to end (`Stretch`). The pass over a declaration's nodes walks a part of this way. -/
+def StretchW (σ : St L2) (g : DG O) : DeclH → Prop
+  | .defnDecl cv v _ => σ.rs.store.Stretch g.w.img.us 2 (max cv.type v)
+  | .thmDecl cv v => σ.rs.store.Stretch g.w.img.us 2 (max cv.type v)
+  | .opaqueDecl cv v => σ.rs.store.Stretch g.w.img.us 2 (max cv.type v)
+  | _ => True
+
+/-- A grown layout keeps the stretch. -/
+theorem StretchW.grows {σ σ' : St L2} {g g' : DG O} (hg : GrowsW O σ g σ' g') : ∀ {r : DeclH}, StretchW O σ g r → StretchW O σ' g' r := by
+  obtain ⟨hx, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hk⟩ := hg
+  intro r h
+  cases r with
+  | defnDecl cv v hint => exact ConLecheX86.Model.Store.Stretch.grow hx hk h
+  | thmDecl cv v => exact ConLecheX86.Model.Store.Stretch.grow hx hk h
+  | opaqueDecl cv v => exact ConLecheX86.Model.Store.Stretch.grow hx hk h
+  | _ => trivial
+
+/-- Other units from the top on keep it. -/
+theorem StretchW.units {σ : St L2} {g g' : DG O} (hu : ∀ u, u < σ.rs.store.top → g'.w.img.us.getD u 0 = g.w.img.us.getD u 0) :
+    ∀ {r : DeclH}, StretchW O σ g r → StretchW O σ g' r := by
+  intro r h
+  cases r with
+  | defnDecl cv v hint => exact ConLecheX86.Model.Store.Stretch.grow (Store.Ext.refl _) (fun u h _ => hu u h) h
+  | thmDecl cv v => exact ConLecheX86.Model.Store.Stretch.grow (Store.Ext.refl _) (fun u h _ => hu u h) h
+  | opaqueDecl cv v => exact ConLecheX86.Model.Store.Stretch.grow (Store.Ext.refl _) (fun u h _ => hu u h) h
+  | _ => trivial
+
+theorem max_root {σ : St L2} {t v : Handle} (ht : LiveE σ t) (hv : LiveE σ v) : (∃ e : Entry, σ.rs.store.nodes[max t v]? = some e) ∧ (max t v = t ∨ max t v = v) := by
+  have h : ∀ x, LiveE σ x → ∃ e : Entry, σ.rs.store.nodes[x]? = some e := fun x hx => by
+    obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hx.1.1
+    obtain ⟨e, he, -⟩ := ConLecheX86.Model.Store.nodes_of_node? hv
+    exact ⟨e, he⟩
+  rcases Nat.le_total t v with hl | hl
+  · rw [Nat.max_eq_right hl]; exact ⟨h v hv, .inr rfl⟩
+  · rw [Nat.max_eq_left hl]; exact ⟨h t ht, .inl rfl⟩
+
+theorem stretchW_all {σ : St L2} {g : DG O} {r : DeclH} (hr : RecHandlesW σ r) (hs : ∀ b (e : Entry), σ.rs.store.nodes[b]? = some e → σ.rs.store.Stretch g.w.img.us 2 b) :
+    StretchW O σ g r := by
+  cases r with
+  | defnDecl cv v hint => obtain ⟨⟨e, he⟩, -⟩ := max_root hr.1.2 hr.2; exact hs _ e he
+  | thmDecl cv v => obtain ⟨⟨e, he⟩, -⟩ := max_root hr.1.2 hr.2; exact hs _ e he
+  | opaqueDecl cv v => obtain ⟨⟨e, he⟩, -⟩ := max_root hr.1.2 hr.2; exact hs _ e he
+  | _ => trivial
+
+/-- **A record is live in a layout**: it is live in the state, and the arena is laid out up to its later root. -/
+def LiveGW (σ : St L2) (g : DG O) (r : DeclH) : Prop := (σ.rs.store.decD r).isSome ∧ RecHandlesW σ r ∧ σ.rs.store.ctx = [] ∧ StretchW O σ g r
+
+theorem LiveGW.rec {σ : St L2} {g : DG O} {r : DeclH} (h : LiveGW O σ g r) : RecLiveW σ r := ⟨h.1, h.2.1, h.2.2.1⟩
+
+theorem RecLiveW.withStretch {σ : St L2} {g : DG O} {r : DeclH} (h : RecLiveW σ r) (hs : StretchW O σ g r) : LiveGW O σ g r := ⟨h.1, h.2.1, h.2.2, hs⟩
+
+/-- **The cursor's fact**: it is the arena's first unit of nodes or a node, and the arena is laid out up to it. -/
+def CurW (σ : St L2) (g : DG O) : Prop := σ.cur < 2 ^ 32 ∧ (σ.cur = 2 ∨ ∃ e, σ.rs.store.nodes[σ.cur]? = some e) ∧ σ.rs.store.Stretch g.w.img.us 2 σ.cur
+
+/-- It holds at the start. -/
+theorem CurW.start {σ : St L2} (h : σ.cur = 2) (g : DG O) : CurW O σ g := ⟨by rw [h]; decide, .inl h, by rw [h]; exact .refl 2⟩
+
+/-- A grown layout keeps it where the cursor stays. -/
+theorem CurW.grows {σ σ' : St L2} {g g' : DG O} (h : CurW O σ g) (hg : GrowsW O σ g σ' g') (he : σ'.cur = σ.cur) : CurW O σ' g' := by
+  obtain ⟨hx, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hk⟩ := hg
+  obtain ⟨h1, h2, h3⟩ := h
+  unfold CurW
+  rw [he]
+  exact ⟨h1, h2.imp id (fun ⟨e, h⟩ => ⟨e, hx.nodes _ _ h⟩), ConLecheX86.Model.Store.Stretch.grow hx hk h3⟩
+
 /-- **A declaration step keeps `TabsZeroOK`** (`PureW`'s last conjunct): `GrowsW`'s sixteenth conjunct keeps the hot
 tables' base and `lg`, its ninth (`wTGeom`) T_GEN's. -/
 theorem tabsZeroOK_growsW {σ σ' : St L2} {g g' : DG O} (hg : GrowsW O σ g σ' g')
     (h : ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen) :
     ConLecheX86.Prove.Store.TabsZeroOK2 g'.w.img g'.w.tv.gen := by
   obtain ⟨-, -, -, -, -, -, -, -, ⟨-, hb, hl⟩, -, -, -, -, -, -, hh, -⟩ := hg
-  exact ConLecheX86.Prove.Store.TabsZeroOK2.of_geom h hh hb hl
+  exact ConLecheX86.Prove.Store.TabsZeroOK2.of_geom h hh.1 hb hl
 
 def LoOKW (g : DG O) (lo : BitVec 64) : Prop := lo.toNat + C_STACK_SLACK ≤ g.lim.toNat
 
@@ -174,10 +241,6 @@ theorem inv_ofW (S B : BitVec 64) (σ : St L2) (g : DG O) (m : Mem 64) (F : SepP
   rw [e] at h
   obtain ⟨hr, -, -, hh, -⟩ := ConLecheX86.Prove.F9.IfaceWhole.sat_pure_ofW h
   exact ⟨hr, hh⟩
-
-/-- The fuel of a layout whose pure part holds is a word (the old conjunct of `PureW`). -/
-theorem phi_lt_of_pureW {S B : BitVec 64} {σ : St L2} {g : DG O} (h : PureW O S B σ g) : g.phi < 2 ^ 64 :=
-  Nat.lt_of_le_of_lt h.2.2.1 ConLecheX86.Prove.F9.IfaceWhole.fuelTop_lt
 
 /-- **The new records start at the old top** (`NewAtW`) is reflexive and transitive along an ENV prefix. -/
 theorem newAtW_refl (g : DG O) : NewAtW O g g := by
@@ -233,10 +296,15 @@ noncomputable def ifaceWhole [XHost] {L2 : Lim2} (O : Outer L2) {rd : Parse.Line
   tagOf := declTag
   tag_byte _ _ _ h := ConLecheX86.Prove.F1.Decl.DeclAt.tag h
   Acc := ConLecheX86.Prove.F9.IfaceWhole.AccW
-  Live := RecLiveW
+  Live := fun σ _ r => RecLiveW σ r
   Grows := GrowsW O
   live_kind σ _ σ' _ r hl hg := L.live_kind σ σ' r hl hg.1
   basis_stable σ _ σ' _ r hl hg hk hb := L.basis_stable σ σ' r hl hg.1 hk hb
+  cur := fun _ => 0
+  CurOK := fun _ _ => True
+  cur_lt _ _ _ := Nat.two_pow_pos 32
+  cur_grows _ _ _ _ _ _ _ := trivial
+  cur_gate _ _ _ _ := rfl
   LoOK := LoOKW O
   lo_grows := lo_growsW O
   Inv := InvW O

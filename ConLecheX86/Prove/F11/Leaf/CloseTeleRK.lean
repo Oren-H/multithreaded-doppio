@@ -37,19 +37,4 @@ variable [XHost]
 
 variable (T : TierI)
 
-/-- `ibWC` with no written cells and no extra facts on the ghost is `ibC`. -/
-theorem ibC_of_ibWC_emp {α β : Type} {sig : ISig α β} {m : α → EnvV → RM β} {d : Nat} {f : Int64}
-    (h : (ibWC T sig (fun _ => emp) m (fun _ => True)).Meets d f) : (ibC T sig m).Meets d f := by
-  refine Contract.Meets.refine h ?_
-  intro y t _ R hargs hacc _
-  refine ⟨y, emp, ?_, ⟨hargs, trivial⟩, hacc, fun s => ?_, fun _ h => h, fun _ _ h => h⟩
-  · show KCells T.V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ false ∗ IbRoom y.S y.rb y.rt y.rl ∗
-        sig.xcells y.a ∗ memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat) ⊢
-      (KCells T.V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ false ∗ IbRoom y.S y.rb y.rt y.rl ∗
-        (sig.xcells y.a ∗ emp) ∗ memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ emp
-    simp only [sepConj_emp]
-    exact entails_refl _
-  · rw [sepConj_emp]
-    exact entails_refl _
-
 end ConLecheX86.Prove.F11.Leaf.CloseTeleRK

@@ -40,10 +40,22 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
     ·
       rename_i h4
       have hn := notconst_of_tag fun e => absurd ((tag8_iff htb' (by decide)).mpr e) (by simpa using h4)
-      xcut (.inst g args none b i)
-      · exact ⟨v, hB.nextC (look_no (look_nohead hbv hfn hhv hn)) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
-      · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals omega
+      clear h4
+      xrun hk stops ["unfold_whnf_c__look_go", "unfold_whnf_c__inst"]
+      ·
+        rename_i h6
+        obtain ⟨ty, bb, rfl⟩ := headLam_of_tag ((tag8_iff htb' (by decide)).mp h6)
+        xcut (.go g lim v args none b i)
+        · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, look_lam hbv hfn hhv⟩
+        · rw [memL_eq, ← h15, ← h14]; exact hm
+        all_goals omega
+      ·
+        rename_i h6
+        have hl := headNotlam_of_tag fun e => absurd ((tag8_iff htb' (by decide)).mpr e) (by simpa using h6)
+        xcut (.inst g args none b i)
+        · exact ⟨v, hB.nextC (look_no (look_nohead hbv hfn hhv hn hl)) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
+        · rw [memL_eq, ← h15, ← h14]; exact hm
+        all_goals omega
     ·
       rename_i h4
       obtain ⟨nm, us, rfl⟩ := const_of_tag ((tag8_iff htb' (by decide)).mp h4)
@@ -166,10 +178,22 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
     ·
       rename_i h4
       have hn := notconst_of_tag fun e => absurd ((tag8_iff htb' (by decide)).mpr e) (by simpa using h4)
-      xcut (.inst g args (some c) b i)
-      · exact ⟨v, hB.nextC (look_no (look_nohead hbv hfn hhv hn)) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
-      · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals omega
+      clear h4
+      xrun hk stops ["unfold_whnf_c__r_look_go", "unfold_whnf_c__r_inst"]
+      ·
+        rename_i h6
+        obtain ⟨ty, bb, rfl⟩ := headLam_of_tag ((tag8_iff htb' (by decide)).mp h6)
+        xcut (.go g lim v args (some c) b i)
+        · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, look_lam hbv hfn hhv⟩
+        · rw [memL_eq, ← h15, ← h14]; exact hm
+        all_goals omega
+      ·
+        rename_i h6
+        have hl := headNotlam_of_tag fun e => absurd ((tag8_iff htb' (by decide)).mpr e) (by simpa using h6)
+        xcut (.inst g args (some c) b i)
+        · exact ⟨v, hB.nextC (look_no (look_nohead hbv hfn hhv hn hl)) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
+        · rw [memL_eq, ← h15, ← h14]; exact hm
+        all_goals omega
     ·
       rename_i h4
       obtain ⟨nm, us, rfl⟩ := const_of_tag ((tag8_iff htb' (by decide)).mp h4)

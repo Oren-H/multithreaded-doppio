@@ -1,4 +1,5 @@
 import ConLecheX86.Prove.F9.PinsC.Iface
+import ConLecheX86.Prove.View.RBitsCtx
 import ConLecheX86.Prove.Env.Step
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.M3k.EnvGrow
@@ -117,8 +118,12 @@ theorem storeStepR_intern_of {st st' : Store} {v : Node} {h : Handle} (hwf : st.
     (hx : Store.Ext st st') (hi : st.intern v = some (h, st'))
     (hk : ∀ env, Store.ResOK env st → ConLecheX86.Link.Kept.DeclRes st env → st.resOf v = true → st.KidsOK v) :
     ConLecheX86.Prove.View.StoreStepR st st' := by
-  intro E wk env hv hr hd hl
-  refine ⟨EnvOKV.grow' (hdn_of_declResQ hd) hwf hv hwf' hx (ConLecheX86.Link.Kept.intern_fields hi).1, ?_⟩
+  intro E wk env hv hr₀ hd₀ hl₀
+  have hr : Store.ResOK env st := ConLecheX86.Prove.View.resOK_withCtx (st := st.withCtx []) (wf_withCtx hwf []) hr₀ st.ctx
+  have hd : ConLecheX86.Link.Kept.DeclRes st env := ConLecheX86.Prove.View.declRes_withCtx (st := st.withCtx []) hd₀ st.ctx
+  have hl : ConLecheX86.Link.Kept.LitRes st env := ConLecheX86.Prove.View.litRes_withCtx (st := st.withCtx []) hl₀ st.ctx
+  refine ⟨EnvOKV.grow' (hdn_of_declResQ hd₀) (wf_withCtx hwf []) hv (wf_withCtx hwf' []) (hx.withCtx [])
+    (ConLecheX86.Link.Kept.intern_fields hi).1, ConLecheX86.Prove.View.resOK_withCtx hwf' ?_ []⟩
   rcases intern_res hwf hi with rfl | ⟨rfl, hbits⟩
   · exact hr
   · intro g hg
@@ -234,6 +239,7 @@ theorem QRep.of_mkApp {T : Tables} (hT : TablesKeep T) {x : QX T} (hq : QRep x) 
   wlen := hq.wlen
   wfit := hq.wfit
   stamps := hq.stamps
+  closed := (mkApp_ext hq.img.wf hmk).ctx.trans hq.closed
 
 /-- **One `st_mk_app` step is a `MakeStep`** (its node's cache word, word 2, zero: `Fresh0`). -/
 theorem MakeStep.of_mkApp {T : Tables} {x : QX T} (hq : QRep x) {f a h : Handle} {st' : Store}

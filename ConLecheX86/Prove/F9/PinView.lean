@@ -1,4 +1,6 @@
 -- Follows con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE) in part.
+-- Holds text of con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE), changed.
+import ConLecheX86.M3k.CtxSwitch
 import ConLecheX86.M6.BiRunLink
 import ConLecheX86.M4a.Pinned
 import ConLecheX86.M4a.WkBase
@@ -40,23 +42,65 @@ theorem wkG_gH : wkG gH = some wkExpected := by
 
 /-! ## The view -/
 
+/-- A slot's value has a variable: 18 steps of the pinned table make one. -/
+def bvVar : BV → Bool
+  | .e x => x.hasFvar
+  | _ => false
+
+/-- **A handle decodes to a slot's value**, said so that it is true whatever is open: a value with a variable is read under no open variable (`st.withCtx []`),
+where the variables are numbered as in con-leche; every other value is the same under every context. At a value that is written out this is `Dec st h v`. -/
+def DecAt (st : Store) (h : Handle) (v : BV) : Prop :=
+  match bvVar v with
+  | false => Dec st h v
+  | true => Dec (st.withCtx []) h v
+
+theorem DecAt.dec {st : Store} {h : Handle} {v : BV} (hd : DecAt st h v) (hv : bvVar v = false) : Dec st h v := by
+  unfold DecAt at hd; rw [hv] at hd; exact hd
+
+/-- Where nothing is open. -/
+theorem decAt_closed {st : Store} (hc : st.ctx = []) {h : Handle} {v : BV} : DecAt st h v ↔ Dec st h v := by
+  have e : st.withCtx [] = st := by rw [← hc]; rfl
+  unfold DecAt
+  split
+  · exact Iff.rfl
+  · rw [e]
+
+theorem DecAt.ext {st st' : Store} (hx : Store.Ext st st') {h : Handle} {v : BV} (hd : DecAt st h v) : DecAt st' h v := by
+  unfold DecAt at hd ⊢
+  split at hd
+  · exact dec_ext hx hd
+  · exact dec_ext (hx.withCtx []) hd
+
+theorem DecAt.withCtx {st : Store} (hwf : st.WF) {h : Handle} {v : BV} (hd : DecAt st h v) (G : List Handle) : DecAt (st.withCtx G) h v := by
+  unfold DecAt at hd ⊢
+  split at hd
+  · rename_i hv
+    cases v with
+    | s x => exact hd
+    | n x => show (st.withCtx G).decodeN h = _; rw [decodeN_withCtx]; exact hd
+    | l x => show (st.withCtx G).decodeL h = _; rw [decodeL_withCtx]; exact hd
+    | ls x => show (st.withCtx G).decodeLs h = _; rw [decodeLs_withCtx]; exact hd
+    | e x => exact decode_closed' hwf hd hv
+    | r x => exact hd
+  · exact hd
+
 /-- **THE PIN VIEW**: the H area's u32 cells `hs` (at `S + 8192`) stand, in the store `st`, for every slot of the
 pinned table. -/
 def PinsOK (st : Store) (hs : List (BitVec 32)) : Prop :=
-  hs.length = cBIH ∧ ∀ i v, gH i = some v → Dec st (hs.getD i 0#32).toNat v
+  hs.length = cBIH ∧ ∀ i v, gH i = some v → DecAt st (hs.getD i 0#32).toNat v
 
 /-- The store grew (M1's `Ext`): the view is kept (a handle's decode is kept). -/
 theorem PinsOK.ext {st st' : Store} (hx : Store.Ext st st') {hs : List (BitVec 32)} (h : PinsOK st hs) :
     PinsOK st' hs :=
-  ⟨h.1, fun i v hv => dec_ext hx (h.2 i v hv)⟩
+  ⟨h.1, fun i v hv => (h.2 i v hv).ext hx⟩
 
-/-- **From bi_init's post**: the model's slots `H` agree with the pinned table on values (M6's `Rel`, from
-`runSteps_spec`) and the cells hold the model's slots. -/
-theorem PinsOK.of_rel {st : Store} {H : Nat → Option Handle} {hs : List (BitVec 32)} (hl : hs.length = cBIH)
-    (hH : ∀ i h, H i = some h → (hs.getD i 0#32).toNat = h) (hR : Rel st H gH) : PinsOK st hs := by
-  refine ⟨hl, fun i v hv => ?_⟩
-  obtain ⟨h, hHi, hd⟩ := hR i v hv
-  rw [hH i h hHi]; exact hd
+/-- **The pin view says nothing of what is open now.** -/
+theorem PinsOK.withCtx {st : Store} (hwf : st.WF) {hs : List (BitVec 32)} (h : PinsOK st hs) (G : List Handle) : PinsOK (st.withCtx G) hs :=
+  ⟨h.1, fun i v hv => (h.2 i v hv).withCtx hwf G⟩
+
+/-- Where nothing is open every slot decodes to its value. -/
+theorem PinsOK.dec {st : Store} (hc : st.ctx = []) {hs : List (BitVec 32)} (h : PinsOK st hs) {i : Nat} {v : BV} (hv : gH i = some v) :
+    Dec st (hs.getD i 0#32).toNat v := (decAt_closed hc).1 (h.2 i v hv)
 
 /-! ## The slots, by kind -/
 
@@ -110,13 +154,13 @@ theorem PinsOK.name {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) {i :
     exact rdS_some (nOf_some hi)
   exact h.2 i _ hv
 
-/-- A term slot. -/
+/-- A term slot without a variable. -/
 theorem PinsOK.expr {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) {i : Nat} {x : Expr}
-    (hi : gE gH i = some x) : st.decodeE (hs.getD i 0#32).toNat = some x := by
+    (hi : gE gH i = some x) (hx : x.hasFvar = false := by first | rfl | decide) : st.decodeE (hs.getD i 0#32).toNat = some x := by
   have hv : gH i = some (.e x) := by
     rw [gE_eq] at hi
     exact rdS_some (eOf_some hi)
-  exact h.2 i _ hv
+  exact (h.2 i _ hv).dec hx
 
 /-- A raw slot: the cell holds the number. -/
 theorem PinsOK.raw {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) {i : Nat} {x : Nat}
@@ -213,18 +257,5 @@ theorem recsG_get {H : Nat → Option BV} {r n : Nat} {cs : List ConstantInfo} (
   rw [hj] at hr; cases hr; exact hb
 
 /-! ## The pinned records -/
-
-def basisFirst : BasisKind → Nat
-  | .eqK => 0
-  | .natK => 3
-  | .emptyK => 7
-  | .falseK => 9
-  | .quotK => 11
-
-/-- The byte offset from `S` of pinned record `r` (R0 `S_BIH` + 4 · `recBase r`). -/
-def pinOff (r : Nat) : Nat := 8192 + 4 * recBase r
-
-example : pinOff (basisFirst .eqK) = 8704 ∧ pinOff (basisFirst .natK) = 9088 ∧
-    pinOff (basisFirst .emptyK) = 9600 ∧ pinOff (basisFirst .falseK) = 9856 := by decide
 
 end ConLecheX86.Prove.F9.Pin

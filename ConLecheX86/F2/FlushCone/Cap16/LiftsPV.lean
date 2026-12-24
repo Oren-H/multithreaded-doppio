@@ -101,7 +101,7 @@ theorem lifts_of_S (S : LiftsS) : Lifts where
   lam := fun h => mkVC_dwlN (fun _ _ _ _ hm => ⟨_, fixedC2 hm rfl, fun _ h => by cases h⟩) declWord_internC2 (S.lam h)
   pi := fun h => mkVC_dwlN (fun _ _ _ _ hm => ⟨_, fixedC2 hm rfl, fun _ h => by cases h⟩) declWord_internC2 (S.pi h)
   bvar := fun h => mkVC_dwl (by simp) (fun _ _ _ _ hm => ⟨_, fixedC2 hm rfl⟩) declWord_internC2 (S.bvar h)
-  fvar := fun h => mkVC_dwl (by simp) (fun _ _ _ _ hm => ⟨_, fixedC2 hm rfl⟩) declWord_internC2 (S.fvar h)
+  fvar := fun h => mkVC_dwl (by simp) (fun _ _ _ _ hm => ⟨_, fixedC2 (ConLecheX86.Link.mkFVar2_ok hm).2 rfl⟩) declWord_internC2 (S.fvar h)
   sort := fun h => mkVC_dwl (by simp) (fun _ _ _ _ hm => ⟨_, fixedC2 hm rfl⟩) declWord_internC2 (S.sort h)
   const := fun h => mkVC_dwl (by simp) (fun _ _ _ _ hm => ⟨_, fixedC2 hm rfl⟩) declWord_internC2 (S.const h)
   letE := fun h => mkVC_dwl (by simp) (fun _ _ _ _ hm => ⟨_, fixedC2 hm rfl⟩) declWord_internC2 (S.letE h)

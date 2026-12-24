@@ -1,4 +1,4 @@
-import ConLecheX86.F2.Prove.F1.PsLines3Ie
+import ConLecheX86.F2.Prove.F1.PsLines3Line
 import ConLecheX86.F2.Prove.F1.PsLines2AppMk
 import ConLecheX86.F2.Prove.F1.PsLines2AppStep
 
@@ -24,35 +24,28 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
 variable {V : Tables2} {W : RestView} [XHost]
 
-/-- The `n` digits of the due id are a number text. -/
-theorem digitsN_tx {n v : Nat} (h1 : 1 ≤ n) (h9 : n ≤ 9) (hlo : 10 ^ (n - 1) ≤ v) (hhi : v < 10 ^ n) : NumTx (digitsN n v) v := by
-  have hl := digitsN_length n v
-  have hb : bytesU (((digitsN n v).map UInt8.toBitVec).take n) = digitsN n v := by
-    rw [List.take_of_length_le (by rw [List.length_map, hl]; exact Nat.le_refl _), bytesU, List.map_map]
-    exact List.map_id _
-  have h : NumAt ((digitsN n v).map UInt8.toBitVec) n v := ⟨h1, hb, hhi, Or.inr hlo⟩
-  have h' := h.text (by rw [List.length_map, hl]; exact Nat.le_refl _) (by omega)
-  rwa [hb] at h'
-
 set_option maxHeartbeats 4000000 in
-/-- **The line's end.** -/
-theorem x_end {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+/-- **Another line behind this one, or a last id that is not the younger child**: the line's end, then the first form's maker. -/
+theorem x_finold {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (n : Nat) (h6 : 6 ≤ n) (h8 : n ≤ 8)
     {T : MachineState → Prop}
-    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 : Nat) (P : List UInt8) (a f : Nat)
+    (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a f : Nat)
     (hmk : AppMkH LG room dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t j p q T) :
-    (xcuts LG room dc x R ra t n).Region (fun st => Runs st.pc st.data T) (.fin j p q g c0 P a f) := by
+    (xcuts LG room dc x R ra t n).Region (fun st => Runs st.pc st.data T) (.finold j p q g c0 t0 P a f) := by
   xenter hk
-  obtain ⟨h0, ⟨hFn, hwP, hav, hfv, hsi, hdi, hdx⟩, hwD⟩ := hpre
+  obtain ⟨h0, ⟨hFn, hwP, hav, hfv, hsi, hdi, hdx⟩, hcv, hwD⟩ := hpre
   obtain ⟨-, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, hLA, hrL, -, -, -, -⟩ := h0.core
   have hio := hok.1
   have hsz := hio.ex.size
   have hle := hio.ex.le
   have hcap := hio.cap
   have hS := hacc.1.state
+  have hX := acc_xm hacc
   rw [← h14] at hS
   have h9 := h0.r9
-  rw [← hsz] at h9
+  have m0 := lp_exm (dc := dc) (x := x) (R := LpCells t.regs.r14.toBitVec n ∗ R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) h0.r8 h0.xlen h9 h0.bigx
+  have k0 := RdOK.of_wr (lp_exmok hX h0.r8 h0.xlen h9 h0.bigx)
+  have htw := top_w h0.top
   have h10 := h0.r10n (by omega) (by omega)
   have hln := h0.ln (by omega) (by omega) hwP hFn.nlf
   obtain ⟨d1, d2, -, -, -, -, -, hdue, -⟩ := h0.due
@@ -65,18 +58,21 @@ theorem x_end {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hFn.nlf hwP) (show 64 ≤ 64 by omega)
   have hA : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 29#64 = lpAt x j (P.length + (n + 29 - 22)) := ie_adr (c := 29) hdx h10 (by omega) (by omega)
   have hB : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 31#64 = lpAt x j (P.length + (n + 31 - 22)) := ie_adr (c := 31) hdx h10 (by omega) (by omega)
-  have rA := rd_at (Q := LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ R) ra t (qNe q c0) g s.regs.rsp.toBitVec)
+  have rA := rd_at (Q := LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ R) ra t (qSt q c0 t0) g s.regs.rsp.toBitVec)
     (off x.ls j + (P.length + (n + 29 - 22))) .W16 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) hA
   have kA := rd_at_off (n := 2) hrL (o := off x.ls j + (P.length + (n + 29 - 22))) (by omega) hLA.2.2.2 hA
   xstep 2
   clear rA kA
   xstep 1
   ·
-    xcut (.out j p q g c0 P a f)
-    · exact ⟨h0.same, hFn, hwP, hav, hfv, hsi, hdi, hdx⟩
+    xcut (.out j p q g c0 t0 P a f)
+    · exact ⟨h0.same, ⟨hFn, hwP, hav, hfv, hsi, hdi, hdx⟩, hcv⟩
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   rename_i h3
+  xstep 1
+  clear m0 k0
+  rw [← hsz] at h9
   have hwI : Win (bytesU x.L) (off x.ls j) (P ++ kIe ++ digitsN n p.exprs.size) := by
     rw [List.append_assoc]; exact win_app' hwP hwD rfl
   have hPl : (P ++ kIe ++ digitsN n p.exprs.size).length = P.length + (n + 29 - 22) := by
@@ -86,11 +82,11 @@ theorem x_end {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have hwE : Win (bytesU x.L) (off x.ls j) ((P ++ kIe ++ digitsN n p.exprs.size ++ kEnd1) ++ [10]) := by
     rw [List.append_assoc (P ++ kIe ++ digitsN n p.exprs.size)]; exact win_app' hwI hw2 rfl
   obtain ⟨hst, hoffn, hl12, hl192, -⟩ := appStep (room := room) hLA h0.lt hFn hFn.nlf (by omega) (by omega) hI hwE
-  simp only [LoopMem, PCells, IdCells, toW]
+  simp only [LoopMem, RdCells, MkCells, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_lines__app_mk"]
-  refine exit_end fun m hm => hmk g a f _ (h0.core.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) h0.lt hst ⟨hl12, hl192⟩ hav hfv hsi hdi ?_ hln.regs.2.2.2.mid
-    h0.cnt0 (lp_mem h6 h8 (by simp only [LoopMem, PCells, IdCells, toW]; rw [← h14, ← h15]; rw [h9] at hm; xsep hm))
+  refine exit_end fun m hm => hmk { g with macc := lpM p q } a f _ ((h0.setAcc (lpM p q)).core.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) h0.lt hst ⟨hl12, hl192⟩ hav hfv hsi hdi hcv ?_ hln.regs.2.2.2.mid
+    h0.cnt0 (lp_mem h6 h8 (by simp only [LoopMem, RdCells, MkCells, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
   show s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 31#64 = _
   rw [hB, lpAt, hoffn, hl]
   congr 2; omega

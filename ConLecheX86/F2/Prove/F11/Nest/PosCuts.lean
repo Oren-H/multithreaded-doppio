@@ -34,11 +34,9 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
-import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Nest.PosCuts
@@ -62,7 +60,7 @@ open_if_ns ConLecheX86.F2.Prove.F11.Nest
 
 /-! ## The ghost values a cut carries -/
 
-/-- **What the `whnf` call of `ib_nest_pos` left** (the text's `callq whnf`, the model's :1209): the reduct `w`
+/-- **What the `whnf` call of `ib_nest_pos` left**: the reduct `w`
 (in `r13` from there to the return), the model state, the knot image, the fuel word and the room's top after
 it. -/
 structure WAt (T : TierI) where
@@ -196,8 +194,6 @@ structure WOK (x : IArgs T NPA) (u : WAt T) : Prop where
   live : LiveE u.σ.store u.w
   w32 : u.w < 2 ^ 32
   env : u.x.env = x.x.env
-  /-- the branch taken at :1210: `nestOcc` says `true` of the reduct, and leaves the state as it was
-  (`nestOcc_run`). -/
   occ : @nestOcc RState T.I x.a.ctx.names x.a.ctx.nP (x.a.ctx.hiAt x.a.prog.length) u.w u.σ = .ok (true, u.σ)
 
 /-- **The spine step ran** (:1227-1228) and the reduct is no `Π` (the branch to `ib_nest_pos__app`): the head
@@ -230,16 +226,14 @@ structure MemOK (x : IArgs T NPA) (n : Handle) (i : Nat) : Prop where
   ile : i ≤ x.a.ctx.names.length
   none : n ∉ x.a.ctx.names.take i
 
-/-- **The head is the stored constant `n.{us}`** (the model's `.const n us` arm, :1242). -/
+/-- **The head is the stored constant `n.{us}`**. -/
 def HdConst (u : WAt T) (q : ConLecheX86.Prove.F11.Nest.Pos.SpAt) (n us : Handle) : Prop :=
   u.σ.store.viewE? q.hd = some (.const n us)
 
-/-- **The head is the free variable `i`** (the model's `.fvar i _` arm, :1230). -/
+/-- **The head is the free variable `i`**. -/
 def HdFvar (u : WAt T) (q : ConLecheX86.Prove.F11.Nest.Pos.SpAt) (i : Nat) : Prop :=
   ∃ ty : Handle, u.σ.store.viewE? q.hd = some (.fvar i ty)
 
-/-- **The hole the index `i` names, with its index count** (`nestHoleAt`, :1231; the text reads `NC_NIDXS` for a
-root hole and `PH_NIDX` for a frame hole). -/
 def HoleAt (x : IArgs T NPA) (i nIdx : Nat) : Prop :=
   ∃ h : NestHole, nestHoleAt x.a.ctx x.a.prog i = some h ∧ h.nIdx = nIdx
 

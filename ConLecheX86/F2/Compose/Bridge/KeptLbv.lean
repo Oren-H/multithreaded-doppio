@@ -46,7 +46,7 @@ structure KeptLbv [XHost] (L2 : Lim2) (V : ConLecheX86.F2.Prove.F7.KView) (K : K
   back : ∀ {fe img k σ} (ws : List (BitVec 64)), V.keptOK fe img k σ →
     ws.length = ConLecheX86.Prove.F5.Read.lbvWords →
     ConLecheX86.Prove.F5.Read.LbvImg.OK ⟨(lbvI k).base, ws⟩ σ.store →
-    ∃ k', V.keptOK fe img k' σ ∧ V.keptGeom k k' ∧ K.xi k' = K.xi k ∧ K.pi k' = K.pi k ∧ K.li k' = K.li k ∧
+    ∃ k', V.keptOK fe img k' σ ∧ V.keptGeom k k' ∧ K.xi k' = K.xi k ∧ K.pi k' = K.pi k ∧ K.hi k' = K.hi k ∧ K.li k' = K.li k ∧
       K.t1m k' = K.t1m k ∧ K.t2m k' = K.t2m k ∧ lbvI k' = ⟨(lbvI k).base, ws⟩ ∧ ∀ S B, krest S B k' = krest S B k
 
 end ConLecheX86.F2.Compose.Bridge.Kept

@@ -38,7 +38,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open ConLecheX86.F2.Prove.F11.Dread.ReadModel
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassRead (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassRead (code)
 
 variable (T : TierI) [XHost]
 

@@ -26,6 +26,8 @@ structure DS (C : CoreI) where
   pst : Pins.PinSt
   /-- the two inline handles `pn_variant` builds with: the anonymous name and the zero level (`bi_init`) -/
   inl : Handle × Handle
+  /-- the arena up to where the declarations' nodes have been gone over (`names_pass`): the last root reached, at first the arena's first node -/
+  cur : Handle := 2
 
 /-- The arms' monad. -/
 abbrev AM (C : CoreI) := WM (DS C)

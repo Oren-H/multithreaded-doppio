@@ -1,7 +1,7 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M3a.RedBase
+public import ConLecheX86.M3a.Scope
 public import ConLecheX86.M4a.Env
 
 @[expose] public section
@@ -43,9 +43,7 @@ def internLevels : List Level → RM (List Handle)
 /-- Intern a con-leche expression, bottom up, children left to right. -/
 def internExpr : Expr → RM Handle
   | .bvar i => mkE (.bvar i)
-  | .fvar i ty => do
-    let hty ← internExpr ty
-    mkE (.fvar i hty)
+  | .fvar _ _ => throw .exhausted
   | .sort u => do
     let hu ← internLevel u
     mkE (.sort hu)
@@ -111,7 +109,6 @@ def internExprs : List Expr → RM (List Handle)
 /-- Decode a constant value on handles. -/
 @[inline] def decCV (cv : CValH) : RM ConstantVal := readS (·.decCV cv)
 
-/-- The handle of a con-leche name, if the store holds its node (read only; L-HC). -/
 def lookupNameS (st : Store) : Name → Option Handle
   | .anonymous => st.index[Node.n .anonymous]?
   | .str p s => do
@@ -166,11 +163,15 @@ def zeronessNeverD (s : Handle) : RM Bool := do
   pure (Level.zeronessOf sL).isNever
 
 /-- con-leche's fabrication guard of `majorToCtorI`: `Expr.wscopedBC d fab &&
-Expr.looseBVarsBounded 0 fab && Expr.leafGuard fab major`. Decode-based (read-only). -/
+Expr.looseBVarsBounded 0 fab && Expr.leafGuard fab major`. The first test is the walk over the nodes (`wscopedBW`: a named variable counts as open), the
+others are decode-based (read-only). The run stops at a depth above `2 ^ 29`: no variable is open there. -/
 def fabGuardD (d : Nat) (fab major : Handle) : RM Bool := do
-  let fabE ← decE fab
-  let majorE ← decE major
-  pure (Expr.wscopedBC d fabE && Expr.looseBVarsBounded 0 fabE && Expr.leafGuard fabE majorE)
+  if 2 ^ 29 < d then throw .exhausted
+  else do
+    let b ← readS (wscopedBW · d fab)
+    let fabE ← decE fab
+    let majorE ← decE major
+    pure (b && Expr.looseBVarsBounded 0 fabE && Expr.leafGuard fabE majorE)
 
 end Red
 

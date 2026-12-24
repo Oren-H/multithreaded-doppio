@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F9.PinListPass2Base
 import ConLecheX86.Prove.F9.BasisHitAt
 import ConLecheX86.Prove.F9.PinLinkOk
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.F10.B3Read
 import ConLecheX86.Prove.F10.B3Words

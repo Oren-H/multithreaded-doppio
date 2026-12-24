@@ -136,6 +136,8 @@ structure Inv {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V)
   tapp_lg : gh.img.tapp.lg = x.img.tapp.lg
   tlam_lg : gh.img.tlam.lg = x.img.tlam.lg
   tpi_lg : gh.img.tpi.lg = x.img.tpi.lg
+  floor : gh.img.fl = x.img.fl
+  older : gh.img.old = x.img.old
   tab_below : ∀ (k : Nat) (c : CInfoH) (o : Nat), x.fe.base.consts[k]? = some c → x.e.off[k]? = some o →
     o < gh.i → ConLecheX86.Prove.Env.kindOf x.e.ews o = 4 → ConLecheX86.Prove.Env.c5Of x.e.ews o ≠ 0 →
     ConLecheX86.Prove.Cap16.Top.TabRow gh.e.ews o (c.mapH gh.rho) ((entryTab x o c).mapH gh.rho)

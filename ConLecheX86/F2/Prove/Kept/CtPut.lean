@@ -44,7 +44,7 @@ variable [XHost]
 def ctPutC (o : Nat) : Contract Args where
   pre x t := fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx x.fx.img (t.regs.rsp.toBitVec - 32#64)
   args x t := t.regs.rdi.toBitVec.toNat = x.h ∧ x.fx.h = x.h ∧ x.h + 7 < x.fx.img.us.length ∧
-    t.regs.rsi.toBitVec.toNat % 2 ^ 32 = x.v ∧ FreshOK x.fx
+    t.regs.rsi.toBitVec.toNat % 2 ^ 32 = x.v ∧ FreshOK x.fx ∧ ∃ n us, x.fx.st.node? x.h = some (.e (.const n us))
   post x t _ := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ⌜Post o x st' img'⌝ ∗
     fCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx img' (t.regs.rsp.toBitVec - 32#64)
   ends _ t a s := GiveUpAt t a s

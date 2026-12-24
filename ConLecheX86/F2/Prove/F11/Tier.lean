@@ -73,13 +73,6 @@ theorem isEquivL_eq (u v) : T.I.isEquivL u v = isEquivLHF2 u v := by rw [T.I_eq]
 /-- M4a's `CoreI.leqL` at the knot: `leqLH`. -/
 theorem leqL_eq (u v) : T.I.leqL u v = leqLHF2 u v := by rw [T.I_eq]; rfl
 
-def KeepsDecl : Prop :=
-  (∀ fe n e,
-    (∀ d h σ r σ', (T.K fe n e).infer d h σ = .ok (r, σ') → σ'.store.decl = σ.store.decl) ∧
-    (∀ d a b σ r σ', (T.K fe n e).defeq d a b σ = .ok (r, σ') → σ'.store.decl = σ.store.decl) ∧
-    (∀ d h σ r σ', (T.K fe n e).whnf d h σ = .ok (r, σ') → σ'.store.decl = σ.store.decl)) ∧
-  (∀ fe cvF2 a b c σ v σ', T.I.checkConstantVal fe cvF2 a b c σ = .ok (v, σ') → σ'.store.decl = σ.store.decl)
-
 end TierI
 
 variable (T : TierI)
@@ -116,7 +109,7 @@ section Contracts
 
 variable [XHost]
 
-/-- **THE ONE FORM of an F11 function on the core state** (see the module doc): the model's `m a fe` on the state
+/-- **THE ONE FORM of an F11 function on the core state**: the model's `m a fe` on the state
 the bytes stand for, the room grown by the records it made, or a give-up. -/
 def ibC {α β : Type} (sig : ConLecheX86.Prove.F11.ISig α β) (m : α → EnvV → RM β) : Contract (IArgs T α) where
   pre a t := KCells T.V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ false ∗ IbRoom a.S a.rb a.rt a.rl ∗

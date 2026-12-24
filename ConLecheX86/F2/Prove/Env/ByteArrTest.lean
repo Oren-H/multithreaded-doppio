@@ -80,16 +80,20 @@ def codeByteArr : Program := ba0 ++ ba1
 open Tbl
 
 set_option hygiene false in
-/-- The test after a call and the next call: the answer 0 returns, the answer 1 goes on to `lit_name_ok` at slot `i`. -/
+/-- The test after a call and the next call: the answer 0 returns, the answer 1 goes on to `lit_name_ok` at slot `i`. The
+memory stays folded; the slot's load is given with its read. -/
 macro "name_call " i:num s':ident f:ident f':ident h:ident h':ident r:ident r':ident : tactic => `(tactic| (
-  unfold Body ECells HCells
-  xrun hk
-  rotate_left
-  · obtain ⟨hz, hb⟩ := res_zero $r ‹_›
+  have q0 := body_ra (x := x.x) (R := R) (ra := ra) (t := s) (f := $f)
+  xstep 2
+  · xrun hk
+    obtain ⟨hz, hb⟩ := res_zero $r ‹_›
     refine exit_end fun m hm => ?_
     refine fin $h rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ (b := false) ?_ hz (by unfold Body ECells HCells; exact hm)
     rw [hval]; simp only [hb, Bool.false_and, Bool.and_false]
   replace $r := (res_bool $r).2 ‹_›
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot (8192 + 4 * $i) $i (by omega) rfl (by decide))
+    (slot_rd hH (8192 + 4 * $i) (by decide) (by decide)))) WrM.reg32 ?_
+  xnorm
   refine call_eC (sig := sigName) (a := sl x.x $i) (f := $f) hnm X86WP.tgt_label
     (by unfold Body ECells HCells; exact Entails.refl _) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hal hrep $h
     hroom48 hacc harea ⟨slot_mod (x := x.x) $i, hN $i (by decide), hpins, hdec⟩ hE ?_
@@ -112,14 +116,6 @@ theorem r_byteArr {k : Nat} (hk : XInfixAt codeByteArr k)
   have hr0 : RdOK s.regs.rsp.toBitVec 8 := by simpa using hsr
   have hH := hacc.2.2
   have hlen : x.x.hs.length = 4096 := hrep.len
-  have h8568 : RdOK (s.regs.r14.toBitVec + 8568#64) 4 := slot_rd hH 8568 (by decide) (by decide)
-  have h8572 : RdOK (s.regs.r14.toBitVec + 8572#64) 4 := slot_rd hH 8572 (by decide) (by decide)
-  have h8576 : RdOK (s.regs.r14.toBitVec + 8576#64) 4 := slot_rd hH 8576 (by decide) (by decide)
-  have h8580 : RdOK (s.regs.r14.toBitVec + 8580#64) 4 := slot_rd hH 8580 (by decide) (by decide)
-  have h8584 : RdOK (s.regs.r14.toBitVec + 8584#64) 4 := slot_rd hH 8584 (by decide) (by decide)
-  have h8264 : RdOK (s.regs.r14.toBitVec + 8264#64) 4 := slot_rd hH 8264 (by decide) (by decide)
-  have h8268 : RdOK (s.regs.r14.toBitVec + 8268#64) 4 := slot_rd hH 8268 (by decide) (by decide)
-  have h8272 : RdOK (s.regs.r14.toBitVec + 8272#64) 4 := slot_rd hH 8272 (by decide) (by decide)
   have hE : ∀ a' s', GiveUpAt s.noMem a' s'.noMem → s'.dmem ⊨ anyHeap ∗ R →
       Runs a' s' ((cuts1 "byte_arr_ok" byteArrC x R ra s).Tgt (byteArrC.Outcome 0 x R ra s) 0) :=
     fun a' s' h hm => Runs.done (Or.inl (giveup_eC h hm))
@@ -149,7 +145,7 @@ theorem r_byteArr {k : Nat} (hk : XInfixAt codeByteArr k)
   name_call 18 s7 f6 f7 h6 h7 r6 r7
   name_call 19 s8 f7 f8 h7 h8 r7 r8
   name_call 20 s9 f8 f9 h8 h9 r8 r9
-  unfold Body
+  have q0 := body_ra (x := x.x) (R := R) (ra := ra) (t := s) (f := f9)
   xrun hk
   refine exit_end fun m hm => ?_
   refine fin h9 rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ?_ r9 hm

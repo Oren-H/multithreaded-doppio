@@ -20,7 +20,7 @@ open_if_ns ConLecheX86.F2.Prove.F9.Arms
 
 open ConLecheX86.Prove.Exit (GiveUpAt)
 
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinG
 
@@ -43,7 +43,7 @@ def qACR {T : Tables2} {α : Type} (sig : QSig T α) (m : QX T → α → Option
   res y _ s := ∃ (xq : QX T) (b : Bool), xq.st = stOR A y.σ ∧ xq.V = fvxR A y ∧ QRep xq ∧ m xq y.a = some b ∧
     resB b s
   ends _ t a s := GiveUpAt t a s
-  acc y t := (A.Acc y.S y.B ∧ DeclAcc y.S y.d) ∧ sig.xacc y.a ∧ StackArea y.lo t.regs.rsp.toBitVec
+  acc y t := (A.Acc y.S y.B ∧ DeclRd y.S y.d) ∧ sig.xacc y.a ∧ StackArea y.lo t.regs.rsp.toBitVec
 
 theorem close_checkR {T : Tables2} {S B : BitVec 64} {d : ConLecheX86.Prove.F1.Decl.DeclImg} {σ : DS A.C}
     {g : A.G} {lo : BitVec 64} {x : QX T} {F O M : SepProp}

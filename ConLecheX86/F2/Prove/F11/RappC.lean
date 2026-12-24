@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F11.Tmaj
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.Store.GenMakersVC
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.F11.RfvC
 import ConLecheX86.Prove.F11.RfvC
 import ConLecheX86.F2.Prove.Env.Base

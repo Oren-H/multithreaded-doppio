@@ -23,7 +23,6 @@ open ConLecheX86.Model ConLecheX86.Prove.Store X86WP X86WP.Heap X86WP.Mech X86WP
 open ConLecheX86.Prove.Walk
 open ConLecheX86.F2.Prove.F9.UcCode
 open ConLecheX86.F2.Prove.F9.UcCodeR (code)
-open ConLecheX86.Prove.F9.Lp (tag_of lo_hi_of_pack)
 open ConLecheX86.Prove.F11 (slot_split SlotRest)
 open ConLecheX86.Prove.Kit
 

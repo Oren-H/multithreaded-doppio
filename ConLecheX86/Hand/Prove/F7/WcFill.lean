@@ -56,7 +56,7 @@ variable [XHost]
 theorem c4f_at {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k) :
     ∃ k', XInfixAt (fillBlk "whnf_core__wm2f0l" ++ rest4f) k' := by
   unfold ConLecheX86.F2.Prove.F7.WhnfCore.code at hk
-  iterate 57 replace hk := X86WP.infix_append_left hk
+  iterate 60 replace hk := X86WP.infix_append_left hk
   have h := X86WP.Loop.infix_right_at hk rfl
   rw [c4f_eq] at h
   exact ⟨_, h⟩
@@ -66,7 +66,7 @@ theorem c9f_at {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k)
     ∃ k', XInfixAt (ConLecheX86.Hand.Prove.F5.InlineLoopsC.fillBlk "whnf_core__wm2f1l" ++ []) k' ∧
       XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.c10 (k' + ConLecheX86.F2.Prove.F7.WhnfCore.c9f.length) := by
   unfold ConLecheX86.F2.Prove.F7.WhnfCore.code at hk
-  iterate 43 replace hk := X86WP.infix_append_left hk
+  iterate 46 replace hk := X86WP.infix_append_left hk
   have h10 := X86WP.Loop.infix_right_at hk rfl
   have h9 := X86WP.Loop.infix_right_at (X86WP.infix_append_left hk) rfl
   rw [List.length_append, ← Nat.add_assoc] at h10

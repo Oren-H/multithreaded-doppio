@@ -24,7 +24,7 @@ def irTailNoLlq (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 3840#64) ↦₆₄ k.irK48) ∗ ConLecheX86.F2.Prove.Kept.MemoTable.tblCells S k.mem ∗
     ((S + 640#64) ↦₆₄ k.mem.zmask) ∗ ConLecheX86.Hand.Kept.FrLpu.cells S k.mem.fr.lpu ∗
     ConLecheX86.Hand.Kept.FrLx.cells S k.mem.fr.lx ∗ ConLecheX86.Hand.Kept.FrWsc.cells S k.mem.fr.wsc ∗
-    ConLecheX86.Hand.Kept.FrPwm.cells S k.mem.fr.pwm ∗ ConLecheX86.Hand.Kept.FrXs.cells S k.mem.fr.xs
+    ConLecheX86.Hand.Kept.FrPwm.cells S k.mem.fr.pwm ∗ ConLecheX86.Hand.Kept.FrXs.cells S k.mem.fr.xs ∗ ConLecheX86.Hand.Kept.FrCtx.cells S k.mem.fr.ctx ∗ ConLecheX86.Hand.Kept.FrAsk.cells S k.mem.fr.ask ∗ ConLecheX86.Hand.Kept.FrHome.cells S k.mem.fr.home ∗ ConLecheX86.Hand.Kept.FrLater.cells S k.mem.fr.later
 
 /-- The LLQ tenant's cells are the table's words at `llqBase S`. -/
 theorem llq_cells_eq (S : BitVec 64) (f : ConLecheX86.Hand.Kept.FrLlq.Img) :
@@ -65,14 +65,6 @@ theorem memSame_withLlq (k : KeptW) (t : ConLecheX86.Prove.Kept.DImg) (f : ConLe
     ConLecheX86.F2.Prove.Kept.MemoTable.MemSame k.mem (withLlq { k with leqv := t } f).mem :=
   ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, ConLecheX86.Hand.Kept.FrLpu.Same.refl _,
     ConLecheX86.Hand.Kept.FrLx.Same.refl _, ConLecheX86.Hand.Kept.FrWsc.Same.refl _, hl,
-    ConLecheX86.Hand.Kept.FrPwm.Same.refl _, ConLecheX86.Hand.Kept.FrXs.Same.refl _⟩
-
-/-- **The whole view's kept state with a new LLQ image**: the LLQ tenant's clause is the only part of `keptOKW`
-that reads the tenant's image. -/
-theorem keptOKW_withLlq {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {k : KeptW} {σ : RState}
-    {f : ConLecheX86.Hand.Kept.FrLlq.Img} (h : ConLecheX86.F2.Prove.View.keptOKW L2 fe img k σ)
-    (hf : ConLecheX86.Hand.Kept.FrLlq.OK fe σ f) :
-    ConLecheX86.F2.Prove.View.keptOKW L2 fe img (withLlq k f) σ :=
-  ⟨{ h.1 with }, { h.2 with mem := ⟨h.2.mem.1, h.2.mem.2.1, h.2.mem.2.2.1, h.2.mem.2.2.2.1, hf, h.2.mem.2.2.2.2.2⟩ }⟩
+    ConLecheX86.Hand.Kept.FrPwm.Same.refl _, ConLecheX86.Hand.Kept.FrXs.Same.refl _, ConLecheX86.Hand.Kept.FrCtx.Same.refl _, ConLecheX86.Hand.Kept.FrAsk.Same.refl _, ConLecheX86.Hand.Kept.FrHome.Same.refl _, ConLecheX86.Hand.Kept.FrLater.Same.refl _⟩
 
 end ConLecheX86.Hand.Compose.LlqKnot

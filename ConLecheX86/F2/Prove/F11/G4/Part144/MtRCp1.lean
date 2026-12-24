@@ -39,7 +39,7 @@ import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
-import ConLecheX86.Prove.F11.G4.Part144.MtRCp1
+import ConLecheX86.Prove.F11.G4.Part144.MtRO
 
 open Kraken.X64
 
@@ -47,18 +47,47 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
-open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC inferC defeqC
+open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 
 namespace ConLecheX86.F2.Prove.F11.G4.Part144.MinorTy
 open_if_ns ConLecheX86.Prove.F11.G4.Part144.MinorTy
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.Part144 ConLecheX86.Prove.F11.G4.Part144.MinorTy
 
-open ConLecheX86.Prove.F11.G4.P6 hiding mtC pbC
+open ConLecheX86.Prove.F11.G4.P6
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4 ConLecheX86.F2.Prove.F11.G4.P6
 open_if_ns ConLecheX86.Prove.F11.G4.Part144.Mt
 
 variable [XHost] (T : TierI)
+
+/-- The tag byte of unit `r` (`(%r15,%r,4)`, a byte), its value and its access stated before the steps that read it. -/
+theorem wpS_unit8 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {B r : BitVec 64} {us : List (BitVec 32)} (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hi : r.toNat < us.length)
+    (hw : RdOK B (4 * us.length))
+    (k : MemRd (Satisfies P) (B + r * 4#64) .W8 (BitVec.setWidth 8 (us.getD r.toNat 0#32)) →
+      RdOK (B + r * 4#64) 1 → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := by
+  refine k ?_ (RdOK.within hw (by
+    have := B.isLt
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega))
+  have h1 := MemRd.of_words32_ix_lowU (c := 0) (w := .W8) rfl (IxForm.intro B r 4 0) rfl rfl h (by decide) hi
+  rwa [show B + r * BitVec.ofNat 64 4 + BitVec.ofNat 64 0 = B + r * 4#64 from BitVec.add_zero _] at h1
+
+/-- Unit `r + i` (`4i(%r15,%r,4)`), its value and its access stated before the steps that read it. -/
+theorem wpS_unit32 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
+    {B r : BitVec 64} {us : List (BitVec 32)} (i : Nat) (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hi : r.toNat + i < us.length)
+    (hw : RdOK B (4 * us.length))
+    (k : MemRd (Satisfies P) (B + r * 4#64 + BitVec.ofNat 64 (4 * i)) .W32 (us.getD (r.toNat + i) 0#32) →
+      RdOK (B + r * 4#64 + BitVec.ofNat 64 (4 * i)) 4 → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) :=
+  k (MemRd.of_words32_ix (c := 4 * i) rfl (IxForm.intro B r 4 (4 * i)) (by omega) (by omega) h hi)
+    (RdOK.within hw (by
+      have := B.isLt
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega))
+
+omit [XHost] in
+/-- An existential of the memory at a jump, as a variable. -/
+theorem exitS_ex {α : Sort _} {E : Int64 → MachineData → Prop} {l : Int64} {s : MachineData} {F : α → SepProp}
+    (h : ∀ x, ExitS E l s (Satisfies (F x))) : ExitS E l s (Satisfies (∃∗ x, F x)) :=
+  fun _ ⟨hp, ⟨x, hx⟩, hk⟩ => h x _ ⟨hp, hx, hk⟩
 
 set_option maxHeartbeats 1000000 in
 /-- **The first copy loop**: the binder of `fvs[j]` read from the class record and written into `all[j]`. -/
@@ -115,11 +144,13 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
       rw [hsp]; apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
       have := s.regs.rsp.toBitVec.isLt; omega] at hsr hsw
-    xrunH hk
+    bv_hiddenK (xstep 4)
+    rotate_right 1
+    all_goals try (show X86WP.ExitS _ _ _ _; xrunH hk)
     case _ =>
       unfold ConclSlots ConLecheX86.Prove.F11.G4.Part144.MinorTy.slotLo
       xnormt
-      xrunH hk
+      bv_hiddenK (xstep 1)
       rename_i hne
       have hne' : s.regs.rcx.toBitVec ≠ BitVec.setWidth 64 (BitVec.extractLsb' 32 32 w0) := by
         simpa using hne
@@ -146,7 +177,8 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
         rw [List.length_map]; exact hfvs
       simp only [RoomRecs, IbList]
       rw [WordList.words32_cell g.fvsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs) j (by omega), ← h4j]
-      xrunH hk
+      bv_hiddenK (xstep 1)
+      all_goals bv_pruneK
       have hjf : j < g.fvs.length := by omega
       have hu : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32 = BitVec.ofNat 32 (g.fvs.getD j 0) := by
         rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s, List.getElem?_map,
@@ -169,7 +201,7 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
         simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hdxN]
         omega
       have hrdA : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
-        rw [hB15]; exact RdOK.of_wr hka.1.2.1
+        rw [hB15]; exact hka.1.2.1
       have hcapN : (BitVec.setWidth 64 ((ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32)).toNat < g.x.img.us.length := by
         rw [hdxN]; exact hcap
       have hcapN2 : (BitVec.setWidth 64 ((ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32)).toNat + 2 < g.x.img.us.length := by
@@ -212,11 +244,13 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
         rw [BitVec.toNat_ofNat, ← h3, Nat.mod_eq_of_lt (BitVec.isLt _)]
       rw [ConLecheX86.F2.Prove.F11.Leaf.StructDoms.KCells_eqF, ← hB15]
       clear hu hTy hbj hsnoc hset
+      refine wpS_unit8 (r := (BitVec.setWidth 64 ((ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32))) (us := g.x.img.us) (by xent) hcapN hrdA (fun _ _ => ?_)
       rcases ConLecheX86.F2.Prove.F11.Leaf.StructDoms.fvar_split hrep.1 hlivej with ⟨htag2, h4⟩ | htag2
       focus
         have hcapN3 : (BitVec.setWidth 64 ((ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32)).toNat + 3 < g.x.img.us.length := by
           rw [hdxN]; omega
-        xrunH hk
+        refine wpS_unit32 (r := (BitVec.setWidth 64 ((ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32))) (us := g.x.img.us) 3 (by xent) hcapN3 hrdA (fun _ _ => ?_)
+        xrunH hk stops ["ib_class_minor_ty__cp1k"]
       rotate_right
       focus
         xstep 3
@@ -231,7 +265,7 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
                | (simp only [hdxN, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hb' ⊢
                   omega))
           | skip
-        all_goals xrunH hk
+        skip
       all_goals first
         | (exfalso; rename_i hb
            have hb' := hb
@@ -268,7 +302,7 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
           ConLecheX86.Prove.F11.G4.Part144.MinorTy.cp_merge s.regs.rax.toBitVec (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.bs)) (4 * (a.a.x.nF + g.l) - 4 * j)
             (4 * (a.a.x.nF + g.l) - 4 * j - 4) _ (by omega) (by omega)]
         simp only [sepExists_sepConj_left, sepExists_sepConj_right]
-        refine ConLecheX86.Prove.F11.G4.Part144.wpS_sepExists fun vold => ?_
+        refine exitS_ex fun vold => ?_
         have hlen1 : s.regs.rcx.toBitVec.toNat < (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.bs) ++ [vold]).length := by
           rw [List.length_append, hpl, hrcx]
           simp

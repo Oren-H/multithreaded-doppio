@@ -1,6 +1,6 @@
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -352,8 +352,5 @@ ib_class_gen_rule__ret:
 def gcode : Program := g0 ++ g1 ++ g2 ++ g3 ++ g4 ++ g5 ++ g6 ++ g7 ++ g8 ++ g9 ++ g10 ++ g11 ++ g12 ++ g13 ++ g14 ++ g15 ++ g16 ++ g17 ++ g18 ++ g19
 
 def code : Program := ccode ++ gcode
-
-set_option maxRecDepth 100000 in
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_class_gen_rule := by rfl
 
 end ConLecheX86.F2.Prove.F11.G4.P0bCode

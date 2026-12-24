@@ -15,10 +15,8 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Pro
 open ConLecheX86.Prove.F11.Leaf (u32s)
 open ConLecheX86.F2.Prove.F11.MentionsGo (mentAnyC MAArgs EntryAfter EntryOK)
 open ConLecheX86.Prove.F11.MentionsGo (mentKind names bw)
-open ConLecheX86.F2.Compose.Bridge.RfvK (walkW kept_split keptOf keptOK_walk kept_walkLen kept_stamps
-  keptOf_wb keptOf_gen keptOf_walk)
+open ConLecheX86.F2.Compose.Bridge.RfvK (walkW keptOf keptOf_wb keptOf_gen keptOf_walk)
 open ConLecheX86.F2.Compose.Bridge.MentAnyK (bw_toNat lent_meets ownM qM qM')
-open ConLecheX86.F2.Compose.Bridge.MentAnyI (keptAcc_keptOf)
 
 namespace ConLecheX86.F2.Compose.Bridge.MentAnyH
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge

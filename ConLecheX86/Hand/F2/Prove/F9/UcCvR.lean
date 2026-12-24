@@ -13,7 +13,8 @@ import ConLecheX86.F2.Prove.F9.UcCrForm
 import ConLecheX86.F2.Prove.F9.UcSpec
 import ConLecheX86.F2.Prove.F9.UcTopCuts
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Hand.F2.Prove.Kept.ResWalkX
+import ConLecheX86.Hand.F2.Prove.Kept.ResMarkX
+import ConLecheX86.Hand.F2.Prove.F9.UnresMark
 import ConLecheX86.F2.Prove.Kept.FreshMeets
 import ConLecheX86.F2.Prove.F5c.LiftGap
 
@@ -111,12 +112,15 @@ theorem class_false {x : CArgs} {a : Int64}
   · exact Or.inl h
   · exact Or.inr ⟨e', by rw [e, he]; rfl, ha⟩
 
-/-- **The class of the end carries over** when the marking walk answered `false` with the store `st'`:
-`cv_resolve`'s exit is `unres_class`' own at `st'`. -/
-theorem class_false_mark {x : CArgs} {st' : Store} {a : Int64}
-    (hb : resMarkH x.st x.V (natLitH x.st x.V x.V.wk) (litFlagsH x.st x.V x.V.wk) x.h = some (false, st'))
-    (h : ClassAt (ucExit { x with st := st' }) a) : ClassAt (cvExitM x) a := by
-  have e : cvExitM x = some ((ucExit { x with st := st' }).getD .exhausted) := by simp only [cvExitM, hb]
+/-- **The class of the end carries over** when the marking walk's answer is `false`: `cv_resolve`'s exit is
+`unres_class`' own at the store with ANY R set, the model's (`v`) or the one that `res_mark` leaves (`vis'`), because
+the class reads no mark (`ucExit_res`). -/
+theorem class_false_mark {x : CArgs} {v vis' : HSet} {a : Int64}
+    (hb : resMarkH x.st x.V (natLitH x.st x.V x.V.wk) (litFlagsH x.st x.V x.V.wk) x.h =
+      some (false, { x.st with res := v }))
+    (h : ClassAt (ucExit { x with st := { x.st with res := vis' } }) a) : ClassAt (cvExitM x) a := by
+  rw [ucExit_res] at h
+  have e : cvExitM x = some ((ucExit x).getD .exhausted) := by simp only [cvExitM, hb, ucExit_res]
   rcases h with h | ⟨e', he, ha⟩
   · exact Or.inl h
   · exact Or.inr ⟨e', by rw [e, he]; rfl, ha⟩
@@ -146,7 +150,7 @@ theorem ret_mem {x : CArgs} {gen' : BitVec 32} {aws' : List (BitVec 64)} {f' : N
 
 /-! ## The walk's facts at the call -/
 
-/-- The ghost of `cv_resolve`'s call of `res_walk`: the store's R set is the visited set, the view's literal flags
+/-- The ghost of `cv_resolve`'s call of `res_mark`: the store's R set is the visited set, the view's literal flags
 are the walk's. -/
 def rwArgsC (x : CArgs) : ConLecheX86.F2.Prove.Kept.Fresh.RArgs :=
   { st := x.st, vis := x.st.res, us := x.img.us, V := x.V, lN := natLitH x.st x.V x.V.wk,
@@ -159,8 +163,7 @@ def cxM (x : CArgs) (vis : HSet) (us : List (BitVec 32)) : CArgs :=
 /-- The access facts of the call: only the arena's length is read, which the walk keeps. -/
 theorem acc_fresh {x : CArgs} {us' : List (BitVec 32)} (hl : us'.length = x.img.us.length)
     (h : StoreAcc2 x.B x.S x.img) : StoreAcc2 x.B x.S { x.img with us := us' } := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := h
-  exact ⟨h1, by simp only []; rw [hl]; exact h2, h3, h4, h5⟩
+  exact h.of_geom hl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- `unres_class`' arguments at the store and image the walk left (only the R set and header bits 10 changed). -/
 theorem args_fresh {x : CArgs} {t : MachineData} {vis' : HSet} {us' : List (BitVec 32)}
@@ -172,7 +175,7 @@ theorem args_fresh {x : CArgs} {t : MachineData} {vis' : HSet} {us' : List (BitV
   have hn : ConLecheX86.Prove.F7.LitOk.NamesAt ({ x.st with res := vis' } : Store) x.hs
       (ConLecheX86.Prove.F7.LitOk.slotsOf 2) := fun p hp =>
     ConLecheX86.Link.decodeN_ext (st := x.st) (st' := { x.st with res := vis' })
-      ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩ (hhn.2.1 p hp)
+      ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩ (hhn.2.1 p hp)
   exact ⟨h14, h15, hdi, ConLecheX86.F2.Prove.Kept.Fresh.StoreImgOK2_res hok vis' us' har hfw,
     ConLecheX86.F2.Prove.F5c.Lift.Facts.EnvRep.step hrep
       (ConLecheX86.F2.Prove.F5c.Lift.Facts.WStep.of_fresh (k := 0) hok.wf2 hfw) vis',
@@ -196,10 +199,10 @@ def cuts (x : CArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut whe
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
-/-- The whole of `cv_resolve`, relative to `consts_resolve`, `res_walk` and `unres_class`. -/
+/-- The whole of `cv_resolve`, relative to `consts_resolve`, `res_mark` and `unres_class`. -/
 theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
     (hC : ConLecheX86.F2.Prove.F9.Uc.CrForm.crTopXE.Meets 0 (Kraken.Labels.label! "consts_resolve"))
-    (hW : ConLecheX86.F2.Prove.Kept.Fresh.resWalkX.Meets 0 (Kraken.Labels.label! "res_walk"))
+    (hW : ConLecheX86.F2.Prove.Kept.Fresh.resMarkX.Meets 0 (Kraken.Labels.label! "res_mark"))
     (hU : ucTopC.Meets 0 (Kraken.Labels.label! "unres_class"))
     (x : CArgs) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts x R ra t).Region (cvCR.Outcome 0 x R ra t) .entry := by
@@ -247,7 +250,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
     xcallHe hW with (rwArgsC x) (frame := F)
     case hd => omega
     case hmem =>
-      simp only [ConLecheX86.F2.Prove.Kept.Fresh.resWalkX, ConLecheX86.F2.Prove.Kept.Fresh.resWalkXB,
+      simp only [ConLecheX86.F2.Prove.Kept.Fresh.resMarkX, ConLecheX86.F2.Prove.Kept.Fresh.resMarkXB,
+        ConLecheX86.F2.Prove.Kept.Fresh.resWalkXB,
         ConLecheX86.F2.Prove.Kept.Fresh.resWalkCB, ConLecheX86.F2.Prove.Kept.Fresh.rwCells, rwArgsC, callEntry,
         MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero, SepProp.emp_sepConj]
       rw [hsub16, show (s.regs.rsp.toBitVec - 8#64).toNat - 8 - x.lo.toNat
@@ -256,19 +260,21 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
     case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; rw [e8]; omega
     case hdf => first | exact hdf | simpa using hdf
     case hargs =>
-      simp only [ConLecheX86.F2.Prove.Kept.Fresh.resWalkX, ConLecheX86.F2.Prove.Kept.Fresh.resWalkXB,
+      simp only [ConLecheX86.F2.Prove.Kept.Fresh.resMarkX, ConLecheX86.F2.Prove.Kept.Fresh.resMarkXB,
+        ConLecheX86.F2.Prove.Kept.Fresh.resWalkXB,
         ConLecheX86.F2.Prove.Kept.Fresh.resWalkCB, rwArgsC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       exact ⟨hdi, hok.wf2, hok.arena, ConLecheX86.F2.Prove.F5c.Lift.Facts.nameOK_of_rep hrep hv0, hl0, hl1, hdec,
         by omega, BitVec.isLt _⟩
     case hacc =>
-      simp only [ConLecheX86.F2.Prove.Kept.Fresh.resWalkX, ConLecheX86.F2.Prove.Kept.Fresh.resWalkXB,
+      simp only [ConLecheX86.F2.Prove.Kept.Fresh.resMarkX, ConLecheX86.F2.Prove.Kept.Fresh.resMarkXB,
+        ConLecheX86.F2.Prove.Kept.Fresh.resWalkXB,
         ConLecheX86.F2.Prove.Kept.Fresh.resWalkCB, rwArgsC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       refine ⟨?_, ?_, ?_⟩
       · rw [h15s]; exact hsa.2.1
       · exact RdOK.of_wr hwS
-      · rw [hsub16]; exact harea.below (by omega)
+      · exact ⟨by rw [hsub16]; exact harea.below (by omega), by rw [h15s]; exact hsa.nodes hok⟩
     case hstk =>
       refine ⟨hsr.within ?_, hsw.within ?_⟩ <;>
       · simp only [Reg64s.get64]
@@ -287,16 +293,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
       obtain ⟨b1, vis1, us1⟩ := r
       obtain ⟨hres, hrax, har1, hfw1⟩ := hφ
       have hrax' : s'.regs.rax.toBitVec = (if b1 then 1#64 else 0#64) := hrax
-      have hres' : crGo { x.st with res := {} } x.V (natLitH x.st x.V x.V.wk) (litFlagsH x.st x.V x.V.wk) {} x.h
-          x.st.res = some (b1, vis1) := hres
       have har1' : ConLecheX86.Prove.Store.ArenaOK2 { x.st with res := vis1 } us1 := har1
       have hfw1' : ConLecheX86.F2.Prove.Kept.Fresh.FreshW x.st x.img.us us1 := hfw1
-      have hmark := resMarkH_of_crGo hv0 hres'
-      clear hres har1 hfw1 hrax
+      clear har1 hfw1 hrax
       simp only [ConLecheX86.F2.Prove.Kept.Fresh.rwCells, rwArgsC, callEntry, afterCall, Reg64s.get64,
         Reg64s.set64]
       cases b1
       ·
+        obtain ⟨v0, hv⟩ := hres
+        have hmark := resMarkH_of_crGo (st := x.st) (lN := natLitH x.st x.V x.V.wk) (lS := litFlagsH x.st x.V x.V.wk)
+          (h := x.h) hv0 hv
+        clear hv
         have hra : s'.regs.rax.toBitVec = 0#64 := hrax'
         xrun hk stops ["unres_class"]
         · exfalso
@@ -331,6 +338,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
             · exact Runs.done (Or.inl (cv_end (ConLecheX86.Prove.Exit.GiveUpAt.trans hg h14' h15' hkept)
                 (class_false_mark hmark hcl) hman))
       ·
+        have hmark := resMarkH_of_crGo (st := x.st) (lN := natLitH x.st x.V x.V.wk) (lS := litFlagsH x.st x.V x.V.wk)
+          (h := x.h) hv0 hres
+        clear hres
         have hra : s'.regs.rax.toBitVec = 1#64 := hrax'
         xrun hk stops ["unres_class"]
         · xend
@@ -449,11 +459,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
 /-! ## The function -/
 
 set_option maxRecDepth 8192 in
-/-- **`cv_resolve` meets `cvCR`**, relative to `consts_resolve` and `res_walk` (in their X forms) and
+/-- **`cv_resolve` meets `cvCR`**, relative to `consts_resolve` and `res_mark` (in their X forms) and
 `unres_class`. -/
 theorem cv_resolve_meetsR {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
     (hC : ConLecheX86.F2.Prove.F9.Uc.CrForm.crTopXE.Meets 0 (Kraken.Labels.label! "consts_resolve"))
-    (hW : ConLecheX86.F2.Prove.Kept.Fresh.resWalkX.Meets 0 (Kraken.Labels.label! "res_walk"))
+    (hW : ConLecheX86.F2.Prove.Kept.Fresh.resMarkX.Meets 0 (Kraken.Labels.label! "res_mark"))
     (hU : ucTopC.Meets 0 (Kraken.Labels.label! "unres_class")) :
     cvCR.Meets 0 (Kraken.Labels.label! "cv_resolve") := by
   intro x R ra t hcall hargs hacc hstk

@@ -86,7 +86,7 @@ theorem putConstValF_run (fe : EnvV) (k v : Handle) (s₀ : RState) :
 
 theorem constTyAtFH_run (fe : EnvV) (compute : Handle → RM Handle) (k : Handle) (s₀ : RState) :
     constTyAtFH fe compute k s₀ =
-      match s₀.constTy.get? k with
+      match (s₀.constTy.get? k).filter fun i => decide (1 < i) with
       | some i => .ok (i, s₀)
       | none =>
         match compute k s₀ with
@@ -96,9 +96,9 @@ theorem constTyAtFH_run (fe : EnvV) (compute : Handle → RM Handle) (k : Handle
               { s₂ with constTy := s₂.constTy.put k i } else s₂)
           | none => .error .exhausted
         | .error e => .error e := by
-  simp only [constTyAtFH, probeConstTy, bind, StateT.bind, get, getThe, MonadStateOf.get,
+  simp only [constTyAtFH, probeConstTyAt, bind, StateT.bind, get, getThe, MonadStateOf.get,
     StateT.get, pure, StateT.pure, Except.pure, Except.bind]
-  cases hl : s₀.constTy.get? k with
+  cases hl : (s₀.constTy.get? k).filter fun i => decide (1 < i) with
   | some r => rfl
   | none =>
     show StateT.bind (compute k) _ s₀ = _
@@ -151,9 +151,17 @@ theorem KOK.putConstTy {s : RState} (h : KOK P env fe s) {k v : Handle} {n : Nam
     exact { h with
       constTy := fun k' i' hki => by
         rcases Memo.get?_put hki with ⟨rfl, rfl⟩ | hold
-        · exact ⟨n, us, ci, hk, h.res_of_bit hb hk, hci, hv⟩
+        · exact .inr ⟨n, us, ci, hk, h.res_of_bit hb hk, hci, hv⟩
         · exact h.constTy k' i' hold }
   · exact h
+
+/-- **The mark 'asked once' at a constant's node**: no type is kept by it. -/
+theorem KOK.markConstTy {s : RState} (h : KOK P env fe s) (k : Handle) : KOK P env fe { s with constTy := s.constTy.put k 1 } :=
+  { h with
+    constTy := fun k' i' hki => by
+      rcases Memo.get?_put hki with ⟨rfl, rfl⟩ | hold
+      · exact .inl rfl
+      · exact h.constTy k' i' hold }
 
 theorem KOK.putConstVal {s : RState} (h : KOK P env fe s) {k v : Handle} {n : Name}
     {us : List Level} {cv : ConstantVal} {val : Expr} {hint : ReducibilityHint}
@@ -319,11 +327,13 @@ theorem constTyAtFH_step {compute : Handle → RM Handle} (hc : ConstTySpec P en
   intro s₀ k n us hs hk
   refine triple_iff_run.mpr fun r s' hr => ?_
   rw [constTyAtFH_run] at hr
-  cases hl : s₀.constTy.get? k with
+  cases hl : (s₀.constTy.get? k).filter fun i => decide (1 < i) with
   | some r₀ =>
     simp only [hl, Except.ok.injEq, Prod.mk.injEq] at hr
     obtain ⟨rfl, rfl⟩ := hr
-    obtain ⟨n', us', ci, hk', -, hf, hi⟩ := hs.constTy k r₀ hl
+    obtain ⟨hl, h1⟩ := Option.filter_eq_some_iff.mp hl
+    rcases hs.constTy k r₀ hl with rfl | ⟨n', us', ci, hk', -, hf, hi⟩
+    · simp at h1
     rw [hk] at hk'
     simp only [Option.some.injEq, Expr.const.injEq] at hk'
     obtain ⟨rfl, rfl⟩ := hk'
@@ -448,7 +458,7 @@ theorem KOK.whnfCore_hit (henv : EnvWF env) {s : RState} (h : KOK P env fe s) {e
     {i r : Handle} {d : Nat} {e : Expr} (hget : ((s.memos eager).get .whnfCore).get? i = some r)
     (hi : s.store.decodeE i = some e) (hw : Expr.WScoped d e) :
     SimE (fun d e => whnfCore .verified eager env d e) d e s.store r := by
-  obtain ⟨a, b, ha, hb, -, hop⟩ := (h.memos eager).slot .whnfCore i r hget
+  obtain ⟨a, b, ha, hb, -, hop⟩ := (h.memos eager).slotAt .whnfCore i r hget
   rw [hi] at ha; cases ha
   have hrun := hop d hw.to_wscopedB
   exact ⟨b, hb, Slot.ws henv .whnfCore hrun hw, hrun⟩
@@ -517,21 +527,33 @@ theorem RState.eqv_emptyTables {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (
 /-- **The knot's invariant at the start** (every table empty, at any sizes): what the store and the
 environment view must meet. Covers `{ store := st }` (the sizes' defaults) and `RState.init st inLen`
 (`KOK.initLen`). -/
-theorem KOK.init {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (hwf : st.WF) (hbase : EnvOK st fe.base P)
-    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) :
+theorem KOK.init {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (hctx : st.ctx = []) (hwf : st.WF) (hbase : EnvOK st fe.base P)
+    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) (hz : ∀ x ∈ hm.mask, x = 0#64) (hE : Kept.EnvExtT P env)
+    (ha : hm.ask = {} := by rfl) (hk : hm.rk = {} := by rfl) :
     KOK P env fe { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL, hm := hm } where
   tabP := hT
   tabC := hT'
+  maskOK := fun x hm _ => .inl (hz x hm)
+  askOK := fun i a h => by rw [ha] at h; simp at h
+  rkOK := fun i a h => by rw [hk] at h; simp at h
+  ext := hE
   wf := hwf
   base := hbase
   view := hview
   res := hres
   plain := ⟨fun sl k v h => by
       cases sl <;> simp [RState.plain, RState.memos, MemoSet.get, RState.getU_emptyTables] at h,
-    fun a b r h => by simp [RState.plain, RState.memos, RState.getB_emptyTables] at h⟩
+    fun a b r h => by simp [RState.plain, RState.memos, RState.getB_emptyTables] at h,
+    fun _ k v h => by simp [RState.plain, RState.memos, MemoSet.get, RState.getU_emptyTables] at h,
+    fun k W h => by simp [RState.plain, RState.memos, RState.getW] at h,
+    fun i a b r h => by simp [RState.plain, RState.memos, RState.wayAt] at h,
+    fun a b r h => by simp [RState.plain, RState.memos] at h⟩
   eagerM := ⟨fun sl k v h => by
       cases sl <;> simp [RState.eagerM, RState.memos, MemoSet.get, RState.getU_emptyTables] at h,
-    fun a b r h => by simp [RState.eagerM, RState.memos, RState.getB_emptyTables] at h⟩
+    fun a b r h => by simp [RState.eagerM, RState.memos, RState.getB_emptyTables] at h, fun h => (nomatch h),
+    fun k W h => by simp [RState.eagerM, RState.memos] at h,
+    fun i a b r h => by simp [RState.eagerM, RState.memos, RState.wayAt] at h,
+    fun a b r h => by simp [RState.eagerM, RState.memos] at h⟩
   constTy := fun k i h => by simp [Memo.get?_empty] at h
   constVal := fun k i h => by simp [Memo.get?_empty] at h
   ruleBody := fun c j ls i h => by rw [RState.ruleBody_emptyTables] at h; cases h
@@ -539,32 +561,44 @@ theorem KOK.init {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (hwf : st.WF) (
   lnz := fun u b h => by simp [Memo.get?_empty] at h
   eqv := fun u v b h => by rw [RState.eqv_emptyTables] at h; cases h
   inst := fun k vs d r h => by simp [Memo.get?_empty] at h
+  opened := ⟨by simp, fun p v h => by simp at h⟩
+  names := ⟨fun p v h => by rw [hctx] at h; simp at h, by rw [hctx]; simp⟩
+  strict := rfl
 
 /-- **The knot's invariant at the checker's entry state** `RState.init st inLen` (the sizes from the
-input length). -/
-theorem KOK.initLen {st : Store} {inLen : Nat} (hwf : st.WF) (hbase : EnvOK st fe.base P)
-    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) :
-    KOK P env fe (RState.init st inLen) :=
-  KOK.init hwf hbase hview hres hT hT'
+input length), with the openings' question on. -/
+theorem KOK.initLen {st : Store} {inLen : Nat} (hctx : st.ctx = []) (hwf : st.WF) (hbase : EnvOK st fe.base P)
+    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) (hE : Kept.EnvExtT P env) :
+    KOK P env fe (RState.init st inLen).up :=
+  KOK.init hctx hwf hbase hview hres hT hT' (fun _ h => List.eq_of_mem_replicate h) hE
 
 /-- **`KOKL` at the entry state**: `KOK.init`, and `LOK` holds
 vacuously, T15 (`loc`) being empty there. -/
-theorem KOKL.init {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (hwf : st.WF) (hbase : EnvOK st fe.base P)
-    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) :
+theorem KOKL.init {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (hctx : st.ctx = []) (hwf : st.WF) (hbase : EnvOK st fe.base P)
+    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) (hz : ∀ x ∈ hm.mask, x = 0#64) (hE : Kept.EnvExtT P env)
+    (ha : hm.ask = {} := by rfl) (hk : hm.rk = {} := by rfl) :
     KOKL P env fe { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL, hm := hm } where
-  toKOK := KOK.init hwf hbase hview hres hT hT'
+  toKOK := KOK.init hctx hwf hbase hview hres hT hT' hz hE ha hk
   lok :=
     { view := hview
       way0 := fun i w h => by simp at h
       way1 := fun i w h => by simp at h
       stamps := fun i w h => by simp at h
       boundary := fun _ i w h => by simp at h
-      pairs := fun i w h => by simp at h }
+      pairs := fun i w h => by simp at h
+      at2 := Nat.zero_le _
+      pairs2 := fun _ a b eager r h => by simp at h }
 
-/-- `KOKL.init` at `RState.init`. -/
-theorem KOKL.initLen {st : Store} {inLen : Nat} (hwf : st.WF) (hbase : EnvOK st fe.base P)
-    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) :
-    KOKL P env fe (RState.init st inLen) :=
-  KOKL.init hwf hbase hview hres hT hT'
+/-- `KOKL.init` at `RState.init`, with the openings' question on. -/
+theorem KOKL.initLen {st : Store} {inLen : Nat} (hctx : st.ctx = []) (hwf : st.WF) (hbase : EnvOK st fe.base P)
+    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) (hE : Kept.EnvExtT P env) :
+    KOKL P env fe (RState.init st inLen).up :=
+  KOKL.init hctx hwf hbase hview hres hT hT' (fun _ h => List.eq_of_mem_replicate h) hE
+
+/-- **The invariant between two questions at `RState.init`**, at the flag the entry state has itself. -/
+theorem KOKB.initLen {st : Store} {inLen : Nat} (hctx : st.ctx = []) (hwf : st.WF) (hbase : EnvOK st fe.base P)
+    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) (hE : Kept.EnvExtT P env) :
+    KOKB (RState.init st inLen).strict P env fe (RState.init st inLen) :=
+  ⟨rfl, hctx, KOKL.initLen hctx hwf hbase hview hres hT hT' hE⟩
 
 end ConLecheX86.Link

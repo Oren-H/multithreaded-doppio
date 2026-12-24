@@ -1,5 +1,3 @@
-import ConLecheX86Text.Checker3C16
-import Kraken.X64.Parser
 import ConLecheX86.Prove.F10.HoistPTC16
 import ConLecheX86.Prove.F10.HoistPUC16
 import ConLecheX86.Prove.F10.HoistPFC16
@@ -23,20 +21,8 @@ variable [XHost]
 
 /-! ## The model's values of a call -/
 
-/-- ORDER's DECL indices `[0, M)`. -/
-abbrev olOf (x : HArgs hoistV) : List Nat := (x.o.cells.take x.o.m).map (·.toNat)
-
-/-- The records ORDER names: position `p` is record `xs[p]` (= `all[ORDER[p]]`). -/
-abbrev xsOf (x : HArgs hoistV) : Array DeclH := ofOrder x.all (olOf x)
-
 /-- The hoist area's image. -/
 abbrev hiOf (x : HArgs hoistV) : HImg := x.hi
-
-/-- The op positions of the whole order. -/
-abbrev opsL (x : HArgs hoistV) : List Nat := opsF x.st (xsOf x) x.o.m
-
-/-- The position of op `o`. -/
-abbrev opI (x : HArgs hoistV) (o : Nat) : Nat := (opsL x).getD o 0
 
 /-- The roots of one member of a block (`rootsH` of an IND record is their concatenation, `rootsH_ind`). -/
 def rootsCI (ci : CInfoH) : List Handle := ci.cv.type :: (match ci with
@@ -76,14 +62,8 @@ abbrev tOff (g : Geo) : Nat := 8 * 2 ^ g.lg
 abbrev oOff (M : Nat) (g : Geo) : Nat := 8 * 2 ^ g.lg + r8Of M
 abbrev vOff (M : Nat) (g : Geo) : Nat := 8 * 2 ^ g.lg + 2 * r8Of M
 abbrev sOff (M : Nat) (g : Geo) : Nat := 8 * 2 ^ g.lg + 2 * r8Of M + 8 * 2 ^ g.vlg
-abbrev eOff (x : HArgs hoistV) (g : Geo) : Nat := 8 * 2 ^ g.lg + 2 * r8Of x.o.m + 8 * 2 ^ g.vlg + 4 * R0Of x g
 
-/-- The addresses of the carved parts. -/
-abbrev aT (x : HArgs hoistV) (g : Geo) : BitVec 64 := (hiOf x).hb + BitVec.ofNat 64 (tOff g)
-abbrev aO (x : HArgs hoistV) (g : Geo) : BitVec 64 := (hiOf x).hb + BitVec.ofNat 64 (oOff x.o.m g)
-abbrev aV (x : HArgs hoistV) (g : Geo) : BitVec 64 := (hiOf x).hb + BitVec.ofNat 64 (vOff x.o.m g)
 abbrev aS (x : HArgs hoistV) (g : Geo) : BitVec 64 := (hiOf x).hb + BitVec.ofNat 64 (sOff x.o.m g)
-abbrev aE (x : HArgs hoistV) (g : Geo) : BitVec 64 := (hiOf x).hb + BitVec.ofNat 64 (eOff x g)
 
 /-! ## The images and the memory -/
 
@@ -95,18 +75,6 @@ structure FImg where
   vs : List (BitVec 64)
   sk : List (BitVec 32)
   cs : List (BitVec 32)
-
-/-- The carved hoist area (the right side of `area_split`). -/
-def areaC (x : HArgs hoistV) (g : Geo) (im : FImg) : SepProp :=
-  ((hiOf x).hb ↦₆₄* im.ixs) ∗ ((aT x g ↦₃₂* im.ts) ∗ ((aO x g ↦₃₂* im.os) ∗ ((aV x g ↦₆₄* im.vs) ∗
-    ((aS x g ↦₃₂* im.sk) ∗ (aE x g ↦ₛ List.replicate (hxOf x - eOff x g) 0)))))
-
-/-- The body after the carve (`S` = r14, `B` = r15): the contract's `pre` with ORDER's cells `im.cs` and the area
-carved. -/
-def bodyC (x : HArgs hoistV) (g : Geo) (S B : BitVec 64) (im : FImg) : SepProp :=
-  StoreCells B S x.img ∗ (DeclCells S x.d ∗ (OrderCells S ⟨x.o.ob, x.o.m, im.cs⟩ ∗
-    (((S + 1608#64) ↦₆₄ (hiOf x).hb) ∗ (((S + 2160#64) ↦₆₄ BitVec.ofNat 64 (hxOf x)) ∗
-      (areaC x g im ∗ (depsA ↦ᵣ depsBytes))))))
 
 /-- The frame at a cut (`r` = the cut's `rsp` = the entry's `rsp - 664`): the return cell, the four saved
 registers, the 79 local words `fw`, then `B`. -/
@@ -136,9 +104,6 @@ structure WalkG where
   ws : List Handle
   rest : List Handle
   vcnt : Nat
-
-def dsCur (x : HArgs hoistV) (og : OpG) (w : WalkG) : List Nat :=
-  (pushAll (opI x og.o) w.k w.ds0.toArray (w.acc.map ((idxH (xsOf x))[·]?))).toList
 
 /-! ## The cut table -/
 
@@ -184,6 +149,6 @@ theorem any_absorb {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R
 
 /-- Drop every part of a memory fact but the frame `R`. -/
 macro "hgive_mem " h:ident : tactic =>
-  `(tactic| (replace $h := any_frame $h; repeat (first | exact $h | replace $h := any_absorb $h)))
+  `(tactic| (replace $h := any_frame $h; repeat (first | with_reducible exact $h | replace $h := any_absorb $h)))
 
 end ConLecheX86.Prove.F10.HoistC16

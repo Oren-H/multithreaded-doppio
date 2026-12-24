@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.Frame
 public import ConLecheX86.M4b.Shim
 public import ConLecheX86.M4b.Route
@@ -121,19 +120,17 @@ theorem RelAux.intern_step {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
   rw [(hI (σ := σ)).store_set]
   exact ⟨⟨a, b, c⟩, hi⟩
 
-/-- an accepted `internE (.fvar i ty)` is a pure step answering a handle that decodes to `.fvar i tyP`. -/
+/-- an accepted `internFVarE i ty` is a pure step answering a handle that decodes to `.fvar i tyP`. -/
 theorem RelAux.internFVar_run {s s' : σ} {i : Nat} {ty fv : Handle} {tyP : Expr} (hok : StateOK s)
     (ht : (IndCtx.store s).decodeE ty = some tyP)
-    (hr : (internE (.fvar i ty) : AM σ Handle) s = .ok (fv, s')) :
+    (hr : (internFVarE i ty : AM σ Handle) s = .ok (fv, s')) :
     PStep s s' ∧ (IndCtx.store s').decodeE fv = some (.fvar i tyP) := by
   have hk : (IndCtx.store s).KidsOK (.e (.fvar i ty)) := by
     show ((IndCtx.store s).decodeE ty).isSome = true
     rw [ht]; rfl
+  obtain ⟨hi29, hr⟩ := internFVarE_inv hr
   obtain ⟨p, hi⟩ := RelAux.intern_step hok hk hr
-  have hN := (Link.intern_spec hok.wf hk hi).2.2.1
-  refine ⟨p, ?_⟩
-  rw [Link.decodeE_view_lt (Link.viewE_of_node hN) (p.ok.wf.kids_lt hN)]
-  simp [decodeE_ext p.ext ht]
+  exact ⟨p, (mkFVar_spec hok.ctx hok.wf ht ((mkFVar_eq hi29).trans hi)).2.2⟩
 
 end Helpers2
 
@@ -370,7 +367,7 @@ theorem lvlEq?_pstep {P env : Env} {fe : EnvV} {s s' : σ} {u v : Handle} {r : O
   obtain ⟨lu, hlu⟩ := Option.isSome_iff_exists.mp hu
   obtain ⟨lv, hlv⟩ := Option.isSome_iff_exists.mp hv
   obtain ⟨hk', hx, -⟩ := (hI (σ := σ)).isEquivL hk hlu hlv hrun
-  exact ⟨⟨(hI (σ := σ)).wf hk'⟩, hx,
+  exact ⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hx,
     fun P' env' V' hk2 => ((hI (σ := σ)).isEquivL hk2 hlu hlv hrun).1⟩
 
 theorem readLevelM_pstep {s s' : σ} {h : Handle} {u : Level}
@@ -520,8 +517,8 @@ variable {σ : Type} [IndCtx σ] [IndLaw σ]
 theorem fvarB_pstep {fuel : Nat} {s₀ s' : σ} {e : Handle} {eP : Expr}
     {r : Nat} (hok : StateOK s₀) (hd : (IndCtx.store s₀).decodeE e = some eP)
     (hrun : (Ind.fvarB fuel e : AM σ Nat) s₀ = .ok (r, s')) :
-    PStep s₀ s' ∧ IndCtx.store s' = IndCtx.store s₀ ∧ r = Expr.fvarB eP := by
-  obtain ⟨rfl, h2⟩ := ExprOpsAux.fvarB_run hok.wf hrun
+    PStep s₀ s' ∧ IndCtx.store s' = IndCtx.store s₀ ∧ rangeCut r = rangeCut (Expr.fvarB eP) := by
+  obtain ⟨rfl, h2⟩ := ExprOpsAux.fvarB_run hok.wf hok.ctx hrun
   exact ⟨PStep.refl hok, rfl, by rw [Expr.fvarB_eq]; exact h2 eP hd⟩
 
 theorem allM_E_ckQ {P env : Env} {fe : EnvV} {f : Handle → AM σ Bool}

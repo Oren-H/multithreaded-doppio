@@ -62,7 +62,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^
     intro ra' a' s' hends hm'
     refine X86WP.Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends hsaved.2.2.2.2.1
       hsaved.2.2.2.2.2 hkept, ?_⟩))
-    repeat (first | exact hm' | replace hm' := any_absorb hm')
+    repeat (first | with_reducible exact hm' | replace hm' := any_absorb hm')
   case hret =>
     intro s' _
     simp only [psStrC]
@@ -72,11 +72,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^
     · xend
       refine Or.inr ⟨⟨rej, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, rfl, hkept⟩, ?_⟩
       have hm1 := Satisfies.mono (sepConj_mono_left (entails_anyHeap _)) hm
-      repeat (first | exact hm1 | replace hm1 := any_absorb hm1)
+      repeat (first | with_reducible exact hm1 | replace hm1 := any_absorb hm1)
     · xend
       refine Or.inr ⟨⟨exh, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, rfl, hkept⟩, ?_⟩
       have hm1 := Satisfies.mono (sepConj_mono_left (entails_anyHeap _)) hm
-      repeat (first | exact hm1 | replace hm1 := any_absorb hm1)
+      repeat (first | with_reducible exact hm1 | replace hm1 := any_absorb hm1)
     · rename_i heven _ _ hroom _
       have hst : StrRes x s'.regs.rax.toBitVec s'.regs.rdx.toBitVec ptr buf' := hsr
       obtain ⟨hx, hi, hv, hs, hb, hr, hd⟩ := HInv.start hinv hbuf hcap hst heven hroom

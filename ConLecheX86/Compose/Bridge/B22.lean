@@ -1,6 +1,9 @@
 import ConLecheX86.Prove.F11.StreamClosedK
 import ConLecheX86.Prove.F11.KCallees
-import ConLecheX86.Prove.F5.SpineC
+import ConLecheX86.Prove.Store.Acc
+import ConLecheX86.M3a.RedBase
+import X86WP.Heap.Store
+import X86WP.Mech.Contract
 import ConLecheX86.Prove.F11.DreadRead
 import ConLecheX86.Prove.F7.KFacts
 
@@ -52,25 +55,7 @@ decreasing_by exact lt3 hf3
 
 /-! ## The frame: the knot's cells besides the arena words -/
 
-open ConLecheX86.Prove.F11.StreamClosedK (storeRest kRest kgeom_refl meets_refine_res)
-
-/-- The knot's pre is the arena words beside the frame. -/
-theorem pre_split {V : KView} {S B r15 : BitVec 64} (h15 : r15 = B) (x : KImg V) (W : SepProp) :
-    KCells V S B x ∗ W ⊢ (r15 ↦₆₄* x.img.ws) ∗ (storeRest S x.img ∗ kRest V S B x ∗ W) := by
-  rw [h15]
-  have e : KCells V S B x = ((B ↦₆₄* x.img.ws) ∗ storeRest S x.img) ∗ kRest V S B x := by
-    simp only [KCells, StoreCells, storeRest, kRest, sepConj_assoc]
-  rw [e, sepConj_assoc, sepConj_assoc]
-  exact entails_refl _
-
-/-- The arena words beside the frame are the knot's cells. -/
-theorem post_join {V : KView} {S B r15 : BitVec 64} (h15 : r15 = B) (x : KImg V) (W : SepProp) :
-    (r15 ↦₆₄* x.img.ws) ∗ (storeRest S x.img ∗ kRest V S B x ∗ W) ⊢ KCells V S B x ∗ W := by
-  rw [h15]
-  have e : KCells V S B x = ((B ↦₆₄* x.img.ws) ∗ storeRest S x.img) ∗ kRest V S B x := by
-    simp only [KCells, StoreCells, storeRest, kRest, sepConj_assoc]
-  rw [e, sepConj_assoc, sepConj_assoc]
-  exact entails_refl _
+open ConLecheX86.Prove.F11.StreamClosedK (meets_refine_res)
 
 /-! ## The bridge -/
 

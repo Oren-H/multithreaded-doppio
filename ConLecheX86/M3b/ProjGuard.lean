@@ -3,6 +3,7 @@ module
 
 public import ConLecheX86.M3b.Ops
 public import ConLecheX86.M3a.RM
+public import ConLecheX86.M3a.OpenH
 
 @[expose] public section
 
@@ -117,19 +118,30 @@ cutoff, then the walk. -/
 @[inline] def hasLooseBVarInH (d w : Nat) (e : H) : RM Bool :=
   if w = 0 then pure false else Red.readS (looseBVarInS · w e d)
 
-/-! ## The opening of the parameters, the fast case, the field loop -/
+/-- The reject of a telescope that binds too few parameters or fields. -/
+def guardFewH {α : Type} : RM α := failE (.invalid "projection from a propositional structure must be a proposition")
 
-def openPisRawGoH (acc : List H) : Nat → H → Nat → RM (Option (List H × List H × H))
-  | 0, e, _ => pure (some ([], acc, e))
-  | n + 1, e, i => do
+def checkGuardRowsH (k : KnotH) (guardSort : Level) (d : Nat) : List H → RM Unit
+  | [] => pure ()
+  | dom :: rest => do
+    let t ← k.inferIO d dom
+    let w ← k.whnf d t
+    match ← viewE w with
+    | .sort u => do
+      let uL ← levelOf u
+      unless Level.zeroWhereZero guardSort uL do
+        failE (.invalid "projection from a propositional structure must be a proposition")
+      checkGuardRowsH k guardSort d rest
+    | _ => failE (.invalid "expected a sort")
+
+def openPisH (cont : List H → H → RM Unit) (acc : List H) : Nat → H → Nat → RM Unit
+  | 0, e, _ => cont acc e
+  | n + 1, e, d => do
     match ← viewE e with
     | .forallE dom body =>
       let t ← instListH dom acc
-      let fv ← mkE (.fvar i t)
-      match ← openPisRawGoH (fv :: acc) n body (i + 1) with
-      | some (fvs, acc', r) => pure (some (fv :: fvs, acc', r))
-      | none => pure none
-    | _ => pure none
+      withOpen d t fun fv => openPisH cont (fv :: acc) n body (d + 1)
+    | _ => guardFewH
 
 /-- CoreC `projGuardFastC k j e`, on the raw field telescope: `some` the projected
 field's raw domain where no field's type up to the projected one, and nothing after it, mentions a field
@@ -146,42 +158,33 @@ def projGuardFastH : Nat → Nat → H → RM (Option H)
       if ← hasLooseBVarInH 0 j dom then pure none else projGuardFastH k (j + 1) body
     | _ => pure none
 
-/-- CoreC `projGuardRowsGoC k d e`: the field loop. A field the rest of the
-telescope uses (`hasLooseBVarBH 0`) is a row and is opened at its free variable (`mkE (.fvar d dom)`,
-`inst1H`); one it does not use is stepped over; the projected field's domain is the last row. `none`
-where the telescope binds too few fields. -/
-def projGuardRowsGoH : Nat → Nat → H → RM (Option (List (Nat × H)))
-  | 0, d, e => do
+def guardRowsH (cont : List H → RM Unit) (rows : List H) : Nat → Nat → H → RM Unit
+  | 0, _, e => do
     match ← viewE e with
-    | .forallE dom _ => pure (some [(d, dom)])
-    | _ => pure none
+    | .forallE dom _ => cont (dom :: rows).reverse
+    | _ => guardFewH
   | k + 1, d, e => do
     match ← viewE e with
     | .forallE dom body =>
       if ← hasLooseBVarBH 0 body then
-        let fv ← mkE (.fvar d dom)
-        let b ← inst1H body fv
-        match ← projGuardRowsGoH k (d + 1) b with
-        | some rows => pure (some ((d, dom) :: rows))
-        | none => pure none
-      else projGuardRowsGoH k (d + 1) body
-    | _ => pure none
+        withOpen d dom fun fv => do
+          let b ← inst1H body fv
+          guardRowsH cont (dom :: rows) k (d + 1) b
+      else guardRowsH cont rows k (d + 1) body
+    | _ => guardFewH
 
-/-- **con-leche's `projGuardRowsC nP idx cty` on handles**: the parameters opened
-with the residual left raw (`openPisRawGoH`); where the fast case answers (`projGuardFastH`), the one
-row is the projected field's domain with its parameters substituted (`instListH dom acc idx`);
-otherwise the residual is substituted (`instListH r acc`) and its fields stepped
-(`projGuardRowsGoH`). -/
-def projGuardRowsH (nP idx : Nat) (cty : H) : RM (Option (List (Nat × H))) := do
-  match ← openPisRawGoH [] nP cty 0 with
-  | some (_, acc, r) =>
+/-- **con-leche's `projGuardRowsC nP idx cty` and `checkGuardRowsI` on handles**, from the depth `D`: the
+parameters opened with the residual left raw (`openPisH`); where the fast case answers (`projGuardFastH`), the one row is the projected field's
+domain with its parameters substituted (`instListH dom acc idx`); otherwise the residual is substituted (`instListH r acc`) and its fields stepped
+(`guardRowsH`). All rows are asked at the depth `D + nP + idx`. -/
+def projGuardH (k : KnotH) (guardSort : Level) (D nP idx : Nat) (cty : H) : RM Unit :=
+  openPisH (fun acc r => do
     match ← projGuardFastH idx 0 r with
     | some dom =>
       let t ← instListH dom acc idx
-      pure (some [(nP + idx, t)])
+      checkGuardRowsH k guardSort (D + nP + idx) [t]
     | none =>
       let r' ← instListH r acc
-      projGuardRowsGoH idx nP r'
-  | none => pure none
+      guardRowsH (checkGuardRowsH k guardSort (D + nP + idx)) [] idx (D + nP) r') [] nP cty D
 
 end ConLecheX86.Model

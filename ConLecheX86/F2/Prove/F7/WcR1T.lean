@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F7.WcR1Aux
-import ConLecheX86.F2.Prove.F7.WhnfMeets2
+import ConLecheX86.F2.Prove.F7.WhnfBase2
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -72,7 +72,9 @@ theorem r_finish {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) 
       · rw [ht, area_frame (by rw [hsp]; omega) hs120]
         refine SepProp.Satisfies.mono ?_ hm
         simp only [LocCells]
-        xent
+        refine Entails.trans (Q := CntC L.r y.a.f s.regs.rsp.toBitVec ∗ ?F) ?h1 (Entails.trans (sepConj_mono_left (cnt_region _ _ _)) ?h2)
+        case h1 => xent
+        case h2 => xent
 
 theorem r_store {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (n : Nat)
     (hbelow : KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64)
@@ -88,7 +90,7 @@ theorem r_store {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
     | nil => exact absurd rfl hP
     | cons p P' => exact ⟨p, P', rfl⟩
   obtain ⟨-, -, -, -, hr32⟩ := Whnf.live_facts hrep.1 hr
-  obtain ⟨-, -, -, -, hp32⟩ := Whnf.live_facts hrep.1 (hpl p (List.mem_cons_self ..))
+  obtain ⟨-, -, -, -, hp32⟩ := Whnf.live_facts hrep.1 (hpl p (List.mem_cons_self ..)).live
   have hS : y.S = s.regs.r14.toBitVec := by rw [hs14, h14]
   have hB : y.B = s.regs.r15.toBitVec := by rw [hs15, h15]
   have hpkN := ConLecheX86.Prove.F7.WhnfCore.R1Aux.pk_toNat (P := p :: P') hP120
@@ -109,7 +111,7 @@ theorem r_store {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
   case h14 => exact hS.symm
   case h15 => exact hB.symm
   case hregs =>
-    refine ⟨?_, Whnf.zext32 h13 hr32, hpl p (List.mem_cons_self ..), hr⟩
+    refine ⟨⟨?_, Whnf.zext32 h13 hr32, (hpl p (List.mem_cons_self ..)).live, hr⟩, (hpl p (List.mem_cons_self ..)).nv⟩
     show (BitVec.setWidth 64 (BitVec.ofNat 32 p)).toNat = p
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
   case hrep => exact hrep
@@ -202,6 +204,8 @@ theorem r_store {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
         simp only [BitVec.add_assoc, BitVec.reduceAdd]
         refine SepProp.Satisfies.mono ?_ hm
         simp only [LocCells, PendAt, BitVec.add_assoc, BitVec.reduceAdd]
-        xent
+        refine Entails.trans (Q := CntC L.r y.a.f (s.regs.rsp.toBitVec + 16#64) ∗ ?F) ?h1 (Entails.trans (sepConj_mono_left (cnt_region _ _ _)) ?h2)
+        case h1 => xent
+        case h2 => simp only [BitVec.add_assoc, BitVec.reduceAdd]; xent
 
 end ConLecheX86.F2.Prove.F7.WhnfCore

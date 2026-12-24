@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F7.CtxCall1
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KOut
@@ -17,7 +18,7 @@ namespace ConLecheX86.F2.Prove.F7.RecEtaTele
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.RecEtaTele
 
 open_if_ns ConLecheX86.F2.Prove.F7
-/-- `rec_eta_tele:` (46 instructions). -/
+/-- `rec_eta_tele:` (47 instructions). -/
 def b0 : Program := ⸨prog|
 rec_eta_tele:
   cmpq 56(%r14), %rsp
@@ -41,7 +42,8 @@ rec_eta_tele:
   movl %eax, %ebp
   movq %r13, %rdi
   movl 4(%r15,%rbp,4), %esi
-  callq st_mk_fvar
+  xorl %edx, %edx
+  callq ctx_open
   movq %rax, 0(%rsp)
   movl 8(%r15,%rbp,4), %edi
   movl %eax, %esi
@@ -60,8 +62,8 @@ rec_eta_tele:
   je rec_eta_tele__ret
   movl %eax, %edi
   movq %r13, %rsi
-  xorl %edx, %edx
-  callq abs1
+  movl $1, %edx
+  callq ctx_close
   movl 4(%r15,%rbp,4), %edi
   movl %eax, %esi
   callq st_mk_lam

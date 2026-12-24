@@ -11,7 +11,7 @@ open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.F7.UnfoldWhnf
 
-open ConLecheX86.Prove.F7.UnfoldDef (appFn_ok appArgs_ok args_zero)
+open ConLecheX86.Prove.F7.UnfoldDef (appFn_ok appArgs_ok)
 
 variable {fe : EnvV} {k : KnotH} {d : Nat}
 

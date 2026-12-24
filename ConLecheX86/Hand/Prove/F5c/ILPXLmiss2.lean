@@ -38,7 +38,7 @@ theorem mem7_fr {V : Tables2} {x : GXArgs V} {R : SepProp} {ra : Int64} {t : Mac
     {w0 w1 w2 w3 r : BitVec 64} (hr : r = t.regs.rsp.toBitVec - BitVec.ofNat 64 56) :
     Mem7 x R ra t ls w0 w1 w2 w3 =
       (((r + 56#64) ↦₆₄ ra.toBitVec) ∗
-        (((r + 48#64) ↦₆₄ keyOf t) ∗ ((r + 40#64) ↦₆₄ lxAddr x (keyOf t)) ∗
+        (((r + 48#64) ↦₆₄ keyOf t) ∗ ((r + 40#64) ↦₆₄ lxOff x (keyOf t)) ∗
           ((r + 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((r + 24#64) ↦₆₄ w3) ∗
           ((r + 16#64) ↦₆₄ w2) ∗ ((r + 8#64) ↦₆₄ w1) ∗ (r ↦₆₄ w0)) ∗
         StackCells x.lo r ∗
@@ -78,13 +78,13 @@ theorem ls_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
 omit [XHost] in
 /-- `MemLoop` with the frame at `r` (= the entry's stack pointer `- 56`). -/
 theorem memLoop_fr {V : Tables2} {x : GXArgs V} {R : SepProp} {ra : Int64} {t : MachineData} {ls : LS V}
-    {n vs i need : Nat} {cells : List (BitVec 32)} {r : BitVec 64}
+    {n vs need : Nat} {w2 : BitVec 64} {cells : List (BitVec 32)} {r : BitVec 64}
     (hr : r = t.regs.rsp.toBitVec - BitVec.ofNat 64 56) :
-    MemLoop x R ra t ls n vs i need cells =
+    MemLoop x R ra t ls n vs w2 need cells =
       (((r + 56#64) ↦₆₄ ra.toBitVec) ∗
-        (((r + 48#64) ↦₆₄ keyOf t) ∗ ((r + 40#64) ↦₆₄ lxAddr x (keyOf t)) ∗
+        (((r + 48#64) ↦₆₄ keyOf t) ∗ ((r + 40#64) ↦₆₄ lxOff x (keyOf t)) ∗
           ((r + 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((r + 24#64) ↦₆₄ BitVec.ofNat 64 need) ∗
-          ((r + 16#64) ↦₆₄ BitVec.ofNat 64 i) ∗ ((r + 8#64) ↦₆₄ BitVec.ofNat 64 vs) ∗
+          ((r + 16#64) ↦₆₄ w2) ∗ ((r + 8#64) ↦₆₄ BitVec.ofNat 64 vs) ∗
           (r ↦₆₄ BitVec.ofNat 64 n)) ∗
         (ConLecheX86.Prove.Store.pointsToWords32 (r - BitVec.ofNat 64 need) cells) ∗
         StackCells x.lo (r - BitVec.ofNat 64 need) ∗
@@ -109,7 +109,7 @@ set_option linter.unusedVariables false in
 set_option maxHeartbeats 4000000 in
 /-- **The region of `inst_lparams_gx__lmiss`**: from the cut `.lmiss n vs w2 w3` (the const arm's list `vs` past its
 cutoff and not in LX, `rax = vs`, the frame's words 0 and 1 the name and the list), the buffer of
-`need = 16 ⌈4 |hs| / 16⌉` bytes carved below the frame and the cut `.constLoop` at index 0, or a give-up. -/
+`need = 16 ⌈4 |hs| / 16⌉` bytes carved below the frame and the list loop's first round, or a give-up. -/
 theorem r_lmiss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (H : Hyps V dm N) (x : GXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (n vs : Nat)
     (w2 w3 : BitVec 64) :
@@ -119,9 +119,9 @@ theorem r_lmiss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
   obtain ⟨hdft, ⟨⟨hpp, hpairs, hsh, htab, hlxb, hrbx, hrbp, hr12, hrdi, ⟨E, hdecE⟩, hlp, hfit⟩, hbnd⟩, hacc, hal⟩ := id hF
   obtain ⟨hok, hvok, hLok, hwl, hwb, hsl⟩ := id hpp
   obtain ⟨⟨hsa, hva, hla, hwa, harea⟩, hlxacc⟩ := id hacc
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
-  have hB : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
   obtain ⟨hdn, hdls⟩ := const_kids hok.wf hv
   obtain ⟨L, hL⟩ := Option.isSome_iff_exists.mp hdls
   obtain ⟨hs, hvl, -, -⟩ := ConLecheX86.Link.decodeLs_inv hL
@@ -151,7 +151,8 @@ theorem r_lmiss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
     xend
     exact go_exh GiveUp.exhausted h14 h15 hdf hkept (drop_of (by xent) hm)
   ·
-    rename_i hu1 hu2
+    have hu1 : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
+    have hu2 : (s.regs.rsp.toBitVec - x.lim).ult (u64At x.img.us (s.regs.rax.toBitVec.toNat + 2) * 4#64 + 15#64 &&& 18446744073709551600#64) = false := by assumption
     rw [eN] at hu2
     have hu1' : ¬ s.regs.rsp.toBitVec.toNat < x.lim.toNat := by
       intro h; simp only [BitVec.ult, decide_eq_false_iff_not] at hu1; exact hu1 h
@@ -164,14 +165,29 @@ theorem r_lmiss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
     rw [stackCells_below hroom]
     refine exitS_carve (b := s.regs.rsp.toBitVec - BitVec.ofNat 64 need) (n := need) (k := need / 4)
       (by xent) (by omega) (by omega) (fun cells hcl => ?_)
-    xcut (.constLoop n vs hs need 0 cells (LS.ofArgs x))
-    · refine ⟨?_, hsp, hbx, hbp, h12, h14, h15, hdf, hkept, hF, hlimt, hmiss, hv, hlpv, hlx, hvl, hlen32, hneed,
-        by omega, by omega, by omega, ?_, ?_, hOK0, rfl⟩
+    have hpos : 0 < hs.length := by
+      cases hs with
+      | nil =>
+        exfalso
+        obtain ⟨hs', hv', -, hl'⟩ := ConLecheX86.Link.decodeLs_inv hL
+        rw [hvl] at hv'; cases hv'
+        have h1 := ConLecheX86.Link.hasLP_specLs hok.wf hL
+        cases hl'
+        rw [hlpv] at h1; cases h1
+      | cons a l => exact Nat.succ_pos _
+    xcut (.el n vs hs need 0 cells (LS.ofArgs x) w2)
+    · refine ⟨⟨?_, hsp, hbx, hbp, h12, h14, h15, hdf, hkept, hF, hlimt, hmiss, hv, hlpv, hlx, hvl, hlen32, hneed,
+        by omega, hpos, by omega, ?_, ?_, rfl⟩, ?_, ?_, hOK0⟩
       · rw [eN, hsp]; rfl
-      · show substLsWF2 x.L.ksL x.L.vsL x.st (hs.take 0) =
-          some ((cells.take 0).map (·.toNat), (LS.ofArgs x).st)
-        simp only [List.take_zero, List.map_nil]; exact substLsW_nil _
-      · intro c hc; simp at hc
+      · show u64At x.img.us (s.regs.rax.toBitVec.toNat + 2) = BitVec.ofNat 64 hs.length
+        rw [hrax, hfl1]
+      · show s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64 + 16#64 = t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * vs + 16)
+        rw [h15, show s.regs.rax.toBitVec = BitVec.ofNat 64 vs by rw [← hrax]; simp]
+        apply BitVec.eq_of_toNat_eq
+        simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
+        omega
+      · simp only [List.take_zero, List.map_nil]; exact lvsX_nil _
+      · intro r hr; simp at hr
     · rw [memLoop_fr hsp, ← h15, ← h14, ofArgs_eq]
       rw [eN] at hm
       xsep hm

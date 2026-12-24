@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.PinsC16.Spec
 import ConLecheX86.Prove.PinsC16.ReadSpec
-import ConLecheX86.Prove.Pins.OpSpec
 
 open Kraken.X64
 

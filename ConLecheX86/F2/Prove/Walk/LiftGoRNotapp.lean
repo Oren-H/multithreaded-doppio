@@ -161,7 +161,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
   have hj8 : s.regs.rdi.toBitVec.toNat + 8 ≤ x.img.us.length := by rw [hdi]; exact hspan
   obtain ⟨hwS, hwB, hwA', hwL, hwP⟩ := id hacc
   rw [← h14] at hwS
-  rw [← h15] at hwB
+  rw [← h15] at hwB hwP
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 16#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by omega)
@@ -210,7 +210,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     rw [hed, hsi] at hrun1
     rw [h14] at hvacc1
     obtain ⟨hls1, hdr1, hx1⟩ := LS.OK.after_go hE hde hrun1 hok1 hvok1 hvacc1 hgr1 hlen1 hmemo1 hst1 hlive1
-    have hwB1 : WrOK s.regs.r15.toBitVec (4 * img1.us.length) := by rw [hgr1.len]; exact hwB
+    have hwB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := by rw [hgr1.len]; exact hwB
     have hj81 : s.regs.rdi.toBitVec.toNat + 8 ≤ img1.us.length := by rw [hgr1.len]; exact hj8
     have hv1 := rProj_view_ext hx1 hv
     obtain ⟨-, hfo1, -, -⟩ := node_words hok1 hv1
@@ -250,7 +250,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     case hacc =>
       simp only [ConLecheX86.F2.Prove.Store.mkProjVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h14, h15]
-      exact ⟨StoreAcc2.of_geom hacc hgr1.len hgr1.tabs, hvacc1, trivial⟩
+      exact ⟨StoreAcc2.of_geom hacc hgr1.len hgr1.tabs hgr1.keep, hvacc1, trivial⟩
     case hstk =>
       show StackAt (dd - 48) (s.regs.rsp.toBitVec - 24#64 - 8)
       exact rProj_stk hstk h48 hd64 (by rw [hsp]; bv_omega)

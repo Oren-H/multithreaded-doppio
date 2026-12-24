@@ -31,7 +31,7 @@ namespace ConLecheX86.F2.Prove.F11.Dread.MinorP
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code)
 
 variable (T : TierI) [XHost]
 
@@ -70,7 +70,7 @@ theorem r_hd2 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
   have htag := tag_val hok hv
   have hS : s.regs.r14.toBitVec = a.S := by rw [e14]; exact h14
   have hBs : s.regs.r15.toBitVec = a.B := by rw [e15]; exact h15
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
   obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by omega)
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
     have := harea.below (n := 96) (by show a.lo.toNat + 96 ≤ t.regs.rsp.toBitVec.toNat; omega)
@@ -161,7 +161,7 @@ theorem r_hd2 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
       xrun hk
       xcut (.ih g c n g.fvs.length)
       · refine ⟨⟨htsp, rfl, hkept, e14, e15, hal, hA, hC⟩, hP, hmt, hc32, by omega, Nat.le_refl _, hle, hbx, ?_,
-          hrax2, ?_, h13, rfl, rfl, rfl⟩
+          hrax2, ?_, h13, rfl, rfl, rfl, fun f hf => by rw [Nat.sub_self, List.take_zero] at hf; cases hf⟩
         · show s.regs.rbp.toBitVec = _
           rw [hbp, Nat.sub_self, Nat.mul_zero]; exact (BitVec.add_zero _).symm
         · simp [doneL]

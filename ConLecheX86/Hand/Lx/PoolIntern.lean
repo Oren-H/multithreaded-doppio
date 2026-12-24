@@ -29,7 +29,7 @@ theorem r_nh (i : Nat) : (cuts a).Region (post a) (.nh i) := by
     (w := .W32) (v := BitVec.ofNat 32 (a.ks.getD i 0)) (by rw [hK.rdi]; exact rdKs hks _ _ hi hr9) (fun hrdK => ?_)
   have hr9b := s.regs.r9.toBitVec.isLt
   have hdxs : s.regs.rdx.toBitVec.toNat = a.n := by rw [hK.rdx]; exact hdx
-  xrun hk stops ["inst_lparams_x__npok", "inst_lparams_x__npfull"]
+  xrun hk stops ["inst_lparams_x__npnote", "inst_lparams_x__npfull"]
   ·
     rename_i hc
     have hc' := ult_t hc
@@ -50,7 +50,7 @@ theorem r_nh (i : Nat) : (cuts a).Region (post a) (.nh i) := by
       unfold J4; rw [BitVec.toNat_and]; exact and_mask _
     generalize ((BitVec.setWidth 64 (BitVec.ofNat 32 (a.ks.getD i 0)) + s.regs.r8.toBitVec) *
         s.regs.r11.toBitVec) >>> 46 &&& 262140#64 = j8 at hJ ⊢
-    xrun hk stops ["inst_lparams_x__npok", "inst_lparams_x__npfull"]
+    xrun hk stops ["inst_lparams_x__npnote", "inst_lparams_x__npfull"]
     generalize hpbv : a.lxb + 16777216#64 = pb
     have hpb' : pb = poolBase a.lxb := by rw [← hpbv]; rfl
     have hlen : a.pws.length = 2097152 := hpok.1
@@ -68,7 +68,7 @@ theorem r_nh (i : Nat) : (cuts a).Region (post a) (.nh i) := by
       rcases hcell with h0 | ⟨_, h2, h3, _⟩
       · omega
       · have hb := hpok.2.1
-        simp only [poolRec0, poolBytes] at hb
+        simp only [poolRec0, poolLimit] at hb
         omega
     have hsw : (BitVec.setWidth 64 (BitVec.ofNat 32 off)).toNat = off := by
       rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
@@ -78,7 +78,7 @@ theorem r_nh (i : Nat) : (cuts a).Region (post a) (.nh i) := by
       RdOK.within_wr hwrP (by rw [heaR]; simp only [poolBytes]; omega)
     have hrdR := rdPool (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws) heaR (by omega)
     have hMW : a.n < MW := Nat.lt_trans hn32 (by decide)
-    xrun hk stops ["inst_lparams_x__npok", "inst_lparams_x__npfull"]
+    xrun hk stops ["inst_lparams_x__npnote", "inst_lparams_x__npfull"]
     ·
       xcut (.npnew j8.toNat)
       · exact ⟨hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hpb', rfl, ⟨hj0, hj1⟩⟩
@@ -121,10 +121,10 @@ theorem pool_intern_runs {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILP
     (hf : Facts a) (hr9 : a.t.regs.r9.toBitVec = 0#64) (hdx : a.t.regs.rdx.toBitVec.toNat = a.n)
     (hmem : Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) a.t.dmem) {Q : MachineState → Prop}
     (hok : ∀ (s : MachineData) (pws' : List (BitVec 64)) (pa : Nat),
-      PoolGot (poolBase a.lxb) a.pws pws' a.n a.ks pa →
+      PoolGot (poolBase a.lxb) a.pws pws' a.n a.ks pa → FarSame a.pws pws' →
       s.regs.rbx.toBitVec = poolBase a.lxb + BitVec.ofNat 64 (4 * pa) → Kept a.t s →
       Satisfies (pm a.t.regs.r14.toBitVec a.lxb pws' a.F) s.dmem →
-      Runs (Kraken.Labels.label! "inst_lparams_x__npok") s Q)
+      Runs (Kraken.Labels.label! "inst_lparams_x__npnote") s Q)
     (hfull : ∀ s : MachineData, Kept a.t s → Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) s.dmem →
       Runs (Kraken.Labels.label! "inst_lparams_x__npfull") s Q) :
     Runs (Kraken.Labels.label! "inst_lparams_x__nh") a.t Q := by
@@ -136,10 +136,10 @@ theorem pool_intern_runs {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILP
     | .npcp j4 r i => r_npcp hk a hf hdx j4 r i
   have hkept : Kept a.t a.t := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   refine runs_trans ((cuts a).runs_label hreg (.nh 0) rfl ⟨hkept, by rw [hr9]; rfl, hf.1⟩ hmem) ?_
-  rintro ⟨d, pc⟩ (⟨hpc, hkd, pws', pa, hgot, hrbx, hm⟩ | ⟨hpc, hkd, hm⟩)
+  rintro ⟨d, pc⟩ (⟨hpc, hkd, pws', pa, hgot, hfar, hrbx, hm⟩ | ⟨hpc, hkd, hm⟩)
   · simp only at hpc hkd hrbx hm ⊢
     rw [hpc]
-    exact hok d pws' pa hgot hrbx hkd hm
+    exact hok d pws' pa hgot hfar hrbx hkd hm
   · simp only at hpc hkd hm ⊢
     rw [hpc]
     exact hfull d hkd hm

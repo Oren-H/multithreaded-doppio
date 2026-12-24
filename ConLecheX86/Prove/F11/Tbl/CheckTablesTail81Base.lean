@@ -10,7 +10,6 @@ open ConLecheX86.Prove.F11.G2
 namespace ConLecheX86.Prove.F11.Tbl.CheckTablesTail81
 
 open ConLecheX86.Prove.F11.Tbl
-open ConLecheX86.Prove.F11.Tbl.CheckTablesCode (code code_eq_text)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.Env.Halves (halves words_halves)
 open ConLecheX86.Prove.F11.Tbl.CheckTablesAux
@@ -20,23 +19,6 @@ open ConLecheX86.Prove.F11.Tbl.CheckTables151
 theorem lo32_put81 (x : BitVec 64) (v : BitVec 32) : BitVec.setWidth 32 (putW x 0 .W32 v) = v := by
   have := lo_putW x v
   rwa [BitVec.ushiftRight_zero] at this
-
-theorem flag0_81 (c : Bool) (h : BitVec.setWidth 32 ((0#64).replaceLow (BitVec.ofNat 8 c.toNat)) ≠ 0#32) :
-    c = true := by
-  cases c
-  · exact absurd (by decide) h
-  · rfl
-
-/-- The flag word after `andl %eax, 8(%rsp)` of `all_lparams_defined` (the form `xrun` writes): nonzero only if
-the header bit was clear (`cb`) and the callee said yes. -/
-theorem flag1_81 {cb v1 : Bool} {r : BitVec 64} (hr : r.toNat = v1.toNat) :
-    BitVec.setWidth 32 (putW ((0#64).replaceLow (BitVec.ofNat 8 cb.toNat)) 0 Width.W32
-      (BitVec.setWidth 32 ((0#64).replaceLow (BitVec.ofNat 8 cb.toNat)) &&& BitVec.setWidth 32 r)) ≠ 0#32 →
-    cb = true ∧ v1 = true := by
-  intro h
-  rw [lo32_put81] at h
-  obtain ⟨h1, h2⟩ := and_ne h
-  exact ⟨flag0_81 cb h1, resB_true hr (beq_eq_false_iff_ne.mpr h2)⟩
 
 /-- The flag word after one more `andl %eax, 8(%rsp)`. -/
 theorem flag2_81 {f r : BitVec 64} :

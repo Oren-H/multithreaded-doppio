@@ -209,7 +209,6 @@ theorem r_loopK {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.NestState.Code.co
     · rw [hdone, List.drop_eq_nil_of_le hge']; rfl
     · exact ret_mem T htsp (by unfold cStackSlack at hlo1; omega) ⟨hN, hK⟩ hrbp (by xsep hm)
 
-/-- **`ib_nest_ds_closed` meets `dsClosedKC T`** (`ds_closed_meets_code` with the env image kept). -/
 theorem ds_closed_meets_keep_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.NestState.Code.code k) (nd : Nat)
     (hnd : nd + 64 ≤ cStackSlack) (hfr : (fvarRangeK T nd).Meets 0 (Kraken.Labels.label! "ib_fvar_range")) :
     (dsClosedKC T).Meets 0 (Kraken.Labels.label! "ib_nest_ds_closed") := by
@@ -228,15 +227,5 @@ namespace ConLecheX86.F2.Prove.F11.NestSt
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.NestSt
 
 open X86WP (XHost XInfixAt)
-
-/-- **`ib_nest_ds_closed` meets its keep-env contract (THE RESULT).** The code of `ib_nest_ds_closed` (blocks b6-b10
-of `NestState.Code.code`), placed anywhere in any host program, meets `dsClosedKC T` whenever the code at
-`ib_fvar_range` meets `fvarRangeK T nd` with `nd + 64 ≤ cStackSlack`: `ib_nest_ds_closed_meets` with the image's
-environment at the return the entry's. -/
-theorem ib_nest_ds_closed_meets_keep [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_state k)
-    (T : TierI) (nd : Nat) (hnd : nd + 64 ≤ cStackSlack)
-    (hfr : (fvarRangeK T nd).Meets 0 (Kraken.Labels.label! "ib_fvar_range")) :
-    (dsClosedKC T).Meets 0 (Kraken.Labels.label! "ib_nest_ds_closed") :=
-  DsClosed.ds_closed_meets_keep_code T (ConLecheX86.F2.Prove.F11.NestSt.code_eq_f2 ▸ hk) nd hnd hfr
 
 end ConLecheX86.F2.Prove.F11.NestSt

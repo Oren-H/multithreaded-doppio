@@ -2,7 +2,6 @@ import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.F2.Prove.F7.IotaBModel
 import ConLecheX86.F2.Prove.F7.Whnf
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
@@ -83,8 +82,6 @@ inst_spine__out:
     retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.inst_spine := by rfl
 
 /-! ## The bulk path: the whole buffer as the callee's range -/
 
@@ -541,13 +538,5 @@ theorem inst_spine_meets_code (hpol : Mdl.InstRevPolicyF2) {k : Nat} (hk : XInfi
       | .loop σc xc φc i ti cur => r_loop V hk h1 hi1 y R ra t σc xc φc i ti cur)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩
     hmem
-
-theorem inst_spine_meets (hpol : Mdl.InstRevPolicyF2) {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.inst_spine k)
-    {ndr nd1 nd : Nat}
-    (hr : ndr ≤ nd) (h1 : nd1 + 48 ≤ nd)
-    (hir : (instRevRangeK V ndr).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
-    (hi1 : (inst1K V nd1).Meets 0 (Kraken.Labels.label! "inst1_m")) :
-    (instSpineK V nd).Meets 0 (Kraken.Labels.label! "inst_spine") :=
-  inst_spine_meets_code V hpol (code_eq_text ▸ hk) hr h1 hir hi1
 
 end ConLecheX86.F2.Prove.F7.IotaB.ISpine

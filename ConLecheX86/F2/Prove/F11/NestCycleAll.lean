@@ -10,6 +10,8 @@ import ConLecheX86.F2.Compose.Bridge.KeptDefs
 import ConLecheX86.F2.Compose.Bridge.KeptLbv
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.NestCycleAll
+import ConLecheX86.F2.Prove.F11.Nest.ContText
+import ConLecheX86.F2.Prove.F11.Nest.ContKeyMeetsText
 
 open Kraken.X64
 

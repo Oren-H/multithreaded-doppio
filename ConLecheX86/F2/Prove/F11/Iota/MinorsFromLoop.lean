@@ -252,7 +252,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         rw [hd1, Nat.mod_eq_of_lt hb32, Nat.mod_eq_of_lt (Nat.lt_trans hb32 (by decide))]
       case hacc =>
         have hBw : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-          rw [h15, hB]; exact RdOK.of_wr hka1.1.2.1
+          rw [h15, hB]; exact hka1.1.2.1
         exact hBw
       case hstk =>
         simp only [Reg64s.get64]
@@ -276,7 +276,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           have h3u := Node.words_le_units (Node.e vh)
           simp only [Handle] at hsA; omega
         have hBr : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-          rw [h15, hB]; exact RdOK.of_wr hka1.1.2.1
+          rw [h15, hB]; exact hka1.1.2.1
         have hq' : a.a.pre[q]? = some a.a.pre[q] := List.getElem?_eq_getElem hq
         have hbF : b < 3 * coreWalkFuel := ConLecheX86.Prove.F11.WalkPureAux.lt_fuel hb32
         have hmq := isMinorAt_run (I := T.I) hI (mot := a.a.mot) hq' hM1 hwf hbF hfn hvh'
@@ -404,6 +404,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           have hmF : ConLecheX86.Prove.F11.Iota.MinorsFrom.minB a.a.mot q t1 vh = false := by
             cases vh <;> first | rfl | exact absurd ⟨_, rfl⟩ hbv
           rw [hmF] at hdone'
+          xstep 2
+          all_goals bv_pruneK
           xrunH hk
           xcut (.loop (q + 1) L cs x1 φ1 s1.regs.rax.toBitVec)
           · unfold LoopRegs
@@ -437,26 +439,10 @@ theorem mf_meets_code {k : Nat} (hk : XInfixAt code k) (nd : Nat)
          | .loop q L cs xc φc w => r_loop T hk nd hsl hpt x R ra t q L cs xc φc w)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal', hargs, hacc⟩ hmem
 
-theorem ib_minors_from_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_minors_from k)
-    (nd : Nat)
-    (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hsl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
-    (hpt : (piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele")) :
-    (minorsFromXC T nd).Meets 0 (Kraken.Labels.label! "ib_minors_from") :=
-  mf_meets_code T (code_eq_text ▸ hk) nd hal hsl hpt
-
 end ConLecheX86.F2.Prove.F11.Iota.MinorsFrom
 
 namespace ConLecheX86.F2.Prove.F11.Iota.MinorsFrom
 open_if_ns ConLecheX86.Prove.F11.Iota.MinorsFrom
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Iota
-
-theorem ib_minors_from_meetsC [XHost] (T : TierI) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_minors_from k) (nd : Nat)
-    (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hsl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
-    (hpt : (piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele")) :
-    (minorsFromC T nd).Meets 0 (Kraken.Labels.label! "ib_minors_from") :=
-  ib_minors_from_meets T hk nd hal hsl hpt
 
 end ConLecheX86.F2.Prove.F11.Iota.MinorsFrom

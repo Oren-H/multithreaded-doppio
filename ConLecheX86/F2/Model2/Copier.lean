@@ -146,15 +146,45 @@ meta def firstLine (s : String) : String :=
   let l := (s.splitOn "\n").headD ""
   if l.length > 200 then (l.take 200).toString else l
 
-meta def tryAdd (decl : Declaration) (expose : Bool) : CoreM (Option String) := do
-  let ctx ← read
-  let env ← getEnv
-  let t := Task.spawn (prio := .dedicated) fun _ =>
-    env.addDeclCore ctx.maxHeartbeats.toUSize ctx.maxRecDepth.toUSize decl none
-  match t.get with
-  | .ok _ =>
+meta def checkFloor : Nat := 2000000
+meta def checkFactor : Nat := 4
+
+meta def checkIn (env : Environment) (bound : Nat) (decl : Declaration) :
+    CoreM (Except Kernel.Exception Environment × Nat) := do
+  let depth := (← read).maxRecDepth
+  let t ← IO.asTask (prio := .dedicated) do
+    let h0 ← IO.getNumHeartbeats
+    let r ← IO.lazyPure fun _ => env.addDeclCore bound.toUSize depth.toUSize decl none
+    let h1 ← IO.getNumHeartbeats
+    return (r, h1 - h0)
+  IO.ofExcept t.get
+
+meta def tryAdd (K : IO.Ref Environment) (decl : Declaration) (expose : Bool) (rec? : Option Declaration := none) :
+    CoreM (Option String) := do
+  let limit := (← read).maxHeartbeats
+  let capped := fun (b : Nat) => if limit == 0 then b else min limit b
+  let answer := fun (env : Environment) => do match rec? with
+    | none => pure (← checkIn env limit decl).1
+    | some rec => do
+      let first := capped checkFloor
+      let (r, _) ← checkIn env first decl
+      if r matches .error .deterministicTimeout then
+        let (_, h) ← checkIn env limit rec
+        let b := capped (checkFactor * h)
+        if b > first then pure (← checkIn env b decl).1 else pure r
+      else pure r
+  let r ← match ← answer (← K.get) with
+    | .error (.unknownConstant ..) => answer (← getEnv)
+    | r => pure r
+  match r with
+  | .ok env =>
+    K.set env
     withOptions (fun o => maxHeartbeats.set o 0) (addDecl decl (forceExpose := expose)); return none
-  | .error ke => return some (firstLine (← (ke.toMessageData (← getOptions)).toString))
+  | .error (.appTypeMismatch ..) => return some "(kernel) application type mismatch"
+  | .error ke =>
+    if ke matches .deterministicTimeout then
+      logInfo m!"the kernel's check of {decl.getNames} is far over the cost of the record's own declaration: refused"
+    return some (firstLine (← (ke.toMessageData (← getOptions)).toString))
 
 meta def copyAttrs (src dst : Name) : CoreM Unit := do
   let r ← getReducibilityStatus src
@@ -200,37 +230,69 @@ meta def checkPairs (σ : Std.HashMap Name Name) (pairs : Array (Name × Name)) 
     | _, none => bad := bad.push (a, b, "target missing")
   return (ok, bad)
 
+/-- The constants that each constant of `mods` names in its type and value, added to `D`; read on several threads. -/
+meta def usesOf (env : Environment) (mods : Array Name) (D : Std.HashMap Name NameSet) : Std.HashMap Name NameSet := Id.run do
+  let mut ns : Array Name := #[]
+  for m in mods do
+    if let some idx := env.getModuleIdx? m then
+      for n in env.header.moduleData[idx.toNat]!.constNames do
+        if !D.contains n then ns := ns.push n
+  let all := ns
+  let k := all.size / 32 + 1
+  let ts := (Array.range 32).map fun i => Task.spawn fun _ =>
+    (all.extract (i * k) ((i + 1) * k)).filterMap fun n => (env.find? n).map fun c => (n, c.getUsedConstantsAsSet)
+  let mut D := D
+  for t in ts do
+    for (n, u) in t.get do D := D.insert n u
+  return D
+
 /-- The constants of `mods` in an order in which every constant comes after the constants of `mods` it names
 (depth first; the module's own list is not such an order: a function compiled by well-founded recursion is listed
-before its `_unary`). -/
-meta partial def topo (env : Environment) (mods : Array Name) (extra : Std.HashMap Name (Array Name) := {}) :
-    Array (Name × Name) := Id.run do
+before its `_unary`). `D` holds, for the constants walked before, the constants each one names in its type and value; it is
+returned with those of this walk added, so that no constant is read twice in one pass. Of the constants a constant names only
+those still to visit are walked; they are selected by compiled code (`NameSet.filter` over `NameHashSet.contains`). -/
+meta def topoD (env : Environment) (mods : Array Name) (extra : Std.HashMap Name (Array Name))
+    (D : Std.HashMap Name NameSet) : Array (Name × Name) × Std.HashMap Name NameSet := Id.run do
+  let mut D := usesOf env mods D
   let mut home : Std.HashMap Name Name := {}
-  let mut roots : Array (Name × Name) := #[]
+  let mut todo : NameHashSet := {}
+  let mut roots : Array Name := #[]
   for m in mods do
     if let some idx := env.getModuleIdx? m then
       for n in env.header.moduleData[idx.toNat]!.constNames do
         home := home.insert n m
-        roots := roots.push (n, m)
-  let rec go (n : Name) (st : Std.HashSet Name × Array (Name × Name)) : Std.HashSet Name × Array (Name × Name) :=
-    if st.1.contains n then st else
-    match home.get? n, env.find? n with
-    | some m, some ci =>
-      let st := (st.1.insert n, st.2)
-      let deps : Array Name := match ci with
-        | .inductInfo iv => iv.ctors.foldl (fun acc c => match env.find? c with
-            | some cc => acc ++ cc.type.getUsedConstants | none => acc)
-            (ci.getUsedConstantsAsSet.toArray.filter fun c => !(iv.all.flatMap fun j => match env.find? j with
-              | some (.inductInfo jv) => jv.ctors | _ => []).contains c)
-        | _ => ci.getUsedConstantsAsSet.toArray
-      let st := (deps ++ extra.getD n #[]).foldl (fun st c => go c st) st
-      (st.1, st.2.push (n, m))
-    | _, _ => st
-  let mut st : Std.HashSet Name × Array (Name × Name) := ({}, #[])
-  for (n, _) in roots do st := go n st
+        todo := todo.insert n
+        roots := roots.push n
+  let mut ord : Array (Name × Name) := #[]
+  let mut stack : Array (Name × Name × List Name) := #[(.anonymous, .anonymous, roots.toList)]
+  while stack.size > 0 do
+    let (n, m, ds) := stack.back!
+    match ds with
+    | [] =>
+      stack := stack.pop
+      if stack.size > 0 then ord := ord.push (n, m)
+    | d :: ds =>
+      stack := stack.pop.push (n, m, ds)
+      if todo.contains d then
+        todo := todo.erase d
+        if let (some md, some ci) := (home.get? d, env.find? d) then
+          let used ← match D.get? d with
+            | some u => pure u
+            | none => do
+              let u := ci.getUsedConstantsAsSet
+              D := D.insert d u
+              pure u
+          let left : NameSet → List Name := fun u => (u.filter (NameHashSet.contains todo)).toList
+          let deps : List Name := match ci with
+            | .inductInfo iv =>
+              let own := iv.all.flatMap fun j => match env.find? j with | some (.inductInfo jv) => jv.ctors | _ => []
+              (left used).filter (!own.contains ·) ++ iv.ctors.flatMap fun c => match env.find? c with
+                | some cc => cc.type.getUsedConstants.toList | none => []
+            | _ => left used
+          stack := stack.push (d, md, deps ++ (extra.getD d #[]).toList)
   let mut done : Std.HashSet Name := {}
   let mut out : Array (Name × Name) := #[]
-  for (n, m) in st.2 do
+  for (n, m) in ord do
     let ind? := match env.find? n with
       | some (.ctorInfo c) => some c.induct
       | some (.recInfo r) => r.all.head?
@@ -241,7 +303,12 @@ meta partial def topo (env : Environment) (mods : Array Name) (extra : Std.HashM
           out := out.push (i, mi); done := done.insert i
     if !done.contains n then
       out := out.push (n, m); done := done.insert n
-  return out
+  return (out, D)
+
+/-- Whether the constants `u` that a definition or a theorem names in its type and value contain none of `s`. Compiled code
+throughout. (`u` also has the structures of its projections, which `mentions` does not count: `false` decides nothing, `true`
+says that `mentions`, `mentionsS` and a search for a constant of `s` find nothing.) -/
+meta def namesNone (u : NameSet) (s : NameHashSet) : Bool := (u.filter (NameHashSet.contains s)).isEmpty
 
 /-- The modules of the environment that are one of `ms` or import one of them (through any chain). The
 environment's module list is in import order, so one pass suffices. -/
@@ -287,6 +354,7 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
   let handDom : Std.HashSet Name := (defs ++ pmap).foldl (fun acc (a, _) => acc.insert a) {}
   let mut origin : Std.HashMap Name String := {}
   let mut added : Array (Name × Name × String × String) := #[]
+  let K ← IO.mkRef (← getEnv)
   let mut rows : Array Row := #[]
   let mut Q : PosRows := {}
   let mut thmsQ : Std.HashSet Name := {}
@@ -328,21 +396,24 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
   let mut seedRows : Array Row := #[]
   let modsS : Std.HashSet Name := mods.foldl (fun acc m => acc.insert m) {}
   let mut failedSeed : Std.HashSet Name := {}
-  for (n, mn) in topo (← getEnv) prior do
+  let mut S : NameHashSet := σ.fold (fun acc a _ => acc.insert a) {}
+  let (priorO, D) := topoD (← getEnv) prior {} {}
+  for (n, mn) in priorO do
     if σ.contains n then continue
     let noImage : Bool ← do
       if modsS.contains mn then pure false
       else
         let some ci := (← getEnv).find? n | pure false
+        let u := D.getD n {}
+        if (ci matches .defnInfo _ | .thmInfo _) && namesNone u S && namesNone u failedSeed then pure false else
         let vs := match ci with | .defnInfo d => #[ci.type, d.value] | .thmInfo t => #[ci.type, t.value] | _ => #[ci.type]
         pure (vs.any fun e => mentions σ e || mentionsS failedSeed e)
     if underHand handDom n then
       if noImage then failedSeed := failedSeed.insert n
       continue
     let nn0 := (underCopied σ n).getD (copyName sfx n)
-    let nnP := copyNameP sfx n
     let envS ← getEnv
-    let nn := if (underCopied σ n).isNone && isPrivateName n && envS.contains nnP then nnP
+    let nn := if isPrivateName n && (underCopied σ n).isNone && envS.contains (copyNameP sfx n) then copyNameP sfx n
       else if envS.contains nn0 then nn0 else copyName sfx n
     if !(← getEnv).contains nn then
       if noImage then
@@ -366,13 +437,15 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
         if same != some true then
           seedRows := seedRows.push { name := n, module := mn, kind := "theorem", outcome := "REPAIR-STATEMENT-DIFFERS", note := if same.isNone then s!"{nn} (isDefEq budget exceeded, {pairBudget} heartbeats)" else toString nn }
           continue
-      σ := σ.insert n nn
+      σ := σ.insert n nn; S := S.insert n
       if isP then P := P.insert n
       if let some (.inductInfo iv) := (← getEnv).find? n then
-        for c in iv.ctors do σ := σ.insert c (c.replacePrefix n nn)
-        σ := σ.insert (n ++ `rec) (nn ++ `rec)
+        for c in iv.ctors do σ := σ.insert c (c.replacePrefix n nn); S := S.insert c
+        σ := σ.insert (n ++ `rec) (nn ++ `rec); S := S.insert (n ++ `rec)
   rows := rows ++ seedRows
-  let copyOf : Std.HashMap Name Name := (topo (← getEnv) mods).foldl (fun acc (x, _) => acc.insert (copyName sfx x) x) {}
+  let envM ← getEnv
+  let (modsO, D) := if mods == prior then (priorO, D) else topoD envM mods {} D
+  let copyOf : Std.HashMap Name Name := modsO.foldl (fun acc (x, _) => acc.insert (copyName sfx x) x) {}
   let mut late : Std.HashMap Name (Name × String) := {}
   let mut extra : Std.HashMap Name (Array Name) := {}
   for (a, b) in defs do
@@ -392,7 +465,9 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
   let deferS : Std.HashSet Name := defer.foldl (fun acc n => acc.insert n) {}
   for m in mods do
     if (← getEnv).getModuleIdx? m |>.isNone then throwError "module {m} is not imported"
-  for (n, m) in topo (← getEnv) mods extra do
+  let envX ← getEnv
+  let modsO := if extra.isEmpty then modsO else (topoD envX mods extra D).1
+  for (n, m) in modsO do
     do
       let env ← getEnv
       if let some (b, k) := late.get? n then
@@ -401,21 +476,22 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
           rows := rows.push { name := n, module := m, kind := "base", outcome := "LATE-TARGET-MISSING", note := s!"{b} ({k}): not made by this pass; users wait" }
           continue
         if k == "row" then
-          σ := σ.insert n b
+          σ := σ.insert n b; S := S.insert n
           rows := rows.push { name := n, module := m, kind := "base", outcome := "late-row", note := toString b }
           continue
         let (ok1, bad1) ← (checkPairs σ #[(n, b)]).run'
         if ok1.size == 1 then
-          σ := σ.insert n b
+          σ := σ.insert n b; S := S.insert n
           rows := rows.push { name := n, module := m, kind := "base", outcome := "late-pair", note := toString b }
         else
-          σ := σ.insert n b
-          rows := rows.push { name := n, module := m, kind := "base", outcome := "late-loose-pair", note := s!"{b}: {(bad1[0]?.map (·.2.2)).getD ""}" }
+          σ := σ.insert n b; S := S.insert n
+          let why := (bad1[0]?.map (·.2.2)).getD ""
+          rows := rows.push { name := n, module := m, kind := "base", outcome := "late-loose-pair", note := s!"{b}: {why}" }
         continue
       if σ.contains n then
         rows := rows.push { name := n, module := m, kind := "mapped", outcome := "by-base-map", note := toString (σ.get? n) ++ (if P.contains n then " [L]" else "") }
         continue
-      if defer.contains n then
+      if deferS.contains n then
         rows := rows.push { name := n, module := m, kind := "deferred", outcome := "DEFERRED", note := "a deferred root: not copied by this pass" }
         continue
       if underHand deferS n then
@@ -423,6 +499,13 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
         rows := rows.push { name := n, module := m, kind := "deferred", outcome := "DEFERRED", note := "generated under a deferred root: not copied by this pass" }
         continue
       let some ci := env.find? n | continue
+      let u := D.getD n {}
+      let free := namesNone u failed && namesNone u forbidS
+      if free && namesNone u S then
+        match ci with
+        | .defnInfo _ => continue
+        | .thmInfo _ => rows := rows.push { name := n, module := m, kind := "theorem", outcome := "kept" }; continue
+        | _ => pure ()
       if underHand handDom n && (mentions σ ci.type || (match ci with | .defnInfo d => mentions σ d.value | _ => false)) then
         failed := failed.insert n
         rows := rows.push { name := n, module := m, kind := (match ci with | .thmInfo _ => "theorem" | _ => "def"), outcome := "UNDER-HAND-FORM", note := "generated under a definition with a hand form" }
@@ -430,7 +513,9 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
       let hitT := mentions σ ci.type
       let failC (e : Expr) : Option Name := (e.find? fun x => match x with | .const c _ => failed.contains c | _ => false).bind fun x => x.constName?
       let forbC (e : Expr) : Option Name := (e.find? fun x => match x with | .const c _ => forbidS.contains c | _ => false).bind fun x => x.constName?
-      let blockC (hit : Bool) (e : Expr) : Option Name := (failC e).orElse fun _ => if hit then forbC e else none
+      let known := ci matches .defnInfo _ | .thmInfo _
+      let blockC (hit : Bool) (e : Expr) : Option Name :=
+        if known && free then none else (failC e).orElse fun _ => if hit then forbC e else none
       let blockT := (blockC hitT ci.type).isSome
       match ci with
       | .defnInfo d =>
@@ -456,11 +541,12 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
               let t0 ← IO.monoMsNow
               let isP := mentionsS P d.type || mentionsS P d.value
               let (ty', val') ← (imageP σ P pty isP d.type d.value Q).run'
-              match ← tryAdd (.defnDecl { d with name := nn, type := ty', value := val', all := allN }) true with
+              match ← tryAdd K (.defnDecl { d with name := nn, type := ty', value := val', all := allN }) true
+                  (rec? := some (.defnDecl { d with name := nn, all := [nn] })) with
               | none =>
                 let t1 ← IO.monoMsNow
                 copyAttrs n nn
-                σ := σ.insert n nn; origin := origin.insert n "copy"
+                σ := σ.insert n nn; S := S.insert n; origin := origin.insert n "copy"
                 if isP then P := P.insert n
                 added := added.push (n, nn, "def", if isP then "L" else "-")
                 rows := rows.push { name := n, module := m, kind := "def", outcome := "copied", note := toString nn ++ (if isP then " [L]" else ""), ms := t1 - t0 }
@@ -489,7 +575,7 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
               if ta == cb.type then pure true else
               pure ((← (boundedDefEq ta cb.type).run') == some true)
             if existing then
-              σ := σ.insert n nn; origin := origin.insert n "seed"
+              σ := σ.insert n nn; S := S.insert n; origin := origin.insert n "seed"
               if mentionsS P t.type then P := P.insert n
               rows := rows.push { name := n, module := m, kind := "theorem", outcome := "replayed", note := toString nn ++ " (seed: an imported constant with the image's statement, taken; no added row)" }
             else if env.contains nn then
@@ -500,19 +586,21 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
               let isP := mentionsS P t.type
               let (ty', val') ← (imageP σ P pty isP t.type t.value Q).run'
               let val' := if !isP && mentionsS P t.value then repP σ P pdef t.value Q else val'
-              match ← tryAdd (.thmDecl { t with name := nn, type := ty', value := val', all := [nn] }) false with
+              match ← tryAdd K (.thmDecl { t with name := nn, type := ty', value := val', all := [nn] }) false
+                  (rec? := some (.thmDecl { t with name := nn, all := [nn] })) with
               | none =>
                 let t1 ← IO.monoMsNow
                 copyAttrs n nn
-                σ := σ.insert n nn; origin := origin.insert n "copy"
+                σ := σ.insert n nn; S := S.insert n; origin := origin.insert n "copy"
                 if isP then P := P.insert n
                 added := added.push (n, nn, "theorem", if isP then "L" else if !isP && mentionsS P t.value then "pdef" else "-")
                 rows := rows.push { name := n, module := m, kind := "theorem", outcome := "replayed", note := toString nn ++ (if isP then " [L]" else ""), ms := t1 - t0 }
               | some msg =>
                 failed := failed.insert n
-                let ty ← (do
-                  let f ← (Meta.ppExpr ty').run'
-                  pure (toString f)) <|> pure "?"
+                let ty : String ← if !emit then pure "" else
+                  ((do
+                    let f ← (Meta.ppExpr ty').run'
+                    pure (toString f)) <|> pure "?")
                 let ty := ty.replace "\n" " "
                 rows := rows.push { name := n, module := m, kind := "theorem", outcome := "KERNEL-REFUSED", note := s!"{msg} || TO STATE AS {nn} : {ty}" }
         else
@@ -549,9 +637,10 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
               ({ name := c.replacePrefix n nn, type := rep σ' cc.type } : Constructor)
             let decl := Declaration.inductDecl iv.levelParams iv.numParams
               [{ name := nn, type := rep σ' iv.type, ctors := ctors }] iv.isUnsafe
-            match ← tryAdd decl false with
+            match ← tryAdd K decl false with
             | none =>
               σ := (σ'.insert (n ++ `rec) (nn ++ `rec))
+              S := iv.ctors.foldl NameHashSet.insert ((S.insert n).insert (n ++ `rec))
               origin := origin.insert n "copy"; origin := origin.insert (n ++ `rec) "copy"
               for c in iv.ctors do origin := origin.insert c "copy"
               added := added.push (n, nn, "type", "-")
@@ -583,28 +672,52 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
   let allowE : Std.HashSet (Name × Name) := allow.foldl (fun acc (a, b) => acc.insert (a, b)) {}
   let keepMods := importersOf env (σ.fold (fun acc a _ => match env.getModuleIdxFor? a with
     | some i => acc.push env.header.moduleNames[i.toNat]! | none => acc) #[])
-  let mut rev : Std.HashMap Name (Array Name) := {}
-  for i in [0:env.header.moduleNames.size] do
-    if !keepMods.contains env.header.moduleNames[i]! then continue
-    for c in env.header.moduleData[i]!.constNames do
-      if let some ci := env.find? c then
-        for d in edgesOf env ci do
-          if !allowE.contains (c, d) then rev := pushAt rev d c
-  for (_, nn, _, _) in added do
-    if let some ci := env.find? nn then
+  let targets : Array Name := σ.fold (fun acc _ b => acc.push b) #[]
+  let addedS : NameHashSet := added.foldl (fun acc (_, nn, _, _) => acc.insert nn) {}
+  let allowFrom : NameHashSet := allow.foldl (fun acc (a, _) => acc.insert a) {}
+  let hasEdges := fun (c : Name) => match env.getModuleIdxFor? c with
+    | some i => keepMods.contains env.header.moduleNames[i.toNat]!
+    | none => addedS.contains c
+  let mut seen : NameHashSet := {}
+  let mut stack : Array Name := #[]
+  for v in targets do
+    if !bad.contains v && !seen.contains v then
+      seen := seen.insert v
+      if hasEdges v then stack := stack.push v
+  let mut met := false
+  while stack.size > 0 && !met do
+    let c := stack.back!
+    stack := stack.pop
+    if let some ci := env.find? c then
       for d in edgesOf env ci do
-        if !allowE.contains (nn, d) then rev := pushAt rev d nn
+        if allowFrom.contains c && allowE.contains (c, d) then continue
+        if bad.contains d then
+          met := true
+        else if !seen.contains d then
+          seen := seen.insert d
+          if hasEdges d then stack := stack.push d
   let mut reach : Std.HashSet Name := {}
   let mut next : Std.HashMap Name Name := {}
-  let mut q : Array Name := bad.fold (fun acc a => acc.push a) #[]
-  let mut qi := 0
-  while qi < q.size do
-    let d := q[qi]!
-    qi := qi + 1
-    for c in rev.getD d #[] do
-      if !reach.contains c && !bad.contains c then
-        reach := reach.insert c; next := next.insert c d; q := q.push c
-  let targets : Array Name := σ.fold (fun acc _ b => acc.push b) #[]
+  if met then
+    let mut rev : Std.HashMap Name (Array Name) := {}
+    for i in [0:env.header.moduleNames.size] do
+      if !keepMods.contains env.header.moduleNames[i]! then continue
+      for c in env.header.moduleData[i]!.constNames do
+        if let some ci := env.find? c then
+          for d in edgesOf env ci do
+            if !allowE.contains (c, d) then rev := pushAt rev d c
+    for (_, nn, _, _) in added do
+      if let some ci := env.find? nn then
+        for d in edgesOf env ci do
+          if !allowE.contains (nn, d) then rev := pushAt rev d nn
+    let mut q : Array Name := bad.fold (fun acc a => acc.push a) #[]
+    let mut qi := 0
+    while qi < q.size do
+      let d := q[qi]!
+      qi := qi + 1
+      for c in rev.getD d #[] do
+        if !reach.contains c && !bad.contains c then
+          reach := reach.insert c; next := next.insert c d; q := q.push c
   let viol := targets.filter reach.contains
   let chainOf := fun (v : Name) => Id.run do
     let mut out := #[v]
@@ -628,7 +741,8 @@ meta def run (mods : Array Name) (defs : Array (Name × Name)) (thms : Array (Na
     for r in rows do
       if r.outcome != "kept" then
         lines := lines.push (tab ["row", toString r.name, toString r.module, r.kind, r.outcome, (r.note.replace "\t" " ").replace "\n" " "])
-    logInfo m!"{String.intercalate "\n" lines.toList}"
+    let text := String.intercalate "\n" lines.toList
+    logInfo m!"{text}"
   if viol.size > 0 then
     throwError "CLOSING ASSERTION FAILED: {viol.size} copies or map targets reach a record-side name; chains of the first 5: {(viol.toList.take 5).map chainOf}"
   return rows

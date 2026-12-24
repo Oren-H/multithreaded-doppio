@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.F7Edges.F7Edges10
 import ConLecheX86.F2.Compose.Bridge.Kept
 import ConLecheX86.F2.Compose.Bridge.KeptWcore
@@ -32,7 +32,7 @@ open ConLecheX86.F2.Prove.Head
 
 namespace ConLecheX86.F2.Compose.Supply.RunSupplyKr
 
-abbrev RO := ConLecheX86.Text.Version14.rodata
+abbrev RO := ConLecheX86.Text.Version26.rodata
 
 /-- The whole view over the map. -/
 abbrev WV [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) : KView := ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL
@@ -41,7 +41,7 @@ theorem room_ok : 65536 + 48 ≤ cStackSlack := by unfold cStackSlack; omega
 
 section
 
-variable [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+variable [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
   (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
 
 /-- **`kr_wcore_get`.** -/
@@ -49,7 +49,7 @@ theorem wget_supply : ∃ ng, ng + 48 ≤ cStackSlack ∧ (pgetC (WV M V) ng).Me
   obtain ⟨_, p_wg⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_kr_wcore_get
   exact ⟨65536, room_ok, ConLecheX86.F2.Compose.Bridge.Kept.wgetK_of_meets (W := WV M V)
     (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL) (ng := 65536) (by omega)
-    (ConLecheX86.F2.Compose.F8.f8_kr_wcore_get (ro := RO) ConLecheX86.F2.Compose.F8.kr_x_get_in3 ConLecheX86.F2.Compose.F8.lm_get_in3 p_wg)⟩
+    (ConLecheX86.F2.Compose.F8.f8_kr_wcore_get (ro := RO) ConLecheX86.F2.Compose.F8.kr_x_get_in3 ConLecheX86.F2.Compose.F8.lm_get_in3 ConLecheX86.F2.Compose.F8.kr_far_in3 p_wg)⟩
 
 /-- **`kr_wcore_put`.** -/
 theorem wput_supply : ∃ np, np + 48 ≤ cStackSlack ∧ (pputC V.L2 (WV M V) np).Meets 0 (Kraken.Labels.label! "kr_wcore_put") := by
@@ -58,7 +58,7 @@ theorem wput_supply : ∃ np, np + 48 ≤ cStackSlack ∧ (pputC V.L2 (WV M V) n
     (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL)
     (ConLecheX86.F2.Compose.Bridge.PutLawsWM.putLawsWithEnvM M V.WL) (np := 65536) (by omega)
     (ConLecheX86.F2.Compose.F8.f8_kr_wcore_put (ro := RO) ConLecheX86.F2.Compose.F8.res_walk_in3 ConLecheX86.F2.Compose.F8.kr_fresh_in3
-      ConLecheX86.F2.Compose.F8.kr_x_put_in3 ConLecheX86.F2.Compose.F8.lm_put_in3 p_wp)⟩
+      ConLecheX86.F2.Compose.F8.kr_x_put_in3 ConLecheX86.F2.Compose.F8.lm_put_in3 ConLecheX86.F2.Compose.F8.kr_far_in3 p_wp)⟩
 
 /-- **`kr_x_put` at the `whnf` slot.** -/
 theorem xput_supply : ∃ np, np + 48 ≤ cStackSlack ∧
@@ -69,23 +69,23 @@ theorem xput_supply : ∃ np, np + 48 ≤ cStackSlack ∧
   obtain ⟨_, p_lp⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_lm_put
   have h_lp : ConLecheX86.Prove.Kept.LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put") :=
     X86WP.Mech.Contract.Meets.mono_room (ConLecheX86.F2.Prove.Kept.LmPut.lm_put_meets_f2 p_lp) (Nat.zero_le _) (by omega)
-  have h : (ConLecheX86.F2.Prove.F7.Whnf.putC (WV M V) (fun fe e => putUMF2 V.L2 fe e .whnf) 48).Meets 0 (Kraken.Labels.label! "kr_x_put") :=
+  have h : (ConLecheX86.F2.Prove.F7.Whnf.putC (WV M V) (fun fe e => putUMF2 V.L2 fe e .whnf) 72).Meets 0 (Kraken.Labels.label! "kr_x_put") :=
     ConLecheX86.F2.Compose.F7Edges10.whnf_putC_of_xPutK
-      (ConLecheX86.F2.Compose.Bridge.Kept.xPutK_meets p_xp p_kf p_rw h_lp
+      (ConLecheX86.F2.Compose.Bridge.Kept.xPutK_meets p_xp p_kf p_rw h_lp (ConLecheX86.F2.Compose.F8.f8_far_x (ro := RO) ConLecheX86.F2.Compose.F8.kr_far_in3)
         (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL)
-        (ConLecheX86.F2.Compose.Bridge.PutLawsWM.putLawsWholeM M V.WL) (Nat.le_refl 48))
-  exact ⟨48, by unfold cStackSlack; omega, h⟩
+        (ConLecheX86.F2.Compose.Bridge.PutLawsWM.putLawsWholeM M V.WL) (Nat.le_refl 72))
+  exact ⟨72, by unfold cStackSlack; omega, h⟩
 
 /-- **`kr_x_seen_by`**, as the machine's `seenBy`. -/
 theorem seen_supply (lr : EnvV → Handle → Handle → Array Handle → RM Handle) (ask : Handle → RM Bool) (n : Nat) :
-    (seenK (WV M V) (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) (wmC lr ask) 0 n).Meets 0 (Kraken.Labels.label! "kr_x_seen_by") := by
+    (seenK (WV M V) (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) (wmC lr ask) 72 n).Meets 0 (Kraken.Labels.label! "kr_x_seen_by") := by
   obtain ⟨_, p_xs⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_kr_x_seen
-  have h : (ConLecheX86.Hand.Prove.F7.SeenBy.seenByC (WV M V) 0).Meets 0 (Kraken.Labels.label! "kr_x_seen_by") :=
-    ConLecheX86.F2.Compose.Bridge.Kept.seenByK_of_meets (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL)
-      (ConLecheX86.Hand.Prove.Kept.XSeenBy.kr_x_seen_by_meets_text p_xs)
+  have h : (ConLecheX86.Hand.Prove.F7.SeenBy.seenByC (WV M V) 72).Meets 0 (Kraken.Labels.label! "kr_x_seen_by") :=
+    ConLecheX86.F2.Compose.Bridge.Kept.seenByK_of_meets (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (Nat.le_refl 72)
+      (ConLecheX86.Hand.Prove.Kept.XSeenBy.kr_x_seen_by_meets_text p_xs (ConLecheX86.F2.Compose.F8.f8_far_x (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.F8.kr_far_in3))
   exact h
 
-omit [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] in
+omit [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] in
 /-- **The value kept at a constant's node.** -/
 theorem kept_supply : KeptOne (WV M V) := fun hr hv => keptVal_ok (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_wholeM M V.WL) hr hv
 
@@ -93,7 +93,7 @@ theorem kept_supply : KeptOne (WV M V) := fun hr hv => keptVal_ok (ConLecheX86.H
 theorem pk_supply (lr : EnvV → Handle → Handle → Array Handle → RM Handle) (ask : Handle → RM Bool) {n : Nat}
     (hwc : (ConLecheX86.F2.Prove.F7.whnfCoreC (KView.withEnv (WV M V)) (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) n).Meets 0 (Kraken.Labels.label! "whnf_core")) :
     ∃ ns, PkCallees (WV M V) (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) (wmC lr ask) n ns :=
-  ⟨0, hwc, seen_supply M V lr ask n, by unfold cStackSlack; omega, kept_supply M V⟩
+  ⟨72, hwc, seen_supply M V lr ask n, by unfold cStackSlack; omega, kept_supply M V⟩
 
 end
 

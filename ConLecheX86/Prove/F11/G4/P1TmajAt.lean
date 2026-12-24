@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.Prove.F11.G4.P1SlotVar
-
 open Kraken.X64
 
 open Kraken.X64.Parser
@@ -11,7 +10,6 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.G4.P1
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.G4.PiecesCode (code code_eq_text)
 
 /-- Two u32 cells at `a`, `a + 4` are the u64 cell of their little-endian join `y ++ x`. -/
 theorem pts32_pair (a : BitVec 64) (x y : BitVec 32) :

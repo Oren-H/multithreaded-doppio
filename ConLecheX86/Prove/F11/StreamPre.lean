@@ -25,7 +25,7 @@ macro_rules
   | `(tactic| xdrop $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-! ## `ib_stream_pre` -/

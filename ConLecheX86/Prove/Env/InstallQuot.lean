@@ -8,7 +8,6 @@ import ConLecheX86.Prove.Env.Laid
 import ConLecheX86.Prove.Store.MakersVC
 import ConLecheX86.Prove.F1.DeclView
 import ConLecheX86.Prove.F0.GiveUp
-import ConLecheX86Text.G6b1
 
 open Kraken.X64
 
@@ -19,8 +18,6 @@ open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env Co
 namespace ConLecheX86.Prove.Env.InstallQuot
 
 open ConLecheX86.Prove.Env.QuotAt
-
-theorem code_eq_text : code = ConLecheX86.Text.G6b1.fn.env_install_quot := by rfl
 
 /-! ## The ghost values and the cells -/
 
@@ -50,25 +47,6 @@ def CellsAt (V : Tables) (x : Args V) (B S : BitVec 64) (img : StoreImg) (vi : V
 
 /-- The cells at entry. -/
 abbrev Cells (V : Tables) (x : Args V) (B S : BitVec 64) : SepProp := CellsAt V x B S x.img x.vi x.e
-
-/-- What the caller gives besides the registers (quotM's three checks passed: only the pin hit is used). -/
-structure Stat (V : Tables) (x : Args V) : Prop where
-  img : StoreImgOK x.st x.img
-  vok : V.ok x.st x.img x.vi
-  env : EnvRep x.st (EnvV.ofT x.E x.wk) x.img x.e
-  wk : WkOK x.st x.wk
-  hok : HOK x.wk x.hs
-  rcd : F1.Decl.RecAt x.d.dw x.d.bw x.d.top x.j x.r
-  kind : x.r = .quotDecl x.q x.cv ∨ (x.q = .sound ∧ x.r = .axiomDecl x.cv)
-  hit : quotPinHitH x.st x.q x.cv = some true
-  jlt : 4 * x.j + 4 ≤ x.d.dw.length
-  dgeom : x.d.db.toNat + 8 * x.d.dw.length < 2 ^ 64
-  top_le : x.d.top ≤ x.d.bw.length
-  bw_cap : x.d.bw.length ≤ 2 ^ 32
-
-def ArgsOK (V : Tables) (x : Args V) (t : MachineData) : Prop :=
-  t.regs.rdi.toBitVec = x.d.db + BitVec.ofNat 64 (32 * x.j) ∧ t.regs.rsi.toBitVec.toNat = F1.Decl.quotCode x.q ∧
-    Stat V x
 
 /-! ## The post -/
 
@@ -115,35 +93,7 @@ theorem PushOK.fireDead_new {img1 : StoreImg} {e : EnvImg} {c : CInfoH} {img2 : 
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, het, -, -, -, hL, -, hrz⟩ := h
   exact Laid.FireDead.push_new hrz (by have := hL.1.1; omega)
 
-def installPostL (img1 : StoreImg) (x_e : EnvImg) (c : CInfoH) (lr : BitVec 64) (hs : List (BitVec 32))
-    (B S : BitVec 64) : SepProp :=
-  ∃∗ img2 : StoreImg, ∃∗ e2 : EnvImg, ⌜PushOK img1 x_e c img2 e2⌝ ∗
-    (StoreCells B S img2 ∗ EnvCells S e2 ∗ ((S + 704#64) ↦₆₄ LitRes.litWord lr img2.ws hs c.cv.name) ∗
-      X86WP.Heap.pointsToWords32 (S + 8192#64) hs)
-
-/-- What a return says: `quotAtH` made `c` on `st1` (store image `img1`, grown from the entry's), the name is not
-declared (installBasisH's test), and the install's post; the other tables and DECL handed back. -/
-def QPost (V : Tables) (x : Args V) (B S : BitVec 64) : SepProp :=
-  ∃∗ c : CInfoH, ∃∗ st1 : Store, ∃∗ img1 : StoreImg, ∃∗ vi1 : V.Img,
-    ⌜quotAtH x.st x.q x.cv = some (c, st1) ∧ StoreImgOK st1 img1 ∧ V.ok st1 img1 vi1 ∧ V.acc S vi1 ∧
-      Grow x.img img1 ∧ x.E.declared st1 c.cv.name = false ∧
-      EnvRep st1 (EnvV.ofT x.E x.wk) img1 x.e⌝ ∗
-    (V.cells S vi1 ∗ F1.Decl.DeclCells S x.d ∗ installPostL img1 x.e c x.lr x.hs B S)
-
 variable [XHost]
-
-/-- The access facts: the store's (arena, state block, hot tables), the other tables', ENV's, DECL's, the H area. -/
-def AccOK (V : Tables) (x : Args V) (B S : BitVec 64) : Prop :=
-  StoreAcc B S x.img ∧ V.acc S x.vi ∧ EnvAcc x.e ∧ F1.Decl.DeclAcc S x.d ∧ RdOK (S + 8192#64) (4 * x.hs.length)
-
-/-- **The contract of `env_install_quot`** (System V; it calls the makers `st_mk_lparam`, `st_mk_bvar`, `st_mk_app`,
-`st_mk_lam` and tail-jumps to `env_install_cv` or `env_lit_res`). -/
-def installQuotC (V : Tables) : Contract (Args V) where
-  pre x t := Cells V x t.regs.r15.toBitVec t.regs.r14.toBitVec
-  args x t := ArgsOK V x t
-  post x t _ := QPost V x t.regs.r15.toBitVec t.regs.r14.toBitVec
-  ends _ t a s := GiveUpAt t a s
-  acc x t := AccOK V x t.regs.r15.toBitVec t.regs.r14.toBitVec
 
 /-- The stack reservation: four pushes and seven 8-byte slots (88 bytes), then a call's return address (8); the
 makers use no stack. -/
@@ -158,60 +108,11 @@ def spineAt (st : Store) : Nat → Handle → Option Handle
     | some (.forallE _ b) => spineAt st n b
     | _ => none
 
-/-- The first six makers of the rule's rhs (`quotRuleM` without the outer lambdas): the fire level, the three
-bvars, the app, the inner lambda. -/
-def quotHeadM (st : Store) (p0 : Handle) (n : Nat) : Option (Handle × Handle × Store) := do
-  let (lp, st1) ← st.mkLParam p0
-  let (b1, st2) ← st1.mkBVar (n - 1)
-  let (b3, st3) ← st2.mkBVar (n - 3)
-  let (b0, st4) ← st3.mkBVar 0
-  let (ap, st5) ← st4.mkApp b3 b0
-  let (l, st6) ← st5.mkLam b1 ap
-  pure (lp, l, st6)
-
 /-! ## The cut table -/
-
-/-- The cuts: the entry (the dispatch on `esi`), the five slot arms' labels, the two list copies, the spine loop
-(ghost: the seven slot words) and the lambda loop (ghost: the slots, the fire level and the inner lambda, the store
-after the first six makers, and the current store with its images). -/
-inductive Cut (V : Tables) where
-  | entry | ctor | sound | type | recA
-  | tcopy (img1 : StoreImg) (ews : List (BitVec 64))
-  | dom (sl : List (BitVec 64))
-  | lam (sl : List (BitVec 64)) (lp l : Handle) (st6 stc : Store) (imgc : StoreImg) (vic : V.Img)
-  | rcopy (sl : List (BitVec 64)) (c : CInfoH) (st7 : Store) (img7 : StoreImg) (vi7 : V.Img)
-      (ews : List (BitVec 64))
 
 /-- What every cut keeps: `r14`, `r15`, DF, the machine constants. -/
 def Base (t s : MachineData) : Prop :=
   s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s
-
-/-- The registers at a cut before the pushes: the entry's stack, the callee-saved registers, the access facts. -/
-def Top (V : Tables) (x : Args V) (t s : MachineData) : Prop :=
-  s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ Base t s ∧ s.regs.rsp.toBitVec.toNat % 16 = 8 ∧
-    s.regs.rdi.toBitVec = x.d.db + BitVec.ofNat 64 (32 * x.j) ∧ Stat V x ∧
-    AccOK V x t.regs.r15.toBitVec t.regs.r14.toBitVec ∧ StackAt D s.regs.rsp.toBitVec
-
-def Low (V : Tables) (x : Args V) (t s : MachineData) : Prop :=
-  t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 88#64 ∧ Base t s ∧ s.regs.rsp.toBitVec.toNat % 16 = 0 ∧
-    StackAt D t.regs.rsp.toBitVec ∧ Stat V x ∧ AccOK V x t.regs.r15.toBitVec t.regs.r14.toBitVec ∧
-    (x.q = .lift ∨ x.q = .ind) ∧ x.r = .quotDecl x.q x.cv ∧
-    s.regs.r12.toBitVec = x.d.db + BitVec.ofNat 64 (32 * x.j) ∧ s.regs.r13.toBitVec.toNat = recN x.q
-
-/-- The memory after the pushes: the return cell, the four saved words, the seven slots `sl`, the call slot, the
-cells (with the given images) and the caller's frame. -/
-def LowMem (V : Tables) (x : Args V) (R : SepProp) (ra : Int64) (t s : MachineData) (sl : List (BitVec 64))
-    (img : StoreImg) (vi : V.Img) (e : EnvImg) : SepProp :=
-  ((s.regs.rsp.toBitVec + 88#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 80#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
-    ((s.regs.rsp.toBitVec + 72#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
-    ((s.regs.rsp.toBitVec + 64#64) ↦₆₄ t.regs.r12.toBitVec) ∗
-    ((s.regs.rsp.toBitVec + 56#64) ↦₆₄ t.regs.r13.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄* sl) ∗
-    memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
-    (CellsAt V x t.regs.r15.toBitVec t.regs.r14.toBitVec img vi e ∗ R)
-
-def lpsOff (V : Tables) (x : Args V) : Nat := (x.d.dw.getD (4 * x.j + 1) 0#64).toNat / 2 ^ 32
-
-def lpsAddr (V : Tables) (x : Args V) : BitVec 64 := x.d.bb + BitVec.ofNat 64 (8 * lpsOff V x)
 
 /-- The CREC's address `S_ENV_TOP` at entry. -/
 def topAddr (e : EnvImg) : BitVec 64 := e.eb + BitVec.ofNat 64 (8 * e.et)
@@ -236,69 +137,6 @@ def RecWords (ews : List (BitVec 64)) (o p name ty n qmk rhs lp : Nat) : Prop :=
 
 def envWith (e : EnvImg) (ews : List (BitVec 64)) (et' : Nat) : EnvImg := { e with ews := ews, et := et' }
 
-def CopyRegs (V : Tables) (x : Args V) (s : MachineData) (ews : List (BitVec 64)) (W : Prop) : Prop :=
-  s.regs.rsi.toBitVec = lpsAddr V x ∧ s.regs.rax.toBitVec = topAddr x.e ∧
-    s.regs.r8.toBitVec.toNat = x.cv.lps.length + 1 ∧ s.regs.r9.toBitVec.toNat < x.cv.lps.length + 1 ∧
-    ews.length = x.e.ews.length ∧ AgreeBelow x.e.ews ews x.e.et ∧ W ∧
-    x.e.et + 6 + (x.cv.lps.length + 2) / 2 ≤ x.e.ews.length ∧
-    Copied x.d.bw ews (lpsOff V x) x.e.et s.regs.r9.toBitVec.toNat
-
 variable (V : Tables) (x : Args V) (R : SepProp) (ra : Int64) (t : MachineData)
-
-def cuts : Cuts (Cut V) where
-  lab
-    | .entry => "env_install_quot" | .ctor => "env_install_quot__ctor" | .sound => "env_install_quot__sound"
-    | .type => "env_install_quot__type" | .recA => "env_install_quot__rec"
-    | .tcopy .. => "env_install_quot__tcopy" | .dom .. => "env_install_quot__dom"
-    | .lam .. => "env_install_quot__lam" | .rcopy .. => "env_install_quot__rcopy"
-  pre
-    | .entry => fun s => Top V x t s ∧ s.regs.rsi.toBitVec.toNat = F1.Decl.quotCode x.q
-    | .ctor => fun s => Top V x t s ∧ x.q = .ctor
-    | .sound => fun s => Top V x t s ∧ x.q = .sound
-    | .type => fun s => Top V x t s ∧ x.q = .type
-    | .recA => fun s => Top V x t s ∧ (x.q = .lift ∨ x.q = .ind) ∧ s.regs.rsi.toBitVec.toNat = recN x.q
-    | .tcopy img1 ews => fun s => Top V x t s ∧ x.q = .type ∧ x.r = .quotDecl x.q x.cv ∧
-        img1 = { x.img with ws := setNW x.img.ws x.cv.name x.e.et } ∧
-        x.E.declared x.st x.cv.name = false ∧ x.e.et + 6 + (x.cv.lps.length + 2) / 2 + 2 ≤ x.e.ews.length ∧
-        CopyRegs V x s ews (TypeWords ews x.e.et x.cv.lps.length x.cv.name x.cv.type)
-    | .dom sl => fun s => Low V x t s ∧ sl.length = 7 ∧
-        s.regs.rbx.toBitVec = lpsAddr V x ∧ x.cv.lps ≠ [] ∧
-        ∃ i ds h, i < recN x.q ∧ s.regs.rcx.toBitVec.toNat = i ∧ s.regs.rax.toBitVec.toNat = h ∧
-          spineDoms x.st i x.cv.type = some ds ∧ spineAt x.st i x.cv.type = some h ∧
-          (x.st.decodeE h).isSome ∧ ∀ m, m < i → sl.getD m 0#64 = BitVec.ofNat 64 (ds.getD m 0)
-    | .lam sl lp l st6 stc imgc vic => fun s => Low V x t s ∧ sl.length = 7 ∧
-        ∃ ds p0 m, spineDoms x.st (recN x.q) x.cv.type = some ds ∧ x.cv.lps.head? = some p0 ∧
-          quotHeadM x.st p0 (recN x.q) = some (lp, l, st6) ∧ sl.getD 5 0#64 = BitVec.ofNat 64 lp ∧
-          (∀ m, m < recN x.q → sl.getD m 0#64 = BitVec.ofNat 64 (ds.getD m 0)) ∧
-          1 ≤ m ∧ m ≤ recN x.q ∧ s.regs.rbp.toBitVec.toNat = m ∧
-          lamsM st6 (ds.drop m) l = some (s.regs.rbx.toBitVec.toNat, stc) ∧
-          StoreImgOK stc imgc ∧ V.ok stc imgc vic ∧ V.acc t.regs.r14.toBitVec vic ∧ Grow x.img imgc ∧
-          x.st.Ext stc ∧ stc.decl = x.st.decl ∧ EnvRep stc (EnvV.ofT x.E x.wk) imgc x.e
-    | .rcopy sl c st7 img7 vi7 ews => fun s => Low V x t s ∧ sl.length = 7 ∧
-        quotAtH x.st x.q x.cv = some (c, st7) ∧ c.cv = x.cv ∧ StoreImgOK st7 img7 ∧ V.ok st7 img7 vi7 ∧
-        V.acc t.regs.r14.toBitVec vi7 ∧ Grow x.img img7 ∧ EnvRep st7 (EnvV.ofT x.E x.wk) img7 x.e ∧
-        x.E.declared st7 x.cv.name = false ∧
-        ∃ rhs lp, c = recCI x.q x.cv (x.wk.get .quotMkName) lp rhs ∧ rhs < 2 ^ 32 ∧ lp < 2 ^ 32 ∧
-          x.e.et + 6 + (x.cv.lps.length + 2) / 2 + 4 ≤ x.e.ews.length ∧
-          CopyRegs V x s ews (RecWords ews x.e.et x.cv.lps.length x.cv.name x.cv.type (recN x.q)
-            (x.wk.get .quotMkName) rhs lp)
-  mem
-    | .entry | .ctor | .sound | .type | .recA => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 D) D ∗ (Cells V x t.regs.r15.toBitVec t.regs.r14.toBitVec ∗ R))
-    | .tcopy img1 ews => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 D) D ∗
-        (CellsAt V x t.regs.r15.toBitVec t.regs.r14.toBitVec img1 x.vi
-          (envWith x.e ews (x.e.et + 6 + (x.cv.lps.length + 2) / 2 + 2)) ∗ R))
-    | .dom sl => fun s => SepProp.Satisfies (LowMem V x R ra t s sl x.img x.vi x.e)
-    | .lam sl _ _ _ _ imgc vic => fun s => SepProp.Satisfies (LowMem V x R ra t s sl imgc vic x.e)
-    | .rcopy sl _ _ img7 vi7 ews => fun s => SepProp.Satisfies (LowMem V x R ra t s sl
-        { img7 with ws := setNW img7.ws x.cv.name x.e.et } vi7
-        (envWith x.e ews (x.e.et + 6 + (x.cv.lps.length + 2) / 2 + 4)))
-  meas
-    | .entry => fun _ => 2 ^ 200
-    | .ctor | .sound | .type | .recA => fun _ => 2 ^ 190
-    | .tcopy .. | .rcopy .. => fun s => s.regs.r8.toBitVec.toNat - s.regs.r9.toBitVec.toNat
-    | .dom .. => fun s => 2 ^ 100 + (s.regs.r13.toBitVec.toNat - s.regs.rcx.toBitVec.toNat)
-    | .lam .. => fun s => 2 ^ 80 + s.regs.rbp.toBitVec.toNat
 
 end ConLecheX86.Prove.Env.InstallQuot

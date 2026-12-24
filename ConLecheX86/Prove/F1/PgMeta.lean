@@ -1,11 +1,9 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Prove.F1.ValBase
 import ConLecheX86.Prove.F1.SkipWs
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLeche.Verify.Scan.Proof.JsonParse
-import AsmRead
 
 open Kraken.X64
 
@@ -369,9 +367,6 @@ def skipCode : Program :=
   b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23 ++ b24 ++ b25 ++ b26 ++ b27 ++ b28 ++ b29
 
 def code : Program := metaCode ++ skipCode
-
-set_option maxRecDepth 8192 in
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pg_meta := by rfl
 
 /-! ## `pg_skip_str` -/
 

@@ -41,12 +41,15 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9
 section
 variable [XHost] {L2 : Lim2} (O : Outer L2)
 
-/-- **The pure part of the view over the map**; its last conjunct is the four tables' geometry, as in
-`IfaceWhole.PureW` (so that `PureW_full` stays `rfl` after the `WholeRep` rewrite). -/
 def PureW (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) : Prop :=
   F2.Prove.View.WholeM.WholeRep M L2 (fvW σ) g.w σ.rs ∧
     (ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B → F2.Prove.View.WholeM.WholeAcc M S B g.w) ∧ g.phi ≤ ConLecheX86.Prove.F7.fuelTop ∧
-    8192 + 4 * g.w.hs.length ≤ M.endB ∧ ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen
+    8192 + 4 * g.w.hs.length ≤ M.endB ∧ ConLecheX86.Prove.Store.TabsZeroOK2 g.w.img g.w.tv.gen ∧ σ.rs.store.ctx = []
+
+variable {O} in
+/-- **Nothing is open** where the view of the declaration level holds. -/
+theorem PureW.closed {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {S B : BitVec 64} {σ : St L2} {g : DG O} (h : PureW O M S B σ g) :
+    σ.rs.store.ctx = [] := h.2.2.2.2.2
 
 /-- What the view holds besides the reduction state, over the map. -/
 def RestW (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) : SepProp :=
@@ -86,28 +89,6 @@ theorem phi_lt_of_pureW {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {S B : BitV
   Nat.lt_of_le_of_lt h.2.2.1 fuelTop_lt
 
 end
-
-/-- **THE declaration level's interface on the whole-state view, over the map `M`** (one instance per map). -/
-noncomputable def ifaceWhole [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (O : Outer L2) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat}
-    {preB : ByteArray} (L : IfaceWholeLaws L2 rd room cap preB) : ConLecheX86.Prove.F9.Decl.Iface where
-  P := ConLecheX86.F2.Link.theCheckerM3RU5 L2 rd room cap preB
-  G := DG O
-  V := VW O M
-  top := topW O
-  VR := VRW O M
-  v_top _ _ _ _ := rfl
-  DeclAt d k r := RecAt d.dw d.bw d.top k r
-  tagOf := declTag
-  tag_byte _ _ _ h := ConLecheX86.Prove.F1.Decl.DeclAt.tag h
-  Acc := ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap
-  Live := RecLiveW
-  Grows := GrowsW O
-  live_kind σ _ σ' _ r hl hg := L.live_kind σ σ' r hl hg.1
-  basis_stable σ _ σ' _ r hl hg hk hb := L.basis_stable σ σ' r hl hg.1 hk hb
-  LoOK := LoOKW O
-  lo_grows := lo_growsW O
-  Inv := InvW O M
-  inv_of := inv_ofW O M
 
 end ConLecheX86.F2.Prove.F9.IfaceWholeM
 

@@ -7,7 +7,6 @@ import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Loop.Tactic
 import X86WP.Heap.Narrow
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2

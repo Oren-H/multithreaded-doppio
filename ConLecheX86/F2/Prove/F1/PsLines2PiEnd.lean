@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.PsLines2LamEnd
-import ConLecheX86.F2.Prove.F1.PsLines2PiHead
+import ConLecheX86.F2.Prove.F1.PsLines2PiStep
 
 open Kraken.X64
 
@@ -10,8 +10,7 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F1.Apply
 open ConLecheX86.F2.Prove.F1.Lines (lineStep linesM)
 open ConLecheX86.F2.Prove.F1.PsView
 open ConLecheX86.Prove.F1.PsView (LineAt LinesAt nilBytes)
-open ConLecheX86.Prove.F1.PsLines (off off_succ off_lt in_bytes Win win_cmp win_head win_join adr lineInv_in win_prefix win_ovl_ie
-  win_lend win_app' bytesU_take_length nlf_bytesU nat_text lamPre lamPre_length_ie nat_in_line rd_at_off win_line piPre)
+open ConLecheX86.Prove.F1.PsLines (off off_succ off_lt in_bytes Win win_cmp win_head win_join adr lineInv_in win_prefix win_ovl_ie win_lend win_app' bytesU_take_length nlf_bytesU nat_text lamPre lamPre_length_ie nat_in_line rd_at_off win_line)
 open ConLecheX86.Prove.F1.Canon
 open ConLeche.Frontend (ExprRec LineRec BinderInfoRec)
 
@@ -36,14 +35,15 @@ def pecuts (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t :
     | .entry => fun _ => 1
 
 set_option maxHeartbeats 4000000 in
-theorem pe_entry {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (hLG : LGKeep LG)
+theorem pe_entry {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     (room : Room) (dc : Nat) (hV : TablesKeep2 V) (hmk : ConLecheX86.F2.Prove.Store.mkPiRC.Meets dc (Kraken.Labels.label! "st_mk_pi"))
-    (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
+    (x : LsArgs V (withTab W)) (tk : Nat) (htk : tk ≤ 20) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) {T : MachineState → Prop} (hE : GiveH R t T) (hmade : MadeH LG room dc x R ra t j p q T)
-    (g : Rd) (n : Nat) (bi : BinderInfoRec) (v1 v3 : Nat) (s0 : MachineData) (hlt : j < x.ls.length) (hcnt : LoopCnt x j q g)
+    (g : Rd) (n : Nat) (bi : BinderInfoRec) (v1 v3 : Nat) (s0 : MachineData) (hlt : j < x.ls.length) (hcnt : LoopCnt x j q g tk)
     (hcore : LoopCore LG room dc x t j p q g s0) (hpred : MidSt p.exprs.size s0.regs.r13.toBitVec g.off g.ie g.fn)
     (hst : ∀ hj : j < x.ls.length, lineStep room p x.ls[j] = exprEntryF2 p p.exprs.size (.forallE n bi v3 v1))
-    (hlen : 12 ≤ (x.ls[j]'hlt).length + 1 ∧ (x.ls[j]'hlt).length + 1 ≤ 192) (hv1 : v1 < p.exprs.size) (hv3 : v3 < p.exprs.size)
+    (hlen : 58 ≤ (x.ls[j]'hlt).length + 1 ∧ (x.ls[j]'hlt).length + 1 ≤ 192) (hv1 : v1 < p.exprs.size) (hv3 : v3 < p.exprs.size)
+    (hk1 : MCov q.ids p.st g.macc (exAt q.ids v1).toNat) (hk3 : MCov q.ids p.st g.macc (exAt q.ids v3).toNat)
     (hsi : s0.regs.rsi.toBitVec = (exAt q.ids v1).setWidth 64) (hdi : s0.regs.rdi.toBitVec = (exAt q.ids v3).setWidth 64)
     (hbx : s0.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls (j + 1))) :
     (pecuts dc x R ra t q g s0).Region (fun st => Runs st.pc st.data T) .entry := by
@@ -91,6 +91,11 @@ theorem pe_entry {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
     obtain ⟨ef, hef⟩ := Option.isSome_iff_exists.1 (hio.exDec _ (Array.getElem_mem hv3))
     obtain ⟨ea, hea⟩ := Option.isSome_iff_exists.1 (hio.exDec _ (Array.getElem_mem hv1))
     obtain ⟨-, hX, hdec⟩ := ConLecheX86.Link.mkForallE2_spec hio.st.wf hef hea hmk2
+    have e1 : (exAt q.ids v1).toNat = p.exprs[v1] := hio.ex.cell v1 hv1
+    have e3 : (exAt q.ids v3).toNat = p.exprs[v3] := hio.ex.cell v3 hv3
+    rw [e1] at hk1
+    rw [e3] at hk3
+    have hkm := mcov_pi hio.st.wf (hio.exDec _ (Array.getElem_mem hv3)) (hio.exDec _ (Array.getElem_mem hv1)) hmk2 hk3 hk1
     have hdec' : (st'.decodeE s4.regs.rax.toBitVec.toNat).isSome := by rw [hdec]; rfl
     have hentry : p.exprs.size < q.ids.cap → exprEntryF2 p p.exprs.size (.forallE n bi v3 v1) =
         .ok { p with st := st', exprs := p.exprs.push s4.regs.rax.toBitVec.toNat } := fun hc =>
@@ -104,65 +109,32 @@ theorem pe_entry {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
     have htop := intern2_top (show p.st.intern2 (.e (.forallE p.exprs[v3] p.exprs[v1])) = some (s4.regs.rax.toBitVec.toNat, st') from hmk2)
     have hu : (Node.e (.forallE p.exprs[v3] p.exprs[v1])).units = 3 := rfl
     have hcnt' := CntOK.made (p := p) (p' := { p with st := st', exprs := p.exprs.push s4.regs.rax.toBitVec.toNat })
-      (q' := ⟨img', q.vi, q.ids, q.wi⟩) hcnt hLA hlt hlen.1 hio.st hok'
+      (q' := ⟨img', q.vi, q.ids, q.wi⟩) hcnt hLA hlt (by have := hlen.1; have := htk; omega) hio.st hok'
       (fun _ => ⟨hlen.2, by show st'.top ≤ _; omega, htop.2, hkeep.1, by show img'.tapp.count ≤ _; rw [hkeep.2]; exact Nat.le_add_right _ _⟩)
     xrun hk stops ["ps_lines__made"]
-    refine exit_end fun m hm => hmade g _ _ _ ⟨img', q.vi, q.ids, q.wi⟩ _ ?_ hM hbx rfl hpred hcnt' ?_
+    refine exit_end fun m hm => hmade g _ _ _ ⟨img', q.vi, q.ids, q.wi⟩ _ ?_ hM hkm hbx rfl hpred hcnt' ?_
     · exact hcore'.same rfl rfl rfl hdf.symm ⟨rfl, rfl, rfl, rfl⟩ rfl
     · simp only [LoopMem, PCells, toW]; rw [← h14, ← h15]; simp only [toW] at hm; xsep hm
 
-/-- A run from `ps_lines__pi_mk`: the line is read, the two handles are in `rdi` and `rsi`. -/
-def PiEndH (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
+def PiEndH (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (tk : Nat) (R : SepProp)
     (ra : Int64) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (T : MachineState → Prop) : Prop :=
   ∀ (g : Rd) (n : Nat) (bi : BinderInfoRec) (v1 v3 : Nat) (s : MachineData), LoopCore LG room dc x t j p q g s →
-    MidSt p.exprs.size s.regs.r13.toBitVec g.off g.ie g.fn → LoopCnt x j q g →
-    (∃ hj : j < x.ls.length, 12 ≤ (x.ls[j]'hj).length + 1 ∧ (x.ls[j]'hj).length + 1 ≤ 192) →
+    MidSt p.exprs.size s.regs.r13.toBitVec g.off g.ie g.fn → LoopCnt x j q g tk →
+    (∃ hj : j < x.ls.length, 58 ≤ (x.ls[j]'hj).length + 1 ∧ (x.ls[j]'hj).length + 1 ≤ 192) →
     (∀ hj : j < x.ls.length, lineStep room p x.ls[j] = exprEntryF2 p p.exprs.size (.forallE n bi v3 v1)) →
-    v1 < p.exprs.size → v3 < p.exprs.size → s.regs.rsi.toBitVec = (exAt q.ids v1).setWidth 64 →
+    v1 < p.exprs.size → v3 < p.exprs.size → MCov q.ids p.st g.macc (exAt q.ids v1).toNat → MCov q.ids p.st g.macc (exAt q.ids v3).toNat → s.regs.rsi.toBitVec = (exAt q.ids v1).setWidth 64 →
     s.regs.rdi.toBitVec = (exAt q.ids v3).setWidth 64 → s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls (j + 1)) →
     Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem → Runs (Kraken.Labels.label! "ps_lines__pi_mk") s T
 
 /-- **From `ps_lines__pi_mk` to `ps_lines__made`.** -/
-theorem piEnd_runs {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (hLG : LGKeep LG)
+theorem piEnd_runs {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     (room : Room) (dc : Nat) (hV : TablesKeep2 V) (hmk : ConLecheX86.F2.Prove.Store.mkPiRC.Meets dc (Kraken.Labels.label! "st_mk_pi"))
-    (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
+    (x : LsArgs V (withTab W)) (tk : Nat) (htk : tk ≤ 20) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) {T : MachineState → Prop} (hE : GiveH R t T) (hmade : MadeH LG room dc x R ra t j p q T) :
-    PiEndH LG room dc x R ra t j p q T := by
-  intro g n bi v1 v3 s hcore hpred hcnt ⟨hj, hlen⟩ hst hv1 hv3 hsi hdi hbx hm
+    PiEndH LG room dc x tk R ra t j p q T := by
+  intro g n bi v1 v3 s hcore hpred hcnt ⟨hj, hlen⟩ hst hv1 hv3 hk1 hk3 hsi hdi hbx hm
   have hR : ∀ c, (pecuts dc x R ra t q g s).Region (fun st => Runs st.pc st.data T) c
-    | .entry => pe_entry hk LG hLG room dc hV hmk x R ra t j p q hE hmade g n bi v1 v3 s hj hcnt hcore hpred hst hlen hv1 hv3 hsi hdi hbx
+    | .entry => pe_entry hk LG hLG room dc hV hmk x tk htk R ra t j p q hE hmade g n bi v1 v3 s hj hcnt hcore hpred hst hlen hv1 hv3 hk1 hk3 hsi hdi hbx
   exact runs_trans ((pecuts dc x R ra t q g s).runs_label hR .entry rfl rfl hm) fun _ h => h
-
-/-- **An arrow line that is read to its end is con-leche's arrow of the next id**, and the next line begins behind it. -/
-theorem piStep {x : LsArgs V (withTab W)} {j : Nat} (hLA : LinesAt x.ls x.L) (hj : j < x.ls.length) {room : Room} {p : PState}
-    {P : List UInt8} {bi : BinderInfoRec} {v1 v3 : Nat} (hT : TypeOK HdPi P bi v1 v3) (hnl : (10 : UInt8) ∉ P) {sI : List UInt8}
-    (hI : NumTx sI p.exprs.size) (hw : Win (bytesU x.L) (off x.ls j) ((P ++ kIe ++ sI ++ kEnd1) ++ [10])) :
-    (∃ n, ∀ hj : j < x.ls.length, lineStep room p x.ls[j] = exprEntryF2 p p.exprs.size (.forallE n bi v3 v1)) ∧
-      off x.ls (j + 1) = off x.ls j + P.length + 7 + sI.length + 2 ∧
-      (∃ hj : j < x.ls.length, 12 ≤ (x.ls[j]'hj).length + 1 ∧ (x.ls[j]'hj).length + 1 ≤ 192) := by
-  have hnL : (10 : UInt8) ∉ P ++ kIe ++ sI ++ kEnd1 := by
-    simp only [List.mem_append, not_or]; exact ⟨⟨⟨hnl, by decide⟩, hI.1⟩, by decide⟩
-  have hline := win_line hLA hj hnL hw
-  have hoff : off x.ls (j + 1) = off x.ls j + P.length + 7 + sI.length + 2 := by
-    rw [off_succ hj, hline]
-    simp only [List.length_append, show kIe.length = 7 from rfl, show kEnd1.length = 1 from rfl]; omega
-  obtain ⟨P2, sT, ⟨P1, sN, v2, ⟨P0, sB, hP0, rfl, hB⟩, rfl, hN⟩, rfl, hTT⟩ := hT
-  refine ⟨⟨v2, fun hj => ?_⟩, hoff, hj, ?_⟩
-  rotate_left
-  · have h1 := hI.2.2
-    have h2 := hB.2.2
-    have h3 := hN.2.2
-    have h4 := hTT.2.2
-    have hbi : (biText bi).length ≤ 14 := by cases bi <;> decide
-    have hP0' : P0.length = 26 + ((biText bi).length + 1) := by
-      rw [hP0, List.length_append, List.length_append]; rfl
-    rw [hline]
-    simp only [List.length_append, hP0', show (kBody.drop 1).length = 8 from rfl, show kName.length = 8 from rfl,
-      show kType.length = 8 from rfl, show kIe.length = 7 from rfl, show kEnd1.length = 1 from rfl]
-    omega
-  have e : P0 ++ kBody.drop 1 ++ sB ++ kName ++ sN ++ kType ++ sT ++ kIe ++ sI ++ kEnd1 = piLine bi sB sN sT sI := by
-    rw [hP0]; simp only [piLine, kBody, List.append_assoc, List.drop_succ_cons, List.drop_zero, List.cons_append, List.nil_append]
-  rw [hline, e]
-  exact ConLecheX86.F2.Prove.F1.PsLines.lineStep_expr (piLine_record hI.2.1 hB.2.1 hN.2.1 hTT.2.1 bi)
 
 end ConLecheX86.F2.Prove.F1.PsLines2

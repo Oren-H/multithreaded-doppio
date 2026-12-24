@@ -1,8 +1,5 @@
 import ConLecheX86.Prove.F7.KCall
 import ConLecheX86.Prove.F7.KOut
-import Kraken.X64.Parser
-import X86WP.Core
-import AsmRead
 import ConLecheX86.Prove.F10.B3Read
 import ConLecheX86.M3b.Infer
 import X86WP.Loop.Tactic

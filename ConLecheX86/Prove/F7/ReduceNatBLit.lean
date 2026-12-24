@@ -9,7 +9,7 @@ open Kraken.X64.Parser
 
 namespace ConLecheX86.Prove.F7.ReduceNat
 
-open ConLecheX86.Prove.F7.RecEtaTele (to_any to_any2 any_drop ld_lo ld_hi tag_byte_eq zext32)
+open ConLecheX86.Prove.F7.RecEtaTele (to_any to_any2 any_drop zext32)
 
 variable (V : KView) [XHost] (K : EnvV -> Nat -> Bool -> KnotH)
 

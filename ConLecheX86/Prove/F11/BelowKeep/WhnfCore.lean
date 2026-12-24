@@ -33,12 +33,13 @@ theorem kExtKeep_whnfAppF {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : B
     unfold whnfAppH
     try simp only []
     repeat' (first
+      | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
+      | with_reducible refine kExtKeep_ite ?_ ?_
       | kleafB
-      | exact kExtKeep_betaPeelH _ _ _ _
-      | exact kExtKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
-      | exact ih (i + 1) _ (by omega)
-      | refine kExtKeep_ite ?_ ?_
-      | refine kExtKeep_bind ?_ (fun _ => ?_)
+      | with_reducible exact kExtKeep_betaPeelH _ _ _ _
+      | with_reducible exact kExtKeep_Red_mkApp _ _
+      | with_reducible exact kExtKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
+      | with_reducible exact ih (i + 1) _ (by omega)
       | split)
 
 theorem kExtKeep_whnfAppH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool) (d : Nat)
@@ -53,10 +54,10 @@ theorem kExtKeep_whnfStuckH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager :
   unfold whnfStuckH
   try simp only []
   repeat' (first
+    | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kExtKeep_ite ?_ ?_
     | kleafB
-    | exact kExtKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
-    | refine kExtKeep_ite ?_ ?_
-    | refine kExtKeep_bind ?_ (fun _ => ?_)
+    | with_reducible exact kExtKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
     | split)
 
 set_option maxHeartbeats 1000000 in
@@ -66,14 +67,15 @@ theorem kExtKeep_whnfCoreStepH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eage
   unfold whnfCoreStepH
   try simp only []
   repeat' (first
+    | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
+    | with_reducible refine kExtKeep_ite ?_ ?_
     | kleafB
-    | exact hK.whnf _ _
-    | exact hK.whnfCore _ _ _
-    | exact kExtKeep_whnfStuckH hK _ _ _ _ _
-    | exact kExtKeep_whnfAppH hK _ _ _ _ _ _
-    | exact kExtKeep_reduceProjCoreH _ _ _ _
-    | refine kExtKeep_ite ?_ ?_
-    | refine kExtKeep_bind ?_ (fun _ => ?_)
+    | with_reducible exact hK.whnf _ _
+    | with_reducible exact hK.whnfCore _ _ _
+    | with_reducible exact kExtKeep_whnfStuckH hK _ _ _ _ _
+    | with_reducible exact kExtKeep_whnfAppH hK _ _ _ _ _ _
+    | with_reducible exact kExtKeep_reduceProjCoreH _ _ _ _
+    | unfold Red.isStuckHead
     | split)
 
 set_option maxHeartbeats 1000000 in
@@ -89,13 +91,13 @@ theorem kExtKeep_whnfCoreLoopH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eage
     unfold whnfCoreLoopH
     try simp only []
     repeat' (first
+      | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
+      | with_reducible refine kExtKeep_ite ?_ ?_
       | kleafB
-      | exact kExtKeep_storeChainFH _ _ _ _ _ _
-      | exact kExtKeep_of_stateSame (kStateSame_whnfCoreLookupH _ _ _ _)
-      | exact kExtKeep_whnfCoreStepH hK _ _ _ _ _ _
-      | exact ih _ _
-      | refine kExtKeep_ite ?_ ?_
-      | refine kExtKeep_bind ?_ (fun _ => ?_)
+      | with_reducible exact kExtKeep_storeChainFH _ _ _ _ _ _
+      | with_reducible exact kExtKeep_of_stateSame (kStateSame_whnfCoreLookupH _ _ _ _)
+      | with_reducible exact kExtKeep_whnfCoreStepH hK _ _ _ _ _ _
+      | with_reducible exact ih _ _
       | split)
 
 /-- **The M3a `whnfCore` body declares nothing**, given the knot one level down. -/

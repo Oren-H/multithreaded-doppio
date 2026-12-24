@@ -24,34 +24,54 @@ st_mk_app:
 /-- `st_mk_app__ntab:` (4 instructions). -/
 def b2 : Program := ⸨prog|
 st_mk_app__ntab:
-  movabsq $11400714819323198485, %rax
+  movabsq $21474836484, %rax
   imulq %r9, %rax
   mulq 2320(%r14)
   movq 128(%r14), %r8⸩
 
-/-- `st_mk_app__probe:` (5 instructions). -/
-def b1 : Program := ⸨prog|
-st_mk_app__probe:
+/-- One look of `st_mk_app`: an empty slot, the key's node, or another node. -/
+def bLk : Program := ⸨prog|
   movl (%r8,%rdx,4), %eax
   testl %eax, %eax
   je st_mk_app__miss
   cmpq %r9, 4(%r15,%rax,4)
   je st_mk_app__hit⸩
 
-/-- `st_mk_app__step:` (3 instructions). -/
-def b3 : Program := ⸨prog|
-st_mk_app__step:
+/-- One slot further. -/
+def bNx : Program := ⸨prog|
   addq $1, %rdx
-  andq 2304(%r14), %rdx
-  movl (%r8,%rdx,4), %eax⸩
+  andq 2304(%r14), %rdx⸩
 
-/-- `st_mk_app__pe:` (4 instructions). -/
-def b4 : Program := ⸨prog|
-st_mk_app__pe:
+/-- `st_mk_app__probe:` (27 instructions): the looks at the first place's four slots, written out; then the search behind it. -/
+def b1 : Program := ⸨prog|
+st_mk_app__probe:
+  movl (%r8,%rdx,4), %eax
   testl %eax, %eax
   je st_mk_app__miss
   cmpq %r9, 4(%r15,%rax,4)
-  jne st_mk_app__step⸩
+  je st_mk_app__hit
+  addq $1, %rdx
+  andq 2304(%r14), %rdx
+  movl (%r8,%rdx,4), %eax
+  testl %eax, %eax
+  je st_mk_app__miss
+  cmpq %r9, 4(%r15,%rax,4)
+  je st_mk_app__hit
+  addq $1, %rdx
+  andq 2304(%r14), %rdx
+  movl (%r8,%rdx,4), %eax
+  testl %eax, %eax
+  je st_mk_app__miss
+  cmpq %r9, 4(%r15,%rax,4)
+  je st_mk_app__hit
+  addq $1, %rdx
+  andq 2304(%r14), %rdx
+  movl (%r8,%rdx,4), %eax
+  testl %eax, %eax
+  je st_mk_app__miss
+  cmpq %r9, 4(%r15,%rax,4)
+  je st_mk_app__hit
+  jmp st_app_far⸩
 
 /-- `st_mk_app__hit:` (1 instructions). -/
 def b6 : Program := ⸨prog|
@@ -102,35 +122,56 @@ st_mk_app__nbehk:
   movl %ecx, %eax
   retq⸩
 
-/-- `st_mk_app__nbeho:` (5 instructions): the younger child is no application: a lambda or an arrow? -/
+/-- `st_mk_app__nbeho:` (9 instructions): the younger child is no application: a lambda or an arrow? No run reaches the last four. -/
 def b9 : Program := ⸨prog|
 st_mk_app__nbeho:
   movzbl -12(%r15,%rcx,4), %eax
   subl $6, %eax
   cmpl $1, %eax
   ja st_mk_app__ntab
-  jmp st_mk_app__nbehk⸩
+  jmp st_mk_app__nbehk
+  movabsq $0, %rax
+  movabsq $0, %rax
+  xorl %eax, %eax
+  xorl %eax, %eax⸩
 
-/-- `st_mk_app_swk:` (2 instructions). -/
-def w0 : Program := ⸨prog|
-st_mk_app_swk:
-  testl %eax, %eax
-  je st_mk_app_swk__miss⸩
-
-/-- `st_mk_app_swk__step:` (5 instructions). -/
-def w1 : Program := ⸨prog|
-st_mk_app_swk__step:
+/-- One slot further and the look there, the compare first. -/
+def wLk : Program := ⸨prog|
   addq $1, %rdx
   andq 2304(%r14), %rdx
   movl (%r8,%rdx,4), %eax
   cmpq %r9, 4(%r15,%rax,4)
-  je st_mk_app_swk__hit⸩
-
-/-- `st_mk_app_swk__pe:` (2 instructions). -/
-def w2 : Program := ⸨prog|
-st_mk_app_swk__pe:
+  je st_mk_app_swk__hit
   testl %eax, %eax
-  jne st_mk_app_swk__step⸩
+  je st_mk_app_swk__miss⸩
+
+/-- `st_mk_app_swk:` (24 instructions): the caller's look, the looks at the first place's three other slots, written out; then the search behind it. -/
+def w0 : Program := ⸨prog|
+st_mk_app_swk:
+  testl %eax, %eax
+  je st_mk_app_swk__miss
+  addq $1, %rdx
+  andq 2304(%r14), %rdx
+  movl (%r8,%rdx,4), %eax
+  cmpq %r9, 4(%r15,%rax,4)
+  je st_mk_app_swk__hit
+  testl %eax, %eax
+  je st_mk_app_swk__miss
+  addq $1, %rdx
+  andq 2304(%r14), %rdx
+  movl (%r8,%rdx,4), %eax
+  cmpq %r9, 4(%r15,%rax,4)
+  je st_mk_app_swk__hit
+  testl %eax, %eax
+  je st_mk_app_swk__miss
+  addq $1, %rdx
+  andq 2304(%r14), %rdx
+  movl (%r8,%rdx,4), %eax
+  cmpq %r9, 4(%r15,%rax,4)
+  je st_mk_app_swk__hit
+  testl %eax, %eax
+  je st_mk_app_swk__miss
+  jmp st_app_far⸩
 
 /-- `st_mk_app_swk__miss:` (27 instructions). -/
 def w3 : Program := ⸨prog|
@@ -163,10 +204,12 @@ st_mk_app_swk__miss:
   movl %r11d, 0(%r15,%rax,4)
   movq %r9, 4(%r15,%rax,4)⸩
 
-/-- `st_mk_app_swk__hit:` (1 instructions). -/
+/-- `st_mk_app_swk__hit:` (3 instructions): no run reaches the last two. -/
 def w4 : Program := ⸨prog|
 st_mk_app_swk__hit:
-  retq⸩
+  retq
+  movabsq $0, %rax
+  xorl %eax, %eax⸩
 
 /-- `st_mk_app_new:` (26 instructions): the miss block without a slot. -/
 def n0 : Program := ⸨prog|
@@ -197,11 +240,84 @@ st_mk_app_new:
   movq %r9, 4(%r15,%rax,4)
   retq⸩
 
+/-! ## `st_app_far` -/
+
+/-- `st_app_far:` (2 instructions): the running key and the count of the places that are left. -/
+def f0 : Program := ⸨prog|
+st_app_far:
+  movq %r9, %r11
+  movl $65, %ecx⸩
+
+/-- `st_app_far__place:` (7 instructions): the key's next place, one of the places 1 to 3, in the near range. -/
+def fPlace : Program := ⸨prog|
+st_app_far__place:
+  movabsq $11400714819323198485, %rax
+  imulq %rax, %r11
+  movq %r11, %rax
+  cmpl $63, %ecx
+  jb st_app_far__whole
+  mulq 144(%r14)
+  jmp st_app_far__first⸩
+
+/-- `st_app_far__whole:` (1 instruction): one of the places 4 to 65, in the whole range. -/
+def fWhole : Program := ⸨prog|
+st_app_far__whole:
+  mulq 2320(%r14)⸩
+
+/-- `st_app_far__first:` (6 instructions): the look at the place's first slot. -/
+def fFirst : Program := ⸨prog|
+st_app_far__first:
+  movl $3, %r10d
+  movl (%r8,%rdx,4), %eax
+  testl %eax, %eax
+  je st_app_far__empty
+  cmpq %r9, 4(%r15,%rax,4)
+  je st_app_far__hit⸩
+
+/-- `st_app_far__near:` (11 instructions): one slot further and the look there, three times; then the next place, 65 of them. -/
+def fNear : Program := ⸨prog|
+st_app_far__near:
+  addq $1, %rdx
+  andq 2304(%r14), %rdx
+  movl (%r8,%rdx,4), %eax
+  testl %eax, %eax
+  je st_app_far__empty
+  cmpq %r9, 4(%r15,%rax,4)
+  je st_app_far__hit
+  subl $1, %r10d
+  jne st_app_far__near
+  subl $1, %ecx
+  jne st_app_far__place⸩
+
+/-- `st_app_far__ring:` (7 instructions): behind the last place, slot after slot. -/
+def fRing : Program := ⸨prog|
+st_app_far__ring:
+  addq $1, %rdx
+  andq 2304(%r14), %rdx
+  movl (%r8,%rdx,4), %eax
+  testl %eax, %eax
+  je st_app_far__empty
+  cmpq %r9, 4(%r15,%rax,4)
+  jne st_app_far__ring⸩
+
+/-- `st_app_far__hit:` (1 instruction). -/
+def fHit : Program := ⸨prog|
+st_app_far__hit:
+  retq⸩
+
+/-- `st_app_far__empty:` (1 instruction): the key is not in the table; `st_mk_app_swk` makes the node. -/
+def fEmpty : Program := ⸨prog|
+st_app_far__empty:
+  jmp st_mk_app_swk⸩
+
 /-- `st_mk_app`'s blocks. -/
-def code : Program := b0 ++ b2 ++ b1 ++ b3 ++ b4 ++ b6 ++ b5 ++ b7 ++ b8 ++ b9
+def code : Program := b0 ++ b2 ++ b1 ++ b6 ++ b5 ++ b7 ++ b8 ++ b9
 
 /-- `st_mk_app_swk`'s blocks. -/
-def code_swk : Program := w0 ++ w1 ++ w2 ++ w3 ++ w4
+def code_swk : Program := w0 ++ w3 ++ w4
+
+/-- `st_app_far`'s blocks. -/
+def code_far : Program := f0 ++ fPlace ++ fWhole ++ fFirst ++ fNear ++ fRing ++ fHit ++ fEmpty
 
 /-- `st_mk_app_new`'s block. -/
 def code_new : Program := n0

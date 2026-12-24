@@ -17,9 +17,6 @@ theorem keyOf_toNat {h sid g : Nat} (hh : h < 2 ^ 32) (hs : sid < 8) (hg : g < 2
     simp only [LM_GEN_BITS] at hg; omega
   rw [keyOf, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt]
 
-/-- **The three fields of ANY 64-bit number recompose to it.** `32 + 3 + 29 = 64`, so this is total: it is the
-converse of `keyOf_inj` and the fact that makes the machine's whole-word comparison and the model's field-wise
-`LWay.at?` the same test. -/
 theorem fld_recompose {N : Nat} (h : N < 2 ^ 64) :
     X86WP.Heap.fld N 0 32 + 2 ^ 32 * X86WP.Heap.fld N 32 3
       + 2 ^ 35 * X86WP.Heap.fld N 35 LM_GEN_BITS = N := by

@@ -8,8 +8,7 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 namespace ConLecheX86.F2.Prove.Store.MkPi
 
 open ConLecheX86.F2.Prove.Store (binC mkPiC mkPiRC AppKeep AppKeep.refl bin_exhR bin_retR bin_slot_facts)
-open ConLecheX86.F2.Prove.Store.MkApp (Args NotApp kid_facts2 slot_ne_of_beq zext_toNat
-  sw32_of_toNat sw32_ofNat put_base put_lg put_count put_limit put_slots wrap1_toNat)
+open ConLecheX86.F2.Prove.Store.MkApp (Args NotApp kid_facts2 slot_ne_of_beq zext_toNat sw32_ofNat put_base put_lg put_count put_limit put_slots)
 
 variable [XHost]
 
@@ -31,7 +30,6 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
   generalize hA : s.regs.rsi.toBitVec >>> 32 = A
   have hA' : A.toNat = x.a := hA ▸ shr32_toNat hsi
   clear hA
-  simp only [n_mk]
   xrun hk
   ·
     xend; exact bin_exhR hsp hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept hm
@@ -47,6 +45,10 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
       have hli := hok.limit
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hroom
       omega
+    have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
+      first
+        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws
+        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws)
     xrun hk
     xend
     have htopN : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by

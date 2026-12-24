@@ -1,5 +1,5 @@
 import ConLecheX86.Prove.F11.Blk.CrecCuts
-import ConLecheX86.Prove.F11.Blk.CrecRRec
+import ConLecheX86.Prove.F11.Blk.CrecRRecFacts
 
 open Kraken.X64
 
@@ -226,7 +226,18 @@ theorem ind_exit {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG
   have hidx : (s.regs.r9.toBitVec - s.regs.r10.toBitVec) >>> 3 = BitVec.ofNat 64 (offA g (oA x ar)) := by
     rw [h9, h10, off_shr x ar g _ (by omega) (by omega)]
     simp only [offA]
+  have hid := fun (_ : Unit) => (⟨hfx, hdi, h14, hk4, h9, hn, hsp, hsaved, hdf, hkept, hal, hstk, hsi, hrsp8, hfit,
+    hax, h10, hwT, h14x, harea, hsiD, hdesc, hroom, htop, hacc, hgok, hswD, hdl, hswL, hcntL, hind, hrec, hswA, hcA,
+    hswC, hcC, hT, hol, hcap, hD, hLo, hRo, hoL, hnL, hoL', hidx⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear hfx hdi h14 hk4 h9 hn hsp hsaved hdf hkept hal hstk hsi hrsp8 hfit hax h10 hwT h14x harea hsiD hdesc hroom
+    htop hacc hgok hswD hdl hswL hcntL hind hrec hswA hcA hswC hcC hT hol hcap hD hLo hRo hoL hnL hoL' hidx
   xrun hk
+  all_goals (refine match hid () with
+    | ⟨hfx, hdi, h14, hk4, h9, hn, hsp, hsaved, hdf, hkept, hal, hstk, hsi, hrsp8, hfit, hax, h10, hwT, h14x, harea,
+      hsiD, hdesc, hroom, htop, hacc, hgok, hswD, hdl, hswL, hcntL, hind, hrec, hswA, hcA, hswC, hcC, hT, hol, hcap,
+      hD, hLo, hRo, hoL, hnL, hoL', hidx⟩ => ?_; clear hid)
   xcut .all
   · refine ⟨⟨hsp, hsaved, hdf, hkept, hal, hstk, hsi, hrsp8⟩, hfx, ⟨hfit, hax, h10, hwH, hwT⟩, hdi, h14, hk4, h9, rfl,
       ?_, by simp⟩
@@ -320,7 +331,16 @@ theorem rec_exit {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : CmG
   simp only [frameM, areaM]
   have hof := rx_off x ar g t hfx hfit h10 h9
   have hhd := rx_hdr x ar g hk6 _ hof.1 hof.2
+  have hid := fun (_ : Unit) => (⟨hfx, h14, hk6, h9, hn, hsp, hsaved, hdf, hkept, hal, hstk, hsi, hrsp8, hfit, hax,
+    h10, hwT, h14x, harea, hsiD, hdesc, hroom, htop, hacc, hgok, hswD, hdl, hswL, hcntL, hind, hrec, hD, hof, hhd⟩ :
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear hfx h14 hk6 h9 hn hsp hsaved hdf hkept hal hstk hsi hrsp8 hfit hax h10 hwT h14x harea hsiD hdesc hroom htop
+    hacc hgok hswD hdl hswL hcntL hind hrec hD hof hhd
   xrun hk
+  all_goals (refine match hid () with
+    | ⟨hfx, h14, hk6, h9, hn, hsp, hsaved, hdf, hkept, hal, hstk, hsi, hrsp8, hfit, hax, h10, hwT, h14x, harea,
+      hsiD, hdesc, hroom, htop, hacc, hgok, hswD, hdl, hswL, hcntL, hind, hrec, hD, hof, hhd⟩ => ?_; clear hid)
   ·
     rename_i hnf _ _ hz
     have h0 : nRul x = 0 := by
@@ -437,7 +457,19 @@ theorem lpse_exit {k : Nat} (hk : XInfixAt code k) (x : CmE) (ar : Bool) (g : Cm
   have hr9e : s.regs.r9.toBitVec + s.regs.rdx.toBitVec * 4#64 = s.regs.r9.toBitVec + BitVec.ofNat 64 (4 * nL g) := by
     rw [mul4_ofNat, hrd]
   have h9r : s.regs.rax.toBitVec + 48#64 = s.regs.r9.toBitVec := by rw [h9, hax]
+  have hid := fun (_ : Unit) => (⟨hfx, hdi, h14, h9, hrd, hn, hsp, hsaved, hdf, hkept, hal, hstk, hsi, hfit, hax,
+    h10, hwT, h14x, harea, hsiD, hdesc, hroom, htop, hacc, hgok, hswD, hdl, hswL, hcntL, hind, hrec, hol, hcap, hLo,
+    hRo, hoL, hnL, hoL', hfr, hD, d32q, d32q', d40, d40', d48, d48', hr9e, h9r⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear hfx hdi h14 h9 hrd hn hsp hsaved hdf hkept hal hstk hsi hfit hax h10 hwT h14x harea hsiD hdesc hroom htop
+    hacc hgok hswD hdl hswL hcntL hind hrec hol hcap hLo hRo hoL hnL hoL' hfr hD d32q d32q' d40 d40' d48 d48' hr9e
+    h9r
   xrun hk stops ["ib_crec_make__ind", "ib_crec_make__rec"]
+  all_goals (refine match hid () with
+    | ⟨hfx, hdi, h14, h9, hrd, hn, hsp, hsaved, hdf, hkept, hal, hstk, hsi, hfit, hax, h10, hwT, h14x, harea, hsiD,
+      hdesc, hroom, htop, hacc, hgok, hswD, hdl, hswL, hcntL, hind, hrec, hol, hcap, hLo, hRo, hoL, hnL, hoL', hfr,
+      hD, d32q, d32q', d40, d40', d48, d48', hr9e, h9r⟩ => ?_; clear hid)
   ·
     have hk4 := kind_eq (c := 4) (by omega) (by assumption)
     intro m hm

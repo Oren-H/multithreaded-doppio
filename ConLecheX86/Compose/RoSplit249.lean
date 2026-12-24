@@ -1,5 +1,5 @@
-import ConLecheX86Text.Checker5
 import ConLecheX86.Isa.RoImage
+import AsmRead
 
 open Kraken.X64
 

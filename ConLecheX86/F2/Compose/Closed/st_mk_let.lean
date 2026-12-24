@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.Store.MkLet2
 import ConLecheX86Text.F2
 
@@ -11,7 +11,7 @@ namespace ConLecheX86.F2.Compose.Closed
 
 variable [XHost]
 
-theorem st_mk_let_closed {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k) :
+theorem st_mk_let_closed {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k) :
     ConLecheX86.F2.Prove.Store.MkLet.mkLetC.Meets 0 (Kraken.Labels.label! "st_mk_let") :=
   ConLecheX86.F2.Prove.Store.MkLet.st_mk_let_meets_f2 hk
 

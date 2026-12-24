@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.FlushCone.Cap16.HtFrontAtG
 import ConLecheX86.Carry.Tie
 import ConLecheX86.F2.Prove.F9.ClCheckJoinAssembleTE
@@ -26,7 +26,7 @@ open ConLecheX86.F2.Compose.ValueM (mapAtOf viewsAt)
 open ConLecheX86.F2.Prove.F9.IfaceWholeAt (initOf)
 open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
 
-variable [X86WP.XHost]
+variable [X86WP.XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 theorem hT_smallAt {XtO : ∀ a : CallArgs, BitVec 64 → BitVec 64 → (MMi a).I.P.St → (MMi a).I.G → X86WP.Heap.SepProp}
     (L : ∀ a : CallArgs, FlushI (MMi a).I) (TIs : ∀ a : CallArgs, TierI (MMi a).I)

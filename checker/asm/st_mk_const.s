@@ -12,10 +12,11 @@ st_mk_const:
     movq %rax, %r10
     shrq $32, %r10
     andl $2147483647, %r10d
-    movzbl 336(%r14), %ecx
+    movzbl 3704(%r14), %ecx
     shrq %cl, %rax
     andq $-8, %rax
     movq 320(%r14), %rcx
+    xorl %r8d, %r8d
 st_mk_const__probe:
     movq (%rcx,%rax), %r11
     cmpl %r10d, %r11d
@@ -23,8 +24,12 @@ st_mk_const__probe:
 st_mk_const__chk:
     testq %r11, %r11
     je st_mk_const__miss
+    addl $536870912, %r8d
+    jb st_mk_const__far
+st_mk_const__on:
     addq $8, %rax
     andq 328(%r14), %rax
+st_mk_const__look:
     movq (%rcx,%rax), %r11
     cmpl %r10d, %r11d
     jne st_mk_const__chk
@@ -78,4 +83,26 @@ st_mk_const__mmiss:
 st_mk_const__mdone:
     movl %r9d, %eax
     retq
+st_mk_const__far:
+    cmpl $1040, %r8d
+    jae st_mk_const__on
+    addl $16, %r8d
+    movl %r8d, %eax
+    shrl $4, %eax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+    addq %rsi, %rax
+    imulq $-1640531535, %rax, %rax
+    movq %rax, %r11
+    shrq $32, %r11
+    xorq %r11, %rax
+    movabsq $11400714819323198485, %r11
+    imulq %r11, %rax
+    movzbl 336(%r14), %ecx
+    shrq %cl, %rax
+    andq $-8, %rax
+    movq 320(%r14), %rcx
+    jmp st_mk_const__look
 .size st_mk_const, .-st_mk_const

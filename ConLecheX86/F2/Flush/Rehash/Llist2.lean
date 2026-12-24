@@ -130,6 +130,17 @@ theorem shr3_lea4 {n : Nat} (hn : n + 7 < 2 ^ 64) (_hs : 4 + 2 * ((n + 7) / 8) <
 
 variable [XHost]
 
+omit [XHost] in
+/-- A level list's hash has one chain. -/
+theorem keyLong_tag21 {v : Node} (h21 : tagOf v = 21) : keyLong v = false := by
+  cases v with
+  | ls hs => rfl
+  | e e => cases e <;> simp only [tagOf] at h21 <;> omega
+  | l l => cases l <;> simp only [tagOf] at h21 <;> omega
+  | n n => cases n <;> simp only [tagOf] at h21 <;> omega
+  | s y => simp only [tagOf] at h21; omega
+  | bs y => simp only [tagOf] at h21; omega
+
 set_option maxHeartbeats 4000000 in
 theorem r_llist2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData)
     (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node) :
@@ -140,8 +151,8 @@ theorem r_llist2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
@@ -168,10 +179,11 @@ theorem r_llist2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
       hinv, ⟨hv, letBehindB_tag (by omega)⟩, rfl, hlt,
       { rdx := ?_, rsi := ?_, isVar := hvar, ends := rfl, off := by omega, hiq := by omega,
-        small := by omega }⟩
+        small := by omega }, ?_⟩
     · rw [hrdi]
     · rw [hw1', hw1, hunits]
       exact shr1_lea4 hn (by omega)
+    · exact keyLong_tag21 h21
   · first
       | exact hm
       | (simp only [cutCells2, StoreCells2] at hm ⊢; xsep hm)
@@ -187,8 +199,8 @@ theorem r_tstr2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
@@ -211,11 +223,11 @@ theorem r_tstr2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
       (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8#64) .W64 (u64At img.us (h + 2)) :=
     MemRd.of_words32_u64_ix (c := 8) (cutCells2_arena x ra R img g s) (by rw [hrdi]) rfl (by omega)
   xrun hk
-  xcut (Cut2.var img g h v.units h (h + v.units) v)
+  xcut (Cut2.vlen img g h v.units h (h + v.units) v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
       hinv, ⟨hv, letBehindB_tag (by omega)⟩, rfl, hlt,
       { rdx := ?_, rsi := ?_, isVar := hvar, ends := rfl, off := by omega, hiq := by omega,
-        small := by omega }⟩
+        small := by omega }, fun us hu => by rw [hu] at h28; exact absurd (show (21 : Nat) = 28 from h28) (by decide)⟩
     · rw [hrdi]
     · rw [hw1', hw1, hunits]
       exact shr3_lea4 hn (by omega)

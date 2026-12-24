@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.Iota.PartsAtModel
-import AsmRead
 import ConLecheX86.Prove.F11.LeafCall
 import X86WP.Loop.Tactic
 

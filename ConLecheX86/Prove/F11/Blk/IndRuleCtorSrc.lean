@@ -11,13 +11,6 @@ namespace ConLecheX86.Prove.F11.Blk.IndRuleCtorSrc
 
 variable {σ : Type}
 
-/-- `if c then pure () else fail e` answers only when `c`. -/
-theorem cbPost_ite_fail {c : Prop} [Decidable c] {e : CheckError} :
-    cbPost ((if c then pure () else fail e) : AM σ Unit) (fun _ => c) := by
-  by_cases h : c
-  · rw [ite_eq_left h]; exact cbPost_pure h
-  · rw [ite_eq_right h]; exact cbPost_fail e _
-
 theorem streamRulesShape_nil_nil : (streamRulesShape [] [] : AM σ Unit) = pure () := rfl
 
 theorem streamRulesShape_cons_cons' (r : RecRuleH) (rs : List RecRuleH) (c : CValH × Nat)
@@ -63,46 +56,9 @@ theorem streamRulesShape_post :
     · rw [ite_eq_right hb]
       exact cbPost_fail_bind _ _ _
 
-/-- **One record against its generated entry**: its rules name constructors of the entry's class. -/
-theorem streamRecCheck_post [IndCtx σ] (mode : ConLeche.CheckMode) (fe : EnvV) (rc : RecShape)
-    (g : CValH × TargetMajor × List Handle) :
-    cbPost (streamRecCheck mode fe rc g : AM σ Unit)
-      (fun _ => ∀ r ∈ rc.rules, ∃ c ∈ g.2.1.ctors, r.ctor = c.1.name) := by
-  intro s a s' h
-  obtain ⟨u, s₁, h1, -⟩ := cb_am_bind_ok (x := streamRulesShape rc.rules g.2.1.ctors) h
-  exact streamRulesShape_post rc.rules g.2.1.ctors s u s₁ h1
-
-theorem streamRecsCheck_cons_cons [IndCtx σ] (mode : ConLeche.CheckMode) (fe : EnvV) (rc : RecShape) (rcs : List RecShape)
-    (g : CValH × TargetMajor × List Handle) (gs : List (CValH × TargetMajor × List Handle)) :
-    (streamRecsCheck mode fe (rc :: rcs) (g :: gs) : AM σ Unit) = (do
-      streamRecCheck mode fe rc g
-      streamRecsCheck mode fe rcs gs) := rfl
-
-theorem streamRecsCheck_cons_nil [IndCtx σ] (mode : ConLeche.CheckMode) (fe : EnvV) (rc : RecShape) (rcs : List RecShape) :
-    (streamRecsCheck mode fe (rc :: rcs) [] : AM σ Unit) =
-      fail (.internal "stored recursors: the generated family is not the records'") := rfl
-
 /-- The property every record of `recs` gets from the stream check against `out`. -/
 def RulesNamed (recs : List RecShape) (out : List (CValH × TargetMajor × List Handle)) : Prop :=
   ∀ rc ∈ recs, ∃ g ∈ out, ∀ r ∈ rc.rules, ∃ c ∈ g.2.1.ctors, r.ctor = c.1.name
-
-/-- **The block's records against the generated family**, record by record. -/
-theorem streamRecsCheck_post [IndCtx σ] (mode : ConLeche.CheckMode) (fe : EnvV) :
-    ∀ (recs : List RecShape) (out : List (CValH × TargetMajor × List Handle)),
-      cbPost (streamRecsCheck mode fe recs out : AM σ Unit) (fun _ => RulesNamed recs out)
-  | [], _ => fun _ _ _ _ rc hrc => nomatch hrc
-  | rc :: rcs, [] => by
-    rw [streamRecsCheck_cons_nil]
-    exact cbPost_fail _ _
-  | rc :: rcs, g :: gs => by
-    rw [streamRecsCheck_cons_cons]
-    refine cbPost_bind (streamRecCheck_post mode fe rc g) fun _ h1 => ?_
-    refine cbPost_mono (streamRecsCheck_post mode fe rcs gs) fun _ ih => ?_
-    intro rc' hrc'
-    rcases List.mem_cons.mp hrc' with rfl | hrc'
-    · exact ⟨g, List.mem_cons_self .., h1⟩
-    · obtain ⟨g', hg', hr⟩ := ih rc' hrc'
-      exact ⟨g', List.mem_cons_of_mem _ hg', hr⟩
 
 /-- Against `ruleOutAll out` (no constructor in any class): the records carry no rule. -/
 theorem rulesNamed_ruleOutAll {recs : List RecShape} {out : List (CValH × TargetMajor × List Handle)}
@@ -116,40 +72,6 @@ theorem rulesNamed_ruleOutAll {recs : List RecShape} {out : List (CValH × Targe
   | cons r rs =>
     obtain ⟨c, hc, -⟩ := hr r (by rw [hrl]; exact List.mem_cons_self ..)
     exact nomatch hc
-
-/-- **The tail's stream check**: at a successful `checkBlockTail`, its `checkBlockRec` run answers a generated
-family `out` such that every rule of every record of `q.p.recs` names a constructor of the class of some entry of
-`out` (at a block whose recursors carry no rules, the records carry none: `ruleOutAll`). -/
-theorem checkBlockTail_rules [IndCtx σ] {mode : ConLeche.CheckMode} {block : List CInfoH} {q : BlockPass}
-    {Q : List ProjTableH} {s s' : σ} {fe₃ : EnvV} (h : checkBlockTail mode block q Q s = .ok (fe₃, s')) :
-    ∃ (s₁ s₂ : σ) (fe₂b : EnvV) (out : List (CValH × TargetMajor × List Handle)),
-      checkBlockRec mode (consBlockCtors q.p.nP q.p.ctorGroups q.env1) q.p (blockNestedBit q.p q.kinds) q.params
-        q.tbl q.rd q.cls block s₁ = .ok ((fe₂b, out), s₂) ∧
-      ∀ rc ∈ q.p.recs, ∀ r ∈ rc.rules, ∃ g ∈ out, ∃ c ∈ g.2.1.ctors, r.ctor = c.1.name := by
-  unfold checkBlockTail at h
-  dsimp only at h
-  obtain ⟨_, s1, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨_, s2, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨_, s3, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨_, _, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨_, s4, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨⟨fe₂b, out⟩, s5, hR, h⟩ := cb_am_bind_ok h
-  dsimp only at h
-  obtain ⟨_, s6, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨_, _, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨_, s7, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨_, s8, hS, -⟩ := cb_am_bind_ok h
-  refine ⟨s4, s5, fe₂b, out, hR, ?_⟩
-  split at hS
-  · have hn := rulesNamed_ruleOutAll (streamRecsCheck_post mode _ _ _ s7 _ s8 hS)
-    intro rc hrc r hr
-    rw [hn rc hrc] at hr
-    exact nomatch hr
-  · have hn := streamRecsCheck_post mode _ _ _ s7 _ s8 hS
-    intro rc hrc r hr
-    obtain ⟨g, hg, hrs⟩ := hn rc hrc
-    obtain ⟨c, hc, he⟩ := hrs r hr
-    exact ⟨g, hg, c, hc, he⟩
 
 /-! ## Where a class's constructors come from -/
 
@@ -277,174 +199,7 @@ theorem targetCtorsOf_post (fe : EnvV) (I : Handle) :
       (fun o => ∀ nPc ctors, o = some (nPc, ctors) → ∀ c ∈ ctors, ∃ nPc' nF T, ViewEntry fe (.ctorInfo c.1 nPc' nF T)) :=
   nestContainer_post fe I
 
-/-- **A recursor's major, resolved** (`targetMajorOf`): its class's constructors are a member's, or constructor
-entries of the view. -/
-theorem targetMajorOf_post (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) (pfvs fvs : List Handle)
-    (mty : Handle) :
-    cbPost (targetMajorOf mode fe p pfvs fvs mty : AM σ TargetMajor) (MSrc (CSrc fe p)) := by
-  unfold targetMajorOf
-  refine cbPost_bind (cbPost_any _) fun args _ => ?_
-  refine cbPost_bind (cbPost_any _) fun hd _ => ?_
-  refine cbPost_bind (cbPost_any _) fun tg _ => ?_
-  split
-  · refine cbPost_bind (cbPost_any _) fun ov _ => ?_
-    cases ov with
-    | none => exact cbPost_fail _ _
-    | some Ius =>
-      obtain ⟨I, us⟩ := Ius
-      dsimp only
-      split
-      · refine cbPost_bind unwrapOr_post fun ms hms => ?_
-        refine cbPost_bind (cbPost_any _) fun blvls _ => ?_
-        split
-        · exact cbPost_pure (fun c hc => Or.inl ⟨ms, List.mem_of_getElem? hms, hc⟩)
-        · exact cbPost_fail _ _
-      · refine cbPost_bind (cbPost_any _) fun q _ => ?_
-        split
-        · exact cbPost_fail _ _
-        · refine cbPost_bind (targetCtorsOf_post fe I) fun oc hoc => ?_
-          cases oc with
-          | none => exact cbPost_fail _ _
-          | some nc =>
-            obtain ⟨nPc, ctors⟩ := nc
-            have hct := hoc nPc ctors rfl
-            dsimp only
-            repeat' (first
-              | exact cbPost_fail _ _
-              | exact cbPost_fail_bind _ _ _
-              | exact cbPost_pure (fun c hc => Or.inr (hct c hc))
-              | refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-              | split
-              | (dsimp only; done)
-              | dsimp only)
-  · exact cbPost_fail _ _
-
-theorem classMajors_post (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) (pfvs : List Handle) :
-    ∀ keys : List ClassKey,
-      cbPost (classMajors mode fe p pfvs keys : AM σ (List TargetMajor)) (fun ms => ∀ M ∈ ms, MSrc (CSrc fe p) M)
-  | [] => by unfold classMajors; exact cbPost_pure (fun _ h => nomatch h)
-  | k :: keys => by
-    unfold classMajors
-    refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-    refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-    refine cbPost_bind (targetMajorOf_post mode fe p pfvs pfvs _) fun m hm => ?_
-    refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-    refine cbPost_bind (classMajors_post mode fe p pfvs keys) fun ms hms => cbPost_pure ?_
-    intro M hM
-    rcases List.mem_cons.1 hM with rfl | hM
-    · exact hm
-    · exact hms M hM
-
-/-- **The block's classes** (`checkBlockClasses`): each from `targetMajorOf`. -/
-theorem checkBlockClasses_post (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) (params : List Handle) :
-    cbPost (checkBlockClasses mode fe p params : AM σ (ClassRead × List TargetMajor))
-      (fun v => ∀ M ∈ v.2, MSrc (CSrc fe p) M) := by
-  unfold checkBlockClasses
-  refine cbPost_bind (cbPost_any _) fun o _ => ?_
-  rcases o with _ | rd
-  · exact cbPost_fail _ _
-  · refine cbPost_bind (cbPost_any _) fun keys _ => ?_
-    refine cbPost_bind (classMajors_post mode fe p params keys) fun ms hms => ?_
-    split
-    · exact cbPost_pure hms
-    · exact cbPost_fail _ _
-
 /-! ## The generated family keeps the classes' constructors -/
-
-theorem targetMajorDefault_post : cbPost (targetMajorDefault : AM σ TargetMajor) (fun M => M.ctors = []) := by
-  unfold targetMajorDefault
-  refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-  refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-  exact cbPost_pure rfl
-
-theorem targetMajorAt_post {P : CValH × Nat → Prop} {ms : List TargetMajor} (hms : ∀ M ∈ ms, MSrc P M) (c : Nat) :
-    cbPost (targetMajorAt ms c : AM σ TargetMajor) (MSrc P) := by
-  unfold targetMajorAt
-  split
-  · rename_i m hm
-    exact cbPost_pure (hms m (List.mem_of_getElem? hm))
-  · exact cbPost_mono targetMajorDefault_post fun M h x hx => by rw [h] at hx; exact nomatch hx
-
-theorem classRecsRulesOk_post (mode : ConLeche.CheckMode) (feR : EnvV) (pushed : List Handle) (g : ClassGen)
-    (recCls : List Nat) (cvGs : List CValH) {P : CValH × Nat → Prop} (hcls : ∀ M ∈ g.cls, MSrc P M) :
-    ∀ (cvs : List CValH) (cs : List Nat),
-      cbPost (classRecsRulesOk mode feR pushed g recCls cvGs cvs cs : AM σ _) (fun out => ∀ x ∈ out, MSrc P x.2.1)
-  | [], _ => by
-    unfold classRecsRulesOk
-    exact cbPost_pure (fun _ h => nomatch h)
-  | _ :: _, [] => by
-    unfold classRecsRulesOk
-    exact cbPost_pure (fun _ h => nomatch h)
-  | cvG :: cvs, c :: cs => by
-    unfold classRecsRulesOk
-    dsimp only
-    refine cbPost_bind (cbPost_any _) fun rhss _ => ?_
-    refine cbPost_bind (targetMajorAt_post hcls c) fun m hm => ?_
-    refine cbPost_bind (classRecsRulesOk_post mode feR pushed g recCls cvGs hcls cvs cs) fun rest hrest => cbPost_pure ?_
-    intro x hx
-    rcases List.mem_cons.1 hx with rfl | hx
-    · exact hm
-    · exact hrest x hx
-
-theorem classesNfs_post (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) (formerTys : List Handle)
-    (tbl : List NestCtorNf) {P : CValH × Nat → Prop} :
-    ∀ ms : List TargetMajor, (∀ M ∈ ms, MSrc P M) →
-      cbPost (classesNfs mode fe p formerTys tbl ms : AM σ (List TargetMajor)) (fun ms2 => ∀ M ∈ ms2, MSrc P M)
-  | [], _ => by
-    unfold classesNfs
-    exact cbPost_pure (fun _ h => nomatch h)
-  | m :: ms, hms => by
-    unfold classesNfs
-    refine cbPost_bind (cbPost_any _) fun es _ => ?_
-    refine cbPost_bind (classesNfs_post mode fe p formerTys tbl ms (fun M hM => hms M (List.mem_cons_of_mem _ hM)))
-      fun rest hrest => cbPost_pure ?_
-    intro M hM
-    rcases List.mem_cons.1 hM with rfl | hM
-    · exact hms m (List.mem_cons_self ..)
-    · exact hrest M hM
-
-/-- **The generated family** (`genRecCheck`): every entry's class keeps the constructors of one of the classes
-`ms` it was given (`classesNfs` changes only `nfs`; `targetMajorAt` answers one of them or the empty default). -/
-theorem genRecCheck_src (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) (nestedBit : Bool)
-    (params : List Handle) (tbl : List NestCtorNf) (rd : ClassRead) (ms : List TargetMajor)
-    (block : List CInfoH) {P : CValH × Nat → Prop} (hms : ∀ M ∈ ms, MSrc P M) :
-    cbPost (genRecCheck mode fe p nestedBit params tbl rd ms block : AM σ _)
-      (fun r => ∀ x ∈ r.2, MSrc P x.2.1) := by
-  unfold genRecCheck
-  dsimp only
-  refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-  refine cbPost_bind (cbPost_any _) fun cvRis _ => ?_
-  split
-  · exact cbPost_fail_bind _ _ _
-  split
-  focus
-    refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-    split
-    rotate_left
-    exact cbPost_fail_bind _ _ _
-  all_goals
-    refine cbPost_bind (classesNfs_post mode fe p _ tbl ms hms) fun ms2 hms2 => ?_
-    refine cbPost_bind (cbPost_any _) fun ctors _ => ?_
-    split
-    rotate_left
-    · exact cbPost_fail_bind _ _ _
-    refine cbPost_bind (cbPost_any _) fun formerTysC _ => ?_
-    refine cbPost_bind (cbPost_any _) fun elim _ => ?_
-    refine cbPost_bind (cbPost_any _) fun opre _ => ?_
-    cases opre with
-    | none => exact cbPost_fail _ _
-    | some pre =>
-      dsimp only
-      refine cbPost_bind (cbPost_any _) fun cvGs _ => ?_
-      generalize classFeR p cvGs rd.recCls fe = r
-      obtain ⟨feR, prevs⟩ := r
-      dsimp only
-      refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-      refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-      refine cbPost_bind (classRecsRulesOk_post mode feR _ _ rd.recCls cvGs hms2 cvGs rd.recCls) fun out hout => ?_
-      refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-      refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-      exact cbPost_pure hout
 
 /-! ## The pass -/
 
@@ -476,54 +231,6 @@ theorem consBlockInds_ind (p₁ : BlockShape) (isRec : Bool) :
     rcases List.mem_singleton.1 hx with rfl
     exact ⟨cv, caps, rfl⟩
 
-theorem withSort_post (p : BlockShape) (s : Handle) :
-    cbPost (p.withSort s : AM σ BlockShape) (fun p₁ => p₁.members = p.members ∧ p₁.recs = p.recs) := by
-  unfold BlockShape.withSort
-  refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-  refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-  exact cbPost_pure ⟨rfl, rfl⟩
-
-theorem checkBlockInds_src (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) (isRec : Bool) :
-    cbPost (checkBlockInds mode fe p isRec : AM σ _)
-      (fun r => r.2.members = p.members ∧ r.2.recs = p.recs ∧ IndPush fe r.1) := by
-  unfold checkBlockInds
-  split
-  · exact cbPost_fail _ _
-  · dsimp only
-    refine cbPost_bind (cbPost_any _) ?_
-    rintro ⟨cvTa₀, s₀⟩ -
-    dsimp only
-    refine cbPost_bind (cbPost_any _) fun cvs _ => ?_
-    refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-    refine cbPost_bind (withSort_post p s₀) fun p₁ hp₁ => ?_
-    refine cbPost_bind (consBlockInds_ind _ _ _ _ _) fun fe₁ h => ?_
-    exact cbPost_pure ⟨hp₁.1, hp₁.2, h⟩
-
-/-- **The pass** (`checkBlockPass`): the shape keeps its members and records, the formers' view is the caller's
-with formers consed, and every class's constructors are a member's or entries of that view. -/
-theorem checkBlockPass_src (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) (isRec : Bool) :
-    cbPost (checkBlockPass mode fe p isRec : AM σ BlockPass)
-      (fun q => q.p.members = p.members ∧ q.p.recs = p.recs ∧ IndPush fe q.env1 ∧
-        ∀ M ∈ q.cls, MSrc (CSrc q.env1 q.p) M) := by
-  unfold checkBlockPass
-  refine cbPost_bind (checkBlockInds_src mode fe p isRec) ?_
-  rintro ⟨fe₁, p₁⟩ h
-  dsimp only at h ⊢
-  refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-  refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-  refine cbPost_bind (cbPost_any _) ?_
-  rintro ⟨ctx, holes⟩ -
-  dsimp only
-  refine cbPost_bind (checkBlockClasses_post mode fe₁ p₁ ctx.params) ?_
-  rintro ⟨rd, ms⟩ hms
-  dsimp only at hms ⊢
-  refine cbPost_bind (cbPost_any _) ?_
-  rintro ⟨outs, pos⟩ -
-  dsimp only
-  refine cbPost_bind (cbPost_any _) fun seeds _ => ?_
-  refine cbPost_bind (cbPost_any _) fun ns _ => ?_
-  exact cbPost_pure ⟨h.1, h.2.1, h.2.2, hms⟩
-
 end Layers
 
 /-! ## `checkBlockQ`: the disjunction as a model fact -/
@@ -549,39 +256,5 @@ theorem viewEntry_of_indPush {fe fe' : EnvV} (h : IndPush fe fe') {cv : CValH} {
       cases he
     · exact Or.inl hm
   · exact Or.inr hk
-
-/-- **`RuleCtorSrc` from `ib_check_block`'s model answer**: at a successful `checkBlockQ mode fe block p`, every
-rule of every recursor record of `p` names a constructor of a member of `p`, or a constructor entry of the view
-`fe` (the stream check's `streamRulesShape` against the generated family, whose classes are `targetMajorOf`'s). -/
-theorem ruleCtorSrc_of_checkBlockQ [I : IndCtx σ] {mode : ConLeche.CheckMode} {fe : EnvV} {block : List CInfoH}
-    {p : BlockShape} {s s' : σ} {v : List ProjTableH} (hM3 : checkBlockQ mode fe block p s = .ok (v, s')) :
-    RuleCtorSrc fe p := by
-  unfold checkBlockQ at hM3
-  split at hM3
-  · exact (cbPost_fail _ (fun _ => False) _ _ _ hM3).elim
-  obtain ⟨bt, s1, -, h⟩ := cb_am_bind_ok hM3
-  obtain ⟨bf, s2, -, h⟩ := cb_am_bind_ok h
-  split at h
-  · exact (cbPost_fail _ (fun _ => False) _ _ _ h).elim
-  obtain ⟨ms, s3, hr, h⟩ := cb_am_bind_ok h
-  obtain ⟨_, s4, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨isRec, s5, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨q, s6, hp, h⟩ := cb_am_bind_ok h
-  obtain ⟨oQ, s7, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨Q, s8, -, h⟩ := cb_am_bind_ok h
-  obtain ⟨fe₃, s9, ht, -⟩ := cb_am_bind_ok h
-  obtain ⟨hmem, hrecs, hpush, hcls⟩ := checkBlockPass_src mode fe _ isRec s5 q s6 hp
-  obtain ⟨s₁, s₂, fe₂b, out, hR, hrules⟩ := checkBlockTail_rules ht
-  have hout := genRecCheck_src mode (consBlockCtors q.p.nP q.p.ctorGroups q.env1) q.p (blockNestedBit q.p q.kinds)
-    q.params q.tbl q.rd q.cls block hcls s₁ (fe₂b, out) s₂ hR
-  have hshape := cbForall₂_mem_right (reduceMembers_shape hr)
-  intro rc hrc rl hrl
-  have hrc' : rc ∈ q.p.recs := by rw [hrecs]; exact hrc
-  obtain ⟨g, hg, c, hc, he⟩ := hrules rc hrc' rl hrl
-  rcases hout g hg c hc with ⟨ms', hms', hcm⟩ | ⟨nPc, nF, T, hv⟩
-  · rw [hmem] at hms'
-    obtain ⟨m, hm, ty, rfl⟩ := hshape ms' hms'
-    exact Or.inl ⟨m, hm, c, hcm, he⟩
-  · exact Or.inr ⟨c.1, nPc, nF, T, viewEntry_of_indPush hpush hv, he⟩
 
 end ConLecheX86.Prove.F11.Blk.IndRuleCtorSrc

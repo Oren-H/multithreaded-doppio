@@ -167,7 +167,6 @@ theorem mem3_eq {V : Tables2} (x : LPArgs V) (R : SepProp) (ra : Int64) (t : Mac
         (((t.regs.r14.toBitVec + 532#64) ↦₃₂ x.gen) ∗ ((t.regs.r14.toBitVec + 928#64) ↦₆₄ x.wbase) ∗
           (x.wbase ↦₆₄* ls.ws))) ∗ R) := rfl
 
-/-- **`mem3_out` with the slot at its address with kind 14's offset `A0`** and the frame's slot word `A0 - 14680064` (`slotAddr x t`). -/
 theorem mem3_out0 {V : Tables2} {x : LPArgs V} {R : SepProp} {ra : Int64} {t : MachineData} {ls : LS V}
     {r S A0 : BitVec 64} (hr : r = t.regs.rsp.toBitVec - BitVec.ofNat 64 24)
     (hS : S = t.regs.r14.toBitVec) (hA : A0 - 14680064#64 = slotAddr x t) (hj : 2 * slotIx t + 1 < ls.ws.length) :
@@ -213,7 +212,7 @@ theorem r_out {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F
   obtain ⟨⟨hsp, hbx, hbp, h12, h14, h15, hdf, hkept, hF, hlimt⟩, hrun, hrax, hr32, hls⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hpreX, htab0, hrbx, hrbp, hr12, hrdi, hdec, hlp, hfit⟩, hN⟩, ⟨hsacc, hvacc0, hlacc, hwA, hsa⟩,
     hal⟩ := id hF
-  have hslack : cStackSlack = 1048576 := rfl
+  have hslack : cStackSlack = 331776 := rfl
   have hlo24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have := hfit.1; omega
   obtain ⟨hrs, hws⟩ := StackArea.guard hsa (slack := 24) hlo24
   rw [← hsp] at hrs hws

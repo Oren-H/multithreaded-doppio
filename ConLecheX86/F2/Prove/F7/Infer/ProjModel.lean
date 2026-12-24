@@ -36,8 +36,8 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
 set_option smartUnfolding false in
 /-- The guard reads only the io slot and `whnf` (`checkGuardRowsH`, `formerSortLoopH`): the same on the io view. -/
-theorem guard_io (k : KnotH) (fe : EnvV) (en : ProjEntryH) (us : Handle) :
-    checkProjGuardHF2 k.ioView fe en us = checkProjGuardHF2 k fe en us := rfl
+theorem guard_io (k : KnotH) (fe : EnvV) (D : Nat) (en : ProjEntryH) (us : Handle) :
+    checkProjGuardHF2 k.ioView fe D en us = checkProjGuardHF2 k fe D en us := rfl
 
 /-! ## The clause -/
 
@@ -48,7 +48,7 @@ theorem inferProjH_ok {k : KnotH} {fe : EnvV} {d : Nat} {sn : Handle} {i : Nat} 
     (h3 : Red.appFnS σ2.store te = some hh) (h4 : σ2.store.viewE? hh = some (.const T us))
     (h5 : fe.findProjV σ2.store T i = some en) (h6 : Red.appArgsAccS σ2.store te [] = some targs)
     (h7 : T = sn) (h8 : targs.length = en.numParams) (h9 : σ2.store.lsLen? us = some en.levelParams.length)
-    (hg : checkProjGuardHF2 k fe en us σ2 = .ok ((), σ3))
+    (hg : checkProjGuardHF2 k fe d en us σ2 = .ok ((), σ3))
     (hb : instLevelParamsHF2 en.levelParams us en.body σ3 = .ok (b, σ4))
     (hr : (instListRevHF2 b (targs.toArray.push pe) : RM Handle) σ4 = .ok (v, σ5)) :
     inferProjHF2 k fe d sn i pe σ0 = .ok (v, σ5) := by
@@ -72,7 +72,7 @@ theorem bodyM_proj (L : Lim2) (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x
   rw [bodyM_other hv (by simp [tagOf])]
   obtain ⟨xi, xf, xd⟩ := x
   cases xf
-  · show inferBodySHF2 (K fe n e) fe xd xi σ = _
+  · show inferBodySHF2 (probeU fe e .infer) (K fe n e) fe xd xi σ = _
     exact (F7.RM.bind_ok (ConLecheX86.Prove.F7.Infer.Body.Proj.viewE_ok' hv)).trans rfl
   · show inferBodyIOHF2 (K fe n e) fe xd xi σ = _
     refine (F7.RM.bind_ok (ConLecheX86.Prove.F7.Infer.Body.Proj.viewE_ok' hv)).trans ?_

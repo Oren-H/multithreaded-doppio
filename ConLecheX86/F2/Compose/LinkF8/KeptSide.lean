@@ -14,11 +14,13 @@ theorem T12Rel.words {L2 : Lim2} {s s' : RState} {us us' : List (BitVec 32)} {t1
     (hr : ConLecheX86.F2.Prove.Kept.T12Rel L2 s us t1m t2m) (h1 : s'.t1 = s.t1) (h2 : s'.t2 = s.t2)
     (hst : s'.store = s.store)
     (hw : ∀ h, IsE s.store h → s.store.smallAt h = false →
-      us'.getD (h + 4) 0#32 = us.getD (h + 4) 0#32 ∧ us'.getD (h + 5) 0#32 = us.getD (h + 5) 0#32) :
+      us'.getD (h + 4) 0#32 = us.getD (h + 4) 0#32 ∧ us'.getD (h + 5) 0#32 = us.getD (h + 5) 0#32)
+    (ho : s'.opened = s.opened := by first | rfl | assumption) :
     ConLecheX86.F2.Prove.Kept.T12Rel L2 s' us' t1m t2m := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hr.lim1, hr.lim2, ?_, ?_⟩
+  refine ⟨?_, ?_, ConLecheX86.F2.Prove.Kept.pl_congr hr.pl ho fun v hv => ⟨by rw [hst]; exact hv, (hw v (ConLecheX86.F2.Prove.Kept.isE_of_isFv hv).1 (ConLecheX86.F2.Prove.Kept.isE_of_isFv hv).2).2⟩,
+    ?_, ?_, ?_, ?_, hr.lim1, hr.lim2, ?_, ?_, hr.t1ok, hr.sh2⟩
   · intro h hE hs; rw [hst] at hE hs; rw [h1, (hw h hE hs).1]; exact hr.t1 h hE hs
-  · intro h hE hs; rw [hst] at hE hs; rw [h2, (hw h hE hs).2]; exact hr.t2 h hE hs
+  · intro h hE hs; rw [hst] at hE hs; rw [h2, ConLecheX86.F2.Prove.Kept.w2hi_congr (st := s.store) (us := us) (by rw [hst]) (fun _ => (hw h hE hs).2)]; exact hr.t2 h hE hs
   · rw [hst, h1]; exact hr.side1
   · rw [hst, h2]; exact hr.side2
   · show t1m.count = s'.t1.smallCount s'.store
@@ -54,16 +56,17 @@ theorem keptOKW_side {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {kw : ConLecheX86
     {σ σ' : RState} (hk : ConLecheX86.F2.Prove.View.KeptOKW L2 fe img kw σ) (r q : DImg)
     (hside : ConLecheX86.Prove.View.SideRel σ' r q) (hq : ConLecheX86.Prove.View.LeqvVals q)
     (hst : σ'.store = σ.store) (h1 : σ'.t1 = σ.t1) (h2 : σ'.t2 = σ.t2) (hx : σ'.xrec = σ.xrec)
-    (hxl : σ'.xLog = σ.xLog) (hp : σ'.pair = σ.pair) (hpl : σ'.pairLog = σ.pairLog)
+    (hxl : σ'.xLog = σ.xLog) (hp : σ'.pairTab = σ.pairTab) (hpl : σ'.pairLog = σ.pairLog)
     (hty : σ'.constTy = σ.constTy) (hval : σ'.constVal = σ.constVal) (hls : σ'.lsimp = σ.lsimp)
     (hlnz : σ'.lnz = σ.lnz) (hinst : σ'.inst = σ.inst)
     (hxr : σ'.xRecLim = σ.xRecLim := by first | rfl | assumption)
     (hloc : σ'.loc = σ.loc := by first | rfl | assumption) (hlgen : σ'.lgen = σ.lgen := by first | rfl | assumption)
     (hllog : σ'.localLog = σ.localLog := by first | rfl | assumption)
+    (ho : σ'.opened = σ.opened := by first | rfl | assumption)
     (hgeom : ConLecheX86.F2.Prove.View.KeptGeomOK kw.x kw.p r q kw.l kw.lbvB kw.wb kw.t1m kw.t2m) :
     ConLecheX86.F2.Prove.View.KeptOKW L2 fe img { kw with rule := r, leqv := q } σ' :=
-  { krel := ⟨T12Rel.words hk.krel.t12 h1 h2 hst (fun _ _ _ => ⟨rfl, rfl⟩), XRel.congr hk.krel.x hx hxl hxr,
-      PairRel.congr hk.krel.pair hp hpl⟩
+  { krel := ⟨T12Rel.words hk.krel.t12 h1 h2 hst (fun _ _ _ => ⟨rfl, rfl⟩) ho, XRel.congr hk.krel.x hx hxl hxr,
+      PairRel.congr hk.krel.pair hp hlgen hpl⟩
     t89 := T89Rel.words hk.t89 hty hval hst (fun _ _ => ⟨rfl, rfl⟩)
     t11 := T11Rel.words hk.t11 hls hlnz hst (fun _ _ => rfl)
     side := hside
@@ -73,6 +76,7 @@ theorem keptOKW_side {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {kw : ConLecheX86
     stamps := hk.stamps
     lrel := LocRel.of_eq hk.lrel hloc hlgen hllog
     lbound := hk.lbound
+    hbound := hk.hbound
     lbvLen := hk.lbvLen
     lbvFit := hk.lbvFit
     lbvOK := by rw [hst]; exact hk.lbvOK

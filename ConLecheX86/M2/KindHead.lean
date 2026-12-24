@@ -3,6 +3,7 @@ module
 public import ConLecheX86.M2.KindRun
 public import ConLecheX86.M2.Defs
 public import ConLecheX86.M4a.HeadEnv
+import ConLecheX86.M4a.CtorTeleRun
 import ConLecheX86.M2.KindHeadTabs
 import ConLecheX86.M2.Facts
 import ConLeche.Kernel.Install
@@ -310,20 +311,180 @@ theorem kind_natKinds (hK : NatKinds E) (hwf : EnvWF E) (hT : natTrioB E = true)
     rw [← hr, hname] at this
     revert this; decide
 
+/-! ## The types of the stored constructors -/
+
+/-- **An accepted block's constructors have the fact `CtorTeleAt`** at every environment that finds the block's own constants. -/
+private theorem block_teles {block : List ConstantInfo} {nP : Nat} (h : checkDeclKind (pureOps .verified) pins E (.indDecl block nP) = .ok E')
+    (hf : ∀ c ∈ declConstants (.indDecl block nP), E'.find? c.name = some c) {cv : ConstantVal} {nP' nF : Nat} {T : Name}
+    (hc : .ctorInfo cv nP' nF T ∈ declConstants (.indDecl block nP)) : CtorTeleAt E' cv (nP' + nF) T := by
+  simp only [checkDeclKind] at h
+  by_cases hok : indParamsOk nP block = true
+  case neg => rw [ite_eq_right hok] at h; exact nomatch h
+  rw [ite_eq_left hok] at h
+  cases hdf : readBlock nP block with
+  | error e => rw [hdf] at h; exact nomatch h
+  | ok p =>
+  rw [hdf] at h
+  obtain ⟨env₁, h1, -⟩ := exceptBind_ok h
+  have hd := readBlock_declared hdf
+  obtain ⟨-, -, -, hlps, -⟩ := readBlock_inv hdf
+  obtain ⟨ms, hms, hat, hdecl, hR⟩ := blockRun_of hd h1
+  obtain ⟨-, -, -, isRec, envI, p₁, sortsss, ctx, holes, rd, Ms, kinds, nfs, pos, st, isorts, out, Q, hInd, hCt, -⟩ := hR
+  obtain ⟨-, -, hnames, -, hctors⟩ := reduceMembers_inv hd hms
+  simp only [declConstants, hdf] at hc hf
+  rcases mem_blockConstants hc with ⟨_, _, he, -⟩ | ⟨m, hm, x, hx, he⟩ | ⟨_, _, -, _, _, _, _, _, he⟩
+  · exact nomatch he
+  · injection he with e1 e2 e3 e4
+    subst e1 e2 e3 e4
+    obtain ⟨i, hi⟩ := List.getElem?_of_mem hm
+    have hat' : ∀ {β : Type} (f : MemberShape → β), ms.map f = p.members.map f → ms[i]?.map f = some (f m) := by
+      intro β f hfm
+      rw [← List.getElem?_map, hfm, List.getElem?_map, hi]; rfl
+    obtain ⟨m', hi', hd'⟩ := Option.map_eq_some_iff.mp (hat' (·.declared) hdecl)
+    have hc' : m'.ctors = m.ctors := by have := hat' (·.ctors) hctors; rw [hi'] at this; exact Option.some.inj this
+    have hn' : m'.cvT.name = m.cvT.name := by have := hat' (·.cvT.name) hnames; rw [hi'] at this; exact Option.some.inj this
+    have hm' : m' ∈ ms := List.mem_of_getElem? hi'
+    have hl : ∀ y ∈ ms, y.cvT.levelParams = p.lps := by
+      intro y hy
+      have h2 : y.declared ∈ p.members.map (·.declared) := by rw [← hdecl]; exact List.mem_map_of_mem hy
+      obtain ⟨z, hz, hzy⟩ := List.mem_map.mp h2
+      rw [(hat y hy).lps, ← hzy, hd z hz]
+      exact hlps z hz
+    have hl' : ({ p with members := ms } : BlockShape).lps = p.lps := by
+      cases hmp : ms with
+      | nil => rw [hmp] at hm'; exact nomatch hm'
+      | cons y ys => exact hl y (hmp ▸ List.mem_cons_self)
+    have hmF : ConstantInfo.indInfo m.declared (blockCapsAt p i (blockIsRec p)) ∈ blockConstants p := by
+      unfold blockConstants blockFormers
+      refine List.mem_append_left _ (List.mem_append_left _ (List.mem_map.mpr ⟨(m.declared, i), ?_, rfl⟩))
+      exact List.mk_mem_zipIdx_iff_getElem?.mpr (by rw [List.getElem?_map, hi]; rfl)
+    have hF := hf _ hmF
+    have hF' : E'.find? m'.cvT.name = some (.indInfo m'.declared (blockCapsAt p i (blockIsRec p))) := by
+      rw [hn', hd', ← hd m hm]; exact hF
+    have := (ctorTeleAt_of_run hInd hat (fun y hy => (hl y hy).trans hl'.symm) hCt hm' (hc' ▸ hx) hF' (fun hz => by
+      rw [blockCapsAt_neverZero, List.getD_eq_getElem?_getD, hi, Option.getD_some] at hz
+      rw [hd']; exact hz)).1
+    rw [hn'] at this
+    exact this
+  · exact nomatch he
+
+/-- No block takes a reserved name but a pinned block, and none of those is `Quot`'s. -/
+private theorem block_noQuot {block : List ConstantInfo} {nP : Nat} (hb : basisNamesOk (.indDecl block nP) = true) {c : ConstantInfo} (hc : c ∈ block) :
+    c.name ≠ quotName := by
+  intro hn
+  unfold basisNamesOk at hb
+  dsimp only at hb
+  split at hb
+  · next kind hk =>
+    unfold basisNameHit at hk
+    have h1 := List.find?_some hk
+    have h2 := List.mem_of_find?_eq_some hk
+    have h3 : quotName ∈ block.map (·.name) := hn ▸ List.mem_map_of_mem hc
+    rw [← eq_of_beq h1] at h3
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h2
+    rcases h2 with rfl | rfl | rfl | rfl <;> revert h3 <;> decide
+  · have := List.all_eq_true.mp hb c hc
+    rw [hn] at this
+    exact absurd this (by decide)
+
+/-- **The step keeps `Quot`'s clause.** -/
+theorem kind_quot (hE : ∀ cv caps, E.find? quotName = some (.indInfo cv caps) → caps.neverZero = false)
+    (h : checkDeclKind (pureOps .verified) pins E d = .ok E') (hb : basisNamesOk d = true) :
+    ∀ cv caps, E'.find? quotName = some (.indInfo cv caps) → caps.neverZero = false := by
+  intro cv caps hf
+  rcases find_push h hf with ⟨hm, hn⟩ | hf
+  · cases d with
+    | indDecl block nPd =>
+      exfalso
+      simp only [declConstants] at hm
+      split at hm
+      · next p hp =>
+        rcases mem_blockConstants hm with ⟨_, _, he, hmem⟩ | ⟨_, _, _, _, he⟩ | ⟨_, _, -, _, _, _, _, _, he⟩
+        · injection he with e1 e2
+          subst e1
+          obtain ⟨m, hm', rfl⟩ := List.mem_map.mp hmem
+          obtain ⟨b, hb', hbn⟩ := (readBlock_names hp).1 m hm'
+          exact block_noQuot hb hb' (hbn.trans hn)
+        · exact nomatch he
+        · exact nomatch he
+      · exact nomatch hm
+    | axiomDecl cv' =>
+      exfalso
+      simp only [declConstants] at hm
+      split at hm
+      · rw [List.mem_singleton] at hm
+        unfold quotAt at hm
+        generalize quotLifted .sound cv' = b at hm
+        cases b <;> exact nomatch hm
+      · split at hm
+        · exact nomatch hm
+        · rw [List.mem_singleton] at hm; exact nomatch hm
+    | quotDecl k cv' =>
+      simp only [declConstants, List.mem_singleton] at hm
+      unfold quotAt at hm
+      generalize quotLifted k cv' = b at hm
+      cases b <;> cases k <;> first
+        | (change _ = ConstantInfo.indInfo _ _ at hm
+           injection hm with _ hc
+           subst hc; rfl)
+        | exact nomatch hm
+    | _ => simp only [declConstants, List.mem_singleton] at hm; exact nomatch hm
+  · exact hE cv caps hf
+
+/-- **The step keeps the fact of the stored constructors' types.** -/
+theorem kind_ctorTele (hE : CtorTele E) (hQ : ∀ cv caps, E.find? quotName = some (.indInfo cv caps) → caps.neverZero = false)
+    (h : checkDeclKind (pureOps .verified) pins E d = .ok E') : CtorTele E' := by
+  refine hE.grow (fun n ci hf => find_kept h hf) fun c cv nP nF T h0 hc => ?_
+  rcases find_push h hc with ⟨hm, -⟩ | h1
+  · cases d with
+    | indDecl block nPd =>
+      refine .inl (block_teles h (fun c' hc' => ?_) hm)
+      obtain ⟨hp, hnd, -⟩ := kind_pushes_fresh h
+      rw [hp, find?_pushDelta, find?_reverse_of_nodup ConstantInfo.name c'.name hnd, find?_self_of_nodup hnd hc']
+      rfl
+    | axiomDecl cv' =>
+      simp only [declConstants] at hm
+      split at hm
+      · rw [List.mem_singleton] at hm
+        unfold quotAt at hm
+        generalize quotLifted .sound cv' = b at hm
+        cases b <;> exact nomatch hm
+      · split at hm
+        · exact nomatch hm
+        · rw [List.mem_singleton] at hm; exact nomatch hm
+    | quotDecl k cv' =>
+      have hpre : quotPredsOk E.find? k = true := (declQuotRunOf h).2.1
+      simp only [declConstants, List.mem_singleton] at hm
+      unfold quotAt at hm
+      generalize quotLifted k cv' = b at hm
+      have hk : k = .ctor ∧ T = quotName := by
+        cases b <;> cases k <;> first
+          | (change _ = ConstantInfo.ctorInfo _ _ _ _ at hm
+             injection hm with _ _ _ hT
+             exact ⟨rfl, hT⟩)
+          | exact nomatch hm
+      obtain ⟨rfl, rfl⟩ := hk
+      obtain ⟨ci, hci⟩ := Option.isSome_iff_exists.mp hpre
+      exact .inr ⟨ci, find_kept h hci, fun cv caps he => hQ cv caps (he ▸ hci)⟩
+    | _ => simp only [declConstants, List.mem_singleton] at hm; exact nomatch hm
+  · rw [h0] at h1; exact nomatch h1
+
 /-- **The step keeps the facts of an environment's names**, given the new environment's tables' own (`kind_headTabs`). -/
 theorem kind_headEnv_of (hH : HeadEnv E) (hwf : EnvWF E) (hT : natTrioB E = true) (h : checkDeclKind (pureOps .verified) pins E d = .ok E')
-    (hT' : natTrioB E' = true)
+    (hT' : natTrioB E' = true) (hb : basisNamesOk d = true)
     (tabs : NatKinds E' → ∀ t ∈ E'.tables, t.ctor ≠ natSuccName ∧
       ∃ cv caps, E'.find? t.structName = some (.indInfo cv caps) ∧ cv.levelParams.length = t.levelParams.length) : HeadEnv E' :=
   have hN := kind_natKinds hH.nat hwf hT h hT'
   { tab := kind_tabCtor hH.tab h
     ops := kind_headOps hH.ops h
     nat := hN
-    tabs := tabs hN }
+    tabs := tabs hN
+    tele := kind_ctorTele hH.tele hH.quot h
+    quot := kind_quot hH.quot h hb }
 
 /-- **The step keeps the facts of an environment's names.** -/
 theorem kind_headEnv (hH : HeadEnv E) (hwf : EnvWF E) (hT : natTrioB E = true) (h : checkDeclKind (pureOps .verified) pins E d = .ok E')
-    (hT' : natTrioB E' = true) : HeadEnv E' :=
-  kind_headEnv_of hH hwf hT h hT' (kind_headTabs hH.tabs hwf hT h hT')
+    (hT' : natTrioB E' = true) (hb : basisNamesOk d = true) : HeadEnv E' :=
+  kind_headEnv_of hH hwf hT h hT' hb (kind_headTabs hH.tabs hwf hT h hT')
 
 end ConLecheX86.Link.Kept

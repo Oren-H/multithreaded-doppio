@@ -6,11 +6,8 @@ kr_x_seen:
     testl $1024, 0(%r15,%rdi,4)
     jne kr_x_seen__two
     movl $7, %r9d
-    movabsq $11400714819323198485, %rax
-    imulq %rdi, %rax
-    movzbl 568(%r14), %ecx
-    shrq %cl, %rax
-    andq $-8, %rax
+    leaq (,%rdi,4), %rax
+    andq 560(%r14), %rax
     movq 880(%r14), %r8
 kr_x_seen__probe:
     movq (%r8,%rax), %rcx
@@ -19,7 +16,11 @@ kr_x_seen__probe:
     cmpl %edi, %ecx
     je kr_x_seen__hit
     addq $8, %rax
-    andq 560(%r14), %rax
+    testb $127, %al
+    jne kr_x_seen__probe
+    subq $8, %rsp
+    callq kr_far_x
+    addq $8, %rsp
     jmp kr_x_seen__probe
 kr_x_seen__hit:
     shrq $32, %rcx
@@ -61,11 +62,8 @@ kr_x_seen_by:
     testl $1024, 0(%r15,%rdi,4)
     jne kr_x_seen_by__two
     movl $7, %r9d
-    movabsq $11400714819323198485, %rax
-    imulq %rdi, %rax
-    movzbl 568(%r14), %ecx
-    shrq %cl, %rax
-    andq $-8, %rax
+    leaq (,%rdi,4), %rax
+    andq 560(%r14), %rax
     movq 880(%r14), %r8
 kr_x_seen_by__probe:
     movq (%r8,%rax), %rcx
@@ -74,7 +72,11 @@ kr_x_seen_by__probe:
     cmpl %edi, %ecx
     je kr_x_seen_by__hit
     addq $8, %rax
-    andq 560(%r14), %rax
+    testb $127, %al
+    jne kr_x_seen_by__probe
+    subq $8, %rsp
+    callq kr_far_x
+    addq $8, %rsp
     jmp kr_x_seen_by__probe
 kr_x_seen_by__hit:
     shrq $32, %rcx

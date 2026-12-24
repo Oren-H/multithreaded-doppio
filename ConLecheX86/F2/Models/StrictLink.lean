@@ -3,6 +3,7 @@ module
 
 public import ConLecheX86.F2.Models.Strict
 public import ConLecheX86.M3b.Final
+public import ConLecheX86.M3k.OpenKeep
 public import ConLecheX86.Hand.Models.InferClosed
 
 @[expose] public section
@@ -85,8 +86,8 @@ def RawStk (st : Store) (d : Nat) (FV : List Expr) : List H → List Expr → Pr
       FV[rest.length]? = some (.fvar (d + rest.length) TYO) ∧ RawStk st d FV rest REST
   | _, _ => False
 
-/-- The fvars of a telescope at depth `d`: binder `m` is `fvar (d + m) _`. -/
-def FVsAt (d : Nat) (FV : List Expr) : Prop := ∀ m (hm : m < FV.length), ∃ ty, FV[m] = Expr.fvar (d + m) ty
+/-- The fvars of a telescope at depth `d`: binder `m` is `fvar (d + m) _`, its type scoped there. -/
+def FVsAt (d : Nat) (FV : List Expr) : Prop := ∀ m (hm : m < FV.length), ∃ ty, FV[m] = Expr.fvar (d + m) ty ∧ Expr.WScoped (d + m) ty
 
 theorem RawStk.ext {st st' : Store} (hx : st.Ext st') {d : Nat} {FV : List Expr} :
     ∀ {stk : List H} {STK : List Expr}, RawStk st d FV stk STK → RawStk st' d FV stk STK
@@ -132,7 +133,7 @@ theorem strictCut_abstract {st : Store} (hwf : st.WF) {d j : Nat} {FV : List Exp
   refine abstractRange_instantiateList_fvars hlen ?_ A 0 hA1 hA2
   intro m hm
   rw [hlen] at hm
-  obtain ⟨ty, hty⟩ := hFV (j - 1 - m) (by omega)
+  obtain ⟨ty, hty, -⟩ := hFV (j - 1 - m) (by omega)
   refine ⟨ty, ?_⟩
   rw [List.getElem_reverse, List.getElem_take]
   simp only [List.length_take]
@@ -150,10 +151,40 @@ theorem fvs_at {st : Store} {fvs : Array H} {FV : List Expr} {j : Nat} {X : Expr
   | none => rw [hf] at h; cases h
   | some fv => rw [hf] at h; simp only [Option.map_some, Option.some.injEq] at h; exact ⟨fv, rfl, h⟩
 
+/-- Each variable of the telescope is scoped at the depth behind it. -/
+theorem FVsAt.scoped {d D : Nat} {FV : List Expr} (h : FVsAt d FV) (hD : d + FV.length ≤ D) : ∀ x ∈ FV, Expr.WScoped D x := by
+  intro x hx
+  obtain ⟨m, hm, rfl⟩ := List.mem_iff_getElem.mp hx
+  obtain ⟨ty, h1, h2⟩ := h m hm
+  rw [h1]
+  simp only [Expr.WScoped]
+  exact ⟨by omega, h2⟩
+
+/-- The type of the variable at a binder level. -/
+theorem FVsAt.at {d j : Nat} {FV : List Expr} {T : Expr} (h : FVsAt d FV) (hF : FV[j]? = some (.fvar (d + j) T)) : Expr.WScoped (d + j) T := by
+  obtain ⟨hj, he⟩ := List.getElem?_eq_some_iff.mp hF
+  obtain ⟨ty, h1, h2⟩ := h j hj
+  rw [he] at h1
+  injection h1 with _ h3
+  rw [h3]; exact h2
+
+/-- The raw stack under an opening behind the telescope. -/
+theorem RawStk.keep {P env : Env} {fe : EnvV} {s₀ s₁ : RState} {d D : Nat} {v : H} {DOM : Expr} {FV : List Expr} (h : OpenOK P env fe s₀ s₁ D v DOM)
+    (hwf : s₀.store.WF) (hFV : FVsAt d FV) (hD : d + FV.length ≤ D) :
+    ∀ {stk : List H} {STK : List Expr}, RawStk s₀.store d FV stk STK → RawStk s₁.store d FV stk STK
+  | [], [], _ => trivial
+  | [], _ :: _, h => h.elim
+  | _ :: _, [], h => h.elim
+  | _ :: rest, _ :: _, ⟨⟨A, hA, hT⟩, hF, hr⟩ => by
+    have hj := (List.getElem?_eq_some_iff.mp hF).1
+    have hw := hFV.at hF
+    rw [hT] at hw
+    exact ⟨⟨A, h.keep hwf hA ((wscoped_of_instantiateList _ _ _ hw).mono (by omega)), hT⟩, hF, RawStk.keep h hwf hFV hD hr⟩
+
 /-- `lamDomSH` returns con-leche's closed domain `TYO.abstractRange d j`. -/
-theorem lamDomSH_runs (hI : IfaceOK P env fe) {d : Nat} {fvs : Array H} {FV : List Expr} {a : H}
+theorem lamDomSH_runs {d : Nat} {fvs : Array H} {FV : List Expr} {a : H}
     {A TYO : Expr} {j : Nat} {s₀ : RState}
-    (hs : KOKL P env fe s₀) (hfv : fvs.toList.map s₀.store.decodeE = FV.map some) (hFV : FVsAt d FV)
+    (hs : KOKL P env fe s₀) (hN : Nest s₀.store fvs.toList d) (hfv : fvs.toList.map s₀.store.decodeE = FV.map some) (hFV : FVsAt d FV)
     (hA : s₀.store.decodeE a = some A) (hT : TYO = A.instantiateList (FV.take j).reverse)
     (hF : FV[j]? = some (.fvar (d + j) TYO)) :
     Runs P env fe s₀ (lamDomSH d fvs a j) (fun st res => st.decodeE res = some (TYO.abstractRange d j)) := by
@@ -175,83 +206,96 @@ theorem lamDomSH_runs (hI : IfaceOK P env fe) {d : Nat} {fvs : Array H} {FV : Li
     rw [hT, strictCut_abstract hs.wf hFV (Nat.le_of_lt hj) hA hcut]
     exact hA
   · obtain ⟨fv, hfvj, hdfv⟩ := fvs_at hfv hF
-    obtain ⟨ty, hvty, -, hdty⟩ := decodeE_fvar_inv hdfv
+    obtain ⟨_, ty, -, hvty, -, hdty⟩ := decodeE_fvar_inv hdfv
     rw [hfvj]
-    exact Runs.viewE_at hvty (hI.abstractRangeH d j hs hdty)
+    have hl : (fvs.toList.take j).length = j := by
+      have := congrArg List.length hfv
+      simp only [List.length_map] at this
+      rw [List.length_take]; omega
+    have h1 := Runs.closeH hs (hN.take j) hdty
+    rw [hl] at h1
+    exact Runs.viewE_at hvty h1
 
 /-! ## The out-fold -/
 
 theorem inferLamsOutSH_runs (hI : IfaceOK P env fe) {d : Nat} {fvs : Array H} {FV : List Expr} :
     ∀ (stk : List H) {cur : H} {s₀ : RState} {STK : List Expr} {CUR : Expr},
-      KOKL P env fe s₀ → fvs.toList.map s₀.store.decodeE = FV.map some → FVsAt d FV →
-      RawStk s₀.store d FV stk STK → s₀.store.decodeE cur = some CUR →
+      KOKL P env fe s₀ → Nest s₀.store fvs.toList d → fvs.toList.map s₀.store.decodeE = FV.map some → FVsAt d FV →
+      RawStk s₀.store d FV stk STK → s₀.store.decodeE cur = some CUR → Expr.WScoped d CUR →
       Runs P env fe s₀ (inferLamsOutSH d fvs stk (stk.length - 1) cur)
-        (fun st res => ∃ v, st.decodeE res = some v ∧ inferLamsOut d STK (stk.length - 1) CUR = .ok v)
-  | [], cur, s₀, STK, CUR, hs, _, _, hstk, hc => by
+        (fun st res => ∃ v, st.decodeE res = some v ∧ Expr.WScoped d v ∧ inferLamsOut d STK (stk.length - 1) CUR = .ok v)
+  | [], cur, s₀, STK, CUR, hs, _, _, _, hstk, hc, hwc => by
     cases STK with
-    | nil => exact Runs.pure' hs ⟨CUR, hc, rfl⟩
+    | nil => exact Runs.pure' hs ⟨CUR, hc, hwc, rfl⟩
     | cons _ _ => exact hstk.elim
-  | a :: rest, cur, s₀, STK, CUR, hs, hfv, hFV, hstk, hc => by
+  | a :: rest, cur, s₀, STK, CUR, hs, hN, hfv, hFV, hstk, hc, hwc => by
     cases STK with
     | nil => exact hstk.elim
     | cons TYO REST =>
       obtain ⟨⟨A, hA, hT⟩, hF, hr⟩ := hstk
       simp only [List.length_cons, Nat.add_sub_cancel]
       rw [inferLamsOutSH]
-      refine Runs.bind (lamDomSH_runs hI hs hfv hFV hA hT hF) ?_
+      refine Runs.bind (lamDomSH_runs hs hN hfv hFV hA hT hF) ?_
       rintro ta s₁ - hs₁ hx₁ hta
       refine Runs.bind (mkE_forallE_runs hI hs₁ hta (decodeE_ext hx₁ hc)) ?_
       rintro node s₂ - hs₂ hx₂ hnode
       refine (inferLamsOutSH_runs hI rest (STK := REST)
-        (CUR := .forallE (TYO.abstractRange d rest.length) CUR) hs₂
-        (map_decodeE_ext (hx₁.trans hx₂) hfv) hFV (RawStk.ext (hx₁.trans hx₂) hr) hnode).mono ?_
-      rintro st res - ⟨v, hv, hp⟩
-      exact ⟨v, hv, by rw [inferLamsOut]; exact hp⟩
+        (CUR := .forallE (TYO.abstractRange d rest.length) CUR) hs₂ (hN.ext (hx₁.trans hx₂))
+        (map_decodeE_ext (hx₁.trans hx₂) hfv) hFV (RawStk.ext (hx₁.trans hx₂) hr) hnode
+        (by simp only [Expr.WScoped]; exact ⟨wscoped_abstractRange 0 (hFV.at hF), hwc⟩)).mono ?_
+      rintro st res - ⟨v, hv, hwv, hp⟩
+      exact ⟨v, hv, hwv, by rw [inferLamsOut]; exact hp⟩
 
 /-! ## The leaf and the loop -/
 
 /-- `inferLamsLeafSH` is con-leche's pure `inferLamsLeaf`. -/
 theorem inferLamsLeafSH_runs (hI : IfaceOK P env fe) (hk : RecSpec P env fe k r) {d : Nat} {t : H}
     {n : Nat} {fvs : Array H} {stk : List H} {s₀ : RState} {T : Expr} {FV : List Expr}
-    {STK : List Expr} (hs : KOKL P env fe s₀) (ht : s₀.store.decodeE t = some T)
+    {STK : List Expr} (hs : KOKL P env fe s₀) (hN : Nest s₀.store fvs.toList d) (ht : s₀.store.decodeE t = some T)
     (hfv : fvs.toList.map s₀.store.decodeE = FV.map some) (hFV : FVsAt d FV)
-    (hstk : RawStk s₀.store d FV stk STK) (hn : stk.length = n)
+    (hFVn : FV.length = n) (hstk : RawStk s₀.store d FV stk STK) (hn : stk.length = n)
     (hw : Expr.WScoped (d + n) (T.instantiateList FV.reverse)) :
     Runs P env fe s₀ (inferLamsLeafSH k d t n fvs stk)
-      (fun st res => ∃ v, st.decodeE res = some v ∧ inferLamsLeaf r d T n FV.reverse STK = .ok v) := by
+      (fun st res => ∃ v, st.decodeE res = some v ∧ Expr.WScoped d v ∧ inferLamsLeaf r d T n FV.reverse STK = .ok v) := by
   unfold inferLamsLeafSH
   refine Runs.bind (hI.instListRevH hs ht hfv) ?_
   rintro ob s₁ - hs₁ hx₁ hob
   refine Runs.bind (hk.infer s₁ (d + n) ob _ hs₁ hob hw) ?_
-  rintro bt s₂ - hs₂ hx₂ ⟨BT, hbt, -, hpbt⟩
-  refine Runs.bind (hI.abstractRangeH d n hs₂ hbt) ?_
+  rintro bt s₂ - hs₂ hx₂ ⟨BT, hbt, hwbt, hpbt⟩
+  have hl : fvs.toList.length = n := by
+    have := congrArg List.length hfv
+    simp only [List.length_map] at this
+    omega
+  have hcl := Runs.closeH hs₂ (hN.ext (hx₁.trans hx₂)) hbt
+  rw [hl] at hcl
+  refine Runs.bind hcl ?_
   rintro cur s₃ - hs₃ hx₃ hcur
   have hx := hx₁.trans (hx₂.trans hx₃)
   subst hn
-  refine (inferLamsOutSH_runs hI stk hs₃ (map_decodeE_ext hx hfv) hFV (RawStk.ext hx hstk) hcur).mono ?_
-  rintro st res - ⟨v, hv, hp⟩
-  refine ⟨v, hv, ?_⟩
+  refine (inferLamsOutSH_runs hI stk hs₃ (hN.ext hx) (map_decodeE_ext hx hfv) hFV (RawStk.ext hx hstk) hcur (wscoped_abstractRange 0 hwbt)).mono ?_
+  rintro st res - ⟨v, hv, hwv, hp⟩
+  refine ⟨v, hv, hwv, ?_⟩
   rw [inferLamsLeaf, hpbt, okB_bind]
   exact hp
 
-theorem inferLamsSH_loop (hI : IfaceOK P env fe) (hk : RecSpec P env fe k r) {d : Nat} :
+theorem inferLamsSH_loop (henv : EnvWF env) (hI : IfaceOK P env fe) (hk : RecSpec P env fe k r) {d : Nat} :
     ∀ (fuel : Nat) {t : H} {n : Nat} {fvs : Array H} {stk : List H} {s₀ : RState} {T : Expr}
       {FV : List Expr} {STK : List Expr},
-      KOKL P env fe s₀ → s₀.store.decodeE t = some T →
+      KOKL P env fe s₀ → Nest s₀.store fvs.toList d → s₀.store.decodeE t = some T →
       fvs.toList.map s₀.store.decodeE = FV.map some → FVsAt d FV → FV.length = n →
       RawStk s₀.store d FV stk STK → stk.length = n →
       Expr.WScoped (d + n) (T.instantiateList FV.reverse) →
       Runs P env fe s₀ (inferLamsSH k d fuel t n fvs stk)
-        (fun st res => ∃ v, st.decodeE res = some v ∧
+        (fun st res => ∃ v, st.decodeE res = some v ∧ Expr.WScoped d v ∧
           inferLams r d fuel T n FV.reverse STK = .ok v) := by
   intro fuel
   induction fuel with
   | zero =>
-    intro t n fvs stk s₀ T FV STK hs ht hfv hFV _ hstk hn hw
+    intro t n fvs stk s₀ T FV STK hs hN ht hfv hFV hFVn hstk hn hw
     rw [inferLamsSH]
-    exact inferLamsLeafSH_runs hI hk hs ht hfv hFV hstk hn hw
+    exact inferLamsLeafSH_runs hI hk hs hN ht hfv hFV hFVn hstk hn hw
   | succ fuel ih =>
-    intro t n fvs stk s₀ T FV STK hs ht hfv hFV hFVn hstk hn hw
+    intro t n fvs stk s₀ T FV STK hs hN ht hfv hFV hFVn hstk hn hw
     rw [inferLamsSH]
     refine Runs.bind_read (fun a s' h => (viewE_ok.mp h).2) ?_
     intro vt hvt
@@ -273,39 +317,51 @@ theorem inferLamsSH_loop (hI : IfaceOK P env fe) (hk : RecSpec P env fe k r) {d 
       | sort u =>
         obtain ⟨U, rfl, -⟩ := decodeE_view_sort hs₃.wf hW hvw'
         have hx₁₃ := hx₂.trans hx₃
-        refine Runs.bind (mkE_fvar_runs hI (idx := d + n) hs₃ (decodeE_ext hx₁₃ htyo)) ?_
-        rintro fv s₄ - hs₄ hx₄ hfv4
-        have hx := hx₁.trans (hx₁₃.trans hx₄)
+        have hx := hx₁.trans hx₁₃
+        have hl : fvs.toList.length = n := by
+          have := congrArg List.length hfv
+          simp only [List.length_map] at this
+          omega
+        refine Runs.withOpen henv hs₃ (decodeE_ext hx₁₃ htyo) hwty (Q' := fun st res => ∃ v, st.decodeE res = some v ∧ Expr.WScoped d v ∧
+          inferLams r d (fuel + 1) (.lam TY BODY) n FV.reverse STK = .ok v) (fun fv s₄ hO => ?inside) (fun st res _ hq hkeep => ?outside)
+        case outside =>
+          obtain ⟨v, h1, h2, h3⟩ := hq
+          exact ⟨v, hkeep res v h1 (h2.mono (Nat.le_add_right d n)), h2, h3⟩
+        have hs₄ := hO.ok
+        have hD : d + FV.length ≤ d + n := by omega
+        have hwT := wscoped_of_instantiateList _ _ _ hw
+        simp only [Expr.WScoped] at hwT
         have hrev : (FV ++ [Expr.fvar (d + n) (TY.instantiateList FV.reverse)]).reverse
             = Expr.fvar (d + n) (TY.instantiateList FV.reverse) :: FV.reverse := by simp
         refine (ih (t := body) (n := n + 1) (fvs := fvs.push fv) (stk := ty :: stk) (T := BODY)
           (FV := FV ++ [Expr.fvar (d + n) (TY.instantiateList FV.reverse)])
           (STK := TY.instantiateList FV.reverse :: STK)
-          hs₄ (decodeE_ext hx hBODY) ?_ ?_ (by simp [hFVn]) ?_ (by simp [hn]) ?_).mono ?_
-        · rw [Array.toList_push, List.map_append, List.map_append, map_decodeE_ext hx hfv]
-          simp [hfv4]
+          hs₄ (by rw [Array.toList_push]; exact (hN.ext hx).snoc (by rw [hl]) hO) (hO.keep hs₃.wf (decodeE_ext hx hBODY) hwT.2)
+          ?_ ?_ (by simp [hFVn]) ?_ (by simp [hn]) ?_).mono ?_
+        · rw [Array.toList_push, List.map_append, List.map_append, hO.keepMap hs₃.wf (map_decodeE_ext hx hfv) (hFV.scoped hD)]
+          simp [hO.var]
         · intro m hm
           simp only [List.length_append, List.length_singleton] at hm
           rcases Nat.lt_or_ge m FV.length with h | h
-          · obtain ⟨ty', hty'⟩ := hFV m h
-            exact ⟨ty', by rw [List.getElem_append_left h]; exact hty'⟩
+          · obtain ⟨ty', hty', hwt'⟩ := hFV m h
+            exact ⟨ty', by rw [List.getElem_append_left h]; exact hty', hwt'⟩
           · have hm' : m = FV.length := by omega
             subst hm'
-            exact ⟨TY.instantiateList FV.reverse, by simp [hFVn]⟩
-        · refine ⟨⟨TY, decodeE_ext hx hTY, ?_⟩, ?_, RawStk.append (by omega) (RawStk.ext hx hstk)⟩
+            exact ⟨TY.instantiateList FV.reverse, by simp [hFVn], by rw [hFVn]; exact hwty⟩
+        · refine ⟨⟨TY, hO.keep hs₃.wf (decodeE_ext hx hTY) hwT.1, ?_⟩, ?_, RawStk.append (by omega) (RawStk.keep hO hs₃.wf hFV hD (RawStk.ext hx hstk))⟩
           · rw [hn, ← hFVn]; simp
           · rw [hn, ← hFVn]; simp
         · rw [hrev]; exact hwbody
-        · rintro st res - ⟨v, hv, hp⟩
-          refine ⟨v, hv, ?_⟩
+        · rintro st res - ⟨v, hv, hwv, hp⟩
+          refine ⟨v, hv, hwv, ?_⟩
           rw [hrev] at hp
           rw [inferLams_succ_lam, hptty, okB_bind, hpW, okB_bind]
           exact hp
       | _ => exact Runs.failE'
     | _ =>
-      refine (inferLamsLeafSH_runs hI hk hs ht hfv hFV hstk hn hw).mono ?_
-      rintro st res - ⟨v, hv, hp⟩
-      refine ⟨v, hv, ?_⟩
+      refine (inferLamsLeafSH_runs hI hk hs hN ht hfv hFV hFVn hstk hn hw).mono ?_
+      rintro st res - ⟨v, hv, hwv, hp⟩
+      refine ⟨v, hv, hwv, ?_⟩
       rw [inferLams_succ_ne_lam _ (decodeE_not_lam ht hvt' (by intro _ _ h; cases h))]
       exact hp
 
@@ -315,7 +371,7 @@ theorem inferLamsSH_tail {eager : Bool} (henv : EnvWF env) (hI : IfaceOK P env f
     (hk : RecSpec P env fe k (pureFns CheckMode.verified eager env)) {d fuel : Nat}
     {b ty fv : H} {bE tyE : Expr} {s₀ : RState} (hs : KOKL P env fe s₀)
     (hb : s₀.store.decodeE b = some bE) (hty : s₀.store.decodeE ty = some tyE)
-    (hfv : s₀.store.decodeE fv = some (.fvar d tyE))
+    (hN : Nest s₀.store [fv] d) (hfv : s₀.store.decodeE fv = some (.fvar d tyE))
     (hwty : Expr.WScoped d tyE) (hwb : Expr.WScoped d bE) :
     Runs P env fe s₀ (inferLamsSH k d fuel b 1 #[fv] [ty])
       (fun st res => ∃ v', st.decodeE res = some v' ∧ Expr.WScoped d v' ∧
@@ -331,12 +387,12 @@ theorem inferLamsSH_tail {eager : Bool} (henv : EnvWF env) (hI : IfaceOK P env f
     intro m hm
     simp only [List.length_singleton, Nat.lt_one_iff] at hm
     subst hm
-    exact ⟨tyE, by simp⟩
+    exact ⟨tyE, by simp, hwty⟩
   have hstk : RawStk s₀.store d [Expr.fvar d tyE] [ty] [tyE] :=
     ⟨⟨tyE, hty, by simp [Expr.instantiateList_nil]⟩, by simp, trivial⟩
-  refine (inferLamsSH_loop hI hk fuel (n := 1) (fvs := #[fv]) (stk := [ty]) (FV := [Expr.fvar d tyE])
-    (STK := [tyE]) hs hb (by simp [hfv]) hFV rfl hstk rfl hwopen).mono ?_
-  rintro st res - ⟨v, hv, hp⟩
+  refine (inferLamsSH_loop henv hI hk fuel (n := 1) (fvs := #[fv]) (stk := [ty]) (FV := [Expr.fvar d tyE])
+    (STK := [tyE]) hs hN hb (by simp [hfv]) hFV rfl hstk rfl hwopen).mono ?_
+  rintro st res - ⟨v, hv, -, hp⟩
   rw [List.reverse_singleton] at hp
   have hchain := inferLams_sound fuel bE 1 [Expr.fvar d tyE] [tyE] v rfl hp
   rw [instList_single] at hchain
@@ -535,9 +591,51 @@ theorem Runs.of_viewE_at {β : Type} {s₀ : RState} {h : H} {v : NodeE} {f : No
   intro x s' hx
   exact hr x s' (RM.bind_ok.mpr ⟨v, s₀, viewE_ok.mpr ⟨hv, rfl⟩, hx⟩)
 
+/-! ## The length of a nest: a read of the state -/
+
+theorem nestNextH_read {pi : Bool} {t : H} {s s' : RState} {o : Option H} (h : nestNextH pi t s = .ok (o, s')) : s' = s := by
+  unfold nestNextH at h
+  obtain ⟨v, s₁, h1, h2⟩ := RM.bind_ok.mp h
+  obtain ⟨-, rfl⟩ := viewE_ok.mp h1
+  cases v <;> exact (RM.pure_ok.mp h2).2
+
+theorem nestEndH_read {pk : H → RM (Option H)} (hp : ∀ a s o s', pk a s = .ok (o, s') → s' = s) {t : H} {n : Nat} {s s' : RState} {b : Bool}
+    (h : nestEndH pk t n s = .ok (b, s')) : s' = s := by
+  unfold nestEndH at h
+  split at h
+  · exact (RM.pure_ok.mp h).2
+  obtain ⟨g, s₁, h1, h2⟩ := RM.bind_ok.mp h
+  obtain ⟨-, rfl⟩ : s = g ∧ s = s₁ := Prod.mk.inj (Except.ok.inj h1)
+  split at h2
+  · exact (RM.pure_ok.mp h2).2
+  obtain ⟨o, s₂, h3, h4⟩ := RM.bind_ok.mp h2
+  obtain rfl := hp _ _ _ _ h3
+  exact (RM.pure_ok.mp h4).2
+
+/-- **The count only reads.** -/
+theorem nestLenH_read {pk : H → RM (Option H)} (hp : ∀ a s o s', pk a s = .ok (o, s') → s' = s) {pi : Bool} : ∀ (fuel : Nat) {t : H} {n r : Nat} {s s' : RState},
+    nestLenH pk pi fuel t n s = .ok (r, s') → s' = s
+  | 0, _, _, _, _, _, h => by unfold nestLenH at h; exact (RM.pure_ok.mp h).2
+  | fuel + 1, t, n, r, s, s', h => by
+    unfold nestLenH at h
+    obtain ⟨o, s₁, h1, h2⟩ := RM.bind_ok.mp h
+    obtain rfl := nestNextH_read h1
+    cases o with
+    | none => exact (RM.pure_ok.mp h2).2
+    | some b =>
+      obtain ⟨e, s₂, h3, h4⟩ := RM.bind_ok.mp h2
+      obtain rfl := nestEndH_read hp h3
+      cases e with
+      | true => exact (RM.pure_ok.mp h4).2
+      | false => exact nestLenH_read hp fuel h4
+
+/-- The probe of a memo only reads. -/
+theorem probeU_read {fe : EnvV} {eager : Bool} {sl : Slot} (a : H) (s : RState) (o : Option H) (s' : RState) (h : probeU fe eager sl a s = .ok (o, s')) : s' = s := by
+  rw [probeU_run] at h; cases h; rfl
+
 theorem inferBodySH_sim {eager : Bool} (henv : EnvWF env) (hI : IfaceOK P env fe)
-    (hJ : ProjIfaceOK P env fe) (hk : KnotSpec P env fe eager k) :
-    BodyRuns P env fe (inferBodySH k fe)
+    (hJ : ProjIfaceOK P env fe) (hk : KnotSpec P env fe eager k) {pk : H → RM (Option H)} (hp : ∀ a s o s', pk a s = .ok (o, s') → s' = s) :
+    BodyRuns P env fe (inferBodySH pk k fe)
       (fun d e => inferBody (pureFns .verified eager env) env d e) := by
   intro s₀ d i e hs hd hw
   have hr := hk.toRec
@@ -558,12 +656,42 @@ theorem inferBodySH_sim {eager : Bool} (henv : EnvWF env) (hI : IfaceOK P env fe
     case sort u =>
       simp only at hdw; rw [hdw] at hW
       obtain ⟨U, -, rfl⟩ := Option.map_eq_some_iff.mp hW
-      refine Runs.bind (mkE_fvar_runs hI hs₂ (decodeE_ext hx₀₂ hTy)) (fun fv s₃ _ hs₃ hx₃ hfv => ?_)
-      have hx₀₃ := hx₀₂.trans hx₃
-      refine (inferLamsSH_tail henv hI hr hs₃ (decodeE_ext hx₀₃ hB) (decodeE_ext hx₀₃ hTy) hfv
-        hwTy hwB).mono (fun st res _ hres => ?_)
-      obtain ⟨v, hv, hwv, hop⟩ := hres
-      exact ⟨v, hv, hwv, inferBody_lam hopT hopW hop⟩
+      have hopen : Runs P env fe s₂ (withOpen d ty fun fv => do
+          let n ← nestLenH pk false Cached.peelFuel b 1
+          inferLamsSH k d n b 1 #[fv] [ty])
+          (SimE (fun d e => inferBody (pureFns .verified eager env) env d e) d (.lam Ty B)) := by
+        refine Runs.withOpen henv hs₂ (decodeE_ext hx₀₂ hTy) hwTy (Q' := SimE (fun d e => inferBody (pureFns .verified eager env) env d e) d (.lam Ty B))
+          (fun fv s₃ hO => ?_) (fun st res _ hres hkeep => ?_)
+        · refine Runs.bind_read (fun _ _ h => nestLenH_read hp _ h) fun n _ => ?_
+          refine (inferLamsSH_tail henv hI hr hO.ok (hO.keep hs₂.wf (decodeE_ext hx₀₂ hB) hwB) (hO.keep hs₂.wf (decodeE_ext hx₀₂ hTy) hwTy)
+            hO.nest hO.var hwTy hwB).mono (fun st res _ hres => ?_)
+          obtain ⟨v, hv, hwv, hop⟩ := hres
+          exact ⟨v, hv, hwv, inferBody_lam hopT hopW hop⟩
+        · obtain ⟨v, hv, hwv, hop⟩ := hres
+          exact ⟨v, hkeep res v hv hwv, hwv, hop⟩
+      exact hopen
+    all_goals exact Runs.failE'
+  by_cases hpi : ∃ Ty B, e = .forallE Ty B
+  · obtain ⟨Ty, B, rfl⟩ := hpi
+    obtain ⟨ty, b, hv, -, -, hTy, hB⟩ := decodeE_forallE_inv hd
+    rw [Expr.WScoped] at hw; obtain ⟨hwTy, hwB⟩ := hw
+    unfold inferBodySH
+    refine Runs.viewE_at hv ?_
+    refine Runs.bind (hr.infer s₀ d ty Ty hs hTy hwTy) (fun tty s₁ _ hs₁ hx₁ hT => ?_)
+    obtain ⟨TTY, hTTY, hwT, hopT⟩ := hT
+    refine Runs.bind (hr.whnf s₁ d tty TTY hs₁ hTTY hwT) (fun wt s₂ _ hs₂ hx₂ hW => ?_)
+    obtain ⟨W, hW, -, hopW⟩ := hW
+    refine Runs.viewE_bind (fun w hvw => ?_)
+    have hdw := decodeE_of_view hs₂.wf hvw
+    have hx₀₂ := hx₁.trans hx₂
+    cases w
+    case sort u =>
+      simp only at hdw; rw [hdw] at hW
+      obtain ⟨U, hU, rfl⟩ := Option.map_eq_some_iff.mp hW
+      refine Runs.withOpen henv hs₂ (decodeE_ext hx₀₂ hTy) hwTy (fun fv s₃ hO => Runs.bind_read (fun _ _ h => nestLenH_read hp _ h) fun n _ =>
+        inferPisH_tail henv hI hr hO.ok (hO.keep hs₂.wf (decodeE_ext hx₀₂ hB) hwB) (hO.keep hs₂.wf (decodeE_ext hx₀₂ hTy) hwTy) hO.var (hO.keepL hU) hwTy hwB) ?_
+      rintro st res - ⟨v, hv, hwv, hop⟩ hback
+      exact ⟨v, hback _ _ hv hwv, hwv, inferBody_forallE hopT hopW hop⟩
     all_goals exact Runs.failE'
   by_cases happ : ∃ F A, e = .app F A
   · obtain ⟨F, A, rfl⟩ := happ
@@ -599,21 +727,9 @@ theorem inferBodySH_sim {eager : Bool} (henv : EnvWF env) (hI : IfaceOK P env fe
       rw [hd] at hd'
       obtain ⟨F, A, -, -, he⟩ := opt2_eq_some.mp hd'.symm
       exact absurd ⟨F, A, he.symm⟩ happ
+    | forallE ty b =>
+      obtain ⟨TY, BODY, he, -, -⟩ := decodeE_view_forallE hs.wf hd hv
+      exact absurd ⟨TY, BODY, he⟩ hpi
     | _ => exact H'
-
-theorem inferSB_ok (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe) :
-    ∀ eager k, KnotSpec P env fe eager k →
-    BodySpec P env fe (inferSB fe eager k) (inferTypeCore .verified eager env) := by
-  intro eager k hk
-  have h := inferBodySH_sim henv hI hJ hk
-  refine bodySpec_of_runs ?_
-  intro s₀ d i e hs hd hw r s' hr
-  obtain ⟨h1, h2, v, hv, hwv, hop⟩ := h s₀ d i e hs hd hw r s' hr
-  exact ⟨h1, h2, v, hv, hwv, by rw [inferTypeCore_unfold]; exact hop⟩
-
-theorem inferSB_link (henv : EnvWF env) :
-    ∀ eager k, KnotSpec P env fe eager k →
-    BodySpec P env fe (inferSB fe eager k) (inferTypeCore .verified eager env) :=
-  inferSB_ok henv ifaceOK_holds projIfaceOK_holds
 
 end ConLecheX86.Link

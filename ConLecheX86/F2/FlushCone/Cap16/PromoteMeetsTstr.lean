@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.FlushCone.Cap16.PromoteMeetsRows
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoTstrArm2
 import ConLecheX86.F2.Gen.OpenIf
@@ -35,7 +35,7 @@ open ConLecheX86.F2.Prove.Cap16 ConLecheX86.F2.Prove.Cap16.Top ConLecheX86.F2.Pr
 open ConLecheX86.F2.Prove.Cap16.Top (FromGen)
 
 theorem capPromote_whole_648_c16_tstr (V : Tables2) {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
     (hP : PayloadLaw V) (hmk : Makers V)
     (hint : ∀ y : ByteArray, (ConLecheX86.F2.Prove.Store.internBytesVC V y).Meets 0
       (Kraken.Labels.label! "st_intern_str"))

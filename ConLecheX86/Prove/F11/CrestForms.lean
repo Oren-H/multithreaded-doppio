@@ -2,8 +2,6 @@ import ConLecheX86.Prove.F11.CrestIpwOwn
 import ConLecheX86.Prove.F11.NestC
 import ConLecheX86.Prove.F11.ReplaceK
 import ConLecheX86.Prove.F11.TierCall
-import ConLecheX86.Prove.F11.Tier
-import ConLecheX86.M3a.RedBase
 import ConLecheX86.Prove.F11.RfvPolicy
 import ConLecheX86.Prove.Store.StoreLemmas
 

@@ -11,7 +11,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7aCode
 import ConLecheX86.F2.Prove.F7.G7aSpec
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
@@ -227,7 +226,7 @@ theorem r_constSlow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
   have h14' : s.regs.r14.toBitVec = x.S := hS'.symm
   have h15' : s.regs.r15.toBitVec = x.B := hB'.symm
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   have hsprsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
   have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsprsp]; omega
   have h16 : x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsprsp]; omega

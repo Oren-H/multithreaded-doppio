@@ -34,7 +34,10 @@ inst_lr:
   movq %rcx, 56(%rsp)
   cmpq $0, 536(%r14)
   jne inst_lr__two
-  cmpq $65535, %rdx
+  cmpq $65534, %rdx
+  ja inst_lr__two
+  movzwl 2(%r15,%rdi,4), %r8d
+  cmpq %rdx, %r8
   ja inst_lr__two
   testl %r10d, %r10d
   je inst_lr__two
@@ -129,7 +132,7 @@ inst_lr__idl:
 def t5 : Program := ⸨prog|
 inst_lr__rev:
   xorl %ecx, %ecx
-  jmp inst_rev_range_m⸩
+  jmp inst_rev_range_c⸩
 
 /-- `inst_lr__lv:` (2 instructions). -/
 def t6 : Program := ⸨prog|
@@ -137,9 +140,24 @@ inst_lr__lv:
   movq %rcx, %rsi
   jmp wm_lv⸩
 
-/-- `inst_lr__names:` (3 instructions). -/
-def t7 : Program := ⸨prog|
+/-- `inst_lr__names:` (11 instructions). -/
+def t7a : Program := ⸨prog|
 inst_lr__names:
+  cmpq 56(%r14), %rsp
+  jb cl_exhausted
+  movq 56(%rsp), %rax
+  movl 8(%r15,%rax,4), %eax
+  leal (%rax,%rax), %ecx
+  andl $65520, %ecx
+  movq 335478792(%r14,%rcx), %rbx
+  cmpq %rax, 335478784(%r14,%rcx)
+  jne inst_lr__npold
+  cmpl %r10d, -4(%rbx)
+  je inst_lr__pin⸩
+
+/-- `inst_lr__npold:` (3 instructions). -/
+def t7 : Program := ⸨prog|
+inst_lr__npold:
   movl %r10d, %r8d
   movabsq $11400714819323198485, %rdx
   xorl %ecx, %ecx⸩
@@ -165,7 +183,7 @@ inst_lr__nh:
   leaq 4(%rbx,%rax), %rbx
   xorl %ecx, %ecx⸩
 
-/-- `inst_lr__npc:` (6 instructions). -/
+/-- `inst_lr__npc:` (12 instructions). -/
 def t9 : Program := ⸨prog|
 inst_lr__npc:
   movl (%rbx,%rcx,4), %eax
@@ -173,9 +191,15 @@ inst_lr__npc:
   jne inst_lr__nopool
   addq $1, %rcx
   cmpq %r10, %rcx
-  jb inst_lr__npc⸩
+  jb inst_lr__npc
+  movq 56(%rsp), %rax
+  movl 8(%r15,%rax,4), %eax
+  leal (%rax,%rax), %ecx
+  andl $65520, %ecx
+  movq %rax, 335478784(%r14,%rcx)
+  movq %rbx, 335478792(%r14,%rcx)⸩
 
-/-- `inst_lr__pin:` (19 instructions). -/
+/-- `inst_lr__pin:` (17 instructions). -/
 def t10 : Program := ⸨prog|
 inst_lr__pin:
   movq %rbx, 0(%rsp)
@@ -190,18 +214,17 @@ inst_lr__pin:
   movq 48(%rsp), %rdx
   movq %rsi, 448(%r14)
   movq %rdx, 456(%r14)
-  shlq $48, %rdx
-  movq %rdx, 3840(%r14)
   xorl %ebp, %ebp
   movq %rsp, %r12
-  addl $1, 532(%r14)
-  jae inst_lr__gen
-  callq walk_wrap⸩
+  addl $65536, 3640(%r14)
+  jae inst_lr__num
+  callq inst_rev_n_clear⸩
 
-/-- `inst_lr__gen:` (21 instructions). -/
+/-- `inst_lr__num:` (22 instructions). -/
 def t11 : Program := ⸨prog|
-inst_lr__gen:
-  movl 532(%r14), %r13d
+inst_lr__num:
+  movl 3640(%r14), %r13d
+  shlq $32, %r13
   callq inst_lr_go
   movq 64(%rsp), %rcx
   testq %rcx, %rcx
@@ -249,11 +272,11 @@ inst_lr__two:
   movq 40(%rsp), %rsi
   movq 48(%rsp), %rdx
   xorl %ecx, %ecx
-  callq inst_rev_range_m
+  callq inst_rev_range_c
   jmp inst_lr__out⸩
 
 /-- `inst_lr`. -/
 def code_inst_lr : Program :=
-  t0 ++ t1 ++ t2 ++ t3 ++ t4 ++ t5 ++ t6 ++ t7 ++ t8 ++ t9 ++ t10 ++ t11 ++ t12 ++ t13 ++ t14
+  t0 ++ t1 ++ t2 ++ t3 ++ t4 ++ t5 ++ t6 ++ t7a ++ t7 ++ t8 ++ t9 ++ t10 ++ t11 ++ t12 ++ t13 ++ t14
 
 end ConLecheX86.F2.Prove.Walk.LrTopCode

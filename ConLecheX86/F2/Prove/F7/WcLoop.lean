@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F7.WcLoopAux
-import ConLecheX86.Prove.F7.WcLoopAux
 
 open Kraken.X64
 
@@ -38,9 +37,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (n
   obtain ⟨hc0, -, -, hcl, hc32⟩ := Whnf.live_facts hrep.1 hcur
   obtain ⟨ev, hv⟩ := Option.isSome_iff_exists.1 hcur
   have hSw : WrOK s.regs.r14.toBitVec 4096 := hS ▸ hacc.1.1
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hB ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hB ▸ hacc.1.2.1
   have hbxl : s.regs.rbx.toBitVec.toNat < x.img.us.length := by omega
-  show wpS _ _ _ _ (SepProp.Satisfies (Fr ra t y.a.d y.a.f l P ∗ (KCells (KView.withEnv W) y.S y.B x ∗
+  show wpS _ _ _ _ (SepProp.Satisfies (Fr L.r ra t y.a.d y.a.f l P ∗ (KCells (KView.withEnv W) y.S y.B x ∗
     KnotWords y.S y.lim φ y.e ∗ memRegion y.lo ((pk t P).toNat - y.lo.toNat)) ∗ R))
   rw [Whnf.KCells_eq_at _ _ hB.symm]
   simp only [KnotWords, FuelCell]

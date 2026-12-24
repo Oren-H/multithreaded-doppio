@@ -1,9 +1,7 @@
 import ConLecheX86.FlushCone.Cap16.TopCrecList
 import ConLecheX86.FlushCone.Cap16.TopCrecCells
 import ConLecheX86.FlushCone.Cap16.TopCrecCallL
-import ConLecheX86.FlushCone.Cap16.PromoteTopInv
 import ConLecheX86.FlushCone.Cap16.PromoteArea
-import ConLecheX86Text.Checker3C16
 import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.FlushCone.Cap16.TopIndStep
 

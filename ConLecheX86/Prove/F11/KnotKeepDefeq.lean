@@ -46,7 +46,8 @@ theorem kStateSame_hasFvarH (h : H) : KStateSame (M3c.hasFvarH h) := by
 
 /-- `mkFVarH`, `mkLamH`: one interned node each. -/
 theorem kDeclKeep_mkFVarH (idx : Nat) (ty : H) : KDeclKeep (mkFVarH idx ty) := by
-  unfold mkFVarH; exact kDeclKeep_mkE _
+  unfold mkFVarH
+  exact kDeclKeep_liftW (fun st a st' hi => intern_keeps (.e (.fvar idx ty)) st a st' (ConLecheX86.Link.mkFVar_ok hi).2)
 
 theorem kDeclKeep_mkLamH (t b : H) : KDeclKeep (mkLamH t b) := by
   unfold mkLamH; exact kDeclKeep_mkE _
@@ -85,7 +86,7 @@ theorem kDeclKeep_isEquivLsH (us vs : H) : KDeclKeep (isEquivLsH us vs) := by
   refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_levelsH vs)) (fun _ => ?_)
   exact kDeclKeep_isEquivListLH _ _
 
-macro "sleaf" : tactic => `(tactic| first
+macro "sleaf" : tactic => `(tactic| with_reducible (first
   | exact kStateSame_pure _
   | exact kStateSame_throw _
   | exact kStateSame_get
@@ -102,12 +103,12 @@ macro "sleaf" : tactic => `(tactic| first
   | exact kStateSame_Red_appFn _
   | exact kStateSame_Red_appArgs _
   | exact kStateSame_Red_numArgs _
-  | exact kStateSame_liftFueledH _)
+  | exact kStateSame_liftFueledH _))
 
 macro "scone" : tactic => `(tactic|
   (repeat' (first
+     | with_reducible refine kStateSame_bind ?_ (fun _ => ?_)
      | sleaf
-     | refine kStateSame_bind ?_ (fun _ => ?_)
      | split)))
 
 /-- `headHintH`: the head constant's reducibility hint. -/
@@ -125,6 +126,15 @@ theorem kStateSame_sameConstHeadsH (a b : H) : KStateSame (sameConstHeadsH a b) 
 /-- `etaCtorShapeH`: a saturated constructor application. -/
 theorem kStateSame_etaCtorShapeH (fe : EnvV) (e : H) : KStateSame (etaCtorShapeH fe e) := by
   unfold etaCtorShapeH; scone
+
+/-- `plainCtorH`: a full constructor of a plain family. -/
+theorem kStateSame_plainCtorH (fe : EnvV) (e : H) : KStateSame (plainCtorH fe e) := by
+  unfold plainCtorH; scone
+
+/-- `plainPairH`: both sides are. -/
+theorem kStateSame_plainPairH (fe : EnvV) (a b : H) : KStateSame (plainPairH fe a b) := by
+  unfold plainPairH
+  exact kStateSame_bind (kStateSame_plainCtorH fe a) (fun x => by cases x <;> first | exact kStateSame_plainCtorH fe b | exact kStateSame_pure _)
 
 /-- `etaCtorPartialH`: how many arguments a partial constructor application still wants. -/
 theorem kStateSame_etaCtorPartialH (fe : EnvV) (e : H) : KStateSame (etaCtorPartialH fe e) := by
@@ -254,16 +264,21 @@ macro "dleaf" : tactic => `(tactic| with_reducible (first
   | exact kDeclKeep_Red_strLitH _
   | exact kDeclKeep_Red_strLitToCtor _
   | exact kDeclKeep_isEquivLsH _ _
+  | exact kDeclKeep_closeH _ _ _ _
   | exact kDeclKeep_isEquivLH _ _
   | exact kDeclKeep_isEquivListLH _ _
   | exact kDeclKeep_natPredH? _ _
   | exact kDeclKeep_projNodesH _ _ _
   | exact kDeclKeep_unfoldDefinitionH _ kDeclKeep_instLevelParamsH _))
 
-/-- The cone: the leaves, then the knot's own record (given as the argument, so that no name has to be
-guessed through macro hygiene), then the two combinators and `split`. -/
+/-- The cone: the combinators first (a `bind`, an `if`, an opened binder), so that no leaf is tried at their nodes; then
+the leaves, then the knot's own record (given as the argument, so that no name has to be
+guessed through macro hygiene), then `split`. -/
 macro "dcone" h:ident : tactic => `(tactic|
   (repeat' (first
+     | with_reducible (refine kDeclKeep_bind ?_ (fun _ => ?_))
+     | with_reducible (refine kDeclKeep_ite ?_ ?_)
+     | with_reducible (refine kDeclKeep_withOpen (fun _ => ?_))
      | dleaf
      | with_reducible (first
         | exact KnotKeeps.whnf $h _ _
@@ -277,8 +292,6 @@ macro "dcone" h:ident : tactic => `(tactic|
         | exact kDeclKeep_reduceNatH $h _ _ _
         | exact kDeclKeep_reduceProjCoreH _ _ _ _
         | exact kDeclKeep_iotaRecAtH $h _ _ _ _)
-     | with_reducible (refine kDeclKeep_ite ?_ ?_)
-     | with_reducible (refine kDeclKeep_bind ?_ (fun _ => ?_))
      | split)))
 
 set_option maxHeartbeats 1000000 in
@@ -286,15 +299,6 @@ set_option maxHeartbeats 1000000 in
 theorem kDeclKeep_defeqSpineH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe : EnvV)
     (depth : Nat) (a b : H) : KDeclKeep (defeqSpineH eager K fe depth a b) := by
   unfold defeqSpineH; dcone hK
-
-set_option maxHeartbeats 1000000 in
-/-- `propIrrelH`: the fast arms, then both io types' types whnf'd to sorts equivalent to `Prop`. -/
-theorem kDeclKeep_propIrrelH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth : Nat) (a b : H) :
-    KDeclKeep (propIrrelH K fe depth a b) := by
-  unfold propIrrelH
-  refine kDeclKeep_bind (kDeclKeep_proofPWLH fe a) (fun _ => ?_)
-  refine kDeclKeep_bind (kDeclKeep_proofPWLH fe b) (fun _ => ?_)
-  dcone hK
 
 set_option maxHeartbeats 1000000 in
 /-- `structEtaCertWithH`: the structure-η certificate against a known target type. -/
@@ -327,7 +331,7 @@ theorem kDeclKeep_structEtaExpandH {K : KnotH} (hK : KnotKeeps K) (eager : Bool)
     unfold structEtaExpandH
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE t)) (fun v => ?_)
     split
-    · refine kDeclKeep_bind (kDeclKeep_mkFVarH _ _) (fun _ => ?_)
+    · refine kDeclKeep_withOpen (fun _ => ?_)
       refine kDeclKeep_bind (kDeclKeep_Red_inst1 _ _ _) (fun _ => ?_)
       refine kDeclKeep_bind (kDeclKeep_mkAppH _ _) (fun _ => ?_)
       refine kDeclKeep_bind (kDeclKeep_mkAppH _ _) (fun _ => ?_)
@@ -387,12 +391,12 @@ theorem kDeclKeep_recEtaTeleH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe 
     refine kDeclKeep_bind (hK.whnf _ _) (fun _ => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE _)) (fun v => ?_)
     split
-    · refine kDeclKeep_bind (kDeclKeep_mkFVarH _ _) (fun _ => ?_)
+    · refine kDeclKeep_withOpen (fun _ => ?_)
       refine kDeclKeep_bind (kDeclKeep_Red_inst1 _ _ _) (fun _ => ?_)
       refine kDeclKeep_bind (kDeclKeep_mkAppH _ _) (fun _ => ?_)
       refine kDeclKeep_bind (ih _ _ _) (fun o => ?_)
       split
-      · refine kDeclKeep_bind (kDeclKeep_abs1H _ _) (fun _ => ?_)
+      · refine kDeclKeep_bind (kDeclKeep_closeH _ _ _ _) (fun _ => ?_)
         exact kDeclKeep_bind (kDeclKeep_mkLamH _ _) (fun _ => kDeclKeep_pure _)
       · exact kDeclKeep_pure _
     · exact kDeclKeep_pure _
@@ -418,6 +422,8 @@ set_option maxHeartbeats 1000000 in
 theorem kDeclKeep_stuckIrrelH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe : EnvV)
     (depth : Nat) (a b : H) : KDeclKeep (stuckIrrelH eager K fe depth a b) := by
   unfold stuckIrrelH
+  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_plainPairH fe a b)) (fun _ => ?_)
+  refine kDeclKeep_ite (kDeclKeep_pure _) ?_
   refine kDeclKeep_bind (kDeclKeep_recEtaCertH hK eager fe depth a b) (fun _ => ?_)
   refine kDeclKeep_ite (kDeclKeep_pure _) ?_
   refine kDeclKeep_bind (kDeclKeep_recEtaCertH hK eager fe depth b a) (fun _ => ?_)
@@ -453,7 +459,7 @@ theorem kDeclKeep_defeqBindersH {K : KnotH} (hK : KnotKeeps K) (lam : Bool) :
     refine kDeclKeep_bind (kDeclKeep_Red_instRev _ _ _) (fun _ => ?_)
     refine kDeclKeep_bind (kDeclKeep_defeqDomainH hK _ _ _ _ _) (fun _ => ?_)
     refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
-    refine kDeclKeep_bind (kDeclKeep_mkFVarH _ _) (fun _ => ?_)
+    refine kDeclKeep_withOpen (fun _ => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_binderPairH? _ _ _)) (fun _ => ?_)
     refine kDeclKeep_bind (kDeclKeep_Red_instRev _ _ _) (fun _ => ?_)
     refine kDeclKeep_bind (kDeclKeep_Red_instRev _ _ _) (fun _ => ?_)
@@ -464,7 +470,7 @@ theorem kDeclKeep_defeqBindersH {K : KnotH} (hK : KnotKeeps K) (lam : Bool) :
     refine kDeclKeep_bind (kDeclKeep_Red_instRev _ _ _) (fun _ => ?_)
     refine kDeclKeep_bind (kDeclKeep_defeqDomainH hK _ _ _ _ _) (fun _ => ?_)
     refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
-    refine kDeclKeep_bind (kDeclKeep_mkFVarH _ _) (fun fv => ?_)
+    refine kDeclKeep_withOpen (fun fv => ?_)
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_binderPairH? _ _ _)) (fun o => ?_)
     cases o with
     | none =>
@@ -522,100 +528,6 @@ theorem kDeclKeep_deltaQuickH {K : KnotH} (hK : KnotKeeps K) (depth : Nat) (a b 
   · exact kDeclKeep_pure _
 
 set_option maxHeartbeats 2000000 in
-/-- `lazyDeltaStepH`: which side unfolds, by the heads and their hints. -/
-theorem kDeclKeep_lazyDeltaStepH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe : EnvV)
-    (depth : Nat) (a b : H) : KDeclKeep (lazyDeltaStepH eager K fe depth a b) := by
-  unfold lazyDeltaStepH
-  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_unfoldableHeadH fe a)) (fun _ => ?_)
-  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_unfoldableHeadH fe b)) (fun _ => ?_)
-  repeat' (first
-    | dleaf
-    | with_reducible (first
-       | exact KnotKeeps.whnfCore hK _ _ _
-       | exact kDeclKeep_tryUnfoldProjAppH hK _ _
-       | exact kDeclKeep_Red_strOfListExpandH _ _ _
-       | exact kDeclKeep_deltaQuickH hK _ _ _
-       | exact kDeclKeep_defeqSpineH hK _ _ _ _ _)
-    | with_reducible (refine kDeclKeep_ite ?_ ?_)
-    | with_reducible (refine kDeclKeep_bind ?_ (fun _ => ?_))
-    | split)
-
-set_option maxHeartbeats 2000000 in
-/-- `lazyDeltaReductionH`: the offset test, the Nat folds, one lazy δ step, on CoreC's loop fuel. -/
-theorem kDeclKeep_lazyDeltaReductionH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe : EnvV)
-    (depth : Nat) : ∀ (n : Nat) (a b : H),
-    KDeclKeep (lazyDeltaReductionH eager K fe depth n a b) := by
-  intro n
-  induction n with
-  | zero => intro a b; unfold lazyDeltaReductionH; exact kDeclKeep_throw _
-  | succ n ih =>
-    intro a b
-    unfold lazyDeltaReductionH
-    refine kDeclKeep_bind (kDeclKeep_defeqOffsetH hK fe depth a b) (fun o => ?_)
-    split
-    · exact kDeclKeep_pure _
-    · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_hasFvarH a)) (fun _ => ?_)
-      refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_hasFvarH b)) (fun _ => ?_)
-      refine kDeclKeep_bind ?_ (fun o₁ => ?_)
-      · refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
-        exact kDeclKeep_reduceNatH hK _ _ _
-      · split
-        · exact kDeclKeep_bind (hK.defeq _ _ _) (fun _ => kDeclKeep_pure _)
-        · refine kDeclKeep_bind ?_ (fun o₂ => ?_)
-          · refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
-            exact kDeclKeep_reduceNatH hK _ _ _
-          · split
-            · exact kDeclKeep_bind (hK.defeq _ _ _) (fun _ => kDeclKeep_pure _)
-            · refine kDeclKeep_bind (kDeclKeep_lazyDeltaStepH hK eager fe depth _ _) (fun st => ?_)
-              split
-              · exact ih _ _
-              · exact kDeclKeep_pure _
-              · exact kDeclKeep_pure _
-              · exact kDeclKeep_pure _
-
-set_option maxHeartbeats 2000000 in
-/-- `lazyDeltaProjReductionH`: the same loop for two projections at one slot. -/
-theorem kDeclKeep_lazyDeltaProjReductionH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe : EnvV)
-    (depth : Nat) (sn : H) (i : Nat) : ∀ (n : Nat) (a b : H),
-    KDeclKeep (lazyDeltaProjReductionH eager K fe depth sn i n a b) := by
-  intro n
-  induction n with
-  | zero => intro a b; unfold lazyDeltaProjReductionH; exact kDeclKeep_throw _
-  | succ n ih =>
-    intro a b
-    unfold lazyDeltaProjReductionH
-    refine kDeclKeep_bind (kDeclKeep_lazyDeltaStepH hK eager fe depth a b) (fun st => ?_)
-    split
-    · exact ih _ _
-    · exact kDeclKeep_pure _
-    · refine kDeclKeep_bind (kDeclKeep_reduceProjCoreH _ _ _ _) (fun o => ?_)
-      split
-      · refine kDeclKeep_bind (kDeclKeep_reduceProjCoreH _ _ _ _) (fun o' => ?_)
-        split
-        · exact hK.defeq _ _ _
-        · exact hK.defeq _ _ _
-      · exact hK.defeq _ _ _
-    · refine kDeclKeep_bind (kDeclKeep_reduceProjCoreH _ _ _ _) (fun o => ?_)
-      split
-      · refine kDeclKeep_bind (kDeclKeep_reduceProjCoreH _ _ _ _) (fun o' => ?_)
-        split
-        · exact hK.defeq _ _ _
-        · exact hK.defeq _ _ _
-      · exact hK.defeq _ _ _
-
-set_option maxHeartbeats 1000000 in
-/-- `defeqProjPairH`: two projections at the same slot. -/
-theorem kDeclKeep_defeqProjPairH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe : EnvV)
-    (depth : Nat) (a b : H) : KDeclKeep (defeqProjPairH eager K fe depth a b) := by
-  unfold defeqProjPairH
-  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE a)) (fun va => ?_)
-  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_viewE b)) (fun vb => ?_)
-  split
-  · refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
-    exact kDeclKeep_lazyDeltaProjReductionH hK eager fe depth _ _ _ _ _
-  · exact kDeclKeep_pure _
-
-set_option maxHeartbeats 2000000 in
 /-- `defeqStuckH`: the arms in CoreC's order, each failing arm ending in `stuckIrrelH`. -/
 theorem kDeclKeep_defeqStuckH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe : EnvV)
     (depth : Nat) (a b : H) : KDeclKeep (defeqStuckH eager K fe depth a b) := by
@@ -632,66 +544,5 @@ theorem kDeclKeep_defeqStuckH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe 
     | with_reducible (refine kDeclKeep_ite ?_ ?_)
     | with_reducible (refine kDeclKeep_bind ?_ (fun _ => ?_))
     | split)
-
-set_option maxHeartbeats 2000000 in
-/-- `defeqLazyH`: the quick tests, proof irrelevance, the lazy δ reduction, the stuck arms. -/
-theorem kDeclKeep_defeqLazyH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe : EnvV)
-    (depth : Nat) (a b : H) : KDeclKeep (defeqLazyH eager K fe depth a b) := by
-  unfold defeqLazyH
-  refine kDeclKeep_bind (kDeclKeep_quickDefEqH hK depth a b) (fun o => ?_)
-  split
-  · exact kDeclKeep_pure _
-  · refine kDeclKeep_bind (kDeclKeep_propIrrelH hK fe depth a b) (fun _ => ?_)
-    refine kDeclKeep_ite (kDeclKeep_pure _) ?_
-    refine kDeclKeep_bind (hK.whnfCore _ _ _) (fun a' => ?_)
-    refine kDeclKeep_bind (hK.whnfCore _ _ _) (fun b' => ?_)
-    refine kDeclKeep_bind (kDeclKeep_quickDefEqH hK depth a' b') (fun o' => ?_)
-    split
-    · exact kDeclKeep_pure _
-    · refine kDeclKeep_bind (kDeclKeep_lazyDeltaReductionH hK eager fe depth _ a' b') (fun r => ?_)
-      split
-      · exact kDeclKeep_pure _
-      · refine kDeclKeep_bind (kDeclKeep_defeqProjPairH hK eager fe depth _ _) (fun _ => ?_)
-        refine kDeclKeep_ite (kDeclKeep_pure _) ?_
-        refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_headIsProjH _)) (fun _ => ?_)
-        refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_headIsProjH _)) (fun _ => ?_)
-        refine kDeclKeep_ite (kDeclKeep_defeqStuckH hK eager fe depth _ _) ?_
-        refine kDeclKeep_bind (hK.whnfCore _ _ _) (fun a₂ => ?_)
-        refine kDeclKeep_bind (hK.whnfCore _ _ _) (fun b₂ => ?_)
-        refine kDeclKeep_ite (kDeclKeep_defeqStuckH hK eager fe depth _ _) ?_
-        exact hK.defeq _ _ _
-
-set_option maxHeartbeats 1000000 in
-/-- **The M3c `defeq` body declares nothing**, given the knot one level down. -/
-theorem kDeclKeep_defeqBodyH {K : KnotH} (hK : KnotKeeps K) (eager : Bool) (fe : EnvV)
-    (depth : Nat) (a b : H) : KDeclKeep (defeqBodyH eager K fe depth a b) := by
-  unfold defeqBodyH
-  refine kDeclKeep_ite (kDeclKeep_pure _) ?_
-  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_ctorTargetForH fe eager a b))
-    (fun o => ?_)
-  split
-  · refine kDeclKeep_bind (hK.whnf _ _) (fun w => ?_)
-    refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_ctorHeadAgainstH fe _ _))
-      (fun o' => ?_)
-    split
-    · exact kDeclKeep_defeqLazyH hK eager fe depth _ _
-    · exact kDeclKeep_pure _
-    · exact kDeclKeep_defeqLazyH hK eager fe depth a b
-  · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_ctorTargetForH fe eager b a))
-      (fun o => ?_)
-    split
-    · refine kDeclKeep_bind (hK.whnf _ _) (fun w => ?_)
-      refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_ctorHeadAgainstH fe _ _))
-        (fun o' => ?_)
-      split
-      · exact kDeclKeep_defeqLazyH hK eager fe depth _ _
-      · exact kDeclKeep_pure _
-      · exact kDeclKeep_defeqLazyH hK eager fe depth a b
-    · exact kDeclKeep_defeqLazyH hK eager fe depth a b
-
-theorem kDeclKeep_defeqBodyB {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : Bool)
-    (depth : Nat) (a b : H) : KDeclKeep (defeqBodyB fe eager K depth a b) := by
-  unfold defeqBodyB
-  exact kDeclKeep_defeqBodyH hK eager fe depth a b
 
 end ConLecheX86.Prove.F11.KnotKeepDefeq

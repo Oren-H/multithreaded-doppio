@@ -10,6 +10,7 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.OpenRun
 
 open Kraken.X64
 
@@ -114,6 +115,18 @@ theorem kExtKeep_putUM (L : Lim2) (fe : EnvV) (e : Bool) (sl : Slot) (k v : Hand
   refine kExtKeep_bind (kExtKeep_freshH fe k) (fun _ => ?_)
   exact kExtKeep_modify (fun s => extTop_of_eq
     (ConLecheX86.F2.Prove.F11.EnvKeepRead.Knot.store_putU _ _ _ _ _ _ _))
+
+/-- **What extends the store under an opened binder extends it.** -/
+theorem kExtKeep_withOpenF2 {α : Type} {d : Nat} {T : Handle} {body : Handle → RM α} {first : Bool} (hb : ∀ v, KExtKeep (body v)) :
+    KExtKeep (withOpenF2 d T body first) := fun s s' r h => by
+  obtain ⟨-, -, v, st, s₁, hi, -, hr, rfl⟩ := ConLecheX86.F2.Prove.F11.OpenRun.withOpen_run h
+  have h1 := hi (fun a b => ExtTop a b) (fun _ => ExtTop.refl _) (fun _ _ _ h1 h2 => h1.trans h2) (fun _ _ _ _ h => intern_extTop h)
+  exact h1.ctx (hb v _ s₁ r hr)
+
+/-- A nest closed: nodes are interned, nothing else. -/
+theorem kExtKeep_closeHF2 (d : Nat) (vs : List Handle) (e : Handle) (c : Nat) : KExtKeep (closeHF2 d vs e c) := fun s s' r h => by
+  obtain ⟨st, h1, rfl⟩ := OpenRun.runW_ok h
+  exact ConLecheX86.F2.Prove.F11.OpenRun.closeW_interned h1 (fun a b => ExtTop a b) (fun _ => ExtTop.refl _) (fun _ _ _ h1 h2 => h1.trans h2) (fun _ _ _ _ h => intern_extTop h)
 
 theorem kExtKeep_storeChainFH (L : Lim2) (fe : EnvV) (e c : Bool) (pend pendC : List Handle) (v : Handle) :
     KExtKeep (storeChainFHF2 L fe e c pend pendC v) := by

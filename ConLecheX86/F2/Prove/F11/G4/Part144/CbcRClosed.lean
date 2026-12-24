@@ -606,7 +606,7 @@ theorem r_closed_gen (T : TierI) [XHost] {k : Nat} (hk : XInfixAt code k) (L : C
                      ⟨s0, hs0, hargs, hacc⟩, hal, hrep2, ConLecheX86.F2.Prove.F11.IGeom.trans T hgeoA1 hgeo2,
                      hka2, hext.trans hext2, Nat.le_trans hφ2 (Nat.le_trans hφ1 hφ), (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext2 hext_pk
                        (ConLecheX86.F2.Prove.F7.KPadsKept.trans (a := g.σ.store) (b := g.σ.store)
-                         ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩ hext2 hext1_pk' hext2_pk)),
+                         ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩ hext2 hext1_pk' hext2_pk)),
                      Nat.le_trans hrt hrt2, hroom2⟩
                  · exact hr13s
                  · show g.j + 1 ≤ g.key.ds.length

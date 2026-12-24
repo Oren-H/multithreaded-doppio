@@ -156,9 +156,12 @@ def Facts (a : PIA) : Prop :=
     PoolOK (poolBase a.lxb) a.pws ∧ RdOK (a.t.regs.r14.toBitVec + 3632#64) 8 ∧
     WrOK (poolBase a.lxb) poolBytes ∧ KsRd a
 
+/-- The words behind the records (the window's last 64 KiB) are as before. -/
+def FarSame (pws pws' : List (BitVec 64)) : Prop := ∀ j, poolLimit ≤ 8 * j → pws'.getD j 0#64 = pws.getD j 0#64
+
 def post (a : PIA) (st : MachineState) : Prop :=
-  (st.pc = Kraken.Labels.label! "inst_lparams_x__npok" ∧ Kept a.t st.data ∧
-      ∃ pws' pa, PoolGot (poolBase a.lxb) a.pws pws' a.n a.ks pa ∧
+  (st.pc = Kraken.Labels.label! "inst_lparams_x__npnote" ∧ Kept a.t st.data ∧
+      ∃ pws' pa, PoolGot (poolBase a.lxb) a.pws pws' a.n a.ks pa ∧ FarSame a.pws pws' ∧
         st.data.regs.rbx.toBitVec = poolBase a.lxb + BitVec.ofNat 64 (4 * pa) ∧
         Satisfies (pm a.t.regs.r14.toBitVec a.lxb pws' a.F) st.data.dmem) ∨
     (st.pc = Kraken.Labels.label! "inst_lparams_x__npfull" ∧ Kept a.t st.data ∧
@@ -179,7 +182,7 @@ def J4 (j4 : Nat) : Prop := j4 % 4 = 0 ∧ j4 < 262144
 def start0 (ws : List (BitVec 64)) : Nat := if bumpOf ws = 0 then poolRec0 else bumpOf ws
 
 def NewAt (a : PIA) (r : Nat) : Prop :=
-  start0 a.pws ≤ r ∧ r ≤ start0 a.pws + 4 ∧ r % 4 = 0 ∧ r + 4 + 4 * a.n ≤ poolBytes ∧
+  start0 a.pws ≤ r ∧ r ≤ start0 a.pws + 4 ∧ r % 4 = 0 ∧ r + 4 + 4 * a.n ≤ poolLimit ∧
     (poolBase a.lxb + BitVec.ofNat 64 (r + 4)).setWidth 32 ≠ 0#32
 
 /-- The phase weight of the measures (above every count). -/

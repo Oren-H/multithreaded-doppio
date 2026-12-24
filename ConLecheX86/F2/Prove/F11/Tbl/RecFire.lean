@@ -29,6 +29,7 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.Tbl.CodeText
 
 open Kraken.X64
 

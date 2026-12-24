@@ -12,8 +12,14 @@ all_lparams_defined:
     subq $8, %rsp
     movq %rdi, %r12
     movq %rsi, 0(%rsp)
+    cmpq $0, 58265664(%r14)
+    je all_lparams_defined__ask
+    callq names_first
+    cmpl $2, %eax
+    jne all_lparams_defined__out
+all_lparams_defined__ask:
     leaq 276824064(%r14), %rbx
-    movq %rsi, %rdi
+    movq 0(%rsp), %rdi
     callq lpu_go_set
     testq %rax, %rax
     js all_lparams_defined__other
@@ -41,7 +47,12 @@ all_lparams_defined__go:
     addq $6291456, %rbx
     movq %rdi, %r12
     movq %rsi, %rdi
+    movq $-1, %r10
     callq lp_go
+    testl %eax, %eax
+    jne all_lparams_defined__out
+    testq %r10, %r10
+    je cl_exhausted
 all_lparams_defined__out:
     addq $8, %rsp
     popq %r12
@@ -56,7 +67,7 @@ all_lparams_defined__wrap:
 .type lp_go, @function
 lp_go:
     cmpq 56(%r14), %rsp
-    jb cl_exhausted
+    jb lp_go__out
     movl 0(%r15,%rdi,4), %eax
     testl $512, %eax
     je lp_go__one
@@ -102,6 +113,8 @@ lp_go__one:
 lp_go__param:
     movl 8(%r15,%rdi,4), %edx
     movl (%r12), %ecx
+    subq %rcx, %r10
+    jb lp_go__out
     xorl %esi, %esi
 lp_go__scan:
     cmpq %rcx, %rsi
@@ -110,6 +123,8 @@ lp_go__scan:
     je lp_go__one
     addq $1, %rsi
     jmp lp_go__scan
+lp_go__out:
+    xorl %r10d, %r10d
 lp_go__zero:
     xorl %eax, %eax
     retq
@@ -125,6 +140,8 @@ lp_go__compound:
     cmpl %edx, 8(%rcx)
     je lp_go__one
 lp_go__miss:
+    subq $1, %r10
+    jb lp_go__out
     pushq %rbp
     pushq %r13
     pushq %rcx
@@ -169,6 +186,8 @@ lp_go__c3:
     cmpl %edx, 8(%rcx)
     je lp_go__one
 lp_go__m3:
+    subq $1, %r10
+    jb lp_go__out
     pushq %rbp
     pushq %r13
     pushq %rcx
@@ -199,6 +218,8 @@ lp_go__pop:
     popq %rbp
     retq
 lp_go__list:
+    subq 8(%r15,%rbp,4), %r10
+    jb lp_go__late
     xorl %r13d, %r13d
 lp_go__lloop:
     cmpq 8(%r15,%rbp,4), %r13
@@ -210,14 +231,27 @@ lp_go__lloop:
     je lp_go__pop
     addq $1, %r13
     jmp lp_go__lloop
+lp_go__late:
+    xorl %r10d, %r10d
+    xorl %eax, %eax
+    jmp lp_go__pop
 .size lp_go, .-lp_go
 .globl lp_go_set
 .type lp_go_set, @function
 lp_go_set:
     cmpq 56(%r14), %rsp
-    jb cl_exhausted
+    jb lp_go__out
     movl 0(%r15,%rdi,4), %eax
     cmpb $5, %al
     je lp_go__c3
     jmp lp_go__t1
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
 .size lp_go_set, .-lp_go_set

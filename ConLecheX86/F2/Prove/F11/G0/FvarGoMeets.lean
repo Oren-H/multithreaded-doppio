@@ -41,8 +41,4 @@ theorem fvr_go_meets {k : Nat} (hk : XInfixAt code k) :
       ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc,
         hstk.ret (by decide)⟩ hmem
 
-theorem fvr_go_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_fvar_range k) (n : Nat) :
-    (fvrGoC n).Meets 0 (Kraken.Labels.label! "ib_fvr_go") :=
-  fvr_go_meets (code_eq_text ▸ hk) n
-
 end ConLecheX86.F2.Prove.F11.G0.FvarGo

@@ -149,7 +149,7 @@ theorem r_mem_pf {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepProp
   obtain ⟨-, -, -, -, -, hlim, -, hroom⟩ := id hargs
   obtain ⟨hka, -, hRacc, harea⟩ := id hacc
   rw [hs0] at harea
-  have hlim' : a.lo.toNat + 1048576 ≤ a.lim.toNat := hlim
+  have hlim' : a.lo.toNat + 331776 ≤ a.lim.toNat := hlim
   have hfr8 := frF_mod (kk T a)
   have hfe := frF_eq (kk T a)
   have htlt := t.regs.rsp.toBitVec.isLt

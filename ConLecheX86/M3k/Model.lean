@@ -7,6 +7,7 @@ public import ConLecheX86.M3k.Stop
 public import ConLecheX86.M3a.LevelInst
 public import ConLecheX86.M4a.ResWalk
 public import ConLecheX86.Level.Core
+public import ConLecheX86.Level.Form
 
 @[expose] public section
 
@@ -100,6 +101,12 @@ structure MemoSet where
   infer : MemoV Handle Handle := {}
   inferIO : MemoV Handle Handle := {}
   defeq : MemoV (Handle × Handle) Bool := {}
+  /-- the type a term was accepted at as an argument, by a comparison with its own type (the plain tower alone) -/
+  want : MemoV Handle Handle := {}
+  /-- the lasting answer of one way of the pairs' table: the set, whether it is the older way, the key -/
+  ways : MemoV ((Nat × Bool) × (Handle × Handle)) Bool := {}
+  /-- the lasting pairs that stand in the second home of the pairs' table, whatever its number -/
+  defeq2 : MemoV (Handle × Handle) Bool := {}
 
 instance : Inhabited MemoSet := ⟨{}⟩
 
@@ -117,6 +124,9 @@ end MemoSet
 
 /-- The machine's multiplicative hash constant (`HC_BIN`). -/
 def hcBin : Nat := 0x9E3779B97F4A7C15
+
+/-- The multiplier that fits an instruction's immediate: the 32-bit constant `0x9E3779B1`, sign-extended to 64 bits. -/
+def hcK32 : Nat := 0xFFFFFFFF9E3779B1
 
 /-- `ceil (log2 n)` (0 for `n ≤ 1`). -/
 def clog2 (n : Nat) : Nat := if n ≤ 1 then 0 else Nat.log2 (n - 1) + 1
@@ -139,8 +149,8 @@ def ruleSlot (m : Nat) (k : Handle × Handle × Handle) : Nat :=
 /-- T12's cell of the ordered key `(u, v)`: `k0 = u + 2^32 v`. -/
 def leqvSlot (m : Nat) (k : Handle × Handle) : Nat := hcTop m (k.1 + 2 ^ 32 * k.2)
 
-/-- T7's set of the ordered key `(a, b)`. -/
-def pairSet (s : Nat) (k : Handle × Handle) : Nat := hcTop s (k.1 + 2 ^ 32 * k.2)
+/-- T7's set of the ordered key `(a, b)`: bits 32 and up of its product with `hcK32`, as many as the sets need. -/
+def pairSet (s : Nat) (k : Handle × Handle) : Nat := hcK32 * (k.1 + 2 ^ 32 * k.2) % 2 ^ 64 / 2 ^ 32 % 2 ^ s
 
 /-- T15's set of the whole key `h | sid << 32 | gen << 35` (R0 `LM_SID_SHIFT`, `LM_GEN_SHIFT`; the set offset
 `((key * HC_BIN) >> S_LOCAL_SHIFT) & LM_SET_ALIGN` with `S_LOCAL_SHIFT = 59 - m` is set `hcTop m key`). -/
@@ -157,28 +167,44 @@ structure XRec where
   whnfE : Option Handle := none
   inferE : Option Handle := none
   inferIOE : Option Handle := none
+  want : Option Handle := none
   seen : Nat := 0
 deriving Inhabited, Repr
 
-/-- One way of a PAIR set: the ordered key, the tower, the verdict, and the generation of the overlay it was put
-at: `gen = 0` is a LASTING entry (both keys resolve in the installed environment), `gen = g + 1` a PHASE entry, valid
-only while the generation `lgen` is `g`. The machine's value word: byte 0 is `1 + r`, byte 1 the tower, plus 2
-for a phase entry, bits 32 to 63 the generation `g`. -/
+/-- One way of a PAIR set: the ordered key, the tower, the verdict, and the number of the table's present stretch at the put (`RState.pnum`):
+`gen = 0` is a LASTING entry (both keys resolve in the installed environment), `gen = num + 1` a PHASE entry, valid
+only while the number is `num`. The machine's value word: byte 0 is `r`, byte 1 the tower, plus 2
+for a phase entry, bits 32 to 63 the number `num`. -/
 structure Way where
   key : Handle × Handle
   eager : Bool
   r : Bool
   gen : Nat
+  num : Nat
 deriving DecidableEq, Repr
+
+/-- **The mark's key**, all ones in the machine's word: no node starts there. A set whose older way is a mark has pairs in the second home. -/
+def markKey : Handle × Handle := (4294967295, 4294967295)
+
+/-- The mark that takes the place of a way put at the number `num`; with the number 0, which no stretch has, the next write shifts it out. -/
+def Way.mark (num : Nat) : Way := ⟨markKey, false, false, 0, num⟩
+
+/-- A key of the second home: the pair and the tag (the tower, plus 2 for a phase entry). -/
+abbrev PairKey := (Handle × Handle) × Nat
+
+/-- The tag of an entry. -/
+def pairTag (eager phase : Bool) : Nat := eager.toNat + if phase then 2 else 0
+
+def pairRoom : Nat := 0
 
 /-- A way's answer at key `k` in tower `eager` for an entry of generation `gen` (0: the lasting entries; the machine
 compares the key word, the tower byte and, for a phase entry, the generation). -/
 @[inline] def Way.atG? (o : Option Way) (eager : Bool) (gen : Nat) (k : Handle × Handle) : Option Bool :=
   o.bind fun w => if w.key == k && w.eager == eager && w.gen == gen then some w.r else none
 
-/-- A way's LASTING answer at key `k` in tower `eager`. -/
+/-- A way's LASTING answer at key `k` in tower `eager`; the mark's key is no pair's. -/
 @[inline] def Way.at? (o : Option Way) (eager : Bool) (k : Handle × Handle) : Option Bool :=
-  Way.atG? o eager 0 k
+  if k = markKey then none else Way.atG? o eager 0 k
 
 /-- One way of a T15 set: the key handle, the memo it belongs to (`sid` 0..5 the X-record
 slots, 6 plain infer, 7 plain whnfCore: R0 `LM_SID_*`), the value and the generation it was put at (the
@@ -206,16 +232,74 @@ structure LbvSlot where
   r : Bool
 deriving DecidableEq, Repr
 
-/-- **What the head machine reads of the state block besides the kept tables**: `counts`, the words of the table that
-says how often a constant's value was entered as the file has it, and `room`, the free bytes of the explicit stack. No
-answer depends on either: they choose the way a head is computed. -/
+/-- **One state of a head reduction met before** (con-leche keeps none): the term whose head is the constant's node `c` over the arguments `args`, and the term `e`
+that was reduced to it. The machine's record: the words of `c`, of `e` and of the arguments, 0 behind them. -/
+structure AskSlot where
+  c : Handle
+  e : Handle
+  args : List Handle
+deriving DecidableEq, Repr
+
+/-- **One kept answer about a recursor** (con-leche keeps none), by the recursor's node `r`, a constant at its levels. `rule r c b nf na`: a major whose head is the
+constructor of the name `c` over `na` arguments fires the rule with the body `b` and `nf` fields. `short r`: the type of `r` has the binders that iota asks for, and the
+major is made ready by its head normal form alone. -/
+inductive RkSlot where
+  | rule (r c b nf na : Nat)
+  | short (r : Nat)
+deriving DecidableEq, Repr
+
+/-- **The single words of the state block that last from one call to the next** and stand in no table. No answer depends on them: they choose the way a body is
+computed and which questions are asked first. -/
+structure HmWords where
+  /-- nests of binders begun deep, and lets, whose body is being inferred (`S_DEEP_OPEN`) -/
+  deepOpen : BitVec 64 := 0
+  deepSeen : BitVec 64 := 0
+  mqPlace : BitVec 32 := 0
+  mqGate : BitVec 64 := 0
+  /-- how many nodes the next looks at a question may visit (`S_MQ_CRED`) -/
+  mqCred : BitVec 64 := 0
+  /-- 1 while a head form is being made: none other is made below it (`S_HEAD_ON`) -/
+  headOn : BitVec 64 := 0
+  /-- how many sums more are asked one by one (`S_SUM_OFF`) -/
+  sumOff : BitVec 64 := 0
+deriving Inhabited, DecidableEq, Repr
+
+/-- **What the head machine and the comparison of two fields read of the state block besides the kept tables**: `counts`, the words of the table that
+says how often a constant's value was entered as the file has it; `mask`, the kept field's masks (`MaskWordOK`); `ask`, the states met before by their places
+(`AskSlotOK`), a place without an entry being empty; `rk`, the kept answers about recursors by their places (`RkSlotOK`); `room`, the free bytes of the explicit stack; and the
+single words `w` and the table `hot` of the heads that come back. No answer depends on `counts`, `room` or `hot`: they choose the way a head is computed. -/
 structure HmSt where
   counts : List (BitVec 64) := []
+  mask : List (BitVec 64) := []
+  ask : Std.HashMap Nat AskSlot := {}
   room : Nat := 0
+  rk : Std.HashMap Nat RkSlot := {}
+  /-- the single words -/
+  w : HmWords := {}
+  /-- the table of the heads that come back, a word of 64 bits at each place: 32 bits made of the question (low), how often it was met, or the application whose head
+  form is kept (high) -/
+  hot : List (BitVec 64) := []
 deriving Inhabited
 
-/-- The state's words of the head machine at the checker's entry: a table of 8,192 zero words, and `room` free bytes. -/
-def HmSt.entry (room : Nat) : HmSt := { counts := List.replicate 8192 0#64, room := room }
+/-- The state's words of the head machine at the checker's entry: a table of 8,192 zero words, the masks' table of 32,768 zero words, no state met before,
+no kept answer about a recursor, no head met, and `room` free bytes. -/
+def HmSt.entry (room : Nat) : HmSt := { counts := List.replicate 8192 0#64, mask := List.replicate 32768 0#64, ask := {}, room := room, hot := List.replicate 4096 0#64 }
+
+/-- The state's words behind a flush: the masks' table, the states met before, the kept answers about recursors and the heads that come back are empty,
+for their words name nodes that the flush renames. -/
+def HmSt.flush (h : HmSt) : HmSt := { h with mask := List.replicate 32768 0#64, ask := {}, rk := {}, hot := List.replicate 4096 0#64 }
+
+/-- The type of the variable at a node; `none` at every other node, and at 0. -/
+def Store.varTy (st : Store) (v : Handle) : Option Handle :=
+  match st.viewE? v with
+  | some (.fvar _ t) => some t
+  | _ => none
+
+/-- How many places of `l` below `d` hold a variable of the type `T`. -/
+def nameCount (st : Store) (l : List Handle) (d : Nat) (T : Handle) : Nat := (l.take d).countP fun v => decide (st.varTy v = some T)
+
+/-- The least number of a name. -/
+def nameBase : Nat := 2 ^ 30
 
 structure RState where
   store : Store
@@ -252,6 +336,11 @@ structure RState where
   /-- the T15 generation, the machine's `S_OVL_GEN`: 1 at the entry, one more at every
   overlay push and at every pop that pops; a T15 way answers only at the current generation -/
   lgen : Nat := 1
+  /-- the rises of the pairs' number beside the generation's: one at every record, one where the second home is full (`S_PAIR_NUM` is `lgen + pup`) -/
+  pup : Nat := 0
+  /-- the second home of the pairs' table: the pairs of the present stretch that their sets have no way for -/
+  pair2 : Std.HashMap PairKey Bool := {}
+  pair2At : Nat := 0
   /-- T15: the phase memo's 2-way sets (set index ↦ way 0, the newer; way 1, the older) -/
   loc : Std.HashMap Nat (Option LWay × Option LWay) := {}
   /-- LBV: the loose-bvar walk's direct-mapped slots (slot index ↦ slot) -/
@@ -262,6 +351,12 @@ structure RState where
   xRecLim : Nat := 536870912
   /-- the head machine's words of the state block (`HmSt`): the counts' table and the explicit stack's free bytes -/
   hm : HmSt := {}
+  opened : List Handle := []
+  /-- beside `opened`, place by place: the least node among the variables of the entry's nest from the nest's first to this one. No answer depends on it: the
+  closing walk passes a part by that is older than all of them. -/
+  lows : List Nat := []
+  /-- whether an opening asks that no binder above its depth is open (`withOpen`). No run comes there with one, so no answer depends on it. -/
+  strict : Bool := true
 
 /-- The model's monad. -/
 abbrev RM := StateT RState (Except Stop)
@@ -309,38 +404,103 @@ def putURaw (s : RState) : Bool → Slot → Handle → Handle → RState
   | true, .inferIO, k, v => s.xPut k fun x => { x with inferIOE := some v }
   | _, _, _, _ => s
 
-/-- **The defeq probe** of tower `eager` at the ordered key (way 0, then way 1): the lasting entries. -/
+/-- **The defeq probe** of tower `eager` at the ordered key in the key's set (way 0, then way 1): the lasting entries. -/
 def getB (s : RState) (eager : Bool) (k : Handle × Handle) : Option Bool :=
   match s.pair[pairSet s.pairLog k]? with
   | some (w₀, w₁) => (Way.at? w₀ eager k).or (Way.at? w₁ eager k)
   | none => none
 
-/-- **The phase probe** of the pair table: the entries put at the current generation (way 0, then way 1). It is not
-part of `memos`, for the reason `getL` gives: such an entry's keys need not resolve in the installed environment. -/
-def getP (s : RState) (eager : Bool) (k : Handle × Handle) : Option Bool :=
-  match s.pair[pairSet s.pairLog k]? with
-  | some (w₀, w₁) => (Way.atG? w₀ eager (s.lgen + 1) k).or (Way.atG? w₁ eager (s.lgen + 1) k)
+/-- The lasting answer of one way of the set `i`: the older one where `old`. -/
+def wayAt (s : RState) (eager : Bool) (i : Nat) (old : Bool) (k : Handle × Handle) : Option Bool :=
+  match s.pair[i]? with
+  | some (w₀, w₁) => Way.at? (if old then w₁ else w₀) eager k
   | none => none
 
-/-- **The pair table's write** (no guard) of an entry of generation `gen`: way 0 shifts to way 1, the new way is
-way 0. -/
-def putWay (s : RState) (eager : Bool) (gen : Nat) (k : Handle × Handle) (r : Bool) : RState :=
+/-- **The number of the pairs' present stretch** (`S_PAIR_NUM`): every step of the generation raises it, and so does every record. -/
+@[inline] def pnum (s : RState) : Nat := s.lgen + s.pup
+
+def second (s : RState) : Std.HashMap PairKey Bool := if s.pair2At = s.pnum then s.pair2 else ∅
+
+/-- The key's set has a mark: pairs of the set stand in the second home. -/
+def marked (s : RState) (k : Handle × Handle) : Bool :=
+  match s.pair[pairSet s.pairLog k]? with
+  | some (_, some w) => w.key == markKey
+  | _ => false
+
+/-- **The look into the second home**, where the key's set has a mark. -/
+def getF (s : RState) (eager phase : Bool) (k : Handle × Handle) : Option Bool :=
+  if s.marked k then s.second[(k, pairTag eager phase)]? else none
+
+/-- The phase entries of the present number in the key's set (way 0, then way 1). -/
+def getPS (s : RState) (eager : Bool) (k : Handle × Handle) : Option Bool :=
+  match s.pair[pairSet s.pairLog k]? with
+  | some (w₀, w₁) => (Way.atG? w₀ eager (s.pnum + 1) k).or (Way.atG? w₁ eager (s.pnum + 1) k)
+  | none => none
+
+/-- **The phase probe** of the pair table: the entries put at the present number (the key's set, then the second home). It is not
+part of `memos`, for the reason `getL` gives: such an entry's keys need not resolve in the installed environment. -/
+def getP (s : RState) (eager : Bool) (k : Handle × Handle) : Option Bool := (s.getPS eager k).or (s.getF eager true k)
+
+/-- **The put into the second home**, which has room: the present number stays. -/
+def put2 (s : RState) (k : PairKey) (r : Bool) : RState :=
+  { s with pair2 := s.second.insert k r, pair2At := s.pnum }
+
+/-- **The older way is put aside**: its pair goes to the second home; a mark has none. -/
+def aside (s : RState) (w : Way) : RState :=
+  if w.key == markKey then s else s.put2 (w.key, pairTag w.eager (w.gen != 0)) w.r
+
+/-- **The write into a set whose older way is of the present stretch** (`pm_over`), where the second home has room for two: that way's pair and the new one go to the second
+home, and the set's older way is the mark. -/
+def putOver (s : RState) (i : Nat) (w₀ : Option Way) (w : Way) (k : PairKey) (r : Bool) : RState :=
+  let s' := (s.aside w).put2 k r
+  { s' with pair := s'.pair.insert i (w₀, some (Way.mark s'.pnum)) }
+
+/-- **The same write where the second home has no room for two** (`pm_over__tight`): nothing is thrown out of the second home. Where the older way is the mark, the new way
+takes the place of way 0 and the mark stays, with the number 0: the set's newest pairs stand behind it in the second home, and the next write shifts it out. Else way 0 shifts to
+way 1, the new way is way 0. -/
+def putTight (s : RState) (i : Nat) (w₀ : Option Way) (w new : Way) : RState :=
+  { s with pair := s.pair.insert i (some new, if w.key == markKey then some (Way.mark 0) else w₀) }
+
+/-- The second home has no room for two more pairs. -/
+def tight (s : RState) : Bool := decide (pairRoom < s.second.size + 2)
+
+/-- **The pair table's write** (no guard). An older way of an earlier stretch is thrown out: way 0 shifts to way 1, the new way is
+way 0. An older way of the present stretch goes to the second home, and so does the new pair, while there is room. -/
+def putWay (s : RState) (eager phase : Bool) (k : Handle × Handle) (r : Bool) : RState :=
   let i := pairSet s.pairLog k
-  let w₀ := match s.pair[i]? with | some (w, _) => w | none => none
-  { s with pair := s.pair.insert i (some ⟨k, eager, r, gen⟩, w₀) }
+  let new : Way := ⟨k, eager, r, if phase then s.pnum + 1 else 0, s.pnum⟩
+  match s.pair[i]? with
+  | some (w₀, some w₁) =>
+    if w₁.num = s.pnum then
+      if s.tight then s.putTight i w₀ w₁ new else s.putOver i w₀ w₁ (k, pairTag eager phase) r
+    else { s with pair := s.pair.insert i (some new, w₀) }
+  | some (w₀, none) => { s with pair := s.pair.insert i (some new, w₀) }
+  | none => { s with pair := s.pair.insert i (some new, none) }
+
+/-- The pairs' table whole: the sets, the number's own count, the second home and its number. -/
+def pairTab (s : RState) : Std.HashMap Nat (Option Way × Option Way) × Nat × Std.HashMap PairKey Bool × Nat := (s.pair, s.pup, s.pair2, s.pair2At)
 
 /-- **The defeq write** (no guard): a lasting entry. -/
 def putBRaw (s : RState) (eager : Bool) (k : Handle × Handle) (r : Bool) : RState :=
-  s.putWay eager 0 k r
+  s.putWay eager false k r
 
-/-- **The phase write** (no guard): an entry of the current generation. -/
+/-- **The phase write** (no guard): an entry of the present stretch. -/
 def putPRaw (s : RState) (eager : Bool) (k : Handle × Handle) (r : Bool) : RState :=
-  s.putWay eager (s.lgen + 1) k r
+  s.putWay eager true k r
+
+/-- **A record is over**: the number goes up by one, the second home is empty. -/
+def riseP (s : RState) : RState := { s with pup := s.pup + 1, pair2 := ∅ }
 
 def putLRaw (s : RState) (sid : Nat) (k v : Handle) : RState :=
   let i := locSet s.localLog k sid s.lgen
   let w₀ := match s.loc[i]? with | some (w, _) => w | none => none
   { s with loc := s.loc.insert i (some ⟨k, sid, v, s.lgen⟩, w₀) }
+
+/-- **The write of an accepted type**: record slot 6 of the key. -/
+def putWRaw (s : RState) (k W : Handle) : RState := s.xPut k fun x => { x with want := some W }
+
+/-- The type that the term `k` was accepted at as an argument, by a comparison with its own type (record slot 6). -/
+def getW (s : RState) (k : Handle) : Option Handle := s.xrec[k]?.bind (·.want)
 
 /-- **The memo set of a tower**: the views of the tables at flag `eager`. -/
 def memos (s : RState) (eager : Bool) : MemoSet where
@@ -350,6 +510,9 @@ def memos (s : RState) (eager : Bool) : MemoSet where
   infer := ⟨s.getU eager .infer⟩
   inferIO := ⟨s.getU eager .inferIO⟩
   defeq := ⟨s.getB eager⟩
+  want := ⟨fun k => if eager then none else s.getW k⟩
+  ways := ⟨fun p => s.wayAt eager p.1.1 p.1.2 p.2⟩
+  defeq2 := ⟨fun k => s.pair2[(k, pairTag eager false)]?⟩
 
 /-- The plain tower's memo set. -/
 @[inline] def plain (s : RState) : MemoSet := s.memos false
@@ -422,12 +585,12 @@ put that follows re-tests the bit (`RState.putU` / `putB` / `putConstTy` / `putC
   freshH fe k
   modify fun s => s.putU fe eager sl k v
 
-/-- Probe the defeq memo of tower `eager` at the ordered pair: the lasting entries first; on a miss, while an
+/-- Probe the defeq memo of tower `eager` at the ordered pair: the lasting entries first, in the key's set and, where that has a mark, in the second home; on a miss, while an
 overlay is in use and unless both keys' R bits are set (then a put would have made a lasting entry), the phase
-entries of the current generation. -/
+entries of the present number. -/
 @[inline] def probeB (fe : EnvV) (eager : Bool) (a b : Handle) : RM (Option Bool) := do
   let s ← get
-  match (s.memos eager).defeq.get? (a, b) with
+  match ((s.memos eager).defeq.get? (a, b)).or (s.getF eager false (a, b)) with
   | some r => pure (some r)
   | none =>
     if !fe.ovl.isEmpty && !(s.store.resBit a && s.store.resBit b) then pure (s.getP eager (a, b)) else pure none
@@ -453,19 +616,16 @@ clear `a` leaves `b` unwalked, the machine's `pm_put`); then the policy `RState.
       pure r
   else body d i
 
-/-- **The defeq memo wrapper**, at the ordered pair, with the
-machine's handle-identity test FIRST: `a == b`
-answers `true` with no probe and no put (no reflexive pair is stored). Value-neutral: con-leche's
-`defeqBody` answers `true` at `A == B`, and equal handles of a well-formed
-store decode equal. -/
 @[inline] def memoB (fe : EnvV) (eager : Bool) (body : Nat → Handle → Handle → RM Bool) (d : Nat) (a b : Handle) :
     RM Bool := do
   if a == b then pure true else
   match ← probeB fe eager a b with
   | some r => pure r
   | none =>
+    let s ← get
     let r ← body d a b
-    putBM fe eager a b r
+    if s.store.resBit a && s.store.resBit b && s.hm.w.mqPlace == -1 then modify fun s => s.putBRaw eager (a, b) r
+    else putBM fe eager a b r
     pure r
 
 @[inline] def whnfCoreLookupH (fe : EnvV) (eager cheap : Bool) (e : Handle) : RM (Option Handle) :=
@@ -497,10 +657,21 @@ constant of the prefix, never an overlay one). -/
   freshH fe k
   putConstVal k v
 
+/-- A constant's type where one is kept: the value 1 is a mark, no node. -/
+@[inline] def probeConstTyAt (k : Handle) : RM (Option Handle) := do pure (((← get).constTy.get? k).filter fun i => decide (1 < i))
+
+/-- The first question about a constant's type: nothing is kept, no mark stands, the key's R bit is set, no overlay. -/
+@[inline] def constTyFirst (fe : EnvV) (k : Handle) : RM Bool := do
+  let s ← get
+  pure (s.store.resBit k && fe.ovl.isEmpty && (s.constTy.get? k).isNone)
+
+/-- The mark 'asked once'. -/
+@[inline] def markConstTy (k : Handle) : RM Unit := modify fun s => { s with constTy := s.constTy.put k 1 }
+
 /-- The level-instantiated type of the constant of const node `k`, through its cache: on a miss
 `compute` (lookup + instantiation walk, M3a/M1) and the put with the refresh (`putConstTyF`). -/
 @[inline] def constTyAtFH (fe : EnvV) (compute : Handle → RM Handle) (k : Handle) : RM Handle := do
-  match ← probeConstTy k with
+  match ← probeConstTyAt k with
   | some i => pure i
   | none =>
     let i ← compute k
@@ -766,11 +937,12 @@ def leqSplitLH : Nat → Handle → Handle → RM (Option Bool)
             | o => pure o
           | _ => throw .exhausted
 
-/-- Level equivalence (con-leche `Level.isEquiv`): one handle compare first (equal handles denote equal
-levels, L-HC; con-leche's `l == r`), then the memo `eqv`; on a miss both sides simplified ON HANDLES
-(`simplifyLH`, each side ONCE), a handle compare of the results (con-leche's `simplify l = simplify r`),
-then `leqSplitLH` both ways on the simplified handles (`l ≤ r` and `r ≤ l`); a verdict is kept. Every answer is
-`some _`: a comparison without a verdict declines. -/
+/-- `Level.form` of the levels two handles denote (`lvl_flat`, then `lvl_nf`): `0` for no form (an undecodable handle has none). -/
+def formAtLH (st : Store) (u v : Handle) : Nat :=
+  match st.decodeL u, st.decodeL v with
+  | some l, some r => Level.form l r
+  | _, _ => 0
+
 def isEquivLH (u v : Handle) : RM (Option Bool) := do
   if u == v then pure (some true) else
   match (← get).eqv.get? (u, v) with
@@ -779,6 +951,8 @@ def isEquivLH (u v : Handle) : RM (Option Bool) := do
     let u' ← simplifyLH u
     let v' ← simplifyLH v
     let r ← if u' == v' then pure (some true) else do
+      let c := formAtLH (← get).store u' v'
+      if c ≠ 0 then pure (some (c == 7)) else
       match ← leqSplitLH Level.splitFuel u' v' with
       | some true => leqSplitLH Level.splitFuel v' u'
       | o => pure o
@@ -788,11 +962,13 @@ def isEquivLH (u v : Handle) : RM (Option Bool) := do
       pure (some b)
     | none => pure none
 
-/-- **`Level.leq` on handles**: both sides simplified on handles (`lsimp` rows), then `leqSplitLH`; no memo of its
-own. The machine's `lvl_leq`. Every answer is `some _`. -/
+/-- **`Level.leq` on handles**: both sides simplified on handles (`lsimp` rows), then their normal form (its bit 0), and
+where there is none `leqSplitLH`; no memo of its own. The machine's `lvl_leq`. Every answer is `some _`. -/
 def leqLH (u v : Handle) : RM (Option Bool) := do
   let u' ← simplifyLH u
   let v' ← simplifyLH v
+  let c := formAtLH (← get).store u' v'
+  if c ≠ 0 then pure (some (c % 2 == 1)) else
   leqSplitLH Level.splitFuel u' v'
 
 /-- Pointwise `isEquivLH` (con-leche `isEquivListLM`). -/
@@ -805,7 +981,7 @@ def isEquivListLH : List Handle → List Handle → RM (Option Bool)
     | some true => isEquivListLH us vs
   | _, _ => pure (some false)
 
-/-- Probe/put of the bulk-instantiation memo (con-leche `instListM` :344; env-free). -/
+/-- Probe/put of the bulk-instantiation memo. -/
 @[inline] def probeInst (k : Handle × List Handle × Nat) : RM (Option Handle) := do pure ((← get).inst.get? k)
 @[inline] def putInst (k : Handle × List Handle × Nat) (v : Handle) : RM Unit :=
   modify fun s => { s with inst := s.inst.put k v }

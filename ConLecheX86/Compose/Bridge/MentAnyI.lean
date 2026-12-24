@@ -8,9 +8,8 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.View
   ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.Leaf (u32s)
-open ConLecheX86.Prove.F11.MentionsGo (mentAnyC MAArgs EntryAfter EntryOK mentKind names bw)
-open ConLecheX86.Compose.Bridge.RfvK (walkW kept_split keptOf keptOK_walk kept_walkLen kept_stamps
-  keptOf_wb keptOf_gen keptOf_walk)
+open ConLecheX86.Prove.F11.MentionsGo (mentKind names bw)
+open ConLecheX86.Compose.Bridge.RfvK (keptOf keptOf_wb keptOf_gen keptOf_walk)
 open ConLecheX86.Compose.Bridge.MentAnyK (names_u32s bw_toNat)
 open ConLecheX86.Prove.F11.Nest (restrictC)
 
@@ -59,18 +58,6 @@ theorem hsRO_intro {L : BitVec 64} {hs : List Handle} (hb : ∀ x ∈ hs, x < 2 
   rw [List.length_map]; exact hrd
 
 /-! ## The kept tables' access facts at a new walk -/
-
-omit [XHost] in
-theorem keptOf_x (k : KeptW) (g : BitVec 32) (ws : List (BitVec 64)) : keptOf k g ws = { k with gen := g, walk := ws } :=
-  rfl
-
-theorem keptAcc_keptOf {S B : BitVec 64} {k : KeptW} {g : BitVec 32} {ws : List (BitVec 64)}
-    (h : keptAccW S B k) (hl : ws.length = k.walk.length) : keptAccW S B (keptOf k g ws) := by
-  unfold keptAccW at *
-  rw [keptOf_x]
-  dsimp only
-  rw [hl]
-  exact h
 
 /-! ## The form -/
 

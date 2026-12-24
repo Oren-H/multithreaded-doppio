@@ -28,7 +28,7 @@ theorem hot_split (S o0 o1 o2 o3 o4 : BitVec 64) (t : HotImg) :
 /-- T_GEN's cells without its count word. -/
 def GenRest (S : BitVec 64) (t : GenImg) : SepProp :=
   ((S + 320#64) ↦₆₄ t.base) ∗ ((S + 328#64) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 8)) ∗
-    ((S + 336#64) ↦₆₄ BitVec.ofNat 64 (61 - t.lg)) ∗ ((S + 352#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗
+    ((S + 336#64) ↦₆₄ BitVec.ofNat 64 (61 - t.lg)) ∗ ((S + 352#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ ((S + 3704#64) ↦₆₄ BitVec.ofNat 64 (61 - t.flg)) ∗
     (t.base ↦₆₄* t.slots)
 
 theorem gen_split (S : BitVec 64) (t : GenImg) :

@@ -5,7 +5,6 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.StreamRecs
 import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Compose.Bridge.B17
-import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.Prove.F11.G0.Strip
 
 open Kraken.X64

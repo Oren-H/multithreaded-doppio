@@ -19,7 +19,7 @@ variable [X86WP.XHost] (M : LMap) {L2 : ConLecheX86.Model.Lim2} (F11 Front : Out
 
 def flushWCM (DF : DeclFacts2 L2)
     (Fl : St L2 → DG (theOuterCM F11 Front M Lw) → St L2 → DG (theOuterCM F11 Front M Lw) → Prop)
-    (hFl : ∀ σ g σ' g', Fl σ g σ' g' → FlStoreW (capViewCM F11 Front M Lw) σ g σ' g') :
+    (hFl : ∀ σ g σ' g', Fl σ g σ' g' → FlMoveW (capViewCM F11 Front M Lw) σ g σ' g') :
     ConLecheX86.Prove.F9.Flush.FlushI
       (F2.Prove.F9.IfaceWholeM.ifaceWholeR M (theOuterCM F11 Front M Lw) L) :=
   flushW M (theOuterCM F11 Front M Lw) L DF (capViewCM F11 Front M Lw)

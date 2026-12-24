@@ -16,11 +16,8 @@ kr_type_put__write:
 kr_type_put__done:
     retq
 kr_type_put__t1m:
-    movabsq $11400714819323198485, %rax
-    imulq %rdi, %rax
-    movzbl 1552(%r14), %ecx
-    shrq %cl, %rax
-    andq $-8, %rax
+    leaq (,%rdi,4), %rax
+    andq 1544(%r14), %rax
     movq 1536(%r14), %r8
 kr_type_put__probe:
     movq (%r8,%rax), %rcx
@@ -29,7 +26,11 @@ kr_type_put__probe:
     cmpl %edi, %ecx
     je kr_type_put__store
     addq $8, %rax
-    andq 1544(%r14), %rax
+    testb $127, %al
+    jne kr_type_put__probe
+    subq $8, %rsp
+    callq kr_far_t1m
+    addq $8, %rsp
     jmp kr_type_put__probe
 kr_type_put__new:
     movq 1560(%r14), %rcx
@@ -38,6 +39,13 @@ kr_type_put__new:
     addq $1, %rcx
     movq %rcx, 1560(%r14)
 kr_type_put__store:
+    movl %edi, %r10d
+    shrl $6, %r10d
+    movl %edi, %ecx
+    shrl %ecx
+    movl $1, %r9d
+    shll %cl, %r9d
+    orl %r9d, -268435456(%r15,%r10,4)
     movl %esi, %edx
     shlq $32, %rdx
     orq %rdi, %rdx

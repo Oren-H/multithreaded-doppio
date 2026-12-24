@@ -1,5 +1,6 @@
 import ConLecheX86.Hand.Lx.IlpXOwn
 import ConLecheX86.Hand.Lx.EnvFindP
+import ConLecheX86.Hand.Kept.FrLx
 import ConLecheX86.F2.Prove.F5c.CtFacts
 
 open Kraken.X64
@@ -11,7 +12,7 @@ open ConLecheX86.Prove.Exit (GiveUpAt)
 open ConLecheX86.Prove.F7 (cStackSlack LimitCell)
 open ConLecheX86.F2.Prove.F7 (StoreStep2)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc FuelCell CRecAt CRecOK)
-open ConLecheX86.F2.Prove.Env (EnvRep envFindC)
+open ConLecheX86.F2.Prove.Env (EnvRep envFindC name_pos_nat)
 open ConLecheX86.F2.Prove.Kept (ctyRead cvalRead halfGetC)
 open ConLecheX86.F2.Prove.Kept.Fresh (FArgs NameOK)
 open ConLecheX86.F2.Prove.F5c ConLecheX86.F2.Prove.F5c.CtAt
@@ -25,6 +26,29 @@ structure CtArgsX (V : Tables2) extends CtArgs V where
   lxb : BitVec 64
   lxws : List (BitVec 64)
 
+/-- The installed constants' level names at the call, by the name's handle. -/
+def nmX {V : Tables2} (x : CtArgsX V) : Handle → Option (List Handle) := ConLecheX86.Hand.Kept.FrLx.nmOf x.env.base x.st
+
+/-- LX's two clauses at LX's base: the memo's at the store `st`, the names' places at the call's constants. -/
+def LxN {V : Tables2} (x : CtArgsX V) (st : Store) (ws : List (BitVec 64)) : Prop := LxOK st x.lxb ws ∧ NaOK (nmX x) x.lxb ws
+
+/-- With no overlay entry the found constant's name, in `r11`, is one of the installed constants whose level names begin with the call's. -/
+theorem lxName_of_find {V : Tables2} {x : LXArgs V} {st : Store} {img : StoreImg2} {env : EnvV} {e : EnvImg} {n : Nat} {c : CInfoH} {r : BitVec 64}
+    (hok : StoreImgOK2 st img) (hrep : EnvRep st env img e) (h0 : e.n = 0) (hn : ∃ w, st.node? n = some (.n w)) (hf : env.findV st n = some c)
+    (hr : r.toNat = n) (hnm : x.nmOf = ConLecheX86.Hand.Kept.FrLx.nmOf env.base st) (hks : x.L.ksL = c.cv.lps) (hle : x.n ≤ c.cv.lps.length) :
+    LxName x r := by
+  obtain ⟨w, hw⟩ := hn
+  have hp := name_pos_nat hok hw
+  refine ⟨fun h => ?_, c.cv.lps, ?_, hle, by rw [hks]⟩
+  · rw [h] at hr; simp at hr; omega
+  · have ho : env.ovl = [] := List.length_eq_zero_iff.mp (hrep.ovl_len.trans h0)
+    unfold EnvV.findV at hf
+    rw [ho] at hf
+    simp only [List.find?_nil] at hf
+    rw [hnm, hr]
+    unfold ConLecheX86.Hand.Kept.FrLx.nmOf
+    rw [ite_eq_left (by rw [hw]; rfl), hf]; rfl
+
 /-- The memory of a call at `B` (`r15`), `S` (`r14`), stack pointer `r`: `CtMem` and LX's cells. -/
 def CtMemX {V : Tables2} (x : CtArgsX V) (B S r : BitVec 64) (img : StoreImg2) (vi : V.Img) (f : Nat)
     (gen : BitVec 32) (ws lxws : List (BitVec 64)) : SepProp :=
@@ -33,7 +57,7 @@ def CtMemX {V : Tables2} (x : CtArgsX V) (B S r : BitVec 64) (img : StoreImg2) (
 /-- What both contracts are handed besides `rdi = k` and the stack: `CtPre`, LX's clause at the ENV words below
 ENV's top, LX's place. -/
 def CtPreX {V : Tables2} (x : CtArgsX V) : Prop :=
-  CtPre x.toCtArgs ∧ LxOK x.st x.lxb x.lxws ∧ x.lxb.toNat + 8 * lxWordsN ≤ 2 ^ 64
+  CtPre x.toCtArgs ∧ LxN x x.st x.lxws ∧ x.lxb.toNat + 8 * lxWordsN ≤ 2 ^ 64
 
 variable [XHost]
 
@@ -51,13 +75,28 @@ def ctAtCX (V : Tables2) (o : Nat) (read : List (BitVec 32) → Nat → Nat) (pi
   post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ ws' : List (BitVec 64),
     ∃∗ gen' : BitVec 32, ∃∗ f' : Nat, ∃∗ lxws' : List (BitVec 64),
     ⌜CtPost o read pick x.toCtArgs t.regs.r14.toBitVec s.regs.rax.toBitVec.toNat st' img' vi' ws' gen' f' ∧
-      LxOK st' x.lxb lxws'⌝ ∗
+      LxN x st' lxws'⌝ ∗
     CtMemX x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' f' gen' ws' lxws'
   ends _ t a s := GiveUpAt t a s
   acc x t := CtAccX x t
 
-/-- **`const_ty_at`** with LX: the low half, any record, its type. -/
-def ctyAtCX (V : Tables2) : Contract (CtArgsX V) := ctAtCX V 0 ctyRead (fun c => some c.cv.type)
+/-- **The kept type of the constant at `k`** in the arena: the word `kr_ctty_get` reads, but for the value 1, the mark "asked once, nothing kept" (`infer_body__raw`
+writes it); 0 where nothing is kept. -/
+def ctyHeld (us : List (BitVec 32)) (k : Nat) : Nat := if ctyRead us k ≤ 1 then 0 else ctyRead us k
+
+omit [XHost] in
+theorem ctyHeld_none {us : List (BitVec 32)} {k : Nat} (h : ctyRead us k ≤ 1) : ctyHeld us k = 0 := if_pos h
+
+omit [XHost] in
+theorem ctyHeld_some {us : List (BitVec 32)} {k : Nat} (h : 1 < ctyRead us k) : ctyHeld us k = ctyRead us k := if_neg (Nat.not_le.mpr h)
+
+omit [XHost] in
+/-- Nothing kept: the word is 0 or the mark. -/
+theorem ctyHeld_eq_zero {us : List (BitVec 32)} {k : Nat} : ctyHeld us k = 0 ↔ ctyRead us k ≤ 1 := by
+  unfold ctyHeld; split <;> omega
+
+/-- **`const_ty_at`** with LX: the low half without the mark, any record, its type. -/
+def ctyAtCX (V : Tables2) : Contract (CtArgsX V) := ctAtCX V 0 ctyHeld (fun c => some c.cv.type)
 
 /-- **`const_val_at`** with LX: the high half, a definition's record, its value. -/
 def cvalAtCX (V : Tables2) : Contract (CtArgsX V) := ctAtCX V 4 cvalRead ConLecheX86.Prove.F5c.CtAt.defnVal
@@ -99,7 +138,7 @@ theorem ct_retX {V : Tables2} {o : Nat} {read : List (BitVec 32) → Nat → Nat
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : CtPost o read pick x.toCtArgs t.regs.r14.toBitVec st.regs.rax.toBitVec.toNat st' img' vi' ws' gen' f')
-    (hlx : LxOK st' x.lxb lxws')
+    (hlx : LxN x st' lxws')
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (CtMem x.toCtArgs t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' f' gen' ws' ∗
         (LxCells t.regs.r14.toBitVec x.lxb lxws' ∗ R))) :
@@ -131,7 +170,7 @@ theorem ct_ret2X {V : Tables2} {o : Nat} {read : List (BitVec 32) → Nat → Na
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : CtPost o read pick x.toCtArgs t.regs.r14.toBitVec st.regs.rax.toBitVec.toNat st' img' vi' ws' gen' f')
-    (hlx : LxOK st' x.lxb lxws')
+    (hlx : LxN x st' lxws')
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
         EnvCells t.regs.r14.toBitVec x.e ∗ FuelCell t.regs.r14.toBitVec f' ∗
@@ -158,7 +197,7 @@ theorem ct_ret3X {V : Tables2} {o : Nat} {read : List (BitVec 32) → Nat → Na
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : CtPost o read pick x.toCtArgs t.regs.r14.toBitVec st.regs.rax.toBitVec.toNat st' img' vi' ws' gen' f')
-    (hlx : LxOK st' x.lxb lxws')
+    (hlx : LxN x st' lxws')
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ (V.cells t.regs.r14.toBitVec vi' ∗
         ((XW ∗ (((t.regs.r14.toBitVec + 536#64) ↦₆₄ BitVec.ofNat 64 x.e.n) ∗ rest)) ∗
@@ -274,6 +313,14 @@ theorem crec_splitX {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : 
     · rw [hra]; congr 1; apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
     · apply SepProp.Entails.antisymm <;> (simp only [EnvCells]; xent)
+
+/-- The u32 cell before a list's first element is its count. -/
+theorem u32Of_count (ws : List (BitVec 64)) (p : Nat) :
+    u32Of ws (2 * p + 1 - 1) = ConLecheX86.Prove.Env.u32At ws p 0 := by
+  unfold u32Of ConLecheX86.Prove.Env.u32At Store.fld
+  rw [show 2 * p + 1 - 1 = 2 * p by omega, show 2 * p / 2 = p + 0 / 2 by omega,
+    show 2 * p % 2 = 0 % 2 by omega]
+  rfl
 
 /-- A word list as its first `l` words and the rest. -/
 theorem ct_words_append : ∀ (a : BitVec 64) (xs ys : List (BitVec 64)),

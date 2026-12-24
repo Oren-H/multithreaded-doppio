@@ -1,4 +1,4 @@
-"""sha_witness.py: the data with which Lean's kernel checks the SHA-256 of a long file fast (Leap/Bytes/Sha256Fast.lean).
+"""sha_witness.py: the data with which Lean's kernel checks the SHA-256 of a long file fast (Doppio/Bytes/Sha256Fast.lean).
 
 The witness of a run of chunks (1024 bytes each) is the hash value before and after every chunk, as four numbers. Lane j
 (the bits 64 j .. 64 j + 63) of the number i holds the words 2 i (the low 32 bits) and 2 i + 1 (the high 32 bits) of the

@@ -78,7 +78,7 @@ structure ZeroLaws (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D :
   /-- `zsCJ`'s access facts, from the part's (`AccD`), at an entry whose `r14` is `S`. -/
   acc : ∀ S B d s' g' w (t : MachineData), M3Pure F W RV D promote S B s' g' w → AccD I S B d →
     t.regs.r14.toBitVec = S → ZsArgsAccPW (zx S B d s' g' w) t.regs.r14.toBitVec
-  /-- **The post**: `zsCPW`'s post (PWM's base word, its count word 0 and its table zeroed, LONGV zeroed, then `zsCLX8`'s post:
+  /-- **The post**: `zsCPW`'s post (PWM's base word, its count word 0 and its table zeroed, LONGV and FMASK zeroed, the open context's count 0, the kept answers about recursors zeroed, the count and the account of the questions asked later 0, then `zsCLX8`'s post:
   the side table zeroed and the second count word 0, then the two run-long
   tables WSC and LLQ zeroed and `S_ARENA_LIMIT_APP` at the arena's end less three, then `zsCLX`'s post: the level
   memo's base word and its area zeroed, then `zsCE7`'s post: the
@@ -89,7 +89,8 @@ structure ZeroLaws (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D :
   post : ∀ S B d s' g' w (lo : BitVec 64), M3Pure F W RV D promote S B s' g' w → I.LoOK g' lo →
     (((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase) ↦₆₄ (zx S B d s' g' w).pwmP) ∗
         ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗ (zx S B d s' g' w).pwm.zeroed ∗
-        ((zx S B d s' g' w).tbl3 S).zeroed) ∗
+        ((zx S B d s' g' w).tbl3 S).zeroed ∗ ((zx S B d s' g' w).mask S).zeroed ∗
+        ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oCtxTop) ↦₆₄ 0#64) ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oAskBase) ↦₆₄ (zx S B d s' g' w).askP) ∗ (zx S B d s' g' w).ask.zeroed ∗ ((zx S B d s' g' w).rk S).zeroed ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oNq) ↦₆₄ 0#64) ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oNqA) ↦₆₄ 0#64)) ∗
     (((zx S B d s' g' w).lpu2 S).zeroed ∗ ((S + ConLecheX86.Hand.Flush.ZeroSideLX8.oLpud2N) ↦₆₄ 0#64)) ∗
     (((zx S B d s' g' w).wsc S).zeroed ∗ ((zx S B d s' g' w).llq S).zeroed ∗
         ((S + ConLecheX86.Hand.Flush.ZeroSideLX8.oArenaLimitApp) ↦₆₄ ((zx S B d s' g' w).arenaEnd - 3#64))) ∗

@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Kept.PairTwoC
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.NresBit
 import ConLecheX86.F2.Roots.R5T12
@@ -79,7 +80,9 @@ theorem T12Rel.fresh {L2 : Lim2} {s : RState} {us : List (BitVec 32)} {t1m t2m :
     unfold RState.cnt2 Memo.smallCount; rw [hst]; rfl
   refine
     { t1 := ?_, t2 := ?_, side1 := ?_, side2 := ?_, cnt1 := ?_, cnt2 := ?_, lim1 := hr.lim1,
-      lim2 := hr.lim2, t1dom := ?_, t2dom := ?_ }
+      lim2 := hr.lim2, t1dom := ?_, t2dom := ?_, t1ok := hr.t1ok, sh2 := hr.sh2
+      pl := pl_congr hr.pl rfl fun v hv => ⟨(isFv_congr (by rw [hst]; rfl)).trans hv,
+        hunit v (isE_of_isFv hv).1 (isE_of_isFv hv).2 (v + 5) (by omega) (by omega)⟩ }
   · intro h' hE' hs'
     have hE'' := (hE h').mp hE'
     have hs'' : s.store.smallAt h' = false := by rw [← hsm]; exact hs'
@@ -88,8 +91,9 @@ theorem T12Rel.fresh {L2 : Lim2} {s : RState} {us : List (BitVec 32)} {t1m t2m :
   · intro h' hE' hs'
     have hE'' := (hE h').mp hE'
     have hs'' : s.store.smallAt h' = false := by rw [← hsm]; exact hs'
-    show s.t2.get? h' = _
-    rw [hunit h' hE'' hs'' (h' + 5) (by omega) (by omega)]; exact hr.t2 h' hE'' hs''
+    show s.t2.get? h' = dec32 (w2hi st' us' h').toNat
+    rw [w2hi_congr (st := s.store) (us := us) (by rw [hst]; rfl) (fun _ => hunit h' hE'' hs'' (h' + 5) (by omega) (by omega))]
+    exact hr.t2 h' hE'' hs''
   · exact SideView.of_nodes hr.side1 (fun k => by rw [hst]; rfl)
   · exact SideView.of_nodes hr.side2 (fun k => by rw [hst]; rfl)
   · rw [e1]; exact hr.cnt1
@@ -99,12 +103,22 @@ theorem T12Rel.fresh {L2 : Lim2} {s : RState} {us : List (BitVec 32)} {t1m t2m :
 
 /-- **The tables stay equal through `kr_fresh`**. -/
 theorem KRel.fresh {L2 : Lim2} {s : RState} {us us' : List (BitVec 32)} {t1m t2m : SideImg} {t : XImg}
-    {p : PairImg} (hr : KRel L2 s us t1m t2m t p) (hwf : s.store.WF2) {V : EnvV} {h : Handle} {st' : Store}
+    {p : PairImg} {q : PairHome.HImg} (hr : KRel L2 s us t1m t2m t p q) (hwf : s.store.WF2) {V : EnvV} {h : Handle} {st' : Store}
     (hs : freshStore s.store V h = some st') (hw : FreshW s.store us us') :
-    KRel L2 { s with store := st' } us' t1m t2m t p :=
+    KRel L2 { s with store := st' } us' t1m t2m t p q :=
   ⟨hr.t12.fresh hwf (Fresh.freshStore_res hs) hw, hr.x.store st', hr.pair.store st'⟩
 
 /-! ## The X-map: `kr_x_put` -/
+
+/-- A write of an answer leaves the names given. -/
+theorem RState.putURaw2_opened (L2 : Lim2) (s : RState) (e : Bool) (sl : Slot) (h v : Handle) :
+    (s.putURaw2 L2 e sl h v).opened = s.opened := by
+  have hx : ∀ (k : Handle) (f : XRec → XRec), (s.xPut k f).opened = s.opened := by
+    intro k f
+    unfold RState.xPut
+    repeat' split
+    all_goals rfl
+  cases e <;> cases sl <;> first | rfl | exact hx _ _
 
 theorem T12Rel.putX {L2 : Lim2} {s : RState} {us : List (BitVec 32)} {t1m t2m : SideImg}
     (hr : T12Rel L2 s us t1m t2m) {e : Bool} {f k : Nat} (hk : XImg.xslot e f = some k) (h v : Handle) :
@@ -112,11 +126,11 @@ theorem T12Rel.putX {L2 : Lim2} {s : RState} {us : List (BitVec 32)} {t1m t2m : 
   have hn : ¬(e = false ∧ (slotOfF f = .infer ∨ slotOfF f = .whnfCore)) := by
     rcases xslot_kept hk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
   have hf := RState.putURaw2_other_fields L2 s hn h v
-  exact ConLecheX86.F2.Roots.Prove.Kept.T12Rel.congr hr hf.1 hf.2.1 hf.2.2
+  exact ConLecheX86.F2.Roots.Prove.Kept.T12Rel.congr hr hf.1 hf.2.1 hf.2.2 (RState.putURaw2_opened L2 s e (slotOfF f) h v)
 
 /-- A T15 write (`putLRaw`, the phase memo) leaves the kept tables. -/
-theorem KRel.putLRaw {L2 : Lim2} {s : RState} {us : List (BitVec 32)} {t1m t2m : SideImg} {t : XImg} {p : PairImg}
-    (hr : KRel L2 s us t1m t2m t p) (sid : Nat) (k v : Handle) : KRel L2 (s.putLRaw sid k v) us t1m t2m t p :=
+theorem KRel.putLRaw {L2 : Lim2} {s : RState} {us : List (BitVec 32)} {t1m t2m : SideImg} {t : XImg} {p : PairImg} {q : PairHome.HImg}
+    (hr : KRel L2 s us t1m t2m t p q) (sid : Nat) (k v : Handle) : KRel L2 (s.putLRaw sid k v) us t1m t2m t p q :=
   ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.congr hr.t12 rfl rfl rfl, hr.x.putLRaw sid k v, hr.pair.putLRaw sid k v⟩
 
 /-- **The model's put at a kept slot, by the machine's two guards**. -/
@@ -152,18 +166,27 @@ theorem M.putURaw2_store (L : Lim2) (s : RState) (e : Bool) (sl : Slot) (k v : H
   cases e <;> cases sl
   all_goals first | rfl | exact (M.xPut_parts _ _ _).2.2.1
 
-theorem link_x_put {L2 : Lim2} {x : XPut.Args} {s : RState} {t1m t2m : SideImg} {p : PairImg} {st' : Store}
+/-- A live expression node starts at unit 2 at the earliest. -/
+theorem two_le_of_isE {st : Store} (hwf : st.WF2) {h : Nat} (hE : IsE st h) : 2 ≤ h := by
+  obtain ⟨n, hn⟩ := (IsE_def st h).mp hE
+  change st.nodes[h]?.map Entry.node = some (.e n) at hn
+  cases he : st.nodes[h]? with
+  | none => rw [he] at hn; cases hn
+  | some ent => exact (hwf.span h ent he).1
+
+theorem link_x_put {L2 : Lim2} {x : XPut.Args} {s : RState} {t1m t2m : SideImg} {p : PairImg} {q : PairHome.HImg} {st' : Store}
     {img' : StoreImg2} {k : Nat}
-    (hr : KRel L2 s x.fx.img.us t1m t2m x.t p) (hst : s.store = x.fx.st) (hok : TypePut.FreshOK x.fx)
+    (hr : KRel L2 s x.fx.img.us t1m t2m x.t p q) (hst : s.store = x.fx.st) (hok : TypePut.FreshOK x.fx)
     (hh : x.fx.h = x.h) (hk : XImg.xslot x.e x.f = some k) (hh32 : x.h < 2 ^ 32) (hv0 : x.v ≠ 0)
     (hv : x.v < 2 ^ 32) (hpost : XPut.Post x st' img') :
     ∃ s1, s.freshFor x.fx.V x.h = some s1 ∧ (s1.putUF2 L2 x.fx.V x.e (slotOfF x.f) x.h x.v).store = st' ∧
-      KRel L2 (s1.putUF2 L2 x.fx.V x.e (slotOfF x.f) x.h x.v) img'.us t1m t2m (XPut.xAfter x img') p ∧
+      KRel L2 (s1.putUF2 L2 x.fx.V x.e (slotOfF x.f) x.h x.v) img'.us t1m t2m (XPut.xAfter x img') p q ∧
       s1.putUF2 L2 x.fx.V x.e (slotOfF x.f) x.h x.v =
         if nres img'.us x.h then (if x.fx.ovl ≠ 0#64 then s1.putLRaw k x.h x.v else s1)
         else s1.putURaw2 L2 x.e (slotOfF x.f) x.h x.v := by
   obtain ⟨hsi, hd, hov, -⟩ := hok
   rw [hh] at hd
+  have h0 : x.h ≠ 0 := by have := two_le_of_isE hsi.wf2 (isE_of_decode hd); omega
   have hres := nres_eq_res hsi hd
   have hxa : XPut.xAfter x img' = if nres img'.us x.h then x.t else x.t.putK k x.h x.v := by
     unfold XPut.xAfter; rw [hk]
@@ -183,14 +206,14 @@ theorem link_x_put {L2 : Lim2} {x : XPut.Args} {s : RState} {t1m t2m : SideImg} 
       rw [M.putURaw2_store]; exact hst
     · rw [hU, hn]
       simp only [Bool.false_eq_true, ↓reduceIte]
-      exact ⟨hr.t12.putX hk _ _, XRel.putK L2 hr.x hh32 hk hv0 hv, PairRel.putURaw L2 hr.pair _ _ _ _⟩
+      exact ⟨hr.t12.putX hk _ _, XRel.putK L2 hr.x hh32 h0 hk hv0 hv, PairRel.putURaw L2 hr.pair _ _ _ _⟩
     · rw [hU, hn]
   · rw [hn] at hpost
     simp only [↓reduceIte] at hpost
     obtain ⟨hfs, hok1, hfw⟩ := hpost
     have hb : s.store.resBit x.h = false := by rw [hst]; rw [hn] at hres; simpa using hres.symm
     have hfs' : freshStore s.store x.fx.V x.h = some st' := by rw [hst, ← hh]; exact hfs
-    have hr1 : KRel L2 { s with store := st' } img'.us t1m t2m x.t p :=
+    have hr1 : KRel L2 { s with store := st' } img'.us t1m t2m x.t p q :=
       hr.fresh (by rw [hst]; exact hsi.wf2) hfs' (by rw [hst]; exact hfw.2)
     have hd1 : (st'.decodeE x.h).isSome := by rw [decode_fresh hfs]; exact hd
     have hres1 := nres_eq_res hok1 hd1
@@ -204,21 +227,13 @@ theorem link_x_put {L2 : Lim2} {x : XPut.Args} {s : RState} {t1m t2m : SideImg} 
     · rw [hU]
       cases hb1 : nres img'.us x.h
       · simp only [Bool.false_eq_true, ↓reduceIte]
-        exact ⟨hr1.t12.putX hk _ _, XRel.putK L2 hr1.x hh32 hk hv0 hv, PairRel.putURaw L2 hr1.pair _ _ _ _⟩
+        exact ⟨hr1.t12.putX hk _ _, XRel.putK L2 hr1.x hh32 h0 hk hv0 hv, PairRel.putURaw L2 hr1.pair _ _ _ _⟩
       · simp only [↓reduceIte]
         split
         · exact hr1.putLRaw _ _ _
         · exact hr1
 
 /-! ## Facts of the image at a key -/
-
-/-- A live expression node starts at unit 2 at the earliest. -/
-theorem two_le_of_isE {st : Store} (hwf : st.WF2) {h : Nat} (hE : IsE st h) : 2 ≤ h := by
-  obtain ⟨n, hn⟩ := (IsE_def st h).mp hE
-  change st.nodes[h]?.map Entry.node = some (.e n) at hn
-  cases he : st.nodes[h]? with
-  | none => rw [he] at hn; cases hn
-  | some ent => exact (hwf.span h ent he).1
 
 theorem len5_of_isE {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hE : IsE st h)
     (hs : st.smallAt h = false) : h + 5 < img.us.length := by
@@ -254,55 +269,61 @@ theorem smallU_eq {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h :
 
 /-- The last step of `pm_put`: a lasting entry when both keys' bits are set, else a phase entry while an overlay is in
 use. -/
-theorem link_pm_fin {L2 : Lim2} {x : PmPut.Args} {s2 : RState} {t1m t2m : SideImg} {t : XImg} {st' : Store}
-    {img' : StoreImg2}
-    (hr : KRel L2 s2 img'.us t1m t2m t x.p) (hst : s2.store = st') (hok : StoreImgOK2 st' img')
+theorem link_pm_fin {L2 : Lim2} {x : PairTwo.PutArgs} {s2 : RState} {t1m t2m : SideImg} {t : XImg} {st' : Store}
+    {img' : StoreImg2} {x' : PairTwo.Two}
+    (hr : KRel L2 s2 img'.us t1m t2m t x.x.p x.x.h) (hm : x.x.m = s2.second) (hst : s2.store = st') (hok : StoreImgOK2 st' img')
     (hda : (st'.decodeE x.a).isSome) (hdb : (st'.decodeE x.b).isSome) (hov : x.fx.ovl = 0#64 ↔ x.fx.V.ovl = [])
-    (hg : x.gen = s2.lgen) (hg32 : x.gen < 2 ^ 32) (ha1 : 1 ≤ x.a) (ha32 : x.a < 2 ^ 32) (hb32 : x.b < 2 ^ 32) :
+    (ha1 : 1 ≤ x.a) (ha32 : x.a < 2 ^ 32 - 1) (hb32 : x.b < 2 ^ 32) (haft : x.After img' x') :
     (s2.putB x.fx.V x.e x.a x.b x.r).store = st' ∧
-      KRel L2 (s2.putB x.fx.V x.e x.a x.b x.r) img'.us t1m t2m t (PmPut.pAfter x img') := by
+      KRel L2 (s2.putB x.fx.V x.e x.a x.b x.r) img'.us t1m t2m t x'.p x'.h ∧ x'.m = (s2.putB x.fx.V x.e x.a x.b x.r).second := by
   have hresa : nres img'.us x.a = !s2.store.resBit x.a := by rw [hst]; exact nres_eq_res hok hda
   have hresb : nres img'.us x.b = !s2.store.resBit x.b := by rw [hst]; exact nres_eq_res hok hdb
-  have hpa : PmPut.pAfter x img' = if nres img'.us x.a || nres img'.us x.b then
-      (if x.fx.ovl = 0#64 then x.p else x.p.putP x.e x.a x.b x.r x.gen) else x.p.put x.e x.a x.b x.r := rfl
-  rw [M.putB_def, hpa, hresa, hresb]
+  have hx : x.x = ⟨x.x.p, x.x.h, s2.second⟩ := by rw [← hm]
+  unfold PairTwo.PutArgs.After at haft
+  rw [hresa, hresb] at haft
+  rw [M.putB_def]
   cases hbb : s2.store.resBit x.a && s2.store.resBit x.b
   · have h1 : ((!s2.store.resBit x.a) || !s2.store.resBit x.b) = true := by rw [← Bool.not_and, hbb]; rfl
-    rw [if_neg (by decide), if_pos h1]
+    rw [ite_eq_left h1] at haft
+    rw [ite_eq_right (by decide)]
     by_cases h0 : x.fx.ovl = 0#64
-    · rw [if_pos h0, hov.mp h0, if_neg (by decide)]
-      exact ⟨hst, hr⟩
+    · rw [ite_eq_left h0] at haft
+      rw [haft, hov.mp h0, ite_eq_right (by decide)]
+      exact ⟨hst, hr, hm⟩
     · have hne : (!x.fx.V.ovl.isEmpty) = true := by
         cases hl : x.fx.V.ovl with
         | nil => exact absurd (hov.mpr hl) h0
         | cons _ _ => rfl
-      rw [if_neg h0, if_pos hne, hg]
-      refine ⟨by rw [M.putPRaw_def]; exact hst, ?_⟩
-      exact ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.putPRaw hr.t12 _ _ _, hr.x.putPRaw _ _ _,
-        hr.pair.putP (by rw [← hg]; exact hg32) ha1 ha32 hb32 _ _⟩
+      rw [ite_eq_right h0] at haft
+      rw [ite_eq_left hne]
+      rw [hx] at haft
+      obtain ⟨h2, h3⟩ := hr.pair.put ha1 ha32 hb32 x.e true x.r (by unfold pairTag; simp only [ite_true]; omega) haft
+      exact ⟨by rw [M.putPRaw_eq]; exact hst, ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.putPRaw hr.t12 _ _ _, hr.x.putPRaw _ _ _, h2⟩, h3⟩
   · have h1 : ((!s2.store.resBit x.a) || !s2.store.resBit x.b) = false := by rw [← Bool.not_and, hbb]; rfl
-    rw [if_pos rfl, h1, if_neg (by decide)]
-    refine ⟨by rw [M.putBRaw_def]; exact hst, ?_⟩
-    exact ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.putBRaw hr.t12 _ _ _, hr.x.putBRaw _ _ _,
-      hr.pair.put ha1 ha32 hb32 _ _⟩
+    rw [h1, ite_eq_right (by decide)] at haft
+    rw [ite_eq_left rfl]
+    rw [hx] at haft
+    obtain ⟨h2, h3⟩ := hr.pair.put ha1 ha32 hb32 x.e false x.r (by unfold pairTag; simp) haft
+    exact ⟨by rw [M.putBRaw_eq]; exact hst, ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.putBRaw hr.t12 _ _ _, hr.x.putBRaw _ _ _, h2⟩, h3⟩
 
 /-- **`pm_put` is the model's PAIR put**: the refresh at
 `a`; if `a`'s bit is then set, the refresh at `b`; then the put (both bits re-tested, a phase entry where one is
 clear). -/
-theorem link_pm_put {L2 : Lim2} {x : PmPut.Args} {s : RState} {t1m t2m : SideImg} {t : XImg} {st' : Store}
-    {img' : StoreImg2}
-    (hr : KRel L2 s x.fx.img.us t1m t2m t x.p) (hst : s.store = x.fx.st) (hok : TypePut.FreshOK x.fx)
-    (ha : x.fx.h = x.a) (hdb : (x.fx.st.decodeE x.b).isSome) (ha1 : 1 ≤ x.a) (ha32 : x.a < 2 ^ 32)
-    (hb32 : x.b < 2 ^ 32) (hg : x.gen = s.lgen) (hg32 : x.gen < 2 ^ 32) (hpost : PmPut.Post x st' img') :
+theorem link_pm_put {L2 : Lim2} {x : PairTwo.PutArgs} {s : RState} {t1m t2m : SideImg} {t : XImg} {st' : Store}
+    {img' : StoreImg2} {x' : PairTwo.Two}
+    (hr : KRel L2 s x.fx.img.us t1m t2m t x.x.p x.x.h) (hm : x.x.m = s.second) (hst : s.store = x.fx.st) (hok : TypePut.FreshOK x.fx)
+    (ha : x.fx.h = x.a) (hdb : (x.fx.st.decodeE x.b).isSome) (ha1 : 1 ≤ x.a) (ha32 : x.a < 2 ^ 32 - 1)
+    (hb32 : x.b < 2 ^ 32) (hpost : x.Post st' img') (haft : x.After img' x') :
     ∃ s1 s', s.freshFor x.fx.V x.a = some s1 ∧
       (if s1.store.resBit x.a = true then ∃ s2, s1.freshFor x.fx.V x.b = some s2 ∧ s' = s2.putB x.fx.V x.e x.a x.b x.r
-       else s' = s1.putB x.fx.V x.e x.a x.b x.r) ∧ s'.store = st' ∧ KRel L2 s' img'.us t1m t2m t (PmPut.pAfter x img') := by
+       else s' = s1.putB x.fx.V x.e x.a x.b x.r) ∧ s'.store = st' ∧ KRel L2 s' img'.us t1m t2m t x'.p x'.h ∧ x'.m = s'.second := by
   obtain ⟨hsi, hda, hov, -⟩ := hok
   rw [ha] at hda
   have hresa := nres_eq_res hsi hda
   have hresb := nres_eq_res hsi hdb
   have hwf : s.store.WF2 := by rw [hst]; exact hsi.wf2
-  unfold PmPut.Post at hpost
+  unfold PairTwo.PutArgs.Post PmPut.Post at hpost
+  dsimp only at hpost
   cases hna : nres x.fx.img.us x.a
   ·
     rw [hna] at hpost hresa
@@ -313,7 +334,7 @@ theorem link_pm_put {L2 : Lim2} {x : PmPut.Args} {s : RState} {t1m t2m : SideImg
       simp only [Bool.false_eq_true, ↓reduceIte] at hpost
       obtain ⟨rfl, rfl⟩ := hpost
       have hbb : s.store.resBit x.b = true := by rw [hst]; simpa using hresb.symm
-      obtain ⟨h1, h2⟩ := link_pm_fin (x := x) hr hst hsi hda hdb hov hg hg32 ha1 ha32 hb32
+      obtain ⟨h1, h2⟩ := link_pm_fin (x := x) hr hm hst hsi hda hdb hov ha1 ha32 hb32 haft
       exact ⟨s, s.putB x.fx.V x.e x.a x.b x.r, freshFor_set hba,
         by rw [if_pos hba]; exact ⟨s, freshFor_set hbb, rfl⟩, h1, h2⟩
     · rw [hnb] at hpost hresb
@@ -321,10 +342,10 @@ theorem link_pm_put {L2 : Lim2} {x : PmPut.Args} {s : RState} {t1m t2m : SideImg
       obtain ⟨hfs, hok1, hfw⟩ := hpost
       have hbb : s.store.resBit x.b = false := by rw [hst]; simpa using hresb.symm
       have hfs' : freshStore s.store x.fx.V x.b = some st' := by rw [hst]; exact hfs
-      have hr1 : KRel L2 { s with store := st' } img'.us t1m t2m t x.p := hr.fresh hwf hfs' (by rw [hst]; exact hfw.2)
+      have hr1 : KRel L2 { s with store := st' } img'.us t1m t2m t x.x.p x.x.h := hr.fresh hwf hfs' (by rw [hst]; exact hfw.2)
       have hna1 : nres img'.us x.a = false := FreshUse.nres_mono hfw hna
-      obtain ⟨h1, h2⟩ := link_pm_fin (x := x) (s2 := { s with store := st' }) hr1 rfl hok1
-        (by rw [decode_fresh hfs]; exact hda) (by rw [decode_fresh hfs]; exact hdb) hov hg hg32 ha1 ha32 hb32
+      obtain ⟨h1, h2⟩ := link_pm_fin (x := x) (s2 := { s with store := st' }) hr1 hm rfl hok1
+        (by rw [decode_fresh hfs]; exact hda) (by rw [decode_fresh hfs]; exact hdb) hov ha1 ha32 hb32 haft
       exact ⟨s, _, freshFor_set hba,
         by rw [if_pos hba]; exact ⟨_, freshFor_clear hbb hfs', rfl⟩, h1, h2⟩
   ·
@@ -333,7 +354,7 @@ theorem link_pm_put {L2 : Lim2} {x : PmPut.Args} {s : RState} {t1m t2m : SideImg
     obtain ⟨st1, img1, ⟨hfs, hok1, hfw⟩, hrest⟩ := hpost
     have hba : s.store.resBit x.a = false := by rw [hst]; simpa using hresa.symm
     have hfs' : freshStore s.store x.fx.V x.a = some st1 := by rw [hst]; exact hfs
-    have hr1 : KRel L2 { s with store := st1 } img1.us t1m t2m t x.p := hr.fresh hwf hfs' (by rw [hst]; exact hfw.2)
+    have hr1 : KRel L2 { s with store := st1 } img1.us t1m t2m t x.x.p x.x.h := hr.fresh hwf hfs' (by rw [hst]; exact hfw.2)
     have hda1 : (st1.decodeE x.a).isSome := by rw [decode_fresh hfs]; exact hda
     have hdb1 : (st1.decodeE x.b).isSome := by rw [decode_fresh hfs]; exact hdb
     have hresa1 := nres_eq_res hok1 hda1
@@ -350,34 +371,34 @@ theorem link_pm_put {L2 : Lim2} {x : PmPut.Args} {s : RState} {t1m t2m : SideImg
         simp only [Bool.false_eq_true, ↓reduceIte] at hrest
         obtain ⟨hs', hi'⟩ := hrest
         rw [hs', hi']
+        rw [hi'] at haft
         have hbb1 : ({ s with store := st1 } : RState).store.resBit x.b = true := by simpa using hresb1.symm
-        obtain ⟨h1, h2⟩ := link_pm_fin (x := x) (s2 := { s with store := st1 }) hr1 rfl hok1 hda1 hdb1 hov
-          hg hg32 ha1 ha32 hb32
+        obtain ⟨h1, h2⟩ := link_pm_fin (x := x) (s2 := { s with store := st1 }) hr1 hm rfl hok1 hda1 hdb1 hov ha1 ha32 hb32 haft
         exact ⟨_, _, hs1, by rw [if_pos hif]; exact ⟨_, freshFor_set hbb1, rfl⟩, h1, h2⟩
       · rw [hnb1] at hrest hresb1
         simp only [↓reduceIte] at hrest
         obtain ⟨hfs2, hok2, hfw2⟩ := hrest
         have hbb1 : ({ s with store := st1 } : RState).store.resBit x.b = false := by simpa using hresb1.symm
-        have hr2 : KRel L2 { s with store := st' } img'.us t1m t2m t x.p :=
+        have hr2 : KRel L2 { s with store := st' } img'.us t1m t2m t x.x.p x.x.h :=
           hr1.fresh (s := { s with store := st1 }) hok1.wf2 hfs2 hfw2.2
         have hna2 : nres img'.us x.a = false := FreshUse.nres_mono hfw2 hna1
-        obtain ⟨h1, h2⟩ := link_pm_fin (x := x) (s2 := { s with store := st' }) hr2 rfl hok2
-          (by rw [decode_fresh hfs2]; exact hda1) (by rw [decode_fresh hfs2]; exact hdb1) hov hg hg32 ha1 ha32 hb32
+        obtain ⟨h1, h2⟩ := link_pm_fin (x := x) (s2 := { s with store := st' }) hr2 hm rfl hok2
+          (by rw [decode_fresh hfs2]; exact hda1) (by rw [decode_fresh hfs2]; exact hdb1) hov ha1 ha32 hb32 haft
         exact ⟨_, _, hs1, by rw [if_pos hif]; exact ⟨_, freshFor_clear hbb1 hfs2, rfl⟩, h1, h2⟩
     ·
       rw [hna1] at hrest hresa1
       simp only [↓reduceIte] at hrest
       obtain ⟨hs', hi'⟩ := hrest
       rw [hs', hi']
+      rw [hi'] at haft
       have hba1 : ({ s with store := st1 } : RState).store.resBit x.a = false := by simpa using hresa1.symm
-      obtain ⟨h1, h2⟩ := link_pm_fin (x := x) (s2 := { s with store := st1 }) hr1 rfl hok1 hda1 hdb1 hov
-        hg hg32 ha1 ha32 hb32
+      obtain ⟨h1, h2⟩ := link_pm_fin (x := x) (s2 := { s with store := st1 }) hr1 hm rfl hok1 hda1 hdb1 hov ha1 ha32 hb32 haft
       exact ⟨_, _, hs1, by rw [if_neg (by rw [hba1]; decide)], h1, h2⟩
 
 /-! ## The gets -/
 
 theorem link_wcore_get {L2 : Lim2} {s : RState} {t1m : SideImg} {x : WcoreGet.Args}
-    (hrt : T12Rel L2 s x.us t1m x.t2) (hrx : XRel s x.xt) (hE : IsE s.store x.h)
+    (hrt : T12Rel L2 s x.us t1m x.t2) (hrx : XRel s x.xt) (hE : IsE s.store x.h) (hfv : isFv s.store x.h = false)
     (hsm : smallU x.us x.h = s.store.smallAt x.h) (hh : x.h < 2 ^ 32) {fe : EnvV}
     (hn : x.n = 0 ↔ fe.ovl.isEmpty = true)
     (hl : x.l.get (Slot.whnfCore.sid x.e) x.h = (s.getL (Slot.whnfCore.sid x.e) x.h).getD 0)
@@ -392,7 +413,7 @@ theorem link_wcore_get {L2 : Lim2} {s : RState} {t1m : SideImg} {x : WcoreGet.Ar
       unfold WcoreGet.plain
       cases hs : s.store.smallAt x.h
       · rw [if_neg (by rw [hsm, hs]; decide)]
-        exact ConLecheX86.F2.Roots.Prove.Kept.T12Rel.wcore_getU hrt hE hs
+        exact ConLecheX86.F2.Roots.Prove.Kept.T12Rel.wcore_getU hrt hE hs hfv
       · rw [if_pos (by rw [hsm, hs])]
         exact ConLecheX86.F2.Roots.Prove.Kept.T12Rel.wcore_getM hrt hs
     rw [← hp]

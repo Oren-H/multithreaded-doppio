@@ -61,8 +61,15 @@ theorem intern_runF2 {s : σ} {v : Node} {h : Handle} {st' : Store}
     MonadStateOf.get, StateT.get, modify, modifyGet, MonadStateOf.modifyGet, StateT.modifyGet, Pure.pure,
     StateT.pure, Except.pure, Except.bind]
 
-/-- **B5: `st_mk_lzero` in the W form.** From `mkLZeroC`'s `Meets`, at every
-store view with the makers' laws whose `setStore` is read back by `store`. -/
+omit [XHost] in
+/-- The tier's maker of a variable runs with M1's answer, the state's store replaced. -/
+theorem internFVar_runF2 {s : σ} {i ty h : Handle} {st' : Store}
+    (hv : (IndCtx.store s).mkFVar2 i ty = some (h, st')) :
+    ConLecheX86.Model.Ind.internFVarEF2 i ty s = .ok (h, IndCtx.setStore s st') := by
+  simp [ConLecheX86.Model.Ind.internFVarEF2, getStore, setStore, hv, bind, StateT.bind, get, getThe,
+    MonadStateOf.get, StateT.get, modify, modifyGet, MonadStateOf.modifyGet, StateT.modifyGet, Pure.pure,
+    StateT.pure, Except.pure, Except.bind]
+
 theorem lzeroWC_of_mkLZeroC {W : SView} (L : GenLaws W)
     (hss : ∀ (s : σ) (st : Store), IndCtx.store (IndCtx.setStore s st) = st) {d : Nat} {e : Int64}
     (hm : ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets d e) : (lzeroWC σ W).Meets d e := by
@@ -95,6 +102,63 @@ theorem lzeroWC_of_mkLZeroC {W : SView} (L : GenLaws W)
     exact sepExists_intro (IndCtx.setStore y.s st') hp (sepExists_intro wi' hp
       (pure_intro ⟨hrun, hok'', hacc', hlok'⟩ hp (sepConj_mono_left hc' hp hh)))
 
+theorem wFnC_of_genMade {W : SView} (L : GenLaws W)
+    (hss : ∀ (s : σ) (st : Store), IndCtx.store (IndCtx.setStore s st) = st)
+    {β : Type} {c : Contract β} (need : σ → MachineData → Prop) (v : MachineData → Node)
+    (made : σ → MachineData → Option (Handle × Store)) (f : MachineData → AM σ Handle)
+    (hmade : ∀ s t r, made s t = some r → (IndCtx.store s).intern2 (v t) = some r)
+    (hrunf : ∀ s t h st', made s t = some (h, st') → f t s = .ok (h, IndCtx.setStore s st'))
+    (fw : MachineData → List Nat) (mk : σ → StoreImg2 → GenImg → MachineData → β)
+    (hpre : ∀ s img g t, StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img ∗ GenCells t.regs.r14.toBitVec g ⊢
+      c.pre (mk s img g t) t)
+    (hargs : ∀ s img g t, GenImgsOK2 (IndCtx.store s) img g → (IndCtx.store s).WF2 → need s t →
+      c.args (mk s img g t) t)
+    (hacc : ∀ s img g t, StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec img → GenAcc g →
+      c.acc (mk s img g t) t)
+    (hpost : ∀ s img g t s', c.post (mk s img g t) t s' ⊢
+      ConLecheX86.Prove.Store.GenMadePost2 (made s t) img g (fw t)
+        s'.regs.rax.toBitVec.toNat t s')
+    (hends : ∀ x t a s', c.ends x t a s' → ConLecheX86.Prove.Exit.GiveUpAt t a s')
+    (hgen : ∀ t, inGen (v t) = true) (hfix : ∀ t, (v t).chunk2 = false)
+    (hkids : ∀ s t, (IndCtx.store s).WF2 → need s t → (IndCtx.store s).KidsOK (v t)) (hfw : ∀ t, ∀ w ∈ ConLecheX86.Prove.F7.cacheWords (v t), w ∈ fw t)
+    {d : Nat} {e : Int64} (hm : c.Meets d e) :
+    (wFnC σ W need f).Meets d e := by
+  refine Contract.Meets.refine hm ?_
+  intro y t _ _ hargs' hacc' _
+  obtain ⟨hok, hwf, hneed, hlok, _⟩ := hargs'
+  obtain ⟨hwa, _⟩ := hacc'
+  obtain ⟨hsa, hga⟩ := L.acc _ _ _ hwa
+  refine ⟨mk y.s (L.img y.wi) (L.gen y.wi) t.noMem,
+    L.fr t.regs.r15.toBitVec t.regs.r14.toBitVec y.wi ∗ ConLecheX86.Prove.F11.G0.StackMem y.lo t.noMem,
+    ?_, hargs _ _ _ _ (L.ok _ _ hok) hwf hneed, hacc _ _ _ _ hsa hga, ?_, fun _ _ => trivial,
+    fun _ _ he => hends _ _ _ _ he⟩
+  · show W.cells _ _ y.wi ∗ _ ⊢ _
+    rw [← sepConj_assoc]
+    exact sepConj_mono_left fun h hh => sepConj_mono_left (hpre _ _ _ _) h (L.cells _ _ _ h hh)
+  · intro s
+    suffices key : (ConLecheX86.Prove.Store.GenMadePost2 (made y.s t.noMem) (L.img y.wi)
+        (L.gen y.wi) (fw t.noMem) s.regs.rax.toBitVec.toNat t.noMem s ∗
+        (L.fr t.regs.r15.toBitVec t.regs.r14.toBitVec y.wi ∗ ConLecheX86.Prove.F11.G0.StackMem y.lo t.noMem)) ⊢
+        (wFnC σ W need f).post y t.noMem s by
+      exact fun hp hh => key hp (sepConj_mono_left (hpost _ _ _ _ s) hp hh)
+    simp only [ConLecheX86.Prove.Store.GenMadePost2, sepExists_sepConj]
+    refine sepExists_elim fun st' => sepExists_elim fun img' => sepExists_elim fun g' => ?_
+    rw [sepConj_assoc]
+    refine pure_elim fun ⟨hmd, hso, hgo, hpo, hgr, hgb, hgl, hfr, hpad⟩ => ?_
+    have hint2 := hmade _ _ _ hmd
+    have hint := (ConLecheX86.Model.Store.internC2_fixed (hfix t.noMem)).trans hint2
+    obtain ⟨wi', hok', hacc'', hlok', hc'⟩ :=
+      L.made _ _ y.lo _ _ y.wi _ _ _ _ hok hwa hlok hint hso hgo hpo hgr hgb hgl (hgen _) (hfix _)
+        (hkids _ _ hwf hneed) (fun w hw => hfr w (hfw _ w hw))
+        (ConLecheX86.Model.Store.PadsOK2.intern2_ok (L.ok _ _ hok).1 hint2 hgr hpad)
+    have hrun := hrunf _ _ _ _ hmd
+    have hok'' : W.ok (IndCtx.store (IndCtx.setStore y.s st')) wi' := by rw [hss]; exact hok'
+    intro hp hh
+    rw [← sepConj_assoc] at hh
+    exact sepExists_intro (IndCtx.setStore y.s st') hp (sepExists_intro wi' hp
+      (pure_intro ⟨hrun, hok'', hacc'', hlok'⟩ hp (sepConj_mono_left hc' hp hh)))
+
+/-- `wFnC_of_genMade` where the make is `intern (v t)` itself. -/
 theorem wFnC_of_genMaker {W : SView} (L : GenLaws W)
     (hss : ∀ (s : σ) (st : Store), IndCtx.store (IndCtx.setStore s st) = st)
     {β : Type} {c : Contract β} (need : σ → MachineData → Prop) (v : MachineData → Node)
@@ -112,40 +176,10 @@ theorem wFnC_of_genMaker {W : SView} (L : GenLaws W)
     (hgen : ∀ t, inGen (v t) = true) (hfix : ∀ t, (v t).chunk2 = false)
     (hkids : ∀ s t, (IndCtx.store s).WF2 → need s t → (IndCtx.store s).KidsOK (v t)) (hfw : ∀ t, ∀ w ∈ ConLecheX86.Prove.F7.cacheWords (v t), w ∈ fw t)
     {d : Nat} {e : Int64} (hm : c.Meets d e) :
-    (wFnC σ W need (fun t => ConLecheX86.Model.Ind.internF2 (v t))).Meets d e := by
-  refine Contract.Meets.refine hm ?_
-  intro y t _ _ hargs' hacc' _
-  obtain ⟨hok, hwf, hneed, hlok, _⟩ := hargs'
-  obtain ⟨hwa, _⟩ := hacc'
-  obtain ⟨hsa, hga⟩ := L.acc _ _ _ hwa
-  refine ⟨mk y.s (L.img y.wi) (L.gen y.wi) t.noMem,
-    L.fr t.regs.r15.toBitVec t.regs.r14.toBitVec y.wi ∗ ConLecheX86.Prove.F11.G0.StackMem y.lo t.noMem,
-    ?_, hargs _ _ _ _ (L.ok _ _ hok) hwf hneed, hacc _ _ _ _ hsa hga, ?_, fun _ _ => trivial,
-    fun _ _ he => hends _ _ _ _ he⟩
-  · show W.cells _ _ y.wi ∗ _ ⊢ _
-    rw [← sepConj_assoc]
-    exact sepConj_mono_left fun h hh => sepConj_mono_left (hpre _ _ _ _) h (L.cells _ _ _ h hh)
-  · intro s
-    suffices key : (ConLecheX86.Prove.Store.GenMadePost2 ((IndCtx.store y.s).intern2 (v t.noMem)) (L.img y.wi)
-        (L.gen y.wi) (fw t.noMem) s.regs.rax.toBitVec.toNat t.noMem s ∗
-        (L.fr t.regs.r15.toBitVec t.regs.r14.toBitVec y.wi ∗ ConLecheX86.Prove.F11.G0.StackMem y.lo t.noMem)) ⊢
-        (wFnC σ W need (fun t => ConLecheX86.Model.Ind.internF2 (v t))).post y t.noMem s by
-      exact fun hp hh => key hp (sepConj_mono_left (hpost _ _ _ _ s) hp hh)
-    simp only [ConLecheX86.Prove.Store.GenMadePost2, sepExists_sepConj]
-    refine sepExists_elim fun st' => sepExists_elim fun img' => sepExists_elim fun g' => ?_
-    rw [sepConj_assoc]
-    refine pure_elim fun ⟨hint2, hso, hgo, hpo, hgr, hgb, hgl, hfr, hpad⟩ => ?_
-    have hint := (ConLecheX86.Model.Store.internC2_fixed (hfix t.noMem)).trans hint2
-    obtain ⟨wi', hok', hacc'', hlok', hc'⟩ :=
-      L.made _ _ y.lo _ _ y.wi _ _ _ _ hok hwa hlok hint hso hgo hpo hgr hgb hgl (hgen _) (hfix _)
-        (hkids _ _ hwf hneed) (fun w hw => hfr w (hfw _ w hw))
-        (ConLecheX86.Model.Store.PadsOK2.intern2_ok (L.ok _ _ hok).1 hint2 hgr hpad)
-    have hrun := intern_runF2 hint2
-    have hok'' : W.ok (IndCtx.store (IndCtx.setStore y.s st')) wi' := by rw [hss]; exact hok'
-    intro hp hh
-    rw [← sepConj_assoc] at hh
-    exact sepExists_intro (IndCtx.setStore y.s st') hp (sepExists_intro wi' hp
-      (pure_intro ⟨hrun, hok'', hacc'', hlok'⟩ hp (sepConj_mono_left hc' hp hh)))
+    (wFnC σ W need (fun t => ConLecheX86.Model.Ind.internF2 (v t))).Meets d e :=
+  wFnC_of_genMade L hss need v (fun s t => (IndCtx.store s).intern2 (v t))
+    (fun t => ConLecheX86.Model.Ind.internF2 (v t)) (fun _ _ _ h => h) (fun _ _ _ _ h => intern_runF2 h) fw mk hpre hargs
+    hacc hpost hends hgen hfix hkids hfw hm
 
 end ConLecheX86.F2.Compose.Bridge
 

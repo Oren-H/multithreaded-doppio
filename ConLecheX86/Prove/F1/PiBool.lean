@@ -1,12 +1,11 @@
-import ConLecheX86Text.Version14
 import X86WP.Loop.Tactic
-import ConLecheX86Text.F1Ind
 import ConLecheX86.Prove.F1.Line
 import X86WP.Heap.Pick
 import X86WP.Heap.Window
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
 import ConLeche.Json.Text
+import AsmRead
 
 open Kraken.X64
 
@@ -197,15 +196,5 @@ theorem piBool_meets_code {k : Nat} (hk : XInfixAt code k) :
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩ hmem
-
-omit [XHost] in
-/-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pi_bool := by rfl
-
-/-- **`pi_bool` meets its contract**: the code the reader reads from the pinned text of `pi_bool`, placed anywhere in any
-host program. -/
-theorem pi_bool_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pi_bool k) :
-    piBoolC.Meets 0 (Kraken.Labels.label! "pi_bool") :=
-  piBool_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.F1

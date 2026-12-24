@@ -33,7 +33,7 @@ def contS (a b : Handle) : RM LazyStepH := do
   let gb ← Red.appFn b
   match ← (if ga = gb then lazyStepH.headLamValueH fe ga else pure none) with
   | some v =>
-    match ← projFieldHF2 k fe d a b v with
+    match ← projFieldHF2 k fe eager d a b v with
     | some r => pure (.done r 1)
     | none => lazyStepH.bothF2 k UW d a b
   | none => lazyStepH.bothF2 k UW d a b
@@ -110,7 +110,7 @@ theorem ls_tt_nosp {a b : Handle} {σ : RState} {ha' hb' : ReducibilityHint} {sa
     (hha : headHintH fe a σ = .ok (ha', σ)) (hhb : headHintH fe b σ = .ok (hb', σ))
     (hlt : ReducibilityHint.lt hb' ha' = false) (hgt : ReducibilityHint.lt ha' hb' = false)
     (hs : sameConstHeadsH a b σ = .ok (same, σ)) (hno : (ReducibilityHint.sameRegular ha' hb' && same) = false) :
-    lazyStepHF2 eager k fe UW coded d a b σ = contS k fe UW d a b σ := by
+    lazyStepHF2 eager k fe UW coded d a b σ = contS eager k fe UW d a b σ := by
   unfold lazyStepHF2 contS; rm_simp [ha, hb, hha, hhb, hlt, hgt, hs, hno] <;> try rfl
 
 /-- Equal regular hints and the same head: the spine's answer. -/
@@ -120,7 +120,7 @@ theorem ls_tt_sp {a b : Handle} {σ σ₁ : RState} {ha' hb' : ReducibilityHint}
     (hlt : ReducibilityHint.lt hb' ha' = false) (hgt : ReducibilityHint.lt ha' hb' = false)
     (hs : sameConstHeadsH a b σ = .ok (true, σ)) (hsr : ReducibilityHint.sameRegular ha' hb' = true)
     (hsp : defeqSpineHF2 eager k fe d a b σ = .ok (r, σ₁)) :
-    lazyStepHF2 eager k fe UW coded d a b σ = (if r then .ok (.done true 0, σ₁) else contS k fe UW d a b σ₁) := by
+    lazyStepHF2 eager k fe UW coded d a b σ = (if r then .ok (.done true 0, σ₁) else contS eager k fe UW d a b σ₁) := by
   unfold lazyStepHF2 contS; cases r <;> rm_simp [ha, hb, hha, hhb, hlt, hgt, hs, hsr, hsp] <;> try rfl
 
 /-! The continuations' runs. -/
@@ -166,20 +166,20 @@ theorem both_some_some {a b a₃ b₃ : Handle} {j j' : Nat} {σ σ₁ σ₂ : R
 
 /-- The heads differ: both sides. -/
 theorem contS_ne {a b ga gb : Handle} {σ : RState} (ha : Red.appFnS σ.store a = some ga) (hb : Red.appFnS σ.store b = some gb) (hne : ga ≠ gb) :
-    contS k fe UW d a b σ = lazyStepH.bothF2 k UW d a b σ := by
+    contS eager k fe UW d a b σ = lazyStepH.bothF2 k UW d a b σ := by
   have h1 : Red.appFn a σ = .ok (ga, σ) := readS_run (f := (Red.appFnS · a)) ha
   have h2 : Red.appFn b σ = .ok (gb, σ) := readS_run (f := (Red.appFnS · b)) hb
   unfold contS; rm_simp [h1, h2, hne] <;> try rfl
 
 theorem contS_nolam {a b g : Handle} {σ : RState} (ha : Red.appFnS σ.store a = some g) (hb : Red.appFnS σ.store b = some g)
-    (hv : lazyStepH.headLamValueH fe g σ = .ok (none, σ)) : contS k fe UW d a b σ = lazyStepH.bothF2 k UW d a b σ := by
+    (hv : lazyStepH.headLamValueH fe g σ = .ok (none, σ)) : contS eager k fe UW d a b σ = lazyStepH.bothF2 k UW d a b σ := by
   have h1 : Red.appFn a σ = .ok (g, σ) := readS_run (f := (Red.appFnS · a)) ha
   have h2 : Red.appFn b σ = .ok (g, σ) := readS_run (f := (Red.appFnS · b)) hb
   unfold contS; rm_simp [h1, h2, hv] <;> try rfl
 
 theorem contS_field {a b g v : Handle} {o : Option Bool} {σ σ₁ : RState} (ha : Red.appFnS σ.store a = some g) (hb : Red.appFnS σ.store b = some g)
-    (hv : lazyStepH.headLamValueH fe g σ = .ok (some v, σ)) (hf : projFieldHF2 k fe d a b v σ = .ok (o, σ₁)) :
-    contS k fe UW d a b σ = (match o with | some r => .ok (.done r 1, σ₁) | none => lazyStepH.bothF2 k UW d a b σ₁) := by
+    (hv : lazyStepH.headLamValueH fe g σ = .ok (some v, σ)) (hf : projFieldHF2 k fe eager d a b v σ = .ok (o, σ₁)) :
+    contS eager k fe UW d a b σ = (match o with | some r => .ok (.done r 1, σ₁) | none => lazyStepH.bothF2 k UW d a b σ₁) := by
   have h1 : Red.appFn a σ = .ok (g, σ) := readS_run (f := (Red.appFnS · a)) ha
   have h2 : Red.appFn b σ = .ok (g, σ) := readS_run (f := (Red.appFnS · b)) hb
   unfold contS; cases o <;> rm_simp [h1, h2, hv, hf] <;> try rfl

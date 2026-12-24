@@ -1,3 +1,4 @@
+-- Holds text of con-agua (https://github.com/leanprover/con-agua, commit 1dece27ea7fc; Apache License 2.0: LICENSES/con-agua-LICENSE), changed.
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.Prove.F9.PinsB.Iface
@@ -13,7 +14,6 @@ import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-
 open Kraken.X64
 
 open X86WP X86WP.Heap SepProp

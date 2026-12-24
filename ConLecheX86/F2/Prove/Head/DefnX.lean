@@ -148,7 +148,7 @@ theorem r_dx {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y))
   have hok := hmid.rep.1
   obtain ⟨-, -, -, hend, hx32⟩ := live_facts2 hok hvx
   have hu := Node.units_pos (.e vx)
-  have hB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   obtain ⟨ob, hob9, hrdE, hidx, hval, ho6, hgeo⟩ := defn_val hacc hmid.rep hcr h9
   have hxl : (BitVec.setWidth 64 (BitVec.setWidth 32 (g'.x.env.ews.getD (ob.toNat + 2) 0#64 >>> 32))).toNat < g'.x.img.us.length := by rw [hval]; omega
   clear hend hu

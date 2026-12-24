@@ -27,7 +27,6 @@ import ConLecheX86.Prove.F7.InstSpine
 import ConLecheX86.Hand.Prove.Env.FindInline
 import ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC
 import ConLecheX86.Hand.Prove.F7.CvHit
-import Kraken.X64.Parser
 import ConLecheX86.Hand.Prove.F7.Infer.LoopTests
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
@@ -579,7 +578,7 @@ theorem callSpineFill2 {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Ma
     refine ⟨?_, hwr⟩
     show RdOK (callEntry s 0).noMem.regs.r15.toBitVec (4 * x.img.us.length)
     rw [e15]
-    exact RdOK.of_wr hacc.1.2.1
+    exact hacc.1.2.1
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)

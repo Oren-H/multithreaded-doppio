@@ -24,7 +24,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
 variable {V : Tables2} {W : RestView} [XHost]
 
-theorem nm_runs {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (hLG : LGKeep LG)
+theorem nm_runs {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     (hWN : NameKeep W) (room : Room) (dc : Nat)
     (hin : ∀ y : String, (ConLecheX86.F2.Prove.Store.internStrVRC V y).Meets dc (Kraken.Labels.label! "st_intern_str"))
     (hmk : (ConLecheX86.F2.Prove.Store.mkNStrVRC V).Meets dc (Kraken.Labels.label! "st_mk_nstr"))
@@ -64,7 +64,7 @@ theorem nm_runs {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
   | made g' r h st' img' vi' => exact nr_made hk LG hLG hWN room dc x R ra t j p q g hnext g' r h st' img' vi'
 
 /-- **The region of the cut `nm`** in the loop's table. -/
-theorem r_nm {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (hLG : LGKeep LG)
+theorem r_nm {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     (hWN : NameKeep W) (room : Room) (dc : Nat)
     (hin : ∀ y : String, (ConLecheX86.F2.Prove.Store.internStrVRC V y).Meets dc (Kraken.Labels.label! "st_intern_str"))
     (hmk : (ConLecheX86.F2.Prove.Store.mkNStrVRC V).Meets dc (Kraken.Labels.label! "st_mk_nstr"))

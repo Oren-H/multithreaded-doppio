@@ -15,7 +15,7 @@ open ConLecheX86.Prove.Env.Halves (halves join32)
 open ConLecheX86.Prove.Env.LitRes (litSlots hsl)
 open ConLecheX86.Prove.Exit (GiveUpAt)
 open ConLecheX86.F2.Prove.Env.InstallBlock (vcells)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt DeclAt CVAt LpsAt declTag)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt DeclAt CVAt LpsAt declTag)
 open ConLecheX86.Prove.Env.InstallV (meets_refine_res getD_take_lt lim_eq eb_split KindRegs LsOK recCI cv_facts
   kind_ax kind_thm kind_defn lsOK_of_lpsAt declRest dw_split kAx_lt kThm_lt kDefn_lt)
 open ConLecheX86.Prove.Env.InstallW (Kind kAx kThm kDefn)
@@ -44,7 +44,6 @@ def rw (y : IVArgs) : List (BitVec 64) := (y.d.dw.drop (4 * y.k)).take 4
 def off (y : IVArgs) : Nat := (y.rw.getD 1 0#64).toNat / 2 ^ 32
 /-- The u32 cells from the lps list on (`env_install_cv`'s `rsi`). -/
 def ls (y : IVArgs) : List (BitVec 32) := halves (y.d.bw.drop y.off)
-/-- `cvVC`'s ghost values. -/
 def cvy (y : IVArgs) : CvVArgs := ⟨y.st, y.E, y.wk, y.img, y.e, y.hs, y.lr, y.ls, y.c⟩
 /-- The machine contract's ghost values. -/
 def mx (y : IVArgs) : ConLecheX86.F2.Prove.Env.InstallW.Args := ⟨y.cvy.mx, y.rw, y.d.bb, y.d.bw⟩
@@ -94,7 +93,7 @@ def installVC (K : Kind) (tag : Nat) : Contract IVArgs where
     ConLecheX86.F2.Prove.Env.InstallQuot.PushOK y.img y.e y.c y.cvy.img' { y.e' K with off := y.e.off }
   ends _ t a s := GiveUpAt t a s
   acc y t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec y.img ∧ EnvAcc y.e ∧
-    RdOK (t.regs.r14.toBitVec + 8192#64) (4 * y.hs.length) ∧ DeclAcc t.regs.r14.toBitVec y.d
+    RdOK (t.regs.r14.toBitVec + 8192#64) (4 * y.hs.length) ∧ DeclRd t.regs.r14.toBitVec y.d
 
 /-! ## The cells -/
 
@@ -210,11 +209,11 @@ theorem installVC_of_wC (K : Kind) (tag : Nat)
     have hrw := IVArgs.rw_length y hdw
     refine ⟨hsa.2.1, hrH, hsa.1.sub 704 8 (by omega), RdOK.of_wr (hsa.1.sub 1248 8 (by omega)),
       hsa.1.sub 1256 8 (by omega), RdOK.of_wr (hsa.1.sub 1264 8 (by omega)), ?_,
-      RdOK.of_wr (hsa.1.sub 1112 8 (by omega)), RdOK.of_wr hda.2.2, ?_⟩
+      RdOK.of_wr (hsa.1.sub 1112 8 (by omega)), hda.2.2, ?_, hsa.nodes hok y.c.cv.name (.n v) hnode⟩
     · exact hea.1.sub (8 * y.e.et) (8 * (y.e.ews.drop y.e.et).length) (by rw [hdrop]; omega)
     · show RdOK t.noMem.regs.rdi.toBitVec (8 * y.rw.length)
       rw [hdi, hrw]
-      exact RdOK.of_wr (hda.2.1.sub (32 * y.k) (8 * 4) (by omega))
+      exact (hda.2.1.sub (32 * y.k) (8 * 4) (by omega))
   ·
     intro s hres
     obtain ⟨-, hsz⟩ := hres
@@ -230,32 +229,5 @@ theorem installVC_of_wC (K : Kind) (tag : Nat)
   · intro a s h; exact h
 
 /-! ## The four wrappers -/
-
-theorem env_install_axiom_meets_view {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_axiom k)
-    (hcv : InstallCv.envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
-    (installVC kAx 1).Meets 0 (Kraken.Labels.label! "env_install_axiom") :=
-  installVC_of_wC _ _ (fun y _ htag hci => kind_ax hci (Or.inl htag) y.rw) kAx_lt
-    (ConLecheX86.F2.Prove.Env.InstallW.env_install_axiom_meets hk hcv)
-
-/-- **`env_install_thm` at the view**: a theorem record (tag 3) installed as `thmInfo` (its value is not kept). -/
-theorem env_install_thm_meets_view {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_thm k)
-    (hcv : InstallCv.envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
-    (installVC kThm 3).Meets 0 (Kraken.Labels.label! "env_install_thm") :=
-  installVC_of_wC _ _ (fun y _ htag hci => kind_thm hci htag y.rw) kThm_lt
-    (ConLecheX86.F2.Prove.Env.InstallW.env_install_thm_meets hk hcv)
-
-/-- **`env_install_opaque` at the view**: an opaque record (tag 4) installed as `axiomInfo`. -/
-theorem env_install_opaque_meets_view {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_opaque k)
-    (hcv : InstallCv.envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
-    (installVC kAx 4).Meets 0 (Kraken.Labels.label! "env_install_opaque") :=
-  installVC_of_wC _ _ (fun y _ htag hci => kind_ax hci (Or.inr htag) y.rw) kAx_lt
-    (ConLecheX86.F2.Prove.Env.InstallW.env_install_opaque_meets hk hcv)
-
-/-- **`env_install_defn` at the view**: a definition record (tag 2) installed as `defnInfo` (value, hint, height). -/
-theorem env_install_defn_meets_view {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_defn k)
-    (hcv : InstallCv.envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
-    (installVC kDefn 2).Meets 0 (Kraken.Labels.label! "env_install_defn") :=
-  installVC_of_wC _ _ (fun _ hd htag hci => kind_defn hd hci htag) kDefn_lt
-    (ConLecheX86.F2.Prove.Env.InstallW.env_install_defn_meets hk hcv)
 
 end ConLecheX86.F2.Prove.Env.InstallV

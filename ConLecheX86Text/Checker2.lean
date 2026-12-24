@@ -6,9 +6,8 @@ public import AsmRead
 
 namespace ConLecheX86.Text
 
-asm_text_open Checker2 from "../text/Checker2/MANIFEST"
-  sha256 "b63836abc32cd847a6252e74c6cfd6443d44477d9bb5af34a6a40cd0fe6f06eb"
+asm_text Checker2 from "../text/Checker2/MANIFEST"
+  sha256 "f580dad76ade7e9b45151e0d28a5bdb260c931ebaca37293c3da285c8f7b9966"
   allowed "../tools/asmread/allowed-instructions.tsv"
-  outside ["kr_fresh"]
 
 end ConLecheX86.Text

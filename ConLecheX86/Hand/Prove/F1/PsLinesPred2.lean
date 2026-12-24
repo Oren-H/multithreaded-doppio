@@ -14,22 +14,6 @@ open ConLecheX86.Hand.Prove.F1.PsLinesPredict (digitsN HitN)
 def win8 (pre : List UInt8) (n v : Nat) : List UInt8 :=
   (pre ++ digitsN n v).drop (pre.length + n - 8)
 
-def Pred2V (img : BitVec 64) (val : BitVec 32) (fb : BitVec 8) (off : BitVec 64) : Prop :=
-  ∃ (v n : Nat) (pre : List UInt8), 3 ≤ n ∧ n ≤ 9 ∧ n ≠ 8 ∧ 10 ^ (n - 1) ≤ v ∧ v < 10 ^ n ∧ pre.length = 8 - n ∧
-    val = BitVec.ofNat 32 v ∧ off = BitVec.ofNat 64 n - 8#64 ∧ fb = ((digitsN n v).headD 0).toBitVec ∧
-    img = X86WP.bswap64 (wordOfBytes .W64 ((win8 pre n v).map UInt8.toBitVec))
-
-/-- The second prediction: none (`img = 0`, `off = 0` and `fb` not `0`, which no field matches) or a valid one. -/
-def Pred2 (img : BitVec 64) (val : BitVec 32) (fb : BitVec 8) (off : BitVec 64) : Prop :=
-  (img = 0#64 ∧ off = 0#64 ∧ fb ≠ 0#8) ∨ Pred2V img val fb off
-
-/-- The three locals at `r` (the stack pointer in the line loop): the cells and the invariant. -/
-def P2Cells (r : BitVec 64) : SepProp :=
-  sepExists fun img : BitVec 64 => sepExists fun val : BitVec 32 => sepExists fun fb : BitVec 8 =>
-    sepExists fun off : BitVec 64 =>
-      ⌜Pred2 img val fb off⌝ ∗ (r ↦₆₄ img) ∗ ((r + 8#64) ↦₃₂ val) ∗ ((r + 12#64) ↦₈ fb) ∗
-        memRegion (r + 13#64) 3 ∗ ((r + 16#64) ↦₆₄ off)
-
 /-! ## Bytes, words and digits -/
 
 /-- The bit vectors of the bytes `bytesU L` are `L`. -/

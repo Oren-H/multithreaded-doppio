@@ -1,7 +1,4 @@
 import ConLecheX86.Prove.F11.G4T.ASpec
-import Kraken.X64.Parser
-import X86WP.Core
-import ConLecheX86Text.F11G4T1
 import ConLecheX86.Prove.F11.G4Callees
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F9.Words32RO

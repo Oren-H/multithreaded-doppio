@@ -12,7 +12,7 @@ namespace ConLecheX86.F2.Prove.Head
 /-- The walk that sets the resolution bits changes no node. -/
 theorem resMarkH_ext {st : Store} {V : EnvV} {ln : Bool} {ls : Bool × Bool} {k : Handle} {p : Bool × Store} (h : resMarkH st V ln ls k = some p) : st.Ext p.2 := by
   unfold resMarkH at h
-  split at h <;> obtain ⟨q, -, rfl⟩ := Option.map_eq_some_iff.1 h <;> exact ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+  split at h <;> obtain ⟨q, -, rfl⟩ := Option.map_eq_some_iff.1 h <;> exact ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
 
 /-- **A put into a kept table only lets the store grow.** -/
 theorem putExtF2 (L : Lim2) (P : WmP) : PutExtF2 L P := by
@@ -59,7 +59,11 @@ theorem fnsOK_of {P : WmP} {lr : Handle → Handle → Array Handle → RM Handl
     (iotaRec : ∀ {d : Nat} {c us : Handle} {ci : CInfoH} {xs : List Handle} {σ : RState} {v : Option Handle} {σ' : RState}, P.C.iotaRec d c us ci xs σ = .ok (v, σ') →
       σ.store.WF → σ.store.Ext σ'.store)
     (core : ∀ {cheap : Bool} {d : Nat} {e : Handle} {σ : RState} {v : Handle} {σ' : RState}, P.k.whnfCore cheap d e σ = .ok (v, σ') →
-      σ.store.WF → σ.store.Ext σ'.store) : FnsOK P where
+      σ.store.WF → σ.store.Ext σ'.store)
+    (head : ∀ {p : Handle} {d k : Nat} {σ : RState} {v : Option Handle} {σ' : RState}, P.C.head p d k σ = .ok (v, σ') → σ.store.WF → σ.store.Ext σ'.store ∧ σ'.store.WF)
+    (apps : ∀ {f : Handle} {xs : List Handle} {σ : RState} {v : Handle} {σ' : RState}, P.C.apps f xs σ = .ok (v, σ') → σ.store.WF → σ.store.Ext σ'.store ∧ σ'.store.WF)
+    (keepHead : ∀ {p q : Handle} {σ : RState} {v : Unit} {σ' : RState}, P.C.keepHead p q σ = .ok (v, σ') → σ.store.WF → σ.store.Ext σ'.store ∧ σ'.store.WF) :
+    FnsOK P where
   force := fun {A i σ v σ'} hr => by
     rw [hforce] at hr
     exact fun hwf hw h => force_lawF2 hlr hr hwf hw h
@@ -73,5 +77,8 @@ theorem fnsOK_of {P : WmP} {lr : Handle → Handle → Array Handle → RM Handl
   iota := iota
   iotaRec := iotaRec
   core := core
+  head := head
+  apps := apps
+  keepHead := keepHead
 
 end ConLecheX86.F2.Prove.Head

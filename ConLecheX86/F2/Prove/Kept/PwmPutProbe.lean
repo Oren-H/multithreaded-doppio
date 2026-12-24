@@ -58,14 +58,15 @@ structure PwmOK (t : SideImg) : Prop where
   side : SideOK t
   lg : t.lg = 21
   limit : t.limit = 2 ^ 20
+  sh : t.ord = false
 
 /-! ## Word lemmas of the immediates -/
 
 /-- The home slot's byte offset, `((h * HC) >> 40) & -8`, at capacity `2 ^ 21`. -/
-theorem rcx0 (t : SideImg) {r : BitVec 64} {h : Nat} (hr : r.toNat = h) (hlg : t.lg = 21) :
+theorem rcx0 (t : SideImg) {r : BitVec 64} {h : Nat} (hsh : t.ord = false) (hr : r.toNat = h) (hlg : t.lg = 21) :
     (((11400714819323198485#64 * r) >>> 40) &&& 18446744073709551608#64).toNat =
-      8 * (SX t).walk ((SX t).home h) 0 := by
-  have e := XGet.XB.rax0 (SX t) hr (by show 1 ≤ t.lg; omega) (by show t.lg ≤ 31; omega)
+      8 * (SX t).place h 0 := by
+  have e := XGet.XB.rax0 (SX t) hsh hr (by show 1 ≤ t.lg; omega) (by show t.lg ≤ 31; omega)
   rw [XGet.XB.shamt61 (by show t.lg ≤ 31; omega)] at e
   have e40 : 61 - (SX t).lg = 40 := by show 61 - t.lg = 40; omega
   rw [e40] at e
@@ -104,13 +105,13 @@ def pcuts (s0 : MachineData) (m : SideImg) (h v : Nat) (F : SepProp) (ra : Int64
   lab | .probe _ => "pwm_put__probe"
   pre
     | .probe d => fun s => PRegs s0 h v s ∧ s.regs.r8.toBitVec = m.base ∧
-        s.regs.rcx.toBitVec.toNat = 8 * (SX m).walk ((SX m).home h) d ∧ d < (SX m).n ∧
-        (SX m).stopAux h ((SX m).n - d) d = (SX m).stop h ∧
-        (∀ e, e < d → (SX m).slot ((SX m).walk ((SX m).home h) e) ≠ 0#64)
+        s.regs.rcx.toBitVec.toNat = 8 * (SX m).place h d ∧ d < (SX m).len ∧
+        (SX m).stopAux h ((SX m).len - d) d = (SX m).stop h ∧
+        (∀ e, e < d → (SX m).slot ((SX m).place h e) ≠ 0#64)
   mem
     | _ => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (PwmCells s.regs.r14.toBitVec m ∗ F))
   meas
-    | .probe d => fun _ => (SX m).n - d
+    | .probe d => fun _ => (SX m).len - d
 
 omit [XHost] in
 theorem done_of {s0 s st : MachineData} {ra : Int64} {m' : SideImg} {F : SepProp}
@@ -138,30 +139,30 @@ theorem r_probe {k : Nat} (hk : XInfixAt pcode k) (s0 : MachineData) {T : SideIm
   simp only [PwmCells]
   rw [← hr8]
   rw [← hr8] at hM
-  have hwl' : (SX T).walk ((SX T).home h) d < (SX T).n := XGet.XL.walk_lt _ _ _
+  have hwl' : (SX T).place h d < (SX T).n := XImg.place_lt _ _ _
   have hlen : T.slots.length = (SX T).n := hok.side.len
-  have hwl : (SX T).walk ((SX T).home h) d < T.slots.length := by rw [hlen]; exact hwl'
-  have hi : s.regs.rcx.toBitVec.toNat / 8 = (SX T).walk ((SX T).home h) d := by omega
+  have hwl : (SX T).place h d < T.slots.length := by rw [hlen]; exact hwl'
+  have hi : s.regs.rcx.toBitVec.toNat / 8 = (SX T).place h d := by omega
   have hmw : s.regs.r8.toBitVec.toNat + 8 * T.slots.length < 2 ^ 64 := by rw [hr8]; exact hok.side.wrap
-  have hnd : (SX T).n - d = ((SX T).n - (d + 1)) + 1 := by omega
-  have hsl : T.slots.getD (s.regs.rcx.toBitVec.toNat / 8) 0#64 = (SX T).slot ((SX T).walk ((SX T).home h) d) := by
+  have hnd : (SX T).len - d = ((SX T).len - (d + 1)) + 1 := by omega
+  have hsl : T.slots.getD (s.regs.rcx.toBitVec.toNat / 8) 0#64 = (SX T).slot ((SX T).place h d) := by
     rw [hi]; rfl
   xrun hk
   ·
     have hnz := XGet.XB.ne_of_beq0 (by assumption)
     have hne := XGet.XB.lo32_of_ne hdi hh (by assumption)
     rw [hsl] at hnz hne
-    have hd1 : d + 1 < (SX T).n := by
+    have hd1 : d + 1 < (SX T).len := by
       refine Nat.lt_of_not_le fun hc => ?_
-      obtain ⟨de, hde, hz⟩ := SP.exists_empty hok.side ((SX T).home h)
+      obtain ⟨de, hde, hz⟩ := SP.exists_empty hok.side h
       rcases Nat.lt_or_ge de d with h' | h'
       · exact hprev de h' hz
       · have : de = d := by omega
         subst this; exact hnz hz
     xcut (.probe (d + 1))
     · refine ⟨⟨hsp, hsaved, hdf, hkept, hax, hdi, hsi, hS, hrs⟩, hr8, ?_, hd1, ?_, ?_⟩
-      · show ((s.regs.rcx.toBitVec + 8#64) &&& 16777208#64).toNat = 8 * (SX T).walk ((SX T).home h) (d + 1)
-        rw [wrap8i T hrcx hwl' hok.lg, XGet.XL.walk_succ]
+      · show ((s.regs.rcx.toBitVec + 8#64) &&& 16777208#64).toNat = 8 * (SX T).place h (d + 1)
+        rw [wrap8i T hrcx hwl' hok.lg, XImg.place_succ (SX T) hok.sh]
       · rw [← hstop, hnd, ConLecheX86.Prove.Kept.XPut.PL.stopAux_next (SX T) hnz hne]
       · intro e he
         rcases Nat.lt_or_ge e d with h' | h'
@@ -171,11 +172,11 @@ theorem r_probe {k : Nat} (hk : XInfixAt pcode k) (s0 : MachineData) {T : SideIm
     · simp only [PwmCells]
       rw [hr8] at hm
       xsep hm
-    · show (SX T).n - (d + 1) < (SX T).n - d
+    · show (SX T).len - (d + 1) < (SX T).len - d
       omega
   ·
-    have hz : (SX T).slot ((SX T).walk ((SX T).home h) d) = 0#64 := by rw [← hsl]; assumption
-    have hstop' : (SX T).stop h = (SX T).walk ((SX T).home h) d := by
+    have hz : (SX T).slot ((SX T).place h d) = 0#64 := by rw [← hsl]; assumption
+    have hstop' : (SX T).stop h = (SX T).place h d := by
       rw [← hstop, hnd, ConLecheX86.Prove.Kept.XPut.PL.stopAux_empty (SX T) hz]
     have hc : (BitVec.ofNat 64 T.count).ult 1048576#64 = false := by assumption
     have hlt : T.limit < 2 ^ 64 := by rw [hok.limit]; decide
@@ -190,8 +191,8 @@ theorem r_probe {k : Nat} (hk : XInfixAt pcode k) (s0 : MachineData) {T : SideIm
     rw [hr8] at hm
     simp only [PwmCells]; xsep hm
   ·
-    have hz : (SX T).slot ((SX T).walk ((SX T).home h) d) = 0#64 := by rw [← hsl]; assumption
-    have hstop' : (SX T).stop h = (SX T).walk ((SX T).home h) d := by
+    have hz : (SX T).slot ((SX T).place h d) = 0#64 := by rw [← hsl]; assumption
+    have hstop' : (SX T).stop h = (SX T).place h d := by
       rw [← hstop, hnd, ConLecheX86.Prove.Kept.XPut.PL.stopAux_empty (SX T) hz]
     have hc : (BitVec.ofNat 64 T.count).ult 1048576#64 = true := by assumption
     have hlt : T.limit < 2 ^ 64 := by rw [hok.limit]; decide
@@ -209,7 +210,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt pcode k) (s0 : MachineData) {T : SideIm
     have hnz := XGet.XB.ne_of_beq0 (by assumption)
     have hl := XGet.XB.lo32_of_eq hdi hh (by assumption)
     rw [hsl] at hnz hl
-    have hstop' : (SX T).stop h = (SX T).walk ((SX T).home h) d := by
+    have hstop' : (SX T).stop h = (SX T).place h d := by
       rw [← hstop, hnd, ConLecheX86.Prove.Kept.XPut.PL.stopAux_hit (SX T) hnz hl]
     have heq := SP.sidePut_hit T (v := v) (by rw [hstop']; exact hnz)
     xend
@@ -228,13 +229,13 @@ theorem probe_runs {k : Nat} (hk : XInfixAt pcode k) {s : MachineData} {m : Data
     (hok : PwmOK T) (hdi : s.regs.rdi.toBitVec.toNat = h) (hh : h < 2 ^ 32)
     (hsi : s.regs.rsi.toBitVec.toNat % 2 ^ 32 = v)
     (hS : WrOK s.regs.r14.toBitVec 4096) (hM : WrOK T.base (8 * T.slots.length)) (hrs : RdOK s.regs.rsp.toBitVec 8)
-    (hr8 : s.regs.r8.toBitVec = T.base) (hrcx : s.regs.rcx.toBitVec.toNat = 8 * (SX T).walk ((SX T).home h) 0)
+    (hr8 : s.regs.r8.toBitVec = T.base) (hrcx : s.regs.rcx.toBitVec.toNat = 8 * (SX T).place h 0)
     (hm : m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (PwmCells s.regs.r14.toBitVec T ∗ F)) :
     Runs (Kraken.Labels.label! "pwm_put__probe") { s with dmem := m } (Done s ra (sidePut T h v) F) :=
   (pcuts s T h v F ra).runs_label
     (fun | .probe d => r_probe hk s F ra hok hh hM d)
     (.probe 0) rfl
     ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, ⟨rfl, rfl, rfl, rfl⟩, rfl, hdi, hsi, hS, hrs⟩, hr8, hrcx,
-      Nat.two_pow_pos _, by rw [Nat.sub_zero]; rfl, fun e he => absurd he (Nat.not_lt_zero e)⟩ hm
+      Nat.lt_of_lt_of_le (by decide) (Nat.le_add_right 1040 _), by rw [Nat.sub_zero]; rfl, fun e he => absurd he (Nat.not_lt_zero e)⟩ hm
 
 end ConLecheX86.F2.Prove.Kept.PwmPut

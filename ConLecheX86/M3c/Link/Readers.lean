@@ -25,7 +25,7 @@ theorem rd_bind_view {β : Type} {e : H} {X : NodeE} {f : NodeE → RM β} {Q : 
 /-- The view of a decoding handle, by the shape of its decode. -/
 macro "rd_inv" he:ident hX:ident : tactic => `(tactic| first
   | have $hX := decodeE_bvar_inv $he
-  | obtain ⟨_, $hX:ident, _, _⟩ := decodeE_fvar_inv $he
+  | obtain ⟨_, _, -, $hX:ident, _, _⟩ := decodeE_fvar_inv $he
   | obtain ⟨_, $hX:ident, _, _⟩ := decodeE_sort_inv $he
   | obtain ⟨_, _, $hX:ident, _, _, _, _⟩ := decodeE_const_inv $he
   | obtain ⟨_, _, $hX:ident, _, _, _, _⟩ := decodeE_app_inv $he
@@ -138,7 +138,7 @@ theorem rd_shape {st : Store} {h : H} {X : NodeE} {E : Expr} (hX : st.viewE? h =
     (hd : st.decodeE h = some E) :
     match X with
     | .bvar i => E = .bvar i
-    | .fvar idx ty => ∃ T, st.decodeE ty = some T ∧ E = .fvar idx T
+    | .fvar idx ty => ∃ T, st.decodeE ty = some T ∧ E = .fvar (Store.numIn st.ctx h idx) T
     | .sort u => ∃ U, st.decodeL u = some U ∧ E = .sort U
     | .const n us => ∃ N US, st.decodeN n = some N ∧ st.decodeLs us = some US ∧ E = .const N US
     | .app f a => ∃ F A, st.decodeE f = some F ∧ st.decodeE a = some A ∧ E = .app F A
@@ -152,7 +152,7 @@ theorem rd_shape {st : Store} {h : H} {X : NodeE} {E : Expr} (hX : st.viewE? h =
   cases E with
   | bvar i => have hY := decodeE_bvar_inv hd; rw [hY] at hX; cases hX; rfl
   | fvar idx T =>
-    obtain ⟨_, hY, -, h1⟩ := decodeE_fvar_inv hd; rw [hY] at hX; cases hX; exact ⟨_, h1, rfl⟩
+    obtain ⟨_, _, rfl, hY, -, h1⟩ := decodeE_fvar_inv hd; rw [hY] at hX; cases hX; exact ⟨_, h1, rfl⟩
   | sort U =>
     obtain ⟨_, hY, -, h1⟩ := decodeE_sort_inv hd; rw [hY] at hX; cases hX; exact ⟨_, h1, rfl⟩
   | const N US =>

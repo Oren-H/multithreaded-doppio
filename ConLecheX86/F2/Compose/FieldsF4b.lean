@@ -1,8 +1,9 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Lvl.SimpFn
 import ConLecheX86.F2.Prove.Lvl.EquivTop
+import ConLecheX86.F2.Prove.Lvl.EquivTopText
 
 open Kraken.X64
 
@@ -22,9 +23,11 @@ structure AllF4b (code ro : Program) (V : Views) : Prop where
     (ConLecheX86.F2.Prove.Store.mkLIMaxVC T).Meets 0 (Kraken.Labels.label! "st_mk_limax") →
     ConLecheX86.F2.Prove.Lvl.LvlC.LKeep T →
     (ConLecheX86.F2.Prove.Lvl.LvlC.simpC T).Meets 0 (Kraken.Labels.label! "lvl_simplify")
-  /-- `lvl_equiv`, relative to `leqv_get`, `leqv_put`, `lvl_simplify` and `lvl_leq_core`. -/
-  lvl_equiv : ∀ [XHost] [HostOf code ro] {T : Tables2} {k : Nat},
-    XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv k →
+  /-- `lvl_equiv`, relative to `leqv_get`, `leqv_put`, `lvl_simplify` and `lvl_leq_core`; the piece `leqText` gives the
+  comparisons by a normal form. -/
+  lvl_equiv : ∀ [XHost] [HostOf code ro] {T : Tables2} {kl k : Nat},
+    XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText kl →
+    XInfixAt ConLecheX86.Text.Version26.fn.lvl_equiv k →
     leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get") →
     leqvPutC.Meets 0 (Kraken.Labels.label! "leqv_put") →
     (ConLecheX86.F2.Prove.Lvl.LvlC.simpC T).Meets 0 (Kraken.Labels.label! "lvl_simplify") →
@@ -34,7 +37,8 @@ structure AllF4b (code ro : Program) (V : Views) : Prop where
 theorem allF4b (code ro : Program) (V : Views) : AllF4b code ro V where
   lvl_simplify := fun hk hsucc hmax himax hkeep =>
     ConLecheX86.F2.Prove.Lvl.Simp.lvl_simplify_meets hk hsucc hmax himax hkeep
-  lvl_equiv := fun hk hget hput hsimp hcore =>
-    ConLecheX86.F2.Prove.Lvl.Equiv.lvl_equiv_meets hk hget hput hsimp hcore
+  lvl_equiv := fun hkl hk hget hput hsimp hcore =>
+    ConLecheX86.F2.Prove.Lvl.Equiv.lvl_equiv_meets hk hget hput (ConLecheX86.F2.Prove.Lvl.Leq.simpR_of_leqText hkl hsimp)
+      (ConLecheX86.F2.Prove.Lvl.Leq.form_of_leqText hkl) hcore
 
 end ConLecheX86.F2.Compose

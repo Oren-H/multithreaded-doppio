@@ -33,21 +33,6 @@ theorem keep_last3 (φ : Prop) (A B C : SepProp) : ⌜φ⌝ ∗ (A ∗ (B ∗ C)
 theorem keep_last4 (φ : Prop) (A B C D : SepProp) :
     ⌜φ⌝ ∗ (A ∗ (B ∗ (C ∗ D))) ⊢ (⌜φ⌝ ∗ (C ∗ D)) ∗ anyHeap := keep_last3 φ A B (C ∗ D)
 
-/-- `nat_mul` with both inputs owned by the caller (distinct buffers). -/
-def natMulOwnC : Contract MulArgs :=
-  lendC natMulC (fun x _ => (x.pa ↦₆₄* x.a) ∗ (x.pb ↦₆₄* x.b)) (fun x _ => x.po ↦₆₄* x.o)
-    (fun x _ s => ∃∗ o' : List (BitVec 64), ⌜MulResult x s.regs.rax.toBitVec o'⌝ ∗ (x.po ↦₆₄* o'))
-
-theorem natMulOwn_meets {d : Nat} {e : Int64} (h : natMulC.Meets d e) : natMulOwnC.Meets d e := by
-  refine meets_lend h _ (fun x _ => (x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b)) _ _
-    (fun x _ => Lends.sepConj (Lends.pointsToWords64 _ _) (Lends.pointsToWords64 _ _))
-    (fun x _ => by simp only [natMulC]; rw [SepProp.sepConj_assoc]; exact SepProp.entails_refl _)
-    (fun x _ s => ?_) (fun x _ s => SepProp.NoRO.sepExists fun _ =>
-      SepProp.NoRO.sepConj (SepProp.NoRO.pure _) (SepProp.NoRO.pointsToWords64 _ _))
-  simp only [natMulC]
-  refine Lend.post_sepExists fun o' => ?_
-  exact keep_last3 _ _ _ _
-
 /-- `nat_divmod` with both inputs owned by the caller (distinct buffers); the two out buffers' words as one pair. -/
 def natDivOwnC : Contract DivArgs :=
   lendC natDivC (fun x _ => (x.pa ↦₆₄* x.a) ∗ (x.pb ↦₆₄* x.b)) (fun x _ => (x.pq ↦₆₄* x.q) ∗ (x.pr ↦₆₄* x.r))
@@ -76,45 +61,6 @@ structure SqArgs where
 
 /-- The `nat_mul` ghost of a squaring. -/
 def SqArgs.mul (y : SqArgs) : MulArgs := ⟨y.pa, y.pa, y.po, y.a, y.a, y.o⟩
-
-/-- `nat_mul` reading one owned buffer twice. -/
-def natMulSqC : Contract SqArgs where
-  pre y _ := (y.pa ↦₆₄* y.a) ∗ (y.po ↦₆₄* y.o)
-  args y t := natMulC.args y.mul t
-  post y _ s := (y.pa ↦₆₄* y.a) ∗ ∃∗ o' : List (BitVec 64), ⌜MulResult y.mul s.regs.rax.toBitVec o'⌝ ∗ (y.po ↦₆₄* o')
-  acc y t := natMulC.acc y.mul t
-
-/-- `nat_mul` with one owned input read as both operands (the caller's ghost says so). -/
-def natMulDupC : Contract MulArgs :=
-  lendC natMulC (fun x _ => ⌜x.pb = x.pa ∧ x.b = x.a⌝ ∗ (x.pa ↦₆₄* x.a)) (fun x _ => x.po ↦₆₄* x.o)
-    (fun x _ s => ∃∗ o' : List (BitVec 64), ⌜MulResult x s.regs.rax.toBitVec o'⌝ ∗ (x.po ↦₆₄* o'))
-
-theorem natMulDup_meets {d : Nat} {e : Int64} (h : natMulC.Meets d e) : natMulDupC.Meets d e := by
-  refine meets_lend h _ (fun x _ => ⌜x.pb = x.pa ∧ x.b = x.a⌝ ∗ ((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pa ↦₆₄ᵣ* x.a))) _ _
-    (fun x _ => Lends.sepConj (Lends.pure _)
-      (Lends.mono (Lends.pointsToWords64 _ _) (Lend.dup (ROPlain.pointsToWords64RO _ _))))
-    (fun x _ => ?_) (fun x _ s => ?_) (fun x _ s => SepProp.NoRO.sepExists fun _ =>
-      SepProp.NoRO.sepConj (SepProp.NoRO.pure _) (SepProp.NoRO.pointsToWords64 _ _))
-  · simp only [natMulC]
-    rw [SepProp.sepConj_assoc]
-    refine SepProp.pure_elim fun ⟨h1, h2⟩ => ?_
-    rw [h1, h2, SepProp.sepConj_assoc]
-    exact SepProp.entails_refl _
-  · simp only [natMulC]
-    refine Lend.post_sepExists fun o' => ?_
-    exact keep_last3 _ _ _ _
-
-theorem natMulSq_meets {d : Nat} {e : Int64} (h : natMulC.Meets d e) : natMulSqC.Meets d e := by
-  refine Contract.Meets.refine (natMulDup_meets h) fun y t m R hargs hacc _ => ⟨y.mul, SepProp.emp, ?_, hargs, hacc, ?_, fun _ _ => trivial,
-    fun _ _ h => h⟩
-  · simp only [natMulSqC, natMulDupC, lendC, SqArgs.mul]
-    rw [SepProp.sepConj_emp]
-    exact SepProp.sepConj_mono_left (SepProp.pure_intro (by simp))
-  · intro s
-    simp only [natMulSqC, natMulDupC, lendC, SqArgs.mul]
-    rw [SepProp.sepConj_emp]
-    refine SepProp.sepConj_mono_left ?_
-    exact SepProp.pure_elim fun _ => SepProp.entails_refl _
 
 /-! ## What a limb helper hands back, and its give-ups -/
 

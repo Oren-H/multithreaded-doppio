@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Closed.FieldSortsC3M
 import ConLecheX86.F2.Compose.Closed.F4Levels
 import ConLecheX86.F2.Compose.Closed.lvl_leq
@@ -24,7 +24,7 @@ open ConLecheX86.Model (Lim2)
 namespace ConLecheX86.F2.Compose.Closed.FieldSortsC3MPaid
 
 theorem fieldSortsG_c3M :
-    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) (_V : Views)
+    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro] (M : LMap) (_V : Views)
       {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
       (_hTV : T.V = ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L) (c nd : Nat) (_hnd : 80 + c ≤ nd) (_h48 : 48 ≤ c)
       (_hin : (ConLecheX86.F2.Prove.F7.inferC T.V T.K ConLecheX86.Model.knotFuel).Meets 0

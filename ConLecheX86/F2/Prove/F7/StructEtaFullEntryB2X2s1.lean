@@ -47,7 +47,7 @@ theorem r_entry_x2s1 : r_entry_X2_1 := by
       hEA hre hER4 s6 tbl hft pT cT hrcx hrax6 hnameT hp0 hpt htab oT' hrdx6' heg hetl ho6T' hrdx6 hcrT hkindT hc5
       ho6T cvT capsF2 hcrT' hfT hbit hrdxN htw hraxN6 iD iA iA1 iA4 mA4 iD12 mD12 hctor hnpT hnfT targs hta htlen lus'
       hvlus' hwus' hus'32 hlus'33 hus'2 hlsn hltT hlcC _
-  w121_xrun hk budget 1000000
+  xstep 13
   ·
     rename_i h0
     exfalso

@@ -1,16 +1,15 @@
 import ConLecheX86.FlushCone.Cap16.PartEnvGate
+import ConLecheX86.F2.FlushCone.Cap16.PartEnvGate
 import ConLecheX86.FlushCone.Cap16.TopIndStep
+import ConLecheX86.F2.FlushCone.Cap16.TopIndStep
 import ConLecheX86.FlushCone.Cap16.TopListRen
+import ConLecheX86.F2.FlushCone.Cap16.TopListRen
 import ConLecheX86.FlushCone.Cap16.RecFrame
 import ConLecheX86.FlushCone.Cap16.PromoteRun
-import ConLecheX86.FlushCone.Cap16.ListFrame
-import ConLecheX86.FlushCone.Cap16.TopIndOwn
-import ConLecheX86.FlushCone.Cap16.PromoteLeafHelp
-import ConLecheX86.F2.FlushCone.Cap16.PartEnvGate
-import ConLecheX86.F2.FlushCone.Cap16.TopIndStep
-import ConLecheX86.F2.FlushCone.Cap16.TopListRen
 import ConLecheX86.F2.FlushCone.Cap16.PromoteRun
+import ConLecheX86.FlushCone.Cap16.ListFrame
 import ConLecheX86.F2.FlushCone.Cap16.TopIndOwn
+import ConLecheX86.FlushCone.Cap16.PromoteLeafHelp
 import ConLecheX86.F2.FlushCone.Cap16.PromoteLeafHelp
 import ConLecheX86.F2.Flush.PromoteStmt
 import ConLecheX86.F2.Store.Views2
@@ -209,6 +208,8 @@ theorem allStep_checkpoint (V : Tables2) : AllStep V := by
       tapp := hgrow.tabs.1.trans hinv.tapp
       tlam := hgrow.tabs.2.2.1.trans hinv.tlam
       tpi := hgrow.tabs.2.2.2.2.1.trans hinv.tpi
+      floor := hgrow.keep.1.trans hinv.floor
+      older := hgrow.keep.2.trans hinv.older
       tapp_lg := hgrow.tabs.2.1.trans hinv.tapp_lg
       tlam_lg := hgrow.tabs.2.2.2.1.trans hinv.tlam_lg
       tpi_lg := hgrow.tabs.2.2.2.2.2.trans hinv.tpi_lg

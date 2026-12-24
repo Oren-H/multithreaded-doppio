@@ -38,7 +38,7 @@ theorem r_letPut (hk : XInfixAt code i) {q₀ : MachineData} (h : Facts L hs K C
   have hWr := hac.1
   have hRd := RdOK.of_wr hWr
   have h15s : s.regs.r15.toBitVec = y.B := by rw [hr.r15]; exact h.run.h15
-  have hwB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15s]; exact RdOK.of_wr h.acc.1.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15s]; exact h.acc.1.2.1
   obtain ⟨hlbr, hlbr16⟩ := nodeLbr hok hv
   have hr16 : rng g < 65536 := hlbr16
   have hp1 : PtrAt s.regs.r10.toBitVec s.regs.rbp.toBitVec (g.s.a - 1) := ⟨h10⟩

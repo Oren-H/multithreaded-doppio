@@ -20,9 +20,6 @@ variable [XHost]
 /-- The two blocks of `cap_promote_kid`. -/
 def code : Program := Code.b_cap_promote_kid ++ Code.b_cap_promote_kid__keep
 
-/-- The same program as the reader's run of the function. -/
-theorem code_eq : code = Code.code_cap_promote_kid := rfl
-
 section
 variable {k : Nat} (hk : XInfixAt code k)
 include hk

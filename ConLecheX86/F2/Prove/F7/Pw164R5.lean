@@ -55,7 +55,7 @@ theorem r_bd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   simp only [handle_eq] at he32 hspan hsi
   have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
   have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by omega
@@ -177,7 +177,7 @@ theorem r_peelK {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   simp only [handle_eq] at he32 hspan hsi
   have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
   have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by omega
@@ -269,7 +269,7 @@ theorem r_peel0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   simp only [handle_eq] at he32 hspan hsi
   have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
   have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by omega
@@ -342,7 +342,7 @@ theorem r_uwDone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   simp only [handle_eq] at he32 hspan hsi
   have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
   have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by omega
@@ -463,7 +463,7 @@ theorem r_res {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   simp only [handle_eq] at he32 hspan hsi
   have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
   have hassoc : Goal (KView.withEnv W) x
@@ -669,7 +669,7 @@ theorem r_resSort {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [← hB']; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB']; exact hacc.1.2.1
   have hsprsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
   have hareas : StackArea x.lo s.regs.rsp.toBitVec := by rw [hsprsp]; exact harea
   have halt : s.regs.rsp.toBitVec.toNat % 16 = 8 := by rw [hsprsp]; exact hal

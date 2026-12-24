@@ -119,9 +119,10 @@ theorem arm_const {src st s1 s2 s3 : Store} {sb h n n' us us' h' : Handle}
 
 theorem arm_fvar {src st s1 s2 : Store} {sb h ty ty' h' : Handle} {idx : Nat}
     (hwf : src.WF) (hn : src.node? h = some (.e (.fvar idx ty))) (hsb : sb ≤ h)
-    (hk : Promoted src st s1 sb ty ty') (hm : s1.mkFVar2 idx ty' = some (h', s2)) :
+    (hc : s1.ctx = src.ctx) (hk : Promoted src st s1 sb ty ty') (hm : s1.mkFVar2 idx ty' = some (h', s2)) :
     Promoted src st s2 sb h h' := by
-  have hold : src.decodeE h = (src.decodeE ty).map (ConLeche.Expr.fvar idx) :=
+  obtain ⟨hlow, hm⟩ := ConLecheX86.Link.mkFVar2_ok hm
+  have hold : src.decodeE h = (src.decodeE ty).map (ConLeche.Expr.fvar (Store.numIn src.ctx h idx)) :=
     decodeE_view_lt (viewE_of_node hn) (hwf.kids_lt hn)
   have hd : (src.decodeE h).isSome = true := hwf.decodes_of_node hn
   rw [hold, Option.isSome_map] at hd
@@ -131,9 +132,9 @@ theorem arm_fvar {src st s1 s2 : Store} {sb h ty ty' h' : Handle} {idx : Nat}
     (by simp only [Store.KidsOK, het1, Option.isSome_some]) hm ?_
   intro hwf2 hX hN
   refine agree_e hn hN ?_
-  have hnew : s2.decodeE h' = (s2.decodeE ty').map (ConLeche.Expr.fvar idx) :=
+  have hnew : s2.decodeE h' = (s2.decodeE ty').map (ConLeche.Expr.fvar (Store.numIn s2.ctx h' idx)) :=
     decodeE_view_lt (viewE_of_node hN) (hwf2.kids_lt hN)
-  rw [hnew, hold, decodeE_ext hX het1, het]
+  rw [hnew, hold, decodeE_ext hX het1, het, hX.ctx, hc, Store.numIn_plain hlow]
 
 theorem arm_bvar {src st s1 : Store} {sb h h' : Handle} {i : Nat}
     (hwf : st.WF2) (hwfS : src.WF) (hn : src.node? h = some (.e (.bvar i))) (hsb : sb ≤ h)

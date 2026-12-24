@@ -63,7 +63,7 @@ namespace Store
 
 /-- The empty store of the second form, capacity `cap` UNITS: top 2 (units 0 and 1 are not a node; the text's
 `ARENA_TOP_INIT 2`). -/
-def empty2 (cap : Nat) : Store := ⟨∅, ∅, 2, cap, ∅, ∅, false, (false, false)⟩
+def empty2 (cap : Nat) : Store := ⟨∅, ∅, 2, cap, ∅, ∅, false, (false, false), []⟩
 
 /-- FIND OR ADD, second form. Found: the existing handle, store unchanged. Absent: the node is placed at
 `placeU top v` (header computed from the children's), `top` becomes `placeU top v + units`. Gives up (`none`) only
@@ -81,7 +81,7 @@ def intern2 (st : Store) (v : Node) : Option (Handle × Store) :=
           res := if st.resOf v then st.res.insert (placeU st.top v) else st.res.erase (placeU st.top v),
           decl := st.decl,
           natRes := st.natRes,
-          strRes := st.strRes })
+          strRes := st.strRes, ctx := st.ctx })
     else none
 
 @[inline] def internE2 (st : Store) (v : NodeE) : Option (Handle × Store) := st.intern2 (.e v)
@@ -93,7 +93,10 @@ def intern2 (st : Store) (v : Node) : Option (Handle × Store) :=
 
 /-! The constructors by name, second form (each is `intern2` of one node; names as M1's with a `2`). -/
 @[inline] def mkBVar2 (st : Store) (i : Nat) := st.internE2 (.bvar i)
-@[inline] def mkFVar2 (st : Store) (idx : Nat) (ty : Handle) := st.internE2 (.fvar idx ty)
+/-- A variable that has a number of its own; from `2 ^ 29` on a number is a name (`numIn`), and there is no answer. -/
+@[inline] def mkFVar2 (st : Store) (idx : Nat) (ty : Handle) := if idx < 2 ^ 29 then st.internE2 (.fvar idx ty) else none
+/-- A variable with any number: a name. -/
+@[inline] def mkFVarN2 (st : Store) (idx : Nat) (ty : Handle) := st.internE2 (.fvar idx ty)
 @[inline] def mkSort2 (st : Store) (u : Handle) := st.internE2 (.sort u)
 @[inline] def mkConst2 (st : Store) (n us : Handle) := st.internE2 (.const n us)
 @[inline] def mkApp2 (st : Store) (f a : Handle) := st.internE2 (.app f a)

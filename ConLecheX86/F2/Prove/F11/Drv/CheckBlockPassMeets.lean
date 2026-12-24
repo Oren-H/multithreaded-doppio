@@ -1,9 +1,3 @@
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR4
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR5
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR6
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR7
-import ConLecheX86.Prove.F11.Drv.CheckBlockPass
-import ConLecheX86.Prove.F11.Drv.CheckBlockPassR10
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPass
@@ -15,6 +9,7 @@ import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPassR7
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPassR8
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPassR9
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPassR10
+import ConLecheX86.Prove.F11.Drv.CheckBlockPassCodeText
 
 open Kraken.X64
 

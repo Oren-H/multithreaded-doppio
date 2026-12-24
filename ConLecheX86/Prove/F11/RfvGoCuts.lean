@@ -1,7 +1,4 @@
 import ConLecheX86.Prove.F11.HoleMStable
-import Kraken.X64.Parser
-import X86WP.Core
-import AsmRead
 import ConLecheX86.Prove.F11.Slot
 import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.Prove.Store.Bits

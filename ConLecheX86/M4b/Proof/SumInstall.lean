@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.StructInstall
 public import ConLeche.Verify.Inductives.DirectInv
 public import ConLeche.Verify.IndFrame
@@ -222,7 +221,7 @@ theorem view_of_decode_sum' {st : Store} {h : Handle} {e : Expr} (hd : st.decode
     ∃ v, st.viewE? h = some v := by
   cases e with
   | bvar i => exact ⟨_, decodeE_bvar_inv hd⟩
-  | fvar i t => obtain ⟨_, hv, -⟩ := decodeE_fvar_inv hd; exact ⟨_, hv⟩
+  | fvar i t => obtain ⟨_, _, -, hv, -⟩ := decodeE_fvar_inv hd; exact ⟨_, hv⟩
   | sort u => obtain ⟨_, hv, -⟩ := decodeE_sort_inv hd; exact ⟨_, hv⟩
   | const n us => obtain ⟨_, _, hv, -⟩ := decodeE_const_inv hd; exact ⟨_, hv⟩
   | app f a => obtain ⟨_, _, hv, -⟩ := decodeE_app_inv hd; exact ⟨_, hv⟩
@@ -238,7 +237,7 @@ theorem view_of_decode_sum' {st : Store} {h : Handle} {e : Expr} (hd : st.decode
 
 theorem decE_fvar_sum' {st : Store} (hwf : st.WF) {h t : Handle} {i : Nat} {e : Expr}
     (hv : st.viewE? h = some (.fvar i t)) (hd : st.decodeE h = some e) :
-    ∃ et, e = .fvar i et ∧ st.decodeE t = some et := by
+    ∃ et, e = .fvar (Store.numIn st.ctx h i) et ∧ st.decodeE t = some et := by
   rw [decodeE_of_view hwf hv] at hd
   dsimp only at hd
   cases ht : st.decodeE t with
@@ -306,7 +305,7 @@ theorem fvarTypeD_run_sum' {s₀ s' : σ} {h r : Handle} {hP : Expr}
     refine ⟨rfl, ?_⟩
     cases hP with
     | fvar i et =>
-      obtain ⟨_, hv', -⟩ := decodeE_fvar_inv hd
+      obtain ⟨_, _, -, hv', -⟩ := decodeE_fvar_inv hd
       rw [hv] at hv'; cases hv'; simp [tagN_sum'] at htg
     | _ => exact hd
 
@@ -441,7 +440,7 @@ theorem intern_run_sum' {v : Node} {s s' : σ} {h : Handle} (hok : StateOK s)
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hx, -⟩ := intern_spec hok.wf hk hi
     have hg := Link.Kept.intern_grows hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hx, fun P env V hk' => ?_⟩, by rw [hst]⟩
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hx.ctx.trans hok.ctx⟩, by rw [hst]; exact hx, fun P env V hk' => ?_⟩, by rw [hst]⟩
     exact (hI (σ := σ)).grow hk' hg hwf'
 
 theorem zeroLevel_run_sum' {s s' : σ} {z : Handle} (hok : StateOK s)
@@ -579,7 +578,7 @@ theorem decE_inv_sum' {st : Store} (hwf : st.WF) {h : Handle} {v : NodeE} {e : E
     (hv : st.viewE? h = some v) (hd : st.decodeE h = some e) :
     match v with
     | .bvar i => e = .bvar i
-    | .fvar i t => ∃ et, e = .fvar i et ∧ st.decodeE t = some et
+    | .fvar i t => ∃ et, e = .fvar (Store.numIn st.ctx h i) et ∧ st.decodeE t = some et
     | .sort u => ∃ lu, e = .sort lu ∧ st.decodeL u = some lu
     | .const n us => ∃ N lus, e = .const N lus ∧ st.decodeN n = some N ∧ st.decodeLs us = some lus
     | .app f a => ∃ ef ea, e = .app ef ea ∧ st.decodeE f = some ef ∧ st.decodeE a = some ea
@@ -947,11 +946,12 @@ theorem argsDec_of_instLVec_sum' {st : Store} {acc : Array Handle} {ws : List Ex
   rw [← Array.toList_reverse, Array.toArray_toList] at ha
   exact ha
 
-theorem PStep.of_grows_sum' {s : σ} {st' : Store} (hwf' : st'.WF)
+theorem PStep.of_grows_sum' {s : σ} {st' : Store} (hok : StateOK s) (hwf' : st'.WF)
     (hg : Link.Kept.Grows (IndCtx.store s) st') : PStep s (IndCtx.setStore s st') := by
   have e := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
+  refine ⟨⟨?_, ?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
   · rw [e]; exact hwf'
+  · rw [e]; exact hg.ext.ctx.trans hok.ctx
   · rw [e]; exact hg.ext
 
 theorem runStoreW_run_sum' {α : Type} {f : Store → Option (α × Store)} {s s' : σ} {a : α}
@@ -981,18 +981,18 @@ theorem instantiateListFastSh_run_sum' {fuel : Nat} {s s' : σ} {e r : Handle} {
   unfold instantiateListFastSh at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_sum' hrun
   obtain ⟨hwf', hg, hr⟩ := instListW_spec' hok.wf he (argsDec_of_instLVec_sum' hacc) hf
-  refine ⟨PStep.of_grows_sum' hwf' hg, ?_⟩
+  refine ⟨PStep.of_grows_sum' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]
   simpa only [List.toList_toArray] using hr
 
 /-- con-ron `internFVarE_run` (at `internE (.fvar k ty)`). -/
 theorem internE_fvar_run_sum' {s s' : σ} {k : Nat} {ty : Handle} {tyP : Expr} {h : Handle}
     (hok : StateOK s) (hty : Store.decodeE (IndCtx.store s) ty = some tyP)
-    (hrun : (internE (.fvar k ty) : AM σ Handle) s = .ok (h, s')) :
+    (hrun : (Ind.internFVarE k ty : AM σ Handle) s = .ok (h, s')) :
     PStep s s' ∧ Store.decodeE (IndCtx.store s') h = some (.fvar k tyP) := by
   obtain ⟨p, hi⟩ := intern_run_sum' (v := .e (.fvar k ty)) hok
-    (by simp only [Store.KidsOK, hty, Option.isSome_some]) hrun
-  exact ⟨p, (mkFVar_spec hok.wf hty hi).2.2⟩
+    (by simp only [Store.KidsOK, hty, Option.isSome_some]) (internFVarE_inv hrun).2
+  exact ⟨p, (mkFVar_spec hok.ctx hok.wf hty ((mkFVar_eq (internFVarE_inv hrun).1).trans hi)).2.2⟩
 
 /-- con-ron `denoteOpen_some`. -/
 theorem denoteOpen_some_sum' {st : Store} {fvs : List Handle} {e : Handle}
@@ -1130,7 +1130,7 @@ theorem infer_crun_sum' {μ : CheckMode} {fuel : Nat} (henv : EnvWF env)
     CoreStep Pf env fe s s' ∧ ∃ w, (IndCtx.store s').decodeE r = some w ∧ Expr.WScoped d w ∧
       (pureOps .verified).inferType env d eP = .ok w := by
   obtain ⟨hk', hx, v, hv, hwv, hF⟩ := (hI (σ := σ)).infer henv hok.kok he hw hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩, hx⟩, v, hv, hwv, hF⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩, hx⟩, v, hv, hwv, hF⟩
 
 theorem ensureSort_crun_sum' {μ : CheckMode} {fuel : Nat} (henv : EnvWF env)
     {s s' : σ} {d : Nat} {e r : Handle} {eP : Expr}
@@ -1140,7 +1140,7 @@ theorem ensureSort_crun_sum' {μ : CheckMode} {fuel : Nat} (henv : EnvWF env)
     CoreStep Pf env fe s s' ∧ ∃ u, (IndCtx.store s').decodeL r = some u ∧
       (pureOps .verified).ensureSort env d eP = .ok u := by
   obtain ⟨hk', hx, v, hv, hF⟩ := (hI (σ := σ)).ensureSort henv hok.kok he hw hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩, hx⟩, v, hv, hF⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩, hx⟩, v, hv, hF⟩
 
 theorem lvlEq_crun_sum' {s s' : σ} {u v : Handle} {uP vP : Level} {r : Option Bool}
     (hok : CheckOK Pf env fe s) (hu : (IndCtx.store s).decodeL u = some uP)
@@ -1148,7 +1148,7 @@ theorem lvlEq_crun_sum' {s s' : σ} {u v : Handle} {uP vP : Level} {r : Option B
     (hrun : (lvlEq? u v : AM σ (Option Bool)) s = .ok (r, s')) :
     CoreStep Pf env fe s s' ∧ r = some (Level.isEquiv uP vP) := by
   obtain ⟨hk', hx, hr⟩ := (hI (σ := σ)).isEquivL hok.kok hu hv hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩, hx⟩, hr⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩, hx⟩, hr⟩
 
 theorem checkConstantVal_crun_sum' {μ : CheckMode} {s s' : σ} {cv : CValH} {c : ConstantVal}
     {aO aR aS : Bool} (henv : EnvWF env)
@@ -1157,7 +1157,7 @@ theorem checkConstantVal_crun_sum' {μ : CheckMode} {s s' : σ} {cv : CValH} {c 
     CoreStep Pf env fe s s' ∧
       ConLeche.checkConstantVal (pureOps .verified) env c aO aR aS = .ok () ∧ resolves env c.type = true := by
   obtain ⟨hk', hx, hr⟩ := (hI (σ := σ)).ccv henv hok.kok hc hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩, hx⟩, hr⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩, hx⟩, hr⟩
 
 end Core
 

@@ -15,7 +15,7 @@ open ConLecheX86.Prove.F1.Lines (enc)
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PsLines
 
-variable {V : Tables2} {W : RestView} [XHost] {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop}
+variable {V : Tables2} {W : RestView} [XHost] {LG : LGT}
 
 /-- Table 1: one block of 64 bytes, then the next, or the next table. -/
 theorem r_wipe1 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
@@ -23,14 +23,14 @@ theorem r_wipe1 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
     (cuts LG room dc x R ra t).Region ((ConLecheX86.F2.Prove.Twin.psLinesCT V (withTab W) room).Outcome (dc + 80) x R ra t)
       (.wipe .nam j p q g rest) := by
   xenter hk
-  obtain ⟨hsp, h14, h15, hdf, hkept, hlm, hok, hacc, hgr, hkp, hidk, hstk, hdc, l1, l2, l3, hax, hj, hlen, hkeys, hcx, hdx⟩ := hpre
+  obtain ⟨hsp, h14, h15, hdf, hkept, hlm, hok, hacc, hgr, hkp, hidk, hstk, hdc, l1, l2, l3, l4, hax, hj, hlen, hkeys, hcx, hdx⟩ := hpre
   have hj : j < 128 := hj
   have hlen : rest.length = 8 * (128 - j) := hlen
   obtain ⟨a0, a1, a2, a3, a4, a5, a6, a7, r', rfl⟩ := eight (r := rest) (by omega)
   simp only [List.length_cons] at hlen
   have hcx : s.regs.rcx.toBitVec = s.regs.r14.toBitVec + BitVec.ofNat 64 (2162688 + 64 * j) := hcx
   have hdx : s.regs.rdx.toBitVec = s.regs.r14.toBitVec + BitVec.ofNat 64 2170880 := hdx
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have w1 : WrOK s.regs.rcx.toBitVec 64 := by rw [hcx]; exact rdTab_wr hwT _ 64 (by omega) (by omega)
   clear hwT
   have hstk0 := hstk
@@ -67,7 +67,7 @@ theorem r_wipe1 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
       WipeRegs room dc x t .lst 0 p q { g with km := Z } g.kl { s' with dmem := m' } := by
     intro s' m' Z hZ e1 e2 e3 e4 e5 e6 e7 e8
     refine ⟨by show _ = s'.regs.rsp.toBitVec + _; rw [e1]; exact hsp, e2.trans h14, e3.trans h15, e4, e5, hlm, hok, hacc, hgr, hkp, hidk, hstk0, hdc,
-      l1, l2, l3, by show s'.regs.rax.toBitVec = _; rw [e6]; exact hax, by decide, hk2, ⟨hk0, hZ, rfl⟩, ?_, ?_⟩
+      l1, l2, l3, l4, by show s'.regs.rax.toBitVec = _; rw [e6]; exact hax, by decide, hk2, ⟨hk0, hZ, rfl⟩, ?_, ?_⟩
     · show s'.regs.rcx.toBitVec = s'.regs.r14.toBitVec + BitVec.ofNat 64 (2359296 + 64 * 0)
       rw [e7, e2, Nat.mul_zero, Nat.add_zero]
     · show s'.regs.rdx.toBitVec = s'.regs.r14.toBitVec + BitVec.ofNat 64 (2359296 + 64 * 128)
@@ -83,7 +83,7 @@ theorem r_wipe1 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
       have : ¬ (s.regs.rcx.toBitVec + 64#64 = s.regs.rdx.toBitVec) := by simpa using hne
       rw [hcmp] at this; omega
     xcut (.wipe .nam (j + 1) p q { g with km := List.replicate (8 * (j + 1)) 0#64 ++ r' } r')
-    · exact ⟨hsp, h14, h15, hdf, hkept, hlm, hok, hacc, hgr, hkp, hidk, hstk0, hdc, l1, l2, l3, hax, hj', by show _ = 8 * (128 - (j + 1)); omega,
+    · exact ⟨hsp, h14, h15, hdf, hkept, hlm, hok, hacc, hgr, hkp, hidk, hstk0, hdc, l1, l2, l3, l4, hax, hj', by show _ = 8 * (128 - (j + 1)); omega,
         ⟨hk0, rfl, hk2⟩, by
           show s.regs.rcx.toBitVec + 64#64 = s.regs.r14.toBitVec + BitVec.ofNat 64 (2162688 + 64 * (j + 1))
           rw [hcx, BitVec.add_assoc, show 2162688 + 64 * (j + 1) = 2162688 + 64 * j + 64 by omega, BitVec.ofNat_add (2162688 + 64 * j)], hdx⟩

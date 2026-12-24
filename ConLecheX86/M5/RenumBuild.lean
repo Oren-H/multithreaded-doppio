@@ -54,6 +54,13 @@ theorem Both.ok_left {ε α β : Type} {R : α → β → Prop} {a : Except ε �
   | error e => exact False.elim h
   | ok y => exact ⟨y, rfl, h⟩
 
+theorem Both.ok_right {ε α β : Type} {R : α → β → Prop} {a : Except ε α} {b : Except ε β} {y : β} (h : Both R a b)
+    (hy : b = .ok y) : ∃ x, a = .ok x ∧ R x y := by
+  subst hy
+  cases a with
+  | error e => exact False.elim h
+  | ok x => exact ⟨x, rfl, h⟩
+
 /-- `mapM` over a list and over its image, with equal values. -/
 theorem Both.mapM_eq {ε α α' β : Type} {f : α → Except ε β} {g : α' → Except ε β} {F : α → α'} :
     ∀ (xs : List α), (∀ x ∈ xs, Both Eq (f x) (g (F x))) → Both Eq (xs.mapM f) ((xs.map F).mapM g)

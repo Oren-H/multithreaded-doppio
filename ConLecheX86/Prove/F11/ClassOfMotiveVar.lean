@@ -3,8 +3,9 @@ import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
 import ConLecheX86.Prove.F9.Words32RO
-import ConLecheX86.Prove.F11.Code.IbClassReadMinor
+import X86WP.Core
 import ConLecheX86.M4b.ClassRead
+import AsmRead
 
 open Kraken.X64
 
@@ -16,7 +17,6 @@ open ConLecheX86.Prove.F9 (pointsToWords32RO words32RO_splitB)
 namespace ConLecheX86.Prove.F11.ClassOfMotiveVar
 
 open ConLecheX86.Model.Ind
-open ConLecheX86.Prove.F11.Code.IbClassReadMinor (code code_eq_text)
 
 /-! ## The contract -/
 

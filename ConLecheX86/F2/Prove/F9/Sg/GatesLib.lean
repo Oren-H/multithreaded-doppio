@@ -9,7 +9,7 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells DeclImg)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells DeclImg)
 open ConLecheX86.Prove.F9.Pin (gH PinsOK)
 open ConLecheX86.Prove.Env (CRecOK CRecAt ckOf ListAt EnvAcc EnvCells FuelCell u32At)
 open ConLecheX86.Model.StrGate
@@ -61,7 +61,7 @@ theorem g_call {α β α' β' : Type} {ι : Type} {C : Cuts ι} {n0 : Nat} {sig0
     (h14t : t.regs.r14.toBitVec = x.S) (h15t : t.regs.r15.toBitVec = x.B)
     (hregs : sig.regs ⟨x.S, x.B, x.d, σ, g, x.lo, a⟩ (callEntry s 0).noMem) (hlo : A.LoOK g x.lo)
     (hneed : x.lo.toNat + (n + (sig.need + 8)) ≤ t.regs.rsp.toBitVec.toNat)
-    (hacc : A.Acc x.S x.B ∧ DeclAcc x.S x.d)
+    (hacc : A.Acc x.S x.B ∧ DeclRd x.S x.d)
     (hret : ∀ (s' : MachineData) (v : β) (σ' : DS A.C) (g' : A.G),
       m ⟨x.S, x.B, x.d, σ, g, x.lo, a⟩ = .ok (v, σ') →
       sig.res v σ' (afterCall s s').noMem → A.Grows σ g σ' g' → A.LoOK g' x.lo →
@@ -100,7 +100,7 @@ theorem g_callP {α β α' β' : Type} {ι : Type} {C : Cuts ι} {n0 : Nat} {sig
     (h14t : t.regs.r14.toBitVec = x.S) (h15t : t.regs.r15.toBitVec = x.B)
     (hregs : sig.regs ⟨x.S, x.B, x.d, σ, g, x.lo, a⟩ (callEntry s 0).noMem) (hlo : A.LoOK g x.lo)
     (hneed : x.lo.toNat + (n + (sig.need + 8)) ≤ t.regs.rsp.toBitVec.toNat)
-    (hacc : A.Acc x.S x.B ∧ DeclAcc x.S x.d) {v : β}
+    (hacc : A.Acc x.S x.B ∧ DeclRd x.S x.d) {v : β}
     (hm : m ⟨x.S, x.B, x.d, σ, g, x.lo, a⟩ = .ok (v, σ))
     (hret : ∀ (s' : MachineData) (g' : A.G), sig.res v σ (afterCall s s').noMem → A.Grows σ g σ g' →
       A.LoOK g' x.lo → A.fv σ g' = A.fv σ g →
@@ -161,7 +161,7 @@ include hP hlo hA hPA hr
 
 /-- A slot of the H area as a load, with what the pinned table says of it. -/
 theorem rd_slot (i c : Nat) (hi : i < 4096) (hc : c = 8192 + 4 * i)
-    (k : ∀ w : BitVec 32, (∃ hs, PinsOK (stOR A σ) hs ∧ hs.getD i 0#32 = w) → (stOR A σ).WF2 →
+    (k : ∀ w : BitVec 32, (∃ hs, PinsOK (stOR A σ) hs ∧ hs.getD i 0#32 = w ∧ (stOR A σ).ctx = []) → (stOR A σ).WF2 →
       RdOK (r + BitVec.ofNat 64 c) 4 → MemRd (Satisfies P) (r + BitVec.ofNat 64 c) .W32 w →
       wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := by
   have h1 : P ⊢ A.V S B σ g ∗ (DeclCells S d ∗ R) :=
@@ -169,7 +169,7 @@ theorem rd_slot (i c : Nat) (hi : i < 4096) (hc : c = 8192 + 4 * i)
   refine ConLecheX86.Prove.F9.PinsC.wpS_held (V := A.V S B σ g) h1 (fun hH => ?_)
   obtain ⟨hs, hp, hacc, hrd⟩ := slots_rd hP hlo hH
   subst hc; subst hr
-  exact k _ ⟨hs, hp, rfl⟩ (wf_of_held hP hlo hH) (hacc hA i 1 (by omega)) (hrd P _ i hi h1)
+  exact k _ ⟨hs, hp, rfl, ctx_of_held hP hlo hH⟩ (wf_of_held hP hlo hH) (hacc hA i 1 (by omega)) (hrd P _ i hi h1)
 
 /-- A name's slot. -/
 theorem rd_slotN (i c : Nat) (hi : i < 4096) (hc : c = 8192 + 4 * i) {N : Name} (hN : gN gH i = some N)
@@ -177,7 +177,7 @@ theorem rd_slotN (i c : Nat) (hi : i < 4096) (hc : c = 8192 + 4 * i) {N : Name} 
       RdOK (r + BitVec.ofNat 64 c) 4 → MemRd (Satisfies P) (r + BitVec.ofNat 64 c) .W32 w →
       wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := by
   refine rd_slot hP hlo hA hPA hr i c hi hc (fun w hw hwf h1 h2 => ?_)
-  obtain ⟨hs, hp, rfl⟩ := hw
+  obtain ⟨hs, hp, rfl, -⟩ := hw
   exact k _ (hp.name hN) (live_of_decN hP hwf (hp.name hN)) h1 h2
 
 /-- A term's slot. -/
@@ -186,8 +186,8 @@ theorem rd_slotE (i c : Nat) (hi : i < 4096) (hc : c = 8192 + 4 * i) {X : Expr} 
       RdOK (r + BitVec.ofNat 64 c) 4 → MemRd (Satisfies P) (r + BitVec.ofNat 64 c) .W32 w →
       wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := by
   refine rd_slot hP hlo hA hPA hr i c hi hc (fun w hw hwf h1 h2 => ?_)
-  obtain ⟨hs, hp, rfl⟩ := hw
-  exact k _ (hp.expr hX) (live_of_dec hP hwf (hp.expr hX)) h1 h2
+  obtain ⟨hs, hp, rfl, hc0⟩ := hw
+  exact k _ (hp.exprC hc0 hX) (live_of_dec hP hwf (hp.exprC hc0 hX)) h1 h2
 
 end Slots
 
@@ -231,7 +231,7 @@ variable {α' β' : Type} {ι : Type} {C : Cuts ι} {n0 : Nat} {sig0 : ASigR A �
   {n : Nat} (hst : GStk x.lo t n sp) (hsp : s.regs.rsp.toBitVec = sp) (hdf : s.df = false)
   (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15)
   (h14t : t.regs.r14.toBitVec = x.S) (h15t : t.regs.r15.toBitVec = x.B) (hlo : A.LoOK g x.lo)
-  (hneed : x.lo.toNat + (n + 264) ≤ t.regs.rsp.toBitVec.toNat) (hacc : A.Acc x.S x.B ∧ DeclAcc x.S x.d)
+  (hneed : x.lo.toNat + (n + 264) ≤ t.regs.rsp.toBitVec.toNat) (hacc : A.Acc x.S x.B ∧ DeclRd x.S x.d)
   {env : Env} (hV : EnvOKV (stOR A σ) (A.fv σ g) env)
 
 /-- What a pure test leaves: its answer `res`, and the same state in a grown layout. -/
@@ -468,7 +468,7 @@ theorem call_rec {α' β' : Type} {ι : Type} {C : Cuts ι} {n0 : Nat} {sig0 : A
     (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15)
     (h14t : t.regs.r14.toBitVec = x.S) (h15t : t.regs.r15.toBitVec = x.B)
     (hdi : s.regs.rdi.toBitVec.toNat = h) (hl : LiveNR A σ h) (hlo : A.LoOK g x.lo)
-    (hneed : x.lo.toNat + (n + 8) ≤ t.regs.rsp.toBitVec.toNat) (hacc : A.Acc x.S x.B ∧ DeclAcc x.S x.d)
+    (hneed : x.lo.toNat + (n + 8) ≤ t.regs.rsp.toBitVec.toNat) (hacc : A.Acc x.S x.B ∧ DeclRd x.S x.d)
     (hret : ∀ (s' : MachineData) (g' : A.G) (VV : SepProp), (VV ⊢ A.V x.S x.B σ g') → A.Grows σ g σ g' →
       A.LoOK g' x.lo → A.fv σ g' = A.fv σ g →
       (match (A.fv σ g).findV (stOR A σ) h with

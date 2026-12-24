@@ -171,7 +171,7 @@ theorem r_pinpad {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   clear hM hB0 hN
   delta Saved Rest Loc3
   simp only [IbList]
-  xrun hk
+  xstep 3
   all_goals first
     | (have := ‹(s.regs.r12.toBitVec &&& 4#64 == 0#64) = false›; refine ?padb)
     | refine ?nopadb

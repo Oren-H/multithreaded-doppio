@@ -180,7 +180,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
         simp only [ConLecheX86.F2.Prove.Store.mkProjVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64,
           Reg64s.set64]
         rw [h14, h15]
-        exact ⟨StoreAcc2.of_geom hE.sacc hG1.grow.len hG1.grow.tabs, hG1.vacc, trivial⟩
+        exact ⟨StoreAcc2.of_geom hE.sacc hG1.grow.len hG1.grow.tabs hG1.grow.keep, hG1.vacc, trivial⟩
       case hstk =>
         show StackAt (dd - 48) (s.regs.rsp.toBitVec - 8)
         exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [ht]; bv_omega)

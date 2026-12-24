@@ -82,27 +82,6 @@ theorem appFnS_self {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? h = so
   rw [Red.appFnS, hv]
   cases v <;> simp_all
 
-/-- A stuck application (its head is its own head normal form, not a λ): no key, the stuck arm. -/
-theorem loop_stuck {f a h : Handle} {hv : NodeE} (hv1 : σ.store.viewE? cur = some (.app f a))
-    (ha : Red.appFnS σ.store cur = some h) (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = true) :
-    whnfCoreLoopH fe e k d c (m + 1) P cur σ =
-      (do
-        match ← whnfStuckH fe e k d h cur with
-        | .done r => finH fe e c P r
-        | .cont e' => whnfCoreLoopH fe e k d c m P e') σ := by
-  rw [whnfCoreLoopH, bind_ok (view_run hv1)]
-  simp only [easyN, Bool.false_eq_true, ↓reduceIte]
-  rw [bind_ok (appFn_run ha), bind_ok (view_run hv2)]
-  simp only [keyN, hs, Bool.not_true, Bool.false_and, Bool.false_eq_true, ↓reduceIte, pure_bind]
-  have hstep : whnfCoreStepH fe e k d c h cur σ = whnfStuckH fe e k d h cur σ := by
-    rw [whnfCoreStepH, bind_ok (view_run hv1)]
-    simp only []
-    rw [bind_ok (isStuckHead_run hv2), hs]
-    rfl
-  refine bind_congr_run hstep ?_
-  intro st
-  cases st <;> simp [storesDone, pushKey, finH]
-
 end Loop
 
 section More
@@ -130,26 +109,6 @@ theorem appArgsArr_run {h : Handle} {L : List Handle} {σ : RState} (hL : Red.ap
 
 theorem fuel_succ : whnfCoreLoopFuel = 4611686018427387903 + 1 := by
   unfold whnfCoreLoopFuel; rfl
-
-/-- The stuck arm, a recursor that fits: ι once, its rest of the spine re-applied. -/
-theorem stuck_iota {h cur cn us : Handle} {cv : CValH} {mI rP : Nat} {isK : Bool} {rules : List RecRuleH}
-    {na : Nat} {args : List Handle} {σ : RState} (hv1 : σ.store.viewE? h = some (.const cn us))
-    (hf : fe.findV σ.store cn = some (.recInfo cv mI rP isK rules)) (hus : σ.store.lsLen? us = some cv.lps.length)
-    (hna : Red.numArgsS σ.store cur 0 = some na) (hle : mI + 1 ≤ na)
-    (hargs : Red.appArgsAccS σ.store cur [] = some args) :
-    whnfStuckH fe e k d h cur σ =
-      (do
-        match ← iotaRecH fe e k d cn us cv mI rP isK rules args.toArray with
-        | some e'' => pure (WhnfStepH.cont (← Red.mkAppRange e'' args.toArray (mI + 1) args.toArray.size))
-        | none => pure (.done cur)) σ := by
-  rw [whnfStuckH, bind_ok (view_run hv1)]
-  simp only []
-  rw [bind_ok findC_run, hf]
-  simp only []
-  rw [bind_ok (lsLen_run hus), bind_ok (numArgs_run hna),
-    ite_eq_left ⟨rfl, hle⟩]
-  rw [bind_ok (appArgsArr_run hargs)]
-  rfl
 
 /-! ### The non-λ spine: the store facts its steps read (interning one application at a time) -/
 

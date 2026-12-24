@@ -1,38 +1,24 @@
 import ConLecheX86Text.Checker5
 import AsmRead
 import ConLecheX86Text.F0Exits
-import ConLecheX86Text.F11Class1
 import ConLecheX86Text.F11Crec1
 import ConLecheX86Text.F11Drv1
 import ConLecheX86Text.F11G0_1
 import ConLecheX86Text.F11G2_1
 import ConLecheX86Text.F11G4T1
 import ConLecheX86Text.F11G4_1
-import ConLecheX86Text.F11Gen1
-import ConLecheX86Text.F11Inst1
 import ConLecheX86Text.F11IotaRead1
 import ConLecheX86Text.F11Nest1
-import ConLecheX86Text.F11Nest2
-import ConLecheX86Text.F11Nroot1
 import ConLecheX86Text.F11Stream1
-import ConLecheX86Text.F11Tbl1
 import ConLecheX86Text.F1Ind
-import ConLecheX86Text.F1Leaf2
 import ConLecheX86Text.F8BMemo1
-import ConLecheX86Text.F8Tower1
 import ConLecheX86Text.F9A2
 import ConLecheX86Text.F9Decl2
 import ConLecheX86Text.F9PinsC1
-import ConLecheX86Text.FrMain2
-import ConLecheX86Text.G6b1
-import ConLecheX86Text.G6b2
-import ConLecheX86Text.G7b1
-import ConLecheX86Text.G7c1
 import ConLecheX86Text.IbFlags1
 import ConLecheX86Text.IbTpd1
 import ConLecheX86Text.InstRev3
 import ConLecheX86Text.Lps
-import ConLecheX86Text.Lvl1
 import ConLecheX86Text.Nat4
 import ConLecheX86Text.Nat6
 import ConLecheX86Text.Node1
@@ -134,19 +120,7 @@ set_option maxRecDepth 1000000 in
 theorem Nat4_nat_shl_c3 : ConLecheX86.Text.Checker5.fn.nat_shl = ConLecheX86.Text.Nat4.fn.nat_shl := rfl
 
 set_option maxRecDepth 1000000 in
-theorem Nat4_nat_shr_c3 : ConLecheX86.Text.Checker5.fn.nat_shr = ConLecheX86.Text.Nat4.fn.nat_shr := rfl
-
-set_option maxRecDepth 1000000 in
 theorem Nat6_nat_mul1add_c3 : ConLecheX86.Text.Checker5.fn.nat_mul1add = ConLecheX86.Text.Nat6.fn.nat_mul1add := rfl
-
-set_option maxRecDepth 1000000 in
-theorem Nat6_nat_or_c3 : ConLecheX86.Text.Checker5.fn.nat_or = ConLecheX86.Text.Nat6.fn.nat_or := rfl
-
-set_option maxRecDepth 1000000 in
-theorem Nat6_nat_sub_c3 : ConLecheX86.Text.Checker5.fn.nat_sub = ConLecheX86.Text.Nat6.fn.nat_sub := rfl
-
-set_option maxRecDepth 1000000 in
-theorem Nat6_nat_xor_c3 : ConLecheX86.Text.Checker5.fn.nat_xor = ConLecheX86.Text.Nat6.fn.nat_xor := rfl
 
 set_option maxRecDepth 1000000 in
 theorem Node1_nat_from_dec_c3 : ConLecheX86.Text.Checker5.fn.nat_from_dec = ConLecheX86.Text.Node1.fn.nat_from_dec := rfl
@@ -156,8 +130,5 @@ theorem Node1_nat_gcd_limbs_c3 : ConLecheX86.Text.Checker5.fn.nat_gcd_limbs = Co
 
 set_option maxRecDepth 1000000 in
 theorem Node1_nat_make_c3 : ConLecheX86.Text.Checker5.fn.nat_make = ConLecheX86.Text.Node1.fn.nat_make := rfl
-
-set_option maxRecDepth 1000000 in
-theorem Node1_nat_pow_limbs_c3 : ConLecheX86.Text.Checker5.fn.nat_pow_limbs = ConLecheX86.Text.Node1.fn.nat_pow_limbs := rfl
 
 end ConLecheX86.Compose.CutTieC3

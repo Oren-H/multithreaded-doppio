@@ -22,20 +22,6 @@ theorem kStateSame_decLH (u : H) : KStateSame (decLH u) := by
   · exact kStateSame_pure _
   · exact kStateSame_throw _
 
-theorem kStateSame_decLsH (us : H) : KStateSame (decLsH us) := by
-  unfold decLsH
-  refine kStateSame_bind kStateSame_get (fun _ => ?_)
-  split
-  · exact kStateSame_pure _
-  · exact kStateSame_throw _
-
-theorem kStateSame_decNsH (ns : List H) : KStateSame (decNsH ns) := by
-  unfold decNsH
-  refine kStateSame_bind kStateSame_get (fun _ => ?_)
-  split
-  · exact kStateSame_pure _
-  · exact kStateSame_throw _
-
 /-! ## The peeling helpers -/
 
 /-- `lamProjH?`: the λ telescope whose body is one bound variable (strong recursion on the handle). -/
@@ -53,12 +39,6 @@ theorem kStateSame_lamProjH : ∀ (h : H) (k : Nat), KStateSame (lamProjH? k h) 
       · exact kStateSame_throw _
     · exact kStateSame_pure _
     · exact kStateSame_pure _
-
-/-- `spineH`: the head and the arguments, both reads. -/
-theorem kStateSame_spineH (e : H) : KStateSame (spineH e) := by
-  unfold spineH
-  refine kStateSame_bind (kStateSame_Red_appFn e) (fun _ => ?_)
-  exact kStateSame_bind (kStateSame_Red_appArgs e) (fun _ => kStateSame_pure _)
 
 /-- `unwrapIdDefsH`: identity-like wrappers unfolded at the head, on its own fuel. -/
 theorem kStateSame_unwrapIdDefsH (fe : EnvV) :

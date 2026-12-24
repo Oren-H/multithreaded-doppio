@@ -1,4 +1,3 @@
-import ConLecheX86.Compose.FrPost.BiStore
 import ConLecheX86.F2.Compose.FrPost.BiStore
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Store.Link2
@@ -22,7 +21,7 @@ noncomputable def wkTopC (cap : Nat) : WK :=
 theorem wkOfH_topC {cap : Nat} (h1 : 2 ≤ cap) (h2 : cap ≤ 2 ^ 32) {rN : BiSt}
     (hrun : runStepsF2 biStrs biSteps ⟨Store.empty2 cap, emptyH, []⟩ = some rN) :
     wkOfH rN.H = some (wkTopC cap) := by
-  obtain ⟨o, ho, -, -⟩ := biStore_biInitT (ConLecheX86.Link.empty2_WF h1 h2) hrun
+  obtain ⟨o, ho, -, -⟩ := biStore_biInitT rfl (ConLecheX86.Link.empty2_WF h1 h2) hrun
   have e : wkTopC cap = o.wk := by
     unfold wkTopC
     rw [ho]
@@ -44,21 +43,21 @@ theorem biStore_pins_runC {cap : Nat} (h1 : 2 ≤ cap) (h2 : cap ≤ 2 ^ 32) {rN
     rN.st.WF ∧ PinsOK rN.st hs ∧ WkOK rN.st (wkTopC cap).names := by
   have hwf0 : (Store.empty2 cap).WF := ConLecheX86.Link.empty2_WF h1 h2
   have hbi : PinsOK rN.st hs :=
-    biStore_pinsOK (r0 := ⟨Store.empty2 cap, emptyH, []⟩) hwf0 (by simp [ConLecheX86.Link.FRel]) hrun hH
-  obtain ⟨o, ho, -, -⟩ := biStore_biInitT hwf0 hrun
-  have hWK := (ConLecheX86.Link.biInitT_specF2 hwf0 ho).2.2.1
+    biStore_pinsOK (r0 := ⟨Store.empty2 cap, emptyH, []⟩) rfl hwf0 (by simp [ConLecheX86.Link.FRel]) hrun hH
+  obtain ⟨o, ho, -, -⟩ := biStore_biInitT rfl hwf0 hrun
+  have hWK := (ConLecheX86.Link.biInitT_specF2 rfl hwf0 ho).2.2.1
   have hwk : WkOK rN.st (wkTopC cap).names := by
     have e : wkTopC cap = o.wk := by
       unfold wkTopC
       rw [ho]
     rw [e]
     exact hWK.names
-  exact ⟨(biStore_run_grows hwf0 hrun).1, hbi, hwk⟩
+  exact ⟨(biStore_run_grows rfl hwf0 hrun).1, hbi, hwk⟩
 
 theorem grows_runC {cap : Nat} (h1 : 2 ≤ cap) (h2 : cap ≤ 2 ^ 32) {rN : BiSt}
     (hrun : runStepsF2 biStrs biSteps ⟨Store.empty2 cap, emptyH, []⟩ = some rN) :
     rN.st.WF ∧ ConLecheX86.Link.Kept.Grows (Store.empty2 cap) rN.st :=
-  biStore_run_grows (ConLecheX86.Link.empty2_WF h1 h2) hrun
+  biStore_run_grows rfl (ConLecheX86.Link.empty2_WF h1 h2) hrun
 
 /-- `hh` at `cap`. -/
 theorem hOKW_runC {cap : Nat} (h1 : 2 ≤ cap) (h2 : cap ≤ 2 ^ 32) {rN : BiSt} {hs : List (BitVec 32)}

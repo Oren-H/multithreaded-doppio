@@ -85,6 +85,40 @@ def ihP (st : Store) (nP : Nat) (mp : List Nat) (d : Nat) (x : Handle) : Option 
         | none => none
         | some f => if d ≤ f then some (f - d, t) else none
 
+/-- **The field's variable of a binder's reading has a number of its own**: where `ihP` compares a number with the
+depth, that number is below `2 ^ 29`. From there on it is a name of an open context, and `classReadMinor` gives up. -/
+def IhLow (st : Store) (nP : Nat) (mp : List Nat) (x : Handle) : Prop :=
+  ∀ p2 tc a f, fvarHeadP st (piResP st (fvarTyP st x)) = some p2 → Ind.classOfMotiveVar nP mp p2 = some tc →
+    lastArgP st (piResP st (fvarTyP st x)) = some a → fvarHeadP st a = some f → f < 2 ^ 29
+
+section IhLow
+
+variable {st : Store} {nP : Nat} {mp : List Nat} {x : Handle}
+
+/-- No variable at the head of the type's result: nothing is compared. -/
+theorem IhLow.of_head (h : fvarHeadP st (piResP st (fvarTyP st x)) = none) : IhLow st nP mp x := by
+  intro _ _ _ _ h1; rw [h] at h1; cases h1
+
+/-- The head is no motive. -/
+theorem IhLow.of_class {p2 : Nat} (h : fvarHeadP st (piResP st (fvarTyP st x)) = some p2)
+    (hc : Ind.classOfMotiveVar nP mp p2 = none) : IhLow st nP mp x := by
+  intro _ _ _ _ h1 h2
+  rw [h] at h1; cases h1
+  rw [hc] at h2; cases h2
+
+/-- No last argument. -/
+theorem IhLow.of_last (h : lastArgP st (piResP st (fvarTyP st x)) = none) : IhLow st nP mp x := by
+  intro _ _ _ _ _ _ h3; rw [h] at h3; cases h3
+
+/-- The last argument's head is known: its number, if it is a variable, is below `2 ^ 29`. -/
+theorem IhLow.of_field {a : Handle} (hl : lastArgP st (piResP st (fvarTyP st x)) = some a)
+    (hf : ∀ f, fvarHeadP st a = some f → f < 2 ^ 29) : IhLow st nP mp x := by
+  intro _ _ _ f _ _ h3 h4
+  rw [hl] at h3; cases h3
+  exact hf f h4
+
+end IhLow
+
 /-- **The tail of `classReadMinor`** after the opener answered `some (fvs, concl)`, at the store it left. -/
 def minorTailP (st : Store) (nP : Nat) (mp : List Nat) (d : Nat) (fvs : List Handle) (concl : Handle) :
     Option Ind.ClassSlot :=

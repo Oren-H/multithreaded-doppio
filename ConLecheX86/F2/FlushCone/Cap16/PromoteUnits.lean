@@ -24,7 +24,7 @@ omit [XHost] in
 theorem grow_us {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us1 : List (BitVec 32)}
     (hlen : us1.length = img.us.length) (hag : ∀ j, j < st.top → us1.getD j 0 = img.us.getD j 0) :
     Grow2 img { img with us := us1 } :=
-  ⟨hlen, fun j hj => hag j (by rw [← hok.top]; exact hj), Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+  ⟨hlen, fun j hj => hag j (by rw [← hok.top]; exact hj), Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
 /-- **The store's image stands for the store at other units from the top on.** -/
 theorem imgok_us {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us1 : List (BitVec 32)}

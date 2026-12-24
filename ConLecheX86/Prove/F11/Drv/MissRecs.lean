@@ -51,28 +51,6 @@ theorem checkBlockInds_recs (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockSh
     refine cbPost_bind (cbPost_any _) fun fe₁ _ => ?_
     exact cbPost_pure h
 
-/-- **The pass's block has the input's recursors**. -/
-theorem checkBlockPass_recs (mode : ConLeche.CheckMode) (fe : EnvV) (p : BlockShape) (isRec : Bool) :
-    cbPost (checkBlockPass mode fe p isRec : AM σ BlockPass) (fun q => q.p.recs = p.recs) := by
-  unfold checkBlockPass
-  refine cbPost_bind (checkBlockInds_recs mode fe p isRec) ?_
-  rintro ⟨fe₁, p₁⟩ h
-  dsimp only at h ⊢
-  refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-  refine cbPost_bind (cbPost_any _) fun _ _ => ?_
-  refine cbPost_bind (cbPost_any _) ?_
-  rintro ⟨ctx, holes⟩ -
-  dsimp only
-  refine cbPost_bind (cbPost_any _) ?_
-  rintro ⟨rd, ms⟩ -
-  dsimp only
-  refine cbPost_bind (cbPost_any _) ?_
-  rintro ⟨outs, pos⟩ -
-  dsimp only
-  refine cbPost_bind (cbPost_any _) fun seeds _ => ?_
-  refine cbPost_bind (cbPost_any _) fun ns _ => ?_
-  exact cbPost_pure h
-
 end Post
 
 /-! ## The miss, along the chain -/
@@ -135,30 +113,6 @@ theorem missIn_checkBlockTail (mode : ConLeche.CheckMode) (block : List CInfoH) 
   refine MissIn.bind_left ?_
   exact MissIn.descend (CheckBlock.consBlockCtors_ovl q.p.nP q.p.ctorGroups q.env1)
     (missIn_checkBlockRec T hccv hkf mode _ q.p _ q.params q.tbl q.rd q.cls block)
-
-include hccv hkf in
-/-- **Row 4 of the producer skeleton, `ind:fresh>miss-recs`**: every accepting run of call 3 misses every
-stream recursor's name at `fe`, at call 3's ENTRY store. The statement is the skeleton's `missIn_recs` word
-for word, with `CcvMisses T` written out (it is an `abbrev` of the same proposition). -/
-theorem missIn_recs (mode : ConLeche.CheckMode) (fe : EnvV) (blk : List CInfoH) (p : BlockShape) :
-    MissIn fe (p.recs.map (·.cvR.name)) (@checkBlockQ RState T.I mode fe blk p) := by
-  unfold checkBlockQ
-  refine MissIn.ite (MissIn.fail T _ _ _) ?_
-  refine MissIn.bind_right (ConLecheX86.Prove.F11.DeclKeepA.dk_pinBoolTrue T) fun bt => ?_
-  refine MissIn.bind_right (ConLecheX86.Prove.F11.DeclKeepA.dk_pinBoolFalse T) fun bf => ?_
-  refine MissIn.ite (MissIn.fail T _ _ _) ?_
-  refine MissIn.bind_right (DeclKeepRM.dk_reduceMembers T hkf mode fe p.nP _) fun ms => ?_
-  refine MissIn.bind_right (ConLecheX86.Prove.F11.DeclKeepA.DK.pure _) fun _ => ?_
-  refine MissIn.bind_right (DeclKeep.dk_blockIsRec T p) fun isRec => ?_
-  refine MissIn.bind_right_post (DeclKeepPassClose.dk_checkBlockPass_closed T hkf mode fe _ isRec)
-    (@cbPost_and RState T.I _ _ _ _ (@CheckBlock.checkBlockPass_post RState T.I mode fe _ isRec)
-      (@checkBlockPass_recs RState T.I mode fe _ isRec)) fun q hq => ?_
-  refine MissIn.bind_right (BlockTablesKeep.dk_blockTables T p p.projMembers) fun o => ?_
-  refine MissIn.bind_right (DeclKeepShared.dk_unwrapOr _ _) fun Q => ?_
-  refine MissIn.bind_left ?_
-  have h := MissIn.descend hq.1 (missIn_checkBlockTail T hccv hkf mode blk q Q)
-  rw [hq.2] at h
-  exact h
 
 end Miss
 

@@ -6,6 +6,8 @@ value_check:
     pushq %rbx
     pushq %rbp
     pushq %r12
+    pushq %rcx
+    subq $8, %rsp
     movq %rdi, %rbx
     movl %esi, %ebp
     movl %edx, %r12d
@@ -15,13 +17,28 @@ value_check:
 value_check__fv:
     testl $256, %eax
     jne cl_reject
+    testl $8, 8(%rsp)
+    jne value_check__names
+    movq %rbx, %rdi
+    movl %r12d, %esi
+    callq names_first
+    cmpl $1, %eax
+    je value_check__names
+    jb cl_reject
+    movq %rbx, %rdi
+    movl %r12d, %esi
+    callq names_consts
+    testl %eax, %eax
+    jne value_check__both
     movq %rbx, %rdi
     movl %r12d, %esi
     callq all_lparams_defined
     testl %eax, %eax
     je cl_reject
+value_check__names:
     movl %r12d, %edi
     callq cv_resolve
+value_check__both:
     movl %r12d, %edi
     xorl %esi, %esi
     xorl %edx, %edx
@@ -40,6 +57,7 @@ value_check__cmp:
     callq defeq
     testl %eax, %eax
     je cl_reject
+    addq $16, %rsp
     popq %r12
     popq %rbp
     popq %rbx
@@ -98,14 +116,24 @@ check_defn_val:
     movl 12(%rbx), %r13d
     shlq $3, %r13
     addq 1112(%r14), %r13
+    shrq $32, %rdi
+    movl %edi, %esi
+    movq %r13, %rdi
+    movl 16(%rbx), %edx
+    movl 20(%rbx), %ecx
+    movq 0(%rbx), %r8
+    shrq $62, %r8
+    callq names_pass
+    movq %rax, 0(%rsp)
     movl %r12d, %edi
     movq %r13, %rsi
     movl 16(%rbx), %edx
-    movl $1, %ecx
+    leal 1(%rax), %ecx
     callq check_constant_val
     movq %r13, %rdi
     movl 16(%rbx), %esi
     movl 20(%rbx), %edx
+    movq 0(%rsp), %rcx
     callq value_check
     movzbl 20(%r15,%r12,4), %eax
     andl $31, %eax
@@ -159,16 +187,26 @@ check_thm_val:
     movl 12(%rbx), %r13d
     shlq $3, %r13
     addq 1112(%r14), %r13
+    shrq $32, %rdi
+    movl %edi, %esi
+    movq %r13, %rdi
+    movl 16(%rbx), %edx
+    movl 20(%rbx), %ecx
+    movq 0(%rbx), %r8
+    shrq $62, %r8
+    callq names_pass
+    movq %rax, 0(%rsp)
     movl %r12d, %edi
     movq %r13, %rsi
     movl 16(%rbx), %edx
-    xorl %ecx, %ecx
+    movl %eax, %ecx
     callq check_constant_val
     movl 16(%rbx), %edi
     callq prop_check
     movq %r13, %rdi
     movl 16(%rbx), %esi
     movl 20(%rbx), %edx
+    movq 0(%rsp), %rcx
     callq value_check
     movq %rbx, %rdi
     callq env_install_thm
@@ -195,14 +233,24 @@ check_opaque_val:
     movl 12(%rbx), %r13d
     shlq $3, %r13
     addq 1112(%r14), %r13
+    shrq $32, %rdi
+    movl %edi, %esi
+    movq %r13, %rdi
+    movl 16(%rbx), %edx
+    movl 20(%rbx), %ecx
+    movq 0(%rbx), %r8
+    shrq $62, %r8
+    callq names_pass
+    movq %rax, 0(%rsp)
     movl %r12d, %edi
     movq %r13, %rsi
     movl 16(%rbx), %edx
-    movl $2, %ecx
+    leal 2(%rax), %ecx
     callq check_constant_val
     movq %r13, %rdi
     movl 16(%rbx), %esi
     movl 20(%rbx), %edx
+    movq 0(%rsp), %rcx
     callq value_check
     cmpl 8420(%r14), %r12d
     je check_opaque_val__pin
@@ -355,5 +403,24 @@ quot_arm__preds:
     popq %r12
     popq %rbp
     popq %rbx
+    retq
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
+    retq
+    retq
+    retq
     retq
 .size quot_arm, .-quot_arm

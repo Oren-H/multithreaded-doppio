@@ -2,7 +2,6 @@ import ConLecheX86.FlushCone.Cap16.PromoteArea
 import ConLecheX86.FlushCone.Cap16.PromoteGoCuts
 import ConLecheX86.FlushCone.Cap16.PartSrcBelow
 import ConLecheX86.FlushCone.Cap16.ScratchCarry
-import ConLecheX86.M1.LinkIntern
 import ConLecheX86.F2.Flush.TiledS2Flush
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.GenView2

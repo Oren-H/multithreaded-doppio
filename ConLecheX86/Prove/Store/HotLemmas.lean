@@ -157,22 +157,6 @@ theorem keyApp_isSome {v : Node} (h : (keyApp v).isSome = true) : ∃ f a, v = .
   obtain ⟨f, a, hv, -⟩ := keyApp_eq_some hk
   exact ⟨f, a, hv⟩
 
-/-- A hit: an occupied slot whose node's word 1 is the key `pack f a` names the app node `app f a`. -/
-theorem HotOK.hit_app (hwf : st.WF) (har : ArenaOK st ws) (ht : HotOK keyApp st t) {i : Nat} (hi : i < t.n)
-    (hs : t.slot i ≠ 0) {f a : Nat} (hf : f < 2 ^ 32) (ha : a < 2 ^ 32)
-    (hk : ws.getD (t.slot i + 1) 0 = pack f a) :
-    st.node? (t.slot i) = some (.e (.app f a)) := by
-  obtain ⟨v, hv, hk'⟩ := ht.sound i hi hs
-  obtain ⟨f', a', rfl⟩ := keyApp_isSome hk'
-  obtain ⟨ent, hent, hnode⟩ := node?_eq_some hv
-  have hF := (har.node _ ent hent).2
-  rw [hnode] at hF
-  simp only [FieldsOK] at hF
-  rw [hk] at hF
-  obtain ⟨-, hf2, -, ha2⟩ := app_kids_lt hwf hv
-  obtain ⟨rfl, rfl⟩ := pack_inj hf ha hf2 ha2 hF
-  exact hv
-
 /-- A miss: the probe from the key's home met only occupied slots whose node's word 1 is another key, then an
 empty slot. Then no live node is `app f a`. -/
 theorem HotOK.miss_app (hwf : st.WF) (har : ArenaOK st ws) (ht : HotOK keyApp st t) {f a : Nat}
@@ -359,11 +343,5 @@ theorem StoreImgOK.miss_app {img : StoreImg} (hok : StoreImgOK st img) {f a : Na
 /-- A hit returns an old node: `Fresh0` asks nothing of it. -/
 theorem Fresh0.of_lt {img img' : StoreImg} {h : Nat} (w : Nat) (hlt : h < img.top) : Fresh0 img img' h w :=
   fun hle => absurd hle (Nat.not_le.mpr hlt)
-
-/-- The miss path writes 0 into word 2 of the node it makes at the old top. -/
-theorem Fresh0.missImg {img : StoreImg} (hroom : img.top + 3 ≤ img.ws.length) (f a j : Nat) (w : BitVec 64) :
-    Fresh0 img (missImg img f a j w) img.top 2 := fun _ => by
-  show (((img.ws.set (img.top + 1) (pack f a)).set (img.top + 2) 0).set img.top w).getD (img.top + 2) 0 = 0
-  rw [getD_set_ne (by omega), getD_set_self (by simp only [List.length_set]; omega)]
 
 end ConLecheX86.Prove.Store

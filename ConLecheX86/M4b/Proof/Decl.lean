@@ -1,6 +1,5 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.BlockTail
 public import ConLecheX86.M4b.Proof.Install
 public import ConLecheX86.M4b.Proof.IotaRead
@@ -333,9 +332,10 @@ theorem checkIndDelta_bridge {fe : EnvV} {s s' : σ} {block : List CInfoH} {b : 
   have hq' : ConLeche.readBlock nP b = .ok q := by
     revert hq; cases ConLeche.readBlock nP b <;> simp [Except.toOption]
   have hd := readBlock_declared hq'
+  have hlps := (readBlock_inv hq').2.2.2.1
   have hb₂ := denoteCIList_ext_dc c2.ext hb₁
   obtain ⟨⟨cs, Q'⟩, s₃, h5, h6⟩ := AM.bind_ok h4
-  have hout := checkBlockDelta_bridge (σ := σ) c2.ok hwfP (EnvRel.ofCheck c2.ok) hb₂ hp hd h5
+  have hout := checkBlockDelta_bridge (σ := σ) c2.ok hwfP (EnvRel.ofCheck c2.ok) hb₂ hp hd hlps h5
   obtain ⟨QP, hF, hcs, hQ, hresM, hresR⟩ := hout.run
   obtain ⟨recs, s₄a, h7, h8⟩ := AM.bind_ok h6
   have hp₃ := dShape_ext hout.ext _ _ hp

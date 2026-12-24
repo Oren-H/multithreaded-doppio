@@ -1,6 +1,5 @@
-import ConLecheX86Text.Version14
+import ConLecheX86.F2.Prove.Walk.AbsGrow
 import ConLecheX86.F2.Compose.Bridge.LeafAbsA
-import ConLecheX86.F2.Compose.Supply.Abs
 import ConLecheX86.F2.Compose.Bridge.Reindex
 import ConLecheX86.F2.Compose.Bridge.DeclHDM
 import ConLecheX86.F2.Compose.Bridge.WalkFitM
@@ -9,6 +8,19 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Tactic.XentU2
+import ConLecheX86.F2.Compose.Views
+import ConLecheX86.F2.Compose.Bridge.AbsKnot
+import ConLecheX86.F2.Compose.Bridge.WalkWk
+import ConLecheX86.F2.Prove.Walk.AbsGoMeets
+import ConLecheX86.F2.Prove.Store.MkLam
+import ConLecheX86.F2.Prove.Store.MkPiBehind
+import ConLecheX86.F2.Prove.Store.MkPiTags
+import ConLecheX86.F2.Prove.Store.MkPiNew
+import ConLecheX86.F2.Prove.Store.MkPiTable
+import ConLecheX86.F2.Prove.Store.MkLetBehind2
+import ConLecheX86.F2.Prove.Store.MkLetTable2
+import ConLecheX86.F2.Prove.Store.MkLetNode2
+import ConLecheX86.F2.Prove.Store.MkProj2
 
 open Kraken.X64
 
@@ -122,7 +134,8 @@ theorem fixA_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F
       rw [← hdi, ← hsi, ← hdx, ← hcx,
         ConLecheX86.F2.Prove.Walk.absRangeW_policy_indep memoNever memoAlways hso.wf hdi']
       exact hrun
-    obtain ⟨-, hgrows, hdec'⟩ := ConLecheX86.Link.absRangeW_specF2 hso.wf hE hrun'
+    obtain ⟨-, hgrows, hsome⟩ := ConLecheX86.F2.Prove.Walk.absRangeW_keptGrows memoNever hso.wf hde hrun'
+    obtain ⟨_, hdec'⟩ := Option.isSome_iff_exists.mp hsome
     have hext : y.σ.store.Ext st' := hgrows.ext
     have hnew' : FreshFrom y.σ.store st' img' := by rw [← hst0] at hnew; exact hnew
     have hgeo' : ConLecheX86.F2.Prove.View.wTGeom y.x.tv vi' := by rw [← hvi0] at hgeo; exact hgeo
@@ -144,8 +157,8 @@ theorem fixA_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F
       (Entails.sepExists_right y.φ ?_)))
     refine entails_trans ?_ (pure_intro ⟨?_, ⟨rfl, hlivr⟩,
       ⟨hso', hvok', L.env_step henv hso hext hstep, L.h_step hh hext,
-        ⟨⟨hk1.krel, hk1.t89, hk1.t11, hk1.side, hk1.leqvVals, hk1.inst, hlen', hsl', hk1.lrel, hk1.lbound, hk1.lbvLen, hk1.lbvFit, hk1.lbvOK, hk1.geom⟩, { hkk.2 with }⟩⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hgeo', rfl, rfl,
+        ⟨⟨hk1.krel, hk1.t89, hk1.t11, hk1.side, hk1.leqvVals, hk1.inst, hlen', hsl', hk1.lrel, hk1.lbound, hk1.hbound, hk1.lbvLen, hk1.lbvFit, hk1.lbvOK, hk1.geom⟩, { hkk.2 with }⟩⟩,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hgeo', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hlen'.trans hk.walkLen.symm, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
     · simp only [fixA, ConLecheX86.F2.Prove.F11.Leaf.absRangeK, ConLecheX86.F2.Prove.F7.rmC, ConLecheX86.F2.Prove.Walk.walkAbsRangeC, absV, freshT, dwT, wTg, ConLecheX86.F2.Prove.F7.KCells,
@@ -172,52 +185,5 @@ theorem leafAbsRangeK_of_absRangeCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (t.noMem.regs.rsp.toBitVec.toNat - a.lo.toNat - 16)
     a.σ.store a.x.tv
     a R ra t hcall ⟨hargs, by omega, rfl, rfl⟩ hacc hstk
-
-theorem leafAbsRangeK_checker2M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
-    (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version14.fn.abs_range k) (nd : Nat) (hnd : 16 ≤ nd)
-    {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi)
-    (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr)
-    (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
-    (ConLecheX86.F2.Prove.F11.Leaf.absRangeK T nd).Meets 0 (Kraken.Labels.label! "abs_range") :=
-  leafAbsRangeK_of_absRangeCM M L T hV
-    (fun st0 vi0 dd =>
-      ConLecheX86.F2.Compose.Supply.Abs.absRange_native hk hap hla hpi hbv hle hpr hwr st0 vi0 dd)
-    nd hnd (by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega)
-
-theorem leafAbsRangeK_f5b1M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
-    (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version14.fn.abs_range k) (nd : Nat) (hnd : 16 ≤ nd)
-    {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi)
-    (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr)
-    (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
-    (ConLecheX86.F2.Prove.F11.Leaf.absRangeK T nd).Meets 0 (Kraken.Labels.label! "abs_range") :=
-  leafAbsRangeK_checker2M M L T hV hk nd hnd hap hla hpi hbv hle hpr hwr
-
-theorem g4AbsRangeK_checker2M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
-    (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version14.fn.abs_range k) (nd : Nat) (hnd : 16 ≤ nd)
-    {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi)
-    (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr)
-    (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
-    (ConLecheX86.F2.Prove.F11.G4.absRangeK T nd).Meets 0 (Kraken.Labels.label! "abs_range") :=
-  ConLecheX86.F2.Compose.Bridge.Reindex.g4AbsRangeK_of_leaf
-    (leafAbsRangeK_checker2M M L T hV hk nd hnd hap hla hpi hbv
-      hle hpr hwr)
 
 end ConLecheX86.F2.Compose.Bridge.LeafAbsMapM

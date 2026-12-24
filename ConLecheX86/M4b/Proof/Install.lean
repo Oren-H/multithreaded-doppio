@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.BlockShape
 public import ConLecheX86.M4b.Proof.StructParts
 public import ConLecheX86.M4b.Proof.PosWalks
@@ -37,10 +36,10 @@ theorem setStore_ok_in' {s s' : σ} {st : Store} {u : Unit}
   AM.modify_ok h
 
 /-- the pure-grade frame of a store replacement that only GREW the store. -/
-theorem PStep.ofGrows_in' {s : σ} {st' : Store} (hg : Kept.Grows (IndCtx.store s) st')
+theorem PStep.ofGrows_in' {s : σ} {st' : Store} (hok : StateOK s) (hg : Kept.Grows (IndCtx.store s) st')
     (hwf : st'.WF) : PStep s (IndCtx.setStore s st') := by
   have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨by rw [hst]; exact hwf⟩, by rw [hst]; exact hg.ext, fun P env V hk => ?_⟩
+  refine ⟨⟨by rw [hst]; exact hwf, by rw [hst]; exact hg.ext.ctx.trans hok.ctx⟩, by rw [hst]; exact hg.ext, fun P env V hk => ?_⟩
   exact (hI (σ := σ)).grow hk hg hwf
 
 /-- con-ron `intern_run` (model form). -/
@@ -63,7 +62,7 @@ theorem intern_run_in' {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     subst e2
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', -, -, -⟩ := intern_spec hok.wf hk hi
-    exact ⟨by rw [hst], PStep.ofGrows_in' (Kept.intern_grows hok.wf hk hi) hwf'⟩
+    exact ⟨by rw [hst], PStep.ofGrows_in' hok (Kept.intern_grows hok.wf hk hi) hwf'⟩
 
 /-- con-ron `zeroLevel_run`: the model's `zeroLevel` interns the level `0`. -/
 theorem zeroLevel_run_in' {s s' : σ} {h : Handle} (hok : StateOK s)
@@ -106,7 +105,7 @@ theorem instantiate1Fast_run_in' {fuel : Nat} {s s' : σ} {e v r : Handle} {E V 
   unfold instantiate1Fast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_in' hrun
   obtain ⟨hwf', hg, hr⟩ := inst1W_spec hok.wf he hv hf
-  refine ⟨PStep.ofGrows_in' hg hwf', ?_⟩
+  refine ⟨PStep.ofGrows_in' hok hg hwf', ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 /-! ### The list denotations -/

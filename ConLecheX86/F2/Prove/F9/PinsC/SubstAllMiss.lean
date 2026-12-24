@@ -6,6 +6,7 @@ import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F9.PinsC.SubstAllMissLP
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -25,6 +26,7 @@ open ConLecheX86.Prove.F9.PinsC.SCA.PM (fr_addr toNat_subk' bin_facts toNat_of_s
 open ConLecheX86.F2.Prove.F9.PinsC
 open ConLecheX86.F2.Prove.F9.PinsC.SCA.PM
 open ConLecheX86.F2.Gen.HideBV
+open ConLecheX86.F2.Store.Given (wpS_rd rd_tag rd_unit acc_unit acc_unit0)
 
 /-- A handle scaled by 4 and divided back (the arena's unit index of `(%r15,%r12,4)`). -/
 theorem miss_idx4 {r : BitVec 64} {e : Nat} (hr : r.toNat = e) (he : e < 2 ^ 32) : (r * 4#64).toNat / 4 = e := by
@@ -53,6 +55,18 @@ theorem miss_unit_toNat {u : BitVec 32} {v : Nat} (hu : u = BitVec.ofNat 32 v) (
 
 variable [XHost]
 
+/-- The block `b4d` (`subst_const_all__w1d`) in the code. -/
+theorem at_b4d {k : Nat} (hk : XInfixAt code k) : XInfixAt b4d (k + List.length b0 + List.length b1 + List.length b2 + List.length b3 + List.length b4 + List.length b4q) := by
+  unfold code at hk
+  iterate 9 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | rfl | simp only [List.length_append, Nat.add_assoc])
+
+/-- The block `b5` (`subst_const_all__bin_mk`) in the code. -/
+theorem at_b5 {k : Nat} (hk : XInfixAt code k) : XInfixAt b5 (k + List.length b0 + List.length b1 + List.length b2 + List.length b3 + List.length b4 + List.length b4q + List.length b4d) := by
+  unfold code at hk
+  iterate 8 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | rfl | simp only [List.length_append, Nat.add_assoc])
+
 set_option maxHeartbeats 8000000 in
 theorem r_miss_bin {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hyps T dm) (N : Nat)
     (x : QArgs T SC0Args) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -70,7 +84,7 @@ theorem r_miss_bin {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH
   obtain ⟨e0, e8, e16, e24, e32, e36, e40, e48, e56⟩ := fr_addr hsp
   have hwf := hq.img.wf
   have he32 : x.a.e < 2 ^ 32 := by obtain ⟨ent, hent⟩ := hen; exact lt32_of_ent hwf hent
-  have hsl : x.x.lo.toNat + 1048576 ≤ x.x.lim.toNat := hq.slack
+  have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
   have h56 : x.x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 56) h56
   have e56' : t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec := by rw [hsp]
@@ -131,7 +145,19 @@ theorem r_miss_bin {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH
   simp only [Mem7, Pushed4, FrM, QCells, StoreCells2, LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell, WalkArea]
   rw [e8, e16, e24, e32, e36, e40, e48, e56, e0, ← h14s, ← h15s, below8 h8, miss_fr_split s.regs.rsp.toBitVec]
   xnormt
-  xrun hk stops ["subst_const_all__w1q"]
+  have hBr := hBw
+  have ga0 := acc_unit0 (i := s.regs.r12.toBitVec) 1 hBr (by omega) (by omega)
+  have ga4 := acc_unit (i := s.regs.r12.toBitVec) 4 4 hBr (by omega) (by omega)
+  have ga8 := acc_unit (i := s.regs.r12.toBitVec) 8 4 hBr (by omega) (by omega)
+  refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := s.regs.r12.toBitVec) (us := x.x.img.us) 4 1 (by xent) rfl hex1) (fun _ => ?_)
+  refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s.regs.r12.toBitVec) (us := x.x.img.us) (by xent) hex0) (fun _ => ?_)
+  xstep 8
+  all_goals try (exfalso; first | exact hn8B ‹_› | exact hn11B ‹_›)
+  refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := s.regs.r12.toBitVec) (us := x.x.img.us) 8 2 (by xent) rfl hex2) (fun _ => ?_)
+  xstep 3
+  refine X86WP.Loop.exit_goto_at (at_b4d hk) (X86WP.Loop.label_head (at_b4d hk) rfl) rfl ?_
+  refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s.regs.r12.toBitVec) (us := x.x.img.us) (by xent) hex0) (fun _ => ?_)
+  xrun hk
   all_goals try (exfalso; first | exact hn8A ‹_› | exact hn11A ‹_› | exact hn8B ‹_› | exact hn11B ‹_›)
   all_goals try (xend; exact sc_give GiveUp.exhausted h14 h15 hdf hkept (Satisfies.mono (by xaf) hm))
   xcallHe hrec with (⟨x.x, ⟨x.a.n, x.a.r, f⟩⟩ : QArgs T SC0Args) (frame := F1)
@@ -222,7 +248,8 @@ theorem r_miss_bin {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH
       have hms12 : MakeStep x.x x2 := MakeStep.trans hms1 hms2 hq1
       have hnd2 : (x2.st.decodeN x.a.n).isSome := by rw [decodeN_ext hx2 (decodeN_ext hx1 hN0)]; rfl
       have hrd2 := isSome_decodeE_ext hx2 hrd1
-      xrun hk
+      xstep 8
+      rotate_right 1
       ·
         rename_i hc1 hc2
         simp only [hu1', hu2'] at hc1 hc2
@@ -254,6 +281,9 @@ theorem r_miss_bin {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH
         have hex0' : s.regs.r12.toBitVec.toNat < x2.img.us.length := by omega
         simp only [QCells, StoreCells2, LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell, WalkArea]
         rw [hB2, hS2, ← h14s, ← h15s]
+        refine X86WP.Loop.exit_goto_at (at_b5 hk) (X86WP.Loop.label_head (at_b5 hk) rfl) rfl ?_
+        xnorm
+        refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s.regs.r12.toBitVec) (us := x2.img.us) (by xent) hex0') (fun _ => ?_)
         xrun hk
       all_goals
         first

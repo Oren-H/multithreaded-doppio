@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.GivenIMc
 import ConLecheX86.F2.Compose.ValueFamilyM
@@ -22,12 +22,12 @@ open ConLecheX86.F2.Compose.Supply.GivenIMc (FRmAt HPsAt HTlAt)
 /-- **`hkind_IMc`'s `g`, as one theorem.** The instance binders are at theorem level, so this is cited whole at
 the slot. -/
 theorem g_closed [XHost]
-    [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (inferDC_bridge : ∀ (P : MapAt) (n : Nat), InferAt P n →
       (ConLecheX86.F2.Prove.F9.PinsC.inferDCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "infer"))
     (defeqDC_bridge : ∀ (P : MapAt) (n : Nat), DefeqAt P n →
       (ConLecheX86.F2.Prove.F9.PinsC.defeqDCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "defeq"))
-    (ind_at : ∀ [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] (P : MapAt) (n : Nat),
+    (ind_at : ∀ [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] (P : MapAt) (n : Nat),
       FRmAt P n → HPsAt P n → HTlAt P n →
       (ConLecheX86.Prove.F9.Decl.kindC (armsAt P n).toIface (some 6)).Meets 0
         (Kraken.Labels.label! "ib_check_ind_decl"))

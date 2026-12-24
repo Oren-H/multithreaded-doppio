@@ -41,14 +41,6 @@ theorem pt_le_CM (S B : BitVec 64) (s : St L2) (g : DG (theOuterCM F11 Front M L
   rw [hok.top]
   exact hpt
 
-theorem tiled_CM (S B : BitVec 64) (s : St L2) (g : DG (theOuterCM F11 Front M Lw))
-    (hT : (theFlushCM M F11 Front Lw L DF).Tiled s g) (hinv : (ICM M F11 Front Lw L).Inv s g)
-    (hpt : g.o.2.promoTop.toNat ≤ s.core.store.top) (hpads : PadsZero2 s.core.store g.w.img.us) :
-    TiledTo2 ((bvarViewCM M F11 Front Lw L).store s) g.w.img.us g.o.2.promoTop.toNat := by
-  have hT' : TiledW (capViewCM F11 Front M Lw) s g := hT
-  have hok : StoreImgOK2 s.core.store g.w.img := hinv.1.1
-  exact TiledTo2.of_split hok.wf2 hT'.tiled hpads hpt
-
 /-- `RehashView2.pt_scr` at this instance. -/
 theorem pt_scr_CM (S B : BitVec 64) (s : St L2) (g : DG (theOuterCM F11 Front M Lw))
     (hT : (theFlushCM M F11 Front Lw L DF).Tiled s g) (_hinv : (ICM M F11 Front Lw L).Inv s g) :
@@ -87,30 +79,9 @@ theorem zero_of_CM (S B : BitVec 64) (s : St L2) (g : DG (theOuterCM F11 Front M
     ZeroOK2 g.w.img g.w.tv.gen := by
   have hP : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (theOuterCM F11 Front M Lw) M S B s g :=
     sat_pure_first (sat_drop_left (sat_drop_left (sat_drop_left (sat_drop_left (sat_drop_left (sat_drop_left (sat_drop_left (sat_drop_left (sat_drop_left (sat_drop_left h))))))))))
-  have hz := hP.2.2.2.2
+  have hz := hP.2.2.2.2.1
   exact ⟨hz.lg_app, hz.lg_lam, hz.lg_pi, hz.lg_gen, hz.al_app, hz.al_lam, hz.al_pi, hz.al_gen,
     hz.wrap_app, hz.wrap_lam, hz.wrap_pi, hz.wrap_gen⟩
-
-def rvCM (VT : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → SepProp)
-    (v_tab : ∀ S B s g, (bvarViewCM M F11 Front Lw L).VR S B s g =
-      (StoreCells2 B S g.w.img ∗ GenCells S g.w.tv.gen ∗ PromoTopCell S g.o.2.promoTop.toNat ∗ VT S B s g))
-    (hpt : ∀ (s : St L2) (g : DG (theOuterCM F11 Front M Lw)), (theFlushCM M F11 Front Lw L DF).Tiled s g →
-      (ICM M F11 Front Lw L).Inv s g → g.o.2.promoTop.toNat ≤ s.core.store.top)
-    (hpads : ∀ (s : St L2) (g : DG (theOuterCM F11 Front M Lw)), (theFlushCM M F11 Front Lw L DF).Tiled s g →
-      (ICM M F11 Front Lw L).Inv s g → PadsZero2 s.core.store g.w.img.us) :
-    RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) (bvarViewCM M F11 Front Lw L) where
-  img _ _ _ g := g.w.img
-  gen _ _ _ g := g.w.tv.gen
-  pt _ _ _ g := g.o.2.promoTop.toNat
-  VT := VT
-  v_tab := v_tab
-  ok := ok_CM M F11 Front Lw L DF
-  tiled S B s g hT hinv := tiled_CM M F11 Front Lw L DF S B s g hT hinv (hpt s g hT hinv) (hpads s g hT hinv)
-  pt_le S B s g hT hinv := pt_le_CM M F11 Front Lw L S B s g hinv (hpt s g hT hinv)
-  pt_scr := pt_scr_CM M F11 Front Lw L DF
-  pt_pos := pt_pos_CM M F11 Front Lw L DF
-  acc_of := acc_of_CM M F11 Front Lw L
-  zero_of := zero_of_CM M F11 Front Lw L
 
 /-- `RehashView2.tiled` at this instance from the tiling's pads below the promotion top and the edge below it. -/
 theorem tiled_CM_ok (S B : BitVec 64) (s : St L2) (g : DG (theOuterCM F11 Front M Lw))

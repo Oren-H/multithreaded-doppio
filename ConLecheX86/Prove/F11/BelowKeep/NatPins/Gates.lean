@@ -118,7 +118,7 @@ theorem cext_teleAppliedH (s : StrGate.Sb) : ∀ (Ts : List Expr) (i : Nat) (a :
   | T :: Ts, i, a => by
     simp only [StrGate.teleAppliedH]
     refine cext_bind (cext_stH hC s T) (fun h => ?_)
-    refine cext_bind (cext_liftStore hC.store_with internE_extTop) (fun x => ?_)
+    refine cext_bind (cext_liftStore hC.store_with mkFVar_extTop) (fun x => ?_)
     refine cext_bind (cext_liftStore hC.store_with internE_extTop) (fun a' => ?_)
     exact cext_teleAppliedH s Ts (i + 1) a'
 

@@ -25,7 +25,6 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4.Part144.MtModel
 
 open Kraken.X64
 

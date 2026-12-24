@@ -1,8 +1,5 @@
 import ConLecheX86.Prove.Walk.LiftModel
 import ConLecheX86.Prove.Walk.Memo
-import Kraken.X64.Parser
-import X86WP.Core
-import AsmRead
 import ConLecheX86.Prove.Store.Tables
 import ConLecheX86.Prove.Store.MakerC
 import ConLecheX86.Prove.Store.MakersVC
@@ -57,29 +54,6 @@ structure LiftArgs (V : Tables) where
   lim : BitVec 64
 
 variable [XHost]
-
-/-- **The contract of `lift_go`** at the reservation `dd`, the makers' reservation `m`. -/
-def liftGoC (V : Tables) (m dd : Nat) : Contract (LiftArgs V) where
-  pre x t := StoreCells t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ V.cells t.regs.r14.toBitVec x.vi ∗
-    LiftCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.ws
-  args x t := StoreImgOK x.st x.img ∧ V.ok x.st x.img x.vi ∧
-    t.regs.r13.toBitVec.toNat = x.amount ∧ x.amount < 2 ^ 32 ∧
-    t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧ (x.st.decodeE t.regs.rdi.toBitVec.toNat).isSome ∧
-    t.regs.rsi.toBitVec.toNat < satLbr ∧ lbrCut x.st t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat = false ∧
-    x.ws.length = aWords ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧
-    MemoOK (LiftP x.amount x.st) liftKind x.gen x.ws ∧ StampsLe x.gen x.ws ∧
-    48 + m ≤ x.lim.toNat ∧
-    (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + 48 + m ≤ dd + x.lim.toNat)
-  post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg, ∃∗ vi' : V.Img, ∃∗ ws' : List (BitVec 64),
-    ⌜lw x.amount t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat x.st = some (s.regs.rax.toBitVec.toNat, st') ∧
-      StoreImgOK st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow x.img img' ∧
-      ws'.length = aWords ∧ MemoOK (LiftP x.amount st') liftKind x.gen ws' ∧ StampsLe x.gen ws' ∧
-      ∀ k, k < 16 → k ≠ liftKind → LiveFrom k x.gen x.ws x.gen ws'⌝ ∗
-    (StoreCells t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
-      LiftCells t.regs.r14.toBitVec x.lim x.gen x.wbase ws')
-  ends _ t a s := GiveUpAt t a s
-  acc x t := StoreAcc t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ V.acc t.regs.r14.toBitVec x.vi ∧
-    WrOK x.wbase (8 * aWords)
 
 /-! ## `lift_loose` -/
 

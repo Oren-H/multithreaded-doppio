@@ -18,7 +18,7 @@ open ConLecheX86.Prove.F9.Arms.Whole
 open ConLecheX86.Prove.View
 open ConLecheX86.Prove.Store (StoreCells StoreImgOK StoreAcc StoreImg)
 open ConLecheX86.Prove.Env (EnvCells EnvRep CRecAt EnvAcc EnvImg FindArgs)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt u32At lpsWords)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt u32At lpsWords)
 
 variable [XHost] (O : Outer) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
   (L : IfaceWholeLaws rd room cap preB) {l : Int64}
@@ -44,32 +44,6 @@ omit [XHost] in
 theorem resZ_of_if {s : MachineData} {b : Bool} (h : s.regs.rax.toBitVec = (if b then 1#64 else 0#64)) :
     (s.regs.rax.toBitVec.setWidth 32 ≠ 0#32) ↔ b = true := by
   rw [h]; cases b <;> decide
-
-def quotAfter (g : DG O) (img2 : StoreImg) (vi1 : ConLecheX86.Prove.Store.StoreTImg) (e2 : EnvImg)
-    (lr' : BitVec 64) (o' : O.O) : DG O :=
-  ⟨⟨img2, vi1, { e2 with off := g.w.env.off ++ [g.w.env.et] }, { g.w.kept with lr := lr' }, g.w.hs⟩,
-    g.lim, g.phi, o'⟩
-
-def InstallQuotWholeGap : Prop :=
-  ∀ (O : Outer) (S B : BitVec 64) (σ σ' : St) (g : DG O) (o' : O.O) (q : QuotKind) (cv : CValH)
-    (c : CInfoH) (st1 : Store) (img1 : StoreImg) (vi1 : ConLecheX86.Prove.Store.StoreTImg) (img2 : StoreImg)
-    (e2 : EnvImg),
-    PureW O S B σ g → AccW S B →
-    ConLecheX86.Prove.F9.IfaceWhole.LiveN σ cv.name → ConLecheX86.Prove.F9.IfaceWhole.LiveE σ cv.type →
-    KW.quotPinHitH σ.rs.store q cv = some true →
-    KW.quotPredsOkH σ.rs.store (fvW σ).wk (fvW σ) q = some true →
-    KW.quotFormOkH σ.rs.store (fvW σ).wk (fvW σ) q cv = some true →
-    quotAtH σ.rs.store q cv = some (c, st1) → StoreImgOK st1 img1 → wT.ok st1 img1 vi1 → wT.acc S vi1 →
-    wTGeom g.w.tv vi1 → ConLecheX86.Compose.Bridge.FreshFrom σ.rs.store st1 img1 →
-    ConLecheX86.Prove.Store.Grow g.w.img img1 → σ.env.declared st1 c.cv.name = false →
-    EnvRep st1 (EnvV.ofT σ.env σ.wk) img1 g.w.env →
-    ConLecheX86.Prove.Env.InstallQuot.PushOK img1 g.w.env c img2 e2 →
-    installBasisH CW c { σ with core := CW.withStore σ.core st1 } = .ok ((), σ') →
-    O.grows σ g.o σ' o' →
-    PureW O S B σ' (quotAfter O g img2 vi1 e2
-        (ConLecheX86.Prove.Env.LitRes.litWord g.w.kept.lr img2.ws g.w.hs c.cv.name) o') ∧
-      GrowsW O σ g σ' (quotAfter O g img2 vi1 e2
-        (ConLecheX86.Prove.Env.LitRes.litWord g.w.kept.lr img2.ws g.w.hs c.cv.name) o')
 
 /-! ## `env_install_quot`: the bridge under the three open hypotheses -/
 

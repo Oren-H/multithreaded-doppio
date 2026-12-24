@@ -31,7 +31,7 @@ theorem blk_at {c pre b post : Program} {k : Nat} (h : c = pre ++ b ++ post) (hk
 theorem at_b_pz1_l {k : Nat} (hk : XInfixAt code k) :
     XInfixAt (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz1_l") (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length) := by
   have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0) (b := b_pz1_l)
-    (post := b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0 ++ b_s_pz1_l ++ b_s_pz1_l_t ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t) (by simp only [code, List.append_assoc]) hk
+    (post := b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_ha ++ b_s_pis ++ b_s_pi0 ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t) (by simp only [code, List.append_assoc]) hk
   simp only [List.length_append, ← Nat.add_assoc] at h
   exact h
 
@@ -39,7 +39,7 @@ theorem at_b_pz1_l {k : Nat} (hk : XInfixAt code k) :
 theorem at_b_pz1_l_t {k : Nat} (hk : XInfixAt code k) :
     XInfixAt b_pz1_l_t (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz1_l").length) := by
   have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l) (b := b_pz1_l_t)
-    (post := b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0 ++ b_s_pz1_l ++ b_s_pz1_l_t ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t) (by simp only [code, List.append_assoc, List.append_nil]) hk
+    (post := b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_ha ++ b_s_pis ++ b_s_pi0 ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t) (by simp only [code, List.append_assoc, List.append_nil]) hk
   simp only [List.length_append, ← Nat.add_assoc] at h
   exact h
 
@@ -49,40 +49,18 @@ theorem end_b_pz1_l_t (k : Nat) :
     k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz1_l").length + b_pz1_l_t.length =
       k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length := rfl
 
-/-- Where the walk `b_s_pz1_l` sits in the code. -/
-theorem at_b_s_pz1_l {k : Nat} (hk : XInfixAt code k) :
-    XInfixAt (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__s_pz1_l") (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length) := by
-  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0) (b := b_s_pz1_l)
-    (post := b_s_pz1_l_t ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t) (by simp only [code, List.append_assoc]) hk
-  simp only [List.length_append, ← Nat.add_assoc] at h
-  exact h
-
-/-- Where the code behind the walk `b_s_pz1_l` sits. -/
-theorem at_b_s_pz1_l_t {k : Nat} (hk : XInfixAt code k) :
-    XInfixAt b_s_pz1_l_t (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__s_pz1_l").length) := by
-  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0 ++ b_s_pz1_l) (b := b_s_pz1_l_t)
-    (post := b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t) (by simp only [code, List.append_assoc, List.append_nil]) hk
-  simp only [List.length_append, ← Nat.add_assoc] at h
-  exact h
-
-omit [XHost] in
-/-- Where the code behind the walk `b_s_pz1_l` ends. -/
-theorem end_b_s_pz1_l_t (k : Nat) :
-    k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__s_pz1_l").length + b_s_pz1_l_t.length =
-      k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length := rfl
-
 /-- Where the walk `b_pz2i_l` sits in the code. -/
 theorem at_b_pz2i_l {k : Nat} (hk : XInfixAt code k) :
-    XInfixAt (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2i_l") (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length) := by
-  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0 ++ b_s_pz1_l ++ b_s_pz1_l_t) (b := b_pz2i_l)
+    XInfixAt (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2i_l") (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length) := by
+  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_ha ++ b_s_pis ++ b_s_pi0) (b := b_pz2i_l)
     (post := b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t) (by simp only [code, List.append_assoc]) hk
   simp only [List.length_append, ← Nat.add_assoc] at h
   exact h
 
 /-- Where the code behind the walk `b_pz2i_l` sits. -/
 theorem at_b_pz2i_l_t {k : Nat} (hk : XInfixAt code k) :
-    XInfixAt b_pz2i_l_t (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2i_l").length) := by
-  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0 ++ b_s_pz1_l ++ b_s_pz1_l_t ++ b_pz2i_l) (b := b_pz2i_l_t)
+    XInfixAt b_pz2i_l_t (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2i_l").length) := by
+  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_ha ++ b_s_pis ++ b_s_pi0 ++ b_pz2i_l) (b := b_pz2i_l_t)
     (post := b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t) (by simp only [code, List.append_assoc, List.append_nil]) hk
   simp only [List.length_append, ← Nat.add_assoc] at h
   exact h
@@ -90,21 +68,21 @@ theorem at_b_pz2i_l_t {k : Nat} (hk : XInfixAt code k) :
 omit [XHost] in
 /-- Where the code behind the walk `b_pz2i_l` ends. -/
 theorem end_b_pz2i_l_t (k : Nat) :
-    k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2i_l").length + b_pz2i_l_t.length =
-      k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + b_pz2i_l.length + b_pz2i_l_t.length := rfl
+    k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2i_l").length + b_pz2i_l_t.length =
+      k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + b_pz2i_l.length + b_pz2i_l_t.length := rfl
 
 /-- Where the walk `b_pz2_l` sits in the code. -/
 theorem at_b_pz2_l {k : Nat} (hk : XInfixAt code k) :
-    XInfixAt (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2_l") (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length) := by
-  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0 ++ b_s_pz1_l ++ b_s_pz1_l_t ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2) (b := b_pz2_l)
+    XInfixAt (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2_l") (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length) := by
+  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_ha ++ b_s_pis ++ b_s_pi0 ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2) (b := b_pz2_l)
     (post := b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t) (by simp only [code, List.append_assoc]) hk
   simp only [List.length_append, ← Nat.add_assoc] at h
   exact h
 
 /-- Where the code behind the walk `b_pz2_l` sits. -/
 theorem at_b_pz2_l_t {k : Nat} (hk : XInfixAt code k) :
-    XInfixAt b_pz2_l_t (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2_l").length) := by
-  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0 ++ b_s_pz1_l ++ b_s_pz1_l_t ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l) (b := b_pz2_l_t)
+    XInfixAt b_pz2_l_t (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2_l").length) := by
+  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_ha ++ b_s_pis ++ b_s_pi0 ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l) (b := b_pz2_l_t)
     (post := b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t) (by simp only [code, List.append_assoc, List.append_nil]) hk
   simp only [List.length_append, ← Nat.add_assoc] at h
   exact h
@@ -112,21 +90,21 @@ theorem at_b_pz2_l_t {k : Nat} (hk : XInfixAt code k) :
 omit [XHost] in
 /-- Where the code behind the walk `b_pz2_l` ends. -/
 theorem end_b_pz2_l_t (k : Nat) :
-    k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2_l").length + b_pz2_l_t.length =
-      k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + b_pz2_l.length + b_pz2_l_t.length := rfl
+    k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__pz2_l").length + b_pz2_l_t.length =
+      k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + b_pz2_l.length + b_pz2_l_t.length := rfl
 
 /-- Where the walk `b_s_pz2_l` sits in the code. -/
 theorem at_b_s_pz2_l {k : Nat} (hk : XInfixAt code k) :
-    XInfixAt (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__s_pz2_l") (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + b_pz2_l.length + b_pz2_l_t.length + b_s_pz1_c.length + b_s_pz2.length) := by
-  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0 ++ b_s_pz1_l ++ b_s_pz1_l_t ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2) (b := b_s_pz2_l)
+    XInfixAt (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__s_pz2_l") (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + b_pz2_l.length + b_pz2_l_t.length + b_s_pz1_c.length + b_s_pz2.length) := by
+  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_ha ++ b_s_pis ++ b_s_pi0 ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2) (b := b_s_pz2_l)
     (post := b_s_pz2_l_t) (by simp only [code, List.append_assoc]) hk
   simp only [List.length_append, ← Nat.add_assoc] at h
   exact h
 
 /-- Where the code behind the walk `b_s_pz2_l` sits. -/
 theorem at_b_s_pz2_l_t {k : Nat} (hk : XInfixAt code k) :
-    XInfixAt b_s_pz2_l_t (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + b_pz2_l.length + b_pz2_l_t.length + b_s_pz1_c.length + b_s_pz2.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__s_pz2_l").length) := by
-  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_pis ++ b_s_pi0 ++ b_s_pz1_l ++ b_s_pz1_l_t ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l) (b := b_s_pz2_l_t)
+    XInfixAt b_s_pz2_l_t (k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + b_pz2_l.length + b_pz2_l_t.length + b_s_pz1_c.length + b_s_pz2.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__s_pz2_l").length) := by
+  have h := blk_at (pre := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_ha ++ b_s_pis ++ b_s_pi0 ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l) (b := b_s_pz2_l_t)
     (post := []) (by simp only [code, List.append_assoc, List.append_nil]) hk
   simp only [List.length_append, ← Nat.add_assoc] at h
   exact h
@@ -134,8 +112,8 @@ theorem at_b_s_pz2_l_t {k : Nat} (hk : XInfixAt code k) :
 omit [XHost] in
 /-- Where the code behind the walk `b_s_pz2_l` ends. -/
 theorem end_b_s_pz2_l_t (k : Nat) :
-    k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + b_pz2_l.length + b_pz2_l_t.length + b_s_pz1_c.length + b_s_pz2.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__s_pz2_l").length + b_s_pz2_l_t.length =
-      k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_pis.length + b_s_pi0.length + b_s_pz1_l.length + b_s_pz1_l_t.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + b_pz2_l.length + b_pz2_l_t.length + b_s_pz1_c.length + b_s_pz2.length + b_s_pz2_l.length + b_s_pz2_l_t.length := rfl
+    k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + b_pz2_l.length + b_pz2_l_t.length + b_s_pz1_c.length + b_s_pz2.length + (ConLecheX86.Hand.Prove.F5.HeadWalk.walkBlk "defeq_lazy__s_pz2_l").length + b_s_pz2_l_t.length =
+      k + b_entry.length + b_q1.length + b_q1n.length + b_pis.length + b_pi0.length + b_pz1_l.length + b_pz1_l_t.length + b_pz2_c.length + b_q2.length + b_q2n.length + b_s_q1n.length + b_s_ha.length + b_s_pis.length + b_s_pi0.length + b_pz2i_l.length + b_pz2i_l_t.length + b_q2h.length + b_q2c.length + b_np.length + b_full.length + b_restart.length + b_stuck.length + b_true.length + b_ret.length + b_pz1_c.length + b_pz2.length + b_pz2_l.length + b_pz2_l_t.length + b_s_pz1_c.length + b_s_pz2.length + b_s_pz2_l.length + b_s_pz2_l_t.length := rfl
 
 omit [XHost] in
 /-- The tag 5 is an application node's. -/

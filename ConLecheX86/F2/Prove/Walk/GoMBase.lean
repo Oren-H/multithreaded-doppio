@@ -346,14 +346,7 @@ theorem view_tag1 {v : NodeE} (ht : tagOf (.e v) = 1) : ∃ i : Nat, v = .bvar i
 
 /-! ## The image grows -/
 
-theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c where
-  len := h2.len.trans h1.len
-  old j hj := (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj)
-  top := Nat.le_trans h1.top h2.top
-  tabs := by
-    obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h1.tabs
-    obtain ⟨b1, b2, b3, b4, b5, b6⟩ := h2.tabs
-    exact ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩
+theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 /-! ## The walk's post after a recursive call -/
 
@@ -622,7 +615,7 @@ theorem kid_call [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgs x c E) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by omega)).1 (by omega)
+  refine wpS_callR' (x := kidArgs x c E) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by omega)) (by omega)
     (by omega) hmem hal hdf hargs ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
@@ -661,7 +654,7 @@ theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 24)) (dd - 24) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgs x c E) (D := dd - 24) (F := F) htgt (ih (dd - 32) (by omega)).1 (by omega)
+  refine wpS_callR' (x := kidArgs x c E) (D := dd - 24) (F := F) htgt (ih (dd - 32) (by omega)) (by omega)
     (by omega) hmem hal hdf hargs ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
@@ -729,7 +722,7 @@ theorem kid_callB [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAtW x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ cw ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by omega)).1 (by omega)
+  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by omega)) (by omega)
     (by omega) hmem hal hdf hargs ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)

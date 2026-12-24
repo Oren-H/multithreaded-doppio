@@ -84,7 +84,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
   have hwfS2 : x.src.WF2 := hsok.1
   have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hfw : u64At (x.img.us ++ x.sus) (t.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i :=
     fields_of_src hsok hnd
@@ -181,7 +181,7 @@ theorem r_lzero {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L :
   have hwfS2 : x.src.WF2 := hsok.1
   have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlen : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
   have htc := hwfS.top_le
@@ -261,7 +261,7 @@ theorem r_nanon {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L :
   have hwfS2 : x.src.WF2 := hsok.1
   have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlen : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
   have htc := hwfS.top_le
@@ -342,7 +342,7 @@ theorem r_sort {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
   have hwfS2 : x.src.WF2 := hsok.1
   have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlen : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
   have htc := hwfS.top_le
@@ -487,7 +487,7 @@ theorem r_lsucc {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L :
   have hwfS2 : x.src.WF2 := hsok.1
   have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlen : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
   have htc := hwfS.top_le
@@ -632,7 +632,7 @@ theorem r_lparam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L 
   have hwfS2 : x.src.WF2 := hsok.1
   have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlen : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
   have htc := hwfS.top_le
@@ -775,7 +775,7 @@ theorem r_strlit {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L 
   have hwfS2 : x.src.WF2 := hsok.1
   have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlen : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
   have htc := hwfS.top_le
@@ -929,7 +929,7 @@ theorem r_nnum {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
   have hwfS2 : x.src.WF2 := hsok.1
   have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlen : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
   have htc := hwfS.top_le
@@ -1092,7 +1092,7 @@ theorem r_natlit {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L 
   have hwfS2 : x.src.WF2 := hsok.1
   have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hfw : v < 2 ^ 64 → u64At (x.img.us ++ x.sus) (t.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 v :=
     fields_of_src hsok hnd

@@ -50,6 +50,15 @@ theorem lp_rd64_ix {P F : SepProp} {a idx : BitVec 64} {vs : List (BitVec 32)} {
     X86WP.MemRd (Satisfies P) (a + idx * 4#64 + BitVec.ofNat 64 c) .W64 (u64At vs j) :=
   lp_rd64 h (by rw [WordList.ix4_addr a idx c hc, hj]) hb
 
+/-- A goal `X` proved from `G`, and `G` itself: `G` is found while `X` is proved. -/
+theorem lp_join {X G : Prop} (f : (Unit → G) → X) (g : G) : X := f fun _ => g
+
+/-- `4(%rsp)`, a 32-bit read: the upper half of the 64-bit cell at `rsp`. Given by its lemma where it stands in the code:
+the search for the read would first try the address against the arena's and the tables' cells. -/
+theorem lp_rd_hi {P F : SepProp} {a x : BitVec 64} (h : P ⊢ (a ↦₆₄ x) ∗ F) :
+    X86WP.MemRd (Satisfies P) (a + 4#64) .W32 (BitVec.setWidth 32 (x >>> 32)) :=
+  MemRd.of_pts64_in (off := 4) h (by rw [BitVec.add_comm, BitVec.add_sub_cancel]; rfl) (by decide)
+
 variable [XHost]
 
 theorem lp_wpS_rd {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
@@ -91,7 +100,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
   have hw3' : u64At x.x.img.us (x.a.e + 6) = pack b 0 := hw3
   have he32 : x.a.e < 2 ^ 32 := lt32_of_ent hwf hent
   have hex3 : s.regs.r12.toBitVec.toNat + 7 < x.x.img.us.length := by omega
-  have hsl : x.x.lo.toNat + 1048576 ≤ x.x.lim.toNat := hq.slack
+  have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
   have hT56 : 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsp' : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by
     rw [hsp]; exact toNat_subk (a := 56) hT56
@@ -120,10 +129,15 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
     (c := 24) (j := x.a.e + 6) ?hP (by rw [h12]) rfl (by omega))
     (fun hrd64 => ?_)
   case hP => xent
-  xrun hk
+  have hr4 : RdOK (s.regs.rsp.toBitVec + 4#64) 4 := by xacc
+  xstep 5
   · xend
     refine sc_give GiveUp.exhausted h14' h15' hdf hkept ?_
     lp_drop hm
+  refine wpS_cmp (RdM.mem AddrEq.base_disp (lp_rd_hi (a := s.regs.rsp.toBitVec) (x := pack ty v) (by xent)) hr4)
+    (OpRdM.of_rm RdM.reg32) ?_
+  xnorm
+  xrun hk
   · xend
     refine sc_give GiveUp.exhausted h14' h15' hdf hkept ?_
     lp_drop hm
@@ -177,7 +191,10 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
     simp only [QCells, StoreCells2, LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell, WalkArea]
     rw [hS1, hB1, ← hS, ← hB]
     xnormt
-    xrun hk
+    xstep 3
+    refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (lp_rd_hi (a := s.regs.rsp.toBitVec) (x := pack ty v) (by xent)) hr4))
+      WrM.reg32 ?_
+    xnorm
     xcallHe hrec with (⟨x1, ⟨x.a.n, x.a.r, v⟩⟩ : QArgs T SC0Args) (frame := F2)
     case hd => omega
     case hmem =>
@@ -276,33 +293,54 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
         have hS3' : x3.S = s.regs.r14.toBitVec := hS3.trans (hS2.trans (hS1.trans hS.symm))
         have hB3' : x3.B = s.regs.r15.toBitVec := hB3.trans (hB2.trans (hB1.trans hB.symm))
         have hmod := lp_scaM_let hwf hnd hrd hview hm1 hm2 hm3
-        xrun hk
+        apply lp_join
+        · intro key
+          xstep 4
+          ·
+            xrun hk
+            rename_i hc
+            have hne : ¬ (s1.regs.rax.toBitVec.toNat = ty ∧ s2.regs.rax.toBitVec.toNat = v ∧
+                s3.regs.rax.toBitVec.toNat = b) := by
+              rw [lo32_pack hty32 hv32] at hc
+              exact fun h => lp_sw_ne hr1 hc h.1
+            revert hne
+            generalize Flags.sub (BitVec.setWidth 32 s1.regs.rax.toBitVec) (BitVec.setWidth 32 (pack ty v)) = fl
+            generalize s3.regs.rcx = rc
+            revert rc fl
+            exact key ()
+          refine wpS_cmp RdM.reg32 (OpRdM.of_rm
+            (RdM.mem AddrEq.base_disp (lp_rd_hi (a := s.regs.rsp.toBitVec) (x := pack ty v) (by xent)) hr4)) ?_
+          xnorm
+          xrun hk
+          ·
+            rename_i he1 he2 he3
+            rw [lo32_pack hty32 hv32] at he1
+            rw [lp_hi32 hty32 hv32] at he2
+            rw [lo32_pack hb32 (by decide)] at he3
+            have e1 := lp_sw_eq hr1 hty32 he1
+            have e2 := lp_sw_eq hr2 hv32 he2
+            have e3 := lp_sw_eq hr3 hb32 he3
+            rw [e1, e2, e3] at hmod
+            simp only [beq_self_eq_true, Bool.and_self, ite_true] at hmod
+            xcut (.put x3 x.a.e)
+            · exact ⟨⟨hsp, h14', h15', rfl, hkept, hbx, hbp, h12, ⟨hal, hargs1, hacc1, hlim⟩, hcomp⟩,
+                zext32_toNat h12 he32, he32, hms03, hq3, htv3, hgen03, hmemo3, hmod⟩
+            · simp only [Mem7, Pushed4, FrM, QCells, StoreCells2, LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell,
+                WalkArea]
+              rw [hT, hS3', hB3']
+              xnormt
+              rw [below8 (T := s.regs.rsp.toBitVec) (by omega)]
+              xsep hm
+          ·
+            rename_i hc
+            rw [lp_hi32 hty32 hv32] at hc
+            exact key () _ _ (fun h => lp_sw_ne hr2 hc h.2.1)
+          ·
+            rename_i hc
+            rw [lo32_pack hb32 (by decide)] at hc
+            exact key () _ _ (fun h => lp_sw_ne hr3 hc h.2.2)
         ·
-          rename_i he1 he2 he3
-          rw [lo32_pack hty32 hv32] at he1
-          rw [lp_hi32 hty32 hv32] at he2
-          rw [lo32_pack hb32 (by decide)] at he3
-          have e1 := lp_sw_eq hr1 hty32 he1
-          have e2 := lp_sw_eq hr2 hv32 he2
-          have e3 := lp_sw_eq hr3 hb32 he3
-          rw [e1, e2, e3] at hmod
-          simp only [beq_self_eq_true, Bool.and_self, ite_true] at hmod
-          xcut (.put x3 x.a.e)
-          · exact ⟨⟨hsp, h14', h15', rfl, hkept, hbx, hbp, h12, ⟨hal, hargs1, hacc1, hlim⟩, hcomp⟩,
-              zext32_toNat h12 he32, he32, hms03, hq3, htv3, hgen03, hmemo3, hmod⟩
-          · simp only [Mem7, Pushed4, FrM, QCells, StoreCells2, LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell,
-              WalkArea]
-            rw [hT, hS3', hB3']
-            xnormt
-            rw [below8 (T := s.regs.rsp.toBitVec) (by omega)]
-            xsep hm
-        all_goals
-          have hne : ¬ (s1.regs.rax.toBitVec.toNat = ty ∧ s2.regs.rax.toBitVec.toNat = v ∧
-              s3.regs.rax.toBitVec.toNat = b) := by
-            first
-              | (rename_i hc; rw [lo32_pack hty32 hv32] at hc; exact fun h => lp_sw_ne hr1 hc h.1)
-              | (rename_i hc1 hc; rw [lp_hi32 hty32 hv32] at hc; exact fun h => lp_sw_ne hr2 hc h.2.1)
-              | (rename_i hc1 hc2 hc; rw [lo32_pack hb32 (by decide)] at hc; exact fun h => lp_sw_ne hr3 hc h.2.2)
+          intro rc fl hne
           have hif : (s1.regs.rax.toBitVec.toNat == ty && s2.regs.rax.toBitVec.toNat == v &&
               s3.regs.rax.toBitVec.toNat == b) = false := by
             simp only [Bool.and_eq_false_iff, beq_eq_false_iff_ne, ne_eq]
@@ -314,7 +352,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
           rw [hif] at hmod
           simp only [Bool.false_eq_true, ite_false] at hmod
           have hdm := hH.dm_le
-          have hcs : cSlack = 1048576 := rfl
+          have hcs : cSlack = 331776 := rfl
           have hlodm : x.x.lo.toNat + dm ≤ (s.regs.rsp.toBitVec - 8#64).toNat := by
             have := hA8.1; rw [toNat_subk (a := 8) (by omega)]; omega
           have hd1' : (x3.st.decodeE (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat).isSome := by

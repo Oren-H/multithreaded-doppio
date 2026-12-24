@@ -64,6 +64,51 @@ theorem poolF_ews (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : Mac
   · unfold poolF EnvCells
     xent
 
+/-- The constant's node in the frame, apart from what lies beside the pool. -/
+theorem poolF_L (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (Z Q : SepProp) :
+    ∃ F, Q ∗ poolF dd x R ra t Z ⊢ ((fp t + 56#64) ↦₆₄ t.regs.rcx.toBitVec) ∗ F := by
+  refine ⟨?_, ?_⟩
+  rotate_left
+  · unfold poolF args4
+    xent
+
+/-- The arena's words, apart from what lies beside the pool. -/
+theorem poolF_us (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (Z Q : SepProp) :
+    ∃ F, Q ∗ poolF dd x R ra t Z ⊢ X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.img.us ∗ F := by
+  refine ⟨?_, ?_⟩
+  rotate_left
+  · unfold poolF StoreCells2
+    xent
+
+/-- The stack limit's cell, apart from what lies beside the pool. -/
+theorem poolF_lim (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (Z Q : SepProp) :
+    ∃ F, Q ∗ poolF dd x R ra t Z ⊢ ((t.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ F := by
+  refine ⟨?_, ?_⟩
+  rotate_left
+  · unfold poolF Range.Cells
+    xent
+
+/-! ## The call with another pool -/
+
+/-- The ghost values with the pool `pws`. -/
+def withPool (x : TopArgs V) (pws : List (BitVec 64)) : TopArgs V := { x with lxws := tblWs x.lxws ++ pws }
+
+/-- What holds of the ghost values holds with a grown pool. -/
+theorem TopG.withPool {dm dd : Nat} {x : TopArgs V} {t : MachineData} (G : TopG V dm dd x t) {pws : List (BitVec 64)} (hlx : LxOK x.st x.lxb (tblWs x.lxws ++ pws))
+    (hna : ConLecheX86.Hand.Lx.NaOK x.nmOf x.lxb (tblWs x.lxws ++ pws)) : TopG V dm dd (LrTop.withPool x pws) t := by
+  obtain ⟨⟨hP, hr⟩, h2, h3, h4, h5, h6⟩ := G
+  exact ⟨⟨⟨hP.ok, hP.vok, hP.args, hP.closed, hP.view, hP.link, hP.o0, hP.us0, hP.rec_, hP.et, hP.eb, hP.en, hP.lvls, hP.lv, hP.len, hP.wlen, hP.wbase, hP.stamps, hlx, hP.lxb,
+    hna, hP.name⟩, hr⟩, h2, h3, h4, h5, h6⟩
+
+theorem WalkCase.withPool {x : TopArgs V} {t : MachineData} (h : WalkCase fe x t) (pws : List (BitVec 64)) : WalkCase fe (LrTop.withPool x pws) t :=
+  ⟨h.lp, h.opn, h.ovl, h.k16, h.rng, h.kpos, h.names, h.names32, h.nid, h.find⟩
+
+theorem poolF_with (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (Z : SepProp) (pws : List (BitVec 64)) (hl : x.lxws.length = 4194304) :
+    poolF dd (withPool x pws) R ra t Z = poolF dd x R ra t Z := by
+  unfold poolF
+  rw [show tblWs (withPool x pws).lxws = tblWs x.lxws from ConLecheX86.Hand.Lx.tblWs_append (ConLecheX86.Hand.Lx.tblWs_length hl)]
+  rfl
+
 /-! ## Back to the way out, and to the entry -/
 
 /-- The frame below the saved words given back. -/

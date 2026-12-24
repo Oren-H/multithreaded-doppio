@@ -36,11 +36,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G2
 
 open_if_ns ConLecheX86.Prove.F11.Leaf
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G2 ConLecheX86.F2.Prove.F11.Leaf
-open ConLecheX86.Prove.F11.G2.SumCtor (b0 b1 b2 b4 b5 b6 sms sc St zx wpS_ent' roAcc_rd ro_agree am_get_bind
-  am_bind_ok am_bind_inv am_pure_inv am_pure_eq am_unwrap am_fail_ne viewApp_eq viewFVarTy_eq etag tagOf_eq
-  tagOf_none getAppFn_ro getAppArgs_ro fvarTypeD_fvar structDomsB_ok r_idx_take2 r_idx_give2 r_idx_wpS_take2
-  r_idx_split r_idx_getD_u32 r_idx_give2' r_idx_r8 r_idx_liveL_ext r_idx_pts32_memRegion r_idx_ibList_memRegion
-  r_idx_join r_idx_fold r_idx_foldR r_idx_room r_idx_cut8 r_idx_frame11)
+open ConLecheX86.Prove.F11.G2.SumCtor (b0 b1 b2 b4 b5 b6 sms sc St zx wpS_ent' roAcc_rd ro_agree am_get_bind am_bind_ok am_bind_inv am_pure_inv am_unwrap viewApp_eq viewFVarTy_eq etag tagOf_eq tagOf_none getAppFn_ro getAppArgs_ro fvarTypeD_fvar structDomsB_ok r_idx_take2 r_idx_give2 r_idx_wpS_take2 r_idx_split r_idx_getD_u32 r_idx_give2' r_idx_r8 r_idx_liveL_ext r_idx_pts32_memRegion r_idx_ibList_memRegion r_idx_join r_idx_fold r_idx_foldR r_idx_room r_idx_cut8 r_idx_frame11)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 /-- `m ⊨ anyHeap ∗ R` from `h : m ⊨ A₁ ∗ (A₂ ∗ (… ∗ R))`, by forward steps only. -/

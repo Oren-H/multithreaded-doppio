@@ -8,7 +8,6 @@ import ConLecheX86.Prove.F7.KOut
 import ConLecheX86.Prove.F5c.ConstAtC
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.Store.WordsSub
-import AsmRead
 import X86WP.Loop.Tactic
 
 open Kraken.X64

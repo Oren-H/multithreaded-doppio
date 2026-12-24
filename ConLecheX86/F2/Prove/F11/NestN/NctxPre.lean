@@ -219,9 +219,7 @@ theorem getD_map_at {α β : Type _} (f : α → β) (l : List α) (j : Nat) (d 
 
 syntax "xdropG " term : tactic
 macro_rules
-  | `(tactic| xdropG $h) => `(tactic| first
-      | exact ConLecheX86.Prove.F7.any_frame $h
-      | (apply ConLecheX86.Prove.F7.any_absorb; xdropG $h))
+  | `(tactic| xdropG $h) => `(tactic| (have h0 := ConLecheX86.Prove.F7.any_frame $h; repeat (first | with_reducible exact h0 | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-! The tail's small pieces. -/
 
@@ -446,10 +444,6 @@ theorem lpsRO_split (L : BitVec 64) (lps : List Handle) (lw : List (BitVec 64))
   (ConLecheX86.F2.Prove.F11.NestN.Nctx.Freezes.of_roPlain (ROPlain.pointsToWords64RO L lw)).mono
     (ConLecheX86.Compose.Bridge.B14.lps_split hlat hrd)
 
-/-- **`nctxPre_freezes_own` with the four u32 arrays' bytes kept as room bytes**: each
-array frozen read-only into `NctxPre` is held a second time (a read-only cell may be held twice,
-`NctxRoom.hsRO_room`) and gives its bytes to a `RoomBytes` span, which the region carries past the holes call
-to `ctxSig.out`'s span `[X + 128, rt')`. -/
 theorem nctxPre_freezes_own_room (C : BitVec 64) (ctx : NestCtx) (cw : List (BitVec 64)) (w10 : BitVec 64)
     (Anm Alps Apar Anx Afm : BitVec 64) (lps : List Handle) (nm pv nx fm : List (BitVec 32))
     (hlps : ctx.lps = lps)

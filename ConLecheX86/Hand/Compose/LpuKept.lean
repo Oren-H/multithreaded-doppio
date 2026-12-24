@@ -1,7 +1,7 @@
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.Hand.Kept.FrLpu
 import ConLecheX86.Hand.Prove.Lpu.TopSpec
-import ConLecheX86.Hand.Prove.Lpu2.Top
+import ConLecheX86.Hand.Prove.Lpu2.TopSpec
 
 open Kraken.X64
 
@@ -317,7 +317,7 @@ word and the other five tenants. -/
 def irTailU (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 3840#64) ↦₆₄ k.irK48) ∗ tblCells S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗ FrLx.cells S k.mem.fr.lx ∗
     FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
-    FrXs.cells S k.mem.fr.xs
+    FrXs.cells S k.mem.fr.xs ∗ FrCtx.cells S k.mem.fr.ctx ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later
 
 /-- **The last atom of the kept cells is the table's tenant's cells and the rest.** -/
 theorem irTailW_split (S : BitVec 64) (k : KeptW) :
@@ -343,7 +343,7 @@ theorem keptOK_U {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe : 
 theorem memSame_U {k : KeptW} {g : BitVec 32} {ws : List (BitVec 64)} {f : FrLpu.Img}
     (hf : FrLpu.Same k.mem.fr.lpu f) : MemSame k.mem (keptU k g ws f).mem :=
   ⟨TblSame.refl k.mem, hf, FrLx.Same.refl _, FrWsc.Same.refl _, FrLlq.Same.refl _, FrPwm.Same.refl _,
-    FrXs.Same.refl _⟩
+    FrXs.Same.refl _, FrCtx.Same.refl _, FrAsk.Same.refl _, FrHome.Same.refl _, FrLater.Same.refl _⟩
 
 /-- The tenant's access facts out of the kept tables' over the map. -/
 theorem acc_lpu [XHost] {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {S B : BitVec 64} {k : KeptW}

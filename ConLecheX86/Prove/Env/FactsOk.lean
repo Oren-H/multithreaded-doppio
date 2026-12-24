@@ -3,9 +3,9 @@ import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
 import X86WP.Heap.FldSimp
-import ConLecheX86Text.G6b1
 import ConLecheX86.Prove.Env.FactsBits
 import ConLecheX86.Prove.Env.FactsTopBV
+import AsmRead
 
 open Kraken.X64
 

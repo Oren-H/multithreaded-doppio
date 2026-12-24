@@ -39,8 +39,6 @@ theorem viewS_inj {st : Store} (hwf : st.WF) {a b : Handle} {x : String}
     (ha : st.viewS? a = some x) (hb : st.viewS? b = some x) : a = b :=
   node?_inj hwf (node?_of_viewS ha) (node?_of_viewS hb)
 
-/-! ## L-HC: under `WF`, equal decodes are equal handles -/
-
 theorem decodeS_inj {st : Store} (hwf : st.WF) {a b : Handle} {x : String}
     (ha : st.decodeS a = some x) (hb : st.decodeS b = some x) : a = b := by
   unfold Store.decodeS at ha hb
@@ -142,18 +140,29 @@ theorem decodeLs_inj {st : Store} (hwf : st.WF) {a b : Handle} {us : List Level}
   subst hs
   exact viewLs_inj hwf va vb
 
-/-- L-HC for terms. -/
+/-- A node's handle is not 0. -/
+theorem viewE_pos {st : Store} (hwf : st.WF) {h : Handle} {v : NodeE} (hv : st.viewE? h = some v) : 0 < h := by
+  unfold Store.viewE? at hv
+  split at hv
+  · rename_i hn
+    unfold Store.node? at hn
+    obtain ⟨ent, he, -⟩ := Option.map_eq_some_iff.mp hn
+    exact (hwf.span h ent he).1
+  · cases hv
+
 theorem decodeE_inj {st : Store} (hwf : st.WF) {a b : Handle} {e : Expr}
     (ha : st.decodeE a = some e) (hb : st.decodeE b = some e) : a = b := by
   induction e generalizing a b with
   | bvar i =>
     exact viewE_inj hwf (decodeE_bvar_inv ha) (decodeE_bvar_inv hb)
   | fvar idx ty ih =>
-    obtain ⟨ta, va, -, dta⟩ := decodeE_fvar_inv ha
-    obtain ⟨tb, vb, -, dtb⟩ := decodeE_fvar_inv hb
+    obtain ⟨ia, ta, ea, va, -, dta⟩ := decodeE_fvar_inv ha
+    obtain ⟨ib, tb, eb, vb, -, dtb⟩ := decodeE_fvar_inv hb
     have ht : ta = tb := ih dta dtb
     subst ht
-    exact viewE_inj hwf va vb
+    rcases numIn_inj (viewE_pos hwf va) (viewE_pos hwf vb) (ea.symm.trans eb) with ⟨-, rfl⟩ | ⟨-, -, h⟩
+    · exact viewE_inj hwf va vb
+    · exact h
   | sort u =>
     obtain ⟨ua, va, -, dua⟩ := decodeE_sort_inv ha
     obtain ⟨ub, vb, -, dub⟩ := decodeE_sort_inv hb
@@ -222,8 +231,6 @@ theorem decodeE_inj {st : Store} (hwf : st.WF) {a b : Handle} {e : Expr}
     subst hn hx
     exact viewE_inj hwf va vb
 
-/-- L-HC, the form the transcription uses: on decoding handles, con-leche's `==` on the decoded terms
-is the handle compare. -/
 theorem beq_decodeE {st : Store} (hwf : st.WF) {a b : Handle} {ea eb : Expr}
     (ha : st.decodeE a = some ea) (hb : st.decodeE b = some eb) : (ea == eb) = (a == b) := by
   rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq]

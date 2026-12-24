@@ -26,6 +26,7 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
@@ -134,7 +135,7 @@ theorem sim_sort_kid {st : Store} (hwf : st.WF) {i u : Nat} (hv : st.viewE? i = 
 theorem sim_fvar_kid {st : Store} (hwf : st.WF) {i idx ty : Nat} (hv : st.viewE? i = some (.fvar idx ty)) :
     LiveE st ty := by
   have hs := ConLecheX86.Link.decodeE_isSome_of_view hwf hv
-  have he : st.decodeE i = (st.decodeE ty).map (ConLeche.Expr.fvar idx) := ConLecheX86.Link.decodeE_of_view hwf hv
+  have he : st.decodeE i = (st.decodeE ty).map (ConLeche.Expr.fvar (Store.numIn st.ctx i idx)) := ConLecheX86.Link.decodeE_of_view hwf hv
   rw [he, Option.isSome_map] at hs
   exact sim_liveE_of_decode hs
 
@@ -236,7 +237,7 @@ theorem bm_sort {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} {σ : RState} {u : Na
 theorem bm_fvar {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} {σ : RState} {idx ty : Nat}
     (hv : σ.store.viewE? x.i = some (.fvar idx ty)) :
     bodyM L K n x fe e σ =
-      (if idx < x.d then pure ty else failE (.invalid "free variable out of scope") : RM Handle) σ := by
+      (if idx < x.d ∨ 2 ^ 29 ≤ idx then pure ty else failE (.invalid "free variable out of scope") : RM Handle) σ := by
   rw [bodyM_other hv (by simp [tagOf])]
   obtain ⟨i, f, d⟩ := x
   have h1 := sim_viewE hv
@@ -278,11 +279,11 @@ theorem ib_natLit (k : KnotH) {fe : EnvV} {d i : Nat} {σ σ1 σ2 : RState} {v r
   simp only [hsz, if_false, ite_false, ↓reduceIte]
   exact htail
 
-theorem ib_natLitS (k : KnotH) {fe : EnvV} {d i : Nat} {σ σ1 σ2 : RState} {v r : Nat}
+theorem ib_natLitS {pk : Handle → RM (Option Handle)} (k : KnotH) {fe : EnvV} {d i : Nat} {σ σ1 σ2 : RState} {v r : Nat}
     (hv : σ.store.viewE? i = some (.natLit v)) (hlit : fe.natLitH σ = .ok (true, σ1))
     (hsz : ¬ ConLeche.Cached.natSizeBytes v > σ1.maxNatSize)
     (htail : (do let ni ← nameNat fe; let nil ← lsNilF2; mkEF2 (.const ni nil)) σ1 = .ok (r, σ2)) :
-    inferBodySHF2 k fe d i σ = .ok (r, σ2) := by
+    inferBodySHF2 pk k fe d i σ = .ok (r, σ2) := by
   have h1 := sim_viewE hv
   show (viewE i >>= _) σ = _
   rw [RM.bind_ok h1]
@@ -296,14 +297,14 @@ theorem ib_natLitS (k : KnotH) {fe : EnvV} {d i : Nat} {σ σ1 σ2 : RState} {v 
 theorem bm_simple {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} {σ : RState} {v : NodeE} {r : Nat} {σ' : RState}
     (hv : σ.store.viewE? x.i = some v) (hn : tagOf (.e v) ≠ 5)
     (hio : x.f = true → inferBodyIOHF2 (K fe n e) fe x.d x.i σ = inferBodyHF2 (K fe n e).ioView fe x.d x.i σ)
-    (hS : ∀ k, inferBodySHF2 k fe x.d x.i σ = .ok (r, σ'))
+    (hS : ∀ pk k, inferBodySHF2 pk k fe x.d x.i σ = .ok (r, σ'))
     (h : ∀ k, inferBodyHF2 k fe x.d x.i σ = .ok (r, σ')) (hn8 : tagOf (.e v) ≠ 8 := by simp [tagOf]) :
     bodyM L K n x fe e σ = .ok (r, σ') := by
   rw [bodyM_other hv hn hn8]
   obtain ⟨i, f, d⟩ := x
   cases f
-  · show inferBodySHF2 (K fe n e) fe d i σ = _
-    exact hS _
+  · show inferBodySHF2 (probeU fe e .infer) (K fe n e) fe d i σ = _
+    exact hS _ _
   · show inferBodyIOHF2 (K fe n e) fe d i σ = _
     rw [hio rfl]
     exact h _
@@ -401,7 +402,7 @@ theorem sort_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd1 nd2 : Nat}
   have hu := sim_sort_kid hrep.1.wf hview
   have hu32 := sim_liveL_lt32 hrep.1.wf hu
   obtain ⟨hu2, -⟩ := sim_u64_pack hfo hu32 (by decide)
-  have hBw : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hB ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hB ▸ hacc.1.2.1
   refine bret_wpS_ent (amem_of W hb hsp hS hB) ?_
   simp only [AMem, bret_FrameS, KCells, StoreCells2]
   xrun hk
@@ -487,7 +488,7 @@ theorem sort_arm {k : Nat} (hk : XInfixAt InferBody.code k) {nd1 nd2 : Nat}
   exact (acuts W "infer_body__sort" n y R ra t (.sort u)).runs_label
     (fun | .arm => sort_region L W K hk hls hms hn1 hn2 n y R ra t u) .arm rfl (s := { s with dmem := m }) hpre hm
 
-/-! ## `infer_body__fvar`: the index against the depth, the type -/
+/-! ## `infer_body__fvar`: the number against the depth and the least name, the type -/
 
 theorem fvar_region {k : Nat} (hk : XInfixAt InferBody.code k)
     (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (idx ty : Nat) :
@@ -502,24 +503,33 @@ theorem fvar_region {k : Nat} (hk : XInfixAt InferBody.code k)
   have hty32 := hty.lt32 hrep.1.wf
   have hidx32 : idx < 2 ^ 32 := of_decide_eq_true (sim_fits hrep.1.wf hview)
   obtain ⟨hu2, hu3⟩ := sim_u64_pack hfo hidx32 hty32
-  have hBw : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hB ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hB ▸ hacc.1.2.1
   refine bret_wpS_ent (amem_of W hb hsp hS hB) ?_
   simp only [AMem, bret_FrameS, KCells, StoreCells2]
   xrun hk stops ["infer_body__ret"]
-  ·
-    xend
-    exact ConLecheX86.F2.Prove.F7.rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 hdf hkept (sim_end_any hm (by xent))
-  ·
-    have hc : (BitVec.setWidth 64 (y.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).ult
-        s.regs.r12.toBitVec = true := by
-      assumption
-    rw [hbx] at hc
-    simp only [BitVec.ult, decide_eq_true_eq] at hc
-    rw [sim_unit_val hu2 hidx32, h12] at hc
+  all_goals first
+  | (xend
+     exact ConLecheX86.F2.Prove.F7.rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 hdf hkept (sim_end_any hm (by xent)))
+  | skip
+  all_goals
+    have hor : idx < y.a.d ∨ 2 ^ 29 ≤ idx := by
+      first
+      | (left
+         have hc : (BitVec.setWidth 64 (y.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).ult s.regs.r12.toBitVec = true := by assumption
+         rw [hbx] at hc
+         simp only [BitVec.ult, decide_eq_true_eq] at hc
+         rw [sim_unit_val hu2 hidx32, h12] at hc
+         exact hc)
+      | (right
+         have hc : (BitVec.setWidth 64 (y.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).ult 536870912#64 = false := by assumption
+         rw [hbx] at hc
+         simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hc
+         rw [sim_unit_val hu2 hidx32] at hc
+         exact hc)
     have hrax : (BitVec.setWidth 64 (y.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat = ty := by
       rw [hbx]; exact sim_unit_val hu3 hty32
     refine to_ret L W K hk (fun _ h => Or.inl h) ty y.σ y.x y.φ
-      ⟨hsp, hdf, hkept, h14, h15, hrax, hentry, (bm_fvar L K hview).trans (by rw [ite_cond_eq_true _ _ (eq_true hc)]; rfl), hty,
+      ⟨hsp, hdf, hkept, h14, h15, hrax, hentry, (bm_fvar L K hview).trans (by rw [ite_cond_eq_true _ _ (eq_true hor)]; rfl), hty,
         hrep, ConLecheX86.F2.Prove.F7.KGeom.refl y.x, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩ ?_
     intro m hm
     simp only [RetMem]
@@ -684,7 +694,7 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
     have hacc1 := hacc.of_geom hgeo1
     have hl83 : 83 ≤ x1.hs.length := hHl _ _ _ hrep1
     have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x1.hs.length) := hS ▸ hacc1.2.2.2.1
-    have hBw : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB ▸ hacc1.1.2.1
+    have hBw : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB ▸ hacc1.1.2.1
     have hIH := hH _ _ _ hrep1
     have hview1 : σ1.store.viewE? y.a.i = some (.natLit v) := hext1.viewE? hview
     obtain ⟨hi3, -⟩ := sim_span hrep1.1 hview1 rfl
@@ -697,6 +707,9 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
         σ1.maxNatSize = ConLeche.Cached.maxNatSizeDefault) := ⟨⟨hm1', hview, hmx1⟩⟩
     simp only [KAt, KCells, StoreCells2]
     rw [hS, hB]
+    xnormt
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x1.img.us) (by xent) hBw (fun hUl => ?_)
+    obtain ⟨rl0, al0⟩ := hUl.unit0 s.regs.rbx.toBitVec (by rw [hbx]; omega)
     by_cases hbig : 2 ^ 64 ≤ v
     ·
       have hi5 := sim_span_big hrep1.1 hview1 hbig
@@ -711,7 +724,16 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
       have hk4 : u64At x1.img.us (y.a.i + 8) = BitVec.ofNat 64 (limbs v) := hck 0 (Nat.succ_pos _)
       have hl32 : limbs v < 2 ^ 32 := of_decide_eq_true (sim_fits hrep1.1.wf hview1)
       clear hm1 hm1' hview hview1 hmx1 hpay hnode1 hnb hck hgv hmx hH hHl hlq hlo_
+      xstep 4
+      rotate_left 1
+      · exact absurd (by assumption) hbit1
+      clear rl0 al0
+      obtain ⟨rl8, al8⟩ := hUl.pair s.regs.rbx.toBitVec 32 8 rfl (by rw [hbx]; omega)
+      xstep 4
+      rotate_left 1
+      clear rl8 al8 hUl
       xrun hk stops ["infer_body__ret"]
+      rotate_left 1
       ·
         xend
         exact ConLecheX86.F2.Prove.F7.rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 rfl hkept (sim_end_any hm (by xent))
@@ -735,7 +757,7 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
           omega
         refine to_ret L W K hk (fun _ h => Or.inl h) (x1.hs.getD 69 0).toNat σ1 x1 φ1
           ⟨hsp, rfl, hkept, h14, h15, sim_h82 (by omega), hentry,
-            bm_simple L K hview (by simp [tagOf]) (fun _ => io_natLit hview) (fun k => ib_natLitS k hview hm1' hsz (hIH.nat σ1 rfl))
+            bm_simple L K hview (by simp [tagOf]) (fun _ => io_natLit hview) (fun _ k => ib_natLitS k hview hm1' hsz (hIH.nat σ1 rfl))
               (fun k => ib_natLit k hview hm1' hsz (hIH.nat σ1 rfl)),
             hIH.liveNat, hrep1, hgeo1, hext1, hφ1', hext1_pk⟩ ?_
         intro m hm
@@ -752,11 +774,15 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
         have : ¬ (fld ((x1.img.us.getD y.a.i 0#32).setWidth 64) 11 1 = 1) := fun h => hbig (hnb ▸ h)
         omega
       clear hm1 hm1' hview hview1 hmx1 hpay hnode1 hnb hmx hH hHl hlq hlo_
-      xrun hk stops ["infer_body__ret"]
+      xstep 4
+      rotate_left 2
+      · rename_i h; rw [hbit0] at h; exact absurd h (by decide)
       ·
         xend
         exact ConLecheX86.F2.Prove.F7.rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 rfl hkept (sim_end_any hm (by xent))
       ·
+        clear rl0 al0 hUl
+        xrun hk stops ["infer_body__ret"]
         obtain ⟨hm1', hview, hmx1⟩ := hK.out
         have hb1 : v1 = true := resB_true hres1' (by assumption)
         subst hb1
@@ -764,7 +790,7 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
           rw [sim_small_size hsmall, hmx1]; decide
         refine to_ret L W K hk (fun _ h => Or.inl h) (x1.hs.getD 69 0).toNat σ1 x1 φ1
           ⟨hsp, rfl, hkept, h14, h15, sim_h82 (by omega), hentry,
-            bm_simple L K hview (by simp [tagOf]) (fun _ => io_natLit hview) (fun k => ib_natLitS k hview hm1' hsz (hIH.nat σ1 rfl))
+            bm_simple L K hview (by simp [tagOf]) (fun _ => io_natLit hview) (fun _ k => ib_natLitS k hview hm1' hsz (hIH.nat σ1 rfl))
               (fun k => ib_natLit k hview hm1' hsz (hIH.nat σ1 rfl)),
             hIH.liveNat, hrep1, hgeo1, hext1, hφ1', hext1_pk⟩ ?_
         intro m hm

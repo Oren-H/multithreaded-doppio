@@ -241,11 +241,4 @@ theorem ib_pi_result_meets_code {k : Nat} (hk : XInfixAt code k) :
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, hargs, hacc,
       hstk.ret (by decide)⟩ hmem
 
-/-- **`ib_pi_result`, the pinned text**: the code the reader reads
-from the file, placed anywhere in any host program, meets `G0.piResultC σ` with reservation 0, for every model
-state type `σ` with `[IndCtx σ]`. -/
-theorem ib_pi_result_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_strip_pis k) :
-    (ConLecheX86.F2.Prove.F11.G0.piResultC σ).Meets 0 (Kraken.Labels.label! "ib_pi_result") :=
-  ib_pi_result_meets_code (F2.Prove.F11.G0.StripCode.code_eq_text ▸ hk)
-
 end ConLecheX86.F2.Prove.F11.G0.PiResult

@@ -61,6 +61,4 @@ end ConLecheX86.Prove.F11.Crest.NestCr
 
 namespace ConLecheX86.Prove.F11.Crest
 
-open ConLecheX86.Prove.F11.Nest (nccC ncrC)
-
 end ConLecheX86.Prove.F11.Crest

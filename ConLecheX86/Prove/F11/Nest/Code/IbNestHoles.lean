@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F11Nest2
+import AsmRead
 
 open Kraken.X64
 
@@ -69,8 +69,5 @@ ib_nest_holes__ret:
 def code_ib_nest_holes : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
 
 def code : Program := code_ib_nest_holes
-
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F11Nest2.fn.ib_nest_holes := by rfl
 
 end ConLecheX86.Prove.F11.Nest.Code.IbNestHoles

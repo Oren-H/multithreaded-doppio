@@ -24,7 +24,7 @@ pa_ind_res:
   movq 16(%r12), %rbx
   movq 24(%r12), %rbp⸩
 
-/-- `pa_ind_res__ty:` (28 instructions). -/
+/-- `pa_ind_res__ty:` (32 instructions). -/
 def b_ty : Program := ⸨prog|
 pa_ind_res__ty:
   testq %rbp, %rbp
@@ -41,16 +41,20 @@ pa_ind_res__ty:
   movq 32(%rbx), %rsi
   callq pa_rlist
   movq 80(%rbx), %rax
-  cmpq 1048(%r14), %rax
+  cmpq 1072(%r14), %rax
   jae cl_reject
   movq 1024(%r14), %rcx
   movl (%rcx,%rax,4), %eax
+  testl %eax, %eax
+  je cl_reject
   movq %rax, 80(%rbx)
   movq 112(%rbx), %rax
-  cmpq 1064(%r14), %rax
+  cmpq 1072(%r14), %rax
   jae cl_reject
   movq 1040(%r14), %rcx
   movl (%rcx,%rax,4), %eax
+  testl %eax, %eax
+  je cl_reject
   movq %rax, 112(%rbx)
   addq $160, %rbx
   subq $1, %rbp
@@ -61,9 +65,9 @@ def b_ct0 : Program := ⸨prog|
 pa_ind_res__ct0:
   movq 32(%r12), %rbx
   movq 40(%r12), %rbp
-  movq 1048(%r14), %rdx
+  movq 1072(%r14), %rdx
   movq 1024(%r14), %rsi
-  movq 1064(%r14), %r8
+  movq 1072(%r14), %r8
   movq 1040(%r14), %r9⸩
 
 /-- `pa_ind_res__ct:` (7 instructions). -/
@@ -77,7 +81,7 @@ pa_ind_res__ct:
   je pa_ind_res__ctb
   orq 8(%rbx), %rax⸩
 
-/-- `pa_ind_res__ctb:` (9 instructions). -/
+/-- `pa_ind_res__ctb:` (11 instructions). -/
 def b_ctb : Program := ⸨prog|
 pa_ind_res__ctb:
   shrq $32, %rax
@@ -88,20 +92,26 @@ pa_ind_res__ctb:
   cmpq %rdx, %rax
   jae cl_reject
   movl (%rsi,%rax,4), %eax
+  testl %eax, %eax
+  je cl_reject
   movq %rax, 16(%rbx)⸩
 
-/-- `pa_ind_res__ctn:` (13 instructions). -/
+/-- `pa_ind_res__ctn:` (17 instructions). -/
 def b_ctn : Program := ⸨prog|
 pa_ind_res__ctn:
   movq 48(%rbx), %rax
   cmpq %rdx, %rax
   jae cl_reject
   movl (%rsi,%rax,4), %eax
+  testl %eax, %eax
+  je cl_reject
   movq %rax, 48(%rbx)
   movq 72(%rbx), %rax
   cmpq %r8, %rax
   jae cl_reject
   movl (%r9,%rax,4), %eax
+  testl %eax, %eax
+  je cl_reject
   movq %rax, 72(%rbx)
   addq $80, %rbx
   subq $1, %rbp
@@ -113,7 +123,7 @@ pa_ind_res__rc0:
   movq 48(%r12), %rbx
   movq 56(%r12), %rbp⸩
 
-/-- `pa_ind_res__rc:` (27 instructions). -/
+/-- `pa_ind_res__rc:` (31 instructions). -/
 def b_rc : Program := ⸨prog|
 pa_ind_res__rc:
   testq %rbp, %rbp
@@ -127,24 +137,28 @@ pa_ind_res__rc:
   movq 8(%rbx), %rdi
   movq 16(%rbx), %rsi
   callq pa_rlist
-  movq 1048(%r14), %r10
+  movq 1072(%r14), %r10
   movq 1024(%r14), %r11
-  movq 1064(%r14), %r8
+  movq 1072(%r14), %r8
   movq 1040(%r14), %r9
   movq 56(%rbx), %rax
   cmpq %r10, %rax
   jae cl_reject
   movl (%r11,%rax,4), %eax
+  testl %eax, %eax
+  je cl_reject
   movq %rax, 56(%rbx)
   movq 112(%rbx), %rax
   cmpq %r8, %rax
   jae cl_reject
   movl (%r9,%rax,4), %eax
+  testl %eax, %eax
+  je cl_reject
   movq %rax, 112(%rbx)
   movq 96(%rbx), %rdx
   movq 104(%rbx), %rsi⸩
 
-/-- `pa_ind_res__ru:` (18 instructions). -/
+/-- `pa_ind_res__ru:` (22 instructions). -/
 def b_ru : Program := ⸨prog|
 pa_ind_res__ru:
   testq %rsi, %rsi
@@ -156,11 +170,15 @@ pa_ind_res__ru:
   cmpq %r10, %rax
   jae cl_reject
   movl (%r11,%rax,4), %eax
+  testl %eax, %eax
+  je cl_reject
   movq %rax, 8(%rdx)
   movq 24(%rdx), %rax
   cmpq %r8, %rax
   jae cl_reject
   movl (%r9,%rax,4), %eax
+  testl %eax, %eax
+  je cl_reject
   movq %rax, 24(%rdx)
   addq $32, %rdx
   subq $1, %rsi
@@ -192,19 +210,19 @@ def ArgsOK (x : Args) : Prop :=
   x.LR.getD 7 0#64 = BitVec.ofNat 64 x.rcs.length ∧
   TysAt rawR rawR x.lb x.LW x.IW x.o x.tys ∧ CtsAt rawR rawR x.lb x.LW x.IW x.oc x.cts ∧
   RcsAt rawR rawR x.lb x.LW x.IW x.or x.rcs ∧ RcsRules rawR rawR x.rb x.RW x.IW x.or x.rcs ∧ Layout x ∧
-  MapOK x.p.names x.m.nm x.m.nn x.m.cap ∧ MapOK x.p.exprs x.m.ex x.m.ne x.m.cap ∧ x.m.cap ≤ 2 ^ 32 ∧
+  Look x.p.names x.ren.names.word x.m.nm.cells x.m.cap ∧ Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap ∧ x.m.cap ≤ 2 ^ 32 ∧
   8 * x.IW.length < 2 ^ 64 ∧ x.LW.length < 2 ^ 32 ∧ 8 * x.RW.length < 2 ^ 64
 
 def ResOK (x : Args) : Prop :=
   TysAt (namesR x.p) (exprsR x.p) x.lb (LWs x x.tys.length x.rcs.length)
-      (IWs x x.tys.length x.cts.length x.rcs.length) x.o x.tys ∧
+      (IWs x x.tys.length x.cts.length x.rcs.length) x.o (mT x) ∧
     CtsAt (namesR x.p) (exprsR x.p) x.lb (LWs x x.tys.length x.rcs.length)
-      (IWs x x.tys.length x.cts.length x.rcs.length) x.oc x.cts ∧
+      (IWs x x.tys.length x.cts.length x.rcs.length) x.oc (mC x) ∧
     RcsAt (namesR x.p) (exprsR x.p) x.lb (LWs x x.tys.length x.rcs.length)
-      (IWs x x.tys.length x.cts.length x.rcs.length) x.or x.rcs ∧
+      (IWs x x.tys.length x.cts.length x.rcs.length) x.or (mR x) ∧
     RcsRules (namesR x.p) (exprsR x.p) x.rb (RWs x x.rcs.length 0)
-      (IWs x x.tys.length x.cts.length x.rcs.length) x.or x.rcs ∧
-    CountsOK x.tys x.cts x.rcs
+      (IWs x x.tys.length x.cts.length x.rcs.length) x.or (mR x) ∧
+    CountsOK (mT x) (mC x) (mR x)
 
 /-- The memory of the call: the id maps, LREC, INDBUF, LISTBUF, RULEBUF with the given words. -/
 def Cells (x : Args) (S lr : BitVec 64) (IW LW RW : List (BitVec 64)) : SepProp :=
@@ -251,8 +269,8 @@ variable [XHost]
 def rlW : Contract WArgs where
   pre y t := IdCells t.regs.r14.toBitVec y.m ∗ (y.b ↦₆₄* y.L)
   args y t := t.regs.rdi.toBitVec = y.b + BitVec.ofNat 64 (8 * y.a) ∧ t.regs.rsi.toBitVec.toNat = y.n ∧
-    y.a + y.n ≤ y.L.length ∧ MapOK y.names y.m.nm y.m.nn y.m.cap ∧ y.m.cap ≤ 2 ^ 32 ∧ y.n < 2 ^ 32
-  post y t _ := ⌜∀ i, i < y.n → (y.L.getD (y.a + i) 0#64).toNat < y.m.nn⌝ ∗
+    y.a + y.n ≤ y.L.length ∧ y.m.cap ≤ y.m.nm.cells.length ∧ y.m.cap ≤ 2 ^ 32 ∧ y.n < 2 ^ 32
+  post y t _ := ⌜∀ i, i < y.n → Bnd y.m.nm.cells y.m.cap (y.L.getD (y.a + i) 0#64).toNat⌝ ∗
     IdCells t.regs.r14.toBitVec y.m ∗ (y.b ↦₆₄* y.out)
   ends _ t a s := GiveUpAt t a s
   acc y t := WrOK t.regs.r14.toBitVec 4096 ∧ RdOK y.m.nm.base (4 * y.m.cap) ∧
@@ -277,10 +295,10 @@ theorem rlW_meets (hrl : PaRlist.rlC.Meets 0 (Kraken.Labels.label! "pa_rlist")) 
   · show WrOK t.regs.rdi.toBitVec (8 * y.ids.length)
     rw [hdi, hlen]; exact hW
   · intro s
-    show (⌜∀ i (hi : i < y.ids.length), (y.ids[i]).toNat < y.m.nn⌝ ∗
+    show (⌜∀ i (hi : i < y.ids.length), Bnd y.m.nm.cells y.m.cap (y.ids[i]).toNat⌝ ∗
         IdCells t.regs.r14.toBitVec y.m ∗ (t.regs.rdi.toBitVec ↦₆₄* PaRlist.rlOut y.rl)) ∗
         holes y.b y.L y.a y.n ⊢
-      ⌜∀ i, i < y.n → (y.L.getD (y.a + i) 0#64).toNat < y.m.nn⌝ ∗
+      ⌜∀ i, i < y.n → Bnd y.m.nm.cells y.m.cap (y.L.getD (y.a + i) 0#64).toNat⌝ ∗
         IdCells t.regs.r14.toBitVec y.m ∗ (y.b ↦₆₄* y.out)
     rw [SepProp.sepConj_assoc]
     apply SepProp.pure_elim

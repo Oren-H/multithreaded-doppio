@@ -1,19 +1,14 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F7.KnotWc
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.WTg
-import ConLecheX86.F2.Compose.Placed3.Part1
-import ConLecheX86.F2.Compose.Placed3.Part3
-import ConLecheX86.F2.Compose.Placed3.Part4
 import ConLecheX86.F2.Prove.F7.UnfoldDefBase
 import ConLecheX86.Hand.Prove.F7.InlineKnotMk
 import ConLecheX86.Hand.Prove.F7.InlineKnotMkN
 import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import X86WP.Mech.Conseq
-import ConLecheX86.F2.Prove.F5.SpineText2
 import ConLecheX86.F2.Prove.Env.EnvFind
 import ConLecheX86.F2.Prove.F5.MkAppNKUnfold
 import ConLecheX86.F2.Prove.F5.MkAppN2
@@ -21,6 +16,17 @@ import ConLecheX86.F2.Prove.Store.MkApp2
 import ConLecheX86.F2.Prove.Store.StoreTables
 import ConLecheX86.F2.Prove.F5c.LiftCvalM
 import ConLecheX86.Hand.Lx.LiftCvalMX
+import ConLecheX86.Compose.Placed3.Base
+import ConLecheX86.F2.Prove.Lvl.LeqFn
+import ConLecheX86.F2.Prove.Lvl.LeqTop
+import ConLecheX86.F2.Prove.Lvl.LeqRest1A
+import ConLecheX86.F2.Prove.Lvl.LeqRest1B
+import ConLecheX86.F2.Prove.Lvl.LeqRest2
+import ConLecheX86.F2.Prove.Lvl.LeqImax2
+import ConLecheX86.F2.Prove.Lvl.LeqImax3
+import ConLecheX86.F2.Prove.Lvl.Split
+import ConLecheX86.F2.Prove.Lvl.FlatMeets
+import ConLecheX86.F2.Prove.Lvl.Nf.Top
 
 open Kraken.X64
 

@@ -36,9 +36,6 @@ theorem LKeepCB.transC {a b c : LImg} (h1 : LKeepCB a b) (h2 : LKeepC b c)
     (h3 : BaseKeep b c := by exact ⟨rfl, rfl, rfl⟩) : LKeepCB a c :=
   LKeepCB.trans h1 ⟨h2, h3⟩
 
-/-- The `LKeepC` part. -/
-theorem LKeepCB.toC {a b : LImg} (h : LKeepCB a b) : LKeepC a b := h.1
-
 variable [XHost]
 
 /-! ## The family -/
@@ -61,11 +58,6 @@ def lineFcB (cap : Nat) : RestFam where
   keep_refl := LKeepCB.refl
   keep_trans := LKeepCB.trans
 
-theorem lineFcB_keep (cap : Nat) (wi wi' : LImg) : (lineFcB cap).keep wi wi' = LKeepCB wi wi' := rfl
-theorem lineFcB_cells (cap : Nat) (S : BitVec 64) (wi : LImg) : (lineFcB cap).cells S wi = LCellsC cap S wi := rfl
-theorem lineFcB_ok (cap : Nat) (pre : Array DeclH) (p : PState) (wi : LImg) :
-    (lineFcB cap).ok pre p wi = LOKc cap p wi := rfl
-theorem lineFcB_acc (cap : Nat) (S : BitVec 64) (wi : LImg) : (lineFcB cap).acc S wi = LAccC cap S wi := rfl
 theorem lineFcB_ro (cap : Nat) : (lineFcB cap).ro = LRo := rfl
 
 end ConLecheX86.F2.Prove.F10.FrMainC16.TwinB

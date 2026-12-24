@@ -20,7 +20,6 @@ import ConLecheX86.F2.Prove.F11.LeafForm
 import ConLecheX86.F2.Prove.F11.Nest.Contracts
 import ConLecheX86.F2.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F11.StreamForm
-import ConLecheX86.F2.Prove.F11.StreamRulesShape
 import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Prove.F11.TierCall
 import ConLecheX86.F2.Prove.F11.TierKeep
@@ -55,7 +54,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.StreamRecsCheck
-open ConLecheX86.Prove.F11.StreamRecsCheckCode (code code_eq_text)
+open ConLecheX86.Prove.F11.StreamRecsCheckCode (code)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F11.StreamNested32 (dup32 merge32)
 

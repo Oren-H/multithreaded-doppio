@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Version14
+import AsmRead
 
 open Kraken.X64
 
@@ -8,7 +8,7 @@ open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.Nat.Big
 
-/-- `nat_big:` (48 instructions). -/
+/-- `nat_big:` (28 instructions): the two views, the place of the result. -/
 def b0 : Program := ⸨prog|
 nat_big:
   pushq %rbx
@@ -32,6 +32,18 @@ nat_big:
   movq %r13, %rsi
   movq 712(%r14), %r8
   movq 720(%r14), %r9
+  movq 72(%r14), %rax
+  addq $11, %rax
+  andq $-2, %rax
+  leaq (%rax,%r9,2), %r10
+  cmpq 80(%r14), %r10
+  ja nat_big__at_l
+  leaq (%r15,%rax,4), %r8⸩
+
+/-- `nat_big__at_l:` (29 instructions): the jump on the operation. -/
+def b0l : Program := ⸨prog|
+nat_big__at_l:
+  movq %r8, %r12
   testl %ebx, %ebx
   je nat_big__add
   cmpl $1, %ebx
@@ -134,7 +146,7 @@ nat_big__divmod:
   jb nat_big__dm_size
   movq %rsi, %rax
   imulq %rcx, %rax
-  cmpq $1048576, %rax
+  cmpq $1073741824, %rax
   ja nat_big__decline⸩
 
 /-- `nat_big__dm_size:` (4 instructions). -/
@@ -148,6 +160,7 @@ nat_big__dm_size:
 /-- `nat_big__dm_m:` (11 instructions). -/
 def b12 : Program := ⸨prog|
 nat_big__dm_m:
+  movq 712(%r14), %r8
   leaq 1(%r12,%rcx), %rax
   cmpq %r9, %rax
   ja nat_big__exhausted
@@ -289,7 +302,7 @@ nat_big__pow_gen:
   cmpq $4194304, %r10
   ja nat_big__decline
   movq %rcx, %rdx
-  movq %r8, %rcx
+  movq 712(%r14), %rcx
   movq %r9, %r8
   callq nat_pow_limbs
   movq %rax, %rdi
@@ -303,13 +316,14 @@ nat_big__pow_a0:
   je nat_big__one
   jmp nat_big__zero⸩
 
-/-- `nat_big__gcd:` (8 instructions). -/
+/-- `nat_big__gcd:` (9 instructions). -/
 def b24 : Program := ⸨prog|
 nat_big__gcd:
-  cmpq $32, %rsi
+  movq %rsi, %rax
+  imulq %rcx, %rax
+  cmpq $16777216, %rax
   ja nat_big__decline
-  cmpq $32, %rcx
-  ja nat_big__decline
+  movq 712(%r14), %r8
   callq nat_gcd_limbs
   movq %rax, %rdi
   movq %rdx, %rsi
@@ -333,7 +347,7 @@ nat_big__fit:
 /-- `nat_big__make_l:` (2 instructions). -/
 def b27 : Program := ⸨prog|
 nat_big__make_l:
-  movq 712(%r14), %rdi
+  movq %r12, %rdi
   movq %rax, %rsi⸩
 
 /-- `nat_big__make:` (2 instructions). -/
@@ -392,10 +406,6 @@ def b36 : Program := ⸨prog|
 nat_big__exhausted:
   jmp cl_exhausted⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b22g ++ b23 ++ b24 ++ b25 ++ b26 ++ b27 ++ b28 ++ b29 ++ b30 ++ b31 ++ b32 ++ b33 ++ b34 ++ b35 ++ b36
-
-set_option maxRecDepth 4096 in
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.nat_big := by rfl
+def code : Program := b0 ++ b0l ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b22g ++ b23 ++ b24 ++ b25 ++ b26 ++ b27 ++ b28 ++ b29 ++ b30 ++ b31 ++ b32 ++ b33 ++ b34 ++ b35 ++ b36
 
 end ConLecheX86.F2.Prove.Nat.Big

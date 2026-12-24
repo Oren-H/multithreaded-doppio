@@ -91,6 +91,7 @@ import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
+import ConLecheX86.F2.Prove.F11.Drv.CheckBlockTailCodeText
 
 open Kraken.X64
 
@@ -108,7 +109,6 @@ open_if_ns ConLecheX86.F2.Prove.F11.Drv
 
 variable [XHost] (T : TierI)
 
-/-- **`tail_meets_of_regions` with the cut table's predicate chosen per pass witness** (`FRw w`). -/
 theorem tail_meets_of_regions_w (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (PR : ConLecheX86.Prove.Env.EnvImg → Store → PassViewB)
     (hun : Unpacks PR) (BK : BlockRel)
     (FRw : PW → Store → RO → BitVec 64 → TargetMajor → Nat → Prop) (nd : Nat)

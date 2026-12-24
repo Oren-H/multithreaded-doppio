@@ -2,6 +2,7 @@
 module
 
 public import ConLecheX86.M3a.IotaOps
+public import ConLecheX86.M3a.OpenH
 
 @[expose] public section
 
@@ -112,12 +113,14 @@ def unitLikeFieldsH (fe : EnvV) (eager : Bool) (k : KnotH) (ul : Nat → Handle 
   | n + 1, d, t => do
     match ← view t with
     | .forallE dom body =>
-      if ← isPropTypeH fe eager k d dom then do
-        let body' ← inst1 body (← mkE (.fvar d dom))
-        unitLikeFieldsH fe eager k ul n (d + 1) body'
-      else if ← ul d dom then do
-        let body' ← inst1 body (← mkE (.fvar d dom))
-        unitLikeFieldsH fe eager k ul n (d + 1) body'
+      if ← isPropTypeH fe eager k d dom then
+        withOpen d dom fun fv => do
+          let body' ← inst1 body fv
+          unitLikeFieldsH fe eager k ul n (d + 1) body'
+      else if ← ul d dom then
+        withOpen d dom fun fv => do
+          let body' ← inst1 body fv
+          unitLikeFieldsH fe eager k ul n (d + 1) body'
       else pure false
     | _ => pure false
 
@@ -128,18 +131,33 @@ def unitLikeStructH (fe : EnvV) (eager : Bool) (k : KnotH) (ul : Nat → Handle 
   | some (tele, n) => unitLikeFieldsH fe eager k ul n d tele
   | none => pure false
 
-/-- **con-leche `unitLikeLoopI`**: is the type `T` unit-like (its head normal
-form a ∀ whose codomain, opened, is unit-like, or an η family instance all of whose fields are
-propositions or unit-like); `fuel` bounds the nesting (exhaustion: `false`). -/
-def unitLikeLoopH (fe : EnvV) (eager : Bool) (k : KnotH) : Nat → Nat → Handle → RM Bool
-  | 0, _, _ => pure false
+/-- **The kept answer of the unit-like test** for the type `T`, in the comparison's table under the pair `(T, T)`: asked before (the lasting entries), written behind. -/
+def unitKeptH (fe : EnvV) (eager : Bool) (go : Nat → Handle → RM Bool) (d : Nat) (T : Handle) : RM Bool := do
+  let s ← get
+  match ((s.memos eager).defeq.get? (T, T)).or (s.getF eager false (T, T)) with
+  | some r => pure r
+  | none =>
+    let r ← go d T
+    putBM fe eager T T r
+    pure r
+
+/-- con-leche `unitLikeLoopI` without the kept answer at its door: is the type `T` unit-like (its head normal form a ∀ whose codomain, opened, is
+unit-like, or an η family instance all of whose fields are propositions or unit-like); `fuel` bounds the nesting. Where it runs out con-leche answers `false`; here it is
+an exit without a claim. -/
+def unitLikeGoH (fe : EnvV) (eager : Bool) (k : KnotH) : Nat → Nat → Handle → RM Bool
+  | 0, _, _ => throw .exhausted
   | fuel + 1, d, T => do
     let w ← k.whnf d T
     match ← view w with
-    | .forallE dom body => do
-      let body' ← inst1 body (← mkE (.fvar d dom))
-      unitLikeLoopH fe eager k fuel (d + 1) body'
-    | _ => unitLikeStructH fe eager k (unitLikeLoopH fe eager k fuel) d w
+    | .forallE dom body =>
+      withOpen d dom fun fv => do
+        let body' ← inst1 body fv
+        unitLikeGoH fe eager k fuel (d + 1) body'
+    | _ => unitLikeStructH fe eager k (unitKeptH fe eager (unitLikeGoH fe eager k fuel)) d w
+
+/-- **The unit-like test**, its answers kept: at the type asked and at every field's type. -/
+def unitLikeLoopH (fe : EnvV) (eager : Bool) (k : KnotH) (fuel : Nat) : Nat → Handle → RM Bool :=
+  unitKeptH fe eager (unitLikeGoH fe eager k fuel)
 
 /-- **con-leche `formerSortLoopI`**: `n` binders down, each reached by head
 normalization and opened at a fresh variable, then a sort; its level (a level handle), or `none`. -/
@@ -152,9 +170,10 @@ def formerSortLoopH (k : KnotH) : Nat → Nat → Handle → RM (Option Handle)
   | d, n + 1, e => do
     let w ← k.whnf d e
     match ← view w with
-    | .forallE dom b => do
-      let b' ← inst1 b (← mkE (.fvar d dom))
-      formerSortLoopH k (d + 1) n b'
+    | .forallE dom b =>
+      withOpen d dom fun fv => do
+        let b' ← inst1 b fv
+        formerSortLoopH k (d + 1) n b'
     | _ => pure none
 
 /-- **con-leche `formerResSort ty`** on handles: the sort the stored type

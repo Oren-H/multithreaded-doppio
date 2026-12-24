@@ -11,7 +11,7 @@ namespace ConLecheX86.Prove.F7
 
 variable (V : KView) [XHost]
 
-/-- **The knot form with a fact about the caller's image** (see the module doc). -/
+/-- **The knot form with a fact about the caller's image**. -/
 def rmCX {α β : Type} (sig : KSig α β) (xi : α → KImg V → Prop) (m : α → EnvV → Bool → RM β) (n : Nat) :
     Contract (KArgs V α) :=
   { rmC V sig m n with args := fun a t => (rmC V sig m n).args a t ∧ xi a.a a.x }

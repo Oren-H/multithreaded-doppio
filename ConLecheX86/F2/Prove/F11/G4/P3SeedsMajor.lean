@@ -64,8 +64,7 @@ open ConLecheX86.Prove.F11.G4T
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4T ConLecheX86.F2.Prove.F11.G4 ConLecheX86.F2.Prove.F11.G4.P3
 open ConLecheX86.F2.Prove.F11.G4.P3.ClassSeeds
 open ConLecheX86.Prove.F11.G4.P3.ClassSeeds (NctxRO Args TmajSeedRO msSeedRO cells regs KeyMade SeedsMade seedsEnd SeedsGaps out sig)
-open ConLecheX86.Prove.F11.G4.P3.ClassesNfsProof (wpS_exP wpS_callA am_bind_ok allLive_ext ro_HsRO wpS_tmaj tm8
-  msRO_cons msRO_append mr8 frame9)
+open ConLecheX86.Prove.F11.G4.P3.ClassesNfsProof (wpS_exP wpS_callA am_bind_ok allLive_ext ro_HsRO tm8 mr8 frame9)
 
 variable [XHost] (T : TierI)
 

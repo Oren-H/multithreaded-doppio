@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F1.Apply
 import ConLecheX86.Prove.Store.Tables
 import ConLecheX86.Prove.Store.MakersVC
-import ConLecheX86Text.Pa1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
@@ -12,26 +11,6 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply
 
 namespace ConLecheX86.Prove.F1.PaBVar
-
-def b0 : Program := ⸨prog|
-pa_bvar:
-  movq 1064(%r14), %rax
-  cmpq %rax, %rdi
-  jne cl_decline
-  cmpq 1072(%r14), %rdi
-  jae cl_decline
-  movq %rsi, %rdi
-  subq $8, %rsp
-  callq st_mk_bvar
-  addq $8, %rsp
-  movq 1064(%r14), %rcx
-  movq 1040(%r14), %rdx
-  movl %eax, (%rdx,%rcx,4)
-  addq $1, %rcx
-  movq %rcx, 1064(%r14)
-  retq⸩
-
-def code : Program := b0
 
 def regs : ExprRec → MachineData → Prop
   | .bvar k, t => t.regs.rsi.toBitVec.toNat = k
@@ -56,8 +35,6 @@ theorem wpS_open3 {α β γ : Type} {p : Program} {Q : MachineData → Prop} {E 
     (h : ∀ a b c, φ a b c → wpS p Q E s (Satisfies (A ∗ B ∗ (C a b c ∗ F)))) :
     wpS p Q E s (Satisfies (A ∗ B ∗ ((∃∗ a, ∃∗ b, ∃∗ c, ⌜φ a b c⌝ ∗ C a b c) ∗ F))) :=
   fun m hm => let ⟨a, b, c, hφ, hm'⟩ := sat_open3 hm; h a b c hφ m hm'
-
-inductive Cut | entry
 
 omit [XHost] in
 /-- The applier's grant of `dg + 16` bytes below its entry `rsp` `r`: the pad word, the call's return slot, the

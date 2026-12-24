@@ -17,11 +17,6 @@ theorem WAgree.mono {ws ws' : List (BitVec 64)} {lo hi lo' hi' : Nat} (h : WAgre
 def TileAgree (ws ws' : List (BitVec 64)) (o : Nat) : Prop :=
   WAgree ws ws' o (o + 2) ∧ WAgree ws ws' (o + 4) (o + crecSize ws o) ∧ WAgree ws ws' 0 1
 
-theorem TileAgree.of_whole {ws ws' : List (BitVec 64)} {o : Nat}
-    (h : WAgree ws ws' o (o + crecSize ws o)) (h0 : WAgree ws ws' 0 1) (h6 : 6 ≤ crecSize ws o) :
-    TileAgree ws ws' o :=
-  ⟨fun q h1 h2 => h q h1 (by omega), fun q h1 h2 => h q (by omega) h2, h0⟩
-
 theorem InTile.agree {ws ws' : List (BitVec 64)} {o p n : Nat} (ht : InTile ws o p n) (ha : TileAgree ws ws' o) :
     WAgree ws ws' p (p + n) := by
   intro q h1 h2
@@ -421,12 +416,5 @@ theorem laid_frame {st : Store} {V : EnvV} {img : StoreImg} {e : EnvImg} (hR : E
     {ws' : List (BitVec 64)} (hb : AgreeBelow e.ews ws' e.et) {k : Nat} {c : CInfoH} {o : Nat}
     (hc : V.base.consts[k]? = some c) (ho : e.off[k]? = some o) : LaidOut ws' o c :=
   (hR.laid k c o hc ho).frame (hR.crec k c o hc ho) (tileAgree_of_below (tile_end hR ho) (hR.laid k c o hc ho).1.1 hR.et_pos hb)
-
-theorem fireDead_frame {st s s' : Store} {V : EnvV} {img : StoreImg} {e : EnvImg} (hR : EnvRep st V img e)
-    {ws' : List (BitVec 64)} (hb : AgreeBelow e.ews ws' e.et) {k : Nat} {c : CInfoH} {o : Nat}
-    (hc : V.base.consts[k]? = some c) (ho : e.off[k]? = some o) (hd : FireDead e.ews s o)
-    (htop : s.top ≤ s'.top) (hnode : ∀ x, (s.node? x).isSome → (s'.node? x).isSome) : FireDead ws' s' o :=
-  hd.frame (hR.crec k c o hc ho) (hR.laid k c o hc ho).1
-    (tileAgree_of_below (tile_end hR ho) (hR.laid k c o hc ho).1.1 hR.et_pos hb) htop hnode
 
 end ConLecheX86.Prove.Env.Laid

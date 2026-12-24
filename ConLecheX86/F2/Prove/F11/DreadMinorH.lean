@@ -31,7 +31,7 @@ namespace ConLecheX86.F2.Prove.F11.Dread.MinorP
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code)
 open ConLecheX86.Prove.F11.ClassOfMotiveVar (comvC optReg Untouched)
 
 variable (T : TierI) [XHost]
@@ -72,7 +72,7 @@ theorem fin_none {a : IArgs T MinorArgs} {g : G1 T} (hP : Post T a g)
     (hn : minorTailP g.σ1.store a.a.nP (posOf a.a.ms) a.a.d g.fvs g.concl = none) :
     Fin T a none g.σ1 g.x1 g.φ1 g.rt1 := by
   obtain ⟨hcrm, hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom, -⟩ := hP
-  exact ⟨by rw [hcrm, hn], hrep, hgeo, hka, hext, hφ, hext_pk, by omega, hroom⟩
+  exact ⟨by rw [hcrm (fun sl h => by rw [hn] at h; cases h), hn], hrep, hgeo, hka, hext, hφ, hext_pk, by omega, hroom⟩
 
 theorem fvarHeadP_none {st : Store} {c h : Nat} {e : NodeE} (hfn : appFnP st c = h) (hv : st.viewE? h = some e)
     (hn : ConLecheX86.Prove.Store.tagOf (.e e) ≠ 2) : fvarHeadP st c = none := by
@@ -135,7 +135,7 @@ theorem r_hd1 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a :
   have htag := tag_val hok hv
   have htagc := tag_val hok hvc
   have hBs : s.regs.r15.toBitVec = a.B := by rw [e15]; exact h15
-  have hBw : WrOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
   obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by omega)
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
     have := harea.below (n := 96) (by show a.lo.toNat + 96 ≤ t.regs.rsp.toBitVec.toNat; omega)

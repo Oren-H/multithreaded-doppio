@@ -86,7 +86,7 @@ namespace ConLecheX86.F2.Prove.F11.Drv.CheckBlockTail
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Drv ConLecheX86.Prove.F11.Drv.CheckBlockTail
 
 open_if_ns ConLecheX86.F2.Prove.F11.Drv
-open ConLecheX86.F2.Prove.F11.Drv.CheckBlockTailCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Drv.CheckBlockTailCode (code)
 open ConLecheX86.F2.Prove.F11.Drv.ConsRecsBare (frame5s pure_ok')
 
 /-! ## Small facts on the chunks -/

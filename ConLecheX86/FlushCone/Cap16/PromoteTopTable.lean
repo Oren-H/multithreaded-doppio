@@ -31,14 +31,6 @@ def Saved (t : MachineData) : SepProp :=
         ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗
           memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame) 8
 
-def BodyMem {V : Tables} (x : PromoArgs V) (R : SepProp) (ra : Int64) (t s : MachineData)
-    (cur : (Handle → Handle) → CInfoH → CInfoH) (hsCur : CInfoH → List Handle)
-    (extra : Ghost V → MachineData → Prop) : SepProp :=
-  ∃∗ gh : Ghost V, ⌜Inv x gh cur hsCur ∧ ScanAt gh s ∧ extra gh s ∧ V.acc t.regs.r14.toBitVec gh.vi⌝ ∗
-    ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Saved t ∗
-      (Mem x gh t.regs.r15.toBitVec t.regs.r14.toBitVec
-        (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame) ∗ R))
-
 def Cut.kinds : Cut → List Nat
   | .value => [2, 3]
   | .induct => [5]

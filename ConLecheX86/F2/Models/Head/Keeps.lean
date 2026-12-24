@@ -1,6 +1,7 @@
 module
 
 public import ConLecheX86.F2.Models.Head.Safe
+public import ConLecheX86.F2.Models.Head.AskOut
 public import ConLecheX86.F2.Models.Head.Slots
 public import ConLecheX86.F2.Models.Head.ForceLink
 public import ConLecheX86.M3b.Runs
@@ -237,16 +238,23 @@ structure Base (P : WmP) (st : Store) (s : MS) : Prop where
   u : s.u ≤ 4096
   want : s.mode = 1 → P.want = false
   fr : FrR P.fe st s.A s.sb s.mode
+  run0 : s.e0 ≠ 0 → (st.viewE? s.e0).isSome
 
 variable {P : WmP}
 
-theorem Safe.base {l : Lab} {s : MS} (h : Safe P st l s) : Base P st s := ⟨h.wf, h.a, h.sb, h.e, h.c, h.u, h.want, h.fr⟩
+theorem run0_grow {st st' : Store} (hx : st.Ext st') {e : Handle} (h : e ≠ 0 → (st.viewE? e).isSome) : e ≠ 0 → (st'.viewE? e).isSome := fun h0 => by
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (h h0)
+  rw [viewE_grow hx hv]; rfl
 
-theorem Base.safe {l : Lab} {s : MS} (h : Base P st s) (h' : AtLab P.fe st l s) : Safe P st l s := ⟨h.wf, h.a, h.sb, h.e, h.c, h.u, h.want, h.fr, h'⟩
+theorem Safe.base {l : Lab} {s : MS} (h : Safe P st l s) : Base P st s := ⟨h.wf, h.a, h.sb, h.e, h.c, h.u, h.want, h.fr, h.run0⟩
+
+theorem Base.safe {l : Lab} {s : MS} (h : Base P st s) (h' : AtLab P.fe st l s) : Safe P st l s := ⟨h.wf, h.a, h.sb, h.e, h.c, h.u, h.want, h.fr, h.run0, h'⟩
 
 theorem Base.step {s s' : MS} (h : Base P st s) (m : Moves P.fe (placeLo s.mode) b st s.A st' s'.A) (hb : b ≤ s.sb) (hm : s'.mode = s.mode)
-    (ha : s'.a ≤ s'.sb) (hsb : s'.sb ≤ s.sb) (he : Area.off s'.e < 2 ^ 32) (hc : s'.c ≤ 4096) (hu : s'.u ≤ 4096) : Base P st' s' :=
-  ⟨m.wf, ha, Nat.le_trans hsb h.sb, he, hc, hu, by rw [hm]; exact h.want, by rw [hm]; exact (h.fr.moves m hb (Nat.le_refl _)).down hsb⟩
+    (ha : s'.a ≤ s'.sb) (hsb : s'.sb ≤ s.sb) (he : Area.off s'.e < 2 ^ 32) (hc : s'.c ≤ 4096) (hu : s'.u ≤ 4096)
+    (h0 : s'.e0 = s.e0 := by rfl) : Base P st' s' :=
+  ⟨m.wf, ha, Nat.le_trans hsb h.sb, he, hc, hu, by rw [hm]; exact h.want, by rw [hm]; exact (h.fr.moves m hb (Nat.le_refl _)).down hsb,
+    by rw [h0]; exact run0_grow m.ext h.run0⟩
 
 end
 
@@ -276,6 +284,10 @@ structure FnsOK (P : WmP) : Prop where
     σ.store.WF → σ.store.Ext σ'.store
   core : ∀ {cheap : Bool} {d : Nat} {e : Handle} {σ : RState} {v : Handle} {σ' : RState}, P.k.whnfCore cheap d e σ = .ok (v, σ') →
     σ.store.WF → σ.store.Ext σ'.store
+  /-- a head form made and kept: the store grows and is well formed -/
+  head : ∀ {p : Handle} {d k : Nat} {σ : RState} {v : Option Handle} {σ' : RState}, P.C.head p d k σ = .ok (v, σ') → σ.store.WF → σ.store.Ext σ'.store ∧ σ'.store.WF
+  apps : ∀ {f : Handle} {xs : List Handle} {σ : RState} {v : Handle} {σ' : RState}, P.C.apps f xs σ = .ok (v, σ') → σ.store.WF → σ.store.Ext σ'.store ∧ σ'.store.WF
+  keepHead : ∀ {p q : Handle} {σ : RState} {v : Unit} {σ' : RState}, P.C.keepHead p q σ = .ok (v, σ') → σ.store.WF → σ.store.Ext σ'.store ∧ σ'.store.WF
 
 /-- The store only grows under a number's operation, and under a put into a kept table. -/
 def NatExt (P : WmP) : Prop := ∀ {d : Nat} {c a b : Handle} {σ : RState} {v : Option Handle} {σ' : RState}, natTwoH P.k P.fe d c a b σ = .ok (v, σ') →
@@ -345,6 +357,10 @@ theorem StR.head0 (hwf : st.WF) (h : StR P st L s) : HeadR P.fe st 0 L s :=
 theorem StR.disp (hwf : st.WF) (h : StR P st 0 s) : Safe P st .disp s := h.base.safe (h.head hwf)
 theorem StR.hand (hwf : st.WF) (h : StR P st 0 s) : Safe P st .hand s := h.base.safe (h.head0 hwf)
 theorem StR.stop (hwf : st.WF) (h : StR P st 0 s) : Safe P st .stop s := h.base.safe (h.head0 hwf)
+/-- The head alone, no argument left: the arguments are given up. -/
+theorem StR.stopT (hwf : st.WF) (h : StR P st 0 s) {w : Handle} (hw : (st.viewE? w).isSome) : Safe P st .stopT { s with t := w, a := s.sb } :=
+  Base.safe ⟨h.base.wf, Nat.le_refl _, h.base.sb, h.base.e, h.base.c, h.base.u, h.base.want, h.base.fr, h.base.run0⟩ ⟨decodeE_isSome hwf hw, [], .nil⟩
+
 theorem StR.ldisp (hwf : st.WF) (h : StR P st s.L s) (hL : s.L ≠ 0) : Safe P st .ldisp s := h.base.safe ⟨h.head hwf, hL⟩
 
 theorem Base.grow (hx : st.Ext st') (h : Base P st s) : Base P st' s :=
@@ -703,6 +719,38 @@ theorem StR.recr {st : Store} (hwf : st.WF) (h : StR P st 0 s) {n us : Handle} (
 theorem StR.lim {st : Store} (hwf : st.WF) (h : StR P st 0 s) {n us : Handle} (hv : st.viewE? s.t = some (.const n us)) (hu : s.u = 0) : Safe P st .lim s :=
   h.base.safe ⟨h.head hwf, hu, n, us, hv⟩
 
+/-- A slot gets the node that its record has been built to: no reading changes. -/
+theorem Moves.fillNode {fe : EnvV} {st : Store} {A : Area} {lo bt hi bt₀ i : Nat} (hwf : st.WF) (hw : A.Wf) (h : Sl fe st A lo bt hi i) (h0 : A.nodeOf i ≠ 0) :
+    Moves fe bt₀ 0 st A st (A.fillNode i) := by
+  unfold Area.fillNode
+  by_cases hz : A.h i = 0
+  · rw [ite_eq_left hz]
+    unfold Area.nodeOf at h0
+    rw [ite_eq_left hz] at h0
+    obtain ⟨X, hX⟩ := h
+    have hd : st.decodeE (A.rh (A.p i)) = some X := by
+      cases hX with
+      | node _ g _ _ => exact absurd hz g
+      | rcd _ _ _ _ g => obtain @⟨_, _, _, _, _, _, _, _, _, _, _, _, g⟩ := g; exact g h0
+    have hin : i < Area.nSlots := by cases hX <;> assumption
+    exact .ofKeep (Store.Ext.refl _) (hw.setH _ _) (Nat.le_refl _)
+      (fun _ _ => Keep.forceSlot hw hin (dec_bounds hwf hd).2 h0 hd (fun _ _ Y hY => hY.det (relOK_safe fe) hX) _) (fun _ _ _ _ _ _ => rfl)
+  · rw [ite_eq_right hz]; exact .refl hw
+
+/-- The slots that the hash of a state fills. -/
+theorem askHash_moves {fe : EnvV} {st : Store} {lo bt hi bt₀ a : Nat} (hwf : st.WF) : ∀ (k : Nat) {A : Area} {x : BitVec 64}, A.Wf →
+    (∀ i, a ≤ i → i < a + k → Sl fe st A lo bt hi i) → Moves fe bt₀ 0 st A st (askHash st A a k x).1
+  | 0, A, x, hw, _ => by unfold askHash; exact .refl hw
+  | k + 1, A, x, hw, h => by
+    unfold askHash
+    split
+    · exact .refl hw
+    · rename_i h0
+      have m : Moves fe bt₀ 0 st A st (A.fillNode (a + k)) := .fillNode hwf hw (h (a + k) (Nat.le_add_right _ _) (by omega)) h0
+      split
+      · exact m.trans (askHash_moves hwf k m.wf fun i h1 h2 => (h i h1 (by omega)).moves m (Nat.zero_le _) (Nat.zero_le _))
+      · exact m
+
 theorem keep_cval (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n us : Handle} (hv : σ.store.viewE? s.t = some (.const n us))
     (hr : rCval P s n σ = .ok ((l', s'), σ')) (hlive : (σ'.store.viewE? s'.t).isSome) : Safe P σ'.store l' s' := by
   unfold rCval at hr
@@ -718,14 +766,45 @@ theorem keep_cval (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n us : Handle} (
   rw [ite_eq_right h1, bind_lbrM] at hr
   by_cases h2 : σ.store.lbr v = 0
   · rw [ite_eq_right (by simpa using h2)] at hr
-    by_cases h3 : s.u = 0
-    · rw [ite_eq_left h3] at hr
-      obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h.lim hwf hv h3
-    · rw [ite_eq_right h3] at hr
-      obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-      exact (h.headed h.base.e (Clo.hd (.ofRange hwf hlive h2)) h.base.c (Nat.le_trans (Nat.sub_le _ _) h.base.u)).disp hwf
+    have out : ∀ {A : Area}, Moves P.fe (placeLo s.mode) 0 σ.store s.A σ.store A → σ'.store = σ.store → AskOut s v A l' s' → Safe P σ'.store l' s' := fun {A} m e o => by
+      rw [e] at hlive ⊢
+      have h' := h.built m
+      cases o with
+      | lim h3 => exact h'.lim hwf hv h3
+      | go _ => exact (h'.headed h.base.e (Clo.hd (.ofRange hwf hlive h2)) h.base.c (Nat.le_trans (Nat.sub_le _ _) h.base.u)).disp hwf
+      | hit => exact h'.stopT hwf hlive
+    split at hr
+    · obtain ⟨m, rfl, o⟩ := rAsk_ok hr
+      exact out (askHash_moves hwf (s.sb - s.a) h.base.wf fun i h3 h4 => h.as.sl i h3 (by have := h.base.a; omega)) rfl o
+    · obtain ⟨rfl, o⟩ := AskOut.ofKept (s := s) (A := s.A) hr
+      exact out (.refl h.base.wf) rfl o
   · rw [ite_eq_left h2] at hr
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h.hand hwf
+
+/-- A slot that holds a closed node. -/
+theorem Sl.holds {fe : EnvV} {st : Store} {A : Area} {lo bt hi i : Nat} {v : Handle} (hwf : st.WF) (hin : i < Area.nSlots) (he : A.h i = v) (hc : Clo st v) :
+    Sl fe st A lo bt hi i := by
+  obtain ⟨X, hX, hg⟩ := hc.dec
+  exact ⟨X, .node hin (by rw [he]; exact (dec_bounds hwf hX).1) (by rw [he]; exact hX) hg⟩
+
+/-- The two arguments, nodes, and nothing else of the area: outside every frame, at a closed head. -/
+theorem StR.twoArgs {st st' : Store} {A : Area} {x y : Handle} (hwf : st'.WF) (h : Base P st s) (h0 : s.mode = 0) (h2 : s.sb = s.a + 2) (hn : s.a + 1 < Area.nSlots)
+    (hA : A.Wf) (hx : Clo st' x) (hy : Clo st' y) (ht : Clo st' s.t) (hr : s.e0 ≠ 0 → (st'.viewE? s.e0).isSome) : StR P st' 0 { s with A := s.twoArgs A x y } := by
+  obtain ⟨X, hX, -⟩ := hx.dec
+  obtain ⟨Y, hY, -⟩ := hy.dec
+  have w0 : ({ A with nx := Area.recLo } : Area).Wf := ⟨hA.hp, hA.rc, Nat.le_refl _, by show Area.recLo ≤ _; decide, by show Area.recLo % 16 = 0; decide⟩
+  have e1 : (s.twoArgs A x y).h s.a = x := by
+    unfold MS.twoArgs
+    rw [Area.h_setH (w0.setH _ _) hn (dec_bounds hwf hY).2, ite_eq_right (by omega), Area.h_setH w0 (by omega) (dec_bounds hwf hX).2, ite_eq_left rfl]
+  have e2 : (s.twoArgs A x y).h (s.a + 1) = y := by
+    unfold MS.twoArgs
+    rw [Area.h_setH (w0.setH _ _) hn (dec_bounds hwf hY).2, ite_eq_left rfl]
+  refine ⟨⟨(w0.setH _ _).setH _ _, h.a, h.sb, h.e, h.c, h.u, h.want, .none (show s.mode ≤ 1 by omega), hr⟩, ht.hd, ⟨h.a, fun i h3 h4 => ?_⟩⟩
+  have h3' : s.a ≤ i := h3
+  have h4' : i < s.sb := h4
+  rcases (show i = s.a ∨ i = s.a + 1 by omega) with rfl | rfl
+  · exact .holds hwf (by omega) e1 hx
+  · exact .holds hwf hn e2 hy
 
 theorem keep_nat (hF : FnsOK P) (hN : NatExt P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n us : Handle} (hv : σ.store.viewE? s.t = some (.const n us)) {q : Nat}
     (hr : rNat P s q σ = .ok ((l', s'), σ')) (hwf' : σ'.store.WF) (hlive : (σ'.store.viewE? s'.t).isSome) : Safe P σ'.store l' s' := by
@@ -746,17 +825,26 @@ theorem keep_nat (hF : FnsOK P) (hN : NatExt P) (h : StR P σ.store 0 s) (hwf : 
   · rw [ite_eq_right (by simpa using h4)] at hr
     obtain ⟨⟨x, A1⟩, σ1, f1, hr⟩ := RM.bind_ok.mp hr
     obtain ⟨⟨y, A2⟩, σ2, f2, hr⟩ := RM.bind_ok.mp hr
-    obtain ⟨hB1, -⟩ := force_slot hF f1 hwf h.base.wf (h.as.sl s.a (Nat.le_refl _) (by omega))
+    obtain ⟨hB1, hc1⟩ := force_slot hF f1 hwf h.base.wf (h.as.sl s.a (Nat.le_refl _) (by omega))
     have m1 := Moves.built hB1 (b := 0)
     have h' := h.built m1
-    obtain ⟨hB2, -⟩ := force_slot hF f2 hB1.wf hB1.awf (h'.as.sl (s.a + 1) (Nat.le_succ _) (show s.a + 1 < s.sb by omega))
+    obtain ⟨hB2, hc2⟩ := force_slot hF f2 hB1.wf hB1.awf (h'.as.sl (s.a + 1) (Nat.le_succ _) (show s.a + 1 < s.sb by omega))
     have h'' := h'.built (Moves.built hB2)
+    dsimp only at hr
+    rw [giveM_bind] at hr
     obtain ⟨o, σ3, f3, hr⟩ := RM.bind_ok.mp hr
-    have hx := hN f3 hB2.wf
-    have hvx : σ3.store.viewE? s.t = some (.const n us) := viewE_grow hx (viewE_grow (Moves.built hB2 (b := 0)).ext (viewE_grow m1.ext hv))
+    rw [takeM_bind] at hr
+    have hx := hN f3 (by rw [gvS_store]; exact hB2.wf)
+    rw [gvS_store, ← tkS_store σ3] at hx
+    have hvx : (tkS σ3).store.viewE? s.t = some (.const n us) := viewE_grow hx (viewE_grow (Moves.built hB2 (b := 0)).ext (viewE_grow m1.ext hv))
     split at hr
     · obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-      exact (h''.grow hx).clink hwf' hvx
+      have g2' : s.sb = s.a + 2 := by omega
+      have g3' := h.base.sb
+      have hx1 := (hc1.grow (Moves.built hB2 (b := 0)).ext).grow hx
+      have hx2 := hc2.grow hx
+      exact (StR.twoArgs hwf' h.base h4 g2' (by omega) hB2.awf hx1 hx2 (.ofRange hwf' hlive (lbr_const hwf' hvx))
+        (run0_grow hx (run0_grow (Moves.built hB2 (b := 0)).ext (run0_grow m1.ext h.base.run0)))).clink hwf' hvx
     · obtain ⟨b, σ4, f4, hr⟩ := RM.bind_ok.mp hr
       have := isLitH_ok f4
       subst this
@@ -1393,6 +1481,166 @@ theorem keep_recOld (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) 
       subst hs
       exact keep_enter hwf' hb2 ha2 hr hlive
 
+/-- The store under the sixteenth meeting. -/
+theorem rHotMake_ok (hF : FnsOK P) {m i : Nat} {v : Unit} (h : rHotMake P s m i σ = .ok (v, σ')) (hwf : σ.store.WF) : σ.store.Ext σ'.store ∧ σ'.store.WF := by
+  have same : ∀ {i v : Nat} {u : Unit} {τ τ' : RState}, putHotV i v τ = .ok (u, τ') → τ'.store = τ.store := fun h => by cases h; rfl
+  have stay : ∀ {i v : Nat} {u : Unit} {τ τ' : RState}, τ.store.WF → putHotV i v τ = .ok (u, τ') → τ.store.Ext τ'.store ∧ τ'.store.WF := fun hw h => by
+    rw [same h]; exact ⟨Store.Ext.refl _, hw⟩
+  unfold rHotMake at h
+  split at h
+  · cases h; exact ⟨Store.Ext.refl _, hwf⟩
+  rw [bind_get] at h
+  split at h
+  · cases h; exact ⟨Store.Ext.refl _, hwf⟩
+  split at h
+  · cases h; exact ⟨Store.Ext.refl _, hwf⟩
+  split at h
+  · exact stay hwf h
+  obtain ⟨p, σ1, h1, h⟩ := RM.bind_ok.mp h
+  obtain ⟨x1, w1⟩ := hF.apps h1 hwf
+  rw [bind_get] at h
+  split at h
+  · obtain ⟨x2, w2⟩ := stay w1 h; exact ⟨x1.trans x2, w2⟩
+  obtain ⟨o, σ2, h2, h⟩ := RM.bind_ok.mp h
+  obtain ⟨x2, w2⟩ := hF.head h2 w1
+  split at h
+  · obtain ⟨x3, w3⟩ := stay w2 h; exact ⟨(x1.trans x2).trans x3, w3⟩
+  · obtain ⟨_, σ3, h3, h⟩ := RM.bind_ok.mp h
+    obtain ⟨x3, w3⟩ := stay w2 h3
+    obtain ⟨x4, w4⟩ := hF.keepHead h w3
+    exact ⟨((x1.trans x2).trans x3).trans x4, w4⟩
+
+theorem rHot_ok (hF : FnsOK P) {mI : Nat} {o : Option Next} (h : rHot P s mI σ = .ok (o, σ')) (hwf : σ.store.WF) : σ.store.Ext σ'.store ∧ σ'.store.WF := by
+  have done : ∀ {τ : RState}, (pure none : RM (Option Next)) τ = .ok (o, σ') → σ'.store = τ.store := fun h => by cases h; rfl
+  unfold rHot at h
+  split at h
+  · rw [done h]; exact ⟨Store.Ext.refl _, hwf⟩
+  dsimp only at h
+  split at h
+  · rw [done h]; exact ⟨Store.Ext.refl _, hwf⟩
+  obtain ⟨v, -, h⟩ := bind_view h
+  split at h
+  · split at h
+    · rw [done h]; exact ⟨Store.Ext.refl _, hwf⟩
+    rw [bind_get] at h
+    split at h
+    · obtain ⟨_, σ1, h1, h⟩ := RM.bind_ok.mp h
+      have e : σ1.store = σ.store := by cases h1; rfl
+      rw [done h, e]; exact ⟨Store.Ext.refl _, hwf⟩
+    split at h
+    · obtain ⟨_, σ1, h1, h⟩ := RM.bind_ok.mp h
+      have e : σ1.store = σ.store := by cases h1; rfl
+      rw [done h, e]; exact ⟨Store.Ext.refl _, hwf⟩
+    split at h
+    · obtain ⟨_, σ1, h1, h⟩ := RM.bind_ok.mp h
+      obtain ⟨x1, w1⟩ := rHotMake_ok hF h1 hwf
+      rw [done h]; exact ⟨x1, w1⟩
+    · rw [(rHotHit_ok h).1]; exact ⟨Store.Ext.refl _, hwf⟩
+  · rw [done h]; exact ⟨Store.Ext.refl _, hwf⟩
+
+/-- The next link's nodes: the form is a node of the range 0; the argument holds no variable but the first. -/
+theorem chainNext_live (hwf : σ.store.WF) {Q g x : Handle} (h0 : σ.store.lbr Q = 0) (h : chainNext P Q σ = .ok (some (g, x), σ')) :
+    (σ.store.viewE? g).isSome ∧ σ.store.lbr g = 0 ∧ (σ.store.viewE? x).isSome ∧ σ.store.lbr x ≤ 1 := by
+  obtain ⟨-, hh⟩ := chainNext_read h
+  obtain ⟨ty, b, H, f, y, ty', b', g1, g2, g3, g4, g5, g6, g7, g8⟩ := hh g x rfl
+  have e1 := lbr_lam hwf g1
+  have e2 := lbr_app hwf g2
+  refine ⟨by rw [g6]; rfl, g8, ?_, ?_⟩
+  · have := decodeE_isSome hwf (t := b) (by rw [g2]; rfl)
+    obtain ⟨B, hB⟩ := Option.isSome_iff_exists.mp this
+    obtain ⟨-, -, F, X, -, hX, -⟩ := dE_app g2 hB
+    cases hv : σ.store.viewE? x with
+    | none => rw [Store.decodeE.eq_def, hv] at hX; simp at hX
+    | some _ => rfl
+  · have h1 : lbrPred (σ.store.lbr b) = 0 := by omega
+    have h2 : σ.store.lbr b ≤ 1 := by
+      revert h1; unfold lbrPred; split
+      · intro h; exact absurd h (by decide)
+      · intro h; omega
+    omega
+
+/-- **One link more**: the state behind it stands as the one before. -/
+theorem keep_link (hwf : σ.store.WF) (hb : Base P σ.store s) (ha : As P.fe σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a) (h1 : s.sb - s.a = 1) (h2 : 1 < s.a)
+    (h3 : s.A.room = true) {g x : Handle} (hx : (σ.store.viewE? x).isSome) (hx1 : σ.store.lbr x ≤ 1) (hr : chainPush s g x σ = .ok (s', σ')) :
+    Base P σ.store s' ∧ As P.fe σ.store s'.A s'.sb (placeLo s'.mode) s'.A.nx s'.sb s'.a := by
+  have g3 := hb.sb
+  have hin : s.a - 1 < Area.nSlots := by omega
+  have hp := hb.fr.place
+  have hy : Sl P.fe σ.store s.A s.a (placeLo s.mode) s.A.nx s.a := (ha.sl s.a (Nat.le_refl _) (by omega)).mono (by omega) (Nat.le_refl _) (Nat.le_refl _)
+  have he : Area.off (s.a + 1) < 2 ^ 32 := by unfold Area.off; unfold Area.nSlots at g3; omega
+  have hX : Hd P.fe σ.store s.A s.a (placeLo s.mode) s.A.nx 0 x (s.a + 1) := by
+    obtain ⟨X, hd⟩ := Option.isSome_iff_exists.mp (decodeE_isSome hwf hx)
+    refine ⟨⟨X, X, hd, .inl ⟨rfl, rfl⟩⟩, by unfold satLbr; omega, by omega, fun j hj => ?_⟩
+    obtain rfl : j = 0 := by omega
+    exact hy
+  have fin : ∀ {A' : Area}, Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store A' → Sl P.fe σ.store A' s.a (placeLo s.mode) A'.nx (s.a - 1) →
+      s' = { s with t := g, e := s.a + 1, sb := s.a, a := s.a - 1, A := A' } →
+      Base P σ.store s' ∧ As P.fe σ.store s'.A s'.sb (placeLo s'.mode) s'.A.nx s'.sb s'.a := fun {A'} m hs e => by
+    subst e
+    refine ⟨hb.step m (by omega) rfl (Nat.sub_le _ _) (by show s.a ≤ s.sb; omega) he hb.c hb.u, ⟨Nat.sub_le _ _, fun i i1 i2 => ?_⟩⟩
+    have i1 : s.a - 1 ≤ i := i1
+    have i2 : i < s.a := i2
+    obtain rfl : i = s.a - 1 := by omega
+    exact hs
+  rcases chainPush_cases hr with ⟨h0, e⟩ | ⟨j, hv, e⟩ | e
+  · have hc : Clo σ.store x := .ofRange hwf hx h0
+    exact fin (.setH hb.wf hin (by omega) (hX.lt32 hwf)) (.node hwf hb.wf hin hc) e
+  · have m : Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store (s.A.copy (s.a - 1) s.a) := .copy hb.wf hin (by omega)
+    exact fin m (.at m (Nat.le_refl _) hin (by rw [Area.h_copy hb.wf hin hin, ite_eq_left rfl]) (by rw [Area.p_copy hb.wf hin, ite_eq_left rfl]) hy) e
+  · exact fin (.pushRec hb.wf h3 hin (by omega) (hX.lt32 hwf) he (by decide) hp) (.pushRec hwf hb.wf h3 hin (by omega) he hp hX) e
+
+/-- **A chain**: its end stands. -/
+theorem keep_chain (hwf : σ.store.WF) {c : Nat} {r : Next} (h : ChainTo P σ c s r) (hb : Base P σ.store s) (hc : c ≤ 4096) (h0 : σ.store.lbr s.t = 0)
+    (ha : As P.fe σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a) (hlive : (σ.store.viewE? r.2.t).isSome) : Safe P σ.store r.1 r.2 := by
+  induction h with
+  | @last s =>
+    exact Base.safe ⟨hb.wf, hb.a, hb.sb, hb.e, Nat.zero_le _, hb.u, hb.want, hb.fr, hb.run0⟩
+      ⟨decodeE_isSome hwf hlive, (ha.mono (Nat.zero_le _) (Nat.le_refl _) (Nat.le_refl _)).argsR rfl⟩
+  | @stay c s =>
+    exact StR.disp hwf ⟨⟨hb.wf, hb.a, hb.sb, hb.e, by show c ≤ 4096; omega, hb.u, hb.want, hb.fr, hb.run0⟩, Clo.hd (.ofRange hwf hlive h0), ha⟩
+  | link h1 h2 h3 h4 h5 _ ih =>
+    obtain ⟨-, g2, g3, g4⟩ := chainNext_live hwf h0 h4
+    obtain ⟨k1, k2⟩ := keep_link hwf hb ha h1 h2 h3 g3 g4 h5
+    obtain ⟨-, A', rfl⟩ := chainPush_read h5
+    exact ih k1 (by omega) g2 k2 hlive
+
+/-- **A hit**: the kept form in the place of the recursor and its arguments. -/
+theorem keep_hotHit (h : StR P σ.store 0 s) (hwf : σ.store.WF) {m : Nat} {p : Handle} (hm : m ≤ s.sb - s.a) (hr : rHotHit P s m p σ = .ok (some (l', s'), σ'))
+    (hlive : (σ'.store.viewE? s'.t).isSome) : Safe P σ'.store l' s' := by
+  obtain ⟨g1, g2, g3⟩ := h.le
+  obtain ⟨rfl, h1⟩ := rHotHit_ok hr
+  obtain ⟨q, -, -, -, h0, -, e⟩ := h1 _ rfl
+  have hb : Base P σ'.store { s with t := q, a := s.a + m } :=
+    h.base.step (.grow (b := s.sb) h.base.wf (Store.Ext.refl _)) (Nat.le_refl _) rfl (show s.a + m ≤ s.sb by omega) (Nat.le_refl _) g3 h.base.c h.base.u
+  have ha : As P.fe σ'.store s.A s.sb (placeLo s.mode) s.A.nx s.sb (s.a + m) := ⟨by omega, fun i h1 h2 => h.as.sl i (Nat.le_trans (Nat.le_add_right _ _) h1) h2⟩
+  exact keep_chain hwf (rChain_to e).2 hb h.base.c h0 ha hlive
+
+/-- The recursor's own way. -/
+theorem keep_recY (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n us : Handle} (hv : σ.store.viewE? s.t = some (.const n us)) {cv : CValH} {mI rP : Nat}
+    {isK : Bool} {rules : List RecRuleH} (h2 : ¬ s.sb - s.a < mI + 1) (hr : rRecY P s n us cv mI rP isK rules σ = .ok ((l', s'), σ')) (hwf' : σ'.store.WF)
+    (hlive : (σ'.store.viewE? s'.t).isSome) : Safe P σ'.store l' s' := by
+  obtain ⟨g1, g2, g3⟩ := h.le
+  unfold rRecY at hr
+  dsimp only at hr
+  obtain ⟨⟨x, A1⟩, σ1, f1, hr⟩ := RM.bind_ok.mp hr
+  obtain ⟨hB, -⟩ := force_slot hF f1 hwf h.base.wf (h.as.sl (s.a + mI) (by omega) (by omega))
+  dsimp only at hr hB
+  obtain ⟨o, σ2, f2, hr⟩ := RM.bind_ok.mp hr
+  obtain ⟨hx, w2⟩ := hF.iota f2 hB.wf
+  have h' := (h.built (Moves.built hB)).grow hx
+  have hvx : σ2.store.viewE? s.t = some (.const n us) := viewE_grow hx (viewE_grow (Moves.built hB (b := 0)).ext hv)
+  cases o with
+  | no => obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h'.stop w2
+  | ask => exact keep_recOld hF h' w2 hvx (show mI + 1 ≤ s.sb - s.a by omega) hr hwf' hlive
+  | fire body major nf =>
+    dsimp only at hr
+    rw [bind_lbrM] at hr
+    by_cases h3 : σ2.store.lbr major = 0
+    · rw [ite_eq_right (by simpa using h3)] at hr
+      exact keep_fire h' w2 (show mI + 1 ≤ s.sb - s.a by omega) (Nat.min_le_right _ _) h3 hr hlive
+    · rw [ite_eq_left h3] at hr
+      exact keep_recOld hF h' w2 hvx (show mI + 1 ≤ s.sb - s.a by omega) hr hwf' hlive
+
 theorem keep_rec (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF)
     (hr : rRecr P s σ = .ok ((l', s'), σ')) (hwf' : σ'.store.WF) (hlive : (σ'.store.viewE? s'.t).isSome) : Safe P σ'.store l' s' := by
   obtain ⟨g1, g2, g3⟩ := h.le
@@ -1412,25 +1660,15 @@ theorem keep_rec (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF)
         · rw [ite_eq_left h2] at hr
           obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h.stop hwf
         rw [ite_eq_right h2] at hr
-        dsimp only at hr
-        obtain ⟨⟨x, A1⟩, σ1, f1, hr⟩ := RM.bind_ok.mp hr
-        obtain ⟨hB, -⟩ := force_slot hF f1 hwf h.base.wf (h.as.sl (s.a + mI) (by omega) (by omega))
-        dsimp only at hr hB
-        obtain ⟨o, σ2, f2, hr⟩ := RM.bind_ok.mp hr
-        obtain ⟨hx, w2⟩ := hF.iota f2 hB.wf
-        have h' := (h.built (Moves.built hB)).grow hx
-        have hvx : σ2.store.viewE? s.t = some (.const n us) := viewE_grow hx (viewE_grow (Moves.built hB (b := 0)).ext hv)
+        obtain ⟨o, σ1, f1, hr⟩ := RM.bind_ok.mp hr
         cases o with
-        | no => obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h'.stop w2
-        | ask => exact keep_recOld hF h' w2 hvx (show mI + 1 ≤ s.sb - s.a by omega) hr hwf' hlive
-        | fire body major nf =>
-          dsimp only at hr
-          rw [bind_lbrM] at hr
-          by_cases h3 : σ2.store.lbr major = 0
-          · rw [ite_eq_right (by simpa using h3)] at hr
-            exact keep_fire h' w2 (show mI + 1 ≤ s.sb - s.a by omega) (Nat.min_le_right _ _) h3 hr hlive
-          · rw [ite_eq_left h3] at hr
-            exact keep_recOld hF h' w2 hvx (show mI + 1 ≤ s.sb - s.a by omega) hr hwf' hlive
+        | some r =>
+          obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
+          obtain ⟨-, p, f2⟩ := rHot_some f1
+          exact keep_hotHit h hwf (show mI + 1 ≤ s.sb - s.a by omega) f2 hlive
+        | none =>
+          obtain ⟨hx, w1⟩ := rHot_ok hF f1 hwf
+          exact keep_recY hF (h.grow hx) w1 (viewE_grow hx hv) h2 hr hwf' hlive
       · rw [ite_eq_left h1] at hr
         obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h.stop hwf
     · cases hr
@@ -1438,9 +1676,10 @@ theorem keep_rec (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF)
 
 /-! ## R1, R15: rounds, the ends -/
 
-theorem keep_round (hwf : σ.store.WF) (hw : s.A.Wf) (hc : Clo σ.store s.t) (hm : s.mode = 0) : Safe P σ.store .disp (rRound s) := by
+theorem keep_round (hwf : σ.store.WF) (hw : s.A.Wf) (hc : Clo σ.store s.t) (hm : s.mode = 0) (h0 : s.e0 ≠ 0 → (σ.store.viewE? s.e0).isSome) :
+    Safe P σ.store .disp (rRound s) := by
   have hnx : ({ s.A with nx := Area.recLo } : Area).Wf := ⟨hw.hp, hw.rc, Nat.le_refl _, show Area.recLo ≤ Area.recHi + 16 by decide, show Area.recLo % 16 = 0 by decide⟩
-  refine StR.disp hwf ⟨⟨hnx, Nat.le_refl _, Nat.le_refl _, show Area.off Area.nSlots < 2 ^ 32 by decide, Nat.le_refl _, Nat.le_refl _, fun h => ?_, .none (show s.mode ≤ 1 by omega)⟩, hc.hd,
+  refine StR.disp hwf ⟨⟨hnx, Nat.le_refl _, Nat.le_refl _, show Area.off Area.nSlots < 2 ^ 32 by decide, Nat.le_refl _, Nat.le_refl _, fun h => ?_, .none (show s.mode ≤ 1 by omega), h0⟩, hc.hd,
     ⟨Nat.le_refl _, fun i h1 h2 => absurd (Nat.lt_of_le_of_lt h1 h2) (Nat.lt_irrefl _)⟩⟩
   have h' : s.mode = 1 := h
   omega
@@ -1494,11 +1733,13 @@ theorem keep_old (hwf' : σ'.store.WF) (hb : Base P σ.store s) (hm : s.mode = 0
   rw [ite_eq_right h0] at hr
   dsimp only at hr
   have hb' := hb.grow hx
+  rw [giveM_bind] at hr
   obtain ⟨e1, σ1, -, hr⟩ := RM.bind_ok.mp hr
   obtain ⟨o, σ2, -, hr⟩ := RM.bind_ok.mp hr
   cases o with
   | some v =>
     dsimp only at hr
+    rw [takeM_bind] at hr
     obtain ⟨b, σ3, -, hr⟩ := RM.bind_ok.mp hr
     cases b
     · obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
@@ -1509,9 +1750,9 @@ theorem keep_old (hwf' : σ'.store.WF) (hb : Base P σ.store s) (hm : s.mode = 0
     dsimp only at hr
     obtain ⟨o, σ3, -, hr⟩ := RM.bind_ok.mp hr
     cases o
-    · obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
+    · obtain ⟨rfl, rfl, rfl⟩ := out_ok (takeM_bind.symm.trans hr)
       exact Base.safe (hb'.headed hb.e hb.c hb.u) (decodeE_isSome hwf' hlive)
-    · obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
+    · obtain ⟨rfl, rfl, rfl⟩ := out_ok (takeM_bind.symm.trans hr)
       exact Base.safe (hb'.headed hb.e hb.c hb.u) ⟨decodeE_isSome hwf' hlive, hm⟩
 
 /-! ## R11: an open projection -/
@@ -1573,14 +1814,16 @@ theorem Moves.levels {fe : EnvV} {st st' : Store} {A : Area} {bt o : Nat} {v : H
       (fun he hl _ _ ih ihE => .cons he hl ih ihE) h
   · rw [key o' k g1 g2 g4, ite_eq_right (by omega), ite_eq_right (by omega)]
 
-theorem followVar_ok (hF : FnsOK P) (s₀ : Handle) (e₀ : Nat) : ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat) (σ' : RState),
+theorem followVar_ok (hF : FnsOK P) (s₀ : Handle) (e₀ : Nat) : ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat × Bool) (σ' : RState),
     followVar P A s₀ e₀ x e σ = .ok (v, σ') → ∀ (lo bt hi : Nat), σ.store.WF → A.Wf → TabOK P.fe σ.store → Hd P.fe σ.store A lo bt hi 0 s₀ e₀ → Area.off e₀ < 2 ^ 32 →
       Hd P.fe σ.store A lo bt hi 0 x e → Area.off e < 2 ^ 32 →
-      σ'.store.WF ∧ Moves P.fe bt 0 σ.store A σ'.store v.1 ∧ v.1.nx = A.nx ∧ Hd P.fe σ'.store v.1 lo bt hi 0 v.2.1 v.2.2 ∧ Area.off v.2.2 < 2 ^ 32 := by
-  refine followVar.fixpoint_induct P s₀ e₀ (fun f => ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat) (σ' : RState),
+      σ'.store.WF ∧ Moves P.fe bt 0 σ.store A σ'.store v.1 ∧ v.1.nx = A.nx ∧ Hd P.fe σ'.store v.1 lo bt hi 0 v.2.1 v.2.2.1 ∧ Area.off v.2.2.1 < 2 ^ 32 ∧
+        (v.2.2.2 = true → Clo σ'.store v.2.1) := by
+  refine followVar.fixpoint_induct P s₀ e₀ (fun f => ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat × Bool) (σ' : RState),
     f A x e σ = .ok (v, σ') → ∀ (lo bt hi : Nat), σ.store.WF → A.Wf → TabOK P.fe σ.store → Hd P.fe σ.store A lo bt hi 0 s₀ e₀ → Area.off e₀ < 2 ^ 32 →
       Hd P.fe σ.store A lo bt hi 0 x e → Area.off e < 2 ^ 32 →
-      σ'.store.WF ∧ Moves P.fe bt 0 σ.store A σ'.store v.1 ∧ v.1.nx = A.nx ∧ Hd P.fe σ'.store v.1 lo bt hi 0 v.2.1 v.2.2 ∧ Area.off v.2.2 < 2 ^ 32) (RM.admissible_runs3 _) ?_
+      σ'.store.WF ∧ Moves P.fe bt 0 σ.store A σ'.store v.1 ∧ v.1.nx = A.nx ∧ Hd P.fe σ'.store v.1 lo bt hi 0 v.2.1 v.2.2.1 ∧ Area.off v.2.2.1 < 2 ^ 32 ∧
+        (v.2.2.2 = true → Clo σ'.store v.2.1)) (RM.admissible_runs3 _) ?_
   intro f ih A x e σ v σ' hr lo bt hi hwf hw hT h0 he0 hx he
   obtain ⟨w, hvx, hr⟩ := bind_view hr
   split at hr
@@ -1592,7 +1835,7 @@ theorem followVar_ok (hF : FnsOK P) (s₀ : Handle) (e₀ : Nat) : ∀ (A : Area
     | node hi' g0 g1 gg =>
       rw [ite_eq_left g0] at hr
       obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
-      exact ⟨hwf, .refl hw, rfl, Clo.hd (.ofDec hwf g1 gg), he⟩
+      exact ⟨hwf, .refl hw, rfl, Clo.hd (.ofDec hwf g1 gg), he0, fun _ => .ofDec hwf g1 gg⟩
     | rcd hi' g0 hq hp hrec =>
       rw [ite_eq_right (by simpa using g0)] at hr
       have hgx := hrec.good (relOK_safe P.fe).inst
@@ -1617,9 +1860,9 @@ theorem followVar_ok (hF : FnsOK P) (s₀ : Handle) (e₀ : Nat) : ∀ (A : Area
           exact ⟨r1, m.trans r2, r3, r4, r5⟩
       · rw [ite_eq_left hrh] at hr
         obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
-        exact ⟨hwf, .refl hw, rfl, Clo.hd (.ofDec hwf (hb hrh) hgx), he⟩
+        exact ⟨hwf, .refl hw, rfl, Clo.hd (.ofDec hwf (hb hrh) hgx), he0, fun _ => .ofDec hwf (hb hrh) hgx⟩
   · obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
-    exact ⟨hwf, .refl hw, rfl, hx, he⟩
+    exact ⟨hwf, .refl hw, rfl, hx, he, fun h => nomatch h⟩
 
 /-- An argument of a spine is a part of it. -/
 theorem spine_part {st : Store} (hwf : st.WF) : ∀ {y : Handle} {acc args : List Handle}, Red.appArgsAccS st y acc = some args → (st.decodeE y).isSome →
@@ -1684,22 +1927,28 @@ theorem keep_build (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (
   have h' := h.built (Moves.built hB)
   exact StR.pk hB.wf (h'.headed (t := v.1) (M := s.L) h.base.e hc.hd h.base.c h.base.u (n := s.n)) hc.lbr hm hv'
 
-theorem keep_projOpen (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (hT : TabOK P.fe σ.store) (hm : s.mode ≠ 1) {S x : Handle} {i : Nat}
-    (hv : σ.store.viewE? s.t = some (.proj S i x)) (hr : rProjOpen P s S i x σ = .ok ((l', s'), σ')) : Safe P σ'.store l' s' := by
-  obtain ⟨T, T', h1, -⟩ := h.hd.dec
-  obtain ⟨-, N, X, -, hX, -⟩ := dE_proj hv h1
-  have hxh := h.hd.part hX (Nat.le_of_eq (lbr_proj hwf hv).symm)
-  unfold rProjOpen at hr
-  obtain ⟨⟨A1, y, e⟩, σ1, f1, hr⟩ := RM.bind_ok.mp hr
-  obtain ⟨w1, m, hnx, hy, he⟩ := followVar_ok hF _ _ _ _ _ _ _ _ f1 _ _ _ hwf h.base.wf hT hxh h.base.e hxh h.base.e
-  dsimp only at hr m hnx hy he
-  have h' := h.built m
-  have hvx := viewE_grow m.ext hv
-  have build : (P.C.inst A1 s.t s.e >>= fun q => (pure (.pk, { s with A := q.2, t := q.1 }) : RM Next)) σ1 = .ok ((l', s'), σ') → Safe P σ'.store l' s' := by
+/-- The projection of a node, built. -/
+theorem mkProj_ok (hwf : σ.store.WF) {S x r : Handle} {i : Nat} (hS : (σ.store.decodeN S).isSome) (hx : Clo σ.store x) (hr : M3c.mkProjH S i x σ = .ok (r, σ')) :
+    σ'.store.WF ∧ σ.store.Ext σ'.store ∧ (∃ S' x', σ'.store.viewE? r = some (.proj S' i x')) ∧ Clo σ'.store r := by
+  unfold M3c.mkProjH mkE at hr
+  obtain ⟨st', hi, rfl⟩ := liftW_ok.mp hr
+  obtain ⟨X, hX, hg⟩ := hx.dec
+  obtain ⟨N, hN⟩ := Option.isSome_iff_exists.mp hS
+  obtain ⟨w', hxt, hd⟩ := mkProj_spec hwf hN hX hi
+  have hgK : GdS 0 (.proj N i X) := ⟨by simpa [Expr.looseBVarsBounded] using hg.1, hg.2⟩
+  obtain ⟨S', x', hv, -⟩ := decodeE_proj_inv hd
+  exact ⟨w', hxt, ⟨S', x', hv⟩, .ofDec w' hd hgK⟩
+
+theorem keep_openRest (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (hm : s.mode ≠ 1) {S S' x y : Handle} {i e : Nat}
+    (hv : σ.store.viewE? s.t = some (.proj S' i x)) (hy : Hd P.fe σ.store s.A s.sb (placeLo s.mode) s.A.nx 0 y e) (he : Area.off e < 2 ^ 32)
+    (hr : rOpenRest P s S i y e σ = .ok ((l', s'), σ')) : Safe P σ'.store l' s' := by
+  unfold rOpenRest at hr
+  dsimp only at hr
+  have build : (P.C.inst s.A s.t s.e >>= fun q => (pure (.pk, { s with A := q.2, t := q.1 }) : RM Next)) σ = .ok ((l', s'), σ') → Safe P σ'.store l' s' := by
     intro hr
     obtain ⟨q, σ2, f2, hr⟩ := RM.bind_ok.mp hr
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-    exact keep_build hF h' w1 hm hvx f2
+    exact keep_build hF h hwf hm hv f2
   obtain ⟨g, -, hr⟩ := bind_appFn hr
   obtain ⟨w, -, hr⟩ := bind_view hr
   split at hr
@@ -1712,7 +1961,7 @@ theorem keep_projOpen (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF
       dsimp only at hr
       by_cases h0 : s.c = 0
       · rw [ite_eq_left h0] at hr
-        obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h'.hand w1
+        obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h.hand hwf
       rw [ite_eq_right h0] at hr
       generalize hf : args[j]? = q at hr
       cases q with
@@ -1720,15 +1969,13 @@ theorem keep_projOpen (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF
       | some f =>
         dsimp only at hr
         obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-        rcases spine_part w1 ha hy.some f (List.mem_of_getElem? hf) with h2 | ⟨h2, h3⟩
+        rcases spine_part hwf ha hy.some f (List.mem_of_getElem? hf) with h2 | ⟨h2, h3⟩
         · cases h2
         · obtain ⟨F, hF'⟩ := Option.isSome_iff_exists.mp h2
           have hfh := hy.part hF' h3
-          exact (h'.headed he (by show Hd P.fe σ1.store A1 s.sb (placeLo s.mode) A1.nx 0 f e; rw [hnx]; exact hfh)
-            (Nat.le_trans (Nat.sub_le _ _) h.base.c) h.base.u).disp w1
+          exact (h.headed he (by exact hfh)
+            (Nat.le_trans (Nat.sub_le _ _) h.base.c) h.base.u).disp hwf
   · exact build hr
-
-/-! ## R10: a closed projection -/
 
 theorem lookup_ok {fe : EnvV} {eager : Bool} {t : Handle} {o : Option Handle} (h : whnfCoreLookupH fe eager false t σ = .ok (o, σ')) : σ = σ' := by
   unfold whnfCoreLookupH probeU at h
@@ -1737,15 +1984,6 @@ theorem lookup_ok {fe : EnvV} {eager : Bool} {t : Handle} {o : Option Handle} (h
   cases o1
   case some => exact (RM.pure_ok.mp h).2.symm
   case none => dsimp only at h; split at h <;> exact (RM.pure_ok.mp h).2.symm
-
-theorem pkHead_ok {x : Handle} {b : Bool} (h : pkHead x σ = .ok (b, σ')) : σ = σ' := by
-  unfold pkHead at h
-  obtain ⟨g, -, h⟩ := bind_appFn h
-  obtain ⟨v, -, h⟩ := bind_view h
-  split at h
-  · exact (RM.pure_ok.mp h).2.symm
-  · rw [bind_keptVal] at h; exact (RM.pure_ok.mp h).2.symm
-  · exact (RM.pure_ok.mp h).2.symm
 
 theorem keep_pkAns (h : StR P σ.store 0 s) (hwf : σ.store.WF) {v : Handle} (hr : rPkAns s v σ = .ok ((l', s'), σ')) (hlive : (σ'.store.viewE? s'.t).isSome) :
     Safe P σ'.store l' s' := by
@@ -1770,6 +2008,39 @@ theorem pkAns_store {v : Handle} (hr : rPkAns s v σ = .ok ((l', s'), σ')) : σ
   · split at hr
     · exact (out_ok hr).2.2
     · exact enter_store hr
+
+theorem keep_projOpen (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (hT : TabOK P.fe σ.store) (hm : s.mode ≠ 1) {S x : Handle} {i : Nat}
+    (hv : σ.store.viewE? s.t = some (.proj S i x)) (hr : rProjOpen P s S i x σ = .ok ((l', s'), σ')) (hlive : (σ'.store.viewE? s'.t).isSome) : Safe P σ'.store l' s' := by
+  obtain ⟨T, T', h1, -⟩ := h.hd.dec
+  obtain ⟨-, N, X, hN, hX, -⟩ := dE_proj hv h1
+  have hxh := h.hd.part hX (Nat.le_of_eq (lbr_proj hwf hv).symm)
+  unfold rProjOpen at hr
+  obtain ⟨⟨A1, y, e, b⟩, σ1, f1, hr⟩ := RM.bind_ok.mp hr
+  obtain ⟨w1, m, hnx, hy, he, hc⟩ := followVar_ok hF _ _ _ _ _ _ _ _ f1 _ _ _ hwf h.base.wf hT hxh h.base.e hxh h.base.e
+  dsimp only at hr m hnx hy he hc
+  have h' := h.built m
+  cases b with
+  | false => exact keep_openRest hF h' w1 hm (viewE_grow m.ext hv) (by dsimp only; rw [hnx]; exact hy) he hr
+  | true =>
+    obtain ⟨t, σ2, f2, hr⟩ := RM.bind_ok.mp hr
+    obtain ⟨w2, x2, ⟨_, _, hvt⟩, hct⟩ := mkProj_ok w1 (by rw [decodeN_ext m.ext hN]; rfl) (hc rfl) f2
+    have hs2 : StR P σ2.store 0 { s with A := A1, t := t } := (h'.built (.grow h'.base.wf x2)).headed (t := t) (M := s.L) h.base.e hct.hd h.base.c h.base.u (n := s.n)
+    obtain ⟨o, σ3, f3, hr⟩ := RM.bind_ok.mp hr
+    obtain rfl := lookup_ok f3
+    cases o with
+    | none => exact keep_openRest hF hs2 w2 hm hvt ((hc rfl).grow x2).hd he hr
+    | some v => exact keep_pkAns hs2 w2 hr hlive
+
+/-! ## R10: a closed projection -/
+
+theorem pkHead_ok {x : Handle} {b : Bool} (h : pkHead x σ = .ok (b, σ')) : σ = σ' := by
+  unfold pkHead at h
+  obtain ⟨g, -, h⟩ := bind_appFn h
+  obtain ⟨v, -, h⟩ := bind_view h
+  split at h
+  · exact (RM.pure_ok.mp h).2.symm
+  · rw [bind_keptVal] at h; exact (RM.pure_ok.mp h).2.symm
+  · exact (RM.pure_ok.mp h).2.symm
 
 /-- The words of a new frame, and those of the records before it. -/
 theorem r_newFrame {A : Area} (hw : A.Wf) (hr : A.room = true) {mode K a sb : Nat} (hm : mode < 2 ^ 32) (hK : K < 2 ^ 32) (ha : a ≤ Area.nSlots) (hb : sb ≤ Area.nSlots)
@@ -1872,7 +2143,7 @@ theorem keep_pk (h : StR P σ.store 0 s) (hwf : σ.store.WF) (h0 : σ.store.lbr 
           have hb : Base P σ1.store { s with A := s.A.newFrame s.mode s.t s.a s.sb, mode := s.A.nx, sb := s.a, t := x, c := s.c - 1 } :=
             ⟨hw, Nat.le_refl _, ha1, g3, Nat.le_trans (Nat.sub_le _ _) h.base.c, h.base.u, fun h1 => by
               have h1' : s.A.nx = 1 := h1
-              simp only [Area.recLo] at hlo; omega, hfr⟩
+              simp only [Area.recLo] at hlo; omega, hfr, h'.base.run0⟩
           exact StR.disp hwf' ⟨hb, Clo.hd (.ofRange hwf' hlive (by rw [← lbr_proj hwf' hv']; exact hc.lbr)),
             ⟨Nat.le_refl _, fun i h1 h2 => absurd (Nat.lt_of_le_of_lt h1 h2) (Nat.lt_irrefl _)⟩⟩
         · rw [ite_eq_left h1] at hr
@@ -1923,7 +2194,7 @@ theorem keep_unframe {st : Store} (hb : Base P st s) (hm : 1 < s.mode) (t : Hand
   obtain ⟨h1, h2, -, h4, h5, h6, h7, h8, h9, h10⟩ := hb.fr.inv hm
   have hal := h1.al
   exact ⟨⟨⟨hb.wf.hp, hb.wf.rc, h1.lo, show s.mode ≤ Area.recHi + 16 by have := h1.hi; have := hb.wf.hi; omega, hal⟩, h5, h6, hb.e, hb.c, hb.u, fun h => absurd h h9,
-    h10.cut hal (.inl h8)⟩, h7.cut hal (Nat.le_refl _)⟩
+    h10.cut hal (.inl h8), hb.run0⟩, h7.cut hal (Nat.le_refl _)⟩
 
 theorem keep_frBuilt (hF : FnsOK P) (hP : PutExt P) (hwf : σ.store.WF) (hb : Base P σ.store s) (hm : 1 < s.mode) {v : Handle} (hr : rFrBuilt P s v σ = .ok ((l', s'), σ'))
     (hwf' : σ'.store.WF) (hlive : (σ'.store.viewE? s'.t).isSome) : Safe P σ'.store l' s' := by
@@ -1971,7 +2242,7 @@ theorem keep_frField (hF : FnsOK P) (hP : PutExt P) (h : StR P σ.store 0 s) (hw
             intro M hM
             subst hM
             refine ⟨⟨c.wf, show s.sb - n ≤ s.sb by omega, g2, he, h.base.c, h.base.u, fun h => absurd h k9,
-              (k10.moves (m (bt := placeLo (s.A.fMode s.mode))) (show s.sb ≤ s.A.fSB s.mode by omega) (Nat.le_refl _)).down (show s.sb ≤ s.A.fSB s.mode by omega)⟩, ?_, ⟨show s.sb - n ≤ s.sb by omega, fun i i1' i2' => ?_⟩⟩
+              (k10.moves (m (bt := placeLo (s.A.fMode s.mode))) (show s.sb ≤ s.A.fSB s.mode by omega) (Nat.le_refl _)).down (show s.sb ≤ s.A.fSB s.mode by omega), h.base.run0⟩, ?_, ⟨show s.sb - n ≤ s.sb by omega, fun i i1' i2' => ?_⟩⟩
             · show Hd P.fe σ.store (s.A.copyDown s.sb (s.A.fSB s.mode) n) s.sb (placeLo (s.A.fMode s.mode)) (s.A.copyDown s.sb (s.A.fSB s.mode) n).nx
                 (s.A.rl (s.A.p j)) (s.A.rt (s.A.p j)) (Area.ix (s.A.rtop (s.A.p j)))
               rw [c.nx]
@@ -2079,7 +2350,7 @@ theorem keep_disp (hF : FnsOK P) (hN : NatExt P) (h : StR P σ.store 0 s) (hwf :
     · rw [ite_eq_left h2] at hr
       obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h.pk hwf h2 h1 hv
     · rw [ite_eq_right h2] at hr
-      exact keep_projOpen hF h hwf hT h1 hv hr
+      exact keep_projOpen hF h hwf hT h1 hv hr hlive
   | bvar j => exact keep_bvar h hwf hv hr
   | letE ty v b => exact keep_let h hwf hv hr
   | _ => obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h.stop hwf
@@ -2117,7 +2388,7 @@ theorem safe_step (hF : FnsOK P) (hN : NatExt P) (hP : PutExt P) {l : Lab} (h : 
     split at hr
     · cases hr
     · obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-      exact keep_round hwf hb.wf ha.1 ha.2
+      exact keep_round hwf hb.wf ha.1 ha.2 hb.run0
   | disp => exact keep_disp hF hN (.ofHead hwf hb ha) hwf hT hr hwf' hlive
   | ldisp => exact keep_ldisp hF (.ofHead hwf hb ha.1) ha.2 hwf hT hr
   | clink => exact keep_clink hF (.ofHead hwf hb ha.1) hwf hT hr hx hwf' hlive
@@ -2131,7 +2402,7 @@ theorem safe_step (hF : FnsOK P) (hN : NatExt P) (hP : PutExt P) {l : Lab} (h : 
     obtain ⟨v, σ1, f1, hr⟩ := RM.bind_ok.mp hr
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
     obtain ⟨g1, g2, g3⟩ := keep_end hF hb ha hwf f1
-    exact g1.safe ⟨g2, g3⟩
+    exact g1.safe ⟨by obtain ⟨T, hT, -⟩ := g2.dec; rw [hT]; rfl, g3⟩
   | hand =>
     unfold wmStep at hr
     dsimp only at hr
@@ -2144,12 +2415,12 @@ theorem safe_step (hF : FnsOK P) (hN : NatExt P) (hP : PutExt P) {l : Lab} (h : 
     dsimp only at hr
     obtain ⟨hc, X, hX⟩ := ha
     obtain ⟨o, σ1, f1, hr⟩ := RM.bind_ok.mp hr
-    have hg := keep_give hF hwf hb (by obtain ⟨T, hT, -⟩ := hc.dec; rw [hT]; rfl) (.of_argsR hX) f1
+    have hg := keep_give hF hwf hb hc (.of_argsR hX) f1
     cases o with
     | some s2 =>
       obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-      obtain ⟨-, k2, -, k4, k5⟩ := hg
-      exact k2.safe ⟨k5 hc.lbr, k4.argsR rfl⟩
+      obtain ⟨-, k2, k3, k4, -⟩ := hg
+      exact k2.safe ⟨k3, k4.argsR rfl⟩
     | none =>
       dsimp only at hr hg
       subst hg
@@ -2175,9 +2446,9 @@ theorem safe_step (hF : FnsOK P) (hN : NatExt P) (hP : PutExt P) {l : Lab} (h : 
       dsimp only at hr hg
       subst hg
       by_cases h1 : s.mode = 1
-      · rw [ite_eq_left h1] at hr
+      · rw [ite_eq_left h1, giveAM_bind] at hr
         obtain ⟨r, σ2, -, hr⟩ := RM.bind_ok.mp hr
-        obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
+        obtain ⟨rfl, rfl, rfl⟩ := out_ok (takeAM_bind.symm.trans hr)
         exact Base.safe ((hb.grow hx).headed (t := r) (M := s.L) hb.e hb.c hb.u (n := s.n)) (decodeE_isSome hwf' hlive)
       rw [ite_eq_right h1] at hr
       by_cases h2 : s.mode = 0
@@ -2195,10 +2466,10 @@ theorem safe_step (hF : FnsOK P) (hN : NatExt P) (hP : PutExt P) {l : Lab} (h : 
     by_cases h1 : σ.store.lbr s.t = 0
     · rw [ite_eq_left h1] at hr
       obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-      exact hb.safe ⟨.ofRange hwf hlive h1, ha.2⟩
+      exact Base.safe ⟨hb.wf, hb.a, hb.sb, hb.e, hb.c, hb.u, hb.want, hb.fr, fun h => absurd rfl h⟩ ⟨.ofRange hwf hlive h1, ha.2⟩
     · rw [ite_eq_right h1] at hr
       obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-      exact hb.safe ha
+      exact Base.safe ⟨hb.wf, hb.a, hb.sb, hb.e, hb.c, hb.u, hb.want, hb.fr, fun h => absurd rfl h⟩ ha
   | frStop => exact keep_frStop hb ha.2 hr hx hwf' hlive
   | frHand => cases hr
   | ret f => cases hr

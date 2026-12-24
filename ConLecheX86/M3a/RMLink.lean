@@ -123,15 +123,15 @@ theorem instListRevH_runs {s₀ : RState} {e : H} {vs : Array H} {E : Expr} {Vs 
 
 /-- `Expr.abstractRange e d k` (CoreC `abstractRangeM`). -/
 theorem abstractRangeH_runs {s₀ : RState} {e : H} {E : Expr} (d j : Nat)
-    (hs : KOKL P env fe s₀) (he : s₀.store.decodeE e = some E) :
+    (hctx : s₀.store.ctx = []) (hs : KOKL P env fe s₀) (he : s₀.store.decodeE e = some E) :
     Runs P env fe s₀ (abstractRangeH e d j) (fun st r => st.decodeE r = some (E.abstractRange d j)) :=
-  Red.runW_grows_runs hs (fun _ _ hrun => absRangeW_spec hs.wf he hrun)
+  Red.runW_grows_runs hs (fun _ _ hrun => absRangeW_spec hctx hs.wf he hrun)
 
 /-- `Expr.abstract1 e d` (CoreC `abstract1M`). -/
 theorem abstract1H_runs {s₀ : RState} {e : H} {E : Expr} (d : Nat)
-    (hs : KOKL P env fe s₀) (he : s₀.store.decodeE e = some E) :
+    (hctx : s₀.store.ctx = []) (hs : KOKL P env fe s₀) (he : s₀.store.decodeE e = some E) :
     Runs P env fe s₀ (abstract1H e d) (fun st r => st.decodeE r = some (E.abstract1 d)) :=
-  Red.runW_grows_runs hs (fun _ _ hrun => abs1W_spec hs.wf he hrun)
+  Red.runW_grows_runs hs (fun _ _ hrun => abs1W_spec hctx hs.wf he hrun)
 
 /-- `e.instantiateLevelParams ks us` (CoreC `instLevelParamsM`): the level-list node is read, then the
 walk `instLPW` runs on its level handles. -/

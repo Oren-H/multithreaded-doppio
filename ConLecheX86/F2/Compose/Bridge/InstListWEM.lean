@@ -31,7 +31,7 @@ variable [XHost]
 
 theorem instListWC_of_rangeC_EM (T : TierI) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : WholeLaws L2) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (fe : EnvV)
     (σ0 : RState) (x0 : KImg T.V) (φ0 : Nat) (lim : BitVec 64) {nw dm : Nat} (hnw : 32 ≤ nw)
-    (hdm : 48 + dm ≤ ConLecheX86.Prove.F7.cStackSlack)
+    (hdm : 4816 + dm ≤ ConLecheX86.Prove.F7.cStackSlack)
     (hD : ∀ (fe : EnvV) (x : KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (σ : RState), KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
       ConLecheX86.Prove.Store.DeclWordOK2 σ.store x.img.us)
     (hm : ∀ (st0 : Store) (i0 : ConLecheX86.Prove.Store.StoreTImg) (g : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) (dd : Nat),
@@ -75,10 +75,10 @@ theorem instListWC_of_rangeC_EM (T : TierI) (M : ConLecheX86.F2.Prove.F0.LayoutM
     rw [← hwl]; first | exact hwa.1 | exact hwa
   have hrd' : RdOK (t.noMem.regs.rsi.toBitVec - BitVec.ofNat 64 (4 * y.vs.length)) (4 * y.vs.length) := by
     rw [hpb]; exact hrd
-  have h48 : 48 + dm ≤ lim.toNat := by omega
+  have h48 : 4816 + dm ≤ lim.toNat := by omega
   have h16dd : 32 ≤ t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat := by omega
   have h16 : 32 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
-  have hlimr : lim.toNat ≤ t.noMem.regs.rsp.toBitVec.toNat → t.noMem.regs.rsp.toBitVec.toNat + 48 + dm ≤
+  have hlimr : lim.toNat ≤ t.noMem.regs.rsp.toBitVec.toNat + 4096 → t.noMem.regs.rsp.toBitVec.toNat + 4816 + dm ≤
       (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat) + lim.toNat := fun _ => by omega
   have hlodd : y.lo.toNat + (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat) ≤ t.noMem.regs.rsp.toBitVec.toNat := by
     omega

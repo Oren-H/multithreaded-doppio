@@ -37,7 +37,7 @@ def hasFvarH (h : H) : RM Bool := do pure ((← get).store.hasFV h)
 
 @[inline] def mkAppH (f a : H) : RM H := mkE (.app f a)
 @[inline] def mkConstH (n us : H) : RM H := mkE (.const n us)
-@[inline] def mkFVarH (idx : Nat) (ty : H) : RM H := mkE (.fvar idx ty)
+@[inline] def mkFVarH (idx : Nat) (ty : H) : RM H := liftW (·.mkFVar idx ty)
 @[inline] def mkLamH (t b : H) : RM H := mkE (.lam t b)
 @[inline] def mkProjH (S : H) (i : Nat) (e : H) : RM H := mkE (.proj S i e)
 @[inline] def mkNatLitH (n : Nat) : RM H := mkE (.natLit n)

@@ -1,11 +1,13 @@
 import ConLecheX86.F2.Compose.Supply.KnotC3Kept
 import ConLecheX86.F2.Compose.Supply.KnotC3Wc
+import ConLecheX86.F2.Compose.Supply.InstLrHost
 import ConLecheX86.F2.Compose.Knot.PlugRP
 import ConLecheX86.F2.Prove.Head.Proj
 import ConLecheX86.F2.Prove.Head.WmTie
 import ConLecheX86.F2.Prove.Head.NameWhole
 import ConLecheX86.F2.Compose.Bridge.KeptSeen
 import ConLecheX86.F2.Compose.Bridge.KeptSeenBy
+import ConLecheX86.F2.Compose.F8
 import ConLecheX86.Hand.Prove.F7.ProjLazy
 import ConLecheX86.Hand.Prove.Kept.XSeenText
 import ConLecheX86.F2.Compose.F7Edges.F7Edges10
@@ -23,10 +25,10 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.F2.Compose.Knot.PlugWP
 
 /-- The read-only data. -/
-abbrev RO : Program := ConLecheX86.Text.Version14.rodata
+abbrev RO : Program := ConLecheX86.Text.Version26.rodata
 
 /-- **`wm_proj` at one map and views.** -/
-theorem wmProjAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+theorem wmProjAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (hlit : ConLecheX86.F2.Compose.Knot.PlugRP.ProjLeavesAt M V)
     (hrun : ConLecheX86.F2.Compose.Supply.KnotC3.WmRunAt M V) : ConLecheX86.F2.Compose.Supply.KnotC3.WmProjAt M V := by
   obtain ⟨nw, hnw, hrunM⟩ := hrun
@@ -56,27 +58,28 @@ theorem wmProjAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version
     ConLecheX86.F2.Compose.Supply.KnotC3Wc.RangeMap.instRevRangeK_of_rangeCM M V.WL
       (fun st0 i0 dd => ConLecheX86.F2.Compose.Supply.StepWalk.rangeM_wk p_ir p_app p_lam p_pi p_bv p_let p_prj
         p_ww i0 st0 dd)
-      65536 (by omega) ConLecheX86.F2.Compose.Supply.StepWalk.dm0_slack
+      65536 (by omega) ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack
   have h_sl := ConLecheX86.F2.Prove.F5.Spine.spine_len_meets p_sl
   have h_sf := ConLecheX86.F2.Prove.F5.Spine.spine_fill_meets p_sf
   have h_ef := ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets p_ef
+  have h_fx := ConLecheX86.F2.Compose.F8.f8_far_x (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.F8.kr_far_in3
   have h_xg : (ConLecheX86.F2.Prove.F7.Whnf.getC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
-      (fun fe e => ConLecheX86.Model.probeU fe e .whnf) 0).Meets 0 (Kraken.Labels.label! "kr_x_get") :=
+      (fun fe e => ConLecheX86.Model.probeU fe e .whnf) 72).Meets 0 (Kraken.Labels.label! "kr_x_get") :=
     ConLecheX86.F2.Compose.F7Edges10.whnf_getC_of_xGetK
-      (ConLecheX86.F2.Compose.Bridge.Kept.xGetK_meets p_xg ConLecheX86.F2.Compose.Supply.KnotC3Kept.lmGet_c3
+      (ConLecheX86.F2.Compose.Bridge.Kept.xGetK_meets p_xg ConLecheX86.F2.Compose.Supply.KnotC3Kept.lmGet_c3 h_fx
         (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL)
-        (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL) 0)
-  have h_xs : (ConLecheX86.Hand.Prove.F7.ProjLazy.seenC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) 0).Meets 0
+        (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL) (Nat.le_refl 72))
+  have h_xs : (ConLecheX86.Hand.Prove.F7.ProjLazy.seenC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) 72).Meets 0
       (Kraken.Labels.label! "kr_x_seen") :=
-    ConLecheX86.F2.Compose.Bridge.Kept.seenK_of_meets (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL)
-      (ConLecheX86.Hand.Prove.Kept.XSeenBy.kr_x_seen_meets_text p_xs)
+    ConLecheX86.F2.Compose.Bridge.Kept.seenK_of_meets (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (Nat.le_refl 72)
+      (ConLecheX86.Hand.Prove.Kept.XSeenBy.kr_x_seen_meets_text p_xs h_fx)
   have h_pw : (ConLecheX86.F2.Prove.F7.Whnf.putC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
-      (fun fe e => ConLecheX86.Model.putUMF2 V.L2 fe e .whnf) 48).Meets 0 (Kraken.Labels.label! "kr_x_put") :=
+      (fun fe e => ConLecheX86.Model.putUMF2 V.L2 fe e .whnf) 72).Meets 0 (Kraken.Labels.label! "kr_x_put") :=
     ConLecheX86.F2.Compose.F7Edges10.whnf_putC_of_xPutK
-      (ConLecheX86.F2.Compose.Bridge.Kept.xPutK_meets p_xp p_kf p_rw ConLecheX86.F2.Compose.Supply.KnotC3Kept.lmPut48_c3
+      (ConLecheX86.F2.Compose.Bridge.Kept.xPutK_meets p_xp p_kf p_rw ConLecheX86.F2.Compose.Supply.KnotC3Kept.lmPut48_c3 h_fx
         (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL)
         (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL)
-        (ConLecheX86.F2.Compose.Bridge.PutLawsWM.putLawsWholeM M V.WL) (Nat.le_refl 48))
+        (ConLecheX86.F2.Compose.Bridge.PutLawsWM.putLawsWholeM M V.WL) (Nat.le_refl 72))
   have h_cv : (ConLecheX86.F2.Prove.F5c.constValAtK
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))).Meets 0
       (Kraken.Labels.label! "const_val_at") :=
@@ -88,10 +91,10 @@ theorem wmProjAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version
       (Kraken.Labels.label! "const_inst_at") :=
     ConLecheX86.F2.Compose.F7Edges10.constInstAtK_of_placed M
       (fun i0 => ConLecheX86.Hand.Compose.CtCalleesXC3Dis.ctCalleesX_c3_closed V i0) p_cv
-  have h_sb : (ConLecheX86.Hand.Prove.F7.SeenBy.seenByC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) 0).Meets 0
+  have h_sb : (ConLecheX86.Hand.Prove.F7.SeenBy.seenByC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) 72).Meets 0
       (Kraken.Labels.label! "kr_x_seen_by") :=
-    ConLecheX86.F2.Compose.Bridge.Kept.seenByK_of_meets (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL)
-      (ConLecheX86.Hand.Prove.Kept.XSeenBy.kr_x_seen_by_meets_text p_xs)
+    ConLecheX86.F2.Compose.Bridge.Kept.seenByK_of_meets (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (Nat.le_refl 72)
+      (ConLecheX86.Hand.Prove.Kept.XSeenBy.kr_x_seen_by_meets_text p_xs h_fx)
   rw [← ConLecheX86.F2.Prove.Head.WmCode.code_eq_text] at p_wm
   obtain ⟨_, p_wp⟩ := ConLecheX86.F2.Prove.Head.proj_at p_wm
   intro f hb
@@ -105,6 +108,7 @@ theorem wmProjAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version
     (ConLecheX86.F2.Prove.F7.ReduceNat.ViewFlagsM.rnView_of_whole M V.WL)
     h_sl h_ef h_xg h_xs h_pw h_cv h_ci (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_wholeM M V.WL)
     (ConLecheX86.F2.Compose.BridgeF7.whnfCore_rp_of_rp (nr := 0) h_rp) h_sf h_irr
+    (ConLecheX86.F2.Compose.Supply.LrSupply.instLrK_host M V.WL)
   exact ConLecheX86.F2.Prove.Head.wm_proj_meets V.L2 (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2)
     ConLecheX86.F2.Prove.Head.wmF p_wp (Nat.le_refl f) (fun h => ConLecheX86.Hand.Prove.F7.CvHit.cvT9_wholeM M V.WL h)
     { get := h_xg, put := h_pw, lazy := h_pl, seen := h_sb, whnf := (hb f (Nat.lt_succ_self f)).whnf, field := h_rp,
@@ -112,10 +116,11 @@ theorem wmProjAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version
       npuL := by unfold ConLecheX86.Prove.F7.cStackSlack; omega
       nplL := by unfold ConLecheX86.Prove.F7.cStackSlack; omega
       nsL := by unfold ConLecheX86.Prove.F7.cStackSlack; omega
-      nrL := hnw } (hrunM f hb) 0
+      nrL := hnw
+      lr_ := fun _ _ _ => rfl } (hrunM f hb) 0
 
 /-- **`wm_proj` at every map**, relative to `lit_proj` and `wm_run`. -/
-theorem wmProjAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+theorem wmProjAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (hlit : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.Knot.PlugRP.ProjLeavesAt M V)
     (hrun : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →

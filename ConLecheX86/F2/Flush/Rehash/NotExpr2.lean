@@ -6,7 +6,6 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Store.GenVar
 open ConLecheX86.Prove.Cap16
-open ConLecheX86.Prove.Exit (GiveUp GiveUpAt)
 
 namespace ConLecheX86.F2.Flush.Rehash
 
@@ -188,7 +187,9 @@ theorem ScanInv2.write_bigH {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0
           base_app := hs.tables.base_app
           base_lam := hs.tables.base_lam
           base_pi := hs.tables.base_pi
-          base_gen := hs.tables.base_gen }
+          base_gen := hs.tables.base_gen
+          kept := hs.tables.kept
+          keep := hs.tables.keep }
       room :=
         { count_app := hs.room.count_app
           count_lam := hs.room.count_lam
@@ -213,9 +214,9 @@ theorem ScanInv2.write_bigH {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0
              fvr := by
                intro q e he
                obtain ⟨hq, he'⟩ := ConLecheX86.Prove.Cap16.cutTo_entry he
-               exact FvrW.congr (bit11_of_getD (hl4 q (Nat.lt_of_lt_of_le hq (Nat.le_add_right _ _))))
+               exact FvrW.congr (top5_of_getD (hl4 q (Nat.lt_of_lt_of_le hq (Nat.le_add_right _ _))))
                  ((fvrKids_of_node hwf.toWF he').mono fun c hc =>
-                   bit11_of_getD (hl4 c (Nat.lt_of_lt_of_le (Nat.lt_trans hc.1 hq) (Nat.le_add_right _ _))))
+                   top5_of_getD (hl4 c (Nat.lt_of_lt_of_le (Nat.lt_trans hc.1 hq) (Nat.le_add_right _ _))))
                  (hs.arena_ok.fvr q e he) }
     · show us'.getD 0 0 = 0
       rw [hl4 0 (by omega)]; exact hs.arena_ok.unit0
@@ -292,13 +293,11 @@ theorem level_of_tag {v : Node} (h1 : 16 ≤ tagOf v) (h2 : tagOf v ≤ 20) : �
   | s y => simp only [tagOf] at h2; omega
   | bs y => simp only [tagOf] at h2; omega
 
-variable [XHost]
+/-- No node has a tag from 12 to 15. -/
+theorem tag_gap {v : Node} (h : 11 < tagOf v) : 16 ≤ tagOf v := by
+  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_|_) <;> simp only [tagOf] at h ⊢ <;> omega
 
-theorem cr_exh2 {x : Args2} {R : SepProp} {ra : Int64} {t st : MachineData} {P : SepProp}
-    (hm : st.dmem ⊨ P) (hP : P ⊢ anyHeap ∗ R) (h14 : st.regs.r14 = t.regs.r14)
-    (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false) (hkept : Kept t st) :
-    capRehashC2.Outcome 16 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ :=
-  Or.inr ⟨⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩, SepProp.Satisfies.mono hP hm⟩
+variable [XHost]
 
 set_option maxHeartbeats 4000000 in
 theorem r_notexpr {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -306,12 +305,13 @@ theorem r_notexpr {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.notexpr img g h v) := by
   xenter hk
   obtain ⟨⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩,
-    hinv, hv, hlt, ⟨hnra, hnrc⟩⟩ := hpre
+    hinv, hv, hlt, ⟨hnra, hnrc⟩, h11⟩ := hpre
   have hargsF := hargs
   have haccF := hacc
   obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP2, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  have hwB' : WrOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
+  have hK := hok.1.kept haccF.1
   have h14 : s.regs.r14 = t.regs.r14 := hsaved.2.2.2.2.1
   have h15 : s.regs.r15 = t.regs.r15 := hsaved.2.2.2.2.2
   have hlen : img.us.length = x.st.cap := hinv.arena_ok.len
@@ -323,15 +323,17 @@ theorem r_notexpr {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
   simp only [cutCells2, StoreCells2]
   xrun hk
   ·
-    xend
-    refine cr_exh2 hm ?_ h14 h15 hdf hkept
-    simp only [← SepProp.sepConj_assoc]
-    exact cr_any
+    exfalso
+    rename_i hu1
+    have h1 : (BitVec.setWidth 32 s.regs.rcx.toBitVec).toNat < 16 := by simpa [BitVec.ult] using hu1
+    rw [htag] at h1
+    have := tag_gap h11
+    omega
   ·
     rename_i hu1 hu2
     xcut (Cut2.notlevel img g h v)
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, hv, hlt, ⟨hnra, hnrc⟩⟩
+        hinv, hv, hlt, ⟨hnra, hnrc⟩, by rw [← htag]; simpa [BitVec.ult] using hu2⟩
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2]; xsep hm)
@@ -361,6 +363,7 @@ theorem r_notexpr {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
     have hvar : genVar entv.node = true → 2 ≤ genOff entv.node := fun hg => by
       rw [hnodev, (level_not_var_name h16 h20).1] at hg; cases hg
     have hkind : (∃ n, entv.node = .e n) ∨ (∃ l, entv.node = .l l) := Or.inr ⟨l, by rw [hnodev, hl]⟩
+    have hw4 := hK.lvl (hl ▸ hv) hrdi
     xrun hk
     ·
       rename_i c4

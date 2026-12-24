@@ -1,4 +1,6 @@
-import ConLecheX86.F2.Prove.F1.PsLines2NmTabs
+import ConLecheX86.F2.Prove.F1.PsLines2ListM
+import ConLecheX86.F2.Prove.F1.PsLines2Masks
+import ConLecheX86.F2.Prove.F1.PsLines2NmTables
 import ConLecheX86.F2.Prove.F1.PsLines2Cnt
 import ConLecheX86.F2.Prove.F1.PaConst
 
@@ -16,6 +18,7 @@ open ConLecheX86.Prove.F1.Canon
 open ConLecheX86.Hand.Prove.F1.PsLinesPredict (HitN)
 open ConLeche.Json (NumberText)
 open ConLeche.Frontend (ExprRec)
+open ConLecheX86.F2.Prove.F1.Masks (NTab Covers NamesOf lmask)
 
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
@@ -68,12 +71,13 @@ def RdB (S : BitVec 64) (g : Rd) : SepProp :=
     ((S + 2359296#64) ↦₆₄* g.kl) ∗ (X86WP.Heap.pointsToWords32 (S + 2392064#64) g.vl) ∗
     ((S + 2424832#64) ↦₆₄ g.nimg) ∗ ((S + 2424840#64) ↦₆₄ g.pimg) ∗ ((S + 2424848#64) ↦₃₂ g.noff) ∗
     ((S + 2424852#64) ↦₃₂ g.last) ∗ ((S + 2424856#64) ↦₃₂ g.pnam) ∗ memRegion (S + 2424860#64) 28 ∗
-    ((S + 2424888#64) ↦₆₄ g.lim)
+    ((S + 2424888#64) ↦₆₄ g.lim) ∗ MkCells S g.macc g.mn g.ml
 
 theorem rdCells_buf (S : BitVec 64) (g : Rd) : RdCells S g = (memRegion (S + 2424896#64) 128 ∗ RdB S g) := by
   unfold RdCells RdB
   generalize memRegion (S + 2424896#64) 128 = B
   generalize memRegion (S + 2424860#64) 28 = C
+  generalize MkCells S g.macc g.mn g.ml = D
   ac_rfl
 
 variable {V : Tables2} {W : RestView} [XHost]
@@ -99,7 +103,7 @@ theorem loopMemB_out {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : I
 
 /-! ## The ghost's words that say nothing -/
 
-theorem LoopCore.scr {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LoopCore.scr {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s : MachineData}
     (h : LoopCore LG room dc x t k p q g s) (w : BitVec 32) (c : BitVec 64) :
     LoopCore LG room dc x t k p q { g with w20 := w, cnt := c } s := by
@@ -107,24 +111,24 @@ theorem LoopCore.scr {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → 
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     ⟨h20.name, h20.pnam, h20.num, h20.nam, h20.lst, h20.lim, h20.bare⟩⟩
 
-theorem LoopRegs.scr {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LoopRegs.scr {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s : MachineData}
     (h : LoopRegs LG room dc x t k p q g s) (w : BitVec 32) : LoopRegs LG room dc x t k p q { g with w20 := w } s :=
   ⟨h.1.scr w g.cnt, h.2.1, h.2.2.1, h.2.2.2⟩
 
 /-- Another reading of the table of level lists. -/
-theorem LoopCore.lg {LG LG' : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LoopCore.lg {LG LG' : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s : MachineData}
-    (h : LoopCore LG room dc x t k p q g s) (hg : ∀ t v n, LG p t v n → LG' p t v n) : LoopCore LG' room dc x t k p q g s := by
+    (h : LoopCore LG room dc x t k p q g s) (hg : ∀ t v n k, LG p q.ids.tab t v n k → LG' p q.ids.tab t v n k) : LoopCore LG' room dc x t k p q g s := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     ⟨h20.name, h20.pnam, h20.num, h20.nam, h20.lst.mono hg, h20.lim, h20.bare⟩⟩
 
 /-- The table of level lists with one more text. -/
-theorem LoopCore.put {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat}
+theorem LoopCore.put {LG : LGT} {room : Room} {dc : Nat}
     {x : LsArgs V (withTab W)} {t : MachineData} {k : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s : MachineData}
-    (h : LoopCore LG room dc x t k p q g s) (hl : g.lim ≠ 0#64) {kl : List (BitVec 64)} {vl : List (BitVec 32)}
-    (ht : Tab (LG p) 10 kl vl) : LoopCore LG room dc x t k p q { g with kl := kl, vl := vl } s := by
+    (h : LoopCore LG room dc x t k p q g s) (hl : g.lim ≠ 0#64) {kl : List (BitVec 64)} {vl ml : List (BitVec 32)}
+    (ht : MTab (LG p q.ids.tab) 10 kl vl ml) : LoopCore LG room dc x t k p q { g with kl := kl, vl := vl, ml := ml } s := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     ⟨h20.name, h20.pnam, h20.num, h20.nam, ht, h20.lim, fun h0 => absurd h0 hl⟩⟩
@@ -229,27 +233,26 @@ structure CstCnt (x : LsArgs V (withTab W)) (j : Nat) (p : PState) (q : PImg V (
 inductive CCut (V : Tables2) where
   | cst
   | nval
-  | hit (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (l : Handle)
+  | hit (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (l : Handle) (km : BitVec 32)
   | miss (J : Nat) (sN : List UInt8) (n : Nat)
-  | next (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (ws : List (BitVec 32))
-  | lval (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (ws : List (BitVec 32))
-  | lend (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (ws : List (BitVec 32))
+  | next (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (ws : List (BitVec 32)) (km : BitVec 32)
+  | lval (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (ws : List (BitVec 32)) (km : BitVec 32)
+  | lacc (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (ws : List (BitVec 32)) (km : BitVec 32) (J' : Nat) (sV : List UInt8) (v : Nat) (kv : BitVec 32)
+  | lend (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (ws : List (BitVec 32)) (km : BitVec 32)
   | mk (g : Rd) (n : Nat) (us : List Nat) (l : Handle) (st1 : Store) (img1 : StoreImg2) (vi1 : V.Img)
 
 /-- What holds inside the constant line `j`. -/
 def CsIn (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd)
     (s : MachineData) : Prop :=
-  LoopRegs lgList room dc x t j p q g s ∧ j < x.ls.length ∧ s.regs.r10.toBitVec = g.off.signExtend 64
+  LoopRegs lgMask room dc x t j p q g s ∧ j < x.ls.length ∧ s.regs.r10.toBitVec = g.off.signExtend 64
 
-/-- What holds while the list of line `j` is read: the text up to `J`, the name `n` in the frame's word, the list's first byte in `r8`, its
-place in the table in `r9`, the handles of the levels `us` in the buffer. -/
 def InList (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (t : MachineData) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g0 : Rd)
-    (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (ws : List (BitVec 32)) (s : MachineData) : Prop :=
-  CsIn room dc x t j p q { g0 with w20 := nmAt q.ids n } s ∧ Pre x j J (cPre sN ++ sU) ∧ NumberText sN (n : Int) ∧ n < p.names.size ∧
+    (J : Nat) (sN sU : List UInt8) (n : Nat) (us : List Nat) (ws : List (BitVec 32)) (km : BitVec 32) (s : MachineData) : Prop :=
+  CsIn room dc x t j p q { g0 with w20 := nmAt q.ids n, macc := km } s ∧ Pre x j J (cPre sN ++ sU) ∧ NumberText sN (n : Int) ∧ n < p.names.size ∧
     s.regs.r8.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + (cPre sN).length) ∧
     s.regs.r9.toBitVec = BitVec.ofNat 64 (slot 10 (win x.L (off x.ls j + (cPre sN).length))) ∧
     (∀ u ∈ us, u < p.levels.size) ∧ s.regs.rsi.toBitVec = BitVec.ofNat 64 us.length ∧ us.length ≤ 32 ∧ ws.length = 32 ∧
-    ws.take us.length = us.map (lvAt q.ids)
+    ws.take us.length = us.map (lvAt q.ids) ∧ ∀ u ∈ us, Covers q.ids.tab km (NamesOf p.st (lvAt q.ids u).toNat)
 
 /-- The cut table of the constant line `j`. -/
 def ccuts (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
@@ -261,41 +264,48 @@ def ccuts (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra 
     | .miss .. => "ps_lines__cl_miss"
     | .next .. => "ps_lines__cl_next"
     | .lval .. => "ps_lines__cl_rd_val"
+    | .lacc .. => "ps_lines__lmask13"
     | .lend .. => "ps_lines__cl_end"
     | .mk .. => "ps_lines__cst_mk"
   pre
-    | .cst => fun s => LoopRegs lgList room dc x t j p q g0 s ∧ j < x.ls.length ∧ (D x j).take 8 = cstHead ∧ LoopCnt x j q g0
+    | .cst => fun s => LoopRegs lgMask room dc x t j p q g0 s ∧ j < x.ls.length ∧ (D x j).take 8 = cstHead ∧ LoopCnt x j q g0
     | .nval => fun s => CsIn room dc x t j p q g0 s ∧ Pre x j 17 kConst ∧ NumRes (fldA x j 17) s.regs.rax.toBitVec s.regs.rdx.toBitVec ∧
         LoopCnt x j q g0
-    | .hit J sN sU n us l => fun s => CsIn room dc x t j p q g0 s ∧ Pre x j J (cPre sN ++ sU ++ [0x5D]) ∧ NumberText sN (n : Int) ∧
+    | .hit J sN sU n us l km => fun s => CsIn room dc x t j p q { g0 with macc := km } s ∧ Covers q.ids.tab km (NamesOf p.st l) ∧ Pre x j J (cPre sN ++ sU ++ [0x5D]) ∧ NumberText sN (n : Int) ∧
         n < p.names.size ∧ UsText sU us ∧ (∀ u ∈ us, u < p.levels.size) ∧ p.st.internLsC2 (lvHs p us) = some (l, p.st) ∧
         s.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + J) ∧ s.regs.r8.toBitVec = (nmAt q.ids n).setWidth 64 ∧
         s.regs.rsi.toBitVec.toNat = l ∧ LoopCnt x j q g0 ∧ J ≤ 51
     | .miss J sN n => fun s => CsIn room dc x t j p q g0 s ∧ Pre x j J (cPre sN) ∧ NumberText sN (n : Int) ∧ n < p.names.size ∧
         s.regs.rdi.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + J) ∧ s.regs.r8.toBitVec = (nmAt q.ids n).setWidth 64 ∧
         s.regs.r9.toBitVec = BitVec.ofNat 64 (slot 10 (win x.L (off x.ls j + J)))
-    | .next J sN sU n us ws => fun s => InList room dc x t j p q g0 J sN sU n us ws s ∧ UsHead us sU ∧ us.length < 32 ∧
+    | .next J sN sU n us ws km => fun s => InList room dc x t j p q g0 J sN sU n us ws km s ∧ UsHead us sU ∧ us.length < 32 ∧
         s.regs.rdi.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + J)
-    | .lval J sN sU n us ws => fun s => InList room dc x t j p q g0 J sN sU n us ws s ∧ UsHead us sU ∧ us.length < 32 ∧
+    | .lval J sN sU n us ws km => fun s => InList room dc x t j p q g0 J sN sU n us ws km s ∧ UsHead us sU ∧ us.length < 32 ∧
         NumRes (fldA x j J) s.regs.rax.toBitVec s.regs.rdx.toBitVec
-    | .lend J sN sU n us ws => fun s => InList room dc x t j p q g0 J sN (sU ++ [0x5D]) n us ws s ∧ UsText sU us ∧
+    | .lacc J sN sU n us ws km J' sV v kv => fun s => InList room dc x t j p q g0 J sN sU n us ws km s ∧ us.length < 32 ∧
+        Pre x j J' (cPre sN ++ (sU ++ sV)) ∧ UsText (sU ++ sV) (us ++ [v]) ∧ s.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + J') ∧ v < p.levels.size ∧
+        s.regs.rax.toBitVec = BitVec.ofNat 64 v ∧ s.regs.rcx.toBitVec = q.ids.lv.base ∧ s.regs.rdi.toBitVec = kv.setWidth 64 ∧
+        Covers q.ids.tab kv (NamesOf p.st (lvAt q.ids v).toNat)
+    | .lend J sN sU n us ws km => fun s => InList room dc x t j p q g0 J sN (sU ++ [0x5D]) n us ws km s ∧ UsText sU us ∧
         s.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + J)
-    | .mk g n us l st1 img1 vi1 => fun s => LoopCore (fun _ => lgList { p with st := st1 }) room dc x t j p q g s ∧ j < x.ls.length ∧
+    | .mk g n us l st1 img1 vi1 => fun s => LoopCore (fun _ => lgMask { p with st := st1 }) room dc x t j p q g s ∧ Covers q.ids.tab g.macc (NamesOf st1 l) ∧ j < x.ls.length ∧
         CstL room x t.regs.r14.toBitVec j p q n us l st1 img1 vi1 ∧ MidSt p.exprs.size s.regs.r13.toBitVec g.off g.ie g.fn ∧
         s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls (j + 1)) ∧ s.regs.rdi.toBitVec = (nmAt q.ids n).setWidth 64 ∧
         s.regs.rsi.toBitVec.toNat = l ∧ CstCnt x j p q g st1 img1
   mem
-    | .cst | .nval | .hit .. | .miss .. => fun s => Satisfies (LoopMem dc x R ra t q g0 s.regs.rsp.toBitVec)
-    | .next _ _ _ n _ ws | .lval _ _ _ n _ ws | .lend _ _ _ n _ ws =>
-        fun s => Satisfies (LoopMemB dc x R ra t q { g0 with w20 := nmAt q.ids n } ws s.regs.rsp.toBitVec)
+    | .cst | .nval | .miss .. => fun s => Satisfies (LoopMem dc x R ra t q g0 s.regs.rsp.toBitVec)
+    | .hit _ _ _ _ _ _ km => fun s => Satisfies (LoopMem dc x R ra t q { g0 with macc := km } s.regs.rsp.toBitVec)
+    | .next _ _ _ n _ ws km | .lval _ _ _ n _ ws km | .lacc _ _ _ n _ ws km .. | .lend _ _ _ n _ ws km =>
+        fun s => Satisfies (LoopMemB dc x R ra t q { g0 with w20 := nmAt q.ids n, macc := km } ws s.regs.rsp.toBitVec)
     | .mk g _ _ _ _ img1 vi1 => fun s => Satisfies (LoopMem dc x R ra t { q with img := img1, vi := vi1 } g s.regs.rsp.toBitVec)
   meas
-    | .cst => fun _ => 200
-    | .nval => fun _ => 190
+    | .cst => fun _ => 270
+    | .nval => fun _ => 260
     | .hit .. => fun _ => 10
-    | .miss .. => fun _ => 180
-    | .next _ _ _ _ us _ => fun _ => 100 + 2 * (32 - us.length) + 1
-    | .lval _ _ _ _ us _ => fun _ => 100 + 2 * (32 - us.length)
+    | .miss .. => fun _ => 250
+    | .next _ _ _ _ us _ _ => fun _ => 100 + 3 * (32 - us.length) + 2
+    | .lval _ _ _ _ us _ _ => fun _ => 100 + 3 * (32 - us.length) + 1
+    | .lacc _ _ _ _ us .. => fun _ => 100 + 3 * (32 - us.length)
     | .lend .. => fun _ => 20
     | .mk .. => fun _ => 5
 
@@ -303,11 +313,11 @@ def ccuts (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra 
 def MadeC (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (T : MachineState → Prop) : Prop :=
   ∀ (g : Rd) (e : ExprRec) (h : Handle) (p' : PState) (q' : PImg V (withTab W)) (s : MachineData),
-    LoopCore (fun _ t v n => p.exprs.size < q.ids.cap → lgList p' t v n) room dc x t j p q g s →
-    MadeOK room x t.regs.r14.toBitVec j p q e h p' q' →
+    LoopCore (fun _ T t v n k => p.exprs.size < q.ids.cap → lgMask p' T t v n k) room dc x t j p q g s →
+    MadeOK room x t.regs.r14.toBitVec j p q e h p' q' → MCov q.ids p'.st g.macc h →
     s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls (j + 1)) → s.regs.rax.toBitVec.toNat = h →
     MidSt p.exprs.size s.regs.r13.toBitVec g.off g.ie g.fn →
-    CntOK x.ls (j + 1) q'.img.top q'.img.limit (q'.img.tapp.limit - q'.img.tapp.count) (q.ids.ne + 1) q.ids.cap (g.cnt - 3#64) →
+    CntOK x.ls (j + 1) q'.img.top q'.img.limit (q'.img.tapp.limit - q'.img.tapp.count) (q.ids.ne + 1) (min q.ids.cap q.ids.xl) (g.cnt - 3#64) →
     Satisfies (LoopMem dc x R ra t q' g s.regs.rsp.toBitVec) s.dmem → Runs (Kraken.Labels.label! "ps_lines__made") s T
 
 def EndC (R : SepProp) (t : MachineData) (T : MachineState → Prop) : Prop :=

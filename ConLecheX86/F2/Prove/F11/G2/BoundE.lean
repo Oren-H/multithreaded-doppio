@@ -51,7 +51,7 @@ macro_rules
   | `(tactic| xdropE $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 section ProofE
@@ -111,7 +111,7 @@ theorem tail_outK {FA : RO → BitVec 64 → BlockShape → Prop} {nd : Nat}
         refine SepProp.entails_trans ?_ (pure_intro ⟨⟨?_, trivial, hrep', ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo hgeo', hacc',
           hext', Nat.le_trans hφ' hφ,
           ConLecheX86.F2.Prove.F7.KPadsKept.trans (a := a.σ.store) (b := a.σ.store)
-            ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩ hext' hφ_pk hext'_pk, hrt', hroom'⟩, hkp.2.trans hkeep⟩)
+            ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩ hext' hφ_pk hext'_pk, hrt', hroom'⟩, hkp.2.trans hkeep⟩)
         · rw [hr']; exact entails_refl _
         · rw [bound_eq_ctors _ _ _ _ hb]; exact hmod
       exact Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => Std.ExtHashMap.sep_mono (fun _ h => h)
@@ -242,17 +242,6 @@ theorem bound_meets_codeK {k : Nat} (hk : XInfixAt code k)
     (fun | .entry => r_entryK T hk FA nd hfl hct x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-/-- **`ib_check_bound` keeps the environment's image (THE RESULT).** The code the reader reads from the pinned
-text of `ib_check_bound`, placed anywhere in any host program, meets `boundKC T FA nd` whenever the
-code at `ib_flags_at` meets `flagsAtG T FA (144 + nd)` and the code at `ib_check_ctors` meets `ctorsC T nd` —
-the SAME equality, which is where the obligation goes next. -/
-theorem ib_check_bound_meetsKC {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_check_bound k)
-    (FA : RO → BitVec 64 → BlockShape → Prop) (nd : Nat)
-    (hfl : (flagsAtG T FA (144 + nd)).Meets 0 (Kraken.Labels.label! "ib_flags_at"))
-    (hct : (ctorsC T nd).Meets 0 (Kraken.Labels.label! "ib_check_ctors")) :
-    (boundKC T FA nd).Meets 0 (Kraken.Labels.label! "ib_check_bound") :=
-  bound_meets_codeK T (code_eq_text ▸ hk) FA nd hfl hct
-
 /-- **The prefix form follows from the equality**, with no second region proof: the two contracts differ only
 in the `xpost`, and `x'.env = a.x.env` gives `EnvPfxKeep (L.img a.x.env) (L.img x'.env)` by
 `Nest.EnvPfxKeep.of_eq`. -/
@@ -272,14 +261,6 @@ theorem bound_meetsE_of_KC {entry : Int64} (L : ConLecheX86.F2.Prove.F11.Leaf.En
       (Entails.sepExists_right φ' (Entails.sepExists_right rt' ?_))))
     exact SepProp.entails_trans (entails_refl _)
       (pure_intro ⟨h9, Nest.EnvPfxKeep.of_eq (congrArg L.img hkp)⟩)
-
-/-- **`ib_check_bound` keeps the environment's prefix**, from the equality. -/
-theorem ib_check_bound_meetsE {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_check_bound k)
-    (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (FA : RO → BitVec 64 → BlockShape → Prop) (nd : Nat)
-    (hfl : (flagsAtG T FA (144 + nd)).Meets 0 (Kraken.Labels.label! "ib_flags_at"))
-    (hct : (ctorsC T nd).Meets 0 (Kraken.Labels.label! "ib_check_ctors")) :
-    (boundEC T L FA nd).Meets 0 (Kraken.Labels.label! "ib_check_bound") :=
-  bound_meetsE_of_KC T L FA nd (ib_check_bound_meetsKC T hk FA nd hfl hct)
 
 end ProofE
 

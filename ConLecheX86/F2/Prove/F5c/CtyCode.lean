@@ -1,7 +1,6 @@
-import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -11,7 +10,7 @@ namespace ConLecheX86.F2.Prove.F5c.CtyCode
 
 set_option maxRecDepth 8192
 
-/-- `const_ty_at:` (21 instructions). -/
+/-- `const_ty_at:` (22 instructions). -/
 def b0 : Program := ⸨prog|
 const_ty_at:
   pushq %rbx
@@ -19,12 +18,13 @@ const_ty_at:
   subq $8, %rsp
   movl %edi, %ebx
   callq kr_ctty_get
-  testl %eax, %eax
-  jne const_ty_at__done
+  cmpl $1, %eax
+  ja const_ty_at__done
   movl 8(%r15,%rbx,4), %edi
   callq env_find
   testq %rax, %rax
   je cl_exhausted
+  movl %edi, %r11d
   movl 12(%rax), %ecx
   leaq (%rdx,%rcx,8), %rdi
   movl (%rdi), %r8d
@@ -56,7 +56,5 @@ const_ty_at__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.const_ty_at := by rfl
 
 end ConLecheX86.F2.Prove.F5c.CtyCode

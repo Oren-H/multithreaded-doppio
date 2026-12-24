@@ -95,6 +95,64 @@ theorem Tab.fresh (h1 : slot k 1#64 ≠ 0) (lv : vals.length = 2 * 2 ^ k) :
       · exact h3 (Option.some.inj h2).symm
       · exact absurd h2 (by simp)
 
+/-! ## A table with masks: one word of 32 bits more at each place -/
+
+/-- The invariant of a table that keeps a mask beside each place, in a list of its own. -/
+structure MTab (Good : BitVec 64 → BitVec 32 → BitVec 32 → BitVec 32 → Prop) (k : Nat) (keys : List (BitVec 64)) (vals masks : List (BitVec 32)) : Prop where
+  lk : keys.length = 2 ^ k
+  lv : vals.length = 2 * 2 ^ k
+  lm : masks.length = 2 ^ k
+  zero : keys[0]? ≠ some 0#64
+  good : ∀ (p : Nat) (t : BitVec 64) (v n m : BitVec 32), keys[p]? = some t → t ≠ 0#64 → slot k t = p →
+    vals[2 * p]? = some v → vals[2 * p + 1]? = some n → masks[p]? = some m → Good t v n m
+
+section
+variable {Good Good' : BitVec 64 → BitVec 32 → BitVec 32 → BitVec 32 → Prop} {k : Nat} {keys : List (BitVec 64)} {vals masks : List (BitVec 32)}
+
+/-- **A text that meets the key at its place**, with the mask there. -/
+theorem MTab.look (h : MTab Good k keys vals masks) {t : BitVec 64} {v n m : BitVec 32} (hk : keys[slot k t]? = some t)
+    (hv : vals[2 * slot k t]? = some v) (hn : vals[2 * slot k t + 1]? = some n) (hm : masks[slot k t]? = some m) : Good t v n m := by
+  refine h.good _ t v n m hk ?_ rfl hv hn hm
+  rintro rfl
+  rw [slot_zero] at hk
+  exact h.zero hk
+
+theorem MTab.mono (h : MTab Good k keys vals masks) (hg : ∀ t v n m, Good t v n m → Good' t v n m) : MTab Good' k keys vals masks :=
+  ⟨h.lk, h.lv, h.lm, h.zero, fun p t v n m h1 h2 h3 h4 h5 h6 => hg _ _ _ _ (h.good p t v n m h1 h2 h3 h4 h5 h6)⟩
+
+/-- **A text put at its place**, its mask with it. -/
+theorem MTab.put (h : MTab Good k keys vals masks) (hk : k ≤ 64) {t : BitVec 64} {v n m : BitVec 32} (h0 : t ≠ 0#64) (hg : Good t v n m) :
+    MTab Good k (keys.set (slot k t) t) ((vals.set (2 * slot k t) v).set (2 * slot k t + 1) n) (masks.set (slot k t) m) := by
+  have hs := slot_lt hk t
+  refine ⟨by rw [List.length_set]; exact h.lk, by simp only [List.length_set]; exact h.lv, by rw [List.length_set]; exact h.lm, ?_, ?_⟩
+  · by_cases hz : slot k t = 0
+    · rw [hz, List.getElem?_set_self (by rw [h.lk]; exact Nat.two_pow_pos k)]
+      intro e
+      exact h0 (Option.some.inj e)
+    · rw [List.getElem?_set_ne hz]; exact h.zero
+  · intro p t' v' n' m' h1 h2 h3 h4 h5 h6
+    by_cases hp : slot k t = p
+    · subst hp
+      rw [List.getElem?_set_self (by rw [h.lk]; exact hs)] at h1
+      rw [List.getElem?_set_ne (by omega), List.getElem?_set_self (by rw [h.lv]; omega)] at h4
+      rw [List.getElem?_set_self (by rw [List.length_set, h.lv]; omega)] at h5
+      rw [List.getElem?_set_self (by rw [h.lm]; exact hs)] at h6
+      rw [← Option.some.inj h1, ← Option.some.inj h4, ← Option.some.inj h5, ← Option.some.inj h6]
+      exact hg
+    · rw [List.getElem?_set_ne hp] at h1
+      rw [List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega)] at h4
+      rw [List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega)] at h5
+      rw [List.getElem?_set_ne hp] at h6
+      exact h.good p t' v' n' m' h1 h2 h3 h4 h5 h6
+
+/-- **The entry**: the masks may be anything. -/
+theorem MTab.fresh (h1 : slot k 1#64 ≠ 0) (lv : vals.length = 2 * 2 ^ k) (lm : masks.length = 2 ^ k) :
+    MTab Good k ((List.replicate (2 ^ k) 0#64).set 0 1#64) vals masks := by
+  have h := Tab.fresh (Good := fun _ _ _ => False) h1 lv
+  exact ⟨h.lk, h.lv, lm, h.zero, fun p t v n m a1 a2 a3 a4 a5 _ => (h.good p t v n a1 a2 a3 a4 a5).elim⟩
+
+end
+
 /-! ## A number's text, of any length from one digit on -/
 
 /-- The first `n` bytes of `L` are the digits of `v`, without a leading zero but for `0` itself. -/

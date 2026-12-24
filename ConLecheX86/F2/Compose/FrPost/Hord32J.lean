@@ -11,7 +11,6 @@ import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -122,18 +121,8 @@ import ConLecheX86.F2.Prove.View.Laws.KeptStep
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeLaws
 import ConLecheX86.F2.Prove.View.WholeM
-import ConLecheX86.Compose.FrPost.PostJ
-import ConLecheX86.Compose.FrPost.FrMainBlockJ5
-import ConLecheX86.Compose.FrPost.Prem
-import ConLecheX86.Prove.F1.PgViewC
-import ConLecheX86.Compose.FrPost.Assemble
-import ConLecheX86.Compose.FrPost.FrMainPinJ5
-import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Compose.FrPost.FrameJ5
-import ConLecheX86.Prove.View.EntryLogs
-import ConLecheX86.Compose.FrPost.HalfM
-import ConLecheX86.Compose.FrPost.FrontGrows
 import ConLecheX86.F2.Prove.F1.PgViewC
+import ConLecheX86.F2.Compose.FrPost.HqJ5StmtText
 
 open Kraken.X64
 

@@ -10,14 +10,6 @@ import ConLecheX86.Prove.Store.AccGrow
 import X86WP.Mech.CallRoom
 import ConLecheX86.F2.Prove.PinsC16.MkWhole
 import ConLecheX86.F2.Prove.Pins.Fresh
-import ConLecheX86.Prove.Pins.ReadSpec
-import Kraken.X64.Parser
-import ConLecheX86Text.Pins1b
-import ConLecheX86.Prove.Pins.RefSpec
-import ConLecheX86.Prove.Store.MkBVar
-import ConLecheX86.Prove.Store.GenMakers
-import ConLecheX86.Prove.Pins.MkWhole
-import ConLecheX86.Prove.Pins.Fresh
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Pins.View
@@ -51,7 +43,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 
 namespace ConLecheX86.F2.Prove.PinsC16.Entry
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16 ConLecheX86.Prove.PinsC16.Entry
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes StoreEnvOK TabDec WholeNext decodeN_old decodeN_top_name intern_decl intern_ext name_word_lt node_of_viewN node_span pnBlobC pnEntryC pnIdnameC viewN_of_decodeN whole_of_bvar whole_of_gen whole_of_hot whole_of_llist whole_of_mkApp whole_of_mkLam whole_of_mkPi
+open ConLecheX86.Prove.Pins hiding DeclLive EntArgs Env EnvCells StoreEnvOK TabDec WholeNext intern_decl intern_ext name_word_lt node_of_viewN node_span viewN_of_decodeN
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 open ConLecheX86.Prove.F1
@@ -914,17 +906,17 @@ theorem r_f {k : Nat} (hk : XInfixAt code k) {G dN dR dM : Nat} (hG : G + 56 < 2
             refine wpS_open3 (fun st' img' g' hφ => ?_)
             obtain ⟨hmk, hok', hg', hp', hgr, hgb, hglg, hfw0, hpad⟩ := hφ
             have hfr : F2.Compose.Bridge.FreshFrom x.st st' img' :=
-              fresh_of_intern1 hok1.1.img ((ConLecheX86.Model.Store.internC2_fixed rfl).trans hmk) hgr rfl (hfw0 2 (by simp))
+              fresh_of_intern1 hok1.1.img ((ConLecheX86.Model.Store.internC2_fixed rfl).trans (ConLecheX86.Link.mkFVar2_ok hmk).2) hgr rfl (hfw0 2 (by simp))
             have hpz : ConLecheX86.Model.Store.PadsOK2 x.st x.w.img.us → ConLecheX86.Model.Store.PadsOK2 st' img'.us :=
-              fun hz => ConLecheX86.Model.Store.PadsOK2.intern2_ok hok1.1.img hmk hgr hpad (Pads.wgrow hok.1 hwg1 hz)
+              fun hz => ConLecheX86.Model.Store.PadsOK2.intern2_ok hok1.1.img (ConLecheX86.Link.mkFVar2_ok hmk).2 hgr hpad (Pads.wgrow hok.1 hwg1 hz)
             xrunH hk
             xend
             simp only [X86WP.afterCall] at hmk
             have hwf := hok.1.wf
-            have hdec := (ConLecheX86.Link.mkFVar2_spec hwf het hmk).2.2
+            have hdec := (ConLecheX86.Link.internFVar2_spec hwf het (ConLecheX86.Link.mkFVar2_ok hmk).2).2.2
             have h32 : s3.regs.rax.toBitVec.toNat < 2 ^ 32 := (MkApp.kid_facts2 hok' (by rw [hdec]; rfl)).2.2
             have henv1 : StoreEnvOK x.st w1 x.e := StoreEnvOK.of_grow henv hok hwg1
-            have hW := whole_of_gen hok1 henv1 hwacc1 (fun _ e => by cases e) (Or.inl fun _ e => by cases e) hmk
+            have hW := whole_of_gen hok1 henv1 hwacc1 (fun _ e => by cases e) (Or.inl fun _ e => by cases e) (ConLecheX86.Link.mkFVar2_ok hmk).2
               hok' hg' hp' hgr hgb hglg
             have hj2 : 5 + n + 1 + n2 < x.L.length := by omega
             have hb2 : x.L[5 + n + 1 + n2] = 93#8 := byte_of_wob hj2 (by rw [← List.drop_drop]; exact hb93)

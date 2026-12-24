@@ -25,25 +25,16 @@ theorem inst_fit (M : LMap) (L' : Nat) (hM : M.Is L') : M.inst + 16 * 2 ^ M.side
 
 variable [XHost]
 
-/-- **The INST area's write grant at the entry's cap ghost**, from the work region's. -/
-theorem instAcc_capGJ (a : CallArgs) (hok : ElOK a) (hw : WrOK a.work a.wlen) :
-    ConLecheX86.Compose.OuterCap.InstAcc (capGJ (mapOf a) (Wof a) a.b.size (Lof a)) := by
-  have hM := mapOf_is hok
-  have hle : (mapOf a).endB ≤ Lof a := hM.ok.endB_le
-  have hfit := inst_fit (mapOf a) (Lof a) hM
-  have hok' : W_SMALL_MIN ≤ a.wlen - (padOf a.work).toNat := hok
-  have h0 : 0 < W_SMALL_MIN := by decide
-  have hwF : WrOK (Wof a) (Lof a) := wr_from a.work hw (by omega)
-  have hk : 2 ^ ConLecheX86.Prove.F0.LayoutM.lgSideM (mapOf a).toLMap a.b.size ≤ 2 ^ (mapOf a).sideMaxLog :=
-    Nat.pow_le_pow_right (by decide)
-      (ConLecheX86.Compose.Bridge.FrPreSplit12J.lgSideM_le (mapOf a).toLMap a.b.size)
-  show WrOK (Wof a + BitVec.ofNat 64 (mapOf a).inst)
-    (8 * (2 * 2 ^ ConLecheX86.Prove.F0.LayoutM.lgSideM (mapOf a).toLMap a.b.size))
-  exact hwF.sub (mapOf a).inst _ (by omega)
+/-- The numbered walk's table by its place and bytes as numbers. -/
+theorem num_wr {S : BitVec 64} (h : WrOK (S + BitVec.ofNat 64 278921216) 2097152) :
+    WrOK (S + ConLecheX86.F2.Prove.Walk.Wn.oWn) (8 * ConLecheX86.F2.Prove.Walk.Wn.wnWords) := by
+  have e : 8 * ConLecheX86.F2.Prove.Walk.Wn.wnWords = 2097152 := by decide
+  rw [e]
+  exact h
 
 /-- **The kept memo tables' write grant at their entry image**, from the work region's: the first two tables lie in
 the INST carve area's first `2 * 2 ^ lgInstM` words, the third in its area `(2490368, 147456)`, the tags
-in the free range `(276824064, 58720256)`. -/
+and the numbered walk's table in the free range `(276824064, 58720256)`. -/
 theorem tblAcc_entry (a : CallArgs) (hok : ElOK a) (hw : WrOK a.work a.wlen)
     (hW : (Wof a).toNat + (mapOf a).endB ≤ 2 ^ 64) (hal : (Wof a).toNat % 8 = 0) :
     ConLecheX86.F2.Prove.Kept.MemoTable.TblAcc (Wof a)
@@ -77,7 +68,8 @@ theorem tblAcc_entry (a : CallArgs) (hok : ElOK a) (hw : WrOK a.work a.wlen)
       hM.ok.inside (276824064, 58720256)
         (by simp only [ConLecheX86.F2.Prove.F0.LayoutMap.areas, ConLecheX86.F2.Prove.F0.LayoutMap.fixedAreas,
           List.mem_append, List.mem_cons, true_or, or_true])
-    refine ⟨hwF.sub 278921216 524288 (by omega), hwF.sub 279445504 262144 (by omega), ?_⟩
+    refine ⟨hwF.sub 276828160 524288 (by omega), hwF.sub 277352448 262144 (by omega), ?_,
+      num_wr (hwF.sub 278921216 2097152 (by omega)), ConLecheX86.F2.Prove.Walk.Wn.NumGeom.of_room hal (by omega)⟩
     show (List.replicate (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) a.b.size) 0#64).length ≤ 2097152
     rw [List.length_replicate]
     exact Nat.pow_le_pow_right (by decide : 0 < 2) (ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM_le (mapOf a) a.b.size)

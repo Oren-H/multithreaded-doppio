@@ -66,10 +66,6 @@ theorem stack_r56 {lo T : BitVec 64} (h : lo.toNat + 56 ≤ T.toNat) :
   rw [s1, s2, s3, s4, s5, s6, s7]
   simp only [sepConj_assoc]
 
-theorem pointsTo32_memRegion' (a : BitVec 64) (v : BitVec 32) : (a ↦₃₂ v) ⊢ memRegion a 4 := by
-  have h := pointsToBytes_memRegion a (bytesW .W32 v)
-  rw [← ptsW_eq] at h; simp only [bytesW_length, Width.bytes] at h; exact h
-
 /-! ## The memo slot as two 8-byte cells -/
 
 theorem take_set_ge {α : Type} (l : List α) {i n : Nat} (h : n ≤ i) (v : α) :
@@ -215,79 +211,6 @@ theorem bin_facts {st : Store} (hwf : st.WF) {e f a : Nat} {ctor : Handle → Ha
   rw [Store.decodeE.eq_def, viewE_of_node hv] at hd
   rcases hc with rfl | rfl | rfl <;> simp only at hd <;> exact dite2_facts hd
 
-theorem bin_tag {f a : Nat} {ctor : Handle → Handle → NodeE} {mkS : Store → Handle → Handle → Option (Handle × Store)}
-    (hk3 : (ctor = NodeE.app ∧ mkS = Store.mkApp) ∨ (ctor = NodeE.lam ∧ mkS = Store.mkLam) ∨
-      (ctor = NodeE.forallE ∧ mkS = Store.mkForallE)) :
-    tagOf (.e (ctor f a)) = 5 ∨ tagOf (.e (ctor f a)) = 6 ∨ tagOf (.e (ctor f a)) = 7 := by
-  rcases hk3 with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> simp [tagOf]
-
-theorem bin_word {st : Store} {ws : List (BitVec 64)} (har : ArenaOK st ws) {e f a : Nat} {ent : Entry}
-    {ctor : Handle → Handle → NodeE} (hc : ctor = NodeE.app ∨ ctor = NodeE.lam ∨ ctor = NodeE.forallE)
-    (hent : st.nodes[e]? = some ent) (hn : ent.node = .e (ctor f a)) : ws.getD (e + 1) 0#64 = pack f a := by
-  have := (har.node _ ent hent).2
-  rw [hn] at this
-  rcases hc with rfl | rfl | rfl <;> exact this
-
-/-- **The model of a binary arm** (`scaM_app`, `scaM_lam`, `scaM_forallE` in one form). -/
-theorem scaM_bin {n r : Handle} {N : Name} {R : Expr} {st : Store} (hwf : st.WF) (hn : st.decodeN n = some N)
-    (hr : st.decodeE r = some R) {e f a : Handle} {ctor : Handle → Handle → NodeE}
-    {mkS : Store → Handle → Handle → Option (Handle × Store)}
-    (hk3 : (ctor = NodeE.app ∧ mkS = Store.mkApp) ∨ (ctor = NodeE.lam ∧ mkS = Store.mkLam) ∨
-      (ctor = NodeE.forallE ∧ mkS = Store.mkForallE)) (hv : st.viewE? e = some (ctor f a)) :
-    scaM n r st e = (match scaM n r st f with
-      | some (f', st1) =>
-        match scaM n r st1 a with
-        | some (a', st2) => if f' == f && a' == a then some (e, st2) else mkS st2 f' a'
-        | none => none
-      | none => none) := by
-  rcases hk3 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact scaM_app hwf hn hr hv
-  · exact scaM_lam hwf hn hr hv
-  · exact scaM_forallE hwf hn hr hv
-
-/-- **The walk's result decodes**, and the store only grew. -/
-theorem scaM_res {n r : Handle} {st st' : Store} {e e' : Handle} (hwf : st.WF) (hn : (st.decodeN n).isSome)
-    (hr : (st.decodeE r).isSome) (hd : (st.decodeE e).isSome) (h : scaM n r st e = some (e', st')) :
-    (st'.decodeE e').isSome ∧ st'.WF ∧ st.Ext st' := by
-  obtain ⟨N, hN⟩ := Option.isSome_iff_exists.mp hn
-  obtain ⟨R, hR⟩ := Option.isSome_iff_exists.mp hr
-  obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp hd
-  have hF : substAllF n r st e = some (e', st') := by rw [← scaM'_eq_F hwf hN hR]; exact h
-  obtain ⟨g, d⟩ := substAllF_spec hwf hN hR hE hF
-  obtain ⟨w', x'⟩ := g.wf_ext hwf
-  exact ⟨by rw [d]; rfl, w', x'⟩
-
-/-- **The memo invariant at a grown store** (every live slot's key decodes: `ScaP_ext`). -/
-theorem memo_ext {n r : Handle} {st st' : Store} {gen : BitVec 32} {ws : List (BitVec 64)} (hwf : st.WF)
-    (hwf' : st'.WF) (hx : st.Ext st') (hn : (st.decodeN n).isSome) (hr : (st.decodeE r).isSome)
-    (hm : MemoOK (ScaP n r st) kSall gen ws) : MemoOK (ScaP n r st') kSall gen ws := by
-  obtain ⟨N, hN⟩ := Option.isSome_iff_exists.mp hn
-  obtain ⟨R, hR⟩ := Option.isSome_iff_exists.mp hr
-  exact Walk.MemoOK.mono hm (fun key res hp => ⟨isSome_decodeE_ext hx hp.1, ScaP_ext hwf hwf' hx hN hR hp.1 hp.2⟩)
-
-theorem MakeStep.S'' {T : Tables} {x y : QX T} (h : MakeStep x y) : y.S = x.S := h.1
-theorem MakeStep.B'' {T : Tables} {x y : QX T} (h : MakeStep x y) : y.B = x.B := h.2.1
-theorem MakeStep.ext'' {T : Tables} {x y : QX T} (h : MakeStep x y) : x.st.Ext y.st := h.2.2.1.1
-theorem MakeStep.lo'' {T : Tables} {x y : QX T} (h : MakeStep x y) : y.lo = x.lo := h.2.2.2.2.2.2.2.2.2.2.1
-theorem MakeStep.wb'' {T : Tables} {x y : QX T} (h : MakeStep x y) : y.wb = x.wb := h.2.2.2.2.2.2.2.2.2.1
-theorem MakeStep.lim'' {T : Tables} {x y : QX T} (h : MakeStep x y) : y.lim = x.lim := h.2.2.2.2.2.2.2.2.1
-
-theorem QAcc_of_step [XHost] {T : Tables} {x x' : QX T} (hs : MakeStep x x') (h : QAcc x) : QAcc x' := by
-  obtain ⟨hS, hB, ⟨-, hg, -, -⟩, -, -, he, hhs, -, -, hwb, -, hta⟩ := hs
-  obtain ⟨a1, a2, a3, a4, a5⟩ := h
-  refine ⟨?_, hta a2, ?_, ?_, ?_⟩
-  · rw [hS, hB]; exact StoreAcc.of_grow a1 hg
-  · rw [he]; exact a3
-  · rw [hS, hhs]; exact a4
-  · rw [hwb]; exact a5
-
-theorem hi32_pack' {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
-    BitVec.setWidth 32 (pack a b >>> 32) = BitVec.ofNat 32 b := by
-  apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, pack_toNat' ha hb, BitVec.toNat_ofNat,
-    Nat.shiftRight_eq_div_pow]
-  omega
-
 theorem sw32_eq_of' {r : BitVec 64} {v : Nat} (hr : r.toNat < 2 ^ 32) (h : r.toNat = v) :
     BitVec.setWidth 32 r = BitVec.ofNat 32 v := by
   apply BitVec.eq_of_toNat_eq
@@ -299,39 +222,8 @@ theorem toNat_of_sw32' {r : BitVec 64} {v : Nat} (hr : r.toNat < 2 ^ 32) (hv : v
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
   omega
 
-theorem r13_eq' {r : BitVec 64} {f a : Nat} (hr : r.toNat < 2 ^ 32) (hf : f < 2 ^ 32) (ha : a < 2 ^ 32)
-    (h : BitVec.setWidth 32 r = BitVec.setWidth 32 (pack f a)) : r.toNat = f := by
-  rw [lo32_pack hf ha] at h; exact toNat_of_sw32' hr hf h
-
-theorem rax_eq' {r : BitVec 64} {f a : Nat} (hr : r.toNat < 2 ^ 32) (hf : f < 2 ^ 32) (ha : a < 2 ^ 32)
-    (h : BitVec.setWidth 32 r = BitVec.setWidth 32 (pack f a >>> 32)) : r.toNat = a := by
-  rw [hi32_pack' hf ha] at h; exact toNat_of_sw32' hr ha h
-
-theorem r13_ne' {r : BitVec 64} {f a : Nat} (hr : r.toNat < 2 ^ 32) (hf : f < 2 ^ 32) (ha : a < 2 ^ 32)
-    (h : (BitVec.setWidth 32 r == BitVec.setWidth 32 (pack f a)) = false) : r.toNat ≠ f := by
-  intro he
-  rw [lo32_pack hf ha, sw32_eq_of' hr he] at h
-  simp at h
-
-theorem rax_ne' {r : BitVec 64} {f a : Nat} (hr : r.toNat < 2 ^ 32) (hf : f < 2 ^ 32) (ha : a < 2 ^ 32)
-    (h : (BitVec.setWidth 32 r == BitVec.setWidth 32 (pack f a >>> 32)) = false) : r.toNat ≠ a := by
-  intro he
-  rw [hi32_pack' hf ha, sw32_eq_of' hr he] at h
-  simp at h
-
 theorem and_false1' {x f y a : Nat} (h : x ≠ f) : (x == f && y == a) = false := by simp [h]
 
 theorem and_false2' {x f y a : Nat} (h : y ≠ a) : (x == f && y == a) = false := by simp [h]
-
-/-- The arm a binary node's tag selects. -/
-theorem bin_sel {f a : Nat} {ctor : Handle → Handle → NodeE} {mkS : Store → Handle → Handle → Option (Handle × Store)}
-    (hk3 : (ctor = NodeE.app ∧ mkS = Store.mkApp) ∨ (ctor = NodeE.lam ∧ mkS = Store.mkLam) ∨
-      (ctor = NodeE.forallE ∧ mkS = Store.mkForallE)) {c : Nat} (ht : tagOf (Node.e (ctor f a)) = c) :
-    (c = 5 ∧ ctor = NodeE.app ∧ mkS = Store.mkApp) ∨ (c = 6 ∧ ctor = NodeE.lam ∧ mkS = Store.mkLam) ∨
-      (c = 7 ∧ ctor = NodeE.forallE ∧ mkS = Store.mkForallE) := by
-  rcases hk3 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inl ⟨ht.symm, rfl, rfl⟩
-  · exact Or.inr (Or.inl ⟨ht.symm, rfl, rfl⟩)
-  · exact Or.inr (Or.inr ⟨ht.symm, rfl, rfl⟩)
 
 end ConLecheX86.Prove.F9.PinsC.SCA.PM

@@ -106,9 +106,6 @@ theorem res_eq_false {b : Bool} {σ' : RState} {st : MachineData} {r : BitVec 64
 
 /-! ## Two list facts of the loop -/
 
-/-- `l.take (n+1) = l.take n ++ [l.getD n d]`: the last element named by `getD`, so that no `getElem` proof
-rides in the term.  With `getElem` the `rw` below has no type-correct motive (the proof's type mentions the
-index), which is why this form and not `take_succ_snoc` is the one the fold uses. -/
 theorem take_succ_snocD {α : Type} (l : List α) (n : Nat) (d : α) (hn : n < l.length) :
     l.take (n + 1) = l.take n ++ [l.getD n d] := by
   rw [List.take_add_one, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hn,

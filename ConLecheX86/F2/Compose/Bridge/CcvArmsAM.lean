@@ -61,7 +61,7 @@ open ConLecheX86.F2.Prove.F9.IfaceWhole (CW St St.rs fvW Outer DG topW IfaceWhol
 open ConLecheX86.Prove.F9.IfaceWhole (EnvCellsR)
 open ConLecheX86.Prove.Store (StoreCells2 StoreImgOK2 StoreAcc2 StoreImg2 HotCells T1MCells T2MCells)
 open ConLecheX86.F2.Prove.F5.Read (RdArgs RdCells hasLooseBVarInC)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full full_is)
 
 namespace ConLecheX86.F2.Compose.Bridge.CcvArmsAM
@@ -133,7 +133,7 @@ the small map too, where `W_END` bytes are not there to be written. -/
 theorem limWrOK {M : LMap} {L : Nat} (hM : M.Is L) {S B : BitVec 64}
     (hAcc : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B) : WrOK (S + 56#64) 8 := by
   have hb : ConLecheX86.F2.Model.Layout.W_SMALL_MIN ≤ M.endB := hM.small_le_endB
-  exact WrOK.sub hAcc.1 56 8 (by simp only [ConLecheX86.F2.Model.Layout.W_SMALL_MIN] at hb; omega)
+  exact WrOK.sub hAcc.1.2.1 56 8 (by decide)
 
 /-- The same read-only form, as the bridge's `acc` asks it. -/
 theorem limRdOK {M : LMap} {L : Nat} (hM : M.Is L) {S B : BitVec 64}
@@ -238,7 +238,7 @@ theorem hlb_bridge {Ln : Nat} (hM : M.Is Ln)
   ·
     refine ⟨?_, ?_, hsa, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * (y.g : DG O).w.img.us.length)
-      rw [h15]; exact RdOK.of_wr (hpw.2.1 hAccW).1.2.1
+      rw [h15]; exact (hpw.2.1 hAccW).1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]
       exact limRdOK hM hAccW

@@ -48,7 +48,7 @@ theorem joinAcc {B S : BitVec 64} {st : Store} {img : StoreImg2} {sus : List (Bi
     (hok : StoreImgOK2 st img) (hsa : StoreAcc2 B S img) (hsc : ScratchAcc B img.limit sus) :
     RdOK B (4 * (img.us ++ sus).length) := by
   rw [List.length_append]
-  refine rdOK_join (X86WP.RdOK.of_wr hsa.2.1) ?_
+  refine rdOK_join hsa.2.1 ?_
   unfold ScratchAcc at hsc
   rwa [len_limit hok]
 
@@ -165,7 +165,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
   obtain ⟨hsa, hva, harea, hsca⟩ := id hacc
   obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hsok, hsag, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
     id hargs
-  have hslack : x.lo.toNat + 1048576 ≤ x.lim.toNat := hfit.1
+  have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
   rw [← hrdi] at hdi32 hsbdi hditop hnode hdin
   rw [← hsp] at harea
   rw [← h14, ← h15] at hsa

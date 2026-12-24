@@ -5,7 +5,8 @@ open Kraken.X64
 
 open ConLecheX86.Model
 
-open ConLecheX86.Hand.Prove.Store.HotNear (HotOKx BehindEx)
+open ConLecheX86.Hand.Prove.Store.HotNear (BehindEx)
+open ConLecheX86.Hand.Prove.Store.HotWay (HotOKw Way)
 
 namespace ConLecheX86.Prove.Store
 
@@ -33,13 +34,13 @@ theorem setTbl2_limit (bk : Bin) (i : StoreImg2) (t : HotImg) : (bk.setTbl2 i t)
   cases bk <;> rfl
 
 def keyHome : Bin → HotImg → Node → Option (BitVec 64)
-  | .app, t => ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL t
+  | .app, _ => keyApp
   | .lam, _ => keyLam
   | .pi, _ => keyPi
 
 theorem keyHome_isSome (bk : Bin) (t : HotImg) (v : Node) : (bk.keyHome t v).isSome = (bk.key v).isSome := by
   cases bk
-  · exact ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_isSome
+  · rfl
   · rfl
   · rfl
 
@@ -70,7 +71,7 @@ theorem bin_miss_eq2 (bk : Bin) (hwf : st.WF) {x y : Nat}
         index := st.index.insert (.e (bk.node x y)) st.top,
         top := st.top + 3, cap := st.cap,
         res := if st.resOf (.e (bk.node x y)) then st.res.insert st.top else st.res.erase st.top,
-        decl := st.decl, natRes := st.natRes, strRes := st.strRes }) := by
+        decl := st.decl, natRes := st.natRes, strRes := st.strRes, ctx := st.ctx }) := by
   have hi := bin_index_none bk hwf hmiss
   unfold Store.intern2
   rw [hi]
@@ -163,7 +164,7 @@ variable {t : HotImg} {us : List (BitVec 32)}
 
 /-- A HIT: an occupied slot whose node's units 1 and 2 are `x` and `y` names
 the node `bk.node x y` (`st_mk_lam.s:43-46`). -/
-theorem HotOKx.hit_bin2 (bk : Bin) (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOKx bk.key (BehindEx placeApp) st t) {i : Nat}
+theorem HotOKw.hit_bin2 (bk : Bin) (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOKw .bin bk.key (BehindEx placeApp) st t) {i : Nat}
     (hi : i < t.n) (hs : t.slot i ≠ 0) {x y : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32)
     (hk1 : us.getD (t.slot i + 1) 0 = BitVec.ofNat 32 x) (hk2 : us.getD (t.slot i + 2) 0 = BitVec.ofNat 32 y) :
     st.node? (t.slot i) = some (.e (bk.node x y)) := by
@@ -182,16 +183,16 @@ theorem HotOKx.hit_bin2 (bk : Bin) (hwf : st.WF) (har : ArenaOK2 st us) (ht : Ho
 theorem Bin.place_eq (bk : Bin) (x y : Nat) : placeApp (.e (bk.node x y)) = max x y + 3 := by cases bk <;> rfl
 
 /-- A MISS: the node behind the younger child is not the one asked for, and the
-probe from the key's home met only occupied slots whose node's units 1, 2 are not `(x, y)`, then an empty slot. Then no
+search along the key's path met only occupied slots whose node's units 1, 2 are not `(x, y)`, then an empty slot. Then no
 live node has the key `pack x y`. -/
-theorem HotOKx.miss_bin2 (bk : Bin) (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOKx bk.key (BehindEx placeApp) st t) {x y : Nat}
+theorem HotOKw.miss_bin2 (bk : Bin) (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOKw .bin bk.key (BehindEx placeApp) st t) {x y : Nat}
     (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) (hbehind : st.node? (max x y + 3) ≠ some (.e (bk.node x y)))
-    {d0 : Nat} (hz : t.slot (t.walk (t.home (pack x y)) d0) = 0)
-    (hne : ∀ e, e < d0 → ¬ (us.getD (t.slot (t.walk (t.home (pack x y)) e) + 1) 0 = BitVec.ofNat 32 x ∧
-      us.getD (t.slot (t.walk (t.home (pack x y)) e) + 2) 0 = BitVec.ofNat 32 y)) :
+    {d0 : Nat} (hz : t.slot (Way.bin.seq t (pack x y) d0) = 0)
+    (hne : ∀ e, e < d0 → ¬ (us.getD (t.slot (Way.bin.seq t (pack x y) e) + 1) 0 = BitVec.ofNat 32 x ∧
+      us.getD (t.slot (Way.bin.seq t (pack x y) e) + 2) 0 = BitVec.ofNat 32 y)) :
     ∀ h v, st.node? h = some v → bk.key v ≠ some (pack x y) := by
   intro h v hv hk
-  rcases ht.complete h v _ hv hk with hx' | ⟨d, _, hsl, hpre⟩
+  rcases ht.complete h v _ hv hk with hx' | ⟨d, hsl, hpre⟩
   · obtain ⟨x', y', rfl, hk'⟩ := bk.key_eq_some hk
     obtain ⟨-, hxl, -, hyl⟩ := bin_kids_lt bk hwf hv
     obtain ⟨rfl, rfl⟩ := pack_inj hxl hyl hx hy hk'
@@ -218,7 +219,7 @@ theorem HotOKx.miss_bin2 (bk : Bin) (hwf : st.WF) (har : ArenaOK2 st us) (ht : H
 
 theorem Grow2.missBin (bk : Bin) (img : StoreImg2) (x y j : Nat) (w : BitVec 32) :
     Grow2 img (missImgBin2 bk img x y j w) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, by cases bk <;> exact ⟨rfl, rfl⟩⟩
   · exact missImgBin2_length bk img x y j w
   · intro m hm
     show (((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 x)).set (img.top + 2)
@@ -234,15 +235,14 @@ theorem StoreImgOK2.miss_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (h
     (hx : (st.decodeE x).isSome) (hy : (st.decodeE y).isSome)
     (hmiss : ∀ h v, st.node? h = some v → bk.key v ≠ some (pack x y))
     (hroom : st.top + 3 ≤ st.cap)
-    {d0 : Nat} (hd0 : d0 < (bk.tbl2 img).n)
-    (hz : (bk.tbl2 img).slot ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) d0) = 0)
-    (hnz : ∀ e, e < d0 → (bk.tbl2 img).slot ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) e) ≠ 0)
+    {d0 : Nat} (hz : (bk.tbl2 img).slot (Way.bin.seq (bk.tbl2 img) (pack x y) d0) = 0)
+    (hnz : ∀ e, e < d0 → (bk.tbl2 img).slot (Way.bin.seq (bk.tbl2 img) (pack x y) e) ≠ 0)
     (hlim : (bk.tbl2 img).count < (bk.tbl2 img).limit)
     {w : BitVec 32}
     (hw : HdrOK (w.setWidth 64) (.e (bk.node x y)) (hdrOf st (.e (bk.node x y))) (st.resOf (.e (bk.node x y))))
     (hfvr : FvrW (w.setWidth 64) img.us (.e (bk.node x y))) :
     ∃ st', st.intern2 (.e (bk.node x y)) = some (st.top, st') ∧
-      StoreImgOK2 st' (missImgBin2 bk img x y ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) d0) w) := by
+      StoreImgOK2 st' (missImgBin2 bk img x y (Way.bin.seq (bk.tbl2 img) (pack x y) d0) w) := by
   have hwf := hok.wf
   obtain ⟨st', hst, hnodes, htop', hcap', hres⟩ := bin_miss_of_res2 bk hwf hmiss hroom
   obtain ⟨hwf', hX, -, -⟩ := ConLecheX86.Link.intern2_spec_WF2 hok.wf2 (bk.kidsOK hx hy) hst
@@ -255,16 +255,16 @@ theorem StoreImgOK2.miss_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (h
     unfold Store.node?
     rw [nodes_insert hnodes]
     split <;> rfl
-  have htbl : ∀ bk' : Bin, HotOKx bk'.key (BehindEx placeApp) st (bk'.tbl2 img) →
-      HotOKx bk'.key (BehindEx placeApp) st'
-        (bk'.tbl2 (missImgBin2 bk img x y ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) d0) w)) := by
+  have htbl : ∀ bk' : Bin, HotOKw .bin bk'.key (BehindEx placeApp) st (bk'.tbl2 img) →
+      HotOKw .bin bk'.key (BehindEx placeApp) st'
+        (bk'.tbl2 (missImgBin2 bk img x y (Way.bin.seq (bk.tbl2 img) (pack x y) d0) w)) := by
     intro bk' h'
     rw [Bin.tbl2_missImgBin2]
     by_cases hb : bk' = bk
     · subst hb
       rw [Bin.tbl2_setTbl2, htopimg]
-      exact HotOKx.put hwf h' (v := .e (bk'.node x y)) (k := pack x y) (by cases bk' <;> rfl) hnode' (by omega)
-        (HotImg.walk_lt _ _ _) hz hlim (Or.inr ⟨d0, hd0, rfl, hnz⟩) (fun _ _ _ hx => hx)
+      exact HotOKw.put hwf h' (v := .e (bk'.node x y)) (k := pack x y) (by cases bk' <;> rfl) hnode' (by omega)
+        (Way.seq_lt _ _ _ _) hz hlim (Or.inr ⟨d0, rfl, hnz⟩) (fun _ _ _ hx => hx)
     · rw [Bin.tbl2_setTbl2_ne hb]
       refine h'.add_other hold ?_
       intro h v hv
@@ -273,7 +273,7 @@ theorem StoreImgOK2.miss_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (h
       · obtain rfl := Option.some.inj hv
         exact Or.inr (Bin.key_other hb x y)
       · exact Or.inl hv
-  refine ⟨hwf', ?_, ?_, ?_, ?_, htbl .lam hok.tlam, htbl .pi hok.tpi, ?_⟩
+  refine ⟨hwf', ?_, ?_, ?_, ?_, htbl .lam hok.tlam, htbl .pi hok.tpi, ?_, ?_, ?_⟩
   · show ArenaOK2 _ (((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 x)).set (img.top + 2)
       (BitVec.ofNat 32 y))
     rw [htopimg]
@@ -284,9 +284,9 @@ theorem StoreImgOK2.miss_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (h
     rw [Bin.setTbl2_limit, hcap']
     exact hok.limit
   · have hb : Bin.app ≠ bk := fun h => hbk h.symm
-    have e : (missImgBin2 bk img x y ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) d0) w).tapp =
+    have e : (missImgBin2 bk img x y (Way.bin.seq (bk.tbl2 img) (pack x y) d0) w).tapp =
         img.tapp := by
-      have := Bin.tbl2_missImgBin2 bk .app img x y ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) d0) w
+      have := Bin.tbl2_missImgBin2 bk .app img x y (Way.bin.seq (bk.tbl2 img) (pack x y) d0) w
       rw [Bin.tbl2_setTbl2_ne hb] at this
       exact this
     rw [e]
@@ -310,6 +310,8 @@ theorem StoreImgOK2.miss_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (h
       (by rw [hus]; simp only [List.length_set]) ?_ (by rw [hpl]; omega)
     intro m hm
     rw [hus, getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+  · cases bk <;> exact Nat.le_trans hok.floor (Nat.le_add_right _ _)
+  · cases bk <;> exact hok.tie_made hnode' (Nat.le_of_eq htopimg)
 
 /-! ## A new node behind its younger child, not entered -/
 
@@ -326,7 +328,7 @@ theorem Bin.tbl2_newImgBin2 (bk bk' : Bin) (img : StoreImg2) (x y : Nat) (w : Bi
 theorem Grow2.newBin (bk : Bin) (img : StoreImg2) (x y : Nat) (w : BitVec 32) :
     Grow2 img (newImgBin2 bk img x y w) := by
   have h := Grow2.missBin bk img x y 0 w
-  exact ⟨h.len, h.old, h.top, by cases bk <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+  exact ⟨h.len, h.old, h.top, by cases bk <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, by cases bk <;> exact ⟨rfl, rfl⟩⟩
 
 /-- The younger child is the last node below the top: then the node is not there yet. -/
 theorem bin_none_of_top (bk : Bin) (hwf : st.WF2) {x y : Nat} (htop : max x y + 3 = st.top) :
@@ -384,14 +386,14 @@ theorem StoreImgOK2.new_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (ho
     unfold Store.node?
     rw [nodes_insert hnodes]
     split <;> rfl
-  have htbl : ∀ bk' : Bin, HotOKx bk'.key (BehindEx placeApp) st (bk'.tbl2 img) →
-      HotOKx bk'.key (BehindEx placeApp) st' (bk'.tbl2 (newImgBin2 bk img x y w)) := by
+  have htbl : ∀ bk' : Bin, HotOKw .bin bk'.key (BehindEx placeApp) st (bk'.tbl2 img) →
+      HotOKw .bin bk'.key (BehindEx placeApp) st' (bk'.tbl2 (newImgBin2 bk img x y w)) := by
     intro bk' h'
     rw [Bin.tbl2_newImgBin2]
     by_cases hb : bk' = bk
     · subst hb
       rw [Bin.tbl2_setTbl2]
-      exact HotOKx.add_place hwf h' hnode' (by show st.top = placeApp _; rw [bk'.place_eq, htop, htopimg])
+      exact HotOKw.add_place hwf h' hnode' (by show st.top = placeApp _; rw [bk'.place_eq, htop, htopimg])
     · rw [Bin.tbl2_setTbl2_ne hb]
       refine h'.add_other hold ?_
       intro h v hv
@@ -400,7 +402,7 @@ theorem StoreImgOK2.new_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (ho
       · obtain rfl := Option.some.inj hv
         exact Or.inr (Bin.key_other hb x y)
       · exact Or.inl hv
-  refine ⟨hwf', ?_, ?_, ?_, ?_, htbl .lam hok.tlam, htbl .pi hok.tpi, ?_⟩
+  refine ⟨hwf', ?_, ?_, ?_, ?_, htbl .lam hok.tlam, htbl .pi hok.tpi, ?_, ?_, ?_⟩
   · show ArenaOK2 _ (((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 x)).set (img.top + 2)
       (BitVec.ofNat 32 y))
     rw [htopimg]
@@ -434,6 +436,8 @@ theorem StoreImgOK2.new_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (ho
       (by rw [hpl]; omega)
     intro m hm
     exact (Grow2.newBin bk img x y w).old m (by rw [htopimg]; exact hm)
+  · cases bk <;> exact Nat.le_trans hok.floor (Nat.le_add_right _ _)
+  · cases bk <;> exact hok.tie_made hnode' (Nat.le_of_eq htopimg)
 
 /-! ## The header unit of a new binder node (lam, forallE) -/
 

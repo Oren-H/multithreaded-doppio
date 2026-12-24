@@ -36,7 +36,6 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -67,17 +66,6 @@ structure NcA where
   b : Blk
   pa : BitVec 64
   p : BlockShape
-
-def NctxFixIn (C : BitVec 64) (ctx : NestCtx) (holes : List Handle) (rt rt' : BitVec 64) : SepProp :=
-  ∃∗ cw : List (BitVec 64), ⌜(cw.length = 11 ∧ (lo32 cw 0).toNat = ctx.names.length ∧ (hi32 cw 0).toNat = ctx.nP ∧
-      ctx.params.length = ctx.nP ∧ ctx.nIdxs.length = ctx.names.length ∧
-      ctx.formers.length = ctx.names.length ∧ holes.length = ctx.names.length ∧
-      (cw.getD 3 0#64).toNat = ctx.lps.length ∧ (lo32 cw 7).toNat = ctx.sort ∧ (hi32 cw 7).toNat = ctx.lvls ∧
-      cw.getD 8 0#64 = (if ctx.bound then 1#64 else 0#64) ∧ cw.getD 10 0#64 = 0#64 ∧ RdOK C 88) ∧
-      rt.toNat ≤ (cw.getD 4 0#64).toNat ∧ (cw.getD 4 0#64).toNat + 4 * ctx.nP ≤ rt'.toNat⌝ ∗
-    (C ↦₆₄ᵣ* cw) ∗ HsRO (cw.getD 1 0#64) ctx.names ∗ LpsRO (cw.getD 2 0#64) ctx.lps ∗
-    HsRO (cw.getD 4 0#64) ctx.params ∗ NsRO (cw.getD 5 0#64) ctx.nIdxs ∗
-    HsRO (cw.getD 6 0#64) (ctx.formers.map (·.type)) ∗ HsRO (cw.getD 9 0#64) holes
 
 section Own
 

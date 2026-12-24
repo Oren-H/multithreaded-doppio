@@ -6,14 +6,15 @@ public import ConLecheX86.F2.Models.Head.LinkEnds
 
 namespace ConLecheX86.Link.Head
 
+open ConLecheX86.Link.RoundBudget (ownRounds hitRounds)
 open ConLeche ConLeche.Cached ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link ConLecheX86.Link.M3c ConLecheX86.Link.M3c.WhnfL
 open ConLecheX86.Hand.Link.ProjLazy ConLecheX86.Hand.Model.ProjLazy
 
 /-- The laws do not name the wanted field. -/
 theorem FnsLink.asked {P env : Env} {w : WmP} (h : FnsLink P env w) (b : Bool) (S : Handle) (i : Nat) :
     FnsLink P env { w with want := b, sn := S, i := i } :=
-  ⟨h.knot, h.envwf, h.natk, h.link, h.cvLen, h.force, h.inst, h.lv, h.iota, h.iotaRec, h.seenBy, h.askRaw, h.enter, h.leave, h.num, h.opKind, h.opRec, h.tabLv, h.tabSucc,
-    h.numOp⟩
+  ⟨h.knot, h.envwf, h.natk, h.link, h.cvLen, h.force, h.inst, h.lv, h.lr, h.iota, h.iotaRec, h.seenBy, h.askRaw, h.enter, h.leave, h.num, h.opKind, h.opRec, h.tabLv, h.tabSucc,
+    h.numOp, h.head, h.apps, h.keepHead⟩
 
 /-- **The answer of a run.** -/
 def Ans (w : WmP) (q : LkP) (st : Store) (v : Handle × Bool) : Prop := LkAt w q st (.ret v.2) (wmStart Area.zero v.1)
@@ -38,8 +39,8 @@ theorem PjAns.ofLazy {w : WmP} {env : Env} {SN : Name} {PE : Expr} {i : Nat} {st
 theorem start_lk {w : WmP} {q : LkP} {σ : RState} {A : Area} {t : Handle} (hk : KOKL q.P q.env w.fe σ) (hw : A.Wf) (hcc : q.cc = false) (hd : σ.store.decodeE t = some q.X0)
     (hws : q.X0.WScoped w.d) (h0 : σ.store.lbr t = 0) (hx : q.S0.Ext σ.store) (hsn : w.want = true → σ.store.decodeN w.sn = some q.SN) :
     Lk w q .round (wmStart A t) σ :=
-  ⟨hk, hw, Nat.zero_le _, Nat.le_refl _, by show Area.off 0 < _; decide, (fun h => nomatch h), fun h => absurd (hcc.symm.trans h) (by decide), hx, hsn,
-    rfl, _, hd, gd0_of_lbr hk.wf hd hws h0, .whnf hcc (LUp.refl _) (Nat.le_of_eq (Nat.zero_add _))⟩
+  ⟨hk, hw, Nat.zero_le _, Nat.le_refl _, by show Area.off 0 < _; decide, (fun h => nomatch h), fun h => absurd (hcc.symm.trans h) (by decide), hx, hsn, fun _ => hws,
+    fun _ _ => ⟨hd, Nat.le_add_right _ _⟩, fun _ => rfl, rfl, _, hd, gd0_of_lbr hk.wf hd hws h0, .whnf hcc (LUp.refl _) (Nat.le_of_eq (by show 0 + ownRounds + 0 = _; omega)) (Nat.zero_le _)⟩
 
 theorem area_zero_wf : Area.zero.Wf :=
   ⟨List.length_replicate, List.length_replicate, Nat.le_refl _, by show Area.recLo ≤ _; decide, by show Area.recLo % 16 = 0; decide⟩
@@ -85,7 +86,7 @@ theorem pj_runs (hF : FnsLink P env w) (hk : KOKL P env w.fe σ) (hS : σ.store.
           match ← Red.view h with
           | .const .. =>
             if (← keptVal h).isSome then go else
-            match ← projLazyH w.fe w.eager S i pe with
+            match ← projLazyOH w.C.lr w.fe w.eager S i pe with
             | some v => pure (some v)
             | none => go
           | _ => go
@@ -115,9 +116,10 @@ theorem pj_runs (hF : FnsLink P env w) (hk : KOKL P env w.fe σ) (hS : σ.store.
       exact Runs.pure' hk₄ ⟨V, g1, M, decodeE_ext hx₄ g3, g2, g4⟩
     | false =>
       obtain ⟨V, g1, g2, g3⟩ := ha
-      have g3 : ConLeche.whnf .verified w.eager env w.d PE = .ok V := g3
+      have g3 : ConLeche.whnf .verified w.eager env w.d PE = .ok V ∧ SlotCount P env w.eager σ₃.store .whnf PE := g3
+      obtain ⟨g3, gc⟩ := g3
       have hx := hx₃.trans hx₄
-      refine Runs.bind (putUM_runs (sl := .whnf) hk₄ (decodeE_ext hx hp₂) (decodeE_ext hx₄ g1) fun d' hd' => ?_) fun _ σ₅ _ hk₅ hx₅ _ => ?_
+      refine Runs.bind (putUM_runs (sl := .whnf) hk₄ hF.envwf (decodeE_ext hx hp₂) (decodeE_ext hx₄ g1) hw (fun d' hd' => ?_) (slotCount_ext gc hx₄)) fun _ σ₅ _ hk₅ hx₅ _ => ?_
       · rw [ConLecheX86.Link.Slot.depth_inv hF.envwf .whnf hd' hw.to_wscopedB]; exact g3
       · exact reduce_runs hF hk₅ (decodeN_ext (hx.trans hx₅) hS₂) ⟨V, decodeE_ext (hx₄.trans hx₅) g1, g2, g3⟩
   refine Runs.bind_read (fun a s₁ h => probeU_state h) fun o ho => ?_
@@ -143,7 +145,7 @@ theorem pj_runs (hF : FnsLink P env w) (hk : KOKL P env w.fe σ) (hS : σ.store.
             if f then pure (some v) else do
               putUM w.fe w.eager .whnf pe v
               reduceProjCoreH w.fe S i v) else
-          match ← projLazyH w.fe w.eager S i pe with
+          match ← projLazyOH w.C.lr w.fe w.eager S i pe with
           | some v => pure (some v)
           | none => (do
             if 1 < (← w.C.seenBy pe (i % 2 ^ 32)) then pjOld w pe S i else
@@ -166,7 +168,8 @@ theorem pj_runs (hF : FnsLink P env w) (hk : KOKL P env w.fe σ) (hS : σ.store.
       case const =>
         dsimp only
         refine Runs.bind_read (fun a s₁ h => by rw [keptVal_run] at h; cases h; rfl) fun b _ => runs_ite (fun _ => go₀) fun _ => ?_
-        have hL : Runs P env w.fe σ (projLazyH w.fe w.eager S i pe) (PLAns w.eager env w.d SN i PE) := projLazyH_runs hF.envwf hF.knot hk hS hp hw
+        have hL : Runs P env w.fe σ (projLazyOH w.C.lr w.fe w.eager S i pe) (PLAns w.eager env w.d SN i PE) :=
+          projLazyOH_runs hF.lr hF.envwf hF.knot hk hS hp hw
         refine Runs.bind hL fun o σ₁ _ hk₁ hx₁ ha => ?_
         cases o with
         | some v => exact Runs.pure' hk₁ (PjAns.ofLazy ha)
@@ -197,13 +200,17 @@ theorem frHand_goes {w : WmP} {q : LkP} (hF : FnsLink q.P q.env w) {σ σ₁ : R
     (hr : ∀ SN PE, σ.store.decodeN S = some SN → σ.store.decodeE x = some PE → PE.WScoped w.d →
       KOKL q.P q.env w.fe σ₁ ∧ σ.store.Ext σ₁.store ∧ PjAns w q.env SN PE i σ₁.store r) : Goes w q σ₁ (rFrRes w s r) := by
   obtain ⟨h1, X, hd, hwX, hPr⟩ := h.at'
-  obtain ⟨S', x', i', SN, Sx, Xs, k, hp⟩ := hPr.pop h1
+  obtain ⟨X', hPX⟩ : ∃ X', Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n s.paid X' := by
+    rcases hPr with h | ⟨-, X', _, -, -, h⟩
+    · exact ⟨X, h⟩
+    · exact ⟨X', h⟩
+  obtain ⟨S', x', i', SN, Sx, Xs, k, hp⟩ := hPX.pop h1
   rw [frameK_run hp.view] at hK
   cases hK
   obtain ⟨hk, hx, V, g1, g2⟩ := hr SN Sx hp.sn hp.x hp.good.1.scope
   have k1 := Kp.ofExt (env := q.env) (d := w.d) h.wf hx 0 (placeLo s.mode)
-  have h' : Lk w q .frHand s σ₁ := h.next hk hx h.wf h.sb h.a h.e ⟨h1, X, decodeE_ext hx hd, hwX, hPr.keep k1 (Nat.zero_le _)⟩
-  exact frRes_goes hF rfl rfl h' h.wf h.e (hp.keep h1 k1) g1 g2
+  have h' : Lk w q .frHand s σ₁ := h.next hk hx h.wf h.sb h.a h.e ⟨h1, X, decodeE_ext hx hd, hwX, hPr.keep k1 rfl rfl rfl rfl⟩
+  exact frRes_goes hF rfl rfl h' h.wf h.e (hp.keep h1 k1) g1 g2 (h'.first rfl)
 
 /-- **The runs of the loop and of `wm_proj`**, together. -/
 theorem runs_link :
@@ -251,12 +258,13 @@ theorem wmProjH_link (hF : FnsLink P env w) (hk : KOKL P env w.fe σ) {pe S : Ha
       OptSim w.d st o (reduceProjCore .verified env SN i V)) :=
   fun o σ' h => runs_link.2 w pe S i σ o σ' h P env SN PE hF hk hS hp hw
 
-/-- **`wm_run`** on a closed term, over any words in its area: con-leche's weak head normal form of it; or, the field `w.i` of `SN` wanted, that field of it. -/
+/-- **`wm_run`** on a closed term, over any words in its area: con-leche's weak head normal form of it, and the term is counted; or, the field `w.i` of
+`SN` wanted, that field of it. -/
 theorem wmRunG_link (hF : FnsLink P env w) (hk : KOKL P env w.fe σ) {A : Area} (hA : A.Wf) {t : Handle} {X : Expr} {SN : Name} (hd : σ.store.decodeE t = some X)
     (hw : X.WScoped w.d) (h0 : σ.store.lbr t = 0) (hS : w.want = true → σ.store.decodeN w.sn = some SN) :
     Runs P env w.fe σ (wmRunG w A t) (fun st o => ∀ v f, o = some (v, f) →
       if f then w.want = true ∧ ∃ V, ConLeche.whnf .verified w.eager env w.d X = .ok V ∧ OptSim w.d st (some v) (reduceProjCore .verified env SN w.i V)
-      else SimE (ConLeche.whnf .verified w.eager env) w.d X st v) := by
+      else SimE (ConLeche.whnf .verified w.eager env) w.d X st v ∧ SlotCount P env w.eager st .whnf X) := by
   unfold wmRunG
   refine Runs.bind (hF.enter hk) fun b σ₁ _ hk₁ hx₁ _ => runs_ite (fun _ => Runs.pure' hk₁ fun _ _ h => nomatch h) fun _ => ?_
   have hS₁ : w.want = true → σ₁.store.decodeN w.sn = some SN := fun h => decodeN_ext hx₁ (hS h)
@@ -270,8 +278,8 @@ theorem wmRunG_link (hF : FnsLink P env w) (hk : KOKL P env w.fe σ) {A : Area} 
     obtain ⟨_, g0, V, M, g1, g2, g3, g4⟩ := ha
     exact ⟨g0, V, g1, M, decodeE_ext hx₃ g3, g2, g4⟩
   | false =>
-    obtain ⟨V, g1, g2, g3⟩ := ha
-    exact ⟨V, decodeE_ext hx₃ g1, g2, g3⟩
+    obtain ⟨V, g1, g2, g3, gc⟩ := ha
+    exact ⟨⟨V, decodeE_ext hx₃ g1, g2, g3⟩, slotCount_ext gc hx₃⟩
 
 end Routines
 

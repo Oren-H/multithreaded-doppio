@@ -1,7 +1,6 @@
-import ConLecheX86Text.Version14
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -12,8 +11,8 @@ namespace ConLecheX86.F2.Prove.Lvl.Leq
 
 /-! ## The code -/
 
-/-- `lvl_leq:` (16 instructions). -/
-def b_leq : Program := ⸨prog|
+/-- `lvl_leq:` (22 instructions). -/
+def b_leq0 : Program := ⸨prog|
 lvl_leq:
   pushq %rbx
   pushq %rbp
@@ -23,7 +22,31 @@ lvl_leq:
   movl %eax, %ebx
   movl %ebp, %edi
   callq lvl_simplify
+  movl %eax, %ebp
   movl %eax, %esi
+  movl %ebx, %edi
+  callq lvl_flat
+  testl %eax, %eax
+  jne lvl_leq__form
+  movl %ebp, %esi
+  movl %ebx, %edi
+  callq lvl_nf
+  testl %eax, %eax
+  je lvl_leq__split⸩
+
+/-- `lvl_leq__form:` -/
+def b_leq_form : Program := ⸨prog|
+lvl_leq__form:
+  andl $1, %eax
+  addq $8, %rsp
+  popq %rbp
+  popq %rbx
+  retq⸩
+
+/-- `lvl_leq__split:` -/
+def b_leq_split : Program := ⸨prog|
+lvl_leq__split:
+  movl %ebp, %esi
   movl %ebx, %edi
   xorl %edx, %edx
   movl $10000, %ecx
@@ -31,6 +54,9 @@ lvl_leq:
   popq %rbp
   popq %rbx
   jmp lvl_leq_split⸩
+
+/-- `lvl_leq` whole. -/
+def b_leq : Program := b_leq0 ++ b_leq_form ++ b_leq_split
 
 /-- `lvl_leq_core:` (22 instructions: the entry, then the probe of the answer table). -/
 def b_core : Program := ⸨prog|
@@ -394,8 +420,5 @@ lvl_leq_core__ret:
 def code : Program := b_leq ++ b_core ++ b_c_miss ++ b_c_top ++ b_c_c2 ++ b_c_rest ++ b_c_a2 ++ b_c_a3 ++ b_c_a4 ++ b_c_a5 ++
   b_c_a6 ++ b_c_a7 ++ b_c_a9 ++ b_c_r1 ++ b_c_r2 ++ b_c_r3 ++ b_c_r5 ++ b_c_r3do ++ b_c_r4do ++ b_c_r5do ++
   b_c_r6do ++ b_c_bycases ++ b_c_true ++ b_c_false ++ b_c_none ++ b_c_out ++ b_c_ret
-
-set_option maxRecDepth 16384 in
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lvl_leq := by rfl
 
 end ConLecheX86.F2.Prove.Lvl.Leq

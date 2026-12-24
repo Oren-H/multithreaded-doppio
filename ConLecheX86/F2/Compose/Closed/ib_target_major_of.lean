@@ -20,6 +20,8 @@ import ConLecheX86.F2.Prove.F5.HasLooseBVarKF11
 import ConLecheX86.F2.Prove.F5.HasLooseBVarStated2
 import ConLecheX86.F2.Compose.Closed.ib_alloc
 import ConLecheX86.F2.Compose.Closed.spine_len
+import ConLecheX86.F2.Prove.F11.Nest.Code.IbNestContainerText
+import ConLecheX86.F2.Prove.Env.EnvFindText
 
 open Kraken.X64
 

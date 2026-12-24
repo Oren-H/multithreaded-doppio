@@ -28,7 +28,7 @@ noncomputable def twoTop (ks us : List Handle) (args : Array Handle) (h : Handle
 noncomputable def topF (ph : Bool) (ks us : List Handle) (args : Array Handle) (h : Handle) (st : Store) : Option (Handle × Store) :=
   if st.hasLP h = false then revTop args h st
   else if lbrCut st h 0 = true then instLPWTF2 memoAlways st ks us h
-  else if ph = true ∨ 65535 < args.size ∨ ks = [] then twoTop ks us args h st
+  else if ph = true ∨ 65534 < args.size ∨ lbrCut st h args.size = false ∨ ks = [] then twoTop ks us args h st
   else if idle ks us st = true then revTop args h st
   else go ks us args args.size args.size h 0 st
 

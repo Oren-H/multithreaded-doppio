@@ -1,4 +1,6 @@
+-- Follows con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE) in part.
 import ConLecheX86.F2.Prove.F7.IotaRecBase
+import ConLecheX86.Hand.F2.Model2.CopyR
 import ConLecheX86.F2.Gen.OpenIf
 
 open Kraken.X64
@@ -10,209 +12,246 @@ open_if_ns ConLecheX86.F2.Prove.F7
 
 namespace ConLecheX86.F2.Prove.F7.WmIota
 
+export ConLecheX86.Link.Head (HeadK headK numA nodeLs shortOK rkKey rkPlace rkRule rkShort rkSet rkPut rkKeep)
+
 /-- What `wm_iota` answers. -/
-inductive WmI where
-  | no
-  | ask
-  | fire (b major : Handle) (nf : Nat)
+abbrev WmI := ConLecheX86.Link.Head.IotaAns
 
 /-- No certificate is needed, read off the environment's table alone. -/
-def noCertNear (fe : EnvV) (isK : Bool) (induct : Handle) (n : Nat) : RM Bool := do
-  if isK then pure true
-  else if (fe.base.findH (← get).store induct).isSome then iotaNoCertH fe isK induct n
-  else pure false
+abbrev noCertNear (fe : EnvV) (isK : Bool) (induct : Handle) (n : Nat) : RM Bool := ConLecheX86.Link.Head.noCertNearH fe isK induct n
 
-/-- **`wm_iota`'s model**: `iotaRecHF2` without the arguments. -/
-noncomputable def wmIotaHF2 (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (c us : Handle) (cv : CValH) (mI : Nat) (isK : Bool)
-    (rules : List RecRuleH) (m : Handle) : RM WmI := do
-  if (Red.peelPisS (← get).store (mI + 1) cv.type).isSome = true then do
-    match ← prepareMajorHF2 fe eager k d c isK rules m with
-    | .ctor major cj _ cvj cnP _ induct =>
-      match rules.find? (fun r' => r'.ctor == cj) with
-      | some rl => do
-        let margs ← appArgsArr major
-        if margs.size = cnP + rl.nfields then do
-          if ← noCertNear fe isK induct (recFireLevelCountH rl cvj.lps) then do
-            let body ← ruleBodyAtH fe (ruleBodyComputeF2 fe) (c, cj, us)
-            pure (.fire body major rl.nfields)
-          else pure .ask
-        else pure .no
-      | none => pure .no
-    | .stuck _ => pure .no
-  else pure .no
+/-- **`wm_iota`'s model**, at the recursor's node `r`. -/
+noncomputable abbrev wmIotaHF2 (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (c r : Handle) (cv : CValH) (mI : Nat) (isK : Bool)
+    (rules : List RecRuleH) (m : Handle) : RM WmI := ConLecheX86.Link.Head.wmIotaHF2 fe eager k d c r cv mI isK rules m
+
+/-- The rule for a major made ready. -/
+noncomputable abbrev ruleStep (fe : EnvV) (c r : Handle) (isK : Bool) (rules : List RecRuleH) (v : MajorViewH) : RM WmI := ConLecheX86.Link.Head.ruleStepHF2 fe c r isK rules v
+
+/-- The short way: the head normal form of the major. -/
+noncomputable abbrev shortWay (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (c r : Handle) (isK : Bool) (rules : List RecRuleH) (m : Handle) : RM WmI :=
+  ConLecheX86.Link.Head.shortHF2 fe eager k d c r isK rules m
+
+/-- The major made ready by `prepareMajorHF2`. -/
+noncomputable abbrev slowWay (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (c r : Handle) (isK : Bool) (rules : List RecRuleH) (m : Handle) : RM WmI :=
+  ConLecheX86.Link.Head.slowHF2 fe eager k d c r isK rules m
+
+/-- A major that is no constructor's application as it stands. -/
+noncomputable abbrev prepWay (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (c r : Handle) (cv : CValH) (mI : Nat) (isK : Bool) (rules : List RecRuleH) (m : Handle) : RM WmI :=
+  ConLecheX86.Link.Head.prepHF2 fe eager k d c r cv mI isK rules m
+
+/-- Behind the binders: the tests before the short way, and what is kept when they pass. -/
+noncomputable def tests (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (c r : Handle) (isK : Bool) (rules : List RecRuleH) (m : Handle) : RM WmI := do
+  let σ ← get
+  if shortOK fe σ.store isK rules = true then do
+    rkPut (rkKey r 0) (RkSlot.short r)
+    shortWay fe eager k d c r isK rules m
+  else slowWay fe eager k d c r isK rules m
+
+/-- The short way behind the head normal form and the literal. -/
+noncomputable def shortTail (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (c r : Handle) (isK : Bool) (rules : List RecRuleH) (m₁ : Handle) : RM WmI := do
+  let σ ← get
+  match headK fe σ.store m₁ with
+  | .ctor cj usj cvj nP nF ind =>
+    match rkRule σ r cj (numA σ.store m₁) with
+    | some (b, nf) => pure (.fire b m₁ nf)
+    | none => ruleStep fe c r isK rules (.ctor m₁ cj usj cvj nP nF ind)
+  | .far => do ruleStep fe c r isK rules (← majorToCtorHF2 fe eager k d c isK rules m₁)
+  | .other => pure .no
+
+/-- What the kept rule's write leaves. -/
+def keepS (fe : EnvV) (r cj b : Handle) (nf na : Nat) (σ : RState) : RState :=
+  if (fe.base.findH σ.store cj).isSome ∧ na ≤ 65535 then rkSet σ (rkKey r cj) (.rule r cj b nf na) else σ
 
 section Runs
 
-variable {fe : EnvV} {eager : Bool} {k : KnotH} {d : Nat} {c us : Handle} {cv : CValH} {mI rP : Nat} {isK : Bool} {rules : List RecRuleH} {m : Handle}
-  {σ σ₁ σ₂ : RState}
+variable {fe : EnvV} {eager : Bool} {k : KnotH} {d : Nat} {c r : Handle} {cv : CValH} {mI : Nat} {isK : Bool} {rules : List RecRuleH} {m m₀ m₁ : Handle}
+  {σ σ₁ σ₂ : RState} {cj usj b ind : Handle} {cvj : CValH} {nP nF nf : Nat} {rl : RecRuleH} {L : List Handle}
 
-/-! ## The runs, one for each way out -/
+theorem ite_run {α : Type} {p : Prop} [Decidable p] (x y : RM α) (σ : RState) : (if p then x else y) σ = if p then x σ else y σ := by split <;> rfl
 
-theorem wi_peel (hpeel : (Red.peelPisS σ.store (mI + 1) cv.type).isSome = false) :
-    wmIotaHF2 fe eager k d c us cv mI isK rules m σ = .ok (.no, σ) := by
-  unfold wmIotaHF2
-  rw [RM.bind_ok get_run]
-  simp only [hpeel, Bool.false_eq_true, ite_false]
-  rfl
+theorem rkKeep_run (na : Nat) : rkKeep fe r cj b nf na σ = .ok ((), keepS fe r cj b nf na σ) := by
+  unfold ConLecheX86.Link.Head.rkKeep keepS
+  rw [RM.bind_ok get_run, ite_run]
+  split <;> rfl
 
-theorem wi_stuck {e : Handle} (hpeel : (Red.peelPisS σ.store (mI + 1) cv.type).isSome = true)
-    (hpm : prepareMajorHF2 fe eager k d c isK rules m σ = .ok (.stuck e, σ₁)) :
-    wmIotaHF2 fe eager k d c us cv mI isK rules m σ = .ok (.no, σ₁) := by
-  unfold wmIotaHF2
-  rw [RM.bind_ok get_run]
-  simp only [hpeel, ite_true]
-  rw [RM.bind_ok hpm]
-  rfl
+/-! ## The rule for a major made ready -/
 
-theorem wi_norule {major cj usj : Handle} {cvj : CValH} {cnP nF : Nat} {induct : Handle}
-    (hpeel : (Red.peelPisS σ.store (mI + 1) cv.type).isSome = true)
-    (hpm : prepareMajorHF2 fe eager k d c isK rules m σ = .ok (.ctor major cj usj cvj cnP nF induct, σ₁))
-    (hf : rules.find? (fun r' => r'.ctor == cj) = none) :
-    wmIotaHF2 fe eager k d c us cv mI isK rules m σ = .ok (.no, σ₁) := by
-  unfold wmIotaHF2
-  rw [RM.bind_ok get_run]
-  simp only [hpeel, ite_true]
-  rw [RM.bind_ok hpm]
+theorem rs_stuck {e : Handle} : ruleStep fe c r isK rules (.stuck e) σ = .ok (.no, σ) := rfl
+
+theorem rs_norule (hf : rules.find? (fun r' => r'.ctor == cj) = none) : ruleStep fe c r isK rules (.ctor m cj usj cvj nP nF ind) σ = .ok (.no, σ) := by
+  unfold ruleStep ConLecheX86.Link.Head.ruleStepHF2
   simp only [hf]
   rfl
 
-theorem wi_km {major cj usj : Handle} {cvj : CValH} {cnP nF : Nat} {induct : Handle} {rl : RecRuleH} {L : List Handle}
-    (hpeel : (Red.peelPisS σ.store (mI + 1) cv.type).isSome = true)
-    (hpm : prepareMajorHF2 fe eager k d c isK rules m σ = .ok (.ctor major cj usj cvj cnP nF induct, σ₁))
-    (hf : rules.find? (fun r' => r'.ctor == cj) = some rl)
-    (ha : Red.appArgsAccS σ₁.store major [] = some L) (hsz : L.length ≠ cnP + rl.nfields) :
-    wmIotaHF2 fe eager k d c us cv mI isK rules m σ = .ok (.no, σ₁) := by
-  unfold wmIotaHF2
-  rw [RM.bind_ok get_run]
-  simp only [hpeel, ite_true]
-  rw [RM.bind_ok hpm]
+theorem rs_km (hf : rules.find? (fun r' => r'.ctor == cj) = some rl) (ha : Red.appArgsAccS σ.store m [] = some L) (hsz : L.length ≠ nP + rl.nfields) :
+    ruleStep fe c r isK rules (.ctor m cj usj cvj nP nF ind) σ = .ok (.no, σ) := by
+  unfold ruleStep ConLecheX86.Link.Head.ruleStepHF2
   simp only [hf]
   rw [RM.bind_ok (appArgsArr_run ha)]
   simp only [List.size_toArray, hsz, ite_false]
   rfl
 
-theorem wi_ask {major cj usj : Handle} {cvj : CValH} {cnP nF : Nat} {induct : Handle} {rl : RecRuleH} {L : List Handle}
-    (hpeel : (Red.peelPisS σ.store (mI + 1) cv.type).isSome = true)
-    (hpm : prepareMajorHF2 fe eager k d c isK rules m σ = .ok (.ctor major cj usj cvj cnP nF induct, σ₁))
-    (hf : rules.find? (fun r' => r'.ctor == cj) = some rl)
-    (ha : Red.appArgsAccS σ₁.store major [] = some L) (hsz : L.length = cnP + rl.nfields)
-    (hn : noCertNear fe isK induct (recFireLevelCountH rl cvj.lps) σ₁ = .ok (false, σ₁)) :
-    wmIotaHF2 fe eager k d c us cv mI isK rules m σ = .ok (.ask, σ₁) := by
-  unfold wmIotaHF2
-  rw [RM.bind_ok get_run]
-  simp only [hpeel, ite_true]
-  rw [RM.bind_ok hpm]
+theorem rs_ask (hf : rules.find? (fun r' => r'.ctor == cj) = some rl) (ha : Red.appArgsAccS σ.store m [] = some L) (hsz : L.length = nP + rl.nfields)
+    (hn : noCertNear fe isK ind (recFireLevelCountH rl cvj.lps) σ = .ok (false, σ)) :
+    ruleStep fe c r isK rules (.ctor m cj usj cvj nP nF ind) σ = .ok (.ask, σ) := by
+  unfold ruleStep ConLecheX86.Link.Head.ruleStepHF2
   simp only [hf]
   rw [RM.bind_ok (appArgsArr_run ha)]
   simp only [List.size_toArray, hsz, ite_true]
   rw [RM.bind_ok hn]
   rfl
 
-theorem wi_fire {major cj usj b : Handle} {cvj : CValH} {cnP nF : Nat} {induct : Handle} {rl : RecRuleH} {L : List Handle}
-    (hpeel : (Red.peelPisS σ.store (mI + 1) cv.type).isSome = true)
-    (hpm : prepareMajorHF2 fe eager k d c isK rules m σ = .ok (.ctor major cj usj cvj cnP nF induct, σ₁))
-    (hf : rules.find? (fun r' => r'.ctor == cj) = some rl)
-    (ha : Red.appArgsAccS σ₁.store major [] = some L) (hsz : L.length = cnP + rl.nfields)
-    (hn : noCertNear fe isK induct (recFireLevelCountH rl cvj.lps) σ₁ = .ok (true, σ₁))
-    (hb : ruleBodyAtH fe (ruleBodyComputeF2 fe) (c, cj, us) σ₁ = .ok (b, σ₂)) :
-    wmIotaHF2 fe eager k d c us cv mI isK rules m σ = .ok (.fire b major rl.nfields, σ₂) := by
-  unfold wmIotaHF2
-  rw [RM.bind_ok get_run]
-  simp only [hpeel, ite_true]
-  rw [RM.bind_ok hpm]
+theorem rs_fire (hf : rules.find? (fun r' => r'.ctor == cj) = some rl) (ha : Red.appArgsAccS σ.store m [] = some L) (hsz : L.length = nP + rl.nfields)
+    (hn : noCertNear fe isK ind (recFireLevelCountH rl cvj.lps) σ = .ok (true, σ))
+    (hb : ruleBodyAtH fe (ruleBodyComputeF2 fe) (c, cj, nodeLs σ.store r) σ = .ok (b, σ₂)) :
+    ruleStep fe c r isK rules (.ctor m cj usj cvj nP nF ind) σ = .ok (.fire b m rl.nfields, keepS fe r cj b rl.nfields (nP + rl.nfields) σ₂) := by
+  unfold ruleStep ConLecheX86.Link.Head.ruleStepHF2
   simp only [hf]
   rw [RM.bind_ok (appArgsArr_run ha)]
   simp only [List.size_toArray, hsz, ite_true]
   rw [RM.bind_ok hn]
   simp only [ite_true]
-  rw [RM.bind_ok hb]
+  rw [RM.bind_ok get_run, RM.bind_ok hb, RM.bind_ok (rkKeep_run _)]
   rfl
 
-/-! ## What the three answers say about `iota_rec` -/
+/-! ## The short way -/
 
-theorem RM_bind_inv {α β : Type} {x : RM α} {f : α → RM β} {r : β} {σ σ' : RState} (h : (x >>= f) σ = .ok (r, σ')) :
-    ∃ a τ, x σ = .ok (a, τ) ∧ f a τ = .ok (r, σ') := by
-  cases hx : x σ with
-  | error e =>
-    have h' : (match x σ with | .error e => Except.error e | .ok p => f p.1 p.2) = .ok (r, σ') := by
-      rw [← h]; simp only [bind, StateT.bind, Except.bind]; cases x σ <;> rfl
-    rw [hx] at h'; exact nomatch h'
-  | ok p => exact ⟨p.1, p.2, rfl, by rw [← h, RM.bind_ok (v := p.1) (σ₁ := p.2) hx]⟩
+theorem sh_run (hw : k.whnf d m σ = .ok (m₀, σ₁)) (hl : litToCtorIfNatHF2 fe eager m₀ σ₁ = .ok (m₁, σ₂)) :
+    shortWay fe eager k d c r isK rules m σ = shortTail fe eager k d c r isK rules m₁ σ₂ := by
+  unfold shortWay ConLecheX86.Link.Head.shortHF2 shortTail
+  rw [RM.bind_ok hw, RM.bind_ok hl]
+  rfl
 
-theorem noCertNear_true {n : Nat} {induct : Handle} (h : noCertNear fe isK induct n σ = .ok (true, σ₁)) :
-    iotaNoCertH fe isK induct n σ = .ok (true, σ₁) := by
-  cases isK with
-  | true => exact h
-  | false =>
-    unfold noCertNear at h
-    simp only [Bool.false_eq_true, ite_false] at h
-    rw [RM.bind_ok get_run] at h
-    split at h
-    · exact h
-    · cases h
+theorem sh_other (h : headK fe σ.store m₁ = .other) : shortTail fe eager k d c r isK rules m₁ σ = .ok (.no, σ) := by
+  unfold shortTail
+  rw [RM.bind_ok get_run, h]
+  rfl
 
-theorem appArgsArr_inv {e : Handle} {A : Array Handle} (h : appArgsArr e σ = .ok (A, σ₁)) :
-    σ₁ = σ ∧ Red.appArgsAccS σ.store e [] = some A.toList := by
-  cases ha : Red.appArgsAccS σ.store e [] with
-  | some L => rw [appArgsArr_run ha] at h; cases h; exact ⟨rfl, rfl⟩
-  | none =>
-    exfalso
-    have h' : (Red.appArgs e >>= fun a => pure a.toArray) σ = .ok (A, σ₁) := h
-    obtain ⟨a, τ, h1, -⟩ := RM_bind_inv h'
-    unfold Red.appArgs Red.readS at h1
-    rw [RM.bind_ok get_run] at h1
-    dsimp only at h1
-    rw [ha] at h1
-    exact nomatch h1
+theorem sh_far (h : headK fe σ.store m₁ = .far) :
+    shortTail fe eager k d c r isK rules m₁ σ = (majorToCtorHF2 fe eager k d c isK rules m₁ >>= ruleStep fe c r isK rules) σ := by
+  unfold shortTail
+  rw [RM.bind_ok get_run, h]
 
-variable {args : Array Handle}
+theorem sh_hit (h : headK fe σ.store m₁ = .ctor cj usj cvj nP nF ind) (hq : rkRule σ r cj (numA σ.store m₁) = some (b, nf)) :
+    shortTail fe eager k d c r isK rules m₁ σ = .ok (.fire b m₁ nf, σ) := by
+  unfold shortTail
+  rw [RM.bind_ok get_run, h]
+  simp only [hq]
+  rfl
 
-/-- The front part of a run of `wm_iota`: the type's products are there, the major was made ready. -/
-theorem wi_front {r : WmI} (h : wmIotaHF2 fe eager k d c us cv mI isK rules m σ = .ok (r, σ₂)) :
-    ((Red.peelPisS σ.store (mI + 1) cv.type).isSome = false ∧ r = .no ∧ σ₂ = σ) ∨
-      ((Red.peelPisS σ.store (mI + 1) cv.type).isSome = true ∧ ∃ v σ₁, prepareMajorHF2 fe eager k d c isK rules m σ = .ok (v, σ₁) ∧
-        ((∃ e, v = .stuck e ∧ r = .no ∧ σ₂ = σ₁) ∨ ∃ major cj usj cvj cnP nF induct, v = .ctor major cj usj cvj cnP nF induct ∧
-          ((rules.find? (fun r' => r'.ctor == cj) = none ∧ r = .no ∧ σ₂ = σ₁) ∨
-            ∃ rl L, rules.find? (fun r' => r'.ctor == cj) = some rl ∧ Red.appArgsAccS σ₁.store major [] = some L ∧
-              ((L.length ≠ cnP + rl.nfields ∧ r = .no ∧ σ₂ = σ₁) ∨ (L.length = cnP + rl.nfields ∧
-                ((r = .ask) ∨ ∃ τ b, noCertNear fe isK induct (recFireLevelCountH rl cvj.lps) σ₁ = .ok (true, τ) ∧
-                  ruleBodyAtH fe (ruleBodyComputeF2 fe) (c, cj, us) τ = .ok (b, σ₂) ∧ r = .fire b major rl.nfields)))))) := by
-  cases hp : (Red.peelPisS σ.store (mI + 1) cv.type).isSome with
-  | false => rw [wi_peel hp] at h; cases h; exact Or.inl ⟨rfl, rfl, rfl⟩
-  | true =>
-    refine Or.inr ⟨rfl, ?_⟩
-    unfold wmIotaHF2 at h
-    rw [RM.bind_ok get_run] at h
-    simp only [hp, ite_true] at h
-    obtain ⟨v, σ₁, hv, h⟩ := RM_bind_inv h
-    refine ⟨v, σ₁, hv, ?_⟩
-    cases v with
-    | stuck e => cases h; exact Or.inl ⟨e, rfl, rfl, rfl⟩
-    | ctor major cj usj cvj cnP nF induct =>
-      refine Or.inr ⟨major, cj, usj, cvj, cnP, nF, induct, rfl, ?_⟩
-      dsimp only at h
-      cases hf : rules.find? (fun r' => r'.ctor == cj) with
-      | none => rw [hf] at h; cases h; exact Or.inl ⟨rfl, rfl, rfl⟩
-      | some rl =>
-        rw [hf] at h
-        dsimp only at h
-        obtain ⟨A, τ, hA, h2⟩ := RM_bind_inv h
-        obtain ⟨rfl, hL⟩ := appArgsArr_inv hA
-        refine Or.inr ⟨rl, A.toList, rfl, hL, ?_⟩
-        rw [Array.length_toList]
-        by_cases hsz : A.size = cnP + rl.nfields
-        · refine Or.inr ⟨hsz, ?_⟩
-          rw [ite_eq_left hsz] at h2
-          obtain ⟨b, τ', hn, h3⟩ := RM_bind_inv h2
-          cases b with
-          | false => cases h3; exact Or.inl rfl
-          | true =>
-            obtain ⟨b, τ2, hb, h4⟩ := RM_bind_inv h3
-            cases h4
-            exact Or.inr ⟨τ', b, hn, hb, rfl⟩
-        · rw [ite_eq_right hsz] at h2
-          cases h2
-          exact Or.inl ⟨hsz, rfl, rfl⟩
+theorem sh_miss (h : headK fe σ.store m₁ = .ctor cj usj cvj nP nF ind) (hq : rkRule σ r cj (numA σ.store m₁) = none) :
+    shortTail fe eager k d c r isK rules m₁ σ = ruleStep fe c r isK rules (.ctor m₁ cj usj cvj nP nF ind) σ := by
+  unfold shortTail
+  rw [RM.bind_ok get_run, h]
+  simp only [hq]
+
+/-! ## Behind the binders -/
+
+theorem pt_yes (h : shortOK fe σ.store isK rules = true) :
+    tests fe eager k d c r isK rules m σ = shortWay fe eager k d c r isK rules m (rkSet σ (rkKey r 0) (RkSlot.short r)) := by
+  unfold tests
+  rw [RM.bind_ok get_run, ite_eq_left h]
+  rfl
+
+theorem pt_no (h : shortOK fe σ.store isK rules = false) : tests fe eager k d c r isK rules m σ = slowWay fe eager k d c r isK rules m σ := by
+  unfold tests
+  rw [RM.bind_ok get_run, ite_eq_right (by rw [h]; exact Bool.false_ne_true)]
+
+theorem slow_run {v : MajorViewH} (h : prepareMajorHF2 fe eager k d c isK rules m σ = .ok (v, σ₁)) :
+    slowWay fe eager k d c r isK rules m σ = ruleStep fe c r isK rules v σ₁ := by
+  unfold slowWay ConLecheX86.Link.Head.slowHF2
+  rw [RM.bind_ok h]
+
+/-- What is left behind the binders' count, where `rest` is what follows it: nothing when the type has too few. -/
+noncomputable def peeled (cv : CValH) (mI : Nat) (rest : RM WmI) (σ : RState) : Except Stop (WmI × RState) :=
+  if (Red.peelPisS σ.store (mI + 1) cv.type).isSome = true then rest σ else .ok (.no, σ)
+
+theorem prep_hit (h : rkShort σ r = true) : prepWay fe eager k d c r cv mI isK rules m σ = shortWay fe eager k d c r isK rules m σ := by
+  unfold prepWay ConLecheX86.Link.Head.prepHF2
+  rw [RM.bind_ok get_run, ite_eq_left h]
+
+theorem prep_miss (h : rkShort σ r = false) : prepWay fe eager k d c r cv mI isK rules m σ = peeled cv mI (tests fe eager k d c r isK rules m) σ := by
+  unfold prepWay ConLecheX86.Link.Head.prepHF2 peeled
+  rw [RM.bind_ok get_run, ite_eq_right (by rw [h]; exact Bool.false_ne_true), ite_run]
+  split
+  · rename_i hp
+    unfold tests
+    rw [RM.bind_ok get_run]
+  · rfl
+
+/-! ## The raw major -/
+
+/-- The raw major is `Nat.succ` of one argument. -/
+def Succ1 (fe : EnvV) (cj : Handle) (n : Nat) : Prop := M3c.wkIs fe cj .natSuccName = true ∧ n = 1
+
+theorem wi_other (h : headK fe σ.store m = .other) : wmIotaHF2 fe eager k d c r cv mI isK rules m σ = prepWay fe eager k d c r cv mI isK rules m σ := by
+  unfold wmIotaHF2 ConLecheX86.Link.Head.wmIotaHF2
+  rw [RM.bind_ok get_run]
+  simp only [h]
+
+theorem wi_far (h : headK fe σ.store m = .far) : wmIotaHF2 fe eager k d c r cv mI isK rules m σ = peeled cv mI (slowWay fe eager k d c r isK rules m) σ := by
+  unfold wmIotaHF2 ConLecheX86.Link.Head.wmIotaHF2 peeled
+  rw [RM.bind_ok get_run]
+  simp only [h]
+  rw [ite_run]; rfl
+
+theorem wi_succ0 (h : headK fe σ.store m = .ctor cj usj cvj nP nF ind) (hs : Succ1 fe cj (numA σ.store m)) (hl : σ.store.lsLen? usj = some 0) :
+    wmIotaHF2 fe eager k d c r cv mI isK rules m σ = prepWay fe eager k d c r cv mI isK rules m σ := by
+  unfold wmIotaHF2 ConLecheX86.Link.Head.wmIotaHF2
+  rw [RM.bind_ok get_run]
+  simp only [h]
+  rw [ite_eq_left (show (M3c.wkIs fe cj .natSuccName = true ∧ numA σ.store m = 1) from hs), ite_eq_left hl]
+
+theorem wi_succL (h : headK fe σ.store m = .ctor cj usj cvj nP nF ind) (hs : Succ1 fe cj (numA σ.store m)) (hl : σ.store.lsLen? usj ≠ some 0) :
+    wmIotaHF2 fe eager k d c r cv mI isK rules m σ = peeled cv mI (slowWay fe eager k d c r isK rules m) σ := by
+  unfold wmIotaHF2 ConLecheX86.Link.Head.wmIotaHF2 peeled
+  rw [RM.bind_ok get_run]
+  simp only [h]
+  rw [ite_eq_left (show (M3c.wkIs fe cj .natSuccName = true ∧ numA σ.store m = 1) from hs), ite_eq_right hl, ite_run]; rfl
+
+theorem wi_hit (h : headK fe σ.store m = .ctor cj usj cvj nP nF ind) (hs : ¬ Succ1 fe cj (numA σ.store m)) (hq : rkRule σ r cj (numA σ.store m) = some (b, nf)) :
+    wmIotaHF2 fe eager k d c r cv mI isK rules m σ = .ok (.fire b m nf, σ) := by
+  unfold wmIotaHF2 ConLecheX86.Link.Head.wmIotaHF2
+  rw [RM.bind_ok get_run]
+  simp only [h]
+  rw [ite_eq_right (show ¬ (M3c.wkIs fe cj .natSuccName = true ∧ numA σ.store m = 1) from hs)]
+  simp only [hq]
+  rfl
+
+theorem wi_miss (h : headK fe σ.store m = .ctor cj usj cvj nP nF ind) (hs : ¬ Succ1 fe cj (numA σ.store m)) (hq : rkRule σ r cj (numA σ.store m) = none) :
+    wmIotaHF2 fe eager k d c r cv mI isK rules m σ = peeled cv mI (ruleStep fe c r isK rules (.ctor m cj usj cvj nP nF ind)) σ := by
+  unfold wmIotaHF2 ConLecheX86.Link.Head.wmIotaHF2 peeled
+  rw [RM.bind_ok get_run]
+  simp only [h]
+  rw [ite_eq_right (show ¬ (M3c.wkIs fe cj .natSuccName = true ∧ numA σ.store m = 1) from hs)]
+  simp only [hq]
+  rw [ite_run]; rfl
+
+theorem peeled_yes {rest : RM WmI} (h : (Red.peelPisS σ.store (mI + 1) cv.type).isSome = true) : peeled cv mI rest σ = rest σ := by unfold peeled; rw [ite_eq_left h]
+
+theorem peeled_no {rest : RM WmI} (h : (Red.peelPisS σ.store (mI + 1) cv.type).isSome = false) : peeled cv mI rest σ = .ok (.no, σ) := by
+  unfold peeled; rw [ite_eq_right (by rw [h]; exact Bool.false_ne_true)]
+
+/-! ## What stands at the head -/
+
+theorem hk_const {h : Handle} (hfn : Red.appFnS σ.store m = some h) (hv : σ.store.viewE? h = some (.const cj usj)) :
+    headK fe σ.store m = match fe.base.findH σ.store cj with
+      | some (.ctorInfo cvj nP nF ind) => .ctor cj usj cvj nP nF ind
+      | some _ => .other
+      | none => .far := by
+  unfold ConLecheX86.Link.Head.headK
+  rw [hfn]; dsimp only; rw [hv]; dsimp only
+  cases fe.base.findH σ.store cj with
+  | none => rfl
+  | some v => cases v <;> rfl
+
+theorem hk_other {h : Handle} {v : NodeE} (hfn : Red.appFnS σ.store m = some h) (hv : σ.store.viewE? h = some v) (hn : ∀ cj usj, v ≠ .const cj usj) :
+    headK fe σ.store m = .other := by
+  unfold ConLecheX86.Link.Head.headK
+  rw [hfn]; dsimp only; rw [hv]
+  cases v <;> first | rfl | exact absurd rfl (hn _ _)
+
+theorem numA_of {n : Nat} (h : Red.numArgsS σ.store m 0 = some n) : numA σ.store m = n := by unfold ConLecheX86.Link.Head.numA; rw [h]; rfl
 
 end Runs
 

@@ -94,13 +94,13 @@ theorem zero_decodes {st : Store} (hwf : st.WF2) {z : Handle} (hz : st.index[Nod
 /-! ## What a knot call keeps -/
 
 theorem Geom.refl (img : StoreImg2) : Geom img img :=
-  ⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
 theorem Geom.trans {a b c : StoreImg2} (h1 : Geom a b) (h2 : Geom b c) : Geom a c := by
-  obtain ⟨l1, t1, a1, a2, a3, a4, a5, a6⟩ := h1
-  obtain ⟨l2, t2, b1, b2, b3, b4, b5, b6⟩ := h2
-  exact ⟨l2.trans l1, Nat.le_trans t1 t2, b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5,
-    b6.trans a6⟩
+  obtain ⟨l1, t1, ⟨a1, a2, a3, a4, a5, a6⟩, k1, k2⟩ := h1
+  obtain ⟨l2, t2, ⟨b1, b2, b3, b4, b5, b6⟩, m1, m2⟩ := h2
+  exact ⟨l2.trans l1, Nat.le_trans t1 t2, ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5,
+    b6.trans a6⟩, m1.trans k1, m2.trans k2⟩
 
 variable {V : KView}
 
@@ -119,8 +119,8 @@ variable [X86WP.XHost]
 theorem KAcc.of_geom {S B : BitVec 64} {x x' : KImg V} (h : KAcc V S B x) (hg : KGeom V x x') :
     KAcc V S B x' := by
   obtain ⟨hs, ht, he, hh, hk⟩ := h
-  obtain ⟨⟨gl, -, gt⟩, gtv, genv, ghs, gk⟩ := hg
-  exact ⟨StoreAcc2.of_geom hs gl gt, V.tGeom_acc gtv ht, by rw [genv]; exact he, by rw [ghs]; exact hh,
+  obtain ⟨⟨gl, -, gt, gfl⟩, gtv, genv, ghs, gk⟩ := hg
+  exact ⟨StoreAcc2.of_geom hs gl gt gfl, V.tGeom_acc gtv ht, by rw [genv]; exact he, by rw [ghs]; exact hh,
     V.keptGeom_acc gk hk⟩
 
 end Acc

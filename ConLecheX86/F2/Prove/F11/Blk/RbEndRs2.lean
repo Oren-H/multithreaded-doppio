@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockCuts2
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockModel2
 import ConLecheX86.F2.Prove.F11.Blk.RbHeap2
@@ -358,7 +359,7 @@ theorem r_rsEnd {k : Nat} (hk : XInfixAt RbCode.code k)
   case hacc =>
     refine ⟨?_, hRh, ?_, ?_, ?_, ?_⟩
     · show RdOK s.regs.r15.toBitVec (4 * w.x.img.us.length)
-      rw [hB]; exact RdOK.of_wr hfx.kacc.1.2.1
+      rw [hB]; exact hfx.kacc.1.2.1
     · show RdOK (w.hdr.getD 6 0#64) (8 * w.mw.length)
       rw [hhdr.ms, hmwl]; exact RdOK.of_wr (hWr.sub 72 _ (by omega))
     · show WrOK (w.hdr.getD 6 0#64) (8 * w.mw.length)

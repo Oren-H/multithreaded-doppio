@@ -193,7 +193,6 @@ theorem kcell_room (D e : BitVec 64) (k : NestKey) (u0 u1 u2 : BitVec 64)
   refine entails_trans (sepConj_mono_left (dupRO hW)) ?_
   xent
 
-/-- **Freezing a written KEY cell, keeping its bytes for the room's span** (`cell_freeze` with the span). -/
 theorem cell_freezeR (D e : BitVec 64) (k : NestKey) (u0 u1 u2 : BitVec 64)
     (h0 : D ≠ 0#64) (h1 : RdOK D 32) (h2 : RdOK (D + 8#64) 24)
     (hc : (BitVec.setWidth 32 u0).toNat = k.cname)

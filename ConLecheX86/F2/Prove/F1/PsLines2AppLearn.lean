@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F1.PsLines2IdW
 import ConLecheX86.F2.Prove.F1.PsLines2AppStep
 
 open Kraken.X64
@@ -21,13 +22,13 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 variable {V : Tables2} {W : RestView} [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem ai_ierdv {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem ai_ierdv {k : Nat} (hk : XInfixAt code k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) {T : MachineState → Prop} (hgen : GenH LG room dc x R ra t j p q T)
     (g' : Rd) (P : List UInt8) (a f : Nat) :
     (aicuts LG room dc x R ra t j p q).Region (fun st => Runs st.pc st.data T) (.ierdv g' P a f) := by
   xenter hk
-  obtain ⟨hF, hT, hv1, hv3, hsi, h8, hdi, n, v, hdx, hax, hv, hnl, hN⟩ := hpre
+  obtain ⟨hF, hT, hv1, hv3, hsi, h8, hcv, hdi, n, v, hdx, hax, hv, hnl, hN⟩ := hpre
   obtain ⟨n0, d1, d2, hn3, hn9, hoff, hie, hfn, -⟩ := hF.regs.2.2.2.sound
   obtain ⟨hsp, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, hstk, -, hstt⟩ := hF.regs.1
   have hio := hok.1
@@ -98,7 +99,7 @@ theorem ai_ierdv {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
       congr 2
   ·
     xcut (.dead g' a f)
-    · exact ⟨⟨hF.regs.1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hF.cnt, ⟨hF.lt, hst, hlen1, hlen2⟩, hv1, hv3, hsi, h8, hbx⟩, d1, d2, hie, hfn⟩
+    · exact ⟨⟨hF.regs.1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hF.cnt, ⟨hF.lt, hst, hlen1, hlen2⟩, hv1, hv3, hsi, h8, hcv, hbx⟩, d1, d2, hie, hfn⟩
     · simp only [LoopMem, hie, ie_cells8, hfn, fn_cells16, PCells, IdCells, hids, hsz]; rw [← h14, ← h15]; exact hm
   ·
     have h39 : 3 ≤ n ∧ n ≤ 9 := by
@@ -128,19 +129,19 @@ theorem ai_ierdv {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
     simp only [LoopMem, rdCells_loc, hfn, fn_cells16]
     xrun hk
     xcut (.learnt { g' with fn := fnW c1 c2, ie := ieW c1, off := BitVec.ofInt 32 ((n : Int) - 8) } a f)
-    · refine ⟨⟨hF.regs.1.setIds _ _ _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hF.cnt, ⟨hF.lt, hst, hlen1, hlen2⟩, hv1, hv3, hsi, h8, hbx⟩, ?_⟩
+    · refine ⟨⟨hF.regs.1.setIds _ _ _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hF.cnt, ⟨hF.lt, hst, hlen1, hlen2⟩, hv1, hv3, hsi, h8, hcv, hbx⟩, ?_⟩
       have hM : MidSt p.exprs.size (win x.L (off x.ls j + (P ++ kIe).length + n - 8)) (BitVec.ofInt 32 ((n : Int) - 8)) (ieW c1) (fnW c1 c2) :=
         MidSt.live n c1 c2 h39.1 h39.2 rfl rfl rfl hdue hfirst
       exact hM
     · simp only [LoopMem, rdCells_loc, fn_cells16]; xsep hm
 
 set_option maxHeartbeats 4000000 in
-theorem ai_dead {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem ai_dead {k : Nat} (hk : XInfixAt code k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) {T : MachineState → Prop} (g' : Rd) (a f : Nat) :
     (aicuts LG room dc x R ra t j p q).Region (fun st => Runs st.pc st.data T) (.dead g' a f) := by
   xenter hk
-  obtain ⟨⟨hL, hcnt, hj, hv1, hv3, hsi, h8, hbx⟩, d1, d2, hie, hfn⟩ := hpre
+  obtain ⟨⟨hL, hcnt, hj, hv1, hv3, hsi, h8, hcv, hbx⟩, d1, d2, hie, hfn⟩ := hpre
   obtain ⟨hsp, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hstk, -, -⟩ := id hL
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
@@ -151,20 +152,20 @@ theorem ai_dead {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
   simp only [LoopMem, rdCells_loc, hfn, fn_cells16]
   xrun hk
   xcut (.learnt { g' with fn := fnW 255#8 255#8, ie := ieW 255#8, off := 0#32 } a f)
-  · exact ⟨⟨hL.setIds _ _ _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hcnt, hj, hv1, hv3, hsi, h8, hbx⟩, .none (by decide) rfl rfl rfl⟩
+  · exact ⟨⟨hL.setIds _ _ _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hcnt, hj, hv1, hv3, hsi, h8, hcv, hbx⟩, .none (by decide) rfl rfl rfl⟩
   · simp only [LoopMem, rdCells_loc, fn_none]; xsep hm
 
 set_option maxHeartbeats 4000000 in
-theorem ai_learnt {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem ai_learnt {k : Nat} (hk : XInfixAt code k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) {T : MachineState → Prop} (hend : AppMkH LG room dc x R ra t j p q T)
     (g' : Rd) (a f : Nat) :
     (aicuts LG room dc x R ra t j p q).Region (fun st => Runs st.pc st.data T) (.learnt g' a f) := by
   xenter hk
-  obtain ⟨⟨hL, hcnt, hj, hv1, hv3, hsi, h8, hbx⟩, hmid⟩ := hpre
+  obtain ⟨⟨hL, hcnt, hj, hv1, hv3, hsi, h8, hcv, hbx⟩, hmid⟩ := hpre
   xrun hk stops ["ps_lines__app_mk"]
   obtain ⟨hj0, hst, hl1, hl2⟩ := hj
-  refine exit_end fun m hm => hend g' a f _ (hL.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hj0 hst ⟨hl1, hl2⟩ hv1 hv3 hsi ?_ hbx hmid hcnt hm
+  refine exit_end fun m hm => hend g' a f _ (hL.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hj0 hst ⟨hl1, hl2⟩ hv1 hv3 hsi ?_ hcv hbx hmid hcnt hm
   show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r8.toBitVec) = _
   rw [h8]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
 

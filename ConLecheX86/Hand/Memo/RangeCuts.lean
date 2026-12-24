@@ -1,7 +1,10 @@
 import ConLecheX86.F2.Prove.Walk.RangeM
 import ConLecheX86.Hand.Memo.RangeTab
+import ConLecheX86.Hand.Memo.RangeNum
 import ConLecheX86.Hand.Kept.ImView
 import ConLecheX86.Hand.Memo.RangeCode
+import ConLecheX86.F2.Prove.Walk.WnOld
+import ConLecheX86.F2.Prove.Walk.GoPBase
 
 open Kraken.X64
 
@@ -13,6 +16,10 @@ namespace ConLecheX86.F2.Prove.Kept.RangeMF3
 open ConLecheX86.F2.Prove.Walk ConLecheX86.F2.Prove.Walk.Range
 open ConLecheX86.Prove.Walk (memo_bump memo_wrap clearStamps length_clearStamps StampsLe aWords)
 open ConLecheX86.F2.Prove.Kept.MemoTable ConLecheX86.F2.Prove.Walk.InstMemo
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumCells goNC clearC rangeWC)
+
+theorem imT0_cells [XHost] (V : Tables2) (g : TblImg) (S : BitVec 64) (x : V.Img × TblImg) :
+    (imT0 V g).cells S x = (V.cells S x.1 ∗ tblCells0 S x.2) := rfl
 
 /-! ## The keys -/
 
@@ -131,21 +138,25 @@ def PendOK {V : Tables2} (x : Args V) (t : MachineData) (m : TblImg) : Pend → 
   | .t2 Y ws => SlotIn2 m Y ∧ Miss2 m Y (kw2 x t) 7 ws ∧ TwoK x
   | .t3 B Y ws => B = t.regs.r14.toBitVec + 2490368#64 ∧ SlotIn3 Y ∧ Miss3 x t m Y 0 ws ∧ ThreeK x t
 
+/-- **The root names values of the call only**: its stored range is a number (below the saturation), at most the depth and the count. -/
+def RootIn {V : Tables2} (x : Args V) (t : MachineData) : Prop :=
+  x.st.lbr t.regs.rdi.toBitVec.toNat < satLbr ∧ x.st.lbr t.regs.rdi.toBitVec.toNat - t.regs.rcx.toBitVec.toNat ≤ x.vs.length
+
 variable [XHost]
 
 /-! ## The memory at the cuts -/
 
 /-- The registers and facts at a cut before the frame grows: the argument registers and the callee-saved registers
 as at the entry, the entry's facts, past the entry's returns, the cursor below the saturation. -/
-abbrev Flat {V : Tables2} {G : TblImg} (dm dd : Nat) (lows : List (BitVec 32)) (x : Args (imT V G)) (t s : MachineData) : Prop :=
+abbrev Flat {V : Tables2} {G : TblImg} (dm dd : Nat) (lows : Gh) (x : Args (imT0 V G)) (t s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.rdx = t.regs.rdx ∧
     s.regs.rcx = t.regs.rcx ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-    FactsT (imT V G) dm dd lows x t ∧ Live x t ∧ t.regs.rcx.toBitVec.toNat < satLbr
+    FactsN (imT0 V G) dm dd lows x t ∧ Live x t ∧ t.regs.rcx.toBitVec.toNat < satLbr
 
-abbrev FlatW {V : Tables2} {G : TblImg} (dm dd : Nat) (lows : List (BitVec 32)) (x : Args (imT V G)) (t s : MachineData) : Prop :=
+abbrev FlatW {V : Tables2} {G : TblImg} (dm dd : Nat) (lows : Gh) (x : Args (imT0 V G)) (t s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.rdx = t.regs.rdx ∧
     s.regs.rcx = t.regs.rcx ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-    FactsT (imT V G) dm dd lows x t ∧ lbrCut x.st t.regs.rdi.toBitVec.toNat t.regs.rcx.toBitVec.toNat = false ∧
+    FactsN (imT0 V G) dm dd lows x t ∧ lbrCut x.st t.regs.rdi.toBitVec.toNat t.regs.rcx.toBitVec.toNat = false ∧
     t.regs.rcx.toBitVec.toNat < satLbr
 
 omit [XHost] in
@@ -166,43 +177,43 @@ theorem km1_le {d : BitVec 64} {c : Nat} (hc : c < 4294967296)
 
 /-- The memory before the frame grows (`s.rsp = t.rsp`): the return cell, the grant, the store's cells, `V`'s
 cells, the tables' cells at the image `m`, the call's cells as on entry, the frame. -/
-def MemF {V : Tables2} {G : TblImg} (dd : Nat) (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t s : MachineData)
+def MemF {V : Tables2} {G : TblImg} (dd : Nat) (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t s : MachineData)
     (m : TblImg) : SepProp :=
   (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
     ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗
-      (V.cells s.regs.r14.toBitVec x.vi.1 ∗ tblCells s.regs.r14.toBitVec m) ∗
+      (V.cells s.regs.r14.toBitVec x.vi.1 ∗ tblCells0 s.regs.r14.toBitVec m) ∗
       Cells s.regs.r14.toBitVec t.regs.rsi.toBitVec x x.top0 x.k0 x.gen x.ws x.c0) ∗ R)
 
 /-- The memory at a call of the memo path (`s.rsp = t.rsp - 8`): the base's `CallMem`, with the tables' cells at
 the image `m`. -/
-def CallMemT {V : Tables2} {G : TblImg} (dd : Nat) (x : Args (imT V G)) (R : SepProp) (ra : Int64)
+def CallMemT {V : Tables2} {G : TblImg} (dd : Nat) (x : Args (imT0 V G)) (R : SepProp) (ra : Int64)
     (t s : MachineData) (gen : BitVec 32) (ws : List (BitVec 64)) (c : BitVec 64) (m : TblImg) : SepProp :=
   ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ t.regs.rbp.toBitVec) ∗
     memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
     memRegion (s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 (dd - 16)) (dd - 16) ∗
     ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗
-      (V.cells s.regs.r14.toBitVec x.vi.1 ∗ tblCells s.regs.r14.toBitVec m) ∗
+      (V.cells s.regs.r14.toBitVec x.vi.1 ∗ tblCells0 s.regs.r14.toBitVec m) ∗
       Cells s.regs.r14.toBitVec t.regs.rsi.toBitVec x t.regs.rsi.toBitVec (BitVec.ofNat 64 x.vs.length) gen ws c) ∗
       R)
 
-/-- The registers at a call of `inst_rev_go_m` (`run`, `mmrun`): `rsp` 24 below the entry's (the words of the
+/-- The registers at a call of `inst_rev_go_n` (`run`, `mmrun`): `rsp` 24 below the entry's (the words of the
 pushed `rbp` and `r13`, the pad word), the depth `d` in `rbp`, the other callee-saved registers the entry's. -/
 def AtCallR (t s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 24#64 ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rbp = t.regs.rcx ∧
     s.regs.rbx = t.regs.rbx ∧ s.regs.r12 = t.regs.r12 ∧ s.regs.r13 = t.regs.r13 ∧ s.regs.r14 = t.regs.r14 ∧
     s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s
 
-/-- The memory at a call of `inst_rev_go_m` (`s.rsp = t.rsp - 24`): the return cell, the words of the pushed `rbp`
+/-- The memory at a call of `inst_rev_go_n` (`s.rsp = t.rsp - 24`): the return cell, the words of the pushed `rbp`
 and `r13`, the pad word, the callee's return slot and grant `dd - 32`, the store's cells, `V`'s cells, the tables'
 cells at the image `m`, the call's cells (`S_IR_TOP = top`, `S_IR_K = k`, the cell 3840 = `c`), the frame. -/
-def CallMemR {V : Tables2} {G : TblImg} (dd : Nat) (x : Args (imT V G)) (R : SepProp) (ra : Int64)
+def CallMemR {V : Tables2} {G : TblImg} (dd : Nat) (x : Args (imT0 V G)) (R : SepProp) (ra : Int64)
     (t s : MachineData) (gen : BitVec 32) (ws : List (BitVec 64)) (c : BitVec 64) (m : TblImg) : SepProp :=
   ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
     ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion s.regs.rsp.toBitVec 8 ∗
     memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
     memRegion (s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 (dd - 32)) (dd - 32) ∗
     ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗
-      (V.cells s.regs.r14.toBitVec x.vi.1 ∗ tblCells s.regs.r14.toBitVec m) ∗
+      (V.cells s.regs.r14.toBitVec x.vi.1 ∗ tblCells0 s.regs.r14.toBitVec m) ∗
       Cells s.regs.r14.toBitVec t.regs.rsi.toBitVec x t.regs.rsi.toBitVec (BitVec.ofNat 64 x.vs.length) gen ws c) ∗
       R)
 
@@ -212,7 +223,7 @@ inductive CutF
   | entry | go | ima
   | miss1 (Y : BitVec 64)
   | imrun (τ : Pend)
-  | mmrun (τ : Pend) (g : BitVec 32) (ws : List (BitVec 64))
+  | mmrun (τ : Pend) (c : NumSt)
   | mmplain (τ : Pend)
   | kb | kba
   | kz5 (Y : BitVec 64) | kz6 (Y : BitVec 64)
@@ -228,49 +239,52 @@ inductive CutF
   | klobs (Y : BitVec 64)
   | klput (Y : BitVec 64) (i : Nat) (ws : List (BitVec 64))
   | base
-  | key
-  | run (g : BitVec 32) (ws : List (BitVec 64))
+  | run (c : NumSt)
   | plain
+  /-- the root may name more than the call's values, or its range is not known: the older walk -/
+  | gen
+  | genm (τ : Pend)
 
-def cutsF (V : Tables2) (G : TblImg) (dm dd : Nat) (lows : List (BitVec 32)) (x : Args (imT V G)) (R : SepProp) (ra : Int64)
+def cutsF (V : Tables2) (G : TblImg) (dm dd : Nat) (lows : Gh) (x : Args (imT0 V G)) (R : SepProp) (ra : Int64)
     (t : MachineData) : Cuts CutF where
   lab
-    | .entry => "inst_rev_range_m"
-    | .go => "inst_rev_range_m__go"
-    | .ima => "inst_rev_range_m__ima"
-    | .miss1 _ => "inst_rev_range_m__imobs"
-    | .imrun _ => "inst_rev_range_m__imrun"
-    | .mmrun _ _ _ => "inst_rev_range_m__mmrun"
-    | .mmplain _ => "inst_rev_range_m__mmplain"
-    | .kb => "inst_rev_range_m__kb"
-    | .kba => "inst_rev_range_m__kba"
-    | .kz5 _ => "inst_rev_range_m__kz5"
-    | .kz6 _ => "inst_rev_range_m__kz6"
-    | .kc _ => "inst_rev_range_m__kc"
-    | .kc4 _ => "inst_rev_range_m__kc4"
-    | .kc5 _ => "inst_rev_range_m__kc5"
-    | .kc6 _ => "inst_rev_range_m__kc6"
-    | .kbobs _ => "inst_rev_range_m__kbobs"
-    | .kzm4 _ _ => "inst_rev_range_m__kzm4"
-    | .kzm5 _ _ => "inst_rev_range_m__kzm5"
-    | .kzm6 _ _ => "inst_rev_range_m__kzm6"
-    | .kcobs _ _ => "inst_rev_range_m__kcobs"
-    | .kcm4 _ _ => "inst_rev_range_m__kcm4"
-    | .kcm5 _ _ => "inst_rev_range_m__kcm5"
-    | .kcm6 _ _ => "inst_rev_range_m__kcm6"
-    | .kl => "inst_rev_range_m__kl"
-    | .klcmp _ _ => "inst_rev_range_m__klcmp"
-    | .klobs _ => "inst_rev_range_m__klobs"
-    | .klput _ _ _ => "inst_rev_range_m__klput"
-    | .base => "inst_rev_range_m__base"
-    | .key => "inst_rev_range_m__key"
-    | .run _ _ => "inst_rev_range_m__run"
-    | .plain => "inst_rev_range_m__plain"
+    | .entry => "inst_rev_range_c"
+    | .go => "inst_rev_range_c__go"
+    | .ima => "inst_rev_range_c__ima"
+    | .miss1 _ => "inst_rev_range_c__imobs"
+    | .imrun _ => "inst_rev_range_c__imrun"
+    | .mmrun _ _ => "inst_rev_range_c__mmrun"
+    | .mmplain _ => "inst_rev_range_c__mmplain"
+    | .kb => "inst_rev_range_c__kb"
+    | .kba => "inst_rev_range_c__kba"
+    | .kz5 _ => "inst_rev_range_c__kz5"
+    | .kz6 _ => "inst_rev_range_c__kz6"
+    | .kc _ => "inst_rev_range_c__kc"
+    | .kc4 _ => "inst_rev_range_c__kc4"
+    | .kc5 _ => "inst_rev_range_c__kc5"
+    | .kc6 _ => "inst_rev_range_c__kc6"
+    | .kbobs _ => "inst_rev_range_c__kbobs"
+    | .kzm4 _ _ => "inst_rev_range_c__kzm4"
+    | .kzm5 _ _ => "inst_rev_range_c__kzm5"
+    | .kzm6 _ _ => "inst_rev_range_c__kzm6"
+    | .kcobs _ _ => "inst_rev_range_c__kcobs"
+    | .kcm4 _ _ => "inst_rev_range_c__kcm4"
+    | .kcm5 _ _ => "inst_rev_range_c__kcm5"
+    | .kcm6 _ _ => "inst_rev_range_c__kcm6"
+    | .kl => "inst_rev_range_c__kl"
+    | .klcmp _ _ => "inst_rev_range_c__klcmp"
+    | .klobs _ => "inst_rev_range_c__klobs"
+    | .klput _ _ _ => "inst_rev_range_c__klput"
+    | .base => "inst_rev_range_c__base"
+    | .run _ => "inst_rev_range_c__run"
+    | .plain => "inst_rev_range_c__plain"
+    | .gen => "inst_rev_range_c__gen"
+    | .genm _ => "inst_rev_range_c__genm"
   pre
-    | .entry => fun s => s = t ∧ FactsT (imT V G) dm dd lows x t
+    | .entry => fun s => s = t ∧ FactsN (imT0 V G) dm dd lows x t
     | .go => fun s => s.regs.rsp = t.regs.rsp ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧
         s.regs.rdx = t.regs.rdx ∧ s.regs.rcx = t.regs.rcx ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧
-        Kept t s ∧ FactsT (imT V G) dm dd lows x t ∧
+        Kept t s ∧ FactsN (imT0 V G) dm dd lows x t ∧
         lbrCut x.st t.regs.rdi.toBitVec.toNat t.regs.rcx.toBitVec.toNat = false ∧ t.regs.rcx.toBitVec.toNat < satLbr
     | .ima => fun s => Flat dm dd lows x t s ∧ x.vs.length ≤ 4 ∧
         KeyOK x t s.regs.r10.toBitVec s.regs.r11.toBitVec s.regs.rax.toBitVec
@@ -279,11 +293,9 @@ def cutsF (V : Tables2) (G : TblImg) (dm dd : Nat) (lows : List (BitVec 32)) (x 
         s.regs.r9.toBitVec = x.vi.2.base + Y
     | .imrun τ => fun s => Flat dm dd lows x t s ∧ x.vs.length ≤ 32 ∧ s.regs.r9.toBitVec = τ.P x.vi.2 ∧
         PendOK x t x.vi.2 τ
-    | .mmrun τ g ws => fun s => AtCallR t s ∧ FactsT (imT V G) dm dd lows x t ∧ Live x t ∧
-        t.regs.rcx.toBitVec.toNat < satLbr ∧ x.vs.length ≤ 32 ∧ ws.length = aWords ∧
-        TabFor lows x x.st g ws ∧ (g = nextGen x.gen ∧ 240 ≤ (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat) ∧ PendOK x t x.vi.2 τ
-    | .mmplain τ => fun s => AtCall t s ∧ FactsT (imT V G) dm dd lows x t ∧ Live x t ∧
-        t.regs.rcx.toBitVec.toNat < satLbr ∧ x.vs.length ≤ 32 ∧ (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat < 240 ∧ PendOK x t x.vi.2 τ
+    | .mmrun _ _ => fun _ => False
+    | .mmplain τ => fun s => AtCall t s ∧ FactsN (imT0 V G) dm dd lows x t ∧ (Live x t ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat + 4096) ∧
+        t.regs.rcx.toBitVec.toNat < satLbr ∧ x.vs.length ≤ 32 ∧ (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat < 240 ∧ PendOK x t x.vi.2 τ ∧ RootIn x t
     | .kb => fun s => FlatW dm dd lows x t s ∧ (x.vs.length = 0 ∨ 4 < x.vs.length) ∧
         s.regs.r8.toBitVec = s.regs.rdx.toBitVec - 1#64
     | .kba => fun s => Flat dm dd lows x t s ∧ TwoK x ∧ s.regs.r10.toBitVec = kv (kw2 x t) 0 ∧
@@ -334,21 +346,18 @@ def cutsF (V : Tables2) (G : TblImg) (dm dd : Nat) (lows : List (BitVec 32)) (x 
         s.regs.r9.toBitVec = t.regs.r14.toBitVec + 2490368#64 + Y ∧ s.regs.r11.toBitVec = negN i ∧
         1 ≤ i ∧ i ≤ longN x.vs.length ∧ Miss3 x t x.vi.2 Y i ws
     | .base => fun s => FlatW dm dd lows x t s
-    | .key => fun s => AtCall t s ∧ FactsT (imT V G) dm dd lows x t ∧ Live x t ∧ t.regs.rcx.toBitVec.toNat < satLbr ∧
-        s.regs.r8.toBitVec = BitVec.ofNat 64 (kF x.vs.length) ∧ 240 ≤ (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat
-    | .run g ws => fun s => AtCallR t s ∧ FactsT (imT V G) dm dd lows x t ∧ Live x t ∧
-        t.regs.rcx.toBitVec.toNat < satLbr ∧ ws.length = aWords ∧
-        TabFor lows x x.st g ws ∧ (g = nextGen x.gen ∧ 240 ≤ (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat)
-    | .plain => fun s => AtCall t s ∧ FactsT (imT V G) dm dd lows x t ∧ Live x t ∧ t.regs.rcx.toBitVec.toNat < satLbr ∧
-        (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat < 240
+    | .run _ => fun _ => False
+    | .plain => fun s => AtCall t s ∧ FactsN (imT0 V G) dm dd lows x t ∧ (Live x t ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat + 4096) ∧ t.regs.rcx.toBitVec.toNat < satLbr ∧
+        (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat < 240 ∧ RootIn x t
+    | .gen | .genm _ => fun _ => False
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗ ((rangeT (imT V G) dm dd lows).pre x t.noMem ∗ R))
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗ ((rangeN (imT0 V G) dm dd lows).pre x t.noMem ∗ R))
     | .go => fun s => SepProp.Satisfies (MemF dd x R ra t s x.vi.2)
     | .ima => fun s => SepProp.Satisfies (MemF dd x R ra t s x.vi.2)
     | .miss1 _ => fun s => SepProp.Satisfies (MemF dd x R ra t s x.vi.2)
     | .imrun τ => fun s => SepProp.Satisfies (MemF dd x R ra t s (τ.img x.vi.2))
-    | .mmrun τ g ws => fun s => SepProp.Satisfies (CallMemR dd x R ra t s g ws (kd48 x.vs.length t.regs.rcx.toBitVec.toNat) (τ.run x.vi.2))
+    | .mmrun _ _ => fun _ _ => False
     | .mmplain τ => fun s => SepProp.Satisfies (CallMemT dd x R ra t s x.gen x.ws x.c0 (τ.run x.vi.2))
     | .kb => fun s => SepProp.Satisfies (MemF dd x R ra t s x.vi.2)
     | .kba => fun s => SepProp.Satisfies (MemF dd x R ra t s x.vi.2)
@@ -371,9 +380,9 @@ def cutsF (V : Tables2) (G : TblImg) (dm dd : Nat) (lows : List (BitVec 32)) (x 
     | .klobs _ => fun s => SepProp.Satisfies (MemF dd x R ra t s x.vi.2)
     | .klput _ _ ws => fun s => SepProp.Satisfies (MemF dd x R ra t s { x.vi.2 with ws3 := ws })
     | .base => fun s => SepProp.Satisfies (MemF dd x R ra t s x.vi.2)
-    | .key => fun s => SepProp.Satisfies (CallMem dd x R ra t s x.gen x.ws x.c0)
-    | .run g ws => fun s => SepProp.Satisfies (CallMemR dd x R ra t s g ws (kd48 x.vs.length t.regs.rcx.toBitVec.toNat) x.vi.2)
+    | .run _ => fun _ _ => False
     | .plain => fun s => SepProp.Satisfies (CallMem dd x R ra t s x.gen x.ws x.c0)
+    | .gen | .genm _ => fun _ _ => False
   meas
     | .entry => fun _ => 140
     | .go => fun _ => 139
@@ -400,32 +409,94 @@ def cutsF (V : Tables2) (G : TblImg) (dm dd : Nat) (lows : List (BitVec 32)) (x 
     | .kcm6 _ _ => fun _ => 14
     | .kzm6 _ _ => fun _ => 13
     | .base => fun _ => 10
-    | .key => fun _ => 4
     | .imrun _ => fun _ => 5
-    | .mmrun _ _ _ => fun _ => 2
+    | .mmrun _ _ => fun _ => 2
     | .mmplain _ => fun _ => 2
-    | .run _ _ => fun _ => 1
+    | .run _ => fun _ => 1
     | .plain => fun _ => 1
+    | .gen => fun _ => 1
+    | .genm _ => fun _ => 2
+
+/-- **The same cuts with the opened walks**: the frame is the counter's cells with those of `lows` and the call's own `R`; at `mmrun` and `run` the counter holds the opened
+walk's state `c`; `gen` and `genm` touch the counter's word for the older table. -/
+def cutsN (V : Tables2) (G : TblImg) (dm dd : Nat) (lows : Gh) (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts CutF where
+  lab := (cutsF V G dm dd lows x (frameN lows x t R) ra t).lab
+  pre
+    | .mmrun τ c => fun s => AtCallR t s ∧ FactsN (imT0 V G) dm dd lows x t ∧ (Live x t ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat + 4096) ∧ t.regs.rcx.toBitVec.toNat < satLbr ∧ x.vs.length ≤ 32 ∧
+        240 ≤ (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat ∧ NumRun lows x c ∧ PendOK x t x.vi.2 τ ∧ RootIn x t
+    | .run c => fun s => AtCallR t s ∧ FactsN (imT0 V G) dm dd lows x t ∧ (Live x t ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat + 4096) ∧ t.regs.rcx.toBitVec.toNat < satLbr ∧
+        240 ≤ (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat ∧ NumRun lows x c ∧ RootIn x t
+    | .gen => fun s => (AtCall t s ∧ s.regs.rdx = t.regs.rdx) ∧ FactsN (imT0 V G) dm dd lows x t ∧ (Live x t ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat + 4096) ∧ t.regs.rcx.toBitVec.toNat < satLbr
+    | .genm τ => fun s => (AtCall t s ∧ s.regs.rdx = t.regs.rdx) ∧ FactsN (imT0 V G) dm dd lows x t ∧ (Live x t ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat + 4096) ∧ t.regs.rcx.toBitVec.toNat < satLbr ∧
+        x.vs.length ≤ 32 ∧ PendOK x t x.vi.2 τ
+    | i => (cutsF V G dm dd lows x (frameN lows x t R) ra t).pre i
+  mem
+    | .mmrun τ c => fun s => SepProp.Satisfies (CallMemR dd x (NumCells t.regs.r14.toBitVec c ∗ (lowCells t.regs.rsi.toBitVec lows.lows x.vs ∗ R)) ra t s
+        x.gen x.ws x.c0 (τ.run x.vi.2))
+    | .run c => fun s => SepProp.Satisfies (CallMemR dd x (NumCells t.regs.r14.toBitVec c ∗ (lowCells t.regs.rsi.toBitVec lows.lows x.vs ∗ R)) ra t s
+        x.gen x.ws x.c0 x.vi.2)
+    | .gen => fun s => SepProp.Satisfies (CallMem dd x (frameN lows x t R) ra t s x.gen x.ws x.c0)
+    | .genm τ => fun s => SepProp.Satisfies (CallMemT dd x (frameN lows x t R) ra t s x.gen x.ws x.c0 (τ.run x.vi.2))
+    | i => (cutsF V G dm dd lows x (frameN lows x t R) ra t).mem i
+  meas := (cutsF V G dm dd lows x (frameN lows x t R) ra t).meas
+
+/-- **A region that opens no walk** holds among the cuts with the opened walks, and with an end that its own gives. -/
+theorem region_lift {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} {x : Args (imT0 V G)} {R : SepProp} {ra : Int64} {t : MachineData}
+    {P Q : MachineState → Prop} {i : CutF} (hPQ : ∀ st, P st → Q st) (h : (cutsF V G dm dd lows x (frameN lows x t R) ra t).Region P i)
+    (hp : (cutsN V G dm dd lows x R ra t).pre i = (cutsF V G dm dd lows x (frameN lows x t R) ra t).pre i)
+    (hm : (cutsN V G dm dd lows x R ra t).mem i = (cutsF V G dm dd lows x (frameN lows x t R) ra t).mem i) :
+    (cutsN V G dm dd lows x R ra t).Region Q i := by
+  intro s hs m hms
+  rw [hp] at hs
+  rw [hm] at hms
+  refine (h s hs m hms).mono fun st hT => ?_
+  rcases hT with hT | ⟨j, hpc, hP, hlt⟩
+  · exact Or.inl (hPQ st hT)
+  · refine Or.inr ⟨j, hpc, ?_, hlt⟩
+    cases j with
+    | mmrun τ c => exact hP.1.elim
+    | run c => exact hP.1.elim
+    | gen => exact hP.1.elim
+    | genm τ => exact hP.1.elim
+    | _ => exact hP
+
+/-! ## The stack under the opening's call -/
+
+omit [XHost] in
+theorem sub16_16r (r : BitVec 64) : r - 16#64 - 16#64 = r - 32#64 := by bv_omega
+
+omit [XHost] in
+/-- The 16 bytes that `inst_rev_n_clear` uses below its return address. -/
+theorem region16r (r : BitVec 64) : memRegion (r - 32#64) 16 = (memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 8) := by
+  have h := memRegion_split (r - 32#64) 8 8 (by decide)
+  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by bv_omega] at h
+  exact h
+
+/-- The stack under a call made 8 bytes below the entry, for a callee that uses 16. -/
+theorem stk_call16 {dd : Nat} {t : MachineData} (h : StackOK dd t) (h32 : 32 ≤ dd) (hdd : dd < 2 ^ 64) (_h : 32 ≤ dd) :
+    StackAt 16 (t.regs.rsp.toBitVec - 8#64 - 8) := by
+  obtain ⟨hr, hw⟩ := h
+  exact ⟨hr.within (by bv_omega), hw.within (by bv_omega)⟩
 
 /-! ## The regions' statements -/
 
 /-- The region of a cut `c` of the table, for every call. -/
 def RegionStmt (c : CutF) : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData),
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) c
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData),
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) c
 
 /-- The region of a cut with a slot offset `Y`. -/
 def RegionStmtY (c : BitVec 64 → CutF) : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData) (Y : BitVec 64),
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) (c Y)
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData) (Y : BitVec 64),
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) (c Y)
 
 /-- The region of a cut with a slot offset `Y` and the second table's words `ws`. -/
 def RegionStmtYW (c : BitVec 64 → List (BitVec 64) → CutF) : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData) (Y : BitVec 64) (ws : List (BitVec 64)),
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) (c Y ws)
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData) (Y : BitVec 64) (ws : List (BitVec 64)),
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) (c Y ws)
 
 /-! ### Table 2 (k = 5 .. 12) -/
 
@@ -451,86 +522,106 @@ def r_kcm6_stmt : Prop := RegionStmtYW .kcm6
 def r_kl_stmt : Prop := RegionStmt .kl
 def r_klobs_stmt : Prop := RegionStmtY .klobs
 def r_klcmp_stmt : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData) (Y : BitVec 64) (i : Nat),
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) (.klcmp Y i)
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData) (Y : BitVec 64) (i : Nat),
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) (.klcmp Y i)
 def r_klput_stmt : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData) (Y : BitVec 64) (i : Nat) (ws : List (BitVec 64)),
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) (.klput Y i ws)
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData) (Y : BitVec 64) (i : Nat) (ws : List (BitVec 64)),
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) (.klput Y i ws)
 
 /-! ### Table 1, the shared continuation, the body without the memo, the entry -/
 
 def r_entry_stmt : Prop := RegionStmt .entry
 def r_ima_stmt : Prop := RegionStmt .ima
 def r_miss1_stmt : Prop := RegionStmtY .miss1
-/-- `base` (it calls nothing). -/
-def r_base_stmt : Prop := RegionStmt .base
-
-/-- `key` (it calls `walk_wrap` on the carry). -/
-def r_key_stmt : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)} (_cal : CalleesM V dm)
-    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData),
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) .key
+/-- `base` (it calls `inst_rev_n_clear` when the numbers are used up). -/
+def r_base_stmt : Prop :=
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh} (_hcl : clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear"))
+    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData),
+    (cutsN V G dm dd lows x R ra t).Region ((rangeWC (imT0 V G) dm dd lows.lows).Outcome dd (lows.args x) R ra t) .base
 
 /-- `go` (it calls nothing). -/
 def r_go_stmt : Prop := RegionStmt .go
 
-/-- `imrun` (it calls `walk_wrap` on the carry). -/
+/-- `imrun` (it calls `inst_rev_n_clear` when the numbers are used up). -/
 def r_imrun_stmt : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)} (_cal : CalleesM V dm)
-    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData) (τ : Pend),
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) (.imrun τ)
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh} (_hcl : clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear"))
+    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData) (τ : Pend),
+    (cutsN V G dm dd lows x R ra t).Region ((rangeWC (imT0 V G) dm dd lows.lows).Outcome dd (lows.args x) R ra t) (.imrun τ)
 
-/-- `mmrun` (it calls `inst_rev_go_m`). -/
+/-- `mmrun` (it calls `inst_rev_go_n`). -/
 def r_mmrun_stmt : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)}
-    (_hgo : (goMC V dm true (dd - 32)).Meets (dd - 32) (Kraken.Labels.label! "inst_rev_go_m"))
-    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData) (τ : Pend) (g : BitVec 32)
-    (ws : List (BitVec 64)),
-    (cutsF V G dm dd lows x (lowCells t.regs.rsi.toBitVec lows x.vs ∗ R) ra t).Region ((rangeTC (imT V G) dm dd lows).Outcome dd x R ra t) (.mmrun τ g ws)
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh}
+    (_hgo : (goNC V (ConLecheX86.F2.Prove.Walk.classRoom dm) (dd - 32)).Meets (dd - 32) (Kraken.Labels.label! "inst_rev_go_n"))
+    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData) (τ : Pend) (c : NumSt),
+    (cutsN V G dm dd lows x R ra t).Region ((rangeWC (imT0 V G) dm dd lows.lows).Outcome dd (lows.args x) R ra t) (.mmrun τ c)
 
 /-- `mmplain` (it calls `inst_rev_go_p`). -/
 def r_mmplain_stmt : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)}
-    (_hgo : (goMC V dm false (dd - 16)).Meets (dd - 16) (Kraken.Labels.label! "inst_rev_go_p"))
-    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData) (τ : Pend),
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) (.mmplain τ)
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh}
+    (_hgo : (ConLecheX86.F2.Prove.Walk.GoP.goPC V dm (dd - 16)).Meets (dd - 16) (Kraken.Labels.label! "inst_rev_go_p"))
+    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData) (τ : Pend),
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) (.mmplain τ)
 
-/-- `run` (it calls `inst_rev_go_m`). -/
+/-- `run` (it calls `inst_rev_go_n`). -/
 def r_run_stmt : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)}
-    (_hgo : (goMC V dm true (dd - 32)).Meets (dd - 32) (Kraken.Labels.label! "inst_rev_go_m"))
-    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData) (g : BitVec 32) (ws : List (BitVec 64)),
-    (cutsF V G dm dd lows x (lowCells t.regs.rsi.toBitVec lows x.vs ∗ R) ra t).Region ((rangeTC (imT V G) dm dd lows).Outcome dd x R ra t) (.run g ws)
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh}
+    (_hgo : (goNC V (ConLecheX86.F2.Prove.Walk.classRoom dm) (dd - 32)).Meets (dd - 32) (Kraken.Labels.label! "inst_rev_go_n"))
+    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData) (c : NumSt),
+    (cutsN V G dm dd lows x R ra t).Region ((rangeWC (imT0 V G) dm dd lows.lows).Outcome dd (lows.args x) R ra t) (.run c)
 
 /-- `plain` (it calls `inst_rev_go_p`). -/
 def r_plain_stmt : Prop :=
-  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : List (BitVec 32)}
-    (_hgo : (goMC V dm false (dd - 16)).Meets (dd - 16) (Kraken.Labels.label! "inst_rev_go_p"))
-    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k)
-    (x : Args (imT V G)) (R : SepProp) (ra : Int64) (t : MachineData),
-    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) .plain
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh}
+    (_hgo : (ConLecheX86.F2.Prove.Walk.GoP.goPC V dm (dd - 16)).Meets (dd - 16) (Kraken.Labels.label! "inst_rev_go_p"))
+    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData),
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) .plain
 
-/-- **The final statement with the walk table**: `inst_rev_range_m` meets `rangeTC` at the view `imT V G`, whatever values the opened generation's slots are shared with. -/
-def rangeMF3_meets_tab_stmt : Prop :=
-  ∀ {k : Nat} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k) {V : Tables2} {G : TblImg} {dm : Nat}
-    (_cal : CalleesM V dm)
-    (_hgo : ∀ dd', (goMC V dm true dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_m") ∧
-      (goMC V dm false dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_p"))
-    (dd : Nat) (lows : List (BitVec 32)), (rangeTC (imT V G) dm dd lows).Meets dd (Kraken.Labels.label! "inst_rev_range_m")
+/-- `gen`, `genm τ`: the older walk behind `inst_rev_n_old`. -/
+def r_gen_stmt : Prop :=
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh}
+    (_hold : Pin.MeetsPin ConLecheX86.F2.Prove.Walk.Wn.oldW 16 (Kraken.Labels.label! "inst_rev_n_old"))
+    (_hgo : (goMC V dm true (dd - 32)).Meets (dd - 32) (Kraken.Labels.label! "inst_rev_go_m"))
+    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData),
+    (cutsN V G dm dd lows x R ra t).Region ((rangeWC (imT0 V G) dm dd lows.lows).Outcome dd (lows.args x) R ra t) .gen
 
+def r_genm_stmt : Prop :=
+  ∀ {V : Tables2} {G : TblImg} {dm dd k : Nat} {lows : Gh}
+    (_hold : Pin.MeetsPin ConLecheX86.F2.Prove.Walk.Wn.oldW 16 (Kraken.Labels.label! "inst_rev_n_old"))
+    (_hgo : (goMC V dm true (dd - 32)).Meets (dd - 32) (Kraken.Labels.label! "inst_rev_go_m"))
+    (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k)
+    (x : Args (imT0 V G)) (R : SepProp) (ra : Int64) (t : MachineData) (τ : Pend),
+    (cutsN V G dm dd lows x R ra t).Region ((rangeWC (imT0 V G) dm dd lows.lows).Outcome dd (lows.args x) R ra t) (.genm τ)
+
+/-- **The final statement with the counter**: `inst_rev_range_c` meets `Wn.rangeSC` at the view `imT0 V G` (the memo tables, the counter's cells beside), whatever values
+the opened number's slots are shared with, when the walks and `inst_rev_n_clear` meet theirs. -/
+def rangeMF3_meets_num_stmt : Prop :=
+  ∀ {k : Nat} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k) {V : Tables2} {G : TblImg} {dm : Nat}
+    (_hcl : clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear"))
+    (_hgn : ∀ dd', (goNC V (ConLecheX86.F2.Prove.Walk.classRoom dm) dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_n"))
+    (_hgp : ∀ dd', (ConLecheX86.F2.Prove.Walk.GoP.goPC V dm dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_p"))
+    (_hold : Pin.MeetsPin ConLecheX86.F2.Prove.Walk.Wn.oldW 16 (Kraken.Labels.label! "inst_rev_n_old"))
+    (_hgm : ∀ dd', (goMC V dm true dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_m"))
+    (dd : Nat) (lows : List (BitVec 32)), (ConLecheX86.F2.Prove.Walk.Wn.rangeSC (imT0 V G) dm dd lows).Meets dd (Kraken.Labels.label! "inst_rev_range_c")
+
+/-- **The final statement**: `inst_rev_range_c` meets `Wn.rangeShC`, the base's contract with the clause of the shut values, at the view `imT V G`, for every place
+`G` of the tables, every reservation `dd`, on every host that holds its code at `k`. -/
 def rangeMF3_meets_code_stmt : Prop :=
-  ∀ {k : Nat} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_m k) {V : Tables2} {G : TblImg} {dm : Nat}
-    (_cal : CalleesM V dm)
-    (_hgo : ∀ dd', (goMC V dm true dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_m") ∧
-      (goMC V dm false dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_p"))
-    (dd : Nat), (rangeC (imT V G) dm dd).Meets dd (Kraken.Labels.label! "inst_rev_range_m")
+  ∀ {k : Nat} (_hk : XInfixAt RangeCodeF3.code_inst_rev_range_c k) {V : Tables2} {G : TblImg} {dm : Nat}
+    (_hcl : clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear"))
+    (_hgn : ∀ dd', (goNC V (ConLecheX86.F2.Prove.Walk.classRoom dm) dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_n"))
+    (_hgp : ∀ dd', (ConLecheX86.F2.Prove.Walk.GoP.goPC V dm dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_p"))
+    (_hold : Pin.MeetsPin ConLecheX86.F2.Prove.Walk.Wn.oldW 16 (Kraken.Labels.label! "inst_rev_n_old"))
+    (_hgm : ∀ dd', (goMC V dm true dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_m"))
+    (dd : Nat), (ConLecheX86.F2.Prove.Walk.Wn.rangeShC (imT V G) dm dd).Meets dd (Kraken.Labels.label! "inst_rev_range_c")
 
 /-! ## The tables' helper statements -/
 
@@ -544,8 +635,8 @@ def hit2_stmt : Prop :=
     instRevRangeWF2 memoNever st e vs.toArray 0 vs.length d = some ((m.ws2.getD (Y.toNat / 8 + 4) 0).toNat, st)
 
 def pend_post_stmt : Prop :=
-  ∀ {V : Tables2} {G : TblImg} (x : Args (imT V G)) (t : MachineData) (τ : Pend),
-    (imT V G).ok x.st x.img x.vi → x.st.WF → ArgsDec x.st x.args x.As →
+  ∀ {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData) (τ : Pend),
+    (imT0 V G).ok x.st x.img x.vi → x.st.WF → ArgsDec x.st x.args x.As →
     x.st.decodeE t.regs.rdi.toBitVec.toNat = some x.E → t.regs.rdi.toBitVec.toNat < 2 ^ 32 →
     t.regs.rcx.toBitVec.toNat < satLbr → TblAcc t.regs.r14.toBitVec x.vi.2 → PendOK x t x.vi.2 τ →
     ∀ (w : BitVec 64) (st' : Store),

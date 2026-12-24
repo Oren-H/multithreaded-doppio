@@ -30,7 +30,7 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
   xenter hk
   obtain ⟨hkr, ⟨hy, hki⟩, hge⟩ := hpre
   obtain ⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hr8, hacc, hrs⟩ := id hkr
-  obtain ⟨⟨hS, hB, hA, hL, hP⟩, hG⟩ := id hacc
+  obtain ⟨⟨hS, hB, hA, hL, hP0⟩, hG⟩ := id hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   simp only [StoreCells2, GenCells]
   rw [← h14, ← h15]
@@ -75,6 +75,10 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
     have hroom' : placeU x.st.top x.node + 8 ≤ x.st.cap := by
       show x.st.top + x.st.top % 2 + 8 ≤ x.st.cap
       have := hok.top; have := hok.limit; omega
+    have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
+      first
+        | exact hP0.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hcap
+        | (rw [h15]; exact hP0.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hcap)
     xrun hk
     rw [hplace]
     xcut (.node x.g)
@@ -97,7 +101,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   xenter hk
   obtain ⟨hkr, hr10, hr9, hbase, hlg, hroom8, hfin⟩ := hpre
   obtain ⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hr8, hacc, hrs⟩ := id hkr
-  obtain ⟨⟨hS, hB, hA, hL, hP⟩, hG⟩ := id hacc
+  obtain ⟨⟨hS, hB, hA, hL, hP0⟩, hG⟩ := id hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   simp only [StoreCells2, GenCells, Args.img1]
   rw [← h14, ← h15]
@@ -114,12 +118,15 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   have hset : ∀ {i : Nat}, i < x.img.top → (x.img.us.set x.img.top 0#32).getD i 0#32 = x.img.us.getD i 0#32 :=
     fun hi => getD_set_ne2 (by omega)
   have hLs : (x.img.us.set x.img.top 0#32).length = x.img.us.length := List.length_set ..
-  have hB' : WrOK s.regs.r15.toBitVec (4 * (x.img.us.set x.img.top 0#32).length) := by rw [hLs]; exact hB
+  have hB' : RdOK s.regs.r15.toBitVec (4 * (x.img.us.set x.img.top 0#32).length) := by rw [hLs]; exact hB
   have hdi' : s.regs.rdi.toBitVec.toNat < (x.img.us.set x.img.top 0#32).length := by rw [hLs]; omega
   have hsi' : s.regs.rsi.toBitVec.toNat < (x.img.us.set x.img.top 0#32).length := by rw [hLs]; omega
   have hdx' : s.regs.rdx.toBitVec.toNat < (x.img.us.set x.img.top 0#32).length := by rw [hLs]; omega
   have hP9 : s.regs.r9.toBitVec.toNat = x.img.top + x.img.top % 2 := by rw [hr9, BitVec.toNat_ofNat]; omega
   have hP8 : s.regs.r9.toBitVec.toNat + 8 ≤ (x.img.us.set x.img.top 0#32).length := by rw [hLs, hP9]; exact hroom8
+  have hTP : WrOK (s.regs.r15.toBitVec + s.regs.r9.toBitVec * 4#64) (4 * (x.img.us.length - (x.img.top + x.img.top % 2))) := by
+    have h := hP0.2.unit (i := s.regs.r9.toBitVec) (g := x.img.top + x.img.top % 2) hP9 (Nat.le_trans hok.floor (Nat.le_add_right _ _)) (by omega) hcap
+    first | exact h | (rw [h15]; exact h)
   xrun hk
   xend
   have hpl : placeU x.img.top x.node = x.img.top + x.img.top % 2 := rfl
@@ -130,7 +137,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
     have := hash32_lt x.node; omega
   rw [hdi, hsi, hdx, hset hyt, hset hvt, hset hbt, hr10, e10] at hv
-  obtain ⟨kc, hkc, ekc⟩ := hcLet_toNat (x.img.us.getD x.ty 0#32) (x.img.us.getD x.v 0#32) (x.img.us.getD x.b 0#32)
+  obtain ⟨kc, hkc, ekc, hcl⟩ := hcLet_cls x.img.us x.ty x.v x.b
   have hwOK : HdrOK v x.node (hdrOf x.st x.node) (x.st.resOf x.node) := by
     rw [← hv]
     have H := hdrLet_ok hok.arena hdt hdv hdb ekc hkc
@@ -139,7 +146,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     exact HdrOK.or_high L H _ (hash32_lt _)
   have hfvrOK : FvrW v x.img.us x.node := by
     rw [← hv]
-    have F := hdrLet_fvr x.img.us x.ty x.v x.b ekc hkc
+    have F := hdrLet_fvr x.img.us x.ty x.v x.b ekc hkc hcl
     have L := hdrLet_lt (hdrAt x.img.us x.ty) (hdrAt x.img.us x.v) (hdrAt x.img.us x.b) ekc hkc
     simp only [hdrAt, hdrLet_units] at F L
     exact FvrW.or_high L F _ (hash32_lt _)

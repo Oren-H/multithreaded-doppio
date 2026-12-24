@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F11.RappC
 import ConLecheX86.F2.Prove.F11.RappsCode
-import ConLecheX86.F2.Prove.Walk.Wrap
 import X86WP.Loop.Tactic
 import X86WP.Mech.Conseq
 

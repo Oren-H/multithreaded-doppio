@@ -8,7 +8,6 @@ import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Model2.Flush2
 import ConLecheX86.F2.Model2.Memo2
 import ConLecheX86.F2.Model2.MemoLaws2
@@ -132,12 +131,11 @@ import ConLecheX86.F2.Store.TiledS2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86.F2.Flush.Below.InternHit2
 import ConLecheX86.F2.Flush.Below.Intern2Flags
 import ConLecheX86.F2.Roots.CensusHand
 import ConLecheX86.F2.Prove.F11.EnvKeepRead
-import ConLecheX86.Prove.F11.BelowKeep.Base
 import ConLecheX86.F2.Flush.Below.Intern2Below
+import ConLecheX86.F2.Flush.Below.OpenKeep2
 import ConLecheX86.F2.Flush.Below.NatPinsMkSext2
 import ConLecheX86.F2.Flush.Below.IndRouteMk
 import ConLecheX86.F2.Flush.Below.LevelsMk
@@ -149,14 +147,8 @@ import ConLecheX86.F2.Flush.Below.PrefixBindersMk
 import ConLecheX86.F2.Flush.Below.SharedMk
 import ConLecheX86.F2.Flush.Below.BlockNestCtxMk
 import ConLecheX86.F2.Flush.Below.ClassRulesMk
-import ConLecheX86.F2.Flush.Below.DefeqMk
 import ConLecheX86.F2.Flush.Below.KnotKeepDefeqMk
-import ConLecheX86.F2.Flush.Below.M3aMk
-import ConLecheX86.F2.Flush.Below.M3cMk
 import ConLecheX86.F2.Prove.F11.KeepF11Mk
-import ConLecheX86.F2.Flush.Below.KeepU5
-import ConLecheX86.F2.Flush.Below.KeepU5Defeq
-import ConLecheX86.F2.Flush.Below.KeepU5Knot
 import ConLecheX86.F2.Compose.Values.KeepsU5
 import ConLecheX86.F2.Copies.BelowKeepH2
 import ConLecheX86.F2.Prove.F9.DeclStepNamesMk

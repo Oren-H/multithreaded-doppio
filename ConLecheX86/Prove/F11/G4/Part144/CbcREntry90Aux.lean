@@ -2,7 +2,6 @@ import ConLecheX86.Prove.F11.G4.P4BlockSpec
 import ConLecheX86.Prove.F11.G4.Calls
 import ConLecheX86.Prove.F11.StreamClosed
 import ConLecheX86.Prove.F11.G4.Part144.CbcModel
-import ConLecheX86Text.F11Gen1
 import ConLecheX86.Prove.F11.G4T.MajorNfs
 import ConLecheX86.Prove.F11.G4.Part144.CbcEntryModel
 
@@ -18,8 +17,7 @@ namespace ConLecheX86.Prove.F11.G4.Part144.Cbc.Part90
 
 open ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.G4.P4
-open ConLecheX86.Prove.F11.G4T.MajorNfs (roomOK_alloc wpS_sat_ex wpS_sat_pure end_any' callEntry_r14'
-  callEntry_r15' callEntry_rdi callEntry_rdi')
+open ConLecheX86.Prove.F11.G4T.MajorNfs (roomOK_alloc wpS_sat_ex wpS_sat_pure end_any' callEntry_r14' callEntry_rdi callEntry_rdi')
 
 /-- One word peeled from the top of the stack area. -/
 theorem peel8 {lo x : BitVec 64} (h : lo.toNat + 8 ≤ x.toNat) :

@@ -10,7 +10,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link ConLe
 
 namespace ConLecheX86.F2.Prove.F10.BiInit
 open ConLecheX86.Prove.F10.BiInit (dec_op dec_dst dec_a dec_b dec_dst_lt reg_cons stack_join z32')
-open ConLecheX86.Prove.F10.BiInit (Arm Arm.lab Arm.op StackCells rg stepsA nstepsA strlenA strsA HRel HCells RoCells boolW)
+open ConLecheX86.Prove.F10.BiInit (Arm Arm.op StackCells rg stepsA nstepsA strlenA strsA HRel HCells RoCells boolW)
 
 variable [XHost]
 

@@ -157,7 +157,7 @@ theorem coreStart_safe {P : WmP} {σ : RState} {x : CoA} {A : Area} (hwf : σ.st
     exact hG
   subst hP
   refine { wf := ?_, a := ?_, sb := Nat.sub_le _ _, e := by show Area.off Area.nSlots < _; decide, c := Nat.le_refl _, u := Nat.zero_le _, want := fun _ => hw,
-           fr := .none (Nat.le_refl _), at' := ?_ }
+           fr := .none (Nat.le_refl _), run0 := fun h => absurd rfl h, at' := ?_ }
   · have hf := fillDown_wf hA Area.nSlots ((x.args.take x.i).reverse ++ (x.args.drop x.i).reverse)
     exact ⟨hf.hp, hf.rc, Nat.le_refl _, by show Area.recLo ≤ _; decide, by show Area.recLo % 16 = 0; decide⟩
   · show Area.nSlots - x.args.length ≤ Area.nSlots - x.i

@@ -289,44 +289,6 @@ section Live
 
 variable [XHost]
 
-/-- **The recursors' common data is live** in any store the read's store grew into: from the BLOCK records'
-own liveness (`RbLive.cv`'s statement) and the model tie. -/
-theorem recs_cvLiveN {st st' : Store} {nPd : Nat} {block : List CInfoH} {s s' : σ} {p : BlockShape}
-    (h : readBlock nPd block s = .ok (.ok p, s'))
-    (hlive : ∀ c ∈ block, G2.CVLiveN st c.cv) (hx : st.Ext st') :
-    ∀ rc ∈ p.recs, G2.CVLiveN st' rc.cvR := by
-  intro rc hrc
-  obtain ⟨c, hc, hccv⟩ := readBlock_recs_cv h rc hrc
-  exact cvLiveN_ext hx (hccv ▸ hlive c hc)
-
-theorem hcv_of_rbLive {st st' : Store} {x : RbA} {s s' : σ} {p : BlockShape}
-    (hrb : RbLive st x) (h : readBlock x.nPd x.block s = .ok (.ok p, s')) (hx : st.Ext st') :
-    ∀ rc ∈ p.recs, G2.CVLiveN st' rc.cvR :=
-  recs_cvLiveN h hrb.cv hx
-
-/-- **`RhsLive` survives the store's growth**: a right-hand side that decodes decodes in an extension. -/
-theorem rhsLive_ext {st st' : Store} {c : CInfoH} (hx : st.Ext st') (h : RhsLive st c) : RhsLive st' c := by
-  intro cv mI rP isK rules hc rl hrl
-  exact ConLecheX86.Prove.F7.isSome_decodeE_of_ext hx (h cv mI rP isK rules hc rl hrl)
-
-/-- **`CInfoLive` survives the store's growth**, for every kind it admits. -/
-theorem cInfoLive_ext {st st' : Store} {c : CInfoH} (hx : st.Ext st') (h : G2.CInfoLive st c) :
-    G2.CInfoLive st' c := by
-  cases c with
-  | indInfo cv caps =>
-    exact ⟨cvLiveN_ext hx h.1, fun n hn => Leaf.LiveNm.ext hx (h.2.1 n hn),
-      fun n hn => Leaf.LiveNm.ext hx (h.2.2 n hn)⟩
-  | ctorInfo cv nP nF T => exact ⟨cvLiveN_ext hx h.1, Leaf.LiveNm.ext hx h.2⟩
-  | recInfo cv mI rP isK rules => exact cvLiveN_ext hx h
-  | axiomInfo v => exact absurd h (by simp [G2.CInfoLive])
-  | defnInfo v val hint => exact absurd h (by simp [G2.CInfoLive])
-  | thmInfo v => exact absurd h (by simp [G2.CInfoLive])
-
-theorem blockLive_ext {st st' : Store} {cs : List CInfoH} (hx : st.Ext st')
-    (hci : ∀ c ∈ cs, G2.CInfoLive st c) (hrhs : ∀ c ∈ cs, RhsLive st c) :
-    (∀ c ∈ cs, G2.CInfoLive st' c) ∧ ∀ c ∈ cs, RhsLive st' c :=
-  ⟨fun c hc => cInfoLive_ext hx (hci c hc), fun c hc => rhsLive_ext hx (hrhs c hc)⟩
-
 end Live
 
 end PartRecs

@@ -2,9 +2,6 @@ import ConLecheX86.Hand.Prove.F0.CellsLayout
 import ConLecheX86.Compose.FrPost.Cells
 import ConLecheX86.Prove.View.InitEnvOK
 import ConLecheX86.Prove.View.EntryInit
-import ConLecheX86.Compose.FrPost.Frame
-import ConLecheX86.Prove.View.EntryCells
-import ConLecheX86.Prove.F9.IfaceWhole
 import ConLecheX86.Compose.Outer
 import ConLecheX86.Compose.OuterFront
 import ConLecheX86.Prove.F10.FrMainC
@@ -17,7 +14,7 @@ open Kraken.X64
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model.Layout
 open ConLecheX86.Model.Pins
-open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at' lgX lgPair lgSide)
+open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')
 open ConLecheX86.Prove.F9.IfaceWhole (St DG VW VRW RestW topW EnvCellsR PureW)
 
 namespace ConLecheX86.Compose.FrPost

@@ -1,4 +1,3 @@
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.NestN.NctxForms
 import ConLecheX86.F2.Prove.F11.NestN.NctxLemmas
 import ConLecheX86.Prove.F11.NestN.PosOuts
@@ -637,7 +636,5 @@ theorem r_ctor {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     · show s.regs.rax.toBitVec.toNat = flatCode g.outs
       rw [hzero, hfc]
       rfl
-
-theorem code_eq_text_f2 : code = ConLecheX86.Text.F2.fn.ib_check_positivity := by rfl
 
 end ConLecheX86.F2.Prove.F11.NestN.Nctx

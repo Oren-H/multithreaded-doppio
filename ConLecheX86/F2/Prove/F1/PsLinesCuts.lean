@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PsLinesCuts
 import ConLecheX86.F2.Prove.F1.PsLinesBytes
 import ConLecheX86.F2.Prove.F1.PsView
@@ -8,7 +7,6 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F1.PsLinesPredict
 import ConLecheX86.Hand.Prove.F1.PsLinesPred2
@@ -31,6 +29,8 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
 variable {V : Tables2} {W : RestView}
 
+/-! ## The code: the blocks of the version's text -/
+
 /-! ## The cursor view -/
 
 /-! ## The cut table -/
@@ -51,18 +51,5 @@ def LoopRegs (room : Room) (dc : Nat) (x : LsArgs V W) (t : MachineData) (k : Na
   ConLecheX86.Prove.F1.PsView.LinesAt x.ls x.L ∧ RdOK x.base x.L.length ∧ RdOK PfNat.nilAddr 16 ∧
   StackAt (dc + 64) t.regs.rsp.toBitVec ∧ dc + 72 < 2 ^ 64 ∧
   ConLecheX86.Hand.Prove.F1.PsLinesPred627.Pred s.regs.r12.toBitVec s.regs.r13.toBitVec
-
-/-- The memory at every cut of the loop, relative to the cut's `rsp` `r`: the return cell, the four saved words,
-the 24 bytes of locals with the second prediction (`P2Cells`), the call's return slot and the callee's grant `dc`, the
-lend of the lines, the 16 nil bytes, the parse state's cells (image `q`), the caller's frame `R`. -/
-def LoopMem (dc : Nat) (x : LsArgs V W) (R : SepProp) (ra : Int64) (t : MachineData) (q : PImg V W)
-    (r : BitVec 64) : SepProp :=
-  ((r + 56#64) ↦₆₄ ra.toBitVec) ∗ ((r + 48#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
-  ((r + 40#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((r + 32#64) ↦₆₄ t.regs.r12.toBitVec) ∗
-  ((r + 24#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ConLecheX86.Hand.Prove.F1.PsLinesPred2.P2Cells r ∗
-  memRegion (r - 8#64) 8 ∗
-  memRegion (r - 8#64 - BitVec.ofNat 64 dc) dc ∗
-  (((x.base ↦ᵣ x.L) ∗ (PfNat.nilAddr ↦ᵣ ConLecheX86.Prove.F1.PsView.nilBytes) ∗ W.ro ∗
-    PCells V W t.regs.r15.toBitVec t.regs.r14.toBitVec q) ∗ R)
 
 end ConLecheX86.F2.Prove.F1.PsLines

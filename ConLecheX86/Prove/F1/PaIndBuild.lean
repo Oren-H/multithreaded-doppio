@@ -11,7 +11,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.Exit
-open ConLecheX86.Prove.F1 (end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
+open ConLecheX86.Prove.F1 (Bnd Look lpCv lpTy lpCt lpRc end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
   OptBoolAt flagsMask)
 
 namespace ConLecheX86.Prove.F1.PaIndBuild
@@ -24,7 +24,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     (cuts x R ra t).Region (buildC.Outcome 48 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hdi, hal, hin, hacc, hstk⟩ := hpre
-  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW⟩ := hacc
+  obtain ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW, hNA⟩ := hacc
   have hlrl := hin.lrl
   have hw3 := hin.w3
   have hw5 := hin.w5
@@ -43,7 +43,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     obtain ⟨c1, c2, c3⟩ := counts64 hin
     simp only [BitVec.toNat_ofNat, Nat.mod_eq_of_lt c1, Nat.mod_eq_of_lt c2, Nat.mod_eq_of_lt c3] at a1 a2 a3
     have hacc' : buildC.acc x t.noMem := by
-      simp only [buildC, MachineData.noMem]; rw [← h14, ← hdi]; exact ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW⟩
+      simp only [buildC, MachineData.noMem]; rw [← h14, ← hdi]; exact ⟨hDA, hNM, hLR, hOW, hIW, hLW, hUW, hNA⟩
     xcut (.sum 0)
     · refine ⟨⟨by simp only [hsp], hdi, h14, h15, hdf, hkept, hsp ▸ hal, hsp ▸ hstk, hin, hacc', a1, a2, a3⟩,
         Nat.zero_le _, by simp [rulesBefore], ?_, ?_, fun _ h => absurd h (Nat.not_lt_zero _)⟩
@@ -74,12 +74,5 @@ theorem pa_ind_build_meets_code {k : Nat} (hk : XInfixAt code k)
       | .push ws tp => r_push hk hpush x R ra t ws tp)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, hal, hargs, hacc,
       hstk⟩ hmem
-
-/-- **`pa_ind_build`, the pinned text.** The code the reader reads from the pinned text of `pa_ind_build`, placed anywhere in any host program, meets `buildC`, given `pa_lps` and `pa_push`. -/
-theorem pa_ind_build_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Pa1.fn.pa_ind_build k)
-    (hlps : PaLps.lpsC.Meets 0 (Kraken.Labels.label! "pa_lps"))
-    (hpush : PaPush.pushC.Meets 0 (Kraken.Labels.label! "pa_push")) :
-    buildC.Meets 48 (Kraken.Labels.label! "pa_ind_build") :=
-  pa_ind_build_meets_code (code_eq_text ▸ hk) hlps hpush
 
 end ConLecheX86.Prove.F1.PaIndBuild

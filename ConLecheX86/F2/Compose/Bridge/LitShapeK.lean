@@ -1,11 +1,9 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Compose.Bridge.LitShapeK
 import ConLecheX86.Compose.Bridge.RefineRes
 import ConLecheX86.Prove.F11.G4.LsDecNs
 import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.M4a.PinnedLink
 import ConLecheX86.F2.Compose.Bridge.PinViewWhole
-import ConLecheX86.F2.Prove.F9.PinsB.LitShapeROClosed
 import ConLecheX86.F2.Prove.F11.G4.Calls
 import ConLecheX86.F2.Prove.F11.G4.LitShapeChain
 import ConLecheX86.F2.Prove.F1.ApplyLN
@@ -13,6 +11,11 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F9.PinRO.Eql2
+import ConLecheX86.F2.Prove.F9.PinRO.Eqll2
+import ConLecheX86.F2.Prove.F9.PinRO.EqeEntry2
+import ConLecheX86.F2.Prove.F9.PinRO.EqeTwo2
+import ConLecheX86.F2.Prove.F9.PinsB.LitShape
 
 open Kraken.X64
 

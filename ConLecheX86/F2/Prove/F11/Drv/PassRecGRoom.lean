@@ -15,7 +15,6 @@ import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeForms
 import ConLecheX86.F2.Prove.F11.DgenSpec
 import ConLecheX86.F2.Prove.F11.Drv.BlockFlagsSpec
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.G0.Contracts
@@ -80,9 +79,6 @@ theorem proom_words64_memRegion : ∀ (ws : List (BitVec 64)) (a : BitVec 64), 8
 
 variable [XHost]
 
-/-- **The PASS record is one span of room bytes, with junk**: its two room spans and the seven words at `pp`
-between them are together `RoomBytes r1 (r2 - r1)`; the frozen read-only chunks, which may lie anywhere, go to
-`anyHeap` (`r_done_tail` drops it at the WP level). -/
 theorem PassRecG.room {FA : FlagsView} {Ex : ConLecheX86.Prove.Env.EnvImg} {st : Store} (R : RO) (b : Blk)
     (block : List CInfoH) (pp : BitVec 64) (q : BlockPass) (r1 r2 : BitVec 64) :
     PassRecG FA Ex st R b block pp q r1 r2 ⊢ RoomBytes r1 (r2.toNat - r1.toNat) ∗ anyHeap := by

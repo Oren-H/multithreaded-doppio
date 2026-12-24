@@ -1,7 +1,7 @@
-import ConLecheX86Text.F2
 import Kraken.X64.Parser
 import ConLecheX86.Prove.F11.Iota.ParamsOkCode
 import ConLecheX86.F2.Gen.OpenIf
+import AsmRead
 
 open Kraken.X64
 

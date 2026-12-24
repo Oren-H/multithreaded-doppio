@@ -25,7 +25,7 @@ set_option maxHeartbeats 16000000 in
 /-- **The region at `defeq_lazy__pz2i_l`**: the walk of the second side, an application, the first side an application that is
 its own answer. When `whnf_core`'s frame-less exit applies, the two different application nodes go on through
 `defeq_lazy__q2h` to `defeq_lazy__q2c` with `quick_defeq`'s answer `none` from its model; else to `defeq_lazy__pz2_c`. -/
-theorem r_pz2i {k : Nat} (hk : XInfixAt code k) (n : Nat)
+theorem r_pz2i {k : Nat} (hk : XInfixAt code k) (n : Nat) (hn1 : 1 ≤ n)
     (W : KView) (hV : V = ConLecheX86.F2.Prove.F7.KView.withEnv W) (hKC : WcSlot K)
     (x : KArgs V HHD) (hab : x.a.a ≠ x.a.b) (R : SepProp) (ra : Int64) (t : MachineData) (σ : RState) (xi : KImg V) (φ : Nat)
     (bw : BitVec 32) (dw : BitVec 64) :
@@ -44,8 +44,8 @@ theorem r_pz2i {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep.1.wf
   have hacc' := hacc.of_geom hG
   have hok := hrep.1
-  have hB : WrOK s.regs.r15.toBitVec (4 * xi.img.us.length) := by rw [h15]; exact hacc'.1.2.1
-  have hB1 : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := RdOK.of_wr hB
+  have hB : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := by rw [h15]; exact hacc'.1.2.1
+  have hB1 : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := hB
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc'.1.1
   have hS1 : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hSw
   have hE1 : RdOK xi.env.eb (8 * xi.env.ews.length) := RdOK.of_wr hacc'.2.2.1.1
@@ -56,7 +56,7 @@ theorem r_pz2i {k : Nat} (hk : XInfixAt code k) (n : Nat)
   simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
   rw [← h15, ← h14]
   refine walk_at_to (at_b_pz2i_l hk) (at_b_pz2i_l_t hk) (end_b_pz2i_l_t k) ⟨σ.store, xi.img, x.a.b⟩ _ hdx0 hib hok
-    (RdOK.within_wr hB (by simp)) (by xent) ?_
+    (RdOK.within hB (by simp)) (by xent) ?_
   ·
     intro s' f0 a0 hh hvc hfh hlh hdxh
     try dsimp only at hvc hfh hlh
@@ -65,7 +65,7 @@ theorem r_pz2i {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hdx : s'.regs.rdx.toBitVec.toNat = hh := hdxh
     have hb0 : s'.regs.rdx.toBitVec.toNat < xi.img.us.length := by omega
     have hb2 : s'.regs.rdx.toBitVec.toNat + 2 < xi.img.us.length := by omega
-    xrun hk
+    xstep 3
     all_goals try
       xcut (.pz2c σ xi φ x.a.a bw dw)
       · exact ⟨hin0, hM, hbx, hbw, hla, hlb⟩
@@ -92,7 +92,7 @@ theorem r_pz2i {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hnwl := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvn
     have hb4 : (BitVec.setWidth 64 (xi.img.us.getD (s'.regs.rdx.toBitVec.toNat + 2) 0#32)).toNat + 4 <
         xi.img.us.length := by omega
-    xrun hk
+    xstep 4
     all_goals try
       xcut (.pz2c σ xi φ x.a.a bw dw)
       · exact ⟨hin0, hM, hbx, hbw, hla, hlb⟩
@@ -125,11 +125,6 @@ theorem r_pz2i {k : Nat} (hk : XInfixAt code k) (n : Nat)
         simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [← h15, ← h14]
         xsep hm
-    all_goals try
-      xend
-      exact ConLecheX86.F2.Prove.F7.rmC.out_end _ Exit.GiveUp.exhausted h14t h15t hdf Kept.intro (by xanyL hm)
-    all_goals have hf : (BitVec.ofNat 64 φ).ult 2#64 = false := by assumption
-    all_goals have hφ2 : 2 ≤ φ := fuel_ge2 hf htop'
     all_goals have hk6 := kind6_ne (by assumption)
     all_goals rw [hix] at hk6
     all_goals
@@ -143,7 +138,7 @@ theorem r_pz2i {k : Nat} (hk : XInfixAt code k) (n : Nat)
     all_goals have hM3 := hM.trans (st2b_run hwc)
     obtain ⟨f1, b1, hva1⟩ := hia
     have hqn := qd_apps (k := K x.fe n x.e) (d := x.a.d) hab hva1 hvc rfl rfl
-    xcut (.q2c σ xi (φ - 2) x.a.a x.a.b bw dw)
+    xcut (.q2c σ xi φ x.a.a x.a.b bw dw)
     · refine ⟨?_, hM3.trans (RM.match_none hqn), hbx, hbw, hla, hlb, hz, headZ_of hfh (zx32 hdx hh32) hlh⟩
       unfold InPre
       exact ⟨hsp, by first | rfl | exact hdf, hkept, hsv, h14t, h15t, h12, h14, h15, hal, hlo8, harea, hsr, hsw, hlim,
@@ -152,7 +147,7 @@ theorem r_pz2i {k : Nat} (hk : XInfixAt code k) (n : Nat)
       rw [kc_split, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B xi.env =
           ConLecheX86.Prove.Env.EnvCells x.S xi.env from rfl]
       simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
-      rw [← h15, ← h14, fuel_sub2 hφ2 htop']
+      rw [← h15, ← h14]
       xsep hm
 
 end ConLecheX86.F2.Prove.F7.V13.DefeqLazy

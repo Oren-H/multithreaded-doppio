@@ -58,13 +58,15 @@ theorem storeAcc_img0 {a : CallArgs} (hb : BootOK a) (hok : ConLecheX86.F2.Prove
     have h := work_wr (a := a) hb hw (off := 0) (n := 4096)
       (by simp only [ConLecheX86.F2.Model.Layout.W_SMALL_MIN] at hmin; omega)
     simpa using h
-  refine ⟨hw4096, ?_, ?_, ?_, ?_⟩
+  have har : WrOK (at' (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).arena) (4 * (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).arenaLimit) :=
+    work_wr hb hw (Nat.le_trans (arena_le hM) hL)
+  refine ⟨hw4096, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
     have hlen : (img0M (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (Wof a) inl).us.length =
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).arenaLimit := by
       simp only [img0M, List.length_replicate]
     rw [hlen]
-    exact work_wr hb hw (Nat.le_trans (arena_le hM) hL)
+    exact RdOK.of_wr har
   ·
     have hlg : lgAppM (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap inl ≤
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).tappMaxLog :=
@@ -95,6 +97,13 @@ theorem storeAcc_img0 {a : CallArgs} (hb : BootOK a) (hok : ConLecheX86.F2.Prove
     simp only [img0M, hot0, HotImg.n]
     have hr := Nat.le_trans (tpi_le hM) hL
     exact work_wr hb hw (by omega)
+  ·
+    show WrOK (at' (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).arena + 0#64)
+      (4 * ((List.replicate (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).arenaLimit (0 : BitVec 32)).length - 0))
+    rw [BitVec.add_zero, List.length_replicate]; exact har
+  ·
+    intro h v hn
+    simp [img0M, ConLecheX86.Model.Store.empty2, ConLecheX86.Model.Store.node?] at hn
 
 theorem hArea_wr {a : CallArgs} (hb : BootOK a) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a)
     (hw : WrOK a.work a.wlen) : WrOK (Wof a + 8192#64) 16384 := by

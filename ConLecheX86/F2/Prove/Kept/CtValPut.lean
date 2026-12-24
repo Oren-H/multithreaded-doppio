@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.Kept.CtPut
-import ConLecheX86Text.F2
 
 open Kraken.X64
 
@@ -39,9 +38,6 @@ kr_ctval_put__skip:
 
 def valCode : Program := valB0 ++ valB1 ++ valB2
 
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem valCode_eq_text : valCode = ConLecheX86.Text.F2.fn.kr_ctval_put := by rfl
-
 variable [XHost]
 
 set_option maxHeartbeats 1000000 in
@@ -50,11 +46,13 @@ theorem val_entry {k : Nat} (hk : XInfixAt valCode k) (hf : freshC.Meets 16 (Kra
     (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts 4 "kr_ctval_put" x R ra t).Region ((ctPutC 4).Outcome 48 x R ra t) .entry := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, ⟨hdi, hhh, hlen, hsi, hfok⟩, ⟨hacc, harea⟩, hstk, hal⟩ := hpre
+  obtain ⟨hsp, hsaved, hdf, hkept, ⟨hdi, hhh, hlen, hsi, hfok, cn, cu, hcn⟩, ⟨hacc, harea⟩, hstk, hal⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
+  have hC3 := (hacc.nodes hfok.1).c3 hcn hdi
   obtain ⟨hSw, hBw, hAw, hLw, hPw⟩ := hacc
+  have hCw : WrOK (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 28#64) 4 := by first | exact hC3.2 | (rw [h15]; exact hC3.2)
   have hS : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hSw
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.fx.img.us.length) := RdOK.of_wr hBw
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.fx.img.us.length) := hBw
   have hlen32 : x.fx.img.us.length ≤ 2 ^ 32 := by
     rw [hfok.1.arena.len]; exact hfok.1.wf.cap_le
   rw [ctPutC_pre]
@@ -126,7 +124,6 @@ theorem val_entry {k : Nat} (hk : XInfixAt valCode k) (hf : freshC.Meets 16 (Kra
       obtain ⟨hfs, hok1, hfw, hrax⟩ := hφ
       have hlen1 : img1.us.length = x.fx.img.us.length := hfw.2.1
       have hB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := by rw [hlen1]; exact hB
-      have hBw1 : WrOK s.regs.r15.toBitVec (4 * img1.us.length) := by rw [hlen1]; exact hBw
       simp only [fCells, StoreCells2, callEntry, afterCall, Reg64s.get64, Reg64s.set64]
       xrun hk
       ·
@@ -166,10 +163,5 @@ theorem valPut_meets_code {k : Nat} (hk : XInfixAt valCode k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts 4 "kr_ctval_put" x R ra t).runs_label (fun | .entry => val_entry hk hf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk, hal⟩ hmem
-
-theorem kr_ctval_put_meets_f2_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.kr_ctval_put k)
-    (hf : freshC.Meets 16 (Kraken.Labels.label! "kr_fresh")) :
-    (ctPutC 4).Meets 48 (Kraken.Labels.label! "kr_ctval_put") :=
-  valPut_meets_code (valCode_eq_text ▸ hk) hf
 
 end ConLecheX86.F2.Prove.Kept.CtPut

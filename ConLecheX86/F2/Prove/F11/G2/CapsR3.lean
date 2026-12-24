@@ -90,7 +90,7 @@ theorem r_ctd_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
   have hdoneM : Mdl T a g := ⟨hin, hH, hmod, hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom⟩
   have hdoneR : Regs T FA nd a t s := ⟨htsp, hrbx, hrbp, hr12, hr13, h14, h15, hdf, hkept, hS, hB,
     ⟨s0, hs0, hargs, hacc⟩, hal⟩
-  xrun hk
+  xstep 9
   ·
     rename_i hn1
     have hn1' : g.n ≠ 1 := by

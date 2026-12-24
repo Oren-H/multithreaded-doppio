@@ -48,15 +48,25 @@ theorem look_other {v : NodeE} (hv : σ.store.viewE? b = some v) (hn : ∀ f a, 
   rw [runB (ConLecheX86.Link.viewE_ok.mpr ⟨hv, rfl⟩)]
   cases v <;> first | rfl | exact absurd rfl (hn _ _)
 
-/-- The head is no constant. -/
+/-- The head is no constant and no lambda. -/
 theorem look_nohead {v : NodeE} (hb : ∃ f a, σ.store.viewE? b = some (.app f a)) (hf : Red.appFnS σ.store b = some h) (hv : σ.store.viewE? h = some v)
-    (hn : ∀ n us, v ≠ .const n us) : coreLook fe lim b σ = .ok (false, σ) := by
+    (hn : ∀ n us, v ≠ .const n us) (hl : ∀ ty bb, v ≠ .lam ty bb) : coreLook fe lim b σ = .ok (false, σ) := by
   obtain ⟨f, a, hb⟩ := hb
   unfold coreLook
   rw [runB (ConLecheX86.Link.viewE_ok.mpr ⟨hb, rfl⟩)]
   dsimp only
   rw [runB (ConLecheX86.Link.Red.appFn_ok.mpr ⟨hf, rfl⟩), runB (ConLecheX86.Link.viewE_ok.mpr ⟨hv, rfl⟩)]
-  cases v <;> first | rfl | exact absurd rfl (hn _ _)
+  cases v <;> first | rfl | exact absurd rfl (hn _ _) | exact absurd rfl (hl _ _)
+
+/-- The head is a lambda. -/
+theorem look_lam {ty bb : Handle} (hb : ∃ f a, σ.store.viewE? b = some (.app f a)) (hf : Red.appFnS σ.store b = some h)
+    (hv : σ.store.viewE? h = some (.lam ty bb)) : coreLook fe lim b σ = .ok (true, σ) := by
+  obtain ⟨f, a, hb⟩ := hb
+  unfold coreLook
+  rw [runB (ConLecheX86.Link.viewE_ok.mpr ⟨hb, rfl⟩)]
+  dsimp only
+  rw [runB (ConLecheX86.Link.Red.appFn_ok.mpr ⟨hf, rfl⟩), runB (ConLecheX86.Link.viewE_ok.mpr ⟨hv, rfl⟩)]
+  rfl
 
 /-- What a record at the head says. -/
 def lookAns (fe : EnvV) (lim : Option Nat) (n : Handle) : Option CInfoH → Bool
@@ -209,6 +219,12 @@ theorem const_of_tag {v : NodeE} (h : tagOf (.e v) = 4) : ∃ n us, v = .const n
 theorem notconst_of_tag {v : NodeE} (h : tagOf (.e v) ≠ 4) : ∀ n us, v ≠ .const n us := by
   intro n us e; subst e; simp [tagOf] at h
 
+theorem headLam_of_tag {v : NodeE} (h : tagOf (.e v) = 6) : ∃ ty b, v = .lam ty b := by
+  cases v <;> simp [tagOf] at h ⊢
+
+theorem headNotlam_of_tag {v : NodeE} (h : tagOf (.e v) ≠ 6) : ∀ ty b, v ≠ .lam ty b := by
+  intro ty b e; subst e; simp [tagOf] at h
+
 theorem app_of_tag {v : NodeE} (h : tagOf (.e v) = 5) : ∃ f a, v = .app f a := (ConLecheX86.F2.Prove.F5.Spine.tag_app_iff v).mp h
 
 theorem notapp_of_tag {v : NodeE} (h : tagOf (.e v) ≠ 5) : ∀ f a, v ≠ .app f a :=
@@ -268,7 +284,7 @@ theorem Way.kacc {g : St (KView.withEnv W)} {run : RM (Option (Handle × Nat))} 
 /-- The arena may be read at `r15`. -/
 theorem Way.rdB {g : St (KView.withEnv W)} {run : RM (Option (Handle × Nat))} {s : MachineData} (h : Way E x t g run s) (hE : Ent E x t) :
     RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
-  rw [h.rB hE]; exact RdOK.of_wr (h.kacc hE).1.2.1
+  rw [h.rB hE]; exact (h.kacc hE).1.2.1
 
 /-- **The body of a lambda whose variables lie below `i` has them below `i + 1`.** -/
 theorem At.lam {g : St (KView.withEnv W)} {v b ty bb : Handle} {i k : Nat} (h : At g v b i k) (hok : StoreImgOK2 g.σ.store g.x.img)

@@ -52,7 +52,7 @@ theorem key3_of {V : Tables2} (x : Args V) (t : MachineData) {ws : List (BitVec 
 variable [XHost]
 
 /-- **A hit in the third table**: a slot with the call's key words holds the memo-free answer in its word 1, the store unchanged. -/
-theorem hit3 {V : Tables2} {G : TblImg} (x : Args (imT V G)) (t : MachineData) {Y : BitVec 64}
+theorem hit3 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData) {Y : BitVec 64}
     (htok : TblOK x.st x.vi.2) (hwf : x.st.WF) (hrdi : t.regs.rdi.toBitVec.toNat < 2 ^ 32) (hT : ThreeK x t) (hY : SlotIn3 Y)
     (hk : Key3 x t x.vi.2.ws3 (Y.toNat / 8) 0) :
     instRevRangeWF2 memoNever x.st t.regs.rdi.toBitVec.toNat x.args 0 x.vs.length t.regs.rcx.toBitVec.toNat =
@@ -67,7 +67,7 @@ theorem hit3 {V : Tables2} {G : TblImg} (x : Args (imT V G)) (t : MachineData) {
   exact this
 
 /-- **A miss's table keeps the clause** once the answer stands in word 1 of the slot. -/
-theorem write3 {V : Tables2} {G : TblImg} (x : Args (imT V G)) (t : MachineData) {Y w : BitVec 64} {st' : Store}
+theorem write3 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData) {Y w : BitVec 64} {st' : Store}
     {ws : List (BitVec 64)} (hm : LongOK x.st x.vi.2.ws3) (hwf : x.st.WF)
     (hargs : ArgsDec x.st x.args x.As) (hdec : x.st.decodeE t.regs.rdi.toBitVec.toNat = some x.E)
     (hrdi : t.regs.rdi.toBitVec.toNat < 2 ^ 32) (hT : ThreeK x t) (hY : SlotIn3 Y) (hmiss : Miss3 x t x.vi.2 Y 0 ws)

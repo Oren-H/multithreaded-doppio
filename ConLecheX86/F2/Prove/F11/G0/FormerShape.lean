@@ -17,9 +17,8 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 namespace ConLecheX86.F2.Prove.F11.G0.FormerShape
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G0
 
-open ConLecheX86.Prove.F11.G0 (GArgs RArgs formerShapeC piResultC FSCells StackMem Arena ArenaAcc ArenaR optOr0
-  zOf)
-open ConLecheX86.F2.Prove.F11.G0.FormerShapeCode (b0 b1 code code_eq_text)
+open ConLecheX86.Prove.F11.G0 (StackMem Arena ArenaAcc ArenaR optOr0 zOf)
+open ConLecheX86.F2.Prove.F11.G0.FormerShapeCode (b0 b1 code)
 open ConLecheX86.Prove.Lvl.Zeroness (split8 any_of zclass)
 open ConLecheX86.Link.Ind ConLecheX86.Link.Ind.Facts
 
@@ -261,12 +260,5 @@ theorem fs_meets_code (σ : Type) [IndCtx σ] {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts σ x R ra t).runs_label (fun | .entry => r_entry σ hk hpr hz x R ra t) .entry rfl
     ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-theorem ib_former_shape_meets (σ : Type) [IndCtx σ] {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_former_shape k)
-    (hpr : (piResultC σ).Meets 0 (Kraken.Labels.label! "ib_pi_result"))
-    (hz : F2.Prove.Lvl.Zeroness.zC.Meets 0 (Kraken.Labels.label! "lvl_zeroness")) :
-    (formerShapeC σ).Meets 0 (Kraken.Labels.label! "ib_former_shape") :=
-  fs_meets_code σ (code_eq_text ▸ hk) hpr hz
 
 end ConLecheX86.F2.Prove.F11.G0.FormerShape

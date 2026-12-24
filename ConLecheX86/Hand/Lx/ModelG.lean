@@ -24,16 +24,38 @@ theorem decodeE_decodeLs_false {st : Store} {h : Handle} (he : (st.decodeE h).is
   unfold Store.viewLs? at hu
   split at hv <;> split at hu <;> simp_all
 
+/-- A handle does not decode both as a level and as an expression, or both as a level and as a level list. -/
+theorem decodeL_false {st : Store} {h : Handle} (hl : (st.decodeL h).isSome) (ho : (st.decodeE h).isSome ∨ (st.decodeLs h).isSome) : False := by
+  obtain ⟨U, hU⟩ := Option.isSome_iff_exists.mp hl
+  have hu : ∃ v, st.viewL? h = some v := by have := decodeL_inv hU; cases U with
+    | zero => exact ⟨_, this⟩
+    | succ _ => obtain ⟨_, hv, -⟩ := this; exact ⟨_, hv⟩
+    | max _ _ => obtain ⟨_, _, hv, -⟩ := this; exact ⟨_, hv⟩
+    | imax _ _ => obtain ⟨_, _, hv, -⟩ := this; exact ⟨_, hv⟩
+    | param _ => obtain ⟨_, hv, -⟩ := this; exact ⟨_, hv⟩
+  obtain ⟨v, hu⟩ := hu
+  unfold Store.viewL? at hu
+  rcases ho with he | he
+  · obtain ⟨w, hv⟩ := ConLecheX86.Prove.Walk.view_of_isSome he
+    unfold Store.viewE? at hv
+    split at hv <;> split at hu <;> simp_all
+  · obtain ⟨us, hv, -⟩ := ConLecheX86.Prove.F5c.lp_ls_kids he
+    unfold Store.viewLs? at hv
+    split at hv <;> split at hu <;> simp_all
+
+theorem isSome_decodeL_extX {st st' : Store} (hx : Ext st st') {h : Handle} (hl : (st.decodeL h).isSome) : (st'.decodeL h).isSome :=
+  ConLecheX86.Prove.F5c.isSomeL_ext hx hl
+
 theorem isSome_decodeLs_extX {st st' : Store} (hx : Ext st st') {h : Handle} (hl : (st.decodeLs h).isSome) :
     (st'.decodeLs h).isSome := by
   obtain ⟨n, hn⟩ := Option.isSome_iff_exists.1 hl
   rw [ConLecheX86.Link.decodeLs_ext hx hn]; rfl
 
 theorem EntDec.ext {st st' : Store} {e : LxE} (h : EntDec st e) (hx : Ext st st') : EntDec st' e := by
-  rcases h with ⟨a, b⟩ | ⟨a, b⟩
+  rcases h with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩
   · exact Or.inl ⟨isSome_decodeE_ext hx a, isSome_decodeE_ext hx b⟩
-  · exact Or.inr ⟨isSome_decodeLs_extX hx a,
-      isSome_decodeLs_extX hx b⟩
+  · exact Or.inr (Or.inl ⟨isSome_decodeLs_extX hx a, isSome_decodeLs_extX hx b⟩)
+  · exact Or.inr (Or.inr ⟨isSome_decodeL_extX hx a, isSome_decodeL_extX hx b⟩)
 
 theorem LxDec.extM {st st' : Store} {lx : Nat → Option LxE} (h : LxDec st lx) (hx : Ext st st') :
     LxDec st' lx :=
@@ -58,16 +80,27 @@ theorem lxHit_ent {lx : Nat → Option LxE} {h r : Handle} (hh : lxHit sl k lx h
 theorem lxHit_decE {st : Store} {lx : Nat → Option LxE} {h r : Handle} (ht : LxDec st lx)
     (hh : lxHit sl k lx h = some r) (hd : (st.decodeE h).isSome) : (st.decodeE r).isSome := by
   obtain ⟨e, he, rfl, rfl⟩ := lxHit_ent hh
-  rcases ht _ e he with ⟨-, b⟩ | ⟨a, -⟩
+  rcases ht _ e he with ⟨-, b⟩ | ⟨a, -⟩ | ⟨a, -⟩
   · exact b
   · exact (decodeE_decodeLs_false hd a).elim
+  · exact (decodeL_false a (Or.inl hd)).elim
 
 /-- A hit at a level list answers a level list. -/
 theorem lxHit_decLs {st : Store} {lx : Nat → Option LxE} {h r : Handle} (ht : LxDec st lx)
     (hh : lxHit sl k lx h = some r) (hd : (st.decodeLs h).isSome) : (st.decodeLs r).isSome := by
   obtain ⟨e, he, rfl, rfl⟩ := lxHit_ent hh
-  rcases ht _ e he with ⟨a, -⟩ | ⟨-, b⟩
+  rcases ht _ e he with ⟨a, -⟩ | ⟨-, b⟩ | ⟨a, -⟩
   · exact (decodeE_decodeLs_false a hd).elim
+  · exact b
+  · exact (decodeL_false a (Or.inr hd)).elim
+
+/-- A hit at a level answers a level. -/
+theorem lxHit_decL {st : Store} {lx : Nat → Option LxE} {h r : Handle} (ht : LxDec st lx)
+    (hh : lxHit sl k lx h = some r) (hd : (st.decodeL h).isSome) : (st.decodeL r).isSome := by
+  obtain ⟨e, he, rfl, rfl⟩ := lxHit_ent hh
+  rcases ht _ e he with ⟨a, -⟩ | ⟨a, -⟩ | ⟨-, b⟩
+  · exact (decodeL_false hd (Or.inl a)).elim
+  · exact (decodeL_false hd (Or.inr a)).elim
   · exact b
 
 /-- The write keeps LX's answers decoding when the written entry does. -/
@@ -102,6 +135,29 @@ theorem gx_fin {s s2 s3 : ILPX} {v : NodeE} {r h : Handle} (hx : Ext s.st s2.st)
   have ht3 : LxDec s3.st s3.lx := by rw [hlx]; exact ht.extM x
   exact ⟨w, hx.trans x, hdr, ht3.put (Or.inl ⟨isSome_decodeE_ext (hx.trans x) hd, hdr⟩)⟩
 
+/-- One level of the list keeps `WF2`, grows the store, answers a level, keeps LX's answers decoding. -/
+theorem lvX_grows {u r : Handle} {s s' : ILPX} (hwf : s.st.WF2) (hl : LvOK ks us s.st = true) (hd : (s.st.decodeL u).isSome) (ht : LxDec s.st s.lx)
+    (hrun : lvX sl k ks us u s = some (r, s')) : s'.st.WF2 ∧ Ext s.st s'.st ∧ (s'.st.decodeL r).isSome ∧ LxDec s'.st s'.lx := by
+  rcases lvX_inv hrun with ⟨-, h1, e⟩ | ⟨-, hh, rfl⟩ | ⟨-, -, h1, e⟩
+  · obtain ⟨w, x, d⟩ := substLW_grows u s.st r s'.st hwf hl hd h1
+    exact ⟨w, x, d, by rw [e]; exact ht.extM x⟩
+  · exact ⟨hwf, Ext.refl _, lxHit_decL ht hh hd, ht⟩
+  · obtain ⟨w, x, d⟩ := substLW_grows u s.st r s'.st hwf hl hd h1
+    exact ⟨w, x, d, by rw [e]; exact (ht.extM x).put (Or.inr (Or.inr ⟨isSome_decodeL_extX x hd, d⟩))⟩
+
+/-- The list's levels, the same. -/
+theorem lvsX_grows : ∀ {hs rs : List Handle} {s s' : ILPX}, s.st.WF2 → LvOK ks us s.st = true → (∀ v ∈ hs, (s.st.decodeL v).isSome) → LxDec s.st s.lx →
+    lvsX sl k ks us hs s = some (rs, s') → s'.st.WF2 ∧ Ext s.st s'.st ∧ (∀ v ∈ rs, (s'.st.decodeL v).isSome) ∧ LxDec s'.st s'.lx
+  | [], rs, s, s', hwf, _, _, ht, h => by cases h; exact ⟨hwf, Ext.refl _, fun _ hv => (List.not_mem_nil hv).elim, ht⟩
+  | u :: hs, rs, s, s', hwf, hl, hd, ht, h => by
+    obtain ⟨r, s1, rs', h1, h2, rfl⟩ := lvsX_cons_inv h
+    obtain ⟨w1, x1, d1, t1⟩ := lvX_grows hwf hl (hd u (by simp)) ht h1
+    obtain ⟨w2, x2, d2, t2⟩ := lvsX_grows w1 (lvOK_ext x1 hl) (fun v hv => isSome_decodeL_extX x1 (hd v (by simp [hv]))) t1 h2
+    refine ⟨w2, x1.trans x2, fun v hv => ?_, t2⟩
+    rcases List.mem_cons.mp hv with rfl | hv
+    · exact isSome_decodeL_extX x2 d1
+    · exact d2 v hv
+
 /-- The `const` arm's list keeps `WF2`, grows the store, answers a level list, keeps LX's answers decoding. -/
 theorem lsNodeX_grows {vs r : Handle} {s s' : ILPX} (hwf : s.st.WF2) (hl : LvOK ks us s.st = true)
     (hd : (s.st.decodeLs vs).isSome) (ht : LxDec s.st s.lx) (hrun : lsNodeX sl k ks us vs s = some (r, s')) :
@@ -121,20 +177,25 @@ theorem lsNodeX_grows {vs r : Handle} {s s' : ILPX} (hwf : s.st.WF2) (hl : LvOK 
       | none => simp only [hv, reduceCtorEq] at hrun'
       | some hs =>
         simp only [hv] at hrun'
-        cases h1 : substLsWF2 ks us s.st hs with
+        cases h1 : lvsX sl k ks us hs s with
         | none => simp only [h1, reduceCtorEq] at hrun'
         | some p =>
-          obtain ⟨hs', st1⟩ := p
+          obtain ⟨hs', s1⟩ := p
           simp only [h1] at hrun'
-          cases h2 : st1.internLsC2 hs' with
+          cases h2 : s1.st.internLsC2 hs' with
           | none => simp only [h2, reduceCtorEq] at hrun'
           | some q =>
             obtain ⟨g, st2⟩ := q
             simp only [h2, Option.some.injEq, Prod.mk.injEq] at hrun'
             obtain ⟨rfl, rfl⟩ := hrun'
-            have hn : substLsNodeWMkF2 s.st ks us vs = some (g, st2) := lsnode_run hc hv h1 h2
-            obtain ⟨w2, x2, d2⟩ := substLsNodeW_grows hwf hl hd hn
-            exact ⟨w2, x2, d2, (ht.extM x2).put (Or.inr ⟨isSome_decodeLs_extX x2 hd, d2⟩)⟩
+            obtain ⟨hs0, hv0, hall⟩ := ConLecheX86.Prove.F5c.lp_ls_kids hd
+            rw [hv] at hv0; cases hv0
+            obtain ⟨w1, x1, d1, t1⟩ := lvsX_grows hwf hl hall ht h1
+            have hL : (s1.st.decodeLList hs').isSome := by rw [decodeLList_isSome]; exact List.all_eq_true.mpr d1
+            obtain ⟨L, hL'⟩ := Option.isSome_iff_exists.mp hL
+            obtain ⟨w2, x2, d2⟩ := internLsC2_spec_WF2 w1 hL' h2
+            have d2' : (st2.decodeLs g).isSome := by rw [d2]; rfl
+            exact ⟨w2, x1.trans x2, d2', (t1.extM x2).put (Or.inr (Or.inl ⟨isSome_decodeLs_extX (x1.trans x2) hd, d2'⟩))⟩
   · have hc' : s.st.hasLP vs = false := by simpa using hc
     rw [lsx_cut hc'] at hrun
     simp only [Option.some.injEq, Prod.mk.injEq] at hrun
@@ -201,6 +262,9 @@ theorem gxGo_grows : ∀ (h : Handle) (s : ILPX) (r : Handle) (s' : ILPX),
           obtain ⟨ty', s1⟩ := p1
           rw [h1] at ho
           simp only at ho
+          split at ho
+          case isFalse => cases ho
+          rename_i hix
           obtain ⟨w1, x1, d1, t1⟩ := henter ty hty s ty' s1 hwf hl kt ht h1
           exact gx_fin x1 w1 t1 ho d1 hd
       · cases hrun

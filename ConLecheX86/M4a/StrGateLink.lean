@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M4a.StrGate
@@ -328,7 +329,7 @@ theorem teleAppliedH_spec (A : ArmEnv C KOK) {sb : Sb} {t : SbT} :
     obtain ⟨h, s₁, h₁, h₂⟩ := wm_bind hr
     obtain ⟨hs₁, hd⟩ := stH_spec A hk hsb h₁
     obtain ⟨x, s₂, h₃, h₄⟩ := wm_bind h₂
-    obtain ⟨hs₂, hdx⟩ := liftG_spec A hs₁.1 (fun st' hi => mkFVar_grows (A.wf hs₁.1) hd hi) h₃
+    obtain ⟨hs₂, hdx⟩ := liftG_spec A hs₁.1 (fun st' hi => mkFVar_grows (A.ctx hs₁.1) (A.wf hs₁.1) hd hi) h₃
     have hs₁₂ := hs₁.trans hs₂
     obtain ⟨a', s₃, h₅, h₆⟩ := wm_bind h₄
     obtain ⟨hs₃, hda⟩ := liftG_spec A hs₂.1
@@ -557,8 +558,8 @@ theorem gateLoopH_spec (A : ArmEnv C KOK) {fl : LitFl} (hfl : fl = (natLitFlag e
     obtain ⟨tps, s₂, h₄, h₅⟩ := wm_bind h₃
     obtain ⟨hs₂, htps⟩ := typePinsInternH_spec A _ hs₁.1 h₄
     obtain ⟨hs, s₃, h₆, h₇⟩ := wm_bind h₅
-    obtain ⟨hs₃, hf₃⟩ := lift_spec A hs₂.1 (fun st' hi => (internExprsT_spec (A.wf hs₂.1) hi).1) h₆
-    have hdhs := (internExprsT_spec (A.wf hs₂.1) hf₃).2
+    obtain ⟨hs₃, hf₃⟩ := lift_spec A hs₂.1 (fun st' hi => (internExprsT_spec (A.ctx hs₂.1) (A.wf hs₂.1) hi).1) h₆
+    have hdhs := (internExprsT_spec (A.ctx hs₂.1) (A.wf hs₂.1) hf₃).2
     have hs₀₃ := ((hs₀.trans hs₁).trans hs₂).trans hs₃
     obtain ⟨sps, s₄, h₈, h₉⟩ := wm_bind h₇
     obtain ⟨hs₄, hdsps⟩ := prfSbH_spec A hs₃.1 (hsb.ext hs₀₃.2) hdhs h₈

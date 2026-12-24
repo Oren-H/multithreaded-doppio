@@ -1,7 +1,7 @@
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockCuts2
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockModel2
 import ConLecheX86.F2.Gen.OpenIf
-
 open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
@@ -80,15 +80,6 @@ theorem rsFields_of_upTo_at {a : IArgs T RbA} {rw : List (BitVec 64)} {recsL : L
       omega
   · obtain ⟨hj', he⟩ := hget j hj
     rw [he]
-
-theorem rsFields_of_upTo {a : IArgs T RbA} {rw : List (BitVec 64)} {recsL : List RecShape}
-    (hblk : F1.Decl.BlockAt a.a.b.bw a.a.b.top a.a.o a.a.block) (hbtop : a.a.b.top ≤ a.a.b.bw.length)
-    (hrhs : ∀ c ∈ a.a.block, ∀ ru ∈ recRules c, ru.rhs < 2 ^ 32) (hrs : RsUpTo a rw a.a.nR)
-    (hm : (@mRecs RState T.I (names a) (recs a)) a.σ = .ok (recsL, a.σ))
-    {p : BlockShape} (hp : p.recs = recsL) : RsFields a.a.b p rw ∧ RsTgt p rw :=
-  rsFields_of_upTo_at hblk hbtop hrhs hrs
-    (fun j hj => (hrs.2 j (recs a)[j] (by have hnR : (recs a).length = a.a.nR := (parts_len hblk).2.2; omega)
-      (List.getElem?_eq_getElem hj)).tgt) hm hp
 
 theorem rsFields_of_upTo_ext {a : IArgs T RbA} {rw : List (BitVec 64)} {recsL : List RecShape} {s s' : RState}
     (hblk : F1.Decl.BlockAt a.a.b.bw a.a.b.top a.a.o a.a.block) (hbtop : a.a.b.top ≤ a.a.b.bw.length)

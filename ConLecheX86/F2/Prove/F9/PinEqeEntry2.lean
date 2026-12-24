@@ -5,17 +5,14 @@ open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Link X86WP.Heap X86WP.Mech X86WP.Loop ConLeche
 open ConLecheX86.Prove.Store (ArenaOK2 FieldsOK2 tagOf pack fld)
-open ConLecheX86.Prove.F10.B3 (rd_lp rd_tag rd_fields rd_live node_of_decodeE tag8_eq_iff pack_lo32 pack_hi32
-  decodeE_fvar_view decodeE_sort_view decodeE_const_view decodeE_two_view exitS_tail)
+open ConLecheX86.Prove.F10.B3 (node_of_decodeE pack_lo32 decodeE_fvar_view decodeE_sort_view decodeE_const_view decodeE_two_view exitS_tail)
 open ConLecheX86.Prove.F9.Exh (exh)
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.F9.PinEq.Eqe
 open_if_ns ConLecheX86.Prove.F9.PinEq.Eqe ConLecheX86.Prove.F9.PinEq ConLecheX86.Prove.F9 ConLecheX86.Prove
 
-open ConLecheX86.F2.Prove.F9.PinEq.Eql (idx8 idx8p lo32_of hi32_of setz_val beq_bv beq_bv32 beq_n any2 any_absorb
-  ret_mem tag_eq_of tag32_eq_iff frame_split sub_24_8 toNat_subk join3 ce_rsp ac_eq not_ult below8
-  rd_tag2 rd_lp2 rd_fields2)
+open ConLecheX86.F2.Prove.F9.PinEq.Eql (setz_val beq_bv beq_bv32 beq_n any2 any_absorb ret_mem tag_eq_of tag32_eq_iff frame_split sub_24_8 toNat_subk join3 ce_rsp ac_eq not_ult below8 rd_tag2 rd_lp2 rd_fields2)
 
 /-! ## Small facts of this region (the tag numbers of a term node, the field units) -/
 
@@ -65,6 +62,14 @@ private theorem units_eq_iff {us : List (BitVec 32)} {I J i j a b : Nat} (hI : I
     simp only [BitVec.toNat_ofNat] at this
     omega
   · rintro rfl; rfl
+
+/-- A field unit below `2 ^ 29` by the machine's compare: its field is. -/
+private theorem unit_low {us : List (BitVec 32)} {I i a : Nat} (hI : I = i) (hi : us.getD i 0 = BitVec.ofNat 32 a) (ha : a < 2 ^ 32)
+    (h : (us.getD I 0#32).ult 536870912#32 = true) : a < 2 ^ 29 := by
+  subst hI
+  rw [show (0#32 : BitVec 32) = 0 from rfl, hi] at h
+  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h
+  omega
 
 /-- A `cmpl` of two field units that fell to `jne`: the fields differ. -/
 private theorem units_ne_of {us : List (BitVec 32)} {I J i j a b : Nat} (hI : I = i) (hJ : J = j)
@@ -243,7 +248,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hpw3 : s.regs.rsi.toBitVec.toNat + 3 < x.us.length := by homega
     obtain ⟨_, -, hy1, -⟩ := decodeE_fvar_view hvr hdr
     obtain ⟨_, -, hy2, -⟩ := decodeE_fvar_view hvp hdp
-    obtain ⟨e1, e2, he1, he2, hb2, hiff⟩ := se_fvar x.np (x.nr.map .param) hdr hdp hvr hvp
+    obtain ⟨e1, e2, he1, he2, hb2, hfw, hbw⟩ := se_fvar hwf.toWF x.np (x.nr.map .param) hdr hdp hvr hvp
     have hfr : ConLecheX86.Prove.Store.u64At x.us (x.r + 2) = pack i1 y1 := rd_fields2 har hnr
     have hfp : ConLecheX86.Prove.Store.u64At x.us (x.p + 2) = pack i2 y2 := rd_fields2 har hnp
     have hi1 := fvar_fits hwf.toWF hnr
@@ -252,7 +257,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     obtain ⟨hup1, hup2⟩ := ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfp hi2 (by homega)
     xrun hk stops ["pin_eql", "pin_eqll"]
     ·
-      rename_i hix
+      xend
+      exact p_exhX (dec := Store.decodeE) hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept (any2 hm)
+    ·
+      rename_i hix hlow
+      have hlow' : i1 < 2 ^ 29 := unit_low (by homega) hur1 hi1 hlow
       have hix' : i1 = i2 := (units_eq_iff (by homega) (by homega) hur1 hup1 hi1 hi2).1 hix
       refine p_tailX (ih x.p hpn) (x' := { x with r := y1, p := y2, er := e1, ep := e2 }) ?_ rfl hsp hal hdf
         hsaved hkept hun ⟨⟨hS, hB, hM, ?_, ?_, hwf, har, hmap, he1, he2, hlim⟩, hb2⟩
@@ -262,11 +271,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
       · exact unit_at (a := y2) (by homega) hup2 (by homega)
       · show x.st.pinEqE y1 (subE x.np x.nr e2) = x.st.pinEqE x.r (subE x.np x.nr x.ep)
         rw [Bool.eq_iff_iff, pinEqE_iff _ he1, pinEqE_iff _ hdr]
-        exact ⟨fun h => hiff.2 ⟨hix', h⟩, fun h => (hiff.1 h).2⟩
+        exact ⟨fun h => hbw hlow' hix' h, fun h => (hfw h).2⟩
     ·
       rename_i hix _
       have hne : ¬ x.er = subE x.np x.nr x.ep := fun h =>
-        units_ne_of (by homega) (by homega) hur1 hup1 hi1 hi2 hix (hiff.1 h).1
+        units_ne_of (by homega) (by homega) hur1 hup1 hi1 hi2 hix (hfw h).1
       xend
       refine p_retX (dec := Store.decodeE) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept hun
         rfl ?_ (ret_mem ?_)

@@ -1,9 +1,6 @@
 import ConLecheX86.Prove.F11.Drv.CheckBlockPass
-import ConLecheX86.Prove.F11.Drv.PassMonoPL
 import ConLecheX86.Prove.F11.ExtKeep.NestLiveC
 import ConLecheX86.Prove.F11.ExtKeep.PosWalk
-import ConLecheX86.Prove.F11.NestN.NctxForms
-import ConLecheX86.Prove.F11.ExtKeep.NestAnchRead
 import ConLecheX86.Prove.F11.ExtKeep.ClassLiveRun
 
 open Kraken.X64
@@ -68,8 +65,5 @@ def Jk (ctx : NestCtx) (holes : List Handle) (cw : List (BitVec 64)) : SepProp :
     HsRO (cw.getD 6 0#64) (ctx.formers.map (·.type)) ∗ HsRO (cw.getD 9 0#64) holes
 
 end R4
-
-variable (T : TierI)
-variable {L : Leaf.EnvLink T.V}
 
 end ConLecheX86.Prove.F11.Drv.Pass

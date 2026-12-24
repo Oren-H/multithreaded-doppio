@@ -14,7 +14,7 @@ namespace ConLecheX86.F2.Prove.Store.MkLListIn
 open_if_ns ConLecheX86.F2.Prove.Store.GenVar ConLecheX86.Prove.Store ConLecheX86.Prove
 open ConLecheX86.F2.Prove.Store.MkLList (Args Args.v pl withWs)
 open ConLecheX86.F2.Prove.Store.MkLListRO (mkLListCR mkLListCR_pre)
-open ConLecheX86.Prove.Store.MkLList (n32_of_shr rcx_toNat rdx_toNat)
+open ConLecheX86.Prove.Store.MkLList (n32_of_shr)
 
 set_option linter.unusedSectionVars false
 
@@ -68,11 +68,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code
     room_ll hsi' hn32 (by assumption) htopc hcap
   have htl : x.img.top < x.img.us.length := by omega
   have hT : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by rw [BitVec.toNat_ofNat]; omega
-  have hB' : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hwB
+  have ho4 : (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.img.top := by
+    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, bv_add_sub_cancel_left]
+    omega
   have hw04 : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) 4 :=
-    WrOK.within hB' (by
-      simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, bv_add_sub_cancel_left]
-      omega)
+    hwP.2.off (by have := hok.floor; rw [ho4]; omega) (by rw [ho4]; omega) (by have := hok.arena.len; have := hok.wf2.cap_le; omega)
+  have ho8 : (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64 + 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.img.top + 4 := by
+    rw [BitVec.add_assoc, bv_add_sub_cancel_left]
+    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
+    omega
+  have hw08 : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64 + 4#64) 4 :=
+    hwP.2.off (by have := hok.floor; rw [ho8]; omega) (by rw [ho8]; omega) (by have := hok.arena.len; have := hok.wf2.cap_le; omega)
   have hk0 : (genKeyWords x.v).getD 0 0#64 = s.regs.rsi.toBitVec := by
     rw [key_zero]; apply BitVec.eq_of_toNat_eq; rw [hsi', BitVec.toNat_ofNat]; omega
   have hklen := key_len x
@@ -112,7 +118,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code
     · rw [cuts_mem_lk x R ra t _ m .hodd (Or.inr (Or.inl rfl))]
       rw [hT] at hm
       rw [hsp, h14, h15, hdi] at hm
-      simp only [LkMem, StoreCells2, HotCellsApp2, HotCells]
+      simp only [Cut.cnt, LkMem, padImg, padL, ConLecheX86.Hand.Prove.Store.HotSeq.left_zero, StoreCells2, HotCellsApp2, HotCells]
       xsep hm
     · show 2 ^ 119 < 2 ^ 128
       decide
@@ -145,7 +151,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code
     · rw [cuts_mem_lk x R ra t _ m (.hash 0) (Or.inl ⟨0, rfl⟩)]
       rw [hT] at hm
       rw [hsp, h14, h15, hdi] at hm
-      simp only [LkMem, StoreCells2, HotCellsApp2, HotCells]
+      simp only [Cut.cnt, LkMem, padImg, padL, ConLecheX86.Hand.Prove.Store.HotSeq.left_zero, StoreCells2, HotCellsApp2, HotCells]
       xsep hm
     · show 2 ^ 120 + (np x - 0) < 2 ^ 128
       have : np x < 2 ^ 32 := by unfold np; omega
@@ -184,7 +190,7 @@ theorem r_hash {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
   obtain ⟨hB, hrcx, hj, hrax, hr10, hr8⟩ := hpre
   obtain ⟨hsp, hsaved, hdf, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd', hn32, hroom⟩ := base_parts hB
   have ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  simp only [LkMem, StoreCells2, HotCellsApp2, HotCells]
+  simp only [Cut.cnt, LkMem, padImg, StoreCells2, HotCellsApp2, HotCells]
   rw [← h14, ← h15, ← hdi]
   have hrd : RdOK s.regs.rdi.toBitVec (4 * x.hs.length) := by rw [hdi]; exact hrd'
   have hb : 2 * s.regs.rcx.toBitVec.toNat + 1 < x.hs.length := by rw [hrcx]; unfold np at hj; omega
@@ -224,7 +230,7 @@ theorem r_hash {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
       · xnormt; exact hr8
     · rw [cuts_mem_lk x R ra t _ m (.hash (j + 1)) (Or.inl ⟨j + 1, rfl⟩)]
       rw [h14, h15, hdi] at hm
-      simp only [LkMem, StoreCells2, HotCellsApp2, HotCells]
+      simp only [Cut.cnt, LkMem, padImg, StoreCells2, HotCellsApp2, HotCells]
       rw [w32RO_pair t.regs.rdi.toBitVec x.hs (2 * s.regs.rcx.toBitVec.toNat) hb,
         ← ix8_addr t.regs.rdi.toBitVec s.regs.rcx.toBitVec,
         (by rw [BitVec.add_assoc]; rfl : t.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64 + 4#64 + 4#64 =
@@ -256,7 +262,7 @@ theorem r_hash {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
       · xnormt; exact hr10
     · rw [cuts_mem_lk x R ra t _ m .hodd (Or.inr (Or.inl rfl))]
       rw [h14, h15, hdi] at hm
-      simp only [LkMem, StoreCells2, HotCellsApp2, HotCells]
+      simp only [Cut.cnt, LkMem, padImg, StoreCells2, HotCellsApp2, HotCells]
       rw [w32RO_pair t.regs.rdi.toBitVec x.hs (2 * s.regs.rcx.toBitVec.toNat) hb,
         ← ix8_addr t.regs.rdi.toBitVec s.regs.rcx.toBitVec,
         (by rw [BitVec.add_assoc]; rfl : t.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64 + 4#64 + 4#64 =
@@ -276,7 +282,7 @@ theorem r_hodd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
   obtain ⟨hB, hrcx, hrax, hr10⟩ := hpre
   obtain ⟨hsp, hsaved, hdf, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd', hn32, hroom⟩ := base_parts hB
   have ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  simp only [LkMem, StoreCells2, HotCellsApp2, HotCells]
+  simp only [Cut.cnt, LkMem, padImg, StoreCells2, HotCellsApp2, HotCells]
   rw [← h14, ← h15, ← hdi]
   have hrd : RdOK s.regs.rdi.toBitVec (4 * x.hs.length) := by rw [hdi]; exact hrd'
   have hkl := key_len x
@@ -288,7 +294,7 @@ theorem r_hodd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
       rw [and1_toNat, hsi] at e; exact e
     have hfull : GenVar.hpart x.v (1 + np x) = genH64 x.v := by
       rw [show 1 + np x = (genKeyWords x.v).length by rw [hkl]; unfold np; omega]
-      exact GenVar.hpart_full rfl
+      exact GenVar.hpart_full rfl rfl
     xcutm Cut.hashed
     · rw [cuts_pre_hashed]
       refine ⟨base_of ?_ ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ ?_ Kept.intro ?_ ?_ ?_ ⟨hok, hg, hp⟩ hdec hacc hG hrd' hn32 hroom,
@@ -307,7 +313,7 @@ theorem r_hodd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
       · xnormt; rw [hrax]; exact hfull
     · rw [cuts_mem_lk x R ra t _ m .hashed (Or.inr (Or.inr (Or.inl rfl)))]
       rw [h14, h15, hdi] at hm
-      simp only [LkMem, StoreCells2, HotCellsApp2, HotCells]
+      simp only [Cut.cnt, LkMem, padImg, StoreCells2, HotCellsApp2, HotCells]
       xsep hm
     · show 2 ^ 118 < 2 ^ 119
       decide
@@ -324,7 +330,7 @@ theorem r_hodd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
         s.regs.r10.toBitVec = genH64 x.v := by
       rw [hrax, hr10, hrcx, ← hkey, GenVar.hpart_succ x.v (by rw [hkl]; unfold np; omega)]
       rw [show 1 + np x + 1 = (genKeyWords x.v).length by rw [hkl]; unfold np; omega]
-      exact GenVar.hpart_full rfl
+      exact GenVar.hpart_full rfl rfl
     rw [w32RO_at s.regs.rdi.toBitVec x.hs (2 * s.regs.rcx.toBitVec.toNat) hb,
       ← ix8_addr s.regs.rdi.toBitVec s.regs.rcx.toBitVec]
     xrunH hk
@@ -346,7 +352,7 @@ theorem r_hodd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
       · xnormt; exact hfull
     · rw [cuts_mem_lk x R ra t _ m .hashed (Or.inr (Or.inr (Or.inl rfl)))]
       rw [h14, h15, hdi] at hm
-      simp only [LkMem, StoreCells2, HotCellsApp2, HotCells]
+      simp only [Cut.cnt, LkMem, padImg, StoreCells2, HotCellsApp2, HotCells]
       rw [w32RO_at t.regs.rdi.toBitVec x.hs (2 * s.regs.rcx.toBitVec.toNat) hb,
         ← ix8_addr t.regs.rdi.toBitVec s.regs.rcx.toBitVec]
       xsep hm
@@ -361,10 +367,10 @@ theorem r_hashed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.cod
   obtain ⟨hB, hrax⟩ := hpre
   obtain ⟨hsp, hsaved, hdf, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd', hn32, hroom⟩ := base_parts hB
   have ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
+  simp only [Cut.cnt, LkMem, padImg, StoreCells2, HotCellsApp2, HotCells, GenCells]
   rw [← h14, ← h15, ← hdi]
   have hG' : WrOK x.g.base (8 * x.g.n) := hG
-  have hwl : slotAt x 0 < x.g.n := x.g.walk_lt _ _
+  have hwl : slotAt x 0 < x.g.n := x.g.way_lt _ _
   have hslen : x.g.slots.length = x.g.n := hg.len
   have hn := GenVar.n_le x.g hg.lg_le
   have ⟨hwS, hwB, hwA, hwL, hwP⟩ := hacc
@@ -372,14 +378,14 @@ theorem r_hashed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.cod
   have h8 : (BitVec.ofNat 64 (8 * slotAt x 0)).toNat = 8 * slotAt x 0 := by rw [BitVec.toNat_ofNat]; omega
   have hi : (BitVec.ofNat 64 (8 * slotAt x 0)).toNat / 8 = slotAt x 0 := by rw [h8]; omega
   xrunH hk
-  rw [hrax, GenVar.rax0_ok hg.lg_pos hg.lg_le, GenVar.hash32_reg_var rfl]
-  have hwl0 : x.g.walk (x.g.home x.v) 0 < x.g.n := x.g.walk_lt _ _
-  have h8w : (BitVec.ofNat 64 (8 * x.g.walk (x.g.home x.v) 0)).toNat = 8 * x.g.walk (x.g.home x.v) 0 := by
+  rw [hrax, way0_ok hg.flg_ge3 hg.flg_le hg.lg_le31, GenVar.hash32_reg_var rfl]
+  have hwl0 : x.g.way x.v 0 < x.g.n := x.g.way_lt _ _
+  have h8w : (BitVec.ofNat 64 (8 * x.g.way x.v 0)).toNat = 8 * x.g.way x.v 0 := by
     rw [BitVec.toNat_ofNat]; omega
-  have hiw : (BitVec.ofNat 64 (8 * x.g.walk (x.g.home x.v) 0)).toNat / 8 = x.g.walk (x.g.home x.v) 0 := by
+  have hiw : (BitVec.ofNat 64 (8 * x.g.way x.v 0)).toNat / 8 = x.g.way x.v 0 := by
     rw [h8w]; omega
-  have hmw : (BitVec.ofNat 64 (8 * x.g.walk (x.g.home x.v) 0)).toNat % 8 = 0 := by rw [h8w]; omega
-  have hr11 : x.g.slots.getD ((BitVec.ofNat 64 (8 * x.g.walk (x.g.home x.v) 0)).toNat / 8) 0#64 =
+  have hmw : (BitVec.ofNat 64 (8 * x.g.way x.v 0)).toNat % 8 = 0 := by rw [h8w]; omega
+  have hr11 : x.g.slots.getD ((BitVec.ofNat 64 (8 * x.g.way x.v 0)).toNat / 8) 0#64 =
       x.g.slot (slotAt x 0) := by rw [hiw]; rfl
   generalize hH : hash32 x.v = H
   xrunH hk
@@ -390,7 +396,7 @@ theorem r_hashed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.cod
     xcutm (Cut.tag 0)
     · rw [cuts_pre_tag]
       refine ⟨⟨base_of ?_ ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ ?_ Kept.intro ?_ ?_ ?_ ⟨hok, hg, hp⟩ hdec hacc hG hrd' hn32 hroom,
-        ?_, ?_, ?_, GenVar.n_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩, ?_, hl⟩
+        ?_, ?_, ?_, (by have := x.g.n_pos; unfold GenImg.seqLen; omega), fun e he => absurd he (Nat.not_lt_zero _)⟩, ?_, hl⟩
       · xn hsp
       · xn hbx
       · xn hbp
@@ -408,9 +414,10 @@ theorem r_hashed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.cod
       · first | xn hr11 | (xnormt; exact hr11)
     · rw [cuts_mem_lk x R ra t _ m (.tag 0) (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨0, rfl⟩))))))]
       rw [h14, h15, hdi] at hm
-      simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
+      simp only [Cut.cnt, LkMem, padImg, StoreCells2, HotCellsApp2, HotCells, GenCells]
       xsep hm
-    · show 2 ^ 40 * (x.g.n - 0) + 2 ^ 38 < 2 ^ 118
+    · show 2 ^ 40 * (x.g.seqLen - 0) + 2 ^ 38 < 2 ^ 118
+      have hsl := hg.seqLen_lt
       omega
   ·
     rename_i hlne
@@ -419,7 +426,7 @@ theorem r_hashed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.cod
     xcutm (Cut.chk 0)
     · rw [cuts_pre_chk]
       refine ⟨⟨base_of ?_ ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ ?_ Kept.intro ?_ ?_ ?_ ⟨hok, hg, hp⟩ hdec hacc hG hrd' hn32 hroom,
-        ?_, ?_, ?_, GenVar.n_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩, ?_, hl⟩
+        ?_, ?_, ?_, (by have := x.g.n_pos; unfold GenImg.seqLen; omega), fun e he => absurd he (Nat.not_lt_zero _)⟩, ?_, hl⟩
       · xn hsp
       · xn hbx
       · xn hbp
@@ -437,9 +444,10 @@ theorem r_hashed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.cod
       · first | xn hr11 | (xnormt; exact hr11)
     · rw [cuts_mem_lk x R ra t _ m (.chk 0) (Or.inr (Or.inr (Or.inr (Or.inl ⟨0, rfl⟩))))]
       rw [h14, h15, hdi] at hm
-      simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
+      simp only [Cut.cnt, LkMem, padImg, StoreCells2, HotCellsApp2, HotCells, GenCells]
       xsep hm
-    · show 2 ^ 40 * (x.g.n - 0) + 2 ^ 38 < 2 ^ 118
+    · show 2 ^ 40 * (x.g.seqLen - 0) + 2 ^ 38 < 2 ^ 118
+      have hsl := hg.seqLen_lt
       omega
 
 end ConLecheX86.F2.Prove.Store.MkLListIn

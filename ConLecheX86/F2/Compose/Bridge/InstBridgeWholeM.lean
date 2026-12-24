@@ -66,7 +66,7 @@ theorem keptMore_instAllM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {E E' : E
     ConLecheX86.F2.Prove.View.WholeM.KeptMore M (EnvV.ofT E' wk) { k with lr := lr }
       { σ with store := (ConLecheX86.Prove.Env.Block.instAll wk cs (σ.store, E)).1 } :=
   let hx := ConLecheX86.Compose.Bridge.InstBridgeWhole.ext_instAll wk cs σ.store E
-  { live := fun e sl key v hg => ConLecheX86.Prove.F7.LiveE.ext hx (hk.live e sl key v hg)
+  { live := ⟨fun e sl key v hg => ConLecheX86.Prove.F7.LiveE.ext hx (hk.live.1 e sl key v hg), hk.live.2.mono (fun _ _ h => h) hx⟩
     wfit := hk.wfit
     lsBack := fun u v h => by
       obtain ⟨lu, h1, h2⟩ := hk.lsBack u v h

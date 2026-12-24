@@ -43,7 +43,7 @@ omit [XHost] in
 /-- A change of the R set only extends the store. -/
 theorem ext_of_res {st st' : Store} (h : st' = { st with res := st'.res }) : st.Ext st' := by
   rw [h]
-  exact ⟨fun _ _ hh => hh, Nat.le_refl _, rfl⟩
+  exact ⟨fun _ _ hh => hh, Nat.le_refl _, rfl, rfl⟩
 
 omit [XHost] in
 /-- The walk's change of the store and the image is a kept put's (`StorePut`). -/

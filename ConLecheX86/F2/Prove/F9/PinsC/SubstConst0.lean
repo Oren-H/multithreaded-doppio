@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.PinsC.SubstConst0Base
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -106,7 +105,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) (hkeep : TablesKe
   have hex : s.regs.rdx.toBitVec.toNat < x.x.img.us.length := by omega
   have hst0 : StackAt 0 s.regs.rsp.toBitVec := harea.guard (slack := 0) (by omega)
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by simpa using hst0.1
+  have E0 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, hN, h14, h15, hdi, hsi, hdx⟩, ⟨hn32, hr32, hlo, hlo', h14', h15',
+      hent, htop, hcap⟩, ⟨hwp, hsp2, hup, hsp2U⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _))
+  clear hsp hdf hal hN h14 h15 hdi hsi hdx hn32 hr32 hlo hlo' h14' h15' hent htop hcap hwp hsp2 hup hsp2U
   xrunH hk
+  all_goals obtain ⟨⟨hsp, hdf, hal, hN, h14, h15, hdi, hsi, hdx⟩, ⟨hn32, hr32, hlo, hlo', h14', h15', hent, htop,
+              hcap⟩, ⟨hwp, hsp2, hup, hsp2U⟩⟩ := E0 ()
   ·
     xend
     exact sc_give GiveUp.exhausted h14' h15' hdf hkept (any2 hm)
@@ -162,7 +167,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) (hkeep : TablesKe
       rw [← WordsU.u64At_lo, hf1, pack_loU]
     have hU3 : x.x.img.us.getD (x.a.e + 3) 0#32 = BitVec.ofNat 32 us := by
       rw [← WordsU.u64At_hi, hf1, pack_hiU hc32]
-    xrunH hk
+    xstep 3
+    rotate_right 1
+    all_goals try (show X86WP.ExitS _ _ _ _; xrunH hk)
     ·
       obtain ⟨entu, hentu, heu⟩ := node?_eq_some hl
       have hspu := hq.img.wf2.span _ _ hentu
@@ -184,7 +191,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) (hkeep : TablesKe
       have hcn' := ofNat32_eq hn32 hc32 hcn
       obtain ⟨hcnt, hl32⟩ := ls_count hwf hq.img.arena hl
       have hu64 := ofNat64_toNat hu32
-      xrunH hk
+      xstep 7
+      rotate_right 1
+      all_goals try (show X86WP.ExitS _ _ _ _; xrunH hk)
       ·
         rename_i _ hz
         rw [hu64, hcnt] at hz
@@ -255,7 +264,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) (hkeep : TablesKe
     have hex1 : s.regs.rdx.toBitVec.toNat + 2 < x.x.img.us.length := by omega
     have hf32 : f < 2 ^ 32 := by omega
     have ha32 : a < 2 ^ 32 := by omega
-    have hsl : x.x.lo.toNat + 1048576 ≤ x.x.lim.toNat := hq.slack
+    have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
     have hge : x.x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not] at hg; omega
     obtain ⟨hfR, hfW⟩ := harea.guard (slack := 48) hge
@@ -268,7 +277,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) (hkeep : TablesKe
         BitVec.ofNat 32 f := by rw [hz12]; exact hf1.1
     have hwa1 : x.x.img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat + 2) 0#32 =
         BitVec.ofNat 32 a := by rw [hz12]; exact hf1.2
-    xrunH hk
+    have E3 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, hN, h14, h15, hdi, hsi, hdx⟩, ⟨hn32, hr32, hlo, hlo', h14', h15',
+        hent, htop, hcap⟩, ⟨hwp, hup, hg, h4, h5, he32, ht5, hsp2U, hsp2⟩, ⟨hv, hnode, hf, ha, hdf', hda, hu3, hf32,
+        ha32⟩, ⟨hsl, hge, hz12, hwf1, hwa1⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hsp hdf hal hN h14 h15 hdi hsi hdx hn32 hr32 hlo hlo' h14' h15' hent htop hcap hwp hup hg h4 h5 he32 ht5
+      hsp2U hsp2 hv hnode hf ha hdf' hda hu3 hf32 ha32 hsl hge hz12 hwf1 hwa1
+    xstep 18
+    all_goals obtain ⟨⟨hsp, hdf, hal, hN, h14, h15, hdi, hsi, hdx⟩, ⟨hn32, hr32, hlo, hlo', h14', h15', hent, htop,
+                hcap⟩, ⟨hwp, hup, hg, h4, h5, he32, ht5, hsp2U, hsp2⟩, ⟨hv, hnode, hf, ha, hdf', hda, hu3, hf32,
+                ha32⟩, ⟨hsl, hge, hz12, hwf1, hwa1⟩⟩ := E3 ()
     ·
       xend
       exact sc_give GiveUp.exhausted h14' h15' hdf hkept (by
@@ -326,7 +345,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) (hkeep : TablesKe
       obtain ⟨hms1, hq1, hm1⟩ := hφ
       dsimp only [callEntry, X86WP.afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hm1 ⊢
       rw [sub_40_8 hT48, memRegion_zero, SepProp.emp_sepConj]
-      xrunH hk
+      have E4 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, hN, h14, h15, hdi, hsi, hdx⟩, ⟨hn32, hr32, hlo, hlo', h14', h15',
+          hent, htop, hcap⟩, ⟨hwp, hup, hg, h4, h5, he32, ht5, hsp2U, hsp2⟩, ⟨hv, hnode, hf, ha, hdf', hda, hu3, hf32,
+          ha32⟩, ⟨hsl, hge, hz12, hwf1, hwa1, hT48, hrd, hm1⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+      clear hsp hdf hal hN h14 h15 hdi hsi hdx hn32 hr32 hlo hlo' h14' h15' hent htop hcap hwp hup hg h4 h5 he32 ht5
+        hsp2U hsp2 hv hnode hf ha hdf' hda hu3 hf32 ha32 hsl hge hz12 hwf1 hwa1 hT48 hrd hm1
+      xstep 5
+      all_goals obtain ⟨⟨hsp, hdf, hal, hN, h14, h15, hdi, hsi, hdx⟩, ⟨hn32, hr32, hlo, hlo', h14', h15', hent, htop,
+                  hcap⟩, ⟨hwp, hup, hg, h4, h5, he32, ht5, hsp2U, hsp2⟩, ⟨hv, hnode, hf, ha, hdf', hda, hu3, hf32,
+                  ha32⟩, ⟨hsl, hge, hz12, hwf1, hwa1, hT48, hrd, hm1⟩⟩ := E4 ()
       have hS1 : x1.S = x.x.S := hms1.S'
       have hB1 : x1.B = x.x.B := hms1.B'
       have hlo1 : x1.lo = x.x.lo := hms1.lo'
@@ -388,7 +417,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) (hkeep : TablesKe
         have ha'32 := (MkApp.kid_facts2 hq2.img ha'1).2.2
         have hf'2 : (x2.st.decodeE s1.regs.rax.toBitVec.toNat).isSome := isSome_decodeE_ext hx2 hf'1
         have hms12 : MakeStep x.x x2 := MakeStep.trans hms1 hms2 hq1
-        xrunH hk
+        xstep 6
+        all_goals try (show X86WP.ExitS _ _ _ _; xrunH hk)
         rotate_right
         ·
           rename_i hc1 hc2
@@ -456,7 +486,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) (hkeep : TablesKe
             obtain ⟨hmk3, hok3, hg3⟩ := hφ
             dsimp only [callEntry, X86WP.afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hmk3 ⊢
             rw [sub_40_8 hT48, memRegion_zero, SepProp.emp_sepConj]
+            have E6 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, h14, h15, h14', h15', hent, hg⟩, ⟨h4, h5, ht5, hv, hnode,
+                hdf', hda, hu3, hwf1⟩, ⟨hwa1, hrd, hm1, hS1, hB1, hlo1, hda1, hrd1, hf'1⟩, ⟨hm2, hS2, hB2, ha'1,
+                hf'2⟩⟩ :
+                (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+                ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+            clear hsp hdf hal h14 h15 h14' h15' hent hg h4 h5 ht5 hv hnode hdf' hda hu3 hwf1 hwa1 hrd hm1 hS1 hB1 hlo1
+              hda1 hrd1 hf'1 hm2 hS2 hB2 ha'1 hf'2
             xrunH hk
+            all_goals obtain ⟨⟨hsp, hdf, hal, h14, h15, h14', h15', hent, hg⟩, ⟨h4, h5, ht5, hv, hnode, hdf', hda,
+                        hu3, hwf1⟩, ⟨hwa1, hrd, hm1, hS1, hB1, hlo1, hda1, hrd1, hf'1⟩, ⟨hm2, hS2, hB2, ha'1, hf'2⟩⟩
+                        := E6 ()
             xend
             refine sc_ret { x2 with st := st3, img := img3 } (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl
               hsaved hkept (MakeStep.trans hms12 (MakeStep.of_mkApp hq2 hmk3 hok3.wf hg3) hq2)
@@ -521,11 +561,16 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2)
       BitVec.ofNat 32 y := by
     rw [hz, ← WordsU.u64At_hi x.x.img.us (x.a.e + 2), hfld.1, pack_hiU hsn32]
   have hex : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat + 3 < x.x.img.us.length := by omega
-  have hsl : x.x.lo.toNat + 1048576 ≤ x.x.lim.toNat := hq.slack
+  have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
   have hge : x.x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 32) hge
   rw [frame4 hge]
+  have E7 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, h14, h15, hview, h14', h15', hv⟩, ⟨hdsn, hdy, hent, hentn, hfit,
+      hU3⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+  clear hsp hdf hal h14 h15 hview h14' h15' hv hdsn hdy hent hentn hfit hU3
   xrunH hk
+  all_goals obtain ⟨⟨hsp, hdf, hal, h14, h15, hview, h14', h15', hv⟩, ⟨hdsn, hdy, hent, hentn, hfit, hU3⟩⟩ := E7 ()
   ·
     xend
     exact sc_give GiveUp.exhausted h14' h15' hdf hkept (by
@@ -605,7 +650,14 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     have hBw1 := hsa1.arena
     simp only [QCells, StoreCells2, LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell]
     rw [hS1, hB1, ← h14, ← h15]
+    have E8 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, h14, h15, hview, h14', h15', hv⟩, ⟨hdsn, hdy, hent, hentn, hfit,
+        hU3, hrd, hm1, hS1⟩, ⟨hB1, hlo1, hy'1, hent1, hentn1, hU2, hU6⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hsp hdf hal h14 h15 hview h14' h15' hv hdsn hdy hent hentn hfit hU3 hrd hm1 hS1 hB1 hlo1 hy'1 hent1 hentn1
+      hU2 hU6
     xrunH hk
+    all_goals obtain ⟨⟨hsp, hdf, hal, h14, h15, hview, h14', h15', hv⟩, ⟨hdsn, hdy, hent, hentn, hfit, hU3, hrd, hm1,
+                hS1⟩, ⟨hB1, hlo1, hy'1, hent1, hentn1, hU2, hU6⟩⟩ := E8 ()
     ·
       rename_i hc
       have hne : (s1.regs.rax.toBitVec.toNat == y) = false := by simpa using sw32_ne hy'32 hc
@@ -653,7 +705,15 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2)
           ⟨rfl, rfl, hss2, rfl, rfl, rfl, rfl, Nat.le_refl _, rfl, rfl, rfl, fun _ => htac2', rfl⟩
         rw [sub_24_8 hT32, memRegion_zero, SepProp.emp_sepConj]
         simp only [StoreCells2]
+        have E9 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, h14, h15, hview, h14', h15', hv⟩, ⟨hdsn, hdy, hent, hentn,
+            hfit, hU3, hrd, hm1, hS1⟩, ⟨hB1, hlo1, hy'1, hent1, hentn1, hU2, hU6, hc, hdsn1⟩⟩ :
+            (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+            ∧ _))
+        clear hsp hdf hal h14 h15 hview h14' h15' hv hdsn hdy hent hentn hfit hU3 hrd hm1 hS1 hB1 hlo1 hy'1 hent1
+          hentn1 hU2 hU6 hc hdsn1
         xrunH hk
+        all_goals obtain ⟨⟨hsp, hdf, hal, h14, h15, hview, h14', h15', hv⟩, ⟨hdsn, hdy, hent, hentn, hfit, hU3, hrd,
+                    hm1, hS1⟩, ⟨hB1, hlo1, hy'1, hent1, hentn1, hU2, hU6, hc, hdsn1⟩⟩ := E9 ()
         xend
         refine sc_ret { x1 with st := st', img := img', tv := vi' }
           (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept
@@ -721,15 +781,5 @@ theorem substConst0_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2) (h
     (substConst0C T).Meets 0 (Kraken.Labels.label! "subst_const0") := by
   intro x R ra t hcall hargs hacc hstk
   exact sc_all hk T hkeep hdecl hpj hmk (x.a.e + 1) x R ra t hcall ⟨hargs, Nat.lt_succ_self _⟩ hacc hstk
-
-/-- **`subst_const0`, the pinned text**, placed anywhere: it meets
-`substConst0C T` for every view `T` of the other tables that `st_mk_app` keeps and that gives the names' declaration
-words, given the contracts of `st_mk_app` and of `st_mk_proj` over `T`. -/
-theorem subst_const0_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 k) (T : Tables2)
-    (hkeep : TablesKeep2 T) (hdecl : ∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us)
-    (hpj : (mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj"))
-    (hmk : MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")) :
-    (substConst0C T).Meets 0 (Kraken.Labels.label! "subst_const0") :=
-  substConst0_meets_code (code_eq_text ▸ hk) T hkeep hdecl hpj hmk
 
 end ConLecheX86.F2.Prove.F9.PinsC.SC0

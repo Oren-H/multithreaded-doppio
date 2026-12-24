@@ -87,18 +87,6 @@ theorem defeqArg_run {k : KnotH} {fe : EnvV} {σ : RState} {d a ta ty : Handle} 
   show (isEagerReduceH fe a >>= fun r => _) σ = _
   rw [RM.bind_ok hb]
 
-/-- A child of a live node of a well-formed store is live. -/
-theorem live_app_fn {st : Store} (hwf : st.WF2) {a f x : Handle} (ha : st.viewE? a = some (.app f x)) :
-    LiveE st f := by
-  have hs := ConLecheX86.Link.decodeE_isSome_of_view hwf.toWF ha
-  rw [ConLecheX86.Link.decodeE_of_view hwf.toWF ha] at hs
-  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp hs
-  obtain ⟨F, X, hF, -, -⟩ := ConLecheX86.Link.opt2_eq_some.mp hc
-  obtain ⟨v, hv⟩ := live_of_decodeE (by rw [hF]; rfl)
-  show (st.viewE? f).isSome
-  show (match st.node? f with | some (.e v) => some v | _ => none).isSome
-  rw [hv]; rfl
-
 /-! ## A tail jump in the knot form -/
 
 section Tail
@@ -376,7 +364,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferDarg.code 
   have hHx := hH _ _ _ hrep
   have hLx := hL _ _ _ hrep
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc.1.1
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x.x.hs.length) := by rw [h14]; exact hacc.2.2.2.1
   obtain ⟨ha0, ha2, hwl, hal', ha32⟩ := live_facts hok hla
   have hH45 : RdOK (s.regs.r14.toBitVec + 8372#64) 4 := rd_h45 hLx hHr

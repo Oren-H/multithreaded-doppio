@@ -27,12 +27,9 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4.P0bCLFacts
 import ConLecheX86.Prove.F11.G4.P0bREccLib
 import ConLecheX86.Prove.F11.G4.P0bRCallsMain
-import ConLecheX86.Prove.F11.G4.P0bCLLams150
 
 open Kraken.X64
 
@@ -48,7 +45,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4
 
 open_if_ns ConLecheX86.Prove.F11.G4.P0b
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4 ConLecheX86.F2.Prove.F11.G4.P0b
-open ConLecheX86.F2.Prove.F11.G4.P0bCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P0bCode (code)
 
 set_option linter.unusedSectionVars false
 

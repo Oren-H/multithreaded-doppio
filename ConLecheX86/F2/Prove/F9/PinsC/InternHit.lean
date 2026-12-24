@@ -80,6 +80,57 @@ theorem internLsT_hit (hwf : st.WF) {us : List Level} {h : Handle} (hd : st.deco
   simp only [ConLecheX86.Model.NatPins.internLsTF2, internLevelsT_hit hwf hs hl]
   exact intern_hitN hwf (node?_of_viewLs hv)
 
+/-- **A variable that decodes is found**, in every open context. -/
+theorem mkVarAs_hit2 {i : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF) (ht : st.decodeE ty = some et)
+    (hd : st.decodeE h = some (.fvar i et)) : ConLecheX86.Model.NatPins.mkVarAsF2 st i ty = some (h, st) := by
+  obtain ⟨j, a, hij, hv, -, ha⟩ := decodeE_fvar_inv hd
+  cases decodeE_inj hwf ha ht
+  have hself : ConLecheX86.Model.NatPins.isVarAs st i ty h = true := by
+    unfold ConLecheX86.Model.NatPins.isVarAs; rw [hv]; simp only [beq_self_eq_true, Bool.true_and, beq_iff_eq]; exact hij.symm
+  have hpos := viewE_pos hwf hv
+  have hmake : j < 2 ^ 29 → st.mkFVar2 j ty = some (h, st) := by
+    intro hj
+    rw [mkFVar2_eq hj]
+    have hx : st.index[Node.e (.fvar j ty)]? = some h := (hwf.index _ h).2 (node?_of_viewE hv)
+    show st.intern2 (.e (.fvar j ty)) = _
+    unfold Store.intern2; rw [hx]
+  have same : ∀ {h'}, ConLecheX86.Model.NatPins.isVarAs st i ty h' = true → (some (h', st) : Option (Handle × Store)) = some (h, st) := by
+    intro h' h1
+    rw [decodeE_inj hwf (ConLecheX86.Link.NatPins.isVarAs_dec hwf ht h1) hd]
+  unfold ConLecheX86.Model.NatPins.mkVarAsF2
+  by_cases hj : j < 2 ^ 29
+  · by_cases h0 : st.ctx[j]?.getD 0 = 0
+    · have e : i = j := by rw [hij]; simp only [Store.numIn, hj, h0, if_true]
+      subst e
+      rw [if_pos ⟨hj, h0⟩]
+      exact hmake hj
+    · have e : i = 2 ^ 29 + (st.ctx.length + (2 * j + 1)) := by rw [hij]; simp only [Store.numIn, hj, h0, if_true, if_false]
+      rw [if_neg (by omega)]
+      split
+      · next h1 => exact same h1
+      · split
+        · next h1 => exact same h1
+        · have e2 : (i - 2 ^ 29 - st.ctx.length) / 2 = j := by omega
+          rw [e2, if_pos ⟨hj, (Store.numIn_plain hj).trans hij.symm⟩]
+          exact hmake hj
+  · cases hp : st.ctx.idxOf? h with
+    | some p =>
+      have e : i = p := by rw [hij]; simp only [Store.numIn, hj, if_false, hp]
+      subst e
+      have hc : st.ctx[i]?.getD 0 = h := by
+        rw [List.idxOf?_eq_some_iff] at hp
+        obtain ⟨hlt, hx, -⟩ := hp
+        simp only [List.getElem?_eq_getElem hlt, Option.getD_some]
+        simpa using hx
+      rw [hc, if_neg (fun hx => Nat.ne_of_gt hpos hx.2), if_pos hself]
+    | none =>
+      have e : i = 2 ^ 29 + (st.ctx.length + 2 * h) := by rw [hij]; simp only [Store.numIn, hj, if_false, hp]
+      rw [if_neg (by omega)]
+      split
+      · next h1 => exact same h1
+      · have e2 : (i - 2 ^ 29 - st.ctx.length) / 2 = h := by show @Eq Nat _ _; omega
+        rw [e2, if_pos hself]
+
 /-- **The memoised term intern hits**: with a sound memo, a term some handle `h` decodes to is interned to `h`,
 the store unchanged; the memo that comes back is sound. -/
 theorem internExprGo_hit (hwf : st.WF) : ∀ (T : Expr) {m : EMemo} {h : Handle}, EMemoOK st m →
@@ -89,9 +140,9 @@ theorem internExprGo_hit (hwf : st.WF) : ∀ (T : Expr) {m : EMemo} {h : Handle}
     have hk : st.mkBVar2 i = some (h, st) := intern_hitN hwf (node?_of_viewE hv)
     exact ⟨m, by simp only [ConLecheX86.Model.NatPins.internExprGoF2, hk], hm⟩
   | .fvar idx ty, m, h, hm, hd => by
-    obtain ⟨tyh, hv, -, ht⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, tyh, -, hv, -, ht⟩ := decodeE_fvar_inv hd
     obtain ⟨m₁, h₁, hm₁⟩ := internExprGo_hit hwf ty hm ht
-    have hk : st.mkFVar2 idx tyh = some (h, st) := intern_hitN hwf (node?_of_viewE hv)
+    have hk : ConLecheX86.Model.NatPins.mkVarAsF2 st idx tyh = some (h, st) := mkVarAs_hit2 hwf ht hd
     exact ⟨m₁, by simp only [ConLecheX86.Model.NatPins.internExprGoF2, h₁, hk], hm₁⟩
   | .sort u, m, h, hm, hd => by
     obtain ⟨uh, hv, -, hu⟩ := decodeE_sort_inv hd

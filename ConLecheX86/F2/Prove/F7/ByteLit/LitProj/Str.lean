@@ -31,10 +31,11 @@ theorem r_str {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 16 ≤ 
   have hsn32 : x.a.sn < 2 ^ 32 := nameLt hok.wf2 hsn
   obtain ⟨-, -, hi2, hiu, hi32⟩ := live_facts2 hok hv
   have hu6 : (Node.e (.strLit x.a.w)).units = 6 := rfl
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hzx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat = x.a.h := zx32 hdx hi32
   have hi3 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat + 3 < x.x.img.us.length := by
     rw [hzx]; omega
+  have hr32 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat < 2 ^ 32 := by rw [hzx]; exact hi32
   have hL := hview _ _ _ hrep
   have hlen := hL.len
   have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x.x.hs.length) := by rw [h14]; exact hacc.2.2.2.1
@@ -58,7 +59,11 @@ theorem r_str {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 16 ≤ 
       have h0 : s.regs.rsi.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [hsi, hi]; rfl)
       rw [h0] at h; exact absurd h (by decide))
     | skip
-  xstep 3
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
+    (MemRd.of_words32_ix (a := s.regs.r15.toBitVec) (idx := BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec))
+      (vs := x.x.img.us) (c := 12) rfl rfl rfl (by decide) (by xent) hi3)
+    (unit_acc hB hr32 hi3 (by decide) (by decide))) OpRdM.imm ?_
+  xstep 1
   all_goals first
     | (
       exfalso
@@ -137,14 +142,29 @@ theorem r_str {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 16 ≤ 
           have hi22 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat + 2 < x2.img.us.length := by
             rw [hzx]; omega
           have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
-            rw [h15]; exact RdOK.of_wr (hacc.of_geom hG2).1.2.1
+            rw [h15]; exact (hacc.of_geom hG2).1.2.1
           obtain ⟨hkb, hk32⟩ := ByteLit.kid_bytes hok2 hv2
           have hkid : litKid x.a.w = x.a.w := by
             unfold litKid; rw [ite_eq_left hw]
           simp only [KCells, StoreCells2]
           rw [← h14, ← h15]
-          xrun hk
-          · have hv0 := resB_true (r := s2.regs.rax.toBitVec) hres2 (by assumption)
+          xstep 2
+          · xrun hk
+            have hv0 := resB_false (r := s2.regs.rax.toBitVec) hres2 (by assumption)
+            subst hv0
+            xend
+            refine ret0 V (w1 := s.regs.rbx.toBitVec) σ2 x2 φ2 hsp h8 rfl (by first | rfl | exact hdf) hsaved hkept rfl
+              (m_str_tab hi hw hn hm1 hm2) hrep2 hG2 hX2 hΦ2 hP2 ?_
+            simp only [KCells, StoreCells2]
+            rw [← h14, ← h15]
+            xsep hm
+          ·
+            refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp
+              (MemRd.of_words32_ix (a := s.regs.r15.toBitVec) (idx := BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec))
+                (vs := x2.img.us) (c := 8) rfl rfl rfl (by decide) (by xent) hi22)
+              (unit_acc hB2 hr32 hi22 (by decide) (by decide)))) WrM.reg32 ?_
+            xrun hk
+            have hv0 := resB_true (r := s2.regs.rax.toBitVec) hres2 (by assumption)
             subst hv0
             refine jmp1 V (nd := nd) hnc hmk σ2 x2 φ2 (litKid x.a.w) (w1 := s.regs.rbx.toBitVec)
               (fun st h => Or.inl h) hsp h8 hneed1 hal h14 h15 hφt hlim hacc harea rfl rfl rfl (by first | rfl | exact hdf) hsaved
@@ -158,14 +178,6 @@ theorem r_str {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 16 ≤ 
             · simp only [KCells, StoreCells2]
               rw [← h14, ← h15]
               xsep hm
-          · have hv0 := resB_false (r := s2.regs.rax.toBitVec) hres2 (by assumption)
-            subst hv0
-            xend
-            refine ret0 V (w1 := s.regs.rbx.toBitVec) σ2 x2 φ2 hsp h8 rfl (by first | rfl | exact hdf) hsaved hkept rfl
-              (m_str_tab hi hw hn hm1 hm2) hrep2 hG2 hX2 hΦ2 hP2 ?_
-            simp only [KCells, StoreCells2]
-            rw [← h14, ← h15]
-            xsep hm
   · have hn := name_f hdi hL.strN (by assumption)
     xend
     refine ret0 V (w1 := s.regs.rbx.toBitVec) x.σ x.x x.φ hsp h8 rfl (by first | rfl | exact hdf) hsaved hkept rfl

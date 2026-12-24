@@ -12,7 +12,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
   ConLecheX86.Prove.F7 ConLecheX86.Prove.View ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Replace
-open ConLecheX86.Compose.Bridge (withArea meets_area freshT wTg dwT FreshFrom storeStep_of_fresh)
+open ConLecheX86.Compose.Bridge (withArea meets_area freshT wTg dwT FreshFrom)
 
 namespace ConLecheX86.Compose.Bridge.RfvK
 
@@ -110,53 +110,8 @@ abbrev Ix : Type := StoreTImg × Store × Nat
 def ddOf (dm : Nat) (lim rsp : BitVec 64) : Nat :=
   if lim.toNat ≤ rsp.toNat then rsp.toNat + 48 + dm - lim.toNat else 0
 
-/-- The walk words of the kept tables. -/
-def walkW (S : BitVec 64) (k : KeptW) : SepProp :=
-  ((S + 928#64) ↦₆₄ k.wb) ∗ ((S + 532#64) ↦₃₂ k.gen) ∗ (k.wb ↦₆₄* k.walk)
-
 /-- The new kept image: the walk's generation and area replaced. -/
 def keptOf (k : KeptW) (gen' : BitVec 32) (ws' : List (BitVec 64)) : KeptW := { k with gen := gen', walk := ws' }
-
-omit [XHost] in
-theorem kept_split (S B : BitVec 64) (k : KeptW) :
-    ∃ R : SepProp, ∀ g ws, keptCellsW S B (keptOf k g ws) = (R ∗ walkW S (keptOf k g ws)) := by
-  first
-    | exact ⟨keptRestW S k, fun g ws => keptCellsW_split S B (keptOf k g ws)⟩
-    | exact ⟨XCells S k.x ∗ PairCells S k.p ∗ ConLecheX86.Prove.Store.LitCell S k.lr ∗
-        DCells S oRuleB oRuleM oRuleS k.rule ∗ DCells S oLeqvB oLeqvM oLeqvS k.leqv ∗
-        ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne) ∗
-        ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK),
-        fun g ws => by simp only [keptCellsW, walkW, keptOf]; ac_nf⟩
-    | exact ⟨XCells S k.x ∗ PairCells S k.p ∗ ConLecheX86.Prove.Store.LitCell S k.lr ∗
-        DCells S oRuleB oRuleM oRuleS k.rule ∗ DCells S oLeqvB oLeqvM oLeqvS k.leqv ∗
-        ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne),
-        fun g ws => by simp only [keptCellsW, walkW, keptOf]; ac_nf⟩
-    | exact ⟨XCells S k.x ∗ PairCells S k.p ∗ DCells S oRuleB oRuleM oRuleS k.rule ∗
-        DCells S oLeqvB oLeqvM oLeqvS k.leqv, fun g ws => by simp only [keptCellsW, walkW, keptOf]; ac_nf⟩
-
-omit [XHost] in
-theorem keptOK_walk {fe : EnvV} {img : StoreImg} {k : KeptW} {σ : RState} (h : keptOKW fe img k σ)
-    {g : BitVec 32} {ws : List (BitVec 64)} (hl : ws.length = aWords) (hs : StampsLe g ws) :
-    keptOKW fe img (keptOf k g ws) σ := by
-  first
-    | exact ⟨h.krel, h.t89, h.t11, h.side, h.leqvVals, h.inst, hl, hs, h.lrel, h.lbound, h.lbvLen, h.lbvFit, h.lbvOK,
-        h.geom⟩
-    | exact ⟨⟨h.1.krel, h.1.t89, h.1.t11, h.1.side, h.1.leqvVals, h.1.inst, hl, hs, h.1.lrel, h.1.lbound, h.1.lbvLen, h.1.lbvFit, h.1.lbvOK, h.1.geom⟩, { h.2 with }⟩
-
-omit [XHost] in
-theorem kept_walkLen {fe : EnvV} {img : StoreImg} {k : KeptW} {σ : RState} (h : keptOKW fe img k σ) :
-    k.walk.length = aWords := by
-  first | exact h.walkLen | exact h.1.walkLen
-
-omit [XHost] in
-theorem kept_stamps {fe : EnvV} {img : StoreImg} {k : KeptW} {σ : RState} (h : keptOKW fe img k σ) :
-    StampsLe k.gen k.walk := by
-  first | exact h.stamps | exact h.1.stamps
-
-omit [XHost] in
-theorem decode_of_live {st : Store} (hwf : st.WF) {h : Handle} (hl : LiveE st h) : (st.decodeE h).isSome := by
-  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (show (st.viewE? h).isSome = true from hl)
-  exact ConLecheX86.Link.decodeE_isSome_of_view hwf hv
 
 omit [XHost] in
 theorem live_of_decode {st : Store} {h : Handle} (hd : (st.decodeE h).isSome) : LiveE st h := by

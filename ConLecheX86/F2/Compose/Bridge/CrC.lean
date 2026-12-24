@@ -5,7 +5,6 @@ import ConLecheX86.M4a.Names
 import ConLecheX86.M4a.ResWalk
 import Kraken.X64.Parser
 import X86WP.Core
-import AsmRead
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.F9.LpSpec
 import ConLecheX86.Prove.Env.Contracts
@@ -92,7 +91,7 @@ theorem crC_of_crTopC (T : Tables2)
     rw [pure_sepConj]
     refine ⟨⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hf, rfl, rfl, rfl, rfl⟩,
       ⟨hrep.img, hrep.tab, hrep.env, hrep.okv, hrep.pins, Nat.lt_of_le_of_lt hf hrep.fuel, hrep.slack, hl,
-        hrep.wfit, hsl, hrep.lit⟩⟩, ?_⟩
+        hrep.wfit, hsl, hrep.lit, hrep.closed⟩⟩, ?_⟩
     have e : CrForm.TopCells c gen' aws' f' t.noMem.regs.rsp.toBitVec ∗ T.cells y.x.S y.x.tv ⊢
         QCells { y.x with gen := gen', ws := aws', f := f' } ∗ emp ∗
           memRegion y.x.lo (t.noMem.regs.rsp.toBitVec.toNat - y.x.lo.toNat) := by

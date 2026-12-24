@@ -152,8 +152,6 @@ theorem ctx_span_arr (C rt0 grt rdx rt1 H rt4 : BitVec 64) (n np nh : Nat)
   unfold ArrRoom
   exact entails_trans reorder_span (ctx_span C rt0 grt rdx rt1 H rt4 n np nh hX0 htop hdxlo hdxhi hHlo hHhi)
 
-/-- **The record closed after the holes call, with the hole list's bytes kept**: `nctxFix_freezes` with the
-hole list held a second time (a read-only cell may be held twice) as the span `[H, H + 4 |hs|)`. -/
 theorem nctxFix_freezes_room (C H : BitVec 64) (ctx : NestCtx) (hs : List Handle)
     (hlen : hs.length = ctx.names.length) (hlt : ∀ x ∈ hs, x < 2 ^ 32)
     (hrd : RdOK H (4 * (hs.map (BitVec.ofNat 32)).length)) (hb : 4 * hs.length ≤ 2 ^ 64) :

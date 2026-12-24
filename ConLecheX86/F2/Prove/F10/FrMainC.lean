@@ -7,8 +7,6 @@ import ConLecheX86.M6.BuiltinLink
 import ConLecheX86.F2.Prove.F1.PgView
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.Lines
-import ConLecheX86.Compose.CutTieC3
-import ConLecheX86.F2.Tie
 import ConLecheX86.F2.Prove.F1.PsView
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
@@ -35,9 +33,9 @@ open ConLecheX86.Prove.F10.BiInit (HCells RoCells HRel boolW)
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs biInitC BiCells NameW2)
 open ConLecheX86.Prove.F1.PsView (nilBytes)
 open ConLecheX86.Prove.F1.Lines (splitLines)
-open ConLecheX86.Prove.F10.ResetIds (frResetC IdsRoom)
+open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
 open ConLecheX86.Prove.F10.Prep (OrderImg OrderCells OrderAcc ofOrder)
-open ConLecheX86.F2.Prove.F10.Prep (HoistSpec prPrepC)
+open ConLecheX86.F2.Prove.F10.Prep (HoistSpec)
 open ConLecheX86.Prove.F1 (GiveUpAt bytesU)
 
 namespace ConLecheX86.F2.Prove.F10.FrMain

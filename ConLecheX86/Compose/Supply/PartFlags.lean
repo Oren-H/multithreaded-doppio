@@ -3,7 +3,6 @@ import ConLecheX86.Prove.F10.FrMainPure
 open Kraken.X64
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Prove.Store
-open ConLecheX86.Prove.F10.FrMain (BiFlags)
 
 namespace ConLecheX86.Compose.Supply.PartFlags
 

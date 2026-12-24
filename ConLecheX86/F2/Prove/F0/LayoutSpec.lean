@@ -10,8 +10,6 @@ open ConLecheX86.Prove.F0.Layout (xOf logOf lgApp lgLam lgPi lgGen hotLimit hot0
 
 namespace ConLecheX86.F2.Prove.F0.Layout
 
-def lgX (inl : Nat) : Nat := logOf (xOf inl / 2 ^ C_XMAP_DIVLOG) C_XMAP_MINLOG C_XMAP_MAXLOG
-
 /-- The empty store's image (second form): `C_ARENA_WORDS` zero units at the arena, top `ARENA_TOP_INIT`, the
 three hot tables empty. -/
 def img0 (W : BitVec 64) (inl : Nat) : StoreImg2 where
@@ -21,9 +19,7 @@ def img0 (W : BitVec 64) (inl : Nat) : StoreImg2 where
   tapp := hot0 (at' W W_TAPP) (lgApp inl)
   tlam := hot0 (at' W W_TLAM) (lgLam inl)
   tpi := hot0 (at' W W_TPI) (lgPi inl)
-
-/-- The empty T_GEN (8-byte slots, all zero). -/
-def gen0 (W : BitVec 64) (inl : Nat) : GenImg :=
-  ⟨at' W W_TGEN, lgGen inl, 0, hotLimit (lgGen inl), List.replicate (2 ^ lgGen inl) 0⟩
+  fl := 0
+  old := ConLecheX86.Model.Store.empty2 C_ARENA_WORDS
 
 end ConLecheX86.F2.Prove.F0.Layout

@@ -43,7 +43,6 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F11.G2.ConsCtors
 import ConLecheX86.F2.Prove.F11.G2.IdxSorts
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.G4.P3Seeds
@@ -66,8 +65,6 @@ open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4T ConLecheX86.F2.
 open ConLecheX86.F2.Prove.F11.G4.P3.ClassSeeds
 open ConLecheX86.Prove.F11.G4.P3.ClassSeeds (NctxRO Args TmajSeedRO msSeedRO cells regs KeyMade SeedsMade seedsEnd SeedsGaps out sig)
 open ConLecheX86.Prove.F11.G4.P3.ClassesNfsProof (wpS_exP wpS_callA am_bind_ok allLive_ext ro_HsRO addr_succ)
-
-theorem code_eq_text2 : ConLecheX86.Prove.F11.G4.P3.ClassSeedsProof.code = ConLecheX86.Text.F2.fn.ib_class_seeds := by rfl
 
 /-! ## The model, one class and one parameter at a time -/
 
@@ -517,7 +514,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.G4.P3.ClassSeedsP
       dsimp only
       refine ⟨⟨?_, h14', h15', ?_, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal⟩, ?_, ?_,
         Nat.zero_le _, ?_, ConLecheX86.F2.Prove.F11.G2.IdxSorts.Done.zero _ _ _ _ _, Nat.le_refl _, rfl, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka,
-        ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ?_, ?_, hnc0, (by intro _ h; cases h), (by intro _ h; simp at h), rfl⟩
+        ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ?_, ?_, hnc0, (by intro _ h; cases h), (by intro _ h; simp at h), rfl⟩
       · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 104#64 + 104#64
         rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
       · first | rfl | exact hdf

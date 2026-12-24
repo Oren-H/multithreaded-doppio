@@ -157,11 +157,19 @@ structure Store where
   install (`setLitRes`; bits 0, 1 and 2 of a state-block word on the machine); read by `resOf`. -/
   natRes : Bool := false
   strRes : Bool × Bool := (false, false)
+  ctx : List Handle := []
 
 namespace Store
 
+/-- The store with the open context `G`: every node as it is. -/
+def withCtx (st : Store) (G : List Handle) : Store := { st with ctx := G }
+
+@[simp] theorem withCtx_self (st : Store) : st.withCtx st.ctx = st := rfl
+@[simp] theorem withCtx_withCtx (st : Store) (G G' : List Handle) : (st.withCtx G).withCtx G' = st.withCtx G' := rfl
+@[simp] theorem withCtx_ctx (st : Store) (G : List Handle) : (st.withCtx G).ctx = G := rfl
+
 /-- The empty store of a given capacity (`top = 1`: word 0 is not a node). -/
-def empty (cap : Nat) : Store := ⟨∅, ∅, 1, cap, ∅, ∅, false, (false, false)⟩
+def empty (cap : Nat) : Store := ⟨∅, ∅, 1, cap, ∅, ∅, false, (false, false), []⟩
 
 /-- The node at a handle. -/
 @[inline] def node? (st : Store) (h : Handle) : Option Node := st.nodes[h]?.map Entry.node
@@ -242,11 +250,71 @@ def decodeLs (st : Store) (h : Handle) : Option (List Level) :=
   | some us => if us.all (· < h) then st.decodeLList us else none
   | none => none
 
+/-- **The number under which a variable stands in the term**, for the node `h` with the number `idx`: a number below `2 ^ 29` is itself, where the open context
+has no variable; a named variable's number is its place in the context. A variable that is neither has a number of its own that lies behind every place. -/
+def numIn (ctx : List Handle) (h idx : Nat) : Nat :=
+  if idx < 2 ^ 29 then (if ctx[idx]?.getD 0 = 0 then idx else 2 ^ 29 + (ctx.length + (2 * idx + 1)))
+  else match ctx.idxOf? h with
+    | some p => p
+    | none => 2 ^ 29 + (ctx.length + 2 * h)
+
+/-- With nothing open a number below `2 ^ 29` is itself. -/
+theorem numIn_nil {h idx : Nat} (hi : idx < 2 ^ 29) : numIn [] h idx = idx := by simp [numIn, hi]
+
+/-- A number below `2 ^ 29` means the same in every node. -/
+theorem numIn_plain {ctx : List Handle} {h h' idx : Nat} (hi : idx < 2 ^ 29) : numIn ctx h idx = numIn ctx h' idx := by simp only [numIn, hi, if_true]
+
+/-- Two variables with the same number are the same node, or have the same number below `2 ^ 29` in their nodes. -/
+theorem numIn_inj {ctx : List Handle} {h h' i i' : Nat} (h0 : 0 < h) (h0' : 0 < h') (e : numIn ctx h i = numIn ctx h' i') :
+    (i < 2 ^ 29 ∧ i = i') ∨ (2 ^ 29 ≤ i ∧ 2 ^ 29 ≤ i' ∧ h = h') := by
+  have key : ∀ {x p : Nat}, ctx.idxOf? x = some p → p < ctx.length ∧ ctx[p]?.getD 0 = x := by
+    intro x p hp
+    rw [List.idxOf?_eq_some_iff] at hp
+    obtain ⟨hlt, hx, -⟩ := hp
+    refine ⟨hlt, ?_⟩
+    simp only [List.getElem?_eq_getElem hlt, Option.getD_some]
+    simpa using hx
+  by_cases hi : i < 2 ^ 29 <;> by_cases hi' : i' < 2 ^ 29 <;> simp only [numIn, hi, hi', if_true, if_false] at e
+  · left; refine ⟨hi, ?_⟩
+    split at e <;> split at e <;> omega
+  · exfalso
+    cases hp : ctx.idxOf? h' with
+    | none => simp only [hp] at e; split at e <;> omega
+    | some p =>
+      obtain ⟨h1, h2⟩ := key hp
+      simp only [hp] at e
+      split at e
+      · rename_i h3; subst e; exact Nat.ne_of_gt h0' (h2.symm.trans h3)
+      · omega
+  · exfalso
+    cases hp : ctx.idxOf? h with
+    | none => simp only [hp] at e; split at e <;> omega
+    | some p =>
+      obtain ⟨h1, h2⟩ := key hp
+      simp only [hp] at e
+      split at e
+      · rename_i h3; subst e; exact Nat.ne_of_gt h0 (h2.symm.trans h3)
+      · omega
+  · right; refine ⟨by omega, by omega, ?_⟩
+    cases hp : ctx.idxOf? h with
+    | none =>
+      cases hq : ctx.idxOf? h' with
+      | none => simp only [hp, hq] at e; omega
+      | some q => have := (key hq).1; simp only [hp, hq] at e; omega
+    | some p =>
+      have h1 := key hp
+      cases hq : ctx.idxOf? h' with
+      | none => simp only [hp, hq] at e; omega
+      | some q =>
+        simp only [hp, hq] at e
+        subst e
+        exact h1.2.symm.trans (key hq).2
+
 /-- An EXPRESSION node's term. -/
 def decodeE (st : Store) (h : Handle) : Option Expr :=
   match st.viewE? h with
   | some (.bvar i) => some (.bvar i)
-  | some (.fvar idx ty) => if hty : ty < h then (decodeE st ty).map (.fvar idx) else none
+  | some (.fvar idx ty) => if hty : ty < h then (decodeE st ty).map (.fvar (numIn st.ctx h idx)) else none
   | some (.sort u) => (below h u (st.decodeL u)).map .sort
   | some (.const n us) => opt2 Expr.const (below h n (st.decodeN n)) (below h us (st.decodeLs us))
   | some (.app f a) =>
@@ -358,16 +426,17 @@ def intern (st : Store) (v : Node) : Option (Handle × Store) :=
                       res := if st.resOf v then st.res.insert st.top else st.res.erase st.top,
                       decl := st.decl,
                       natRes := st.natRes,
-                      strRes := st.strRes })
+                      strRes := st.strRes,
+                      ctx := st.ctx })
     else none
 
 /-- `intern`'s add arm for compiled code: the store is taken apart before the tables are
 updated, so they are not shared at the insert and are updated in place. Same value as `intern`. -/
 @[noinline] def internAddFast (st : Store) (v : Node) (hd : Hdr) (r : Bool) : Handle × Store :=
   match st with
-  | ⟨nodes, index, top, cap, res, decl, natRes, strRes⟩ =>
+  | ⟨nodes, index, top, cap, res, decl, natRes, strRes, ctx⟩ =>
     (top, ⟨nodes.insert top ⟨v, hd⟩, index.insert v top, top + v.words, cap,
-      if r then res.insert top else res.erase top, decl, natRes, strRes⟩)
+      if r then res.insert top else res.erase top, decl, natRes, strRes, ctx⟩)
 
 /-- `intern` as compiled code runs it: the header and the resolution bit are read first, then the store
 is handed to `internAddFast`. -/
@@ -396,7 +465,8 @@ def internFast (st : Store) (v : Node) : Option (Handle × Store) :=
 
 /-! The constructors by name (each is `intern` of one node). -/
 @[inline] def mkBVar (st : Store) (i : Nat) := st.internE (.bvar i)
-@[inline] def mkFVar (st : Store) (idx : Nat) (ty : Handle) := st.internE (.fvar idx ty)
+/-- A variable that has a number of its own; from `2 ^ 29` on a number is a name (`numIn`), and there is no answer. -/
+@[inline] def mkFVar (st : Store) (idx : Nat) (ty : Handle) := if idx < 2 ^ 29 then st.internE (.fvar idx ty) else none
 @[inline] def mkSort (st : Store) (u : Handle) := st.internE (.sort u)
 @[inline] def mkConst (st : Store) (n us : Handle) := st.internE (.const n us)
 @[inline] def mkApp (st : Store) (f a : Handle) := st.internE (.app f a)
@@ -483,8 +553,12 @@ structure Ext (st st' : Store) : Prop where
   nodes : ∀ (h : Handle) (ent : Entry), st.nodes[h]? = some ent → st'.nodes[h]? = some ent
   top : st.top ≤ st'.top
   cap : st'.cap = st.cap
+  /-- the same variables are open -/
+  ctx : st'.ctx = st.ctx
 
 instance : LE Store := ⟨Ext⟩
+
+theorem Ext.withCtx {st st' : Store} (h : Ext st st') (G : List Handle) : Ext (st.withCtx G) (st'.withCtx G) := ⟨h.nodes, h.top, h.cap, rfl⟩
 
 end Store
 

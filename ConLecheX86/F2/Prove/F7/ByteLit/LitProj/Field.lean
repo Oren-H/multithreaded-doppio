@@ -26,7 +26,7 @@ theorem r_field {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 16 �
   have hok := hrep.1
   obtain ⟨-, -, hi2, hiu, hi32⟩ := live_facts2 hok hv
   have hu6 : (Node.e (.strLit x.a.w)).units = 6 := rfl
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hzx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat = x.a.h := zx32 hdx hi32
   have hi3 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat + 3 < x.x.img.us.length := by
     rw [hzx]; omega

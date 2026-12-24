@@ -1,8 +1,6 @@
 import ConLecheX86.Prove.F11.NestN.Forms
-import ConLecheX86Text.F11Nroot1
 import ConLecheX86.Prove.F11.Nest.Keeps158
 import ConLecheX86.Prove.F11.Nest.Contracts2
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.RfvPolicy
 import X86WP.Loop.Tactic
 import X86WP.Heap.Lend
@@ -17,8 +15,7 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 namespace ConLecheX86.Prove.F11.NestN.Seeds
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc nsOut nsOutR roomSpan_join roomSpan_of_mem KeyRO KeyPRO
-  ProgRO HolesNRO)
+open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc nsOutR roomSpan_join roomSpan_of_mem KeyRO KeyPRO ProgRO HolesNRO)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9 (pointsToWords32RO words32RO_splitB)
 
@@ -52,7 +49,7 @@ macro_rules
   | `(tactic| sdrop $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-! ## The result -/

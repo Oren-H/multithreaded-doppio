@@ -1,9 +1,7 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.DefeqArms
 import ConLecheX86.F2.Prove.F7.QuickDefeq
 import ConLecheX86.Prove.Store.HotLemmas
 import ConLecheX86.Prove.Store.WordsSub
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.DefeqIface
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KFacts
@@ -283,11 +281,6 @@ defeq_list__empty:
     retq⸩
 
 def lcode : Program := lb0 ++ lb1 ++ lb2 ++ lb3 ++ lb4 ++ lb5
-
-/-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem ocode_eq_text : ocode = ConLecheX86.Text.Version14.fn.defeq_offset := by rfl
-
-theorem lcode_eq_text : lcode = ConLecheX86.Text.Version14.fn.defeq_list := by rfl
 
 section Model
 
@@ -1008,7 +1001,7 @@ theorem l_entry {k : Nat} (hk : XInfixAt lcode k) {n : Nat} (x : KArgs V LArgs) 
   obtain ⟨⟨hwS, -, -, -, -⟩, -, -, -, -⟩ := id hka
   have hr56 : X86WP.RdOK (s.regs.r14.toBitVec + 56#64) 8 := by
     rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by omega))
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hrr : X86WP.RdOK s.regs.rsp.toBitVec 8 := by
     have := (StackArea.guard (slack := 0) harea (by have := harea.1; omega)).1; simpa using this
   have hrsp' : s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hsp]
@@ -1075,7 +1068,7 @@ theorem l_loop {k : Nat} (hk : XInfixAt lcode k) {n : Nat} (hK : KnotMeets V K n
     hbl, hlen, hlas, hlbs, hRA, hRB⟩ := hL0
   have hka := hka0.of_geom hgeo
   obtain ⟨⟨hwS, -, -, -, -⟩, -, -, -, -⟩ := id hka
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have hr40 : (t.regs.rsp.toBitVec - 40#64).toNat = t.regs.rsp.toBitVec.toNat - 40 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   have hib : i < x.a.bs.length := by omega
@@ -1210,7 +1203,7 @@ theorem l_out {k : Nat} (hk : XInfixAt lcode k) {n : Nat} (x : KArgs V LArgs)
   obtain ⟨hL, ⟨hrepY, hgeo, hext, hφ, hext_pk⟩, hrax, hM⟩ := hpre
   obtain ⟨hsp40, h14e, h15e, hdf, hkept, hal, hge, hlo, h14, h15, -, hile, -, hbx, hbp, -, -, -, harea, hbl, -, -,
     -, -, -⟩ := hL
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
   have hsr' : X86WP.RdOK s.regs.rsp.toBitVec 48 := by rw [hsp40]; exact hsr
   have hsw' : X86WP.WrOK s.regs.rsp.toBitVec 48 := by rw [hsp40]; exact hsw
@@ -1239,11 +1232,6 @@ theorem defeq_list_meets_code {k : Nat} (hk : XInfixAt lcode k) {n : Nat} (hK : 
       | .next i σ y φ => l_next V K hk x R ra t i σ y φ
       | .out v σ y φ i => l_out V K hk x R ra t v σ y φ i)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
-
-theorem defeq_list_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.defeq_list k) {n : Nat}
-    (hK : KnotMeets V K n) (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ)) :
-    (listC V K n).Meets 0 (Kraken.Labels.label! "defeq_list") :=
-  defeq_list_meets_code V K (lcode_eq_text ▸ hk) hK hrefl
 
 end ListRegion
 

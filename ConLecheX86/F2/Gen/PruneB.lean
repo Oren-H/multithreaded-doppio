@@ -8,28 +8,7 @@ namespace ConLecheX86.F2.Gen.PruneB
 
 open Lean Elab Tactic Meta X86WP.Loop.Tac
 
-def pruneBudget : Nat := 20000
-
-def withBudget {α} (n : Nat) (m : TacticM α) : TacticM α :=
-  withTheReader Core.Context (fun c => { c with maxHeartbeats := n * 1000 }) (withCurrHeartbeats m)
-
-/-- `prune` with its own budget: `pruneOld`, then `pruneStruct` where that throws a runtime exception; a
-`pruneStruct` that throws one too keeps the goal (nothing changed). -/
-def pruneB (n : Nat) (g : MVarId) : TacticM Bool := do
-  match ← withBudget n (pruneOld g) with
-  | some r => return r
-  | none =>
-    let saved ← saveState
-    tryCatchRuntimeEx (do
-        let r ← withBudget n (pruneStruct g)
-        logInfo m!"xrunHB: pruneOld over its budget ({n}); pruneStruct closed the goal: {r}"
-        return r)
-      (fun _ => do
-        saved.restore
-        logInfo m!"xrunHB: pruneOld and pruneStruct over their budget ({n}); the goal is kept"
-        return false)
-
-partial def runAllB (n : Nat) (hk : Expr) (gs : List MVarId) (extra : Array Expr := #[]) :
+partial def runAllB (hk : Expr) (gs : List MVarId) (extra : Array Expr := #[]) :
     TacticM (List MVarId) := do
   let bs ← blocksOf hk
   let mut cuts := {}
@@ -65,7 +44,7 @@ partial def runAllB (n : Nat) (hk : Expr) (gs : List MVarId) (extra : Array Expr
       let mut todo := #[]
       let mut acc := acc0
       for g' in stepped do
-        if ← pruneB n g' then continue
+        if ← pruneStruct g' then continue
         match ← classify bs cuts g' with
         | .stop => acc := acc.push g'
         | .toCut bl =>
@@ -90,14 +69,14 @@ partial def runAllB (n : Nat) (hk : Expr) (gs : List MVarId) (extra : Array Expr
   let out ← go xrunBudget gs #[]
   return out.toList
 
-/-- `xrunB hk`: `xrun hk` with the budgeted prune. -/
+/-- `xrunB hk`: `xrun hk` with the structural prune. -/
 elab "xrunB " hk:term:max : tactic => withMainContext do
   let hk ← Term.elabTerm hk none
   let gs ← getGoals
-  let out ← runAllB pruneBudget hk gs
+  let out ← runAllB hk gs
   setGoals out
 
-/-- `xrunHB hk`: `xrunH hk` (bit-vector equations hidden) with the budgeted prune. -/
+/-- `xrunHB hk`: `xrunH hk` (bit-vector equations hidden) with the structural prune. -/
 macro "xrunHB " hk:term:max : tactic =>
   `(tactic| (bv_hideK; xrunB $hk; all_goals bv_showK))
 

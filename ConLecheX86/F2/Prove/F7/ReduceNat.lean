@@ -10,6 +10,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.RecEtaTele
 import X86WP.Loop.Tactic
+import ConLecheX86.F2.Store.GivenUnits
+import ConLecheX86.Prove.F7.WcR4Aux
 
 open Kraken.X64
 
@@ -43,8 +45,9 @@ theorem r_entry {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (h
   simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell]
   rw [← h14, ← h15, ← hsp]
   rw [← h14] at hS
-  xrun hk
+  xstep 3
   case ht =>
+    xrun hk
     xend
     exact rmC.out_end V ConLecheX86.Prove.Exit.GiveUp.exhausted hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
       (to_any2 hm)
@@ -53,17 +56,21 @@ theorem r_entry {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (h
     have hlim : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact hguard
     have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by
-      have : cStackSlack = 1048576 := rfl; omega
+      have : cStackSlack = 331776 := rfl; omega
     obtain ⟨hfrR, hfrW⟩ : StackAt 24 s.regs.rsp.toBitVec := harea.guard h24
     obtain ⟨hdi, hsi, hle⟩ := hregs
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hle
     have hok := hrep.1
     obtain ⟨htag, hfl, he1, he2, he32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv
     have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-      rw [h15]; exact RdOK.of_wr hsA.2.1
+      rw [h15]; exact hsA.2.1
     have hdi3 : s.regs.rdi.toBitVec.toNat + 3 ≤ x.x.img.us.length := by rw [hdi]; exact he2
     simp only [StoreCells2]
-    xrun hk
+    refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.x.img.us) (by xent) hB (fun hU => ?_)
+    obtain ⟨rd0, ra0⟩ := hU.tag s.regs.rdi.toBitVec (by omega)
+    obtain ⟨rd1, ra1⟩ := hU.unit s.regs.rdi.toBitVec 4 1 rfl (by omega)
+    xstep 3
+    rotate_left
     ·
       have h5 : BitVec.setWidth 8 (x.x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 5#8 := by assumption
       rw [hdi] at h5
@@ -78,7 +85,10 @@ theorem r_entry {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (h
         rw [hdi]; exact unit_val hkid.1 hf132
       generalize BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32) = r1 at hrax ⊢
       have hr13 : r1.toNat + 3 ≤ x.x.img.us.length := by omega
-      xrun hk
+      clear rd0 ra0 rd1 ra1
+      obtain ⟨rd0, ra0⟩ := hU.tag r1 (by omega)
+      obtain ⟨rd1, ra1⟩ := hU.unit r1 4 1 rfl (by omega)
+      xstep 3
       ·
         xcut .full
         · exact ⟨hsp, hsaved, hdf, hkept, hal, hpre0.2.2.2.2.2.1, hpre0.2.2.2.2.2.2, hlim, f1, bb, hv⟩
@@ -99,6 +109,8 @@ theorem r_entry {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (h
           rw [hrax]; exact unit_val hkid1.1 hf232
         generalize BitVec.setWidth 64 (x.x.img.us.getD (r1.toNat + 1) 0#32) = r2 at hrcx ⊢
         have hr23 : r2.toNat + 3 ≤ x.x.img.us.length := by omega
+        clear rd0 ra0 rd1 ra1
+        obtain ⟨rd0, ra0⟩ := hU.tag r2 (by omega)
         xrun hk
         ·
           xcut .full
@@ -120,6 +132,7 @@ theorem r_entry {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (h
           rw [← h14, ← h15, frame3 h24]
           xent
     ·
+      xrun hk
       have h5 : (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) == 5#8) = false := by
         assumption
       rw [hdi] at h5
@@ -151,17 +164,21 @@ theorem r_full {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hn
   rw [← h14, ← h15, ← hsp]
   rw [← h14] at hS
   have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by
-    have : cStackSlack = 1048576 := rfl; omega
+    have : cStackSlack = 331776 := rfl; omega
   obtain ⟨hfrR, hfrW⟩ : StackAt 24 s.regs.rsp.toBitVec := harea.guard h24
   obtain ⟨hdi, hsi, -⟩ := hregs
   have hok := hrep.1
   obtain ⟨htag, hfl, he1, he2, he32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [h15]; exact RdOK.of_wr hsA.2.1
+    rw [h15]; exact hsA.2.1
   have hdi3 : s.regs.rdi.toBitVec.toNat + 3 ≤ x.x.img.us.length := by rw [hdi]; exact he2
   simp only [StoreCells2]
   rw [frame3 h24]
-  xrun hk
+  xstep 5
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.x.img.us) (by xent) hB (fun hU => ?_)
+  obtain ⟨rd1, ra1⟩ := hU.unit s.regs.rdi.toBitVec 4 1 rfl (by omega)
+  obtain ⟨rd2, ra2⟩ := hU.unit s.regs.rdi.toBitVec 8 2 rfl (by omega)
+  xstep 2
   have hkid : x.x.img.us.getD (x.a.i + 1) 0 = BitVec.ofNat 32 f1 ∧
       x.x.img.us.getD (x.a.i + 2) 0 = BitVec.ofNat 32 bb := hfl
   obtain ⟨hf1i, hbi, hf1l, hbl⟩ := ConLecheX86.F2.Prove.F5.Spine.app_kids hok.wf hv
@@ -176,7 +193,12 @@ theorem r_full {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hn
   generalize BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32) = r1 at hrax ⊢
   generalize BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32) = rb at hrbp ⊢
   have hr13 : r1.toNat + 3 ≤ x.x.img.us.length := by omega
-  xrun hk
+  clear rd1 ra1 rd2 ra2
+  obtain ⟨rd0, ra0⟩ := hU.tag r1 (by omega)
+  obtain ⟨rd1, ra1⟩ := hU.unit r1 4 1 rfl (by omega)
+  obtain ⟨rd2, ra2⟩ := hU.unit r1 8 2 rfl (by omega)
+  xstep 7
+  rotate_left 2
   ·
     have h5e : BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD r1.toNat 0#32)) = 5#32 := by
       assumption
@@ -227,12 +249,17 @@ theorem r_full {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hn
       first | rfl | simp [Node.units, Node.small, Node.words]
     rw [h8u] at hf12
     have hr18 : r1.toNat + 8 ≤ x.x.img.us.length := by omega
-    xrun hk
+    intro m0 hm0
+    xgoto hk hm0
+    obtain ⟨rd3, ra3⟩ := hU.unit r1 12 3 rfl (by omega)
+    xstep 2
+    clear rd0 ra0 rd1 ra1 rd3 ra3
     have hrdx : (BitVec.setWidth 64 (x.x.img.us.getD (r1.toNat + 3) 0#32)).toNat = usv := by
       rw [hrax]; exact unit_val hu3c hus32
     generalize BitVec.setWidth 64 (x.x.img.us.getD (r1.toNat + 3) 0#32) = rU at hrdx ⊢
     have hrU4 : rU.toNat + 4 ≤ x.x.img.us.length := by omega
-    xstep
+    obtain ⟨rd3, ra3⟩ := hU.pair rU 8 2 rfl (by omega)
+    xstep 2
     ·
       rename_i hz0
       have hlsne : ls ≠ [] := ls_ne_nil_of_nz hok hus hrdx hz0
@@ -251,6 +278,7 @@ theorem r_full {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hn
       have hnil : ls = [] := ls_nil_of_zero hok hus hrdx hz0
       clear hz0
       subst hnil
+      xstep 1
       have hrN : (BitVec.setWidth 64 (x.x.img.us.getD (r1.toNat + 2) 0#32)).toNat = cn := by
         rw [hrax]; exact unit_val hu2c hcn32
       generalize BitVec.setWidth 64 (x.x.img.us.getD (r1.toNat + 2) 0#32) = rN at hrN ⊢
@@ -279,6 +307,7 @@ theorem r_full {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hn
         rw [← hsp, ← h14, ← h15]
         xent
   ·
+    xrun hk
     have h4 : (BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD r1.toNat 0#32)) == 4#32) = false := by
       assumption
     have h5b : (BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD r1.toNat 0#32)) == 5#32) = false := by

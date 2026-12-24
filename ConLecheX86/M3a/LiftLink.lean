@@ -64,7 +64,7 @@ theorem liftGo_spec {useMemo : MemoPolicy} {amount : Nat} :
       cases hrun
       exact WalkRes.cast (by simp [Expr.liftLooseBVars, hne]) (WalkRes.refl hi hd)
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [hv] at hrun
     cases hrun
     exact WalkRes.cast (by simp [Expr.liftLooseBVars]) (WalkRes.refl hi hd)
@@ -219,7 +219,7 @@ theorem instLiftGo_spec {useMemo : MemoPolicy} {vs : Array Handle} {Vs : List Ex
         exact WalkRes.cast (by simp [Expr.instantiateLift, hjd, hj', hsz])
           (walk_intern_bvar ValsDec.mono hi hrun)
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [hv] at hrun
     cases hrun
     exact WalkRes.cast (by simp [Expr.instantiateLift]) (WalkRes.refl hi hd)

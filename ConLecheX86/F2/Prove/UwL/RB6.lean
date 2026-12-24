@@ -41,7 +41,7 @@ theorem r_lbody {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
   have hw := hB.way
   have hok := hw.rep.1
   have h15 : s.regs.r15.toBitVec = x.B := by rw [hw.r15, F.B]
-  have hB1 : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact RdOK.of_wr (hw.accB F).1.2.1
+  have hB1 : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact (hw.accB F).1.2.1
   obtain ⟨hinl, hrbx, hrbp, hr9⟩ := hB.inb
   obtain ⟨-, hfldv, -, hendv, -⟩ := live_facts2 hok hvl
   have hu3 : (Node.e (NodeE.lam ty b)).units = 3 := rfl

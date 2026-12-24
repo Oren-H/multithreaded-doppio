@@ -20,7 +20,6 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F11.DreadCallees
-import ConLecheX86Text.F2
 
 open Kraken.X64
 
@@ -101,13 +100,6 @@ theorem leafLpsHasK_of_lpsHasC (T : ConLecheX86.F2.Prove.F11.TierI) {entry : Int
       KCells T.V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗ IbList y.a.X (Leaf.u32s y.a.xs) ∗
         memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)
     xentU
-
-omit [XHost] in
-theorem text_eq : ConLecheX86.Text.F2.fn.lps_has = ConLecheX86.Text.Lps.fn.lps_has := rfl
-
-theorem leafLpsHasK_of_text {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.lps_has k) (T : ConLecheX86.F2.Prove.F11.TierI) (nd : Nat) :
-    (ConLecheX86.F2.Prove.F11.Leaf.lpsHasK T nd).Meets 0 (Kraken.Labels.label! "lps_has") :=
-  leafLpsHasK_of_lpsHasC T (ConLecheX86.Prove.F9.LpsHas.lps_has_meets (text_eq ▸ hk)) nd
 
 end L33
 

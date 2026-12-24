@@ -189,7 +189,9 @@ theorem StoreImgOK.putT1 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
     tlam := hok.tlam
     tpi := hok.tpi
     behind := hok.behind.write_in hok.wf2 (List.length_set ..) (inside_e hE hs (by omega) (by omega))
-      (fun m hm => getD_set_ne2 (Ne.symm hm)) }
+      (fun m hm => getD_set_ne2 (Ne.symm hm))
+    floor := hok.floor
+    tie := hok.tie }
 
 theorem StoreImgOK.putT2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hE : IsE st h)
     (hs : st.smallAt h = false) (v : Nat) :
@@ -206,7 +208,9 @@ theorem StoreImgOK.putT2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
     tlam := hok.tlam
     tpi := hok.tpi
     behind := hok.behind.write_in hok.wf2 (List.length_set ..) (inside_e hE hs (by omega) (by omega))
-      (fun m hm => getD_set_ne2 (Ne.symm hm)) }
+      (fun m hm => getD_set_ne2 (Ne.symm hm))
+    floor := hok.floor
+    tie := hok.tie }
 
 /-! ## 2. The memo liveness after a write -/
 
@@ -217,36 +221,63 @@ private theorem get?_put2 {st : Store} {lim : Nat} {t : Memo Handle Handle} {h v
   · exact Or.inr hg
   · exact Memo.get?_put hg
 
-theorem live'_putURaw {L : Lim2} {σ : RState} (hl : Live' σ) {v : Handle} (hv : LiveE σ.store v) (e : Bool)
-    (sl : Slot) (h : Handle) : Live' (σ.putURaw2 L e sl h v) := by
+theorem liveU_putURaw {L : Lim2} {σ : RState} (hl : LiveU σ) {v : Handle} (hv : LiveE σ.store v) (e : Bool)
+    (sl : Slot) (h : Handle) : LiveU (σ.putURaw2 L e sl h v) := by
   cases e <;> cases sl
   · rw [ConLecheX86.F2.Prove.Kept.M.putURaw_ff_whnfCore]
-    refine live'_of_parts (fun k w hg => hl.t1 k w hg) ?_ (fun k x hx => hl.xrec k x hx)
+    refine liveU_of_parts (fun k w hg => hl.t1 k w hg) ?_ (fun k x hx => hl.xrec k x hx)
     intro k w hg
     show LiveE σ.store w
     change (σ.t2.put2 σ.store L.t2 h v).get? k = some w at hg
     rcases get?_put2 hg with ⟨-, rfl⟩ | hold
     · exact hv
     · exact hl.t2 k w hold
-  · exact ConLecheX86.Compose.Bridge.Kept.live'_putURaw hl hv false _ h
-  · exact ConLecheX86.Compose.Bridge.Kept.live'_putURaw hl hv false _ h
+  · exact ConLecheX86.Compose.Bridge.Kept.liveU_putURaw hl hv false _ h
+  · exact ConLecheX86.Compose.Bridge.Kept.liveU_putURaw hl hv false _ h
   · rw [ConLecheX86.F2.Prove.Kept.M.putURaw_ff_infer]
-    refine live'_of_parts ?_ (fun k w hg => hl.t2 k w hg) (fun k x hx => hl.xrec k x hx)
+    refine liveU_of_parts ?_ (fun k w hg => hl.t2 k w hg) (fun k x hx => hl.xrec k x hx)
     intro k w hg
     show LiveE σ.store w
     change (σ.t1.put2 σ.store L.t1 h v).get? k = some w at hg
     rcases get?_put2 hg with ⟨-, rfl⟩ | hold
     · exact hv
     · exact hl.t1 k w hold
-  all_goals exact ConLecheX86.Compose.Bridge.Kept.live'_putURaw hl hv _ _ h
+  all_goals exact ConLecheX86.Compose.Bridge.Kept.liveU_putURaw hl hv _ _ h
 
-theorem live'_putU {L : Lim2} {σ : RState} (hl : Live' σ) {v : Handle} (hv : LiveE σ.store v) (fe : EnvV)
-    (e : Bool) (sl : Slot) (h : Handle) : Live' (σ.putUF2 L fe e sl h v) := by
+theorem liveU_putU {L : Lim2} {σ : RState} (hl : LiveU σ) {v : Handle} (hv : LiveE σ.store v) (fe : EnvV)
+    (e : Bool) (sl : Slot) (h : Handle) : LiveU (σ.putUF2 L fe e sl h v) := by
   rw [ConLecheX86.F2.Prove.Kept.M.putU_def]
   split
-  · exact live'_putURaw hl hv e sl h
+  · exact liveU_putURaw hl hv e sl h
   · split
     · exact hl
     · exact hl
+
+theorem putU_store (L : Lim2) (s : RState) (fe : EnvV) (e : Bool) (sl : Slot) (k v : Handle) :
+    (s.putUF2 L fe e sl k v).store = s.store := by
+  rw [ConLecheX86.F2.Prove.Kept.M.putU_def]
+  split
+  · cases e <;> cases sl <;> first
+      | rfl
+      | (simp only [RState.putURaw2, RState.putURaw, RState.xPut]; split <;> (try split) <;> rfl)
+  · split
+    · rfl
+    · rfl
+
+/-- A unary put writes no kept head form. -/
+theorem getW_putU2 {L : Lim2} {σ : RState} {fe : EnvV} {e : Bool} {sl : Slot} {h v p q : Handle} (hw : (σ.putUF2 L fe e sl h v).getW p = some q) : σ.getW p = some q := by
+  rw [ConLecheX86.F2.Prove.Kept.M.putU_def] at hw
+  split at hw
+  · cases e <;> cases sl <;>
+      first
+      | exact ConLecheX86.Link.RState.getW_putURaw hw
+      | exact hw
+  · split at hw
+    · exact hw
+    · exact hw
+
+theorem live'_putU {L : Lim2} {σ : RState} (hl : Live' σ) {v : Handle} (hv : LiveE σ.store v) (fe : EnvV)
+    (e : Bool) (sl : Slot) (h : Handle) : Live' (σ.putUF2 L fe e sl h v) :=
+  ⟨liveU_putU hl.1 hv fe e sl h, hl.2.mono (fun _ _ h => getW_putU2 h) (by rw [putU_store]; exact Store.Ext.refl _)⟩
 
 end ConLecheX86.F2.Compose.Bridge.Kept

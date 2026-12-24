@@ -148,8 +148,8 @@ theorem wk_made (B S lo : BitVec 64) (st st' : Store) (wi : WkImg T.V) (v : Node
       hkg⟩, hφ,
       ConLecheX86.F2.Prove.F7.KPadsKept.trans hx0 hext hpk0 (ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso0.top hgr.old)⟩, ⟨StoreAcc2.of_grow hsa hgr, G.upd_acc hta hgb hgl, hea, hra, hka⟩, hlok, ?_⟩
   · obtain ⟨t1, t2, t3, t4, t5, t6⟩ := hgr.tabs
-    obtain ⟨u1, u2, u3, u4, u5, u6⟩ := hgeo.2.2
-    exact ⟨t1.trans u1, t2.trans u2, t3.trans u3, t4.trans u4, t5.trans u5, t6.trans u6⟩
+    obtain ⟨⟨u1, u2, u3, u4, u5, u6⟩, v1, v2⟩ := hgeo.2.2
+    exact ⟨⟨t1.trans u1, t2.trans u2, t3.trans u3, t4.trans u4, t5.trans u5, t6.trans u6⟩, hgr.keep.1.trans v1, hgr.keep.2.trans v2⟩
   · rw [wk_cells]
     unfold KCells wkFr
     refine entails_trans ?_ (sepConj_mono_left (sepConj_mono_right (sepConj_mono_left

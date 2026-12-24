@@ -83,10 +83,12 @@ theorem litShapeM_table {st : Store} {hs : List (BitVec 32)} {cv : CValH} {v : C
 /-- **`SlotsTie`** from the slots of the pinned table and con-leche's `litShapeOk` as the table's check. -/
 theorem slotsTie_of {tbl : List ShapeV} (hrows : tbl.map (·.s) = shapes) (h80 : gN gH 80 = some uN)
     (hslots : ∀ s ∈ tbl, gN gH s.s.n = some s.N ∧ gE gH s.s.t = some s.E)
-    (hL : ∀ v, litShapeOk (.axiomInfo v) = shapeOkV uN tbl v) : SlotsTie := by
+    (hL : ∀ v, litShapeOk (.axiomInfo v) = shapeOkV uN tbl v)
+    (hcl : (tbl.all fun s => !s.E.hasFvar) = true := by rfl) : SlotsTie := by
   intro st hs cv hwf hp ⟨v, hv⟩
   have hN : ∀ s ∈ tbl, st.decodeN (hs.getD s.s.n 0#32).toNat = some s.N := fun s h => hp.name (hslots s h).1
-  have hE : ∀ s ∈ tbl, st.decodeE (hs.getD s.s.t 0#32).toNat = some s.E := fun s h => hp.expr (hslots s h).2
+  have hE : ∀ s ∈ tbl, st.decodeE (hs.getD s.s.t 0#32).toNat = some s.E := fun s h =>
+    hp.expr (hslots s h).2 (by simpa using List.all_eq_true.mp hcl s h)
   refine ⟨⟨hp.1, hp.name h80, fun i hi => ?_⟩, ?_⟩
   · have hm : ∃ s ∈ shapes, s.t = i := by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hi

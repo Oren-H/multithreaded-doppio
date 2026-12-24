@@ -44,16 +44,4 @@ theorem cut_narrow {st : Store} {P P' : Nat} {q : Handle} {v : Node} (hq : (q : 
   · rwa [if_pos hlt] at hv
   · rw [if_neg hlt] at hv; simp at hv
 
-/-- One handle more. -/
-theorem nodeCount_succ (st : Store) (P : Nat) (p : Node → Bool) :
-    nodeCount st (P + 1) p =
-      nodeCount st P p + (if (match st.node? P with | some v => p v | none => false) = true then 1 else 0) := by
-  unfold nodeCount
-  rw [List.range_succ, List.countP_append]
-  simp only [List.countP_cons, List.countP_nil, Nat.zero_add]
-  first
-    | rfl
-    | (congr 1 <;> first | rfl | exact Subsingleton.elim _ _)
-    | simp
-
 end ConLecheX86.Prove.Cap16

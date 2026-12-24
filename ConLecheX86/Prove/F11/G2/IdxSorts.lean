@@ -1,7 +1,6 @@
 import ConLecheX86.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F7.KArm
 import ConLecheX86.Prove.F11.LeafCall
-import ConLecheX86Text.F11G2_1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
@@ -34,7 +33,7 @@ macro_rules
   | `(tactic| xdropI $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-- `xcallKX hc with y (frame := f)`: `xcallK` for a callee in the form `Leaf.xa (rmC ..) p`; the extra goal `?hxa` is the entry condition. -/

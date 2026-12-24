@@ -14,7 +14,7 @@ open X86WP.Heap X86WP.Mech
 open X86WP (XHost)
 open ConLecheX86.Model (Parts)
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 
 namespace ConLecheX86.Prove.F9.Decl
 
@@ -48,18 +48,29 @@ structure Iface where
   tag_byte : ∀ d k r, DeclAt d k r → (d.dw.getD (4 * k) 0#64).toNat % 256 = tagOf r
   /-- The static access facts of the work region. -/
   Acc : BitVec 64 → BitVec 64 → Prop
-  Live : P.St → P.Rec → Prop
+  Live : P.St → G → P.Rec → Prop
   Grows : P.St → G → P.St → G → Prop
   /-- A grown layout keeps every record live (the store only grows). -/
-  live_kind : ∀ σ g σ' g' r, Live σ r → Grows σ g σ' g' → Live σ' r
-  basis_stable : ∀ σ g σ' g' r, Live σ r → Grows σ g σ' g' → P.kind r σ = .ok ((), σ') →
+  live_kind : ∀ σ g σ' g' r, Live σ g r → Grows σ g σ' g' → Live σ' g' r
+  basis_stable : ∀ σ g σ' g' r, Live σ g r → Grows σ g σ' g' → P.kind r σ = .ok ((), σ') →
     P.basisOk σ' r = some true → P.basisOk σ r = some true
+  /-- How far the arena has been gone over for the declarations' nodes: a handle, handed down to the arms in the upper half of `rdi`. -/
+  cur : P.St → Nat
+  /-- The cursor is a node, and the arena is laid out up to it. -/
+  CurOK : P.St → G → Prop
+  cur_lt : ∀ σ g, CurOK σ g → cur σ < 2 ^ 32
+  /-- A grown layout keeps it where the cursor stays. -/
+  cur_grows : ∀ σ g σ' g', CurOK σ g → Grows σ g σ' g' → cur σ' = cur σ → CurOK σ' g'
+  cur_gate : ∀ r σ σ', P.gateBefore r σ = .ok ((), σ') → cur σ' = cur σ
   LoOK : G → BitVec 64 → Prop
   /-- An install keeps it. -/
   lo_grows : ∀ σ g σ' g' lo, Grows σ g σ' g' → LoOK g lo → LoOK g' lo
   Inv : P.St → G → Prop
   /-- It is read off the cells: any memory that holds the view holds it. -/
   inv_of : ∀ S B σ g (m : Mem 64) (F : SepProp), m ⊨ V S B σ g ∗ F → Inv σ g
+  Own : P.St → P.Rec → Prop := fun _ _ => True
+  /-- A grown layout keeps it for a live record. -/
+  own_grows : ∀ σ g σ' g' r, Live σ g r → Own σ r → Grows σ g σ' g' → Own σ' r := by intros; exact True.intro
 
 variable (I : Iface)
 
@@ -75,7 +86,7 @@ def Cells (S B : BitVec 64) (d : DeclImg) (σ : I.P.St) (g : I.G) : SepProp :=
 
 /-- The access facts a function of this level is handed: the region's, and the cells it reads. -/
 def AccD [XHost] (S B : BitVec 64) (d : DeclImg) : Prop :=
-  I.Acc S B ∧ DeclAcc S d
+  I.Acc S B ∧ DeclRd S d
 
 /-- The ghost of a call on one record. -/
 structure KArgs where
@@ -91,15 +102,30 @@ structure KArgs where
 
 def RecArgs (need : Nat) (x : KArgs I) (t : MachineData) : Prop :=
   t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ t.regs.rdi.toBitVec = BitVec.ofNat 64 x.k ∧
-    x.k < x.d.n ∧ x.k < 2 ^ 32 ∧ DeclShape x.d ∧ I.DeclAt x.d x.k x.r ∧ I.Live x.σ x.r ∧
+    x.k < x.d.n ∧ x.k < 2 ^ 32 ∧ DeclShape x.d ∧ I.DeclAt x.d x.k x.r ∧ I.Live x.σ x.g x.r ∧
     I.LoOK x.g x.lo ∧ x.lo.toNat + need ≤ t.regs.rsp.toBitVec.toNat
+
+def OwnAt (d : DeclImg) (k : Nat) (σ : I.P.St) (r : I.P.Rec) : Prop := ConLecheX86.Prove.F1.Decl.ownBit (d.dw.getD (4 * k) 0#64) = 1 → I.Own σ r
+
+theorem OwnAt.grows {d : DeclImg} {k : Nat} {σ σ' : I.P.St} {g g' : I.G} {r : I.P.Rec} (h : OwnAt I d k σ r) (hl : I.Live σ g r) (hg : I.Grows σ g σ' g') : OwnAt I d k σ' r :=
+  fun hb => I.own_grows _ _ _ _ _ hl (h hb) hg
+
+def RecArgsC (need : Nat) (x : KArgs I) (t : MachineData) : Prop :=
+  t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ t.regs.rdi.toBitVec = BitVec.ofNat 64 (x.k + 2 ^ 32 * I.cur x.σ) ∧
+    x.k < x.d.n ∧ x.k < 2 ^ 32 ∧ DeclShape x.d ∧ (I.DeclAt x.d x.k x.r ∧ OwnAt I x.d x.k x.σ x.r) ∧ I.Live x.σ x.g x.r ∧
+    I.LoOK x.g x.lo ∧ x.lo.toNat + need ≤ t.regs.rsp.toBitVec.toNat ∧ I.CurOK x.σ x.g
+
+theorem rdi_low {v : BitVec 64} {k c : Nat} (h : v = BitVec.ofNat 64 (k + 2 ^ 32 * c)) (hk : k < 2 ^ 32) :
+    BitVec.setWidth 64 (BitVec.setWidth 32 v) = BitVec.ofNat 64 k := by
+  rw [h]; apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
 
 /-- **The kind's checks and install** (`decl_kind`'s contract with `tg = none`; each arm's with `tg = some b`,
 the arm of kind tag `b`): the model's `kind r σ` returns `σ'`, the cells are those of `σ'` in a layout `g'` that
 grows `g`. -/
 def kindC [XHost] (tg : Option Nat) : Contract (KArgs I) where
   pre x t := Cells I x.S x.B x.d x.σ x.g ∗ StackCells x.lo t
-  args x t := RecArgs I room x t ∧ ∀ b, tg = some b → I.tagOf x.r = b
+  args x t := RecArgsC I room x t ∧ ∀ b, tg = some b → I.tagOf x.r = b
   post x t _ := ∃∗ p : I.P.St × I.G, ⌜I.P.kind x.r x.σ = .ok ((), p.1) ∧ I.Grows x.σ x.g p.1 p.2⌝ ∗
     (Cells I x.S x.B x.d p.1 p.2 ∗ StackCells x.lo t)
   ends _ t a s := GiveUpAt t a s
@@ -118,7 +144,7 @@ structure Gated (S B : BitVec 64) (r : I.P.Rec) (σ : I.P.St) (g : I.G) (p : (I.
 
 def gateC [XHost] : Contract (KArgs I) where
   pre x t := Cells I x.S x.B x.d x.σ x.g ∗ StackCells x.lo t
-  args x t := RecArgs I (room + 16) x t
+  args x t := RecArgsC I (room + 16) x t
   post x t _ := ∃∗ p : (I.P.St × I.G) × (I.P.St × I.G), ⌜Gated I x.S x.B x.r x.σ x.g p⌝ ∗
     (Cells I x.S x.B x.d p.2.1 p.2.2 ∗ StackCells x.lo t)
   ends _ t a s := GiveUpAt t a s
@@ -157,7 +183,7 @@ def factsC [XHost] : Contract (FArgs I) where
 (two pushes, a pad word, the calls' return slot: 32 bytes) and decl_gate's lie in the stack area above `room`. -/
 def stepC [XHost] : Contract (KArgs I) where
   pre x t := Cells I x.S x.B x.d x.σ x.g ∗ StackCells x.lo t
-  args x t := RecArgs I (room + 48) x t
+  args x t := RecArgsC I (room + 48) x t
   post x t _ := ∃∗ p : I.P.St × I.G, ⌜ConLecheX86.Model.declStep I.P x.r x.σ = .ok ((), p.1) ∧
     I.Grows x.σ x.g p.1 p.2⌝ ∗ (Cells I x.S x.B x.d p.1 p.2 ∗ StackCells x.lo t)
   ends _ t a s := GiveUpAt t a s
@@ -179,16 +205,23 @@ structure DArgs where
   rs : List I.P.Rec
   lo : BitVec 64
 
-def RecsV (d : DeclImg) (os : List (BitVec 32)) (rs : List I.P.Rec) : Prop :=
+/-- What the names bits of the listed records say, in the state `σ`. -/
+def OwnV (d : DeclImg) (os : List (BitVec 32)) (rs : List I.P.Rec) (σ : I.P.St) : Prop :=
+  ∀ i (hi : i < rs.length), (os.getD i 0#32).toNat < d.n → OwnAt I d (os.getD i 0#32).toNat σ rs[i]
+
+theorem OwnV.grows {d : DeclImg} {os : List (BitVec 32)} {rs : List I.P.Rec} {σ σ' : I.P.St} {g g' : I.G} (h : OwnV I d os rs σ) (hl : ∀ r ∈ rs, I.Live σ g r)
+    (hg : I.Grows σ g σ' g') : OwnV I d os rs σ' := fun i hi hk => (h i hi hk).grows I (hl _ (List.getElem_mem hi)) hg
+
+def RecsV (d : DeclImg) (os : List (BitVec 32)) (rs : List I.P.Rec) (σ : I.P.St) : Prop :=
   rs.length = os.length ∧
-    ∀ i (hi : i < rs.length), (os.getD i 0#32).toNat < d.n → I.DeclAt d (os.getD i 0#32).toNat rs[i]
+    (∀ i (hi : i < rs.length), (os.getD i 0#32).toNat < d.n → I.DeclAt d (os.getD i 0#32).toNat rs[i]) ∧ OwnV I d os rs σ
 
 /-- **The declaration fold** (drv_fold's contract): the model's `fold P rs σ0` returns `σn`. Its own frame (three
 pushes and the call's return slot: 32 bytes), decl_step's and decl_gate's lie in the stack area above `room`. -/
 def foldC [XHost] : Contract (DArgs I) where
   pre x t := (Cells I x.S x.B x.d x.σ0 x.g0 ∗ OrderCells x.S x.ob x.os) ∗ StackCells x.lo t
   args x t := t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ DeclShape x.d ∧ x.os.length < 2 ^ 32 ∧
-    RecsV I x.d x.os x.rs ∧ (∀ r ∈ x.rs, I.Live x.σ0 r) ∧ I.LoOK x.g0 x.lo ∧
+    RecsV I x.d x.os x.rs x.σ0 ∧ (∀ r ∈ x.rs, I.Live x.σ0 x.g0 r) ∧ I.LoOK x.g0 x.lo ∧
     x.lo.toNat + (room + 80) ≤ t.regs.rsp.toBitVec.toNat
   post x t _ := ∃∗ p : I.P.St × I.G, ⌜ConLecheX86.Model.fold I.P x.rs x.σ0 = .ok ((), p.1)⌝ ∗
     ((Cells I x.S x.B x.d p.1 p.2 ∗ OrderCells x.S x.ob x.os) ∗ StackCells x.lo t)
@@ -252,15 +285,6 @@ theorem frame32 (r : BitVec 64) :
   have := grant_frame32 r 0 (by omega)
   rw [memRegion_zero, sepConj_emp] at this
   exact this
-
-/-- The grant of `dg + 8` bytes below `r`, as a call consumes it: its return slot, then the callee's (the loop
-layer's worked example, `X86WP.Loop.Examples.LoopCall.grant_call`). -/
-theorem grant_call (r : BitVec 64) (dg : Nat) (hd : dg + 8 < 2 ^ 64) :
-    memRegion (r - BitVec.ofNat 64 (dg + 8)) (dg + 8) =
-      memRegion (r - 8#64) 8 ∗ memRegion (r - 8#64 - BitVec.ofNat 64 dg) dg := by
-  have ha : r - BitVec.ofNat 64 (dg + 8) = r - 8#64 - BitVec.ofNat 64 dg := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
-  rw [memRegion_split_top (n := 8) (by omega) hd, show dg + 8 - 8 = dg by omega, ha]
 
 /-- The top `n` bytes of a stack area `[lo, r)` taken off: what is left is the area of the stack pointer `r - n`. -/
 theorem stack_split {lo r : BitVec 64} {n : Nat} (h : lo.toNat + n ≤ r.toNat) :
@@ -391,17 +415,9 @@ omit [XHost] in
 theorem any_absorb {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R)) : m ⊨ anyHeap ∗ R := by
   rw [← sepConj_assoc] at hm; exact any_frame hm
 
-/-- The callee's stack at a call made 32 bytes below the caller's entry (three words of frame and the return slot,
-or two words, a pad and the slot): its grant `d` and its return cell lie in the caller's grant `d + 32`. -/
-theorem StackAt.call32 {d : Nat} {r : BitVec 64} (h : StackAt (d + 32) r) :
-    StackAt d (r - 32#64) := by
-  have e : r - 32#64 - BitVec.ofNat 64 d = r - BitVec.ofNat 64 (d + 32) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 d = D; bv_omega
-  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
-
 /-- `xdrop hm`: close `m ⊨ anyHeap ∗ R` from `hm : m ⊨ A₁ ∗ (A₂ ∗ ... ∗ R)` (every part but the frame dropped). -/
 macro "xdrop " h:term : tactic =>
-  `(tactic| (have hdrop := any_frame $h; repeat (first | exact hdrop | replace hdrop := any_absorb hdrop)))
+  `(tactic| (have hdrop := any_frame $h; repeat (first | with_reducible exact hdrop | replace hdrop := any_absorb hdrop)))
 
 end Shared
 

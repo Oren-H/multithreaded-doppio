@@ -21,7 +21,6 @@ import ConLecheX86.F2.Prove.F11.DmatchSpec
 import ConLecheX86.F2.Prove.F11.DreadRead
 import ConLecheX86.F2.Prove.F11.DreadSpec
 import ConLecheX86.F2.Prove.F11.Drv.BlockFlagsSpec
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.F2.Prove.F11.Drv.TailModel
 import ConLecheX86.F2.Prove.F11.FamForm
@@ -38,7 +37,6 @@ import ConLecheX86.F2.Prove.F11.G4.P2Spec
 import ConLecheX86.F2.Prove.F11.G4.P5Bridge
 import ConLecheX86.F2.Prove.F11.G4.P5Grt
 import ConLecheX86.F2.Prove.F11.G4.P5GrtEntry
-import ConLecheX86.F2.Prove.F11.G4.P5GrtMeets
 import ConLecheX86.F2.Prove.F11.G4.P5GrtModel
 import ConLecheX86.F2.Prove.F11.G4.P5GrtRuns
 import ConLecheX86.F2.Prove.F11.G4.P5GrtTailWIP
@@ -103,7 +101,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConL
 open ConLecheX86.F2.Prove.F11.G4.P5 ConLecheX86.F2.Prove.F11.G4.Part144.Rto
 open ConLecheX86.Prove.F11.G4.P5 (RtoA rtoSig CvgRep RsMiRp GrtA grtSig)
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4
-open ConLecheX86.F2.Prove.F11.G4.P5.CodeRto (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P5.CodeRto (code)
 open ConLecheX86.Prove.F11.G4T.MajorNfs (wpS_sat_ex wpS_sat_pure wpS_sat_conv end_any' callEntry_r14' ent_conv)
 open ConLecheX86.Prove.F11.G4T.MinorSlot (RdRO RdCellsRO RdFits slotArrRO)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
@@ -113,25 +111,6 @@ variable [XHost] (T : TierI)
 omit [XHost] in
 /-- `>>> 0` is the identity. -/
 theorem shr0 (x : BitVec 64) : x >>> 0 = x := by simp
-
-omit [XHost] in
-theorem tgt_ok_some {M : TargetMajor} {tm : List (BitVec 64)} {w : BitVec 64} {tg k : Nat}
-    (hM : TmMember M tm) (hne : (BitVec.setWidth 32 (tm.getD 2 0#64 >>> 0) == 4294967295#32) = false)
-    (heq : BitVec.setWidth 32 (tm.getD 2 0#64 >>> 0) = BitVec.setWidth 32 (w >>> 0))
-    (ht : (BitVec.setWidth 32 w).toNat = tg) : (tg == M.member.getD k) = true := by
-  simp only [shr0] at hne heq
-  unfold TmMember lo32 at hM
-  rcases hm : M.member with _ | j
-  · rw [hm] at hM
-    simp only at hM
-    rw [hM] at hne
-    simp at hne
-  · rw [hm] at hM
-    simp only at hM
-    obtain ⟨-, hj⟩ := hM
-    rw [heq] at hj
-    simp only [Option.getD_some, beq_iff_eq]
-    omega
 
 omit [XHost] in
 /-- **The rule-prefix and major-index tests** (`cmpq` on the 64-bit sums of 32-bit fields). -/
@@ -377,7 +356,15 @@ theorem r_loop_of {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (
       rw [haddr] at hTrd'
       rw [haddr, ← rs_join (shRecs a.a.hdr) a.a.rs g.i h6i, ← hrbx]
       simp only [RdRO, RdCellsRO]
+      have E1 := fun (_ : Unit) => (⟨⟨hnc, htsp, hrbx, hi, h12, h13, h14, h15, hdf⟩, ⟨hS, hB, hal, hs0, hcwl, hφ,
+          hrt16, hφt, hlim⟩, ⟨hneed, hhl, hlen3, htopB, hneed', hs72, hts, hnz, hne⟩, ⟨hpos, hslots, hrsl⟩⟩ :
+          (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _) ∧ (_ ∧ _ ∧ _))
+      clear hnc htsp hrbx hi h12 h13 h14 h15 hdf hS hB hal hs0 hcwl hφ hrt16 hφt hlim hneed hhl hlen3 htopB hneed'
+        hs72 hts hnz hne hpos hslots hrsl
       xrunH hk
+      all_goals obtain ⟨⟨hnc, htsp, hrbx, hi, h12, h13, h14, h15, hdf⟩, ⟨hS, hB, hal, hs0, hcwl, hφ, hrt16, hφt,
+                  hlim⟩, ⟨hneed, hhl, hlen3, htopB, hneed', hs72, hts, hnz, hne⟩, ⟨hpos, hslots, hrsl⟩⟩ := E1 ()
       all_goals first
         | (xend; exact ConLecheX86.F2.Prove.F11.ibC.out_end T GiveUp.reject h14 h15 (by first | rfl | exact hdf) hkept (end_any' hm (by xent)))
         | skip
@@ -483,7 +470,17 @@ theorem r_loop_of {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (
             rcases v2 with _ | ci2
             case some =>
               have hnz : s2.regs.rax.toBitVec ≠ 0#64 := hres2
+              have E4 := fun (_ : Unit) => (⟨⟨hnc, htsp, hrbx, hrbp, hi, h12, h13, h14, h15⟩, ⟨hdf, hS, hB, hal, hs0,
+                  hcwl, hφ, hrt16, hφt⟩, ⟨hlim, hneed, hhl, hlen3, htopB, hneed', hs72, hts, hne⟩, ⟨hpos, hslots, hci,
+                  hc32, hv, haddr, hrsl⟩⟩ :
+                  (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+                  _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+              clear hnc htsp hrbx hrbp hi h12 h13 h14 h15 hdf hS hB hal hs0 hcwl hφ hrt16 hφt hlim hneed hhl hlen3
+                htopB hneed' hs72 hts hne hpos hslots hci hc32 hv haddr hrsl
               xrunH hk
+              all_goals obtain ⟨⟨hnc, htsp, hrbx, hrbp, hi, h12, h13, h14, h15⟩, ⟨hdf, hS, hB, hal, hs0, hcwl, hφ,
+                          hrt16, hφt⟩, ⟨hlim, hneed, hhl, hlen3, htopB, hneed', hs72, hts, hne⟩, ⟨hpos, hslots, hci,
+                          hc32, hv, haddr, hrsl⟩⟩ := E4 ()
               all_goals first
                 | (xend; exact ConLecheX86.F2.Prove.F11.ibC.out_end T GiveUp.reject h14 h15 (by first | rfl | exact hdf) hkept
                     (end_any' hm (by xent)))
@@ -506,7 +503,17 @@ theorem r_loop_of {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (
                 lpsRO_of hk32 hx32 hRdL]
               exact entails_refl _
             refine wpS_sat_conv (ent_conv (by xent) hlend') ?_
+            have E5 := fun (_ : Unit) => (⟨⟨hnc, htsp, hrbx, hrbp, hi, h12, h13, h14, h15⟩, ⟨hdf, hS, hB, hal, hs0,
+                hcwl, hφ, hrt16, hφt⟩, ⟨hlim, hneed, hhl, hlen3, htopB, hneed', hs72, hts, hnz⟩, ⟨hne, hpos, hslots,
+                hci, hc32, hv, haddr, hrsl⟩⟩ :
+                (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+                ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+            clear hnc htsp hrbx hrbp hi h12 h13 h14 h15 hdf hS hB hal hs0 hcwl hφ hrt16 hφt hlim hneed hhl hlen3 htopB
+              hneed' hs72 hts hnz hne hpos hslots hci hc32 hv haddr hrsl
             xrunH hk
+            all_goals obtain ⟨⟨hnc, htsp, hrbx, hrbp, hi, h12, h13, h14, h15⟩, ⟨hdf, hS, hB, hal, hs0, hcwl, hφ,
+                        hrt16, hφt⟩, ⟨hlim, hneed, hhl, hlen3, htopB, hneed', hs72, hts, hnz⟩, ⟨hne, hpos, hslots,
+                        hci, hc32, hv, haddr, hrsl⟩⟩ := E5 ()
             all_goals first
               | (xend; exact ConLecheX86.F2.Prove.F11.ibC.out_end T GiveUp.reject h14 h15 (by first | rfl | exact hdf) hkept
                   (end_any' hm (by xent)))
@@ -557,7 +564,17 @@ theorem r_loop_of {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (
               have hka3 : KAcc T.V a.S a.B x3 := ConLecheX86.F2.Prove.F7.KAcc.of_geom hka2 hgeo3
               have hext3' : a.σ.store.Ext σ3.store := ConLecheX86.Model.Store.Ext.trans hext2' hext3
               have hext3'_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext2' hext3 hext2'_pk hext3_pk)
+              have E6 := fun (_ : Unit) => (⟨⟨hnc, htsp, hrbx, hrbp, hi, h12, h13, h14, h15⟩, ⟨hdf, hS, hB, hal, hs0,
+                  hcwl, hφ, hrt16, hφt⟩, ⟨hlim, hneed, hhl, hlen3, htopB, hneed', hs72, hts, hnz⟩, ⟨hne, hpos, hslots,
+                  hci, hc32, hv, haddr, hrsl⟩⟩ :
+                  (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+                  _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+              clear hnc htsp hrbx hrbp hi h12 h13 h14 h15 hdf hS hB hal hs0 hcwl hφ hrt16 hφt hlim hneed hhl hlen3
+                htopB hneed' hs72 hts hnz hne hpos hslots hci hc32 hv haddr hrsl
               xrunH hk
+              all_goals obtain ⟨⟨hnc, htsp, hrbx, hrbp, hi, h12, h13, h14, h15⟩, ⟨hdf, hS, hB, hal, hs0, hcwl, hφ,
+                          hrt16, hφt⟩, ⟨hlim, hneed, hhl, hlen3, htopB, hneed', hs72, hts, hnz⟩, ⟨hne, hpos, hslots,
+                          hci, hc32, hv, haddr, hrsl⟩⟩ := E6 ()
               all_goals first
                 | (xend; exact ConLecheX86.F2.Prove.F11.ibC.out_end T GiveUp.decline h14 h15 (by first | rfl | exact hdf) hkept
                     (end_any' hm (by xent)))
@@ -632,7 +649,7 @@ theorem r_loop_of {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (
                   first | exact e8 | (simp only [BitVec.toNat_ofNat]; omega)
                 have hB15 : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
                 have hBr : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := by
-                  rw [hB15]; exact RdOK.of_wr hka4.1.2.1
+                  rw [hB15]; exact hka4.1.2.1
                 have hSC : StoreCells2 a.B a.S x4.img = StoreCells2 s.regs.r15.toBitVec a.S x4.img := by rw [hB15]
                 have hA : (a.rt + BitVec.ofNat 64 (16 * a.a.p.recs.length)).toNat =
                     a.rt.toNat + 16 * a.a.p.recs.length := by
@@ -748,7 +765,17 @@ theorem r_loop_of {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (
                     xsep hm
                   · show 2 * (a.a.p.recs.length - g.i) - 1 < 2 * (a.a.p.recs.length - g.i)
                     omega
+    have E8 := fun (_ : Unit) => (⟨⟨hnc, htsp, hrbx, hrbp, hi, h12, h13, h14, h15⟩, ⟨hdf, hS, hB, hal, hs0, hcwl, hφ,
+        hrt16, hφt⟩, ⟨hlim, hneed, hhl, hlen3, htopB, hneed', hs72, hts, hnz⟩, ⟨hne, hpos, hslots, hci, hc32, hv,
+        haddr, hrsl⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hnc htsp hrbx hrbp hi h12 h13 h14 h15 hdf hS hB hal hs0 hcwl hφ hrt16 hφt hlim hneed hhl hlen3 htopB hneed'
+      hs72 hts hnz hne hpos hslots hci hc32 hv haddr hrsl
     xrunH hk stops ["ib_class_rec_tys_ok__tgt"]
+    all_goals obtain ⟨⟨hnc, htsp, hrbx, hrbp, hi, h12, h13, h14, h15⟩, ⟨hdf, hS, hB, hal, hs0, hcwl, hφ, hrt16, hφt⟩,
+                ⟨hlim, hneed, hhl, hlen3, htopB, hneed', hs72, hts, hnz⟩, ⟨hne, hpos, hslots, hci, hc32, hv, haddr,
+                hrsl⟩⟩ := E8 ()
     all_goals
       first
         | have hr9 := r9_some (k := a.a.p.k) hTm.member (by assumption)

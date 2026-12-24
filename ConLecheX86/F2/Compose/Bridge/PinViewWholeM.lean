@@ -32,9 +32,6 @@ section View
 
 variable [XHost] (M : LMap) {L2 : Lim2} (L : F2.Prove.View.WholeLaws L2)
 
-/-- **The pin ghost read off the knot's ghost at the map's view**: the store `st` (the model state's), the
-knot image's store image, the environment view `fe` and its decode `env`, ENV's image, the H cells, the fuel word
-`f`, the limit word, the stack bottom (`PinViewWhole.pinArgs` at `WholeM.wholeKView M L`). -/
 def pinArgsM (S B : BitVec 64) (st : Store) (fe : EnvV) (env : Env)
     (x : F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (f : Nat) (lim lo : BitVec 64) :
     ConLecheX86.F2.Prove.F9.PinsB.PArgs :=

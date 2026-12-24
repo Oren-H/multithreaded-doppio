@@ -4,6 +4,8 @@ import ConLecheX86.Hand.KeptTblEntry
 import ConLecheX86.Hand.Kept.TblHead
 import ConLecheX86.Hand.Kept.FrLx
 import ConLecheX86.Hand.Kept.FrPwm
+import ConLecheX86.Hand.Kept.FrAsk
+import ConLecheX86.Hand.PinTie.KRfl
 import ConLecheX86.Compose.Bridge.FrPreSplit
 import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.Prove.View.EntryCells
@@ -11,7 +13,6 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -62,7 +63,6 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap ofL)
 open ConLecheX86.Prove.F0.LayoutJoinM (genCell)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof)
 open ConLecheX86.Compose.Bridge.FrPreSplit (inT)
-open ConLecheX86.Compose.FrPost.FrameJ (frAreasJ FrLayoutJ FrFJ)
 open ConLecheX86.F2.Compose.FrPost.FrameJ (frWordsJ frZerosJ)
 
 namespace ConLecheX86.F2.Compose.FrPost.FrameJ5
@@ -134,34 +134,34 @@ def capGJ (M : LMap) (W : BitVec 64) (inl L : Nat) : ConLecheX86.Compose.OuterCa
   instBase := at' W M.inst
   instN := 2 * 2 ^ ConLecheX86.Prove.F0.LayoutM.lgSideM M.toLMap inl
 
-/-- **The cap words' share of the frame**: the cap part's words `capWords` at the entry's ghost, and the kept memo
-field's cells less the free range's tenants, `tblHead`, at the field's entry image `tblEntry` (the INST area's first
-`2 * 2 ^ lgInstM M inl` words, its five written words and the zero slot word), and the level memo's base word
-`FrLx.entryExtra` (`S_LX_BASE`, which the entry layout writes), and PWM's table zero at `W' + M.pwm` with its base
-word and its count word 0, `FrPwm.entryExtra`. The first four tenants' cells come from the free range's zero area,
-which the frame's areas `frAreasJ5` carry, and the level memo's word; the fifth's are PWM's part here. -/
 def CapLay (M : LMap) (W : BitVec 64) (inl L : Nat) : SepProp :=
-  ConLecheX86.F2.Compose.OuterCap.capWords W (capGJ M W inl L) ∗
+  ConLecheX86.F2.Compose.OuterCap.capWordsNS W (capGJ M W inl L) ∗
     ConLecheX86.Hand.Kept.TblHead.tblHead W (ConLecheX86.Hand.KeptTblEntry.tblEntry M W inl) ∗
     ConLecheX86.Hand.Kept.FrLx.entryExtra W ∗
     ((at' W M.pwm ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS 0#64) ∗
-      ConLecheX86.Hand.Kept.FrPwm.entryExtra W (at' W M.pwm))
+      ConLecheX86.Hand.Kept.FrPwm.entryExtra W (at' W M.pwm)) ∗
+    (ConLecheX86.Hand.Kept.FrCtx.entryExtra W ∗ ConLecheX86.Hand.Kept.FrXs.entryExtra W) ∗
+    (((at' W M.ask ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrAsk.ASK_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrAsk.entryExtra W (at' W M.ask)) ∗
+      ((at' W M.pair2 ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrHome.HOME_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrHome.entryExtra W (at' W M.pair2)) ∗ ConLecheX86.Hand.Kept.FrLater.entryZ W)
 
-/-- **The counts' table's share of the frame**: its zero area at `W' + W_LVCNT`, the kept field's sixth tenant's
-(`FrXs.cnt_entry`). `fr_main` does not touch it. -/
+/-- **The counts' and the masks' tables' share of the frame**: their zero areas at `W' + W_LVCNT` and `W' + W_FMASK`, the kept
+field's sixth tenant's (`FrXs.cnt_entry`). `fr_main` does not touch them. -/
 def CntLay (W : BitVec 64) : SepProp :=
-  zeroAreas W [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_LVCNT, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LVCNT_BYTES)]
+  zeroAreas W [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_LVCNT, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LVCNT_BYTES),
+    (ConLecheX86.Hand.Prove.F0.CellsLayout.W_FMASK, ConLecheX86.Hand.Prove.F0.CellsLayout.C_FMASK_BYTES)]
 
 def FrFJ5 (a : CallArgs) : SepProp :=
   CapLay (F2.Prove.F9.ClCheck.ELM.mapOf a) (Wof a) a.b.size (Lof a) ∗ (CntLay (Wof a) ∗ FrFJ5o a)
 
 omit [XHost] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 1000000 in
+#kernel_rfl frWordsJ_limb_fn (fun (M : LMap) (W : BitVec 64) (inl L : Nat) => (frWordsJ M W inl L).filter (fun p => inT ConLecheX86.Compose.FrPost.FrameJ5.limbOffs p.1))
+  (fun (M : LMap) (W : BitVec 64) (_ _ : Nat) => ConLecheX86.Compose.FrPost.FrameJ5.limbWordsM M.toLMap W)
+
+omit [XHost] in
 theorem frWordsJ_limb (M : LMap) (W : BitVec 64) (inl L : Nat) :
     (frWordsJ M W inl L).filter (fun p => inT ConLecheX86.Compose.FrPost.FrameJ5.limbOffs p.1) =
-      ConLecheX86.Compose.FrPost.FrameJ5.limbWordsM M.toLMap W := by
-  rfl
+      ConLecheX86.Compose.FrPost.FrameJ5.limbWordsM M.toLMap W :=
+  congrFun (congrFun (congrFun (congrFun frWordsJ_limb_fn M) W) inl) L
 
 set_option maxRecDepth 100000 in
 theorem frLayoutJ_split (M : LMap) (W : BitVec 64) (inl L : Nat) :

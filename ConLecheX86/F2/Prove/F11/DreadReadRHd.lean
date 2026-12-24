@@ -44,7 +44,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open ConLecheX86.F2.Prove.F11.Dread.ReadModel
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassRead (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassRead (code)
 
 variable (T : TierI) [XHost]
 
@@ -187,7 +187,7 @@ theorem r_hd {k : Nat} (hk : XInfixAt code k) {nd : Nat} (hnd : 112 ≤ nd)
   obtain ⟨hh0, hh3, hws32, hhl, hh32⟩ := live_facts_u hok1 hlh
   have hr15 : s.regs.r15.toBitVec = x.B := by rw [hb.r15]; exact hb.fix.B
   have hB : RdOK s.regs.r15.toBitVec (4 * xj.img.us.length) := by
-    rw [hr15]; exact RdOK.of_wr hst.acc.1.2.1
+    rw [hr15]; exact hst.acc.1.2.1
   have ad0 : s.regs.r15.toBitVec + s.regs.rcx.toBitVec * 4#64 = x.B + BitVec.ofNat 64 (4 * h) := by
     rw [ix_addr4 _ _ _ hcx, hr15]
   have hQ : LoopMem T x t ra R L cs xj φj rtj s.regs.rsp.toBitVec ⊢ X86WP.Heap.pointsToWords32 x.B xj.img.us ∗ ?F := by

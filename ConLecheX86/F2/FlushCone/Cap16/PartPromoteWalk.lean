@@ -103,7 +103,9 @@ theorem callees_promote_M2W {Q : Parts I F} (L : PromoLaws F W RV D Q.promote) (
       rw [sepConj_assoc]
       refine Entails.pure_left fun hΦ => ?_
       have hP : PostPure y.S (ghost W RV D y.S y.B y.s (K.bump y.g gen' aws') w.1 w.2 y.lo) img2 vi2 e2 st2 rho := by
-        rw [hS] at hΦ; exact hΦ
+        rw [hS] at hΦ
+        obtain ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, f1, f2, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29⟩ := hΦ
+        exact ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29, f1, f2⟩
       have h1' := K.tiled y.s y.g gen' aws' h1
       have h2' := K.inv y.s y.g gen' aws' hlen' hst' h2
       have h4' := K.pure y.S y.B y.s y.g gen' aws' _ _ h4

@@ -152,9 +152,6 @@ theorem kExtKeep_mkE (v : NodeE) : KExtKeep (mkE v) := by
 theorem kExtKeep_mkL (v : NodeL) : KExtKeep (mkL v) := by
   unfold mkL; exact kExtKeep_liftW (fun st a st' hi => intern_keeps (.l v) st a st' hi)
 
-theorem kExtKeep_internH (v : Node) : KExtKeep (internH v) := by
-  unfold internH; exact kExtKeep_liftW (fun st a st' hi => intern_keeps v st a st' hi)
-
 theorem kExtKeep_mkAppH (f a : H) : KExtKeep (mkAppH f a) := by
   unfold mkAppH; exact kExtKeep_mkE _
 

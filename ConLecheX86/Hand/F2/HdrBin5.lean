@@ -115,6 +115,11 @@ theorem hdrBin5_bit11 (tag : BitVec 32) (htg : tag.toNat < 256) (us : List (BitV
   rw [hdrBin5_eq, HdrMask5.fld11_word5 _ _ _ _ _ (hdrRB_toNat _ _) (max_lt _ _) ec hk htg]
   rfl
 
+/-- **The height class of the binder header unit**: one more than the larger child's, at most 15. -/
+theorem hdrBin5_cls (tag : BitVec 32) (htg : tag.toNat < 256) (us : List (BitVec 32)) (x y : Nat) :
+    fld ((hdrBin5 tag (us.getD x 0) (us.getD y 0)).setWidth 64) 12 4 = min 15 (max (cls us x) (cls us y) + 1) := by
+  rw [hdrBin5_eq, HdrMask5.fld12_word5 _ _ _ _ _ (hdrRB_toNat _ _) (max_lt _ _) (HdrMask5.hdrC_val _ _) (by omega) htg, cls_unit, cls_unit]
+
 theorem hdrLam5_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {x y : Nat}
     (hx : (st.decodeE x).isSome) (hy : (st.decodeE y).isSome) :
     HdrOK ((hdrBin5 6#32 (us.getD x 0) (us.getD y 0)).setWidth 64) (.e (.lam x y)) (hdrOf st (.e (.lam x y)))
@@ -127,14 +132,14 @@ theorem hdrPi5_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {x
       (hdrOf st (.e (.forallE x y))) (st.resOf (.e (.forallE x y))) :=
   hdrBin5_ok har hx hy _ 7#32 (by decide) rfl rfl rfl
 
-/-- The arena's new clause (`FvrW`) for a new lam node. -/
+/-- The arena's clause of bits 11 to 15 (`FvrW`) for a new lam node. -/
 theorem hdrLam5_fvr (us : List (BitVec 32)) (x y : Nat) :
     FvrW ((hdrBin5 6#32 (us.getD x 0) (us.getD y 0)).setWidth 64) us (.e (.lam x y)) :=
-  hdrBin5_bit11 6#32 (by decide) us x y
+  ⟨hdrBin5_bit11 6#32 (by decide) us x y, hdrBin5_cls 6#32 (by decide) us x y⟩
 
-/-- The arena's new clause (`FvrW`) for a new forallE node. -/
+/-- The arena's clause of bits 11 to 15 (`FvrW`) for a new forallE node. -/
 theorem hdrPi5_fvr (us : List (BitVec 32)) (x y : Nat) :
     FvrW ((hdrBin5 7#32 (us.getD x 0) (us.getD y 0)).setWidth 64) us (.e (.forallE x y)) :=
-  hdrBin5_bit11 7#32 (by decide) us x y
+  ⟨hdrBin5_bit11 7#32 (by decide) us x y, hdrBin5_cls 7#32 (by decide) us x y⟩
 
 end ConLecheX86.Hand.F2.HdrBin5

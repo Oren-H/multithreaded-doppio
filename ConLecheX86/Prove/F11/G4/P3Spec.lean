@@ -96,10 +96,6 @@ def out (a : Args) (v : List TargetMajor) (s : MachineData) (rt rt' : BitVec 64)
   ⌜s.regs.rax.toBitVec = rt ∧ rt'.toNat = rt.toNat + 64 * a.ms.length + 8 * a.es.length * a.ms.length⌝ ∗
     msMade a.tas a.es rt (rt + BitVec.ofNat 64 (64 * a.ms.length)) a.es.length v a.msw
 
-/-- The model: M4b's `classesNfs` at `T.I`. -/
-def model (T : TierI) (a : Args) (fe : EnvV) : RM (List TargetMajor) :=
-  @classesNfs RState T.I a.mode fe a.p a.fts a.es a.ms
-
 /-- The signature: `need` = the frame (72 bytes below the return address), the callee's return slot and
 `ib_target_major_nfs`'s `nd` (`ib_alloc` uses no stack). -/
 def sig (nd : Nat) : ISig Args (List TargetMajor) where
@@ -109,8 +105,6 @@ def sig (nd : Nat) : ISig Args (List TargetMajor) where
   xacc := acc
   out := out
   need := nd + 80
-
-def nfsC (T : TierI) (nd : Nat) : Contract (IArgs T Args) := ibC T (sig nd) (model T)
 
 end ClassesNfs
 

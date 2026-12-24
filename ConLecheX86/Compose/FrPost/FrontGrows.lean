@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F10.FrMainC
 import ConLecheX86.Prove.View.InitEnvOK
 import ConLecheX86.Prove.View.EntryInit
 import ConLecheX86.Compose.FrPost.Frame
-import ConLecheX86.Prove.View.EntryCells
 import ConLecheX86.Prove.F9.IfaceWhole
 
 open Kraken.X64

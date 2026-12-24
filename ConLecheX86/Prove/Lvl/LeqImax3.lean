@@ -5,7 +5,7 @@ open Kraken.X64
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Link
-open ConLecheX86.Prove.Lvl.LvlC ConLecheX86.Prove.Lvl.LeqModel
+open ConLecheX86.Prove.Lvl.LvlC
 
 namespace ConLecheX86.Prove.Lvl.Leq
 
@@ -61,16 +61,8 @@ theorem locs (r : BitVec 64) (u w : BitVec 32) :
   refine sepConj_mono_right (SepProp.entails_trans (sepConj_mono_left (pt32 _ _)) ?_)
   exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (pt32 _ _)))
 
-theorem zext32 {w : BitVec 64} {n : Nat} (h : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat % 2 ^ 32 = n) :
-    (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = n := by
-  simp only [BitVec.toNat_setWidth] at h ⊢; omega
-
 theorem zx {r : BitVec 64} (h : r.toNat < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat := by
   simp only [BitVec.toNat_setWidth]; omega
-
-theorem rot8 {A1 A2 A3 A4 A5 A6 A7 A8 L M R : SepProp} :
-    A1 ∗ A2 ∗ A3 ∗ A4 ∗ A5 ∗ A6 ∗ A7 ∗ A8 ∗ (L ∗ M ∗ R) ⊢ L ∗ M ∗ (A1 ∗ A2 ∗ A3 ∗ A4 ∗ A5 ∗ A6 ∗ A7 ∗ A8 ∗ R) :=
-  Entails.of_eq (by ac_rfl)
 
 theorem rot3 {X1 X2 X3 L M G : SepProp} : X1 ∗ X2 ∗ X3 ∗ (L ∗ M ∗ G) ⊢ L ∗ M ∗ (X1 ∗ X2 ∗ X3 ∗ G) :=
   Entails.of_eq (by ac_rfl)

@@ -2,9 +2,9 @@ import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import X86WP.Heap.FldSimp
 import ConLecheX86.F2.Prove.Env.BlockFold
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.LitRes
 import ConLecheX86.F2.Prove.Env.View
+import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Env.InstallQuot
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.InstallBlock
@@ -54,8 +54,6 @@ env_install_block__done:
 
 def code : Program := b0 ++ b1 ++ b2
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.env_install_block := by rfl
-
 /-! ## The contract -/
 
 /-- The ghost values of a call: the arena words, the H cells, the word at `S + 704`, ENV's base and words, the
@@ -91,8 +89,9 @@ def blockMC : Contract Args where
   args x t := t.regs.rdi.toBitVec.toNat = x.j0 ∧ t.regs.rsi.toBitVec.toNat = x.n ∧ ArgsOK x
   post x t _ := cells x t.regs.r14.toBitVec t.regs.r15.toBitVec (ConLecheX86.F2.Prove.Env.Block.foldM x.ews x.hs x.ws x.lr x.offs).1
     (ConLecheX86.F2.Prove.Env.Block.foldM x.ews x.hs x.ws x.lr x.offs).2
-  acc x t := WrOK t.regs.r15.toBitVec (4 * x.ws.length) ∧ RdOK (t.regs.r14.toBitVec + 8192#64) (4 * x.hs.length) ∧
-    WrOK (t.regs.r14.toBitVec + 704#64) 8 ∧ RdOK (t.regs.r14.toBitVec + 1248#64) 8 ∧ RdOK x.eb (8 * x.ews.length)
+  acc x t := RdOK t.regs.r15.toBitVec (4 * x.ws.length) ∧ RdOK (t.regs.r14.toBitVec + 8192#64) (4 * x.hs.length) ∧
+    WrOK (t.regs.r14.toBitVec + 704#64) 8 ∧ RdOK (t.regs.r14.toBitVec + 1248#64) 8 ∧ RdOK x.eb (8 * x.ews.length) ∧
+    ∀ o ∈ x.offs, WrOK (t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * nameAt x.ews o + 16)) 4
 
 /-! ## Cuts -/
 
@@ -159,7 +158,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨hdi, hsi, hok⟩, hacc, hstk⟩ := hpre
   have hacc_t : blockMC.acc x t := by
     simp only [blockMC] at hacc ⊢; rw [← hsaved.2.2.2.2.1, ← hsaved.2.2.2.2.2]; exact hacc
-  obtain ⟨hwB, hrH, hwL, hrE, hrV⟩ := hacc
+  obtain ⟨hwB, hrH, hwL, hrE, hrV, -⟩ := hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by omega)
   simp only [blockMC, MachineData.noMem] at hwB hrH hwL hrE ⊢
@@ -217,7 +216,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
   xenter hk
   obtain ⟨hsp, hal, hsaved, hdf, hkept, hok, hacc_t, hm1, hmn, h10, h11, hsr, hsw⟩ := hpre
   have hacc_t' := hacc_t
-  obtain ⟨hwB, hrH, hwL, hrE, hrV⟩ := hacc_t'
+  obtain ⟨hwB, hrH, hwL, hrE, hrV, hwN⟩ := hacc_t'
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   have hi : x.n - s.regs.r9.toBitVec.toNat < x.offs.length := by rw [Args.offs, chainOffs_length]; omega
   have hmo : x.offs.getD (x.n - s.regs.r9.toBitVec.toNat) 0 ∈ x.offs := by
@@ -229,6 +228,11 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
   have hst : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.ews.getD (s.regs.r10.toBitVec.toNat + 1) 0#64 >>> 0))).toNat
       + 5 ≤ (done x s.regs.r9.toBitVec.toNat).1.length := by
     rw [hnmv, hlen]; exact hon
+  have hWN : WrOK (s.regs.r15.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 (x.ews.getD (s.regs.r10.toBitVec.toNat + 1) 0#64 >>> 0)) * 4#64 + 16#64) 4 := by
+    rw [show (16#64) = BitVec.ofNat 64 16 from rfl, ConLecheX86.Prove.Store.unit_adr hnmv, h10]
+    have := hwN _ hmo
+    rw [← h15] at this
+    exact this
   simp only [← h14, ← h15] at hwB hrH hwL hrE ⊢
   simp only [cells]
   rw [← h11]
@@ -257,7 +261,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
   case hacc =>
     unfold ConLecheX86.F2.Prove.Env.LitRes.litResC
     simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨by rw [hlen1]; exact RdOK.of_wr hwB, hrH, hwL⟩
+    exact ⟨by rw [hlen1]; exact hwB, hrH, hwL⟩
   case hstk =>
     show StackAt dg (s.regs.rsp.toBitVec - 8#64)
     exact ⟨hsr.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; omega),
@@ -324,10 +328,5 @@ theorem blockM_meets_code {k : Nat} (hk : XInfixAt code k) {dg : Nat} (hdg : dg 
   exact (cuts dg x R ra t).runs_label
     (fun | .entry => r_entry hk dg hdg x R ra t | .loop => r_loop hk dg hdg hlit x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-theorem env_install_block_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_block k) {dg : Nat}
-    (hdg : dg + 16 < 2 ^ 64) (hlit : ConLecheX86.F2.Prove.Env.LitRes.litResC.Meets dg (Kraken.Labels.label! "env_lit_res")) :
-    blockMC.Meets (dg + 16) (Kraken.Labels.label! "env_install_block") :=
-  blockM_meets_code (code_eq_text ▸ hk) hdg hlit
 
 end ConLecheX86.F2.Prove.Env.InstallBlock

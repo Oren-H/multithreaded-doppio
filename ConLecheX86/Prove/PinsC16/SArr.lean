@@ -3,10 +3,6 @@ import ConLecheX86.Prove.PinsC16.Str
 import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Prove.F1.ValBase
 import Kraken.X64.Parser
-import ConLecheX86Text.Pins1b
-import ConLecheX86Text.Checker3C16
-import ConLecheX86.Prove.Pins.StrSpec
-import ConLecheX86.Prove.Pins.Str
 
 open Kraken.X64
 
@@ -49,10 +45,6 @@ pn_sarr__close:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3
-
-set_option maxRecDepth 8192 in
-/-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Checker3C16.fn.pn_sarr := by rfl
 
 /-! ## The line -/
 
@@ -372,17 +364,5 @@ theorem pn_sarr_meets_code {k : Nat} (hk : XInfixAt code k)
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .item i w0 w1 => r_item hk hstr x R ra t i w0 w1)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-/-- **`pn_sarr`, the pinned text.** The code the reader reads from the pinned text of `pn_sarr`,
-placed anywhere in any host program whose code at `pn_str` meets `pnStrC` (`Str.pn_str_meets` proves it of the
-pinned text of `pn_str`), meets `pnSArrC` with a stack of 32 bytes below its return cell: for every cursor `p` with
-the line's bytes `L` (line invariant), `r14 = S`, the slot at `S + 864`, STRBUF's base word at `S + 1616` and
-STRBUF (`cap` bytes, `cap ≤ 2^28`, its size word at `S + 2176`), every caller's frame and return address, the call either returns (System V registers kept,
-the line, the table, the base word and STRBUF unchanged, the slot's two words free) with `rax = p + n` for
-some `n` at most the line's length; or it ends at a give-up with `r14`, `r15`, DF and the machine constants as at
-the call (`F1.GiveUpAt`). -/
-theorem pn_sarr_meets {k : Nat} (hstr : pnStrC.Meets Str.D (Kraken.Labels.label! "pn_str"))
-    (hk : XInfixAt ConLecheX86.Text.Checker3C16.fn.pn_sarr k) : pnSArrC.Meets (Str.D + 16) (Kraken.Labels.label! "pn_sarr") :=
-  pn_sarr_meets_code (code_eq_text ▸ hk) hstr
 
 end ConLecheX86.Prove.PinsC16.SArr

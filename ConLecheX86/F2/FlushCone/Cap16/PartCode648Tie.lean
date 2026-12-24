@@ -2,7 +2,6 @@ import ConLecheX86.F2.FlushCone.Cap16.PromoteCode2
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoTable2
 import ConLecheX86.F2.FlushCone.Cap16.PartPromoteKid2
 import ConLecheX86.FlushCone.Cap16.PartCode648
-import ConLecheX86.FlushCone.Cap16.PromoteGoCuts
 import X86WP.Mech.CallRoom
 
 open Kraken.X64

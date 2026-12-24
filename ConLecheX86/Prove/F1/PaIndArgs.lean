@@ -4,7 +4,7 @@ import ConLecheX86.Prove.F1.PaIndResC
 
 open Kraken.X64
 
-open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse
+open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Renum
 open ConLecheX86.Prove.F1.Apply
 
 namespace ConLecheX86.Prove.F1.PaIndArgs
@@ -47,7 +47,7 @@ theorem layout_of_apart {x : PaIndRes.Args}
 inductive record `.ind ts cs rs` in the reader's cells `c`, the blocks and lists apart, the areas inside the address
 space, LISTBUF below `2 ^ 32` words, the maps: `PaIndRes.ArgsOK` at INDBUF, LISTBUF, RULEBUF of `c`, for the TYPE,
 CTOR and REC block offsets the LREC words give. -/
-theorem args_of_lrec {p : PState} {m : IdImg} {LR : List (BitVec 64)} {c : Obj.Cells} {ts : List IndTypeRec}
+theorem args_of_lrec {p : PState} {m : IdImg} {ren : RenMap} {LR : List (BitVec 64)} {c : Obj.Cells} {ts : List IndTypeRec}
     {cs : List IndCtorRec} {rs : List IndRecRec}
     (hLR : LR.length = 12) (hL : Obj.IndLRec (LR.take 8) c (.ind ts cs rs))
     (hA : ∀ ot oc oR, Obj.ListIn c.IA.b c.IA.n 20 (LR.getD 2 0#64) (LR.getD 3 0#64) ot →
@@ -55,9 +55,9 @@ theorem args_of_lrec {p : PState} {m : IdImg} {LR : List (BitVec 64)} {c : Obj.C
       Obj.ListIn c.IA.b c.IA.n 15 (LR.getD 6 0#64) (LR.getD 7 0#64) oR →
       IndApart c.IA.W c.LA.b c.RA.b ot oc oR ts.length cs.length rs.length)
     (hIA : c.IA.OK) (hLA : c.LA.OK) (hRA : c.RA.OK) (hLW : c.LA.W.length < 2 ^ 32)
-    (hnm : MapOK p.names m.nm m.nn m.cap) (hex : MapOK p.exprs m.ex m.ne m.cap) (hcap : m.cap ≤ 2 ^ 32) :
+    (hnm : Look p.names ren.names.word m.nm.cells m.cap) (hex : Look p.exprs ren.exprs.word m.ex.cells m.cap) (hcap : m.cap ≤ 2 ^ 32) :
     ∃ o oc oR, PaIndRes.ArgsOK
-      ⟨p, m, LR, c.IA.b, c.IA.W, o, oc, oR, c.LA.b, c.LA.W, c.RA.b, c.RA.W, ts, cs, rs⟩ := by
+      ⟨p, m, LR, c.IA.b, c.IA.W, o, oc, oR, c.LA.b, c.LA.W, c.RA.b, c.RA.W, ts, cs, rs, ren⟩ := by
   obtain ⟨ts', cs', rs', heq, _, _, _, ⟨ot, hTl, hTn, hT⟩, ⟨oc, hCl, hCn, hC⟩, ⟨oR, hRl, hRn, hR⟩⟩ := hL
   cases heq
   rw [tk (j := 2) (by decide), tk (j := 3) (by decide)] at hTl

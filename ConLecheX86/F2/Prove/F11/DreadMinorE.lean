@@ -31,7 +31,7 @@ namespace ConLecheX86.F2.Prove.F11.Dread.MinorP
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Dread
-open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor (code)
 
 variable (T : TierI) [XHost]
 
@@ -68,14 +68,16 @@ theorem crm_some {a : IArgs T MinorArgs} {σ1 : RState} {fvs : List Handle} {con
     (hop : @openPisAtFvarsFF2 RState T.I (piTysP a.σ.store a.a.dom).length a.a.dom a.a.d a.σ =
       .ok (some (fvs, concl), σ1))
     (hwf1 : σ1.store.WF) (hl1 : LiveE σ1.store concl) (hc32 : concl < 2 ^ 32)
-    (hfv : ∀ f ∈ fvs, FVarNode σ1.store f) (hf32 : ∀ f ∈ fvs, f < 2 ^ 32) :
+    (hfv : ∀ f ∈ fvs, FVarNode σ1.store f) (hf32 : ∀ f ∈ fvs, f < 2 ^ 32)
+    (hlow : ∀ sl, minorTailP σ1.store a.a.nP (posOf a.a.ms) a.a.d fvs concl = some sl →
+      ∀ f ∈ fvs, IhLow σ1.store a.a.nP (posOf a.a.ms) f) :
     @classReadMinorF2 RState T.I a.a.nP (posOf a.a.ms) a.a.d a.a.dom a.σ =
       .ok (minorTailP σ1.store a.a.nP (posOf a.a.ms) a.a.d fvs concl, σ1) := by
   have := @classReadMinor_some RState T.I a.σ σ1 (by rw [T.store_eq]; exact hwf) a.a.nP (posOf a.a.ms) a.a.d
     a.a.dom (by rw [T.store_eq]; exact hl) h32 fvs concl (by rw [T.store_eq]; exact hop)
     (by rw [T.store_eq]; exact hwf1) (by rw [T.store_eq]; exact hl1) hc32 (by rw [T.store_eq]; exact hfv) hf32
   rw [T.store_eq] at this
-  exact this
+  exact this hlow
 
 /-- `classReadMinor` at the tier's context when the opener answers `none`. -/
 theorem crm_none {a : IArgs T MinorArgs} {σ1 : RState}
@@ -92,6 +94,10 @@ theorem out_end_of {nd : Nat} {a : IArgs T MinorArgs} {F : SepProp} {ra : Int64}
     (minorC T nd).Outcome 0 a F ra t ⟨st, pc⟩ :=
   ConLecheX86.F2.Prove.F11.ibC.out_end_of T (sig := minorSig nd) (m := fun x _ => @classReadMinorF2 RState T.I x.nP (posOf x.ms) x.d x.dom)
     h h14 h15 hk hm
+
+theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
+  SepProp.Satisfies.mono (SepProp.entails_trans he (by
+    rw [sepConj_comm]; exact sepConj_mono_left (entails_anyHeap _))) hm
 
 /-- The frame's bytes are accessible (the stack area above `lo + 88`). -/
 theorem frame_acc {t s : MachineData} {lo : BitVec 64} (h : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 88#64)
@@ -219,7 +225,7 @@ theorem r_cnt {k : Nat} (hk : XInfixAt code k) {no nd : Nat} (hnd : no + 96 ≤ 
   have hdom32 := (live_facts hok hlive).2.2.2.2
   have htag := tag_val hok hv
   have hBs : s.regs.r15.toBitVec = a.B := by rw [e15]; exact h15
-  have hBw : WrOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hBs]; exact hka.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hBs]; exact hka.1.2.1
   obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by omega)
   delta MemA Frm
   xrun hk

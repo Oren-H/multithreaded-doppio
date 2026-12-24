@@ -46,7 +46,6 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -100,8 +99,6 @@ and the remainder stays a variable. -/
 theorem sepConj_swap_left (A B C : SepProp) : A ∗ (B ∗ C) = B ∗ (A ∗ C) := by
   rw [← sepConj_assoc, sepConj_comm A B, sepConj_assoc]
 
-/-- `n = 8 k` owned bytes at the front become `k` named 64-bit words. (`wpS_words72` of `NestLemmas` is the
-instance `k = 9`; this one is stated for any `k` because the slot area is split at slot 4.) -/
 theorem wpS_wordsK [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
     {s : MachineData} {F : SepProp} {a : BitVec 64} {k n : Nat} (hn : n = 8 * k) (hk : 8 * k ≤ 2 ^ 64)
     (h : ∀ ws : List (BitVec 64), ws.length = k →
@@ -255,11 +252,6 @@ def HolesOut (A : BitVec 64) (g : Nat) (fvs : List Handle) : SepProp :=
   X86WP.Heap.pointsToWords32 A (fvs.map (BitVec.ofNat 32)) ∗
     memRegion (A + BitVec.ofNat 64 (4 * fvs.length)) (round8 (4 * g) - 4 * fvs.length)
 
-/-- **The CTS at `X` with its CS entries' LPS lists placed by `Loc`**: `CtsRO` with
-`CsRO`'s place predicate kept instead of dropped. `.holes` holds the group's CTS at `Loc = LpsEnv (EL.img x.x.env)`:
-`ib_nest_group_ctors` copies each container's CS words, whose `CS_LPS` point into the environment (`NC.out`), and
-`ncsSig.xcells`' `CsLk (.env E)` is exactly `CsRO (X + 8) cs (LpsEnv E)`. `CtsRO` is the default place
-(`ctsROL_true`), and every placed CTS gives the plain one (`ctsROL_forget`). -/
 def CtsROL (Loc : BitVec 64 → List Handle → Prop) (X : BitVec 64) (cs : List (CValH × Nat)) : SepProp :=
   ⌜cs.length < 2 ^ 64 ∧ RdOK X 8 ∧ 24 * cs.length + 8 < 2 ^ 64⌝ ∗ (X ↦₆₄ᵣ BitVec.ofNat 64 cs.length) ∗
     CsRO (X + 8#64) cs Loc
@@ -493,7 +485,7 @@ theorem r_entry {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk :
   have hlt1 : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlt1
   have h232 : x.lo.toNat + 232 ≤ s.regs.rsp.toBitVec.toNat := by
-    have : cStackSlack = 1048576 := rfl
+    have : cStackSlack = 331776 := rfl
     omega
   obtain ⟨hsr, hsw⟩ : StackAt 232 s.regs.rsp.toBitVec := harea.guard (by omega)
   refine ConLecheX86.F2.Prove.F11.Leaf.CloseTele.wpS_ent
@@ -519,7 +511,7 @@ theorem r_entry {k : Nat} (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hk :
     · exact ConLecheX86.F2.Prove.F11.Leaf.CloseTele.end_any hm (by xent)
   have hGzero : (x.a.G - x.a.G).toNat = 0 := by rw [BitVec.sub_self]; rfl
   have hGr : RdOK s.regs.r9.toBitVec 8 := by rw [hr9]; exact hgw.2.2.1.within (by omega)
-  have hslack : cStackSlack = 1048576 := rfl
+  have hslack : cStackSlack = 331776 := rfl
   have h240 : x.lo.toNat + 240 ≤ s.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hsr2, hsw2⟩ : StackAt 240 s.regs.rsp.toBitVec := harea.guard h240
   have hsub : (s.regs.rsp.toBitVec - 232#64).toNat = s.regs.rsp.toBitVec.toNat - 232 := by

@@ -169,7 +169,7 @@ theorem nidx_region {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLe
   obtain ⟨hcrec, hrule, hfind, hkm, hmvs, hhsm, hlive, happ, hvH1, hargs, hext1, hmbf⟩ := id hmb
   obtain ⟨hs0, hs1, hs2, hs3, hs5, hs6, hs7, hs24⟩ := id hfe
   simp only [slot] at hs5
-  have hslack' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hslack
+  have hslack' : x.lo.toNat + 331776 ≤ x.lim.toNat := hslack
   obtain ⟨hibok, hiacc, hilen, Rst, hsplit⟩ :=
     nidx_ibuf (mI := x.a.mI) (rP := x.a.rP) hext hbok hxacc (by omega)
   have hmaj : g.major < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep.1.wf2 (LiveE.ext hext1 hlive)
@@ -272,12 +272,12 @@ theorem r_nidx {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLecheX8
 
 omit [XHost] in
 set_option maxRecDepth 100000 in
-theorem deqmin_off : (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++
-    b14c ++ b15 ++ ConLecheX86.Prove.F7.IotaRec.b16 ++ ConLecheX86.Prove.F7.IotaRec.b17 ++ b18 ++ ConLecheX86.Prove.F7.IotaRec.b19 ++ ConLecheX86.Prove.F7.IotaRec.b20 ++ ConLecheX86.Prove.F7.IotaRec.b21 ++ ConLecheX86.Prove.F7.IotaRec.b22 ++ ConLecheX86.Prove.F7.IotaRec.b23).length = 282 := by rfl
+theorem deqmin_off : (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ b14 ++
+    b14c ++ b15 ++ ConLecheX86.Prove.F7.IotaRec.b16 ++ ConLecheX86.Prove.F7.IotaRec.b17 ++ b18 ++ ConLecheX86.Prove.F7.IotaRec.b19 ++ ConLecheX86.Prove.F7.IotaRec.b20 ++ ConLecheX86.Prove.F7.IotaRec.b21 ++ ConLecheX86.Prove.F7.IotaRec.b22 ++ ConLecheX86.Prove.F7.IotaRec.b23).length = 283 := by rfl
 
-/-- `b24` (`iota_rec__deqmin`) sits at `k + 282` of the code at `k`. -/
-theorem deqmin_infix {k : Nat} (hk : XInfixAt code k) : XInfixAt ConLecheX86.Prove.F7.IotaRec.b24 (k + 282) := by
-  have hk1 : XInfixAt (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++
+/-- `b24` (`iota_rec__deqmin`) sits at `k + 283` of the code at `k`. -/
+theorem deqmin_infix {k : Nat} (hk : XInfixAt code k) : XInfixAt ConLecheX86.Prove.F7.IotaRec.b24 (k + 283) := by
+  have hk1 : XInfixAt (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ b14 ++
       b14c ++ b15 ++ ConLecheX86.Prove.F7.IotaRec.b16 ++ ConLecheX86.Prove.F7.IotaRec.b17 ++ b18 ++ ConLecheX86.Prove.F7.IotaRec.b19 ++ ConLecheX86.Prove.F7.IotaRec.b20 ++ ConLecheX86.Prove.F7.IotaRec.b21 ++ ConLecheX86.Prove.F7.IotaRec.b22 ++ ConLecheX86.Prove.F7.IotaRec.b23 ++ ConLecheX86.Prove.F7.IotaRec.b24) k := by
     unfold code at hk
     exact infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left

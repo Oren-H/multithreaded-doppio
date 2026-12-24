@@ -10,7 +10,7 @@ open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open ConLecheX86.Model.Arms ConLecheX86.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt)
-open ConLecheX86.Prove.F1.Decl (DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclRd)
 
 namespace ConLecheX86.Prove.F9.PinsC
 
@@ -50,11 +50,6 @@ theorem wpS_held_ent {p : Program} {Q : MachineData → Prop} {E : Int64 → Mac
     (k : (∃ h : X86WP.Heap.Heap, V.holds h) → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) :=
   wpS_held (entails_trans hP (sepConj_mono_left hWV)) k
 
-/-- A memory that satisfies a pre holding the view: the view holds. -/
-theorem vheld_of {S B : BitVec 64} {σ : DS A.C} {g : A.G} {m : Mem 64} {P Rest : SepProp} (hm : m ⊨ P)
-    (hP : P ⊢ A.V S B σ g ∗ Rest) : VHeld A S B σ g :=
-  held_of_sat hm hP
-
 /-- **The entries' view of the concrete cells**. -/
 structure PinsCI (T : Tables) : Prop where
   split : ∀ (S B : BitVec 64) (σ : DS A.C) (g : A.G) (lo : BitVec 64), A.LoOK g lo → VHeld A S B σ g →
@@ -82,98 +77,13 @@ def amXC {α β : Type} (sig : ASig A α β) (X : α → SepProp) (XAcc : α →
   post x t s := ∃∗ v : β, ∃∗ p : DS A.C × A.G, ⌜m x = .ok (v, p.1) ∧ sig.res v p.1 s ∧ A.Grows x.σ x.g p.1 p.2⌝ ∗
     ((ACells A x.S x.B x.d p.1 p.2 ∗ X x.a) ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat))
   ends _ t a s := GiveUpAt t a s
-  acc x t := (A.Acc x.S x.B ∧ DeclAcc x.S x.d) ∧ XAcc x.a ∧ StackArea x.lo t.regs.rsp.toBitVec
-
-/-- `amXC`'s pre with a frame is `amC`'s pre with the extra cells in the frame. -/
-theorem amXC_pre {α β : Type} (sig : ASig A α β) (X : α → SepProp) (XAcc : α → Prop)
-    (m : AArgs A α → Except Exit (β × DS A.C)) (x : AArgs A α) (t : MachineData) (R : SepProp) :
-    (amXC A sig X XAcc m).pre x t ∗ R = (amC A sig m).pre x t ∗ (X x.a ∗ R) := by
-  show ((ACells A x.S x.B x.d x.σ x.g ∗ X x.a) ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R =
-    (ACells A x.S x.B x.d x.σ x.g ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ (X x.a ∗ R)
-  ac_rfl
-
-/-- **A run of `amC` whose frame holds the extra cells is a run of `amXC`**: the cells come back beside the view. -/
-theorem amXC_outcome {α β : Type} {sig : ASig A α β} {X : α → SepProp} {XAcc : α → Prop}
-    {m : AArgs A α → Except Exit (β × DS A.C)} {d : Nat} {x : AArgs A α} {R : SepProp} {ra : Int64}
-    {t : MachineData} {st : MachineState} (h : (amC A sig m).Outcome d x (X x.a ∗ R) ra t st) :
-    (amXC A sig X XAcc m).Outcome d x R ra t st := by
-  have hpo : ∀ t' s' : MachineData,
-      (amC A sig m).post x t' s' ∗ (X x.a ∗ R) ⊢ (amXC A sig X XAcc m).post x t' s' ∗ R := by
-    intro t' s'
-    rw [← sepConj_assoc]
-    refine sepConj_mono_left ?_
-    show (∃∗ v : β, ∃∗ p : DS A.C × A.G, ⌜m x = .ok (v, p.1) ∧ sig.res v p.1 s' ∧ A.Grows x.σ x.g p.1 p.2⌝ ∗
-        (ACells A x.S x.B x.d p.1 p.2 ∗ memRegion x.lo (t'.regs.rsp.toBitVec.toNat - x.lo.toNat))) ∗ X x.a ⊢
-      ∃∗ v : β, ∃∗ p : DS A.C × A.G, ⌜m x = .ok (v, p.1) ∧ sig.res v p.1 s' ∧ A.Grows x.σ x.g p.1 p.2⌝ ∗
-        ((ACells A x.S x.B x.d p.1 p.2 ∗ X x.a) ∗ memRegion x.lo (t'.regs.rsp.toBitVec.toNat - x.lo.toNat))
-    simp only [sepExists_sepConj]
-    refine sepExists_elim fun v => sepExists_elim fun p => ?_
-    refine entails_trans ?_ (sepExists_intro v)
-    refine entails_trans ?_ (sepExists_intro p)
-    exact Entails.of_eq (by ac_rfl)
-  rcases h with ⟨hpc, ⟨h1, h2, h3, hmem⟩, hk, hr⟩ | ⟨he, hany⟩
-  · exact Or.inl ⟨hpc, ⟨h1, h2, h3, Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => Std.ExtHashMap.sep_mono
-      (fun _ h => h) (fun _ h => SepProp.Satisfies.mono (hpo _ _) h) h) hmem⟩, hk, hr⟩
-  · refine Or.inr ⟨he, SepProp.Satisfies.mono ?_ hany⟩
-    rw [← sepConj_assoc]
-    exact sepConj_mono_left (entails_anyHeap _)
+  acc x t := (A.Acc x.S x.B ∧ DeclRd x.S x.d) ∧ XAcc x.a ∧ StackArea x.lo t.regs.rsp.toBitVec
 
 /-- The table lent to the two entries: `nat_op_tbl`'s 180 words, read only. -/
 abbrev TblX {α : Type} (_ : α) : SepProp := NatOpTblCells
 
 /-- Its access fact: the 180 words at `tblAddr` are readable. -/
 abbrev TblAcc {α : Type} (_ : α) : Prop := RdOK tblAddr (4 * natOpWords.length)
-
-/-- `natOpC`'s signature. -/
-def natOpSig : ASig A RecK Unit :=
-  { regs := fun x t => regsK A x t ∧
-      ∃ cv v h, x.a.r = .defnDecl cv v h ∧ natOpNamesH (fvx A x).wk cv.name = true
-    res := resU, need := calleeNeed }
-
-/-- `natOpC`'s model. -/
-def natOpM (x : AArgs A RecK) : Except Exit (Unit × DS A.C) :=
-  match defnCI x.a.r with
-  | some ci => ConLecheX86.Model.Arms.liftC A.C (A.K.natOpArmH (fvx A x).wk (fvx A x) ci) x.σ
-  | none => .error .exhausted
-
-theorem natOpC_eq : natOpC A = amC A (natOpSig A) (natOpM A) := rfl
-
-def natOpXC : Contract (AArgs A RecK) := amXC A (natOpSig A) TblX TblAcc (natOpM A)
-
-/-- `divModC`'s signature. -/
-def divModSig : ASig A RecK Unit :=
-  { regs := fun x t => regsK A x t ∧
-      ∃ cv v h, x.a.r = .defnDecl cv v h ∧ natDivModNamesH (fvx A x).wk cv.name = true
-    res := resU, need := calleeNeed }
-
-/-- `divModC`'s model. -/
-def divModM (x : AArgs A RecK) : Except Exit (Unit × DS A.C) :=
-  match defnCI x.a.r with
-  | some ci => ConLecheX86.Model.Arms.pinC A.C
-      (A.K.divModPinH x.σ.pins x.σ.pst x.σ.inl (fvx A x).wk (fvx A x) ci) x.σ
-  | none => .error .exhausted
-
-theorem divModC_eq : divModC A = amC A (divModSig A) (divModM A) := rfl
-
-def divModXC : Contract (AArgs A RecK) := amXC A (divModSig A) TblX TblAcc (divModM A)
-
-/-- **The entries' `Meets` with the table lent**: an entry state of `amXC` is one of `amC` whose frame holds `X x.a`,
-with `XAcc x.a` known; it suffices that its runs reach `amXC`'s outcomes (a give-up keeps the caller's frame `R`,
-not the lent cells). -/
-theorem amXC_meets_of {α β : Type} {sig : ASig A α β} {X : α → SepProp} {XAcc : α → Prop}
-    {m : AArgs A α → Except Exit (β × DS A.C)} {d : Nat} {entry : Int64}
-    (h : ∀ (x : AArgs A α) (R : SepProp) (ra : Int64) (t : MachineData),
-      Kraken.X64.SysV.Call d (SepProp.Satisfies ((amC A sig m).pre x t.noMem ∗ (X x.a ∗ R))) ra t →
-      (amC A sig m).args x t.noMem → (amC A sig m).acc x t.noMem → XAcc x.a → StackOK d t →
-      Eventually (step1C Host.exe) ((amXC A sig X XAcc m).Outcome d x R ra t) ⟨t, entry⟩) :
-    (amXC A sig X XAcc m).Meets d entry := by
-  intro x R ra t hcall hargs hacc hstk
-  obtain ⟨hal, hdf, hm⟩ := hcall
-  have hcall' : Kraken.X64.SysV.Call d (SepProp.Satisfies ((amC A sig m).pre x t.noMem ∗ (X x.a ∗ R))) ra t := by
-    refine ⟨hal, hdf, ?_⟩
-    rw [← amXC_pre A sig X XAcc m x t.noMem R]
-    exact hm
-  exact h x R ra t hcall' hargs ⟨hacc.1, hacc.2.2⟩ hacc.2.1 hstk
 
 /-- The depth of a knot call and its two handles. -/
 structure DArgs where

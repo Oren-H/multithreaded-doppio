@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F11.LargeElim
 import ConLecheX86.F2.Prove.F11.G0.FormerShape
 import ConLecheX86.F2.Prove.Lvl.ZeronessMeets
@@ -6,7 +6,7 @@ import ConLecheX86.F2.Prove.F11.Iota.LvlEq
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.Lvl.EquivC
 import X86WP.Mech.Conseq
-import ConLecheX86.F2.Prove.F11.Nest.InstType
+import ConLecheX86.F2.Prove.F11.Nest.InstTypeBase
 import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Store.Link2WF2
@@ -22,6 +22,12 @@ import ConLecheX86.F2.Compose.BridgeF4
 import ConLecheX86.F2.Prove.F11.NestN.PosFinal47
 import ConLecheX86Text.F2
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
+import ConLecheX86.F2.Prove.F11.Drv.BlockFlagsCheckText
+import ConLecheX86.F2.Prove.F11.Leaf.FieldSortsText
+import ConLecheX86.F2.Prove.F11.Iota.LvlEqText
+import ConLecheX86.F2.Prove.F11.LargeElimText
+import ConLecheX86.F2.Prove.F11.G0.FormerShapeText
+import ConLecheX86.F2.Prove.Lvl.ZeronessMeetsText
 
 open Kraken.X64
 

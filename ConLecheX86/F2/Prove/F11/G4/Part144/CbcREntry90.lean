@@ -61,8 +61,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConL
 open_if_ns ConLecheX86.F2.Prove.F11
 open_if_ns ConLecheX86.Prove.F11.G4.P4
 open_if_ns ConLecheX86.F2.Prove.F11.G4.P4
-open ConLecheX86.Prove.F11.G4T.MajorNfs (roomOK_alloc wpS_sat_ex wpS_sat_pure end_any' callEntry_r14'
-  callEntry_r15' callEntry_rdi callEntry_rdi')
+open ConLecheX86.Prove.F11.G4T.MajorNfs (roomOK_alloc wpS_sat_ex wpS_sat_pure end_any' callEntry_r14' callEntry_rdi callEntry_rdi')
 
 variable (T : TierI) [XHost]
 
@@ -94,7 +93,7 @@ theorem r_entry_w90_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Pro
   xenter hk
   replace hpre := hdown _ hpre
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc⟩ := hpre
-  obtain ⟨⟨h14, h15, hregs, hrep, hφ, hlim, hneed, hroom⟩, -, hrb⟩ := id hargs
+  obtain ⟨⟨h14, h15, hregs, hrep, hφ, hlim, hneed, hroom⟩, -, hrb, hopen⟩ := id hargs
   obtain ⟨hka, hra, hxa, harea⟩ := id hacc
   have hneed' : a.lo.toNat + (nd + 96 + 144) ≤ s.regs.rsp.toBitVec.toNat := hneed
   have h136 : a.lo.toNat + 136 ≤ s.regs.rsp.toBitVec.toNat := by omega
@@ -307,7 +306,7 @@ theorem r_entry_w90_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Pro
           · omega
           · show rt2.toNat + 24 * (ClassRead.classes rd.slots).length ≤ _
             rw [← hlen]; omega
-          · exact fun ky hky => EntryModel.classRead_keyLive_w90 T hrep.1.wf hrecs hM2' ky hky
+          · exact fun ky hky => EntryModel.classRead_keyLive_w90 T hrep.1.wf hopen hrecs hM2' ky hky
           · intro ky hky; exact absurd hky (List.not_mem_nil)
           · omega
           · omega

@@ -68,7 +68,7 @@ theorem install_whole
     simp only [Except.ok.injEq, Prod.mk.injEq, true_and] at hi
     exact hi.symm
   subst hσ'
-  obtain ⟨⟨hok0, hT0, hE0, hH0, hK0⟩, hacc0, hphi, hhs, hz0⟩ := hP
+  obtain ⟨⟨hok0, hT0, hE0, hH0, hK0⟩, hacc0, hphi, hhs, hz0, hc0⟩ := hP
   have hfd := ConLecheX86.F2.Prove.Env.InstallQuot.PushOK.fireDead_new hpush
   obtain ⟨hpimg, heb, hlen, hoff, hob, hows, hn, hmb, hmws, hrb, hrws, hrt, hbelow, het, hetl, _hcrec, _hc5⟩ :=
     hpush
@@ -96,13 +96,14 @@ theorem install_whole
   have hlen2 : img2.us.length = g.w.img.us.length := by
     rw [himg2]; exact ConLecheX86.F2.Prove.Env.setNW_length _ _ _
   refine ⟨⟨⟨hok2, hT2, hE2, hH2, hK2⟩, ?_, hphi, hhs,
-    ConLecheX86.Prove.Store.TabsZeroOK2.of_geom hz0 (by rw [himg2]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩) rfl rfl⟩,
+    ConLecheX86.Prove.Store.TabsZeroOK2.of_geom hz0 (by rw [himg2]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩) rfl rfl,
+    (ConLecheX86.F2.Compose.Bridge.QuotWhole.gk_ext σ.wk σ.rs.store σ.env c).ctx.trans hc0⟩,
     ?_⟩
   ·
     intro hAcc
     obtain ⟨hsa, hta, hea, hka⟩ := hacc0 hAcc
     refine ⟨?_, hta, ?_, hka⟩
-    · exact StoreAcc2.of_geom hsa hlen2 (by rw [himg2]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩)
+    · exact StoreAcc2.of_geom hsa hlen2 (by rw [himg2]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩) (by rw [himg2]; exact ⟨rfl, rfl⟩)
     · exact EnvAcc.of_geom hea ⟨heb, hlen, hob, congrArg List.length hows, hmb,
         congrArg List.length hmws, hrb, congrArg List.length hrws⟩
   ·
@@ -112,7 +113,7 @@ theorem install_whole
       ⟨rfl, rfl, rfl⟩,
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩, hlen2, rfl,
       rfl, ?_, hog,
-      by rw [himg2]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_⟩
+      by rw [himg2]; exact ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, ?_⟩
     · show σ.env.consts.toList <+: (σ.env.consts.push c).toList
       rw [Array.toList_push]
       exact List.prefix_append _ _

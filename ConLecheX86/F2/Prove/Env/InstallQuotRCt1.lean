@@ -198,9 +198,9 @@ theorem rc_t1 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
       shrq $3, %r10
       cmpq %r9, %r10
       jb cl_exhausted⸩)) (b := rcPB) ?_
-  xrun hk
+  xstep 1
   simp only [hi1, hA]
-  xrun hk
+  xstep 2
   ·
     xend
     have hm2 : _ ⊨ anyHeap ∗ R := rc_any_of (by xent) hm
@@ -229,7 +229,10 @@ theorem rc_t1 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
     unfold F1.Decl.lpsWords at h1
     unfold lpsOff
     omega
-  simp only [hi12a, hi12b, hloE, hrsi]
+  xstep 2
+  simp only [hi12a, hi12b, hloE]
+  xstep 1
+  simp only [hrsi]
   have hcnt0 : (x.d.bw.getD (lpsOff V x) 0#64).toNat % 2 ^ 32 = x.cv.lps.length := by
     have h1 := hlps.2.1
     unfold F1.Decl.u32At at h1

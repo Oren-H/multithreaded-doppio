@@ -1,7 +1,5 @@
 import ConLecheX86.Hand.F2.Model2.CopyR
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.DefeqC
-import ConLecheX86.F2.Prove.F7.DefeqTie
 import ConLecheX86.Prove.F7.ProofIrrel
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.Env.Base
@@ -21,6 +19,7 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Prove.F7.Infer.Darg
+import ConLecheX86.F2.Prove.F7.V13.Code
 
 open Kraken.X64
 
@@ -277,8 +276,6 @@ theorem fv_false2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h
 theorem sub40_add (r : BitVec 64) : r - 40#64 + 40#64 = r ∧ r - 40#64 + 32#64 = r - 8#64 ∧
     r - 40#64 + 24#64 = r - 16#64 ∧ r - 40#64 + 16#64 = r - 24#64 ∧ r - 40#64 + 8#64 = r - 32#64 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
-
-theorem sub40_lits (r : BitVec 64) : r - 8#64 - 8#64 - 8#64 - 8#64 - 8#64 = r - 40#64 := by bv_omega
 
 theorem add40_lits (c : BitVec 64) : c + 40#64 - 8#64 = c + 32#64 ∧ c + 40#64 - 16#64 = c + 24#64 ∧
     c + 40#64 - 24#64 = c + 16#64 ∧ c + 40#64 - 32#64 = c + 8#64 ∧ c + 40#64 - 40#64 = c := by

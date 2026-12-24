@@ -107,11 +107,4 @@ theorem dkx_reduceMembers (hT : KeepsExtTop T) (mode : ConLeche.CheckMode) (fe :
   | nil => unfold reduceMembers; dkY
   | cons m rest ih => unfold reduceMembers flushCaches; dkY
 
-/-- **The row's clause in the shape a caller reads it**: an accepting run of `reduceMembers` leaves the
-declaration words as it found them, so a caller holding `Fresh` before the call has it after. -/
-theorem reduce_members_decl (hT : KeepsExtTop T) {mode : ConLeche.CheckMode} {fe : EnvV} {nP : Nat}
-    {ms : List MemberShape} {σ σ' : RState} {v : List MemberShape}
-    (h : @reduceMembers RState T.I mode fe nP ms σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkx_reduceMembers T hT mode fe nP ms σ v σ' h
-
 end ConLecheX86.Prove.F11.BelowKeep.Drv.DeclKeepRM

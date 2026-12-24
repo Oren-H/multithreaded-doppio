@@ -52,8 +52,7 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4T.FieldsAgreeERun
-import ConLecheX86.Prove.F11.G4T.FieldsAgreeRStrip
+import ConLecheX86.F2.Prove.F11.G4T.FieldsAgreeNodesEText
 
 open Kraken.X64
 

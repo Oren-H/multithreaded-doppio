@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Compose.Bridge.OvlM
 import ConLecheX86.F2.Prove.F11.DgenOvlLaw
@@ -9,6 +10,7 @@ import ConLecheX86.F2.Prove.Env.OvlPopTo
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.TierF11R
+import ConLecheX86.F2.Prove.Env.OvlPopToText
 
 open Kraken.X64
 
@@ -34,7 +36,7 @@ theorem popLookup_tierOfM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConL
     (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I_eq (ConLecheX86.F2.Compose.TierM.tierOfMR M V).cells_noRO
 
 theorem ovlPopToN_meets_tierOfM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
-    (nd : Nat) {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ovl_pop_to k) :
+    (nd : Nat) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.ovl_pop_to k) :
     (ConLecheX86.F2.Prove.F11.G2.ovlPopToICN (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
       (Kraken.Labels.label! "ovl_pop_to") :=
   ConLecheX86.F2.Compose.Bridge.ovlPopToIC_of_ovlPopToC V.L2 (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)

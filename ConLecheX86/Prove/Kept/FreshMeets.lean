@@ -10,7 +10,6 @@ import ConLecheX86.M4a.WalksLink
 import ConLecheX86.Prove.F0.GiveUp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import AsmRead
 
 open Kraken.X64
 
@@ -56,11 +55,6 @@ theorem freshStore_bound {st : Store} {V : EnvV} {h : Handle} {b : Bool} {vis' :
     (hres : crGo { st with res := {} } V st.natRes st.strRes {} h st.res = some (b, vis')) :
     freshStore st V h = some { st with res := vis' } := by
   simp [freshStore, resMarkH, hv, hres]
-
-omit [XHost] in
-theorem hot_res {keyOf : Node → Option (BitVec 64)} {st : Store} {t : HotImg} (h : HotOK keyOf st t)
-    (vis : HSet) : HotOK keyOf { st with res := vis } t :=
-  ⟨h.lg_pos, h.lg_le, h.len, h.count, h.limit, h.limit_lt, h.sound, h.complete⟩
 
 omit [XHost] in
 /-- The reservation in two words: `res_walk`'s return cell and the pad. -/

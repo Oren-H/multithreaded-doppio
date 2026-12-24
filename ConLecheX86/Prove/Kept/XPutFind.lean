@@ -4,7 +4,7 @@ import ConLecheX86.Prove.Kept.XGetL
 import X86WP.Heap.FldSimp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F8Tower1
+import AsmRead
 
 open Kraken.X64
 
@@ -20,17 +20,17 @@ namespace PL
 
 open ConLecheX86.Prove.Kept.XGet
 
-theorem stopAux_empty (t : XImg) {h f d : Nat} (hz : t.slot (t.walk (t.home h) d) = 0#64) :
-    t.stopAux h (f + 1) d = t.walk (t.home h) d := by
+theorem stopAux_empty (t : XImg) {h f d : Nat} (hz : t.slot (t.place h d) = 0#64) :
+    t.stopAux h (f + 1) d = t.place h d := by
   simp only [XImg.stopAux, hz, ↓reduceIte]
 
-theorem stopAux_hit (t : XImg) {h f d : Nat} (hz : t.slot (t.walk (t.home h) d) ≠ 0#64)
-    (hl : lo32 (t.slot (t.walk (t.home h) d)) = h) :
-    t.stopAux h (f + 1) d = t.walk (t.home h) d := by
+theorem stopAux_hit (t : XImg) {h f d : Nat} (hz : t.slot (t.place h d) ≠ 0#64)
+    (hl : lo32 (t.slot (t.place h d)) = h) :
+    t.stopAux h (f + 1) d = t.place h d := by
   simp only [XImg.stopAux, hz, hl, ↓reduceIte]
 
-theorem stopAux_next (t : XImg) {h f d : Nat} (hz : t.slot (t.walk (t.home h) d) ≠ 0#64)
-    (hl : lo32 (t.slot (t.walk (t.home h) d)) ≠ h) :
+theorem stopAux_next (t : XImg) {h f d : Nat} (hz : t.slot (t.place h d) ≠ 0#64)
+    (hl : lo32 (t.slot (t.place h d)) ≠ h) :
     t.stopAux h (f + 1) d = t.stopAux h f (d + 1) := by
   simp only [XImg.stopAux, hz, hl, ↓reduceIte]
 

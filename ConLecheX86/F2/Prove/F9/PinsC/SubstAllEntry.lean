@@ -262,7 +262,7 @@ theorem r_comp {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
   rw [← h14'] at h14
   rw [← h15'] at h15
   rw [← hsp] at harea hlim hal
-  have hsl : x.x.lo.toNat + 1048576 ≤ x.x.lim.toNat := hq.slack
+  have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
   have h56 : x.x.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 56) h56
   rw [pre_eq]

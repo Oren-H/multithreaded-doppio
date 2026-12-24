@@ -1,7 +1,4 @@
 import ConLecheX86.Prove.F11.TpdLoop
-import ConLecheX86.Prove.F11.Hlb
-import ConLecheX86.Prove.F11.Tier
-import ConLecheX86.Prove.F7.Knot
 
 open Kraken.X64
 
@@ -14,7 +11,7 @@ namespace ConLecheX86.Prove.F11.PartTpd
 
 open ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.TargetParamsDefeq
-open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code code_eq_text)
+open ConLecheX86.Prove.F11.Code.IbTargetParamsDefeq (code)
 open ConLecheX86.Prove.F9 (words32RO_splitB)
 
 variable (T : TierI) [XHost]

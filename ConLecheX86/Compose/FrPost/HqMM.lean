@@ -1,9 +1,6 @@
 import ConLecheX86.Compose.FrPost.Assemble
 import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.Compose.FrPost.FrMainPinJ5
-import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Compose.FrPost.FrameJ5
-import ConLecheX86.Prove.View.EntryLogs
 import ConLecheX86.Compose.FrPost.HalfM
 import ConLecheX86.Compose.FrPost.FrontGrows
 import ConLecheX86.Compose.FrPost.FrMainBlockJ5M
@@ -14,7 +11,7 @@ open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof)
 open ConLecheX86.Prove.F0.LayoutMap (LMap)
-open ConLecheX86.Compose.FrPost.PostJ (FrCallJ postFactsJ FrontPureJ)
+open ConLecheX86.Compose.FrPost.PostJ (postFactsJ)
 
 namespace ConLecheX86.Compose.FrPost.HqMM
 

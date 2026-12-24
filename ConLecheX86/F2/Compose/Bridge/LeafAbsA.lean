@@ -3,7 +3,6 @@ import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Prove.Walk.AbsModel
 import ConLecheX86.F2.Prove.F11.LeafForm
 import ConLecheX86.F2.Prove.View.Whole
-import ConLecheX86.Compose.Bridge.MakerKnot
 import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.F2.Compose.Bridge.FreshT
 import ConLecheX86.F2.Compose.Bridge.WTg
@@ -21,7 +20,6 @@ import ConLecheX86.F2.Compose.Bridge.B11Gen
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.MakerKFacts
 import ConLecheX86.F2.Compose.Bridge.Wk
-import ConLecheX86.F2.Pilot.NatAdd
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -52,7 +50,6 @@ import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.F2.Prove.F9.PinsC.QRepStep
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.PutView
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Pins.Fresh
@@ -84,15 +81,14 @@ import ConLecheX86.F2.Prove.Walk.InstRevStable
 import ConLecheX86.F2.Prove.Walk.LiftCode
 import ConLecheX86.F2.Prove.Walk.LiftGoC
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import Kraken.X64.Parser
-import X86WP.Core
 import ConLecheX86.F2.Prove.Walk.RangeM
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Pilot.NatAddRun
+import ConLecheX86.Prove.Kept.XGet
 
 open Kraken.X64
 

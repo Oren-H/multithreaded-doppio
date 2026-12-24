@@ -19,7 +19,6 @@ macro_rules
 namespace ConLecheX86.Prove.F11.Pins
 
 open ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F11.Code.IbTargetPins (code)
 
 variable [XHost] (T : TierI)
 

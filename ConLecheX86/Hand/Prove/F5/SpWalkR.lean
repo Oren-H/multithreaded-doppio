@@ -16,8 +16,7 @@ namespace ConLecheX86.Hand.Prove.F5.SpWalkR
 /-- The walk under the label `SP`. -/
 def spBlk (SP SP1 SP2 SP3 SPD GU : String) : Program := ⸨prog|
 ❰SP❱:
-  leaq -16(%rsp), %rax
-  cmpq 56(%r14), %rax
+  cmpq 56(%r14), %rsp
   jb ❰GU❱
   subq $16, %rsp
   movl 8(%r15,%rdi,4), %eax
@@ -63,8 +62,7 @@ def sp1Blk (SP1 : String) : Program := ⸨prog|
 /-- The parser's reading of the blocks for concrete labels. -/
 example : spBlk "a" "b" "c" "d" "e" "f" = ⸨prog|
 a:
-  leaq -16(%rsp), %rax
-  cmpq 56(%r14), %rax
+  cmpq 56(%r14), %rsp
   jb f
   subq $16, %rsp
   movl 8(%r15,%rdi,4), %eax
@@ -127,7 +125,7 @@ def spCuts (SP : String) (x : SpArgs) (lo lim : BitVec 64) (T : Nat) (F : SepPro
         Red.appFnS x.st x.e = Red.appFnS x.st cur ∧
         (∃ f a, x.st.viewE? cur = some (.app f a)) ∧ ws.length + cur ≤ x.e ∧ StoreImgOK2 x.st x.img ∧
         RdOK s.regs.r15.toBitVec (4 * x.img.us.length) ∧ WrOK s.regs.r14.toBitVec 4096 ∧
-        lo.toNat + 16 ≤ lim.toNat ∧ lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat ∧ WrOK lo (T - lo.toNat) ∧ T < 2 ^ 64
+        lo.toNat + 32 ≤ lim.toNat ∧ lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat ∧ WrOK lo (T - lo.toNat) ∧ T < 2 ^ 64
   mem
     | .loop _ ws => fun s => SepProp.Satisfies (memRegion lo (s.regs.rsp.toBitVec.toNat - lo.toNat) ∗
         ((X86WP.Heap.pointsToWords32 s.regs.rsp.toBitVec (ws.map (BitVec.ofNat 32))) ∗
@@ -157,7 +155,7 @@ def spPost (SP1 SP2 SP3 SPD GU : String) (x : SpArgs) (lo lim : BitVec 64) (T : 
       Red.appFnS x.st x.e = some h ∧ (x.st.viewE? h).isSome ∧ st.data.regs.rdi.toBitVec.toNat = h ∧
       args.length ≤ x.e ∧ q.toNat + 4 * args.length = T ∧ lo.toNat ≤ q.toNat ∧
       st.data.regs.rsp.toBitVec.toNat + 16 = q.toNat + 4 * i ∧ 1 ≤ i ∧ i ≤ 4 ∧ i ≤ args.length ∧
-      (args.length - i) % 4 = 0 ∧ lim.toNat ≤ st.data.regs.rsp.toBitVec.toNat ∧
+      (args.length - i) % 4 = 0 ∧ lim.toNat ≤ st.data.regs.rsp.toBitVec.toNat + 16 ∧
       (i = 4 → st.data.regs.rsi.toBitVec = q) ∧
       st.pc = Kraken.Labels.label! (exitLab SP1 SP2 SP3 SPD i) ∧
       SepProp.Satisfies (memRegion lo (q.toNat - lo.toNat) ∗
@@ -291,7 +289,7 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
   have hw4' : WrOK (s.regs.rsp.toBitVec - 16#64) 4 := hwr.within (by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  xrun hk
+  xstep 8
   case ht =>
     xend
     refine ⟨hK, Or.inl ⟨rfl, ?_⟩⟩
@@ -301,14 +299,14 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
     rw [← sepConj_assoc]
     exact sepConj_mono_left (fold_area (by rw [List.length_map]; exact hsp) (by omega) hT)
   rename_i hroom
-  have hlim16 : lim.toNat ≤ s.regs.rsp.toBitVec.toNat - 16 := by
-    simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, s16] at hroom; exact hroom
+  have hlim16 : lim.toNat ≤ s.regs.rsp.toBitVec.toNat - 16 + 16 := by
+    simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hroom; omega
   rw [hdi, hu1', hu2']
   generalize hr1 : BitVec.setWidth 64 (BitVec.ofNat 32 f) = r1
   generalize BitVec.setWidth 64 (BitVec.ofNat 32 a) = ax1
   have hr1N : r1.toNat = f := by rw [← hr1]; exact unit_zext (by omega)
   have hb1 : r1.toNat < x.img.us.length := by omega
-  xrun hk
+  xstep 5
   ·
     rename_i hb
     rw [hr1N] at hb
@@ -326,7 +324,7 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
       rw [s16, s4]; omega
     · simp only [List.length_cons]; omega
     · simp only [List.length_cons]; omega
-    · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat
+    · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat + 16
       rw [s16]; exact hlim16
     · rw [s4, area_cut lo s.regs.rsp.toBitVec 4 8 rfl (by omega), area_cut lo s.regs.rsp.toBitVec 8 12 rfl (by omega),
         area_cut lo s.regs.rsp.toBitVec 12 16 rfl (by omega), List.map_cons, c4, ← hK15, ← hK14]
@@ -346,7 +344,7 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
   generalize BitVec.setWidth 64 (BitVec.ofNat 32 a2) = ax2
   have hr2N : r2.toNat = f2 := by rw [← hr2]; exact unit_zext (by omega)
   have hb2 : r2.toNat < x.img.us.length := by omega
-  xrun hk
+  xstep 5
   ·
     rename_i hb
     rw [hr2N] at hb
@@ -365,7 +363,7 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
       rw [s16, s8]; omega
     · simp only [List.length_cons]; omega
     · simp only [List.length_cons]; omega
-    · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat
+    · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat + 16
       rw [s16]; exact hlim16
     · rw [s8, area_cut lo s.regs.rsp.toBitVec 8 12 rfl (by omega), area_cut lo s.regs.rsp.toBitVec 12 16 rfl (by omega),
         List.map_cons, List.map_cons, c8, c4, ← hK15, ← hK14]
@@ -385,7 +383,7 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
   generalize BitVec.setWidth 64 (BitVec.ofNat 32 a3) = ax3
   have hr3N : r3.toNat = f3 := by rw [← hr3]; exact unit_zext (by omega)
   have hb3 : r3.toNat < x.img.us.length := by omega
-  xrun hk
+  xstep 5
   ·
     rename_i hb
     rw [hr3N] at hb
@@ -405,7 +403,7 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
       rw [s16, s12]; omega
     · simp only [List.length_cons]; omega
     · simp only [List.length_cons]; omega
-    · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat
+    · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat + 16
       rw [s16]; exact hlim16
     · rw [s12, area_cut lo s.regs.rsp.toBitVec 12 16 rfl (by omega), List.map_cons, List.map_cons, List.map_cons,
         c12, c8, c4, ← hK15, ← hK14]
@@ -469,7 +467,7 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
       omega
     · simp only [List.length_cons]; omega
     · simp only [List.length_cons]; omega
-    · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat
+    · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat + 16
       rw [s16]; exact hlim16
     · rw [s16, List.map_cons, List.map_cons, List.map_cons, List.map_cons, c16, c12, c8, c4, ← hK15, ← hK14]
       xsep hm
@@ -506,10 +504,10 @@ theorem add_toNat64 {r : BitVec 64} {c n : Nat} (hc : c < 2 ^ 64) (h : r.toNat +
 set_option maxHeartbeats 1000000 in
 /-- **A site of the walk**: the caller's code holds the walk at `SP`, its exit blocks `sp3Blk`, `sp2Blk` anywhere,
 `sp1Blk` followed by the block `bD` at `SPD` (ending at `e`). At the exit to `SP` with `rdi` = the APP node `x.e`,
-the area `[lo, rsp)` free and the limit `lim` at `56(%r14)` (`lo + 16 ≤ lim`, `lo + 16 ≤ rsp`), the caller either gives up at
+the area `[lo, rsp)` free and the limit `lim` at `56(%r14)` (`lo + 32 ≤ lim`, `lo + 16 ≤ rsp`), the caller either gives up at
 `GU` with the area as before, or goes on in `bD` from the state `spOut s s'` (every register but `rax`, `rdi`,
 `rsi`, `rsp` and the flags those of `s`) with the `k` arguments of `x.e` at `rsi = rsp₀ - 4 k`, the area below
-them free, `rsp = rsp₀ - 16 ⌈k / 4⌉ ≥ lim` and `rdi` = the head, a live node. -/
+them free, `rsp = rsp₀ - 16 ⌈k / 4⌉ ≥ lim - 16` and `rdi` = the head, a live node. -/
 theorem sp_exit {SP SP1 SP2 SP3 SPD GU : String} {bD : Program} {k k3 k2 k1 e : Nat}
     (hbW : XInfixAt (spBlk SP SP1 SP2 SP3 SPD GU) k) (h3 : XInfixAt (sp3Blk SP3 SPD) k3)
     (h2 : XInfixAt (sp2Blk SP2 SPD) k2) (h1 : XInfixAt (sp1Blk SP1) k1)
@@ -519,7 +517,7 @@ theorem sp_exit {SP SP1 SP2 SP3 SPD GU : String} {bD : Program} {k k3 k2 k1 e : 
     (F : SepProp)
     (hdi : s.regs.rdi.toBitVec.toNat = x.e) (hcur : ∃ f a, x.st.viewE? x.e = some (.app f a))
     (hok : StoreImgOK2 x.st x.img) (hacc : RdOK s.regs.r15.toBitVec (4 * x.img.us.length))
-    (hwS : WrOK s.regs.r14.toBitVec 4096) (hlo16 : lo.toNat + 16 ≤ lim.toNat)
+    (hwS : WrOK s.regs.r14.toBitVec 4096) (hlo16 : lo.toNat + 32 ≤ lim.toNat)
     (hlim : lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat)
     (hwr : WrOK lo (s.regs.rsp.toBitVec.toNat - lo.toNat))
     (hmem : ∀ m, M m → SepProp.Satisfies (memRegion lo (s.regs.rsp.toBitVec.toNat - lo.toNat) ∗
@@ -536,7 +534,7 @@ theorem sp_exit {SP SP1 SP2 SP3 SPD GU : String} {bD : Program} {k k3 k2 k1 e : 
       s'.regs.rsi.toBitVec.toNat + 4 * args.length = s.regs.rsp.toBitVec.toNat →
       lo.toNat ≤ s'.regs.rsi.toBitVec.toNat →
       s'.regs.rsp.toBitVec.toNat + 16 * ((args.length + 3) / 4) = s.regs.rsp.toBitVec.toNat →
-      lim.toNat ≤ s'.regs.rsp.toBitVec.toNat →
+      lim.toNat ≤ s'.regs.rsp.toBitVec.toNat + 16 →
       wpS bD (fun s'' => Runs (Host.addrOf e) s'' T) (fun a s'' => Runs a s'' T) (spOut s s')
         (SepProp.Satisfies (memRegion lo (s'.regs.rsi.toBitVec.toNat - lo.toNat) ∗
           ((X86WP.Heap.pointsToWords32 s'.regs.rsi.toBitVec (args.map (BitVec.ofNat 32))) ∗

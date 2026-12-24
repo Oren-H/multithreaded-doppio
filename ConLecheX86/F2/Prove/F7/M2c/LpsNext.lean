@@ -148,14 +148,6 @@ theorem pre_next {n : Nat} {y : KArgs VW MTA} {R : SepProp} {ra : Int64} {t : Ma
   · rw [hrdx, BitVec.toNat_add, hrdx0, show (1#64).toNat = 1 from rfl]
     exact Nat.mod_eq_of_lt (by omega)
 
-/-- **The variant decreases** on the loop-back edge (`rank`, the cut table's `meas`). -/
-theorem rank_next {σ : RState} {x : KImg VW} {φ : Nat} {g : G1} {tbl : ProjTableH}
-    {oj oT j : Nat} (hjlt : j < g.cvj.lps.length) :
-    rank (Cut.lps σ x φ g tbl oj oT (j + 1)) < rank (Cut.lps σ x φ g tbl oj oT j) := by
-  show 2 ^ 33 + 2 + (g.cvj.lps.length - (j + 1)) < 2 ^ 33 + 2 + (g.cvj.lps.length - j)
-  omega
-
-/-- `rank_next` in the shape `xcut`'s `case meas` shows. -/
 theorem meas_next {g : G1} {j : Nat} (hjlt : j < g.cvj.lps.length) :
     2 ^ 33 + 2 + (g.cvj.lps.length - (j + 1)) < 2 ^ 33 + 2 + (g.cvj.lps.length - j) := by
   omega

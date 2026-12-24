@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.ApplyLN
 import ConLecheX86.Prove.F1.PaBVar
 import ConLecheX86.Prove.Store.Tables
@@ -14,40 +13,10 @@ open ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Pro
 
 namespace ConLecheX86.Prove.F1.PaSort
 
-def b0 : Program := ⸨prog|
-pa_sort:
-  movq 1064(%r14), %rax
-  cmpq %rax, %rdi
-  jne cl_decline
-  cmpq 1072(%r14), %rdi
-  jae cl_decline
-  cmpq 1056(%r14), %rsi
-  jae cl_reject
-  movq 1032(%r14), %rdx
-  movl (%rdx,%rsi,4), %edi
-  subq $8, %rsp
-  callq st_mk_sort
-  addq $8, %rsp
-  movq 1064(%r14), %rcx
-  movq 1040(%r14), %rdx
-  movl %eax, (%rdx,%rcx,4)
-  addq $1, %rcx
-  movq %rcx, 1064(%r14)
-  retq⸩
-
-def code : Program := b0
-
 def regs : ExprRec → MachineData → Prop
   | .sort u, t => t.regs.rsi.toBitVec.toNat = u
   | _, _ => False
 
 variable [XHost]
-
-inductive Cut | entry
-
-omit [XHost] in
-theorem regs_sort {r : ExprRec} {t : MachineData} (h : regs r t) : ∃ u, r = .sort u := by
-  cases r <;> simp only [regs] at h
-  exact ⟨_, rfl⟩
 
 end ConLecheX86.Prove.F1.PaSort

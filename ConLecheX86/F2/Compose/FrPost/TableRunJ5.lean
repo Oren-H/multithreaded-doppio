@@ -1,8 +1,3 @@
-import ConLecheX86.Compose.FrPost.BiStore
-import ConLecheX86.Compose.FrPost.FrontTopJ5
-import ConLecheX86.Prove.Store.TabsZero
-import ConLecheX86.Prove.F0.LayoutSpecM
-import ConLecheX86.Prove.F0.LayoutFacts
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5
 import ConLecheX86.F2.Compose.FrPost.FrontTopJ5

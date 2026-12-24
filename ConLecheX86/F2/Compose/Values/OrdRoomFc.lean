@@ -15,9 +15,6 @@ open ConLecheX86.F2.Compose.Values.FrPreM (orderGhost orderGhost_len)
 
 namespace ConLecheX86.F2.Compose.Values.OrdRoomFc
 
-def KeepsCaps (F : RestFam) : Prop :=
-  ∀ wi w, F.keep wi w → (F.d w).cap = (F.d wi).cap ∧ (F.d w).bcap = (F.d wi).bcap
-
 namespace Fam
 
 end Fam

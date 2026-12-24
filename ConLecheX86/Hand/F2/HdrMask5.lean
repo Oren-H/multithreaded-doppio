@@ -46,6 +46,61 @@ theorem fld11_of_toNat {w : BitVec 64} {q g k m : Nat} (hw : w.toNat = q + 256 *
   rw [hw]
   omega
 
+/-- The height class (bits 12 to 15) of a word whose value is `tag + 256 * g + 4096 * k + 65536 * m` is `k`. -/
+theorem fld12_of_toNat {w : BitVec 64} {q g k m : Nat} (hw : w.toNat = q + 256 * g + 4096 * k + 65536 * m)
+    (hq : q < 256) (hg : g < 16) (hk : k < 16) : fld w 12 4 = k := by
+  unfold fld
+  rw [hw]
+  omega
+
+/-- A saturating step of the height class: one more, at most 15. -/
+theorem step_class {a : BitVec 32} {j : Nat} (ha : a.toNat = 4096 * j) (hj : j < 16) :
+    (if (61440#32).ult (a + 4096#32) = true then 61440#32 else a + 4096#32).toNat = 4096 * min 15 (j + 1) := by
+  have hH : (61440#32).toNat = 61440 := by decide
+  have h4 : (4096#32).toNat = 4096 := by decide
+  have ec : (a + 4096#32).toNat = 4096 * (j + 1) := by rw [BitVec.toNat_add, ha, h4]; omega
+  split
+  · rename_i h
+    rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
+    rw [hH]; omega
+  · rename_i h
+    rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
+    rw [ec]; omega
+
+/-- A saturating step of a `let`'s height class: two more, at most 15. -/
+theorem step_class2 {a : BitVec 32} {j : Nat} (ha : a.toNat = 4096 * j) (hj : j < 16) :
+    (if (61440#32).ult (a + 8192#32) = true then 61440#32 else a + 8192#32).toNat = 4096 * min 15 (j + 2) := by
+  have hH : (61440#32).toNat = 61440 := by decide
+  have h4 : (8192#32).toNat = 8192 := by decide
+  have ec : (a + 8192#32).toNat = 4096 * (j + 2) := by rw [BitVec.toNat_add, ha, h4]; omega
+  split
+  · rename_i h
+    rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
+    rw [hH]; omega
+  · rename_i h
+    rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
+    rw [ec]; omega
+
+/-- The larger of two numbers of the form `4096 * j`. -/
+theorem max_class {a b : BitVec 32} {i j : Nat} (ha : a.toNat = 4096 * i) (hb : b.toNat = 4096 * j) :
+    (if BitVec.ult a b = true then b else a).toNat = 4096 * max i j := by
+  split
+  · rename_i h
+    rw [BitVec.ult_eq_decide, decide_eq_true_eq, ha, hb] at h
+    rw [hb]; omega
+  · rename_i h
+    rw [BitVec.ult_eq_decide, decide_eq_true_eq, ha, hb] at h
+    rw [ha]; omega
+
+/-- The bits 12 to 15 of a unit, in place. -/
+theorem class_bits (x : BitVec 32) : (x &&& 61440#32).toNat = 4096 * (x.toNat / 4096 % 16) := by
+  have hH : (61440#32).toNat = 61440 := by decide
+  rw [BitVec.toNat_and, hH, and_H]
+
+/-- **The height class of a node with two children is one more than the larger one's, at most 15.** -/
+theorem hdrC_val (x y : BitVec 32) : (hdrC x y).toNat = 4096 * min 15 (max (x.toNat / 4096 % 16) (y.toNat / 4096 % 16) + 1) :=
+  step_class (max_class (class_bits x) (class_bits y)) (by omega)
+
 /-- Bit 3 of the flags field `(z / 2^8) % 2^4` is bit 11 of `z`. -/
 theorem flags5_bit3 (z : Nat) : z / 2 ^ 8 % 2 ^ 4 / 8 % 2 = z / 2 ^ 11 % 2 := by
   omega
@@ -71,5 +126,11 @@ theorem fld11_word5 (x y r c tg : BitVec 32) {m k : Nat} (hr : r.toNat = 65536 *
       (decide (fld (x.setWidth 64) 11 1 = 1) || decide (fld (y.setWidth 64) 11 1 = 1)) := by
   rw [fld11_of_toNat (word_toNat5 x y r c tg hr hm hc hk htg) htg (Nat.mod_lt _ (by decide)), flags5_bit3,
     fld11_setWidth, fld11_setWidth, testBit11_or]
+
+/-- **The height class of the widened-mask header word**: for the word of `word_toNat5`, its `k`. -/
+theorem fld12_word5 (x y r c tg : BitVec 32) {m k : Nat} (hr : r.toNat = 65536 * m) (hm : m < 65536)
+    (hc : c.toNat = 4096 * k) (hk : k < 16) (htg : tg.toNat < 256) :
+    fld (BitVec.setWidth 64 ((((x ||| y) &&& 3840#32 ||| r) ||| c) ||| tg)) 12 4 = k :=
+  fld12_of_toNat (word_toNat5 x y r c tg hr hm hc hk htg) htg (Nat.mod_lt _ (by decide)) hk
 
 end ConLecheX86.Hand.F2.HdrMask5

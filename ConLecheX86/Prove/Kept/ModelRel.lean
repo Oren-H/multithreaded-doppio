@@ -1,11 +1,15 @@
-import ConLecheX86.M3k.Model
+import ConLecheX86.M3k.Memo
 import ConLecheX86.Prove.Kept.XView
 import ConLecheX86.Prove.Kept.PairView
 import ConLecheX86.Prove.Kept.T12View
+import ConLecheX86.F2.Prove.Kept.PairTwoC
 
 open Kraken.X64
 
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
+
+open ConLecheX86.F2.Prove.Kept.PairTwo (Two)
+open ConLecheX86.F2.Prove.Kept.PairHome (HImg)
 
 namespace ConLecheX86.Prove.Kept
 
@@ -32,7 +36,7 @@ def slotOfF : Nat → Slot
 namespace XImg
 
 /-- Record `x` of the image as the model's X-record (slot 0 plain whnf, 1 plain inferIO, 2 eager whnfCore,
-3 eager whnf, 4 eager infer, 5 eager inferIO; `0` = none; slot 7,
+3 eager whnf, 4 eager infer, 5 eager inferIO, 6 the accepted type (XR_SLOT_WANT); `0` = none; slot 7,
 XR_SLOT_SEEN, the mark as its raw word). -/
 def recOf (t : XImg) (x : Nat) : XRec where
   whnfP := dec32 (t.recAt x 0)
@@ -41,6 +45,7 @@ def recOf (t : XImg) (x : Nat) : XRec where
   whnfE := dec32 (t.recAt x 3)
   inferE := dec32 (t.recAt x 4)
   inferIOE := dec32 (t.recAt x 5)
+  want := dec32 (t.recAt x 6)
   seen := t.recAt x 7
 
 end XImg
@@ -61,11 +66,12 @@ structure XRel (s : RState) (t : XImg) : Prop where
 
 namespace PairImg
 
-/-- A way of the machine (key qword, value qword) as the model's way: `none` for key `0`. -/
+/-- A way of the machine (key qword, value qword) as the model's way: `none` for key `0`, the mark for the key of all ones. -/
 def wayOf (kw vw : BitVec 64) : Option Way :=
   if kw = 0#64 then none
+  else if kw = ConLecheX86.F2.Prove.Kept.PairFar.markW then some (Way.mark (hi32 vw))
   else some ⟨(lo32 kw, hi32 kw), decide (X86WP.Heap.fld vw.toNat 8 1 = 1), decide (X86WP.Heap.fld vw.toNat 0 8 = 1),
-    if X86WP.Heap.fld vw.toNat 9 1 = 0 then 0 else hi32 vw + 1⟩
+    if X86WP.Heap.fld vw.toNat 9 1 = 0 then 0 else hi32 vw + 1, hi32 vw⟩
 
 /-- Set `j` of the machine as the model's set: `none` when both ways are empty. -/
 def decSet (p : PairImg) (j : Nat) : Option (Option Way × Option Way) :=
@@ -74,27 +80,26 @@ def decSet (p : PairImg) (j : Nat) : Option (Option Way × Option Way) :=
 
 end PairImg
 
-/-- **The PAIR of the model is the decoded PAIR of the machine.** `vals`: a way with a key holds a value byte
-`0` or `1`, a tower byte below 4 (`0` or `1` for a lasting entry, `2` or `3` for a phase entry, whose upper half is
-its generation) and zero in bytes 2 and 3. -/
-structure PairRel (s : RState) (p : PairImg) : Prop where
-  ok : PairOK p
+/-- **The pairs' table of the model is the decoded table of the machine**: the sets `p`; the second home `h` at the model's number, which holds the model's map. `zero`: the value word of an empty
+way is 0; `at2`: the second home was not written at a number still to come. -/
+structure PairRel (s : RState) (p : PairImg) (h : HImg) : Prop where
+  ok : (⟨p, h, s.second⟩ : Two).OK
   lg : p.lg = s.pairLog
   sets : ∀ j, j < p.n → s.pair[j]? = p.decSet j
   big : ∀ j, p.n ≤ j → s.pair[j]? = none
-  vals : ∀ o, o < 2 * p.n → p.word (2 * o) ≠ 0#64 →
-    (X86WP.Heap.fld (p.word (2 * o + 1)).toNat 0 8 = 0 ∨ X86WP.Heap.fld (p.word (2 * o + 1)).toNat 0 8 = 1) ∧
-      X86WP.Heap.fld (p.word (2 * o + 1)).toNat 8 8 ≤ 3 ∧ X86WP.Heap.fld (p.word (2 * o + 1)).toNat 16 16 = 0
+  zero : ∀ o, o < 2 * p.n → p.word (2 * o) = 0#64 → p.word (2 * o + 1) = 0#64
+  num : h.num = s.pnum
+  at2 : s.pair2At ≤ s.pnum
 
 /-- `pm_get`'s answer as the model's: `0` none, `1` false, `2` true. -/
 def bdec (v : Nat) : Option Bool := if v = 0 then none else some (decide (v = 2))
 
 /-! ## All of them -/
 
-structure KRel (s : RState) (ws : List (BitVec 64)) (t : XImg) (p : PairImg) : Prop where
+structure KRel (s : RState) (ws : List (BitVec 64)) (t : XImg) (p : PairImg) (h : HImg) : Prop where
   t12 : T12Rel s ws
   x : XRel s t
-  pair : PairRel s p
+  pair : PairRel s p h
 
 theorem dec32_def (v : Nat) : dec32 v = if v = 0 then none else some v := rfl
 theorem bdec_def (v : Nat) : bdec v = if v = 0 then none else some (decide (v = 2)) := rfl
@@ -105,15 +110,11 @@ theorem slotOfF_1 : slotOfF 1 = .inferIO := rfl
 theorem slotOfF_2 : slotOfF 2 = .whnfCore := rfl
 theorem slotOfF_3 : slotOfF 3 = .infer := rfl
 
-theorem XImg.recOf_whnfP (t : XImg) (x : Nat) : (t.recOf x).whnfP = dec32 (t.recAt x 0) := rfl
-theorem XImg.recOf_inferIOP (t : XImg) (x : Nat) : (t.recOf x).inferIOP = dec32 (t.recAt x 1) := rfl
-theorem XImg.recOf_whnfCoreE (t : XImg) (x : Nat) : (t.recOf x).whnfCoreE = dec32 (t.recAt x 2) := rfl
-theorem XImg.recOf_whnfE (t : XImg) (x : Nat) : (t.recOf x).whnfE = dec32 (t.recAt x 3) := rfl
-
 theorem PairImg.wayOf_def (kw vw : BitVec 64) : PairImg.wayOf kw vw =
     if kw = 0#64 then none
+    else if kw = ConLecheX86.F2.Prove.Kept.PairFar.markW then some (Way.mark (hi32 vw))
     else some ⟨(lo32 kw, hi32 kw), decide (X86WP.Heap.fld vw.toNat 8 1 = 1), decide (X86WP.Heap.fld vw.toNat 0 8 = 1),
-      if X86WP.Heap.fld vw.toNat 9 1 = 0 then 0 else hi32 vw + 1⟩ :=
+      if X86WP.Heap.fld vw.toNat 9 1 = 0 then 0 else hi32 vw + 1, hi32 vw⟩ :=
   rfl
 theorem PairImg.decSet_def (p : PairImg) (j : Nat) : p.decSet j =
     if p.word (4 * j) = 0#64 ∧ p.word (4 * j + 2) = 0#64 then none
@@ -165,31 +166,30 @@ theorem M.getB_def (s : RState) (e : Bool) (k : Handle × Handle) : s.getB e k =
     match s.pair[pairSet s.pairLog k]? with
     | some (w₀, w₁) => (Way.at? w₀ e k).or (Way.at? w₁ e k)
     | none => none := rfl
-theorem M.putBRaw_def (s : RState) (e : Bool) (k : Handle × Handle) (r : Bool) : s.putBRaw e k r =
-    { s with pair := s.pair.insert (pairSet s.pairLog k) (some ⟨k, e, r, 0⟩,
-      match s.pair[pairSet s.pairLog k]? with | some (w, _) => w | none => none) } := rfl
-theorem M.getP_def (s : RState) (e : Bool) (k : Handle × Handle) : s.getP e k =
+/-- A put of a pair changes the pairs' table alone. -/
+theorem M.putBRaw_eq (s : RState) (e : Bool) (k : Handle × Handle) (r : Bool) : s.putBRaw e k r =
+    { s with pair := (s.putBRaw e k r).pair, pup := (s.putBRaw e k r).pup, pair2 := (s.putBRaw e k r).pair2, pair2At := (s.putBRaw e k r).pair2At } :=
+  ConLecheX86.Link.RState.putWay_only s e false k r
+theorem M.putPRaw_eq (s : RState) (e : Bool) (k : Handle × Handle) (r : Bool) : s.putPRaw e k r =
+    { s with pair := (s.putPRaw e k r).pair, pup := (s.putPRaw e k r).pup, pair2 := (s.putPRaw e k r).pair2, pair2At := (s.putPRaw e k r).pair2At } :=
+  ConLecheX86.Link.RState.putWay_only s e true k r
+theorem M.getPS_def (s : RState) (e : Bool) (k : Handle × Handle) : s.getPS e k =
     match s.pair[pairSet s.pairLog k]? with
-    | some (w₀, w₁) => (Way.atG? w₀ e (s.lgen + 1) k).or (Way.atG? w₁ e (s.lgen + 1) k)
+    | some (w₀, w₁) => (Way.atG? w₀ e (s.pnum + 1) k).or (Way.atG? w₁ e (s.pnum + 1) k)
     | none => none := rfl
-theorem M.putPRaw_def (s : RState) (e : Bool) (k : Handle × Handle) (r : Bool) : s.putPRaw e k r =
-    { s with pair := s.pair.insert (pairSet s.pairLog k) (some ⟨k, e, r, s.lgen + 1⟩,
-      match s.pair[pairSet s.pairLog k]? with | some (w, _) => w | none => none) } := rfl
+theorem M.getP_def (s : RState) (e : Bool) (k : Handle × Handle) : s.getP e k = (s.getPS e k).or (s.getF e true k) := rfl
 theorem M.wayAtG_def (o : Option Way) (e : Bool) (g : Nat) (k : Handle × Handle) :
     Way.atG? o e g k = o.bind fun w => if w.key == k && w.eager == e && w.gen == g then some w.r else none := rfl
 theorem M.pairSet_def (m : Nat) (k : Handle × Handle) :
-    pairSet m k = ((k.1 + 2 ^ 32 * k.2) * hcBin % 2 ^ 64) >>> (64 - m) := rfl
+    pairSet m k = hcK32 * (k.1 + 2 ^ 32 * k.2) % 2 ^ 64 / 2 ^ 32 % 2 ^ m := rfl
 theorem M.wayAt_def (o : Option Way) (e : Bool) (k : Handle × Handle) :
-    Way.at? o e k = o.bind fun w => if w.key == k && w.eager == e && w.gen == 0 then some w.r else none := rfl
+    Way.at? o e k = if k = markKey then none else o.bind fun w => if w.key == k && w.eager == e && w.gen == 0 then some w.r else none := rfl
 theorem M.fresh_def (fe : EnvV) (s : RState) (k : Handle) : s.fresh fe k =
     if fe.ovl.isEmpty then
       (resMarkH s.store fe s.store.natRes s.store.strRes k).map fun p => { s with store := p.2 }
     else some s := rfl
 theorem M.freshFor_def (fe : EnvV) (s : RState) (k : Handle) :
     s.freshFor fe k = if s.store.resBit k then some s else s.fresh fe k := rfl
-theorem M.putU_def (s : RState) (fe : EnvV) (e : Bool) (sl : Slot) (k v : Handle) :
-    s.putU fe e sl k v = if s.store.resBit k then s.putURaw e sl k v
-      else if !fe.ovl.isEmpty && sl.kept e then s.putLRaw (sl.sid e) k v else s := rfl
 theorem M.putB_def (s : RState) (fe : EnvV) (e : Bool) (a b : Handle) (r : Bool) :
     s.putB fe e a b r = if s.store.resBit a && s.store.resBit b then s.putBRaw e (a, b) r
       else if !fe.ovl.isEmpty then s.putPRaw e (a, b) r else s := rfl

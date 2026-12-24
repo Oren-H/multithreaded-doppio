@@ -19,7 +19,7 @@ def addNode2 (st : Store) (v : Node) : Store :=
     top := placeU st.top v + v.units,
     cap := st.cap,
     res := if st.resOf v then st.res.insert (placeU st.top v) else st.res.erase (placeU st.top v),
-    decl := st.decl, natRes := st.natRes, strRes := st.strRes }
+    decl := st.decl, natRes := st.natRes, strRes := st.strRes, ctx := st.ctx }
 
 /-- The two outcomes of a successful `intern2`. -/
 theorem intern2_cases {st st' : Store} {v : Node} {h : Handle} (hi : st.intern2 v = some (h, st')) :
@@ -64,7 +64,7 @@ theorem _root_.ConLecheX86.Model.Store.WF.place_free2 {st : Store} (hwf : st.WF)
 
 theorem addNode2_ext {st : Store} (hwf : st.WF) (v : Node) : Ext st (addNode2 st v) := by
   have hpl := top_le_place st.top v
-  refine ⟨fun g ent he => ?_, ?_, rfl⟩
+  refine ⟨fun g ent he => ?_, ?_, rfl, rfl⟩
   · have hne : placeU st.top v ≠ g := by have := hwf.lt_top he; homega
     rw [addNode2_nodes, ite_eq_right hne, he]
   · show st.top ≤ placeU st.top v + v.units
@@ -364,14 +364,34 @@ theorem mkBVar2_spec {st st' : Store} {i h : Nat} (hwf : st.WF)
   refine ⟨hwf', hX, ?_⟩
   rw [decodeE_view_lt (viewE_of_node hN) (hwf'.kids_lt hN)]
 
-theorem mkFVar2_spec {st st' : Store} {idx : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF)
-    (ht : st.decodeE ty = some et) (hi : st.mkFVar2 idx ty = some (h, st')) :
-    st'.WF ∧ Ext st st' ∧ st'.decodeE h = some (.fvar idx et) := by
+theorem internFVar2_spec {st st' : Store} {idx : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF)
+    (ht : st.decodeE ty = some et) (hi : st.internE2 (.fvar idx ty) = some (h, st')) :
+    st'.WF ∧ Ext st st' ∧ st'.decodeE h = some (.fvar (numIn st.ctx h idx) et) := by
   obtain ⟨hwf', hX, hN, -⟩ := intern2_spec (v := .e (.fvar idx ty)) hwf
     (by simp only [KidsOK, ht, Option.isSome_some]) hi
   refine ⟨hwf', hX, ?_⟩
   rw [decodeE_view_lt (viewE_of_node hN) (hwf'.kids_lt hN)]
-  simp only [decodeE_ext hX ht, Option.map_some]
+  simp only [decodeE_ext hX ht, Option.map_some, hX.ctx]
+
+/-- Below `2 ^ 29` the maker is the plain one. -/
+theorem mkFVar2_eq {st : Store} {idx : Nat} {ty : Handle} (hi : idx < 2 ^ 29) : st.mkFVar2 idx ty = st.internE2 (.fvar idx ty) := by
+  unfold Store.mkFVar2; rw [ite_eq_left hi]
+
+/-- A variable made with a number of its own has one below `2 ^ 29`. -/
+theorem mkFVar2_ok {st st' : Store} {idx : Nat} {ty h : Handle} (hi : st.mkFVar2 idx ty = some (h, st')) :
+    idx < 2 ^ 29 ∧ st.internE2 (.fvar idx ty) = some (h, st') := by
+  unfold Store.mkFVar2 at hi
+  split at hi
+  · exact ⟨‹_›, hi⟩
+  · cases hi
+
+/-- With nothing open the variable is con-leche's with that number. -/
+theorem mkFVar2_spec {st st' : Store} {idx : Nat} {ty h : Handle} {et : Expr} (hctx : st.ctx = []) (hwf : st.WF)
+    (ht : st.decodeE ty = some et) (hi : st.mkFVar2 idx ty = some (h, st')) :
+    st'.WF ∧ Ext st st' ∧ st'.decodeE h = some (.fvar idx et) := by
+  obtain ⟨hlow, hi'⟩ := mkFVar2_ok hi
+  have h3 := internFVar2_spec hwf ht hi'
+  rwa [hctx, numIn_nil hlow] at h3
 
 theorem mkSort2_spec {st st' : Store} {u h : Handle} {lu : Level} (hwf : st.WF)
     (hu : st.decodeL u = some lu) (hi : st.mkSort2 u = some (h, st')) :

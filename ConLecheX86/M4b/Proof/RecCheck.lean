@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Proof.Rel
 public import ConLecheX86.M4b.Proof.PosWalks
 public import ConLecheX86.M4b.Proof.StructParts
@@ -16,6 +15,7 @@ public import ConLeche.Verify.Cached.OpsC
 public import ConLecheX86.M4b.Proof.Frame
 public import ConLecheX86.M4b.Proof.NewText
 public import ConLecheX86.M4b.Proof.Compat
+public import ConLecheX86.M4b.Proof.Facts.ExprOps
 public import ConLecheX86.M3a.Inst1Link
 public import ConLecheX86.M3a.AbstractLink
 
@@ -122,7 +122,7 @@ theorem denote_bvar_inv_rc' {st : Store} (hwf : st.WF) {h : Handle} {i : Nat} {e
 
 theorem denote_fvar_inv_rc' {st : Store} (hwf : st.WF) {h : Handle} {k : Nat} {ty : Handle}
     {e : Expr} (hw : st.viewE? h = some (.fvar k ty)) (he : st.decodeE h = some e) :
-    ∃ t, e = .fvar k t ∧ st.decodeE ty = some t := by
+    ∃ t, e = .fvar (Store.numIn st.ctx h k) t ∧ st.decodeE ty = some t := by
   rw [decodeE_of_view hwf hw] at he
   simp only [Option.map_eq_some_iff] at he
   obtain ⟨t, ht, rfl⟩ := he; exact ⟨t, rfl, ht⟩
@@ -613,7 +613,7 @@ theorem intern_run_rc' {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hp
     have hst := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', hX, -, -⟩ := intern_spec hok.wf hk hi
-    refine ⟨⟨⟨by rw [hst]; exact hwf'⟩, by rw [hst]; exact hX, fun P env V hK =>
+    refine ⟨⟨⟨by rw [hst]; exact hwf', by rw [hst]; exact hX.ctx.trans hok.ctx⟩, by rw [hst]; exact hX, fun P env V hK =>
       (hI (σ := σ)).grow hK (Kept.intern_grows hok.wf hk hi) hwf'⟩, by rw [hst]⟩
 
 theorem internAppE_run_rc' {s s' : σ} {f a : Handle} {fP aP : Expr} {h : Handle}
@@ -681,8 +681,8 @@ theorem internFVarE_run_rc' {s s' : σ} {k : Nat} {ty : Handle} {tyP : Expr} {h 
     (hok : StateOK s) (ht : (IndCtx.store s).decodeE ty = some tyP)
     (hrun : (Ind.internFVarE k ty : AM σ Handle) s = .ok (h, s')) :
     PStep s s' ∧ (IndCtx.store s').decodeE h = some (.fvar k tyP) := by
-  obtain ⟨hs, hi⟩ := intern_run_rc' hok (by simp only [Store.KidsOK, ht, Option.isSome_some]) hrun
-  exact ⟨hs, (mkFVar_spec hok.wf ht hi).2.2⟩
+  obtain ⟨hs, hi⟩ := intern_run_rc' hok (by simp only [Store.KidsOK, ht, Option.isSome_some]) (internFVarE_inv hrun).2
+  exact ⟨hs, (mkFVar_spec hok.ctx hok.wf ht ((mkFVar_eq (internFVarE_inv hrun).1).trans hi)).2.2⟩
 
 theorem zeroLevel_run_rc' {s s' : σ} {u : Handle} (hok : StateOK s)
     (hrun : (Ind.zeroLevel : AM σ Handle) s = .ok (u, s')) :
@@ -722,11 +722,12 @@ theorem mkAppN_run_rc' : ∀ (args : List Handle) (argsP : List Expr) {s s' : σ
         obtain ⟨hstep2, hr⟩ := ih xs hstep1.ok hg (denoteEList_ext_rc' hstep1.ext _ _ has) h2
         exact ⟨hstep1.trans hstep2, hr⟩
 
-theorem PStep.of_grows_rc' {s : σ} {st' : Store} (hwf' : st'.WF)
+theorem PStep.of_grows_rc' {s : σ} {st' : Store} (hok : StateOK s) (hwf' : st'.WF)
     (hg : Kept.Grows (IndCtx.store s) st') : PStep s (IndCtx.setStore s st') := by
   have e := (hI (σ := σ)).store_set s st'
-  refine ⟨⟨?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
+  refine ⟨⟨?_, ?_⟩, ?_, fun P env V hk => (hI (σ := σ)).grow hk hg hwf'⟩
   · rw [e]; exact hwf'
+  · rw [e]; exact hg.ext.ctx.trans hok.ctx
   · rw [e]; exact hg.ext
 
 theorem runStoreW_run_rc' {α : Type} {f : Store → Option (α × Store)} {s s' : σ} {a : α}
@@ -751,8 +752,8 @@ theorem abstractRangeFast_run_rc' {fuel : Nat} {s s' : σ} {e r : Handle} {E : E
     PStep s s' ∧ Store.decodeE (IndCtx.store s') r = some (E.abstractRange d k c) := by
   unfold abstractRangeFast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_rc' hrun
-  obtain ⟨hwf', hg, hr⟩ := absRangeW_spec hok.wf he hf
-  refine ⟨PStep.of_grows_rc' hwf' hg, ?_⟩
+  obtain ⟨hwf', hg, hr⟩ := absRangeW_spec hok.ctx hok.wf he hf
+  refine ⟨PStep.of_grows_rc' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 theorem instantiate1Fast_run_rc' {fuel : Nat} {s s' : σ} {e v r : Handle} {E V : Expr} {d : Nat}
@@ -763,7 +764,7 @@ theorem instantiate1Fast_run_rc' {fuel : Nat} {s s' : σ} {e v r : Handle} {E V 
   unfold instantiate1Fast at hrun
   obtain ⟨st', hf, rfl⟩ := runStoreW_run_rc' hrun
   obtain ⟨hwf', hg, hr⟩ := inst1W_spec hok.wf he hv hf
-  refine ⟨PStep.of_grows_rc' hwf' hg, ?_⟩
+  refine ⟨PStep.of_grows_rc' hok hwf' hg, ?_⟩
   rw [(hI (σ := σ)).store_set]; exact hr
 
 theorem mapM_option_cons_inv_rc' {α β : Type} {f : α → Option β} {x : α} {xs : List α}
@@ -1549,149 +1550,6 @@ theorem bvarBoundGoSh_run_rc' : ∀ (fuel : Nat) (memo : Std.HashMap Handle Nat)
         subst s₃
         exact fin rfl (by simp only [Expr.bvarBound, hq]) hmq k2
 
-theorem fvarRangeGoSh_run_rc' : ∀ (fuel : Nat) (memo : Std.HashMap Handle Nat) {s s' : σ}
-    {h : Handle} {e : Expr} {r : Nat × Std.HashMap Handle Nat}, StateOK s →
-    (IndCtx.store s).decodeE h = some e → RMemoOK_rc' Expr.fvarRange memo (IndCtx.store s) →
-    Ind.fvarRangeGoSh memo fuel h s = .ok (r, s') →
-    s' = s ∧ r.1 = e.fvarRange ∧ RMemoOK_rc' Expr.fvarRange r.2 (IndCtx.store s) := by
-  intro fuel
-  induction fuel with
-  | zero => intro memo s s' h e r _ _ _ hrun; exact absurd hrun (fun hc => AM.fail_ok hc)
-  | succ fuel ih =>
-    intro memo s s' h e r hok hd hm hrun
-    rw [Ind.fvarRangeGoSh] at hrun
-    revert hrun
-    cases hlk : memo[h]? with
-    | some r₀ =>
-      intro hrun
-      obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
-      obtain ⟨e', he', hr⟩ := hm h r₀ hlk
-      rw [hd] at he'
-      cases Option.some.inj he'
-      exact ⟨rfl, hr, hm⟩
-    | none =>
-      intro hrun
-      obtain ⟨v, s₁, hv, h2⟩ := AM.bind_ok hrun
-      obtain ⟨hs1, hw⟩ := view_run_rc' hv
-      subst s₁
-      have fin : ∀ {s₂ : σ} {q : Nat × Std.HashMap Handle Nat}, s₂ = s → q.1 = e.fvarRange →
-          RMemoOK_rc' Expr.fvarRange q.2 (IndCtx.store s) →
-          (pure (q.1, q.2.insert h q.1) : AM σ (Nat × Std.HashMap Handle Nat)) s₂
-            = .ok (r, s') →
-          s' = s ∧ r.1 = e.fvarRange ∧ RMemoOK_rc' Expr.fvarRange r.2 (IndCtx.store s) := by
-        intro s₂ q hs hq hmq hz
-        obtain ⟨hr, hs'⟩ := AM.pure_ok hz
-        subst hr
-        exact ⟨hs'.trans hs, hq, hmq.insert hd hq⟩
-      have leaf : ∀ {b : Nat}, b = e.fvarRange →
-          ((pure (b, memo) : AM σ (Nat × Std.HashMap Handle Nat)) >>=
-            fun p => pure (p.1, p.2.insert h p.1)) s = .ok (r, s') →
-          s' = s ∧ r.1 = e.fvarRange ∧ RMemoOK_rc' Expr.fvarRange r.2 (IndCtx.store s) := by
-        intro b hb hz
-        obtain ⟨q, s₂, k1, k2⟩ := AM.bind_ok hz
-        obtain ⟨hq, hs2⟩ := AM.pure_ok k1
-        subst hq
-        exact fin hs2 hb hm k2
-      cases v with
-      | bvar j =>
-        obtain rfl := denote_bvar_inv_rc' hok.wf hw hd
-        exact leaf rfl h2
-      | fvar k ty =>
-        obtain ⟨t, rfl, -⟩ := denote_fvar_inv_rc' hok.wf hw hd
-        exact leaf rfl h2
-      | sort u =>
-        obtain ⟨l, rfl, -⟩ := denote_sort_inv_rc' hok.wf hw hd
-        exact leaf rfl h2
-      | const n us =>
-        obtain ⟨nn, lus, rfl, -, -⟩ := denote_const_inv_rc' hok.wf hw hd
-        exact leaf rfl h2
-      | natLit n =>
-        obtain rfl := denote_natLit_inv_rc' hok.wf hw hd
-        exact leaf rfl h2
-      | strLit x =>
-        obtain ⟨l, rfl, -⟩ := denote_strLit_inv_rc' hok.wf hw hd
-        exact leaf rfl h2
-      | app f a =>
-        obtain ⟨ef, ea, rfl, hf, ha⟩ := denote_app_inv_rc' hok.wf hw hd
-        dsimp only at h2
-        obtain ⟨q1, s₃, k1, k2⟩ := AM.bind_ok h2
-        obtain ⟨hs3, hq1, hm1⟩ := ih memo hok hf hm k1
-        subst s₃
-        obtain ⟨rf, m1⟩ := q1
-        dsimp only at k2 hq1 hm1
-        obtain ⟨q2, s₄, k3, k4⟩ := AM.bind_ok k2
-        obtain ⟨hs4, hq2, hm2⟩ := ih m1 hok ha hm1 k3
-        subst s₄
-        obtain ⟨ra, m2⟩ := q2
-        dsimp only at k4 hq2 hm2
-        obtain ⟨q, s₅, k5, k6⟩ := AM.bind_ok k4
-        obtain ⟨hq, hs5⟩ := AM.pure_ok k5
-        subst hq
-        exact fin hs5 (by simp only [Expr.fvarRange, hq1, hq2]) hm2 k6
-      | lam ty b =>
-        obtain ⟨et, eb, rfl, ht, hb⟩ := denote_lam_inv_rc' hok.wf hw hd
-        dsimp only at h2
-        obtain ⟨q1, s₃, k1, k2⟩ := AM.bind_ok h2
-        obtain ⟨hs3, hq1, hm1⟩ := ih memo hok ht hm k1
-        subst s₃
-        obtain ⟨rt, m1⟩ := q1
-        dsimp only at k2 hq1 hm1
-        obtain ⟨q2, s₄, k3, k4⟩ := AM.bind_ok k2
-        obtain ⟨hs4, hq2, hm2⟩ := ih m1 hok hb hm1 k3
-        subst s₄
-        obtain ⟨rb, m2⟩ := q2
-        dsimp only at k4 hq2 hm2
-        obtain ⟨q, s₅, k5, k6⟩ := AM.bind_ok k4
-        obtain ⟨hq, hs5⟩ := AM.pure_ok k5
-        subst hq
-        exact fin hs5 (by simp only [Expr.fvarRange, hq1, hq2]) hm2 k6
-      | forallE ty b =>
-        obtain ⟨et, eb, rfl, ht, hb⟩ := denote_forallE_inv_rc' hok.wf hw hd
-        dsimp only at h2
-        obtain ⟨q1, s₃, k1, k2⟩ := AM.bind_ok h2
-        obtain ⟨hs3, hq1, hm1⟩ := ih memo hok ht hm k1
-        subst s₃
-        obtain ⟨rt, m1⟩ := q1
-        dsimp only at k2 hq1 hm1
-        obtain ⟨q2, s₄, k3, k4⟩ := AM.bind_ok k2
-        obtain ⟨hs4, hq2, hm2⟩ := ih m1 hok hb hm1 k3
-        subst s₄
-        obtain ⟨rb, m2⟩ := q2
-        dsimp only at k4 hq2 hm2
-        obtain ⟨q, s₅, k5, k6⟩ := AM.bind_ok k4
-        obtain ⟨hq, hs5⟩ := AM.pure_ok k5
-        subst hq
-        exact fin hs5 (by simp only [Expr.fvarRange, hq1, hq2]) hm2 k6
-      | letE ty w b =>
-        obtain ⟨et, ev, eb, rfl, ht, hv', hb⟩ := denote_letE_inv_rc' hok.wf hw hd
-        dsimp only at h2
-        obtain ⟨q1, s₃, k1, k2⟩ := AM.bind_ok h2
-        obtain ⟨hs3, hq1, hm1⟩ := ih memo hok ht hm k1
-        subst s₃
-        obtain ⟨rt, m1⟩ := q1
-        dsimp only at k2 hq1 hm1
-        obtain ⟨q2, s₄, k3, k4⟩ := AM.bind_ok k2
-        obtain ⟨hs4, hq2, hm2⟩ := ih m1 hok hv' hm1 k3
-        subst s₄
-        obtain ⟨rv, m2⟩ := q2
-        dsimp only at k4 hq2 hm2
-        obtain ⟨q3, s₅, k5, k6⟩ := AM.bind_ok k4
-        obtain ⟨hs5, hq3, hm3⟩ := ih m2 hok hb hm2 k5
-        subst s₅
-        obtain ⟨rb, m3⟩ := q3
-        dsimp only at k6 hq3 hm3
-        obtain ⟨q, s₆, k7, k8⟩ := AM.bind_ok k6
-        obtain ⟨hq, hs6⟩ := AM.pure_ok k7
-        subst hq
-        exact fin hs6 (by simp only [Expr.fvarRange, hq1, hq2, hq3]) hm3 k8
-      | proj sn k sub =>
-        obtain ⟨nn, es, rfl, -, hs⟩ := denote_proj_inv_rc' hok.wf hw hd
-        dsimp only at h2
-        obtain ⟨q, s₃, k1, k2⟩ := AM.bind_ok h2
-        obtain ⟨hs3, hq, hmq⟩ := ih memo hok hs hm k1
-        subst s₃
-        exact fin rfl (by simp only [Expr.fvarRange, hq]) hmq k2
-
 /-- con-ron `bvarB_pstep`: M1's
 header field, or on the saturated branch the memoized walk; read-only. -/
 theorem bvarB_pstep_rc' {fuel : Nat} {s₀ s' : σ} {e : Handle} {eP : Expr}
@@ -1726,13 +1584,10 @@ read-only. -/
 theorem fvarB_pstep_rc' {fuel : Nat} {s₀ s' : σ} {e : Handle} {eP : Expr}
     {r : Nat} (hok : StateOK s₀) (hd : Store.decodeE (IndCtx.store s₀) e = some eP)
     (hrun : Ind.fvarB fuel e s₀ = .ok (r, s')) :
-    PStep s₀ s' ∧ (IndCtx.store s') = (IndCtx.store s₀) ∧ r = Expr.fvarB eP := by
+    PStep s₀ s' ∧ (IndCtx.store s') = (IndCtx.store s₀) ∧ rangeCut r = rangeCut (Expr.fvarB eP) := by
   rw [Expr.fvarB_eq]
-  unfold Ind.fvarB at hrun
-  obtain ⟨p, s₁, h1, h2⟩ := AM.bind_ok hrun
-  obtain ⟨rfl, hp, -⟩ := fvarRangeGoSh_run_rc' fuel ∅ hok hd RMemoOK_rc'.empty h1
-  obtain ⟨rfl, rfl⟩ := AM.pure_ok h2
-  exact ⟨PStep.refl hok, rfl, hp⟩
+  obtain ⟨rfl, h⟩ := Facts.ExprOpsAux.fvarB_run hok.wf hok.ctx hrun
+  exact ⟨PStep.refl hok, rfl, h _ hd⟩
 
 /-! #### The knot's entry points, at the core grade (from the law `hI`) -/
 
@@ -1744,7 +1599,7 @@ theorem infer_crun_rc' {env : Env} {fe : EnvV} (henv : EnvWF env) {s s' : σ} {�
     CoreStep Pf env fe s s' ∧ ∃ v, Store.decodeE (IndCtx.store s') r = some v ∧
       Expr.WScoped d v ∧ FOk ((pureOps .verified).inferType env d e) v := by
   obtain ⟨hk', hx, v, hv, hwv, hF⟩ := (hI (σ := σ)).infer henv hok.kok hd hw hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩, hx⟩, v, hv, hwv, hF⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩, hx⟩, v, hv, hwv, hF⟩
 
 /-- con-ron `defeq_crun`. -/
 theorem defeq_crun_rc' {env : Env} {fe : EnvV} (henv : EnvWF env) {s s' : σ} {μ : CheckMode}
@@ -1755,7 +1610,7 @@ theorem defeq_crun_rc' {env : Env} {fe : EnvV} (henv : EnvWF env) {s s' : σ} {�
     (hrun : (Ind.isDefEqCore μ fe fuel d a b : AM σ Bool) s = .ok (x, s')) :
     CoreStep Pf env fe s s' ∧ FOk ((pureOps .verified).isDefEq env d ea eb) x := by
   obtain ⟨hk', hx, hF⟩ := (hI (σ := σ)).defeq henv hok.kok ha hb hwa hwb hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩, hx⟩, hF⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩, hx⟩, hF⟩
 
 /-- con-ron `lvlEq?_crun`. -/
 theorem lvlEq?_crun_rc' {env : Env} {fe : EnvV} {s s' : σ} {u v : Handle} {lu lv : Level}
@@ -1765,7 +1620,7 @@ theorem lvlEq?_crun_rc' {env : Env} {fe : EnvV} {s s' : σ} {u v : Handle} {lu l
     (hrun : (Ind.lvlEq? u v : AM σ (Option Bool)) s = .ok (r, s')) :
     CoreStep Pf env fe s s' ∧ r = some (Level.isEquiv lu lv) := by
   obtain ⟨hk', hx, hr⟩ := (hI (σ := σ)).isEquivL hok.kok hu hv hrun
-  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk'⟩, hk', hok.ext⟩, hx⟩, hr⟩
+  exact ⟨⟨⟨⟨(hI (σ := σ)).wf hk', (hI (σ := σ)).ctx hk'⟩, hk', hok.ext⟩, hx⟩, hr⟩
 
 /-- con-ron `denoteCIList_mono`. -/
 theorem denoteCIList_mono_rc' {st st' : Store} (hx : Store.Ext st st') :
@@ -2520,7 +2375,7 @@ theorem pspec_core {env : Env} {fe : EnvV} {α : Type}
   exact ⟨hs.toCore hok, hr⟩
 
 theorem closed4_bind_run {β : Type} {k : Bool → AM σ β} {s₀ s' : σ} {a b : Handle}
-    {aP bP : Expr} {n : Nat} {r : β}
+    {aP bP : Expr} {n : Nat} {r : β} (hn : n ≤ 2 ^ 29)
     (hok : StateOK s₀) (ha : Store.decodeE (IndCtx.store s₀) a = some aP)
     (hb : Store.decodeE (IndCtx.store s₀) b = some bP)
     (hrun : (bvarB coreWalkFuel a >>= fun x =>
@@ -2558,9 +2413,10 @@ theorem closed4_bind_run {β : Type} {k : Bool → AM σ β} {s₀ s' : σ} {a b
     · rw [ite_eq_right c2] at z2
       simp only [bne_iff_ne, ne_eq, Decidable.not_not] at c2
       obtain ⟨x3, s3, k3, z3⟩ := AM.bind_ok z2
-      obtain ⟨p3, -, rfl⟩ := fvarB_pstep_rc' (p1.trans p2).ok
+      obtain ⟨p3, -, hr3⟩ := fvarB_pstep_rc' (p1.trans p2).ok
         (denote_ext_rc' ha (p1.trans p2).ext) k3
-      by_cases c3 : aP.fvarB > n
+      have hle3 := rangeCut_le hr3 hn
+      by_cases c3 : x3 > n
       · rw [ite_eq_left c3] at z3
         refine ⟨s3, (p1.trans p2).trans p3, ?_⟩
         have : ¬ aP.fvarB ≤ n := by omega
@@ -2570,7 +2426,9 @@ theorem closed4_bind_run {β : Type} {k : Bool → AM σ β} {s₀ s' : σ} {a b
       · rw [ite_eq_right c3] at z3
         obtain ⟨x4, s4, k4, z4⟩ := AM.bind_ok z3
         have p123 := (p1.trans p2).trans p3
-        obtain ⟨p4, -, rfl⟩ := fvarB_pstep_rc' p123.ok (denote_ext_rc' hb p123.ext) k4
+        obtain ⟨p4, -, hr4⟩ := fvarB_pstep_rc' p123.ok (denote_ext_rc' hb p123.ext) k4
+        have hle4 : decide (x4 ≤ n) = decide (bP.fvarB ≤ n) := decide_eq_decide.mpr (rangeCut_le hr4 hn)
+        rw [hle4] at z4
         refine ⟨s4, p123.trans p4, ?_⟩
         have : aP.fvarB ≤ n := by omega
         have e : (aP.bvarB == 0 && bP.bvarB == 0 && decide (aP.fvarB ≤ n) &&
@@ -2641,7 +2499,7 @@ theorem targetParamsDefEq_spec {env : Env} (fe : EnvV)
     (names : List Handle) (lvls : Handle) (holes pfvs : List Handle)
     (namesP : List ConLeche.Name) (lvlsP : List Level) (holesP pfvsP : List Expr)
     (habs : ∀ e, Expr.WScoped d e → Expr.WScoped d (ConLeche.targetAbs namesP lvlsP holesP e))
-    (hp : ∀ x ∈ pfvsP, Expr.WScoped d x) :
+    (hp : ∀ x ∈ pfvsP, Expr.WScoped d x) (h29 : pfvsP.length ≤ 2 ^ 29) :
     ∀ (as bs : List Handle) (asP bsP : List Expr),
     CSpecF σ Pf env fe
       (fun st => TAArgs names lvls holes namesP lvlsP holesP st ∧
@@ -2688,7 +2546,7 @@ theorem targetParamsDefEq_spec {env : Env} (fe : EnvV)
     obtain ⟨bP, bsP', hb, hbs', rfl⟩ := denoteEList_cons_inv_rc' hbs
     have hlen : pfvs.length = pfvsP.length := denoteEList_length_rc' hpf
     simp only [Ind.targetParamsDefEq] at hrun
-    obtain ⟨s1, p1, z1⟩ := RC.closed4_bind_run hok.state ha hb hrun
+    obtain ⟨s1, p1, z1⟩ := RC.closed4_bind_run (hlen ▸ h29) hok.state ha hb hrun
     generalize hcl : (aP.bvarB == 0 && bP.bvarB == 0 && decide (aP.fvarB ≤ pfvs.length) &&
       decide (bP.fvarB ≤ pfvs.length)) = cl at z1
     have c1 := p1.toCore hok
@@ -2772,7 +2630,7 @@ theorem targetClassMatch_spec {env : Env} (fe : EnvV)
     (formerTys pfvs : List Handle) (formerTysP pfvsP : List Expr)
     (us lvls : Handle) (usP lvlsP : List Level) (ds eds : List Handle) (dsP edsP : List Expr)
     (hformer : ∀ t ∈ formerTysP, Expr.WScoped 0 t)
-    (hp : ∀ x ∈ pfvsP, Expr.WScoped pfvsP.length x) :
+    (hp : ∀ x ∈ pfvsP, Expr.WScoped pfvsP.length x) (h29 : pfvsP.length ≤ 2 ^ 29) :
     CSpecF σ Pf env fe
       (fun st => dShape st p = some pP ∧ denoteEList st formerTys = some formerTysP ∧
         denoteEList st pfvs = some pfvsP ∧ Store.decodeLs st us = some usP ∧
@@ -2809,7 +2667,7 @@ theorem targetClassMatch_spec {env : Env} (fe : EnvV)
         (pfvsP.length + formerTysP.length) p.memberNames bl hs pfvs pP.memberNames
         (pP.lps.map Level.param) (ConLeche.targetHoles formerTysP pfvsP.length) pfvsP
         (targetAbs_WScoped (Cached.targetHoles_WScoped hformer pfvsP.length))
-        (fun x hx => (hp x hx).mono (by omega)) ds eds dsP edsP s3 s' r c3.ok
+        (fun x hx => (hp x hx).mono (by omega)) h29 ds eds dsP edsP s3 s' r c3.ok
         ⟨⟨denoteNListE_ext_rc' c13.ext _ _ (BlockShape.memberNames_spec hsh),
             denoteLs_ext_rc' hbl c3.ext, by rw [denoteEList_eq_mapM]; exact hhs⟩,
           denoteEList_ext_rc' c13.ext _ _ hpf, denoteEList_ext_rc' c13.ext _ _ hds,
@@ -2823,7 +2681,7 @@ theorem targetMajorNfs_spec {env : Env} (fe : EnvV)
     (us : Handle) (usP : List Level) (ds : List Handle) (dsP : List Expr)
     (ctors : List (CValH × Nat)) (ctorsP : List (ConstantVal × Nat))
     (hformer : ∀ t ∈ formerTysP, Expr.WScoped 0 t)
-    (hp : ∀ x ∈ pfvsP, Expr.WScoped pfvsP.length x) :
+    (hp : ∀ x ∈ pfvsP, Expr.WScoped pfvsP.length x) (h29 : pfvsP.length ≤ 2 ^ 29) :
     ∀ (es : List Ind.NestCtorNf) (esP : List ConLeche.NestCtorNf),
     CSpecF σ Pf env fe
       (fun st => dShape st p = some pP ∧ denoteEList st formerTys = some formerTysP ∧
@@ -2868,7 +2726,7 @@ theorem targetMajorNfs_spec {env : Env} (fe : EnvV)
       have ha' : (ctorsP.any (·.1.name == eP.ctor)) = true := by rw [← hany]; exact ha
       obtain ⟨m, s2, k2, z2⟩ := AM.bind_ok z1
       obtain ⟨c2, w, rfl, hW⟩ := targetClassMatch_spec fe henv p pP formerTys pfvs
-        formerTysP pfvsP us e.lvls usP eP.lvls ds e.ds dsP eP.ds hformer hp s1 s2 m c1.ok
+        formerTysP pfvsP us e.lvls usP eP.lvls ds e.ds dsP eP.ds hformer hp h29 s1 s2 m c1.ok
         ⟨dShape_ext_rc' c1.ext _ _ hsh, denoteEList_ext_rc' c1.ext _ _ hft,
           denoteEList_ext_rc' c1.ext _ _ hpf, denoteLs_ext_rc' hus c1.ext,
           denoteEList_ext_rc' c1.ext _ _ hds, hlv, hed⟩ k2
@@ -3341,7 +3199,8 @@ theorem targetK53_spec {env : Env} (fe : EnvV)
     (formerTysP : List Expr) (Mc : Ind.TargetMajor) (McP : ConLeche.TargetMajor)
     (tele : List Handle) (teleP : List Expr)
     (majDom f : Handle) (majDomP fP : Expr)
-    (hformer : ∀ t ∈ formerTysP, Expr.WScoped 0 t) (hMc : Cached.TargetMajScoped McP) :
+    (hformer : ∀ t ∈ formerTysP, Expr.WScoped 0 t) (hMc : Cached.TargetMajScoped McP)
+    (h29 : McP.pfvs.length ≤ 2 ^ 29) :
     CSpecF σ Pf env fe
       (fun st => dShape st p = some pP ∧ denoteEList st formerTys = some formerTysP ∧
         dMajor st Mc = some McP ∧ denoteEList st tele = some teleP ∧
@@ -3487,7 +3346,7 @@ theorem targetK53_spec {env : Env} (fe : EnvV)
           obtain ⟨p13, happ⟩ := mkAppN_run_rc' _ _ c12.ok.state hhd hlp k13
           have c13' := c12.trans (p13.toCore c12.ok)
           obtain ⟨b, s14, k14, z14⟩ := AM.bind_ok z13
-          obtain ⟨p14, rfl⟩ := nestOcc_spec p.memberNames pP.memberNames 0 0 app _ s13 s14 b
+          obtain ⟨p14, rfl⟩ := nestOcc_spec p.memberNames pP.memberNames 0 0 (Nat.zero_le _) app _ s13 s14 b
             c13'.ok.state ⟨denoteNListE_ext_rc' c13'.ext _ _ (BlockShape.memberNames_spec hsh), happ⟩ k14
           have c14 := c13'.trans (p14.toCore c13'.ok)
           rw [hMnpc] at z14
@@ -3497,7 +3356,7 @@ theorem targetK53_spec {env : Env} (fe : EnvV)
             rw [ite_eq_left (by rw [cA', cB', cC]; rfl)]
             obtain ⟨c15, v, rfl, hv⟩ := targetClassMatch_spec fe henv p pP formerTys Mc.pfvs
               formerTysP McP.pfvs Mc.lvls us' McP.lvls us'P Mc.ds (la.take McP.nPc) McP.ds
-              (lwP.getAppArgs.take McP.nPc) hformer hMc.1 s14 s' r c14.ok
+              (lwP.getAppArgs.take McP.nPc) hformer hMc.1 h29 s14 s' r c14.ok
               ⟨dShape_ext_rc' c14.ext _ _ hsh, denoteEList_ext_rc' c14.ext _ _ hft,
                 denoteEList_ext_rc' c14.ext _ _ hMpf, denoteLs_ext_rc' hMlv c14.ext,
                 denoteEList_ext_rc' c14.ext _ _ hMds,
@@ -3852,7 +3711,7 @@ theorem targetCtorsOf_spec {env : Env} (fe : EnvV) (I : Handle) (IP : ConLeche.N
 
 namespace RC
 
-theorem closed1_run {s₀ s' : σ} {x : Handle} {xP : Expr} {n : Nat} {r : Bool}
+theorem closed1_run {s₀ s' : σ} {x : Handle} {xP : Expr} {n : Nat} {r : Bool} (hn : n ≤ 2 ^ 29)
     (hok : StateOK s₀) (hx : Store.decodeE (IndCtx.store s₀) x = some xP)
     (hrun : (do
       if (← bvarB coreWalkFuel x) != 0 then pure false
@@ -3869,16 +3728,16 @@ theorem closed1_run {s₀ s' : σ} {x : Handle} {xP : Expr} {n : Nat} {r : Bool}
   · rw [ite_eq_right c1] at z1
     simp only [bne_iff_ne, ne_eq, Decidable.not_not] at c1
     obtain ⟨x2, s2, k2, z2⟩ := AM.bind_ok z1
-    obtain ⟨p2, -, rfl⟩ := fvarB_pstep_rc' p1.ok (denote_ext_rc' hx p1.ext) k2
+    obtain ⟨p2, -, hr2⟩ := fvarB_pstep_rc' p1.ok (denote_ext_rc' hx p1.ext) k2
     obtain ⟨rfl, rfl⟩ := AM.pure_ok z2
-    exact ⟨p1.trans p2, by simp [c1]⟩
+    exact ⟨p1.trans p2, by simp [c1, rangeCut_le hr2 hn]⟩
 
 end RC
 
 theorem targetMajorOf_spec {env : Env} (fe : EnvV)
     (henv : EnvWF env)
     (p : Ind.BlockShape) (pP : ConLeche.BlockShape)
-    (pfvs fvs : List Handle) (pfvsP fvsP : List Expr) (mty : Handle) (mtyP : Expr) :
+    (pfvs fvs : List Handle) (pfvsP fvsP : List Expr) (mty : Handle) (mtyP : Expr) (h29 : pP.nP ≤ 2 ^ 29) :
     CSpecF σ Pf env fe
       (fun st => dShape st p = some pP ∧
         denoteEList st pfvs = some pfvsP ∧ denoteEList st fvs = some fvsP ∧
@@ -3975,7 +3834,7 @@ theorem targetMajorOf_spec {env : Env} (fe : EnvV)
     rw [ite_eq_right cl] at z5
     obtain ⟨cls, s6, k6, z6⟩ := AM.bind_ok z5
     obtain ⟨p6, hcls⟩ := allM_E_pstep_rc' (fun _ => True) (fun _ h => h)
-      (fun e eP s₀ s' b hok _ he hrun => RC.closed1_run hok he hrun)
+      (fun e eP s₀ s' b hok _ he hrun => RC.closed1_run (hnP ▸ h29) hok he hrun)
       _ _ s5 s6 cls p5.ok trivial hds k6
     have c6 := c5.trans (p6.toCore c5.ok)
     by_cases cc : (!cls) = true
@@ -3992,7 +3851,7 @@ theorem targetMajorOf_spec {env : Env} (fe : EnvV)
     obtain ⟨an, s7, k7, z7⟩ := AM.bind_ok z6
     obtain ⟨p7, han⟩ := anyM_E_pstep_rc' (fun st => denoteNList st p.memberNames =
         some pP.memberNames) (fun hx h => denoteNListE_ext_rc' hx _ _ h)
-      (fun e eP s₀ s' b hok hq he hrun => nestOcc_spec p.memberNames pP.memberNames 0 0 e eP
+      (fun e eP s₀ s' b hok hq he hrun => nestOcc_spec p.memberNames pP.memberNames 0 0 (Nat.zero_le _) e eP
         s₀ s' b hok ⟨hq, he⟩ hrun)
       _ _ s6 s7 an p6.ok (denoteNListE_ext_rc' c6.ext _ _ (BlockShape.memberNames_spec hsh))
       (denoteEList_ext_rc' p6.ext _ _ hds) k7

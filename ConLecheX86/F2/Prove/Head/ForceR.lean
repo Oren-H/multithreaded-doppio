@@ -124,7 +124,7 @@ theorem done_region {k : Nat} (hk : XInfixAt code_wm_force k) (n : Nat) (y : KAr
   have hw2 : WrOK (s.regs.rbp.toBitVec + BitVec.ofNat 64 o) (4 * (A1.rc.drop ((o - Area.recLo) / 4)).length) := haw.within (by rw [hoN, hl2]; omega)
   have g0 : 0 < (A1.hp.drop y.a.a).length := by rw [hl1]; omega
   have k2 : 2 < (A1.rc.drop ((o - Area.recLo) / 4)).length := by rw [hl2]; omega
-  have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+  have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
   have hsplit := memRegion_split_below (lo := y.lo) (r := t.regs.rsp.toBitVec) (n := 24) (by omega)
   have hrN : (t.regs.rsp.toBitVec - 24#64).toNat = t.regs.rsp.toBitVec.toNat - 24 := by
     have := t.regs.rsp.toBitVec.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -306,7 +306,7 @@ theorem force_region {k : Nat} (hk : XInfixAt code_wm_force k) (hR : ∀ fe, Rel
         have z3 : y.a.A.rl o ≠ 0 := by
           intro h; rw [w23, z2, h] at hz; exact absurd hz (by decide)
         have hlim : y.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by simpa [BitVec.ult] using hg
-        have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+        have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
         rw [memRegion_split_below (r := t.regs.rsp.toBitVec) (n := 24) (by omega)]
         obtain ⟨hsr, hsw⟩ : StackAt 24 t.regs.rsp.toBitVec := StackArea.guard harea (show y.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat by omega)
         xrun hk
@@ -381,7 +381,7 @@ theorem force_region {k : Nat} (hk : XInfixAt code_wm_force k) (hR : ∀ fe, Rel
         exact arC.out_end ConLecheX86.Prove.Exit.GiveUp.exhausted rfl rfl (by first | rfl | exact hdfs) Kept.intro (ConLecheX86.Prove.F7.Whnf.end_any hm (by xent))
       · rename_i hg
         have hlim : y.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by simpa [BitVec.ult] using hg
-        have hroom : y.lo.toNat + 1048576 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+        have hroom : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
         rw [memRegion_split_below (r := t.regs.rsp.toBitVec) (n := 24) (by omega)]
         obtain ⟨hsr, hsw⟩ : StackAt 24 t.regs.rsp.toBitVec := StackArea.guard harea (show y.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat by omega)
         xrun hk

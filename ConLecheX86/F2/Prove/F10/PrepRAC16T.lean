@@ -21,6 +21,12 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F10 ConLecheX86.Prove.F10.Prepare
 
 variable [XHost]
 
+/-- The placement of the block `pr_prepare__a_ind` in the function's code. -/
+theorem code_ind {k : Nat} (hk : XInfixAt code k) : XInfixAt b3 (k + b0.length + b1.length + b2.length) := by
+  unfold code at hk
+  iterate 15 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by simp only [List.length_append, Nat.add_assoc])
+
 set_option maxHeartbeats 2000000 in
 theorem r_aRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XInfixAt code k) (dh : Nat) (x : Args H) (R : SepProp)
     (ra : Int64) (t : MachineData) (cs : List (BitVec 32)) :
@@ -29,7 +35,7 @@ theorem r_aRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
   obtain ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
     ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, ⟨h9, h10, h11, h12, h13⟩, hr6, hrn, ⟨hcl, hcd⟩, hpk⟩ := hpre
   have hS := hsa.1
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hDw : WrOK x.d.db (8 * x.d.dw.length) := hda.2.1
   have hKw : WrOK x.d.bb (8 * x.d.bw.length) := hda.2.2
   have hOw : WrOK x.o.ob (4 * cs.length) := by rw [hcl]; exact hoa
@@ -48,7 +54,8 @@ theorem r_aRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
     congr 1; omega
-  xrun hk
+  xstep 6
+  rotate_left
   · rename_i hne _ _
     have hrN : s.regs.rbx.toBitVec.toNat < x.d.n := by
       have h1 : s.regs.rbx.toBitVec ≠ s.regs.r10.toBitVec := by simpa using hne
@@ -59,7 +66,8 @@ theorem r_aRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
     obtain ⟨d0, hd0, hrec⟩ := rec_of x hds hpre5 hr6 hrN
     have htag := hrec.tag
     rw [hshl]
-    xrun hk
+    xstep 4
+    rotate_left
     ·
       rename_i hT
       have i0 : (BitVec.ofNat 64 (32 * s.regs.rbx.toBitVec.toNat)).toNat / 8 = 4 * s.regs.rbx.toBitVec.toNat := by
@@ -107,7 +115,8 @@ theorem r_aRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
       have j1 : (4 * nm + 20) / 4 = nm + 5 := by omega
       have j2 : (4 * nm + 20) % 4 = 0 := by omega
       have hnmN : (BitVec.ofNat 64 nm).toNat = nm := by rw [BitVec.toNat_ofNat]; omega
-      xrun hk
+      xstep 5
+      rotate_left
       · rename_i hja
         simp only [i2, j1, j2, hnmN, Nat.reduceMul, ra_flag] at hja ⊢
         obtain ⟨hF1, hF6⟩ := ra_ja _ hF32 hja
@@ -154,6 +163,7 @@ theorem r_aRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
             xsep hm
           · rw [hrb]; omega
       · rename_i hja
+        xrun hk
         simp only [i2, j1, j2, hnmN, Nat.reduceMul, ra_flag] at hja
         have hskip := ra_stepT_skip cs (nflag x.img.us nm) s.regs.rbx.toBitVec.toNat (ra_ja_t _ hF32 hja)
         rw [hskip] at hnext
@@ -168,8 +178,11 @@ theorem r_aRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
           xnormt
           xsep hm
         · rw [hrb]; omega
-    · xend; exact prep_endT (Or.inr (Or.inr rfl)) h14 h15 hdf hkept (by give_mem hm)
     ·
+      have hbI := code_ind hk
+      refine X86WP.Loop.exit_goto_at hbI (X86WP.Loop.label_head hbI rfl) rfl ?_
+      xstep 8
+      · xend; exact prep_endT (Or.inr (Or.inr rfl)) h14 h15 hdf hkept (by give_mem hm)
       rename_i hT hjae
       have i0 : (BitVec.ofNat 64 (32 * s.regs.rbx.toBitVec.toNat)).toNat / 8 = 4 * s.regs.rbx.toBitVec.toNat := by
         rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
@@ -216,7 +229,8 @@ theorem r_aRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
           xnormt
           xsep hm
         · rw [hdi]; omega
-  · rename_i heq _
+  · rename_i heq
+    xrun hk
     have hrN : s.regs.rbx.toBitVec.toNat = x.d.n := by
       rw [heq, h10, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
     have hsz : x.d.n = 5 + x.ds.toList.length := by

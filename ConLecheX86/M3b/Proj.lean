@@ -1,9 +1,9 @@
 -- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
-
 public import ConLecheX86.M3b.Hyp
 public import ConLecheX86.M3b.InferPure
 public import ConLecheX86.M3b.ProjLemmas
+public import ConLecheX86.M3b.ProjGuardLink
 public import ConLeche.Verify.ProjGuard
 public import ConLecheX86.M1.LinkHdr
 
@@ -20,41 +20,34 @@ structure ProjIfaceOK (P env : Env) (fe : EnvV) : Prop where
     Runs P env fe s₀ (formerResSortH t) (fun st o => o.map st.decodeL = (formerResSort T).map some)
   /-- `formerSortLoop r.whnf` over a record that
   simulates `r` (M3a) -/
-  formerSortLoopH : ∀ {k : KnotH} {r : CoreFns}, RecSpec P env fe k r →
+  formerSortLoopH : ∀ {k : KnotH} {r : CoreFns}, EnvWF env → RecSpec P env fe k r →
     ∀ {s₀ : RState} {d n : Nat} {e : H} {E : Expr}, KOKL P env fe s₀ → s₀.store.decodeE e = some E →
     Expr.WScoped d E →
     Runs P env fe s₀ (formerSortLoopH k d n e)
       (fun st o => ∃ O, formerSortLoop r.whnf d n E = .ok O ∧ o.map st.decodeL = O.map some)
-  projGuardRowsH : ∀ {s₀ : RState} {nP idx : Nat} {cty : H} {CTY : Expr}, KOKL P env fe s₀ →
-    s₀.store.decodeE cty = some CTY →
-    Runs P env fe s₀ (projGuardRowsH nP idx cty)
-      (fun st o => o.map (List.map fun p => (p.1, st.decodeE p.2)) =
-        (ProjH.projGuardRowsAt nP idx CTY).map (List.map fun p => (p.1, some p.2)))
 
 variable {P env : Env} {fe : EnvV} {k : KnotH} {r : CoreFns}
 
 /-! ## The guard -/
 
-/-- **The guard's rows** (CoreC `checkGuardRowsI` :1455) against `checkGuardRows r.inferIO r.whnf`. -/
-theorem checkGuardRowsH_runs (hk : RecSpec P env fe k r) (g : Level) :
-    ∀ (rows : List (Nat × H)) (ROWS : List (Nat × Expr)) (s₀ : RState), KOKL P env fe s₀ →
-      rows.map (fun p => (p.1, s₀.store.decodeE p.2)) = ROWS.map (fun p => (p.1, some p.2)) →
-      GuardRowsWS ROWS →
-      Runs P env fe s₀ (checkGuardRowsH k g rows)
-        (fun _ _ => checkGuardRows r.inferIO r.whnf g ROWS = .ok ())
+/-- **The guard's rows, all at the depth `d`** against `checkGuardRows r.inferIO r.whnf`. -/
+theorem checkGuardRowsH_runs (hk : RecSpec P env fe k r) (g : Level) {d : Nat} :
+    ∀ (rows : List H) (ROWS : List Expr) (s₀ : RState), KOKL P env fe s₀ →
+      rows.map s₀.store.decodeE = ROWS.map some → (∀ x ∈ ROWS, Expr.WScoped d x) →
+      Runs P env fe s₀ (checkGuardRowsH k g d rows)
+        (fun _ _ => checkGuardRows r.inferIO r.whnf g (ROWS.map fun x => (d, x)) = .ok ())
   | [], ROWS, s₀, hs, hm, _ => by
     cases ROWS with
     | nil => exact Runs.pure' hs rfl
     | cons _ _ => simp at hm
-  | (d, dom) :: rest, ROWS, s₀, hs, hm, hw => by
+  | dom :: rest, ROWS, s₀, hs, hm, hw => by
     cases ROWS with
     | nil => simp at hm
-    | cons P0 REST =>
-      obtain ⟨D, DOM⟩ := P0
-      simp only [List.map_cons, List.cons.injEq, Prod.mk.injEq] at hm
-      obtain ⟨⟨rfl, hdom⟩, hrest⟩ := hm
+    | cons DOM REST =>
+      simp only [List.map_cons, List.cons.injEq] at hm
+      obtain ⟨hdom, hrest⟩ := hm
       unfold checkGuardRowsH
-      refine Runs.bind (hk.inferIO s₀ d dom DOM hs hdom hw.head) ?_
+      refine Runs.bind (hk.inferIO s₀ d dom DOM hs hdom (hw DOM List.mem_cons_self)) ?_
       rintro t s₁ - hs₁ hx₁ ⟨TT, htt, hwt, hinf⟩
       refine Runs.bind (hk.whnf s₁ d t TT hs₁ htt hwt) ?_
       rintro w s₂ - hs₂ hx₂ ⟨W, hW, -, hwh⟩
@@ -76,19 +69,46 @@ theorem checkGuardRowsH_runs (hk : RecSpec P env fe k r) (g : Level) :
         refine ProjH.runs_unless ?_
         intro hz
         refine (checkGuardRowsH_runs hk g rest REST s₂ hs₂
-          (ProjH.rowsDec_ext (hx₁.trans hx₂) hrest) hw.tail).mono ?_
+          (ProjH.mapDecE_ext (hx₁.trans hx₂) hrest) fun x hx => hw x (List.mem_cons_of_mem _ hx)).mono ?_
         intro _ _ _ hq
-        simp only [checkGuardRows, hinf, hwh, bind, Except.bind, hz]
+        simp only [List.map_cons, checkGuardRows, hinf, hwh, bind, Except.bind, hz]
         exact hq
       · exact Runs.failE'
 
-/-- **The sort a projection's rows answer to** (CoreC `projGuardSortI` :1470) against `projGuardSort`. -/
-theorem projGuardSortH_runs (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe)
-    (hk : RecSpec P env fe k r) {s₀ : RState} {cvT : CValH} {caps : IndCapsH} {us : H}
+/-- con-leche's rows are well scoped at their depths. -/
+theorem projGuardRowsAt_ws {nP idx : Nat} {cty : Expr} {rows : List (Nat × Expr)} (hc : cty.hasFvar = false)
+    (h : ProjH.projGuardRowsAt nP idx cty = some rows) : GuardRowsWS rows := by
+  unfold ProjH.projGuardRowsAt at h
+  split at h
+  · rename_i fvs r ho
+    have h1 := (openPisAtFvars_WScoped nP cty 0 ho (Expr.WScoped.of_not_hasFvar hc)).2
+    rw [Nat.zero_add] at h1
+    exact projGuardRowsGo_ws idx h1 h
+  · exact nomatch h
+
+/-- **The guard from the depth `D` asks what con-leche's asks from 0.** -/
+theorem projGuardH_runs (henv : EnvWF env) (hr : RenLaw r) (hk : RecSpec P env fe k r) (g : Level) {s₀ : RState} {D nP idx : Nat} {cty : H} {CTY : Expr}
+    (hs : KOKL P env fe s₀) (hc : s₀.store.decodeE cty = some CTY) (hcl : CTY.hasFvar = false) :
+    Runs P env fe s₀ (projGuardH k g D nP idx cty)
+      (fun _ _ => ∃ rows, ProjH.projGuardRowsAt nP idx CTY = some rows ∧ checkGuardRows r.inferIO r.whnf g rows = .ok ()) := by
+  unfold projGuardH
+  refine projGuardK_runs henv hs hc hcl fun s l rows h1 h2 h3 => ?_
+  have hws := projGuardRowsAt_ws hcl h2
+  have hd : ∀ p ∈ rows, D + p.1 ≤ D + nP + idx := fun p hp => by
+    have h4 : guardRowsFrom 0 nP idx CTY = some rows := by rw [guardRowsFrom_zero]; exact h2
+    have := guardRowsFrom_depth h4 p hp; omega
+  refine (checkGuardRowsH_runs hk g l _ s h1 h3 (fun x hx => ?_)).mono fun _ _ _ hq => ⟨rows, h2, checkGuardRows_up hr g hws hd ?_⟩
+  · obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hx
+    exact (wscoped_up (hws p hp)).mono (hd p hp)
+  · rw [List.map_map] at hq; exact hq
+
+/-- **The sort a projection's rows answer to** against `projGuardSort`. -/
+theorem projGuardSortH_runs (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe) (hr : RenLaw r)
+    (hk : RecSpec P env fe k r) {D : Nat} {s₀ : RState} {cvT : CValH} {caps : IndCapsH} {us : H}
     {CVT : ConstantVal} {CAPS : IndCaps} {USL : List Level} (hs : KOKL P env fe s₀)
     (hcv : s₀.store.decCV cvT = some CVT) (hcaps : s₀.store.decCaps caps = some CAPS)
     (hus : s₀.store.decodeLs us = some USL) (hcl : CVT.type.hasFvar = false) :
-    Runs P env fe s₀ (projGuardSortH k cvT caps us)
+    Runs P env fe s₀ (projGuardSortH k D cvT caps us)
       (fun _ o => projGuardSort r.whnf CVT CAPS USL = .ok o) := by
   obtain ⟨-, hlps, hty⟩ := ProjH.decCV_inv hcv
   obtain ⟨hnp, hni⟩ := ProjH.decCaps_inv hcaps
@@ -117,10 +137,11 @@ theorem projGuardSortH_runs (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe)
     refine Runs.bind (hI.instLevelParamsH hs₁ (ProjH.decNs_ext hx₁ hlps) (decodeLs_ext hx₁ hus)
       (decodeE_ext hx₁ hty)) ?_
     rintro ty s₂ - hs₂ hx₂ hty2
-    have hwTY : Expr.WScoped 0 (CVT.type.instantiateLevelParams CVT.levelParams USL) :=
-      Expr.WScoped.of_not_hasFvar (by rw [Expr.hasFvar_instantiateLevelParams]; exact hcl)
-    refine Runs.bind (hJ.formerSortLoopH hk hs₂ hty2 hwTY) ?_
+    have hcTY : (CVT.type.instantiateLevelParams CVT.levelParams USL).hasFvar = false := by rw [Expr.hasFvar_instantiateLevelParams]; exact hcl
+    have hwTY : Expr.WScoped D (CVT.type.instantiateLevelParams CVT.levelParams USL) := Expr.WScoped.of_not_hasFvar hcTY
+    refine Runs.bind (hJ.formerSortLoopH henv hk hs₂ hty2 hwTY) ?_
     rintro o2 s₃ - hs₃ hx₃ ⟨O, hO, ho2⟩
+    rw [formerSortLoop_closed hr D _ hcTY] at hO
     split
     · rename_i s
       cases O with
@@ -158,12 +179,12 @@ theorem constTyOfH_runs (hI : IfaceOK P env fe) {s₀ : RState} {n us : H} {N : 
     exact ⟨CI, hfind, hq⟩
   · exact Runs.failE'
 
-/-- **The rows at a guard sort** (CoreC `checkProjRowsI` :1483) against the pure guard's row step. -/
-theorem checkProjRowsH_runs (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe)
-    (hk : RecSpec P env fe k r) {s₀ : RState} {entry : ProjEntryH} {E : ProjEntry} {us : H}
+/-- **The rows at a guard sort** against the pure guard's row step. -/
+theorem checkProjRowsH_runs (henv : EnvWF env) (hI : IfaceOK P env fe) (hr : RenLaw r)
+    (hk : RecSpec P env fe k r) {D : Nat} {s₀ : RState} {entry : ProjEntryH} {E : ProjEntry} {us : H}
     {USL : List Level} {g : Level} (hs : KOKL P env fe s₀) (hE : ProjH.ProjEntryD s₀.store entry E)
     (hus : s₀.store.decodeLs us = some USL) :
-    Runs P env fe s₀ (checkProjRowsH k fe entry us g)
+    Runs P env fe s₀ (checkProjRowsH k fe D entry us g)
       (fun _ _ => ∃ rows, projGuardRows env.find? E USL = some rows ∧
         checkGuardRows r.inferIO r.whnf g rows = .ok ()) := by
   unfold checkProjRowsH
@@ -172,35 +193,23 @@ theorem checkProjRowsH_runs (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : Pro
   split
   · refine Runs.bind (constTyOfH_runs hI hs hE.ctor hus) ?_
     rintro cty s₁ - hs₁ hx₁ ⟨CI, hCI, hcty⟩
-    refine Runs.bind (hJ.projGuardRowsH hs₁ hcty) ?_
-    rintro o2 s₂ - hs₂ hx₂ ho2
-    split
-    · rename_i rows
-      cases hpr : ProjH.projGuardRowsAt entry.numParams entry.idx
-          (CI.toConstantVal.type.instantiateLevelParams CI.toConstantVal.levelParams USL) with
-      | none => rw [hpr] at ho2; simp at ho2
-      | some ROWS =>
-        rw [hpr] at ho2
-        simp only [Option.map_some, Option.some.injEq] at ho2
-        have hp : projGuardRows env.find? E USL = some ROWS := by
-          rw [ProjH.projGuardRows_eq_at, hCI]
-          rw [← hE.numParams, ← hE.idx]
-          exact hpr
-        have hws : GuardRowsWS ROWS :=
-          projGuardRows_ws (fun ci hc => (henv.consts _ (Env.find?_mem hc)).1) hp
-        refine (checkGuardRowsH_runs hk g rows ROWS s₂ hs₂ ho2 hws).mono ?_
-        intro _ _ _ hq
-        exact ⟨ROWS, hp, hq⟩
-    · exact Runs.failE'
+    have hcl : (CI.toConstantVal.type.instantiateLevelParams CI.toConstantVal.levelParams USL).hasFvar = false := by
+      rw [Expr.hasFvar_instantiateLevelParams]; exact (henv.consts _ (Env.find?_mem hCI)).1
+    refine (projGuardH_runs henv hr hk g hs₁ hcty hcl).mono ?_
+    rintro _ _ _ ⟨rows, h1, h2⟩
+    refine ⟨rows, ?_, h2⟩
+    rw [ProjH.projGuardRows_eq_at, hCI]
+    rw [← hE.numParams, ← hE.idx]
+    exact h1
   · exact Runs.failE'
 
-/-- **The projection's guard** (CoreC `checkProjGuardI` :1500) against `checkProjGuard r.inferIO
+/-- **The projection's guard** against `checkProjGuard r.inferIO
 r.whnf`. -/
-theorem checkProjGuardH_runs (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe)
-    (hk : RecSpec P env fe k r) {s₀ : RState} {entry : ProjEntryH} {E : ProjEntry} {us : H}
+theorem checkProjGuardH_runs (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe) (hr : RenLaw r)
+    (hk : RecSpec P env fe k r) {D : Nat} {s₀ : RState} {entry : ProjEntryH} {E : ProjEntry} {us : H}
     {USL : List Level} (hs : KOKL P env fe s₀) (hE : ProjH.ProjEntryD s₀.store entry E)
     (hus : s₀.store.decodeLs us = some USL) :
-    Runs P env fe s₀ (checkProjGuardH k fe entry us)
+    Runs P env fe s₀ (checkProjGuardH k fe D entry us)
       (fun _ _ => checkProjGuard r.inferIO r.whnf env E USL = .ok ()) := by
   unfold checkProjGuardH
   refine Runs.bind_read (fun _ _ h => (findC_ok.mp h).2) ?_
@@ -211,21 +220,21 @@ theorem checkProjGuardH_runs (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : Pr
     obtain ⟨C, hdec, hfind⟩ := ProjH.findV_spec hs.view hE.structName ho.symm
     obtain ⟨CVT, CAPS, rfl, hcv, hcaps⟩ := ProjH.decCI_indInfo hdec
     have hcl : CVT.type.hasFvar = false := (henv.consts _ (Env.find?_mem hfind)).1
-    refine Runs.bind (projGuardSortH_runs hI hJ hk hs hcv hcaps hus hcl) ?_
+    refine Runs.bind (projGuardSortH_runs henv hI hJ hr hk hs hcv hcaps hus hcl) ?_
     rintro b s₁ - hs₁ hx₁ hb
     split
     · refine Runs.pure' hs₁ ?_
       simp only [checkProjGuard, hfind, hb, bind, Except.bind]
       rfl
     · rename_i g
-      refine (checkProjRowsH_runs henv hI hJ hk hs₁ (hE.ext hx₁) (decodeLs_ext hx₁ hus)).mono ?_
+      refine (checkProjRowsH_runs henv hI hr hk hs₁ (hE.ext hx₁) (decodeLs_ext hx₁ hus)).mono ?_
       rintro _ _ _ ⟨rows, hp, hq⟩
       simp only [checkProjGuard, hfind, hb, hp, hq, bind, Except.bind]
   · exact Runs.failE'
 
 /-! ## The type at the entry -/
 
-/-- **The field type** (ExprOpsC `ProjEntry.typeAtI` :1257) against `ProjEntry.typeAt`. -/
+/-- **The field type** against `ProjEntry.typeAt`. -/
 theorem projTypeAtH_runs (hI : IfaceOK P env fe) {s₀ : RState} {entry : ProjEntryH} {E : ProjEntry}
     {us : H} {USL : List Level} {targs : List H} {TARGS : List Expr} {pe : H} {PE : Expr}
     (hs : KOKL P env fe s₀) (hE : ProjH.ProjEntryD s₀.store entry E)
@@ -247,7 +256,7 @@ theorem projTypeAtH_runs (hI : IfaceOK P env fe) {s₀ : RState} {entry : ProjEn
 /-! ## The clause -/
 
 /-- **The projection clause** (CoreC `inferBodyI` `.proj`) against `inferBody r`'s `.proj` clause. -/
-theorem inferProjH_sim (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe)
+theorem inferProjH_sim (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjIfaceOK P env fe) (hr : RenLaw r)
     (hk : RecSpec P env fe k r) {d : Nat} {sn pe : H} {SN : Name} {i : Nat} {PE : Expr} {s₀ : RState}
     (hs : KOKL P env fe s₀) (hsn : s₀.store.decodeN sn = some SN) (hpe : s₀.store.decodeE pe = some PE)
     (hw : Expr.WScoped d PE) :
@@ -304,7 +313,7 @@ theorem inferProjH_sim (henv : EnvWF env) (hI : IfaceOK P env fe) (hJ : ProjIfac
         have hlvE : USL.length = E.levelParams.length := by
           rw [hlv, ← ProjH.decNs_length hED.levelParams]
         have hED4 := hED.ext hx₄
-        refine Runs.bind (checkProjGuardH_runs henv hI hJ hk hs₄ hED4 hUSL4) ?_
+        refine Runs.bind (checkProjGuardH_runs henv hI hJ hr hk hs₄ hED4 hUSL4) ?_
         rintro _ s₅ - hs₅ hx₅ hgd
         refine (projTypeAtH_runs hI hs₅ (hED4.ext hx₅) (decodeLs_ext hx₅ hUSL4)
           (ProjH.mapDecE_ext hx₅ htargs) (decodeE_ext (hx04.trans hx₅) hpe)).mono ?_

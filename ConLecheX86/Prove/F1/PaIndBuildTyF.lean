@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F1.PaIndBuildFacts
-import ConLecheX86.Prove.F1.PaIndBuildFactsSum
 import ConLecheX86.Prove.F1.PaIndBuildFactsL
 
 open Kraken.X64
@@ -8,7 +7,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.Exit
-open ConLecheX86.Prove.F1 (end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
+open ConLecheX86.Prove.F1 (Bnd Look lpCv lpTy lpCt lpRc end_mem wn Rsv namesR exprsR rawR TysAt CtsAt RcsAt TyAt CtAt RcAt ListAt CountsOK
   OptBoolAt flagsMask)
 
 namespace ConLecheX86.Prove.F1.PaIndBuild
@@ -57,7 +56,7 @@ theorem ty_flags_present {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepPro
     (hrl : RulesLt x) (hbp : s.regs.rbp.toBitVec.toNat = x.tys.length - i)
     (hbx : s.regs.rbx.toBitVec = x.ib + BitVec.ofNat 64 (8 * (x.o + 20 * i)))
     (h12 : s.regs.r12.toBitVec = x.d.bb + BitVec.ofNat 64 (8 * mpos x i 0))
-    (hdone : List.mapM (tyInfo x.p) (List.take i x.tys) = Except.ok done) (hmw : membersWords done = 4 * i)
+    (hdone : List.mapM (tyInfo x.p x.w) (List.take i x.tys) = Except.ok done) (hmw : membersWords done = 4 * i)
     (hblk : Blk x ws tp done) (hsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64) (h13 : s.regs.r13 = t.regs.rdi)
     (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15) (hdf : s.df = false) (hkept : Kept t s)
     (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hstk : StackAt 48 t.regs.rsp.toBitVec) (hin : InOK x)
@@ -91,7 +90,7 @@ theorem ty_flags_present {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepPro
     (hfP : OptBoolAt (wn x.IW (x.o + 20 * i + 17)) x.tys[i].hasProjections)
     (hfE : OptBoolAt (wn x.IW (x.o + 20 * i + 18)) x.tys[i].hasEta)
     (hfL : OptBoolAt (wn x.IW (x.o + 20 * i + 19)) x.tys[i].hasLargeElim)
-    (hcv : cvH x.p x.tys[i].cv =
+    (hcv : cvH x.p (lpCv x.w x.tys[i].cv) =
       Except.ok { name := wn x.IW (x.o + 20 * i + 10), lps := hs, type := wn x.IW (x.o + 20 * i + 14) })
     (hkeep : BlkKeep ws ws1 tp) (hlen1 : ws1.length = ws.length) (hat : LpsAt ws1 (tp + w) tp hs)
     (hTP : tp + w ≤ x.d.bcap) (hW1 : 1 ≤ w)
@@ -137,7 +136,8 @@ theorem ty_flags_present {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepPro
                       (s.regs.r14.toBitVec + 1112#64) ↦₆₄ x.d.bb ∗
                         (s.regs.r14.toBitVec + 1120#64) ↦₆₄ BitVec.ofNat 64 (tp + w) ∗
                           (s.regs.r14.toBitVec + 1128#64) ↦₆₄ BitVec.ofNat 64 x.d.bcap ∗ x.d.db ↦₆₄* x.d.dw) ∗
-                (x.lb + BitVec.ofNat 64 (8 * off)) ↦₆₄* List.take x.tys[i].cv.levelParams.length (List.drop off x.LW)) ∗
+                (x.lb + BitVec.ofNat 64 (8 * off)) ↦₆₄* List.take x.tys[i].cv.levelParams.length (List.drop off x.LW) ∗
+                  memRegion (s.regs.r14.toBitVec + 4040#64) 4) ∗
             (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗
                 (t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec ∗
                   (t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.rbp.toBitVec ∗
@@ -179,7 +179,7 @@ theorem ty_flags_present {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepPro
   have hn1 : (s'.regs.rax.toBitVec <<< 32 ||| x.IW.getD (x.o + 20 * i + 10) 0#64).toNat % 2 ^ 32 =
       wn x.IW (x.o + 20 * i + 10) := by
     rw [hw1]; simp only [wn] at hnm32 ⊢; omega
-  have hty1 : tyInfo x.p x.tys[i] = .ok (CInfoH.indInfo ⟨wn x.IW (x.o + 20 * i + 10), hs,
+  have hty1 : tyInfo x.p x.w x.tys[i] = .ok (CInfoH.indInfo ⟨wn x.IW (x.o + 20 * i + 10), hs,
       wn x.IW (x.o + 20 * i + 14)⟩ { flags := x.tys[i].flags }) := by
     simp only [tyInfo, hcv]; rfl
   simp only [hQ0, i10, i14, i15, i16, i17, i18, i19, q1, q2, q3]

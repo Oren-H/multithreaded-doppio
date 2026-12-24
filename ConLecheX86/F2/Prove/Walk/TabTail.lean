@@ -82,19 +82,6 @@ theorem revGo_tail {xs ys : Array Handle} {n n' : Nat} (hs : SameTail xs ys n n'
       · simp only [dite_eq_right hf]
     | _ => rfl
 
-/-- **The live slots of a walk over `n` arguments are true for a longer array with the same end.** -/
-theorem memoInv_tail {xs ys : Array Handle} {n n' : Nat} (hs : SameTail xs ys n n') (hlt : n' < 2 ^ 16) {st : Store} {g : BitVec 32} {ws : List (BitVec 64)}
-    (h : MemoInv Rest.none xs n st g ws) : MemoInv Rest.none ys n' st g ws := by
-  intro i hi hg e d k hkey he hd hk
-  have hk' : KOK n k := ⟨hk.1, .inl (by rcases hk.2 with h | h <;> omega)⟩
-  obtain ⟨E, hE, h2⟩ := h i hi hg e d k hkey he hd hk'
-  refine ⟨E, hE, ?_⟩
-  simp only [Rest.other_none, Bool.false_eq_true, ↓reduceIte] at h2 ⊢
-  obtain ⟨h3, h4, h5, h6⟩ := h2
-  refine ⟨h3, h4, Nat.le_trans h5 hs.2.2.1, ?_⟩
-  unfold StableAt at h6 ⊢
-  rw [revGo_tail hs k h5]; exact h6
-
 /-- Values put in front of an array: its end stays. -/
 theorem SameTail.append (lows xs : Array Handle) {n : Nat} (hn : n ≤ xs.size) (h : n = xs.size) : SameTail xs (lows ++ xs) n (lows.size + n) := by
   subst h
@@ -109,9 +96,5 @@ theorem SameTail.hsBelow (A : ConLecheX86.Link.Head.Area) {e n n' : Nat} (hn : n
   rw [List.getElem?_range (by omega), List.getElem?_range (by omega)]
   simp only [Option.map_some, Option.some.injEq]
   congr 1; omega
-
-/-- **The table's slots, true for the values nearest to a top, are true for more of them.** -/
-theorem memoInv_hsBelow (A : ConLecheX86.Link.Head.Area) {e n n' : Nat} (hn : n ≤ n') (he : n' ≤ e) (hlt : n' < 2 ^ 16) {st : Store} {g : BitVec 32} {ws : List (BitVec 64)}
-    (h : MemoInv Rest.none (A.hsBelow e n) n st g ws) : MemoInv Rest.none (A.hsBelow e n') n' st g ws := memoInv_tail (.hsBelow A hn he) hlt h
 
 end ConLecheX86.F2.Prove.Walk

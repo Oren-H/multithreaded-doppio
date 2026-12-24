@@ -17,7 +17,6 @@ namespace ConLecheX86.Prove.F11.G4.P4
 
 open ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.G4.P1 (hsRO_eq u32l sat_pure_sepConj)
-open ConLecheX86.Prove.F11.G4.P4.MajorsCode (code code_eq_text)
 
 theorem wpS_fact [XHost] {φ : Prop} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
     {s : MachineData} {P : SepProp} (hf : ∀ h, P.holds h → φ) (h : φ → wpS p Q E s (SepProp.Satisfies P)) :

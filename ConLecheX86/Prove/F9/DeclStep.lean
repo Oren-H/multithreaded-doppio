@@ -11,7 +11,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 
 namespace ConLecheX86.Prove.F9.Decl.Step
 
@@ -66,7 +66,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hc : Callees I)
   xenter hk
   refine wpS_inv I (fun hinv => ?_)
   obtain ⟨hsp, hsaved, hdf, hkept, hargs, hacc, hal⟩ := hpre
-  obtain ⟨h14, h15, hdi, hkn, hk32, hshape, hat, hlive, hlok, hroom⟩ := hargs
+  obtain ⟨h14, h15, hdi, hkn, hk32, hshape, hat, hlive, hlok, hroom, hcur⟩ := hargs
   obtain ⟨⟨hA, hwS, hwD, hwB⟩, harea⟩ := hacc
   simp only [room] at hroom
   have hr1256 : X86WP.RdOK (s.regs.r14.toBitVec + 1256#64) 8 := by
@@ -87,9 +87,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hc : Callees I)
   xrun hk
   have h14' := hsaved.2.2.2.2.1
   have h15' := hsaved.2.2.2.2.2
-  have hdi2 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = BitVec.ofNat 64 x.k := by
-    rw [hdi]; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  have hdi2 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = BitVec.ofNat 64 x.k := rdi_low hdi hk32
   xcallHe hc.gate with x (frame := F)
   case hd => omega
   case hmem =>
@@ -100,7 +98,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hc : Callees I)
     xent
   case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
   case hdf => exact hdf
-  case hargs => exact ⟨h14, h15, hdi, hkn, hk32, hshape, hat, hlive, hlok, hroomG⟩
+  case hargs => exact ⟨h14, h15, hdi, hkn, hk32, hshape, hat, hlive, hlok, hroomG, hcur⟩
   case hacc => exact ⟨⟨hA, hwS, hwD, hwB⟩, harea32⟩
   case hstk => exact hstk0
   case hend =>
@@ -122,7 +120,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hc : Callees I)
       xent
     case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
     case hdf => rfl
-    case hargs => exact ⟨h14, h15, hdi2, hkn, hk32, hshape, hat, hlive', hlok', hroomC⟩
+    case hargs => exact ⟨h14, h15, hdi2, hkn, hk32, hshape, hat.1, hlive', hlok', hroomC⟩
     case hacc => exact ⟨⟨hA, hwS, hwD, hwB⟩, harea32⟩
     case hstk => exact hstk0
     case hend =>

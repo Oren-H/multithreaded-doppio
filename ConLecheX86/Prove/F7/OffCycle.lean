@@ -68,34 +68,6 @@ variable (V : KView) [XHost]
 
 /-! ## The makers -/
 
-/-- `st_mk_app(rdi f, rsi a)`: `mkAppH f a`. -/
-def mkAppK (nd : Nat) : Contract (KArgs V HH) :=
-  rmC V { regs := HH.regs, res := resH, need := nd } (fun x _ _ => mkAppH x.a x.b) fuelTop
-
-/-- `st_mk_lam(rdi t, rsi b)`: `mkLamH t b`. -/
-def mkLamK (nd : Nat) : Contract (KArgs V HH) :=
-  rmC V { regs := HH.regs, res := resH, need := nd } (fun x _ _ => mkLamH x.a x.b) fuelTop
-
-/-- `st_mk_fvar(rdi idx, rsi ty)`: `mkFVarH idx ty`. -/
-def mkFVarK (nd : Nat) : Contract (KArgs V NH) :=
-  rmC V { regs := NH.regs, res := resH, need := nd } (fun x _ _ => mkFVarH x.i x.h) fuelTop
-
-/-- `st_mk_natlit(rdi v)`: `mkNatLitH v` (`v < 2^64`: the register's value). -/
-def mkNatLitK (nd : Nat) : Contract (KArgs V N1) :=
-  rmC V { regs := N1.regs, res := resH, need := nd } (fun x _ _ => mkNatLitH x.v) fuelTop
-
-/-- `st_mk_proj(rdi s, rsi i, rdx e)`: `mkProjH s i e`. -/
-def mkProjK (nd : Nat) : Contract (KArgs V HNH) :=
-  rmC V { regs := HNH.regs, res := resH, need := nd } (fun x _ _ => mkProjH x.s x.i x.e) fuelTop
-
 /-! ## The walks -/
-
-/-- `inst1_m(rdi e, rsi v, rdx d)`: `Red.inst1 e v d` (con-leche `instantiate1`). -/
-def inst1K (nd : Nat) : Contract (KArgs V HHN) :=
-  rmC V { regs := HHN.regs, res := resH, need := nd } (fun x _ _ => Red.inst1 x.e x.v x.d) fuelTop
-
-/-- `abs1(rdi e, rsi d, rdx 0)`: `abs1H e d` (con-leche `abstract1`). -/
-def abs1K (nd : Nat) : Contract (KArgs V HD) :=
-  rmC V { regs := HD.regs0, res := resH, need := nd } (fun x _ _ => abs1H x.i x.d) fuelTop
 
 end ConLecheX86.Prove.F7

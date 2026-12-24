@@ -115,6 +115,44 @@ theorem rb_afterCall_rax (s s' : MachineData) : (afterCall s s').regs.rax = s'.r
 theorem ce_kept {t z : MachineData} {ra : Int64} (h : Kept t z) : Kept t (callEntry z ra).noMem := by
   simpa [callEntry, MachineData.noMem] using h
 
+/-! ## The places of the straight blocks behind the entry -/
+
+/-- Block 1 in the code. -/
+theorem at_rb1 [XHost] {k : Nat} (hk : XInfixAt RbCode.code k) : XInfixAt RbCode.rb1 (k + List.length RbCode.rb0) := by
+  unfold RbCode.code at hk
+  iterate 31 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | rfl | simp only [List.length_append, Nat.add_assoc])
+
+/-- Block 2 in the code. -/
+theorem at_rb2 [XHost] {k : Nat} (hk : XInfixAt RbCode.code k) : XInfixAt RbCode.rb2 (k + List.length RbCode.rb0 + List.length RbCode.rb1) := by
+  unfold RbCode.code at hk
+  iterate 30 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | rfl | simp only [List.length_append, Nat.add_assoc])
+
+/-- Block 3 in the code. -/
+theorem at_rb3 [XHost] {k : Nat} (hk : XInfixAt RbCode.code k) : XInfixAt RbCode.rb3 (k + List.length RbCode.rb0 + List.length RbCode.rb1 + List.length RbCode.rb2) := by
+  unfold RbCode.code at hk
+  iterate 29 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | rfl | simp only [List.length_append, Nat.add_assoc])
+
+/-- Block 4 in the code. -/
+theorem at_rb4 [XHost] {k : Nat} (hk : XInfixAt RbCode.code k) : XInfixAt RbCode.rb4 (k + List.length RbCode.rb0 + List.length RbCode.rb1 + List.length RbCode.rb2 + List.length RbCode.rb3) := by
+  unfold RbCode.code at hk
+  iterate 28 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | rfl | simp only [List.length_append, Nat.add_assoc])
+
+/-- Block 5 in the code. -/
+theorem at_rb5 [XHost] {k : Nat} (hk : XInfixAt RbCode.code k) : XInfixAt RbCode.rb5 (k + List.length RbCode.rb0 + List.length RbCode.rb1 + List.length RbCode.rb2 + List.length RbCode.rb3 + List.length RbCode.rb4) := by
+  unfold RbCode.code at hk
+  iterate 27 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | rfl | simp only [List.length_append, Nat.add_assoc])
+
+/-- The part `A` of the memory that a run looks at, and the rest as one named frame. -/
+theorem wpS_frame [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
+    {P A G : SepProp} (he : P ⊢ A ∗ G) (h : ∀ F, F = G → wpS p Q E s (Satisfies (A ∗ F))) :
+    wpS p Q E s (Satisfies P) :=
+  fun m hm => h G rfl m (Satisfies.mono he hm)
+
 variable [XHost] (T : TierI) (nd : Nat)
 
 theorem pre_eq (a : IArgs T RbA) (t : MachineData) : (readBlockIC T nd).pre a t.noMem =
@@ -226,7 +264,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt RbCode.code k)
     have hraxN : s1.regs.rax.toBitVec.toNat = a.rt.toNat := by rw [hax']
     have hr1N : (s1.regs.rax.toBitVec + 72#64).toNat = a.rt.toNat + 72 := by rw [hax']; exact hrt1'
     have hrlt := a.rl.isLt
-    xrun hk
+    refine wpS_frame (A := (s1.regs.rax.toBitVec ↦₆₄* _) ∗ ((s.regs.rsp.toBitVec - 64#64) ↦₆₄ s.regs.rsi.toBitVec)) (by xent) (fun F hF => ?_)
+    refine X86WP.Loop.nil_goto_at (at_rb1 hk) rfl ?_
+    xstep 13
+    subst hF
     simp only [List.set_cons_zero, List.set_cons_succ, List.getD_cons_zero, List.getD_cons_succ] at hv
     have hv0 := congrArg BitVec.toNat hv
     rw [lo16_word, hdi] at hv0
@@ -276,7 +317,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt RbCode.code k)
       have hr2N : (s1.regs.rax.toBitVec + BitVec.ofNat 64 (72 + 40 * a.a.nT)).toNat =
           a.rt.toNat + (72 + 40 * a.a.nT) := by omega
       rw [show round8 (40 * a.a.nT) = 8 * (5 * a.a.nT) by unfold round8; omega]
-      xrun hk
+      refine wpS_frame (A := (s1.regs.rax.toBitVec ↦₆₄* _)) (by xent) (fun F hF => ?_)
+      refine X86WP.Loop.nil_goto_at (at_rb2 hk) rfl ?_
+      xstep 5
+      subst hF
       refine ConLecheX86.F2.Prove.F11.wpS_callIE _ (F := ?F3) (by xtgt) hAl (⟨a.S, a.B, a.fe, x2, a.σ, φ2, a.lo, a.lim, a.rb,
         s1.regs.rax.toBitVec + BitVec.ofNat 64 (72 + 40 * a.a.nT), a.rl, ⟨24 * a.a.nC⟩⟩ : IArgs T G2.AlA)
 
@@ -332,7 +376,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt RbCode.code k)
         have hr3N : (s1.regs.rax.toBitVec + BitVec.ofNat 64 (72 + 40 * a.a.nT + 24 * a.a.nC)).toNat =
             a.rt.toNat + (72 + 40 * a.a.nT + 24 * a.a.nC) := by omega
         rw [hr24]
-        xrun hk
+        refine wpS_frame (A := (s1.regs.rax.toBitVec ↦₆₄* _)) (by xent) (fun F hF => ?_)
+        refine X86WP.Loop.nil_goto_at (at_rb3 hk) rfl ?_
+        xstep 3
+        subst hF
         simp only [List.set_cons_zero, List.set_cons_succ, List.getD_cons_zero, List.getD_cons_succ] at hv
         have hv3 := congrArg BitVec.toNat hv
         rw [lo32_word] at hv3
@@ -390,7 +437,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt RbCode.code k)
           have hr4N : (s1.regs.rax.toBitVec + BitVec.ofNat 64 (72 + 40 * a.a.nT + 24 * a.a.nC + 48 * a.a.nR)).toNat =
               a.rt.toNat + (72 + 40 * a.a.nT + 24 * a.a.nC + 48 * a.a.nR) := by omega
           rw [hr48]
-          xrun hk
+          refine wpS_frame (A := (s1.regs.rax.toBitVec ↦₆₄* _)) (by xent) (fun F hF => ?_)
+          refine X86WP.Loop.nil_goto_at (at_rb4 hk) rfl ?_
+          xstep 3
+          subst hF
           simp only [List.set_cons_zero, List.set_cons_succ, List.getD_cons_zero, List.getD_cons_succ] at hv
           have hv4 := congrArg BitVec.toNat hv
           rw [lo16_word, hdi] at hv4
@@ -486,6 +536,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt RbCode.code k)
               · rw [hax2', hax']
               · rw [hax3', hax']
               · rw [hax4', hax']
+            refine wpS_frame (A := (s1.regs.rax.toBitVec ↦₆₄* hdr) ∗ memRegion (s.regs.rsp.toBitVec - 56#64) 8 ∗
+                ((s.regs.rsp.toBitVec - 72#64) ↦₆₄ (a.a.b.bb + s.regs.rdi.toBitVec * 8#64)) ∗ ((s.regs.r14.toBitVec + 1112#64) ↦₆₄ᵣ a.a.b.bb)) (by xent) (fun F hF => ?_)
+            refine X86WP.Loop.nil_goto_at (at_rb5 hk) rfl ?_
+            xstep 9
+            subst hF
             xrun hk
             xcut (Cut.ms 0 ⟨hdr, mw, [], nw, x5, φ5⟩ : Cut T)
             · refine

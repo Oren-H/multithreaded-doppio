@@ -1,5 +1,10 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F7.LeafGuardEntry
+import ConLecheX86.F2.Prove.F7.LeafGuard
+import ConLecheX86.F2.Prove.F7.LeafGuardPut
+import ConLecheX86.F2.Prove.F7.LeafGuardNew
+import ConLecheX86.F2.Prove.F7.LeafGuardLook
+import ConLecheX86.F2.Prove.F7.LeafMarkMeets
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -40,10 +45,11 @@ open_if_ns ConLecheX86.F2.Prove.F7.IotaB.Leaf
 
 variable [XHost]
 
-/-- **`leaf_guard` meets `leafGuardNC`** wherever the reader's blocks sit (`code`), with `leaf_go` and
-`walk_wrap` taken through their contracts. -/
+/-- **`leaf_guard` meets `leafGuardNC`** wherever the reader's blocks sit (`code`), with `leaf_go`,
+`leaf_mark` and `walk_wrap` taken through their contracts. -/
 theorem leaf_guard_meets_code {k : Nat} (hk : XInfixAt code k)
     (hgo : ∀ N, (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_go"))
+    (hmk : ∀ N, (leafMarkC N).Meets 0 (Kraken.Labels.label! "leaf_mark"))
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     leafGuardNC.Meets 0 (Kraken.Labels.label! "leaf_guard") := by
   intro x R ra t hcall hargs hacc hstk
@@ -52,16 +58,25 @@ theorem leaf_guard_meets_code {k : Nat} (hk : XInfixAt code k)
   exact (cuts x R ra t).runs_label
     (fun
       | .entry => r_entry hk hw x R ra t
-      | .run1 gen ws b => r_run1 hk hgo hw x R ra t gen ws b
-      | .run2 gen ws b => r_run2 hk hgo x R ra t gen ws b)
+      | .run1 gen ws F => r_run1 hk x R ra t gen ws F
+      | .put gen ws F e q i n => r_put hk x R ra t gen ws F e q i n
+      | .new gen ws F e q i n => r_new hk x R ra t gen ws F e q i n
+      | .second gen ws F q i n => r_second hk x R ra t gen ws F q i n
+      | .look gen ws F i n => r_look hk x R ra t gen ws F i n
+      | .more gen ws F h T i n => r_more hk x R ra t gen ws F h T i n
+      | .fvar gen ws F h c q i n => r_fvar hk x R ra t gen ws F h c q i n
+      | .walk1 gen ws F => r_walk1 hk hgo hw x R ra t gen ws F
+      | .run2 gen ws b => r_run2 hk hmk x R ra t gen ws b
+      | .out gen ws F v => r_out hk x R ra t gen ws F v)
     .entry rfl
     ⟨rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
 
 /-- **`leaf_guard`, the pinned text**, placed anywhere. -/
-theorem leaf_guard_meets_native {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.leaf_guard k)
+theorem leaf_guard_meets_native {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.leaf_guard k)
     (hgo : ∀ N, (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_go"))
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     leafGuardNC.Meets 0 (Kraken.Labels.label! "leaf_guard") :=
-  leaf_guard_meets_code (code_eq_text ▸ hk) hgo hw
+  leaf_guard_meets_code (code_eq_text ▸ hk) hgo
+    (ConLecheX86.F2.Prove.F7.IotaB.LeafMarkProof.leafMark_meets_code (code_eq_text ▸ hk)) hw
 
 end ConLecheX86.F2.Prove.F7.IotaB.Leaf.Guard

@@ -6,6 +6,7 @@ public import ConLecheX86.F2.Models.Head.LinkSlots
 
 namespace ConLecheX86.Link.Head
 
+open ConLecheX86.Link.RoundBudget (ownRounds hitRounds)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link ConLecheX86.Link.M3c
 
 /-! ## From one state to the next -/
@@ -15,13 +16,14 @@ variable {w : WmP} {q : LkP} {σ σ₁ : RState}
 /-- What does not change from label to label. -/
 theorem Lk.next {l l' : Lab} {s s' : MS} (h : Lk w q l s σ) (hk : KOKL q.P q.env w.fe σ₁) (hx : σ.store.Ext σ₁.store) (hw : s'.A.Wf) (hsb : s'.sb ≤ Area.nSlots)
     (ha : s'.a ≤ s'.sb) (he : Area.off s'.e < 2 ^ 32) (hat : LkAt w q σ₁.store l' s')
-    (hcu : s'.mode = 1 → s'.u = 0 ∧ s'.n = whnfLoopFuel := by exact h.core) : Lk w q l' s' σ₁ :=
-  ⟨hk, hw, hsb, ha, he, hcu, h.want, h.ext.trans hx, fun h0 => decodeN_ext hx (h.sn h0), hat⟩
+    (hcu : s'.mode = 1 → s'.u = 0 ∧ s'.n = ownRounds := by exact h.core)
+    (hf : l'.fresh = true → Fst q σ.store s' := by first | exact h.first | exact fun _ => h.first (by assumption) | exact fun h' => absurd h' (by decide)) : Lk w q l' s' σ₁ :=
+  ⟨hk, hw, hsb, ha, he, hcu, h.want, h.ext.trans hx, fun h0 => decodeN_ext hx (h.sn h0), h.x0, fun h' => (hf h').ext hx, hat⟩
 
 /-- **The two dispatch labels**: the levels are put in, or still to come from `L`. -/
 def AtD (w : WmP) (q : LkP) (st : Store) (l : Lab) (L : Handle) (s : MS) : Prop :=
   ((l = .disp ∧ L = 0) ∨ (l = .ldisp ∧ L = s.L ∧ L ≠ 0)) ∧
-    ∃ X, HeadAt q.env w.d st s.sb L s X ∧ Prog q.env w.eager w.d w.rank q.cc q.X0 st s.A s.mode s.sb s.paid X
+    ∃ X, HeadAt q.env w.d st s.sb L s X ∧ Prog q.env w.eager w.d w.rank q.cc q.X0 st s.A s.mode s.sb s.n s.paid X
 
 theorem AtD.lk {st : Store} {l : Lab} {L : Handle} {s : MS} (h : AtD w q st l L s) : LkAt w q st l s := by
   obtain ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl, h0⟩, h⟩ := h
@@ -60,7 +62,7 @@ theorem AtD.push {l : Lab} {L f : Handle} {s : MS} {A₁ : Area} {F F' B' : Expr
     (hF : LvR σ.store q.env L F F') (hg : GdL w.d V.length (.app F' B'))
     (hE : EnvR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx s.e V)
     (hA : ArgsR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a As)
-    (hX : X = TState.term ⟨.app F' B', V, As⟩) (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.paid X)
+    (hX : X = TState.term ⟨.app F' B', V, As⟩) (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n s.paid X)
     (k : Kp q.env w.d σ.store s.A s.a (placeLo s.mode) σ₁.store A₁)
     (hsl : SlotR (GdL w.d) (LvE q.env) σ₁.store A₁ s.sb (placeLo s.mode) A₁.nx (s.a - 1) (B'.instantiateList V)) :
     AtD w q σ₁.store l L { s with A := A₁, a := s.a - 1, t := f } :=
@@ -69,8 +71,8 @@ theorem AtD.push {l : Lab} {L f : Handle} {s : MS} {A₁ : Area} {F F' B' : Expr
 theorem Kp.pred {env : Env} {d : Nat} {st st' : Store} {A A' : Area} {a bt : Nat} (ha : a ≠ 0) (k : Kp env d st A (a - 1 + 1) bt st' A') :
     Kp env d st A a bt st' A' := by rwa [show a - 1 + 1 = a by omega] at k
 
-theorem placeLo_nx {A : Area} {env : Env} {eager cc : Bool} {d r b m mode : Nat} {X0 X : Expr} {st : Store}
-    (h : Prog env eager d r cc X0 st A mode b m X) : placeLo mode ≤ A.nx := by
+theorem placeLo_nx {A : Area} {env : Env} {eager cc : Bool} {d r b n m mode : Nat} {X0 X : Expr} {st : Store}
+    (h : Prog env eager d r cc X0 st A mode b n m X) : placeLo mode ≤ A.nx := by
   cases h with
   | whnf => exact Nat.zero_le _
   | core => exact Nat.zero_le _
@@ -136,17 +138,19 @@ theorem app_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.e
 
 /-- A closed term's node as the next head. -/
 theorem headNode {l : Lab} {s : MS} {v : Handle} {Y X : Expr} {As : List Expr} (h : Lk w q l s σ)
-    (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.paid X)
+    (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n s.paid X)
     (hA : ArgsR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a As) (hX : X = Expr.mkAppN Y As)
-    (hd : σ.store.decodeE v = some Y) (hg : GdL w.d 0 Y) : Lk w q .disp { s with t := v } σ :=
+    (hd : σ.store.decodeE v = some Y) (hg : GdL w.d 0 Y)
+    (hlf : l.fresh = true := by first | rfl | assumption) : Lk w q .disp { s with t := v } σ :=
   h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨X, ⟨Y, ⟨Y, [], As⟩, hd, (noSat_iff h.kok.wf hd).mpr hg.2, LvR.refl _, hg, .nil, hA,
     by rw [hX]; simp only [TState.term, hg.closed]⟩, hP⟩
 
 /-- **What stands in a slot as the next head**, with the arguments that stand there. -/
 theorem slot_goes {l : Lab} {s : MS} {i : Nat} {Y X : Expr} {As : List Expr} (h : Lk w q l s σ)
-    (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.paid X)
+    (hP : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n s.paid X)
     (hA : ArgsR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a As)
-    (hs : SlotR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx i Y) (hX : X = Expr.mkAppN Y As) :
+    (hs : SlotR (GdL w.d) (LvE q.env) σ.store s.A s.sb (placeLo s.mode) s.A.nx i Y) (hX : X = Expr.mkAppN Y As)
+    (hlf : l.fresh = true := by first | rfl | assumption) :
     Goes w q σ (if s.A.h i ≠ 0 then pure (.disp, { s with t := s.A.h i }) else
       if s.A.rh (s.A.p i) ≠ 0 then pure (.disp, { s with t := s.A.rh (s.A.p i) })
       else if s.A.rl (s.A.p i) = 0 then pure (.disp, { s with t := s.A.rt (s.A.p i), e := Area.ix (s.A.rtop (s.A.p i)) })
@@ -169,8 +173,8 @@ theorem slot_goes {l : Lab} {s : MS} {i : Nat} {Y X : Expr} {As : List Expr} (h 
       · exact Goes.pure (h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a he ⟨hh, X, ⟨T, ⟨T', W, As⟩, g1, g2, g3, g6, hE, hA, hX⟩, hP⟩)
 
 /-- **R3: a variable**, whatever levels are still to come. -/
-theorem bvar_goes {l : Lab} {L : Handle} {s : MS} {j : Nat} (h : Lk w q l s σ) (hd : AtD w q σ.store l L s) (hv : σ.store.viewE? s.t = some (.bvar j)) :
-    Goes w q σ (rBvar s j) := by
+theorem bvar_goes {l : Lab} {L : Handle} {s : MS} {j : Nat} (h : Lk w q l s σ) (hd : AtD w q σ.store l L s) (hv : σ.store.viewE? s.t = some (.bvar j))
+    (hlf : l.fresh = true := by first | rfl | assumption) : Goes w q σ (rBvar s j) := by
   obtain ⟨-, X, ⟨T, ⟨T', V, As⟩, h1, h2, h3, h4, h5, h6, h7⟩, hPr⟩ := hd
   dsimp only at h3 h4 h5 h6 h7
   obtain rfl : T = .bvar j := rd_shape hv h1

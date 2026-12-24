@@ -1,13 +1,14 @@
 import ConLecheX86.F2.Prove.F9.PinEql2
 import ConLecheX86.F2.Prove.F9.PinEqeBase2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenReads
+import ConLecheX86.F2.Store.GivenUnits
 
 open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Link X86WP.Heap X86WP.Mech X86WP.Loop ConLeche
 open ConLecheX86.Prove.Store (ArenaOK2 FieldsOK2 tagOf pack fld)
-open ConLecheX86.Prove.F10.B3 (rd_lp rd_tag rd_fields rd_live node_of_decodeL node_of_decodeLs pack_lo32
-  pack_hi32)
+open ConLecheX86.Prove.F10.B3 (node_of_decodeL node_of_decodeLs pack_lo32)
 open ConLecheX86.F2.Prove.F9.PinEq.Eql (setz_val beq_bv beq_n any2 any_absorb ret_mem below8 sub_sub8
   toNat_subk ce_rsp ac_eq not_ult rd_tag2 rd_tag2q rd_lp2 rd_fields2)
 open X86WP (XHost XInfixAt)
@@ -199,6 +200,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : PArgs (List Level)) (R : S
   obtain ⟨hl1, hl2, -, -, hiff⟩ := sls_elems x.np (x.nr.map .param) hdr hdp hvr hvp
   have hrs32 : rs.length < 2 ^ 34 := by omega
   have hps32 : ps.length < 2 ^ 34 := by omega
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.us) (by xent) haW (fun hU => ?_)
+  refine ConLecheX86.F2.Store.Given.wpS_rd (ea := s.regs.r15.toBitVec + s.regs.rsi.toBitVec * 4#64) (w := .W64)
+    (v := ConLecheX86.Prove.Store.u64At x.us s.regs.rsi.toBitVec.toNat)
+    (ConLecheX86.Prove.Store.MemRd.of_words32_ix0_u64U rfl rfl (by xent) hpw1) (fun rd0 => ?_)
+  have ra0 : X86WP.RdOK (s.regs.r15.toBitVec + s.regs.rsi.toBitVec * 4#64) 8 := ConLecheX86.F2.Store.Given.acc_unit0 8 haW (by omega) (by omega)
+  obtain ⟨rd1, ra1⟩ := hU.tag s.regs.rdi.toBitVec hrw
+  obtain ⟨rd2, ra2⟩ := hU.pair s.regs.rdi.toBitVec 8 2 rfl hrw3
+  obtain ⟨rd3, ra3⟩ := hU.pair s.regs.rsi.toBitVec 8 2 rfl hpw3
   xrun hk
   ·
     xend
@@ -340,6 +350,15 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hl : (exh eqlC).Meets 0 (Kraken
     have hoffr := off_eq (B := s.regs.r15.toBitVec) hvrv hvi hr32 hi34
     have hoffp := off_eq (B := s.regs.r15.toBitVec) hvpv hvi hp32 hi34
     have hgp' := hgp i hip hipe
+    xnorm
+    refine ConLecheX86.F2.Store.Given.wpS_rd (ea := s.regs.r15.toBitVec + vr * 4#64 + vi * 4#64 + 16#64) (w := .W32)
+      (v := x.us.getD ((s.regs.r15.toBitVec + vr * 4#64 + vi * 4#64 + 16#64 - s.regs.r15.toBitVec).toNat / 4) 0#32)
+      (X86WP.Heap.MemRd.of_words32_in (a := s.regs.r15.toBitVec) (vs := x.us) (by xent) rfl (by rw [hoffr]; omega)
+        (by rw [hoffr]; homega)) (fun rd1 => ?_)
+    refine ConLecheX86.F2.Store.Given.wpS_rd (ea := s.regs.r15.toBitVec + vp * 4#64 + vi * 4#64 + 16#64) (w := .W32)
+      (v := x.us.getD ((s.regs.r15.toBitVec + vp * 4#64 + vi * 4#64 + 16#64 - s.regs.r15.toBitVec).toNat / 4) 0#32)
+      (X86WP.Heap.MemRd.of_words32_in (a := s.regs.r15.toBitVec) (vs := x.us) (by xent) rfl (by rw [hoffp]; omega)
+        (by rw [hoffp]; homega)) (fun rd2 => ?_)
     xrun hk
     rw [below8 hlo8]
     xcallHe hl with (x.re rs[i] ps[i] (x.er[i]'hilt) (x.ep[i]'hipe)) (frame := F)
@@ -436,10 +455,5 @@ theorem pin_eqll_meetsX_code {k : Nat} (hk : XInfixAt code k)
     (fun | .entry => r_entry hk x R ra t | .loop i vi vr vp vc => r_loop hk hl x R ra t i vi vr vp vc)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl⟩, hal, hargs, hacc,
       by simpa using hstk.1⟩ hmem
-
-theorem pin_eqll_meetsX {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pin_eq k)
-    (hl : (ConLecheX86.Prove.F9.Exh.exh ConLecheX86.F2.Prove.F9.PinEq.eqlC).Meets 0 (Kraken.Labels.label! "pin_eql")) :
-    (exh eqllC).Meets 0 (Kraken.Labels.label! "pin_eqll") :=
-  pin_eqll_meetsX_code (code_eq_text ▸ hk) hl
 
 end ConLecheX86.F2.Prove.F9.PinEq.Eqll

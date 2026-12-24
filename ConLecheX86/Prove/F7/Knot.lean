@@ -32,7 +32,7 @@ def fuelTop : Nat := 4611686018427387904
 theorem fuelTop_eq : fuelTop = knotFuel := rfl
 
 /-- R0 `C_STACK_SLACK`: the bytes kept below the stack limit for the frames of a guarded entry. -/
-def cStackSlack : Nat := 1048576
+def cStackSlack : Nat := 331776
 
 /-! ## Handles and the store step -/
 
@@ -194,7 +194,7 @@ def KAcc (S B : BitVec 64) (x : KImg V) : Prop :=
     V.keptAcc S B x.kept
 
 /-- **THE ONE CONTRACT FORM of a function on the knot cycle**, at rank `n`: it computes the model's `m` on the
-model state the bytes stand for, or gives up (see the module doc). -/
+model state the bytes stand for, or gives up. -/
 def rmC {α β : Type} (sig : KSig α β) (m : α → EnvV → Bool → RM β) (n : Nat) : Contract (KArgs V α) where
   pre a t := KCells V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ a.e ∗ sig.xcells a.a ∗
     memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)
@@ -266,101 +266,10 @@ variable (K : EnvV → Nat → Bool → KnotH)
 def whnfCoreC (n : Nat) : Contract (KArgs V HFD) :=
   rmC V { regs := HFD.regs, res := resH } (fun x fe e => (K fe n e).whnfCore x.f x.d x.i) n
 
-/-- **`whnf` at rank `n`**: the `whnf` slot (easy cases, memo, body). -/
-def whnfC (n : Nat) : Contract (KArgs V HD) :=
-  rmC V { regs := HD.regs, res := resH } (fun x fe e => (K fe n e).whnf x.d x.i) n
-
-/-- **`infer` at rank `n`**: `rsi` = io: the `inferIO` slot when 1, the `infer` slot when 0. -/
-def inferC (n : Nat) : Contract (KArgs V HFD) :=
-  rmC V { regs := HFD.regs, res := resH }
-    (fun x fe e => if x.f then (K fe n e).inferIO x.d x.i else (K fe n e).infer x.d x.i) n
-
-/-- **`defeq` at rank `n`**: the `defeq` slot in the tower `S_EAGER` (identity, memo, body, put). -/
-def defeqC (n : Nat) : Contract (KArgs V HHD) :=
-  rmC V { regs := HHD.regs, res := resB } (fun x fe e => (K fe n e).defeq x.d x.a x.b) n
-
-/-- **`defeq_e` at rank `n`**: the eager slot `defeqE` (the eager tower's defeq, `knotH_defeqE`), from any tower;
-the tower word is as at the call afterwards (the post's `TowerCell S x.e`). -/
-def defeqEC (n : Nat) : Contract (KArgs V HHD) :=
-  rmC V { regs := HHD.regs, res := resB } (fun x fe e => (K fe n e).defeqE x.d x.a x.b) n
-
 /-! ## The family -/
-
-/-- **The five entries meet their contracts at rank `n`.** -/
-structure KnotMeets (n : Nat) : Prop where
-  whnfCore : (whnfCoreC V K n).Meets 0 (Kraken.Labels.label! "whnf_core")
-  whnf : (whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf")
-  infer : (inferC V K n).Meets 0 (Kraken.Labels.label! "infer")
-  defeq : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")
-  defeqE : (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e")
-
-/-- **The family below `n`**: every entry at every rank below `n`. -/
-def KnotBelow (n : Nat) : Prop := ∀ m, m < n → KnotMeets V K m
-
-/-- **THE TYING THEOREM**: from the per-function theorems (each entry at rank `n` from the family below `n`;
-`defeq_e` from `defeq` at the same rank), every entry meets its contract at every rank. -/
-theorem knot_all
-    (hWC : ∀ n, KnotBelow V K n → (whnfCoreC V K n).Meets 0 (Kraken.Labels.label! "whnf_core"))
-    (hW : ∀ n, KnotBelow V K n → (whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf"))
-    (hI : ∀ n, KnotBelow V K n → (inferC V K n).Meets 0 (Kraken.Labels.label! "infer"))
-    (hD : ∀ n, KnotBelow V K n → (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq"))
-    (hDE : ∀ n, (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq") →
-      (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e")) :
-    ∀ n, KnotMeets V K n := by
-  intro n
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    have hb : KnotBelow V K n := fun m hm => ih m hm
-    have hd := hD n hb
-    exact ⟨hWC n hb, hW n hb, hI n hb, hd, hDE n hd⟩
-
-/-- The family below every rank, from the same hypotheses (what an arm's theorem at rank `n` takes). -/
-theorem knot_below
-    (hWC : ∀ n, KnotBelow V K n → (whnfCoreC V K n).Meets 0 (Kraken.Labels.label! "whnf_core"))
-    (hW : ∀ n, KnotBelow V K n → (whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf"))
-    (hI : ∀ n, KnotBelow V K n → (inferC V K n).Meets 0 (Kraken.Labels.label! "infer"))
-    (hD : ∀ n, KnotBelow V K n → (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq"))
-    (hDE : ∀ n, (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq") →
-      (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e")) (n : Nat) :
-    KnotBelow V K n :=
-  fun m _ => knot_all V K hWC hW hI hD hDE m
-
-/-- **At the checker's level** (`knotFuel` = 2^62 = the `S_FUEL` that `cl_check` writes): what the declaration
-level's machine side takes (the model's `knotCore mkB` runs `knotH (mkB V) knotFuel false`, i.e. `theKnot mkB V
-knotFuel false`). -/
-theorem knot_entry
-    (hWC : ∀ n, KnotBelow V K n → (whnfCoreC V K n).Meets 0 (Kraken.Labels.label! "whnf_core"))
-    (hW : ∀ n, KnotBelow V K n → (whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf"))
-    (hI : ∀ n, KnotBelow V K n → (inferC V K n).Meets 0 (Kraken.Labels.label! "infer"))
-    (hD : ∀ n, KnotBelow V K n → (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq"))
-    (hDE : ∀ n, (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq") →
-      (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e")) :
-    KnotMeets V K knotFuel :=
-  knot_all V K hWC hW hI hD hDE knotFuel
 
 end Entries
 
 def theKnot (mkB : EnvV → Bodies) : EnvV → Nat → Bool → KnotH := fun fe => knotH fe (mkB fe)
-
-/-- The eager slot is the eager tower's defeq slot at the same level (so `defeq_e` at rank `n` is `defeq` at rank
-`n` with `S_EAGER = 1`). -/
-theorem knotH_defeqE (fe : EnvV) (B : Bodies) (n : Nat) (e : Bool) :
-    (knotH fe B n e).defeqE = (knotH fe B n true).defeq := by
-  cases n <;> rfl
-
-/-- Level 0 stops in every slot (an entry at rank 0 meets its contract by its fuel test: `S_FUEL = 0`). -/
-theorem knotH_zero (fe : EnvV) (B : Bodies) (e : Bool) : knotH fe B 0 e = KnotH.exhausted := rfl
-
-theorem knotH_succ_whnfCore (fe : EnvV) (B : Bodies) (n : Nat) (e c : Bool) (d : Nat) (i : Handle) :
-    (knotH fe B (n + 1) e).whnfCore c d i = B.whnfCore e (knotH fe B n e) c d i := rfl
-
-def KDeclKept (K : EnvV → Nat → Bool → KnotH) : Prop :=
-  ∀ fe n e (σ : RState),
-    (∀ c d i v σ', (K fe n e).whnfCore c d i σ = .ok (v, σ') → σ'.store.decl = σ.store.decl) ∧
-    (∀ d i v σ', (K fe n e).whnf d i σ = .ok (v, σ') → σ'.store.decl = σ.store.decl) ∧
-    (∀ d i v σ', (K fe n e).infer d i σ = .ok (v, σ') → σ'.store.decl = σ.store.decl) ∧
-    (∀ d i v σ', (K fe n e).inferIO d i σ = .ok (v, σ') → σ'.store.decl = σ.store.decl) ∧
-    (∀ d a b v σ', (K fe n e).defeq d a b σ = .ok (v, σ') → σ'.store.decl = σ.store.decl) ∧
-    (∀ d a b v σ', (K fe n e).defeqE d a b σ = .ok (v, σ') → σ'.store.decl = σ.store.decl)
 
 end ConLecheX86.Prove.F7

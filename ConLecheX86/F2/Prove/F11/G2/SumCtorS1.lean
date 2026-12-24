@@ -36,11 +36,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G2
 
 open_if_ns ConLecheX86.Prove.F11.Leaf
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G2 ConLecheX86.F2.Prove.F11.Leaf
-open ConLecheX86.Prove.F11.G2.SumCtor (b0 b1 b2 b4 b5 b6 sms sc St zx wpS_ent' roAcc_rd ro_agree free8 am_get_bind
-  am_bind_ok am_bind_inv am_pure_inv am_pure_eq am_unwrap am_fail_ne viewApp_eq viewFVarTy_eq etag tagOf_eq
-  tagOf_none getAppFn_ro getAppArgs_ro fvarTypeD_fvar structDomsB_ok seg1_drop39 seg1_live_of_view seg1_sub_toNat_le
-  seg1_room_rd seg1_sat_pure2 seg1_wpS_pure2 seg1_out_pull seg1_ent_last seg1_ent_skip seg1_ibList_mem seg1_join
-  seg1_take)
+open ConLecheX86.Prove.F11.G2.SumCtor (b0 b1 b2 b4 b5 b6 sms sc St zx wpS_ent' roAcc_rd ro_agree free8 am_get_bind am_bind_ok am_bind_inv am_pure_inv am_unwrap viewApp_eq viewFVarTy_eq etag tagOf_eq tagOf_none getAppFn_ro getAppArgs_ro fvarTypeD_fvar structDomsB_ok seg1_drop39 seg1_live_of_view seg1_sub_toNat_le seg1_room_rd seg1_sat_pure2 seg1_wpS_pure2 seg1_out_pull seg1_ent_last seg1_ent_skip seg1_ibList_mem seg1_join seg1_take)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 local syntax "xcallIEk " term:max " with " term:max " (" &"frame" " := " ident ")" : tactic

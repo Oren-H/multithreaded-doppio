@@ -34,21 +34,6 @@ theorem r_doms_drop {A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A15 A16 A17 
   iterate 24 apply any_absorb
   exact any_frame hm
 
-omit [XHost] in
-/-- The high half of a packed word of two handles below `2^32`, zero-extended: the second. -/
-theorem r_doms_hi {i ty : Nat} (hi : i < 2 ^ 32) (ht : ty < 2 ^ 32) :
-    (BitVec.setWidth 64 ((pack i ty).extractLsb' 32 32)).toNat = ty := by
-  unfold pack
-  rw [BitVec.toNat_setWidth, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat]
-  have h1 : i + ty * 2 ^ 32 < 2 ^ 64 := by
-    have : ty * 2 ^ 32 ≤ (2 ^ 32 - 1) * 2 ^ 32 := Nat.mul_le_mul_right _ (by omega)
-    omega
-  rw [Nat.mod_eq_of_lt h1, Nat.shiftRight_eq_div_pow]
-  have h2 : (i + ty * 2 ^ 32) / 2 ^ 32 = ty := by
-    rw [Nat.add_mul_div_right _ _ (by decide), Nat.div_eq_of_lt hi, Nat.zero_add]
-  rw [h2, Nat.mod_eq_of_lt ht]
-  exact Nat.mod_eq_of_lt (Nat.lt_trans ht (by decide))
-
 end R3
 
 end ConLecheX86.Prove.F11.G2.SumCtor

@@ -51,9 +51,10 @@ import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -83,8 +84,6 @@ theorem r_inst {k : Nat} (hk : XInfixAt contCode k) (nd ndi ndk f : Nat)
     (cuts2 T nd x R ra t).Region ((ncC T nd).Outcome 0 x R ra t) (.inst g K) :=
   r_inst' T hk nd ndi ndk f hnd hnd' hit hck x R ra t g K hfuel
 
-/-- **`ib_nest_cont` meets `ncCf T nd f`**, the fuel-indexed form: as `cont_meets_code`, with `ib_nest_cont_key`
-asked at the same bound `f` (the model's stage order puts cont_key before cont at one fuel). -/
 theorem cont_meets_code_fuel {k : Nat} (hk : XInfixAt contCode k)
     (nd ndc ndo ndh ndf nda ndi ndk f : Nat)
     (hnd : 112 + (ndc + ndo + ndh + ndf + nda + ndi + ndk) ≤ nd)
@@ -114,24 +113,5 @@ theorem cont_meets_code_fuel {k : Nat} (hk : XInfixAt contCode k)
     .entry rfl
       ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk,
         hargs.1.2.2.1⟩ hmem
-
-/-- **`ib_nest_cont` meets `ncCf T nd f`** at the pinned text: the form `cycleN_induct`'s `hC` asks for, at
-`N.nC := nd` and `N.nK := ndk`. -/
-theorem ib_nest_cont_meets_fuel {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_pos k)
-    (nd ndc ndo ndh ndf nda ndi ndk f : Nat)
-    (hnd : 112 + (ndc + ndo + ndh + ndf + nda + ndi + ndk) ≤ nd)
-    (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (hq : QuotSlotF2 T.V) (hpq : PinQuotHitF2 T)
-    (hct : (nestContainerC T L ndc).Meets 0 (Kraken.Labels.label! "ib_nest_container"))
-    (hno : (ConLecheX86.F2.Prove.F11.NestN.nestOccKR T ndo).Meets 0 (Kraken.Labels.label! "ib_nest_occ"))
-    (hhl : (hasLooseBVarInK T ndh).Meets 0 (Kraken.Labels.label! "has_loose_bvar_in"))
-    (hfr : (fvarRangeK T ndf).Meets 0 (Kraken.Labels.label! "ib_fvar_range"))
-    (ha : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hit : ∀ mode, (instTypeKC T mode ndi).Meets 0 (Kraken.Labels.label! "ib_nest_inst_type"))
-    (hck : (nckCf T ndk f).Meets 0 (Kraken.Labels.label! "ib_nest_cont_key")) :
-    (ncCf T nd f).Meets 0 (Kraken.Labels.label! "ib_nest_cont") := by
-  have h := ConLecheX86.F2.Prove.F11.Nest.PosFileCode.code_eq_text ▸ hk
-  rw [code_split] at h
-  exact cont_meets_code_fuel T h.append_right.append_left nd ndc ndo ndh ndf nda ndi ndk f hnd L hq hpq hct hno
-    hhl hfr ha hit hck
 
 end ConLecheX86.F2.Prove.F11.Nest.Cont

@@ -1,3 +1,5 @@
+import ConLecheX86.F2.Prove.F1.PsLines2Keep
+import ConLecheX86.F2.Prove.F1.PsLines2Masks
 import ConLecheX86.F2.Prove.F1.PsLines2NmStop
 import ConLecheX86.F2.Prove.F1.PsLinesBytes
 
@@ -26,7 +28,7 @@ def NameKeep (W : RestView) : Prop :=
   ∀ {p p' : PState} {i : Nat} {r : NameRec} {wi : W.Img}, W.ok p wi → nameEntryMkF2 p i r = .ok p' → W.ok p' wi
 
 /-- A run from the loop's head at the next line reaches `T`. -/
-def NextN (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
+def NextN (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
     (ra : Int64) (t : MachineData) (j : Nat) (T : MachineState → Prop) : Prop :=
   ∀ (p : PState) (q : PImg V (withTab W)) (g : Rd) (s : MachineData), LoopRegs LG room dc x t (j + 1) p q g s →
     LoopCnt x (j + 1) q g → Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec) s.dmem → Runs (Kraken.Labels.label! "ps_lines__next") s T
@@ -37,7 +39,7 @@ abbrev nmPush (q : PImg V (withTab W)) (img' : StoreImg2) (vi' : V.Img) (v : Bit
            ids := { q.ids with nm := ⟨q.ids.nm.base, q.ids.nm.cells.set q.ids.nn v⟩, nn := q.ids.nn + 1 } }
 
 /-- **The state behind a name line**, for every pair of images that is right for the next id. -/
-theorem NmMade.core {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} (hLG : LGKeep LG) (hWN : NameKeep W) {room : Room} {dc : Nat}
+theorem NmMade.core {LG : LGT} (hLG : LGKeep LG) (hWN : NameKeep W) {room : Room} {dc : Nat}
     {x : LsArgs V (withTab W)} {t : MachineData} {j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s : MachineData} {r : NameRec}
     {h : Handle} {st' : Store} {img' : StoreImg2} {vi' : V.Img}
     (hC : LoopCore LG room dc x t j p q (gNorm g) s) (hj : j < x.ls.length) (hnc : q.ids.nn < q.ids.cap)
@@ -50,27 +52,29 @@ theorem NmMade.core {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → P
   have hlen := h10.1.nm.len
   have hstep := hM.step hj
   have e : (gNorm g).kn = g.kn ∧ (gNorm g).vn = g.vn ∧ (gNorm g).km = g.km ∧ (gNorm g).vm = g.vm ∧ (gNorm g).kl = g.kl ∧
-      (gNorm g).vl = g.vl ∧ (gNorm g).lim = g.lim ∧ (gNorm g).ie = g.ie := by
-    unfold gNorm; split <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-  obtain ⟨e1, e2, e3, e4, e5, e6, e7, e8⟩ := e
+      (gNorm g).vl = g.vl ∧ (gNorm g).lim = g.lim ∧ (gNorm g).ie = g.ie ∧ (gNorm g).mn = g.mn ∧ (gNorm g).ml = g.ml := by
+    unfold gNorm; split <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  obtain ⟨e1, e2, e3, e4, e5, e6, e7, e8, e9, e10⟩ := e
   have k1 := h20.num; have k2 := h20.nam; have k3 := h20.lst; have k4 := h20.lim; have k5 := h20.bare
-  rw [e1, e2] at k1; rw [e3, e4] at k2; rw [e5, e6] at k3; rw [e7] at k4; rw [e7, e1, e3, e5] at k5
+  rw [e1, e2, e9] at k1; rw [e3, e4] at k2; rw [e5, e6, e10] at k3; rw [e7] at k4; rw [e7, e1, e3, e5] at k5
   refine ⟨h1, h2, h3, h4, h5, h6, by rw [e8] at h7; exact h7, hj, ConLecheX86.F2.Prove.F1.PsLines.linesM_take_succ hj h9 hstep,
-    ⟨ImgOK.pushN h10.1 hM.ext hM.img hM.dec hnc hv, hM.vok, hWN h10.2.2 hM.entry⟩,
+    ⟨ImgOK.pushN h10.1 hM.ext hM.img hM.dec hnc hv (masks_grow h10.1 hM.ext), hM.vok, hWN h10.2.2 hM.entry⟩,
     ⟨StoreAcc2.of_grow h11.1 hM.grow, hM.vacc, h11.2.2.1, h11.2.2.2⟩, h12.trans hM.grow, h13, ?_, h15, h16, h17, h18, h19, ?_⟩
-  · exact ⟨h14.nm, h14.lv, h14.ex, h14.cap⟩
-  · refine ⟨by rw [Array.size_push]; exact hN, fun _ => ⟨by rw [Array.size_push]; omega, ?_⟩, k1, ?_, ?_, k4, k5⟩
+  · exact ConLecheX86.Prove.Twin.IdKeepW.trans' h14 (ConLecheX86.Prove.Twin.IdKeep.wide ⟨rfl, rfl, rfl, rfl, .refl _, rfl⟩)
+  · refine ⟨by rw [Array.size_push]; exact hN, fun _ => ⟨by rw [Array.size_push]; omega, ?_⟩, ?_, ?_, ?_, k4, k5⟩
     · show v = (q.ids.nm.cells.set q.ids.nn v).getD ((p.names.push h).size - 1) 0#32
       rw [Array.size_push, Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]
       rfl
+    · exact k1.mono fun t' v' n' k' hg => NumMk.grow (p' := { p with st := st', names := p.names.push h }) hg hM.ext (POK.inv h10).wf (ConLecheX86.Prove.Twin.IdKeep.wide ⟨rfl, rfl, rfl, rfl, .refl _, rfl⟩) h10.1.ex h10.1.exDec
+        (Nat.le_refl _) fun _ _ => rfl
     · refine k2.mono fun t' v' n' hg => hg.mono (by rw [Array.size_push]; omega) ?_
       intro i hi
       show (q.ids.nm.cells.set q.ids.nn v).getD i 0#32 = q.ids.nm.cells.getD i 0#32
       rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
-    · exact k3.mono fun t' v' n' hg => hLG (POK.inv h10) hstep _ _ _ hg
+    · exact k3.mono fun t' v' n' k' hg => hLG (POK.inv h10) hstep (.refl _) _ _ _ _ hg
 
 /-- The state at the loop's head behind a name line, from the registers one by one. -/
-theorem NmMade.regs {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} (hLG : LGKeep LG) (hWN : NameKeep W) {room : Room} {dc : Nat}
+theorem NmMade.regs {LG : LGT} (hLG : LGKeep LG) (hWN : NameKeep W) {room : Room} {dc : Nat}
     {x : LsArgs V (withTab W)} {t : MachineData} {j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s s' : MachineData} {r : NameRec}
     {h : Handle} {st' : Store} {img' : StoreImg2} {vi' : V.Img}
     (hC : LoopCore LG room dc x t j p q (gNorm g) s) (hj : j < x.ls.length) (hnc : q.ids.nn < q.ids.cap)
@@ -108,7 +112,7 @@ theorem carry_test (r : BitVec 64) : (BitVec.setWidth 32 (r >>> 48) - 48#32 &&& 
   omega
 
 set_option maxHeartbeats 4000000 in
-theorem nr_made {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (hLG : LGKeep LG)
+theorem nr_made {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     (hWN : NameKeep W) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop} (hnext : NextN LG room dc x R ra t j T)
@@ -124,7 +128,7 @@ theorem nr_made {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
   have hS := hacc.1.state
   rw [← h14] at hS
   have hNm := hacc.2.2.1.1
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have t0 : WrOK (s.regs.r14.toBitVec + 2424848#64) 4 := rdTab_wr hwT 2424848 4 (by decide) (by decide)
   have t1 : RdOK (s.regs.r14.toBitVec + 2424852#64) 4 := rdTab_rd hwT 2424852 4 (by decide) (by decide)
   have t2 : WrOK (s.regs.r14.toBitVec + 2424832#64) 8 := rdTab_wr hwT 2424832 8 (by decide) (by decide)

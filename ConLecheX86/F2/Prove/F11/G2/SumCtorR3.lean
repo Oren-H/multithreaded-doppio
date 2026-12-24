@@ -41,9 +41,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G2
 
 open_if_ns ConLecheX86.Prove.F11.Leaf
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G2 ConLecheX86.F2.Prove.F11.Leaf
-open ConLecheX86.Prove.F11.G2.SumCtor (b0 b1 b2 b4 b5 b6 sms sc St zx wpS_ent' roAcc_rd ro_agree am_get_bind
-  am_bind_ok am_bind_inv am_pure_inv am_pure_eq am_unwrap am_fail_ne viewApp_eq viewFVarTy_eq etag tagOf_eq
-  tagOf_none getAppFn_ro getAppArgs_ro fvarTypeD_fvar structDomsB_ok r_doms_at16 r_doms_drop r_doms_hi)
+open ConLecheX86.Prove.F11.G2.SumCtor (b0 b1 b2 b4 b5 b6 sms sc St zx wpS_ent' roAcc_rd ro_agree am_get_bind am_bind_ok am_bind_inv am_pure_inv am_unwrap viewApp_eq viewFVarTy_eq etag tagOf_eq tagOf_none getAppFn_ro getAppArgs_ro fvarTypeD_fvar structDomsB_ok r_doms_at16 r_doms_drop)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 section R3
@@ -152,7 +150,7 @@ theorem r_doms_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       omega
     have hjn' : s.regs.rbx.toBitVec.toNat < (u32s g.st.xq.1).length := by rw [hlX]; omega
     have hrX' : RdOK g.st.xqL (4 * (u32s g.st.xq.1).length) := by rw [hlX]; exact hrX
-    xrun hk
+    xstep 1
     have hjl : g.j < g.st.xq.1.length := by omega
     obtain ⟨fi, fty, hvf9, hlty9⟩ := hxq _ (List.getElem_mem hjl)
     have hwf : g.σ.store.WF := hrep.1.wf
@@ -171,7 +169,7 @@ theorem r_doms_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     have hcell : (BitVec.setWidth 64 ((u32s g.st.xq.1).getD s.regs.rbx.toBitVec.toNat 0#32)).toNat + 3 <
         g.x.img.us.length := by rw [hrax]; simp only [Handle] at hsp3 ⊢; omega
     have hB' : s.regs.r15.toBitVec = a.B := by rw [h15, hB]
-    have hBw : WrOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [hB']; exact hka.1.2.1
+    have hBw : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [hB']; exact hka.1.2.1
     simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
     rw [← hB']
     xrun hk

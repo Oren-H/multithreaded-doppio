@@ -65,7 +65,7 @@ theorem defn_reads {x : KImg (KView.withEnv W)} {σ : RState} {nm us c : Handle}
   have hcxu : (BitVec.setWidth 64 (x.img.us.getD (rbx.toNat + 3) 0#32)).toNat = us := by
     rw [hbxN]; exact zext_unit (unit_hi_pack hpk hn32 hus32)
   obtain ⟨-, hlsN, hlu4⟩ := viewLs_len2 hok hlus
-  refine ⟨ob, hob9, hob, by rw [h15]; exact RdOK.of_wr hacc.1.2.1, hrdE, by omega, by omega, by rw [idx12 hob (by omega)]; omega, hidxp, ?_, ?_, ?_, by omega, hgeo⟩
+  refine ⟨ob, hob9, hob, by rw [h15]; exact hacc.1.2.1, hrdE, by omega, by omega, by rw [idx12 hob (by omega)]; omega, hidxp, ?_, ?_, ?_, by omega, hgeo⟩
   · rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
   · refine hrdE.within ?_
     rw [show x.env.eb + BitVec.setWidth 64 (BitVec.setWidth 32 (x.env.ews.getD (ob.toNat + 1) 0#64 >>> 32)) * 8#64 - x.env.eb

@@ -52,6 +52,6 @@ def cbcXOut (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (x : CbA) (v : Class
 
 def cbcXC (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) : Contract (IArgs T CbA) :=
   ibXEC T (cbcSig nd) (cbcXOut T L) (fun x fe => @checkBlockClassesF2 RState T.I x.mode fe x.p x.params)
-    (fun a => L.img a.x.env = a.a.E ∧ RbPos T a) (fun _ _ _ _ => True)
+    (fun a => L.img a.x.env = a.a.E ∧ RbPos T a ∧ NoneOpen T a) (fun _ _ _ _ => True)
 
 end ConLecheX86.F2.Prove.F11.G4.P4

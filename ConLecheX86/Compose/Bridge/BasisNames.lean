@@ -15,8 +15,8 @@ open ConLecheX86.Prove.F9.IfaceWhole
 open ConLecheX86.Prove.F9.Exh (exh)
 open ConLecheX86.Prove.F9.Pin (PinsOK words32_eq)
 open ConLecheX86.Prove.F9.PinsB (LimitCell HCells)
-open ConLecheX86.Prove.F9.BasisNames (BArgs BCells Facts basisNamesC)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F9.BasisNames (BArgs)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Model.Layout (W_END)
 
 namespace ConLecheX86.Compose.Bridge.Basis

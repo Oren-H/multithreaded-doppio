@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F11.LeafCall
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.F11.G4Callees
@@ -101,8 +100,6 @@ ib_abs_ctor_sorts__done:
   retq⸩
 
 def code : Program := b20 ++ b12 ++ b22
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_abs_ctor_sorts := by rfl
 
 /-! ## Small facts -/
 

@@ -239,6 +239,12 @@ theorem replaceFVarsGo_holeImg_live (ctx : NestCtx) (prog : List NestHole) (n : 
       subst ea; subst eb
       exact ⟨hlh, hm⟩
     | fvar i ty =>
+      have hi : i < 2 ^ 29 := by
+        by_cases hi : i < 2 ^ 29
+        · exact hi
+        · simp only [hi, if_false] at h2
+          exact nomatch h2
+      simp only [hi, if_true] at h2
       obtain ⟨o, σ2, h3, h4⟩ := dkA_bind_ok h2
       have hx2 : ExtTop σ.store σ2.store := Replace.dkx_fvMapAt T (.holeImg ctx prog n) i σ o σ2 h3
       revert h4

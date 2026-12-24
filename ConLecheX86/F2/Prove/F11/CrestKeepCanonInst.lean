@@ -4,7 +4,6 @@ import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F11.CrestCanonCuts
-import ConLecheX86.F2.Prove.F11.CrestCode
 import ConLecheX86.F2.Prove.F11.CrestForms
 import ConLecheX86.F2.Prove.F11.CrestIpwOwn
 import ConLecheX86.F2.Prove.F11.CrestIpwOwnKeep
@@ -51,13 +50,7 @@ import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.CrestCanonCuts
-import ConLecheX86.Prove.F11.CrestCanonInst
-import ConLecheX86.Prove.F11.CrestCanonFin
-import ConLecheX86.Prove.F11.CrestIpwOwn
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64
@@ -94,7 +87,7 @@ theorem r_instK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
   obtain ⟨s0, hs0, hargs, hacc⟩ := id hex
   obtain ⟨-, -, ⟨⟨hdi, hsi, hdx, hus, hls, hcx, hr8, hcty⟩, hnl⟩, -, -, -, -, hroom⟩ := id hargs
   obtain ⟨-, hracc, -, -⟩ := id hacc
-  have hsl' : cStackSlack = 1048576 := rfl
+  have hsl' : cStackSlack = 331776 := rfl
   have hcty' : LiveE g.σ.store a.a.cty := hcty.ext hext
   have hcty32 : a.a.cty < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep.1.wf2 hcty'
   have hrd : RdOK s.regs.rbx.toBitVec (4 * g.phs.length) :=

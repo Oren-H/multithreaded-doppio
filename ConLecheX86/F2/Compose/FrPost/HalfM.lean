@@ -2,7 +2,6 @@ import ConLecheX86.Compose.FrPost.Half
 import ConLecheX86.Prove.View.EntryCellsM
 import ConLecheX86.F2.Prove.F0.LayoutFactsM
 import ConLecheX86.F2.Compose.FrPost.PureWM
-import ConLecheX86.Compose.FrPost.CellsM
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Compose.Bridge.FrontTM
@@ -15,7 +14,6 @@ import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
 import ConLecheX86.F2.Prove.Env.Base
@@ -86,8 +84,8 @@ open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full small full_is)
-open ConLecheX86.Prove.F0.LayoutM (lgPairM lgSideM)
-open ConLecheX86.F2.Prove.F0.LayoutM (lgXM)
+open ConLecheX86.Prove.F0.LayoutM (lgSideM)
+open ConLecheX86.F2.Prove.F0.LayoutM (lgXM lgPairM)
 open ConLecheX86.Compose.Bridge.FrPreSplitM (Cells3)
 open ConLecheX86.F2.Prove.View.EntryCellsM (keptWords keptAreas keptEntry keptCells_entry)
 open ConLecheX86.Model (Store)

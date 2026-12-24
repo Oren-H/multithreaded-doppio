@@ -1,7 +1,6 @@
 import ConLecheX86.Compose.Bridge.RfvK
 import ConLecheX86.Prove.F11.DepthC
 import ConLecheX86.Prove.F11.WalkArena
-import AsmRead
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.Prove.F11.Slot
 import ConLecheX86.Prove.F11.Tac
@@ -13,7 +12,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
   ConLecheX86.Prove.F7 ConLecheX86.Prove.View ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F11
-open ConLecheX86.Compose.Bridge.RfvK (keptOf keptOK_walk kept_walkLen kept_stamps)
+open ConLecheX86.Compose.Bridge.RfvK (keptOf)
 
 namespace ConLecheX86.Compose.Bridge.WalkFuelK
 
@@ -52,12 +51,6 @@ theorem meets_refine_res [XHost] {α β : Type} {c1 : Contract α} {c2 : Contrac
 theorem ent_of_eq {P Q : SepProp} (h : P = Q) : P ⊢ Q := h ▸ entails_refl _
 
 /-! ## The frame -/
-
-def storeRest (S : BitVec 64) (img : StoreImg) : SepProp :=
-  ((S + 72#64) ↦₆₄ BitVec.ofNat 64 img.top) ∗ ((S + 80#64) ↦₆₄ BitVec.ofNat 64 img.limit) ∗
-    HotCells S 128#64 136#64 144#64 152#64 160#64 img.tapp ∗
-    HotCells S 192#64 200#64 208#64 216#64 224#64 img.tlam ∗
-    HotCells S 256#64 264#64 272#64 280#64 288#64 img.tpi
 
 variable [XHost]
 

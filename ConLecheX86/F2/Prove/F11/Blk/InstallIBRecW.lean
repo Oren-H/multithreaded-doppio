@@ -695,6 +695,62 @@ theorem pushOK_rec {st : Store} (hwf : st.WF) {cv : CValH} {mI rP : Nat} {isK : 
 
 end RecW
 
+/-- **The descriptor's words written** (block `b8` to its first call): from the recursor's entry `e` at `r13` to the
+seven words at `r12` (word 6 is there already), and the registers of `ib_crec_make`. The other cells `F` are not
+looked at. -/
+theorem desc_fill {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {u : MachineData}
+    {P F : SepProp} {d0 d1 d2 d3 d4 d5 d7 : BitVec 64} {e : List (BitVec 64)}
+    (h : P ⊢ (u.regs.r12.toBitVec ↦₆₄ d0) ∗ ((u.regs.r12.toBitVec + 8#64) ↦₆₄ d1) ∗ ((u.regs.r12.toBitVec + 16#64) ↦₆₄ d2) ∗
+      ((u.regs.r12.toBitVec + 24#64) ↦₆₄ d3) ∗ ((u.regs.r12.toBitVec + 32#64) ↦₆₄ d4) ∗ ((u.regs.r12.toBitVec + 40#64) ↦₆₄ d5) ∗
+      ((u.regs.r12.toBitVec + 56#64) ↦₆₄ d7) ∗ (u.regs.r13.toBitVec ↦₆₄ᵣ* e) ∗ F)
+    (hw : WrOK u.regs.r12.toBitVec 64) (hr : RdOK u.regs.r13.toBitVec 48) (he : e.length = 6)
+    (k : ∀ st, wpS rest Q E { u with
+        regs := { u.regs with
+          rcx := .ofBitVec (BitVec.setWidth 64 (BitVec.setWidth 32 (e.getD 2 0#64 >>> 32)))
+          rdx := .ofBitVec (BitVec.setWidth 64 (BitVec.setWidth 32 (e.getD 1 0#64 >>> 32)) <<< 32)
+          rsi := u.regs.r12
+          rdi := .ofBitVec 0#64 }
+        status := st }
+      (Satisfies ((u.regs.r12.toBitVec ↦₆₄ u.regs.rcx.toBitVec) ∗
+        ((u.regs.r12.toBitVec + 8#64) ↦₆₄ putW (putW d1 0 Width.W32 (BitVec.setWidth 32 (e.getD 0 0#64 >>> 0))) 4 Width.W32
+          (BitVec.setWidth 32 (e.getD 0 0#64 >>> 32))) ∗
+        ((u.regs.r12.toBitVec + 16#64) ↦₆₄ e.getD 3 0#64) ∗
+        ((u.regs.r12.toBitVec + 24#64) ↦₆₄ (BitVec.setWidth 64 (BitVec.setWidth 32 (e.getD 1 0#64 >>> 0)) |||
+          BitVec.setWidth 64 (BitVec.setWidth 32 (e.getD 1 0#64 >>> 32)) <<< 32)) ∗
+        ((u.regs.r12.toBitVec + 32#64) ↦₆₄ e.getD 4 0#64) ∗
+        ((u.regs.r12.toBitVec + 40#64) ↦₆₄ BitVec.setWidth 64 (BitVec.setWidth 32 (e.getD 2 0#64 >>> 32))) ∗
+        ((u.regs.r12.toBitVec + 56#64) ↦₆₄ 0#64) ∗ (u.regs.r13.toBitVec ↦₆₄ᵣ* e) ∗ F))) :
+    wpS (⸨prog|
+    ib_install__c0:
+      movq %rcx, 0(%r12)
+      movl 0(%r13), %ecx
+      movl %ecx, 8(%r12)
+      movl 4(%r13), %ecx
+      movl %ecx, 12(%r12)
+      movq 24(%r13), %rcx
+      movq %rcx, 16(%r12)
+      movl 8(%r13), %ecx
+      movl 12(%r13), %edx
+      shlq $32, %rdx
+      orq %rdx, %rcx
+      movq %rcx, 24(%r12)
+      movq 32(%r13), %rcx
+      movq %rcx, 32(%r12)
+      movl 20(%r13), %ecx
+      movq %rcx, 40(%r12)
+      movq $0, 56(%r12)
+      xorl %edi, %edi
+      movq %r12, %rsi⸩ ++ rest) Q E u (Satisfies P) := by
+  refine wpS_conseq (fun _ hm => Satisfies.mono h hm) ?_
+  simp only [List.cons_append, List.nil_append]
+  xstep 20
+  exact wpS_conseq (fun _ hm => Satisfies.mono (by xent) hm) (k _)
+
+/-- Two ways to one goal, told apart by a value and by the flags alone: the goal is proved once, for every value with
+the fact and all flags. -/
+theorem two_arms {α β : Type} {φ : α → Prop} {P : α → β → Prop} {G : Prop} (h : (∀ a b, φ a → P a b) → G)
+    (k : ∀ a b, φ a → P a b) : G := h k
+
 open RecW in
 set_option maxHeartbeats 8000000 in
 /-- **The region of the cut `.recC dl isRec r m`** (the recursors' loop, block `b7`). -/
@@ -918,30 +974,44 @@ theorem r_recW {k : Nat} (hk : XInfixAt code k)
         rw [hlE, ← hr13] at h
         exact h
       have hlE6 : e.length = 6 := hlE
-      xrunH hk
-      all_goals (first
-        | (have h5 : BitVec.setWidth 32 (e.getD 5 0#64) = 0#32 := by assumption
-           have hkk : (a.a.p.recs[r]'hrlt).isK.toNat = 0 := by
-             have h := hisK
-             unfold RsIsK at h
-             change (BitVec.setWidth 32 (e.getD 5 0#64)).toNat = _ at h
-             rw [h5] at h
-             exact h.symm
-           generalize hW0 : (6#64 : BitVec 64) = w0
-           have hw0 : w0.toNat = 6 + 2 ^ 8 * (a.a.p.recs[r]'hrlt).isK.toNat := by rw [← hW0, hkk]; rfl)
-        | (have h5 : (BitVec.setWidth 32 (e.getD 5 0#64) == 0#32) = false := by assumption
-           have hkk : (a.a.p.recs[r]'hrlt).isK.toNat = 1 := by
-             have h := hisK
-             unfold RsIsK at h
-             change (BitVec.setWidth 32 (e.getD 5 0#64)).toNat = _ at h
-             have hne : BitVec.setWidth 32 (e.getD 5 0#64) ≠ 0#32 := by simpa using h5
-             have hne' : (BitVec.setWidth 32 (e.getD 5 0#64)).toNat ≠ 0 := fun h0 =>
-               hne (BitVec.eq_of_toNat_eq (by simpa using h0))
-             have hle : (a.a.p.recs[r]'hrlt).isK.toNat ≤ 1 := by cases (a.a.p.recs[r]'hrlt).isK <;> simp
-             omega
-           generalize hW0 : (262#64 : BitVec 64) = w0
-           have hw0 : w0.toNat = 6 + 2 ^ 8 * (a.a.p.recs[r]'hrlt).isK.toNat := by rw [← hW0, hkk]; rfl))
-      all_goals (
+      apply two_arms (β := _) (φ := fun w0 : BitVec 64 => w0.toNat = 6 + 2 ^ 8 * (a.a.p.recs[r]'hrlt).isK.toNat)
+      · intro key
+        bv_hiddenK (xrun hk stops ["ib_install__c0"])
+        all_goals (first
+          | (have h5 : BitVec.setWidth 32 (e.getD 5 0#64) = 0#32 := by assumption
+             have hkk : (a.a.p.recs[r]'hrlt).isK.toNat = 0 := by
+               have h := hisK
+               unfold RsIsK at h
+               change (BitVec.setWidth 32 (e.getD 5 0#64)).toNat = _ at h
+               rw [h5] at h
+               exact h.symm
+             generalize hW0 : (6#64 : BitVec 64) = w0
+             have hw0 : w0.toNat = 6 + 2 ^ 8 * (a.a.p.recs[r]'hrlt).isK.toNat := by rw [← hW0, hkk]; rfl
+             generalize Flags.sub (BitVec.setWidth 32 (e.getD 5 0#64)) 0#32 = st0
+             exact key w0 st0 hw0)
+          | (have h5 : (BitVec.setWidth 32 (e.getD 5 0#64) == 0#32) = false := by assumption
+             have hkk : (a.a.p.recs[r]'hrlt).isK.toNat = 1 := by
+               have h := hisK
+               unfold RsIsK at h
+               change (BitVec.setWidth 32 (e.getD 5 0#64)).toNat = _ at h
+               have hne : BitVec.setWidth 32 (e.getD 5 0#64) ≠ 0#32 := by simpa using h5
+               have hne' : (BitVec.setWidth 32 (e.getD 5 0#64)).toNat ≠ 0 := fun h0 =>
+                 hne (BitVec.eq_of_toNat_eq (by simpa using h0))
+               have hle : (a.a.p.recs[r]'hrlt).isK.toNat ≤ 1 := by cases (a.a.p.recs[r]'hrlt).isK <;> simp
+               omega
+             generalize hW0 : (262#64 : BitVec 64) = w0
+             have hw0 : w0.toNat = 6 + 2 ^ 8 * (a.a.p.recs[r]'hrlt).isK.toNat := by rw [← hW0, hkk]; rfl
+             rename_i af
+             generalize Flags.logic (262#32) af = st0
+             exact key w0 st0 hw0))
+      · intro w0 st0 hw0
+        try dsimp only at hw0 ⊢
+        have hb8 : XInfixAt b8 _ := infix_append_right (infix_append_left hk)
+        refine exit_goto hb8 (label_head hb8 rfl) ?_
+        delta b8
+        refine desc_fill (e := e) (F := ?FF) (by xent) hWD hRE hlE6 ?_
+        intro st1
+        dsimp only
         have hrt1' : (midRt (envTier W K I hI hN) a.rt mg).toNat ≤ rt1.toNat := hrt1
         have hrl1 : rt1.toNat ≤ a.rl.toNat := hroom1.le2
         have hsub1 : (rt1 - a.rt).toNat = rt1.toNat - a.rt.toNat := by
@@ -1046,7 +1116,7 @@ theorem r_recW {k : Nat} (hk : XInfixAt code k)
           intro ra' a' s' hg' hm'
           refine Runs.done (Or.inl (hEnd _ _ _ hg'
             (by rw [F7.callEntry_r14]; exact h14s) (by rw [F7.callEntry_r15]; exact h15s) hkept ?_))
-          repeat (first | exact hm' | replace hm' := RecW.any_absorb hm')
+          repeat (first | with_reducible exact hm' | replace hm' := RecW.any_absorb hm')
         case hret =>
           intro s2 σ2 x2 φ2 rt2 hrep2 hgeo2 hka2 hext2 hφ2 hext2_pk hrt2 hroom2 hσ2 hCR2
           subst σ2
@@ -1100,7 +1170,7 @@ theorem r_recW {k : Nat} (hk : XInfixAt code k)
             intro ra' a' s' hg' hm'
             refine Runs.done (Or.inl (hEnd _ _ _ hg'
               (by rw [F7.callEntry_r14]; exact h14s) (by rw [F7.callEntry_r15]; exact h15s) hkept ?_))
-            repeat (first | exact hm' | replace hm' := RecW.any_absorb hm')
+            repeat (first | with_reducible exact hm' | replace hm' := RecW.any_absorb hm')
           case hret3 =>
             intro s3 v σ3 x3 φ3 rt3 hm3 hres3 hrep3 hgeo3 hka3 hext3 hφ3 hext3_pk hrt3 hroom3
             have hσ3 : σ3 = IndCtx.bumpGen σ1 := bumpLGen_ok' hm3
@@ -1249,6 +1319,6 @@ theorem r_recW {k : Nat} (hk : XInfixAt code k)
               simp only [sepConj_assoc, Nat.reduceMul]
               xent
             case meas =>
-              first | exact meas_rec_rec (envTier W K I hI hN) hrlt | exact meas_rec_rec hrlt | omega)
+              first | exact meas_rec_rec (envTier W K I hI hN) hrlt | exact meas_rec_rec hrlt | omega
 
 end ConLecheX86.F2.Prove.F11.Blk.IIns

@@ -66,7 +66,7 @@ theorem theCheckerM3R_pureAccepts {rd : Parse.LineReader} (hrd : Parse.ReaderSou
       frontH (knotCore m3Bodies) rd room cap preB Prep.prepH knotInit b pb = .ok (σ₀, rs) →
         PinsNoStr σ₀.pins) :
     ConLecheX86.Check.PureAccepts b :=
-  theModel_pureAccepts m3Bodies_ok (thePinArms_spec (knotCore_spec m3Bodies_ok)) hcap1 hcap2 hrd
+  theModel_pureAccepts m3Bodies_ok (thePinArms_spec (knotCore_spec m3Bodies_ok nofun)) hcap1 hcap2 hrd
     (fun hwf hp => Parse.parseStream_grows hwf hp)
     (fun hwf hp hpre hds => Prep.prepH_link hwf hpre hds hp) h hpins
 

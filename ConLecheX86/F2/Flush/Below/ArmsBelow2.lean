@@ -18,8 +18,8 @@ theorem installH_extTop {L2 : Lim2} {mkB : EnvV → Bodies} {c : CInfoH} {σ σ'
   subst h
   show ExtTop σ.core.store (if _ then _ else _)
   split
-  · exact ExtTop.of_same rfl rfl rfl rfl
-  · exact ExtTop.of_same rfl rfl rfl rfl
+  · exact ExtTop.of_same rfl rfl rfl rfl rfl
+  · exact ExtTop.of_same rfl rfl rfl rfl rfl
 
 /-- **`installBasisDecl` extends the store**. -/
 theorem installBasisH_extTop {L2 : Lim2} {mkB : EnvV → Bodies} {c : CInfoH} {σ σ' : DS (CWB L2 mkB)}

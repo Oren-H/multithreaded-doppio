@@ -31,6 +31,6 @@ theorem intern_run'_spMkBF2 {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s
     subst e2
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', -, -, -⟩ := internC2_spec hok.wf hk hi
-    exact ⟨by rw [hst], PStep.ofGrows' (Kept.intern_growsC2 hok.wf hk hi) hwf'⟩
+    exact ⟨by rw [hst], PStep.ofGrows' hok (Kept.intern_growsC2 hok.wf hk hi) hwf'⟩
 
 end ConLecheX86.Link.Ind

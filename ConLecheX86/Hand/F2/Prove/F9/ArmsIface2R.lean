@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.Hand.Model.ResolveMark
 import ConLecheX86.Hand.F2.Model2.CopyR
+import ConLecheX86.F2.Prove.F1.OwnDeclared
+import ConLecheX86.F2.Prove.F1.OwnRec
 
 open Kraken.X64
 
@@ -12,7 +14,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 
 open ConLecheX86.Prove.Exit (GiveUpAt)
 
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt declTag quotCode)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt declTag quotCode)
 
 open X86WP (MemRd)
 
@@ -58,15 +60,19 @@ structure ArmsIR [XHost] where
   LpsL : BitVec 64 → BitVec 64 → DeclImg → BitVec 64 → List Handle → Prop
   lps_cnt : ∀ S B d σ g L lps (R : SepProp), LpsL S B d L lps →
     MemRd (Satisfies ((DeclCells S d ∗ V S B σ g) ∗ R)) L .W32 (BitVec.ofNat 32 lps.length)
-  lps_rd : ∀ S B d L lps, LpsL S B d L lps → Acc S B → DeclAcc S d → RdOK L 4
+  lps_rd : ∀ S B d L lps, LpsL S B d L lps → Acc S B → DeclRd S d → RdOK L 4
   lps_len : ∀ S B d L lps, LpsL S B d L lps → lps.length < 2 ^ 32
   lps_at : ∀ S B d l lps, ConLecheX86.Prove.F9.Decl.DeclShape d → LpsAt d.bw d.top l lps →
     LpsL S B d (d.bb + BitVec.ofNat 64 (8 * l)) lps
-  RL : DS C → DeclH → Prop
-  rl_dec : ∀ {σ : DS C} {r : DeclH}, RL σ r → ((C.store σ.core).decD r).isSome
-  rl_rec : ∀ {σ : DS C} {r : DeclH}, RL σ r → RecLiveOf LiveH σ r
-  rl_kind : ∀ σ g σ' g' r, RL σ r → Grows σ g σ' g' → RL σ' r
-  basis_stable : ∀ σ g σ' g' r, RL σ r → Grows σ g σ' g' →
+  /-- the state's cursor is a node, and the arena is laid out up to it -/
+  CurOK : DS C → G → Prop
+  cur_lt : ∀ {σ : DS C} {g : G}, CurOK σ g → σ.cur < 2 ^ 32
+  cur_grows : ∀ {σ σ' : DS C} {g g' : G}, CurOK σ g → Grows σ g σ' g' → σ'.cur = σ.cur → CurOK σ' g'
+  RL : DS C → G → DeclH → Prop
+  rl_dec : ∀ {σ : DS C} {g : G} {r : DeclH}, RL σ g r → ((C.store σ.core).decD r).isSome
+  rl_rec : ∀ {σ : DS C} {g : G} {r : DeclH}, RL σ g r → RecLiveOf LiveH σ r
+  rl_kind : ∀ σ g σ' g' r, RL σ g r → Grows σ g σ' g' → RL σ' g' r
+  basis_stable : ∀ σ g σ' g' r, RL σ g r → Grows σ g σ' g' →
     (thePartsRF2 C K indArm front).kind r σ = .ok ((), σ') →
     (thePartsRF2 C K indArm front).basisOk σ' r = some true → (thePartsRF2 C K indArm front).basisOk σ r = some true
   Inv : DS C → G → Prop
@@ -81,6 +87,14 @@ structure ArmsIR [XHost] where
     ((C.store σ.core).decD r).isSome → ((C.store σ'.core).decD r).isSome
   ns_grows : ∀ {σ σ' : DS C} {g g' : G} {hs : List Handle}, Grows σ g σ' g' →
     ((C.store σ.core).decNs hs).isSome → ((C.store σ'.core).decNs hs).isSome
+  /-- the level names of a term do not change as the state grows: a yes stays a yes -/
+  lp_grows : ∀ {σ σ' : DS C} {g g' : G} {lps : List Handle} {h : Handle}, Inv σ g → Inv σ' g' → Grows σ g σ' g' → ((C.store σ.core).decNs lps).isSome →
+    ((C.store σ.core).decodeE h).isSome → K.allLPDefinedH (C.store σ.core) lps h = some true → K.allLPDefinedH (C.store σ'.core) lps h = some true
+  /-- what the names bit says of a live record stays as the state grows -/
+  own_grows : ∀ σ g σ' g' r, RL σ g r → ConLecheX86.F2.Prove.F1.Masks.OwnRec (C.store σ.core) r → Grows σ g σ' g' → ConLecheX86.F2.Prove.F1.Masks.OwnRec (C.store σ'.core) r
+  own_lp : ∀ {σ : DS C} {g : G} {r : DeclH} {cv : CValH} {v : Handle}, Inv σ g → RL σ g r → ConLecheX86.F2.Prove.F1.Masks.OwnRec (C.store σ.core) r →
+    ((∃ h, r = .defnDecl cv v h) ∨ r = .thmDecl cv v ∨ r = .opaqueDecl cv v) →
+    K.allLPDefinedH (C.store σ.core) cv.lps cv.type = some true ∧ K.allLPDefinedH (C.store σ.core) cv.lps v = some true
 
 variable [XHost] (A : ArmsIR)
 
@@ -112,7 +126,6 @@ def RecLiveR (σ : DS A.C) : DeclH → Prop
   | .quotDecl _ cv => CVLiveR A σ cv
   | .indDecl .. => True
 
-/-- R copy of `recLive_iff` (the marking resolve step). -/
 theorem recLive_iffR {σ : DS A.C} : ∀ {r : DeclH}, RecLiveR A σ r ↔ RecLiveOf A.LiveH σ r
   | .defnDecl .. => Iff.rfl
   | .thmDecl .. => Iff.rfl
@@ -121,8 +134,7 @@ theorem recLive_iffR {σ : DS A.C} : ∀ {r : DeclH}, RecLiveR A σ r ↔ RecLiv
   | .quotDecl .. => Iff.rfl
   | .indDecl .. => Iff.rfl
 
-/-- R copy of `rl_live` (the marking resolve step). -/
-theorem rl_liveR {σ : DS A.C} {r : DeclH} (h : A.RL σ r) : RecLiveR A σ r := (recLive_iffR A).2 (A.rl_rec h)
+theorem rl_liveR {σ : DS A.C} {g : A.G} {r : DeclH} (h : A.RL σ g r) : RecLiveR A σ r := (recLive_iffR A).2 (A.rl_rec h)
 
 /-- R copy of `LiveN.grows` (the marking resolve step). -/
 theorem LiveNR.grows {σ σ' : DS A.C} {g g' : A.G} {h : Handle} (hg : A.Grows σ g σ' g') (hh : LiveNR A σ h) :
@@ -155,7 +167,14 @@ def ArmsIR.toIface : ConLecheX86.Prove.F9.Decl.Iface where
   basis_stable := A.basis_stable
   Live := A.RL
   live_kind := A.rl_kind
+  Own σ r := ConLecheX86.F2.Prove.F1.Masks.OwnRec (A.C.store σ.core) r
+  own_grows := A.own_grows
   Grows := A.Grows
+  cur σ := σ.cur
+  CurOK := A.CurOK
+  cur_lt _ _ h := A.cur_lt h
+  cur_grows _ _ _ _ h hg he := A.cur_grows h hg he
+  cur_gate _ _ _ h := pinC_cur h
   LoOK := A.LoOK
   lo_grows := A.lo_grows
   Inv := A.Inv
@@ -186,7 +205,7 @@ def amCR {α β : Type} (sig : ASigR A α β) (m : AArgsR A α → Except Exit (
   post x t s := ∃∗ v : β, ∃∗ p : DS A.C × A.G, ⌜m x = .ok (v, p.1) ∧ sig.res v p.1 s ∧ A.Grows x.σ x.g p.1 p.2⌝ ∗
     (ACellsR A x.S x.B x.d p.1 p.2 ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat))
   ends _ t a s := GiveUpAt t a s
-  acc x t := (A.Acc x.S x.B ∧ DeclAcc x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec
+  acc x t := (A.Acc x.S x.B ∧ DeclRd x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec
 
 /-- R copy of `resHL` (the marking resolve step). -/
 def resHLR (v : Handle) (σ' : DS A.C) (s : MachineData) : Prop :=
@@ -202,13 +221,11 @@ abbrev stOR (σ : DS A.C) : Store := A.C.store σ.core
 /-- R copy of `fvx` (the marking resolve step). -/
 abbrev fvxR {α : Type} (x : AArgsR A α) : EnvV := A.fv x.σ x.g
 
-/-- R copy of `regsNLT` (the marking resolve step). -/
 def regsNLTR (x : AArgsR A CvL) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec.toNat = x.a.cv.name ∧ t.regs.rsi.toBitVec = x.a.L ∧
     t.regs.rdx.toBitVec.toNat = x.a.cv.type ∧ A.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ CVLiveR A x.σ x.a.cv ∧
     ((A.C.store x.σ.core).decNs x.a.cv.lps).isSome
 
-/-- R copy of `regsQNLT` (the marking resolve step). -/
 def regsQNLTR (x : AArgsR A (QuotKind × CvL)) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec.toNat = quotCode x.a.1 ∧ t.regs.rsi.toBitVec.toNat = x.a.2.cv.name ∧
     t.regs.rdx.toBitVec = x.a.2.L ∧ t.regs.rcx.toBitVec.toNat = x.a.2.cv.type ∧
@@ -219,7 +236,6 @@ def regsQNLTR (x : AArgsR A (QuotKind × CvL)) (t : MachineData) : Prop :=
 def regsHNR (x : AArgsR A Handle) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec.toNat = x.a ∧ LiveNR A x.σ x.a
 
-/-- R copy of `regsHE` (the marking resolve step). -/
 def regsHER (x : AArgsR A Handle) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec.toNat = x.a ∧ LiveER A x.σ x.a
 
@@ -255,7 +271,6 @@ def lpsNodupCR : Contract (AArgsR A CvL) :=
       res := resZ, need := calleeNeed }
     (fun x => .ok (A.K.nodupH x.a.cv.lps, x.σ))
 
-/-- R copy of `hlbC` (the marking resolve step). -/
 def hlbCR : Contract (AArgsR A Handle) :=
   amCR A
     { regs := fun x t => t.regs.rdi.toBitVec = 0#64 ∧ t.regs.rsi.toBitVec = 4294967295#64 ∧
@@ -263,7 +278,6 @@ def hlbCR : Contract (AArgsR A Handle) :=
       res := resZ, need := calleeNeed }
     (fun x => .ok (A.hlb (stOR A x.σ) x.a, x.σ))
 
-/-- R copy of `allLPC` (the marking resolve step). -/
 def allLPCR : Contract (AArgsR A LpsE) :=
   amCR A
     { regs := fun x t => t.regs.rdi.toBitVec = x.a.L ∧
@@ -271,7 +285,6 @@ def allLPCR : Contract (AArgsR A LpsE) :=
       res := resZ, need := calleeNeed }
     (fun x => pureChk (A.K.allLPDefinedH (stOR A x.σ) x.a.lps x.a.e) x.σ)
 
-/-- R copy of `resolveC` (the marking resolve step). -/
 def resolveCR : Contract (AArgsR A Handle) :=
   amCR A { regs := regsHER A, res := resU, need := calleeNeed }
     (fun x => liftC A.C (resolveAtR A.C A.K (fvxR A x) x.a) x.σ)
@@ -336,7 +349,6 @@ def natOpCR : Contract (AArgsR A RecK) :=
       | some ci => liftC A.C (A.K.natOpArmH (fvxR A x).wk (fvxR A x) ci) x.σ
       | none => .error .exhausted)
 
-/-- R copy of `divModC` (the marking resolve step). -/
 def divModCR : Contract (AArgsR A RecK) :=
   amCR A
     { regs := fun x t => regsKR A x t ∧
@@ -356,11 +368,9 @@ def reducePinCR : Contract (AArgsR A RecK) :=
       | .opaqueDecl cv v => liftC A.C (A.K.reducePinH (fvxR A x).wk (fvxR A x) (.axiomInfo cv) v) x.σ
       | _ => .error .exhausted)
 
-/-- R copy of `InstallFresh` (the marking resolve step). -/
 def InstallFreshR (x : AArgsR A RecK) : Prop :=
   ∀ c : CInfoH, installCI x.a.r = some c → x.σ.env.declared (A.C.store x.σ.core) c.cv.name = false
 
-/-- R copy of `installC` (the marking resolve step). -/
 def installCR (tag : Nat) : Contract (AArgsR A RecK) :=
   amCR A { regs := fun x t => regsDR A x t ∧ declTag x.a.r = tag ∧ InstallFreshR A x ∧
             ((A.C.store x.σ.core).decD x.a.r).isSome
@@ -383,22 +393,18 @@ def installQuotCR : Contract (AArgsR A QRec) :=
       | none => .error .exhausted
       | some (c, st1) => installBasisH A.C c { x.σ with core := A.C.withStore x.σ.core st1 })
 
-/-- R copy of `stdAxC` (the marking resolve step). -/
 def stdAxCR : Contract (AArgsR A CvL) :=
   amCR A { regs := regsNLTR A, res := resZ, need := calleeNeed }
     (fun x => pureChk (A.K.stdAxiomOkH (stOR A x.σ) (fvxR A x).wk (fvxR A x) x.a.cv) x.σ)
 
-/-- R copy of `trustC` (the marking resolve step). -/
 def trustCR : Contract (AArgsR A CvL) :=
   amCR A { regs := regsNLTR A, res := resZ, need := calleeNeed }
     (fun x => pureChk (A.K.trustCompilerOkH (stOR A x.σ) (fvxR A x).wk (fvxR A x) x.a.cv) x.σ)
 
-/-- R copy of `ofRedC` (the marking resolve step). -/
 def ofRedCR : Contract (AArgsR A CvL) :=
   amCR A { regs := regsNLTR A, res := resZ, need := calleeNeed }
     (fun x => pureChk (A.K.ofReduceAxOkH (stOR A x.σ) (fvxR A x).wk (fvxR A x) x.a.cv) x.σ)
 
-/-- R copy of `quotPinC` (the marking resolve step). -/
 def quotPinCR : Contract (AArgsR A (QuotKind × CvL)) :=
   amCR A { regs := regsQNLTR A, res := resZ, need := calleeNeed }
     (fun x => pureChk (A.K.quotPinHitH (stOR A x.σ) x.a.1 x.a.2.cv) x.σ)
@@ -408,7 +414,6 @@ def quotPredsCR : Contract (AArgsR A QuotKind) :=
   amCR A { regs := fun x t => t.regs.rdi.toBitVec.toNat = quotCode x.a, res := resZ, need := calleeNeed }
     (fun x => pureChk (A.K.quotPredsOkH (stOR A x.σ) (fvxR A x).wk (fvxR A x) x.a) x.σ)
 
-/-- R copy of `quotFormC` (the marking resolve step). -/
 def quotFormCR : Contract (AArgsR A (QuotKind × CvL)) :=
   amCR A { regs := regsQNLTR A, res := resZ, need := calleeNeed }
     (fun x => pureChk (A.K.quotFormOkH (stOR A x.σ) (fvxR A x).wk (fvxR A x) x.a.1 x.a.2.cv) x.σ)
@@ -427,23 +432,12 @@ def ccvCR : Contract (AArgsR A CcvArgs) :=
       res := resU, need := ccvNeed }
     (fun x => liftC A.C (checkConstantValAtR A.C A.K (fvxR A x) x.a.cv x.a.aO x.a.aR x.a.aS) x.σ)
 
-/-- R copy of `vcC` (the marking resolve step). -/
-def vcCR : Contract (AArgsR A VcArgs) :=
-  amCR A
-    { regs := fun x t => t.regs.rdi.toBitVec = x.a.L ∧
-        t.regs.rsi.toBitVec.toNat = x.a.cv.type ∧ t.regs.rdx.toBitVec.toNat = x.a.v ∧
-        A.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ LiveER A x.σ x.a.cv.type ∧ LiveER A x.σ x.a.v
-      res := resU, need := vcNeed }
-    (fun x => valueMR A.C A.K x.a.cv x.a.v x.σ)
-
-/-- R copy of `pcC` (the marking resolve step). -/
 def pcCR : Contract (AArgsR A CValH) :=
   amCR A
     { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.type ∧ LiveER A x.σ x.a.type
       res := resU, need := pcNeed }
     (fun x => propMF2 A.C x.a x.σ)
 
-/-- R copy of `qaC` (the marking resolve step). -/
 def qaCR : Contract (AArgsR A QRec) :=
   amCR A
     { regs := fun x t => t.regs.rdi.toBitVec.toNat = quotCode x.a.q ∧

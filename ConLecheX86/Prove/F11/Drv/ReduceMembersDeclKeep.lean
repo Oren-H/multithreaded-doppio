@@ -44,11 +44,4 @@ theorem dk_reduceMembers (hT : KeepsFlags T) (mode : ConLeche.CheckMode) (fe : E
   | nil => unfold reduceMembers; dkA
   | cons m rest ih => unfold reduceMembers flushCaches; dkA
 
-/-- **The row's clause in the shape a caller reads it**: an accepting run of `reduceMembers` leaves the
-declaration words as it found them, so a caller holding `Fresh` before the call has it after. -/
-theorem reduce_members_decl (hT : KeepsFlags T) {mode : ConLeche.CheckMode} {fe : EnvV} {nP : Nat}
-    {ms : List MemberShape} {σ σ' : RState} {v : List MemberShape}
-    (h : @reduceMembers RState T.I mode fe nP ms σ = .ok (v, σ')) : DeclFlags σ.store σ'.store :=
-  dk_reduceMembers T hT mode fe nP ms σ v σ' h
-
 end ConLecheX86.Prove.F11.Drv.DeclKeepRM

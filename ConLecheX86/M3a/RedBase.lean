@@ -47,7 +47,6 @@ namespace Red
 /-- Intern a level-list node. -/
 @[inline] def mkLs (us : List Handle) : RM Handle := runW (·.internLs us)
 
-/-- Intern a con-leche name, part by part (L-HC: the existing node if there is one). -/
 def internName (st : Store) : Name → Option (Handle × Store)
   | .anonymous => st.mkNAnon
   | .str p s => do

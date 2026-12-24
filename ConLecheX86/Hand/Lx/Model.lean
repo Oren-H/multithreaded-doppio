@@ -55,7 +55,35 @@ def internX (s : ILPX) (v : NodeE) : Option (Handle × ILPX) :=
   | some (h, st') => some (h, { s with st := st' })
   | none => none
 
-/-- The `const` arm's level list: past the list's cutoff, the probe; on a miss the remap, the list made, the
+/-- A level that is a name alone, or has none. -/
+def plainB (st : Store) (u : Handle) : Bool := !st.hasLP u || (match st.viewL? u with | some (.param _) => true | _ => false)
+
+/-- One level of the list: a level without a name, and a name alone, as `lvl_subst`'s model has them, nothing asked; else the probe; on a miss `lvl_subst`, the entry written. -/
+def lvX (sl : Handle → Nat) (k : LxKey) (ks us : List Handle) (u : Handle) (s : ILPX) : Option (Handle × ILPX) :=
+  if plainB s.st u then
+    match substLWF2 s.st ks us u with
+    | none => none
+    | some (r, st1) => some (r, { s with st := st1 })
+  else
+    match lxHit sl k s.lx u with
+    | some r => some (r, s)
+    | none =>
+      match substLWF2 s.st ks us u with
+      | none => none
+      | some (r, st1) => some (r, { st := st1, lx := lxPut sl k s.lx u r })
+
+/-- The list's levels in order. -/
+def lvsX (sl : Handle → Nat) (k : LxKey) (ks us : List Handle) : List Handle → ILPX → Option (List Handle × ILPX)
+  | [], s => some ([], s)
+  | u :: hs, s =>
+    match lvX sl k ks us u s with
+    | none => none
+    | some (r, s1) =>
+      match lvsX sl k ks us hs s1 with
+      | none => none
+      | some (rs, s2) => some (r :: rs, s2)
+
+/-- The `const` arm's level list: past the list's cutoff, the probe; on a miss the remap (`lvsX`), the list made, the
 entry written. -/
 def lsNodeX (sl : Handle → Nat) (k : LxKey) (ks us : List Handle) (vs : Handle) (s : ILPX) :
     Option (Handle × ILPX) :=
@@ -66,12 +94,12 @@ def lsNodeX (sl : Handle → Nat) (k : LxKey) (ks us : List Handle) (vs : Handle
     match s.st.viewLs? vs with
     | none => none
     | some hs =>
-      match substLsWF2 ks us s.st hs with
+      match lvsX sl k ks us hs s with
       | none => none
-      | some (hs', st1) =>
-        match st1.internLsC2 hs' with
+      | some (hs', s1) =>
+        match s1.st.internLsC2 hs' with
         | none => none
-        | some (g, st2) => some (g, { st := st2, lx := lxPut sl k s.lx vs g })
+        | some (g, st2) => some (g, { st := st2, lx := lxPut sl k s1.lx vs g })
 
 mutual
 
@@ -105,7 +133,7 @@ def gxGo (sl : Handle → Nat) (k : LxKey) (ks us : List Handle) (h : Handle) (s
       gxOut sl k h <|
         match gxEnter sl k ks us ty s with
         | none => none
-        | some (ty', s1) => internX s1 (.fvar idx ty')
+        | some (ty', s1) => if idx < 2 ^ 29 then internX s1 (.fvar idx ty') else none
     else none
   | some (.app f a) =>
     if hf : f < h then if ha : a < h then

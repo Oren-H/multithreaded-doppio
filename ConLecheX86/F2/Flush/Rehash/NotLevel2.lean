@@ -127,6 +127,11 @@ theorem key3_of_26 {v : Node} (h : tagOf v = 26) : genKey3 v = true := by
   | s y => simp only [tagOf] at h; omega
   | bs y => simp only [tagOf] at h; omega
 
+/-- The tags above a level's. -/
+theorem tag_above {v : Node} (h : 20 < tagOf v) :
+    tagOf v = 21 ∨ tagOf v = 28 ∨ tagOf v = 26 ∨ tagOf v = 24 ∨ tagOf v = 25 := by
+  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_|_) <;> simp_all [tagOf]
+
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
@@ -134,7 +139,7 @@ theorem r_notlevel {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (
     (t : MachineData) (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.notlevel img g h v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hlt, ⟨hnra, hnrc⟩⟩ := hpre
+  obtain ⟨hregs, hinv, hv, hlt, ⟨hnra, hnrc⟩, h20⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -216,9 +221,15 @@ theorem r_notlevel {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (
     · exact hm
     · exact room_lt (by omega)
   ·
-    xend
-    refine cr_exh2 hm ?_ h14 h15 hdf hkept
-    simp only [cutCells2, StoreCells2, ← SepProp.sepConj_assoc]
-    exact cr_any
+    exfalso
+    have hne : ∀ n : Nat, n < 2 ^ 32 → (BitVec.setWidth 32 s.regs.rcx.toBitVec == BitVec.ofNat 32 n) = false →
+        tagOf v ≠ n := fun n hn hq he => ne_of_beq_false hq
+      (BitVec.eq_of_toNat_eq (by rw [htag, he, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn]))
+    rcases tag_above h20 with h | h | h | h | h
+    · exact hne 21 (by decide) (by assumption) h
+    · exact hne 28 (by decide) (by assumption) h
+    · exact hne 26 (by decide) (by assumption) h
+    · exact hne 24 (by decide) (by assumption) h
+    · exact hne 25 (by decide) (by assumption) h
 
 end ConLecheX86.F2.Flush.Rehash

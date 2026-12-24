@@ -55,7 +55,6 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.G4T.FieldsAgreeERun
 import ConLecheX86.Prove.F11.G4T.FieldsAgreeRStrip
 
 open Kraken.X64
@@ -137,7 +136,7 @@ theorem fr_stripE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAg
     exact ⟨⟨hwfI2, by rw [T.store_eq]; exact hrep.1.arena⟩, by rw [hrsi]; exact hftyI, hroom⟩
   case hacc =>
     simp only [ConLecheX86.F2.Prove.F11.G0.stripPisC, ConLecheX86.F2.Prove.F11.G0.stripListC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨by rw [h15, hfix.B]; exact RdOK.of_wr hka.1.2.1, by rw [h14, hfix.S]; exact hfix.racc.mono hrt hroom.le2⟩
+    exact ⟨by rw [h15, hfix.B]; exact hka.1.2.1, by rw [h14, hfix.S]; exact hfix.racc.mono hrt hroom.le2⟩
   case hstk => exact hst8
   case hend =>
     intro ra' a' s' hg' hm'

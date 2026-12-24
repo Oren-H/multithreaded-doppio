@@ -1,7 +1,10 @@
 import ConLecheX86.Compose.Bridge.B22
 import ConLecheX86.Prove.F11.StreamClosedK
 import ConLecheX86.F2.Prove.F11.KCallees
-import ConLecheX86.Prove.F5.SpineC
+import ConLecheX86.Prove.Store.Acc
+import ConLecheX86.M3a.RedBase
+import X86WP.Heap.Store
+import X86WP.Mech.Contract
 import ConLecheX86.Prove.F11.DreadRead
 import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
@@ -81,7 +84,7 @@ def kRestU (V : ConLecheX86.F2.Prove.F7.KView) (S B : BitVec 64) (x : ConLecheX8
 /-- The knot's geometry from an image to itself. -/
 theorem kgeom_reflU (V : ConLecheX86.F2.Prove.F7.KView) (x : ConLecheX86.F2.Prove.F7.KImg V) :
     ConLecheX86.F2.Prove.F7.KGeom V x x :=
-  ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
+  ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩
 
 /-- The knot's pre is the arena units beside the frame. -/
 theorem pre_split {V : ConLecheX86.F2.Prove.F7.KView} {S B r15 : BitVec 64} (h15 : r15 = B)
@@ -127,7 +130,7 @@ theorem spineLenK_of_spineLenC {T : ConLecheX86.F2.Prove.F11.TierI} {nd d : Nat}
     exact ⟨hrep.1, hlive, hrdi⟩
   ·
     show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-    rw [h15]; exact RdOK.of_wr hka.1.2.1
+    rw [h15]; exact hka.1.2.1
   ·
     intro s hr
     obtain ⟨k, hh, hk, hhd, hrax, hrdx, hlh⟩ := hr

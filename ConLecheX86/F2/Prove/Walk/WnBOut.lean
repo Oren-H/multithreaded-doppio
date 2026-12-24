@@ -1,0 +1,102 @@
+import ConLecheX86.F2.Prove.Walk.WnGOut
+import ConLecheX86.F2.Prove.Walk.WnBBase
+import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
+
+open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
+open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
+open_if_ns ConLecheX86.F2.Prove.Store
+open ConLecheX86.Prove.Walk
+open_if_ns ConLecheX86.F2.Prove.Walk
+
+namespace ConLecheX86.F2.Prove.Walk.GoN.B
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NInvQ Bnd FitsQ OldOK NumCells numW keyN slotN nPut nKey nRes wnWords wnSlots oWn)
+open ConLecheX86.F2.Prove.Walk.GoM (fold3 frame3 frame5 frame5_frame3)
+open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk.GoM
+
+variable [XHost]
+
+set_option maxHeartbeats 8000000 in
+/-- **The region `out` of `inst_rev_go_b`**: the three pops, the place written (the key, the result), the return. -/
+theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_inst_rev_go_b k) {V : Tables2} {dm dd : Nat}
+    (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
+    (hargs : (goMC V dm true dd).args x t.noMem) (hacc : (goMC V dm true dd).acc x t.noMem) (hstk : StackOK dd t)
+    (hdd : dd < 2 ^ 64)
+    (hcr : ClassRoom dm dd t.regs.rsp.toBitVec.toNat x.img.us t.regs.rdi.toBitVec.toNat) (hfr : 48 + dm ≤ dd ∧ 48 + dm ≤ t.regs.rsp.toBitVec.toNat) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (c : St V) (r : Nat) :
+    (cuts V dd x R ra t).Region (Post V dm dd x R ra t) (.out c r) := by
+  xenter hk
+  obtain ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hg, hax, hrun, hc⟩ := hpre
+  obtain ⟨hsa, -, -, -, hwT⟩ := id hacc
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hlim, hrsp, -, -⟩ := id hargs
+  simp only at hsa hwT hrsp
+  have hdd48 : 48 + dm ≤ dd := by have := hfr.1; omega
+  have hr32 : r < 2 ^ 32 := run_lt32 (t := t.noMem) hc hargs hrun
+  replace hwT : WrOK (s.regs.r14.toBitVec + oWn) (8 * wnWords) := by rw [h14]; exact hwT
+  have hrd : RdOK s.regs.rsp.toBitVec 32 := by
+    have := StackOK.rd hstk hdd (j := 24) (n := 32) (by omega) (by omega)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by rw [hsp]] at this
+  have e24 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec := hsp.symm
+  have e16 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
+  have e8 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; bv_omega
+  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; bv_omega
+  have hsl := ConLecheX86.F2.Prove.Walk.Wn.slotN_lt (keyOf x t)
+  have hwn : c.ws.nst.wn.length = wnWords := hc.memo.1.len
+  have hres : (BitVec.setWidth 32 s.regs.rax.toBitVec).toNat = r := by
+    rw [BitVec.toNat_setWidth, hax]; exact Nat.mod_eq_of_lt hr32
+  have hpw := put_wn (t := t) hc (BitVec.setWidth 32 s.regs.rax.toBitVec)
+  simp only [frame3, cellsAt, WalkCellsM, WalkCells]
+  rw [e24, e16, e8, e0, ← h14, ← h15]
+  xstep 4
+  refine ConLecheX86.F2.Prove.Walk.Wn.wpS_nput (c := c.ws.nst) (j := slotN (keyOf x t)) (F := ?F) (S := s.regs.r14.toBitVec) rfl hwn hsl ?hcx hwT ?hF ?_
+  case hcx => rfl
+  case hF => simp only [OldPart]; xent
+  xrun hk
+  xend
+  refine go_ret (v := ra.toBitVec) hdd (St.put x t c (BitVec.setWidth 32 s.regs.rax.toBitVec)) ?_ hdf
+    ⟨rfl, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_ ?_
+  · show s.regs.rsp.toBitVec + 32#64 = _
+    rw [e0]; bv_omega
+  · show Run x t s.regs.rax.toBitVec.toNat c.st
+    rw [hax]; exact hrun
+  · exact StOK.put (t := t.noMem) hc hargs hrun hres
+  · rw [← e0, ← e16, ← e8, ← e24, h14, h15] at hm
+    refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left
+      (fold3 (r0 := t.regs.rsp.toBitVec) (a := keyOf x t) (b := slotAddr x t) (c := t.regs.rbx.toBitVec) (by omega) hdd))) ?_
+    simp only [cellsAt, WalkCellsM, WalkCells, OldPart, hpw]
+    simp only [St.put, MemN.put]
+    xsep hm
+
+/-! ## The region `out3` -/
+
+set_option maxHeartbeats 8000000 in
+/-- **The region `out3` of `inst_rev_go_b`**: `r12` and `rbp` popped (the caller's values), then the jump to `out`
+with the same stage and result. -/
+theorem r_out3 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_inst_rev_go_b k) {V : Tables2}
+    {dm dd : Nat} (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
+    (hargs : (goMC V dm true dd).args x t.noMem) (hacc : (goMC V dm true dd).acc x t.noMem) (hstk : StackOK dd t)
+    (hdd : dd < 2 ^ 64)
+    (hcr : ClassRoom dm dd t.regs.rsp.toBitVec.toNat x.img.us t.regs.rdi.toBitVec.toNat) (hfr : 48 + dm ≤ dd ∧ 48 + dm ≤ t.regs.rsp.toBitVec.toNat) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (c : St V) (r : Nat) :
+    (cuts V dd x R ra t).Region (Post V dm dd x R ra t) (.out3 c r) := by
+  xenter hk
+  obtain ⟨⟨hsp, h13, h14, h15, hdf, hkept⟩, hg, hax, hrun, hc⟩ := hpre
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hlim, hrsp, -⟩ := id hargs
+  simp only at hrsp
+  have hdd48 : 48 + dm ≤ dd := by have := hfr.1; omega
+  have hrd : RdOK s.regs.rsp.toBitVec 48 := by
+    have := StackOK.rd hstk hdd (j := 40) (n := 48) (by omega) (by omega)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec by rw [hsp]] at this
+  have e40 : t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec := hsp.symm
+  have e32 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
+  simp only [frame5, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+  rw [e40, e32]
+  xrun hk
+  xcut (.out c r)
+  · exact ⟨⟨by rw [hsp]; bv_omega, rfl, rfl, h13, h14, h15, hdf, hkept⟩, hg, hax, hrun, hc⟩
+  · refine Satisfies.mono (sepConj_mono_left (frame5_frame3 (bp := t.regs.rbp.toBitVec) (r12 := t.regs.r12.toBitVec)
+      (by omega) hdd)) ?_
+    simp only [frame5, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells] at hm ⊢
+    rw [e40, e32]
+    xsep hm
+
+end ConLecheX86.F2.Prove.Walk.GoN.B

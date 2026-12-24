@@ -128,7 +128,7 @@ theorem home_hit {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {i : 
     have e := congrArg BitVec.toNat hk1
     simp at e
     omega
-  exact mkApp2_hit hok.wf (HotOKx.hit_app2 hok.wf hok.arena hok.tapp hi hs hf ha hk1 hk2)
+  exact mkApp2_hit hok.wf (HotOKs.hit_app2 hok.wf hok.arena hok.tapp hi hs hf ha hk1 hk2)
 
 /-! ## The walk memo along a store extension -/
 

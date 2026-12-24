@@ -4,7 +4,6 @@ import ConLecheX86.F2.Prove.F9.PinsC.Bridge
 import ConLecheX86.Prove.F9.ArmsBase
 import ConLecheX86.F2.Prove.F9.ArmsRead
 import ConLecheX86.Prove.Store.MkApp
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
@@ -16,10 +15,11 @@ import ConLecheX86.F2.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -33,7 +33,7 @@ open ConLecheX86.Prove.F9.Pin
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt LpsAt CVAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt LpsAt CVAt)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.ReducePin
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC ConLecheX86.Prove.F9.PinsC.ReducePin
@@ -171,9 +171,6 @@ reduce_pin__id:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14
-
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text2 : code = ConLecheX86.Text.F2.fn.reduce_pin := by rfl
 
 /-! ## Lemmas of the proof -/
 

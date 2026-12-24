@@ -2,7 +2,6 @@ import ConLecheX86.Prove.F7.KWalk
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.Prove.F7.IotaBModel
 import ConLecheX86.Prove.F7.Whnf
-import ConLecheX86Text.G7b1
 
 open Kraken.X64
 

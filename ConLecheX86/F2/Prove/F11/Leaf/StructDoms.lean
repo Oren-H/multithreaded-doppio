@@ -10,7 +10,6 @@ import ConLecheX86.F2.Roots.ViewE2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.F5.HasLooseBVarLemmas2
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
@@ -20,7 +19,7 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC inferC defeqC
+open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11
 
 namespace ConLecheX86.F2.Prove.F11.Leaf.StructDoms
@@ -317,7 +316,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {nd : Nat} (y : KArgs T.V DomsA)
   simp only [RegA, FrameS]
   obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := harea.guard (by omega)
   rw [hb] at hsr hsw
-  have hBw : WrOK s.regs.r15.toBitVec (4 * xj.img.us.length) := hB ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * xj.img.us.length) := hB ▸ hacc.1.2.1
   have hFr : RdOK s.regs.rbp.toBitVec (4 * (u32s y.a.fvs).length) := by rw [hbp, List.length_map]; exact hxF
   have hGr : RdOK s.regs.r12.toBitVec (4 * (u32s y.a.gs).length) := by rw [h12, List.length_map]; exact hxG
   have htl := t.regs.rsp.toBitVec.isLt
@@ -373,7 +372,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {nd : Nat} (y : KArgs T.V DomsA)
         · exact cut_of_regA T hb hB hbp h12 hm
         · omega
     ·
-      xrun hk
+      xstep 7
       all_goals try (exfalso; have hz : s.regs.r13.toBitVec = 0#64 := by assumption
                      rw [hz] at h13; simp at h13)
       ·
@@ -405,7 +404,7 @@ theorem r_a {k : Nat} (hk : XInfixAt code k) {nd : Nat} (y : KArgs T.V DomsA) (R
   simp only [RegA, FrameS]
   obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := harea.guard (by omega)
   rw [hb] at hsr hsw
-  have hBw : WrOK s.regs.r15.toBitVec (4 * xj.img.us.length) := hB ▸ hacc.1.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * xj.img.us.length) := hB ▸ hacc.1.2.1
   have hFr : RdOK s.regs.rbp.toBitVec (4 * (u32s y.a.fvs).length) := by rw [hbp, List.length_map]; exact hxF
   have hGr : RdOK s.regs.r12.toBitVec (4 * (u32s y.a.gs).length) := by rw [h12, List.length_map]; exact hxG
   have htl := t.regs.rsp.toBitVec.isLt
@@ -436,7 +435,7 @@ theorem r_a {k : Nat} (hk : XInfixAt code k) {nd : Nat} (y : KArgs T.V DomsA) (R
       · exact cut_of_regA T hb hB hbp h12 hm
       · omega
   ·
-    xrun hk
+    xstep 4
     ·
       rename_i hne
       xcut (.b j σj xj φj)
@@ -580,15 +579,6 @@ theorem structDoms_meets_code {k : Nat} (hk : XInfixAt code k) {nd : Nat} (hnd :
   obtain ⟨hargs, he⟩ := hargs
   rw [← structDomsGe_outcome_false T he R ra t]
   exact structDomsGe_meets_code T hk hnd hdefeq y R ra t hcall hargs hacc hstk
-
-/-- **`ib_check_struct_doms` meets its contract `structDomsG T nd`**, on every host that holds the text, at every placement `k`,
-for every need `nd ≥ 48`, when `defeq` meets its knot contract at `T.V`, rank `knotFuel`. The statement of
-`Stated.ib_check_struct_doms_meets`. -/
-theorem ib_check_struct_doms_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_check_struct_doms k)
-    (nd : Nat) (hnd : 48 ≤ nd)
-    (hdq : (defeqC T.V T.K knotFuel).Meets 0 (Kraken.Labels.label! "defeq")) :
-    (structDomsG T nd).Meets 0 (Kraken.Labels.label! "ib_check_struct_doms") :=
-  structDoms_meets_code T (ConLecheX86.F2.Prove.F11.Leaf.StructDomsCode.code_eq_text ▸ hk) hnd hdq
 
 end Proof
 

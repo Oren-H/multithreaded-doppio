@@ -28,6 +28,27 @@ theorem frontH_env_empty {C : CoreI} {rd : Parse.LineReader} {room : Parse.Room}
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Except.ok.inj h)
   rfl
 
+/-- **The front's core state is an entry state**: `init` at the input's size and the front's store. -/
+theorem frontH_core {C : CoreI} {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
+    {prep : Store → Array DeclH → Array DeclH → Except Exit (Array DeclH)} {init : Nat → Store → C.CS}
+    {b pb : ByteArray} {σ : DS C} {ds : List DeclH}
+    (h : frontHF2 C rd room cap preB prep init b pb = .ok (σ, ds)) : ∃ n st, σ.core = init n st := by
+  unfold frontHF2 at h
+  split at h
+  · exact nomatch h
+  next o st1 hb =>
+  split at h
+  · exact nomatch h
+  next st2 pre hp1 =>
+  split at h
+  · exact nomatch h
+  next st3 ds3 hp2 =>
+  split at h
+  · exact nomatch h
+  next ds' hpr =>
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Except.ok.inj h)
+  exact ⟨_, _, rfl⟩
+
 /-- **No constant at the front**: the form a `TiledW` field over `σ.env.consts` is discharged with. -/
 theorem frontH_no_const {C : CoreI} {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
     {prep : Store → Array DeclH → Array DeclH → Except Exit (Array DeclH)} {init : Nat → Store → C.CS}

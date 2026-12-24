@@ -7,8 +7,8 @@ public import AsmRead
 namespace ConLecheX86.Text
 
 asm_text_open Checker3C16 from "../text/Checker3C16/MANIFEST"
-  sha256 "0f82ed8577f35bc3be65214c74f6d712d0595d612d02ae08e150d18f269018bd"
+  sha256 "fedbf8bb2c428b7a5e5409082564848bb3dfd94c018f6ae2752a373d364a743a"
   allowed "../tools/asmread/allowed-instructions.tsv"
-  outside ["cl_exhausted", "pg_line", "ps_lines", "ps_str"]
+  outside ["cl_exhausted", "ps_str"]
 
 end ConLecheX86.Text

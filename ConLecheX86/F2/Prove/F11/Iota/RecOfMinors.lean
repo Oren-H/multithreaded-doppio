@@ -247,15 +247,6 @@ end Minors
 
 /-! ## The `exprDropVars` over the major premise's parameters: the one step that writes -/
 
-@[instance_reducible] private def noLaw [I : IndCtx RState]
-    (hset : ∀ (s : RState) (st : Store), IndCtx.store (IndCtx.setStore s st) = st)
-    (hbump : ∀ (s : RState), IndCtx.store (IndCtx.bumpGen s) = IndCtx.store s) :
-    ConLecheX86.Link.Ind.IndLaw RState where
-  KOK := fun _ _ _ _ => False
-  spec := by
-    constructor <;> intros <;>
-      first | trivial | exact hset _ _ | exact hbump _ | exact False.elim (by assumption)
-
 theorem dropVarsList_ext [I : IndCtx RState]
     (hset : ∀ (s : RState) (st : Store), IndCtx.store (IndCtx.setStore s st) = st)
     (hbump : ∀ (s : RState), IndCtx.store (IndCtx.bumpGen s) = IndCtx.store s)
@@ -269,17 +260,15 @@ theorem dropVarsList_ext [I : IndCtx RState]
     cases hr
     exact ⟨Store.Ext.refl _, hwf⟩
   | a :: as, s, s', ps, hwf, hl, hr => by
-    haveI := noLaw hset hbump
     simp only [List.mapM_cons] at hr
     obtain ⟨b, s1, h1, h2⟩ := am_bind_ok_inv hr
     obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp (hl a (List.mem_cons_self ..))
-    obtain ⟨eP, heP⟩ := Option.isSome_iff_exists.mp (ConLecheX86.Link.decodeE_isSome_of_view hwf hw)
-    obtain ⟨hp, -⟩ := ConLecheX86.Link.Ind.exprDropVars_runF2 n ⟨hwf⟩ heP h1
+    obtain ⟨hwf1, hx1, -⟩ := @ConLecheX86.Link.Rerun.exprDropVars_RRF2 RState I hset n a s s1 b hwf (ConLecheX86.Link.decodeE_isSome_of_view hwf hw) h1
     obtain ⟨bs, s2, h3, h4⟩ := am_bind_ok_inv h2
-    obtain ⟨hx2, hwf2⟩ := dropVarsList_ext hset hbump n as hp.ok.wf
-      (fun a' ha' => (hl a' (List.mem_cons_of_mem _ ha')).ext hp.ext) h3
+    obtain ⟨hx2, hwf2⟩ := dropVarsList_ext hset hbump n as hwf1
+      (fun a' ha' => (hl a' (List.mem_cons_of_mem _ ha')).ext hx1) h3
     cases h4
-    exact ⟨hp.ext.trans hx2, hwf2⟩
+    exact ⟨hx1.trans hx2, hwf2⟩
 
 /-! ## Piece 2: the frame's prefix has exactly `rP` entries, and every entry of both lists is live -/
 

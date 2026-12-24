@@ -54,7 +54,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConL
 
 open ConLecheX86.F2.Prove.F11.G4.P6.PB
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4.P6
-open ConLecheX86.F2.Prove.F11.G4.P6.PrefixBinders (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P6.PrefixBinders (code)
 open ConLecheX86.Prove.F11.G4T.MajorNfs (wpS_sat_ex wpS_sat_pure)
 open ConLecheX86.Prove.F11.G4T.MinorSlot (RdRO RdCellsRO RdFits)
 open ConLecheX86.Prove.F11.Dread (fvarTyP)

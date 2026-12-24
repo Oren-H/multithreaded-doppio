@@ -208,9 +208,7 @@ theorem lsNode_of_decodeLs {st : Store} {h : Handle} (hd : (st.decodeLs h).isSom
 
 syntax "xdropF " term : tactic
 macro_rules
-  | `(tactic| xdropF $h) => `(tactic| first
-      | exact ConLecheX86.Prove.F7.any_frame $h
-      | (apply ConLecheX86.Prove.F7.any_absorb; xdropF $h))
+  | `(tactic| xdropF $h) => `(tactic| (have h0 := ConLecheX86.Prove.F7.any_frame $h; repeat (first | with_reducible exact h0 | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 omit [XHost] in
 /-- An entailment of the 11th factor of a right-nested `∗`. -/

@@ -30,9 +30,7 @@ import ConLecheX86.F2.Prove.Kept.CtGet
 import ConLecheX86.F2.Prove.Kept.CtPut
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
-import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.View
@@ -120,10 +118,5 @@ theorem post_offKeep {o : Nat} (ho : o / 4 < 2) {x : ConLecheX86.F2.Prove.Kept.C
 /-- The kept image after a call: the walk memo's generation and words replaced. -/
 def keptW' (kp : ConLecheX86.F2.Prove.View.KeptW) (gen' : BitVec 32) (ws' : List (BitVec 64)) : ConLecheX86.F2.Prove.View.KeptW :=
   { kp with gen := gen', walk := ws' }
-
-/-- The knot image after a call. -/
-def ximg {L2 : Lim2} (L : WholeLaws L2) (x : KImg (wholeKView L)) (img' : StoreImg2) (vi' : StoreTImg) (gen' : BitVec 32)
-    (ws' : List (BitVec 64)) : KImg (wholeKView L) :=
-  ⟨img', vi', x.env, keptW' x.kept gen' ws', x.hs⟩
 
 end ConLecheX86.F2.Prove.F5c.Lift.Cty

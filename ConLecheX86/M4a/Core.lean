@@ -137,7 +137,7 @@ structure CoreSpec (C : CoreI) (KOK : Env → Env → EnvV → C.CS → Prop) : 
     C.leqL u v s = .ok (r, s') →
       KOK P env V s' ∧ (C.store s).Ext (C.store s') ∧ r = some (Level.leq lu lv)
   phase : ∀ {P env env' : Env} {V V' : EnvV} {s : C.CS}, KOK P env V s → Link.Kept.EnvExtT P env → Link.Kept.EnvExtT P env' →
-    V'.base = V.base → EnvOKV (C.store s) V' env' → RecFree env' → KOK P env' V' (C.bumpGen s)
+    V'.base = V.base → EnvOKV (C.store s) V' env' → PhaseEnv env' → KOK P env' V' (C.bumpGen s)
   /-- the store accessor reads what `withStore` wrote -/
   store_with : ∀ (s : C.CS) (st : Store), C.store (C.withStore s st) = st
   store_bump : ∀ (s : C.CS), C.store (C.bumpGen s) = C.store s
@@ -146,17 +146,19 @@ structure CoreSpec (C : CoreI) (KOK : Env → Env → EnvV → C.CS → Prop) : 
   with_with : ∀ (s : C.CS) (a b : Store), C.withStore (C.withStore s a) b = C.withStore s b
   /-- `KOK`'s fields the declaration level reads -/
   wf : ∀ {P env V s}, KOK P env V s → (C.store s).WF
+  /-- no variable of the core is open between two questions -/
+  ctx : ∀ {P env V s}, KOK P env V s → (C.store s).ctx = []
   base : ∀ {P env V s}, KOK P env V s → EnvOK (C.store s) V.base P
   view : ∀ {P env V s}, KOK P env V s → EnvOKV (C.store s) V env
   res : ∀ {P env V s}, KOK P env V s → (C.store s).ResOK P
-  /-- no recursor of the environment the core computes at bears an operation's name -/
-  recs : ∀ {P env V s}, KOK P env V s → RecFree env
+  /-- what the core asks of the environment it computes at (`PhaseEnv`) -/
+  recs : ∀ {P env V s}, KOK P env V s → PhaseEnv env
   /-- an intern between core calls keeps `KOK` -/
   grow : ∀ {P env V s} {st' : Store}, KOK P env V s → Link.Kept.Grows (C.store s) st' → st'.WF →
     KOK P env V (C.withStore s st')
   install : ∀ {P P' : Env} {V V' : EnvV} {s : C.CS} {st' : Store},
     KOK P P V s → V.ovl = [] → Link.Kept.EnvExtT P P' → (C.store s).MetaOnly st' →
-    st'.ResOK P → EnvOK st' V'.base P' → EnvOKV st' V' P' → HeadEnv P' → KOK P' P' V' (C.withStore s st')
+    st'.ResOK P → EnvOK st' V'.base P' → EnvOKV st' V' P' → HeadEnv P' → Link.Kept.StoredFactsT P' → KOK P' P' V' (C.withStore s st')
 
 /-- A run of `inferVal`: `inferW` at a lambda, or `infer` with the flag `false`. -/
 theorem CoreI.inferVal_run {C : CoreI} {V : EnvV} {d : Nat} {h p : Handle} {q : Handle × Bool} {s s' : C.CS}

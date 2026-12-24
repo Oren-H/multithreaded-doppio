@@ -30,7 +30,6 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Gen.OpenIf
@@ -173,7 +172,7 @@ theorem r_miss_lam {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.cod
       case hacc =>
         simp only [goC, RAcc, ConLecheX86.F2.Prove.F11.Rfv.GoM.RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         rw [h14, h15]
-        exact ⟨StoreAcc2.of_geom hE.sacc hG1.grow.len hG1.grow.tabs, hG1.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
+        exact ⟨StoreAcc2.of_geom hE.sacc hG1.grow.len hG1.grow.tabs hG1.grow.keep, hG1.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
       case hstk =>
         show StackAt (dd - 48) (s.regs.rsp.toBitVec - 40#64 - 8)
         exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [hsp]; bv_omega)

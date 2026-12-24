@@ -43,8 +43,6 @@ structure Gens where
 def ILStamps (g : Gens) (ws : List (BitVec 64)) : Prop :=
   StampsLe g.walk ws ∧ 1 ≤ g.own.toNat ∧ g.own.toNat ≤ g.walk.toNat
 
-/-- The stack limit, `S_WALK_GEN`, the walk's own stamp at `S + 484`, `S_WALK_BASE` and the area: `Walk.LiftCells` with the
-stamp's cell added (`ILCells_eq`). -/
 def ILCells [XHost] (S lim : BitVec 64) (g : Gens) (wbase : BitVec 64) (ws : List (BitVec 64)) : SepProp :=
   ((S + 56#64) ↦₆₄ lim) ∗ ((S + 532#64) ↦₃₂ g.walk) ∗ ((S + 484#64) ↦₃₂ g.own) ∗ ((S + 928#64) ↦₆₄ wbase) ∗ (wbase ↦₆₄* ws)
 

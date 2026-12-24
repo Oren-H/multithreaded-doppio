@@ -30,24 +30,25 @@ theorem invW_after {L2 : Lim2} (hD5 : D5Env) {σ : St L2} {P Z : Nat} {st2 : Sto
   intro hI
   obtain ⟨E0, hB⟩ := hI
   have hk : DecKept σ.rs.store st2 (fun h => decide (h < P)) := decKept_of_agree hwf hlow
-  have hK0 : KOK E0 E0 (ConLecheX86.Model.Arms.view σ) σ.rs := hB.kok.toKOK
+  have hK0 : KOK E0 E0 (ConLecheX86.Model.Arms.view σ) σ.rs.up := hB.kok.up.toKOK
+  have hctx : st2.ctx = [] := hk.ctx.trans hB.kok.closed
   obtain ⟨hres, hb⟩ := hA3 E0 hK0.res hK0.base
   have hv : EnvOKV st2 ⟨σ.env.mapH rho, [], σ.wk⟩ E0 :=
     EnvOKV.ren hb hK0.view.wk hk (fun k => by simpa using hwk k)
-  have hkok : KOK E0 E0 ⟨σ.env.mapH rho, [], σ.wk⟩ (RState.flushT2 (fun h => decide (h < P)) st2 σ.rs) :=
-    KOK.flushT2 hK0 hk hwf2 hb hv hres
-  have hlok : LOK E0 E0 ⟨σ.env.mapH rho, [], σ.wk⟩ (RState.flushT2 (fun h => decide (h < P)) st2 σ.rs) :=
+  have hkok : KOK E0 E0 ⟨σ.env.mapH rho, [], σ.wk⟩ (RState.flushT2 (fun h => decide (h < P)) st2 σ.rs).up :=
+    KOK.flushT2 hK0 hk hwf2 hb hv hres hctx
+  have hlok : LOK E0 E0 ⟨σ.env.mapH rho, [], σ.wk⟩ (RState.flushT2 (fun h => decide (h < P)) st2 σ.rs).up :=
     LOK.of_stale hv (fun i w hget =>
-      ⟨fun l hl => Nat.lt_of_le_of_ne ((hB.kok.lok.stamps i w hget).1 l hl)
-          ((hB.kok.lok.boundary rfl i w hget).1 l hl),
-        fun l hl => Nat.lt_of_le_of_ne ((hB.kok.lok.stamps i w hget).2 l hl)
-          ((hB.kok.lok.boundary rfl i w hget).2 l hl)⟩) (fun i w hget => by
-        have h0 : (RState.flushT2 (fun h => decide (h < P)) st2 σ.rs).pair = {} := rfl
-        rw [h0] at hget; simp at hget)
+      ⟨fun l hl => Nat.lt_of_le_of_ne ((hB.kok.up.lok.stamps i w hget).1 l hl)
+          ((hB.kok.up.lok.boundary rfl i w hget).1 l hl),
+        fun l hl => Nat.lt_of_le_of_ne ((hB.kok.up.lok.stamps i w hget).2 l hl)
+          ((hB.kok.up.lok.boundary rfl i w hget).2 l hl)⟩) (fun i w hget => by
+        have h0 : (RState.flushT2 (fun h => decide (h < P)) st2 σ.rs).up.pair = {} := rfl
+        rw [h0] at hget; simp at hget) hB.kok.up.lok.at2 (fun _ _ _ _ => Std.HashMap.getElem?_empty)
   have hdec : σ.env.decode σ.rs.store = some E0 := hB.dec
   have hdec' := hD5 σ.env σ.rs.store st2 Z P rho roots hc ht hden hk hroots E0 hdec
-  refine ⟨E0, ⟨⟨hkok, hlok⟩, hdec', hB.facts, hB.envWF, ?_⟩⟩
-  exact ⟨hk.n σ.inl.1 _ (by simpa using hinl.1) hB.inl.anon, hk.l σ.inl.2 _ (by simpa using hinl.2) hB.inl.lzero⟩
+  refine ⟨E0, ⟨⟨hB.kok.flag, hctx, ⟨hkok, hlok⟩⟩, hdec', hB.facts, hB.envWF, ?_⟩⟩
+  exact ⟨hk.n σ.inl.1 _ (by simpa using hinl.1) hB.inl.anon, hk.l σ.inl.2 _ (by simpa using hinl.2) hB.inl.lzero, hctx⟩
 
 section
 variable [XHost] {L2 : Lim2} {F11 Front : Outer L2} {M : LMap} {Lw : Nat}
@@ -74,13 +75,13 @@ theorem promote_step_cm (hD5 : D5Env) {σ : St L2} {g : DG (theOuterCM F11 Front
     (hoff : ∀ (k o : Nat), w.env.off[k]? = some o → o < w.env.et)
     (hhs : w.hs = g.w.hs) (hedge : ConLecheX86.Model.Store.TopEdgeZ2 st2 w.img.us)
     (hpb : ConLecheX86.Model.Store.PadsBelow st2 w.img.us st2.top)
-    (hrm : ConLecheX86.Prove.Store.RoomAt st2 st2.top g.o.2.scrBase.toNat) :
+    (hrm : ConLecheX86.Prove.Store.RoomAt st2 st2.top g.o.2.scrBase.toNat) (hfl : w.img.fl ≤ st2.top) :
     KeepW (capViewCM F11 Front M Lw) σ g (afterSt σ g.o.2.promoTop.toNat st2 rho) (afterG g w st2.top) ∧
       TiledW4 (capViewCM F11 Front M Lw) (afterSt σ g.o.2.promoTop.toNat st2 rho) (afterG g w st2.top) :=
   keepTiled_after hT hwf hlow hgrow htop hpl hpk hwf2
     (flSem_after hD5 hwf hwf2 hlow hden hc ht hroots
       (invW_after hD5 hwf hwf2 hlow hden hc ht hroots hA3 hT.wkinl.1 hT.wkinl.2)) hgeo hetle hscA hnames hoff
-    hhs hedge hpb hrm
+    hhs hedge hpb hrm hfl
 
 end
 

@@ -40,14 +40,14 @@ namespace ConLecheX86.F2.Compose.Supply.FrVMakers
 theorem ext_intern2 {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF) (hi : st.intern2 v = some (h, st')) :
     Ext st st' := by
   rcases intern2_cases hi with ⟨-, rfl⟩ | ⟨-, -, -, -, rfl⟩
-  · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
+  · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
   · exact addNode2_ext hwf v
 
 /-- `Ext` after one `internC2` step (a chunk hit moves the top only: `padTop2_ext`). -/
 theorem ext_internC2 {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF) (hi : st.internC2 v = some (h, st')) :
     Ext st st' := by
   rcases Store.internC2_cases hi with ⟨-, ⟨-, rfl⟩ | ⟨-, -, -, rfl⟩⟩ | ⟨-, -, -, -, rfl⟩
-  · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
+  · exact ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
   · exact Store.hitSt_ext st v
   · exact addNode2_ext hwf v
 

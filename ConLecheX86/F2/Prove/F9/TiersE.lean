@@ -1,6 +1,4 @@
 import ConLecheX86.F2.Prove.F9.ArenaUnits
-import ConLecheX86Text.Version14
-import ConLecheX86.Prove.F9.ClCheckCapTierLaw
 import ConLecheX86.Prove.F9.PartFrontOutE
 import ConLecheX86.F2.Prove.F9.ClCheckCapTierLaw
 
@@ -15,9 +13,10 @@ open ConLecheX86.Prove.F9.Top (FrontGhost FrontOut FrontOutE)
 open ConLecheX86.Prove.F9.ClCheck (Wof)
 open ConLecheX86.Prove.F0.Layout (cellsAt)
 open ConLecheX86.F2.Flush.Tiers (Args reads inWords outWords capTiersZC CapTiersZMeets outUnits)
-open ConLecheX86.Prove.F9.ClCheckCap (exG exG_meets frontPure FrontOutT)
+open ConLecheX86.Prove.F9.ClCheckCap (exG frontPure FrontOutT)
 
 namespace ConLecheX86.F2.Prove.F9.ClCheckCap
+variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 variable [XHost] (I : Iface) (TI : TierI I) {Xt : BitVec 64 → BitVec 64 → SepProp}
   {XtO : BitVec 64 → BitVec 64 → I.P.St → I.G → SepProp} (AI : ArenaI I TI Xt XtO) (Bf lof : CallArgs → BitVec 64)
   (E : I.G → Prop)
@@ -30,10 +29,10 @@ def frontRestZ (S B lo : BitVec 64) (q : FrontGhost I × List (BitVec 32)) (t : 
 read off `FrontOutE`'s witness and the room's units. -/
 def tiersCE : Contract CallArgs :=
   exG capTiersZC (fun a (q : FrontGhost I × List (BitVec 32)) => argsZ TI AI.us (Wof a) (Bf a) q.1.σ0 q.1.g0 q.2)
-    (fun a q => (frontPure I a.b a.pb (Wof a) (Bf a) (lof a) q.1 ∧ E q.1.g0) ∧ (AI.us q.1.g0 ++ q.2).length = AI.n)
+    (fun a q => (frontPure I a.b a.pb (Wof a) (Bf a) (lof a) q.1 ∧ E q.1.g0) ∧ (AI.us q.1.g0 ++ q.2).length = AI.n ∧ (TI.tw (Wof a) (Bf a) q.1.σ0 q.1.g0).P = TI.topOf q.1.σ0 ∧
+      ((TI.tw (Wof a) (Bf a) q.1.σ0 q.1.g0).small ≠ 0 → ConLecheX86.F2.Flush.Tiers.scrBase (TI.tw (Wof a) (Bf a) q.1.σ0 q.1.g0).P ≤ (TI.tw (Wof a) (Bf a) q.1.σ0 q.1.g0).A → (TI.tw (Wof a) (Bf a) q.1.σ0 q.1.g0).P + 1 < AI.n))
     (fun a q t => frontRestZ I TI AI (Wof a) (Bf a) (lof a) q t)
 
-/-- The field `ct_pre` of `PartsC` from `FrontOutE` and the room (`TierIn a = Xt ..`, `CtF a = emp`). -/
 theorem tiersE_pre (a : CallArgs) (e : MachineData) (hS : e.regs.r14.toBitVec = Wof a)
     (hB : e.regs.r15.toBitVec = Bf a) :
     FrontOutE I E a.b a.pb (Wof a) (Bf a) (lof a) e ∗ Xt (Wof a) (Bf a) ⊢ (tiersCE I TI AI Bf lof E).pre a e ∗ emp := by
@@ -56,17 +55,15 @@ theorem tiersE_pre (a : CallArgs) (e : MachineData) (hS : e.regs.r14.toBitVec = 
   rw [sepConj_pure_left_comm]
   refine pure_elim (fun hw => ?_)
   refine entails_trans ?_ (sepExists_intro (q, wt))
-  refine Entails.pure_right ⟨⟨hq, hw.1⟩, hx, fun h1 h2 => ?_⟩ ?_
+  refine Entails.pure_right ⟨⟨hq, hw.1, hx.2.2.2, hw.2⟩, ⟨hx.1, hx.2.1, hx.2.2.1⟩, fun h1 h2 => ?_⟩ ?_
   · show (TI.tw (Wof a) (Bf a) q.σ0 q.g0).P + 1 < (AI.us q.g0 ++ wt).length
     rw [hw.1]; exact hw.2 h1 h2
   · simp only [capTiersZC, hS, hB, argsZ]
     unfold frontRestZ
     exact Entails.of_eq (by ac_rfl)
 
-/-- The field `ct_args` of `PartsC`. -/
 theorem tiersE_args (a : CallArgs) (e : MachineData) : (tiersCE I TI AI Bf lof E).args a e := trivial
 
-/-- The field `ct_acc` of `PartsC`: the state block and the arena's units are writable. -/
 theorem tiersE_acc (a : CallArgs) (e : MachineData) (hS : e.regs.r14.toBitVec = Wof a)
     (hB : e.regs.r15.toBitVec = Bf a) (hW : WrOK (Wof a) 4096) (hA : WrOK (Bf a) (4 * AI.n)) :
     (tiersCE I TI AI Bf lof E).acc a e := by
@@ -74,17 +71,19 @@ theorem tiersE_acc (a : CallArgs) (e : MachineData) (hS : e.regs.r14.toBitVec = 
   refine ⟨?_, ?_⟩
   · show WrOK e.regs.r14.toBitVec ConLecheX86.Model.Layout.S_SIZE
     rw [hS]; exact hW
-  · show WrOK e.regs.r15.toBitVec (4 * (AI.us q.1.g0 ++ q.2).length)
-    rw [hB, hq.2]; exact hA
+  · intro h1 h2
+    show WrOK (e.regs.r15.toBitVec + BitVec.ofNat 64 (4 * (TI.tw (Wof a) (Bf a) q.1.σ0 q.1.g0).P)) 8
+    have h3 := hq.2.2.2 h1 h2
+    rw [hB]
+    refine hA.within ?_
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
+    exact Nat.le_trans (Nat.add_le_add_right (Nat.mod_le _ _) _) (by omega)
 
-/-- The field `ct_ends` of `PartsC`: the jump to `cl_exhausted` is a give-up. -/
 theorem tiersE_ends (a : CallArgs) (e : MachineData) (a' : Int64) (s : MachineData)
     (h : (tiersCE I TI AI Bf lof E).ends a e a' s) : ConLecheX86.Prove.Exit.GiveUpAt e a' s := by
   obtain ⟨_, _, hg, _⟩ := h
   exact hg
 
-/-- **The field `ct_post` of `PartsC` in either map, at `tiersCE`**: the view and the room at the layout with the zero
-unit (`AI.v_back`), then the tier law there. `E` must hold at that layout too (`hE`). -/
 theorem tiersE_post {tier : I.P.St → I.P.St} {Ok : I.P.St → Prop} {Lv : I.P.St → I.G → I.P.Rec → Prop}
     (TL : TierLaw I TI tier Ok Lv XtO)
     (Tl : I.P.St → I.G → Prop)
@@ -100,7 +99,7 @@ theorem tiersE_post {tier : I.P.St → I.P.St} {Ok : I.P.St → Prop} {Lv : I.P.
   simp only [tiersCE, exG, sepConj_emp]
   refine sepExists_elim (fun qw => pure_elim (fun hqr => ?_))
   obtain ⟨q0, wt⟩ := qw
-  obtain ⟨⟨hq0, hn⟩, hres⟩ := hqr
+  obtain ⟨⟨hq0, hn, -⟩, hres⟩ := hqr
   have hfr0 : ∃ b pb rs, I.P.front b pb = .ok (q0.σ0, rs) := ⟨_, _, _, hq0.1.1⟩
   simp only [capTiersZC, hS, hB]
   refine entails_trans (Entails.of_eq (Q := (((reads (Wof a) (TI.tw (Wof a) (Bf a) q0.σ0 q0.g0) ∗
@@ -126,7 +125,7 @@ theorem tiersE_post {tier : I.P.St → I.P.St} {Ok : I.P.St → Prop} {Lv : I.P.
   have hq : frontPure I a.b a.pb (Wof a) (Bf a) (lof a) q ∧ E q.g0 := by
     obtain ⟨⟨h1, h2, h3, h4, h5, h6, h7, h8⟩, hEg⟩ := hq0
     rw [hqd]
-    exact ⟨⟨h1, h2, h3, h4, h5, hlo _ h6, h7, h8⟩, hE _ _ _ _ h1 hsame hEg⟩
+    exact ⟨⟨h1, h2, h3, h4, fun r hr => AI.same_live hsame (h5 r hr), hlo _ h6, h7, h8⟩, hE _ _ _ _ h1 hsame hEg⟩
   have hres : (TI.tw (Wof a) (Bf a) q.σ0 q.g0).small = 0 ∨
       ConLecheX86.F2.Flush.Tiers.scrBase (TI.tw (Wof a) (Bf a) q.σ0 q.g0).P ≤ (TI.tw (Wof a) (Bf a) q.σ0 q.g0).A := by
     rw [← eσ, ← eg, htw]; exact hres
@@ -154,7 +153,8 @@ theorem tiersE_post {tier : I.P.St → I.P.St} {Ok : I.P.St → Prop} {Lv : I.P.
   unfold FrontOutT
   refine entails_trans ?_ (sepExists_intro
     ({ q with σ0 := tier q.σ0, g0 := g' } : FrontGhost I))
-  refine Entails.pure_right ⟨⟨q.σ0, h1, TL.ok (Wof a) (Bf a) q.σ0 q.g0 g' hg', rfl⟩, h2, h3, h4,
+  refine Entails.pure_right ⟨⟨q.σ0, h1, TL.ok (Wof a) (Bf a) q.σ0 q.g0 g' hg', rfl⟩, h2, h3,
+    ⟨h4.1, h4.2.1, fun i hi hk hb => TL.own (Wof a) (Bf a) q.σ0 q.g0 g' q.rs _ hg' ⟨_, _, h1⟩ (List.getElem_mem hi) (h5 _ (List.getElem_mem hi)) (h4.2.2 i hi hk hb)⟩,
     fun r hr => TL.live (Wof a) (Bf a) q.σ0 q.g0 g' q.rs r hg' ⟨_, _, h1⟩ hres hr (h5 r hr),
     TL.lo (Wof a) (Bf a) q.σ0 q.g0 g' (lof a) hg' h6, h7, h8, htl⟩ ?_
   simp only [Cells]

@@ -135,6 +135,7 @@ noncomputable def armBridge_wholeM_of_split (M : ConLecheX86.F2.Prove.F0.LayoutM
   toR_ofR := toR_ofR_WM M V
   ofR_toR := ofR_toR_WM M V
   store_toR := store_toR_WM M V
+  closed := fun _ _ _ h => h.2.2.1
   withStore_ofR := withStore_ofR_WM M V
   ind := ind_WM M V
   delta := delta_WM M V

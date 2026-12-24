@@ -1,3 +1,5 @@
+import ConLecheX86.Hand.F2.Prove.F9.NamesConstsC
+import ConLecheX86.Hand.F2.Prove.F9.NamesFirstC
 import ConLecheX86.F2.Prove.F9.ArmsBase2
 import ConLecheX86.F2.Prove.F9.CcvTier
 import ConLecheX86.F2.Prove.F9.ArmsCode2
@@ -18,15 +20,15 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 
 namespace ConLecheX86.F2.Prove.F9.Arms.CheckConstantVal
 open_if_ns ConLecheX86.Prove.F9.Arms.CheckConstantVal ConLecheX86.Prove.F9.Arms ConLecheX86.Prove.F9 ConLecheX86.Prove
 
-/-- `check_constant_val`'s seven blocks. -/
+/-- `check_constant_val`'s blocks. -/
 def code : Program := Code.b_check_constant_val ++ Code.b_check_constant_val__red ++
   Code.b_check_constant_val__red1 ++ Code.b_check_constant_val__sorry ++ Code.b_check_constant_val__lit ++
-  Code.b_check_constant_val__fv ++ Code.b_check_constant_val__range
+  Code.b_check_constant_val__fv ++ Code.b_check_constant_val__names ++ Code.b_check_constant_val__both ++ Code.b_check_constant_val__range
 
 /-! ## The model side: the twelve steps compose to `checkConstantValAt` -/
 
@@ -104,13 +106,19 @@ theorem not_natOp {wk : Wk} {n : Handle} {w : BitVec 64} (hNF : NFlagOK wk n w) 
   rw [natOpNameH_eq, e1, e2, e3, e4]
   rfl
 
-/-- The allow flags in `ecx`: bit 0 `aO`, bit 1 `aR`, bit 2 `aS`. -/
-theorem rcx_bits {r : BitVec 64} {aO aR aS : Bool} (hcx : r.toNat = aO.toNat + 2 * aR.toNat + 4 * aS.toNat) :
+/-- The flags in `ecx`: bit 0 `aO`, bit 1 `aR`, bit 2 `aS`, bit 3 `k` (every level name of the type is declared). -/
+theorem rcx_bits {r : BitVec 64} {aO aR aS k : Bool} (hcx : r.toNat = aO.toNat + 2 * aR.toNat + 4 * aS.toNat + 8 * k.toNat) :
     ((BitVec.setWidth 32 r &&& 1#32) = 0#32 ↔ aO = false) ∧ ((BitVec.setWidth 32 r &&& 2#32) = 0#32 ↔ aR = false) ∧
       ((BitVec.setWidth 32 r &&& 4#32) = 0#32 ↔ aS = false) := by
   have e : r = BitVec.ofNat 64 r.toNat := by simp
   rw [e, hcx]
-  cases aO <;> cases aR <;> cases aS <;> decide
+  cases aO <;> cases aR <;> cases aS <;> cases k <;> decide
+
+theorem rcx_bit3 {r : BitVec 64} {aO aR aS k : Bool} (hcx : r.toNat = aO.toNat + 2 * aR.toNat + 4 * aS.toNat + 8 * k.toNat) :
+    (BitVec.setWidth 32 r &&& 8#32) = 0#32 ↔ k = false := by
+  have e : r = BitVec.ofNat 64 r.toNat := by simp
+  rw [e, hcx]
+  cases aO <;> cases aR <;> cases aS <;> cases k <;> decide
 
 theorem reduceOpNamesH_eq (wk : Wk) (h : Handle) :
     reduceOpNamesH wk h = (h == wk.get .reduceNatName || (h == wk.get .reduceBoolName || false)) := rfl
@@ -167,19 +175,40 @@ theorem MemRd_addr {M : DataMem → Prop} {a a' : BitVec 64} {w : Width} {v : w.
 
 variable [XHost] (T : CcvI)
 
+/-- **`check_constant_val`** with one flag more in `rcx`, bit 3: it says that every level name of the type is declared (then neither `names_consts` nor
+`all_lparams_defined` is asked). -/
+def ccvWK : Contract (T.WArgs CcvArgs) :=
+  T.amW
+    { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.cv.name ∧
+        t.regs.rsi.toBitVec = x.a.L ∧ t.regs.rdx.toBitVec.toNat = x.a.cv.type ∧
+        (∃ k : Bool, t.regs.rcx.toBitVec.toNat = x.a.aO.toNat + 2 * x.a.aR.toNat + 4 * x.a.aS.toNat + 8 * k.toNat ∧
+          (k = true → T.K.allLPDefinedH (T.stW x.σ) x.a.cv.lps x.a.cv.type = some true)) ∧
+        T.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ T.CVLiveW x.σ x.a.cv ∧ ((T.stW x.σ).decNs x.a.cv.lps).isSome
+      res := resU, need := ccvNeed }
+    (fun x => liftC T.C (checkConstantValAtR T.C T.K (T.fvw x) x.a.cv x.a.aO x.a.aR x.a.aS) x.σ)
+
+/-- Without the flag it is the contract of the callers that know nothing. -/
+theorem ccvWR_ofK {d : Nat} {l : Int64} (h : (ccvWK T).Meets d l) : T.ccvWR.Meets d l := by
+  intro x R ra t hcall hargs hacc hstk
+  obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hcx, hrest⟩, hargs'⟩ := hargs
+  exact h x R ra t hcall ⟨h14, h15, ⟨hdi, hsi, hdx, ⟨false, by rw [hcx]; rfl, fun e => nomatch e⟩, hrest⟩, hargs'⟩ hacc hstk
+
 inductive Cut [XHost] (T : CcvI) where
   | entry
   | red (g : T.G)
   | sry (g : T.G)
   | lit (g : T.G)
   | fv (g : T.G)
+  | names (c : T.C.CS) (g : T.G)
+  | both (c : T.C.CS) (g : T.G)
 
 /-- The registers and the facts at a cut of the body (after the prologue), in layout `g`. -/
 def Body (x : T.WArgs CcvArgs) (t s : MachineData) (g : T.G) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 ∧
   s.regs.rbx.toBitVec.toNat = x.a.cv.name ∧ s.regs.rbp.toBitVec = x.a.L ∧
   s.regs.r12.toBitVec.toNat = x.a.cv.type ∧
-  s.regs.r13.toBitVec.toNat = x.a.aO.toNat + 2 * x.a.aR.toNat + 4 * x.a.aS.toNat ∧
+  (∃ k : Bool, s.regs.r13.toBitVec.toNat = x.a.aO.toNat + 2 * x.a.aR.toNat + 4 * x.a.aS.toNat + 8 * k.toNat ∧
+    (k = true → T.K.allLPDefinedH (T.stW x.σ) x.a.cv.lps x.a.cv.type = some true)) ∧
   s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
   t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
   T.LpsL x.S x.B x.d x.a.L x.a.cv.lps ∧ T.CVLiveW x.σ x.a.cv ∧ T.LoOK g x.lo ∧
@@ -203,7 +232,8 @@ theorem body_entry {x : T.WArgs CcvArgs} {t s s' : MachineData} {g : T.G}
     (h14 : s.regs.r14.toBitVec = x.S) (h15 : s.regs.r15.toBitVec = x.B)
     (hdi : s.regs.rdi.toBitVec.toNat = x.a.cv.name) (hsi : s.regs.rsi.toBitVec = x.a.L)
     (hdx : s.regs.rdx.toBitVec.toNat = x.a.cv.type)
-    (hcx : s.regs.rcx.toBitVec.toNat = x.a.aO.toNat + 2 * x.a.aR.toNat + 4 * x.a.aS.toNat)
+    (hcx : ∃ k : Bool, s.regs.rcx.toBitVec.toNat = x.a.aO.toNat + 2 * x.a.aR.toNat + 4 * x.a.aS.toNat + 8 * k.toNat ∧
+      (k = true → T.K.allLPDefinedH (T.stW x.σ) x.a.cv.lps x.a.cv.type = some true))
     (hL : T.LpsL x.S x.B x.d x.a.L x.a.cv.lps) (hcvl : T.CVLiveW x.σ x.a.cv) (hlo : T.LoOK x.g x.lo)
     (hneed : x.lo.toNat + (48 + 2048) ≤ s.regs.rsp.toBitVec.toNat)
     (hacc : T.Acc x.S x.B x.d) (hsa : StackArea x.lo s.regs.rsp.toBitVec)
@@ -218,15 +248,15 @@ theorem body_entry {x : T.WArgs CcvArgs} {t s s' : MachineData} {g : T.G}
     Body T x t s' g := by
   have hn := T.live_lt hcvl.1.1
   have ht := T.live_lt hcvl.2.1
-  have hb : x.a.aO.toNat + 2 * x.a.aR.toNat + 4 * x.a.aS.toNat < 2 ^ 32 := by
-    have := Bool.toNat_le x.a.aO; have := Bool.toNat_le x.a.aR; have := Bool.toNat_le x.a.aS; omega
+  obtain ⟨k, hcx, hkn⟩ := hcx
+  have hb : x.a.aO.toNat + 2 * x.a.aR.toNat + 4 * x.a.aS.toNat + 8 * k.toNat < 2 ^ 32 := by
+    have := Bool.toNat_le x.a.aO; have := Bool.toNat_le x.a.aR; have := Bool.toNat_le x.a.aS; have := Bool.toNat_le k; omega
   refine ⟨by rw [e_sp, hsp], by rw [e_bx]; exact zext32 hdi hn, by rw [e_bp]; exact hsi,
-    by rw [e_12]; exact zext32 hdx ht, by rw [e_13]; exact zext32 hcx hb, e14.trans hsaved.2.2.2.2.1,
+    by rw [e_12]; exact zext32 hdx ht, ⟨k, by rw [e_13]; exact zext32 hcx hb, hkn⟩, e14.trans hsaved.2.2.2.2.1,
     e15.trans hsaved.2.2.2.2.2, edf, ek, by rw [← hsaved.2.2.2.2.1]; exact h14, by rw [← hsaved.2.2.2.2.2]; exact h15,
     by rw [← hsp]; exact hal, hL, hcvl, T.lo_grows _ _ _ _ _ hg hlo,
     by rw [← hsp]; simp only [ccvNeed, calleeNeed]; omega, hacc, by rw [← hsp]; exact hsa, hg, hfv, hdn⟩
 
-/-- **The return** of a function in `amW` form (ArmsBase's `amC_ret` over `W`). -/
 theorem amW_ret {α β : Type} {sig : T.WSig α β} {m : T.WArgs α → Except Exit (β × DS T.C)} {x : T.WArgs α}
     {R : SepProp} {ra : Int64} {t st : MachineData} {v : β} {σ' : DS T.C} {g' : T.G}
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
@@ -275,6 +305,39 @@ def F57 (x : T.WArgs CcvArgs) : Prop :=
   T.K.litShapeOkH (T.stW x.σ) (T.fvw x).wk x.a.cv = some true ∧ T.K.nodupH x.a.cv.lps = true ∧
   T.K.closedH (T.stW x.σ) x.a.cv.type = some true
 
+/-- At `check_constant_val__both`: the names and the constants of the type are answered, the core's state is `c`; what the inference
+and the sort still have to say for the whole check to accept. -/
+def Both (x : T.WArgs CcvArgs) (c : T.C.CS) (g : T.G) (t s : MachineData) : Prop :=
+  s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 ∧ s.regs.r12.toBitVec.toNat = x.a.cv.type ∧
+  s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
+  t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
+  T.LiveEW { x.σ with core := c } x.a.cv.type ∧ T.LoOK g x.lo ∧ x.lo.toNat + ccvNeed ≤ t.regs.rsp.toBitVec.toNat ∧
+  T.Acc x.S x.B x.d ∧ StackArea x.lo t.regs.rsp.toBitVec ∧
+  T.Grows x.σ x.g { x.σ with core := c } g ∧ T.fv { x.σ with core := c } g = T.fv x.σ x.g ∧
+  ∀ ty c7 u c8, T.C.infer (T.fvw x) 0 x.a.cv.type c = .ok (ty, c7) → T.C.ensureSort (T.fvw x) 0 ty c7 = .ok (u, c8) →
+    checkConstantValAtR T.C T.K (T.fvw x) x.a.cv x.a.aO x.a.aR x.a.aS x.σ.core = .ok ((), c8)
+
+/-- At `check_constant_val__names`: the names of the type are answered, the core's state is `c`; what the constants, the inference and the
+sort still have to say for the whole check to accept. -/
+def Names (x : T.WArgs CcvArgs) (c : T.C.CS) (g : T.G) (t s : MachineData) : Prop :=
+  s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 ∧ s.regs.r12.toBitVec.toNat = x.a.cv.type ∧
+  s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
+  t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
+  T.LiveEW { x.σ with core := c } x.a.cv.type ∧ T.LoOK g x.lo ∧ x.lo.toNat + ccvNeed ≤ t.regs.rsp.toBitVec.toNat ∧
+  T.Acc x.S x.B x.d ∧ StackArea x.lo t.regs.rsp.toBitVec ∧
+  T.Grows x.σ x.g { x.σ with core := c } g ∧ T.fv { x.σ with core := c } g = T.fv x.σ x.g ∧
+  ∀ c6, liftC T.C (resolveAtR T.C T.K (T.fvw x) x.a.cv.type) { x.σ with core := c } = .ok ((), { x.σ with core := c6 }) →
+    ∀ ty c7 u c8, T.C.infer (T.fvw x) 0 x.a.cv.type c6 = .ok (ty, c7) → T.C.ensureSort (T.fvw x) 0 ty c7 = .ok (u, c8) →
+      checkConstantValAtR T.C T.K (T.fvw x) x.a.cv x.a.aO x.a.aR x.a.aS x.σ.core = .ok ((), c8)
+
+/-- The memory there: `BMem` with the core's state `c`. -/
+def BothMem (x : T.WArgs CcvArgs) (R : SepProp) (ra : Int64) (t : MachineData) (c : T.C.CS) (g : T.G) : SepProp :=
+  (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+    ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r12.toBitVec) ∗
+    ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 40#64) 8 ∗
+    memRegion (t.regs.rsp.toBitVec - 48#64) 8 ∗
+    (T.W x.S x.B x.d { x.σ with core := c } g ∗ memRegion x.lo ((t.regs.rsp.toBitVec - 48#64).toNat - x.lo.toNat)) ∗ R
+
 def cuts (x : T.WArgs CcvArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (Cut T) where
   lab
     | .entry => "check_constant_val"
@@ -282,27 +345,35 @@ def cuts (x : T.WArgs CcvArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cu
     | .sry _ => "check_constant_val__sorry"
     | .lit _ => "check_constant_val__lit"
     | .fv _ => "check_constant_val__fv"
+    | .names .. => "check_constant_val__names"
+    | .both .. => "check_constant_val__both"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ T.ccvWR.args x s ∧ T.ccvWR.acc x s
+        s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (ccvWK T).args x s ∧ (ccvWK T).acc x s
     | .red g => fun s => Body T x t s g ∧ F14 T x 1
     | .sry g => fun s => Body T x t s g ∧ F14 T x 2
     | .lit g => fun s => Body T x t s g ∧ F14 T x 3
     | .fv g => fun s => Body T x t s g ∧ F14 T x 3 ∧ F57 T x ∧
         (T.K.hasFvarH (T.stW x.σ) x.a.cv.type = true ↔ s.regs.rax.toBitVec.toNat / 256 % 2 = 1)
+    | .names c g => fun s => Names T x c g t s
+    | .both c g => fun s => Both T x c g t s
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (T.ccvWR.pre x t.noMem ∗ R))
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ ((ccvWK T).pre x t.noMem ∗ R))
     | .red g => fun _ => SepProp.Satisfies (BMem T x R ra t g)
     | .sry g => fun _ => SepProp.Satisfies (BMem T x R ra t g)
     | .lit g => fun _ => SepProp.Satisfies (BMem T x R ra t g)
     | .fv g => fun _ => SepProp.Satisfies (BMem T x R ra t g)
+    | .names c g => fun _ => SepProp.Satisfies (BothMem T x R ra t c g)
+    | .both c g => fun _ => SepProp.Satisfies (BothMem T x R ra t c g)
   meas
-    | .entry => fun _ => 4
-    | .red _ => fun _ => 3
-    | .sry _ => fun _ => 2
-    | .lit _ => fun _ => 1
-    | .fv _ => fun _ => 0
+    | .entry => fun _ => 6
+    | .red _ => fun _ => 5
+    | .sry _ => fun _ => 4
+    | .lit _ => fun _ => 3
+    | .fv _ => fun _ => 2
+    | .names .. => fun _ => 1
+    | .both .. => fun _ => 0
 
 theorem fv_same {σ : DS T.C} {g g' : T.G} (h : T.Grows σ g σ g') : T.fv σ g' = T.fv σ g :=
   T.fv_core σ g σ.core g' h
@@ -311,13 +382,13 @@ set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k)
     (hF : T.envFindW.Meets 0 (Kraken.Labels.label! "env_find"))
     (x : T.WArgs CcvArgs) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts T x R ra t).Region (T.ccvWR.Outcome 0 x R ra t) .entry := by
+    (cuts T x R ra t).Region ((ccvWK T).Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨h14, h15, ⟨hdi, hsi, hdx, hcx, hL, hcvl, hdn⟩, hlo, hneed⟩,
     ⟨hacc, hsa⟩⟩ := hpre
   have h14' := hsaved.2.2.2.2.1
   have h15' := hsaved.2.2.2.2.2
-  simp only [CcvI.ccvWR, CcvI.amW, MachineData.noMem] at hneed ⊢
+  simp only [ccvWK, CcvI.amW, MachineData.noMem] at hneed ⊢
   simp only [ccvNeed, calleeNeed] at hneed
   rw [← hsp]
   rw [stack_split x.lo s.regs.rsp.toBitVec 48 (by omega), region48]
@@ -404,7 +475,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     have hbit : (BitVec.setWidth 32 s.regs.rcx.toBitVec &&& 1#32 == 0#32) = false := ‹_›
     have haO : x.a.aO = true := by
       cases e : x.a.aO
-      · exact absurd ((rcx_bits hcx).1.mpr e) (by simpa using hbit)
+      · exact absurd ((rcx_bits hcx.choose_spec.1).1.mpr e) (by simpa using hbit)
       · rfl
     xcut (.red g1)
     · refine ⟨hB _ rfl rfl rfl rfl rfl rfl rfl rfl hkept, hfind h0, fun _ => ?_, fun h => absurd h (by decide),
@@ -416,7 +487,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
 
 set_option maxHeartbeats 4000000 in
 theorem r_red {k : Nat} (hk : XInfixAt code k) (x : T.WArgs CcvArgs) (R : SepProp) (ra : Int64) (t : MachineData)
-    (g : T.G) : (cuts T x R ra t).Region (T.ccvWR.Outcome 0 x R ra t) (.red g) := by
+    (g : T.G) : (cuts T x R ra t).Region ((ccvWK T).Outcome 0 x R ra t) (.red g) := by
   xenter hk
   obtain ⟨hbody, hF⟩ := hpre
   obtain ⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept, hS, hB, hal, hL, hcvl, hlo, hneed, hacc, hsa, hg,
@@ -437,7 +508,7 @@ theorem r_red {k : Nat} (hk : XInfixAt code k) (x : T.WArgs CcvArgs) (R : SepPro
   have hr58 := hHW _ _ 58 (s.regs.r14.toBitVec + 8424#64) hP hl58 (by decide) (by rw [hS'])
   have hrd57 : RdOK (s.regs.r14.toBitVec + 8420#64) 4 := (hHrd hacc).within (by rw [hS']; bv_omega)
   have hrd58 : RdOK (s.regs.r14.toBitVec + 8424#64) 4 := (hHrd hacc).within (by rw [hS']; bv_omega)
-  have hbits := rcx_bits h13
+  have hbits := rcx_bits h13.choose_spec.1
   refine wpS_rd _ .W32 _ hr57 (fun _ => ?_)
   xrun hk
   ·
@@ -479,7 +550,7 @@ theorem r_red {k : Nat} (hk : XInfixAt code k) (x : T.WArgs CcvArgs) (R : SepPro
 
 set_option maxHeartbeats 4000000 in
 theorem r_sry {k : Nat} (hk : XInfixAt code k) (x : T.WArgs CcvArgs) (R : SepProp) (ra : Int64) (t : MachineData)
-    (g : T.G) : (cuts T x R ra t).Region (T.ccvWR.Outcome 0 x R ra t) (.sry g) := by
+    (g : T.G) : (cuts T x R ra t).Region ((ccvWK T).Outcome 0 x R ra t) (.sry g) := by
   xenter hk
   obtain ⟨hbody, hF⟩ := hpre
   obtain ⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept, hS, hB, hal, hL, hcvl, hlo, hneed, hacc, hsa, hg,
@@ -495,7 +566,7 @@ theorem r_sry {k : Nat} (hk : XInfixAt code k) (x : T.WArgs CcvArgs) (R : SepPro
     simp only [BMem]; xent
   have hr24 := hHW _ _ 24 (s.regs.r14.toBitVec + 8288#64) hP hl24 (by decide) (by rw [hS'])
   have hrd24 : RdOK (s.regs.r14.toBitVec + 8288#64) 4 := (hHrd hacc).within (by rw [hS']; bv_omega)
-  have hbits := rcx_bits h13
+  have hbits := rcx_bits h13.choose_spec.1
   refine wpS_rd _ .W32 _ hr24 (fun _ => ?_)
   xrun hk
   ·
@@ -524,7 +595,7 @@ theorem r_lit {k : Nat} (hk : XInfixAt code k)
     (hND : T.lpsNodupW.Meets 0 (Kraken.Labels.label! "lps_nodup"))
     (hH : T.hlbW.Meets 0 (Kraken.Labels.label! "has_loose_bvar_in"))
     (x : T.WArgs CcvArgs) (R : SepProp) (ra : Int64) (t : MachineData)
-    (g : T.G) : (cuts T x R ra t).Region (T.ccvWR.Outcome 0 x R ra t) (.lit g) := by
+    (g : T.G) : (cuts T x R ra t).Region ((ccvWK T).Outcome 0 x R ra t) (.lit g) := by
   xenter hk
   obtain ⟨hbody, hF⟩ := hpre
   obtain ⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept, hS, hB, hal, hL, hcvl, hlo, hneed, hacc, hsa, hg,
@@ -699,12 +770,11 @@ theorem r_lit {k : Nat} (hk : XInfixAt code k)
 
 set_option maxHeartbeats 4000000 in
 theorem r_fv {k : Nat} (hk : XInfixAt code k)
+    (hFi : T.namesFirstWR.Meets 0 (Kraken.Labels.label! "names_first"))
+    (hN : T.namesConstsWR.Meets 0 (Kraken.Labels.label! "names_consts"))
     (hA : T.allLPW.Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
-    (hR : T.resolveWR.Meets 0 (Kraken.Labels.label! "cv_resolve"))
-    (hI : T.inferW.Meets 0 (Kraken.Labels.label! "infer"))
-    (hE : T.ensureSortW.Meets 0 (Kraken.Labels.label! "ensure_sort"))
     (x : T.WArgs CcvArgs) (R : SepProp) (ra : Int64) (t : MachineData)
-    (g : T.G) : (cuts T x R ra t).Region (T.ccvWR.Outcome 0 x R ra t) (.fv g) := by
+    (g : T.G) : (cuts T x R ra t).Region ((ccvWK T).Outcome 0 x R ra t) (.fv g) := by
   xenter hk
   obtain ⟨hbody, hF, h57, hfvb⟩ := hpre
   obtain ⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept, hS, hB, hal, hL, hcvl, hlo, hneed, hacc, hsa, hg,
@@ -728,25 +798,128 @@ theorem r_fv {k : Nat} (hk : XInfixAt code k)
   ·
     xend
     exact Or.inr ⟨giveUpAt_of GiveUp.reject h14 h15 hdf hkept, by xdrop hm⟩
-  have hfv0 : T.K.hasFvarH (T.stW x.σ) x.a.cv.type = false := by
-    have h0 := fv_zero (w := s.regs.rax.toBitVec) ‹_›
-    cases e : T.K.hasFvarH (T.stW x.σ) x.a.cv.type
-    · rfl
-    · have := hfvb.mp e; omega
-  xcallHe hA with (⟨x.S, x.B, x.d, x.σ, g, x.lo, ⟨x.a.cv.lps, x.a.L, x.a.cv.type⟩⟩ : T.WArgs LpsE) (frame := F1)
+  all_goals
+    have hfv0 : T.K.hasFvarH (T.stW x.σ) x.a.cv.type = false := by
+      have h0 := fv_zero (w := s.regs.rax.toBitVec) ‹_›
+      cases e : T.K.hasFvarH (T.stW x.σ) x.a.cv.type
+      · rfl
+      · have := hfvb.mp e; omega
+  all_goals
+    have hval : ∀ {c6 : T.C.CS}, T.K.allLPDefinedH (T.stW x.σ) x.a.cv.lps x.a.cv.type = some true →
+        resolveAtR T.C T.K (T.fvw x) x.a.cv.type x.σ.core = .ok ((), c6) → ∀ ty c7 u c8, T.C.infer (T.fvw x) 0 x.a.cv.type c6 = .ok (ty, c7) →
+        T.C.ensureSort (T.fvw x) 0 ty c7 = .ok (u, c8) → checkConstantValAtR T.C T.K (T.fvw x) x.a.cv x.a.aO x.a.aR x.a.aS x.σ.core = .ok ((), c8) :=
+      fun h9 h10 _ _ _ _ h11 h12 => ccvAt_of hF.1 (hF.2.1 (by omega)) (hF.2.2.1 (by omega)) (hF.2.2.2 (by omega)) h57.1 h57.2.1 h57.2.2 hfv0 h9 h10 h11 h12
+  case ht =>
+    obtain ⟨kn, hr13, hkn⟩ := h13
+    have hz : (BitVec.setWidth 32 s.regs.r13.toBitVec &&& 8#32 == 0#32) = false := ‹_›
+    have hk1 : kn = true := by
+      cases kn with
+      | true => rfl
+      | false => rw [(rcx_bit3 hr13).mpr rfl] at hz; exact absurd hz (by decide)
+    xcut (.names x.σ.core g)
+    · exact ⟨hsp, h12, h14, h15, hdf, hkept, hS, hB, hal, hcvl.2, hlo, by simp only [ccvNeed, calleeNeed]; omega, hacc, hsa, hg, hfv,
+        fun c6 h10 => hval (hkn hk1) (liftC_ok h10).1⟩
+    · simp only [BMem] at hm
+      simp only [BothMem]
+      xsep hm
+  xcallHe hFi with (⟨x.S, x.B, x.d, x.σ, g, x.lo, ⟨x.a.cv.lps, x.a.L, x.a.cv.type⟩⟩ : T.WArgs LpsE) (frame := Ff)
   case hd => decide
   case hmem =>
-    simp only [BMem, CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    simp only [BMem, CcvI.namesFirstWR, CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [h48, memRegion_zero]; xnormt; xent
   case hal => dsimp only; bv_omega
   case hdf => exact hdf
   case hargs =>
-    simp only [CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h48]
+    simp only [CcvI.namesFirstWR, CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h48]
     exact ⟨hS', hB', ⟨hbp, zext32 h12 ht, hL, hcvl.2⟩, hlo, by simp only [calleeNeed]; omega⟩
   case hacc =>
-    simp only [CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h48]
+    simp only [CcvI.namesFirstWR, CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h48]
     exact ⟨hacc, hsa48⟩
   case hstk => simp only [Reg64s.get64, h48]; exact hstk48
+  case hend =>
+    intro ra' a' s' hends hm'
+    exact Runs.done (Or.inl (Or.inr ⟨hends.trans h14 h15 hkept, by xdrop hm'⟩))
+  case hret =>
+  intro sf _
+  simp only [CcvI.namesFirstWR]
+  refine wpS_open2 (fun r g1 hp => ?_)
+  obtain ⟨hsay, hrf, hgf⟩ := hp
+  have hlo1 := T.lo_grows _ _ _ _ _ hgf hlo
+  have hg1 := T.grows_trans hg hgf
+  have hfv1 : T.fv x.σ g1 = T.fv x.σ x.g := (fv_same T hgf).trans hfv
+  xrun hk
+  ·
+    have hr1 := firstW_yes hrf ‹BitVec.setWidth 32 sf.regs.rax.toBitVec = 1#32›
+    xcut (.names x.σ.core g1)
+    · exact ⟨hsp, h12, h14, h15, rfl, hkept, hS, hB, hal, hcvl.2, hlo1, by simp only [ccvNeed, calleeNeed]; omega, hacc, hsa, hg1, hfv1,
+        fun c6 h10 => hval (hsay _ hr1) (liftC_ok h10).1⟩
+    · simp only [BothMem]
+      rw [show s.regs.rsp.toBitVec - 8#64 = _ from h48] at hm
+      xsep hm
+  ·
+    xend
+    exact Or.inr ⟨giveUpAt_of GiveUp.reject h14 h15 rfl hkept, by xdrop hm⟩
+  xcallHe hN with (⟨x.S, x.B, x.d, x.σ, g1, x.lo, ⟨x.a.cv.lps, x.a.L, x.a.cv.type⟩⟩ : T.WArgs LpsE) (frame := F0)
+  case hd => decide
+  case hmem =>
+    simp only [CcvI.namesConstsWR, CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    rw [memRegion_zero]; xnormt; xent
+  case hal => dsimp only; bv_omega
+  case hdf => rfl
+  case hargs =>
+    simp only [CcvI.namesConstsWR, CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h48]
+    exact ⟨hS', hB', ⟨hbp, zext32 h12 ht, hL, hcvl.2⟩, hlo1, by simp only [calleeNeed]; omega⟩
+  case hacc =>
+    simp only [CcvI.namesConstsWR, CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h48]
+    exact ⟨hacc, hsa48⟩
+  case hstk => simp only [Reg64s.get64, h48]; exact hstk48
+  case hend =>
+    intro ra' a' s' hends hm'
+    exact Runs.done (Or.inl (Or.inr ⟨hends.trans h14 h15 hkept, by xdrop hm'⟩))
+  case hret =>
+  intro s4 hres4
+  simp only [CcvI.namesConstsWR]
+  refine wpS_open2 (fun b4 p4 hp => ?_)
+  obtain ⟨σ4, g4⟩ := p4
+  obtain ⟨hnc, hr4, hg4⟩ := hp
+  obtain ⟨c5, rfl⟩ := hnc.core
+  replace hnc : NcSays T.C T.K (T.fvw x) x.a.cv.lps x.a.cv.type x.σ b4 { x.σ with core := c5 } := by
+    rw [show T.fvw x = T.fv x.σ g1 from hfv1.symm]; exact hnc
+  have hfv4 : T.fv { x.σ with core := c5 } g4 = T.fv x.σ x.g := (T.fv_core x.σ g1 c5 g4 hg4).trans hfv1
+  have hlv4 : T.LiveEW { x.σ with core := c5 } x.a.cv.type := ⟨T.live_grows hg4 hcvl.2.1, T.dec_grows hg4 hcvl.2.2⟩
+  xrun hk
+  ·
+    have hz4 : (BitVec.setWidth 32 s4.regs.rax.toBitVec == 0#32) = false := ‹_›
+    have hb4 : b4 = true := hr4.mp (fun e => by
+      have e' : BitVec.setWidth 32 s4.regs.rax.toBitVec = 0#32 := e
+      simp [e'] at hz4)
+    obtain ⟨hal4, hrs4⟩ := hnc.yes hb4
+    xcut (.both c5 g4)
+    · exact ⟨hsp, h12, h14, h15, rfl, hkept, hS, hB, hal, hlv4, T.lo_grows _ _ _ _ _ hg4 hlo1, by simp only [ccvNeed, calleeNeed]; omega, hacc, hsa,
+        T.grows_trans hg1 hg4, hfv4, hval hal4 (liftC_ok hrs4).1⟩
+    · simp only [BothMem]
+      rw [show s.regs.rsp.toBitVec - 8#64 = _ from h48] at hm
+      xsep hm
+  have hb4 : b4 = false := by
+    have hz4 : BitVec.setWidth 32 s4.regs.rax.toBitVec = 0#32 := ‹_›
+    cases b4 with
+    | false => rfl
+    | true => exact absurd hz4 (hr4.mpr rfl)
+  obtain ⟨hnA, hnR⟩ := hnc.no hb4
+  xcallHe hA with (⟨x.S, x.B, x.d, { x.σ with core := c5 }, g4, x.lo, ⟨x.a.cv.lps, x.a.L, x.a.cv.type⟩⟩ : T.WArgs LpsE) (frame := F1)
+  case hd => decide
+  case hmem =>
+    simp only [CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    rw [memRegion_zero]; xnormt; xent
+  case hal => dsimp only; bv_omega
+  case hdf => rfl
+  case hargs =>
+    simp only [CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    exact ⟨hS', hB', ⟨hbp, zext32 h12 ht, hL, hlv4⟩, T.lo_grows _ _ _ _ _ hg4 hlo1, by simp only [calleeNeed]; omega⟩
+  case hacc =>
+    simp only [CcvI.allLPW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    exact ⟨hacc, hsa8⟩
+  case hstk => simp only [Reg64s.get64]; exact hstk8
   case hend =>
     intro ra' a' s' hends hm'
     exact Runs.done (Or.inl (Or.inr ⟨hends.trans h14 h15 hkept, by xdrop hm'⟩))
@@ -766,21 +939,49 @@ theorem r_fv {k : Nat} (hk : XInfixAt code k)
     have e' : BitVec.setWidth 32 s5.regs.rax.toBitVec = 0#32 := e
     simp [e'] at hz5)
   subst hb5
-  have hfv5 : T.fv x.σ g5 = T.fv x.σ x.g := (fv_same T hg5).trans hfv
-  xcallHe hR with (⟨x.S, x.B, x.d, x.σ, g5, x.lo, x.a.cv.type⟩ : T.WArgs Handle) (frame := F6)
+  have hfv5 : T.fv { x.σ with core := c5 } g5 = T.fv x.σ x.g := (fv_same T hg5).trans hfv4
+  have hlv5 : T.LiveEW { x.σ with core := c5 } x.a.cv.type := ⟨T.live_grows hg5 hlv4.1, T.dec_grows hg5 hlv4.2⟩
+  xrun hk
+  xcut (.names c5 g5)
+  · exact ⟨hsp, h12, h14, h15, rfl, hkept, hS, hB, hal, hlv5, T.lo_grows _ _ _ _ _ (T.grows_trans hg4 hg5) hlo1, by simp only [ccvNeed, calleeNeed]; omega, hacc, hsa,
+      T.grows_trans hg1 (T.grows_trans hg4 hg5), hfv5, fun c6 h10 => hval (hnA.symm.trans hal5) (by rw [hnR] at h10; exact (liftC_ok h10).1)⟩
+  · try simp only [callEntry, Reg64s.get64, Reg64s.set64, memRegion_zero] at hm
+    simp only [BothMem]
+    rw [show s.regs.rsp.toBitVec - 8#64 = _ from h48] at hm
+    xsep hm
+
+set_option maxHeartbeats 4000000 in
+/-- `check_constant_val__names`: the constants of the type. -/
+theorem r_names {k : Nat} (hk : XInfixAt code k)
+    (hR : T.resolveWR.Meets 0 (Kraken.Labels.label! "cv_resolve"))
+    (x : T.WArgs CcvArgs) (R : SepProp) (ra : Int64) (t : MachineData)
+    (c5 : T.C.CS) (g5 : T.G) : (cuts T x R ra t).Region ((ccvWK T).Outcome 0 x R ra t) (.names c5 g5) := by
+  xenter hk
+  obtain ⟨hsp, h12, h14, h15, hdf, hkept, hS, hB, hal, hlv5, hlo, hneed, hacc, hsa, hg, hfv5, hval⟩ := hpre
+  have ht := T.live_lt hlv5.1
+  simp only [ccvNeed, calleeNeed] at hneed
+  have hsa48 : StackArea x.lo (t.regs.rsp.toBitVec - 48#64) := hsa.below (n := 48) (by omega)
+  have hn48 := need48 hneed
+  have hstk48 : StackAt 0 (t.regs.rsp.toBitVec - 48#64) := hsa48.guard (by omega)
+  have h48 : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 48#64 := by rw [hsp]; bv_omega
+  have hS' : s.regs.r14.toBitVec = x.S := by rw [h14]; exact hS
+  have hB' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
+  simp only [BothMem]
+  xrun hk
+  xcallHe hR with (⟨x.S, x.B, x.d, { x.σ with core := c5 }, g5, x.lo, x.a.cv.type⟩ : T.WArgs Handle) (frame := F6)
   case hd => decide
   case hmem =>
     simp only [CcvI.resolveWR, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [memRegion_zero]; xnormt; xent
+    rw [h48, memRegion_zero]; xnormt; xent
   case hal => dsimp only; bv_omega
-  case hdf => rfl
+  case hdf => exact hdf
   case hargs =>
-    simp only [CcvI.resolveWR, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨hS', hB', ⟨zext32 h12 ht, hcvl.2⟩, T.lo_grows _ _ _ _ _ hg5 hlo, by simp only [calleeNeed]; omega⟩
+    simp only [CcvI.resolveWR, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h48]
+    exact ⟨hS', hB', ⟨zext32 h12 ht, hlv5⟩, hlo, by simp only [calleeNeed]; omega⟩
   case hacc =>
-    simp only [CcvI.resolveWR, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨hacc, hsa8⟩
-  case hstk => simp only [Reg64s.get64]; exact hstk8
+    simp only [CcvI.resolveWR, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h48]
+    exact ⟨hacc, hsa48⟩
+  case hstk => simp only [Reg64s.get64, h48]; exact hstk48
   case hend =>
     intro ra' a' s' hends hm'
     exact Runs.done (Or.inl (Or.inr ⟨hends.trans h14 h15 hkept, by xdrop hm'⟩))
@@ -790,21 +991,54 @@ theorem r_fv {k : Nat} (hk : XInfixAt code k)
   refine wpS_open2 (fun u6 p6 hp => ?_)
   obtain ⟨σ6, g6⟩ := p6
   obtain ⟨hm6, -, hg6⟩ := hp
+  rw [show T.fvw _ = T.fvw x from hfv5] at hm6
   obtain ⟨hres6c, hσ6⟩ := liftC_ok hm6
   obtain ⟨c6, rfl⟩ : ∃ c, σ6 = { x.σ with core := c } := ⟨_, hσ6⟩
-  have hfv6 : T.fv { x.σ with core := c6 } g6 = T.fv x.σ x.g := (T.fv_core x.σ g5 c6 g6 hg6).trans hfv5
-  have hlv6 : T.LiveEW { x.σ with core := c6 } x.a.cv.type := ⟨T.live_grows hg6 hcvl.2.1, T.dec_grows hg6 hcvl.2.2⟩
+  have hfv6 : T.fv { x.σ with core := c6 } g6 = T.fv x.σ x.g := (T.fv_core { x.σ with core := c5 } g5 c6 g6 hg6).trans hfv5
+  have hlv6 : T.LiveEW { x.σ with core := c6 } x.a.cv.type := ⟨T.live_grows hg6 hlv5.1, T.dec_grows hg6 hlv5.2⟩
+  xrun hk
+  xcut (.both c6 g6)
+  · exact ⟨hsp, h12, h14, h15, rfl, hkept, hS, hB, hal, hlv6, T.lo_grows _ _ _ _ _ hg6 hlo, by simp only [ccvNeed, calleeNeed]; omega, hacc, hsa,
+      T.grows_trans hg hg6, hfv6, hval c6 hm6⟩
+  · simp only [callEntry, Reg64s.get64, Reg64s.set64, memRegion_zero] at hm
+    simp only [BothMem]
+    rw [h48] at hm
+    xsep hm
+
+set_option maxHeartbeats 4000000 in
+/-- `check_constant_val__both`: the inference and the sort, the epilogue. -/
+theorem r_both {k : Nat} (hk : XInfixAt code k)
+    (hI : T.inferW.Meets 0 (Kraken.Labels.label! "infer"))
+    (hE : T.ensureSortW.Meets 0 (Kraken.Labels.label! "ensure_sort"))
+    (x : T.WArgs CcvArgs) (R : SepProp) (ra : Int64) (t : MachineData)
+    (c6 : T.C.CS) (g6 : T.G) : (cuts T x R ra t).Region ((ccvWK T).Outcome 0 x R ra t) (.both c6 g6) := by
+  xenter hk
+  obtain ⟨hsp, h12, h14, h15, hdf, hkept, hS, hB, hal, hlv6, hlo, hneed, hacc, hsa, hg, hfv6, hval0⟩ := hpre
+  have ht := T.live_lt hlv6.1
+  simp only [ccvNeed, calleeNeed] at hneed
+  have hsa48 : StackArea x.lo (t.regs.rsp.toBitVec - 48#64) := hsa.below (n := 48) (by omega)
+  have hn48 := need48 hneed
+  have hstk48 : StackAt 0 (t.regs.rsp.toBitVec - 48#64) := hsa48.guard (by omega)
+  have h48 : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 48#64 := by rw [hsp]; bv_omega
+  have hS' : s.regs.r14.toBitVec = x.S := by rw [h14]; exact hS
+  have hB' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
+  have hsa8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
+    rw [show s.regs.rsp.toBitVec - 8#64 = _ from h48]; exact hsa48
+  have hstk8 : StackAt 0 (s.regs.rsp.toBitVec - 8#64) := by
+    rw [show s.regs.rsp.toBitVec - 8#64 = _ from h48]; exact hstk48
+  have hn8 : x.lo.toNat + 2048 ≤ (s.regs.rsp.toBitVec - 8#64).toNat := by
+    rw [show s.regs.rsp.toBitVec - 8#64 = _ from h48]; exact hn48
   xrun hk
   xcallHe hI with (⟨x.S, x.B, x.d, { x.σ with core := c6 }, g6, x.lo, x.a.cv.type⟩ : T.WArgs Handle) (frame := F7)
   case hd => decide
   case hmem =>
-    simp only [CcvI.inferW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [memRegion_zero]; xnormt; xent
+    simp only [BothMem, CcvI.inferW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    rw [h48, memRegion_zero]; xnormt; xent
   case hal => dsimp only; bv_omega
-  case hdf => rfl
+  case hdf => exact hdf
   case hargs =>
     simp only [CcvI.inferW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    refine ⟨hS', hB', ⟨zext32 h12 ht, ?_, ?_, hlv6⟩, T.lo_grows _ _ _ _ _ (T.grows_trans hg5 hg6) hlo, by bv_omega⟩
+    refine ⟨hS', hB', ⟨zext32 h12 ht, ?_, ?_, hlv6⟩, hlo, by bv_omega⟩
     all_goals first | trivial | rfl | simp
   case hacc =>
     simp only [CcvI.inferW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -836,7 +1070,7 @@ theorem r_fv {k : Nat} (hk : XInfixAt code k)
   case hargs =>
     simp only [CcvI.ensureSortW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨hS', hB', ⟨zext32 hr7.1 hty, ?_, hr7.2⟩,
-      T.lo_grows _ _ _ _ _ (T.grows_trans hg5 (T.grows_trans hg6 hg7)) hlo, by simp only [calleeNeed]; bv_omega⟩
+      T.lo_grows _ _ _ _ _ hg7 hlo, by simp only [calleeNeed]; bv_omega⟩
     all_goals first | trivial | rfl | simp
   case hacc =>
     simp only [CcvI.ensureSortW, CcvI.amW, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -863,21 +1097,23 @@ theorem r_fv {k : Nat} (hk : XInfixAt code k)
   have hq24 : RdOK (t.regs.rsp.toBitVec - 24#64) 8 := hrd40.within (by bv_omega)
   have hq32 : RdOK (t.regs.rsp.toBitVec - 32#64) 8 := hrd40.within (by bv_omega)
   have hccv : checkConstantValAtR T.C T.K (T.fvw x) x.a.cv x.a.aO x.a.aR x.a.aS x.σ.core = .ok ((), c8) := by
-    refine ccvAt_of (c1 := c6) (c2 := c7) (ty := ty) (u := u) hF.1 (hF.2.1 (by omega)) (hF.2.2.1 (by omega))
-      (hF.2.2.2 (by omega)) h57.1 h57.2.1 h57.2.2 hfv0 hal5 ?_ ?_ ?_
-    · rw [show T.fvw x = T.fv x.σ g5 from hfv5.symm]; exact hres6c
+    refine hval0 ty c7 u c8 ?_ ?_
     · rw [show T.fvw x = T.fv { x.σ with core := c6 } g6 from hfv6.symm]; exact hinf
     · rw [show T.fvw x = T.fv { { x.σ with core := c6 } with core := c7 } g7 from hfv7.symm]; exact hens
   xrun hk
   xend
   refine amW_ret T (x := x) (v := ()) (σ' := { { { x.σ with core := c6 } with core := c7 } with core := c8 })
     (g' := g8) rfl rfl ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ?_ trivial
-    (T.grows_trans hg (T.grows_trans hg5 (T.grows_trans hg6 (T.grows_trans hg7 hg8)))) ?_
+    (T.grows_trans hg (T.grows_trans hg7 hg8)) ?_
   · exact liftC_eq hccv
   · rw [stack_split x.lo t.regs.rsp.toBitVec 48 (by omega), region48]
     exact Satisfies.mono (by xent) hm
 
-/-- **`check_constant_val` meets `T.ccvW`** (M4a's `checkConstantValAt` at the layout's view, on the core's state)
+/-- `names_consts` over the tier's layout, from its contract over the arms' cells. -/
+theorem namesConstsW_ofR (A : ArmsIR) (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (namesConstsCR A).Meets d l) :
+    (CcvI.namesConstsWR (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofWR A hFL x) R ra t
+
+/-- **`check_constant_val` meets `ccvWK T`** (M4a's `checkConstantValAt` at the layout's view, on the core's state)
 on every host that holds its code, at every placement, over the abstract cells `T`: RELATIVE to the contracts of its
 eight callees. -/
 theorem ccvW_meets_code {k : Nat} (hk : XInfixAt code k)
@@ -885,11 +1121,13 @@ theorem ccvW_meets_code {k : Nat} (hk : XInfixAt code k)
     (hLS : T.litShapeW.Meets 0 (Kraken.Labels.label! "lit_shape_ok"))
     (hND : T.lpsNodupW.Meets 0 (Kraken.Labels.label! "lps_nodup"))
     (hH : T.hlbW.Meets 0 (Kraken.Labels.label! "has_loose_bvar_in"))
+    (hFi : T.namesFirstWR.Meets 0 (Kraken.Labels.label! "names_first"))
+    (hN : T.namesConstsWR.Meets 0 (Kraken.Labels.label! "names_consts"))
     (hA : T.allLPW.Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
     (hR : T.resolveWR.Meets 0 (Kraken.Labels.label! "cv_resolve"))
     (hI : T.inferW.Meets 0 (Kraken.Labels.label! "infer"))
     (hE : T.ensureSortW.Meets 0 (Kraken.Labels.label! "ensure_sort")) :
-    T.ccvWR.Meets 0 (Kraken.Labels.label! "check_constant_val") := by
+    (ccvWK T).Meets 0 (Kraken.Labels.label! "check_constant_val") := by
   intro x R ra t hcall hargs hacc _
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
@@ -898,36 +1136,13 @@ theorem ccvW_meets_code {k : Nat} (hk : XInfixAt code k)
       | .red g => r_red T hk x R ra t g
       | .sry g => r_sry T hk x R ra t g
       | .lit g => r_lit T hk hLS hND hH x R ra t g
-      | .fv g => r_fv T hk hA hR hI hE x R ra t g) .entry rfl
+      | .fv g => r_fv T hk hFi hN hA x R ra t g
+      | .names c g => r_names T hk hR x R ra t c g
+      | .both c g => r_both T hk hI hE x R ra t c g) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-theorem check_constant_val_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.check_constant_val k)
-    (hF : T.envFindW.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hLS : T.litShapeW.Meets 0 (Kraken.Labels.label! "lit_shape_ok"))
-    (hND : T.lpsNodupW.Meets 0 (Kraken.Labels.label! "lps_nodup"))
-    (hH : T.hlbW.Meets 0 (Kraken.Labels.label! "has_loose_bvar_in"))
-    (hA : T.allLPW.Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
-    (hR : T.resolveWR.Meets 0 (Kraken.Labels.label! "cv_resolve"))
-    (hI : T.inferW.Meets 0 (Kraken.Labels.label! "infer"))
-    (hE : T.ensureSortW.Meets 0 (Kraken.Labels.label! "ensure_sort")) :
-    T.ccvWR.Meets 0 (Kraken.Labels.label! "check_constant_val") :=
-  ccvW_meets_code T (Code.ccv_infix hk) hF hLS hND hH hA hR hI hE
-
-/-- **At the declaration level**: `check_constant_val` meets ArmsIface2's `ccvC A`, given `FvLift A` (which follows from
-`AtDecl A` by `fvLift_of_atDecl`) and the eight callees' ArmsIface2 contracts. -/
-theorem ccv_meets_decl (A : ArmsIR) (hFL : FvLiftR A) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.check_constant_val k)
-    (hF : (envFindCR A).Meets 0 (Kraken.Labels.label! "env_find"))
-    (hLS : (litShapeCR A).Meets 0 (Kraken.Labels.label! "lit_shape_ok"))
-    (hND : (lpsNodupCR A).Meets 0 (Kraken.Labels.label! "lps_nodup"))
-    (hH : (hlbCR A).Meets 0 (Kraken.Labels.label! "has_loose_bvar_in"))
-    (hA : (allLPCR A).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
-    (hR : (resolveCR A).Meets 0 (Kraken.Labels.label! "cv_resolve"))
-    (hI : (inferCR A).Meets 0 (Kraken.Labels.label! "infer"))
-    (hE : (ensureSortCR A).Meets 0 (Kraken.Labels.label! "ensure_sort")) :
-    (ccvCR A).Meets 0 (Kraken.Labels.label! "check_constant_val") :=
-  ccvC_of_WR A hFL (check_constant_val_meets (A.toCcv hFL) hk (envFindW_ofR A hFL hF) (litShapeW_ofR A hFL hLS)
-    (lpsNodupW_ofR A hFL hND) (hlbW_ofR A hFL hH) (allLPW_ofR A hFL hA) (resolveW_ofR A hFL hR) (inferW_ofR A hFL hI)
-    (ensureSortW_ofR A hFL hE))
+/-- At the declaration level: `ccvCK A` from `ccvWK` over the arms' cells. -/
+theorem ccvCK_of_WK (A : ArmsIR) (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (ccvWK (A.toCcv hFL)).Meets d l) : (ccvCK A).Meets d l :=
+  fun x R ra t => h (toWR A hFL x) R ra t
 
 end ConLecheX86.F2.Prove.F9.Arms.CheckConstantVal

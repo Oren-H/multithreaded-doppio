@@ -35,6 +35,7 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
+import ConLecheX86.F2.Prove.PinsC16.F9.PinsC.DivModPinCutsText
 
 open Kraken.X64
 
@@ -53,9 +54,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC Con
 
 variable [XHost] (A : ArmsIR)
 
-/-- **DMV's `RoundHits` holds** (it was a named hypothesis of `r_variant`): DMM's `round_some` at the round's state,
-with `PinsDSOK`'s pin list, invariants, inline handles and `WF`, and `Keep`'s name (`fN`) and frame (`same`: the pin
-list and the inline handles are the entry's). -/
 theorem roundHits_of (hL : CoreLaws A.C) (x : AArgsR A RecK) (cv : CValH) (v : Handle) (hh : ReducibilityHint) :
     ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinV.RoundHits (A := A) x cv v hh := by
   intro N f σ g stS k q st' ps' hK hds hpv

@@ -5,7 +5,7 @@ import Kraken.X64.Parser
 import ConLecheX86.Pilot.Words
 import ConLecheX86.Pilot.WordArrays
 import ConLecheX86.Prove.Nat.Limbs
-import ConLecheX86Text.Nat6
+import AsmRead
 
 open Kraken.X64
 

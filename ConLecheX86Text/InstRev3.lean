@@ -6,9 +6,8 @@ public import AsmRead
 
 namespace ConLecheX86.Text
 
-asm_text_open InstRev3 from "../text/InstRev3/MANIFEST"
-  sha256 "3af41b737d63cd4aede89cceed64e75b84da39ae22140c1340e33d812458c0b7"
+asm_text InstRev3 from "../text/InstRev3/MANIFEST"
+  sha256 "3ec9f6e0a2fa878f4f58161423781e9ea67a1a70309bd847c9a8d4bdeded85ed"
   allowed "../tools/asmread/allowed-instructions.tsv"
-  outside ["cl_exhausted"]
 
 end ConLecheX86.Text

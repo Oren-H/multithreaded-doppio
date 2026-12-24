@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.Nest.Container
 import ConLecheX86.F2.Prove.F11.Nest.FrameMatesAtF2
 import ConLecheX86.F2.Prove.F11.Nest.GroupCtors
 import ConLecheX86Text.F2
+import ConLecheX86.F2.Prove.F11.Nest.GroupCtorsText
+import ConLecheX86.F2.Prove.F11.Nest.Code.IbNestContainerText
 
 open Kraken.X64
 

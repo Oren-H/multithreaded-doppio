@@ -34,7 +34,6 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Prove.Store.MakerTail2
 import ConLecheX86.F2.Store.HotLemmas2
@@ -84,12 +83,7 @@ theorem findIdx_vs_some {vs : List (BitVec 32)} {c m : Nat} (hm : m < vs.length)
     simpa using h1
 
 omit [XHost] in
-theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c :=
-  ⟨h2.len.trans h1.len, fun j hj => (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj),
-    Nat.le_trans h1.top h2.top,
-    ⟨h2.tabs.1.trans h1.tabs.1, h2.tabs.2.1.trans h1.tabs.2.1, h2.tabs.2.2.1.trans h1.tabs.2.2.1,
-      h2.tabs.2.2.2.1.trans h1.tabs.2.2.2.1, h2.tabs.2.2.2.2.1.trans h1.tabs.2.2.2.2.1,
-      h2.tabs.2.2.2.2.2.trans h1.tabs.2.2.2.2.2⟩⟩
+theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 theorem lt32_of_decodeL {st : Store} (hwf : st.WF) {h : Nat} {l : ConLeche.Level} (hd : st.decodeL h = some l) :
     h < 2 ^ 32 := by

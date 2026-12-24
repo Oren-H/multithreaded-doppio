@@ -1,12 +1,15 @@
 import ConLecheX86.Prove.F11.G4T.KSpec
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F11G4T1
+import AsmRead
 import ConLecheX86.Prove.F11.KCallees
 import ConLecheX86.Prove.F11.G0.Contracts
 import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.Prove.F9.LpsEq
-import ConLecheX86.Prove.F5.SpineC
+import ConLecheX86.Prove.Store.Acc
+import ConLecheX86.M3a.RedBase
+import X86WP.Heap.Store
+import X86WP.Mech.Contract
 import ConLecheX86.Prove.F11.G4T.K53Erase
 import ConLecheX86.Prove.F11.G4T.MajorOfMem
 import ConLecheX86.Prove.F11.TierLend
@@ -29,8 +32,7 @@ open ConLecheX86.Prove.F9 (pointsToWords32RO words32RO_splitB)
 
 namespace ConLecheX86.Prove.F11.G4T.K53
 
-open ConLecheX86.Prove.F11.G4T.IbTargetMajorOf (tagOf_const viewConst_const spine_model getAppFn_hit
-  getAppArgs_hit numArgsS_len tagOf_other)
+open ConLecheX86.Prove.F11.G4T.IbTargetMajorOf (numArgsS_len)
 
 /-! ## The model: the rest of `targetK53` at the cuts -/
 

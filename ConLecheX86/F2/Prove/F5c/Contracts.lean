@@ -1,4 +1,3 @@
-import ConLecheX86Text.F2
 import ConLecheX86.Prove.Walk.Memo
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.F2.Prove.F7.Knot

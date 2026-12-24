@@ -3,6 +3,7 @@ import ConLecheX86.F2.Prove.F11.Nest.FrameNames
 import ConLecheX86.F2.Prove.F11.Nest.FrameHoles80
 import ConLecheX86.F2.Prove.F11.Nest.FrameFrl80
 import ConLecheX86Text.F2
+import ConLecheX86.F2.Prove.F11.Nest.PosFileCodeText
 
 open Kraken.X64
 

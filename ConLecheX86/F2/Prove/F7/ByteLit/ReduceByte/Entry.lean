@@ -40,13 +40,13 @@ theorem r_entry {kk : Nat} (hk : XInfixAt code kk) (hview : LitView V) (f : Nat)
   rename_i hguard
   have hlim : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact hguard
-  have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by have : cStackSlack = 1048576 := rfl; omega
+  have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
   obtain ⟨hfrR, hfrW⟩ : StackAt 24 s.regs.rsp.toBitVec := harea.guard h24
   obtain ⟨f1, b, c, us, hv, hl, hh⟩ := hch
   have hok := hrep.1
   have hL := hview _ _ _ hrep
   have hlen := hL.len
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   obtain ⟨huf, hub, hlf, hlb, hf32, hb32⟩ := app_units hok hv
   have hdi3 : s.regs.rdi.toBitVec.toNat + 3 ≤ x.x.img.us.length := by rw [hdi]; exact viewE_span hok hv
   have hC : ∀ st : MachineData, st.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 24#64 → st.df = false → Kept t st →

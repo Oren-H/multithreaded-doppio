@@ -45,7 +45,7 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 open ConLecheX86.Prove.F11
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.Nest (NctxFix NsCells NsAcc)
-open ConLecheX86.F2.Prove.F11.NestN.Nctx (NcA ctxSig ctxC NctxFixIn)
+open ConLecheX86.F2.Prove.F11.NestN.Nctx (NcA ctxSig ctxC)
 
 set_option autoImplicit false
 

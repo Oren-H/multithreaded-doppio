@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.FrPost.FrSideKeepRec2
 import ConLecheX86.F2.Prove.F10.FrMainKeepVW
@@ -9,7 +9,6 @@ import ConLecheX86.F2.Compose.PinsF2MRest
 import ConLecheX86.F2.Compose.Supply.PayRo
 import ConLecheX86.F2.Compose.Supply.PayCallees
 import ConLecheX86.F2.Compose.Supply.PayHppK
-import ConLecheX86.F2.Compose.Supply.PayStream
 import ConLecheX86.F2.Compose.Supply.PayHcellsF2
 import ConLecheX86.F2.Compose.FrPost.HEPay
 import ConLecheX86.F2.Compose.FrPost.FrMainPremJ5
@@ -74,7 +73,7 @@ abbrev CMVW [XHost] (mp : MapAt) :
 /-- `bi_init`'s contract with the literal word at the stronger view, at every map, every `i0` and every word `lr`
 (`fr_main_meetsVW`'s binder). -/
 def HbiV : Prop :=
-  ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+  ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (m : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT m).V.Img) (lr : BitVec 64),
     (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC
       (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT m)
@@ -82,63 +81,53 @@ def HbiV : Prop :=
 
 /-- `fr_reset_ids`'s contract at the stronger view, at every map and every `i0`, reservation 272. -/
 def HrsV : Prop :=
-  ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+  ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (m : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT m).V.Img),
-    (ConLecheX86.F2.Compose.Supply.ResetTwin.frResetTC
+    (ConLecheX86.F2.Prove.F1.Gap.frResetG
       (ConLecheX86.F2.Prove.F10.FrMainC16.frV
         (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT m)
           (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.geoP m i0)))).Meets 272
       (Kraken.Labels.label! "fr_reset_ids")
 
 def HpaV : Prop :=
-  ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+  ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
     (mp : MapAt) (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT mp.M).V.Img) pre,
-    (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.Twin.frParseCT
+    (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Gap.frParseF
       (ConLecheX86.F2.Prove.F10.FrMainC16.frV
         (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT mp.M)
           (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.geoP mp.M i0)))
-      ((ConLecheX86.F2.Prove.F10.FrMainC16.TwinB.lineFcB mp.M.cStrbuf).view pre) (fun _ _ => true))).Meets 496
+      ((ConLecheX86.F2.Prove.F10.FrMainC16.TwinB.lineFcB mp.M.cStrbuf).view pre) (fun _ _ => true))).Meets 552
       (Kraken.Labels.label! "fr_parse")
 
-def HrnV : Prop :=
-  ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
-    (mp : MapAt) (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT mp.M).V.Img) pre,
-    (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Rn.rnFrontCT
-      (ConLecheX86.F2.Prove.F10.FrMainC16.frV
-        (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT mp.M)
-          (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.geoP mp.M i0)))
-      ((ConLecheX86.F2.Prove.F10.FrMainC16.TwinB.lineFcB mp.M.cStrbuf).view pre) (fun _ _ => true))).Meets 496
-      (Kraken.Labels.label! "rn_front")
-
-theorem fmVW (h64 : System.Platform.numBits = 64) (hbiV : HbiV) (hrsV : HrsV) (hpaV : HpaV) (hrnV : HrnV) [XHost]
-    [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] (mp : MapAt) :
+theorem fmVW (h64 : System.Platform.numBits = 64) (hbiV : HbiV) (hrsV : HrsV) (hpaV : HpaV) [XHost]
+    [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] (mp : MapAt) :
     (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.frMainCTVW mp.M mp.M.cStrbuf (fun _ _ => true)
       ConLecheX86.F2.Prove.F10.HoistRoom.hoistV ConLecheX86.F2.Compose.Value.prelude3
       ConLecheX86.F2.Prove.F10.PrepTwinC16.hiKeep16).Meets (712 + 16) (Kraken.Labels.label! "fr_main") :=
   ConLecheX86.F2.Prove.F10.FrMainC16.Keep.fr_main_meetsVW
     (Classical.choose_spec ConLecheX86.F2.Compose.Supply.PayRo.pay_hk)
-    (D := 712) (dr := 272) (dp := 496) (dq := 712)
+    (D := 712) (dr := 272) (dp := 552) (dq := 712)
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (hbiV mp.M) (hrsV mp.M) (hpaV mp) (hrnV mp)
+    (hbiV mp.M) (hrsV mp.M) (hpaV mp)
     ConLecheX86.F2.Compose.Supply.PayHppK.pay_hpp_closed
     ConLecheX86.F2.Compose.Supply.PayCallees.pay_hpn
-    (ConLecheX86.F2.Compose.Supply.PayStream.pay_hstream_closed h64)
     (ConLecheX86.F2.Prove.F1.Rn.streamInOK_closed h64 _)
 
-noncomputable def frSideRec2K (h64 : System.Platform.numBits = 64) (hbiV : HbiV) (hrsV : HrsV) (hpaV : HpaV) (hrnV : HrnV)
-    (k0 k1 : Nat) [inst : XHost] [hh : HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
-    (_hc : Code ConLecheX86.Text.Version14.code k0) (hr : Code ConLecheX86.Text.Version14.rodata k1) :
-    FrSideTJE ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata
+noncomputable def frSideRec2K (h64 : System.Platform.numBits = 64) (hbiV : HbiV) (hrsV : HrsV) (hpaV : HpaV)
+    (k0 k1 : Nat) [inst : XHost] [hh : HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    (_hc : Code ConLecheX86.Text.Version26.code k0) (hr : Code ConLecheX86.Text.Version26.rodata k1) :
+    FrSideTJE ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata
       (fun a => ConLecheX86.F2.Compose.Supply.HclImcMAt.MMi a) ConLecheX86.F2.Compose.PinsM.ERec2 k0 k1
       (fun a => ConLecheX86.F2.Prove.F9.ClCheckCap.topRoom (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M (Wof a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)) :=
   ConLecheX86.F2.Compose.FrPost.FrSideKeepRec2.withKeep
     (ConLecheX86.F2.Compose.FrPost.FrSideTJEAt.frSideTJEAtAT
-      (codeH := ConLecheX86.Text.Version14.code)
+      (codeH := ConLecheX86.Text.Version26.code)
       (k0h := (Classical.choose (ConLecheX86.F2.Compose.FrPost.FrSideKeepRec2.hostWit (inst := inst))).1)
       (k1h := (Classical.choose (ConLecheX86.F2.Compose.FrPost.FrSideKeepRec2.hostWit (inst := inst))).2.1)
       (a₀ := (Classical.choose (ConLecheX86.F2.Compose.FrPost.FrSideKeepRec2.hostWit (inst := inst))).2.2.1)
-      (t₀ := (Classical.choose (ConLecheX86.F2.Compose.FrPost.FrSideKeepRec2.hostWit (inst := inst))).2.2.2)
+      (t₀ := (Classical.choose (ConLecheX86.F2.Compose.FrPost.FrSideKeepRec2.hostWit (inst := inst))).2.2.2.1)
+      (Q := (Classical.choose (ConLecheX86.F2.Compose.FrPost.FrSideKeepRec2.hostWit (inst := inst))).2.2.2.2)
       (fun a => ConLecheX86.F2.Compose.Supply.HclImcMAt.MMi a) ConLecheX86.F2.Compose.PinsM.ERec2 k0 k1
       (room := fun _ _ => true) (D := 712)
       ConLecheX86.F2.Prove.F10.PrepTwinC16.hiKeep16 ConLecheX86.F2.Compose.Bridge.FrPreJ5.fr_preJ5_stmt hr
@@ -151,7 +140,7 @@ noncomputable def frSideRec2K (h64 : System.Platform.numBits = 64) (hbiV : HbiV)
       (ConLecheX86.F2.Compose.Supply.TwinApplyG.pre_imgF2 hr)
       (ConLecheX86.F2.Compose.Supply.TwinApplyG.preLen_imgF2 hr)
       (by decide)
-      (fun mp => ConLecheX86.F2.Prove.F10.FrMainC16.Keep.meets_twin_of_Q (fmVW h64 hbiV hrsV hpaV hrnV mp))
+      (fun mp => ConLecheX86.F2.Prove.F10.FrMainC16.Keep.meets_twin_of_Q (fmVW h64 hbiV hrsV hpaV mp))
       (ConLecheX86.F2.Compose.PinsM.pay_hpostT_rec2M h64
         (by intro _ _ k0 k1; exact ConLecheX86.F2.Compose.FrPost.HEPay.hE_qAt h64)
         (ConLecheX86.F2.Compose.Supply.PayHcellsF2.pay_hcells_closed h64) k0 k1))
@@ -168,7 +157,7 @@ noncomputable def frSideRec2K (h64 : System.Platform.numBits = 64) (hbiV : HbiV)
         ConLecheX86.F2.Compose.Value.prelude3 712
         ⟨ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a, ConLecheX86.Prove.F9.ClCheck.Lof a,
           ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf_is hok⟩).pre
-        (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a, ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) e ∗
+        (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a, ConLecheX86.F2.Compose.Bridge.StackMasks.loR a) e ∗
         (ConLecheX86.F2.Compose.FrPost.FrameJ5.FrFJ5 a ∗ ConLecheX86.F2.Compose.PinsM.Keep.KeepR a)
       exact ConLecheX86.F2.Compose.Bridge.FrPreJ5.fr_preJ5K_stmt (712 + 16) a e
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a) hb hok hw h14 h15 hsp
@@ -190,37 +179,38 @@ noncomputable def frSideRec2K (h64 : System.Platform.numBits = 64) (hbiV : HbiV)
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5_ok a).pb
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5_ok a).inA
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5_ok a).inB
+        (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5_ok a).sm
         (ConLecheX86.F2.Compose.FrPost.FrMainPremJ5.hdup_c3 hr)
         (ConLecheX86.F2.Compose.FrPost.FrMainPremJ5.hrc_c3 hr a)
         (ConLecheX86.F2.Compose.FrPost.FrMainPremJ5.hdeps_c3 hr a)
         (ConLecheX86.F2.Compose.FrPost.FrMainPremJ5.hfrro_c3 hr a))
 
-noncomputable def frSideRec2VW (h64 : System.Platform.numBits = 64) (hbiV : HbiV) (hrsV : HrsV) (hpaV : HpaV) (hrnV : HrnV)
-    (k0 k1 : Nat) [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
-    (hc : Code ConLecheX86.Text.Version14.code k0) (hr : Code ConLecheX86.Text.Version14.rodata k1) :
-    FrSideTJE ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata
+noncomputable def frSideRec2VW (h64 : System.Platform.numBits = 64) (hbiV : HbiV) (hrsV : HrsV) (hpaV : HpaV)
+    (k0 k1 : Nat) [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    (hc : Code ConLecheX86.Text.Version26.code k0) (hr : Code ConLecheX86.Text.Version26.rodata k1) :
+    FrSideTJE ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata
       (fun a => ConLecheX86.F2.Compose.Supply.HclImcMAt.MMi a) ConLecheX86.F2.Compose.PinsM.ERec2 k0 k1
       (fun a => ConLecheX86.F2.Prove.F9.ClCheckCap.topRoom (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M (Wof a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)) :=
-  reC (frSideRec2K h64 hbiV hrsV hpaV hrnV k0 k1 hc hr) (sigC CMVW)
-    (sigC_meets (fun mp => meets_area (fmVW h64 hbiV hrsV hpaV hrnV mp)))
+  reC (frSideRec2K h64 hbiV hrsV hpaV k0 k1 hc hr) (sigC CMVW)
+    (sigC_meets (fun mp => meets_area (fmVW h64 hbiV hrsV hpaV mp)))
     (fun _ _ => rfl) (fun _ _ h => h) (fun _ _ h => h) (fun _ _ _ _ h => h) (fun _ _ _ h => h)
     (by
       rintro ⟨mp, y, lo⟩ t s
       exact sepConj_mono_left (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.frMainCTQ_post_le y t s))
 
 /-- The side's ghost is the twin side's, `frxM`. -/
-theorem frSideRec2VW_frx (h64 : System.Platform.numBits = 64) (hbiV : HbiV) (hrsV : HrsV) (hpaV : HpaV) (hrnV : HrnV)
-    (k0 k1 : Nat) [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
-    (hc : Code ConLecheX86.Text.Version14.code k0) (hr : Code ConLecheX86.Text.Version14.rodata k1) :
-    (frSideRec2VW h64 hbiV hrsV hpaV hrnV k0 k1 hc hr).side.frx = ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5M.frxM :=
+theorem frSideRec2VW_frx (h64 : System.Platform.numBits = 64) (hbiV : HbiV) (hrsV : HrsV) (hpaV : HpaV)
+    (k0 k1 : Nat) [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    (hc : Code ConLecheX86.Text.Version26.code k0) (hr : Code ConLecheX86.Text.Version26.rodata k1) :
+    (frSideRec2VW h64 hbiV hrsV hpaV k0 k1 hc hr).side.frx = ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5M.frxM :=
   rfl
 
 /-- The side's frame is `FrFJ5 a ∗ KeepR a`. -/
-theorem frSideRec2VW_FrF (h64 : System.Platform.numBits = 64) (hbiV : HbiV) (hrsV : HrsV) (hpaV : HpaV) (hrnV : HrnV)
-    (k0 k1 : Nat) [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
-    (hc : Code ConLecheX86.Text.Version14.code k0) (hr : Code ConLecheX86.Text.Version14.rodata k1) (a : CallArgs) :
-    (frSideRec2VW h64 hbiV hrsV hpaV hrnV k0 k1 hc hr).side.FrF a =
+theorem frSideRec2VW_FrF (h64 : System.Platform.numBits = 64) (hbiV : HbiV) (hrsV : HrsV) (hpaV : HpaV)
+    (k0 k1 : Nat) [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    (hc : Code ConLecheX86.Text.Version26.code k0) (hr : Code ConLecheX86.Text.Version26.rodata k1) (a : CallArgs) :
+    (frSideRec2VW h64 hbiV hrsV hpaV k0 k1 hc hr).side.FrF a =
       (ConLecheX86.F2.Compose.FrPost.FrameJ5.FrFJ5 a ∗ ConLecheX86.F2.Compose.PinsM.Keep.KeepR a) :=
   rfl
 

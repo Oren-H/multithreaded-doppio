@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Node1
+import AsmRead
 
 open Kraken.X64
 
@@ -37,8 +37,5 @@ nat_make__zero:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Node1.fn.nat_make := by rfl
 
 end ConLecheX86.Prove.Nat.Make

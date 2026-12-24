@@ -11,9 +11,8 @@ open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86
 
 namespace ConLecheX86.Prove.F7.FnzArms
 
-open ConLecheX86.Prove.F7.FormerSortLoop (zext32 wpS_ent end_any tag_val tag_of tag_ne live_of_decode)
-open ConLecheX86.Prove.F7.FormerNeverZero (Cut cuts ResendPre WalkPre outcomeCL ret_out40 lo32_read
-  hi32_read)
+open ConLecheX86.Prove.F7.FormerSortLoop (zext32 wpS_ent end_any live_of_decode)
+open ConLecheX86.Prove.F7.FormerNeverZero (Cut lo32_read)
 
 /-- A handle that decodes as a level is a node's handle: `1 ≤ u < 2^32`. -/
 theorem decL_bounds {st : Store} (hwf : st.WF) {u : Handle} {l : ConLeche.Level}

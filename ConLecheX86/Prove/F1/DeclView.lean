@@ -32,6 +32,14 @@ variable [XHost] in
 def DeclAcc (S : BitVec 64) (d : DeclImg) : Prop :=
   WrOK S 4096 ∧ WrOK d.db (8 * d.dw.length) ∧ WrOK d.bb (8 * d.bw.length)
 
+variable [XHost] in
+/-- The bytes a step of the fold may access: the state block, and DECL and BLOCK to READ: no step of it writes a record. -/
+def DeclRd (S : BitVec 64) (d : DeclImg) : Prop :=
+  WrOK S 4096 ∧ RdOK d.db (8 * d.dw.length) ∧ RdOK d.bb (8 * d.bw.length)
+
+variable [XHost] in
+theorem DeclAcc.rd {S : BitVec 64} {d : DeclImg} (h : DeclAcc S d) : DeclRd S d := ⟨h.1, RdOK.of_wr h.2.1, RdOK.of_wr h.2.2⟩
+
 /-! ## The u32 lists of BLOCK -/
 
 /-- The u32 at u32-index `j` from word `o` of a word list (little-endian: index `2i` is the low half of word
@@ -145,14 +153,36 @@ def firstType : List CInfoH → Option CValH
 
 /-! ## A DECL record -/
 
+def ownBit (w0 : BitVec 64) : Nat := w0.toNat / 2 ^ 62 % 2
+
+theorem ownBit_le (w0 : BitVec 64) : ownBit w0 ≤ 1 := by unfold ownBit; omega
+
+def FirstW (w0 : BitVec 64) (n : Nat) : Prop := w0.toNat = n + 2 ^ 62 * ownBit w0
+
+/-- A word without the bit. -/
+theorem FirstW.plain {w0 : BitVec 64} {n : Nat} (h : w0.toNat = n) (hn : n < 2 ^ 62) : FirstW w0 n := by
+  unfold FirstW ownBit; omega
+
+/-- A word with the bit. -/
+theorem FirstW.own {w0 : BitVec 64} {n : Nat} (h : w0.toNat = n + 2 ^ 62) (hn : n < 2 ^ 62) : FirstW w0 n ∧ ownBit w0 = 1 := by
+  unfold FirstW ownBit; omega
+
+/-- The kind byte. -/
+theorem FirstW.kind {w0 : BitVec 64} {n : Nat} (h : FirstW w0 n) : w0.toNat % 256 = n % 256 := by unfold FirstW at h; omega
+
+/-- The byte of the sub-kind. -/
+theorem FirstW.sub {w0 : BitVec 64} {n : Nat} (h : FirstW w0 n) : w0.toNat / 256 % 256 = n / 256 % 256 := by unfold FirstW at h; omega
+
+theorem FirstW.shr {w0 : BitVec 64} {n : Nat} (h : FirstW w0 n) (hn : n < 2 ^ 62) : w0.toNat / 2 ^ 62 = ownBit w0 := by unfold FirstW at h; omega
+
 /-- **A DECL record decodes to `r`**: its four words `w0 .. w3`, with BLOCK `ws` below `top`. -/
 def DeclAt (ws : List (BitVec 64)) (top : Nat) (w0 w1 w2 w3 : BitVec 64) : DeclH → Prop
   | .axiomDecl cv => w0.toNat = 1 ∧ CVAt ws top w1 w2.toNat cv ∧ w3.toNat = 0
-  | .defnDecl cv v h => w0.toNat = 2 + 256 * hintCode h ∧ CVAt ws top w1 (w2.toNat % 2 ^ 32) cv ∧
+  | .defnDecl cv v h => FirstW w0 (2 + 256 * hintCode h) ∧ CVAt ws top w1 (w2.toNat % 2 ^ 32) cv ∧
       w2.toNat / 2 ^ 32 = v ∧ w3.toNat = hintHeight h
-  | .thmDecl cv v => w0.toNat = 3 ∧ CVAt ws top w1 (w2.toNat % 2 ^ 32) cv ∧ w2.toNat / 2 ^ 32 = v ∧
+  | .thmDecl cv v => FirstW w0 3 ∧ CVAt ws top w1 (w2.toNat % 2 ^ 32) cv ∧ w2.toNat / 2 ^ 32 = v ∧
       w3.toNat = 0
-  | .opaqueDecl cv v => w0.toNat = 4 ∧ CVAt ws top w1 (w2.toNat % 2 ^ 32) cv ∧ w2.toNat / 2 ^ 32 = v ∧
+  | .opaqueDecl cv v => FirstW w0 4 ∧ CVAt ws top w1 (w2.toNat % 2 ^ 32) cv ∧ w2.toNat / 2 ^ 32 = v ∧
       w3.toNat = 0
   | .quotDecl k cv => w0.toNat = 5 + 256 * quotCode k ∧ CVAt ws top w1 w2.toNat cv ∧ w3.toNat = 0
   | .indDecl block nP => w0.toNat = 6 + 2 ^ 32 * nP ∧ w2.toNat = 0 ∧ BlockAt ws top w3.toNat block ∧
@@ -181,9 +211,9 @@ theorem DeclAt.tag {ws : List (BitVec 64)} {top : Nat} {w0 w1 w2 w3 : BitVec 64}
     (h : DeclAt ws top w0 w1 w2 w3 r) : w0.toNat % 256 = declTag r := by
   cases r with
   | axiomDecl cv => obtain ⟨h0, -⟩ := h; simp [declTag, h0]
-  | defnDecl cv v hh => obtain ⟨h0, -⟩ := h; simp only [declTag, h0]; omega
-  | thmDecl cv v => obtain ⟨h0, -⟩ := h; simp [declTag, h0]
-  | opaqueDecl cv v => obtain ⟨h0, -⟩ := h; simp [declTag, h0]
+  | defnDecl cv v hh => obtain ⟨h0, -⟩ := h; rw [h0.kind]; simp only [declTag]; omega
+  | thmDecl cv v => obtain ⟨h0, -⟩ := h; exact h0.kind
+  | opaqueDecl cv v => obtain ⟨h0, -⟩ := h; exact h0.kind
   | quotDecl k cv => obtain ⟨h0, -⟩ := h; simp only [declTag, h0]; omega
   | indDecl b nP => obtain ⟨h0, -⟩ := h; simp only [declTag, h0]; omega
 

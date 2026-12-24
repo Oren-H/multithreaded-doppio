@@ -168,7 +168,9 @@ theorem StoreImgOK2.setNW {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st i
         (fun m hm => setNW_getD_ne (Ne.symm hm))
       have h6 : 6 ≤ en.node.units := by rw [hv]; cases v <;> simp [Node.units, Node.small, Node.words]
       simp only [Handle] at *
-      omega }
+      omega
+    floor := hok.floor
+    tie := hok.tie_same (fun _ => rfl) }
 
 /-! ## The view after an install -/
 

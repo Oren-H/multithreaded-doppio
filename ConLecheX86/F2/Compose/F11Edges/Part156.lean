@@ -1,31 +1,10 @@
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Bridge.Ovl
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeForms
 import ConLecheX86.F2.Prove.F11.Blk.InstallForms
 import ConLecheX86.F2.Prove.F11.Blk.InstallStated
 import ConLecheX86.F2.Prove.F11.NestState.Accept
 import ConLecheX86.F2.Prove.F11.Nest.Holes
-import ConLecheX86.Prove.F11.Blk.InstallForms
-import ConLecheX86.Prove.F11.Blk.Install
-import ConLecheX86.Prove.F11.Blk.InstallIBCuts
-import AsmRead
-import ConLecheX86Text.Checker2
-import ConLecheX86.Prove.F11.Blk.InstallIBEntry
-import ConLecheX86.Prove.F11.Blk.InstallIBMem
-import ConLecheX86.Prove.F11.Blk.InstallIBCtorB
-import ConLecheX86.Prove.F11.Blk.InstallIBFrame
-import ConLecheX86.Prove.F11.Blk.InstallIBMeas
-import ConLecheX86.Prove.F11.Blk.InstallIBModel
-import ConLecheX86.Prove.F11.Blk.InstallIBBumpRecs
-import ConLecheX86.Prove.F11.Blk.CrecMakeForms
-import ConLecheX86.Prove.F11.Tbl.Contracts
-import ConLecheX86.Prove.F11.G2.EnvForms
-import ConLecheX86.Prove.Kit.Atoms
-import ConLecheX86.Prove.F11.Blk.RecFireLv
-import ConLecheX86.Prove.F11.Blk.RecFireWords
-import ConLecheX86.Compose.Bridge.Ovl
-import ConLecheX86.Prove.F11.Blk.RecFireLvD
-import ConLecheX86.Prove.F11.Blk.LevelsLive
-import ConLecheX86.Prove.F11.Blk.InstallIBIndAsm
 import ConLecheX86.F2.Prove.F11.G2.Caps
 import ConLecheX86.F2.Prove.F11.G2.Ctors
 import ConLecheX86.F2.Prove.F11.Iota.Contracts
@@ -37,6 +16,7 @@ import ConLecheX86.F2.Prove.F9.LpsEq
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Bridge.FormerShape
 import ConLecheX86.F2.Compose.Bridge.Alloc
+import ConLecheX86.Compose.Bridge.Ovl
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.TierNoRO
 import ConLecheX86.F2.Compose.Views
@@ -161,39 +141,15 @@ import ConLecheX86.F2.Prove.Walk.LiftModel
 import ConLecheX86.Prove.F11.NestState.AcceptCuts
 import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Heap.Field
-import ConLecheX86.Prove.F11.NestState.AcceptLemmas
-import ConLecheX86.Prove.F11.NestState.KeyIn
 import ConLecheX86.Prove.F11.NestState.Freeze
-import ConLecheX86.Prove.F11.Nest.Code.IbNestGroup
 import ConLecheX86.Prove.F11.Nest.GroupCtors
-import ConLecheX86.Prove.F7.KEnv
-import ConLecheX86.Prove.F11.TierCall
-import ConLecheX86.Prove.F11.FamForm
-import ConLecheX86.Prove.F11.Drv.PassCtorClassBound
-import ConLecheX86.Prove.F11.Nest.FrameMates
-import ConLecheX86.Prove.F11.Nest.Holes
-import ConLecheX86.Prove.F11.G2.CapsR0
-import ConLecheX86.Prove.F11.G2.CapsR1
-import ConLecheX86.Prove.F11.G2.CapsR2
-import ConLecheX86.Prove.F11.G2.CapsR3
-import ConLecheX86.Prove.F11.G2.CapsR4
-import ConLecheX86.Prove.F11.G2.Ctors
-import ConLecheX86.Prove.F11.Iota.Contracts
 import ConLecheX86.Prove.F11.Iota.RecOfMinors
 import ConLecheX86.Prove.F11.DabsArms
-import ConLecheX86.Prove.Env.View
 import ConLecheX86.Prove.F11.Iota.AnnEqCuts
 import ConLecheX86.Prove.F11.Iota.ListLvlEq
 import ConLecheX86.Prove.F11.Iota.PartsRel
 import ConLecheX86.Prove.F11.Iota.RuleReadsForm
-import ConLecheX86.Prove.Env.Contracts
-import ConLecheX86.Prove.F5.SpineC
-import ConLecheX86.Prove.F9.LpsEq
-import ConLecheX86Text.F11IotaRead1
-import ConLecheX86.Compose.Views
 import ConLecheX86.Prove.F11.Iota.AnnIdentK
-import ConLecheX86.Compose.Bridge.FormerShape
-import ConLecheX86.Compose.Bridge.Alloc
 import ConLecheX86.Prove.F9.ArmsIface
 import ConLecheX86.Compose.TierF11
 import ConLecheX86.Prove.F11.Iota.FlagsAtForms
@@ -203,13 +159,10 @@ import ConLecheX86.Prove.F11.NestN.NctxForms
 import ConLecheX86.Prove.F11.MentionsC
 import ConLecheX86.Prove.F11.NestOccForms
 import ConLecheX86.Prove.F11.RfvC
-import Kraken.X64.Parser
-import X86WP.Core
 import ConLecheX86.Prove.Walk.Wrap
 import X86WP.Loop.Tactic
 import X86WP.Mech.Conseq
 import ConLecheX86.Prove.F11.RfvGoCuts
-import ConLecheX86.Prove.Walk.LiftModel
 import ConLecheX86.Prove.F11.RfvGoArm
 import ConLecheX86.Prove.F11.RfvGoArm2
 import ConLecheX86.Prove.F11.HoleM
@@ -218,8 +171,6 @@ import ConLecheX86.Prove.F11.RappsCode
 import ConLecheX86.Prove.F11.RappGoREntry
 import ConLecheX86.Prove.F11.PhCsM
 import ConLecheX86.Prove.F11.DepthC
-import ConLecheX86Text.F11Nroot1
-import ConLecheX86Text.F11G0_1
 import ConLecheX86.Prove.F11.G4.P3SpecSF
 import ConLecheX86.Prove.F11.G4.P4BlockSpec
 import ConLecheX86.Prove.F11.Drv.CheckBlockPassR10
@@ -227,15 +178,6 @@ import ConLecheX86.Prove.F11.Nest.Keeps158
 import ConLecheX86.Compose.Bridge.RfvK
 import ConLecheX86.Prove.F11.NestState.CtorNfC
 import ConLecheX86.Prove.F11.NestN.UniformK
-import ConLecheX86.Prove.Env.EnvFind
-import ConLecheX86.Prove.Env.TableLemmas
-import ConLecheX86.Prove.Env.InstallCv
-import ConLecheX86.Prove.Env.InstallW
-import ConLecheX86.Prove.Env.FactsOk
-import ConLecheX86.Prove.F9.Exh
-import ConLecheX86.Compose.Bridge.B11Gen
-import ConLecheX86.Prove.Store.MakersVC
-import ConLecheX86.Prove.Store.MkBVar
 
 open Kraken.X64
 
@@ -262,7 +204,7 @@ variable [XHost]
 /-! ## `ib_caps_at` and `ib_check_ctors` -/
 
 theorem edge_ib_install__ovl_push
-    (f_ovl_push : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ovl_push k →
+    (f_ovl_push : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.ovl_push k →
       F2.Prove.Env.ovlPushC.Meets 0 (Kraken.Labels.label! "ovl_push"))
     {k k_op : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_install k)
@@ -271,7 +213,7 @@ theorem edge_ib_install__ovl_push
     (hN : ∀ S B x, SepProp.NoRO (F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
     {L2o : ConLecheX86.Model.Lim2} (hW : ConLecheX86.F2.Compose.Bridge.OvlLaws L2o W)
     (FA : RO → BitVec 64 → BlockShape → Prop) (nd nc : Nat) (hnc : 160 + nc ≤ nd)
-    (h_op : XInfixAt ConLecheX86.Text.F2.fn.ovl_push k_op)
+    (h_op : XInfixAt ConLecheX86.Text.Version26.fn.ovl_push k_op)
     (hA : (F2.Prove.F11.G2.allocIC
       (ConLecheX86.F2.Prove.F11.Blk.envTier W K I hI hN) nc).Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (hIR : (F2.Prove.F11.G2.isRecC (ConLecheX86.F2.Prove.F11.Blk.envTier W K I hI hN)).Meets 0

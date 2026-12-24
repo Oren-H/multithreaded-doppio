@@ -18,7 +18,6 @@ import ConLecheX86.F2.Store.HotLemmas2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.FlushCone.Cap16.PromoteArea
-import ConLecheX86Text.Checker3C16
 import ConLecheX86.Prove.F11.Tac
 
 open Kraken.X64

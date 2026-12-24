@@ -115,7 +115,7 @@ theorem ckeep_teleAppliedH (s : StrGate.Sb) : ∀ (Ts : List Expr) (i : Nat) (a 
   | T :: Ts, i, a => by
     simp only [StrGate.teleAppliedH]
     refine ckeep_bind (ckeep_stH hC s T) (fun h => ?_)
-    refine ckeep_bind (ckeep_liftStore hC.store_with internE_flags) (fun x => ?_)
+    refine ckeep_bind (ckeep_liftStore hC.store_with mkFVar_flags) (fun x => ?_)
     refine ckeep_bind (ckeep_liftStore hC.store_with internE_flags) (fun a' => ?_)
     exact ckeep_teleAppliedH s Ts (i + 1) a'
 
@@ -227,17 +227,6 @@ theorem ckeep_utf8StoredH (V : EnvV) : CKeep C (StrGate.utf8StoredH C V) := by
   · exact ckeep_pure _
   · exact ckeep_pure _
 
-theorem ckeep_strCertPinH (pins : List NatOpPinSet) (pst : Pins.PinSt) (inl : Handle × Handle) (V : EnvV) :
-    CKeep C (StrGate.strCertPinH C pins pst inl V) := by
-  refine ckeep_bind (ckeep_of_csame (csame_envTestH V _)) (fun b1 => ?_)
-  split
-  · refine ckeep_bind (ckeep_utf8StoredH hC V) (fun o => ?_)
-    split
-    · refine ckeep_bind (ckeep_litFlagsH hC V) (fun fl => ?_)
-      exact ckeep_gateLoopH hC V fl _ _ _ _ inl pins 0 pst
-    · exact ckeep_exitW _
-  · exact ckeep_exitW _
-
 theorem ckeep_ofListGateH (pins : List NatOpPinSet) (pst : Pins.PinSt) (inl : Handle × Handle) (V : EnvV)
     (ci : CInfoH) (c : Handle) : CKeep C (StrGate.ofListGateH C pins pst inl V ci c) := by
   refine ckeep_bind (ckeep_of_csame (csame_nameOf c)) (fun N => ?_)
@@ -259,17 +248,6 @@ theorem ckeep_ofListGateH (pins : List NatOpPinSet) (pst : Pins.PinSt) (inl : Ha
       · exact ckeep_gateLoopH hC V fl _ _ _ _ inl pins 0 pst
     · exact ckeep_exitW _
   · exact ckeep_exitW _
-
-theorem ckeep_strGateBeforeH (pins : List NatOpPinSet) (pst : Pins.PinSt) (inl : Handle × Handle) (V : EnvV)
-    (r : DeclH) : CKeep C (StrGate.strGateBeforeH C pins pst inl V r) := by
-  intro s s' a h
-  simp only [StrGate.strGateBeforeH] at h
-  split at h
-  · split at h
-    · exact ckeep_strCertPinH hC pins pst inl V s s' a h
-    · simp only [Except.ok.injEq, Prod.mk.injEq] at h
-      rw [h.2]
-  · exact nomatch h
 
 end Core
 

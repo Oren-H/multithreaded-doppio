@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.Base
 public import ConLecheX86.M3a.LevelInst
 public import ConLecheX86.M3a.Inst1
@@ -429,7 +428,7 @@ def openPisAtFvars : Nat → Handle → Nat → AM σ (Option (List Handle × Ha
     if (← tagOf h) == ETag.forallE then
       match ← view h with
       | .forallE dom body => do
-        let fv ← internE (.fvar i dom)
+        let fv ← internFVarE i dom
         let b ← instantiate1Fast coreWalkFuel body fv 0
         match ← openPisAtFvars n b (i + 1) with
         | some (fvs, e) => pure (some (fv :: fvs, e))
@@ -445,7 +444,7 @@ def openPisRawGoSh (acc : Array Handle) :
       match ← view h with
       | .forallE dom body => do
         let d ← instantiateListFastSh coreWalkFuel dom acc 0
-        let fv ← internE (.fvar i d)
+        let fv ← internFVarE i d
         match ← openPisRawGoSh (acc.push fv) n body (i + 1) with
         | some (fvs, acc', e) => pure (some (fv :: fvs, acc', e))
         | none => pure none

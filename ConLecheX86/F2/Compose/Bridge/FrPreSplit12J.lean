@@ -1,11 +1,14 @@
+import ConLecheX86.Hand.Prove.F0.XlimWord
+import ConLecheX86.F2.Compose.AgainCells
+import ConLecheX86.Hand.Kept.FrLater
 import ConLecheX86.Compose.Bridge.FrPreSplit8J
+import ConLecheX86.Hand.PinTie.KRfl
 import ConLecheX86.Compose.Bridge.FrPreSplit4M
 import ConLecheX86.F2.Compose.FrPost.FrameJ5
 import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterCap
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -77,51 +80,128 @@ open ConLecheX86.Hand.KeptTblEntry (tblEntry)
 namespace ConLecheX86.F2.Compose.Bridge.FrPreSplit12J
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
-/-! ## Stage 4: the store tables' part -/
+/-! ## Stage 4: the store tables' part and the word `S_GAPS` -/
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 16000000 in
+/-- The state word that holds `S_GAPS` in its low half: zero at the entry, no word the text writes there. -/
+def S_GAPS : Nat := 3696
+
+/-- Stage 4's pick: the table view's and `S_GAPS`. -/
+def T12G : List Nat := T12 ++ [S_GAPS]
+
+#kernel_rfl rest4WJ_T12_fn (fun (a : CallArgs) => (ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4WJ a).filter (fun p => inT T12G p.1))
+  (fun (a : CallArgs) => ConLecheX86.F2.Compose.Bridge.FrPreSplit4M.taken4W a)
+
 theorem rest4WJ_T12 (a : CallArgs) :
-    (ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4WJ a).filter (fun p => inT T12 p.1) = ConLecheX86.F2.Compose.Bridge.FrPreSplit4M.taken4W a := by
-  simp only [ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest3WJ,
-    ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest2WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest15WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest1WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.restWJ, List.filter_filter]
-  rfl
+    (ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4WJ a).filter (fun p => inT T12G p.1) = ConLecheX86.F2.Compose.Bridge.FrPreSplit4M.taken4W a := congrFun rest4WJ_T12_fn a
 
-set_option maxRecDepth 100000 in
-theorem rest4ZJ_T12 : ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4ZJ.filter (inT T12) = taken4Z := by
-  decide
+#kernel_rfl rest4ZJ_T12_fn (ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4ZJ.filter (inT T12G))
+  (taken4Z ++ [S_GAPS])
 
-set_option maxHeartbeats 8000000 in
+theorem rest4ZJ_T12 : ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4ZJ.filter (inT T12G) = taken4Z ++ [S_GAPS] := rest4ZJ_T12_fn
+
+#kernel_rfl rest4AJ_T12_fn (fun (M : LMap) (inl : Nat) => (rest4AJ M inl).filter (fun p => inT T12G p.1))
+  (fun (M : LMap) (inl : Nat) => taken4A M.toLMap inl)
+
 theorem rest4AJ_T12 (M : LMap) (inl : Nat) :
-    (rest4AJ M inl).filter (fun p => inT T12 p.1) = taken4A M.toLMap inl := by
-  rfl
+    (rest4AJ M inl).filter (fun p => inT T12G p.1) = taken4A M.toLMap inl := congrFun (congrFun rest4AJ_T12_fn M) inl
+
+/-- One zero word more. -/
+theorem cells3_zero (W : BitVec 64) (lw : List (Nat × BitVec 64)) (lz : List Nat) (la : List (Nat × Nat × Nat)) (o : Nat) :
+    Cells3 W lw (lz ++ [o]) la = Cells3 W lw lz la ∗ ((W + BitVec.ofNat 64 o) ↦₆₄ 0#64) := by
+  unfold Cells3
+  rw [List.map_append, ConLecheX86.Prove.F0.Layout.cellsAt_append]
+  simp only [List.map_cons, List.map_nil, cellsAt, sepConj_emp]
+  ac_rfl
 
 /-- The words left after stage 4. -/
-def rest5WJ (a : CallArgs) : List (Nat × BitVec 64) := (ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4WJ a).filter (fun p => !inT T12 p.1)
+def rest5WJ (a : CallArgs) : List (Nat × BitVec 64) := (ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4WJ a).filter (fun p => !inT T12G p.1)
 
 /-- The zero words left after stage 4. -/
-def rest5ZJ : List Nat := ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4ZJ.filter (fun o => !inT T12 o)
+def rest5ZJ : List Nat := ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4ZJ.filter (fun o => !inT T12G o)
 
-def rest5AJ (M : LMap) (inl : Nat) : List (Nat × Nat × Nat) := (rest4AJ M inl).filter (fun p => !inT T12 p.1)
+def rest5AJ (M : LMap) (inl : Nat) : List (Nat × Nat × Nat) := (rest4AJ M inl).filter (fun p => !inT T12G p.1)
+
+/-- The state word that holds the running walk's number and the older one (two u32): zero at the entry, no word the text writes there. -/
+def S_WN_NUM : Nat := 3640
+
+/-- The word whose upper half (`3660`) says when a closing begins to ask: zero at the entry, no word the text writes there. -/
+def S_CTX_FIRST : Nat := 3656
+
+/-- The last number given to a place (`S_CTX_SER`): zero at the entry, no word the text writes there. -/
+def S_CTX_SER : Nat := 3664
+
+/-- The word that carries a term from `whnf_core` to the head machine: zero at the entry, no word the text writes there. -/
+def S_HEAD_SCR : Nat := 3712
+
+def S_MQ_PLACE : Nat := 3744
+def S_MQ_GATE : Nat := 3824
+def S_MQ_CRED : Nat := 3832
+
+/-- The two words of the heads that come back: zero at the entry, no word the text writes there. -/
+def S_HEAD_ON : Nat := 3848
+def S_SUM_OFF : Nat := 3752
+
+/-- How many nests are open whose bodies are inferred (`S_DEEP_OPEN`): zero at the entry, no word the text writes there. -/
+def S_DEEP_OPEN : Nat := 3760
+
+def S_DEEP_SEEN : Nat := 3768
+
+/-- The number of names given (`S_CTX_TOP`): zero at the entry, no word the text writes there. -/
+def S_CTX_TOP : Nat := 3672
+
+/-- The closing walk's word (`S_CTX_LOW`): zero at the entry, no word the text writes there. -/
+def S_CTX_LOW : Nat := 3680
+
+/-- The nine words of the list of far numbers (its mask, its room and its place, the three words of the last question, the three counters): zero at the entry, no word the
+text writes there. -/
+def farOffs : List Nat := [3720, 3728, 3736, 3776, 3784, 3792, 3800, 3808, 3816]
+
+/-- **The list's memory at the entry**: its words 0, its area zero. -/
+def FarZ (M : LMap) (W : BitVec 64) : SepProp :=
+  (((W + 3720#64) ↦₆₄ 0#64) ∗ ((W + 3728#64) ↦₆₄ 0#64) ∗ ((W + 3736#64) ↦₆₄ 0#64)) ∗
+    (((W + 3776#64) ↦₆₄ 0#64) ∗ ((W + 3784#64) ↦₆₄ 0#64) ∗ ((W + 3792#64) ↦₆₄ 0#64)) ∗
+    (((W + 3800#64) ↦₆₄ 0#64) ∗ ((W + 3808#64) ↦₆₄ 0#64) ∗ ((W + 3816#64) ↦₆₄ 0#64)) ∗
+    zbytes (ConLecheX86.Prove.F0.Layout.at' W M.far) (16 * 2 ^ M.farMaxLog)
+
+/-- The two words of the reader's level name masks: zero at the entry, no word the text writes there. -/
+def maskZeros : List Nat := [4032, 4040]
+
+/-- **Those words at the entry**, with the bound of the expressions' masks (`S_XMLIM`), which the text writes, and the levels' masks (`MasksLayout.W_LMSK`), all zero. -/
+def MskZ (W : BitVec 64) (xl : Nat) : SepProp := ((W + 4032#64) ↦₆₄ 0#64) ∗ ((W + 4040#64) ↦₆₄ 0#64) ∗ ((W + 4048#64) ↦₆₄ ConLecheX86.Prove.F0.Layout.nb xl) ∗
+  zbytes (W + 57741376#64) 524288
 
 def capOffs6 : List Nat :=
   [S_SCR_BASE, S_SCR_MARK, S_TAPP_MARKR, S_TLAM_MARKR, S_TPI_MARKR, S_TGEN_MARK, S_FLUSH_N, S_PROMO_TOP,
     S_PROMO_LIMIT, S_SMALL, S_ARENA_END, S_ENV_SCAN, S_INST_MASK, S_INST_BASE, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_SLOT, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_MASK, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_MASK2,
     ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_IDX2, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_IDX,
     ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_BASE2, ConLecheX86.Hand.Prove.F0.LxLayout.S_LX_BASE, W_INST,
-    ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE, ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL]
+    ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE, ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL,
+    S_WN_NUM, ConLecheX86.F2.Prove.F0.LayoutJoinM.S_WN_D1, S_CTX_TOP, S_CTX_LOW, S_CTX_FIRST, S_CTX_SER, S_HEAD_SCR, S_MQ_PLACE, S_SUM_OFF, S_DEEP_OPEN, S_DEEP_SEEN, S_MQ_GATE, S_MQ_CRED, S_HEAD_ON,
+    ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.AskLayout.S_ASK_BASE, ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_FULL,
+    ConLecheX86.Hand.Prove.F0.Pair2Words.S_PAIR2_BASE, ConLecheX86.Hand.Prove.F0.Pair2Words.S_PAIR_ROOM] ++
+    farOffs ++ [ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_FULL, ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_FULL] ++ maskZeros ++ [ConLecheX86.Hand.Prove.F0.XlimWord.S_XMLIM]
 
-set_option maxRecDepth 100000 in
-theorem rest5ZJ_cap : rest5ZJ.filter (inT capOffs6) =
-    [ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, S_FLUSH_N, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_SLOT] := by
-  decide
+#kernel_rfl rest5ZJ_cap_fn (rest5ZJ.filter (inT capOffs6))
+  (([ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, S_FLUSH_N, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_SLOT, S_WN_NUM, S_CTX_FIRST, S_CTX_SER,
+      S_CTX_TOP, S_CTX_LOW, S_HEAD_SCR, 3720, 3728, 3736, S_MQ_PLACE, S_SUM_OFF, S_DEEP_OPEN, S_DEEP_SEEN, 3776, 3784, 3792, 3800, 3808, 3816, S_MQ_GATE, S_MQ_CRED, S_HEAD_ON, 4032, 4040] : List Nat))
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 100000 in
+theorem rest5ZJ_cap :
+    rest5ZJ.filter (inT capOffs6) =
+    [ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, S_FLUSH_N, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_SLOT, S_WN_NUM, S_CTX_FIRST, S_CTX_SER,
+      S_CTX_TOP, S_CTX_LOW, S_HEAD_SCR, 3720, 3728, 3736, S_MQ_PLACE, S_SUM_OFF, S_DEEP_OPEN, S_DEEP_SEEN, 3776, 3784, 3792, 3800, 3808, 3816, S_MQ_GATE, S_MQ_CRED, S_HEAD_ON, 4032, 4040] := rest5ZJ_cap_fn
+
+#kernel_rfl rest5AJ_cap_fn (fun (M : LMap) (inl : Nat) => (rest5AJ M inl).filter (fun p => inT capOffs6 p.1))
+  (fun (M : LMap) (inl : Nat) => [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES),
+        (ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_FULL, M.far, 16 * 2 ^ M.farMaxLog), (W_INST, M.inst, 16 * 2 ^ M.sideMaxLog), (ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL, M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES),
+        (ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_FULL, M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES),
+        (ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_FULL, M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES)])
+
 theorem rest5AJ_cap (M : LMap) (inl : Nat) :
     (rest5AJ M inl).filter (fun p => inT capOffs6 p.1) =
-      [(W_INST, M.inst, 16 * 2 ^ M.sideMaxLog), (ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL, M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES)] := by
-  rfl
+      [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES),
+        (ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_FULL, M.far, 16 * 2 ^ M.farMaxLog), (W_INST, M.inst, 16 * 2 ^ M.sideMaxLog), (ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL, M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES),
+        (ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_FULL, M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES),
+        (ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_FULL, M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES)] := congrFun (congrFun rest5AJ_cap_fn M) inl
 
 /-- The words left after stage 6. -/
 def rest6WJ (a : CallArgs) : List (Nat × BitVec 64) := (rest5WJ a).filter (fun p => !inT capOffs6 p.1)
@@ -146,16 +226,20 @@ def capWordsJ (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64)
     (ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_BASE2, (tblEntry M W inl).base2),
     (ConLecheX86.Hand.Prove.F0.LxLayout.S_LX_BASE,
       ConLecheX86.Prove.F0.Layout.at' W ConLecheX86.Hand.Prove.F0.LxLayout.W_LX),
-    (ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE, ConLecheX86.Prove.F0.Layout.at' W M.pwm)]
+    (ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE, ConLecheX86.Prove.F0.Layout.at' W M.pwm),
+    (ConLecheX86.Hand.Prove.F0.AskLayout.S_ASK_BASE, ConLecheX86.Prove.F0.Layout.at' W M.ask),
+    (ConLecheX86.Hand.Prove.F0.Pair2Words.S_PAIR2_BASE, ConLecheX86.Prove.F0.Layout.at' W M.pair2),
+    (ConLecheX86.Hand.Prove.F0.Pair2Words.S_PAIR_ROOM, ConLecheX86.Hand.Prove.F0.Pair2Words.roomNumW),
+    (ConLecheX86.Hand.Prove.F0.XlimWord.S_XMLIM, ConLecheX86.Prove.F0.Layout.nb (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM M inl)),
+    (ConLecheX86.F2.Prove.F0.LayoutJoinM.S_WN_D1, 4294967296#64)]
 
 omit [XHost] in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 40000000 in
+#kernel_rfl rest5WJ_cap_fn (fun (a : CallArgs) => (rest5WJ a).filter (fun p => inT capOffs6 p.1))
+  (fun (a : CallArgs) => capWordsJ (mapOf a) (Wof a) a.b.size (Lof a))
+
+omit [XHost] in
 theorem rest5WJ_cap (a : CallArgs) :
-    (rest5WJ a).filter (fun p => inT capOffs6 p.1) = capWordsJ (mapOf a) (Wof a) a.b.size (Lof a) := by
-  simp only [rest5WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest3WJ,
-    ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest2WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest15WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.rest1WJ, ConLecheX86.F2.Compose.Bridge.FrPreSplit6J.restWJ, List.filter_filter]
-  rfl
+    (rest5WJ a).filter (fun p => inT capOffs6 p.1) = capWordsJ (mapOf a) (Wof a) a.b.size (Lof a) := congrFun rest5WJ_cap_fn a
 
 omit [XHost] in
 /-- **The INST table's log is at most the map's largest side log.** -/
@@ -172,43 +256,139 @@ theorem base2_entry (M : LMap) (W : BitVec 64) (inl : Nat) :
   rw [Nat.mul_comm 8 (2 ^ lgInstM M inl)]
 
 omit [XHost] in
+/-- The table of the states met before is `ASK_WORDS` words. -/
+theorem ask_words : ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES = 8 * ConLecheX86.Hand.Kept.FrAsk.ASK_WORDS := by
+  rw [ConLecheX86.Hand.Kept.FrAsk.ASK_WORDS_eq]; rfl
+
+omit [XHost] in
+/-- The word of the room and the number is the image's two words of four bytes. -/
+theorem roomNum_halves (W : BitVec 64) :
+    ((W + 3856#64) ↦₆₄ ConLecheX86.Hand.Prove.F0.Pair2Words.roomNumW) =
+      (((W + 3856#64) ↦₃₂ BitVec.ofNat 32 ConLecheX86.F2.Prove.Kept.PairHome.hBound) ∗ ((W + 3860#64) ↦₃₂ 1#32)) := by
+  have e : W + 3856#64 + 4#64 = W + 3860#64 := by rw [BitVec.add_assoc]; rfl
+  rw [X86WP.Heap.pointsTo64_halves, e]
+  rfl
+
+/-- The list of the questions that are asked later with its two words, as the entry finds it: every word 0. -/
+def LaterZ (W : BitVec 64) : SepProp := ConLecheX86.Hand.Kept.FrLater.entryZ W
+
+omit [XHost] in
+/-- The area of the open context's second table is the places' numbers and the table behind them; behind a gap of half a MiB, the kept answers about recursors, and
+behind them the table of the heads that come back; behind a gap of 561,216 bytes, the head of the list of the questions that are asked later, and behind another its
+entries. -/
+theorem places_zero (W : BitVec 64) :
+    (ConLecheX86.Prove.F0.Layout.at' W ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER ↦ₛ List.replicate ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES 0) =
+      (((W + 54525952#64) ↦₆₄* List.replicate 65536 0#64) ∗ ((W + 55050240#64) ↦₆₄* List.replicate 131072 0#64)) ∗
+        ((W + 56098816#64) ↦ₛ List.replicate 524288 0) ∗ (ConLecheX86.Hand.Kept.FrAsk.rkBase W ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrRk.RK_WORDS 0#64) ∗
+        (ConLecheX86.Hand.Kept.FrAsk.hotBase W ↦₆₄* List.replicate ConLecheX86.Hand.Prove.F0.CellsLayout.HOT_WORDS 0#64) ∗ ((W + 57704448#64) ↦ₛ List.replicate 561216 0) ∗
+        ((W + 58265728#64) ↦ₛ List.replicate 454528 0) ∗ LaterZ W := by
+  have e : ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES = 8 * 65536 + (8 * 131072 + (524288 + (8 * 131072 + (8 * 4096 + (561216 + (8 * 8 + (454528 + 8 * (8 + 1048568)))))))) := rfl
+  have a1 : ConLecheX86.Prove.F0.Layout.at' W ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER = W + 54525952#64 := rfl
+  have a2 : W + 54525952#64 + BitVec.ofNat 64 (8 * 65536) = W + 55050240#64 := by rw [BitVec.add_assoc]; rfl
+  have a3 : W + 55050240#64 + BitVec.ofNat 64 (8 * 131072) = W + 56098816#64 := by rw [BitVec.add_assoc]; rfl
+  have a4 : W + 56098816#64 + BitVec.ofNat 64 524288 = ConLecheX86.Hand.Kept.FrAsk.rkBase W := by rw [BitVec.add_assoc]; rfl
+  have a5 : ConLecheX86.Hand.Kept.FrAsk.rkBase W + BitVec.ofNat 64 (8 * 131072) = ConLecheX86.Hand.Kept.FrAsk.hotBase W := by
+    show W + 56623104#64 + BitVec.ofNat 64 (8 * 131072) = W + 57671680#64
+    rw [BitVec.add_assoc]; rfl
+  have a6 : ConLecheX86.Hand.Kept.FrAsk.hotBase W + BitVec.ofNat 64 (8 * 4096) = W + 57704448#64 := by
+    show W + 57671680#64 + BitVec.ofNat 64 (8 * 4096) = W + 57704448#64
+    rw [BitVec.add_assoc]; rfl
+  have a7 : W + 57704448#64 + BitVec.ofNat 64 561216 = W + 58265664#64 := by rw [BitVec.add_assoc]; rfl
+  have a8 : W + 58265664#64 + BitVec.ofNat 64 (8 * 8) = W + 58265728#64 := by rw [BitVec.add_assoc]; rfl
+  have a9 : W + 58265728#64 + BitVec.ofNat 64 454528 = W + 58720256#64 := by rw [BitVec.add_assoc]; rfl
+  unfold LaterZ ConLecheX86.Hand.Kept.FrLater.entryZ
+  rw [ConLecheX86.Hand.Kept.FrLater.WORDS_eq]
+  rw [ConLecheX86.Hand.Kept.FrRk.RK_WORDS_eq, show ConLecheX86.Hand.Prove.F0.CellsLayout.HOT_WORDS = 4096 from rfl, ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero', ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero', ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero', ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero',
+    ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero', ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero', e, a1, ConLecheX86.Prove.F0.Layout.zbytes_add, a2, ConLecheX86.Prove.F0.Layout.zbytes_add, a3,
+    ConLecheX86.Prove.F0.Layout.zbytes_add, a4, ConLecheX86.Prove.F0.Layout.zbytes_add, a5, ConLecheX86.Prove.F0.Layout.zbytes_add, a6, ConLecheX86.Prove.F0.Layout.zbytes_add, a7, ConLecheX86.Prove.F0.Layout.zbytes_add, a8,
+    ConLecheX86.Prove.F0.Layout.zbytes_add, a9]
+  ac_rfl
+
+omit [XHost] in
+theorem ac_gap (x y z u l : SepProp) : x ∗ y ∗ z ∗ u ∗ l = l ∗ ((y ∗ z) ∗ (x ∗ u)) := by ac_rfl
+
+omit [XHost] in
+theorem ac_notes (s f a b x l c g : SepProp) : (((s ∗ f) ∗ (a ∗ b ∗ x)) ∗ c) ∗ (l ∗ g) = (((s ∗ f) ∗ (a ∗ b ∗ x ∗ l)) ∗ c) ∗ g := by ac_rfl
+
+omit [XHost] in
+/-- The gap behind the table of the heads that come back holds the place of the state block's copy, the word 0 behind it and, up to its end, the levels' masks. -/
+theorem gap_again (W : BitVec 64) :
+    ((W + 57704448#64) ↦ₛ List.replicate 561216 0) ⊢ zbytes (W + 57741376#64) 524288 ∗ (ConLecheX86.F2.Compose.Again0 W ∗ anyHeap) := by
+  have e : 561216 = 32768 + (4096 + (8 * 1 + (56 + 524288))) := rfl
+  have a1 : W + 57704448#64 + BitVec.ofNat 64 32768 = W + 57737216#64 := by rw [BitVec.add_assoc]; rfl
+  have a2 : W + 57737216#64 + BitVec.ofNat 64 4096 = W + 57741312#64 := by rw [BitVec.add_assoc]; rfl
+  have a3 : W + 57741312#64 + BitVec.ofNat 64 (8 * 1) = W + 57741320#64 := by rw [BitVec.add_assoc]; rfl
+  have a4 : W + 57741320#64 + BitVec.ofNat 64 56 = W + 57741376#64 := by rw [BitVec.add_assoc]; rfl
+  have w1 : ((W + 57741312#64) ↦ₛ List.replicate (8 * 1) 0) = ((W + 57741312#64) ↦₆₄ 0#64) := by
+    rw [← ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero']
+    show ((W + 57741312#64) ↦₆₄ 0#64) ∗ emp = _
+    rw [sepConj_emp]
+  have r1 : ((W + 57737216#64) ↦ₛ List.replicate 4096 0) ⊢ memRegion (W + 57737216#64) 4096 := ConLecheX86.Prove.F9.ClCheck.zb_region _ 4096
+  rw [e, ConLecheX86.Prove.F0.Layout.zbytes_add, a1, ConLecheX86.Prove.F0.Layout.zbytes_add, a2, ConLecheX86.Prove.F0.Layout.zbytes_add, w1, a3, ConLecheX86.Prove.F0.Layout.zbytes_add, a4]
+  unfold ConLecheX86.F2.Compose.Again0
+  refine entails_trans (sepConj_mono_right (sepConj_mono_left r1)) ?_
+  exact entails_trans (Entails.of_eq (ac_gap _ _ _ _ _)) (sepConj_mono_right (sepConj_mono_right (entails_anyHeap _)))
+
+omit [XHost] in
 set_option maxRecDepth 100000 in
 theorem capJ6 (M : LMap) (W : BitVec 64) (inl L : Nat) :
-    Cells3 W (capWordsJ M W inl L) [ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, S_FLUSH_N, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_SLOT]
-        [(W_INST, M.inst, 16 * 2 ^ M.sideMaxLog), (ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL, M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES)] ⊢
-      CapLay M W inl L ∗ anyHeap := by
+    Cells3 W (capWordsJ M W inl L) [ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, S_FLUSH_N, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_SLOT, S_WN_NUM,
+        S_CTX_FIRST, S_CTX_SER, S_CTX_TOP, S_CTX_LOW, S_HEAD_SCR, 3720, 3728, 3736, S_MQ_PLACE, S_SUM_OFF, S_DEEP_OPEN, S_DEEP_SEEN, 3776, 3784, 3792, 3800, 3808, 3816, S_MQ_GATE, S_MQ_CRED, S_HEAD_ON, 4032, 4040]
+        [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES),
+        (ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_FULL, M.far, 16 * 2 ^ M.farMaxLog), (W_INST, M.inst, 16 * 2 ^ M.sideMaxLog), (ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL, M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES),
+        (ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_FULL, M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES),
+        (ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_FULL, M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES)] ⊢
+      ((((W + 2184#64) ↦₆₄ ConLecheX86.Compose.OuterCap.smallBit L) ∗ FarZ M W) ∗ MskZ W (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM M inl)) ∗ (CapLay M W inl L ∗ (ConLecheX86.F2.Compose.Again0 W ∗ anyHeap)) := by
+  rw [← sepConj_assoc]
+  unfold MskZ
+  refine entails_trans ?_ (Entails.of_eq (ac_notes _ _ _ _ _ _ _ _))
   obtain ⟨d, hd⟩ : ∃ d, 16 * 2 ^ M.sideMaxLog = 8 * (2 ^ lgInstM M inl + 2 ^ lgInstM M inl) + d :=
     ⟨16 * 2 ^ M.sideMaxLog - 8 * (2 ^ lgInstM M inl + 2 ^ lgInstM M inl), by
       have := Nat.pow_le_pow_right (by decide : 0 < 2) (lgInstM_le_max M inl); omega⟩
   simp only [Cells3, List.map_nil, List.map_cons, zeroAreas, sepConj_emp]
   rw [hd, ConLecheX86.Prove.F0.Layout.zbytes_add, ← ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero',
     ← List.replicate_append_replicate, ConLecheX86.WordArrays.pointsToWords64_append, List.length_replicate,
-    base2_entry, ConLecheX86.Hand.Prove.F0.PwmLayout.pwm_bytes, ← ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero']
-  refine entails_trans (Entails.of_eq ?_) (sepConj_mono_right (entails_anyHeap
-    ((ConLecheX86.Prove.F0.Layout.at' W M.inst +
-        BitVec.ofNat 64 (8 * (2 ^ lgInstM M inl + 2 ^ lgInstM M inl))) ↦ₛ List.replicate d 0)))
-  unfold CapLay ConLecheX86.F2.Compose.OuterCap.capWords ConLecheX86.Hand.Kept.TblHead.tblHead
+    base2_entry, ConLecheX86.Hand.Prove.F0.PwmLayout.pwm_bytes, ← ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero', ask_words,
+    ← ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero', ConLecheX86.Hand.Kept.FrHome.home_bytes, ← ConLecheX86.Compose.Bridge.FrPreSplit12J.words64_zero', places_zero]
+  refine entails_trans (Entails.of_eq ?_) (sepConj_mono_right (entails_trans (sepConj_mono_left (gap_again W)) (by
+    rw [sepConj_assoc, sepConj_assoc]
+    exact sepConj_mono_right (sepConj_mono_right (entails_anyHeap (anyHeap ∗ (((ConLecheX86.Prove.F0.Layout.at' W M.inst +
+        BitVec.ofNat 64 (8 * (2 ^ lgInstM M inl + 2 ^ lgInstM M inl))) ↦ₛ List.replicate d 0) ∗ ((W + 56098816#64) ↦ₛ List.replicate 524288 0) ∗ ((W + 58265728#64) ↦ₛ List.replicate 454528 0))))))))
+  unfold LaterZ FarZ CapLay ConLecheX86.F2.Compose.OuterCap.capWordsNS ConLecheX86.Hand.Kept.TblHead.tblHead
     ConLecheX86.F2.Prove.Kept.MemoTable.tbl1Cells
     ConLecheX86.F2.Prove.Kept.MemoTable.tbl2Cells ConLecheX86.Hand.Kept.FrLx.entryExtra
-    ConLecheX86.Hand.Kept.FrPwm.entryExtra
-  simp only [capWordsJ, cellsAt, sepConj_emp, tblEntry,
+    ConLecheX86.Hand.Kept.FrPwm.entryExtra ConLecheX86.Hand.Kept.FrCtx.entryExtra ConLecheX86.Hand.Kept.FrXs.entryExtra ConLecheX86.Hand.Kept.HmW.zeros ConLecheX86.Hand.Kept.FrAsk.entryExtra ConLecheX86.Hand.Kept.FrHome.entryExtra
+  rw [← sepConj_assoc ((W + 3856#64) ↦₃₂ _), ← roomNum_halves]
+  rw [show (tblEntry M W inl).num = ConLecheX86.F2.Prove.Walk.Wn.numEntry from rfl, ConLecheX86.Hand.Kept.TblHead.numHead_entry]
+  generalize ((W + 54525952#64) ↦₆₄* List.replicate 65536 0#64) = Z1
+  generalize ((W + 55050240#64) ↦₆₄* List.replicate 131072 0#64) = Z2
+  generalize (ConLecheX86.Hand.Kept.FrAsk.rkBase W ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrRk.RK_WORDS 0#64) = Z3
+  generalize ((W + 56098816#64) ↦ₛ List.replicate 524288 0) = Z4
+  generalize ((W + 57704448#64) ↦ₛ List.replicate 561216 0) = Z7
+  generalize ((W + 58265728#64) ↦ₛ List.replicate 454528 0) = Z9
+  generalize ConLecheX86.Hand.Kept.FrLater.entryZ W = Z8
+  generalize (ConLecheX86.Prove.F0.Layout.at' W M.pair2 ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrHome.HOME_WORDS 0#64) = Z6
+  generalize (ConLecheX86.Hand.Kept.FrAsk.hotBase W ↦₆₄* List.replicate ConLecheX86.Hand.Prove.F0.CellsLayout.HOT_WORDS 0#64) = Z5
+  simp only [capWordsJ, capGJ, cellsAt, sepConj_emp, tblEntry, zbytes,
     S_SCR_BASE, S_SCR_MARK, S_TAPP_MARKR, S_TLAM_MARKR, S_TPI_MARKR, S_TGEN_MARK, S_FLUSH_N, S_PROMO_TOP,
     S_PROMO_LIMIT, S_SMALL, S_ARENA_END, S_ENV_SCAN, S_INST_MASK, S_INST_BASE, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_SLOT, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_MASK, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_MASK2,
     ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_IDX2, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_IDX, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_BASE2,
     ConLecheX86.Hand.Prove.F0.LxLayout.S_LX_BASE, ConLecheX86.Hand.Prove.F0.LxLayout.W_LX,
     ConLecheX86.Hand.Kept.FrLx.lxBase, ConLecheX86.Hand.Kept.FrLx.WIN_BASE, ConLecheX86.Hand.Lx.oLxBase,
-    ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE, ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS,
+    S_WN_NUM, ConLecheX86.F2.Prove.F0.LayoutJoinM.S_WN_D1, S_CTX_TOP, S_CTX_LOW, S_CTX_FIRST, S_CTX_SER, S_HEAD_SCR, S_MQ_PLACE, S_SUM_OFF, S_DEEP_OPEN, S_DEEP_SEEN, S_MQ_GATE, S_MQ_CRED, S_HEAD_ON, ConLecheX86.Hand.Prove.F0.AskLayout.S_ASK_BASE,
+    ConLecheX86.Hand.Prove.F0.Pair2Words.S_PAIR2_BASE, ConLecheX86.Hand.Prove.F0.Pair2Words.S_PAIR_ROOM, ConLecheX86.Hand.Prove.F0.XlimWord.S_XMLIM, ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE, ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS,
     ConLecheX86.Model.Layout.S_SCR_BASE, ConLecheX86.Model.Layout.S_SCR_MARK, ConLecheX86.Model.Layout.S_TAPP_MARK, ConLecheX86.Model.Layout.S_TLAM_MARK,
     ConLecheX86.Model.Layout.S_TPI_MARK, ConLecheX86.Model.Layout.S_TGEN_MARK, ConLecheX86.Model.Layout.S_FLUSH_N, ConLecheX86.Model.Layout.S_PROMO_TOP,
-    ConLecheX86.Model.Layout.S_PROMO_LIMIT, ConLecheX86.Model.Layout.S_SMALL, ConLecheX86.Model.Layout.S_ARENA_END, ConLecheX86.Model.Layout.S_ENV_SCAN]
+    ConLecheX86.Model.Layout.S_PROMO_LIMIT, ConLecheX86.Model.Layout.S_ARENA_END, ConLecheX86.Model.Layout.S_ENV_SCAN]
   ac_rfl
 
 theorem rest5_cap (a : CallArgs) :
     Cells3 (Wof a) (rest5WJ a) rest5ZJ (rest5AJ (mapOf a) a.b.size) ⊢
-      (CapLay (mapOf a) (Wof a) a.b.size (Lof a) ∗ anyHeap) ∗
-        Cells3 (Wof a) (rest6WJ a) rest6ZJ (rest6AJ (mapOf a) a.b.size) := by
+      ((((Wof a + 2184#64) ↦₆₄ ConLecheX86.Compose.OuterCap.smallBit (Lof a)) ∗ FarZ (mapOf a) (Wof a)) ∗ MskZ (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM (mapOf a) a.b.size)) ∗
+        ((CapLay (mapOf a) (Wof a) a.b.size (Lof a) ∗ (ConLecheX86.F2.Compose.Again0 (Wof a) ∗ anyHeap)) ∗
+          Cells3 (Wof a) (rest6WJ a) rest6ZJ (rest6AJ (mapOf a) a.b.size)) := by
   rw [ConLecheX86.Compose.Bridge.FrPreSplitM.take (Wof a) (rest5WJ a) rest5ZJ (rest5AJ (mapOf a) a.b.size) capOffs6,
-    rest5WJ_cap, rest5ZJ_cap, rest5AJ_cap]
+    rest5WJ_cap, rest5ZJ_cap, rest5AJ_cap, ← sepConj_assoc]
   · exact sepConj_mono_left (capJ6 (mapOf a) (Wof a) a.b.size (Lof a))
   all_goals rfl
 
@@ -244,7 +424,7 @@ theorem fr_pre_split12J (a : CallArgs) (hok : ElOK a) (R : SepProp) :
         ConLecheX86.F2.Compose.FrPost.SideLay (mapOf a) (Wof a) a.b.size ∗
         (ConLecheX86.Prove.F9.FrPreLCellsM.ownCells (mapOf a).toLMap (Wof a) ∗
           ConLecheX86.Compose.Bridge.FrPreSplitM.hPre (mapOf a).toLMap (Wof a) ∗
-          (ConLecheX86.Compose.Bridge.FrPreIdsM.idWords (mapOf a).toLMap (Wof a) ∗
+          (ConLecheX86.Compose.Bridge.FrPreIdsM.idWords (mapOf a).toLMap (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.capM (mapOf a) a.b.size) ∗
             ConLecheX86.Compose.Bridge.FrPreIdsM.idBytes (mapOf a).toLMap (Wof a)) ∗
           ConLecheX86.Compose.Bridge.FrPreSplitM.declPre (mapOf a).toLMap (Wof a) ∗
           ConLecheX86.Prove.F9.FrPreWords.Words (Wof a) 0#64 0#64 0#64 0#64 0#64 ∗
@@ -255,14 +435,15 @@ theorem fr_pre_split12J (a : CallArgs) (hok : ElOK a) (R : SepProp) :
             ((Wof a + 2168#64) ↦₆₄ BitVec.ofNat 64 (mapOf a).cPbuf) ∗
             ((Wof a + 2176#64) ↦₆₄ BitVec.ofNat 64 (mapOf a).cStrbuf) ∗
             zbytes (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) ((mapOf a).stackHi - 8 - W_STACK_LO)) ∗
-          (viPre (mapOf a) (Wof a) a.b.size ∗ Cells3 (Wof a) (rest5WJ a) rest5ZJ (rest5AJ (mapOf a) a.b.size))) ∗
+          (viPre (mapOf a) (Wof a) a.b.size ∗ (((Wof a + 3696#64) ↦₆₄ 0#64) ∗ Cells3 (Wof a) (rest5WJ a) rest5ZJ (rest5AJ (mapOf a) a.b.size)))) ∗
         anyHeap ∗ R := by
   have h := ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.fr_pre_split9J a hok R
   have e : Cells3 (Wof a) (ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4WJ a) ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4ZJ (rest4AJ (mapOf a) a.b.size) =
-      viPre (mapOf a) (Wof a) a.b.size ∗ Cells3 (Wof a) (rest5WJ a) rest5ZJ (rest5AJ (mapOf a) a.b.size) := by
+      viPre (mapOf a) (Wof a) a.b.size ∗ (((Wof a + 3696#64) ↦₆₄ 0#64) ∗ Cells3 (Wof a) (rest5WJ a) rest5ZJ (rest5AJ (mapOf a) a.b.size)) := by
     rw [ConLecheX86.Compose.Bridge.FrPreSplitM.take (Wof a) (ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4WJ a) ConLecheX86.F2.Compose.Bridge.FrPreSplit8J.rest4ZJ
-        (rest4AJ (mapOf a) a.b.size) T12,
-      rest4WJ_T12, rest4ZJ_T12, rest4AJ_T12, ConLecheX86.F2.Compose.Bridge.FrPreSplit4M.taken4_eq]
+        (rest4AJ (mapOf a) a.b.size) T12G,
+      rest4WJ_T12, rest4ZJ_T12, rest4AJ_T12, cells3_zero, ConLecheX86.F2.Compose.Bridge.FrPreSplit4M.taken4_eq, sepConj_assoc]
+    · rfl
     all_goals rfl
   rw [e, ConLecheX86.F2.Compose.FrPost.FrameJ5.frLayoutJ_split] at h
   exact h

@@ -5,7 +5,6 @@ import ConLecheX86.Prove.F10.B3Read
 open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
-open ConLecheX86.Prove.F9.Lp (kid1_read kid2_read kid3_read)
 
 namespace ConLecheX86.Prove.F9.Uc
 

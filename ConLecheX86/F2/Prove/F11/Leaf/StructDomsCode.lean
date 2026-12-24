@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -66,7 +66,5 @@ ib_check_struct_doms__out:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_check_struct_doms := by rfl
 
 end ConLecheX86.F2.Prove.F11.Leaf.StructDomsCode

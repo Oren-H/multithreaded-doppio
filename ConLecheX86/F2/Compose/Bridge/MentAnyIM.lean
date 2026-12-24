@@ -1,5 +1,3 @@
-import ConLecheX86.Compose.Bridge.RfvK
-import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.F2.Compose.Bridge.MentAnyI
 import ConLecheX86.F2.Compose.Bridge.RfvKM
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
@@ -117,7 +115,7 @@ theorem mentionsAnyIC_of_mentAnyCM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.Layo
   ·
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, harea⟩, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
@@ -154,7 +152,7 @@ theorem mentionsAnyIC_of_mentAnyCM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.Layo
       ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1, keptOK_walkM hrep.2.2.2.2 hl' hs'⟩
     have hgeom : KGeom (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.x
         (⟨y.x.img, y.x.tv, y.x.env, keptOf y.x.kept gen' mws', y.x.hs⟩ : KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) :=
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).tGeom_refl _, rfl, rfl,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).tGeom_refl _, rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl'.trans hwl.symm, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
     have hacc' : KAcc (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.S y.B
         (⟨y.x.img, y.x.tv, y.x.env, keptOf y.x.kept gen' mws', y.x.hs⟩ : KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) :=

@@ -3,6 +3,7 @@ import ConLecheX86.Prove.Kept.ModelLink
 open Kraken.X64
 
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
+open ConLecheX86.F2.Prove.Kept.PairHome (HImg)
 
 namespace ConLecheX86.Prove.Kept
 
@@ -49,20 +50,13 @@ theorem XRel.congr {s s' : RState} {t : XImg} (hr : XRel s t) (hx : s'.xrec = s.
   exact ⟨hok, hinv, by rw [hl]; exact hlg, by rw [hl]; exact hlim, htop, by rw [hq]; exact hrlim,
     by rw [hx]; exact hsize, fun h hh => by rw [hx]; exact hmap h hh, fun h hh => by rw [hx]; exact hbig h hh⟩
 
-/-- The PAIR's relation reads only `pair` and `pairLog`. -/
-theorem PairRel.congr {s s' : RState} {p : PairImg} (hr : PairRel s p) (hp : s'.pair = s.pair)
-    (hl : s'.pairLog = s.pairLog) : PairRel s' p := by
-  obtain ⟨hok, hlg, hsets, hbig, hvals⟩ := hr
-  exact ⟨hok, by rw [hl]; exact hlg, fun j hj => by rw [hp]; exact hsets j hj, fun j hj => by rw [hp]; exact hbig j hj,
-    hvals⟩
-
 /-- **The kept tables through a step of the other tables or of the store.** -/
-theorem KRel.grow {s s' : RState} {ws ws' : List (BitVec 64)} {t : XImg} {p : PairImg} (hr : KRel s ws t p)
+theorem KRel.grow {s s' : RState} {ws ws' : List (BitVec 64)} {t : XImg} {p : PairImg} {hh : HImg} (hr : KRel s ws t p hh)
     (h1 : s'.t1 = s.t1) (h2 : s'.t2 = s.t2) (hx : s'.xrec = s.xrec) (hxl : s'.xLog = s.xLog)
-    (hp : s'.pair = s.pair) (hpl : s'.pairLog = s.pairLog) (hext : s.store ≤ s'.store)
+    (hp : s'.pairTab = s.pairTab) (hpl : s'.pairLog = s.pairLog) (hext : s.store ≤ s'.store)
     (hold : ∀ h, IsE s.store h → ws'.getD (h + 2) 0#64 = ws.getD (h + 2) 0#64)
     (hnew : ∀ h, IsE s'.store h → ¬ IsE s.store h → ws'.getD (h + 2) 0#64 = 0#64)
-    (hxr : s'.xRecLim = s.xRecLim := by first | rfl | assumption) : KRel s' ws' t p :=
-  ⟨hr.t12.grow h1 h2 hext hold hnew, hr.x.congr hx hxl hxr, hr.pair.congr hp hpl⟩
+    (hxr : s'.xRecLim = s.xRecLim := by first | rfl | assumption) (hg : s'.lgen = s.lgen := by first | rfl | assumption) : KRel s' ws' t p hh :=
+  ⟨hr.t12.grow h1 h2 hext hold hnew, hr.x.congr hx hxl hxr, hr.pair.congr hp hg hpl⟩
 
 end ConLecheX86.Prove.Kept

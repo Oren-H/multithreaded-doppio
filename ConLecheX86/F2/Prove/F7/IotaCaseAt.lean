@@ -7,7 +7,6 @@ import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.Prove.Env.TableLemmas
 import ConLecheX86.Prove.Store.WordsSub
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
@@ -43,32 +42,34 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.IotaB
 
 def b0 : Program := ⸨prog|
 iota_case_at:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
-    testq %rdi, %rdi
-    jne iota_case_at__k
-    pushq %rbx
-    pushq %rbp
-    pushq %r12
-    movq %rdx, %rbx
-    movq %rcx, %rbp
-    movl %esi, %edi
-    callq env_find
-    testq %rax, %rax
-    je iota_case_at__true
-    cmpb $4, 0(%rax)
-    jne iota_case_at__true
-    movl 12(%rax), %ecx
-    movl (%rdx,%rcx,8), %ecx
-    cmpq %rbp, %rcx
-    jne iota_case_at__true
-    movq %rax, %rdi
-    movq %rdx, %rsi
-    movq %rbx, %rdx
-    movq %rbp, %rcx
-    callq former_never_zero
-    xorl $1, %eax
-    jmp iota_case_at__out⸩
+  cmpq 56(%r14), %rsp
+  jb cl_exhausted
+  testq %rdi, %rdi
+  jne iota_case_at__k
+  pushq %rbx
+  pushq %rbp
+  pushq %r12
+  movq %rdx, %rbx
+  movq %rcx, %rbp
+  movq %r8, %r12
+  movl %esi, %edi
+  callq env_find
+  testq %rax, %rax
+  je iota_case_at__true
+  cmpb $4, 0(%rax)
+  jne iota_case_at__true
+  movl 12(%rax), %ecx
+  movl (%rdx,%rcx,8), %ecx
+  cmpq %rbp, %rcx
+  jne iota_case_at__true
+  movq %rax, %rdi
+  movq %rdx, %rsi
+  movq %rbx, %rdx
+  movq %rbp, %rcx
+  movq %r12, %r8
+  callq former_never_zero
+  xorl $1, %eax
+  jmp iota_case_at__out⸩
 
 def b1 : Program := ⸨prog|
 iota_case_at__true:
@@ -88,13 +89,11 @@ iota_case_at__k:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.iota_case_at := by rfl
-
 /-! ## The model's steps -/
 
 /-- The K answer: `false`, the state untouched. -/
-theorem m_isK (fe : EnvV) (eg : Bool) (k : KnotH) (induct : Handle) (us : List Handle) (σ : RState) :
-    iotaCase3HF2 fe eg k true induct us σ = .ok (false, σ) := rfl
+theorem m_isK (fe : EnvV) (eg : Bool) (k : KnotH) (d : Nat) (induct : Handle) (us : List Handle) (σ : RState) :
+    iotaCase3HF2 fe eg k d true induct us σ = .ok (false, σ) := rfl
 
 /-- The lookup inside `ctorFamilyH` is a pure read of the state. -/
 theorem m_find (fe : EnvV) (induct : Handle) (σ : RState) :
@@ -122,33 +121,33 @@ theorem m_fam_some {fe : EnvV} {induct : Handle} {σ : RState} {cvT : CValH} {ca
   rfl
 
 /-- The whole answer when `ctorFamilyH` is `none`: `true`. -/
-theorem m_none {fe : EnvV} {eg : Bool} {k : KnotH} {induct : Handle} {us : List Handle} {σ : RState}
+theorem m_none {fe : EnvV} {eg : Bool} {k : KnotH} {d : Nat} {induct : Handle} {us : List Handle} {σ : RState}
     (h : ∀ cvT caps, fe.findV σ.store induct ≠ some (.indInfo cvT caps)) :
-    iotaCase3HF2 fe eg k false induct us σ = .ok (true, σ) := by
+    iotaCase3HF2 fe eg k d false induct us σ = .ok (true, σ) := by
   show (ctorFamilyH fe induct >>= _) σ = _
   rw [RM.bind_ok (m_fam_none h)]
   rfl
 
 /-- A record of an inductive whose level-parameter count differs from the comparands': `true`. -/
-theorem m_len_ne {fe : EnvV} {eg : Bool} {k : KnotH} {induct : Handle} {us : List Handle} {σ : RState}
+theorem m_len_ne {fe : EnvV} {eg : Bool} {k : KnotH} {d : Nat} {induct : Handle} {us : List Handle} {σ : RState}
     {cvT : CValH} {caps : IndCapsH} (h : fe.findV σ.store induct = some (.indInfo cvT caps))
     (hlen : cvT.lps.length ≠ us.length) :
-    iotaCase3HF2 fe eg k false induct us σ = .ok (true, σ) := by
+    iotaCase3HF2 fe eg k d false induct us σ = .ok (true, σ) := by
   show (ctorFamilyH fe induct >>= _) σ = _
   rw [RM.bind_ok (m_fam_some h)]
   simp only [if_neg (show ¬((cvT.lps.length == us.length) = true) by simpa using hlen)]
   rfl
 
 /-- The counts agree: the answer is the negation of `former_never_zero`'s. -/
-theorem m_fnz {fe : EnvV} {eg : Bool} {k : KnotH} {induct : Handle} {us : List Handle} {σ σ' : RState}
+theorem m_fnz {fe : EnvV} {eg : Bool} {k : KnotH} {d : Nat} {induct : Handle} {us : List Handle} {σ σ' : RState}
     {cvT : CValH} {caps : IndCapsH} {b : Bool} (h : fe.findV σ.store induct = some (.indInfo cvT caps))
     (hlen : cvT.lps.length = us.length)
-    (hf : formerNeverZeroHF2 fe eg k cvT caps us σ = .ok (b, σ')) :
-    iotaCase3HF2 fe eg k false induct us σ = .ok (!b, σ') := by
+    (hf : formerNeverZeroHF2 fe eg k d cvT caps us σ = .ok (b, σ')) :
+    iotaCase3HF2 fe eg k d false induct us σ = .ok (!b, σ') := by
   show (ctorFamilyH fe induct >>= _) σ = _
   rw [RM.bind_ok (m_fam_some h)]
   simp only [if_pos (show ((cvT.lps.length == us.length) = true) by simpa using hlen)]
-  show (formerNeverZeroHF2 fe eg k cvT caps us >>= _) σ = _
+  show (formerNeverZeroHF2 fe eg k d cvT caps us >>= _) σ = _
   rw [RM.bind_ok hf]
   rfl
 
@@ -289,7 +288,7 @@ variable (W : KView) [XHost]
 
 /-- The parts of `KAt` that `env_find` does not take: `T`'s cells, the H area, the kept tables, the two other
 knot words, the callee's buffer, the stack area below the return cell, the caller's frame. -/
-def FindRest (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) CaseA) (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (xc : SepProp)
+def FindRest (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) CaseD) (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (xc : SepProp)
     (r : BitVec 64) (F : SepProp) : SepProp :=
   (ConLecheX86.F2.Prove.F7.KView.withEnv W).T.cells y.S x.tv ∗ (ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) x.hs) ∗
     (ConLecheX86.F2.Prove.F7.KView.withEnv W).keptCells y.S y.B x.kept ∗ LimitCell y.S y.lim ∗ TowerCell y.S y.e ∗ xc ∗
@@ -298,7 +297,7 @@ def FindRest (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) CaseA) (x : KI
 theorem wpS_callFindK {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64}
     (htgt : ∀ mm, SepProp.Satisfies P mm → ∀ pr, @TargetIs _ (.mk aw) tgt { s with dmem := mm } pr f.toBitVec)
-    (hc : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 f) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) CaseA) (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ nm : Nat)
+    (hc : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 f) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) CaseD) (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ nm : Nat)
     (xc : SepProp)
     (hmem : P ⊢ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
       ((StoreCells2 y.B y.S x.img ∗ (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S y.B x.env ∗ ConLecheX86.Prove.F7.FuelCell y.S φ) ∗
@@ -372,7 +371,7 @@ variable (W : KView) [XHost] (K : EnvV → Nat → Bool → KnotH)
 inductive Cut where
   | entry
 
-def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) CaseA) (R : SepProp) (ra : Int64) (t : MachineData) :
+def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) CaseD) (R : SepProp) (ra : Int64) (t : MachineData) :
     Cuts Cut where
   lab | .entry => "iota_case_at"
   pre
@@ -390,15 +389,15 @@ set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
     (hf : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
     (hfnz : (formerNeverZeroC W K n).Meets 0 (Kraken.Labels.label! "former_never_zero"))
-    (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) CaseA) (R : SepProp) (ra : Int64) (t : MachineData) :
+    (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) CaseD) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts W K n y R ra t).Region ((iotaCaseAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Outcome 0 y R ra t) .entry := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨h14, h15, ⟨hdi, hsi, hdx, hcx, hname, hbuf⟩, hrep, hn, htop, hlo, -⟩,
+  obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨h14, h15, ⟨⟨hdi, hsi, hdx, hcx, hname, hbuf⟩, hr8D⟩, hrep, hn, htop, hlo, -⟩,
     ⟨hacc, hxacc, harea⟩, hrs⟩ := hpre
   refine Whnf.wpS_ent (P' := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((s.regs.r14.toBitVec + 56#64) ↦₆₄ y.lim) ∗
     (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B y.x ∗ ConLecheX86.Prove.F7.FuelCell y.S y.φ ∗ TowerCell y.S y.e ∗
       BufCells y.a.buf y.a.vs ∗ memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ R) ?_ ?_
-  · simp only [iotaCaseAtK, rmC, caseSig, KnotWords, LimitCell, h14]
+  · simp only [iotaCaseAtK, rmC, caseSigD, KnotWords, LimitCell, h14]
     xent
   have hS : WrOK s.regs.r14.toBitVec 4096 := h14 ▸ hacc.1.1
   xstep 3
@@ -452,7 +451,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
     ·
       subst hFr
       rw [area_split8 (r := s.regs.rsp.toBitVec - 24#64) (by rw [hsub24]; omega)]
-      simp only [KCells, FindRest, caseSig_xcells, KnotWords, LimitCell, h14]
+      simp only [KCells, FindRest, caseSigD_xcells, KnotWords, LimitCell, h14]
       xent
     ·
       show StackArea y.lo (s.regs.rsp.toBitVec - 24#64 - 8#64)
@@ -545,7 +544,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                 { S := y.S, B := y.B, fe := y.fe, x := y.x, σ := y.σ, φ := φ', e := y.e, lo := y.lo,
                   lim := y.lim,
                   a := { C := ev.eb + BitVec.ofNat 64 o * 8#64, base := ev.eb,
-                         vs := KLoc.buf y.a.buf y.a.vs, usL := hs y.a.vs, cvT := cvT, caps := caps } }
+                         vs := KLoc.buf y.a.buf y.a.vs, usL := hs y.a.vs, cvT := cvT, caps := caps, D := y.a.D } }
                 ?_ h14 h15 ?_ ?_ hrep (Nat.le_trans hφ' hn) (Nat.le_trans hφ' htop) hlo ?_ hacc hxacc ?_ ?_
                 (by simp [hdf]) ?_ ?_
               ·
@@ -555,7 +554,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                 rw [area_split8 (lo := y.lo) (r := s.regs.rsp.toBitVec - 24#64) (by rw [hsub24]; omega), e32]
                 xent
               ·
-                refine ⟨?_, ?_, ?_, ?_, hdec, ?_⟩
+                refine ⟨?_, ?_, ?_, ?_, hdec, ?_, ?_⟩
                 · simp [callEntry, Reg64s.get64, Reg64s.set64]
                 · simp [callEntry, Reg64s.get64, Reg64s.set64]
                 · show (callEntry _ 0).noMem.regs.rdx.toBitVec = y.a.buf
@@ -567,6 +566,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                     simp [callEntry, Reg64s.get64, Reg64s.set64]]
                   simpa [hs] using hcx
                 · exact liveE_of_decodeE ((hX _ _ _ _ hrep.2.2.1).2 _ _ hc)
+                · show (callEntry _ 0).noMem.regs.r8.toBitVec = y.a.D
+                  rw [show (callEntry _ 0).noMem.regs.r8 = s.regs.r8 from by
+                    simp [callEntry, Reg64s.get64, Reg64s.set64]]
+                  exact hr8D
               ·
                 refine ⟨?_, ?_, Nat.le_of_lt hbuf.2.1, ?_⟩
                 · rw [hev]
@@ -603,7 +606,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                   ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ ?_
                 · rw [hrt]
                   try bv_omega
-                · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.isK y.a.induct (hs y.a.vs) y.σ = _
+                · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.D.toNat y.a.isK y.a.induct (hs y.a.vs) y.σ = _
                   rw [hisKf]
                   exact m_fnz hc hlen hmodel
                 · exact xor1 hres'
@@ -612,7 +615,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                 · exact hext'
                 · exact ⟨Nat.le_trans hφ'' hφ', hext'_pk⟩
                 · rw [hrt]
-                  simp only [KCells, KnotWords, caseSig_xcells, BufCells]
+                  simp only [KCells, KnotWords, caseSigD_xcells, BufCells]
                   exact ret_mem_knot (by omega) hm
               ·
                 intro raa a' s'' hgu hmm
@@ -639,11 +642,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                 ⟨?_, rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ', fun _ _ _ => rfl⟩ ?_
               · rw [hrt]
                 try bv_omega
-              · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.isK y.a.induct (hs y.a.vs) y.σ = _
+              · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.D.toNat y.a.isK y.a.induct (hs y.a.vs) y.σ = _
                 rw [hisKf]
                 exact m_len_ne hc hlen
               · rw [hrt]
-                simp only [KCells, KnotWords, caseSig_xcells]
+                simp only [KCells, KnotWords, caseSigD_xcells]
                 rw [hEv]
                 simp only [EnvCells]
                 exact ret_mem_find (by omega) hm
@@ -661,11 +664,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
               ⟨?_, rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ', fun _ _ _ => rfl⟩ ?_
             · rw [hrt]
               try bv_omega
-            · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.isK y.a.induct (hs y.a.vs) y.σ = _
+            · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.D.toNat y.a.isK y.a.induct (hs y.a.vs) y.σ = _
               rw [hisKf]
               exact m_none hnone
             · rw [hrt]
-              simp only [KCells, KnotWords, caseSig_xcells]
+              simp only [KCells, KnotWords, caseSigD_xcells]
               rw [hEv]
               simp only [EnvCells]
               exact ret_mem_find (by omega) hm
@@ -717,7 +720,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                 { S := y.S, B := y.B, fe := y.fe, x := y.x, σ := y.σ, φ := φ', e := y.e, lo := y.lo,
                   lim := y.lim,
                   a := { C := ev.rb + BitVec.ofNat 64 o * 8#64, base := ev.rb,
-                         vs := KLoc.buf y.a.buf y.a.vs, usL := hs y.a.vs, cvT := cvT, caps := caps } }
+                         vs := KLoc.buf y.a.buf y.a.vs, usL := hs y.a.vs, cvT := cvT, caps := caps, D := y.a.D } }
                 ?_ h14 h15 ?_ ?_ hrep (Nat.le_trans hφ' hn) (Nat.le_trans hφ' htop) hlo ?_ hacc hxacc ?_ ?_
                 (by simp [hdf]) ?_ ?_
               ·
@@ -727,7 +730,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                 rw [area_split8 (lo := y.lo) (r := s.regs.rsp.toBitVec - 24#64) (by rw [hsub24]; omega), e32]
                 xent
               ·
-                refine ⟨?_, ?_, ?_, ?_, hdec, ?_⟩
+                refine ⟨?_, ?_, ?_, ?_, hdec, ?_, ?_⟩
                 · simp [callEntry, Reg64s.get64, Reg64s.set64]
                 · simp [callEntry, Reg64s.get64, Reg64s.set64]
                 · show (callEntry _ 0).noMem.regs.rdx.toBitVec = y.a.buf
@@ -739,6 +742,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                     simp [callEntry, Reg64s.get64, Reg64s.set64]]
                   simpa [hs] using hcx
                 · exact liveE_of_decodeE ((hX _ _ _ _ hrep.2.2.1).2 _ _ hc)
+                · show (callEntry _ 0).noMem.regs.r8.toBitVec = y.a.D
+                  rw [show (callEntry _ 0).noMem.regs.r8 = s.regs.r8 from by
+                    simp [callEntry, Reg64s.get64, Reg64s.set64]]
+                  exact hr8D
               ·
                 refine ⟨?_, ?_, Nat.le_of_lt hbuf.2.1, ?_⟩
                 · rw [hev]
@@ -775,7 +782,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                   ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ ?_
                 · rw [hrt]
                   try bv_omega
-                · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.isK y.a.induct (hs y.a.vs) y.σ = _
+                · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.D.toNat y.a.isK y.a.induct (hs y.a.vs) y.σ = _
                   rw [hisKf]
                   exact m_fnz hc hlen hmodel
                 · exact xor1 hres'
@@ -784,7 +791,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                 · exact hext'
                 · exact ⟨Nat.le_trans hφ'' hφ', hext'_pk⟩
                 · rw [hrt]
-                  simp only [KCells, KnotWords, caseSig_xcells, BufCells]
+                  simp only [KCells, KnotWords, caseSigD_xcells, BufCells]
                   exact ret_mem_knot (by omega) hm
               ·
                 intro raa a' s'' hgu hmm
@@ -811,11 +818,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
                 ⟨?_, rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ', fun _ _ _ => rfl⟩ ?_
               · rw [hrt]
                 try bv_omega
-              · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.isK y.a.induct (hs y.a.vs) y.σ = _
+              · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.D.toNat y.a.isK y.a.induct (hs y.a.vs) y.σ = _
                 rw [hisKf]
                 exact m_len_ne hc hlen
               · rw [hrt]
-                simp only [KCells, KnotWords, caseSig_xcells]
+                simp only [KCells, KnotWords, caseSigD_xcells]
                 rw [hEv]
                 simp only [EnvCells]
                 exact ret_mem_find (by omega) hm
@@ -833,11 +840,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
               ⟨?_, rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ', fun _ _ _ => rfl⟩ ?_
             · rw [hrt]
               try bv_omega
-            · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.isK y.a.induct (hs y.a.vs) y.σ = _
+            · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.D.toNat y.a.isK y.a.induct (hs y.a.vs) y.σ = _
               rw [hisKf]
               exact m_none hnone
             · rw [hrt]
-              simp only [KCells, KnotWords, caseSig_xcells]
+              simp only [KCells, KnotWords, caseSigD_xcells]
               rw [hEv]
               simp only [EnvCells]
               exact ret_mem_find (by omega) hm
@@ -853,11 +860,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
           ⟨?_, rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ', fun _ _ _ => rfl⟩ ?_
         · rw [hrt]
           try bv_omega
-        · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.isK y.a.induct (hs y.a.vs) y.σ = _
+        · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.D.toNat y.a.isK y.a.induct (hs y.a.vs) y.σ = _
           rw [hisKf]
           exact m_none hnone
         · rw [hrt]
-          simp only [KCells, KnotWords, caseSig_xcells]
+          simp only [KCells, KnotWords, caseSigD_xcells]
           rw [hEv]
           exact ret_mem_find (by omega) hm
     ·
@@ -865,7 +872,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
       subst hFr
       exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of (ConLecheX86.F2.Prove.F7.KView.withEnv W) hgu
         (by rw [callEntry_r14]; exact hsaved.2.2.2.2.1) (by rw [callEntry_r15]; exact hsaved.2.2.2.2.2) hkept
-        (Whnf.end_any hmm (by simp only [FindRest, caseSig_xcells]; xent))))
+        (Whnf.end_any hmm (by simp only [FindRest, caseSigD_xcells]; xent))))
   ·
     xend
     have hisK : y.a.isK = true := by
@@ -880,11 +887,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX : ULExtraOK W)
       | true => rfl
     refine ConLecheX86.F2.Prove.F7.rmC.out_ret (ConLecheX86.F2.Prove.F7.KView.withEnv W) false y.σ y.x y.φ (by rw [hrt]) hdf hsaved hkept
       ⟨?_, rfl, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩ ?_
-    · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.isK y.a.induct (hs y.a.vs) y.σ = _
+    · show iotaCase3HF2 y.fe y.e (K y.fe n y.e) y.a.D.toNat y.a.isK y.a.induct (hs y.a.vs) y.σ = _
       rw [hisK]
-      exact m_isK _ _ _ _ _ _
+      exact m_isK _ _ _ _ _ _ _
     · rw [hrt]
-      simp only [KnotWords, LimitCell, caseSig_xcells]
+      simp only [KnotWords, LimitCell, caseSigD_xcells]
       simp only [h14, hrt] at hm
       exact ret_mem0 hm
 
@@ -903,12 +910,5 @@ theorem iota_case_at_meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat) (hX :
       hstk.ret (by omega)⟩ hmem
 
 end Region
-
-theorem iota_case_at_meets [XHost] (K : EnvV → Nat → Bool → KnotH) (W : KView) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.iota_case_at k) (n : Nat) (hX : ULExtraOK W)
-    (hf : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hfnz : (formerNeverZeroC W K n).Meets 0 (Kraken.Labels.label! "former_never_zero")) :
-    (iotaCaseAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "iota_case_at") :=
-  iota_case_at_meets_code W K (code_eq_text ▸ hk) n hX hf hfnz
 
 end ConLecheX86.F2.Prove.F7.IotaB.CaseAt

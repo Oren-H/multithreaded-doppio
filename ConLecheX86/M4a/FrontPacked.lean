@@ -154,7 +154,7 @@ theorem stepH_interns {strs : List UInt8} {r r' : BiSt} {s : BiStep} (hm : stepH
   ·
     simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hm
     obtain ⟨_, -, ⟨h, st'⟩, hmk, rfl⟩ := hm
-    exact Store.Interns.one hmk
+    exact Store.Interns.one (v := .e _) (mkFVar_ok hmk).2
   ·
     simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hm
     obtain ⟨_, -, _, -, ⟨h, st'⟩, hmk, rfl⟩ := hm

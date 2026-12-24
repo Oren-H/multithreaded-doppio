@@ -7,7 +7,6 @@ import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.F11.View
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.Blk.CGFacts
 
 open Kraken.X64
 

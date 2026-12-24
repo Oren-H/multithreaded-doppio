@@ -20,7 +20,7 @@ theorem r0_go {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Labels
     (n : Nat) (x : GoA) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts0 n x R ra t).Region ((goBelow n).Outcome 0 x R ra t) .go := by
   xenter hk
-  obtain ⟨hAt, hd0⟩ := hpre
+  obtain ⟨hAt, hd0, hft⟩ := hpre
   have hAt' := hAt
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hok, hlim, ⟨hbx, hbp, htop, hde, hdt, hd, hcs⟩, hn, hrB, hrS, hrA, hsa,
     hstk, hmod, hp10, hp11⟩ := hAt'
@@ -98,10 +98,10 @@ theorem r0_go {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Labels
        have h5t := tag8_is (c := 5) h5te
        rw [htag] at h5
        rw [htagt] at h5t
-       obtain ⟨f, a, rfl⟩ : ∃ f a, v = .app f a := by cases v <;> simp_all [tagOf]
-       obtain ⟨g, b, rfl⟩ : ∃ g b, vt = .app g b := by cases vt <;> simp_all [tagOf]
+       obtain ⟨f, a, rfl⟩ : ∃ f a, v = .app f a := node_app h5
+       obtain ⟨g, b, rfl⟩ : ∃ g b, vt = .app g b := node_app h5t
        xcut .app
-       · exact ⟨hAt, hd0, by rw [hd0]; exact hnc, f, a, g, b, hv, hvt⟩
+       · exact ⟨hAt, hd0, hft, by rw [hd0]; exact hnc, f, a, g, b, hv, hvt⟩
        · exact hmem_at hm
        · omega)
     | (

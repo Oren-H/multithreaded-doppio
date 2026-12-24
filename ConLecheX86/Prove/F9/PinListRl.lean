@@ -55,18 +55,6 @@ theorem w48_hat_mul {d a : BitVec 64} {p j : Nat} (hd : HAt d a p) (hj : j < 2 ^
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_mul]
   omega
 
-theorem w48_lat_add {b a : BitVec 64} {o : Nat} (hb : LAt b a o) (c : Nat) :
-    b + BitVec.ofNat 64 c = a + BitVec.ofNat 64 (8 * o + c) := by
-  rw [hb.eq]; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
-
-theorem w48_hat_add {b a : BitVec 64} {o : Nat} (hb : HAt b a o) (c : Nat) :
-    b + BitVec.ofNat 64 c = a + BitVec.ofNat 64 (4 * o + c) := by
-  rw [hb.eq]; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
-
 theorem w48_u32_idx {ws : List (BitVec 64)} {o o' a b : Nat} (h : o + a / 2 = o' + b / 2) (h2 : a % 2 = b % 2) :
     u32At ws o a = u32At ws o' b := by
   simp only [u32At_def, h, h2]

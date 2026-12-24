@@ -21,11 +21,11 @@ section
 variable [XHost] (M : LMap) {L2 : Lim2} (F11 Front : Outer L2) (Lw : Nat) {rd : ConLecheX86.Model.Parse.LineReader}
   {room : ConLecheX86.Model.Parse.Room} {cap : Nat} {preB : ByteArray} (L : IfaceWholeLawsR L2 rd room cap preB)
 
-/-- **`flushWCM` at the twin**: the flush interface at the per-map cap outer part, for a flush relation that does to
-the store what `FlStoreW` says, given the twin's two declaration-step facts. -/
+/-- **`flushWCM` at the twin**: the flush interface at the per-map cap outer part, for a flush relation whose
+steps are `FlMoveW`, given the twin's two declaration-step facts. -/
 def flushWCMAt (DFA : DeclFacts2At M L2)
     (Fl : St L2 → DG (theOuterCM F11 Front M Lw) → St L2 → DG (theOuterCM F11 Front M Lw) → Prop)
-    (hFl : ∀ σ g σ' g', Fl σ g σ' g' → FlStoreW (capViewCM F11 Front M Lw) σ g σ' g') :
+    (hFl : ∀ σ g σ' g', Fl σ g σ' g' → FlMoveW (capViewCM F11 Front M Lw) σ g σ' g') :
     ConLecheX86.Prove.F9.Flush.FlushI
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeMapAtR M (theOuterCM F11 Front M Lw) L) :=
   flushWAt M (theOuterCM F11 Front M Lw) L DFA (capViewCM F11 Front M Lw)
@@ -52,11 +52,11 @@ theorem theFlushCM_keepAtF (DF : DeclFacts2 L2) (DFA : DeclFacts2At M L2) :
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M) (theFlushCMAt M F11 Front Lw L DFA) :=
   theFlushCM_keepAt M F11 Front Lw L DF DFA
 
-theorem acceptTAt_theFlushCMAt (DF : DeclFacts2 L2) (DFA : DeclFacts2At M L2)
+theorem acceptTAt_theFlushCMAt [ConLecheX86.F2.Flush.Tiers.SecondRun] (DF : DeclFacts2 L2) (DFA : DeclFacts2At M L2)
     (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 ≤ cap)
     (h2 : cap ≤ 2 ^ 32) (hW : M.arenaWords ≤ 2 ^ 32)
     (hinitS : ∀ n st, (knotCoreF2 L2 (knotBodiesF2 L2)).store (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M n st) = st)
-    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M)) :
+    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) (KOKB false) (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M)) :
     ConLecheX86.Hand.Own.OwnF2.AcceptTAtAtOwn M (theOuterCM F11 Front M Lw) L
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M) (theFlushCMAt M F11 Front Lw L DFA) :=
   ConLecheX86.Hand.Own.OwnF2.acceptTAtAt_own_of hrd h1 h2 hW hinitS hinit

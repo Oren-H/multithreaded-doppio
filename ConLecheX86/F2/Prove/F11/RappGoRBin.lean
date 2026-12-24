@@ -33,7 +33,6 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.FlushCone.Cap16.PromoteArea
 import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
@@ -108,7 +107,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k
   have hga32 := (MkApp.kid_facts2 hiok hda).2.2
   have hgb32 := (MkApp.kid_facts2 hiok hdb).2.2
   have haccG : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec g.img := by
-    rw [h14, h15]; exact hwS.of_geom hg.grow.len hg.grow.tabs
+    rw [h14, h15]; exact hwS.of_geom hg.grow.len hg.grow.tabs hg.grow.keep
   obtain ⟨hwS1, hwS2, -, -, -⟩ := id haccG
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
@@ -169,7 +168,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k
       have hlen1 : t.regs.rdi.toBitVec.toNat + 2 < img1.us.length := by
         rw [hg1.grow.len]; have := hspan; simp only [hOf] at this; omega
       have hacc1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 := by
-        rw [h14, h15]; exact hwS.of_geom hg1.grow.len hg1.grow.tabs
+        rw [h14, h15]; exact hwS.of_geom hg1.grow.len hg1.grow.tabs hg1.grow.keep
       obtain ⟨-, hwS2', -, -, -⟩ := id hacc1
       have hf11 : img1.us.getD (t.regs.rdi.toBitVec.toNat + 2) 0 = BitVec.ofNat 32 b := by
         rw [unit_grow hiok hg1.grow hv (j := 2) (by omega)]; exact hf2
@@ -216,7 +215,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k
         have hlen2 : t.regs.rdi.toBitVec.toNat < img2.us.length := by
           rw [hg2.grow.len]; have := hspan; simp only [hOf] at this; omega
         have hacc2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img2 := by
-          rw [h14, h15]; exact hwS.of_geom hg2.grow.len hg2.grow.tabs
+          rw [h14, h15]; exact hwS.of_geom hg2.grow.len hg2.grow.tabs hg2.grow.keep
         obtain ⟨-, hwS2'', -, -, -⟩ := id hacc2
         have hX : BitVec.setWidth 8 (img2.us.getD t.regs.rdi.toBitVec.toNat 0#32) = BitVec.ofNat 8 tag := by
           have e := unit_grow hiok hg2.grow hv (j := 0) (by omega)

@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F5.ReadC
 import ConLecheX86.Prove.F5.Spine
-import AsmRead
 import X86WP.Mech.CallRoom
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
@@ -12,8 +11,6 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
 
 namespace ConLecheX86.Prove.F5.Wscoped
-
-/-! ## The code, one definition per block -/
 
 /-! ## The model: one step of `wscopedBW` at each kind, and its totality on live handles -/
 
@@ -123,7 +120,7 @@ theorem ws_let {d h ty v b : Nat} (hfv : st.hasFV h = true) (hv : st.viewE? h = 
   simp only [Bool.not_true, Bool.false_eq_true, ite_false, dif_pos h1, dif_pos h2, dif_pos h3]
 
 theorem ws_fvar {d h i ty : Nat} (hfv : st.hasFV h = true) (hv : st.viewE? h = some (.fvar i ty)) (h1 : ty < h) :
-    wscopedBW st d h = if i < d then wscopedBW st i ty else some false := by
+    wscopedBW st d h = if 2 ^ 29 ≤ i then some true else if i < d then wscopedBW st i ty else some false := by
   rw [wscopedBW, hfv, hv]; simp only [Bool.not_true, Bool.false_eq_true, ite_false, dif_pos h1]
 
 theorem ws_proj {d h sn i e : Nat} (hfv : st.hasFV h = true) (hv : st.viewE? h = some (.proj sn i e))
@@ -265,7 +262,5 @@ theorem resB_false {v : Bool} {r : BitVec 64} (h : r.toNat = v.toNat)
     have := congrArg BitVec.toNat hb
     rw [BitVec.toNat_setWidth, h] at this
     simp at this
-
-/-! ## The induction on the handle -/
 
 end ConLecheX86.Prove.F5.Wscoped

@@ -1,11 +1,13 @@
 import ConLecheX86.Prove.F11.G4.P2Lemmas
 import ConLecheX86.F2.Prove.F11.G4.PiecesCode
 import ConLecheX86.F2.Prove.F11.TierCall
-import ConLecheX86.Prove.F5.SpineC
+import ConLecheX86.Prove.Store.Acc
+import ConLecheX86.M3a.RedBase
+import X86WP.Heap.Store
+import X86WP.Mech.Contract
 import ConLecheX86.F2.Prove.F5.SpineC2
 import ConLecheX86.F2.Prove.F11.G4.P2Lemmas
 import ConLecheX86.Prove.F11.G4T.MajorOfModel
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.Env.Base
@@ -49,7 +51,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConL
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open_if_ns ConLecheX86.F2.Prove.F11.G4.P2
-open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code)
 open ConLecheX86.F2.Prove.F5.Spine (spineLenC2 spineFillC2 SpArgs FillArgs)
 
 theorem GRO_fact [XHost] (a : BitVec 64) (g : ClassGen) (q : GGhost) :
@@ -470,7 +472,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       have hrax : s1.regs.rax.toBitVec.toNat = 0 := hres1
       delta IAt
       dsimp only
-      xrun hk
+      xstep 6
+      rotate_right 1
+      all_goals try (show X86WP.ExitS _ _ _ _; xrun hk)
       · rename_i hnz
         exfalso
         have h0 : s1.regs.rax.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by simpa using hrax)
@@ -504,7 +508,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       have hdi1 : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = leaf := by
         rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hraxl, Nat.mod_eq_of_lt hl32,
           Nat.mod_eq_of_lt (Nat.lt_trans hl32 (by decide))]
-      xrun hk
+      xstep 6
+      rotate_right 1
+      all_goals try (show X86WP.ExitS _ _ _ _; xrun hk)
       rotate_left
       · have hz : BitVec.setWidth 32 s1.regs.rax.toBitVec = 0#32 := by assumption
         exfalso
@@ -527,7 +533,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       case hargs => exact ⟨hrep1.1, hlive, hdi1⟩
       case hacc =>
         show RdOK s.regs.r15.toBitVec (4 * x1.img.us.length)
-        rw [h15]; exact RdOK.of_wr hka1.1.2.1
+        rw [h15]; exact hka1.1.2.1
       case hstk =>
         simp only [Reg64s.get64]
         exact StackArea.guard (slack := 0) harea' (by have := harea'.1; omega)
@@ -540,7 +546,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           have := numArgsS_le (leaf + 1) (Nat.lt_succ_self _) hnum; simpa using this
         simp only [Reg64s.get64, spineLenC2, callEntry_r15']
         rw [hlo', h15]
-        xrun hk
+        xstep 3
         xcallRe hal0 with (⟨a.rb, rt1, a.rl⟩ : AllocArgs)
         case room => exact (s.regs.rsp.toBitVec - 56#64).toNat - a.lo.toNat
         case hroom => omega
@@ -589,7 +595,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           refine wpS_sat_pure (by
             conv => lhs; simp only [sepConj_assoc, sepConj_pure_left_comm]
             exact entails_refl _) (fun hold => ?_)
-          xrun hk
+          xstep 5
           have hwr1 : WrOK rt1 (4 * kk) :=
             (hra.mono hrt1 hroom1.le2).2.2.2.within (by rw [BitVec.sub_self]; simp; omega)
           xcallRe hsf with (⟨⟨σ1.store, x1.img, leaf⟩, rt1, kk, old⟩ : FillArgs)
@@ -609,7 +615,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           case hacc =>
             refine ⟨?_, hwr1⟩
             show RdOK s.regs.r15.toBitVec (4 * x1.img.us.length)
-            rw [h15]; exact RdOK.of_wr hka1.1.2.1
+            rw [h15]; exact hka1.1.2.1
           case hstk =>
             simp only [Reg64s.get64]
             exact StackArea.guard (slack := 0) harea' (by have := harea'.1; omega)
@@ -664,7 +670,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
                 a.a.g.cls.length := by
               rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by decide))]
               exact hGf.1.ncls
-            xrun hk
+            xstep 6
+            rotate_right 1
+            all_goals try (show X86WP.ExitS _ _ _ _; xrun hk)
             · have hult : s.regs.rsi.toBitVec.ult
                   (BitVec.setWidth 64 (BitVec.setWidth 32 (a.a.q.gw.getD 0 0#64 >>> 32))) = true := by
                 assumption
@@ -690,7 +698,21 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
                   Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by decide))]
                 have := hTm.1.npc; simp only [TmNPc, lo32] at this
                 simp only [nPcAt, List.getElem?_eq_getElem htc]; exact this
+              have E8 := fun (_ : Unit) => (⟨⟨hsp, hdf, hal, h14, h15, hdi, hsi, hdx, hcx⟩, ⟨h8, hφ, hlim, hneed,
+                  hneed', h56, hbx, hbp, h12⟩, ⟨h13, h14', h15', hr0, hr56, hφ1, hrt1, hM1, hl32⟩, ⟨hpos, hraxl, hD,
+                  hlo', hdi1, happ, hrax3, hrl, hA⟩, ⟨hga, e56, e48, e40, e32, e24, e16, e8, htsp'⟩, ⟨h14t, h15t,
+                  hal', hult, haddr, hnpc⟩⟩ :
+                  (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+                  _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _
+                  ∧ _ ∧ _ ∧ _))
+              clear hsp hdf hal h14 h15 hdi hsi hdx hcx h8 hφ hlim hneed hneed' h56 hbx hbp h12 h13 h14' h15' hr0 hr56
+                hφ1 hrt1 hM1 hl32 hpos hraxl hD hlo' hdi1 happ hrax3 hrl hA hga e56 e48 e40 e32 e24 e16 e8 htsp' h14t
+                h15t hal' hult haddr hnpc
               xrun hk
+              all_goals refine match E8 () with
+                | ⟨⟨hsp, hdf, hal, h14, h15, hdi, hsi, hdx, hcx⟩, ⟨h8, hφ, hlim, hneed, hneed', h56, hbx, hbp, h12⟩,
+                  ⟨h13, h14', h15', hr0, hr56, hφ1, hrt1, hM1, hl32⟩, ⟨hpos, hraxl, hD, hlo', hdi1, happ, hrax3, hrl,
+                  hA⟩, ⟨hga, e56, e48, e40, e32, e24, e16, e8, htsp'⟩, ⟨h14t, h15t, hal', hult, haddr, hnpc⟩⟩ => ?_
               · have hb : s2.regs.rax.toBitVec.ult
                     (BitVec.setWidth 64 (BitVec.setWidth 32 (tm.getD 1 0#64 >>> 0))) = false := by assumption
                 simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hb
@@ -763,14 +785,5 @@ theorem ih_parts_meets_code {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   exact (cuts T nd x R ra t).runs_label
     (fun | .entry => r_entry T hk nd hop hsl hal0 hsf x R ra t | .min g => r_min T hk nd hal0 x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_gen_ih_parts_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_pieces k)
-    (nd : Nat)
-    (hop : (openPisIC T nd).Meets 0 (Kraken.Labels.label! "ib_open_pis"))
-    (hsl : spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
-    (hal0 : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hsf : spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill")) :
-    (ihPartsIC T nd).Meets 0 (Kraken.Labels.label! "ib_gen_ih_parts") :=
-  ih_parts_meets_code T (code_eq_text ▸ hk) nd hop hsl hal0 hsf
 
 end ConLecheX86.F2.Prove.F11.G4.P2.IhParts

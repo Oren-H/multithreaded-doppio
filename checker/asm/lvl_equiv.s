@@ -26,6 +26,22 @@ lvl_equiv:
     je lvl_equiv__put
     movl %r12d, %edi
     movl %r13d, %esi
+    callq lvl_flat
+    testl %eax, %eax
+    jne lvl_equiv__form
+    movl %r12d, %edi
+    movl %r13d, %esi
+    callq lvl_nf
+    testl %eax, %eax
+    je lvl_equiv__split
+lvl_equiv__form:
+    xorl %edx, %edx
+    cmpl $7, %eax
+    sete %dl
+    jmp lvl_equiv__put
+lvl_equiv__split:
+    movl %r12d, %edi
+    movl %r13d, %esi
     xorl %edx, %edx
     movl $10000, %ecx
     callq lvl_leq_split

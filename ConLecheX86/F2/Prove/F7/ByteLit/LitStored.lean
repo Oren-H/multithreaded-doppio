@@ -119,7 +119,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   have hdi' : s.regs.rdi.toBitVec.toNat = h := hdi
   have hi : s.regs.rdi.toBitVec.toNat + 3 < x.img.us.length := by
     simp only [Handle] at *; omega
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hacc.1.2.1
   simp only [Cells, StoreCells2]
   xrun hk
   ·

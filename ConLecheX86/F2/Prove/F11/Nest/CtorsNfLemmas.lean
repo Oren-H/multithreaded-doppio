@@ -164,7 +164,7 @@ theorem memRegion_four (a : BitVec 64) : memRegion a 4 = (∃∗ v : BitVec 32, 
 omit [XHost] in
 /-- `Store.Ext` composes. -/
 theorem ext_trans {s1 s2 s3 : Store} (h1 : s1.Ext s2) (h2 : s2.Ext s3) : s1.Ext s3 :=
-  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap⟩
+  ⟨fun h e he => h2.nodes h e (h1.nodes h e he), Nat.le_trans h1.top h2.top, h2.cap.trans h1.cap, h2.ctx.trans h1.ctx⟩
 
 omit [XHost] in
 theorem isSomeE_ext {st st' : Store} (hx : st.Ext st') {y : Handle} (hs : (st.decodeE y).isSome) :

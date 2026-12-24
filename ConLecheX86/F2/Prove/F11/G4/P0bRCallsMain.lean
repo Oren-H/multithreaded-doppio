@@ -53,13 +53,13 @@ open_if_ns ConLecheX86.F2.Prove.F7
 namespace ConLecheX86.F2.Prove.F11.G4.P0bRCalls
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4
 
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
-open ConLecheX86.Prove.F11.G4.P0b hiding closeLamsC genRuleC
+open ConLecheX86.Prove.F11.G4.P0b
+open ConLecheX86.Prove.F11.G4.P0b
 open ConLecheX86.F2.Prove.F11.G4.P0b ConLecheX86.F2.Prove.F11.G4.P0bCuts
-open ConLecheX86.Prove.F11.G4.P0bCuts hiding CCut CDone CFrame CG CallsRegs Cp1Regs Cp2Regs DomRegs GCut GDone GFrame GG GHit GState HitRegs LamsRegs PvRegs RofRegs callsMeas callsRm ccuts clCode clCode_of clM clMem clR closeLamsGo_eq cpRm domRest domRest_done domRest_step domRest_step' domRest_zero domsGo domsGo_length gMem gSlots gcuts grFromCalls grFromPV grM grTail lamsFold lamsFold_snoc lamsFold_take_succ nF pvF pvRm rP rofRm
-open ConLecheX86.Prove.F11.G4.P0bCuts hiding CCut CDone CFrame CG CallsRegs Cp1Regs Cp2Regs DomRegs GCut GDone GFrame GG GHit GState HitRegs LamsRegs PvRegs RofRegs callsMeas callsRm ccuts clCode clCode_of clM clMem clR closeLamsGo_eq cpRm domRest domRest_done domRest_step domRest_step' domRest_zero domsGo domsGo_length gMem gSlots gcuts grFromCalls grFromPV grM grTail lamsFold lamsFold_snoc lamsFold_take_succ nF pvF pvRm rP rofRm
+open ConLecheX86.Prove.F11.G4.P0bCuts hiding clCode clM clR gSlots grM nF rP
+open ConLecheX86.Prove.F11.G4.P0bCuts hiding clCode clM clR gSlots grM nF rP
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.G4
-open ConLecheX86.F2.Prove.F11.G4.P0bCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.P0bCode (code)
 
 set_option linter.unusedSectionVars false
 variable [XHost] (T : TierI)
@@ -325,6 +325,14 @@ elab "xunatomG" : tactic => withMainContext do
     if s.startsWith "hxv" then
       evalTactic (← `(tactic| try rw [← $(mkIdent d.userName):ident]))
 
+/-- `movl c(%a), r` inside a read-only word list: half of word `j`. -/
+theorem ro_rd32 {P F : SepProp} {a : BitVec 64} {ws : List (BitVec 64)} (c : Nat) {j sh : Nat}
+    (h : P ⊢ (a ↦₆₄ᵣ* ws) ∗ F) (hj : c / 8 = j) (hs : 8 * (c % 8) = sh) (hc : c % 8 + 4 ≤ 8) (hb : j < ws.length)
+    (hc2 : c < 2 ^ 64) : MemRd (Satisfies P) (a + BitVec.ofNat 64 c) .W32 ((ws.getD j 0#64 >>> sh).setWidth 32) := by
+  subst hj hs
+  exact MemRd.of_words64RO_in_at (w := .W32) h
+    (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hc2) hc hb
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 theorem gr_calls {k : Nat} (hk : XInfixAt code k) (nd : Nat)
@@ -395,8 +403,12 @@ theorem gr_calls {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     have h1 := hcw.nf
     have := (hi32 cw 0).isLt
     rw [h1] at this; exact this
-  xrun hk'
-  case ht.h.h =>
+  xstep 2
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (ro_rd32 (a := s.regs.rbp.toBitVec) (ws := cw) 4 (j := 0) (sh := 32) (by xent) rfl rfl (by decide)
+      (by rw [hcwl]; decide) (by decide)) (hrdx.sub 4 4 (by decide)))) WrM.reg32 ?_
+  xstep 4
+  ·
     exfalso
     apply hgi
     have heq : g.lw.getD 7 0#64 = BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)) := by
@@ -408,7 +420,7 @@ theorem gr_calls {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     have h1 := congrArg BitVec.toNat heq
     rw [hlw7, hnF] at h1
     exact h1
-  case h.h.h.hf.h.h =>
+  ·
     rename_i hne _ _ _ _
     have hi : g.i < nF T a := by
       have h1 := beq_eq_false_iff_ne.1 hne
@@ -416,8 +428,9 @@ theorem gr_calls {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       omega
     have hb : (g.lw.getD 7 0#64).toNat < (List.map kindWord a.a.x.kinds).length := by
       rw [List.length_map]; omega
-    xrun hk'
-    case ht.h.h.h =>
+    xstep 5
+    ·
+      xrun hk'
       rename_i hz
       have hgi : g.i < a.a.x.kinds.length := by omega
       have hkg : (List.map kindWord a.a.x.kinds).getD (g.lw.getD 7 0#64).toNat 0#64 =
@@ -477,7 +490,7 @@ theorem gr_calls {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       case meas =>
         show callsMeas T a (g.i + 1) < callsMeas T a g.i
         exact callsMeas_succ T a hi
-    case h.h.hf.h.h =>
+    ·
       have h8i : (g.lw.getD 7 0#64 * 8#64).toNat = 8 * g.i := by
         rw [BitVec.toNat_mul, hlw7]; simp only [BitVec.toNat_ofNat]; omega
       have hrk4 : RdOK (cw.getD 2 0#64 + g.lw.getD 7 0#64 * 8#64 + 4#64) 4 := by
@@ -511,8 +524,15 @@ theorem gr_calls {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           bv_omega
         rw [e, h4i]; omega
       have hbw : (g.lw.getD 7 0#64).toNat < vW.length := by omega
-      xrun hk'
+      xstep 3
       simp (disch := decide) only [getD_set_ne']
+      xstep 1
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+        (ro_rd32 (a := s.regs.rbx.toBitVec) (ws := a.a.q.gw) 52 (j := 6) (sh := 32) (by xent) rfl rfl (by decide)
+          (by rw [hgwl]; decide) (by decide)) (hrdG.sub 52 4 (by decide)))) WrM.reg32 ?_
+      refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+        (ro_rd32 (a := s.regs.rbp.toBitVec) (ws := cw) 4 (j := 0) (sh := 32) (by xent) rfl rfl (by decide)
+          (by rw [hcwl]; decide) (by decide)) (hrdx.sub 4 4 (by decide)))) WrM.reg32 ?_
       xrun hk'
       have hwi : g.i < g.ws.length := by omega
       have hrcx : (BitVec.setWidth 64 (vW.getD (g.lw.getD 7 0#64).toNat 0#32)).toNat = g.ws[g.i] := by
@@ -605,12 +625,13 @@ theorem gr_calls {k : Nat} (hk : XInfixAt code k) (nd : Nat)
               (sepConj_mono (Entails.sepExists_right vW (pure_intro hW))
                 (sepConj_mono_left (Entails.sepExists_right vP (pure_intro hP))))
           simp only [IAt, P2.ihSig]
-          xrun hk'
+          xstep 2
           all_goals first
             | (rename_i hz0
                simp only [BitVec.and_self, hrax0, beq_self_eq_true, Bool.true_eq_false] at hz0
                done)
-            | (xend
+            | (xrun hk'
+               xend
                refine ret_none T nd a R ra t s _
                  ((g.lw.set 13 (BitVec.setWidth 64 (BitVec.setWidth 32 ((List.map kindWord a.a.x.kinds).getD
                     (g.lw.getD 7 0#64).toNat 0#64) - 1#32))).set 12
@@ -644,13 +665,19 @@ theorem gr_calls {k : Nat} (hk : XInfixAt code k) (nd : Nat)
             exact entails_refl _) (fun J2 => ?_)
           refine wpS_pd (by xpd) (fun hJ2 => ?_)
           have hraxlo : g.rt.toNat ≤ s1.regs.rax.toBitVec.toNat := hI.2.2.1.1
-          xrun hk'
+          xstep 2
           all_goals first
             | (exfalso
                have h0 : s1.regs.rax.toBitVec = 0#64 := by assumption
                have h1 : s1.regs.rax.toBitVec.toNat = 0 := by rw [h0]; rfl
                exact absurd (Nat.le_trans hg4 (h1 ▸ hraxlo)) (by decide))
-            | (xcut (.rof ⟨σ1, x1, φ1, rt1,
+            | (xstep 1
+               refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+                 (MemRd.of_words64RO_in (a := s.regs.rbx.toBitVec) (ea := s.regs.rbx.toBitVec + 32#64) (ws := a.a.q.gw) (off := 32) (by xent)
+                   (by rw [X86WP.bv_add_sub_cancel_left]; rfl) (by decide) (by rw [hgwl]; decide))
+                 (hrdG.sub 32 8 (by decide)))) WrM.reg64 ?_
+               xrun hk'
+               xcut (.rof ⟨σ1, x1, φ1, rt1,
                   (((g.lw.set 13 (BitVec.setWidth 64 (BitVec.setWidth 32 ((List.map kindWord a.a.x.kinds).getD
                     (g.lw.getD 7 0#64).toNat 0#64) - 1#32))).set 12
                   (BitVec.setWidth 64 (BitVec.setWidth 32 ((List.map kindWord a.a.x.kinds).getD

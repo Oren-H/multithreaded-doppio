@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.Supply.PayCallees
 import ConLecheX86.F2.Prove.F10.HoistTextC16
@@ -12,7 +12,7 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.F2.Compose.Supply.PayHppK
 
 theorem pay_hpp_closed :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
       (ConLecheX86.F2.Prove.F10.PrepTwinC16.prPrepCK ConLecheX86.F2.Prove.F10.HoistRoom.hoistV
         ConLecheX86.F2.Prove.F10.PrepTwinC16.hiKeep16).Meets 712 (Kraken.Labels.label! "pr_prepare") :=
   ConLecheX86.F2.Compose.Supply.PayCallees.pay_hpp

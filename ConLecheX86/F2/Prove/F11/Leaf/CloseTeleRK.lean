@@ -12,7 +12,7 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F11
-open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC inferC defeqC
+open ConLecheX86.Prove.F7 hiding KAcc KArgs KAt KCells KGeom KImg KRep KView rmC
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
 

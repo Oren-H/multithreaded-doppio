@@ -26,11 +26,8 @@ kr_wcore_get__eager:
 kr_wcore_get__t2m:
     pushq %rcx
     pushq %rdx
-    movabsq $11400714819323198485, %rax
-    imulq %rdi, %rax
-    movzbl 1512(%r14), %ecx
-    shrq %cl, %rax
-    andq $-8, %rax
+    leaq (,%rdi,4), %rax
+    andq 1504(%r14), %rax
     movq 1496(%r14), %rcx
 kr_wcore_get__probe:
     movq (%rcx,%rax), %rdx
@@ -39,7 +36,11 @@ kr_wcore_get__probe:
     cmpl %edi, %edx
     je kr_wcore_get__hit
     addq $8, %rax
-    andq 1504(%r14), %rax
+    testb $127, %al
+    jne kr_wcore_get__probe
+    subq $8, %rsp
+    callq kr_far_t2m
+    addq $8, %rsp
     jmp kr_wcore_get__probe
 kr_wcore_get__hit:
     shrq $32, %rdx

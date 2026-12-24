@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F1.ValBase
 import ConLecheX86.Prove.Store.Views
-import ConLecheX86Text.F1Ind
 import ConLecheX86.M1.LinkBase
 
 open Kraken.X64

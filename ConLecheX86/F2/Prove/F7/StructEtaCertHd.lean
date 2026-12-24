@@ -17,7 +17,6 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.F2.Prove.F7.G7aEtaText
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64
@@ -69,7 +68,7 @@ theorem r_hd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.StructEtaCert.code
   obtain ⟨hrsp, hdf, hkept, h14s, h15s, hbx, hbp, h12, hlive, hfn, h14, h15, hal, hslack, harea, hlim,
     hφn, hφt, hφx, hM, hrep, hacc, hla, hlb⟩ := hpre
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
-    rw [h15s, h15]; exact RdOK.of_wr hacc.1.2.1
+    rw [h15s, h15]; exact hacc.1.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨htag, hfl, hh1, hw2, hh32⟩ := F2.Prove.F5.Spine.live_facts hrep.1 hv
   have hdx' : s.regs.rdx.toBitVec.toNat = s.regs.rdx.toBitVec.toNat := rfl

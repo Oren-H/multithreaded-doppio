@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F7.FnzRet
-import ConLecheX86.Prove.F7.FamilyNeverZero
 import X86WP.Loop.Tactic
 
 open Kraken.X64
@@ -11,10 +10,8 @@ open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86
 namespace ConLecheX86.Prove.F7.FnzWalk
 
 open ConLecheX86.Prove.F7.FormerSortLoop (zext32 wpS_ent end_any)
-open ConLecheX86.Prove.F7.FnzBase (CRest crec_cells crec_where)
-open ConLecheX86.Prove.F7.FnzFrame (sub40_toNat frame_rel40 t_of_s40 FrameS)
-open ConLecheX86.Prove.F7.FamilyNeverZero (outX_end outX_end_of)
-open ConLecheX86.Prove.F7.FormerNeverZero (cuts outcomeCL modelFNZ ret_out40)
+open ConLecheX86.Prove.F7.FnzBase (CRest crec_cells)
+open ConLecheX86.Prove.F7.FnzFrame (sub40_toNat t_of_s40)
 
 section Proof
 

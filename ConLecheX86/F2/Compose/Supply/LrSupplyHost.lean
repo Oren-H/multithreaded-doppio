@@ -16,17 +16,18 @@ namespace ConLecheX86.F2.Compose.Supply.LrSupply
 
 set_option maxRecDepth 8192 in
 /-- `wm_lv` stands in `wm_run.s` behind the 41 directives of `wm_force`. -/
-theorem lv_in_wm_run : ConLecheX86.F2.Prove.Walk.WmLv.code <:+: ConLecheX86.Text.Version14.fn.wm_run :=
-  ⟨ConLecheX86.Text.Version14.fn.wm_run.take 41, ConLecheX86.Text.Version14.fn.wm_run.drop 53, by rfl⟩
+theorem lv_in_wm_run : ConLecheX86.F2.Prove.Walk.WmLv.code <:+: ConLecheX86.Text.Version26.fn.wm_run :=
+  ⟨ConLecheX86.Text.Version26.fn.wm_run.take 41, ConLecheX86.Text.Version26.fn.wm_run.drop 53, by rfl⟩
 
 /-- **The placements, from the host of the whole text.** -/
-theorem places_of_host {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro] : Places where
+theorem places_of_host {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro] : Places where
   lr := HostOf.placed (ro := ro) inf3_inst_lr
   lv := HostOf.placed (ro := ro) (lv_in_wm_run.trans inf3_wm_run)
   ilp := HostOf.placed (ro := ro) inf3_inst_lparams
   ilpx := HostOf.placed (ro := ro) inf3_inst_lparams_x
   subst := HostOf.placed (ro := ro) inf3_lvl_subst
   app := HostOf.placed (ro := ro) inf3_st_mk_app
+  far := HostOf.placed (ro := ro) inf3_st_app_far
   lam := HostOf.placed (ro := ro) inf3_st_mk_lam
   pi := HostOf.placed (ro := ro) inf3_st_mk_pi
   bvar := HostOf.placed (ro := ro) inf3_st_mk_bvar
@@ -40,7 +41,7 @@ theorem places_of_host {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14
   lmax := HostOf.placed (ro := ro) inf3_st_mk_lmax
   limax := HostOf.placed (ro := ro) inf3_st_mk_limax
   genFix := HostOf.placed (ro := ro) inf3_st_gen_fix
-  genVarLs := HostOf.placed (ro := ro) inf3_st_gen_var_ls
   wrap := HostOf.placed (ro := ro) inf3_walk_wrap
+  zero := HostOf.placed (ro := ro) inf3_cap_zero_side
 
 end ConLecheX86.F2.Compose.Supply.LrSupply

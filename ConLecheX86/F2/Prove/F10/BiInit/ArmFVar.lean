@@ -59,7 +59,8 @@ theorem r_fvar {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers T
   have hbpl : s.regs.rbp.toBitVec.toNat < c.hs.length := by
     rw [hhl]; simp only [rg] at hbp; rw [hbp]; exact hdst
   simp only [rg] at hbp hdi hsi
-  xrun hk
+  xstep 3
+  rotate_right 1
   · rename_i hlt
     have hb20 : (decStep (x.mws.getD k 0)).b < 2 ^ 20 := by simp only [decStep]; omega
     have hb2 : s.regs.rsi.toBitVec.toNat < c.hs.length := by
@@ -111,16 +112,17 @@ theorem r_fvar {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers T
           some (s'.regs.rax.toBitVec.toNat, st') := hmk'
       rw [setW64_toNat_fvar, z32_fvar, eht, hdi] at hmk2
       have hstep := hmod _ _ hmk2
-      have h32 : s'.regs.rax.toBitVec.toNat < 2 ^ 32 := intern_lt32 hmk2 hok'.wf
+      have hmk3 := (ConLecheX86.Link.mkFVar2_ok hmk2).2
+      have h32 : s'.regs.rax.toBitVec.toNat < 2 ^ 32 := intern_lt32 hmk3 hok'.wf
       have hdl : (decStep (x.mws.getD k 0)).dst < c.hs.length := by rw [hhl]; exact hdst
       have hv32 : (BitVec.setWidth 32 s'.regs.rax.toBitVec).toNat = s'.regs.rax.toBitVec.toNat := by
         rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt h32]
       obtain ⟨g', hinv'⟩ := inv_succ hinv hkN hstep (img' := img') (vi' := vi')
         (hs' := c.hs.set (decStep (x.mws.getD k 0)).dst (BitVec.setWidth 32 s'.regs.rax.toBitVec))
         hok' hvok' (ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr) (hrel_upd hinv.hrel hdl hv32)
-        (w2_intern hmk2 hinv.img hgr (fun ⟨_, h⟩ => nomatch h) hinv.w2 (frel_names hinv.frel))
-        (e2_intern hmk2 hinv.img hgr (fun _ _ => hfw 2 (by simp)) hinv.e2)
-        (c3_intern hmk2 hinv.img hgr (fun ⟨_, _, h⟩ => nomatch h) hinv.c3) hinv.fl
+        (w2_intern hmk3 hinv.img hgr (fun ⟨_, h⟩ => nomatch h) hinv.w2 (frel_names hinv.frel))
+        (e2_intern hmk3 hinv.img hgr (fun _ _ => hfw 2 (by simp)) hinv.e2)
+        (c3_intern hmk3 hinv.img hgr (fun ⟨_, _, h⟩ => nomatch h) hinv.c3) hinv.fl
         (hpads := hpz hinv.pads)
       xcut (.loop (k + 1) ⟨img', vi', c.hs.set (decStep (x.mws.getD k 0)).dst (BitVec.setWidth 32 s'.regs.rax.toBitVec),
         { c.r with st := st', H := upd c.r.H (decStep (x.mws.getD k 0)).dst s'.regs.rax.toBitVec.toNat }, g'⟩)
@@ -135,6 +137,6 @@ theorem r_fvar {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers T
         simp only [LoopMem, StackCells, BiCells, HCells, RoCells, stepsA, nstepsA, strlenA, strsA]
         xsep hm
       · omega
-  all_goals (xend; exact bi_exh h14 h15 hdf hkept hm)
+  all_goals (xrun hk; xend; exact bi_exh h14 h15 hdf hkept hm)
 
 end ConLecheX86.F2.Prove.F10.BiInit

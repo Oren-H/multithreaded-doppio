@@ -9,7 +9,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Prove.F11.LeafForm
-import ConLecheX86.F2.Prove.F11.Nest.Code.IbNestGroup
 import ConLecheX86.F2.Prove.F11.Nest.Contracts
 import ConLecheX86.F2.Prove.F11.Nest.Contracts2
 import ConLecheX86.F2.Prove.F11.Nest.GroupCtorsLemmas
@@ -165,7 +164,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code_ib_nest_grow_group k) (mode : Con
       unfold LoopRegs
       refine ⟨?_, by rfl, Nat.zero_le _, ?_, h14', h15', by rfl, hkept, by rw [← h14']; exact h14,
         by rw [← h15']; exact h15, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal, Done.zero _ _ _, hrep,
-        ConLecheX86.F2.Prove.F11.Nest.GroupCtorsP.IGeom.refl' T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ht8, Nat.le_refl _, hroom8, ?_,
+        ConLecheX86.F2.Prove.F11.Nest.GroupCtorsP.IGeom.refl' T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ht8, Nat.le_refl _, hroom8, ?_,
         rfl, fun q hq => by rw [List.mem_singleton] at hq; subst hq; exact hcty⟩
       · show t.regs.rsp.toBitVec = (s.regs.rsp.toBitVec - 104#64) + 104#64
         rw [← hsp, BitVec.sub_add_cancel]
@@ -347,7 +346,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt code_ib_nest_grow_group k) (mode : ConL
         refine ⟨htsp, ?_, show g.i + 1 ≤ _ by omega, rfl, h14, h15, ?_, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal,
           Done.step hlt hdone hM1, hrep1, ConLecheX86.F2.Prove.F11.Nest.GroupCtorsP.IGeom.trans' T hgeo hgeo1, hka1,
           ⟨fun h e he => hext1.nodes h e (hext.nodes h e he), Nat.le_trans hext.top hext1.top,
-            hext1.cap.trans hext.cap⟩, Nat.le_trans hφ1 hφ,
+            hext1.cap.trans hext.cap, hext1.ctx.trans hext.ctx⟩, Nat.le_trans hφ1 hφ,
             ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk, hgt, Nat.le_trans hgtle hrt1, hroom1,
           hgok.snoc _ _ _ _ hc hres.2.2.1, by simp only [List.length_append, List.length_singleton, hglen],
           fun q hq => by
@@ -388,20 +387,5 @@ namespace ConLecheX86.F2.Prove.F11.Nest.Proof
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Nest ConLecheX86.Prove.F11.Nest.Proof
 
 open_if_ns ConLecheX86.F2.Prove.F11.Nest
-
-/-- **`ib_nest_grow_group` meets `growGroupKC T mode nd`, given `ib_alloc` and `ib_nest_inst_type` keeping the env
-image** (`instTypeKC`). The code of the file `ib_nest_group.s` placed anywhere in a host program
-(`XInfixAt Code.IbNestGroup.code k`); its third function is `code_ib_nest_grow_group`. -/
-theorem ib_nest_grow_group_meetsK [XHost] {k : Nat} (_hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_group k) (T : TierI)
-    (mode : ConLeche.CheckMode) (nd dI : Nat) (_hnd : 112 + dI ≤ nd)
-    (_hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (_hit : (instTypeKC T mode dI).Meets 0 (Kraken.Labels.label! "ib_nest_inst_type")) :
-    (growGroupKC T mode nd).Meets 0 (Kraken.Labels.label! "ib_nest_grow_group") :=
-  have _hk : XInfixAt ConLecheX86.Prove.F11.Nest.Code.IbNestGroup.code k :=
-    ConLecheX86.F2.Prove.F11.Nest.Code.IbNestGroup.code_eq_text ▸ _hk
-  GrowGroupK.gg_meets_codeK T
-    (X86WP.infix_append_right (a := Code.IbNestGroup.code_ib_nest_group_ctors ++
-      Code.IbNestGroup.code_ib_nest_frame_mates) (b := Code.IbNestGroup.code_ib_nest_grow_group) _hk)
-    mode nd dI _hnd _hal _hit
 
 end ConLecheX86.F2.Prove.F11.Nest.Proof

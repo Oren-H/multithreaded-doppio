@@ -17,6 +17,7 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.Prove.F10.BiInit.RoKeep249
 import ConLecheX86.Compose.Bridge.FrAccBiRo
 import ConLecheX86.Prove.View.HSlots
+import ConLecheX86.F2.Compose.ValuePreludeText
 
 open Kraken.X64
 
@@ -49,7 +50,7 @@ theorem argsOK_xgJ5 (a : CallArgs) (hb : BootOK a) (hok : ElOK a) (hs : SliceOk 
     rfl rfl rfl rfl rfl
     (ConLecheX86.F2.Compose.Bridge.FrPreGhostM.biGM_mws (mapOf a) _
       (ConLecheX86.F2.Compose.Bridge.FrPreSplit12J.viOfLM (mapOf a) (Wof a) a.b.size) a)
-    (ConLecheX86.F2.Prove.F0.LayoutM.empty_okM (mapOf a) hT hc (Wof a) a.b.size hW hal hg).1
+    (ConLecheX86.F2.Prove.F0.LayoutM.empty_okM (mapOf a) hT hc (Wof a) a.b.size hW hal hg).1 rfl
     ⟨ConLecheX86.F2.Compose.Bridge.FrPreViM.viOf_ok (mapOf a) hT hc (Wof a) a.b.size hW hal hg,
       List.length_replicate⟩
     ⟨?_, ?_⟩ ?_ ?_
@@ -76,8 +77,8 @@ theorem biFlags_xgJ5 (a : CallArgs) (hok : ElOK a) :
   intro rN hr
   have hr' : runStepsF2 biStrs biSteps ⟨Store.empty2 (mapOf a).arenaLimit, emptyH, []⟩ = some rN := by
     rw [hm] at hr; exact hr
-  obtain ⟨o, ho, -, -⟩ := ConLecheX86.F2.Compose.FrPost.biInitT_of_run hwf hr'
-  exact ConLecheX86.F2.Compose.Supply.PartFlags.biFlags_of_biInitT (xgJ5 a).bi hwf rfl hm rfl rfl ho rN hr
+  obtain ⟨o, ho, -, -⟩ := ConLecheX86.F2.Compose.FrPost.biInitT_of_run rfl hwf hr'
+  exact ConLecheX86.F2.Compose.Supply.PartFlags.biFlags_of_biInitT (xgJ5 a).bi rfl hwf rfl hm rfl rfl ho rN hr
 
 theorem fok_xgJ5 (a : CallArgs) (hb : BootOK a) (hok : ElOK a) (hs : SliceOk a.work a.wlen) :
     ConLecheX86.Prove.Store.LitResOK (xgJ5 a).bi.st ((lineFc (mapOf a).cStrbuf).lit (xgJ5 a).wi) ∧
@@ -97,7 +98,7 @@ theorem hargs_xgJ5 {room : Room} (a : CallArgs) (e : MachineData)
       ConLecheX86.F2.Compose.Value.prelude3).args (xgJ5 a) e :=
   ConLecheX86.F2.Compose.Values.FrArgsFc.fr_args_c16_wiOf (mapOf_is hok) (Wof a) e (xgJ5 a) rfl rfl
     (argsOK_xgJ5 a hb hok hs) (biFlags_xgJ5 a hok)
-    (ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsRoom0 (mapOf_is hok) (Wof a))
+    (ConLecheX86.F2.Compose.Bridge.FrPreIdsM.idsReset0 (mapOf_is hok) (Wof a) (ConLecheX86.Hand.Prove.F0.XlimWord.xlimM_ok _ _))
     (ConLecheX86.F2.Compose.Values.FrPreDeclM.declsOK_init (mapOf_is hok) (Wof a))
     (fok_xgJ5 a hb hok hs) ConLecheX86.F2.Compose.Value.prelude3_lt
     (by

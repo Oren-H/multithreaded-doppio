@@ -68,12 +68,6 @@ theorem tableAt_swap {ws ws' : List (BitVec 64)} {p p' : Nat} {r : CInfoH} (r' :
 
 def indList (caps : IndCapsH) (m : Nat) : List Handle := if m = 0 then caps.all else caps.ctors
 
-theorem u32At_w4 (ws : List (BitVec 64)) (o m : Nat) (hm : m < 2) :
-    u32At ws (o + 4) m = fld (ws.getD (o + 4) 0) (32 * m) 32 := by
-  rcases (show m = 0 ∨ m = 1 by omega) with rfl | rfl
-  · rfl
-  · rfl
-
 /-- **The list at half `m` of word 4 of an IND record**, as `KindAt` has it. -/
 theorem ind_listAt {ws : List (BitVec 64)} {lim o : Nat} {v : CValH} {caps : IndCapsH}
     (hk : KindAt ws lim o (.indInfo v caps)) {m : Nat} (hm : m < 2) :

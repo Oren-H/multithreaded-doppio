@@ -72,7 +72,7 @@ former_sort_loop__loop:
   movl 8(%r15,%rax,4), %eax
   jmp former_sort_loop__out⸩
 
-/-- `former_sort_loop__pi:` (14 instructions). -/
+/-- `former_sort_loop__pi:` (15 instructions). -/
 def b2 : Program := ⸨prog|
 former_sort_loop__pi:
   cmpl $7, %ecx
@@ -80,7 +80,8 @@ former_sort_loop__pi:
   movl 8(%r15,%rax,4), %ebx
   movl 4(%r15,%rax,4), %esi
   movq %r12, %rdi
-  callq st_mk_fvar
+  xorl %edx, %edx
+  callq ctx_open
   movl %ebx, %edi
   movl %eax, %esi
   xorl %edx, %edx
@@ -110,7 +111,7 @@ end ConLecheX86.F2.Prove.F7.FormerSortLoop
 namespace ConLecheX86.F2.Prove.F7.FormerNeverZero
 open_if_ns ConLecheX86.Prove.F7.FormerNeverZero ConLecheX86.Prove.F7 ConLecheX86.Prove
 
-/-- `former_never_zero:` (12 instructions). -/
+/-- `former_never_zero:` (13 instructions). -/
 def b0 : Program := ⸨prog|
 former_never_zero:
   cmpq 56(%r14), %rsp
@@ -120,6 +121,7 @@ former_never_zero:
   pushq %r12
   pushq %r13
   subq $8, %rsp
+  movq %r8, 0(%rsp)
   movq %rdi, %rbx
   movq %rsi, %rbp
   movq %rdx, %r12
@@ -168,7 +170,7 @@ former_never_zero__walk:
   movl 24(%rbx), %esi
   movl 28(%rbx), %eax
   addq %rax, %rsi
-  xorl %edx, %edx
+  movq 0(%rsp), %rdx
   callq former_sort_loop
   testl %eax, %eax
   je former_never_zero__no
@@ -205,7 +207,7 @@ end ConLecheX86.F2.Prove.F7.FormerNeverZero
 namespace ConLecheX86.F2.Prove.F7.UnitLikeLoop
 open_if_ns ConLecheX86.Prove.F7.UnitLikeLoop ConLecheX86.Prove.F7 ConLecheX86.Prove
 
-/-- `unit_like_loop:` (7 instructions). -/
+/-- `unit_like_loop:` (15 instructions). -/
 def b0 : Program := ⸨prog|
 unit_like_loop:
   cmpq 56(%r14), %rsp
@@ -214,9 +216,17 @@ unit_like_loop:
   pushq %rbp
   subq $8, %rsp
   movl %edi, %ebx
-  movq %rsi, %rbp⸩
+  movq %rsi, %rbp
+  movq %rbx, 0(%rsp)
+  movq %rbx, %rdi
+  movq %rbx, %rsi
+  cmpl $0, 68(%r14)
+  je cl_exhausted
+  callq pm_get
+  testl %eax, %eax
+  jne unit_like_loop__kept⸩
 
-/-- `unit_like_loop__loop:` (19 instructions). -/
+/-- `unit_like_loop__loop:` (20 instructions). -/
 def b1 : Program := ⸨prog|
 unit_like_loop__loop:
   subq $1, 64(%r14)
@@ -230,7 +240,8 @@ unit_like_loop__loop:
   movl 8(%r15,%rax,4), %ebx
   movl 4(%r15,%rax,4), %esi
   movq %rbp, %rdi
-  callq st_mk_fvar
+  xorl %edx, %edx
+  callq ctx_open
   movl %ebx, %edi
   movl %eax, %esi
   xorl %edx, %edx
@@ -239,18 +250,34 @@ unit_like_loop__loop:
   addq $1, %rbp
   jmp unit_like_loop__loop⸩
 
-/-- `unit_like_loop__struct:` (7 instructions). -/
+/-- `unit_like_loop__struct:` (10 instructions). -/
 def b2 : Program := ⸨prog|
 unit_like_loop__struct:
   movl %eax, %edi
   movq %rbp, %rsi
   callq unit_like_struct
+  movl %eax, %ebx
+  movq 0(%rsp), %rdi
+  movq %rdi, %rsi
+  movl %eax, %edx
+  callq pm_put
+  movl %ebx, %eax
+  jmp unit_like_loop__out⸩
+
+/-- `unit_like_loop__kept:` (1 instructions). -/
+def b2a : Program := ⸨prog|
+unit_like_loop__kept:
+  subl $1, %eax⸩
+
+/-- `unit_like_loop__out:` (4 instructions). -/
+def b2b : Program := ⸨prog|
+unit_like_loop__out:
   addq $8, %rsp
   popq %rbp
   popq %rbx
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b2
+def code : Program := b0 ++ b1 ++ b2 ++ b2a ++ b2b
 
 end ConLecheX86.F2.Prove.F7.UnitLikeLoop
 
@@ -297,6 +324,7 @@ unit_like_struct:
   cmpb $5, 0(%rax)
   jne unit_like_struct__false
   movl 16(%rax), %ecx
+  movl %edi, %r11d
   movl 12(%rax), %edi
   leaq (%rdx,%rdi,8), %rdi
   movl (%rdi), %r8d
@@ -366,12 +394,13 @@ unit_like_struct__fields:
   testl %eax, %eax
   je unit_like_struct__false⸩
 
-/-- `unit_like_struct__open:` (11 instructions). -/
+/-- `unit_like_struct__open:` (12 instructions). -/
 def b5 : Program := ⸨prog|
 unit_like_struct__open:
   movq %rbp, %rdi
   movl %r13d, %esi
-  callq st_mk_fvar
+  xorl %edx, %edx
+  callq ctx_open
   movl 8(%r15,%rbx,4), %edi
   movl %eax, %esi
   xorl %edx, %edx

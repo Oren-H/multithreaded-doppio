@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.PinsC16.IdnameLemmas
 import ConLecheX86.Prove.PinsC16.StrSpec
-import ConLecheX86Text.F2
 import X86WP.Rules.Window
 import X86WP.Mech.Conseq
 import Kraken.X64.Parser
@@ -33,7 +32,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 
 namespace ConLecheX86.F2.Prove.PinsC16.Idname
 open_if_ns ConLecheX86.Prove
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive DumpAcc DumpArgs DumpCells DumpCellsV DumpG DumpKeep DumpOK EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes OpArgs OpRes PinTabs PinTabsAcc ReadsOp StoreEnvOK TabDec VarArgs VarRes dumpCells_env envOK_of_dump envOf opBlock pnBlobC pnDumpC pnEntryC pnIdnameC pnOpC pnVariantC pnVariantEC pnVariantEC_meets_pnVariantC
+open ConLecheX86.Prove.Pins hiding DeclLive DumpArgs DumpG DumpKeep DumpOK EntArgs Env EnvCells PinTabs PinTabsAcc StoreEnvOK TabDec VarArgs
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 open ConLecheX86.F2.Prove.F10.Mk0 (mk0C)
@@ -106,10 +105,6 @@ pn_idname__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
-
-set_option maxRecDepth 8192 in
-/-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text2 : code = ConLecheX86.Text.F2.fn.pn_idname := by rfl
 
 /-! ## The string's bytes -/
 
@@ -912,20 +907,5 @@ theorem pn_idname_meets_code {k dS dI dA dN : Nat} (hk : XInfixAt code k)
       | .rest g c j => r_rest hk _ x R ra t g c j
       | .make g c j => r_make hk hI hN x R ra t g c j)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-/-- **`pn_idname`, the pinned text.** The code the reader reads from the pinned text of `pn_idname`, placed
-anywhere in any host program, meets `pnIdnameC` with the reservation `48 + max (max dS dI) (max dA dN)`, given the
-contracts of `pn_str` (`pnStrC`), `st_intern_str` (`internStrC`), `st_mk_nanon` (`mk0C`) and `st_mk_nstr`
-(`mkNStrC`): every call either returns (System V registers kept) with M6's string `rdStr` read in the same bytes,
-`nameOfStr` of it a name and M1's `encodeN` of the name (M6's `nameH`) giving the handle in `rax`, or ends at a
-give-up (`GiveUpAt`). -/
-theorem pn_idname_meets {k dS dI dA dN : Nat}
-    (hstr : ConLecheX86.Prove.Pins.StrC16.pnStrC.Meets dS (Kraken.Labels.label! "pn_str"))
-    (hint : ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets dI (Kraken.Labels.label! "st_intern_str"))
-    (hanon : (mk0C (.n .anonymous)).Meets dA (Kraken.Labels.label! "st_mk_nanon"))
-    (hnstr : ConLecheX86.F2.Prove.Store.MkNStr.mkNStrC.Meets dN (Kraken.Labels.label! "st_mk_nstr"))
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.pn_idname k) :
-    pnIdnameC.Meets (48 + max (max dS dI) (max dA dN)) (Kraken.Labels.label! "pn_idname") :=
-  pn_idname_meets_code (code_eq_text2 ▸ hk) hstr hint hanon hnstr
 
 end ConLecheX86.F2.Prove.PinsC16.Idname

@@ -18,9 +18,11 @@ open ConLecheX86.Hand.Kept.LrTab (IsKey Means valsOf)
 namespace ConLecheX86.F2.Prove.Walk.LrTop
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 open_if_ns ConLecheX86.F2.Prove.Walk
-open ConLecheX86.F2.Prove.Walk.Lr (TopArgs TopPre TopMem topC topF revTop twoTop idle PinP PinOK PinFix SideOK lvSide lpGo go topF_stays Stays)
+open ConLecheX86.F2.Prove.Walk.Lr (TopArgs TopPre TopMem topC topF topFl revTop twoTop idle PinP PinOK PinFix SideOK lvSide lpGo go topF_stays Stays)
 open ConLecheX86.F2.Prove.Walk.LrTopWays
 open ConLecheX86.F2.Prove.Walk.LrTopKey (keyOf slotWords)
+open ConLecheX86.F2.Prove.Walk.GoN (MemN)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc NInvQ)
 
 /-- The second memo table's cells: its mask, its base, its words. -/
 def tabCells (S mask base : BitVec 64) (ws : List (BitVec 64)) : SepProp :=
@@ -48,7 +50,20 @@ structure KeepSide [XHost] (V : Tables2) (fe : EnvV) where
     ConLecheX86.F2.Prove.Kept.MemoTable.lrBit (ws'.getD (8 * q) 0) = true → ws'.getD (8 * q + 4) 0 = r → Means fe st key r →
     (∀ n, (n < 8 * q ∨ 8 * q + 8 ≤ n) → ws'.getD n 0 = (ws i).getD n 0) → V.ok st img (put i ws')
 
-variable [XHost] {V : Tables2} {fe : EnvV}
+/-- **The numbered walk's table and its counter as a part of the view `V`**; `V0` is the rest. -/
+structure NumSide [XHost] (V V0 : Tables2) where
+  num : V.Img → NumSt
+  down : V.Img → V0.Img
+  up : V0.Img → (c : NumSt) → NumOK c → V.Img
+  numOK : ∀ i, NumOK (num i)
+  cells : ∀ S i, V.cells S i = V0.cells S (down i) ∗ NumCells S (num i)
+  cells_up : ∀ S i c h, V.cells S (up i c h) = V0.cells S i ∗ NumCells S c
+  ok : ∀ {st img i}, V.ok st img i → V0.ok st img (down i)
+  ok_up : ∀ {st img i} c h, V0.ok st img i → V.ok st img (up i c h)
+  acc : ∀ {S i}, V.acc S i → V0.acc S (down i) ∧ NumAcc S
+  acc_up : ∀ {S i} c h, V0.acc S i → NumAcc S → V.acc S (up i c h)
+
+variable [XHost] {V V0 : Tables2} {fe : EnvV}
 
 /-- **The frame's part for the kept answer.** -/
 inductive Kp
@@ -75,7 +90,7 @@ def args4 (t : MachineData) (sp : BitVec 64) : SepProp :=
 
 /-- What the pins fix. -/
 def pinP (x : TopArgs V) (t : MachineData) (pooled : Bool) (pa : Nat) : PinP :=
-  ⟨fp t, x.L, x.cn, x.usn, x.e, x.o, x.c, x.lxb, x.us, pooled, pa⟩
+  ⟨fp t, x.L, x.cn, x.usn, x.e, x.o, x.c, x.lxb, x.us, pooled, pa, x.nmOf⟩
 
 /-- The address of the levels. -/
 def lvAt (x : TopArgs V) (t : MachineData) : BitVec 64 := t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * (x.usn + 4))
@@ -84,7 +99,8 @@ structure WalkCase (fe : EnvV) (x : TopArgs V) (t : MachineData) : Prop where
   lp : x.st.hasLP t.regs.rdi.toBitVec.toNat = true
   opn : lbrCut x.st t.regs.rdi.toBitVec.toNat 0 = false
   ovl : x.e.n = 0
-  k16 : x.vs.length ≤ 65535
+  k16 : x.vs.length ≤ 65534
+  rng : lbrCut x.st t.regs.rdi.toBitVec.toNat x.vs.length = true
   kpos : 0 < x.vs.length
   names : x.ks ≠ []
   names32 : x.ks.length < 2 ^ 32
@@ -103,9 +119,10 @@ theorem WalkCase.topF {x : TopArgs V} {t : MachineData} (h : WalkCase fe x t) :
   have hs := size_args x
   have h16 := h.k16
   rw [ite_eq_right (by rw [h.lp]; decide), ite_eq_right (by rw [h.opn]; decide), ite_eq_right, ite_eq_right (by rw [h.nid]; decide), hs]
-  rintro (hp | hp | hp)
+  rintro (hp | hp | hp | hp)
   · simp [TopArgs.ph, h.ovl] at hp
   · omega
+  · rw [hs, h.rng] at hp; cases hp
   · exact h.names hp
 
 omit [XHost] in
@@ -133,38 +150,54 @@ def pinMem (K : KeepSide V fe) (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : In
     (memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) (dd - 168) ∗
       (TopMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsi.toBitVec x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 x.lxws ∗ R)))))
 
-/-- The memory at `inst_lr__gen`: the pins and the walk's words are there. -/
-def genMem (K : KeepSide V fe) (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (kp : Kp) (pooled : Bool) (pa : Nat)
-    (g : BitVec 32) (ws : List (BitVec 64)) : SepProp :=
+/-- The memory of a call with the numbered walk's cells apart: `m` is the older table and the counter's state. -/
+def TopMemN (V0 : Tables2) (x : TopArgs V) (B S top : BitVec 64) (img : StoreImg2) (vi : V0.Img) (tp kk : BitVec 64) (m : MemN) (lxws : List (BitVec 64)) : SepProp :=
+  (StoreCells2 B S img ∗ (V0.cells S vi ∗ NumCells S m.nst) ∗ Range.Cells S top x.toArgs tp kk m.gen m.ws m.c48) ∗ (LxCells S x.lxb lxws ∗ EnvCells S x.e)
+
+theorem topMem_dn (N : NumSide V V0) (x : TopArgs V) (B S top : BitVec 64) (img : StoreImg2) (vi : V.Img) (tp kk : BitVec 64) (gen : BitVec 32)
+    (ws : List (BitVec 64)) (c48 : BitVec 64) (lxws : List (BitVec 64)) :
+    TopMem x B S top img vi tp kk gen ws c48 lxws = TopMemN V0 x B S top img (N.down vi) tp kk ⟨gen, ws, c48, N.num vi⟩ lxws := by
+  unfold TopMem TopMemN
+  rw [N.cells]
+
+theorem topMem_up (N : NumSide V V0) (x : TopArgs V) (B S top : BitVec 64) (img : StoreImg2) (vi : V0.Img) (tp kk : BitVec 64) (m : MemN) (h : NumOK m.nst)
+    (lxws : List (BitVec 64)) :
+    TopMem x B S top img (N.up vi m.nst h) tp kk m.gen m.ws m.c48 lxws = TopMemN V0 x B S top img vi tp kk m lxws := by
+  unfold TopMem TopMemN
+  rw [N.cells_up]
+
+/-- The memory at `inst_lr__num`: the pins and the walk's words are there, `c` is the counter's state. -/
+def genMem (K : KeepSide V fe) (N : NumSide V V0) (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (kp : Kp) (pooled : Bool) (pa : Nat)
+    (c : NumSt) : SepProp :=
   savedMem ra t ∗ (kp.mem K (fp t) ∗ (args4 t (fp t) ∗ ((fp t ↦₆₄* (pinP x t pooled pa).words t.regs.r15.toBitVec) ∗
     (memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) (dd - 168) ∗
-      (TopMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsi.toBitVec x.img x.vi t.regs.rsi.toBitVec (BitVec.ofNat 64 x.vs.length) g ws
-        (kd48 x.vs.length 0) x.lxws ∗ R)))))
+      (TopMemN V0 x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsi.toBitVec x.img (N.down x.vi) t.regs.rsi.toBitVec (BitVec.ofNat 64 x.vs.length)
+        ⟨x.gen, x.ws, x.c0, c⟩ x.lxws ∗ R)))))
 
-/-- The cuts: the pins, the generation. -/
+/-- The cuts: the pins, the number. -/
 inductive PCut
   | pin (kp : Kp) (pooled : Bool) (pa : Nat)
-  | gen (kp : Kp) (pooled : Bool) (pa : Nat) (g : BitVec 32) (ws : List (BitVec 64))
+  | gen (kp : Kp) (pooled : Bool) (pa : Nat) (c : NumSt)
 
 /-- The ends: an outcome of the contract, or the way out with the answer. -/
 def pinPost (dm dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (st : MachineState) : Prop :=
-  (topC V 232 dm dd).Outcome dd x R ra t st ∨
+  (topC V topFl dm dd).Outcome dd x R ra t st ∨
     (st.pc = Kraken.Labels.label! "inst_lr__out" ∧ InF t st.data ∧ ∃ (st' : Store) (img' : StoreImg2) (vi' : V.Img) (tp kk : BitVec 64) (g : BitVec 32)
       (ws : List (BitVec 64)) (c : BitVec 64) (lxws : List (BitVec 64)), Done x t st.data.regs.rax.toBitVec.toNat st' img' vi' g ws lxws ∧
         Satisfies (outMem dd x R ra t img' vi' tp kk g ws c lxws) st.data.dmem)
 
-def pcuts (K : KeepSide V fe) (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts PCut where
-  lab | .pin .. => "inst_lr__pin" | .gen .. => "inst_lr__gen"
+def pcuts (K : KeepSide V fe) (N : NumSide V V0) (dd : Nat) (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts PCut where
+  lab | .pin .. => "inst_lr__pin" | .gen .. => "inst_lr__num"
   pre
     | .pin kp pooled pa => fun s => InF t s ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.r10.toBitVec.toNat = x.ks.length ∧
         s.regs.r11.toBitVec = lvAt x t ∧ s.regs.rbx.toBitVec = (pinP x t pooled pa).w0 ∧ PinOK (pinP x t pooled pa) x.lxws ∧
         kp.OK K t.regs.rdi.toBitVec.toNat x.vs x.L
-    | .gen kp pooled pa g ws => fun s => InF t s ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rbp.toBitVec = 0#64 ∧ s.regs.r12.toBitVec = fp t ∧
-        PinOK (pinP x t pooled pa) x.lxws ∧ kp.OK K t.regs.rdi.toBitVec.toNat x.vs x.L ∧ ws.length = aWords ∧ StampsLe g ws ∧
-        ∀ q : Rest, MemoInv q x.args x.vs.length x.st g ws
+    | .gen kp pooled pa c => fun s => InF t s ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rbp.toBitVec = 0#64 ∧ s.regs.r12.toBitVec = fp t ∧
+        PinOK (pinP x t pooled pa) x.lxws ∧ kp.OK K t.regs.rdi.toBitVec.toNat x.vs x.L ∧ NumOK c ∧ 1 ≤ c.num ∧
+        c.old < c.num ∧ ∀ (r : Rest) (B : Nat), NInvQ r x.args x.vs.length B x.st c.num c.wn
   mem
     | .pin kp _ _ => fun _ => Satisfies (pinMem K dd x R ra t kp)
-    | .gen kp pooled pa g ws => fun _ => Satisfies (genMem K dd x R ra t kp pooled pa g ws)
+    | .gen kp pooled pa c => fun _ => Satisfies (genMem K N dd x R ra t kp pooled pa c)
   meas | .pin .. => fun _ => 1 | .gen .. => fun _ => 0
 
 end ConLecheX86.F2.Prove.Walk.LrTop

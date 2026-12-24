@@ -1,6 +1,7 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
+public import ConLeche.Cached.StateC
 public import ConLecheX86.M3a.Shared
 public import ConLecheX86.M3a.SubstL
 public import ConLecheX86.M3c.PropPW
@@ -154,11 +155,29 @@ def ruleBodyCompute (fe : EnvV) (key : Handle × Handle × Handle) : RM Handle :
 
 /-! ## The ι cone -/
 
+def putWhnfM (fe : EnvV) (eager : Bool) (k v : Handle) : RM Unit := do
+  freshH fe k
+  modify fun s =>
+    if s.store.resBit k then s.xPut k fun x => if eager then { x with whnfE := some v } else { x with whnfP := some v }
+    else if !fe.ovl.isEmpty then s.putLRaw (Slot.sid eager .whnf) k v
+    else s
+
+/-- **The constructor form `c` of the literal `e = n` is known to go back to it**: at a number of more than one word that `Nat.succ` is allowed to compute (its size
+is not refused), `e` is kept as the head normal form of `c`. con-leche keeps nothing here; its `whnf` answers the same. -/
+def keepLongH (fe : EnvV) (eager : Bool) (n : Nat) (c e : Handle) : RM Unit := do
+  let s ← get
+  if 2 ^ 64 ≤ n ∧ Cached.natSizeBytes n ≤ s.maxNatSize then putWhnfM fe eager c e else pure ()
+
 /-- con-leche `litToCtorIfNatI`: a `Nat` literal as its constructor form (when
-`Nat` literals are expandable here). -/
-def litToCtorIfNatH (fe : EnvV) (e : Handle) : RM Handle := do
+`Nat` literals are expandable here); of a long number the way back is kept (`keepLongH`). -/
+def litToCtorIfNatH (fe : EnvV) (eager : Bool) (e : Handle) : RM Handle := do
   match ← view e with
-  | .natLit n => if ← Red.natLitH fe then natLitToCtor n else pure e
+  | .natLit n =>
+    if ← Red.natLitH fe then do
+      let c ← natLitToCtor n
+      keepLongH fe eager n c e
+      pure c
+    else pure e
   | _ => pure e
 
 /-- con-leche `iotaCertsFullIAux`: each argument inferred at the FULL grade and
@@ -213,7 +232,7 @@ def majorIsProofH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (rules : List
       let t ← k.inferIO d m
       isPropTypeH fe eager k d t
 
-def formerNeverZeroH (_fe : EnvV) (_eager : Bool) (k : KnotH) (cvT : CValH) (caps : IndCapsH)
+def formerNeverZeroH (_fe : EnvV) (_eager : Bool) (k : KnotH) (d : Nat) (cvT : CValH) (caps : IndCapsH)
     (us : List Handle) : RM Bool := do
   match ← formerResSortH cvT.type with
   | some s => do
@@ -221,20 +240,20 @@ def formerNeverZeroH (_fe : EnvV) (_eager : Bool) (k : KnotH) (cvT : CValH) (cap
     zeronessNeverD s'
   | none => do
     let ty ← instLPH cvT.lps us cvT.type
-    let o ← formerSortLoopH k 0 (caps.nparams + caps.nIdx) ty
+    let o ← formerSortLoopH k d (caps.nparams + caps.nIdx) ty
     match o with
     | some s => zeronessNeverD s
     | none => pure false
 
 /-- con-leche `iotaCase3I` at `find? = fe.find?` (the only argument CoreC passes):
 not K, and the constructor's family may be `Prop` at the comparand levels `us`. -/
-def iotaCase3H (fe : EnvV) (eager : Bool) (k : KnotH) (isK : Bool) (induct : Handle)
+def iotaCase3H (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (isK : Bool) (induct : Handle)
     (us : List Handle) : RM Bool :=
   if isK then pure false else do
   match ← ctorFamilyH fe induct with
   | some (cvT, caps) =>
     if cvT.lps.length == us.length then do
-      let nz ← formerNeverZeroH fe eager k cvT caps us
+      let nz ← formerNeverZeroH fe eager k d cvT caps us
       pure !nz
     else pure true
   | none => pure true
@@ -321,7 +340,7 @@ def prepareMajorH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (recName : Ha
     else if ← majorIsProofH fe eager k d rules vE.expr then pure vE
     else do
       let major₀ ← k.whnf d vE.expr
-      let major₁ ← litToCtorIfNatH fe major₀
+      let major₁ ← litToCtorIfNatH fe eager major₀
       majorToCtorH fe eager k d recName isK rules major₁
 
 /-- **The ι step** at the stored recursor `c` (its record
@@ -348,7 +367,7 @@ def iotaRecH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (c us : Handle) (c
                 | .nested lvls _ => substLsH cv.lps usL lvls
                 | .plain => do substLsH cv.lps usL (← paramLs cvj.lps)
                 | .levels lvls => substLsH cv.lps usL lvls
-              if ← iotaCase3H fe eager k isK induct cmpLvls then do
+              if ← iotaCase3H fe eager k d isK induct cmpLvls then do
                 let oL ← isEquivListLH (← lsView usj) cmpLvls
                 if ← fueled oL then do
                   let argsL := args.toList.take (mI + 1)

@@ -12,7 +12,6 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.ReduceNatBase
 import X86WP.Loop.Tactic
-import ConLecheX86Text.F2
 
 open Kraken.X64
 

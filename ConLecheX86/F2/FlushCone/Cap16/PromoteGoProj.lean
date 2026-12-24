@@ -119,7 +119,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
   have hwfS2 : x.src.WF2 := hsok.1
   have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
   have hlen : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
   have htc := hwfS2.top_le

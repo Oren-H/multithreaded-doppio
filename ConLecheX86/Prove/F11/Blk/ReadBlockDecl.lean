@@ -153,23 +153,6 @@ theorem dk_paramLevels (L : StLaws σ) (lps : List Handle) : DeclKeep (Ind.param
 
 /-! ## `readBlockShape` and `readBlock` -/
 
-/-- **`readBlockShape` keeps the three numbers**, at any context whose store laws hold and whose level comparison
-keeps them. -/
-theorem dk_readBlockShape (L : StLaws σ) (hE : ∀ u v, DeclKeep (IndCtx.isEquivL (σ := σ) u v))
-    (nPd : Nat) (block : List CInfoH) : DeclKeep (Ind.readBlockShape (σ := σ) nPd block) := by
-  unfold Ind.readBlockShape
-  dkk [declKeep_of_stateSame (ss_blockMemberCounts _ _ _ _ _ _ _),
-    declKeep_of_stateSame (ss_stripPis _ _), declKeep_of_stateSame (stateSame_view _),
-    declKeep_intern L _, hE _ _, dk_paramLevels L _,
-    declKeep_of_stateSame (ss_blockGroups _ _ _ _ _),
-    declKeep_of_stateSame (ss_mapM (fun _ => stateSame_bind (ss_recTargetOf _ _ _) (fun _ => stateSame_pure _)) _)]
-
-/-- **`readBlock` keeps the three numbers**, under the same two facts. -/
-theorem dk_readBlock (L : StLaws σ) (hE : ∀ u v, DeclKeep (IndCtx.isEquivL (σ := σ) u v))
-    (nPd : Nat) (block : List CInfoH) : DeclKeep (Ind.readBlock (σ := σ) nPd block) := by
-  unfold Ind.readBlock
-  dkk [dk_readBlockShape L hE _ _]
-
 end Gen
 
 /-! ## At the tier -/
@@ -181,48 +164,5 @@ theorem stLaws_T (T : TierI) : @StLaws RState T.I :=
     set_set := fun s a b => by rw [T.setStore_eq, T.setStore_eq, T.setStore_eq]
     store_bump := T.store_bumpGen
     bump_setStore := T.bumpGen_setStore }
-
-/-- The tier's level comparison is M3k's `isEquivLH`, which keeps the three numbers. -/
-theorem isEquivL_T (T : TierI) (u v : Handle) :
-    @DeclKeep RState T.I _ (@IndCtx.isEquivL RState T.I u v) := by
-  intro s s' a hr
-  rw [T.isEquivL_eq] at hr
-  have h := DgenDeclKeepB.isEquivLH_dk u v s a s' hr
-  rw [T.store_eq, T.store_eq]
-  exact h
-
-/-- **A run of `ib_read_block`'s model that answers keeps the three numbers** (`decl`, `natRes`, `strRes`), at
-every tier, with no hypothesis. -/
-theorem readBlock_declFlags (T : TierI) {nPd : Nat} {block : List CInfoH} {σ σ' : RState}
-    {v : Except Ind.CheckError Ind.BlockShape}
-    (h : @Ind.readBlock RState T.I nPd block σ = .ok (v, σ')) : DeclFlags σ.store σ'.store := by
-  have hk := @dk_readBlock RState T.I (stLaws_T T) (isEquivL_T T) nPd block σ σ' v h
-  rw [T.store_eq, T.store_eq] at hk
-  exact hk
-
-/-- **`ib_read_block` declares nothing**: a run of its model that answers leaves the store's `decl` table as it
-found it. So `DeclKept cs` holds for every `cs`. -/
-theorem readBlock_decl (T : TierI) {nPd : Nat} {block : List CInfoH} {σ σ' : RState}
-    {v : Except Ind.CheckError Ind.BlockShape}
-    (h : @Ind.readBlock RState T.I nPd block σ = .ok (v, σ')) : σ'.store.decl = σ.store.decl :=
-  (DeclFlags.parts (readBlock_declFlags T h)).1
-
-/-- The same in the form of `readBlockIC`'s model: what a caller holding
-`(readBlockIC T nd).Meets` reads off the post's model equation. -/
-theorem ib_read_block_decl (T : TierI) {x : RbA} {fe : EnvV} {σ σ' : RState}
-    {v : Except Ind.CheckError Ind.BlockShape}
-    (h : (fun (x : RbA) (_ : EnvV) => @Ind.readBlock RState T.I x.nPd x.block) x fe σ = .ok (v, σ')) :
-    σ'.store.decl = σ.store.decl :=
-  readBlock_decl T h
-
-theorem ib_read_block_declKept (T : TierI) {x : RbA} {fe : EnvV} {σ σ' : RState}
-    {v : Except Ind.CheckError Ind.BlockShape}
-    (h : (fun (x : RbA) (_ : EnvV) => @Ind.readBlock RState T.I x.nPd x.block) x fe σ = .ok (v, σ'))
-    (cs : List CInfoH) : ∀ c ∈ cs, σ'.store.declOf c.cv.name = σ.store.declOf c.cv.name := by
-  intro c _
-  have hd : σ'.store.decl = σ.store.decl := readBlock_decl T h
-  first
-    | (unfold Store.declOf; rw [hd])
-    | (simp only [Store.declOf, hd])
 
 end ConLecheX86.Prove.F11.Blk.ReadBlockDecl

@@ -182,7 +182,7 @@ theorem g_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {T : MachineStat
   rw [← h8] at hm0 hwE0 h9
   xgoto hk hm0
   refine wpS_r9 h9 ?_
-  xrun hk stops ["wm_run__stop", "wm_run__ctor_ok", "wm_run__ctor_ty"]
+  xstep 5
   case ht =>
     have hz : img.us.getD (q.regs.rax.toBitVec.toNat + 4) 0#32 = 0#32 := by assumption
     rw [hax] at hz
@@ -199,7 +199,7 @@ theorem g_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {T : MachineStat
   have ho32 := nw_ltU img.us S
   have hoN : (BitVec.ofNat 64 (nw img.us S)).toNat = nw img.us S := ofNat_toNat32 ho32
   rw [hax, sw_nwU]
-  xrun hk stops ["wm_run__stop", "wm_run__ctor_ok", "wm_run__ctor_ty"]
+  xstep 6
   case ht =>
     have hk4 : (BitVec.setWidth 8 (e.ews.getD (BitVec.toNat (BitVec.ofNat 64 (nw img.us S) * 8#64) / 8) 0#64) == 4#8) = false := by assumption
     rw [idx_o ho32] at hk4
@@ -235,7 +235,7 @@ theorem g_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {T : MachineStat
   have hp32 : c5Of e.ews (nw img.us S) < 2 ^ 32 := lo32_lt (e.ews.getD (nw img.us S + 5) 0#64)
   have hpN : (BitVec.ofNat 64 (c5Of e.ews (nw img.us S))).toNat = c5Of e.ews (nw img.us S) := ofNat_toNat32 hp32
   rw [idx_o5 ho32, sw_c5]
-  xrun hk stops ["wm_run__stop", "wm_run__ctor_ok", "wm_run__ctor_ty"]
+  xstep 11
   case ht =>
     have hct : (BitVec.setWidth 32 q.regs.rdx.toBitVec ==
       BitVec.setWidth 32 (e.ews.getD (BitVec.toNat (BitVec.ofNat 64 (c5Of e.ews (nw img.us S)) * 8#64) / 8) 0#64)) = false := by assumption

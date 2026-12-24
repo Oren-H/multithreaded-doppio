@@ -7,6 +7,7 @@ import ConLecheX86.F2.Prove.F9.Sg.StrEnv
 import ConLecheX86.F2.Prove.F9.Sg.StrCertPin
 import ConLecheX86.F2.Prove.F9.Sg.OfListGate
 import ConLecheX86.F2.Prove.F9.Sg.DeclGate
+import ConLecheX86.F2.Prove.F9.PinsC.NatShapeText
 
 open Kraken.X64
 

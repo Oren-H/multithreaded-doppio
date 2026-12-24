@@ -49,9 +49,6 @@ def ilpPC (V : Tables2) (p : Prop) : Contract (LPArgs V) :=
 theorem ilpGoPC_true (V : Tables2) : ilpGoPC V True = ilpGoKC V := by
   simp only [ilpGoPC, ilpGoKC, true_imp_iff]
 
-theorem ilpGoPC_false (V : Tables2) : ilpGoPC V False = ilpGoC V := by
-  simp only [ilpGoPC, ilpGoC, false_imp_iff, and_true]
-
 theorem ilpPC_true (V : Tables2) : ilpPC V True = ilpKC V := by
   simp only [ilpPC, ilpKC, true_imp_iff]
 
@@ -344,7 +341,7 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ILPCode.code k
     ⟨hacc, hvacc, hLacc, hwacc, harea⟩, hal⟩ := id hF
   have hd : (x.st.decodeE s.regs.rcx.toBitVec.toNat).isSome := by rw [hE]; rfl
   obtain ⟨-, hcw, -⟩ := kid_facts2 hok hd
-  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := RdOK.of_wr hacc.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hacc.2.1
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 32) hfit
   have hlp := lp_bit hok hd
   rw [ilpC_pre, lpMem_eq]

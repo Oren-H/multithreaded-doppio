@@ -92,10 +92,6 @@ def objlistC (r : Nat) : Contract LArgs where
   ends _ t a s := GiveUpAt t a s
   acc x _ := X86WP.RdOK x.p x.L.length ∧ ObjAcc x.S x.c
 
-theorem objlistC_post (r : Nat) (x : LArgs) (t s : MachineData) :
-    (objlistC r).post x t s = ∃∗ c' : Cells, ⌜ListRes x s.regs.rdx.toBitVec c'⌝ ∗ ((x.p ↦ᵣ x.L) ∗ Desc.DescImg ∗ ObjCells x.S c') := by
-  simp only [objlistC]
-
 theorem objC_pre (r : Nat) (x : OArgs) (t : MachineData) :
     (objC r).pre x t = (x.p ↦ᵣ x.L) ∗ Desc.DescImg ∗ ObjCells x.S x.c := by
   simp only [objC]

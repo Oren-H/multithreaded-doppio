@@ -8,12 +8,12 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Builti
 open ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.F1.Lines
 open ConLecheX86.Prove.F1.PsView ConLecheX86.Prove.F1.FrViewC16 ConLecheX86.Prove.F1.PgView
 open ConLecheX86.Prove.F10.BiInit (BiTabs biInitC BiCells HCells RoCells HRel NameW2 boolW)
-open ConLecheX86.Prove.F10.ResetIds (frResetC IdsRoom)
-open ConLecheX86.Prove.F10.Prep (HoistSpec OrderImg OrderCells OrderAcc ofOrder nflag KeyFlags)
+open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
+open ConLecheX86.Prove.F10.Prep (HoistSpec OrderImg OrderCells OrderAcc ofOrder nflag)
 open ConLecheX86.Prove.F1 (GiveUpAt bytesU)
 
 namespace ConLecheX86.Prove.F10.FrMainC16
-open ConLecheX86.Prove.F10.FrMain (b0 b1 b1f b2 b3 code code_eq_text)
+open ConLecheX86.Prove.F10.FrMain (b0 b1 b1f b2 b3 code)
 
 variable [XHost]
 

@@ -7,7 +7,7 @@ open ConLecheX86.Model ConLecheX86.Link ConLeche ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.F10.B3
 
-open ConLecheX86.Prove.F10.B3 (rd_and512_iff rd_tagOf_lt pack_lo32 pack_hi32)
+open ConLecheX86.Prove.F10.B3 (rd_and512_iff rd_tagOf_lt pack_lo32)
 
 variable {st : Store} {ws : List (BitVec 32)}
 

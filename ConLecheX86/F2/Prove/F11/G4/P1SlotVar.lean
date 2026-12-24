@@ -36,7 +36,7 @@ namespace ConLecheX86.F2.Prove.F11.G4.P1
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P1
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code)
 
 theorem any_absorb' {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R)) : m ⊨ anyHeap ∗ R := by
   rw [← sepConj_assoc] at hm; exact any_frame hm
@@ -130,7 +130,7 @@ theorem slot_entry {k : Nat} (hk : XInfixAt code k) (nm : Nat)
     refine ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_
     · rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1
     · rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2
-    · repeat (first | exact hm' | apply any_absorb')
+    · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb' h0))
   case hret =>
     intro s1 u σ1 x1 φ1 hM1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
     delta ConLecheX86.F2.Prove.F7.KAt
@@ -166,7 +166,7 @@ theorem slot_entry {k : Nat} (hk : XInfixAt code k) (nm : Nat)
       refine ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_
       · rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1
       · rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2
-      · repeat (first | exact hm' | apply any_absorb')
+      · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb' h0))
     case hret =>
       intro s2 z σ2 x2 φ2 hM2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
       delta ConLecheX86.F2.Prove.F7.KAt
@@ -207,7 +207,7 @@ theorem slot_entry {k : Nat} (hk : XInfixAt code k) (nm : Nat)
         refine ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_
         · rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1
         · rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2
-        · repeat (first | exact hm' | apply any_absorb')
+        · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb' h0))
       case hret =>
         intro s3 v σ3 x3 φ3 hM3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
         delta ConLecheX86.F2.Prove.F7.KAt
@@ -221,8 +221,8 @@ theorem slot_entry {k : Nat} (hk : XInfixAt code k) (nm : Nat)
           (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left (pointsTo64_memRegion _ _)))))) hm
         have h1 : @zeroLevelF2 RState T.I a.σ = .ok (u, σ1) := hM1
         have h2 : @internEF2 RState T.I (.sort u) σ1 = .ok (z, σ2) := hM2
-        have h3 : @internEF2 RState T.I (.fvar (a.a.g.nP + a.a.n) z) σ2 = .ok (v, σ3) := by
-          rw [tier_internE T]; exact hM3
+        have h3 : @internFVarEF2 RState T.I (a.a.g.nP + a.a.n) z σ2 = .ok (v, σ3) := by
+          rw [tier_mkFVar T]; exact hM3
         refine ConLecheX86.F2.Prove.F11.ibC.out_ret T v σ3 x3 φ3 a.rt ?_ (by first | rfl | exact hdf) hsaved hkept
           ⟨?_, hres3, hrep3, ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo, ConLecheX86.F2.Prove.F7.KAcc.of_geom hka hgeo, (hext1.trans hext2).trans hext3, hφ3', (ConLecheX86.F2.Prove.F7.KPadsKept.trans (hext1.trans hext2) hext3 (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk) hext3_pk),
             Nat.le_refl _, hroom⟩ ?_
@@ -243,13 +243,5 @@ theorem slotVar_meets_code {k : Nat} (hk : XInfixAt code k) (nm : Nat)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsS T nm x R ra t).runs_label (fun | .entry => slot_entry T hk nm hlz hso hfv x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ib_gen_slot_var_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_pieces k)
-    (nm : Nat)
-    (hlz : (ConLecheX86.F2.Prove.F11.G4.mkLZeroK T nm).Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
-    (hso : (ConLecheX86.F2.Prove.F11.G4.mkSortK T nm).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
-    (hfv : (mkFVarK T.V nm).Meets 0 (Kraken.Labels.label! "st_mk_fvar")) :
-    (slotVarC T nm).Meets 0 (Kraken.Labels.label! "ib_gen_slot_var") :=
-  slotVar_meets_code T (code_eq_text ▸ hk) nm hlz hso hfv
 
 end ConLecheX86.F2.Prove.F11.G4.P1

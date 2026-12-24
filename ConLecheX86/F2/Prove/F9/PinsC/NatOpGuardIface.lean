@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.Prove.F9.DeclIface
 import ConLecheX86.Prove.F9.Words32RO
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.View
@@ -16,7 +15,7 @@ open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Env
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc RecAt)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd RecAt)
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC
@@ -32,7 +31,7 @@ def sigNOG [XHost] (T : Tables2) : QSig T NOGArgs where
     (∃ ent, x.st.nodes[a.cv.name]? = some ent) ∧ (∃ ent, x.st.nodes[a.cv.type]? = some ent) ∧
     a.d.top ≤ a.d.bw.length
   xcells a := DeclCells a.S a.d ∗ NatOpTblCells
-  xacc a := DeclAcc a.S a.d ∧ RdOK tblAddr (4 * natOpWords.length)
+  xacc a := DeclRd a.S a.d ∧ RdOK tblAddr (4 * natOpWords.length)
   need := nogNeed
 
 /-! ## The model -/

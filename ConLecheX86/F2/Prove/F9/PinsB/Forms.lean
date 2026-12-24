@@ -24,7 +24,7 @@ variable [XHost]
 /-- The signature: `PinCrec.sig` with `cvG gH b = some pin` in place of `recG gH b = some ci`. -/
 def sigV : PSig CrecVA where
   regs x a t := t.regs.rdi.toBitVec.toNat = a.n ∧ x.st.decodeN a.n = some a.N ∧
-    t.regs.rsi.toBitVec = x.S + BitVec.ofNat 64 (8192 + 4 * a.b) ∧ cvG gH a.b = some a.pin ∧
+    t.regs.rsi.toBitVec = x.S + BitVec.ofNat 64 (8192 + 4 * a.b) ∧ (cvG gH a.b = some a.pin ∧ a.pin.type.hasFvar = false) ∧
     t.regs.rdx.toBitVec = BitVec.ofNat 64 a.k.code ∧
     t.regs.rcx.toBitVec = BitVec.ofNat 64 (a.nP + 2 ^ 32 * a.nF) ∧ a.nP < 2 ^ 32 ∧ a.nF < 2 ^ 32
   need := 32
@@ -38,7 +38,7 @@ theorem meets_pinCrecC {e : Int64} (h : pinCrecVC.Meets 0 e) : ConLecheX86.F2.Pr
   let a' : CrecVA := ⟨x.a.n, x.a.N, x.a.b, x.a.ci.toConstantVal, x.a.k, x.a.nP, x.a.nF⟩
   have hm : crecModelV x.x.st x.x.V a' = crecModel x.x.st x.x.V x.a := rfl
   refine eventually_weaken _ _ _ _ ?_ (h ⟨x.x, a'⟩ R ra t hcall
-    ⟨h14, h15, ⟨hdi, hdN, hsi, cvG_of_recG hrec, hdx, hcx, hP, hF⟩, hrep, hneed⟩ hacc hstk)
+    ⟨h14, h15, ⟨hdi, hdN, hsi, ⟨cvG_of_recG hrec.1, hrec.2⟩, hdx, hcx, hP, hF⟩, hrep, hneed⟩ hacc hstk)
   rintro st (⟨hpc, hret, hk, ⟨b, hb, hres⟩⟩ | hend)
   · refine Or.inl ⟨hpc, hret, hk, ⟨b, ?_, hres⟩⟩
     show some (crecModel x.x.st x.x.V x.a) = some b

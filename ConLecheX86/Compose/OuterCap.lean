@@ -67,60 +67,7 @@ those are at most `C_ARENA_WORDS` (`2^32`). -/
 def CapPure (σ : St) (g : CapG) : Prop :=
   σ.rs.store.cap ≤ g.arenaEnd.toNat ∧ g.arenaEnd.toNat ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS
 
-/-- **The INST area's write grant**. Not in `InstOK`: that one is in the entry's frame
-(`FrameJ5.CapLay`), which `fr_main`'s pre builds with no host grant; this one is in the view's pure part at a map
-(`CapPureM`), proved at `fr_main`'s return from `GrantAcc`'s `WrOK a.work a.wlen` (`InstAccJ5.instAcc_capGJ`). -/
 def InstAcc (g : CapG) : Prop := WrOK g.instBase (8 * g.instN)
-
-/-- **The outer part of the cap words**: ghost `CapG`, cells `⌜CapPure σ g⌝ ∗ capCells S g`, an install keeps the
-ghost. -/
-def capOuter : Outer where
-  O := CapG
-  cells S _ σ g := ⌜CapPure σ g⌝ ∗ capCells S g
-  grows _ g _ g' := g' = g
-  grows_refl _ _ := rfl
-  grows_trans h1 h2 := h2.trans h1
-
-/-- `capOuter`'s cells, unfolded. -/
-theorem capOuter_cells (S B : BitVec 64) (σ : St) (g : capOuter.O) :
-    capOuter.cells S B σ g = (⌜CapPure σ g⌝ ∗ capCells S g) :=
-  rfl
-
-/-- **The part is framed over a step that keeps the store's cap** (every declaration step does). -/
-theorem capOuter_cells_ext {S B : BitVec 64} {σ σ' : St} {g : CapG}
-    (hc : σ'.rs.store.cap = σ.rs.store.cap) :
-    capOuter.cells S B σ g ⊢ capOuter.cells S B σ' g := by
-  intro m hm
-  simp only [capOuter, CapPure, pure_sepConj] at hm ⊢
-  exact ⟨⟨by rw [hc]; exact hm.1.1, hm.1.2⟩, hm.2⟩
-
-/-- What an install keeps: the ghost. -/
-theorem capOuter_grows {σ σ' : St} {g g' : capOuter.O} :
-    capOuter.grows σ g σ' g' ↔ g' = g :=
-  Iff.rfl
-
-theorem capOuter_laws : OuterAll.Laws capOuter :=
-  ⟨fun _ _ => rfl, fun h1 h2 => h2.trans h1⟩
-
-/-- **The checker's outer parts with the cap words**: the pins', F11's and the front's parts, then this one. -/
-def theOuterC (F11 Front : Outer) : Outer :=
-  OuterAll.prod (OuterAll.theOuter F11 Front) capOuter
-
-theorem theOuterC_laws {F11 Front : Outer} (hF : OuterAll.Laws F11) (hP : OuterAll.Laws Front) :
-    OuterAll.Laws (theOuterC F11 Front) :=
-  OuterAll.prod_laws (OuterAll.theOuter_laws hF hP) capOuter_laws
-
-/-- `theOuterC`'s cells, unfolded: the three parts of `theOuter`, then the cap words. -/
-theorem theOuterC_cells (F11 Front : Outer) (S B : BitVec 64) (σ : St) (o : (theOuterC F11 Front).O) :
-    (theOuterC F11 Front).cells S B σ o =
-      ((OuterAll.theOuter F11 Front).cells S B σ o.1 ∗ (⌜CapPure σ o.2⌝ ∗ capCells S o.2)) :=
-  rfl
-
-/-- `theOuterC`'s `grows`: the three parts' and the cap ghost unchanged. -/
-theorem theOuterC_grows {F11 Front : Outer} {σ σ' : St} {o o' : (theOuterC F11 Front).O} :
-    (theOuterC F11 Front).grows σ o σ' o' ↔
-      ((OuterAll.theOuter F11 Front).grows σ o.1 σ' o'.1 ∧ o'.2 = o.2) :=
-  Iff.rfl
 
 /-- **The bit `S_SMALL` holds at `L`**, as `writesCapM` writes it: 0 on the full map (`W_END ≤ L`), 1 on the small
 one. -/
@@ -150,11 +97,6 @@ def capOuterM (M : ConLecheX86.Prove.F0.LayoutMap.LMap) (L : Nat) : Outer where
 
 def theOuterCM (F11 Front : Outer) (M : ConLecheX86.Prove.F0.LayoutMap.LMap) (L : Nat) : Outer :=
   OuterAll.prod (OuterAll.C16.theOuter F11 Front) (capOuterM M L)
-
-/-- `OuterAll.Laws` and its C16 twin `OuterAll.C16.Laws` have the same two fields. -/
-theorem lawsC16_of {O : Outer} (h : OuterAll.Laws O) : OuterAll.C16.Laws O := ⟨h.refl, h.trans⟩
-
-theorem laws_of_C16 {O : Outer} (h : OuterAll.C16.Laws O) : OuterAll.Laws O := ⟨h.refl, h.trans⟩
 
 /-- `theOuterCM`'s cells, unfolded: the three parts of `theOuter`, then the cap words with the tie. -/
 theorem theOuterCM_cells (F11 Front : Outer) (M : ConLecheX86.Prove.F0.LayoutMap.LMap) (L : Nat) (S B : BitVec 64)

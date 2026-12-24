@@ -1,6 +1,6 @@
 import ConLecheX86.Prove.F9.ArmsWholeStated
 import ConLecheX86.Prove.F7.Knot
-import ConLecheX86.Compose.OuterKeep
+import ConLecheX86.Compose.Outer
 import ConLecheX86.Compose.Views
 import ConLecheX86.Prove.F10.B3Read
 import X86WP.Mech.Conseq
@@ -12,9 +12,8 @@ open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.F9.IfaceWhole
 open ConLecheX86.Prove.View
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Model.Layout (W_END)
-open ConLecheX86.Compose.OuterAll (KeepAcross PinsSame)
 
 namespace ConLecheX86.Compose.Bridge.KnotArms
 
@@ -31,10 +30,6 @@ omit [XHost] in
 theorem ent_of_eq {P Q : SepProp} (h : P = Q) : P ⊢ Q := h ▸ entails_refl P
 
 /-! ## 2. The knot's view at the whole view, and the call's ghost -/
-
-/-- The knot's view at the whole view (the Views' `V.K7`). -/
-abbrev KV (WL : WholeLaws) : ConLecheX86.Prove.F7.KView :=
-  ConLecheX86.Prove.F7.KView.withEnv (wholeKView WL)
 
 /-! ## 3. The lift of any knot entry -/
 

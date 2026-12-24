@@ -616,7 +616,7 @@ theorem r_copy0 {k0 : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.GoTable.cod
   have hrsp64 := t.regs.rsp.toBitVec.isLt
   obtain ⟨hlo, hrw, hwrA⟩ := id hSA
   obtain ⟨hslack, -⟩ := id hfit
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - (8 + frameSz (kOf x t)) := by
     rw [hsp, hfa]
   have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
@@ -803,7 +803,7 @@ theorem r_arm {k0 : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.GoTable.code 
   rename_i hjb hja
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hjb hja
   have hslack := hfit.1
-  have hcs : ConLecheX86.Prove.F7.cStackSlack = 1048576 := rfl
+  have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfs := frameSz_ge (kOf x t)
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega

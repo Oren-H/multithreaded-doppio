@@ -14,8 +14,9 @@ namespace ConLecheX86.F2.Prove.F7.DefeqLazy
 theorem wcSlot_head (L : Lim2) (C : EnvV → Bool → KnotH → ConLecheX86.Link.Head.WmFns) (dq : EnvV → Bool → KnotH → Nat → Handle → Handle → RM Bool) :
     WcSlot (ConLecheX86.F2.Prove.Head.headKnot L C dq) := by
   intro fe f e d i f0 a0 hh cn us σ hvc hfh hvh hnr
-  rw [ConLecheX86.F2.Prove.Head.head_wc_slot, ConLecheX86.Prove.F7.WhnfCore.fuel_succ,
-    ConLecheX86.F2.Prove.F7.WhnfCore.R3Aux.app_done (L := ⟨L, C⟩) hvc hfh hvh rfl (ConLecheX86.F2.Prove.F7.WhnfCore.stuck_norec hvh hnr),
+  rw [ConLecheX86.F2.Prove.Head.head_wc_slot, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hvc),
+    ConLecheX86.Prove.F7.WhnfCore.fuel_succ,
+    ConLecheX86.F2.Prove.F7.WhnfCore.R3Aux.app_done (L := ⟨L, C, ConLecheX86.Link.Head.coreTurns (.app f0 a0)⟩) hvc hfh hvh rfl (ConLecheX86.F2.Prove.F7.WhnfCore.stuck_norec hvh hnr),
     ConLecheX86.F2.Prove.F7.WhnfCore.finH_nil]
   rfl
 

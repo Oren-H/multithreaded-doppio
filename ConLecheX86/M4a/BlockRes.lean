@@ -1,6 +1,5 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4a.ConstRes
 public import ConLecheX86.M2.KindRun
 import ConLeche.Verify.Inductives.BlockShapeInv

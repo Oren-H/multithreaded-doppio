@@ -33,7 +33,7 @@ theorem ScanInv2.step_bvar {st : Store} {sb i sz b : Nat} {ent : Entry} {img0 im
   have hkg : inGen ent.node = false := by rw [hb]; rfl
   refine ScanInv2.step_tabled hs hwf hA hP hsz rfl rfl rfl rfl
     (hs.tables.tapp.grow hagree hnone
-      (fun v hv => Or.inl (by rw [hsame v hv]; exact ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none hka)))
+      (fun v hv => Or.inl (by rw [hsame v hv]; exact hka)))
     (hs.tables.tlam.grow hagree hnone (fun v hv => Or.inl (by rw [hsame v hv]; exact hkl)))
     (hs.tables.tpi.grow hagree hnone (fun v hv => Or.inl (by rw [hsame v hv]; exact hkp)))
     (GenOKx.grow hs.tables.tgen hagree hnone (fun v hv => Or.inl (by rw [hsame v hv]; exact hkg)))
@@ -41,7 +41,7 @@ theorem ScanInv2.step_bvar {st : Store} {sb i sz b : Nat} {ent : Entry} {img0 im
     (fun hf => by rw [hb] at hf; cases hf)
     (fun hk => by rw [hb] at hk; cases hk)
     (fun n hn => by rw [hb] at hn; cases hn)
-    (by rw [hb]; trivial) ?_
+    (by rw [hb]; trivial) ⟨rfl, rfl⟩ ?_
   exact
     { count_app := by
         rw [hs.room.count_app, enterCount_other hwf hP hsz hka]

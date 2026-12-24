@@ -70,19 +70,6 @@ theorem instListH_runW {σ : RState} {e : Handle} {vs : List (BitVec 32)} {d : N
 
 /-! ## The kept cells the walk does not touch, and the kept image after the call -/
 
-def keptRange (k : KeptW) (gen' : BitVec 32) (ws' : List (BitVec 64)) (tp kk c : BitVec 64) : KeptW :=
-  { k with gen := gen', walk := ws', irTop := tp, irK := kk, irK48 := c }
-
-theorem sep17_ir (a b c d e f i1 i2 u1 u2 u3 u4 u5 u6 u7 u8 i3 : SepProp) :
-    (a ∗ b ∗ c ∗ d ∗ e ∗ f ∗ i1 ∗ i2 ∗ u1 ∗ u2 ∗ u3 ∗ u4 ∗ u5 ∗ u6 ∗ u7 ∗ u8 ∗ i3) =
-      ((i1 ∗ i2 ∗ i3) ∗ (a ∗ b ∗ c ∗ d ∗ e ∗ f ∗ u1 ∗ u2 ∗ u3 ∗ u4 ∗ u5 ∗ u6 ∗ u7 ∗ u8)) := by
-  ac_rfl
-
-theorem sep18_ir (a b c d e f i1 i2 u1 u2 u3 u4 u5 u6 u7 u8 i3 m : SepProp) :
-    (a ∗ b ∗ c ∗ d ∗ e ∗ f ∗ i1 ∗ i2 ∗ u1 ∗ u2 ∗ u3 ∗ u4 ∗ u5 ∗ u6 ∗ u7 ∗ u8 ∗ i3 ∗ m) =
-      ((i1 ∗ i2 ∗ i3) ∗ (a ∗ b ∗ c ∗ d ∗ e ∗ f ∗ u1 ∗ u2 ∗ u3 ∗ u4 ∗ u5 ∗ u6 ∗ u7 ∗ u8 ∗ m)) := by
-  ac_rfl
-
 variable [XHost]
 
 /-! ## KWalk's form -/
@@ -97,13 +84,6 @@ def RangeModel (m : ConLecheX86.Prove.F7.IotaB.RangeA → EnvV → Bool → RM H
     σ.store.WF → ArgsDec σ.store (x.vs.map BitVec.toNat).toArray As →
     instRevRangeWF2 memoNever σ.store x.e (x.vs.map BitVec.toNat).toArray 0 x.vs.length x.d = some (r, st') →
     m x fe e σ = .ok (r, { σ with store := st' })
-
-omit [XHost] in
-/-- IotaB's model of `inst_rev_range_m` is a range model. -/
-theorem rangeModel_instRevRange :
-    RangeModel (fun x _ _ => Red.instRevRangeF2 x.e (ConLecheX86.Prove.F7.IotaB.hs x.vs).toArray 0 x.vs.length x.d) := by
-  intro x _ _ σ r st' _ _ _ hrun
-  exact ConLecheX86.Link.Red.runW_ok.mpr ⟨st', hrun, rfl⟩
 
 omit [XHost] in
 /-- IotaB's model of `inst_list` is a range model (`instListH_runW`). -/

@@ -10,7 +10,7 @@ open ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
 open ConLecheX86.Prove.F9.Pin
-open ConLecheX86.Prove.F1.Decl (DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclCells DeclRd)
 open ConLecheX86.F2.Gen.HideBV
 open ConLecheX86.F2.Prove.F9.PinsC.NatOpCertify (stack_layout)
 open ConLecheX86.Prove.F9.PinsC.NatOpCertify (region_words wpS_ent nodeE_of_decodeE)
@@ -51,7 +51,7 @@ theorem r_typ (g : A.G) (fw : List (BitVec 64)) :
   obtain ⟨hncap, hdwl, hcap, hbwl, htop, hbbt, hdbt⟩ := id hshape
   have hrd16 : X86WP.RdOK (s.regs.rbx.toBitVec + 16#64) 4 := by
     rw [hbx]
-    refine X86WP.RdOK.within_wr hdacc.2.1 ?_
+    refine X86WP.RdOK.within hdacc.2.1 ?_
     rw [show x.d.db + BitVec.ofNat 64 (32 * x.a.1.k) + 16#64 - x.d.db = BitVec.ofNat 64 (32 * x.a.1.k) + 16#64 by
       bv_omega]
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
@@ -59,8 +59,8 @@ theorem r_typ (g : A.G) (fw : List (BitVec 64)) :
     have h := hmem
     simp only [ACellsR] at h
     exact vheld_ofR A h (by xent)
-  obtain ⟨hs, F0, hV0, hpo, hra, -, -⟩ := slots_of hP hmid.lo hH
-  have hea := hB.area hpo ho3
+  obtain ⟨hs, F0, hV0, hpo, hra, -, -, hc0⟩ := slots_of hP hmid.lo hH
+  have hea := hB.area hpo hc0 ho3
   rw [← hN, ← hL] at hea
   obtain ⟨hn7, hcount, -⟩ := hea
   obtain ⟨w2, hw2e⟩ : ∃ w : BitVec 32, w = (x.d.dw.getD (4 * x.a.1.k + 2) 0#64 >>> (8 * 0)).setWidth 32 := ⟨_, rfl⟩

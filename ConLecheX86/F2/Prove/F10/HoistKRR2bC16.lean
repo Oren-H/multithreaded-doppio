@@ -290,7 +290,7 @@ theorem r_wlK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
         omega) rfl rfl
     xcut (.vprobe g { im with fw := ((im.fw.set 22 (im.fw.getD 22 0#64 - 1#64)).set 17
         ((im.fw.set 22 (im.fw.getD 22 0#64 - 1#64)).getD 17 0#64 + 1#64)) } og { w with ws := ws' } e 0)
-    · refine ⟨⟨hcom, r2b_fixCK hfix hag, hgeo, hlen⟩, r2b_h2tK hh2 hag, hwk', ?_, he32, ?_, ?_, ?_, ?_,
+    · refine ⟨⟨hcom, r2b_fixCK hfix hag, hgeo, hlen⟩, r2b_h2tK hh2 hag, hwk', ?_, he32, ?_, ?_, ?_, ?_, ?_,
         Nat.two_pow_pos _, fun d' hd' => absurd hd' (Nat.not_lt_zero _)⟩
       · rw [hws] at hweq; exact hweq
       · show BitVec.setWidth 64 (im.sk.getD ((s.regs.r13.toBitVec - aS x g).toNat / 4) 0#32) = _
@@ -304,6 +304,13 @@ theorem r_wlK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
               ((im.fw.set 22 (im.fw.getD 22 0#64 - 1#64)).getD 17 0#64 + 1#64)).getD 12 0#64)).toNat &&& 63) = _
         rw [hsk, hfw 12 (by omega) (by omega), hv12, r2b_homeK _ _ hgeo.2.1 hgeo.2.2.1,
           Nat.mod_eq_of_lt he32, probeAt_zero g.vlg _ (by have := hgeo.2.2.1; omega)]
+      · show 11400714819323198485#64 *
+            BitVec.setWidth 64 (im.sk.getD ((s.regs.r13.toBitVec - aS x g).toNat / 4) 0#32) ||| 1#64 = _
+        rw [hsk, show BitVec.setWidth 64 (BitVec.ofNat 32 e) = BitVec.ofNat 64 e by
+          apply BitVec.eq_of_toNat_eq
+          simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
+          rw [Nat.mod_eq_of_lt he32]]
+        rfl
       · show ((im.fw.set 22 (im.fw.getD 22 0#64 - 1#64)).set 17
             ((im.fw.set 22 (im.fw.getD 22 0#64 - 1#64)).getD 17 0#64 + 1#64)).getD 10 0#64 = _
         rw [hfw 10 (by omega) (by omega), hv10]

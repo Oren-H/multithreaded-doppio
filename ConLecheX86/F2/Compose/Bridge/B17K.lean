@@ -1,5 +1,3 @@
-import ConLecheX86.Compose.Bridge.B17
-import ConLecheX86.Prove.F11.TierKeep
 import ConLecheX86.F2.Compose.Bridge.B17
 import ConLecheX86.F2.Prove.F11.TierKeep
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
@@ -85,7 +83,7 @@ theorem stripBodyKW_of_stripBodyC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : N
   ·
     refine ⟨⟨?_, ?_⟩, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-      rw [h15]; exact RdOK.of_wr hka.1.2.1
+      rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 944#64) 8
       rw [h14]; exact RdOK.of_wr hra.2.1
   ·
@@ -117,7 +115,6 @@ theorem stripBodyKW_of_stripBodyC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : N
   ·
     intro _ _ he; exact False.elim he
 
-/-- **B17K: `ib_strip_pis_body` in the environment-keeping form** `stripBodyKW T stripPis nd`. -/
 theorem stripPisBodyKW_of_stripPisBodyC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : Nat} (hnd : d ≤ nd) {e : Int64}
     (h : (@ConLecheX86.F2.Prove.F11.G0.stripPisBodyC _ RState T.I).Meets d e) :
     (stripBodyKW T (@stripPis RState T.I) nd).Meets 0 e :=

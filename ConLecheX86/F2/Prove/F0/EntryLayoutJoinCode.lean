@@ -1,6 +1,4 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F0.LayoutSpec
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.Isa.Bits
 
@@ -11,7 +9,7 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 
 namespace ConLecheX86.F2.Prove.F0.LayoutJoin
 
-/-- The full path's block, from `entry_layout:` (493 instructions; the label `entry_layout__im0` inside). -/
+/-- The full path's block, from `entry_layout:` (499 instructions; the label `entry_layout__im0` inside). -/
 def bF : Program := ⸨prog|
 entry_layout:
     movq 512(%r14), %r10
@@ -60,7 +58,6 @@ entry_layout:
     addq %r10, %r9
     movq %r9, 128(%r14)
     movq %rsi, 136(%r14)
-    movq %rdi, 144(%r14)
     movq %rdx, 160(%r14)
     movq %rdx, 152(%r14)
     movq $0, 2064(%r14)
@@ -70,7 +67,9 @@ entry_layout:
     leaq 2(%rdi), %r8
     movq %r8, 2312(%r14)
     movq %rdx, 2320(%r14)
+    movq %rdx, 144(%r14)
     movl $61440, 2360(%r14)
+    movl $1, 3652(%r14)
     imulq $2949, %r11, %rax
     shrq $16, %rax
     movl $1, %ecx
@@ -102,7 +101,7 @@ entry_layout:
     movq %r8, 2328(%r14)
     addq $1, %r8
     movq %r8, 2336(%r14)
-    movq %rdi, 208(%r14)
+    movq %r8, 208(%r14)
     movq %rdx, 224(%r14)
     movq %rdx, 216(%r14)
     movq $0, 2072(%r14)
@@ -137,7 +136,7 @@ entry_layout:
     movq %r8, 2344(%r14)
     addq $1, %r8
     movq %r8, 2352(%r14)
-    movq %rdi, 272(%r14)
+    movq %r8, 272(%r14)
     movq %rdx, 288(%r14)
     movq %rdx, 280(%r14)
     movq $0, 2080(%r14)
@@ -168,6 +167,7 @@ entry_layout:
     movq %r9, 320(%r14)
     movq %rsi, 328(%r14)
     movq %rdi, 336(%r14)
+    movq %rdi, 3704(%r14)
     movq %rdx, 352(%r14)
     movq %rdx, 2088(%r14)
     movq %r11, %rax
@@ -233,7 +233,7 @@ entry_layout:
     decq %rax
     bsrq %rax, %rax
     incq %rax
-    movl $30, %ecx
+    movl $29, %ecx
     cmpq %rcx, %rax
     cmovaq %rcx, %rax
     movl %eax, %ecx
@@ -255,10 +255,13 @@ entry_layout:
     movabsq $10687086592, %rax
     addq %r10, %rax
     movq %rax, 1576(%r14)
+    movabsq $10703863808, %rax
+    addq %r10, %rax
+    movq %rax, 3688(%r14)
     movq %r11, %rax
     shrq $8, %rax
     movl $1, %ecx
-    shlq $12, %rcx
+    shlq $16, %rcx
     cmpq %rcx, %rax
     cmovbq %rcx, %rax
     decq %rax
@@ -274,6 +277,11 @@ entry_layout:
     shlq $5, %rsi
     movl $59, %edi
     subl %eax, %edi
+    movabsq $184683593728, %r9
+    addq %r10, %r9
+    movq %r9, 3864(%r14)
+    movl $0, 3856(%r14)
+    movl $1, 3860(%r14)
     movabsq $10737418240, %r9
     addq %r10, %r9
     movq %r9, 896(%r14)
@@ -400,7 +408,7 @@ entry_layout__im0:
     movabsq $2147483648, %rax
     shrq $3, %rax
     movq %rax, 720(%r14)
-    movabsq $5368709120, %rax
+    movabsq $197568495616, %rax
     addq %r10, %rax
     movq %rax, 680(%r14)
     movabsq $2147483648, %rcx
@@ -488,12 +496,12 @@ entry_layout__im0:
     addq $8, %rax
     movq %rax, 1256(%r14)
     movq %rax, 1272(%r14)
-    movabsq $5368709120, %rax
+    movabsq $6174015488, %rax
     addq %r10, %rax
     movq %rax, 1216(%r14)
     movabsq $1073741824, %rax
     addq %r10, %rax
-    movabsq $1048576, %rcx
+    movabsq $331776, %rcx
     addq %rcx, %rax
     movq %rax, 56(%r14)
     movabsq $137438953472, %rax
@@ -510,15 +518,16 @@ entry_layout__im0:
     movq %rax, 2168(%r14)
     movabsq $268435456, %rax
     movq %rax, 2176(%r14)
+    movq $0, 4048(%r14)
     movq $0, 2184(%r14)
     retq⸩
 
-/-- The small path's block, from `entry_layout__small:` (490 instructions; the label `entry_layout__im1` inside). -/
+/-- The small path's block, from `entry_layout__small:` (502 instructions; the label `entry_layout__im1` inside). -/
 def bS : Program := ⸨prog|
 entry_layout__small:
     movabsq $14159970304, %rcx
     cmpq %rcx, %rax
-    jb cl_exhausted
+    jb cl_leave
     movabsq $140737488355328, %rcx
     cmpq %rcx, %r11
     cmovaq %rcx, %r11
@@ -541,8 +550,10 @@ entry_layout__small:
     movl $536870912, %edx
     movabsq $4294967296, %rsi
     cmpq %rsi, %rax
-    cmoveq %rdx, %rcx
     cmoveq %rsi, %rdi
+    movabsq $2936012800, %rsi
+    cmpq %rsi, %rax
+    cmovaeq %rdx, %rcx
     movq %rcx, 1072(%r14)
     leaq (%rcx,%rcx,2), %rdx
     shlq $2, %rdx
@@ -604,7 +615,6 @@ entry_layout__small:
     addq %r10, %r9
     movq %r9, 128(%r14)
     movq %rsi, 136(%r14)
-    movq %rdi, 144(%r14)
     movq %rdx, 160(%r14)
     movq %rdx, 152(%r14)
     movq %rdx, %r8
@@ -616,7 +626,14 @@ entry_layout__small:
     leaq 2(%rdi), %r8
     movq %r8, 2312(%r14)
     movq %rdx, 2320(%r14)
+    movq %r11, %rcx
+    shrq $5, %rcx
+    addq $4194304, %rcx
+    cmpq %rdx, %rcx
+    cmovaq %rdx, %rcx
+    movq %rcx, 144(%r14)
     movl $61440, 2360(%r14)
+    movl $1, 3652(%r14)
     imulq $2949, %r11, %rax
     shrq $16, %rax
     movl $1, %ecx
@@ -653,13 +670,21 @@ entry_layout__small:
     movq %r8, 2328(%r14)
     addq $1, %r8
     movq %r8, 2336(%r14)
-    movq %rdi, 208(%r14)
+    movq %r11, %rcx
+    shrq $8, %rcx
+    movl $1, %eax
+    shlq $22, %rax
+    cmpq %rax, %rcx
+    cmovbq %rax, %rcx
+    cmpq %r8, %rcx
+    cmovaq %r8, %rcx
+    movq %rcx, 208(%r14)
     movq %rdx, 224(%r14)
     movq %rdx, 216(%r14)
     imulq $2425, %r11, %rax
     shrq $16, %rax
     movl $1, %ecx
-    shlq $24, %rcx
+    shlq $26, %rcx
     cmpq %rcx, %rax
     cmovbq %rcx, %rax
     decq %rax
@@ -692,13 +717,21 @@ entry_layout__small:
     movq %r8, 2344(%r14)
     addq $1, %r8
     movq %r8, 2352(%r14)
-    movq %rdi, 272(%r14)
+    movq %r11, %rcx
+    shrq $8, %rcx
+    movl $1, %eax
+    shlq $19, %rax
+    cmpq %rax, %rcx
+    cmovbq %rax, %rcx
+    cmpq %r8, %rcx
+    cmovaq %r8, %rcx
+    movq %rcx, 272(%r14)
     movq %rdx, 288(%r14)
     movq %rdx, 280(%r14)
     imulq $2097, %r11, %rax
     shrq $16, %rax
     movl $1, %ecx
-    shlq $23, %rcx
+    shlq $26, %rcx
     cmpq %rcx, %rax
     cmovbq %rcx, %rax
     decq %rax
@@ -728,6 +761,18 @@ entry_layout__small:
     movq %rdi, 336(%r14)
     movq %rdx, 352(%r14)
     movq %rcx, 2088(%r14)
+    movq %r11, %rcx
+    shrq $5, %rcx
+    movl $1, %eax
+    shlq $21, %rax
+    cmpq %rax, %rcx
+    cmovbq %rax, %rcx
+    bsrq %rcx, %rcx
+    movl $61, %eax
+    subl %ecx, %eax
+    cmpq %rdi, %rax
+    cmovbq %rdi, %rax
+    movq %rax, 3704(%r14)
     movq %r11, %rax
     shrq $8, %rax
     movl $1, %ecx
@@ -784,13 +829,16 @@ entry_layout__small:
     movq %rsi, 1544(%r14)
     movq %rdi, 1552(%r14)
     movq %rdx, 1568(%r14)
-    movabsq $2701131776, %rax
+    movabsq $7549747200, %rax
     addq %r10, %rax
     movq %rax, 1576(%r14)
+    movabsq $7516192768, %rax
+    addq %r10, %rax
+    movq %rax, 3688(%r14)
     movq %r11, %rax
     shrq $8, %rax
     movl $1, %ecx
-    shlq $12, %rcx
+    shlq $16, %rcx
     cmpq %rcx, %rax
     cmovbq %rcx, %rax
     decq %rax
@@ -806,6 +854,11 @@ entry_layout__small:
     shlq $5, %rsi
     movl $59, %edi
     subl %eax, %edi
+    movabsq $7583301632, %rax
+    addq %r10, %rax
+    movq %rax, 3864(%r14)
+    movl $0, 3856(%r14)
+    movl $1, 3860(%r14)
     movabsq $2751463424, %rax
     addq %r10, %rax
     movq %rax, 896(%r14)
@@ -1010,22 +1063,28 @@ entry_layout__im1:
     addq $8, %rax
     movq %rax, 1256(%r14)
     movq %rax, 1272(%r14)
-    movabsq $2701131776, %rax
+    movabsq $2751463424, %rax
     addq %r10, %rax
     movq %rax, 1216(%r14)
     movabsq $1073741824, %rax
     addq %r10, %rax
-    movabsq $1048576, %rcx
+    movl $331776, %ecx
     addq %rcx, %rax
     movq %rax, 56(%r14)
+    xorl %ecx, %ecx
+    movl 1072(%r14), %eax
+    shrl $29, %eax
+    imull $134217200, %eax, %eax
+    movq 520(%r14), %rdx
+    subq $16777216, %rdx
+    shrq $33, %rdx
+    cmovneq %rcx, %rax
+    subq %rax, 1072(%r14)
+    movq %rax, 4048(%r14)
     retq⸩
 
 /-- The whole reading. -/
 def code : Program := bF ++ bS
-
-set_option maxRecDepth 100000 in
-/-- The block is the reader's reading of the text's `entry_layout.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.entry_layout := by rfl
 
 /-! ## The chunks of the full path -/
 
@@ -1083,7 +1142,6 @@ def cA : Program := ⸨prog|
     addq %r10, %r9
     movq %r9, 128(%r14)
     movq %rsi, 136(%r14)
-    movq %rdi, 144(%r14)
     movq %rdx, 160(%r14)
     movq %rdx, 152(%r14)
     movq $0, 2064(%r14)
@@ -1093,7 +1151,9 @@ def cA : Program := ⸨prog|
     leaq 2(%rdi), %r8
     movq %r8, 2312(%r14)
     movq %rdx, 2320(%r14)
-    movl $61440, 2360(%r14)⸩
+    movq %rdx, 144(%r14)
+    movl $61440, 2360(%r14)
+    movl $1, 3652(%r14)⸩
 
 /-- 35 instructions. -/
 def cL : Program := ⸨prog|
@@ -1128,7 +1188,7 @@ def cL : Program := ⸨prog|
     movq %r8, 2328(%r14)
     addq $1, %r8
     movq %r8, 2336(%r14)
-    movq %rdi, 208(%r14)
+    movq %r8, 208(%r14)
     movq %rdx, 224(%r14)
     movq %rdx, 216(%r14)
     movq $0, 2072(%r14)⸩
@@ -1166,7 +1226,7 @@ def cI : Program := ⸨prog|
     movq %r8, 2344(%r14)
     addq $1, %r8
     movq %r8, 2352(%r14)
-    movq %rdi, 272(%r14)
+    movq %r8, 272(%r14)
     movq %rdx, 288(%r14)
     movq %rdx, 280(%r14)
     movq $0, 2080(%r14)⸩
@@ -1200,6 +1260,7 @@ def cG : Program := ⸨prog|
     movq %r9, 320(%r14)
     movq %rsi, 328(%r14)
     movq %rdi, 336(%r14)
+    movq %rdi, 3704(%r14)
     movq %rdx, 352(%r14)
     movq %rdx, 2088(%r14)⸩
 
@@ -1274,7 +1335,7 @@ def cT1 : Program := ⸨prog|
     decq %rax
     bsrq %rax, %rax
     incq %rax
-    movl $30, %ecx
+    movl $29, %ecx
     cmpq %rcx, %rax
     cmovaq %rcx, %rax
     movl %eax, %ecx
@@ -1295,14 +1356,17 @@ def cT1 : Program := ⸨prog|
     movq %rdx, 1568(%r14)
     movabsq $10687086592, %rax
     addq %r10, %rax
-    movq %rax, 1576(%r14)⸩
+    movq %rax, 1576(%r14)
+    movabsq $10703863808, %rax
+    addq %r10, %rax
+    movq %rax, 3688(%r14)⸩
 
-/-- 24 instructions. -/
+/-- 29 instructions: the pairs' second home's three words stand before the pairs' three. -/
 def cR : Program := ⸨prog|
     movq %r11, %rax
     shrq $8, %rax
     movl $1, %ecx
-    shlq $12, %rcx
+    shlq $16, %rcx
     cmpq %rcx, %rax
     cmovbq %rcx, %rax
     decq %rax
@@ -1318,6 +1382,11 @@ def cR : Program := ⸨prog|
     shlq $5, %rsi
     movl $59, %edi
     subl %eax, %edi
+    movabsq $184683593728, %r9
+    addq %r10, %r9
+    movq %r9, 3864(%r14)
+    movl $0, 3856(%r14)
+    movl $1, 3860(%r14)
     movabsq $10737418240, %r9
     addq %r10, %r9
     movq %r9, 896(%r14)
@@ -1465,7 +1534,7 @@ def cZ1 : Program := ⸨prog|
     movabsq $2147483648, %rax
     shrq $3, %rax
     movq %rax, 720(%r14)
-    movabsq $5368709120, %rax
+    movabsq $197568495616, %rax
     addq %r10, %rax
     movq %rax, 680(%r14)
     movabsq $2147483648, %rcx
@@ -1559,16 +1628,16 @@ def cZ3 : Program := ⸨prog|
     addq $8, %rax
     movq %rax, 1256(%r14)
     movq %rax, 1272(%r14)
-    movabsq $5368709120, %rax
+    movabsq $6174015488, %rax
     addq %r10, %rax
     movq %rax, 1216(%r14)
     movabsq $1073741824, %rax
     addq %r10, %rax
-    movabsq $1048576, %rcx
+    movabsq $331776, %rcx
     addq %rcx, %rax
     movq %rax, 56(%r14)⸩
 
-/-- 15 instructions. -/
+/-- 16 instructions. -/
 def cN : Program := ⸨prog|
     movabsq $137438953472, %rax
     addq %r10, %rax
@@ -1584,6 +1653,7 @@ def cN : Program := ⸨prog|
     movq %rax, 2168(%r14)
     movabsq $268435456, %rax
     movq %rax, 2176(%r14)
+    movq $0, 4048(%r14)
     movq $0, 2184(%r14)⸩
 
 /-! ## The chunks of the small path -/
@@ -1592,7 +1662,7 @@ def cN : Program := ⸨prog|
 def sP : Program := ⸨prog|
     movabsq $14159970304, %rcx
     cmpq %rcx, %rax
-    jb cl_exhausted
+    jb cl_leave
     movabsq $140737488355328, %rcx
     cmpq %rcx, %r11
     cmovaq %rcx, %r11⸩
@@ -1618,8 +1688,10 @@ def sB : Program := ⸨prog|
     movl $536870912, %edx
     movabsq $4294967296, %rsi
     cmpq %rsi, %rax
-    cmoveq %rdx, %rcx
     cmoveq %rsi, %rdi
+    movabsq $2936012800, %rsi
+    cmpq %rsi, %rax
+    cmovaeq %rdx, %rcx
     movq %rcx, 1072(%r14)
     leaq (%rcx,%rcx,2), %rdx
     shlq $2, %rdx
@@ -1652,7 +1724,7 @@ def s0 : Program := ⸨prog|
     movq %rax, 2112(%r14)
     movq $1, 2184(%r14)⸩
 
-/-- 46 instructions. -/
+/-- 43 instructions. -/
 def sA : Program := ⸨prog|
     imulq $45875, %r11, %rax
     shrq $16, %rax
@@ -1687,7 +1759,6 @@ def sA : Program := ⸨prog|
     addq %r10, %r9
     movq %r9, 128(%r14)
     movq %rsi, 136(%r14)
-    movq %rdi, 144(%r14)
     movq %rdx, 160(%r14)
     movq %rdx, 152(%r14)
     movq %rdx, %r8
@@ -1699,7 +1770,14 @@ def sA : Program := ⸨prog|
     leaq 2(%rdi), %r8
     movq %r8, 2312(%r14)
     movq %rdx, 2320(%r14)
-    movl $61440, 2360(%r14)⸩
+    movq %r11, %rcx
+    shrq $5, %rcx
+    addq $4194304, %rcx
+    cmpq %rdx, %rcx
+    cmovaq %rdx, %rcx
+    movq %rcx, 144(%r14)
+    movl $61440, 2360(%r14)
+    movl $1, 3652(%r14)⸩
 
 /-- 39 instructions. -/
 def sL : Program := ⸨prog|
@@ -1739,7 +1817,15 @@ def sL : Program := ⸨prog|
     movq %r8, 2328(%r14)
     addq $1, %r8
     movq %r8, 2336(%r14)
-    movq %rdi, 208(%r14)
+    movq %r11, %rcx
+    shrq $8, %rcx
+    movl $1, %eax
+    shlq $22, %rax
+    cmpq %rax, %rcx
+    cmovbq %rax, %rcx
+    cmpq %r8, %rcx
+    cmovaq %r8, %rcx
+    movq %rcx, 208(%r14)
     movq %rdx, 224(%r14)
     movq %rdx, 216(%r14)⸩
 
@@ -1748,7 +1834,7 @@ def sI : Program := ⸨prog|
     imulq $2425, %r11, %rax
     shrq $16, %rax
     movl $1, %ecx
-    shlq $24, %rcx
+    shlq $26, %rcx
     cmpq %rcx, %rax
     cmovbq %rcx, %rax
     decq %rax
@@ -1781,7 +1867,15 @@ def sI : Program := ⸨prog|
     movq %r8, 2344(%r14)
     addq $1, %r8
     movq %r8, 2352(%r14)
-    movq %rdi, 272(%r14)
+    movq %r11, %rcx
+    shrq $8, %rcx
+    movl $1, %eax
+    shlq $19, %rax
+    cmpq %rax, %rcx
+    cmovbq %rax, %rcx
+    cmpq %r8, %rcx
+    cmovaq %r8, %rcx
+    movq %rcx, 272(%r14)
     movq %rdx, 288(%r14)
     movq %rdx, 280(%r14)⸩
 
@@ -1790,7 +1884,7 @@ def sG : Program := ⸨prog|
     imulq $2097, %r11, %rax
     shrq $16, %rax
     movl $1, %ecx
-    shlq $23, %rcx
+    shlq $26, %rcx
     cmpq %rcx, %rax
     cmovbq %rcx, %rax
     decq %rax
@@ -1819,7 +1913,19 @@ def sG : Program := ⸨prog|
     movq %rsi, 328(%r14)
     movq %rdi, 336(%r14)
     movq %rdx, 352(%r14)
-    movq %rcx, 2088(%r14)⸩
+    movq %rcx, 2088(%r14)
+    movq %r11, %rcx
+    shrq $5, %rcx
+    movl $1, %eax
+    shlq $21, %rax
+    cmpq %rax, %rcx
+    cmovbq %rax, %rcx
+    bsrq %rcx, %rcx
+    movl $61, %eax
+    subl %ecx, %eax
+    cmpq %rdi, %rax
+    cmovbq %rdi, %rax
+    movq %rax, 3704(%r14)⸩
 
 /-- 26 instructions. -/
 def sX : Program := ⸨prog|
@@ -1885,16 +1991,19 @@ def sT1 : Program := ⸨prog|
     movq %rsi, 1544(%r14)
     movq %rdi, 1552(%r14)
     movq %rdx, 1568(%r14)
-    movabsq $2701131776, %rax
+    movabsq $7549747200, %rax
     addq %r10, %rax
-    movq %rax, 1576(%r14)⸩
+    movq %rax, 1576(%r14)
+    movabsq $7516192768, %rax
+    addq %r10, %rax
+    movq %rax, 3688(%r14)⸩
 
-/-- 24 instructions. -/
+/-- 29 instructions: the pairs' second home's three words stand before the pairs' three. -/
 def sR : Program := ⸨prog|
     movq %r11, %rax
     shrq $8, %rax
     movl $1, %ecx
-    shlq $12, %rcx
+    shlq $16, %rcx
     cmpq %rcx, %rax
     cmovbq %rcx, %rax
     decq %rax
@@ -1910,6 +2019,11 @@ def sR : Program := ⸨prog|
     shlq $5, %rsi
     movl $59, %edi
     subl %eax, %edi
+    movabsq $7583301632, %rax
+    addq %r10, %rax
+    movq %rax, 3864(%r14)
+    movl $0, 3856(%r14)
+    movl $1, 3860(%r14)
     movabsq $2751463424, %rax
     addq %r10, %rax
     movq %rax, 896(%r14)
@@ -2141,14 +2255,27 @@ def sZ3 : Program := ⸨prog|
     addq $8, %rax
     movq %rax, 1256(%r14)
     movq %rax, 1272(%r14)
-    movabsq $2701131776, %rax
+    movabsq $2751463424, %rax
     addq %r10, %rax
     movq %rax, 1216(%r14)
     movabsq $1073741824, %rax
     addq %r10, %rax
-    movabsq $1048576, %rcx
+    movl $331776, %ecx
     addq %rcx, %rax
     movq %rax, 56(%r14)⸩
+
+/-- The bound of the expressions' masks, by the maps' size and the file's length, and the id maps' word less by it (10 instructions). -/
+def sW : Program := ⸨prog|
+    xorl %ecx, %ecx
+    movl 1072(%r14), %eax
+    shrl $29, %eax
+    imull $134217200, %eax, %eax
+    movq 520(%r14), %rdx
+    subq $16777216, %rdx
+    shrq $33, %rdx
+    cmovneq %rcx, %rax
+    subq %rax, 1072(%r14)
+    movq %rax, 4048(%r14)⸩
 
 /-- `retq`. -/
 def cRet : Program := ⸨prog|
@@ -2163,7 +2290,7 @@ theorem bF_im : bF = preF ++ tailF := by rfl
 
 /-- The small block up to the clamp's end (`preS`), and from the label `entry_layout__im1` on (`tailS`). -/
 def preS : Program := (⸨prog| entry_layout__small:⸩) ++ (sP ++ (sB ++ (s0 ++ (sA ++ (sL ++ (sI ++ (sG ++ (sX ++ (sT2 ++ (sT1 ++ (sR ++ (sM ++ (sS ++ sJ)))))))))))))
-def tailS : Program := (sH ++ sZ0) ++ (sZ1 ++ (sZ2 ++ (sZ3 ++ cRet)))
+def tailS : Program := (sH ++ sZ0) ++ (sZ1 ++ (sZ2 ++ (sZ3 ++ (sW ++ cRet))))
 
 set_option maxRecDepth 100000 in
 theorem bS_im : bS = preS ++ tailS := by rfl

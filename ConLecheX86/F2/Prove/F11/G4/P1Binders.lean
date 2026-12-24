@@ -38,7 +38,7 @@ namespace ConLecheX86.F2.Prove.F11.G4.P1
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4 ConLecheX86.Prove.F11.G4.P1
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4.PiecesCode (code)
 
 /-- Unit `h + 3` of a live `fvar` node `h` (the u32 at byte 12, `movl 12(%r15,%rdx,4)`): its type. -/
 theorem fvar_ty_word' {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h i ty : Nat}
@@ -249,7 +249,7 @@ theorem b_entry {k : Nat} (hk : XInfixAt code k) (hal0 : ibAllocC.Meets 0 (Krake
     refine ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg ?_ ?_ ⟨rfl, rfl, rfl, rfl⟩ ?_
     · rw [F7.callEntry_r14]
     · rw [F7.callEntry_r15]
-    · repeat (first | exact hm' | apply any_absorb')
+    · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb' h0))
   case hret =>
     intro s3 hres3
     have hrax3 : s3.regs.rax.toBitVec = a.rt := hres3.1
@@ -361,7 +361,7 @@ theorem b_loop {k : Nat} (hk : XInfixAt code k) (a : IArgs T BindA) (R : SepProp
     rw [hrbx] at hm'
     refine ConLecheX86.F2.Prove.F11.ibC.out_ret T (a.a.xs.map (Dread.fvarTyP a.σ.store)) a.σ a.x a.φ (a.rt + BitVec.ofNat 64 (nbB T a)) ?_
       (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, h13, h14', h15'⟩ hkept
-      ⟨hrun, hres, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl,
+      ⟨hrun, hres, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl,
         by rw [hrt']; omega, hroom'⟩ ?_
     · show s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64
       rw [htsp]; bv_omega
@@ -389,7 +389,7 @@ theorem b_loop {k : Nat} (hk : XInfixAt code k) (a : IArgs T BindA) (R : SepProp
     have hidxA : (BitVec.setWidth 64 ((u32l a.a.xs).getD s.regs.rcx.toBitVec.toNat 0#32)).toNat = hh := by
       rw [hvj, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hl32, Nat.mod_eq_of_lt (by omega)]
     have hrB : s.regs.r15.toBitVec = a.B := by rw [h15']; exact h15
-    have hrA : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hrB]; exact RdOK.of_wr hka.1.2.1
+    have hrA : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hrB]; exact hka.1.2.1
     obtain ⟨-, hspan⟩ := ConLecheX86.F2.Prove.F11.viewE_span hok.wf2 hok.arena hv
     have hup := Node.units_pos (.e e)
     have hsp2 : hh + 1 ≤ a.x.img.us.length := Nat.le_trans (Nat.add_le_add_left hup hh) hspan
@@ -468,10 +468,5 @@ theorem binders_meets_code {k : Nat} (hk : XInfixAt code k)
   exact (cutsB T x R ra t).runs_label
     (fun | .entry => b_entry T hk hal0 x R ra t | .loop j => b_loop T hk x R ra t j)
     .entry rfl ⟨rfl, hal, hargs, hacc, hdf⟩ hmem
-
-theorem ib_gen_binders_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_pieces k)
-    (hal0 : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc")) :
-    (bindC T).Meets 0 (Kraken.Labels.label! "ib_gen_binders") :=
-  binders_meets_code T (code_eq_text ▸ hk) hal0
 
 end ConLecheX86.F2.Prove.F11.G4.P1

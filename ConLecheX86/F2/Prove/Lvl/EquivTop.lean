@@ -1,5 +1,5 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Lvl.Equiv
+import ConLecheX86.F2.Prove.Lvl.EquivSplit
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
@@ -19,8 +19,8 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Link
 open_if_ns ConLecheX86.F2.Prove.Store
-open ConLecheX86.Prove.Lvl.LvlC hiding LsRel lput LGrow LKeep LArgs LCells LPost lvC simpC combLH combC leqCoreC leqC
-open ConLecheX86.Prove.Lvl.EquivN hiding TArgs LPostT lvTC equivNC equivListNC
+open ConLecheX86.Prove.Lvl.LvlC hiding LsRel lput LGrow LKeep LArgs LCells LPost lvC
+open ConLecheX86.Prove.Lvl.EquivN
 open ConLecheX86.F2.Prove.Lvl.LvlC ConLecheX86.F2.Prove.Lvl.EquivN ConLecheX86.F2.Prove.Lvl.EquivRun
 
 set_option linter.unusedSimpArgs false
@@ -132,7 +132,8 @@ theorem r_put {k : Nat} (hk : XInfixAt eqvCode k) {V : Tables2}
 theorem eqv_meets_code {k : Nat} (hk : XInfixAt eqvCode k) (V : Tables2)
     (hget : leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get"))
     (hput : leqvPutC.Meets 0 (Kraken.Labels.label! "leqv_put"))
-    (hsimp : (ConLecheX86.F2.Prove.Lvl.LvlC.simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
+    (hsimp : (SimpRoom.simpRC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
+    (hform : FormC.LvlFormC)
     (hsplit : (ConLecheX86.F2.Prove.Lvl.LvlC.splitC V).Meets 0 (Kraken.Labels.label! "lvl_leq_split")) :
     (equivNC V).Meets 0 (Kraken.Labels.label! "lvl_equiv") := by
   intro x R ra t hcall hargs hacc hstk
@@ -140,18 +141,10 @@ theorem eqv_meets_code {k : Nat} (hk : XInfixAt eqvCode k) (V : Tables2)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (ecuts V x R ra t).runs_label
     (fun
-      | .entry => eqv_entry hk hget hsimp hsplit x R ra t
+      | .entry => eqv_entry hk hget hsimp hform x R ra t
+      | .split σ₁ σ₂ img₂ vi₂ u' v' => r_split hk hsplit x R ra t σ₁ σ₂ img₂ vi₂ u' v'
       | .put σ' img' vi' b => r_put hk hput x R ra t σ' img' vi' b) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk, rfl, rfl⟩ hmem
-
-theorem lvl_equiv_meets {V : Tables2} {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv k)
-    (hget : leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get"))
-    (hput : leqvPutC.Meets 0 (Kraken.Labels.label! "leqv_put"))
-    (hsimp : (ConLecheX86.F2.Prove.Lvl.LvlC.simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
-    (hsplit : (ConLecheX86.F2.Prove.Lvl.LvlC.splitC V).Meets 0 (Kraken.Labels.label! "lvl_leq_split")) :
-    (equivNC V).Meets 0 (Kraken.Labels.label! "lvl_equiv") :=
-  eqv_meets_code (eqv_code_eq_text ▸ hk) V hget hput hsimp hsplit
 
 end ConLecheX86.F2.Prove.Lvl.Equiv
 

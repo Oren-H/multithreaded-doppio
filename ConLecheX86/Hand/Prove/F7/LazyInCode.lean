@@ -1,6 +1,4 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.Lazy
-import ConLecheX86Text.F2
 
 open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -666,9 +664,5 @@ def code : Program :=
   b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++
   b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23 ++ b24 ++ b25 ++ b26 ++ b27 ++ b28 ++ b29 ++ b30 ++ b31 ++ b32 ++ b33 ++ b34 ++
   b35 ++ b36 ++ b37 ++ b38 ++ b39 ++ b40 ++ b41 ++ b42 ++ b43 ++ b44 ++ b45 ++ b46 ++ b47 ++ b48
-
-set_option maxRecDepth 100000 in
-/-- The blocks are the text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lazy_delta := by rfl
 
 end ConLecheX86.F2.Prove.F7.Lazy

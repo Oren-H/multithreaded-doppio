@@ -52,7 +52,7 @@ theorem piResultG_of_piResultC (T : ConLecheX86.F2.Prove.F11.TierI) (nd : Nat) {
       rw [hst, hrdi']; exact hlive
   ·
     show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
-    rw [h15']; exact RdOK.of_wr hka.1.2.1
+    rw [h15']; exact hka.1.2.1
   ·
     intro s hr
     obtain ⟨r, hrun, hax⟩ := hr

@@ -22,7 +22,6 @@ import ConLecheX86.F2.Prove.F11.Blk.InstallForms
 import ConLecheX86.F2.Prove.F11.Blk.InstallLendF
 import ConLecheX86.F2.Prove.F11.Blk.MemberCountsC
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockC2
-import ConLecheX86.F2.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.F2.Prove.F11.Drv.ConsRecsBareCode
 import ConLecheX86.F2.Prove.F11.Drv.PushersSpec
@@ -65,8 +64,6 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F9.ArmsIface2
-import ConLecheX86.F2.Prove.F9.LpsEq
-import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView

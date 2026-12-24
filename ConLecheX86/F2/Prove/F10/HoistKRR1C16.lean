@@ -12,6 +12,7 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -398,6 +399,10 @@ private theorem r1_set3_loK {α : Type} (fw : List α) {L j : Nat} (a b c d : α
     r1_getD_set_neK _ (i := 48 + L) (j := j) _ _ (by omega)]
 
 omit [XHost] in
+private theorem r1_offK (a b c : BitVec 64) : a + b + c - a = b + c := by
+  rw [BitVec.add_assoc, BitVec.add_comm a, BitVec.add_sub_cancel]
+
+omit [XHost] in
 private theorem r1_p1K {xs : Array DeclH} {r : BitVec 64} {n : Handle} (hq : ixF xs r.toNat [] n = none) :
     r + 1#64 = BitVec.ofNat 64 (enc (ixF xs r.toNat ([] ++ [n]) n)) := by
   rw [r1_ix_snoc_noneK hq]
@@ -423,7 +428,7 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
   replace hf32 : im.fw.getD 32 0#64 = BitVec.ofNat 64 x.d.n := hf32
   replace hf7 : im.fw.getD 7 0#64 = BitVec.ofNat 64 (64 - g.lg) := hf7
   replace hf16 : im.fw.getD 16 0#64 = aS x g := hf16
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hDw : WrOK x.d.db (8 * x.d.dw.length) := hda.2.1
   have hKw : WrOK x.d.bb (8 * x.d.bw.length) := hda.2.2
   have hOw : WrOK x.o.ob (4 * im.cs.length) := by rw [hlen.2.2.2.2.2]; exact hoa
@@ -435,12 +440,27 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
   have hbl := hds.blen
   have hcs : im.cs = x.o.cells := hz1.2.2.1
   have hlg31 : 2 ^ g.lg ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hgeo.1.2.1
+  have hcap : x.img.us.length ≤ 2 ^ 32 := by rw [hok.arena.len]; exact hok.wf2.cap_le
   simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
   rw [← hf1] at hOw ⊢
   rw [← hf2] at hDw ⊢
   rw [← hf3] at hKw ⊢
   have hcsl : im.cs.length = x.o.cells.length := hlen.2.2.2.2.2
-  xrunH hk
+  have E0 := fun (_ : Unit) => (⟨hp, h12, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hf6, hf9, hf5, hf10, hf11, hf12,
+      hf13, hf14, hf15, hf78, hf0, hf1, hf2, hf3, hf4, hf32, hf7, hf16, hnc, hc58, htb, hb32, hdl, hbl, hcs, hcap, hlg31,
+      hcsl⟩ :
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+  clear hp h12 hsp h14 h15 hdf hm6 hmn hn28 ht30 hf6 hf9 hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf78 hf0 hf1 hf2 hf3 hf4
+    hf32 hf7 hf16 hnc hc58 htb hb32 hdl hbl hcs hcap hlg31 hcsl
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _)) (by xent) (fun F0 hF0 => ?_)
+  xrun hk
+  all_goals subst hF0
+  all_goals refine match E0 () with
+    | ⟨hp, h12, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hf6, hf9, hf5, hf10, hf11, hf12,
+              hf13, hf14, hf15, hf78, hf0, hf1, hf2, hf3, hf4, hf32, hf7, hf16, hnc, hc58, htb, hb32, hdl, hbl, hcs,
+              hcap, hlg31, hcsl⟩ => ?_
   · rename_i hne
     have hpM : s.regs.rbx.toBitVec.toNat < x.o.m := by
       rw [hf0] at hne
@@ -451,7 +471,23 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
     have hp28 : s.regs.rbx.toBitVec.toNat < 2 ^ 28 := by omega
     have hrb4 : (s.regs.rbx.toBitVec * 4#64).toNat / 4 = s.regs.rbx.toBitVec.toNat := by
       rw [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
-    xrunH hk
+    have E1 := fun (_ : Unit) => (⟨hp, h12, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hf6, hf9, hf5, hf10, hf11,
+        hf12, hf13, hf14, hf15, hf78, hf0, hf1, hf2, hf3, hf4, hf32, hf7, hf16, hnc, hc58, htb, hb32, hdl, hbl, hcs,
+        hcap, hlg31, hne, hrb4⟩ :
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+        ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+    clear hp h12 hsp h14 h15 hdf hm6 hmn hn28 ht30 hf6 hf9 hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf78 hf0 hf1 hf2 hf3 hf4
+      hf32 hf7 hf16 hnc hc58 htb hb32 hdl hbl hcs hcap hlg31 hne hrb4
+    xnorm
+    refine ConLecheX86.F2.Store.Given.wpS_frame
+      (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (ConLecheX86.Prove.Store.pointsToWords32 (im.fw.getD 1 0#64) im.cs))
+      (by xent) (fun F0 hF0 => ?_)
+    xrun hk
+    all_goals subst hF0
+    all_goals refine match E1 () with
+      | ⟨hp, h12, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hf6, hf9, hf5, hf10, hf11, hf12,
+                hf13, hf14, hf15, hf78, hf0, hf1, hf2, hf3, hf4, hf32, hf7, hf16, hnc, hc58, htb, hb32, hdl, hbl,
+                hcs, hcap, hlg31, hne, hrb4⟩ => ?_
     · xend; exact hoist_endK (Or.inr (Or.inr rfl)) h14 h15 hdf hkept (by hgive_mem hm)
     rename_i hult _ _
     rw [hrb4] at hult ⊢
@@ -476,12 +512,12 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
     have i1 : (im.fw.getD 2 0#64 + BitVec.ofNat 64 (32 * c) + 8#64 - im.fw.getD 2 0#64).toNat / 8 = 4 * c + 1 := by
       have e : im.fw.getD 2 0#64 + BitVec.ofNat 64 (32 * c) + 8#64 - im.fw.getD 2 0#64 =
           BitVec.ofNat 64 (32 * c + 8) := by
-        rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 (32 * c) = D; bv_omega
+        rw [BitVec.ofNat_add]; exact r1_offK _ _ _
       rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
     have i3 : (im.fw.getD 2 0#64 + BitVec.ofNat 64 (32 * c) + 24#64 - im.fw.getD 2 0#64).toNat / 8 = 4 * c + 3 := by
       have e : im.fw.getD 2 0#64 + BitVec.ofNat 64 (32 * c) + 24#64 - im.fw.getD 2 0#64 =
           BitVec.ofNat 64 (32 * c + 24) := by
-        rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 (32 * c) = D; bv_omega
+        rw [BitVec.ofNat_add]; exact r1_offK _ _ _
       rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
     have i1' : (BitVec.ofNat 64 (32 * c) + 8#64).toNat / 8 = 4 * c + 1 := by
       rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := 32 * c) (by omega)]
@@ -489,7 +525,23 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
     have i3' : (BitVec.ofNat 64 (32 * c) + 24#64).toNat / 8 = 4 * c + 3 := by
       rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := 32 * c) (by omega)]
       simp only [BitVec.toNat_ofNat]; omega
-    xrunH hk
+    have E2 := fun (_ : Unit) => (⟨hp, h12, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hf6, hf9, hf5, hf10, hf11,
+        hf12, hf13, hf14, hf15, hf78, hf0, hf1, hf2, hf3, hf4, hf32, hf7, hf16, htb, hb32, hbl, hcs, hcap, hlg31, hcsl,
+        hne, hpM, hp28, hrb4, hult, hc, hsz, hshl, hxs, htag, i0, i1, i3, i1', i3'⟩ :
+        _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+        ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+    clear hp h12 hsp h14 h15 hdf hm6 hmn hn28 ht30 hf6 hf9 hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf78 hf0 hf1 hf2 hf3 hf4
+      hf32 hf7 hf16 htb hb32 hbl hcs hcap hlg31 hcsl hne hpM hp28 hrb4 hult hc hsz hshl hxs htag i0 i1 i3 i1' i3'
+    xnorm
+    refine ConLecheX86.F2.Store.Given.wpS_frame
+      (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (im.fw.getD 2 0#64 ↦₆₄* x.d.dw))
+      (by xent) (fun F0 hF0 => ?_)
+    xrun hk
+    all_goals subst hF0
+    all_goals refine match E2 () with
+      | ⟨hp, h12, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hf6, hf9, hf5, hf10, hf11, hf12,
+                hf13, hf14, hf15, hf78, hf0, hf1, hf2, hf3, hf4, hf32, hf7, hf16, htb, hb32, hbl, hcs, hcap, hlg31,
+                hcsl, hne, hpM, hp28, hrb4, hult, hc, hsz, hshl, hxs, htag, i0, i1, i3, i1', i3'⟩ => ?_
     ·
       rename_i hT
       rw [i0] at hT
@@ -523,10 +575,32 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
         fun q h => by have := (ixF_le h).1; omega
       have hpos : 0 < 2 ^ g.lg := Nat.two_pow_pos _
       have hl79 : im.fw.length = 79 := hfl
-      xrunH hk
+      have E3 := fun (_ : Unit) => (⟨hp, h12, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hf6, hf9, hf5, hf10, hf11,
+          hf12, hf13, hf14, hf15, hf78, hf0, hf1, hf2, hf3, hf4, hf32, hf7, hf16, htb, hb32, hbl, hcs, hlg31, hcsl, hne,
+          hpM, hp28, hrb4, hult, hc, hsz, hshl, hxs, htag, i0, i1, i3, i1', i3', hT, hT', hrdx, hnames, i2, i2', hF32,
+          j1, j2, hf18, hpos, hl79⟩ :
+          _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+          _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      clear hp h12 hsp h14 h15 hdf hm6 hmn hn28 ht30 hf6 hf9 hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf78 hf0 hf1 hf2 hf3
+        hf4 hf32 hf7 hf16 htb hb32 hbl hcs hlg31 hcsl hne hpM hp28 hrb4 hult hc hsz hshl hxs htag i0 i1 i3 i1' i3' hT
+        hT' hrdx hnames i2 i2' hF32 j1 j2 hf18 hpos hl79
+      xnorm
+      refine ConLecheX86.F2.Store.Given.wpS_frame
+        (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (im.fw.getD 2 0#64 ↦₆₄* x.d.dw) ∗
+          (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us))
+        (by xent) (fun F0 hF0 => ?_)
+      xrun hk stops ["pr_hoist__n1_fp"]
+      all_goals subst hF0
+      all_goals refine match E3 () with
+        | ⟨hp, h12, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hf6, hf9, hf5, hf10, hf11,
+                  hf12, hf13, hf14, hf15, hf78, hf0, hf1, hf2, hf3, hf4, hf32, hf7, hf16, htb, hb32, hbl, hcs, hlg31,
+                  hcsl, hne, hpM, hp28, hrb4, hult, hc, hsz, hshl, hxs, htag, i0, i1, i3, i1', i3', hT, hT', hrdx,
+                  hnames, i2, i2', hF32, j1, j2, hf18, hpos, hl79⟩ => ?_
       all_goals try (xend; exact hoist_endK (Or.inl rfl) h14 h15 hdf hkept (by hgive_mem hm); done)
+      rotate_right 1
       ·
-        rename_i hja _ _ _ _ _ _
+        rename_i hja _ _ _ _ _ _ _
         simp only [i2, i2', hnmT, j1, j2, Nat.reduceMul, Nat.reduceDiv, r1_flag0K, r1_flagK] at hja
         have hnf := r1_ja_tK _ hF32 hja
         have hnone : isNatOpH x.st (xsOf x)[s.regs.rbx.toBitVec.toNat]! = none := by
@@ -534,7 +608,7 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
         rw [hf7, r1_hashK g.lg n hgeo.1.1 hgeo.1.2.1]
         xcut (.n1Probe g im n 0)
         · exact ⟨⟨hcom, hfixC, hgeo, hlen⟩, hz1, hpM, h12, by rw [hxs]; exact hnames, hnm32, hix,
-            r1_fp_noneK hfp hof hnf (fun _ _ => rfl), r1_ops_noneK hops hnone, rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
+            r1_fp_noneK hfp hof hnf (fun _ _ => rfl), r1_ops_noneK hops hnone, rfl, rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
         · rw [hf1, hf2, hf3] at hm
           simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
           xnormt
@@ -559,7 +633,10 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
         have j3 : (8 * g0 + 264) / 8 = 33 + g0 := by omega
         have j4 : (8 * g0 + 264) % 8 = 0 := by omega
         simp only [r1_raxK _ hF8 hF22, hg8]
+        xnorm
+        refine ConLecheX86.F2.Store.Given.exit_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _)) (by xent) (fun F0 hF0 => ?_)
         xrunH hk
+        all_goals subst hF0
         ·
           have hz : (im.fw.getD ((BitVec.ofNat 64 g0 * 8#64 + 264#64).toNat / 8) 0#64 == 0#64) = false := by assumption
           simp only [i4, i4', j3] at hz
@@ -570,7 +647,7 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
           xcut (.n1Probe g im n 0)
           · exact ⟨⟨hcom, hfixC, hgeo, hlen⟩, hz1, hpM, h12, by rw [hxs]; exact hnames, hnm32, hix,
               r1_fp_flagK hfp hof hg15 hg0 (fun _ _ _ => rfl) (by rw [hv1, r1_ix_snoc_someK hq, hq]),
-              r1_ops_noneK hops hnone, rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
+              r1_ops_noneK hops hnone, rfl, rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
           · rw [hf1, hf2, hf3] at hm
             simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
             xnormt
@@ -594,7 +671,7 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
               r1_fp_flagK hfp hof hg15 hg0 (fun j _ _ => hag _ (by omega))
                 ((r1_getD_set_eqK _ _ _ (by omega)).trans (r1_p1K hq)),
               r1_ops_agreeK (r1_ops_noneK hops hnone) (hag 18 (by omega))
-                (fun j _ => ⟨hag _ (by omega), hag _ (by omega)⟩), rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
+                (fun j _ => ⟨hag _ (by omega), hag _ (by omega)⟩), rfl, rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
           · rw [hf1, hf2, hf3] at hm
             simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
             xnormt
@@ -648,7 +725,10 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
           · rw [hLd, r1_set3K _ _ _ _ _ hfl hL, if_neg (show 63 + L ≠ 18 by omega), if_pos rfl]
           · intro j hj
             exact ⟨hagC _ (by omega) (by omega) (by omega), hagC _ (by omega) (by omega) (by omega)⟩
+        xnorm
+        refine ConLecheX86.F2.Store.Given.exit_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _)) (by xent) (fun F0 hF0 => ?_)
         xrunH hk
+        all_goals subst hF0
         ·
           have hz : ((((im.fw.set (48 + L) s.regs.rbx.toBitVec).set (63 + L) (BitVec.ofNat 64 g0)).set 18
               (BitVec.ofNat 64 L + 1#64)).getD ((BitVec.ofNat 64 g0 * 8#64 + 264#64).toNat / 8) 0#64 == 0#64) = false := by assumption
@@ -667,7 +747,7 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
               by rw [hxs]; exact hnames, hnm32, r1_ixatK hix rfl (hagC 8 (by omega) (by omega) (by omega)),
               r1_fp_flagK hfp hof hg15 hg0 (fun j _ _ => hagC _ (by omega) (by omega) (by omega))
                 (by rw [hagC (33 + g0) (by omega) (by omega) (by omega), hv1, r1_ix_snoc_someK hq, hq]),
-              hopsC, rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
+              hopsC, rfl, rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
           · rw [hf1, hf2, hf3] at hm
             simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
             xnormt
@@ -696,7 +776,7 @@ theorem r_h1RecK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
               r1_fp_flagK hfp hof hg15 hg0 (fun j _ _ => hag _ (by omega) (by omega) (by omega) (by omega))
                 ((r1_getD_set_eqK _ _ _ (by simp only [List.length_set]; omega)).trans (r1_p1K hq)),
               r1_ops_agreeK hopsC (r1_getD_set_neK _ _ _ (by omega))
-                (fun j _ => ⟨r1_getD_set_neK _ _ _ (by omega), r1_getD_set_neK _ _ _ (by omega)⟩), rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
+                (fun j _ => ⟨r1_getD_set_neK _ _ _ (by omega), r1_getD_set_neK _ _ _ (by omega)⟩), rfl, rfl, rfl, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero _)⟩
           · rw [hf1, hf2, hf3] at hm
             simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
             xnormt

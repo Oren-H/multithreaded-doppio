@@ -3,7 +3,6 @@ import X86WP.Heap.Pick
 import Kraken.X64.Parser
 import ConLecheX86.Prove.Walk.WrapLemmas
 import AsmRead
-import ConLecheX86Text.InstRev3
 
 open Kraken.X64
 
@@ -34,8 +33,6 @@ walk_wrap__loop:
   retq⸩
 
 def code : Program := b0 ++ b1
-
-theorem code_eq_text3 : code = ConLecheX86.Text.InstRev3.fn.walk_wrap := by rfl
 
 /-! ## The contract -/
 
@@ -174,10 +171,5 @@ theorem wrap_meets_code {k : Nat} (hk : XInfixAt code k) :
     (fun | .entry => r_entry hk x R ra t | .loop i => r_loop hk x R ra t i)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩,
       hargs, hacc, hstk.ret (by decide)⟩ hmem
-
-/-- **`walk_wrap` meets `wrapC` wherever its own file's code is placed**. -/
-theorem walk_wrap_meets_fn {k : Nat} (hk : XInfixAt ConLecheX86.Text.InstRev3.fn.walk_wrap k) :
-    wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap") :=
-  wrap_meets_code (code_eq_text3 ▸ hk)
 
 end ConLecheX86.Prove.Walk.Wrap

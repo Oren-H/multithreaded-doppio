@@ -10,9 +10,7 @@ open ConLecheX86.F2.Prove.F7.DefeqC
 
 namespace ConLecheX86.F2.Prove.F7.V13.BodyM.Eager
 open_if_ns ConLecheX86.Prove
-open ConLecheX86.F2.Prove.F7.DefeqBody (t1T t2T hitA hitB secT body_t1 body_sec t1_none t1_some t2_none t2_some sec_t2 sec_lazy
-  hitA_true hitA_false hitA_none hitB_true hitB_false hitB_none fv_true2 fv_false2 tower_ne tower_eq on_none on_some ob_none
-  eq32 ne32 sub40_add sub40_lits add40_lits MidPre MidMem mid_ret)
+open ConLecheX86.F2.Prove.F7.DefeqBody (t1T t2T hitA hitB secT body_t1 body_sec t1_none t1_some t2_none t2_some sec_t2 sec_lazy hitA_true hitA_false hitA_none hitB_true hitB_false hitB_none fv_true2 fv_false2 tower_ne tower_eq on_none on_some ob_none eq32 ne32 sub40_add add40_lits MidPre MidMem mid_ret)
 open ConLecheX86.F2.Prove.F7.V13.BodyM
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
@@ -272,12 +270,12 @@ theorem r_full {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : KnotMe
     have h48 : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; omega
     rw [memRegion_split_below (n := 40) h40]
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
-    have hB : WrOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
+    have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
     obtain ⟨nva, hnva⟩ := Option.isSome_iff_exists.mp hla
     have hwa := viewE_span hrep.1 hnva
     have hza : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = x.a.a := zx32 hdi ha32
     simp only [handle_eq] at hwa ha32 hb32
-    have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := RdOK.of_wr hB
+    have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hB
     have hza' := hza
     have hzb : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat = x.a.b := zx32 hsi hb32
     have hr40 : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := by

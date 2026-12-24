@@ -109,13 +109,14 @@ theorem kExtKeep_ruleBodyCompute (fe : EnvV) (key : Handle × Handle × Handle) 
 
 /-! ## Literals to constructors -/
 
-theorem kExtKeep_litToCtorIfNatH (fe : EnvV) (e : Handle) :
-    KExtKeep (litToCtorIfNatHF2 fe e) := by
+theorem kExtKeep_litToCtorIfNatH (fe : EnvV) (eager : Bool) (e : Handle) :
+    KExtKeep (litToCtorIfNatHF2 fe eager e) := by
   unfold litToCtorIfNatHF2
   refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_view e)) (fun v => ?_)
   split
   · refine kExtKeep_bind (M3a.kExtKeep_Red_natLitH fe) (fun b => ?_)
-    exact kExtKeep_ite (M3a.kExtKeep_Red_natLitToCtor _) (kExtKeep_pure _)
+    exact kExtKeep_ite (kExtKeep_bind (M3a.kExtKeep_Red_natLitToCtor _) (fun _ => kExtKeep_bind (ConLecheX86.Prove.F11.ExtKeep.Iota.kExtKeep_keepLongH _ _ _ _ _) (fun _ => kExtKeep_pure _)))
+      (kExtKeep_pure _)
   · exact kExtKeep_pure _
 
 /-! ## The certificate block -/
@@ -192,8 +193,8 @@ theorem kExtKeep_majorIsProofH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eage
 
 /-- `formerNeverZeroH`: the stored type's residual sort substituted, or the former walked down. -/
 theorem kExtKeep_formerNeverZeroH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool)
-    (cvT : CValH) (caps : IndCapsH) (us : List Handle) :
-    KExtKeep (formerNeverZeroHF2 fe eager K cvT caps us) := by
+    (d : Nat) (cvT : CValH) (caps : IndCapsH) (us : List Handle) :
+    KExtKeep (formerNeverZeroHF2 fe eager K d cvT caps us) := by
   unfold formerNeverZeroHF2
   refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_formerResSortH _)) (fun o => ?_)
   split
@@ -205,15 +206,15 @@ theorem kExtKeep_formerNeverZeroH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (e
     · exact kExtKeep_of_stateSame (kStateSame_Red_zeronessNeverD _)
     · exact kExtKeep_pure _
 
-theorem kExtKeep_iotaCase3H {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool) (isK : Bool)
+theorem kExtKeep_iotaCase3H {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool) (d : Nat) (isK : Bool)
     (induct : Handle) (us : List Handle) :
-    KExtKeep (iotaCase3HF2 fe eager K isK induct us) := by
+    KExtKeep (iotaCase3HF2 fe eager K d isK induct us) := by
   unfold iotaCase3HF2
   refine kExtKeep_ite (kExtKeep_pure _) ?_
   refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_ctorFamilyH fe induct)) (fun cf => ?_)
   split
   · refine kExtKeep_ite ?_ (kExtKeep_pure _)
-    exact kExtKeep_bind (kExtKeep_formerNeverZeroH hK fe eager _ _ us) (fun _ =>
+    exact kExtKeep_bind (kExtKeep_formerNeverZeroH hK fe eager _ _ _ us) (fun _ =>
       kExtKeep_pure _)
   · exact kExtKeep_pure _
 
@@ -249,7 +250,7 @@ theorem kExtKeep_isEquivListLH : ∀ (us vs : List Handle), KExtKeep (isEquivLis
       · exact kExtKeep_pure _
       · exact ih vs
 
-scoped macro "kleaf2" : tactic => `(tactic| first
+scoped macro "kleaf2" : tactic => `(tactic| with_reducible (first
   | exact kExtKeep_pure _
   | exact kExtKeep_throw _
   | exact M3c.kExtKeep_Red_mkE _
@@ -296,33 +297,33 @@ scoped macro "kleaf2" : tactic => `(tactic| first
   | exact kExtKeep_projNodesH _ _ _
   | exact kExtKeep_paramLs _
   | exact kExtKeep_pinArgsH _ _ _ _ _
-  | exact kExtKeep_litToCtorIfNatH _ _
+  | exact kExtKeep_litToCtorIfNatH _ _ _
   | exact PropPW.kExtKeep_instLevelParamsH _ _ _
   | exact kExtKeep_constTyAtFH _ (kExtKeep_constTyCompute _) _
-  | exact kExtKeep_ruleBodyAtH _ (kExtKeep_ruleBodyCompute _) _)
+  | exact kExtKeep_ruleBodyAtH _ (kExtKeep_ruleBodyCompute _) _))
 
 scoped macro "kcone2" : tactic => `(tactic|
   (try simp only []
    repeat' (first
+     | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
+     | with_reducible refine kExtKeep_ite ?_ ?_
      | kleaf2
-     | exact hK.whnf _ _
-     | exact hK.infer _ _
-     | exact hK.inferIO _ _
-     | exact hK.defeq _ _ _
-     | exact hK.whnfCore _ _ _
-     | exact M3aShared.kExtKeep_proofIrrelH hK _ _ _ _ _
-     | exact M3aShared.kExtKeep_isPropTypeH hK _ _ _ _
-     | exact kExtKeep_defEqListH hK _ _ _ _ _
-     | exact Infer.kExtKeep_formerSortLoopH hK _ _ _
-     | exact kExtKeep_formerNeverZeroH hK _ _ _ _ _
-     | exact kExtKeep_iotaCase3H hK _ _ _ _ _
-     | exact kExtKeep_iotaCertsFullH hK _ _ _ _ _
-     | exact kExtKeep_iotaIndexOkH hK _ _ _ _ _ _ _ _ _
-     | exact kExtKeep_majorIsProofH hK _ _ _ _ _
-     | exact kExtKeep_majorToCtorH hK _ _ _ _ _ _ _
-     | exact kExtKeep_prepareMajorH hK _ _ _ _ _ _ _
-     | refine kExtKeep_ite ?_ ?_
-     | refine kExtKeep_bind ?_ (fun _ => ?_)
+     | with_reducible exact hK.whnf _ _
+     | with_reducible exact hK.infer _ _
+     | with_reducible exact hK.inferIO _ _
+     | with_reducible exact hK.defeq _ _ _
+     | with_reducible exact hK.whnfCore _ _ _
+     | with_reducible exact M3aShared.kExtKeep_proofIrrelH hK _ _ _ _ _
+     | with_reducible exact M3aShared.kExtKeep_isPropTypeH hK _ _ _ _
+     | with_reducible exact kExtKeep_defEqListH hK _ _ _ _ _
+     | with_reducible exact Infer.kExtKeep_formerSortLoopH hK _ _ _
+     | with_reducible exact kExtKeep_formerNeverZeroH hK _ _ _ _ _ _
+     | with_reducible exact kExtKeep_iotaCase3H hK _ _ _ _ _ _
+     | with_reducible exact kExtKeep_iotaCertsFullH hK _ _ _ _ _
+     | with_reducible exact kExtKeep_iotaIndexOkH hK _ _ _ _ _ _ _ _ _
+     | with_reducible exact kExtKeep_majorIsProofH hK _ _ _ _ _
+     | with_reducible exact kExtKeep_majorToCtorH hK _ _ _ _ _ _ _
+     | with_reducible exact kExtKeep_prepareMajorH hK _ _ _ _ _ _ _
      | split)))
 
 /-! ## The major's rescues and the step -/
@@ -404,14 +405,14 @@ theorem kExtKeep_prepareMajorH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eage
          if p = true then pure vE
          else do
            let m0 ← K.whnf d vE.expr
-           let m1 ← litToCtorIfNatHF2 fe m0
+           let m1 ← litToCtorIfNatHF2 fe eager m0
            majorToCtorHF2 fe eager K d recName isK rules m1) := by
     intro vE succ
     refine kExtKeep_ite (kExtKeep_pure _) ?_
     refine kExtKeep_bind (kExtKeep_majorIsProofH hK fe eager d rules _) (fun p => ?_)
     refine kExtKeep_ite (kExtKeep_pure _) ?_
     refine kExtKeep_bind (hK.whnf d _) (fun m0 => ?_)
-    refine kExtKeep_bind (kExtKeep_litToCtorIfNatH fe m0) (fun m1 => ?_)
+    refine kExtKeep_bind (kExtKeep_litToCtorIfNatH fe eager m0) (fun m1 => ?_)
     exact kExtKeep_majorToCtorH hK fe eager d recName isK rules m1
   have mid : ∀ vE : MajorViewH, KExtKeep
       (if vE.isCtor = true then isNatSuccAppHF2 vE.expr >>= fun succ =>
@@ -421,7 +422,7 @@ theorem kExtKeep_prepareMajorH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eage
             if p = true then pure vE
             else do
               let m0 ← K.whnf d vE.expr
-              let m1 ← litToCtorIfNatHF2 fe m0
+              let m1 ← litToCtorIfNatHF2 fe eager m0
               majorToCtorHF2 fe eager K d recName isK rules m1)
        else (pure false : RM Bool) >>= fun succ =>
          (if (vE.isCtor && !succ) = true then pure vE
@@ -430,7 +431,7 @@ theorem kExtKeep_prepareMajorH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eage
             if p = true then pure vE
             else do
               let m0 ← K.whnf d vE.expr
-              let m1 ← litToCtorIfNatHF2 fe m0
+              let m1 ← litToCtorIfNatHF2 fe eager m0
               majorToCtorHF2 fe eager K d recName isK rules m1)) :=
     fun vE => kExtKeep_ite_bind (kExtKeep_isNatSuccAppH _) (kExtKeep_pure _) (post vE)
   unfold prepareMajorHF2
@@ -465,7 +466,7 @@ theorem kExtKeep_iotaRecH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : B
         cases hfire : rl.fire with
         | nested lvls pins =>
           refine kExtKeep_bind (M3aShared.kExtKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kExtKeep_bind (kExtKeep_iotaCase3H hK _ _ _ _ _) (fun _ => ?_)
+          refine kExtKeep_bind (kExtKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
           refine kExtKeep_ite ?_ (kExtKeep_pure _)
           refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kExtKeep_bind (kExtKeep_isEquivListLH _ _) (fun _ => ?_)
@@ -483,7 +484,7 @@ theorem kExtKeep_iotaRecH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : B
         | plain =>
           refine kExtKeep_bind (kExtKeep_paramLs _) (fun _ => ?_)
           refine kExtKeep_bind (M3aShared.kExtKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kExtKeep_bind (kExtKeep_iotaCase3H hK _ _ _ _ _) (fun _ => ?_)
+          refine kExtKeep_bind (kExtKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
           refine kExtKeep_ite ?_ (kExtKeep_pure _)
           refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kExtKeep_bind (kExtKeep_isEquivListLH _ _) (fun _ => ?_)
@@ -500,7 +501,7 @@ theorem kExtKeep_iotaRecH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : B
           exact kExtKeep_iotaIndexOkH hK _ _ _ _ _ _ _ _ _
         | levels lvls =>
           refine kExtKeep_bind (M3aShared.kExtKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kExtKeep_bind (kExtKeep_iotaCase3H hK _ _ _ _ _) (fun _ => ?_)
+          refine kExtKeep_bind (kExtKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
           refine kExtKeep_ite ?_ (kExtKeep_pure _)
           refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kExtKeep_bind (kExtKeep_isEquivListLH _ _) (fun _ => ?_)

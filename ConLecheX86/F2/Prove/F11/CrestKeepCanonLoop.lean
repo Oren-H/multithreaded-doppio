@@ -4,7 +4,6 @@ import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F11.CrestCanonCuts
-import ConLecheX86.F2.Prove.F11.CrestCode
 import ConLecheX86.F2.Prove.F11.CrestForms
 import ConLecheX86.F2.Prove.F11.CrestIpwOwn
 import ConLecheX86.F2.Prove.F11.CrestIpwOwnKeep
@@ -51,13 +50,7 @@ import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Prove.F11.CrestCanonCuts
-import ConLecheX86.Prove.F11.CrestCanonInst
-import ConLecheX86.Prove.F11.CrestCanonFin
-import ConLecheX86.Prove.F11.CrestIpwOwn
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
 open Kraken.X64
@@ -92,7 +85,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
   obtain ⟨hil, hbl, htk, hmap, hlive, hrep, hgeo, hka, hext, hφ, hext_pk⟩ := hlg
   have hfr0 := hfr
   obtain ⟨htsp, hrbx, hrsp, hrbp, hn32, hlimB, h14, h15, hdf, hkept, hS, hB, hex, hal⟩ := hfr0
-  have hsl' : cStackSlack = 1048576 := rfl
+  have hsl' : cStackSlack = 331776 := rfl
   xrun hk
   case ht =>
     have hge : s.regs.r12.toBitVec.ult s.regs.rbp.toBitVec = false := by assumption

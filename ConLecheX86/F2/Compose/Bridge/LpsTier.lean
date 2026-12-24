@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.F11.CcvBridge
-import ConLecheX86.F2.Prove.F9.LpsNodup
 import ConLecheX86.Prove.F9.LpsNodupRO
 import ConLecheX86.Prove.F9.ArmsBridgeEnv
 import ConLecheX86.Compose.Bridge.RefineRes
@@ -114,14 +113,6 @@ theorem lpsNodupW_of_RC (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf
     refine amW_post_intro (A := T.toCcvR K hlb hf cap) (y := y) (t := t.noMem) (s := s)
       (K.nodupH y.a.cv.lps) y.σ y.g rfl ?_ ((T.toCcvR K hlb hf cap).grows_refl y.σ y.g)
     exact resZ_of_if (by rw [hND]; exact hres.1)
-
-/-- **The result as a consumer uses it**: the pinned text of `lps_nodup`, placed anywhere in any host program,
-meets the F11 tier's W form. -/
-theorem lpsNodupW_of_text (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb) (cap : Nat)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.lps_nodup k)
-    (hND : ∀ as, K.nodupH as = ConLecheX86.Model.nodupH as) :
-    (CcvI.lpsNodupW (T.toCcvR K hlb hf cap)).Meets 0 (Kraken.Labels.label! "lps_nodup") :=
-  lpsNodupW_of_RC T K hlb hf cap hND (ConLecheX86.F2.Prove.F9.LpsNodup.lps_nodupRO_meets_f2 hk)
 
 end ConLecheX86.F2.Prove.F11.LpsTier
 

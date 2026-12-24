@@ -9,7 +9,6 @@ import ConLecheX86.F2.Prove.Walk.GoC
 import ConLecheX86.F2.Prove.Walk.GoCode
 import ConLecheX86.F2.Prove.Walk.GoModel
 import ConLecheX86.F2.Prove.Walk.InstRevStable
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Model2.Spine
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.HotLemmas2
@@ -26,7 +25,7 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
 
-namespace ConLecheX86.F2.Prove.Walk.GoN
+namespace ConLecheX86.F2.Prove.Walk.GoNOld
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk ConLecheX86.Prove.Walk.GoP
 open ConLecheX86.F2.Prove.Walk.GoP
 open GoCode
@@ -58,6 +57,6 @@ theorem any_absorb {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R
 /-- `xdrop h`: from `h : m ⊨ A₁ ∗ (A₂ ∗ (… ∗ R))` close `m ⊨ anyHeap ∗ R` (every part but the last dropped). -/
 macro "xdrop " h:ident : tactic => `(tactic| (
   have h0 := any_frame $h
-  repeat (first | exact h0 | replace h0 := any_absorb h0)))
+  repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0)))
 
-end ConLecheX86.F2.Prove.Walk.GoN
+end ConLecheX86.F2.Prove.Walk.GoNOld

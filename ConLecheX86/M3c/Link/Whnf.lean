@@ -1,6 +1,5 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M3c.Link.Readers
 
 @[expose] public section
@@ -662,11 +661,12 @@ theorem whnfLoopH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : 
 /-- **M3c's whnf body meets its L-RED triple**. -/
 theorem whnfBodyH_spec (henv : EnvWF env) :
     ∀ eager k, KnotSpec P env fe eager k →
-      BodySpec P env fe (whnfBodyH fe eager k) (whnf .verified eager env) := by
+      BodySpecS P env fe eager .whnf (whnfBodyH fe eager k) := by
   intro eager k hk s₀ d i e hs hd hw
-  have h := whnfLoopH_spec hk henv whnfLoopFuel hs hd hw
+  have h := whnfLoopH_spec hk henv RoundBudget.ownRounds hs hd hw
   refine triple_iff_run.mpr fun r s' hr => ?_
   obtain ⟨h1, h2, v, hv, hwv, hl⟩ := step_iff_run.mp h r s' hr
-  exact ⟨h1, h2, v, hv, hwv, by rw [whnf_unfold]; exact hl⟩
+  obtain ⟨hv', hc⟩ := whnf_of_own (P := P) (st := s'.store) henv hw (Nat.le_refl _) hl
+  exact ⟨h1, h2, ⟨v, hv, hwv, hv'⟩, hc⟩
 
 end ConLecheX86.Link.M3c

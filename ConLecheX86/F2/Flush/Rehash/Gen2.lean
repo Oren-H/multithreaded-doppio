@@ -1,5 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.Const2
-import ConLecheX86.FlushCone.Prove.Cap16.RehashGen
+import ConLecheX86.F2.Flush.Rehash.Rd64
+import ConLecheX86.Prove.Store.GenVarLemmas
+import ConLecheX86.F2.Store.GenBehind
+import ConLecheX86.F2.Flush.Rehash.ProbeApp2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashGProbe
 
 open Kraken.X64
@@ -7,6 +10,8 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Cap16
+open ConLecheX86.Prove.Store.GenVar
+open ConLecheX86.Hand.Prove.Store.HotSeq (placeOf left left_succ left_low4 left_above left_lo)
 
 namespace ConLecheX86.F2.Flush.Rehash
 
@@ -38,6 +43,64 @@ theorem payload_at_cut2 {st : Store} {P sb : Nat} {h : Handle} {us0 us : List (B
     rw [hA.hdr h v hvc]
     exact hpay.natBit2 h v hv
 
+/-- The first look is below the hash's end. -/
+theorem gprobe_room {g : GenImg} (h : g.n ≤ 2 ^ 31) : (65 - placeOf 0) * 2 ^ 34 + 2 * (g.seqLen - 0) < MH - 1 := by
+  unfold GenImg.seqLen MH placeOf
+  omega
+
+/-- One step further inside a home, or round the ring. -/
+theorem gprobe_on_room {n d : Nat} (hd : d + 1 < n) :
+    (65 - placeOf (d + 1)) * 2 ^ 34 + 2 * (n - (d + 1)) < (65 - placeOf d) * 2 ^ 34 + 2 * (n - d) - 1 := by
+  unfold placeOf
+  omega
+
+/-- The next home: below the step that ends the last one. -/
+theorem gfar_room {n d c : Nat} (h16 : (d + 1) % 8 = 0) (hn : d + 1 < 528) (hd : d + 1 < n) (hc : c ≤ 2 ^ 31) :
+    (65 - placeOf (d + 1)) * 2 ^ 34 + 2 ^ 33 + 2 + c < (65 - placeOf d) * 2 ^ 34 + 2 * (n - d) - 1 := by
+  unfold placeOf
+  omega
+
+/-- The tag byte, as the machine reads it. -/
+theorem tagByte {us : List (BitVec 32)} {h t : Nat} (ht : fld (hdrAt us h) 0 8 = t) : BitVec.setWidth 8 (us.getD h 0#32) = BitVec.ofNat 8 t := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [ConLecheX86.Prove.Store.fld, hdrAt, BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one, Nat.reducePow] at ht
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
+  show (us.getD h 0).toNat % 2 ^ 8 = t % 2 ^ 8
+  have := (us.getD h 0).isLt
+  omega
+
+/-- `testl %edx, %edx; jns`: the hash's top bit says whether the node is a chunk. -/
+theorem hash_sign (v : Node) {r : BitVec 64} (hr : r.toNat = hash32 v) : (BitVec.setWidth 32 r).msb = genVar v := by
+  have h1 := hash32_lt v
+  rw [BitVec.msb_eq_decide, BitVec.toNat_setWidth, hr, Nat.mod_eq_of_lt h1]
+  unfold hash32
+  cases genVar v <;> simp <;> omega
+
+/-- A chunk's key begins three words in for a big number (tag 9), at the node for the others. -/
+theorem off_of_tag {v : Node} (hv : genVar v = true) : genOff v = if tagOf v = 9 then 3 else 0 := by
+  rcases var_cases hv with ⟨n, rfl, -⟩ | ⟨ls, rfl⟩ | ⟨y, rfl⟩ | ⟨b, rfl⟩ <;> rfl
+
+theorem tagOf_lt8 (v : Node) : tagOf v < 256 := by
+  cases v with
+  | e e => cases e <;> simp [tagOf]
+  | l l => cases l <;> simp [tagOf]
+  | n n => cases n <;> simp [tagOf]
+  | _ => simp [tagOf]
+
+/-- Word 3 is key where the text says so: a let, a projection, a numbered name. -/
+theorem key3_by_tag (v : Node) : genKey3 v = (tagOf v == 8 || tagOf v == 11 || tagOf v == 26) := by
+  cases v with
+  | e e => cases e <;> rfl
+  | l l => cases l <;> rfl
+  | n n => cases n <;> rfl
+  | _ => rfl
+
+/-- One word into the fold, as the text computes it. -/
+theorem foldW_reg (x w : BitVec 64) :
+    (w + x) * 18446744072069020081#64 ^^^ ((w + x) * 18446744072069020081#64) >>> 32 = foldW x w := by
+  unfold foldW
+  rw [BitVec.add_comm, show HCK = 18446744072069020081#64 by decide]
+
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
@@ -50,188 +113,22 @@ theorem r_gen {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
+  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
   have hlgp : 1 ≤ g.lg := hinv.tables.tgen.lg_pos
   have hlgl : g.lg ≤ 56 := hinv.tables.tgen.lg_le
   simp only [cutCells2, StoreCells2, GenCells]
   xrun hk
   xcut (Cut2.gprobe img g h sz 0 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hunits, hlt,
-      { rax := ?_, r11 := ?_, rdx := hrdx, rsi := hrsi, lt := Nat.two_pow_pos _, inGen := hinGen,
+      { rax := ?_, r11 := ?_, rdx := hrdx, rsi := hrsi, rcx := ?_, inGen := hinGen,
         miss := fun e he => absurd he (Nat.not_lt_zero e) }⟩
-    · rw [shamt8 hlgp hlgl, hrax, home8 _ _ hlgp hlgl, gwalk_zero _ _ hlgp hlgl]
+    · rw [shamt8 (Nat.le_trans (by decide) hinv.tables.tgen.flg_ge3) (Nat.le_trans hinv.tables.tgen.flg_le hlgl), hrax]
+      exact hinv.tables.tgen.first_step v
     · rfl
+    · show BitVec.setWidth 32 520#64 = left 0
+      decide
   · simp only [cutCells2, StoreCells2, GenCells]
     xsep hm
-  · exact room_lt (gen_room hlgl)
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-/-- T_GEN's probe: an occupied slot sends the walk on, an empty one takes the node. -/
-theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData)
-    (img : StoreImg2) (g : GenImg) (h sz d : Nat) (v : Node) :
-    (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.gprobe img g h sz d v) := by
-  xenter hk
-  obtain ⟨hregs, hinv, ⟨hv, hnl⟩, hwords, hlt, ⟨hrax, hr11, hrdx, hrsi, hd, hinGen, hmiss⟩⟩ := hpre
-  obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
-  have hargsF := hargs
-  have haccF := hacc
-  obtain ⟨hok, hcut, htiled, hz, hpsb, hpt, hsb64, hP1, hlimA, hlimL, hlimP, hlimG⟩ := hargs
-  obtain ⟨⟨hwS, hwB, hwA, hwL, hwP⟩, hG⟩ := hacc
-  obtain ⟨entv, hentv, hrestv⟩ : ∃ e, x.st.nodes[h]? = some e ∧ Tiles2 x.st x.img.us (h + e.node.units) x.P := by
-    obtain ⟨e, he, -⟩ := node?_eq_some hv
-    exact ⟨e, he, Tiles2.at_node htiles hlt he⟩
-  have hnodev : entv.node = v := by
-    have hv' := hv
-    rw [ConLecheX86.Model.Store.node?, hentv] at hv'
-    simpa using hv'
-  have hspan : h + sz ≤ x.P := by
-    have hts := Tiles2.le hrestv
-    rw [hnodev, hwords] at hts
-    exact hts
-  have hbase : g.base = x.g.base := hinv.tables.base_gen.1
-  have hlg : g.lg = x.g.lg := hinv.tables.base_gen.2
-  have hn : g.n = x.g.n := by unfold GenImg.n; rw [hlg]
-  have hG' : WrOK x.g.base (8 * x.g.n) := hG
-  have hwT : WrOK s.regs.r11.toBitVec (8 * g.n) := by rw [hr11, hbase, hn]; exact hG'
-  have hlgp : 1 ≤ g.lg := hinv.tables.tgen.lg_pos
-  have hlgl : g.lg ≤ 56 := hinv.tables.tgen.lg_le
-  have hslen : g.slots.length = g.n := hinv.tables.tgen.len
-  have hwl : g.walk (g.home v) d < g.n := GenImg.walk_lt _ _ _
-  have hn56 : g.n ≤ 2 ^ 56 := by
-    unfold GenImg.n
-    exact Nat.pow_le_pow_right (by omega) hlgl
-  have hix : s.regs.rax.toBitVec.toNat / 8 = g.walk (g.home v) d := by omega
-  have hcap : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
-  have hcap32 : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
-  have htop : x.img.top = x.st.top := hok.1.top
-  have hh32 : h < 2 ^ 32 := by omega
-  have hh1 : 1 ≤ h := by
-    have hs := (hok.1.wf2.span h entv hentv).1
-    simp only [Handle] at hs
-    omega
-  simp only [cutCells2, StoreCells2, GenCells]
-  rw [← hr11]
-  xrun hk
-  ·
-    have hnz : (g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 == 0#64) = false := by assumption
-    have hnz' : g.slot (g.walk (g.home v) d) ≠ 0#64 := by
-      intro h0
-      unfold GenImg.slot at h0
-      rw [hix, h0] at hnz
-      exact absurd hnz (by decide)
-    have hd1 : d + 1 < g.n := by
-      refine Nat.lt_of_not_le fun hc => ?_
-      obtain ⟨de, hde, hzz⟩ := hinv.tables.tgen.exists_empty (g.home v)
-      rcases Nat.lt_or_ge de d with h1 | h1
-      · exact hmiss de h1 hzz
-      · have hde' : de = d := by omega
-        subst hde'
-        exact hnz' hzz
-    xcut (Cut2.gprobe img g h sz (d + 1) v)
-    · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hwords, hlt,
-        { rax := ?_, r11 := hr11, rdx := hrdx, rsi := hrsi, lt := hd1, inGen := hinGen, miss := ?_ }⟩
-      · show ((s.regs.rax.toBitVec + 8#64) &&& BitVec.ofNat 64 ((g.n - 1) * 8)).toNat =
-          8 * g.walk (g.home v) (d + 1)
-        rw [wrap8 g hrax hwl hlgl, GenImg.walk_succ]
-      · intro e he
-        rcases Nat.lt_or_ge e d with h1 | h1
-        · exact hmiss e h1
-        · have he' : e = d := by omega
-          subst he'
-          exact hnz'
-    · rw [hr11] at hm
-      first
-        | exact hm
-        | (simp only [cutCells2, StoreCells2, GenCells] at hm ⊢
-           first
-             | exact hm
-             | xsep hm)
-        | (simp only [cutCells2, StoreCells2, GenCells]
-           xsep hm)
-    · exact room_lt (by omega)
-  ·
-    have hzz : g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = 0#64 := by assumption
-    have hz0 : g.slot (g.walk (g.home v) d) = 0#64 := by
-      show g.slots.getD _ 0#64 = 0#64
-      rw [← hix, hzz]
-    have hwfc : (cutTo x.st h).WF :=
-      cutTo_wf2 hok.1.wf2 hinv.below (by omega) hh1
-    have hszn : entv.node.units = sz := by rw [hnodev, hwords]
-    have hsz1 : 1 ≤ sz := by
-      have h2 := units_ge_three v
-      omega
-    obtain ⟨hkav, hklv, hkpv⟩ := keys_of_inGen hinGen
-    have hcg : genEnterCount x.st (h + sz) = genEnterCount x.st h + 1 :=
-      genEnterCount_one hok.1.wf2 hentv hszn (by rw [hnodev]; exact hinGen) (by rw [hnodev]; exact hnl)
-    have hmono : genEnterCount x.st (h + sz) ≤ genEnterCount x.st x.P := genEnterCount_mono hspan
-    have hlimg : g.count < g.limit := by
-      have hc := hinv.room.count_gen
-      have hl := hinv.room.limit_gen
-      omega
-    have hca : enterCount x.st (h + sz) keyApp = enterCount x.st h keyApp :=
-      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hkav)
-    have hcl : enterCount x.st (h + sz) keyLam = enterCount x.st h keyLam :=
-      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hklv)
-    have hcp : enterCount x.st (h + sz) keyPi = enterCount x.st h keyPi :=
-      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hkpv)
-    have hat : (cutTo x.st (h + sz)).node? h = some v := by
-      rw [cutTo_node?, if_pos (show h < h + sz by omega)]
-      exact hv
-    have hagree : ∀ q : Handle, (q : Nat) ≠ h →
-        (cutTo x.st (h + sz)).node? q = (cutTo x.st h).node? q :=
-      fun q hq => cutTo_step_node?2 (st := x.st) hok.1.wf2 hentv hszn q hq
-    have hnone : (cutTo x.st h).node? h = none := by
-      simp [cutTo, ConLecheX86.Link.restrict_node?]
-    have hsame : ∀ v', (cutTo x.st (h + sz)).node? h = some v' → v' = v := by
-      intro v' hv'
-      rw [hat] at hv'
-      exact (Option.some.inj hv').symm
-    have hput : GenOKx (cutTo x.st (h + sz)) (g.put (g.walk (g.home v) d) (slotWord v h)) := by
-      refine GenOKx.put_fix hinv.tables.tgen hwfc hinGen ?_ (by rw [cutTo_top]; omega) hd hz0
-        (fun e he => hmiss e he) hlimg
-      intro q
-      rw [cutTo_top]
-      by_cases hq : (q : Nat) = h
-      · have hqh : q = h := hq
-        rw [if_pos hq, hqh]
-        exact hat
-      · rw [if_neg hq]
-        exact hagree q hq
-    have hroom : RoomOK2 x.st (h + sz) x.img img x.g (g.put (g.walk (g.home v) d) (slotWord v h)) :=
-      { count_app := by rw [hca]; exact hinv.room.count_app
-        count_lam := by rw [hcl]; exact hinv.room.count_lam
-        count_pi := by rw [hcp]; exact hinv.room.count_pi
-        count_gen := by
-          show g.count + 1 = genEnterCount x.st (h + sz)
-          rw [hcg, hinv.room.count_gen]
-        limit_app := hinv.room.limit_app
-        limit_lam := hinv.room.limit_lam
-        limit_pi := hinv.room.limit_pi
-        limit_gen := hinv.room.limit_gen }
-    have hve : x.st.node? h = some entv.node := by rw [hnodev]; exact hv
-    have hvc : (cutTo x.st (h + sz)).node? h = some entv.node := by rw [hnodev]; exact hat
-    obtain ⟨hfix, hkey, hbig, hnat⟩ := payload_at_cut2 hok.2.2 hve hvc hinv.arena
-    have hrdiv : s.regs.rdi.toBitVec = BitVec.ofNat 64 h := by
-      apply BitVec.eq_of_toNat_eq; rw [hrdi, BitVec.toNat_ofNat]; omega
-    have hhash := hash32_lt v
-    have hrdxv : s.regs.rdx.toBitVec = BitVec.ofNat 64 (hash32 v) := by
-      apply BitVec.eq_of_toNat_eq; rw [hrdx, BitVec.toNat_ofNat]; omega
-    xcut (Cut2.next img (g.put (g.walk (g.home v) d) (slotWord v h)) h sz)
-    · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        ?_, (by rw [← hszn]; exact hrestv), hsz1, hrsi, hlt⟩
-      exact hinv.step_tabled hok.1.wf2 hok.1.arena hentv hszn rfl rfl rfl rfl
-        (hinv.tables.tapp.grow hagree hnone
-          (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none hkav)))
-        (hinv.tables.tlam.grow hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hklv)))
-        (hinv.tables.tpi.grow hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hkpv)))
-        hput ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ hfix hkey hbig hnat hroom
-    · rw [hr11, hix, hrdiv, hrdxv, ConLecheX86.Prove.Store.GenFix.slot_or hh32, ← ofNat64_succ] at hm
-      simp only [cutCells2, StoreCells2, GenCells]
-      simp only [GenImg.put_n, ConLecheX86.Prove.Store.GenFix.gput_base, ConLecheX86.Prove.Store.GenFix.gput_lg,
-        ConLecheX86.Prove.Store.GenFix.gput_count, ConLecheX86.Prove.Store.GenFix.gput_limit,
-        ConLecheX86.Prove.Store.GenFix.gput_slots]
-      xsep hm
-    · exact next_lt_room (by have := units_ge_three v; omega) hspan
+  · exact room_lt (gprobe_room hinv.tables.tgen.n_le)
 
 end ConLecheX86.F2.Flush.Rehash

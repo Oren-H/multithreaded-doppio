@@ -1,11 +1,9 @@
 import ConLecheX86.Prove.F11.Tier
-import ConLecheX86Text.F11Class1
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F11.DgenSpec
 import ConLecheX86.Prove.F11.G4.P2Spec
 import ConLecheX86.M3b.Runs
 import ConLecheX86.Prove.F11.Tmaj
-import ConLecheX86Text.F11G4_1
 
 open Kraken.X64
 

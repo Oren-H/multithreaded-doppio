@@ -16,7 +16,7 @@ theorem simOL_map {st : Store} {o : Option Handle} {oL : Option Level} (h : SimO
     o.map st.decodeL = oL.map some := by
   cases o <;> cases oL <;> simp_all [SimOL]
 
-theorem formerSortLoopH_simW {wh : Nat → Expr → CheckM Expr}
+theorem formerSortLoopH_simW (henv : EnvWF env) {wh : Nat → Expr → CheckM Expr}
     (hwh : ∀ {s₀ : RState} {d : Nat} {i : Handle} {e : Expr}, KOKL P env fe s₀ →
       s₀.store.decodeE i = some e → Expr.WScoped d e → RunsA P env fe s₀ (k.whnf d i) (SimE wh d e)) :
     ∀ (n d : Nat) (e : Handle) (eE : Expr) (s₀ : RState), KOKL P env fe s₀ →
@@ -53,12 +53,11 @@ theorem formerSortLoopH_simW {wh : Nat → Expr → CheckM Expr}
     by_cases hfv : ∃ t b, v = .forallE t b
     · obtain ⟨t, b, rfl⟩ := hfv
       obtain ⟨T, B, rfl, hT, hB⟩ := SharedL.decodeE_forallE_of_view hs₁.wf hv hW
-      refine SharedL.runs_bind (SharedL.mkFVar_runs (i := d) hs₁ hT) fun fv s₂ hs₂ hx₂ hfv => ?_
-      refine SharedL.runs_bind (SharedL.inst1_runs hs₂ (decodeE_ext hx₂ hB) hfv) ?_
-      intro b' s₃ hs₃ hx₃ hb'
-      refine SharedL.runs_mono (ih (d + 1) b' _ s₃ hs₃ hb' (SharedL.wsc_open hwW)) ?_
-      rintro st o - ⟨oL, hsim, hl⟩
-      refine ⟨oL, hsim, ?_⟩
+      have hwW' := hwW
+      rw [Expr.WScoped] at hwW'
+      refine SharedL.open_runs henv hs₁ hB hT hwW'.1 hwW'.2 (fun b' s₃ hs₃ _ hb' => ih (d + 1) b' _ s₃ hs₃ hb' (SharedL.wsc_open hwW)) ?_
+      rintro st o - ⟨oL, hsim, hl⟩ -
+      refine ⟨oL, simOL_withCtx hsim, ?_⟩
       simp only [formerSortLoop, hop', bind, Except.bind]
       exact hl
     · have hnf : ∀ t b, v ≠ .forallE t b := fun t b h => hfv ⟨t, b, h⟩
@@ -67,17 +66,17 @@ theorem formerSortLoopH_simW {wh : Nat → Expr → CheckM Expr}
         simp only [formerSortLoop, hop', bind, Except.bind] <;> rfl
       cases v <;> first | exact absurd rfl (hnf _ _) | exact SharedL.runs_pure hs₁ ⟨none, trivial, hpure⟩
 
-theorem formerSortLoopH_runs : ∀ {k : KnotH} {r : CoreFns}, RecSpec P env fe k r →
+theorem formerSortLoopH_runs : ∀ {k : KnotH} {r : CoreFns}, EnvWF env → RecSpec P env fe k r →
     ∀ {s₀ : RState} {d n : Nat} {e : H} {E : Expr}, KOKL P env fe s₀ → s₀.store.decodeE e = some E →
     Expr.WScoped d E →
     Runs P env fe s₀ (formerSortLoopH k d n e)
       (fun st o => ∃ O, formerSortLoop r.whnf d n E = .ok O ∧ o.map st.decodeL = O.map some) := by
-  intro k r hk s₀ d n e E hs he hw x s' hx
+  intro k r henv hk s₀ d n e E hs he hw x s' hx
   have hwh : ∀ {s₀ : RState} {d : Nat} {i : Handle} {e : Expr}, KOKL P env fe s₀ →
       s₀.store.decodeE i = some e → Expr.WScoped d e →
       RunsA P env fe s₀ (k.whnf d i) (SimE r.whnf d e) :=
     fun hs hd hw => hk.whnf _ _ _ _ hs hd hw
-  obtain ⟨h1, h2, oL, hsim, hl⟩ := formerSortLoopH_simW hwh n d e E s₀ hs he hw x s' hx
+  obtain ⟨h1, h2, oL, hsim, hl⟩ := formerSortLoopH_simW henv hwh n d e E s₀ hs he hw x s' hx
   exact ⟨h1, h2, oL, hl, simOL_map hsim⟩
 
 theorem formerResSortH_runs : ∀ {s₀ : RState} {t : H} {T : Expr}, KOKL P env fe s₀ →

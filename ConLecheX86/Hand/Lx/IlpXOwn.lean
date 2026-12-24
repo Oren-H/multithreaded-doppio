@@ -30,7 +30,7 @@ def ilpXQ' {V : Tables2} (x : LXArgs V) (t s : MachineData) : SepProp :=
     ∃∗ lxws' : List (BitVec 64),
     ⌜instLPWTF2 memoAlways x.st x.L.ksL x.L.vsL t.regs.rcx.toBitVec.toNat = some (s.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws'⌝ ∗
+      ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ NaOK x.nmOf x.lxb lxws'⌝ ∗
     (LxCells t.regs.r14.toBitVec x.lxb lxws' ∗
       (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ (V.cells t.regs.r14.toBitVec vi' ∗
         (LimitCell t.regs.r14.toBitVec x.lim ∗ (WalkCells t.regs.r14.toBitVec gen' x.wbase ws' ∗

@@ -22,7 +22,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 variable {V : Tables2} {W : RestView} [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem nr_pre_ns {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_pre_ns {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop} (hgen : GenN LG room dc x R ra t j p q T)
     (g : Rd) (r10 : BitVec 64) (J : Nat) (sI sP : List UInt8) (P : Nat) :
@@ -51,7 +51,7 @@ theorem nr_pre_ns {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
       omega
 
 set_option maxHeartbeats 4000000 in
-theorem nr_scan {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (room : Room)
+theorem nr_scan {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
     (q : PImg V (withTab W)) (g0 : Rd) {T : MachineState → Prop}
     (g : Rd) (r10 : BitVec 64) (J : Nat) (sI sP : List UInt8) (P m0 : Nat) :

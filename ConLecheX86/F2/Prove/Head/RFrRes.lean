@@ -56,8 +56,9 @@ variable [XHost] {L : Lim2} {W : KView} {hs : W.Stk} {K : EnvV → Nat → Bool 
 variable {n : Nat} {y : KArgs (KView.withEnv W) RunA} {R : SepProp} {ra : Int64} {t : MachineData} {b : BitVec 64}
   {M : Except Stop ((Handle × Bool) × RState)}
 
+/-- `kr_wcore_put` in the knot form (`WhnfCoreBase`'s `wputC`, word for word: that module stands over the text of the version). -/
 def pputC (L : Lim2) (W : KView) (np : Nat) : Contract (KArgs (KView.withEnv W) ConLecheX86.Prove.F7.WhnfCore.HV) :=
-  rmC (KView.withEnv W) { regs := ConLecheX86.Prove.F7.WhnfCore.putRegs, res := fun _ _ _ => True, need := np }
+  rmC (KView.withEnv W) { regs := ConLecheX86.F2.Prove.F7.putRegsN, res := fun _ _ _ => True, need := np }
     (fun p fe e => putUMF2 L fe e .whnfCore p.h p.v) fuelTop
 
 set_option maxHeartbeats 3200000 in
@@ -67,10 +68,11 @@ theorem fr_none_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Ma
     {l : Lab} {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M l g q₀) {n₀ : Nat} {stp : Except Stop (Next × RState)}
     (hgo : Goes L K C n y M g n₀ stp) (g' : G W) (q : MachineData) (T : Handle) (s : MS)
     (hw : WayG y t b stp g (do putUMF2 L (runP K C n y).fe (runP K C n y).eager .whnfCore T T; pure (.stop, s)) g' q) (hT : T = g'.s.t) (hs' : s = g'.s)
-    (hv : LiveE g'.σ.store g'.s.t) (hhd : HdR b g'.s q) (hhw : HwOK (runP K C n y) b .stop g'.s g'.w) (hnt : g'.w.nt = 0#64) :
+    (hkv : ConLecheX86.F2.Prove.F7.KeyE g'.σ.store g'.s.t) (hhd : HdR b g'.s q) (hhw : HwOK (runP K C n y) b .stop g'.s g'.w) (hnt : g'.w.nt = 0#64) :
     ExitS (fun a s' => Runs a s' ((cuts L hs K C wm n y R ra t b M).Tgt post n₀)) (Kraken.Labels.label! "wm_run__fr_none") q
       (SepProp.Satisfies (Mem y R ra t b g')) := by
   subst hT hs'
+  have hv : LiveE g'.σ.store g'.s.t := hkv.live
   refine exit_runs (fun m0 hm0 => ?_)
   obtain ⟨h14, h15, hB, hS, hAc, hA2⟩ := hw.regs h
   obtain ⟨hbx, h13, h12⟩ := hhd
@@ -90,7 +92,7 @@ theorem fr_none_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Ma
   case hregs =>
     have hr : (BitVec.setWidth 64 (BitVec.setWidth 32 q.regs.rbx.toBitVec)).toNat = g'.s.t := by
       rw [hbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-    exact ⟨hr, hr, hv, hv⟩
+    exact ⟨⟨hr, hr, hv, hv⟩, hkv.nv⟩
   case hrep => exact hw.rep
   case hn => exact hφt
   case htop => exact hφt
@@ -130,7 +132,7 @@ theorem fr_res_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
   have hlo := hfr.made.lo; have hhi := hfr.made.hi; have hal' := hfr.made.al; have hwh := hfr.wf.hi
   simp only [Area.recLo, Area.recHi] at hlo hwh
   have hdl : (g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).length = 4140 - (g'.s.mode - 8320) / 4 := by rw [List.length_drop, hfr.wf.rc]; rfl
-  have hvK : LiveE g'.σ.store (g'.s.A.fK g'.s.mode) := by rw [LiveE, hfr.v]; rfl
+  have hvK : ConLecheX86.F2.Prove.F7.KeyE g'.σ.store (g'.s.A.fK g'.s.mode) := .of_view hfr.v (fun _ _ => nofun)
   have hw0 : BitVec.setWidth 64 ((g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).getD 0 0#32) = BitVec.ofNat 64 (g'.s.A.fMode g'.s.mode) := by
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, rec_word_fr]; rfl
   have hw1 : BitVec.setWidth 64 ((g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).getD 1 0#32) = BitVec.ofNat 64 (g'.s.A.fK g'.s.mode) := by
@@ -142,7 +144,7 @@ theorem fr_res_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
     rw [slotAt]; congr 1
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, rec_word_fr, Area.fSB, hfr.sb]; simp only [Area.off, Area.ix]; congr 1; omega
   have hhw' : ∀ (l' : Lab) (v : Handle), l' ≠ .ldisp → HwOK (runP K C n y) b l' (unframe g'.s v) (unHW b g'.w g'.s.A g'.s.mode) := fun l' v hl =>
-    { d := hhw.d, want := hhw.want, sn := hhw.sn, i := hhw.i, mode := rfl, rk := fun e => absurd e hfr.ne, sb := fun _ => rfl, nx := fun _ => hmo
+    { d := hhw.d, want := hhw.want, sn := hhw.sn, i := hhw.i, mode := rfl, rk := ⟨fun e => absurd e hfr.ne, fun _ => hhw.rk.2 (by omega)⟩, sb := fun _ => rfl, nx := fun _ => hmo
       c := fun _ => (hhw.c (by simp)).elim .inl (fun e => absurd e.1 (by simp [Lab.looseC])), u := fun _ => (hhw.u (by simp)).elim .inl (fun e => absurd e.1 (by simp))
       l := fun e => absurd e hl }
   obtain rfl := hw.rbp

@@ -26,7 +26,8 @@ theorem r_copy {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
   have hhl : c.hs.length = 4096 := hinv.hrel.1
   have hbpl : s.regs.rbp.toBitVec.toNat < c.hs.length := by
     rw [hhl]; simp only [rg] at hbp; rw [hbp]; exact hdst
-  xrun hk
+  xstep 3
+  rotate_right 1
   · rename_i hlt
     have hb : s.regs.rdi.toBitVec.toNat < c.hs.length := by
       rw [hhl]
@@ -54,6 +55,7 @@ theorem r_copy {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
       xsep hm
     · omega
   ·
+    xrun hk
     xend
     exact bi_exh h14 h15 hdf hkept hm
 

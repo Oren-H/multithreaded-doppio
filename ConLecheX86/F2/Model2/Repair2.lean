@@ -34,20 +34,6 @@ open ConLeche ConLeche.Verify ConLecheX86.Model ConLecheX86.Model.Ind
 section
 variable {σ : Type} [IndCtx σ] [IndLaw σ]
 
-/-- `Ind.Facts.RelAux.internFVar_run` at the second form. -/
-theorem RelAux.internFVar_runF2 {s s' : σ} {i : Nat} {ty fv : Handle} {tyP : Expr} (hok : StateOK s)
-    (ht : (IndCtx.store s).decodeE ty = some tyP)
-    (hr : (Ind.internEF2 (.fvar i ty) : AM σ Handle) s = .ok (fv, s')) :
-    PStep s s' ∧ (IndCtx.store s').decodeE fv = some (.fvar i tyP) := by
-  have hk : (IndCtx.store s).KidsOK (.e (.fvar i ty)) := by
-    show ((IndCtx.store s).decodeE ty).isSome = true
-    rw [ht]; rfl
-  obtain ⟨p, hi⟩ := RelAux.intern_stepF2 hok hk hr
-  have hN := (Link.intern2_spec hok.wf hk hi).2.2.1
-  refine ⟨p, ?_⟩
-  rw [Link.decodeE_view_lt (Link.viewE_of_node hN) (p.ok.wf.kids_lt hN)]
-  simp [decodeE_ext p.ext ht]
-
 end
 
 end ConLecheX86.Link.Ind.Facts

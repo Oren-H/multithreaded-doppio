@@ -248,7 +248,7 @@ theorem r_dv {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y))
   obtain ⟨-, -, -, hend, hv32⟩ := live_facts2 hok hvv
   have hacc := KAcc.of_geom h.acc hmid.geom
   have h15 : s.regs.r15.toBitVec = y.B := by rw [hmid.r15]; exact h.run.h15
-  have hB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
+  have hB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have haxN : s.regs.rax.toBitVec.toNat = v := by rw [hax, BitVec.toNat_ofNat]; omega
   have hu := Node.units_pos (.e vv)
   have hvl : s.regs.rax.toBitVec.toNat < g'.x.img.us.length := by rw [haxN]; omega

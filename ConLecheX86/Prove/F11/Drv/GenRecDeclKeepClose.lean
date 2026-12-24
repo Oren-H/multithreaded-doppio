@@ -30,12 +30,4 @@ theorem dk_genRecCheck_closed (hT : KeepsFlags T)
       ConLecheX86.Prove.F11.Drv.ClassGenRuleDeclKeep.class_recs_rules_decl_final T hT h)
     mode fe p nestedBit params tbl rd ms block
 
-theorem gen_rec_check_decl_closed (hT : KeepsFlags T)
-    {mode : ConLeche.CheckMode} {fe : EnvV} {p : BlockShape} {nestedBit : Bool}
-    {params : List Handle} {tbl : List NestCtorNf} {rd : ClassRead} {ms : List TargetMajor}
-    {block : List CInfoH} {σ σ' : RState} {v : EnvV × List (CValH × TargetMajor × List Handle)}
-    (h : @genRecCheck RState T.I mode fe p nestedBit params tbl rd ms block σ = .ok (v, σ')) :
-    DeclFlags σ.store σ'.store :=
-  dk_genRecCheck_closed T hT mode fe p nestedBit params tbl rd ms block σ v σ' h
-
 end ConLecheX86.Prove.F11.Drv.DeclKeepGRCClose

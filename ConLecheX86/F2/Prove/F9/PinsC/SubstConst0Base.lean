@@ -6,7 +6,6 @@ import ConLecheX86.Prove.Store.MkApp
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.F2.Prove.Env.Step
-import ConLecheX86Text.Version14
 import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Heap.Vec
@@ -152,8 +151,6 @@ subst_const0__pout:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8
 
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.subst_const0 := by rfl
-
 /-! ## The contract, for handles below `N` (the induction on `e`) -/
 
 variable [XHost]
@@ -261,15 +258,6 @@ omit [XHost] in
 theorem tag_ne' {v : Node} {c : Nat} (h : (BitVec.ofNat 32 (tagOf v) == BitVec.ofNat 32 c) = false) :
     tagOf v ≠ c := by
   intro he; rw [he] at h; simp at h
-
-omit [XHost] in
-theorem tag_eq {w : BitVec 64} {v : Node} {c : Nat} (hw : BitVec.setWidth 32 (BitVec.setWidth 8 w) = BitVec.ofNat 32 (tagOf v))
-    (h : BitVec.setWidth 32 (BitVec.setWidth 8 w) = BitVec.ofNat 32 c) (hc : c < 256) : tagOf v = c := by
-  rw [hw] at h
-  have := congrArg BitVec.toNat h
-  have h1 := tagOf_lt v
-  simp only [BitVec.toNat_ofNat] at this
-  omega
 
 omit [XHost] in
 theorem tag_of_eq {v : Node} {c : Nat} (h : BitVec.ofNat 32 (tagOf v) = BitVec.ofNat 32 c) (hc : c < 256) :

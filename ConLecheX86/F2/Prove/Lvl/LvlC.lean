@@ -38,6 +38,7 @@ structure LGrow (st' : Store) (img img' : StoreImg2) : Prop where
   old : ∀ j, j < img.top → img'.us.getD j 0 = img.us.getD j 0 ∨ ∃ h, j = h + 4 ∧ IsL st' h
   tabs : img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg ∧ img'.tlam.base = img.tlam.base ∧
     img'.tlam.lg = img.tlam.lg ∧ img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg
+  keep : img'.fl = img.fl ∧ img'.old = img.old
 
 /-- **The other tables do not read the lsimp cells**: a write of unit `h + 4` of a level node keeps `V.ok`. -/
 def LKeep (V : Tables2) : Prop :=

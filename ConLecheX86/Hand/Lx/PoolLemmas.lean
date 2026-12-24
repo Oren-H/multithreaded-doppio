@@ -32,6 +32,16 @@ theorem poolOK_zero (pb : BitVec 64) : PoolOK pb (List.replicate poolWordsN 0#64
 
 /-! ## Growth -/
 
+theorem poolExt_refl (pws : List (BitVec 64)) : PoolExt pws pws :=
+  ⟨rfl, Nat.le_refl _, fun _ _ _ => rfl⟩
+
+theorem poolExt_trans {p1 p2 p3 : List (BitVec 64)} (h1 : PoolExt p1 p2) (h2 : PoolExt p2 p3) :
+    PoolExt p1 p3 := by
+  obtain ⟨l1, b1, k1⟩ := h1
+  obtain ⟨l2, b2, k2⟩ := h2
+  refine ⟨l2.trans l1, Nat.le_trans b1 b2, fun c h0 hc => ?_⟩
+  rw [k2 c h0 (Nat.lt_of_lt_of_le hc b1), k1 c h0 hc]
+
 /-! ## LX's words: the table's and the pool's -/
 
 theorem tblWs_length {ws : List (BitVec 64)} (h : ws.length = 4194304) : (tblWs ws).length = lxTblWordsN := by

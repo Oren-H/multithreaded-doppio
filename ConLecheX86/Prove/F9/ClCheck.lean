@@ -4,8 +4,6 @@ import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
 import ConLecheX86.Prove.F9.ClTop
-import AsmRead
-import ConLecheX86.Prove.F0.ExitsRet
 import ConLecheX86.Prove.F0.StateBlock
 
 open Kraken.X64
@@ -101,12 +99,6 @@ def ArgCells (S : BitVec 64) (f W il L ip pp pl : BitVec 64) : SepProp :=
   ((S + 64#64) ↦₆₄ f) ∗ ((S + 512#64) ↦₆₄ W) ∗ ((S + 520#64) ↦₆₄ il) ∗ ((S + 1208#64) ↦₆₄ L) ∗
     ((S + 1408#64) ↦₆₄ ip) ∗ ((S + 1416#64) ↦₆₄ pp) ∗ ((S + 1424#64) ↦₆₄ pl)
 
-/-- The words of the state block's 4096 bytes that none of the fourteen words covers, zero: the words
-`entry_layout` writes and every other word (`zeroOffs`). -/
-def Gaps (S : BitVec 64) : SepProp :=
-  ConLecheX86.Prove.F0.Layout.cellsAt S (ConLecheX86.Prove.F0.Layout.offs.map (·, 0#64)) ∗
-    ConLecheX86.Prove.F0.Layout.cellsAt S (ConLecheX86.Prove.F0.Layout.zeroOffs.map (·, 0#64))
-
 /-- The saved words all zero. -/
 def saved0 : Saved := ⟨0, 0, 0, 0, 0, 0, 0⟩
 
@@ -124,22 +116,6 @@ theorem zsplit (a : BitVec 64) (o m n N o' : Nat) (h : m + n = N) (h' : o + m = 
     zbytes (a + BitVec.ofNat 64 o) N = zbytes (a + BitVec.ofNat 64 o) m ∗ zbytes (a + BitVec.ofNat 64 o') n := by
   subst h h'
   rw [zbytes_split, BitVec.add_assoc, ← BitVec.ofNat_add]
-
-/-- **The zero state block** is the fourteen words (zero) and the gaps. -/
-theorem block0 (S : BitVec 64) :
-    zbytes S 4096 ⊢ ExitCells S saved0 ∗ ArgCells S 0 0 0 0 0 0 0 ∗ Gaps S := by
-  have e0 : ConLecheX86.Prove.F0.Layout.at' S ConLecheX86.Model.Layout.W_S = S := by
-    simp [ConLecheX86.Prove.F0.Layout.at', ConLecheX86.Model.Layout.W_S]
-  have hz : S + BitVec.ofNat 64 0 = S := by simp
-  have h := ConLecheX86.Prove.F0.Layout.state_block_cells S
-  rw [e0] at h
-  unfold zbytes
-  rw [show (4096 : Nat) = ConLecheX86.Model.Layout.S_SIZE from rfl, show (0#8 : BitVec 8) = 0 from rfl, h]
-  simp only [ConLecheX86.Prove.F0.Layout.clOffs, List.map_cons, List.map_nil, ConLecheX86.Prove.F0.Layout.cellsAt,
-    sepConj_emp, ConLecheX86.Model.Layout.S_FUEL, ConLecheX86.Model.Layout.S_WBASE, ConLecheX86.Model.Layout.S_IN,
-    ConLecheX86.Model.Layout.S_IN_LEN, ConLecheX86.Model.Layout.S_PINS, ConLecheX86.Model.Layout.S_PINS_LEN,
-    ConLecheX86.Model.Layout.S_WORK_LEN, hz, exitCells_def, ArgCells, Gaps, saved0]
-  xent
 
 /-- **The work region at the boot check not taken** (`pad + 2 MiB ≤ n`): the pad, the state block (4096 bytes at
 `W' = w + pad`), the boot stack below its return cell, the boot return cell at `W' + 2 MiB - 8`, the rest. -/
@@ -216,50 +192,5 @@ def GrantAcc (code ro : Program) (k0 k1 : Nat) (a : CallArgs) : Prop :=
     ∀ x, ConLecheX86.Check.V2.ImageSet code ro k0 k1 x → XHost.rd x
 
 inductive Cut | entry
-
-/-- The one cut: `cl_check`'s entry. -/
-def cuts (code ro : Program) (k0 k1 : Nat) (x : CallArgs) (R : SepProp) (ra : Int64) (t : MachineData) :
-    Cuts Cut where
-  lab | .entry => "cl_check"
-  pre
-    | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        (clC code ro k0 k1).args x s ∧ (clC code ro k0 k1).acc x s ∧ Kraken.X64.Stack.EntryAligned s
-  mem
-    | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (callPre code ro k0 k1 x ∗ R))
-  meas
-    | .entry => fun _ => 2 ^ 64
-
-/-- The exits' placement on the host. -/
-structure ExitsAt where
-  kr : Nat
-  kd : Nat
-  ke : Nat
-  hr : XInfixAt ConLecheX86.Text.F0Exits.fn.cl_reject kr
-  hd : XInfixAt ConLecheX86.Text.F0Exits.fn.cl_decline kd
-  he : XInfixAt ConLecheX86.Text.F0Exits.fn.cl_exhausted ke
-
-/-- **A callee's give-up continues through the exits to `cl_check`'s return** with the answer 1, 2 or 3: the
-callee was entered at `e` with `r14 = S`, the saved words at `S` are the call's (`w.Of t`), the frame holds them, the
-return cell and `R`. -/
-theorem exit_cont (X : ExitsAt) {code ro : Program} {k0 k1 : Nat} {x : CallArgs} {R : SepProp} {ra : Int64}
-    {t e s' : MachineData} {a' : Int64} {S : BitVec 64} {w : Saved} {A Y : SepProp} {n : Nat}
-    (hg : GiveUpAt e a' s') (hS : e.regs.r14.toBitVec = S) (hrS : RdOK S 56) (hrR : RdOK w.ersp 8)
-    (hw : w.Of t) (hkept : Kept t e)
-    (hm : s'.dmem ⊨ anyHeap ∗ (A ∗ (ExitCells S w ∗ ((w.ersp ↦₆₄ ra.toBitVec) ∗ (Y ∗ R))))) :
-    Runs a' s' ((cuts code ro k0 k1 x R ra t).Tgt ((clC code ro k0 k1).Outcome 0 x R ra t) n) := by
-  have hm' : s'.dmem ⊨ ExitCells S w ∗ ((w.ersp ↦₆₄ ra.toBitVec) ∗ ((anyHeap ∗ A) ∗ (Y ∗ R))) := by
-    refine Satisfies.mono ?_ hm
-    xent
-  refine (ConLecheX86.Prove.Exit.GiveUpAt.runs X.hr X.hd X.he hg hS hrS hrR hm').mono fun st ⟨v, hv, hp⟩ => ?_
-  have hkept' : Kept t s' := ConLecheX86.Prove.Exit.kept_trans hkept hg.2.2.2.2
-  obtain ⟨hpc, hret, hk, hax⟩ := ConLecheX86.Prove.Exit.ExitPost.ret hp hw hg.2.2.2.1 hkept'
-    (Q := anyHeap ∗ R) (by
-      rw [← sepConj_assoc, ← sepConj_assoc]
-      exact sepConj_mono (entails_anyHeap _) (entails_refl _))
-  rw [Int64.ofBitVec_toBitVec] at hpc hret
-  have hc := ConLecheX86.Prove.Exit.exit_claim x hv
-  rw [← hax] at hc
-  exact Or.inl (Or.inl ⟨hpc, hret, hk, hc.1, hc.2⟩)
 
 end ConLecheX86.Prove.F9.ClCheck

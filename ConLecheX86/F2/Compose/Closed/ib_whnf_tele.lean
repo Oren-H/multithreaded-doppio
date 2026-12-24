@@ -1,8 +1,9 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Closed.ib_alloc
 import ConLecheX86.F2.Prove.F11.Leaf.WhnfTele
+import ConLecheX86.F2.Prove.F11.Leaf.WhnfTeleText
 
 open Kraken.X64
 
@@ -14,7 +15,7 @@ namespace ConLecheX86.F2.Compose.Closed
 
 theorem ib_whnf_tele_closed [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
     (P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code) (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_whnf_tele k) (c nd : Nat) (hnd : 48 + c ≤ nd)
+    (hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_whnf_tele k) (c nd : Nat) (hnd : 48 + c ≤ nd)
     (hwh : (ConLecheX86.F2.Prove.F7.whnfC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
       (Kraken.Labels.label! "whnf"))
     (hfv : (ConLecheX86.F2.Prove.F11.Leaf.mkFVarIK T c).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))

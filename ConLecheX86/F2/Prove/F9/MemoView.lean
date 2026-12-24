@@ -61,7 +61,8 @@ def KeptRest [XHost] (M : LMap) (S : BitVec 64) (k : KeptW) : SepProp :=
     ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne) ∗
     ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK) ∗
     ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) k.lsp ∗
-    ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗ k.lbvI.cells S ∗ F2.Prove.View.irTailW S k
+    ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗ k.lbvI.cells S ∗ F2.Prove.View.irTailW S k ∗
+    (k.t1m.bbase ↦₃₂* k.t1m.bits)
 
 set_option maxRecDepth 4000 in
 theorem kept_split [XHost] (M : LMap) (S B : BitVec 64) (k : KeptW) :

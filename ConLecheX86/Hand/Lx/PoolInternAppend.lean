@@ -58,9 +58,9 @@ theorem ap_length_cpy (ws : List (BitVec 64)) (r : Nat) (ks : List Handle) :
   | i + 1 => by rw [cpy, length_wr32, ap_length_cpy ws r ks i]
 
 theorem ap_start0 {pb : BitVec 64} {pws : List (BitVec 64)} (h : PoolOK pb pws) :
-    bumpOf pws ≤ start0 pws ∧ 262152 ≤ start0 pws ∧ start0 pws ≤ 16777216 ∧ start0 pws % 4 = 0 := by
+    bumpOf pws ≤ start0 pws ∧ 262152 ≤ start0 pws ∧ start0 pws ≤ 16711680 ∧ start0 pws % 4 = 0 := by
   obtain ⟨-, hb, -⟩ := h
-  simp only [poolRec0, poolBytes] at hb
+  simp only [poolRec0, poolLimit] at hb
   have e0 : poolRec0 = 262152 := rfl
   unfold start0
   by_cases h0 : bumpOf pws = 0
@@ -146,12 +146,12 @@ theorem gn_u32Of_hdr (ws : List (BitVec 64)) {j4 r n c : Nat} (hJ : J4 j4) (h4 :
 names `ks` at the u32 cell `r / 4 + 1`. -/
 theorem got_new {pb : BitVec 64} {pws : List (BitVec 64)} {n j4 r : Nat} {ks : List Handle}
     (hpok : PoolOK pb pws) (hJ : J4 j4) (hs0 : start0 pws ≤ r) (h4 : r % 4 = 0)
-    (hfit : r + 4 + 4 * n ≤ poolBytes) (hlow : (pb + BitVec.ofNat 64 (r + 4)).setWidth 32 ≠ 0#32)
+    (hfit : r + 4 + 4 * n ≤ poolLimit) (hlow : (pb + BitVec.ofNat 64 (r + 4)).setWidth 32 ≠ 0#32)
     (hn32 : n < 2 ^ 32) (hkl : ks.length = n) (hk32 : ∀ i, i < n → ks.getD i 0 < 2 ^ 32) :
     PoolGot pb pws (cpy (hdr pws j4 r n) r ks n) n ks (r / 4 + 1) := by
   obtain ⟨hlen, hb, hidx⟩ := hpok
   have hlen' : pws.length = 2097152 := hlen
-  have hfit' : r + 4 + 4 * n ≤ 16777216 := hfit
+  have hfit' : r + 4 + 4 * n ≤ 16711680 := hfit
   have hJ' := hJ
   obtain ⟨hj4, hj4l⟩ := hJ'
   have hr0 : poolRec0 ≤ r ∧ bumpOf pws ≤ r := by
@@ -203,7 +203,7 @@ theorem got_new {pb : BitVec 64} {pws : List (BitVec 64)} {n j4 r : Nat} {ks : L
     exact hold c (by omega) (by omega) (by omega)
   · show 262152 ≤ bumpOf (cpy (hdr pws j4 r n) r ks n)
     omega
-  · show bumpOf (cpy (hdr pws j4 r n) r ks n) ≤ 16777216
+  · show bumpOf (cpy (hdr pws j4 r n) r ks n) ≤ 16711680
     omega
   · omega
   ·
@@ -238,6 +238,26 @@ theorem got_new {pb : BitVec 64} {pws : List (BitVec 64)} {n j4 r : Nat} {ks : L
       have hj : j < n := by simp [namesAt] at h1; exact h1
       rw [hnm j hj]
       simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2]
+
+/-- A 4-byte store below word `j` leaves word `j`. -/
+theorem far_wr32 (ws : List (BitVec 64)) {off j : Nat} (v : BitVec 32) (h : off / 8 < j) :
+    (wr32 ws off v).getD j 0#64 = ws.getD j 0#64 := by
+  unfold wr32; exact getD_set_ne64 (by omega)
+
+/-- **The words behind the records after an append**: as before. -/
+theorem far_new {pws : List (BitVec 64)} {n j4 r : Nat} {ks : List Handle} (hJ : J4 j4)
+    (hfit : r + 4 + 4 * n ≤ 16711680) (hr : 8 ≤ r) : FarSame pws (cpy (hdr pws j4 r n) r ks n) := by
+  intro j hj
+  have hj' : 16711680 ≤ 8 * j := hj
+  obtain ⟨-, hj4⟩ := hJ
+  have hc : ∀ i, i ≤ n → (cpy (hdr pws j4 r n) r ks i).getD j 0#64 = (hdr pws j4 r n).getD j 0#64 := by
+    intro i
+    induction i with
+    | zero => intro _; rfl
+    | succ i ih => intro hi; rw [cpy, far_wr32 _ _ (by omega), ih (by omega)]
+  rw [hc n (Nat.le_refl _)]
+  unfold hdr
+  rw [far_wr32 _ _ (by omega), far_wr32 _ _ (by omega), getD_set_ne64 (by omega)]
 
 theorem ap_pool (S lxb : BitVec 64) (W : List (BitVec 64)) (F : SepProp) :
     pm S lxb W F = (poolBase lxb ↦₆₄* W) ∗ (((S + 3632#64) ↦₆₄ lxb) ∗ F) := by
@@ -279,7 +299,7 @@ theorem r_npnew (j4 : Nat) : (cuts a).Region (post a) (.npnew j4) := by
     RdOK.within_wr hwrP (by rw [hrbx, BitVec.sub_self]; simp [poolBytes])
   refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.rbx.toBitVec) (w := .W64)
     (v := a.pws.getD 0 0#64) (apRdW0 hrbx (by omega)) (fun hrd0 => ?_)
-  xrun hk stops ["inst_lparams_x__npok", "inst_lparams_x__npfull"]
+  xrun hk stops ["inst_lparams_x__npnote", "inst_lparams_x__npfull"]
   ·
     rename_i hc
     have hb : bumpOf a.pws ≠ 0 := by
@@ -314,7 +334,7 @@ theorem r_npb (j4 b0 : Nat) (sk : Bool) : (cuts a).Region (post a) (.npb j4 b0 s
       poolBase a.lxb + BitVec.ofNat 64 (s.regs.r9.toBitVec.toNat + 4) := by
     rw [hrbx, BitVec.add_assoc]
     congr 1
-  xrun hk stops ["inst_lparams_x__npok", "inst_lparams_x__npfull"]
+  xrun hk stops ["inst_lparams_x__npnote", "inst_lparams_x__npfull"]
   ·
     rename_i hz
     rw [hax] at hz
@@ -381,9 +401,9 @@ theorem r_npb (j4 b0 : Nat) (sk : Bool) : (cuts a).Region (post a) (.npb j4 b0 s
     have her9 : BitVec.setWidth 32 s.regs.r9.toBitVec = BitVec.ofNat 32 s.regs.r9.toBitVec.toNat :=
       ap_sw32 rfl
     have hMW : a.n < MW := Nat.lt_trans hn32 (by decide)
-    xrun hk stops ["inst_lparams_x__npok", "inst_lparams_x__npfull"]
+    xrun hk stops ["inst_lparams_x__npnote", "inst_lparams_x__npfull"]
     xcut (.npcp j4 s.regs.r9.toBitVec.toNat 0)
-    · refine ⟨hK, hrbx, hr8, hJ, ⟨by omega, by omega, hR.2.2, by simp only [poolBytes]; omega, ?_⟩, hax, ?_⟩
+    · refine ⟨hK, hrbx, hr8, hJ, ⟨by omega, by omega, hR.2.2, by simp only [poolLimit]; omega, ?_⟩, hax, ?_⟩
       · rw [← hax]
         intro h
         rw [h] at hz
@@ -400,7 +420,7 @@ theorem r_npcp (j4 r i : Nat) : (cuts a).Region (post a) (.npcp j4 r i) := by
   have hlen : a.pws.length = 2097152 := hpok.1
   obtain ⟨hn0, hn1', hn4, hnfit, hnlow⟩ := id hnew
   obtain ⟨hs0a, hs0b, hs0c, hs0d⟩ := ap_start0 hpok
-  have hnfit' : r + 4 + 4 * a.n ≤ 16777216 := hnfit
+  have hnfit' : r + 4 + 4 * a.n ≤ 16711680 := hnfit
   have e14 : s.regs.r14 = a.t.regs.r14 := hK.2.2.2.2.2.2.2.2.1
   have hdxs : s.regs.rdx.toBitVec.toNat = a.n := by rw [hK.2.2.1]; exact hdx
   have hokK : RdOK (s.regs.rdi.toBitVec + s.regs.r9.toBitVec * 4#64) 4 := by
@@ -420,7 +440,7 @@ theorem r_npcp (j4 r i : Nat) : (cuts a).Region (post a) (.npcp j4 r i) := by
     (v := BitVec.setWidth 32 (BitVec.setWidth 64 (BitVec.ofNat 32 (a.ks.getD i 0)))) heaW (by omega)
     (by rw [hWl]; omega)
   xnorm_at hw'
-  xrun hk stops ["inst_lparams_x__npok", "inst_lparams_x__npfull"]
+  xrun hk stops ["inst_lparams_x__npnote", "inst_lparams_x__npfull"]
   ·
     rename_i hc
     have hc' := ap_ult_t hc
@@ -438,7 +458,8 @@ theorem r_npcp (j4 r i : Nat) : (cuts a).Region (post a) (.npcp j4 r i) := by
     have hcp : cpy (hdr a.pws j4 r a.n) r a.ks a.n = cpy (hdr a.pws j4 r a.n) r a.ks (i + 1) := by rw [hin]
     have hm' : Satisfies (pm a.t.regs.r14.toBitVec a.lxb (cpy (hdr a.pws j4 r a.n) r a.ks a.n) a.F) m := by
       rw [← e14, hcp]; exact hm
-    refine Or.inl ⟨rfl, hK, _, r / 4 + 1, got_new hpok hJ hn0 hn4 hnfit hnlow hn32 hkl hk32, ?_, hm'⟩
+    refine Or.inl ⟨rfl, hK, _, r / 4 + 1, got_new hpok hJ hn0 hn4 hnfit hnlow hn32 hkl hk32,
+      far_new hJ hnfit' (by omega), ?_, hm'⟩
     show s.regs.rax.toBitVec = _
     rw [hrax, show 4 * (r / 4 + 1) = r + 4 by omega]
 

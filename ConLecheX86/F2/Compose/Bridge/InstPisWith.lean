@@ -1,8 +1,6 @@
-import ConLecheX86.Prove.F11.InstPisWithC
-import ConLecheX86.Prove.F11.G4.Calls
-import X86WP.Mech.Conseq
 import ConLecheX86.F2.Prove.F11.InstPisWithC
 import ConLecheX86.F2.Prove.F11.G4.Calls
+import X86WP.Mech.Conseq
 import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.F2.Prove.F11.Tier

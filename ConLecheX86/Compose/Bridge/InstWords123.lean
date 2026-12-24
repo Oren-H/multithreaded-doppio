@@ -23,7 +23,7 @@ variable [X86WP.XHost]
 
 theorem instAll_ext (wk : Wk) (L : List CInfoH) (st : Store) (E : EnvT) : st.Ext (instAll wk L (st, E)).1 := by
   obtain ⟨⟨h1, -, h3, h4, -⟩, -⟩ := instAll_same wk L (st, E)
-  exact ⟨fun h ent hh => by rw [h1]; exact hh, Nat.le_of_eq h3.symm, h4⟩
+  exact ⟨fun h ent hh => by rw [h1]; exact hh, Nat.le_of_eq h3.symm, h4, instAll_ctx wk L (st, E)⟩
 
 /-- **The reverse of `instAll_ext`.** The installs change no node, no `top` and no `cap`
 (`instAll_same`), so the step back is an extension as well. `keptOKW_of_install` needs it because the LBV
@@ -32,7 +32,7 @@ either side, and its callers hold the `WF` of the store AFTER the installs only.
 theorem instAll_ext_rev (wk : Wk) (L : List CInfoH) (st : Store) (E : EnvT) :
     (instAll wk L (st, E)).1.Ext st := by
   obtain ⟨⟨h1, -, h3, h4, -⟩, -⟩ := instAll_same wk L (st, E)
-  exact ⟨fun h ent hh => by rw [← h1]; exact hh, Nat.le_of_eq h3, h4.symm⟩
+  exact ⟨fun h ent hh => by rw [← h1]; exact hh, Nat.le_of_eq h3, h4.symm, (instAll_ctx wk L (st, E)).symm⟩
 
 theorem words_e_ge3 (w : NodeE) : 3 ≤ (Node.e w).words := by
   cases w <;> simp only [Node.words] <;> (try split) <;> omega

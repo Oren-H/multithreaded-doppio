@@ -32,8 +32,6 @@ theorem piBinders_room {s s2 : σ} (hwf : (IndCtx.store s).WF) {ty : Handle} {bs
     ∃ D₁, bs.length ≤ D₁ ∧ 3 * D₁ < 2 ^ 32 :=
   nIdx_room_of_piBinders hwf (piBinders_arg_live coreWalkFuel hr) hr
 
-/-- **`genIn_size_of_classRead_D`'s `h₁` from one statement per major**: the class index only picks a major
-out of the list, so a bound at every major of the list is the bound the size conjunct asks for. -/
 theorem genIn_h1_of_majors {rc : List Nat} {ms : List TargetMajor}
     (h : ∀ M ∈ ms, ∃ D₁, M.nIdx ≤ D₁ ∧ 3 * D₁ < 2 ^ 32) :
     ∀ c ∈ rc, ∀ M, ms[c]? = some M → ∃ D₁, M.nIdx ≤ D₁ ∧ 3 * D₁ < 2 ^ 32 :=

@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.Arm
 import ConLecheX86.M4b.Proof.Rerun
 import ConLecheX86.M4b.Proof.Install
@@ -10,122 +11,9 @@ variable {σ : Type} [ConLecheX86.Model.Ind.IndCtx σ]
 
 /-! ## The route (`checkIndDelta`) from its five steps -/
 
-theorem bumpLGenN_run (n : Nat) (s : σ) :
-    (bumpLGenN n : AM σ Unit) s = .ok ((), Nat.repeat IndCtx.bumpGen n s) := rfl
-
-/-- **The route's answer from the five callee answers.**  `checkIndDelta fe block nP` is, in order:
-`indParamsOk nP block` (the declared parameter count), `readBlock nP block` (the recogniser),
-`checkBlockDelta .verified fe block p` (the block's check, answering the install delta `(cs, Q)`),
-`blockRecs p p.recs` (the recursors, read off the shape a SECOND time — `checkBlockDelta` already ran
-`blockConstants p₀`, which contains them), and `recsRead (fe.pushAll cs) recs` (the ι reading rule at the
-view after the install, the tables `Q` NOT pushed).  Every step threads the state. -/
-theorem checkIndDelta_of_steps (fe : EnvV) (block : List CInfoH) (nP : Nat)
-    {c0 c1 c2 c3 c4 c5 : σ} {p : BlockShape} {cs : List CInfoH} {Q : List ProjTableH}
-    {recs : List CInfoH}
-    (h1 : indParamsOk nP block c0 = .ok (true, c1))
-    (h2 : readBlock nP block c1 = .ok (.ok p, c2))
-    (h3 : checkBlockDelta .verified fe block p c2 = .ok ((cs, Q), c3))
-    (h4 : blockRecs p p.recs c3 = .ok (recs, c4))
-    (h5 : recsRead (fe.pushAll cs) recs (Nat.repeat IndCtx.bumpGen cs.length c4)
-      = .ok (true, c5)) :
-    checkIndDelta fe block nP c0
-      = .ok ((cs, Q),
-        Nat.repeat IndCtx.bumpGen (if (fe.pushAll cs).ovl.isEmpty then 0 else 1) c5) := by
-  unfold checkIndDelta
-  simp only [bind, StateT.bind, Except.bind, pure, StateT.pure, bumpLGenN_run,
-    h1, h2, h3, h4, h5, Bool.not_true, Bool.false_eq_true, ite_false, ite_true]
-  rfl
-
 /-! ## The arm (`indArmH`) from the route and the install fold -/
 
-/-- **The arm's answer from the route's answer and the install fold's answer.**  `indArmH C K b nP` runs
-`checkIndDelta` at the tier's context `indCtx C K` on `σ.core`, at the view `EnvV.ofT σ.env σ.wk` (an empty
-overlay), then folds M4a's `installH` over the returned constants in install order (oldest first) on the
-state whose core is the route's final core, and finally appends the returned projection tables to the
-table's `tables`. -/
-theorem indArmH_of_parts {C : CoreI} {K : ColdI C} {b : List CInfoH} {nP : Nat}
-    {σ σ₂ : DS C} {c' : C.CS} {cs : List CInfoH} {Q : List ProjTableH}
-    (hd : @checkIndDelta C.CS (indCtx C K) (EnvV.ofT σ.env σ.wk) b nP σ.core = .ok ((cs, Q), c'))
-    (hinst : cs.foldlM (m := Except Exit) (fun (s : DS C) c =>
-        match installH C c s with
-        | .ok ((), s') => Except.ok s'
-        | .error e => Except.error e) ({ σ with core := c' } : DS C) = .ok σ₂) :
-    indArmH C K b nP σ
-      = .ok ((), { σ₂ with env := { σ₂.env with tables := σ₂.env.tables ++ Q.toArray } }) := by
-  unfold indArmH
-  rw [hd]
-  simp only []
-  split
-  · rename_i e hfold
-    cases hinst.symm.trans hfold
-  · rename_i s hfold
-    have hs : σ₂ = s := by injection hinst.symm.trans hfold
-    subst hs
-    rfl
-
-/-- **The arm's answer from the six steps** (`checkIndDelta_of_steps` and `indArmH_of_parts` composed), at the
-tier's context `indCtx C K` and the view `EnvV.ofT σ.env σ.wk`. -/
-theorem indArmH_of_steps {C : CoreI} {K : ColdI C} {b : List CInfoH} {nP : Nat}
-    {σ σ₂ : DS C} {c1 c2 c3 c4 c5 : C.CS} {p : BlockShape} {cs : List CInfoH}
-    {Q : List ProjTableH} {recs : List CInfoH}
-    (h1 : @indParamsOk C.CS (indCtx C K) nP b σ.core = .ok (true, c1))
-    (h2 : @readBlock C.CS (indCtx C K) nP b c1 = .ok (.ok p, c2))
-    (h3 : @checkBlockDelta C.CS (indCtx C K) .verified (EnvV.ofT σ.env σ.wk) b p c2
-      = .ok ((cs, Q), c3))
-    (h4 : @blockRecs C.CS (indCtx C K) p p.recs c3 = .ok (recs, c4))
-    (h5 : @recsRead C.CS (indCtx C K) ((EnvV.ofT σ.env σ.wk).pushAll cs) recs
-      (Nat.repeat (@IndCtx.bumpGen C.CS (indCtx C K)) cs.length c4) = .ok (true, c5))
-    {c5' : C.CS}
-    (hpop : c5' = Nat.repeat (@IndCtx.bumpGen C.CS (indCtx C K))
-      (if ((EnvV.ofT σ.env σ.wk).pushAll cs).ovl.isEmpty then 0 else 1) c5)
-    (hinst : cs.foldlM (m := Except Exit) (fun (s : DS C) c =>
-        match installH C c s with
-        | .ok ((), s') => Except.ok s'
-        | .error e => Except.error e) ({ σ with core := c5' } : DS C) = .ok σ₂) :
-    indArmH C K b nP σ
-      = .ok ((), { σ₂ with env := { σ₂.env with tables := σ₂.env.tables ++ Q.toArray } }) := by
-  refine indArmH_of_parts ?_ hinst
-  rw [hpop]
-  exact @checkIndDelta_of_steps C.CS (indCtx C K) (EnvV.ofT σ.env σ.wk) b nP σ.core c1 c2 c3 c4 c5
-    p cs Q recs h1 h2 h3 h4 h5
-
 /-! ## The three give-up directions -/
-
-/-- **The parameter count fails**: `checkIndDelta` rejects (`fail (.invalid …)`, and
-`CheckError.exit (.invalid _) = .reject`). -/
-theorem checkIndDelta_of_params_false (fe : EnvV) (block : List CInfoH) (nP : Nat)
-    {c0 c1 : σ} (h1 : indParamsOk nP block c0 = .ok (false, c1)) :
-    checkIndDelta fe block nP c0 = .error Exit.reject := by
-  unfold checkIndDelta
-  simp only [bind, StateT.bind, Except.bind, h1, Bool.not_false, ite_true]
-  rfl
-
-/-- **The recogniser gives up**: `readBlock`'s `.error e` is re-raised as `fail e`, so the route exits with
-`e.exit` (reject, decline or exhausted, by `CheckError.exit`). -/
-theorem checkIndDelta_of_readBlock_error (fe : EnvV) (block : List CInfoH) (nP : Nat)
-    {c0 c1 c2 : σ} {e : CheckError}
-    (h1 : indParamsOk nP block c0 = .ok (true, c1))
-    (h2 : readBlock nP block c1 = .ok (.error e, c2)) :
-    checkIndDelta fe block nP c0 = .error e.exit := by
-  unfold checkIndDelta
-  simp only [bind, StateT.bind, Except.bind, h1, h2, Bool.not_true, Bool.false_eq_true, ite_false]
-  rfl
-
-/-- **The ι reading rule fails**: `recsRead (fe.pushAll cs) recs` answers `false`, so the route rejects. -/
-theorem checkIndDelta_of_recsRead_false (fe : EnvV) (block : List CInfoH) (nP : Nat)
-    {c0 c1 c2 c3 c4 c5 : σ} {p : BlockShape} {cs : List CInfoH} {Q : List ProjTableH}
-    {recs : List CInfoH}
-    (h1 : indParamsOk nP block c0 = .ok (true, c1))
-    (h2 : readBlock nP block c1 = .ok (.ok p, c2))
-    (h3 : checkBlockDelta .verified fe block p c2 = .ok ((cs, Q), c3))
-    (h4 : blockRecs p p.recs c3 = .ok (recs, c4))
-    (h5 : recsRead (fe.pushAll cs) recs (Nat.repeat IndCtx.bumpGen cs.length c4)
-      = .ok (false, c5)) :
-    checkIndDelta fe block nP c0 = .error Exit.reject := by
-  unfold checkIndDelta
-  simp only [bind, StateT.bind, Except.bind, bumpLGenN_run,
-    h1, h2, h3, h4, h5, Bool.not_true, Bool.false_eq_true, ite_false]
-  rfl
 
 section Rerun
 
@@ -299,85 +187,11 @@ theorem blockFormers_state
   simp only [blockFormers] at hrun
   exact blockFormers_go_st SL _ 0 hrun
 
-/-- **The constructors** are all `.ctorInfo` (a pure list). -/
-theorem blockCtors_ctorInfo {p : BlockShape} :
-    ∀ c ∈ blockCtors p, ∃ cv nP n nm, c = CInfoH.ctorInfo cv nP n nm := by
-  intro c hc
-  simp only [blockCtors, List.mem_flatMap, List.mem_map] at hc
-  obtain ⟨g, -, cc, -, rfl⟩ := hc
-  exact ⟨cc.1, p.nP, cc.2, g.1, rfl⟩
-
 /-! ### The fold of `blockConstants`, opened -/
-
-/-- **`blockConstants` opened**: the recursors come from a run of `blockRecs p p.recs` at the START state
-(`blockIsRec` and `blockFormers` only read), the formers are `.indInfo`, and the answer is the three lists
-appended. -/
-theorem blockConstants_split
-    (SL : StLaws σ)
-    {p : BlockShape} {cs : List CInfoH} {s s' : σ}
-    (hrun : (blockConstants p : AM σ (List CInfoH)) s = .ok (cs, s')) :
-    ∃ fs recs, (blockRecs p p.recs : AM σ (List CInfoH)) s = .ok (recs, s') ∧
-      cs = fs ++ blockCtors p ++ recs ∧ ∀ c ∈ fs, ∃ cv caps, c = CInfoH.indInfo cv caps := by
-  haveI : IndLaw σ := trivLaw SL.set_get SL.store_bump
-  simp only [blockConstants] at hrun
-  obtain ⟨isRec, s1, k1, z1⟩ := bok hrun
-  obtain rfl := blockIsRec_state k1
-  obtain ⟨fs, s2, k2, z2⟩ := bok z1
-  obtain ⟨hs2, hfs⟩ := blockFormers_state SL k2
-  subst hs2
-  obtain ⟨recs, s3, k3, z3⟩ := bok z2
-  obtain ⟨rfl, rfl⟩ := pok z3
-  exact ⟨fs, recs, k3, rfl, hfs⟩
 
 /-! ### The reading rule skips the non-recursors -/
 
-/-- **A constant that is not a recursor reads at once**: `recReads` answers `true` in the start state. -/
-private theorem recsRead_cons_nonrec {fe : EnvV} {ci : CInfoH} (rest : List CInfoH) (s : σ)
-    (h : ∀ cv mI rP k rules, ci ≠ CInfoH.recInfo cv mI rP k rules) :
-    (recsRead fe (ci :: rest) : AM σ Bool) s = (recsRead fe rest : AM σ Bool) s := by
-  cases ci with
-  | recInfo cv mI rP k rules => exact absurd rfl (h cv mI rP k rules)
-  | _ =>
-    simp only [recsRead, recReads, bind, StateT.bind, pure, StateT.pure, Except.bind, Except.pure, ite_true]
-
-/-- **The reading rule over a list whose head part holds no recursor** is the rule over its tail. -/
-theorem recsRead_app_nonrec {fe : EnvV} : ∀ (l r : List CInfoH) (s : σ),
-    (∀ c ∈ l, ∀ cv mI rP k rules, c ≠ CInfoH.recInfo cv mI rP k rules) →
-    (recsRead fe (l ++ r) : AM σ Bool) s = (recsRead fe r : AM σ Bool) s
-  | [], r, s, _ => by simp
-  | c :: l, r, s, h => by
-    rw [List.cons_append,
-      recsRead_cons_nonrec (fe := fe) (l ++ r) s (h c (List.mem_cons_self ..)),
-      recsRead_app_nonrec l r s (fun x hx => h x (List.mem_cons_of_mem _ hx))]
-
 /-! ### The two steps of the route -/
-
-/-- **THE ROUTE'S FOURTH AND FIFTH STEPS FROM THE MACHINE'S FOURTH AND FIFTH CALLS.**  `ib_install` answers
-`blockConstants p` and `ib_block_reads` answers `recsRead fe cs`; the route asks for a second run of
-`blockRecs p p.recs` and for `recsRead fe recs`.  Both follow: the second run answers the same recursors and
-leaves the state as it was, and the reading rule over
-`cs` is the reading rule over `recs`, because the formers and the constructors are not recursors.  `hwf` is
-the well-formed store at the fourth call, which the tier's invariant (`KOK.wf`) gives. -/
-theorem blockRecs_recsRead_of_constants (L : StLaws σ)
-    (fe : EnvV) {p : BlockShape}
-    {cs : List CInfoH} {s s' s'' : σ} {b : Bool}
-    (h4 : (blockConstants p : AM σ (List CInfoH)) s = .ok (cs, s'))
-    (hwf : (IndCtx.store s).WF)
-    (h5 : (recsRead fe cs : AM σ Bool) s' = .ok (b, s'')) :
-    ∃ recs, (blockRecs p p.recs : AM σ (List CInfoH)) s' = .ok (recs, s') ∧
-      (recsRead fe recs : AM σ Bool) s' = .ok (b, s'') := by
-  obtain ⟨fs, recs, hfirst, rfl, hfs⟩ := blockConstants_split L h4
-  obtain ⟨hwf', -⟩ := blockRecs_grows L.set_get p p.recs hfirst hwf
-  refine ⟨recs, blockRecs_rerun_eq L.set_get L.get_set L.set_set L.store_bump L.bump_setStore p hfirst hwf
-    (Store.Ext.refl _) hwf', ?_⟩
-  rw [← recsRead_app_nonrec (fe := fe) (fs ++ blockCtors p) recs s' ?_]
-  · exact h5
-  · intro c hc cv mI rP k rules
-    rcases List.mem_append.1 hc with hc | hc
-    · obtain ⟨cv', caps, rfl⟩ := hfs c hc
-      exact fun hx => nomatch hx
-    · obtain ⟨cv', nP', n', nm', rfl⟩ := blockCtors_ctorInfo c hc
-      exact fun hx => nomatch hx
 
 end Rerun
 

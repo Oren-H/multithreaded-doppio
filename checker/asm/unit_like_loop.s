@@ -10,6 +10,14 @@ unit_like_loop:
     subq $8, %rsp
     movl %edi, %ebx
     movq %rsi, %rbp
+    movq %rbx, 0(%rsp)
+    movq %rbx, %rdi
+    movq %rbx, %rsi
+    cmpl $0, 68(%r14)
+    je cl_exhausted
+    callq pm_get
+    testl %eax, %eax
+    jne unit_like_loop__kept
 unit_like_loop__loop:
     subq $1, 64(%r14)
     jb cl_exhausted
@@ -22,7 +30,8 @@ unit_like_loop__loop:
     movl 8(%r15,%rax,4), %ebx
     movl 4(%r15,%rax,4), %esi
     movq %rbp, %rdi
-    callq st_mk_fvar
+    xorl %edx, %edx
+    callq ctx_open
     movl %ebx, %edi
     movl %eax, %esi
     xorl %edx, %edx
@@ -34,6 +43,16 @@ unit_like_loop__struct:
     movl %eax, %edi
     movq %rbp, %rsi
     callq unit_like_struct
+    movl %eax, %ebx
+    movq 0(%rsp), %rdi
+    movq %rdi, %rsi
+    movl %eax, %edx
+    callq pm_put
+    movl %ebx, %eax
+    jmp unit_like_loop__out
+unit_like_loop__kept:
+    subl $1, %eax
+unit_like_loop__out:
     addq $8, %rsp
     popq %rbp
     popq %rbx
@@ -79,6 +98,7 @@ unit_like_struct:
     cmpb $5, 0(%rax)
     jne unit_like_struct__false
     movl 16(%rax), %ecx
+    movl %edi, %r11d
     movl 12(%rax), %edi
     leaq (%rdx,%rdi,8), %rdi
     movl (%rdi), %r8d
@@ -144,7 +164,8 @@ unit_like_struct__fields:
 unit_like_struct__open:
     movq %rbp, %rdi
     movl %r13d, %esi
-    callq st_mk_fvar
+    xorl %edx, %edx
+    callq ctx_open
     movl 8(%r15,%rbx,4), %edi
     movl %eax, %esi
     xorl %edx, %edx

@@ -128,7 +128,7 @@ theorem tail_shape {T : MachineState → Prop} {t s : MachineData} {x : EX} {R P
       rfl, hL⟩
     · show x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; exact hroom
     · show x.lo.toNat + 48 ≤ x.lim.toNat; simp only [cSlack] at hsl; omega
-  · refine ⟨⟨RdOK.of_wr hacc.1.arena, (RdOK.of_wr hacc.1.state).sub 56 8 (by omega), ?_, ?_⟩, hLa⟩
+  · refine ⟨⟨hacc.1.arena, (RdOK.of_wr hacc.1.state).sub 56 8 (by omega), ?_, ?_⟩, hLa⟩
     · show RdOK _ (4 * x.hs.length); rw [hrep.len]; exact hacc.2.2
     · show StackArea x.lo s.regs.rsp.toBitVec; rw [hsp]; exact harea
   · show StackAt 0 s.regs.rsp.toBitVec

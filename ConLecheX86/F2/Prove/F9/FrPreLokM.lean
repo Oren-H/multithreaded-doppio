@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F9.FrPreLCellsM
-import ConLecheX86.Prove.F9.FrPreLokM
+import ConLecheX86.Prove.F1.PgViewC
 import ConLecheX86.F2.Prove.F1.PgView
 
 open Kraken.X64

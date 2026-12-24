@@ -78,9 +78,4 @@ abbrev kindXC [XHost] (I : ConLecheX86.Prove.F9.Decl.Iface) (tg : Option Nat) :=
 abbrev armXC [XHost] (A : ConLecheX86.Prove.F9.Arms.ArmsI) (tag : Nat) :=
   withTbl (ConLecheX86.Prove.F9.Arms.armC A tag)
 
-/-- `armXC A tag` IS `kindXC A.toIface (some tag)`, as `armC A tag` is `kindC A.toIface (some tag)`: the arms and
-`decl_kind` meet one wrapper, and the jump from `decl_kind` to an arm needs no rewrite. -/
-theorem armXC_eq [XHost] (A : ConLecheX86.Prove.F9.Arms.ArmsI) (tag : Nat) :
-    armXC A tag = kindXC A.toIface (some tag) := rfl
-
 end ConLecheX86.Prove.F9.ArmX

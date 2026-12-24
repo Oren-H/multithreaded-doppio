@@ -29,8 +29,6 @@ namespace WhnfCoreH
   | .proj .. | .letE .. => true
   | _ => false
 
-/-- con-leche `whnfCoreStoresDone key e v`: an application answered by itself is not stored
-(handles are compared: equal handles are equal terms, L-HC). -/
 @[inline] def storesDone (key : Bool) (v : NodeE) (e r : Handle) : Bool :=
   match v with
   | .app .. => key && !(r == e)

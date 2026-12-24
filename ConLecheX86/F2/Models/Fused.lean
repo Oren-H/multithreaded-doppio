@@ -1,6 +1,5 @@
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M3c.Defeq
 
 @[expose] public section
@@ -74,9 +73,9 @@ def whnfLoopFH (k : KnotH) (fe : EnvV) (depth : Nat) : Nat → H → RM H
       | some e₂ => whnfLoopFH k fe depth n e₂
       | none => pure e₁
 
-/-- The body of `whnf`: the loop with the fused unfolding at CoreC's fuel. -/
+/-- The body of `whnf`: the loop with the fused unfolding at half of CoreC's fuel (`ownRounds`). -/
 def whnfBodyFH (fe : EnvV) (_eager : Bool) (k : KnotH) : Nat → H → RM H :=
-  fun depth e => whnfLoopFH k fe depth whnfLoopFuel e
+  fun depth e => whnfLoopFH k fe depth ConLecheX86.Link.RoundBudget.ownRounds e
 
 section Bodies
 

@@ -100,6 +100,53 @@ macro_rules
   | `(tactic| xdropF $h) => `(tactic|
       ((repeat (first | (with_reducible exact $h:ident) | replace $h:ident := ConLecheX86.Prove.F7.any_absorb $h:ident)); done))
 
+theorem fill_record {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {u : MachineData}
+    {P G F : SepProp} {C B : BitVec 64} {cw hdr lw : List (BitVec 64)}
+    (hC : u.regs.rbp.toBitVec = C) (hB : u.regs.rbx.toBitVec = B)
+    (h : P ⊢ (C ↦₆₄* cw) ∗ G) (hG : G ⊢ (B ↦₆₄ᵣ* hdr) ∗ (hdr.getD 4 0#64 ↦₆₄ᵣ* lw) ∗ F)
+    (hG' : (B ↦₆₄ᵣ* hdr) ∗ (hdr.getD 4 0#64 ↦₆₄ᵣ* lw) ∗ F ⊢ G)
+    (hcw : cw.length = 16) (hhdr : hdr.length = 9) (hlw : 1 ≤ lw.length)
+    (hw : WrOK C 128) (hr : RdOK B 72) (hrl : RdOK (hdr.getD 4 0#64) 4)
+    (k : ∀ (af : Bool) (c1 c2 c3 c4 : List (BitVec 64)),
+      c1 = cw.set 8 (BitVec.setWidth 64 (BitVec.setWidth 32 u.regs.rdx.toBitVec >>> 1 &&& 1#32)) →
+      c2 = c1.set 0 (putW (c1.getD 0 0#64) 0 .W32 (BitVec.setWidth 32 u.regs.r12.toBitVec)) →
+      c3 = (((c1.set 0 (putW (c2.getD 0 0#64) 4 .W32 (BitVec.setWidth 32 (hdr.getD 1 0#64 >>> 32)))).set 2
+        (hdr.getD 4 0#64)).set 3 (BitVec.setWidth 64 (BitVec.setWidth 32 (lw.getD 0 0#64 >>> 0)))) →
+      c4 = c3.set 7 (putW (c3.getD 7 0#64) 0 .W32 (BitVec.setWidth 32 (hdr.getD 2 0#64 >>> 32))) →
+      wpS rest Q E { u with
+          regs := { u.regs with
+            rax := .ofBitVec 0#64
+            rdx := .ofBitVec (BitVec.setWidth 64 (BitVec.setWidth 32 u.regs.rdx.toBitVec >>> 1 &&& 1#32)) }
+          status := Flags.logic (0#32) af }
+        (Satisfies ((C ↦₆₄* ((((((c4.set 9 0#64).set 10 0#64).set 11 0#64).set 12 0#64).set 13 0#64).set 14 0#64).set 15
+          0#64) ∗ G))) :
+    wpS (⸨prog|
+      shrl %edx
+      andl $1, %edx
+      movq %rdx, 64(%rbp)
+      movl %r12d, 0(%rbp)
+      movl 12(%rbx), %eax
+      movl %eax, 4(%rbp)
+      movq 32(%rbx), %rax
+      movq %rax, 16(%rbp)
+      movl 0(%rax), %eax
+      movq %rax, 24(%rbp)
+      movl 20(%rbx), %eax
+      movl %eax, 56(%rbp)
+      xorl %eax, %eax
+      movq %rax, 72(%rbp)
+      movq %rax, 80(%rbp)
+      movq %rax, 88(%rbp)
+      movq %rax, 96(%rbp)
+      movq %rax, 104(%rbp)
+      movq %rax, 112(%rbp)
+      movq %rax, 120(%rbp)⸩ ++ rest) Q E u (Satisfies P) := by
+  subst hC hB
+  refine wpS_conseq (fun _ hm => Satisfies.mono (sepConj_mono_right hG) (Satisfies.mono h hm)) ?_
+  simp only [List.cons_append, List.nil_append]
+  xstep 20
+  exact wpS_conseq (fun _ hm => Satisfies.mono (sepConj_mono_right hG') hm) (k _ _ _ _ _ rfl rfl rfl rfl)
+
 section Regions
 
 variable (T : TierI)
@@ -185,7 +232,7 @@ theorem r_listed {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
     refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_))
     · rw [F7.callEntry_r14]; exact h14
     · rw [F7.callEntry_r15]; exact h15
-    · xabs hm'
+    · xdropF hm'
   case hret =>
     intro s1 v1 σ1 x1 φ1 rt1 hmod1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1
     dsimp only at hmod1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1
@@ -292,7 +339,7 @@ theorem r_listed {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
           refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_))
           · rw [F7.callEntry_r14]; exact h14
           · rw [F7.callEntry_r15]; exact h15
-          · xdropW hm'
+          · xdropF hm'
         case hret =>
           intro s2 lvls σ2 x2 φ2 hmod2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
           dsimp only at hmod2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
@@ -319,7 +366,7 @@ theorem r_listed {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
             refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg' ?_ ?_ hkept ?_))
             · rw [F7.callEntry_r14]; exact h14
             · rw [F7.callEntry_r15]; exact h15
-            · xdropW hm'
+            · xdropF hm'
           case hret =>
             intro s3 v3 σ3 x3 φ3 hmod3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
             dsimp only at hmod3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
@@ -334,6 +381,10 @@ theorem r_listed {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
               | (rw [BitVec.add_zero] at h; exact h)
               | (rw [show hdr.getD 4 0#64 + 0#64 = hdr.getD 4 0#64 from by bv_omega] at h; exact h)
             rw [ro_eq1 hLin]
+            refine fill_record (C := s.regs.rbp.toBitVec) (B := s.regs.rbx.toBitVec) (hdr := hdr) (lw := lw) rfl rfl (by xent)
+              (by xent) (by xent) (by simp only [List.length_set]; exact hcwl) hhdrl (by rw [hLlen]; omega) hwr128 hrdhdr hrdL4 ?_
+            intro af c1 c2 c3 c4 e1 e2 e3 e4
+            subst e1 e2 e3 e4
             xrunH hk
             rw [record_cut5 s.regs.rbp.toBitVec _ 0#64 0#64 0#64 0#64 0#64 0#64 0#64]
             refine wpS_freeze (by trace_state; xent)

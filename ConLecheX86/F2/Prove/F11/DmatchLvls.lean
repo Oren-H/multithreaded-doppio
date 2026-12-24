@@ -22,7 +22,6 @@ section Tier
 
 variable (T : TierI)
 
-/-- **An intern that finds its node** leaves the state as it was (H2: the tier's intern is `Store.intern2`). -/
 theorem intern_hit {s : RState} {v : Node} {h : Handle} (hwf : s.store.WF) (hn : s.store.node? h = some v) :
     @internF2 RState T.I v s = .ok (h, s) := by
   have hi : s.store.intern2 v = some (h, s.store) := ConLecheX86.Prove.Store.intern2_hit hwf hn

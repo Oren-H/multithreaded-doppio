@@ -5,6 +5,7 @@ public import ConLecheX86.M3k.Memo
 public import ConLecheX86.M3k.Grow
 public import ConLecheX86.M3a.LevelInstLink
 public import ConLecheX86.Level.Exact
+public import ConLecheX86.Level.FormEq
 
 public section
 
@@ -110,7 +111,7 @@ theorem KOK.putInst {s : RState} (h : KOK P env fe s) {k : Handle} {vs : List Ha
   refine { h with inst := ?_ }
   intro k' vs' d' r' hget
   rcases Memo.get?_put hget with ⟨hkey, rfl⟩ | hget
-  · cases hkey; exact ⟨e, es, hk, hvs, hr⟩
+  · cases hkey; exact keptInst (G := s.store.ctx) h.wf hk hvs hr
   · exact h.inst k' vs' d' r' hget
 
 /-- A hit of the `inst` memo at a decoded key answers `Expr.instantiateList` of the decodes. -/
@@ -118,7 +119,8 @@ theorem KOK.inst_hit {s : RState} (h : KOK P env fe s) {k : Handle} {vs : List H
     {r : Handle} {e : Expr} {es : List Expr} (hget : s.inst.get? (k, vs, d) = some r)
     (hk : s.store.decodeE k = some e) (hvs : s.store.decodeList vs = some es) :
     s.store.decodeE r = some (Expr.instantiateList e es d) := by
-  obtain ⟨e', es', hk', hvs', hr⟩ := h.inst k vs d r hget
+  obtain ⟨e', es', hk', hvs', hr⟩ : ∃ e es, s.store.decodeE k = some e ∧ s.store.decodeList vs = some es ∧
+      s.store.decodeE r = some (Expr.instantiateList e es d) := h.inst k vs d r hget s.store.ctx
   rw [hk] at hk'; cases hk'
   rw [hvs] at hvs'; cases hvs'
   exact hr
@@ -696,12 +698,12 @@ theorem decodeL_cases9 {st : Store} {h : Handle} {l : Level} (hd : st.decodeL h 
         ⟨a, b, la, n, ln, rfl, hv, ha, hv', hb, hn⟩)))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨n, ln, rfl, hv, hn⟩)))
 
-/-- Name handles compare as their decodes (names are interned, L-HC). -/
+/-- Name handles compare as their decodes. -/
 theorem nameH_beq {st : Store} (hwf : st.WF) {a x : Handle} {na nx : Name}
     (ha : st.decodeN a = some na) (hx : st.decodeN x = some nx) : (a == x) = decide (na = nx) := by
   rw [← beq_decodeN hwf ha hx, Bool.eq_iff_iff, beq_iff_eq, decide_eq_true_eq]
 
-/-- Level handles compare as their decodes (L-HC). -/
+/-- Level handles compare as their decodes. -/
 theorem levelH_beq {st : Store} (hwf : st.WF) {a x : Handle} {la lx : Level}
     (ha : st.decodeL a = some la) (hx : st.decodeL x = some lx) : (a == x) = decide (la = lx) := by
   rw [← beq_decodeL hwf ha hx, Bool.eq_iff_iff, beq_iff_eq, decide_eq_true_eq]
@@ -974,7 +976,7 @@ private theorem leq_or_arm {fuel : Nat} (ih : LeqPost P env fe fuel) {s s' : RSt
       obtain ⟨hk₂, hg₂, ho⟩ := ih hk₁ (decodeL_ext hg₁.ext hl) (decodeL_ext hg₁.ext hy) h₂
       exact ⟨hk₂, hg₁.trans hg₂, by simp [← ho₁, ho]⟩
 
-/-- `rest`'s two `imax`s: equal children (by handle, L-HC) and `diff ≥ 0` answer at once. -/
+/-- `rest`'s two `imax`s: equal children and `diff ≥ 0` answer at once. -/
 private theorem leq_imax_arm {fuel : Nat} (ih : LeqPost P env fe fuel) {s s' : RState}
     {l r a b x y : Handle} {la lb lx ly : Level} {diff : Int} {o : Option Bool}
     (hk : KOK P env fe s) (hl : s.store.decodeL l = some (.imax la lb))
@@ -1253,8 +1255,13 @@ theorem leqSplitLH_spec : ∀ {fuel : Nat} {s s' : RState} {l r : Handle} {ll lr
             obtain ⟨hk₉, hg₉, b, rfl, hb⟩ := ih hk₈ (decodeL_ext hg₈.ext hls) hrs hrun
             exact ⟨hk₉, ((hg₁.trans hg₁₇).trans hg₈).trans hg₉, b, rfl, hb⟩
 
-/-- **`leqLH` is con-leche's `Level.leq` on the decodes** (both sides simplified on handles, then `leqSplitLH`), and
-it answers: it keeps the invariant and grows the store. -/
+/-- `formAtLH` at two handles that decode. -/
+theorem formAtLH_eq {st : Store} {u v : Handle} {l r : Level} (hu : st.decodeL u = some l) (hv : st.decodeL v = some r) :
+    formAtLH st u v = Level.form l r := by
+  unfold formAtLH; rw [hu, hv]
+
+/-- **`leqLH` is con-leche's `Level.leq` on the decodes** (both sides simplified on handles, then their normal form, and
+where there is none `leqSplitLH`), and it answers: it keeps the invariant and grows the store. -/
 theorem leqLH_spec {s s' : RState} {u v : Handle} {lu lv : Level} {o : Option Bool}
     (h : KOK P env fe s) (hu : s.store.decodeL u = some lu) (hv : s.store.decodeL v = some lv)
     (hr : leqLH u v s = .ok (o, s')) :
@@ -1265,6 +1272,13 @@ theorem leqLH_spec {s s' : RState} {u v : Handle} {lu lv : Level} {o : Option Bo
   obtain ⟨hk₁, hg₁, hd₁⟩ := simplifyLH_spec h hu h₁
   obtain ⟨v', s₂, h₂, hr⟩ := lv_bind_ok hr
   obtain ⟨hk₂, hg₂, hd₂⟩ := simplifyLH_spec hk₁ (decodeL_ext hg₁.ext hv) h₂
+  simp only [get, getThe, MonadStateOf.get] at hr
+  rw [lv_get_bind, formAtLH_eq (decodeL_ext hg₂.ext hd₁) hd₂] at hr
+  by_cases hc : Level.form (Level.simplify lu) (Level.simplify lv) ≠ 0
+  · rw [ite_eq_left hc] at hr
+    obtain ⟨rfl, rfl⟩ := lv_pure_ok hr
+    exact ⟨hk₂, hg₁.trans hg₂, by rw [Level.form_leq hc]⟩
+  rw [ite_eq_right hc] at hr
   obtain ⟨hk₃, hg₃, b, rfl, hb⟩ := leqSplitLH_spec hk₂ (decodeL_ext hg₂.ext hd₁) hd₂ hr
   exact ⟨hk₃, (hg₁.trans hg₂).trans hg₃, by rw [Level.searchLe_eq (l := lu) (r := lv) hb]⟩
 
@@ -1273,15 +1287,14 @@ theorem leqLH_spec {s s' : RState} {u v : Handle} {lu lv : Level} {o : Option Bo
 /-- The end of a comparison: the verdict is put into the memo and answered. -/
 private theorem putEqv_end {s s' : RState} {u v : Handle} {lu lv : Level} {b : Bool} {r : Option Bool}
     (hk : KOK P env fe s) (hu : s.store.decodeL u = some lu) (hv : s.store.decodeL v = some lv)
-    (hb : Level.searchEq lu lv = some b)
+    (hb : Level.isEquiv lu lv = b)
     (ht : (do modify fun s => s.putEqv (u, v) b; pure (some b) : RM (Option Bool)) s = .ok (r, s')) :
     KOK P env fe s' ∧ s'.store = s.store ∧ r = some (Level.isEquiv lu lv) := by
   simp only [bind] at ht
   obtain ⟨_, s₁, hm, hp⟩ := lv_bind_ok ht
   obtain rfl := lv_modify_ok hm
   obtain ⟨rfl, rfl⟩ := lv_pure_ok hp
-  have hq := Level.searchEq_eq hb
-  exact ⟨hk.putEqv hu hv hq, rfl, by rw [hq]⟩
+  exact ⟨hk.putEqv hu hv hb, rfl, by rw [hb]⟩
 
 /-- **The level comparison through the memo** (the form M4a's `CoreSpec.isEquivL` asks): it keeps
 the invariant, grows the store (the simplified levels and the levels the search builds are interned),
@@ -1325,12 +1338,21 @@ theorem isEquivLH_spec {s s' : RState} {u v : Handle} {lu lv : Level} {r : Optio
         have hs' : Level.simplify lu = Level.simplify lv := by
           rw [← hsv] at hs; exact eq_of_beq hs
         obtain ⟨hk₃, hst, hrr⟩ := putEqv_end hk₂ (decodeL_ext hg₁₂.ext hu) (decodeL_ext hg₁₂.ext hv)
-          (by simp [Level.searchEq, hne, hs']) ht
+          (Level.searchEq_eq (by simp [Level.searchEq, hne, hs'])) ht
         exact ⟨hk₃, by rw [hst]; exact hg₁₂, hrr⟩
       ·
         simp only [hs, Bool.false_eq_true, ↓reduceIte] at h₃
         have hs' : ¬ Level.simplify lu = Level.simplify lv := by
           intro he; apply hs; rw [← hsv, he]; exact beq_self_eq_true _
+        rw [lv_get_bind, formAtLH_eq hd₁' hd₂] at h₃
+        by_cases hc : Level.form (Level.simplify lu) (Level.simplify lv) ≠ 0
+        · rw [ite_eq_left hc] at h₃
+          obtain ⟨o, s₃, ho, ht⟩ := lv_bind_ok h₃
+          obtain ⟨rfl, rfl⟩ := lv_pure_ok ho
+          obtain ⟨hk₃, hst, hrr⟩ := putEqv_end hk₂ (decodeL_ext hg₁₂.ext hu) (decodeL_ext hg₁₂.ext hv)
+            (Level.form_isEquiv hc).symm ht
+          exact ⟨hk₃, by rw [hst]; exact hg₁₂, hrr⟩
+        rw [ite_eq_right hc] at h₃
         obtain ⟨o₁, s₃, h₄, h₅⟩ := lv_bind_ok h₃
         obtain ⟨hk₃, hg₃, b₁, rfl, hb₁⟩ := leqSplitLH_spec hk₂ hd₁' hd₂ h₄
         have hb₁ : Level.searchLe lu lv = some b₁ := hb₁
@@ -1341,7 +1363,7 @@ theorem isEquivLH_spec {s s' : RState} {u v : Handle} {lu lv : Level} {r : Optio
           obtain ⟨o, s₄, h₆, ht⟩ := lv_bind_ok h₅
           obtain ⟨rfl, rfl⟩ := lv_pure_ok h₆
           obtain ⟨hk₄, hst, hrr⟩ := putEqv_end hk₃ (decodeL_ext hg₁₃.ext hu) (decodeL_ext hg₁₃.ext hv)
-            (by simp [Level.searchEq, hne, hs', hb₁]) ht
+            (Level.searchEq_eq (by simp [Level.searchEq, hne, hs', hb₁])) ht
           exact ⟨hk₄, by rw [hst]; exact hg₁₃, hrr⟩
         | true =>
           simp only at h₅
@@ -1351,7 +1373,7 @@ theorem isEquivLH_spec {s s' : RState} {u v : Handle} {lu lv : Level} {r : Optio
           have hb₂ : Level.searchLe lv lu = some b₂ := hb₂
           have hg₁₄ := hg₁₃.trans hg₄
           obtain ⟨hk₅, hst, hrr⟩ := putEqv_end hk₄ (decodeL_ext hg₁₄.ext hu) (decodeL_ext hg₁₄.ext hv)
-            (by simp [Level.searchEq, hne, hs', hb₁, hb₂]) ht
+            (Level.searchEq_eq (by simp [Level.searchEq, hne, hs', hb₁, hb₂])) ht
           exact ⟨hk₅, by rw [hst]; exact hg₁₄, hrr⟩
 
 /-- `isEquivLH_spec` in the exact form of M4a's `CoreSpec.isEquivL` (the store grown). -/

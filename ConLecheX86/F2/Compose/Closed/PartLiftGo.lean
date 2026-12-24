@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version14
+import ConLecheX86.F2.Compose.Supply.ZeroWords
+import ConLecheX86Text.Version26
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Bridge.WalkWk
 import ConLecheX86.F2.Compose.Placed3.Part2
@@ -14,6 +15,12 @@ import ConLecheX86.F2.Prove.Store.MkLam
 import ConLecheX86.F2.Prove.Store.MkLet2
 import ConLecheX86.F2.Prove.Store.MkPi
 import ConLecheX86.F2.Prove.Store.MkProj2
+import ConLecheX86.F2.Compose.Supply.ZeroWordsText
+import ConLecheX86.F2.Prove.Walk.LiftCodeText
+import ConLecheX86.F2.Prove.Store.MkLamText
+import ConLecheX86.F2.Prove.Store.MkProj2Text
+import ConLecheX86.F2.Prove.Store.MkBVar2Text
+import ConLecheX86.F2.Prove.Store.MkApp2Text
 
 open Kraken.X64
 
@@ -25,11 +32,12 @@ namespace ConLecheX86.F2.Compose.Closed.PartLiftGo
 
 open ConLecheX86.Compose (HostOf)
 
-theorem walkCallees_c3 {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+theorem walkCallees_c3 {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
     (i0 : StoreTImg) (st0 : Store) {dm : Nat} (hdm : dm < 2 ^ 32) :
     ConLecheX86.F2.Prove.Walk.Callees
       (ConLecheX86.F2.Compose.Bridge.freshT
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) st0) dm := by
+  haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   obtain ⟨_, ha⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
   obtain ⟨_, hl⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
   obtain ⟨_, hp⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi

@@ -1,5 +1,4 @@
 import ConLecheX86.F2.Prove.Lvl.SubstMC
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Lvl.LeqByc
 import ConLecheX86.F2.Prove.Lvl.Pivot
 
@@ -305,7 +304,7 @@ theorem wpS_callP {V : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program
   have h15 := callEntry_r15' s 0
   have hrdi := callEntry_rdi s 0
   have hrsi := callEntry_rsi s 0
-  have hcs : cSlack = 1048576 := rfl
+  have hcs : cSlack = 331776 := rfl
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsplit := rsp_split8 (lo := y.lo) (r := s.regs.rsp.toBitVec) (by omega)
   let z : PArgs := ⟨⟨s.regs.r14.toBitVec, s.regs.r15.toBitVec, y.σ.store, y.img.us, y.lo, y.lim, u, l⟩, m⟩
@@ -338,7 +337,7 @@ theorem wpS_callP {V : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program
     exact ConLecheX86.Prove.Lvl.Zeroness.any_of (by xent) hm'
   · show RdOK _ _ ∧ RdOK _ 8 ∧ StackArea y.lo (callEntry s 0).noMem.regs.rsp.toBitVec
     rw [hsp]
-    exact ⟨RdOK.of_wr hacc.2.1, (RdOK.of_wr hacc.1).sub 56 8 (by omega), harea⟩
+    exact ⟨hacc.2.1, (RdOK.of_wr hacc.1).sub 56 8 (by omega), harea⟩
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
 
@@ -453,7 +452,7 @@ theorem out_runs {k : Nat} {V : Tables2} (hk : XInfixAt code k) {n : Nat} {x : L
     Runs (Kraken.Labels.label! "lvl_leq_split__out") s (Tg V n x R ra t m) := by
   obtain ⟨hrsp, hal, h14, h15, hdf, hkept, hlo, hlim, hsa, hrd, hwr⟩ := hfr
   obtain ⟨hpost, hacc⟩ := hst
-  have hcs : cSlack = 1048576 := rfl
+  have hcs : cSlack = 331776 := rfl
   have hr56 : s.regs.rsp.toBitVec.toNat + 56 < 2 ^ 64 := by
     have h1 := hlim
     rw [hrsp, BitVec.toNat_add, BitVec.toNat_ofNat] at h1
@@ -499,7 +498,7 @@ theorem r_entry {k : Nat} {V : Tables2} (hk : XInfixAt code k) (n : Nat) (x : LA
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨hok, hv, hl, hlo, -, ⟨hl1, hl2⟩, hfn⟩, ⟨hacc, hvacc, hsa⟩, hstk, hdi,
     hsi, hcx⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  have hcs : cSlack = 1048576 := rfl
+  have hcs : cSlack = 331776 := rfl
   have hrS : RdOK (s.regs.r14.toBitVec + 56#64) 8 := (RdOK.of_wr hacc.1).sub 56 8 (by omega)
   simp only [splitBelow, lvC, LCells, MachineData.noMem]
   rw [← h14, ← h15, ← hsp]
@@ -599,7 +598,7 @@ theorem r_top {k : Nat} {V : Tables2} (hk : XInfixAt code k) (cs : Callees V) (n
   have hls := hP.ls
   rw [← h14, ← h15] at hacc
   rw [← h14] at hva
-  have hcs : cSlack = 1048576 := rfl
+  have hcs : cSlack = 331776 := rfl
   have hsN : s.regs.rsp.toBitVec.toNat + 56 = t.regs.rsp.toBitVec.toNat := by
     have h1 := hsa.2.1
     have h2 := hlimt
@@ -772,7 +771,7 @@ theorem r_dob {k : Nat} {V : Tables2} (hk : XInfixAt code k) (cs : Callees V) (n
   have hls := hP.ls
   rw [← h14, ← h15] at hacc
   rw [← h14] at hva
-  have hcs : cSlack = 1048576 := rfl
+  have hcs : cSlack = 331776 := rfl
   have hsN : s.regs.rsp.toBitVec.toNat + 56 = t.regs.rsp.toBitVec.toNat := by
     have h1 := hsa.2.1
     have h2 := hlimt
@@ -787,7 +786,7 @@ theorem r_dob {k : Nat} {V : Tables2} (hk : XInfixAt code k) (cs : Callees V) (n
   obtain ⟨P, hpN, hpq, hqd⟩ := byc_param hvq hdq
   obtain ⟨hlenq, -, hfoq, -⟩ := lnodeI hok hvq
   replace hfoq : u64At img.us (s.regs.rax.toBitVec.toNat + 2) = pack p 0 := hfoq
-  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := RdOK.of_wr hacc.2.1
+  have hrB : RdOK s.regs.r15.toBitVec (4 * img.us.length) := hacc.2.1
   have hjq : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat + 2 < img.us.length := by
     rw [byc_zext hq32]; omega
   have hp32 : @LT.lt Nat instLTNat p (2 ^ 32) := by
@@ -1221,19 +1220,5 @@ theorem split_meets_file {k : Nat} {V : Tables2} (hk : XInfixAt (code ++ Pivot.c
     (hsucc : (ConLecheX86.F2.Prove.Store.mkLSuccVC V).Meets 0 (Kraken.Labels.label! "st_mk_lsucc")) :
     (splitC V).Meets 0 (Kraken.Labels.label! "lvl_leq_split") :=
   split_meets_code hk.append_left ⟨hcore, Pivot.pC_meets_code hk.append_right, hsimp, hsubst, hzero, hsucc⟩
-
-set_option maxRecDepth 16384 in
-/-- The blocks are the reader's reading of `lvl_leq_split.s`. -/
-theorem code_eq_text : code ++ Pivot.code = ConLecheX86.Text.Version14.fn.lvl_leq_split := by rfl
-
-/-- `split_meets_file` for the code read from the pinned text. -/
-theorem lvl_leq_split_meets_of {k : Nat} {V : Tables2} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_leq_split k)
-    (hcore : (leqCoreC V).Meets 0 (Kraken.Labels.label! "lvl_leq_core"))
-    (hsimp : (simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
-    (hsubst : (lvlSubstMC V).Meets 0 (Kraken.Labels.label! "lvl_subst_m"))
-    (hzero : (mkLZeroVC V).Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
-    (hsucc : (ConLecheX86.F2.Prove.Store.mkLSuccVC V).Meets 0 (Kraken.Labels.label! "st_mk_lsucc")) :
-    (splitC V).Meets 0 (Kraken.Labels.label! "lvl_leq_split") :=
-  split_meets_file (code_eq_text ▸ hk) hcore hsimp hsubst hzero hsucc
 
 end ConLecheX86.F2.Prove.Lvl.Split

@@ -106,8 +106,6 @@ pv_ctors__ret:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.pv_ctors := by rfl
-
 /-- The ghost values of a call: LREC (address, words), the state block `S`, ORD (base, words), INDBUF (base, words)
 with the TYPE blocks at word offset `o` (`n`) and the CTOR blocks at word offset `oc` (`c`), the arena (base `B`,
 words `AW`) and its store, and the declared parameter count `nPd`. -/
@@ -582,7 +580,9 @@ theorem r_type {k : Nat} (hk : XInfixAt code k) (x : Args) (hS : Static x) (_hac
   xenter hk
   obtain ⟨⟨hsp, hal, h14, h15, hdf, hkept, h13, hstk⟩, hin, hbx, hrbx, hbp, hrbp, hdone⟩ := hpre
   obtain ⟨hl12, hL2, hL3, hL4, hL5, hon, hoc, hib0, hib, hOW, hob, hpn, hnpd, hwf, harena, hty⟩ := hS
-  xrun hk
+  xstep 4
+  focus xrun hk
+  rotate_left 1
   ·
     have hne : (BitVec.ofNat 64 (x.n - i) == 0#64) = false := by assumption
     have hlt : i < x.n := by have := bne_zero_of (by omega) hne; omega
@@ -618,7 +618,9 @@ theorem r_ctor {k : Nat} (hk : XInfixAt code k) (x : Args) (hS : Static x) (hac 
   have hlr : X86WP.RdOK s.regs.r13.toBitVec (8 * x.LR.length) := by rw [h13]; exact hac.1
   have hj64 : j < 2 ^ 64 := by have := cnt_lt x i; omega
   rw [← h13]
-  xrun hk
+  xstep 3
+  focus xrun hk
+  rotate_left 1
   ·
     have hult : s.regs.r12.toBitVec.ult (x.IW.getD (x.o + 20 * i + 4) 0#64) = true := by assumption
     have hlt : j < cnt x i := by
@@ -709,6 +711,13 @@ theorem any_absorb {A R : SepProp} {m : DataMem} (hm : m ⊨ anyHeap ∗ (A ∗ 
 macro "xanyR" h:ident : tactic =>
   `(tactic| (have h1 := any_frame $h; (repeat (replace h1 := any_absorb h1)); exact h1))
 
+/-- The block `b5` (`pv_ctors__found`) in the code. -/
+theorem at_b5 {k : Nat} (hk : XInfixAt code k) :
+    XInfixAt b5 (k + List.length b0 + List.length b1 + List.length b2 + List.length b3 + List.length b4) := by
+  unfold code at hk
+  iterate 4 replace hk := X86WP.infix_append_left hk
+  exact X86WP.Loop.infix_right_at hk (by first | rfl | simp only [List.length_append, Nat.add_assoc])
+
 set_option maxHeartbeats 1000000 in
 theorem r_find {k : Nat} (hk : XInfixAt code k) (x : Args) (hS : Static x) (hac : Acc x) (R : SepProp)
     (ra : Int64) (t : MachineData) (i j y : Nat) :
@@ -718,7 +727,10 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (x : Args) (hS : Static x) (hac 
     hlt, hyc, hax, hsi, hdi, hr8, hrsi⟩ := hpre
   obtain ⟨hl12, hL2, hL3, hL4, hL5, hon, hoc, hib0, hib, hOW, hob, hpn, hnpd, hwf, harena, hty⟩ := hS
   have hk2 : 2 * (pre x i + j) < x.OW.length := by have := pre_add_lt x hin hlt; omega
-  xrun hk
+  xstep 3
+  refine X86WP.Loop.exit_goto_at (at_b5 hk) (X86WP.Loop.label_head (at_b5 hk) rfl) rfl ?_
+  focus xstep 3
+  rotate_right 1
   ·
     have hnz : (s.regs.rdi.toBitVec == 0#64) = false := by assumption
     rw [hdi] at hnz
@@ -775,7 +787,7 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (x : Args) (hS : Static x) (hac 
       (by xent) (2 * (pre x i + j)) (by rw [ordAt_length]; omega) (by omega) (addr := s.regs.rbp.toBitVec)
       (by rw [hbp, show 8 * (2 * (pre x i + j)) = 16 * (pre x i + j) by omega]) (s.regs.r8.toBitVec)
       (by rw [hr8']; exact ordAt_succ x hk2 hy')) fun w0 => ?_
-    xrun hk
+    xstep 1
     have hy9 := (hty y' hy'c)
     have hrr8 : RdOK s.regs.r8.toBitVec (8 * (x.IW.length - (x.oc + 10 * y'))) := by
       rw [hr8']; exact hac.2.2.2.1.within (by rw [ctorAddr, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega)
@@ -861,7 +873,7 @@ theorem r_noind {k : Nat} (hk : XInfixAt code k) (x : Args) (hS : Static x) (hac
     obtain ⟨len, hlen, hrax, -⟩ := hres
     have hrax' : s'.regs.rax.toBitVec.toNat = len := hrax
     have hrc : RdOK (ctorAddr x y) (8 * (x.IW.length - (x.oc + 10 * y))) := hr8 ▸ hrr8
-    xrun hk
+    xstep 2
     ·
       xend
       exact giveup_out (Or.inr (Or.inl rfl)) h14 h15 rfl hkept (by xanyR hm)
@@ -928,11 +940,5 @@ theorem pvCtors_meets_code {k : Nat} (hk : XInfixAt code k)
       | .find i j y => r_find hk x hS hacc R ra t i j y
       | .noind i j y => r_noind hk x hS hacc R ra t ht15 hte i j y)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hstk.2⟩ hmem
-
-/-- **`pv_ctors`, the pinned text**, with `pv_tele`'s pinned text, placed anywhere. -/
-theorem pv_ctors_meets {k k' : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pv_ctors k)
-    (hk' : XInfixAt ConLecheX86.Text.F2.fn.pv_tele k') :
-    pvCtorsC.Meets D (Kraken.Labels.label! "pv_ctors") :=
-  pvCtors_meets_code (code_eq_text ▸ hk) (ConLecheX86.F2.Prove.F1.PvTele.pv_tele_meets hk')
 
 end ConLecheX86.F2.Prove.F1.PvCtors

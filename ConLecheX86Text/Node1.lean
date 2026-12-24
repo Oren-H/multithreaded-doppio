@@ -7,8 +7,8 @@ public import AsmRead
 namespace ConLecheX86.Text
 
 asm_text_open Node1 from "../text/Node1/MANIFEST"
-  sha256 "ba1afeb05147a9fe44fa90909957d78f03776ba700d6fb050b46d0d5cd9a7ef4"
+  sha256 "fa2937a65be7e7a38db089f8d299f2ab03d05b2d679e5305b16f553b8f395f43"
   allowed "../tools/asmread/allowed-instructions.tsv"
-  outside ["cl_decline", "cl_exhausted", "nat_divmod", "nat_mul", "nat_mul1add", "pilot_nat_add", "st_mk_bignat", "st_mk_natlit"]
+  outside ["cl_decline", "cl_exhausted", "nat_divmod", "nat_mul1add", "pilot_nat_add", "st_mk_bignat", "st_mk_natlit"]
 
 end ConLecheX86.Text

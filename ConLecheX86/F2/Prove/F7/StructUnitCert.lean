@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F7.G7aSpec
 import ConLecheX86.F2.Prove.F7.G7aCode
-import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F5.Spine2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.Env.Base
@@ -21,6 +20,7 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.Hand.Lx.UlsCode
 
 open Kraken.X64
 
@@ -28,7 +28,7 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
-open ConLecheX86.F2.Prove.F5.Spine (app_kids appFnS_app appFnS_other tag_app_iff live_facts idx0 idx1 tag_byte)
+open ConLecheX86.F2.Prove.F5.Spine (app_kids appFnS_app appFnS_other tag_app_iff live_facts tag_byte)
 
 namespace ConLecheX86.F2.Prove.F7.StructUnitCert
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7.StructUnitCert
@@ -476,7 +476,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt StructUnitCert.code k) (n : Nat) (hK : 
     have hΦ2 : φ2 ≤ y.φ := Nat.le_trans hφ2 hΦ1
     obtain ⟨nv, hnv⟩ := Option.isSome_iff_exists.mp hres2.2
     have hw3 := viewE_span hrep2.1 hnv
-    have hB : WrOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact (hacc.of_geom hG2).1.2.1
+    have hB : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact (hacc.of_geom hG2).1.2.1
     have hrax2 : s2.regs.rax.toBitVec.toNat = wta := hres2.1
     have hw32 : wta < 2 ^ 32 := hres2.2.lt32 hrep2.1.wf
     rw [← h15]
@@ -531,7 +531,7 @@ theorem r_hda {k : Nat} (hk : XInfixAt StructUnitCert.code k) (n : Nat)
   have hacc := hB.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlc
   obtain ⟨htag, hfl, -, -, h32⟩ := live_facts hrep.1 hv
-  have hB8 : WrOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hs15]; exact (hacc.of_geom hgeo).1.2.1
+  have hB8 : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hs15]; exact (hacc.of_geom hgeo).1.2.1
   have hw3 := viewE_span hrep.1 hv
   simp only [Handle] at hw3
   have hix : s.regs.rdx.toBitVec.toNat = cur := hdx
@@ -612,7 +612,7 @@ theorem r_hdb {k : Nat} (hk : XInfixAt StructUnitCert.code k) (n : Nat)
   have hacc := hB.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlc
   obtain ⟨htag, hfl, -, -, h32⟩ := live_facts hrep.1 hv
-  have hB8 : WrOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hs15]; exact (hacc.of_geom hgeo).1.2.1
+  have hB8 : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hs15]; exact (hacc.of_geom hgeo).1.2.1
   have hw3 := viewE_span hrep.1 hv
   simp only [Handle] at hw3
   have hix : s.regs.rdx.toBitVec.toNat = cur := hdx
@@ -817,7 +817,7 @@ theorem r_ul {k : Nat} (hk : XInfixAt StructUnitCert.code k) (n : Nat) (hK : Kno
   have hφc3 : φ3 ≤ φc := Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ1)
   obtain ⟨nv, hnv⟩ := Option.isSome_iff_exists.mp hres3.2
   have hw3 := viewE_span hrep3.1 hnv
-  have hB8 : WrOK s.regs.r15.toBitVec (4 * x3.img.us.length) := by rw [hs15]; exact (hacc.of_geom hG3).1.2.1
+  have hB8 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := by rw [hs15]; exact (hacc.of_geom hG3).1.2.1
   have hrax3 : s3.regs.rax.toBitVec.toNat = wtb := hres3.1
   have hwb32 : wtb < 2 ^ 32 := hres3.2.lt32 hrep3.1.wf
   rw [← hs15]
@@ -947,18 +947,6 @@ theorem struct_unit_cert_meets_code [XHost] (W : KView) (K : EnvV → Nat → Bo
     (hul : (unitLikeLoopC W K n ConLeche.unitLikeFuel).Meets 0 (Kraken.Labels.label! "unit_like_loop")) :
     (structUnitCertC W K n).Meets 0 (Kraken.Labels.label! "struct_unit_cert") :=
   struct_unit_cert_meets_any (ConLecheX86.F2.Prove.F7.KView.withEnv W) K hk n hK hul
-
-/-- **`struct_unit_cert` meets its contract.** The code the reader reads from the pinned text of
-`struct_unit_cert`, placed anywhere in any host program, meets `structUnitCertC W K n` whenever the
-knot's entries meet theirs at rank `n` and `unit_like_loop` meets its contract at model fuel `unitLikeFuel`: for
-every model state the bytes stand for (`KRep`), live expression handles `a`, `b` in `rdi`, `rsi` and depth `d`
-in `rdx`, the call returns `rax` = the value of `structUnitCertH eager (K fe n eager) fe d a b` with the new
-state's image in memory, or ends at a give-up. -/
-theorem struct_unit_cert_meets [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.struct_unit_cert k) (n : Nat) (hK : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
-    (hul : (unitLikeLoopC W K n ConLeche.unitLikeFuel).Meets 0 (Kraken.Labels.label! "unit_like_loop")) :
-    (structUnitCertC W K n).Meets 0 (Kraken.Labels.label! "struct_unit_cert") :=
-  struct_unit_cert_meets_code W K (StructUnitCert.code_eq_text ▸ hk) n hK hul
 
 end ConLecheX86.F2.Prove.F7.StructUnitCert
 

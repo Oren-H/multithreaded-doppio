@@ -18,7 +18,7 @@ set_option linter.unusedVariables false
 namespace ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.IotaB
 
-open ConLecheX86.Prove.F7.IotaB.Leaf hiding GoArgs GoMem GoPost GuardArgs GuardMem GuardPost code code_eq_text g0 g1 g2 g3 g4 g5 g6 l0 l1 l10 l11 l12 l13 l2 l3 l4 l5 l6 l7 l8 l9 leafGoC leafGuardNC
+open ConLecheX86.Prove.F7.IotaB.Leaf
 open ConLecheX86.F2.Prove.F7.IotaB.Leaf
 
 variable [XHost]
@@ -41,7 +41,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
   simp only [AMem, GoMem, WalkCells]
   xrun hk
   refine call_go ih (c := ty) (by unfold AMem GoMem WalkCells; xent) (by xtgt) (by xstf) (by xstf) (by xstf)
-    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' (by omega) himg d1 hbok hl0 hwb hs0
+    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by omega) himg d1 hbok hl0 hwb hs0
     hd0 (hpi0.pre h1) hlim (by xn h10x) (by xn hG11) hB h56 h532 h928 hW hWs ?_
   · uread (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).1 8 2
   intro σ1 b1 ws1 hq10 hq11 hp1
@@ -52,7 +52,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
   simp only [AMem, GoMem, WalkCells]
   xrun hk
   refine call_go ih (c := w) (by unfold AMem GoMem WalkCells; xent) (by xtgt) (by xstf) (by xstf) (by xstf)
-    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' (by omega) himg d2 hb1 hl1 hwb hs1
+    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by omega) himg d2 hb1 hl1 hwb hs1
     hde1 (hpi1.pre h2) hlim (by xnormt; rw [hq10]; exact h10x) (by xnormt; rw [hq11]; exact hG11) hB h56 h532 h928 hW hWs ?_
   · uread (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).2) 12 3
   intro σ2 b2 ws2 hr10' hr11' hp2
@@ -73,7 +73,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
       exact Done.append (Done.append (Done.mono hg3 (Done.mono hg2 hd1)) (Done.mono hg3 hd2)) hd3
   simp only [AMem, GoMem, WalkCells]
   xrun hk
-  refine tail_go ih (c := b) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 (by omega) himg d3 hb2 hl2 hwb hs2
+  refine tail_go ih (c := b) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by omega) himg d3 hb2 hl2 hwb hs2
     hde2 (hpi2.pre h3) hlim (by xn ((hr10'.trans hq10).trans h10)) (by xn ((hr11'.trans hq11).trans h11)) hr10 hr11 (by rw [← h15]; exact hB)
     (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
     (by rw [← hbp]; exact hWs) hpost
@@ -120,7 +120,7 @@ theorem r_type {k : Nat} (hk : XInfixAt code k) (N : Nat)
     · rw [hLf]
       exact ConLecheX86.Prove.F7.IotaB.Leaf.Grows.trans (hg1.monoL fun l h => by simp at h; simp [h]) (hg2.monoL fun l h => by simp [h])
     · rw [hLf]; exact Done.cons (Done.mono hg2 hd1) hd2
-  refine tail_go ih (c := ty) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 (by omega) himg hdt hb1 hl0 hwb hs0
+  refine tail_go ih (c := ty) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by omega) himg hdt hb1 hl0 hwb hs0
     hd0 (hpiG.pre hty) hlim (by xn h10) (by xn h11) hr10 hr11 (by rw [← h15]; exact hB)
     (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
     (by rw [← hbp]; exact hWs) hpost

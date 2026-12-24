@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F1.PsLines3Read
+import ConLecheX86.F2.Prove.F1.PsLines3Exit
 
 open Kraken.X64
 
@@ -39,7 +40,7 @@ theorem pre_arg {L : List (BitVec 8)} {o n : Nat} (h6 : 6 ≤ n) (h8 : n ≤ 8) 
   all_goals decide
 
 /-- **The function is the last id by its image and the kept text.** -/
-theorem LpSt.fn_last {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
+theorem LpSt.fn_last {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {n j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s : MachineData} (h : LpSt LG room dc x t n j p q g s)
     (h3 : 3 ≤ n) (h8 : n ≤ 8) {P : List UInt8} {a : Nat} (hA : ArgOK P a) (hW : Win (bytesU x.L) (off x.ls j) P)
     (hrm : off x.ls j + P.length + 64 ≤ x.L.length)
@@ -57,10 +58,10 @@ theorem LpSt.fn_last {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → 
 
 set_option maxHeartbeats 4000000 in
 /-- An argument that is not the last id: of as many digits as the ids it is read here. -/
-theorem x_arg {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
+theorem x_arg {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (n : Nat) (h6 : 6 ≤ n) (h8 : n ≤ 8)
-    (hLP : WrOK (t.regs.r14.toBitVec + 2425088#64) 152) {T : MachineState → Prop} (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 : Nat) :
-    (xcuts LG room dc x R ra t n).Region (fun st => Runs st.pc st.data T) (.arg j p q g c0) := by
+    (hLP : WrOK (t.regs.r14.toBitVec + 2425088#64) 152) {T : MachineState → Prop} (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) :
+    (xcuts LG room dc x R ra t n).Region (fun st => Runs st.pc st.data T) (.arg j p q g c0 t0) := by
   xenter hk
   obtain ⟨h0, hB⟩ := hpre
   obtain ⟨hsp, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, hLA, hrL, -, hstk, -, -⟩ := h0.core
@@ -71,14 +72,14 @@ theorem x_arg {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have hcap := hio.cap
   have hS := hacc.1.state
   rw [← h14] at hS hLP
-  have hEx := hacc.2.2.1.2.2
+  have hEx := acc_ex hacc
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
   have h10 := h0.r10n (by omega) (by omega)
   have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt (by decide) h0.win) (show 64 ≤ 64 by omega)
   have h14l : kApp0.length = 14 := rfl
   have rd := fun (a : Nat) (w : Width) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + w.bytes ≤ 64) =>
-    rd_at (Q := LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ R) ra t (qNe q c0) g s.regs.rsp.toBitVec) (off x.ls j + a) w
+    rd_at (Q := LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ R) ra t (qSt q c0 t0) g s.regs.rsp.toBitVec) (off x.ls j + a) w
       (by simp only [LoopMem]; xent) (by omega) ha
   have rk := fun (a m : Nat) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + m ≤ 64) =>
     rd_at_off (n := m) hrL (o := off x.ls j + a) (by omega) hLA.2.2.2 ha
@@ -86,13 +87,13 @@ theorem x_arg {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     (lpAt_r10 (c := 14) h0.rbx h10 (by omega)).trans (lpAt_eq (by omega))
   have rB := rd (14 + n) .W8 _ hB (by simp only [Width.bytes]; omega)
   have kB := rk (14 + n) 1 _ hB (by omega)
-  have hw := lp_reads (dc := dc) (x := x) (R := R) (ra := ra) (q := qNe q c0) (g := g) (r := s.regs.rsp.toBitVec)
+  have hw := lp_reads (dc := dc) (x := x) (R := R) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec)
     (n := n) (S := s.regs.r14.toBitVec) (congrArg _ h14)
   xstep 2
   clear rB kB
   xstep 1
   ·
-    xcut (.tab j p q g c0)
+    xcut (.tab j p q g c0 t0)
     · exact h0.same
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
@@ -117,7 +118,7 @@ theorem x_arg {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   clear w1 mT
   xstep 2
   ·
-    xcut (.slow j p q g c0)
+    xcut (.slow j p q g c0 t0)
     · exact h0.same
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
@@ -140,7 +141,7 @@ theorem x_arg {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   rw [← hM]
   xstep 1
   ·
-    xcut (.tab j p q g c0)
+    xcut (.tab j p q g c0 t0)
     · exact h0.same
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
@@ -172,7 +173,7 @@ theorem x_arg {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have hv32 : v < 2 ^ 32 := Nat.lt_of_lt_of_le hNF.lt (Nat.le_trans (Nat.pow_le_pow_right (by decide) (show n ≤ 9 by omega)) (by decide))
   xstep 2
   ·
-    xcut (.gen j p q g c0)
+    xcut (.gen j p q g c0 t0)
     · exact h0.same
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
@@ -181,10 +182,16 @@ theorem x_arg {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have hvs : v < p.exprs.size := by
     have := (ult_nat (by omega)).1 hlt
     rwa [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
-  have mM := lp_map (dc := dc) (x := x) (R := LpCells t.regs.r14.toBitVec n ∗ R) (ra := ra) (t := t) (q := qNe q c0) (g := g)
+  have mM := lp_map (dc := dc) (x := x) (R := LpCells t.regs.r14.toBitVec n ∗ R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g)
     (r := s.regs.rsp.toBitVec) (v := v) h0.r8 (show v < q.ids.ex.cells.length by omega) hv32
   have wM := lp_mapok hEx h0.r8 (show v < q.ids.cap by omega) hv32
   clear hw
+  have h28 := h0.lt28
+  have mK := lp_exm (dc := dc) (x := x) (R := LpCells t.regs.r14.toBitVec n ∗ R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g)
+    (r := s.regs.rsp.toBitVec) (S := s.regs.r8.toBitVec) (idx := BitVec.ofNat 64 v) (v := v) h0.r8 h0.xlen rfl (show v < q.ids.xl by have := h0.bigx; omega)
+  have wK := RdOK.of_wr (lp_exmok (S := s.regs.r8.toBitVec) (idx := BitVec.ofNat 64 v) (v := v) (acc_xm hacc) h0.r8 h0.xlen rfl (by have := h0.bigx; omega))
+  xstep 1
+  clear mK wK
   xstep 1
   clear mM wM
   have hsA := hNF.text hDl (by omega)
@@ -198,27 +205,27 @@ theorem x_arg {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have k2 := rk (14 + n + 6 + n - 8) 8 _ hC2 (by omega)
   xstep 2
   ·
-    xcut (.fnum2 j p q g c0 (kApp0 ++ bytesU ((x.L.drop (off x.ls j + 14)).take n)) v)
-    · exact ⟨h0.same, hArg, hwP, hvs, rfl, by rw [hPl]; exact hB⟩
+    xcut (.fnum2 j p q g c0 t0 (kApp0 ++ bytesU ((x.L.drop (off x.ls j + 14)).take n)) v)
+    · exact ⟨h0.same, ⟨hArg, hwP, hvs, rfl, by rw [hPl]; exact hB⟩, _, rfl, h0.cov_at hvs⟩
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hc2
   clear r2 k2
   have r3 := rd (14 + n) .W64 _ hB (by simp only [Width.bytes]; omega)
   have k3 := rk (14 + n) 8 _ hB (by omega)
-  have mF := (lp_reads (dc := dc) (x := x) (R := R) (ra := ra) (q := qNe q c0) (g := g) (r := s.regs.rsp.toBitVec)
+  have mF := (lp_reads (dc := dc) (x := x) (R := R) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec)
     (n := n) (S := s.regs.r14.toBitVec) (congrArg _ h14)).fn
   xstep 3
-  · xcut (.fnum2 j p q g c0 (kApp0 ++ bytesU ((x.L.drop (off x.ls j + 14)).take n)) v)
-    · exact ⟨h0.same, hArg, hwP, hvs, rfl, by rw [hPl]; exact hB⟩
+  · xcut (.fnum2 j p q g c0 t0 (kApp0 ++ bytesU ((x.L.drop (off x.ls j + 14)).take n)) v)
+    · exact ⟨h0.same, ⟨hArg, hwP, hvs, rfl, by rw [hPl]; exact hB⟩, _, rfl, h0.cov_at hvs⟩
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hc3
   obtain ⟨⟨P', hF, hwF, hlF⟩, hl1, hl2⟩ := h0.fn_last (by omega) h8 hArg hwP (in_bytes hLA h0.lt (win_prefix hLA h0.lt hArg.nlf hwP) (show 64 ≤ 64 by omega)) (by rw [hPl]; exact hc3) (by
     rw [hPl, show off x.ls j + (14 + n) + 6 + n - 8 = off x.ls j + (14 + n + 6 + n - 8) by omega]; exact hc2)
   xrun hk
-  xcut (.ie1 j p q g c0 P' v (p.exprs.size - 1))
-  · refine ⟨h0.same, ⟨hF, hwF, hvs, hl1, rfl, hl2, ?_⟩, Or.inr rfl⟩
+  xcut (.ie1 j p q g c0 t0 P' v (p.exprs.size - 1))
+  · refine ⟨h0.same, ⟨hF, hwF, hvs, hl1, rfl, hl2, ?_⟩, Or.inr ⟨rfl, _, rfl, h0.cov_at hvs⟩⟩
     rw [hlF, hPl]
     exact (lpAt_add hB).trans (lpAt_eq (by omega))
   · exact hm

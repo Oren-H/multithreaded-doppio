@@ -257,7 +257,7 @@ theorem go_pol (p : MemoPolicy) {As : Array Expr} {args : Array Handle} {n : Nat
     · simp only [dif_neg hj]
       exact PolOK.intern hm hwf hts _
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     rw [instRevGoF2, instRevGoF2]
     simp only [hts, hv]
     exact PolOK.leaf hm hts h

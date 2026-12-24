@@ -1,12 +1,12 @@
 /-
 bytes_parts.lean: writes the theorems that the sections of the binary hold the two texts it was linked from.
 
-`Laid tables L s o ds o'` (Leap/Bytes/Fast.lean) says that the directives `ds` are what the section `s` holds from the
+`Laid tables L s o ds o'` (Doppio/Bytes/Fast.lean) says that the directives `ds` are what the section `s` holds from the
 offset `o` to the offset `o'`, and that they are all tables or all code. Lean's kernel checks it by evaluation
 (`Laid.of_fast`), one part of a text at a time. The
 parts are the lists that the reader of the assembly declares: the code of a file, or its segments of 256 directives
 when the file is longer; the same for the tables. This script finds the parts in the environment, runs the walk once
-to learn where each part starts and ends, and writes into Leap/Bytes/Binary/Parts/
+to learn where each part starts and ends, and writes into Doppio/Bytes/Binary/Parts/
 
   Code<k>.lean, Rodata<k>.lean, Start<k>.lean, StartRodata<k>.lean   one theorem for each part
   All.lean                                                          the parts put together, up to the four texts
@@ -17,16 +17,16 @@ usage, from the top of the repository, after checker/maker/bytes_layer.py and th
 
     lake env lean checker/maker/bytes_parts.lean
 
-The environment variable LEAP_PARTS_OUT names another folder to write into.
+The environment variable DOPPIO_PARTS_OUT names another folder to write into.
 
 checker/bytes-layer.sh runs all the steps.
 -/
-import Leap.Bytes.Fast
-import Leap.Bytes.Binary.Data
-import Leap.Bytes.Binary.Symbols
-import Leap.Bytes.Binary.Texts
+import Doppio.Bytes.Fast
+import Doppio.Bytes.Binary.Data
+import Doppio.Bytes.Binary.Symbols
+import Doppio.Bytes.Binary.Texts
 
-open Lean Meta Kraken.X64 Leap.Bytes
+open Lean Meta Kraken.X64 Doppio.Bytes
 
 namespace BytesParts
 
@@ -139,7 +139,7 @@ def header (title what : String) (imports whole : Array Name) : String :=
   "module\n\n" ++ String.join (imports.toList.map fun m => s!"public import {m}\n") ++
   String.join (whole.toList.map fun m => s!"import all {m}\n") ++
   "\n/-!\n# " ++ title ++ "\n\n" ++ wrap "" what ++ "\n\nWritten by `checker/maker/bytes_parts.lean`; not to be edited.\n-/\n\n" ++
-  "public section\n\nnamespace Leap.Bytes.Binary\n\n"
+  "public section\n\nnamespace Doppio.Bytes.Binary\n\n"
 
 /-- Cuts the parts into `n` files of about the same number of directives: the numbers of the first part of each and of
 the part after its last. -/
@@ -166,7 +166,7 @@ def put (f : System.FilePath) (text : String) : IO Unit := do
 
 unsafe def run (out : System.FilePath) : MetaM Unit := do
   IO.FS.createDirAll out
-  let mut modules : Array Name := #[`Leap.Bytes.Binary.Routines]
+  let mut modules : Array Name := #[`Doppio.Bytes.Binary.Routines]
   let mut all := ""
   let mut whole : Array Name := #[]
   for j in jobs do
@@ -187,9 +187,9 @@ unsafe def run (out : System.FilePath) : MetaM Unit := do
         "Lean's kernel checks each theorem by evaluation."
       put (out / s!"{name}.lean")
         (header s!"A text over the bytes of its section: {name}" what
-          #[`Leap.Bytes.Fast, `Leap.Bytes.Binary.Data, `Leap.Bytes.Binary.Symbols, `Leap.Bytes.Binary.Texts] mods ++ body ++
-          "end Leap.Bytes.Binary\n")
-      modules := modules.push (`Leap.Bytes.Binary.Parts ++ Name.mkSimple name)
+          #[`Doppio.Bytes.Fast, `Doppio.Bytes.Binary.Data, `Doppio.Bytes.Binary.Symbols, `Doppio.Bytes.Binary.Texts] mods ++ body ++
+          "end Doppio.Bytes.Binary\n")
+      modules := modules.push (`Doppio.Bytes.Binary.Parts ++ Name.mkSimple name)
     for m in mods.push (modOf (trees[0]!).1) do unless whole.contains m do whole := whole.push m
     all := all ++ s!"/-! ## `{j.text}`: {parts.size} parts, {parts.foldl (· + ·.len) 0} directives, {stop} bytes -/\n\n"
     for h : k in [0:trees.size] do
@@ -202,12 +202,12 @@ unsafe def run (out : System.FilePath) : MetaM Unit := do
     (header "The texts over the bytes: the parts put together"
       ("The parts put together (`Laid.append`), in the shape in which the reader of the assembly puts its lists " ++
         "together: the code of every file from its segments, each text from its files.") modules whole ++ all ++
-      "end Leap.Bytes.Binary\n")
+      "end Doppio.Bytes.Binary\n")
   IO.println s!"bytes_parts: {modules.size} files in {out}"
 
 /-- The evaluation of the parts runs compiled code of this script only; nothing of it enters a theorem. -/
 unsafe def runUnsafe : MetaM Unit := do
-  run ((← IO.getEnv "LEAP_PARTS_OUT").getD "Leap/Bytes/Binary/Parts")
+  run ((← IO.getEnv "DOPPIO_PARTS_OUT").getD "Doppio/Bytes/Binary/Parts")
 
 @[implemented_by runUnsafe] opaque runAll : MetaM Unit
 

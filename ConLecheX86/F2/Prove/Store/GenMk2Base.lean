@@ -1,10 +1,8 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.GenMakers2
 import ConLecheX86.F2.Prove.Store.GenFix2
 import ConLecheX86.F2.Prove.Store.GenMkTail2
 import ConLecheX86.Prove.Store.GenMk
 import ConLecheX86.Prove.Store.Bits
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Store.GenView2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
@@ -61,6 +59,24 @@ theorem fvr_of_tb {u : BitVec 32} (h : u.toNat.testBit 11 = false) :
     decide (fld (BitVec.setWidth 64 u) 11 1 = 1) = false := by
   rw [bit11_word, h]
 
+omit [XHost] in
+/-- The height class of a unit read as a header word is the unit's bits 12 to 15. -/
+theorem cls_word (u : BitVec 32) : fld (BitVec.setWidth 64 u) 12 4 = (u.extractLsb' 12 4).toNat := by
+  unfold fld
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le u.isLt (by decide)), BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
+
+omit [XHost] in
+/-- A header unit made by a mask without the bits 12 to 15 and a constant of class 1 has class 1. -/
+theorem cls_and_or {x m c : BitVec 32} (hm : m.extractLsb' 12 4 = 0#4) (hc : c.extractLsb' 12 4 = 1#4) :
+    fld (BitVec.setWidth 64 (x &&& m ||| c)) 12 4 = 1 := by
+  rw [cls_word, BitVec.extractLsb'_or, BitVec.extractLsb'_and, hm, hc, BitVec.and_zero, BitVec.zero_or]; rfl
+
+omit [XHost] in
+/-- The same with one more constant of class 0. -/
+theorem cls_and_or_or {x m c d : BitVec 32} (hm : m.extractLsb' 12 4 = 0#4) (hc : (c ||| d).extractLsb' 12 4 = 1#4) :
+    fld (BitVec.setWidth 64 (x &&& m ||| c ||| d)) 12 4 = 1 := by
+  rw [BitVec.or_assoc]; exact cls_and_or hm hc
+
 /-- The header `sort u` gets, read from the child's header unit. -/
 theorem hdr_sort2 {us : List (BitVec 32)} {h : Nat} {st : Store} {u : Nat} (hh : h = u)
     (hlp : (fld (hdrAt us u) 9 1 = 1) = ((st.hdrD u).lp = true)) :
@@ -100,7 +116,8 @@ theorem r_sort {k : Nat} (hk : XInfixAt sortCode k)
   · simp only [GenFix0.genFix0C, StoreCells2, HotCellsApp2, HotCells, emp_sepConj, MachineData.noMem]; exact hm
   · refine ⟨hok, hg, hp, hu, rfl, rfl, hdr32 _, ?_, trivial, ?_, ?_, rfl, rfl, rfl⟩
     · exact hdr_sort2 hdi (live_hdr hok hvu).lp
-    · show decide (fld _ 11 1 = 1) = false
+    · refine ⟨?_, cls_and_or (by decide) (by decide)⟩
+      show decide (fld _ 11 1 = 1) = false
       exact fvr_of_tb (tb11_or (tb11_and (by decide)) (by decide))
     · show s.regs.rdi.toBitVec = pack x.u 0
       exact pack0_of hdi hu32
@@ -119,9 +136,6 @@ theorem sort_meets_code {k : Nat} (hk : XInfixAt sortCode k)
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts "st_mk_sort" MkSort.mkSortC x R ra t).runs_label (fun | .entry => r_sort hk hgf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-omit [XHost] in
-theorem sort_eq_text : sortCode = ConLecheX86.Text.Version14.fn.st_mk_sort := by rfl
 
 /-! ## `st_mk_const` -/
 
@@ -233,6 +247,16 @@ theorem fvar_fvr {us : List (BitVec 32)} {h idx : Nat} {b : Nat} (hb : b < 2) (h
   rw [hf]
   exact decide_eq_decide.mpr (Iff.of_eq hbi)
 
+/-- The `fvar` header word has height class 1, whatever its type's class is. -/
+theorem fvar_cls {us : List (BitVec 32)} {h : Nat} {b : Nat} (hb : b < 2) {C : BitVec 32} (hC : C.toNat = 2048 * b) :
+    fld (BitVec.setWidth 64 (us.getD h 0#32 &&& 1536#32 ||| 4354#32 ||| C)) 12 4 = 1 := by
+  have e := toNat_c4354_fvr us h hb hC
+  have h9 : fld (hdrAt us h) 9 1 < 2 := Nat.mod_lt _ (by decide)
+  have h10 : fld (hdrAt us h) 10 1 < 2 := Nat.mod_lt _ (by decide)
+  unfold fld at e h9 h10 ⊢
+  rw [e]
+  omega
+
 omit [XHost] in
 /-- The bit `cmpq $8, %rdi; cmovael %r9d, %r11d` leaves in `r11d` (`r9d` = 2048, `r11d` = 0 before): 2048 exactly when
 `idx ≥ 8`. -/
@@ -259,10 +283,5 @@ theorem cmov_b_eq (idx : Nat) : ((if 8 ≤ idx then 1 else 0) = 1) = (8 ≤ idx)
   by_cases h : 8 ≤ idx
   · rw [if_pos h]; simp [h]
   · rw [if_neg h]; simp [h]
-
-theorem st_mk_sort_meets_f2 {k} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_sort k)
-    (hgf : ConLecheX86.F2.Prove.Store.GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
-    ConLecheX86.F2.Prove.Store.MkSort.mkSortC.Meets 0 (Kraken.Labels.label! "st_mk_sort") :=
-  sort_meets_code (sort_eq_text ▸ hk) hgf
 
 end ConLecheX86.F2.Prove.Store.GenMk

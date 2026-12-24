@@ -1,5 +1,6 @@
 import ConLecheX86.Prove.Store.StoreTables
 import ConLecheX86.Prove.F7.EnvKView
+import ConLecheX86.Prove.F7.HeadLam
 import ConLecheX86.Prove.Kept.ModelRel
 import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Prove.Walk.Memo
@@ -90,6 +91,9 @@ structure KeptW where
   words, two per slot -/
   lbvB : BitVec 64
   lbv : List (BitVec 64)
+  /-- T7's second home, as the kept tables' relation asks it. No cell of this view names it: every text is proved over the second view, whose kept memo field holds
+  its cells. -/
+  h : ConLecheX86.F2.Prove.Kept.PairHome.HImg
 
 abbrev KeptW.lbvI (k : KeptW) : ConLecheX86.Prove.F5.Read.LbvImg := ⟨k.lbvB, k.lbv⟩
 
@@ -106,16 +110,6 @@ theorem lbvOK_ext {li : ConLecheX86.Prove.F5.Read.LbvImg} {st st' : Store} (h : 
     rfl
   · rw [ConLecheX86.Model.looseBVarInS_ext hwf hx w e c hn]
     exact hl
-
-omit [XHost] in
-/-- **A zeroed LBV is sound** at every store (the entry's table: every width is 0, so no slot is constrained). -/
-theorem lbvOK_zero (b : BitVec 64) (n : Nat) (st : Store) :
-    ConLecheX86.Prove.F5.Read.LbvImg.OK ⟨b, List.replicate n 0#64⟩ st := by
-  intro i _ e c w a hc hw _
-  exfalso
-  apply hw
-  simp only [ConLecheX86.Prove.F5.Read.LbvImg.claim, List.getElem?_replicate] at hc
-  by_cases h1 : 2 * i < n <;> by_cases h2 : 2 * i + 1 < n <;> simp [h1, h2] at hc <;> omega
 
 omit [XHost] in
 /-- **A table of zero words is sound** at every store (the entry's LBV, stated as the entry's other zeroed tables
@@ -170,21 +164,6 @@ abbrev keptRestW (S : BitVec 64) (k : KeptW) : SepProp :=
 abbrev walkCellsW (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 928#64) ↦₆₄ k.wb) ∗ ((S + 532#64) ↦₃₂ k.gen) ∗ (k.wb ↦₆₄* k.walk)
 
-omit [XHost] in
-theorem keptCellsW_split (S B : BitVec 64) (k : KeptW) :
-    keptCellsW S B k = (keptRestW S k ∗ walkCellsW S k) := by
-  have h : ∀ a b l c d e w1 w2 w3 i1 i2 i3 i4 i5 i6 i7 i8 : SepProp,
-      (a ∗ b ∗ l ∗ c ∗ d ∗ e ∗ w1 ∗ w2 ∗ w3 ∗ i1 ∗ i2 ∗ i3 ∗ i4 ∗ i5 ∗ i6 ∗ i7 ∗ i8) =
-      ((a ∗ b ∗ l ∗ c ∗ d ∗ e ∗ i1 ∗ i2 ∗ i3 ∗ i4 ∗ i5 ∗ i6 ∗ i7 ∗ i8) ∗ (w1 ∗ w2 ∗ w3)) := by
-    intro a b l c d e w1 w2 w3 i1 i2 i3 i4 i5 i6 i7 i8
-    simp only [sepConj_assoc]
-    rw [← sepConj_assoc w2 w3 (i1 ∗ i2 ∗ i3 ∗ i4 ∗ i5 ∗ i6 ∗ i7 ∗ i8),
-      ← sepConj_assoc w1 (w2 ∗ w3) (i1 ∗ i2 ∗ i3 ∗ i4 ∗ i5 ∗ i6 ∗ i7 ∗ i8),
-      sepConj_comm (w1 ∗ w2 ∗ w3) (i1 ∗ i2 ∗ i3 ∗ i4 ∗ i5 ∗ i6 ∗ i7 ∗ i8)]
-    simp only [sepConj_assoc]
-  unfold keptCellsW
-  exact h _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-
 /-- The kept tables' cells other than the literal word `S_LIT_RES` (`LitCell`): the frame of a bridge that reads
 only that word. It follows `keptCellsW` at every step of the view. -/
 abbrev keptLitRestW (S : BitVec 64) (k : KeptW) : SepProp :=
@@ -195,12 +174,6 @@ abbrev keptLitRestW (S : BitVec 64) (k : KeptW) : SepProp :=
     ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK) ∗
     ConLecheX86.Prove.Nat.Node.LimbCells S (limbW S) k.lsp ∗ ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗
     k.lbvI.cells S
-
-omit [XHost] in
-theorem keptCellsW_splitLit (S B : BitVec 64) (k : KeptW) :
-    keptCellsW S B k = (LitCell S k.lr ∗ keptLitRestW S k) := by
-  unfold keptCellsW
-  rw [sepConj_left_comm (LGCells S k.l), sepConj_left_comm (PairCells S k.p), sepConj_left_comm (XCells S k.x)]
 
 /-- The kept tables' cells other than T12's three state words (`DCells S oLeqvB oLeqvM oLeqvS k.leqv`, the native
 level contracts' own `EquivN.TCells`): the frame of a level call. It follows
@@ -213,16 +186,6 @@ abbrev keptNoLeqvW (S : BitVec 64) (k : KeptW) : SepProp :=
     ConLecheX86.Prove.Nat.Node.LimbCells S (limbW S) k.lsp ∗ ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗
     k.lbvI.cells S
 
-omit [XHost] in
-theorem keptCellsW_splitLeqv (S B : BitVec 64) (k : KeptW) :
-    keptCellsW S B k = (DCells S oLeqvB oLeqvM oLeqvS k.leqv ∗ keptNoLeqvW S k) := by
-  have h : ∀ a b l c d e t : SepProp, (a ∗ b ∗ l ∗ c ∗ d ∗ e ∗ t) = (e ∗ a ∗ b ∗ l ∗ c ∗ d ∗ t) := by
-    intro a b l c d e t
-    rw [sepConj_left_comm d e t, sepConj_left_comm c e, sepConj_left_comm l e, sepConj_left_comm b e,
-      sepConj_left_comm a e]
-  unfold keptCellsW
-  exact h _ _ _ _ _ _ _
-
 /-- The kept tables' cells other than LBV's (`Read.LbvImg.cells`): the frame of a call of the loose-bvar memo
 (`lbvReadC`). It follows `keptCellsW` at every step of the view. -/
 abbrev keptNoLbvW (S : BitVec 64) (k : KeptW) : SepProp :=
@@ -232,18 +195,6 @@ abbrev keptNoLbvW (S : BitVec 64) (k : KeptW) : SepProp :=
     ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne) ∗
     ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK) ∗
     ConLecheX86.Prove.Nat.Node.LimbCells S (limbW S) k.lsp ∗ ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf
-
-omit [XHost] in
-/-- **LBV's cells split off the kept tables' cells** (first), for `lbvReadC`'s pre. -/
-theorem keptCellsW_splitLbv (S B : BitVec 64) (k : KeptW) :
-    keptCellsW S B k = (k.lbvI.cells S ∗ keptNoLbvW S k) := by
-  have h : ∀ a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 l : SepProp,
-      (a1 ∗ a2 ∗ a3 ∗ a4 ∗ a5 ∗ a6 ∗ a7 ∗ a8 ∗ a9 ∗ a10 ∗ a11 ∗ a12 ∗ a13 ∗ a14 ∗ a15 ∗ a16 ∗ l) =
-      (l ∗ a1 ∗ a2 ∗ a3 ∗ a4 ∗ a5 ∗ a6 ∗ a7 ∗ a8 ∗ a9 ∗ a10 ∗ a11 ∗ a12 ∗ a13 ∗ a14 ∗ a15 ∗ a16) := by
-    intro a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 l
-    ac_rfl
-  unfold keptCellsW
-  exact h _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 /-- The access facts of the kept tables' areas: each area writable over its words, and the walk memo area
 not wrapping. The state
@@ -266,33 +217,11 @@ def keptGeomW (a b : KeptW) : Prop :=
     b.wb = a.wb ∧ b.walk.length = a.walk.length ∧ b.l.base = a.l.base ∧ b.l.ws.length = a.l.ws.length ∧
     b.lbvB = a.lbvB
 
-/-- LBV's access facts out of the kept tables' (`lbvReadC`'s `acc`). -/
-theorem keptAccW_lbv {S B : BitVec 64} {k : KeptW} (h : keptAccW S B k) : k.lbvI.acc S :=
-  h.2.2.2.2.2.2.2.2.2.2
-
-/-- The state block's fit out of the kept tables' access facts (named, so that a reader does not count conjuncts). -/
-theorem keptAccW_sfit {S B : BitVec 64} {k : KeptW} (h : keptAccW S B k) :
-    S.toNat + ConLecheX86.Model.Layout.W_END ≤ 2 ^ 64 :=
-  h.2.2.2.2.2.2.2.2.1
-
-/-- T15's area may be written, out of the kept tables' access facts. -/
-theorem keptAccW_l {S B : BitVec 64} {k : KeptW} (h : keptAccW S B k) : WrOK k.l.base (8 * k.l.ws.length) :=
-  h.2.2.2.2.2.2.2.2.2.1
-
 /-- LBV's access facts read only its base, which `keptGeomW` keeps. -/
 theorem lbvAcc_of_base {S : BitVec 64} {a b : KeptW} (he : b.lbvB = a.lbvB) (h : a.lbvI.acc S) : b.lbvI.acc S := by
   show ConLecheX86.Prove.F5.Read.LbvImg.acc ⟨b.lbvB, b.lbv⟩ S
   rw [he]
   exact h
-
-/-- The kept tables' access facts do not see LBV's words (only its base). -/
-theorem keptAccW_setLbv {S B : BitVec 64} {k : KeptW} (ws : List (BitVec 64)) (h : keptAccW S B k) :
-    keptAccW S B { k with lbv := ws } := h
-
-omit [XHost] in
-/-- A write of LBV's words keeps the kept tables' geometry. -/
-theorem keptGeomW_setLbv (k : KeptW) (ws : List (BitVec 64)) : keptGeomW k { k with lbv := ws } :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ### EQUAL STATE of the tables not in `KRel` -/
 
@@ -406,30 +335,13 @@ theorem of_parts {x x' : XImg} {p p' : PairImg} {rule rule' leqv leqv' : DImg} {
   wrap_rule := by rw [hr.1, hr.2.2]; exact h.wrap_rule
   wrap_leqv := by rw [hq.1, hq.2.2]; exact h.wrap_leqv
 
-omit [XHost] in
-/-- Every put of a side table keeps the three fields the geometry reads of it (`DImg.put` writes two words
-and changes nothing else), so a side put is `of_side` with this on either side. -/
-theorem dput (t : DImg) (i : Nat) (a b : BitVec 64) :
-    (t.put i a b).base = t.base ∧ (t.put i a b).lg = t.lg ∧ (t.put i a b).ws.length = t.ws.length :=
-  ⟨rfl, rfl, by simp [DImg.put]⟩
-
-omit [XHost] in
-/-- The same with the two side tables replaced and the other five areas as they were (the shape of a side put
-and of `keptOKW_of_lstep`). -/
-theorem of_side {x : XImg} {p : PairImg} {rule rule' leqv leqv' : DImg} {l : LImg} {lbvB wb : BitVec 64}
-    (h : KeptGeomOK x p rule leqv l lbvB wb)
-    (hr : rule'.base = rule.base ∧ rule'.lg = rule.lg ∧ rule'.ws.length = rule.ws.length)
-    (hq : leqv'.base = leqv.base ∧ leqv'.lg = leqv.lg ∧ leqv'.ws.length = leqv.ws.length) :
-    KeptGeomOK x p rule' leqv' l lbvB wb :=
-  of_parts h ⟨rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl⟩ hr hq ⟨rfl, rfl⟩ rfl rfl
-
 end KeptGeomOK
 
 /-- **EQUAL STATE of the kept tables**: every table of `σ` besides the store, at the arena's words `img.ws` and
 the kept image `k`; the dropped T13 memo empty; the walk memos' stamps at most
 the generation. A structure with named fields, so that a clause added later breaks no proof. -/
 structure KeptOKW (fe : EnvV) (img : StoreImg) (k : KeptW) (σ : RState) : Prop where
-  krel : KRel σ img.ws k.x k.p
+  krel : KRel σ img.ws k.x k.p k.h
   t89 : T89Rel σ img.ws
   t11 : T11Rel σ img.ws
   side : SideRel σ k.rule k.leqv
@@ -440,6 +352,7 @@ structure KeptOKW (fe : EnvV) (img : StoreImg) (k : KeptW) (σ : RState) : Prop 
   /-- T15: the model's `loc` and `lgen` are the decoded image, with `LOK` -/
   lrel : LocRel σ k.l
   lbound : k.l.gen + fe.ovl.length ≤ LM_GEN_LIMIT + C_OVL
+  hbound : k.h.num + fe.ovl.length ≤ 2147483648 + C_OVL ∧ fe.ovl.length ≤ C_OVL
   lbvLen : k.lbv.length = ConLecheX86.Prove.F5.Read.lbvWords
   lbvFit : k.lbvB.toNat + 8 * ConLecheX86.Prove.F5.Read.lbvWords ≤ 2 ^ 64
   lbvOK : k.lbvI.OK σ.store
@@ -449,13 +362,14 @@ structure KeptOKW (fe : EnvV) (img : StoreImg) (k : KeptW) (σ : RState) : Prop 
 that the steps of one table, which build `KeptOKW`, need no line for them). `lit` (step 2c) holds the meaning of
 the word `S_LIT_RES`: its two bits are the literal basis over the well-known names AND the store's literal flags. -/
 structure KeptMore (fe : EnvV) (k : KeptW) (σ : RState) : Prop where
-  live : ∀ (e : Bool) (sl : Slot) (key v : Handle), ((σ.memos e).get sl).get? key = some v →
-    ConLecheX86.Prove.F7.LiveE σ.store v
+  live : (∀ (e : Bool) (sl : Slot) (key v : Handle), ((σ.memos e).get sl).get? key = some v →
+    ConLecheX86.Prove.F7.LiveE σ.store v) ∧ ConLecheX86.Prove.F7.HeadLam σ
   wfit : k.wb.toNat + 8 * Walk.aWords ≤ 2 ^ 64
   lsBack : ∀ u v, σ.lsimp.get? u = some v → ∃ lu,
     σ.store.decodeL u = some lu ∧ σ.store.decodeL v = some (Level.simplify lu)
-  /-- the answers of T8 / T9 are live expression nodes -/
-  liveT89 : ∀ h v, (σ.constTy.get? h = some v ∨ σ.constVal.get? h = some v) → ConLecheX86.Prove.F7.LiveE σ.store v
+  /-- the answers of T8 / T9 are live expression nodes; T8's value 1 is the mark 'asked once', no
+  node -/
+  liveT89 : ∀ h v, ((σ.constTy.get? h = some v ∧ v ≠ 1) ∨ σ.constVal.get? h = some v) → ConLecheX86.Prove.F7.LiveE σ.store v
   /-- the answers of T10 are live expression nodes (iota instantiates the rule body; M3k `KOK.ruleBody`) -/
   liveRB : ∀ key v, σ.ruleBody.get? key = some v → ConLecheX86.Prove.F7.LiveE σ.store v
   /-- the numeral bound is con-leche's default; no step changes it -/
@@ -511,22 +425,6 @@ theorem litResOK_iff (st : Store) (lr : BitVec 64) :
 
 /-- The kept part of the knot's view (`KView.keptOK`): the tables' EQUAL STATE and the other invariants. -/
 abbrev keptOKW (fe : EnvV) (img : StoreImg) (k : KeptW) (σ : RState) : Prop := KeptOKW fe img k σ ∧ KeptMore fe k σ
-
-omit [XHost] in
-/-- LBV's three facts out of the kept part (`lbvReadC`'s `args`, at the state's store). -/
-theorem keptOKW_lbv {fe : EnvV} {img : StoreImg} {k : KeptW} {σ : RState} (h : keptOKW fe img k σ) :
-    k.lbv.length = ConLecheX86.Prove.F5.Read.lbvWords ∧
-      k.lbvB.toNat + 8 * ConLecheX86.Prove.F5.Read.lbvWords ≤ 2 ^ 64 ∧ k.lbvI.OK σ.store :=
-  ⟨h.1.lbvLen, h.1.lbvFit, h.1.lbvOK⟩
-
-omit [XHost] in
-/-- **LBV's new words put back** (`lbvReadC`'s post): the kept part holds at the image with LBV's words replaced,
-given their length and their soundness at the state's store. -/
-theorem keptOKW_setLbv {fe : EnvV} {img : StoreImg} {k : KeptW} {σ : RState} (h : keptOKW fe img k σ)
-    (ws : List (BitVec 64)) (hl : ws.length = ConLecheX86.Prove.F5.Read.lbvWords)
-    (hok : ConLecheX86.Prove.F5.Read.LbvImg.OK ⟨k.lbvB, ws⟩ σ.store) :
-    keptOKW fe img { k with lbv := ws } σ :=
-  ⟨{ h.1 with lbvLen := hl, lbvOK := hok }, { h.2 with }⟩
 
 /-! ## The whole image and its cells -/
 
@@ -604,13 +502,5 @@ def wholeKView (L : WholeLaws) : ConLecheX86.Prove.F7.KView where
 /-- The whole image as the knot's image. -/
 def WholeImg.toK (L : WholeLaws) (x : WholeImg) : ConLecheX86.Prove.F7.KImg (wholeKView L) :=
   ⟨x.img, x.tv, x.env, x.kept, x.hs⟩
-
-/-- The knot's cells at the whole view ARE the whole cells (by `rfl`). -/
-theorem kcells_whole (L : WholeLaws) (S B : BitVec 64) (x : WholeImg) :
-    ConLecheX86.Prove.F7.KCells (wholeKView L) S B (x.toK L) = WholeCells S B x := rfl
-
-/-- The knot's representation at the whole view IS the whole representation (by `rfl`). -/
-theorem krep_whole (L : WholeLaws) (fe : EnvV) (x : WholeImg) (σ : RState) :
-    ConLecheX86.Prove.F7.KRep (wholeKView L) fe (x.toK L) σ = WholeRep fe x σ := rfl
 
 end ConLecheX86.Prove.View

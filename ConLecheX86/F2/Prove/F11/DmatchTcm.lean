@@ -524,9 +524,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dmatch
 open X86WP (XHost XInfixAt)
 open_if_ns ConLecheX86.F2.Prove.F11
 
-theorem code_eq_textF2 :
-    ConLecheX86.Prove.F11.Code.IbTargetClassMatch.code = ConLecheX86.Text.F2.fn.ib_target_class_match := by rfl
-
 variable [XHost]
 
 end ConLecheX86.F2.Prove.F11.Dmatch.Tcm

@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.BiInit.Cuts
 
 open Kraken.X64
@@ -26,12 +25,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {T : BiTabs} (x : Args T) (R : 
   xrun hk
   rename_i hc
   obtain ⟨hA, hB, hC, hD, hE, hF⟩ := hsaved
-  obtain ⟨hst, hv, hhr, hrl, hfr, hw2, he2, hc3, hdc, hfl, hgall, hwl, hbl, hpd⟩ := hok
+  obtain ⟨hst, hv, hhr, hrl, hfr, hw2, he2, hc3, hdc, hfl, hgall, hwl, hbl, hpd, hctx, hflo⟩ := hok
   xcut (.loop 0 ⟨x.img, x.vi, x.hs, x.r0, x.g0⟩)
   · rw [hE, hF] at hA1
     rw [hE] at hA2 hA3
     refine ⟨⟨by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp], hdf, hkept, hE, hF, rfl, rfl, rfl⟩,
-      ⟨Nat.zero_le _, rfl, rfl, hgall, hst, hv, Geom.refl _, hrl, hfr, hhr, hw2, he2, hc3, hdc, hfl, hwl, hbl, hpd⟩,
+      ⟨Nat.zero_le _, rfl, rfl, hgall, hst, hv, Geom.refl _, hrl, hfr, hhr, hw2, he2, hc3, hdc, hfl, hwl, hbl, hpd, hctx, hflo⟩,
       ⟨hA1, hA2, hA3, hA4, hA5, hA6, hA7, by unfold StackOK at hstk ⊢; rw [← hsp]; exact hstk⟩, ?_⟩
     rw [← hsp]; exact hal
   · have h16 : memRegion (s.regs.rsp.toBitVec - 48#64) 16 =

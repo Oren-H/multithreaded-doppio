@@ -3,9 +3,6 @@
 import ConLecheX86.Prove.F11.Drv.PushersSpec
 import ConLecheX86.Prove.F11.Drv.CheckBlockCode
 import ConLecheX86.Prove.F11.Drv.CheckBlockPassCode
-import Kraken.X64.Parser
-import X86WP.Core
-import ConLecheX86Text.F11Drv1
 import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.F11.TierKeep
 import ConLecheX86.F2.Prove.F7.EnvKView
@@ -49,7 +46,6 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.Prove.F11.Drv.CheckBlockSpec
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -137,7 +133,7 @@ section Contracts
 variable [XHost] (T : TierI)
 
 abbrev ibCPS {α β : Type} (sig : ISig α β) (m : α → EnvV → RM β) : Contract (IArgs T α) :=
-  ibWC T sig (fun _ => emp) m (fun a => RbPos T a ∧ RbSize T a)
+  ibWC T sig (fun _ => emp) m (fun a => RbPos T a ∧ RbSize T a ∧ NoneOpen T a)
 
 def passIC (PR : ConLecheX86.Prove.F11.Drv.PassViewB) (PL : ConLecheX86.Prove.F11.Drv.PassLive) (PS : ConLecheX86.Prove.F11.Drv.PassShapeB) (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.Drv.PassA) :=
   ibCPS T { regs := fun σ x t => ConLecheX86.Prove.F11.Drv.PassA.regs σ x t ∧ PS σ.store x.R x.b x.block x.pa x.p,
@@ -160,20 +156,6 @@ def tailIC (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (PR : ConLecheX86.Pro
            view := fun _ _ v => v, need := 48 + nd }
     (fun x fe => @checkBlockTailF2 RState T.I x.mode x.block { x.q with env1 := fe } x.Q)
     (fun a => L.img a.x.env = a.a.Ex ∧ a.a.St.Ext a.σ.store) (fun _ _ _ _ => True)
-
-def tablesIC (QV : ConLecheX86.Prove.F11.Drv.TablesView) (FA : ConLecheX86.Prove.F11.Drv.FlagsView) (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.Drv.TabA) :=
-  ibC T { regs := fun σ x t => G2.ShA.regs σ x t ∧ FA x.R x.pa x.p ∧ DeclAgree x.p,
-          res := fun v σ' s => (v = none → s.regs.rax.toBitVec = 0#64) ∧
-            ∀ ts, v = some ts → ∀ t ∈ ts, ∀ e ∈ t.bodies.toList, LiveE σ'.store e,
-          xcells := fun x => ROCells x.R ∗ x.b.cells, xacc := fun x => ROAcc x.R ∧ x.b.acc,
-          out := fun x v s rt rt' => match v with
-            | none => memRegion rt (rt'.toNat - rt.toNat)
-            | some Q => ∃∗ r1 : BitVec 64, ∃∗ r2 : BitVec 64,
-                ⌜rt.toNat ≤ r1.toNat ∧ r1.toNat ≤ r2.toNat ∧ r2.toNat ≤ rt'.toNat⌝ ∗
-                (memRegion rt (r1.toNat - rt.toNat) ∗ QV x.pa x.p s.regs.rax.toBitVec Q r1 r2 ∗
-                  memRegion r2 (rt'.toNat - r2.toNat)),
-          need := nd }
-    (fun x _ => @blockTablesF2 RState T.I x.p x.p.projMembers)
 
 def tablesKW (QV : ConLecheX86.Prove.F11.Drv.TablesView) (FA : ConLecheX86.Prove.F11.Drv.FlagsView) (nd : Nat) : Contract (IArgs T ConLecheX86.Prove.F11.Drv.TabA) :=
   ibKW T { regs := fun σ x t => G2.ShA.regs σ x t ∧ FA x.R x.pa x.p ∧ DeclAgree x.p,

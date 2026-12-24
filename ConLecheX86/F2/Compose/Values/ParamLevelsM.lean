@@ -1,5 +1,4 @@
-import ConLecheX86Text.Version14
-import ConLecheX86.Hand.Compose.Placed3.GenVarLs
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Compose.Placed3C16.Part2
 import ConLecheX86.F2.Compose.CutTieC3
 import ConLecheX86.F2.Compose.CutTieC16
@@ -45,6 +44,7 @@ import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+import ConLecheX86.F2.Prove.F11.Leaf.ParamLevelsText
 
 open Kraken.X64
 
@@ -171,7 +171,7 @@ theorem leafMkLParamK_of_mkLParamC (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) 
       ⟨hso', ⟨bvarOK_of_intern2 hso.wf hbv (fun _ e => by cases e) hm', hgo', hpo'⟩,
         L.env_step henv hso hext hstep, L.h_step hh hext,
         ConLecheX86.F2.Prove.View.WholeM.kept_stepM M L hkept hso hext hstep⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, ⟨rfl, hgb, hgl⟩, rfl, rfl,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, ⟨rfl, hgb, hgl⟩, rfl, rfl,
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).keptGeom_refl _⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
     · show (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ _ ⊢ _
@@ -213,9 +213,9 @@ theorem paramLevels_of_maker_textsM {code ro : Program}
         ConLecheX86.F2.Prove.Store.MkLParam.mkLParamC.Meets 0 (Kraken.Labels.label! "st_mk_lparam"))
     (p_st_mk_lparam : ConLecheX86.Text.F2.fn.st_mk_lparam <:+: code)
     (f_st_mk_llist : ∀ [XHost] [HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist k →
+      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_llist k →
         ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 (Kraken.Labels.label! "st_mk_llist"))
-    (p_st_mk_llist : ConLecheX86.Text.Version14.fn.st_mk_llist <:+: code) :
+    (p_st_mk_llist : ConLecheX86.Text.Version26.fn.st_mk_llist <:+: code) :
     ∀ [XHost] [HostOf code ro] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_param_levels k →
         ∀ {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : ConLecheX86.Model.Lim2}
@@ -234,27 +234,26 @@ theorem paramLevels_of_maker_textsM {code ro : Program}
       (f_st_mk_llist hll) 0)
 
 theorem inf3t_F11Leaf1_ib_param_levels_c16 :
-    ConLecheX86.Text.F2.fn.ib_param_levels <:+: ConLecheX86.Text.Version14.code := by
+    ConLecheX86.Text.F2.fn.ib_param_levels <:+: ConLecheX86.Text.Version26.code := by
   rw [← ConLecheX86.F2.Compose.CutTieC3.F11Leaf1_ib_param_levels_c3,
     ← ConLecheX86.F2.Compose.CutTieC16.ib_param_levels_c16c3]
   exact ConLecheX86.F2.Compose.Placed3C16.inf3_ib_param_levels
 
 theorem paramLevels_c16 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_param_levels k →
         ∀ {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : ConLecheX86.Model.Lim2}
           {Lw : ConLecheX86.F2.Prove.View.WholeLaws L2}, T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw →
           ∀ nd : Nat, 24 ≤ nd →
             (ConLecheX86.F2.Prove.F11.Leaf.paramLevelsG T nd).Meets 0
               (Kraken.Labels.label! "ib_param_levels") :=
-  paramLevels_of_maker_textsM (code := ConLecheX86.Text.Version14.code) (ro := ro)
+  paramLevels_of_maker_textsM (code := ConLecheX86.Text.Version26.code) (ro := ro)
     (fun hk => by
       obtain ⟨_, hkf⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_Pa1_st_gen_fix
       exact ConLecheX86.F2.Prove.Store.MkLParam.st_mk_lparam_meets_full hk hkf)
     ConLecheX86.F2.Compose.Placed3.inf3t_Pa1_st_mk_lparam
     (fun hk => by
-      obtain ⟨_, hkv⟩ := HostOf.placed (ro := ro) ConLecheX86.Hand.Compose.Placed3.inf3_st_gen_var_ls
-      exact ConLecheX86.F2.Prove.Store.MkLList.st_mk_llist_meets_full_f2 hk hkv)
+      exact ConLecheX86.F2.Prove.Store.MkLList.st_mk_llist_meets_full_f2 hk)
     ConLecheX86.F2.Compose.Placed3.inf3t_F1Fast1_st_mk_llist
 
 theorem theTierM_V_whole [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
@@ -262,7 +261,7 @@ theorem theTierM_V_whole [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L
     (ConLecheX86.F2.Compose.TierM.theTierMR M L).V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L :=
   ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M L
 
-theorem paramLevels_theTierM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+theorem paramLevels_theTierM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (nd : Nat) (hnd : 24 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.Leaf.paramLevelsG (ConLecheX86.F2.Compose.TierM.theTierMR M L) nd).Meets 0
@@ -270,7 +269,7 @@ theorem paramLevels_theTierM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Ver
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro) inf3t_F11Leaf1_ib_param_levels_c16
   exact paramLevels_c16 (ro := ro) (ConLecheX86.F2.Compose.TierM.theTierMR M L) hk (theTierM_V_whole M L) nd hnd
 
-theorem paramLevels_tierOfM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
+theorem paramLevels_tierOfM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (nd : Nat) (hnd : 24 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.Leaf.paramLevelsG (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
       (Kraken.Labels.label! "ib_param_levels") :=

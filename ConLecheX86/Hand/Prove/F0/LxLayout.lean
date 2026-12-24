@@ -17,7 +17,4 @@ def W_LX : Nat := 301989888
 /-- The level memo's 64-bit word that `entry_layout` writes: `S_LX_BASE := W' + W_LX`. -/
 def lxWordsM (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) := [(S_LX_BASE, at' W W_LX)]
 
-/-- Its offset. -/
-def lxOffs : List Nat := [S_LX_BASE]
-
 end ConLecheX86.Hand.Prove.F0.LxLayout

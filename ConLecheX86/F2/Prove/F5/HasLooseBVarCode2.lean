@@ -1,5 +1,5 @@
-import ConLecheX86Text.F2
 import Kraken.X64.Parser
+import AsmRead
 
 open Kraken.X64
 
@@ -308,7 +308,5 @@ def codeM : Program := m0 ++ m1 ++ m2 ++ m3 ++ m4 ++ m5 ++ m6 ++ m7 ++ m8 ++ m9 
 
 /-- The whole file. -/
 def code : Program := codeH ++ codeI ++ codeG ++ codeM
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.has_loose_bvar := by rfl
 
 end ConLecheX86.F2.Prove.F5.HLB

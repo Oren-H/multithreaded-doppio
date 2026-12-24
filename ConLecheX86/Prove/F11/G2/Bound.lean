@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.G2.Forms
-import ConLecheX86Text.F11G2_1
 import ConLecheX86.Prove.F7.KArm
 import ConLecheX86.Prove.F7.KFacts
 import X86WP.Loop.Tactic
@@ -44,7 +43,7 @@ macro_rules
   | `(tactic| xdropB $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-- The stack area at a frame of one pushed word (`[r - 8, r)`, `r` the entry's `rsp`). -/

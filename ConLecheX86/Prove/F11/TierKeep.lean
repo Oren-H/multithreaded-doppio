@@ -26,10 +26,6 @@ def ibKW {α β : Type} (sig : ISig α β) (m : α → EnvV → RM β) (wargs : 
       (KCells T.V a.S a.B x' ∗ KnotWords a.S a.lim φ' false ∗ IbRoom a.S a.rb rt' a.rl ∗ sig.xcells a.a ∗
         sig.out a.a v s a.rt rt' ∗ memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)) }
 
-/-- `ibKW` meets what `ibWC` meets with no written cells: its post is stronger. -/
-theorem ibKW_pre {α β : Type} (sig : ISig α β) (m : α → EnvV → RM β) (wargs : IArgs T α → Prop) :
-    (ibKW T sig m wargs).pre = (ibWC T sig (fun _ => emp) m wargs).pre := rfl
-
 theorem wpS_callKW {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64}
     {β γ : Type} {sig : ISig β γ} {m : β → EnvV → RM γ} {wargs : IArgs T β → Prop}

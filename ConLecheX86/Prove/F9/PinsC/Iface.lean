@@ -68,6 +68,8 @@ structure QRep {T : Tables} (x : QX T) : Prop where
   wlen : x.ws.length = ConLecheX86.Prove.Walk.aWords
   wfit : x.wb.toNat + 8 * ConLecheX86.Prove.Walk.aWords ≤ 2 ^ 64
   stamps : ConLecheX86.Prove.Walk.StampsLe x.gen x.ws
+  /-- nothing of the core is open (the slots of equations and certificates hold variables) -/
+  closed : x.st.ctx = []
 
 /-- **The access facts of the cells**. -/
 def QAcc [XHost] {T : Tables} (x : QX T) : Prop :=
@@ -194,8 +196,6 @@ def sigE (T : Tables) : QSig T Handle where
   regs x e t := t.regs.rdi.toBitVec.toNat = e ∧ ∃ v, x.st.node? e = some (.e v)
   need := 32
 
-def crC (T : Tables) : Contract (QArgs T Handle) := qC (sigE T) (fun x e => crM x e)
-
 /-- **`pin_term_guard`**. -/
 def termGuardC (T : Tables) : Contract (QArgs T Handle) := qC (sigE T) (fun x e => termGuardM x e)
 
@@ -205,17 +205,6 @@ structure NSArgs where
   kd : Nat
   t : Nat
   lp : Nat
-
-/-- `nat_shape(rdi = n, rsi = kd, rdx = t, rcx = lp)`: a name node, a kind code, an expression handle, 0 or 1. -/
-def sigNS (T : Tables) : QSig T NSArgs where
-  regs x a t := t.regs.rdi.toBitVec.toNat = a.n ∧ (∃ v, x.st.node? a.n = some (.n v)) ∧
-    t.regs.rsi.toBitVec = BitVec.ofNat 64 a.kd ∧ a.kd < 2 ^ 32 ∧ t.regs.rdx.toBitVec = BitVec.ofNat 64 a.t ∧
-    a.t < 2 ^ 32 ∧ t.regs.rcx.toBitVec = BitVec.ofNat 64 a.lp ∧ a.lp ≤ 1
-  need := 32
-
-/-- **`nat_shape`**: gives up only through `env_find`. -/
-def natShapeC (T : Tables) : Contract (QArgs T NSArgs) :=
-  qC (sigNS T) (fun x a => some (natShapeM x a.n a.kd a.t a.lp))
 
 /-- `subst_const0`'s arguments. -/
 structure SC0Args where

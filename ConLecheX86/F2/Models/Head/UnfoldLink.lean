@@ -4,6 +4,7 @@ public import ConLecheX86.F2.Models.Head.UnfoldLim
 public import ConLecheX86.F2.Models.Head.LazyBody
 public import ConLecheX86.F2.Models.Head.ForceLink
 public import ConLecheX86.F2.Models.Head.Safe
+public import ConLecheX86.F2.Models.Head.ProjOneLink
 import ConLecheX86.F2.Models.LamWantedLink
 import ConLeche.Verify.InferLemmas
 
@@ -42,12 +43,6 @@ def CoreOK (P env : Env) (fe : EnvV) (eager : Bool) (k : KnotH) (C : EnvV → Bo
     (∀ a ∈ args, s₀.store.lbr a = 0) → Runs P env fe s₀ (wmCoreH (wmPc C fe eager k d lim) t L args i) (fun st o => ∀ v, o = some v → ∃ j W, j ≤ 4096 ∧
       CoreChain .verified eager env true d (FromLimit env lim) j (Expr.mkAppN (T'.instantiateList (As.take i).reverse) (As.drop i)) W ∧
       st.decodeE v = some W ∧ W.WScoped d)
-
-/-- **What is asked of the one walk** for levels and values. -/
-def LrRuns (P env : Env) (fe : EnvV) (lr : Handle → Handle → Array Handle → RM Handle) : Prop :=
-  ∀ {s₀ : RState} {t L : Handle} {args : Array Handle} {T T' : Expr} {As : Array Expr}, KOKL P env fe s₀ → s₀.store.decodeE t = some T → L ≠ 0 →
-    LvR s₀.store env L T T' → T.looseBVarsBounded args.size = true → ArgsDec s₀.store args As →
-    Runs P env fe s₀ (lr L t args) (fun st r => st.decodeE r = some (T'.instantiateList As.toList.reverse))
 
 /-- The table of counts changes nothing that is known. -/
 def AskOK (P env : Env) (fe : EnvV) (ask : Handle → RM Bool) : Prop := ∀ {s₀ : RState} (h : Handle), KOKL P env fe s₀ → Runs P env fe s₀ (ask h) (fun _ _ => True)
@@ -446,7 +441,7 @@ theorem unfoldLimH_ok {lr : Handle → Handle → Array Handle → RM Handle} (h
     exact Runs.pure' hs (by unfold unfoldDefinition; rw [hGv])
 
 /-- **The loop on the head machine is con-leche's.** -/
-theorem lazyLoopW_ok {lr : EnvV → Handle → Handle → Array Handle → RM Handle} (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hpt : ConLecheX86.Link.Head.TabCtor env)
+theorem lazyLoopW_ok {lr : EnvV → Handle → Handle → Array Handle → RM Handle} (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hpt : ConLecheX86.Link.M3c.FieldOK P env fe)
     (hC : CoreOK P env fe eager k C) (hlr : LrRuns P env fe (lr fe)) (hask : AskOK P env fe (C fe eager k).askRaw)
     (hlink : ∀ {σ : RState} {n : Handle} {c : CInfoH}, KOKL P env fe σ → fe.base.findH σ.store n = some c → fe.findV σ.store n = some c) :
     LoopOK P env fe eager (lazyLoopW C fe eager k lr) :=

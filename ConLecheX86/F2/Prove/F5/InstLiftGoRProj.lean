@@ -99,7 +99,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
     obtain ⟨hwf1, hx1, hdr1⟩ := ilw_grows x.vs e _ x.st _ st1 hiok.wf hvsx hde hrun1
     have hls1 : LS.OK x t.regs.r14.toBitVec ⟨st1, img1, vi1, gen1, ws1⟩ :=
       ⟨hok1, hvok1, hvacc1, hgr1, hx1, hlen1, hmemo1, hst1, hlive1⟩
-    have hwB1 : WrOK s.regs.r15.toBitVec (4 * img1.us.length) := by rw [hgr1.len]; exact hwB
+    have hwB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := by rw [hgr1.len]; exact hwB
     have hj41 : s.regs.rdi.toBitVec.toNat + 8 ≤ img1.us.length := by rw [hgr1.len]; exact hj4
     have hv1 := projR_view_ext hx1 hv
     obtain ⟨-, hfo1, -, -⟩ := Walk.LiftGo.node_words hok1 hv1

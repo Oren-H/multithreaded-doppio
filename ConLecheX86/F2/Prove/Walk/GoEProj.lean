@@ -57,7 +57,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
       some ee := by rw [hhi]; exact hdecw
   have hsac := hsa.of_grow hc.grow
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsac.1
-  have hwB : WrOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsac.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsac.2.1
   have hbpS : s.regs.rbp.toBitVec.toNat = satLbr := by rw [hbp]; exact hbpE
   simp only [GoM.frame5, GoM.cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [← h14, ← h15]
@@ -165,7 +165,7 @@ theorem r_projE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
   have hw8 : s.regs.rbx.toBitVec.toNat + 8 ≤ c.img.us.length := by rw [hbx]; exact hspan
   have hsac := hsa.of_grow hc.grow
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsac.1
-  have hwB : WrOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsac.2.1
+  have hwB : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsac.2.1
   have hsac' := hsac
   rw [← h14, ← h15] at hsac'
   have hvac := hc.vacc
@@ -209,7 +209,7 @@ theorem r_projE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
     intro ra' a' s' hends hm'
     obtain ⟨rfl, -, h14', h15', hdf', hk'⟩ := hends
     exact Runs.done (Or.inl (GoM.go_exh (dm := dm) (h14'.trans h14) (h15'.trans h15) hdf' (GoM.Kept.trans' hkept hk')
-      (by have h0 := hm'; repeat (first | exact h0 | replace h0 := GoM.any_absorb h0))))
+      (by have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := GoM.any_absorb h0))))
   case hret =>
     intro s' _
     simp only [ConLecheX86.F2.Prove.Store.mkProjVC, mkVC2]

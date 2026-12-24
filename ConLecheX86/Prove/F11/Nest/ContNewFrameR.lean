@@ -1,6 +1,9 @@
-import ConLecheX86.Prove.F11.Nest.ContNewDefs
-import ConLecheX86.Prove.F11.NestC
-import ConLecheX86.Prove.F11.Nest.ContNewRet
+import ConLecheX86.Prove.F11.Nest.ROForms
+import ConLecheX86.Prove.F11.Nest.Contracts2
+import ConLecheX86.Prove.F11.Nest.Freeze
+import Kraken.X64.Parser
+import X86WP.Core
+import AsmRead
 import ConLecheX86.Prove.F11.RfvPolicy
 
 open Kraken.X64
@@ -15,10 +18,8 @@ open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 
 namespace ConLecheX86.Prove.F11.Nest.ContNew
 
-open ConLecheX86.Prove.F11.Nest.PosFileCode
 open ConLecheX86.Prove.F11.Nest
-open ConLecheX86.Prove.F11.NestSt (dsClosedC DCArgs walkStackC WSArgs acceptC AGArgs closedM
-  resB01 walkStackSig dsClosedSig acceptSig dsClosedKC acceptKC)
+open ConLecheX86.Prove.F11.NestSt (DCArgs WSArgs AGArgs resB01 walkStackSig dsClosedSig acceptSig)
 
 section Model
 
@@ -36,7 +37,7 @@ macro_rules
   | `(tactic| sdropF $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 syntax "xcallIE " term:max " with " term:max " (" &"frame" " := " ident ")" : tactic

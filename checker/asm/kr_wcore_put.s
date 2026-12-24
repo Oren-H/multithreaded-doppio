@@ -15,11 +15,8 @@ kr_wcore_put__write:
     movl %esi, 20(%r15,%rdi,4)
     retq
 kr_wcore_put__t2m:
-    movabsq $11400714819323198485, %rax
-    imulq %rdi, %rax
-    movzbl 1512(%r14), %ecx
-    shrq %cl, %rax
-    andq $-8, %rax
+    leaq (,%rdi,4), %rax
+    andq 1504(%r14), %rax
     movq 1496(%r14), %r8
 kr_wcore_put__probe:
     movq (%r8,%rax), %rcx
@@ -28,7 +25,11 @@ kr_wcore_put__probe:
     cmpl %edi, %ecx
     je kr_wcore_put__store
     addq $8, %rax
-    andq 1504(%r14), %rax
+    testb $127, %al
+    jne kr_wcore_put__probe
+    subq $8, %rsp
+    callq kr_far_t2m
+    addq $8, %rsp
     jmp kr_wcore_put__probe
 kr_wcore_put__new:
     movq 1520(%r14), %rcx

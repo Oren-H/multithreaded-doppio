@@ -48,8 +48,6 @@ theorem dv_snoc (A : List UInt8) (d : UInt8) : dv (A ++ [d]) = 10 * dv A + (d.to
   rw [List.foldl_append]
   rfl
 
-theorem dv_nil : dv [] = 0 := rfl
-
 theorem dv_cons (d : UInt8) (A : List UInt8) : dv (d :: A) = (d.toNat - 48) * 10 ^ A.length + dv A := by
   rw [show d :: A = [d] ++ A from rfl, dv_append]
   congr 2

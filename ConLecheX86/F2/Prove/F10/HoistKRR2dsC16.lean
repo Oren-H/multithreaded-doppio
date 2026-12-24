@@ -9,6 +9,7 @@ import ConLecheX86.F2.Prove.F10.PrepCC16
 import ConLecheX86.F2.Prove.F10.PartPrepTwinC16
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -783,13 +784,62 @@ theorem r_dsetK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp
     rw [e78, rds_aEK x g (by omega)]
   simp only [fr, bodyC, areaC, StoreCells2, DeclCells, OrderCells]
   rw [← hrcx]
+  have E0 := fun (_ : Unit) => (⟨⟨hx34, hgi, hcs, hbx, h21, h22, h17, h12, hik⟩, ⟨htgk, hbp, hrcx, hsp, h14, h15, hdf,
+      hm6, hn28⟩, ⟨ht30, hmle, hv10, hv26, hfit, hixl, htsl, hosl, hvsl⟩, ⟨hskl, hcsl, hf0, hf1, hf2, hf3, hf4, hf32,
+      hf5⟩, ⟨hf10, hf11, hf12, hf13, hf14, hf15, hf16, hf78, hole⟩, ⟨hf30, hf31, hgile, hopl, hoo, hAw, hOw, hDw,
+      hBw⟩, ⟨hS, hlg31, htOff, hTw, a4, hcsm, e1, e2, e3⟩, ⟨e4w, e78, e30, e19, hdn, hdcap, hnc, hc58, hcc⟩, ⟨hc4,
+      jrbp4, hsh, hsh8, heOff, hgenle, h13⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+  clear hx34 hgi hcs hbx h21 h22 h17 h12 hik htgk hbp hrcx hsp h14 h15 hdf hm6 hn28 ht30 hmle hv10 hv26 hfit hixl htsl
+    hosl hvsl hskl hcsl hf0 hf1 hf2 hf3 hf4 hf32 hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf16 hf78 hole hf30 hf31 hgile hopl
+    hoo hAw hOw hDw hBw hS hlg31 htOff hTw a4 hcsm e1 e2 e3 e4w e78 e30 e19 hdn hdcap hnc hc58 hcc hc4 jrbp4 hsh hsh8
+    heOff hgenle h13
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_frame
+    (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (ConLecheX86.Prove.Store.pointsToWords32 s.regs.rcx.toBitVec im.ts))
+    (by xent) (fun F0 hF0 => ?_)
   xrun hk
+  all_goals subst hF0
+  all_goals refine match E0 () with
+    | ⟨⟨hx34, hgi, hcs, hbx, h21, h22, h17, h12, hik⟩, ⟨htgk, hbp, hrcx, hsp, h14, h15, hdf, hm6, hn28⟩,
+              ⟨ht30, hmle, hv10, hv26, hfit, hixl, htsl, hosl, hvsl⟩, ⟨hskl, hcsl, hf0, hf1, hf2, hf3, hf4, hf32,
+              hf5⟩, ⟨hf10, hf11, hf12, hf13, hf14, hf15, hf16, hf78, hole⟩, ⟨hf30, hf31, hgile, hopl, hoo, hAw, hOw,
+              hDw, hBw⟩, ⟨hS, hlg31, htOff, hTw, a4, hcsm, e1, e2, e3⟩, ⟨e4w, e78, e30, e19, hdn, hdcap, hnc, hc58,
+              hcc⟩, ⟨hc4, jrbp4, hsh, hsh8, heOff, hgenle, h13⟩⟩ => ?_
   simp (disch := omega) only [rds_getD_set_neK]
   rw [e1]
+  have E1 := fun (_ : Unit) => (⟨⟨hx34, hgi, hcs, hbx, h21, h22, h17, h12, hik⟩, ⟨htgk, hbp, hrcx, hsp, h14, h15, hdf,
+      hm6, hn28⟩, ⟨ht30, hv10, hv26, hfit, hixl, htsl, hosl, hvsl, hskl⟩, ⟨hf0, hf1, hf2, hf3, hf4, hf32, hf5, hf10,
+      hf11⟩, ⟨hf12, hf13, hf14, hf15, hf16, hf78, hole, hf30, hf31⟩, ⟨hgile, hopl, hoo, hAw, hDw, hBw, hS, hlg31,
+      htOff⟩, ⟨hTw, a4, htsm, hTwR, e1, e2, e3, e4w, e78⟩, ⟨e30, e19, hdn, hdcap, hnc, hc58, hcc, hc4, jrbp4⟩, ⟨hsh,
+      hsh8, heOff, hgenle, h13⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _))
+  clear hx34 hgi hcs hbx h21 h22 h17 h12 hik htgk hbp hrcx hsp h14 h15 hdf hm6 hn28 ht30 hv10 hv26 hfit hixl htsl hosl
+    hvsl hskl hf0 hf1 hf2 hf3 hf4 hf32 hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf16 hf78 hole hf30 hf31 hgile hopl hoo hAw
+    hDw hBw hS hlg31 htOff hTw a4 htsm hTwR e1 e2 e3 e4w e78 e30 e19 hdn hdcap hnc hc58 hcc hc4 jrbp4 hsh hsh8 heOff
+    hgenle h13
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_frame
+    (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (ConLecheX86.Prove.Store.pointsToWords32 x.o.ob im.cs))
+    (by xent) (fun F0 hF0 => ?_)
   xrun hk
+  all_goals subst hF0
+  all_goals refine match E1 () with
+    | ⟨⟨hx34, hgi, hcs, hbx, h21, h22, h17, h12, hik⟩, ⟨htgk, hbp, hrcx, hsp, h14, h15, hdf, hm6, hn28⟩,
+              ⟨ht30, hv10, hv26, hfit, hixl, htsl, hosl, hvsl, hskl⟩, ⟨hf0, hf1, hf2, hf3, hf4, hf32, hf5, hf10,
+              hf11⟩, ⟨hf12, hf13, hf14, hf15, hf16, hf78, hole, hf30, hf31⟩, ⟨hgile, hopl, hoo, hAw, hDw, hBw, hS,
+              hlg31, htOff⟩, ⟨hTw, a4, htsm, hTwR, e1, e2, e3, e4w, e78⟩, ⟨e30, e19, hdn, hdcap, hnc, hc58, hcc, hc4,
+              jrbp4⟩, ⟨hsh, hsh8, heOff, hgenle, h13⟩⟩ => ?_
   simp (disch := omega) only [rds_getD_set_neK]
   rw [jrbp4, e2]
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (x.d.db ↦₆₄* x.d.dw)) (by xent) (fun F0 hF0 => ?_)
   xstep 1
+  all_goals subst hF0
   rw [hsh8]
   obtain ⟨hcc2, hxse⟩ := rds_xsK x hmle hcb hkM
   have hce : x.o.cells.getD kk 0#32 = im.cs.getD kk 0#32 := by rw [hcs]
@@ -821,7 +871,30 @@ theorem r_dsetK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp
   have hcc32 : 32 * (im.cs.getD kk 0#32).toNat + 16 < 2 ^ 64 := by
     have := (im.cs.getD kk 0#32).isLt
     omega
+  have E2 := fun (_ : Unit) => (⟨⟨hx34, hgi, hcs, hbx, h21, h22, h17, h12, hik⟩, ⟨hkM, htgk, hbp, hrcx, hsp, h14, h15,
+      hdf, hm6⟩, ⟨hmn, hn28, ht30, hmle, hv10, hv26, hfit, hixl, htsl⟩, ⟨hosl, hvsl, hskl, hcsl, hf0, hf1, hf2, hf3,
+      hf4⟩, ⟨hf32, hf5, hf10, hf11, hf12, hf13, hf14, hf15, hf16⟩, ⟨hf78, hole, hf30, hf31, hgile, hopl, hoo, hAw,
+      hOw⟩, ⟨hBw, hS, hlg31, htOff, hTw, hkk64, a4, htsm, hcsm⟩, ⟨hTwR, e1, e2, e3, e4w, e78, e30, e19, jrbp⟩, ⟨jrbp4,
+      hsh8, heOff, hgenle, h13, hxse, hce, htagv, hrootsB⟩, ⟨hgltM, hgm, hoi32, htsv, h19A, h20A, h23A, hfwAlen⟩⟩ :
+      (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+      ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+      _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
+      ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
+  clear hx34 hgi hcs hbx h21 h22 h17 h12 hik hkM htgk hbp hrcx hsp h14 h15 hdf hm6 hmn hn28 ht30 hmle hv10 hv26 hfit
+    hixl htsl hosl hvsl hskl hcsl hf0 hf1 hf2 hf3 hf4 hf32 hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf16 hf78 hole hf30 hf31
+    hgile hopl hoo hAw hOw hBw hS hlg31 htOff hTw hkk64 a4 htsm hcsm hTwR e1 e2 e3 e4w e78 e30 e19 jrbp jrbp4 hsh8
+    heOff hgenle h13 hxse hce htagv hrootsB hgltM hgm hoi32 htsv h19A h20A h23A hfwAlen
+  xnorm
+  refine ConLecheX86.F2.Store.Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (x.d.db ↦₆₄* x.d.dw)) (by xent) (fun F0 hF0 => ?_)
   xrun hk
+  all_goals subst hF0
+  all_goals refine match E2 () with
+    | ⟨⟨hx34, hgi, hcs, hbx, h21, h22, h17, h12, hik⟩, ⟨hkM, htgk, hbp, hrcx, hsp, h14, h15, hdf, hm6⟩,
+              ⟨hmn, hn28, ht30, hmle, hv10, hv26, hfit, hixl, htsl⟩, ⟨hosl, hvsl, hskl, hcsl, hf0, hf1, hf2, hf3,
+              hf4⟩, ⟨hf32, hf5, hf10, hf11, hf12, hf13, hf14, hf15, hf16⟩, ⟨hf78, hole, hf30, hf31, hgile, hopl, hoo,
+              hAw, hOw⟩, ⟨hBw, hS, hlg31, htOff, hTw, hkk64, a4, htsm, hcsm⟩, ⟨hTwR, e1, e2, e3, e4w, e78, e30, e19,
+              jrbp⟩, ⟨jrbp4, hsh8, heOff, hgenle, h13, hxse, hce, htagv, hrootsB⟩, ⟨hgltM, hgm, hoi32, htsv, h19A,
+              h20A, h23A, hfwAlen⟩⟩ => ?_
   ·
     have hc5 : BitVec.setWidth 32 (BitVec.setWidth 8
         (x.d.dw.getD (4 * (im.cs.getD kk 0#32).toNat) 0#64)) = 5#32 := by assumption
@@ -956,7 +1029,35 @@ theorem r_dsetK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp
     have hw3b : 8 * (x.d.dw.getD (4 * (im.cs.getD kk 0#32).toNat + 3) 0#64).toNat + 8 < 2 ^ 64 := by
       have := hds.bcap32
       omega
+    have E3 := fun (_ : Unit) => (⟨⟨hx34, hgi, hcs, hbx, h21, h22, h17, h12, hik⟩, ⟨hkM, htgk, hbp, hrcx, hsp, h14,
+        h15, hdf, hm6⟩, ⟨hmn, hn28, ht30, hmle, hv10, hv26, hfit, hixl, htsl⟩, ⟨hosl, hvsl, hskl, hcsl, hf0, hf1, hf2,
+        hf3, hf4⟩, ⟨hf32, hf5, hf10, hf11, hf12, hf13, hf14, hf15, hf16⟩, ⟨hf78, hole, hf30, hf31, hgile, hopl, hoo,
+        hAw, hOw⟩, ⟨hDw, hS, hlg31, htOff, hTw, hkk64, a4, htsm, hcsm⟩, ⟨hTwR, e1, e2, e3, e4w, e78, e30, e19, hdn⟩,
+        ⟨hdcap, hnc, hc58, hcc, hc4, jrbp, jrbp4, hsh, hsh8⟩, ⟨heOff, hgenle, h13, hxse, hce, htagv, hrootsB, hgltM,
+        hgm⟩, ⟨hoi32, htsv, h19A, h20A, h23A, hfwAlen, hcc32, hc6, ht6⟩, ⟨hrr, hnT, hnC, hnR, hblen, hhdr, hidx3,
+        hidx3', hblen2, htle⟩⟩ :
+        (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧
+        _ ∧ _ ∧ _ ∧ _ ∧ _))
+    clear hx34 hgi hcs hbx h21 h22 h17 h12 hik hkM htgk hbp hrcx hsp h14 h15 hdf hm6 hmn hn28 ht30 hmle hv10 hv26 hfit
+      hixl htsl hosl hvsl hskl hcsl hf0 hf1 hf2 hf3 hf4 hf32 hf5 hf10 hf11 hf12 hf13 hf14 hf15 hf16 hf78 hole hf30
+      hf31 hgile hopl hoo hAw hOw hDw hS hlg31 htOff hTw hkk64 a4 htsm hcsm hTwR e1 e2 e3 e4w e78 e30 e19 hdn hdcap
+      hnc hc58 hcc hc4 jrbp jrbp4 hsh hsh8 heOff hgenle h13 hxse hce htagv hrootsB hgltM hgm hoi32 htsv h19A h20A h23A
+      hfwAlen hcc32 hc6 ht6 hrr hnT hnC hnR hblen hhdr hidx3 hidx3' hblen2 htle
+    xnorm
+    refine ConLecheX86.F2.Store.Given.wpS_frame (A := (s.regs.rsp.toBitVec ↦₆₄* _) ∗ (x.d.bb ↦₆₄* x.d.bw)) (by xent) (fun F0 hF0 => ?_)
     xrun hk
+    all_goals subst hF0
+    all_goals refine match E3 () with
+      | ⟨⟨hx34, hgi, hcs, hbx, h21, h22, h17, h12, hik⟩, ⟨hkM, htgk, hbp, hrcx, hsp, h14, h15, hdf, hm6⟩,
+                ⟨hmn, hn28, ht30, hmle, hv10, hv26, hfit, hixl, htsl⟩, ⟨hosl, hvsl, hskl, hcsl, hf0, hf1, hf2, hf3,
+                hf4⟩, ⟨hf32, hf5, hf10, hf11, hf12, hf13, hf14, hf15, hf16⟩, ⟨hf78, hole, hf30, hf31, hgile, hopl,
+                hoo, hAw, hOw⟩, ⟨hDw, hS, hlg31, htOff, hTw, hkk64, a4, htsm, hcsm⟩, ⟨hTwR, e1, e2, e3, e4w, e78, e30,
+                e19, hdn⟩, ⟨hdcap, hnc, hc58, hcc, hc4, jrbp, jrbp4, hsh, hsh8⟩, ⟨heOff, hgenle, h13, hxse, hce,
+                htagv, hrootsB, hgltM, hgm⟩, ⟨hoi32, htsv, h19A, h20A, h23A, hfwAlen, hcc32, hc6, ht6⟩, ⟨hrr, hnT,
+                hnC, hnR, hblen, hhdr, hidx3, hidx3', hblen2, htle⟩⟩ => ?_
     generalize hfwA : ((im.fw.set 20 (im.fw.getD 20 0#64 |||
         1#64 <<< ((BitVec.extractLsb' 0 8 (im.fw.getD 30 0#64)).toNat &&& 63))).set 19
         (im.fw.getD 19 0#64 + 1#64)).set 23 0#64 = fwA

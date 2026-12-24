@@ -1,9 +1,3 @@
-import ConLecheX86.Prove.Env.Halves
-import ConLecheX86.Prove.Store.WordsAt
-import ConLecheX86.Pilot.WordArrays
-import ConLecheX86.Prove.F9.ClCheckCapSmall
-import ConLecheX86.Prove.F1.IdMaps
-import ConLecheX86.Prove.F10.HoistSpecC16
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.FrPost.HalfMT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
@@ -12,7 +6,6 @@ import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
 import ConLecheX86.F2.Prove.Env.Base
@@ -82,7 +75,7 @@ open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
-open ConLecheX86.F2.Compose.FrPostM.HalfMT (XT)
+open ConLecheX86.F2.Compose.FrPostM.HalfMT (XTo)
 open ConLecheX86.Prove.F10.HoistC16 (HImg HCells depsA depsBytes)
 open ConLecheX86.F2.Prove.F10.HoistRoom (hoistV)
 
@@ -103,13 +96,13 @@ theorem carve_of_kept (M : LMap) (S B : BitVec 64)
     (nb : Nat) (hb : hi.area.length = 4 * nb)
     (hsum : ids.nm.cells.length + (ids.lv.cells.length + (ids.ex.cells.length + nb)) =
       M.arenaWords - M.arenaLimit) :
-    XT hoistV S ids hi ⊢ F2.Prove.F9.ClCheckCap.topRoom M S B ∗ anyHeap := by
-  have hx : XT hoistV S ids hi =
+    XTo hoistV S ids hi ⊢ F2.Prove.F9.ClCheckCap.topRoom M S B ∗ anyHeap := by
+  have hx : XTo hoistV S ids hi =
       ((ids.nm.base ↦₃₂* ids.nm.cells) ∗ ((ids.lv.base ↦₃₂* ids.lv.cells) ∗
         ((ids.ex.base ↦₃₂* ids.ex.cells) ∗ (((S + 1608#64) ↦₆₄ hi.hb) ∗
           (((S + 2160#64) ↦₆₄ BitVec.ofNat 64 hi.hx) ∗
             ((hi.hb ↦ₛ hi.area) ∗ (depsA ↦ᵣ depsBytes))))))) := by
-    unfold XT
+    unfold XTo
     simp only [ConLecheX86.Compose.Supply.PartCarve.ptw32_eq]
     rfl
   rw [hx]

@@ -302,38 +302,6 @@ theorem applyLineM_pw {room : Room} {p p' : PState} {r : LineRec} {n : Nat} (hp 
   · rw [ite_eq_right (by simpa using hpl)] at h
     cases h
 
-theorem linesM_pw {room : Room} : ∀ {ls : List (List UInt8)} {p p' : PState}, PW p →
-    ConLecheX86.F2.Prove.F1.Lines.linesM room p ls = .ok p' → PW p'
-  | [], p, p', hp, h => by cases h; exact hp
-  | l :: ls, p, p', hp, h => by
-    rw [ConLecheX86.F2.Prove.F1.Lines.linesM_cons] at h
-    cases hl : ConLecheX86.F2.Prove.F1.Lines.lineStep room p l with
-    | error e => rw [hl] at h; cases h
-    | ok p₁ =>
-      rw [hl] at h
-      refine linesM_pw (p := p₁) ?_ h
-      unfold ConLecheX86.F2.Prove.F1.Lines.lineStep at hl
-      split at hl
-      · exact applyLineM_pw hp hl
-      · cases hl
-
-/-- **The line fold keeps the invariant.** -/
-theorem streamM_pw {room : Room} {ls : List (List UInt8)} {p p' : PState} (hp : PW p)
-    (h : ConLecheX86.F2.Prove.F1.Lines.streamM room p ls = .ok p') : PW p' := by
-  cases ls with
-  | nil => cases h; exact hp
-  | cons l ls =>
-    rw [ConLecheX86.F2.Prove.F1.Lines.streamM_cons] at h
-    cases hl : ConLecheX86.F2.Prove.F1.Lines.headStep room p l with
-    | error e => rw [hl] at h; cases h
-    | ok p₁ =>
-      rw [hl] at h
-      refine linesM_pw (p := p₁) ?_ h
-      unfold ConLecheX86.F2.Prove.F1.Lines.headStep at hl
-      split at hl
-      · exact applyLineM_pw hp hl
-      · cases hl
-
 /-- **The start state satisfies the invariant** on a `WF2` store. -/
 theorem startM_pw {st : Store} {p : PState} (hwf : st.WF2) (h : startMF2 st = .ok p) : PW p := by
   unfold startMF2 at h
@@ -356,28 +324,5 @@ theorem startM_pw {st : Store} {p : PState} (hwf : st.WF2) (h : startMF2 st = .o
     subst hg'
     simp [d2]
   · simp at hg
-
-/-! ## `StreamOK` with no hypothesis -/
-
-theorem streamOK_closed_of_usize (husz : USize.size = 2 ^ 64) (room : Room) :
-    ConLecheX86.F2.Prove.F10.FrMain.StreamOK room := by
-  intro st p p' b hwf hb hs hstream
-  have hsz : (ByteArray.mk (bytesU b).toArray).size < USize.size := by
-    show (bytesU b).toArray.size < USize.size
-    simpa [bytesU, husz] using hb
-  have hdata : (ByteArray.mk (bytesU b).toArray).data.toList = bytesU b := by simp
-  have hps : parseStreamF2 rdSpec room st (ByteArray.mk (bytesU b).toArray) = .ok (p'.st, p'.decls) :=
-    ConLecheX86.F2.Compose.FrPost.parseStream_of_stream hsz hs (by rw [hdata]; exact hstream)
-  obtain ⟨-, hle, r, -, hmap⟩ :=
-    ConLecheX86.Link.Parse.parseStream_linkF2 rdSpec_sound hwf.toWF hps
-  exact ⟨(streamM_pw (startM_pw hwf hs) hstream).1, hle,
-    fun d hd => ConLecheX86.Prove.F10.FrMain.fm_isSome_of_mapM hmap d hd,
-    ConLecheX86.F2.Compose.Supply.PartStream.streamM_nn0
-      (ConLecheX86.F2.Prove.F1.PgView.startM_names hs) hstream⟩
-
-/-- The same from the form the project's top theorems carry. -/
-theorem streamOK_closed (h64 : System.Platform.numBits = 64) (room : Room) :
-    ConLecheX86.F2.Prove.F10.FrMain.StreamOK room :=
-  streamOK_closed_of_usize (by simp [USize.size, h64]) room
 
 end ConLecheX86.F2.Compose.Supply.StreamWF2

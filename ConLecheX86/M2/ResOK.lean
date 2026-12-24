@@ -55,7 +55,7 @@ theorem resOf_sound {st st' : Store} {env : Env} {v : Node} {h : Handle} (hwf' :
     | fvar idx ty =>
       simp only [Store.resOf] at hb
       obtain ⟨ety, hety, hres⟩ := hR ty hb
-      refine ⟨.fvar idx ety, ?_, by simpa [ResT, resolves] using hres⟩
+      refine ⟨.fvar (Store.numIn st'.ctx h idx) ety, ?_, by simpa [ResT, resolves] using hres⟩
       simp [decodeE_ext hx hety]
     | sort u =>
       obtain ⟨U, hU⟩ := Option.isSome_iff_exists.mp (show (st.decodeL u).isSome = true from hk)
@@ -152,16 +152,16 @@ theorem ResOK.of_bits {st st' : Store} {env : Env} (hR : ResOK env st) (hx : Ext
 
 theorem ResOK.setDecl {st : Store} {env : Env} (hR : ResOK env st) (n : Handle) (d : Nat) :
     ResOK env (st.setDecl n d) :=
-  ResOK.of_bits hR ⟨fun _ _ hh => hh, Nat.le_refl _, rfl⟩ (fun _ hg => hg)
+  ResOK.of_bits hR ⟨fun _ _ hh => hh, Nat.le_refl _, rfl, rfl⟩ (fun _ hg => hg)
 
 theorem ResOK.setLitRes {st : Store} {env : Env} (hR : ResOK env st) (nat : Bool)
     (str : Bool × Bool) : ResOK env (st.setLitRes nat str) :=
-  ResOK.of_bits hR ⟨fun _ _ hh => hh, Nat.le_refl _, rfl⟩ (fun _ hg => hg)
+  ResOK.of_bits hR ⟨fun _ _ hh => hh, Nat.le_refl _, rfl, rfl⟩ (fun _ hg => hg)
 
 /-- **The front door's writer**: setting the bit of a node whose decode resolves keeps the invariant. -/
 theorem ResOK.setRes {st : Store} {env : Env} {h : Handle} (hR : ResOK env st)
     (he : ∃ e, st.decodeE h = some e ∧ ResT env e) : ResOK env (st.setRes h) := by
-  have hx : Ext st (st.setRes h) := ⟨fun _ _ hh => hh, Nat.le_refl _, rfl⟩
+  have hx : Ext st (st.setRes h) := ⟨fun _ _ hh => hh, Nat.le_refl _, rfl, rfl⟩
   intro g hg
   simp only [Store.resBit, Store.setRes, Std.HashSet.contains_insert, Bool.or_eq_true,
     beq_iff_eq] at hg
@@ -249,7 +249,7 @@ through `Grows.res`'s hypotheses). -/
 theorem setRes_grows {st : Store} {h : Handle}
     (he : ∀ env, DeclRes st env → LitRes st env → ∃ e, st.decodeE h = some e ∧ ResT env e) :
     Grows st (st.setRes h) :=
-  ⟨⟨fun _ _ hh => hh, Nat.le_refl _, rfl⟩, rfl, rfl, rfl,
+  ⟨⟨fun _ _ hh => hh, Nat.le_refl _, rfl, rfl⟩, rfl, rfl, rfl,
     fun env hR hD hL => ResOK.setRes hR (he env hD hL)⟩
 
 end ConLecheX86.Link.Kept

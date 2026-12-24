@@ -56,7 +56,8 @@ import ConLecheX86.F2.Prove.F9.PinsC.Iface
 import ConLecheX86.F2.Prove.F9.UcCrForm
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
+import ConLecheX86.Prove.Kept.PmGet
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness
@@ -64,6 +65,7 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F11.Nest.CtorsCutsText
 
 open Kraken.X64
 
@@ -84,8 +86,6 @@ open ConLecheX86.F2.Compose.Bridge.Kept (KeptKRel KeptLbv)
 
 variable [XHost] (T : TierI)
 
-/-- **`ib_nest_ctors` at the root frame** (the shape of `cycle_meets`' `hR`): the fields at every fuel give
-`ncsCroot T EL nd`. No region is open. -/
 theorem ib_nest_ctors_root_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_pos k)
     (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c : Nat) (hndS : nd + 112 ≤ cStackSlack) (hc : c + 112 ≤ cStackSlack)
     (hnn : G0.nameNodupC.Meets 0 (Kraken.Labels.label! "ib_name_nodup"))
@@ -111,8 +111,6 @@ theorem ib_nest_ctors_root_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn
     (CtorsRes.r_res T EL nd c true 0) (CtorsRes.r_rocc T EL nd c true 0)
     (CtorsNf.r_nf T EL nd c true 0)
 
-/-- **`ib_nest_ctors` inside a frame** at fuel at most `f` (the shape of `cycle_induct`'s `hS`): the fields at
-`f` give `ncsCf T EL nd f`. No region is open. -/
 theorem ib_nest_ctors_nonroot_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_pos k)
     (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd c f : Nat) (hndS : nd + 112 ≤ cStackSlack) (hc : c + 112 ≤ cStackSlack)
     (hnn : G0.nameNodupC.Meets 0 (Kraken.Labels.label! "ib_name_nodup"))

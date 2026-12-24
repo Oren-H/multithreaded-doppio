@@ -1,6 +1,5 @@
 import ConLecheX86.Prove.F9.ArmsWholeStated
 import ConLecheX86.Prove.F9.PinsB.Forms
-import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F9.LpRO
 import ConLecheX86.Prove.F9.LpCuts
 import ConLecheX86.Prove.F9.LpFacts
@@ -20,7 +19,7 @@ open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt u32At lpsWords)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt u32At lpsWords)
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
 open ConLecheX86.Prove.F9.Pin (halves halves_length words64_halves lends_words32 halves_getD)
 open ConLecheX86.Prove.Walk (aWords StampsLe LiveFrom)

@@ -102,7 +102,7 @@ theorem litOkK_of_litOkCM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.
       (ConLecheX86.Prove.F7.LitOk.found y.σ.store y.fe y.x.hs (ConLecheX86.Prove.F7.LitOk.slotsOf y.a.v))
       (Entails.sepExists_right y.σ (Entails.sepExists_right y.x (Entails.sepExists_right f' ?_)))
     refine entails_trans ?_ (pure_intro ⟨?_, ?_, ⟨hso, htok, henv, hh, hkept⟩,
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩,
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).tGeom_refl _, rfl, rfl,
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L).keptGeom_refl _⟩,
       Store.Ext.refl _, hf', ConLecheX86.F2.Prove.F7.KPadsKept.refl _ _⟩)

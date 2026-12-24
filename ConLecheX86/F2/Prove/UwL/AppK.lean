@@ -56,7 +56,7 @@ theorem appK_of_meets (V : KView) (hV : TablesKeep2 V.T) {entry : Int64} (h : Co
       (Entails.sepExists_right (⟨img', y.x.tv, y.x.env, y.x.kept, y.x.hs⟩ : KImg V) (Entails.sepExists_right y.φ ?_)))
     refine entails_trans ?_ (pure_intro ⟨?_, ⟨rfl, ConLecheX86.F2.Prove.F5.MkAppN.liveE_of_decodeE (by rw [hdec]; rfl)⟩,
       ⟨hso', hV.app hm hso hso' hgr hvok, V.env_step henv hso hext hstep, V.h_step hh hext, V.kept_step hkept hso hext hstep⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩, hext, Nat.le_refl _, KPadsKept.of_old hso.top hgr.old⟩)
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, V.tGeom_refl _, rfl, rfl, V.keptGeom_refl _⟩, hext, Nat.le_refl _, KPadsKept.of_old hso.top hgr.old⟩)
     · show StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ _ ⊢
         KCells V y.S y.B ⟨img', y.x.tv, y.x.env, y.x.kept, y.x.hs⟩ ∗ KnotWords y.S y.lim y.φ y.e ∗ emp ∗ memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)
       rw [h14, h15]

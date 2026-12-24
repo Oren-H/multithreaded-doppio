@@ -30,19 +30,9 @@ theorem heapWords32_noRO (a : BitVec 64) (vs : List (BitVec 32)) :
   | nil => exact SepProp.NoRO.emp
   | cons v vs ih => exact SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo32 _ _) (ih _)
 
-theorem hotCellsApp2_noRO (S : BitVec 64) (t : HotImg) : SepProp.NoRO (HotCellsApp2 S t) := by
-  unfold HotCellsApp2
-  exact (ConLecheX86.Prove.View.hotCells_noRO _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-    ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo32 _ _)))
-
 theorem storeCells_noRO (B S : BitVec 64) (img : StoreImg2) : SepProp.NoRO (StoreCells2 B S img) := by
-  unfold StoreCells2
-  refine SepProp.NoRO.sepConj (heapWords32_noRO _ _) ?_
-  refine SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo64 _ _) ?_
-  refine SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo64 _ _) ?_
-  refine SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo64 _ _) ?_
-  exact (hotCellsApp2_noRO _ _).sepConj (((ConLecheX86.Prove.View.hotCells_noRO _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo64 _ _))).sepConj
-    ((ConLecheX86.Prove.View.hotCells_noRO _ _ _ _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj (SepProp.NoRO.pointsTo64 _ _))))
+  unfold StoreCells2 HotCellsLam2 HotCellsPi2 HotCellsApp2
+  repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact SepProp.NoRO.pointsTo32 _ _ | exact ConLecheX86.Prove.View.storeWords32_noRO _ _ | exact heapWords32_noRO _ _ | refine SepProp.NoRO.sepConj ?_ ?_)
 
 theorem keptCellsW_noRO (S B : BitVec 64) (k : KeptW) : SepProp.NoRO (keptCellsW S B k) := by
   unfold keptCellsW LitCell ConLecheX86.Prove.Nat.Node.LimbCells ConLecheX86.Prove.Nat.Node.BoolCells
@@ -58,6 +48,7 @@ theorem keptCellsW_noRO (S B : BitVec 64) (k : KeptW) : SepProp.NoRO (keptCellsW
     | refine (SepProp.NoRO.pointsTo64 _ _).sepConj ?_
     | refine (SepProp.NoRO.pointsTo32 _ _).sepConj ?_
     | refine (SepProp.NoRO.pointsToWords64 _ _).sepConj ?_
+    | refine SepProp.NoRO.sepConj (SepProp.NoRO.sepConj ?_ (heapWords32_noRO _ _)) ?_
     | exact SepProp.NoRO.pointsTo64 _ _
     | exact SepProp.NoRO.pointsTo32 _ _
     | exact SepProp.NoRO.pointsToWords64 _ _

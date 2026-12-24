@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.RawF
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.M3b.Infer
 import ConLecheX86.F2.Model2.Copy1
@@ -38,24 +39,18 @@ variable {probe : Handle → RM (Option Handle)} {put : Handle → Handle → RM
 
 end Runs
 
-theorem putKept_eager_infer (L : Lim2) (fe : EnvV) : putKept L fe true .infer = putUMF2 L fe true .infer :=
-  putKept_of_kept rfl
-
-theorem putKept_eager_inferIO (L : Lim2) (fe : EnvV) : putKept L fe true .inferIO = putUMF2 L fe true .inferIO :=
-  putKept_of_kept rfl
-
 theorem today_slotI (L : Lim2) (mkB : EnvV → Bodies)
-    (hB : ∀ fe, (mkB fe).infer = inferSWBF2 L fe ∧ (mkB fe).inferIO = inferIOBF2 fe) (fe : EnvV) (f : Nat) (e : Bool)
+    (hB : ∀ fe, (mkB fe).infer = ConLecheX86.F2.Prove.Head.inferB L fe ∧ (mkB fe).inferIO = inferIOBF2 fe) (fe : EnvV) (f : Nat) (e : Bool)
     (d : Nat) (i : Handle) :
     (theKnot L mkB fe (f + 1) e).infer d i =
-      ConLecheX86.Prove.F7.Infer.Entry.slotI (probeU fe e .infer) (putKept L fe e .infer) (fun i => inferBodyWHF2 L e (theKnot L mkB fe f e) fe d i) i := by
+      ConLecheX86.Prove.F7.Infer.Entry.slotI (probeU fe e .infer) (putKept L fe e .infer) (fun i => inferBodyRHF2 L ConLecheX86.F2.Prove.Head.rawF e (theKnot L mkB fe f e) fe d i) i := by
   have h1 : (theKnot L mkB fe (f + 1) e).infer d i =
       memoUF2 L fe e .infer (fun d i => (mkB fe).infer e (knotHF2 L fe (mkB fe) f e) d i) d i := rfl
   rw [h1, (hB fe).1]
   rfl
 
 theorem today_slotIO (L : Lim2) (mkB : EnvV → Bodies)
-    (hB : ∀ fe, (mkB fe).infer = inferSWBF2 L fe ∧ (mkB fe).inferIO = inferIOBF2 fe) (fe : EnvV) (f : Nat) (e : Bool)
+    (hB : ∀ fe, (mkB fe).infer = ConLecheX86.F2.Prove.Head.inferB L fe ∧ (mkB fe).inferIO = inferIOBF2 fe) (fe : EnvV) (f : Nat) (e : Bool)
     (d : Nat) (i : Handle) :
     (theKnot L mkB fe (f + 1) e).inferIO d i =
       ConLecheX86.Prove.F7.Infer.Entry.slotI (probeU fe e .inferIO) (putKept L fe e .inferIO)

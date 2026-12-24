@@ -11,7 +11,6 @@ open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Model.Layout (W_PN W_STRBUF W_END)
 open ConLecheX86.Prove.F0.Layout (at')
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK GrantAcc)
-open ConLecheX86.Prove.F9.ClCheck.EL (ElOK)
 open ConLecheX86.Prove.F9.IfaceWhole (St)
 open ConLecheX86.Compose.Values.PartFrAcc (work_wr rd_of_image)
 

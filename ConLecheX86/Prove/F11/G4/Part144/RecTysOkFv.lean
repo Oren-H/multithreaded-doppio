@@ -4,9 +4,6 @@ import ConLecheX86.Prove.F11.DreadRead
 import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.Prove.F11.G4.P5Lend
 import ConLecheX86.Prove.F11.G4.P2Lemmas
-import ConLecheX86.Prove.F11.Tier
-import ConLecheX86.M3a.RedBase
-import ConLecheX86Text.Checker2
 import ConLecheX86.Prove.F11.G4T.MajorNfs
 import ConLecheX86.Prove.F11.G4.P7Spec
 import ConLecheX86.Prove.F5.Wscoped

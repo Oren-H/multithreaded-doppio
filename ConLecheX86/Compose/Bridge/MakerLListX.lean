@@ -1,4 +1,3 @@
-import ConLecheX86.Compose.Bridge.MakerKnot
 import ConLecheX86.Compose.Bridge.LeafMakersA
 import ConLecheX86.Prove.F11.Iota.PartsAtForms
 import ConLecheX86.Prove.Store.FixMakers
@@ -11,8 +10,7 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
   ConLecheX86.Prove.View ConLecheX86.Prove.F11
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvRep EnvAcc)
 open ConLecheX86.Prove.Env.Halves (halves words_halves length_halves)
-open ConLecheX86.Compose.Bridge.LeafMakersA (intern_at liveL_lt32 liveL_decodes u32s_toNat ibList_eq
-  liveLs_of_intern)
+open ConLecheX86.Compose.Bridge.LeafMakersA (liveL_lt32 liveL_decodes u32s_toNat ibList_eq)
 
 namespace ConLecheX86.Compose.Bridge.MakerLListX
 

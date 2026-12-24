@@ -1,5 +1,6 @@
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.Blk.MemberCounts
+import ConLecheX86.F2.Prove.F11.Blk.MemberCountsText
 
 open Kraken.X64
 

@@ -28,7 +28,7 @@ theorem keptMore_congr_kept {M : LMap} {fe : EnvV} {k0 k : KeptW} {σ : RState}
     (hwb : k.wb = k0.wb) (hlsp : k.lsp.length = k0.lsp.length) (hlr : k.lr = k0.lr) (hbt : k.bt = k0.bt)
     (hbf : k.bf = k0.bf) (hmem : ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK fe σ k.mem) (h : KeptMore M fe k0 σ) :
     KeptMore M fe k σ where
-  live e sl key v hv := h.live e sl key v hv
+  live := h.live
   wfit := by rw [hwb]; exact h.wfit
   lsBack u v hv := h.lsBack u v hv
   liveT89 g v hv := h.liveT89 g v hv

@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.G2.Forms
-import ConLecheX86Text.F11G2_1
 import ConLecheX86.Prove.F7.KArm
 import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Loop.Tactic

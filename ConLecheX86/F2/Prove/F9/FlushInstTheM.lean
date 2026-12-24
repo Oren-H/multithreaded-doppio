@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.F9.FlushInstCapMW
 import ConLecheX86.F2.Prove.F9.ClCheckCapAcceptT
-import ConLecheX86.F2.Prove.F9.ClCheckCapSmall
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
@@ -20,7 +19,7 @@ variable [XHost] (M : LMap) {L2 : Lim2} (F11 Front : Outer L2) (Lw : Nat) {rd : 
 
 def FlTheCM (σ : St L2) (g : DG (theOuterCM F11 Front M Lw)) (σ' : St L2) (g' : DG (theOuterCM F11 Front M Lw)) :
     Prop :=
-  FlStoreW (capViewCM F11 Front M Lw) σ g σ' g' ∧ ConLecheX86.F2.Prove.F9.ClCheckCap.FlSemW σ σ'
+  FlMoveW (capViewCM F11 Front M Lw) σ g σ' g' ∧ ConLecheX86.F2.Prove.F9.ClCheckCap.FlSemW σ σ'
 
 def theFlushCM (DF : DeclFacts2 L2) :
     ConLecheX86.Prove.F9.Flush.FlushI
@@ -33,12 +32,14 @@ theorem theFlushCM_keep (DF : DeclFacts2 L2) :
   intro σ g σ' g' hI hfl
   have hfl' : FlTheCM M F11 Front Lw σ g σ' g' := hfl
   obtain ⟨hst, hsem⟩ := hfl'
-  obtain ⟨hI', henv, hpins⟩ := hsem hI
+  obtain ⟨hI', henv, hpins⟩ := hsem.2 hI
   refine ⟨hI', henv, hpins, fun y hy => ?_⟩
   have hy' : LiveFW (capViewCM F11 Front M Lw) σ g y := hy
   obtain ⟨D, hD⟩ := Option.isSome_iff_exists.mp hy'.1.1
-  have hD' := ConLecheX86.Prove.F9.FlushInst.decD_kept hst.2.1 (fun h hm => by simpa using hy'.2 h hm) hD
-  rw [hD, hD']
+  rcases hst with hst | hst
+  · have hD' := ConLecheX86.Prove.F9.FlushInst.decD_kept hst.2.1 (fun h hm => by simpa using hy'.2 h hm) hD
+    rw [hD, hD']
+  · exact hst.elim (P := fun s _ => (s.core.store.decD y).getD ConLecheX86.Link.dummyDecl = (σ.core.store.decD y).getD ConLecheX86.Link.dummyDecl) fun _ _ => rfl
 
 end
 

@@ -8,7 +8,7 @@ open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.PinsC16.Dump
 
-/-- `PinsC16.Dump.intern_ext` at `internC2` (the image at the present base). -/
+/-- `PinsC16.Dump.intern_ext` at `internC2`. -/
 theorem intern_extC2 {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF)
     (hi : st.internC2 v = some (h, st')) : Store.Ext st st' := by
   rcases internC2_cases hi with ⟨-, ⟨-, rfl⟩ | ⟨-, -, -, rfl⟩⟩ | ⟨-, -, -, -, rfl⟩
@@ -16,7 +16,7 @@ theorem intern_extC2 {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF)
   · exact hitSt_ext _ _
   · exact addNode2_ext hwf v
 
-/-- `PinsC16.Dump.intern_decl` at `internC2` (the image at the present base). -/
+/-- `PinsC16.Dump.intern_decl` at `internC2`. -/
 theorem intern_declC2 {st st' : Store} {v : Node} {h : Handle} (hi : st.internC2 v = some (h, st')) :
     st'.decl = st.decl ∧ st'.natRes = st.natRes ∧ st'.strRes = st.strRes := by
   rcases internC2_cases hi with ⟨-, ⟨-, rfl⟩ | ⟨-, -, -, rfl⟩⟩ | ⟨-, -, -, -, rfl⟩

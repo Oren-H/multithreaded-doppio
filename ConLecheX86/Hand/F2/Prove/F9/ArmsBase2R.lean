@@ -10,7 +10,6 @@ open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 namespace ConLecheX86.F2.Prove.F9.Arms
 open_if_ns ConLecheX86.Prove.F9.Arms ConLecheX86.Prove.F9 ConLecheX86.Prove
 variable [XHost] (A : ArmsIR)
-/-- R copy of `amC_ret` (the marking resolve step). -/
 
 theorem amC_retR {α β : Type} {sig : ASigR A α β} {m : AArgsR A α → Except Exit (β × DS A.C)} {x : AArgsR A α}
     {R : SepProp} {ra : Int64} {t st : MachineData} {v : β} {σ' : DS A.C} {g' : A.G}

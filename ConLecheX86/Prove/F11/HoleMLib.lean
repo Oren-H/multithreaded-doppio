@@ -77,26 +77,6 @@ theorem getD_mem' {α : Type} [Inhabited α] {l : List α} {k : Nat} (hk : k < l
 
 variable [XHost]
 
-theorem wpS_ent {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
-    {P P' : SepProp} (he : P ⊢ P') (h : wpS p Q E s (Satisfies P')) : wpS p Q E s (Satisfies P) :=
-  wpS_conseq (fun _ hm => Satisfies.mono he hm) h
-
-theorem wpS_eqm {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
-    {P P' : SepProp} (he : P = P') (h : wpS p Q E s (Satisfies P')) : wpS p Q E s (Satisfies P) :=
-  he ▸ h
-
-/-- An existential and a pure fact opened from a memory (by an entailment into that form). -/
-theorem wpS_open {α : Sort _} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
-    {s : MachineData} {P : SepProp} {φ : α → Prop} {C : α → SepProp}
-    (he : P ⊢ ∃∗ a, ⌜φ a⌝ ∗ C a) (h : ∀ a, φ a → wpS p Q E s (Satisfies (C a))) :
-    wpS p Q E s (Satisfies P) := by
-  intro m hm
-  obtain ⟨hh, hp, hk⟩ := Satisfies.mono he hm
-  obtain ⟨a, ha⟩ := hp
-  have ha' : (⌜φ a⌝ ∗ C a).holds hh := ha
-  rw [pure_sepConj] at ha'
-  exact h a ha'.1 m ⟨hh, ha'.2, hk⟩
-
 /-! ## A scaled-index load from a read-only list of 32-bit cells (`movl (%a,%idx,4)`) -/
 
 omit [XHost] in

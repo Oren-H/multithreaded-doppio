@@ -38,7 +38,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
-open ConLecheX86.Prove.F7 hiding KView KImg KCells KRep KGeom KAcc KArgs KAt rmC whnfC wpS_callK Geom viewE_span
+open ConLecheX86.Prove.F7 hiding KView KImg KCells KRep KGeom KAcc KArgs KAt rmC wpS_callK Geom
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 
 namespace ConLecheX86.F2.Prove.F11.Leaf.CtorResid.H
@@ -720,7 +720,7 @@ theorem r_args {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Leaf.CtorResidC
     have ha3n : (a : Nat) + 3 ≤ cur := ha3
     try simp only [Handle] at hf3' ha3n
     have hB : RdOK s.regs.r15.toBitVec (4 * xf.img.us.length) := by
-      rw [hr15]; exact RdOK.of_wr (hacc.of_geom hgeo).1.2.1
+      rw [hr15]; exact (hacc.of_geom hgeo).1.2.1
     have hrcx : (BitVec.setWidth 64 (BitVec.setWidth 32 (xf.img.us.getD (cur + 2) 0#32))).toNat = a := by
       rw [hw2]; exact zx_ofNat32 ha32
     have hdx1 : (BitVec.setWidth 64 (BitVec.setWidth 32 (xf.img.us.getD (cur + 1) 0#32))).toNat = f := by
@@ -900,16 +900,5 @@ theorem ctorResid_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.L
       | .args σf xf φf as pre tt cur fu => r_args T hk nd x R ra t σf xf φf as pre tt cur fu
       | .out v σf xf φf => r_out T hk nd (by omega) x R ra t v σf xf φf)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-/-- **`ib_struct_ctor_resid`, the pinned text**, placed anywhere in any host program: the
-statement of `ConLecheX86.Prove.F11.Leaf.Stated.ib_struct_ctor_resid_meets`. -/
-theorem ib_struct_ctor_resid_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_struct_ctor_resid k)
-    (c nd : Nat) (hnd : 64 + c ≤ nd)
-    (hpl : (paramLevelsG T c).Meets 0 (Kraken.Labels.label! "ib_param_levels"))
-    (hmc : (mkConstK T c).Meets 0 (Kraken.Labels.label! "st_mk_const"))
-    (hmb : (mkBVarK T c).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-    (hsl : (spineLenK T c).Meets 0 (Kraken.Labels.label! "spine_len")) :
-    (ctorResidG T nd).Meets 0 (Kraken.Labels.label! "ib_struct_ctor_resid") :=
-  ctorResid_meets_code T (ConLecheX86.F2.Prove.F11.Leaf.CtorResidCode.code_eq_text ▸ hk) c nd hnd hpl hmc hmb hsl
 
 end ConLecheX86.F2.Prove.F11.Leaf.CtorResid

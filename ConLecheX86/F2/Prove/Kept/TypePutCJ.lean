@@ -1,6 +1,5 @@
 import ConLecheX86.F2.Prove.Kept.XPutC
 import ConLecheX86.F2.Prove.Kept.SidePut
-import ConLecheX86.Prove.Kept.TypePutCJ
 
 open Kraken.X64
 
@@ -58,7 +57,7 @@ def mAfterJ (x : ArgsJ) (img' : StoreImg2) : SideImg :=
 
 def cellsJ (B S : BitVec 64) (x : ArgsJ) (xt : XImg) (img : StoreImg2) (l : LImg) (m : SideImg)
     (rsp : BitVec 64) : SepProp :=
-  (fCells B S x.fx img (rsp - 32#64) ∗
+  (fCells B S x.fx img (rsp - 56#64) ∗
     (XCells S xt ∗ TowerCell S x.e ∗ (LCells S l ∗ ((S + 528#64) ↦₃₂ BitVec.ofNat 32 l.gen)))) ∗
     T1MCells S m
 
@@ -68,15 +67,15 @@ def typePutCJ : Contract ArgsJ where
   pre x t := cellsJ t.regs.r15.toBitVec t.regs.r14.toBitVec x x.xt x.fx.img x.l x.m t.regs.rsp.toBitVec
   args x t := t.regs.rdi.toBitVec.toNat = x.h ∧ x.fx.h = x.h ∧ x.h + 2 < x.fx.img.us.length ∧
     x.fx.img.us.length ≤ 2 ^ 32 ∧ t.regs.rsi.toBitVec.toNat % 2 ^ 32 = x.v ∧ FreshOK x.fx ∧
-    XOK x.xt ∧ LOK x.l ∧ SideOK x.m
+    XOK x.xt ∧ LOK x.l ∧ T1OK x.m ∧ x.fx.lo.toNat + 72 ≤ t.regs.rsp.toBitVec.toNat
   post x t _ := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ⌜PostJ x st' img'⌝ ∗
     cellsJ t.regs.r15.toBitVec t.regs.r14.toBitVec x (xAfterJ x img') img' (lAfterJ x img') (mAfterJ x img')
       t.regs.rsp.toBitVec
   ends _ t a s := GiveUpAt t a s
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.fx.img ∧
-    StackArea x.fx.lo (t.regs.rsp.toBitVec - 48#64) ∧ WrOK x.xt.mbase (8 * x.xt.slots.length) ∧
+    StackArea x.fx.lo (t.regs.rsp.toBitVec - 72#64) ∧ WrOK x.xt.mbase (8 * x.xt.slots.length) ∧
     WrOK x.xt.rbase (8 * x.xt.recs.length) ∧ WrOK x.l.base (8 * x.l.ws.length) ∧
-    WrOK x.m.base (8 * x.m.slots.length)
+    T1Wr t.regs.r15.toBitVec x.m
 
 theorem typePutCJ_pre (x : ArgsJ) (t : MachineData) :
     typePutCJ.pre x t =

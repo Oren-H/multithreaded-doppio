@@ -28,7 +28,6 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -47,11 +46,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rfv
 open ConLecheX86.F2.Prove.F11.RfvCode
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace
 
-theorem grow_tr {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := by
-  obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h1.tabs
-  obtain ⟨b1, b2, b3, b4, b5, b6⟩ := h2.tabs
-  exact ⟨h2.len.trans h1.len, fun j hj => (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj),
-    Nat.le_trans h1.top h2.top, ⟨b1.trans a1, b2.trans a2, b3.trans a3, b4.trans a4, b5.trans a5, b6.trans a6⟩⟩
+theorem grow_tr {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 theorem kept_tr {a b c : MachineData} (h1 : Kept a b) (h2 : Kept b c) : Kept a c :=
   ⟨h2.1.trans h1.1, h2.2.1.trans h1.2.1, h2.2.2.1.trans h1.2.2.1, h2.2.2.2.trans h1.2.2.2⟩
@@ -183,7 +178,7 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
           have hm3' : st2.mkFVar2 s.regs.rdi.toBitVec.toNat s2.regs.rax.toBitVec.toNat =
               some (s3.regs.rax.toBitVec.toNat, st3) := by
             rw [← hz2]; exact hm3
-          obtain ⟨hwf3, hx3, -⟩ := ConLecheX86.Link.mkFVar2_spec_WF2 hwf2 hd2 hm3'
+          obtain ⟨hwf3, hx3, -⟩ := ConLecheX86.Link.internFVar2_spec_WF2 hwf2 hd2 (ConLecheX86.Link.mkFVar2_ok hm3').2
           xrun hk
           xend
           have hm1' : x.st.mkLZero2 = some (s1.regs.rax.toBitVec.toNat, st1) := hm1

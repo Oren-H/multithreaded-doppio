@@ -151,7 +151,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Block
   have hq : a.rt.toNat + 8 * ws.length ≤ a.rl.toNat := by omega
   delta LCells
   refine wpS_conseq (fun m hm => take_sat hin' (Satisfies.mono (Q := ROCells a.a.R ∗ _) (by xent) hm)) ?_
-  xrun hk
+  xstep 4
+  focus xrun hk
+  rotate_left 1
   case ht =>
     rename_i hz
     have hz' : s.regs.r12.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32 (g.hdr.getD 0 0#64 >>> 0)) := by
@@ -225,7 +227,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Block
       refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibKW.out_end_of T hg' ?_ ?_ hkept ?_))
       · rw [F7.callEntry_r14]; exact h14
       · rw [F7.callEntry_r15]; exact h15
-      · iterate (first | exact hm' | apply any_absorb)
+      · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
     case hret =>
       intro s1 v σ1 x1 φ1 hM1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
       obtain ⟨hv, hσ⟩ := pure_ok (show (pure ((a.a.p.flagsAt g.i).hasProjections) : RM Bool) g.σ = .ok (v, σ1)
@@ -239,7 +241,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Block
         exact he.trans henv
       delta ConLecheX86.F2.Prove.F7.KAt
       dsimp only
-      xrun hk
+      xstep 4
+      focus xrun hk
+      rotate_left 1
       case ht =>
         rename_i hz
         have hz' : BitVec.setWidth 32 s1.regs.rax.toBitVec &&& 2048#32 = 0#32 := by assumption
@@ -413,7 +417,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Block
               refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibKW.out_end_of T hg' ?_ ?_ hkept ?_))
               · rw [F7.callEntry_r14]; exact h14
               · rw [F7.callEntry_r15]; exact h15
-              · iterate (first | exact hm' | apply any_absorb)
+              · (have h0 := hm'; repeat (first | with_reducible exact h0 | replace h0 := any_absorb h0))
             case hret =>
               intro s2 v σ2 x2 φ2 rt2 hM2 _ hrep2 hgeo2 hka2 hext2 hφ2 hext2_pk hrt2 hroom2 hkeep
               cases v

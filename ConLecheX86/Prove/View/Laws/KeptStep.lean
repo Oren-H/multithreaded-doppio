@@ -138,6 +138,7 @@ theorem law_kept_step {fe : EnvV} {img img' : StoreImg} {k : KeptW} {σ : RState
        stamps := hk.1.stamps
        lrel := LocRel.of_eq hk.1.lrel rfl rfl rfl
        lbound := hk.1.lbound
+       hbound := hk.1.hbound
        lbvLen := hk.1.lbvLen
        lbvFit := hk.1.lbvFit
        lbvOK := lbvOK_ext hk.1.lbvOK hok.wf hx
@@ -156,8 +157,7 @@ theorem law_kept_step {fe : EnvV} {img img' : StoreImg} {k : KeptW} {σ : RState
        res := RBase.step hk.2.res hx hs.decl' hs.natRes hs.strRes hs.rbits
        lrHi := hk.2.lrHi
        llive := LocLive.of_loc hk.2.llive rfl hx }⟩
-  · intro e sl key v hget
-    exact ConLecheX86.Prove.F7.LiveE.ext hx (hk.2.live e sl key v hget)
+  · exact ⟨fun e sl key v hget => ConLecheX86.Prove.F7.LiveE.ext hx (hk.2.live.1 e sl key v hget), hk.2.live.2.mono (fun _ _ h => h) hx⟩
   · intro u v hget
     obtain ⟨lu, h1, h2⟩ := hk.2.lsBack u v hget
     exact ⟨lu, ConLecheX86.Link.decodeL_ext hx h1, ConLecheX86.Link.decodeL_ext hx h2⟩

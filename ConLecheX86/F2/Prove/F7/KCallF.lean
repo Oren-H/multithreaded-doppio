@@ -15,7 +15,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 
 variable (V : KView) [XHost]
 
-/-- **The knot form with a fact about the view and the state at the call** (see the module doc). -/
+/-- **The knot form with a fact about the view and the state at the call**. -/
 def rmCF {α β : Type} (sig : KSig α β) (xi : α → KImg V → Prop) (xf : α → EnvV → RState → Prop)
     (m : α → EnvV → Bool → RM β) (n : Nat) : Contract (KArgs V α) :=
   { rmCX V sig xi m n with args := fun a t => (rmCX V sig xi m n).args a t ∧ xf a.a a.fe a.σ }

@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Nat4
+import AsmRead
 
 open Kraken.X64
 
@@ -110,8 +110,5 @@ nat_shl__nofit:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9
-
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Nat4.fn.nat_shl := by rfl
 
 end ConLecheX86.Prove.Nat.Shl

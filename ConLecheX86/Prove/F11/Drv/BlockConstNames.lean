@@ -1,7 +1,7 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.Install
 import ConLecheX86.Prove.F11.DgenDeclKeepA
 import ConLecheX86.Prove.F11.Blk.InstallDeclKeep
-
 open Kraken.X64
 
 set_option autoImplicit false
@@ -122,18 +122,5 @@ theorem blockConstants_names {p : BlockShape} {cs : List CInfoH} {s s' : σ}
     exact List.mem_append.2 (Or.inr (List.mem_map.2 ⟨rc, hrc, congrArg CValH.name he⟩))
 
 /-! ## The declaration keeping at a tier -/
-
-theorem dk_blockConstants (T : ConLecheX86.Prove.F11.TierI) (p : BlockShape) :
-    ConLecheX86.Prove.F11.DeclKeepA.DK (@blockConstants RState T.I p) := by
-  have L : @ConLecheX86.Link.Rerun.StLaws RState T.I :=
-    letI : IndCtx RState := T.I
-    { set_get := fun s st => by rw [T.setStore_eq, T.store_eq]
-      get_set := fun s => by rw [T.setStore_eq, T.store_eq]
-      set_set := fun s a b => by rw [T.setStore_eq, T.setStore_eq, T.setStore_eq]
-      store_bump := T.store_bumpGen
-      bump_setStore := T.bumpGen_setStore }
-  intro s v s' hr
-  have hk := @ConLecheX86.Prove.F11.Blk.InstKeep.declKeep_blockConstants RState T.I L p s s' v hr
-  rwa [T.store_eq, T.store_eq] at hk
 
 end ConLecheX86.Prove.F11.Drv.BlockConstNames

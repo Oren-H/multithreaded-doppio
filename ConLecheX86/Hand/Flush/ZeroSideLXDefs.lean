@@ -31,7 +31,7 @@ abbrev ZsArgsLX.lx (x : ZsArgsLX) : Area := ⟨x.lxP, x.lxWs⟩
 abbrev ZsCellsLX (x : ZsArgsLX) (S : BitVec 64) : SepProp :=
   (((S + oLxBase) ↦₆₄ x.lxP) ∗ (x.lxP ↦₆₄* x.lxWs)) ∗ ZsCellsE7 x.toZsArgsE7 S
 
-/-- The clauses: those of `zsCE7`, the area as `cap_zero_words` needs it, and its size `C_LX_BYTES`. -/
+/-- The clauses: those of `zsCE7`, the area as `cap_zero_seen` needs it, and its size `C_LX_BYTES`. -/
 def ZsArgsOKLX (x : ZsArgsLX) (S : BitVec 64) : Prop :=
   ZsArgsOKE7 x.toZsArgsE7 S ∧ x.lx.OK ∧ x.lx.n = cLxBytes
 

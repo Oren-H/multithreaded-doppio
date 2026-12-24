@@ -17,9 +17,6 @@ noncomputable def pnWords : List Int64 := ConLecheX86.Hand.PinTie.pinWords
 
 theorem pnWords_length : pnWords.length = pnWordCount := ConLecheX86.Hand.PinTie.pinWords_length
 
-/-- **The block's directives are the pin block of the words.** -/
-theorem body_eq : ConLecheX86.Text.PinData_7dff9c53.body = blockDirs pnWords := ConLecheX86.Hand.PinTie.body_eq
-
 /-- **The pin bytes of the text**: the first `pnLen` bytes of the words at `pn_data__bytes`. -/
 noncomputable def pins3 : List (BitVec 8) := (wordBytes pnWords).take pnLen
 

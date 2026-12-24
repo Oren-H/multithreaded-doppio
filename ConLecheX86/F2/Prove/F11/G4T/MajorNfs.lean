@@ -47,7 +47,7 @@ namespace ConLecheX86.F2.Prove.F11.G4T.MajorNfs
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4T ConLecheX86.Prove.F11.G4T.MajorNfs
 
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorNfs (code code_eq_text)
+open ConLecheX86.F2.Prove.F11.G4T.Code.IbTargetMajorNfs (code)
 open ConLecheX86.WordArrays (wordsRO_splitB)
 
 /-! ## The model, one cell at a time -/

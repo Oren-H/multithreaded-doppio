@@ -1,6 +1,7 @@
 import ConLecheX86.F2.Prove.F11.Blk.IndDeclForms
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
+import ConLecheX86Text.F2
 
 open Kraken.X64
 

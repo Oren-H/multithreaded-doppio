@@ -57,7 +57,6 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenLemmas
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.Store.MkApp2
 import ConLecheX86.F2.Prove.Store.MkApp2Code
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Tables2
@@ -67,6 +66,7 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.GivenReads
 
 open Kraken.X64
 
@@ -80,6 +80,7 @@ open ConLecheX86.Prove.F11 (ISig IbRoom IbRoomOK IbRoomAcc ibAllocC round8 IbLis
 open ConLecheX86.F2.Prove.F5.Spine (spineLenC2 spineFillC2 SpArgs FillArgs)
 open ConLecheX86.F2.Prove.F11.Iota.RecOfC
 
+open ConLecheX86.F2.Store.Given (wpS_rd rd_tag rd_unit acc_unit acc_unit0)
 namespace ConLecheX86.F2.Prove.F11.Iota.RecOfMot
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Iota
 
@@ -516,6 +517,7 @@ theorem r_mot {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf.c
           g.rt2.toNat + 4 * (IR.mI a.a.ci - IR.rP a.a.ci) - a.rt.toNat := by
         rw [BitVec.toNat_sub, BitVec.toNat_add, hmul]; have := a.rt.isLt; omega
       rw [e]; omega
+    xnorm
     refine wpS_rdu' (a := g.rt2) (ws := wsD) (ea := g.rt2 + s.regs.r13.toBitVec * 4#64)
       (off := 4 * (IR.mI a.a.ci - IR.rP a.a.ci)) (by xent) haddr (by omega) (by omega) (fun hrd => ?_)
     xrun hk
@@ -543,7 +545,7 @@ theorem r_mot {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf.c
     case hargs => exact ⟨hok2, hdlv, hrdi⟩
     case hacc =>
       show RdOK s.regs.r15.toBitVec (4 * x2.img.us.length)
-      rw [h15B]; exact RdOK.of_wr hka2'.1.2.1
+      rw [h15B]; exact hka2'.1.2.1
     case hstk =>
       simp only [Reg64s.get64]
       exact StackArea.guard (slack := 0) harea8 (by have := harea8.1; omega)
@@ -561,7 +563,7 @@ theorem r_mot {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf.c
       have hdw3 : hh + 3 ≤ x2.img.us.length :=
         Nat.le_trans (Nat.add_le_add_left (StreamNested.units_e_ge w3) hh) hdw
       have hB3 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
-        rw [h15B]; exact RdOK.of_wr hka2'.1.2.1
+        rw [h15B]; exact hka2'.1.2.1
       have hidx3 : s3.regs.rdx.toBitVec.toNat < x2.img.us.length := by rw [hrdxk']; omega
       have hidx31 : s3.regs.rdx.toBitVec.toNat + 3 ≤ x2.img.us.length := by rw [hrdxk']; omega
       have htag3 := F2.Prove.F11.viewE_tag hok2.arena hv3
@@ -576,7 +578,12 @@ theorem r_mot {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf.c
           .ok (hh, g.σ) :=
         RecOf.getAppFn_of_appFnS (I := T.I) hI coreWalkFuel hwf
           (Nat.lt_of_lt_of_le hdom32 (by show 2 ^ 32 ≤ 3 * 4000000000; decide)) happ
-      xrun hk
+      xnorm
+      have hul : x2.img.us.length ≤ 2 ^ 32 := hok2.arena.len ▸ hok2.wf2.cap_le
+      have a1 := acc_unit0 (i := s3.regs.rdx.toBitVec) 1 hB3 (by omega) (by omega)
+      refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s3.regs.rdx.toBitVec) (us := x2.img.us) (by xent) hidx3) (fun g1 => ?_)
+      xstep 2
+      rotate_left 1
       ·
         rename_i h4
         have h4' := StreamNested.tag_eq_of (t := 4) htag3 (by decide) (by rw [hrdxk'] at h4; exact h4)
@@ -593,6 +600,8 @@ theorem r_mot {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf.c
         have hlv3 : x2.img.us.getD (hh + 3) 0#32 = BitVec.ofNat 32 us := StreamNested.const_lvls_unit hfl3 hcn
         have hUS : (BitVec.setWidth 64 (x2.img.us.getD (s3.regs.rdx.toBitVec.toNat + 3) 0#32)).toNat = us := by
           rw [hrdxk', hlv3]; exact StreamNested.zx64 (by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hus32)
+        have a2 := acc_unit (i := s3.regs.rdx.toBitVec) 12 4 hB3 (by omega) (by omega)
+        refine wpS_rd (rd_unit (B := s.regs.r15.toBitVec) (i := s3.regs.rdx.toBitVec) (us := x2.img.us) 12 3 (by xent) rfl hidx33) (fun g2 => ?_)
         xstep 1
         xrun hk
         xcallRe hal with (⟨a.rb, rt3, a.rl⟩ : ConLecheX86.Prove.F11.AllocArgs)
@@ -664,7 +673,7 @@ theorem r_mot {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf.c
           case hacc =>
             refine ⟨?_, hwr1⟩
             show RdOK s.regs.r15.toBitVec (4 * x2.img.us.length)
-            rw [h15B]; exact RdOK.of_wr hka2'.1.2.1
+            rw [h15B]; exact hka2'.1.2.1
           case hstk =>
             simp only [Reg64s.get64]
             exact StackArea.guard (slack := 0) harea8 (by have := harea8.1; omega)

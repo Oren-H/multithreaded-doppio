@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Head.RegRecrFire
+import ConLecheX86.F2.Prove.Head.IotaFire
 
 open Kraken.X64
 
@@ -44,40 +45,36 @@ theorem r_m {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C 
   have hx32 : x < 4294967296 := by
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlx
     exact (ConLecheX86.F2.Prove.F5.HLB.live_facts2 hS.way.rep.1 hv).2.2.2.2
-  obtain ⟨l, hl⟩ : ∃ l, g.σ.store.viewLs? r.us = some l := by
-    have h0 := hx.len
-    unfold Store.lsLen? at h0
-    obtain ⟨l, hl, -⟩ := Option.map_eq_some_iff.mp h0
-    exact ⟨l, hl⟩
-  have hu32 : (r.us : Nat) < 4294967296 := (lev_word h.rep.1 hl).2.2.1
-  simp only [Mem, HwC, hS.w64, hS.w72, hS.w80]
+  have ht32 : (g.s.t : Nat) < 4294967296 := (ConLecheX86.F2.Prove.F5.HLB.live_facts2 h.rep.1 hx.view).2.2.2.2
+  have egt : g'.s.t = g.s.t := by rw [hS.s]
+  simp only [Mem, HwC, hS.w64, hS.w72, hS.w96]
   xrun hc
   refine wpS_knot (ra := ra) (R := R) (b := s.regs.rbp.toBitVec) (g' := { g' with w := { g'.w with nt := 0#64 } }) hcal.iota
-    ⟨r.Rr, r.Rb, r.us, x, y.a.d, r.c, r.cv, r.mI, r.rP, r.isK, r.rules⟩ rfl trivial (by decide) (l := .recr) (by decide) h
+    ⟨r.Rr, r.Rb, g.s.t, r.us, x, y.a.d, r.c, r.cv, r.mI, r.rP, r.isK, r.rules⟩ rfl trivial (by decide) (l := .recr) (by decide) h
     (hS.way.upd g'.s { g'.w with nt := 0#64 } rfl rfl rfl rfl rfl NoteOK.zero) (by xtgt) ?_ ?_ ?_ rfl hpost (fun _ _ h => Runs.done (Or.inl (Or.inl h))) ?_
-  · simp only [Mem, HwC, hS.w64, hS.w72, hS.w80]
+  · simp only [Mem, HwC, hS.w64, hS.w72, hS.w96]
     xent
   · have hname : ∀ a, ConLecheX86.Prove.F7.IotaB.IsName g.σ.store a → ConLecheX86.Prove.F7.IotaB.IsName g'.σ.store a := fun a ⟨v, hv⟩ => ⟨v, hE.node? hv⟩
     refine ⟨rfl, rfl, ?_, ?_, ?_, hlx, ?_, c1, ?_, fun rl hr => hname _ (c3 rl hr), hname _ c4⟩
-    · show (BitVec.ofNat 64 r.us).toNat = r.us
-      rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans hu32 (by decide))
+    · show (BitVec.ofNat 64 g.s.t).toNat = g.s.t
+      rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans ht32 (by decide))
     · show s.regs.rcx.toBitVec.toNat = x
       rw [hcx, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans hx32 (by decide))
     · show g'.w.d.toNat = y.a.d
       rw [hS.hw.d, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h.run.d
-    · show (g'.σ.store.viewLs? r.us).isSome
-      rw [hE.viewLs? hl]; rfl
+    · show g'.σ.store.viewE? g.s.t = some (.const r.c r.us)
+      exact viewE_grow hE hx.view
     · obtain ⟨T, hT⟩ := Option.isSome_iff_exists.mp c2
       show (g'.σ.store.decodeE r.cv.type).isSome
       rw [ConLecheX86.Link.decodeE_ext hE hT]; rfl
-  · show ConLecheX86.Prove.Env.CRecAt g'.x.env r.ci r.Rr r.Rb
-    rw [hS.way.geom.2.2.1]; exact hx.crec
+  · show ConLecheX86.Prove.Env.CRecAt g'.x.env r.ci r.Rr r.Rb ∧ r.Rb = g'.x.env.eb
+    rw [hS.way.geom.2.2.1]; exact ⟨hx.crec.crec, hx.crec.base⟩
   intro s2 v σ2 im2 φ2 h2 hres hext hφ w2
   have hS2 := hS.knot (nt' := 0#64) hext w2 rfl
-  have hiota : (runP K C n y).C.iota (runP K C n y).d r.c r.us r.ci x g'.σ = .ok (ansOf v, σ2) := by
-    show (runP K C n y).C.iota y.a.d r.c r.us (.recInfo r.cv r.mI r.rP r.isK r.rules) x g'.σ = _
-    rw [hcal.iotaF, runBind h2]; rfl
-  have hst : wmStepF2 L (runP K C n y) .recr g.s g.σ = (match ansOf v with
+  have hiota : (runP K C n y).C.iota (runP K C n y).d r.c g'.s.t r.ci x g'.σ = .ok (v, σ2) := by
+    show (runP K C n y).C.iota y.a.d r.c g'.s.t (.recInfo r.cv r.mI r.rP r.isK r.rules) x g'.σ = _
+    rw [hcal.iotaF, egt]; exact h2
+  have hst : wmStepF2 L (runP K C n y) .recr g.s g.σ = (match v with
       | .no => pure (Lab.stop, g'.s)
       | .ask => rRecOld (runP K C n y) g'.s r.c r.us r.ci (r.mI + 1)
       | .fire body major nf => do
@@ -86,7 +83,6 @@ theorem r_m {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C 
   have hlv : LiveE σ2.store g.s.t := by
     have := viewE_grow w2.ext hx.view
     unfold ConLecheX86.Prove.F7.LiveE; rw [this]; rfl
-  have egt : g'.s.t = g.s.t := by rw [hS.s]
   have hold : ∀ (q : MachineData) (P : DataMem → Prop), q.regs.rbp = s.regs.rbp → q.regs.rsp = s.regs.rsp → q.df = false → q.regs.r14 = s.regs.r14 →
       q.regs.r15 = s.regs.r15 → q.regs.r13 = s.regs.r13 →
       wmStepF2 L (runP K C n y) .recr g.s g.σ = rRecOld (runP K C n y) g'.s r.c r.us r.ci (r.mI + 1) σ2 →
@@ -129,20 +125,20 @@ theorem r_m {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C 
     · exact hold _ _ rfl rfl rfl rfl rfl rfl (hst.trans rfl) (fun m hm => hmo ▸ hm)
     · rename_i h0; rw [hdx] at h0; exact absurd h0 (by decide)
   | fire body major nf =>
-    obtain ⟨hax, hlb, hdx, hlm, hcx2⟩ : s2.regs.rax.toBitVec.toNat = body ∧ LiveE σ2.store body ∧ s2.regs.rdx.toBitVec.toNat = major ∧ LiveE σ2.store major ∧
-      s2.regs.rcx.toBitVec.toNat = nf := hres
+    obtain ⟨hax, hlb, hdx, hlm, hcx2, Lm, hLm, hnL⟩ : s2.regs.rax.toBitVec.toNat = body ∧ LiveE σ2.store body ∧ s2.regs.rdx.toBitVec.toNat = major ∧ LiveE σ2.store major ∧
+      s2.regs.rcx.toBitVec.toNat = nf ∧ ∃ L, Red.appArgsAccS σ2.store major [] = some L ∧ nf ≤ L.length := hres
     have hb0 := ne_zero_of_live w2.rep.1.wf hlb
     obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.mp hlb
     obtain ⟨-, -, -, -, hb32⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 w2.rep.1 hvb
     obtain ⟨vm, hvm⟩ := Option.isSome_iff_exists.mp hlm
     obtain ⟨-, -, -, hmend, hm32⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 w2.rep.1 hvm
-    obtain ⟨H, fs, hdec, hlen⟩ := hcal.iotaFire hiota hS.way.rep.1.wf w2.rep.1.wf hlm
-    have hrB : RdOK s.regs.r15.toBitVec (4 * im2.img.us.length) := by rw [hr15]; exact RdOK.of_wr (KAcc.of_geom h.acc w2.geom).1.2.1
+    obtain ⟨H, fs, hdec, hlen⟩ := app_of_args w2.rep.1.wf hlm hLm hnL
+    have hrB : RdOK s.regs.r15.toBitVec (4 * im2.img.us.length) := by rw [hr15]; exact (KAcc.of_geom h.acc w2.geom).1.2.1
     have hml : s2.regs.rdx.toBitVec.toNat < im2.img.us.length := by
       rw [hdx]; exact Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Node.units_pos _)) hmend
     have hcr2 : ConLecheX86.Prove.Env.CRecAt im2.env r.ci r.Rr r.Rb := by
       have e : im2.env = g.x.env := w2.geom.2.2.1
-      rw [e]; exact hx.crec
+      rw [e]; exact hx.crec.crec
     obtain ⟨ws, lim, o, hA, hR9, ho61, hcok, hlim, hbw, hrdE⟩ := crec_place w2.rep.2.2.1.1 (KAcc.of_geom h.acc w2.geom).2.2.1 hcr2
     obtain ⟨rest, hE2⟩ := ConLecheX86.F2.Prove.F7.IotaRecD.env_split y.S hA
     obtain ⟨hol, -, -, -, ⟨-, -, -, hrP, -⟩⟩ := id hcok

@@ -1,6 +1,6 @@
-import ConLecheX86.Hand.Prove.F7.DomMatch.GoMeets
-import ConLecheX86.Hand.Prove.F7.DomMatch.GoApp
-import ConLecheX86.Hand.Prove.F7.DomMatch.GoArms
+import ConLecheX86.Hand.Prove.F7.DomMatch.GoFacts
+import ConLecheX86.M3a.InstRevLink
+import ConLecheX86.Hand.Prove.F7.DomMatch.Fits
 import ConLecheX86.Hand.Prove.F7.DomMatch.Code0
 
 open Kraken.X64
@@ -16,12 +16,13 @@ open ConLecheX86.Hand.Prove.F7.DomMatch.Code0
 
 variable [XHost]
 
-/-- **The contract of `dom_match_go0`**: `goC`'s at the cursor `0`. -/
-def go0C : Contract GoA := { goC with args := fun x t => goC.args x t ∧ t.regs.rdx.toBitVec.toNat = 0 }
+/-- **The contract of `dom_match_go0`**: `goC`'s at the cursor `0`, for a term that fits a range of closed entries. -/
+def go0C : Contract GoA :=
+  { goC with args := fun x t => goC.args x t ∧ t.regs.rdx.toBitVec.toNat = 0 ∧ Fits x t.regs.rdi.toBitVec.toNat 0 }
 
 /-- The contract of `dom_match_go0` for visited handles below `n`. -/
 def go0Below (n : Nat) : Contract GoA :=
-  { goBelow n with args := fun x t => (goBelow n).args x t ∧ t.regs.rdx.toBitVec.toNat = 0 }
+  { goBelow n with args := fun x t => (goBelow n).args x t ∧ t.regs.rdx.toBitVec.toNat = 0 ∧ Fits x t.regs.rdi.toBitVec.toNat 0 }
 
 /-- The cuts of `dom_match_go0`: the entry, the application arm's head, the join before the function child. -/
 inductive Cut0 | go | app | app_f
@@ -31,12 +32,12 @@ def cuts0 (n : Nat) (x : GoA) (R : SepProp) (ra : Int64) (t : MachineData) : Cut
   lab
     | .go => "dom_match_go0" | .app => "dom_match_go0__app" | .app_f => "dom_match_go0__app_f"
   pre
-    | .go => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0
-    | .app => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0 ∧
+    | .go => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0 ∧ Fits x s.regs.rdi.toBitVec.toNat 0
+    | .app => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0 ∧ Fits x s.regs.rdi.toBitVec.toNat 0 ∧
         lbrCut x.st s.regs.rdi.toBitVec.toNat s.regs.rdx.toBitVec.toNat = false ∧
         ∃ f a g b, x.st.viewE? s.regs.rdi.toBitVec.toNat = some (.app f a) ∧
           x.st.viewE? s.regs.rsi.toBitVec.toNat = some (.app g b)
-    | .app_f => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0 ∧
+    | .app_f => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0 ∧ Fits x s.regs.rdi.toBitVec.toNat 0 ∧
         lbrCut x.st s.regs.rdi.toBitVec.toNat s.regs.rdx.toBitVec.toNat = false ∧
         ∃ f a g b, x.st.viewE? s.regs.rdi.toBitVec.toNat = some (.app f a) ∧
           x.st.viewE? s.regs.rsi.toBitVec.toNat = some (.app g b) ∧

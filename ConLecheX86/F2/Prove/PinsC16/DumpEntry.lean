@@ -1,24 +1,7 @@
 import ConLecheX86.F2.Prove.PinsC16.Dump
 import ConLecheX86.F2.Prove.Pins.Ref
-import ConLecheX86.Prove.Pins.Spec
-import ConLecheX86.Prove.Pins.OpSpec
-import ConLecheX86.Prove.Pins.Lines
-import ConLecheX86.Prove.Pins.StrSpec
-import ConLecheX86.Prove.Pins.Str
-import ConLecheX86.Prove.F1.Line
-import ConLecheX86.Prove.F1.ValBase
-import Kraken.X64.Parser
-import ConLecheX86Text.Pins1b
-import ConLecheX86.Prove.Store.BvarView
-import ConLecheX86.Prove.Store.AccGrow
-import ConLecheX86.Prove.Pins.Lit
-import ConLecheX86.Prove.Store.GenMakers
-import ConLecheX86.Prove.Store.WordsAt
-import X86WP.Rules.Window
-import ConLecheX86.Prove.Pins.Ref
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Prove.F10.Mk0
-import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Pins.Fresh
 import ConLecheX86.F2.Prove.Pins.RefSpec
 import ConLecheX86.F2.Prove.Pins.View
@@ -29,8 +12,6 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenMakers2
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.F7.MajorIsProof
-import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.PinsC16.DumpEntry
@@ -48,7 +29,7 @@ open ConLecheX86.F2.Prove.PinsC16.Dump
 namespace ConLecheX86.F2.Prove.PinsC16.DumpEntry
 open_if_ns ConLecheX86.Prove.PinsC16.DumpEntry
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.PinsC16
-open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive DumpAcc DumpArgs DumpCells DumpCellsV DumpG DumpKeep DumpOK EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes OpArgs OpRes PinTabs PinTabsAcc ReadsOp StoreEnvOK TabDec VarArgs VarRes dumpCells_env envOK_of_dump envOf opBlock pnBlobC pnDumpC pnEntryC pnIdnameC pnOpC pnVariantC pnVariantEC pnVariantEC_meets_pnVariantC
+open ConLecheX86.Prove.Pins hiding DeclLive DumpArgs DumpG DumpKeep DumpOK EntArgs Env EnvCells PinTabs PinTabsAcc StoreEnvOK TabDec VarArgs
 open_if_ns ConLecheX86.F2.Prove.Pins
 
 variable [XHost]

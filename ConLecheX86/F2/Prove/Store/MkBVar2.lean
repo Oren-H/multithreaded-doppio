@@ -7,7 +7,6 @@ import ConLecheX86.F2.Store.FixLemmas2
 import ConLecheX86.F2.Prove.Store.Insert
 import ConLecheX86.F2.Prove.Store.BvarMk2
 import ConLecheX86.F2.Prove.Store.GenChunkMkLemmas2
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -197,6 +196,14 @@ theorem fvr_bvar_word {r : BitVec 64} (h : r.toNat < 65536) :
   rw [hdrBVar_toNat h]
   omega
 
+/-- The bvar header the text writes has height class 1. -/
+theorem cls_bvar_word {r : BitVec 64} (h : r.toNat < 65536) :
+    fld (((hdrBVar r).extractLsb' 0 32).setWidth 64) 12 4 = 1 := by
+  rw [fld_low2 _ 12 4 (by omega)]
+  unfold ConLecheX86.Prove.Store.fld
+  rw [hdrBVar_toNat h]
+  omega
+
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
     (t : MachineData) :
@@ -263,6 +270,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
         omega
       have htl : x.img.top < x.img.us.length := by omega
       have hplace := GenChunkMk.place_code (top := x.img.top) (by omega)
+      have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
+        exact hP.2.unit (i := BitVec.ofNat 64 x.img.top) (g := x.img.top) (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hcap
+      have hTP : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 (x.img.top + x.img.top % 2) * 4#64) (4 * (x.img.us.length - (x.img.top + x.img.top % 2))) := by
+        exact hP.2.unit (i := BitVec.ofNat 64 (x.img.top + x.img.top % 2)) (g := x.img.top + x.img.top % 2) (by rw [BitVec.toNat_ofNat]; omega) (Nat.le_trans hok.floor (Nat.le_add_right _ _)) (by omega) hcap
       xrun hk
       rw [hplace]
       xrun hk
@@ -298,10 +309,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
           rw [missUs_hdr (by omega), ← hdi]
           exact (hdrBVar_ok x.st hi).low2
         · rw [hP]
-          show decide (fld (((missUs x.img.us x.img.top s.regs.rdi.toBitVec).getD (x.img.top + x.img.top % 2)
-            0).setWidth 64) 11 1 = 1) = false
-          rw [missUs_hdr (by omega)]
-          exact fvr_bvar_word hi
+          refine ⟨?_, ?_⟩
+          · show decide (fld (((missUs x.img.us x.img.top s.regs.rdi.toBitVec).getD (x.img.top + x.img.top % 2)
+              0).setWidth 64) 11 1 = 1) = false
+            rw [missUs_hdr (by omega)]
+            exact fvr_bvar_word hi
+          · show fld (((missUs x.img.us x.img.top s.regs.rdi.toBitVec).getD (x.img.top + x.img.top % 2)
+              0).setWidth 64) 12 4 = 1
+            rw [missUs_hdr (by omega)]
+            exact cls_bvar_word hi
         · rw [hP]
           show u64At (missUs x.img.us x.img.top s.regs.rdi.toBitVec) (x.img.top + x.img.top % 2 + 2) =
             BitVec.ofNat 64 x.i
@@ -352,12 +368,5 @@ theorem mkBVar_meets_code {k : Nat} (hk : XInfixAt code k) :
   obtain ⟨hok, hbv, hdi⟩ := hargs
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, ⟨hok, hbv, hdi⟩, hacc, hstk.ret (by decide)⟩ hmem
-
-omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.st_mk_bvar := by rfl
-
-theorem st_mk_bvar_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k) :
-    mkBVarC.Meets 0 (Kraken.Labels.label! "st_mk_bvar") :=
-  mkBVar_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Store.MkBVar

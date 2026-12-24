@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F10.PrepC
-import AsmRead
 import ConLecheX86.Prove.F10.PrepWords
 import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Loop.Tactic
@@ -32,7 +31,7 @@ theorem any_absorb {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R
 
 /-- Drop every part of a memory fact but the frame `R`. -/
 macro "give_mem " h:ident : tactic =>
-  `(tactic| (replace $h := any_frame $h; repeat (first | exact $h | replace $h := any_absorb $h)))
+  `(tactic| (replace $h := any_frame $h; repeat (first | with_reducible exact $h | replace $h := any_absorb $h)))
 
 /-! ## The entry: the prologue, the N and top tests, the clearing of the pick table -/
 

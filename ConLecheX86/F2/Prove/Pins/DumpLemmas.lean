@@ -1,13 +1,8 @@
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.Prove.Pins.Spec
-import ConLecheX86.Prove.Pins.OpSpec
 import ConLecheX86.Prove.Pins.Lines
 import ConLecheX86.Prove.Pins.StrSpec
 import ConLecheX86.Prove.Pins.Str
-import ConLecheX86.Prove.F1.Line
-import ConLecheX86.Prove.F1.ValBase
-import Kraken.X64.Parser
-import ConLecheX86Text.Pins1b
 import ConLecheX86.Prove.Store.BvarView
 import ConLecheX86.Prove.Store.AccGrow
 

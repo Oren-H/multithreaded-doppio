@@ -14,6 +14,7 @@ import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
+import ConLecheX86.F2.Prove.F7.CtxF2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
@@ -51,12 +52,6 @@ theorem mkB_of_tag {pi : Bool} {v : NodeE} (h : tagOf (.e v) = armTag pi) : ∃ 
   cases pi <;> cases v <;> simp only [tagOf, armTag, Bool.false_eq_true, ↓reduceIte] at h <;> first | exact ⟨_, _, rfl⟩ | exact absurd h (by decide)
 
 /-! ## Facts of the store -/
-
-theorem viewE_entry' {st : Store} {h : Nat} {e : NodeE} (hv : st.viewE? h = some e) :
-    ∃ ent, st.nodes[h]? = some ent ∧ ent.node = .e e := by
-  have hn := ConLecheX86.Link.node?_of_viewE hv
-  simp only [Store.node?, Option.map_eq_some_iff] at hn
-  exact hn
 
 /-- The fields of a live expression node in the arena units. -/
 theorem fields_of_view {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Nat} {e : NodeE}
@@ -129,18 +124,6 @@ theorem pack_lo {x y : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) : (pack x y).toN
 
 /-! ## The fvar index `mkE` accepted is below `2^32` -/
 
-theorem mkE_fvar_lt {σ σ' : RState} {i : Nat} {h fv : Handle} (hwf : σ.store.WF)
-    (hm : mkEF2 (.fvar i h) σ = .ok (fv, σ')) : i < 2 ^ 32 := by
-  obtain ⟨st', hi, -⟩ := ConLecheX86.Link.liftW_ok.mp hm
-  rcases ConLecheX86.Link.intern2_cases hi with ⟨hidx, -⟩ | ⟨-, hfits, -⟩
-  · have hn := (hwf.index _ _).mp hidx
-    simp only [Store.node?, Option.map_eq_some_iff] at hn
-    obtain ⟨ent, he, hnode⟩ := hn
-    have hf := hwf.fits _ ent he
-    rw [hnode] at hf
-    simpa [Node.fits] using hf
-  · simpa [Node.fits] using hfits
-
 /-! ## The raw chain the text counts (`infer_body__bcount`) -/
 
 /-- `Walk st pi t c t'`: `c` nodes of the arm's kind from `t`, following the body, reach `t'`. -/
@@ -148,14 +131,9 @@ def Walk (st : Store) (pi : Bool) : Handle → Nat → Handle → Prop
   | t, 0, t' => t = t'
   | t, c + 1, t' => ∃ ty b, st.viewE? t = some (mkB pi ty b) ∧ Walk st pi b c t'
 
-/-- Where the model stops opening binders (count `nm`): a live node, and the fuel is out or the node is not the
-arm's. -/
-def Stop (st : Store) (pi : Bool) (nm : Nat) (t : Handle) : Prop :=
-  LiveE st t ∧ (nm = peelFuel + 1 ∨ ∀ ty b, st.viewE? t ≠ some (mkB pi ty b))
-
-/-- `c` more binders from `t`, then the stop. -/
-def PeelEnd (st : Store) (pi : Bool) (nm : Nat) (t : Handle) (c : Nat) : Prop :=
-  ∃ t', Walk st pi t c t' ∧ Stop st pi nm t'
+/-- `c` more binders from `t`, then a live node. -/
+def PeelEnd (st : Store) (pi : Bool) (t : Handle) (c : Nat) : Prop :=
+  ∃ t', Walk st pi t c t' ∧ LiveE st t'
 
 theorem Walk.snoc {st : Store} {pi : Bool} {ty b : Handle} :
     ∀ {c : Nat} {t t' : Handle}, Walk st pi t c t' → st.viewE? t' = some (mkB pi ty b) → Walk st pi t (c + 1) b
@@ -167,45 +145,32 @@ theorem Walk.snoc {st : Store} {pi : Bool} {ty b : Handle} :
     obtain ⟨ty', b', hv', hw'⟩ := hw
     exact ⟨ty', b', hv', Walk.snoc hw' hv⟩
 
-theorem Walk.ext {st st' : Store} (hx : st.Ext st') {pi : Bool} :
-    ∀ {c : Nat} {t t' : Handle}, Walk st pi t c t' → Walk st' pi t c t'
-  | 0, _, _, hw => hw
-  | c + 1, _, _, hw => by
-    obtain ⟨ty, b, hv, hw'⟩ := hw
-    exact ⟨ty, b, hx.viewE? hv, Walk.ext hx hw'⟩
+theorem PeelEnd.extC {st st' : Store} (hx : ExtC st st') {pi : Bool} {t : Handle} {c : Nat} (h : PeelEnd st pi t c) : PeelEnd st' pi t c := by
+  have hw : ∀ {c : Nat} {t t' : Handle}, Walk st pi t c t' → Walk st' pi t c t' := by
+    intro c
+    induction c with
+    | zero => exact fun h => h
+    | succ c ih =>
+      rintro t t' ⟨ty, b, hv, hw'⟩
+      exact ⟨ty, b, hx.viewE? hv, ih hw'⟩
+  obtain ⟨t', h1, hl⟩ := h
+  obtain ⟨v, hv0⟩ := Option.isSome_iff_exists.1 hl
+  exact ⟨t', hw h1, by show (st'.viewE? t').isSome = true; rw [hx.viewE? hv0]; rfl⟩
 
-theorem Stop.ext {st st' : Store} (hx : st.Ext st') {pi : Bool} {nm : Nat} {t : Handle}
-    (h : Stop st pi nm t) : Stop st' pi nm t := by
-  obtain ⟨hl, hs⟩ := h
-  refine ⟨hl.ext hx, ?_⟩
-  rcases hs with hs | hs
-  · exact Or.inl hs
-  · right
-    intro ty b hv
-    obtain ⟨v, hv0⟩ := Option.isSome_iff_exists.1 hl
-    have := hx.viewE? hv0
-    rw [this] at hv
-    exact hs ty b (by rw [hv0, hv])
-
-theorem PeelEnd.ext {st st' : Store} (hx : st.Ext st') {pi : Bool} {nm : Nat} {t : Handle} {c : Nat}
-    (h : PeelEnd st pi nm t c) : PeelEnd st' pi nm t c := by
-  obtain ⟨t', hw, hs⟩ := h
-  exact ⟨t', hw.ext hx, hs.ext hx⟩
-
-theorem PeelEnd.succ {st : Store} {pi : Bool} {nm : Nat} {t : Handle} {c : Nat}
-    (h : PeelEnd st pi nm t (c + 1)) : ∃ ty b, st.viewE? t = some (mkB pi ty b) ∧ PeelEnd st pi nm b c := by
+theorem PeelEnd.succ {st : Store} {pi : Bool} {t : Handle} {c : Nat}
+    (h : PeelEnd st pi t (c + 1)) : ∃ ty b, st.viewE? t = some (mkB pi ty b) ∧ PeelEnd st pi b c := by
   obtain ⟨t', ⟨ty, b, hv, hw⟩, hs⟩ := h
   exact ⟨ty, b, hv, t', hw, hs⟩
 
-theorem PeelEnd.zero {st : Store} {pi : Bool} {nm : Nat} {t : Handle} (h : PeelEnd st pi nm t 0) :
-    Stop st pi nm t := by
+theorem PeelEnd.zero {st : Store} {pi : Bool} {t : Handle} (h : PeelEnd st pi t 0) :
+    LiveE st t := by
   obtain ⟨t', hw, hs⟩ := h
   have e : t = t' := hw
   subst e
   exact hs
 
-theorem PeelEnd.of_walk {st : Store} {pi : Bool} {nm : Nat} {t t' : Handle} {c : Nat}
-    (hw : Walk st pi t c t') (hs : Stop st pi nm t') : PeelEnd st pi nm t c := ⟨t', hw, hs⟩
+theorem PeelEnd.of_walk {st : Store} {pi : Bool} {t t' : Handle} {c : Nat}
+    (hw : Walk st pi t c t') (hs : LiveE st t') : PeelEnd st pi t c := ⟨t', hw, hs⟩
 
 /-! ## Runs of the model monad -/
 
@@ -233,9 +198,7 @@ theorem pis_unfold (f : Nat) (t : Handle) (n : Nat) (fvs : Array Handle) (stk : 
         let tty ← k.infer (d + n) tyo
         let wtty ← k.whnf (d + n) tty
         match ← viewE wtty with
-        | .sort u => do
-          let fv ← mkEF2 (.fvar (d + n) tyo)
-          inferPisHF2 k d f body (n + 1) (fvs.push fv) (u :: stk)
+        | .sort u => withOpenF2 (d + n) tyo (fun fv => inferPisHF2 k d f body (n + 1) (fvs.push fv) (u :: stk)) false
         | _ => failE (.invalid "expected a sort")
       | _ => inferPisLeafHF2 k d t n fvs stk) := rfl
 
@@ -247,9 +210,7 @@ theorem lams_unfold (f : Nat) (t : Handle) (n : Nat) (fvs : Array Handle) (stk :
         let tty ← k.infer (d + n) tyo
         let wtty ← k.whnf (d + n) tty
         match ← viewE wtty with
-        | .sort _ => do
-          let fv ← mkEF2 (.fvar (d + n) tyo)
-          inferLamsSHF2 k d f body (n + 1) (fvs.push fv) (ty :: stk)
+        | .sort _ => withOpenF2 (d + n) tyo (fun fv => inferLamsSHF2 k d f body (n + 1) (fvs.push fv) (ty :: stk)) false
         | _ => failE (.invalid "expected a sort")
       | _ => inferLamsLeafSHF2 k d t n fvs stk) := rfl
 
@@ -268,7 +229,7 @@ theorem lamsLeaf_unfold (t : Handle) (n : Nat) (fvs : Array Handle) (stk : List 
     inferLamsLeafSHF2 k d t n fvs stk = (do
       let ob ← instListRevHF2 t fvs
       let bt ← k.infer (d + n) ob
-      let cur ← abstractRangeHF2 bt d n
+      let cur ← closeHF2 d fvs.toList bt
       inferLamsOutSHF2 d fvs stk (n - 1) cur) := rfl
 
 theorem lamsOut_cons (fvs : Array Handle) (a : Handle) (rest : List Handle) (j : Nat) (cur : Handle) :
@@ -304,25 +265,29 @@ variable {k : KnotH} {d : Nat}
 theorem bodyM_false {L : Lim2} {K : EnvV → Nat → Bool → KnotH} {n : Nat} {x : HFD} {fe : EnvV} {e : Bool}
     {σ : RState} {v : NodeE} (hf : x.f = false) (hv : σ.store.viewE? x.i = some v) (hn : tagOf (.e v) ≠ 5)
     (hn8 : tagOf (.e v) ≠ 8 := by simp [tagOf]) :
-    bodyM L K n x fe e σ = inferBodySHF2 (K fe n e) fe x.d x.i σ := by
+    bodyM L K n x fe e σ = inferBodySHF2 (probeU fe e .infer) (K fe n e) fe x.d x.i σ := by
   rw [bodyM_other hv hn hn8, hf]; rfl
 
-/-- **The arm's opening** (`inferBodyH` :321 / :329): infer the domain, whnf, a sort, the first fvar, then the
-telescope at fuel `peelFuel` from the body with `n = 1`. -/
-theorem open_run {fe : EnvV} {pi : Bool} {e ty b tty w u fv : Handle} {σ σ1 σ2 σ3 : RState}
+/-- **The arm's opening**: infer the domain, whnf, a sort, the first fvar, then the
+count of the nest and the telescope at that fuel, both from the body with `n = 1`. -/
+theorem open_run {pk : Handle → RM (Option Handle)} {fe : EnvV} {pi : Bool} {e ty b tty w u fv : Handle} {σ σ1 σ2 σ3 : RState}
     (hv : σ.store.viewE? e = some (mkB pi ty b))
     (h1 : k.infer d ty σ = .ok (tty, σ1))
     (h2 : k.whnf d tty σ1 = .ok (w, σ2))
     (h3 : σ2.store.viewE? w = some (.sort u))
-    (h4 : mkEF2 (.fvar d ty) σ2 = .ok (fv, σ3)) :
-    inferBodySHF2 k fe d e σ = teleH pi k d peelFuel b 1 [fv].toArray [if pi then u else ty] σ3 := by
+    (hs : σ2.strict = false) (hw : σ2.store.WF2) (hT : (σ2.store.viewE? ty).isSome)
+    (h4 : openC opF2 d ty true σ2 = .ok (fv, σ3)) :
+    inferBodySHF2 pk k fe d e σ =
+      under σ2.store.ctx (nestLenH pk pi peelFuel b 1 >>= fun m => teleH pi k d m b 1 [fv].toArray [if pi then u else ty]) (putCtx σ3 (ctxAt d fv σ2.store.ctx)) := by
   cases pi
   · have hv' : σ.store.viewE? e = some (.lam ty b) := hv
-    simp only [inferBodySHF2, bok (viewE_run hv'), bok h1, bok h2, bok (viewE_run h3), bok h4, teleH,
+    simp only [inferBodySHF2, bok (viewE_run hv'), bok h1, bok h2, bok (viewE_run h3), teleH,
       Bool.false_eq_true, ↓reduceIte]
+    exact withOpenF2_eq hs hw hT h4
   · have hv' : σ.store.viewE? e = some (.forallE ty b) := hv
-    simp only [inferBodySHF2, bok (viewE_run hv'), bok h1, bok h2, bok (viewE_run h3), bok h4, teleH,
+    simp only [inferBodySHF2, bok (viewE_run hv'), bok h1, bok h2, bok (viewE_run h3), teleH,
       Bool.false_eq_true, ↓reduceIte]
+    exact withOpenF2_eq hs hw hT h4
 
 /-- **One binder** of the telescope (`n < nmax`: the node is the arm's and the fuel is not out). -/
 theorem tele_step {pi : Bool} {f n : Nat} {t ty b tyo tty w u fv : Handle} {fvs : List Handle}
@@ -332,54 +297,33 @@ theorem tele_step {pi : Bool} {f n : Nat} {t ty b tyo tty w u fv : Handle} {fvs 
     (h2 : k.infer (d + n) tyo σ1 = .ok (tty, σ2))
     (h3 : k.whnf (d + n) tty σ2 = .ok (w, σ3))
     (h4 : σ3.store.viewE? w = some (.sort u))
-    (h5 : mkEF2 (.fvar (d + n) tyo) σ3 = .ok (fv, σ4)) :
+    (hs : σ3.strict = false) (hw : σ3.store.WF2) (hT : (σ3.store.viewE? tyo).isSome)
+    (h5 : openC opF2 (d + n) tyo false σ3 = .ok (fv, σ4)) :
     teleH pi k d (f + 1) t n fvs.toArray stk σ =
-      teleH pi k d f b (n + 1) (fvs ++ [fv]).toArray ((if pi then u else ty) :: stk) σ4 := by
+      under σ3.store.ctx (teleH pi k d f b (n + 1) (fvs ++ [fv]).toArray ((if pi then u else ty) :: stk)) (putCtx σ4 (ctxAt (d + n) fv σ3.store.ctx)) := by
   cases pi
   · have hv' : σ.store.viewE? t = some (.lam ty b) := hv
-    show inferLamsSHF2 k d (f + 1) t n fvs.toArray stk σ = inferLamsSHF2 k d f b (n + 1) (fvs ++ [fv]).toArray (ty :: stk) σ4
+    show inferLamsSHF2 k d (f + 1) t n fvs.toArray stk σ =
+      under σ3.store.ctx (inferLamsSHF2 k d f b (n + 1) (fvs ++ [fv]).toArray (ty :: stk)) (putCtx σ4 (ctxAt (d + n) fv σ3.store.ctx))
     rw [lams_unfold]
-    simp only [bok (viewE_run hv'), bok h1, bok h2, bok h3, bok (viewE_run h4), bok h5, List.push_toArray]
+    simp only [bok (viewE_run hv'), bok h1, bok h2, bok h3, bok (viewE_run h4), List.push_toArray]
+    exact withOpenF2_eq hs hw hT h5
   · have hv' : σ.store.viewE? t = some (.forallE ty b) := hv
-    show inferPisHF2 k d (f + 1) t n fvs.toArray stk σ = inferPisHF2 k d f b (n + 1) (fvs ++ [fv]).toArray (u :: stk) σ4
+    show inferPisHF2 k d (f + 1) t n fvs.toArray stk σ =
+      under σ3.store.ctx (inferPisHF2 k d f b (n + 1) (fvs ++ [fv]).toArray (u :: stk)) (putCtx σ4 (ctxAt (d + n) fv σ3.store.ctx))
     rw [pis_unfold]
-    simp only [bok (viewE_run hv'), bok h1, bok h2, bok h3, bok (viewE_run h4), bok h5, List.push_toArray]
+    simp only [bok (viewE_run hv'), bok h1, bok h2, bok h3, bok (viewE_run h4), List.push_toArray]
+    exact withOpenF2_eq hs hw hT h5
 
 /-- The leaf of the arm. -/
 def leafH (pi : Bool) (k : KnotH) (d : Nat) (t : Handle) (n : Nat) (fvs : Array Handle) (stk : List Handle) :
     RM Handle :=
   if pi then inferPisLeafHF2 k d t n fvs stk else inferLamsLeafSHF2 k d t n fvs stk
 
-/-- **Where the telescope stops** (`n = nmax`): the fuel is out, or the node is not the arm's. -/
-theorem tele_leaf {pi : Bool} {n : Nat} {t : Handle} {fvs : Array Handle} {stk : List Handle} {σ : RState}
-    (hs : Stop σ.store pi n t) (hn1 : 1 ≤ n) (hnF : n ≤ peelFuel + 1) :
-    teleH pi k d (peelFuel - (n - 1)) t n fvs stk σ = leafH pi k d t n fvs stk σ := by
-  obtain ⟨hl, hs⟩ := hs
-  rcases hs with hs | hs
-  · subst hs
-    rw [show peelFuel - (peelFuel + 1 - 1) = 0 by omega]
-    cases pi <;> rfl
-  · obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
-    obtain ⟨f, hf⟩ | hf : (∃ f, peelFuel - (n - 1) = f + 1) ∨ peelFuel - (n - 1) = 0 := by
-      cases h : peelFuel - (n - 1) with
-      | zero => exact Or.inr rfl
-      | succ f => exact Or.inl ⟨f, rfl⟩
-    · rw [hf]
-      cases pi
-      · show inferLamsSHF2 k d (f + 1) t n fvs stk σ = inferLamsLeafSHF2 k d t n fvs stk σ
-        rw [lams_unfold]
-        simp only [bok (viewE_run hv)]
-        cases v with
-        | lam ty b => exact absurd hv (hs ty b)
-        | _ => rfl
-      · show inferPisHF2 k d (f + 1) t n fvs stk σ = inferPisLeafHF2 k d t n fvs stk σ
-        rw [pis_unfold]
-        simp only [bok (viewE_run hv)]
-        cases v with
-        | forallE ty b => exact absurd hv (hs ty b)
-        | _ => rfl
-    · rw [hf]
-      cases pi <;> rfl
+/-- At the end of the count the telescope is at its leaf. -/
+theorem tele_leaf {pi : Bool} {n : Nat} {t : Handle} {fvs : Array Handle} {stk : List Handle} {σ : RState} :
+    teleH pi k d 0 t n fvs stk σ = leafH pi k d t n fvs stk σ := by
+  cases pi <;> rfl
 
 /-- **The ∀ leaf**: instantiate, infer, whnf, a sort; then the `imax` fold and the sort. -/
 theorem pis_leaf {n : Nat} {t ob bt wbt v : Handle} {fvs : Array Handle} {stk : List Handle}
@@ -410,18 +354,18 @@ theorem lamDom_short {fvs : Array Handle} {a : Handle} {j : Nat} {σ : RState}
   simp [bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Except.bind, hc, pure, StateT.pure,
     Except.pure]
 
-/-- The slow path of `infer_body__lout` (`infer_body__lslow`): the type of the fvar `fvs[j]`, abstracted over
-the range. -/
+/-- The slow path of `infer_body__lout` (`infer_body__lslow`): the type of the fvar `fvs[j]`, closed over
+the variables before it. -/
 theorem lamDom_slow {fvs : Array Handle} {a fv tyo : Handle} {j i : Nat} {σ : RState}
     (hc : strictCutS σ.store a j = false) (hj : fvs[j]? = some fv) (hv : σ.store.viewE? fv = some (.fvar i tyo)) :
-    lamDomSHF2 d fvs a j σ = abstractRangeHF2 tyo d j 0 σ := by
+    lamDomSHF2 d fvs a j σ = closeHF2 d (fvs.toList.take j) tyo 0 σ := by
   have hvr := viewE_run hv
   unfold lamDomSHF2
   simp only [bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, pure, Except.pure]
   simp only [Except.bind, hc, Bool.false_eq_true, ↓reduceIte, hj, hvr]
   simp only [StateT.bind, hvr, bind, Except.bind]
 
-/-- One step of the ∀ fold (`inferPisOutH` :116). -/
+/-- One step of the ∀ fold. -/
 theorem pisTail_step {u v v' : Handle} {rest : List Handle} {σ σ1 : RState}
     (h1 : mkLF2 (.imax u v) σ = .ok (v', σ1)) : pisTail (u :: rest) v σ = pisTail rest v' σ1 := by
   show ((inferPisOutHF2 (u :: rest) v) >>= fun iv => mkEF2 (.sort iv)) σ = _

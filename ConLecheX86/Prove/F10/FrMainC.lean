@@ -14,8 +14,8 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Builti
 open ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.F1.Lines
 open ConLecheX86.Prove.F1.PsView ConLecheX86.Prove.F1.PgView
 open ConLecheX86.Prove.F10.BiInit (BiTabs biInitC BiCells HCells RoCells HRel NameW2 boolW)
-open ConLecheX86.Prove.F10.ResetIds (frResetC IdsRoom)
-open ConLecheX86.Prove.F10.Prep (HoistSpec OrderImg OrderCells OrderAcc ofOrder prPrepC)
+open ConLecheX86.Prove.F10.ResetIds (IdsRoom)
+open ConLecheX86.Prove.F10.Prep (HoistSpec OrderImg OrderCells OrderAcc ofOrder)
 open ConLecheX86.Prove.F1 (GiveUpAt bytesU)
 
 namespace ConLecheX86.Prove.F10.FrMain
@@ -36,13 +36,6 @@ def frV (T : BiTabs) : Tables where
     ∀ h, st.declOf h = 0
   acc := T.V.acc
   noro := T.V.noro
-
-/-- What the table run leaves of the flags (M6's `biInitT_spec` on the pinned table): the FLAG list answers
-`flagOf` on every live name, and every flagged name is live. -/
-def BiFlags {T : BiTabs} (x : BiInit.Args T) : Prop :=
-  ∀ rN, runSteps x.bs x.mws x.r0 = some rN →
-    (∀ h n, rN.st.decodeN h = some n → flagT rN.flags h = (ConLecheX86.Link.flagOf n).toNat) ∧
-    (∀ n, ConLecheX86.Link.flagOf n ≠ 0 → ∃ h, rN.st.decodeN h = some n)
 
 /-! ## The prelude -/
 
@@ -71,10 +64,5 @@ variable [XHost]
 /-- The `.rodata` labels of the prelude's bytes and their count. -/
 abbrev preA : BitVec 64 := (Kraken.Labels.label! "fr_main__prelude_text").toBitVec
 abbrev preLenA : BitVec 64 := (Kraken.Labels.label! "fr_main__prelude_len").toBitVec
-
-/-- What pr_hoist's view may ask at fr_main's call of pr_prepare: the store's image, DECL, the name flags, every
-record decoding. -/
-def NeedsFrom (st : Store) (img : StoreImg) (all : Array DeclH) (d : DeclImg) : Prop :=
-  StoreImgOK st img ∧ DeclsOK all d ∧ FlagsOK st img.ws ∧ ∀ r ∈ all.toList, (st.decD r).isSome
 
 end ConLecheX86.Prove.F10.FrMain

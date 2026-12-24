@@ -79,10 +79,16 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.FlushInst
 
 /-! ## 1. The view's cells with the count and top words split out -/
 
+/-- A hot table's cells (T_APP, T_LAM, T_PI) without the word that counts the room left: base, wrap mask, how many places the near
+homes may lie in, limit, slots. -/
+def HotRest (S o0 o1 o2 o4 : BitVec 64) (t : HotImg) : SepProp :=
+  ((S + o0) ↦₆₄ t.base) ∗ ((S + o1) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 4)) ∗ ((S + o2) ↦₆₄ BitVec.ofNat 64 t.near) ∗
+    ((S + o4) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ (ConLecheX86.Prove.Store.pointsToWords32 t.base t.slots)
+
 /-- T_GEN's cells without its count word. -/
 def GenRest (S : BitVec 64) (t : GenImg) : SepProp :=
   ((S + 320#64) ↦₆₄ t.base) ∗ ((S + 328#64) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 8)) ∗
-    ((S + 336#64) ↦₆₄ BitVec.ofNat 64 (61 - t.lg)) ∗ ((S + 352#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗
+    ((S + 336#64) ↦₆₄ BitVec.ofNat 64 (61 - t.lg)) ∗ ((S + 352#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ ((S + 3704#64) ↦₆₄ BitVec.ofNat 64 (61 - t.flg)) ∗
     (t.base ↦₆₄* t.slots)
 
 theorem gen_split (S : BitVec 64) (t : GenImg) :
@@ -93,24 +99,18 @@ theorem gen_split (S : BitVec 64) (t : GenImg) :
 /-- The store's cells without the arena top and the three hot counts. -/
 def StoreRest (B S : BitVec 64) (img : StoreImg2) : SepProp :=
   (X86WP.Heap.pointsToWords32 B img.us) ∗ ((S + 80#64) ↦₆₄ BitVec.ofNat 64 img.limit) ∗ ((S + 88#64) ↦₆₄ BitVec.ofNat 64 (img.limit - 3)) ∗
-    (ConLecheX86.Prove.F9.FlushInst.HotRest S 128#64 136#64 144#64 160#64 img.tapp ∗ ((S + 2304#64) ↦₆₄ BitVec.ofNat 64 (img.tapp.n - 1)) ∗
-      ((S + 2320#64) ↦₆₄ BitVec.ofNat 64 img.tapp.limit) ∗ ((S + 2360#64) ↦₃₂ 0xF000#32)) ∗ (ConLecheX86.Prove.F9.FlushInst.HotRest S 192#64 200#64 208#64 224#64 img.tlam ∗ ((S + 2328#64) ↦₆₄ BitVec.ofNat 64 (img.tlam.n - 1)) ∗
+    (ConLecheX86.F2.Prove.F9.FlushInst.HotRest S 128#64 136#64 144#64 160#64 img.tapp ∗ ((S + 2304#64) ↦₆₄ BitVec.ofNat 64 (img.tapp.n - 1)) ∗
+      ((S + 2320#64) ↦₆₄ BitVec.ofNat 64 img.tapp.limit) ∗ ((S + 2360#64) ↦₃₂ 0xF000#32)) ∗ (ConLecheX86.F2.Prove.F9.FlushInst.HotRest S 192#64 200#64 208#64 224#64 img.tlam ∗ ((S + 2328#64) ↦₆₄ BitVec.ofNat 64 (img.tlam.n - 1)) ∗
       ((S + 2336#64) ↦₆₄ BitVec.ofNat 64 img.tlam.n)) ∗
-    (ConLecheX86.Prove.F9.FlushInst.HotRest S 256#64 264#64 272#64 288#64 img.tpi ∗ ((S + 2344#64) ↦₆₄ BitVec.ofNat 64 (img.tpi.n - 1)) ∗
+    (ConLecheX86.F2.Prove.F9.FlushInst.HotRest S 256#64 264#64 272#64 288#64 img.tpi ∗ ((S + 2344#64) ↦₆₄ BitVec.ofNat 64 (img.tpi.n - 1)) ∗
       ((S + 2352#64) ↦₆₄ BitVec.ofNat 64 img.tpi.n))
-
-/-- A table's cells without its count word do not read the count. -/
-theorem hotRest_count (S o0 o1 o2 o4 : BitVec 64) (t : HotImg) (c : Nat) :
-    ConLecheX86.Prove.F9.FlushInst.HotRest S o0 o1 o2 o4 { t with count := c } =
-      ConLecheX86.Prove.F9.FlushInst.HotRest S o0 o1 o2 o4 t := rfl
 
 theorem store_split (B S : BitVec 64) (img : StoreImg2) :
     StoreCells2 B S img = (((S + 72#64) ↦₆₄ BitVec.ofNat 64 img.top) ∗
       ((S + 152#64) ↦₆₄ BitVec.ofNat 64 (img.tapp.limit - img.tapp.count)) ∗
       ((S + 216#64) ↦₆₄ BitVec.ofNat 64 (img.tlam.limit - img.tlam.count)) ∗
       ((S + 280#64) ↦₆₄ BitVec.ofNat 64 (img.tpi.limit - img.tpi.count)) ∗ StoreRest B S img) := by
-  simp only [StoreCells2, HotCellsLam2, HotCellsPi2, StoreRest, ConLecheX86.Prove.Store.HotCellsApp2, ConLecheX86.Prove.F9.FlushInst.hot_split,
-    hotRest_count]
+  simp only [StoreCells2, HotCellsLam2, HotCellsPi2, StoreRest, ConLecheX86.Prove.Store.HotCellsApp2, ConLecheX86.F2.Prove.F9.FlushInst.HotRest]
   ac_rfl
 
 /-! ## 2. The six cap words in the outer part's cells -/

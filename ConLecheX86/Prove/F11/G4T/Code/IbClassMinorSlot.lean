@@ -1,6 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.F11G4T1
+import AsmRead
 
 open Kraken.X64
 
@@ -54,9 +54,5 @@ ib_class_minor_slot__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
-
-set_option maxRecDepth 16384 in
-/-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F11G4T1.fn.ib_class_minor_slot := by rfl
 
 end ConLecheX86.Prove.F11.G4T.Code.IbClassMinorSlot

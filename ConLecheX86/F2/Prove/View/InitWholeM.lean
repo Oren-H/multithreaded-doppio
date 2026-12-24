@@ -37,6 +37,7 @@ structure KeptEntryW (M : LayoutMap.LMap) (L2 : Lim2) (σ : RState) (k : ConLech
   xrecLim : k.x.rlim = M.cXrec
   xmwrap : k.x.mbase.toNat + 8 * k.x.slots.length < 2 ^ 64
   xrwrap : k.x.rbase.toNat + 8 * k.x.recs.length < 2 ^ 64
+  xsh : k.x.ord = true
   pLen : k.p.ws.length = 4 * k.p.n
   pwrap : k.p.base.toNat + 8 * k.p.ws.length < 2 ^ 64
   rLen : k.rule.ws.length = 2 * 2 ^ k.rule.lg
@@ -53,18 +54,24 @@ structure KeptEntryW (M : LayoutMap.LMap) (L2 : Lim2) (σ : RState) (k : ConLech
   t1count : k.t1m.count = 0
   t1slots : ∀ i, k.t1m.slots.getD i 0 = 0
   t1len : k.t1m.slots.length = k.t1m.n
-  t1lg : 3 ≤ k.t1m.lg ∧ k.t1m.lg ≤ 31
+  t1lg : 4 ≤ k.t1m.lg ∧ k.t1m.lg ≤ 31
   t1limLt : k.t1m.limit < k.t1m.n
   t1wrap : k.t1m.base.toNat + 8 * k.t1m.slots.length < 2 ^ 64
   t1lim : k.t1m.limit = L2.t1
   t2count : k.t2m.count = 0
   t2slots : ∀ i, k.t2m.slots.getD i 0 = 0
   t2len : k.t2m.slots.length = k.t2m.n
-  t2lg : 3 ≤ k.t2m.lg ∧ k.t2m.lg ≤ 31
+  t2lg : 4 ≤ k.t2m.lg ∧ k.t2m.lg ≤ 31
   t2limLt : k.t2m.limit < k.t2m.n
   t2wrap : k.t2m.base.toNat + 8 * k.t2m.slots.length < 2 ^ 64
   t2lim : k.t2m.limit = L2.t2
+  t1sh : k.t1m.ord = true
+  t1bits : k.t1m.bits.length = bitWords
+  t2sh : k.t2m.ord = true
   geom : ConLecheX86.F2.Prove.View.KeptGeomOK k.x k.p k.rule k.leqv k.l k.lbvB k.wb k.t1m k.t2m
+  /-- the pairs' second home holds nothing, at the number 1 -/
+  homeRel : ConLecheX86.F2.Prove.Kept.PairHome.HRel k.mem.fr.home ∅
+  homeNum : k.mem.fr.home.num = 1
 
 def KeptOKWEntryM (M : LayoutMap.LMap) : Prop :=
   ∀ (L2 : Lim2) (fe : EnvV) (st : Store) (inl : Nat) (img : StoreImg2) (k : ConLecheX86.F2.Prove.View.KeptW),

@@ -100,6 +100,7 @@ theorem QRep.of_mkApp {T : Tables2} (hT : TablesKeep2 T) {x : QX T} (hq : QRep x
   wfit := hq.wfit
   stamps := hq.stamps
   lit := litBasis_of_decl (mkApp_decl hmk) hq.lit
+  closed := (mkApp_ext hq.img.wf hmk).ctx.trans hq.closed
 
 theorem MakeStep.of_mkApp {T : Tables2} {x : QX T} (hq : QRep x) {f a h : Handle} {st' : Store}
     {img' : StoreImg2} (hmk : x.st.mkApp2 f a = some (h, st')) (hwf' : st'.WF) (hg : Grow2 x.img img') :
@@ -126,13 +127,7 @@ theorem cacheWordsQ2_units {v : Node} {w : Nat} (hw : w ∈ cacheWordsQ2 v) : 2 
     rw [if_neg hs]
     omega
 
-theorem Grow2.trans' {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c where
-  len := h2.len.trans h1.len
-  old j hj := (h2.old j (Nat.lt_of_lt_of_le hj h1.top)).trans (h1.old j hj)
-  top := Nat.le_trans h1.top h2.top
-  tabs := ⟨h2.tabs.1.trans h1.tabs.1, h2.tabs.2.1.trans h1.tabs.2.1, h2.tabs.2.2.1.trans h1.tabs.2.2.1,
-    h2.tabs.2.2.2.1.trans h1.tabs.2.2.2.1, h2.tabs.2.2.2.2.1.trans h1.tabs.2.2.2.2.1,
-    h2.tabs.2.2.2.2.2.trans h1.tabs.2.2.2.2.2⟩
+theorem Grow2.trans' {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 theorem StoreStepQ.trans {st1 st2 st3 : Store} {img1 img2 img3 : StoreImg2} (h1 : StoreStepQ st1 st2 img1 img2)
     (h2 : StoreStepQ st2 st3 img2 img3) (hok : StoreImgOK2 st2 img2) : StoreStepQ st1 st3 img1 img3 := by

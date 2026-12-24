@@ -81,13 +81,6 @@ private theorem r1bn_nm_nextK (blk : List CInfoH) (nm : List Handle)
   rfl
 
 omit [XHost] in
-private theorem r1bn_jaK (F : Nat) (hF : F < 32) (h : (14#32).ult (BitVec.ofNat 32 F - 8#32) = false) :
-    8 ≤ F ∧ F ≤ 22 := by
-  simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_sub, BitVec.toNat_ofNat,
-    Nat.reducePow, Nat.reduceMod] at h
-  omega
-
-omit [XHost] in
 private theorem r1bn_getD_set_neK {l : List (BitVec 64)} {i j : Nat} {a : BitVec 64} (hij : i ≠ j) :
     (l.set i a).getD j 0 = l.getD j 0 := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_set_ne hij]
@@ -203,20 +196,6 @@ private theorem r1bn_slotK (r : BitVec 64) (n : Nat) (hn : n < 2 ^ 32) (hr : r.t
   rfl
 
 omit [XHost] in
-private theorem r1bn_probe_nextK (lg n d : Nat) (hlg : lg ≤ 31) :
-    (BitVec.ofNat 64 (probeAt lg n d) + 1#64) &&& BitVec.ofNat 64 (2 ^ lg - 1) =
-      BitVec.ofNat 64 (probeAt lg n (d + 1)) := by
-  apply BitVec.eq_of_toNat_eq
-  have hP := probeAt_lt lg n d
-  have hpow : 2 ^ lg ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hlg
-  have hP1 := probeAt_lt lg n (d + 1)
-  rw [BitVec.toNat_and, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := probeAt lg n d) (by omega),
-    Nat.mod_eq_of_lt (a := 2 ^ lg - 1) (by omega), Nat.mod_eq_of_lt (a := 1) (by decide),
-    Nat.mod_eq_of_lt (a := probeAt lg n d + 1) (by omega), Nat.and_two_pow_sub_one_eq_mod, probeAt_succ,
-    Nat.mod_eq_of_lt (a := (probeAt lg n d + 1) % 2 ^ lg) (by rw [← probeAt_succ]; omega)]
-
-omit [XHost] in
 private theorem r1bn_byte_neK (w : BitVec 64) (h : (BitVec.setWidth 8 w == 3#8) = false) : w.toNat % 256 ≠ 3 := by
   intro he
   have : BitVec.setWidth 8 w = 3#8 :=
@@ -283,14 +262,14 @@ theorem r_n2ProbeK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepP
   xenter hk
   obtain ⟨⟨⟨hsp, h14, h15, hdf, hkept, hrd, hwr, ⟨hok, hds, hneeds, hmc, hcells⟩, ⟨hsa, hda, hoa, hha⟩,
     hm6, hmn, hn28, ht30⟩, hfix, hgeo, hlen⟩, hz1, hp, h12, ⟨nP, hxs⟩, hnm, hnml, hb18, hnD, hn32, h13, h4s,
-    ⟨q, hrbp, hqt, hr8, hmems⟩, hix, hfp, hops, hrdx, hrax, hd, hprev⟩ := hpre
+    ⟨q, hrbp, hqt, hr8, hmems⟩, hix, hfp, hops, hrdx, hrax, hr10, hd, hprev⟩ := hpre
   have hfl79 : im.fw.length = 79 := hfix.1.1
   have hf6 : im.fw.getD 6 0#64 = BitVec.ofNat 64 (2 ^ g.lg - 1) := hfix.2.1.1
   have hf9 : im.fw.getD 9 0#64 = BitVec.ofNat 64 (2 ^ (g.lg - 1)) := hfix.2.1.2.2
   have hlg10 : 10 ≤ g.lg := hgeo.1.1
   have hlg31 : g.lg ≤ 31 := hgeo.1.2.1
   have hgx : 8 * 2 ^ g.lg + 2 * r8Of x.o.m + 8 * 2 ^ g.vlg ≤ hxOf x := hgeo.2.2.2
-  have hBw : WrOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
+  have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hKw : WrOK x.d.bb (8 * x.d.bw.length) := hda.2.2
   have hR12 : WrOK s.regs.r12.toBitVec (hxOf x) := by
     rw [h12]; have h1 := hha.1; rw [hneeds.zero, List.length_replicate] at h1; exact h1
@@ -355,8 +334,8 @@ theorem r_n2ProbeK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepP
     xcut (.n2Probe g im blk nm n (d + 1))
     · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hrd, hwr, ⟨hok, hds, hneeds, hmc, hcells⟩, ⟨hsa, hda, hoa, hha⟩,
         hm6, hmn, hn28, ht30⟩, hfix, hgeo, hlen⟩, hz1, hp, h12, ⟨nP, hxs⟩, hnm, hnml, hb18, hnD, hn32, h13, h4s,
-        ⟨q, hrbp, hqt, hr8, hmems⟩, hix, hfp, hops, hrdx, ?_, hd1, hall⟩
-      rw [hrax, hf6]; exact r1bn_probe_nextK _ _ _ hlg31
+        ⟨q, hrbp, hqt, hr8, hmems⟩, hix, hfp, hops, hrdx, ?_, hr10, hd1, hall⟩
+      rw [hrax, hr10, hf6]; exact probeAt_next g.lg _ _ (by omega)
     · simp only [fr, bodyC, StoreCells2, DeclCells, OrderCells, areaC]
       xnormt
       xsep hm

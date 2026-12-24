@@ -85,8 +85,6 @@ theorem kExtKeep_mkEMk (v : NodeE) : KExtKeep (ConLecheX86.Model.mkEMkF2 v) := b
   unfold ConLecheX86.Model.mkEMkF2
   exact kExtKeep_liftW (fun st a st' hi => intern_extTopC2 (v := .e v) hi)
 
-/-- `mkNatLitHMk` (`mkNatLitH` through the maker alias; new: no record counterpart) extends the store. At H2 the
-literal makers of `reduceNatHMkF2` and `natPredH?MkF2` are this one. -/
 theorem kExtKeep_mkNatLitHMk (n : Nat) : KExtKeep (mkNatLitHMkF2 n) := by
   unfold mkNatLitHMkF2; exact kExtKeep_mkEMk _
 
@@ -338,8 +336,5 @@ theorem kExtKeep_Red_instRevRange (e : Handle) (vs : Array Handle) (s n d : Nat)
 theorem kExtKeep_Red_instRev (e : Handle) (vs : Array Handle) (d : Nat) :
     KExtKeep (Red.instRevF2 e vs d) := by
   unfold Red.instRevF2; exact kExtKeep_runW (fun _ _ _ hg => instRevW_decl hg)
-
-theorem kExtKeep_abs1H (e : H) (d : Nat) : KExtKeep (abs1HF2 e d) := by
-  unfold abs1HF2; exact kExtKeep_runW (fun _ _ _ hg => abs1W_decl hg)
 
 end ConLecheX86.F2.Prove.F11.ExtKeep.M3c

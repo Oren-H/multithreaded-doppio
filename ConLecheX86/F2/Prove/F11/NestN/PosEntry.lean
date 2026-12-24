@@ -55,9 +55,6 @@ import ConLecheX86.F2.Prove.F11.NestN.UniformK
 import ConLecheX86.F2.Prove.F11.NestN.NctxJoin
 import ConLecheX86.F2.Prove.F11.Leaf.FieldSortsModel
 import ConLecheX86.Prove.F11.NestN.UniformK
-import ConLecheX86.Prove.F11.G2.AbsSorts
-import ConLecheX86.Prove.F11.StreamForm
-import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.NestN.PosExt
 import ConLecheX86.Prove.F11.NestN.PosAbsSides
 import ConLecheX86.Prove.F11.NestN.PosRoom
@@ -221,7 +218,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n0 n1 n2 n3 : Nat)
     · first | exact hsaved.2.2.2.2.1 | (rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1)
     · first | exact hsaved.2.2.2.2.2 | (rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2)
     · have hA := any_frame hm'
-      repeat (first | exact hA | replace hA := any_absorb hA)
+      repeat (first | with_reducible exact hA | replace hA := any_absorb hA)
   case hret =>
     intro s1 v σ1 x1 φ1 rt1 hmod1 hres1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1 henv1
     dsimp only at hmod1 hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1
@@ -260,7 +257,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n0 n1 n2 n3 : Nat)
       · first | exact hsaved.2.2.2.2.1 | (rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1)
       · first | exact hsaved.2.2.2.2.2 | (rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2)
       · have hA := any_frame hm'
-        repeat (first | exact hA | replace hA := any_absorb hA)
+        repeat (first | with_reducible exact hA | replace hA := any_absorb hA)
     case hret =>
       intro s2 v2 σ2 x2 φ2 rt2 hmod2 hres2 hrep2 hgeo2 hka2 hext2 hφ2 hext2_pk hrt2 hroom2 hkeep
       obtain rfl := ConLecheX86.Prove.F11.NestN.Nctx.pure_ok158 hmod2
@@ -320,7 +317,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n0 n1 n2 n3 : Nat)
         · first | exact hsaved.2.2.2.2.1 | (rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1)
         · first | exact hsaved.2.2.2.2.2 | (rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2)
         · have hA := any_frame hm'
-          repeat (first | exact hA | replace hA := any_absorb hA)
+          repeat (first | with_reducible exact hA | replace hA := any_absorb hA)
       case hret =>
         intro s3 v3 σ3 x3 φ3 rt3 hmod3 hres3 hrep3 hgeo3 hka3 hext3 hφ3 hext3_pk hrt3 hroom3 henv3
         dsimp only at hmod3 hres3 hrep3 hgeo3 hka3 hext3 hφ3 hext3_pk hrt3 hroom3
@@ -356,7 +353,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n0 n1 n2 n3 : Nat)
           · first | exact hsaved.2.2.2.2.1 | (rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1)
           · first | exact hsaved.2.2.2.2.2 | (rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2)
           · have hA := any_frame hm'
-            repeat (first | exact hA | replace hA := any_absorb hA)
+            repeat (first | with_reducible exact hA | replace hA := any_absorb hA)
         case hret =>
           intro s4 z σ4 x4 φ4 hmod4 hres4 hrep4 hgeo4 hext4 hφ4 hext4_pk
           dsimp only at hmod4 hres4 hrep4 hgeo4 hext4 hφ4 hext4_pk
@@ -411,7 +408,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n0 n1 n2 n3 : Nat)
             · first | exact hsaved.2.2.2.2.1 | (rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1)
             · first | exact hsaved.2.2.2.2.2 | (rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2)
             · have hA := any_frame hm'
-              repeat (first | exact hA | replace hA := any_absorb hA)
+              repeat (first | with_reducible exact hA | replace hA := any_absorb hA)
           case hret =>
             intro s5 r σ5 x5 φ5 hmod5 hres5 hrep5 hgeo5 hext5 hφ5 hext5_pk
             dsimp only at hmod5 hres5 hrep5 hgeo5 hext5 hφ5 hext5_pk
@@ -489,7 +486,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n0 n1 n2 n3 : Nat)
               · first | exact hsaved.2.2.2.2.1 | (rw [F7.callEntry_r14]; exact hsaved.2.2.2.2.1)
               · first | exact hsaved.2.2.2.2.2 | (rw [F7.callEntry_r15]; exact hsaved.2.2.2.2.2)
               · have hA := any_frame hm'
-                repeat (first | exact hA | replace hA := any_absorb hA)
+                repeat (first | with_reducible exact hA | replace hA := any_absorb hA)
             case hret =>
               intro s6 _u σ6 x6 φ6 rt6 hmod6 hres6 hrep6 hgeo6 hka6 hext6 hφ6 hext6_pk hrt6 hroom6 henv6
               dsimp only at hmod6 hrep6 hgeo6 hext6 hφ6 hext6_pk

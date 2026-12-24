@@ -18,14 +18,6 @@ inductive Arm
   | lzero | flag | proj | natlit
   deriving DecidableEq
 
-/-- The label of an arm. -/
-def Arm.lab : Arm → String
-  | .copy => "bi_init__copy" | .lit => "bi_init__lit" | .app => "bi_init__app" | .pi => "bi_init__pi"
-  | .lam => "bi_init__lam" | .const => "bi_init__const" | .bvar => "bi_init__bvar" | .nstr => "bi_init__nstr"
-  | .str => "bi_init__str" | .llist => "bi_init__llist" | .sort => "bi_init__sort" | .lparam => "bi_init__lparam"
-  | .lsucc => "bi_init__lsucc" | .lmax => "bi_init__lmax" | .fvar => "bi_init__fvar" | .nanon => "bi_init__nanon"
-  | .lzero => "bi_init__lzero" | .flag => "bi_init__flag" | .proj => "bi_init__proj0" | .natlit => "bi_init__natlit"
-
 /-- The op of an arm. -/
 def Arm.op : Arm → Nat
   | .str => 1 | .nanon => 2 | .nstr => 3 | .lzero => 4 | .lsucc => 5 | .lmax => 6 | .lparam => 7 | .llist => 8
@@ -68,11 +60,5 @@ def LoopMem {T : BiTabs} (x : Args T) (R : SepProp) (ra : Int64) (t : MachineDat
     (s : MachineData) : SepProp :=
   StackCells t ra s.regs.rsp.toBitVec ∗
     (BiCells T s.regs.r15.toBitVec s.regs.r14.toBitVec c.img c.vi c.hs x.bt x.bf x.ws x.bs ∗ R)
-
-/-- The cuts of `bi_init`. -/
-inductive Cut (T : BiTabs)
-  | entry
-  | loop (k : Nat) (c : LoopG T)
-  | arm (o : Arm) (k : Nat) (c : LoopG T)
 
 end ConLecheX86.Prove.F10.BiInit

@@ -1,16 +1,4 @@
 import ConLecheX86.F2.Prove.F1.PsLines2Entry
-import ConLecheX86.Prove.F1.PsLinesTwin
-import ConLecheX86.F2.Prove.F1.PsLinesCuts
-import ConLecheX86.F2.Prove.F10.PartTwinC
-import X86WP.Mech.Conseq
-import ConLecheX86.F2.Prove.F1.Apply
-import ConLecheX86.F2.Prove.F1.Lines
-import ConLecheX86.F2.Prove.F1.PsLinesBytes
-import ConLecheX86.F2.Prove.F1.PsView
-import ConLecheX86.F2.Store.HotLemmas2
-import ConLecheX86.F2.Store.Tables2
-import ConLecheX86.F2.Store.Views2
-import ConLecheX86.F2.Gen.OpenIf
 
 open Kraken.X64
 
@@ -27,12 +15,12 @@ open ConLecheX86.Prove.F1.Lines (enc)
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PsLines
 
-variable {V : Tables2} {W : RestView} [XHost] {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop}
+variable {V : Tables2} {W : RestView} [XHost] {LG : LGT}
 
 /-- The keys at the entry's limit 0 are clean. -/
 theorem clean_of_bare {p : PState} {m : IdImg} {g : Rd} (h : RdSt LG p m g) (h0 : g.lim = 0#64) : RdClean g := by
   obtain ⟨e1, e2, e3⟩ := h.bare h0
-  exact ⟨⟨_, e1.trans (set0 4095 _ _)⟩, ⟨_, e2.trans (set0 1023 _ _)⟩, ⟨_, e3.trans (set0 1023 _ _)⟩, h.num.lv, h.nam.lv, h.lst.lv⟩
+  exact ⟨⟨_, e1.trans (set0 4095 _ _)⟩, ⟨_, e2.trans (set0 1023 _ _)⟩, ⟨_, e3.trans (set0 1023 _ _)⟩, h.num.lv, h.nam.lv, h.lst.lv, ⟨h.num.lm, h.lst.lm⟩⟩
 
 set_option maxHeartbeats 1000000 in
 /-- **The loop's head**: line `k`'s first bytes choose the path; behind the last line the tables are emptied, when they were used. -/
@@ -44,7 +32,7 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : Ls
   obtain ⟨hpre, hcn⟩ := hpre
   have hL := hpre
   obtain ⟨⟨hsp, hal, h14, h15, hdf, hkept, hbp, hjl, hlm, hok, hacc, hgr, hkp, hidk, hLA, hrL, hrN, hstk, hdc, hst⟩, hbx, h11, hP⟩ := hpre
-  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hacc.2.2.2.2
+  have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have r1 : RdOK (s.regs.r14.toBitVec + 2424888#64) 8 := rdTab_rd hwT 2424888 8 (by decide) (by decide)
   clear hwT
   have hstk0 := hstk
@@ -123,7 +111,7 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : Ls
     xrun hk stops ["ps_lines__wipe"]
     · xcut (.wipe .num 0 p q g g.kn)
       · refine ⟨hsp, h14, h15, hdf, hkept, by rw [hjl', List.take_length] at hlm; exact hlm, hok, hacc, hgr, hkp, hidk, hstk0, hdc,
-          hst.num.lv, hst.nam.lv, hst.lst.lv, rfl, by decide, hst.num.lk, ⟨rfl, hst.nam.lk, hst.lst.lk⟩, rfl, rfl⟩
+          hst.num.lv, hst.nam.lv, hst.lst.lv, ⟨hst.num.lm, hst.lst.lm⟩, rfl, by decide, hst.num.lk, ⟨rfl, hst.nam.lk, hst.lst.lk⟩, rfl, rfl⟩
       · simp only [LoopMem, RdCells]
         rw [← h14, ← h15]
         exact hm

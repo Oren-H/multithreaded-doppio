@@ -24,7 +24,7 @@ def HdR (b : BitVec 64) (s : MS) (q : MachineData) : Prop :=
 
 /-- **The registers on the way**: the arena's base and its access, the state area's, the area's. -/
 theorem FWay.regs {l : Lab} {g g' : G W} {q₀ q : MachineData} {run : RM Next} (h : Facts L hs K C wm n y t b M l g q₀) (hw : FWay L K C n y t b l g run g' q) :
-    q.regs.r14.toBitVec = y.S ∧ q.regs.r15.toBitVec = y.B ∧ WrOK q.regs.r15.toBitVec (4 * g'.x.img.us.length) ∧ WrOK q.regs.r14.toBitVec 4096 ∧
+    q.regs.r14.toBitVec = y.S ∧ q.regs.r15.toBitVec = y.B ∧ RdOK q.regs.r15.toBitVec (4 * g'.x.img.us.length) ∧ WrOK q.regs.r14.toBitVec 4096 ∧
       WrOK q.regs.rbp.toBitVec 24880 ∧ q.regs.rbp.toBitVec.toNat + 24880 < 2 ^ 64 := by
   have h14 : q.regs.r14.toBitVec = y.S := by rw [hw.r14]; exact h.run.h14
   have h15 : q.regs.r15.toBitVec = y.B := by rw [hw.r15]; exact h.run.h15

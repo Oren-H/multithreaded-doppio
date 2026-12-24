@@ -10,7 +10,7 @@
 #                   are. Default: <text folder>/../layout, or checker/maker/layout when that folder does not exist.
 #                   `--layout none` leaves this one check out; the bytes of the binary do not depend on it.
 #   --allowed       the list of allowed instruction forms that the maker holds the text against. Default: the list of
-#                   the reader of the assembly text in this repository, Leap/AsmReader/allowed-instructions.tsv or
+#                   the reader of the assembly text in this repository, Doppio/AsmReader/allowed-instructions.tsv or
 #                   tools/asmread/allowed-instructions.tsv.
 #   --maker         another copy of the maker than checker/maker/mkbin.py. It must assemble a harness file named *.s.
 #   --once          make it once. Without it the binary is made twice, each in a fresh folder, and the two files must
@@ -55,7 +55,7 @@ else
   lay=(--layout-from "$layout")
 fi
 if [ -z "$allowed" ]; then
-  for f in Leap/AsmReader/allowed-instructions.tsv tools/asmread/allowed-instructions.tsv; do
+  for f in Doppio/AsmReader/allowed-instructions.tsv tools/asmread/allowed-instructions.tsv; do
     if [ -s "$top/$f" ]; then allowed=$top/$f; break; fi
   done
 fi

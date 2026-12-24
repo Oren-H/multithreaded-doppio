@@ -125,9 +125,4 @@ theorem natShape_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   exact (cuts T x R ra t).runs_label (fun | .entry => r_entry hk T hef x R ra t | .out => r_out hk T x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
 
-theorem nat_shape_meets_f2 (T : Tables2) {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.nat_shape k)
-    (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) :
-    (ConLecheX86.F2.Prove.F9.PinsC.natShapeC T).Meets 0 (Kraken.Labels.label! "nat_shape") :=
-  natShape_meets_code (code_eq_text ▸ hk) T hef
-
 end ConLecheX86.F2.Prove.F9.PinsC.NatShape

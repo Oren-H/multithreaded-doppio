@@ -10,14 +10,39 @@ drv_fold:
     cmpq 1096(%r14), %r12
     ja cl_exhausted
     movq 1192(%r14), %r13
-    xorl %ebx, %ebx
+    leaq (%r13,%r12,4), %r12
+    movl $2, %ebx
 drv_fold__loop:
-    cmpq %r12, %rbx
-    jae drv_fold__done
-    movl (%r13,%rbx,4), %edi
+    cmpq %r12, %r13
+    je drv_fold__done
+    movl (%r13), %edi
     cmpq 1088(%r14), %rdi
     jae cl_exhausted
+    movl $-1, 3744(%r14)
+    movq $0, 3832(%r14)
+    movq $0, 3824(%r14)
+    movq %rbx, %rax
+    shlq $32, %rax
+    orq %rax, %rdi
     callq decl_step
+    cmpl $2147483648, 3860(%r14)
+    jae cl_exhausted
+    addl $1, 3860(%r14)
+    movl $0, 3856(%r14)
+    movl (%r13), %eax
+    shlq $5, %rax
+    addq 1080(%r14), %rax
+    movzbl (%rax), %ecx
+    subl $2, %ecx
+    cmpl $2, %ecx
+    ja drv_fold__kept
+    movl 16(%rax), %edx
+    cmpl %edx, %ebx
+    cmovbl %edx, %ebx
+    movl 20(%rax), %edx
+    cmpl %edx, %ebx
+    cmovbl %edx, %ebx
+drv_fold__kept:
     cmpq $0, 2184(%r14)
     je drv_fold__next
     movq 72(%r14), %rax
@@ -50,7 +75,7 @@ drv_fold__loop:
 drv_fold__flush:
     callq cap_flush
 drv_fold__next:
-    addq $1, %rbx
+    addq $4, %r13
     jmp drv_fold__loop
 drv_fold__done:
     popq %r13

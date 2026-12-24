@@ -150,12 +150,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt EsCode.code k) (n : Nat)
       omega
     have hj32 : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat < 2 ^ 32 := by
       omega
-    have hBw : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
+    have hBw : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
       rw [h15, hgeo1.1.1]; exact hacc.1.2.1
     have hret8 : RdOK s.regs.rsp.toBitVec 8 := hstk.ret (by decide)
     simp only [KAt]
     rw [hKC, ← h15]
-    have hBr : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := fun j hj' => XHost.wr_rd _ (hBw j hj')
+    have hBr : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hBw
     xrun hk
     ·
       xend
@@ -204,16 +204,6 @@ theorem ensureSort_meets {k n : Nat} (hw : (whnfC V K n).Meets 0 (Kraken.Labels.
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts V K n x R ra t).runs_label (fun | .entry => r_entry V K hk n hw x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
-
-theorem ensure_sort_meets_f2 {k n : Nat} (hw : (whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf"))
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ensure_sort k) :
-    (ensureSortC V K n).Meets 0 (Kraken.Labels.label! "ensure_sort") :=
-  ensureSort_meets V K hw (EsCode.code_eq_text ▸ hk)
-
-theorem ensure_sort_meets_text {k n : Nat} (hw : (whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf"))
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ensure_sort k) :
-    (ensureSortC V K n).Meets 0 (Kraken.Labels.label! "ensure_sort") :=
-  ensure_sort_meets_f2 V K hw hk
 
 end Machine
 

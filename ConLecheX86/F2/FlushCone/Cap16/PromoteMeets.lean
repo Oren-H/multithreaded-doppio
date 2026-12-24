@@ -7,7 +7,6 @@ import ConLecheX86.F2.FlushCone.Cap16.TopInduct
 import ConLecheX86.FlushCone.Cap16.PromoteTopTable
 import ConLecheX86.FlushCone.Cap16.PromoteGoCuts
 import ConLecheX86.FlushCone.Cap16.PromoteArea
-import ConLecheX86Text.Checker3C16
 import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.FlushCone.Cap16.PartTopValue
 import ConLecheX86.FlushCone.Cap16.TopInductInv

@@ -1,11 +1,11 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.Kept.PutView
 import ConLecheX86.Prove.Kept.XGetC
 import ConLecheX86.Prove.Kept.XGetL
+import ConLecheX86.F2.Prove.Kept.KrFarX
 import X86WP.Heap.FldSimp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F2
+import AsmRead
 
 open Kraken.X64
 
@@ -15,6 +15,7 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Kept.XPut
 open ConLecheX86.Prove.Kept
+open ConLecheX86.F2.Prove.Kept.KrFarX
 
 def b0 : Program := ⸨prog|
 kr_x_put:
@@ -25,6 +26,15 @@ kr_x_put:
   je kr_x_put__guard
   movl $1, %r9d
   cmpl $1, %esi
+  je kr_x_put__guard
+  movl $6, %r9d
+  cmpl $4, %esi
+  je kr_x_put__want
+  retq⸩
+
+def bw : Program := ⸨prog|
+kr_x_put__want:
+  cmpq $0, 536(%r14)
   je kr_x_put__guard
   retq⸩
 
@@ -51,11 +61,8 @@ kr_x_put__guard:
 
 def b3 : Program := ⸨prog|
 kr_x_put__find:
-  movabsq $11400714819323198485, %rax
-  imulq %rdi, %rax
-  movzbl 568(%r14), %ecx
-  shrq %cl, %rax
-  andq $-8, %rax
+  leaq (,%rdi,4), %rax
+  andq 560(%r14), %rax
   movq 880(%r14), %r8⸩
 
 def b4 : Program := ⸨prog|
@@ -66,7 +73,11 @@ kr_x_put__probe:
   cmpl %edi, %ecx
   je kr_x_put__hit
   addq $8, %rax
-  andq 560(%r14), %rax
+  testb $127, %al
+  jne kr_x_put__probe
+  subq $8, %rsp
+  callq kr_far_x
+  addq $8, %rsp
   jmp kr_x_put__probe⸩
 
 def b5 : Program := ⸨prog|
@@ -118,29 +129,13 @@ kr_x_put__fresh:
   jne lm_put
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8
-
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.kr_x_put := by rfl
+def code : Program := b0 ++ bw ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8
 
 /-! ## The probe's stop (pure) -/
 
 namespace PL
 
 open ConLecheX86.Prove.Kept.XGet
-
-theorem stopAux_empty (t : XImg) {h f d : Nat} (hz : t.slot (t.walk (t.home h) d) = 0#64) :
-    t.stopAux h (f + 1) d = t.walk (t.home h) d := by
-  simp only [XImg.stopAux, hz, ↓reduceIte]
-
-theorem stopAux_hit (t : XImg) {h f d : Nat} (hz : t.slot (t.walk (t.home h) d) ≠ 0#64)
-    (hl : lo32 (t.slot (t.walk (t.home h) d)) = h) :
-    t.stopAux h (f + 1) d = t.walk (t.home h) d := by
-  simp only [XImg.stopAux, hz, hl, ↓reduceIte]
-
-theorem stopAux_next (t : XImg) {h f d : Nat} (hz : t.slot (t.walk (t.home h) d) ≠ 0#64)
-    (hl : lo32 (t.slot (t.walk (t.home h) d)) ≠ h) :
-    t.stopAux h (f + 1) d = t.stopAux h f (d + 1) := by
-  simp only [XImg.stopAux, hz, hl, ↓reduceIte]
 
 theorem ult_ofNat {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64) :
     (BitVec.ofNat 64 a).ult (BitVec.ofNat 64 b) = decide (a < b) := by
@@ -217,29 +212,28 @@ the callee-saved registers, DF and `Kept` as at `s0`, and the X-map image `t'` i
 def Done (s0 : MachineData) (ra : Int64) (t' : XImg) (F : SepProp) : MachineState → Prop := fun st =>
   st.pc = ra ∧ st.data.regs.rsp.toBitVec = s0.regs.rsp.toBitVec + 8#64 ∧
     Kraken.X64.SysV.SavedRegs s0 st.data ∧ st.data.df = s0.df ∧ Kept s0 st.data ∧
-    st.data.dmem ⊨ (s0.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (XCells s0.regs.r14.toBitVec t' ∗ F)
+    st.data.dmem ⊨ (s0.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s0.regs.rsp.toBitVec - 72#64) 72 ∗ (XCells s0.regs.r14.toBitVec t' ∗ F)
 
-inductive PCut | find | probe (d : Nat)
+inductive PCut | find | probe (p : Nat) (far : Bool)
 
 /-- What holds of the registers everywhere in the piece (`s0` the state at `kr_x_put__find`). -/
 def PRegs (s0 : MachineData) (kk h v : Nat) (s : MachineData) : Prop :=
   s.regs.rsp = s0.regs.rsp ∧ Kraken.X64.SysV.SavedRegs s0 s ∧ s.df = s0.df ∧ Kept s0 s ∧
   s.regs.rdi.toBitVec.toNat = h ∧ s.regs.r9.toBitVec.toNat = kk ∧ s.regs.rdx.toBitVec.toNat % 2 ^ 32 = v ∧
-  WrOK s.regs.r14.toBitVec 4096 ∧ RdOK s.regs.rsp.toBitVec 8
+  WrOK s.regs.r14.toBitVec 4096 ∧ RdOK s.regs.rsp.toBitVec 8 ∧ StackOK 72 s ∧ Kraken.X64.Stack.EntryAligned s
 
-/-- The cut table of the piece: its head and the probe loop's head after `d` probes. -/
+/-- The cut table of the piece: its head and the probe loop's head with the place `p` in `rax`: in the first group of the key's path (`far = false`), or where `kr_far_x` says that the walk stops. -/
 def pcuts (s0 : MachineData) (t : XImg) (kk h v : Nat) (F : SepProp) (ra : Int64) : Cuts PCut where
-  lab | .find => "kr_x_put__find" | .probe _ => "kr_x_put__probe"
+  lab | .find => "kr_x_put__find" | .probe _ _ => "kr_x_put__probe"
   pre
     | .find => PRegs s0 kk h v
-    | .probe d => fun s => PRegs s0 kk h v s ∧ s.regs.r8.toBitVec = t.mbase ∧
-        s.regs.rax.toBitVec.toNat = 8 * t.walk (t.home h) d ∧ d < t.n ∧
-        t.stopAux h (t.n - d) d = t.stop h ∧ (∀ e, e < d → t.slot (t.walk (t.home h) e) ≠ 0#64)
+    | .probe p far => fun s => PRegs s0 kk h v s ∧ s.regs.r8.toBitVec = t.mbase ∧
+        s.regs.rax.toBitVec.toNat = 8 * p ∧ (if far then p = t.stop h else t.Front h p)
   mem
-    | _ => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (XCells s.regs.r14.toBitVec t ∗ F))
+    | _ => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 72#64) 72 ∗ (XCells s.regs.r14.toBitVec t ∗ F))
   meas
     | .find => fun _ => 2 ^ 64
-    | .probe d => fun _ => t.n - d
+    | .probe p far => fun _ => if far then 1 else 18 - p % 16
 
 omit [XHost] in
 /-- The end of the piece from the facts at a return. -/
@@ -247,7 +241,7 @@ theorem done_of {s0 s st : MachineData} {ra : Int64} {t' : XImg} {F : SepProp}
     (hsp : s.regs.rsp = s0.regs.rsp) (hsaved : Kraken.X64.SysV.SavedRegs s0 s) (hdf : s.df = s0.df)
     (hkept : Kept s0 s) (hrsp : st.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64)
     (hsv : Kraken.X64.SysV.SavedRegs s st) (hdf' : st.df = s.df) (hk' : Kept s st)
-    (hm : st.dmem ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (XCells s.regs.r14.toBitVec t' ∗ F)) :
+    (hm : st.dmem ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 72#64) 72 ∗ (XCells s.regs.r14.toBitVec t' ∗ F)) :
     Done s0 ra t' F ⟨st, ra⟩ := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hsaved
   obtain ⟨g1, g2, g3, g4, g5, g6⟩ := hsv
@@ -260,73 +254,124 @@ theorem done_of {s0 s st : MachineData} {ra : Int64} {t' : XImg} {F : SepProp}
 
 set_option maxHeartbeats 4000000 in
 theorem r_find {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {t : XImg} {kk h v : Nat} (F : SepProp)
-    (ra : Int64) (hok : XOK t) :
+    (ra : Int64) (hok : XOK t) (hh : h < 2 ^ 32) :
     (pcuts s0 t kk h v F ra).Region (Done s0 ra (t.putK kk h v) F) .find := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, hdi, h9, hdx, hS, hrs⟩ := hpre
+  obtain ⟨hsp, hsaved, hdf, hkept, hdi, h9, hdx, hS, hrs, hstk, hal⟩ := hpre
   simp only [XCells]
-  have hr0 := XGet.XB.rax0 t hdi hok.lg_pos hok.lg_le
-  have hf0 : t.stopAux h (t.n - 0) 0 = t.stop h := by rw [Nat.sub_zero]; rfl
+  have hr0 := XGet.XB.raxN t hok.ord hdi hh hok.lg_pos hok.lg_le
+  have hfr := t.front_home h
   xrun hk
-  xcut (.probe 0)
-  · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, h9, hdx, hS, hrs⟩, rfl, hr0, Nat.two_pow_pos _, hf0,
-      fun e he => absurd he (Nat.not_lt_zero e)⟩
+  xcut (.probe (t.place h 0) false)
+  · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, h9, hdx, hS, hrs, hstk, hal⟩, rfl, hr0, hfr⟩
   · simp only [XCells]; xsep hm
-  · show t.n - 0 < 2 ^ 64
-    have : t.n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.lg_le
+  · show 18 - t.place h 0 % 16 < 2 ^ 64
     omega
 
 set_option maxHeartbeats 4000000 in
-theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {t : XImg} {kk h v : Nat} (F : SepProp)
-    (ra : Int64) (hok : XOK t) (hh : h < 2 ^ 32) (hkk : kk < 6) (hM : WrOK t.mbase (8 * t.slots.length))
-    (hR : WrOK t.rbase (8 * t.recs.length)) (d : Nat) :
-    (pcuts s0 t kk h v F ra).Region (Done s0 ra (t.putK kk h v) F) (.probe d) := by
+theorem r_probe {k : Nat} (hk : XInfixAt code k) (hfar : farXC.Meets 56 (Kraken.Labels.label! "kr_far_x")) (s0 : MachineData) {t : XImg} {kk h v : Nat} (F : SepProp)
+    (ra : Int64) (hdf0 : s0.df = false) (hok : XOK t) (hh : h < 2 ^ 32) (hkk : kk < 8) (hM : WrOK t.mbase (8 * t.slots.length))
+    (hR : WrOK t.rbase (8 * t.recs.length)) (p : Nat) (far : Bool) :
+    (pcuts s0 t kk h v F ra).Region (Done s0 ra (t.putK kk h v) F) (.probe p far) := by
   xenter hk
-  obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi, h9, hdx, hS, hrs⟩, hr8, hrax, hd, hstop, hprev⟩ := hpre
+  obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi, h9, hdx, hS, hrs, hstk, hal⟩, hr8, hrax, hwhere⟩ := hpre
+  have hfree := hok.free
+  have hpn : p < t.n := by
+    cases far with
+    | true => rw [show p = t.stop h from hwhere]; exact XImg.stop_lt _ _
+    | false => exact XImg.Front.lt hwhere
+  have hstop : ¬ t.Other h p → t.stop h = p := fun hs => by
+    cases far with
+    | true => exact Eq.symm hwhere
+    | false => exact XImg.front_stop hwhere hs
+  have hp31 : p < 2 ^ 31 := Nat.lt_of_lt_of_le hpn (Nat.pow_le_pow_right (by decide) hok.lg_le)
   simp only [XCells]
   rw [← hr8]
   rw [← hr8] at hM
-  have hwl' : t.walk (t.home h) d < t.n := XGet.XL.walk_lt _ _ _
-  have hwl : t.walk (t.home h) d < t.slots.length := by rw [hok.len]; exact hwl'
-  have hi : s.regs.rax.toBitVec.toNat / 8 = t.walk (t.home h) d := by omega
+  have hwl : p < t.slots.length := by rw [hok.len]; exact hpn
+  have hi : s.regs.rax.toBitVec.toNat / 8 = p := by omega
   have hmw : s.regs.r8.toBitVec.toNat + 8 * t.slots.length < 2 ^ 64 := by rw [hr8]; exact hok.mwrap
   have hrw : t.rbase.toNat + 8 * t.recs.length < 2 ^ 64 := hok.rwrap
   have hrl : t.recs.length = 4 * t.rlim := hok.rlen
   have hrc : t.rlim ≤ 2 ^ 29 := hok.rlim_le
-  have hnd : t.n - d = (t.n - (d + 1)) + 1 := by omega
-  have hsl : t.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = t.slot (t.walk (t.home h) d) := by
+  have hsl : t.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = t.slot p := by
     rw [hi]; rfl
+  obtain ⟨hsr, hsw⟩ := id hstk
   xrun hk
   ·
-    have hnz := XGet.XB.ne_of_beq0 (by assumption)
+    have hnz := XGet.XB.ne_of_beq0 (show (t.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 == 0#64) = false by assumption)
     have hne := XGet.XB.lo32_of_ne hdi hh (by assumption)
     rw [hsl] at hnz hne
-    have hd1 : d + 1 < t.n := by
-      refine Nat.lt_of_not_le fun hc => ?_
-      obtain ⟨de, hde, hz⟩ := XGet.XL.exists_empty hok (t.home h)
-      rcases Nat.lt_or_ge de d with h' | h'
-      · exact hprev de h' hz
-      · have : de = d := by omega
-        subst this; exact hnz hz
-    xcut (.probe (d + 1))
-    · refine ⟨⟨hsp, hsaved, hdf, hkept, hdi, h9, hdx, hS, hrs⟩, hr8, ?_, hd1, ?_, ?_⟩
-      · show ((s.regs.rax.toBitVec + 8#64) &&& BitVec.ofNat 64 ((t.n - 1) * 8)).toNat =
-          8 * t.walk (t.home h) (d + 1)
-        rw [XGet.XB.wrap8 t hrax hwl' hok.lg_le, XGet.XL.walk_succ]
-      · rw [← hstop, hnd, PL.stopAux_next t hnz hne]
-      · intro e he
-        rcases Nat.lt_or_ge e d with h' | h'
-        · exact hprev e h'
-        · have : e = d := by omega
-          subst this; exact hnz
-    · simp only [XCells]
-      rw [hr8] at hm
-      xsep hm
-    · show t.n - (d + 1) < t.n - d
-      omega
+    have hoth : t.Other h p := ⟨hnz, hne⟩
+    have hp16 : (p + 1) % 16 ≠ 0 := fun h0 => by
+      have hb : (BitVec.setWidth 8 (s.regs.rax.toBitVec + 8#64) &&& 127#8 == 0#8) = false := by assumption
+      rw [(Path.low7 (r := s.regs.rax.toBitVec + 8#64) (q := p + 1) (by rw [BitVec.toNat_add, hrax]; show (8 * p + 8) % 2 ^ 64 = _; omega)).mpr h0] at hb
+      exact absurd hb (by decide)
+    cases far with
+    | true => exact absurd hoth ((show p = t.stop h from hwhere) ▸ XImg.stop_dec hfree h)
+    | false =>
+      xcut (.probe (p + 1) false)
+      · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, h9, hdx, hS, hrs, hstk, hal⟩, hr8,
+          by show (s.regs.rax.toBitVec + 8#64).toNat = _; rw [BitVec.toNat_add, hrax]; show (8 * p + 8) % 2 ^ 64 = _; omega,
+          XImg.front_next hok.ord hok.lg_pos hwhere hoth hp16⟩
+      · simp only [XCells]
+        rw [hr8] at hm
+        xsep hm
+      · show 18 - (p + 1) % 16 < 18 - p % 16
+        omega
   ·
-    have hz : t.slot (t.walk (t.home h) d) = 0#64 := by rw [← hsl]; assumption
-    have hstop' : t.stop h = t.walk (t.home h) d := by rw [← hstop, hnd, PL.stopAux_empty t hz]
+    have hnz := XGet.XB.ne_of_beq0 (show (t.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 == 0#64) = false by assumption)
+    have hne := XGet.XB.lo32_of_ne hdi hh (by assumption)
+    rw [hsl] at hnz hne
+    have hoth : t.Other h p := ⟨hnz, hne⟩
+    have hp16 : (p + 1) % 16 = 0 :=
+      (Path.low7 (r := s.regs.rax.toBitVec + 8#64) (q := p + 1) (by rw [BitVec.toNat_add, hrax]; show (8 * p + 8) % 2 ^ 64 = _; omega)).mp (by assumption)
+    cases far with
+    | true => exact absurd hoth ((show p = t.stop h from hwhere) ▸ XImg.stop_dec hfree h)
+    | false =>
+      have hbeh := XImg.front_end hok.ord hok.lg_pos hwhere hoth hp16
+      obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
+      rw [room_far]
+      xcallHe hfar with ⟨t, h⟩ (frame := F)
+      case hd => omega
+      case hmem =>
+        simp only [farC, FarCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+        rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega,
+          show s.regs.rsp.toBitVec - 16#64 - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec - 72#64 by bv_omega, ← hr8]
+        xent
+      case hal =>
+        show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
+        have := hal; simp only [Kraken.X64.Stack.EntryAligned] at this; bv_omega
+      case hdf => exact hdf.trans hdf0
+      case hargs => exact ⟨hdi, hh, hok.far, hbeh⟩
+      case hend => intro _ _ _ h _; exact h.elim
+      case hacc => exact ⟨RdOK.of_wr hS, hr8 ▸ RdOK.of_wr hM⟩
+      case hstk =>
+        simp only [Reg64s.get64]
+        refine ⟨hsr.within ?_, hsw.within ?_⟩ <;> bv_omega
+      case hret =>
+        intro s' _
+        refine wpS_far (fun hφ => ?_)
+        obtain ⟨hrax', hkr⟩ := hφ
+        have hdi' : s'.regs.rdi = s.regs.rdi := hkr.rdi
+        have h8' : s'.regs.r8 = s.regs.r8 := hkr.r8
+        have h9' : s'.regs.r9 = s.regs.r9 := hkr.r9
+        have hdx' : s'.regs.rdx = s.regs.rdx := hkr.rdx
+        have hrax' : s'.regs.rax.toBitVec.toNat = 8 * t.stop h := hrax'
+        xrun hk
+        xcut (.probe (t.stop h) true)
+        · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf0.symm, hkept, by show s'.regs.rdi.toBitVec.toNat = h; rw [hdi']; exact hdi,
+            by show s'.regs.r9.toBitVec.toNat = kk; rw [h9']; exact h9, by show s'.regs.rdx.toBitVec.toNat % 2 ^ 32 = v; rw [hdx']; exact hdx, hS, hrs, hstk, hal⟩,
+            (congrArg UInt64.toBitVec h8').trans hr8, hrax', rfl⟩
+        · simp only [XCells]
+          rw [room_far]
+          simp only [FarCells] at hm
+          xsep hm
+        · show 1 < 18 - p % 16
+          omega
+  ·
+    have hz : t.slot p = 0#64 := by rw [← hsl]; assumption
+    have hstop' : t.stop h = p := hstop (XImg.not_other.mpr (.inl hz))
     have hc1 : (BitVec.ofNat 64 t.count).ult (BitVec.ofNat 64 t.limit) = true := by assumption
     have hc2 : (BitVec.ofNat 64 t.top).ult (BitVec.ofNat 64 t.rlim) = true := by assumption
     have hpow : t.n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.lg_le
@@ -362,8 +407,8 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {t : XImg} {
     simp only [XCells, XImg.setRec, XImg.n] at hm ⊢
     xsep hm
   ·
-    have hz : t.slot (t.walk (t.home h) d) = 0#64 := by rw [← hsl]; assumption
-    have hstop' : t.stop h = t.walk (t.home h) d := by rw [← hstop, hnd, PL.stopAux_empty t hz]
+    have hz : t.slot p = 0#64 := by rw [← hsl]; assumption
+    have hstop' : t.stop h = p := hstop (XImg.not_other.mpr (.inl hz))
     have hc : (BitVec.ofNat 64 t.count).ult (BitVec.ofNat 64 t.limit) = false := by assumption
     have hpow : t.n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.lg_le
     have hlt : t.limit < 2 ^ 64 := by have := hok.limit_lt; omega
@@ -377,8 +422,8 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {t : XImg} {
     rw [hr8] at hm
     simp only [XCells]; xsep hm
   ·
-    have hz : t.slot (t.walk (t.home h) d) = 0#64 := by rw [← hsl]; assumption
-    have hstop' : t.stop h = t.walk (t.home h) d := by rw [← hstop, hnd, PL.stopAux_empty t hz]
+    have hz : t.slot p = 0#64 := by rw [← hsl]; assumption
+    have hstop' : t.stop h = p := hstop (XImg.not_other.mpr (.inl hz))
     have hc : (BitVec.ofNat 64 t.top).ult (BitVec.ofNat 64 t.rlim) = false := by assumption
     have htl : t.top < 2 ^ 64 := by have := hok.top_le; omega
     rw [PL.ult_ofNat htl (by omega)] at hc
@@ -393,8 +438,8 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {t : XImg} {
     have hnz := XGet.XB.ne_of_beq0 (by assumption)
     have hl := XGet.XB.lo32_of_eq hdi hh (by assumption)
     rw [hsl] at hnz hl
-    have hstop' : t.stop h = t.walk (t.home h) d := by rw [← hstop, hnd, PL.stopAux_hit t hnz hl]
-    have hidx := hok.idx _ hwl' hnz
+    have hstop' : t.stop h = p := hstop (XImg.not_other.mpr (.inr hl))
+    have hidx := hok.idx _ hpn hnz
     have htop := hok.top_le
     generalize hv : t.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = sv at *
     rw [← hsl, XGet.XB.hi32_eq] at hidx
@@ -416,16 +461,16 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {t : XImg} {
     simp only [XCells, XImg.setRec, XImg.n] at hm ⊢
     xsep hm
 
-theorem find_runs {k : Nat} (hk : XInfixAt code k) {s : MachineData} {m : DataMem} {t : XImg} {kk h v : Nat}
+theorem find_runs {k : Nat} (hk : XInfixAt code k) (hfar : farXC.Meets 56 (Kraken.Labels.label! "kr_far_x")) {s : MachineData} {m : DataMem} {t : XImg} {kk h v : Nat}
     {F : SepProp} {ra : Int64}
     (hok : XOK t) (hdi : s.regs.rdi.toBitVec.toNat = h) (hh : h < 2 ^ 32)
-    (h9 : s.regs.r9.toBitVec.toNat = kk) (hkk : kk < 6) (hdx : s.regs.rdx.toBitVec.toNat % 2 ^ 32 = v)
+    (h9 : s.regs.r9.toBitVec.toNat = kk) (hkk : kk < 8) (hdx : s.regs.rdx.toBitVec.toNat % 2 ^ 32 = v)
     (hS : WrOK s.regs.r14.toBitVec 4096) (hM : WrOK t.mbase (8 * t.slots.length))
-    (hR : WrOK t.rbase (8 * t.recs.length)) (hrs : RdOK s.regs.rsp.toBitVec 8)
-    (hm : m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (XCells s.regs.r14.toBitVec t ∗ F)) :
+    (hR : WrOK t.rbase (8 * t.recs.length)) (hstk : StackOK 72 s) (hal : Kraken.X64.Stack.EntryAligned s) (hdf : s.df = false)
+    (hm : m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 72#64) 72 ∗ (XCells s.regs.r14.toBitVec t ∗ F)) :
     Runs (Kraken.Labels.label! "kr_x_put__find") { s with dmem := m } (Done s ra (t.putK kk h v) F) :=
   (pcuts s t kk h v F ra).runs_label
-    (fun | .find => r_find hk s F ra hok | .probe d => r_probe hk s F ra hok hh hkk hM hR d)
-    .find rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, ⟨rfl, rfl, rfl, rfl⟩, hdi, h9, hdx, hS, hrs⟩ hm
+    (fun | .find => r_find hk s F ra hok hh | .probe p far => r_probe hk hfar s F ra hdf hok hh hkk hM hR p far)
+    .find rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, ⟨rfl, rfl, rfl, rfl⟩, hdi, h9, hdx, hS, hstk.ret (by decide), hstk, hal⟩ hm
 
 end ConLecheX86.F2.Prove.Kept.XPut

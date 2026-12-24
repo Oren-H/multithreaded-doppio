@@ -23,7 +23,7 @@ open ConLecheX86.Prove.Kept
 open ConLecheX86.Prove.Store (StoreCells2 StoreImgOK2 StoreAcc2 StoreImg2)
 open ConLecheX86.Prove.Env (EnvCells CRecAt EnvAcc EnvImg)
 open ConLecheX86.F2.Prove.Env (EnvRep)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Prove.F9.Arms.BridgeEnv (quotAfter qX qC qC_meets q_ex0 q_pure2 q_ex q_pure3 envCells_off
   install_ok InstallQuotOuterGap wTq amC_post_intro)

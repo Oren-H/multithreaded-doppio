@@ -83,7 +83,7 @@ section Any
 
 variable [XHost]
 
-/-- **`ib_crec_make(edi, rsi D) → rax` at the area `ar`**, System V leaf, stack 0 (see the module doc). -/
+/-- **`ib_crec_make(edi, rsi D) → rax` at the area `ar`**, System V leaf, stack 0. -/
 def crecMakeAC (ar : Bool) : Contract CmE where
   pre x _ := EnvCells x.S x.e ∗ x.src
   args x t := t.regs.r14.toBitVec = x.S ∧ AreaArg ar t ∧ t.regs.rsi.toBitVec = x.D ∧

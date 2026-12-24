@@ -73,62 +73,135 @@ theorem r_inst_none {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees
   have hrsi : s.regs.rsi.toBitVec * 4#64 = BitVec.ofNat 64 (4 * i) := ConLecheX86.Prove.F7.WhnfCore.mul4_eq hsi
   have htop : s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64 - BitVec.ofNat 64 (4 * ((args.map (BitVec.ofNat 32)).take i).length) = s.regs.r9.toBitVec := by
     rw [hrsi, hcl]; exact BitVec.add_sub_cancel _ _
-  simp only [MemL, TailFr, LCell] at hmem ⊢
+  have he := hB.way.live G
+  obtain ⟨ve, hve⟩ := Option.isSome_iff_exists.mp he
+  have hok := hB.way.rep.1
+  obtain ⟨-, -, -, hle, -⟩ := live_facts2 hok hve
+  have hue := Node.units_pos (Node.e ve)
+  have hbxl : s.regs.rbx.toBitVec.toNat < g.x.img.us.length := by rw [hbx]; omega
+  have h15 : s.regs.r15.toBitVec = x.B := by rw [hB.way.r15]; exact G.args.1.2.1
+  have hBr : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
+    rw [h15]; exact (KAcc.of_geom G.acc.1 hB.way.geo).1.2.1
+  simp only [MemL, TailFr, LCell, Knot, KCells, StoreCells2] at hmem ⊢
+  rw [← h15]
   xrun hk
-  refine wpS_callK (KView.withEnv W) (by xtgt) hC.range
-    (⟨x.S, x.B, x.fe, g.x, g.σ, g.φ, x.e, x.lo, x.lim, ⟨b, s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64, (args.map (BitVec.ofNat 32)).take i, 0⟩⟩ :
-      KArgs (KView.withEnv W) ConLecheX86.Prove.F7.RangeA)
-    ?hmem ?h14 ?h15 ?hregs hB.way.rep ?hn ?htop ?hlo hneed ?hacc ?hxacc harea hal hB.way.df ?hret ?hend
-    (F := ConLecheX86.Prove.Store.pointsToWords32 (s.regs.r9.toBitVec + BitVec.ofNat 64 (4 * ((args.map (BitVec.ofNat 32)).take i).length))
-        ((args.map (BitVec.ofNat 32)).drop i) ∗ (TailFr ra t (s.regs.rsp.toBitVec + s.regs.r13.toBitVec) ∗
-      (memRegion s.regs.rsp.toBitVec (bufSz args.length - 4 * args.length) ∗ (memRegion (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 80#64) 24 ∗
-      (memRegion (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 56#64) 8 ∗ (memRegion (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 48#64) 48 ∗ R))))))
-  case hmem =>
-    simp only [KAt, ConLecheX86.Prove.F7.RangeA.xcells, Args, Knot, TailFr]
-    rw [htop, ← h9, ConLecheX86.Prove.F7.WhnfCore.p32_take_drop s.regs.r9.toBitVec (args.map (BitVec.ofNat 32)) i]
-    xent
-  case h14 => show s.regs.r14.toBitVec = _; rw [hB.way.r14]; exact G.args.1.1
-  case h15 => show s.regs.r15.toBitVec = _; rw [hB.way.r15]; exact G.args.1.2.1
-  case hregs =>
-    refine ⟨hdi, rfl, ?_, rfl, ?_, dec_live hwf hA.live, fun c hc => dec_live hwf (hla _ (cells_mem hwf hla hc))⟩
-    · show s.regs.rsi.toBitVec.toNat = ((args.map (BitVec.ofNat 32)).take i).length
-      rw [hcl]; exact hsi
-    · show 4 * ((args.map (BitVec.ofNat 32)).take i).length ≤ (s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64).toNat
-      rw [hrsi, hcl, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  case hn => exact Nat.le_trans hB.way.fuel G.args.1.2.2.2.2.2.1
-  case htop => exact Nat.le_trans hB.way.fuel G.args.1.2.2.2.2.2.1
-  case hlo => exact G.args.1.2.2.2.2.2.2.1
-  case hacc => exact KAcc.of_geom G.acc.1 hB.way.geo
-  case hxacc =>
-    show RdOK (s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64 - BitVec.ofNat 64 (4 * ((args.map (BitVec.ofNat 32)).take i).length))
-      (4 * ((args.map (BitVec.ofNat 32)).take i).length)
-    rw [htop, hcl]
-    refine hfr.within ?_
-    have hrl := s.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_sub, h9n]
-    omega
-  case hend =>
-    intro ra' a' s' hg hm'
-    exact Runs.done (Or.inl (ct_end hg hB.way.r14 hB.way.r15 (absorb (absorb (absorb (absorb (absorb (absorb hm'))))))))
-  case hret =>
-    intro s' w σ' x' φ' hmod hres hrep' hgeo hext hφ hpads
-    have hmod' : instOf (E.lr x.fe) args none b i g.σ = .ok (w, σ') := by
-      show Red.instRevRangeF2 b args.toArray 0 i 0 g.σ = _
-      rw [← ConLecheX86.F2.Prove.F7.WhnfCore.instRevRange_take hik]
-      have h := hmod
-      simp only [ConLecheX86.Prove.F7.RangeA.args] at h
-      rw [hcl, cells_back hwf hla i] at h
-      exact h
-    simp only [KAt, afterCall]
-    xrun hk
-    xcut (.insted ⟨σ', x', φ'⟩ args none w i)
-    · have hw : Way E x t ⟨σ', x', φ'⟩ (mkX E x args w i) s := hB.way.call (inst_mk hmod') hrep' hgeo hext hφ hpads rfl rfl hB.way.df
-      exact ⟨hw.same rfl rfl rfl, hL.same rfl rfl rfl, hres.2, fun h hh => ConLecheX86.Prove.F7.LiveE.ext hext (hla h hh), hi1, hik, hres.1, hsi⟩
-    · simp only [MemL, Knot, TailFr, LCell, Args, ConLecheX86.Prove.F7.RangeA.xcells] at hm ⊢
-      rw [htop] at hm
-      rw [← h9, ConLecheX86.Prove.F7.WhnfCore.p32_take_drop s.regs.r9.toBitVec (args.map (BitVec.ofNat 32)) i]
-      try simp only [ConLecheX86.Prove.F7.p32_eq] at hm ⊢
-      xsep hm
+  ·
+    have h0 : g.σ.store.lbr x.a.i = 0 := by
+      refine ConLecheX86.Hand.Prove.F7.Infer.LoopTests.lbr_zero16 hok hve ?_
+      rw [← hbx]; assumption
+    have hclo := clo_args hwf _ _ _ hB.args (clo_of_lbr hwf he h0) (by simp)
+    refine wpS_callK (KView.withEnv W) (by xtgt) hC.rangeC
+      (⟨x.S, x.B, x.fe, g.x, g.σ, g.φ, x.e, x.lo, x.lim, ⟨b, s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64, (args.map (BitVec.ofNat 32)).take i, 0⟩⟩ :
+        KArgs (KView.withEnv W) ConLecheX86.Prove.F7.RangeA)
+      ?hmem ?h14 ?h15 ?hregs hB.way.rep ?hn ?htop ?hlo hneed ?hacc ?hxacc harea hal hB.way.df ?hret ?hend
+      (F := ConLecheX86.Prove.Store.pointsToWords32 (s.regs.r9.toBitVec + BitVec.ofNat 64 (4 * ((args.map (BitVec.ofNat 32)).take i).length))
+          ((args.map (BitVec.ofNat 32)).drop i) ∗ (TailFr ra t (s.regs.rsp.toBitVec + s.regs.r13.toBitVec) ∗
+        (memRegion s.regs.rsp.toBitVec (bufSz args.length - 4 * args.length) ∗ (memRegion (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 80#64) 24 ∗
+        (memRegion (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 56#64) 8 ∗ (memRegion (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 48#64) 48 ∗ R))))))
+    case hmem =>
+      simp only [KAt, ConLecheX86.Prove.F7.RangeA.xcells, Args, TailFr, KCells, StoreCells2]
+      rw [htop, ← h9, ConLecheX86.Prove.F7.WhnfCore.p32_take_drop s.regs.r9.toBitVec (args.map (BitVec.ofNat 32)) i, ← h15]
+      try simp only [ConLecheX86.Prove.F7.p32_eq]
+      xent
+    case h14 => show s.regs.r14.toBitVec = _; rw [hB.way.r14]; exact G.args.1.1
+    case h15 => show s.regs.r15.toBitVec = _; rw [hB.way.r15]; exact G.args.1.2.1
+    case hregs =>
+      refine ⟨?_, fun c hc => (hclo _ (cells_mem hwf hla hc)).2, Or.inl rfl⟩
+      refine ⟨hdi, rfl, ?_, rfl, ?_, dec_live hwf hA.live, fun c hc => dec_live hwf (hla _ (cells_mem hwf hla hc))⟩
+      · show s.regs.rsi.toBitVec.toNat = ((args.map (BitVec.ofNat 32)).take i).length
+        rw [hcl]; exact hsi
+      · show 4 * ((args.map (BitVec.ofNat 32)).take i).length ≤ (s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64).toNat
+        rw [hrsi, hcl, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    case hn => exact Nat.le_trans hB.way.fuel G.args.1.2.2.2.2.2.1
+    case htop => exact Nat.le_trans hB.way.fuel G.args.1.2.2.2.2.2.1
+    case hlo => exact G.args.1.2.2.2.2.2.2.1
+    case hacc => exact KAcc.of_geom G.acc.1 hB.way.geo
+    case hxacc =>
+      show RdOK (s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64 - BitVec.ofNat 64 (4 * ((args.map (BitVec.ofNat 32)).take i).length))
+        (4 * ((args.map (BitVec.ofNat 32)).take i).length)
+      rw [htop, hcl]
+      refine hfr.within ?_
+      have hrl := s.regs.rsp.toBitVec.isLt
+      simp only [BitVec.toNat_sub, h9n]
+      omega
+    case hend =>
+      intro ra' a' s' hg hm'
+      exact Runs.done (Or.inl (ct_end hg hB.way.r14 hB.way.r15 (absorb (absorb (absorb (absorb (absorb (absorb hm'))))))))
+    case hret =>
+      intro s' w σ' x' φ' hmod hres hrep' hgeo hext hφ hpads
+      have hmod' : instOf (E.lr x.fe) args none b i g.σ = .ok (w, σ') := by
+        show Red.instRevRangeF2 b args.toArray 0 i 0 g.σ = _
+        rw [← ConLecheX86.F2.Prove.F7.WhnfCore.instRevRange_take hik]
+        have h := hmod
+        simp only [ConLecheX86.Prove.F7.RangeA.args] at h
+        rw [hcl, cells_back hwf hla i] at h
+        exact h
+      simp only [KAt, afterCall]
+      xrun hk stops ["unfold_whnf_c__insted"]
+      xcut (.insted ⟨σ', x', φ'⟩ args none w i)
+      · have hw : Way E x t ⟨σ', x', φ'⟩ (mkX E x args w i) s := hB.way.call (inst_mk hmod') hrep' hgeo hext hφ hpads rfl rfl hB.way.df
+        exact ⟨hw.same rfl rfl rfl, hL.same rfl rfl rfl, hres.2, fun h hh => ConLecheX86.Prove.F7.LiveE.ext hext (hla h hh), hi1, hik, hres.1, hsi⟩
+      · simp only [MemL, Knot, TailFr, LCell, Args, ConLecheX86.Prove.F7.RangeA.xcells] at hm ⊢
+        rw [htop] at hm
+        rw [← h9, ConLecheX86.Prove.F7.WhnfCore.p32_take_drop s.regs.r9.toBitVec (args.map (BitVec.ofNat 32)) i]
+        try simp only [ConLecheX86.Prove.F7.p32_eq] at hm ⊢
+        xsep hm
+  ·
+    refine wpS_callK (KView.withEnv W) (by xtgt) hC.range
+      (⟨x.S, x.B, x.fe, g.x, g.σ, g.φ, x.e, x.lo, x.lim, ⟨b, s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64, (args.map (BitVec.ofNat 32)).take i, 0⟩⟩ :
+        KArgs (KView.withEnv W) ConLecheX86.Prove.F7.RangeA)
+      ?hmem ?h14 ?h15 ?hregs hB.way.rep ?hn ?htop ?hlo hneed ?hacc ?hxacc harea hal hB.way.df ?hret ?hend
+      (F := ConLecheX86.Prove.Store.pointsToWords32 (s.regs.r9.toBitVec + BitVec.ofNat 64 (4 * ((args.map (BitVec.ofNat 32)).take i).length))
+          ((args.map (BitVec.ofNat 32)).drop i) ∗ (TailFr ra t (s.regs.rsp.toBitVec + s.regs.r13.toBitVec) ∗
+        (memRegion s.regs.rsp.toBitVec (bufSz args.length - 4 * args.length) ∗ (memRegion (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 80#64) 24 ∗
+        (memRegion (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 56#64) 8 ∗ (memRegion (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 48#64) 48 ∗ R))))))
+    case hmem =>
+      simp only [KAt, ConLecheX86.Prove.F7.RangeA.xcells, Args, TailFr, KCells, StoreCells2]
+      rw [htop, ← h9, ConLecheX86.Prove.F7.WhnfCore.p32_take_drop s.regs.r9.toBitVec (args.map (BitVec.ofNat 32)) i, ← h15]
+      try simp only [ConLecheX86.Prove.F7.p32_eq]
+      xent
+    case h14 => show s.regs.r14.toBitVec = _; rw [hB.way.r14]; exact G.args.1.1
+    case h15 => show s.regs.r15.toBitVec = _; rw [hB.way.r15]; exact G.args.1.2.1
+    case hregs =>
+      refine ⟨hdi, rfl, ?_, rfl, ?_, dec_live hwf hA.live, fun c hc => dec_live hwf (hla _ (cells_mem hwf hla hc))⟩
+      · show s.regs.rsi.toBitVec.toNat = ((args.map (BitVec.ofNat 32)).take i).length
+        rw [hcl]; exact hsi
+      · show 4 * ((args.map (BitVec.ofNat 32)).take i).length ≤ (s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64).toNat
+        rw [hrsi, hcl, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    case hn => exact Nat.le_trans hB.way.fuel G.args.1.2.2.2.2.2.1
+    case htop => exact Nat.le_trans hB.way.fuel G.args.1.2.2.2.2.2.1
+    case hlo => exact G.args.1.2.2.2.2.2.2.1
+    case hacc => exact KAcc.of_geom G.acc.1 hB.way.geo
+    case hxacc =>
+      show RdOK (s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64 - BitVec.ofNat 64 (4 * ((args.map (BitVec.ofNat 32)).take i).length))
+        (4 * ((args.map (BitVec.ofNat 32)).take i).length)
+      rw [htop, hcl]
+      refine hfr.within ?_
+      have hrl := s.regs.rsp.toBitVec.isLt
+      simp only [BitVec.toNat_sub, h9n]
+      omega
+    case hend =>
+      intro ra' a' s' hg hm'
+      exact Runs.done (Or.inl (ct_end hg hB.way.r14 hB.way.r15 (absorb (absorb (absorb (absorb (absorb (absorb hm'))))))))
+    case hret =>
+      intro s' w σ' x' φ' hmod hres hrep' hgeo hext hφ hpads
+      have hmod' : instOf (E.lr x.fe) args none b i g.σ = .ok (w, σ') := by
+        show Red.instRevRangeF2 b args.toArray 0 i 0 g.σ = _
+        rw [← ConLecheX86.F2.Prove.F7.WhnfCore.instRevRange_take hik]
+        have h := hmod
+        simp only [ConLecheX86.Prove.F7.RangeA.args] at h
+        rw [hcl, cells_back hwf hla i] at h
+        exact h
+      simp only [KAt, afterCall]
+      xrun hk stops ["unfold_whnf_c__insted"]
+      xcut (.insted ⟨σ', x', φ'⟩ args none w i)
+      · have hw : Way E x t ⟨σ', x', φ'⟩ (mkX E x args w i) s := hB.way.call (inst_mk hmod') hrep' hgeo hext hφ hpads rfl rfl hB.way.df
+        exact ⟨hw.same rfl rfl rfl, hL.same rfl rfl rfl, hres.2, fun h hh => ConLecheX86.Prove.F7.LiveE.ext hext (hla h hh), hi1, hik, hres.1, hsi⟩
+      · simp only [MemL, Knot, TailFr, LCell, Args, ConLecheX86.Prove.F7.RangeA.xcells] at hm ⊢
+        rw [htop] at hm
+        rw [← h9, ConLecheX86.Prove.F7.WhnfCore.p32_take_drop s.regs.r9.toBitVec (args.map (BitVec.ofNat 32)) i]
+        try simp only [ConLecheX86.Prove.F7.p32_eq] at hm ⊢
+        xsep hm
 
 set_option maxHeartbeats 4000000 in
 theorem r_inst_some {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W E nc nd nm) (g : St (KView.withEnv W))
@@ -138,7 +211,7 @@ theorem r_inst_some {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees
   obtain ⟨v, hB, hA, hdi, hsi⟩ := hpre
   have hinb := hB.inb
   obtain ⟨hL, hbx, hbp, h9⟩ := id hinb
-  obtain ⟨hal, hneed, harea⟩ := hL.stk G (n := 232) (by decide)
+  obtain ⟨hal, hneed, harea⟩ := hL.stk G (n := 912) (by decide)
   obtain ⟨hfr, hfw⟩ := hL.frame G
   have h9n := hinb.r9n
   have hr13 := hL.r13
@@ -168,7 +241,7 @@ theorem r_inst_some {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees
   refine ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC.wpS_callKF (KView.withEnv W) (sig := lrSig) (xf := fun fe σ x => x.fits fe σ) (m := fun x fe _ => lrH fe x.L x.t x.args) (n := fuelTop) (by xtgt) hC.lr
     (⟨x.S, x.B, x.fe, g.x, g.σ, g.φ, x.e, x.lo, x.lim, ⟨c, b, s.regs.r9.toBitVec + s.regs.rsi.toBitVec * 4#64, (args.map (BitVec.ofNat 32)).take i⟩⟩ :
       KArgs (KView.withEnv W) LrA)
-    ?hmem ?h14 ?h15 ?hregs ?hfits hB.way.rep ?hn ?htop ?hlo hneed ?hacc ?hxacc harea hal hB.way.df ?hret ?hend
+    ?hmem ?h14 ?h15 ?hregs ?hfits hB.way.rep ?hn ?htop ?hlo (Nat.le_trans (Nat.add_le_add_right (Nat.add_le_add_left (show lrSig.need ≤ 912 by simp only [lrSig]; omega) _) _) hneed) ?hacc ?hxacc harea hal hB.way.df ?hret ?hend
     (F := ConLecheX86.Prove.Store.pointsToWords32 (s.regs.r9.toBitVec + BitVec.ofNat 64 (4 * ((args.map (BitVec.ofNat 32)).take i).length))
         ((args.map (BitVec.ofNat 32)).drop i) ∗ (TailFr ra t (s.regs.rsp.toBitVec + s.regs.r13.toBitVec) ∗
       (memRegion s.regs.rsp.toBitVec (bufSz args.length - 4 * args.length) ∗ (memRegion (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 80#64) 24 ∗

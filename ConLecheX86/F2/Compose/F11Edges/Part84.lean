@@ -6,13 +6,10 @@ import ConLecheX86.F2.Compose.Bridge.B17K
 import ConLecheX86.F2.Prove.F11.Tbl.Contracts
 import ConLecheX86.F2.Compose.Bridge.DropVars
 import ConLecheX86.F2.Compose.Bridge.MakerW
-import ConLecheX86.Prove.F11.G0.Contracts2
-import ConLecheX86.Prove.F10.Mk0
-import ConLecheX86.Prove.Store.GenMakers
-import X86WP.Mech.Conseq
-import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.Prove.F11.G0.Contracts
+import ConLecheX86.Prove.F11.G0.Contracts2
+import ConLecheX86.Prove.F10.Mk0
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.Prove.View.RBitsIntern
@@ -88,7 +85,8 @@ import ConLecheX86.F2.Prove.Kept.FreshMeets
 import ConLecheX86.F2.Prove.Kept.FreshStep
 import ConLecheX86.F2.Prove.Kept.FreshUse
 import ConLecheX86.F2.Prove.Kept.ModelRel
-import ConLecheX86.F2.Prove.Kept.PmGet
+import ConLecheX86.Prove.Kept.PmGet
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.F2.Prove.Kept.PmPutWrite
 import ConLecheX86.F2.Prove.Kept.PutLemmas
@@ -130,23 +128,9 @@ import ConLecheX86.F2.Prove.Walk.GoCode
 import ConLecheX86.F2.Prove.Walk.GoModel
 import ConLecheX86.F2.Prove.Walk.InstRevStable
 import ConLecheX86.F2.Prove.Walk.LiftModel
-import Kraken.X64.Parser
-import X86WP.Core
 import ConLecheX86.F2.Prove.Walk.RangeM
 import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86Text.F11G0_1
-import AsmRead
-import ConLecheX86.Compose.Bridge.Alloc
-import ConLecheX86.Compose.Bridge.B17
-import ConLecheX86.Prove.F11.TierKeep
-import ConLecheX86.Prove.F11.Tbl.Contracts
-import ConLecheX86.Prove.F7.KFacts
-import ConLecheX86.Prove.F11.WalkArena
-import ConLecheX86.M4b.Proof.Install
-import ConLecheX86.Compose.Bridge.Inst1
-import ConLecheX86.Compose.Bridge.MentAnyI
-import ConLecheX86.Compose.Bridge.MakerKnot
 import ConLecheX86.Compose.Bridge.WalkFuelK
 
 open Kraken.X64
@@ -182,7 +166,5 @@ theorem edge_ib_rec_fire__ib_strip_pis_body
     (stripPisBodyIC T nd).Meets 0 (Kraken.Labels.label! "ib_strip_pis_body") :=
   F2.Compose.Bridge.B17.stripPisBodyIC_of_stripPisBodyC (T := T) (Nat.zero_le nd)
     (@f_strip_pis_body RState T.I k_sp p_strip_pis)
-
-/-! ## `ib_mentions_any` in P7's H-slot `ibWC` form: bridge `MentAnyH.mentionsAnyHIC_of_mentAnyC` -/
 
 end ConLecheX86.F2.Compose.F11Edges.Part84

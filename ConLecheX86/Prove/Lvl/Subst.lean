@@ -1,4 +1,3 @@
-import ConLecheX86Text.Lvl1
 import ConLecheX86.Prove.F5c.Contracts
 import ConLecheX86.Prove.Store.MakersVC
 import ConLecheX86.Prove.Store.MakerTail
@@ -20,7 +19,7 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLeche ConLecheX86.Model.Store ConLecheX86.Link
 open ConLecheX86.Prove.F5c
 open ConLecheX86.Prove.F7 (StoreStep cStackSlack LimitCell cacheWords)
-open ConLecheX86.Prove.Store.MakerTail (call0_of_sat kid_lt kidHdr bit9_setWidth)
+open ConLecheX86.Prove.Store.MakerTail (call0_of_sat kid_lt bit9_setWidth)
 
 namespace ConLecheX86.Prove.Lvl.Subst
 
@@ -80,7 +79,7 @@ theorem grow_refl (img : StoreImg) : Grow img img :=
   ⟨rfl, fun _ _ => rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 omit [XHost] in
-theorem ext_refl (st : Store) : st.Ext st := ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩
+theorem ext_refl (st : Store) : st.Ext st := ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩
 
 omit [XHost] in
 theorem step_refl (st : Store) (img : StoreImg) : StoreStep st st img img := by
@@ -173,8 +172,6 @@ theorem u32Of_lt (W : List (BitVec 64)) (m : Nat) : u32Of W m < 2 ^ 32 := Nat.mo
 /-! ## Opening the walk's post -/
 
 /-! ## The cut table of the walk -/
-
-inductive Cut | entry | param | look | succ | bin
 
 /-! ## Values the loop reads -/
 

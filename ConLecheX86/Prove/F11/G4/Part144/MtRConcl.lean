@@ -1,6 +1,4 @@
 import ConLecheX86.Prove.F11.G4.Part144.MtCuts
-import ConLecheX86.Prove.F11.Tier
-import ConLecheX86.M3a.RedBase
 import ConLecheX86.Prove.F11.G4.Part144.MtRO
 import ConLecheX86.Prove.F11.G4.P2Lemmas
 import X86WP.Heap.Words

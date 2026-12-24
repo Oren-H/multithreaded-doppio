@@ -11,65 +11,6 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 namespace ConLecheX86.F2.Prove.Store.MkProj
 open_if_ns ConLecheX86.Prove.Store.MkProj ConLecheX86.Prove.Store ConLecheX86.Prove
 
-/-- The header word of a new proj node stands for the node M1 interns. -/
-theorem hdrProj_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {sn i e : Nat}
-    (hde : (st.decodeE e).isSome) {dw : BitVec 64} (hdw : dw.toNat % 2 ^ 32 = 0 ↔ st.declOf sn = 0) :
-    HdrOK (hdrProj (hdrAt us e) dw) (.e (.proj sn i e)) (hdrOf st (.e (.proj sn i e)))
-      (st.resOf (.e (.proj sn i e))) := by
-  obtain ⟨ve, hve⟩ := live_of_decodeE hde
-  obtain ⟨ente, hente, -⟩ := node?_eq_some hve
-  have HE := (har.node e ente hente).1
-  have hdh : st.hdrD e = ente.hdr := by unfold Store.hdrD Store.hdr?; rw [hente]; rfl
-  have hres : st.resOf (.e (.proj sn i e)) = (st.declOf sn != 0 && st.resBit e) := rfl
-  have hhdr : hdrOf st (.e (.proj sn i e)) = ente.hdr := by simp only [hdrOf, hdh]
-  rw [hhdr, hres]
-  generalize hdrAt us e = we at HE ⊢
-  obtain ⟨k, hk, ew⟩ := hdrProj_toNat we dw
-  simp only [BitVec.toNat_setWidth] at ew
-  have b8 : we.toNat.testBit 8 = ente.hdr.fv := bool_eq_of (by rw [← fld1_iff]; exact HE.fv)
-  have b9 : we.toNat.testBit 9 = ente.hdr.lp := bool_eq_of (by rw [← fld1_iff]; exact HE.lp)
-  have b10 : we.toNat.testBit 10 = !st.resBit e := bool_eq_of (by
-    rw [← fld1_iff, HE.nres]; cases st.resBit e <;> simp)
-  have hB8 : (nresB dw).toNat.testBit 8 = false := by
-    rcases nresB_cases dw with ⟨-, h2⟩ | ⟨-, h2⟩ <;> rw [h2] <;> decide
-  have hB9 : (nresB dw).toNat.testBit 9 = false := by
-    rcases nresB_cases dw with ⟨-, h2⟩ | ⟨-, h2⟩ <;> rw [h2] <;> decide
-  have hB10 : (nresB dw).toNat.testBit 10 = decide (dw.toNat % 2 ^ 32 = 0) := by
-    rcases nresB_cases dw with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h2]
-    · rw [decide_eq_true h1]; decide
-    · rw [decide_eq_false h1]; decide
-  have hl : we.toNat % 2 ^ 32 / 65536 % 65536 = ente.hdr.lbr := by rw [← HE.lbr]; unfold fld; omega
-  have hl' : ente.hdr.lbr < 65536 := by rw [← HE.lbr]; unfold fld; omega
-  rw [hl] at ew
-  generalize hO : we.toNat % 2 ^ 32 ||| (nresB dw).toNat = O at ew
-  have hOb : ∀ j, j < 32 → O.testBit j = (we.toNat.testBit j || (nresB dw).toNat.testBit j) := by
-    intro j hj
-    rw [← hO, Nat.testBit_or, Nat.testBit_mod_two_pow]
-    simp [hj]
-  have bitO : ∀ j, (O / 2 ^ j % 2 = 1) = (O.testBit j = true) := fun j => by
-    rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq]
-  have hd' : (st.declOf sn != 0) = !decide (dw.toNat % 2 ^ 32 = 0) := by
-    by_cases hz : dw.toNat % 2 ^ 32 = 0
-    · simp [hz, hdw.mp hz]
-    · have : st.declOf sn ≠ 0 := fun h => hz (hdw.mpr h)
-      simp [hz, this]
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · show fld _ 0 8 = 11
-    unfold fld
-    rw [ew]
-    omega
-  · rw [show fld (hdrProj we dw) 8 1 = O / 2 ^ 8 % 2 by unfold fld; rw [ew]; omega, bitO,
-      hOb 8 (by decide), b8, hB8, Bool.or_false]
-  · rw [show fld (hdrProj we dw) 9 1 = O / 2 ^ 9 % 2 by unfold fld; rw [ew]; omega, bitO,
-      hOb 9 (by decide), b9, hB9, Bool.or_false]
-  · rw [show fld (hdrProj we dw) 10 1 = O / 2 ^ 10 % 2 by unfold fld; rw [ew]; omega, bitO,
-      hOb 10 (by decide), b10, hB10, hd']
-    cases st.resBit e <;> cases decide (dw.toNat % 2 ^ 32 = 0) <;> simp
-  · show fld _ 16 16 = ente.hdr.lbr
-    unfold fld
-    rw [ew]
-    omega
-
 /-- The header word of a new proj node with the flags mask at bits 8-11 (`0xFFFF0F00`), from the child's header word
 `he` and the name's declaration word `dw`. -/
 def hdrProj2 (he dw : BitVec 64) : BitVec 64 :=
@@ -88,6 +29,19 @@ theorem hdrProj2_eq (he dw : BitVec 64) : hdrProj2 he dw =
   have hM : (4294905600#32 : BitVec 32) = 3840#32 ||| 4294901760#32 := by decide
   rw [hM, BitVec.and_or_distrib_left, BitVec.and_or_distrib_right, hB]
   ac_rfl
+
+/-- The height class of a proj header is one more than the child's, at most 15. -/
+theorem hcProj_val (y : BitVec 32) : (hcProj y).toNat = 4096 * min 15 (y.toNat / 4096 % 16 + 1) :=
+  ConLecheX86.Hand.F2.HdrMask5.step_class (ConLecheX86.Hand.F2.HdrMask5.class_bits y) (by omega)
+
+theorem hdrProj2_toNat_cls (he dw : BitVec 64) : (hdrProj2 he dw).toNat =
+    11 + 256 * (((BitVec.setWidth 32 he).toNat ||| (nresB dw).toNat) / 2 ^ 8 % 2 ^ 4) +
+      4096 * min 15 ((BitVec.setWidth 32 he).toNat / 4096 % 16 + 1) +
+      65536 * ((BitVec.setWidth 32 he).toNat / 65536 % 65536) := by
+  rw [hdrProj2_eq]
+  have hM : (4294901760#32).toNat = 4294901760 := by decide
+  exact ConLecheX86.Hand.F2.HdrMask5.word_toNat5 _ _ _ _ 11#32 (by rw [BitVec.toNat_and, hM, and_M])
+    (Nat.mod_lt _ (by decide)) (hcProj_val _) (by omega) (by decide)
 
 theorem hdrProj2_toNat (he dw : BitVec 64) : ∃ k, k < 16 ∧ (hdrProj2 he dw).toNat =
     11 + 256 * (((BitVec.setWidth 32 he).toNat ||| (nresB dw).toNat) / 2 ^ 8 % 2 ^ 4) + 4096 * k +
@@ -165,7 +119,7 @@ theorem hdrProj2_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) 
     rw [ew]
     omega
 
-/-- **Bit 11 of a new proj node's header word is its child's bit 11** (`FvrW` of the node). -/
+/-- **Bit 11 of a new proj node's header word is its child's bit 11, its height class one more than the child's** (`FvrW` of the node). -/
 theorem hdrProj2_fvr (us : List (BitVec 32)) {sn i : Nat} (e : Nat) (dw : BitVec 64) :
     FvrW (hdrProj2 (hdrAt us e) dw) us (.e (.proj sn i e)) := by
   obtain ⟨k, hk, ew⟩ := hdrProj2_toNat (hdrAt us e) dw
@@ -173,6 +127,10 @@ theorem hdrProj2_fvr (us : List (BitVec 32)) {sn i : Nat} (e : Nat) (dw : BitVec
     Nat.mod_lt _ (by decide)
   have hB11 : decide ((nresB dw).toNat / 2 ^ 11 % 2 = 1) = false := by
     rcases nresB_cases dw with ⟨-, h2⟩ | ⟨-, h2⟩ <;> rw [h2] <;> decide
+  refine ⟨?_, ?_⟩
+  rotate_left
+  · show fld _ 12 4 = min 15 (cls us e + 1)
+    rw [ConLecheX86.Hand.F2.HdrMask5.fld12_of_toNat (hdrProj2_toNat_cls _ dw) (by decide) hg (by omega), setWidth_hdrAt, cls_unit]
   show decide (fld _ 11 1 = 1) = bit11 us e
   rw [ConLecheX86.Hand.F2.HdrMask5.fld11_of_toNat ew (by decide) hg, ConLecheX86.Hand.F2.HdrMask5.flags5_bit3,
     ConLecheX86.Hand.F2.HdrMask5.testBit11_or, hB11, Bool.or_false, setWidth_hdrAt]

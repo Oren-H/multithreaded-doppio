@@ -41,9 +41,9 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
 open ConLecheX86.Model.NatPins
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin
-open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinG (qAC qACR qAC_meets qAC_meetsR qLC qC_lend qPass qKeep lends_dc dcOwn_noRO)
+open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinG (qACR qAC_meetsR qLC qC_lend qPass qKeep lends_dc)
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinRoundsB
 
@@ -56,12 +56,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC Con
 theorem w32_eq {w : BitVec 32} {n : Nat} (h : w.toNat = n) : w = BitVec.ofNat 32 n := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ofNat, ← h, Nat.mod_eq_of_lt w.isLt]
-
-/-- The `v` word after `addq $1, 96(%rsp)`: the machine's `+ 1` is the model's next round number. -/
-theorem vw_succ (k : Nat) : (BitVec.ofNat 64 (k + 1) : BitVec 64) = BitVec.ofNat 64 k + 1#64 := by
-  apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
 
 /-- Four elements from position `j` of a list that is long enough. -/
 theorem drop_four {α : Type} (l : List α) (d : α) (j : Nat) (h : j + 4 ≤ l.length) :
@@ -276,24 +270,6 @@ variable {T : Tables2} {W : BitVec 64} {k : Nat} (hk : XInfixAt code k)
   (x : AArgsR A RecK) (cv : CValH) (v : Handle) (hh : ReducibilityHint)
   (R : SepProp) (ra : Int64) (t : MachineData) (hargs : (divModCR A).args x t) (hacc : (divModCR A).acc x t)
   (hal : t.regs.rsp.toBitVec.toNat % 16 = 8)
-
-include hk hargs hacc in
-theorem r_next (N : Name) (f : Nat) (σ : DS A.C) (g : A.G) (stS : List (List Handle × Handle)) (kr : Nat)
-    (stw spw : List (BitVec 32)) (np : BitVec 32) :
-    (cuts A T W x cv v hh R ra t).Region ((divModCR A).Outcome 0 x R ra t)
-      (.next N f σ g stS kr stw spw np) := by
-  xenter hk
-  obtain ⟨⟨hsp, h14, h15, hdf, hkept, hbx⟩, hkp, hk8, hst, hsw8, hlen, hwhole, hExO⟩ := hpre
-  obtain ⟨-, hwr, -, -, -⟩ := stk_of hargs hacc hsp
-  simp only [MemC, StackCells, FrameCells] at hmem ⊢
-  rw [← hsp] at hmem ⊢
-  xrun hk
-  xcut (.variant N f σ g stS (kr + 1) stw spw np)
-  · exact ⟨⟨hsp, h14, h15, hdf, hkept, hbx⟩, hkp, by omega, hst, hsw8, hlen, hwhole, hExO⟩
-  · simp only [MemC, StackCells, FrameCells]
-    rw [← hsp, vw_succ kr]
-    xsep hm
-  · simp only [rb]; omega
 
 include hk hargs hacc hal in
 /-- **`cc i`**: the certificate check loop, one `dm_cert_check` per element of `checkDivModCertsH`. -/

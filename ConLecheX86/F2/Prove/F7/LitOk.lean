@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Store.WordRd
 import ConLecheX86.F2.Prove.F7.LitIface
 import ConLecheX86.F2.Prove.Env.EnvFindX
 import ConLecheX86.F2.Prove.Env.Base
@@ -6,7 +7,6 @@ import X86WP.Heap.Store
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86Text.Version14
 
 open Kraken.X64
 
@@ -119,9 +119,6 @@ lit_ok__no:
     retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
-
-/-- The blocks above are the text of `lit_ok`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lit_ok := by rfl
 
 /-- The bit of `S_LIT_RES` that a mask tests. -/
 def bitOf (mask : Nat) : Nat := if mask = 4 then 2 else mask - 1
@@ -544,7 +541,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 16 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      4 8208 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (nat_in (by simp [natSlots])) (hz.mp ‹_›)) rfl hm)
@@ -564,7 +565,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 20 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      5 8212 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (nat_in (by simp [natSlots])) (hz.mp ‹_›)) rfl hm)
@@ -584,7 +589,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 376 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      94 8568 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (nat_in (by simp [natSlots])) (hz.mp ‹_›)) rfl hm)
@@ -610,7 +619,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 380 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      95 8572 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (byte_in hm1 (by simp [byteSlots])) (hz.mp ‹_›)) rfl hm)
@@ -630,7 +643,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 384 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      96 8576 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (byte_in hm1 (by simp [byteSlots])) (hz.mp ‹_›)) rfl hm)
@@ -650,7 +667,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 388 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      97 8580 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (byte_in hm1 (by simp [byteSlots])) (hz.mp ‹_›)) rfl hm)
@@ -670,7 +691,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 392 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      98 8584 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (byte_in hm1 (by simp [byteSlots])) (hz.mp ‹_›)) rfl hm)
@@ -690,7 +715,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 396 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      99 8588 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (byte_in hm1 (by simp [byteSlots])) (hz.mp ‹_›)) rfl hm)
@@ -710,7 +739,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 72 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      18 8264 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (byte_in hm1 (by simp [byteSlots])) (hz.mp ‹_›)) rfl hm)
@@ -730,7 +763,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 76 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      19 8268 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (byte_in hm1 (by simp [byteSlots])) (hz.mp ‹_›)) rfl hm)
@@ -750,7 +787,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 80 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      20 8272 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (byte_in hm1 (by simp [byteSlots])) (hz.mp ‹_›)) rfl hm)
@@ -770,7 +811,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 64 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      16 8256 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (byte_in hm1 (by simp [byteSlots])) (hz.mp ‹_›)) rfl hm)
@@ -798,7 +843,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 400 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      100 8592 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (by rw [hm2]; exact str_in (by simp [strSlots])) (hz.mp ‹_›)) rfl hm)
@@ -818,7 +867,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       rw [h14]; exact rdok_at he.ha 88 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
     simp only [MidP, Cells]
     delta EnvCells LitCell
+    xnorm
+    refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
+      22 8280 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
     xrun hk
+    all_goals clear rdS
     all_goals first
       | exact (exit_end fun m hm => lo_back (f' := f) (b := false) hmid rfl hdf rfl rfl rfl rfl rfl rfl
         ⟨rfl, rfl, rfl, rfl⟩ hfu (found_false (by rw [hm2]; exact str_in (by simp [strSlots])) (hz.mp ‹_›)) rfl hm)
@@ -858,12 +911,6 @@ theorem litOk_meets_code {k : Nat} (hk : XInfixAt code k) (μ : Nat)
     | .entry => r_entry hk μ x R ra t hal hstk hdf hargs hacc hfind)
     .entry rfl rfl hmem
 
-/-- **`lit_ok`, the pinned text**, placed anywhere, meets `litOkX` at every mask from `env_find`'s contract. -/
-theorem lit_ok_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lit_ok k) (μ : Nat)
-    (hfind : ConLecheX86.F2.Prove.Env.envFindX.Meets 0 (Kraken.Labels.label! "env_find")) :
-    (litOkX μ).Meets 16 (Kraken.Labels.label! "lit_ok") :=
-  litOk_meets_code (code_eq_text ▸ hk) μ hfind
-
 /-! ## One contract for every mask -/
 
 /-- The ghost of a call: `litOkX`'s, and the mask. -/
@@ -883,12 +930,6 @@ def litOkC : Contract MArgs where
 /-- `litOkX` at every mask gives `litOkC`. -/
 theorem litOkC_of_X {d : Nat} {e : Int64} (h : ∀ μ, (litOkX μ).Meets d e) : litOkC.Meets d e :=
   fun c => h c.mask c.x
-
-/-- **`lit_ok`, the pinned text**, meets `litOkC`. -/
-theorem lit_ok_meetsC {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lit_ok k)
-    (hfind : ConLecheX86.F2.Prove.Env.envFindX.Meets 0 (Kraken.Labels.label! "env_find")) :
-    litOkC.Meets 16 (Kraken.Labels.label! "lit_ok") :=
-  litOkC_of_X fun μ => lit_ok_meets hk μ hfind
 
 end Proof
 

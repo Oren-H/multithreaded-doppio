@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F7.M2c.CtorView
 import ConLecheX86.F2.Prove.F7.MajorC
 import ConLecheX86.F2.Prove.F7.KEnv
@@ -12,7 +11,6 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F5.SpineC2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.Prove.F7.ReduceNatBase
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 
 open Kraken.X64
@@ -64,16 +62,16 @@ theorem rd_unit {P F : SepProp} {a r : BitVec 64} {us : List (BitVec 32)} {j q c
   have hm := X86WP.Heap.MemRd.of_words32_in h hk (by omega) (by omega)
   rwa [show 4 * (j + q) / 4 = j + q by omega] at hm
 
-theorem rdok_unit [XHost] {a r : BitVec 64} {N j c n : Nat} (hw : WrOK a N) (hr : r = a + BitVec.ofNat 64 (4 * j))
+theorem rdok_unit [XHost] {a r : BitVec 64} {N j c n : Nat} (hw : RdOK a N) (hr : r = a + BitVec.ofNat 64 (4 * j))
     (hb : 4 * j + c + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK (r + BitVec.ofNat 64 c) n := by
-  refine RdOK.within_wr hw ?_
+  refine RdOK.within hw ?_
   have e : r + BitVec.ofNat 64 c - a = BitVec.ofNat 64 (4 * j + c) := by
     rw [hr, BitVec.ofNat_add]; bv_omega
   rw [e, BitVec.toNat_ofNat]
   have := Nat.mod_le (4 * j + c) (2 ^ 64)
   omega
 
-theorem rdok_unit0 [XHost] {a r : BitVec 64} {N j n : Nat} (hw : WrOK a N) (hr : r = a + BitVec.ofNat 64 (4 * j))
+theorem rdok_unit0 [XHost] {a r : BitVec 64} {N j n : Nat} (hw : RdOK a N) (hr : r = a + BitVec.ofNat 64 (4 * j))
     (hb : 4 * j + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK r n := by
   have := rdok_unit (c := 0) hw hr (by omega) hN
   simpa using this
@@ -289,7 +287,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code_ctor_view k) (nd : Nat) (hnd : 16 
     have hdx1 : s1.regs.rdx.toBitVec.toNat = hh := hrdx1
     obtain ⟨hv, hvh⟩ := Option.isSome_iff_exists.mp hhl
     have hspan : (hh : Nat) + 3 ≤ x.x.img.us.length := viewE_span hok hvh
-    have hB : WrOK x.B (4 * x.x.img.us.length) := hacc.1.2.1
+    have hB : RdOK x.B (4 * x.x.img.us.length) := hacc.1.2.1
     have hcap : 4 * x.x.img.us.length ≤ 2 ^ 64 := by
       have h1 := hok.arena.len
       have h2 := hok.wf2.cap_le
@@ -417,13 +415,6 @@ theorem ctorView_meets_code {k : Nat} (hk : XInfixAt code_ctor_view k) (nd : Nat
     BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   exact (cuts W nd x R ra t).runs_label (fun | .entry => r_entry W hk nd hnd hsl hf x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
-
-theorem ctor_view_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.major_to_ctor k) (nd : Nat)
-    (hnd : 16 ≤ nd)
-    (hsl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
-    (hf : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) :
-    (ctorViewK W nd).Meets 0 (Kraken.Labels.label! "ctor_view") :=
-  ctorView_meets_code W (X86WP.infix_append_left (code_eq_text ▸ hk)) nd hnd hsl hf
 
 end Meets
 

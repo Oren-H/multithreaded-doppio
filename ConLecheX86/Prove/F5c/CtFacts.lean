@@ -12,7 +12,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store 
 open ConLecheX86.Prove.Exit (GiveUpAt)
 open ConLecheX86.Prove.F7 (StoreStep cStackSlack LimitCell)
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvRep EnvAcc FuelCell envFindC CRecAt CRecOK ListAt u32At)
-open ConLecheX86.Prove.Kept (ctyRead cvalRead halfGetC)
+open ConLecheX86.Prove.Kept (ctyRead cvalRead)
 open ConLecheX86.Prove.Kept.Fresh (FArgs NameOK)
 
 namespace ConLecheX86.Prove.F5c.CtAt.Facts

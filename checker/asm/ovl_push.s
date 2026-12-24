@@ -50,5 +50,9 @@ ovl_push__put:
     addq $1, %r9
     movq %r9, 536(%r14)
     addl $1, 528(%r14)
+    cmpl $2147483648, 3860(%r14)
+    jae cl_exhausted
+    addl $1, 3860(%r14)
+    movl $0, 3856(%r14)
     retq
 .size ovl_push, .-ovl_push

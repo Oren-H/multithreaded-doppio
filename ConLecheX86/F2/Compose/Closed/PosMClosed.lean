@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.PosMPaid
 import ConLecheX86.F2.Compose.Closed.NckC3MPaid
@@ -26,7 +26,7 @@ theorem pos_c3M
 
     : ∀ (M : LMap) {Lb : Nat}, M.Is Lb →
       ∀ (V : Views),
-      ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata],
+      ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
         ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL →
         ∀ (T : ConLecheX86.F2.Prove.F11.TierI), T = ConLecheX86.F2.Compose.TierM.tierOfMR M V →
           ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_positivity k →
@@ -39,7 +39,7 @@ theorem pos_c3M
     (by
       intro _ _ M Lb hM V hwh hin hdq
       exact (ConLecheX86.F2.Compose.Closed.NckC3MPaid.nest_all_paid  M hM V hwh hin hdq).2.2.1)
-    (@ConLecheX86.F2.Compose.Closed.Inst1TierMClosed.stmtInst1TierM_closed ConLecheX86.Text.Version14.rodata)
+    (@ConLecheX86.F2.Compose.Closed.Inst1TierMClosed.stmtInst1TierM_closed ConLecheX86.Text.Version26.rodata)
     ConLecheX86.F2.Compose.Supply.RappCycleClosed.h_rapp_closed
 
 end ConLecheX86.F2.Compose.Closed.PosMClosed

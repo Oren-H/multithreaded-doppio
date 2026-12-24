@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.NestC
 import ConLecheX86.Prove.F11.Nest.Contracts2
-import ConLecheX86.Prove.F11.Nest.PosFileCode
+import Kraken.X64.Parser
+import X86WP.Core
+import AsmRead
 import ConLecheX86.Prove.F11.FamForm
 import ConLecheX86.Prove.F11.LeafForm
 import ConLecheX86.Prove.F11.G0.Contracts
@@ -10,7 +12,6 @@ import ConLecheX86.Prove.F11.Nest.NestLemmas
 import X86WP.Loop.Tactic
 import X86WP.Heap.LendContract
 import ConLecheX86.Prove.F11.RoomTile
-import ConLecheX86.Prove.F11.TierCall
 import ConLecheX86.Prove.F11.TierLend
 import ConLecheX86.Prove.F11.NestN.NctxRoom
 import ConLecheX86.Prove.F11.G4Callees
@@ -30,7 +31,6 @@ open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 namespace ConLecheX86.Prove.F11.Nest.Frame
 
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Nest
-open ConLecheX86.Prove.F11.Nest.PosFileCode (fnIbNestFrame)
 
 section Helpers80
 

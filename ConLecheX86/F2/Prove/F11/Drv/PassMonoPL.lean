@@ -61,7 +61,7 @@ theorem passICE_mono_PL (T : TierI) (L : Leaf.EnvLink T.V) {PR : PassViewE} {PL 
     (fun q σ' _ => G2.ShapeLive σ'.store q.p ∧ PL' σ'.store q)
     (fun x q s rt rt' x' st => PR (L.img x'.env) st x.R x.b x.block s.regs.rax.toBitVec q rt rt')
     (fun _ => emp) (fun x fe => @ConLecheX86.Model.Ind.checkBlockPassOnceF2 RState T.I x.mode fe x.p x.isRec)
-    (fun a => RbPos T a ∧ RbSize T a)
+    (fun a => RbPos T a ∧ RbSize T a ∧ NoneOpen T a)
     (fun a t q σ' x' _ hargs hm hx hk hr => ⟨hr.1, hPL a t q σ' hargs hm hx x' hk hr.1 hr.2⟩) h
   exact h'
 

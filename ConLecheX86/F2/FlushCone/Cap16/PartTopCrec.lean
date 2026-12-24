@@ -173,7 +173,7 @@ theorem crec_region {V : Tables2} (hC : Callees V) (hZ0 : ConLecheX86.F2.Prove.C
     intro img hl
     unfold ScratchAcc; rw [hl]
     by_cases hpl : x.pl ≤ x.img.us.length
-    · refine RdOK.within_wr hsa.2.1 ?_
+    · refine hsa.2.1.within ?_
       rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
       have := Nat.mod_le (8 * x.pl) (2 ^ 64)
       simp only [scrW, List.length_drop]; omega
@@ -182,11 +182,11 @@ theorem crec_region {V : Tables2} (hC : Callees V) (hZ0 : ConLecheX86.F2.Prove.C
   have hzone : ∀ (img : StoreImg2), Grow2 (zoneImg x) img →
       StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec img := by
     intro img hg
-    obtain ⟨a1, a2, a3, a4, a5⟩ := hsa
+    obtain ⟨a1, a2, a3, a4, a5, a6⟩ := hsa
     have hz : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec (zoneImg x) :=
       ⟨a1, a2.within (by simp only [zoneImg, BitVec.sub_self, BitVec.toNat_zero, List.length_take]; omega),
-        a3, a4, a5⟩
-    exact hz.of_geom hg.len hg.tabs
+        a3, a4, a5, ConLecheX86.Prove.Store.wr_less a6.1 (by simp only [zoneImg, List.length_take]; omega), a6.2⟩
+    exact hz.of_geom hg.len hg.tabs hg.keep
   have hwfO : ∀ d, d < 6 → WrOK (gh.e.eb + BitVec.ofNat 64 (8 * gh.i) + BitVec.ofNat 64 (4 * d)) 4 := by
     intro d hd
     refine WrOK.within hEA.1 ?_

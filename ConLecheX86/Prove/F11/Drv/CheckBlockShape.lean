@@ -52,21 +52,12 @@ theorem rmrel_lps {p : BlockShape} {v : List MemberShape} (h : RMRel p.members v
   | nil => rfl
   | cons hab _ => obtain ⟨ty, rfl⟩ := hab; rfl
 
-theorem rmrel_k {p : BlockShape} {v : List MemberShape} (h : RMRel p.members v) :
-    ({ p with members := v } : BlockShape).k = p.k := by
-  show v.length = p.members.length
-  exact rmrel_length h
-
 /-! ## Records in the chunks, in more chunks -/
 
 theorem InRO.mono {R R' : RO} (hR : ∀ c ∈ R, c ∈ R') {a : BitVec 64} {ws : List (BitVec 64)} (h : InRO R a ws) :
     InRO R' a ws := by
   obtain ⟨c, hc, o, h1, h2, h3⟩ := h
   exact ⟨c, hR c hc, o, h1, h2, h3⟩
-
-theorem InRO.mono_append {R : RO} (R1 : RO) {a : BitVec 64} {ws : List (BitVec 64)} (h : InRO R a ws) :
-    InRO (R1 ++ R) a ws :=
-  InRO.mono (fun _ hc => List.mem_append_right _ hc) h
 
 theorem InRO.cons {R : RO} (c : BitVec 64 × List (BitVec 64)) {a : BitVec 64} {ws : List (BitVec 64)}
     (h : InRO R a ws) : InRO (c :: R) a ws :=

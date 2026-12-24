@@ -40,7 +40,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
   obtain ⟨htag1, hfl1, hw1, hw2, hw32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hv
   have haxr : s.regs.rax.toBitVec.toNat + 2 < x1.img.us.length := by rw [hax]; omega
   have hB1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
-    rw [← hB]; exact RdOK.of_wr hacc.1.2.1
+    rw [← hB]; exact hacc.1.2.1
   obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := harea.guard (by unfold cStackSlack at hlo; omega)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [← hS]; exact hacc.1.1
@@ -218,8 +218,8 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
         xrun hk
         xcut (.fields sl.toNat x.a.d tele σ2 x2 φ2)
         · refine ⟨⟨hsp, rfl, hkept, h14, h15, hS14, hB15, hal, hlim, harea, hlo, hφn, hφt⟩,
-            FormerSortLoop.zext32 htl htl32, hbp, rfl, hmod, hrep3, hgeo.trans hgeo3,
-            hext.trans hext3, Nat.le_trans hφ3 hφ1, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext3 hext_pk hext3_pk), hres3.2, hacc.of_geom hgeo3⟩
+            FormerSortLoop.zext32 htl htl32, hbp, rfl, (RunsTo.here (structM W K n f x) x.σ).go hmod (hext.trans hext3), hrep3, hgeo.trans hgeo3,
+            .of_ext (hext.trans hext3), Nat.le_trans hφ3 hφ1, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext3 hext_pk hext3_pk), hres3.2, hacc.of_geom hgeo3⟩
         · rw [← hsp]
           have hZ : RangeA.xcells ⟨cur, s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length) +
               BitVec.ofNat 64 (4 * args.length), args.map (BitVec.ofNat 32), 0⟩ ⊢

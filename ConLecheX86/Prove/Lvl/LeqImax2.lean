@@ -1,9 +1,7 @@
 import ConLecheX86.Prove.Lvl.LeqFacts
-import ConLecheX86Text.Lvl1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.Prove.Lvl.LeqSplit
-import ConLecheX86.Prove.Lvl.LeqR1Facts
 import ConLecheX86.Prove.Lvl.LeqR1Keep
 
 open Kraken.X64
@@ -11,7 +9,7 @@ open Kraken.X64
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Link
-open ConLecheX86.Prove.Lvl.LvlC ConLecheX86.Prove.Lvl.LeqModel
+open ConLecheX86.Prove.Lvl.LvlC
 
 namespace ConLecheX86.Prove.Lvl.Leq
 
@@ -77,10 +75,6 @@ theorem imax2_tag19 {r : BitVec 64} {v : NodeL} (h : r = BitVec.ofNat 64 (tagOf 
   cases v with
   | imax a b => exact ⟨a, b, rfl⟩
   | _ => simp [tagOf] at h19
-
-theorem imax2_rot8 {A1 A2 A3 A4 A5 A6 A7 A8 L M R : SepProp} :
-    A1 ∗ A2 ∗ A3 ∗ A4 ∗ A5 ∗ A6 ∗ A7 ∗ A8 ∗ (L ∗ M ∗ R) ⊢ L ∗ M ∗ (A1 ∗ A2 ∗ A3 ∗ A4 ∗ A5 ∗ A6 ∗ A7 ∗ A8 ∗ R) :=
-  Entails.of_eq (by ac_rfl)
 
 theorem imax2_rot3 {X1 X2 X3 L M G : SepProp} : X1 ∗ X2 ∗ X3 ∗ (L ∗ M ∗ G) ⊢ L ∗ M ∗ (X1 ∗ X2 ∗ X3 ∗ G) :=
   Entails.of_eq (by ac_rfl)

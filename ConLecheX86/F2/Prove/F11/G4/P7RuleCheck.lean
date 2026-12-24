@@ -368,7 +368,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
   have hb32 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat < 2 ^ 32 := by rw [hbx]; exact hg32
   have hix : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec) * 4#64).toNat / 4 = a.a.gen := by
     rw [idx4 hb32, hbx]
-  have hr15 : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hka.1.2.1
+  have hr15 : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [h15]; exact hka.1.2.1
   xrun hk
   ·
     rename_i hz
@@ -378,7 +378,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
     xcut (.fv ⟨a.σ, a.x, a.φ, a.rt, s.regs.rsi.toBitVec, emp⟩)
     · refine ⟨⟨?_, hbx, hcx, hr8, h140, h150, hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal⟩,
         hdi, hsi, ?_, rfl, rfl, rfl, lbf_true T hok.wf (by rw [hw]; rfl) hg32 hb0,
-        hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩
+        hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩
       · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 56#64 + 56#64
         rw [e56, hsp]
       · rw [← h140]; exact h14
@@ -455,7 +455,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
       rw [show X86WP.Heap.pointsToWords32 a.B x1.img.us = X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x1.img.us by rw [h15]]
       have hbl1 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat + 2 ≤ x1.img.us.length := by
         rw [hbx]; exact hgl1
-      have hr151 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [h15]; exact RdOK.of_wr hka1.1.2.1
+      have hr151 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [h15]; exact hka1.1.2.1
       xrun hk
       · xend
         exact ConLecheX86.F2.Prove.F11.ibC.out_end T GiveUp.exhausted h140 h150 (by first | rfl | exact hdf) hkept (pend_any hm (by xent))

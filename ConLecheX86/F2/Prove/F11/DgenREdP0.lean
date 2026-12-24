@@ -377,9 +377,6 @@ def msLent : BitVec 64 → List TargetMajor → List (List (BitVec 64)) → SepP
   | _, [], _ => emp
   | A, M :: ms, z => tmajLent A M (z.headD []) ∗ msLent (A + 64#64) ms z.tail
 
-/-- **The read-only view of the owned part** (`MV` of the instance): the cells of `MO` taken read-only. The
-CTORS and formerTys components are the finished views the callees ask for, so that `m_views` has to assemble
-only the MS' half; see `cctlNsRO` for why nothing weaker than `CtorsRO` can serve here. -/
 def edLent (a : IArgs T GA) (g : G T) (z : List (List (BitVec 64))) : SepProp :=
   CtorsRO (slotW T g 6) g.ctors ∗ HsRO (slotW T g 7) g.ftc ∗ msLent (slotW T g 5) g.ms2 z
 

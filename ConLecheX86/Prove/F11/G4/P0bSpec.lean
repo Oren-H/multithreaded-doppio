@@ -41,10 +41,6 @@ def closeLamsSig (nd : Nat) : ISig ClA Handle where
   out _ _ _ rt rt' := ⌜rt'.toNat = rt.toNat⌝
   need := nd + 64
 
-/-- **The contract of `ib_close_lams`**: M4b's `closeLams bs i body` at `T.I`. -/
-def closeLamsC (nd : Nat) : Contract (IArgs T ClA) :=
-  ibC T (closeLamsSig nd) (fun x _ => @closeLams RState T.I x.bs x.i x.body)
-
 /-! ## `ib_class_gen_rule(rdi G, rsi names, rdx n, rcx rlvls, r8 c, r9 x) -> rax = rhs | 0` -/
 
 /-- The ghost of `ib_class_gen_rule`: the G (address, model, its words and RD ghost), the generated constants
@@ -77,10 +73,5 @@ def genRuleSig (nd : Nat) : ISig GrA (Option Handle) where
   res := resOH
   xcells a := GRO a.G a.g a.q ∗ HsRO a.namesA (a.cvGs.map (·.name)) ∗ HsRO a.q.RC a.q.rd.recCls ∗ CctRO a.xA a.x
   need := nd + 224
-
-/-- **The contract of `ib_class_gen_rule`**: M4b's `classGenRule g recCls cvGs rlvls c x` at `T.I`, `recCls` the
-G's RD's. -/
-def genRuleC (nd : Nat) : Contract (IArgs T GrA) :=
-  ibC T (genRuleSig nd) (fun a _ => @classGenRule RState T.I a.g a.q.rd.recCls a.cvGs a.rlvls a.c a.x)
 
 end ConLecheX86.Prove.F11.G4.P0b

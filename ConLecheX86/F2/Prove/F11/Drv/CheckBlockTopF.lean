@@ -76,7 +76,7 @@ open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Model.Ind ConLecheX86.F2.Prove.F7
 namespace ConLecheX86.F2.Prove.F11.Drv.CheckBlock
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Drv ConLecheX86.Prove.F11.Drv.CheckBlock
 
-open ConLecheX86.Prove.F11.Drv.CheckBlockCode (code code_eq_text)
+open ConLecheX86.Prove.F11.Drv.CheckBlockCode (code)
 open ConLecheX86.Prove.F11.G0 (nameNodupC)
 open ConLecheX86.F2.Prove.F11.Drv.ReduceMembers (rmIC)
 

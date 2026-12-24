@@ -81,6 +81,12 @@ theorem rc_t3 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
     exact this
   have hsa := StoreAcc2.of_grow hsa0 hgr2
   obtain ⟨hS4k, hBw, hTa, hTl, hTp⟩ := id hsa
+  obtain ⟨pb, ps, -, -, hdn, -⟩ := ConLecheX86.Prove.Env.QuotAt.hit_parts hst.img.wf hst.hit
+  obtain ⟨vn, hvn⟩ := rc_name_node hdn
+  have hWN : WrOK (u.regs.r15.toBitVec + BitVec.ofNat 64 x.cv.name * 4#64 + 16#64) 4 :=
+    (hsa.nodes hok').nm (node_ext hx2 hvn) (by
+      have hnw := name_word_lt hok' (node_ext hx2 hvn)
+      rw [BitVec.toNat_ofNat]; have := hok'.wf2.cap_le; have := hok'.arena.len; simp only [Handle] at hnw; omega)
   have hH12 : 12 < x.hs.length := (hst.hok .quotMkName).1
   have hHv : (x.hs.getD 12 0#32).toNat = x.wk.get .quotMkName := (hst.hok .quotMkName).2
   have hwsl := rc_ews6_len x.e.ews x.e.et ((x.cv.lps.length + 2) / 2) x.cv.name x.cv.type (recN x.q)
@@ -110,9 +116,14 @@ theorem rc_t3 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
       movq %rcx, 1256(%r14)
       movl 8(%r12), %edx
       movl %r10d, 16(%r15,%rdx,4)⸩)) (b := rcPD) ?_
-  xrun hk
-  try simp only [hi1, hA]
-  xrun hk
+  xstep 3
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
+    (LitRes.rd_slot (hs := x.hs) (S := u.regs.r14.toBitVec) 8240 12 (by xent) hH12 rfl (by decide))
+    (LitRes.acc_slot 8240 12 hhs hH12 rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  xstep 19
+  simp only [hi1, hA]
+  xstep 1
   refine wpS_nil (fun m hm => ?_)
   simp only [rc_r x.e.eb x.e.et x.cv.lps.length x.e.ews.length 48 hroom hetl hebg (by decide),
     rc_r x.e.eb x.e.et x.cv.lps.length x.e.ews.length 56 hroom hetl hebg (by decide),

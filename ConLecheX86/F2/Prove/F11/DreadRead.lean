@@ -41,21 +41,25 @@ theorem classReadMinor_some {s s1 : σ} (hwf : (IndCtx.store s).WF) {nP : Nat} {
     (hop : (openPisAtFvarsFF2 (σ := σ) (ConLecheX86.Prove.F11.Dread.piTysP (IndCtx.store s) dom).length dom d).run s =
       .ok (some (fvs, concl), s1))
     (hwf1 : (IndCtx.store s1).WF) (hl1 : ConLecheX86.Prove.F11.Dread.LiveX (IndCtx.store s1) concl) (hc32 : concl < 2 ^ 32)
-    (hfv : ∀ f ∈ fvs, ∃ j t, (IndCtx.store s1).viewE? f = some (.fvar j t)) (hf32 : ∀ f ∈ fvs, f < 2 ^ 32) :
+    (hfv : ∀ f ∈ fvs, ∃ j t, (IndCtx.store s1).viewE? f = some (.fvar j t)) (hf32 : ∀ f ∈ fvs, f < 2 ^ 32)
+    (hlow : ∀ sl, ConLecheX86.Prove.F11.Dread.minorTailP (IndCtx.store s1) nP mp d fvs concl = some sl →
+      ∀ f ∈ fvs, ConLecheX86.Prove.F11.Dread.IhLow (IndCtx.store s1) nP mp f) :
     (classReadMinorF2 (σ := σ) nP mp d dom).run s = .ok (ConLecheX86.Prove.F11.Dread.minorTailP (IndCtx.store s1) nP mp d fvs concl, s1) := by
   rw [classReadMinorF2, StateT.run_bind, ConLecheX86.Prove.F11.Dread.piBinders_run hwf _ dom hl (lt_fuel h32), ok_bind]
   dsimp only
   rw [StateT.run_bind, hop, ok_bind]
   dsimp only
   rw [StateT.run_bind, ConLecheX86.Prove.F11.Dread.fvarHead_run hwf1 hl1 hc32, ok_bind]
-  unfold ConLecheX86.Prove.F11.Dread.minorTailP
+  unfold ConLecheX86.Prove.F11.Dread.minorTailP at hlow ⊢
   cases hfh : ConLecheX86.Prove.F11.Dread.fvarHeadP (IndCtx.store s1) concl with
   | none => rfl
   | some p =>
+    simp only [hfh] at hlow
     dsimp only
     cases hcm : Ind.classOfMotiveVar nP mp p with
     | none => rfl
     | some c =>
+      simp only [hcm] at hlow
       dsimp only
       rw [StateT.run_bind, ConLecheX86.Prove.F11.Dread.getAppArgs_run hwf1 _ concl hl1 (lt_fuel hc32), ok_bind]
       dsimp only
@@ -63,6 +67,7 @@ theorem classReadMinor_some {s s1 : σ} (hwf : (IndCtx.store s).WF) {nP : Nat} {
       cases hla : ConLecheX86.Prove.F11.Dread.lastArgP (IndCtx.store s1) concl with
       | none => rfl
       | some last =>
+        simp only [hla] at hlow
         dsimp only
         obtain ⟨w, hv⟩ := Option.isSome_iff_exists.mp hl1
         have hlast : ConLecheX86.Prove.F11.Dread.LiveX (IndCtx.store s1) last ∧ last < 2 ^ 32 := by
@@ -79,6 +84,8 @@ theorem classReadMinor_some {s s1 : σ} (hwf : (IndCtx.store s).WF) {nP : Nat} {
         rw [StateT.run_bind, ConLecheX86.Prove.F11.Dread.tagOf_run hvh, ok_bind]
         cases wh with
         | const n us =>
+          simp only [ConLecheX86.Prove.F11.Dread.constNameP, hvh] at hlow
+          have hlow' := hlow _ rfl
           simp only [ConLecheX86.Prove.F11.Dread.tagE, beq_self_eq_true, ↓reduceIte, ConLecheX86.Prove.F11.Dread.constNameP, hvh]
           rw [StateT.run_bind, ConLecheX86.Prove.F11.Dread.viewConst_run hvh, ok_bind]
           dsimp only
@@ -123,7 +130,12 @@ theorem classReadMinor_some {s s1 : σ} (hwf : (IndCtx.store s).WF) {nP : Nat} {
                     exact ⟨ha, Nat.lt_trans (lt3 ha3) hr32⟩
                   | _ => simp only [ConLecheX86.Prove.F11.Dread.lastArgP, hvr] at hla2; cases hla2
                 rw [StateT.run_bind, ConLecheX86.Prove.F11.Dread.fvarHead_run hwf1 ha.1 ha.2, ok_bind]
-                cases ConLecheX86.Prove.F11.Dread.fvarHeadP (IndCtx.store s1) a <;> rfl
+                cases hf5 : ConLecheX86.Prove.F11.Dread.fvarHeadP (IndCtx.store s1) a with
+                | none => rfl
+                | some f =>
+                  dsimp only
+                  rw [if_pos (hlow' x hx p2 tc a f (by rw [hty]; exact hf2) hcm2 (by rw [hty]; exact hla2) hf5)]
+                  rfl
         | _ => simp only [ConLecheX86.Prove.F11.Dread.tagE, ConLecheX86.Prove.F11.Dread.constNameP, hvh]; rfl
 
 end ConLecheX86.F2.Prove.F11.Dread

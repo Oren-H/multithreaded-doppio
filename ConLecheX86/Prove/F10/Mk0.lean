@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.Store.FixMakers
-import ConLecheX86Text.Pa1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 

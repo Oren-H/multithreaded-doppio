@@ -3,7 +3,6 @@ import ConLecheX86.Prove.Store.HotLemmas
 import ConLecheX86.M1.LinkIntern
 import ConLecheX86.Prove.Store.Acc
 import ConLecheX86.Prove.F1.ValBase
-import ConLecheX86Text.InstRev3
 import ConLecheX86.Prove.Store.Bits
 import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Loop.Tactic

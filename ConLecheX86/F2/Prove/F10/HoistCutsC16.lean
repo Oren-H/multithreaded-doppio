@@ -1,5 +1,3 @@
-import ConLecheX86Text.Checker3C16
-import Kraken.X64.Parser
 import ConLecheX86.Prove.F10.HoistCutsC16
 import ConLecheX86.Prove.F10.HoistPTC16
 import ConLecheX86.Prove.F10.HoistPUC16
@@ -283,7 +281,7 @@ def cuts (x : HArgs hoistV) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts 
         IXAt x g im s.regs.rbx.toBitVec.toNat [] ∧ FPAt x im.fw s.regs.rbx.toBitVec.toNat [n] ∧
         OpsAt x im.fw (s.regs.rbx.toBitVec.toNat + 1) ∧
         s.regs.rdx.toBitVec = BitVec.ofNat 64 n ∧ s.regs.rax.toBitVec = BitVec.ofNat 64 (probeAt g.lg n d) ∧
-        d < 2 ^ g.lg ∧ ∀ e < d, im.ixs.getD (probeAt g.lg n e) 0 ≠ 0 ∧ lo32 (im.ixs.getD (probeAt g.lg n e) 0) ≠ n
+        s.regs.r10.toBitVec = stepW n ∧ d < 2 ^ g.lg ∧ ∀ e < d, im.ixs.getD (probeAt g.lg n e) 0 ≠ 0 ∧ lo32 (im.ixs.getD (probeAt g.lg n e) 0) ≠ n
     | .h1Mem g im blk nm => fun s => Base x g im t s ∧ Z1 x g im ∧ s.regs.rbx.toBitVec.toNat < x.o.m ∧
         s.regs.r12.toBitVec = (hiOf x).hb ∧
         (∃ nP, (xsOf x)[s.regs.rbx.toBitVec.toNat]! = .indDecl blk nP) ∧
@@ -301,7 +299,7 @@ def cuts (x : HArgs hoistV) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts 
         IXAt x g im s.regs.rbx.toBitVec.toNat nm ∧ FPAt x im.fw s.regs.rbx.toBitVec.toNat (nm ++ [n]) ∧
         OpsAt x im.fw (s.regs.rbx.toBitVec.toNat + 1) ∧
         s.regs.rdx.toBitVec = BitVec.ofNat 64 n ∧ s.regs.rax.toBitVec = BitVec.ofNat 64 (probeAt g.lg n d) ∧
-        d < 2 ^ g.lg ∧ ∀ e < d, im.ixs.getD (probeAt g.lg n e) 0 ≠ 0 ∧ lo32 (im.ixs.getD (probeAt g.lg n e) 0) ≠ n
+        s.regs.r10.toBitVec = stepW n ∧ d < 2 ^ g.lg ∧ ∀ e < d, im.ixs.getD (probeAt g.lg n e) 0 ≠ 0 ∧ lo32 (im.ixs.getD (probeAt g.lg n e) 0) ≠ n
     | .h2Op g im og => fun s => Base x g im t s ∧ H2T x g im ∧ og.o ≤ (opsL x).length ∧
         im.fw.getD 30 0 = BitVec.ofNat 64 og.o ∧ TgAt x im og.tg og.o ∧
         VISPre g.vlg im.vs (genOf x.o.m og.tg) ∧ Idle x g im ∧ im.cs = x.o.cells ∧
@@ -335,14 +333,15 @@ def cuts (x : HArgs hoistV) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts 
     | .vprobe g im og w e d => fun s => Base x g im t s ∧ H2T x g im ∧ WkAt x g im og w s ∧
         WalkEq x w.k w.seen w.acc (e :: (w.ws ++ w.rest)) ∧ e < 2 ^ 32 ∧
         s.regs.rdx.toBitVec = BitVec.ofNat 64 e ∧ s.regs.rax.toBitVec = BitVec.ofNat 64 (probeAt g.vlg e d) ∧
-        s.regs.r8.toBitVec = aV x g ∧
+        s.regs.r10.toBitVec = stepW e ∧ s.regs.r8.toBitVec = aV x g ∧
         s.regs.r9.toBitVec = BitVec.ofNat 64 (genOf x.o.m (og.tg.insert w.k (opI x og.o))) ∧
         d < 2 ^ g.vlg ∧ ∀ d' < d, hi32 (im.vs.getD (probeAt g.vlg e d') 0) = genOf x.o.m (og.tg.insert w.k (opI x og.o)) ∧
           lo32 (im.vs.getD (probeAt g.vlg e d') 0) ≠ e
     | .eprobe g im og w e n pend d => fun s => Base x g im t s ∧ H2T x g im ∧ WkAt x g im og w s ∧
         w.seen.contains e = true ∧ WalkEq x w.k w.seen (w.acc.push n) (pend.toList ++ (w.ws ++ w.rest)) ∧
         n < 2 ^ 32 ∧ s.regs.rdx.toBitVec = BitVec.ofNat 64 n ∧
-        s.regs.rax.toBitVec = BitVec.ofNat 64 (probeAt g.lg n d) ∧ s.regs.r8.toBitVec = (hiOf x).hb ∧
+        s.regs.rax.toBitVec = BitVec.ofNat 64 (probeAt g.lg n d) ∧ s.regs.r10.toBitVec = stepW n ∧
+        s.regs.r8.toBitVec = (hiOf x).hb ∧
         (match pend with
           | none => s.regs.r11.toBitVec.toNat % 2 ^ 32 = 0
           | some h => s.regs.r11.toBitVec.toNat % 2 ^ 32 = 1 ∧ s.regs.rdi.toBitVec = BitVec.ofNat 64 h ∧

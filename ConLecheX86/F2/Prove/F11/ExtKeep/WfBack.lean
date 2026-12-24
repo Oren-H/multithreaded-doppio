@@ -88,7 +88,9 @@ theorem decodeE_back {s s' : Store} (hx : ExtB s s') {h : Handle} (hh : h < s.to
   induction e generalizing h with
   | bvar i => exact decodeE_intro (v := .bvar i) (viewE_back hx hh (decodeE_bvar_inv hd))
   | fvar idx ty ih =>
-    obtain ⟨t, hv, h1, ht⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, t, hi, hv, h1, ht⟩ := decodeE_fvar_inv hd
+    rw [hx.toExt.ctx] at hi
+    rw [hi]
     exact decodeE_intro (viewE_back hx hh hv) h1 (ih (Nat.lt_trans h1 hh) ht)
   | sort u =>
     obtain ⟨uh, hv, h1, hu⟩ := decodeE_sort_inv hd

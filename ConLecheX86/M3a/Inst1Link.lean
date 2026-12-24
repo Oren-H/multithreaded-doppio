@@ -187,7 +187,7 @@ theorem inst1Go_spec {V : Expr} {v : Handle} :
       exact inst1_leaf hi hd (by simp only [Expr.instantiate1, if_neg hid,
         if_neg (show ¬ i > d from hdi)])
   | fvar idx T =>
-    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hd
+    obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [hv] at hrun
     cases hrun
     exact inst1_leaf hi hd (by simp only [Expr.instantiate1])

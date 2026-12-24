@@ -9,7 +9,6 @@ import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterF11M
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.ValueFamilyM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -120,32 +119,15 @@ import ConLecheX86.F2.Prove.View.Laws.KeptStep
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeLaws
 import ConLecheX86.F2.Prove.View.WholeM
-import ConLecheX86.Compose.FrPost.HqMM
-import ConLecheX86.Compose.FrPost.Pure
 import ConLecheX86.Prove.F9.IfaceWholeM
-import ConLecheX86.Compose.FrPost.Assemble
-import ConLecheX86.Compose.FrPost.PostJ
-import ConLecheX86.Compose.FrPost.FrMainPinJ5
-import ConLecheX86.Hand.Prove.F0.CellsLayout
-import ConLecheX86.Compose.FrPost.FrameJ5
-import ConLecheX86.Prove.View.EntryLogs
-import ConLecheX86.Compose.FrPost.HalfM
-import ConLecheX86.Compose.FrPost.FrontGrows
-import ConLecheX86.Compose.Values.PartFrAcc
-import ConLecheX86.Prove.F9.ClPartsELM
-import ConLecheX86.Compose.FrPost.LoJ
-import ConLecheX86.Compose.FrPost.HdbJ
-import ConLecheX86.Compose.FrPost.FrMainBlockJ5
-import ConLecheX86.Compose.FrPost.Prem
-import ConLecheX86.Prove.F1.PgViewC
-import ConLecheX86.Compose.Bridge.FrPreJ
-import ConLecheX86.Prove.F10.HoistPMC16
 import ConLecheX86.M4a.ModelAt
 import ConLecheX86.Prove.F0.LayoutMapInit
 import ConLecheX86.F2.Compose.FrPost.PostJ
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeAtR
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
+import ConLecheX86.F2.Compose.FrPost.HqJ5StmtText
+import ConLecheX86.F2.Compose.ValueViewsMText
 
 open Kraken.X64
 
@@ -172,8 +154,6 @@ noncomputable def imAtAt (M : LMap) (Lw : Nat) (hM : M.Is Lw) (n : Nat) (ini : N
   F2.Prove.F9.IfaceWholeAt.ifaceWholeAtR M (F2.Compose.ValueM.viewsAt M Lw hM n).O
     (F2.Compose.ValueM.viewsAt M Lw hM n).LR ini
 
-/-- **The front ghost's six fields** that `FrontPure` reads, with the state free: `QJS`'s first conjunct is
-`q.σ0 = σ`, the other five are `QJS`'s. -/
 def QJSAt (M : LMap) (Lw : Nat) (hM : M.Is Lw) (n : Nat) (ini : Nat → Store → RState)
     {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep.HoistSpec}
     (x : ConLecheX86.F2.Compose.FrPost.HqJ5.XA T c H) (g : ConLecheX86.F2.Compose.FrPost.HqJ5.XO T c H) (_a : CallArgs) (σ : F2.Prove.F9.IfaceWhole.St (M.lim2 n))
@@ -193,11 +173,12 @@ theorem hqJ5At (M : LMap) (Lw : Nat) (hM : M.Is Lw) (n : Nat) (ini : Nat → Sto
       F2.Prove.F9.ClCheck.ELM.mapOf a = M → FrCallJ code ro k0 k1 a → ConLecheX86.F2.Compose.FrPost.HqJ5.XgJS a x → ConLecheX86.F2.Compose.FrPost.HqJ5.PF a x g →
       (ConLecheX86.F2.Link.theCheckerM3RAtU5R (M.lim2 n) ConLecheX86.Link.Renum.rdRen (fun _ _ => true) M.arenaLimit ConLecheX86.F2.Compose.FrPost.HqJ5.preB3 ini).front
         a.b a.pb = .ok (σ, ConLecheX86.F2.Compose.FrPost.HqJ5.rsJ g) →
-      σ.rs.store = g.p3.st → g.p3.st.WF →
+      σ.rs.store = g.p3.st → g.p3.st.WF → g.p3.st.ctx = [] →
       QJSAt M Lw hM n ini x g a σ q →
+      ConLecheX86.Model.Store.Laid σ.rs.store (q.g0 : F2.Prove.F9.IfaceWhole.DG (F2.Compose.ValueM.outerAt (M.lim2 n) M Lw)).w.img.us →
       ConLecheX86.Compose.FrPost.FrMainPinJ5.FrontPure (imAtAt M Lw hM n ini) a.b a.pb
         (Wof a) (F2.Prove.F9.ClCheck.ELM.B a) (F2.Prove.F9.ClCheck.ELM.lo a) q := by
-  intro T c H a x g σ q hMa hc hx hf hfront hst hwf0 hq
+  intro T c H a x g σ q hMa hc hx hf hfront hst hwf0 hctx0 hq hlaid
   obtain ⟨e1, e2, e3, e4, e5, e6⟩ := hq
   have hwf : σ.rs.store.WF := by rw [hst]; exact hwf0
   have hacc : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap (Wof a) (F2.Prove.F9.ClCheck.ELM.B a) :=
@@ -206,7 +187,7 @@ theorem hqJ5At (M : LMap) (Lw : Nat) (hM : M.Is Lw) (n : Nat) (ini : Nat → Sto
   obtain ⟨-, -, -, -, -, -, hord, -, -, hview, -, -, -, hvacc, -, -, -, hdecD, -⟩ := hP
   have hv : ConLecheX86.Prove.F1.Decl.DeclsOK (g.p1.decls ++ g.p3.decls)
       (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d ∧
-      ConLecheX86.Prove.F1.PgView.LOKc c g.p3 g.wi := hview
+      ConLecheX86.Prove.F1.PgView.LOKc c g.p3 g.wi := ⟨hview.1.1, hview.2⟩
   have hva : ConLecheX86.Prove.F1.Decl.DeclAcc (Wof a) (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d ∧
       ConLecheX86.Prove.F1.PgView.LAccC c (Wof a) g.wi := hvacc
   have hbb : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.bb.toNat +
@@ -216,7 +197,7 @@ theorem hqJ5At (M : LMap) (Lw : Nat) (hM : M.Is Lw) (n : Nat) (ini : Nat → Sto
     rw [hst]; exact hdecD
   obtain ⟨c2, c3, c4, c5, c7, c8⟩ := p1 M (F2.Compose.ValueM.viewsAt M Lw hM n).O
     (F2.Compose.ValueM.viewsAt M Lw hM n).LR (Wof a) (F2.Prove.F9.ClCheck.ELM.B a)
-    σ hwf hv.1 hbb (p6 a x g hf) hdec hord (p7 a x g hf) (p8 a x g hf) hacc hva.1
+    σ hlaid hwf (by rw [hst]; exact hctx0) hv.1 (by rw [hst]; exact hview.1.2.2) hbb (p6 a x g hf) hdec hord (p7 a x g hf) (p8 a x g hf) hacc hva.1
     (p4 a x g hc hx hf)
   unfold ConLecheX86.Compose.FrPost.FrMainPinJ5.FrontPure
   rw [e1, e2, e3, e4, e5]

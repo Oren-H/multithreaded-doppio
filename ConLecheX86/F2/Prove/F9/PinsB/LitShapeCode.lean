@@ -2,7 +2,6 @@ import X86WP.Loop.Tactic
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.PinsB.LitShapeVals
 import ConLecheX86.Prove.F9.PinsB.Iface
 import ConLecheX86.F2.Prove.F9.PinEqSpec2
@@ -142,8 +141,6 @@ lit_shape_ok__no:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13
-
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lit_shape_ok := by rfl
 
 /-! ## The answer on handles -/
 

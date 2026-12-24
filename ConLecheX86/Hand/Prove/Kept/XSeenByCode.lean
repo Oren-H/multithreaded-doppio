@@ -9,21 +9,18 @@ namespace ConLecheX86.Hand.Prove.Kept.XSeenBy
 
 set_option maxRecDepth 8192
 
-/-- `kr_x_seen_by:` (10 instructions). -/
+/-- `kr_x_seen_by:` (7 instructions). -/
 def b0 : Program := ⸨prog|
 kr_x_seen_by:
   leal 3(%rsi), %r11d
   testl $1024, 0(%r15,%rdi,4)
   jne kr_x_seen_by__two
   movl $7, %r9d
-  movabsq $11400714819323198485, %rax
-  imulq %rdi, %rax
-  movzbl 568(%r14), %ecx
-  shrq %cl, %rax
-  andq $-8, %rax
+  leaq (,%rdi,4), %rax
+  andq 560(%r14), %rax
   movq 880(%r14), %r8⸩
 
-/-- `kr_x_seen_by__probe:` (8 instructions). -/
+/-- `kr_x_seen_by__probe:` (12 instructions). -/
 def b1 : Program := ⸨prog|
 kr_x_seen_by__probe:
   movq (%r8,%rax), %rcx
@@ -32,7 +29,11 @@ kr_x_seen_by__probe:
   cmpl %edi, %ecx
   je kr_x_seen_by__hit
   addq $8, %rax
-  andq 560(%r14), %rax
+  testb $127, %al
+  jne kr_x_seen_by__probe
+  subq $8, %rsp
+  callq kr_far_x
+  addq $8, %rsp
   jmp kr_x_seen_by__probe⸩
 
 /-- `kr_x_seen_by__hit:` (12 instructions). -/

@@ -41,6 +41,8 @@ theorem r_lets {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
 theorem lets_goal {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
     (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) {nir : Nat} (hnir : nir + 512 ≤ cStackSlack)
     (hir : (instRevRangeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nir).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
+    {nrc : Nat} (hnrc : nrc + 512 ≤ cStackSlack)
+    (hrc : (instRevRangeCK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nrc).Meets 0 (Kraken.Labels.label! "inst_rev_range_c"))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
     (hret : RetGoal L W K n y R ra t) : ∀ ty v b, LetIO.LetsGoal L W K n y R ra t ty v b := by
   intro ty v b σ x φ s hpre m hm
@@ -48,8 +50,12 @@ theorem lets_goal {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
     (fun | .lets σc xc φc => r_lets L W K hk n y R ra t ty v b σc xc φc
          | .count σc xc φc cnt tc => r_count L W K hk n y R ra t ty v b σc xc φc cnt tc
          | .counted σc xc φc nm tc => r_counted L W K hk n y R ra t ty v b σc xc φc nm tc
-         | .loop σc xc φc nm p tp vs gf w16 => r_loop L W K hk n hKM hnir hir y R ra t ty v b σc xc φc nm p tp vs gf w16
-         | .leaf σc xc φc nm tp vs w16 => r_leaf L W K hk n hKM hnir hir y R ra t ty v b hret σc xc φc nm tp vs w16)
+         | .loop σc xc φc nm p tp vs gf w16 w8 => r_loop L W K hk n hnir hir hnrc hrc y R ra t ty v b σc xc φc nm p tp vs gf w16 w8
+         | .leaf σc xc φc nm tp vs w16 w8 => r_leaf L W K hk n hKM hnir hir hnrc hrc y R ra t ty v b hret σc xc φc nm tp vs w16 w8
+         | .tyPut σc xc φc nm p tp vs gf w16 w8 ty' v' b' tyo =>
+           r_tyPut L W K hk n hKM hnir hir hnrc hrc y R ra t ty v b σc xc φc nm p tp vs gf w16 w8 ty' v' b' tyo
+         | .valPut σc xc φc nm p tp vs gf w16 w8 ty' v' b' tyo vo =>
+           r_valPut L W K hk n hKM y R ra t ty v b σc xc φc nm p tp vs gf w16 w8 ty' v' b' tyo vo)
     (.lets σ x φ) rfl hpre hm
 
 end

@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F11.LeafCall
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.F11.G4Callees
@@ -24,10 +23,11 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F11.InstPisWith
 import ConLecheX86.F2.Prove.F11.InstPisWithModel
 import ConLecheX86.F2.Prove.F11.StreamRecs
-import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.F7.MipEntry
+import ConLecheX86.F2.Prove.F7.MipFast
 
 open Kraken.X64
 
@@ -89,8 +89,6 @@ ib_check_idx_sorts__done:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_check_idx_sorts := by rfl
 
 /-! ## Small facts -/
 
@@ -308,7 +306,7 @@ macro_rules
   | `(tactic| xdropI $h) => `(tactic|
       (have h0 := ConLecheX86.Prove.F7.any_frame $h
        repeat (first
-         | exact h0
+         | with_reducible exact h0
          | replace h0 := ConLecheX86.Prove.F7.any_absorb h0)))
 
 /-- `xcallKX hc with y (frame := f)`: `xcallK` for a callee in the form `Leaf.xa (rmC ..) p`; the extra goal `?hxa` is the entry condition. -/

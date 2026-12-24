@@ -11,6 +11,13 @@ kr_x_put:
     movl $1, %r9d
     cmpl $1, %esi
     je kr_x_put__guard
+    movl $6, %r9d
+    cmpl $4, %esi
+    je kr_x_put__want
+    retq
+kr_x_put__want:
+    cmpq $0, 536(%r14)
+    je kr_x_put__guard
     retq
 kr_x_put__eager:
     movl $2, %r9d
@@ -30,11 +37,8 @@ kr_x_put__guard:
     testl $1024, 0(%r15,%rdi,4)
     jne kr_x_put__fresh
 kr_x_put__find:
-    movabsq $11400714819323198485, %rax
-    imulq %rdi, %rax
-    movzbl 568(%r14), %ecx
-    shrq %cl, %rax
-    andq $-8, %rax
+    leaq (,%rdi,4), %rax
+    andq 560(%r14), %rax
     movq 880(%r14), %r8
 kr_x_put__probe:
     movq (%r8,%rax), %rcx
@@ -43,7 +47,11 @@ kr_x_put__probe:
     cmpl %edi, %ecx
     je kr_x_put__hit
     addq $8, %rax
-    andq 560(%r14), %rax
+    testb $127, %al
+    jne kr_x_put__probe
+    subq $8, %rsp
+    callq kr_far_x
+    addq $8, %rsp
     jmp kr_x_put__probe
 kr_x_put__hit:
     shrq $32, %rcx

@@ -4,7 +4,6 @@ import X86WP.Heap.FldSimp
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.GenView2
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.LitRes
 
@@ -115,9 +114,6 @@ env_lit_res__store:
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2
-
-/-- The blocks above are the text of `env_lit_res`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.env_lit_res := by rfl
 
 /-! ## What the code computes -/
 
@@ -255,28 +251,235 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts ConLeche
     | .set => fun _ => 2
     | .store => fun _ => 1
 
+/-- `c(%r14)` read as slot `i` of the H area. -/
+theorem rd_slot {P F : SepProp} {S : BitVec 64} {hs : List (BitVec 32)} (c i : Nat)
+    (h : P ⊢ ((S + 8192#64) ↦₃₂* hs) ∗ F) (hi : i < hs.length) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) :
+    X86WP.MemRd (SepProp.Satisfies P) (S + BitVec.ofNat 64 c) .W32 (hs.getD i 0#32) := by
+  have := MemRd.of_words32_in (ea := S + BitVec.ofNat 64 c) (off := 4 * i) h
+    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
+  rwa [show 4 * i / 4 = i by omega] at this
+
+/-- The access check of `rd_slot`. -/
+theorem acc_slot {S : BitVec 64} {n : Nat} (c i : Nat) (h : RdOK (S + 8192#64) (4 * n)) (hi : i < n)
+    (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) : RdOK (S + BitVec.ofNat 64 c) 4 :=
+  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+
+/-- `16(%r15,%rcx,4)` read as the name word of the handle in `rcx`. -/
+theorem rd_word {P F : SepProp} {B r : BitVec 64} {us : List (BitVec 32)} (h : P ⊢ (B ↦₃₂* us) ∗ F)
+    (hr : r.toNat + 4 < us.length) :
+    X86WP.MemRd (SepProp.Satisfies P) (B + r * 4#64 + 16#64) .W32 (us.getD (r.toNat + 4) 0#32) :=
+  MemRd.of_words32_ix (c := 16) rfl (IxForm.intro B r 4 16) rfl rfl h hr
+
+/-- The access check of `rd_word`, the handle a 32-bit value. -/
+theorem acc_word {B : BitVec 64} {v : BitVec 32} {n : Nat} (h : RdOK B (4 * n)) (hr : (BitVec.setWidth 64 v).toNat + 4 < n) :
+    RdOK (B + BitVec.setWidth 64 v * 4#64 + 16#64) 4 := by
+  have hv := v.isLt
+  rw [ConLecheX86.Prove.Env.LitRes.sw64_toNat] at hr
+  exact RdOK.within h (by
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega)
+
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts x R ra t).Region (litResC.Outcome 0 x R ra t) .entry := by
   xenter hk
-  obtain ⟨hb, ⟨hdi, hn, hl, ConLecheX86.Prove.Env.LitRes.hsl⟩, ⟨hrB, hrH, hwL⟩, hrS⟩ := hpre
+  obtain ⟨hb, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS⟩ := hpre
   obtain ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩ := hb
   rw [litResC_pre]
+  xstep 1
+  have hrd := fun (c i : Nat) (hi : i < 101) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) =>
+    rd_slot (P := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.us ∗
+      ((s.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗ ((s.regs.r14.toBitVec + 704#64) ↦₆₄ x.lr)) ∗ R)
+      (S := s.regs.r14.toBitVec) (hs := x.hs) c i (by xent) (Nat.lt_of_lt_of_le hi hl) hc hc2
+  have hac := fun (c i : Nat) (hi : i < 101) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) =>
+    acc_slot c i hrH (Nat.lt_of_lt_of_le hi hl) hc hc2
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8204 3 (by decide) rfl (by decide))
+    (hac 8204 3 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 3) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n3 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8208 4 (by decide) rfl (by decide))
+    (hac 8208 4 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 4) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n4 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8212 5 (by decide) rfl (by decide))
+    (hac 8212 5 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 5) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n5 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8568 94 (by decide) rfl (by decide))
+    (hac 8568 94 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 94) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n94 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8572 95 (by decide) rfl (by decide))
+    (hac 8572 95 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 95) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n95 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8576 96 (by decide) rfl (by decide))
+    (hac 8576 96 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 96) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n96 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8580 97 (by decide) rfl (by decide))
+    (hac 8580 97 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 97) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n97 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8584 98 (by decide) rfl (by decide))
+    (hac 8584 98 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 98) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n98 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8588 99 (by decide) rfl (by decide))
+    (hac 8588 99 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 99) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n99 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8264 18 (by decide) rfl (by decide))
+    (hac 8264 18 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 18) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n18 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8268 19 (by decide) rfl (by decide))
+    (hac 8268 19 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 19) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n19 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8272 20 (by decide) rfl (by decide))
+    (hac 8272 20 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 20) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n20 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8256 16 (by decide) rfl (by decide))
+    (hac 8256 16 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 16) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n16 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8592 100 (by decide) rfl (by decide))
+    (hac 8592 100 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 100) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n100 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
+  refine wpS_cmp RdM.reg32 (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8280 22 (by decide) rfl (by decide))
+    (hac 8280 22 (by decide) rfl (by decide)))) ?_
+  xstep 1
+  · rename_i h0
+    xcut .set
+    · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS,
+        ConLecheX86.Prove.Env.LitRes.isLit_of_sw (i := 22) hdi hn h0 (by decide)⟩
+    · exact hm
+  rename_i h0
+  have n22 := ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn h0
+  clear h0
   xrun hk
-  all_goals first
-    | (xcut .set
-       · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, ConLecheX86.Prove.Env.LitRes.hsl⟩, ⟨hrB, hrH, hwL⟩, hrS,
-           ConLecheX86.Prove.Env.LitRes.isLit_of_sw hdi hn (by assumption) (by decide)⟩
-       · exact hm)
-    | skip
   xend
   have hnl : ConLecheX86.Prove.Env.LitRes.isLit x.hs x.n = false :=
     ConLecheX86.Prove.Env.LitRes.isLit_false (by
       intro i hi
       simp only [ConLecheX86.Prove.Env.LitRes.litSlots, List.mem_cons, List.not_mem_nil, or_false] at hi
-      rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        exact ConLecheX86.Prove.Env.LitRes.hsl_ne_of_sw hdi hn (by assumption))
+      rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact n3
+      · exact n4
+      · exact n5
+      · exact n94
+      · exact n95
+      · exact n96
+      · exact n97
+      · exact n98
+      · exact n99
+      · exact n18
+      · exact n19
+      · exact n20
+      · exact n16
+      · exact n100
+      · exact n22)
   refine ConLecheX86.Prove.Env.LitRes.leaf_ret (c := litResC) (litResC_post _ _ _) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
     ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept hkeep ?_
   simp only [litWord, hnl, Bool.false_eq_true, ↓reduceIte, memRegion_zero, SepProp.emp_sepConj]
@@ -290,180 +493,223 @@ theorem r_set {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
   xenter hk
   obtain ⟨hb, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit⟩ := hpre
   obtain ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩ := hb
-  have j3 := jfact hS (i := 3) (by decide)
-  have j4 := jfact hS (i := 4) (by decide)
-  have j5 := jfact hS (i := 5) (by decide)
-  have j94 := jfact hS (i := 94) (by decide)
-  have j95 := jfact hS (i := 95) (by decide)
-  have j96 := jfact hS (i := 96) (by decide)
-  have j97 := jfact hS (i := 97) (by decide)
-  have j98 := jfact hS (i := 98) (by decide)
-  have j99 := jfact hS (i := 99) (by decide)
-  have j18 := jfact hS (i := 18) (by decide)
-  have j19 := jfact hS (i := 19) (by decide)
-  have j20 := jfact hS (i := 20) (by decide)
-  have j16 := jfact hS (i := 16) (by decide)
-  have j100 := jfact hS (i := 100) (by decide)
-  have j22 := jfact hS (i := 22) (by decide)
   rw [litResC_pre]
+  xstep 2
+  have hrd := fun (c i : Nat) (hi : i < 101) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) =>
+    rd_slot (P := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.us ∗
+      ((s.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗ ((s.regs.r14.toBitVec + 704#64) ↦₆₄ x.lr)) ∗ R)
+      (S := s.regs.r14.toBitVec) (hs := x.hs) c i (by xent) (Nat.lt_of_lt_of_le hi hl) hc hc2
+  have hac := fun (c i : Nat) (hi : i < 101) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) =>
+    acc_slot c i hrH (Nat.lt_of_lt_of_le hi hl) hc hc2
+  have hrw := fun (i : Nat) (hi : i ∈ ConLecheX86.Prove.Env.LitRes.litSlots) =>
+    rd_word (P := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.us ∗
+      ((s.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗ ((s.regs.r14.toBitVec + 704#64) ↦₆₄ x.lr)) ∗ R)
+      (B := s.regs.r15.toBitVec) (us := x.us) (by xent) (jfact hS hi)
+  have haw := fun (i : Nat) (hi : i ∈ ConLecheX86.Prove.Env.LitRes.litSlots) => acc_word hrB (jfact hS hi)
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8204 3 (by decide) rfl (by decide))
+    (hac 8204 3 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 3 (by decide)) (haw 3 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_0 (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d3 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8208 4 (by decide) rfl (by decide))
+    (hac 8208 4 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 4 (by decide)) (haw 4 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_0 (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d4 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8212 5 (by decide) rfl (by decide))
+    (hac 8212 5 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 5 (by decide)) (haw 5 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_0 (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d5 := dcl_true_of h0
+  clear h0
+  have hN := natB_of d3 d4 d5
+  xstep 1
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8568 94 (by decide) rfl (by decide))
+    (hac 8568 94 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 94 (by decide)) (haw 94 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_1 hN (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d94 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8572 95 (by decide) rfl (by decide))
+    (hac 8572 95 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 95 (by decide)) (haw 95 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_1 hN (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d95 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8576 96 (by decide) rfl (by decide))
+    (hac 8576 96 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 96 (by decide)) (haw 96 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_1 hN (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d96 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8580 97 (by decide) rfl (by decide))
+    (hac 8580 97 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 97 (by decide)) (haw 97 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_1 hN (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d97 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8584 98 (by decide) rfl (by decide))
+    (hac 8584 98 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 98 (by decide)) (haw 98 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_1 hN (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d98 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8588 99 (by decide) rfl (by decide))
+    (hac 8588 99 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 99 (by decide)) (haw 99 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_1 hN (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d99 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8264 18 (by decide) rfl (by decide))
+    (hac 8264 18 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 18 (by decide)) (haw 18 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_1 hN (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d18 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8268 19 (by decide) rfl (by decide))
+    (hac 8268 19 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 19 (by decide)) (haw 19 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_1 hN (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d19 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8272 20 (by decide) rfl (by decide))
+    (hac 8272 20 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 20 (by decide)) (haw 20 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_1 hN (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d20 := dcl_true_of h0
+  clear h0
+  have hB := byteB_of hN d94 d95 d96 d97 d98 d99 d18 d19 d20
+  xstep 1
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8256 16 (by decide) rfl (by decide))
+    (hac 8256 16 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 16 (by decide)) (haw 16 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_5 hN hB (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d16 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8592 100 (by decide) rfl (by decide))
+    (hac 8592 100 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 100 (by decide)) (haw 100 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_5 hN hB (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d100 := dcl_true_of h0
+  clear h0
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (hrd 8280 22 (by decide) rfl (by decide))
+    (hac 8280 22 (by decide) rfl (by decide)))) WrM.reg32 ?_
+  xnorm
+  refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (hrw 22 (by decide)) (haw 22 (by decide))) OpRdM.imm ?_
+  xstep 1
+  · rename_i h0
+    xcut .store
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+      rw [litByte_5 hN hB (dcl_false_of h0) (by decide)]
+    · exact hm
+  rename_i h0
+  have d22 := dcl_true_of h0
+  clear h0
   xrun hk
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      rw [litByte_0 (dcl_false_of (us := x.us) (hs := x.hs) (i := 3) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      rw [litByte_0 (dcl_false_of (us := x.us) (hs := x.hs) (i := 4) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      rw [litByte_0 (dcl_false_of (us := x.us) (hs := x.hs) (i := 5) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      rw [litByte_1 hN (dcl_false_of (us := x.us) (hs := x.hs) (i := 94) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      rw [litByte_1 hN (dcl_false_of (us := x.us) (hs := x.hs) (i := 95) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      rw [litByte_1 hN (dcl_false_of (us := x.us) (hs := x.hs) (i := 96) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      rw [litByte_1 hN (dcl_false_of (us := x.us) (hs := x.hs) (i := 97) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      rw [litByte_1 hN (dcl_false_of (us := x.us) (hs := x.hs) (i := 98) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      rw [litByte_1 hN (dcl_false_of (us := x.us) (hs := x.hs) (i := 99) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      rw [litByte_1 hN (dcl_false_of (us := x.us) (hs := x.hs) (i := 18) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      rw [litByte_1 hN (dcl_false_of (us := x.us) (hs := x.hs) (i := 19) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      rw [litByte_1 hN (dcl_false_of (us := x.us) (hs := x.hs) (i := 20) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      have hB : byteB x.us x.hs = true := byteB_of hN (dcl_true_of (us := x.us) (hs := x.hs) (i := 94) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 95) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 96) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 97) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 98) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 99) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 18) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 19) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 20) (by assumption))
-      rw [litByte_5 hN hB (dcl_false_of (us := x.us) (hs := x.hs) (i := 16) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      have hB : byteB x.us x.hs = true := byteB_of hN (dcl_true_of (us := x.us) (hs := x.hs) (i := 94) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 95) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 96) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 97) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 98) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 99) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 18) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 19) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 20) (by assumption))
-      rw [litByte_5 hN hB (dcl_false_of (us := x.us) (hs := x.hs) (i := 100) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      have hB : byteB x.us x.hs = true := byteB_of hN (dcl_true_of (us := x.us) (hs := x.hs) (i := 94) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 95) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 96) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 97) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 98) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 99) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 18) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 19) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 20) (by assumption))
-      rw [litByte_5 hN hB (dcl_false_of (us := x.us) (hs := x.hs) (i := 22) (by assumption)) (by decide)]
-    · exact hm
-  · xcut .store
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit,
-        ?_⟩
-      have hN : natB x.us x.hs = true := natB_of (dcl_true_of (us := x.us) (hs := x.hs) (i := 3) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 4) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 5) (by assumption))
-      have hB : byteB x.us x.hs = true := byteB_of hN (dcl_true_of (us := x.us) (hs := x.hs) (i := 94) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 95) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 96) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 97) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 98) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 99) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 18) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 19) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 20) (by assumption))
-      rw [litByte_7 hN hB (dcl_true_of (us := x.us) (hs := x.hs) (i := 16) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 100) (by assumption))
-        (dcl_true_of (us := x.us) (hs := x.hs) (i := 22) (by assumption))]
-    · exact hm
+  xcut .store
+  · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hkeep⟩, ⟨hdi, hn, hl, hS⟩, ⟨hrB, hrH, hwL⟩, hrS, hlit, ?_⟩
+    rw [litByte_7 hN hB d16 d100 d22]
+  · exact hm
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
@@ -494,13 +740,5 @@ theorem env_lit_res_meets_code {k : Nat} (hk : XInfixAt code k) :
     .entry rfl ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩,
       hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-/-- **`env_lit_res`, the pinned text**, placed anywhere in any host program, meets `litResC`: for every name handle
-`n < 2^32`, every arena and H area whose fifteen literal slots name handles inside the arena, every caller's frame and
-return address, the call returns with the System V registers and `rax rsi rdi r8 .. r11` kept, the arena and the H area
-unchanged, and the word at `S + 704` equal to `litWord`. -/
-theorem env_lit_res_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.env_lit_res k) :
-    litResC.Meets 0 (Kraken.Labels.label! "env_lit_res") :=
-  env_lit_res_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Env.LitRes

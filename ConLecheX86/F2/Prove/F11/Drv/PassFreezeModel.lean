@@ -149,6 +149,10 @@ theorem minor_ihs {nP : Nat} {motPos : List Nat} {d : Nat} {dom : Handle} {s s' 
                     split at hy
                     · exact (none_ok hy).elim
                     · rename_i f
+                      by_cases hlow : f < 2 ^ 29
+                      rotate_left
+                      · rw [if_neg hlow] at hy; exact (fail_ok hy).elim
+                      rw [if_pos hlow] at hy
                       obtain ⟨h1, -⟩ := pure_ok hy
                       by_cases hdf : d ≤ f
                       · simp only [hdf, ↓reduceIte, Option.some.injEq] at h1

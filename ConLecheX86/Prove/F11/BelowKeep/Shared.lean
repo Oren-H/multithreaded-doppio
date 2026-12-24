@@ -46,12 +46,6 @@ theorem dkx_of_stateSame {α : Type} {m : AM RState α}
   obtain rfl := h σ σ' v hr
   exact ExtTop.refl _
 
-/-- `ExtKeep.Levels.DKX` at the tier's own store read is this file's `DKX`. -/
-theorem dkx_of_dkxL {α : Type} {m : AM RState α}
-    (h : @Levels.DKX RState α (@IndCtx.store RState T.I) m) : DKX m := fun σ v σ' hr => by
-  have := h σ v σ' hr
-  rwa [T.store_eq, T.store_eq] at this
-
 theorem dkx_unwrapOr {α : Type} (o : Option α) (e : CheckError) :
     DKX (unwrapOr (σ := RState) o e) := by
   unfold unwrapOr
@@ -316,7 +310,8 @@ scoped macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_nestOcc)
 theorem dkx_leqLH (u v : Handle) : DKX (leqLH u v) := by
   unfold leqLH
   exact DKX.bind (Levels.simplifyLH_dkX u) fun u' =>
-    DKX.bind (Levels.simplifyLH_dkX v) fun v' => Levels.leqSplit_dkX _ _ _
+    DKX.bind (Levels.simplifyLH_dkX v) fun v' =>
+      DKX.bind (fun _ _ _ h => by cases h; rfl) fun _ => DKX.ite (DKX.pure _) (Levels.leqSplit_dkX _ _ _)
 
 theorem dkx_lvlEqQ (u v : Handle) : DKX (@Ind.lvlEq? RState T.I u v) := by
   unfold Ind.lvlEq?

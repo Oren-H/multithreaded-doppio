@@ -1,10 +1,9 @@
-import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Walk.GoMeets
-import ConLecheX86.F2.Prove.Walk.Inst1Text
 import ConLecheX86.F2.Compose.Bridge.Inst1Knot
 import ConLecheX86.F2.Compose.Bridge.KeptTblB
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.Hand.Memo.Inst1Meets
 
 open Kraken.X64
 
@@ -71,7 +70,7 @@ theorem fixIM_of (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.
     (hD : ∀ (fe : EnvV) (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (σ : RState),
       ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
       ConLecheX86.Prove.Store.DeclWordOK2 σ.store x.img.us)
-    (st0 : Store) (vi0 : StoreTImg) (g0 : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) (hdm : 48 + dm ≤ ConLecheX86.Prove.F7.cStackSlack)
+    (st0 : Store) (vi0 : StoreTImg) (g0 : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) (hdm : 720 + dm ≤ ConLecheX86.Prove.F7.cStackSlack)
     (hnd : 32 ≤ nd)
     (h : (withArea (ConLecheX86.F2.Prove.Walk.Inst1N.inst1NC (ConLecheX86.F2.Prove.Kept.MemoTable.imT
       (ConLecheX86.F2.Compose.Bridge.freshT (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg vi0)) st0) g0)
@@ -120,14 +119,14 @@ theorem fixIM_of (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.
     · rw [hdi]; exact hE
     · rw [hsi]; exact (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hso (by rw [hEv]; rfl)).2.2
     · rw [hsi, hEv]; rfl
-    · show 48 + dm ≤ y.lim.toNat
+    · show 720 + dm ≤ y.lim.toNat
       omega
     · omega
     · omega
     · show t.noMem.regs.r14.toBitVec.toNat + 468 < 2 ^ 64
       rw [h14]; exact hS
     · intro _
-      show t.noMem.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd + y.lim.toNat
+      show t.noMem.regs.rsp.toBitVec.toNat + 720 + dm ≤ dd + y.lim.toNat
       omega
     · show y.lo.toNat + dd ≤ t.noMem.regs.rsp.toBitVec.toNat
       omega
@@ -171,7 +170,7 @@ theorem fixIM_of (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.
       ⟨rfl, ConLecheX86.Compose.Bridge.L38.live_of_dec hdec'⟩,
       ⟨hso', hvok', L.env_step henv hso hext hstep, L.h_step hh hext,
         ⟨{ hk1a with walkLen := hlen', stamps := hsl' }, { hk1b with mem := ConLecheX86.F2.Compose.Bridge.KeptTblB.more_after hk1b.mem htok' hts' hg0 }⟩⟩,
-      ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hgeo', rfl, rfl,
+      ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hgeo', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hlen'.trans hk.walkLen.symm, rfl, rfl, rfl,
           rfl, rfl, rfl, rfl, ConLecheX86.F2.Compose.Bridge.KeptTblB.same_after hts' hg0⟩⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
@@ -197,7 +196,7 @@ theorem inst1I_of_nativeM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Con
     (hD : ∀ (fe : EnvV) (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (σ : RState),
       ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
       ConLecheX86.Prove.Store.DeclWordOK2 σ.store x.img.us) {dm nd : Nat} {entry : Int64}
-    (hnd : 32 ≤ nd) (hdm : 48 + dm ≤ ConLecheX86.Prove.F7.cStackSlack)
+    (hnd : 32 ≤ nd) (hdm : 720 + dm ≤ ConLecheX86.Prove.F7.cStackSlack)
     (hn : ∀ st0 vi0 g dd, (ConLecheX86.F2.Prove.Walk.Inst1N.inst1NC (ConLecheX86.F2.Prove.Kept.MemoTable.imT
       (ConLecheX86.F2.Compose.Bridge.freshT (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg vi0)) st0) g)
       dm dd).Meets dd entry) :
@@ -214,7 +213,7 @@ theorem inst1C_of_nativeM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Con
     (hD : ∀ (fe : EnvV) (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (σ : RState),
       ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
       ConLecheX86.Prove.Store.DeclWordOK2 σ.store x.img.us) {nd dm : Nat}
-    (hnd : 32 ≤ nd) (hdm : 48 + dm ≤ ConLecheX86.Prove.F7.cStackSlack)
+    (hnd : 32 ≤ nd) (hdm : 720 + dm ≤ ConLecheX86.Prove.F7.cStackSlack)
     (hn : ∀ st0 vi0 g dd, (ConLecheX86.F2.Prove.Walk.Inst1N.inst1NC (ConLecheX86.F2.Prove.Kept.MemoTable.imT
       (ConLecheX86.F2.Compose.Bridge.freshT (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg vi0)) st0) g)
       dm dd).Meets dd (Kraken.Labels.label! "inst1_m")) :
@@ -224,21 +223,5 @@ theorem inst1C_of_nativeM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Con
   subst hTV
   exact inst1I_of_nativeM M L I (ConLecheX86.F2.Prove.F11.TierI.store_eq ⟨_, K, I, hI, hc⟩)
     (ConLecheX86.F2.Prove.F11.TierI.setStore_eq ⟨_, K, I, hI, hc⟩) hD hnd hdm hn
-
-theorem inst1C_of_calleesM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
-    (T : ConLecheX86.F2.Prove.F11.TierI) (hTV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
-    (hD : ∀ (fe : EnvV) (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (σ : RState),
-      ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
-      ConLecheX86.Prove.Store.DeclWordOK2 σ.store x.img.us) {nd dm : Nat}
-    (hnd : 32 ≤ nd) (hdm : 48 + dm ≤ ConLecheX86.Prove.F7.cStackSlack)
-    (hcal : ∀ st0 i0, ConLecheX86.F2.Prove.Walk.CalleesM
-      (ConLecheX86.F2.Compose.Bridge.freshT (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) st0)
-      dm)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k) :
-    (withSFit (ConLecheX86.F2.Prove.F11.Dread.inst1C T nd)).Meets 0 (Kraken.Labels.label! "inst1_m") :=
-  inst1C_of_nativeM M L T hTV hD hnd hdm fun st0 vi0 g dd =>
-    let ⟨_, _, hkm, hkp⟩ := ConLecheX86.F2.Prove.Walk.go_infix hk
-    inst1NC_meets_of_inst1C (ConLecheX86.F2.Prove.Walk.Inst1M.inst1M_meets_text hk (hcal st0 vi0)
-      (ConLecheX86.F2.Prove.Walk.go_meets (hcal st0 vi0) hkm hkp) g dd)
 
 end ConLecheX86.F2.Compose.Bridge.L38

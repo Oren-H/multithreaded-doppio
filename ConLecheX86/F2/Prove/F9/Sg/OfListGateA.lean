@@ -9,7 +9,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLeche
 open_if_ns ConLecheX86.F2.Prove.F9.Arms
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
 open ConLecheX86.Prove.F9.Decl (giveUpAt_of)
-open ConLecheX86.Prove.F1.Decl (DeclAcc DeclCells DeclImg)
+open ConLecheX86.Prove.F1.Decl (DeclRd DeclCells DeclImg)
 open ConLecheX86.Model.StrGate
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin (CoreLaws)
 

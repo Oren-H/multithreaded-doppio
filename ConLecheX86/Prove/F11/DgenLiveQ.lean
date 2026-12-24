@@ -49,11 +49,6 @@ theorem genLive_of_q {st : Store} {p : BlockShape} {params : List Handle} {tbl :
   subst e1 e2 e3 e4 e5 e6
   exact (genLive_iff st y).2 ⟨hq, hpl⟩
 
-/-- The converse: a `GenLive` record gives `GenLiveQ` at its fields. -/
-theorem genLiveQ_of_genLive {st : Store} {y : GenA} (h : GenLive st y) :
-    GenLiveQ st y.p y.params y.tbl y.rd y.ms :=
-  ((genLive_iff st y).1 h).1
-
 section Ext
 
 variable {st st' : Store}

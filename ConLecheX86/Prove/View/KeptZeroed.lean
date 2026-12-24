@@ -11,7 +11,8 @@ namespace ConLecheX86.Prove.View
 theorem XOK.zeroed {t0 t : XImg} (h0 : XOK t0) (hmb : t.mbase = t0.mbase) (hlg : t.lg = t0.lg)
     (hlim : t.limit = t0.limit) (hcount : t.count = 0) (hsl : t.slots.length = t0.slots.length)
     (hz : ∀ i, t.slots.getD i 0#64 = 0#64) (hrb : t.rbase = t0.rbase) (htop : t.top = 1)
-    (hrl : t.recs.length = t0.recs.length) (hrlim : t.rlim = t0.rlim) : XOK t where
+    (hrl : t.recs.length = t0.recs.length) (hrlim : t.rlim = t0.rlim) (hsh : t.ord = t0.ord := by rfl) :
+    XOK t where
   lg_pos := hlg ▸ h0.lg_pos
   lg_le := hlg ▸ h0.lg_le
   len := by rw [hsl, h0.len]; show 2 ^ t0.lg = 2 ^ t.lg; rw [hlg]
@@ -25,5 +26,7 @@ theorem XOK.zeroed {t0 t : XImg} (h0 : XOK t0) (hmb : t.mbase = t0.mbase) (hlg :
   rlen := by rw [hrl, hrlim]; exact h0.rlen
   mwrap := by rw [hmb, hsl]; exact h0.mwrap
   rwrap := by rw [hrb, hrl]; exact h0.rwrap
+  ord := hsh.trans h0.ord
+  key i _ hne := absurd (show t.slot i = 0#64 from hz i) hne
 
 end ConLecheX86.Prove.View

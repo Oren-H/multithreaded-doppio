@@ -42,9 +42,9 @@ theorem inv_succ {x : Args T} {k : Nat} {c : LoopG T} (hinv : Inv x k c) (hkN : 
     ∃ g', Inv x (k + 1) ⟨img', vi', hs', r', g'⟩ := by
   obtain ⟨g', hg, hrun⟩ := ghost_step hinv hkN
   have hk' : k < x.mws.length := by rw [mws_len]; exact hkN
-  obtain ⟨_, hG, hR, hF⟩ := stepHMk_specF2 hinv.img.wf hinv.rel hinv.frel hstep hg
+  obtain ⟨_, hG, hR, hF⟩ := stepHMk_specF2 hinv.ctx hinv.img.wf hinv.rel hinv.frel hstep hg
   refine ⟨g', ⟨hkN, ?_, hrun, hinv.gall, himg, hvok, hinv.grow.trans hgeom, hR, hF, hhrel, hw2, he2, hc3, ?_, hfl,
-    hinv.wsl, hinv.bsl, hpads⟩⟩
+    hinv.wsl, hinv.bsl, hpads, hG.ext.ctx.trans hinv.ctx, hgeom.keep.1.trans hinv.flo⟩⟩
   · rw [runSteps_take_succF2 hk', hinv.run]
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk'] at hstep
     exact hstep

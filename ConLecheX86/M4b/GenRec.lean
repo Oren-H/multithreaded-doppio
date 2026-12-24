@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.M4b.RecCheck
 public import ConLecheX86.M4b.ClassRead
 public import ConLecheX86.M4b.BlockRec
@@ -66,7 +65,7 @@ def ClassGen.binder (_g : ClassGen) (x : Handle) : AM σ Handle := fvarTypeD x
 
 def ClassGen.slotVar (g : ClassGen) (s : Nat) : AM σ Handle := do
   let z ← internE (.sort (← zeroLevel))
-  internE (.fvar (g.nP + s) z)
+  internFVarE (g.nP + s) z
 
 def ClassGen.motVar (g : ClassGen) (c : Nat) : AM σ Handle :=
   g.slotVar ((ClassRead.motiveSlot g.slots c).getD 0)
@@ -175,7 +174,7 @@ def classGenRecTy (g : ClassGen) (c : Nat) : AM σ (Option Handle) := do
   match ← g.major c rP with
   | none => pure none
   | some (ifs, maj) => do
-    let t ← internE (.fvar (rP + ifs.length) maj)
+    let t ← internFVarE (rP + ifs.length) maj
     let ibs ← ifs.mapM g.binder
     let bs := g.pre ++ ibs ++ [maj]
     let mv ← g.motVar c

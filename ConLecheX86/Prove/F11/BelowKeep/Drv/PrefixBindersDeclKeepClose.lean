@@ -93,13 +93,6 @@ theorem dkx_prefixBinders_ipw
     (g : ClassGen) : DKX (@ClassGen.prefixBinders RState T.I g) :=
   dkx_prefixBinders T h_ipw (dkA_openPis T) (dkA_getAppArgs T) g
 
-/-- The same in the `ExtTop` form a caller reads. -/
-theorem prefix_binders_decl_ipw
-    (h_ipw : ∀ (ds : List Handle) (ty : Handle), DKX (@instPisWith RState T.I ds ty))
-    {g : ClassGen} {σ σ' : RState} {v : Option (List Handle)}
-    (h : @ClassGen.prefixBinders RState T.I g σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkx_prefixBinders_ipw T h_ipw g σ v σ' h
-
 /-- **`minorTy` with one premise**, the piece other rows reach on their own. -/
 theorem dkx_minorTy_ipw
     (h_ipw : ∀ (ds : List Handle) (ty : Handle), DKX (@instPisWith RState T.I ds ty))
@@ -129,11 +122,6 @@ theorem dkA_instPisWith (args : List Handle) (e : Handle) : DKX (@instPisWith RS
 
 theorem dkx_prefixBinders_closed (g : ClassGen) : DKX (@ClassGen.prefixBinders RState T.I g) :=
   dkx_prefixBinders_ipw T (dkA_instPisWith T) g
-
-/-- The same in the `ExtTop` form a caller reads. -/
-theorem prefix_binders_decl_closed {g : ClassGen} {σ σ' : RState} {v : Option (List Handle)}
-    (h : @ClassGen.prefixBinders RState T.I g σ = .ok (v, σ')) : ExtTop σ.store σ'.store :=
-  dkx_prefixBinders_closed T g σ v σ' h
 
 /-- `minorTy`, `major` and `motiveTy` premise-free too, for the rows that reach them on their own. -/
 theorem dkx_minorTy_closed (g : ClassGen) (c : Nat) (x : ClassCtor) (d : Nat) :

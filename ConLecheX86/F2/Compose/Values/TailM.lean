@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.Drv.ConsRecsBare
@@ -38,6 +38,7 @@ import ConLecheX86.F2.Compose.Placed3.Part3
 import ConLecheX86.F2.Prove.F11.Drv.TailMeets32
 import ConLecheX86.F2.Prove.F11.Drv.BlockFlagsCheck
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+import ConLecheX86.F2.Prove.F11.Drv.BlockFlagsCheckText
 
 open Kraken.X64
 
@@ -100,7 +101,7 @@ abbrev DrvG32F2 : Prop :=
 
 /-- **The tail field `ib_check_block_tail` at the map `M`, relative to the driver**, from `h_drv`, with the callee
 contracts that read the view taken at the map's tier. -/
-theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (h_drv : DrvG32F2)
     (bf_meets : ConLecheX86.F2.Compose.Closed.Part293g.BfMeetsF2)
@@ -126,7 +127,7 @@ theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.T
       (Kraken.Labels.label! "ib_cons_recs_bare"))
     (h_pop : ∀ nO : Nat, (ConLecheX86.F2.Prove.F11.G2.ovlPopToICN (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nO).Meets 0
       (Kraken.Labels.label! "ovl_pop_to"))
-    (h_tab : ∀ nT : Nat, 32 ≤ nT →
+    (h_tab : ∀ nT : Nat, 96 ≤ nT →
       (ConLecheX86.F2.Prove.F11.Tbl.checkTablesC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nT).Meets 0
         (Kraken.Labels.label! "ib_check_tables"))
     (h_recs : ∃ FR32 : Store → RO → Dgen.RO32 → BitVec 64 → TargetMajor → Nat → Prop,
@@ -134,7 +135,7 @@ theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.T
         ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V fe x σ →
         Dgen.TmLiveG σ.store M' →
         (∃ tm, InRO R m tm ∧ TmOK M' tm ∧ Dgen.U32In R32 (tmDs tm) M'.ds) → FR32 σ.store R R32 m M' rP) ∧
-      ∀ nS : Nat, 256 ≤ nS →
+      ∀ nS : Nat, 288 ≤ nS →
         (ConLecheX86.F2.Prove.F11.recsCheckIC32 (ConLecheX86.F2.Compose.TierM.tierOfMR M V) FR32 nS).Meets 0
           (Kraken.Labels.label! "ib_stream_recs_check")) :
     ∀ (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
@@ -158,7 +159,7 @@ theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.T
       Dgen.TmLiveG σ.store M →
       (∃ tm, InRO R m tm ∧ TmOK M tm ∧ Dgen.U32In R32 (tmDs tm) M.ds) → FR σ.store R m M rP) →
       (ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nB ∧ 128 ≤ nI ∧ 192 ≤ nS ∧
-        ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG ∧ 32 ≤ nT) →
+        ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG ∧ 96 ≤ nT) →
       (32 ≤ nd ∧ 96 ≤ nd ∧ 64 + (96 + nB) ≤ nd ∧ 48 + nI ≤ nd ∧ 48 + nC ≤ nd ∧ nG + 128 ≤ nd ∧
       64 + Vs.need ≤ nd ∧ 48 + nR ≤ nd ∧ nS ≤ nd ∧ nO ≤ nd ∧ 64 + nT ≤ nd) →
       ∀ (FAp : FlagsView),
@@ -168,7 +169,7 @@ theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.T
     hnd FAp
   subst hW; subst hK; subst hIt
   obtain ⟨FR32, hFR, hrecs⟩ := h_recs
-  have hcc : 96 ≤ ConLecheX86.F2.Prove.F9.Arms.ccvNeed := by decide
+  have hcc : 128 ≤ ConLecheX86.F2.Prove.F9.Arms.ccvNeed := by decide
   obtain ⟨_, h_bf⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_block_flags_check
   obtain ⟨_, h_rk⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_rec_k_expected
   obtain ⟨_, h_ro⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_rule_out_all
@@ -178,7 +179,7 @@ theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.T
     (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K
     (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I hI hN hk
     BK ConLecheX86.Prove.F11.Iota.FlagsAt.Forms.faView ConLecheX86.Prove.F11.shapeV FR32 OV
-    nd nB nI nC nG nR 256 nO nT
+    nd nB nI nC nG nR 288 nO nT
     (fun _ _ _ _ h => ConLecheX86.Prove.F11.Drv.TailFA.faView_of_shapeRd h)
     ConLecheX86.Compose.Supply.TailSupply.hV_shapeV hBK hOV hFR
     (by
@@ -188,7 +189,7 @@ theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.T
       · have := hnd.2.2.1; have := hfl.1; omega)
     h_isRec
     (ConLecheX86.F2.Compose.Closed.Part293g.ib_block_flags_check_closed bf_meets
-      (code := ConLecheX86.Text.Version14.code) (ro := ro)
+      (code := ConLecheX86.Text.Version26.code) (ro := ro)
       ConLecheX86.F2.Compose.Placed3.inf3_ib_member_flags_check ConLecheX86.F2.Compose.Placed3.inf3_env_find_table
       ConLecheX86.F2.Compose.Placed3.inf3_lvl_zeroness h_bf)
     (h_bound nB hfl.1) (h_idx nI hfl.2.1) (h_cons nC)
@@ -196,7 +197,7 @@ theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.T
     (ConLecheX86.F2.Compose.Closed.StreamC3.ib_stream_k_check_closed_c3_shapeV (ro := ro)) (h_crb nR)
     (ConLecheX86.F2.Prove.F11.Carried12.ib_rule_out_all_meets_f2 OV h_ro
       (ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h_al))
-    (hrecs 256 (Nat.le_refl _)) (h_pop nO) (h_tab nT hfl.2.2.2.2) FAp
+    (hrecs 288 (Nat.le_refl _)) (h_pop nO) (h_tab nT hfl.2.2.2.2) FAp
 
 theorem drvG32F2 : DrvG32F2 := by
   intro _ W K I hI hN k hk BK FA V FR32 OV nd nB nI nC nG nR nS nO nT hFA hV hBK hOV hFR hnd h_isRec h_flags
@@ -209,7 +210,7 @@ theorem bfMeetsF2 : ConLecheX86.F2.Compose.Closed.Part293g.BfMeetsF2 := by
   intro σ _ _ k hk hz hm he
   exact ConLecheX86.F2.Prove.F11.Drv.BlockFlagsCheck.ib_block_flags_check_meets hk hz hm he
 
-theorem ib_check_block_tail_atM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
+theorem ib_check_block_tail_atM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (h_isRec : (ConLecheX86.F2.Prove.F11.G2.isRecKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0
       (Kraken.Labels.label! "ib_is_rec"))
@@ -233,7 +234,7 @@ theorem ib_check_block_tail_atM [XHost] {ro : Program} [HostOf ConLecheX86.Text.
       (Kraken.Labels.label! "ib_cons_recs_bare"))
     (h_pop : ∀ nO : Nat, (ConLecheX86.F2.Prove.F11.G2.ovlPopToICN (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nO).Meets 0
       (Kraken.Labels.label! "ovl_pop_to"))
-    (h_tab : ∀ nT : Nat, 32 ≤ nT →
+    (h_tab : ∀ nT : Nat, 96 ≤ nT →
       (ConLecheX86.F2.Prove.F11.Tbl.checkTablesC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nT).Meets 0
         (Kraken.Labels.label! "ib_check_tables"))
     (h_recs : ∃ FR32 : Store → RO → Dgen.RO32 → BitVec 64 → TargetMajor → Nat → Prop,
@@ -241,7 +242,7 @@ theorem ib_check_block_tail_atM [XHost] {ro : Program} [HostOf ConLecheX86.Text.
         ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V fe x σ →
         Dgen.TmLiveG σ.store M' →
         (∃ tm, InRO R m tm ∧ TmOK M' tm ∧ Dgen.U32In R32 (tmDs tm) M'.ds) → FR32 σ.store R R32 m M' rP) ∧
-      ∀ nS : Nat, 256 ≤ nS →
+      ∀ nS : Nat, 288 ≤ nS →
         (ConLecheX86.F2.Prove.F11.recsCheckIC32 (ConLecheX86.F2.Compose.TierM.tierOfMR M V) FR32 nS).Meets 0
           (Kraken.Labels.label! "ib_stream_recs_check")) :
     ∀ (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
@@ -265,7 +266,7 @@ theorem ib_check_block_tail_atM [XHost] {ro : Program} [HostOf ConLecheX86.Text.
       Dgen.TmLiveG σ.store M →
       (∃ tm, InRO R m tm ∧ TmOK M tm ∧ Dgen.U32In R32 (tmDs tm) M.ds) → FR σ.store R m M rP) →
       (ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nB ∧ 128 ≤ nI ∧ 192 ≤ nS ∧
-        ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG ∧ 32 ≤ nT) →
+        ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG ∧ 96 ≤ nT) →
       (32 ≤ nd ∧ 96 ≤ nd ∧ 64 + (96 + nB) ≤ nd ∧ 48 + nI ≤ nd ∧ 48 + nC ≤ nd ∧ nG + 128 ≤ nd ∧
       64 + Vs.need ≤ nd ∧ 48 + nR ≤ nd ∧ nS ≤ nd ∧ nO ≤ nd ∧ 64 + nT ≤ nd) →
       ∀ (FAp : FlagsView),

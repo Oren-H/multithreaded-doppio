@@ -1,53 +1,64 @@
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgCutsC16B
-import ConLecheX86.F2.Prove.F1.PaApp
-import ConLecheX86.F2.Prove.F1.PaPi
-import ConLecheX86.F2.Prove.F1.PaLam
-import ConLecheX86.F2.Prove.F1.PaConst
-import ConLecheX86.F2.Prove.F1.PaNStr
-import ConLecheX86.F2.Prove.F1.PaNNum
-import ConLecheX86.F2.Prove.F1.PaLSucc
-import ConLecheX86.F2.Prove.F1.PaLMax
-import ConLecheX86.F2.Prove.F1.PaLIMax
-import ConLecheX86.F2.Prove.F1.PaLParam
-import ConLecheX86.F2.Prove.F1.PaBVar
-import ConLecheX86.F2.Prove.F1.PaSort
-import ConLecheX86.F2.Prove.F1.PaLet
-import ConLecheX86.F2.Prove.F1.PaProj
-import ConLecheX86.F2.Prove.F1.PaNatVal
-import ConLecheX86.F2.Prove.F1.PaStrVal
-import X86WP.Heap.LendContract
+import ConLecheX86.Prove.F1.PaApp
+import ConLecheX86.F2.Prove.F1.ApplySteps
+import ConLecheX86.F2.Prove.Store.MkApp2C
+import ConLecheX86.F2.Prove.Store.MkApp2Kids
+import ConLecheX86.F2.Store.Acc2
+import ConLecheX86.F2.Store.Link2
+import X86WP.Loop.Tactic
+import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.F1.Apply
-import ConLecheX86.F2.Prove.F1.ApplyB
-import ConLecheX86.F2.Prove.F1.ApplyBI
+import ConLecheX86.F2.Model2.Copy1
+import ConLecheX86.F2.Model2.Copy2
+import ConLecheX86.F2.Store.Tables2
+import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F1.PaPi
+import ConLecheX86.Prove.F1.PaLam
+import ConLecheX86.F2.Prove.F1.ApplySteps2F104
+import ConLecheX86.F2.Prove.Store.MakerC
+import ConLecheX86.F2.Store.Facts2
+import ConLecheX86.F2.Prove.F1.PaConst
+import ConLecheX86.Prove.F1.PaNStr
+import ConLecheX86.Prove.F1.PaBVar
+import ConLecheX86.F2.Prove.F1.ApplyStepsWalk02
 import ConLecheX86.F2.Prove.F1.ApplyLN
+import ConLecheX86.F2.Prove.Store.GenMakersVC
+import ConLecheX86.F2.Prove.Store.MakersVC
+import ConLecheX86.F2.Store.InternC2Core
+import ConLecheX86.F2.Prove.F1.ApplyB
+import ConLecheX86.Prove.F1.PaNNum
+import ConLecheX86.Prove.F1.PaLSucc
+import ConLecheX86.Prove.F1.PaLMax
+import ConLecheX86.Prove.F1.PaLIMax
+import ConLecheX86.Prove.F1.PaLParam
+import ConLecheX86.Prove.F1.PaSort
+import ConLecheX86.Prove.F1.PaLet
+import ConLecheX86.Prove.F1.PaProj
+import ConLecheX86.F2.Prove.F1.PaNatVal
+import ConLecheX86.Prove.F1.PaStrVal
+import ConLecheX86.Prove.F1.ApplyB
+import ConLecheX86.Prove.Store.GenMakers
+import X86WP.Heap.LendContract
 import ConLecheX86.F2.Prove.F1.Lines
 import ConLecheX86.F2.Prove.F1.PgView
 import ConLecheX86.F2.Prove.F1.PgViewC
-import ConLecheX86.F2.Prove.F1.PiKey
 import ConLecheX86.F2.Prove.F1.PsView
-import ConLecheX86.F2.Prove.F1.SkipWs
-import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.FixMakers2
 import ConLecheX86.F2.Prove.Store.FixMakersLN2
 import ConLecheX86.F2.Prove.Store.MkProjC2
 import ConLecheX86.F2.Prove.Store.MkLListC2
 import ConLecheX86.F2.Prove.Store.GenMakers2
-import ConLecheX86.F2.Prove.Store.GenMakersVC
 import ConLecheX86.F2.Prove.Store.GenView
-import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.Store.MkApp2
 import ConLecheX86.F2.Prove.Store.MkApp2Code
 import ConLecheX86.F2.Store.StoreLemmas2
-import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
-import ConLecheX86.F2.Model2.Copy1
-import ConLecheX86.F2.Model2.Copy2
-import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.Hand.Prove.F1.PgTmplCode
+import ConLecheX86.Hand.Prove.F1.PiKey
+import ConLecheX86.Hand.Prove.F1.SkipWs
 
 open Kraken.X64
 
@@ -61,12 +72,12 @@ open ConLeche.Frontend hiding Field Field.of Field.check appFields axiomFields b
 open ConLeche.Json (parseValue parseMembers parseAfterMember parseStringRest skipWs parseText)
 open ConLecheX86.Prove.F1 (line bytesU)
 
-open ConLecheX86.Prove.F1.PgLine hiding W qw K pm FRegs FMem LInv R12 LAll PayPre OBase OVal LDone Cut cuts
+open ConLecheX86.Prove.F1.PgLine hiding W
 
 namespace ConLecheX86.F2.Prove.F1.PgLineC16BTmpl
-open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC LKeepCB.toC lineFcB lineFcB_ro lineFcB_cells lineFcB_ok lineFcB_acc lineFcB_keep)  
+open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC lineFcB lineFcB_ro)
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PgLineC16
-open ConLecheX86.Prove.F1.PgView (LAcc LAcc.toC LAccC LAccC.rd_strbytes LCells LCellsC LCellsC_def LCellsC_noRO LCells_def LCells_noRO LImg LImg.xcap LKeep LKeep.refl LKeep.trans LKeepC LKeepC.refl LKeepC.trans LOK LOK.toC LOKc LOKc.toLOK LRo LRo_def LRo_plain append_push declCells_noRO litResOK_of_flags)
+open ConLecheX86.Prove.F1.PgView (LAcc LAcc.toC LAccC LAccC.rd_strbytes LCells LCellsC LCellsC_def LCellsC_noRO LCells_def LCells_noRO LImg LImg.xcap LKeep LKeep.refl LKeep.trans LKeepC LKeepC.refl LKeepC.trans LOK LOK.toC LOKc LRo LRo_def LRo_plain append_push declCells_noRO litResOK_of_flags)
 open ConLecheX86.Prove.F1.PsView (LineAt LinesAt nilBytes)
 
 theorem any_absorb_r9 {A R : SepProp} {m : DataMem} (hm : m ⊨ anyHeap ∗ (A ∗ R)) : m ⊨ anyHeap ∗ R := by
@@ -205,50 +216,6 @@ theorem wpS_open4_r9 {α β γ δ : Type} {pr : Program} {Q : MachineData → Pr
     wpS pr Q E s (Satisfies (A ∗ B ∗ ((∃∗ a, ∃∗ b, ∃∗ c, ∃∗ d, ⌜φ a b c d⌝ ∗ C a b c d) ∗ F))) :=
   fun m hm => let ⟨a, b, c, d, hφ, hm'⟩ := sat_open4_r9 hm; h a b c d hφ m hm'
 
-theorem wok_name_r9 {p p' : PState} {i : Nat} {r : NameRec} {wi : LImg} (hk : (W cap pre).ok p wi)
-    (h : nameEntryMkF2 p i r = .ok p') : (W cap pre).ok p' wi := by
-  obtain ⟨hd, hl⟩ := hk
-  obtain ⟨e1, e2, e3, e4⟩ := nameEntry_keep_r9 h
-  exact ⟨e1 ▸ hd, ⟨litResOK_of_flags hl.lit e2 e3, hl.lr, hl.areas, hl.sbuf, hl.cap28, hl.xle, hl.ord, hl.lw32,
-    e4, hl.ib0, hl.bb64, hl.db64, hl.dcap32⟩⟩
-
-theorem wok_level_r9 {p p' : PState} {i : Nat} {r : LevelRec} {wi : LImg} (hk : (W cap pre).ok p wi)
-    (h : levelEntryF2 p i r = .ok p') : (W cap pre).ok p' wi := by
-  obtain ⟨hd, hl⟩ := hk
-  obtain ⟨e1, e2, e3, e4⟩ := levelEntry_keep_r9 h
-  exact ⟨e1 ▸ hd, ⟨litResOK_of_flags hl.lit e2 e3, hl.lr, hl.areas, hl.sbuf, hl.cap28, hl.xle, hl.ord, hl.lw32,
-    e4 ▸ hl.nn0, hl.ib0, hl.bb64, hl.db64, hl.dcap32⟩⟩
-
-/-- The line's step on an expression record. -/
-theorem step_expr_r9 {room : Room} {x : RArgs V cap pre} {g : LS} {r : ExprRec} {p' : PState}
-    (hfirst : x.fl = 0) (hrec : lineRecord (line x.L) = some (recOf g.pl g.idx)) (hpl : g.pl = .expr r)
-    (he : exprEntryF2 x.p (idxVal g.idx) r = .ok p') : StepR room x p' := by
-  have h1 : recOf g.pl g.idx = .expr (idxVal g.idx) r := by rw [hpl]; rfl
-  refine ⟨(x.fl_zero hfirst).2, ?_⟩
-  rw [(x.fl_zero hfirst).1]
-  simp only [stepOf, Bool.false_eq_true, ↓reduceIte, lineStep, hrec, h1, applyLineMF2, LineRec.placed]
-  simpa using he
-
-/-- The line's step on a name record. -/
-theorem step_name_r9 {room : Room} {x : RArgs V cap pre} {g : LS} {r : NameRec} {p' : PState}
-    (hfirst : x.fl = 0) (hrec : lineRecord (line x.L) = some (recOf g.pl g.idx)) (hpl : g.pl = .name r)
-    (he : nameEntryMkF2 x.p (idxVal g.idx) r = .ok p') : StepR room x p' := by
-  have h1 : recOf g.pl g.idx = .name (idxVal g.idx) r := by rw [hpl]; rfl
-  refine ⟨(x.fl_zero hfirst).2, ?_⟩
-  rw [(x.fl_zero hfirst).1]
-  simp only [stepOf, Bool.false_eq_true, ↓reduceIte, lineStep, hrec, h1, applyLineMF2, LineRec.placed]
-  simpa using he
-
-/-- The line's step on a level record. -/
-theorem step_level_r9 {room : Room} {x : RArgs V cap pre} {g : LS} {r : LevelRec} {p' : PState}
-    (hfirst : x.fl = 0) (hrec : lineRecord (line x.L) = some (recOf g.pl g.idx)) (hpl : g.pl = .level r)
-    (he : levelEntryF2 x.p (idxVal g.idx) r = .ok p') : StepR room x p' := by
-  have h1 : recOf g.pl g.idx = .level (idxVal g.idx) r := by rw [hpl]; rfl
-  refine ⟨(x.fl_zero hfirst).2, ?_⟩
-  rw [(x.fl_zero hfirst).1]
-  simp only [stepOf, Bool.false_eq_true, ↓reduceIte, lineStep, hrec, h1, applyLineMF2, LineRec.placed]
-  simpa using he
-
 /-! ## The regions -/
 
 /-! ## Lending a read-write string buffer read-only to an applier -/
@@ -268,21 +235,6 @@ theorem noro_hwords32_r9 (a : BitVec 64) (vs : List (BitVec 32)) :
   induction vs generalizing a with
   | nil => exact SepProp.NoRO.emp
   | cons v vs ih => exact SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo32 _ _) (ih _)
-
-omit [XHost] in
-/-- The appliers' cells hold no read-only cell. -/
-theorem noro_acells_r9 (B S : BitVec 64) (img : StoreImg2) (vi : V.Img) (ids : IdImg) {E : SepProp}
-    (hE : SepProp.NoRO E) :
-    SepProp.NoRO (StoreCells2 B S img ∗ (V.cells S vi ∗ (IdCells S ids ∗ E))) := by
-  simp only [StoreCells2, HotCellsApp2, HotCells, IdCells]
-  repeat (first | exact SepProp.NoRO.pointsTo64 _ _ | exact SepProp.NoRO.pointsTo32 _ _ |
-    exact SepProp.NoRO.pointsToWords64 _ _ | exact noro_words32_r9 _ _ | exact noro_hwords32_r9 _ _ |
-    exact V.noro _ _ | exact hE | apply SepProp.NoRO.sepConj)
-
-/-- The appliers' cells of a buffer applier's pre, the buffer's lent part `L` apart. -/
-def aQ_r9 {R : Type} (E : R → MachineData → SepProp) (x : Args V R) (t : MachineData) : SepProp :=
-  StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
-    (V.cells t.regs.r14.toBitVec x.vi ∗ (IdCells t.regs.r14.toBitVec x.ids ∗ E x.r t))
 
 omit [XHost] in
 theorem post_r9 {φ : Prop} {A B C L E : SepProp} :
@@ -384,15 +336,6 @@ theorem sbuf_len_r9 {sb : List (BitVec 8)} {n c : Nat} {cs : List UInt8} (hl : s
   have := congrArg List.length hb
   simp only [bytesU, List.length_map, List.length_take, hl, hc] at this
   omega
-
-omit [XHost] in
-/-- `pa_natval`'s step is the model's on a `natVal` literal. -/
-theorem natent_r9 {p p' : PState} {i n : Nat} {s : String} (hd : decimalValue? s = some n)
-    (h : ConLecheX86.F2.Prove.F1.PaNatVal.natEntry p i s.toUTF8.toList = .ok p') : exprEntryF2 p i (.natVal n) = .ok p' := by
-  unfold ConLecheX86.F2.Prove.F1.PaNatVal.natEntry at h
-  split at h
-  · rw [PaNatVal.dv, (natval_digits_pj hd).2] at h; exact h
-  · cases h
 
 /-- (`wpS_open4_r9` with a lent part `O` before the existentials, as `lendC`'s post puts it) -/
 theorem wpS_open4l_r9 {α β γ δ : Type} {pr : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -517,18 +460,7 @@ theorem kc_r9 {a : BitVec 64} {n : Nat} {lr : List (BitVec 64)} (hax : a = wd lr
   show (wd lr 0).toNat = n
   rw [← hax, h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
 
-omit [XHost] in
-/-- A `je` not taken: LREC word 0 is not the compared code. -/
-theorem nc_r9 {a : BitVec 64} {n : Nat} {lr : List (BitVec 64)} (hax : a = wd lr 0)
-    (h : (a == BitVec.ofNat 64 n) = false) (hn : n < 32) : ConLecheX86.Prove.F1.wn lr 0 ≠ n := by
-  intro h0
-  have e : a = BitVec.ofNat 64 n := by
-    rw [hax]; apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; exact h0
-  simp [e] at h
-
 set_option hygiene false in
-/-- A taken `je` of `pg_line__expr` to the cut `acall n` (in `r_expr`'s context: its names are used). -/
 macro "acut_r9 " n:num : tactic => `(tactic| (
   xcut (.acall $n g)
   · exact ⟨⟨hfr, hinv, hpl, h12⟩, hdone, kc_r9 hax (by assumption) (by decide), by decide, hfirst, rfl, rfl, rfl,

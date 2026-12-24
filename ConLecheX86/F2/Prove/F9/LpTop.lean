@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.F2.Prove.F9.LpEntry
 import ConLecheX86.F2.Prove.F9.LpScan
 import ConLecheX86.F2.Prove.F9.LpCompound
@@ -6,6 +6,7 @@ import ConLecheX86.F2.Prove.F9.LpLoop
 import ConLecheX86.F2.Prove.F9.LpMark
 import ConLecheX86.F2.Prove.F9.LpM3
 import ConLecheX86.F2.Prove.F9.LpSet2
+import ConLecheX86.F2.Prove.F9.LpSet2Text
 
 open Kraken.X64
 
@@ -56,12 +57,12 @@ theorem lp_regions {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option B
   | .k1 v aws => r_k1 hk ans x hbs R ra t v aws
 
 /-- **`lp_go` and `lp_go_set` below every bound** (the induction on the bound). -/
-theorem lp_go_below {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.all_lparams_defined k)
+theorem lp_go_below {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.all_lparams_defined k)
     (ans : Handle → Option Bool) :
     ∀ n, (lpGoQ ans fun y _ => y.h < n).Meets 0 (Kraken.Labels.label! "lp_go") ∧
       (lpGoSetQ ans fun y => y.h < n).Meets 0 (Kraken.Labels.label! "lp_go_set") := by
   have hkG : XInfixAt codeGo (k + ConLecheX86.Hand.Prove.Lpu2.TopCode.codeTop.length) := by
-    rw [code_eq_text] at hk; exact hk.append_left.append_right
+    rw [code_eq_text] at hk; exact hk.append_left.append_left.append_right
   intro n
   induction n with
   | zero =>

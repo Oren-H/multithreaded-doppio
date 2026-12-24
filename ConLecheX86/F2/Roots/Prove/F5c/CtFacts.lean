@@ -17,7 +17,7 @@ theorem intern_lits {st st' : Store} {v : Node} {h : Handle} (hi : st.intern2 v 
   · exact LitEq.refl _
   · exact ⟨rfl, rfl⟩
 
-/-- `CtAt.Facts.intern_lits` at `internC2` (the image at the present base). -/
+/-- `CtAt.Facts.intern_lits` at `internC2`. -/
 theorem intern_litsC2 {st st' : Store} {v : Node} {h : Handle} (hi : st.internC2 v = some (h, st')) :
     LitEq st st' := by
   rcases internC2_cases hi with ⟨-, ⟨-, rfl⟩ | ⟨-, -, -, rfl⟩⟩ | ⟨-, -, -, -, rfl⟩

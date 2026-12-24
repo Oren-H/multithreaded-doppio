@@ -160,7 +160,7 @@ theorem call_piRes {aw : Width} {tgt : RelRegOrMem}
     show (x.st.viewE? (s.regs.rdi.toBitVec.toNat % 2 ^ 32)).isSome
     rw [hdi]; exact he
   · show RdOK s.regs.r15.toBitVec (4 * x.img.us.length)
-    rw [h15]; exact RdOK.of_wr hacc.1.arena
+    rw [h15]; exact hacc.1.arena
   · intro _ _ _ h; exact absurd h (by simp [ConLecheX86.F2.Prove.F11.G0.piResultC])
   · intro s' hres
     refine ⟨?_, hk s' ?_⟩
@@ -214,7 +214,7 @@ theorem call_zero {aw : Width} {tgt : RelRegOrMem}
     · show s.regs.r15.toBitVec = _; rw [h15]
     · show x.lo.toNat + 32 ≤ x.lim.toNat
       unfold cSlack at hsl; omega
-  · refine ⟨RdOK.of_wr hacc.1.arena, ?_, ?_⟩
+  · refine ⟨hacc.1.arena, ?_, ?_⟩
     · have := (RdOK.of_wr hacc.1.state).sub 56 8 (by omega)
       exact this
     · show StackArea x.lo (callEntry s 0).regs.rsp.toBitVec

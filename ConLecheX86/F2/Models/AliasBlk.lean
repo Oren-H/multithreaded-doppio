@@ -1,7 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
-
 public import ConLecheX86.F2.Models.AliasInd
 public import ConLecheX86.M4b.Proof.BlockInstall
 public import ConLecheX86.M4b.Proof.Rerun
@@ -130,7 +129,7 @@ theorem intern_run'_spMkB {s s' : σ} {v : Node} {h : Handle} (hok : StateOK s)
     subst e2
     have hst : IndCtx.store (IndCtx.setStore s st') = st' := (hI (σ := σ)).store_set s st'
     obtain ⟨hwf', -, -, -⟩ := internMk_spec hok.wf hk hi
-    exact ⟨by rw [hst], PStep.ofGrows' (Kept.internMk_grows hok.wf hk hi) hwf'⟩
+    exact ⟨by rw [hst], PStep.ofGrows' hok (Kept.internMk_grows hok.wf hk hi) hwf'⟩
 
 /-- `internLsNode_run'` at the alias. -/
 theorem internLsNodeMk_run'B {s s' : σ} {hs : List Handle} {h : Handle} {lus : List Level}
@@ -521,7 +520,7 @@ theorem blockNestCtxMk_spec {env : Env} (fe : EnvV) (henv : EnvWF env)
       (fun st r v => dCtx st env.find? r.1 = some v.1 ∧ denoteEList st r.2 = some v.2 ∧
         NestCtxOk v.1 ∧ (∀ x ∈ v.2, Expr.WScoped (v.1.hiAt 0) x ∧ ∃ i ty, x = .fvar i ty) ∧
         (∀ x ∈ v.1.params, Expr.WScoped (v.1.hiAt 0) x) ∧ v.1.params.length = v.1.nP ∧
-        ConLeche.nestHoles v.1 = some v.2 ∧ v.1.nP = pP.nP)
+        ConLeche.nestHoles v.1 = some v.2 ∧ v.1.nP = pP.nP ∧ v.1.hiAt 0 ≤ 2 ^ 29)
       (ConLeche.blockNestCtx (m := CheckM) pP env.find?) := by
   intro s₀ s' r hok hp hrun
   have hcvs : p.formers.mapM (Store.decCV (IndCtx.store s₀)) = some pP.formers := by
@@ -559,13 +558,17 @@ theorem blockNestCtxMk_spec {env : Env} (fe : EnvV) (henv : EnvWF env)
     ⟨dShape_ext p1.ext _ _ hp, hxs⟩ k3
   have p13 := p1.trans p3
   obtain ⟨oh, s₄, k4, z4⟩ := AM.bind_ok z3
-  obtain ⟨p4, hoh⟩ := nestHoles_spec (env := env) ctx _ s₃ s₄ oh p13.ok hctx k4
+  obtain ⟨p4, hoh, hlow⟩ := nestHoles_spec (env := env) ctx _ s₃ s₄ oh p13.ok hctx k4
   obtain ⟨holes, s₅, k5, z5⟩ := AM.bind_ok z4
   obtain ⟨rfl, hs5⟩ := unwrapOr_ok k5
   subst s₅
   obtain ⟨rfl, rfl⟩ := AM.pure_ok z5
   obtain ⟨holesP, hnh, hholes⟩ := hoh
   have hw0 : Expr.WScoped 0 cv0P.type := hT _ List.mem_cons_self
+  have hne : (pP.nestCtx xs env.find?).names ≠ [] := by
+    intro h0
+    have h1 : pP.members = [] := by simpa [ConLeche.BlockShape.nestCtx, ConLeche.BlockShape.memberNames] using h0
+    simp [ConLeche.BlockShape.formers, h1] at hfP
   have hctxOk : NestCtxOk (pP.nestCtx xs env.find?) :=
     ⟨fun n ci hf => (henv.consts ci (Env.find?_mem hf)).1, fun cv hcv => by
       have : cv ∈ pP.formers := by
@@ -581,7 +584,7 @@ theorem blockNestCtxMk_spec {env : Env} (fe : EnvV) (henv : EnvWF env)
       (hparN y hy)
   refine ⟨(p13.trans p4).toCore hok, (pP.nestCtx xs env.find?, holesP),
     ⟨dCtx_ext _ p4.ext _ _ hctx, by rw [denoteEList_eq_mapM]; exact hholes, hctxOk, ConLeche.nestHoles_ok hctxOk hparN hnh, hpar,
-      ConLeche.Verify.openPisAtFvars_length _ hpq, hnh, rfl⟩, ?_⟩
+      ConLeche.Verify.openPisAtFvars_length _ hpq, hnh, rfl, hlow rfl hne⟩, ?_⟩
   unfold ConLeche.blockNestCtx
   simp only [hfP, List.head?_cons]
   refine FOk.bind FOk.unwrapOr ?_

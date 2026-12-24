@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version14
 import X86WP.Loop.Tactic
 import X86WP.Heap.Pick
 import X86WP.Heap.Extra
@@ -8,7 +7,6 @@ import Kraken.X64.Parser
 import ConLecheX86.Prove.F9.FlushIface
 import ConLecheX86.Prove.F9.CapFlush
 import ConLecheX86.F2.Prove.F9.FlushIfaceR
-import ConLecheX86Text.F2
 
 open Kraken.X64
 
@@ -16,7 +14,7 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.Exit (GiveUpAt GiveUp)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.Prove.F9.Decl (Iface Cells StackCells AccD DeclShape room stack_split grant_pad_call
   giveUpAt_of wpS_open1 cells_post)
 
@@ -50,9 +48,6 @@ cap_flush:
   ja cl_exhausted
   addq $8, %rsp
   retq⸩
-
-/-- The code block is the reading of the text's `fn.cap_flush`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.cap_flush := by rfl
 
 inductive Cut | entry
 
@@ -231,10 +226,5 @@ theorem capFlush_meets_code {k : Nat} (hk : XInfixAt code k) (Q : Parts I F) (hc
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts I F x R ra t).runs_label (fun | .entry => r_entry I F hk Q hc x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
-
-/-- **`cap_flush` meets `flushCR I F`**, on the text's `fn.cap_flush` at any placement `k`. -/
-theorem capFlush_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.cap_flush k) (Q : Parts I F)
-    (hc : Callees I F Q) : (flushCR I F).Meets 0 (Kraken.Labels.label! "cap_flush") :=
-  capFlush_meets_code I F (code_eq_text ▸ hk) Q hc
 
 end ConLecheX86.F2.Prove.F9.FlushR.Code

@@ -103,21 +103,21 @@ theorem r_m3 {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool) (
       exact this
     · show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    · intro s2 b aws' hb hrax2 hl' hm' hs' hlive'
+    · intro s2 aws' hb hl' hm' hs' hlive'
       have haok' := AOK.trans haok hl' hm' hs' hlive'
       simp only [LpCells, F3]
       rw [← h14s, ← h15s, ← h12s]
-      cases b
-      · have hr0 : s2.regs.rax.toBitVec = 0#64 := hrax2
-        have hans : ans x.h = some false := by rw [hstep, hb]; rfl
+      rcases hb.split with ⟨hr0, hb⟩ | ⟨hr1, hb⟩
+      · have hr0 : s2.regs.rax.toBitVec = 0#64 := hr0
+        have hans : LpNo ans x.h s2.regs := hb.imp_left fun hb => by rw [hstep, hb]; rfl
         xrun hk
         all_goals try (exfalso; have h : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
                        rw [hr0] at h; exact absurd h (by decide))
         xend
-        exact lp_ret3 (aws := aws') (b := false) (by rw [← hspN]; omega)
+        exact lp_retA3 (aws := aws') (by rw [← hspN]; omega)
           (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept
-          haok' hans hr0 (hmem3 aws' m hm)
-      · have hr1 : s2.regs.rax.toBitVec = 1#64 := hrax2
+          haok' (LpNo.ans hans hr0) (hmem3 aws' m hm)
+      · have hr1 : s2.regs.rax.toBitVec = 1#64 := hr1
         xrun hk
         all_goals try (exfalso; have h : BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 := by assumption
                        rw [hr1] at h; exact absurd h (by decide))
@@ -127,6 +127,10 @@ theorem r_m3 {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool) (
     · intro ra' a' s' hg ha hm'
       exact Runs.done (Or.inl (Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hg hsaved.2.2.2.2.1
         hsaved.2.2.2.2.2 hkept, ha⟩, anyF3 hm'⟩))
+  · xend
+    exact lp_retA0 (aws := x.aws) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept haok (.inr ⟨rfl, rfl⟩) (by
+      simp only [Mem0, LpCells]
+      rw [← h14s, ← h15s, ← h12s, ← hsp, memRegion_zero, hsplit]; xsep hm)
 
 set_option maxHeartbeats 1000000 in
 /-- **`lp_go__k1`'s region**: the second child of a 12-byte node, then the mark or a return of 0. -/
@@ -212,26 +216,26 @@ theorem r_k1 {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool) (
     · simp only [LpCells, G3]
       rw [← h14s, ← h15s, ← h12s]
       xent
-    · intro s3 b2 aws'' hb2 hrax3 hl'' hm'' hs'' hlive''
+    · intro s3 aws'' hb2 hl'' hm'' hs'' hlive''
       have haok'' := AOK.trans haok hl'' hm'' hs'' hlive''
-      have hans : ans x.h = some b2 := by rw [hstep, hans1, andA_true]; exact hb2
+      have hans : ans x.h = ans (kid2 v) := by rw [hstep, hans1, andA_true]
       simp only [LpCells, G3]
       rw [← h14s, ← h15s, ← h12s]
-      cases b2
-      · have hr0 : s3.regs.rax.toBitVec = 0#64 := hrax3
+      rcases hb2.split with ⟨hr0, hb2⟩ | ⟨hr1, hb2⟩
+      · have hr0 : s3.regs.rax.toBitVec = 0#64 := hr0
         xrun hk
         all_goals try (exfalso; have h : (BitVec.setWidth 32 s3.regs.rax.toBitVec == 0#32) = false := by assumption
                        rw [hr0] at h; exact absurd h (by decide))
         xend
-        exact lp_ret3 (aws := aws'') (b := false) (by omega)
+        exact lp_retA3 (aws := aws'') (by omega)
           (by show s.regs.rsp.toBitVec + 32#64 = _; rw [e0]; bv_omega) rfl ⟨hbx3, rfl, h123, rfl, h143, h153⟩
-          hkept haok'' hans hr0 (hmem3 aws'' m (by simp only [LpCells, G3]; rw [← h14s, ← h15s, ← h12s]; xsep hm))
-      · have hr1 : s3.regs.rax.toBitVec = 1#64 := hrax3
+          hkept haok'' (LpNo.ans (hb2.imp_left hans.trans) hr0) (hmem3 aws'' m (by simp only [LpCells, G3]; rw [← h14s, ← h15s, ← h12s]; xsep hm))
+      · have hr1 : s3.regs.rax.toBitVec = 1#64 := hr1
         xrun hk
         all_goals try (exfalso; have h : BitVec.setWidth 32 s3.regs.rax.toBitVec = 0#32 := by assumption
                        rw [hr1] at h; exact absurd h (by decide))
         xcut (.mark v aws'')
-        · exact ⟨hfr _ rfl rfl rfl rfl rfl rfl rfl hkept, hent, hv, hans, haok''⟩
+        · exact ⟨hfr _ rfl rfl rfl rfl rfl rfl rfl hkept, hent, hv, hans.trans hb2, haok''⟩
         · exact hmem3 aws'' m (by simp only [LpCells, G3]; rw [← h14s, ← h15s, ← h12s]; xsep hm)
     · intro ra' a' s' hg ha hm'
       exact Runs.done (Or.inl (Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hg h143 h153 hkept, ha⟩, anyG3 hm'⟩))

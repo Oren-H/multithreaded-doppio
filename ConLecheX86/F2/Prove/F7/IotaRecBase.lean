@@ -1,10 +1,10 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.F2.Prove.F7.MajorC
 import ConLecheX86.F2.Prove.F7.KCallX
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.F2.Prove.F5.SpineC2
-import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.Env.Base
@@ -25,7 +25,6 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.IotaRecBase
-
 open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -168,6 +167,18 @@ iota_rec__sub:
     addq $1, %rbx
     jmp iota_rec__sub⸩
 
+/-- `iota_rec__case:`, up to the block CC (9 instructions). -/
+def b14 : Program := ⸨prog|
+iota_rec__case:
+    xorl %edi, %edi
+    movq 72(%rbp), %rax
+    movl 20(%rax), %esi
+    movq 144(%rbp), %rdx
+    movq %r12, %rcx
+    movq 40(%rbp), %r8
+    callq iota_case_at
+    testl %eax, %eax
+    je iota_rec__ok⸩
 /-- The block CC starts (no label: it follows `je iota_rec__ok` after `callq iota_case_at`). -/
 def b14c : Program := ⸨prog|
     movq 88(%rbp), %rax
@@ -266,10 +277,10 @@ iota_rec__vb:
     cmpq %r13, %rbx
     jne iota_rec__vb⸩
 
-def code : Program := b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++ b14c ++ b15 ++ ConLecheX86.Prove.F7.IotaRec.b16 ++ ConLecheX86.Prove.F7.IotaRec.b17 ++ b18 ++ ConLecheX86.Prove.F7.IotaRec.b19 ++ ConLecheX86.Prove.F7.IotaRec.b20 ++ ConLecheX86.Prove.F7.IotaRec.b21 ++ ConLecheX86.Prove.F7.IotaRec.b22 ++ ConLecheX86.Prove.F7.IotaRec.b23 ++ ConLecheX86.Prove.F7.IotaRec.b24 ++ ConLecheX86.Prove.F7.IotaRec.b25 ++ b26 ++ ConLecheX86.Prove.F7.IotaRec.b27 ++ b28 ++ b29 ++ b30 ++ b31 ++ ConLecheX86.Prove.F7.IotaRec.b32 ++ ConLecheX86.Prove.F7.IotaRec.b33 ++ ConLecheX86.Prove.F7.IotaRec.b34
+def code : Program := b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ b14 ++ b14c ++ b15 ++ ConLecheX86.Prove.F7.IotaRec.b16 ++ ConLecheX86.Prove.F7.IotaRec.b17 ++ b18 ++ ConLecheX86.Prove.F7.IotaRec.b19 ++ ConLecheX86.Prove.F7.IotaRec.b20 ++ ConLecheX86.Prove.F7.IotaRec.b21 ++ ConLecheX86.Prove.F7.IotaRec.b22 ++ ConLecheX86.Prove.F7.IotaRec.b23 ++ ConLecheX86.Prove.F7.IotaRec.b24 ++ ConLecheX86.Prove.F7.IotaRec.b25 ++ b26 ++ ConLecheX86.Prove.F7.IotaRec.b27 ++ b28 ++ b29 ++ b30 ++ b31 ++ ConLecheX86.Prove.F7.IotaRec.b32 ++ ConLecheX86.Prove.F7.IotaRec.b33 ++ ConLecheX86.Prove.F7.IotaRec.b34
 
 /-- The directives before the CC block `b14c`. -/
-def ccOff : Nat := (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14).length
+def ccOff : Nat := (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ b14).length
 
 section Model
 
@@ -315,7 +326,7 @@ noncomputable def okB (cj usj : Handle) (cvj : CValH) (cnP : Nat) (induct : Hand
       | .nested lvls _ => substLsHF2 cv.lps usL lvls
       | .plain => do substLsHF2 cv.lps usL (← paramLsF2 cvj.lps)
       | .levels lvls => substLsHF2 cv.lps usL lvls
-    if ← iotaCase3HF2 fe eager k isK induct cmpLvls then
+    if ← iotaCase3HF2 fe eager k d isK induct cmpLvls then
       okC fe eager k d cv mI rP args cj usj cnP rl margs usL cmpLvls
     else pure true
 

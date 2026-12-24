@@ -14,7 +14,7 @@ namespace ConLecheX86.Prove.F11.Iota.PartsOf
 
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Iota
 open ConLecheX86.Prove.F11.G0 (cells32 IbOut StripOut LArgs bodyOr0)
-open ConLecheX86.Prove.F11.G0.Strip (cells32_length iblist_snoc bv_eq_add split4 low32_toNat)
+open ConLecheX86.Prove.F11.G0.Strip (cells32_length)
 
 namespace Fd2
 

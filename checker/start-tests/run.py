@@ -525,7 +525,7 @@ def command_line(args):
 
 
 def file_arg(args):
-    """The base's definition of FILE in Lean (Leap/Start/CommandLine.lean, fileArg)."""
+    """The base's definition of FILE in Lean (Doppio/Start/CommandLine.lean, fileArg)."""
     while args:
         if args[0][:1] != b"-":
             return args[0]

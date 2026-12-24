@@ -118,7 +118,7 @@ def r_entry_X2_1 : Prop :=
   ∀ (hb32 :
       x.a.b < 2 ^ 32),
   ∀ (hcs :
-      cStackSlack = 1048576),
+      cStackSlack = 331776),
   ∀ (hSw :
       WrOK s.regs.r14.toBitVec 4096),
   ∀ (hg :

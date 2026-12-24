@@ -1,4 +1,3 @@
-import ConLecheX86.Prove.Walk.AbsGoEnds
 import ConLecheX86.F2.Prove.Walk.AbsGoHEnds
 import ConLecheX86.F2.Gen.OpenIf
 
@@ -109,7 +108,7 @@ theorem r_out2 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (x :
     hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp, h12, hrun, hrax, hr32, hls⟩ := hpre
   obtain ⟨hwS, hwB, hwA', hwL, hwP⟩ := hacc
   rw [← h14] at hwS
-  rw [← h15] at hwB
+  rw [← h15] at hwB hwP
   have hwA2 : WrOK x.wbase 16777216 := hwA
   have hlen2 : ls.ws.length = 2097152 := hls.len
   simp only [Mem2L, Pushed2, LSCells, LiftCells, StoreCells2, HotCellsApp2, HotCells]

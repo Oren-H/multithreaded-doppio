@@ -69,7 +69,7 @@ theorem absRangeW_decl {u : MemoPolicy} {st st' : Store} {e r : Handle} {d k c :
     by_cases h2 : absCut st d e
     · rw [ite_eq_left_of_eq_true _ _ (eq_true h2)] at hg; wcloseX hg
     · rw [ite_eq_right_of_eq_false _ _ (eq_false h2)] at hg
-      by_cases h3 : c < absLim
+      by_cases h3 : c < absLim ∧ d < 2 ^ 28 ∧ k < 2 ^ 28
       · rw [ite_eq_left_of_eq_true _ _ (eq_true h3)] at hg
         cases hgo : absRangeGoF2 u d k e c { st := st } with
         | none => rw [hgo] at hg; exact nomatch hg
@@ -94,13 +94,6 @@ theorem kExtKeep_instListH (e : Handle) (vs : List Handle) (d : Nat) :
   split
   · exact kExtKeep_pure _
   · exact kExtKeep_runW (fun _ _ _ hg => instListW_ext hg)
-
-theorem kExtKeep_abstract1H (e : Handle) (d k : Nat) : KExtKeep (abstract1HF2 e d k) := by
-  unfold abstract1HF2; exact kExtKeep_runW (fun _ _ _ hg => abs1W_decl hg)
-
-theorem kExtKeep_abstractRangeH (e : Handle) (d k c : Nat) :
-    KExtKeep (abstractRangeHF2 e d k c) := by
-  unfold abstractRangeHF2; exact kExtKeep_runW (fun _ _ _ hg => absRangeW_decl hg)
 
 theorem kExtKeep_constTyOfH (fe : EnvV)
     (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (n us : H) :
@@ -160,14 +153,14 @@ theorem kExtKeep_inferSpineIOH {K : KnotH} (hK : KnotKeepsX K) (depth : Nat) :
 
 /-! ## The binder telescopes (`inferLamsH`, `inferPisH`) -/
 
-theorem kExtKeep_inferLamsOutH (d : Nat) :
-    ∀ (stk : List H) (j : Nat) (cur : H), KExtKeep (inferLamsOutHF2 d stk j cur)
+theorem kExtKeep_inferLamsOutH (d : Nat) (vs : List H) :
+    ∀ (stk : List H) (j : Nat) (cur : H), KExtKeep (inferLamsOutHF2 d vs stk j cur)
   | [], _, _ => by rw [inferLamsOutHF2]; exact kExtKeep_pure _
   | _ :: rest, j, _ => by
     rw [inferLamsOutHF2]
-    refine kExtKeep_bind (kExtKeep_abstractRangeH _ _ _ _) (fun tyAbs => ?_)
+    refine kExtKeep_bind (kExtKeep_closeHF2 _ _ _ _) (fun tyAbs => ?_)
     refine kExtKeep_bind (M3c.kExtKeep_mkE _) (fun node => ?_)
-    exact kExtKeep_inferLamsOutH d rest (j - 1) node
+    exact kExtKeep_inferLamsOutH d vs rest (j - 1) node
 
 theorem kExtKeep_inferPisOutH :
     ∀ (us : List H) (v : H), KExtKeep (inferPisOutHF2 us v)
@@ -182,8 +175,8 @@ theorem kExtKeep_inferLamsLeafH {K : KnotH} (hK : KnotKeepsX K) (d : Nat) (t : H
   unfold inferLamsLeafHF2
   refine kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun ob => ?_)
   refine kExtKeep_bind (hK.infer (d + n) ob) (fun bt => ?_)
-  refine kExtKeep_bind (kExtKeep_abstractRangeH _ _ _ _) (fun cur => ?_)
-  exact kExtKeep_inferLamsOutH d stk (n - 1) cur
+  refine kExtKeep_bind (kExtKeep_closeHF2 _ _ _ _) (fun cur => ?_)
+  exact kExtKeep_inferLamsOutH d _ stk (n - 1) cur
 
 theorem kExtKeep_inferLamsH {K : KnotH} (hK : KnotKeepsX K) (d : Nat) :
     ∀ (fuel : Nat) (t : H) (n : Nat) (fvs : Array H) (stk : List H),
@@ -199,7 +192,7 @@ theorem kExtKeep_inferLamsH {K : KnotH} (hK : KnotKeepsX K) (d : Nat) :
       refine kExtKeep_bind (hK.whnf (d + n) tty) (fun wtty => ?_)
       refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
       split
-      · refine kExtKeep_bind (kExtKeep_mkE _) (fun fv => ?_)
+      · refine kExtKeep_withOpenF2 (fun fv => ?_)
         exact kExtKeep_inferLamsH hK d fuel _ _ _ _
       · exact kExtKeep_failE _
     · exact kExtKeep_inferLamsLeafH hK d t n fvs stk
@@ -230,62 +223,54 @@ theorem kExtKeep_inferPisH {K : KnotH} (hK : KnotKeepsX K) (d : Nat) :
       refine kExtKeep_bind (hK.whnf (d + n) tty) (fun wtty => ?_)
       refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
       split
-      · refine kExtKeep_bind (kExtKeep_mkE _) (fun fv => ?_)
+      · refine kExtKeep_withOpenF2 (fun fv => ?_)
         exact kExtKeep_inferPisH hK d fuel _ _ _ _
       · exact kExtKeep_failE _
     · exact kExtKeep_inferPisLeafH hK d t n fvs stk
 
 /-! ## The projection guard -/
 
-theorem kExtKeep_openPisRawGoH :
-    ∀ (acc : List H) (n : Nat) (e : H) (i : Nat), KExtKeep (openPisRawGoHF2 acc n e i)
-  | _, 0, _, _ => by rw [openPisRawGoHF2]; exact kExtKeep_pure _
+/-- The parameters opened, then `cont` under them. -/
+theorem kExtKeep_openPisH {cont : List H → H → RM Unit} (hc : ∀ acc r, KExtKeep (cont acc r)) :
+    ∀ (acc : List H) (n : Nat) (e : H) (i : Nat), KExtKeep (openPisHF2 cont acc n e i)
+  | _, 0, _, _ => by rw [openPisHF2]; exact hc _ _
   | acc, n + 1, e, i => by
-    rw [openPisRawGoHF2]
+    rw [openPisHF2]
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE e)) (fun v => ?_)
     split
     · refine kExtKeep_bind (kExtKeep_instListH _ _ _) (fun t => ?_)
-      refine kExtKeep_bind (kExtKeep_mkE _) (fun fv => ?_)
-      refine kExtKeep_bind (kExtKeep_openPisRawGoH (fv :: acc) n _ (i + 1)) (fun o => ?_)
-      split
-      · exact kExtKeep_pure _
-      · exact kExtKeep_pure _
-    · exact kExtKeep_pure _
+      exact kExtKeep_withOpenF2 (fun fv => kExtKeep_openPisH hc (fv :: acc) n _ (i + 1))
+    · exact kExtKeep_guardFewH
 
-theorem kExtKeep_projGuardRowsGoH :
-    ∀ (k d : Nat) (e : H), KExtKeep (projGuardRowsGoHF2 k d e)
-  | 0, _, e => by
-    rw [projGuardRowsGoHF2]
+/-- The fields up to the projected one, then `cont` on the rows. -/
+theorem kExtKeep_guardRowsH {cont : List H → RM Unit} (hc : ∀ rows, KExtKeep (cont rows)) :
+    ∀ (rows : List H) (k d : Nat) (e : H), KExtKeep (guardRowsHF2 cont rows k d e)
+  | _, 0, _, e => by
+    rw [guardRowsHF2]
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE e)) (fun v => ?_)
     split
-    · exact kExtKeep_pure _
-    · exact kExtKeep_pure _
-  | k + 1, d, e => by
-    rw [projGuardRowsGoHF2]
+    · exact hc _
+    · exact kExtKeep_guardFewH
+  | rows, k + 1, d, e => by
+    rw [guardRowsHF2]
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE e)) (fun v => ?_)
     split
     · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_hasLooseBVarBH 0 _)) (fun b => ?_)
       split
-      · refine kExtKeep_bind (kExtKeep_mkE _) (fun fv => ?_)
-        refine kExtKeep_bind (kExtKeep_inst1H _ _ _) (fun b' => ?_)
-        refine kExtKeep_bind (kExtKeep_projGuardRowsGoH k (d + 1) b') (fun o => ?_)
-        split
-        · exact kExtKeep_pure _
-        · exact kExtKeep_pure _
-      · exact kExtKeep_projGuardRowsGoH k (d + 1) _
-    · exact kExtKeep_pure _
+      · refine kExtKeep_withOpenF2 (fun fv => ?_)
+        exact kExtKeep_bind (kExtKeep_inst1H _ _ _) (fun b' => kExtKeep_guardRowsH hc _ k (d + 1) b')
+      · exact kExtKeep_guardRowsH hc rows k (d + 1) _
+    · exact kExtKeep_guardFewH
 
-theorem kExtKeep_projGuardRowsH (nP idx : Nat) (cty : H) :
-    KExtKeep (projGuardRowsHF2 nP idx cty) := by
-  unfold projGuardRowsHF2
-  refine kExtKeep_bind (kExtKeep_openPisRawGoH [] nP cty 0) (fun o => ?_)
+/-- The guard of a projection: the parameters and the fields opened, all rows asked under them. -/
+theorem kExtKeep_projGuardH {K : KnotH} (hK : KnotKeepsX K) (guardSort : ConLeche.Level) (D nP idx : Nat) (cty : H) :
+    KExtKeep (projGuardHF2 K guardSort D nP idx cty) := by
+  unfold projGuardHF2
+  refine kExtKeep_openPisH (fun acc r => ?_) _ _ _ _
+  refine kExtKeep_bind (kExtKeep_projGuardFastH idx 0 r) (fun o => ?_)
   split
-  · refine kExtKeep_bind (kExtKeep_projGuardFastH idx 0 _) (fun o2 => ?_)
-    split
-    · exact kExtKeep_bind (kExtKeep_instListH _ _ _) (fun _ => kExtKeep_pure _)
-    · refine kExtKeep_bind (kExtKeep_instListH _ _ _) (fun r' => ?_)
-      exact kExtKeep_projGuardRowsGoH idx nP r'
-  · exact kExtKeep_pure _
+  · exact kExtKeep_bind (kExtKeep_instListH _ _ _) (fun _ => kExtKeep_checkGuardRowsH hK guardSort _ _)
+  · exact kExtKeep_bind (kExtKeep_instListH _ _ _) (fun _ => kExtKeep_guardRowsH (fun rows => kExtKeep_checkGuardRowsH hK guardSort _ rows) _ _ _ _)
 
 theorem kExtKeep_formerSortLoopH {K : KnotH} (hK : KnotKeepsX K) :
     ∀ (d n : Nat) (e : Handle), KExtKeep (formerSortLoopHF2 K d n e)
@@ -301,48 +286,45 @@ theorem kExtKeep_formerSortLoopH {K : KnotH} (hK : KnotKeepsX K) :
     refine kExtKeep_bind (hK.whnf d e) (fun w => ?_)
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_view w)) (fun v => ?_)
     split
-    · refine kExtKeep_bind (kExtKeep_Red_mkE _) (fun fv => ?_)
+    · refine kExtKeep_withOpenF2 (fun fv => ?_)
       refine kExtKeep_bind (kExtKeep_Red_inst1 _ _ _) (fun b' => ?_)
       exact kExtKeep_formerSortLoopH hK (d + 1) n b'
     · exact kExtKeep_pure _
 
 theorem kExtKeep_projGuardSortH {K : KnotH} (hK : KnotKeepsX K)
-    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (cvT : CValH) (caps : IndCapsH)
-    (us : H) : KExtKeep (projGuardSortHF2 K cvT caps us) := by
+    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (D : Nat) (cvT : CValH) (caps : IndCapsH)
+    (us : H) : KExtKeep (projGuardSortHF2 K D cvT caps us) := by
   unfold projGuardSortHF2
   refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_formerResSortH _)) (fun o => ?_)
   split
   · exact kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_levelOf _)) (fun _ => kExtKeep_pure _)
   · refine kExtKeep_bind (hinst _ _ _) (fun ty => ?_)
-    refine kExtKeep_bind (kExtKeep_formerSortLoopH hK 0 _ ty) (fun o2 => ?_)
+    refine kExtKeep_bind (kExtKeep_formerSortLoopH hK D _ ty) (fun o2 => ?_)
     split
     · exact kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_levelOf _))
         (fun _ => kExtKeep_pure _)
     · exact kExtKeep_failE _
 
 theorem kExtKeep_checkProjRowsH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
-    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (entry : ProjEntryH) (us : H)
-    (guardSort : ConLeche.Level) : KExtKeep (checkProjRowsHF2 K fe entry us guardSort) := by
+    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (D : Nat) (entry : ProjEntryH) (us : H)
+    (guardSort : ConLeche.Level) : KExtKeep (checkProjRowsHF2 K fe D entry us guardSort) := by
   unfold checkProjRowsHF2
   refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_findC fe entry.ctor)) (fun o => ?_)
   split
   · refine kExtKeep_bind (kExtKeep_constTyOfH fe hinst _ _) (fun cty => ?_)
-    refine kExtKeep_bind (kExtKeep_projGuardRowsH _ _ cty) (fun o2 => ?_)
-    split
-    · exact kExtKeep_checkGuardRowsH hK guardSort _
-    · exact kExtKeep_failE _
+    exact kExtKeep_projGuardH hK guardSort D _ _ cty
   · exact kExtKeep_failE _
 
 theorem kExtKeep_checkProjGuardH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
-    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (entry : ProjEntryH) (us : H) :
-    KExtKeep (checkProjGuardHF2 K fe entry us) := by
+    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (D : Nat) (entry : ProjEntryH) (us : H) :
+    KExtKeep (checkProjGuardHF2 K fe D entry us) := by
   unfold checkProjGuardHF2
   refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_findC fe entry.structName)) (fun o => ?_)
   split
-  · refine kExtKeep_bind (kExtKeep_projGuardSortH hK hinst _ _ us) (fun b => ?_)
+  · refine kExtKeep_bind (kExtKeep_projGuardSortH hK hinst D _ _ us) (fun b => ?_)
     split
     · exact kExtKeep_pure _
-    · exact kExtKeep_checkProjRowsH hK fe hinst entry us _
+    · exact kExtKeep_checkProjRowsH hK fe hinst D entry us _
   · exact kExtKeep_failE _
 
 theorem kExtKeep_projTypeAtH (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v))
@@ -369,7 +351,7 @@ theorem kExtKeep_inferProjH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
       refine kExtKeep_guard (fun _ => ?_)
       refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_lsLen _)) (fun usl => ?_)
       split
-      · refine kExtKeep_bind (kExtKeep_checkProjGuardH hK fe hinst _ _) (fun _ => ?_)
+      · refine kExtKeep_bind (kExtKeep_checkProjGuardH hK fe hinst _ _ _) (fun _ => ?_)
         exact kExtKeep_projTypeAtH hinst _ _ _ _
       · exact kExtKeep_failE _
     · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_getAppArgsH te)) (fun targs => ?_)
@@ -433,14 +415,14 @@ theorem kExtKeep_inferBodyH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
     refine kExtKeep_bind (hK.whnf depth tty) (fun wtty => ?_)
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
     split
-    · refine kExtKeep_bind (kExtKeep_mkE _) (fun fv => ?_)
+    · refine kExtKeep_withOpenF2 (fun fv => ?_)
       exact kExtKeep_inferPisH hK depth _ _ _ _ _
     · exact kExtKeep_failE _
   · refine kExtKeep_bind (hK.infer depth _) (fun tty => ?_)
     refine kExtKeep_bind (hK.whnf depth tty) (fun wtty => ?_)
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
     split
-    · refine kExtKeep_bind (kExtKeep_mkE _) (fun fv => ?_)
+    · refine kExtKeep_withOpenF2 (fun fv => ?_)
       exact kExtKeep_inferLamsH hK depth _ _ _ _ _
     · exact kExtKeep_failE _
   · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_getAppFnH e)) (fun hd => ?_)
@@ -472,17 +454,13 @@ theorem kExtKeep_inferBodyIOH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
     refine kExtKeep_bind (hK.whnf depth tty) (fun wtty => ?_)
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
     split
-    · refine kExtKeep_bind (kExtKeep_mkE _) (fun fv => ?_)
+    · refine kExtKeep_bind (kExtKeep_withOpenF2 (fun fv => ?_)) (fun v3 => kExtKeep_bind (kExtKeep_mkL _) (fun _ => kExtKeep_mkE _))
       refine kExtKeep_bind (kExtKeep_inst1H _ _ _) (fun ob => ?_)
-      refine kExtKeep_bind (hK.inferIO (depth + 1) ob) (fun bt => ?_)
-      refine kExtKeep_bind (kExtKeep_ensureSortH hK (depth + 1) bt) (fun v3 => ?_)
-      exact kExtKeep_bind (kExtKeep_mkL _) (fun _ => kExtKeep_mkE _)
+      exact kExtKeep_bind (hK.inferIO (depth + 1) ob) (fun bt => kExtKeep_ensureSortH hK (depth + 1) bt)
     · exact kExtKeep_failE _
-  · refine kExtKeep_bind (kExtKeep_mkE _) (fun fv => ?_)
+  · refine kExtKeep_bind (kExtKeep_withOpenF2 (fun fv => ?_)) (fun bAbs => M3c.kExtKeep_mkE _)
     refine kExtKeep_bind (kExtKeep_inst1H _ _ _) (fun ob => ?_)
-    refine kExtKeep_bind (hK.inferIO (depth + 1) ob) (fun bt => ?_)
-    refine kExtKeep_bind (kExtKeep_abstract1H _ _ _) (fun bAbs => ?_)
-    exact M3c.kExtKeep_mkE _
+    exact kExtKeep_bind (hK.inferIO (depth + 1) ob) (fun bt => kExtKeep_closeHF2 _ _ _ _)
   · refine kExtKeep_bind (kExtKeep_inst1H _ _ _) (fun ob => ?_)
     exact hK.inferIO depth ob
   · exact kExtKeep_inferBodyH (knotKeepsX_ioView hK) fe hinst depth e

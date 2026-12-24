@@ -55,7 +55,8 @@ theorem r_lsucc {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers 
   have hbpl : s.regs.rbp.toBitVec.toNat < c.hs.length := by
     rw [hhl]; simp only [rg] at hbp; rw [hbp]; exact hdst
   simp only [rg] at hbp hdi hsi
-  xrun hk
+  xstep 3
+  rotate_right 1
   · rename_i hlt
     have ha20 : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; omega
     have hb : s.regs.rdi.toBitVec.toNat < c.hs.length := by
@@ -130,6 +131,6 @@ theorem r_lsucc {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers 
         simp only [LoopMem, StackCells, BiCells, HCells, RoCells, stepsA, nstepsA, strlenA, strsA]
         xsep hm
       · omega
-  all_goals (xend; exact bi_exh h14 h15 hdf hkept hm)
+  all_goals (xrun hk; xend; exact bi_exh h14 h15 hdf hkept hm)
 
 end ConLecheX86.F2.Prove.F10.BiInit

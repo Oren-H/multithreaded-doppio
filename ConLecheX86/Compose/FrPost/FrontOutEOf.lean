@@ -15,7 +15,7 @@ variable [XHost]
 theorem frontOutE_of (I : Iface) (E : I.G → Prop) (b pb : ByteArray) (S B lo : BitVec 64) (t : MachineData)
     (q : FrontGhost I)
     (hpure : I.P.front b pb = .ok (q.σ0, q.rs) ∧ DeclShape q.d ∧ q.os.length < 2 ^ 32 ∧
-      RecsV I q.d q.os q.rs ∧ (∀ r ∈ q.rs, I.Live q.σ0 r) ∧ I.LoOK q.g0 lo ∧
+      RecsV I q.d q.os q.rs q.σ0 ∧ (∀ r ∈ q.rs, I.Live q.σ0 q.g0 r) ∧ I.LoOK q.g0 lo ∧
       AccD I S B q.d ∧ RdOK q.ob (4 * q.os.length))
     (hE : E q.g0) :
     (Cells I S B q.d q.σ0 q.g0 ∗ OrderCells S q.ob q.os) ∗ StackCells lo t ⊢

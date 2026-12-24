@@ -1,6 +1,9 @@
+import ConLecheX86.F2.Prove.F11.ExtKeep.Moved
+import ConLecheX86.Hand.F2.Prove.F11.ExtKeep.ProjOne
 import ConLecheX86.F2.Prove.F11.ExtKeep.UnfoldLim
 import ConLecheX86.F2.Prove.F11.ExtKeep.BodiesU5
 import ConLecheX86.Hand.F2.Model2.CopyR
+import ConLecheX86.F2.Prove.F11.ExtKeep.HeadTyRaw
 
 open Kraken.X64
 
@@ -20,7 +23,6 @@ open ConLecheX86.Prove.F11.ExtKeep.M3aShared
 open ConLecheX86.Prove.F11.ExtKeep.PropPW
 open ConLecheX86.Prove.F11.ExtKeep.Iota
 open scoped ConLecheX86.F2.Prove.F11.ExtKeep.Iota
-open ConLecheX86.Prove.F11.ExtKeep.WhnfCore
 
 namespace ConLecheX86.F2.Prove.F11.ExtKeep.Defeq
 open_if_ns ConLecheX86.Prove.F11.ExtKeep.Defeq
@@ -35,12 +37,16 @@ structure FnsKeepX (C : WmFns) : Prop where
   force : ∀ A i, KExtKeep (C.force A i)
   inst : ∀ A t e, KExtKeep (C.inst A t e)
   lv : ∀ t L, KExtKeep (C.lv t L)
+  lr : ∀ L t args, KExtKeep (C.lr L t args)
   iota : ∀ d c us ci x, KExtKeep (C.iota d c us ci x)
   iotaRec : ∀ d c us ci args, KExtKeep (C.iotaRec d c us ci args)
   seenBy : ∀ h n, KExtKeep (C.seenBy h n)
   askRaw : ∀ h, KExtKeep (C.askRaw h)
   enter : KExtKeep C.enter
   leave : KExtKeep C.leave
+  head : ∀ p d k, KExtKeep (C.head p d k)
+  apps : ∀ f xs, KExtKeep (C.apps f xs)
+  keepHead : ∀ p q, KExtKeep (C.keepHead p q)
 
 /-! ## Reads -/
 
@@ -128,6 +134,15 @@ theorem kExtKeep_natTwoH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (depth : Na
     · exact kExtKeep_pure _
   · exact kExtKeep_pure _
 
+theorem kExtKeep_rKept (s : MS) (v : H) : KExtKeep (rKept s v) := by
+  unfold rKept
+  exact kExtKeep_ite (kExtKeep_pure _) (kExtKeep_pure _)
+
+/-- The question for the states met before writes its table alone. -/
+theorem kExtKeep_rAsk (s : MS) (v : H) : KExtKeep (rAsk P s v) := fun _ _ _ h => by
+  obtain ⟨_, rfl, _⟩ := rAsk_ok h
+  exact extTop_of_eq rfl
+
 theorem kExtKeep_rCval (s : MS) (n : H) : KExtKeep (rCval P s n) := by
   unfold rCval
   refine kExtKeep_bind (kExtKeep_keptVal _) (fun o => ?_)
@@ -136,14 +151,22 @@ theorem kExtKeep_rCval (s : MS) (n : H) : KExtKeep (rCval P s n) := by
   · refine kExtKeep_bind (kExtKeep_linkC _ _) (fun _ => ?_)
     refine kExtKeep_ite (kExtKeep_pure _) ?_
     refine kExtKeep_bind (kExtKeep_lbrM _) (fun _ => ?_)
-    exact kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_pure _) (kExtKeep_pure _))
+    exact kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_rAsk _ _) (kExtKeep_rKept _ _))
+
+/-- The room given back and taken again. -/
+theorem kExtKeep_giveM : KExtKeep giveM := kExtKeep_modify (fun s => ExtTop.refl _)
+theorem kExtKeep_giveAM : KExtKeep giveAM := kExtKeep_modify (fun s => ExtTop.refl _)
+theorem kExtKeep_takeAM : KExtKeep takeAM := kExtKeep_modify (fun s => ExtTop.refl _)
+theorem kExtKeep_takeM : KExtKeep takeM := kExtKeep_modify (fun s => ExtTop.refl _)
 
 theorem kExtKeep_rNat (hC : FnsKeepX P.C) (hK : KnotKeepsX P.k) (s : MS) (q : Nat) : KExtKeep (rNatF2 P s q) := by
   unfold rNatF2
   refine kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_pure _) ?_)))
   refine kExtKeep_bind (hC.force _ _) (fun x => ?_)
   refine kExtKeep_bind (hC.force _ _) (fun y => ?_)
+  refine kExtKeep_bind kExtKeep_giveM (fun _ => ?_)
   refine kExtKeep_bind (kExtKeep_natTwoH hK _ _ _ _ _) (fun o => ?_)
+  refine kExtKeep_bind kExtKeep_takeM (fun _ => ?_)
   split
   · exact kExtKeep_pure _
   · exact kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_isLitH _)) (fun _ => kExtKeep_ite (kExtKeep_pure _) (kExtKeep_pure _))
@@ -218,17 +241,76 @@ theorem kExtKeep_rRecOld (hC : FnsKeepX P.C) (s : MS) (c us : H) (ci : CInfoH) (
   · exact kExtKeep_pure _
   · exact kExtKeep_ite (kExtKeep_pure _) (kExtKeep_rEnter _)
 
-theorem kExtKeep_rRec (hC : FnsKeepX P.C) (s : MS) (c us : H) (cv : CValH) (mI rP : Nat) (isK : Bool) (rules : List RecRuleH) :
-    KExtKeep (rRec P s c us cv mI rP isK rules) := by
-  unfold rRec
-  refine kExtKeep_bind (kExtKeep_lsLen _) (fun _ => ?_)
-  refine kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_pure _) ?_)
+/-- The places of the recursors' steps met again. -/
+theorem kExtKeep_putHot (i : Nat) (w : BitVec 64) : KExtKeep (putHot i w) := kExtKeep_modify (fun s => ExtTop.refl _)
+
+theorem kExtKeep_putHotV (i v : Nat) : KExtKeep (putHotV i v) := kExtKeep_modify (fun s => ExtTop.refl _)
+
+theorem kExtKeep_wantGet (eager : Bool) (fe : EnvV) (a : H) : KExtKeep (wantGetH eager fe a) := by
+  unfold wantGetH; exact kExtKeep_of_stateSame (kStateSame_get_pure _)
+
+theorem kExtKeep_wantPut1 (eager : Bool) (fe : EnvV) (a W : H) : KExtKeep (wantPut1H eager fe a W) := by
+  unfold wantPut1H
+  refine kExtKeep_ite (kExtKeep_pure _) (kExtKeep_bind (kExtKeep_freshH fe a) (fun _ => kExtKeep_modify (fun s => ?_)))
+  split
+  · exact extTop_of_eq (ConLecheX86.Prove.F11.EnvKeepRead.Knot.store_xPut _ _ _)
+  · exact extTop_of_eq rfl
+
+theorem kExtKeep_rChain (c : Nat) (s : MS) : KExtKeep (rChain P c s) := kExtKeep_of_stateSame fun _ _ _ h => rChain_read h
+
+theorem kExtKeep_rHotHit (s : MS) (m : Nat) (p : H) : KExtKeep (rHotHit P s m p) := by
+  unfold rHotHit
+  refine kExtKeep_ite (kExtKeep_pure _) ?_
+  refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => kExtKeep_ite (kExtKeep_pure _) ?_)
+  refine kExtKeep_bind (kExtKeep_wantGet _ _ _) (fun o => ?_)
+  split
+  · exact kExtKeep_pure _
+  · exact kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => kExtKeep_ite (kExtKeep_bind (kExtKeep_rChain _ _) fun _ => kExtKeep_pure _) (kExtKeep_pure _))
+
+theorem kExtKeep_rHotMake (hC : FnsKeepX P.C) (s : MS) (m i : Nat) : KExtKeep (rHotMake P s m i) := by
+  unfold rHotMake
+  refine kExtKeep_ite (kExtKeep_pure _) ?_
+  refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_putHotV _ _) ?_)))
+  refine kExtKeep_bind (hC.apps _ _) (fun p => ?_)
+  refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => kExtKeep_ite (kExtKeep_putHotV _ _) ?_)
+  refine kExtKeep_bind (hC.head _ _ _) (fun o => ?_)
+  split
+  · exact kExtKeep_putHotV _ _
+  · exact kExtKeep_bind (kExtKeep_putHotV _ _) (fun _ => hC.keepHead _ _)
+
+theorem kExtKeep_rHot (hC : FnsKeepX P.C) (s : MS) (mI : Nat) : KExtKeep (rHot P s mI) := by
+  unfold rHot
+  refine kExtKeep_ite (kExtKeep_pure _) ?_
+  dsimp only
+  refine kExtKeep_ite (kExtKeep_pure _) ?_
+  refine kExtKeep_bind (kExtKeep_view _) (fun v => ?_)
+  split
+  · refine kExtKeep_ite (kExtKeep_pure _) ?_
+    refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => ?_)
+    refine kExtKeep_ite (kExtKeep_bind (kExtKeep_putHot _ _) (fun _ => kExtKeep_pure _)) ?_
+    refine kExtKeep_ite (kExtKeep_bind (kExtKeep_putHotV _ _) (fun _ => kExtKeep_pure _)) ?_
+    exact kExtKeep_ite (kExtKeep_bind (kExtKeep_rHotMake hC _ _ _) (fun _ => kExtKeep_pure _)) (kExtKeep_rHotHit _ _ _)
+  · exact kExtKeep_pure _
+
+theorem kExtKeep_rRecY (hC : FnsKeepX P.C) (s : MS) (c us : H) (cv : CValH) (mI rP : Nat) (isK : Bool) (rules : List RecRuleH) :
+    KExtKeep (rRecY P s c us cv mI rP isK rules) := by
+  unfold rRecY
   refine kExtKeep_bind (hC.force _ _) (fun q => ?_)
   refine kExtKeep_bind (hC.iota _ _ _ _ _) (fun o => ?_)
   split
   · exact kExtKeep_pure _
   · exact kExtKeep_rRecOld hC _ _ _ _ _
   · exact kExtKeep_bind (kExtKeep_lbrM _) (fun _ => kExtKeep_ite (kExtKeep_rRecOld hC _ _ _ _ _) (kExtKeep_rFire _ _ _ _ _ _))
+
+theorem kExtKeep_rRec (hC : FnsKeepX P.C) (s : MS) (c us : H) (cv : CValH) (mI rP : Nat) (isK : Bool) (rules : List RecRuleH) :
+    KExtKeep (rRec P s c us cv mI rP isK rules) := by
+  unfold rRec
+  refine kExtKeep_bind (kExtKeep_lsLen _) (fun _ => ?_)
+  refine kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_pure _) ?_)
+  refine kExtKeep_bind (kExtKeep_rHot hC _ _) (fun o => ?_)
+  split
+  · exact kExtKeep_pure _
+  · exact kExtKeep_rRecY hC _ _ _ _ _ _ _ _
 
 theorem kExtKeep_rClink (hC : FnsKeepX P.C) (s : MS) : KExtKeep (rClinkF2 P s) := by
   unfold rClinkF2
@@ -325,11 +407,14 @@ section Frames
 
 variable (Lm : Lim2) {P : WmP}
 
-theorem kExtKeep_rProjOpen (hC : FnsKeepX P.C) (s : MS) (S : H) (i : Nat) (x : H) : KExtKeep (rProjOpen P s S i x) := by
-  unfold rProjOpen
-  refine kExtKeep_bind (kExtKeep_followVar hC _ _ _ _ _) (fun q => ?_)
+theorem kExtKeep_rPkAns (s : MS) (v : H) : KExtKeep (rPkAns s v) := by
+  unfold rPkAns
+  exact kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_pure _) (kExtKeep_rEnter _))
+
+theorem kExtKeep_rOpenRest (hC : FnsKeepX P.C) (s : MS) (S : H) (i : Nat) (y : H) (e : Nat) : KExtKeep (rOpenRest P s S i y e) := by
+  unfold rOpenRest
   dsimp only
-  have hb : KExtKeep (P.C.inst q.1 s.t s.e >>= fun p => (pure (Lab.pk, { s with A := p.2, t := p.1 }) : RM Next)) :=
+  have hb : KExtKeep (P.C.inst s.A s.t s.e >>= fun p => (pure (Lab.pk, { s with A := p.2, t := p.1 }) : RM Next)) :=
     kExtKeep_bind (hC.inst _ _ _) (fun _ => kExtKeep_pure _)
   refine kExtKeep_bind (kExtKeep_appFn _) (fun _ => ?_)
   refine kExtKeep_bind (kExtKeep_view _) (fun v => ?_)
@@ -344,9 +429,17 @@ theorem kExtKeep_rProjOpen (hC : FnsKeepX P.C) (s : MS) (S : H) (i : Nat) (x : H
     · exact hb
   · exact hb
 
-theorem kExtKeep_rPkAns (s : MS) (v : H) : KExtKeep (rPkAns s v) := by
-  unfold rPkAns
-  exact kExtKeep_ite (kExtKeep_pure _) (kExtKeep_ite (kExtKeep_pure _) (kExtKeep_rEnter _))
+theorem kExtKeep_rProjOpen (hC : FnsKeepX P.C) (s : MS) (S : H) (i : Nat) (x : H) : KExtKeep (rProjOpenF2 P s S i x) := by
+  unfold rProjOpenF2
+  refine kExtKeep_bind (kExtKeep_followVar hC _ _ _ _ _) (fun q => ?_)
+  dsimp only
+  split
+  · refine kExtKeep_bind (kExtKeep_mkProjH _ _ _) (fun t => ?_)
+    refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_whnfCoreLookupH _ _ _ _)) (fun o => ?_)
+    split
+    · exact kExtKeep_rPkAns _ _
+    · exact kExtKeep_rOpenRest hC _ _ _ _ _
+  · exact kExtKeep_rOpenRest hC _ _ _ _ _
 
 theorem kExtKeep_pkHead (x : H) : KExtKeep (pkHead x) := by
   unfold pkHead
@@ -422,14 +515,15 @@ theorem kExtKeep_rGive (hC : FnsKeepX P.C) (s : MS) : KExtKeep (rGiveF2 P s) := 
 theorem kExtKeep_rOld (hK : KnotKeepsX P.k) (s : MS) : KExtKeep (rOldF2 P s) := by
   unfold rOldF2
   refine kExtKeep_ite (kExtKeep_throw _) ?_
+  refine kExtKeep_bind kExtKeep_giveM (fun _ => ?_)
   refine kExtKeep_bind (hK.whnfCore _ _ _) (fun e₁ => ?_)
   refine kExtKeep_bind (M3c.kExtKeep_reduceNatH hK _ _ _) (fun o => ?_)
   split
-  · exact kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_isLitH _)) (fun _ => kExtKeep_ite (kExtKeep_pure _) (kExtKeep_pure _))
+  · exact kExtKeep_bind kExtKeep_takeM fun _ => kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_isLitH _)) (fun _ => kExtKeep_ite (kExtKeep_pure _) (kExtKeep_pure _))
   · refine kExtKeep_bind (M3c.kExtKeep_unfoldDefinitionH _ PropPW.kExtKeep_instLevelParamsH _) (fun o => ?_)
     split
-    · exact kExtKeep_pure _
-    · exact kExtKeep_pure _
+    · exact kExtKeep_bind kExtKeep_takeM fun _ => kExtKeep_pure _
+    · exact kExtKeep_bind kExtKeep_takeM fun _ => kExtKeep_pure _
 
 /-- **One step of the machine.** -/
 theorem kExtKeep_wmStep (hC : FnsKeepX P.C) (hK : KnotKeepsX P.k) (l : Lab) (s : MS) : KExtKeep (wmStepF2 Lm P l s) := by
@@ -471,7 +565,7 @@ theorem kExtKeep_wmStep (hC : FnsKeepX P.C) (hK : KnotKeepsX P.k) (l : Lab) (s :
     refine kExtKeep_bind (kExtKeep_rGive hC _) (fun o => ?_)
     split
     · exact kExtKeep_pure _
-    · exact kExtKeep_ite (kExtKeep_bind (hK.whnfCore _ _ _) (fun _ => kExtKeep_pure _)) (kExtKeep_ite (kExtKeep_pure _) (kExtKeep_pure _))
+    · exact kExtKeep_ite (kExtKeep_bind kExtKeep_giveAM fun _ => kExtKeep_bind (hK.whnfCore _ _ _) (fun _ => kExtKeep_bind kExtKeep_takeAM fun _ => kExtKeep_pure _)) (kExtKeep_ite (kExtKeep_pure _) (kExtKeep_pure _))
   | old => exact kExtKeep_rOld hK _
   | again => exact kExtKeep_bind (kExtKeep_lbrM _) (fun _ => kExtKeep_ite (kExtKeep_pure _) (kExtKeep_pure _))
   | frStop => exact kExtKeep_rFrStop Lm _
@@ -536,7 +630,7 @@ theorem kExtKeep_wmLoop_wmProjH (Lm : Lim2) :
               if b then pure (some v) else do
                 putUMF2 Lm P.fe P.eager .whnf pe v
                 reduceProjCoreHF2 P.fe S i v) else
-            match ← projLazyHF2 Lm P.fe P.eager S i pe with
+            match ← projLazyOHF2 Lm P.C.lr P.fe P.eager S i pe with
             | some v => pure (some v)
             | none => (do
               if 1 < (← P.C.seenBy pe (i % 2 ^ 32)) then P.k.whnf P.d pe >>= fun w => reduceProjCoreHF2 P.fe S i w else
@@ -558,7 +652,7 @@ theorem kExtKeep_wmLoop_wmProjH (Lm : Lim2) :
         refine kExtKeep_bind (kExtKeep_view _) (fun v => ?_)
         split
         · refine kExtKeep_bind (kExtKeep_keptVal _) (fun _ => kExtKeep_ite go ?_)
-          refine kExtKeep_bind (ConLecheX86.Hand.F2.Prove.F11.ExtKeep.WhnfCoreP.kExtKeep_projLazyH _ _ _ _ _ _) (fun o => ?_)
+          refine kExtKeep_bind (ConLecheX86.Hand.F2.Prove.F11.ExtKeep.ProjOne.kExtKeep_projLazyOH _ hC.lr _ _ _ _ _) (fun o => ?_)
           split
           · exact kExtKeep_pure _
           · exact go
@@ -648,12 +742,17 @@ theorem kExtKeep_whnfCoreStepW (d : Nat) (cheap : Bool) (h e : H) : KExtKeep (wh
   | bvar _ => exact kExtKeep_throw _
   | _ => exact kExtKeep_pure _
 
-theorem kExtKeep_whnfCoreLoopW (d : Nat) (cheap : Bool) : ∀ (n : Nat) (pend : List H) (e : H), KExtKeep (whnfCoreLoopWF2 Lm C fe eager K d cheap n pend e) := by
+/-- The head machine for the rest of a cheap question. -/
+theorem kExtKeep_coreAgainH (d : Nat) (e : H) : KExtKeep (coreAgainHF2 Lm C fe eager K d e) := by
+  unfold coreAgainHF2
+  exact kExtKeep_bind (kExtKeep_lbrM _) (fun _ => kExtKeep_ite (kExtKeep_wmCoreH Lm (P := wmPt C fe eager K d) hC hK _ _ _ _) (kExtKeep_pure _))
+
+theorem kExtKeep_whnfCoreLoopW (d : Nat) (cheap : Bool) : ∀ (n r : Nat) (pend : List H) (e : H), KExtKeep (whnfCoreLoopWF2 Lm C fe eager K d cheap n r pend e) := by
   intro n
   induction n with
-  | zero => intro pend e; exact kExtKeep_throw _
+  | zero => intro r pend e; exact kExtKeep_throw _
   | succ n ih =>
-    intro pend e
+    intro rl pend e
     show KExtKeep (do
       let v ← Red.view e
       if easyN v then
@@ -675,7 +774,13 @@ theorem kExtKeep_whnfCoreLoopW (d : Nat) (cheap : Bool) : ∀ (n : Nat) (pend : 
             pure r
           | .cont e' =>
             let st := !cheap && key
-            whnfCoreLoopWF2 Lm C fe eager K d cheap n (pushKey st e pend) e')
+            if cheap && key then
+              if rl = 1 then
+                match ← coreAgainHF2 Lm C fe eager K d e' with
+                | some a => pure a
+                | none => whnfCoreLoopWF2 Lm C fe eager K d cheap n 4 (pushKey st e pend) e'
+              else whnfCoreLoopWF2 Lm C fe eager K d cheap n (rl - 1) (pushKey st e pend) e'
+            else whnfCoreLoopWF2 Lm C fe eager K d cheap n rl (pushKey st e pend) e')
     refine kExtKeep_bind (kExtKeep_view _) (fun v => ?_)
     refine kExtKeep_ite (kExtKeep_bind (Knot.kExtKeep_storeChainFH _ _ _ _ _ _ _) (fun _ => kExtKeep_pure _)) ?_
     refine kExtKeep_bind (kExtKeep_appFn _) (fun h => ?_)
@@ -686,12 +791,15 @@ theorem kExtKeep_whnfCoreLoopW (d : Nat) (cheap : Bool) : ∀ (n : Nat) (pend : 
     · refine kExtKeep_bind (kExtKeep_whnfCoreStepW Lm C fe eager hC hK _ _ _ _) (fun r => ?_)
       split
       · exact kExtKeep_bind (Knot.kExtKeep_storeChainFH _ _ _ _ _ _ _) (fun _ => kExtKeep_pure _)
-      · exact ih _ _
+      · refine kExtKeep_ite (kExtKeep_ite (kExtKeep_bind (kExtKeep_coreAgainH Lm C fe eager hC hK _ _) (fun o => ?_)) (ih _ _ _)) (ih _ _ _)
+        split
+        · exact kExtKeep_pure _
+        · exact ih _ _ _
 
 /-- **`whnfCore`'s body.** -/
 theorem kExtKeep_whnfCoreBodyW (cheap : Bool) (d : Nat) (e : H) : KExtKeep (whnfCoreBodyWF2 Lm C fe eager K cheap d e) := by
   unfold whnfCoreBodyWF2
-  exact kExtKeep_whnfCoreLoopW Lm C fe eager hC hK d cheap _ [] e
+  exact kExtKeep_bind (kExtKeep_view _) (fun _ => kExtKeep_whnfCoreLoopW Lm C fe eager hC hK d cheap _ _ [] e)
 
 end Bodies
 
@@ -701,21 +809,21 @@ section Knot
 
 variable (Lm : Lim2) (C : EnvV → Bool → KnotH → WmFns) (fe : EnvV) {lr : EnvV → H → H → Array H → RM H}
   (hC : ∀ eager K, KnotKeepsX K → FnsKeepX (C fe eager K)) (hlr : ∀ L t args, KExtKeep (lr fe L t args))
-include hC hlr
+  {F : RawFns} (hF : Infer.RawKeepX F)
+include hC hlr hF
 
-/-- **The bodies that run the head machine** keep it, given the routines the machine calls and the one walk `lr`. -/
-theorem bodiesKeepX_headBodies : BodiesKeepX (headBodiesF2 Lm C fe (defeqBodyWF2 Lm C lr fe)) where
+theorem bodiesKeepX_headBodies : BodiesKeepX (headBodiesF2 Lm C fe F (defeqBodyWF2 Lm C lr fe)) where
   whnfCore := fun e _ hK c d i => kExtKeep_whnfCoreBodyW Lm C fe e (hC e _ hK) hK c d i
   whnf := fun e _ hK d i => kExtKeep_whnfBodyW Lm C fe e (hC e _ hK) hK d i
-  infer := (Bodies.bodiesKeepX_m3BodiesU5 Lm fe).infer
+  infer := fun e _ hK d i => Infer.kExtKeep_inferBodyRH Lm hF fe PropPW.kExtKeep_instLevelParamsH e hK d i
   inferIO := (Bodies.bodiesKeepX_m3BodiesU5 Lm fe).inferIO
-  defeq := fun e K hK d a b => kExtKeep_defeqBodyW Lm hK C fe e
-    (fun d lim t L args i => kExtKeep_wmCoreH Lm (P := wmPc C fe e K d lim) (hC e K hK) hK t L args i) hlr (hC e K hK).askRaw d a b
+  defeq := fun e K hK d a b => kExtKeep_movedH fe e d a b (kExtKeep_defeqBodyW Lm hK C fe e
+    (fun d lim t L args i => kExtKeep_wmCoreH Lm (P := wmPc C fe e K d lim) (hC e K hK) hK t L args i) hlr (hC e K hK).askRaw d a b)
   inferW := (Bodies.bodiesKeepX_m3BodiesU5 Lm fe).inferW
 
 /-- **The knot of these bodies**, at every level and in both towers. -/
-theorem knotKeepsX_headBodies (f : Nat) (e : Bool) : KnotKeepsX (knotHF2 Lm fe (headBodiesF2 Lm C fe (defeqBodyWF2 Lm C lr fe)) f e) :=
-  Knot.knotH_keepsX Lm fe (bodiesKeepX_headBodies Lm C fe hC hlr) f e
+theorem knotKeepsX_headBodies (f : Nat) (e : Bool) : KnotKeepsX (knotHF2 Lm fe (headBodiesF2 Lm C fe F (defeqBodyWF2 Lm C lr fe)) f e) :=
+  Knot.knotH_keepsX Lm fe (bodiesKeepX_headBodies Lm C fe hC hlr hF) f e
 
 end Knot
 

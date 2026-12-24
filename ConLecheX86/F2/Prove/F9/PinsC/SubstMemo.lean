@@ -192,7 +192,7 @@ theorem substAllF_find (hwf : st.WF) (hn : st.decodeN n = some N) (hr : st.decod
     simp only [Expr.substConstAll] at hvd
     simp only [decodeE_inj hwf hvd he]
   | fvar idx T =>
-    obtain ⟨ty, hv, -⟩ := decodeE_fvar_inv he
+    obtain ⟨_, ty, -, hv, -⟩ := decodeE_fvar_inv he
     rw [substAllF, hv]
     simp only [Expr.substConstAll] at hvd
     simp only [decodeE_inj hwf hvd he]
@@ -376,7 +376,7 @@ theorem substConstAllGo_map_eq_dec :
     rw [substConstAllGoF2, substAllF, decodeE_bvar_inv he]
     rfl
   | fvar idx T =>
-    obtain ⟨ty, hv, -⟩ := decodeE_fvar_inv he
+    obtain ⟨_, ty, -, hv, -⟩ := decodeE_fvar_inv he
     rw [substConstAllGoF2, substAllF, hv]
     rfl
   | sort u =>

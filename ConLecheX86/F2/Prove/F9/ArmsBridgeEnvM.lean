@@ -27,7 +27,7 @@ open ConLecheX86.F2.Prove.F9.Arms.BridgeEnv (meets_refine_res amC_post_intro wit
 open ConLecheX86.Prove.Store (StoreCells2 StoreImgOK2 StoreAcc2 StoreImg2 T1MCells T2MCells)
 open ConLecheX86.Prove.Env (EnvCells CRecAt EnvAcc EnvImg)
 open ConLecheX86.F2.Prove.Env (EnvRep FindArgs)
-open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc LpsAt u32At lpsWords)
+open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd LpsAt u32At lpsWords)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 
 variable [XHost] {L2 : Lim2} (O : Outer L2) (M : LMap) {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat}
@@ -105,13 +105,13 @@ theorem pre_quot {S B r14 r15 : BitVec 64} (h14 : r14 = S) (h15 : r15 = B) (d : 
 own bound (`PureW`'s fourth component, `8192 + 4 * |hs| ≤ M.endB`), so no hypothesis on the map is needed. -/
 theorem acc_quot {S B r14 r15 : BitVec 64} (h14 : r14 = S) (h15 : r15 = B) {d : DeclImg} {σ : St L2} {g : DG O}
     (hP : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ g)
-    (hA : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B) (hD : DeclAcc S d) :
-    StoreAcc2 r15 r14 g.w.img ∧ wT.acc r14 g.w.tv ∧ EnvAcc g.w.env ∧ DeclAcc r14 d ∧
+    (hA : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B) (hD : DeclRd S d) :
+    StoreAcc2 r15 r14 g.w.img ∧ wT.acc r14 g.w.tv ∧ EnvAcc g.w.env ∧ DeclRd r14 d ∧
       X86WP.RdOK (r14 + 8192#64) (4 * g.w.hs.length) := by
   rw [h14, h15]
   have hW := hP.2.1 hA
   have hH := hP.2.2.2
-  exact ⟨hW.1, hW.2.1, hW.2.2.1, hD, (X86WP.RdOK.of_wr hA.1).sub 8192 (4 * g.w.hs.length) (by omega)⟩
+  exact ⟨hW.1, hW.2.1, hW.2.2.1, hD, hA.1.1.sub 8192 (4 * g.w.hs.length) (by omega)⟩
 
 /-! ## env_find -/
 
@@ -259,7 +259,7 @@ theorem lpsNodup_bridge (h : ConLecheX86.Prove.F9.LpsNodup.lpsNodupC.Meets 0 l) 
     show X86WP.RdOK (y.d.bb + BitVec.ofNat 64 (8 * j))
       (8 * ((y.d.bw.drop j).take (lpsWords y.a.cv.lps.length)).length)
     rw [hlw]
-    exact (RdOK.of_wr hDA.2.2).sub (8 * j) (8 * lpsWords y.a.cv.lps.length) (by omega)
+    exact (hDA.2.2).sub (8 * j) (8 * lpsWords y.a.cv.lps.length) (by omega)
   · intro s hres
     refine entails_trans (lps_post O M y.S y.B y.d y.σ y.g _ j _ (by omega)) ?_
     refine amC_post_intro (A := ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L) (y := y)

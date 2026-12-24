@@ -38,8 +38,6 @@ open ConLecheX86.Prove.Walk (aWords StampsLe LiveFrom)
 namespace ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLP
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
-/-! ## 2. Lending the list: the contract `lpL` -/
-
 def NQ (x : ConLecheX86.F2.Prove.F9.Lp.NArgs) (S B : BitVec 64) (gen : BitVec 32) (aws : List (BitVec 64))
     (rsp : BitVec 64) : SepProp :=
   (X86WP.Heap.pointsToWords32 B x.us) ∗ ((S + 56#64) ↦₆₄ x.lim) ∗ ((S + 532#64) ↦₃₂ gen) ∗ ((S + 928#64) ↦₆₄ x.A) ∗

@@ -1,4 +1,5 @@
 import ConLecheX86.Hand.Prove.F7.ProjLazyAppBase
+import ConLecheX86.Prove.F7.ReduceNatBinEntry
 
 open Kraken.X64
 
@@ -43,7 +44,7 @@ theorem r_khead {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Con
   obtain ⟨htag, hfl, h2h, hend, hw32⟩ := ConLecheX86.Prove.Store.live_facts2 hok hvk
   have hu8 : (Node.e (NodeE.const kk us')).units = 8 := by simp [Node.units, Node.small, Node.words]
   rw [hu8] at hend
-  have hB' : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hB]; exact RdOK.of_wr hsA.2.1
+  have hB' : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hB]; exact hsA.2.1
   have hH : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * g.x1.hs.length) := by rw [hS]; exact hhA
   have hdi8 : s.regs.rdi.toBitVec.toNat + 8 ≤ g.x1.img.us.length := by omega
   have hu23 := ConLecheX86.Prove.Store.u64At_pack hpk2 hk32 hus32

@@ -4,7 +4,6 @@ import ConLecheX86.Prove.F1.PgViewC
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Bridge.KeptDefs
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Flush.Tiers2
 import ConLecheX86.F2.Prove.Env.InstallW
 import ConLecheX86.F2.Prove.Env.FactsOk
@@ -47,7 +46,6 @@ import ConLecheX86.F2.Prove.Lvl.EquivC
 import ConLecheX86.F2.Compose.Outer
 import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterFront
-import ConLecheX86.F2.Compose.OuterPins
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.M4a.IfaceWholeFacts
@@ -148,7 +146,6 @@ import ConLecheX86.F2.Prove.View.Laws.Geom
 import ConLecheX86.F2.Prove.View.Laws.KeptStep
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeLaws
-import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.F2.Prove.F1.PgViewC
 
 open Kraken.X64
@@ -188,7 +185,7 @@ theorem decls_size_ltJ {T : F2.Prove.F10.BiInit.BiTabs} {cap : Nat}
     (S B : BitVec 64) (hg : ConLecheX86.F2.Compose.FrPost.PostJ.postFactsJ room preB x g S B) :
     (g.p1.decls ++ g.p3.decls).size < 2 ^ 32 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, hvok, -⟩ := hg
-  exact hvok.1.size ▸ Nat.lt_of_le_of_lt hvok.1.nle hvok.2.dcap32
+  exact hvok.1.1.size ▸ Nat.lt_of_le_of_lt hvok.1.1.nle hvok.2.dcap32
 
 /-- **`hlen32` at the J form**: ORDER's length at the capped post's ghost is below `2 ^ 32`, with nothing left
 to supply. -/

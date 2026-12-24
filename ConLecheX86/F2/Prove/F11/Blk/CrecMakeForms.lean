@@ -3,7 +3,6 @@ import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.Frame
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.F11.G2.Forms

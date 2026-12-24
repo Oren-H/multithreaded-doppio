@@ -59,7 +59,7 @@ theorem s_same (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat}
   xenter hk
   obtain ⟨hctx, h13, hslh, ⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, ⟨hint, hval⟩,
     hM, ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hua, hub⟩ := hpre
-  have hsl : cStackSlack = 1048576 := rfl
+  have hsl : cStackSlack = 331776 := rfl
   have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
@@ -92,7 +92,7 @@ theorem s_same (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat}
   have hv32 : val < 2 ^ 32 := hlv.lt32 hwf
   have htv := ConLecheX86.F2.Prove.F7.Step.tag8 hok.arena hvv
   obtain ⟨⟨hSw, hBw, -, -, -⟩, -, -, -, -⟩ := id hacc
-  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact RdOK.of_wr hBw
+  have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact hBw
   have hwS' : WrOK s.regs.r14.toBitVec 4096 := by rw [h14s]; exact hSw
   have hWE : RdOK xc.env.eb (8 * xc.env.ews.length) := RdOK.of_wr hacc.2.2.1.1
   have hWR : RdOK xc.env.rb (8 * xc.env.rws.length) := RdOK.of_wr hacc.2.2.1.2.2.2

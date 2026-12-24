@@ -169,11 +169,14 @@ def AfterCellsLX8 (S B : BitVec 64) (d : DeclImg) (x : PromoArgs2 PV) (img' : St
 open ConLecheX86.Hand.Flush.ZeroSidePW (ZsArgsPW ZsCellsPW ZsArgsOKPW ZsArgsAccPW)
 
 /-- **`ZsCellsPW` less the arena limit's second word and the three words the promotion's post holds**: PWM's base
-word, its count word and its table's words, LONGV's words, then `ZsRestLX8`. -/
+word, its count word and its table's words, LONGV's words, FMASK's words, the open context's count, the states' table, the kept answers about recursors, the count and the account of the questions asked later, then `ZsRestLX8`. -/
 abbrev ZsRestPW (x : ZsArgsPW) (S : BitVec 64) : SepProp :=
   (((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase) ↦₆₄ x.pwmP) ∗
       ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ x.pwmCount) ∗ (x.pwmP ↦₆₄* x.pwmWs) ∗
-      ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oLongv) ↦₆₄* x.longWs)) ∗
+      ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oLongv) ↦₆₄* x.longWs) ∗
+      ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oFmask) ↦₆₄* x.maskWs) ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oCtxTop) ↦₆₄ x.ctxTop) ∗
+      ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oAskBase) ↦₆₄ x.askP) ∗ (x.askP ↦₆₄* x.askWs) ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oRk) ↦₆₄* x.rkWs) ∗
+      ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oNq) ↦₆₄ x.nq) ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oNqA) ↦₆₄ x.nqA)) ∗
     ZsRestLX8 x.toZsArgsLX8 S
 
 /-- **The contract's cells are that rest, the arena limit's second word and the three routed words.** PWM's group
@@ -186,13 +189,15 @@ theorem zs_cells_splitPW (x : ZsArgsPW) (S : BitVec 64) :
   rw [zs_cells_splitLX8 x.toZsArgsLX8 S]
   ac_rfl
 
-/-- **The cells after the zero step**: PWM's base word, its count word 0 and its table zeroed, LONGV zeroed, then
-`AfterCellsLX8`. -/
+/-- **The cells after the zero step**: PWM's base word, its count word 0 and its table zeroed, LONGV and FMASK zeroed, the open
+context's count 0, then `AfterCellsLX8`. -/
 def AfterCellsPW (S B : BitVec 64) (d : DeclImg) (x : PromoArgs2 PV) (img' : StoreImg2) (vi' : StoreTImg)
     (e' : EnvImg) (st2 : Store) (z : ZsArgsPW) (gw : BitVec 32) (aw : List (BitVec 64))
     (rest : SepProp) : SepProp :=
   (((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase) ↦₆₄ z.pwmP) ∗
-      ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗ z.pwm.zeroed ∗ (z.tbl3 S).zeroed) ∗
+      ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗ z.pwm.zeroed ∗ (z.tbl3 S).zeroed ∗ (z.mask S).zeroed ∗
+      ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oCtxTop) ↦₆₄ 0#64) ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oAskBase) ↦₆₄ z.askP) ∗ z.ask.zeroed ∗ (z.rk S).zeroed ∗
+      ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oNq) ↦₆₄ 0#64) ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oNqA) ↦₆₄ 0#64)) ∗
     AfterCellsLX8 S B d x img' vi' e' st2 z.toZsArgsLX8 gw aw rest
 
 structure ZeroCMF2 (I : Iface) (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D : PromoData I)
@@ -266,7 +271,7 @@ theorem zaccF2 (Z : ZeroCMF2 I F W RV D promote zero) (S B : BitVec 64) (d : Dec
     ZsArgsAccPW (Z.zs S B d s' g' w) t.regs.r14.toBitVec :=
   Z.acc_of S B d s' g' w t hp hacc hS
 
-/-- **The post** of `zsCPW`: PWM's base word, its count word 0 and its table zeroed, LONGV zeroed, then the side table zeroed and the second count word 0, the two run-long tables zeroed
+/-- **The post** of `zsCPW`: PWM's base word, its count word 0 and its table zeroed, LONGV and FMASK zeroed, the open context's count 0, then the side table zeroed and the second count word 0, the two run-long tables zeroed
 and `S_ARENA_LIMIT_APP` at the arena's end less three, then the level memo's base word and its area zeroed, then
 the level-parameter table zeroed and its count word 0; the two side tables come back zeroed, their four words
 unchanged and the two counts at 0, in front of `zsCJ`'s post, and the arena is joined as before. -/
@@ -274,7 +279,8 @@ theorem zpostF2 (Z : ZeroCMF2 I F W RV D promote zero) (S B : BitVec 64) (d : De
     (w : M3W I) (lo : BitVec 64) (hp : M3Pure F W RV D promote S B s' g' w) (hlo : I.LoOK g' lo) :
     (((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase) ↦₆₄ (Z.zs S B d s' g' w).pwmP) ∗
         ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗ (Z.zs S B d s' g' w).pwm.zeroed ∗
-        ((Z.zs S B d s' g' w).tbl3 S).zeroed) ∗
+        ((Z.zs S B d s' g' w).tbl3 S).zeroed ∗ ((Z.zs S B d s' g' w).mask S).zeroed ∗
+        ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oCtxTop) ↦₆₄ 0#64) ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oAskBase) ↦₆₄ (Z.zs S B d s' g' w).askP) ∗ (Z.zs S B d s' g' w).ask.zeroed ∗ ((Z.zs S B d s' g' w).rk S).zeroed ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oNq) ↦₆₄ 0#64) ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oNqA) ↦₆₄ 0#64)) ∗
     (((Z.zs S B d s' g' w).lpu2 S).zeroed ∗ ((S + ConLecheX86.Hand.Flush.ZeroSideLX8.oLpud2N) ↦₆₄ 0#64)) ∗
     (((Z.zs S B d s' g' w).wsc S).zeroed ∗ ((Z.zs S B d s' g' w).llq S).zeroed ∗
         ((S + ConLecheX86.Hand.Flush.ZeroSideLX8.oArenaLimitApp) ↦₆₄ ((Z.zs S B d s' g' w).arenaEnd - 3#64))) ∗

@@ -1,5 +1,5 @@
 import ConLecheX86.Carry.Tie
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86.Prove.F9.DeclTbl30C16
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
@@ -19,8 +19,8 @@ open ConLecheX86.Prove.F9.Decl (Iface)
 open ConLecheX86.Prove.F9.Flush (FlushI)
 
 set_option maxRecDepth 100000 in
-theorem f2_drv_fold_infix : ConLecheX86.Text.Version14.fn.drv_fold <:+: ConLecheX86.Text.Version14.code := by
-  delta ConLecheX86.Text.Version14.code
+theorem f2_drv_fold_infix : ConLecheX86.Text.Version26.fn.drv_fold <:+: ConLecheX86.Text.Version26.code := by
+  delta ConLecheX86.Text.Version26.code
   infix_tree
 
 variable {ro : Program}
@@ -28,17 +28,21 @@ variable {ro : Program}
 theorem hfold_fam (IM : CallArgs → ∀ [XHost], Iface)
     (LM : ∀ (a : CallArgs), ∀ [XHost], FlushI (IM a))
     (KM : ∀ (a : CallArgs), ∀ [XHost], ConLecheX86.F2.Prove.F9.FlushR.MemoSplit (LM a))
-    (hstep : ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    (CM : ∀ (a : CallArgs), ∀ [XHost], ∃ Cu, ConLecheX86.F2.Cap16.DrvFoldR.CurLaws (IM a) (LM a) Cu)
+    (NM : ∀ (a : CallArgs), ∀ [XHost], ConLecheX86.F2.Prove.F9.FlushR.StartStep (LM a))
+    (EM : ∀ (a : CallArgs), ∀ [XHost], ConLecheX86.F2.Prove.F9.FlushR.RiseStep (LM a))
+    (hstep : ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
       (ConLecheX86.Prove.F9.ArmX.stepXC (IM a)).Meets 0 (Kraken.Labels.label! "decl_step"))
-    (hflush : ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    (hflush : ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
       (ConLecheX86.F2.Prove.F9.FlushR.flushCR (IM a) (LM a)).Meets 0 (Kraken.Labels.label! "cap_flush")) :
-    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
       (ConLecheX86.Prove.F9.ArmX.withTbl
         (ConLecheX86.Prove.F9.Decl.Cap16Fold.foldFC (IM a) (LM a))).Meets 0
           (Kraken.Labels.label! "drv_fold") := by
   intro a _ _
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro) f2_drv_fold_infix
-  exact ConLecheX86.F2.Prove.F9.Tbl30C16R.drvFoldXFR_meets_code (IM a) (LM a) (KM a)
+  obtain ⟨_, hC⟩ := CM a
+  exact ConLecheX86.F2.Prove.F9.Tbl30C16R.drvFoldXFR_meets_code (IM a) (LM a) (KM a) hC (NM a) (EM a)
     (ConLecheX86.F2.Cap16.DrvFoldR.codeR_eq_text ▸ hk) (hstep a) (hflush a)
 
 end ConLecheX86.F2.Compose.Supply.HfoldFam

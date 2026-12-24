@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version14
+import ConLecheX86Text.Version26
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.G0.Alloc
@@ -10,7 +10,6 @@ import ConLecheX86.F2.Prove.F11.Nest.FrameMatesAtF2
 import ConLecheX86.F2.Prove.F11.G0.FvarRange
 import ConLecheX86.Compose.Bridge.WalkFuelK
 import ConLecheX86.F2.Compose.Bridge.RfvCtorNf
-import ConLecheX86.Compose.Bridge.MakerKnot
 import ConLecheX86.F2.Compose.Bridge.MakerLeaf
 import ConLecheX86.F2.Compose.Bridge.MkProjK
 import ConLecheX86.F2.Prove.F7.Infer.Sig
@@ -34,13 +33,6 @@ import ConLecheX86.Prove.F11.Iota.PartsAtEntry
 import ConLecheX86.Prove.F11.Iota.PartsAtPlp243
 import ConLecheX86.Prove.F11.Iota.PartsOfEntry
 import ConLecheX86.Prove.F11.Iota.PartsOfNone
-import ConLecheX86.Prove.F11.G0.Contracts
-import ConLecheX86.Prove.F11.View
-import ConLecheX86.Prove.F11.KCallees
-import ConLecheX86.Prove.F11.LeafForm
-import ConLecheX86.Prove.F11.G2.Forms
-import ConLecheX86.Prove.F5.SpineC
-import ConLecheX86Text.F11IotaRead1
 import ConLecheX86.Prove.F11.Iota.PartsOfFdOut
 import ConLecheX86.Prove.F11.Iota.PartsOfIdx
 import ConLecheX86.Prove.F11.G0.OpenModel
@@ -48,25 +40,14 @@ import ConLecheX86.Compose.Bridge.Inst1MKnot
 import ConLecheX86.Compose.Bridge.B20
 import ConLecheX86.Compose.Bridge.InstListW
 import ConLecheX86.Prove.F11.Tier
+import ConLecheX86.Prove.F11.G0.Contracts
 import ConLecheX86.Prove.F11.G0.Contracts2
 import ConLecheX86.Prove.F10.Mk0
-import ConLecheX86.Prove.Store.GenMakers
-import X86WP.Mech.Conseq
-import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.Prove.View.RBitsIntern
-import ConLecheX86.Prove.F11.StreamForm
-import ConLecheX86.Prove.F11.Nest.EForm
-import ConLecheX86.Prove.F11.Tbl.Contracts
-import ConLecheX86.Prove.F7.KFacts
-import ConLecheX86.Prove.F11.WalkArena
-import ConLecheX86.M4b.Proof.Install
-import ConLecheX86.Compose.Bridge.OpenPisModel
 import ConLecheX86.Prove.F11.StreamClosedK
 import ConLecheX86.Tactic.XentU2
-import ConLecheX86.Compose.Bridge.WTg
-import ConLecheX86.Compose.Bridge.DeclT
 import ConLecheX86.F2.Prove.Walk.Inst1M
 import ConLecheX86.F2.Compose.Bridge.OpenPisI
 import ConLecheX86.F2.Compose.Bridge.Inst1MKnot
@@ -121,8 +102,8 @@ variable [XHost]
 
 /-! ## `inst_lparams`' bundle, closed -/
 
-theorem w108Callees_closed : ConLecheX86.F2.Compose.Closed.PartC3.Callees :=
-  ConLecheX86.F2.Compose.Closed.C3Closed.w108Callees
+theorem part108Callees_closed : ConLecheX86.F2.Compose.Closed.PartC3.Callees :=
+  ConLecheX86.F2.Compose.Closed.C3Closed.part108Callees
     { lvlSubstC_dw_wTg := fun hk hs hm hi i0 =>
         ConLecheX86.F2.Prove.Lvl.Subst.lvl_subst_meets hk
           (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0))

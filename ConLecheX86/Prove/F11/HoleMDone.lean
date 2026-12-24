@@ -1,5 +1,4 @@
 import ConLecheX86.Prove.F11.HoleMFrame
-import ConLecheX86.Prove.Store.AccGrow
 
 open Kraken.X64
 
@@ -20,11 +19,6 @@ theorem noro_w32s (a : BitVec 64) : ∀ l : List (BitVec 32),
     SepProp.NoRO (ConLecheX86.Prove.Store.pointsToWords32 a l)
   | [] => SepProp.NoRO.emp
   | v :: l => SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo32 a v) (noro_w32s (a + 4#64) l)
-
-theorem noro_hot (S o0 o1 o2 o3 o4 : BitVec 64) (t : HotImg) : SepProp.NoRO (HotCells S o0 o1 o2 o3 o4 t) := by
-  unfold HotCells
-  exact .sepConj (.pointsTo64 _ _) (.sepConj (.pointsTo64 _ _) (.sepConj (.pointsTo64 _ _)
-    (.sepConj (.pointsTo64 _ _) (.sepConj (.pointsTo64 _ _) (noro_w32s _ _)))))
 
 /-! ## The owned buffer lent read-only -/
 

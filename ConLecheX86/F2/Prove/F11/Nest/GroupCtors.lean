@@ -1,7 +1,6 @@
 import ConLecheX86.F2.Prove.F11.Nest.GroupCtorsLemmas
 import ConLecheX86.F2.Prove.F11.Nest.Contracts2
 import ConLecheX86.Prove.F11.Nest.Code.IbNestGroup
-import ConLecheX86.F2.Prove.F11.Nest.Code.IbNestGroup
 import ConLecheX86.Prove.F0.GiveUp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
@@ -31,6 +30,7 @@ import ConLecheX86.F2.Prove.F11.InstPisWithModel
 import ConLecheX86.F2.Prove.F11.StreamRecs
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Gen.HideBV
 
 open Kraken.X64
 
@@ -388,7 +388,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code_ib_nest_group_ctors k) (L : ConLec
     · refine ⟨⟨?_, rfl, rfl, Nat.zero_le _, h14', h15', ?_, hkept, ⟨by rw [← h14']; exact h14,
         by rw [← h15']; exact h15, by rw [← hsp]; exact hal, hφ, hlim, by rw [← hsp]; exact hneed',
         by rw [← hsp]; exact harea, hra, hroom, hn32, hnames⟩, hdi, Done.zero _ _ _ _ _, hrep, IGeom.refl' T _, hka,
-        ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ?_, trivial, ?_, haw, fun j hj => absurd hj (Nat.not_lt_zero _),
+        ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl, ?_, trivial, ?_, haw, fun j hj => absurd hj (Nat.not_lt_zero _),
         hws, rfl, hE, fun c hc => by simp [csAll] at hc⟩, ?_⟩
       · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
       · first | rfl | exact hdf
@@ -437,7 +437,9 @@ theorem r_scan {k : Nat} (hk : XInfixAt code_ib_nest_group_ctors k) (L : ConLech
   have hrsp_sub : (s.regs.rsp.toBitVec - BitVec.ofNat 64 (s.regs.rsp.toBitVec.toNat - a.lo.toNat)) = a.lo := by
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := harea.1; omega
-  xrun hk
+  xstep 3
+  focus xrun hk
+  rotate_left 1
   case ht.h.h.h.h =>
     rename_i hge _ _
     have hn : g.rs.length = a.a.grp.length := by
@@ -566,7 +568,8 @@ theorem r_scan {k : Nat} (hk : XInfixAt code_ib_nest_group_ctors k) (L : ConLech
         delta IAt ctnSig
         dsimp only
         simp only [ConLecheX86.F2.Prove.F11.Nest.NC.out]
-        xrun hk
+        xstep 4
+        all_goals bv_pruneK
         xend
         exact ConLecheX86.F2.Prove.F11.ibEC.out_end T ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 (by first | rfl | exact hdf) hkept
           (end_any' hm (by xent))
@@ -619,7 +622,7 @@ theorem r_scan {k : Nat} (hk : XInfixAt code_ib_nest_group_ctors k) (L : ConLech
             g.aw.set g.rs.length s1.regs.rdx.toBitVec, g.ws, g.p0⟩)
           · refine ⟨⟨htsp, hbp, ?_, ?_, h14, h15, ?_, hkept, hent, hp0, ?_, hrep1, IGeom.trans' T hgeo hgeo1, hka1,
               ⟨fun h e he => hext1.nodes h e (hext.nodes h e he), Nat.le_trans hext.top hext1.top,
-                hext1.cap.trans hext.cap⟩, Nat.le_trans hφ1 hφ,
+                hext1.cap.trans hext.cap, hext1.ctx.trans hext.ctx⟩, Nat.le_trans hφ1 hφ,
               ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk, hA8,
               chainOK_append hchain ⟨hrep2, hlps2, hc1', hc2'⟩, ?_, ?_,
               ?_, hws, hx1.trans henv, hE, ?_⟩, hbx⟩
@@ -709,7 +712,9 @@ theorem r_copy {k : Nat} (hk : XInfixAt code_ib_nest_group_ctors k) (L : ConLech
       omega)
     rw [drop_rcAt hin']
     simp only [Chain, RcCells, pointsToWords64_cons]
-    xrun hk
+    xstep 5
+    focus xrun hk
+    rotate_left 1
     · rw [hci]
       xrun hk
       have hcwi : (rcAt g.rs i).cw.length = 3 * (rcAt g.rs i).cs.length := hok.1.1
@@ -736,7 +741,9 @@ theorem r_copy {k : Nat} (hk : XInfixAt code_ib_nest_group_ctors k) (L : ConLech
   ·
     have hin' : i = a.a.grp.length := by omega
     subst hin'
-    xrun hk
+    xstep 4
+    focus xrun hk
+    rotate_left 1
     · rename_i hb
       exfalso
       have h1 : s.regs.r12.toBitVec.toNat < s.regs.rbp.toBitVec.toNat := by simpa [BitVec.ult] using hb
@@ -881,7 +888,9 @@ theorem r_word {k : Nat} (hk : XInfixAt code_ib_nest_group_ctors k) (L : ConLech
   ·
     have hdl' : d = (rcAt g.rs i).cw.length := by omega
     subst hdl'
-    xrun hk
+    xstep 3
+    focus xrun hk
+    rotate_left 1
     · rename_i hb
       exfalso
       have e : s.regs.r13.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [h13]; simp)
@@ -926,17 +935,5 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Nest Co
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Nest
 
 variable [XHost]
-
-/-- **`ib_nest_group_ctors` meets `groupCtorsC T 160`** (the statement of `Stated.ib_nest_group_ctors_meets`). -/
-theorem ib_nest_group_ctors_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_group k) (T : TierI)
-    (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V)
-    (hnc : (nestContainerC T L 80).Meets 0 (Kraken.Labels.label! "ib_nest_container"))
-    (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc")) :
-    (groupCtorsC T L 160).Meets 0 (Kraken.Labels.label! "ib_nest_group_ctors") :=
-  have hk : XInfixAt ConLecheX86.Prove.F11.Nest.Code.IbNestGroup.code k := ConLecheX86.F2.Prove.F11.Nest.Code.IbNestGroup.code_eq_text ▸ hk
-  GroupCtorsP.gc_meets_code T
-    (XInfixAt.append_left (a := Code.IbNestGroup.code_ib_nest_group_ctors)
-      (XInfixAt.append_left (a := Code.IbNestGroup.code_ib_nest_group_ctors ++ Code.IbNestGroup.code_ib_nest_frame_mates)
-        hk)) L hnc hal
 
 end ConLecheX86.F2.Prove.F11.Nest.Proof

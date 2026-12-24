@@ -46,7 +46,6 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
-import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
@@ -525,7 +524,7 @@ theorem names_tail {k : Nat} (hk : XInfixAt fnIbNestFrame k)
   subst hb hr hK hw0 hw1 hw2 hw3 hw4
   conv in List.drop 9 ConLecheX86.F2.Prove.F11.Nest.PosFileCode.b33 => simp only [ConLecheX86.F2.Prove.F11.Nest.PosFileCode.b33, List.drop_succ_cons, List.drop_zero]
   obtain ⟨hc14, -, hc16, -, hcarea, hclim, hcslack, -, -, hra, -, -, -, -, -⟩ := id hCom
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hrsp : s2.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 232 := by
     rw [hReg.1]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; omega
   have hlo : x.lo.toNat + 232 ≤ t.regs.rsp.toBitVec.toNat := by omega
@@ -687,7 +686,7 @@ theorem names_call {k : Nat} (hk : XInfixAt fnIbNestFrame k) (hc : c + 240 ≤ c
   subst hb hr hK
   simp only [ConLecheX86.F2.Prove.F11.Nest.PosFileCode.b33, List.drop_succ_cons, List.drop_zero]
   obtain ⟨hc14, hc15, hc16, -, hcarea, hclim, hcslack, hcfuel, -, hra, -, -, hhi, -, -⟩ := id hCom
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hrsp : s1.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 232 := by
     rw [hReg.1]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; omega
   have harea8 : StackArea x.lo (s1.regs.rsp.toBitVec - 8#64) := by
@@ -790,7 +789,7 @@ theorem names_exit {k : Nat} (hk : XInfixAt fnIbNestFrame k) (hc : c + 240 ≤ c
   simp only [List.getD_cons_succ, List.getD_cons_zero] at hw0 hw1 hw2 hw3 hw4
   have hG8 : RdOK w3 8 := by
     rw [hw3]; have := hgw.2.2.1.sub 0 8 (by omega); simpa using this
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hlo : x.lo.toNat + 232 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hsr, hsw⟩ : StackAt 232 t.regs.rsp.toBitVec := hcarea.guard hlo
   have hbr : RdOK s.regs.rbp.toBitVec 240 := by rw [hReg.2.2.2.2.2.2.1]; exact hsr
@@ -1188,7 +1187,7 @@ theorem copy_exit {k : Nat} (hk : XInfixAt fnIbNestFrame k)
     exact ⟨_, _, _, _, _, _, _, _, _, rfl⟩
   simp only [List.getD_cons_succ, List.getD_cons_zero] at hw0 hw1 hw2 hw3 hw4 hrax hseg hP2
   obtain ⟨-, -, -, -, hcarea, hclim, hcslack, -, -, hra, -, -, -, -, -⟩ := id hCom
-  have hcs : cStackSlack = 1048576 := rfl
+  have hcs : cStackSlack = 331776 := rfl
   have hlo : x.lo.toNat + 232 ≤ t.regs.rsp.toBitVec.toNat := by omega
   obtain ⟨hsr, hsw⟩ : StackAt 232 t.regs.rsp.toBitVec := hcarea.guard hlo
   have hbr : RdOK s.regs.rbp.toBitVec 240 := by rw [hReg.2.2.2.2.2.2.1]; exact hsr

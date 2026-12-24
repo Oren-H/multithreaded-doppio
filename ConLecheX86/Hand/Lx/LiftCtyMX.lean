@@ -15,11 +15,11 @@ open ConLecheX86.Prove.F5c.Lift.Facts (sigmaC sigmaC_meets namesDec_of_mem ext_r
   levels_decode viewE_of_decodeE constTyAtFH_hit constValAtFH_hit BvarOK.res)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Prove.F5c.Lift.CvalM (withLitM ximgM meets_of_withLitM)
-open ConLecheX86.Hand.Lx (LxOK LxCells LxAcc lxWordsN)
-open ConLecheX86.Hand.Lx.CtAtX (CtArgsX CtMemX ctAtCX ctyAtCX)
+open ConLecheX86.Hand.Lx (LxOK NaOK LxCells LxAcc lxWordsN)
+open ConLecheX86.Hand.Lx.CtAtX (CtArgsX CtMemX ctAtCX ctyAtCX ctyHeld ctyHeld_none ctyHeld_some ctyHeld_eq_zero)
 open ConLecheX86.Hand.Kept
 open ConLecheX86.F2.Prove.F5c.Lift.Cty.LX (ghostX)
-open ConLecheX86.F2.Prove.F5c.Lift.CvalM.LX (frameMX mem_eqMX ximgXM krep_swapXM kgeom_swapXM)
+open ConLecheX86.F2.Prove.F5c.Lift.CvalM.LX (frameMX mem_eqMX ximgXM krep_swapXM kgeom_swapXM decl_ofPost)
 
 namespace ConLecheX86.F2.Prove.F5c.Lift.CtyM.LX
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F5c ConLecheX86.Prove.F5c.Lift
@@ -41,7 +41,7 @@ theorem coreMS (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (hl1 : (a.x.kept.lr.getLsbD 1, a.x.kept.lr.getLsbD 2) = a.σ.store.strRes) (hlim : a.lo.toNat + cStackSlack ≤ a.lim.toNat)
     {S : BitVec 64} {rax : Nat} {st' : Store} {img' : StoreImg2} {vi' : StoreTImg} {ws' : List (BitVec 64)}
     {gen' : BitVec 32} {f' : Nat}
-    (hP : CtPost 0 ctyRead (fun c => some c.cv.type) (ghost (P a.x.tv) a a.x.img a.x.tv a.x.env a.x.kept n us) S
+    (hP : CtPost 0 ctyHeld (fun c => some c.cv.type) (ghost (P a.x.tv) a a.x.img a.x.tv a.x.env a.x.kept n us) S
       rax st' img' vi' ws' gen' f') :
     ∃ σ' : RState, constTyAtFH a.fe (constTyComputeF2 a.fe) a.a.k a.σ = .ok (rax, σ') ∧ LiveE σ'.store rax ∧
       KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) a.fe
@@ -61,22 +61,28 @@ theorem coreMS (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
       ConLecheX86.F2.Prove.View.keptGeomW a.x.kept (keptW' a.x.kept g w) := fun g w hw =>
     ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hw.trans hk.1.walkLen.symm, rfl, rfl, rfl, rfl, rfl,
       rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩
-  by_cases h0 : ctyRead a.x.img.us a.a.k ≠ 0
+  by_cases h0 : ctyHeld a.x.img.us a.a.k ≠ 0
   ·
     replace hif := Eq.mp (if_pos h0) hif
     obtain ⟨rfl, rfl, rfl, rfl⟩ := hif
-    have hget : a.σ.constTy.get? a.a.k = some (ctyRead a.x.img.us a.a.k) := by
-      rw [hty, ConLecheX86.Prove.Kept.dec32_def, if_neg h0]
-    refine ⟨a.σ, constTyAtFH_hit hget, hk.2.liveT89 _ _ (Or.inl hget), ⟨hok, htok, henvW, hh, ?_⟩,
-      ⟨⟨rfl, Nat.le_refl _, rfl, rfl, rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl, hkg _ _ hwl⟩, Store.Ext.refl _,
+    have h1 : 1 < ctyRead a.x.img.us a.a.k := Nat.lt_of_not_le fun hle => h0 (ctyHeld_none hle)
+    have hget : a.σ.constTy.get? a.a.k = some (ctyHeld a.x.img.us a.a.k) := by
+      rw [hty, ConLecheX86.Prove.Kept.dec32_def, if_neg (by omega), ctyHeld_some h1]
+    rw [← ctyHeld_some h1] at h1
+    refine ⟨a.σ, constTyAtFH_hit hget h1, hk.2.liveT89 _ _ (Or.inl ⟨hget, Nat.ne_of_gt h1⟩), ⟨hok, htok, henvW, hh, ?_⟩,
+      ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl, hkg _ _ hwl⟩, Store.Ext.refl _,
       ConLecheX86.F2.Prove.F7.KPadsKept.of_eq _ _ _, rfl⟩
-    exact ⟨⟨hk.1.krel, hk.1.t89, hk.1.t11, hk.1.side, hk.1.leqvVals, hk.1.inst, hwl, hst, hk.1.lrel, hk.1.lbound,
+    exact ⟨⟨hk.1.krel, hk.1.t89, hk.1.t11, hk.1.side, hk.1.leqvVals, hk.1.inst, hwl, hst, hk.1.lrel, hk.1.lbound, hk.1.hbound,
         hk.1.lbvLen, hk.1.lbvFit, hk.1.lbvOK, hk.1.geom⟩,
       { hk.2 with }⟩
   ·
     replace hif := Eq.mp (if_neg h0) hif
-    have h00 : ctyRead a.x.img.us a.a.k = 0 := Decidable.of_not_not h0
-    have hnone : a.σ.constTy.get? a.a.k = none := by rw [hty, h00]; rfl
+    have h00 : ctyRead a.x.img.us a.a.k ≤ 1 := ctyHeld_eq_zero.mp (Decidable.of_not_not h0)
+    have hnone : ∀ v, a.σ.constTy.get? a.a.k = some v → v ≤ 1 := fun v hv => by
+      rw [hty, ConLecheX86.Prove.Kept.dec32_def] at hv
+      split at hv
+      · cases hv
+      · cases hv; exact h00
     obtain ⟨c, tm, usL, st1, img1, hfnd, htm, hl, hrun, hr0, hr32, hok1, htok1, -, hss, hput⟩ := hif
     replace htok1 : storeT2.ok st1 img1 vi' ∧ ConLecheX86.F2.Prove.View.wTGeom a.x.tv vi' := hF.leave htok1
     cases htm
@@ -103,7 +109,7 @@ theorem coreMS (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
       · show (a.x.kept.lr.getLsbD 1, a.x.kept.lr.getLsbD 2) = st1.strRes
         rw [hgr.strRes]; exact hl1
       · show a.lo.toNat + 16 ≤ a.lim.toNat
-        have : cStackSlack = 1048576 := rfl
+        have : cStackSlack = 331776 := rfl
         omega
     obtain ⟨s1, hfr, hst1, h89⟩ := ConLecheX86.F2.Compose.LinkF8.Ct.link_ctty_put_t89 (s := { a.σ with store := st1 })
       hk1.1.t89 rfl hfok rfl ⟨n, us, hnode1⟩ (k3_lt hok1 hnode1) (Nat.pos_iff_ne_zero.mp hr0) hr32 hput
@@ -125,18 +131,18 @@ theorem coreMS (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
         { a.σ with store := { st1 with res := r }, constTy := m } := by
       rw [hm, hs1, hstore]
     have hgeom : Geom a.x.img img' := by
-      obtain ⟨gl, -, gt, gtabs⟩ := hss.1
+      obtain ⟨gl, -, gt, gtabs, gkeep⟩ := hss.1
       rw [himg']
-      exact ⟨hws.len.trans gl, gt, gtabs⟩
+      exact ⟨hws.len.trans gl, gt, gtabs, gkeep⟩
     rw [hσ'] at h89
     have hlive1 : LiveE st1 rax := viewE_of_decodeE hdr
     have hct := congrArg RState.constTy hs1
-    have h89' : ∀ h w, (m.get? h = some w ∨ a.σ.constVal.get? h = some w) →
-        (a.σ.constTy.get? h = some w ∨ a.σ.constVal.get? h = some w) ∨ LiveE { st1 with res := r } w := by
+    have h89' : ∀ h w, ((m.get? h = some w ∧ w ≠ 1) ∨ a.σ.constVal.get? h = some w) →
+        ((a.σ.constTy.get? h = some w ∧ w ≠ 1) ∨ a.σ.constVal.get? h = some w) ∨ LiveE { st1 with res := r } w := by
       intro h w hw
-      rcases hw with hw | hw
+      rcases hw with ⟨hw, hw1⟩ | hw
       · rcases hmget h w hw with ho | hw'
-        · rw [hct] at ho; exact Or.inl (Or.inl ho)
+        · rw [hct] at ho; exact Or.inl (Or.inl ⟨ho, hw1⟩)
         · rw [hw']; exact Or.inr (LiveE.ext (ext_res st1 r) hlive1)
       · exact Or.inl (Or.inr hw)
     have hRB : ConLecheX86.Prove.View.RBase { st1 with res := r } a.fe := by
@@ -156,7 +162,7 @@ theorem coreMS (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
             ⟨rfl, rfl, rfl⟩ rfl rfl rfl h89' rfl
           ⟨rfl, rfl, rfl⟩ hRB hok1.wf⟩
     · rw [hσ']
-      exact Store.Ext.trans hx1 ⟨fun _ _ he => he, Nat.le_refl _, rfl⟩
+      exact Store.Ext.trans hx1 ⟨fun _ _ he => he, Nat.le_refl _, rfl, rfl⟩
     ·
       rw [hσ']
       have hoff := ConLecheX86.F2.Prove.F5c.Lift.Cty.post_offKeep (by decide)
@@ -168,8 +174,7 @@ theorem coreMS (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
 
 /-! ## The lift -/
 
-/-- **`const_ty_at` with LX at the map: native -> knot form** (`Lift.CtyM.ctyKL_of_nativeGM` with `ctyAtCX`
-for `ctyAtC`): the native contract at every view `NV.tv (P i0)` of a family `P` that fits gives the knot form
+/-- **`const_ty_at` with LX at the map: native -> knot form** : the native contract at every view `NV.tv (P i0)` of a family `P` that fits gives the knot form
 at the map's whole view in the `withLitM` form. -/
 theorem ctyKXL_of_nativeGM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
     {P : StoreTImg → Store → StoreImg2 → StoreTImg → Prop}
@@ -204,7 +209,7 @@ theorem ctyKXL_of_nativeGM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
       have : fuelTop = 4611686018427387904 := rfl
       omega
     refine ⟨⟨⟨hok, hF.enter htok henvW.decls, henv, hv, ConLecheX86.Link.decodeE_isSome_of_view hok.wf hv, hf, hl0,
-      hl1, fun hb => nameOK_of_rep henv hb, hk.1.walkLen, hk.2.wfit, hk.1.stamps⟩, hlxOK,
+      hl1, fun hb => nameOK_of_rep henv hb, hk.1.walkLen, hk.2.wfit, hk.1.stamps⟩, ⟨hlxOK, FrLx.OK.na hfx htie⟩,
       ConLecheX86.F2.Prove.F5c.Lift.Ilp.LX2.lxb_fit hxA.2⟩, hrdi, ?_, hlim, hneed⟩
     intro c tm hc htm
     cases htm
@@ -227,12 +232,15 @@ theorem ctyKXL_of_nativeGM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
       Entails.sepExists_elim fun ws' => Entails.sepExists_elim fun gen' => Entails.sepExists_elim fun f' =>
         Entails.sepExists_elim fun lxws' => ?_
     refine Entails.trans (Entails.of_eq (sepConj_assoc _ _ _)) (Entails.pure_left fun hPX => ?_)
-    obtain ⟨hP, hlx'⟩ := hPX
+    obtain ⟨hP, hlx', hna'⟩ := hPX
     obtain ⟨σ', hrun, hlive, hrep', hgeom, hext, hpk, hst⟩ := coreMS M L hF a hv hrep hl0 hl1 hlim hP
     have hlx : LxOK σ'.store (FrLx.lxBase a.S) lxws' := by rw [hst]; exact hlx'
+    have hdl : σ'.store.decl = a.σ.store.decl := by rw [hst]; exact decl_ofPost hP
+    have hna : NaOK (FrLx.nmOf a.fe.base σ'.store) (FrLx.lxBase a.S) lxws' :=
+      hna'.mono (FrLx.nmOf_ext hext.nodes fun n _ => congrArg (fun d => d.getD n 0) hdl)
     refine Entails.sepExists_right s.regs.rax.toBitVec.toNat (Entails.sepExists_right σ' (Entails.sepExists_right
       (ximgXM M L a.S a.x img' vi' gen' ws' lxws') (Entails.sepExists_right f' ?_)))
-    refine Entails.pure_right ⟨hrun, ⟨rfl, hlive⟩, krep_swapXM M L hrep' hlx, kgeom_swapXM M L hgeom, hext, hP.1,
+    refine Entails.pure_right ⟨hrun, ⟨rfl, hlive⟩, krep_swapXM M L hrep' hlx hna, kgeom_swapXM M L hgeom, hext, hP.1,
         hpk⟩ ?_
     rw [hr14, hr15]
     refine Entails.trans (sepConj_mono_right (sepConj_mono_right
@@ -241,8 +249,7 @@ theorem ctyKXL_of_nativeGM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
     exact Entails.of_eq (mem_eqMX M L (P a.x.tv) a.S a.B t.noMem.regs.rsp.toBitVec a.lim a.lo
       (ximgXM M L a.S a.x img' vi' gen' ws' lxws') f' a.e st' a.fe a.a.k n us).symm
 
-/-- **The lift with LX at the map, at the view `dwT (wTg i0)`** (`Lift.CtyM.ctyKL_of_native_dwM` with
-`ctyAtCX`). -/
+/-- **The lift with LX at the map, at the view `dwT (wTg i0)`**. -/
 theorem ctyKXL_of_native_dwM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
     (hn : ∀ i0, (ctyAtCX (F2.Compose.Bridge.dwT (F2.Compose.Bridge.wTg i0))).Meets 0
       (Kraken.Labels.label! "const_ty_at")) :
@@ -250,8 +257,7 @@ theorem ctyKXL_of_native_dwM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
         (Kraken.Labels.label! "const_ty_at") :=
   ctyKXL_of_nativeGM M L ConLecheX86.F2.Prove.F5c.Lift.NV.fit_d hn
 
-/-- **`const_ty_at` with LX in the plain knot form at the map's whole view** (`Lift.CtyM.ctyK_plain_dwM` with
-`ctyAtCX`): the map's `KeptMore M` carries `lit`, so `View.litResOK_iff` discharges the two bits out of the
+/-- **`const_ty_at` with LX in the plain knot form at the map's whole view**: the map's `KeptMore M` carries `lit`, so `View.litResOK_iff` discharges the two bits out of the
 knot form's own `args`. -/
 theorem ctyKX_plain_dwM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
     (hn : ∀ i0, (ctyAtCX (F2.Compose.Bridge.dwT (F2.Compose.Bridge.wTg i0))).Meets 0
