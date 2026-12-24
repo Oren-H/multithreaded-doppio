@@ -1,0 +1,37 @@
+name: Checker CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Release binary and Arena tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the release binary against check.conf
+        shell: bash
+        run: |
+          test -x checker/bin/doppio
+          awk '$1 == "sha256" { print $2 "  checker/bin/doppio" }' check.conf | sha256sum --check --strict -
+
+      - name: Download the archived December 2026 Arena tests
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --silent --show-error --retry 3 \
+            --output arena-tests.tar.gz \
+            https://arena.lean-lang.org/round/2026-12/lean-arena-tests.tar.gz
+          echo '9eed60df0425cd93b7b672c507441d21734119e40ea448f524046a93ad7354d2  arena-tests.tar.gz' | sha256sum --check --strict -
+
+      - name: Check the Arena verdicts
+        run: python3 .github/scripts/check-arena.py checker/bin/doppio "$RUNNER_TEMP/arena-tests.tar.gz"

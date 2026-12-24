@@ -1,0 +1,54 @@
+name: Verify release proofs
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Label of a large, isolated Ubuntu x64 runner available to this repository
+        required: true
+        type: string
+
+      revision:
+        description: Doppio commit, tag, or branch to verify (defaults to the workflow commit)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Doppio.sound and Doppio.safe
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Lean
+        shell: bash
+        run: |
+          if ! command -v elan >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --yes --no-install-recommends elan
+          fi
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+
+      - name: Build the proofs and check the exported declarations
+        env:
+          LEAN_NUM_THREADS: "8"
+        run: ./check.sh --jobs=4 --out="$RUNNER_TEMP/doppio-proof"
+
+      - name: Save verification logs on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: proof-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/doppio-proof/*.log
+            ${{ runner.temp }}/doppio-proof/*.err
+          if-no-files-found: ignore
+          retention-days: 7

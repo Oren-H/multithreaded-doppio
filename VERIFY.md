@@ -12,6 +12,19 @@ theory, and none of them proves `False`. The names you will meet:
 - **`check.conf`**: what the check expects: the statement, the SHA-256 of the program, the versions of con-leche and
   Kraken. The check fails if it finds something else.
 
+## GitHub Actions
+
+**Checker CI** checks the release binary against `check.conf` and runs the small inputs from the
+[archived December 2026 Lean Kernel Arena round](https://arena.lean-lang.org/round/2026-12/) on
+pull requests and pushes to `main`. A wrong verdict, error, timeout, or new decline fails the job.
+
+To run the full check below, open **Actions → Verify release proofs → Run workflow** on
+`main`. Enter the label of a large Ubuntu x64 runner available to this repository. To check a
+specific release, enter its commit, tag or branch in `revision` (for example, `release-20261224`).
+Use a GitHub-hosted larger runner or a fresh, isolated runner with sufficient RAM and free disk
+for the build and export. The workflow runs `check.sh` from a clean checkout with eight Lean
+threads and four con-leche workers. The run log records the verdict for both theorems.
+
 ## In short
 
 The check builds and runs the code of this repository on your machine, as every Lean build does. `--jobs=8` gives
