@@ -247,11 +247,12 @@ Four parts, each a Lean theorem of its own.
 | `kraken/` | the instruction semantics: a copy of a public commit of Kraken, unchanged, in a folder named after the commit |
 | `checker/build-start.sh`, `checker/maker/` | the script that assembles and links the binary again |
 | `check.sh`, `check.conf`, `VERIFY.md`, `tools/check-planted/` | the check, and the test of `check.sh` itself |
+| `LICENSE` | the licence of this work: the Apache License, Version 2.0 |
 | `THIRD-PARTY-NOTICES.md`, `LICENSES/` | what comes from other projects, and their licences |
 
 ## Licences
 
-`<<LICENCE OF THIS WORK: to be stated here and in a LICENSE file before publication>>`
+Doppio is licensed under the Apache License, Version 2.0; the file `LICENSE` holds its text.
 
 Doppio stands on the work of others. The proof of the checker is in part derived from the proofs of con-leche and of
 [con-ron](https://github.com/leanprover/con-ron), con-leche in Rust with its own proofs (both Apache License 2.0): in
