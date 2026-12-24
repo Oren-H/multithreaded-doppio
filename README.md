@@ -1,5 +1,7 @@
 # Doppio: con-leche in neurocompiled x86-64 assembly
 
+Doppio is an experimental, unsupported research preview.
+
 Doppio is a program that checks Lean proofs, and its own machine code comes with a Lean proof: **when Doppio says yes
 to a file, the theorems and definitions in it have a model in every set theory, and none of them proves `False`.**
 
@@ -31,6 +33,13 @@ Doppio checks by con-leche's rules, with an algorithm of its own. It is assembly
 that AI agents wrote it directly, with no compiler in between, down to the first instructions of the process. They
 also designed the algorithm and wrote the tests and the proofs, these in part after the proofs of con-leche and
 con-ron ("Licences"); a human started and steered the work.
+
+## Mathlib benchmark
+
+This release accepted the [Lean Kernel Arena’s Mathlib export](https://arena.lean-lang.org/test/mathlib/) for Lean 4.38.0-rc1. It executed
+99,098,273,699 user-space instructions, took 55.76 seconds, and reached 10.65 GiB of peak resident memory.
+The run started at 12:56:59 UTC on December 24, 2026, on an EC2 `r7a.2xlarge` instance running Amazon Linux 2023.
+We kept one AMD EPYC 9R14 vCPU online and warmed the input file cache before timing the checker.
 
 ## What is guaranteed
 
