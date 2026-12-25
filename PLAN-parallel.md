@@ -1,0 +1,329 @@
+# Plan: parallel Doppio (range workers + verified recombination)
+
+Status: a plan, written from reading the repo and con-leche (commit e3f386a). Nothing has been built or
+changed. No Lean is installed in the session that wrote this, so every statement about Lean proofs is from
+reading, not compiling.
+
+## 1. The architecture in plain language
+
+- Today Doppio checks declarations one after another. Each is checked, then installed into the environment
+  so later ones can use it.
+- A declaration's check has a cheap part (is the name new, is the type well formed, install it) and an
+  expensive part (does the proof or definition body really have the stated type).
+- A **worker** is the same Doppio binary given a range `[LO, HI)` of declaration positions. Before `LO` it
+  does only the cheap part, inside the range it does the full check, and it stops at `HI`.
+- A **launcher** starts N workers on the same file with ranges that tile `0..∞` and answers yes only if
+  every worker says yes.
+- A **splitter** picks the cut points so the chunks take about equal time. It affects speed only, never
+  correctness.
+- Why this is sound: each worker's yes means "assuming everything before position k is fine, declaration k
+  is fine" for every k in its range. If every position belongs to some worker, a short induction turns
+  that into "the whole file is fine". That induction is the **recombination theorem**.
+- A worker never has to trust the unchecked prefix. If the prefix is wrong, the worker that owns the wrong
+  declaration says no.
+- Run without a range, the binary behaves exactly as today and keeps today's theorem.
+
+```
+                 file.ndjson
+                      |
+   splitter (untrusted, speed only): cut points 0 < c1 < c2 < c3
+                      |
+      +---------------+---------------+---------------+
+   worker 0        worker 1        worker 2        worker 3
+   [0,c1)          [c1,c2)         [c2,c3)         [c3,inf)
+   parse           parse           parse           parse
+   check 0..c1     install 0..c1   install 0..c2   install 0..c3
+                   check c1..c2    check c2..c3    check c3..end
+      |               |               |               |
+      +------- launcher: status of the lowest-numbered worker that is not 0, else 0
+```
+
+## 2. Findings in the code that make this workable
+
+**Check and install are interleaved, but the expensive part is one call.**
+- `drv_fold` loops over an order array and calls `decl_step` per record (`checker/asm/drv_fold.s:9-27`).
+  The count is read once from `1200(%r14)` (line 9).
+- `decl_step` calls `decl_gate`, `basis_names_ok`, `env_facts_ok` (`decl_step.s:10-18`). `decl_gate` wraps
+  `decl_kind` with the `String` gate (`decl_gate.s:58-85`). `decl_kind` dispatches on the record's kind
+  byte (`decl_kind.s:6-22`).
+- The three value-carrying arms (def, thm, opaque) each call `value_check` exactly once
+  (`decl_arms.s:137, 210, 254`). `value_check` (`decl_arms.s:5-77`) is infer-the-value plus
+  defeq-with-the-type. Nothing else calls it.
+- The install (`env_install_cv.s`) copies fields of the record and needs no result of the value check.
+- Inductive blocks, axioms, quot and the Nat/byte/String certificates set state that later checks rely on.
+  The plan leaves all of those untouched and always executed.
+
+**The retry path is compatible.** `cl_mark` snapshots the 4096-byte header before the fold and
+`cap_restart` copies it back (`cap_again.s`). A range stored in the header before `cl_mark` survives a
+retry.
+
+**con-leche already has the recombination ingredients.**
+- `checkDecl_pushes`: an accepted pure step's result is `env.pushDelta (declConstants d) (declTables d)`,
+  a function of the record alone (`ConLeche/Verify/Cached/PureRun.lean:394-397`).
+- `declConstants`, `declTables`, `streamEnv`: `ConLeche/Kernel/Install.lean:79-104`.
+- `PureRun.append`, `PureRun.env`, `PureRun.of_foldlM`: same `PureRun.lean`, lines 520-548.
+- `checkDecls_of_jobs`, `checkDecls_of_jobs_from` (`ConLeche/Verify/Cached/StreamIndex.lean:526, 543`) are
+  the same idea for con-leche's cached checker and the model for our theorem. Not used directly, because
+  Doppio's statement is about the pure fold.
+
+**Doppio's model is already abstract enough.**
+- The fold model is parametric (`ConLecheX86/M4a/Top.lean:41-66, 100-105`).
+- `fold_pureRun` proves "accepted fold from any state with the invariant gives a `PureRun`"
+  (`M4a/TopLink.lean:91-113`).
+- `thmM_link` (`M4a/ArmLinks.lean:274-307`) ends in `installH_finish` (lines 46-55), which needs only
+  con-leche's pure accept, not how it was obtained. So a skipped value check can be replaced by a
+  hypothesis that con-leche accepts the record.
+- `CallIn` leaves `rdx` and `rcx` unnamed (`ConLecheStatement/TwoCalls.lean`), so they are free to carry
+  `LO` and `HI` into `cl_fold`.
+- The header has spare zero cells (`gapOffs`, `ConLecheX86/F2/Prove/F9/ClCheck.lean:23`) with a precedent
+  for carving one out (`F2/Walk/Parse.lean:76-88`).
+
+**Measured** (with `strace -ttt`; `_start` calls `madvise` between parse and fold): on
+`good/init-prelude.ndjson` (3.8 MB, 1840 declarations) read ≈107 ms, parse ≈31 ms, fold ≈572 ms under
+strace. Parse is about 5% of parse+fold on this file. Mathlib's ratio is not known.
+
+## 3. Decisions
+
+### Decision 1: process model
+
+| | A. Separate worker processes + launcher | B. Fork inside one verified process |
+|---|---|---|
+| What runs | N copies of `doppio FILE --range LO HI`, started by a small script | One process parses, then forks children that each check a chunk; parent waits |
+| Changes to the trusted OS model | None: six syscalls, one process | Adds `fork`/`clone`, `wait4` to `Doppio/Start/Os.lean` and a multi-process `step` |
+| What is proved | Per process: exit 0 ⇒ range claim. Pure Lean: tiling claims ⇒ whole file accepted | One theorem about one run of one binary |
+| Trusted in addition to today | The launcher starts ranges that tile, gives all workers the same bytes, reports 0 only if all are 0 | The new syscall contract |
+| Cost | Each worker parses again (N× parse CPU and memory) | Parse once; memory shared copy-on-write (partially) |
+| Proof cost beyond the worker | Small: a new argument in the start code | Large: new process semantics, new start-code proof |
+
+Recommendation: **A first**. The worker core is the same for both; B can be added later.
+
+A better B worth knowing: the parent walks the declarations in install-only mode and forks a child at each
+chunk boundary. Install-only work is paid once, and coverage becomes a loop invariant instead of a
+launcher duty.
+
+### Decision 2: how far verification goes (stages)
+
+| Stage | Delivers | Lean theorem | Tested only | Trusted |
+|---|---|---|---|---|
+| 1 | Prototype binary with `--range`, launcher, splitter, recombination theorem | `recombine` (pure, depends only on con-leche) | That workers satisfy the range claim; verdict equality with sequential Doppio | Worker assembly, launcher |
+| 2 | Model-level proof | The working model with skip satisfies the range claim | That the assembly implements that model | Assembly-to-model for changed functions, launcher |
+| 3 | Assembly-level proof | `cl_fold` with a range meets the two-call statement with the range claim | — | Start code changes, bytes, launcher |
+| 4 | Binary-level proof | `Doppio.soundRange` about the bytes of the new binary; `Doppio.sound` unchanged for runs without a range | — | Launcher (tiling, same bytes, AND of exit codes) |
+
+Recommendation: commit to stages 1 and 2; decide on 3 and 4 after stage 1's measurements. Stages 3 and 4
+need a large build machine.
+
+### Decision 3: what the install-only pass skips
+
+- **Theorems only**: smallest proof change. Definition bodies are checked by every worker.
+- **Theorems, definitions, opaques**: more speedup; the definition arm's link needs more lemmas
+  (`M4a/ArmLinks.lean:225-252`).
+
+Recommendation: prototype both, measure, prove theorems-only first.
+
+### Decision 4: the splitter
+
+- **Static contiguous ranges, external splitter** (recommended for v1). One pass over the file; a
+  declaration's weight is the bytes since the previous declaration line. Cut at equal cumulative weight.
+  Unverified by design.
+- **Oversplit + pool**: more parts than cores. Balances better, pays the install-only prefix per part.
+- **Dynamic work-stealing with shared memory**: needs a concurrency proof. Not recommended.
+
+Only coverage must be verified: every position is in some worker's range. With ranges `[c_i, c_{i+1})`,
+`c_0 = 0`, last `HI = 2^64-1`, that is arithmetic on the command lines. An inductive block is one record,
+so it is never cut.
+
+## 4. The Lean statements
+
+### 4.1 Recombination (pure; stage 1)
+
+```lean
+import ConLeche.Verify.Cached.PureRun
+open ConLeche
+
+namespace Doppio.Par
+
+/-- The environment the records before position `k` denote. -/
+abbrev envAt (ds : List Declaration) (k : Nat) : Env := streamEnv (ds.take k)
+
+/-- What one worker's yes says: for every position it owns, IF con-leche accepts everything
+before it, THEN con-leche accepts the record there. -/
+def WorkerClaim (pins : List NatOpPinSet) (ds : List Declaration) (own : Nat → Prop) : Prop :=
+  ∀ k (hk : k < ds.length), own k →
+    PureRun pins (ds.take k) Env.empty (envAt ds k) →
+    ∃ E', checkDecl .verified (pureOps .verified) pins (envAt ds k) ds[k] = .ok E'
+
+/-- Every position owned by some worker, every worker's claim: the pure fold accepts. -/
+theorem recombine {pins : List NatOpPinSet} {ds : List Declaration} {ι : Type}
+    (own : ι → Nat → Prop)
+    (cover : ∀ k, k < ds.length → ∃ w, own w k)
+    (claims : ∀ w, WorkerClaim pins ds (own w)) :
+    checkDeclsPure .verified (pureOps .verified) pins ds = .ok (streamEnv ds)
+
+/-- The form for ranges that tile. -/
+theorem recombine_ranges {pins ds} (cuts : List Nat)   -- c₀ = 0, …, last ≥ ds.length
+    (h0 : cuts.head? = some 0) (hlast : ∃ c, cuts.getLast? = some c ∧ ds.length ≤ c)
+    (claims : ∀ i, i + 1 < cuts.length →
+      WorkerClaim pins ds (fun k => cuts[i]! ≤ k ∧ k < cuts[i+1]!)) :
+    checkDeclsPure .verified (pureOps .verified) pins ds = .ok (streamEnv ds)
+```
+
+Proof sketch: show `PureRun pins (ds.take k) Env.empty (envAt ds k)` for all `k ≤ ds.length` by
+induction; the step takes the worker from `cover`, applies its claim, rewrites with `checkDecl_pushes`,
+appends with `PureRun.append`.
+
+### 4.2 The worker's contract (stages 2-3)
+
+```lean
+def RangeAcceptsOwn (b : ByteArray) (lo hi : Nat) : Prop :=
+  ∃ pre r, Frontend.builtinPreludeE = .ok pre ∧ Frontend.parseChunks [b] = .ok r ∧
+    Doppio.Par.WorkerClaim natOpPinSets (Frontend.preparePrelude pre r.decls).toList
+      (fun k => lo ≤ k ∧ k < hi)
+
+structure CallArgsR extends CallArgs where
+  lo : Nat
+  hi : Nat
+
+def CallInR (a : CallArgsR) (t : MachineData) : Prop :=
+  CallIn a.toCallArgs t ∧ t.regs.rdx.toNat = a.lo ∧ t.regs.rcx.toNat = a.hi
+
+def ClaimRange (a : CallArgsR) (c : BitVec 64) : Prop :=
+  c = ACCEPT → RangeAcceptsOwn a.b a.lo a.hi
+
+theorem version38_two_step_range : TwoStepRangeStatementWith ClaimRange V38.code V38.rodata
+
+theorem claimAcc_of_range {a : CallArgsR} (hlo : a.lo = 0) (hhi : a.hi = 2^64 - 1) {c} :
+    ClaimRange a c → ClaimAcc a.toCallArgs c
+```
+
+### 4.3 The headline for the parallel checker (stage 4)
+
+```lean
+def SoundnessRange (f : File) (digest : Nat) : Prop :=
+  f.sha256 = digest ∧ (… the same `∃ p, Entry f args p` clause …) ∧
+  ∀ args p, Entry f args p →
+    Eventually (step f) (fun q => ∃ status, Exits f q status ∧
+      (status = 0 → ∃ name fd b lo hi,
+        fileArg (args.drop 1) = some name ∧ rangeArg (args.drop 1) = (lo, hi) ∧
+        q.input = some ⟨name, fd, b, true⟩ ∧ RangeAcceptsOwn b lo hi)) p
+
+theorem soundRange (h64 : System.Platform.numBits = 64) : SoundnessRange binary 0x<new sha>
+theorem sound      (h64 : System.Platform.numBits = 64) : Soundness      binary 0x<new sha>
+
+/-- Pure: ranges that tile, all accepted on the SAME bytes, give today's three conclusions. -/
+theorem sound_of_ranges {b : ByteArray} (cuts : List Nat) (h0 …) (hlast …)
+    (h : ∀ i, i + 1 < cuts.length → RangeAcceptsOwn b cuts[i]! cuts[i+1]!) :
+    ∃ r, parseChunks [b] = .ok r ∧ (… checkDeclsPure accepts …) ∧ (… model, no False …)
+```
+
+Outside Lean in option A: that the N processes were started with tiling ranges, that each read the same
+bytes, and that the launcher reported 0 only when all did.
+
+## 5. Implementation steps
+
+### Step 0: measure (no code changes)
+1. Get a large export (Arena Mathlib, or Doppio's own headline export) onto a machine with ≥16 GB.
+2. Record parse and fold wall time (`strace -ttt`) and peak memory.
+3. Bound: with parse time P and fold time C, N workers cannot beat `P + C/N`.
+4. Rebuild the current binary with `bash checker/build-start.sh checker/asm <out> --layout none` and
+   compare with `checker/bin/doppio` (release used binutils 2.41; this container has 2.42).
+
+### Step 1: worker mode in assembly (prototype)
+No new files and no change to `drv_fold.s`, `decl_step.s`, `decl_gate.s`.
+
+| File | Change |
+|---|---|
+| `checker/asm/cl_entry.s` (`cl_fold`) | Before `callq cl_mark`: store `rdx` (LO) into a spare header slot `SKIP`; replace the count at `1200(%r14)` by `min(count, rcx)` |
+| `checker/asm/decl_kind.s` | If `SKIP > 0`: decrement it and set a second spare slot `SKIPNOW = 1`; else `SKIPNOW = 0`. Then dispatch as today |
+| `checker/asm/decl_arms.s` (`value_check` only) | At entry: if `SKIPNOW ≠ 0`, return |
+| `checker/start/_start.s` | Parse `--range LO HI`; pass in `rdx`, `rcx`; default `0` and `2^64-1` |
+| `checker/asm/MANIFEST`, `checker/start/MANIFEST`, `checker/start/SHA256SUMS` | New sha256 lines |
+
+Tests: without `--range`, arena verdicts unchanged; `--range 0 <huge>` likewise. `--range n n` (empty
+range) measures the cost of a full install-only pass.
+
+### Step 2: launcher and splitter
+- `tools/par/split.py`: one pass, declaration-line byte offsets, cumulative weights, N-1 cut points.
+- `tools/par/doppio-par`: runs the splitter, starts N workers, combines.
+- Combination rule: 0 if all are 0; otherwise the status of the lowest-numbered worker whose status is not
+  0; 125 if a needed worker gave 125 or was killed. Once a worker fails, later workers may be killed;
+  earlier ones must be awaited.
+
+### Step 3: recombination theorem
+Standalone Lake project `par/` requiring con-leche at the pinned commit: `WorkerClaim`, `recombine`,
+`recombine_ranges`, `#print axioms`.
+
+### Step 4: model-level proof (stage 2)
+`ConLecheX86/M4a/Arms.lean` (skip state), `ModelLink.lean` (`ArmOK` extra hypothesis), `ArmLinks.lean`
+(`thmM_link` first), `TopLink.lean` (`LinksR`, `foldR_claim`).
+
+### Step 5: assembly-level proof (stage 3)
+New text `ConLecheX86Text/Version38.lean`; re-prove `decl_kind`, `value_check`, `cl_fold` entry; carve the
+two header slots; statement files (`CallArgsR`, `ClaimRange`, `Check/FinalTwoStepRange.lean`).
+
+### Step 6: start code, headline, bytes (stage 4)
+`Doppio/Start/CommandLine.lean` (`rangeArg`), `Doppio/Start/Args.lean`, `Calls.lean`, `Whole.lean`;
+`Doppio/Headline/Statement.lean` (`SoundnessRange`); `Doppio/Headline.lean`; regenerate the bytes layer
+(`checker/bytes-layer.sh`), update the sha in `check.conf`, `Doppio/Headline.lean`,
+`Doppio/Headline/Claim.lean`, `README.md`.
+
+### Step 7: tests
+- Equivalence: for N in {1, 2, 3, 4, 8}, same exit status as `checker/bin/doppio` on every arena file.
+- Fault injection: corrupt one theorem per chunk; the launcher must say 1 and the owning worker must fail.
+- Coverage: a bad declaration at each cut point and at cut ± 1 must be rejected; a launcher self-test must
+  fail if ranges have a gap.
+- Skip correctness: `--range k k+1` with a bad declaration before k must be safe; after k must say 0.
+- Retry path: small `--work-gib` (14-16) to force flushes inside a range worker.
+- Non-skippable failures (bad inductive, foreign axiom, duplicate name): same status from every worker
+  that reaches them.
+- Start-code tests for the new option (malformed numbers → 125).
+
+### Step 8: CI
+Parallel arena run and fault injection in `checker-ci.yml`; a job building `par/` and printing the axioms
+of `recombine`; `verify-proofs.yml` unchanged in mechanism.
+
+## 6. What can be done where
+
+Present in the container: `as`/`ld` 2.42, `llvm-objdump`, `objcopy`, `python3`, `gcc`, `strace`. Absent:
+`lean`, `lake`, `elan`. 4 cores, 15 GB RAM.
+
+| Work | Here | Needs a large runner |
+|---|---|---|
+| Assemble and link, arena tests, fault injection | Yes | |
+| Parse/fold timing on small files | Yes | |
+| Mathlib timing with N workers | No (one run peaks at 10.65 GiB) | Yes, about 64 GB for N=4 |
+| `par/` recombination project | Probably (untested) | Fallback |
+| Stage 2 model proofs | Unknown | Likely |
+| Stages 3-4, `bytes-layer.sh`, `check.sh` | No | Yes |
+
+## 7. Risks
+
+1. **Hidden dependence on having checked earlier values** (node marks written by `res_mark`, `Facts.res`
+   in `ConLecheX86/M2/Facts.lean`). The model side was read, not every assembly consumer of the marks.
+2. **Placement lemmas depend on the file list's shape**; adding or removing an assembly file changes most
+   of them. Hence step 1 changes existing files only.
+3. **Truncating the count slot**: the fold contract ties the order array's length to it
+   (`Cap16/DrvFoldF.lean:77-88`).
+4. **Status 2 and 3 can differ from sequential**: a worker starts with empty memo tables, so exhaustion can
+   appear or disappear. Soundness is unaffected.
+5. **A worker downstream of a bad declaration** can run very long; the launcher must kill later workers
+   once an earlier one fails.
+6. **Memory**: N workers each hold a full parse.
+7. **Install-only cost**: every worker still checks every earlier declaration's type and every earlier
+   inductive block. If that is a large share of the fold, speedup flattens early.
+8. **Workers read the file separately**: the launcher should hash the file before and after, or copy it.
+9. **Skewed chunks**: byte-size weights ignore small-but-slow proofs.
+10. **Proof iteration speed** for stages 3-4: the dominant schedule risk.
+11. **Toolchain drift**: binutils 2.42 vs 2.41 gives a different binary.
+
+## 8. Not determined, and assumptions
+
+- Mathlib's parse/fold split, post-parse memory and install-only cost.
+- Whether `par/` and the `M4a` closure build within 15 GB.
+- Which header offsets are in `gapOffs` (definition not evaluated).
+- That fold position = prelude records + declaration number in the file, up to con-leche's reordering.
+- That nothing at fold time besides `drv_fold.s:9` reads the count slot (from grep only).
+- That the `value_check` early return leaves the arms' later steps valid in the assembly, not only in the
+  model.
+- The size of stages 3 and 4 in lines or weeks.
+- How `check.sh` and `tools/check-planted/planted.py` change for a second headline theorem.
