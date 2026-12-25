@@ -1,0 +1,25 @@
+# The Lean side of the parallel checker (checker/par), apart from the project that proves the release: nothing there
+# imports it. PLAN-parallel.md says what is proved and what is not.
+name = "doppio-par"
+defaultTargets = ["DoppioPar", "DoppioParOs"]
+
+# The commit is the one that ../lake-manifest.json pins.
+[[require]]
+name = "con-leche"
+git = "https://github.com/leanprover/con-leche"
+rev = "e3f386afa3429c9cae6e8f1280710eb23a120683"
+
+# The model of one process and the contract of the first six system calls. Only the modules that DoppioParOs imports
+# are built, not the proof of the release.
+[[require]]
+name = "doppio"
+path = ".."
+
+# The recombination theorem. It needs con-leche only.
+[[lean_lib]]
+name = "DoppioPar"
+
+# The draft of the contract for fork, wait and prctl.
+[[lean_lib]]
+name = "DoppioParOs"
+globs = ["DoppioParOs.+"]

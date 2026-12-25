@@ -4,15 +4,23 @@ Status: a plan, written from reading the repo and con-leche (commit e3f386a), wi
 unmodified checker. Every statement about Lean proofs is from reading, not compiling.
 
 **Decided:** workers skip proofs, definition bodies *and* statement checks before their range (decision 3).
-Workers are separate processes in the prototype (decision 1, option A). The prototype comes first, the proofs
+One program parses the file and forks its workers (decision 1, now option B). The program comes first, the proofs
 after it. The goal is a proof about the bytes of the binary (stage 4).
 
-**Progress:** steps 0 to 2 are built and tested (`checker/par/`, see its README). No proof is written yet. The
-prototype differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
-`decl_kind.s` straight to the install routines, so `decl_arms.s` is unchanged; and the launcher takes no pipes.
-Measured with 4 workers: 1.7x to 1.9x on Init, Std and Lean. Independent tests found no wrong yes from the worker.
-They found one in the launcher (it read an empty input when started with standard input or output closed), now fixed:
-the launcher is trusted code, and this is the kind of mistake that no planned proof would catch.
+**Progress. The parallel checker is NOT verified yet.**
+
+| Step | State |
+|---|---|
+| 0 to 2: measure, worker, the program that forks | built and tested: `checker/par/bin/doppio-par`, see `checker/par/README.md`. It replaces the Python launcher and splitter, which are removed |
+| 3: recombination theorem | **proved**, checked by Lean: `recombine`, `recombine_ranges`, `recombine_loop` in `par/DoppioPar/Recombine.lean`; axioms `propext`, `Classical.choice`, `Quot.sound` |
+| 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
+| 4, 5, 6: model, assembly, start code and bytes | not begun |
+
+The code differs from step 1 below in two ways: one header slot (offset 2560) instead of two; and the skip is a jump from
+`decl_kind.s` straight to the install routines, so `decl_arms.s` is unchanged.
+
+The former launcher gave a wrong yes in a test: started with standard input or output closed, it read an empty input. It
+was fixed, but it was trusted code, and no planned proof would have caught such a mistake. This is why it is gone.
 
 ## 1. The architecture in plain language
 
@@ -23,30 +31,29 @@ the launcher is trusted code, and this is the kind of mistake that no planned pr
 - A **worker** is Doppio given a range `[LO, HI)` of declaration positions. Before `LO` it only records
   theorems, ordinary definitions and opaques; inside the range it does the full check; it stops at `HI`.
   Inductive types, axioms, quotients and the special built-in definitions always get the full treatment.
-- A **launcher** starts N workers on the same file with ranges that tile `0..∞` and answers yes only if
+- The **parent** reads and parses the file, forks N workers with ranges that tile `0..∞`, and answers yes only if
   every worker says yes.
-- A **splitter** picks the cut points so the chunks take about equal time. It affects speed only, never
+- The parent also picks the cut points so the chunks take about equal time. This affects speed only, never
   correctness.
 - Why this is sound: each worker's yes means "assuming everything before position k is fine, declaration k
   is fine" for every k in its range. If every position belongs to some worker, a short induction turns
   that into "the whole file is fine". That induction is the **recombination theorem**.
 - A worker never has to trust the unchecked prefix. If the prefix is wrong, the worker that owns the wrong
   declaration says no.
-- Run without a range, the worker binary is meant to behave exactly as today's Doppio.
+- With one job, or a small file, nothing is forked, and the program is meant to behave exactly as today's Doppio.
 
 ```
                  file.ndjson
                       |
-   splitter (untrusted, speed only): cut points 0 < c1 < c2 < c3
-                      |
+        parent: read, parse, choose cut points 0 < c1 < c2 < c3 (speed only)
+                      |  fork
       +---------------+---------------+---------------+
-   worker 0        worker 1        worker 2        worker 3
-   [0,c1)          [c1,c2)         [c2,c3)         [c3,inf)
-   parse           parse           parse           parse
+   child 0         child 1         child 2         child 3
+   [0,c1)          [c1,c2)         [c2,c3)         [c3,2^64-1)
    check 0..c1     install 0..c1   install 0..c2   install 0..c3
                    check c1..c2    check c2..c3    check c3..end
       |               |               |               |
-      +------- launcher: status of the lowest-numbered worker that is not 0, else 0
+      +--- parent waits in this order: the first status that is not 0, else 0
 ```
 
 ## 2. Findings in the code that make this workable
@@ -127,20 +134,47 @@ not make a later one slower. Parsing, about a fifth of the total, is the main li
 | Cost | Each worker parses again (N× parse CPU and memory, but at the same time, so about the same waiting time) | Parse once; memory shared copy-on-write (partially) |
 | Proof cost beyond the worker | Small: a new argument in the start code | Large: new process semantics, new start-code proof |
 
-Recommendation: **A first**. The worker core is the same for both; B can be added later.
+**Decided: B.** The prototype was built with A. It showed where A is weak: the launcher stays trusted, with Python, even
+when every step is done, and it did contain a mistake that gave a wrong yes. With B one theorem speaks of one run of
+one binary; what is trusted in addition is what three system calls do.
 
-A better B worth knowing: the parent walks the declarations in install-only mode and forks a child at each
+**The reason is trust, not memory.** Measured on the export of `Lean` with 4 workers, with a throwaway program in C that
+calls `cl_parse` and `cl_fold`; the memory of all processes together when the workers are done:
+
+| | Huge pages | Without huge pages (about 30% slower) |
+|---|---|---|
+| Separate processes, each parses | 7.2 GB | 5.5 GB |
+| Fork after the parse | 6.5 GB | 4.9 GB |
+
+Right after the parse 0.65 GB is in use. Most of the memory is what each worker writes while it checks, so forking
+cannot save much. The finished program: 5.9 GiB at most, the launcher with 4 workers 6.8 GiB; both 2.4 s, against 4.2 s
+and 2.7 GiB for `doppio`.
+
+**How the program is made so that it can be proved** (`checker/par/start/_start.s`):
+
+- *Coverage is a loop invariant.* The ranges are made from the last to the first; after each fork `HI := LO`. The loop
+  starts with HI = 2^64-1 and ends after the range with LO = 0. `recombine_loop` is stated in this form, for any choice of
+  the cut points.
+- *The choice of the cut points needs no knowledge of the parse.* The two-call statement says nothing about what
+  `cl_parse` leaves in the work region (`P` is opaque). So this code checks every address against the work region before it
+  reads, only reads, and ends for whatever bytes it finds.
+- *The pids are kept in the memory of the input*, which `cl_fold` does not need any more and which the statement allows to
+  hold anything (`callPreFold` has no input cells). The work region is left exactly as `cl_parse` returned it.
+- *Three new system calls*: `clone(0, 0)`, `wait4(pid, status, __WALL, 0)` and, in the child, `prctl(PR_SET_PDEATHSIG,
+  SIGKILL)`. No signal handler, no thread, no shared memory.
+
+A variant worth knowing: the parent walks the declarations in install-only mode and forks a child at each
 chunk boundary. This saves processor time and memory, not much waiting time; and coverage becomes a loop
-invariant instead of a launcher duty.
+invariant of the walk itself.
 
 ### Decision 2: how far verification goes (stages)
 
 | Stage | Delivers | Lean theorem | Tested only | Trusted |
 |---|---|---|---|---|
-| 1 | Prototype binary with `--range`, launcher, splitter, recombination theorem | `recombine` (pure, depends only on con-leche) | That workers satisfy the range claim; verdict equality with sequential Doppio | Worker assembly, launcher |
-| 2 | Model-level proof | The working model with skip satisfies the range claim | That the assembly implements that model | Assembly-to-model for changed functions, launcher |
-| 3 | Assembly-level proof | `cl_fold` with a range meets the two-call statement with the range claim | — | Start code changes, bytes, launcher |
-| 4 | Binary-level proof | `Doppio.soundRange` about the bytes of the new binary; `Doppio.sound` unchanged for runs without a range | — | Launcher (tiling, same bytes, AND of exit codes) |
+| 1 | Prototype program that forks, recombination theorem | `recombine` (pure, depends only on con-leche) | That workers satisfy the range claim; verdict equality with sequential Doppio | The whole program |
+| 2 | Model-level proof | The working model with skip satisfies the range claim | That the assembly implements that model | Assembly-to-model for changed functions, start code |
+| 3 | Assembly-level proof | `cl_fold` with a range meets the two-call statement with the range claim | — | Start code, bytes |
+| 4 | Binary-level proof | `SoundnessPar` about the bytes of `doppio-par`, runs with children included | — | What `doppio` trusts, and the contract of `clone`, `wait4` and `prctl` |
 
 The target is stage 4. The stages are the order of work, not a menu: each rests on the one before it. The
 prototype comes first because the proofs are tied to the exact code. Stages 3 and 4 need a large build machine.
@@ -159,21 +193,24 @@ Cost for the proof: for a skipped declaration every fact that the arm link now t
 type is a type, the constants resolve, the name is new) has to come from the hypothesis that con-leche accepts
 the prefix.
 
-### Decision 4: the splitter
+### Decision 4: the choice of the cut points
 
-- **Static contiguous ranges, external splitter** (recommended for v1). One pass over the file; a
-  declaration's weight is the bytes since the previous declaration line. Cut at equal cumulative weight.
-  Unverified by design.
+- **Static contiguous ranges, chosen by the parent** (built). A declaration's place is the number of its proof or body
+  among the expressions, which grows along the list. The parent cuts where this number passes a share of the total;
+  later ranges get less, because a worker also spends about a tenth of the time on what comes before its range.
+  Nothing about the choice has to be proved, except that the code ends and only reads.
 - **Oversplit + pool**: more parts than cores. Balances better, pays the install-only prefix per part.
 - **Dynamic work-stealing with shared memory**: needs a concurrency proof. Not recommended.
 
 Only coverage must be verified: every position is in some worker's range. With ranges `[c_i, c_{i+1})`,
-`c_0 = 0`, last `HI = 2^64-1`, that is arithmetic on the command lines. An inductive block is one record,
+`c_0 = 0`, last `HI = 2^64-1`, that holds for any numbers in between, also when they are not in ascending order. An inductive block is one record,
 so it is never cut.
 
 ## 4. The Lean statements
 
-### 4.1 Recombination (pure; stage 1)
+### 4.1 Recombination (pure; stage 1): proved
+
+In `par/DoppioPar/Recombine.lean`, with one theorem more than here: `recombine_loop`, for ranges as the program makes them.
 
 ```lean
 import ConLeche.Verify.Cached.PureRun
@@ -236,26 +273,33 @@ theorem claimAcc_of_range {a : CallArgsR} (hlo : a.lo = 0) (hhi : a.hi = 2^64 - 
 
 ### 4.3 The headline for the parallel checker (stage 4)
 
+A draft that Lean compiles is in `par/DoppioParOs/Contract.lean`. The model has two levels:
+
+- **A child** is a single process: the present `step` (`Doppio/Headline/Process.lean`) and one call more, `prctl`
+  (`childStep`).
+- **The parent** has its own process and a list of children that it has not waited for, each with its pid and the state in
+  which it started (`Par`, `parStep`): `step`, `clone` and `wait4`.
+
+What `wait4` tells about a child that ended by itself is a status `s` with
+
 ```lean
-def SoundnessRange (f : File) (digest : Nat) : Prop :=
-  f.sha256 = digest ∧ (… the same `∃ p, Entry f args p` clause …) ∧
-  ∀ args p, Entry f args p →
-    Eventually (step f) (fun q => ∃ status, Exits f q status ∧
-      (status = 0 → ∃ name fd b lo hi,
-        fileArg (args.drop 1) = some name ∧ rangeArg (args.drop 1) = (lo, hi) ∧
-        q.input = some ⟨name, fd, b, true⟩ ∧ RangeAcceptsOwn b lo hi)) p
-
-theorem soundRange (h64 : System.Platform.numBits = 64) : SoundnessRange binary 0x<new sha>
-theorem sound      (h64 : System.Platform.numBits = 64) : Soundness      binary 0x<new sha>
-
-/-- Pure: ranges that tile, all accepted on the SAME bytes, give today's three conclusions. -/
-theorem sound_of_ranges {b : ByteArray} (cuts : List Nat) (h0 …) (hlast …)
-    (h : ∀ i, i + 1 < cuts.length → RangeAcceptsOwn b cuts[i]! cuts[i+1]!) :
-    ∃ r, parseChunks [b] = .ok r ∧ (… checkDeclsPure accepts …) ∧ (… model, no False …)
+def ReportedStatus (f : File) (p : Proc) (s : Nat) : Prop :=
+  s < 256 ∧ ∀ Q : Nat → Prop, Eventually (childStep f) (fun q => ∃ s, Exits f q s ∧ Q s) p → Q s
 ```
 
-Outside Lean in option A: that the N processes were started with tiling ranges, that each read the same
-bytes, and that the launcher reported 0 only when all did.
+so what is proved of every run of the child holds of the reported number. `Q` ranges over properties of the number, not
+of the child's states: the latter would promise things that Linux does not, and a contract that promises too much
+proves anything. `reportedStatus_exists` proves that the clause leaves a status whenever every run of the child ends.
+The contract admits a failed `clone`, a failed `wait4` and a child that a signal ends.
+
+The statement is `SoundnessPar`: `Doppio.Soundness` with `parStep`, from a parent without children. **It is a definition; it
+is not proved.** The conclusion for the exit status 0 is the same as that of `Doppio.sound`, word for word, apart from
+`fileArgPar`, which knows `--jobs`.
+
+The proof would go like this. For each range, the child's run from its start state is `cl_fold`'s run by the second step of
+the two-call statement with `ClaimRange`, so it ends with an exit whose status 0 implies `RangeAcceptsOwn b lo hi`; the
+status word 0 gives this to the parent (`of_status_word_zero`); at the end of the waiting loop all ranges have it; and
+`recombine_loop` turns that into the acceptance of the whole list.
 
 ## 5. Implementation steps
 
@@ -274,22 +318,20 @@ new code over. `checker/par/` holds only the files that differ and a script that
 | `cl_entry.s` (`cl_fold`) | Before `callq cl_mark`: store `rdx` (LO) into a spare header slot `SKIP`; replace the count at `1200(%r14)` by `min(count, rcx)` |
 | `decl_kind.s` | If `SKIP > 0`: decrement it and set a second spare slot `SKIPNOW = 1`; else `SKIPNOW = 0`. Then dispatch as today |
 | `decl_arms.s` | In the theorem, definition and opaque arms: if `SKIPNOW ≠ 0` and the name is not special, go straight to the install (no `names_pass`, `check_constant_val`, `prop_check`, `value_check`) |
-| `_start.s` | Parse `--range LO HI`; pass in `rdx`, `rcx`; default `0` and `2^64-1` |
+| `_start.s` | Pass LO and HI in `rdx` and `rcx`; without a range `0` and `2^64-1` |
 
-A worker's exit status 0 speaks of its range only. The worker must not print the line `verdict 0` for a proper
-range, so that nobody takes it for a yes to the file.
+A worker's exit status 0 speaks of its range only, so a worker prints no `verdict` line.
 
-### Step 2: launcher and splitter
-- `checker/par/split.py`: one pass, declaration-line byte offsets, cumulative weights, N-1 cut points. It has to be
-  fast: its time adds to the total, and a whole run on `Lean` takes 5 seconds.
-- `checker/par/doppio-par`: runs the splitter, starts N workers, combines.
-- Combination rule: 0 if all are 0; otherwise the status of the lowest-numbered worker whose status is not
-  0; 125 if a needed worker gave 125 or was killed. Once a worker fails, later workers may be killed;
-  earlier ones must be awaited.
+### Step 2: the program that forks (done)
+`checker/par/start/_start.s` and `os.s`. First built as a Python launcher and splitter; both are removed.
+- Combination rule: 0 if all are 0; otherwise the status of the lowest-numbered range whose status is not 0; 125 if
+  that range gave 125, was killed, or could not be started or waited for. When the parent ends, Linux kills the children
+  that are left.
 
-### Step 3: recombination theorem
-Standalone Lake project `par/` requiring con-leche at the pinned commit: `WorkerClaim`, `recombine`,
-`recombine_ranges`, `#print axioms`.
+### Step 3: recombination theorem (done)
+Lake project `par/`, requiring con-leche at the pinned commit: `cd par && lake build` (about 2 minutes on 4 processors
+the first time). The library `DoppioPar` needs con-leche only; `DoppioParOs` (the draft contract) also needs a few light
+modules of `Doppio/` and Kraken.
 
 ### Step 4: model-level proof (stage 2)
 `ConLecheX86/M4a/Arms.lean` (skip state), `ModelLink.lean` (`ArmOK` extra hypothesis), `ArmLinks.lean`
@@ -300,20 +342,27 @@ New text `ConLecheX86Text/Version38.lean`; re-prove `decl_kind`, `value_check`, 
 two header slots; statement files (`CallArgsR`, `ClaimRange`, `Check/FinalTwoStepRange.lean`).
 
 ### Step 6: start code, headline, bytes (stage 4)
-`Doppio/Start/CommandLine.lean` (`rangeArg`), `Doppio/Start/Args.lean`, `Calls.lean`, `Whole.lean`;
-`Doppio/Headline/Statement.lean` (`SoundnessRange`); `Doppio/Headline.lean`; regenerate the bytes layer
+6a. The contract and the statement: review the draft in `par/DoppioParOs/Contract.lean`; tests on a real Linux that compare it
+with what the calls do, as `checker/start-tests/` does for the first six.
+6b. The start code: everything up to `cl_parse` is `checker/start/_start.s` but for `--jobs`, so its proof
+(`Doppio/Start/Args.lean`, `Calls.lean`, `Whole.lean`) is the model. New: the choice of the cut points (ends, reads only
+the work region, changes no memory, the divisor is not 0), the fork loop (invariant: the children in the list have the
+ranges from `HI` to 2^64-1, and their pids are in the table), the child, the waiting loop.
+6c. `Doppio/Headline.lean`; regenerate the bytes layer
 (`checker/bytes-layer.sh`), update the sha in `check.conf`, `Doppio/Headline.lean`,
 `Doppio/Headline/Claim.lean`, `README.md`.
 
 ### Step 7: tests
-- Equivalence: for N in {1, 2, 3, 4, 8}, same exit status as `checker/bin/doppio` on every arena file.
-- Fault injection: corrupt one theorem per chunk; the launcher must say 1 and the owning worker must fail.
-- Coverage: a bad declaration at each cut point and at cut ± 1 must be rejected; a launcher self-test must
-  fail if ranges have a gap.
+Done for the program as it is, by `checker/par/test.py`, except for the retry path. No file here fills the tables:
+clearing them (`cap_flush`) was tried with a scratch build that does so after every declaration (60 arena files, 2 and 3
+children, no difference); starting again (`cap_restart`) in a child has not been tested.
+- Equivalence: for several N, same exit status as `checker/bin/doppio` on every arena file.
+- Fault injection: corrupt one theorem per chunk; the answer must be 1.
+- Coverage: a bad declaration at each cut point and at cut ± 1 must be rejected; the tests must
+  fail for a program whose ranges have a gap (tried with planted mistakes).
 - Skipped statements: a theorem with an ill-typed statement, a duplicate name, or an undeclared constant, once
   per chunk, must be rejected by the owning worker whatever the later workers say.
 - Speed: wall time and memory for 1, 2 and 4 workers on Init, Std and Lean, against the table in section 2.
-- Skip correctness: `--range k k+1` with a bad declaration before k must be safe; after k must say 0.
 - Retry path: small `--work-gib` (14-16) to force flushes inside a range worker.
 - Non-skippable failures (bad inductive, foreign axiom, duplicate name): same status from every worker
   that reaches them.
@@ -333,7 +382,7 @@ be installed with elan (tried), and `leanexport` then makes exports of Init, Std
 | Assemble and link, arena tests, fault injection | Yes | |
 | Parse/fold timing on small files | Yes | |
 | Mathlib timing with N workers | No (one run peaks at 10.65 GiB) | Yes, about 64 GB for N=4 |
-| `par/` recombination project | Probably (untested) | Fallback |
+| `par/`: recombination, draft contract | Yes, 2 minutes | |
 | Stage 2 model proofs | Unknown | Likely |
 | Stages 3-4, `bytes-layer.sh`, `check.sh` | No | Yes |
 
@@ -347,13 +396,16 @@ be installed with elan (tried), and `leanexport` then makes exports of Init, Std
    (`Cap16/DrvFoldF.lean:77-88`).
 4. **Status 2 and 3 can differ from sequential**: a worker starts with empty memo tables, so exhaustion can
    appear or disappear. Soundness is unaffected.
-5. **A worker downstream of a bad declaration** can run very long; the launcher must kill later workers
-   once an earlier one fails.
-6. **Memory**: N workers each hold a full parse.
-7. **Parsing limits the speedup.** Every worker parses the whole file, about a fifth of a single-threaded run.
-   Going much beyond 3x needs a parallel parser, with a proof of its own. Registering is small (section 2).
-8. **Workers read the file separately**: the launcher should hash the file before and after, or copy it.
-9. **Skewed chunks**: byte-size weights ignore small-but-slow proofs.
+5. **A worker downstream of a bad declaration** can run very long. Linux kills it when the parent ends. One gap: a child
+   that has not yet called `prctl` when the parent ends lives on until it is done. This costs time and memory, not
+   correctness; to close it takes `getpid` and `getppid`.
+6. **Memory**: each worker needs its own memory for the work, about 1.3 GiB for `Lean`; only the parse is shared.
+7. **Parsing limits the speedup.** One process parses the whole file, about a fifth of a single-threaded run, while the
+   others do not exist yet. Going much beyond 3x needs a parallel parser, with a proof of its own. Registering is small
+   (section 2).
+8. **The contract of the new calls is trusted.** A mistake in it would make the theorem say too much. Weigh every clause
+   of `par/DoppioParOs/Contract.lean` against Linux, above all that `wait4` reports the end of this very child.
+9. **Skewed chunks**: weights by the size of the expressions ignore small-but-slow proofs.
 10. **Proof iteration speed** for stages 3-4: the dominant schedule risk.
 11. **Skipping the statement check too** removes more of what the code may silently rely on (duplicate names,
     `cv_resolve` marks, literal-shape checks). A declaration later in the file must never be accepted by its
@@ -362,7 +414,7 @@ be installed with elan (tried), and `leanexport` then makes exports of Init, Std
 ## 8. Not determined, and assumptions
 
 - Mathlib's parse/fold split, post-parse memory and registering cost.
-- Whether `par/` and the `M4a` closure build within 15 GB.
+- Whether the `M4a` closure builds within 15 GB. (`par/` does.)
 - Which header offsets are in `gapOffs` (definition not evaluated).
 - That fold position = prelude records + declaration number in the file, up to con-leche's reordering.
 - That nothing at fold time besides `drv_fold.s:9` reads the count slot (from grep only).

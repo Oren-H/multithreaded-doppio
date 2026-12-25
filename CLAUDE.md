@@ -11,11 +11,12 @@ Reuse the existing Doppio code and proofs as far as possible.
 
 ## Status and next step
 
-- Done: the prototype in `checker/par/` (worker with `--range LO HI`, splitter, launcher), tested, **not proved**.
-- Next: the recombination theorem (`PLAN-parallel.md`, step 3 and section 4.1), then the proof about Doppio's Lean model
-  (step 4), the assembly (step 5) and the bytes (step 6).
-- Open: whether to replace the launcher script by a verified program that forks its workers (`PLAN-parallel.md`,
-  decision 1, option B). As it is, the launcher stays trusted even when every step is done.
+- Done, tested, **not proved**: `checker/par/bin/doppio-par`, one assembly program that parses the file once and forks its
+  workers (`PLAN-parallel.md`, decision 1, option B). It replaced a Python launcher and splitter.
+- Done, proved: the recombination theorem (`par/DoppioPar/Recombine.lean`; step 3 and section 4.1).
+- Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
+  `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
+- Next: the proof about Doppio's Lean model (step 4), the assembly (step 5), then the start code and the bytes (step 6).
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
 
@@ -24,17 +25,17 @@ Keep this section, the progress note in `PLAN-parallel.md` and the table at the 
 | File | For |
 |---|---|
 | `PLAN-parallel.md` | design, decisions, Lean statements, steps, risks |
-| `checker/par/README.md` | how the prototype works |
+| `checker/par/README.md` | how `doppio-par` works, and what is missing for a proof |
 | `README.md` (below the line), `VERIFY.md` | what Doppio guarantees, and how its proof is checked |
 | `PROOFS.md` | the map of the proof folders and their naming |
 
 ## Rules
 
 - **Do not change the verified release while the proofs of the new code are missing:** `checker/asm/`, `checker/start/`,
-  `checker/bin/`, `check.conf`, and the existing Lean files. New assembly goes in `checker/par/`. Any change to
-  `checker/bin/doppio` changes its SHA-256 and voids the theorem.
+  `checker/bin/`, `check.conf`, and the existing Lean files. New assembly goes in `checker/par/`, new Lean files in
+  `par/`. Any change to `checker/bin/doppio` changes its SHA-256 and voids the theorem.
 - A wrong yes is the one unacceptable failure. Declining or giving up is always allowed. Nothing but a full run may
-  print `verdict 0`; a worker with a range prints `partial <n>`.
+  print `verdict 0`; a child that checked a range prints no verdict.
 - Never say that the parallel checker is verified unless the theorem is there and Lean has checked it. No `sorry`, and no
   axioms beyond `propext`, `Quot.sound` and `Classical.choice`.
 - Use only the instruction forms in `tools/asmread/allowed-instructions.tsv`, and keep assembly changes small: each one
@@ -43,12 +44,14 @@ Keep this section, the progress note in `PLAN-parallel.md` and the table at the 
 ## Commands
 
 ```bash
-bash checker/par/build.sh                    # build checker/par/bin/doppio-worker (not tracked by git), seconds
-checker/par/doppio-par FILE [--jobs N]       # run it
-python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio on every .ndjson under FOLDER
+bash checker/par/build.sh                    # build checker/par/bin/doppio-par (not tracked by git), seconds
+bash checker/par/build.sh --test             # build bin/doppio-par-test: forks for small files too, needed by test.py
+checker/par/bin/doppio-par FILE [--jobs N]   # run it
+python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; faults, signals, failing calls
+(cd par && lake build)                       # recombination theorem and draft contract; prints the axioms, 2 minutes
 ```
 
-Test files: the Lean Kernel Arena archive that `.github/workflows/checker-ci.yml` downloads (238 files, about 1.5
+Test files: the Lean Kernel Arena archive that `.github/workflows/checker-ci.yml` downloads (238 files, about 3
 minutes). Large exports: `leanexport Lean > Lean.ndjson` with the toolchain's `bin` on `PATH` (`Init`, `Std` and `Lean`
 are 370 to 810 MB).
 

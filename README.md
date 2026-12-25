@@ -10,14 +10,14 @@ note of the ones before it. If every worker says yes and the parts leave nothing
 | Part | Status |
 |---|---|
 | The original checker, `checker/bin/doppio`, and its proof | unchanged from Doppio; everything below the line is about it |
-| The parallel checker, `checker/par/doppio-par` | a working prototype, tested against the original; 1.7 to 1.9 times as fast with 4 workers on the libraries that come with Lean |
-| The proof of the parallel checker | **not written yet.** A `verdict 0` of `doppio-par` does not carry Doppio's guarantee |
+| The parallel checker, `checker/par/bin/doppio-par` | works, and is tested against the original: one assembly program that parses the file and forks its workers. 1.6 to 1.8 times as fast with 4 workers on two libraries that come with Lean |
+| The proof of the parallel checker | **not finished: `doppio-par` is not verified.** A `verdict 0` of it does not carry Doppio's guarantee. Proved so far: when every part is accepted, the whole file is accepted (`par/`). Missing: that the program's workers and its start code do what this theorem needs, down to the bytes |
 
 To try it:
 
 ```
 bash checker/par/build.sh
-checker/par/doppio-par FILE
+checker/par/bin/doppio-par FILE
 ```
 
 [`checker/par/README.md`](checker/par/README.md) explains how it works, and [`PLAN-parallel.md`](PLAN-parallel.md) what

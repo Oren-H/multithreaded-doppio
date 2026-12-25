@@ -1,15 +1,20 @@
-# checker/par: check one file with several processors
+# checker/par: check one file with several processes
 
-**This is a prototype. The theorem about `doppio` does not cover it yet.** `checker/bin/doppio` and its proof are
-unchanged; everything new is in this folder. [`PLAN-parallel.md`](../../PLAN-parallel.md) says what is to be proved.
+**`doppio-par` is not verified yet.** The theorem about `doppio` does not cover it: a `verdict 0` of `doppio-par` does not
+carry Doppio's guarantee. `checker/bin/doppio` and its proof are unchanged; everything new is in this folder and in
+`par/`. [`PLAN-parallel.md`](../../PLAN-parallel.md) says what is to be proved, and "What is missing" below what is not
+there.
 
-    bash checker/par/build.sh                         once, a few seconds; makes checker/par/bin/doppio-worker
-    checker/par/doppio-par FILE                       like doppio FILE, with one worker for each processor
-    checker/par/doppio-par FILE --jobs 2              with at most 2 workers
-    checker/par/doppio-par FILE --work-gib 16         passed on to every worker; see checker/start/README.md
+    bash checker/par/build.sh                           once, a few seconds; makes checker/par/bin/doppio-par
+    checker/par/bin/doppio-par FILE                     like doppio FILE, with up to 4 children
+    checker/par/bin/doppio-par FILE --jobs 2            with at most 2; from 1 to 16
+    checker/par/bin/doppio-par FILE --work-gib 16       see checker/start/README.md
 
 It prints one line, `verdict <n>`, and exits with `<n>`, with the same meanings as `doppio`: 0 accepted, 1 rejected,
 2 declined, 3 no claim, 125 no answer (the reason is on the standard error).
+
+`--jobs` is 4 when it is not given, whatever the machine has: asking Linux for the number of processors would be one
+more system call to trust. More than 4 gains little (see "Speed"). Every child needs memory of its own.
 
 ## The idea
 
@@ -22,79 +27,96 @@ part, it just writes theorems and ordinary definitions down, unchecked; after it
 
 Why that is enough: a worker that says yes says "*if* everything before my part is right, my part is right". The first
 worker has nothing before its part. So its part is right; so the second worker's "if" holds; and so on to the end. If
-something is wrong, the worker whose part it is in says no. What a later worker says then means nothing, and it is
-stopped.
+something is wrong, the worker whose part it is in says no. What a later worker says then means nothing. This argument
+is proved in Lean: `recombine` in `par/DoppioPar/Recombine.lean`.
 
 Some declarations are checked by every worker that comes past them, because the checker itself builds on them:
 inductive types, axioms, quotients, and definitions with a name that the checker knows (`Nat.add`, `Char.ofNat`,
 `Lean.reduceBool` and the like). There are few of them.
 
-## The parts
+## One program, no script
 
-| File | What | Does a mistake in it matter? |
-|---|---|---|
-| `asm/`, `start/` | the three assembly files that differ from the release (below) | **yes** |
-| `doppio-par` | starts the workers and combines their answers | **yes** |
-| `split.py` | chooses where to cut the list, so that the workers finish at about the same time | no, it only costs time |
-| `build.sh` | copies the release's assembly to a temporary folder, puts the three files in, and builds with the release's own build script | the binary is what counts |
+`doppio-par` is one program in assembly. The **parent** reads and parses the file once. It then forks one **child** for
+each part of the list: a copy of itself that checks its part and leaves with the answer as its exit status. The parent
+waits for the children in the order of the parts.
 
-`doppio-par` says 0 only when these three hold, and each is a few lines in it:
+The program replaces a Python script that started several workers. The reason is trust, not speed or memory: the script
+and Python itself would have stayed trusted even with every worker proved, and a mistake in the script did cause a
+wrong yes once. An assembly program can be proved down to its bytes, as `doppio` was.
 
-1. **No declaration is left out** (`check_coverage`): the first part starts at 0, each part starts where the one before
-   it ends, the last one ends at 2^64-1.
-2. **Every worker said 0** (`combine`). Otherwise the answer is that of the first worker, in the order of the list,
-   that did not say 0. A worker that crashed counts as 125.
-3. **All workers read the same bytes** (`open_input`, `same_file`): all open the same file on disk, and its size and
-   times are the same before the first worker starts and after the last one ends; otherwise 125. Only ordinary files
-   are taken, no pipes. Each worker's process compares the file it is about to read with that one, too
-   (`worker_start`). A program that writes to the file through a memory mapping can escape this check: Linux may note
-   the time of such a change late.
+A 0 of a run with children rests on three things, all in `start/_start.s`:
 
-## The worker
+1. **No declaration is left out.** The parts are made from the last to the first. The last ends at 2^64-1. Each part
+   ends where the part made before it starts (`_start__fork`: `movq %r14, %r8`), and the first starts at 0
+   (`_start__first`). The code that chooses where a part starts does not matter for this: it affects the speed only.
+2. **Every part got a yes** (`_start__wait`). For every part, `clone` gave a pid, `wait4` returned that same pid, and
+   the whole 32-bit status is 0. The first part that is not 0 decides: the exit statuses 1, 2 and 3 are passed on;
+   anything else gives 125: a child that a signal ended, a failed `clone`, a failed `wait4`.
+3. **All children check the same declarations.** The file is read once, before the first fork. Nobody can change it in
+   between, and it may be a pipe.
 
-    checker/par/bin/doppio-worker FILE [--work-gib N] [--range LO HI]
+A file with few expressions gets fewer children, or none: one for at least 2^17 words of expressions each, about 2 MB
+of the file. Without children the program calls the checker for the whole list, as `doppio` does.
 
-It checks the declarations number LO, LO+1, ... up to HI-1 (LO and HI from 0 to 2^64-1). The numbers count in the
-order in which `doppio` checks: the five types `Eq`, `Nat`, `Empty`, `False` and `Bool` are 0 to 4, wherever they are in
-FILE and also when they are not there; then the others in the order of FILE, except that a few definitions about `Nat`
-move forward.
+## The files
 
-| Command | Line that it prints |
+| File | What |
 |---|---|
-| no `--range`, or `--range 0 18446744073709551615` | `verdict <n>`: about the whole file, as from `doppio` |
-| any other range | `partial <n>`: about that part only. **`partial 0` is not a yes to the file** |
-
-The exit status is `<n>` in both cases, so do not look at the exit status of a worker with a range alone. An empty range
-gets 0, too. If something before LO is wrong, a worker may say anything, or run for a very long time and use much memory;
-`doppio-par` stops it as soon as the worker responsible has said no.
-
-What differs from the release's assembly:
-
-| File | Change |
-|---|---|
-| `asm/cl_entry.s` (`cl_fold`) | five instructions: keep LO at the unused place 2560 of the checker's state, and lower the number of declarations to HI if it is larger |
+| `start/_start.s` | the start code: `checker/start/_start.s` with `--jobs`, the choice of the parts, the forks and the waiting |
+| `start/os.s` | the six system calls of `checker/start/os.s` and three new ones |
+| `asm/cl_entry.s` (`cl_fold`) | five instructions more than the release: keep the first number LO of the part at the unused place 2560 of the checker's state, and lower the number of declarations to HI if it is larger |
 | `asm/decl_kind.s` | while the number at 2560 is not 0: count it down, and send a theorem, an ordinary definition or an ordinary opaque straight to the routine that writes it down |
-| `start/_start.s` | read `--range`, pass LO and HI on, print `partial` for a part |
+| `build.sh` | copies the release's assembly to a temporary folder, puts these four files in, and builds with the release's own build script |
+| `test.py` | the tests |
+
+The new system calls:
+
+| Call | Arguments | Who | If it fails |
+|---|---|---|---|
+| `clone` (56) | `clone(0, 0)`: a plain copy of the process, nothing shared, no signal to the parent at the end | parent | 125 |
+| `wait4` (61) | `wait4(pid, status, 0x40000000, 0)`: for that one child; the option is `__WALL` | parent | 125 |
+| `prctl` (157) | `prctl(1, 9)`: Linux kills the child when the parent ends | child | nothing changes |
+
+Why `clone(0, 0)` and not `fork()`: when a program is started with the signal SIGCHLD ignored, Linux throws the exit
+status of a `fork()` child away, and the answer would always be 125. A child without a signal keeps its status. Such a
+child is only seen by `wait4` with `__WALL`.
+
+**What is left when the parent ends early** (an early no, or a signal): nothing, as a rule; Linux kills the children. There
+is one gap: a child that has not yet come to its `prctl` when the parent ends is not killed. It then goes through its
+part and ends; its answer goes nowhere, so this costs time and memory, never a wrong answer. It did not happen in
+several hundred runs, also on an overloaded machine. The parts are forked from the last to the first partly for this
+reason: the child that can give the earliest no starts last. To close the gap takes two more system calls (`getpid` and
+`getppid`).
+
+## What is missing for a proof
+
+- That a yes of `cl_fold` with a range means what `recombine` needs (`WorkerClaim`). It is tested, not proved.
+- A proof about the start code with its nine system calls. `par/DoppioParOs/Contract.lean` is a draft of what the three
+  new calls are taken to do, of a process with children, and of the statement to be proved (`SoundnessPar`).
+- The layer about the bytes of the binary.
 
 ## Speed and memory
 
-Median of 5 runs on a busy 4-processor cloud machine, exports of three libraries that come with Lean 4.37.0:
+Median of 7 runs, turn by turn, on a 4-processor cloud machine; exports of libraries that come with Lean 4.37.0. Single
+runs differ by up to a quarter:
 
-| | `Init` (369 MB) | `Std` (606 MB) | `Lean` (811 MB) |
+| | `Init` (369 MB) | `Lean` (811 MB) | Memory of all processes for `Lean`, at most |
 |---|---|---|---|
-| `doppio` | 2.6 s | 4.4 s | 5.8 s |
-| `doppio-par --jobs 2` | 1.8 s | 3.1 s | 4.7 s |
-| `doppio-par --jobs 4` | 1.4 s | 2.4 s | 3.4 s |
+| `doppio` | 2.3 s | 4.2 s | 2.7 GiB |
+| `doppio-par --jobs 2` | 1.9 s | 3.2 s | 4.3 GiB |
+| `doppio-par --jobs 4` | 1.5 s | 2.4 s | 5.9 GiB |
+| the former script, 4 workers | 1.6 s | 2.4 s | 6.8 GiB |
 
-Every worker reads the whole file, which is about a fifth of the work and does not get faster. Every worker also needs
-its own memory: for `Lean`, `doppio` takes 2.8 GB, four workers about 7.4 GB together. Use a smaller `--jobs` when memory
-is short; a worker that Linux stops for lack of memory makes the answer 125. A small file gets fewer workers: at
-least 2 MB for each.
+The file is read and parsed by one process, which is about a fifth of the work and does not get faster. The children
+share the memory of the parse until they write to it. Use a smaller `--jobs` when memory is short; when Linux kills a
+child for lack of memory, the answer is 125.
 
-## For tests
+## Tests
 
-`test.py FOLDER` compares `doppio-par` with `doppio` on every `.ndjson` file under FOLDER, for example the Arena's
-tests that `.github/workflows/checker-ci.yml` downloads (about a minute and a half).
+    bash checker/par/build.sh && bash checker/par/build.sh --test
+    python3 checker/par/test.py FOLDER
 
-`split.py FILE JOBS` prints the cut points. `doppio-par FILE --cuts 10,20,30` uses the given ones instead (and as many
-workers as they make), also on a tiny file.
+FOLDER: the Arena's tests that `.github/workflows/checker-ci.yml` downloads, unpacked. About three minutes; run it as
+root and with `strace` installed, or it leaves two groups out and says so. Most of these files are too small for
+children. So most runs are of `doppio-par-test`, which `build.sh --test` makes: the same program but for one number, with
+which it starts children for a file of any size. `test.py` says what it tests.
