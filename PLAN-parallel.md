@@ -7,6 +7,13 @@ unmodified checker. Every statement about Lean proofs is from reading, not compi
 Workers are separate processes in the prototype (decision 1, option A). The prototype comes first, the proofs
 after it. The goal is a proof about the bytes of the binary (stage 4).
 
+**Progress:** steps 0 to 2 are built and tested (`checker/par/`, see its README). No proof is written yet. The
+prototype differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
+`decl_kind.s` straight to the install routines, so `decl_arms.s` is unchanged; and the launcher takes no pipes.
+Measured with 4 workers: 1.7x to 1.9x on Init, Std and Lean. Independent tests found no wrong yes from the worker.
+They found one in the launcher (it read an empty input when started with standard input or output closed), now fixed:
+the launcher is trusted code, and this is the kind of mistake that no planned proof would catch.
+
 ## 1. The architecture in plain language
 
 - Today Doppio checks declarations one after another. Each is checked, then installed into the environment

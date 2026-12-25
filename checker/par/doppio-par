@@ -1,0 +1,213 @@
+#!/usr/bin/env -S python3 -I
+"""doppio-par FILE [--jobs N] [--work-gib N]: check one file of proofs with several workers at the same time.
+
+Prints one line, "verdict <n>", and exits with <n>, like doppio: 0 accepted, 1 rejected, 2 declined, 3 no claim.
+125, with a reason on the standard error, when there is no answer. README.md in this folder explains the idea.
+
+What a "verdict 0" of this program rests on, besides the workers, is in this file:
+  1. the ranges leave no declaration out            check_coverage
+  2. every range had a worker that exited with 0    combine
+  3. all workers read the same bytes                open_input, same_file
+"""
+import os
+import signal
+import stat
+import subprocess
+import sys
+import time
+
+END = 2 ** 64 - 1           # the upper end of the last range: beyond every declaration
+HERE = os.path.dirname(os.path.realpath(__file__))
+WORKER = os.path.join(HERE, "bin", "doppio-worker")
+USAGE = "usage: doppio-par FILE [--jobs N] [--work-gib N]"
+
+
+class NoAnswer(Exception):
+    """The run ends with 125."""
+
+
+def check_coverage(ranges):
+    """Every declaration number is in some range: the first starts at 0, each starts where the one before it ends,
+    and the last ends at END."""
+    if ranges[0][0] != 0:
+        raise NoAnswer("the first range does not start at 0")
+    for (_, hi), (lo, _) in zip(ranges, ranges[1:]):
+        if lo != hi:
+            raise NoAnswer("there is a gap between two ranges")
+    if ranges[-1][1] != END:
+        raise NoAnswer("the last range does not reach the end")
+
+
+def combine(statuses):
+    """The answer for the whole file, or None while it is open. statuses[i] is worker i's exit status, None while it
+    runs. The first worker that did not exit with 0 decides; 0 only if every worker exited with 0.
+
+    Why the first: a worker relies on all earlier declarations being right, and the earlier workers check those. So
+    once a worker says no, what the later ones say means nothing, and what the earlier ones say still counts."""
+    for status in statuses:
+        if status is None:
+            return None
+        if status != 0:
+            return status if status in (1, 2, 3) else 125
+    return 0
+
+
+def fill_standard_descriptors():
+    """Make sure that the descriptors 0, 1 and 2 are taken. If one were free, the input file could get its number, and
+    a worker, whose own 0, 1 and 2 are set to other things, would read something else in the place of the file: an
+    empty input, which is accepted."""
+    while True:
+        fd = os.open(os.devnull, os.O_RDWR)
+        if fd > 2:
+            os.close(fd)
+            return
+
+
+def open_input(name):
+    """Open FILE. The workers open it again through this descriptor, so they all get this very file, even when another
+    one is put under its name during the run. A pipe can be read only once, so only regular files are taken."""
+    try:
+        fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK)
+    except (OSError, ValueError) as e:
+        raise NoAnswer(f"cannot open the input file: {e}")
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        raise NoAnswer("the input is not a regular file (a pipe has to be saved to a file first)")
+    # The file system may keep times in steps of some milliseconds. A change right after another one could then go
+    # unnoticed, so let a file that was written just now get a little older first.
+    if abs(time.time() - os.fstat(fd).st_ctime) < 0.05:
+        time.sleep(0.05)
+    if fd <= 2:
+        raise NoAnswer("the input file got a standard descriptor")
+    return fd
+
+
+def same_file(fd):
+    """What must be the same before the first worker starts and after the last one has ended."""
+    s = os.fstat(fd)
+    return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns
+
+
+def worker_start(libc, parent, fd, before):
+    """What runs in a worker's process just before the worker, when its descriptors are already the worker's own.
+    Linux is to kill it when doppio-par ends in whatever way (1 = PR_SET_PDEATHSIG); and the descriptor that it is
+    about to read has to be the input file. Otherwise it ends with 125."""
+    try:
+        libc.prctl(1, signal.SIGKILL, 0, 0, 0)
+        if os.getppid() == parent and same_file(fd) == before:
+            return
+    except BaseException:
+        pass
+    os._exit(125)
+
+
+def run(fd, before, ranges, options):
+    """Start one worker for each range and return the combined answer. No worker is left when this returns."""
+    import ctypes
+    libc, parent = ctypes.CDLL(None), os.getpid()
+    check_coverage(ranges)
+    workers = []
+    try:
+        for lo, hi in ranges:
+            command = [WORKER, f"/proc/self/fd/{fd}", *options, "--range", str(lo), str(hi)]
+            workers.append(subprocess.Popen(command, pass_fds=[fd],
+                                            preexec_fn=lambda: worker_start(libc, parent, fd, before),
+                                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                            stderr=subprocess.PIPE))
+        number = {w.pid: i for i, w in enumerate(workers)}
+        statuses = [None] * len(ranges)
+        while combine(statuses) is None:
+            pid, how = os.wait()
+            if pid not in number:  # a child that this process had before it became doppio-par
+                continue
+            i = number[pid]
+            # A worker that was killed by a signal has a negative code here: combine makes it 125.
+            statuses[i] = workers[i].returncode = os.waitstatus_to_exitcode(how)
+            if statuses[i] != 0:
+                for later in workers[i + 1:]:
+                    later.kill()
+        answer = combine(statuses)
+        if answer == 125:
+            first = next(i for i, s in enumerate(statuses) if s != 0)
+            reason = workers[first].stderr.read().decode(errors="replace").split("\n")[0]
+            raise NoAnswer(f"worker {first} gave no answer (exit code {statuses[first]}) {reason}")
+        return answer
+    finally:
+        for w in workers:
+            if w.returncode is None:
+                w.kill()
+                w.wait()
+            w.stderr.close()
+
+
+def number_of(text, what, low, high):
+    if not (text.isascii() and text.isdecimal() and low <= int(text) <= high):
+        raise NoAnswer(f"{what} takes numbers from {low} to {high}")
+    return int(text)
+
+
+def read_arguments(args):
+    name, jobs, cuts, options = None, len(os.sched_getaffinity(0)), None, []
+    args = list(args)
+    while args:
+        a = args.pop(0)
+        if a in ("--jobs", "--work-gib", "--cuts"):
+            if not args:
+                raise NoAnswer(f"{a} needs a value")
+            value = args.pop(0)
+            if a == "--jobs":
+                jobs = number_of(value, a, 1, 1024)
+            elif a == "--work-gib":
+                options = [a, str(number_of(value, a, 1, 65536))]
+            else:  # for tests: these cut points instead of those of split.py
+                cuts = [number_of(c, a, 0, END) for c in value.split(",")]
+        elif a.startswith("-") or name is not None:
+            raise NoAnswer(f"unknown argument {a}")
+        else:
+            name = a
+    if name is None:
+        raise NoAnswer("no input file")
+    return name, jobs, cuts, options
+
+
+def main():
+    fill_standard_descriptors()
+    name, jobs, cuts, options = read_arguments(sys.argv[1:])
+    if not os.access(WORKER, os.X_OK):
+        raise NoAnswer(f"there is no {WORKER}: run checker/par/build.sh first")
+    fd = open_input(name)
+    before = same_file(fd)
+    if cuts is None:
+        sys.dont_write_bytecode = True
+        sys.path.insert(0, HERE)
+        import split  # split.py in this folder; it only affects the speed
+        cuts = split.split(fd, before[2], jobs)
+    ends = [0, *cuts, END]
+    answer = run(fd, before, list(zip(ends, ends[1:])), options)
+    if same_file(fd) != before:
+        raise NoAnswer("the input file changed during the run")
+    try:
+        os.write(1, f"verdict {answer}\n".encode())
+    except OSError:
+        pass  # as in doppio: the exit status is the answer, whether or not the line could be printed
+    return answer
+
+
+def stop(signum, _frame):
+    """End at once with 125; Linux kills the workers (worker_start). No Python code runs after this that a second
+    signal could turn into another exit status."""
+    os._exit(125)
+
+
+if __name__ == "__main__":
+    try:
+        for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(s, stop)
+        signal.signal(signal.SIGCHLD, signal.SIG_DFL)  # whoever started us may have it ignored: no statuses then
+        code = main()
+    except NoAnswer as e:
+        print(f"doppio-par: {e}\n{USAGE}", file=sys.stderr)
+        code = 125
+    except Exception as e:  # never let a Python error end the run with an exit status that looks like an answer
+        print(f"doppio-par: {type(e).__name__}: {e}", file=sys.stderr)
+        code = 125
+    os._exit(code)
