@@ -9,12 +9,6 @@ A parallel version of the checker that **stays verified against con-leche, down 
 file are divided among workers, each a single-threaded Doppio, and the division and recombination are proved correct.
 Reuse the existing Doppio code and proofs as far as possible.
 
-## Who you are working with
-
-The owner is not a Lean, assembly or systems expert and wants to understand the key points. Explain in plain language,
-introduce terms before using them, prefer small concrete examples, and say plainly what is proved, what is only tested
-and what is trusted.
-
 ## Status and next step
 
 - Done: the prototype in `checker/par/` (worker with `--range LO HI`, splitter, launcher), tested, **not proved**.
