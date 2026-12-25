@@ -1,0 +1,63 @@
+# Multithreaded Doppio
+
+A fork of leanprover/doppio, a Lean proof checker written in x86-64 assembly with a Lean proof about the bytes of its
+binary: exit status 0 implies that con-leche's checking function accepts the file.
+
+## Goal
+
+A parallel version of the checker that **stays verified against con-leche, down to the binary**. The declarations of a
+file are divided among workers, each a single-threaded Doppio, and the division and recombination are proved correct.
+Reuse the existing Doppio code and proofs as far as possible.
+
+## Who you are working with
+
+The owner is not a Lean, assembly or systems expert and wants to understand the key points. Explain in plain language,
+introduce terms before using them, prefer small concrete examples, and say plainly what is proved, what is only tested
+and what is trusted.
+
+## Status and next step
+
+- Done: the prototype in `checker/par/` (worker with `--range LO HI`, splitter, launcher), tested, **not proved**.
+- Next: the recombination theorem (`PLAN-parallel.md`, step 3 and section 4.1), then the proof about Doppio's Lean model
+  (step 4), the assembly (step 5) and the bytes (step 6).
+- Open: whether to replace the launcher script by a verified program that forks its workers (`PLAN-parallel.md`,
+  decision 1, option B). As it is, the launcher stays trusted even when every step is done.
+
+Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
+
+## Read first
+
+| File | For |
+|---|---|
+| `PLAN-parallel.md` | design, decisions, Lean statements, steps, risks |
+| `checker/par/README.md` | how the prototype works |
+| `README.md` (below the line), `VERIFY.md` | what Doppio guarantees, and how its proof is checked |
+| `PROOFS.md` | the map of the proof folders and their naming |
+
+## Rules
+
+- **Do not change the verified release while the proofs of the new code are missing:** `checker/asm/`, `checker/start/`,
+  `checker/bin/`, `check.conf`, and the existing Lean files. New assembly goes in `checker/par/`. Any change to
+  `checker/bin/doppio` changes its SHA-256 and voids the theorem.
+- A wrong yes is the one unacceptable failure. Declining or giving up is always allowed. Nothing but a full run may
+  print `verdict 0`; a worker with a range prints `partial <n>`.
+- Never say that the parallel checker is verified unless the theorem is there and Lean has checked it. No `sorry`, and no
+  axioms beyond `propext`, `Quot.sound` and `Classical.choice`.
+- Use only the instruction forms in `tools/asmread/allowed-instructions.tsv`, and keep assembly changes small: each one
+  has to be proved.
+
+## Commands
+
+```bash
+bash checker/par/build.sh                    # build checker/par/bin/doppio-worker (not tracked by git), seconds
+checker/par/doppio-par FILE [--jobs N]       # run it
+python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio on every .ndjson under FOLDER
+```
+
+Test files: the Lean Kernel Arena archive that `.github/workflows/checker-ci.yml` downloads (238 files, about 1.5
+minutes). Large exports: `leanexport Lean > Lean.ndjson` with the toolchain's `bin` on `PATH` (`Init`, `Std` and `Lean`
+are 370 to 810 MB).
+
+Lean is not preinstalled in cloud sessions; elan can install the version of `lean-toolchain`. The full build
+(`./check.sh`) needs tens of gigabytes of memory and a long time: do not start it on a small machine. con-leche and
+Kraken are pinned in `lake-manifest.json`; read con-leche at that commit, not at its latest.

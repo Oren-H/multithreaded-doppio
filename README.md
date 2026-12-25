@@ -1,3 +1,32 @@
+# Multithreaded Doppio
+
+**This is a fork of [Doppio](https://github.com/leanprover/doppio). Its goal is a parallel version of the checker that
+is still verified against [con-leche](https://github.com/leanprover/con-leche), down to the bytes of the program.**
+
+Doppio checks a file of Lean proofs one declaration after another, on one thread. Here several workers, each a
+single-threaded Doppio, go through the same file. Each checks its own part of the declarations in full and only takes
+note of the ones before it. If every worker says yes and the parts leave nothing out, the whole file is right.
+
+| Part | Status |
+|---|---|
+| The original checker, `checker/bin/doppio`, and its proof | unchanged from Doppio; everything below the line is about it |
+| The parallel checker, `checker/par/doppio-par` | a working prototype, tested against the original; 1.7 to 1.9 times as fast with 4 workers on the libraries that come with Lean |
+| The proof of the parallel checker | **not written yet.** A `verdict 0` of `doppio-par` does not carry Doppio's guarantee |
+
+To try it:
+
+```
+bash checker/par/build.sh
+checker/par/doppio-par FILE
+```
+
+[`checker/par/README.md`](checker/par/README.md) explains how it works, and [`PLAN-parallel.md`](PLAN-parallel.md) what
+is to be proved and in which order.
+
+---
+
+*From here on, this is the README of the original Doppio.*
+
 # Doppio: con-leche in neurocompiled x86-64 assembly
 
 Doppio is an experimental, unsupported research preview.
