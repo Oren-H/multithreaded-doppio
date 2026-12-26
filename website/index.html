@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Doppio and Multithreaded Doppio</title>
+<meta name="claude:search" content="An interactive explanation of Doppio, a Lean proof checker written in x86-64 assembly with a proof about the bytes of its program file, and of Multithreaded Doppio, a parallel fork. It covers how both programs work, the steps of the verification, what has to be trusted, and what is not yet proved about the parallel version.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only light;--bg:#fff;--ink:#1b1b1b;--mute:#595959;--line:#b9b9b9;--blue:#1a3f8f;--bad:#a8122f;--mark:#fbe7a1;
+--kw:#7a2c8f;--name:#0b6470;--num:#a3420b;--com:#5c665c}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 "STIX Two Text",Georgia,serif;overflow-x:clip}
+main{max-width:712px;margin:auto;padding:0 max(22px,env(safe-area-inset-left)) 64px}
+h1,h2,h3{text-wrap:balance}
+h1{font-size:clamp(40px,8vw,54px);line-height:1.1;font-weight:400;text-align:center;margin:56px 0 28px}
+h2{font-size:30px;line-height:1.2;font-weight:600;margin:80px 0 16px}
+h3{font-size:21px;line-height:1.3;font-weight:600;margin:36px 0 8px}
+p,ol,ul{margin:0 0 18px}ol,ul{padding-left:28px}li{margin-bottom:6px}
+a{color:var(--blue);text-underline-offset:3px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none}
+code{font-size:.8em;overflow-wrap:anywhere}pre code{font-size:1em}
+pre{margin:0 0 22px;padding:2px 0 2px 18px;font-size:14px;line-height:1.65;overflow-x:auto}
+figure{margin:28px 0 32px}figcaption{margin-top:12px;font-size:17px;line-height:1.5;color:var(--mute)}
+.box{border:1px solid var(--line);padding:18px}
+button,input{font:inherit;font-size:17px;color:var(--ink);min-height:44px}
+button{cursor:pointer;background:none;border:1px solid var(--line);padding:6px 14px}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* choices shown as text links; the chosen one is underlined */
+.pick{display:flex;flex-wrap:wrap;column-gap:22px;margin-bottom:8px}
+.pick button{border:0;padding:0;color:var(--blue)}
+.pick button[aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:6px}
+/* Back, Next step and a step count */
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ctl span{color:var(--mute);font-size:17px;margin-left:auto}
+table{border-collapse:collapse;width:100%;margin:22px 0 28px;font-size:18px;line-height:1.45;border-block:1.5px solid var(--ink)}
+th{font-weight:600;border-bottom:1px solid var(--ink)}
+th,td{text-align:start;vertical-align:top;padding:8px 14px 8px 0}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;padding:0 22px;font-size:17px}
+#bar a{line-height:44px;color:var(--ink);text-decoration:none}#bar span a{color:var(--blue)}
+#contents ol{columns:2;column-gap:32px}#contents li{break-inside:avoid;margin:0}
+#contents a{display:block;padding:7px 0;line-height:1.35;text-decoration:none}
+/* overview list whose rows open in place, built from details elements */
+.rows{border-block:1.5px solid var(--ink)}.rows details+details{border-top:1px solid var(--line)}
+.rows summary{display:grid;grid-template-columns:7.2em minmax(0,1fr) 1em;gap:12px;padding:9px 0;cursor:pointer;list-style:none;line-height:1.4}
+.rows summary::-webkit-details-marker{display:none}
+.rows summary::after{content:"+";color:var(--mute);text-align:right}.rows [open] summary::after{content:"−"}
+.rows i{color:var(--mute)}
+@media(max-width:600px){pre{font-size:13px;padding-left:10px}#contents ol{columns:1}
+.stack thead{display:none}.stack tr{display:block;padding:10px 0}.stack tr+tr{border-top:1px solid var(--line)}
+.stack td{display:block;padding:1px 0}.stack td:first-child{font-weight:600}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.kw{color:var(--kw)}.name{color:var(--name)}.num{color:var(--num)}.com{color:var(--com)}
+h2.part{font-size:34px;font-weight:400;text-align:center;margin:104px 0 -20px;padding-top:40px;border-top:1px solid var(--line)}
+h4{font-size:19px;line-height:1.35;font-weight:600;margin:0 0 10px}
+nav#contents h2{margin-bottom:0}nav#contents h3{margin:22px 0 4px}
+#contents li::marker{color:var(--mute)}
+#f-overview .rows+h4{margin-top:26px}
+.rows summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 1em}.rows details p{margin:0;padding:0 34px 14px 0}
+code{white-space:normal}.nw{white-space:nowrap}pre code{white-space:pre}
+.box p{margin:0 0 10px;font-size:18px;line-height:1.5}.box .view p:last-child{margin-bottom:0}.box .mute,.mute{color:var(--mute)}
+.box .pick{margin-bottom:12px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.box pre.wrap{white-space:pre-wrap;padding:0;margin:0 0 12px}
+.call{padding:4px 0 6px}.call>span{color:var(--mute);font-size:17px}.call>span{display:block}.call code span{font-size:1em}.call code .num{color:var(--num)}.call.none{color:var(--mute);font-size:17px}.call+p{margin-top:8px!important}
+dl{margin:0 0 14px}dd{margin:0}
+.two{display:grid;grid-template-columns:9.2em minmax(0,1fr);gap:6px 14px;border-block:1px solid var(--line);padding:8px 0;font-size:17px}.view>.two:first-child{border-top:0;padding-top:0}.two dt{color:var(--mute)}.two code{font-size:15px}
+.regs{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:16px;margin:12px 0}.regs dt{color:var(--mute)}.regs dt code{font-size:14px}.regs dd code{font-size:14px}.regs .on dt,.regs .on dd{color:var(--blue);font-weight:600}
+.chain{margin-bottom:16px}.chain li{padding:3px 0}.chain .now{color:var(--blue);font-weight:600}.chain .now code *{color:inherit}.chain .later{color:var(--mute)}.chain .later code *{color:inherit}
+.cells{display:flex;gap:6px;margin:0 0 6px;min-height:40px;align-items:center;font-family:"JetBrains Mono",monospace;font-size:16px}.cells span{border:1px solid var(--line);padding:5px 12px}.cells .seen{color:var(--mute);text-decoration:line-through}.cells .cur{border:2px solid var(--blue);color:var(--blue);font-weight:600;padding:4px 11px}.cells em{font-family:"STIX Two Text",serif;color:var(--mute)}
+.bar{height:18px;border:1px solid var(--ink);margin:0 0 12px}.bar i{display:block;height:100%;background:var(--blue)}
+.box table{margin:0 0 14px;font-size:17px;line-height:1.35}.box td,.box th{padding:5px 10px 5px 0}
+.view>table:last-child{margin-bottom:0}.steps td:first-child{width:1.6em}.steps td:last-child{width:5.4em;padding-right:0}.steps .hit td:last-child{color:var(--bad);font-weight:600}.steps .off{color:var(--mute)}.steps b{font-weight:600}.pick span{width:4.2em;line-height:44px;font-size:17px;color:var(--mute)}#f-split .pick{border:0;margin:0;padding:0}#f-recombine .view>table{border-top:0}[data-a=new]{margin-left:auto}
+.cuts{display:flex;align-items:center;gap:8px;font-size:17px}.cuts span{width:10.5em;color:var(--mute)}.cuts b{width:1.6em;text-align:center;font-weight:600}.cuts button{width:44px;padding:0}.cuts+.cuts{margin:6px 0 14px}
+.grid td.nil,.grid td.recorded{color:var(--mute)}.grid td.own{color:var(--blue)}.grid td.wrong{color:var(--bad);font-weight:600}.grid th[scope]{font-weight:400;border-bottom:0}.grid .hole>th{background:var(--mark)}.grid .ans td,.grid .ans th{border-top:1px solid var(--ink);font-weight:600}.grid tr:nth-last-child(2) td{padding-bottom:8px}
+.ind .now,.kids .now{color:var(--blue);font-weight:600}.ind .now code *{color:inherit}.kids tbody tr{height:2.2em}
+#bar>a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar span{white-space:nowrap;margin-left:14px}
+#f-split .pick{column-gap:16px}@media(max-width:600px){.box{padding:14px 12px}.two{grid-template-columns:1fr;gap:0}.two dd{margin-bottom:8px}.box table{font-size:15.5px}.box .grid{font-size:14.5px}.grid th{white-space:nowrap}.grid th code{font-size:12.5px}.small{font-size:15.5px}.small td,.small th{padding-right:7px}#f-split .pick{padding-left:78px}#f-split .pick span{margin-left:-78px;margin-right:-16px;width:78px}.pick{column-gap:16px}.box td,.box th{padding-right:7px}.chain{padding-left:22px}
+.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--mute)}}
+</style>
+</head>
+<body id="top"><div id="bar"><a href="#top">Doppio and Multithreaded Doppio</a><span><a href="#contents">Contents</a><button id="ask" hidden aria-expanded="false" aria-controls="qa">Ask</button></span></div>
+<main>
+<h1>Doppio and Multithreaded Doppio</h1>
+<p>Doppio is a program that checks files of Lean proofs. It is written in x86-64 assembly, and it comes with a proof about the bytes of its own program file: when Doppio accepts a file, the theorems in that file do not contradict each other. The proof is written in Lean and checked by Lean. Multithreaded Doppio is a fork that divides the checking among several processes, and its goal is a proof of the same strength. That proof is not finished.</p>
+<p>Part 1 of this page follows Doppio from the command line to the answer and then goes through every step of its verification: what is proved, what is only tested and what has to be trusted. Part 2 does the same for Multithreaded Doppio and says what is still missing. The page assumes that you can program and know roughly what a proof assistant is. The Lean, the assembly and the Linux that you need are explained where they come up.</p>
+<h2 id="the-example">The example</h2>
+<p>Lean is a programming language in which a mathematical statement is a type, and a proof of the statement is a value of that type. A Lean file is a list of <em>declarations</em>. A declaration gives a name to a definition, to a theorem (a statement with its proof), to an <em>inductive type</em> (a type given by the ways to build its values), or to an <em>axiom</em> (a statement assumed without proof). A declared name is also called a <em>constant</em>. This small Lean file is used on the whole page. It defines its own numbers, so that nothing from Lean’s library is needed.</p>
+<pre><code>prelude
+
+inductive N : Type where
+  | zero : N
+  | succ (n : N) : N
+
+inductive Same {A : Type} (a : A) :
+    A → Prop where
+  | refl : Same a a
+
+def one : N := N.succ N.zero
+
+def two : N := N.succ one
+
+noncomputable def add (a b : N) : N :=
+  N.rec (motive := fun _ =&gt; N) a
+    (fun _ s =&gt; N.succ s) b
+
+theorem add_zero (a : N) :
+    Same (add a N.zero) a := Same.refl
+
+theorem one_add_one :
+    Same (add one one) two := Same.refl
+
+theorem sum_again :
+    Same (add (add one one) N.zero) two :=
+  one_add_one</code></pre>
+<p>In the code on this page, keywords are purple, names from Lean’s or another library are teal, numbers and strings are orange, and comments are gray-green. A number in <code class="nw">N</code> is either <code class="nw">zero</code> or the successor <code class="nw">succ</code> of another number. <code class="nw">Same a b</code> states that <code class="nw">a</code> and <code class="nw">b</code> are equal, and <code class="nw">refl</code> is its only proof: everything is the same as itself. <code class="nw">N.rec</code> is the recursion that Lean makes for <code class="nw">N</code>; here it applies <code class="nw">succ</code> to <code class="nw">a</code> as many times as <code class="nw">b</code> says.</p>
+<p>Written out for a proof checker, the file is a list of eight declarations. Doppio always puts five built-in declarations of its own in front, so the eight have the positions 5 to 12. The order differs from the source: Lean writes each declaration after the ones that it uses, and otherwise in an order of its own.</p>
+<table class="small"><thead><tr><th>Position</th><th>Name</th><th>Kind</th><th>What it says</th></tr></thead><tbody><tr><td>0 to 4</td><td><code class="nw">Eq</code>, <code class="nw">Nat</code>, <code class="nw">Empty</code>, <code class="nw">False</code>, <code class="nw">Bool</code></td><td>inductive types</td><td>built in, put in front of every file</td></tr><tr><td>5</td><td><code class="nw">N</code></td><td>inductive type</td><td>the numbers</td></tr><tr><td>6</td><td><code class="nw">Same</code></td><td>inductive type</td><td>equality</td></tr><tr><td>7</td><td><code class="nw">add</code></td><td>definition</td><td>addition</td></tr><tr><td>8</td><td><code class="nw">add_zero</code></td><td>theorem</td><td>a + 0 = a</td></tr><tr><td>9</td><td><code class="nw">one</code></td><td>definition</td><td>1</td></tr><tr><td>10</td><td><code class="nw">two</code></td><td>definition</td><td>2</td></tr><tr><td>11</td><td><code class="nw">one_add_one</code></td><td>theorem</td><td>1 + 1 = 2</td></tr><tr><td>12</td><td><code class="nw">sum_again</code></td><td>theorem</td><td>(1 + 1) + 0 = 2, proved by <code class="nw">one_add_one</code></td></tr></tbody></table>
+<p>An altered copy of the file is used to show rejections. In it <code class="nw">one_add_one</code> claims 1 + 1 = 1, and <code class="nw">sum_again</code> claims (1 + 1) + 0 = 1. The proofs are unchanged. The answers and addresses on this page come from running the programs of the repository on these two files on December 26, 2026.</p>
+<h2 id="overview">Overview</h2>
+<figure><div id="f-overview"><h4>Part 1: Doppio</h4><div class="rows"><details><summary><span><span class="nw">con-leche</span></span><i>proved, by its own project</i></summary><p>A proof checker written in Lean, with a proof that every file it accepts has a model. <a href="#con-leche">Go to the section</a></p></details><details><summary><span>The program <code class="nw">doppio</code></span><i>proved, down to its bytes</i></summary><p>A checker in assembly that accepts only what <span class="nw">con-leche</span>’s checking function accepts. <a href="#a-run-of-doppio">Go to the section</a></p></details><details><summary><span>The theorem <code class="nw">Doppio.sound</code></span><i>checked by Lean</i></summary><p>The statement about the program file with one particular <span class="nw">SHA-256</span>. <a href="#the-theorem">Go to the section</a></p></details><details><summary><span>The world outside the proof</span><i>assumed, partly tested</i></summary><p>The processor, Linux and the meaning of the definitions cannot be proved right in Lean. <a href="#what-has-to-be-trusted">Go to the section</a></p></details><details><summary><span>The script <code class="nw">check.sh</code></span><i>repeats the verification</i></summary><p>It builds the proof again from the source and has it checked by Lean, <span class="nw">con-leche</span> and Doppio. <a href="#checking-the-proof-yourself">Go to the section</a></p></details></div><h4>Part 2: Multithreaded Doppio</h4><div class="rows"><details><summary><span>The program <code class="nw">doppio-par</code></span><i>tested, not proved</i></summary><p>It parses the file once and checks parts of it in several processes. <a href="#parent-and-children">Go to the section</a></p></details><details><summary><span>The recombination theorem</span><i>proved</i></summary><p>If every part is accepted, and every declaration belongs to a part, then <span class="nw">con-leche</span> accepts the whole file. <a href="#the-recombination-theorem">Go to the section</a></p></details><details><summary><span>The proof for <code class="nw">doppio-par</code></span><i>not started, except for the row above</i></summary><p>Its final statement is written down as a draft. The proof has to connect the program to the recombination theorem. <a href="#what-is-proved-and-what-is-missing">Go to the section</a></p></details></div></div><figcaption>Figure 1. The parts of both projects and how far each is verified. Select a row to read more.</figcaption></figure>
+<nav id="contents" aria-label="Contents"><h2>Contents</h2><h3>Part 1: Doppio</h3><ol start="1"><li><a href="#proof-files-and-proof-checkers">Proof files and proof checkers</a></li><li><a href="#con-leche"><span class="nw">con-leche</span></a></li><li><a href="#a-run-of-doppio">A run of Doppio</a></li><li><a href="#checking-one-declaration">Checking one declaration</a></li><li><a href="#the-theorem">The theorem</a></li><li><a href="#how-the-proof-is-put-together">How the proof is put together</a></li><li><a href="#from-bytes-to-instructions">From bytes to instructions</a></li><li><a href="#one-function-and-its-contract">One function and its contract</a></li><li><a href="#what-has-to-be-trusted">What has to be trusted</a></li><li><a href="#checking-the-proof-yourself">Checking the proof yourself</a></li></ol><h3>Part 2: Multithreaded Doppio</h3><ol start="11"><li><a href="#dividing-the-work">Dividing the work</a></li><li><a href="#the-recombination-theorem">The recombination theorem</a></li><li><a href="#parent-and-children">Parent and children</a></li><li><a href="#the-changes-to-the-assembly">The changes to the assembly</a></li><li><a href="#what-is-proved-and-what-is-missing">What is proved and what is missing</a></li><li><a href="#speed-and-memory">Speed and memory</a></li></ol></nav>
+<h2 class="part">Part 1: Doppio</h2>
+<h2 id="proof-files-and-proof-checkers">1. Proof files and proof checkers</h2>
+<p>Lean can write a theorem, together with everything the theorem rests on, into a text file called an <em>export</em>. Each line is a small record that gives a number to a name or to a term, or that makes a declaration out of numbered pieces. A <em>term</em> is any expression of Lean’s language, so types, statements and proofs are all terms. A term is <em>well-formed</em> if its parts fit together, as the arguments of a function fit its parameters. The export of the example has 156 lines. These are the last two:</p>
+<pre><code>{&quot;const&quot;:{&quot;name&quot;:36,&quot;us&quot;:[]},&quot;ie&quot;:107}
+{&quot;thm&quot;:{&quot;all&quot;:[37],&quot;levelParams&quot;:[],
+  &quot;name&quot;:37,&quot;type&quot;:106,&quot;value&quot;:107}}</code></pre>
+<p>(The second line is broken here to fit.) The first line says that term 107 is the constant with the name number 36, which is <code class="nw">one_add_one</code>. The second line declares a theorem. Its name is number 37, <code class="nw">sum_again</code>; its statement is term 106; its proof is term 107.</p>
+<p>A proof checker goes through the declarations in order. For a theorem it computes the type of the proof and compares it with the statement. If every declaration passes, the checker accepts the file.</p>
+<p>An accepted file is only as reliable as the checker. A mistake in the checker can let a false theorem through, so it is worth proving that the checker is right.</p>
+<h2 id="con-leche">2. <span class="nw">con-leche</span></h2>
+<p><em><span class="nw">con-leche</span></em> is a proof checker written in Lean, with a Lean proof that every file it accepts has a model. A <em>model</em> assigns a set to each declared constant. This determines a set for every term, and the term is said to <em>denote</em> that set. In a model three things hold: each constant is a member of the set that its type denotes, each definition stands for the same set as its value, and each recursion such as <code class="nw">N.rec</code> computes by its rules.</p>
+<p>In a model, a statement denotes either the empty set or a set with one element. The constant <code class="nw">one_add_one</code> has to be a member of the set for <code class="nw">Same (add one one) two</code>, so that set is not empty, and the statement is true in the model. The statement <code class="nw">False</code> denotes the empty set, which has no members. So no constant of a file with a model can have the type <code class="nw">False</code>. This is what it means that the file proves no contradiction. The same holds for <code class="nw">Empty</code>, a type without values.</p>
+<p><span class="nw">con-leche</span>’s checking function is a loop over the list <code class="nw">ds</code> of declarations:</p>
+<pre><code>def checkDeclsPure (ops : CheckerOps m)
+    (pins : List NatOpPinSet)
+    (ds : List Declaration) : m Env :=
+  ds.foldlM (checkDecl mode ops pins)
+    Env.empty</code></pre>
+<p>The loop starts with an empty <em>environment</em>, the list of constants accepted so far. <code class="nw">checkDecl</code> checks one declaration against the environment. It returns the environment with the declaration added, or an error, which ends the loop. The other names can be ignored here: <code class="nw">foldlM</code> is the loop, <code class="nw">ops</code> holds the basic operations on terms, <code class="nw">pins</code> holds known definitions of a few operations on numbers, and <code class="nw">m</code> and <code class="nw">mode</code> are settings.</p>
+<p><span class="nw">con-leche</span> is a Lean program, so it has to be compiled before it runs. Its proof is about the Lean function and does not cover the compiler or the runtime library that is linked into the program. A mistake in either could make the running program accept a file that the proved function rejects.</p>
+<p>Doppio closes this gap. Its theorem is about the bytes of an executable file, and it says that Doppio accepts only what <span class="nw">con-leche</span>’s checking function accepts. Doppio contains no compiled code. AI agents wrote it directly in assembly, about 63,000 instructions, and also wrote the proofs, in part following those of <span class="nw">con-leche</span>. A human started and steered the work. Doppio follows <span class="nw">con-leche</span>’s rules, with data structures and an algorithm of its own.</p>
+<h2 id="a-run-of-doppio">3. A run of Doppio</h2>
+<p>A program asks Linux for anything outside its own memory through <em>system calls</em>. Doppio makes six kinds: <code class="nw">openat</code> opens a file, <code class="nw">read</code> reads from it, <code class="nw">mmap</code> gets memory, <code class="nw">madvise</code> gives advice about memory or hands it back, <code class="nw">write</code> prints, and <code class="nw">exit_group</code> ends the process with a number, the <em>exit status</em>. The exit status is Doppio’s answer.</p>
+<figure><div class="box" id="f-run"></div><figcaption>Figure 2. A run of <code class="nw">doppio</code> step by step, with the system calls recorded with the tool <code class="nw">strace</code>. The addresses are different on every run. Choose a file and go through the steps.</figcaption></figure>
+<p>The checker proper is two assembly routines. <code class="nw">cl_parse</code> turns the bytes of the file into tables of terms and a list of declarations. <code class="nw">cl_fold</code> checks the declarations one after the other. The code around them, about 190 instructions in <code class="nw">_start.s</code>, is called the <em>start code</em> on this page.</p>
+<table class=""><thead><tr><th>Exit status</th><th>Meaning</th></tr></thead><tbody><tr><td>0</td><td>Accepted. This is the only answer that the theorem gives a meaning to.</td></tr><tr><td>1</td><td>Rejected: a declaration is wrong, or the file is not an export.</td></tr><tr><td>2</td><td>Declined: the file uses something that Doppio does not support, such as <code class="nw">sorry</code>, Lean’s placeholder for a missing proof.</td></tr><tr><td>3</td><td>No claim: a table or a stack inside Doppio is full.</td></tr><tr><td>125</td><td>No answer: the command line, the file or the memory was not in order.</td></tr></tbody></table>
+<p>Doppio stores each different term once and refers to it by its place in memory, so two equal terms have the same place. It keeps results that it has already found. When a table is nearly full, it clears what the next declarations do not need. If a table still overflows, <code class="nw">cl_fold</code> starts over once and clears the tables more often. If that fails too, the answer is 3. Giving up is always allowed, because only the answer 0 makes a claim about the file.</p>
+<h2 id="checking-one-declaration">4. Checking one declaration</h2>
+<p>The figure follows the theorem <code class="nw">one_add_one</code> through the checker. The central step compares two terms by computing: the type of the proof, and the statement that the file claims.</p>
+<figure><div class="box" id="f-decl"></div><figcaption>Figure 3. Checking the theorem <code class="nw">one_add_one</code>. Choose what the theorem claims and go through the steps. The order of the computation is simplified: Doppio takes the steps in an order of its own and has shortcuts. The <code class="nw">motive</code> argument of <code class="nw">N.rec</code>, which only states a type, is left out. The program accepts the first file and rejects the second, as in the figure.</figcaption></figure>
+<p>Other kinds of declarations are treated as follows.</p>
+<table class="stack"><thead><tr><th>Kind</th><th>What is checked</th></tr></thead><tbody><tr><td>Theorem</td><td>As in the figure: the name and the statement, that the statement is a proposition, the type of the proof, and the comparison.</td></tr><tr><td>Definition</td><td>As a theorem, except that the type does not have to be a proposition. For a few operations on numbers, such as <code class="nw">Nat.add</code>, Doppio also checks that the definition computes as expected, because it later uses fast arithmetic in its place.</td></tr><tr><td>Opaque constant</td><td>As a definition. Later declarations cannot look at its value.</td></tr><tr><td>Inductive type</td><td>The rules that keep inductive types free of contradiction, and that the recursion in the file (<code class="nw">N.rec</code> for <code class="nw">N</code>) is the one that belongs to the type.</td></tr><tr><td>Axiom</td><td>Only the axioms of Lean itself are accepted. A file that uses <code class="nw">sorry</code> or any other axiom is never accepted.</td></tr></tbody></table>
+<h2 id="the-theorem">5. The theorem</h2>
+<p>The theorem is called <code class="nw">Doppio.sound</code>. It is about one program file, <code class="nw">checker/bin/doppio</code>, and names it by its <span class="nw">SHA-256</span>, a 256-bit number computed from all its bytes.</p>
+<pre><code>theorem sound
+    (h64 : System.Platform.numBits = 64) :
+    Soundness binary 0xad803a392c206e5a⋯</code></pre>
+<p>(The number is cut short here.) <code class="nw">h64</code> assumes that Lean runs as a 64-bit program, as it does on any current computer. <code class="nw">Soundness</code> says, in words:</p>
+<ol><li>The <span class="nw">SHA-256</span> of the program file is the given number.
+</li><li>For every command line there is a state in which Linux can start the program. Without this part, the next one would also hold for a program that can never be started.
+</li><li>From every such state, every run ends with an exit status, as long as Linux answers the system calls and nothing stops the process from outside. If the exit status is 0, then the program has read the file on its command line until Linux answered 0, which Linux does at the end of a file.</li></ol>
+<p>For the exit status 0 the theorem also says three things about the bytes that were read:</p>
+<ul><li><span class="nw">con-leche</span>’s <code class="nw">checkDeclsPure</code> accepts them, with <span class="nw">con-leche</span>’s own built-in declarations in front.
+</li><li>The declarations have a model, whichever set theory of the required kind the sets are taken from (see section 9).
+</li><li>No declared constant has the type <code class="nw">False</code> or <code class="nw">Empty</code>.</li></ul>
+<p>“Every run” covers each answer that Linux may give and each value that the processor leaves undefined.</p>
+<p>The theorem leaves some things out. It gives no meaning to the exit statuses 1, 2, 3 and 125. It does not say how long a run takes, or what the program prints. It also cannot say that the file holds the theorem you had in mind: Doppio answers 0 for an empty file, because an empty file declares nothing. Whoever uses the answer has to look at the statements in the file.</p>
+<p>A second theorem, <code class="nw">Doppio.safe</code>, says which memory the program touches. On every run it writes only to memory that it got from Linux itself and to 8 bytes of its stack. It reads only those, its own program file and the command line.</p>
+<h2 id="how-the-proof-is-put-together">6. How the proof is put together</h2>
+<p>The proof joins separately proved parts. The figure starts at the exit status 0 and follows them, one conclusion at a time, to the end of the theorem.</p>
+<figure><div class="box" id="f-chain"></div><figcaption>Figure 4. The conclusions of the proof, from the exit status to the model. The line in blue is the one just reached, and the gray lines are still to come. The text below the list says why the blue line follows from the ones above it, and where the proof is.</figcaption></figure>
+<p>Nearly all of the work is in the step about the checker. This is the amount of Lean in the repository, including blank lines and comments:</p>
+<table class="stack"><thead><tr><th>Folder</th><th>Contents</th><th>Lines</th></tr></thead><tbody><tr><td><code class="nw">ConLecheX86</code></td><td data-l="Contents">the proof about <code class="nw">cl_parse</code> and <code class="nw">cl_fold</code></td><td data-l="Lines">1,930,000</td></tr><tr><td><code class="nw">Doppio</code></td><td data-l="Contents">the theorem, the start code, the bytes</td><td data-l="Lines">38,000</td></tr><tr><td><code class="nw">X86WP</code></td><td data-l="Contents">rules for reasoning about single instructions, calls and loops</td><td data-l="Lines">11,000</td></tr></tbody></table>
+<h2 id="from-bytes-to-instructions">7. From bytes to instructions</h2>
+<p>A processor reads bytes from memory, decodes them as an instruction, carries it out, and goes on to the next. The theorem describes this with two definitions in Lean. The <em>decoder</em> says which instruction a sequence of bytes is. The <em>semantics</em> says what each instruction does to the registers and the memory; it is taken from <em>Kraken</em>, a public Lean model of x86-64 by other authors. A <em>register</em> is one of the processor’s sixteen 64-bit storage places.</p>
+<p>The figure runs the first instructions of <code class="nw">doppio tiny.ndjson</code> in this way. The bytes are those of the program file, and the register values were recorded in a debugger.</p>
+<p>The register <code class="nw">rsp</code> holds the address of the top of the <em>stack</em>, the memory in which Linux has put the command line. <code class="nw">ebx</code> is the lower half of <code class="nw">rbx</code>, and writing to it sets the upper half to 0; <code class="nw">ebp</code> and <code class="nw">r12d</code> are the same for <code class="nw">rbp</code> and <code class="nw">r12</code>. A <em>flag</em> is a single bit in the processor. After the comparison <code class="nw">cmpq %r14, %rbp</code> the <em>zero flag</em> is 1 if the two values are equal, and the <em>carry flag</em> is 1 if <code class="nw">rbp</code> is below <code class="nw">r14</code>. A conditional jump reads the flags. Addresses and bytes are written in hexadecimal.</p>
+<figure><div class="box" id="f-bytes"></div><figcaption>Figure 5. The first 16 instructions of a run. Each step shows the bytes at an address, the instruction that they decode to, and the registers after it. Registers and flags that the instruction has set are blue. <code class="nw">%</code> marks a register and <code class="nw">$</code> a number, and the target of a copy or a computation is written last.</figcaption></figure>
+<p>If the bytes at some address match no instruction in the decoder’s table, the description does not say what happens next, and no proof could go past this point. So a proof that every run ends is also a proof that this never happens.</p>
+<p>The rest of the proof is about the assembly text, which is easier to reason about than bytes. A Lean command reads the <code class="nw">.s</code> files into Lean. Lean then decodes every byte of the program’s code and confirms that the result is the same list of instructions, with the same jump targets. (The six short routines that make the system calls are given to Lean directly as bytes.) Because of this comparison, the assembler and the linker that made the file do not have to be trusted.</p>
+<h2 id="one-function-and-its-contract">8. One function and its contract</h2>
+<p>The checker is proved function by function. For each assembly function there is a <em>contract</em>: what the caller has to provide, and what then holds when the function returns. The proof of a function may use the contracts of the functions that it calls.</p>
+<p><code class="nw">lps_has</code> is one of the shortest functions. It looks for a number in a list.</p>
+<pre><code>lps_has:
+    xorl %ecx, %ecx  # i = 0
+lps_has__loop:
+    cmpq %rsi, %rcx  # i and the length
+    jae lps_has__no  # i &gt;= length
+    # entry i and the number
+    cmpl (%rdi,%rcx,4), %edx
+    je lps_has__yes  # equal
+    addq $1, %rcx    # i = i + 1
+    jmp lps_has__loop
+lps_has__yes:
+    movl $1, %eax    # answer 1
+    retq
+lps_has__no:
+    xorl %eax, %eax  # answer 0
+    retq</code></pre>
+<p>The comments are added here; they call the content of <code class="nw">rcx</code> <em>i</em>. <code class="nw">xorl</code> of a register with itself gives 0. <code class="nw">(%rdi,%rcx,4)</code> is the memory at the address <code class="nw">rdi</code> + 4 · <code class="nw">rcx</code>, because each entry has 4 bytes. <code class="nw">jae</code> jumps if the first comparison found <em>i</em> not below the length, and <code class="nw">je</code> jumps if the two values were equal.</p>
+<p>The contract says, in words: if <code class="nw">rdi</code> holds the address of a list of 32-bit numbers, <code class="nw">rsi</code> holds the length of the list and <code class="nw">edx</code> holds a number, then the function returns, with 1 in <code class="nw">rax</code> if the number is in the list and 0 if it is not. It reads only the list and changes only <code class="nw">rax</code>, <code class="nw">rcx</code> and the processor’s flags. (<code class="nw">ecx</code> is the lower half of the register <code class="nw">rcx</code>, and <code class="nw">eax</code> that of <code class="nw">rax</code>.)</p>
+<p>The proof of a loop needs an <em>invariant</em>, a statement that is true each time the loop starts again. Here it is: the number is not among the first <code class="nw">rcx</code> entries. It also needs a quantity that goes down each time, which shows that the loop ends. Here that is the number of entries that have not been looked at.</p>
+<figure><div class="box" id="f-loop"></div><figcaption>Figure 6. The loop of <code class="nw">lps_has</code> on a small list. Choose a number to look for, and go from one start of the loop to the next. The states are computed on this page.</figcaption></figure>
+<p>For a larger function, the contract names a Lean function and says that the assembly returns the same value. These Lean functions together are the <em>working model</em>: <span class="nw">con-leche</span>’s algorithm, rewritten so that a term is referred to by its place in memory. So the proof about the checker has two halves, which meet at the working model. They are the first two rows of the table; the third is <span class="nw">con-leche</span>’s own proof.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Example</th><th>Joined to the next level by</th></tr></thead><tbody><tr><td>Assembly function</td><td data-l="Example"><code class="nw">whnf</code>, which computes a term until its outermost part is known</td><td data-l="Joined to the next level by">its contract: it returns what the model function returns, or ends the run with 1, 2 or 3</td></tr><tr><td>Function of the working model</td><td data-l="Example"><code class="nw">whnfBodyH</code></td><td data-l="Joined to the next level by">a <em>link</em> theorem: what the model accepts, <span class="nw">con-leche</span> accepts</td></tr><tr><td><span class="nw">con-leche</span>’s function</td><td data-l="Example"><code class="nw">whnf</code></td><td data-l="Joined to the next level by"><span class="nw">con-leche</span>’s own proof: what it accepts has a model</td></tr></tbody></table>
+<p>In the end every function’s contract is proved, and the final theorem about the checker has no open assumption about any of them.</p>
+<h2 id="what-has-to-be-trusted">9. What has to be trusted</h2>
+<p>Lean has checked the proof. What remains is whether the statement describes the real world correctly. These are the main assumptions.</p>
+<table class="stack"><thead><tr><th>Assumption</th><th>Why it is believed</th></tr></thead><tbody><tr><td>The processor carries out instructions as Kraken and the decoder say.</td><td>Every kind of instruction in the program except the system call was run on a processor with random values and compared with Kraken. The decoder was compared with an assembler.</td></tr><tr><td>Linux answers the six system calls as described.</td><td>The program was run on Linux thousands of times under different conditions, and its calls were compared with the description.</td></tr><tr><td><code class="nw">read</code> hands over the bytes of your file and answers 0 only at its end.</td><td>Linux does this. A program that intercepts system calls could break it.</td></tr><tr><td>Nothing else writes to the memory of the process.</td><td>The memory is private to the process, and Doppio starts no thread.</td></tr><tr><td>The definitions in the statement mean what a reader thinks: <span class="nw">con-leche</span>’s parser, model and set theory.</td><td>They can be read. <code class="nw">VERIFY.md</code> in the repository lists the files in order.</td></tr><tr><td>A set theory of the required kind exists.</td><td>It is the usual set theory, extended with an endless sequence of ever larger <em>universes</em>, sets that are big enough to do mathematics in. No proof in Lean can show that it exists.</td></tr><tr><td>Lean’s own kernel, the part of Lean that checks proofs, is right about this proof.</td><td><span class="nw">con-leche</span> and Doppio check the same proof as well.</td></tr></tbody></table>
+<p>The assembly, the assembler, the algorithm and the proof itself do not have to be trusted or read.</p>
+<p>The description of Linux is written as a contract too. For each system call it lists every outcome that Linux may choose, and the theorem has to hold for all of them. In the figure you choose the outcomes of <code class="nw">read</code>.</p>
+<figure><div class="box" id="f-read"></div><figcaption>Figure 7. You take the part of Linux and answer the calls of <code class="nw">read</code>. The buttons are answers that the contract allows. The bar shows how much of the file has been handed over.</figcaption></figure>
+<h2 id="checking-the-proof-yourself">10. Checking the proof yourself</h2>
+<p>The script <code class="nw">check.sh</code> repeats the whole verification from the source. It needs a large machine, with tens of gigabytes of memory, and a long time. The figure shows its seven steps and which of them notices a given fault.</p>
+<figure><div class="box" id="f-check"></div><figcaption>Figure 8. The seven steps of <code class="nw">check.sh</code>. Choose a fault to see which step notices it. The outcomes are those that the test <code class="nw">tools/check-planted</code> requires; neither it nor <code class="nw">check.sh</code> was run for this page.</figcaption></figure>
+<p>Beside the proof there are tests of what a proof cannot reach.</p>
+<table class=""><thead><tr><th>Test</th><th>What it compares</th></tr></thead><tbody><tr><td><code class="nw">checker/forms</code></td><td>the semantics and the decoder with a real processor and an assembler</td></tr><tr><td><code class="nw">checker/start-tests</code></td><td>the contract of the system calls with a real Linux</td></tr><tr><td>Checker CI</td><td>the <span class="nw">SHA-256</span> of the program, and its answers on the Lean Kernel Arena, a public collection of test files for proof checkers, on every pull request</td></tr><tr><td><code class="nw">tools/check-planted</code></td><td>the answers of <code class="nw">check.sh</code> on small projects that are wrong in one way each</td></tr></tbody></table>
+<h2 class="part">Part 2: Multithreaded Doppio</h2>
+<h2 id="dividing-the-work">11. Dividing the work</h2>
+<p>Multithreaded Doppio is the program <code class="nw">doppio-par</code>. It uses several processes, each with a single thread. A process that checks one part of the list is called a <em>worker</em> here.</p>
+<p>A theorem can be used before its proof has been checked, because a later declaration needs only its name and statement in the environment. So different processes can check the proofs. This saves time because most of the time goes into proofs: on three libraries that come with Lean, they took between 68 and 80 percent of the time in <code class="nw">cl_fold</code>. Recording declarations in the environment took at most 0.3 percent.</p>
+<p>Each worker gets a <em>range</em> of positions, from LO up to but not including HI. Before LO it only records theorems, ordinary definitions and ordinary opaque constants. From LO on it checks everything in full. At HI it stops. Some declarations are checked in full by every worker that reaches them, because the checker builds on them: inductive types, axioms, quotient types (Lean’s built-in types of equivalence classes), and definitions with special names such as <code class="nw">Nat.add</code>.</p>
+<figure><div class="box" id="f-split"></div><figcaption>Figure 9. Three workers on the example. Choose a file, move the start of worker 2 and worker 3 between the positions 5 and 12, and leave out a position if you like. “Checked” means checked in full, “recorded” means added to the environment without a check, and a dash means that the worker did not reach the position. Blue marks the positions that belong to the worker, and yellow a position that belongs to nobody.</figcaption></figure>
+<p>A worker’s yes has a condition: if everything before the worker’s range is right, its range is right. In the altered file the last worker may say yes to <code class="nw">sum_again</code>, whose proof is the wrong theorem <code class="nw">one_add_one</code>. The worker that owns <code class="nw">one_add_one</code> says no, and one no makes the final answer a no.</p>
+<p>With a gap between two ranges, all workers can say yes to a wrong file. The program is written so that its ranges have no gap, and the proof will have to show this. Where the cuts are placed only affects the speed. The rule of the figure was compared with the real program, changed so that the cuts and the gap could be forced. All 627 combinations that were tried gave the same final answer.</p>
+<h2 id="the-recombination-theorem">12. The recombination theorem</h2>
+<p>The step from the workers’ answers to the whole file is a theorem about <span class="nw">con-leche</span> alone, and it is proved. It starts from a definition of what a worker’s yes says:</p>
+<pre><code>def WorkerClaim
+    (pins : List NatOpPinSet)
+    (ds : List Declaration)
+    (own : Nat → Prop) : Prop :=
+  ∀ k (hk : k &lt; ds.length), own k →
+    PureRun pins (ds.take k)
+      Env.empty (envAt ds k) →
+    ∃ E&#x27;, checkDecl .verified
+      (pureOps .verified) pins
+      (envAt ds k) ds[k] = .ok E&#x27;</code></pre>
+<p>The sign <code class="nw">∀</code> means “for all”, <code class="nw">∃</code> means “there is”, <code class="nw">→</code> between statements means “if ... then”, and <code class="nw">.ok E&#x27;</code> is a result without an error. <code class="nw">.verified</code> selects the way of checking that <span class="nw">con-leche</span>’s proof is about. In words: for every position <code class="nw">k</code> that the worker owns, if <span class="nw">con-leche</span> accepts the first <code class="nw">k</code> declarations, then <span class="nw">con-leche</span> accepts declaration <code class="nw">k</code> as well. <code class="nw">envAt ds k</code> is the environment after the first <code class="nw">k</code> declarations, and <code class="nw">PureRun</code> says that <span class="nw">con-leche</span> goes through them without an error.</p>
+<p>The theorem <code class="nw">recombine</code> has two assumptions: every position is owned by some worker, and every worker’s claim holds. Its conclusion is that <code class="nw">checkDeclsPure</code> accepts the whole list. The proof goes through the positions in order.</p>
+<figure><div class="box" id="f-recombine"></div><figcaption>Figure 10. The proof of <code class="nw">recombine</code> on the example. Each step uses what is known so far and the claim of one worker. Choose ranges with or without a gap.</figcaption></figure>
+<p>The variant <code class="nw">recombine_loop</code> has the form that the program needs: it assumes that each range ends where the next one starts and that the last one ends at 2⁶⁴ − 1. That the program really makes such ranges is a separate statement, which is not proved yet. The file <code class="nw">Recombine.lean</code> was compiled again for this page. Lean accepts it, and the theorems use only Lean’s three standard axioms, <code class="nw">propext</code>, <code class="nw">Quot.sound</code> and <code class="nw">Classical.choice</code>.</p>
+<h2 id="parent-and-children">13. Parent and children</h2>
+<p><code class="nw">doppio-par</code> runs the start code, parses the file once, and then makes one <em>child</em> process for each range. A child is a copy of the parent, with the parsed file already in its memory. It calls <code class="nw">cl_fold</code> for its range and leaves with the answer as its exit status. The parent waits for the children and combines their answers.</p>
+<p>This takes three more kinds of system calls. <code class="nw">clone</code> makes the copy; it returns the child’s process number to the parent and 0 to the child. <code class="nw">wait4</code> waits until a given child has ended and reports how, as a number called the <em>status word</em>. If the child ended by itself, the status word is 256 times its exit status. If a signal ended it, the lowest byte is not 0. <code class="nw">prctl</code> asks Linux to kill the child if the parent ends first.</p>
+<figure><div class="box" id="f-fork"></div><figcaption>Figure 11. The parent with three ranges, step by step. Choose what happens. The cuts 9 and 12 are set by hand to match the figures above, and the process numbers are examples. For this file <code class="nw">doppio-par-test</code> itself puts both cuts at 7, so its middle range is empty.</figcaption></figure>
+<p>The final answer is 0 only if every child was started, was waited for, ended by itself, and left with 0. Otherwise the first range that is not 0 decides: 1, 2 and 3 are passed on, and anything else becomes 125.</p>
+<p>The ranges are made from the last to the first. The variable HI starts at 2⁶⁴ − 1. After each <code class="nw">clone</code>, HI is set to the LO that was just used, and the first range always has LO = 0. The ranges therefore cover everything, whatever cuts the program picks. This order was chosen so that the coverage can be proved as a loop invariant.</p>
+<p>The program estimates the time from the size of the terms and cuts the list into ranges of about equal time. It starts one child for about every 2 MB of the file, and at most four unless the option <code class="nw">--jobs</code> says otherwise. So it checks the small example without any children. <code class="nw">doppio-par-test</code> is a build that starts children for a file of any size. The figures use cuts set by hand.</p>
+<p>An earlier version of Multithreaded Doppio was a Python script that started several copies of the checker. In a test it gave a wrong yes: when it was started with its standard input or output closed, it read an empty input, and an empty input is accepted. The mistake was fixed, but the planned proof would not have covered a Python script, so it could not have ruled out other mistakes in it. This is why a single assembly program now does the work.</p>
+<h2 id="the-changes-to-the-assembly">14. The changes to the assembly</h2>
+<p><code class="nw">doppio-par</code> is built from Doppio’s assembly with four files replaced. The other files, among them the parser and everything that checks a term, are the same.</p>
+<table class=""><thead><tr><th>File</th><th>Change</th></tr></thead><tbody><tr><td><code class="nw">cl_entry.s</code></td><td>five more instructions at the start of <code class="nw">cl_fold</code>, which store the range</td></tr><tr><td><code class="nw">decl_kind.s</code></td><td>before LO, theorems, ordinary definitions and ordinary opaque constants go straight to the routine that records them</td></tr><tr><td><code class="nw">_start.s</code></td><td>the option <code class="nw">--jobs</code>, the choice of the cuts, starting the children and waiting for them</td></tr><tr><td><code class="nw">os.s</code></td><td>routines for the three new system calls</td></tr></tbody></table>
+<p>These are the five instructions in <code class="nw">cl_fold</code>. LO arrives in the register <code class="nw">rdx</code> and HI in <code class="nw">rcx</code>. The register <code class="nw">r14</code> holds the address of the checker’s state.</p>
+<pre><code>movq %rdx, 2560(%r14)  # keep LO
+movq 1200(%r14), %rax  # the length n
+cmpq %rcx, %rax        # n and HI
+cmovaq %rcx, %rax      # min(n, HI)
+movq %rax, 1200(%r14)  # new length</code></pre>
+<p>The first instruction stores LO in an unused place of the state. The others lower the number of declarations to HI if it is larger, so that the loop stops there. In <code class="nw">decl_kind</code>, the stored number is counted down by one for each declaration, and full checking starts when it is 0. The original program file, <code class="nw">checker/bin/doppio</code>, is unchanged, so its theorem still holds.</p>
+<h2 id="what-is-proved-and-what-is-missing">15. What is proved and what is missing</h2>
+<p><code class="nw">doppio-par</code> is tested but not verified. A 0 from it does not carry Doppio’s guarantee. For a verified answer, run <code class="nw">doppio</code>. The table follows the links of the proof and compares the two programs.</p>
+<table class="stack"><thead><tr><th>Link in the proof</th><th><code class="nw">doppio</code></th><th><code class="nw">doppio-par</code></th></tr></thead><tbody><tr><td>The bytes are the assembly program</td><td data-l="doppio">proved</td><td data-l="doppio-par">not started</td></tr><tr><td>The start code: exit status 0 means that the checker answered 0</td><td data-l="doppio">proved</td><td data-l="doppio-par">not started; it must also show that the ranges join up and that every child is waited for</td></tr><tr><td>A yes from <code class="nw">cl_fold</code> means that <span class="nw">con-leche</span> accepts</td><td data-l="doppio">proved, for the whole list</td><td data-l="doppio-par">not started; for a range, a yes has to mean <code class="nw">WorkerClaim</code></td></tr><tr><td>If the ranges join up and each claim holds, <span class="nw">con-leche</span> accepts the whole list</td><td data-l="doppio">not needed</td><td data-l="doppio-par">proved (<code class="nw">recombine_loop</code>)</td></tr><tr><td>What <span class="nw">con-leche</span> accepts has a model</td><td data-l="doppio">proved</td><td data-l="doppio-par">the same theorem applies</td></tr><tr><td>Contract of the system calls</td><td data-l="doppio">six calls, compared with Linux in tests</td><td data-l="doppio-par">three more calls, as a draft that is not yet compared</td></tr></tbody></table>
+<p>The work left is planned in this order. The first step is to prove, for the working model, that a run which skips the checks before LO and accepts satisfies <code class="nw">WorkerClaim</code>. Then the changed assembly functions get new contracts. Last come the start code with its children, and the bytes.</p>
+<p>The final statement is already written in Lean, as <code class="nw">SoundnessPar</code>. It is a definition and nothing proves it yet. For the exit status 0 it concludes the same as <code class="nw">Doppio.sound</code>. It describes the runs of the parent together with its children. The difficult clause is what the parent learns from <code class="nw">wait4</code>. The draft says: any property of the exit status that has been proved for every run of the child holds for the number that <code class="nw">wait4</code> reports. So if it is proved that a child ends with 0 only when its claim holds, a reported 0 gives the parent that claim.</p>
+<p>A finished proof would add one thing to the list of assumptions: that Linux carries out <code class="nw">clone</code>, <code class="nw">wait4</code> and <code class="nw">prctl</code> as the contract says.</p>
+<p>Until then there are tests, in <code class="nw">checker/par/test.py</code>. They compare <code class="nw">doppio-par</code> with <code class="nw">doppio</code> on the 238 files of the Lean Kernel Arena with 1, 2, 3, 4 and 16 workers. For two correct files they make each definition and theorem wrong in turn, so that the errors also fall on the places next to a cut. They kill children and the parent, and make system calls fail. These tests were not run again for this page.</p>
+<h2 id="speed-and-memory">16. Speed and memory</h2>
+<p>The times are medians of seven runs on a cloud machine with four processors. They come from the repository’s README and were not measured again for this page. <code class="nw">Init</code> and <code class="nw">Lean</code> are libraries that come with Lean 4.37.0.</p>
+<table class="stack"><thead><tr><th>Program</th><th><code class="nw">Init</code> (369 MB)</th><th><code class="nw">Lean</code> (811 MB)</th><th>Memory for <code class="nw">Lean</code></th></tr></thead><tbody><tr><td><code class="nw">doppio</code></td><td data-l="Init (369 MB)">2.3 s</td><td data-l="Lean (811 MB)">4.2 s</td><td data-l="Memory for Lean">2.7 GiB</td></tr><tr><td><code class="nw">doppio-par</code>, 2 workers</td><td data-l="Init (369 MB)">1.9 s</td><td data-l="Lean (811 MB)">3.2 s</td><td data-l="Memory for Lean">4.3 GiB</td></tr><tr><td><code class="nw">doppio-par</code>, 4 workers</td><td data-l="Init (369 MB)">1.5 s</td><td data-l="Lean (811 MB)">2.4 s</td><td data-l="Memory for Lean">5.9 GiB</td></tr></tbody></table>
+<p>With four workers, <code class="nw">doppio-par</code> is about 1.5 times as fast as <code class="nw">doppio</code> on <code class="nw">Init</code> and 1.75 times on <code class="nw">Lean</code>. The main limit is the parsing: one process reads and parses the whole file, which is about a fifth of the work, before any child exists. Each worker also records what comes before its range and checks the inductive types there. Each worker needs memory of its own for the results that it keeps, so the total grows with the number of workers.</p>
+<p>For Mathlib, the largest library of formal mathematics in Lean, only the original has been measured: 55.76 seconds and 10.65 GiB on one processor.</p>
+<h2 id="sources">Sources</h2>
+<p>The facts on this page come from the source files and documents of the repositories below, read at the commits that the fork pins.</p>
+<ul><li><a href="https://github.com/leanprover/doppio">Doppio</a>, the original: README, <code class="nw">VERIFY.md</code> and <code class="nw">PROOFS.md</code>
+</li><li><a href="https://github.com/Oren-H/multithreaded-doppio">Multithreaded Doppio</a>: <a href="https://github.com/Oren-H/multithreaded-doppio/blob/main/PLAN-parallel.md">the plan</a>, <a href="https://github.com/Oren-H/multithreaded-doppio/blob/main/checker/par/README.md">the parallel program</a>, <a href="https://github.com/Oren-H/multithreaded-doppio/blob/main/par/DoppioPar/Recombine.lean">the recombination theorem</a>, <a href="https://github.com/Oren-H/multithreaded-doppio/blob/main/par/DoppioParOs/Contract.lean">the draft contract</a>
+</li><li>The theorem: <a href="https://github.com/leanprover/doppio/blob/main/Doppio/Headline/Statement.lean"><code class="nw">Statement.lean</code></a>, <a href="https://github.com/leanprover/doppio/blob/main/Doppio/Headline/Process.lean"><code class="nw">Process.lean</code></a>, <a href="https://github.com/leanprover/doppio/blob/main/Doppio/Start/Os.lean"><code class="nw">Os.lean</code></a>
+</li><li><a href="https://github.com/leanprover/con-leche"><span class="nw">con-leche</span></a>, the checker that Doppio’s theorem refers to, and its proof
+</li><li><a href="https://github.com/AeneasVerif/kraken">Kraken</a>, the Lean model of x86-64
+</li><li><a href="https://arena.lean-lang.org">Lean Kernel Arena</a>, the public tests</li></ul>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// Colors for Lean, assembly and JSON. Takes text, returns escaped HTML.
+const RX = /(--\s[^\n]*|#\s[^\n]*)|("(?:[^"\\\n]|\\.)*")|(0x[0-9a-f]+⋯?|\$-?\d+|(?<![\w.%])\d+(?![\w.]))|(\b(?:prelude|inductive|where|noncomputable|def|theorem|fun|structure|Type|Prop|sorry|if|then|else)\b)|((?<![\w.])(?:movq|movl|cmpq|cmpl|cmpb|cmovaq|xorl|addq|incq|testq|jmp|jae|jne|je|callq|retq|syscall)\b)|(\b(?:List|Nat|Env|Declaration|NatOpPinSet|CheckerOps|PureRun|WorkerClaim|SoundnessPar|Soundness|Doppio\.(?:sound|safe)|recombine_loop|recombine|propext|Quot|Classical|System\.Platform\.numBits|checkDecl|pureOps|checkDeclsPure|envAt|Eq|Empty|False|Bool|openat|read|mmap|madvise|write|exit_group|clone|wait4|prctl)\b(?:\.\w+)*(?!__))/g;
+const color = s => { let out = '', at = 0; if (/^[\w.-]+(\/[\w.-]+)+$/.test(s)) return esc(s).replace(/\//g, '/<wbr>');
+  for (const m of String(s).matchAll(RX)) { const k = ['com','num','num','kw','kw','name'][m.slice(1).findIndex(x => x !== undefined)];
+    out += esc(s.slice(at, m.index)) + `<span class="${k}">${esc(m[0])}</span>`; at = m.index + m[0].length; }
+  return out + esc(s.slice(at)); };
+self.pageColor = color;
+document.querySelectorAll('main code').forEach(e => { e.innerHTML = color(e.textContent); });
+const co = s => `<code${s.length < 23 ? ' class="nw"' : ''}>${color(s)}</code>`;
+const rich = s => s.split(/`([^`]+)`/).map((x, i) => i % 2 ? co(x) : esc(x).replace(/con-leche|SHA-256/g, '<span class="nw">$&</span>')).join('');
+
+// A figure with choices and steps. o = {id, picks:[[key,label]], count(key), draw(key,i), extra}
+const states = {};
+self.figureStates = () => Object.values(states).map(f => f()).filter(Boolean).join('\n');
+function stepper(o) {
+  const root = $(o.id), picks = o.picks || [];
+  let key = picks.length ? picks[0][0] : '', i = 0;
+  root.innerHTML = (picks.length ? `<div class="pick" role="group" aria-label="${esc(o.pickLabel)}">${picks.map(([k, l]) => `<button data-k="${k}">${esc(l)}</button>`).join('')}</div>` : '') +
+    `<div class="view"></div><div class="ctl"><button data-m="-1">Back</button><button class="go" data-m="1">Next step</button><span aria-live="polite"></span></div>`;
+  const view = root.querySelector('.view'), [back, next] = root.querySelectorAll('.ctl button'), n = root.querySelector('.ctl span');
+  const draw = () => { view.innerHTML = o.draw(key, i); const c = o.count(key); n.textContent = `${i + 1} of ${c}`; back.disabled = i == 0; next.disabled = i == c - 1;
+    root.querySelectorAll('.pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k == key)); };
+  root.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.k !== undefined) { key = b.dataset.k; i = 0; } else i = Math.max(0, Math.min(o.count(key) - 1, i + +b.dataset.m)); draw(); };
+  const reserve = () => { let h = 0; view.style.minHeight = ''; for (const k of picks.length ? picks.map(p => p[0]) : ['']) for (let j = 0; j < o.count(k); j++) { view.innerHTML = o.draw(k, j); h = Math.max(h, view.offsetHeight); }
+    view.style.minHeight = h + 'px'; draw(); };
+  sizes.push(reserve); draw();
+  states[o.id] = () => `${o.name} is at step ${i + 1} of ${o.count(key)}${picks.length ? `, with "${picks.find(p => p[0] == key)[1]}" chosen` : ''}: ${view.innerText.replace(/\s+/g, ' ').slice(0, 500)}`;
+}
+const sizes = []; let width = 0;
+const resize = () => { if (innerWidth != width) { width = innerWidth; sizes.forEach(f => f()); } };
+addEventListener('resize', resize);
+
+// ---- a run of doppio
+{
+  const G = '22548578304', W = '22550675456';
+  const files = {tiny: ['tiny.ndjson', '8407'], wrong: ['altered.ndjson', '8405'], none: ['missing.ndjson', '']};
+  const steps = k => { const [f, n] = files[k], ok = k == 'tiny';
+    const s = [
+      ['Read the command line', [], `The start code finds the file name \`${f}\`. The option \`--work-gib\`, which sets the amount of memory, is not given, so the program will reserve 21 GiB of addresses for the file and 21 GiB for its work.`, 'If this step fails, the exit status is 125.'],
+      ['Open the file', [`openat(AT_FDCWD, "${f}", O_RDONLY)`, k == 'none' ? '-1 (No such file or directory)' : '3'], k == 'none' ? 'There is no such file, so Linux answers with an error. The exit status will be 125.' : '`AT_FDCWD` means that the name is looked up in the current directory, and `O_RDONLY` that the file will only be read. Linux answers with the number 3, which stands for the open file from now on.', k == 'none' ? '' : 'If this step fails, the exit status is 125.']];
+    if (k == 'none') return [...s, ['Exit', ['exit_group(125)', ''], 'Doppio prints “doppio: cannot open the input file” and ends with 125. It has checked nothing and says nothing about any file.', '']];
+    return [...s,
+      ['Get memory for the file', [`mmap(NULL, ${G}, ...)`, '0x7f7c4ac00000'], '22548578304 bytes are 21 GiB. `NULL` leaves the choice of the address to Linux. Real memory is used only for the parts that the program touches.', 'If this step fails, the exit status is 125.'],
+      ['Read to the end', [`read(3, ..., ${G})`, n, `read(3, ..., ${22548578304 - +n})`, '0'], `The first answer is ${n} bytes. Doppio asks again until the answer is 0, which means that the file has ended. It never asks Linux how long the file is.`, 'If this step fails, the exit status is 125. A file that fills the reserved memory also gives 125, so Doppio itself never cuts a file short.'],
+      ['Get memory for the work', [`mmap(NULL, ${W}, ...)`, '0x7f770aa00000'], 'This is the work region, 21 GiB and 2 MiB. All tables of the checker are placed in it. The program calls Linux for no other memory.', 'If this step fails, the exit status is 125.'],
+      ['Parse', [], '`cl_parse` reads the bytes and builds the tables of names, terms and declarations in the work region. It returns 4, which means “parsed”. The list has 13 declarations: five built-in ones and eight from the file.', 'If the file cannot be parsed, `cl_parse` returns 1, 2 or 3, and that is the exit status.'],
+      ['Give the file’s memory back', [`madvise(0x7f7c4ac00000, ..., MADV_DONTNEED)`, '0'], '`MADV_DONTNEED` tells Linux that the contents are not needed any more. The rest of the run uses only the tables.', 'If this step fails, the exit status is 125.'],
+      ['Check', [], ok ? '`cl_fold` checks the 13 declarations in order. All of them are right, and it returns 0.' : '`cl_fold` checks the declarations in order. At position 11 the proof of `one_add_one` does not fit its statement 1 + 1 = 1, and it returns 1. Position 12 is not looked at.', ok ? 'If a declaration cannot be accepted, `cl_fold` returns 1, 2 or 3, and that is the exit status.' : ''],
+      ['Print and exit', [`write(1, "verdict ${ok ? 0 : 1}\\n", 10)`, '10', `exit_group(${ok ? 0 : 1})`, ''], ok ? 'The first argument, 1, stands for the standard output. The exit status is 0: the file is accepted, and the theorem applies.' : 'The first argument, 1, stands for the standard output. The exit status is 1: the file is rejected.', 'If the printing fails, the exit status is the same. It is the answer, and the printed line only repeats it.']]; };
+  stepper({id: 'f-run', name: 'Figure 2 (a run of Doppio)', pickLabel: 'File', picks: [['tiny', 'The example'], ['wrong', 'The altered copy'], ['none', 'A missing file']],
+    count: k => steps(k).length,
+    draw: (k, i) => { const [t, c, x, f] = steps(k)[i]; let calls = '';
+      for (let j = 0; j < c.length; j += 2) calls += `<div class="call">${co(c[j])}${c[j + 1] ? `<span>Linux answers ${co(c[j + 1])}</span>` : ''}</div>`;
+      return `<h4>${esc(t)}</h4>${calls || '<div class="call none">No system call</div>'}<p>${rich(x)}</p>${f ? `<p class="mute">${rich(f)}</p>` : ''}`; }});
+}
+
+// ---- checking one declaration
+{
+  const L0 = 'add one one', R = 'N.rec one (fun _ s => N.succ s) ';
+  const S = {
+    right: [
+      ['The name and the statement', '', '', 'The name `one_add_one` is not in the environment yet. All names in the statement are known: `Same`, `add`, `one` and `two`. The statement is itself a well-formed term.', 'Same (add one one) two'],
+      ['The statement is a proposition', '', '', 'Doppio computes the type of the statement. It is `Prop`, the type of propositions, so the statement can belong to a theorem.', 'Same (add one one) two : Prop'],
+      ['The type of the proof', 'Same (add one one) (add one one)', 'Same (add one one) two', 'The file says only `Same.refl`, and Lean has filled in the argument `add one one`. By the declaration of `refl` it proves that `add one one` is the same as itself.'],
+      ['Compare', L0, 'two', 'Both terms begin with `Same (add one one)`. What is left is the last argument. The names differ, so Doppio has to compute.'],
+      ['Unfold the definitions', R + 'one', 'N.succ one', '`add` and `two` are replaced by their definitions. On the left, `N.rec` counts down its last argument, which is `one`.'],
+      ['Apply the rule for succ', 'N.succ (' + R + 'N.zero)', 'N.succ one', '`one` is `N.succ N.zero`. The rule of `N.rec` for `succ` puts one `N.succ` in front and goes on with `N.zero`.'],
+      ['Apply the rule for zero', 'one', 'one', 'Both sides begin with `N.succ`, so the insides are compared. On the left, the rule for `zero` gives the start value `one`. The two sides are equal.'],
+      ['Record', '', '', 'The theorem is right. Its name and statement are added to the environment, where `sum_again` will find them. The proof is not needed again.', 'one_add_one : Same (add one one) two']],
+    wrong: [
+      ['The name and the statement', '', '', 'The name `one_add_one` is not in the environment yet. All names in the statement are known. The statement is false, but it is a well-formed term.', 'Same (add one one) one'],
+      ['The statement is a proposition', '', '', 'Doppio computes the type of the statement. It is `Prop`, the type of propositions, so the statement can belong to a theorem.', 'Same (add one one) one : Prop'],
+      ['The type of the proof', 'Same (add one one) (add one one)', 'Same (add one one) one', 'The proof is the same as before, `Same.refl` applied to `add one one`. It proves that `add one one` is the same as itself.'],
+      ['Compare', L0, 'one', 'Both terms begin with `Same (add one one)`. What is left is the last argument.'],
+      ['Unfold the definitions', R + 'one', 'N.succ N.zero', '`add` and `one` are replaced by their definitions.'],
+      ['Apply the rule for succ', 'N.succ (' + R + 'N.zero)', 'N.succ N.zero', 'The rule of `N.rec` for `succ` puts one `N.succ` in front and goes on with `N.zero`.'],
+      ['Apply the rule for zero', 'one', 'N.zero', 'Both sides begin with `N.succ`, so the insides are compared. On the left, the rule for `zero` gives `one`, which is `N.succ N.zero`. On the right is `N.zero`. A successor and zero are never equal.'],
+      ['Reject', '', '', 'The proof does not prove the statement. Doppio ends the whole run with the exit status 1, and nothing is recorded.', 'exit status 1']]};
+  stepper({id: 'f-decl', name: 'Figure 3 (checking one_add_one)', pickLabel: 'Claim of one_add_one', picks: [['right', 'Claim: 1 + 1 = 2'], ['wrong', 'Claim: 1 + 1 = 1']], count: () => 8,
+    draw: (k, i) => { const [t, a, b, x, one] = S[k][i];
+      return `<h4>${t}</h4>` + (one ? `<pre class="wrap">${color(one)}</pre>` : `<dl class="two"><dt>${i == 2 ? 'Type of the proof' : 'From the proof'}</dt><dd>${co(a)}</dd><dt>${i == 2 ? 'Statement' : 'From the statement'}</dt><dd>${co(b)}</dd></dl>`) + `<p>${rich(x)}</p>`; }});
+}
+
+// ---- from the exit status to the model
+{
+  const C = [
+    ['The program file with this SHA-256 ended with the exit status 0.', 'This is what you observe. The SHA-256 can be computed for the file on your disk.', ''],
+    ['The assembly program, start code and checker together, ended with 0.', 'The bytes of the file, decoded, are this assembly program and six short routines for the system calls. Lean’s kernel checks this byte by byte.', '`binaryLayer` in `Doppio/Bytes/Binary/Layer.lean`'],
+    ['`cl_fold` returned 0, and the input had been read until Linux answered 0.', 'The start code leaves with 0 only in this case. The proof follows it from the first instruction and covers every answer of Linux.', '`start_ends` in `Doppio/Start/Whole.lean`'],
+    ['con-leche’s `checkDeclsPure` accepts the declarations.', 'When `cl_parse` returns 4 and `cl_fold` then returns 0, con-leche’s function accepts the same input. This is nearly all of the proof.', '`version37_two_step_own` in `ConLecheX86/Check/FinalTwoStepOwn.lean`'],
+    ['The declarations have a model.', 'This is con-leche’s own main theorem, carried over from the faster function that con-leche’s program runs to the plain one. It holds in every set theory of the required kind.', '`model_of_checkDeclsPure` in `Doppio/Model.lean`'],
+    ['No declared constant has the type `False` or `Empty`.', 'Both types denote the empty set in a model, and a constant has to be a member of the set that its type denotes.', '`no_false_of_checkDeclsPure` in `Doppio/Model.lean`']];
+  stepper({id: 'f-chain', name: 'Figure 4 (the parts of the proof)', count: () => 6,
+    draw: (k, i) => `<ol class="chain">${C.map((c, j) => `<li class="${j < i ? '' : j == i ? 'now' : 'later'}">${rich(c[0])}</li>`).join('')}</ol><p>${rich(C[i][1])}</p><p class="mute">${C[i][2] ? 'In the repository: ' + rich(C[i][2]) : 'No theorem is needed for this line.'}</p>`});
+}
+
+// ---- the first instructions, with register values recorded in a debugger
+{
+  const A = '7fffffffbbb1';
+  const T = [ // address, bytes, instruction, text, registers changed
+    ['401000', '4c 8b 34 24', 'movq 0(%rsp), %r14', 'Copy the 8 bytes at the address in `rsp` to `r14`. Linux has put the number of arguments there. It is 2: the name of the program and the name of the file.', {r14: '2'}],
+    ['401004', '31 db', 'xorl %ebx, %ebx', 'Set `rbx` to 0. This will hold the address of the file name; 0 means that none has been found.', {rbx: '0', carry: '0', zero: '1'}],
+    ['401006', '41 bc 15 00 00 00', 'movl $21, %r12d', 'Set `r12` to 21, the number of GiB to reserve if the command line does not say otherwise. The byte `15` is 21 in hexadecimal.', {r12: '21'}],
+    ['40100c', 'bd 01 00 00 00', 'movl $1, %ebp', 'Set `rbp` to 1, the number of the argument to look at next. Argument 0 is the name of the program.', {rbp: '1'}],
+    ['401011', '4c 39 f5', 'cmpq %r14, %rbp', 'Compare `rbp` with `r14`. 1 is below 2, which sets the carry flag.', {carry: '1', zero: '0'}],
+    ['401014', '0f 83 de 00 00 00', 'jae _start__parsed', 'Jump if `rbp` is not below `r14`. The carry flag is 1, so there is no jump.', {}],
+    ['40101a', '48 8b 74 ec 08', 'movq 8(%rsp,%rbp,8), %rsi', 'Copy the address of argument 1 to `rsi`. At this address stand the letters `tiny.ndjson`.', {rsi: A}],
+    ['40101f', '80 3e 2d', 'cmpb $45, 0(%rsi)', 'Compare the first letter of the argument with 45, the code of the character “-”. The letter is a “t”, code 116.', {carry: '0', zero: '0'}],
+    ['401022', '0f 85 bc 00 00 00', 'jne _start__file', 'Jump if they were not equal. An argument that does not begin with “-” is the file name, so the program jumps to the address 4010e4.', {}],
+    ['4010e4', '48 85 db', 'testq %rbx, %rbx', 'Set the zero flag to 1 if `rbx` is 0. The carry flag becomes 0.', {carry: '0', zero: '1'}],
+    ['4010e7', '0f 85 ad 01 00 00', 'jne _start__unknown', 'Jump to an error message if a file name had been found before. None had, so there is no jump.', {}],
+    ['4010ed', '48 89 f3', 'movq %rsi, %rbx', 'Keep the address of the file name in `rbx`.', {rbx: A}],
+    ['4010f0', '48 ff c5', 'incq %rbp', 'Go on to the next argument.', {rbp: '2', zero: '0'}],
+    ['4010f3', 'e9 19 ff ff ff', 'jmp _start__arg', 'Jump back to the address 401011. The four bytes `19 ff ff ff` are the distance, −231, counted from the end of this instruction.', {}],
+    ['401011', '4c 39 f5', 'cmpq %r14, %rbp', 'Compare again. Both are 2, which sets the zero flag. The carry flag is 0.', {carry: '0', zero: '1'}],
+    ['401014', '0f 83 de 00 00 00', 'jae _start__parsed', 'This time the program jumps, because `rbp` is not below `r14`. All arguments have been read. The next system call will open the file.', {}]];
+  const names = ['r14', 'rbx', 'r12', 'rbp', 'rsi', 'carry', 'zero'];
+  stepper({id: 'f-bytes', name: 'Figure 5 (the first instructions)', count: () => T.length,
+    draw: (k, i) => { const r = {r14: '0', rbx: '0', r12: '0', rbp: '0', rsi: '0', carry: '0', zero: '0'}; for (let j = 0; j <= i; j++) Object.assign(r, T[j][4]);
+      const [a, b, c, x, ch] = T[i];
+      return `<dl class="two"><dt>Address</dt><dd>${co(a).replace(/<\/?span[^>]*>/g, '')}</dd><dt>Bytes</dt><dd><code>${b}</code></dd><dt>Decoded</dt><dd>${co(c)}</dd></dl><p>${rich(x).replace(/<code>(15|19 ff ff ff)<\/code>/, '<code>$1</code>')}</p>
+        <dl class="regs">${names.map(n => `<div class="${n in ch ? 'on' : ''}"><dt>${n.length < 4 ? `<code>${n}</code>` : n + ' flag'}</dt><dd><code>${r[n]}</code></dd></div>`).join('')}</dl>`; }});
+}
+
+// ---- lps_has, computed
+{
+  const L = {yes: [[6, 12, 35, 14], 35], no: [[6, 12, 35, 14], 8], empty: [[], 8]};
+  const run = k => { const [as, h] = L[k], s = []; let c = 0;
+    for (;;) { s.push({c, at: 'loop'}); if (c >= as.length) { s.push({c, at: 'no'}); return s; } if (as[c] == h) { s.push({c, at: 'yes'}); return s; } c++; } };
+  stepper({id: 'f-loop', name: 'Figure 6 (the loop of lps_has)', pickLabel: 'List and number', picks: [['yes', 'Look for 35'], ['no', 'Look for 8'], ['empty', 'Empty list']], count: k => run(k).length,
+    draw: (k, i) => { const [as, h] = L[k], {c, at} = run(k)[i];
+      const cells = as.length ? as.map((a, j) => `<span class="${j < c ? 'seen' : j == c && at != 'no' ? 'cur' : ''}">${a}</span>`).join('') : '<em>no entries</em>';
+      const seen = c == 0 ? 'No entry has been looked at, so the invariant holds: the number cannot be among the first 0 entries.' : `${h} is not among the first ${c} ${c == 1 ? 'entry' : 'entries'}, so the invariant holds.`;
+      const x = at == 'loop' ? seen : at == 'yes' ? `Entry ${c}, counted from 0, is ${h}. The function returns 1, and the contract holds, because ${h} is in the list.`
+        : `\`rcx\` has reached the length of the list. The invariant says that ${h} is not among the first ${c} entries, and these are all entries. The function returns 0, and the contract holds.`;
+      return `<h4>${at == 'loop' ? `Start of the loop, round ${c + 1}` : `Return ${at == 'yes' ? 1 : 0}`}</h4><div class="cells">${cells}</div>
+        <dl class="regs"><div><dt><code>edx</code></dt><dd><code>${h}</code></dd></div><div><dt><code>rsi</code></dt><dd><code>${as.length}</code></dd></div><div class="${at == 'loop' ? 'on' : ''}"><dt><code>rcx</code></dt><dd><code>${c}</code></dd></div><div class="${at == 'loop' ? '' : 'on'}"><dt><code>rax</code></dt><dd><code>${at == 'loop' ? '?' : at == 'yes' ? 1 : 0}</code></dd></div></dl>
+        <p>${rich(x)}</p><p class="mute">Entries not looked at: ${as.length - c - (at == 'yes' ? 1 : 0)}</p>`; }});
+}
+
+// ---- you answer `read`
+{
+  const N = 8407, root = $('f-read'); let log, got, end;
+  root.innerHTML = `<div class="view"></div><div class="ctl"><button data-a="some">Hand over 1000 bytes</button><button data-a="rest">Hand over the rest</button><button data-a="zero">Answer 0</button><button data-a="err">Answer with an error</button><button data-a="new">Start again</button></div>`;
+  const view = root.querySelector('.view'), b = a => root.querySelector(`[data-a=${a}]`);
+  const html = () => { const left = N - got;
+    const x = end == 'err' ? 'Doppio ends with the exit status 125. The theorem says nothing about this status.'
+      : end == 'zero' && left ? `Doppio takes this as the end of the file and goes on to the parser with ${got} bytes. The theorem allows this run. A yes would then be about these ${got} bytes and not about the whole file. Linux itself answers 0 only at the end of a file, but a program that intercepts system calls can do otherwise, so this is one of the assumptions.`
+      : end == 'zero' ? 'Doppio has the whole file and goes on to the parser. How the file was cut into pieces makes no difference.'
+      : !log.length ? `The file has ${N} bytes, and Doppio has asked for all of it. What does Linux answer?`
+      : left ? `Doppio has ${got} of ${N} bytes. It cannot know whether there are more, so it asks again.` : `Doppio has all ${N} bytes, but it only knows this when Linux answers 0. It asks again.`;
+    return `<h4>${end ? 'The reading is over' : `Call ${log.length + 1} of read`}</h4><div class="bar" role="img" aria-label="${got} of ${N} bytes read"><i style="width:${100 * got / N}%"></i></div><p class="mute">${got} of ${N} bytes. Answers so far: ${log.length ? log.join(', ') : 'none'}</p><p>${x}</p>`; };
+  const draw = () => { view.innerHTML = html(); const left = N - got; b('some').disabled = end || left < 1000; b('rest').disabled = end || !left; b('zero').disabled = b('err').disabled = !!end; b('new').disabled = !log.length; };
+  const reset = () => { log = []; got = 0; end = ''; };
+  root.onclick = e => { const a = e.target.dataset?.a; if (!a) return;
+    if (a == 'new') reset(); else if (a == 'err') { log.push('error'); end = 'err'; } else if (a == 'zero') { log.push('0'); end = 'zero'; }
+    else { const n = a == 'some' ? 1000 : N - got; got += n; log.push(n); } draw(); };
+  reset(); draw();
+  sizes.push(() => { const s = [log, got, end]; [log, got, end] = [[1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 0], 8000, 'zero']; view.style.minHeight = ''; view.innerHTML = html(); view.style.minHeight = view.offsetHeight + 'px'; [log, got, end] = s; draw(); });
+  states.read = () => `Figure 7 (answers of read): ${view.innerText.replace(/\s+/g, ' ')}`;
+}
+
+// ---- check.sh
+{
+  const S = [['1', 'binary', 'Compares the SHA-256 of the program with the one in the settings file `check.conf`.'], ['2', 'build', 'Has Lean check every proof from the beginning, and refuses any warning about `sorry`.'], ['3', 'statement', 'Compares the theorem with the statement in `check.conf`, which contains the program’s SHA-256, and refuses any axiom except Lean’s three standard ones.'],
+    ['4', 'export', 'Writes the theorem and everything it rests on to a file, and refuses any axiom in it except the same three.'], ['5', 'con-leche', 'Has con-leche check every declaration of that file.'], ['6', 'comparison', 'Compares the theorem in the file with the statement of step 3, including the definitions that it uses.'], ['7', 'doppio', 'Has Doppio check the file, which holds the proof about Doppio itself.']];
+  const F = { // fault: [label, results of steps 1 to 7, last line, exit status, text]
+    none: ['Nothing is wrong', 'ppppppp', 'CHECKED', 0, 'Every step passes.'],
+    bin: ['The program was changed', 'r', 'FAILED', 1, 'The theorem is about one sequence of bytes. A program that differs in one byte has another SHA-256, and the script stops at once.'],
+    sorry: ['A proof is missing', 'pr', 'FAILED', 1, 'Somewhere a proof is replaced by `sorry`. Lean accepts such a file with a warning, and the script refuses the warning.'],
+    axiom: ['An extra axiom', 'ppr', 'FAILED', 1, 'The theorem was derived from an axiom that someone added. Lean lists the axioms of a theorem, and the script compares the list.'],
+    hide: ['A hidden axiom', 'pppr', 'FAILED', 1, 'A file changes the command that lists axioms, so that it leaves the added one out. The exported file still holds the axiom.'],
+    kernel: ['An unchecked proof', 'pppprpr', 'FAILED', 1, 'A theorem was put into Lean with its kernel switched off. con-leche and Doppio check the export on their own, and both reject it.'],
+    words: ['A misleading notation', 'pppppr' + 'p', 'FAILED', 1, 'A file changes what the words of the statement stand for. The statement looks right on the screen, but the theorem in the export says something else.'],
+    silent: ['Doppio gives no answer', 'ppppppn', 'NOT CONFIRMED', 3, 'Nothing was refuted, but one checker is missing. The script does not say CHECKED.']};
+  const root = $('f-check'); let k = 'none';
+  root.innerHTML = `<div class="pick" role="group" aria-label="Fault">${Object.entries(F).map(([a, f]) => `<button data-k="${a}">${f[0]}</button>`).join('')}</div><div class="view"></div>`;
+  const view = root.querySelector('.view'), word = {p: 'passes', r: 'refuses', n: 'no answer'};
+  const html = k => { const [, r, last, st, x] = F[k];
+    return `<p>${rich(x)}</p><p class="mute">Last line of the script: ${last}. Exit status ${st}.</p><table class="steps"><thead><tr><th></th><th>Step</th><th>Result</th></tr></thead><tbody>${S.map(([n, name, d], i) => `<tr class="${r[i] == 'r' || r[i] == 'n' ? 'hit' : r[i] ? '' : 'off'}"><td>${n}</td><td><b>${name}</b><br>${rich(d)}</td><td>${word[r[i]] || 'not run'}</td></tr>`).join('')}</tbody></table>`; };
+  const draw = () => { view.innerHTML = html(k); root.querySelectorAll('.pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k == k)); };
+  root.onclick = e => { const b = e.target.closest('[data-k]'); if (b) { k = b.dataset.k; draw(); } };
+  sizes.push(() => { let h = 0; view.style.minHeight = ''; for (const j in F) { view.innerHTML = html(j); h = Math.max(h, view.offsetHeight); } view.style.minHeight = h + 'px'; draw(); });
+  draw(); states.check = () => `Figure 8 (check.sh) shows the fault "${F[k][0]}".`;
+}
+
+// ---- the division among three workers. The rule is the one of decl_kind.s and cl_fold.
+const NAMES = ['Eq', 'Nat', 'Empty', 'False', 'Bool', 'N', 'Same', 'add', 'add_zero', 'one', 'two', 'one_add_one', 'sum_again'], ALWAYS = p => p < 7, END = 13;
+{
+  const BAD = {tiny: -1, wrong: 11, ind: 5}; let f = 'wrong', a = 9, b = 12, gap = false;
+  const root = $('f-split');
+  root.innerHTML = `<div class="pick" role="group" aria-label="File"><span>File</span><button data-f="wrong">Altered copy (1 + 1 = 1)</button><button data-f="tiny">Correct</button><button data-f="ind">Damaged N</button></div>
+    <div class="pick" role="group" aria-label="Ranges"><span>Ranges</span><button data-g="">No gap</button><button data-g="1">Gap before worker 3</button></div>
+    <div class="cuts"><span>Worker 2 starts at</span><button data-c="a-" aria-label="Worker 2 starts one earlier">−</button><b id="cut-a"></b><button data-c="a+" aria-label="Worker 2 starts one later">+</button></div>
+    <div class="cuts"><span>Worker 3 starts at</span><button data-c="b-" aria-label="Worker 3 starts one earlier">−</button><b id="cut-b"></b><button data-c="b+" aria-label="Worker 3 starts one later">+</button></div><div class="view"></div>`;
+  const view = root.querySelector('.view');
+  const compute = () => { const hi2 = gap ? b - 1 : b, R = [[0, a], [a, hi2], [b, Infinity]];
+    const W = R.map(([lo, hi]) => { const cells = []; let st = 0;
+      for (let p = 0; p < END; p++) { if (st || p >= hi) { cells.push(''); continue; } const chk = p >= lo || ALWAYS(p); if (chk && p == BAD[f]) { st = 1; cells.push('wrong'); } else cells.push(chk ? 'checked' : 'recorded'); }
+      return {lo, hi, cells, st}; });
+    const owner = p => R.findIndex(([lo, hi]) => p >= lo && p < hi), first = W.find(w => w.st);
+    return {W, owner, final: first ? first.st : 0, hole: [...Array(END).keys()].filter(p => owner(p) < 0)}; };
+  const html = () => { const {W, owner, final, hole} = compute();
+    const row = (label, ps) => `<tr class="${ps.some(p => hole.includes(p)) ? 'hole' : ''}"><th scope="row">${label}</th>${W.map((w, i) => { const c = w.cells[ps[0]]; return `<td class="${c || 'nil'}${c && ps.some(p => owner(p) == i) ? ' own' : ''}">${c || '–'}</td>`; }).join('')}</tr>`;
+    const say = f == 'tiny' ? (hole.length ? `The answer happens to be right, but position ${hole[0]} belongs to no worker. Nobody checked \`${NAMES[hole[0]]}\`, so this answer proves nothing.` : 'Every position belongs to a worker, and every worker says yes.')
+      : f == 'ind' ? `The declaration of \`N\` was damaged. Every worker that reaches an inductive type checks it, so ${W.every(w => w.st) ? 'all three say no' : 'only the workers whose range ends after position 5 say no'}.`
+      : final == 0 ? 'A wrong yes. Position 11 belongs to no worker, so nobody checked `one_add_one`. The last worker accepts `sum_again`, which would be right if `one_add_one` were. This is what the proof has to rule out.'
+      : (w => `Worker ${w + 1} owns \`one_add_one\` and says no.` + (owner(12) != w ? ` Worker ${owner(12) + 1} says yes: it recorded \`one_add_one\` without checking it, and \`sum_again\` would be right if \`one_add_one\` were.` : '') + (hole.length ? ` Position ${hole[0]} belongs to no worker.` : ''))(owner(11));
+    return `<table class="grid"><thead><tr><th></th>${W.map((w, i) => `<th>Worker ${i + 1}</th>`).join('')}</tr></thead><tbody>${row('0–4 built in', [0, 1, 2, 3, 4])}${NAMES.slice(5).map((n, i) => row(`${i + 5} <code>${n}</code>`, [i + 5])).join('')}
+      <tr class="ans"><th scope="row">Answer</th>${W.map(w => `<td>${w.st ? '1 (no)' : '0 (yes)'}</td>`).join('')}</tr></tbody></table><p><b>Final answer: ${final ? '1 (no)' : '0 (yes)'}.</b> ${rich(say)}</p>`; };
+  const draw = () => { view.innerHTML = html(); $('cut-a').textContent = a; $('cut-b').textContent = b;
+    root.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f == f)); root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', !!x.dataset.g == gap));
+    const d = c => root.querySelector(`[data-c="${c}"]`); d('a-').disabled = a <= 5; d('a+').disabled = a >= b - 1; d('b-').disabled = b <= a + 1; d('b+').disabled = b >= END - 1; };
+  root.onclick = e => { const x = e.target.closest('button'); if (!x) return; const d = x.dataset;
+    if (d.f) f = d.f; if (d.g !== undefined) gap = !!d.g; if (d.c) { const s = d.c[1] == '+' ? 1 : -1; if (d.c[0] == 'a') a += s; else b += s; } draw(); };
+  sizes.push(() => { const s = [f, a, b, gap]; let h = 0; view.style.minHeight = ''; for (f in BAD) for (gap of [false, true]) for ([a, b] of [[9, 12], [9, 11], [5, 12]]) { view.innerHTML = html(); h = Math.max(h, view.offsetHeight); } [f, a, b, gap] = s; view.style.minHeight = h + 'px'; draw(); });
+  draw(); self.splitTest = (F, A, B, G) => { const s = [f, a, b, gap]; [f, a, b, gap] = [F, A, B, G]; const r = compute(); [f, a, b, gap] = s; return [r.final, r.W.map(w => w.st)]; };
+  states.split = () => `Figure 9 (three workers): ${view.innerText.replace(/\s+/g, ' ')}`;
+}
+
+// ---- recombination, one position after the other
+{
+  const own = (k, p) => p < 9 ? 1 : p < (k == 'gap' ? 11 : 12) ? 2 : p < 12 ? 0 : 3;
+  const seq = k => k == 'gap' ? [0, 5, 6, 7, 8, 9, 10, 11] : [0, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+  stepper({id: 'f-recombine', name: 'Figure 10 (the induction)', pickLabel: 'Ranges', picks: [['full', 'No gap'], ['gap', 'Position 11 left out']], count: k => seq(k).length,
+    draw: (k, i) => { const p = seq(k)[i], w = own(k, p), done = p == 13;
+      const row = (label, q, last) => { const o = own(k, q), ok = last < p || (q == p && w); return `<tr class="${q == p ? 'now' : ''}"><td>${label}</td><td>${o ? 'worker ' + o : 'nobody'}</td><td>${ok ? 'accepted' : q == p ? 'not proved' : ''}</td></tr>`; };
+      const nm = `\`${NAMES[p]}\``;
+      const x = done ? 'All 13 declarations are accepted by con-leche. This is the conclusion of `recombine`: `checkDeclsPure` accepts the whole list.'
+        : !w ? `The first 11 declarations are accepted. Position 11, ${nm}, has no owner. No worker has made a claim about it, so the proof stops here. Nothing follows for position 12 either, because the condition of worker 3’s claim does not hold.`
+        : p == 0 ? 'Nothing comes before position 0, so the condition of worker 1’s claim holds. Its claim says that con-leche accepts declaration 0. The positions 1 to 4 follow in the same way.'
+        : `The first ${p} declarations are accepted. This is the condition in the claim of worker ${w}, who owns position ${p}. So con-leche accepts ${nm} as well, and now the first ${p + 1} are accepted.`;
+      return `<table class="ind"><thead><tr><th>Declaration</th><th>Owner</th><th>con-leche</th></tr></thead><tbody>${row('0–4 built in', 0, 4)}${NAMES.slice(5).map((n, j) => row(`${j + 5} <code>${n}</code>`, j + 5, j + 5)).join('')}</tbody></table><p>${rich(x)}</p>`; }});
+}
+
+// ---- the parent and its children: the loops of _start.s
+{
+  const LO = [0, 9, 12], MAX = '2⁶⁴ − 1', PID = {2: 18404, 1: 18405, 0: 18406};
+  const run = k => { const S = [], kids = {}; let hi = MAX; const snap = (t, x, v) => S.push({t, x, v, kids: JSON.parse(JSON.stringify(kids))});
+    snap('The file is parsed', 'There is one process, the parent. It has parsed the file and will make three ranges, the last one first. HI starts at 2⁶⁴ − 1, which is beyond the end of any list.', {range: '–', lo: '–', hi});
+    for (let r = 2; r >= 0; r--) { const fail = k == 'nofork' && r == 1;
+      kids[r] = {range: `${LO[r]} to ${hi == MAX ? 'the end' : hi - 1}`, pid: fail ? '–' : PID[r], state: fail ? 'not started' : 'running', word: ''};
+      snap(`Start worker ${r + 1}`, fail ? '`clone` answers with an error, for example because the limit on processes is reached. The parent notes the error in place of a process number and goes on.'
+        : `The parent chooses LO = ${LO[r]}${r ? '' : ', which is always the start of the first range'}. \`clone\` makes the child ${PID[r]}, which calls \`cl_fold\` for its range.${r ? ` Then HI becomes ${LO[r]}, so the next range ends where this one starts.` : ''}`, {range: r + 1, lo: LO[r], hi});
+      hi = LO[r]; }
+    const word = r => k == 'no' && r == 1 ? 256 : k == 'kill' && r == 1 ? 9 : 0; let final = 0, why = '';
+    for (let r = 0; r < 3; r++) { const v = {range: r + 1, lo: '–', hi: '–'};
+      if (k == 'nofork' && r == 1) { final = 125; why = 'cannot start a child process for a part of the file'; snap(`Worker ${r + 1} was never started`, 'The parent finds the error it noted. Without this child there is no answer for positions 9 to 11.', v); break; }
+      const w = word(r); kids[r].state = 'ended'; kids[r].word = w;
+      snap(`Wait for worker ${r + 1}`, w == 0 ? `\`wait4\` returns the process number ${PID[r]} and the status word 0. The child ended by itself with the exit status 0.` : w == 256 ? `\`wait4\` returns ${PID[r]} and the status word 256, which is 256 × 1. The child ended by itself with the exit status 1.`
+        : `\`wait4\` returns ${PID[r]} and the status word 9. Its lowest byte is not 0, which means that a signal ended the child. Here it was signal 9, which Linux also uses when memory runs out.`, v);
+      if (w) { final = w == 256 ? 1 : 125; why = w == 9 ? 'a child process ended without an answer: it failed, or a signal ended it' : ''; break; } }
+    for (const r in kids) if (kids[r].state == 'running') kids[r].state = 'killed or ended';
+    snap(final == 125 ? 'Exit with 125' : `Print “verdict ${final}” and exit`, final == 0 ? 'All three children were waited for, and every status word was 0. The answer is 0.' : `${final == 125 ? `The message is “${why}”. ` : 'The first range that is not 0 decides, and the parent does not wait for worker 3. '}Linux kills any child that is still running, because each has asked for this with \`prctl\`.`, {range: '–', lo: '–', hi: '–'});
+    return S; };
+  stepper({id: 'f-fork', name: 'Figure 11 (parent and children)', pickLabel: 'What happens', picks: [['yes', 'All say yes'], ['no', 'Worker 2 says no'], ['kill', 'Worker 2 is killed'], ['nofork', 'A clone fails']], count: k => run(k).length,
+    draw: (k, i) => { const s = run(k)[i];
+      const v = s.v.hi == '–' ? '' : `<dl class="regs"><div class="${s.v.range != '–' ? 'on' : ''}"><dt>Worker</dt><dd>${s.v.range}</dd></div><div><dt>LO</dt><dd>${s.v.lo}</dd></div><div><dt>HI</dt><dd>${s.v.hi}</dd></div></dl>`;
+      return `<h4>${s.t}</h4><table class="kids"><thead><tr><th>Worker</th><th>Positions</th><th>State</th><th>Status word</th></tr></thead><tbody>${[0, 1, 2].map(r => { const c = s.kids[r]; return `<tr class="${s.v.range == r + 1 ? 'now' : ''}"><td>${r + 1}${c && c.pid != '–' ? ` (${c.pid})` : ''}</td><td>${c ? c.range : ''}</td><td>${c ? c.state : ''}</td><td>${c ? c.word : ''}</td></tr>`; }).join('')}</tbody></table>${v}<p>${rich(s.x)}</p>`; }});
+}
+resize(); document.fonts?.ready.then(() => sizes.forEach(f => f()));
+}
+</script>
+<style>
+#bar button{border:0;padding:0;margin-left:20px;color:var(--blue)}
+#qa{position:fixed;z-index:6;right:0;bottom:0;width:min(100%,440px);max-height:min(72dvh,680px);display:flex;flex-direction:column;background:var(--bg);border-top:1.5px solid var(--ink);font-size:18px}
+#qa[hidden],#qs[hidden]{display:none}@media(min-width:600px){#qa{right:20px;border-inline:1px solid var(--ink)}}
+#qh,#qs{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 18px}#qh{border-bottom:1px solid var(--line)}#qh b{font-weight:600}
+#qh button,#qs button{flex:none;border:0;padding:0;color:var(--blue)}#qs{font-size:16px;color:var(--mute)}#qs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ql{overflow-y:auto;padding:12px 18px 0;overscroll-behavior:contain}#ql p,#ql ul,#ql pre{margin:0 0 12px}#ql pre{white-space:pre-wrap;font-size:13px}
+#ql .q{font-weight:600;overflow-wrap:anywhere}#ql .a{padding-bottom:8px;margin-bottom:14px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#qf{display:flex;gap:8px;padding:10px 18px max(14px,env(safe-area-inset-bottom))}#qf button{align-self:end}
+#qt{flex:1;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:9px 12px;resize:none;height:66px;border-radius:0}
+</style>
+<aside id="qa" hidden aria-label="Ask a question">
+<div id="qh"><b>Ask about this page</b><button id="qx">Close</button></div>
+<div id="ql" aria-live="polite"><p id="q0">Claude answers here, using the text of this page. To ask about a particular passage, select it first. Answers can be wrong, so check anything important.</p></div>
+<div id="qs" hidden><span id="qq"></span><button id="qc">Remove</button></div>
+<form id="qf"><textarea id="qt" aria-label="Your question" placeholder="Your question"></textarea><button class="go" id="qb">Ask</button></form>
+</aside>
+<script>{
+const RULES = `You answer questions from a reader of a web page about Doppio, a proof checker written in assembly whose program file is verified, and about its parallel fork, Multithreaded Doppio, whose proof is not finished. The reader can program and knows roughly what a proof assistant is, but may not know Lean, assembly or Linux well. Answer the question first, in plain sentences, in under 150 words unless the reader asks for more. Use a small example when it helps. Don't use headings or tables. If you aren't sure, say so. If the page is wrong, say so. Never say that the parallel program doppio-par is verified: only its recombination theorem is proved.`;
+const figureState = () => self.figureStates();
+const color = self.pageColor;
+
+const $ = i => document.getElementById(i), main = document.querySelector('main');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), code = color || esc;
+let ask = null, turns = [], sel = '', ctl = null;
+const line = s => s.split(/`([^`\n]+)`/).map((x, i) => i % 2 ? `<code>${code(x)}</code>` : esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join('');
+const block = t => { let out = '', li = [], p = [];
+  const flush = () => { if (p.length) out += `<p>${line(p.join(' '))}</p>`; if (li.length) out += `<ul>${li.map(x => `<li>${line(x)}</li>`).join('')}</ul>`; p = []; li = []; };
+  for (const l of t.split('\n')) { const m = l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/);
+    if (!l.trim()) flush(); else if (m) { if (p.length) flush(); li.push(m[1]); } else { if (li.length) flush(); p.push(l.replace(/^#+\s*/, '')); } }
+  flush(); return out; };
+const format = t => t.split('```').map((b, i) => i % 2 ? `<pre>${code(b.replace(/^\w*\n/, '').trimEnd())}</pre>` : block(b)).join('');
+const addTurn = q => { $('q0').hidden = true; const e = document.createElement('div'); e.innerHTML = '<p class="q"></p><div class="a"></div>'; e.firstChild.textContent = q; $('ql').append(e); return e.lastChild; };
+const place = () => { let h = 'the introduction'; for (const x of main.querySelectorAll('h2')) if (x.getBoundingClientRect().top < innerHeight * .6) h = `the section "${x.textContent}"`; return h; };
+const open = o => { $('qa').hidden = !o; $('ask').setAttribute('aria-expanded', o); (o ? $('qt') : $('ask')).focus({preventScroll: true}); };
+const showSel = () => { $('qs').hidden = !sel; $('qq').textContent = 'About: ' + sel; };
+document.addEventListener('selectionchange', () => { const g = getSelection(), t = g.toString().replace(/\s+/g, ' ').trim(); if (t.length > 1 && main.contains(g.anchorNode)) { sel = t.slice(0, 1500); showSel(); } });
+$('ask').onclick = () => open($('qa').hidden); $('qx').onclick = () => open(false); $('qc').onclick = () => { sel = ''; showSel(); };
+$('qa').onkeydown = e => { if (e.key == 'Escape') open(false); if (e.key == 'Enter' && e.target.id == 'qt' && !e.shiftKey) { e.preventDefault(); $('qf').requestSubmit(); } };
+$('qf').onsubmit = async e => { e.preventDefault(); if (ctl) return ctl.abort(); const q = $('qt').value.trim(); if (!q || !ask) return;
+  const s = sel, box = addTurn(s ? `${q} (about “${s.length > 80 ? s.slice(0, 80) + '…' : s}”)` : q);
+  $('qt').value = ''; sel = ''; showSel(); ctl = new AbortController(); $('qb').textContent = 'Stop'; box.textContent = 'Thinking…'; box.previousSibling.scrollIntoView({block: 'nearest'});
+  const now = `The reader is at ${place()}. ${figureState()}${s ? `\nThe reader selected this passage: "${s}"` : ''}\nQuestion: ${q}`;
+  const msgs = [...turns.slice(-6).flatMap(t => [{role: 'user', content: t.q}, {role: 'assistant', content: t.a}]), {role: 'user', content: now}];
+  msgs[0] = {role: 'user', content: `${RULES}\n\n<page>\n${main.innerText}\n</page>\n\n${msgs[0].content}`};
+  let a = '', note = '';
+  try { const r = await ask(msgs, {cache: false, signal: ctl.signal, onText: ({text}) => { box.innerHTML = format(text); }}); a = r.text; if (r.truncated) note = 'The answer was cut off. Ask it to continue.'; }
+  catch (x) { a = x?.text || ''; note = ctl.signal.aborted ? 'Stopped.' : x?.code == 'not_granted' ? 'The page needs your permission to ask Claude. Ask again to see the prompt.' : x?.code == 'rate_limited' ? 'You have reached a usage limit. Try again later.' : 'The question didn\'t go through. Try asking again.'; if (!a && !ctl.signal.aborted) $('qt').value ||= q; }
+  ctl = null; $('qb').textContent = 'Ask'; box.innerHTML = format(a);
+  if (note) { const n = document.createElement('p'); n.style.color = 'var(--mute)'; n.textContent = note; box.append(n); }
+  if (a) turns.push({q: s ? `About "${s}": ${q}` : q, a}); };
+// A new version of the page reloads it. Keep a question that was typed but not sent.
+self.claude?.hot?.snapshot?.(() => ({q: $('qt').value}));
+self.claude?.hot?.ready?.(d => { if (d?.q && !$('qt').value) { $('qt').value = d.q; open(true); } });
+// The button stays hidden where the page can't reach Claude.
+self.claude?.use?.('sample').then(x => { if (x) { ask = x; $('ask').hidden = false; } }).catch(() => {});
+}</script>
+</body></html>
