@@ -1,7 +1,7 @@
 # Plan: parallel Doppio (range workers + verified recombination)
 
 Status: a plan, written from reading the repo and con-leche (commit e3f386a), with timings measured on the
-unmodified checker. Every statement about Lean proofs is from reading, not compiling.
+unmodified checker. Statements about Lean proofs are from reading, not compiling, except where it says that Lean checked them.
 
 **Decided:** workers skip proofs, definition bodies *and* statement checks before their range (decision 3).
 One program parses the file and forks its workers (decision 1, now option B). The program comes first, the proofs
@@ -12,9 +12,10 @@ after it. The goal is a proof about the bytes of the binary (stage 4).
 | Step | State |
 |---|---|
 | 0 to 2: measure, worker, the program that forks | built and tested: `checker/par/bin/doppio-par`, see `checker/par/README.md`. It replaces the Python launcher and splitter, which are removed |
-| 3: recombination theorem | **proved**, checked by Lean: `recombine`, `recombine_ranges`, `recombine_loop` in `par/DoppioPar/Recombine.lean`; axioms `propext`, `Classical.choice`, `Quot.sound` |
+| 3: recombination theorem | **proved**, checked by Lean: `recombine`, `recombine_ranges`, `recombine_loop`, `recombine_loopJ` in `par/DoppioPar/Recombine.lean`; axioms `propext`, `Classical.choice`, `Quot.sound` |
 | 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
-| 4, 5, 6: model, assembly, start code and bytes | not begun |
+| 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
+| 5, 6: assembly, start code and bytes | not begun |
 
 The code differs from step 1 below in two ways: one header slot (offset 2560) instead of two; and the skip is a jump from
 `decl_kind.s` straight to the install routines, so `decl_arms.s` is unchanged.
@@ -182,8 +183,15 @@ prototype comes first because the proofs are tied to the exact code. Stages 3 an
 ### Decision 3: what a worker skips before its range (decided)
 
 All three: **theorem proofs, definition/opaque bodies, and statement checks**. The worker that owns the
-declaration does them. `WorkerClaim` (section 4.1) allows this as it stands: its claim about position k already
-assumes that con-leche accepts everything before k.
+declaration does them. The worker's claim about position k already assumes that everything before k is accepted.
+
+**Found in step 4: con-leche's acceptance alone is not enough as this assumption.** Doppio relies on a little more than
+con-leche checks: that `Char.ofNat` is declared before the first constant with a string literal in it. Doppio declines a
+file that breaks this, con-leche does not ask for it. Behind such a constant, only written down, the invariant of
+Doppio's state does not hold, so this proof cannot say what the worker's later answers mean. (No file with a wrong answer
+is known; the proof does not go through, that is all.) The way out needs no change to the program: the worker that owns
+that constant declines it. So a worker's yes may say more, that the environment behind each record has the property
+(`StoredResT`), and every worker may assume it of the records before its range: `WorkerClaimJ`, section 4.1.
 
 Never skipped, because later checks rely on what they establish: inductive blocks, axioms, quotients, the
 `String` gate, and definitions and opaques with a special name (certified `Nat` and byte operations,
@@ -252,7 +260,22 @@ Worth another look with more workers, or when Mathlib is measured.
 
 ### 4.1 Recombination (pure; stage 1): proved
 
-In `par/DoppioPar/Recombine.lean`, with one theorem more than here: `recombine_loop`, for ranges as the program makes them.
+In `par/DoppioPar/Recombine.lean`, with more than here: `recombine_loop`, for ranges as the program makes them, and the
+form that the workers need, with a property `J` of the environments (decision 3). The conclusion is the same and does not
+mention `J`; it only has to hold of the empty environment.
+
+```lean
+/-- The records before position `k`: con-leche accepts them, and every environment on the way has the property. -/
+structure PrefixOk (pins) (J : Env → Prop) (ds) (k : Nat) : Prop where
+  run : PureRun pins (ds.take k) Env.empty (envAt ds k)
+  envs : ∀ i, i ≤ k → J (envAt ds i)
+
+def WorkerClaimJ (pins) (J : Env → Prop) (ds) (own : Nat → Prop) : Prop :=
+  ∀ k (hk : k < ds.length), own k → PrefixOk pins J ds k →
+    ∃ E', checkDecl .verified (pureOps .verified) pins (envAt ds k) ds[k] = .ok E' ∧ J E'
+```
+
+The form without a property, which was planned first:
 
 ```lean
 import ConLeche.Verify.Cached.PureRun
@@ -291,10 +314,36 @@ appends with `PureRun.append`.
 
 ### 4.2 The worker's contract (stages 2-3)
 
+**Proved for the model** (`par/DoppioParModel/`):
+
+| File | What |
+|---|---|
+| `Range.lean` | `RangeFold`, the release's fold with flushes in which the records before `lo` go through another function, and `rangeFold_claim`: its end is the worker's claim. Over any parts of the model |
+| `Record.lean` | `recordM`, that function: the model of `decl_kind__before`. `recordM_link`: where con-leche accepts the record, the install alone leaves the state that the full check would have left |
+| `Worker.lean` | both at the model that the proof of the binary reads (`theCheckerM3RAtU5R`): `workerFold_claim`, `accOwnB_of_ranges` |
+
+```lean
+def RangeClaim (preB b pb : ByteArray) (lo hi : Nat) : Prop :=
+  PinsNoStr (pinsOfBuf pb) → ∃ r1 r, Frontend.parseChunks [preB] = .ok r1 ∧ Frontend.parseChunks [b] = .ok r ∧
+    WorkerClaimJ (pinsOfBuf pb) StoredResT (Frontend.preparePrelude ⟨r1.decls⟩ r.decls).toList
+      (fun k => lo ≤ k ∧ k < hi)
+
+theorem workerFold_claim … (h : WorkerFold M O L init F b pb lo hi) : RangeClaim preB b pb lo hi
+
+theorem accOwnB_of_ranges (n : Nat) (lo : Nat → Nat) (h0 : lo 0 = 0) (hlen : …)
+    (h : ∀ i, i ≤ n → RangeClaim preB b pb (lo i) (if i = n then 2 ^ 64 - 1 else lo (i + 1))) : AccOwnB preB b pb
+```
+
+`AccOwnB` is what the release's own fold gives for one process. What the two theorems still ask for, beyond what the
+release's proof already supplies: `hlen`, that the list has at most 2^64-1 records, and `WorkerFold` itself, that is, that
+a yes of `cl_fold` comes from such a fold (step 5).
+
+**Planned for the assembly**, at con-leche's own prelude and pins:
+
 ```lean
 def RangeAcceptsOwn (b : ByteArray) (lo hi : Nat) : Prop :=
   ∃ pre r, Frontend.builtinPreludeE = .ok pre ∧ Frontend.parseChunks [b] = .ok r ∧
-    Doppio.Par.WorkerClaim natOpPinSets (Frontend.preparePrelude pre r.decls).toList
+    Doppio.Par.WorkerClaimJ natOpPinSets StoredResT (Frontend.preparePrelude pre r.decls).toList
       (fun k => lo ≤ k ∧ k < hi)
 
 structure CallArgsR extends CallArgs where
@@ -341,7 +390,7 @@ is not proved.** The conclusion for the exit status 0 is the same as that of `Do
 The proof would go like this. For each range, the child's run from its start state is `cl_fold`'s run by the second step of
 the two-call statement with `ClaimRange`, so it ends with an exit whose status 0 implies `RangeAcceptsOwn b lo hi`; the
 status word 0 gives this to the parent (`of_status_word_zero`); at the end of the waiting loop all ranges have it; and
-`recombine_loop` turns that into the acceptance of the whole list.
+`recombine_loopJ` turns that into the acceptance of the whole list.
 
 ## 5. Implementation steps
 
@@ -375,11 +424,18 @@ Lake project `par/`, requiring con-leche at the pinned commit: `cd par && lake b
 the first time). The library `DoppioPar` needs con-leche only; `DoppioParOs` (the draft contract) also needs a few light
 modules of `Doppio/` and Kraken.
 
-### Step 4: model-level proof (stage 2)
-`ConLecheX86/M4a/Arms.lean` (skip state), `ModelLink.lean` (`ArmOK` extra hypothesis), `ArmLinks.lean`
-(`thmM_link` first), `TopLink.lean` (`LinksR`, `foldR_claim`).
+### Step 4: model-level proof (stage 2; done)
+In `par/DoppioParModel/` (section 4.2), without a change to an existing file of the release: `cd par && lake build
+DoppioParModel`, about 11 minutes on 4 processors from nothing. The model has no skip state: `RangeFold` tells
+the records before the range by their place in the list, where the assembly counts down at offset 2560.
 
 ### Step 5: assembly-level proof (stage 3)
+The goal is `WorkerFold`: when `cl_fold` with a range returns 0, the model has such a fold. New against the release: the
+counter at 2560 is `lo` minus the number of records done; `decl_kind__before` is `recordM` (the class of a name, `20(%r15,
+%rdx,4) & 31`, below 8 is `natOpNameH = false`); the truncated count is `rs.take hi`; and the facts about a step that the
+release's flush needs (`DeclFacts2At`: the step keeps the nodes below the old top, the new constants have the record's
+names), which are proved for `declStep` with the full check only, also for a recorded declaration.
+
 New text `ConLecheX86Text/Version38.lean`; re-prove `decl_kind`, `value_check`, `cl_fold` entry; carve the
 two header slots; statement files (`CallArgsR`, `ClaimRange`, `Check/FinalTwoStepRange.lean`).
 
@@ -425,13 +481,14 @@ be installed with elan (tried), and `leanexport` then makes exports of Init, Std
 | Parse/fold timing on small files | Yes | |
 | Mathlib timing with N workers | No (one run peaks at 10.65 GiB) | Yes, about 64 GB for N=4 |
 | `par/`: recombination, draft contract | Yes, 2 minutes | |
-| Stage 2 model proofs | Unknown | Likely |
+| Stage 2 model proofs | Yes, about 11 minutes and 3 GB of memory | |
 | Stages 3-4, `bytes-layer.sh`, `check.sh` | No | Yes |
 
 ## 7. Risks
 
 1. **Hidden dependence on having checked earlier values** (node marks written by `res_mark`, `Facts.res`
-   in `ConLecheX86/M2/Facts.lean`). The model side was read, not every assembly consumer of the marks.
+   in `ConLecheX86/M2/Facts.lean`). For the model it was there (`Char.ofNat`, decision 3), and is dealt with. Not every
+   assembly consumer of the marks was read.
 2. **Placement lemmas depend on the file list's shape**; adding or removing an assembly file changes most
    of them. Hence step 1 changes existing files only.
 3. **Truncating the count slot**: the fold contract ties the order array's length to it
@@ -456,7 +513,6 @@ be installed with elan (tried), and `leanexport` then makes exports of Init, Std
 ## 8. Not determined, and assumptions
 
 - Mathlib's parse/fold split, post-parse memory and registering cost.
-- Whether the `M4a` closure builds within 15 GB. (`par/` does.)
 - Which header offsets are in `gapOffs` (definition not evaluated).
 - That fold position = prelude records + declaration number in the file, up to con-leche's reordering.
 - That nothing at fold time besides `drv_fold.s:9` reads the count slot (from grep only).

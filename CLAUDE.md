@@ -14,9 +14,13 @@ Reuse the existing Doppio code and proofs as far as possible.
 - Done, tested, **not proved**: `checker/par/bin/doppio-par`, one assembly program that parses the file once and forks its
   workers (`PLAN-parallel.md`, decision 1, option B). It replaced a Python launcher and splitter.
 - Done, proved: the recombination theorem (`par/DoppioPar/Recombine.lean`; step 3 and section 4.1).
+- Done, proved: step 4, the same for Doppio's Lean model run with a range: a yes means the worker's claim
+  (`workerFold_claim`), and the claims together give con-leche's yes (`accOwnB_of_ranges`), in `par/DoppioParModel/`.
+  This says nothing yet about the instructions.
 - Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
-- Next: the proof about Doppio's Lean model (step 4), the assembly (step 5), then the start code and the bytes (step 6).
+- Next: the assembly (step 5: `cl_fold` with a range runs the model's `WorkerFold`), then the start code and the bytes
+  (step 6).
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
 
@@ -49,6 +53,7 @@ bash checker/par/build.sh --test             # build bin/doppio-par-test: forks 
 checker/par/bin/doppio-par FILE [--jobs N]   # run it
 python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; faults, signals, failing calls
 (cd par && lake build)                       # recombination theorem and draft contract; prints the axioms, 2 minutes
+(cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
 ```
 
 Test files: the Lean Kernel Arena archive that `.github/workflows/checker-ci.yml` downloads (238 files, about 3

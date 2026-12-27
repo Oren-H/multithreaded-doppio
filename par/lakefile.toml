@@ -23,3 +23,10 @@ name = "DoppioPar"
 [[lean_lib]]
 name = "DoppioParOs"
 globs = ["DoppioParOs.+"]
+
+# The working model of one worker: records before the range are written down unchecked, and the end of its fold gives
+# the claim that the recombination needs. Not a default target: it imports the release's model and with it a good part of
+# the release's proof, about 3200 modules in all.
+[[lean_lib]]
+name = "DoppioParModel"
+globs = ["DoppioParModel.+"]
