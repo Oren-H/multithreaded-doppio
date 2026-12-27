@@ -16,8 +16,8 @@ at the release's own host `h`. What was asked of the view, of the flush and of t
 proved here. What is left as a hypothesis is
 
 * where three of the texts lie: `rg_decl_kind`, `rg_decl_step`, `rg_drv_fold`;
-* `hgate`: that `rg_decl_gate` meets its contract when `rg_decl_kind` does. `declGate_beside` and `gateLift_restrict` in
-  `Beside.lean` are the parts of a proof; they are not put together yet;
+* `hgate`: that `rg_decl_gate` meets its contract when `rg_decl_kind` does. `Gates.lean` proves it, and `drvFold_beside` there is
+  this theorem without it;
 * the contracts that the release proves for the other routines;
 * three facts of the release's own composition (`DeclFacts2At`, `GateBelow`, and the outer areas' `OuterKeep` and
   `OuterWords`).

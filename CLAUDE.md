@@ -18,7 +18,7 @@ Reuse the existing Doppio code and proofs as far as possible.
   (`workerFold_claim`), and the claims together give con-leche's yes (`accOwnB_of_ranges`), in `par/DoppioParModel/`.
   This says nothing yet about the instructions.
 - Begun: step 5, the assembly (`par/DoppioParAsm/`). Proved: the loop over the declarations (`rg_drv_fold` down to
-  `rg_decl_kind`) runs the model's worker fold (`drvFold_whole`), beside the release's unchanged text, **under
+  `rg_decl_kind`) runs the model's worker fold (`drvFold_beside`), beside the release's unchanged text, **under
   hypotheses**: the contracts of the release's routines and a few facts of its composition.
 - Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).

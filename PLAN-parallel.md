@@ -15,7 +15,7 @@ after it. The goal is a proof about the bytes of the binary (stage 4).
 | 3: recombination theorem | **proved**, checked by Lean: `recombine`, `recombine_ranges`, `recombine_loop`, `recombine_loopJ` in `par/DoppioPar/Recombine.lean`; axioms `propext`, `Classical.choice`, `Quot.sound` |
 | 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
 | 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
-| 5: assembly | **begun**: the loop over the declarations is proved, checked by Lean, same three axioms, **under hypotheses** about the release's routines (`drvFold_whole` in `par/DoppioParAsm/Whole.lean`); see step 5 |
+| 5: assembly | **begun**: the loop over the declarations is proved, checked by Lean, same three axioms, **under hypotheses** about the release's routines (`drvFold_beside` in `par/DoppioParAsm/Gates.lean`); see step 5 |
 | 6: start code and bytes | not begun |
 
 The code differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
@@ -451,16 +451,16 @@ once. A contract that holds where only the release's instructions may be execute
 | `Counter.lean`, `CounterFold.lean` | the counter as a part of the state; `rg_drv_fold` with `lo` in it runs `RangeFold` from `lo` |
 | `View.lean`, `RecStep.lean`, `Facts.lean` | what the release's memory view, flush, cursor and `env_facts_ok` need of a recorded declaration, at the release's own view |
 | `MoreCode.lean`, `Lift.lean`, `Restrict.lean`, `Beside.lean` | the release's contracts and view carried to a program with more code |
-| `Whole.lean` | **`drvFold_whole`**: all of it together, at the release's view, model and flush |
+| `Whole.lean`, `Gates.lean` | **`drvFold_beside`**: all of it together, at the release's view, model and flush |
 
 **Found on the way:** a recorded declaration whose name is declared already must not go to the install routine, whose
 contract asks for a new name. So `rg_decl_kind` tests that and leaves such a declaration to the full check, which rejects it.
 
 **Missing:**
-1. The hypotheses of `drvFold_whole`: that `rg_decl_gate` meets its contract at the release's view (its parts are proved in
-   `Beside.lean`, not yet put together), that the release's arms, installs, `basis_names_ok`, `env_facts_ok` and `cap_flush`
-   meet theirs, and `DeclFacts2At`, `GateBelow`, `OuterKeep`, `OuterWords`. The release proves these at
-   `HostOf Version37.code`; to instantiate them means to build most of the release's proof, on a large machine.
+1. The hypotheses of `drvFold_beside`: that the release's arms, installs, `basis_names_ok`, `env_facts_ok`, `cap_flush` and
+   the callees of `decl_gate` meet their contracts, the place of the pinned constants (`PinsCIR`), and `DeclFacts2At`, `GateBelow`, `OuterKeep`, `OuterWords`. The release proves these at
+   `HostOf Version37.code`; to instantiate them means to build most of the release's proof, on a large machine (with 15 GB,
+   `ConLecheX86Text/PinData_7dff9c53.lean` alone, which everything about `Version37` imports, ran out of memory).
    `HostWith.meets` is the way across.
 2. `rg_cl_fold`: the counter at 2560 and the lowered count at 1200 (`rs.take hi`), with 2560 carved out of the unused
    part of the header (`gapOffs`).
