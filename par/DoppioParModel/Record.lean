@@ -4,7 +4,7 @@ import DoppioParModel.Range
 /-!
 # Writing a declaration down unchecked, in the working model
 
-`recordM` is the model of `decl_kind__before` in `checker/par/asm/decl_kind.s`: what a worker does with a record before its
+`recordM` is the model of `rg_decl_kind__before` in `checker/par/asm/rg_decl_kind.s`: what a worker does with a record before its
 range. A theorem, an ordinary definition and an ordinary opaque go straight to the install; every other record, a
 definition or an opaque with a name that the checker knows, and a record with a name that is already declared go through
 the release's check by kind. The last one is refused there. The install must not see it: its proof is about new names, and
@@ -31,7 +31,7 @@ namespace Doppio.Par
 variable {C : CoreI} {KOK : Env → Env → EnvV → C.CS → Prop}
 
 /-- **What a worker does with a record before its range.** `full` is the release's check by kind. The state's cursor goes
-on over the record's terms (`markM`), as `drv_fold` moves it, whatever `decl_kind` did. -/
+on over the record's terms (`markM`), as `rg_drv_fold` moves it, whatever `rg_decl_kind` did. -/
 def recordM (C : CoreI) (full : DeclH → AM C Unit) (x : DeclH) : AM C Unit := fun σ =>
   match x with
   | .thmDecl cv v =>

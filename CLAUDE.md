@@ -17,10 +17,14 @@ Reuse the existing Doppio code and proofs as far as possible.
 - Done, proved: step 4, the same for Doppio's Lean model run with a range: a yes means the worker's claim
   (`workerFold_claim`), and the claims together give con-leche's yes (`accOwnB_of_ranges`), in `par/DoppioParModel/`.
   This says nothing yet about the instructions.
+- Begun: step 5, the assembly (`par/DoppioParAsm/`). Proved: the loop over the declarations (`rg_drv_fold` down to
+  `rg_decl_kind`) runs the model's worker fold (`drvFold_whole`), beside the release's unchanged text, **under
+  hypotheses**: the contracts of the release's routines and a few facts of its composition.
 - Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
-- Next: the assembly (step 5: `cl_fold` with a range runs the model's `WorkerFold`), then the start code and the bytes
-  (step 6).
+- Next: the rest of step 5 (`PLAN-parallel.md`, step 5, "Missing"): discharge those hypotheses from the release's
+  composition at `Version37` (needs a large machine), then `rg_cl_fold` and its second try. Then the start code and the
+  bytes (step 6).
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
 
@@ -42,6 +46,9 @@ Keep this section, the progress note in `PLAN-parallel.md` and the table at the 
   print `verdict 0`; a child that checked a range prints no verdict.
 - Never say that the parallel checker is verified unless the theorem is there and Lean has checked it. No `sorry`, and no
   axioms beyond `propext`, `Quot.sound` and `Classical.choice`.
+- The worker's routines are copies with their own names (`rg_...`) behind the release's text. Do not replace a routine of the
+  release instead: Kraken wants every label once, and the release's theorems speak of its text as it is.
+- After a change in `checker/par/asm/`, renew `MANIFEST` there and its sha256 in `par/DoppioParAsm/Text.lean`.
 - Use only the instruction forms in `tools/asmread/allowed-instructions.tsv`, and keep assembly changes small: each one
   has to be proved.
 
@@ -54,6 +61,7 @@ checker/par/bin/doppio-par FILE [--jobs N]   # run it
 python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; faults, signals, failing calls
 (cd par && lake build)                       # recombination theorem and draft contract; prints the axioms, 2 minutes
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
+(cd par && lake build DoppioParAsm)          # the proof about the assembly so far; prints the axioms, much longer from nothing
 ```
 
 Test files: the Lean Kernel Arena archive that `.github/workflows/checker-ci.yml` downloads (238 files, about 3

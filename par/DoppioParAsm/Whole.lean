@@ -15,8 +15,9 @@ its flush. The run is one in a host where more code than the release's may be ex
 at the release's own host `h`. What was asked of the view, of the flush and of the cursor for a recorded declaration is
 proved here. What is left as a hypothesis is
 
-* where the four texts lie: the new `rg_decl_kind`, and `rg_decl_gate`, `rg_decl_step`, `rg_drv_fold` (here `rg_decl_gate` is a
-  hypothesis from `rg_decl_kind`; `Gates.lean` proves it);
+* where three of the texts lie: `rg_decl_kind`, `rg_decl_step`, `rg_drv_fold`;
+* `hgate`: that `rg_decl_gate` meets its contract when `rg_decl_kind` does. `declGate_beside` and `gateLift_restrict` in
+  `Beside.lean` are the parts of a proof; they are not put together yet;
 * the contracts that the release proves for the other routines;
 * three facts of the release's own composition (`DeclFacts2At`, `GateBelow`, and the outer areas' `OuterKeep` and
   `OuterWords`).

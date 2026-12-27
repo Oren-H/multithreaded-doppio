@@ -15,10 +15,12 @@ after it. The goal is a proof about the bytes of the binary (stage 4).
 | 3: recombination theorem | **proved**, checked by Lean: `recombine`, `recombine_ranges`, `recombine_loop`, `recombine_loopJ` in `par/DoppioPar/Recombine.lean`; axioms `propext`, `Classical.choice`, `Quot.sound` |
 | 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
 | 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
-| 5, 6: assembly, start code and bytes | not begun |
+| 5: assembly | **begun**: the loop over the declarations is proved, checked by Lean, same three axioms, **under hypotheses** about the release's routines (`drvFold_whole` in `par/DoppioParAsm/Whole.lean`); see step 5 |
+| 6: start code and bytes | not begun |
 
-The code differs from step 1 below in two ways: one header slot (offset 2560) instead of two; and the skip is a jump from
-`decl_kind.s` straight to the install routines, so `decl_arms.s` is unchanged.
+The code differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
+`rg_decl_kind.s` straight to the install routines, so `decl_arms.s` is unchanged; and no routine of the release is
+replaced: the changed ones are copies with their own names (`rg_...`) behind the release's text (step 5).
 
 The former launcher gave a wrong yes in a test: started with standard input or output closed, it read an empty input. It
 was fixed, but it was trusted code, and no planned proof would have caught such a mistake. This is why it is gone.
@@ -319,7 +321,7 @@ appends with `PureRun.append`.
 | File | What |
 |---|---|
 | `Range.lean` | `RangeFold`, the release's fold with flushes in which the records before `lo` go through another function, and `rangeFold_claim`: its end is the worker's claim. Over any parts of the model |
-| `Record.lean` | `recordM`, that function: the model of `decl_kind__before`. `recordM_link`: where con-leche accepts the record, the install alone leaves the state that the full check would have left |
+| `Record.lean` | `recordM`, that function: the model of `rg_decl_kind__before`. `recordM_link`: where con-leche accepts the record, the install alone leaves the state that the full check would have left |
 | `Worker.lean` | both at the model that the proof of the binary reads (`theCheckerM3RAtU5R`): `workerFold_claim`, `accOwnB_of_ranges` |
 
 ```lean
@@ -429,15 +431,42 @@ In `par/DoppioParModel/` (section 4.2), without a change to an existing file of 
 DoppioParModel`, about 11 minutes on 4 processors from nothing. The model has no skip state: `RangeFold` tells
 the records before the range by their place in the list, where the assembly counts down at offset 2560.
 
-### Step 5: assembly-level proof (stage 3)
-The goal is `WorkerFold`: when `cl_fold` with a range returns 0, the model has such a fold. New against the release: the
-counter at 2560 is `lo` minus the number of records done; `decl_kind__before` is `recordM` (the class of a name, `20(%r15,
-%rdx,4) & 31`, below 8 is `natOpNameH = false`); the truncated count is `rs.take hi`; and the facts about a step that the
-release's flush needs (`DeclFacts2At`: the step keeps the nodes below the old top, the new constants have the record's
-names), which are proved for `declStep` with the full check only, also for a recorded declaration.
+### Step 5: assembly-level proof (stage 3; begun)
+The goal is `WorkerFold`: when `rg_cl_fold` with a range returns 0, the model has such a fold.
 
-New text `ConLecheX86Text/Version38.lean`; re-prove `decl_kind`, `value_check`, `cl_fold` entry; carve the
-two header slots; statement files (`CallArgsR`, `ClaimRange`, `Check/FinalTwoStepRange.lean`).
+**The release's text stays, and the new routines stand behind it.** The first program replaced `cl_entry.s` and
+`decl_kind.s`. The release states its composition for hosts of its own text (`HostOf Version37.code`, in 971 Lean files), so
+a changed text would have meant to state and check all of it again. Now `rg_cl_fold`, `rg_drv_fold`, `rg_decl_step`,
+`rg_decl_gate` and `rg_decl_kind` are further routines. They need their own names: Kraken wants every label of a program
+once. A contract that holds where only the release's instructions may be executed holds where more may be executed
+(`meets_moreCode`), so the release's theorems can be used as they are.
+
+**Proved** (`par/DoppioParAsm/`, `cd par && lake build DoppioParAsm`):
+
+| File | What |
+|---|---|
+| `Text.lean` | the code in the proofs is the code in `checker/par/asm/*.s` |
+| `Kind.lean` | `rg_decl_kind` with the counter: `recordM` while it is not 0, the release's check by kind after that |
+| `Gate.lean`, `StepText.lean`, `FoldText.lean` | the other three routines, with the release's proofs under the new names |
+| `Counter.lean`, `CounterFold.lean` | the counter as a part of the state; `rg_drv_fold` with `lo` in it runs `RangeFold` from `lo` |
+| `View.lean`, `RecStep.lean`, `Facts.lean` | what the release's memory view, flush, cursor and `env_facts_ok` need of a recorded declaration, at the release's own view |
+| `MoreCode.lean`, `Lift.lean`, `Restrict.lean`, `Beside.lean` | the release's contracts and view carried to a program with more code |
+| `Whole.lean` | **`drvFold_whole`**: all of it together, at the release's view, model and flush |
+
+**Found on the way:** a recorded declaration whose name is declared already must not go to the install routine, whose
+contract asks for a new name. So `rg_decl_kind` tests that and leaves such a declaration to the full check, which rejects it.
+
+**Missing:**
+1. The hypotheses of `drvFold_whole`: that `rg_decl_gate` meets its contract at the release's view (its parts are proved in
+   `Beside.lean`, not yet put together), that the release's arms, installs, `basis_names_ok`, `env_facts_ok` and `cap_flush`
+   meet theirs, and `DeclFacts2At`, `GateBelow`, `OuterKeep`, `OuterWords`. The release proves these at
+   `HostOf Version37.code`; to instantiate them means to build most of the release's proof, on a large machine.
+   `HostWith.meets` is the way across.
+2. `rg_cl_fold`: the counter at 2560 and the lowered count at 1200 (`rs.take hi`), with 2560 carved out of the unused
+   part of the header (`gapOffs`).
+3. The second try of a child (`cap_again.s`, `walk_was.s`). It calls the release's `drv_fold`, so its end is a fold from
+   0 up to `hi`, which claims more than the child's range. The contract of `rg_cl_fold` has to say "from some `lo' ≤ lo`".
+4. The statement files: what a child is called with, and what its 0 means.
 
 ### Step 6: start code, headline, bytes (stage 4)
 6a. The contract and the statement: review the draft in `par/DoppioParOs/Contract.lean`; tests on a real Linux that compare it
@@ -490,7 +519,8 @@ be installed with elan (tried), and `leanexport` then makes exports of Init, Std
    in `ConLecheX86/M2/Facts.lean`). For the model it was there (`Char.ofNat`, decision 3), and is dealt with. Not every
    assembly consumer of the marks was read.
 2. **Placement lemmas depend on the file list's shape**; adding or removing an assembly file changes most
-   of them. Hence step 1 changes existing files only.
+   of them. For the release's text nothing changes now, as the new files come behind it (step 5); what the bytes layer
+   needs is not known yet.
 3. **Truncating the count slot**: the fold contract ties the order array's length to it
    (`Cap16/DrvFoldF.lean:77-88`).
 4. **Status 2 and 3 can differ from sequential**: a worker starts with empty memo tables, so exhaustion can
