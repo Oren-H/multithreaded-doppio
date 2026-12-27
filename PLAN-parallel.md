@@ -482,7 +482,9 @@ ranges from `HI` to 2^64-1, and their pids are in the table), the child, the wai
 ### Step 7: tests
 Done for the program as it is, by `checker/par/test.py`, except for the retry path. No file here fills the tables:
 clearing them (`cap_flush`) was tried with a scratch build that does so after every declaration (60 arena files, 2 and 3
-children, no difference); starting again (`cap_restart`) in a child has not been tested.
+children, no difference); starting again (`cap_restart`) in a
+child was tried with a scratch build in which every child gives up its first try (230 arena files below 3 MB, 3 children,
+no difference). `test.py` has no test for either.
 - Equivalence: for several N, same exit status as `checker/bin/doppio` on every arena file.
 - Fault injection: corrupt one theorem per chunk; the answer must be 1.
 - Coverage: a bad declaration at each cut point and at cut ± 1 must be rejected; the tests must

@@ -92,8 +92,11 @@ child is only seen by `wait4` with `__WALL`.
 
 **What is left when the parent ends early** (an early no, or a signal): nothing, as a rule; Linux kills the children. There
 is one gap: a child that has not yet come to its `prctl` when the parent ends is not killed. It then goes through its
-part and ends; its answer goes nowhere, so this costs time and memory, never a wrong answer. It did not happen in
-several hundred runs, also on an overloaded machine. The parts are forked from the last to the first partly for this
+part and ends; its answer goes nowhere, so this costs time and memory, never a wrong answer. On an
+overloaded machine it does happen: with 12 busy loops on 4 processors, a child was left in 10 to 11 of 60 runs whose
+children were stopped 5 ms after the start and whose parent was then killed, and in none of 60 when they had 150 ms. Then
+two signal tests of `test.py`, which wait 5 ms, can fail with "it did not end". In the test with an early no, 4 of 100
+runs left a child for a moment. The parts are forked from the last to the first partly for this
 reason: the child that can give the earliest no starts last. To close the gap takes two more system calls (`getpid` and
 `getppid`).
 
