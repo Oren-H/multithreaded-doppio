@@ -5,8 +5,10 @@ import DoppioParModel.Range
 # Writing a declaration down unchecked, in the working model
 
 `recordM` is the model of `decl_kind__before` in `checker/par/asm/decl_kind.s`: what a worker does with a record before its
-range. A theorem, an ordinary definition and an ordinary opaque go straight to the install; every other record, and a
-definition or an opaque with a name that the checker knows, goes through the release's check by kind.
+range. A theorem, an ordinary definition and an ordinary opaque go straight to the install; every other record, a
+definition or an opaque with a name that the checker knows, and a record with a name that is already declared go through
+the release's check by kind. The last one is refused there. The install must not see it: its proof is about new names, and
+for a name that it has already written down it would leave memory that stands for no environment.
 
 `recordM_link` says why this is right: IF con-leche accepts the record, with an environment that has the property
 `StoredResT`, THEN the install leaves the state at the boundary that the full check would have left. What the full check
@@ -32,11 +34,14 @@ variable {C : CoreI} {KOK : Env → Env → EnvV → C.CS → Prop}
 on over the record's terms (`markM`), as `drv_fold` moves it, whatever `decl_kind` did. -/
 def recordM (C : CoreI) (full : DeclH → AM C Unit) (x : DeclH) : AM C Unit := fun σ =>
   match x with
-  | .thmDecl cv v => installH C (.thmInfo cv) (markM C cv v σ)
+  | .thmDecl cv v =>
+    if σ.env.declared (C.store σ.core) cv.name then full x σ else installH C (.thmInfo cv) (markM C cv v σ)
   | .defnDecl cv v hint =>
-    if natOpNameH σ.wk cv.name then full x σ else installH C (.defnInfo cv v hint) (markM C cv v σ)
+    if σ.env.declared (C.store σ.core) cv.name then full x σ
+    else if natOpNameH σ.wk cv.name then full x σ else installH C (.defnInfo cv v hint) (markM C cv v σ)
   | .opaqueDecl cv v =>
-    if reduceOpNamesH σ.wk cv.name then full x σ else installH C (.axiomInfo cv) (markM C cv v σ)
+    if σ.env.declared (C.store σ.core) cv.name then full x σ
+    else if reduceOpNamesH σ.wk cv.name then full x σ else installH C (.axiomInfo cv) (markM C cv v σ)
   | .axiomDecl _ | .quotDecl _ _ | .indDecl _ _ => full x σ
 
 /-- What the state behind a record is, as the arms' links say it (`ArmOK`), with con-leche's environment `E'` given. -/
@@ -72,12 +77,18 @@ theorem recordM_link (hC : CoreSpec C KOK) {full : DeclH → AM C Unit} {σ σ' 
     ArmEnd C KOK σ σ' E' ∨ full x σ = .ok ((), σ') := by
   cases x with
   | thmDecl cv v =>
-    obtain ⟨vv, e, hcv, he, rfl⟩ := decD_thm hd
-    have hci : (C.store σ.core).decCI (.thmInfo cv) = some (.thmInfo vv) := by simp [Store.decCI, hcv]
-    exact .inl (install_link hC (σ := markM C cv v σ) (markM_link C hB cv v).1 hci rfl rfl hpure hJ h hbn hf)
+    unfold recordM at h
+    dsimp only at h
+    split at h
+    · exact .inr h
+    · obtain ⟨vv, e, hcv, he, rfl⟩ := decD_thm hd
+      have hci : (C.store σ.core).decCI (.thmInfo cv) = some (.thmInfo vv) := by simp [Store.decCI, hcv]
+      exact .inl (install_link hC (σ := markM C cv v σ) (markM_link C hB cv v).1 hci rfl rfl hpure hJ h hbn hf)
   | defnDecl cv v hint =>
     unfold recordM at h
     dsimp only at h
+    split at h
+    · exact .inr h
     split at h
     · exact .inr h
     · obtain ⟨vv, e, hcv, he, rfl⟩ := decD_defn hd
@@ -87,6 +98,8 @@ theorem recordM_link (hC : CoreSpec C KOK) {full : DeclH → AM C Unit} {σ σ' 
   | opaqueDecl cv v =>
     unfold recordM at h
     dsimp only at h
+    split at h
+    · exact .inr h
     split at h
     · exact .inr h
     · obtain ⟨vv, e, hcv, he, rfl⟩ := decD_opaque hd

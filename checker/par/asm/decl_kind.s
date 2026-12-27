@@ -26,13 +26,17 @@ decl_kind__check:
     jmp cl_exhausted
 decl_kind__before:
     subq $1, 2560(%r14)
+    movl %eax, %edx
+    subl $2, %edx
+    cmpl $2, %edx
+    ja decl_kind__check
+    movl 8(%rcx), %edx
+    cmpl $0, 16(%r15,%rdx,4)
+    jne decl_kind__check
     cmpl $3, %eax
     je decl_kind__thm
     cmpl $2, %eax
     je decl_kind__defn
-    cmpl $4, %eax
-    jne decl_kind__check
-    movl 8(%rcx), %edx
     cmpl 8420(%r14), %edx
     je decl_kind__check
     cmpl 8424(%r14), %edx
@@ -40,7 +44,6 @@ decl_kind__before:
     movq %rcx, %rdi
     jmp env_install_opaque
 decl_kind__defn:
-    movl 8(%rcx), %edx
     movzbl 20(%r15,%rdx,4), %edx
     andl $31, %edx
     cmpl $8, %edx
