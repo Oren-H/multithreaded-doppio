@@ -56,6 +56,11 @@ theorem meets_moreCode (h : XHost) (E : Std.Rco Int64 → Prop) {α : Type} {c :
     (H : @Contract.Meets α h c d entry) : @Contract.Meets α (moreCode h E) c d entry :=
   fun x R ra t hc ha hacc hs => eventually_moreCode h E (H x R ra t hc ha hacc hs)
 
+/-- A text that may be executed in `h` may be executed in the wider host. -/
+theorem xinfix_moreCode (h : XHost) (E : Std.Rco Int64 → Prop) {p : Program} {k : Nat} (H : @XInfixAt h p k) :
+    @XInfixAt (moreCode h E) p k :=
+  ⟨H.1, fun j i hj => .inl (H.2 j i hj)⟩
+
 /-! ## The contracts are the same ones
 
 A contract may speak of the bytes that may be read and written. More code does not change these, so at one interface the
