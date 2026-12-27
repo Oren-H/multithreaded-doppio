@@ -4,8 +4,8 @@ import DoppioParModel.Range
 /-!
 # The counter of a range, in the interface of the declaration level
 
-`checker/par/asm/decl_kind.s` counts down the word at 2560 of the state block: while it is not 0, a record is written down
-and not checked. The release proves `decl_step` and `drv_fold` over an abstract interface (`Iface`), for every model and
+`checker/par/asm/rg_decl_kind.s` counts down the word at 2560 of the state block: while it is not 0, a record is written down
+and not checked. The release proves `rg_decl_step` and `rg_drv_fold` over an abstract interface (`Iface`), for every model and
 every view. Neither text changes in `doppio-par`, so their theorems are used here at a new interface, `cntI I rec`:
 
 * its state is the state of `I` and the counter;
@@ -29,7 +29,7 @@ namespace Doppio.Par
 
 /-! ## The model with a counter -/
 
-/-- What `decl_kind` leaves in the counter. -/
+/-- What `rg_decl_kind` leaves in the counter. -/
 def cntDec (c : BitVec 64) : BitVec 64 := if c = 0#64 then 0#64 else c - 1#64
 
 /-- A step on the state, with a new value of the counter. -/

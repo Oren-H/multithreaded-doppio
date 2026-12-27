@@ -4,9 +4,9 @@ import DoppioParModel.Record
 import DoppioParAsm.Counter
 
 /-!
-# `decl_kind` of a worker
+# `rg_decl_kind` of a worker
 
-The text is `checker/par/asm/decl_kind.s`. While the counter at 2560 is not 0 it counts down, and it sends a theorem, an
+The text is `checker/par/asm/rg_decl_kind.s`. While the counter at 2560 is not 0 it counts down, and it sends a theorem, an
 ordinary definition or an ordinary opaque with a name that is not declared yet straight to the install; every other record
 goes the way of the release, to its check by kind. `declKind_cnt`: this is the function `recordM` of the model.
 
@@ -35,17 +35,17 @@ noncomputable section
 /-! ## The text -/
 
 def kb0 : Program := ⸨prog|
-decl_kind:
+rg_decl_kind:
   movl %edi, %eax
   shlq $5, %rax
   addq 1080(%r14), %rax
   movq %rax, %rcx
   movzbl (%rax), %eax
   cmpq $0, 2560(%r14)
-  jne decl_kind__before⸩
+  jne rg_decl_kind__before⸩
 
 def kb1 : Program := ⸨prog|
-decl_kind__check:
+rg_decl_kind__check:
   cmpl $3, %eax
   je check_thm_val
   cmpl $2, %eax
@@ -61,41 +61,41 @@ decl_kind__check:
   jmp cl_exhausted⸩
 
 def kb2 : Program := ⸨prog|
-decl_kind__before:
+rg_decl_kind__before:
   subq $1, 2560(%r14)
   movl %eax, %edx
   subl $2, %edx
   cmpl $2, %edx
-  ja decl_kind__check
+  ja rg_decl_kind__check
   movl 8(%rcx), %edx
   cmpl $0, 16(%r15,%rdx,4)
-  jne decl_kind__check
+  jne rg_decl_kind__check
   cmpl $3, %eax
-  je decl_kind__thm
+  je rg_decl_kind__thm
   cmpl $2, %eax
-  je decl_kind__defn
+  je rg_decl_kind__defn
   cmpl 8420(%r14), %edx
-  je decl_kind__check
+  je rg_decl_kind__check
   cmpl 8424(%r14), %edx
-  je decl_kind__check
+  je rg_decl_kind__check
   movq %rcx, %rdi
   jmp env_install_opaque⸩
 
 def kb3 : Program := ⸨prog|
-decl_kind__defn:
+rg_decl_kind__defn:
   movzbl 20(%r15,%rdx,4), %edx
   andl $31, %edx
   cmpl $8, %edx
-  jae decl_kind__check
+  jae rg_decl_kind__check
   movq %rcx, %rdi
   jmp env_install_defn⸩
 
 def kb4 : Program := ⸨prog|
-decl_kind__thm:
+rg_decl_kind__thm:
   movq %rcx, %rdi
   jmp env_install_thm⸩
 
-/-- The directives of `checker/par/asm/decl_kind.s`. -/
+/-- The directives of `checker/par/asm/rg_decl_kind.s`. -/
 def kindCode : Program := kb0 ++ kb1 ++ kb2 ++ kb3 ++ kb4
 
 /-! ## What is asked of the view -/
@@ -177,7 +177,7 @@ theorem sel_rec {c : BitVec 64} {r : DeclH} {σ : DS A.C} (hc : c ≠ 0#64) :
   exact congrFun (ite_eq_right hc) σ
 
 def kcuts (x : KArgs (cntI A.toIface (recA A) hb)) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts KCut where
-  lab | .entry => "decl_kind" | .before => "decl_kind__before" | .check => "decl_kind__check"
+  lab | .entry => "rg_decl_kind" | .before => "rg_decl_kind__before" | .check => "rg_decl_kind__check"
   pre
     | .entry => fun s => s = t ∧ s.df = false
     | .before => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
@@ -446,7 +446,7 @@ theorem kind_before : (kcuts x R ra t).Region ((kindXC (cntI A.toIface (recA A) 
         memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗ NatOpTblCells ∗ (CntCell x.S (x.σ.2 - 1#64) ∗ R)) →
       X86WP.ExitS (fun a s' => X86WP.Runs a s'
         ((kcuts x R ra t).Tgt ((kindXC (cntI A.toIface (recA A) hb) none).Outcome 0 x R ra t) 2))
-        (Kraken.Labels.label! "decl_kind__check") s' M := by
+        (Kraken.Labels.label! "rg_decl_kind__check") s' M := by
     intro M s' e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 hk' hsem hM
     obtain ⟨a1, a2, a3, a4, a5, a6⟩ := hsaved
     refine X86WP.Loop.exit_cut (C := kcuts x R ra t) .check rfl (fun m hm => ⟨?_, ?_, Nat.lt_succ_self 1⟩)
@@ -657,13 +657,13 @@ theorem kind_before : (kcuts x R ra t).Region ((kindXC (cntI A.toIface (recA A) 
 
 end Region
 
-/-- **`decl_kind` of a worker meets its contract with the counter**, on every host that holds its code: the arms of the
+/-- **`rg_decl_kind` of a worker meets its contract with the counter**, on every host that holds its code: the arms of the
 release, the three installs, and what is asked of the view. -/
 theorem declKind_cnt {k : Nat} (hk : XInfixAt kindCode k) (ha : Kind.ArmsX A.toIface 0) (hfv : AtDeclR A) (hV : RecView A)
     (hI2 : (installCR A 2).Meets 0 (Kraken.Labels.label! "env_install_defn"))
     (hI3 : (installCR A 3).Meets 0 (Kraken.Labels.label! "env_install_thm"))
     (hI4 : (installCR A 4).Meets 0 (Kraken.Labels.label! "env_install_opaque")) :
-    (kindXC (cntI A.toIface (recA A) hb) none).Meets 0 (Kraken.Labels.label! "decl_kind") := by
+    (kindXC (cntI A.toIface (recA A) hb) none).Meets 0 (Kraken.Labels.label! "rg_decl_kind") := by
   intro x R ra t hcall hargs hacc _
   have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall

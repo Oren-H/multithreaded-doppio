@@ -3,10 +3,10 @@ import DoppioParAsm.Gate
 import DoppioParAsm.Kind
 
 /-!
-# From `decl_kind` to `drv_fold`
+# From `rg_decl_kind` to `rg_drv_fold`
 
-The pieces put together: on a host that holds the texts of `decl_kind`, `decl_gate`, `decl_step` and `drv_fold`, and whose
-other routines meet the contracts that the release proves, **`drv_fold` with `lo` in the counter runs the fold of a
+The pieces put together: on a host that holds the texts of `rg_decl_kind`, `rg_decl_gate`, `rg_decl_step` and `rg_drv_fold`, and whose
+other routines meet the contracts that the release proves, **`rg_drv_fold` with `lo` in the counter runs the fold of a
 worker whose range starts at `lo`** (`RangeFold … (recordM …)`).
 
 What is still a hypothesis here, beside the release's contracts:
@@ -39,8 +39,8 @@ variable [XHost]
 
 theorem drvFold_worker {A : ArmsIR} {T : Tables2} (hb : BasisStable A.toIface (recA A)) (L : FlushI A.toIface)
     -- the texts
-    {k1 k2 k3 k4 : Nat} (hk1 : XInfixAt kindCode k1) (hk2 : XInfixAt DeclGate.code k2) (hk3 : XInfixAt Step.code k3)
-    (hk4 : XInfixAt ConLecheX86.F2.Cap16.DrvFoldR.codeR k4)
+    {k1 k2 k3 k4 : Nat} (hk1 : XInfixAt kindCode k1) (hk2 : XInfixAt GateR.code k2) (hk3 : XInfixAt StepR.code k3)
+    (hk4 : XInfixAt FoldR.codeR k4)
     -- the arms and the installs
     (ha : Kind.ArmsX A.toIface 0) (hfv : AtDeclR A) (hV : RecView A)
     (hI2 : (installCR A 2).Meets 0 (Kraken.Labels.label! "env_install_defn"))
@@ -61,7 +61,7 @@ theorem drvFold_worker {A : ArmsIR} {T : Tables2} (hb : BasisStable A.toIface (r
     (hR : RecFacts A.toIface (recA A) L) (K : MemoSplit L) {Cu : A.toIface.P.St → A.toIface.G → Prop}
     (hCu : CurLaws A.toIface L Cu) (hRC : RecCur A.toIface (recA A) L Cu) (N : StartStep L) (E : RiseStep L)
     (hfl : (flushCR A.toIface L).Meets 0 (Kraken.Labels.label! "cap_flush")) :
-    (withTbl (rangeFoldC A.toIface (recA A) L)).Meets 0 (Kraken.Labels.label! "drv_fold") :=
+    (withTbl (rangeFoldC A.toIface (recA A) L)).Meets 0 (Kraken.Labels.label! "rg_drv_fold") :=
   drvFold_range A.toIface (recA A) hb L hR K hCu hRC N E hk4
     (declStep_cnt A.toIface (recA A) hb hk3
       (declGate_cnt hk2 hP hfv hGE hTop hByte hM hN16 hN100 hS hC

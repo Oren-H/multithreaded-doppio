@@ -5,7 +5,7 @@
 #
 # It reads the command line (doppio-par FILE [--work-gib N] [--jobs N]), opens FILE and reads it to its end into fresh
 # memory, maps a fresh work region, calls cl_parse and gives the input's memory back, all as checker/start/_start.s.
-# Then it forks one child for each of several ranges of the declarations. A child calls cl_fold for its range and
+# Then it forks one child for each of several ranges of the declarations. A child calls rg_cl_fold for its range and
 # leaves with the answer as its exit status. The parent waits for the children in the order of the ranges, prints
 # "verdict <n>" and exits with <n>: 0 ACCEPT, 1 REJECT, 2 DECLINE, 3 NO_CLAIM. A failure of its own prints a line and
 # the usage on the standard error and exits with 125. With one job, or few expressions, there is no child: the program
@@ -334,7 +334,7 @@ _start__child:
     movq %r8, %rcx
     movq %r12, %r8
     movq %r13, %r9
-    callq cl_fold
+    callq rg_cl_fold
     cmpq $3, %rax
     ja _start__bad_code
     movq %rax, %rdi

@@ -2,12 +2,13 @@ import ConLecheX86.F2.Prove.F9.Sg.DeclGate
 import DoppioParAsm.Counter
 
 /-!
-# `decl_gate` with the counter
+# `rg_decl_gate` with the counter
 
-The text of `decl_gate` did not change, but its callee `decl_kind` did, and the release proves `decl_gate` for the check by
-kind of the release's model only. Here is that proof (`ConLecheX86/F2/Prove/F9/Sg/DeclGate.lean`) once more, for the
-interface with the counter: the cell of the counter lies in the frame of every call but the one of `decl_kind`, which
-counts it down. Nothing is asked of the recording function `rec`.
+`rg_decl_gate` is the release's `decl_gate` with the names of the worker's copy. Its callee `rg_decl_kind` is new, and the
+release proves `decl_gate` for the check by kind of its own model only. Here is that proof
+(`ConLecheX86/F2/Prove/F9/Sg/DeclGate.lean`) once more, for the interface with the counter: the cell of the counter lies in
+the frame of every call but the one of `rg_decl_kind`, which counts it down. Nothing is asked of the recording function
+`rec`.
 -/
 
 open Kraken.X64
@@ -30,6 +31,48 @@ open ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.F2.Prove.F9.PinsC ConLec
 
 namespace Doppio.Par
 
+namespace GateR
+
+/-! ## The code: the release's `decl_gate` with the names of the worker's copy -/
+
+def b0 : Program := ⸨prog|
+rg_decl_gate:
+  pushq %rbx
+  movq %rdi, %rbx
+  movl %edi, %edi
+  callq decl_stores_string
+  testl %eax, %eax
+  jne rg_decl_gate__str
+  movq %rbx, %rdi
+  popq %rbx
+  jmp rg_decl_kind⸩
+
+def b1 : Program := ⸨prog|
+rg_decl_gate__str:
+  callq str_cert_pin
+  movq %rbx, %rdi
+  callq rg_decl_kind
+  callq str_table_ok
+  testl %eax, %eax
+  je cl_decline
+  testb $4, 704(%r14)
+  je cl_decline
+  movl 8256(%r14), %edi
+  callq env_find
+  testq %rax, %rax
+  je cl_decline
+  movl 8592(%r14), %edi
+  callq env_find
+  testq %rax, %rax
+  je cl_decline
+  popq %rbx
+  retq⸩
+
+/-- The function's directives. -/
+def code : Program := b0 ++ b1
+
+end GateR
+
 noncomputable section
 
 variable [XHost] {A : ArmsIR} {rec : DeclH → AM A.C Unit} {hb : BasisStable A.toIface rec}
@@ -39,7 +82,7 @@ theorem acells_cnt (S B : BitVec 64) (d : DeclImg) (s : DS A.C × BitVec 64) (g 
     Cells (cntI A.toIface rec hb) S B d s g = ACellsR A S B d s.1 g ∗ CntCell S s.2 :=
   cells_cnt A.toIface rec hb S B d s g
 
-/-- The memory at the entry of `decl_kind`. -/
+/-- The memory at the entry of `rg_decl_kind`. -/
 theorem kindCnt_pre (x : KArgs (cntI A.toIface rec hb)) (t : MachineData) :
     (kindXC (cntI A.toIface rec hb) none).pre x t =
       (((ACellsR A x.S x.B x.d x.σ.1 x.g ∗ CntCell x.S x.σ.2) ∗
@@ -47,7 +90,7 @@ theorem kindCnt_pre (x : KArgs (cntI A.toIface rec hb)) (t : MachineData) :
   show ((Cells (cntI A.toIface rec hb) x.S x.B x.d x.σ x.g ∗ _) ∗ _) = _
   rw [acells_cnt x.S x.B x.d x.σ x.g]; rfl
 
-/-- What a call of `decl_kind` gives back, with the frame `R`. -/
+/-- What a call of `rg_decl_kind` gives back, with the frame `R`. -/
 theorem kindCnt_post (x : KArgs (cntI A.toIface rec hb)) (t v : MachineData) (R : SepProp) :
     (kindXC (cntI A.toIface rec hb) none).post x t v ∗ R =
       ((∃∗ p : (DS A.C × BitVec 64) × A.G,
@@ -59,7 +102,7 @@ theorem kindCnt_post (x : KArgs (cntI A.toIface rec hb)) (t v : MachineData) (R 
   refine congrArg sepExists (funext fun p => ?_)
   rw [← acells_cnt (hb := hb) x.S x.B x.d p.1 p.2]; rfl
 
-/-- **A return** of `decl_gate` with the states `p`. -/
+/-- **A return** of `rg_decl_gate` with the states `p`. -/
 theorem gateCnt_ret {x : KArgs (cntI A.toIface rec hb)} {R : SepProp} {ra : Int64} {t st : MachineData}
     {p : ((DS A.C × BitVec 64) × A.G) × ((DS A.C × BitVec 64) × A.G)}
     (hp : Gated (cntI A.toIface rec hb) x.S x.B x.r x.σ x.g p)
@@ -86,7 +129,7 @@ theorem gateCnt_ret {x : KArgs (cntI A.toIface rec hb)} {R : SepProp} {ra : Int6
   rw [acells_cnt x.S x.B x.d p.2.1 p.2.2]
   exact Entails.of_eq (by ac_rfl)
 
-/-- The outcomes of `decl_kind`, entered by the tail jump, are outcomes of `decl_gate`. -/
+/-- The outcomes of `rg_decl_kind`, entered by the tail jump, are outcomes of `rg_decl_gate`. -/
 theorem gateCnt_tail {x : KArgs (cntI A.toIface rec hb)} {g1 : A.G} {R : SepProp} {ra : Int64} {t s : MachineData}
     {st : MachineState}
     (h : (kindXC (cntI A.toIface rec hb) none).Outcome 0 (⟨x.S, x.B, x.d, x.σ, g1, x.k, x.r, x.lo⟩ :
@@ -128,7 +171,7 @@ theorem gateCnt_tail {x : KArgs (cntI A.toIface rec hb)} {g1 : A.G} {R : SepProp
 inductive GCut | entry
 
 def gcuts (x : KArgs (cntI A.toIface rec hb)) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts GCut where
-  lab | .entry => "decl_gate"
+  lab | .entry => "rg_decl_gate"
   pre | .entry => fun s => s = t ∧ s.df = false
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
@@ -138,12 +181,12 @@ def gcuts (x : KArgs (cntI A.toIface rec hb)) (R : SepProp) (ra : Int64) (t : Ma
 
 section Region
 
-variable {T : Tables2} {k : Nat} (hk : XInfixAt DeclGate.code k) (hP : PinsCIR A T) (hfv : AtDeclR A)
+variable {T : Tables2} {k : Nat} (hk : XInfixAt GateR.code k) (hP : PinsCIR A T) (hfv : AtDeclR A)
   (hGE : DivModPin.GrowsExt A) (hTop : TopKeep A) (hByte : LitByteLaw A) (hM : GateModel A)
   (hN16 : gN gH 16 = some stringName) (hN100 : gN gH 100 = some stringOfByteArrayName)
   (hS : (storesA A).Meets 0 (Kraken.Labels.label! "decl_stores_string"))
   (hC : (strCertPinA A).Meets 0 (Kraken.Labels.label! "str_cert_pin"))
-  (hK : (kindXC (cntI A.toIface rec hb) none).Meets 0 (Kraken.Labels.label! "decl_kind"))
+  (hK : (kindXC (cntI A.toIface rec hb) none).Meets 0 (Kraken.Labels.label! "rg_decl_kind"))
   (hT : (envTestA A strTableOk).Meets 0 (Kraken.Labels.label! "str_table_ok"))
   (hF : (findA A).Meets 0 (Kraken.Labels.label! "env_find"))
   (x : KArgs (cntI A.toIface rec hb)) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -382,18 +425,18 @@ theorem gateCnt_entry : (gcuts x R ra t).Region ((gateXC (cntI A.toIface rec hb)
 
 end Region
 
-/-- **`decl_gate` meets its contract with the counter**, on every host that holds its code, given the contracts of its
-callees: the one of `decl_kind` with the counter, the others as in the release. -/
+/-- **`rg_decl_gate` meets its contract with the counter**, on every host that holds its code, given the contracts of its
+callees: the one of `rg_decl_kind` with the counter, the others as in the release. -/
 theorem declGate_cnt {A : ArmsIR} {rec : DeclH → AM A.C Unit} {hb : BasisStable A.toIface rec} {T : Tables2} {k : Nat}
-    (hk : XInfixAt DeclGate.code k)
+    (hk : XInfixAt GateR.code k)
     (hP : PinsCIR A T) (hfv : AtDeclR A) (hGE : DivModPin.GrowsExt A) (hTop : TopKeep A) (hByte : LitByteLaw A)
     (hM : GateModel A) (hN16 : gN gH 16 = some stringName) (hN100 : gN gH 100 = some stringOfByteArrayName)
     (hS : (storesA A).Meets 0 (Kraken.Labels.label! "decl_stores_string"))
     (hC : (strCertPinA A).Meets 0 (Kraken.Labels.label! "str_cert_pin"))
-    (hK : (kindXC (cntI A.toIface rec hb) none).Meets 0 (Kraken.Labels.label! "decl_kind"))
+    (hK : (kindXC (cntI A.toIface rec hb) none).Meets 0 (Kraken.Labels.label! "rg_decl_kind"))
     (hT : (envTestA A strTableOk).Meets 0 (Kraken.Labels.label! "str_table_ok"))
     (hF : (findA A).Meets 0 (Kraken.Labels.label! "env_find")) :
-    (gateXC (cntI A.toIface rec hb)).Meets 0 (Kraken.Labels.label! "decl_gate") := by
+    (gateXC (cntI A.toIface rec hb)).Meets 0 (Kraken.Labels.label! "rg_decl_gate") := by
   intro x R ra t hcall hargs hacc _
   have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall

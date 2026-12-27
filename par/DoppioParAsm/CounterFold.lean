@@ -1,13 +1,15 @@
 import DoppioParAsm.Counter
+import DoppioParAsm.FoldText
+import DoppioParAsm.StepText
 
 /-!
-# `decl_step` and `drv_fold` with the counter
+# `rg_decl_step` and `rg_drv_fold` with the counter
 
 The contracts of the functions that do not know the counter, carried to the interface `cntI I rec`: the cell rides in the
-frame. Then the release's theorems about the texts of `decl_step` and `drv_fold`, which hold for every interface, give
-`drvFold_range`: `drv_fold` with a counter that starts at `lo` runs `RangeFold` from `lo`.
+frame. Then the theorems about the texts of `rg_decl_step` and `rg_drv_fold`, which hold for every interface, give
+`drvFold_range`: `rg_drv_fold` with a counter that starts at `lo` runs `RangeFold` from `lo`.
 
-What the release's flush and the cursor of `drv_fold` need to know of a step is proved in the release for a checked record.
+What the release's flush and the cursor of `rg_drv_fold` need to know of a step is proved in the release for a checked record.
 For a recorded one it is asked for here (`RecFacts`, `RecCur`).
 -/
 
@@ -39,7 +41,7 @@ theorem meets_cases [XHost] {α : Type} {c : Contract α} {d : Nat} {e : Int64} 
 
 variable [XHost] (I : Iface) (rec : I.P.Rec → WM I.P.St Unit) (hb : BasisStable I rec)
 
-/-! ## The callees of `decl_step` -/
+/-! ## The callees of `rg_decl_step` -/
 
 /-- `basis_names_ok` does not know the counter. -/
 theorem basisC_cnt {d : Nat} {e : Int64} (h : (basisC I).Meets d e) : (basisC (cntI I rec hb)).Meets d e :=
@@ -77,14 +79,14 @@ theorem factsC_cnt {d : Nat} {e : Int64} (h : (factsC I).Meets d e) (hr : (facts
     rw [ite_eq_right hc] at hk1
     exact ⟨h14, h15, hdi, hk1, hg, hlo, hn, hi⟩
 
-/-- **`decl_step` with the counter.** -/
-theorem declStep_cnt {k : Nat} (hk : XInfixAt Step.code k)
-    (hgate : (gateXC (cntI I rec hb)).Meets 0 (Kraken.Labels.label! "decl_gate"))
+/-- **`rg_decl_step` with the counter.** -/
+theorem declStep_cnt {k : Nat} (hk : XInfixAt StepR.code k)
+    (hgate : (gateXC (cntI I rec hb)).Meets 0 (Kraken.Labels.label! "rg_decl_gate"))
     (hbasis : (basisC I).Meets 0 (Kraken.Labels.label! "basis_names_ok"))
     (hfacts : (factsC I).Meets 0 (Kraken.Labels.label! "env_facts_ok"))
     (hfactsR : (factsC (recI I rec hb)).Meets 0 (Kraken.Labels.label! "env_facts_ok")) :
-    (stepXC (cntI I rec hb)).Meets 0 (Kraken.Labels.label! "decl_step") :=
-  Tbl30.declStepX_meets_code (cntI I rec hb) hk hgate (basisC_cnt I rec hb hbasis) (factsC_cnt I rec hb hfacts hfactsR)
+    (stepXC (cntI I rec hb)).Meets 0 (Kraken.Labels.label! "rg_decl_step") :=
+  StepR.declStepX_meets_code (cntI I rec hb) hk hgate (basisC_cnt I rec hb hbasis) (factsC_cnt I rec hb hfacts hfactsR)
 
 /-! ## The flush -/
 
@@ -99,7 +101,7 @@ structure RecFacts : Prop where
   tiled : ∀ s g s' g' r, L.Tiled s g → I.Inv s g → L.LiveF s g r → declStep (withKind I.P rec) r s = .ok ((), s') →
     I.Grows s g s' g' → L.TiledB s' g'
 
-/-- **What `drv_fold`'s cursor has to know of a recorded declaration**, as `CurLaws` says it of a checked one. -/
+/-- **What `rg_drv_fold`'s cursor has to know of a recorded declaration**, as `CurLaws` says it of a checked one. -/
 def RecCur (Cu : I.P.St → I.G → Prop) : Prop :=
   ∀ (d : DeclImg) (k : Nat) (r : I.P.Rec) (σ : I.P.St) (g : I.G) (σ' : I.P.St) (g' : I.G), DeclShape d → k < d.n →
     I.DeclAt d k r → L.LiveF σ g r → I.Inv σ g → I.Inv σ' g' → Cu σ g → declStep (withKind I.P rec) r σ = .ok ((), σ') →
@@ -222,7 +224,7 @@ def rise_cnt (E : RiseStep L) : RiseStep (cntL I rec hb L hF) where
 
 /-! ## The fold -/
 
-/-- **The contract of `drv_fold` in a worker**: the release's (`foldFC`), with the cell of the counter, which holds `lo` at
+/-- **The contract of `rg_drv_fold` in a worker**: the release's (`foldFC`), with the cell of the counter, which holds `lo` at
 the start; the fold behind it is `RangeFold` from `lo`. -/
 def rangeFoldC : Contract (DArgs I × BitVec 64) where
   pre y t := ((Cells I y.1.S y.1.B y.1.d y.1.σ0 y.1.g0 ∗ OrderCells y.1.S y.1.ob y.1.os) ∗ StackCells y.1.lo t) ∗
@@ -234,13 +236,13 @@ def rangeFoldC : Contract (DArgs I × BitVec 64) where
   ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s
   acc y t := (Cap16Fold.foldFC I L).acc y.1 t
 
-/-- **`drv_fold` with the counter runs the fold of a worker**, from the contracts of its two callees. -/
+/-- **`rg_drv_fold` with the counter runs the fold of a worker**, from the contracts of its two callees. -/
 theorem drvFold_range (hF : RecFacts I rec L) (K : MemoSplit L) {Cu : I.P.St → I.G → Prop} (C : CurLaws I L Cu) (hC : RecCur I rec L Cu)
-    (N : StartStep L) (E : RiseStep L) {k : Nat} (hk : XInfixAt ConLecheX86.F2.Cap16.DrvFoldR.codeR k)
-    (hs : (stepXC (cntI I rec hb)).Meets 0 (Kraken.Labels.label! "decl_step"))
+    (N : StartStep L) (E : RiseStep L) {k : Nat} (hk : XInfixAt FoldR.codeR k)
+    (hs : (stepXC (cntI I rec hb)).Meets 0 (Kraken.Labels.label! "rg_decl_step"))
     (hf : (flushCR I L).Meets 0 (Kraken.Labels.label! "cap_flush")) :
-    (withTbl (rangeFoldC I rec L)).Meets 0 (Kraken.Labels.label! "drv_fold") := by
-  have h := ConLecheX86.F2.Prove.F9.Tbl30C16R.drvFoldXFR_meets_code (cntI I rec hb) (cntL I rec hb L hF)
+    (withTbl (rangeFoldC I rec L)).Meets 0 (Kraken.Labels.label! "rg_drv_fold") := by
+  have h := FoldR.drvFoldXFR_meets_code (cntI I rec hb) (cntL I rec hb L hF)
     (memo_cnt I rec hb L hF K) (curLaws_cnt I rec hb L hF C hC) (start_cnt I rec hb L hF N) (rise_cnt I rec hb L hF E) hk hs
     (flushCR_cnt I rec hb L hF hf)
   refine meets_map (c1 := foldXFC (cntI I rec hb) (cntL I rec hb L hF))

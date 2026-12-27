@@ -4,7 +4,7 @@ import DoppioParAsm.Restrict
 /-!
 # The step of a worker beside the release's text
 
-The new `decl_kind` runs in a host where the release's own text and the new routines may be executed; every other routine
+The new `rg_decl_kind` runs in a host where the release's own text and the new routines may be executed; every other routine
 it reaches is the release's. `declKind_beside`, `declGate_beside`, `declStep_beside`: the contracts with the counter at the
 wider host, from the release's contracts at the release's host `h`.
 -/
@@ -80,7 +80,7 @@ theorem factsRec_lift {rec : DeclH → AM A.C Unit} {hb : BasisStable (@ArmsIR.t
 
 /-! ## The chain -/
 
-/-- **`decl_kind` beside the release's text.** -/
+/-- **`rg_decl_kind` beside the release's text.** -/
 theorem declKind_beside {hb : BasisStable (@ArmsIR.toIface (moreCode h E) (lift h E A f)) (@recA h A)} {k : Nat}
     (hk : @XInfixAt (moreCode h E) kindCode k) (ha : @Kind.ArmsX h (@ArmsIR.toIface h A) 0) (hfv : @AtDeclR h A)
     (hV : @RecView h A)
@@ -89,14 +89,14 @@ theorem declKind_beside {hb : BasisStable (@ArmsIR.toIface (moreCode h E) (lift 
     (hI4 : @Contract.Meets _ h (@installCR h A 4) 0 (Kraken.Labels.label! "env_install_opaque")) :
     @Contract.Meets _ (moreCode h E)
       (@kindXC (moreCode h E) (cntI (@ArmsIR.toIface (moreCode h E) (lift h E A f)) (@recA h A) hb) none) 0
-      (Kraken.Labels.label! "decl_kind") :=
+      (Kraken.Labels.label! "rg_decl_kind") :=
   @declKind_cnt (moreCode h E) (lift h E A f) hb k hk (arms_lift ha) (atDecl_lift hfv) (recView_lift hV)
     (install_lift hI2) (install_lift hI3) (install_lift hI4)
 
-/-- **`decl_gate` beside the release's text**, at a view with the pinned constants' places. -/
+/-- **`rg_decl_gate` beside the release's text**, at a view with the pinned constants' places. -/
 theorem declGate_beside {rec : DeclH → AM A.C Unit}
     {hb : BasisStable (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec} {T : Tables2} {k : Nat}
-    (hk : @XInfixAt h DeclGate.code k) (hP : @PinsCIR h A T) (hfv : @AtDeclR h A) (hGE : @DivModPin.GrowsExt h A)
+    (hk : @XInfixAt (moreCode h E) GateR.code k) (hP : @PinsCIR h A T) (hfv : @AtDeclR h A) (hGE : @DivModPin.GrowsExt h A)
     (hTop : @TopKeep h A) (hByte : @LitByteLaw h A) (hM : @GateModel h A)
     (hN16 : gN gH 16 = some stringName) (hN100 : gN gH 100 = some stringOfByteArrayName)
     (hS : @Contract.Meets _ h (@storesA h A) 0 (Kraken.Labels.label! "decl_stores_string"))
@@ -105,15 +105,15 @@ theorem declGate_beside {rec : DeclH → AM A.C Unit}
     (hF : @Contract.Meets _ h (@findA h A) 0 (Kraken.Labels.label! "env_find"))
     (hK : @Contract.Meets _ (moreCode h E)
       (@kindXC (moreCode h E) (cntI (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec hb) none) 0
-      (Kraken.Labels.label! "decl_kind")) :
+      (Kraken.Labels.label! "rg_decl_kind")) :
     @Contract.Meets _ (moreCode h E)
       (@gateXC (moreCode h E) (cntI (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec hb)) 0
-      (Kraken.Labels.label! "decl_gate") :=
-  @declGate_cnt (moreCode h E) (lift h E A f) rec hb T k (xinfix_moreCode h E hk) (pins_lift hP) (atDecl_lift hfv)
+      (Kraken.Labels.label! "rg_decl_gate") :=
+  @declGate_cnt (moreCode h E) (lift h E A f) rec hb T k hk (pins_lift hP) (atDecl_lift hfv)
     (growsExt_lift hGE) (topKeep_lift hTop) (litByte_lift hByte) (gateModel_lift hM) hN16 hN100 (stores_lift hS)
     (strCertPin_lift hC) hK (envTest_lift hT) (find_lift hF)
 
-/-- `decl_kind` at a restriction of the view. -/
+/-- `rg_decl_kind` at a restriction of the view. -/
 theorem kindLift_restrict {rec : DeclH → AM A.C Unit}
     {hb : BasisStable (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec} (G1 : A.G → Prop)
     (h1 : ∀ σ g σ' g', A.Grows σ g σ' g' → G1 g → G1 g') {tg : Option Nat} {d : Nat} {e : Int64}
@@ -123,7 +123,7 @@ theorem kindLift_restrict {rec : DeclH → AM A.C Unit}
       (cntI (@ArmsIR.toIface (moreCode h E) (lift h E (@restrictLoR h A G1 h1) f)) rec hb) tg) d e :=
   @kind_restrict_cnt (moreCode h E) (lift h E A f) rec hb G1 h1 tg d e H
 
-/-- `decl_gate` at the view, from every restriction. -/
+/-- `rg_decl_gate` at the view, from every restriction. -/
 theorem gateLift_restrict {rec : DeclH → AM A.C Unit}
     {hb : BasisStable (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec} {ι : Type} (Gk : ι → A.G → Prop)
     (hk : ∀ i σ g σ' g', A.Grows σ g σ' g' → Gk i g → Gk i g') (hall : ∀ g, ∃ i, Gk i g) {d : Nat} {e : Int64}
@@ -133,21 +133,21 @@ theorem gateLift_restrict {rec : DeclH → AM A.C Unit}
       (@gateXC (moreCode h E) (cntI (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec hb)) d e :=
   @gate_restrict_cnt (moreCode h E) (lift h E A f) rec hb ι Gk hk hall d e H
 
-/-- **`decl_step` beside the release's text.** -/
+/-- **`rg_decl_step` beside the release's text.** -/
 theorem declStep_beside {rec : DeclH → AM A.C Unit}
     {hb : BasisStable (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec} {hbA : BasisStable (@ArmsIR.toIface h A) rec}
-    {k : Nat} (hk : @XInfixAt h Step.code k)
+    {k : Nat} (hk : @XInfixAt (moreCode h E) StepR.code k)
     (hgate : @Contract.Meets _ (moreCode h E)
       (@gateXC (moreCode h E) (cntI (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec hb)) 0
-      (Kraken.Labels.label! "decl_gate"))
+      (Kraken.Labels.label! "rg_decl_gate"))
     (hbasis : @Contract.Meets _ h (@basisC (@ArmsIR.toIface h A) h) 0 (Kraken.Labels.label! "basis_names_ok"))
     (hfacts : @Contract.Meets _ h (@factsC (@ArmsIR.toIface h A) h) 0 (Kraken.Labels.label! "env_facts_ok"))
     (hfactsR : @Contract.Meets _ h (@factsC (recI (@ArmsIR.toIface h A) rec hbA) h) 0
       (Kraken.Labels.label! "env_facts_ok")) :
     @Contract.Meets _ (moreCode h E)
       (@stepXC (moreCode h E) (cntI (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec hb)) 0
-      (Kraken.Labels.label! "decl_step") :=
-  @declStep_cnt (moreCode h E) (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec hb k (xinfix_moreCode h E hk) hgate
+      (Kraken.Labels.label! "rg_decl_step") :=
+  @declStep_cnt (moreCode h E) (@ArmsIR.toIface (moreCode h E) (lift h E A f)) rec hb k hk hgate
     (basis_lift hbasis) (facts_lift hfacts) (factsRec_lift hfactsR)
 
 end
