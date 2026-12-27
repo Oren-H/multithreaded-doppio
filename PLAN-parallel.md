@@ -206,6 +206,48 @@ Only coverage must be verified: every position is in some worker's range. With r
 `c_0 = 0`, last `HI = 2^64-1`, that holds for any numbers in between, also when they are not in ascending order. An inductive block is one record,
 so it is never cut.
 
+### Decision 5: the parse stays in one process (for now)
+
+The question was whether each worker could build only the expressions that its own range needs, instead of one process
+building all of them before the first fork. **Not now: the gain is small, and the parser would need a new proof.**
+
+Measured on exports of the libraries of Lean 4.37.0, on the same kind of machine as in section 2, with throwaway programs
+that are not in this repository.
+
+*Little is built twice.* A worker needs the statements and proofs of its own range and, recursively, the statements and
+definition bodies (not the proofs) of what these use. In % of all expressions of the file:
+
+| Workers | All workers together | The worker with the most |
+|---|---|---|
+| 2 | 104 to 106 | 54 to 56 |
+| 4 | 110 to 112 | 29 to 30 |
+| 8 | 117 to 125 | 16 to 20 |
+| 16 | 126 to 143 | 9 to 14 |
+
+*Most of the parse is building.* `Lean`: reading the file takes 0.23 s, `cl_parse` 0.92 s. By sampling, 61 to 69% of
+`cl_parse` builds expressions (looks for an equal one, adds a new one), the rest scans text. The fast paths of `ps_lines`
+do both at once, hence the range. `Init` is alike.
+
+*But finding what a worker needs costs most of what is saved.* References point backwards, so one pass from the end of the
+text to its start can mark it. With 4 workers at once on `Lean`:
+
+| | Now | Built per worker |
+|---|---|---|
+| Read | 0.23 s | 0.23 s |
+| Find what is needed | - | 0.49 s, measured; a prototype in C++, not tuned |
+| Parse | 0.92 s | 0.28 s, estimated: 30% of 0.92 s |
+| Sum | 1.15 s | 1.0 s |
+
+So about 0.15 s of a run of 2.4 s, and at most 0.6 s if finding were free (locating the line ends alone takes 0.05 s).
+
+What it would need for a proof: every line of the file has a worker that validates it, used or not, because con-leche
+rejects a file with a malformed line; a worker that meets something it did not load gives up and never takes it for absent.
+
+Loading only what some *theorem* uses is not an alternative. It keeps 88 to 98% of the expressions, and it would accept a
+file with a wrong definition that no theorem uses, which con-leche rejects.
+
+Worth another look with more workers, or when Mathlib is measured.
+
 ## 4. The Lean statements
 
 ### 4.1 Recombination (pure; stage 1): proved
@@ -401,8 +443,8 @@ be installed with elan (tried), and `leanexport` then makes exports of Init, Std
    correctness; to close it takes `getpid` and `getppid`.
 6. **Memory**: each worker needs its own memory for the work, about 1.3 GiB for `Lean`; only the parse is shared.
 7. **Parsing limits the speedup.** One process parses the whole file, about a fifth of a single-threaded run, while the
-   others do not exist yet. Going much beyond 3x needs a parallel parser, with a proof of its own. Registering is small
-   (section 2).
+   others do not exist yet. Going much beyond 3x needs a parallel parser, with a proof of its own; decision 5 has
+   measurements of one design. Registering is small (section 2).
 8. **The contract of the new calls is trusted.** A mistake in it would make the theorem say too much. Weigh every clause
    of `par/DoppioParOs/Contract.lean` against Linux, above all that `wait4` reports the end of this very child.
 9. **Skewed chunks**: weights by the size of the expressions ignore small-but-slow proofs.
