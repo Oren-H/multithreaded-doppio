@@ -45,7 +45,8 @@ def plain(text):
         line = re.sub(r"^(namespace|end) Doppio$", r"\1 Doppio.Par", line)
         line = line.replace("`Doppio.binary", "`Doppio.Par.binary").replace("The checker's binary", "The binary `doppio-par`")
         out.append(line)
-        if imports and line in ("namespace Doppio.Par", "namespace " + SPACE):
+        known = any(i.startswith(("Doppio.Bytes", LIB)) for i in imports)      # else Lean does not know the namespace that is opened
+        if known and line in ("namespace Doppio.Par", "namespace " + SPACE):
             out += ["", "open Doppio.Bytes"]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).lstrip("\n")
 
@@ -124,6 +125,12 @@ def parts(out):
         t = f.read()
     t = re.sub(r"^import Doppio\.Bytes\.Binary\.", "import " + LIB + ".", t, flags=re.M)
     t = t.replace("open Lean Meta Kraken.X64 Doppio.Bytes\n", "open Lean Meta Kraken.X64 Doppio.Bytes Doppio.Par\n")
+    # the checker's text is the release's `++` the worker's; the release's own texts are joined by List.append
+    for v in ("e", "v"):
+        old, new = f"if {v}.isAppOfArity ``List.append 3", f"if ({v}.isAppOfArity ``List.append 3 || {v}.isAppOfArity ``HAppend.hAppend 6)"
+        if t.count(old) != 1:
+            raise bytes_layer.Refusal("bytes_parts.lean has another form")
+        t = t.replace(old, new)
     with open(out, "w") as f:
         f.write(t)
 

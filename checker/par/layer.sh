@@ -31,5 +31,7 @@ mkdir -p DoppioParBinary/Parts
 for f in "$new"/Parts/*.lean; do cmp -s "$f" "DoppioParBinary/Parts/${f##*/}" || cp "$f" DoppioParBinary/Parts/; done
 [ "$mode" != --write ] || exit 0
 lake build DoppioParBinary.Layer DoppioParBinary.Sha DoppioParBinary.Headers
+# two files of the release's proof read con-leche's pins from .lake/packages at the top of the repository
+[ -e ../.lake/packages ] || { mkdir -p ../.lake; ln -sfn ../par/.lake/packages ../.lake/packages; }
 [ "$mode" != --theorem ] || lake build DoppioParTheorem
 echo "layer.sh: PASS"
