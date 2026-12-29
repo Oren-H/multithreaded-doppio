@@ -103,12 +103,10 @@ reason: the child that can give the earliest no starts last. To close the gap ta
 
 ## What is missing for a proof
 
-- That a yes of `rg_cl_fold` means what the recombination needs (`RangeClaim`). For the working model this is proved:
-  `workerFold_claim` in `par/DoppioParModel/Worker.lean`. For the instructions it is proved in part
-  (`par/DoppioParAsm/`): from `rg_drv_fold` down, they do what the model says, **if** the routines of the release that they
-  call meet the contracts that the release proves for them; these are still hypotheses of the theorem. In the
-  same way `rg_cl_fold` is proved from its label to the end of its first try (`first_try`). What it does when it starts
-  again is tested and read, and stated in Lean (`SecondTry`), not proved.
+Proved: a yes of `rg_cl_fold` means what the recombination needs (`RangeClaim`), from the label to the return and with the case
+that the worker starts again: `cl_fold_claim_closed` in `par/DoppioParAsm/Closed/Whole.lean`, if it is called as its hypotheses say
+(`PLAN-parallel.md`, step 5). Missing:
+
 - The rest of the proof about the start code with its nine system calls. Proved (`workers_started` in
   `par/DoppioParStart/Fork.lean`): point 1 above, that the parts leave nothing out, and that each part has its child or
   the note of a failed `clone`; **if** `rg_cl_fold` does what the proof takes it to do, and the code before leaves what

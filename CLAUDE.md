@@ -17,22 +17,19 @@ Reuse the existing Doppio code and proofs as far as possible.
 - Done, proved: step 4, the same for Doppio's Lean model run with a range: a yes means the worker's claim
   (`workerFold_claim`), and the claims together give con-leche's yes (`accOwnB_of_ranges`), in `par/DoppioParModel/`.
   This says nothing yet about the instructions.
-- Begun: step 5, the assembly (`par/DoppioParAsm/`). Proved: the loop over the declarations (`rg_drv_fold` down to
-  `rg_decl_kind`) runs the model's worker fold (`drvFold_beside`), beside the release's unchanged text, **under
-  hypotheses**: the contracts of the release's routines and a few facts of its composition. Also proved under hypotheses:
-  `rg_cl_fold` from its label to the end of its first try (`first_try`). Its later tries are only stated (`SecondTry`), and
-  `fold_rangeClaim` (an exit 0 is `RangeClaim`) takes that statement as a hypothesis.
+- Done, proved: step 5, the assembly of a worker (`par/DoppioParAsm/`): an exit 0 of `rg_cl_fold`, called with a range in the memory
+  that `cl_parse` leaves, is the worker's claim, later tries included, beside the release's unchanged text
+  (`cl_fold_claim_closed` in `Closed/Whole.lean`). It speaks of one call; nothing is proved about the start code, which
+  makes the calls, forks and waits.
 - Begun: step 6, the start code (`par/DoppioParStart/`). Proved **under hypotheses**: from behind `cl_parse` on the workers are
   started (`workers_started`), up to the waiting loop. For every range there is a child whose every run ends, with 0 only
   if the claim holds of the range, or its fork failed; the ranges follow each other from 0 to 2^64-1. Hypotheses: what
-  step 5 is to give about `rg_cl_fold` (`WorkerStepAt`), the state behind `cl_parse` (`Shared`), and the contract of the
+  `rg_cl_fold` does (`WorkerStepAt`, to be made from `cl_fold_claim_closed`), the state behind `cl_parse` (`Shared`), and the contract of the
   calls.
 - Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
-- Next: the rest of step 5 (`PLAN-parallel.md`, step 5, "Missing"): discharge those hypotheses from the release's
-  composition at `Version37` and prove `SecondTry` with the release's files on its own later tries (both need a large
-  machine). The rest of step 6: the waiting loop, the start code before the forks (`--jobs`, and that it leaves `Shared`),
-  the call without children, and the bytes.
+- Next: the rest of step 6: the waiting loop, the start code before the forks (`--jobs`, and that it leaves `Shared`), the
+  call without children, `WorkerStepAt` from `cl_fold_claim_closed` (`parse_leaves` gives the memory), and the bytes.
 - Apart from that, `arm/`: a translator of the checker from x86-64 to AArch64. Proved: the translator keeps the meaning
   of a program (`translate_sound`); the release's statement about its two calls, if it holds of a text, holds of the
   translation (`arm_of`); and then the whole AArch64 process, start code and system calls included, exits with 0 only
@@ -96,6 +93,8 @@ bash arm/check_text.sh                       # is the translated text the one of
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
 (cd par && lake build DoppioParStart)        # the proof about the start code so far; prints the axioms
 (cd par && lake build DoppioParAsm)          # the proof about the assembly so far; prints the axioms, much longer from nothing
+(cd par && lake build DoppioParAsmRelease)   # the same at the release's own parts; hours from nothing, about 21 GB of memory and swap together
+(cd par && lake build DoppioParAsmClosed)    # the theorem about rg_cl_fold with nothing of the release assumed; 3 hours more
 ```
 
 Test files: the Lean Kernel Arena archive that `.github/workflows/checker-ci.yml` downloads (238 files, about 3

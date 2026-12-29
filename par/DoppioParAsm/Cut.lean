@@ -162,6 +162,17 @@ structure CutTiers [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Pro
       (fun σ g => Cap16Fold.FoldStart (P.M a).I (P.L a) (Wof a) (P.B a) σ g)
       a.b a.pb (Wof a) (P.B a) (P.lo a) e ∗ anyHeap
 
+/-- **A cut ghost comes from a full one**, with the same state and layout. -/
+theorem cut_full [XHost] {I : Iface} {n : Nat} {E : I.G → Prop} {b pb : ByteArray} {S B lo : BitVec 64} {q : FrontGhost (cutI I n)}
+    (hq : frontPure (cutI I n) b pb S B lo q) (he : FromFull I E b pb S B q.g0) :
+    ∃ q0 : FrontGhost I, frontPure I b pb S B lo q0 ∧ E q0.g0 ∧ q0.σ0 = q.σ0 ∧ q0.g0 = q.g0 := by
+  obtain ⟨h1, -, -, -, -, h6, -, -⟩ := hq
+  obtain ⟨he, q0, hg, hf, r1, r2, r3, r4, r5, r6⟩ := he
+  obtain ⟨rs, h1, -⟩ := cut_front_inv h1
+  have e := hf.symm.trans h1
+  refine ⟨q0, ⟨hf, r1, r2, r3, r4, by rw [hg]; exact h6, r5, r6⟩, by rw [hg]; exact he, ?_, hg⟩
+  exact congrArg (fun z : Except _ _ => match z with | .ok q => q.1 | .error _ => q0.σ0) e
+
 /-- **It holds where the release's own call holds.** The hypotheses are the release's (`ConLecheX86/F2/Compose/SupplyF2.lean`,
 which makes `ct` and `ct_post2` from them), at the uncut interface. -/
 noncomputable def cutTiers_of [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) (n : Nat)
@@ -182,12 +193,8 @@ noncomputable def cutTiers_of [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {co
   let M' : CallArgs → TopModel := fun a => ⟨cutI (P.M a).I n⟩
   let E' : ∀ a, (M' a).I.G → Prop := fun a => FromFull (P.M a).I (P.E a) a.b a.pb (Wof a) (P.B a)
   have full : ∀ (a : CallArgs) (q : FrontGhost (M' a).I), frontPure (M' a).I a.b a.pb (Wof a) (P.B a) (P.lo a) q → E' a q.g0 →
-      ∃ q0 : FrontGhost (P.M a).I, frontPure (P.M a).I a.b a.pb (Wof a) (P.B a) (P.lo a) q0 ∧ P.E a q0.g0 ∧ q0.σ0 = q.σ0 ∧ q0.g0 = q.g0 := by
-    rintro a q ⟨h1, -, -, -, -, h6, -, -⟩ ⟨he, q0, hg, hf, r1, r2, r3, r4, r5, r6⟩
-    obtain ⟨rs, h1, -⟩ := cut_front_inv h1
-    have e := hf.symm.trans h1
-    refine ⟨q0, ⟨hf, r1, r2, r3, r4, by rw [hg]; exact h6, r5, r6⟩, by rw [hg]; exact he, ?_, hg⟩
-    exact congrArg (fun z : Except _ _ => match z with | .ok q => q.1 | .error _ => q0.σ0) e
+      ∃ q0 : FrontGhost (P.M a).I, frontPure (P.M a).I a.b a.pb (Wof a) (P.B a) (P.lo a) q0 ∧ P.E a q0.g0 ∧ q0.σ0 = q.σ0 ∧ q0.g0 = q.g0 :=
+    fun _ _ => cut_full
   { C := CallArgs
     c := ConLecheX86.F2.Prove.F9.ClCheckCap.tiersCDE M' (fun a => cutTI n (TI a)) (fun a => cutAI n (AI a)) P.B P.lo E'
     y := id
@@ -224,6 +231,21 @@ noncomputable def cutTiers_of [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {co
           rw [h3, h4] at this
           exact this) e e' h14 h15 }
 
+/-- **What the cut call may write is what the uncut call may write**: its access facts follow from those of the release's own call, at
+every host. This matters where the host is narrow, and the access facts speak of the one place that the call writes. -/
+theorem cut_acc [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] (M : CallArgs → TopModel) (n : Nat) (TI : ∀ a, TierI (M a).I) {Xt : ∀ _ : CallArgs, BitVec 64 → BitVec 64 → SepProp}
+    {XtO : ∀ a : CallArgs, BitVec 64 → BitVec 64 → (M a).I.P.St → (M a).I.G → SepProp} (AI : ∀ a, ArenaI (M a).I (TI a) (Xt a) (XtO a)) (B lo : CallArgs → BitVec 64)
+    (E : ∀ a, (M a).I.G → Prop) {a : CallArgs} {e : MachineData} (h : (ConLecheX86.F2.Prove.F9.ClCheckCap.tiersCDE M TI AI B lo E).acc a e) :
+    (ConLecheX86.F2.Prove.F9.ClCheckCap.tiersCDE (fun a => ⟨cutI (M a).I n⟩) (fun a => cutTI n (TI a)) (fun a => cutAI n (AI a)) B lo
+      (fun a => FromFull (M a).I (E a) a.b a.pb (Wof a) (B a))).acc a e := by
+  rintro ⟨q, r⟩ ⟨⟨hq, he⟩, h2, h3, h4⟩
+  obtain ⟨q0, k1, k2, k3, k4⟩ := cut_full hq he
+  have H := h (q0, r)
+  dsimp only at H h2 h3 h4 ⊢
+  rw [k3, k4] at H
+  exact H ⟨⟨k1, k4 ▸ k2⟩, h2, h3, h4⟩
+
 end Doppio.Par
 
 #print axioms Doppio.Par.cutTiers_of
+#print axioms Doppio.Par.cut_acc

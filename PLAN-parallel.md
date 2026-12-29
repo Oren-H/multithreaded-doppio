@@ -15,7 +15,7 @@ after it. The goal is a proof about the bytes of the binary (stage 4).
 | 3: recombination theorem | **proved**, checked by Lean: `recombine`, `recombine_ranges`, `recombine_loop`, `recombine_loopJ` in `par/DoppioPar/Recombine.lean`; axioms `propext`, `Classical.choice`, `Quot.sound` |
 | 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
 | 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
-| 5: assembly | **begun**: the loop over the declarations is proved, checked by Lean, same three axioms, **under hypotheses** about the release's routines (`drvFold_beside` in `par/DoppioParAsm/Gates.lean`). `rg_cl_fold` is proved up to the end of its first try, also under hypotheses; **its later tries are only stated** (`SecondTry` in `EntrySecond.lean`), not proved; see step 5 |
+| 5: assembly | **proved**, checked by Lean, same three axioms: an exit 0 of `rg_cl_fold` with a range is the worker's claim, later tries included, at the release's own parts (`cl_fold_claim_closed` in `par/DoppioParAsm/Closed/Whole.lean`). It speaks of one call of that routine; that the start code makes such calls is step 6 |
 | 6b: start code | **begun**: that the workers are started is proved, checked by Lean, same three axioms, **under hypotheses** (`workers_started` in `par/DoppioParStart/Fork.lean`). The waiting loop and the code before the forks are not proved; see step 6 |
 | 6c: bytes | not begun |
 
@@ -432,7 +432,7 @@ In `par/DoppioParModel/` (section 4.2), without a change to an existing file of 
 DoppioParModel`, about 11 minutes on 4 processors from nothing. The model has no skip state: `RangeFold` tells
 the records before the range by their place in the list, where the assembly counts down at offset 2560.
 
-### Step 5: assembly-level proof (stage 3; begun)
+### Step 5: assembly-level proof (stage 3; done for `rg_cl_fold`)
 The goal is `WorkerFold`: when `rg_cl_fold` with a range returns 0, the model has such a fold.
 
 **The release's text stays, and the new routines stand behind it.** The first program replaced `cl_entry.s` and
@@ -456,32 +456,54 @@ once. A contract that holds where only the release's instructions may be execute
 | `EntryText.lean`, `EntryCounts.lean`, `EntryHead.lean`, `OpenLight.lean` | `rg_cl_fold` from its label to the call of `cap_tiers` (**`er_entry`**): a guard returns 3; otherwise LO stands at 2560 (`lo_gap`: 2560 is one of `gapOffs`), the count at 1200 is `min(count, HI)`, and the registers are saved. `OpenLight.lean` holds copies of release lemmas whose own file is too large to build here |
 | `Cut.lean`, `CutFold.lean`, `CutClaim.lean` | the release's view with the first `n` records (`CutView`); the walk from `cap_tiers` through a fold over them (`cutFold_runs`); what its exit 0 says is `RangeClaim` (`rangeEnd_claim`) |
 | `EntryFirst.lean` | **`first_try`**: from the label, a run returns 3, or returns 0 and the worker's fold from `lo` over the first `hi` records has ended (`RangeEnd`), or gives up at one of the three exits |
-| `EntrySecond.lean` | `SecondTry`: what the later tries have to do, **a statement, not proved**. **`fold_rangeClaim`**: from it and from what the first try needs, an exit 0 of `rg_cl_fold` is `RangeClaim` for `lo` to `hi`. `later_last`: the last leg of a later try, the release's `drv_fold` over the first `hi` records |
+| `EntrySecond.lean` | `Tries`: what the first and the later tries have to do. **`fold_rangeClaim`**: from it, an exit 0 of `rg_cl_fold` is `RangeClaim` for `lo` to `hi`. `later_last`: the last leg of a later try, the release's `drv_fold` over the first `hi` records |
+| `PartsMore.lean` | the release's parts (`PartsF2`) at a host with more code |
+
+These hold for any parts that meet their hypotheses. **At the release's own parts** (`par/DoppioParAsm/Release/`, `cd par && lake build
+DoppioParAsmRelease`):
+
+| File | What |
+|---|---|
+| `ViewCells.lean`, `ViewFree.lean` | `loFree_of`: no writable cell of the release's view lies at 2560, in both maps |
+| `Cycle.lean`, `LowStart.lean`, `LowHead.lean`, `LowTurn.lean`, `LowRounds.lean`, `LowLeg.lean`, `Second.lean` | **`tries_of`**: the first and all later tries. A later try goes over the records from 0 to `min(count, HI)`, more than the child's range: `cl_mark` copies the state block after LO is stored and the count is lowered, and `cap_restart` puts that copy back |
+| `FoldAt.lean`, `ClaimAt.lean` | the hypotheses of `drvFold_beside` at the release's routines (`rangeFold_at`); the end of the fold is `RangeClaim` (`rangeEnd_at`) |
+| `ViewMore.lean`, `PartsAt.lean` | the release's parts and the cut call of `cap_tiers`, beside more code; `Rest` |
+| `ClFold.lean` | **`cl_fold_claim`**, **`cl_fold_claim_with`**: everything joined, with `Rest` as a hypothesis |
+| `ParseLeaves.lean` | `parse_leaves`: the release's `cl_parse` leaves the memory (`Between`) that `cl_fold_claim_with` asks for |
+
+`Rest` put in (`par/DoppioParAsm/Closed/`, `cd par && lake build DoppioParAsmClosed`): `rest_of` in `Front.lean`, `rest` and
+**`cl_fold_claim_closed`** in `Whole.lean`.
 
 **Found on the way:** a recorded declaration whose name is declared already must not go to the install routine, whose
 contract asks for a new name. So `rg_decl_kind` tests that and leaves such a declaration to the full check, which rejects it.
 
-**Missing:**
-1. The hypotheses of `drvFold_beside`: that the release's arms, installs, `basis_names_ok`, `env_facts_ok`, `cap_flush` and
-   the callees of `decl_gate` meet their contracts, the place of the pinned constants (`PinsCIR`), and `DeclFacts2At`, `GateBelow`, `OuterKeep`, `OuterWords`. The release proves these at
-   `HostOf Version37.code`; to instantiate them means to build most of the release's proof, on a large machine (with 15 GB,
-   `ConLecheX86Text/PinData_7dff9c53.lean` alone, which everything about `Version37` imports, ran out of memory).
-   `HostWith.meets` is the way across.
-2. The hypotheses of `first_try` and `fold_rangeClaim`, listed in their doc comments: the release's parts (`PartsF2`), with
-   the interface at which `drvFold_beside` is stated, and the call of `cap_tiers` at the cut view (`CutTiers`, which `cutTiers_of`
-   makes from the release's facts); for `fold_rangeClaim` these at a host that writes only to the places a try may change.
-   `LoFree`: no cell of the release's view is written at 2560. That is read in the assembly and in the list of the view's
-   cells, not proved, because the view's own files import `Version37`.
-3. The later tries of a child: `SecondTry`. By reading: `cl_mark` copies the state block after LO is stored and the count is
-   lowered, and `cap_restart` puts that copy back, so a later try goes over the records from 0 to `min(count, HI)`, more
-   than the child's range. The release proves its later tries in `ConLecheX86/F2/Again/` (`Twice.lean`, `Retry.lean`,
-   `Head.lean`, `StartStep.lean`) for the whole list. They have to be stated and proved again with the cut view, and they
-   import `Version37`, so this needs the large machine too.
-4. The statement files: what a child is called with, and what its 0 means.
+**What `cl_fold_claim_closed` says.** Take a program that is the release's text with more behind it, the five texts of the worker among
+that. A run from the label `rg_cl_fold` ends at the caller. The answer is 1, 2 or 3, or it is 0, and then con-leche accepts the
+records `lo` to `hi - 1` of the file, each in the environment of all the records before it (`RangeClaim`). Its hypotheses:
+- `h64`: Lean's `System.Platform.numBits` is 64, as the release's headline assumes;
+- the call (`hcall`): by the calling convention, with the pins, the text's image and the work region in memory, and in the work
+  region what `cl_parse` leaves (`Between`), at the same parts;
+- `GivenAt`: the arguments of the release's call of `cl_fold` in their registers, `lo` in `rdx`, `hi` in `rcx`, the code apart from the
+  memory that is written, and the access to pins, work region, stack word and image;
+- the places of the texts: the release's code and data, and the worker's five texts.
+
+`cl_fold_claim_with` is the same with `Rest` in the place of `h64`: three theorems of the release (`GClosedKC.g_closedKC`, the contracts of the
+checker proper; `TopBF.fRec2P` and `TopBF.hfr2_fRec2P`, the front of `cl_fold` and what it leaves in memory).
+
+**Missing:** the statement files (what a child is called with, and what its 0 means), and everything of step 6.
+
+**What it needs.** No large machine: 4 processors and 15 GB of memory with 28 GB of swap built all of the release that was needed so far. Two files take about 20 GB
+each: `ConLecheX86Text/PinData_7dff9c53.lean` (36 minutes) and `ConLecheX86/F2/Compose/ClosedUses.lean` (2 hours, most of it swapping while Lean gives
+memory back), which only `PartsAt.lean` and the files that import it need. Build nothing else beside these two.
+The 5000 modules that `Closed/` needs beyond `Release/` took 2 hours and 40 minutes, with 3 processes of about 2 GB each.
+The build folders take 18 GB of disk.
 
 ### Step 6: start code, headline, bytes (stage 4)
 6a. The contract and the statement: review the draft in `par/DoppioParOs/Contract.lean`; tests on a real Linux that compare it
 with what the calls do, as `checker/start-tests/` does for the first six.
+   For the call of `rg_cl_fold`: the release's own statement about its two calls (`TwoStepF2Own`) says only that *some* invariant holds between
+   them. `cl_fold_claim_with` names it (`Between`), so the start code's proof has to take the contract of `cl_parse` from below that
+   statement, at the same parts: `parse_leaves` (`par/DoppioParAsm/Release/ParseLeaves.lean`).
 6b. The start code: everything up to `cl_parse` is `checker/start/_start.s` but for `--jobs`, so its proof
 (`Doppio/Start/Args.lean`, `Calls.lean`, `Whole.lean`) is the model. New: the choice of the cut points (ends, reads only
 the work region, changes no memory, the divisor is not 0), the fork loop (invariant: the children in the list have the
