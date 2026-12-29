@@ -31,6 +31,39 @@ open ConLecheX86.F2.Again ConLecheX86.F2.Again.Narrow
 
 namespace Doppio.Par.Second
 
+/-! ## The frame is one heap -/
+
+/-- At most one heap satisfies `A`. -/
+def One (A : SepProp) : Prop := ∀ h h', A.holds h → A.holds h' → h = h'
+
+theorem One.sep {A B : SepProp} (hA : One A) (hB : One B) : One (A ∗ B) := by
+  rintro _ _ ⟨a1, a2, _, rfl, p1, q1⟩ ⟨b1, b2, _, rfl, p2, q2⟩
+  rw [hA _ _ p1 p2, hB _ _ q1 q2]
+
+theorem one_exactly (h : Heap) : One (exactly h) := fun _ _ h1 h2 => h1.trans h2.symm
+
+theorem one_words (a : BitVec 64) (ws : List (BitVec 64)) : One (a ↦₆₄* ws) := fun _ _ h1 h2 => by
+  rw [pointsToWords64_eq_pointsToBytes] at h1 h2
+  exact (pointsToBytes_holds.mp h1).2.trans (pointsToBytes_holds.mp h2).2.symm
+
+theorem one_word (a v : BitVec 64) : One (a ↦₆₄ v) := by
+  have e : (a ↦₆₄ v) = (a ↦₆₄* [v]) := by rw [pointsToWords64_cons, pointsToWords64_nil, sepConj_emp]
+  rw [e]; exact one_words a [v]
+
+theorem one_ro (a : BitVec 64) (bs : List (BitVec 8)) : One (pointsToBytesRO a bs) := by
+  induction bs generalizing a with
+  | nil => rw [pointsToBytesRO_nil]; exact fun _ _ h1 h2 => h1.trans h2.symm
+  | cons b bs ih => rw [pointsToBytesRO_cons]; exact One.sep (fun _ _ h1 h2 => h1.trans h2.symm) (ih _)
+
+theorem one_image [Kraken.Labels] (addr : Nat → Int64) : ∀ (ds : List Directive) (i : Nat), One (ConLecheX86.Check.imageFrom addr ds i)
+  | [], _ => fun _ _ h1 h2 => h1.trans h2.symm
+  | _ :: ds, i => One.sep (one_ro _ _) (one_image addr ds (i + 1))
+
+theorem one_frame [XHost] (code ro : Program) (k0 k1 : Nat) (x : CallArgs) (w : Saved) (ra v : BitVec 64) (hE : Heap) (ws : List (BitVec 64)) (hR : Heap) :
+    One (FirstFrame code ro k0 k1 x w ra v hE ws (exactly hR)) := by
+  unfold FirstFrame ConLecheX86.F2.Compose.B.RO2 ConLecheX86.Check.textImage
+  exact (one_exactly _).sep ((one_words _ _).sep ((one_word _ _).sep (((one_ro _ _).sep ((one_image _ _ _).sep (one_image _ _ _))).sep ((one_word _ _).sep (one_exactly _)))))
+
 /-- **One start of the cycle** with the flag `v`: its frame, what may change without the fold's hurting it, and what a give-up gives
 the restart. `St v m`: the memory `m` is a start with the flag `v`; `Q`: where the fold may write. -/
 def Turn (X : XHost) (code ro : Program) (k0 k1 : Nat) (x : CallArgs) (w : Saved) (ra : BitVec 64) (R : SepProp) (hE hR0 : Heap) (ws : List (BitVec 64)) (Q : Nat → Prop)
@@ -48,6 +81,11 @@ def Turn (X : XHost) (code ro : Program) (k0 k1 : Nat) (x : CallArgs) (w : Saved
 def Known (X : XHost) (x : CallArgs) (q : FrontGhost (@MMi X x).I) : Prop :=
   (@MMi X x).I.P.front x.b x.pb = .ok (q.σ0, q.rs) ∧ @ERec2Q X x q ∧ StoreImgOK2 (@stOf X x q.σ0) (@viewImg X x q.g0).img
 
+/-- **The heap `hT` holds the body at the witness `q`**, which is a start at the host that may write only to `part x q`. -/
+def Seen (X : XHost) (x : CallArgs) (q : FrontGhost (@MMi X x).I) (hT : Heap) : Prop :=
+  ∃ g0 g1 : Heap, g0.Disjoint g1 ∧ hT = g0.union g1 ∧ @ConLecheX86.Prove.F9.ClCheckCap.frontPure X (MMi x).I x.b x.pb (Wof x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo x) q ∧
+    (@frontBody X x q (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x - 8#64)).holds g0 ∧ (exactly g0 ⊢ @StartAt (X.narrow (@part X x q)) x ∗ anyHeap)
+
 set_option maxHeartbeats 1000000 in
 /-- **The cycle**, from the memory `m0` where the first fold starts. The hypotheses are those of `retry_of`; `hbs`: `m` is the memory
 at the call, whose work region holds any bytes. -/
@@ -58,8 +96,8 @@ theorem cycle_of (X : XHost) {code ro : Program} {k0 k1 : Nat} (P : @PartsF2 (si
     (hM : @Marked1 X (sign false) _ _ _ _ P x w hT hE ws) (hf : (FirstFrame code ro k0 k1 x w ra (ws.getD 273 0#64) hE ws R).holds hFr) (hk0 : SameKeys m m0)
     (hl : bs.length = x.wlen) (hbs : m ⊨ (x.work ↦ₛ bs) ∗ F0)
     (h0 : m0 ⊨ (exactly hT ∗ memRegion (@topOf X (sign false) _ _ _ _ P x - 8#64) 8 ∗ ConLecheX86.Prove.F9.PinsC.NatOpTblCells) ∗ exactly hFr) :
-    ∃ q : FrontGhost (@MMi X x).I, Known X x q ∧ (exactly hT ⊢ @StartAt (X.narrow (@part X x q)) x ∗ anyHeap) ∧ @WrOK (X.narrow (@part X x q)) (Wof x) 4096 ∧
-      ∃ (hR0 : Heap) (St : BitVec 64 → DataMem → Prop), R.holds hR0 ∧ St (ws.getD 273 0#64) m0 ∧
+    ∃ q : FrontGhost (@MMi X x).I, Known X x q ∧ @Seen X x q hT ∧ @WrOK (X.narrow (@part X x q)) (Wof x) 4096 ∧
+      ∃ (hR0 : Heap) (St : BitVec 64 → DataMem → Prop), R.holds hR0 ∧ (FirstFrame code ro k0 k1 x w ra (ws.getD 273 0#64) hE ws (exactly hR0)).holds hFr ∧ St (ws.getD 273 0#64) m0 ∧
         ∀ v m, St v m → Turn X code ro k0 k1 x w ra R hE hR0 ws (@part X x q) St v m := by
   letI : ConLecheX86.F2.Flush.Tiers.SecondRun := sign false
   have hel : ElOK x := by rw [← hR.el]; exact hM.whole.el
@@ -89,7 +127,7 @@ theorem cycle_of (X : XHost) {code ro : Program} {k0 k1 : Nat} (P : @PartsF2 (si
     unfold ViewAt at hv2
     rw [ac_view] at hv2
     exact hv2
-  obtain ⟨hR0, hown, -, hfirst, hstep⟩ := retry_step hM hf h0 hR.top hR.B hel hs hl hbs hk0 hw hre hWit rfl
+  obtain ⟨hR0, hown, hfr0, hfirst, hstep⟩ := retry_step hM hf h0 hR.top hR.B hel hs hl hbs hk0 hw hre hWit rfl
   have conv : ∀ {v : BitVec 64} {m' : DataMem}, LaterStart code ro k0 k1 x w ra hE ws hR0 q' m0 v m' → SameKeys m0 m' ∧ SameOut (FirstMay x q') m0 m' ∧
       ∃ hF : Heap, (FirstFrame code ro k0 k1 x w ra v hE ws (exactly hR0)).holds hF ∧ m' ⊨ @StartMem (X.narrow (part x q')) x ∗ exactly hF := by
     rintro v m' ⟨h1, h2, q2, hT2, hF2, hsw, hp2, hE2, -, hb2, hreg2, hf2, hm2⟩
@@ -99,18 +137,12 @@ theorem cycle_of (X : XHost) {code ro : Program} {k0 k1 : Nat} (P : @PartsF2 (si
     unfold StartMem
     exact sepConj_mono_left (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (entails_anyHeap _))))
   refine ⟨q', ⟨hfr, hq', hI⟩, ?_, narrow_block hF hel hs hI hq'.2.1, hR0, fun v m' => (v ≠ 0#64 → ws.getD 273 0#64 ≠ 0#64) ∧ SameKeys m0 m' ∧ SameOut (FirstMay x q') m0 m' ∧
-      ∃ hF : Heap, (FirstFrame code ro k0 k1 x w ra v hE ws (exactly hR0)).holds hF ∧ m' ⊨ @StartMem (X.narrow (part x q')) x ∗ exactly hF, hown, ⟨id, conv hfirst⟩, ?_⟩
+      ∃ hF : Heap, (FirstFrame code ro k0 k1 x w ra v hE ws (exactly hR0)).holds hF ∧ m' ⊨ @StartMem (X.narrow (part x q')) x ∗ exactly hF, hown, hfr0, ⟨id, conv hfirst⟩, ?_⟩
   · obtain ⟨⟨hpure, hE2⟩, hbody⟩ := wit_body hWit
     obtain ⟨g0, g1, hd01, hTu, hg0, -⟩ := hbody
     have hreg0 : ∀ y c, g0.phys y = some c → RegionCell code ro k0 k1 x y c := fun y c hc => hM.whole.reg y c (by rw [hTu]; show (g0.phys y).or (g1.phys y) = _; rw [hc]; rfl)
     have h1 := start_narrow hF hel hs (⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ : SameWitness q' q') hI hq'.2.1 hpure hE2 hg0 hreg0
-    have h2 : exactly hT ⊢ exactly g0 ∗ anyHeap := by
-      intro g hg
-      rw [show g = hT from hg]
-      exact ⟨g0, g1, hd01, hTu, rfl, trivial⟩
-    refine entails_trans h2 (entails_trans (sepConj_mono_left h1) ?_)
-    rw [sepConj_assoc]
-    exact sepConj_mono_right (entails_anyHeap _)
+    exact ⟨g0, g1, hd01, hTu, hpure, hg0, h1⟩
   rintro v m1 ⟨hv0, h1, h2, hF1, hf1, hm1⟩
   have hout : ∀ {m' : DataMem}, SameOut (fun y => X.wr y ∧ part x q' y) m1 m' → SameOut (FirstMay x q') m0 m' := fun h y hy => (h y fun h => hy h.2).trans (h2 y hy)
   have hkey : ∀ {m' : DataMem}, SameKeys m1 m' → SameKeys m0 m' := fun h a => (h a).trans (h1 a)
