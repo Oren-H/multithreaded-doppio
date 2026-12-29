@@ -64,6 +64,7 @@ of the file. Without children the program calls the checker for the whole list, 
 | File | What |
 |---|---|
 | `start/_start.s` | the start code: `checker/start/_start.s` with `--jobs`, the choice of the parts, the forks and the waiting |
+| `start/MANIFEST` | the checksum of `_start.s`; the proof reads the file by it |
 | `start/os.s` | the six system calls of `checker/start/os.s` and three new ones |
 | `asm/rg_cl_fold.s` | what a child calls: the release's `cl_fold` with five instructions more. They keep the first number LO of the part at the unused place 2560 of the checker's state, and lower the number of declarations to HI if it is larger |
 | `asm/rg_drv_fold.s`, `asm/rg_decl_step.s`, `asm/rg_decl_gate.s` | the release's `drv_fold`, `decl_step` and `decl_gate`, which lead from there to the next one; only the names differ |
@@ -108,8 +109,12 @@ reason: the child that can give the earliest no starts last. To close the gap ta
   call meet the contracts that the release proves for them; these are still hypotheses of the theorem. In the
   same way `rg_cl_fold` is proved from its label to the end of its first try (`first_try`). What it does when it starts
   again is tested and read, and stated in Lean (`SecondTry`), not proved.
-- A proof about the start code with its nine system calls. `par/DoppioParOs/Contract.lean` is a draft of what the three
-  new calls are taken to do, of a process with children, and of the statement to be proved (`SoundnessPar`).
+- The rest of the proof about the start code with its nine system calls. Proved (`workers_started` in
+  `par/DoppioParStart/Fork.lean`): point 1 above, that the parts leave nothing out, and that each part has its child or
+  the note of a failed `clone`; **if** `rg_cl_fold` does what the proof takes it to do, and the code before leaves what
+  it should. Not proved: point 2, the waiting, and everything before the forks. `par/DoppioParOs/Contract.lean` is a
+  draft of what the three new calls are taken to do, of a process with children, and of the statement to be proved
+  (`SoundnessPar`).
 - The layer about the bytes of the binary.
 
 ## Speed and memory

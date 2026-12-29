@@ -36,3 +36,9 @@ globs = ["DoppioParModel.+"]
 [[lean_lib]]
 name = "DoppioParAsm"
 globs = ["DoppioParAsm.+"]
+
+# The proof about the start code of checker/par/start (step 6 of PLAN-parallel.md), as far as it goes: the workers are
+# started. It imports the release's files about its own start code, which are light. Not a default target.
+[[lean_lib]]
+name = "DoppioParStart"
+globs = ["DoppioParStart.+"]

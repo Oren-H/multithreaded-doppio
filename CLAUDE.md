@@ -22,11 +22,17 @@ Reuse the existing Doppio code and proofs as far as possible.
   hypotheses**: the contracts of the release's routines and a few facts of its composition. Also proved under hypotheses:
   `rg_cl_fold` from its label to the end of its first try (`first_try`). Its later tries are only stated (`SecondTry`), and
   `fold_rangeClaim` (an exit 0 is `RangeClaim`) takes that statement as a hypothesis.
+- Begun: step 6, the start code (`par/DoppioParStart/`). Proved **under hypotheses**: from behind `cl_parse` on the workers are
+  started (`workers_started`), up to the waiting loop. For every range there is a child whose every run ends, with 0 only
+  if the claim holds of the range, or its fork failed; the ranges follow each other from 0 to 2^64-1. Hypotheses: what
+  step 5 is to give about `rg_cl_fold` (`WorkerStepAt`), the state behind `cl_parse` (`Shared`), and the contract of the
+  calls.
 - Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
 - Next: the rest of step 5 (`PLAN-parallel.md`, step 5, "Missing"): discharge those hypotheses from the release's
   composition at `Version37` and prove `SecondTry` with the release's files on its own later tries (both need a large
-  machine). Then the start code and the bytes (step 6).
+  machine). The rest of step 6: the waiting loop, the start code before the forks (`--jobs`, and that it leaves `Shared`),
+  the call without children, and the bytes.
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
 
@@ -51,6 +57,7 @@ Keep this section, the progress note in `PLAN-parallel.md` and the table at the 
 - The worker's routines are copies with their own names (`rg_...`) behind the release's text. Do not replace a routine of the
   release instead: Kraken wants every label once, and the release's theorems speak of its text as it is.
 - After a change in `checker/par/asm/`, renew `MANIFEST` there and its sha256 in `par/DoppioParAsm/Text.lean`.
+  After a change of `checker/par/start/_start.s`, the same with the `MANIFEST` there and `par/DoppioParStart/Text.lean`.
 - Use only the instruction forms in `tools/asmread/allowed-instructions.tsv`, and keep assembly changes small: each one
   has to be proved.
 
@@ -63,6 +70,7 @@ checker/par/bin/doppio-par FILE [--jobs N]   # run it
 python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; faults, signals, failing calls
 (cd par && lake build)                       # recombination theorem and draft contract; prints the axioms, 2 minutes
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
+(cd par && lake build DoppioParStart)        # the proof about the start code so far; prints the axioms
 (cd par && lake build DoppioParAsm)          # the proof about the assembly so far; prints the axioms, much longer from nothing
 ```
 

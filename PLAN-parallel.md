@@ -16,7 +16,8 @@ after it. The goal is a proof about the bytes of the binary (stage 4).
 | 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
 | 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
 | 5: assembly | **begun**: the loop over the declarations is proved, checked by Lean, same three axioms, **under hypotheses** about the release's routines (`drvFold_beside` in `par/DoppioParAsm/Gates.lean`). `rg_cl_fold` is proved up to the end of its first try, also under hypotheses; **its later tries are only stated** (`SecondTry` in `EntrySecond.lean`), not proved; see step 5 |
-| 6: start code and bytes | not begun |
+| 6b: start code | **begun**: that the workers are started is proved, checked by Lean, same three axioms, **under hypotheses** (`workers_started` in `par/DoppioParStart/Fork.lean`). The waiting loop and the code before the forks are not proved; see step 6 |
+| 6c: bytes | not begun |
 
 The code differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
 `rg_decl_kind.s` straight to the install routines, so `decl_arms.s` is unchanged; and no routine of the release is
@@ -485,6 +486,31 @@ with what the calls do, as `checker/start-tests/` does for the first six.
 (`Doppio/Start/Args.lean`, `Calls.lean`, `Whole.lean`) is the model. New: the choice of the cut points (ends, reads only
 the work region, changes no memory, the divisor is not 0), the fork loop (invariant: the children in the list have the
 ranges from `HI` to 2^64-1, and their pids are in the table), the child, the waiting loop.
+
+**Proved** (`par/DoppioParStart/`, `cd par && lake build DoppioParStart`), for the text of `checker/par/start/_start.s` that Lean
+reads, with the calls of `os.s` as single steps:
+- `cut_ends` (`Cut.lean`): the choice of a cut point ends, whatever is in the work region. It reads only the work region,
+  changes no memory, and does not divide by 0. Which point it takes is not said.
+- `kid_ends` (`Child.lean`): from its first instruction, every run of a child ends in `os_exit` with a status of 0 to 3, and with
+  0 only if the claim holds of its range.
+- `workers_started` (`Fork.lean`): from behind `cl_parse`, the code goes to the call for the whole list, or comes to the waiting
+  loop with 2 to 16 ranges, the first from 0, each to where the next starts, the last to 2^64-1. For every range the table
+  has the pid of a child as in `kid_ends`, or the note that its fork failed. No two ranges have the same pid.
+- `ranges_claimed` (`Fork.lean`): if no fork failed and every child may be reported with 0, the claims hold in the form that
+  `accOwnB_of_ranges` takes.
+
+**Taken as hypotheses**: `WorkerStepAt` (`State.lean`), what `rg_cl_fold` does for a range, which step 5 is to give; `Shared` and
+`P`, the state behind `cl_parse` with the input's memory still mapped; at most 16 jobs; `OsEntries`, as in the release; and
+the contract of the calls (`parentStep`, `kidStep` in `Step.lean`).
+
+**Missing in 6b**:
+1. The waiting loop (`_start__wait`): that the parent's 0 needs a reported 0 of every range (then `ranges_claimed`).
+2. The command line with `--jobs`, the reading and `cl_parse`, up to `Shared` and at most 16 jobs: the release's `Args.lean`
+   and `Calls.lean` again for this text.
+3. The call of `cl_fold` for the whole list, when there are no children: as in the release's `Calls.lean`.
+
+In 6c also: that `parentStep` and `kidStep` are what the bytes do by the contract in `par/DoppioParOs/Contract.lean`.
+
 6c. `Doppio/Headline.lean`; regenerate the bytes layer
 (`checker/bytes-layer.sh`), update the sha in `check.conf`, `Doppio/Headline.lean`,
 `Doppio/Headline/Claim.lean`, `README.md`.
