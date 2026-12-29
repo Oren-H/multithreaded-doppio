@@ -1,3 +1,4 @@
+import X86Arm.Bits
 import X86Arm.Micro
 import X86Arm.Access
 
@@ -271,7 +272,7 @@ theorem movShift_nat (k : Fin 4) : (movShift k).toNat = 16 * k.val := by
   match k with
   | 0 | 1 | 2 | 3 => rfl
 
-theorem mask16 (i : BitVec 16) : i.setWidth 64 &&& 0xffff#64 = i.setWidth 64 := by bv_decide
+theorem mask16 (i : BitVec 16) : i.setWidth 64 &&& 0xffff#64 = i.setWidth 64 := by bits
 
 theorem ubfm_lsl32 (x : BitVec 32) (k : Nat) (hk : k < 32) :
     (evalUBFM (w := .W32) x ((32 - k) % 32) (31 - k) : BitVec 32) = x <<< k := by
@@ -369,7 +370,7 @@ theorem bfm_low (x y : BitVec 64) (half : Bool) : evalBFM (w := .W64) x y 0 (if 
 
 theorem ubfm_low (x : BitVec 32) (half : Bool) : evalUBFM (w := .W32) x 0 (if half then 15 else 7) =
     x &&& (lowBits half).setWidth 32 := by
-  cases half <;> simp [evalUBFM, lowBits] <;> bv_decide
+  cases half <;> simp [evalUBFM, lowBits] <;> bits
 
 theorem adc_flags (w : RegWidth) (x y : BitVec w.bits) (c : Bool) :
     (let r := x + y + BitVec.ofNat w.bits c.toNat
@@ -414,19 +415,20 @@ theorem lo12_val (a : Int64) : BitVec.ofInt 64 (Int64.toInt (Int64.ofNat (BitVec
     = a.toBitVec &&& 0xfff#64 := by
   rw [Int64.toInt_ofNat_of_lt]
   · rw [BitVec.ofInt_natCast, ofNat_toNat]; simp
-  · have : (BitVec.ofInt 64 (Int64.toInt a) &&& 0xFFF#64) ≤ 0xFFF#64 := by bv_decide
+  · have : (BitVec.ofInt 64 (Int64.toInt a) &&& 0xFFF#64) ≤ 0xFFF#64 := by
+      rw [BitVec.le_def, BitVec.toNat_and]; exact Nat.and_le_right
     have := BitVec.le_def.mp this
     simp at this ⊢; omega
 
 theorem rev32 (v : BitVec 32) :
         (let step1 := ((v &&& 0x00FF00FF#32) <<< 8) ||| ((v &&& 0xFF00FF00#32) >>> 8)
         ((step1 &&& 0x0000FFFF#32) <<< 16) ||| ((step1 &&& 0xFFFF0000#32) >>> 16)) = revBytes .W32 v := by
-  simp only [revBytes]; bv_decide
+  simp only [revBytes]; each_bit
 theorem rev64 (v : BitVec 64) :
         (let step1 := ((v &&& 0x00FF00FF00FF00FF#64) <<< 8) ||| ((v &&& 0xFF00FF00FF00FF00#64) >>> 8)
         let step2 := ((step1 &&& 0x0000FFFF0000FFFF#64) <<< 16) ||| ((step1 &&& 0xFFFF0000FFFF0000#64) >>> 16)
         ((step2 &&& 0x00000000FFFFFFFF#64) <<< 32) ||| ((step2 &&& 0xFFFFFFFF00000000#64) >>> 32)) = revBytes .W64 v := by
-  simp only [revBytes]; bv_decide
+  simp only [revBytes]; each_bit
 
 variable [Labels] {A : String → Int64}
 
@@ -600,7 +602,7 @@ theorem goes_exec (m : M) (hm : m.isAlu) (hA : ∀ l, m.lab = some l → label! 
         simp only [AState.gw]
         cases half <;> simp only [lowBits, Bool.false_eq_true, if_true, if_false] <;>
         · show ((((abs t).get n).setWidth 32 &&& _ : BitVec 32)).setWidth 64 = _
-          bv_decide)
+          bits)
     simp only [M.arm, Operation.interp, MachineData.setRegOrZr, getZr]
     exact congrArg (fun v => next { t with regs := t.regs.setRegOrZr (xr .W32 d) v }) (ubfm_low _ half)
   | sxtw d n =>

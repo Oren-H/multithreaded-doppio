@@ -130,22 +130,26 @@ theorem flagsOf_steps (w : Width) {d : XReg} {a : AState} {v : w.type} (h : (a.r
         (((x.setWidth 32 <<< 24).setWidth 64).setWidth 32 - (0#12).setWidth 32 == 0#32) = (x.setWidth 8 == 0#8) ∧
         (!(((x.setWidth 32 <<< 24).setWidth 64).setWidth 32).ult ((0#12).setWidth 32)) = true ∧
         (((x.setWidth 32 <<< 24).setWidth 64).setWidth 32).ssubOverflow ((0#12).setWidth 32) = false
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> bv_decide
+      have h := top_subs (B := 0#32) (b := 0#8) (.inl ⟨rfl, rfl⟩) (up8 x) rfl
+      have h0 := subs_zero (x.setWidth 8)
+      exact ⟨h.1.trans h0.1, h.2.1.trans h0.2.1, h.2.2.1.trans h0.2.2.1, h.2.2.2.trans h0.2.2.2⟩
     · show (((x.setWidth 32 <<< 16).setWidth 64).setWidth 32 - (0#12).setWidth 32).msb = (x.setWidth 16).msb ∧
         (((x.setWidth 32 <<< 16).setWidth 64).setWidth 32 - (0#12).setWidth 32 == 0#32) = (x.setWidth 16 == 0#16) ∧
         (!(((x.setWidth 32 <<< 16).setWidth 64).setWidth 32).ult ((0#12).setWidth 32)) = true ∧
         (((x.setWidth 32 <<< 16).setWidth 64).setWidth 32).ssubOverflow ((0#12).setWidth 32) = false
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> bv_decide
+      have h := top_subs (B := 0#32) (b := 0#16) (.inr ⟨rfl, rfl⟩) (up16 x) rfl
+      have h0 := subs_zero (x.setWidth 16)
+      exact ⟨h.1.trans h0.1, h.2.1.trans h0.2.1, h.2.2.1.trans h0.2.2.1, h.2.2.2.trans h0.2.2.2⟩
     · show (x.setWidth 32 - (0#12).setWidth 32).msb = (x.setWidth 32).msb ∧
         (x.setWidth 32 - (0#12).setWidth 32 == 0#32) = (x.setWidth 32 == 0#32) ∧
         (!(x.setWidth 32).ult ((0#12).setWidth 32)) = true ∧
         (x.setWidth 32).ssubOverflow ((0#12).setWidth 32) = false
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> bv_decide
+      exact subs_zero (x.setWidth 32)
     · show (x.setWidth 64 - (0#12).setWidth 64).msb = (x.setWidth 64).msb ∧
         (x.setWidth 64 - (0#12).setWidth 64 == 0#64) = (x.setWidth 64 == 0#64) ∧
         (!(x.setWidth 64).ult ((0#12).setWidth 64)) = true ∧
         (x.setWidth 64).ssubOverflow ((0#12).setWidth 64) = false
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> bv_decide
+      exact subs_zero (x.setWidth 64)
 
 theorem flipC_steps (a : AState) :
     ∃ a', Steps A Rd Wr flipC a a' ∧ Keep [T1] a a' ∧ a'.fl.c = !a.fl.c := by

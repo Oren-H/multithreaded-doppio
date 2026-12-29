@@ -92,7 +92,7 @@ theorem cmpCode_steps (w : Width) {x y : XRegOrXzr} (hy : Opnd y) {a : AState} {
           (!(X.setWidth 8).ult (Y.setWidth 8)) ∧
         (((X.setWidth 32 <<< 24).setWidth 64).setWidth 32).ssubOverflow (((Y.setWidth 32 <<< 24).setWidth 64).setWidth 32)
           = (X.setWidth 8).ssubOverflow (Y.setWidth 8)
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> bv_decide
+      exact top_subs (.inl ⟨rfl, rfl⟩) (up8 X) (up8 Y)
   · refine ⟨_, ⟨_, rfl, _, rfl, _, rfl, rfl⟩, ?_, ?_⟩
     · exact ((Keep.set _ _ _ (by simp)).trans (Keep.set _ _ _ (by simp))).trans (Keep.flags ..)
     · show Kraken.AArch64.StatusFlags.subs _ _ _ = _
@@ -109,7 +109,7 @@ theorem cmpCode_steps (w : Width) {x y : XRegOrXzr} (hy : Opnd y) {a : AState} {
           (!(X.setWidth 16).ult (Y.setWidth 16)) ∧
         (((X.setWidth 32 <<< 16).setWidth 64).setWidth 32).ssubOverflow (((Y.setWidth 32 <<< 16).setWidth 64).setWidth 32)
           = (X.setWidth 16).ssubOverflow (Y.setWidth 16)
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> bv_decide
+      exact top_subs (.inr ⟨rfl, rfl⟩) (up16 X) (up16 Y)
   · exact ⟨_, ⟨_, rfl, rfl⟩, Keep.flags .., arm_subs _ _⟩
   · exact ⟨_, ⟨_, rfl, rfl⟩, Keep.flags .., arm_subs _ _⟩
 
@@ -135,7 +135,7 @@ theorem addCode_steps (w : Width) (hw : isWide w = false) {x y : XRegOrXzr} (hy 
           = ((X.setWidth 8).uaddOverflow (Y.setWidth 8)) ∧
         (((X.setWidth 32 <<< 24).setWidth 64).setWidth 32).saddOverflow (((Y.setWidth 32 <<< 24).setWidth 64).setWidth 32)
           = (X.setWidth 8).saddOverflow (Y.setWidth 8)
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> bv_decide
+      exact top_adds (.inl ⟨rfl, rfl⟩) (up8 X) (up8 Y)
   · refine ⟨_, ⟨_, rfl, _, rfl, _, rfl, rfl⟩, ?_, ?_⟩
     · exact ((Keep.set _ _ _ (by simp)).trans (Keep.set _ _ _ (by simp))).trans (Keep.flags ..)
     · show Kraken.AArch64.StatusFlags.adds _ _ _ = _
@@ -152,7 +152,7 @@ theorem addCode_steps (w : Width) (hw : isWide w = false) {x y : XRegOrXzr} (hy 
           = ((X.setWidth 16).uaddOverflow (Y.setWidth 16)) ∧
         (((X.setWidth 32 <<< 16).setWidth 64).setWidth 32).saddOverflow (((Y.setWidth 32 <<< 16).setWidth 64).setWidth 32)
           = (X.setWidth 16).saddOverflow (Y.setWidth 16)
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> bv_decide
+      exact top_adds (.inr ⟨rfl, rfl⟩) (up16 X) (up16 Y)
   · cases hw
   · cases hw
 
@@ -174,18 +174,18 @@ theorem alu_res (op : Bin) (w : Width) (d : XReg) {b x : XRegOrXzr} {a : AState}
   cases w
   · show (((M.alu op.alu .W32 d b x).exec A a).reg d).setWidth 8 = op.val (X.setWidth 8) (Y.setWidth 8)
     cases op <;> simp only [M.exec, set_same, Bin.alu, Alu.eval, AState.gw, hX, hY, Bin.val]
-    · show ((X.setWidth 32 + Y.setWidth 32).setWidth 64).setWidth 8 = _; bv_decide
-    · show ((X.setWidth 32 - Y.setWidth 32).setWidth 64).setWidth 8 = _; bv_decide
-    · show ((X.setWidth 32 &&& Y.setWidth 32).setWidth 64).setWidth 8 = _; bv_decide
-    · show ((X.setWidth 32 ||| Y.setWidth 32).setWidth 64).setWidth 8 = _; bv_decide
-    · show ((X.setWidth 32 ^^^ Y.setWidth 32).setWidth 64).setWidth 8 = _; bv_decide
+    · show ((X.setWidth 32 + Y.setWidth 32).setWidth 64).setWidth 8 = _; exact (low_add _ _ 8 (by decide)).trans (BitVec.add_comm ..)
+    · show ((X.setWidth 32 - Y.setWidth 32).setWidth 64).setWidth 8 = _; exact low_sub8 _ _
+    · show ((X.setWidth 32 &&& Y.setWidth 32).setWidth 64).setWidth 8 = _; bits
+    · show ((X.setWidth 32 ||| Y.setWidth 32).setWidth 64).setWidth 8 = _; bits
+    · show ((X.setWidth 32 ^^^ Y.setWidth 32).setWidth 64).setWidth 8 = _; bits
   · show (((M.alu op.alu .W32 d b x).exec A a).reg d).setWidth 16 = op.val (X.setWidth 16) (Y.setWidth 16)
     cases op <;> simp only [M.exec, set_same, Bin.alu, Alu.eval, AState.gw, hX, hY, Bin.val]
-    · show ((X.setWidth 32 + Y.setWidth 32).setWidth 64).setWidth 16 = _; bv_decide
-    · show ((X.setWidth 32 - Y.setWidth 32).setWidth 64).setWidth 16 = _; bv_decide
-    · show ((X.setWidth 32 &&& Y.setWidth 32).setWidth 64).setWidth 16 = _; bv_decide
-    · show ((X.setWidth 32 ||| Y.setWidth 32).setWidth 64).setWidth 16 = _; bv_decide
-    · show ((X.setWidth 32 ^^^ Y.setWidth 32).setWidth 64).setWidth 16 = _; bv_decide
+    · show ((X.setWidth 32 + Y.setWidth 32).setWidth 64).setWidth 16 = _; exact (low_add _ _ 16 (by decide)).trans (BitVec.add_comm ..)
+    · show ((X.setWidth 32 - Y.setWidth 32).setWidth 64).setWidth 16 = _; exact low_sub16 _ _
+    · show ((X.setWidth 32 &&& Y.setWidth 32).setWidth 64).setWidth 16 = _; bits
+    · show ((X.setWidth 32 ||| Y.setWidth 32).setWidth 64).setWidth 16 = _; bits
+    · show ((X.setWidth 32 ^^^ Y.setWidth 32).setWidth 64).setWidth 16 = _; bits
   · show (((M.alu op.alu .W32 d b x).exec A a).reg d) = (op.val (X.setWidth 32) (Y.setWidth 32)).setWidth 64
     cases op <;> simp only [M.exec, set_same, Bin.alu, Alu.eval, AState.gw, hX, hY, Bin.val, BitVec.add_comm]
   · show (((M.alu op.alu .W64 d b x).exec A a).reg d) = (op.val (X.setWidth 64) (Y.setWidth 64)).setWidth 64

@@ -511,7 +511,7 @@ theorem div32_code {b : XReg} (hb : b ≠ TS ∧ b ≠ TD ∧ b ≠ T1 ∧ b ≠
     show _ = ((a.reg (gpr .rdx)).setWidth 32).toNat * 2 ^ 32 + ((a.reg (gpr .rax)).setWidth 32).toNat
     generalize a.reg (gpr .rdx) = x
     generalize a.reg (gpr .rax) = y
-    have : x <<< 32 ||| (y.setWidth 32).setWidth 64 = x.setWidth 32 ++ y.setWidth 32 := by bv_decide
+    have : x <<< 32 ||| (y.setWidth 32).setWidth 64 = x.setWidth 32 ++ y.setWidth 32 := by bits
     rw [this, BitVec.toNat_append, Nat.shiftLeft_eq, Nat.or_comm, ← Nat.shiftLeft_eq, Nat.or_comm,
       Nat.shiftLeft_add_eq_or_of_lt (BitVec.isLt _)]
   generalize a.reg (gpr .rdx) <<< 32 ||| ((a.reg (gpr .rax)).setWidth 32).setWidth 64 = u at hn ⊢

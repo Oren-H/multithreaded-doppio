@@ -455,7 +455,7 @@ theorem keepC_flags (V : BitVec 64) (c : Bool) :
     simp; omega
   · have h : V + (0#64 - 1#64) + BitVec.ofNat 64 true.toNat = V := by
       show V + (0#64 - 1#64) + 1#64 = V
-      bv_decide
+      exact sub_one_add_one V
     simp only [adcFlags, if_true, h, Kraken.AArch64.StatusFlags.mk.injEq, true_and]
     refine ⟨?_, ?_⟩
     · simp; try omega

@@ -156,10 +156,10 @@ theorem movzx_sim {w w' : Width} {r : Reg64} {x : RegOrMem w'} {f live : Live} {
   subst hh
   cases half <;> cases w <;> first
     | (cases hw; done)
-    | (show y &&& 0xff#64 = ((y.setWidth 8).setWidth 32).setWidth 64; bv_decide)
-    | (show y &&& 0xff#64 = ((y.setWidth 8).setWidth 64).setWidth 64; bv_decide)
-    | (show y &&& 0xffff#64 = ((y.setWidth 16).setWidth 32).setWidth 64; bv_decide)
-    | (show y &&& 0xffff#64 = ((y.setWidth 16).setWidth 64).setWidth 64; bv_decide)
+    | (show y &&& 0xff#64 = ((y.setWidth 8).setWidth 32).setWidth 64; bits)
+    | (show y &&& 0xff#64 = ((y.setWidth 8).setWidth 64).setWidth 64; bits)
+    | (show y &&& 0xffff#64 = ((y.setWidth 16).setWidth 32).setWidth 64; bits)
+    | (show y &&& 0xffff#64 = ((y.setWidth 16).setWidth 64).setWidth 64; bits)
 
 theorem movsx_sim {r : Reg64} {x : RegOrMem .W32} {f live : Live} {l : Loc}
     (hl : live.sub f = true) (h1 : fetch lab TS x = some l) {s : XData} {a : AState} (hr : Rel f s a)

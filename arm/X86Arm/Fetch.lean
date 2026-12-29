@@ -115,8 +115,16 @@ theorem loadImm_steps (d : XReg) (v : BitVec 64) (a : AState) : Steps A Rd Wr (l
      · rfl
      · simp only [execs, List.foldl_cons, List.foldl_nil, exec_movz, exec_movk, exec_movn, set_set, set_same]
        refine congrArg _ ?_
-       simp only [chunk] at *
-       bv_decide)
+       have pc : ∀ k, chunk v k = part v k := fun _ => rfl
+       clear key
+       simp only [pc] at *
+       refine ext_part fun k => ?_
+       simp only [part_movk, part_not, part_movz]
+       match k with
+       | 0 => simp
+       | 1 => simp [h1, h1']
+       | 2 => simp [h2, h2']
+       | 3 => simp [h3, h3'])
 
 /-- `d := n + v`. -/
 theorem addConst_steps (d n : XReg) (v : BitVec 64) (a : AState) (hn : n ≠ T2) (hd : d ≠ T2) :
@@ -129,21 +137,17 @@ theorem addConst_steps (d n : XReg) (v : BitVec 64) (a : AState) (hn : n ≠ T2)
   · rename_i h
     refine ⟨_, ⟨_, rfl, rfl⟩, ?_, Keep.set _ _ _ (by simp), rfl⟩
     simp only [M.exec, set_same, shImm]
-    congr 1
-    have : v < 4096#64 := h
-    simp; bv_decide
+    rw [if_neg (by simp), low12 h]
   split
   · rename_i h
     refine ⟨_, ⟨_, rfl, rfl⟩, ?_, Keep.set _ _ _ (by simp), rfl⟩
     simp only [M.exec, set_same, shImm]
-    have : -v < 4096#64 := h
-    simp; bv_decide
+    rw [if_neg (by simp), low12 h, BitVec.sub_neg]
   split
   · rename_i h
     refine ⟨_, ⟨_, rfl, _, rfl, rfl⟩, ?_, (Keep.set _ _ _ (by simp)).trans (Keep.set _ _ _ (by simp)), rfl⟩
     simp only [M.exec, set_same, shImm]
-    have : v < 0x1000000#64 := h
-    simp; bv_decide
+    rw [if_pos trivial, if_neg (by simp), BitVec.add_assoc, low24 h]
   · refine ⟨_, (loadImm_steps T2 v a).append ⟨_, rfl, rfl⟩, ?_,
       (Keep.set _ _ _ (by simp)).trans (Keep.set _ _ _ (by simp)), rfl⟩
     simp [M.exec, Alu.eval, AState.gw, set_other _ _ hn]
@@ -151,7 +155,11 @@ theorem addConst_steps (d n : XReg) (v : BitVec 64) (a : AState) (hn : n ≠ T2)
 /-! ## Addresses -/
 
 theorem scale_eq (c : Width) (x : BitVec 64) : x <<< (scaleOf c).val = x * BitVec.ofNat 64 c.bytes := by
-  cases c <;> simp only [scaleOf, Width.bytes] <;> bv_decide
+  cases c
+  · show x <<< 0 = x * 1#64; eqlin
+  · show x <<< 1 = x * 2#64; eqlin
+  · show x <<< 2 = x * 4#64; eqlin
+  · show x <<< 3 = x * 8#64; eqlin
 
 /-- A register that addresses may use as a base: scratch or one of the program. -/
 def Base (t b : XReg) : Prop := b = t ∨ ∃ r, b = gpr r
@@ -173,8 +181,7 @@ theorem addrBase_steps {t : XReg} {m : AddrExpr} {c b d} (h : addrBase lab t m =
     · cases h
       refine ⟨_, ⟨_, rfl, _, rfl, rfl⟩, ?_, (Keep.set _ _ _ (by simp)).trans (Keep.set _ _ _ (by simp)), rfl, .inl rfl⟩
       simp only [M.exec, set_same, ea]
-      generalize Int64.toBitVec _ = x
-      bv_decide
+      rw [split12]; simp
     · cases h
   · cases h
 
@@ -212,11 +219,7 @@ theorem offset_val {w : Width} {d : BitVec 64} {o : Off} (h : offset w d = some 
   · rename_i h'
     cases h
     simp only [Off.val]
-    have h1 : (-256#64).sle d := by
-      rw [BitVec.sle_eq_decide]; exact decide_eq_true h'.1
-    have h2 : d.slt 256#64 := by
-      rw [BitVec.slt_eq_decide]; exact decide_eq_true h'.2
-    bv_decide
+    exact sext9 h'.1 h'.2
   · cases h
 
 theorem addrMem_steps {w : Width} {m : AddrExpr} {c b o} (h : addrMem lab w m = some (c, b, o))
@@ -370,13 +373,13 @@ theorem replaceLow8 (x : BitVec 64) (v : BitVec 8) :
     x.replaceLow v = (x &&& ~~~0xff#64) ||| v.setWidth 64 := by
   simp only [BitVec.replaceLow, BitVec.drop]
   show ((x.extractLsb' 8 56) ++ v).setWidth 64 = _
-  bv_decide
+  bits
 
 theorem replaceLow16 (x : BitVec 64) (v : BitVec 16) :
     x.replaceLow v = (x &&& ~~~0xffff#64) ||| v.setWidth 64 := by
   simp only [BitVec.replaceLow, BitVec.drop]
   show ((x.extractLsb' 16 48) ++ v).setWidth 64 = _
-  bv_decide
+  bits
 
 /-- **The write to the destination.** -/
 theorem writeBack_steps {w : Width} {d : RegOrMem w} {m e} (h : writeBack d m = some e) {live} {s : XData} {a : AState}
@@ -404,7 +407,7 @@ theorem writeBack_steps {w : Width} {d : RegOrMem w} {m e} (h : writeBack d m = 
       show (a.set (gpr r) _).reg (gpr q) = (s.regs.set64 r (BitVec.replaceLow (s.regs.get64 r) v)).get64 q
       rw [xget_set, replaceLow8, ← old rfl, ← hv]
       split
-      · subst q; rw [set_same]; simp only [lowBits, get_reg]; simp; bv_decide
+      · subst q; rw [set_same]; simp only [lowBits, get_reg]; simp; bits
       · rename_i hq
         rw [set_other _ _ fun h => hq (gpr_inj.mp h)]
         exact hm.reg q fun h => gpr_scr q (h ▸ by simp [resReg, isWide])
@@ -414,7 +417,7 @@ theorem writeBack_steps {w : Width} {d : RegOrMem w} {m e} (h : writeBack d m = 
       show (a.set (gpr r) _).reg (gpr q) = (s.regs.set64 r (BitVec.replaceLow (s.regs.get64 r) v)).get64 q
       rw [xget_set, replaceLow16, ← old rfl, ← hv]
       split
-      · subst q; rw [set_same]; simp only [lowBits, get_reg]; simp; bv_decide
+      · subst q; rw [set_same]; simp only [lowBits, get_reg]; simp; bits
       · rename_i hq
         rw [set_other _ _ fun h => hq (gpr_inj.mp h)]
         exact hm.reg q fun h => gpr_scr q (h ▸ by simp [resReg, isWide])
