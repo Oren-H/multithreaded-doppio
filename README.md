@@ -12,7 +12,7 @@ note of the ones before it. If every worker says yes and the parts leave nothing
 | The original checker, `checker/bin/doppio`, and its proof | unchanged from Doppio; everything below the line is about it |
 | The parallel checker, `checker/par/bin/doppio-par` | works, and is tested against the original: one assembly program that parses the file and forks its workers. 1.6 to 1.8 times as fast with 4 workers on two libraries that come with Lean |
 | The proof of the parallel checker | **not finished: `doppio-par` is not verified.** A `verdict 0` of it does not carry Doppio's guarantee. Proved so far (`par/`): when every part is accepted, the whole file is accepted; and a yes of a worker means that its part is accepted, for the model of the worker in Lean. Missing: that the program's instructions do what this model says, its start code, and the bytes |
-| A version for ARM, [`arm/`](arm/README.md) | works under an emulator; **not verified.** The checker's assembly is translated by a program written in Lean. Proved: the translation keeps the meaning of a program, and what Doppio's proof says of the checker's two calls then holds of the translation. Missing: a build of the two proofs together, the bytes, the start code |
+| A version for ARM, [`arm/`](arm/README.md) | works under an emulator; **not verified.** The checker's assembly is translated by a program written in Lean. Proved: the translation keeps the meaning of a program; and if Doppio's proof about the checker's two calls holds, then the whole translated program, start code and system calls included, exits with 0 only for a file that con-leche accepts. Missing: a build of the two proofs together, the bytes |
 
 To try the parallel checker:
 

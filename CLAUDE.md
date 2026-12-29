@@ -22,9 +22,10 @@ Reuse the existing Doppio code and proofs as far as possible.
 - Next: the assembly (step 5: `cl_fold` with a range runs the model's `WorkerFold`), then the start code and the bytes
   (step 6).
 - Apart from that, `arm/`: a translator of the checker from x86-64 to AArch64. Proved: the translator keeps the meaning of
-  a program (`translate_sound`), and the release's statement about its two calls, if it holds of a text, holds of the
-  translation (`translateText_twoStep`, `arm_of`). `arm/release/X86ArmRelease/Final.lean` puts in the release's proof; it
-  has never been compiled (it needs the full build). Not proved: the bytes, the start code. `doppio-arm` is
+  a program (`translate_sound`); the release's statement about its two calls, if it holds of a text, holds of the
+  translation (`arm_of`); and then the whole AArch64 process, start code and system calls included, exits with 0 only if
+  con-leche accepts the file (`process_of`, in Kraken's semantics). `arm/release/X86ArmRelease/Final.lean` puts in the
+  release's proof; it has never been compiled (it needs the full build). Not proved: the bytes. `doppio-arm` is
   **not verified**.
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
@@ -61,8 +62,8 @@ python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; 
 (cd par && lake build)                       # recombination theorem and draft contract; prints the axioms, 2 minutes
 bash arm/build.sh                            # build arm/bin/doppio-arm (not tracked by git), 20 seconds
 python3 arm/test.py FOLDER                   # compare it with checker/bin/doppio under qemu-aarch64, 20 seconds
-(cd arm && lake build X86Arm)                # the proof of the translator, and the link to the release's statement
-(cd arm/release && lake build X86ArmRelease.Statement)  # the same with con-leche's definitions, 2 minutes
+(cd arm && lake build X86Arm)                # the proof of the translator and of the whole process
+(cd arm/release && lake build X86ArmRelease.Witness)  # the same with con-leche's definitions, 2 minutes
 bash arm/check_text.sh                       # is the translated text the one of the release's theorem? 4 minutes
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
 ```

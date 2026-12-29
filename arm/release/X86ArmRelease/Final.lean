@@ -1,4 +1,4 @@
-import X86ArmRelease.Statement
+import X86ArmRelease.Process
 import ConLecheX86.Check.FinalTwoStepOwn
 
 /-!
@@ -16,6 +16,13 @@ theorem arm_own {live : Nat → Live} {L : LabelLive} {q : AProg}
     (hq : translateText live L Version37.code Version37.rodata = some q) : ArmStatement q :=
   arm_of ConLecheX86.Check.Final.version37_two_step_own hq
 
+/-- **What `translateWhole` makes of the release's start code and text**: its process ends with the exit status 0 only if
+con-leche's checking function accepts the bytes of the file that the command line names. -/
+theorem process_own (h64 : System.Platform.numBits = 64) {live : Nat → Live} {L : LabelLive} {q : AProg}
+    (hq : translateWhole live L Start.code Start.rodata Version37.code Version37.rodata = some q) : ArmProcess q :=
+  process_of ConLecheX86.Check.Final.version37_two_step_own h64 hq
+
 #print axioms arm_own
+#print axioms process_own
 
 end X86Arm.Release

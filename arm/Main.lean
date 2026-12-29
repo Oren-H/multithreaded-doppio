@@ -1,4 +1,5 @@
-import X86Arm.Checker
+import X86Arm.Process
+import Doppio.Start.Text
 import AsmRead.Dump
 import Kraken.X64.Parser
 import Kraken.X64.LabelSet
@@ -9,24 +10,21 @@ import Kraken.AArch64.Print
 
     x86arm --whole OUT.s FILE.s ...
 
-takes the files as ONE program (all code, then the read-only data), runs `translateText` on it once and writes the
-result. That is the program of which `translateText_twoStep` speaks. The text is read in the form that the release's
-theorem has it in (`AsmRead/Read.lean`); `check_text.sh` compares the two.
+takes the files as the checker's text (all code, then the read-only data), runs `translateWhole` on it with the start
+code as `Doppio/Start/Text.lean` has it, and writes the result: ONE program with the start code, the system calls and
+the checker. That is the program of which `process_arm` speaks. The checker's text is read in the form that the
+release's theorem has it in (`AsmRead/Read.lean`); `check_text.sh` compares the two.
 
     x86arm --text OUT FILE.s ...
 
-writes the directives that `--whole` translates, one a line.
+writes the directives of the checker that `--whole` translates, one a line.
 
-    x86arm OUTDIR FILE.s ...
-
-translates each file by itself, writes `OUTDIR/FILE.s` for each and `OUTDIR/FILE.s.labels` (below), and lists the
-instructions that it cannot translate.
-
-The live flags that this program finds are an annotation that `translate` checks. The reading and the printing of
+The live flags that this program finds are an annotation that `translateWhole` checks. The reading and the printing of
 assembly text are outside the theorem.
 -/
 
 open X86Arm
+open ConLecheX86.Text
 
 instance : Inhabited XDir := ⟨.label ""⟩
 
@@ -66,19 +64,10 @@ partial def analyse (p : Array XDir) (L : Std.HashMap String Live) : Array Live 
     if let .label l := p[i]! then m := m.insert l live
   if m.toList.all fun (l, f) => L[l]? == some f then (out, m) else analyse p m
 
-inductive Item | keep (s : String) | dir
-
-/-- The lines that name sections and symbols go through; the others are for Kraken's parser. -/
-def classify (l : String) : Option Item :=
-  let l := l.trimAscii.toString
-  if l.isEmpty || l.startsWith "#" then none
-  else if l.startsWith "." && !l.endsWith ":" then some (.keep l)
-  else some .dir
-
 def showDir : ADir → String
   -- GNU as reads `adr x30, #12` as an absolute address
   | .instr ⟨.W64, .ADR _ (.int64 12)⟩ => "adr x30, .+12"
-  | d => toString d
+  | d => if d == svc then ".inst 0xd4000001" else toString d
 
 /-- Kraken's parser, in parts: its recursion is as deep as its text is long. -/
 def parseLines (src : Array String) : IO (List XDir) := do
@@ -144,12 +133,16 @@ def padded (ro : Array XDir) : Array XDir := Id.run do
     | d => out := out.push d
   return out
 
-def showProgram (q : AProg) : Array String :=
-  q.foldl (init := #[".text"]) fun out a =>
-    match a with
-    | .label l => out.push s!"{l}:"
-    | .align a none => if a == gapDir then (out.push ".section .rodata").push "    .balign 8" else out.push s!"    .balign {a}"
-    | a => out.push ("    " ++ showDir a)
+/-- The program as assembly text. Its three gaps are the changes of section, in this order; `start/link.ld` keeps it. -/
+def showProgram (q : AProg) : Array String × List String :=
+  q.foldl (init := (#[".globl _arm_start", ".section .start.text,\"ax\""],
+      [".section .start.rodata,\"a\"", ".section .checker.text,\"ax\"", ".section .checker.rodata,\"a\""]))
+    fun (out, parts) a =>
+      match a, parts with
+      | .label l, _ => (out.push s!"{l}:", parts)
+      | .align a none, _ => if a == gapDir then (out.push (parts.headD ".error \"gap\""), parts.drop 1)
+        else (out.push s!"    .balign {a}", parts)
+      | a, _ => (out.push ("    " ++ showDir a), parts)
 
 /-- The checker's text: its code and its read-only data. -/
 def readText (files : List String) : IO (XProg × XProg) := do
@@ -167,19 +160,20 @@ def writeText (out : String) (code ro : XProg) : IO Unit := do
 
 def whole (out : String) (files : List String) : IO UInt32 := do
   let (code, ro) ← readText files
-  let p := (code ++ [Kraken.Directive.align gapDir none] ++ ro).toArray
+  let p := (Start.code ++ restText Start.rodata code ro).toArray
   let (live, labels) := analyse p {}
   let L : LabelLive := (labels[·]?)
   let missing := (Kraken.X64.Program.usedLabels p.toList).filter (!labels.contains ·)
   unless missing.isEmpty do IO.eprintln s!"labels without a definition: {missing.eraseDups}"; return 1
-  let some q := translateText (fun i => (live[i]?).getD .none) L code ro
+  let some q := translateWhole (fun i => (live[i]?).getD .none) L Start.code Start.rodata code ro
     | for i in [0:p.size] do
         if (trDir L live[i]! ((live[i + 1]?).getD .none) p[i]!).isNone then
           IO.eprintln s!"not translated: directive {i}, {repr p[i]!}"
       IO.eprintln "not translated"
       return 1
+  let (lines, []) := showProgram q | IO.eprintln "the program has not four parts"; return 1
   let h ← IO.FS.Handle.mk out .write
-  for l in showProgram q do h.putStrLn l
+  for l in lines do h.putStrLn l
   IO.println s!"{p.size} directives became {q.length}"
   return 0
 
@@ -189,34 +183,5 @@ def main (args : List String) : IO UInt32 := do
     let (code, ro) ← readText files
     writeText out code ro
     return 0
-  let out :: files := args | IO.eprintln "usage: x86arm OUTDIR FILE.s ..."; return 2
-  let mut bad := 0
-  for f in files do
-    let lines := (← IO.FS.lines f).map fun l => ((l.splitOn "#").headD "")
-    let items := lines.filterMap fun l => (classify l).map fun i => (i, l)
-    let src := items.filterMap fun (i, l) => if i matches .dir then some l else none
-    let prog ← parseLines src
-    let p := prog.toArray
-    let (live, labels) := analyse p {}
-    -- a label of another file is taken to have no live flags; build.sh compares the lists of all files
-    let L : LabelLive := fun l => some ((labels[l]?).getD .none)
-    let h ← IO.FS.Handle.mk (System.FilePath.mk out / (System.FilePath.mk f).fileName.get!) .write
-    let mut k := 0
-    for (i, l) in items do
-      match i with
-      | .keep s => h.putStrLn ("    " ++ s)
-      | .dir =>
-        let d := p[k]!
-        let after := (live[k + 1]?).getD .none
-        match trDir L live[k]! after d with
-        | some c => for a in c do h.putStrLn (if a matches .label _ then showDir a else "    " ++ showDir a)
-        | none =>
-          bad := bad + 1
-          IO.println s!"{(System.FilePath.mk f).fileName.get!}: not translated: {l.trimAscii}   live before {repr live[k]!} after {repr after}"
-          h.putStrLn s!"    .error \"not translated: {l.trimAscii}\""
-        k := k + 1
-    -- for the other files: the labels of this file where a flag is live, and the labels it takes from elsewhere
-    let e ← IO.FS.Handle.mk (System.FilePath.mk out / ((System.FilePath.mk f).fileName.get! ++ ".labels")) .write
-    for (l, f) in labels.toList do if f != .none then e.putStrLn s!"live {l}"
-    for l in (Kraken.X64.Program.usedLabels prog).eraseDups do if !labels.contains l then e.putStrLn s!"uses {l}"
-  return if bad == 0 then 0 else 1
+  IO.eprintln "usage: x86arm --whole OUT.s FILE.s ... | x86arm --text OUT FILE.s ..."
+  return 2

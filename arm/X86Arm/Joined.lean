@@ -181,8 +181,11 @@ theorem Parts.own (hp : Parts p code gap ro) (h4 : Four bs.flatten) (h : trBlock
   letI := host h4 h h0 c hc
   have hl := hp.len
   have hn : code.length ≤ p.length := by omega
-  refine codeSet_own h h0 (c := c) hn ?_ ?_ ?_
-  · intro j d hj hd a
+  have h00 : pos p bs c 0 = 0 := by
+    have := place_before h4 h h0 hc (Nat.zero_le _)
+    rw [← this]; rfl
+  refine codeSet_own h (c := c) (m := 0) hn ?_ h0 ?_ ?_
+  · intro j d _ hj hd a
     rw [hp.eq, List.append_assoc, List.getElem?_append_left hj] at hd
     exact hp.code d (List.mem_of_getElem? hd) a none
   · refine tail_clean h fun j d hj hd i => ?_
@@ -196,6 +199,7 @@ theorem Parts.own (hp : Parts p code gap ro) (h4 : Four bs.flatten) (h : trBlock
       rw [Nat.zero_add]; exact place_before h4 h h0 hc hn
     unfold V2.CodeSet at hx
     rw [e1, e2] at hx
+    rw [h00]
     exact hx
 
 /-! ## The first call -/

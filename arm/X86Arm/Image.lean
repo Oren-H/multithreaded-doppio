@@ -184,6 +184,17 @@ theorem find_directive (q : AProg) [l : Layout q] {n : Nat} : ∀ {j : Nat}, n <
           rw [List.take_of_length_le hl', List.take_of_length_le (by omega)]
         omega
 
+theorem idx_mono {bs : List (List ADir)} {j k : Nat} (h : j ≤ k) : idx bs j ≤ idx bs k := by
+  induction k with
+  | zero => rw [Nat.le_zero.mp h]; exact Nat.le_refl _
+  | succ k ih =>
+    by_cases e : j = k + 1
+    · rw [e]; exact Nat.le_refl _
+    · refine Nat.le_trans (ih (by omega)) ?_
+      cases hb : bs[k]? with
+      | some b => rw [idx_succ hb]; omega
+      | none => simp [idx, List.take_add_one, hb]
+
 theorem inBlock_at (a : Int64) (n m r : Nat) (hr : r < m) (x : Nat) (hx : x = (a.toBitVec.toNat + (n + r)) % 2 ^ 64) :
     V2.InBlock (a + .ofNat n).toBitVec m x := by
   refine ⟨r, hr, ?_⟩
@@ -194,13 +205,15 @@ theorem inBlock_at (a : Int64) (n m r : Nat) (hr : r < m) (x : Nat) (hx : x = (a
   rw [this]
   omega
 
-/-- The first `n` directives, if none of them is an alignment and no flag is live at their end. -/
-theorem codeSet_own (h : trBlocks L p = some bs) (h0 : headLive p = .none) {c n : Nat} (hn : n ≤ p.length)
-    (hc : ∀ j d, j < n → (prog p)[j]? = some d → ∀ a, d ≠ .align a none) (he : liveAt p n = .none) {x : Nat}
-    (hx : V2.InBlock (ax p bs c 0).toBitVec (pos p bs c n - 0) x) : OwnSet (arm bs) x := by
+/-- The directives from `m` up to `n`, if none of them is an alignment and no flag is live at either end. -/
+theorem codeSet_own (h : trBlocks L p = some bs) {c m n : Nat} (hn : n ≤ p.length)
+    (hc : ∀ j d, m ≤ j → j < n → (prog p)[j]? = some d → ∀ a, d ≠ .align a none) (hm : liveAt p m = .none)
+    (he : liveAt p n = .none) {x : Nat}
+    (hx : V2.InBlock (ax p bs c m).toBitVec (pos p bs c n - pos p bs c m) x) : OwnSet (arm bs) x := by
   obtain ⟨r, hr, rfl⟩ := hx
-  rw [pos, he, shift_none] at hr
-  obtain ⟨j, d, h1, h2, h3, h4⟩ := find_directive (arm bs) (n := r) (j := idx bs n) (by unfold off at hr; exact hr)
+  rw [pos, pos, he, hm, shift_none] at hr
+  obtain ⟨j, d, h1, h2, h3, h4⟩ := find_directive (arm bs) (n := off bs m + r) (j := idx bs n) (by
+    show _ < off bs n; omega)
   obtain ⟨k, b, i, g1, g2, g3, g4⟩ := flatten_split h1
   have hk' : p[k]? = some (p[k].1, p[k].2) := List.getElem?_eq_getElem (by omega)
   obtain ⟨b', g5, g6⟩ := (trBlocks_get h).2 k _ _ hk'
@@ -208,8 +221,16 @@ theorem codeSet_own (h : trBlocks L p = some bs) (h0 : headLive p = .none) {c n 
   have g7 := flatten_get g2 (List.getElem?_eq_getElem g3)
   rw [← g4] at g7
   have hd : d = b[i] := Option.some.inj (h2.symm.trans g7)
+  have hmk : m ≤ k := by
+    refine Nat.le_of_not_lt fun hlt => ?_
+    have e1 : idx bs (k + 1) ≤ idx bs m := idx_mono (by omega)
+    rw [idx_succ g2] at e1
+    have e2 : (arm bs).toExecutable.sizeBefore (j + 1) ≤ off bs m :=
+      Kraken.Executable.sizeBefore_mono _ (by omega)
+    rw [size_eq (arm bs) h2] at e2
+    exact absurd (Nat.lt_of_lt_of_le h4 e2) (by omega)
   refine ⟨j, d, h2, ?_, ?_⟩
-  · have hna := hc k p[k].2 g1 (by simp [prog, hk'])
+  · have hna := hc k p[k].2 hmk g1 (by simp [prog, hk'])
     rintro a rfl
     generalize p[k].1 = f at *
     generalize p[k].2 = d' at *
@@ -219,14 +240,10 @@ theorem codeSet_own (h : trBlocks L p = some bs) (h0 : headLive p = .none) {c n 
       rw [← hd] at hy; cases hy
     | align => exact hna _ rfl
     | _ => simp at hd
-  · have z : ax p bs c 0 = l.start := by
-      have : liveAt p 0 = .none := h0
-      rw [ax_clean this, aa, off]
-      show l.start + Int64.ofNat 0 = _
-      simp
-    rw [z]
-    exact inBlock_at l.start _ _ (r - (arm bs).toExecutable.sizeBefore j) (by omega) _
-      (by rw [Nat.add_sub_cancel' h3])
+  · rw [ax_clean hm, aa]
+    refine inBlock_at l.start _ _ (off bs m + r - (arm bs).toExecutable.sizeBefore j) (by omega) _ ?_
+    rw [Nat.add_sub_cancel' h3, Int64.toBitVec_add, BitVec.toNat_add, Int64.toBitVec_ofNat', BitVec.toNat_ofNat]
+    omega
 
 /-- The addresses of the x86-64 data are addresses of the AArch64 data. -/
 theorem imageSet_mem (h : trBlocks L p = some bs) (c : Nat) {l1 : Labels} {k : Nat} {d : XDir}

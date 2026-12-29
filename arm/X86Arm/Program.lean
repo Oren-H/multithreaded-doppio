@@ -104,6 +104,69 @@ theorem ax_inj (h4 : Four bs.flatten) (h : trBlocks L p = some bs) (h0 : headLiv
   generalize pos p bs c' k = y at *
   grind
 
+/-- **One step of both runs**: the address of one of them has nothing to run, or both steps mean one on AArch64. -/
+theorem step_next (h4 : Four bs.flatten) (h : trBlocks L p = some bs) (h0 : headLive p = .none)
+    {s : XData} {v1 v2 v3 : Int64} (h1 : letI := placeWf h4 h h0 1 (by omega);
+      stepX Rd Wr Ex1 (prog p).toExecutable ⟨s, v1⟩ mid1)
+    (h2 : letI := placeWf h4 h h0 2 (by omega); stepX Rd Wr Ex2 (prog p).toExecutable ⟨s, v2⟩ mid2)
+    {g : Live} {t : AData} (ha : At p bs g v1 v2 v3) (hr : Rel g s (abs t)) :
+    (letI := placeWf h4 h h0 1 (by omega); ZeroSizePrefix ((prog p).toExecutable.directivesAtAddress v1) []) ∨
+    (letI := placeWf h4 h h0 2 (by omega); ZeroSizePrefix ((prog p).toExecutable.directivesAtAddress v2) []) ∨
+    Next Rd Wr p bs mid1 mid2 t v3 := by
+  rcases (letI := placeWf h4 h h0 1 (by omega); dirs_at (prog p) v1) with hs | ⟨m, d, hm, zm, em⟩
+  · exact .inl hs
+  rcases (letI := placeWf h4 h h0 2 (by omega); dirs_at (prog p) v2) with hs | ⟨n, d', hn, zn, en⟩
+  · exact .inr (.inl hs)
+  refine .inr (.inr ?_)
+  obtain ⟨f, km⟩ := prog_get hm
+  obtain ⟨f', kn⟩ := prog_get hn
+  have lm := (List.getElem?_eq_some_iff.mp km).1
+  have ln := (List.getElem?_eq_some_iff.mp kn).1
+  have em' := (ax_eq h4 h h0 (c := 1) (by omega) (Nat.le_of_lt lm)).symm.trans em
+  have en' := (ax_eq h4 h h0 (c := 2) (by omega) (Nat.le_of_lt ln)).symm.trans en
+  have zm' : pos p bs 1 m < pos p bs 1 (m + 1) := by
+    rw [place_size h4 h (by omega) km]; exact Nat.lt_add_of_pos_right zm
+  have zn' : pos p bs 2 n < pos p bs 2 (n + 1) := by
+    rw [place_size h4 h (by omega) kn]; exact Nat.lt_add_of_pos_right zn
+  have key : m = n ∧ g = liveAt p m ∧ v3 = aa bs m := by
+    have ha' := ha
+    generalize v1 = w at ha' em'
+    cases ha' with
+    | dir k hk =>
+      obtain ⟨a1, a2, a3⟩ := same_sized h4 h hk lm ln
+        (ax_inj h4 h h0 (by omega) (by omega) hk (Nat.le_of_lt lm) em'.symm) zm'
+        (ax_inj h4 h h0 (by omega) (by omega) hk (Nat.le_of_lt ln) en'.symm) zn'
+      exact ⟨a1, a3.symm, by unfold aa; rw [a2]⟩
+    | any =>
+      obtain ⟨a1, a2⟩ := meet_sized h4 h lm ln zm' zn'
+        (ax_inj h4 h h0 (by omega) (by omega) (Nat.le_of_lt lm) (Nat.le_of_lt ln) (em'.trans en'.symm))
+      exact ⟨a1, a2.symm, by rw [← em', ax_clean a2]⟩
+  obtain ⟨rfl, rfl, rfl⟩ := key
+  have hdd : d' = d := Option.some.inj (hn.symm.trans hm)
+  subst hdd
+  subst em
+  subst en
+  have x1 := (letI := placeWf h4 h h0 1 (by omega); stepX_at hm zm h1)
+  have x2 := (letI := placeWf h4 h h0 2 (by omega); stepX_at hm zn h2)
+  have q1 := ax_eq h4 h h0 (c := 1) (by omega) (Nat.le_of_lt lm)
+  have q2 := ax_eq h4 h h0 (c := 2) (by omega) (Nat.le_of_lt lm)
+  have q1' := ax_eq h4 h h0 (c := 1) (by omega) (k := m + 1) lm
+  have q2' := ax_eq h4 h h0 (c := 2) (by omega) (k := m + 1) lm
+  rw [q1, q1'] at x1
+  rw [q2, q2'] at x2
+  have sz : ∀ e, (prog p)[m]? = some e → (∀ n, e ≠ .label n) ∧ (∀ b, e = .byteArray b → b.size ≠ 0) ∧
+      (∀ n c, e = .word n c → n ≠ 0) := by
+    intro e he
+    unfold Layout.size at zm
+    rw [he] at zm
+    refine ⟨?_, ?_, ?_⟩
+    · rintro n rfl; exact Nat.lt_irrefl _ zm
+    · rintro b rfl; exact Nat.ne_of_gt zm
+    · rintro n c rfl; exact Nat.ne_of_gt zm
+  obtain ⟨s1, s2, s3⟩ := sz _ hm
+  exact dir_next h4 h (fun n f hn => label_at h4 h h0 hn) hm s1
+    (fun e => Nat.ne_of_lt zm' (ax_inj h4 h h0 (by omega) (by omega) (Nat.le_of_lt lm) lm e)) s2 s3 hr x1 x2
+
 /-- **The runs.** -/
 theorem runs (h4 : Four bs.flatten) (h : trBlocks L p = some bs) (h0 : headLive p = .none)
     {post1 post2 : Kraken.X64.MachineState → Prop} {x : Kraken.X64.MachineState}
@@ -121,63 +184,13 @@ theorem runs (h4 : Four bs.flatten) (h : trBlocks L p = some bs) (h0 : headLive 
     cases r2 with
     | done _ hp => exact .done _ ⟨g, x.data, x.pc, v2, ha, hr, .inr ⟨hp, .step _ _ h1 h1'⟩⟩
     | step _ mid2 h2 h2' =>
-      rcases (letI := placeWf h4 h h0 1 (by omega); dirs_at (prog p) x.pc) with hs | ⟨m, d, hm, zm, em⟩
+      rcases step_next h4 h h0 (s := x.data) (v1 := x.pc) h1 h2 ha hr with hs | hs |
+        ⟨g', s', t', w1, w2, w3, b1, b2, b3, b4, b5⟩
       · exact .done _ ⟨g, x.data, x.pc, v2, ha, hr, .inl
           ⟨(letI := placeWf h4 h h0 1 (by omega); stuck_post hs (.step _ _ h1 h1')), r2'⟩⟩
-      rcases (letI := placeWf h4 h h0 2 (by omega); dirs_at (prog p) v2) with hs | ⟨n, d', hn, zn, en⟩
       · exact .done _ ⟨g, x.data, x.pc, v2, ha, hr, .inr
           ⟨(letI := placeWf h4 h h0 2 (by omega); stuck_post hs r2'), .step _ _ h1 h1'⟩⟩
-      obtain ⟨f, km⟩ := prog_get hm
-      obtain ⟨f', kn⟩ := prog_get hn
-      have lm := (List.getElem?_eq_some_iff.mp km).1
-      have ln := (List.getElem?_eq_some_iff.mp kn).1
-      have em' := (ax_eq h4 h h0 (c := 1) (by omega) (Nat.le_of_lt lm)).symm.trans em
-      have en' := (ax_eq h4 h h0 (c := 2) (by omega) (Nat.le_of_lt ln)).symm.trans en
-      have zm' : pos p bs 1 m < pos p bs 1 (m + 1) := by
-        rw [place_size h4 h (by omega) km]; exact Nat.lt_add_of_pos_right zm
-      have zn' : pos p bs 2 n < pos p bs 2 (n + 1) := by
-        rw [place_size h4 h (by omega) kn]; exact Nat.lt_add_of_pos_right zn
-      have key : m = n ∧ g = liveAt p m ∧ v3 = aa bs m := by
-        have ha' := ha
-        generalize x.pc = w at ha' em'
-        cases ha' with
-        | dir k hk =>
-          obtain ⟨a1, a2, a3⟩ := same_sized h4 h hk lm ln
-            (ax_inj h4 h h0 (by omega) (by omega) hk (Nat.le_of_lt lm) em'.symm) zm'
-            (ax_inj h4 h h0 (by omega) (by omega) hk (Nat.le_of_lt ln) en'.symm) zn'
-          exact ⟨a1, a3.symm, by unfold aa; rw [a2]⟩
-        | any =>
-          obtain ⟨a1, a2⟩ := meet_sized h4 h lm ln zm' zn'
-            (ax_inj h4 h h0 (by omega) (by omega) (Nat.le_of_lt lm) (Nat.le_of_lt ln) (em'.trans en'.symm))
-          exact ⟨a1, a2.symm, by rw [← em', ax_clean a2]⟩
-      obtain ⟨rfl, rfl, rfl⟩ := key
-      have hdd : d' = d := Option.some.inj (hn.symm.trans hm)
-      subst hdd
-      obtain ⟨y, vx⟩ := x
-      subst em
-      subst en
-      have x1 := (letI := placeWf h4 h h0 1 (by omega); stepX_at hm zm h1)
-      have x2 := (letI := placeWf h4 h h0 2 (by omega); stepX_at hm zn h2)
-      have q1 := ax_eq h4 h h0 (c := 1) (by omega) (Nat.le_of_lt lm)
-      have q2 := ax_eq h4 h h0 (c := 2) (by omega) (Nat.le_of_lt lm)
-      have q1' := ax_eq h4 h h0 (c := 1) (by omega) (k := m + 1) lm
-      have q2' := ax_eq h4 h h0 (c := 2) (by omega) (k := m + 1) lm
-      dsimp only at x1 x2 q1 q2 q1' q2'
-      rw [q1, q1'] at x1
-      rw [q2, q2'] at x2
-      have sz : ∀ e, (prog p)[m]? = some e → (∀ n, e ≠ .label n) ∧ (∀ b, e = .byteArray b → b.size ≠ 0) ∧
-          (∀ n c, e = .word n c → n ≠ 0) := by
-        intro e he
-        unfold Layout.size at zm
-        rw [he] at zm
-        refine ⟨?_, ?_, ?_⟩
-        · rintro n rfl; exact Nat.lt_irrefl _ zm
-        · rintro b rfl; exact Nat.ne_of_gt zm
-        · rintro n c rfl; exact Nat.ne_of_gt zm
-      obtain ⟨s1, s2, s3⟩ := sz _ hm
-      obtain ⟨g', s', t', w1, w2, w3, b1, b2, b3, b4, b5⟩ := dir_next h4 h (fun n f hn => label_at h4 h h0 hn) hm s1
-        (fun e => Nat.ne_of_lt zm' (ax_inj h4 h h0 (by omega) (by omega) (Nat.le_of_lt lm) lm e)) s2 s3 hr x1 x2
-      exact b5 _ (ih _ b3 (h2' _ b4) b1 b2)
+      · exact b5 _ (ih _ b3 (h2' _ b4) b1 b2)
 
 end
 

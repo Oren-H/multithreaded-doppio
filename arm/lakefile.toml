@@ -19,7 +19,7 @@ rev = "f354d1e3462ad3c6d4c8a66fa336ea7d6ed831e0"
 # The translator and the proof.
 [[lean_lib]]
 name = "X86Arm"
-globs = ["X86Arm.*"]
+globs = ["X86Arm.+"]
 
 # From the release, without its proof: the definitions of the statement about the checker's two calls, and the laws of
 # the assertions about memory in it. The files are the release's own; only their build output lies here.
@@ -32,6 +32,12 @@ globs = ["ConLecheStatement.+"]
 name = "X86WP"
 srcDir = ".."
 globs = ["X86WP.Heap.Basic", "X86WP.Heap.Laws", "X86WP.Heap.Bytes"]
+
+# From the release: the contract of the system calls, and the text of the start code.
+[[lean_lib]]
+name = "DoppioStart"
+srcDir = ".."
+globs = ["Doppio.Start.Os", "Doppio.Start.OsFacts", "Doppio.Start.Step", "Doppio.Start.Text", "Doppio.Start.CommandLine"]
 
 # The release's reader of assembly text, for check_text.sh.
 [[lean_lib]]
