@@ -15,7 +15,7 @@ after it. The goal is a proof about the bytes of the binary (stage 4).
 | 3: recombination theorem | **proved**, checked by Lean: `recombine`, `recombine_ranges`, `recombine_loop`, `recombine_loopJ` in `par/DoppioPar/Recombine.lean`; axioms `propext`, `Classical.choice`, `Quot.sound` |
 | 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
 | 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
-| 5: assembly | **proved but for one hypothesis**: an exit 0 of `rg_cl_fold` with a range is the worker's claim, later tries included, at the release's own parts (`cl_fold_claim_with` in `par/DoppioParAsm/Release/ClFold.lean`; same three axioms). The hypothesis `Rest` stands for three theorems of the release that are not joined to it yet, and the file is so far checked only with a stand-in for one release file (`ClosedF2`); see step 5 |
+| 5: assembly | **proved but for one hypothesis**: an exit 0 of `rg_cl_fold` with a range is the worker's claim, later tries included, at the release's own parts (`cl_fold_claim_with` in `par/DoppioParAsm/Release/ClFold.lean`; same three axioms). The hypothesis `Rest` stands for three theorems of the release that are not joined to it yet; see step 5 |
 | 6: start code and bytes | not begun |
 
 The code differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
@@ -485,15 +485,13 @@ records `lo` to `hi - 1` of the file, each in the environment of all the records
 - the places of the texts: the release's code and data, and the worker's five texts.
 
 **Missing:**
-1. A build of `Release/PartsAt.lean` and `Release/ClFold.lean` with the release's real files. So far Lean has checked these two with a
-   stand-in for `ConLecheX86.F2.Compose.ClosedF2`, whose theorem has no proof there. They import that file by way of others and do not
-   use the theorem (it would show as `sorryAx` among their axioms). The other files of `Release/` are built with the real ones.
-2. `Rest`: import the three theorems. That takes about 900 further modules of the release for the front and about 4500 for the
+1. `Rest`: import the three theorems. That takes about 900 further modules of the release for the front and about 4500 for the
    checker proper.
-3. The statement files: what a child is called with, and what its 0 means.
+2. The statement files: what a child is called with, and what its 0 means.
 
-**What it needs.** No large machine: 15 GB of memory with 28 GB of swap built all of the release that was needed so far, `PinData_7dff9c53` (36 minutes, about
-21 GB) among it. `ConLecheX86/F2/Compose/ClosedUses.lean`, which only `PartsAt.lean` and `ClFold.lean` need, wants more than 20 GB as well.
+**What it needs.** No large machine: 4 processors and 15 GB of memory with 28 GB of swap built all of the release that was needed so far. Two files take about 20 GB
+each: `ConLecheX86Text/PinData_7dff9c53.lean` (36 minutes) and `ConLecheX86/F2/Compose/ClosedUses.lean` (2 hours, most of it swapping while Lean gives
+memory back), which only `PartsAt.lean` and `ClFold.lean` need. Build nothing else beside these two.
 
 ### Step 6: start code, headline, bytes (stage 4)
 6a. The contract and the statement: review the draft in `par/DoppioParOs/Contract.lean`; tests on a real Linux that compare it
