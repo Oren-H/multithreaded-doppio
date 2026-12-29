@@ -97,3 +97,15 @@ globs = ["DoppioParStart.+"]
 [[lean_lib]]
 name = "DoppioParLink"
 globs = ["DoppioParLink.+"]
+
+# The bytes of checker/par/bin/doppio-par as Lean data, and the theorems that it holds the texts. checker/par/layer.sh writes the files;
+# they are not tracked by git. Not a default target.
+[[lean_lib]]
+name = "DoppioParBinary"
+globs = ["DoppioParBinary.+"]
+
+# The theorem about the bytes of doppio-par. It imports the whole of the above and with it nearly all of the release's proof: many hours
+# from nothing. Not a default target.
+[[lean_lib]]
+name = "DoppioParTheorem"
+globs = ["DoppioParTheorem.+"]
