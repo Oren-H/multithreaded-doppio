@@ -9,7 +9,7 @@
 #   bash arm/kernel.sh              the check, for a machine with 16 GB: the checker's text is read by kernel/CheckerText
 #   bash arm/kernel.sh --theorem    and doppio_arm_of (release/X86ArmTheorem/Binary.lean), in the project arm/release
 #   bash arm/kernel.sh --release    doppio_arm_sound (Final.lean): with the release's whole proof and its own module of the
-#                                   text; tens of gigabytes of memory. NEVER RUN YET.
+#                                   text; hours, and tens of gigabytes of memory or swap (README.md, "The whole build")
 #   bash arm/kernel.sh --write      write the files only
 set -euo pipefail
 cd "$(dirname "$0")"

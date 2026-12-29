@@ -29,9 +29,11 @@ Reuse the existing Doppio code and proofs as far as possible.
   the decoder and the process of a file are in `arm/X86Arm/Bytes/`). Lean's kernel has checked that `doppio-arm` holds
   the translation of the checker's text, and its SHA-256 (`arm/kernel.sh`, `arm/X86Arm/Kernel/`), which gives
   `doppio_arm_of` (`arm/release/X86ArmTheorem/Binary.lean`): the theorem about this binary, with the release's
-  statement about the two calls as its one premise. Missing: `doppio_arm_sound` (`X86ArmTheorem/Final.lean`), which
-  puts in the release's proof and has never been compiled (it needs the full build). Until then `doppio-arm` is **not
-  verified**.
+  statement about the two calls as its one premise. `doppio_arm_sound` (`X86ArmTheorem/Final.lean`) puts in the release's
+  proof: compiled on 2026-12-29 together with the whole proof of the release, the usual three axioms, no `sorry`. So
+  `doppio-arm` is **verified**, as the file with the SHA-256 `105c20dc…`, given Kraken's AArch64 semantics, the decoder
+  and the contract of Linux (`arm/README.md`, "What is taken for granted"). Not done: a check by further checkers
+  (steps 4 to 7 of `check.sh`), a run on real ARM hardware.
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
 
@@ -72,7 +74,7 @@ python3 arm/test.py FOLDER                   # compare it with checker/bin/doppi
 (cd arm/release && lake build X86ArmRelease.Witness X86ArmRelease.File)  # the same with con-leche's definitions, 2 minutes
 (cd arm/release && lake build X86ArmRelease.Headline)  # and with its models, 5 minutes
 bash arm/kernel.sh                           # Lean's kernel checks the bytes of doppio-arm, 10 minutes from nothing, 16 GB
-bash arm/kernel.sh --theorem                 # and doppio_arm_of, 15 minutes; --release: needs the full build, never run
+bash arm/kernel.sh --theorem                 # and doppio_arm_of, 15 minutes; --release: doppio_arm_sound, 7 hours from nothing
 python3 arm/kernel/test.py                   # after kernel.sh: the kernel refuses changed binaries, 20 seconds
 bash arm/check_text.sh                       # is the translated text the one of the release's theorem? 4 minutes
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
