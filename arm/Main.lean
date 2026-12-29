@@ -1,4 +1,5 @@
-import X86Arm.Translate
+import X86Arm.Checker
+import AsmRead.Dump
 import Kraken.X64.Parser
 import Kraken.X64.LabelSet
 import Kraken.AArch64.Print
@@ -8,8 +9,13 @@ import Kraken.AArch64.Print
 
     x86arm --whole OUT.s FILE.s ...
 
-takes the files as ONE program (all code, then the read-only data), runs `translate` on it once and writes the result,
-and in `OUT.s.labels` the labels with and without live flags. That is the program of which `translate_sound` speaks.
+takes the files as ONE program (all code, then the read-only data), runs `translateText` on it once and writes the
+result. That is the program of which `translateText_twoStep` speaks. The text is read in the form that the release's
+theorem has it in (`AsmRead/Read.lean`); `check_text.sh` compares the two.
+
+    x86arm --text OUT FILE.s ...
+
+writes the directives that `--whole` translates, one a line.
 
     x86arm OUTDIR FILE.s ...
 
@@ -124,42 +130,65 @@ def readFile (f : String) : IO (Array XDir × Array XDir) := do
   try return ((← parseLines code).toArray, ro)
   catch e => throw (.userError s!"{f}: {e}")
 
-/-- Between the code and the data. A placement may give it any size, so it stands for the gap between the segments. -/
-def gapDir : Nat := 4096
+/-- Each alignment as the zero bytes that it takes when the data starts at a multiple of 8. -/
+def padded (ro : Array XDir) : Array XDir := Id.run do
+  let mut out := #[]
+  let mut off := 0
+  for d in ro do
+    match d with
+    | .align a none =>
+      let n := (a - off % a) % a
+      if n > 0 then out := out.push (.byteArray ⟨Array.replicate n 0⟩)
+      off := off + n
+    | .word n _ => out := out.push d; off := off + n
+    | d => out := out.push d
+  return out
 
-def whole (out : String) (files : List String) : IO UInt32 := do
+def showProgram (q : AProg) : Array String :=
+  q.foldl (init := #[".text"]) fun out a =>
+    match a with
+    | .label l => out.push s!"{l}:"
+    | .align a none => if a == gapDir then (out.push ".section .rodata").push "    .balign 8" else out.push s!"    .balign {a}"
+    | a => out.push ("    " ++ showDir a)
+
+/-- The checker's text: its code and its read-only data. -/
+def readText (files : List String) : IO (XProg × XProg) := do
   -- the first call loads the parser's tables, which may not happen twice at once
   discard <| parseLines #["nop"]
   let tasks ← files.mapM fun f => IO.asTask (readFile f)
   let parts ← tasks.mapM fun t => IO.ofExcept t.get
-  let p := (parts.map (·.1)).foldl (· ++ ·) #[] ++ #[.align gapDir none] ++ (parts.map (·.2)).foldl (· ++ ·) #[]
+  return (((parts.map (·.1)).foldl (· ++ ·) #[]).toList, (padded ((parts.map (·.2)).foldl (· ++ ·) #[])).toList)
+
+/-- One line for each directive, for `check_text.sh`. -/
+def writeText (out : String) (code ro : XProg) : IO Unit := do
+  let h ← IO.FS.Handle.mk out .write
+  for (part, p) in [("code", code), ("rodata", ro)] do
+    for d in p do h.putStrLn s!"{part}\t{AsmRead.directiveLine d}{AsmRead.extraCol d}"
+
+def whole (out : String) (files : List String) : IO UInt32 := do
+  let (code, ro) ← readText files
+  let p := (code ++ [Kraken.Directive.align gapDir none] ++ ro).toArray
   let (live, labels) := analyse p {}
   let L : LabelLive := (labels[·]?)
   let missing := (Kraken.X64.Program.usedLabels p.toList).filter (!labels.contains ·)
   unless missing.isEmpty do IO.eprintln s!"labels without a definition: {missing.eraseDups}"; return 1
-  let some q := translate L (live.zip p).toList
+  let some q := translateText (fun i => (live[i]?).getD .none) L code ro
     | for i in [0:p.size] do
         if (trDir L live[i]! ((live[i + 1]?).getD .none) p[i]!).isNone then
           IO.eprintln s!"not translated: directive {i}, {repr p[i]!}"
+      IO.eprintln "not translated"
       return 1
-  -- the theorem asks that no label is defined twice
-  let names := Kraken.Program.labels q
-  if (Std.HashSet.ofList names).size != names.length then IO.eprintln "a label is defined twice"; return 1
   let h ← IO.FS.Handle.mk out .write
-  h.putStrLn ".text"
-  for a in q do
-    match a with
-    | .label l => h.putStrLn s!"{l}:"
-    | .align a none => h.putStrLn (if a == gapDir then ".section .rodata" else s!"    .balign {a}")
-    | a => h.putStrLn ("    " ++ showDir a)
-  -- `translate_sound` is about runs that start at a label without live flags: build.sh looks up the entries here
-  let e ← IO.FS.Handle.mk (out ++ ".labels") .write
-  for (l, f) in labels.toList do e.putStrLn (if f == .none then s!"clean {l}" else s!"live {l}")
+  for l in showProgram q do h.putStrLn l
   IO.println s!"{p.size} directives became {q.length}"
   return 0
 
 def main (args : List String) : IO UInt32 := do
   if let "--whole" :: out :: files := args then return ← whole out files
+  if let "--text" :: out :: files := args then
+    let (code, ro) ← readText files
+    writeText out code ro
+    return 0
   let out :: files := args | IO.eprintln "usage: x86arm OUTDIR FILE.s ..."; return 2
   let mut bad := 0
   for f in files do

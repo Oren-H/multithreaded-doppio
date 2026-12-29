@@ -80,11 +80,13 @@ theorem dir_next (h4 : Four bs.flatten) (h : trBlocks L p = some bs)
         exact op_next hl hlt hb h1 hr x1 x2
   · cases ht
 
-/-- **States that belong together**, with the x86-64 state in `post1` or `post2`. -/
+/-- **States that belong together**: the x86-64 state has `post1` and is in the run `E2`, or has `post2` and is in the
+run `E1`. -/
 def Match (p : List (Live × XDir)) (bs : List (List ADir))
     [WellFormedLayout (Instr := AInstr) (Const := Kraken.AArch64.ConstExpr) bs.flatten]
-    (post1 post2 : Kraken.X64.MachineState → Prop) (t : Kraken.AArch64.MachineState) : Prop :=
-  ∃ g s v1 v2, At p bs g v1 v2 t.pc ∧ Rel g s (abs t.data) ∧ (post1 ⟨s, v1⟩ ∨ post2 ⟨s, v2⟩)
+    (post1 post2 E1 E2 : Kraken.X64.MachineState → Prop) (t : Kraken.AArch64.MachineState) : Prop :=
+  ∃ g s v1 v2, At p bs g v1 v2 t.pc ∧ Rel g s (abs t.data) ∧
+    (post1 ⟨s, v1⟩ ∧ E2 ⟨s, v2⟩ ∨ post2 ⟨s, v2⟩ ∧ E1 ⟨s, v1⟩)
 
 theorem ax_inj (h4 : Four bs.flatten) (h : trBlocks L p = some bs) (h0 : headLive p = .none) {c c' : Nat} (hc : c ≤ 2)
     (hc' : c' ≤ 2) {j k : Nat} (hj : j ≤ p.length) (hk : k ≤ p.length) (e : ax p bs c j = ax p bs c' k) :
@@ -109,20 +111,22 @@ theorem runs (h4 : Four bs.flatten) (h : trBlocks L p = some bs) (h0 : headLive 
     {v2 v3 : Int64} (r2 : letI := placeWf h4 h h0 2 (by omega);
       Eventually (stepX Rd Wr Ex2 (prog p).toExecutable) post2 ⟨x.data, v2⟩)
     {g : Live} {t : AData} (ha : At p bs g x.pc v2 v3) (hr : Rel g x.data (abs t)) :
-    RunA Rd Wr bs (Match p bs post1 post2) ⟨t, v3⟩ := by
+    RunA Rd Wr bs (Match p bs post1 post2
+      (letI := placeWf h4 h h0 1 (by omega); Eventually (stepX Rd Wr Ex1 (prog p).toExecutable) post1)
+      (letI := placeWf h4 h h0 2 (by omega); Eventually (stepX Rd Wr Ex2 (prog p).toExecutable) post2)) ⟨t, v3⟩ := by
   induction r1 generalizing v2 v3 g t with
-  | done x hp => exact .done _ ⟨g, x.data, x.pc, v2, ha, hr, .inl hp⟩
+  | done x hp => exact .done _ ⟨g, x.data, x.pc, v2, ha, hr, .inl ⟨hp, r2⟩⟩
   | step x mid1 h1 h1' ih =>
     have r2' := r2
     cases r2 with
-    | done _ hp => exact .done _ ⟨g, x.data, x.pc, v2, ha, hr, .inr hp⟩
+    | done _ hp => exact .done _ ⟨g, x.data, x.pc, v2, ha, hr, .inr ⟨hp, .step _ _ h1 h1'⟩⟩
     | step _ mid2 h2 h2' =>
       rcases (letI := placeWf h4 h h0 1 (by omega); dirs_at (prog p) x.pc) with hs | ⟨m, d, hm, zm, em⟩
       · exact .done _ ⟨g, x.data, x.pc, v2, ha, hr, .inl
-          (letI := placeWf h4 h h0 1 (by omega); stuck_post hs (.step _ _ h1 h1'))⟩
+          ⟨(letI := placeWf h4 h h0 1 (by omega); stuck_post hs (.step _ _ h1 h1')), r2'⟩⟩
       rcases (letI := placeWf h4 h h0 2 (by omega); dirs_at (prog p) v2) with hs | ⟨n, d', hn, zn, en⟩
       · exact .done _ ⟨g, x.data, x.pc, v2, ha, hr, .inr
-          (letI := placeWf h4 h h0 2 (by omega); stuck_post hs r2')⟩
+          ⟨(letI := placeWf h4 h h0 2 (by omega); stuck_post hs r2'), .step _ _ h1 h1'⟩⟩
       obtain ⟨f, km⟩ := prog_get hm
       obtain ⟨f', kn⟩ := prog_get hn
       have lm := (List.getElem?_eq_some_iff.mp km).1
@@ -179,9 +183,6 @@ end
 
 /-! ## The main theorem -/
 
-/-- The addresses of the program `q`'s bytes. -/
-def Inside (q : AProg) [l : Layout q] (v : Int64) : Prop := ∃ n : Nat, n < Program.size q ∧ v = l.start + .ofNat n
-
 /-- The AArch64 state `t` belongs to the x86-64 state `s`, with `v1` and `v2` as its program counters in the two
 placements, and `s` has `post1` or `post2`: the registers, the memory and the flags in `g` agree, and the program
 counters agree or, where a flag is live, lie inside the program. -/
@@ -202,25 +203,82 @@ theorem off_end (h : trBlocks L p = some bs) :
     List.take_of_length_le]
   simp [Layout.apply]
 
-theorem Match.shows (h4 : Four bs.flatten) (h : trBlocks L p = some bs) {post1 post2 t}
-    (hm : Match p bs post1 post2 t) : ∃ g s v1 v2, Shows (arm bs) post1 post2 t g s v1 v2 := by
+theorem live_inside (h4 : Four bs.flatten) (h : trBlocks L p = some bs) {k : Nat} (hk : k ≤ p.length)
+    (hf : liveAt p k ≠ .none) :
+    Inside (arm bs) (ax p bs 1 k) ∧ Inside (arm bs) (ax p bs 2 k) ∧ Inside (arm bs) (aa bs k) := by
+  have g1 := pos_mono h4 h (c := 1) (by omega) hk (Nat.le_refl _)
+  have g2 := gap h4 h (k := k) (j := p.length) hf (Nat.le_refl _)
+  have g3 : off bs p.length = Program.size (arm bs) := off_end h
+  simp only [pos, shift, hf, liveAt_end (Nat.le_refl p.length), ite_true, ite_false] at g1
+  rw [g3] at g1 g2
+  refine ⟨⟨off bs k + 1, by omega, ?_⟩, ⟨off bs k + 2, by omega, ?_⟩, ⟨off bs k, by omega, rfl⟩⟩ <;>
+    simp only [ax, pos, shift, hf, ite_false]
+
+theorem Match.shows (h4 : Four bs.flatten) (h : trBlocks L p = some bs) {post1 post2 E1 E2 t}
+    (hm : Match p bs post1 post2 E1 E2 t) : ∃ g s v1 v2, Shows (arm bs) post1 post2 t g s v1 v2 := by
   obtain ⟨d, v⟩ := t
   obtain ⟨g, s, v1, v2, ha, hr, hp⟩ := hm
-  refine ⟨g, s, v1, v2, hr, hp, ?_⟩
+  refine ⟨g, s, v1, v2, hr, hp.imp And.left And.left, ?_⟩
   dsimp only at ha ⊢
   cases ha with
   | any => exact .inl ⟨rfl, rfl⟩
   | dir k hk =>
     by_cases hf : liveAt p k = .none
     · exact .inl ⟨ax_clean hf, ax_clean hf⟩
-    · right
-      have g1 := pos_mono h4 h (c := 1) (by omega) hk (Nat.le_refl _)
-      have g2 := gap h4 h (k := k) (j := p.length) hf (Nat.le_refl _)
-      have g3 : off bs p.length = Program.size (arm bs) := off_end h
-      simp only [pos, shift, hf, liveAt_end (Nat.le_refl p.length), if_true, if_false] at g1
-      rw [g3] at g1 g2
-      refine ⟨hf, ⟨off bs k + 1, by omega, ?_⟩, ⟨off bs k + 2, by omega, ?_⟩, ⟨off bs k, by omega, rfl⟩⟩ <;>
-        simp only [ax, pos, shift, hf, if_false]
+    · exact .inr ⟨hf, live_inside h4 h hk hf⟩
+
+/-- At an address outside the AArch64 program nothing of the x86-64 program starts either. -/
+theorem outside_stuck (h4 : Four bs.flatten) (h : trBlocks L p = some bs) (h0 : headLive p = .none) {c : Nat}
+    (hc : c ≤ 2) {ra : Int64} (ho : ¬ Inside (arm bs) ra) :
+    letI := placeWf h4 h h0 c hc
+    ZeroSizePrefix ((prog p).toExecutable.directivesAtAddress ra) [] := by
+  letI := placeWf h4 h h0 c hc
+  refine (dirs_at (prog p) ra).resolve_right ?_
+  rintro ⟨m, d, hm, zm, em⟩
+  obtain ⟨f, km⟩ := prog_get hm
+  have lm := (List.getElem?_eq_some_iff.mp km).1
+  have em' := (ax_eq h4 h h0 (c := c) hc (Nat.le_of_lt lm)).symm.trans em
+  have h1 : pos p bs c m < pos p bs c (m + 1) := by
+    rw [place_size h4 h hc km]; exact Nat.lt_add_of_pos_right zm
+  have h2 := pos_mono h4 h hc (show m + 1 ≤ p.length from lm) (Nat.le_refl _)
+  have h3 : pos p bs c p.length = Program.size (arm bs) := by
+    rw [pos, liveAt_end (Nat.le_refl _), shift_none]; exact off_end h
+  exact ho ⟨pos p bs c m, by omega, em'.symm⟩
+
+/-- **Both runs return, or neither**: a return address outside the program is the end of both. -/
+theorem runs_return (h4 : Four bs.flatten) (h : trBlocks L p = some bs) (h0 : headLive p = .none)
+    {Rd Wr : Nat → Prop} {Ex1 Ex2 : Std.Rco Int64 → Prop} {Q1 Q2 : XData → Prop} {ra : Int64}
+    (ho : ¬ Inside (arm bs) ra) {s : XData} {v1 v2 v3 : Int64}
+    (r1 : letI := placeWf h4 h h0 1 (by omega);
+      Eventually (stepX Rd Wr Ex1 (prog p).toExecutable) (fun x => x.pc = ra ∧ Q1 x.data) ⟨s, v1⟩)
+    (r2 : letI := placeWf h4 h h0 2 (by omega);
+      Eventually (stepX Rd Wr Ex2 (prog p).toExecutable) (fun x => x.pc = ra ∧ Q2 x.data) ⟨s, v2⟩)
+    {g : Live} {t : AData} (ha : At p bs g v1 v2 v3) (hr : Rel g s (abs t)) :
+    RunA Rd Wr bs (fun t' => t'.pc = ra ∧ ∃ s', Rel .none s' (abs t'.data) ∧ Q1 s' ∧ Q2 s') ⟨t, v3⟩ := by
+  refine eventually_weaken _ _ _ _ ?_ (runs h4 h h0 r1 r2 ha hr)
+  intro t' hm
+  obtain ⟨g', s', w1, w2, ha', hr', hp'⟩ := hm
+  have key : (w1 = ra ∨ w2 = ra) → w1 = ra ∧ w2 = ra ∧ t'.pc = ra := by
+    intro hw
+    obtain ⟨d, v⟩ := t'
+    dsimp only at ha' ⊢
+    cases ha' with
+    | any => rcases hw with rfl | rfl <;> exact ⟨rfl, rfl, rfl⟩
+    | dir k hk =>
+      by_cases hf : liveAt p k = .none
+      · rw [ax_clean hf, ax_clean hf] at *
+        rcases hw with rfl | rfl <;> exact ⟨rfl, rfl, rfl⟩
+      · obtain ⟨i1, i2, _⟩ := live_inside h4 h hk hf
+        exact absurd (hw.elim (fun e => e ▸ i1) (fun e => e ▸ i2)) ho
+  rcases hp' with ⟨⟨e, q1⟩, e2⟩ | ⟨⟨e, q2⟩, e1⟩
+  · obtain ⟨_, k2, k3⟩ := key (.inl e)
+    subst k2
+    exact ⟨k3, s', hr'.weaken (sub_none _), q1,
+      (letI := placeWf h4 h h0 2 (by omega); stuck_post (outside_stuck h4 h h0 (by omega) ho) e2).2⟩
+  · obtain ⟨k1, _, k3⟩ := key (.inr e)
+    subst k1
+    exact ⟨k3, s', hr'.weaken (sub_none _),
+      (letI := placeWf h4 h h0 1 (by omega); stuck_post (outside_stuck h4 h h0 (by omega) ho) e1).2, q2⟩
 
 end
 

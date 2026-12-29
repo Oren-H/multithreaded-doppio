@@ -1,4 +1,4 @@
-import X86Arm.Run
+import X86Arm.Statement
 
 /-!
 # The two x86-64 placements that belong to an AArch64 placement
@@ -72,7 +72,7 @@ inductive Shape (f live : Live) : XDir → List ADir → Prop
   | instr {i b} : b ≠ [] → (∀ x ∈ b, ∃ y, x = .instr y) → Shape f live (.instr i) b
   | label {l} : f = live → Shape f live (.label l) [.label l]
   | bytes {c} : f = .none → live = .none → Shape f live (.byteArray c) [.byteArray c]
-  | word {n e e'} : f = .none → live = .none → Shape f live (.word n e) [.word n e']
+  | word {n e e'} : f = .none → live = .none → trConst e = some e' → Shape f live (.word n e) [.word n e']
   | align {a} : f = .none → live = .none → Shape f live (.align a none) [.align a none]
 
 theorem trDir_shape {L : LabelLive} {f live d b} (h : trDir L f live d = some b) : Shape f live d b := by
@@ -86,8 +86,8 @@ theorem trDir_shape {L : LabelLive} {f live d b} (h : trDir L f live d = some b)
     · cases h
   · split at h
     · rename_i h1
-      obtain ⟨e, _, rfl⟩ := Option.map_eq_some_iff.mp h
-      exact .word h1.1 h1.2
+      obtain ⟨e, he, rfl⟩ := Option.map_eq_some_iff.mp h
+      exact .word h1.1 h1.2 he
     · cases h
   · split at h
     · rename_i h1; cases h; exact .align h1.2.1 h1.2.2
@@ -152,9 +152,6 @@ def place [l : Layout (Instr := AInstr) (Const := Kraken.AArch64.ConstExpr) bs.f
   instrSize_pos _ := by omega
   alignSize k := pos p bs c (k + 1) - pos p bs c k
 
-/-- Every instruction has four bytes. -/
-def Four (q : AProg) [l : Layout q] : Prop := ∀ (i : Nat) (x : AInstr), q[i]? = some (.instr x) → l.instrSize i = 4
-
 variable [l : WellFormedLayout (Instr := AInstr) (Const := Kraken.AArch64.ConstExpr) bs.flatten]
 
 /-- The size of a block. -/
@@ -201,7 +198,7 @@ theorem off_succ (h4 : Four bs.flatten) (h : trBlocks L p = some bs) {k : Nat} {
     unfold Layout.size at e; rw [sz _ rfl] at e
     have e : off bs (k + 1) = off bs k + _ := e
     exact .inr (.inr ⟨h1, h2, by omega, .inl ⟨_, rfl, e⟩⟩)
-  | word h1 h2 =>
+  | word h1 h2 _ =>
     have e := one _ rfl
     unfold Layout.size at e; rw [sz _ rfl] at e
     have e : off bs (k + 1) = off bs k + _ := e
@@ -254,9 +251,9 @@ theorem place_before (h4 : Four bs.flatten) (h : trBlocks L p = some bs) (h0 : h
 
 theorem idx_end : idx bs bs.length = bs.flatten.length := by simp [idx, List.length_flatten]
 
+omit l in
 theorem labels_eq (h : trBlocks L p = some bs) :
     Program.labels (Instr := AInstr) (Const := Kraken.AArch64.ConstExpr) bs.flatten = Program.labels (prog p) := by
-  clear l
   induction p generalizing bs with
   | nil => cases h; rfl
   | cons x p ih =>

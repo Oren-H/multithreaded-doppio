@@ -21,6 +21,25 @@ rev = "f354d1e3462ad3c6d4c8a66fa336ea7d6ed831e0"
 name = "X86Arm"
 globs = ["X86Arm.*"]
 
+# From the release, without its proof: the definitions of the statement about the checker's two calls, and the laws of
+# the assertions about memory in it. The files are the release's own; only their build output lies here.
+[[lean_lib]]
+name = "ConLecheStatement"
+srcDir = ".."
+globs = ["ConLecheStatement.+"]
+
+[[lean_lib]]
+name = "X86WP"
+srcDir = ".."
+globs = ["X86WP.Heap.Basic", "X86WP.Heap.Laws", "X86WP.Heap.Bytes"]
+
+# The release's reader of assembly text, for check_text.sh.
+[[lean_lib]]
+name = "AsmRead"
+srcDir = ".."
+globs = ["AsmRead.*"]
+leanOptions = { weak.Elab.async = false }
+
 # The program: reads assembly files, writes assembly files. Not trusted.
 [[lean_exe]]
 name = "x86arm"

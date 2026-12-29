@@ -1,0 +1,23 @@
+# The translator's theorem at the text of the release, with the release's own proof. This needs con-leche and, for
+# X86ArmRelease.Final, the whole proof of the release (see ../../VERIFY.md), so it is a project of its own.
+name = "x86arm-release"
+version = "0.1.0"
+defaultTargets = ["X86ArmRelease"]
+allowNonModules = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "doppio"
+path = "../.."
+
+[[lean_lib]]
+name = "X86Arm"
+srcDir = ".."
+globs = ["X86Arm.+"]
+
+[[lean_lib]]
+name = "X86ArmRelease"
+globs = ["X86ArmRelease.+"]
