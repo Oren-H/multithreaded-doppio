@@ -2,13 +2,14 @@ import AsmRead
 import DoppioParAsm.Kind
 import DoppioParAsm.Gate
 import DoppioParAsm.CounterFold
+import DoppioParAsm.EntryText
 
 /-!
 # The texts of the proof are the files
 
 The files of `checker/par/asm`, read as the release's text is read (`AsmRead/`: the MANIFEST against its sha256, every file
 against its line of the MANIFEST, every line through Kraken's parser, the instruction forms against the list of allowed
-ones), hold the code that the proofs here are about. `rg_cl_fold` is read too; nothing is proved of it yet.
+ones), hold the code that the proofs here are about.
 -/
 
 namespace Doppio.Par.Text
@@ -24,10 +25,12 @@ theorem kindCode_eq_text : kindCode = Range.fn.rg_decl_kind := by rfl
 theorem gateCode_eq_text : GateR.code = Range.fn.rg_decl_gate := by rfl
 theorem stepCode_eq_text : StepR.code = Range.fn.rg_decl_step := by rfl
 theorem foldCode_eq_text : FoldR.codeR = Range.fn.rg_drv_fold := by rfl
+theorem entryCode_eq_text : EntryR.code = Range.fn.rg_cl_fold := by rfl
 
 #print axioms kindCode_eq_text
 #print axioms gateCode_eq_text
 #print axioms stepCode_eq_text
 #print axioms foldCode_eq_text
+#print axioms entryCode_eq_text
 
 end Doppio.Par.Text
