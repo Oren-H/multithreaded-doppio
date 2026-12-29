@@ -33,6 +33,9 @@ for f in "$new"/*.lean; do cmp -s "$f" "kernel/X86ArmBinary/${f##*/}" || cp "$f"
 case "$mode" in
   --write) ;;
   --theorem) cd release; lake build X86ArmTheorem.Binary ;;
-  --release) cd release; lake build X86ArmTheorem ;;
+  --release)
+    # some files of the release's proof read con-leche's files in the .lake of the release's own project
+    if [ ! -e ../.lake/packages ]; then mkdir -p ../.lake; ln -sfn ../arm/release/.lake/packages ../.lake/packages; fi
+    cd release; ulimit -s unlimited; lake build X86ArmTheorem X86ArmRelease ;;
   '') lake build X86ArmBinary ;;
 esac
