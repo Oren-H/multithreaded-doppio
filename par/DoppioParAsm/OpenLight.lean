@@ -9,7 +9,8 @@ import ConLecheX86.Isa.Carve
 /-!
 # The memory at the entry, opened: the release's lemmas, once more
 
-This file is a copy. It holds, word for word but for the namespace, what the entry `rg_cl_fold` needs of
+This file is a copy. It holds, word for word but for the namespace (and but for `block_words`, which here asks only for the two fields of
+`Whole` that it uses), what the entry `rg_cl_fold` needs of
 `ConLecheX86/F2/Again/Open.lean`, `ConLecheX86/F2/Again/FoldHead.lean` and (`region_words`, `wpS_openEx`) `ConLecheX86/F2/Again/Restart/Areas.lean`.
 These files import, through `Restart/Areas.lean`, about 640 modules that need more than 13.8 GB of memory to build, and the
 lemmas use none of them. On a larger machine the copy can give way to an import.
@@ -360,7 +361,8 @@ theorem top_behind {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1)
   in_zeros (P.hole x hb hel) (Nat.le_trans (Nat.sub_le _ _) hl) hy
 
 /-- **The two heaps hold the whole block, as 512 words.** -/
-theorem block_words {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1} {x : CallArgs} {hT hE : Heap} (hW : Whole P x hT) (hb : BootOK x) (hs : SliceOk x.work x.wlen) {w : Saved}
+theorem block_words {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1} {x : CallArgs} {hT hE : Heap} (hel : P.ElOK x)
+    (hown : ∀ x', InRegion x.work x.wlen x' → Named (Wof x) (P.top x) x' ∨ ∃ b, hT.phys x' = some (.rw b)) (hb : BootOK x) (hs : SliceOk x.work x.wlen) {w : Saved}
     (hw : (BlockWords x w (P.top x) (P.B x)).holds hE) (hd : hT.Disjoint hE) :
     ∃ ws : List (BitVec 64), ws.length = 512 ∧ exactly (hT.union hE) = (Wof x ↦₆₄* ws) ∗ exactly (without (hT.union hE) (Wof x) 4096) := by
   refine exactly_words (k := 512) (by lia) fun y hy => ?_
@@ -382,7 +384,7 @@ theorem block_words {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1
       · rw [e] at hc; cases hc
       · rw [e] at hc; cases hc
     · exact absurd hc (h2 y b)
-  rcases hW.own y hreg with hn | ⟨b, hbT⟩
+  rcases hown y hreg with hn | ⟨b, hbT⟩
   · unfold Named at hn
     rcases hn with h | h | h | h | h | h | h | h | h | h | h
     · exact inE (Or.inl (sub_of_seven h))
@@ -394,7 +396,7 @@ theorem block_words {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1
     · exact inE (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))))
     · exact inE (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))))
     · exfalso
-      have := top_behind P hb hW.el (by lia) h
+      have := top_behind P hb hel (by lia) h
       unfold InRegion at this
       have h3 : (y - (Wof x + 2097152#64)).toNat = 2 ^ 64 + (y - Wof x).toNat - 2097152 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       lia
