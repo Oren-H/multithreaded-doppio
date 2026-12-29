@@ -51,6 +51,7 @@ structure Marked (P : PartsF2 code ro k0 k1) (x : CallArgs) (lo hi : BitVec 64) 
   disj : hT.Disjoint hE
   len : ws.length = 512
   block : exactly (hT.union hE) ⊢ (Wof x ↦₆₄* ws) ∗ anyHeap
+  flag : WrOK (Wof x + 57741312#64) 8
 
 /-- What the fold leaves alone: the named words, the copy of the block, the flag, the read-only parts, the return cell, the caller's frame. -/
 def FirstFrame (code ro : Program) (k0 k1 : Nat) (x : CallArgs) (w : Saved) (ra v : BitVec 64) (hE : Heap) (ws : List (BitVec 64)) (R : SepProp) : SepProp :=
@@ -237,7 +238,8 @@ theorem er_entry {k : Nat} (hk : XInfixAt EntryR.code k) (P : PartsF2 code ro k0
         · exact hm'
         rintro ⟨s3, pc⟩ ⟨hpc, hsp3, ⟨-, -, -, -, g14, g15⟩, hdf3, hm3⟩
         dsimp only at hpc hsp3 g14 g15 hdf3 hm3
-        refine Or.inl (Or.inr ⟨hpc, ⟨congrArg (·.toBitVec) g14, congrArg (·.toBitVec) g15, congrArg (·.toBitVec) hsp3, hdf3⟩, j, hj, hT, hE, ws, ⟨hL, hboot, ?_, hd, hl, ?_⟩, Satisfies.mono ?_ hm3⟩)
+        refine Or.inl (Or.inr ⟨hpc, ⟨congrArg (·.toBitVec) g14, congrArg (·.toBitVec) g15, congrArg (·.toBitVec) hsp3, hdf3⟩, j, hj, hT, hE, ws, ⟨hL, hboot, ?_, hd, hl, ?_,
+          wrOK_inside hwW (fun y hy => hin y (by unfold Named; simp only [hy, or_true])) (by lia)⟩, Satisfies.mono ?_ hm3⟩)
         · rw [← hsav]; exact hw
         · rw [he]; exact sepConj_mono_right (entails_anyHeap _)
         · unfold MarkArgs.post FirstFrame Flag
