@@ -19,12 +19,14 @@ Reuse the existing Doppio code and proofs as far as possible.
   This says nothing yet about the instructions.
 - Begun: step 5, the assembly (`par/DoppioParAsm/`). Proved: the loop over the declarations (`rg_drv_fold` down to
   `rg_decl_kind`) runs the model's worker fold (`drvFold_beside`), beside the release's unchanged text, **under
-  hypotheses**: the contracts of the release's routines and a few facts of its composition.
+  hypotheses**: the contracts of the release's routines and a few facts of its composition. Also proved under hypotheses:
+  `rg_cl_fold` from its label to the end of its first try (`first_try`). Its later tries are only stated (`SecondTry`), and
+  `fold_rangeClaim` (an exit 0 is `RangeClaim`) takes that statement as a hypothesis.
 - Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
 - Next: the rest of step 5 (`PLAN-parallel.md`, step 5, "Missing"): discharge those hypotheses from the release's
-  composition at `Version37` (needs a large machine), then `rg_cl_fold` and its second try. Then the start code and the
-  bytes (step 6).
+  composition at `Version37` and prove `SecondTry` with the release's files on its own later tries (both need a large
+  machine). Then the start code and the bytes (step 6).
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
 

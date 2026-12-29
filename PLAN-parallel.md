@@ -15,7 +15,7 @@ after it. The goal is a proof about the bytes of the binary (stage 4).
 | 3: recombination theorem | **proved**, checked by Lean: `recombine`, `recombine_ranges`, `recombine_loop`, `recombine_loopJ` in `par/DoppioPar/Recombine.lean`; axioms `propext`, `Classical.choice`, `Quot.sound` |
 | 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
 | 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
-| 5: assembly | **begun**: the loop over the declarations is proved, checked by Lean, same three axioms, **under hypotheses** about the release's routines (`drvFold_beside` in `par/DoppioParAsm/Gates.lean`); see step 5 |
+| 5: assembly | **begun**: the loop over the declarations is proved, checked by Lean, same three axioms, **under hypotheses** about the release's routines (`drvFold_beside` in `par/DoppioParAsm/Gates.lean`). `rg_cl_fold` is proved up to the end of its first try, also under hypotheses; **its later tries are only stated** (`SecondTry` in `EntrySecond.lean`), not proved; see step 5 |
 | 6: start code and bytes | not begun |
 
 The code differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
@@ -452,6 +452,10 @@ once. A contract that holds where only the release's instructions may be execute
 | `View.lean`, `RecStep.lean`, `Facts.lean` | what the release's memory view, flush, cursor and `env_facts_ok` need of a recorded declaration, at the release's own view |
 | `MoreCode.lean`, `Lift.lean`, `Restrict.lean`, `Beside.lean` | the release's contracts and view carried to a program with more code |
 | `Whole.lean`, `Gates.lean` | **`drvFold_beside`**: all of it together, at the release's view, model and flush |
+| `EntryText.lean`, `EntryCounts.lean`, `EntryHead.lean`, `OpenLight.lean` | `rg_cl_fold` from its label to the call of `cap_tiers` (**`er_entry`**): a guard returns 3; otherwise LO stands at 2560 (`lo_gap`: 2560 is one of `gapOffs`), the count at 1200 is `min(count, HI)`, and the registers are saved. `OpenLight.lean` holds copies of release lemmas whose own file is too large to build here |
+| `Cut.lean`, `CutFold.lean`, `CutClaim.lean` | the release's view with the first `n` records (`CutView`); the walk from `cap_tiers` through a fold over them (`cutFold_runs`); what its exit 0 says is `RangeClaim` (`rangeEnd_claim`) |
+| `EntryFirst.lean` | **`first_try`**: from the label, a run returns 3, or returns 0 and the worker's fold from `lo` over the first `hi` records has ended (`RangeEnd`), or gives up at one of the three exits |
+| `EntrySecond.lean` | `SecondTry`: what the later tries have to do, **a statement, not proved**. **`fold_rangeClaim`**: from it and from what the first try needs, an exit 0 of `rg_cl_fold` is `RangeClaim` for `lo` to `hi`. `later_last`: the last leg of a later try, the release's `drv_fold` over the first `hi` records |
 
 **Found on the way:** a recorded declaration whose name is declared already must not go to the install routine, whose
 contract asks for a new name. So `rg_decl_kind` tests that and leaves such a declaration to the full check, which rejects it.
@@ -462,10 +466,16 @@ contract asks for a new name. So `rg_decl_kind` tests that and leaves such a dec
    `HostOf Version37.code`; to instantiate them means to build most of the release's proof, on a large machine (with 15 GB,
    `ConLecheX86Text/PinData_7dff9c53.lean` alone, which everything about `Version37` imports, ran out of memory).
    `HostWith.meets` is the way across.
-2. `rg_cl_fold`: the counter at 2560 and the lowered count at 1200 (`rs.take hi`), with 2560 carved out of the unused
-   part of the header (`gapOffs`).
-3. The second try of a child (`cap_again.s`, `walk_was.s`). It calls the release's `drv_fold`, so its end is a fold from
-   0 up to `hi`, which claims more than the child's range. The contract of `rg_cl_fold` has to say "from some `lo' ≤ lo`".
+2. The hypotheses of `first_try` and `fold_rangeClaim`, listed in their doc comments: the release's parts (`PartsF2`), with
+   the interface at which `drvFold_beside` is stated, and the call of `cap_tiers` at the cut view (`CutTiers`, which `cutTiers_of`
+   makes from the release's facts); for `fold_rangeClaim` these at a host that writes only to the places a try may change.
+   `LoFree`: no cell of the release's view is written at 2560. That is read in the assembly and in the list of the view's
+   cells, not proved, because the view's own files import `Version37`.
+3. The later tries of a child: `SecondTry`. By reading: `cl_mark` copies the state block after LO is stored and the count is
+   lowered, and `cap_restart` puts that copy back, so a later try goes over the records from 0 to `min(count, HI)`, more
+   than the child's range. The release proves its later tries in `ConLecheX86/F2/Again/` (`Twice.lean`, `Retry.lean`,
+   `Head.lean`, `StartStep.lean`) for the whole list. They have to be stated and proved again with the cut view, and they
+   import `Version37`, so this needs the large machine too.
 4. The statement files: what a child is called with, and what its 0 means.
 
 ### Step 6: start code, headline, bytes (stage 4)
