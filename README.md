@@ -11,7 +11,7 @@ note of the ones before it. If every worker says yes and the parts leave nothing
 |---|---|
 | The original checker, `checker/bin/doppio`, and its proof | unchanged from Doppio; everything below the line is about it |
 | The parallel checker, `checker/par/bin/doppio-par` | works, and is tested against the original: one assembly program that parses the file and forks its workers. 1.6 to 1.8 times as fast with 4 workers on two libraries that come with Lean |
-| The proof of the parallel checker | **not finished: `doppio-par` is not verified.** A `verdict 0` of it does not carry Doppio's guarantee. Proved so far (`par/`): when every part is accepted, the whole file is accepted; and a yes of a worker means that its part is accepted, for the model of the worker in Lean. The instructions of a worker, from its entry `rg_cl_fold` on, do what this model says, also when it starts again. The start code, from the first instruction to the exit, says yes only when every part was accepted, if the routines that it calls do what is proved of them; and this holds for the bytes of any program file that contains these texts. Lean's kernel has checked that `doppio-par` is such a file. Missing: joining this with the proofs of the routines in one theorem |
+| The proof of the parallel checker | **`doppio-par` is verified in Lean**, as the file with the SHA-256 `3af8d781225aa0dab7e2d8a29b490901afe7207aa6539c16a052421c7e8e7b12`: every run comes to its exit, and exits with 0 only for a file that con-leche accepts (`doppio_par_sound` in [`par/DoppioParTheorem/Headline.lean`](par/DoppioParTheorem/Headline.lean)). It takes for granted what Doppio's theorem does, and a description of three more Linux calls: starting a process, waiting for it, and ending it with its parent. That description ([`par/DoppioParOs/Contract.lean`](par/DoppioParOs/Contract.lean)) is a draft whose review is still open. Not done: a check of this proof by further checkers |
 | A version for ARM, [`arm/`](arm/README.md) | works under an emulator; **verified in Lean.** The checker's assembly is translated by a program written in Lean, and the translation is proved to keep the meaning of a program. Lean has checked the theorem about the bytes of `doppio-arm` (`doppio_arm_sound`), together with Doppio's whole proof: every run of this file exits with 0 only for an input that con-leche accepts. It takes for granted a description of the ARM processor and of Linux on it. Not done: a check of this proof by further checkers, and a run on a real ARM machine. This version has one thread |
 
 To try the parallel checker:
@@ -21,8 +21,8 @@ bash checker/par/build.sh
 checker/par/bin/doppio-par FILE
 ```
 
-[`checker/par/README.md`](checker/par/README.md) explains how it works, and [`PLAN-parallel.md`](PLAN-parallel.md) what
-is to be proved and in which order.
+[`checker/par/README.md`](checker/par/README.md) explains how it works, and [`PLAN-parallel.md`](PLAN-parallel.md) how
+the proof was planned and made.
 
 ---
 

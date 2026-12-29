@@ -1,9 +1,10 @@
 # checker/par: check one file with several processes
 
-**`doppio-par` is not verified yet.** The theorem about `doppio` does not cover it: a `verdict 0` of `doppio-par` does not
-carry Doppio's guarantee. `checker/bin/doppio` and its proof are unchanged; everything new is in this folder and in
-`par/`. [`PLAN-parallel.md`](../../PLAN-parallel.md) says what is to be proved, and "What is missing" below what is not
-there.
+**`doppio-par` is verified in Lean**, as the file with the SHA-256
+`3af8d781225aa0dab7e2d8a29b490901afe7207aa6539c16a052421c7e8e7b12`: every run comes to its exit, and exits with 0 only for a file that con-leche accepts.
+"What is proved, and what is taken for granted" below says it more exactly. `build.sh` makes this very file; the theorem says nothing
+about a file with another SHA-256, `doppio-par-test` among them. `checker/bin/doppio` and its proof are unchanged; everything new is in
+this folder and in `par/`.
 
     bash checker/par/build.sh                           once, a few seconds; makes checker/par/bin/doppio-par
     checker/par/bin/doppio-par FILE                     like doppio FILE, with up to 4 children
@@ -101,27 +102,29 @@ runs left a child for a moment. The parts are forked from the last to the first 
 reason: the child that can give the earliest no starts last. To close the gap takes two more system calls (`getpid` and
 `getppid`).
 
-## What is missing for a proof
+## What is proved, and what is taken for granted
 
-Proved, each checked by Lean:
+`doppio_par_sound` (`par/DoppioParTheorem/Headline.lean`) is the statement `SoundnessPar` about the bytes of `doppio-par`. Lean has checked it, with
+the axioms `propext`, `Classical.choice` and `Quot.sound`. It is made of:
 
 - A yes of `rg_cl_fold` means what the recombination needs (`RangeClaim`), from the label to the return and with the case that the worker
   starts again: `cl_fold_claim_closed` in `par/DoppioParAsm/Closed/Whole.lean`, if it is called as its hypotheses say.
 - The start code (`start_ends` in `par/DoppioParStart/Whole.lean`): from the kernel's entry every run of the parent comes to its exit, with 0
-  only for an accepted file. This covers the three points above. **If** the three routines that it calls do what the proof takes them to do.
-- They do, if step 5's theorem and the release's are put in (`routinesDo_of`), and all of it then holds of the bytes of every program file that
-  contains these texts (`LayerPar.soundness_of`; both in `par/DoppioParLink/Headline.lean`).
+  only for an accepted file, if the three routines that it calls do what the proof takes them to do.
+- They do (`routines_do` in `par/DoppioParTheorem/Routines.lean`), by step 5's theorem and the release's.
+- All of it holds of the bytes of every program file that contains these texts (`LayerPar.soundness_of` in `par/DoppioParLink/Headline.lean`), and
+  `doppio-par` is such a file (`Doppio.Par.binaryLayer`): `layer.sh` writes its bytes as Lean files, and Lean's kernel checks them.
 
-- `doppio-par` is such a program file (`Doppio.Par.binaryLayer`): `layer.sh` writes its bytes as Lean files, and Lean's kernel checks them against
-  the texts, as for the release.
+Taken for granted, and not proved:
 
-Missing (`PLAN-parallel.md`, step 6c):
+- What the release takes for granted: Kraken's semantics of x86-64, the decoder, the contract of its six system calls, a 64-bit Lean.
+- What the three new system calls do and what a process with children is (`par/DoppioParOs/Contract.lean`). **This is a draft whose
+  review is still open.** If Linux does something that it leaves out, the theorem does not speak of that run.
 
-- One theorem in which the proofs of the routines are put in. Lean has checked both sides, not yet the two together; the drafts are in
-  `par/DoppioParTheorem/`.
+Not done: the check by further checkers that `check.sh` makes of the release's proof.
 
-Taken for granted, as Linux itself: what the three new system calls do and what a process with children is
-(`par/DoppioParOs/Contract.lean`).
+    bash checker/par/layer.sh             Lean's kernel checks the bytes of doppio-par
+    bash checker/par/layer.sh --theorem   and doppio_par_sound: about 6 hours from nothing, 15 GB of memory, 24 GB of swap
 
 ## Speed and memory
 

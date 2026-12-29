@@ -3,8 +3,6 @@ import DoppioParBinary.Layer
 import DoppioParBinary.Sha
 
 /-!
-**NOT CHECKED BY LEAN YET: a draft, until this line is gone.**
-
 # The theorem about the bytes of `doppio-par`
 
 `doppio_par_sound`: `SoundnessPar` (`par/DoppioParOs/Contract.lean`) of the file whose SHA-256 stands here. Taken for granted: Kraken's

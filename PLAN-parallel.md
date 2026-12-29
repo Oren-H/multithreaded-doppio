@@ -7,17 +7,18 @@ unmodified checker. Statements about Lean proofs are from reading, not compiling
 One program parses the file and forks its workers (decision 1, now option B). The program comes first, the proofs
 after it. The goal is a proof about the bytes of the binary (stage 4).
 
-**Progress. The parallel checker is NOT verified yet.**
+**Progress. `doppio-par` is verified in Lean** (`doppio_par_sound`, 2026-12-29), as the file with the SHA-256
+`3af8d781225aa0dab7e2d8a29b490901afe7207aa6539c16a052421c7e8e7b12`, given the contract of step 6a, which awaits a review.
 
 | Step | State |
 |---|---|
 | 0 to 2: measure, worker, the program that forks | built and tested: `checker/par/bin/doppio-par`, see `checker/par/README.md`. It replaces the Python launcher and splitter, which are removed |
 | 3: recombination theorem | **proved**, checked by Lean: `recombine`, `recombine_ranges`, `recombine_loop`, `recombine_loopJ` in `par/DoppioPar/Recombine.lean`; axioms `propext`, `Classical.choice`, `Quot.sound` |
-| 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
+| 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean, taken for granted by the theorem and not reviewed: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
 | 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
 | 5: assembly | **proved**, checked by Lean, same three axioms: an exit 0 of `rg_cl_fold` with a range is the worker's claim, later tries included, at the release's own parts (`cl_fold_claim_closed` in `par/DoppioParAsm/Closed/Whole.lean`). It speaks of one call of that routine; that the start code makes such calls is step 6 |
 | 6b: start code | **proved under hypotheses**, checked by Lean, same three axioms: from the kernel's entry every run of the parent comes to its exit, with 0 only for an accepted file (`start_ends` in `par/DoppioParStart/Whole.lean`). The hypotheses are what the three routines do that it calls, and the contract of the system calls |
-| 6c: bytes | **begun.** Proved, same three axioms: the hypotheses of 6b follow from the theorems of step 5 and of the release, taken as arguments (`routinesDo_of`), and `SoundnessPar` holds of every file that contains the texts (`LayerPar.soundness_of`), both in `par/DoppioParLink/`. `doppio-par` is such a file, checked by Lean's kernel (`checker/par/layer.sh`). Not done: putting the theorems in (`par/DoppioParTheorem/`, drafts) |
+| 6c: bytes | **proved**, checked by Lean, same three axioms: `doppio_par_sound` in `par/DoppioParTheorem/Headline.lean`, `SoundnessPar` of the bytes of `doppio-par`. It joins `binaryLayer` (the file holds the texts, `checker/par/layer.sh`), `text_closed` and `routines_do` (the theorems of step 5 and of the release) by `LayerPar.soundness_of` |
 
 The code differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
 `rg_decl_kind.s` straight to the install routines, so `decl_arms.s` is unchanged; and no routine of the release is
@@ -386,8 +387,8 @@ of the child's states: the latter would promise things that Linux does not, and 
 proves anything. `reportedStatus_exists` proves that the clause leaves a status whenever every run of the child ends.
 The contract admits a failed `clone`, a failed `wait4` and a child that a signal ends.
 
-The statement is `SoundnessPar`: `Doppio.Soundness` with `parStep`, from a parent without children. **It is a definition; it
-is not proved.** The conclusion for the exit status 0 is the same as that of `Doppio.sound`, word for word, apart from
+The statement is `SoundnessPar`: `Doppio.Soundness` with `parStep`, from a parent without children. It is a definition; `doppio_par_sound`
+proves it of `doppio-par` (step 6c). The conclusion for the exit status 0 is the same as that of `Doppio.sound`, word for word, apart from
 `fileArgPar`, which knows `--jobs`.
 
 The proof would go like this. For each range, the child's run from its start state is `cl_fold`'s run by the second step of
@@ -545,15 +546,17 @@ what was proved from it would have said nothing.
   (`bash checker/par/layer.sh`, as `checker/bytes-layer.sh` for the release): 585 parts of the code and 2178 of the tables, with nine routines for
   six and the worker's text behind the release's. The Lean files are generated from the binary and not tracked by git.
 
-**Missing in 6c**, in this order:
-1. `routines_do` (`par/DoppioParTheorem/Routines.lean`, a draft) that imports `Closed/Whole.lean` and applies `routinesDo_of` to `C`, `R` and the text of `checker/par/asm`:
-   `hworker` is `cl_fold_claim_closed`, `hparse` is `parse_leaves`, `hfold` is the release's `foldSteps_of_conclS` at the same parts as in `parse_leaves`,
-   `Inv` is `Between (rest h64)`, `hI` is `pinImage_of_tie` and `hpins` is `blockBuf_pins`, both at the release's `pinTie`. Needs the whole build of step 5.
-2. That the longer text is closed (`text_closed` in `par/DoppioParTheorem/Closed.lean`). Lean accepts the proof when the release's `f2_closed` is
-   assumed; `f2_closed` itself has to be built, about 20 GB.
-3. The headline, `SoundnessPar` of the binary (`doppio_par_sound` in `par/DoppioParTheorem/Headline.lean`), with its sha in the README. Lean accepts it
-   when 1 and `f2_closed` are assumed.
-4. A review of the contract of `clone`, `wait4` and `prctl` (6a), which stays trusted.
+- `text_closed` (`par/DoppioParTheorem/Closed.lean`): the release's text with the worker's routines behind it is closed, from the release's `f2_closed`.
+- `routines_do` (`Routines.lean`): `routinesDo_of` at `cl_fold_claim_closed` (step 5), `parse_leaves` and `fold_leaves` (the release's two calls, all at
+  the same parts), and the release's `pinTie`. Its one premise is that Lean's words have 64 bits, as in the release's `sound`.
+- `doppio_par_sound` (`Headline.lean`): `SoundnessPar` of the binary, with its SHA-256.
+
+`bash checker/par/layer.sh --theorem` makes all of this from the binary and the sources. From nothing it took about 6 hours on 4 processors with 15 GB
+of memory and 24 GB of swap; `ConLecheX86.F2.Compose.ClosedUses` alone took 80 minutes there.
+
+**Open after 6c:**
+1. A review, by a person who knows Linux, of the contract of `clone`, `wait4` and `prctl` (6a). It stays trusted.
+2. The check by further checkers (export, con-leche, Doppio itself), as steps 4 to 7 of `check.sh` do it for the release.
 
 ### Step 7: tests
 Done for the program as it is, by `checker/par/test.py`, except for the retry path. No file here fills the tables:

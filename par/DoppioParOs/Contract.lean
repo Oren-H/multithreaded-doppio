@@ -6,9 +6,10 @@ open Kraken.X64
 /-!
 # A process that forks: the contract of `clone`, `wait4` and `prctl` (DRAFT)
 
-**Status: a draft. No theorem here is about the program `checker/par/bin/doppio-par`.** Lean has checked the
-definitions and the small theorems about the contract itself. `SoundnessPar` is the statement that is to be proved of
-the bytes of the program one day; it is a definition, and nothing here proves it.
+**Status: a draft whose review is still open. The contract is taken for granted, not proved.** No theorem
+here is about the program `checker/par/bin/doppio-par`. Lean has checked the definitions and the small theorems about the
+contract itself. `SoundnessPar` is the statement about the bytes of the program; it is a definition here, and
+`Doppio.Par.doppio_par_sound` (`par/DoppioParTheorem/Headline.lean`) proves it of `doppio-par`.
 
 The model has two levels.
 
@@ -273,7 +274,7 @@ theorem of_status_word_zero {f : File} {p : Proc} {C : Prop} {word : Nat}
   · exact h _ child (by omega)
   · exact absurd rfl h
 
-/-! ## The statement to be proved -/
+/-! ## The statement -/
 
 /-- `--jobs` -/
 def jobsArg : List UInt8 := [45, 45, 106, 111, 98, 115]
@@ -293,7 +294,7 @@ def fileArgPar : List (List UInt8) → Option (List UInt8)
 
 open ConLeche in
 open ConLeche.Frontend (parseChunks) in
-/-- **NOT PROVED.** The statement about the bytes `f` of `doppio-par`: `Doppio.Soundness` with the steps of a process
+/-- **The statement about the bytes `f` of `doppio-par`**, proved in `par/DoppioParTheorem/`: `Doppio.Soundness` with the steps of a process
 that forks. The parent starts with no child of its own making. Clause 3 speaks of the runs in which every system call
 of the parent answers; a child that never ends makes the parent's `wait4` such a call that does not answer. -/
 def SoundnessPar.{w} (f : File) (digest : Nat) : Prop :=

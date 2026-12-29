@@ -14,8 +14,8 @@ As the release does it for its own binary (`Doppio/Headline/Layer.lean`, `Parts.
 * `LayerPar.runs`: every run of the parent comes to its exit, with 0 only for an accepted input, when the checker's text and the worker's
   routine do what `RoutinesDo` says. `Headline.lean` makes `SoundnessPar` of it.
 
-**Nothing here says that `doppio-par` is such a file.** The release generates its `Layer` from the binary, and Lean's kernel checks every byte of it;
-for `doppio-par` this is not done.
+Nothing here says that `doppio-par` is such a file: that is `Doppio.Par.binaryLayer`, which `checker/par/layer.sh` generates from the binary and
+Lean's kernel checks.
 
 Most of the first two sections is the release's text with nine routines for six.
 -/

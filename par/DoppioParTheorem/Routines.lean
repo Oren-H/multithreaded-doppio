@@ -7,8 +7,6 @@ import ConLecheX86.Hand.Own.StrongTie
 import ConLecheX86.F2.Roots.TieRodata
 
 /-!
-**NOT CHECKED BY LEAN YET: a draft, until this line is gone.**
-
 # What the three routines of `doppio-par` do
 
 `routines_do`: the hypothesis of `LayerPar.soundness_of` about `cl_parse`, `cl_fold` and `rg_cl_fold`, with nothing left to assume but that
@@ -45,7 +43,7 @@ open ConLecheX86.Hand.Own.StrongCarve ConLecheX86.Hand.Own.PinTieText ConLecheX8
 open Doppio.Par.Link Doppio.Par.Release
 
 /-- The pin bytes that the text holds. -/
-abbrev pinBytes : ByteArray := blockBuf pnWords
+noncomputable abbrev pinBytes : ByteArray := blockBuf pnWords
 
 theorem pin_image : ConLecheX86.Hand.Own.TopStrong.PinImage pinBytes C R :=
   ConLecheX86.Hand.Own.StrongTie.pinImage_of_tie (blockBuf_size pinTie)
@@ -63,7 +61,7 @@ theorem routines_do (h64 : System.Platform.numBits = 64) : RoutinesDo C workerTe
   routinesDo_of pin_image (blockBuf_pins pinTie) (fun k0 k1 => Between (rest h64) k0 k1)
     (fun _ _ hc hr => parse_leaves (rest h64) hc hr)
     (fun _ _ hc hr => fold_leaves (rest h64) hc hr)
-    (fun _ _ hc hr a t E hw lo hi F ra hcall hg =>
+    (fun _ _ hc hr a t E hw _ _ _ _ hcall hg =>
       @cl_fold_claim_closed h64 workerText (moreCode (ConLecheX86.Engine.xhostOf C R _ _ a t) E) hw _ _ hc hr
         entry_in kind_in gate_in step_in fold_text_in _ _ _ _ _ _ hcall hg)
 

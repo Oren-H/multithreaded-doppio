@@ -3,8 +3,6 @@ import DoppioParLink.Headline
 import ConLecheX86.F2.Compose.ClosedF2
 
 /-!
-**NOT CHECKED BY LEAN YET: a draft, until this line is gone.**
-
 # The release's text with the worker's routines behind it is closed
 
 `text_closed`: every label that the longer text names is defined in it, none twice, and its instructions are of the allowed forms. The

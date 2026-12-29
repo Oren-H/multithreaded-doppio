@@ -3,14 +3,13 @@ import DoppioParLink.Fold
 import Doppio.Model
 
 /-!
-# The statement about the bytes of `doppio-par`, and what is still missing for it
+# The statement about the bytes of `doppio-par`, from what is proved of its parts
 
 * `LayerPar.soundness_of`: **`SoundnessPar` of a program file**, from its bytes (`LayerPar`) and what the routines do (`RoutinesDo`);
 * `routinesDo_of`: `RoutinesDo`, from the theorems about the routines in the form in which step 5 and the release have them.
 
-**Nothing here says that `doppio-par` is verified.** Two things are missing, both named in `PLAN-parallel.md`, step 6c: the `LayerPar` of the
-binary, which has to be generated from it and checked by Lean's kernel, and the file that puts step 5's and the release's theorems into
-`routinesDo_of`.
+Both have hypotheses, so nothing here is about `doppio-par` itself. `par/DoppioParTheorem/` puts in the theorems of step 5 and of the release and
+the `LayerPar` of the binary (`checker/par/layer.sh`), and gets `doppio_par_sound`.
 -/
 
 open Kraken.X64

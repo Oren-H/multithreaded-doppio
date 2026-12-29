@@ -11,7 +11,7 @@ Reuse the existing Doppio code and proofs as far as possible.
 
 ## Status and next step
 
-- Done, tested, **not proved**: `checker/par/bin/doppio-par`, one assembly program that parses the file once and forks its
+- Done, tested: `checker/par/bin/doppio-par`, one assembly program that parses the file once and forks its
   workers (`PLAN-parallel.md`, decision 1, option B). It replaced a Python launcher and splitter.
 - Done, proved: the recombination theorem (`par/DoppioPar/Recombine.lean`; step 3 and section 4.1).
 - Done, proved: step 4, the same for Doppio's Lean model run with a range: a yes means the worker's claim
@@ -19,8 +19,8 @@ Reuse the existing Doppio code and proofs as far as possible.
   This says nothing yet about the instructions.
 - Done, proved: step 5, the assembly of a worker (`par/DoppioParAsm/`): an exit 0 of `rg_cl_fold`, called with a range in the memory
   that `cl_parse` leaves, is the worker's claim, later tries included, beside the release's unchanged text
-  (`cl_fold_claim_closed` in `Closed/Whole.lean`). It speaks of one call; nothing is proved about the start code, which
-  makes the calls, forks and waits.
+  (`cl_fold_claim_closed` in `Closed/Whole.lean`). It speaks of one call; the start code, which makes the calls, forks
+  and waits, is step 6b.
 - Done, proved **under hypotheses**: step 6b, the start code (`par/DoppioParStart/`). `start_ends` (`Whole.lean`): from the kernel's entry
   with any command line, every run of the parent comes to its exit, with 0 only if the FILE was read to its end and is accepted,
   whatever the system calls answer and however the children end. It takes what the three routines do that the start code calls
@@ -28,12 +28,14 @@ Reuse the existing Doppio code and proofs as far as possible.
 - Done, proved: the joints of step 6c (`par/DoppioParLink/`). `routinesDo_of` makes `Assumed` from the theorems of step 5 and of the
   release, taken as arguments in the form in which they are proved. `LayerPar.soundness_of` gives `SoundnessPar` for every program file that
   holds the texts (`LayerPar`), the three new system calls included.
-- Draft, taken and not proved: the contract of `clone`, `wait4` and `prctl` (`par/DoppioParOs/Contract.lean`).
 - Done, checked by Lean's kernel: `doppio-par`, as the file with the SHA-256 `3af8d781…`, holds these texts (`Doppio.Par.binaryLayer`, a
   `LayerPar`; `checker/par/layer.sh` writes the Lean files from the binary and has them checked).
-- Next: the last of step 6c, `par/DoppioParTheorem/`: `routines_do` puts the theorems of `Release/` and `Closed/` into `routinesDo_of`, and
-  `doppio_par_sound` is `SoundnessPar` of the binary. **Drafts, not yet compiled as a whole**: they need the release's whole proof, hours on a
-  machine with 15 GB of memory and 24 GB of swap. **Until Lean has checked them, `doppio-par` is not verified.**
+- **Done: `doppio_par_sound`** (`par/DoppioParTheorem/Headline.lean`): `SoundnessPar` of this binary. Every run of the parent comes to its exit,
+  and exits with 0 only if con-leche accepts the FILE. Compiled on 2026-12-29 with all that it imports, the usual three axioms, no `sorry`. So
+  `doppio-par` is **verified in Lean**, as the file with this SHA-256, given Kraken's semantics of x86-64, the decoder, the release's contract of
+  Linux, that Lean's words have 64 bits, and **the contract of `clone`, `wait4` and `prctl` (`par/DoppioParOs/Contract.lean`), which is a draft whose
+  review is still open**. Any change in `checker/par/` that changes the binary voids this until it is checked again.
+- Next: a review of that contract by a person; the check by further checkers, as steps 4 to 7 of `check.sh` do it for the release; CI (step 8).
 - Apart from that, `arm/`: a translator of the checker from x86-64 to AArch64. Proved: the translator keeps the meaning
   of a program (`translate_sound`); the release's statement about its two calls, if it holds of a text, holds of the
   translation (`arm_of`); and then the whole AArch64 process, start code and system calls included, exits with 0 only
@@ -62,12 +64,12 @@ Keep this section, the progress note in `PLAN-parallel.md` and the table at the 
 
 ## Rules
 
-- **Do not change the verified release while the proofs of the new code are missing:** `checker/asm/`, `checker/start/`,
+- **Do not change the verified release:** `checker/asm/`, `checker/start/`,
   `checker/bin/`, `check.conf`, and the existing Lean files. New assembly goes in `checker/par/`, new Lean files in
   `par/`. Any change to `checker/bin/doppio` changes its SHA-256 and voids the theorem.
 - A wrong yes is the one unacceptable failure. Declining or giving up is always allowed. Nothing but a full run may
   print `verdict 0`; a child that checked a range prints no verdict.
-- Never say that the parallel checker is verified unless the theorem is there and Lean has checked it. No `sorry`, and no
+- Never say that a parallel checker with another SHA-256 than the theorem's is verified unless Lean has checked the theorem for it. No `sorry`, and no
   axioms beyond `propext`, `Quot.sound` and `Classical.choice`.
 - The worker's routines are copies with their own names (`rg_...`) behind the release's text. Do not replace a routine of the
   release instead: Kraken wants every label once, and the release's theorems speak of its text as it is.
@@ -100,6 +102,7 @@ bash arm/check_text.sh                       # is the translated text the one of
 (cd par && lake build DoppioParAsm)          # the proof about the assembly so far; prints the axioms, much longer from nothing
 (cd par && lake build DoppioParAsmRelease)   # the same at the release's own parts; hours from nothing, about 21 GB of memory and swap together
 bash checker/par/layer.sh                    # after build.sh: Lean's kernel checks the bytes of doppio-par; needs DoppioParAsm and DoppioParLink, then 10 minutes
+bash checker/par/layer.sh --theorem          # and doppio_par_sound; 6 hours from nothing, 15 GB of memory, 24 GB of swap, 25 GB of disk
 (cd par && lake build DoppioParAsmClosed)    # the theorem about rg_cl_fold with nothing of the release assumed; 3 hours more
 ```
 
