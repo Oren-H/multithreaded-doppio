@@ -445,7 +445,7 @@ def trDir (L : LabelLive) (f live : Live) (d : XDir) : Option (List ADir) :=
   | .label l => if L l = some f ∧ live = f then some [.label l] else none
   | .byteArray b => if f = .none ∧ live = .none then some [.byteArray b] else none
   | .word n e => if f = .none ∧ live = .none then (trConst e).map fun e => [.word n e] else none
-  | .align a none => if f = .none ∧ live = .none then some [.align a none] else none
+  | .align a none => if (a == 0) = false ∧ f = .none ∧ live = .none then some [.align a none] else none
   | .instr (.regular .W64 _ op) =>
     match op with
     | .jcc cc l =>
@@ -465,7 +465,8 @@ def trDir (L : LabelLive) (f live : Live) (d : XDir) : Option (List ADir) :=
         else none
       | none => none
     | .ret => some [.instr (M.pop .X30 (gpr .rsp)).arm, ins (.RET (xr _ .X30))]
-    | op => (trOp (fun l => L l = some .none) f live op).map fun c => c.map fun m => .instr m.arm
+    | op => (trOp (fun l => L l = some .none) f live op).bind fun c =>
+      if c.isEmpty then none else some (c.map fun m => .instr m.arm)
   | _ => none
 
 /-- The live flags at the start of an annotated program; none at its end. -/
