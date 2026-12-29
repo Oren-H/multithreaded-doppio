@@ -241,6 +241,9 @@ def unary (lab : String → Bool) {w : Width} (d : RegOrMem w) (k : XReg → XRe
 inductive Sh | shl | shr | sar
   deriving DecidableEq, Repr
 
+def Sh.imm (op : Sh) (w : RegWidth) (d : XReg) (a : XRegOrXzr) (k : Fin w.bits) : M :=
+  match op with | .shl => .lsli w d a k | .shr => .lsri w d a k | .sar => .asri w d a k
+
 /-- A shift of a 32- or 64-bit value by a constant that is not 0, or by `cl` where no flag is live. -/
 def shiftCode (op : Sh) (w : Width) (live : Live) (c : ShiftCountExpr) (d : XReg) (a : XRegOrXzr) : Option (List M) :=
   if !isWide w || live.cf || live.of then none else
@@ -251,9 +254,7 @@ def shiftCode (op : Sh) (w : Width) (live : Live) (c : ShiftCountExpr) (d : XReg
   | .imm8 (.int64 v) =>
     let n := v.toBitVec.toNat
     if h : 0 < n ∧ n < (rw w).bits then
-      let k : Fin (rw w).bits := ⟨n, h.2⟩
-      let i : M := match op with | .shl => .lsli _ d a k | .shr => .lsri _ d a k | .sar => .asri _ d a k
-      some (i :: if live = .none then [] else flagsOf w d)
+      some (op.imm (rw w) d a ⟨n, h.2⟩ :: if live = .none then [] else flagsOf w d)
     else none
   | _ => none
 
