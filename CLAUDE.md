@@ -24,8 +24,11 @@ Reuse the existing Doppio code and proofs as far as possible.
 - Apart from that, `arm/`: a translator of the checker from x86-64 to AArch64. Proved: the translator keeps the meaning of
   a program (`translate_sound`); the release's statement about its two calls, if it holds of a text, holds of the
   translation (`arm_of`); and then the whole AArch64 process, start code and system calls included, exits with 0 only if
-  con-leche accepts the file (`process_of`, in Kraken's semantics). `arm/release/X86ArmRelease/Final.lean` puts in the
-  release's proof; it has never been compiled (it needs the full build). Not proved: the bytes. `doppio-arm` is
+  con-leche accepts the file (`process_of`, in Kraken's semantics); and the same for the bytes of a program file, if the
+  function `check` finds the translated program in them (`soundness_of`, `arm/release/X86ArmRelease/Headline.lean`; the
+  decoder and the process of a file are in `arm/X86Arm/Bytes/`). `build.sh` runs `check` on the binary as compiled code
+  and it answers `true`. Missing: the same computation in Lean's kernel (next step), and `Final.lean`, which puts in the
+  release's proof and has never been compiled (it needs the full build). `doppio-arm` is
   **not verified**.
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
@@ -60,10 +63,12 @@ bash checker/par/build.sh --test             # build bin/doppio-par-test: forks 
 checker/par/bin/doppio-par FILE [--jobs N]   # run it
 python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; faults, signals, failing calls
 (cd par && lake build)                       # recombination theorem and draft contract; prints the axioms, 2 minutes
-bash arm/build.sh                            # build arm/bin/doppio-arm (not tracked by git), 20 seconds
+bash arm/build.sh                            # build arm/bin/doppio-arm (not tracked by git), 45 seconds
+python3 arm/decode_test.py                   # compare the decoder with the GNU assembler, 15 seconds
 python3 arm/test.py FOLDER                   # compare it with checker/bin/doppio under qemu-aarch64, 20 seconds
 (cd arm && lake build X86Arm)                # the proof of the translator and of the whole process
-(cd arm/release && lake build X86ArmRelease.Witness)  # the same with con-leche's definitions, 2 minutes
+(cd arm/release && lake build X86ArmRelease.Witness X86ArmRelease.File)  # the same with con-leche's definitions, 2 minutes
+(cd arm/release && lake build X86ArmRelease.Headline)  # and with its models, 5 minutes
 bash arm/check_text.sh                       # is the translated text the one of the release's theorem? 4 minutes
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
 ```

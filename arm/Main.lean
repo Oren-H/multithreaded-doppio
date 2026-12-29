@@ -1,4 +1,6 @@
+import X86Arm.Bytes.Check
 import X86Arm.Process
+import X86Arm.Bytes.Check
 import Doppio.Start.Text
 import AsmRead.Dump
 import Kraken.X64.Parser
@@ -14,6 +16,11 @@ takes the files as the checker's text (all code, then the read-only data), runs 
 code as `Doppio/Start/Text.lean` has it, and writes the result: ONE program with the start code, the system calls and
 the checker. That is the program of which `process_arm` speaks. The checker's text is read in the form that the
 release's theorem has it in (`AsmRead/Read.lean`); `check_text.sh` compares the two.
+
+    x86arm --check BINARY FILE.s ...
+
+translates the files again and computes whether the linked binary holds that program (`X86Arm/Bytes/Check.lean`).
+`--check-changed BINARY N SEED FILE.s ...` tests that computation on `N` binaries with one changed bit.
 
     x86arm --text OUT FILE.s ...
 
@@ -158,30 +165,95 @@ def writeText (out : String) (code ro : XProg) : IO Unit := do
   for (part, p) in [("code", code), ("rodata", ro)] do
     for d in p do h.putStrLn s!"{part}\t{AsmRead.directiveLine d}{AsmRead.extraCol d}"
 
-def whole (out : String) (files : List String) : IO UInt32 := do
+/-- The program that the theorem speaks of: `translateWhole` of the release's start code and the text of `files`. -/
+def program (files : List String) : IO (Option (Nat × AProg)) := do
   let (code, ro) ← readText files
   let p := (Start.code ++ restText Start.rodata code ro).toArray
   let (live, labels) := analyse p {}
   let L : LabelLive := (labels[·]?)
   let missing := (Kraken.X64.Program.usedLabels p.toList).filter (!labels.contains ·)
-  unless missing.isEmpty do IO.eprintln s!"labels without a definition: {missing.eraseDups}"; return 1
+  unless missing.isEmpty do IO.eprintln s!"labels without a definition: {missing.eraseDups}"; return none
   let some q := translateWhole (fun i => (live[i]?).getD .none) L Start.code Start.rodata code ro
     | for i in [0:p.size] do
         if (trDir L live[i]! ((live[i + 1]?).getD .none) p[i]!).isNone then
           IO.eprintln s!"not translated: directive {i}, {repr p[i]!}"
       IO.eprintln "not translated"
-      return 1
+      return none
+  return some (p.size, q)
+
+def whole (out : String) (files : List String) : IO UInt32 := do
+  let some (n, q) ← program files | return 1
   let (lines, []) := showProgram q | IO.eprintln "the program has not four parts"; return 1
   let h ← IO.FS.Handle.mk out .write
   for l in lines do h.putStrLn l
-  IO.println s!"{p.size} directives became {q.length}"
+  IO.println s!"{n} directives became {q.length}"
+  return 0
+
+/-- The bytes of a file as the value that the theorem speaks of: 1024 bytes to a number, 64 numbers to a row. -/
+def toFile (b : ByteArray) : Doppio.File :=
+  let number (k : Nat) : Nat := Id.run do
+    let mut v := 0
+    for i in [0:1024] do
+      let o := 1024 * k + (1023 - i)
+      v := 256 * v + (if o < b.size then (b.get! o).toNat else 0)
+    return v
+  let n := (b.size + 1023) / 1024
+  ⟨b.size, (List.range ((n + 63) / 64)).map fun r => (List.range (min 64 (n - 64 * r))).map fun i => number (64 * r + i)⟩
+
+def hex (n : Nat) : String := "".pushn '0' (64 - (Nat.toDigits 16 n).length) ++ String.ofList (Nat.toDigits 16 n)
+
+/-- Does the binary hold the program? These are the computations that `soundness_of` asks for
+(`release/X86ArmRelease/Headline.lean`). The digest is that
+of the value that was checked. -/
+def checkBinary (binary : String) (files : List String) : IO UInt32 := do
+  let some (_, q) ← program files | return 1
+  let f := toFile (← IO.FS.readBinFile binary)
+  if Bytes.check f q (Bytes.findPlaces f.loaded q) && Bytes.inOrder f.loaded then
+    IO.println s!"holds the program of {q.length} directives: {hex f.sha256}"
+    return 0
+  IO.eprintln s!"{binary} does not hold the program"
+  return 1
+
+/-- The check must fail on a binary with one changed bit: `n` times, at a place drawn at random in the loaded parts. -/
+def checkChanged (binary : String) (n seed : Nat) (files : List String) : IO UInt32 := do
+  let some (_, q) ← program files | return 1
+  let b ← IO.FS.readBinFile binary
+  let segs := (toFile b).loaded.toArray
+  let mut gen := mkStdGen seed
+  let mut bits := #[]
+  for i in [0:n] do
+    let some g := segs[i % segs.size]? | return 1
+    let (o, gen') := randNat gen 0 (8 * g.filesz - 1)
+    gen := gen'
+    bits := bits.push (8 * g.offset + o)
+  let mut missed := []
+  for o in bits do
+    let f := toFile (b.set! (o / 8) (b.get! (o / 8) ^^^ (1 <<< (o % 8)).toUInt8))
+    if Bytes.check f q (Bytes.findPlaces f.loaded q) then missed := o :: missed
+  IO.println s!"{n} binaries with one changed bit: {n - missed.length} refused"
+  for o in missed do IO.eprintln s!"accepted with a change at the byte {o / 8}, bit {o % 8}"
+  return if missed.isEmpty then 0 else 1
+
+/-- For `decode_test.py`: what the decoder reads from each word, as assembly text. -/
+def decodeAll (file : String) : IO UInt32 := do
+  let out ← IO.getStdout
+  for l in ← IO.FS.lines file do
+    let w := l.toNat!
+    out.putStrLn <| match Bytes.decode w with
+      | none => "none"
+      | some .syscall => "svc #0"
+      | some (.instr i) => toString (.instr i : ADir)
   return 0
 
 def main (args : List String) : IO UInt32 := do
   if let "--whole" :: out :: files := args then return ← whole out files
+  if let "--check" :: binary :: files := args then return ← checkBinary binary files
+  if let "--check-changed" :: binary :: n :: seed :: files := args then
+    return ← checkChanged binary n.toNat! seed.toNat! files
+  if let ["--decode", file] := args then return ← decodeAll file
   if let "--text" :: out :: files := args then
     let (code, ro) ← readText files
     writeText out code ro
     return 0
-  IO.eprintln "usage: x86arm --whole OUT.s FILE.s ... | x86arm --text OUT FILE.s ..."
+  IO.eprintln "usage: x86arm --whole OUT.s FILE.s ... | x86arm --check BINARY FILE.s ... | x86arm --text OUT FILE.s ..."
   return 2

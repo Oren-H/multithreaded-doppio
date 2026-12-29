@@ -33,11 +33,11 @@ name = "X86WP"
 srcDir = ".."
 globs = ["X86WP.Heap.Basic", "X86WP.Heap.Laws", "X86WP.Heap.Bytes"]
 
-# From the release: the contract of the system calls, and the text of the start code.
+# From the release: the contract of the system calls, the text of the start code, and what a file and its headers are.
 [[lean_lib]]
 name = "DoppioStart"
 srcDir = ".."
-globs = ["Doppio.Start.Os", "Doppio.Start.OsFacts", "Doppio.Start.Step", "Doppio.Start.Text", "Doppio.Start.CommandLine"]
+globs = ["Doppio.Bytes.Sha256", "Doppio.Bytes.Section", "Doppio.Headline.File", "Doppio.Start.Os", "Doppio.Start.OsFacts", "Doppio.Start.Step", "Doppio.Start.Text", "Doppio.Start.CommandLine"]
 
 # The release's reader of assembly text, for check_text.sh.
 [[lean_lib]]

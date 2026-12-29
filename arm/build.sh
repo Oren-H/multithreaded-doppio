@@ -2,8 +2,8 @@
 # arm/build.sh: translate the start code and the checker of the release to AArch64, as one program, and link it into
 # arm/bin/doppio-arm. Needs Lean (elan) and the binutils for aarch64-linux-gnu. Not tracked by git: arm/bin, arm/out.
 #
-# The translator's output is what the theorem in X86Arm/Joint.lean speaks of. The assembler, the linker and Kraken's
-# reader and printer of assembly text are outside it.
+# The translator's output is what the theorem in X86Arm/Joint.lean speaks of. The last step computes whether the linked
+# binary holds that program (X86Arm/Bytes/Check.lean), so nothing rests on the printer, the assembler and the linker.
 set -euo pipefail
 cd "$(dirname "$0")"
 tool=${AARCH64:-aarch64-linux-gnu}
@@ -25,4 +25,7 @@ section bin/doppio-arm .checker.rodata out/arm.ro; section ../checker/bin/doppio
 section bin/doppio-arm .start.rodata out/arm.sro; section ../checker/bin/doppio .rodata out/x86.sro
 cmp out/arm.ro out/x86.ro
 cmp out/arm.sro out/x86.sro
+# the binary holds the program: translated again, and compared with what the decoder reads from the bytes
+( ulimit -s unlimited; lake env .lake/build/bin/x86arm --check bin/doppio-arm "${files[@]}" ) | tee out/check
+grep -q "$(sha256sum < bin/doppio-arm | cut -c1-64)" out/check   # it was this file that was checked
 ls -l bin/doppio-arm
