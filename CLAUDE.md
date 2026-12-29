@@ -29,9 +29,11 @@ Reuse the existing Doppio code and proofs as far as possible.
   release, taken as arguments in the form in which they are proved. `LayerPar.soundness_of` gives `SoundnessPar` for every program file that
   holds the texts (`LayerPar`), the three new system calls included.
 - Draft, taken and not proved: the contract of `clone`, `wait4` and `prctl` (`par/DoppioParOs/Contract.lean`).
-- Next: the rest of step 6c, both on a machine with 15 GB of memory and swap, for hours: one file that puts the theorems of `Release/` and
-  `Closed/` into `routinesDo_of`; and the `LayerPar` of `doppio-par`, generated from the binary and checked by Lean's kernel, as
-  `checker/bytes-layer.sh` does it for the release. **Until then nothing is proved about `doppio-par` itself.**
+- Done, checked by Lean's kernel: `doppio-par`, as the file with the SHA-256 `3af8d781…`, holds these texts (`Doppio.Par.binaryLayer`, a
+  `LayerPar`; `checker/par/layer.sh` writes the Lean files from the binary and has them checked).
+- Next: the last of step 6c, `par/DoppioParTheorem/`: `routines_do` puts the theorems of `Release/` and `Closed/` into `routinesDo_of`, and
+  `doppio_par_sound` is `SoundnessPar` of the binary. **Drafts, not yet compiled as a whole**: they need the release's whole proof, hours on a
+  machine with 15 GB of memory and 24 GB of swap. **Until Lean has checked them, `doppio-par` is not verified.**
 - Apart from that, `arm/`: a translator of the checker from x86-64 to AArch64. Proved: the translator keeps the meaning
   of a program (`translate_sound`); the release's statement about its two calls, if it holds of a text, holds of the
   translation (`arm_of`); and then the whole AArch64 process, start code and system calls included, exits with 0 only
@@ -97,6 +99,7 @@ bash arm/check_text.sh                       # is the translated text the one of
 (cd par && lake build DoppioParLink)         # from the start code to the bytes of a file, under hypotheses; prints the axioms, about 4500 modules from nothing
 (cd par && lake build DoppioParAsm)          # the proof about the assembly so far; prints the axioms, much longer from nothing
 (cd par && lake build DoppioParAsmRelease)   # the same at the release's own parts; hours from nothing, about 21 GB of memory and swap together
+bash checker/par/layer.sh                    # after build.sh: Lean's kernel checks the bytes of doppio-par; needs DoppioParAsm and DoppioParLink, then 10 minutes
 (cd par && lake build DoppioParAsmClosed)    # the theorem about rg_cl_fold with nothing of the release assumed; 3 hours more
 ```
 

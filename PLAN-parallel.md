@@ -17,7 +17,7 @@ after it. The goal is a proof about the bytes of the binary (stage 4).
 | 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
 | 5: assembly | **proved**, checked by Lean, same three axioms: an exit 0 of `rg_cl_fold` with a range is the worker's claim, later tries included, at the release's own parts (`cl_fold_claim_closed` in `par/DoppioParAsm/Closed/Whole.lean`). It speaks of one call of that routine; that the start code makes such calls is step 6 |
 | 6b: start code | **proved under hypotheses**, checked by Lean, same three axioms: from the kernel's entry every run of the parent comes to its exit, with 0 only for an accepted file (`start_ends` in `par/DoppioParStart/Whole.lean`). The hypotheses are what the three routines do that it calls, and the contract of the system calls |
-| 6c: bytes | **begun.** Proved, same three axioms: the hypotheses of 6b follow from the theorems of step 5 and of the release, taken as arguments (`routinesDo_of`), and `SoundnessPar` holds of every file that contains the texts (`LayerPar.soundness_of`), both in `par/DoppioParLink/`. Not done: putting these theorems in, and the check that `doppio-par` is such a file |
+| 6c: bytes | **begun.** Proved, same three axioms: the hypotheses of 6b follow from the theorems of step 5 and of the release, taken as arguments (`routinesDo_of`), and `SoundnessPar` holds of every file that contains the texts (`LayerPar.soundness_of`), both in `par/DoppioParLink/`. `doppio-par` is such a file, checked by Lean's kernel (`checker/par/layer.sh`). Not done: putting the theorems in (`par/DoppioParTheorem/`, drafts) |
 
 The code differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
 `rg_decl_kind.s` straight to the install routines, so `decl_arms.s` is unchanged; and no routine of the release is
@@ -541,14 +541,18 @@ what was proved from it would have said nothing.
 - `LayerPar.runs` (`File.lean`) and `LayerPar.soundness_of` (`Headline.lean`): `SoundnessPar` of every program file with a `LayerPar`, when the
   routines do what `RoutinesDo` says. A `LayerPar` is what the release's `Layer` is: the file holds the texts where its headers say.
 
+- `Doppio.Par.binaryLayer`: the `LayerPar` of `doppio-par`, SHA-256 `3af8d781225aa0dab7e2d8a29b490901afe7207aa6539c16a052421c7e8e7b12`
+  (`bash checker/par/layer.sh`, as `checker/bytes-layer.sh` for the release): 585 parts of the code and 2178 of the tables, with nine routines for
+  six and the worker's text behind the release's. The Lean files are generated from the binary and not tracked by git.
+
 **Missing in 6c**, in this order:
-1. A file in `par/` that imports `Closed/Whole.lean` and applies `routinesDo_of` to `C`, `R` and the text of `checker/par/asm`:
+1. `routines_do` (`par/DoppioParTheorem/Routines.lean`, a draft) that imports `Closed/Whole.lean` and applies `routinesDo_of` to `C`, `R` and the text of `checker/par/asm`:
    `hworker` is `cl_fold_claim_closed`, `hparse` is `parse_leaves`, `hfold` is the release's `foldSteps_of_conclS` at the same parts as in `parse_leaves`,
    `Inv` is `Between (rest h64)`, `hI` is `pinImage_of_tie` and `hpins` is `blockBuf_pins`, both at the release's `pinTie`. Needs the whole build of step 5.
-2. The `LayerPar` of `doppio-par`: `checker/bytes-layer.sh` for this binary, with nine routines for six and the worker's text behind the
-   release's; its SHA-256; and that the longer text is closed (`ClosedText (C ++ extra) R`). The shape is as `LayerPar` wants it (four segments, the
-   places and bytes of the nine routines), but only a script has compared this.
-3. The headline, `SoundnessPar` of the binary, with its sha in the README.
+2. That the longer text is closed (`text_closed` in `par/DoppioParTheorem/Closed.lean`). Lean accepts the proof when the release's `f2_closed` is
+   assumed; `f2_closed` itself has to be built, about 20 GB.
+3. The headline, `SoundnessPar` of the binary (`doppio_par_sound` in `par/DoppioParTheorem/Headline.lean`), with its sha in the README. Lean accepts it
+   when 1 and `f2_closed` are assumed.
 4. A review of the contract of `clone`, `wait4` and `prctl` (6a), which stays trusted.
 
 ### Step 7: tests

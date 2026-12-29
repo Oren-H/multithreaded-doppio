@@ -112,10 +112,13 @@ Proved, each checked by Lean:
 - They do, if step 5's theorem and the release's are put in (`routinesDo_of`), and all of it then holds of the bytes of every program file that
   contains these texts (`LayerPar.soundness_of`; both in `par/DoppioParLink/Headline.lean`).
 
+- `doppio-par` is such a program file (`Doppio.Par.binaryLayer`): `layer.sh` writes its bytes as Lean files, and Lean's kernel checks them against
+  the texts, as for the release.
+
 Missing (`PLAN-parallel.md`, step 6c):
 
-- One theorem in which the proofs of the routines are put in. Lean has checked both sides, not yet the two together.
-- That `doppio-par` is such a program file: generated from the binary and checked byte by byte, as for the release.
+- One theorem in which the proofs of the routines are put in. Lean has checked both sides, not yet the two together; the drafts are in
+  `par/DoppioParTheorem/`.
 
 Taken for granted, as Linux itself: what the three new system calls do and what a process with children is
 (`par/DoppioParOs/Contract.lean`).

@@ -39,14 +39,17 @@ theorem worker_uses : ∀ l ∈ Program.usedLabels workerText, l ∈ Kraken.Prog
   have := List.all_eq_true.mp h l hl
   simpa only [Bool.or_eq_true, List.contains_iff_mem] using this
 
-set_option maxRecDepth 100000 in
-theorem outside_in : ∀ l ∈ outside, l ∈ Kraken.Program.labels C := by
-  have h : outside.all (fun l => C.any fun | .label m => m == l | _ => false) = true := by decide +kernel
-  intro l hl
-  obtain ⟨d, hd, e⟩ := List.any_eq_true.mp (List.all_eq_true.mp h l hl)
+/-- A label that a run over the text finds is one of its labels. -/
+theorem in_labels {p : Program} {l : String} (h : p.any (fun | .label m => m == l | _ => false) = true) : l ∈ Kraken.Program.labels p := by
+  obtain ⟨d, hd, e⟩ := List.any_eq_true.mp h
   cases d <;> simp only [Bool.false_eq_true, beq_iff_eq] at e
   subst e
   exact List.mem_filterMap.mpr ⟨_, hd, rfl⟩
+
+theorem outside_found : outside.all (fun l => C.any fun | .label m => m == l | _ => false) = true := by decide +kernel
+
+theorem outside_in : ∀ l ∈ outside, l ∈ Kraken.Program.labels C :=
+  fun l hl => in_labels (List.all_eq_true.mp outside_found l hl)
 
 theorem worker_rg : ∀ l ∈ Kraken.Program.labels workerText, isRg l = true := by
   have h : (Kraken.Program.labels workerText).all isRg = true := by decide +kernel
@@ -124,17 +127,11 @@ theorem text_closed : V2.ClosedText (C ++ workerText) R := by
     decide +kernel
 
 /-- The three routines that the start code calls are in the text. -/
-theorem parse_in : V2.PARSE_ENTRY ∈ Kraken.Program.labels (C ++ workerText) := by
-  have h : C.any (fun | .label m => m == V2.PARSE_ENTRY | _ => false) = true := by decide +kernel
-  obtain ⟨d, hd, e⟩ := List.any_eq_true.mp h
-  cases d <;> simp only [Bool.false_eq_true, beq_iff_eq] at e
-  exact labels_append C workerText ▸ List.mem_append_left _ (List.mem_filterMap.mpr ⟨_, hd, by rw [← e]⟩)
+theorem parse_in : V2.PARSE_ENTRY ∈ Kraken.Program.labels (C ++ workerText) :=
+  labels_append C workerText ▸ List.mem_append_left _ (in_labels (by decide +kernel))
 
-theorem fold_in : V2.FOLD_ENTRY ∈ Kraken.Program.labels (C ++ workerText) := by
-  have h : C.any (fun | .label m => m == V2.FOLD_ENTRY | _ => false) = true := by decide +kernel
-  obtain ⟨d, hd, e⟩ := List.any_eq_true.mp h
-  cases d <;> simp only [Bool.false_eq_true, beq_iff_eq] at e
-  exact labels_append C workerText ▸ List.mem_append_left _ (List.mem_filterMap.mpr ⟨_, hd, by rw [← e]⟩)
+theorem fold_in : V2.FOLD_ENTRY ∈ Kraken.Program.labels (C ++ workerText) :=
+  labels_append C workerText ▸ List.mem_append_left _ (in_labels (by decide +kernel))
 
 theorem worker_in : Doppio.Par.Fork.WORKER_ENTRY ∈ Kraken.Program.labels (C ++ workerText) :=
   labels_append C workerText ▸ List.mem_append_right _ (by decide +kernel)

@@ -102,6 +102,8 @@ noncomputable def binaryLayer : LayerPar binary checkerCode checkerRodata where
   ro_dirs := List.all_eq_true.mpr checkerRodata_laid.dirs
 
 end Doppio.Par
+
+#print axioms Doppio.Par.binaryLayer
 """
 
 

@@ -17,7 +17,7 @@ namespace Doppio.Par
 theorem doppio_par_sound.{w} (h64 : System.Platform.numBits = 64) :
     SoundnessPar.{w} binary 0x3af8d781225aa0dab7e2d8a29b490901afe7207aa6539c16a052421c7e8e7b12 :=
   Link.LayerPar.soundness_of (code := Theorem.C) (extra := Theorem.workerText) (ro := Theorem.R) binaryLayer binary_sha256
-    Theorem.text_closed Theorem.parse_in Theorem.fold_in Theorem.worker_in (Theorem.routines_do h64) (fun _ h => h)
+    Theorem.text_closed.base Theorem.parse_in Theorem.fold_in Theorem.worker_in (Theorem.routines_do h64) (fun _ h => h)
 
 end Doppio.Par
 
