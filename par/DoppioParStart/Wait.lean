@@ -405,18 +405,6 @@ theorem slot_read (bx r15 : UInt64) (h : r15.toBitVec.toNat = i) (hi : i < 16) :
   unfold slot
   bv_omega
 
-set_option maxRecDepth 100000 in
-/-- The label `_start__wait` takes no bytes: it is the address of the load behind it. -/
-theorem wait_place : (Text.Start.code ++ rest).toExecutable.addrOf 245 = (Text.Start.code ++ rest).toExecutable.addrOf 246 := by
-  have hl : (Text.Start.code ++ rest)[245]? = some (.label "_start__wait") := rfl
-  have hs : L.toLayout.size 245 = 0 := by
-    unfold Kraken.Layout.size
-    rw [hl]
-  have hp : (Text.Start.code ++ rest).toExecutable.program[245]? = some ⟨.label "_start__wait", 0⟩ := by
-    simp only [Kraken.Layout.apply, List.getElem?_mapIdx, hl, Option.map_some, hs]
-  rw [Kraken.Executable.addrOf_succ _ hp]
-  exact (Int64.add_zero _).symm
-
 #guard_msgs (drop info) in
 /-- 245 (`_start__wait`): one range: its pid is read from the table; a negative one is the note of a failed fork. -/
 theorem wait_one (E : @OsEntries (host rest)) (h : WaitAt rest image claim himg b n i lo pid d kids)
@@ -437,7 +425,7 @@ theorem wait_one (E : @OsEntries (host rest)) (h : WaitAt rest image claim himg 
     rw [Int.toBytes_length] at this
     exact this
   rw [← slot_read _ _ hh (Nat.lt_of_lt_of_le hleft hmost)] at hf
-  rw [wait_place rest]
+  rw [label_place rest (n := 245) (s := "_start__wait") rfl]
   apply parent_runs rest image E
   sym =>
   kstep 1

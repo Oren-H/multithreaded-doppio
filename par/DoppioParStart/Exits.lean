@@ -25,6 +25,17 @@ open Std Std.ExtHashMap
 variable (rest : Program) [L : WellFormedLayout (Text.Start.code ++ rest)] (image : Nat → Prop)
   (isFile : ZeroMeans)
 
+/-- A label takes no bytes: it is at the address of the directive behind it. -/
+theorem label_place {n : Nat} {s : String} (hl : (Text.Start.code ++ rest)[n]? = some (.label s)) :
+    (Text.Start.code ++ rest).toExecutable.addrOf n = (Text.Start.code ++ rest).toExecutable.addrOf (n + 1) := by
+  have hs : L.toLayout.size n = 0 := by
+    unfold Kraken.Layout.size
+    rw [hl]
+  have hp : (Text.Start.code ++ rest).toExecutable.program[n]? = some ⟨.label s, 0⟩ := by
+    simp only [Kraken.Layout.apply, List.getElem?_mapIdx, hl, Option.map_some, hs]
+  rw [Kraken.Executable.addrOf_succ _ hp]
+  exact (Int64.add_zero _).symm
+
 /-- A run of Kraken's step that ends where runs of the process go on is a run of the process. -/
 theorem sys_run (E : @OsEntries (host rest)) {s : MachineState} {inp : Option Input} {post : Proc → Prop}
     (h : Eventually (step1 (Text.Start.code ++ rest).toExecutable)
