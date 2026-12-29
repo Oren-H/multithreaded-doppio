@@ -69,8 +69,9 @@ globs = [
 ]
 
 # The same proof at the release's own parts: the hypotheses of the files above, proved there. These files import modules of
-# the release that need the text's whole data. Two of those take 20 GB of memory and more each: ConLecheX86Text.PinData_7dff9c53
-# (36 minutes) and ConLecheX86.F2.Compose.ClosedUses. 15 GB of memory with swap is enough. Not a default target.
+# the release that need the text's whole data. Two of those take 20 GB of memory and more each; 15 GB of memory with swap is enough.
+# ConLecheX86Text.PinData_7dff9c53 (36 minutes) is behind all files that speak of the release's text, and
+# ConLecheX86.F2.Compose.ClosedUses behind PartsAt and ClFold only. Not a default target.
 [[lean_lib]]
 name = "DoppioParAsmRelease"
 roots = ["DoppioParAsm.Release"]

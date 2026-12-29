@@ -17,16 +17,15 @@ Reuse the existing Doppio code and proofs as far as possible.
 - Done, proved: step 4, the same for Doppio's Lean model run with a range: a yes means the worker's claim
   (`workerFold_claim`), and the claims together give con-leche's yes (`accOwnB_of_ranges`), in `par/DoppioParModel/`.
   This says nothing yet about the instructions.
-- Begun: step 5, the assembly (`par/DoppioParAsm/`). Proved: the loop over the declarations (`rg_drv_fold` down to
-  `rg_decl_kind`) runs the model's worker fold (`drvFold_beside`), beside the release's unchanged text, **under
-  hypotheses**: the contracts of the release's routines and a few facts of its composition. Also proved under hypotheses:
-  `rg_cl_fold` from its label to the end of its first try (`first_try`). Its later tries are only stated (`SecondTry`), and
-  `fold_rangeClaim` (an exit 0 is `RangeClaim`) takes that statement as a hypothesis.
+- Mostly done: step 5, the assembly (`par/DoppioParAsm/`). Proved: an exit 0 of `rg_cl_fold`, called with a range in the memory
+  that `cl_parse` leaves, is the worker's claim (`cl_fold_claim_with` in `Release/ClFold.lean`), later tries included, at the
+  release's own parts beside its unchanged text. **Still a hypothesis**: `Rest`, three theorems of the release that are not
+  joined to it yet. Checked with a stand-in for one file of the release that it imports but does not use
+  (`ConLecheX86.F2.Compose.ClosedF2`); not yet with the real one.
 - Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
-- Next: the rest of step 5 (`PLAN-parallel.md`, step 5, "Missing"): discharge those hypotheses from the release's
-  composition at `Version37` and prove `SecondTry` with the release's files on its own later tries (both need a large
-  machine). Then the start code and the bytes (step 6).
+- Next: the rest of step 5 (`PLAN-parallel.md`, step 5, "Missing"): build `Release/` with the release's real files and
+  discharge `Rest`. Then the start code and the bytes (step 6).
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
 
@@ -64,7 +63,7 @@ python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; 
 (cd par && lake build)                       # recombination theorem and draft contract; prints the axioms, 2 minutes
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
 (cd par && lake build DoppioParAsm)          # the proof about the assembly so far; prints the axioms, much longer from nothing
-(cd par && lake build DoppioParAsmRelease)   # the same at the release's own parts; hours from nothing, 21 GB of memory or swap
+(cd par && lake build DoppioParAsmRelease)   # the same at the release's own parts; hours from nothing, about 21 GB of memory and swap together
 ```
 
 Test files: the Lean Kernel Arena archive that `.github/workflows/checker-ci.yml` downloads (238 files, about 3

@@ -102,12 +102,11 @@ reason: the child that can give the earliest no starts last. To close the gap ta
 
 ## What is missing for a proof
 
-- That a yes of `rg_cl_fold` means what the recombination needs (`RangeClaim`). For the working model this is proved:
-  `workerFold_claim` in `par/DoppioParModel/Worker.lean`. For the instructions it is proved in part
-  (`par/DoppioParAsm/`): from `rg_drv_fold` down, they do what the model says, **if** the routines of the release that they
-  call meet the contracts that the release proves for them; these are still hypotheses of the theorem. In the
-  same way `rg_cl_fold` is proved from its label to the end of its first try (`first_try`). What it does when it starts
-  again is tested and read, and stated in Lean (`SecondTry`), not proved.
+- The last pieces of the proof that a yes of `rg_cl_fold` means what the recombination needs (`RangeClaim`). For the working model
+  this is proved: `workerFold_claim` in `par/DoppioParModel/Worker.lean`. For the instructions it is
+  `cl_fold_claim_with` in `par/DoppioParAsm/Release/ClFold.lean`, from the label to the return and with the case that the worker starts
+  again. It still has a hypothesis, `Rest`: three theorems of the release that are not joined to it yet. And Lean has checked that
+  file only with a stand-in for one file of the release that it imports but does not use (`PLAN-parallel.md`, step 5, "Missing").
 - A proof about the start code with its nine system calls. `par/DoppioParOs/Contract.lean` is a draft of what the three
   new calls are taken to do, of a process with children, and of the statement to be proved (`SoundnessPar`).
 - The layer about the bytes of the binary.
