@@ -119,7 +119,7 @@ noncomputable def laterN {x : CallArgs} (hF : @FoldHostOK h.toHost (moreCode h E
 
 /-- **What `cl_parse` leaves for the fold**, in the release's words: the same property that the release's top theorem hands from its
 first call to its second. -/
-def Between [XHost] (k0 k1 : Nat) : CallArgs → List (BitVec 8) → Prop :=
+def Between [Host] (k0 k1 : Nat) : CallArgs → List (BitVec 8) → Prop :=
   InvOfH C R k0 k1 (JAC (fun _ _ [H : XHost] [HostOf C R] [S : ConLecheX86.F2.Flush.Tiers.SecondRun] hc hr => (ownIn r H S hc hr).parts) k0 k1)
 
 omit hh in

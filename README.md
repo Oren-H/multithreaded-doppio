@@ -11,7 +11,7 @@ note of the ones before it. If every worker says yes and the parts leave nothing
 |---|---|
 | The original checker, `checker/bin/doppio`, and its proof | unchanged from Doppio; everything below the line is about it |
 | The parallel checker, `checker/par/bin/doppio-par` | works, and is tested against the original: one assembly program that parses the file and forks its workers. 1.6 to 1.8 times as fast with 4 workers on two libraries that come with Lean |
-| The proof of the parallel checker | **not finished: `doppio-par` is not verified.** A `verdict 0` of it does not carry Doppio's guarantee. Proved so far (`par/`): when every part is accepted, the whole file is accepted; and a yes of a worker means that its part is accepted, for the model of the worker in Lean. The instructions of a worker, from its entry `rg_cl_fold` on, do what this model says, also when it starts again. That last theorem still takes three theorems of the original as a hypothesis. Missing besides: the start code, and the bytes |
+| The proof of the parallel checker | **not finished: `doppio-par` is not verified.** A `verdict 0` of it does not carry Doppio's guarantee. Proved so far (`par/`): when every part is accepted, the whole file is accepted; and a yes of a worker means that its part is accepted, for the model of the worker in Lean. The instructions of a worker, from its entry `rg_cl_fold` on, do what this model says, also when it starts again. Missing: the start code, which starts the workers and collects their answers, and the bytes |
 
 To try it:
 

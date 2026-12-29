@@ -102,11 +102,10 @@ reason: the child that can give the earliest no starts last. To close the gap ta
 
 ## What is missing for a proof
 
-- The last pieces of the proof that a yes of `rg_cl_fold` means what the recombination needs (`RangeClaim`). For the working model
-  this is proved: `workerFold_claim` in `par/DoppioParModel/Worker.lean`. For the instructions it is
-  `cl_fold_claim_with` in `par/DoppioParAsm/Release/ClFold.lean`, from the label to the return and with the case that the worker starts
-  again. It still has a hypothesis, `Rest`: three theorems of the release that are not joined to it yet. See
-  `PLAN-parallel.md`, step 5, "Missing".
+Proved: a yes of `rg_cl_fold` means what the recombination needs (`RangeClaim`), from the label to the return and with the case
+that the worker starts again: `cl_fold_claim_closed` in `par/DoppioParAsm/Closed/Whole.lean`, if it is called as its hypotheses say
+(`PLAN-parallel.md`, step 5). Missing:
+
 - A proof about the start code with its nine system calls. `par/DoppioParOs/Contract.lean` is a draft of what the three
   new calls are taken to do, of a process with children, and of the statement to be proved (`SoundnessPar`).
 - The layer about the bytes of the binary.

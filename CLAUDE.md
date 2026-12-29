@@ -17,13 +17,14 @@ Reuse the existing Doppio code and proofs as far as possible.
 - Done, proved: step 4, the same for Doppio's Lean model run with a range: a yes means the worker's claim
   (`workerFold_claim`), and the claims together give con-leche's yes (`accOwnB_of_ranges`), in `par/DoppioParModel/`.
   This says nothing yet about the instructions.
-- Mostly done: step 5, the assembly (`par/DoppioParAsm/`). Proved: an exit 0 of `rg_cl_fold`, called with a range in the memory
-  that `cl_parse` leaves, is the worker's claim (`cl_fold_claim_with` in `Release/ClFold.lean`), later tries included, at the
-  release's own parts beside its unchanged text. **Still a hypothesis**: `Rest`, three theorems of the release; two are
-  put in by `rest_of` (`Closed/Front.lean`), the contracts of the checker proper (`GClosedKC.g_closedKC`) not yet. Built with the release's real files.
+- Done, proved: step 5, the assembly of a worker (`par/DoppioParAsm/`): an exit 0 of `rg_cl_fold`, called with a range in the memory
+  that `cl_parse` leaves, is the worker's claim, later tries included, beside the release's unchanged text
+  (`cl_fold_claim_closed` in `Closed/Whole.lean`). It speaks of one call; nothing is proved about the start code, which
+  makes the calls, forks and waits.
 - Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
-- Next: the rest of step 5 (`PLAN-parallel.md`, step 5, "Missing"): discharge `Rest`. Then the start code and the bytes (step 6).
+- Next: the start code and the bytes (step 6). For the call of `rg_cl_fold` it has to supply the hypotheses of `cl_fold_claim_closed`
+  (`PLAN-parallel.md`, step 5); `parse_leaves` (`Release/ParseLeaves.lean`) gives the memory.
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
 
@@ -62,6 +63,7 @@ python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; 
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
 (cd par && lake build DoppioParAsm)          # the proof about the assembly so far; prints the axioms, much longer from nothing
 (cd par && lake build DoppioParAsmRelease)   # the same at the release's own parts; hours from nothing, about 21 GB of memory and swap together
+(cd par && lake build DoppioParAsmClosed)    # the theorem about rg_cl_fold with nothing of the release assumed; 3 hours more
 ```
 
 Test files: the Lean Kernel Arena archive that `.github/workflows/checker-ci.yml` downloads (238 files, about 3

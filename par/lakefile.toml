@@ -71,14 +71,15 @@ globs = [
 # The same proof at the release's own parts: the hypotheses of the files above, proved there. These files import modules of
 # the release that need the text's whole data. Two of those take 20 GB of memory and more each; 15 GB of memory with swap is enough.
 # ConLecheX86Text.PinData_7dff9c53 (36 minutes) is behind all files that speak of the release's text, and
-# ConLecheX86.F2.Compose.ClosedUses (2 hours with 15 GB, mostly swapping) behind PartsAt and ClFold only. Not a default target.
+# ConLecheX86.F2.Compose.ClosedUses (2 hours with 15 GB, mostly swapping) behind PartsAt and what imports it only. Not a default target.
 [[lean_lib]]
 name = "DoppioParAsmRelease"
 roots = ["DoppioParAsm.Release"]
 globs = ["DoppioParAsm.Release.+"]
 
-# The last step of the same: what Release/ still takes from the release as a hypothesis (Rest). Closed/Front needs the release's
-# proof of the front (about 900 modules more than Release/). Not a default target.
+# The last step of the same: what Release/ takes from the release as a hypothesis (Rest), put in. Closed/Front needs the release's
+# proof of the front (900 modules more than Release/, half an hour), Closed/Whole its proof of the checker proper (4100 more, 2 to 3
+# hours, 7 GB of disk). No file of these takes much memory. Not a default target.
 [[lean_lib]]
 name = "DoppioParAsmClosed"
 roots = ["DoppioParAsm.Closed"]
