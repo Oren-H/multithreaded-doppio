@@ -45,3 +45,11 @@ ls $d/lean/*.lean | LEAN_NUM_THREADS=1 xargs -P "$jobs" -n 1 lake env lean
 cat $d/[0-9][0-9][0-9].text > out/theorem.text
 cmp out/x86arm.text out/theorem.text
 echo "the same $(wc -l < out/theorem.text) directives"
+
+# and the text of kernel/CheckerText, with which kernel.sh works, if that is built
+if [ -e .lake/build/lib/lean/CheckerText/Version37.olean ]; then
+  printf 'import Main\nimport CheckerText.Version37\nopen ConLecheX86.Text\n#eval writeText "out/kernel.text" Version37.code Version37.rodata\n' > $d/lean/K.lean
+  lake env lean $d/lean/K.lean
+  cmp out/kernel.text out/theorem.text
+  echo "and the same in kernel/CheckerText"
+fi

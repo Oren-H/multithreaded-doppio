@@ -46,15 +46,15 @@ def ArmSoundness (f : File) (digest : Nat) : Prop :=
       p)
 
 /-- **The theorem about a program file for AArch64**, from the release's statement about the checker's text and three
-computations on the file and the translated program. -/
-theorem soundness_of {code ro : XProg} (h : TwoStepStatementOf code ro) (h64 : System.Platform.numBits = 64)
+facts about the file: it holds the translated program, its segments lie one after the other, and its SHA-256. -/
+theorem soundness_of_holds {code ro : XProg} (h : TwoStepStatementOf code ro) (h64 : System.Platform.numBits = 64)
     {live : Nat → Live} {L : LabelLive} {q : AProg}
     (hq : translateWhole live L ConLecheX86.Text.Start.code ConLecheX86.Text.Start.rodata code ro = some q)
-    {f : File} {m} (hc : Bytes.check f q m = true) (ho : Bytes.inOrder f.loaded = true) {digest : Nat}
+    {f : File} {lab pos} (hh : Bytes.Holds f q lab pos) (ho : Bytes.inOrder f.loaded = true) {digest : Nat}
     (hd : f.sha256 = digest) : ArmSoundness.{w} f digest := by
   obtain ⟨o1, o2⟩ := Bytes.inOrder_sound ho
   refine ⟨hd, started_exists f o1 o2, fun args p hp => ?_⟩
-  refine eventually_weaken _ _ _ _ ?_ (file_of h h64 hq hc args p hp)
+  refine eventually_weaken _ _ _ _ ?_ (file_of h h64 hq hh args p hp)
   rintro p ⟨status, he, hok⟩
   refine ⟨status, he, fun h0 => ?_⟩
   obtain ⟨name, fd, b, hname, hin, pre, hpre, r, env, hr, hc⟩ := hok h0
@@ -62,6 +62,16 @@ theorem soundness_of {code ro : XProg} (h : TwoStepStatementOf code ro) (h64 : S
   obtain rfl : r = r' := Except.ok.inj (hr.symm.trans hr')
   exact ⟨name, fd, b, hname, hin, r, hr, ⟨pre, env, hpre, hc⟩, hV⟩
 
+/-- The same, where the first fact is a computation (`Bytes.check`), the one that `x86arm --check` runs. -/
+theorem soundness_of {code ro : XProg} (h : TwoStepStatementOf code ro) (h64 : System.Platform.numBits = 64)
+    {live : Nat → Live} {L : LabelLive} {q : AProg}
+    (hq : translateWhole live L ConLecheX86.Text.Start.code ConLecheX86.Text.Start.rodata code ro = some q)
+    {f : File} {m} (hc : Bytes.check f q m = true) (ho : Bytes.inOrder f.loaded = true) {digest : Nat}
+    (hd : f.sha256 = digest) : ArmSoundness.{w} f digest := by
+  obtain ⟨pos, hh⟩ := Bytes.check_sound hc
+  exact soundness_of_holds h h64 hq hh ho hd
+
+#print axioms soundness_of_holds
 #print axioms soundness_of
 
 end X86Arm.Release

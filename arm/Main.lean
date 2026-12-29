@@ -1,6 +1,6 @@
 import X86Arm.Bytes.Check
 import X86Arm.Process
-import X86Arm.Bytes.Check
+import X86Arm.Kernel.Write
 import Doppio.Start.Text
 import AsmRead.Dump
 import Kraken.X64.Parser
@@ -22,6 +22,10 @@ release's theorem has it in (`AsmRead/Read.lean`); `check_text.sh` compares the 
 translates the files again and computes whether the linked binary holds that program (`X86Arm/Bytes/Check.lean`).
 `--check-changed BINARY N SEED FILE.s ...` tests that computation on `N` binaries with one changed bit.
 
+    x86arm --kernel OUT BINARY TEXT BLOCK MODULES FILE.s ...
+
+writes Lean files into the folder OUT: the same computation in parts, each a theorem for Lean's kernel (`kernel.sh`).
+
     x86arm --text OUT FILE.s ...
 
 writes the directives of the checker that `--whole` translates, one a line.
@@ -32,44 +36,6 @@ assembly text are outside the theorem.
 
 open X86Arm
 open ConLecheX86.Text
-
-instance : Inhabited XDir := ⟨.label ""⟩
-
-/-- The flags an instruction reads. -/
-def uses {w} : XOp w → Live
-  | .jcc cc _ | .setcc cc _ | .cmovcc cc _ _ => ((cond cc).map (·.1)).getD .none
-  | .adc _ _ | .sbb _ _ => { cf := true }
-  | _ => .none
-
-/-- The flags that stay as they were. -/
-def keeps {w} (live : Live) : XOp w → Live
-  | .add .. | .adc .. | .sub .. | .sbb .. | .cmp .. | .neg .. | .test .. | .and .. | .or .. | .xor .. | .imul .. |
-    .mul .. | .bsr .. | .div .. | .shl _ (.imm8 _) | .shr _ (.imm8 _) | .sar _ (.imm8 _) | .ret => .none
-  | .inc .. | .dec .. => { cf := live.cf }
-  | _ => live
-
-def liveIn (L : LabelLive) (live : Live) : XDir → Live
-  | .instr (.regular _ _ op) =>
-    let t (l : String) := (L l).getD .none
-    match op with
-    | .jcc _ l => (uses op).union (live.union (t l))
-    | .jmp (.rel (.sub (.label l) _)) => t l
-    | .call (.rel (.sub (.label l) _)) => t l
-    | op => (uses op).union (keeps live op)
-  | .label _ => live
-  | _ => .none
-
-/-- Backwards over the program until nothing changes. -/
-partial def analyse (p : Array XDir) (L : Std.HashMap String Live) : Array Live × Std.HashMap String Live := Id.run do
-  let mut m := L
-  let mut out := Array.replicate p.size Live.none
-  let mut live := Live.none
-  for j in [0:p.size] do
-    let i := p.size - 1 - j
-    live := liveIn (m[·]?) live p[i]!
-    out := out.set! i live
-    if let .label l := p[i]! then m := m.insert l live
-  if m.toList.all fun (l, f) => L[l]? == some f then (out, m) else analyse p m
 
 def showDir : ADir → String
   -- GNU as reads `adr x30, #12` as an absolute address
@@ -214,6 +180,37 @@ def checkBinary (binary : String) (files : List String) : IO UInt32 := do
   IO.eprintln s!"{binary} does not hold the program"
   return 1
 
+/-- The files for Lean's kernel. `text` and `block` are the names under which the release's reader declares the checker's
+text and the block of tables in it (`pn_data.s`), `modules` the modules that declare them. -/
+def kernelFiles (out binary text block modules : String) (files : List String) : IO UInt32 := do
+  discard <| parseLines #["nop"]
+  let tasks ← files.mapM fun f => IO.asTask (readFile f)
+  let parts ← tasks.mapM fun t => IO.ofExcept t.get
+  let stems := files.map fun f => ((System.FilePath.mk f).fileStem).getD ""
+  let own := ((stems.zip parts).filter (·.1 != "pn_data")).foldl (init := #[]) fun ro (_, p) => ro ++ p.2
+  let some (_, _, body) := (stems.zip parts).find? (·.1 == "pn_data") | IO.eprintln "no pn_data.s"; return 1
+  let n1 := (padded own).size
+  let n2 := (padded (own ++ body.extract 0 1)).size
+  let code := (parts.foldl (init := #[]) fun c p => c ++ p.1)
+  let ro := padded (own ++ body)
+  let p := (Start.code ++ restText Start.rodata code.toList ro.toList).toArray
+  let (live, labels) := analyse p {}
+  let start := "ConLecheX86.Text.Start"
+  let t : Kernel.Texts := {
+    startName := start ++ ".code", startRoName := start ++ ".rodata", codeName := text ++ ".code", roName := text ++ ".rodata"
+    start := .named (start ++ ".code") (Kernel.list (start ++ ".fn._start") Start.code.toArray)
+    startRo := Kernel.list (start ++ ".rodata") Start.rodata.toArray
+    code := .named (text ++ ".code") (Kernel.join ((stems.zip parts).toArray.map fun (n, c, _) => Kernel.list s!"{text}.fn.{n}" c))
+    ro := .named (text ++ ".rodata") (.app (Kernel.list (text ++ ".rodataOwn") (ro.extract 0 n1))
+      (.app (Kernel.list (text ++ ".rodataPad") (ro.extract n1 n2)) (Kernel.list (block ++ ".body") (ro.extract n2 ro.size)))) }
+  let f := toFile (← IO.FS.readBinFile binary)
+  match Kernel.writeAll (modules.splitOn ",") t (fun i => (live[i]?).getD .none) (labels[·]?) f.loaded f.entry with
+  | .error e => IO.eprintln e; return 1
+  | .ok fs =>
+    for (name, content) in fs do IO.FS.writeFile (System.FilePath.mk out / name) content
+    IO.println s!"{fs.size} files for the kernel, {p.size} directives, {labels.size} labels"
+    return 0
+
 /-- The check must fail on a binary with one changed bit: `n` times, at a place drawn at random in the loaded parts. -/
 def checkChanged (binary : String) (n seed : Nat) (files : List String) : IO UInt32 := do
   let some (_, q) ← program files | return 1
@@ -250,6 +247,8 @@ def main (args : List String) : IO UInt32 := do
   if let "--check" :: binary :: files := args then return ← checkBinary binary files
   if let "--check-changed" :: binary :: n :: seed :: files := args then
     return ← checkChanged binary n.toNat! seed.toNat! files
+  if let "--kernel" :: out :: binary :: text :: block :: modules :: files := args then
+    return ← kernelFiles out binary text block modules files
   if let ["--decode", file] := args then return ← decodeAll file
   if let "--text" :: out :: files := args then
     let (code, ro) ← readText files

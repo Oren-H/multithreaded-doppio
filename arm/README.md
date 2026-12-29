@@ -3,10 +3,11 @@
 A translator from the checker's x86-64 assembly to AArch64 assembly, written in Lean, and a proof that it keeps the
 meaning of a program.
 
-**`arm/bin/doppio-arm` is not verified.** There is a theorem about the bytes of an AArch64 program file, in the instruction
-semantics of [Kraken](https://github.com/AeneasVerif/kraken), but some of what it asks for has only been computed by a
-compiled program and not checked by Lean's kernel, and the theorem has not been joined with the release's proof on any
-machine. "What is missing" lists this. A `verdict 0` of `doppio-arm` does not carry Doppio's guarantee.
+**`arm/bin/doppio-arm` is not verified yet.** There is a theorem about the bytes of this file, in the instruction
+semantics of [Kraken](https://github.com/AeneasVerif/kraken), and Lean's kernel has checked everything that it asks of the
+binary (`doppio_arm_of`). It has one premise: the release's statement about the two calls of its x86-64 text. The release
+proves that statement, but the two proofs have not been put together on any machine. "What is missing" says more. Until then
+a `verdict 0` of `doppio-arm` does not carry Doppio's guarantee.
 
 ```bash
 bash arm/build.sh                 # translate, assemble, link, check the bytes: arm/bin/doppio-arm (not tracked by git), 45 seconds
@@ -14,9 +15,12 @@ python3 arm/decode_test.py        # compare the decoder with the GNU assembler, 
 bash arm/check_text.sh            # compare the text it reads with the text of the release's theorem, 4 minutes
 python3 arm/test.py FOLDER        # compare with checker/bin/doppio, under qemu-aarch64; on ARM give --emu ''
 (cd arm && lake build X86Arm)     # the proof
+bash arm/kernel.sh                # let Lean's kernel check the bytes of the binary, after build.sh: 10 minutes, 16 GB
+python3 arm/kernel/test.py        # these checks refuse a binary with a changed bit, 20 seconds
 (cd arm/release && lake build X86ArmRelease.Witness X86ArmRelease.File)  # the same with con-leche's meaning of ACCEPT, 2 minutes
 (cd arm/release && lake build X86ArmRelease.Headline)  # and with con-leche's models, 5 minutes
-(cd arm/release && lake build)    # with the release's own proof: builds all of it, tens of gigabytes of memory
+bash arm/kernel.sh --theorem      # the theorem about the binary, with one premise (in arm/release), 15 minutes
+bash arm/kernel.sh --release      # and without it: builds the release's whole proof, tens of gigabytes of memory; NEVER RUN YET
 ```
 
 This needs Lean and, on another machine than an ARM one, `binutils-aarch64-linux-gnu` and `qemu-user`. The folder is a
@@ -57,6 +61,10 @@ Lean checks these with the axioms `propext`, `Quot.sound` and `Classical.choice`
 | `check_sound` | `Bytes/Check.lean` | when the function `check` answers `true` for a file and a program, the file holds the program |
 | `Holds.run` | `Bytes/Place.lean` | what every run of the program comes to, every run of the bytes of such a file comes to |
 | `soundness_of` | `release/X86ArmRelease/Headline.lean` | **the statement about a program file**, if the release's statement holds and the check answers `true` |
+| `whole` | `Kernel/Laid.lean` | parts of the program that lie one after the other in the file give `translateWhole … = some q` and `Holds` for the whole |
+| `Laid.of_code`, `Laid.of_data` | `Kernel/Fast.lean` | when the kernel's check of a part answers `true`, that part of the text, translated, is what the file holds there |
+| `Binary.holds`, `Binary.file_sha256` | `kernel/X86ArmBinary/` (written by `kernel.sh`) | **`doppio-arm` holds what `translateWhole` makes of the release's text**, and its SHA-256 |
+| `doppio_arm_of` | `release/X86ArmTheorem/Binary.lean` | **the statement about `doppio-arm`**, if the release's statement about the two calls holds |
 
 **The whole process** is `process_of`. Let the release's statement about the two calls hold of a checker's text, and let
 `translateWhole` make `q` of the release's start code and that text. Let Linux start `q` with any command line, `q`
@@ -79,10 +87,21 @@ bytes at the program counter, in a segment that the file's own headers call exec
    bytes there; `m`, where the labels are, is a hint that is checked;
 4. `inOrder`, `f.sha256 = digest`: computations on the headers and the bytes.
 
-`build.sh` computes 2 to 4 on the binary that it has made, with these same functions, compiled. All of them hold. So the
-printer of the assembly text, the assembler and the linker need no trust any more. The definitions to read for the statement
-are `X86Arm/Bytes/Decode.lean` (what the four bytes of an instruction mean; it is trusted, and nothing proves it) and
+`build.sh` computes 2 to 4 on the binary that it has made, with these same functions, compiled. `kernel.sh` has Lean's
+kernel compute them, in another form (next paragraph). All of them hold. So the printer of the assembly text, the
+assembler, the linker and Lean's compiler need no trust. The definitions to read for the statement are
+`X86Arm/Bytes/Decode.lean` (what the four bytes of an instruction mean; it is trusted, and nothing proves it) and
 `X86Arm/Bytes/Process.lean` (`fetch`, `step`, `Exits`, `Started`).
+
+**The kernel's check** is in `X86Arm/Kernel/`. The kernel cannot compute `translateWhole` and `check` of 627 thousand
+directives in one go. So the text is cut into the lists that the release's reader declares, at most 256 directives each,
+2761 in all. For each there is one theorem: this list, translated with these live flags, is what the file holds from
+this address to that one. The bytes of a part are one large number, as in the release's own check
+(`Doppio/Bytes/Fast.lean`), and the labels are a search tree. `whole` puts the parts together. `x86arm --kernel` writes
+the theorems and `kernel/bytes.py` the bytes of the binary; neither is trusted, as a wrong line gives a theorem that
+Lean refuses. The files are not tracked by git, because the binary is not. The release reads its largest table in one
+module, which takes more than 10 GB of memory; `kernel/CheckerText/` declares the same lists under the same names in
+eight parts, with the release's own functions.
 
 What `System.lean` takes for granted about Linux on AArch64: the contract that the release has for x86-64
 (`Doppio/Start/Os.lean`), with the same constants and pages of 4 KB; the numbers of the calls; the arguments in `x0` to
@@ -118,16 +137,13 @@ nothing here: Doppio's theorem holds for every placement.
 
 ## What is missing
 
-1. **A build of the joined theorem.** `soundness_own` in `release/X86ArmRelease/Final.lean` needs the whole proof of the
-   release to be built first, which takes more memory than the machine had where this was written. What was checked there:
-   `soundness_of`, with con-leche's real definitions. `soundness_own` is one application of it.
-2. **The computations in Lean's kernel.** That `translateWhole` makes `q` of the release's text, and that `check` answers
-   `true` for `q` and the bytes of `bin/doppio-arm`, has been computed by a compiled program (`x86arm --check`). To make a theorem of it, Lean's
-   kernel has to compute it, on 627 thousand directives and 4.9 MB of bytes. The release does this for x86-64 in 66
-   generated files; `check` is not yet written in a form that the kernel can run fast. Until then this trusts Lean's
-   compiler and the reading of the files: `Main.lean` reads the checker's text from `checker/asm`, and `check_text.sh` compares it
-   with what the release's own reader makes of the same files, the same directives, one by one.
-3. **The machine.** That a processor does what Kraken's AArch64 semantics says, and reads the bytes as the decoder does, is
+1. **A build of the joined theorem.** `doppio_arm_sound` in `release/X86ArmTheorem/Final.lean` is `doppio_arm_of` with the
+   release's proof put in for the premise. It needs the whole proof of the release to be built, and the parts of the binary
+   checked once more with the release's own module of the text (`kernel.sh --release`). This takes more memory than the
+   machine had where this was written, so it has never been compiled, and neither has `release/X86ArmRelease/Final.lean`.
+   What was checked here is `doppio_arm_of` with the text of `kernel/CheckerText/`; `check_text.sh` compares that text with
+   the release's, directive by directive. That comparison is a program and not a theorem; the build would make it needless.
+2. **The machine.** That a processor does what Kraken's AArch64 semantics says, and reads the bytes as the decoder does, is
    an assumption, as it is for x86-64. It covers one thread and memory that nobody else writes.
 
 ## What is tested
@@ -136,7 +152,9 @@ The 238 files of the Lean Kernel Arena give the same exit status and output as `
 `qemu-aarch64`. Not tested: a real ARM machine, large exports, speed, a kernel with pages of 16 or 64 KB (the theorem
 takes pages of 4 KB for granted).
 
-`decode_test.py` compares the decoder with the GNU assembler: 2 million words, of every pattern of the upper 11 bits. The
-decoder reads 282 thousand of them as an instruction, and the assembler makes the same word of each. The check of the bytes was tested on
-38 binaries with one changed bit, at random places in the four parts (`x86arm --check-changed`), and on one with a
-changed entry address: it refused all of them.
+`decode_test.py` compares the decoder with the GNU assembler: 2 million words, of every pattern of the upper 11 bits.
+The decoder reads 282 thousand of them as an instruction, and the assembler makes the same word of each. The check of
+the bytes was tested on 38 binaries with one changed bit, at random places in the four parts (`x86arm --check-changed`),
+and on one with a changed entry address: it refused all of them. The kernel's checks were tested in the same way on 36
+binaries (`kernel/test.py`): the kernel computed `false` for the changed part each time, and `true` for the part as it
+is.

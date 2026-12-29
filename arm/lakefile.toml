@@ -37,7 +37,7 @@ globs = ["X86WP.Heap.Basic", "X86WP.Heap.Laws", "X86WP.Heap.Bytes"]
 [[lean_lib]]
 name = "DoppioStart"
 srcDir = ".."
-globs = ["Doppio.Bytes.Sha256", "Doppio.Bytes.Section", "Doppio.Headline.File", "Doppio.Start.Os", "Doppio.Start.OsFacts", "Doppio.Start.Step", "Doppio.Start.Text", "Doppio.Start.CommandLine"]
+globs = ["Doppio.Bytes.Sha256", "Doppio.Bytes.Section", "Doppio.Bytes.Labels", "Doppio.Bytes.Decode", "Doppio.Bytes.Walk", "Doppio.Bytes.Fit", "Doppio.Bytes.Fast", "Doppio.Bytes.Sha256Fast", "Doppio.Bytes.FileSha", "Doppio.Statement.Call", "Doppio.Headline.File", "Doppio.Start.Os", "Doppio.Start.OsFacts", "Doppio.Start.Step", "Doppio.Start.Text", "Doppio.Start.CommandLine"]
 
 # The release's reader of assembly text, for check_text.sh.
 [[lean_lib]]
@@ -45,6 +45,19 @@ name = "AsmRead"
 srcDir = ".."
 globs = ["AsmRead.*"]
 leanOptions = { weak.Elab.async = false }
+
+# The checker's text for Lean's kernel, read in parts that a small machine can hold (kernel/CheckerText/Segments.lean).
+[[lean_lib]]
+name = "CheckerText"
+srcDir = "kernel"
+globs = ["CheckerText.+"]
+leanOptions = { weak.Elab.async = false }
+
+# The binary and its program as theorems for Lean's kernel. kernel.sh writes the files; they are not tracked by git.
+[[lean_lib]]
+name = "X86ArmBinary"
+srcDir = "kernel"
+globs = ["X86ArmBinary.+"]
 
 # The program: reads assembly files, writes assembly files. Not trusted.
 [[lean_exe]]

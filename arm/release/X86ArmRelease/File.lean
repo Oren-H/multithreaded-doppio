@@ -8,9 +8,9 @@ import Doppio.Headline.Witness
 `Process.lean` is about the program that the translator makes, a list of instructions with labels, at any placement. Here
 it is about the bytes of a program file.
 
-* `file_of`: when the check (`X86Arm/Bytes/Check.lean`) answers `true` for the file and that program, then every run of the
-  file's process ends with an exit status, and with 0 only if the file that the command line names was read to its end and
-  con-leche's checking function accepts its bytes.
+* `file_of`: when the file holds that program (`Holds`), then every run of the file's process ends with an exit status, and
+  with 0 only if the file that the command line names was read to its end and con-leche's checking function accepts its
+  bytes.
 * `started_exists`: for every command line there is a state in which Linux starts the process.
 -/
 
@@ -28,9 +28,9 @@ def FileProcess (f : File) : Prop :=
         p.input = some ⟨name, fd, b, true⟩ ∧ PureAcceptsOwn b)) p
 
 /-- From the program to a file that holds it. -/
-theorem file_of_process {q : AProg} (h : ArmProcess q) {f : File} {m} (hc : Bytes.check f q m = true) : FileProcess f := by
+theorem file_of_process {q : AProg} (h : ArmProcess q) {f : File} {lab pos} (hh : Bytes.Holds f q lab pos) :
+    FileProcess f := by
   intro args p hs
-  obtain ⟨pos, hh⟩ := Bytes.check_sound hc
   letI := hh.wf
   refine eventually_weaken _ _ _ _ ?_ (hh.run (h hh.four args p (hh.started hs)))
   rintro p ⟨h1, h2, h3⟩
@@ -40,8 +40,8 @@ theorem file_of_process {q : AProg} (h : ArmProcess q) {f : File} {m} (hc : Byte
 theorem file_of {code ro : XProg} (h : TwoStepStatementOf code ro) (h64 : System.Platform.numBits = 64)
     {live : Nat → Live} {L : LabelLive} {q : AProg}
     (hq : translateWhole live L ConLecheX86.Text.Start.code ConLecheX86.Text.Start.rodata code ro = some q)
-    {f : File} {m} (hc : Bytes.check f q m = true) : FileProcess f :=
-  file_of_process (process_of h h64 hq) hc
+    {f : File} {lab pos} (hh : Bytes.Holds f q lab pos) : FileProcess f :=
+  file_of_process (process_of h h64 hq) hh
 
 /-- **A state in which Linux starts a process of `f` with the command line `args` exists**, when the file's segments lie one
 after the other below `2 ^ 32`. The memory is the one that the release builds for x86-64. -/
