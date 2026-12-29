@@ -57,6 +57,7 @@ globs = [
   "DoppioParAsm.Lift",
   "DoppioParAsm.MoreCode",
   "DoppioParAsm.OpenLight",
+  "DoppioParAsm.PartsMore",
   "DoppioParAsm.RecStep",
   "DoppioParAsm.Restrict",
   "DoppioParAsm.StepText",
