@@ -19,8 +19,8 @@ Reuse the existing Doppio code and proofs as far as possible.
   This says nothing yet about the instructions.
 - Mostly done: step 5, the assembly (`par/DoppioParAsm/`). Proved: an exit 0 of `rg_cl_fold`, called with a range in the memory
   that `cl_parse` leaves, is the worker's claim (`cl_fold_claim_with` in `Release/ClFold.lean`), later tries included, at the
-  release's own parts beside its unchanged text. **Still a hypothesis**: `Rest`, three theorems of the release that are not
-  joined to it yet. Built with the release's real files.
+  release's own parts beside its unchanged text. **Still a hypothesis**: `Rest`, three theorems of the release; two are
+  put in by `rest_of` (`Closed/Front.lean`), the contracts of the checker proper (`GClosedKC.g_closedKC`) not yet. Built with the release's real files.
 - Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
 - Next: the rest of step 5 (`PLAN-parallel.md`, step 5, "Missing"): discharge `Rest`. Then the start code and the bytes (step 6).

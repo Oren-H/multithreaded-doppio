@@ -76,3 +76,10 @@ globs = [
 name = "DoppioParAsmRelease"
 roots = ["DoppioParAsm.Release"]
 globs = ["DoppioParAsm.Release.+"]
+
+# The last step of the same: what Release/ still takes from the release as a hypothesis (Rest). Closed/Front needs the release's
+# proof of the front (about 900 modules more than Release/). Not a default target.
+[[lean_lib]]
+name = "DoppioParAsmClosed"
+roots = ["DoppioParAsm.Closed"]
+globs = ["DoppioParAsm.Closed.+"]

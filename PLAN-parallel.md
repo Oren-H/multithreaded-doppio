@@ -485,8 +485,8 @@ records `lo` to `hi - 1` of the file, each in the environment of all the records
 - the places of the texts: the release's code and data, and the worker's five texts.
 
 **Missing:**
-1. `Rest`: import the three theorems. That takes about 900 further modules of the release for the front and about 4500 for the
-   checker proper.
+1. `Rest`, its part `given`: `side` and `keeps` are put in (`rest_of` in `par/DoppioParAsm/Closed/Front.lean`, `lake build
+   DoppioParAsmClosed`; 900 further modules of the release, half an hour). `GClosedKC.g_closedKC` is behind about 4100 more.
 2. The statement files: what a child is called with, and what its 0 means.
 
 **What it needs.** No large machine: 4 processors and 15 GB of memory with 28 GB of swap built all of the release that was needed so far. Two files take about 20 GB
