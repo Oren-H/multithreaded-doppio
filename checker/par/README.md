@@ -65,10 +65,18 @@ of the file. Without children the program calls the checker for the whole list, 
 |---|---|
 | `start/_start.s` | the start code: `checker/start/_start.s` with `--jobs`, the choice of the parts, the forks and the waiting |
 | `start/os.s` | the six system calls of `checker/start/os.s` and three new ones |
-| `asm/cl_entry.s` (`cl_fold`) | five instructions more than the release: keep the first number LO of the part at the unused place 2560 of the checker's state, and lower the number of declarations to HI if it is larger |
-| `asm/decl_kind.s` | while the number at 2560 is not 0: count it down, and send a theorem, an ordinary definition or an ordinary opaque straight to the routine that writes it down |
-| `build.sh` | copies the release's assembly to a temporary folder, puts these four files in, and builds with the release's own build script |
+| `asm/rg_cl_fold.s` | what a child calls: the release's `cl_fold` with five instructions more. They keep the first number LO of the part at the unused place 2560 of the checker's state, and lower the number of declarations to HI if it is larger |
+| `asm/rg_drv_fold.s`, `asm/rg_decl_step.s`, `asm/rg_decl_gate.s` | the release's `drv_fold`, `decl_step` and `decl_gate`, which lead from there to the next one; only the names differ |
+| `asm/rg_decl_kind.s` | the release's `decl_kind`, but while the number at 2560 is not 0: count it down, and send a theorem, an ordinary definition or an ordinary opaque whose name is not declared yet straight to the routine that writes it down |
+| `asm/MANIFEST` | the five files and their checksums, in link order; the proof reads the files by it |
+| `build.sh` | copies the release's assembly to a temporary folder, puts these five files behind it and the start code in the place of the release's, and builds with the release's own build script |
 | `test.py` | the tests |
+
+**No routine of the release is changed.** Its text comes first in the program, byte for byte, and the five new routines
+(`rg_` for range) come behind it. So what is proved of a routine of the release holds in this program too
+(`par/DoppioParAsm/MoreCode.lean`), and a run without children calls the release's own `cl_fold`. When a child runs out of
+a table and starts again, the release's `drv_fold` takes over, which ignores LO: it checks everything before HI, more than
+the child has to.
 
 The new system calls:
 
@@ -84,16 +92,22 @@ child is only seen by `wait4` with `__WALL`.
 
 **What is left when the parent ends early** (an early no, or a signal): nothing, as a rule; Linux kills the children. There
 is one gap: a child that has not yet come to its `prctl` when the parent ends is not killed. It then goes through its
-part and ends; its answer goes nowhere, so this costs time and memory, never a wrong answer. It did not happen in
-several hundred runs, also on an overloaded machine. The parts are forked from the last to the first partly for this
+part and ends; its answer goes nowhere, so this costs time and memory, never a wrong answer. On an
+overloaded machine it does happen: with 12 busy loops on 4 processors, a child was left in 10 to 11 of 60 runs whose
+children were stopped 5 ms after the start and whose parent was then killed, and in none of 60 when they had 150 ms. Then
+two signal tests of `test.py`, which wait 5 ms, can fail with "it did not end". In the test with an early no, 4 of 100
+runs left a child for a moment. The parts are forked from the last to the first partly for this
 reason: the child that can give the earliest no starts last. To close the gap takes two more system calls (`getpid` and
 `getppid`).
 
 ## What is missing for a proof
 
-- That a yes of `cl_fold` with a range means what the recombination needs (`RangeClaim`). For the working model this is
-  proved: `workerFold_claim` in `par/DoppioParModel/Worker.lean`. That the instructions do what the model says is tested,
-  not proved.
+- That a yes of `rg_cl_fold` means what the recombination needs (`RangeClaim`). For the working model this is proved:
+  `workerFold_claim` in `par/DoppioParModel/Worker.lean`. For the instructions it is proved in part
+  (`par/DoppioParAsm/`): from `rg_drv_fold` down, they do what the model says, **if** the routines of the release that they
+  call meet the contracts that the release proves for them; these are still hypotheses of the theorem. In the
+  same way `rg_cl_fold` is proved from its label to the end of its first try (`first_try`). What it does when it starts
+  again is tested and read, and stated in Lean (`SecondTry`), not proved.
 - A proof about the start code with its nine system calls. `par/DoppioParOs/Contract.lean` is a draft of what the three
   new calls are taken to do, of a process with children, and of the statement to be proved (`SoundnessPar`).
 - The layer about the bytes of the binary.
@@ -101,7 +115,7 @@ reason: the child that can give the earliest no starts last. To close the gap ta
 ## Speed and memory
 
 Median of 7 runs, turn by turn, on a 4-processor cloud machine; exports of libraries that come with Lean 4.37.0. Single
-runs differ by up to a quarter:
+runs differ by up to a quarter. Measured before the worker's routines got their own names (`rg_...`), not again since:
 
 | | `Init` (369 MB) | `Lean` (811 MB) | Memory of all processes for `Lean`, at most |
 |---|---|---|---|

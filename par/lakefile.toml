@@ -30,3 +30,9 @@ globs = ["DoppioParOs.+"]
 [[lean_lib]]
 name = "DoppioParModel"
 globs = ["DoppioParModel.+"]
+
+# The proof about the instructions of checker/par/asm (step 5 of PLAN-parallel.md), as far as it goes. It uses the
+# release's proof of the functions that did not change. Not a default target.
+[[lean_lib]]
+name = "DoppioParAsm"
+globs = ["DoppioParAsm.+"]

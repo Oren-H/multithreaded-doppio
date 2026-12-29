@@ -17,10 +17,16 @@ Reuse the existing Doppio code and proofs as far as possible.
 - Done, proved: step 4, the same for Doppio's Lean model run with a range: a yes means the worker's claim
   (`workerFold_claim`), and the claims together give con-leche's yes (`accOwnB_of_ranges`), in `par/DoppioParModel/`.
   This says nothing yet about the instructions.
+- Begun: step 5, the assembly (`par/DoppioParAsm/`). Proved: the loop over the declarations (`rg_drv_fold` down to
+  `rg_decl_kind`) runs the model's worker fold (`drvFold_beside`), beside the release's unchanged text, **under
+  hypotheses**: the contracts of the release's routines and a few facts of its composition. Also proved under hypotheses:
+  `rg_cl_fold` from its label to the end of its first try (`first_try`). Its later tries are only stated (`SecondTry`), and
+  `fold_rangeClaim` (an exit 0 is `RangeClaim`) takes that statement as a hypothesis.
 - Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
-- Next: the assembly (step 5: `cl_fold` with a range runs the model's `WorkerFold`), then the start code and the bytes
-  (step 6).
+- Next: the rest of step 5 (`PLAN-parallel.md`, step 5, "Missing"): discharge those hypotheses from the release's
+  composition at `Version37` and prove `SecondTry` with the release's files on its own later tries (both need a large
+  machine). Then the start code and the bytes (step 6).
 - Apart from that, `arm/`: a translator of the checker from x86-64 to AArch64. Proved: the translator keeps the meaning
   of a program (`translate_sound`); the release's statement about its two calls, if it holds of a text, holds of the
   translation (`arm_of`); and then the whole AArch64 process, start code and system calls included, exits with 0 only
@@ -56,6 +62,9 @@ Keep this section, the progress note in `PLAN-parallel.md` and the table at the 
   print `verdict 0`; a child that checked a range prints no verdict.
 - Never say that the parallel checker is verified unless the theorem is there and Lean has checked it. No `sorry`, and no
   axioms beyond `propext`, `Quot.sound` and `Classical.choice`.
+- The worker's routines are copies with their own names (`rg_...`) behind the release's text. Do not replace a routine of the
+  release instead: Kraken wants every label once, and the release's theorems speak of its text as it is.
+- After a change in `checker/par/asm/`, renew `MANIFEST` there and its sha256 in `par/DoppioParAsm/Text.lean`.
 - Use only the instruction forms in `tools/asmread/allowed-instructions.tsv`, and keep assembly changes small: each one
   has to be proved.
 
@@ -78,6 +87,7 @@ bash arm/kernel.sh --theorem                 # and doppio_arm_of, 15 minutes; --
 python3 arm/kernel/test.py                   # after kernel.sh: the kernel refuses changed binaries, 20 seconds
 bash arm/check_text.sh                       # is the translated text the one of the release's theorem? 4 minutes
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
+(cd par && lake build DoppioParAsm)          # the proof about the assembly so far; prints the axioms, much longer from nothing
 ```
 
 Test files: the Lean Kernel Arena archive that `.github/workflows/checker-ci.yml` downloads (238 files, about 3
