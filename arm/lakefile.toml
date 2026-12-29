@@ -1,0 +1,28 @@
+# The translator from the checker's x86-64 assembly to AArch64, and the proof that it keeps the meaning. A project of
+# its own, apart from the one that proves the release: nothing there imports it. arm/README.md says what is proved.
+name = "x86arm"
+defaultTargets = ["X86Arm", "x86arm"]
+
+# These files are not modules in the sense of Lean's module system; Kraken's are.
+allowNonModules = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# The two instruction semantics. The commit is the one that ../lake-manifest.json pins.
+[[require]]
+name = "Kraken"
+git = "https://github.com/AeneasVerif/kraken"
+rev = "f354d1e3462ad3c6d4c8a66fa336ea7d6ed831e0"
+
+# The translator and the proof.
+[[lean_lib]]
+name = "X86Arm"
+globs = ["X86Arm.*"]
+
+# The program: reads assembly files, writes assembly files. Not trusted.
+[[lean_exe]]
+name = "x86arm"
+root = "Main"
+supportInterpreter = true
