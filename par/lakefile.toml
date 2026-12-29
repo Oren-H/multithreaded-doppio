@@ -37,6 +37,7 @@ globs = ["DoppioParModel.+"]
 [[lean_lib]]
 name = "DoppioParAsm"
 globs = [
+  "DoppioParAsm.AreasApart",
   "DoppioParAsm.Beside",
   "DoppioParAsm.Counter",
   "DoppioParAsm.CounterFold",
@@ -62,6 +63,7 @@ globs = [
   "DoppioParAsm.Text",
   "DoppioParAsm.View",
   "DoppioParAsm.Whole",
+  "DoppioParAsm.WordSwap",
   "DoppioParAsm.WorkerFold",
 ]
 

@@ -95,14 +95,14 @@ theorem frame_exits {x : CallArgs} {w : Saved} {ra v : BitVec 64} {hE : Heap} {w
 
 /-- **From the entry of `cap_tiers` to the end of the first try**, at any host whose parts read the lowered heap as the cut view. -/
 theorem from_first (hlab : ConLecheX86.F2.Flush.Tiers.tiersLab = "cap_tiers") {P : PartsF2 code ro k0 k1} {x : CallArgs} {n : Nat} {T : CutTiers P n} (H : CutOK P T x)
-    {rec : (P.M x).I.P.Rec → WM (P.M x).I.P.St Unit} (hfold : (withTbl (rangeFoldC (P.M x).I rec (P.L x))).Meets 0 (Kraken.Labels.label! "rg_drv_fold")) {lo : BitVec 64} {hT hE : Heap}
+    {rec : (P.M x).I.P.Rec → WM (P.M x).I.P.St Unit} (hfold : (withTbl (rangeFoldC (P.M x).I rec (P.L x))).Meets 0 (Kraken.Labels.label! "rg_drv_fold")) {lo : BitVec 64} {hT : Heap}
     (hview : exactly hT ⊢ CutView (P.M x).I (P.E x) n x.b x.pb (Wof x) (P.B x) (P.lo x) (P.top x - 8#64) ∗ (P.TierIn x ∗ (CntCell (Wof x) lo ∗ anyHeap)))
-    {w : Saved} {top B : BitVec 64} (hw : (BlockWords x w top B).holds hE) {ra v : BitVec 64} {ws : List (BitVec 64)} {R : SepProp} (hrR : RdOK w.ersp 8)
+    {w : Saved} {ra : BitVec 64} {Fr F : SepProp} (hFr : Fr ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ F)) (hrR : RdOK w.ersp 8)
     {k : Nat} (hk : XInfixAt rest k) {s : MachineData} (hs : GoRegsAt P x s)
-    (hm : s.dmem ⊨ (exactly hT ∗ ((P.top x - 8#64) ↦₆₄ (Host.addrOf k).toBitVec) ∗ NatOpTblCells) ∗ FirstFrame code ro k0 k1 x w ra v hE ws R) :
-    Runs (Kraken.Labels.label! "cap_tiers") s (CutEnd P x rec lo.toNat n w ra (Flag (Wof x) v ∗ (anyHeap ∗ R)) (FirstFrame code ro k0 k1 x w ra v hE ws R)) := by
+    (hm : s.dmem ⊨ (exactly hT ∗ ((P.top x - 8#64) ↦₆₄ (Host.addrOf k).toBitVec) ∗ NatOpTblCells) ∗ Fr) :
+    Runs (Kraken.Labels.label! "cap_tiers") s (CutEnd P x rec lo.toNat n w ra F Fr) := by
   rw [← hlab]
-  refine cutFold_runs (X := fun S => CntCell S lo) outTail_ok (l := "rg_drv_fold") hk P H (foldAny_range hfold lo) (frame_exits hw) hrR hs (Satisfies.mono (sepConj_mono_left ?_) hm)
+  refine cutFold_runs (X := fun S => CntCell S lo) outTail_ok (l := "rg_drv_fold") hk P H (foldAny_range hfold lo) hFr hrR hs (Satisfies.mono (sepConj_mono_left ?_) hm)
   refine entails_trans (sepConj_mono_left hview) ?_
   unfold CutMemAt
   exact Entails.of_eq (by ac_rfl)
@@ -146,7 +146,7 @@ theorem first_try (hlab : ConLecheX86.F2.Flush.Tiers.tiersLab = "cap_tiers") {k 
   dsimp only at hpc hregs hm
   subst hpc
   have hs := hg.call.2.2.2.2.2.2.2.2.1
-  refine Runs.mono (from_first hlab (cutOK_of P T hM.boot hM.low.el hs hg.acc.2.2.1 htblR) hfold hM.low.view hM.words hg.acc.2.2.2.1 hkg hregs hm) ?_
+  refine Runs.mono (from_first hlab (cutOK_of P T hM.boot hM.low.el hs hg.acc.2.2.1 htblR) hfold hM.low.view (frame_exits hM.words) hg.acc.2.2.2.1 hkg hregs hm) ?_
   rintro st (⟨h1, h2, h3⟩ | hu)
   · exact Or.inr (Or.inl ⟨back_returned ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ (by rw [← sepConj_assoc]; exact sepConj_mono_left (entails_anyHeap _)) h1 h3, h2⟩)
   · exact Or.inr (Or.inr ⟨hT, hE, ws, hM, hu⟩)
