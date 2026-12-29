@@ -79,8 +79,7 @@ def cloneCall (s : Par) (post : Par → Prop) : Prop :=
               ⟨pid, ⟨⟨back s.p.m.data 0#64 s.p.m.data.dmem rcx' r11' fl' z', ra⟩, s.p.input⟩⟩ :: s.kids⟩)
 
 /-- **`os_wait4(pid, status, __WALL, 0)`** for a child of the list. Any other answer than the pid: the four bytes at `status`
-may hold anything. The pid: the child is gone from the list, and the four bytes hold the status word. Nothing here uses it
-yet: the waiting loop is not proved. -/
+may hold anything. The pid: the child is gone from the list, and the four bytes hold the status word. -/
 def waitCall [Host] (image : Nat → Prop) (s : Par) (post : Par → Prop) : Prop :=
   s.p.m.data.regs.rdx.toBitVec = 0x40000000#64 ∧ s.p.m.data.regs.r10.toBitVec = 0#64 ∧
     Mapped s.p.m.data.dmem s.p.m.data.regs.rsi.toBitVec 4 ∧
