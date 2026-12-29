@@ -1,0 +1,41 @@
+# The translator's theorem at the text of the release, with the release's own proof. This needs con-leche and, for
+# X86ArmRelease.Final, the whole proof of the release (see ../../VERIFY.md), so it is a project of its own.
+name = "x86arm-release"
+version = "0.1.0"
+defaultTargets = ["X86ArmRelease"]
+allowNonModules = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "doppio"
+path = "../.."
+
+[[lean_lib]]
+name = "X86Arm"
+srcDir = ".."
+globs = ["X86Arm.+"]
+
+[[lean_lib]]
+name = "X86ArmRelease"
+globs = ["X86ArmRelease.+"]
+
+# The binary doppio-arm: its bytes and its program as theorems for Lean's kernel, written by ../kernel.sh; the text of the
+# checker as a small machine can read it (not with the release's own proof, which has the release's module of the text).
+[[lean_lib]]
+name = "CheckerText"
+srcDir = "../kernel"
+globs = ["CheckerText.+"]
+leanOptions = { weak.Elab.async = false }
+
+[[lean_lib]]
+name = "X86ArmBinary"
+srcDir = "../kernel"
+globs = ["X86ArmBinary.+"]
+
+# The theorem about that binary.
+[[lean_lib]]
+name = "X86ArmTheorem"
+globs = ["X86ArmTheorem.+"]

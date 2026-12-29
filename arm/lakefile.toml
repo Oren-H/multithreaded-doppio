@@ -1,0 +1,66 @@
+# The translator from the checker's x86-64 assembly to AArch64, and the proof that it keeps the meaning. A project of
+# its own, apart from the one that proves the release: nothing there imports it. arm/README.md says what is proved.
+name = "x86arm"
+defaultTargets = ["X86Arm", "x86arm"]
+
+# These files are not modules in the sense of Lean's module system; Kraken's are.
+allowNonModules = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# The two instruction semantics. The commit is the one that ../lake-manifest.json pins.
+[[require]]
+name = "Kraken"
+git = "https://github.com/AeneasVerif/kraken"
+rev = "f354d1e3462ad3c6d4c8a66fa336ea7d6ed831e0"
+
+# The translator and the proof.
+[[lean_lib]]
+name = "X86Arm"
+globs = ["X86Arm.+"]
+
+# From the release, without its proof: the definitions of the statement about the checker's two calls, and the laws of
+# the assertions about memory in it. The files are the release's own; only their build output lies here.
+[[lean_lib]]
+name = "ConLecheStatement"
+srcDir = ".."
+globs = ["ConLecheStatement.+"]
+
+[[lean_lib]]
+name = "X86WP"
+srcDir = ".."
+globs = ["X86WP.Heap.Basic", "X86WP.Heap.Laws", "X86WP.Heap.Bytes"]
+
+# From the release: the contract of the system calls, the text of the start code, and what a file and its headers are.
+[[lean_lib]]
+name = "DoppioStart"
+srcDir = ".."
+globs = ["Doppio.Bytes.Sha256", "Doppio.Bytes.Section", "Doppio.Bytes.Labels", "Doppio.Bytes.Decode", "Doppio.Bytes.Walk", "Doppio.Bytes.Fit", "Doppio.Bytes.Fast", "Doppio.Bytes.Sha256Fast", "Doppio.Bytes.FileSha", "Doppio.Statement.Call", "Doppio.Headline.File", "Doppio.Start.Os", "Doppio.Start.OsFacts", "Doppio.Start.Step", "Doppio.Start.Text", "Doppio.Start.CommandLine"]
+
+# The release's reader of assembly text, for check_text.sh.
+[[lean_lib]]
+name = "AsmRead"
+srcDir = ".."
+globs = ["AsmRead.*"]
+leanOptions = { weak.Elab.async = false }
+
+# The checker's text for Lean's kernel, read in parts that a small machine can hold (kernel/CheckerText/Segments.lean).
+[[lean_lib]]
+name = "CheckerText"
+srcDir = "kernel"
+globs = ["CheckerText.+"]
+leanOptions = { weak.Elab.async = false }
+
+# The binary and its program as theorems for Lean's kernel. kernel.sh writes the files; they are not tracked by git.
+[[lean_lib]]
+name = "X86ArmBinary"
+srcDir = "kernel"
+globs = ["X86ArmBinary.+"]
+
+# The program: reads assembly files, writes assembly files. Not trusted.
+[[lean_exe]]
+name = "x86arm"
+root = "Main"
+supportInterpreter = true
