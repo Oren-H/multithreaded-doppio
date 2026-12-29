@@ -64,6 +64,7 @@ python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; 
 (cd par && lake build)                       # recombination theorem and draft contract; prints the axioms, 2 minutes
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
 (cd par && lake build DoppioParAsm)          # the proof about the assembly so far; prints the axioms, much longer from nothing
+(cd par && lake build DoppioParAsmRelease)   # the same at the release's own parts; hours from nothing, 21 GB of memory or swap
 ```
 
 Test files: the Lean Kernel Arena archive that `.github/workflows/checker-ci.yml` downloads (238 files, about 3

@@ -52,11 +52,11 @@ theorem two_exact {S m v : BitVec 64} {h : Heap} (hh : (Two S m v).holds h) : ex
 
 variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat}
 
-/-- **The front's view leaves the word at 2560 alone.** It is a hypothesis of the entry's theorem. The word is a gap
-(`lo_gap`), and no cell of the view is written at an offset between 2368 and 3584 of the state block; but that the cells of the
-release's concrete view are these has to be read off that view, whose files are behind the large ones. -/
+/-- **The front's view leaves the word at 2560 alone**: it has no read-write cell there. (Its read-only cells, the pin data and
+two tables of the text, may lie anywhere as far as the view says.) A hypothesis of the entry's theorem, which holds at
+every parts that read as the release's: `loFree_of` in `Release/ViewFree.lean`. -/
 def LoFree (P : PartsF2 code ro k0 k1) (x : CallArgs) : Prop :=
-  Supp (fun y _ => ¬ InRegion (Wof x + 2560#64) 8 y) (View P x)
+  Supp (fun y c => InRegion (Wof x + 2560#64) 8 y → ∃ b, c = .ro b) (View P x)
 
 /-- The view without the number of records, at the ghost `q`; `os` are the order's numbers. -/
 def Rest (P : PartsF2 code ro k0 k1) (x : CallArgs) (q : FrontGhost (P.M x).I) (os : List (BitVec 32)) : SepProp :=
@@ -126,11 +126,14 @@ theorem counts_open {P : PartsF2 code ro k0 k1} {x : CallArgs} {hT : Heap} (hW :
     obtain ⟨h1, h2⟩ := hin y hy
     obtain ⟨b, hb⟩ := (hW.own y h1).resolve_left h2
     refine ⟨b, ?_⟩
-    have hn : hV.phys y = none := by
-      cases e : hV.phys y with
-      | none => rfl
-      | some c => exact absurd hy ((hF hV hv).1 y c e)
     have e : (hV.phys y).or (hA.phys y) = some (.rw b) := hb
+    have hn : hV.phys y = none := by
+      cases e' : hV.phys y with
+      | none => rfl
+      | some c =>
+        obtain ⟨b', rfl⟩ := (hF hV hv).1 y c e' hy
+        rw [e'] at e
+        cases e
     rwa [hn, Option.none_or] at e
   obtain ⟨ws, hl, he⟩ := exactly_words (k := 1) (by decide) hc
   obtain ⟨v, rfl⟩ : ∃ v, ws = [v] := by

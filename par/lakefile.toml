@@ -31,8 +31,44 @@ globs = ["DoppioParOs.+"]
 name = "DoppioParModel"
 globs = ["DoppioParModel.+"]
 
-# The proof about the instructions of checker/par/asm (step 5 of PLAN-parallel.md), as far as it goes. It uses the
-# release's proof of the functions that did not change. Not a default target.
+# The proof about the instructions of checker/par/asm (step 5 of PLAN-parallel.md), as far as it goes without the release's
+# composition. It uses the release's proof of the functions that did not change. Not a default target. The files are listed
+# one by one, so that the folder Release/ stays out: a new file beside them has to be added here.
 [[lean_lib]]
 name = "DoppioParAsm"
-globs = ["DoppioParAsm.+"]
+globs = [
+  "DoppioParAsm.Beside",
+  "DoppioParAsm.Counter",
+  "DoppioParAsm.CounterFold",
+  "DoppioParAsm.Cut",
+  "DoppioParAsm.CutClaim",
+  "DoppioParAsm.CutFold",
+  "DoppioParAsm.EntryCounts",
+  "DoppioParAsm.EntryFirst",
+  "DoppioParAsm.EntryHead",
+  "DoppioParAsm.EntrySecond",
+  "DoppioParAsm.EntryText",
+  "DoppioParAsm.Facts",
+  "DoppioParAsm.FoldText",
+  "DoppioParAsm.Gate",
+  "DoppioParAsm.Gates",
+  "DoppioParAsm.Kind",
+  "DoppioParAsm.Lift",
+  "DoppioParAsm.MoreCode",
+  "DoppioParAsm.OpenLight",
+  "DoppioParAsm.RecStep",
+  "DoppioParAsm.Restrict",
+  "DoppioParAsm.StepText",
+  "DoppioParAsm.Text",
+  "DoppioParAsm.View",
+  "DoppioParAsm.Whole",
+  "DoppioParAsm.WorkerFold",
+]
+
+# The same proof at the release's own parts: the hypotheses of the files above, proved there. These files import modules of
+# the release that need the text's whole data. Two of those take 20 GB of memory and more each: ConLecheX86Text.PinData_7dff9c53
+# (36 minutes) and ConLecheX86.F2.Compose.ClosedUses. 15 GB of memory with swap is enough. Not a default target.
+[[lean_lib]]
+name = "DoppioParAsmRelease"
+roots = ["DoppioParAsm.Release"]
+globs = ["DoppioParAsm.Release.+"]

@@ -463,19 +463,20 @@ contract asks for a new name. So `rg_decl_kind` tests that and leaves such a dec
 **Missing:**
 1. The hypotheses of `drvFold_beside`: that the release's arms, installs, `basis_names_ok`, `env_facts_ok`, `cap_flush` and
    the callees of `decl_gate` meet their contracts, the place of the pinned constants (`PinsCIR`), and `DeclFacts2At`, `GateBelow`, `OuterKeep`, `OuterWords`. The release proves these at
-   `HostOf Version37.code`; to instantiate them means to build most of the release's proof, on a large machine (with 15 GB,
-   `ConLecheX86Text/PinData_7dff9c53.lean` alone, which everything about `Version37` imports, ran out of memory).
+   `HostOf Version37.code`; to instantiate them means to build that part of the release's proof first. 15 GB of memory and
+   28 GB of swap are enough for its two largest files (`ConLecheX86Text/PinData_7dff9c53.lean`, 36 minutes and about
+   21 GB, and `ConLecheX86/F2/Compose/ClosedUses.lean`).
    `HostWith.meets` is the way across.
 2. The hypotheses of `first_try` and `fold_rangeClaim`, listed in their doc comments: the release's parts (`PartsF2`), with
    the interface at which `drvFold_beside` is stated, and the call of `cap_tiers` at the cut view (`CutTiers`, which `cutTiers_of`
    makes from the release's facts); for `fold_rangeClaim` these at a host that writes only to the places a try may change.
-   `LoFree`: no cell of the release's view is written at 2560. That is read in the assembly and in the list of the view's
-   cells, not proved, because the view's own files import `Version37`.
+   `LoFree`, that no writable cell of the release's view lies at 2560, is no longer among them: `loFree_of`
+   (`par/DoppioParAsm/Release/ViewFree.lean`) proves it at every parts that read as the release's (`Reads`), in both maps.
 3. The later tries of a child: `SecondTry`. By reading: `cl_mark` copies the state block after LO is stored and the count is
    lowered, and `cap_restart` puts that copy back, so a later try goes over the records from 0 to `min(count, HI)`, more
    than the child's range. The release proves its later tries in `ConLecheX86/F2/Again/` (`Twice.lean`, `Retry.lean`,
    `Head.lean`, `StartStep.lean`) for the whole list. They have to be stated and proved again with the cut view, and they
-   import `Version37`, so this needs the large machine too.
+   import `Version37`, so this belongs in `par/DoppioParAsm/Release/`.
 4. The statement files: what a child is called with, and what its 0 means.
 
 ### Step 6: start code, headline, bytes (stage 4)
