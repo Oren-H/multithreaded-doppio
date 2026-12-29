@@ -75,10 +75,10 @@ theorem child_fold (G : Given rest image code ro k0 k1 himg P claim) (d : Machin
   tactic =>
   refine .done _ ?_
   have hwo : d.regs.r13.toNat ≤ 2 ^ 64 := by have := hfo.workOk; omega
-  refine kid_checked rest image G.entries
+  refine kid_runs rest image G.entries (eventually_trans _ _ _ _
     (G.worker ⟨d.regs.rbx.toBitVec, b, d.regs.r12.toBitVec, d.regs.r13.toNat⟩ w X86WP.Heap.emp
       ((Text.Start.code ++ rest).toExecutable.addrOf 282) _ hP hfo.wlen ⟨?_, hfo.df, ?_⟩
-      ⟨rfl, hfo.inLen, rfl, rfl, hfo.inOk, hfo.workOk, Nat.zero_le _⟩ ?_) ?_
+      ⟨rfl, hfo.inLen, rfl, rfl, hfo.inOk, hfo.workOk, Nat.zero_le _⟩ ?_) ?_)
   · show (d.regs.rsp.toBitVec - 8#64).toNat % 16 = 8
     have := hfo.aligned
     bv_omega
@@ -100,15 +100,14 @@ theorem child_fold (G : Given rest image code ro k0 k1 himg P claim) (d : Machin
         simp [STACK_ROOM]
       rw [← e]
       exact hy
-  · rintro ⟨s, pc⟩ ⟨hpc, hret, hkept, h4, hclaim⟩
-    dsimp only at hpc
+  · rintro ⟨s, pc⟩ ⟨hpc, hsp, hcell, h4, hclaim⟩
+    dsimp only at hpc hsp hcell h4 hclaim
     subst hpc
-    refine child_exit rest image G.entries _ s _ ?_ h4 fun h0 => hclaim (BitVec.eq_of_toNat_eq h0)
-    rw [hret.1]
+    refine .done _ (child_exit rest image G.entries _ s _ ?_ h4 hclaim)
+    rw [hsp]
     show Cell s.dmem (d.regs.rsp.toBitVec - 8#64 + 8#64 - 8#64)
     rw [sub_add_sub]
-    intro i hi
-    exact (hkept _).mpr (mem_storeInt (hfo.cell i hi))
+    exact hcell
 
 #guard_msgs (drop info) in
 /-- 271 (`_start__child`): `os_prctl`, whatever it answers, then `child_fold`. -/

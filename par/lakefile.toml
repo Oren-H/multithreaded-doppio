@@ -90,3 +90,11 @@ globs = ["DoppioParAsm.Closed.+"]
 [[lean_lib]]
 name = "DoppioParStart"
 globs = ["DoppioParStart.+"]
+
+
+# The joint of steps 5 and 6: what the theorem about the start code takes as hypotheses, made from what is proved of the worker's
+# routine and of the release's two calls. It takes these as arguments with the types that Release/ and Closed/ give them, so it needs the
+# contracts of step 5 but not the release's composition. Not a default target.
+[[lean_lib]]
+name = "DoppioParLink"
+globs = ["DoppioParLink.+"]

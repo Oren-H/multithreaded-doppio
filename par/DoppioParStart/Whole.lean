@@ -30,12 +30,12 @@ the text and its tables, and that `rg_cl_fold` answers 0 only if `claim` holds o
 
 * `parse`: `cl_parse` returns on every path, and leaves `P` when it answers 4;
 * `fold`: `cl_fold`, called with `P`, answers 0 only if `good` holds of the input;
-* `all`: the claims of ranges that follow each other from 0 to 2^64-1 give `good`. -/
+* `all`: the claims of ranges that follow each other from 0 to 2^64-1 give `good`, for an input of at most 2^63 bytes. -/
 structure Assumed (code ro : Program) (k0 k1 : Nat) (himg : X86WP.Heap.Heap) (P : Strong.CallArgs → List (BitVec 8) → Prop)
     (claim : ByteArray → Nat → Nat → Prop) (good : ByteArray → Prop) : Prop extends Given rest image code ro k0 k1 himg P claim where
   parse : @Strong.ParseStepAt (host rest) (@Strong.ParseConcl P code ro (host rest)) code ro k0 k1
   fold : @Strong.FoldStepAt (host rest) P (@Strong.FoldConcl (fun a c => c = ACCEPT → good a.b) code ro (host rest)) code ro k0 k1
-  all : ∀ b, AllMean claim good b
+  all : ∀ b, b.size ≤ 2 ^ 63 → AllMean claim good b
 
 variable {code ro : Program} {k0 k1 : Nat} {himg : X86WP.Heap.Heap} {P : Strong.CallArgs → List (BitVec 8) → Prop}
   {claim : ByteArray → Nat → Nat → Prop} {good : ByteArray → Prop}
@@ -62,9 +62,9 @@ theorem start_ends (A : Assumed rest image code ro k0 k1 himg P claim good) (p :
   subst hpc hin
   refine @parent_of_sys (host rest) image _ _ _ _
     (ready_run rest image _ E A.image A.parse himg A.tables d f hb hend hname hr) ?_
-  rintro ⟨⟨d, pc⟩, inp⟩ (h | ⟨hpc, f, w, hin, hend, hname, hsh, hP, hj⟩)
+  rintro ⟨⟨d, pc⟩, inp⟩ (h | ⟨hpc, f, w, hin, hend, hname, hsh, hP, hj, hsz⟩)
   · exact .done _ h
-  dsimp only at hpc hin hsh hP hj
+  dsimp only at hpc hin hsh hP hj hsz
   subst hpc hin
   refine eventually_trans _ _ _ _ (workers_started rest image A.toGiven (some f) hsh hP hj.2) ?_
   rintro ⟨⟨⟨d, pc⟩, inp⟩, kids⟩ ⟨hin, ⟨hpc, hkids, hsh, hP⟩ | ⟨hpc, n, lo, pid, hw⟩⟩
@@ -74,7 +74,7 @@ theorem start_ends (A : Assumed rest image code ro k0 k1 himg P claim good) (p :
   · dsimp only at hpc hin hw
     subst hpc hin
     have hwt := hw.at rest image
-    exact wait_run rest image _ E (fun hc => ⟨f, rfl, hend, hname, (A.all f.bytes).use hwt.zero hwt.left hc⟩)
+    exact wait_run rest image _ E (fun hc => ⟨f, rfl, hend, hname, (A.all f.bytes hsz).use hwt.zero hwt.left hc⟩)
       n 0 d kids (by omega) hwt
 
 #print axioms start_ends

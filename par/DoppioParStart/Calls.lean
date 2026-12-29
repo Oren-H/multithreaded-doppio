@@ -29,12 +29,13 @@ variable (rest : Program) [L : WellFormedLayout (Text.Start.code ++ rest)] (imag
   (isFile : ZeroMeans)
 
 /-- **Where the part with `cl_parse` ends**: at the end of the run, or behind the call (167) in the state `Shared`, with an input that
-was read to its end, the work region as `cl_parse` left it (`P`), and 1 to 16 jobs. -/
+was read to its end and has at most 2^63 bytes, the work region as `cl_parse` left it (`P`), and 1 to 16 jobs. -/
 def Parsed4 (himg : X86WP.Heap.Heap) (P : Strong.CallArgs → List (BitVec 8) → Prop) (q : Proc) : Prop :=
   @Ended (host rest) isFile q ∨
     (q.m.pc = (Text.Start.code ++ rest).toExecutable.addrOf 167 ∧ ∃ (f : Input) (w : List (BitVec 8)),
       q.input = some f ∧ f.ended = true ∧ isFile f.name ∧ Shared image himg f.bytes w q.m.data ∧
-      P ⟨q.m.data.regs.rbx.toBitVec, f.bytes, q.m.data.regs.r12.toBitVec, q.m.data.regs.r13.toNat⟩ w ∧ Jobs q.m.data)
+      P ⟨q.m.data.regs.rbx.toBitVec, f.bytes, q.m.data.regs.r12.toBitVec, q.m.data.regs.r13.toNat⟩ w ∧ Jobs q.m.data ∧
+      f.bytes.size ≤ 2 ^ 63)
 
 /-- A run that ends is a run that comes there. -/
 theorem parsed4_die {himg : X86WP.Heap.Heap} {P : Strong.CallArgs → List (BitVec 8) → Prop} {p : Proc}
@@ -71,7 +72,7 @@ theorem after_give_run (E : @OsEntries (host rest))
     {P : Strong.CallArgs → List (BitVec 8) → Prop}
     (d : MachineData) (f : Input) (hend : f.ended = true) (hname : isFile f.name) (himg : X86WP.Heap.Heap) (w : List (BitVec 8))
     (hP : P ⟨d.regs.rbx.toBitVec, f.bytes, d.regs.r12.toBitVec, d.regs.r13.toNat⟩ w)
-    (hs : Shared image himg f.bytes w d) (hj : Jobs d) :
+    (hs : Shared image himg f.bytes w d) (hj : Jobs d) (hsz : f.bytes.size ≤ 2 ^ 63) :
     Eventually (@sysStep (host rest) image) (Parsed4 rest image isFile himg P)
       ⟨⟨d, (Text.Start.code ++ rest).toExecutable.addrOf 165⟩, some f⟩ := by
   apply sys_run rest image E
@@ -86,7 +87,7 @@ theorem after_give_run (E : @OsEntries (host rest))
   · simp only [hvt, hneg, ↓reduceIte]
     exact .done _ (parsed4_die rest image isFile (die_no_give_back rest image isFile E _ _ hs.cell))
   · simp only [hvt, hneg, Bool.false_eq_true, ↓reduceIte]
-    exact .done _ (.done _ (.inr ⟨rfl, f, w, rfl, hend, hname, hs.regs image rfl rfl rfl rfl rfl rfl rfl, hP, hj⟩))
+    exact .done _ (.done _ (.inr ⟨rfl, f, w, rfl, hend, hname, hs.regs image rfl rfl rfl rfl rfl rfl rfl, hP, hj, hsz⟩))
 
 #guard_msgs (drop info) in
 open X86WP.Heap in
@@ -248,7 +249,7 @@ theorem ready_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : Nat}
         refine after_give_run rest image isFile E _ f hend hname himg w hPw'
           (hsh.given image (n := s.regs.r13.toNat)
             (v := ((Text.Start.code ++ rest).toExecutable.addrOf 165).toBitVec.toInt) rfl
-            ⟨BitVec.sub_add_cancel _ _, rfl, rfl, rfl, rfl⟩ hg) ?_
+            ⟨BitVec.sub_add_cancel _ _, rfl, rfl, rfl, rfl⟩ hg) ?_ (by omega)
         show 1 ≤ s.regs.r15.toNat ∧ s.regs.r15.toNat ≤ 16
         rw [e15']
         exact hb.2

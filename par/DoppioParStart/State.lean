@@ -39,14 +39,6 @@ theorem kid_runs (E : @OsEntries (host rest)) {s : MachineState} {inp : Option I
     Eventually (@kidStep (host rest) image) post ⟨s, inp⟩ :=
   @kid_run (host rest) image E s inp post h
 
-/-- A run of the checked step, in which the checker's routines are stated, continued by the child. -/
-theorem kid_checked (E : @OsEntries (host rest)) {Rd Wr : Nat → Prop} {Ex : Std.Rco Int64 → Prop}
-    {Q : MachineState → Prop} {s : MachineState} {inp : Option Input} {post : Proc → Prop}
-    (h : Eventually (V2.step1P Rd Wr Ex (@Host.exe (host rest))) Q s)
-    (hQ : ∀ m, Q m → Eventually (@kidStep (host rest) image) post ⟨m, inp⟩) :
-    Eventually (@kidStep (host rest) image) post ⟨s, inp⟩ :=
-  @kid_run (host rest) image E s inp post (eventually_weaken _ _ _ _ hQ (eventually_step1_of_checked h))
-
 /-- `parent_run`, at this program. -/
 theorem parent_runs (E : @OsEntries (host rest)) {s : MachineState} {inp : Option Input} {kids : List Kid}
     {post : Par → Prop}
@@ -123,19 +115,25 @@ theorem Shared.called {himg : X86WP.Heap.Heap} {b : ByteArray} {w : List (BitVec
 /-- The label of the worker's routine. -/
 def WORKER_ENTRY : Kraken.Label := "rg_cl_fold"
 
+/-- **A return of the worker's routine**, as far as the start code needs it: at the return address `ra`, `rsp` 8 higher, the cell
+of the return address still mapped, an answer from 0 to 3, and 0 only if `C` holds. -/
+def WorkerBack (C : Prop) (ra : Int64) (t : MachineData) (st : MachineState) : Prop :=
+  st.pc = ra ∧ st.data.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64 ∧ Cell st.data.dmem t.regs.rsp.toBitVec ∧
+    st.data.regs.rax.toNat < 4 ∧ (st.data.regs.rax.toNat = 0 → C)
+
 open X86WP.Heap in
-/-- **ASSUMED of `rg_cl_fold`, at a placement of the checker's text**: as step two of the release's two-call statement
-(`Strong.FoldStepAt` with `Strong.FoldConcl`), but with the range in `rdx` and `rcx`: a call with the arguments of `cl_parse`,
-the work region as `cl_parse` left it (`P`) and the range from `lo` to `hi` returns on every path, touches only what it was
-handed over, answers 0 to 3, and 0 only if `claim` holds of the input and the range. -/
+/-- **ASSUMED of `rg_cl_fold`, at a placement of the checker's text**: called as `cl_fold` in step two of the release's two-call
+statement (`Strong.FoldStepAt`), but with the range in `rdx` and `rcx`: a call with the arguments of `cl_parse`, the work region as
+`cl_parse` left it (`P`) and the range from `lo` to `hi` returns on every path (`WorkerBack`), with 0 only if `claim` holds of the
+input and the range. `code` is the release's text. The worker's own text stands beside it, so the run is one of Kraken's plain step,
+not of the release's `foldStep`, in which no instruction outside `code` may be executed. -/
 def WorkerStepAt [Host] (P : Strong.CallArgs → List (BitVec 8) → Prop) (claim : ByteArray → Nat → Nat → Prop)
     (code ro : Program) (k0 k1 : Nat) : Prop :=
   ∀ (a : Strong.CallArgs) (w : List (BitVec 8)) (R : SepProp) (ra : Int64) (t : MachineData),
     P a w → w.length = a.wlen →
     Kraken.X64.SysV.Call STACK_ROOM (Satisfies (Strong.callPreFold code ro k0 k1 a w ∗ R)) ra t →
     Strong.CallIn a t → Strong.CodeApart code k0 a t →
-    Eventually (Strong.foldStep code ro k0 k1 a t)
-      (Strong.ReturnedFold (fun a c => c = ACCEPT → claim a.b t.regs.rdx.toNat t.regs.rcx.toNat) code ro k0 k1 a R ra t)
+    Eventually (step1 Host.exe) (WorkerBack (claim a.b t.regs.rdx.toNat t.regs.rcx.toNat) ra t)
       ⟨t, Labels.label! WORKER_ENTRY⟩
 
 /-! ## The ranges -/
