@@ -16,8 +16,8 @@ after it. The goal is a proof about the bytes of the binary (stage 4).
 | 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
 | 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
 | 5: assembly | **proved**, checked by Lean, same three axioms: an exit 0 of `rg_cl_fold` with a range is the worker's claim, later tries included, at the release's own parts (`cl_fold_claim_closed` in `par/DoppioParAsm/Closed/Whole.lean`). It speaks of one call of that routine; that the start code makes such calls is step 6 |
-| 6b: start code | **begun**: that the workers are started is proved, checked by Lean, same three axioms, **under hypotheses** (`workers_started` in `par/DoppioParStart/Fork.lean`). The waiting loop and the code before the forks are not proved; see step 6 |
-| 6c: bytes | not begun |
+| 6b: start code | **proved under hypotheses**, checked by Lean, same three axioms: from the kernel's entry every run of the parent comes to its exit, with 0 only for an accepted file (`start_ends` in `par/DoppioParStart/Whole.lean`). The hypotheses are what the three routines do that it calls, and the contract of the system calls |
+| 6c: bytes | **begun.** Proved, same three axioms: the hypotheses of 6b follow from the theorems of step 5 and of the release, taken as arguments (`routinesDo_of`), and `SoundnessPar` holds of every file that contains the texts (`LayerPar.soundness_of`), both in `par/DoppioParLink/`. Not done: putting these theorems in, and the check that `doppio-par` is such a file |
 
 The code differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
 `rg_decl_kind.s` straight to the install routines, so `decl_arms.s` is unchanged; and no routine of the release is
@@ -490,7 +490,7 @@ records `lo` to `hi - 1` of the file, each in the environment of all the records
 `cl_fold_claim_with` is the same with `Rest` in the place of `h64`: three theorems of the release (`GClosedKC.g_closedKC`, the contracts of the
 checker proper; `TopBF.fRec2P` and `TopBF.hfr2_fRec2P`, the front of `cl_fold` and what it leaves in memory).
 
-**Missing:** the statement files (what a child is called with, and what its 0 means), and everything of step 6.
+**Missing:** the statement files (what a child is called with, and what its 0 means).
 
 **What it needs.** No large machine: 4 processors and 15 GB of memory with 28 GB of swap built all of the release that was needed so far. Two files take about 20 GB
 each: `ConLecheX86Text/PinData_7dff9c53.lean` (36 minutes) and `ConLecheX86/F2/Compose/ClosedUses.lean` (2 hours, most of it swapping while Lean gives
@@ -520,22 +520,36 @@ reads, with the calls of `os.s` as single steps:
   has the pid of a child as in `kid_ends`, or the note that its fork failed. No two ranges have the same pid.
 - `ranges_claimed` (`Fork.lean`): if no fork failed and every child may be reported with 0, the claims hold in the form that
   `accOwnB_of_ranges` takes.
+- `wait_run` (`Wait.lean`): the waiting loop ends, and the parent's 0 needs a reported 0 of every range.
+- `args_read` (`Args.lean`), `parsed_run` (`Setup.lean`), `ready_run` and `fold_run` (`Calls.lean`): the command line with `--jobs` (1 to 16),
+  the file and the memory, `cl_parse`, and the call of `cl_fold` for the whole list when there are no children. The release's proofs for this text.
+- `start_ends` (`Whole.lean`): all of it together, from the kernel's entry to `os_exit`: 0 to 3 or 125, and 0 only if the FILE of the
+  command line was opened, read to its end, and `good` holds of its bytes. For every answer of every call and every way of the children to end.
 
-**Taken as hypotheses**: `WorkerStepAt` (`State.lean`), what `rg_cl_fold` does for a range, which step 5 is to give; `Shared` and
-`P`, the state behind `cl_parse` with the input's memory still mapped; at most 16 jobs; `OsEntries`, as in the release; and
-the contract of the calls (`parentStep`, `kidStep` in `Step.lean`).
+**Taken as hypotheses** (`Assumed`): what `cl_parse`, `cl_fold` and `rg_cl_fold` do; that the claims of all ranges together give `good`; the place
+of the texts; `OsEntries`, as in the release; and the contract of the calls (`parentStep`, `kidStep` in `Step.lean`).
 
-**Missing in 6b**:
-1. The waiting loop (`_start__wait`): that the parent's 0 needs a reported 0 of every range (then `ranges_claimed`).
-2. The command line with `--jobs`, the reading and `cl_parse`, up to `Shared` and at most 16 jobs: the release's `Args.lean`
-   and `Calls.lean` again for this text.
-3. The call of `cl_fold` for the whole list, when there are no children: as in the release's `Calls.lean`.
+`WorkerStepAt`, the hypothesis about `rg_cl_fold`, asks for a run of Kraken's plain step. Until 2026-12-29 it asked for the release's checked step, in
+which no instruction outside the release's text may be executed. `rg_cl_fold` stands behind that text, so nothing could have satisfied it, and
+what was proved from it would have said nothing.
 
-In 6c also: that `parentStep` and `kidStep` are what the bytes do by the contract in `par/DoppioParOs/Contract.lean`.
+6c. From there to the bytes. **Proved** (`par/DoppioParLink/`, `cd par && lake build DoppioParLink`):
+- `workerStep_of`, `parseStep_of`, `foldStep_of`, `all_of` (`Fold.lean`): the hypotheses of `start_ends`, from the statements of step 5 and of the
+  release; together `routinesDo_of` (`Headline.lean`). `all_of` needs that a file has at most 2^64-1 declarations (`hlen` of
+  `accOwnB_of_ranges`): `list_count` (`Count.lean`), because con-leche's parser gives at most one more than the file has bytes.
+- `parent_run_file` (`Steps.lean`): `parentStep` and `kidStep` are what the bytes do by the contract in `par/DoppioParOs/Contract.lean`.
+- `LayerPar.runs` (`File.lean`) and `LayerPar.soundness_of` (`Headline.lean`): `SoundnessPar` of every program file with a `LayerPar`, when the
+  routines do what `RoutinesDo` says. A `LayerPar` is what the release's `Layer` is: the file holds the texts where its headers say.
 
-6c. `Doppio/Headline.lean`; regenerate the bytes layer
-(`checker/bytes-layer.sh`), update the sha in `check.conf`, `Doppio/Headline.lean`,
-`Doppio/Headline/Claim.lean`, `README.md`.
+**Missing in 6c**, in this order:
+1. A file in `par/` that imports `Closed/Whole.lean` and applies `routinesDo_of` to `C`, `R` and the text of `checker/par/asm`:
+   `hworker` is `cl_fold_claim_closed`, `hparse` is `parse_leaves`, `hfold` is the release's `foldSteps_of_conclS` at the same parts as in `parse_leaves`,
+   `Inv` is `Between (rest h64)`, `hI` is `pinImage_of_tie` and `hpins` is `blockBuf_pins`, both at the release's `pinTie`. Needs the whole build of step 5.
+2. The `LayerPar` of `doppio-par`: `checker/bytes-layer.sh` for this binary, with nine routines for six and the worker's text behind the
+   release's; its SHA-256; and that the longer text is closed (`ClosedText (C ++ extra) R`). The shape is as `LayerPar` wants it (four segments, the
+   places and bytes of the nine routines), but only a script has compared this.
+3. The headline, `SoundnessPar` of the binary, with its sha in the README.
+4. A review of the contract of `clone`, `wait4` and `prctl` (6a), which stays trusted.
 
 ### Step 7: tests
 Done for the program as it is, by `checker/par/test.py`, except for the retry path. No file here fills the tables:

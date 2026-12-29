@@ -29,7 +29,7 @@ Why that is enough: a worker that says yes says "*if* everything before my part 
 worker has nothing before its part. So its part is right; so the second worker's "if" holds; and so on to the end. If
 something is wrong, the worker whose part it is in says no. What a later worker says then means nothing. This argument
 is proved in Lean: `recombine` in `par/DoppioPar/Recombine.lean`. That a worker's yes means this is proved for a model of
-the worker (`par/DoppioParModel/`), not yet for its instructions.
+the worker (`par/DoppioParModel/`) and for its instructions (`par/DoppioParAsm/`).
 
 Some declarations are checked by every worker that comes past them, because the checker itself builds on them:
 inductive types, axioms, quotients, and definitions with a name that the checker knows (`Nat.add`, `Char.ofNat`,
@@ -103,17 +103,22 @@ reason: the child that can give the earliest no starts last. To close the gap ta
 
 ## What is missing for a proof
 
-Proved: a yes of `rg_cl_fold` means what the recombination needs (`RangeClaim`), from the label to the return and with the case
-that the worker starts again: `cl_fold_claim_closed` in `par/DoppioParAsm/Closed/Whole.lean`, if it is called as its hypotheses say
-(`PLAN-parallel.md`, step 5). Missing:
+Proved, each checked by Lean:
 
-- The rest of the proof about the start code with its nine system calls. Proved (`workers_started` in
-  `par/DoppioParStart/Fork.lean`): point 1 above, that the parts leave nothing out, and that each part has its child or
-  the note of a failed `clone`; **if** `rg_cl_fold` does what the proof takes it to do, and the code before leaves what
-  it should. Not proved: point 2, the waiting, and everything before the forks. `par/DoppioParOs/Contract.lean` is a
-  draft of what the three new calls are taken to do, of a process with children, and of the statement to be proved
-  (`SoundnessPar`).
-- The layer about the bytes of the binary.
+- A yes of `rg_cl_fold` means what the recombination needs (`RangeClaim`), from the label to the return and with the case that the worker
+  starts again: `cl_fold_claim_closed` in `par/DoppioParAsm/Closed/Whole.lean`, if it is called as its hypotheses say.
+- The start code (`start_ends` in `par/DoppioParStart/Whole.lean`): from the kernel's entry every run of the parent comes to its exit, with 0
+  only for an accepted file. This covers the three points above. **If** the three routines that it calls do what the proof takes them to do.
+- They do, if step 5's theorem and the release's are put in (`routinesDo_of`), and all of it then holds of the bytes of every program file that
+  contains these texts (`LayerPar.soundness_of`; both in `par/DoppioParLink/Headline.lean`).
+
+Missing (`PLAN-parallel.md`, step 6c):
+
+- One theorem in which the proofs of the routines are put in. Lean has checked both sides, not yet the two together.
+- That `doppio-par` is such a program file: generated from the binary and checked byte by byte, as for the release.
+
+Taken for granted, as Linux itself: what the three new system calls do and what a process with children is
+(`par/DoppioParOs/Contract.lean`).
 
 ## Speed and memory
 

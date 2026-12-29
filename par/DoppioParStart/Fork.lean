@@ -10,7 +10,7 @@ number (that fork failed) or the pid of a child in the list, and every run of th
 for the range; the pids of two ranges differ. So the ranges follow each other from 0 to 2^64-1, whatever the cut points are
 (`hiOf`), and `ranges_claimed` says what it means when every child is there and every one is reported with 0.
 
-`os_clone` may fail at any fork. The start code goes on, and finds the failure in the waiting loop, which is not proved here.
+`os_clone` may fail at any fork. The start code goes on, and finds the failure in the waiting loop (`Wait.lean`).
 -/
 
 open Kraken.X64

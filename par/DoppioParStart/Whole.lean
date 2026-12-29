@@ -12,7 +12,7 @@ It joins `args_read` (the command line), `parsed_run` (the file and the memory),
 `wait_run` (the waiting loop) and `fold_run` (the call for the whole list).
 
 What it rests on is in `Assumed`: what the three routines do that the start code calls. Nothing here proves these; and that the bytes of
-`doppio-par` do what `parentStep` and `kidStep` say is not proved here either.
+a file do what `parentStep` and `kidStep` say is not proved here either. Both are the matter of `par/DoppioParLink/`.
 -/
 
 open Kraken.X64

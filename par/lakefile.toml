@@ -85,16 +85,15 @@ name = "DoppioParAsmClosed"
 roots = ["DoppioParAsm.Closed"]
 globs = ["DoppioParAsm.Closed.+"]
 
-# The proof about the start code of checker/par/start (step 6 of PLAN-parallel.md), as far as it goes: the workers are
-# started. It imports the release's files about its own start code, which are light. Not a default target.
+# The proof about the start code of checker/par/start (step 6b of PLAN-parallel.md), from the kernel's entry to the exit, under
+# hypotheses. It imports the release's files about its own start code, which are light. Not a default target.
 [[lean_lib]]
 name = "DoppioParStart"
 globs = ["DoppioParStart.+"]
 
-
-# The joint of steps 5 and 6: what the theorem about the start code takes as hypotheses, made from what is proved of the worker's
+# The joints of step 6c. Fold: what the theorem about the start code takes as hypotheses, made from what is proved of the worker's
 # routine and of the release's two calls. It takes these as arguments with the types that Release/ and Closed/ give them, so it needs the
-# contracts of step 5 but not the release's composition. Not a default target.
+# contracts of step 5 but not the release's composition. Steps, File, Headline: from there to the bytes of a program file. Not a default target.
 [[lean_lib]]
 name = "DoppioParLink"
 globs = ["DoppioParLink.+"]

@@ -21,15 +21,17 @@ Reuse the existing Doppio code and proofs as far as possible.
   that `cl_parse` leaves, is the worker's claim, later tries included, beside the release's unchanged text
   (`cl_fold_claim_closed` in `Closed/Whole.lean`). It speaks of one call; nothing is proved about the start code, which
   makes the calls, forks and waits.
-- Begun: step 6, the start code (`par/DoppioParStart/`). Proved **under hypotheses**: from behind `cl_parse` on the workers are
-  started (`workers_started`), up to the waiting loop. For every range there is a child whose every run ends, with 0 only
-  if the claim holds of the range, or its fork failed; the ranges follow each other from 0 to 2^64-1. Hypotheses: what
-  `rg_cl_fold` does (`WorkerStepAt`, to be made from `cl_fold_claim_closed`), the state behind `cl_parse` (`Shared`), and the contract of the
-  calls.
-- Draft, compiled, proves nothing about the program: the contract of `clone`, `wait4` and `prctl` and the statement
-  `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
-- Next: the rest of step 6: the waiting loop, the start code before the forks (`--jobs`, and that it leaves `Shared`), the
-  call without children, `WorkerStepAt` from `cl_fold_claim_closed` (`parse_leaves` gives the memory), and the bytes.
+- Done, proved **under hypotheses**: step 6b, the start code (`par/DoppioParStart/`). `start_ends` (`Whole.lean`): from the kernel's entry
+  with any command line, every run of the parent comes to its exit, with 0 only if the FILE was read to its end and is accepted,
+  whatever the system calls answer and however the children end. It takes what the three routines do that the start code calls
+  (`Assumed`) and the contract of the calls.
+- Done, proved: the joints of step 6c (`par/DoppioParLink/`). `routinesDo_of` makes `Assumed` from the theorems of step 5 and of the
+  release, taken as arguments in the form in which they are proved. `LayerPar.soundness_of` gives `SoundnessPar` for every program file that
+  holds the texts (`LayerPar`), the three new system calls included.
+- Draft, taken and not proved: the contract of `clone`, `wait4` and `prctl` (`par/DoppioParOs/Contract.lean`).
+- Next: the rest of step 6c, both on a machine with 15 GB of memory and swap, for hours: one file that puts the theorems of `Release/` and
+  `Closed/` into `routinesDo_of`; and the `LayerPar` of `doppio-par`, generated from the binary and checked by Lean's kernel, as
+  `checker/bytes-layer.sh` does it for the release. **Until then nothing is proved about `doppio-par` itself.**
 - Apart from that, `arm/`: a translator of the checker from x86-64 to AArch64. Proved: the translator keeps the meaning
   of a program (`translate_sound`); the release's statement about its two calls, if it holds of a text, holds of the
   translation (`arm_of`); and then the whole AArch64 process, start code and system calls included, exits with 0 only
@@ -91,7 +93,8 @@ bash arm/kernel.sh --theorem                 # and doppio_arm_of, 15 minutes; --
 python3 arm/kernel/test.py                   # after kernel.sh: the kernel refuses changed binaries, 20 seconds
 bash arm/check_text.sh                       # is the translated text the one of the release's theorem? 4 minutes
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
-(cd par && lake build DoppioParStart)        # the proof about the start code so far; prints the axioms
+(cd par && lake build DoppioParStart)        # the proof about the start code; prints the axioms
+(cd par && lake build DoppioParLink)         # from the start code to the bytes of a file, under hypotheses; prints the axioms, about 4500 modules from nothing
 (cd par && lake build DoppioParAsm)          # the proof about the assembly so far; prints the axioms, much longer from nothing
 (cd par && lake build DoppioParAsmRelease)   # the same at the release's own parts; hours from nothing, about 21 GB of memory and swap together
 (cd par && lake build DoppioParAsmClosed)    # the theorem about rg_cl_fold with nothing of the release assumed; 3 hours more

@@ -14,8 +14,8 @@ behind the `syscall`.
 * `kidStep`: a step of a child: `sysStep`, or `os_prctl`.
 * `parentStep`: a step of the parent and its list of children: `sysStep`, `os_clone` or `os_wait4`.
 
-That the bytes of `doppio-par` do what these steps say is NOT proved (step 6c of `PLAN-parallel.md`), and the contract of
-the three calls is taken, not proved.
+That the bytes of a program file do what these steps say is proved in `par/DoppioParLink/` for every file that holds the texts. That
+`doppio-par` is such a file is NOT proved (step 6c of `PLAN-parallel.md`), and the contract of the three calls is taken, not proved.
 -/
 
 open Kraken.X64
