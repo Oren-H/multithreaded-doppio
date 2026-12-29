@@ -253,6 +253,16 @@ theorem translate_sound {L : LabelLive} {p : List (Live × XDir)} {q : AProg} (h
     exact eventually_trans _ _ _ _ (runs h4 hbs h0 r1 r2 ha hr) fun _ hm => .done _ (hm.shows h4 hbs)
   · cases h
 
+/-- Placements as the theorem asks for them exist: every instruction takes four bytes, and an `.align` takes `al`. -/
+@[instance_reducible]
+def fourLayout (q : AProg) (start : Int64) (al : Nat → Nat) (hl : (Program.labels q).Nodup)
+    (hs : @Program.size _ _ q { start := start, instrSize := fun _ => 4, instrSize_pos := by simp, alignSize := al } <
+      2 ^ 64) : WellFormedLayout q :=
+  { start := start, instrSize := fun _ => 4, instrSize_pos := by simp, alignSize := al, no_overflow := hs,
+    unique_labels := hl }
+
+theorem fourLayout_four (q : AProg) (start al hl hs) : @Four q (fourLayout q start al hl hs).toLayout := fun _ _ _ => rfl
+
 /-- **A call that returns.** If the x86-64 program, started at the label `n` in either placement, gets to `ra`, which
 is no address inside the AArch64 program, with `Q` of its registers and memory, then so does the AArch64 program. -/
 theorem translate_returns {L : LabelLive} {p : List (Live × XDir)} {q : AProg} (h : translate L p = some q)

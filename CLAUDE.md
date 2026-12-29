@@ -21,6 +21,9 @@ Reuse the existing Doppio code and proofs as far as possible.
   `SoundnessPar` (`par/DoppioParOs/Contract.lean`).
 - Next: the assembly (step 5: `cl_fold` with a range runs the model's `WorkerFold`), then the start code and the bytes
   (step 6).
+- Apart from that, `arm/`: a translator of the checker from x86-64 to AArch64. Proved: the translator keeps the meaning of
+  a program (`translate_sound`). Not proved: the link to Doppio's theorem, the bytes, the start code. `doppio-arm` is
+  **not verified**.
 
 Keep this section, the progress note in `PLAN-parallel.md` and the table at the top of `README.md` up to date.
 
@@ -32,6 +35,7 @@ Keep this section, the progress note in `PLAN-parallel.md` and the table at the 
 | `checker/par/README.md` | how `doppio-par` works, and what is missing for a proof |
 | `README.md` (below the line), `VERIFY.md` | what Doppio guarantees, and how its proof is checked |
 | `PROOFS.md` | the map of the proof folders and their naming |
+| `arm/README.md` | the translator to AArch64: what is proved, what is missing |
 
 ## Rules
 
@@ -53,6 +57,9 @@ bash checker/par/build.sh --test             # build bin/doppio-par-test: forks 
 checker/par/bin/doppio-par FILE [--jobs N]   # run it
 python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; faults, signals, failing calls
 (cd par && lake build)                       # recombination theorem and draft contract; prints the axioms, 2 minutes
+bash arm/build.sh                            # build arm/bin/doppio-arm (not tracked by git), 20 seconds
+python3 arm/test.py FOLDER                   # compare it with checker/bin/doppio under qemu-aarch64, 20 seconds
+(cd arm && lake build X86Arm)                # the proof of the translator
 (cd par && lake build DoppioParModel)        # the proof about the model; prints the axioms, 11 minutes from nothing
 ```
 
