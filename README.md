@@ -1,28 +1,81 @@
 # Multithreaded Doppio
 
-**This is a fork of [Doppio](https://github.com/leanprover/doppio). Its goal is a parallel version of the checker that
-is still verified against [con-leche](https://github.com/leanprover/con-leche), down to the bytes of the program.**
+**This is a fork of [Doppio](https://github.com/leanprover/doppio), the Lean proof checker whose own machine code comes
+with a Lean proof. It adds a parallel version of the checker, `doppio-par`, that is still verified against
+[con-leche](https://github.com/leanprover/con-leche), down to the bytes of the program.** Like Doppio, it is an
+experimental research preview.
 
 Doppio checks a file of Lean proofs one declaration after another, on one thread. Here several workers, each a
-single-threaded Doppio, go through the same file. Each checks its own part of the declarations in full and only takes
-note of the ones before it. If every worker says yes and the parts leave nothing out, the whole file is right.
+single-threaded Doppio, go through the same file. Each checks its own part of the declarations in full, and writes down
+most of what comes before that part unchecked. If every worker says yes and the parts leave nothing out, the whole file
+is right.
 
-| Part | Status |
+| Program | What it is | Status |
+|---|---|---|
+| `checker/bin/doppio` | the original checker, unchanged | **verified in Lean** by Doppio's own proof; everything below the line is about it |
+| `checker/par/bin/doppio-par` | the parallel checker: one assembly program that parses the file and forks its workers | **verified in Lean**, given a description of Linux whose review is still open (see below) |
+| `arm/bin/doppio-arm` | the original checker, translated to ARM (AArch64); one thread | **verified in Lean**; so far run only under an emulator |
+
+## Try the parallel checker
+
+You need x86-64 Linux, `python3`, `llvm-objdump`, and `as`, `ld` and `objcopy` from the GNU binutils.
+
+```
+bash checker/par/build.sh                      # a few seconds
+sha256sum checker/par/bin/doppio-par           # compare it with the SHA-256 below
+checker/par/bin/doppio-par FILE [--jobs N]     # N workers at most, from 1 to 16; 4 if not given
+```
+
+FILE is an export as `leanexport` writes it. The answers and exit statuses are those of Doppio ("Use it", below): 0 means
+accepted. With 4 workers it is about 1.6 times as fast as Doppio on two libraries that come with Lean; it needs about
+twice the memory. [`checker/par/README.md`](checker/par/README.md) has the measurements.
+
+## What is proved
+
+**`doppio-par`.** Every run comes to its exit, and exits with 0 only for a file that con-leche accepts:
+`doppio_par_sound` in [`par/DoppioParTheorem/Headline.lean`](par/DoppioParTheorem/Headline.lean). The theorem is about the
+file with this SHA-256 and no other:
+
+```
+3af8d781225aa0dab7e2d8a29b490901afe7207aa6539c16a052421c7e8e7b12
+```
+
+`build.sh` makes this very file with binutils 2.42. Another version may give other bytes; the theorem then says nothing
+about your file.
+
+**`doppio-arm`.** The same, for a translation of the checker's assembly by a program written in Lean:
+`doppio_arm_sound` in [`arm/release/X86ArmTheorem/Final.lean`](arm/release/X86ArmTheorem/Final.lean), about the file with
+the SHA-256 `105c20dc77386869042ccac8e9c55ed018a51e3e53a44c1ffd850c4ea1b1eea8`.
+
+Both proofs contain Doppio's own proof, use the axioms `propext`, `Classical.choice` and `Quot.sound` and no other, and
+have no `sorry`.
+
+**What is taken for granted, and what is not done:**
+
+- Both take for granted what Doppio's theorem does ("What you trust", below); for ARM, a description of that processor
+  and of Linux on it in the place of the x86-64 one.
+- `doppio-par` also takes for granted a description of three more Linux calls: starting a process, waiting for it, and
+  ending it with its parent. That description, [`par/DoppioParOs/Contract.lean`](par/DoppioParOs/Contract.lean), **is a
+  draft whose review is still open**. If it is wrong about Linux, the theorem may not hold of a real run.
+- Only Lean's own kernel has checked these two proofs. The original's `check.sh` also gives its proof to con-leche and to
+  Doppio; nothing does that yet for these two.
+- `doppio-arm` has not been run on a real ARM machine.
+
+To have Lean check the proofs on your machine, after building the programs (`arm/build.sh` for ARM):
+`bash checker/par/layer.sh --theorem` and `bash arm/kernel.sh --release`. Each took 6 to 7 hours from nothing on 4
+processors, with 16 GB of memory and a large swap file.
+
+## Where to read more
+
+| Path | What |
 |---|---|
-| The original checker, `checker/bin/doppio`, and its proof | unchanged from Doppio; everything below the line is about it |
-| The parallel checker, `checker/par/bin/doppio-par` | works, and is tested against the original: one assembly program that parses the file and forks its workers. 1.6 to 1.8 times as fast with 4 workers on two libraries that come with Lean |
-| The proof of the parallel checker | **`doppio-par` is verified in Lean**, as the file with the SHA-256 `3af8d781225aa0dab7e2d8a29b490901afe7207aa6539c16a052421c7e8e7b12`: every run comes to its exit, and exits with 0 only for a file that con-leche accepts (`doppio_par_sound` in [`par/DoppioParTheorem/Headline.lean`](par/DoppioParTheorem/Headline.lean)). It takes for granted what Doppio's theorem does, and a description of three more Linux calls: starting a process, waiting for it, and ending it with its parent. That description ([`par/DoppioParOs/Contract.lean`](par/DoppioParOs/Contract.lean)) is a draft whose review is still open. Not done: a check of this proof by further checkers |
-| A version for ARM, [`arm/`](arm/README.md) | works under an emulator; **verified in Lean.** The checker's assembly is translated by a program written in Lean, and the translation is proved to keep the meaning of a program. Lean has checked the theorem about the bytes of `doppio-arm` (`doppio_arm_sound`), together with Doppio's whole proof: every run of this file exits with 0 only for an input that con-leche accepts. It takes for granted a description of the ARM processor and of Linux on it. Not done: a check of this proof by further checkers, and a run on a real ARM machine. This version has one thread |
+| [`checker/par/`](checker/par/README.md) | the parallel checker: how it works, its assembly, speed and tests |
+| `par/` | its proof in Lean |
+| [`PLAN-parallel.md`](PLAN-parallel.md) | how it was designed and proved, step by step |
+| [`arm/`](arm/README.md) | the version for ARM: the translator, its proof and tests |
+| `README.md` below the line, `VERIFY.md`, `REPRODUCE.md`, `PROOFS.md`, `check.sh` | from the original Doppio, unchanged, and about `checker/bin/doppio` only |
 
-To try the parallel checker:
-
-```
-bash checker/par/build.sh
-checker/par/bin/doppio-par FILE
-```
-
-[`checker/par/README.md`](checker/par/README.md) explains how it works, and [`PLAN-parallel.md`](PLAN-parallel.md) how
-the proof was planned and made.
+What this fork adds has the licence of Doppio, the Apache License, Version 2.0.
 
 ---
 

@@ -13,8 +13,8 @@ The release's proof about its bytes reads the model `theCheckerM3RAtU5R` (`ConLe
 * `accOwnB_of_ranges`: when the claims of the ranges `0` to `n` all hold, with the ranges of the loop in
   `checker/par/start/_start.s`, con-leche accepts the file, in the very words of the release (`AccOwnB`).
 
-This is about the model. That the instructions of `checker/par/asm/` do what `RangeFold` says is not proved (step 5 of
-`PLAN-parallel.md`), and nothing here speaks of processes.
+This is about the model. That the instructions of `checker/par/asm/` do what `RangeFold` says is step 5 of
+`PLAN-parallel.md`, proved in `par/DoppioParAsm/`; nothing here speaks of processes.
 -/
 
 open X86WP (XHost)

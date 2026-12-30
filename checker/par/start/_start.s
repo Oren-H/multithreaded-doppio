@@ -1,7 +1,7 @@
 # _start.s: the start code of doppio-par. The kernel enters the process here.
 #
-# THIS PROGRAM IS NOT VERIFIED YET. It is written so that it can be; README.md in this folder's parent says what is
-# missing.
+# This program is verified in Lean (par/DoppioParTheorem/Headline.lean), as the file with the SHA-256 that stands there.
+# README.md in this folder's parent says what that means, and what it takes for granted.
 #
 # It reads the command line (doppio-par FILE [--work-gib N] [--jobs N]), opens FILE and reads it to its end into fresh
 # memory, maps a fresh work region, calls cl_parse and gives the input's memory back, all as checker/start/_start.s.

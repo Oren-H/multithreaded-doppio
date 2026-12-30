@@ -12,7 +12,7 @@ instruction forms against the list of allowed ones. The code calls twelve routin
 namespace Doppio.Par.Text
 
 asm_text_open Start from "../../checker/par/start/MANIFEST"
-  sha256 "7f912b3e39924707965bb6bccf1ab40033ef48d5b63f08469ba1f1acc34ad9b0"
+  sha256 "09691d1e5ef1d5e491c1b36466d482d9c09b52963497e585303972c5fa733a16"
   allowed "../../tools/asmread/allowed-instructions.tsv"
   outside ["cl_fold", "cl_parse", "os_clone", "os_exit", "os_madvise", "os_mmap", "os_openat", "os_prctl", "os_read",
     "os_wait4", "os_write", "rg_cl_fold"]
