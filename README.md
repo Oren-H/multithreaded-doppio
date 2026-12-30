@@ -27,8 +27,18 @@ checker/par/bin/doppio-par FILE [--jobs N]     # N workers at most, from 1 to 16
 ```
 
 FILE is an export as `leanexport` writes it. The answers and exit statuses are those of Doppio ("Use it", below): 0 means
-accepted. With 4 workers it is about 1.6 times as fast as Doppio on two libraries that come with Lean; it needs about
-twice the memory. [`checker/par/README.md`](checker/par/README.md) has the measurements.
+accepted. It needs about twice the memory of Doppio.
+
+How many times as fast `doppio-par` is with 4 workers, in wall time, on three libraries that come with Lean:
+
+| Compared with | `Init` | `Std` | `Lean` |
+|---|---|---|---|
+| Doppio | 1.7x | 1.7x | 1.6x |
+| Lean's official kernel (`leanchecker --from-export`, Lean 4.37.0) | 38x | 43x | 40x |
+
+Medians on one 4-processor cloud machine, 2026-12-30. The second row depends much on the version of Lean and on the
+machine: against Lean 4.38.0-rc1 it was about 25x on `Init` (one run of the kernel). Mathlib is not measured.
+[`checker/par/README.md`](checker/par/README.md) has more on speed and memory.
 
 ## What is proved
 
