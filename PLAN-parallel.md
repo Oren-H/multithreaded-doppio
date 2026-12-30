@@ -1,11 +1,13 @@
 # Plan: parallel Doppio (range workers + verified recombination)
 
-Status: a plan, written from reading the repo and con-leche (commit e3f386a), with timings measured on the
-unmodified checker. Statements about Lean proofs are from reading, not compiling, except where it says that Lean checked them.
+Status: carried out up to the theorem about the binary (stage 4); open are a review of the contract of the new system
+calls, the check by further checkers, and CI. It began as a plan, written from reading the repo and con-leche (commit
+e3f386a), with timings measured on the unmodified checker. The table below and section 5 say what was built and what Lean
+has checked; elsewhere, where the text still says what was planned, it says so.
 
 **Decided:** workers skip proofs, definition bodies *and* statement checks before their range (decision 3).
 One program parses the file and forks its workers (decision 1, now option B). The program comes first, the proofs
-after it. The goal is a proof about the bytes of the binary (stage 4).
+after it. The goal was a proof about the bytes of the binary (stage 4), and is reached.
 
 **Progress. `doppio-par` is verified in Lean** (`doppio_par_sound`, 2026-12-29), as the file with the SHA-256
 `3af8d781225aa0dab7e2d8a29b490901afe7207aa6539c16a052421c7e8e7b12`, given the contract of step 6a, which awaits a review.
@@ -17,7 +19,7 @@ after it. The goal is a proof about the bytes of the binary (stage 4).
 | 6a: contract of the three new system calls, the model with children, the statement `SoundnessPar` | **a draft**, compiled by Lean, taken for granted by the theorem and not reviewed: `par/DoppioParOs/Contract.lean`. Definitions and small theorems about the contract itself; nothing about the program |
 | 4: the working model with a range | **proved**, checked by Lean, same three axioms: `workerFold_claim`, `accOwnB_of_ranges` in `par/DoppioParModel/Worker.lean`. About the model only: that the assembly does what this model says is step 5 |
 | 5: assembly | **proved**, checked by Lean, same three axioms: an exit 0 of `rg_cl_fold` with a range is the worker's claim, later tries included, at the release's own parts (`cl_fold_claim_closed` in `par/DoppioParAsm/Closed/Whole.lean`). It speaks of one call of that routine; that the start code makes such calls is step 6 |
-| 6b: start code | **proved under hypotheses**, checked by Lean, same three axioms: from the kernel's entry every run of the parent comes to its exit, with 0 only for an accepted file (`start_ends` in `par/DoppioParStart/Whole.lean`). The hypotheses are what the three routines do that it calls, and the contract of the system calls |
+| 6b: start code | **proved under hypotheses**, checked by Lean, same three axioms: from the kernel's entry every run of the parent comes to its exit, with 0 only for an accepted file (`start_ends` in `par/DoppioParStart/Whole.lean`). The hypotheses are what the three routines do that it calls, which step 6c proves, and the contract of the system calls, which stays taken for granted |
 | 6c: bytes | **proved**, checked by Lean, same three axioms: `doppio_par_sound` in `par/DoppioParTheorem/Headline.lean`, `SoundnessPar` of the bytes of `doppio-par`. It joins `binaryLayer` (the file holds the texts, `checker/par/layer.sh`), `text_closed` and `routines_do` (the theorems of step 5 and of the release) by `LayerPar.soundness_of` |
 
 The code differs from step 1 below in three ways: one header slot (offset 2560) instead of two; the skip is a jump from
@@ -342,7 +344,8 @@ theorem accOwnB_of_ranges (n : Nat) (lo : Nat â†’ Nat) (h0 : lo 0 = 0) (hlen : â
 release's proof already supplies: `hlen`, that the list has at most 2^64-1 records, and `WorkerFold` itself, that is, that
 a yes of `cl_fold` comes from such a fold (step 5).
 
-**Planned for the assembly**, at con-leche's own prelude and pins:
+**For the assembly** the theorem is `cl_fold_claim_closed` (step 5), with `RangeClaim` as its conclusion. It took the place of
+the following, which was planned first, at con-leche's own prelude and pins; the names that it defines are not in the Lean files:
 
 ```lean
 def RangeAcceptsOwn (b : ByteArray) (lo hi : Nat) : Prop :=
@@ -368,7 +371,8 @@ theorem claimAcc_of_range {a : CallArgsR} (hlo : a.lo = 0) (hhi : a.hi = 2^64 - 
 
 ### 4.3 The headline for the parallel checker (stage 4)
 
-A draft that Lean compiles is in `par/DoppioParOs/Contract.lean`. The model has two levels:
+The contract and the statement are in `par/DoppioParOs/Contract.lean`; the contract is a draft whose review is open. The model has
+two levels:
 
 - **A child** is a single process: the present `step` (`Doppio/Headline/Process.lean`) and one call more, `prctl`
   (`childStep`).
@@ -391,10 +395,10 @@ The statement is `SoundnessPar`: `Doppio.Soundness` with `parStep`, from a paren
 proves it of `doppio-par` (step 6c). The conclusion for the exit status 0 is the same as that of `Doppio.sound`, word for word, apart from
 `fileArgPar`, which knows `--jobs`.
 
-The proof would go like this. For each range, the child's run from its start state is `cl_fold`'s run by the second step of
-the two-call statement with `ClaimRange`, so it ends with an exit whose status 0 implies `RangeAcceptsOwn b lo hi`; the
-status word 0 gives this to the parent (`of_status_word_zero`); at the end of the waiting loop all ranges have it; and
-`recombine_loopJ` turns that into the acceptance of the whole list.
+The proof, in outline. For each range, the child's run from its start state is a run of `rg_cl_fold`, so it ends with an exit whose
+status 0 implies `RangeClaim` of the range (`kid_ends`); a reported status 0 gives this to the parent; at the end of the waiting
+loop all ranges have it (`wait_run`, `ranges_claimed`); and `accOwnB_of_ranges`, by `recombine_loopJ`, turns that into the
+acceptance of the whole list.
 
 ## 5. Implementation steps
 
@@ -404,8 +408,8 @@ Results are in section 2. The unmodified binary rebuilt here with binutils 2.42 
 
 ### Step 1: worker mode in assembly (prototype)
 The prototype lives in a folder of its own, `checker/par/`. **`checker/asm/`, `checker/start/`, `checker/bin/`
-and every Lean file stay as they are**, so today's binary and its theorem remain valid until step 5 moves the
-new code over. `checker/par/` holds only the files that differ and a script that overlays them on a copy of
+and every Lean file stay as they are**, so the release's binary and its theorem remain valid.
+`checker/par/` holds only the files that differ and a script that overlays them on a copy of
 `checker/asm` and `checker/start` and builds with the existing maker.
 
 | File (copy in `checker/par/`) | Change |
@@ -491,7 +495,8 @@ records `lo` to `hi - 1` of the file, each in the environment of all the records
 `cl_fold_claim_with` is the same with `Rest` in the place of `h64`: three theorems of the release (`GClosedKC.g_closedKC`, the contracts of the
 checker proper; `TopBF.fRec2P` and `TopBF.hfr2_fRec2P`, the front of `cl_fold` and what it leaves in memory).
 
-**Missing:** the statement files (what a child is called with, and what its 0 means).
+There are no statement files of its own for this: what a child is called with and what its 0 means stand in the hypotheses and
+the conclusion of `cl_fold_claim_closed`, and step 6c takes them from there.
 
 **What it needs.** No large machine: 4 processors and 15 GB of memory with 28 GB of swap built all of the release that was needed so far. Two files take about 20 GB
 each: `ConLecheX86Text/PinData_7dff9c53.lean` (36 minutes) and `ConLecheX86/F2/Compose/ClosedUses.lean` (2 hours, most of it swapping while Lean gives
@@ -592,16 +597,19 @@ be installed with elan (tried), and `leanexport` then makes exports of Init, Std
 | Mathlib timing with N workers | No (one run peaks at 10.65 GiB) | Yes, about 64 GB for N=4 |
 | `par/`: recombination, draft contract | Yes, 2 minutes | |
 | Stage 2 model proofs | Yes, about 11 minutes and 3 GB of memory | |
-| Stages 3-4, `bytes-layer.sh`, `check.sh` | No | Yes |
+| Stages 3-4, `layer.sh --theorem` | Yes, with 24 to 28 GB of swap; about 6 hours from nothing | |
+| `check.sh`, and the same check for `doppio_par_sound` | Not tried | Yes |
 
 ## 7. Risks
+
+Written before the proof. The theorem settles 1, 2, 3 and 11 (nothing in it rests on them), and 10 is past. 4 to 9 remain.
 
 1. **Hidden dependence on having checked earlier values** (node marks written by `res_mark`, `Facts.res`
    in `ConLecheX86/M2/Facts.lean`). For the model it was there (`Char.ofNat`, decision 3), and is dealt with. Not every
    assembly consumer of the marks was read.
 2. **Placement lemmas depend on the file list's shape**; adding or removing an assembly file changes most
-   of them. For the release's text nothing changes now, as the new files come behind it (step 5); what the bytes layer
-   needs is not known yet.
+   of them. For the release's text nothing changed, as the new files come behind it (step 5); the bytes layer has its own
+   script, `checker/par/layer.sh` (step 6c).
 3. **Truncating the count slot**: the fold contract ties the order array's length to it
    (`Cap16/DrvFoldF.lean:77-88`).
 4. **Status 2 and 3 can differ from sequential**: a worker starts with empty memo tables, so exhaustion can
@@ -621,13 +629,7 @@ be installed with elan (tried), and `leanexport` then makes exports of Init, Std
     `cv_resolve` marks, literal-shape checks). A declaration later in the file must never be accepted by its
     owner *because* an earlier one was skipped, unless that earlier one is itself rejected by its owner.
 
-## 8. Not determined, and assumptions
+## 8. Not determined
 
 - Mathlib's parse/fold split, post-parse memory and registering cost.
-- Which header offsets are in `gapOffs` (definition not evaluated).
-- That fold position = prelude records + declaration number in the file, up to con-leche's reordering.
-- That nothing at fold time besides `drv_fold.s:9` reads the count slot (from grep only).
-- That skipping `check_constant_val`, `prop_check` and `value_check` leaves the arms' later steps valid in the assembly, not only in the
-  model.
-- The size of stages 3 and 4 in lines or weeks.
 - How `check.sh` and `tools/check-planted/planted.py` change for a second headline theorem.

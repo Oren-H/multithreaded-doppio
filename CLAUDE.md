@@ -16,12 +16,12 @@ Reuse the existing Doppio code and proofs as far as possible.
 - Done, proved: the recombination theorem (`par/DoppioPar/Recombine.lean`; step 3 and section 4.1).
 - Done, proved: step 4, the same for Doppio's Lean model run with a range: a yes means the worker's claim
   (`workerFold_claim`), and the claims together give con-leche's yes (`accOwnB_of_ranges`), in `par/DoppioParModel/`.
-  This says nothing yet about the instructions.
+  This speaks of the model; the instructions are step 5.
 - Done, proved: step 5, the assembly of a worker (`par/DoppioParAsm/`): an exit 0 of `rg_cl_fold`, called with a range in the memory
   that `cl_parse` leaves, is the worker's claim, later tries included, beside the release's unchanged text
   (`cl_fold_claim_closed` in `Closed/Whole.lean`). It speaks of one call; the start code, which makes the calls, forks
   and waits, is step 6b.
-- Done, proved **under hypotheses**: step 6b, the start code (`par/DoppioParStart/`). `start_ends` (`Whole.lean`): from the kernel's entry
+- Done, proved under hypotheses that step 6c proves, the contract apart: step 6b, the start code (`par/DoppioParStart/`). `start_ends` (`Whole.lean`): from the kernel's entry
   with any command line, every run of the parent comes to its exit, with 0 only if the FILE was read to its end and is accepted,
   whatever the system calls answer and however the children end. It takes what the three routines do that the start code calls
   (`Assumed`) and the contract of the calls.

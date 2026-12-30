@@ -1,10 +1,11 @@
 # checker/par: check one file with several processes
 
 **`doppio-par` is verified in Lean**, as the file with the SHA-256
-`3af8d781225aa0dab7e2d8a29b490901afe7207aa6539c16a052421c7e8e7b12`: every run comes to its exit, and exits with 0 only for a file that con-leche accepts.
-"What is proved, and what is taken for granted" below says it more exactly. `build.sh` makes this very file; the theorem says nothing
-about a file with another SHA-256, `doppio-par-test` among them. `checker/bin/doppio` and its proof are unchanged; everything new is in
-this folder and in `par/`.
+`3af8d781225aa0dab7e2d8a29b490901afe7207aa6539c16a052421c7e8e7b12`: every run comes to its exit, and exits with 0 only for
+a file that con-leche accepts. "What is proved, and what is taken for granted" below says it more exactly. `build.sh` makes
+this very file with binutils 2.42; with another version the bytes can differ, so compare the SHA-256. The theorem says
+nothing about a file with another one, `doppio-par-test` among them. `checker/bin/doppio` and its proof are unchanged;
+everything new is in this folder and in `par/`.
 
     bash checker/par/build.sh                           once, a few seconds; makes checker/par/bin/doppio-par
     checker/par/bin/doppio-par FILE                     like doppio FILE, with up to 4 children
@@ -128,15 +129,16 @@ Not done: the check by further checkers that `check.sh` makes of the release's p
 
 ## Speed and memory
 
-Median of 7 runs, turn by turn, on a 4-processor cloud machine; exports of libraries that come with Lean 4.37.0. Single
-runs differ by up to a quarter. Measured before the worker's routines got their own names (`rg_...`), not again since:
+Median of 7 runs, turn by turn, on a 4-processor cloud machine, on 2026-12-30, with the `doppio-par` whose SHA-256 stands at
+the top; exports of libraries that come with Lean 4.37.0. Single runs differ by up to a quarter.
 
 | | `Init` (369 MB) | `Lean` (811 MB) | Memory of all processes for `Lean`, at most |
 |---|---|---|---|
-| `doppio` | 2.3 s | 4.2 s | 2.7 GiB |
-| `doppio-par --jobs 2` | 1.9 s | 3.2 s | 4.3 GiB |
-| `doppio-par --jobs 4` | 1.5 s | 2.4 s | 5.9 GiB |
-| the former script, 4 workers | 1.6 s | 2.4 s | 6.8 GiB |
+| `doppio` | 2.4 s | 5.0 s | 2.7 GiB |
+| `doppio-par --jobs 2` | 1.8 s | 4.0 s | 4.4 GiB |
+| `doppio-par --jobs 4` | 1.5 s | 3.1 s | 6.0 GiB |
+
+`PLAN-parallel.md` (decision 1) has an earlier measurement, beside the Python script that this program replaced.
 
 The file is read and parsed by one process, which is about a fifth of the work and does not get faster. The children
 share the memory of the parse until they write to it. Use a smaller `--jobs` when memory is short; when Linux kills a
