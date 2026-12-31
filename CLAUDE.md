@@ -17,6 +17,7 @@ Reuse the existing Doppio code and proofs as far as possible.
 - **Open:** a person's review of the contract of `clone`, `wait4` and `prctl` (`par/DoppioParOs/Contract.lean`, a draft that
   the theorem about `doppio-par` takes for granted); the check of both proofs by further checkers, as steps 4 to 7 of
   `check.sh` do it for the release; CI for `doppio-par` (step 8 of the plan); a run of `doppio-arm` on real ARM hardware.
+- **Experiment, not verified:** `checker/mem/`, both programs with about half of the memory at the same speed; no proof work yet.
 - The details are in `PLAN-parallel.md` (the progress table and section 5) and `arm/README.md`, not here.
 
 When the status changes, update this section, the progress table in `PLAN-parallel.md` and the top part of `README.md`.
@@ -55,6 +56,7 @@ bash checker/par/build.sh --test             # build bin/doppio-par-test: forks 
 checker/par/bin/doppio-par FILE [--jobs N]   # run it
 python3 checker/par/test.py FOLDER           # compare with checker/bin/doppio; faults, signals, failing calls
 (cd par && lake build)                       # recombination theorem and draft contract; prints the axioms, 2 minutes
+bash checker/mem/build.sh                    # build checker/mem/bin/doppio-mem and doppio-par-mem (experiment, not verified), seconds
 bash arm/build.sh                            # build arm/bin/doppio-arm (not tracked by git), 45 seconds
 python3 arm/decode_test.py                   # compare the decoder with the GNU assembler, 15 seconds
 python3 arm/test.py FOLDER                   # compare it with checker/bin/doppio under qemu-aarch64, 20 seconds

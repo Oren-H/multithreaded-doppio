@@ -1,0 +1,391 @@
+--- a/asm/x2_ends.s
++++ b/asm/x2_ends.s
+@@ -5,6 +5,7 @@
+ entry_layout_x:
+     subq $8, %rsp
+     callq entry_layout
++    callq mem_sizes
+     addq $8, %rsp
+     movabsq $6979325952, %rax
+     cmpq $0, 2184(%r14)
+--- a/asm/cap_tiers.s
++++ b/asm/cap_tiers.s
+@@ -15,7 +15,7 @@
+     movq %r8, %r9
+     shrq $2, %r9
+     subq %r9, %r8
+-    movabsq $1099511627776, %r9
++    leaq 67108864(%rax,%rax), %r9
+     cmpq %r9, %r8
+     cmovaq %r9, %r8
+     addq %rcx, %r8
+--- a/asm/drv_fold.s
++++ b/asm/drv_fold.s
+@@ -60,18 +60,9 @@
+     movq 344(%r14), %rax
+     cmpq 2088(%r14), %rax
+     ja drv_fold__flush
+-    movq 584(%r14), %rax
+-    subq 576(%r14), %rax
+-    cmpq $4194304, %rax
+-    jb drv_fold__flush
+-    movq 1528(%r14), %rax
+-    subq 1520(%r14), %rax
+-    cmpq $2097152, %rax
+-    jb drv_fold__flush
+-    movq 1568(%r14), %rax
+-    subq 1560(%r14), %rax
+-    cmpq $4194304, %rax
+-    jae drv_fold__next
++    callq mem_full
++    testl %eax, %eax
++    je drv_fold__next
+ drv_fold__flush:
+     callq cap_flush
+ drv_fold__next:
+--- a/asm/cap_flush.s
++++ b/asm/cap_flush.s
+@@ -4,6 +4,7 @@
+ .type cap_flush, @function
+ cap_flush:
+     subq $8, %rsp
++    callq mem_grow
+     callq cap_bvar_sweep
+     callq cap_rehash
+     callq cap_promote
+--- a/asm/cap_again.s
++++ b/asm/cap_again.s
+@@ -87,6 +87,7 @@
+     addq $8, %rcx
+     cmpq $4096, %rcx
+     jne cap_restart__w
++    callq mem_wide
+     leaq 2490368(%r14), %rdi
+     movl $151552, %esi
+     callq cap_zero_seen
+--- a/asm/infer.s
++++ b/asm/infer.s
+@@ -89,7 +89,7 @@
+ infer__pnew:
+     movq 1560(%r14), %rcx
+     cmpq 1568(%r14), %rcx
+-    jae infer__pdone
++    jae infer__pmore
+     addq $1, %rcx
+     movq %rcx, 1560(%r14)
+ infer__pstore:
+@@ -103,6 +103,14 @@
+ infer__pdone:
+     popq %rbx
+     retq
++infer__pmore:
++    pushq %rax
++    callq mem_more_type
++    movl %eax, %ecx
++    popq %rax
++    testl %ecx, %ecx
++    jne infer__pt1m
++    jmp infer__pdone
+ infer__putc:
+     movl %ebx, %edi
+     movl %eax, %esi
+--- a/asm/kr_type_put.s
++++ b/asm/kr_type_put.s
+@@ -35,7 +35,7 @@
+ kr_type_put__new:
+     movq 1560(%r14), %rcx
+     cmpq 1568(%r14), %rcx
+-    jae kr_type_put__t1done
++    jae kr_type_put__more
+     addq $1, %rcx
+     movq %rcx, 1560(%r14)
+ kr_type_put__store:
+@@ -71,4 +71,9 @@
+     jmp kr_x_put
+     movabsq $0, %rax
+     xorl %eax, %eax
++kr_type_put__more:
++    callq mem_more_type
++    testl %eax, %eax
++    jne kr_type_put__t1m
++    jmp kr_type_put__t1done
+ .size kr_type_put, .-kr_type_put
+--- a/asm/kr_wcore_put.s
++++ b/asm/kr_wcore_put.s
+@@ -34,7 +34,7 @@
+ kr_wcore_put__new:
+     movq 1520(%r14), %rcx
+     cmpq 1528(%r14), %rcx
+-    jae kr_wcore_put__done
++    jae kr_wcore_put__more
+     addq $1, 1520(%r14)
+     movl %edi, (%r8,%rax)
+ kr_wcore_put__store:
+@@ -62,4 +62,9 @@
+     movl %esi, %edx
+     movl $2, %esi
+     jmp kr_x_put
++kr_wcore_put__more:
++    callq mem_more_core
++    testl %eax, %eax
++    jne kr_wcore_put__t2m
++    jmp kr_wcore_put__done
+ .size kr_wcore_put, .-kr_wcore_put
+--- a/asm/kr_x_put.s
++++ b/asm/kr_x_put.s
+@@ -62,7 +62,7 @@
+ kr_x_put__new:
+     movq 576(%r14), %rcx
+     cmpq 584(%r14), %rcx
+-    jae kr_x_put__done
++    jae kr_x_put__more
+     movq 552(%r14), %r10
+     cmpq 2152(%r14), %r10
+     jae kr_x_put__done
+@@ -94,4 +94,9 @@
+     cmpq $0, 536(%r14)
+     jne lm_put
+     retq
++kr_x_put__more:
++    callq mem_more_x
++    testl %eax, %eax
++    jne kr_x_put__find
++    jmp kr_x_put__done
+ .size kr_x_put, .-kr_x_put
+--- a/asm/kr_x_put_w.s
++++ b/asm/kr_x_put_w.s
+@@ -32,7 +32,7 @@
+ kr_x_put_w__new:
+     movq 576(%r14), %rcx
+     cmpq 584(%r14), %rcx
+-    jae kr_x_put_w__full
++    jae kr_x_put_w__more
+     movq 552(%r14), %r10
+     cmpq 2152(%r14), %r10
+     jae kr_x_put_w__full
+@@ -62,4 +62,9 @@
+ kr_x_put_w__old:
+     movl $0, %esi
+     jmp kr_x_put
++kr_x_put_w__more:
++    callq mem_more_x
++    testl %eax, %eax
++    jne kr_x_put_w
++    jmp kr_x_put_w__full
+ .size kr_x_put_w, .-kr_x_put_w
+--- a/asm/kr_x_seen.s
++++ b/asm/kr_x_seen.s
+@@ -32,7 +32,7 @@
+ kr_x_seen__new:
+     movq 576(%r14), %rcx
+     cmpq 584(%r14), %rcx
+-    jae kr_x_seen__two
++    jae kr_x_seen__more
+     movq 552(%r14), %r10
+     cmpq 2152(%r14), %r10
+     jae kr_x_seen__two
+@@ -54,6 +54,11 @@
+ kr_x_seen__two:
+     movl $2, %eax
+     retq
++kr_x_seen__more:
++    callq mem_more_x
++    testl %eax, %eax
++    jne kr_x_seen
++    jmp kr_x_seen__two
+ .size kr_x_seen, .-kr_x_seen
+ .globl kr_x_seen_by
+ .type kr_x_seen_by, @function
+@@ -97,7 +102,7 @@
+ kr_x_seen_by__new:
+     movq 576(%r14), %rcx
+     cmpq 584(%r14), %rcx
+-    jae kr_x_seen_by__two
++    jae kr_x_seen_by__more
+     movq 552(%r14), %r10
+     cmpq 2152(%r14), %r10
+     jae kr_x_seen_by__two
+@@ -119,4 +124,9 @@
+ kr_x_seen_by__two:
+     movl $2, %eax
+     retq
++kr_x_seen_by__more:
++    callq mem_more_x
++    testl %eax, %eax
++    jne kr_x_seen_by
++    jmp kr_x_seen_by__two
+ .size kr_x_seen_by, .-kr_x_seen_by
+--- a/asm/asks.s
++++ b/asm/asks.s
+@@ -134,7 +134,7 @@
+ asks_seen__new:
+     movq 576(%r14), %rcx
+     cmpq 584(%r14), %rcx
+-    jae asks_seen__two
++    jae asks_seen__more
+     movq 552(%r14), %r10
+     cmpq 2152(%r14), %r10
+     jae asks_seen__two
+@@ -157,6 +157,11 @@
+ asks_seen__two:
+     movl $2, %eax
+     retq
++asks_seen__more:
++    callq mem_more_x
++    testl %eax, %eax
++    jne asks_seen
++    jmp asks_seen__two
+ .size asks_seen, .-asks_seen
+ .globl asks_seen_by
+ .type asks_seen_by, @function
+@@ -200,7 +205,7 @@
+ asks_seen_by__new:
+     movq 576(%r14), %rcx
+     cmpq 584(%r14), %rcx
+-    jae asks_seen_by__two
++    jae asks_seen_by__more
+     movq 552(%r14), %r10
+     cmpq 2152(%r14), %r10
+     jae asks_seen_by__two
+@@ -223,4 +228,9 @@
+ asks_seen_by__two:
+     movl $2, %eax
+     retq
++asks_seen_by__more:
++    callq mem_more_x
++    testl %eax, %eax
++    jne asks_seen_by
++    jmp asks_seen_by__two
+ .size asks_seen_by, .-asks_seen_by
+--- a/start/_start.s
++++ b/start/_start.s
+@@ -148,8 +148,27 @@
+     movq %r12, %rdi
+     andq $2097151, %rdi
+     subq %rdi, %r12
+-    movq %r12, %rdi
++# Ask for huge pages (2 MiB) only for the stack, the tables that fill evenly and the expressions. In the rest entries are few
++# and far between, and each would cost 2 MiB. This is advice: with a small N an address can lie outside; Linux then refuses.
++    movabsq $2684354560, %rdi
++    movl $1207959552, %esi
++    addq %r12, %rdi
++    movl $14, %edx
++    callq os_madvise
++    movabsq $4294967296, %rdi
++    movl $2147483648, %esi
++    addq %r12, %rdi
++    movl $14, %edx
++    callq os_madvise
++    movabsq $8589934592, %rdi
++    movl $536870912, %esi
++    addq %r12, %rdi
++    movl $14, %edx
++    callq os_madvise
++    movabsq $9193914368, %rdi
+     movq %r13, %rsi
++    subq %rdi, %rsi
++    addq %r12, %rdi
+     movl $14, %edx
+     callq os_madvise
+     movq %rbx, %rdi
+@@ -169,6 +188,17 @@
+     callq os_madvise
+     testq %rax, %rax
+     js _start__no_give_back
++# The lists from the file's numbers to the expressions are not needed any more: give their memory back. If Linux refuses,
++# nothing changes. Only with the usual layout, where the lists lie side by side from 1024(%r12) to 1608(%r12): with the
++# one for 264 GiB and more the parsed expressions lie between these two.
++    cmpq $1, 2184(%r12)
++    jne _start__lists_kept
++    movq 1024(%r12), %rdi
++    movq 1608(%r12), %rsi
++    subq %rdi, %rsi
++    movl $4, %edx
++    callq os_madvise
++_start__lists_kept:
+     movq %rbx, %rdi
+     movq %rbp, %rsi
+     xorl %edx, %edx
+--- a/par/asm/rg_drv_fold.s
++++ b/par/asm/rg_drv_fold.s
+@@ -60,18 +60,9 @@
+     movq 344(%r14), %rax
+     cmpq 2088(%r14), %rax
+     ja rg_drv_fold__flush
+-    movq 584(%r14), %rax
+-    subq 576(%r14), %rax
+-    cmpq $4194304, %rax
+-    jb rg_drv_fold__flush
+-    movq 1528(%r14), %rax
+-    subq 1520(%r14), %rax
+-    cmpq $2097152, %rax
+-    jb rg_drv_fold__flush
+-    movq 1568(%r14), %rax
+-    subq 1560(%r14), %rax
+-    cmpq $4194304, %rax
+-    jae rg_drv_fold__next
++    callq mem_full
++    testl %eax, %eax
++    je rg_drv_fold__next
+ rg_drv_fold__flush:
+     callq cap_flush
+ rg_drv_fold__next:
+--- a/par/asm/rg_cl_fold.s
++++ b/par/asm/rg_cl_fold.s
+@@ -39,6 +39,7 @@
+     movq %rax, 1200(%r14)
+     movq 2144(%r14), %r15
+     movq 1216(%r14), %rsp
++    callq mem_child
+     callq cl_mark
+     callq rg_drv_fold
+     movl $0, %eax
+--- a/par/start/_start.s
++++ b/par/start/_start.s
+@@ -186,8 +186,27 @@
+     movq %r12, %rdi
+     andq $2097151, %rdi
+     subq %rdi, %r12
+-    movq %r12, %rdi
++# Ask for huge pages (2 MiB) only for the stack, the tables that fill evenly and the expressions. In the rest entries are few
++# and far between, and each would cost 2 MiB. This is advice: with a small N an address can lie outside; Linux then refuses.
++    movabsq $2684354560, %rdi
++    movl $1207959552, %esi
++    addq %r12, %rdi
++    movl $14, %edx
++    callq os_madvise
++    movabsq $4294967296, %rdi
++    movl $2147483648, %esi
++    addq %r12, %rdi
++    movl $14, %edx
++    callq os_madvise
++    movabsq $8589934592, %rdi
++    movl $536870912, %esi
++    addq %r12, %rdi
++    movl $14, %edx
++    callq os_madvise
++    movabsq $9193914368, %rdi
+     movq %r13, %rsi
++    subq %rdi, %rsi
++    addq %r12, %rdi
+     movl $14, %edx
+     callq os_madvise
+     movq %rbx, %rdi
+@@ -207,6 +226,17 @@
+     callq os_madvise
+     testq %rax, %rax
+     js _start__no_give_back
++# The lists from the file's numbers to the expressions are not needed any more: give their memory back. If Linux refuses,
++# nothing changes. Only with the usual layout, where the lists lie side by side from 1024(%r12) to 1608(%r12): with the
++# one for 264 GiB and more the parsed expressions lie between these two.
++    cmpq $1, 2184(%r12)
++    jne _start__lists_kept
++    movq 1024(%r12), %rdi
++    movq 1608(%r12), %rsi
++    subq %rdi, %rsi
++    movl $4, %edx
++    callq os_madvise
++_start__lists_kept:
+ # How many ranges: as many as jobs, but one for at least 2^17 words of expressions each (72(%r12) is the number of
+ # words that the parsed expressions take; a cut point in it is an expression number).
+     movq 72(%r12), %r9
