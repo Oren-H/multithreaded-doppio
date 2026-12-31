@@ -1,7 +1,7 @@
 # checker/mem: an experiment with less memory
 
 **These programs are not verified.** No theorem speaks of their bytes. They are the release (`checker/bin/doppio`) and
-`doppio-par` with about 240 changed lines (`mem.patch`) and one new file (`asm/mem_sizes.s`). The release's files are not touched:
+`doppio-par` with about 210 changed lines (`mem.patch`) and one new file (`asm/mem_sizes.s`). The release's files are not touched:
 `build.sh` patches a temporary copy.
 
     bash checker/mem/build.sh                      makes bin/doppio-mem and bin/doppio-par-mem, a few seconds
@@ -46,6 +46,7 @@ Mathlib v4.37.0, exported on its own (6.5 GB, 115M lines), medians of 3 interlea
 | Time | 75.0 s | 78.0 s |
 | Peak memory | 10.3 GiB | 7.5 GiB |
 
+Lean's own kernel (`leanchecker --from-export`, Lean 4.37.0, one run) accepts the same file, in 2541 s and with a peak of 9.9 GiB.
 The time varies by about 10% from run to run. The peak is now at the start: the input is read as a whole before parsing begins.
 
 ## Tests
