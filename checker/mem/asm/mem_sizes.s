@@ -1,4 +1,4 @@
-# @function mem_sizes mem_grow mem_wide mem_log mem_set_type mem_set_core mem_set_x mem_set_pair mem_set_lm mem_full mem_more_type mem_more_core mem_more_x mem_move mem_child
+# @function mem_sizes mem_grow mem_wide mem_log mem_set_type mem_set_core mem_set_x mem_set_pair mem_set_lm mem_full mem_more_type mem_more_core mem_more_x mem_move mem_child mem_feed cl_more
 #
 # EXPERIMENTAL, not verified. How large the tables of the work region are.
 #
@@ -477,3 +477,95 @@ mem_wide:
 mem_wide__ret:
     retq
 .size mem_wide, .-mem_wide
+
+# ps_pick for the lines from rdi to rsi, in pieces of at most 64 MiB (a longer line stays in one piece). Behind every piece
+# but the last, cl_parse returns to the start code with 5 and rdi, rsi: the address and the length of the part of the
+# input that is read and not needed again, in whole blocks of 2 MiB. The start code gives that memory back and calls cl_more,
+# which goes on here. So the input and the expressions made from it are not both in memory as a whole.
+# fr_parse calls ps_pick for two pieces anyway; a piece ends behind a line feed, and more bytes of the input follow it.
+# 57741320(%r14) keeps the stack pointer meanwhile.
+.globl mem_feed
+.type mem_feed, @function
+mem_feed:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $8, %rsp
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    leaq 2097151(%rdi), %r12
+    movq %r12, %rax
+    andq $2097151, %rax
+    subq %rax, %r12
+mem_feed__piece:
+    movq %rbp, %rax
+    subq %rbx, %rax
+    cmpq $67108864, %rax
+    jbe mem_feed__last
+    leaq 67108864(%rbx), %r13
+mem_feed__scan:
+    cmpb $10, -1(%r13)
+    je mem_feed__found
+    subq $1, %r13
+    cmpq %rbx, %r13
+    jne mem_feed__scan
+    jmp mem_feed__last
+mem_feed__found:
+    movq %rbx, %rdi
+    movq %r13, %rsi
+    callq ps_pick
+    movq %r13, %rbx
+    leaq -4096(%r13), %rsi
+    movq %rsi, %rax
+    andq $2097151, %rax
+    subq %rax, %rsi
+    movq %r12, %rdi
+    cmpq %rdi, %rsi
+    jbe mem_feed__piece
+    movq %rsi, %r12
+    subq %rdi, %rsi
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rsp, 57741320(%r14)
+    movl $5, %eax
+    movq 8(%r14), %rbx
+    movq 16(%r14), %rbp
+    movq 24(%r14), %r12
+    movq 32(%r14), %r13
+    movq 48(%r14), %r15
+    movq 0(%r14), %rsp
+    movq 40(%r14), %r14
+    retq
+mem_feed__last:
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    callq ps_pick
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size mem_feed, .-mem_feed
+
+# rdi: the work region, as aligned by the start code. Goes on where cl_parse returned with 5; returns as cl_parse does.
+.globl cl_more
+.type cl_more, @function
+cl_more:
+    movq %rsp, 0(%rdi)
+    movq %rbx, 8(%rdi)
+    movq %rbp, 16(%rdi)
+    movq %r12, 24(%rdi)
+    movq %r13, 32(%rdi)
+    movq %r14, 40(%rdi)
+    movq %r15, 48(%rdi)
+    movq %rdi, %r14
+    movq 2144(%r14), %r15
+    movq 57741320(%r14), %rsp
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp mem_feed__piece
+.size cl_more, .-cl_more

@@ -17,7 +17,7 @@ Reuse the existing Doppio code and proofs as far as possible.
 - **Open:** a person's review of the contract of `clone`, `wait4` and `prctl` (`par/DoppioParOs/Contract.lean`, a draft that
   the theorem about `doppio-par` takes for granted); the check of both proofs by further checkers, as steps 4 to 7 of
   `check.sh` do it for the release; CI for `doppio-par` (step 8 of the plan); a run of `doppio-arm` on real ARM hardware.
-- **Experiment, not verified:** `checker/mem/`, both programs with about half of the memory at the same speed; no proof work yet.
+- **Experiment, not verified:** `checker/mem/`, both programs with about half of the memory at the same speed (Mathlib: 7.5 instead of 10.3 GiB, one process); no proof work yet.
 - The details are in `PLAN-parallel.md` (the progress table and section 5) and `arm/README.md`, not here.
 
 When the status changes, update this section, the progress table in `PLAN-parallel.md` and the top part of `README.md`.

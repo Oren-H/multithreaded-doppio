@@ -10,12 +10,14 @@
      cmpq $0, 2184(%r14)
 --- a/asm/cap_tiers.s
 +++ b/asm/cap_tiers.s
-@@ -15,7 +15,7 @@
+@@ -15,7 +15,9 @@
      movq %r8, %r9
      shrq $2, %r9
      subq %r9, %r8
 -    movabsq $1099511627776, %r9
-+    leaq 67108864(%rax,%rax), %r9
++    movq %rax, %r9
++    shrq $2, %r9
++    leaq 67108864(%rax,%r9), %r9
      cmpq %r9, %r8
      cmovaq %r9, %r8
      addq %rcx, %r8
@@ -63,6 +65,17 @@
      leaq 2490368(%r14), %rdi
      movl $151552, %esi
      callq cap_zero_seen
+--- a/asm/fr_parse.s
++++ b/asm/fr_parse.s
+@@ -87,7 +87,7 @@
+         callq   pg_line
+         movq    %rdx, %rdi
+         movq    %r12, %rsi
+-        callq   ps_pick
++        callq   mem_feed
+         movq    744(%r14), %rdi
+         movq    %r13, %rsi
+         callq   ps_pick
 --- a/asm/infer.s
 +++ b/asm/infer.s
 @@ -89,7 +89,7 @@
@@ -259,13 +272,18 @@
  .size asks_seen_by, .-asks_seen_by
 --- a/start/_start.s
 +++ b/start/_start.s
-@@ -148,8 +148,27 @@
+@@ -148,9 +148,35 @@
      movq %r12, %rdi
      andq $2097151, %rdi
      subq %rdi, %r12
--    movq %r12, %rdi
-+# Ask for huge pages (2 MiB) only for the stack, the tables that fill evenly and the expressions. In the rest entries are few
-+# and far between, and each would cost 2 MiB. This is advice: with a small N an address can lie outside; Linux then refuses.
++# Ask for huge pages (2 MiB): for all of the region if the file is large (2 GiB). Otherwise only for the stack, the tables that
++# fill evenly and the expressions: in the rest entries are few and far between, and each would cost 2 MiB. This is advice:
++# with a small N an address can lie outside; Linux then refuses.
+     movq %r12, %rdi
+     movq %r13, %rsi
+     movl $14, %edx
++    cmpq $2147483647, %rbp
++    ja _start__pages
 +    movabsq $2684354560, %rdi
 +    movl $1207959552, %esi
 +    addq %r12, %rdi
@@ -282,13 +300,38 @@
 +    movl $14, %edx
 +    callq os_madvise
 +    movabsq $9193914368, %rdi
-     movq %r13, %rsi
++    movq %r13, %rsi
 +    subq %rdi, %rsi
 +    addq %r12, %rdi
-     movl $14, %edx
++    movl $14, %edx
++_start__pages:
      callq os_madvise
      movq %rbx, %rdi
-@@ -169,6 +188,17 @@
+     movq %rbp, %rsi
+@@ -159,6 +185,22 @@
+     movq %r12, %r8
+     movq %r13, %r9
+     callq cl_parse
++# 5: a part of the input is read (rdi: its address, rsi: its length). Fresh pages that nobody may read take its place, and
++# the parser goes on. If it looked back after all, the process would end by a signal and give no answer.
++_start__fed:
++    cmpq $5, %rax
++    jne _start__parsed_all
++    xorl %edx, %edx
++    movl $16434, %r10d
++    movq $-1, %r8
++    xorl %r9d, %r9d
++    callq os_mmap
++    cmpq $-4096, %rax
++    ja _start__no_map
++    movq %r12, %rdi
++    callq cl_more
++    jmp _start__fed
++_start__parsed_all:
+     testq %rax, %rax
+     je _start__parse_accept
+     cmpq $4, %rax
+@@ -169,6 +211,17 @@
      callq os_madvise
      testq %rax, %rax
      js _start__no_give_back
@@ -342,13 +385,18 @@
      movl $0, %eax
 --- a/par/start/_start.s
 +++ b/par/start/_start.s
-@@ -186,8 +186,27 @@
+@@ -186,9 +186,35 @@
      movq %r12, %rdi
      andq $2097151, %rdi
      subq %rdi, %r12
--    movq %r12, %rdi
-+# Ask for huge pages (2 MiB) only for the stack, the tables that fill evenly and the expressions. In the rest entries are few
-+# and far between, and each would cost 2 MiB. This is advice: with a small N an address can lie outside; Linux then refuses.
++# Ask for huge pages (2 MiB): for all of the region if the file is large (2 GiB). Otherwise only for the stack, the tables that
++# fill evenly and the expressions: in the rest entries are few and far between, and each would cost 2 MiB. This is advice:
++# with a small N an address can lie outside; Linux then refuses.
+     movq %r12, %rdi
+     movq %r13, %rsi
+     movl $14, %edx
++    cmpq $2147483647, %rbp
++    ja _start__pages
 +    movabsq $2684354560, %rdi
 +    movl $1207959552, %esi
 +    addq %r12, %rdi
@@ -365,13 +413,38 @@
 +    movl $14, %edx
 +    callq os_madvise
 +    movabsq $9193914368, %rdi
-     movq %r13, %rsi
++    movq %r13, %rsi
 +    subq %rdi, %rsi
 +    addq %r12, %rdi
-     movl $14, %edx
++    movl $14, %edx
++_start__pages:
      callq os_madvise
      movq %rbx, %rdi
-@@ -207,6 +226,17 @@
+     movq %rbp, %rsi
+@@ -197,6 +223,22 @@
+     movq %r12, %r8
+     movq %r13, %r9
+     callq cl_parse
++# 5: a part of the input is read (rdi: its address, rsi: its length). Fresh pages that nobody may read take its place, and
++# the parser goes on. If it looked back after all, the process would end by a signal and give no answer.
++_start__fed:
++    cmpq $5, %rax
++    jne _start__parsed_all
++    xorl %edx, %edx
++    movl $16434, %r10d
++    movq $-1, %r8
++    xorl %r9d, %r9d
++    callq os_mmap
++    cmpq $-4096, %rax
++    ja _start__no_map
++    movq %r12, %rdi
++    callq cl_more
++    jmp _start__fed
++_start__parsed_all:
+     testq %rax, %rax
+     je _start__parse_accept
+     cmpq $4, %rax
+@@ -207,6 +249,17 @@
      callq os_madvise
      testq %rax, %rax
      js _start__no_give_back
